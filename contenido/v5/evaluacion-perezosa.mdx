@@ -1,0 +1,487 @@
+Este programa busca números primos a partir de un millón:
+
+<Codigo ejemplo="evaluacion-perezosa/primos-sin-fin" archivo="primos.py" />
+
+<Salida ejemplo="evaluacion-perezosa/primos-sin-fin" paso="ejecutar" />
+
+El bucle de `desde` no acaba nunca, y el programa acaba. `primos` se escribe como una lista por comprensión, con paréntesis en lugar de corchetes, y no construye ninguna lista. Cada `next` hace que se mire un número más, y otro, hasta dar con un primo. Los que vienen después del tercero no los ha mirado nadie. Con una lista en lugar de esa función, el programa habría intentado construirla entera antes de buscar nada.
+
+No calcular una cosa hasta que alguien la pida ahorra trabajo y permite partir un programa por sitios nuevos. También deja la memoria llena de cuentas a medias, y hace difícil saber cuándo se lee un archivo. Este capítulo va de las dos cosas. Puedes empezar por tocar la función que se para:
+
+<Diseccion id="dis-un-generador" />
+
+## Un argumento se calcula antes, cada vez o una vez
+
+<Desarrolla tema="estrategias-de-evaluacion" />
+
+`doble(x)` es `x + x`, y alguien llama a `doble(3 * 4)`. ¿Cuándo se multiplica? Hay tres respuestas:
+
+- *Por valor.* Se multiplica primero y a la función le llega un 12. Es lo que hacen C, Java y Python.
+- *Por nombre.* A la función le llega la cuenta sin hacer, y la hace en cada sitio en el que usa `x`.
+- *Por necesidad.* Le llega la cuenta sin hacer, la hace la primera vez que usa `x` y se guarda el resultado para las demás.
+
+A mano, paso a paso:
+
+| Paso | Por valor | Por nombre | Por necesidad |
+|---|---|---|---|
+| Al entrar | `12 + 12` | `(3 * 4) + (3 * 4)` | `x + x`, con `x` pendiente |
+| Primera `x` | | `12 + (3 * 4)` | `x + x`, con `x` ya en 12 |
+| Segunda `x` | | `12 + 12` | |
+| Final | `24` | `24` | `24` |
+| Multiplicaciones | 1 | 2 | 1 |
+
+En Python se puede retrasar una cuenta metiéndola en una función sin argumentos, `lambda: 3 * 4`, que no hace nada hasta que se la llama. Para no repetirla hace falta además un sitio donde dejar el resultado:
+
+<Codigo ejemplo="evaluacion-perezosa/tres-estrategias" archivo="tres.py" region="pendiente" />
+
+Con eso, las tres maneras de escribir `doble` solo se distinguen en cómo piden el valor de `x`:
+
+<Codigo ejemplo="evaluacion-perezosa/tres-estrategias" archivo="tres.py" region="funciones" />
+
+<Salida ejemplo="evaluacion-perezosa/tres-estrategias" paso="doble" />
+
+Por nombre se ha multiplicado dos veces, y por valor y por necesidad, una. La diferencia entre estas dos se ve cuando un argumento no se usa. `primero(x, y)` devuelve `x` y no mira `y`. Se la llama con un 2 y con una división entre cero:
+
+<Salida ejemplo="evaluacion-perezosa/tres-estrategias" paso="primero" />
+
+Por necesidad da 2, porque nadie ha pedido la división. Por valor el programa se para calculando algo que no hacía falta.
+
+Calcular los argumentos antes de entrar en la función, se usen o no, es <Define id="evaluacion-estricta">evaluación estricta</Define>. Calcularlos la primera vez que se usan y recordar el resultado es <Define id="evaluacion-perezosa">evaluación perezosa</Define>. Simon Peyton Jones insiste en que son dos condiciones, calcular solo lo que se necesita y calcularlo una sola vez <F id="09-1987-peyton-jones-implementation-of-functional-programming-languages" en="p. 194" />. El paso por nombre cumple la primera y no la segunda.
+
+## ALGOL rehacía la cuenta en cada uso
+
+<Desarrolla tema="thunks" />
+
+ALGOL 60 pasaba los argumentos por nombre mientras no se dijera otra cosa. Su informe lo explica como un cambio de texto: donde el procedimiento pone el parámetro se escribe el argumento, entre paréntesis si hace falta <F id="05-1963-naur-backus-revised-report-algol60" en="§4.7.3.2" />. Los compiladores no cambiaban texto. Pasaban la dirección de un trozo de código que calculaba el argumento, y a ese trozo se le llamó <T id="thunk">*thunk*</T>. El nombre viene de aquellos compiladores <F id="09-1992-peyton-jones-spineless-tagless-g-machine" en="p. 11" />.
+
+Rehacer la cuenta cada vez parece un desperdicio, y con variables que cambian es otra cosa. `suma` va dando valores a una variable y pide el término en cada vuelta, sin saber qué está sumando:
+
+<Codigo ejemplo="evaluacion-perezosa/por-nombre" archivo="suma.py" />
+
+<Salida ejemplo="evaluacion-perezosa/por-nombre" paso="ejecutar" />
+
+La misma función suma los elementos de una lista, sus cuadrados y los números del 1 al 100. Funciona porque la cuenta de `lambda: v[i.valor]` da algo distinto cada vez, según lo que valga `i`. Si se guardase el primer resultado, las tres sumas saldrían mal.
+
+En un lenguaje sin variables que cambien, repetir una cuenta da siempre lo mismo. Ahí sí se puede guardar, y el *thunk* se convierte en lo que hacía `Pendiente`: un cálculo que, cuando se hace, se sustituye por su resultado.
+
+Mientras espera, un *thunk* es una clausura, y le pasa lo que has visto en <C id="clausuras" />. Retiene todo lo que necesitará para calcularse. Si es la longitud de una lista de un millón de números, retiene la lista. Al calcularse la suelta y se queda con un número.
+
+## Dos piezas que no se conocen
+
+<Desarrolla tema="pereza-y-modularidad" />
+
+John Hughes dice que, de las herramientas que da la programación funcional para partir un programa, la pereza quizá sea la más potente <F id="09-1989-hughes-why-functional-programming-matters" en="p. 9" />. En <C id="paradigmas" /> viste su raíz cuadrada, con una mitad que da aproximaciones sin fin y otra que decide cuándo parar. Este es otro de sus ejemplos, y aprovecha la segunda mitad tal como estaba.
+
+La derivada de `f` en `x` es la pendiente de la curva en ese punto. Se calcula tomando otro punto a una distancia `h` y viendo cuánto sube. Cuanto menor es `h`, mejor, hasta que `h` es tan pequeña que los dos puntos casi no se distinguen y el redondeo se lo come todo <F id="09-1989-hughes-why-functional-programming-matters" en="p. 12" />. ¿Qué `h` hay que usar? El productor las prueba todas, cada una la mitad que la anterior, y no se preocupa de cuándo parar:
+
+<Codigo ejemplo="evaluacion-perezosa/derivada" archivo="derivada.py" region="produce" />
+
+El consumidor es el mismo de la raíz. No sabe de dónde salen los números, y se queda con el primero que apenas cambie respecto al de antes:
+
+<Codigo ejemplo="evaluacion-perezosa/derivada" archivo="derivada.py" region="consume" />
+
+<Salida ejemplo="evaluacion-perezosa/derivada" paso="ejecutar" />
+
+La derivada de x³ en 2 es 12. La número 27 casi lo clava. La número 53 ya da 0, porque 2 más una `h` tan pequeña, redondeado, vuelve a ser 2, y la función no sube nada. El productor pasaría por ahí sin enterarse, y el consumidor lo ha parado mucho antes. En un bucle corriente, calcular y decidir cuándo parar estarían en las mismas líneas.
+
+## Calcular es reescribir un grafo
+
+<Desarrolla tema="reduccion-de-grafos" />
+
+En un lenguaje en el que todo es perezoso, un programa en marcha son muchas cuentas pendientes que se señalan unas a otras. Se puede ver como un dibujo de nodos y flechas, y calcular es ir cambiando nodos. Con `cuadrado(3 + 4)`:
+
+<Codigo ejemplo="evaluacion-perezosa/grafo" archivo="grafo.py" region="reduce" />
+
+`cuadrado(x)` se convierte en `x * x`, y las dos `x` son el mismo nodo, `(x, x)`. La suma está una sola vez y la señalan dos flechas <F id="09-1987-peyton-jones-implementation-of-functional-programming-languages" en="p. 208" />. Cuando se calcula, el 7 se escribe en el propio nodo, encima de la suma, y así lo encuentra hecho quien llegue por la otra flecha <F id="09-1987-peyton-jones-implementation-of-functional-programming-languages" en="p. 209" />. Las primeras líneas de la salida son los pasos:
+
+<Salida ejemplo="evaluacion-perezosa/grafo" paso="ejecutar" />
+
+De la segunda línea a la tercera las dos sumas han pasado a 7 a la vez, y solo se ha sumado una vez. Con veinte cuadrados, uno dentro de otro, compartir los nodos son 40 pasos. Copiando el argumento en cada uso serían más de dos millones, porque cada cuadrado duplica todo lo que tiene debajo.
+
+<Lamina id="lam-reduccion-de-grafos" />
+
+El <Hito id="ms-1987-peyton-jones-fp-implementation">libro de Peyton Jones de 1987</Hito> cuenta cómo se construye un lenguaje entero con esta idea.
+
+## La máquina que calcula al entrar
+
+<Desarrolla tema="maquina-stg" />
+
+Recorrer un grafo mirando en cada nodo de qué clase es cuesta tiempo. La máquina STG, que Peyton Jones describió en 1992 para compilar Haskell, evita la pregunta. En su memoria, todo lo que hay se guarda igual, una dirección de código seguida de unos campos, sea un valor o una cuenta pendiente <F id="09-1992-peyton-jones-spineless-tagless-g-machine" en="pp. 11 y 12" />. En C se puede hacer una versión diminuta:
+
+<Codigo ejemplo="evaluacion-perezosa/maquina" archivo="cierres.c" region="cierre" />
+
+En una `union` todos los campos ocupan el mismo sitio, así que aquí hay o un número o dos direcciones. Para saber lo que vale algo se salta a su código, y a eso se le llama *entrar*. No se mira antes si está calculado. Si lo está, su código es el de volver con el valor. Si no, es el de hacer la cuenta, y antes de volver cambia su propia dirección de código:
+
+<Codigo ejemplo="evaluacion-perezosa/maquina" archivo="cierres.c" region="codigos" />
+
+<Codigo ejemplo="evaluacion-perezosa/maquina" archivo="cierres.c" region="uso" />
+
+<Salida ejemplo="evaluacion-perezosa/maquina" paso="ejecutar" />
+
+La primera vez ha habido dos sumas, la de `doble` y la de `s`, aunque `doble` use `s` dos veces. La segunda vez, ninguna. La orden ha sido la misma, `entra(&doble)`.
+
+En esta versión, la función `suma` recuerda qué cierre tiene que cambiar porque C se lo guarda en la pila mientras hace las dos llamadas. La STG lo apunta ella. Al entrar en una cuenta pendiente mete en la pila un *marco de actualización* con la dirección de lo que habrá que cambiar, y cuando el valor está listo lo encuentra ahí <F id="09-1992-peyton-jones-spineless-tagless-g-machine" en="p. 38" />.
+
+Tiene un precio. Si el valor ya estaba calculado, leerlo son dos saltos, uno para entrar y otro para volver, y el primero va a una dirección que el compilador no conoce <F id="09-1992-peyton-jones-spineless-tagless-g-machine" en="p. 18" />. Y aquí cada número ocupa 24 bytes. Por eso estos compiladores se esfuerzan en averiguar qué argumentos se van a usar seguro, para calcularlos antes de llamar y ahorrarse el *thunk* <F id="09-1992-peyton-jones-spineless-tagless-g-machine" en="p. 8" />.
+
+## Cien mil sumas que nadie ha hecho
+
+<Desarrolla tema="fugas-de-espacio" />
+
+Estas dos funciones suman los números de 0 a `n - 1` con la clase `Pendiente`. La segunda tiene una línea más, que pide el valor en cada vuelta:
+
+<Codigo ejemplo="evaluacion-perezosa/acumulador" archivo="fuga.py" region="sumas" />
+
+<Predice
+  id="suma-pendiente"
+  pregunta="Se llama a `suma_dejandolo(100_000)` y después se le pide el valor. ¿Qué pasa?"
+  ejemplo="evaluacion-perezosa/acumulador"
+  paso="ejecutar"
+>
+  <Opcion salida={'suma_dejandolo(100000) tiene ocupados 0.0 millones de bytes\n  y da 4999950000'}>Da el resultado, y casi no ocupa nada</Opcion>
+  <Opcion salida={'suma_dejandolo(100000) tiene ocupados 35.2 millones de bytes\n  y da 4999950000'}>Da el resultado, con 35 millones de bytes ocupados</Opcion>
+  <Opcion salida={'suma_dejandolo(100000) tiene ocupados 35.2 millones de bytes\n  y al pedirle el valor, RecursionError'}>Ocupa 35 millones de bytes y no llega a dar el resultado</Opcion>
+  <Respuesta>
+  <Salida ejemplo="evaluacion-perezosa/acumulador" paso="ejecutar" />
+
+  El bucle no ha sumado nada. Ha dejado cien mil sumas pendientes, y cada una retiene la anterior. Al pedir la última hay que pedir antes la penúltima, y así hasta la primera, y Python no admite tantas llamadas una dentro de otra.
+
+  </Respuesta>
+</Predice>
+
+Son 350 bytes por cada suma, para acabar guardando un número. A la memoria de más que ocupa un programa perezoso por lo que guarda para luego se le llama <Define id="fuga-de-espacio">fuga de espacio</Define>. Aquí son cuentas sin hacer, y el recolector no puede liberar ninguna, porque para dar el resultado hacen falta todas.
+
+Se arregla con `total.valor()` en cada vuelta, que obliga a sumar. Pedir un valor antes de necesitarlo se llama *forzarlo*, y los lenguajes perezosos traen maneras de escribirlo.
+
+Peyton Jones enseña esta clase de fuga y otra en la que lo que ocupa ya está calculado. Es una función que quita los mil primeros elementos de una lista. Al usarla se desenrolla en mil niveles de grafo, y se quedan guardados por si alguien vuelve a llamarla. No hay nada sin hacer, y leyendo el programa no se adivina. La arregla escribiéndola de una manera menos perezosa <F id="09-1987-peyton-jones-implementation-of-functional-programming-languages" en="pp. 400 a 402" />.
+
+### Forzar algo no fuerza lo que lleva dentro
+
+Hay que saber hasta dónde llega. Esta lista no tiene fin, y cada nodo guarda sin calcular su primer elemento y el resto:
+
+<Codigo ejemplo="evaluacion-perezosa/par" archivo="cuanto.py" />
+
+<Salida ejemplo="evaluacion-perezosa/par" paso="cuanto" />
+
+Pedir la lista ha dado un nodo, y con eso ya se sabe que no está vacía. Los elementos siguen pendientes. Para llegar al segundo se ha creado otro nodo, y el 1 al cuadrado no lo ha calculado nadie. Un lenguaje perezoso se para siempre ahí, en cuanto se ve de qué clase es el valor, y a ese punto se le llama *forma normal débil de cabeza* <F id="09-1987-peyton-jones-implementation-of-functional-programming-languages" en="p. 198" />. Si calculase también lo de dentro, no habría listas sin fin.
+
+Por eso es fácil forzar donde no toca. Para una media hacen falta la suma y la cuenta, y aquí van en un par. La primera función fuerza el par en cada vuelta. La segunda, además, sus dos partes:
+
+<Codigo ejemplo="evaluacion-perezosa/par" archivo="media.py" region="medias" />
+
+<Salida ejemplo="evaluacion-perezosa/par" paso="media" />
+
+Forzar el par en cada vuelta no ha servido. El par está hecho, y dentro lleva dos sumas pendientes que apuntan al par de antes.
+
+## El `for` ya era perezoso
+
+<Desarrolla tema="iteradores-como-pereza" />
+
+Python y Java calculan los argumentos antes de llamar, y aun así recorren listas pidiendo de uno en uno. Un `for` de Python hace esto:
+
+<Codigo ejemplo="evaluacion-perezosa/iterar" archivo="iterador.py" region="a-mano" />
+
+`iter` da un *iterador*, un objeto que recuerda por dónde va. Cada `next` pide el siguiente, y cuando no hay más llega la excepción `StopIteration`. Un iterador puede ir por una lista o inventarse los valores sobre la marcha:
+
+<Codigo ejemplo="evaluacion-perezosa/iterar" archivo="iterador.py" region="cuenta-atras" />
+
+`list` acepta los dos porque le basta con `iter` y `next`. En Java el recorrido también crea un objeto, y uno solo. Se mide pidiéndole a la máquina virtual cuánto ha gastado el hilo en esta función:
+
+<Codigo ejemplo="evaluacion-perezosa/iterar" archivo="Recorre.java" region="suma" />
+
+<Salida ejemplo="evaluacion-perezosa/iterar" paso="java" />
+
+Son los mismos 32 bytes para diez elementos que para un millón. En C++ quien recorre lleva dos posiciones, la actual y el final, y las compara. Por qué se eligió así lo cuenta <C id="iteradores-y-rangos" />.
+
+## Una función que se queda a medias
+
+<Desarrolla tema="generadores" />
+
+`CuentaAtras` guarda en un campo por dónde va. Con un número es fácil. Quien recorre un árbol, o va separando las palabras de un texto, tiene que guardar bastante más. La propuesta que metió los generadores en Python, de 2001, pone ese caso: un productor al que le cuesta tanto su trabajo que necesita recordar cosas entre un valor y el siguiente <F id="09-2001-pep-0255-simple-generators" en="«Motivation»" />.
+
+Un <Define id="generador">generador</Define> es una función que entrega un valor con `yield` y se queda parada en esa línea, con sus variables como estaban, hasta que le piden otro:
+
+<Codigo ejemplo="evaluacion-perezosa/generador" archivo="generador.py" region="cuenta" />
+
+<Salida ejemplo="evaluacion-perezosa/generador" paso="estado" />
+
+Llamar a `cuenta(3)` no ha ejecutado ni una línea de su cuerpo. Ha creado un objeto, y el primer `next` lo ha llevado hasta el `yield`. Entre un `next` y otro se le pueden mirar las variables. Ocupa 200 bytes, los mismos si tiene que contar hasta mil millones.
+
+El <T id="marco-de-llamada">marco de llamada</T> de una función normal está en la pila y desaparece al volver. El de un generador va dentro del propio objeto <F id="09-2026-cpython-generators" en="«Generators»" />. Se ve en las instrucciones que da `dis.dis(cuenta)`:
+
+<Salida ejemplo="evaluacion-perezosa/generador" paso="instrucciones" />
+
+`RETURN_GENERATOR` va la primera. Crea el objeto, copia en él el marco y vuelve. `YIELD_VALUE` entrega el valor y apunta por dónde iba, y al reanudarse se sigue por el `RESUME` que tiene debajo. Lo demás que pasa en esa máquina se cuenta en <C id="cpython-en-marcha" />.
+
+<RayosX id="rx-generador-python" />
+
+Volvamos al árbol. Aquí se recorre de izquierda a derecha con un iterador hecho a mano, que tiene que llevar su propia pila con los nodos que le quedan:
+
+<Codigo ejemplo="evaluacion-perezosa/arbol" archivo="arbol.py" region="a-mano" />
+
+Y aquí, con un generador:
+
+<Codigo ejemplo="evaluacion-perezosa/arbol" archivo="arbol.py" region="generador" />
+
+<Salida ejemplo="evaluacion-perezosa/arbol" paso="ejecutar" />
+
+La segunda versión se lee como se explica: lo de la izquierda, el valor y lo de la derecha. `yield from` entrega uno a uno los valores de otro generador. Hace falta porque un generador solo puede pararse en su propio código y darle el valor a quien lo ha llamado <F id="09-2009-pep-0380-yield-from" en="«Motivation»" />. Si `en_orden` se llamase a sí misma sin más, crearía otro generador y no lo recorrería nadie. La pila sigue existiendo. Son los generadores que hay a medias, uno por cada nivel del árbol.
+
+También se le puede mandar un valor a un generador parado, y entonces ya son dos funciones que se turnan. De eso va <C id="corutinas" />.
+
+La memoria que ahorra un generador se puede medir. Un millón de cuadrados sumados desde una lista y desde un generador, que se escribe igual y sin corchetes:
+
+<Codigo ejemplo="evaluacion-perezosa/memoria" archivo="suma.py" />
+
+<Salida ejemplo="evaluacion-perezosa/memoria" paso="ejecutar" />
+
+La lista tiene que estar entera antes de empezar a sumar. Del generador solo existe un cuadrado cada vez.
+
+<Predice
+  id="sumar-dos-veces"
+  pregunta="`cuadrados = (x * x for x in [1, 2, 3])`. Se imprime `sum(cuadrados)` y sale 14. ¿Qué da la misma línea si se repite?"
+  ejemplo="evaluacion-perezosa/generador"
+  paso="dos-veces"
+>
+  <Opcion salida="suma otra vez: 14">14 otra vez</Opcion>
+  <Opcion salida="suma otra vez: 0">0</Opcion>
+  <Opcion salida="suma otra vez: Traceback">Un error, porque ya está gastado</Opcion>
+  <Respuesta>
+  <Salida ejemplo="evaluacion-perezosa/generador" paso="dos-veces" />
+
+  Se acabó en la primera suma, y a la segunda no le queda ningún valor que dar. Sumar nada es 0, y nadie avisa.
+
+  </Respuesta>
+</Predice>
+
+Es la diferencia con la evaluación perezosa. Un *thunk* recuerda su resultado y se le puede preguntar mil veces. Un generador no guarda lo que ha dado, y por eso ocupa tan poco.
+
+## Una tubería de Java espera a que le pidan
+
+<Desarrolla tema="pereza-en-java" />
+
+En Java, una lista se puede pasar por una fila de operaciones con `stream()`. Aquí cada una dice qué está haciendo:
+
+<Codigo ejemplo="evaluacion-perezosa/tuberia-java" archivo="Traza.java" region="tuberia" />
+
+<Codigo ejemplo="evaluacion-perezosa/tuberia-java" archivo="Traza.java" region="uso" />
+
+<Salida ejemplo="evaluacion-perezosa/tuberia-java" paso="ejecutar" />
+
+Construir la tubería no ha filtrado ni elevado nada. `findFirst` ha tirado de ella, y con el 2 ha tenido bastante. Los demás números no se han mirado. `toList` los quiere todos, y se ve que no se filtra primero la lista y después se eleva lo que queda. Cada número recorre la tubería entera antes de que entre el siguiente.
+
+La última línea es la misma lección del generador, con más cuidado: una tubería se usa una vez, y la segunda da un error en lugar de un cero. Cómo está hecha por dentro lo cuenta <C id="dos-streams" />.
+
+## Cuando importa en qué momento pasa cada cosa
+
+<Desarrolla tema="pereza-y-efectos" />
+
+Esta función abre un archivo y devuelve sus líneas, sin los saltos del final. `with` se encarga de cerrarlo al salir:
+
+<Codigo ejemplo="evaluacion-perezosa/efectos" archivo="archivo.py" />
+
+<Salida ejemplo="evaluacion-perezosa/efectos" paso="archivo" />
+
+Lo que hay entre paréntesis es un generador, y al devolverlo no se había leído ninguna línea. `with` ha cerrado el archivo, y cuando `list` ha pedido la primera ya era tarde. Las dos líneas están bien escritas. Lo que falla es el orden en que pasan las cosas, y leyéndolas no se ve.
+
+Con cuentas puras da igual cuándo se hagan. Leer, escribir o cambiar una variable no son así. Hughes dice que juntar la pereza con los efectos no es imposible, pero que le complica la vida a quien programa. Para saber cuándo ocurre un efecto, y hasta si ocurre, hay que conocer mucho de lo que rodea a la función, y entonces ya no se puede mirar por separado, que era lo que se buscaba <F id="09-1989-hughes-why-functional-programming-matters" en="p. 9" />. Un lenguaje que quiera ser perezoso del todo necesita otra manera de leer un archivo.
+
+## Atar un cálculo con el que viene detrás
+
+<Desarrolla tema="monadas" />
+
+Si el orden no se puede suponer, hay que escribirlo. Empieza con algo pequeño, una función que además de calcular quiere decir algo. Sin efectos, lo único que puede hacer es devolver las dos cosas, el texto y el resultado. El problema lo tiene quien la llama, que debe sacar el resultado, pasárselo a la función siguiente y juntar los textos sin equivocarse de orden. Se escribe una vez:
+
+<Codigo ejemplo="evaluacion-perezosa/monadas" archivo="salida.py" region="monada" />
+
+`unidad` convierte un valor en un cálculo que solo da ese valor. `ata` recibe un cálculo y una función que dice cómo seguir a partir de su resultado, y da el cálculo completo. Aquí se busca la raíz entera de un número y luego la raíz de la raíz:
+
+<Codigo ejemplo="evaluacion-perezosa/monadas" archivo="salida.py" region="programa" />
+
+Una manera de representar cálculos con esas dos operaciones es una <Define id="monada">mónada</Define>, si cumple tres leyes. Atar delante la unidad no hace nada, atarla detrás tampoco, y al atar tres cálculos da igual por dónde se empiece a juntar <F id="09-1995-wadler-monads-for-functional-programming" en="§3, pp. 10 y 11" />:
+
+<Codigo ejemplo="evaluacion-perezosa/monadas" archivo="salida.py" region="leyes" />
+
+<Salida ejemplo="evaluacion-perezosa/monadas" paso="salida" />
+
+Que salga `True` con estos números no lo demuestra para todos. Para eso hay que hacer la cuenta con las definiciones de `unidad` y `ata`, y aquí es corta, porque juntar textos ya es asociativo. Las leyes sirven para razonar sobre un programa sin saber qué mónada usa. Philip Wadler demuestra con ellas que en un intérprete da igual cómo se agrupen tres sumas, con cualquiera de las mónadas de su artículo <F id="09-1995-wadler-monads-for-functional-programming" en="pp. 11 y 12" />. También permiten sacar un trozo de un programa a otra función sin que cambie nada, porque sacarlo es mover los paréntesis.
+
+### Lo que la mónada le debe a la pereza
+
+El <Hito id="ms-1992-wadler-monads-functional-patterns">artículo de Wadler de 1992</Hito> tiene dos variaciones que aprovechan que Haskell espera. La primera es esta misma, la de la salida. Con nuestra versión, los textos aparecen todos juntos al final, porque `ata` hace los dos cálculos antes de juntarlos. En un lenguaje perezoso, el texto del primero está disponible antes de empezar el segundo, y se puede ir enseñando <F id="09-1992-wadler-essence-of-functional-programming" en="p. 9" />. Con un cálculo que no acaba nunca se nota mejor:
+
+<Codigo ejemplo="evaluacion-perezosa/monadas" archivo="perezosa.py" region="monada" />
+
+<Codigo ejemplo="evaluacion-perezosa/monadas" archivo="perezosa.py" region="programa" />
+
+<Salida ejemplo="evaluacion-perezosa/monadas" paso="perezosa" />
+
+La segunda es más rara. Un cálculo puede llevar un contador, y lo normal es que reciba el de antes y entregue el de después. Wadler lo pone del revés. Cada cálculo recibe el contador de después y entrega el de antes, de modo que a mitad de camino se puede preguntar cuántos pasos quedan <F id="09-1992-wadler-essence-of-functional-programming" en="p. 11" />:
+
+<Codigo ejemplo="evaluacion-perezosa/monadas" archivo="al-reves.py" region="monada" />
+
+<Codigo ejemplo="evaluacion-perezosa/monadas" archivo="al-reves.py" region="programa" />
+
+<Salida ejemplo="evaluacion-perezosa/monadas" paso="al-reves" />
+
+En `ata`, `primero` necesita el contador que da `segundo`, y `segundo` necesita el resultado que da `primero`. Con evaluación estricta no se podría calcular ninguno de los dos. Aquí se crean los dos pendientes, y cada uno solo pide del otro la parte que ya se puede calcular. En Haskell sale solo. En Python hay que acordarse de que `n` llega pendiente, y una función que pida su valor antes de tiempo, por ejemplo para darle `n.valor() + 1` a `unidad`, se queda dando vueltas. Y hay programas que no tienen arreglo en ningún lenguaje. Si uno decide cuántos pasos dar según cuántos le quedan, cada parte espera a la otra y no hay respuesta.
+
+Con mónadas se escriben intérpretes enteros a los que se les cambia un efecto tocando pocas líneas, y eso está en <C id="patrones-funcionales" />.
+
+## Cuando no hace falta mirar el resultado
+
+<Desarrolla tema="aplicativos-e-iteradores" />
+
+`ata` tiene mucho poder. La función que recibe mira el resultado del primer cálculo y con él elige el segundo, que puede ser cualquiera. A veces no hace falta tanto. Para leer tres números y sumarlos, los tres cálculos están decididos desde el principio, y solo hay que juntar lo que den.
+
+Conor McBride y Ross Paterson le pusieron nombre a esa versión más débil, <T id="funtor-aplicativo" adelanto="una manera de juntar cálculos que ya están decididos">funtor aplicativo</T>. Tiene `puro`, que es como `unidad`, y `aplica`, que junta un cálculo que da una función con otro que da su argumento. Como pide menos, hay más cosas que la cumplen <F id="09-2008-mcbride-paterson-applicative-programming-with-effects" en="p. 1" />. De toda mónada sale un funtor aplicativo, y hay algunos que no salen de ninguna mónada <F id="09-2008-mcbride-paterson-applicative-programming-with-effects" en="§5" />.
+
+Con las dos operaciones se puede recorrer una lista sin saber qué efecto lleva cada elemento:
+
+<Codigo ejemplo="evaluacion-perezosa/aplicativos" archivo="recorre.py" region="recorre" />
+
+La línea larga añade a los que ya están hechos el resultado de `f(x)`. Aquí está el recorrido con un contador, que numera las palabras, y con cálculos que pueden no dar nada:
+
+<Codigo ejemplo="evaluacion-perezosa/aplicativos" archivo="recorre.py" region="contador" />
+
+<Codigo ejemplo="evaluacion-perezosa/aplicativos" archivo="recorre.py" region="quizas" />
+
+<Salida ejemplo="evaluacion-perezosa/aplicativos" paso="ejecutar" />
+
+En la primera línea hay dos resultados, la lista con las palabras numeradas y el 4, que es el número que tocaría después. En la última basta un texto que no es un número para que no haya lista.
+
+Jeremy Gibbons y Bruno Oliveira ven en ese recorrido lo esencial del patrón iterador. Un bucle corriente suele hacer dos cosas a la vez, transformar cada elemento y acumular algo por el camino, y los modelos anteriores contaban una o la otra <F id="09-2009-gibbons-oliveira-essence-of-the-iterator-pattern" en="p. 1" />. `numera` hace las dos.
+
+## Ejercicios
+
+<Ejercicio id="elige-a-mano" titulo="Contar operaciones de tres maneras" tipo="lapiz">
+
+`elige(c, a, b)` devuelve `a + a` si `c` es cierto, y `b` si no. Se llama a `elige(1 < 2, 3 + 4, 5 * 6)`.
+
+1. Cuenta las operaciones que se hacen por valor, por nombre y por necesidad. Son operaciones la comparación, las sumas y el producto.
+2. Busca otros argumentos con los que por nombre se hagan más que por valor.
+3. ¿Puede hacer la evaluación por necesidad más operaciones que las otras dos?
+
+<Pista>
+
+Escribe una tabla como la de `doble`. Por nombre, `3 + 4` aparece en dos sitios.
+
+</Pista>
+
+<Solucion>
+
+1. Por valor, cuatro: `1 < 2`, `3 + 4`, `5 * 6` y la suma de dentro. Por nombre, cuatro también: se ahorra el producto y repite `3 + 4`. Por necesidad, tres.
+2. Basta con que `b` no tenga nada que calcular. Con `elige(1 < 2, 3 + 4, 5)`, por valor son tres operaciones y por nombre, cuatro.
+3. No. Cada argumento se calcula una vez como mucho, y solo si se usa. Por valor se calculan todos una vez, y por nombre, cada uno tantas veces como se use. Lo que sí puede ser mayor es el trabajo de alrededor. Cada argumento pendiente hay que crearlo, guardarlo y preguntarle, y con una suma de dos números eso cuesta más que sumar.
+
+</Solucion>
+
+</Ejercicio>
+
+<Instrumento id="ins-thunks-y-pereza" />
+
+<Ejercicio id="mas-memoria-que-estricta" titulo="La pereza que sale cara" tipo="instrumento">
+
+En el instrumento de aquí arriba, busca un programa que por necesidad tenga vivos a la vez al menos cinco veces más nodos que por valor. Después cambia una sola cosa para que baje.
+
+<Pista>
+
+Te hace falta un valor que se vaya construyendo sobre el anterior y que nadie mire hasta el final.
+
+</Pista>
+
+<Solucion>
+
+Sirve una función que cuente hasta `n` llevando un acumulador, `cuenta(n, a)`, que se llama a sí misma con `cuenta(n - 1, a + 1)`. En cada vuelta se mira `n`, para saber si se ha acabado, y así se calcula. `a` no la mira nadie, y al llegar al final es una fila de sumas tan larga como el número del que se partió. Por valor, `a` es un número en todas las vueltas.
+
+Se arregla forzando `a` en cada vuelta. El resultado es el mismo y no queda más de una suma pendiente.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="lista-que-recuerda" titulo="Una lista sin fin que recuerda" tipo="codigo">
+
+Cada número de Fibonacci es la suma de los dos anteriores. Escribe una clase `Lista` con un primer elemento y un resto que no se calcula hasta que se pide, y que se guarda al calcularlo. Con ella, define la lista de todos los números de Fibonacci a partir de sí misma y cuenta cuántas sumas hacen falta para llegar al de la posición 90.
+
+<Pista>
+
+La lista de Fibonacci empieza por 0 y por 1, y lo que sigue es la suma, elemento a elemento, de ella misma y de ella misma sin el primero.
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="evaluacion-perezosa/lista-que-recuerda" archivo="lista.py" />
+
+<Salida ejemplo="evaluacion-perezosa/lista-que-recuerda" paso="ejecutar" />
+
+Son 89 sumas, una por cada número desde la posición 2. `fib` aparece en su propia definición, y no hay problema porque está dentro de una función que se ejecuta más tarde, cuando `fib` ya existe.
+
+Si `resto` no guardase el resultado, cada elemento volvería a calcular los dos anteriores, y estos los suyos. Las sumas crecerían tanto como los propios números, y al de la posición 90 no se llegaría nunca.
+
+La pega es que `fib` es una variable global y retiene todos los elementos que se hayan calculado.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="abrir-lo-justo" titulo="Un archivo abierto lo justo" tipo="codigo">
+
+Arregla `lineas` para que siga leyendo de una en una y el archivo esté abierto mientras haga falta. ¿Cuándo se cierra ahora? ¿Y si quien la usa solo pide la primera línea?
+
+<Pista>
+
+El `with` tiene que estar dentro de algo que se quede a medias.
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="evaluacion-perezosa/efectos" archivo="arreglado.py" />
+
+<Salida ejemplo="evaluacion-perezosa/efectos" paso="arreglado" />
+
+Ahora `lineas` es un generador, y el `with` se queda abierto con él. Al llamarla no se abre nada. Se abre con el primer `next` y se cierra al pasar de la última línea.
+
+Si alguien pide solo la primera, el archivo sigue abierto hasta que el generador se cierre, y eso ocurre cuando se llama a su método `close` o cuando Python lo libera. Se ha cambiado un error que salía siempre por un archivo que puede quedar abierto más de la cuenta.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="registro-enorme" titulo="Un registro que no cabe" tipo="diseno">
+
+Un servidor escribe un registro de 50 GB, con una línea por petición. Hay que sacar las cien peticiones más lentas del día, el tiempo medio y cuántas han fallado. La máquina tiene 8 GB de memoria.
+
+1. Reparte el trabajo en generadores. ¿Cuáles dejan pasar cada línea y cuáles necesitan guardar algo?
+2. Tres personas escriben los tres cálculos por separado. ¿Por qué no pueden recibir los tres el mismo generador? Propón dos salidas.
+3. La línea 40 millones está mal escrita y hace fallar al que convierte el tiempo en un número. ¿En qué momento sale el error, y qué se ha hecho ya cuando sale?
+
+<Pista>
+
+Para las cien más lentas no hace falta ordenar el día entero. Para la segunda, acuérdate de lo que pasó al sumar dos veces.
+
+</Pista>
+
+<Solucion>
+
+1. Leer líneas, partirlas en campos y quedarse con las del día dejan pasar todo y no guardan nada. La media necesita dos números, la suma y la cuenta. Los fallos, uno. Las cien más lentas, una lista de cien que se va corrigiendo. Ordenar todo rompería la idea, porque para dar el primero hay que haber leído el último.
+2. El primero que lo recorriera lo gastaría, y los otros dos trabajarían con cero peticiones. El de los fallos diría que no hubo ninguno, y el de la media dividiría entre cero. Se puede leer el archivo tres veces, con un generador nuevo para cada cálculo, y cuesta tres lecturas de 50 GB. `itertools.tee` saca tres iteradores de uno, y aquí no ayuda. Guarda lo que uno ha leído y los otros no, y con los cálculos uno detrás de otro eso es el día entero. La otra salida es recorrerlo una vez y darle cada línea a los tres, y entonces manda el bucle y cada cálculo tiene que ser algo que recibe valores en lugar de pedirlos.
+3. Sale al llegar a esa línea, en mitad de los cálculos, y el error señala al generador que convierte, aunque quien estaba pidiendo era otro. Para entonces los tres resultados van por la línea 39 999 999. Si alguno había escrito algo a medias en el disco, ahí está. Hay que decidir de antemano qué se hace con una línea mala, y lo más sencillo es apartarla y contarla.
+
+</Solucion>
+
+</Ejercicio>
+
+## Lo que pasa mientras tanto
+
+Todo esto da por hecho que calcular más tarde da lo mismo que calcular ahora. Con números es verdad. Mira esta lista:
+
+<Codigo ejemplo="evaluacion-perezosa/mientras-tanto" archivo="cambia.py" />
+
+<Salida ejemplo="evaluacion-perezosa/mientras-tanto" paso="ejecutar" />
+
+El total se calculó antes de añadir el 5, y no lo cuenta. Las rápidas estaban pendientes, y el 5 sale. Las dos líneas hablan de la misma lista y no están de acuerdo.
+
+Haskell no tiene este problema porque en él las listas no cambian. Un cálculo se puede dejar para cuando sea si nadie puede tocar lo que necesita. La pregunta es entonces cómo se trabaja con datos que no cambian nunca, y cómo se le añade un 5 a una lista así. Es el asunto de <C id="inmutabilidad" />.

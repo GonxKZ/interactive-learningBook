@@ -1,0 +1,44 @@
+{
+  "id": "dificultar-el-ataque/codigo-nuevo",
+  "huella": "2ca7d4671f9a515e5c9e79b5c7f44f7fa5314d9e499edb38c9ee765a14c742a1",
+  "huellas": {
+    "manifiesto": "6bc39dd1843f359a183029034b32144a30f07b2ca1f06a991bd4f234a3f34628",
+    "archivos": [
+      {
+        "nombre": "codigo.c",
+        "huella": "0979bb9bca1b1667b311c555701bd581b14efd3d66b73333fbb027cbec262777"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:43:44.971Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 44.37
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -O2 -Wall -Wextra codigo.c -o codigo && exec ./codigo",
+      "codigoDeSalida": null,
+      "senal": "SIGSEGV",
+      "salida": "la función nueva devuelve 42\n",
+      "errores": ""
+    },
+    {
+      "id": "zonas",
+      "orden": "grep wx /proc/self/maps || echo \"ninguna zona con las dos cosas\"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "ninguna zona con las dos cosas\n",
+      "errores": ""
+    }
+  ]
+}

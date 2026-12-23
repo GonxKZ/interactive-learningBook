@@ -1,0 +1,45 @@
+{
+  "id": "evaluacion-perezosa/monadas",
+  "titulo": "Tres maneras de atar cálculos",
+  "archivos": [
+    "salida.py",
+    "perezosa.py",
+    "al-reves.py"
+  ],
+  "pasos": [
+    {
+      "id": "salida",
+      "titulo": "Un cálculo con lo que ha dicho",
+      "orden": "python3 salida.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "asociativa:              True"
+        }
+      }
+    },
+    {
+      "id": "perezosa",
+      "titulo": "Un cálculo que no acaba y va diciendo",
+      "orden": "python3 perezosa.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "voy por 3"
+        }
+      }
+    },
+    {
+      "id": "al-reves",
+      "titulo": "Un contador que viaja hacia atrás",
+      "orden": "python3 al-reves.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "faltaban 2 pasos"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

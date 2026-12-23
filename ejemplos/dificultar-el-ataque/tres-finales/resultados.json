@@ -1,0 +1,52 @@
+{
+  "id": "dificultar-el-ataque/tres-finales",
+  "huella": "f379b4ddaf264ebf3cfdc65be73f44a7b9188e8de2211240140c3759b32671a5",
+  "huellas": {
+    "manifiesto": "aa86caa416fd83594ffd9ca542df7238dd6f87e43763072b983f59d48ab75611",
+    "archivos": [
+      {
+        "nombre": "copia.c",
+        "huella": "7eacde5c60fbaa059c2dd323c922e002f1e3116ca8b3f509e20a1dec4f415c1f"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:43:58.669Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 45.73
+  },
+  "pasos": [
+    {
+      "id": "sin",
+      "orden": "gcc -std=c23 -O2 -Wall -Wextra -fno-stack-protector -U_FORTIFY_SOURCE copia.c -o copia && exec ./copia",
+      "codigoDeSalida": null,
+      "senal": "SIGSEGV",
+      "salida": "Hola, Una fras\n",
+      "errores": ""
+    },
+    {
+      "id": "canario",
+      "orden": "gcc -std=c23 -O2 -Wall -Wextra -fstack-protector-strong -U_FORTIFY_SOURCE copia.c -o copia && exec ./copia",
+      "codigoDeSalida": null,
+      "senal": "SIGABRT",
+      "salida": "Hola, Una fras\n",
+      "errores": "*** stack smashing detected ***: terminated\n"
+    },
+    {
+      "id": "fortify",
+      "orden": "gcc -std=c23 -O2 -Wall -Wextra -fno-stack-protector -U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=3 copia.c -o copia && exec ./copia",
+      "codigoDeSalida": null,
+      "senal": "SIGABRT",
+      "salida": "",
+      "errores": "*** buffer overflow detected ***: terminated\n"
+    }
+  ]
+}

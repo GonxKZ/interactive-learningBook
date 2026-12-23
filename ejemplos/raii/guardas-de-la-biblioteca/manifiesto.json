@@ -1,0 +1,21 @@
+{
+  "id": "raii/guardas-de-la-biblioteca",
+  "titulo": "Al salir, si falla y si va bien",
+  "archivos": [
+    "tres.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Salir de las dos maneras",
+      "orden": "g++ -std=c++23 -Wall -Wextra tres.cpp -o tres && ./tres",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "porque ha fallado"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

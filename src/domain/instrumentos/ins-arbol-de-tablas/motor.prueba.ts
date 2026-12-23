@@ -36,16 +36,36 @@ describe('lo que señala cada paso', () => {
   const pedir: Accion = { tipo: 'poner', pagina: X };
 
   it('al crear una tabla, la línea que lleva a ella, la tabla y lo que cuesta', () => {
-    expect(senala([pedir])).toEqual(['tabla-3-0']);
-    expect(senala([pedir, SEGUIR])).toEqual(['tabla-3-0/linea-170', PDPT, 'cuentas']);
-    expect(senala([pedir, SEGUIR, SEGUIR])).toEqual([`${PDPT ?? ''}/linea-341`, PD, 'cuentas']);
-    expect(senala([pedir, SEGUIR, SEGUIR, SEGUIR])).toEqual([`${PD ?? ''}/linea-170`, PT, 'cuentas']);
+    const entra = (...pisos: readonly number[]): readonly string[] => [
+      'la-que-entra',
+      ...pisos.map((piso) => `la-que-entra/numero-${piso}`),
+    ];
+    expect(senala([pedir])).toEqual(entra(3, 2, 1, 0));
+    expect(senala([pedir, SEGUIR])).toEqual([...entra(3, 2), 'tabla-3-0/linea-170', PDPT, 'cuentas']);
+    expect(senala([pedir, SEGUIR, SEGUIR])).toEqual([
+      ...entra(2, 1),
+      `${PDPT ?? ''}/linea-341`,
+      PD,
+      'cuentas',
+    ]);
+    expect(senala([pedir, SEGUIR, SEGUIR, SEGUIR])).toEqual([
+      ...entra(1, 0),
+      `${PD ?? ''}/linea-170`,
+      PT,
+      'cuentas',
+    ]);
     expect(senala(poner(X))).toEqual([`${PT ?? ''}/linea-344`, `pagina-${X}`, 'cuentas']);
   });
 
   it('si la tabla ya estaba, no cuesta nada', () => {
     const { estado } = hacer(poner(X));
-    expect(senala([{ tipo: 'poner', pagina: X + 1 }, SEGUIR], estado)).toEqual(['tabla-3-0/linea-170', PDPT]);
+    expect(senala([{ tipo: 'poner', pagina: X + 1 }, SEGUIR], estado)).toEqual([
+      'la-que-entra',
+      'la-que-entra/numero-3',
+      'la-que-entra/numero-2',
+      'tabla-3-0/linea-170',
+      PDPT,
+    ]);
   });
 
   it('en tandas, todas las que entran; y al quitar, la que se va', () => {
@@ -327,6 +347,7 @@ describe('lo que se cuenta', () => {
     expect(cada(10_000_000_000)).toBe('Poner 2 páginas, una cada unos 37 TiB');
     expect(cada(2499)).toBe('Poner 2 páginas, una cada 9996 KiB');
     expect(cada(2501)).toBe('Poner 2 páginas, una cada unos 10 MiB');
+    expect(cada(367_002)).toBe('Poner 2 páginas, una cada unos 1434 MiB');
     expect(cada(512 ** 3)).toBe('Poner 2 páginas, una cada 512 GiB');
   });
 
@@ -376,5 +397,13 @@ describe('lo que se cuenta', () => {
     expect(vista({ tipo: 'guion' }, motor.iniciar({ guion: [{ tipo: 'poner', pagina: 0 }] }))).toBe(
       'Poner la página `0x0`',
     );
+  });
+
+  it('de una página que va detrás de todas dice a cuánto está', () => {
+    const { estado } = hacer(poner(X));
+    const vista = (pagina: number): string => motor.describir({ tipo: 'poner', pagina }, estado);
+    expect(vista(X + 512)).toBe('Poner la página `0x555555758000`, a 2 MiB de la más alta');
+    expect(vista(X - 1)).toBe('Poner la página `0x555555557000`');
+    expect(vista(X)).toBe('Poner la página `0x555555558000`');
   });
 });

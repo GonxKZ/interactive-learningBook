@@ -1,0 +1,41 @@
+{
+  "id": "procedencia-de-punteros/a-por-b",
+  "huella": "8fb2405dc1cf00d311395ab2bdc82240c47ee8d3ab70a9bfa0e6574e26e59a58",
+  "huellas": {
+    "manifiesto": "2540fe162914154cbfa754ab38190068e36abb2a328cf3253c43cfbb083fffba",
+    "archivos": [
+      {
+        "nombre": "con-a.c",
+        "huella": "62f060ad8d1aec486bb397fdfbcd040230950f3c8874845a1118ea965a876c4a"
+      },
+      {
+        "nombre": "con-b.c",
+        "huella": "09be155bb6fe0d882fa3638807834da361a70e49e237dda0338965e0cf2fe4e2"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T07:18:34.127Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "gcc-o2",
+      "orden": "for f in con-a con-b; do gcc -std=c23 -O2 $f.c -o p && echo \"$f.c: $(./p)\"; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "con-a.c: y=2 *p=11\ncon-b.c: y=11 *p=11\n",
+      "errores": ""
+    },
+    {
+      "id": "volcado",
+      "orden": "for f in con-a con-b; do echo \"$f.c\" && gcc -std=c23 -O2 -fdump-tree-optimized=- -c $f.c -o $f.o | grep '= 11;'; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "con-a.c\n  MEM[(int *)&x + 4B] = 11;\ncon-b.c\n  y = 11;\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "id": "tensor-cores/julios",
+  "titulo": "Lo que gasta cada multiplicación de 4096",
+  "archivos": [
+    "julios.cu"
+  ],
+  "pasos": [
+    {
+      "id": "medir",
+      "titulo": "Siete medidas de cada una, según el contador de la GPU",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 julios.cu -lcublas -lnvidia-ml -o julios && ./julios",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^FP16, suma en FP16 +\\d"
+        }
+      },
+      "limites": {
+        "segundos": 400,
+        "memoriaMiB": 8000
+      }
+    }
+  ],
+  "determinista": false
+}

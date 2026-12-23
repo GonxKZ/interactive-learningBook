@@ -1,0 +1,33 @@
+{
+  "id": "operadores/diez-decimas",
+  "huella": "ef18b16e30ad8c5ac97451eac512a1887594bc0648ebe236d6563198b06a039f",
+  "huellas": {
+    "manifiesto": "c6d9dd5357521b22ad5a15d18cc94a87edb5fa337ea65c97b7a956d70e486462",
+    "archivos": [
+      {
+        "nombre": "fraccion.hpp",
+        "huella": "1e8d9849be8e8c8a10f6bc23e3755af0a79a3dd38c29b2742ba5d24fa356b3c0"
+      },
+      {
+        "nombre": "sumar.cpp",
+        "huella": "4adea5a9111a61c109000f306ec2dffe06918646223a7acb6e62d1e43ddea15b"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:30:08.784Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra sumar.cpp -o sumar && ./sumar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0.99999999999999989  ¿es 1? false\n1/1  ¿es 1? true\n",
+      "errores": ""
+    }
+  ]
+}

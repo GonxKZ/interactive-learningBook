@@ -1,0 +1,563 @@
+Queremos dividir una lista de notas entre la primera, para ver cuántas veces es mayor cada una. La función recibe la lista y dónde está el número por el que hay que dividir, y como ese número no lo va a tocar, el puntero lleva un `const`.
+
+<Codigo ejemplo="type-id-y-const/dividir" archivo="dividir.cpp" resalta="4,9" />
+
+<Predice id="dividir-entre-la-primera" pregunta="Las notas son 10, 20, 30 y 40. ¿Qué escribe?">
+  <Opcion>1 2 3 4</Opcion>
+  <Opcion correcta>1 20 30 40</Opcion>
+  <Opcion>No compila, porque se escribe en algo `const`</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="type-id-y-const/dividir" paso="puntero" />
+
+  </Respuesta>
+</Predice>
+
+La primera vuelta divide 10 entre 10 y guarda un 1 en `notas[0]`. Es el mismo entero que señala `entre`, así que las demás se dividen entre 1. El dato que la función había prometido no cambiar ha cambiado a mitad del bucle, y lo ha cambiado ella.
+
+El `const` ha hecho lo suyo. Dice que nadie escribirá *a través de* `entre`, y nadie lo ha hecho. Este capítulo va de qué promete exactamente cada `const`, y para poder decirlo hace falta antes saber a qué parte de un tipo se refiere.
+
+## Un tipo es una declaración sin el nombre
+
+<Desarrolla tema="type-id" />
+
+En <C id="declaradores">Base más declarador</C> salía a menudo un tipo suelto, como `int (*)(double)`. Se llama <Define id="type-id">type-id</Define>, y es lo que queda de una declaración cuando se le borra el nombre <F id="07-spec-2023-wg21-cpp23-n4950" en="§9.3.2, párr. 1" />. Hace falta cada vez que hay que decir un tipo y no se está declarando nada:
+
+<Codigo ejemplo="type-id-y-const/sitios" archivo="sitios.cpp" resalta="5,10,11,13,14,17" />
+
+<Salida ejemplo="type-id-y-const/sitios" paso="sitios" />
+
+<Comparativa titulo="Dónde se escribe un type-id">
+
+| Sitio | En el programa | Qué tipo es |
+|---|---|---|
+| Un alias | `using Busqueda = int const* (*)(double);` | Un puntero a función |
+| `sizeof` y `alignof` | `sizeof(int* [3])` | Un array de tres punteros |
+| Un molde | `(int)3.9`, `static_cast<int>(3.9)` | Un int |
+| Un <T id="argumento-de-plantilla" adelanto="el tipo que se le da a una plantilla entre los ángulos">argumento de plantilla</T> | `std::vector<int (*)(double)>` | Un puntero a función |
+| También una función entera | `std::function<int(double)>` | Una función que recibe un double y devuelve un int |
+| `new` | `new int[2][3]` | Un array de dos arrays de tres |
+
+</Comparativa>
+
+`std::function<int(double)>` se sale de lo normal porque ahí el tipo es el de una función, sin asterisco. Una variable no puede ser de ese tipo, pero a una plantilla se le puede decir igual, y ella saca de ahí qué recibe y qué devuelve.
+
+En la línea 17, `new int[2][3]` pide sitio para dos filas y devuelve un puntero a la primera. Por eso `fila` es un `int (*)[3]`.
+
+## Encontrar el hueco
+
+<Desarrolla tema="declarador-abstracto" />
+
+Un type-id se lee con el método de siempre. Falta saber por dónde empezar, porque no hay nombre. Lo que queda alrededor de su sitio se llama <Define id="declarador-abstracto">declarador abstracto</Define>, y la norma asegura que ese sitio es único <F id="07-spec-2023-wg21-cpp23-n4950" en="§9.3.2, párr. 1" />.
+
+Para encontrarlo, busca la posición en la que un nombre daría una declaración bien escrita. Tiene que estar detrás de todos los asteriscos y delante de todos los corchetes y de las listas de parámetros. Los asteriscos que hay dentro de una lista de parámetros no cuentan, porque son de otro tipo, que tiene su propio hueco. Si hay unos paréntesis que solo encierran un asterisco o un `&`, es ahí dentro, pegado al que cierra.
+
+<Diseccion id="dis-type-id-de-funcion" />
+
+<Comparativa titulo="El mismo tipo, con nombre y sin él">
+
+| Sin nombre | Con un nombre en el hueco | Cómo se lee |
+|---|---|---|
+| `int*` | `int* x` | Un puntero a int |
+| `int* [3]` | `int* x[3]` | Un array de tres punteros a int |
+| `int (*)[3]` | `int (*x)[3]` | Un puntero a un array de tres int |
+| `int (&)[3]` | `int (&x)[3]` | Una referencia a un array de tres int |
+| `int(double)` | `int x(double)` | Una función que recibe un double y devuelve un int |
+| `int (*)(double)` | `int (*x)(double)` | Un puntero a una función que recibe un double y devuelve un int |
+| `void (*(int, void (*)(int)))(int)` | `void (*x(int, void (*)(int)))(int)` | La función `signal` |
+
+</Comparativa>
+
+La norma trae una lista parecida, con el nombre puesto al lado de cada uno. Compara `int* [3]` con `int (*)[3]`. Cuando un mensaje de error los pone uno detrás de otro, lo que hay que mirar son esos paréntesis.
+
+### Unos paréntesis que hacen un tipo
+
+En `sizeof` cabe un tipo o un valor, y hay textos que se pueden leer de las dos maneras. `int{}` es un `int` recién creado que vale 0. ¿Y `int()`?
+
+<Codigo ejemplo="type-id-y-const/parece-valor" archivo="medir.cpp" resalta="4,5" />
+
+<Salida ejemplo="type-id-y-const/parece-valor" paso="clang" />
+
+Dentro de `sizeof`, `int()` se lee como el tipo de una función que no recibe nada y devuelve un `int`, y las funciones no tienen tamaño. Se aplica la regla de siempre, que todo lo que se puede leer como un tipo es un tipo <F id="07-spec-2023-wg21-cpp23-n4950" en="§9.3.3, párr. 2" />. <Epi c="observacion">GCC 15.2 avisa, lo compila y escribe un 1.</Epi> Con las llaves no hay duda.
+
+## Cada `const` cierra una puerta
+
+<Desarrolla tema="cada-capa-su-const" />
+
+Con un puntero hay dos objetos, el puntero y lo que hay al otro lado, y a cualquiera de los dos se le puede poner un <Define id="calificador-cv">calificador</Define>. Salen cuatro combinaciones. Este archivo prueba las ocho asignaciones:
+
+<Codigo ejemplo="type-id-y-const/cuatro-punteros" archivo="tabla.cpp" resalta="11,12,15,17" />
+
+<Salida ejemplo="type-id-y-const/cuatro-punteros" paso="tabla" />
+
+<Comparativa titulo="Qué deja hacer cada uno">
+
+| Declaración | Cómo se lee | `x = &otro` | `*x = 30` |
+|---|---|---|---|
+| `int* a` | Un puntero a int | Sí | Sí |
+| `int const* b` | Un puntero a un int constante | Sí | **No** |
+| `int* const c` | Un puntero constante a int | **No** | Sí |
+| `int const* const d` | Un puntero constante a un int constante | **No** | **No** |
+
+</Comparativa>
+
+Los dos mensajes de GCC dicen cuál de los dos objetos está cerrado. «Read-only *variable* ‘c’» es la variable `c`. «Read-only *location* ‘\* b’» es el sitio al que lleva `b`.
+
+Cuando se dice de palabra «un puntero constante», mucha gente piensa en `int const*`, que se puede mover adonde quieras. El constante es el entero. El `const` que cierra el puntero va después del asterisco. Según la norma, los calificadores que van ahí se aplican al puntero y no al objeto al que señala <F id="07-spec-2026-eel-dcl-ptr" en="párr. 1" />.
+
+Con dos asteriscos hay tres objetos y las cosas se combinan igual:
+
+<Diseccion id="dis-const-por-capas" />
+
+<Lamina id="lam-capas-de-const" recorrido="tres-asignaciones" />
+
+<Laboratorio id="lab05" escena="declaraciones/que-capa-es-const" />
+
+### El `const` de la propia variable
+
+El `const` que está más afuera, el que cierra el nombre que se declara, solo le importa a quien declara. Al copiar el valor se pierde, porque la copia es otro objeto. Con un `const int fija = 7;`, `int nota = fija;` da un `int` corriente.
+
+En los parámetros de una función se nota más, porque un parámetro es una copia de lo que se pasa.
+
+<Codigo ejemplo="type-id-y-const/de-fuera" archivo="dos-funciones.cpp" resalta="3,4,6,7" />
+
+<Predice id="const-en-los-parametros" pregunta="Hay cuatro líneas señaladas. ¿Cuántas funciones distintas declaran?">
+  <Opcion>Cuatro</Opcion>
+  <Opcion correcta>Tres</Opcion>
+  <Opcion>Dos</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="type-id-y-const/de-fuera" paso="funciones" />
+
+  </Respuesta>
+</Predice>
+
+`anotar(int const)` y `anotar(int)` son la misma. A quien la llama le da igual lo que haga la función con su copia, y la norma borra ese `const` del tipo de la función <F id="07-spec-2023-wg21-cpp23-n4950" en="§9.3.4.6, párr. 5" />. En la definición sí sirve, para no cambiar la copia sin querer. Las dos `mirar` son distintas, porque ahí el `const` está al otro lado del puntero y habla de un objeto de quien llama. El compilador elige una según se pueda escribir en la nota o no.
+
+## A la derecha de lo que cierra
+
+<Desarrolla tema="const-a-la-derecha" />
+
+`const int` e `int const` son el mismo tipo. Los dos son especificadores y se pueden cambiar de orden. Al otro lado del asterisco no hay elección, `const` va detrás.
+
+En una variable sin punteros, como `const int limite`, no hay nada que confundir y lo escribimos delante, como casi todo el mundo. En cuanto hay un asterisco o un `&`, en este capítulo va a la derecha. No es lo más corriente, y la mayor parte del código que leas, también en este libro, dirá `const int*`. Aquí ponemos `int const*` porque así todos los `const` siguen una sola regla, que es cerrar lo que tienen a su izquierda. Si no hay nada a la izquierda, cierran lo primero de la derecha.
+
+Además, con los `const` a la derecha y sin corchetes ni paréntesis, leer de derecha a izquierda funciona. `int const* const p` se lee «p es un constante puntero a un constante `int`». Es el único sitio en el que esa receta es de fiar.
+
+<Laboratorio id="lab05" escena="declaraciones/const-a-que-lado" />
+
+## Un `const` que no se puede añadir
+
+<Desarrolla tema="conversion-de-calificacion" />
+
+A una función que recibe un `int const*` se le puede pasar un `int*` sin escribir nada. El compilador añade el `const` con una <Define id="conversion-de-calificacion">conversión de calificación</Define>. Tiene sentido, porque quien recibe la dirección va a poder hacer menos cosas que quien la da.
+
+Con dos asteriscos la misma idea falla. Este programa está en la norma, con la línea 4 marcada como prohibida <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.3.6, párr. 3, nota 1" />:
+
+<Codigo ejemplo="type-id-y-const/doble-puntero" archivo="cinco.cpp" resalta="4" />
+
+<Salida ejemplo="type-id-y-const/doble-puntero" paso="cinco" />
+
+`&pc` es un `char**`, y se quiere guardar en un `const char**`. Solo se añade un `const`, y parece que GCC exagera. Para ver qué está evitando, lo obligamos con un molde y dejamos lo demás igual:
+
+<Codigo ejemplo="type-id-y-const/doble-puntero" archivo="forzado.cpp" resalta="6-8" />
+
+<Salida ejemplo="type-id-y-const/doble-puntero" paso="forzado" />
+
+`c` es constante y en su sitio de la memoria hay ahora una `C` mayúscula. Se ha cambiado un objeto `const` sin ningún molde sobre él. Paso a paso:
+
+1. `pcc` señala a `pc`, y cree que `pc` es un `const char*`.
+2. La línea 7 guarda en `pc`, a través de `pcc`, la dirección de `c`. A `pcc` le parece bien, porque los dos son `const char*`.
+3. `pc` es de verdad un `char*`, sin `const`, y ahora señala a `c`.
+4. La línea 8 escribe por `pc`, que tiene permiso.
+
+El agujero está en el paso 2. Se ha podido guardar algo en `pc` creyendo que era de otro tipo. Si el puntero de en medio también está cerrado, ese paso no compila y la conversión vuelve a ser segura. Por eso esta sí se permite:
+
+<Codigo ejemplo="type-id-y-const/doble-puntero" archivo="seguro.cpp" resalta="6" />
+
+La regla general sale de aquí. Si se añade `const` en un piso, hay que ponerlo en todos los que quedan entre ese y el nombre. Las reglas de C no llegan tan lejos y no permiten tampoco la última forma, aunque no haya ningún peligro. Con el mismo programa escrito en C, GCC da un error y Clang lo compila con un aviso:
+
+<Salida ejemplo="type-id-y-const/doble-puntero" paso="en-c-clang" />
+
+<Instrumento id="ins-tabla-de-calificacion" />
+
+## Por este camino no
+
+<Desarrolla tema="const-por-este-camino" />
+
+Volvamos a la función del principio. `int const* entre` promete que ella no va a escribir por ahí. No promete que el entero no cambie. Según la norma, un camino `const` no sirve para modificar un objeto, aunque el objeto no sea `const` y se pueda modificar por otro <F id="07-spec-2023-wg21-cpp23-n4950" en="§9.2.9.2, párr. 3" />.
+
+El compilador también lo sabe. En el código que generan GCC y Clang, `*entre` se vuelve a leer de la memoria en cada vuelta, porque cada escritura en `notas[i]` podría caer justo en ese entero. Con el `const` no gana nada. En <C id="tipo-efectivo-y-aliasing">Qué puede apuntar a qué</C> están las reglas que sí le dejan suponer que dos punteros no se pisan.
+
+El arreglo es no compartir el dato. Un `int` se copia tan deprisa como un puntero:
+
+<Codigo ejemplo="type-id-y-const/dividir" archivo="copia.cpp" resalta="3,9" />
+
+<Salida ejemplo="type-id-y-const/dividir" paso="copia" />
+
+Rust hace la promesa que aquí falta. Un `&i32` asegura que el entero no cambiará mientras se tenga esa referencia, y para cumplirlo el compilador no deja que otro lo pueda cambiar a la vez. El programa del principio, escrito igual, no compila:
+
+<Codigo ejemplo="type-id-y-const/otros" archivo="dividir.rs" resalta="1,9" />
+
+<Salida ejemplo="type-id-y-const/otros" paso="rust" />
+
+El `final` de Java promete lo mismo que el `const` pegado al nombre. Impide que la variable pase a señalar a otro objeto, y del objeto no dice nada. A una lista `final` se le pueden añadir elementos:
+
+<Codigo ejemplo="type-id-y-const/otros" archivo="Lista.java" resalta="5,6" />
+
+De vuelta a C++, con algo grande que no se quiera copiar la función puede leer lo que necesita al empezar y guardarlo en una variable suya. Vale lo mismo para una <T id="referencia" adelanto="otro nombre para un objeto que ya existe">referencia</T> a constante, `int const& entre`, que es otro camino con el mismo candado.
+
+## Cuando el objeto nació `const`
+
+<Desarrolla tema="objetos-const" />
+
+Hasta ahora el candado estaba en el camino. También puede estar en el objeto, si se declara `const` al crearlo. Entonces escribir en él es comportamiento indefinido, se llegue como se llegue <F id="07-spec-2023-wg21-cpp23-n4950" en="§9.2.9.2, párr. 4" />.
+
+`const_cast` quita el `const` de un camino, y con él se puede intentar:
+
+<Codigo ejemplo="type-id-y-const/dos-valores" archivo="local.cpp" resalta="4-6" />
+
+<Predice id="dos-valores" pregunta="Se escribe un 99 donde había un 10 constante, y luego se imprime la variable de dos maneras. ¿Qué sale?" ejemplo="type-id-y-const/dos-valores" paso="local">
+  <Opcion salida="99 99">99 99</Opcion>
+  <Opcion salida="10 10">10 10</Opcion>
+  <Opcion salida="10 99">10 99</Opcion>
+  <Respuesta>
+
+Los dos compiladores, con optimización y sin ella, escriben esto:
+
+<Salida ejemplo="type-id-y-const/dos-valores" paso="local" />
+
+  </Respuesta>
+</Predice>
+
+`limite` y `*p` son el mismo entero y dan dos números. Como `limite` nació constante, el compilador ha puesto un 10 directamente donde ponía `limite`, y no ha ido a mirar la memoria. En la memoria hay un 99.
+
+Con una constante que está fuera de las funciones el resultado es otro:
+
+<Codigo ejemplo="type-id-y-const/dos-valores" archivo="global.cpp" resalta="3,7" />
+
+<Epi c="observacion">En Linux, sin optimizar, este programa muere con una violación de segmento.</Epi> Las constantes globales van a una parte del ejecutable que el sistema carga en páginas de solo lectura (<C id="del-archivo-al-proceso">De un archivo a un proceso</C>), y la escritura no llega a hacerse. Con Clang y `-O2` no muere. El compilador quita la escritura, porque en un programa correcto no puede ocurrir, y pone el 10 en los dos sitios:
+
+<Salida ejemplo="type-id-y-const/dos-valores" paso="global-optimizado" />
+
+Son tres resultados para el mismo error, y la norma no promete ninguno.
+
+Si el programa se ejecuta al compilar, el compilador sí tiene que verlo:
+
+<Codigo ejemplo="type-id-y-const/dos-valores" archivo="al-compilar.cpp" resalta="4,8" />
+
+<Salida ejemplo="type-id-y-const/dos-valores" paso="al-compilar" />
+
+Escribir después de un `const_cast` solo es correcto cuando el objeto no nació `const`. Aquí `hueco` es un `int` corriente y el `const` lo había puesto el camino:
+
+<Codigo ejemplo="type-id-y-const/dos-valores" archivo="permitido.cpp" resalta="3,6" />
+
+Está permitido y sigue siendo mala idea, porque quien llama a `rellenar` ve un `int const*` y cree que su variable está a salvo. Las guías de C++ dicen que deja a `const` por mentiroso <F id="07-guide-2026-isocpp-core-guidelines" en="ES.50" />. El uso honrado es llamar a una función vieja que no escribe y a la que se le olvidó poner el `const`.
+
+## Funciones que prometen no tocar el objeto
+
+<Desarrolla tema="funciones-miembro-const" />
+
+`anunciar` recibe un marcador para leerlo, y lo dice con un `const`:
+
+<Codigo ejemplo="type-id-y-const/miembro-const" archivo="marcador.cpp" resalta="7,8,11" />
+
+`puntos()` lleva un `const` detrás de los paréntesis. Es una <Define id="funcion-miembro-const">función miembro `const`</Define>, y promete no cambiar el objeto. `sumar` no lo lleva, porque lo cambia. Con un marcador constante solo se puede llamar a las primeras. Si a `puntos` se le olvida el `const`, no se la puede usar desde `anunciar` aunque no toque nada:
+
+<Salida ejemplo="type-id-y-const/miembro-const" paso="olvido-clang" />
+
+GCC dice lo mismo con otras palabras, «passing ‘const Marcador’ as ‘this’ argument discards qualifiers», y ahí está la explicación. Cuando se llama a una función miembro con un objeto, dentro hay un puntero a él, `this`. En una corriente es un `Marcador*`. En una `const` es un `Marcador const*` <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.5.2, párr. 3" />, y por él no se puede escribir en ningún miembro:
+
+<Salida ejemplo="type-id-y-const/miembro-const" paso="dentro" />
+
+La posición del `const` tiene su lógica. `int Marcador::puntos() const` se lee «puntos es una función miembro de Marcador que no toca el objeto, no recibe nada y devuelve un `int`». Delante del `int` hablaría de lo que se devuelve.
+
+El `const` forma parte del tipo de la función, así que puede haber dos con el mismo nombre, una con él y otra sin él. El compilador elige según el objeto. Es lo que hace `std::vector` con los corchetes. De un vector constante salen elementos que no se pueden cambiar, y de uno corriente, elementos que sí.
+
+La costumbre útil es ponérselo a todas las funciones que no cambien nada y dejar que el compilador proteste cuando sobre. Las guías lo recomiendan así <F id="07-guide-2026-isocpp-core-guidelines" en="Con.2" />. Ponerlo más tarde cuesta mucho, porque cada función que lo gana obliga a todas las que llama.
+
+## La promesa se acaba en el puntero
+
+<Desarrolla tema="const-superficial" />
+
+¿Qué pasa si uno de los miembros es un puntero?
+
+<Codigo ejemplo="type-id-y-const/superficial" archivo="vista.cpp" resalta="4,5,10-12" />
+
+<Predice id="const-superficial" pregunta="`vista` es constante y `tocar` lleva `const`. ¿Compila?">
+  <Opcion>No, `tocar` escribe en el dato</Opcion>
+  <Opcion>`tocar` compila, pero la línea 12 no</Opcion>
+  <Opcion correcta>Sí, y escribe 101</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="type-id-y-const/superficial" paso="vista" />
+
+  </Respuesta>
+</Predice>
+
+En un objeto constante, el miembro `int* dato` se comporta como un `int* const`. El puntero está cerrado y el entero no. `const` cierra los miembros del objeto y no sigue los punteros, así que se dice que es superficial. El compilador no puede saber si el entero es parte de la vista o algo de otro que la vista solo mira, así que lo tiene que decidir quien escribe la clase.
+
+Si la constancia tiene que llegar al dato, el puntero se hace privado y se da acceso con dos funciones, una para cada caso:
+
+<Codigo ejemplo="type-id-y-const/superficial" archivo="profunda.cpp" resalta="6,7,15" />
+
+<Salida ejemplo="type-id-y-const/superficial" paso="profunda" />
+
+Un `std::vector` constante no deja cambiar sus elementos, y lo consigue así. Un `std::unique_ptr` constante o un `std::span` constante sí dejan, porque hacen de puntero.
+
+## Lo que puede cambiar sin que se note
+
+<Desarrolla tema="mutable" />
+
+A veces la promesa molesta. Esta clase calcula la suma de las notas la primera vez que se la piden y se la guarda para las siguientes:
+
+<Codigo ejemplo="type-id-y-const/mutable" archivo="cache.cpp" resalta="8,18,23" />
+
+<Salida ejemplo="type-id-y-const/mutable" paso="cache" />
+
+Para quien la usa, `suma` no cambia nada, y tiene que poder llamarla con unas notas constantes. Por dentro sí apunta el resultado en `suma_`. Con `mutable`, ese miembro queda fuera del `const` <F id="07-spec-2023-wg21-cpp23-n4950" en="§9.2.2, párr. 9" />. Un <Define id="miembro-mutable">miembro `mutable`</Define> es para lo que no se nota desde fuera, como un resultado guardado, un contador de usos o un <T id="mutex" adelanto="un objeto que solo puede tener cogido un hilo a la vez">mutex</T>.
+
+Y trae un problema que no se ve en esta clase. Dos hilos que solo leen un objeto no se estorban, y casi todo el mundo cuenta con que llamar a funciones `const` es leer. La biblioteca estándar lo cumple con las suyas <F id="07-spec-2023-wg21-cpp23-n4950" en="§16.4.6.10, párr. 3" />. Aquí dos hilos llaman a `suma` a la vez, y los dos escriben en `suma_`:
+
+<Codigo ejemplo="type-id-y-const/mutable" archivo="hilos.cpp" resalta="7,12,14,21,24,25" />
+
+Compilado con `-fsanitize=thread`, el programa avisa de una <T id="carrera-de-datos" adelanto="dos hilos tocan el mismo dato a la vez y al menos uno escribe">carrera de datos</T>, que es comportamiento indefinido:
+
+<Salida ejemplo="type-id-y-const/mutable" paso="hilos" />
+
+El arreglo es un mutex, que también tiene que ser `mutable`, porque cogerlo lo cambia:
+
+<Codigo ejemplo="type-id-y-const/mutable" archivo="con-cerrojo.cpp" resalta="8,9,13" />
+
+Si pones un `mutable`, piensa enseguida quién más puede estar llamando a la función.
+
+## Un alias nombra un tipo
+
+<Desarrolla tema="alias-y-texto" />
+
+<Codigo ejemplo="type-id-y-const/alias" archivo="alias.cpp" resalta="3,4,8,9" />
+
+Las líneas 8 y 9 parecen iguales, y los `static_assert` dicen que no lo son. `p1` es un `int* const` y `p2`, un `int const*`. En la función `probar`, a cada uno se le hace lo que el otro no dejaría.
+
+La macro es texto. Antes de compilar, la línea 9 se convierte en `const int* p2`, y el `const` cae al lado del `int`. El alias es otro nombre de un tipo que ya está hecho <F id="07-spec-2026-eel-dcl-typedef" en="párrs. 1 y 2" />, así que `const Puntero` dice «un `Puntero` constante», y lo que se cierra es el puntero.
+
+<Diseccion id="dis-alias-const" />
+
+Con el `const` a la derecha se ve mejor, `Puntero const p1`. Y es otra razón para no esconder un asterisco dentro de un alias.
+
+Con un alias de un array pasa algo que a primera vista contradice lo anterior:
+
+<Codigo ejemplo="type-id-y-const/alias-de-array" archivo="fila.cpp" resalta="3,5,7,8,11" />
+
+<Salida ejemplo="type-id-y-const/alias-de-array" paso="fila" />
+
+`Fila const` cierra las tres casillas. Un array no tiene nada aparte de sus elementos, y ponerle un calificador es ponérselo a cada uno <F id="07-spec-2023-wg21-cpp23-n4950" en="§6.8.5, párr. 3" />. Un puntero sí es un objeto distinto de aquello a lo que señala, y por eso con él hay que elegir.
+
+## `volatile`
+
+<Desarrolla tema="volatile" />
+
+El otro calificador va en los mismos sitios y habla de otra cosa. En <C id="registros-del-hardware">Hablar con el hardware</C> sirve para leer una dirección en la que quien escribe es un aparato. Con un objeto corriente, el compilador puede ahorrarse una lectura si ya sabe el valor, o una escritura que nadie va a leer, mientras que con uno `volatile` tiene que hacerlas todas, porque cada acceso cuenta como algo que se ve desde fuera <F id="07-spec-2023-wg21-cpp23-n4950" en="§4.1.1, párr. 6.1" />.
+
+<RayosX id="rx-volatile-no-se-elimina" />
+
+Se usa para los registros de un aparato, para una variable que toca un manejador de señales, que se declara `volatile std::sig_atomic_t` <F id="07-spec-2023-wg21-cpp23-n4950" en="§6.9.2.2, párr. 22" />, y en C para las variables que tienen que conservar su valor después de un `longjmp` <F id="07-spec-2018-wg14-c17-n2310" en="§7.13.2.1, párr. 3" />. En los tres casos el valor cambia, o se lee, sin que el compilador lo pueda ver siguiendo el programa línea a línea.
+
+No sirve para hablar entre hilos. Aquí dos hilos suman mil veces cada uno a un contador `volatile`:
+
+<Codigo ejemplo="type-id-y-const/volatil-hilos" archivo="cuenta.cpp" resalta="3,6" />
+
+<Salida ejemplo="type-id-y-const/volatil-hilos" paso="cuenta" />
+
+La lectura y la escritura se hacen las dos, pero entre una y otra puede entrar el otro hilo, leer el mismo número y guardar la misma suma, de modo que de las dos solo queda una. `volatile` tampoco pone orden con las demás variables. Las guías son tajantes y dicen que no tiene nada que ver con la concurrencia <F id="07-guide-2026-isocpp-core-guidelines" en="CP.8" />. Para eso están `std::atomic` y los cerrojos.
+
+Se puede combinar con `const`. Un `int const volatile*` señala a algo que tú no puedes cambiar y que cambia solo, como el registro de un termómetro.
+
+## `const` no quiere decir «calculado al compilar»
+
+<Desarrolla tema="const-en-c-y-cpp" />
+
+En C++, un `const int` que nace con un número escrito vale en cualquier sitio que pida un número conocido al compilar. En C no vale, y además, si es global, se ve desde otros archivos. Las dos diferencias están en <C id="c-frente-a-cpp">C++ no contiene a C</C>. De la primera se saca fácilmente una idea equivocada, que `const` es para las constantes que se conocen al compilar.
+
+<Codigo ejemplo="type-id-y-const/constante" archivo="constante.cpp" resalta="3-6" />
+
+<Predice id="que-se-sabe-al-compilar" pregunta="Un `static_assert` necesita valores que se sepan al compilar. ¿Cuáles de los cuatro valen?">
+  <Opcion>Los cuatro, son constantes</Opcion>
+  <Opcion>`lados`, `mitad` y `tercio`, porque su valor está escrito</Opcion>
+  <Opcion correcta>Solo `lados` y `tercio`</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="type-id-y-const/constante" paso="constante" />
+
+  </Respuesta>
+</Predice>
+
+`elegido` es constante y nadie sabe cuánto vale hasta que se ejecuta. `const` solo dice que no cambiará. El de `mitad` sorprende más. La norma deja usar al compilar un `const` entero o de enumeración si nace con un valor conocido, y no uno de coma flotante <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.7, párrs. 3 y 4" />. Es un permiso especial, de cuando no había otra forma de decirlo.
+
+Desde C++11 la hay. `constexpr` exige que el valor se pueda calcular al compilar, y da un error si no. Sirve para cualquier tipo que lo permita, y C lo tiene para las variables desde C23. Quédate con el reparto. `const` es para lo que no va a cambiar, y `constexpr`, para lo que se sabe antes de ejecutar. En <C id="evaluar-al-compilar">Calcular al compilar</C> se ve hasta dónde llega.
+
+## Ejercicios
+
+<Ejercicio id="donde-esta-el-hueco" titulo="Buscar el hueco" tipo="lapiz">
+
+Escribe cada tipo con el nombre `x` en su sitio y léelo.
+
+1. `char const* const`
+2. `double (*)[4]`
+3. `double* (*)()`
+4. `int (&)(int)`
+5. `char const* (*[2])(int)`
+
+<Pista>
+
+En la 5 hay un asterisco y unos corchetes dentro de los paréntesis. El nombre va entre los dos.
+
+</Pista>
+
+<Solucion>
+
+1. `char const* const x`. Un puntero constante a un char constante.
+2. `double (*x)[4]`. Un puntero a un array de cuatro double.
+3. `double* (*x)()`. Un puntero a una función sin parámetros que devuelve un puntero a double.
+4. `int (&x)(int)`. Una referencia a una función que recibe un int y devuelve un int.
+5. `char const* (*x[2])(int)`. Un array de dos punteros a funciones que reciben un int y devuelven un puntero a un char constante.
+
+En la 5 se falla poniendo el nombre después de `[2]`. Los corchetes van siempre detrás del nombre.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="tres-pisos" titulo="Qué conversiones compilan" tipo="codigo">
+
+Con `int** a;`, di cuáles de estas líneas compilan y comprueba las cinco.
+
+1. `int const** b = a;`
+2. `int* const* c = a;`
+3. `int const* const* d = a;`
+4. `int** const e = a;`
+5. `int const** const f = a;`
+
+<Pista>
+
+Se puede añadir `const` en un piso si están cerrados todos los que hay entre ese y el nombre. El `const` pegado al nombre es de la variable nueva, y no cuenta.
+
+</Pista>
+
+<Solucion>
+
+Compilan la 2, la 3 y la 4.
+
+La 1 es la del capítulo. La 2 cierra el puntero de en medio y no toca el `int`, así que no abre nada. La 3 cierra los dos. En la 4, el `const` es de la variable `e`, que es una copia de `a`, y copiar a algo constante siempre se puede.
+
+La 5 engaña. Hay dos `const` como en la 3, pero uno es el de la variable. El puntero de en medio sigue abierto, y con él se podría hacer lo mismo que con la 1.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="un-solo-asterisco" titulo="Por qué con uno no pasa" tipo="lapiz">
+
+El programa que cambia `c` sin permiso necesita un puntero a puntero. Explica por qué con un solo asterisco no se puede montar. Empieza por `char* pc` y `const char* p = pc;`.
+
+<Pista>
+
+Mira si desde `p` se puede guardar algo en `pc`.
+
+</Pista>
+
+<Solucion>
+
+No se puede. `p` es una copia de la dirección que hay en `pc`. Si después se hace `p = &c`, cambia `p`, y `pc` sigue señalando a donde estaba. Para que `pc` acabe señalando a `c` hay que escribir en `pc`, y desde `p` no se llega a él.
+
+Con `const char** pcc = &pc` sí se llega, porque `*pcc` es `pc`. El peligro está en tener dos nombres para el mismo puntero que no se ponen de acuerdo en su tipo.
+
+Quien contesta «porque `p` es `const`» va por mal camino. `p` se puede cambiar, y lo que está cerrado es el carácter.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="arreglar-la-clase" titulo="Una clase que promete de más" tipo="codigo">
+
+```cpp
+class Agenda {
+    std::vector<std::string>* nombres_;
+
+public:
+    std::string& primero() const { return nombres_->front(); }
+    int cuantos() { return static_cast<int>(nombres_->size()); }
+};
+```
+
+Compila sin avisos. Di qué dos cosas están mal, qué se puede hacer con una `Agenda const&` que no se debería, y arréglalas.
+
+<Pista>
+
+A una función le sobra un `const` y a otra le falta. Mira qué devuelve cada una.
+
+</Pista>
+
+<Solucion>
+
+`primero` promete no cambiar la agenda y entrega una referencia con la que se cambia el primer nombre. Con `Agenda const& a` se puede escribir `a.primero() = "nadie"`. Compila porque el `const` no pasa del puntero.
+
+`cuantos` no cambia nada y no lo dice, así que con una agenda constante no se puede ni contar.
+
+```cpp
+std::string& primero() { return nombres_->front(); }
+std::string const& primero() const { return nombres_->front(); }
+int cuantos() const { return static_cast<int>(nombres_->size()); }
+```
+
+Si el vector fuera un miembro y no un puntero, la primera versión no habría compilado. `nombres_.front()` en una función `const` devuelve un `std::string const&`, y no se puede guardar en un `std::string&`. Es una buena razón para no usar un puntero donde basta con el objeto.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="candados-en-la-mesa" titulo="Dejar compilar solo una línea" tipo="instrumento">
+
+En la mesa del laboratorio, con dos asteriscos, hay tres asignaciones posibles, `p = …`, `*p = …` y `**p = …`. Coloca los `const` para que compile solo la segunda. Después, para que no compile ninguna. ¿Cuántas combinaciones distintas hay en total?
+
+<Pista>
+
+Cada `const` cierra una y solo una.
+
+</Pista>
+
+<Solucion>
+
+Solo la segunda, `int const** const p`. Está cerrado el entero, está cerrado `p` y queda abierto el de en medio.
+
+Ninguna, `int const* const* const p`.
+
+Hay tres candados que se ponen o no, así que son ocho combinaciones. `const int` e `int const` cuentan como la misma.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="una-api-de-lectura" titulo="Un mapa que se mira y no se toca" tipo="diseno">
+
+Un juego tiene una clase `Mapa` con las casillas en un `std::vector`. El código que dibuja tiene que poder leerlas todas sesenta veces por segundo y no debe cambiar ninguna. El que calcula rutas quiere guardarse la última ruta para no repetirla, y lo llaman varios hilos con un `Mapa const&`. Diseña las funciones de la clase. Di dónde pones cada `const`, si usas `mutable` y qué cambiarías si solo hubiera un hilo.
+
+<Pista>
+
+Piensa quién es el dueño de la última ruta. ¿Es algo del mapa o de quien la calcula?
+
+</Pista>
+
+<Solucion>
+
+Una respuesta posible.
+
+Para dibujar, una función `const` que devuelva algo que deje leer sin copiar, por ejemplo `std::span<Casilla const> casillas() const`. El `const` de dentro cierra las casillas, y hace falta porque un `span` a secas dejaría cambiarlas. El de fuera dice que la función no toca el mapa, y sin él no se podría llamar con un `Mapa const&`.
+
+La última ruta se puede guardar en el mapa con un `mutable` y un mutex. Funciona, y todos los hilos se pararían a esperar en el mismo sitio. Me parece mejor sacarla fuera, a un `BuscadorDeRutas` que tiene cada hilo, con una referencia constante al mapa y su última ruta como miembro corriente. No hace falta `mutable` ni mutex, y el mapa vuelve a ser solo un mapa.
+
+Con un solo hilo, el `mutable` sin mutex es correcto y más cómodo. Habría que dejar escrito en la clase que no se puede usar desde varios, porque nada en el tipo lo dice.
+
+</Solucion>
+
+</Ejercicio>

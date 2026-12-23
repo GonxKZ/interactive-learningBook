@@ -1,0 +1,21 @@
+{
+  "id": "tablas-hash/en-su-orden",
+  "titulo": "Copiar una tabla en el orden en que está guardada",
+  "archivos": [
+    "orden.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Las mismas claves en tres tablas",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 orden.cpp -o orden && ./orden",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^copiada, con la misma función +3543\\.12 miradas"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

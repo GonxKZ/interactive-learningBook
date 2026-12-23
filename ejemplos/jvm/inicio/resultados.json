@@ -1,0 +1,71 @@
+{
+  "id": "jvm/inicio",
+  "huella": "b81ae7bb17dcc3ce517011424c03f7c5e1a9f1745158e64b89a8e7d3ad544168",
+  "huellas": {
+    "manifiesto": "44749c25f34f815b24bf427eaa015d5900da6043063704e520a6cfbdcbdaa291",
+    "archivos": [
+      {
+        "nombre": "Cuando.java",
+        "huella": "6a3bda8907a9fa0fa6a1bed88f30859e7517bf77fd9d14b14c89009a3db7d48a"
+      },
+      {
+        "nombre": "Orden.java",
+        "huella": "8ba84b5375e0e02feb223524c3321226d3f407cb41308ffed7ab897d36a81852"
+      },
+      {
+        "nombre": "Falla.java",
+        "huella": "70376a2881b46f4cabb3807fc1bcf27638084042521a28cbffc89bd6c91af081"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:36:13.849Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "javac": "javac 21.0.13.1",
+    "javap": "21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "cuando",
+      "orden": "javac *.java && java Cuando",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "un array de Hija:\nHija.TOPE:\nHija.contador:\n  se inicializa Padre\nHija.CAJA:\n  se inicializa Hija\nnew Hija():\n",
+      "errores": ""
+    },
+    {
+      "id": "constante",
+      "orden": "javap -c Cuando | sed -n '/void main/,/return/p' | grep -E 'Hija|bipush'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "       3: ldc           #13                 // String un array de Hija:\n       9: anewarray     #21                 // class Hija\n      16: ldc           #23                 // String Hija.TOPE:\n      21: bipush        10\n      27: ldc           #25                 // String Hija.contador:\n      32: getstatic     #27                 // Field Hija.contador:I\n      39: ldc           #31                 // String Hija.CAJA:\n      44: getstatic     #33                 // Field Hija.CAJA:Ljava/lang/Integer;\n      55: ldc           #43                 // String new Hija():\n      60: new           #21                 // class Hija\n      64: invokespecial #45                 // Method Hija.\"<init>\":()V\n",
+      "errores": ""
+    },
+    {
+      "id": "orden",
+      "orden": "java Orden",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "antes vale 0, y despues, 5\n",
+      "errores": ""
+    },
+    {
+      "id": "falla",
+      "orden": "java Falla",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1: java.lang.ExceptionInInitializerError\n   por java.lang.NumberFormatException: Cannot parse null string\n2: java.lang.NoClassDefFoundError: Could not initialize class Ajustes\n   por java.lang.ExceptionInInitializerError: Exception java.lang.NumberFormatException: Cannot parse null string [in thread \"main\"]\n",
+      "errores": ""
+    },
+    {
+      "id": "va",
+      "orden": "java -Dhilos=4 Falla",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "4\n4\n",
+      "errores": ""
+    }
+  ]
+}

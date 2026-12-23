@@ -1,0 +1,46 @@
+{
+  "id": "c-frente-a-cpp/sonido",
+  "huella": "a6c8c662f08ca32a36b80db25db8a425d54c38c5ebfe376aa01cca96faa453e8",
+  "huellas": {
+    "manifiesto": "54ee8629ac460468d198731a26923f0c8366c53ed705767189027f62bfca725e",
+    "archivos": [
+      {
+        "nombre": "sonido.h",
+        "huella": "2387cde91e58d22992b24059d7b5b5cf4cb196b1e30d5ef6c6631dfbaf3ea3e6"
+      },
+      {
+        "nombre": "sonido.c",
+        "huella": "cf6360f2d01380127329ad74a1cc270cf5b058488747c811a48ca5622d9a56b8"
+      },
+      {
+        "nombre": "prueba.cpp",
+        "huella": "dd62d286ba284c49d21560cc50452ffa65a6b211f42c025c07ff996b1e0638d0"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:51:30.451Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "for c in gcc:g++ clang:clang++; do ${c%:*} -std=c23 -pedantic-errors -Wall -Wextra -c sonido.c && ${c#*:} -std=c++23 -pedantic-errors -Wall -Wextra prueba.cpp sonido.o -o p && ./p; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0.75 1.50 triangular\n0.75 1.50 triangular\n",
+      "errores": ""
+    },
+    {
+      "id": "nombres",
+      "orden": "gcc -std=c23 -c sonido.c && g++ -std=c++23 -c prueba.cpp && for f in sonido prueba; do nm $f.o | grep -E \"mezclar|onda\"; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0000000000000000 T mezclar\n0000000000000078 T nombre_de_onda\n                 U mezclar\n                 U nombre_de_onda\n",
+      "errores": ""
+    }
+  ]
+}

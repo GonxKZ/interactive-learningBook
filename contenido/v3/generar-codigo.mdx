@@ -1,0 +1,686 @@
+En <C id="leer-ensamblador" /> quedó algo sin explicar. Para la misma cuenta, Clang escribía dos instrucciones y GCC, una. La función `indice` de este archivo es de esa clase.
+
+<Codigo ejemplo="generar-codigo/seleccion" archivo="seleccion.c" resalta="5" />
+
+`lea` sabe hacer entera la cuenta de `indice`, porque suma un registro, otro multiplicado por 1, 2, 4 u 8, y un número, que es justo lo que hay aquí. Vamos a compilarla para dos procesadores que tienen esa misma instrucción, un Skylake de Intel y un Zen 4 de AMD.
+
+<Predice id="una-o-dos" pregunta="¿Con cuántas instrucciones hace Clang la cuenta en cada procesador, sin contar `retq`?">
+  <Opcion>Con una en los dos</Opcion>
+  <Opcion>Con dos en los dos</Opcion>
+  <Opcion correcta>Con dos en el Skylake y con una en el Zen 4</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="generar-codigo/seleccion" paso="indice" />
+
+Un Skylake tarda tres ciclos en una `lea` que suma tres cosas y uno en la que suma dos <F id="agner-fog-2025-instruction-tables" en="Skylake, p. 295" />. Con una `lea` corta y una `add` son dos ciclos. En un Zen 4 la larga tarda dos <F id="agner-fog-2025-instruction-tables" en="Zen 4, p. 126" />, igual que la pareja, y se ahorra una instrucción. Con `x86-64` a secas, que es para cualquier procesador, Clang hace lo mismo que para el Skylake.
+
+  </Respuesta>
+</Predice>
+
+De elegir instrucciones se encarga la última parte del compilador, la que pasa de la <T id="representacion-intermedia">representación intermedia</T> a las instrucciones de un procesador. De un lado hay tantos registros como hagan falta y unas pocas operaciones sencillas. Del otro, si es un x86-64, hay 16 registros y cientos de instrucciones, algunas muy raras.
+
+En este capítulo vas a escribir esa parte con programas cortos. Al final traducirás a x86-64 un bucle de L, lo ejecutarás y lo pondrás al lado de lo que escribe LLVM con el mismo bucle.
+
+## Tres decisiones
+
+<Desarrolla tema="tres-trabajos" />
+
+La <Define id="seleccion-de-instrucciones">selección de instrucciones</Define> elige con qué instrucciones se hace cada operación. La <Define id="planificacion-de-instrucciones">planificación de instrucciones</Define> las pone en orden. La <Define id="asignacion-de-registros">asignación de registros</Define> le busca un registro del procesador a cada valor.
+
+LLVM trabaja en ese orden, con otras etapas en medio <F id="06-2026-llvm-target-independent-code-generator" en="«The high-level design of the code generator»" />. Al acabar la selección, las instrucciones ya son las del procesador, y casi todos sus operandos son todavía <T id="registro-virtual">registros virtuales</T>. Luego las ordena y les hace algunas mejoras. Después reparte los registros, y ahí pueden aparecer cargas y escrituras que no estaban en el programa, porque no siempre cabe todo. Cuando ya sabe cuánta pila necesita la función, escribe el principio y el final, que reservan ese sitio y lo devuelven. Quedan unos retoques y escribir el resultado, en ensamblador o en <T id="codigo-maquina">código máquina</T>.
+
+El programa `llc`, que ya usaste en <C id="bajar-a-llvm" />, hace todo ese camino y puede enseñar la función después de cada etapa. Aquí está `indice` en tres momentos, con el Skylake como destino.
+
+<Salida ejemplo="generar-codigo/seleccion" paso="fases" />
+
+En la primera parte, recién acabada la selección, hay una sola instrucción que calcula, `LEA64r`, y tres copias. Dos traen los argumentos desde los registros en los que llegan y la otra deja el resultado en `rax`. Esta es la `LEA64r`, pieza a pieza.
+
+<Diseccion id="dis-lea-sin-registros" />
+
+En la segunda parte los registros ya están repartidos. `%1` se ha quedado en `rsi`, donde estaba el argumento, y con eso su copia sobra. Con las otras dos ocurre lo mismo.
+
+En la tercera está lo que preguntábamos al principio. *X86 LEA Fixup* es uno de los retoques del final. Si encuentra una `lea` de tres sumandos y el destino es un procesador en el que son lentas, como el Skylake, la parte en dos. Lo de `tied-def 0` quiere decir que `add` suma y guarda en el mismo registro, e `implicit-def $eflags`, que además escribe las <T id="bandera">banderas</T>, cosa que `lea` no hace.
+
+## Un árbol cubierto de baldosas
+
+<Desarrolla tema="cubrir-un-arbol" />
+
+Empezamos por la selección. La función `carga` lee `v[i + 2]`, y en la representación de LLVM son tres instrucciones.
+
+<Salida ejemplo="generar-codigo/seleccion" paso="ir" />
+
+La primera `getelementptr` avanza `i` elementos de ocho bytes desde `v`. La segunda avanza 16 bytes, que son los dos elementos del `+ 2`. `load` lee lo que hay allí. Traduciendo cada una por separado saldrían al menos tres instrucciones de x86-64, y Clang ha escrito una.
+
+<Salida ejemplo="generar-codigo/seleccion" paso="x86" />
+
+Para ver qué operaciones se pueden juntar ayuda escribirlas como un árbol.
+
+```text
+carga(suma(suma(v, mul(i, 8)), 16))
+```
+
+Se lee de dentro afuera. Se multiplica `i` por 8, se suma `v`, se suman 16 y se carga lo que haya en esa dirección.
+
+Cada instrucción del procesador puede tapar un trozo del árbol. `movq (%rax), %rcx` tapa una carga. `movq 16(%rax), %rcx` tapa una carga y la suma de un número que tenga justo debajo. Elegir instrucciones es cubrir el árbol entero con piezas de estas, como quien cubre un suelo con baldosas de distintas formas, sin huecos y sin montar una sobre otra. Las nuestras están en esta tabla.
+
+<Codigo ejemplo="generar-codigo/baldosas" archivo="baldosas.ts" region="tabla" llamadas={["'carga(suma(suma(R1, mul(R2, E)), N))'", 'tres, ', "'addq $N, R1 → D'"]}>
+  1. En el sitio de `R1` y de `R2` puede haber cualquier árbol, que se cubrirá con otras baldosas y dejará su resultado en un registro. `N` es un número, y `E`, una de las cuatro escalas.
+  2. Detrás de cada dibujo va el coste, diez por cada ciclo de espera y uno por la instrucción. Así, a igualdad de ciclos, gana lo que use menos instrucciones. `tres` depende del procesador. A una carga que acierta en la <T id="cache">caché</T> le hemos puesto cinco ciclos.
+  3. `addq` guarda el resultado encima de uno de los sumandos. La flecha dice que ese registro cambia de nombre.
+</Codigo>
+
+Para saber si una baldosa encaja en un sitio se baja por los dos árboles a la vez.
+
+<Codigo ejemplo="generar-codigo/baldosas" archivo="baldosas.ts" region="encaja" llamadas={["nombre.startsWith('R')", 'cabe !== undefined', 'nombre !== arbol.nombre', 'encaja(hijo, debajo)']}>
+  1. Aquí vale todo. Se apunta qué árbol queda debajo.
+  2. `N` solo acepta un número, y `E`, un 1, un 2, un 4 o un 8.
+  3. Una suma no tapa una carga.
+  4. Los hijos de la baldosa tienen que encajar en los del árbol, cada uno en su lugar.
+</Codigo>
+
+En la lámina está el árbol de `v[i + 2]` con tres maneras de cubrirlo y lo que cuesta cada una.
+
+<Lamina id="lam-baldosas-sobre-un-arbol" />
+
+## Primero la más grande
+
+<Desarrolla tema="maximal-munch" />
+
+La manera más sencilla de elegir empieza por la raíz del árbol y pone la baldosa más grande que encaje. Por debajo asoman árboles más pequeños, y con cada uno se hace lo mismo. En inglés se llama *maximal munch*, el mayor bocado posible <F id="06-2014-cmu-15411-pfenning-02-instruction-selection" en="§4, p. L2.3" />. Con ese mismo nombre se cortan las palabras de un programa en <C id="gramaticas" />, y la idea es la misma, quedarse con lo más largo que valga.
+
+<Codigo ejemplo="generar-codigo/baldosas" archivo="cubre.ts" region="voraz" llamadas={['if (esVariable(arbol)) return null', 'for (const baldosa of baldosas)', 'voraz(baldosas, resto)']}>
+  1. Las variables ya están en un registro y no hay que taparlas.
+  2. La tabla va de la más grande a la más pequeña, así que la primera que encaja es la que se busca.
+  3. Lo que queda debajo se cubre igual.
+</Codigo>
+
+<Salida ejemplo="generar-codigo/baldosas" paso="carga" />
+
+`t1` es el registro del resultado, que todavía no se sabe cuál será.
+
+Para que esto no se atasque nunca hacen falta también las baldosas pequeñas, las de una sola operación. Están al final de la tabla, y con ellas se puede cubrir cualquier árbol de cargas, sumas, multiplicaciones y números.
+
+Es un programa corto y fácil de ampliar. Si el procesador tiene una instrucción más, se añade una línea en su sitio. Frank Pfenning, que lo explica en su curso de Carnegie Mellon, dice que en la práctica da resultados aceptables <F id="06-2014-cmu-15411-pfenning-02-instruction-selection" en="§4, p. L2.3" />. Tiene un defecto a la vista, y es que no mira los costes. En `a * 8 + b + 16` encaja arriba del todo la `leaq` de tres sumandos, y la pone en todos los procesadores.
+
+## Probarlas todas
+
+<Desarrolla tema="programacion-dinamica-e-iburg" />
+
+Para dar con lo más barato hay que comparar. Cubrir un árbol cuesta el precio de la baldosa que se pone arriba más lo que cueste cubrir cada árbol que asoma por debajo de ella. El mejor coste $C(n)$ de un nodo $n$ es el menor de esos totales.
+
+$$
+C(n) = \min_{b \,\in\, \mathrm{encajan}(n)} \Bigl( \mathrm{precio}(b) + \sum_{m \,\in\, \mathrm{asoman}(b,\, n)} C(m) \Bigr)
+$$
+
+Las maneras de cubrir un árbol son muchísimas en cuanto crece un poco, y probarlas enteras una por una no es viable. No hace falta. La mejor cobertura de un trozo es la misma se ponga lo que se ponga encima, así que se calcula una vez y se apunta. Resolver un problema apuntando las respuestas de sus trozos se llama <T id="programacion-dinamica" adelanto="resolver primero los trozos, apuntar cada respuesta y no volver a calcularla">programación dinámica</T>.
+
+<Codigo ejemplo="generar-codigo/baldosas" archivo="cubre.ts" region="optima" llamadas={['const hechos', 'if (hecho !== undefined) return hecho', 'pone(baldosa, resto, cubrir)', 'puesta.coste < mejor.coste']}>
+  1. La mejor cobertura de cada nodo que ya se ha mirado.
+  2. De este ya se sabe.
+  3. Pone la baldosa y cubre lo que asoma, sumando los costes. Da `null` si no encaja.
+  4. A igualdad de coste se queda la primera, que es la más grande.
+</Codigo>
+
+Con los costes del Skylake, las dos maneras de elegir no están de acuerdo.
+
+<Salida ejemplo="generar-codigo/baldosas" paso="skylake" />
+
+Arriba está lo que pone la primera, y abajo, lo más barato. La `leaq` larga cuesta tres ciclos y las otras dos instrucciones, dos. Con los costes de un Zen 4, la larga es también la más barata.
+
+<Salida ejemplo="generar-codigo/baldosas" paso="znver4" />
+
+Quien escribe un compilador para varios procesadores no quiere programar esta búsqueda para cada uno. Christopher Fraser, David Hanson y Todd Proebsting publicaron en 1992 `iburg`, un programa que lee una lista de reglas y escribe el buscador en C. Una de las reglas de su ejemplo es esta <F id="06-1992-fraser-hanson-proebsting-iburg-code-generator" en="p. 3, fig. 2" />.
+
+```text
+reg: ADDI(reg,rc) = 6 (1);
+```
+
+Dice que para tener un registro se pueden sumar (`ADDI`) un registro y un `rc`, que en otra regla se define como un registro o una constante. Es la regla 6 y cuesta 1. El buscador recorre el árbol dos veces. De abajo arriba, apunta en cada nodo la regla más barata para cada cosa que se le pueda pedir, un registro, una dirección o una constante. Después baja desde la raíz y escribe las instrucciones de las reglas elegidas <F id="06-1992-fraser-hanson-proebsting-iburg-code-generator" en="p. 1" />.
+
+`iburg` ocupaba 950 líneas de C. `burg`, que leía las mismas reglas, 5000 <F id="06-1992-fraser-hanson-proebsting-iburg-code-generator" en="p. 1" />. La diferencia está en cuándo se comparan los costes. `burg` hace todas las comparaciones de antemano, al escribir el buscador, y deja unas tablas con las que luego se tarda siempre lo mismo en cada nodo, pero construirlas es complicado y obliga a que los costes sean números fijos. `iburg` deja las comparaciones para cuando se compila, como `optima`, y entonces un coste puede salir de una cuenta <F id="06-1992-fraser-hanson-proebsting-iburg-code-generator" en="p. 2" />.
+
+La cobertura más barata lo es para un árbol y con costes que se puedan sumar. Un procesador que hace varias cosas a la vez no tarda la suma de lo que tarda cada una, y por eso Pfenning ve esta técnica más útil para ahorrar bytes, que sí se suman <F id="06-2014-cmu-15411-pfenning-02-instruction-selection" en="§9, p. L2.8" />. Además, un programa no siempre es un árbol. Si `a * 8 + b` se usa en dos sitios, de ese nodo salen dos caminos hacia arriba, y hay que decidir si se calcula una vez y se guarda en un registro o se mete en las dos instrucciones que lo usan. LLVM elige sobre grafos en los que un nodo puede tener varios usos <F id="06-2026-llvm-target-independent-code-generator" en="«Introduction to SelectionDAGs»" />.
+
+## Cuánto cuesta una instrucción
+
+<Desarrolla tema="el-coste-depende-del-procesador" />
+
+Los números de `baldosas.ts` salen de aquí.
+
+<Comparativa titulo="Ciclos hasta que se puede usar el resultado">
+
+| Instrucción | Skylake | Zen 4 |
+| ----------- | ------- | ----- |
+| `leaq (%rsi,%rdi,8), %rax` | 1 <F id="agner-fog-2025-instruction-tables" en="Skylake, p. 295" /> | 1 <F id="agner-fog-2025-instruction-tables" en="Zen 4, p. 126" /> |
+| `leaq 16(%rsi,%rdi,8), %rax` | 3 <F id="agner-fog-2025-instruction-tables" en="Skylake, p. 295" /> | 2 <F id="agner-fog-2025-instruction-tables" en="Zen 4, p. 126" /> |
+| `addq $16, %rax` | 1 <F id="agner-fog-2025-instruction-tables" en="Skylake, p. 295" /> | 1 <F id="agner-fog-2025-instruction-tables" en="Zen 4, p. 126" /> |
+
+</Comparativa>
+
+Intel explica la diferencia en su manual. Desde los Sandy Bridge, una `lea` de uno o dos sumandos puede ir por dos de los <T id="puerto-de-ejecucion">puertos</T> del procesador, mientras que las de tres solo pueden ir por uno, y además tardan tres ciclos <F id="intel-2026-optimization-manual-vol1" en="§3.5.1.2, p. 3-21 y 3-22" />.
+
+LLVM no lo tiene apuntado como nosotros. Tiene una marca, `slow-3ops-lea`, que cada procesador lleva puesta o no, y *X86 LEA Fixup* mira si está antes de partir nada. Si se la ponemos al Zen 4 y se la quitamos al Skylake, se cambian los papeles.
+
+<Salida ejemplo="generar-codigo/seleccion" paso="marca" />
+
+Lo que un compilador sabe de un procesador es una colección de datos así, que alguien ha tenido que apuntar. Se la llama *modelo de costes*, y puede estar incompleta. `llvm-mca`, el simulador que usaste en <C id="segmentacion" />, es también de LLVM, y para el Skylake dice esto de las dos `lea`.
+
+<Salida ejemplo="generar-codigo/seleccion" paso="simulador" />
+
+La segunda columna es la <T id="latencia">latencia</T>, y pone un ciclo en las dos. La marca y las latencias son dos listas distintas, y a la segunda no ha llegado lo que dice el manual de Intel. Por eso, cuando no entiendas por qué un compilador ha elegido una instrucción, ten en cuenta que su modelo puede estar mal, y que de dudas se sale midiendo en el procesador de verdad.
+
+En la radiografía están las tres funciones con la representación de la que salen. Fíjate en `indice`. A GCC no se le ha dicho para qué procesador es, y elige la `lea` larga.
+
+<RayosX id="rx-una-instruccion-para-tres-nodos" />
+
+## En qué orden
+
+<Desarrolla tema="planificar-instrucciones" />
+
+Una vez elegidas, hay que poner las instrucciones en fila. Si una lee lo que escribe otra, va detrás de ella. Es una <T id="dependencia-verdadera">dependencia verdadera</T>, y no hay manera de saltársela. Entre las que no dependen una de otra se puede elegir, y conviene hacerlo bien, porque una carga tarda varios ciclos y mientras tanto se puede ir haciendo otra cosa.
+
+En <C id="segmentacion" /> moviste tú una línea para ahorrar un ciclo. Aquí hay un caso mayor. Estas instrucciones de AArch64 suman a `x1` cuatro números de la memoria, uno detrás de otro.
+
+<Codigo ejemplo="generar-codigo/orden" archivo="una-a-una.s" />
+
+Estas hacen lo mismo cargando primero los cuatro.
+
+<Codigo ejemplo="generar-codigo/orden" archivo="cargas-antes.s" />
+
+El Cortex-A55 ejecuta las instrucciones en el orden en que están escritas. Según `llvm-mca`, el cambio le ahorra seis ciclos.
+
+<Salida ejemplo="generar-codigo/orden" paso="a55" />
+
+En el dibujo del primer orden se ven las esperas. La `D` marca cuándo entra cada instrucción, y la `E`, cuándo termina.
+
+<Salida ejemplo="generar-codigo/orden" paso="esperas" />
+
+Cada `add` espera a su carga. La carga siguiente podría empezar ya, porque no necesita ese resultado, pero va detrás de la `add` y en este procesador nadie se cuela.
+
+El Cortex-A78 ejecuta <T id="ejecucion-fuera-de-orden">fuera de orden</T>.
+
+<Predice id="orden-en-el-a78" pregunta="¿Cuántos ciclos se ahorra el Cortex-A78 cargando antes los cuatro números?">
+  <Opcion>Los mismos seis</Opcion>
+  <Opcion>Tres</Opcion>
+  <Opcion correcta>Ninguno</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="generar-codigo/orden" paso="a78" />
+
+Las cargas no dependen unas de otras, y el A78 las adelanta él. Que las cuatro escriban en `x2` tampoco le importa, porque a cada una le da un registro interno distinto (<C id="renombrado-de-registros" />).
+
+  </Respuesta>
+</Predice>
+
+Aunque un procesador fuera de orden arregle por su cuenta muchos órdenes malos, el compilador no puede desentenderse. Hay procesadores como el A55, y hay también algo que ninguno de los dos puede arreglar.
+
+El primer orden usa un solo registro para los cuatro números, y el segundo, cuatro. Adelantar una carga alarga la vida del valor, que ocupa un registro desde que se carga hasta que se suma. Si por eso faltan registros, habrá que guardar alguno en la memoria y volver a cargarlo después, y a esas instrucciones de más no hay procesador que las quite.
+
+Clang ordena según el destino. Esta función suma cuatro números que no están seguidos, para que no pueda usar instrucciones que sumen varios de una vez.
+
+<Codigo ejemplo="generar-codigo/orden" archivo="suma4.c" />
+
+<Salida ejemplo="generar-codigo/orden" paso="clang" />
+
+Para el A55 carga los cuatro y luego suma, con cuatro registros. Para el A78 mezcla cargas y sumas, y le bastan tres.
+
+LLVM ordena antes de repartir los registros, así que lo que gana en una etapa lo puede perder en la otra. Con la selección ocurre algo parecido, porque qué instrucción conviene depende de en qué registros estén los datos, y en qué registros pueden estar depende de la instrucción. Por eso algunos compiladores juntan la selección y el reparto en una sola etapa <F id="06-2014-cmu-15411-pfenning-02-instruction-selection" en="§11, p. L2.9" />.
+
+## Quién estorba a quién
+
+<Desarrolla tema="grafo-de-interferencia" />
+
+Vamos con los registros. Esta función, escrita en la representación de L, no calcula nada útil. La hemos elegido porque en cinco líneas tiene casi todas las dificultades.
+
+<Codigo ejemplo="generar-codigo/registros" archivo="corro.ir" />
+
+`a` llega como parámetro y se lee en la primera línea. En la tercera recibe otro valor, que no tiene nada que ver con el de antes.
+
+Un valor necesita su registro mientras esté <T id="variable-viva">vivo</T>, es decir, mientras alguien vaya a leerlo más adelante. En <C id="analisis-de-flujo-de-datos" /> viste cómo se calcula, recorriendo las instrucciones de abajo arriba. A la derecha de cada línea están los que siguen vivos justo antes de ejecutarla.
+
+<Salida ejemplo="generar-codigo/registros" paso="vivos" />
+
+Si un valor nace mientras otro sigue vivo, no pueden ir en el mismo registro, porque el nuevo pisaría al viejo. Dibuja un punto por cada valor y una raya entre cada dos que se estorban, y tendrás el <Define id="grafo-de-interferencia">grafo de interferencia</Define>.
+
+<Codigo ejemplo="generar-codigo/registros" archivo="vivos.ts" region="grafo" llamadas={['const alEmpezar', 'if (destino === null) continue', "operacion !== 'copia'"]}>
+  1. Los parámetros llegan todos a la vez, y se estorban entre ellos si alguien los va a leer.
+  2. Lo que no escribe ningún valor no puede pisar a otro.
+  3. Detrás de `x = copia y` los dos valen lo mismo, y pueden compartir registro. Por esta línea no se pone raya entre ellos <F id="06-2014-cmu-15411-pfenning-03-register-allocation" en="§2, p. L3.3" />.
+</Codigo>
+
+<Salida ejemplo="generar-codigo/registros" paso="grafo" />
+
+A la derecha están los vecinos de cada uno. `a`, `b`, `c` y `d` forman un corro, cada uno unido al siguiente, y `e` no estorba a nadie.
+
+Llama color a cada registro. Repartirlos es pintar los puntos de manera que dos unidos nunca tengan el mismo color. Gregory Chaitin y otros lo plantearon así en 1981 <F id="06-1996-george-appel-iterated-register-coalescing" en="§2, p. 301" />. Pintar un grafo cualquiera con $k$ colores es un problema <T id="np-completo" adelanto="de los que nadie sabe resolver deprisa en todos los casos">NP-completo</T> a partir de tres. No se conoce ningún método que acierte siempre y que además sea rápido con cualquier grafo. Chaitin demostró además que cualquier grafo puede salir de algún programa <F id="06-2014-cmu-15411-pfenning-03-register-allocation" en="§3, p. L3.3" />. Los compiladores usan métodos que casi siempre van bien.
+
+## Apartar los fáciles
+
+<Desarrolla tema="simplificar-y-seleccionar" />
+
+Supón que hay $k$ registros. Un valor con menos de $k$ vecinos tendrá sitio seguro, porque aunque cada vecino esté en un registro distinto queda alguno libre. Se puede apartar, repartir los demás y dejarlo para el final. Al quitarlo, sus vecinos tienen uno menos, y puede que alguno pase a ser fácil. La idea viene de un artículo de Alfred Kempe de 1879 sobre pintar mapas con cuatro colores <F id="06-1996-george-appel-iterated-register-coalescing" en="p. 302 y 324" />.
+
+<Codigo ejemplo="generar-codigo/registros" archivo="colorea.ts" region="simplifica" llamadas={['const precio', 'const facil', 'facil ??', 'dudoso: facil === undefined']}>
+  1. Cuántas veces se usa, entre los vecinos que le quedan.
+  2. El primero que tenga menos de `k` vecinos sin apartar.
+  3. No hay ninguno fácil. Sale el de menor precio, que es el que menos se usa y más estorba.
+  4. Se apunta que a este puede que no le quede sitio.
+</Codigo>
+
+Cuando están todos apartados se devuelven al revés, empezando por el último, y cada uno coge el primer registro que no tenga ninguno de sus vecinos.
+
+<Codigo ejemplo="generar-codigo/registros" archivo="colorea.ts" region="elige" llamadas={['apartados.toReversed()', "libre ?? 'pila'"]}>
+  1. El último en salir es el primero en elegir.
+  2. Los vecinos han cogido todos los registros, y este valor tendrá que ir a la memoria.
+</Codigo>
+
+En `corro` solo `e` tiene menos de dos vecinos. Los otros cuatro tienen dos cada uno.
+
+<Predice id="corro-con-dos" pregunta="¿Cuántos valores de `corro` se quedan sin sitio con este programa si solo hay dos registros?">
+  <Opcion correcta>Ninguno</Opcion>
+  <Opcion>Uno</Opcion>
+  <Opcion>Dos</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="generar-codigo/registros" paso="colorea" />
+
+Después de `e` no quedaba ninguno fácil, y ha salido `b` con la duda apuntada. Al devolverlo, sus dos vecinos, `a` y `c`, están los dos en `r1`. Tener dos vecinos no quiere decir que ocupen dos registros.
+
+  </Respuesta>
+</Predice>
+
+En el método de Chaitin, un valor apartado con demasiados vecinos se daba ya por perdido y se mandaba a la memoria. Preston Briggs y otros propusieron apartarlo con los demás y esperar a ver si, al devolverlo, le queda sitio <F id="06-1996-george-appel-iterated-register-coalescing" en="§5.1, p. 310" />. Es lo que hace este programa.
+
+## Copias que sobran
+
+<Desarrolla tema="fusionar-copias" />
+
+Al salir de la <T id="forma-ssa">forma SSA</T>, el programa se llena de copias. Las funciones añaden más, porque los argumentos y el resultado van en registros fijos, y de esa clase eran las tres de `indice`. Si el origen y el destino de una copia acaban en el mismo registro, la copia no hace nada y se borra.
+
+Se puede esperar a que ocurra por suerte o se puede forzar. Si entre los dos no hay raya, se juntan en un solo punto, que hereda los vecinos de ambos. A eso se le llama *fundir* la copia. Esta función tiene dos.
+
+<Salida ejemplo="generar-codigo/registros" paso="prisa" />
+
+`b` y `c` no se estorban. Los fundimos sin pensarlo más y repartimos tres registros.
+
+<Salida ejemplo="generar-codigo/registros" paso="imprudente" />
+
+`a` se ha quedado sin sitio. Hemos ahorrado una copia de registro a registro, y a cambio hay un valor que va y viene de la memoria, que es mucho peor. Ha ocurrido porque el punto nuevo estorba a todos los que estorbaban sus dos mitades.
+
+Briggs propuso una condición para saber cuándo no hay peligro. Llama difícil al vecino que tiene a su vez $k$ vecinos o más. Fundir dos puntos es seguro si el que sale tiene menos de $k$ vecinos difíciles. Los fáciles se irán apartando solos, y cuando no queden más que los difíciles, al punto nuevo también le llegará el turno <F id="06-1996-george-appel-iterated-register-coalescing" en="§3, p. 305" />.
+
+<Codigo ejemplo="generar-codigo/registros" archivo="fusiona.ts" region="prudente" llamadas={['const juntos', 'const pierde', 'dificiles.length < k']}>
+  1. Los vecinos que tendría el punto nuevo.
+  2. Quien era vecino de los dos se queda con una raya menos.
+  3. La condición de Briggs.
+</Codigo>
+
+<Salida ejemplo="generar-codigo/registros" paso="prudente" />
+
+No ha fundido ninguna, y cabe todo. `b` y `d` han coincidido en `r2`, así que esa copia se borra igual. La de `c` se queda.
+
+Lo malo de esta condición es que se niega demasiadas veces. En la función siguiente hay una sola copia, la de `c` en `d`.
+
+<Salida ejemplo="generar-codigo/registros" paso="antes-de-simplificar" />
+
+`c` está en `r0` y `d` en `r2`, y la copia sobrevive. Si se mira el grafo entero, al punto que saldría de juntarlas le tocan tres vecinos difíciles.
+
+Lal George y Andrew Appel se dieron cuenta en 1996 de que la pregunta se hacía demasiado pronto. En su método se apartan primero los valores fáciles que no tienen que ver con ninguna copia. El grafo se va vaciando, los vecinos difíciles dejan de serlo, y la misma condición que antes decía que no empieza a decir que sí <F id="06-1996-george-appel-iterated-register-coalescing" en="§5, p. 308" />.
+
+<Codigo ejemplo="generar-codigo/registros" archivo="fusiona.ts" region="iterada" llamadas={['if (suelto !== undefined)', 'else if (intenta()) continue', 'const [cede] = faciles', "saca([...grafo.keys()][0] ?? '', true)"]}>
+  1. Queda uno fácil que no sale en ninguna copia. Se aparta.
+  2. No queda ninguno así. Se prueba a fundir una copia con la condición de Briggs, y si se puede se vuelve a empezar.
+  3. Tampoco se ha podido. Con el primero que sea fácil se renuncia a fundir sus copias, y en la vuelta siguiente será uno suelto.
+  4. Todos son difíciles, y sale uno con la duda apuntada.
+</Codigo>
+
+<Salida ejemplo="generar-codigo/registros" paso="iterada" />
+
+En los programas que midieron, la condición de Briggs aplicada al grafo entero quitaba el 24 % de las copias. Procurando además, al elegir registro, que los dos lados coincidieran, se iba otro 39 %. Con su método quedaba solo el 16 % de las copias, y los programas corrían un 4,4 % más que con lo anterior <F id="06-1996-george-appel-iterated-register-coalescing" en="§4, p. 308" />.
+
+<Hito id="ms-1996-register-allocation-irc" />
+
+## Lo que no cabe
+
+<Desarrolla tema="derrames" />
+
+Esta función suma los números desde 0 hasta el anterior a `n` y multiplica el total por `x`. A la derecha, los valores vivos antes de cada línea.
+
+<Salida ejemplo="generar-codigo/registros" paso="vivos-escala" />
+
+En la línea del `si` hay cinco vivos. Con cuatro registros sobra uno, que tendrá que esperar en la <T id="pila">pila</T>. Eso es un <Define id="derrame">derrame</Define>.
+
+<Predice id="cual-se-derrama" pregunta="¿Qué valor conviene dejar en la pila si hay cuatro registros?">
+  <Opcion>`s`</Opcion>
+  <Opcion>`i`</Opcion>
+  <Opcion>`n`</Opcion>
+  <Opcion correcta>`x`</Opcion>
+  <Respuesta>
+
+`x` se pasa el bucle entero esperando. En la pila cuesta una escritura al entrar y una carga al salir. Los otros tres se usan en cada vuelta.
+
+  </Respuesta>
+</Predice>
+
+Este es el reparto de nuestro programa, primero con cuatro registros y luego con tres.
+
+<Salida ejemplo="generar-codigo/registros" paso="derrama" />
+
+Con tres va fuera también `n`, que dentro del bucle solo se lee. `s` e `i` se leen y además se escriben en cada vuelta, así que costarían al menos el doble. Para decidirlo, el programa cuenta los usos, y los que están dentro de un bucle valen por diez.
+
+<Codigo ejemplo="generar-codigo/registros" archivo="derrama.ts" region="usos" llamadas={['Infinity', '? 10 : 1']}>
+  1. Un valor que solo existe para ir a la pila o venir de ella vive ya lo menos posible. Derramarlo otra vez no arreglaría nada.
+  2. No se sabe cuántas vueltas dará el bucle. Diez es una suposición.
+</Codigo>
+
+Un valor derramado sigue necesitando un registro, aunque por poco tiempo. `x.1` lo ocupa desde que se carga hasta que se multiplica. En lugar de una vida larga hay varias muy cortas, y como el programa ha cambiado hay que volver a calcular quién está vivo, rehacer el grafo y repartir otra vez.
+
+<Codigo ejemplo="generar-codigo/registros" archivo="derrama.ts" region="asigna" llamadas={['if (fuera === undefined)', 'derrama(funcion, fuera)']}>
+  1. Cabe todo, y se ha terminado.
+  2. Escribe las cargas y las escrituras del que sobra, y vuelta a empezar.
+</Codigo>
+
+En la práctica casi siempre bastan una o dos repeticiones <F id="06-1996-george-appel-iterated-register-coalescing" en="§2, p. 303" />. Otra manera, que es la que usaremos al final del capítulo, es reservar un registro para estos viajes y no repetir nada, a cambio de no poder usarlo para otra cosa <F id="06-2014-cmu-15411-pfenning-03-register-allocation" en="§7, p. L3.7" />. Hay valores que ni siquiera hace falta guardar. Una constante, por ejemplo, se vuelve a escribir en el registro cuando se necesita <F id="06-2014-cmu-15411-pfenning-03-register-allocation" en="§7, p. L3.7" />.
+
+En el ensamblador de `llc` los derrames se reconocen por un comentario. Pone `Spill` en cada instrucción que guarda un valor en la pila y `Reload` en cada una que lo trae.
+
+## Una sola pasada
+
+<Desarrolla tema="barrido-lineal" />
+
+Construir el grafo lleva tiempo. En el peor de los casos, su tamaño crece con el cuadrado del número de valores <F id="06-1999-poletto-sarkar-linear-scan-register-allocation" en="p. 895" />, y después de un derrame hay que rehacerlo. Massimiliano Poletto y Vivek Sarkar publicaron en 1999 un método sin grafo, pensado para compiladores que trabajan mientras alguien espera.
+
+Las instrucciones se numeran, y de cada valor se apuntan solo la primera y la última en las que está vivo. Ese tramo es su *intervalo*. Los intervalos se recorren por orden de comienzo, y a cada uno se le da un registro que esté libre. Cuando no hay ninguno se va a la pila el que acabe más tarde, sea el nuevo o uno de los que ya tenían sitio, porque es el que más tiempo iba a ocupar su registro <F id="06-1999-poletto-sarkar-linear-scan-register-allocation" en="§4, p. 898 y 899" />. Se llama <Define id="barrido-lineal">barrido lineal</Define>.
+
+<Codigo ejemplo="generar-codigo/registros" archivo="barrido.ts" region="barrido" llamadas={['const estorban', 'const libre', '.reduce(', "sitio.set(ultimo.nombre, 'pila')"]}>
+  1. De cada registro, los intervalos puestos en él que coinciden con el nuevo.
+  2. El primer registro en el que no haya ninguno.
+  3. El que acaba más tarde. La comparación empieza con el nuevo.
+  4. Pierde el sitio, y si no era el nuevo, el nuevo se queda con su registro.
+</Codigo>
+
+<Predice id="corro-de-una-pasada" pregunta="¿Cuántos valores de `corro` manda a la pila este programa si solo hay dos registros?">
+  <Opcion>Ninguno</Opcion>
+  <Opcion correcta>Uno</Opcion>
+  <Opcion>Dos</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="generar-codigo/registros" paso="entero" />
+
+Cada instrucción ocupa dos columnas, una para cuando lee y otra para cuando escribe. `a` hace falta en la primera línea, y otra vez desde la tercera. Su intervalo tapa también lo de en medio, donde no la necesita nadie. Al llegar `c` hay tres intervalos a la vez, y el de `a` es el que acaba más tarde.
+
+  </Respuesta>
+</Predice>
+
+En las pruebas de sus autores, este método era hasta varias veces más rápido que un coloreado de los rápidos, de los que ni siquiera funden copias. El código que salía estaba a menos de un 12 % del que daba el método de George y Appel, salvo en dos programas <F id="06-1999-poletto-sarkar-linear-scan-register-allocation" en="p. 896" />. A un compilador que trabaja con el programa en marcha, como los de <C id="compilacion-jit" />, le suele compensar.
+
+## Huecos
+
+<Desarrolla tema="huecos-y-ssa" />
+
+Se puede apuntar también cuándo no hace falta un valor. En lugar de un tramo, cada uno tiene una lista de tramos, y dos se estorban solo si coinciden en alguno. En `corro`, con dos registros, cambia el reparto.
+
+<Salida ejemplo="generar-codigo/registros" paso="huecos" />
+
+`c` usa `r0` mientras `a` no lo necesita, y nada va a la pila.
+
+Los huecos aparecen también con los `si`. En esta función, `x` solo se lee en `pocas`, y el código de `muchas` está escrito en medio. Arriba está el reparto sin huecos y abajo, con ellos.
+
+<Salida ejemplo="generar-codigo/registros" paso="ramas" />
+
+Sin huecos, `x` se va a la pila para hacer sitio a las instrucciones de `muchas`. Cuando el programa pasa por ellas, `x` ya no le hace falta a nadie.
+
+Christian Wimmer y Michael Franz dieron otro paso en 2010. Repartieron los registros antes de salir de la forma SSA. Esto le pasa a `corro` cuando cada asignación estrena nombre.
+
+<Salida ejemplo="generar-codigo/registros" paso="ssa" />
+
+Las dos vidas de `a` tienen nombres distintos y el corro se ha abierto. Queda una fila, y siempre hay alguno fácil que apartar.
+
+No es casualidad. En la forma SSA, si se une con una raya cada pareja de valores que coinciden vivos, sale un grafo *cordal*, que quiere decir que cualquier corro de cuatro puntos o más tiene una raya que lo cruza por dentro <F id="06-2010-wimmer-franz-linear-scan-register-allocation-ssa" en="p. 1" />. En `corro` no la había. Para que se cumpla hay que rayar también las copias, que nosotros dejábamos sin raya para poder fundirlas. La razón está en la <T id="dominancia">dominancia</T>. Cada valor nace en un solo sitio y solo puede estar vivo en lo que ese sitio domina, así que su vida es un trozo de una pieza del árbol de dominadores. Con trozos de un árbol no se puede formar un corro de cuatro sin que dos de los que no van seguidos coincidan también.
+
+Un grafo cordal se pinta deprisa y con los colores justos. Basta con tantos registros como valores haya vivos a la vez en la línea que más tenga. Eso permite separar los dos problemas, porque se puede derramar primero, hasta que en ninguna línea haya demasiados, y repartir después sabiendo que caben <F id="06-2010-wimmer-franz-linear-scan-register-allocation-ssa" en="p. 1" />. La cuenta deja de ser segura cuando algún valor tiene que ir en un registro fijo, y eso es lo que hacen las llamadas a funciones, que vienen ahora.
+
+Lo difícil está ahora en otros sitios. Elegir los mejores derrames y borrar el mayor número posible de copias siguen siendo problemas <T id="np-completo" adelanto="de los que nadie sabe resolver deprisa en todos los casos">NP-completos</T> <F id="06-2014-cmu-15411-pfenning-03-register-allocation" en="p. L3.11" />, y al quitar las <T id="funcion-phi">φ</T> vuelve a haber copias.
+
+Cuando escribieron el artículo usaban barrido lineal el compilador cliente de HotSpot, el de la máquina virtual Jikes y LLVM <F id="06-2010-wimmer-franz-linear-scan-register-allocation-ssa" en="§2, p. 2" />. En el instrumento puedes repartir los registros de un programa de L con los dos métodos, con huecos y sin ellos, y cambiar cuántos registros hay.
+
+<Instrumento id="ins-asignador-de-registros" />
+
+## Lo que sobrevive a una llamada
+
+<Desarrolla tema="registros-y-llamadas" />
+
+`antes` multiplica dos números. `despues` llama a otra función y suma.
+
+<Codigo ejemplo="generar-codigo/presion" archivo="vive.c" />
+
+<Salida ejemplo="generar-codigo/presion" paso="llamada" />
+
+`despues` lee `b` cuando la llamada ya ha terminado. `b` llega en `rsi`, uno de los registros que `otra` puede estropear, y Clang la pasa a `rbx`, que es un <T id="registro-preservado">registro preservado</T>. Para usarlo hay que guardar lo que tuviera, y de ahí `pushq` y `popq`.
+
+En el grafo, los registros del procesador son puntos que vienen ya pintados <F id="06-1996-george-appel-iterated-register-coalescing" en="§3, p. 305" />. Un valor vivo durante una llamada tiene raya con todos los que la llamada puede estropear. En System V le quedan seis, `rbx`, `rbp` y de `r12` a `r15` <F id="system-v-2025-amd64-psabi" en="§3.2.1" />. A un valor que no cruza ninguna llamada le conviene uno de los otros nueve, que se pueden usar sin guardar nada.
+
+Si hay más de seis vivos durante la llamada, no caben, por muchos registros que sobren antes y después. Esta función calcula doce productos, llama a `otra` y luego los guarda.
+
+<Codigo ejemplo="generar-codigo/presion" archivo="presion.c" />
+
+Los doce productos y la dirección `v` tienen que sobrevivir a la llamada.
+
+<Predice id="trece-valores" pregunta="¿Cuántos de esos trece valores manda Clang a la pila con `-O2`?">
+  <Opcion>Ninguno, porque hay 16 registros</Opcion>
+  <Opcion correcta>Siete</Opcion>
+  <Opcion>Los trece</Opcion>
+  <Respuesta>
+
+Seis se quedan en los registros preservados y los otros siete van a la pila. Esto es lo primero que hay detrás de la llamada.
+
+<Salida ejemplo="generar-codigo/presion" paso="greedy" />
+
+`v` está en `rbx`, y cinco productos, en los otros cinco. Los que están en la pila pasan por `rax` de uno en uno.
+
+  </Respuesta>
+</Predice>
+
+## Los asignadores de LLVM
+
+<Desarrolla tema="asignadores-de-llvm" />
+
+LLVM tiene varios, y la guía los describe así <F id="06-2026-llvm-target-independent-code-generator" en="«Built in register allocators»" />. *Fast* trabaja <T id="bloque-basico">bloque</T> a bloque e intenta que los valores sigan en su registro. Se usa al compilar sin optimizar. *Basic* da registro a los valores de uno en uno, por un orden de prioridad. No es para usarlo en serio. Sirve para comparar y para buscar fallos. *Greedy*, el de costumbre, sale de *basic*, y puede partir la vida de un valor en trozos y ponerlos en sitios distintos. *PBQP* escribe el reparto como un problema matemático de minimizar costes y se lo pasa a un programa que sabe resolverlos.
+
+Con `-regalloc` se elige uno. Hemos contado los comentarios `Spill` y `Reload` de `presion` con cada uno, y los registros preservados que guarda al empezar.
+
+<Salida ejemplo="generar-codigo/presion" paso="cuatro" />
+
+Con trece valores y seis registros no se puede bajar de siete, salvo que se vuelva a calcular alguno, y *greedy* y *PBQP* están en ese mínimo. *Fast* usa solo cuatro registros preservados y deja en la pila hasta la dirección `v`. *Basic* también deja siete valores en la pila, y uno lo escribe dos veces. En la radiografía puedes buscar cuál.
+
+<RayosX id="rx-derrames-segun-el-asignador" />
+
+Los ejemplos de la guía incluyen `-regalloc=linearscan`, de cuando LLVM repartía con un barrido lineal. `llc` 21 ya no lo conoce.
+
+<Salida ejemplo="generar-codigo/presion" paso="sin-linearscan" />
+
+## Un bucle de L en x86-64
+
+<Desarrolla tema="l-hasta-x86" />
+
+Con esto se puede traducir L. El bucle es uno que ya conoces de <C id="representacion-intermedia" />, el que suma cuadrados.
+
+<Codigo ejemplo="generar-codigo/registros" archivo="suma.ir" />
+
+`gasta` quita una unidad del presupuesto de pasos, y las cuentas acabadas en `_e` tienen que parar el programa si el resultado no cabe. `genera.ts` lee instrucciones como estas y escribe ensamblador. No planifica nada, y las deja en el orden en que vienen. Reparte los registros con el barrido lineal con huecos. Las baldosas son casi todas de una sola operación, y la que más se nota es la que junta una comparación con el salto que la lee.
+
+<Codigo ejemplo="generar-codigo/registros" archivo="genera.ts" region="anida" llamadas={['compara.destino !== salto.operandos[0]', 'veces.length > 1', "operacion: 'si_menor'"]}>
+  1. El salto tiene que leer justo esa comparación.
+  2. Si alguien más la lee, hace falta tener el resultado en un registro.
+  3. Las dos instrucciones se cambian por una.
+</Codigo>
+
+En x86-64, `cmp` deja el resultado en las banderas y el salto las mira. Por separado, habría que pasar las banderas a un registro y volver a comparar ese registro con cero.
+
+Las cuentas necesitan más cuidado, porque `addq` escribe encima de uno de los sumandos.
+
+<Codigo ejemplo="generar-codigo/registros" archivo="genera.ts" region="cuenta" llamadas={["if (d === b && hace !== 'subq')", 'const directo', 'mueve(a, donde)', "pon('jo .Lno_cabe')"]}>
+  1. Para `s = suma_e i, s` se cambia el orden, y así sobra una copia.
+  2. `rax` está reservado para esto y para los valores que estén en la pila.
+  3. No escribe nada si `a` ya está ahí.
+  4. `jo` salta si el resultado de la última cuenta no cabía.
+</Codigo>
+
+L no puede aprovechar `lea` para sumar. Como no toca las banderas, si el resultado no cupiera no habría manera de enterarse.
+
+<Salida ejemplo="generar-codigo/registros" paso="genera" />
+
+`hasta` se ha quedado en `rdi`, donde llegaba. De las tres copias del principio quedan dos, que ponen el 0 y el 1. `l_presupuesto`, `l_no_cabe` y `l_agotado` están en `anfitrion.c`, con un `main` que llama a la función con cada número que se le pase.
+
+<Salida ejemplo="generar-codigo/registros" paso="ejecuta" />
+
+El bucle son trece instrucciones por vuelta. Con dos registros en lugar de ocho pasan a ser quince.
+
+<Salida ejemplo="generar-codigo/registros" paso="genera-dos" />
+
+El límite está en `-16(%rsp)` y `s` en `-8(%rsp)`, por debajo de `rsp`. Es la <T id="zona-roja-de-la-pila">zona roja</T>, y se puede usar porque las únicas llamadas de esta función no vuelven.
+
+Para comparar hemos escrito el mismo bucle en la representación de LLVM, con las mismas comprobaciones menos una. Al contador no hace falta vigilarlo, porque nunca pasa de `hasta`.
+
+<Salida ejemplo="generar-codigo/registros" paso="llc" />
+
+Son otras trece por vuelta, aunque no las mismas. `llc` ha puesto la condición al final, y así cada vuelta tiene un salto menos. Lee el presupuesto una vez y lo escribe una vez, y el nuestro lo lee dos veces. En cambio gasta una instrucción en pasar cada dato de la memoria a un registro, y `genera.ts` opera directamente en la memoria.
+
+Con las mismas instrucciones elegidas y un reparto malo cambia todo. Este es el bucle con el asignador *fast*.
+
+<Salida ejemplo="generar-codigo/registros" paso="sin-registros" />
+
+Son 27 instrucciones por vuelta, y 14 de ellas van a la pila o vienen de ella.
+
+El instrumento hace la traducción entera con el programa de L que escribas, y pone al lado lo que saca `llc`.
+
+<Instrumento id="ins-generador-x86-de-l" />
+
+Lo que escribe `genera.ts` es todavía un texto. Convertirlo en números, y dejar apuntado dónde faltan las direcciones de `l_presupuesto` y de las otras dos, es cosa del ensamblador. Lo que hay en el archivo que sale lo cuenta <C id="archivos-objeto" />.
+
+## Ejercicios
+
+<Ejercicio id="cubrir-una-asignacion" titulo="Leer, sumar y escribir" tipo="lapiz">
+
+Añade a la tabla de baldosas estas dos.
+
+```text
+guarda(suma(R1, mul(R2, E)), R3)    movq R3, (R1,R2,E)
+suma(R1, 1)                         incq R1 → D
+```
+
+`guarda(d, x)` escribe el valor `x` en la dirección `d`. Dibuja el árbol de `a[i] = b[i] + 1`, donde `a` y `b` son arrays de enteros de ocho bytes, y cúbrelo con el menor número de instrucciones que puedas.
+
+Después haz lo mismo con `a[i] = a[i] + 1`. x86-64 puede sumar directamente en la memoria con `incq (R1,R2,E)`. ¿Qué tiene este dibujo que no tenía el otro?
+
+<Pista>
+
+En el segundo, cuenta cuántas veces aparece la dirección de `a[i]`.
+
+</Pista>
+
+<Solucion>
+
+El primero es `guarda(suma(a, mul(i, 8)), suma(carga(suma(b, mul(i, 8))), 1))`. La baldosa de `guarda` tapa la raíz y la dirección de `a[i]`. Por debajo asoma la suma, que se tapa con `incq`, y debajo de ella la carga con la dirección de `b[i]`. Son tres.
+
+En `a[i] = a[i] + 1`, la dirección de la que se lee es la misma en la que se escribe. Se puede dibujar dos veces, y entonces sale un árbol igual que el anterior y tres instrucciones. O se puede dibujar una vez, con dos rayas que llegan a ella, y ya no es un árbol. La baldosa de `incq` en la memoria necesita lo segundo, porque solo vale si las dos direcciones son la misma. Un programa como `encaja`, que mira la forma y no compara un trozo con otro, no puede saberlo.
+
+Clang lo sabe.
+
+<Salida ejemplo="generar-codigo/seleccion" paso="suma-uno" />
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="multiplicar-con-leaq" titulo="`leaq` para multiplicar" tipo="codigo">
+
+`leaq (%rdi,%rdi,8), %rax` calcula `9 * rdi`. Añade a `baldosas.ts` las multiplicaciones que se pueden hacer así y comprueba que `mul(a, 9)` deja de usar `imulq`. Luego prueba `mul(a, 45)`. Con dos `leaq` se puede, y son más baratas que una `imulq`. Explica por qué tu programa no las encuentra.
+
+<Pista>
+
+La escala puede ser 2, 4 u 8, y el registro que se suma y el que se multiplica pueden ser el mismo.
+
+</Pista>
+
+<Pista>
+
+¿Cuántos nodos tiene `mul(a, 45)` y cuántas baldosas querrías poner?
+
+</Pista>
+
+<Solucion>
+
+Se puede multiplicar por 3, por 5 y por 9. Van delante de `mul(R1, N)` para que también las encuentre la selección que se queda con la primera.
+
+<Codigo ejemplo="generar-codigo/baldosas" archivo="nueve.ts" region="nueve" />
+
+<Salida ejemplo="generar-codigo/baldosas" paso="nueve" />
+
+45 es 9 por 5, pero el árbol tiene una sola multiplicación, y no hay manera de poner dos baldosas en un nodo. El programa encuentra la cobertura más barata del árbol que se le da. Alguien tiene que cambiar antes `mul(a, 45)` por `mul(mul(a, 9), 5)`, que calcula lo mismo, y entonces salen 22 en lugar de 31.
+
+Clang hace ese cambio.
+
+<Salida ejemplo="generar-codigo/seleccion" paso="por-45" />
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="peor-sin-huecos" titulo="Un programa que necesita los huecos" tipo="instrumento">
+
+Con el instrumento, busca un programa de L al que el coloreado le encuentre sitio en cuatro registros y al que el barrido lineal sin huecos le mande algo a la pila.
+
+<Pista>
+
+Hace falta un valor que esté vivo al principio y al final, y que en medio no sirva para nada.
+
+</Pista>
+
+<Pista>
+
+En un `si` que acaba con `devuelve`, lo que se usa después del `si` no hace falta dentro.
+
+</Pista>
+
+<Solucion>
+
+Este es uno.
+
+<Codigo ejemplo="generar-codigo/registros" archivo="tarifa.l" />
+
+<Salida ejemplo="generar-codigo/registros" paso="tarifa" />
+
+Arriba, el barrido sin huecos. `fijo` se lee en la última línea, y su intervalo pasa por encima de todo el `si`, donde ya hay cuatro valores vivos. La última línea es el reparto del coloreado, que no tiene en cuenta en qué orden está escrito el texto. Para él, `fijo` solo estorba a los que están vivos a la vez, que son `n` y `%2`.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="un-generador-con-prisa" titulo="Compilar mientras el usuario mira" tipo="diseno">
+
+Escribes el compilador de un lenguaje para páginas web. Cada función se traduce la primera vez que se llama, y hasta que no está traducida la página no responde. Las que se llaman muchas veces se traducen de nuevo más tarde, en otro núcleo, y entonces hay tiempo.
+
+Elige para cada una de las dos traducciones cómo seleccionas las instrucciones, si las ordenas y cómo repartes los registros. Di también qué medirías para saber si has acertado.
+
+<Pista>
+
+Piensa en una función que se llama una sola vez. ¿Cuánto puede ahorrar un código mejor, y cuánto cuesta conseguirlo?
+
+</Pista>
+
+<Solucion>
+
+En la primera traducción manda el tiempo de compilar. La selección que pone la baldosa más grande recorre el árbol una vez y basta. Ordenar se puede dejar, sobre todo si los procesadores de tus usuarios ejecutan fuera de orden. Para los registros, el barrido lineal, y con huecos si tu lenguaje tiene muchos `si`. Construirlos cuesta poco más y evita derrames absurdos.
+
+Para la función que se llama una sola vez, quizá lo más barato sería no traducirla e irla interpretando. El enunciado lo descarta, porque aquí nada se ejecuta sin traducir. En <C id="compilacion-jit" /> verás máquinas virtuales que sí empiezan de esa manera.
+
+En la segunda se puede buscar la cobertura más barata con los costes del procesador en el que se está ejecutando, que el compilador conoce porque está en él. Es una ventaja sobre quien compila para repartir el programa. El coloreado que funde copias tiene más sentido aquí, y si tu representación está en forma SSA puedes derramar primero y repartir después.
+
+Hacen falta dos medidas, una para cada traducción. La primera se juzga con el tiempo desde que se abre la página hasta que responde, que suma lo que tardas en compilar y lo que tarda lo compilado. Para entonces casi ninguna función se habrá traducido dos veces, así que ese número no dice nada de la segunda. Para ella, repite una misma tarea con la página abierta y apunta cuánto tarda cada vez. Verás en qué repetición deja de mejorar y en qué tiempo se queda. Cuenta también cuántas funciones llegan a la segunda traducción, porque si son muchas el otro núcleo no dará abasto.
+
+Hay más de una respuesta buena. Si muchos de tus usuarios tienen procesadores que ejecutan en orden, planificar ya en la primera traducción puede compensar.
+
+</Solucion>
+
+</Ejercicio>

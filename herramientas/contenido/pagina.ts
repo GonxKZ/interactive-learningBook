@@ -1,24 +1,25 @@
 /**
  * Dice, sin construir el sitio, lo que detendría la página de un capítulo.
  *
- * Recorre el capítulo como lo dibuja la página: con el mismo procesador de MDX, el mismo complemento
- * de las fórmulas y, en cada componente, las mismas funciones con las que él se comprueba. No dibuja nada
+ * Recorre el capítulo como lo dibuja la página: con el mismo procesador de MDX, los mismos
+ * complementos y, en cada componente, las mismas funciones con las que él se comprueba. No dibuja nada
  * que se vaya a ver: de cada pieza deja solo las etiquetas que esas funciones miran.
  *
  * Lo que ya ha dicho la lectura del libro no se repite. Que ningún componente se quede fuera lo vigila
  * pruebas/contenido/pagina.prueba.ts.
  */
+import { readdir } from 'node:fs/promises';
 import { unified } from '@astrojs/markdown-remark';
 import type { ElementContent, Root, RootContent } from 'hast';
 import remarkFrontmatter from 'remark-frontmatter';
-import remarkMath from 'remark-math';
 // Sus tipos añaden al árbol los componentes de MDX.
 import type {} from 'remark-mdx';
-import { VFile } from 'vfile';
+import { EvidenciaPendiente } from '#aplicacion/libro/evidencia-pendiente.ts';
 import type { Biblioteca, EjemploComprobado, Evidencia, Libro } from '#aplicacion/libro/libro.ts';
 import type { IdEjemplo } from '#dominio/compartido/identificadores.ts';
 import type { ValorDeAtributo } from '#dominio/conexiones/capitulo.ts';
 import { capitulosDe } from '#dominio/curriculo/capitulo.ts';
+import type { TablaExplicada } from '#dominio/explicaciones/tabla.ts';
 import { analizarMarcado } from '#dominio/texto/marcado.ts';
 import type { CapituloLeido, Lectura } from '#infra/contenido/contenido.ts';
 import { atributosDe } from '#infra/contenido/lector.ts';
@@ -31,6 +32,7 @@ import {
   citarObra,
   clasificar,
   comprobarComparativa,
+  comprobarExplicacion,
   comprobarPrediccion,
   construirTermino,
   enlazarCapitulo,
@@ -40,12 +42,19 @@ import {
   usarTermino,
 } from '#ui/editorial/comprobaciones.ts';
 import { nombrador } from '#ui/editorial/consultas.ts';
+import { prepararCronologia } from '#ui/editorial/cronologias.ts';
+import { prepararEcuacion } from '#ui/editorial/ecuacion/preparar.ts';
 import { comprobarEjercicio } from '#ui/editorial/ejercicios.ts';
+import { prepararMito } from '#ui/editorial/mitos.ts';
 import { dejarPieza, enBloque, recogerPiezas, separarPiezas } from '#ui/editorial/piezas.ts';
 import { temasFueraDeSitio } from '#ui/editorial/rematar.ts';
+import { rotularTabla } from '#ui/editorial/tablas.ts';
 import { comprobarLeyenda, elegirTrozo, idDeEjemplo } from '#ui/evidencia/codigo/preparar.ts';
+import { prepararEjecucion } from '#ui/evidencia/ejecucion/preparar.ts';
+import { prepararMedicion } from '#ui/evidencia/medicion/preparar.ts';
+import { prepararRadiografia } from '#ui/evidencia/rayosx/preparar.ts';
 import { elegirPaso } from '#ui/evidencia/salida/preparar.ts';
-import { formulas } from '../../integraciones/formulas.ts';
+import { MARKDOWN } from '../../integraciones/markdown.ts';
 
 type Atributos = Readonly<Record<string, ValorDeAtributo>>;
 
@@ -61,6 +70,35 @@ interface Uso {
 }
 
 type Dibujante = (uso: Uso) => string | Promise<string>;
+
+const TABLAS = new URL('../../contenido/tablas/', import.meta.url);
+let leidas: Promise<ReadonlyMap<string, TablaExplicada>> | null = null;
+
+const conCampos = (valor: unknown): valor is Readonly<Record<string, unknown>> =>
+  typeof valor === 'object' && valor !== null;
+
+/** Lo que lleva dentro ya lo miran los tipos: aquí basta con saber que el archivo es de una tabla. */
+const traeTabla = (modulo: unknown): modulo is { readonly default: TablaExplicada } =>
+  conCampos(modulo) &&
+  conCampos(modulo['default']) &&
+  typeof modulo['default']['id'] === 'string' &&
+  Array.isArray(modulo['default']['filas']);
+
+/** Las mismas que `registro-de-tablas.ts`, que las pide a Vite y aquí no lo hay. */
+function tablasDelLibro(): Promise<ReadonlyMap<string, TablaExplicada>> {
+  leidas ??= (async () => {
+    const archivos = (await readdir(TABLAS)).filter((archivo) => /^tab-.*\.ts$/u.test(archivo));
+    const tablas = await Promise.all(
+      archivos.map(async (archivo) => {
+        const modulo: unknown = await import(new URL(archivo, TABLAS).href);
+        if (!traeTabla(modulo)) throw new Error(`contenido/tablas/${archivo} no exporta una tabla`);
+        return modulo.default;
+      }),
+    );
+    return new Map(tablas.map((tabla) => [tabla.id, tabla]));
+  })();
+  return leidas;
+}
 
 /** A un componente le falta un atributo o no es lo que tiene que ser. Eso ya lo dice la lectura. */
 class NoSePuedeMirar extends Error {}
@@ -78,6 +116,12 @@ function textoOpcional(atributos: Atributos, nombre: string): string | undefined
 function numeroOTexto(atributos: Atributos, nombre: string): number | string | undefined {
   const valor = atributos[nombre];
   return typeof valor === 'number' ? valor : textoOpcional(atributos, nombre);
+}
+
+function numeroOpcional(atributos: Atributos, nombre: string): number | undefined {
+  const valor = atributos[nombre];
+  if (valor !== undefined && typeof valor !== 'number') throw new NoSePuedeMirar();
+  return valor;
 }
 
 const enlace = (dentro: string): string => `<a>${dentro}</a>`;
@@ -162,8 +206,26 @@ export const DIBUJANTES: Readonly<Record<string, Dibujante>> = {
     });
     return '<x-ejercicio></x-ejercicio>';
   },
-  Comparativa: ({ atributos, alcance, dentro }) => {
+  Ecuacion: ({ atributos, alcance }) => {
+    prepararEcuacion(alcance, texto(atributos, 'id'));
+    return '<figure></figure>';
+  },
+  Mito: async ({ atributos, alcance }) => {
+    const { n } = atributos;
+    if (typeof n !== 'number') throw new NoSePuedeMirar();
+    await prepararMito(alcance, n);
+    return '<x-mito></x-mito>';
+  },
+  Cronologia: ({ atributos, alcance }) => {
+    const { hitos } = atributos;
+    if (typeof hitos !== 'object' || hitos === null) throw new NoSePuedeMirar();
+    prepararCronologia(alcance, hitos.map(String));
+    return '<x-cronologia></x-cronologia>';
+  },
+  Comparativa: async ({ atributos, alcance, dentro }) => {
     comprobarComparativa(alcance, texto(atributos, 'titulo'), dentro);
+    const id = textoOpcional(atributos, 'id');
+    if (id !== undefined) comprobarExplicacion(alcance, id, rotularTabla(dentro), await tablasDelLibro());
     return `<figure>${dentro}</figure>`;
   },
   Codigo: async ({ atributos, evidencia, dentro, vacio }) => {
@@ -194,24 +256,60 @@ export const DIBUJANTES: Readonly<Record<string, Dibujante>> = {
     elegirPaso(await evidencia.ejemplo(idDeEjemplo(peticion.ejemplo)), peticion);
     return '<figure></figure>';
   },
+  Ejecucion: async ({ atributos, evidencia }) => {
+    await prepararEjecucion(evidencia, {
+      id: texto(atributos, 'id'),
+      desde: numeroOpcional(atributos, 'desde'),
+      hasta: numeroOpcional(atributos, 'hasta'),
+    });
+    return '<figure></figure>';
+  },
+  RayosX: async ({ atributos, evidencia }) => {
+    const { capas } = atributos;
+    await prepararRadiografia(evidencia, {
+      id: texto(atributos, 'id'),
+      capas: Array.isArray(capas) ? capas.map(String) : undefined,
+    });
+    return '<figure></figure>';
+  },
+  Medicion: async ({ atributos, evidencia }) => {
+    prepararMedicion(await evidencia.medicion(idDeEjemplo(texto(atributos, 'id'))));
+    return '<figure></figure>';
+  },
 };
 
+interface Analizado {
+  readonly arbol: Root;
+  /** Lo que ha detenido a un complemento, como una fórmula mal escrita. El árbol se queda como estaba. */
+  readonly fallo: unknown;
+}
+
 /** Analiza el MDX como la página, y se queda con el árbol en lugar de compilarlo. */
-async function abrirProcesador(): Promise<(capitulo: CapituloLeido) => Promise<Root>> {
-  let leido: Root | null = null;
-  const quedarseConElArbol = () => (arbol: Root) => {
-    leido = { type: 'root', children: arbol.children };
-    arbol.children = [];
+async function abrirProcesador(): Promise<(capitulo: CapituloLeido) => Promise<Analizado>> {
+  const arboles: Root[] = [];
+  const guardarlo = () => (entero: Root) => {
+    arboles.push(entero);
+  };
+  const llevarselo = () => (entero: Root) => {
+    arboles.push({ type: 'root', children: entero.children });
+    entero.children = [];
   };
   const procesador = await unified({
-    remarkPlugins: [remarkFrontmatter, remarkMath],
-    rehypePlugins: [quedarseConElArbol],
-    smartypants: false,
+    ...MARKDOWN,
+    remarkPlugins: [remarkFrontmatter, ...MARKDOWN.remarkPlugins],
+    rehypePlugins: [guardarlo, ...MARKDOWN.rehypePlugins, llevarselo],
   }).createMdxRenderer?.({ syntaxHighlight: false }, { optimize: false });
   return async ({ fuente, archivo }) => {
-    await procesador?.process(fuente, archivo, {});
-    if (leido === null) throw new Error('El procesador de MDX no ha entregado el árbol');
-    return leido;
+    let fallo: unknown = null;
+    try {
+      await procesador?.process(fuente, archivo, {});
+    } catch (error) {
+      fallo = error;
+    }
+    // Sin árbol no hay nada que revisar, y callarlo daría por bueno el capítulo.
+    const arbol = arboles.splice(0).at(-1);
+    if (arbol === undefined) throw new Error(`No se ha podido analizar ${archivo}`, { cause: fallo });
+    return { arbol, fallo };
   };
 }
 
@@ -233,7 +331,13 @@ function sinRepetir(evidencia: Evidencia): Evidencia {
   };
 }
 
-type Anotar = (linea: number | null, que: string, arreglo: string, valor: string | null) => void;
+type Anotar = (
+  linea: number | null,
+  que: string,
+  arreglo: string,
+  valor: string | null,
+  clase?: Hallazgo['clase'],
+) => void;
 
 async function recorrer(
   { id, fuente, archivo }: CapituloLeido,
@@ -288,7 +392,15 @@ async function recorrer(
         evidencia,
       });
     } catch (error) {
-      if (!(error instanceof NoSePuedeMirar)) {
+      if (error instanceof EvidenciaPendiente) {
+        anotar(
+          linea,
+          `<${nodo.name}>: ${error.message}`,
+          'Mientras tanto, la página deja su sitio',
+          null,
+          'por-hacer',
+        );
+      } else if (!(error instanceof NoSePuedeMirar)) {
         const motivo = error instanceof Error ? error.message : String(error);
         const { ejemplo } = atributos;
         anotar(
@@ -333,37 +445,29 @@ export async function revisarPaginas({
   const enElPlan = new Set(capitulosDe(lectura.contenido.plan).map(({ id }) => id));
   const guardada = sinRepetir(evidencia);
   const analizar = await abrirProcesador();
-  const dibujarFormulas = formulas();
   const hallazgos: Hallazgo[] = [];
 
   for (const capitulo of lectura.capitulos) {
-    const { id, archivo, legible, fuente } = capitulo;
+    const { id, archivo, legible } = capitulo;
     if (!legible || !enElPlan.has(id) || elegidos?.has(id) === false) continue;
     // Un consejo no cuenta: donde la página se detiene hace falta el error.
     const suyos = yaDicho.filter((uno) => uno.archivo === archivo && uno.clase !== 'repasar');
     const dichos = new Set<string>();
-    const anotar: Anotar = (linea, que, arreglo, valor) => {
+    const anotar: Anotar = (linea, que, arreglo, valor, clase = 'error') => {
       // Como la página, lo mismo se dice una vez, donde aparece primero.
       if (dichos.has(que)) return;
       dichos.add(que);
       const repetido = suyos.some(
         (uno) => uno.linea === linea && valor !== null && uno.que.includes(`«${valor}»`),
       );
-      if (!repetido)
-        hallazgos.push({ clase: 'error', capitulo: id, archivo, linea, que, arreglo, falta: null });
+      if (!repetido) hallazgos.push({ clase, capitulo: id, archivo, linea, que, arreglo, falta: null });
     };
-    const arbol = await analizar(capitulo);
-    try {
-      dibujarFormulas(arbol, new VFile(fuente));
-    } catch (error) {
-      const linea =
-        typeof error === 'object' && error !== null && 'line' in error && typeof error.line === 'number'
-          ? error.line
-          : null;
+    const { arbol, fallo } = await analizar(capitulo);
+    if (typeof fallo === 'object' && fallo !== null) {
+      const linea = 'line' in fallo && typeof fallo.line === 'number' ? fallo.line : null;
       // Un titular con una fórmula ya lo dice la lectura.
       if (!suyos.some((uno) => uno.linea === linea && uno.que.includes('lleva una fórmula'))) {
-        const motivo =
-          typeof error === 'object' && error !== null && 'reason' in error ? error.reason : error;
+        const motivo = 'reason' in fallo ? fallo.reason : fallo;
         anotar(linea, String(motivo), 'Corrige esa fórmula o esos dólares', null);
       }
     }

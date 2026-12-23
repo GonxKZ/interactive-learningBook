@@ -1,0 +1,21 @@
+{
+  "id": "cpython-en-marcha/ej-pila",
+  "titulo": "Seguir la pila a mano",
+  "archivos": [
+    "pila.py"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Las instrucciones",
+      "orden": "python3 pila.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "pila: 3"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

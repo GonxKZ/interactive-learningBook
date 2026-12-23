@@ -1,0 +1,29 @@
+{
+  "id": "fallos-de-pagina/cuenta-a-mano",
+  "huella": "24c86caaad9c473262661c4bf20cc7be3ae4e53832899d4d1ef186bd857d277c",
+  "huellas": {
+    "manifiesto": "04c04d5eb81500e63eb63589045a45d88ac985d9375839bb2ae73bd372a8f8f5",
+    "archivos": [
+      {
+        "nombre": "cuenta.c",
+        "huella": "db575ca0e44d0d4ed5cf2c14a3d442264b3e10e98357f086c061b1b0fa6c0d5a"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T05:15:25.076Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=gnu23 -Wall -O2 cuenta.c -o cuenta && ./cuenta | grep -v calentar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1. leer las 1024                         1024 fallos     0 marcos propios más\n2. escribir en la primera mitad           512 fallos   512 marcos propios más\n3. el hijo escribe en 100 escritas        100 fallos   100 marcos propios más\n4. y en 50 de las que solo se leyeron      50 fallos    50 marcos propios más\n5. el padre, en la primera mitad          512 fallos     0 marcos propios más\n6. el padre, en la segunda                512 fallos   512 marcos propios más\n",
+      "errores": ""
+    }
+  ]
+}

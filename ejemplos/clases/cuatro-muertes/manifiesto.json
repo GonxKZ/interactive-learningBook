@@ -1,0 +1,21 @@
+{
+  "id": "clases/cuatro-muertes",
+  "titulo": "Cuándo muere cada objeto",
+  "archivos": [
+    "muertes.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Seguir a seis objetos",
+      "orden": "g++ -std=c++23 -Wall -Wextra muertes.cpp -o muertes && ./muertes",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "muere global"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

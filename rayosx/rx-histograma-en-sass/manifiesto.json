@@ -1,0 +1,15 @@
+{
+  "id": "rx-histograma-en-sass",
+  "titulo": "Un histograma con una copia por bloque, en PTX y en SASS",
+  "archivo": "histograma.cu",
+  "capas": [
+    {
+      "id": "ptx",
+      "genera": "ptx"
+    },
+    {
+      "id": "sass",
+      "genera": "sass"
+    }
+  ]
+}

@@ -1,0 +1,75 @@
+{
+  "id": "bucle-del-juego/diez-mil-pasos",
+  "huella": "3d780515fdf134e8ce23c21cd845a8cb00cb13afc987926c2c15d67714e7a16a",
+  "huellas": {
+    "manifiesto": "8d1a0e8d03199a5042e4b1cdbda047b682ffb54314510a9edfafd942ff46344a",
+    "archivos": [
+      {
+        "nombre": "particulas.c",
+        "huella": "246dcc64d60b2931eb86c8ad1f480c10b8c9e4a01d177a38f277bcc56ae8f089"
+      },
+      {
+        "nombre": "separacion.cpp",
+        "huella": "67c32a5265b91fc0efc3f832643ea2ced9ca282fab01fa066fcdb9e2c2822f27"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:20:24.632Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "dos-veces",
+      "orden": "gcc -std=c23 -ffp-contract=off -O2 particulas.c -o libro -lm && for vez in 1 2; do ./libro 256 10000 2026 | sha256sum; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "a0c269def086e9d030789c066535bc755b742c7a7fca3b0835ff0547ab370127  -\na0c269def086e9d030789c066535bc755b742c7a7fca3b0835ff0547ab370127  -\n",
+      "errores": ""
+    },
+    {
+      "id": "sin-optimizar",
+      "orden": "gcc -std=c23 -ffp-contract=off -O0 particulas.c -o lenta -lm && ./lenta 256 10000 2026 | sha256sum",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "a0c269def086e9d030789c066535bc755b742c7a7fca3b0835ff0547ab370127  -\n",
+      "errores": ""
+    },
+    {
+      "id": "con-clang",
+      "orden": "clang -std=c23 -ffp-contract=off -O2 particulas.c -o otra -lm && ./otra 256 10000 2026 | sha256sum",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "a0c269def086e9d030789c066535bc755b742c7a7fca3b0835ff0547ab370127  -\n",
+      "errores": ""
+    },
+    {
+      "id": "fast-math",
+      "orden": "gcc -std=c23 -O2 -ffast-math particulas.c -o rapida -lm && ./rapida 256 10000 2026 | sha256sum",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "a0c269def086e9d030789c066535bc755b742c7a7fca3b0835ff0547ab370127  -\n",
+      "errores": ""
+    },
+    {
+      "id": "a-medida",
+      "orden": "gcc -O2 -march=znver4 particulas.c -o a-medida -lm && ./a-medida 256 10000 2026 | sha256sum",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "d26b6e89baf74fea9026a52f9230130e6ed811d18631db2ece9645a931045400  -\n",
+      "errores": ""
+    },
+    {
+      "id": "cuanto-se-separan",
+      "orden": "g++ -std=c++23 -O2 separacion.cpp -o separacion && for pasos in 1 10 100 200 300 1000; do ./libro 256 $pasos 2026 > uno.txt; ./a-medida 256 $pasos 2026 > otro.txt; echo -n \"$pasos pasos: \"; ./separacion uno.txt otro.txt; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1 pasos:   1 de 256 en otro sitio, la que más a 3e-08 m\n10 pasos:  22 de 256 en otro sitio, la que más a 4.8e-07 m\n100 pasos: 256 de 256 en otro sitio, la que más a 6.9e-05 m\n200 pasos: 256 de 256 en otro sitio, la que más a 0.083 m\n300 pasos: 256 de 256 en otro sitio, la que más a 2.2 m\n1000 pasos: 256 de 256 en otro sitio, la que más a 9.9 m\n",
+      "errores": ""
+    }
+  ]
+}

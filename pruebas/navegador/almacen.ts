@@ -15,6 +15,7 @@ export const ALMACEN_DE_JUGUETE = `<script type="module">
     guardar: async (marca) => escribir([...otras(leer(), marca.clase, marca.elemento), marca]),
     quitar: async (clase, elemento) => escribir(otras(leer(), clase, elemento)),
     vaciar: async () => escribir([]),
+    completo: async () => true,
   });
 </script>`;
 

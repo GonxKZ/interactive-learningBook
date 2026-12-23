@@ -418,6 +418,21 @@ export function medir(opciones: OpcionesDeMedida): Instantanea {
     (el === null ? [] : recortesDe(el))
       .filter(({ desplazable }) => desplazable)
       .map(({ elemento, caja }) => ({ elemento: registrar(elemento), caja }));
+  /**
+   * Por dónde se ven a la vez dos elementos: las cajas de lo que se desplaza con uno y no con el otro. Lo que va
+   * dentro de lo mismo se desplaza junto, y se compara aunque ahora no se vea.
+   */
+  const dondeSeVenLosDos = (uno: Element, otro: Element): readonly Caja[] =>
+    (
+      [
+        [uno, otro],
+        [otro, uno],
+      ] as const
+    ).flatMap(([suyo, ajeno]) =>
+      recortesDe(suyo)
+        .filter(({ desplazable, elemento }) => desplazable && !elemento.contains(ajeno))
+        .map(({ caja }) => caja),
+    );
 
   // ---------------------------------------------------------------------------------------------
   // Letra: tamaño real en pantalla y tinta
@@ -981,12 +996,17 @@ export function medir(opciones: OpcionesDeMedida): Instantanea {
     );
     const desX = control.fijo ? xInicial : window.scrollX;
     const desY = control.fijo ? yInicial : window.scrollY;
+    // Chrome responde por píxeles enteros: un botón de 43 responde en 43,96. Menos de un píxel de más es redondeo,
+    // no zona ampliada.
+    const sobra = (medido: number, suyo: number): boolean => medido > suyo && medido - suyo < 1;
+    const [ancho, alto] = [izquierda + derecha, arriba + abajo];
+    const [justoDeAncho, justoDeAlto] = [sobra(ancho, caja.ancho), sobra(alto, caja.alto)];
     return {
       alcance: {
-        x: cx - izquierda + desX,
-        y: cy - arriba + desY,
-        ancho: izquierda + derecha,
-        alto: arriba + abajo,
+        x: justoDeAncho ? caja.x : cx - izquierda + desX,
+        y: justoDeAlto ? caja.y : cy - arriba + desY,
+        ancho: justoDeAncho ? caja.ancho : ancho,
+        alto: justoDeAlto ? caja.alto : alto,
       },
       tapadoPor: null,
     };
@@ -1189,6 +1209,13 @@ export function medir(opciones: OpcionesDeMedida): Instantanea {
     for (const { svg, caja: cajaSvg } of svgs) {
       if (svg !== propio && (textoSvg !== null || conFondo)) continue;
       if (interseccion(tinta, cajaSvg) === null) continue;
+      const zonas = dondeSeVenLosDos(svg, el);
+      const aLaVista = puntos.filter((p) =>
+        zonas.every(
+          (zona) => p.x >= zona.x && p.x <= zona.x + zona.ancho && p.y >= zona.y && p.y <= zona.y + zona.alto,
+        ),
+      );
+      if (aLaVista.length === 0) continue;
       const todas = formas(svg);
       for (const forma of todas) {
         if (interseccion(tinta, forma.caja) === null) continue;
@@ -1206,7 +1233,7 @@ export function medir(opciones: OpcionesDeMedida): Instantanea {
         let enRelleno = 0;
         let enMarcador = 0;
         let validos = 0;
-        for (const p of puntos) {
+        for (const p of aLaVista) {
           const vx = p.x - window.scrollX;
           const vy = p.y - window.scrollY;
           const tapadoEntre = entre.some((o) => {
@@ -1298,6 +1325,8 @@ export function medir(opciones: OpcionesDeMedida): Instantanea {
       fijos.push({ elemento: registrar(el), zonas: zonasQuePinta(el), desde: 0, hasta: null });
       continue;
     }
+    // Se pega a lo que se desplaza por dentro, y no a la ventana: una cabecera, a su tabla.
+    if (recortesDe(el).some((r) => r.desplazable && r.elemento !== el)) continue;
     // Pegajoso: dónde estaría sin pegarse, y entre qué desplazamientos se pega.
     if (!(el instanceof HTMLElement)) continue;
     const previo = el.style.getPropertyValue('position');

@@ -1,0 +1,43 @@
+{
+  "id": "virtualizacion/un-reloj-que-miente",
+  "huella": "860e11f42c748cfc9d0e7ab2c9defa44e24f8173d7479b0bbde9cdcaaf94b85f",
+  "huellas": {
+    "manifiesto": "8dfbb839a4e78cf978665b0023268b90c65594bc0e92f2c56a06d4ef64f04a06",
+    "archivos": [
+      {
+        "nombre": "invitado.s",
+        "huella": "900d65afea96992fd6e36ebdd7007b67a7153a16b0ea63d2b9f69599fb244345"
+      },
+      {
+        "nombre": "maquina.c",
+        "huella": "e745b155a7860e0a5917658bf25e039a4709d61225d0ce7c9462a297921671d3"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T02:46:33.623Z",
+  "herramientas": {
+    "as": "GNU assembler (GNU Binutils for Ubuntu) 2.46",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "objdump": "GNU objdump (GNU Binutils for Ubuntu) 2.46"
+  },
+  "pasos": [
+    {
+      "id": "bytes",
+      "orden": "as invitado.s -o invitado.o && objcopy -O binary invitado.o invitado.bin && objdump -D -b binary -m i8086 invitado.bin | tail -n 5",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "   0:\tb0 09                \tmov    $0x9,%al\n   2:\te6 70                \tout    %al,$0x70\n   4:\te4 71                \tin     $0x71,%al\n   6:\ta2 64 00             \tmov    %al,0x64\n   9:\tf4                   \thlt\n",
+      "errores": ""
+    },
+    {
+      "id": "ejecutar",
+      "orden": "as invitado.s -o invitado.o && objcopy -O binary invitado.o invitado.bin && gcc -std=c23 -Wall -O2 maquina.c -o maquina && ./maquina",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "escribe 9 en el puerto 0x70\nlee el puerto 0x71 y le contesto 0x62\nse duerme, y se ha apuntado el año 62\n",
+      "errores": ""
+    }
+  ]
+}

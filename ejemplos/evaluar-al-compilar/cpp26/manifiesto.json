@@ -1,0 +1,24 @@
+{
+  "id": "evaluar-al-compilar/cpp26",
+  "titulo": "Tres novedades de C++26",
+  "archivos": [
+    "colocar.cpp",
+    "sin_tipo.cpp",
+    "lanzar.cpp",
+    "probar.sh"
+  ],
+  "pasos": [
+    {
+      "id": "tabla",
+      "titulo": "Con C++23 y con C++26",
+      "orden": "bash probar.sh",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "colocar       no        sí        no        sí     "
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

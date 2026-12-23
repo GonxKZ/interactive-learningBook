@@ -1,0 +1,70 @@
+{
+  "id": "funciones/prestar-el-nombre",
+  "huella": "53b568e858fea6646fe54049fd34beb27df97003cff120ace08a54dbd15c0551",
+  "huellas": {
+    "manifiesto": "b8140716d0d40e8ce83adcb7497975883a510115ded6a10cf536d4a13aac6c0b",
+    "archivos": [
+      {
+        "nombre": "prestado.cpp",
+        "huella": "28df59751eb6b0089195a6331ff7f2e0d841932200b0d8339f6c0f2d46d6ee36"
+      },
+      {
+        "nombre": "dos-versiones.cpp",
+        "huella": "868409df5c94b17abc2a5f245266e7e3cbe39275839d9ba2ca3e760ee557e2f2"
+      },
+      {
+        "nombre": "solo-con-nombre.cpp",
+        "huella": "19f341193fb65a979912e48f9b011d0acf7e8eff871ab87d353257303b389db0"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:21:41.056Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "avisos",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c prestado.cpp",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "prestado.cpp: In function ‘int main()’:\nprestado.cpp:17:24: warning: possibly dangling reference to a temporary [-Wdangling-reference]\n   17 |     const std::string& nombre = leer().nombre();\n      |                        ^~~~~~\nprestado.cpp:17:37: note: ‘Ficha’ temporary created here\n   17 |     const std::string& nombre = leer().nombre();\n      |                                 ~~~~^~\n"
+    },
+    {
+      "id": "clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c prestado.cpp && echo \"clang++ no dice nada\"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "clang++ no dice nada\n",
+      "errores": ""
+    },
+    {
+      "id": "vigilado",
+      "orden": "clang++ -std=c++23 -g -fsanitize=address prestado.cpp -o p && ./p",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "=================================================================\n==‹pid›==ERROR: AddressSanitizer: stack-use-after-scope on address ‹A› at pc ‹B› bp ‹C› sp ‹C-0x8›\nREAD of size 8 at ‹A› thread T0\n    #0 ‹B-0x1› in std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>::_M_data() const /usr/lib/gcc/x86_64-linux-gnu/15/../../../../include/c++/15/bits/basic_string.h:239:28\n    #1 ‹D› in std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>::data() const /usr/lib/gcc/x86_64-linux-gnu/15/../../../../include/c++/15/bits/basic_string.h:2887:16\n    #2 ‹E› in std::basic_format_arg<std::basic_format_context<std::__format::_Sink_iter<char>, char>>::basic_format_arg<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>> const>(T&) /usr/lib/gcc/x86_64-linux-gnu/15/../../../../include/c++/15/format:3979:21\n    #3 ‹E-0x168› in std::__format::_Arg_value<std::basic_format_context<std::__format::_Sink_iter<char>, char>> std::__format::_Arg_store<std::basic_format_context<std::__format::_Sink_iter<char>, char>, std::basic_string_view<char, std::char_traits<char>>>::_S_make_elt<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>> const>(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>> const&) /usr/lib/gcc/x86_64-linux-gnu/15/../../../../include/c++/15/format:4279:31\n    #4 ‹B+0x11e2› in std::__format::_Arg_store<std::basic_format_context<std::__format::_Sink_iter<char>, char>, std::basic_string_view<char, std::char_traits<char>>>::_Arg_store<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>> const>(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>> const&) /usr/lib/gcc/x86_64-linux-gnu/15/../../../../include/c++/15/format:4290:12\n    #5 ‹B+0x11e2› in auto std::make_format_args<std::basic_format_context<std::__format::_Sink_iter<char>, char>, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>> const>(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>> const&) /usr/lib/gcc/x86_64-linux-gnu/15/../../../../include/c++/15/format:4340:14\n    #6 ‹B+0x11e2› in std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>> std::format<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>> const&>(std::basic_format_string<char, std::type_identity<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>> const&>::type>, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>> const&) /usr/lib/gcc/x86_64-linux-gnu/15/../../../../include/c++/15/format:4893:40\n    #7 ‹B+0xbf0› in void std::println<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>> const&>(_IO_FILE*, std::basic_format_string<char, std::type_identity<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>> const&>::type>, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>> const&) /usr/lib/gcc/x86_64-linux-gnu/15/../../../../include/c++/15/print:125:4\n    #8 ‹B-0x6f2› in void std::println<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>> const&>(std::basic_format_string<char, std::type_identity<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>> const&>::type>, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>> const&) /usr/lib/gcc/x86_64-linux-gnu/15/../../../../include/c++/15/print:131:7\n    #9 ‹B-0x98c› in main prestado.cpp:18:5\n    #10 ‹F› in __libc_start_call_main csu/../sysdeps/nptl/libc_start_call_main.h:59:16\n    #11 ‹F+0x117› in __libc_start_main csu/../csu/libc-start.c:360:3\n    #12 ‹G› in _start (p+0x315c4) (BuildId: 023da746a451cb882ffd3b38d601a048d80a80a7)\n\nAddress ‹A› is located in stack of thread T0 at offset 32 in frame\n    #0 ‹B-0xa9b› in main prestado.cpp:16\n\n  This frame has 1 object(s):\n    [32, 64) 'ref.tmp' (line 17) <== Memory access at offset 32 is inside this variable\nHINT: this may be a false positive if your program uses some custom stack unwind mechanism, swapcontext or vfork\n      (longjmp and C++ exceptions *are* supported)\nSUMMARY: AddressSanitizer: stack-use-after-scope prestado.cpp:18:5 in main\nShadow bytes around the buggy address:\n  ‹A-0x2a0›: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  ‹A-0x220›: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  ‹A-0x1a0›: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  ‹A-0x120›: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  ‹A-0xa0›: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n=>‹A-0x20›: f1 f1 f1 f1[f8]f8 f8 f8 f3 f3 f3 f3 f3 f3 f3 f3\n  ‹A+0x60›: f5 f5 f5 f5 f5 f5 f5 f5 f5 f5 f5 f5 f5 f5 f5 f5\n  ‹A+0xe0›: f5 f5 f5 f5 f5 f5 f5 f5 f5 f5 f5 f5 f5 f5 f5 f5\n  ‹A+0x160›: f5 f5 f5 f5 f5 f5 f5 f5 f5 f5 f5 f5 f5 f5 f5 f5\n  ‹A+0x1e0›: f5 f5 f5 f5 f5 f5 f5 f5 f5 f5 f5 f5 f5 f5 f5 f5\n  ‹A+0x260›: f1 f1 f1 f1 00 00 00 00 f3 f3 f3 f3 f3 f3 f3 f3\nShadow byte legend (one shadow byte represents 8 application bytes):\n  Addressable:           00\n  Partially addressable: 01 02 03 04 05 06 07 \n  Heap left redzone:       fa\n  Freed heap region:       fd\n  Stack left redzone:      f1\n  Stack mid redzone:       f2\n  Stack right redzone:     f3\n  Stack after return:      f5\n  Stack use after scope:   f8\n  Global redzone:          f9\n  Global init order:       f6\n  Poisoned by user:        f7\n  Container overflow:      fc\n  Array cookie:            ac\n  Intra object redzone:    bb\n  ASan internal:           fe\n  Left alloca redzone:     ca\n  Right alloca redzone:    cb\n==‹pid›==ABORTING\n"
+    },
+    {
+      "id": "dos-versiones",
+      "orden": "g++ -std=c++23 -Wall -Wextra dos-versiones.cpp -o p && ./p && clang++ -std=c++23 -Wall -Wextra dos-versiones.cpp -o p && ./p",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Margarita Salas Falgueras\nMargarita Salas Falgueras\n",
+      "errores": ""
+    },
+    {
+      "id": "solo-con-nombre",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c solo-con-nombre.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "solo-con-nombre.cpp:15:5: error: 'this' argument to member function 'sumar' is an rvalue, but function has non-const lvalue ref-qualifier\n   15 |     Marcador{}.sumar(3);\n      |     ^\nsolo-con-nombre.cpp:3:15: note: 'sumar' declared here\n    3 |     Marcador& sumar(int puntos) & {\n      |               ^\n1 error generated.\n"
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "id": "funciones/sobrecarga",
+  "titulo": "Dos funciones con el mismo nombre",
+  "archivos": [
+    "pintar.cpp",
+    "larga.cpp",
+    "retorno.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "En los dos",
+      "orden": "g++ -std=c++23 -Wall -Wextra pintar.cpp -o p && ./p && clang++ -std=c++23 -Wall -Wextra pintar.cpp -o p && ./p",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "el color 65"
+        }
+      }
+    },
+    {
+      "id": "larga",
+      "titulo": "Con un long",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c larga.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "call of overloaded ‘pintar(long int)’ is ambiguous"
+      }
+    },
+    {
+      "id": "retorno",
+      "titulo": "Solo cambia lo que devuelven",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c retorno.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "functions that differ only in their return type cannot be overloaded"
+      }
+    }
+  ],
+  "determinista": true
+}

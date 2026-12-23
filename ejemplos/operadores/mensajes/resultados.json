@@ -1,0 +1,32 @@
+{
+  "id": "operadores/mensajes",
+  "huella": "93bc4f5760efc96c7019b0b73d43016ebd25c3cd969db6b3612d247cc877d8bc",
+  "huellas": {
+    "manifiesto": "4293f06fc1f845e279e5c93b263aeb25890bc2249c0895a9bb238f3ab7b970c9",
+    "archivos": [
+      {
+        "nombre": "veinte.cpp",
+        "huella": "ba06058835745a59ecd451862ee3c5bb4ee63c54c7c277920f6030a4b8c67351"
+      },
+      {
+        "nombre": "contar.sh",
+        "huella": "1244a517609878454568741ac495ddb0af4de6569c62d5b47dfddd44cac609fa"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:31:20.421Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "contar",
+      "orden": "sh contar.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "g++      libres           618 líneas\ng++      amigos ocultos   378 líneas\nclang++  libres           270 líneas\nclang++  amigos ocultos   150 líneas\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "id": "operadores/sin-igual",
+  "titulo": "Una nave sin su igualdad",
+  "archivos": [
+    "nombre.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "compilar",
+      "titulo": "Compilar las dos funciones",
+      "orden": "g++ -std=c++23 -Wall -Wextra -fno-diagnostics-show-caret -c nombre.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "no match for ‘operator==’"
+      }
+    }
+  ],
+  "determinista": true
+}

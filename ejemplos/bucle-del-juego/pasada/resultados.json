@@ -1,0 +1,41 @@
+{
+  "id": "bucle-del-juego/pasada",
+  "huella": "5f13c27e2c0367d05cb8c81c532fb8e0835e14ee5dc2ce99f5190c927e262b90",
+  "huellas": {
+    "manifiesto": "fb677776ed1e9da055d5d0504fcaf5788997da2a8609e0247aa09a37b5633195",
+    "archivos": [
+      {
+        "nombre": "pasada.cpp",
+        "huella": "d304237287b555c3acb42685ceb5d4337122531d2918eb9a257e3e72d538db99"
+      },
+      {
+        "nombre": "al-final.cpp",
+        "huella": "aa6e27cb1561961b3ba96f30e9bdb84ab49a676f7693b8b9efdb9c4ca1a53a20"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:02:23.025Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror pasada.cpp -o pasada && ./pasada",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "le toca al 1\nle toca al 2\nle toca al 4\nle toca al 5\n",
+      "errores": ""
+    },
+    {
+      "id": "al-final",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror al-final.cpp -o al-final && ./al-final",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "le toca al 1\nle toca al 2\nle toca al 3\nle toca al 4\nle toca al 5\nquedan 4\n",
+      "errores": ""
+    }
+  ]
+}

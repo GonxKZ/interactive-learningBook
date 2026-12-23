@@ -1,0 +1,38 @@
+{
+  "id": "registros-de-gpu/de-192",
+  "huella": "86fae6057033adc56c3d1ff27d08851c11aa75d32c1c09ad897c5091e433a94e",
+  "huellas": {
+    "manifiesto": "ebc26c0e181938f13b47316b7b47da28ff0b3dbdce28762c1be04c8b5f50e5ff",
+    "archivos": [
+      {
+        "nombre": "de-192.cu",
+        "huella": "7078a3e13fa8c91a7ff38d2e0fdf0ed46851efd01312e091d265dc050ba19216"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:55:29.659Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "pasos": [
+    {
+      "id": "poca",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 -DHOJA=192 de-192.cu -o poca && ./poca",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "50 registros, 768 bytes de memoria compartida: 6 bloques de 192, 36 warps\n",
+      "errores": ""
+    },
+    {
+      "id": "mucha",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 -DHOJA=6144 de-192.cu -o mucha && ./mucha",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "50 registros, 24576 bytes de memoria compartida: 4 bloques de 192, 24 warps\n",
+      "errores": ""
+    }
+  ]
+}

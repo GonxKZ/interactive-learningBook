@@ -1,0 +1,86 @@
+{
+  "id": "analisis-sintactico/c",
+  "titulo": "Agrupar, calcular y avisar en C",
+  "archivos": ["comparadas.c", "falta.c", "orden.c"],
+  "determinista": true,
+  "pasos": [
+    {
+      "id": "orden-gcc",
+      "titulo": "GCC",
+      "orden": "gcc -std=c23 orden.c -o orden\n./orden",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "g f"
+        }
+      },
+      "limites": {
+        "segundos": 20
+      }
+    },
+    {
+      "id": "orden-clang",
+      "titulo": "Clang",
+      "orden": "clang -std=c23 orden.c -o orden\n./orden",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "f g h"
+        }
+      },
+      "limites": {
+        "segundos": 20
+      }
+    },
+    {
+      "id": "comparadas",
+      "titulo": "3 > 2 > 1 con GCC",
+      "orden": "gcc -std=c23 -Wall comparadas.c -o comparadas\n./comparadas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "0"
+        }
+      },
+      "limites": {
+        "segundos": 20
+      }
+    },
+    {
+      "id": "comparadas-clang",
+      "titulo": "3 > 2 > 1 con Clang",
+      "orden": "clang -std=c23 -fsyntax-only comparadas.c",
+      "espera": {
+        "clase": "termina-con",
+        "codigo": 1
+      },
+      "limites": {
+        "segundos": 20
+      }
+    },
+    {
+      "id": "falta-clang",
+      "titulo": "Falta un punto y coma, Clang",
+      "orden": "clang -std=c23 -fsyntax-only falta.c",
+      "espera": {
+        "clase": "termina-con",
+        "codigo": 1
+      },
+      "limites": {
+        "segundos": 20
+      }
+    },
+    {
+      "id": "falta-gcc",
+      "titulo": "Falta un punto y coma, GCC",
+      "orden": "gcc -std=c23 -fsyntax-only falta.c",
+      "espera": {
+        "clase": "termina-con",
+        "codigo": 1
+      },
+      "limites": {
+        "segundos": 20
+      }
+    }
+  ]
+}

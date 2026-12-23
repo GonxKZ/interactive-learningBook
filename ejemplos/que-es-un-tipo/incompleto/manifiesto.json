@@ -1,0 +1,66 @@
+{
+  "id": "que-es-un-tipo/incompleto",
+  "titulo": "Lo que se puede hacer con un tipo que solo tiene nombre",
+  "archivos": [
+    "puede.cpp",
+    "no-puede.cpp",
+    "nodo.cpp",
+    "borra.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "puede",
+      "titulo": "Un puntero, una referencia y dos funciones declaradas",
+      "orden": "g++ -std=c++23 -Wall -Wextra puede.cpp -o puede && ./puede",
+      "espera": {
+        "clase": "exito"
+      }
+    },
+    {
+      "id": "no-puede",
+      "titulo": "Crear, medir, abrir y avanzar",
+      "orden": "g++ -std=c++23 -Wall -Wextra no-puede.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "has incomplete type"
+      }
+    },
+    {
+      "id": "no-puede-clang",
+      "titulo": "Lo mismo con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra no-puede.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "incomplete type"
+      }
+    },
+    {
+      "id": "nodo",
+      "titulo": "Un nodo que lleva otro dentro",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c nodo.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "is not complete until the closing brace"
+      }
+    },
+    {
+      "id": "borrar",
+      "titulo": "Destruir algo que no se conoce",
+      "orden": "g++ -std=c++23 -Wall -Wextra borra.cpp -o borra && ./borra",
+      "espera": {
+        "clase": "avisa",
+        "diagnostico": "-Wdelete-incomplete"
+      }
+    },
+    {
+      "id": "borrar-26",
+      "titulo": "Lo mismo en C++26",
+      "orden": "g++ -std=c++26 borra.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "used on incomplete type"
+      }
+    }
+  ],
+  "determinista": true
+}

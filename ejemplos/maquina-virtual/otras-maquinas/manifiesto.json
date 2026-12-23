@@ -1,0 +1,68 @@
+{
+  "id": "maquina-virtual/otras-maquinas",
+  "titulo": "El mismo bucle en otras tres máquinas",
+  "archivos": [
+    "suma.py",
+    "Suma.java",
+    "suma.js",
+    "contador.py"
+  ],
+  "pasos": [
+    {
+      "id": "pyc",
+      "titulo": "La carpeta que aparece sola",
+      "orden": "python3 -c 'import suma'\nls __pycache__",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": ".pyc"
+        }
+      }
+    },
+    {
+      "id": "python",
+      "titulo": "CPython",
+      "orden": "python3 -m dis suma.py | sed '1,/^Disassembly/d'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "BINARY_OP"
+        }
+      }
+    },
+    {
+      "id": "java",
+      "titulo": "La JVM",
+      "orden": "javac Suma.java && javap -c Suma | sed -n '/long suma/,/lreturn/p'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "lmul"
+        }
+      }
+    },
+    {
+      "id": "v8",
+      "titulo": "V8, el motor de Node",
+      "orden": "node --print-bytecode --print-bytecode-filter=suma suma.js |\n  sed -nE 's/^.*0x[0-9a-f]+ @ +([0-9]+) : ([0-9a-f]{2} )+ +(.*)$/\\1\\t\\3/p' | sed -E 's/ \\(0x[0-9a-f]+ @ ([0-9]+)\\)/ a \\1/'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Mul r1"
+        }
+      }
+    },
+    {
+      "id": "python-celdas",
+      "titulo": "Un contador en CPython",
+      "orden": "python3 -m dis contador.py | sed '1,/^Disassembly/d' | grep -v '^$'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "MAKE_CELL"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

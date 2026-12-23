@@ -1,0 +1,25 @@
+{
+  "id": "tensor-cores/formatos",
+  "titulo": "Los números que caben en cada formato",
+  "archivos": [
+    "formatos.cu"
+  ],
+  "pasos": [
+    {
+      "id": "tabla",
+      "titulo": "Sacados de sus bits, y contrastados con CUDA",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 formatos.cu -o formatos && ./formatos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^FP4 e2m1 +16 de +16 iguales"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 4096
+      }
+    }
+  ],
+  "determinista": true
+}

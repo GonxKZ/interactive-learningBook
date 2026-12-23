@@ -1,0 +1,37 @@
+{
+  "id": "bucle-del-juego/espiral",
+  "huella": "f8a85f1a84420725ea834d2740360d087c16c6d9ebbca5cb4a3bae8437e915ad",
+  "huellas": {
+    "manifiesto": "7b96297407a706bb5d119912e4dba78d84df42458af142df9551558da5938ec2",
+    "archivos": [
+      {
+        "nombre": "espiral.cpp",
+        "huella": "4a73188bc37f6407b8d24386cbea5f5c729855e60632273fc6b4902f4dcf1070"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:00:59.601Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "sin-tope",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror espiral.cpp -o espiral && ./espiral",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": " 5 ms por paso:   9   9   9   9   9   4   9   9   9   9   4   9\n 8 ms por paso:  12  12  12  20  20  20  20  20  20  20  20  20\n 9 ms por paso:  13  13  22  22  22  22  22  31  31  31  31  31\n12 ms por paso:  16  28  28  40  52  64  88 112 136 160 196 244\n",
+      "errores": ""
+    },
+    {
+      "id": "con-tope",
+      "orden": "./espiral con-tope",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": " 5 ms por paso:   9   9   9   9   9   4   9   9   9   9   4   9\n 8 ms por paso:  12  12  12  20  20  20  20  20  20  20  20  20\n 9 ms por paso:  13  13  22  22  22  22  22  31  31  31  31  31\n12 ms por paso:  16  28  28  40  52  64  64  64  64  64  64  64\n",
+      "errores": ""
+    }
+  ]
+}

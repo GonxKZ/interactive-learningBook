@@ -1,0 +1,58 @@
+{
+  "id": "funciones/noexcept",
+  "huella": "3ec29f5645e464677ec4818e08ab96e8d4d99b6ba8367d42f76a8a395a30b2c1",
+  "huellas": {
+    "manifiesto": "4b5363f3c005ec12a50d2c887db1e76591c92b1cacc9aaf98522281f61ce94d1",
+    "archivos": [
+      {
+        "nombre": "leer.cpp",
+        "huella": "b2bcec29575e1cc00977cf79cec12cc691d0f6cc272386002bfbfd5236fc6516"
+      },
+      {
+        "nombre": "a-la-vista.cpp",
+        "huella": "df1f11c630e3d36946d80dbb70dfd5933d6205ee83e821dbcf4d14235396d598"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:17:15.517Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra leer.cpp -o p && ./p",
+      "codigoDeSalida": null,
+      "senal": "SIGABRT",
+      "salida": "",
+      "errores": "false true\nrecogido: no hay esa línea\nterminate called after throwing an instance of 'std::out_of_range'\n  what():  no hay esa línea\n"
+    },
+    {
+      "id": "clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra leer.cpp -o p && ./p",
+      "codigoDeSalida": null,
+      "senal": "SIGABRT",
+      "salida": "",
+      "errores": "false true\nrecogido: no hay esa línea\nterminate called after throwing an instance of 'std::out_of_range'\n  what():  no hay esa línea\n"
+    },
+    {
+      "id": "a-la-vista",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c a-la-vista.cpp",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "a-la-vista.cpp: In function ‘void fallar()’:\na-la-vista.cpp:1:26: warning: ‘throw’ will always call ‘terminate’ [-Wterminate]\n    1 | void fallar() noexcept { throw 1; }\n      |                          ^~~~~~~\n"
+    },
+    {
+      "id": "a-la-vista-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c a-la-vista.cpp",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "a-la-vista.cpp:1:26: warning: 'fallar' has a non-throwing exception specification but can still throw [-Wexceptions]\n    1 | void fallar() noexcept { throw 1; }\n      |                          ^\na-la-vista.cpp:1:6: note: function declared non-throwing here\n    1 | void fallar() noexcept { throw 1; }\n      |      ^        ~~~~~~~~\n1 warning generated.\n"
+    }
+  ]
+}

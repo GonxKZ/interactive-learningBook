@@ -1,0 +1,21 @@
+{
+  "id": "nombres-en-python/ej-deshacer",
+  "titulo": "Una caja que se puede deshacer",
+  "archivos": [
+    "deshacer.py"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Dos pasos y dos vueltas atrás",
+      "orden": "python3 deshacer.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[(0, 3), (10, -1)]"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

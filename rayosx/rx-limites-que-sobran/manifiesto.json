@@ -1,0 +1,46 @@
+{
+  "id": "rx-limites-que-sobran",
+  "titulo": "Una comprobación que se queda y otra que el compilador quita",
+  "archivo": "notas.cpp",
+  "capas": [
+    {
+      "id": "sin-comprobar",
+      "genera": "ensamblador",
+      "compilador": "gcc",
+      "opciones": "-std=c++23 -O2 -fcf-protection=none -masm=intel -U_GLIBCXX_ASSERTIONS"
+    },
+    {
+      "id": "comprobando",
+      "genera": "ensamblador",
+      "compilador": "gcc",
+      "opciones": "-std=c++23 -O2 -fcf-protection=none -masm=intel -U_GLIBCXX_ASSERTIONS -D_GLIBCXX_ASSERTIONS"
+    }
+  ],
+  "notas": [
+    {
+      "capa": "fuente",
+      "contiene": "return notas[cual];",
+      "texto": "`cual` llega de fuera. Aquí no se sabe nada de él."
+    },
+    {
+      "capa": "fuente",
+      "contiene": "for (std::size_t i = 0; i < notas.size(); i += 1)",
+      "texto": "Esta condición ya garantiza que `i` cabe."
+    },
+    {
+      "capa": "sin-comprobar",
+      "contiene": "mov\teax, DWORD PTR [rax+rsi*4]",
+      "texto": "Va derecho a la nota que le pidan, exista o no."
+    },
+    {
+      "capa": "comprobando",
+      "contiene": "cmp\trsi, rax",
+      "texto": "Compara el índice con el número de notas, que ha salido de restar el final y el principio."
+    },
+    {
+      "capa": "comprobando",
+      "contiene": "jnb\t.L5",
+      "texto": "Si no cabe, salta a la parte que escribe el mensaje. Si cabe, sigue de largo."
+    }
+  ]
+}

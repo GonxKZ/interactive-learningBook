@@ -1,0 +1,14 @@
+(* Una condición es una expresión que, fuera de los paréntesis,
+   no lleva ninguna llave de estructura. *)
+condicion    = c-conjuncion , { "o" , c-conjuncion } ;
+c-conjuncion = c-negacion , { "y" , c-negacion } ;
+c-negacion   = "no" , c-negacion | c-igualdad ;
+c-igualdad   = c-orden , [ ( "==" | "!=" ) , c-orden ] ;
+c-orden      = c-suma , [ ( "<" | "<=" | ">" | ">=" ) , c-suma ] ;
+c-suma       = c-producto , { ( "+" | "-" | "++" ) , c-producto } ;
+c-producto   = c-unario , { ( "*" | "/" | "%" ) , c-unario } ;
+c-unario     = "-" , c-unario | c-sufijo ;
+c-sufijo     = c-primario , { llamada | "." , NOMBRE } ;
+c-primario   = ENTERO | REAL | TEXTO | "cierto" | "falso" | NOMBRE
+             | "(" , expresion , ")"
+             | "fn" , firma , bloque ;

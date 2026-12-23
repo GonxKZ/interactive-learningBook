@@ -1,0 +1,30 @@
+{
+  "id": "semantica-de-valor/declarar-y-definir",
+  "titulo": "Una clase que no se puede copiar",
+  "archivos": [
+    "turno.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "sin-copiar",
+      "titulo": "Sin intentar copiarla",
+      "orden": "g++ -std=c++23 -Wall -Wextra turno.cpp -o turno && ./turno && echo \"compila y acaba bien\"",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "compila y acaba bien"
+        }
+      }
+    },
+    {
+      "id": "copiando",
+      "titulo": "Intentándolo",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DCOPIANDO -fno-diagnostics-show-caret -c turno.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "use of deleted function"
+      }
+    }
+  ],
+  "determinista": true
+}

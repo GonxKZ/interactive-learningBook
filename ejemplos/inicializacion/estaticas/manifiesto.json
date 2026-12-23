@@ -1,0 +1,21 @@
+{
+  "id": "inicializacion/estaticas",
+  "titulo": "Lo que vale sin que se lo digan",
+  "archivos": [
+    "cero.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Las de fuera, la static y la de las llaves",
+      "orden": "g++ -std=c++23 -Wall -Wextra cero.cpp -o p && ./p",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "0 0 0\n0 0 0"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

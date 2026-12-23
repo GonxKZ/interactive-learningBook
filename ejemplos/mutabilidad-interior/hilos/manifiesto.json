@@ -1,0 +1,57 @@
+{
+  "id": "mutabilidad-interior/hilos",
+  "titulo": "Las que valen para varios hilos",
+  "archivos": [
+    "clonar.rs",
+    "sumar.rs",
+    "tamanos.rs",
+    "bloqueado.rs"
+  ],
+  "pasos": [
+    {
+      "id": "clonar",
+      "titulo": "Lo que cuesta un dueño más",
+      "orden": "rustc --edition 2024 --crate-type=lib -C opt-level=2 --emit=asm=salida.s clonar.rs && grep -v '^[[:space:]]*\\.' salida.s | grep -v '^\\.L'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "clonar_arc:"
+        }
+      }
+    },
+    {
+      "id": "sumar",
+      "titulo": "Cuatro hilos y un total",
+      "orden": "rustc --edition 2024 sumar.rs && ./sumar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "4000"
+        }
+      }
+    },
+    {
+      "id": "tamanos",
+      "titulo": "Lo que ocupan",
+      "orden": "rustc --edition 2024 tamanos.rs && ./tamanos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Mutex     12"
+        }
+      }
+    },
+    {
+      "id": "bloqueado",
+      "titulo": "Un cerrojo pedido dos veces por el mismo hilo",
+      "orden": "rustc --edition 2024 bloqueado.rs && timeout 2 ./bloqueado; echo \"ha terminado con $?\"",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "ha terminado con 124"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

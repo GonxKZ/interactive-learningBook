@@ -1,0 +1,35 @@
+{
+  "id": "contenedores/espacios",
+  "huella": "227861e749c28e1ab958f8ac11c7ad1c006694ed94b77b1653755f03605053fe",
+  "huellas": {
+    "manifiesto": "f5f5acfbd1846e714670d3b801daa99ad1164dd079c25e11da8f120e49f2a407",
+    "archivos": [
+      {
+        "nombre": "espacios.sh",
+        "huella": "872bfb48c8f5a0436e4cb9725ff63b4181ebc0e0cb39238a05dc32d2f058f4ee"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:19:10.408Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 43.86
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "sh espacios.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "cgroup:[4026533493]\nipc:[4026533491]\nmnt:[4026533489]\nnet:[4026533494]\npid:[4026533492]\ntime:[4026531834]\nuser:[4026533614]\nuts:[4026533490]\nLos usuarios, de dentro a fuera:\n      1000          0          1\n",
+      "errores": ""
+    }
+  ]
+}

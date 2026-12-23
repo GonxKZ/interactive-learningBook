@@ -1,8 +1,8 @@
 {
   "id": "limites-del-recolector/archivos",
-  "huella": "8a30a94ba05822b06fca4f3424e1f0e98ebd64012968e3fcf0de7da87b7c8f82",
+  "huella": "492179f2bb9f7cd36908f9f8d1eec745c5013fede04874d2577227786f937b08",
   "huellas": {
-    "manifiesto": "51b72324b58f00b3873edb557e62ea5c04fbc7e08f551ab24023f3c259397b71",
+    "manifiesto": "8277d59816d4c895c291c5461717028e961614f2cebabe3d30a0eaaec3b39c04",
     "archivos": [
       {
         "nombre": "Abre.java",
@@ -30,7 +30,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-23T15:21:56.442Z",
+  "ejecutado": "2026-12-23T16:00:19.470Z",
   "herramientas": {
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
     "java": "openjdk version \"21.0.13.1\" 2026-11-17",
@@ -40,10 +40,10 @@
   },
   "estado": {
     "perfil": "low-power",
-    "megahercios": 1399,
+    "megahercios": 1397,
     "megaherciosPermitidos": 4001,
     "turbo": true,
-    "carga": 28.53
+    "carga": 61.33
   },
   "pasos": [
     {
@@ -64,10 +64,10 @@
     },
     {
       "id": "a-mano",
-      "orden": "javac Abre.java Recoge.java && ulimit -n 256 && for cada in 100 200; do echo \"cada $cada\"; for vez in 1 2 3 4 5; do java Recoge \"$cada\"; done; done",
+      "orden": "javac Abre.java Recoge.java && ulimit -n 256 && for cada in 50 100 200; do bien=0; for vez in 1 2 3 4 5 6 7 8 9 10; do java Recoge $cada | grep -q 1000 && bien=$((bien + 1)); done; echo \"cada $cada, acaba $bien de 10\"; done",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "cada 100\nabiertos los 1000\nabiertos los 1000\nabiertos los 1000\nabiertos los 1000\nabiertos los 1000\ncada 200\nabiertos 451, y el siguiente falla\nabiertos los 1000\nabiertos los 1000\nabiertos 451, y el siguiente falla\nabiertos 252, y el siguiente falla\n",
+      "salida": "cada 50, acaba 9 de 10\ncada 100, acaba 10 de 10\ncada 200, acaba 1 de 10\n",
       "errores": ""
     },
     {

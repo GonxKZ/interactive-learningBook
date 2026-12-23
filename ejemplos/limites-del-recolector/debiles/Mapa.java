@@ -3,7 +3,13 @@ import java.util.WeakHashMap;
 
 class Mapa {
     // region: mapas
-    record Foto(String nombre) {}
+    static final class Foto {
+        final String nombre;
+
+        Foto(String nombre) {
+            this.nombre = nombre;
+        }
+    }
 
     record Ficha(Foto de, String lugar) {}
 

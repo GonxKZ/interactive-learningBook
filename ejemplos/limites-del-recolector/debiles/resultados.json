@@ -1,12 +1,12 @@
 {
   "id": "limites-del-recolector/debiles",
-  "huella": "6aefbb92c49fa13210990d7215fc07cb9bb0f9fd4698c5c599a75c9a52ca516b",
+  "huella": "f75855af5042c9d5f0ec9241eb0f0228f95f9815df25c62572bd18c45f06b0dd",
   "huellas": {
     "manifiesto": "7caed44f0b52d9e4070b885799d9e08b6bd5612b9ec15cdef60280f402ea4667",
     "archivos": [
       {
         "nombre": "Mapa.java",
-        "huella": "c5327d0ec48d85214004db099dc63baeec849e75abffb0be91d1e01d603629df"
+        "huella": "0713aaf340e3bfb4c8e731a61855bc7062e2dc062a6d90f3342f77ade461040a"
       },
       {
         "nombre": "debil.py",
@@ -14,7 +14,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-23T15:18:46.564Z",
+  "ejecutado": "2026-12-23T15:59:09.592Z",
   "herramientas": {
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
     "java": "openjdk version \"21.0.13.1\" 2026-11-17",
@@ -27,7 +27,7 @@
     "megahercios": 1398,
     "megaherciosPermitidos": 4001,
     "turbo": true,
-    "carga": 34.83
+    "carga": 61.33
   },
   "pasos": [
     {

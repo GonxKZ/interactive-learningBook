@@ -49,6 +49,12 @@ Nunca más de lo que deja la página. Lo que no cabe se mueve dentro de su venta
 
 - **Página de portátil, 454 × 278 px.** Las vías van de dos en dos: cada renglón es un conjunto y cada mitad, una vía. La clave de los signos no cabe, y cada pieza dice el suyo al tocarla.
 - **Teléfono, 278 × 360 px, o media página en una comparación.** Una vía debajo de otra.
-- **Cuatro programas a la vez.** Arriba, por dónde va cada uno, con el mismo reloj. Debajo, cuatro cachés estrechas con las casillas en pequeño: se ve qué se usa y no se leen los números.
+- **Menos de 228 px, un teléfono con la letra al doble.** Ocho casillas serían más estrechas que un dedo. Cada línea va en dos pisos de cuatro, y la regla dice los bytes del primero. En un portátil con dos historias también queda así de estrecho, pero se toca con el ratón, y las ocho siguen en un piso.
+- **Ventanas de menos de 720 px de alto.** Pasa en un portátil con las barras del navegador puestas y en un teléfono pequeño. Se quitan el plano y la dirección en hexadecimal, y con dos historias o dos niveles, también los bits. Lo cuenta la nota de cada pieza.
+- **Cuatro programas a la vez.** Arriba, por dónde va cada uno, con el mismo reloj. Debajo, sus cachés con las casillas en pequeño: se ve qué se usa y no se leen los números. En una página ancha y alta están las cuatro. En las demás se ve una, asoma el borde de la siguiente, y al tocar a uno de los de arriba se pasa a la suya. Del programa solo sale el renglón que lee, y los otros se leen al tocarlo (`guardadaEn`).
+
+Cada caché lleva `overflow: auto` aunque no haya nada que desplazar. Sin eso, al componer las páginas del libro Chrome no encoge lo de dentro y lo parte entre dos. Que todo quepa lo comprueba `vista-cache.navegador.ts`.
+
+Ninguna fila baja de 26 px ni ninguna letra de 11 px, porque con menos no se acierta con el dedo o no se lee. Un renglón del programa mide 25.
 
 En papel no hay ventanas y sale entera.

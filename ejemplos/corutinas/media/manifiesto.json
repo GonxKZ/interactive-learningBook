@@ -1,0 +1,45 @@
+{
+  "id": "corutinas/media",
+  "titulo": "Mandarle datos a una función parada",
+  "archivos": [
+    "media.py",
+    "dos.py",
+    "tamano.py"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Una media que se va corrigiendo",
+      "orden": "python3 media.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "30.0"
+        }
+      }
+    },
+    {
+      "id": "dos",
+      "titulo": "Un generador que usa el resultado de otro",
+      "orden": "python3 dos.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "suman 70"
+        }
+      }
+    },
+    {
+      "id": "tamano",
+      "titulo": "Lo que ocupa el generador de la cuenta",
+      "orden": "python3 tamano.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "bytes"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

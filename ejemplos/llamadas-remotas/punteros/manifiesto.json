@@ -1,0 +1,33 @@
+{
+  "id": "llamadas-remotas/punteros",
+  "titulo": "Lo que se pierde al cruzar",
+  "archivos": [
+    "copias.py",
+    "puntero.c"
+  ],
+  "pasos": [
+    {
+      "id": "copias",
+      "titulo": "Una lista de cerca y de lejos",
+      "orden": "python3 copias.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "de lejos"
+        }
+      }
+    },
+    {
+      "id": "puntero",
+      "titulo": "Una dirección en otro proceso",
+      "orden": "gcc -std=c23 -Wall -Wextra -Werror -o puntero puntero.c && LC_ALL=C ./puntero",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "al otro lo ha matado"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

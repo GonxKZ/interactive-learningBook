@@ -1,0 +1,65 @@
+{
+  "id": "propiedad-en-rust/partes",
+  "huella": "a404ce5b5c6757b9d980b422effb7dc73b67dfdf3da19c82115dcab7e0f02d66",
+  "huellas": {
+    "manifiesto": "d3593cafc48992214f59c79a492fb578249324af12ce67ae956fe8e4109b7430",
+    "archivos": [
+      {
+        "nombre": "campo.rs",
+        "huella": "b9613ec638909744d19b6b5c7c9cce26d7b8c3d6aee78e0d7df36e16280c48ad"
+      },
+      {
+        "nombre": "entera.rs",
+        "huella": "7129576fff10d09f8db25d172b130d413dadf662cddaf2e7b9f2916463204ecc"
+      },
+      {
+        "nombre": "casilla.rs",
+        "huella": "28525be2bd747ee7cede4747759c28c1bd4d1334124a976860206fc0465a088c"
+      },
+      {
+        "nombre": "cambiar.rs",
+        "huella": "aa0229425b3dee8a2cc3f8bc0cf31e6ce5464ef85b1a600a856c8c522769d607"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:06:36.199Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "campo",
+      "orden": "rustc --edition 2024 campo.rs && ./campo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Ada tiene 2 notas\n",
+      "errores": ""
+    },
+    {
+      "id": "entera",
+      "orden": "rustc --edition 2024 entera.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error[E0382]: use of partially moved value: `ficha`\n  --> entera.rs:13:13\n   |\n12 |     let nombre = ficha.nombre;\n   |                  ------------ value partially moved here\n13 |     guardar(ficha);\n   |             ^^^^^ value used here after partial move\n   |\n   = note: partial move occurs because `ficha.nombre` has type `String`, which does not implement the `Copy` trait\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0382`.\n"
+    },
+    {
+      "id": "casilla",
+      "orden": "rustc --edition 2024 casilla.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error[E0507]: cannot move out of index of `Vec<String>`\n --> casilla.rs:3:19\n  |\n3 |     let primero = nombres[0];\n  |                   ^^^^^^^^^^ move occurs because value has type `String`, which does not implement the `Copy` trait\n  |\nhelp: consider borrowing here\n  |\n3 |     let primero = &nombres[0];\n  |                   +\nhelp: consider cloning the value if the performance cost is acceptable\n  |\n3 |     let primero = nombres[0].clone();\n  |                             ++++++++\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0507`.\n"
+    },
+    {
+      "id": "cambiar",
+      "orden": "rustc --edition 2024 cambiar.rs && ./cambiar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Ada, y queda [\"\", \"Grace\"]\n",
+      "errores": ""
+    }
+  ]
+}

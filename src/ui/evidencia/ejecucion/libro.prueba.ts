@@ -123,7 +123,7 @@ describe.each(grabadas)('%s', { timeout: 60_000 }, (id) => {
           .slice(0, 3)
           .map(({ trozos }) => trozos.map(({ texto }) => texto).join(''))
           .join(' ');
-        const nombres = cabecera.match(/[\p{L}_][\p{L}\d_]*(?=\s*\()/gu) ?? [];
+        const nombres = cabecera.match(/operator[^\p{L}\d\s(]+|[\p{L}_][\p{L}\d_]*(?=\s*\()/gu) ?? [];
         expect(
           nombres.some((nombre) => funciones.has(nombre)),
           `${archivo}: ${cabecera}`,

@@ -1,0 +1,33 @@
+{
+  "id": "operadores/umbral",
+  "titulo": "Un objeto que se puede llamar",
+  "archivos": [
+    "umbral.cpp",
+    "contador.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "contador",
+      "titulo": "Contar las llamadas",
+      "orden": "g++ -std=c++23 -Wall -Wextra contador.cpp -o contador && ./contador",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "c ha contado 0"
+        }
+      }
+    },
+    {
+      "id": "ejecutar",
+      "titulo": "Contar alturas",
+      "orden": "g++ -std=c++23 -Wall -Wextra umbral.cpp -o umbral && ./umbral",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "4 con una lambda"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

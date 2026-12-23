@@ -1,0 +1,595 @@
+Una partícula va dejando una estela, las alturas por las que ha pasado. Este programa tiene las tres últimas y quiere ver qué saldría si la tercera hubiera sido otra. Para no estropear la de verdad hace una copia, cambia la copia y la tira.
+
+<Codigo ejemplo="semantica-de-valor/probar-un-empujon" archivo="probar.cpp" region="probar" />
+
+La clase pide memoria para las alturas al nacer y la libera en su destructor, como hacías en <C id="raii">RAII</C>:
+
+<Codigo ejemplo="semantica-de-valor/probar-un-empujon" archivo="estela.hpp" region="clase" />
+
+(`std::initializer_list<double>` es la lista de números entre llaves con la que se crea `real`.)
+
+<Predice
+  id="probar-sin-estropear"
+  pregunta="`real` se escribe dos veces, antes de hacer la copia y después de cambiarla. ¿Qué sale la segunda vez?"
+  ejemplo="semantica-de-valor/probar-un-empujon"
+  paso="ejecutar"
+>
+  <Opcion salida={'real       10   9.5   8.1\nprueba     10   9.5    99\nreal       10   9.5   8.1'}>10, 9,5 y 8,1, como la primera</Opcion>
+  <Opcion salida={'real       10   9.5   8.1\nprueba     10   9.5    99\nreal       10   9.5    99'}>10, 9,5 y 99</Opcion>
+  <Opcion salida={'real       10   9.5   8.1\nprueba     10   9.5    99\nreal       10   9.5     0'}>10, 9,5 y 0</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="semantica-de-valor/probar-un-empujon" paso="ejecutar" />
+
+Se ha cambiado la copia y ha cambiado el original. Y al final, cuando ya no quedaba nada por hacer, el programa ha abortado.
+
+  </Respuesta>
+</Predice>
+
+Las dos cosas salen de la misma línea, `Estela prueba = real;`. Compila en GCC y en Clang con todos los avisos corrientes y ninguno de los dos dice nada.
+
+## El objeto o la flecha
+
+<Desarrolla tema="valor-y-referencia" />
+
+En C++ una variable de clase contiene el objeto entero. `real` son 16 bytes en la pila, con un número y una dirección, y `prueba` son otros 16. Al nacer `prueba` hay un sitio nuevo que llenar, y por eso copiar es hacer algo.
+
+En otros lenguajes la variable guarda una flecha. Este es el mismo experimento con una lista de Java:
+
+<Codigo ejemplo="semantica-de-valor/otros-lenguajes" archivo="Estela.java" region="copiar" />
+
+<Salida ejemplo="semantica-de-valor/otros-lenguajes" paso="java" />
+
+Con `var prueba = real` no se ha hecho ninguna lista. Hay una con dos nombres. La especificación de Java dice que el valor de una variable así es una referencia, un puntero al objeto <F id="09-2026-jls27" en="§4.3.1, p. 68" />, y eso es lo que copia el `=`. Para tener otra lista hay que pedirla con `new`.
+
+Python hace lo mismo, y deja preguntar si dos nombres son del mismo objeto:
+
+<Codigo ejemplo="semantica-de-valor/otros-lenguajes" archivo="estela.py" region="copiar" />
+
+<Salida ejemplo="semantica-de-valor/otros-lenguajes" paso="python" />
+
+En C++, con un `std::vector`, el original se queda como estaba:
+
+<Codigo ejemplo="semantica-de-valor/otros-lenguajes" archivo="estela.cpp" region="copiar" />
+
+<Salida ejemplo="semantica-de-valor/otros-lenguajes" paso="cpp" />
+
+Que copiar dé otro objeto con el mismo contenido y sin nada en común con el primero se llama <Define id="semantica-de-valor">semántica de valor</Define>. Es como se portan los números en todas partes. Después de `b = a`, sumarle uno a `b` no cambia `a`, y nadie se para a pensarlo. En C++ viene de C, donde asignar una `struct` copia todos sus miembros, también los arrays que lleve dentro.
+
+Rust toma otro camino. Allí la segunda línea se queda con la lista, y el nombre de antes deja de valer:
+
+<Codigo ejemplo="semantica-de-valor/otros-lenguajes" archivo="estela.rs" region="copiar" />
+
+<Salida ejemplo="semantica-de-valor/otros-lenguajes" paso="rust" />
+
+Para copiarla hay que escribir `real.clone()`, y así las copias que cuestan se ven en el programa.
+
+C++ no obliga a tener dos objetos. Si lo que quieres es otro nombre, se escribe `Estela& prueba = real;`, y si quieres una flecha, `Estela* prueba = &real;`. Se elige en cada variable y se ve en el tipo. A cambio, copiar un vector de un millón de números copia un millón de números, donde Java copiaría una dirección.
+
+El programa del principio quería un valor, y lo que ha copiado lleva una flecha dentro.
+
+## Copiar la dirección y no las alturas
+
+<Desarrolla tema="copia-superficial" />
+
+La clase `Estela` no dice cómo se copia. En ese caso el compilador escribe una función que copia los miembros de uno en uno, cada uno como se copie su tipo <F id="07-spec-2023-wg21-cpp23-n4950" en="§11.4.5.3, párr. 14" />.
+
+<Diseccion id="dis-copia-por-defecto" />
+
+El número se copia bien. La dirección también, y ahí está el problema, porque ahora hay dos objetos con la misma. Se le llama <Define id="copia-superficial">copia superficial</Define>. En esta versión más corta del programa se ven las dos flechas:
+
+<Ejecucion id="semantica-de-valor/paso-a-paso" />
+
+`prueba` muere primero y libera el trozo. Un poco después muere `real`, que tiene la misma dirección y la libera otra vez. Es una <T id="doble-liberacion">doble liberación</T>, y glibc la reconoce y aborta.
+
+<Lamina id="lam-copia-superficial-y-profunda" />
+
+Con la asignación pasa lo mismo y algo más, porque el objeto de la izquierda ya tenía su memoria. Este programa pone un número a cada trozo que se pide para poder seguirlo. La clase es la de antes, y en lugar de `new` y `delete[]` llama a un ayudante que lo apunta todo:
+
+<Codigo ejemplo="semantica-de-valor/bloques" archivo="generada.cpp" region="asignar" />
+
+<Salida ejemplo="semantica-de-valor/bloques" paso="generada" />
+
+El bloque 1 se suelta dos veces y el 2, ninguna. Al pisar la dirección que guardaba `b` se ha perdido la única manera de llegar a él.
+
+Hay un aviso para esto, y hay que pedirlo aparte:
+
+<Salida ejemplo="semantica-de-valor/probar-un-empujon" paso="aviso" />
+
+`deprecated` quiere decir que sigue permitido y que no se debería usar. La norma lo dice de cualquier clase que tenga su propio destructor y deje que la copia la escriba el compilador, y avisa de que en el futuro esa copia podría dejar de existir <F id="07-spec-2023-wg21-cpp23-n4950" en="§D.8, párr. 1" />. Lleva diciéndolo desde C++11 <F id="07-spec-2012-wg21-cpp11-n3337" en="§D.3, párr. 1" />. Son demasiados los programas que dependen de ello.
+
+## Una copia de verdad
+
+<Desarrolla tema="copia-profunda" />
+
+Para que las dos estelas sean independientes, la nueva tiene que pedir su propia memoria y copiar en ella las alturas. Son dos funciones, la que hace una estela a partir de otra y la que cambia una que ya existe:
+
+<Codigo ejemplo="semantica-de-valor/probar-un-empujon" archivo="con-copia.hpp" region="copias" />
+
+La segunda es el copiar e intercambiar del capítulo anterior. Como `otra` llega por valor, la copia ya está hecha cuando empieza la función, y al acabar `otra` se destruye con la memoria vieja.
+
+<Salida ejemplo="semantica-de-valor/probar-un-empujon" paso="con-copia" />
+
+Es una <Define id="copia-profunda">copia profunda</Define>. El nombre engaña un poco, porque parece que haya que copiar todo lo que se pueda alcanzar siguiendo flechas. Se copia lo que es suyo. Si la estela guardara también un puntero a la caja en la que rebota la partícula, la copia tendría que señalar a la misma caja. La pregunta es la de siempre con los recursos, de quién es cada cosa.
+
+Y hay recursos que no se dejan duplicar. El sistema operativo tiene una función que parece hacerlo con un archivo abierto. `dup` da otro descriptor para el mismo:
+
+<Codigo ejemplo="semantica-de-valor/descriptor-repetido" archivo="repetir.cpp" region="repetir" />
+
+<Predice
+  id="el-otro-descriptor"
+  pregunta="`letras.txt` empieza por abcdefghijkl. `uno` lee tres letras. ¿Qué lee `otro`, que nadie ha usado todavía?"
+  ejemplo="semantica-de-valor/descriptor-repetido"
+  paso="ejecutar"
+>
+  <Opcion salida="otro lee abc">abc</Opcion>
+  <Opcion salida="otro lee def">def</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="semantica-de-valor/descriptor-repetido" paso="ejecutar" />
+
+El número es nuevo, y por dónde va la lectura lo comparten los dos <F id="03-libro-2023-ostep-39-file-intro" en="§39.6, pág. 9 a 11" />. Para el sistema es una copia superficial.
+
+  </Respuesta>
+</Predice>
+
+Se podría abrir el archivo otra vez y avanzar hasta el mismo sitio, aunque para entonces el archivo podría tener otro nombre. Con una conexión de red ni siquiera eso, porque al otro lado hay alguien que solo espera hablar con uno. En esos casos la respuesta es la que ya diste con `Descriptor`, prohibir la copia con `= delete`.
+
+## Las seis que puede escribir el compilador
+
+<Desarrolla tema="miembros-especiales" />
+
+El constructor y la asignación de copia son dos de las seis funciones que el compilador puede escribir solo. La norma las llama <Define id="miembro-especial">funciones miembro especiales</Define> <F id="07-spec-2023-wg21-cpp23-n4950" en="§11.4.4, párr. 1" />:
+
+| Función | Cómo se declara | Se ejecuta en |
+|---|---|---|
+| Constructor por defecto | `Estela()` | `Estela a;` |
+| Destructor | `~Estela()` | la llave que cierra |
+| Constructor de copia | `Estela(const Estela&)` | `Estela b = a;` |
+| Asignación de copia | `Estela& operator=(const Estela&)` | `b = a;` |
+| Constructor de movimiento | `Estela(Estela&&)` | `Estela b = std::move(a);` |
+| Asignación de movimiento | `Estela& operator=(Estela&&)` | `b = std::move(a);` |
+
+El <T id="constructor-de-movimiento" adelanto="el que se queda con lo que tiene otro objeto en lugar de copiarlo">constructor de movimiento</T> y su asignación hacen el trabajo de una copia cuando el original no se va a usar más, y en lugar de duplicar las alturas se quedan con las suyas y lo dejan vacío. `std::move(a)` es la manera de decir que `a` ya no hace falta. Cómo funciona eso por dentro es el asunto de <C id="mover">Mover un objeto</C>. Aquí basta con saber que existen y que son más baratas.
+
+Para ver cuál se ejecuta en cada sitio, esta clase no guarda nada y lo cuenta todo:
+
+<Codigo ejemplo="semantica-de-valor/quien-copia" archivo="testigo.hpp" region="testigo" />
+
+<Codigo ejemplo="semantica-de-valor/quien-copia" archivo="usar.cpp" region="usar" />
+
+<Salida ejemplo="semantica-de-valor/quien-copia" paso="ejecutar" />
+
+{/* sin enlazar: Constructor de movimiento */}
+
+Hay tres cosas en las que fijarse. `Testigo b = a;` y `b = a;` llevan el mismo signo y llaman a funciones distintas, porque en la primera `b` está naciendo. Llamar a `mirar(a)` hace una copia sin que se vea ningún `=`. Y `Testigo c = crear();` no copia ni mueve nada, porque el objeto que devuelve `crear` se construye ya en el sitio de `c`.
+
+El compilador declara las suyas nada más cerrarse la clase y solo escribe las que alguien usa. Si al declarar una ve que no se podría escribir, la deja eliminada, y eso no es ningún error mientras nadie la pida:
+
+<Codigo ejemplo="semantica-de-valor/declarar-y-definir" archivo="turno.cpp" region="turno" />
+
+`std::mutex` es un cerrojo y no se puede copiar, así que un `Turno` tampoco. Mientras no se intente, el programa compila. Al intentarlo:
+
+<Salida ejemplo="semantica-de-valor/declarar-y-definir" paso="copiando" />
+
+El mensaje es largo, y la explicación está en la tercera línea y en la quinta. La copia está eliminada porque la que habría que escribir no compilaría, y no compilaría por culpa de `std::mutex`.
+
+## Lo que una declaración quita a las demás
+
+<Desarrolla tema="tabla-de-hinnant" />
+
+Escribir una de las seis cambia lo que hace el compilador con las otras. En lugar de aprenderlo de memoria se le puede preguntar. `Dentro` es un miembro que al copiarse podría lanzar una excepción y al moverse promete que no, con `noexcept`:
+
+<Codigo ejemplo="semantica-de-valor/tabla" archivo="tabla.cpp" region="dentro" />
+
+Con eso el compilador sabe decir de cualquier clase que lleve un `Dentro` si se copia, se mueve o no se puede hacer ninguna de las dos cosas. Estas son ocho, y cada una declara una función o ninguna:
+
+<Codigo ejemplo="semantica-de-valor/tabla" archivo="tabla.cpp" region="clases" />
+
+<Salida ejemplo="semantica-de-valor/tabla" paso="ejecutar" />
+
+(En la primera línea, `mover` es `std::move`. Un guion es que no compila.)
+
+Un constructor cualquiera solo quita el constructor por defecto. Las tres filas siguientes a la del constructor por defecto conservan las copias y pierden los movimientos, y lo que se pide como movimiento se hace copiando. Las dos últimas pierden las copias, y del otro movimiento tampoco queda nada. Cabe en dos frases:
+
+- si declaras el destructor, una copia o un movimiento, el compilador no pone los movimientos que falten <F id="07-spec-2023-wg21-cpp23-n4950" en="§11.4.5.3, párr. 8, y §11.4.6, párr. 4" />;
+- si declaras un movimiento, además elimina las copias que falten <F id="07-spec-2023-wg21-cpp23-n4950" en="§11.4.5.3, párr. 6, y §11.4.6, párr. 2" />.
+
+La diferencia entre las dos viene de cuándo llegó cada cosa. Las copias son de siempre y quitarlas habría roto programas que funcionaban. El movimiento llegó con C++11, cuando ya se sabía que una clase con destructor propio suele necesitar también una copia propia, y se pudo ser estricto.
+
+<Instrumento id="ins-miembros-especiales-implicitos" />
+
+Lo que se hace copiando en vez de moviendo da el mismo resultado, y por eso nadie se entera. Estas dos notas son iguales, y a la segunda alguien le ha puesto un destructor vacío:
+
+<Codigo ejemplo="semantica-de-valor/mudanza" archivo="mudar.cpp" region="notas" />
+
+Un programa mete mil de cada una en un `std::vector`, con un texto largo, y cuenta cuántas veces se pide memoria. Con las primeras son 1011, mil por los textos y once por el vector. <Epi c="implementacion">En libstdc++ empieza con sitio para una y lo dobla cada vez que se queda corto.</Epi>
+
+<Predice
+  id="un-destructor-vacio"
+  pregunta="¿Y con las que tienen el destructor vacío?"
+  ejemplo="semantica-de-valor/mudanza"
+  paso="ejecutar"
+>
+  <Opcion salida="NotaConDestructor  pide memoria 1011 veces">1011, porque el destructor no hace nada</Opcion>
+  <Opcion salida="NotaConDestructor  pide memoria 2034 veces">2034</Opcion>
+  <Opcion salida="NotaConDestructor  pide memoria 11 veces">11</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="semantica-de-valor/mudanza" paso="ejecutar" />
+
+Cada vez que el vector crece se lleva sus notas a un sitio mayor. Las primeras se mueven, y mudar un texto largo es pasar una dirección. Las segundas se copian, y cada copia pide memoria. En diez mudanzas son 1 + 2 + 4 + … + 512, que suman 1023.
+
+  </Respuesta>
+</Predice>
+
+No escribas un destructor vacío por si acaso. Con `~Nota() = default;` pasa lo mismo, porque también es declararlo.
+
+## No escribir ninguna
+
+<Desarrolla tema="regla-del-cero" />
+
+La estela se puede escribir de otra manera:
+
+<Codigo ejemplo="semantica-de-valor/probar-un-empujon" archivo="con-vector.hpp" region="clase" />
+
+No tiene destructor ni copias, y el programa del principio escribe con ella lo mismo que con la copia hecha a mano. Las funciones que pone el compilador siguen copiando miembro a miembro. La diferencia es que el miembro sabe copiarse, porque la copia de un `std::vector` ya es profunda.
+
+Esto se hereda hacia arriba. Una partícula con un nombre y una estela se copia bien sin decir nada:
+
+```cpp
+struct Particula {
+    std::string nombre;
+    double masa;
+    Estela estela;
+};
+```
+
+Es la <Define id="regla-del-cero">regla del cero</Define>. Si puedes no escribir ninguna de las seis, no escribas ninguna <F id="07-guide-2026-isocpp-core-guidelines" en="C.20" />. Casi todas las clases de un programa deberían ser así, y lo que hay que cuidar es de qué están hechas. `std::string` y los contenedores tienen valor. `std::unique_ptr` libera él solo y no se deja copiar, así que la clase que lleve uno tampoco, y el compilador avisa el día que alguien lo intente. Con un puntero corriente no avisa nadie.
+
+## Si escribes una, mira las demás
+
+<Desarrolla tema="reglas-del-tres-y-del-cinco" />
+
+Alguien tiene que escribir `std::vector`, y a veces te tocará algo parecido, porque el recurso no tiene todavía su clase. Entonces hacen falta todas:
+
+<Codigo ejemplo="semantica-de-valor/bloques" archivo="cinco.cpp" region="cinco" />
+
+(`std::exchange(x, y)` pone `y` en `x` y devuelve lo que había. El movimiento se lleva la dirección y deja un puntero nulo, que `delete[]` acepta sin hacer nada.)
+
+<Diseccion id="dis-regla-del-cinco" />
+
+Con el contador de bloques se comprueba que cada uno se suelta una vez:
+
+<Codigo ejemplo="semantica-de-valor/bloques" archivo="cinco.cpp" region="usar" />
+
+<Salida ejemplo="semantica-de-valor/bloques" paso="cinco" />
+
+Los dos movimientos no han pedido nada. `a = a` sí, porque copia antes de soltar, y a cambio de ese gasto tonto no ha hecho falta ningún `if` para el caso raro.
+
+La regla es que, si escribes una de estas cinco, tienes que decidir qué haces con las otras cuatro <F id="07-guide-2026-isocpp-core-guidelines" en="C.21" />. Se llama <Define id="regla-del-cinco">regla del cinco</Define>, y antes de C++11, cuando no había movimiento, era la del tres. El motivo es el destructor. Si has tenido que escribirlo, es que hay un miembro que no se cuida solo, y el compilador va a copiarlo como si se cuidara.
+
+No todos los olvidos cuestan lo mismo. Con el destructor y nada más, el programa está mal. Con el destructor y las copias va más despacio y da lo mismo, porque lo que podría moverse se copia. Por eso la regla del tres sigue siendo la que evita los errores, y las otras dos se añaden por velocidad.
+
+Decidir tampoco es siempre escribir. `= delete` en las copias es una decisión, y `= default` en un destructor `virtual`, otra. Y las dos copias tienen que hacer lo mismo. Una clase en la que `T b = a;` duplica los datos y `b = a;` los comparte sorprenderá a quien la use <F id="07-guide-2026-isocpp-core-guidelines" en="C.22" />.
+
+Una clase así, además, se ocupa de un solo recurso. Con dos, un fallo al pedir el segundo tendría que deshacer el primero, y volverías a la limpieza a mano.
+
+## Un círculo en el sitio de una figura
+
+<Desarrolla tema="recorte" />
+
+Hay una copia que falla aunque no haya ningún puntero. En C++ una clase se puede construir encima de otra. Aquí `Circulo` tiene todo lo de `Figura` y añade un radio:
+
+<Codigo ejemplo="semantica-de-valor/recorte" archivo="figuras.hpp" region="figuras" />
+
+`Figura` es la <T id="clase-base" adelanto="la clase sobre la que se construye otra">clase base</T> y `Circulo`, la <T id="clase-derivada" adelanto="la que tiene todo lo de la base y añade lo suyo">derivada</T>. `virtual` pide que, al llamar a `area()`, se ejecute la versión de la clase con la que se creó el objeto. Todo esto se explica en <C id="herencia-y-despacho">Herencia y funciones virtuales</C>.
+
+Estas dos funciones reciben una figura y escriben su área:
+
+<Codigo ejemplo="semantica-de-valor/recorte" archivo="recortar.cpp" region="mirar" />
+
+<Predice
+  id="el-area-del-circulo"
+  pregunta="`c` es un círculo de radio 10, y su área, 314,2. ¿Qué escribe `por_valor(c)`?"
+  ejemplo="semantica-de-valor/recorte"
+  paso="recortar"
+>
+  <Opcion salida="por valor        área 314.2">314,2</Opcion>
+  <Opcion salida="por valor        área 0.0">0</Opcion>
+  <Opcion salida="error">No compila</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="semantica-de-valor/recorte" paso="recortar" />
+
+El parámetro es una `Figura`, una variable de 24 bytes, y un círculo mide 32. Lo que se ejecuta es el constructor de copia de `Figura`, que copia lo que conoce, la posición. El radio no cabe y no se copia. Lo que queda es una figura corriente, y su área es la de una figura corriente.
+
+  </Respuesta>
+</Predice>
+
+A esto se le llama <Define id="recorte">recorte</Define>, y ocurre en todos los sitios donde se copia. También en `dibujo.push_back(c)`, porque un `std::vector<Figura>` tiene huecos de 24 bytes. También en un `catch (std::exception e)`, que se queda con la parte común de la excepción y pierde su mensaje, y por eso se escribe siempre `catch (const std::exception& e)`. De este caso sí avisa GCC.
+
+Con una referencia se puede llegar a algo todavía peor:
+
+<Codigo ejemplo="semantica-de-valor/recorte" archivo="mezclar.cpp" region="mezclar" />
+
+<Salida ejemplo="semantica-de-valor/recorte" paso="mezclar" />
+
+La asignación es la de `Figura`, y ha cambiado la parte de figura del círculo pequeño. Tiene la posición de uno y el radio del otro, y no es ninguno de los dos.
+
+Se evita prohibiendo la copia en la base <F id="07-guide-2026-isocpp-core-guidelines" en="C.67" />:
+
+<Codigo ejemplo="semantica-de-valor/recorte" archivo="prohibida.cpp" region="prohibir" />
+
+<Salida ejemplo="semantica-de-valor/recorte" paso="prohibida" />
+
+Ahora la única manera de pasar una figura es por referencia o por puntero, que es la que funciona. También se ha perdido la copia de un círculo en otro, porque un `Circulo` lleva dentro una `Figura`. Si la necesitas, en la base se declaran las dos copias `protected` en lugar de borrarlas, y entonces solo pueden usarlas las clases derivadas.
+
+## Tipos que se portan como `int`
+
+<Desarrolla tema="tipos-regulares" />
+
+Esta función suma los dobles de unos números. Recibe los datos por valor, para trabajar con su copia y no tocar los de quien llama:
+
+<Codigo ejemplo="semantica-de-valor/copia-que-no-lo-es" archivo="doblar.cpp" region="dobles" />
+
+(`template <class T>` hace que sirva para cualquier tipo. El compilador escribe una versión por cada uno que se use.)
+
+Se llama cuatro veces, tres con un vector y una con un `std::span`, que es una vista, un puntero a los números y cuántos son:
+
+<Codigo ejemplo="semantica-de-valor/copia-que-no-lo-es" archivo="doblar.cpp" region="llamar" />
+
+<Predice
+  id="sumar-una-vista"
+  pregunta="Las tres primeras escriben 12. ¿Y la última, con el mismo vector que la segunda?"
+  ejemplo="semantica-de-valor/copia-que-no-lo-es"
+  paso="ejecutar"
+>
+  <Opcion salida={'con la vista    12\notra vez        12'}>12</Opcion>
+  <Opcion salida={'con la vista    12\notra vez        24'}>24</Opcion>
+  <Opcion salida={'con la vista    12\notra vez        48'}>48</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="semantica-de-valor/copia-que-no-lo-es" paso="ejecutar" />
+
+La función ha recibido una copia de la vista y ha doblado los números a los que señala, que son los del vector.
+
+  </Respuesta>
+</Predice>
+
+La función está bien escrita. Lo que pasa es que da algo por hecho, que cambiar una copia no cambia el original, y con `std::span` no es verdad.
+
+Casi todo el código que trabaja con tipos que no conoce da por hechas cosas así. Al buscar el mayor se guarda en una variable «el mejor hasta ahora», y se supone que guardarlo no estropea el que estaba en la lista. Alexander Stepanov, que diseñó con Meng Lee los contenedores y algoritmos de la biblioteca de C++, lo resumió pidiendo que los tipos que escribe uno se porten como los del lenguaje. Si `T a; a = b;` y `T a(b);` dan lo mismo con un `int`, tienen que dar lo mismo con lo que tú escribas <F id="08-book-2018-stepanov-notes-on-programming" en="p. 16" />. A los que cumplen los llamó <Define id="tipo-regular">tipos regulares</Define>, y en la lista de lo que tienen que traer están la igualdad, la asignación, el destructor, el constructor por defecto, el de copia y un orden <F id="08-book-2009-stepanov-elements-of-programming" en="§1.5, p. 7" />.
+
+Desde C++20 se le puede preguntar a la biblioteca. `std::semiregular` pide todo menos la comparación, `std::regular` añade `==`, y el orden queda fuera de las dos <F id="07-spec-2023-wg21-cpp23-n4950" en="§18.6, párr. 1" />:
+
+<Salida ejemplo="semantica-de-valor/son-regulares" paso="ejecutar" />
+
+A `Punto` le falta `==`, que C++ no escribe si no se le pide. A `std::span` también, porque comparar dos vistas podría ser comparar adónde señalan o comparar lo que hay allí, y la biblioteca no elige por ti. Y mira `int*` y `std::string_view`, que salen con dos síes y también son flechas. Un puntero es regular como puntero. Copiarlo da otro que es igual, porque señala al mismo sitio. Lo que no se duplica es lo que hay al otro lado, y eso la biblioteca no lo puede saber. Comprueba que las operaciones existen, y lo que significan queda de tu cuenta.
+
+## Una copia igual que el original
+
+<Desarrolla tema="copia-e-igualdad" />
+
+Para Stepanov es evidente que hacer una copia es crear un objeto igual al original <F id="08-book-2018-stepanov-notes-on-programming" en="p. 20" />. Las Core Guidelines piden lo mismo, que después de `b = a` se cumpla `b == a` <F id="07-guide-2026-isocpp-core-guidelines" en="C.61" />. Se puede comprobar con cualquier tipo:
+
+<Codigo ejemplo="semantica-de-valor/igual-que-el-original" archivo="comparar.cpp" region="comparar" />
+
+<Salida ejemplo="semantica-de-valor/igual-que-el-original" paso="ejecutar" />
+
+La raíz cuadrada de −1 no es ningún número, y lo que se obtiene es un <T id="nan">NaN</T>, que no es igual a nada, tampoco a sí mismo. Basta uno dentro de un vector para que su copia no sea igual que él. Stepanov lo sabía, y dice que `double` es regular solo mientras no salga de los números de verdad <F id="08-book-2009-stepanov-elements-of-programming" en="§1.5, p. 7" />.
+
+La última línea enseña otra cosa. Los dos vectores son iguales y uno tiene sitio para ocho y el otro para cinco. El sitio de sobra no forma parte de lo que un vector vale, y por eso ni se copia ni se compara. Tampoco sus direcciones, que son distintas por fuerza. Al escribir `==` para una clase tuya estás decidiendo eso, qué es el valor y qué es solo la manera de guardarlo, y la copia tiene que estar de acuerdo.
+
+## Quince letras sin pedir memoria
+
+<Desarrolla tema="cadenas-cortas" />
+
+El tipo con valor que más se copia en un programa es `std::string`, y cada copia profunda pide memoria. O no:
+
+<Codigo ejemplo="semantica-de-valor/cadena-corta" archivo="medir.cpp" region="copiar" />
+
+<Salida ejemplo="semantica-de-valor/cadena-corta" paso="ejecutar" />
+
+<Epi c="implementacion">En libstdc++ un `std::string` son 32 bytes. Los ocho primeros son la dirección de las letras y los ocho siguientes, cuántas hay. En los otros dieciséis se guarda el texto si cabe con su cero final, y si no cabe, para cuántas letras hay sitio fuera.</Epi> Copiar un nombre o una palabra, si tiene menos de dieciséis letras, no pasa por `operator new`.
+
+Se ve bien en lo que escribe el compilador para un texto de quince letras y para otro de dieciséis:
+
+<RayosX id="rx-cadena-corta-sin-pedir-memoria" />
+
+La dirección de un texto corto señala dentro del propio objeto. Es el texto que en <C id="construir-y-destruir">Construir y destruir</C> no se dejaba mudar copiando sus bytes, y la razón por la que su constructor de copia no puede ser el del compilador.
+
+## Dejar la copia para luego
+
+<Desarrolla tema="copiar-al-escribir" />
+
+Antes, libstdc++ ahorraba copias de otra manera, y todavía trae aquella cadena para los programas viejos. Se pide con una opción al compilar. Este programa copia mil letras y después cambia una:
+
+<Codigo ejemplo="semantica-de-valor/copiar-al-escribir" archivo="copiar.cpp" region="copiar" />
+
+Con la de hoy:
+
+<Salida ejemplo="semantica-de-valor/copiar-al-escribir" paso="de-hoy" />
+
+Con la antigua:
+
+<Salida ejemplo="semantica-de-valor/copiar-al-escribir" paso="la-antigua" />
+
+La copia salía gratis. Las dos cadenas señalaban a las mismas letras, que llevaban delante la cuenta de cuántas cadenas las usaban, y la copia de verdad se hacía la primera vez que una de las dos iba a escribir. Es la <T id="copia-en-escritura">copia en escritura</T> que hace el sistema operativo con la memoria de un proceso cuando se llama a `fork`.
+
+El problema está en saber cuándo se va a escribir. `a[1]` puede ser una lectura o una escritura, y la cadena solo ve que se lo piden, así que se separa por si acaso. Aquí alguien se guarda la dirección de la primera letra:
+
+<Codigo ejemplo="semantica-de-valor/copiar-al-escribir" archivo="puntero.cpp" region="puntero" />
+
+Con la cadena de hoy escribe una x. Con la antigua:
+
+<Salida ejemplo="semantica-de-valor/copiar-al-escribir" paso="puntero-antes" />
+
+Al hacer `a[1]`, `a` se ha llevado sus letras a otro sitio y le ha dejado las viejas a `b`. Al morir `b` se han liberado, y `primera` señalaba a esas. Nadie le ha hecho a `a` nada que parezca peligroso. Solo se ha cambiado una letra en una cadena que otra persona, en otra línea, había copiado.
+
+C++11 dijo que pedir una letra con `[]` no puede dejar inservibles los punteros que ya hubiera <F id="07-spec-2012-wg21-cpp11-n3337" en="§21.4.1, párr. 6" />, y con eso esta cadena dejó de ser posible. La norma lo reconoce en su lista de cambios, donde dice que sus reglas ya no permiten las cadenas con cuenta de referencias <F id="07-spec-2023-wg21-cpp23-n4950" en="§C.5.11, párr. 1" />. El párrafo siguiente cuenta otro cambio de aquel año, hecho para permitir las cadenas cortas de la sección anterior.
+
+Dejar la copia para luego sigue siendo buena idea cuando hay alguien que se entere de cada escritura, como el procesador con las páginas de memoria. También cuando no se va a escribir nunca. En Java y en Python los textos no se pueden cambiar, y compartirlos no tiene ningún peligro.
+
+## Copiar sin saber qué se copia
+
+<Desarrolla tema="copiar-polimorficos" />
+
+Un dibujo con círculos y cuadrados no puede ser un `std::vector<Figura>`, porque los recortaría. Tiene que guardar punteros, y si son dueños de sus figuras, `std::unique_ptr<Figura>`, que libera la suya al destruirse. Ahora copia el dibujo. El vector no sabe, porque `std::unique_ptr` no se copia, y tú tampoco puedes escribir `new Figura(*p)`. Con la `Figura` del círculo recortaría, y con la que viene ahora, que no se puede crear sola, ni siquiera compila. Desde fuera no se sabe qué hay detrás de cada puntero.
+
+El objeto sí lo sabe. Se le pide a él, con una <T id="funcion-virtual" adelanto="la que se elige, al llamarla, según la clase con la que se creó el objeto">función virtual</T> que devuelve una copia suya:
+
+<Codigo ejemplo="semantica-de-valor/clonar" archivo="clonar.cpp" region="figuras" />
+
+(`std::make_unique<Circulo>(*this)` crea en memoria dinámica un círculo copiando este. El `= 0` dice que `Figura` no trae ninguna versión y que cada derivada tiene que poner la suya.)
+
+<Codigo ejemplo="semantica-de-valor/clonar" archivo="clonar.cpp" region="copiar" />
+
+<Salida ejemplo="semantica-de-valor/clonar" paso="ejecutar" />
+
+Es lo que recomiendan las Core Guidelines <F id="07-guide-2026-isocpp-core-guidelines" en="C.130" />. Tiene un punto débil. Si alguien hace un `Aro` a partir de `Circulo` y se olvida de escribir su `clonar`, hereda el del círculo, y copiar un aro da un círculo. El compilador no avisa, porque versión ya hay una.
+
+C++26 trae `std::polymorphic<Figura>`, que guarda una figura de cualquier clase derivada y se copia como un valor. La norma dice que la copia construye un objeto del mismo tipo que el que había dentro <F id="07-spec-2026-wg21-cpp26-n5050" en="§20.4.2.3, párr. 8" />, sin que las clases tengan que poner ninguna función. Con él, un vector de figuras se copia solo y se vuelve a la regla del cero. La biblioteca de GCC 15 todavía no lo tiene. Cómo se puede recordar un tipo que ya no está escrito en ninguna parte es el asunto de <C id="borrado-de-tipos">Borrar el tipo</C>.
+
+## Ejercicios
+
+<Ejercicio id="arreglar-la-etiqueta" titulo="Una etiqueta con dos arreglos" tipo="codigo">
+
+Esta clase guarda un texto como lo haría un programa de C:
+
+<Codigo ejemplo="semantica-de-valor/etiqueta" archivo="mal.cpp" region="etiqueta" />
+
+Con `Etiqueta a{"gato"}; Etiqueta b = a; b.primera('p');`, el programa escribe dos veces «pato» y aborta. Arréglala de dos maneras. Primero sin cambiar el miembro `letras_`, y después cambiando lo que haga falta para no tener que escribir ninguna función especial.
+
+<Pista>
+
+En la primera, una sola asignación que reciba su argumento por valor puede servir para copiar y para mover. Piensa también qué devuelve `leer()` cuando a la etiqueta le han quitado las letras.
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="semantica-de-valor/etiqueta" archivo="cinco.cpp" region="cinco" />
+
+El constructor de copia llama al otro constructor, que ya sabía pedir sitio y copiar letras. La asignación recibe `otra` por valor, y según lo que haya a la derecha del signo `otra` se habrá hecho copiando o moviendo. Con una función se cubren las dos.
+
+Mover deja un puntero nulo, y por eso `leer` devuelve un texto vacío en ese caso. También `primera` tiene que mirar antes si hay alguna letra. En una etiqueta vacía solo hay sitio para el cero que marca el final, y escribir una letra encima dejaría el texto sin final.
+
+La segunda manera también mira si hay letras, y todo lo demás lo hace `std::string`:
+
+<Codigo ejemplo="semantica-de-valor/etiqueta" archivo="cero.cpp" region="cero" />
+
+Con textos de menos de dieciséis letras, además, no pide memoria.
+
+</Solucion>
+</Ejercicio>
+
+<Ejercicio id="que-se-puede-hacer" titulo="Qué se puede hacer con cada una" tipo="lapiz">
+
+Para cada una de estas clases di si compilan `T b = a;`, `b = a;` y `T b = std::move(a);`, y en la tercera, si se mueve o se copia.
+
+<Codigo ejemplo="semantica-de-valor/cinco-clases" archivo="clases.cpp" region="clases" />
+
+<Pista>
+
+Mira primero qué funciones están declaradas y aplica las dos frases de la tabla. Después mira los miembros. Un miembro que no se puede copiar, o que no se puede asignar, tampoco deja que lo haga la clase.
+
+</Pista>
+
+<Solucion>
+
+<Salida ejemplo="semantica-de-valor/cinco-clases" paso="ejecutar" />
+
+- `Contacto` no declara nada. Un `const int` se puede copiar al nacer y no se puede cambiar después, así que se queda sin asignaciones.
+- `Sesion` tampoco declara nada, y su `std::unique_ptr` no se copia. Se puede mover.
+- `Aviso` declara el destructor, aunque sea con `= default`. Conserva las copias y lo que se pida como movimiento se copia.
+- `Pagina` tiene trampa. Ha prohibido el constructor de copia y nadie ha dicho nada de la asignación, y `b = a;` compila y copia. Prohibir una es declararla, de modo que tampoco hay movimientos, y `T b = std::move(a);` va a parar a la copia prohibida.
+- `Cursor` declara un movimiento. Pierde las dos copias y la otra asignación.
+
+Quien escribió `Pagina` seguramente quería prohibir las dos copias. La que le queda es de las que la norma desaconseja, como la del destructor, porque hay un constructor de copia declarado y la asignación la ha puesto el compilador <F id="07-spec-2023-wg21-cpp23-n4950" en="§D.8, párr. 1" />.
+
+</Solucion>
+</Ejercicio>
+
+<Ejercicio id="ordenar-con-un-nan" titulo="Seis alturas sin ordenar" tipo="lapiz">
+
+Un programa ordena seis alturas, y una es un NaN porque un sensor falló:
+
+<Codigo ejemplo="semantica-de-valor/ordenar-con-nan" archivo="ordenar.cpp" region="ordenar" />
+
+El resultado es `1 3 5 nan 2 4`. ¿Cómo ha podido quedar el 2 detrás del 5? Explícalo con lo que `std::sort` da por hecho de sus elementos, y di qué harías tú.
+
+<Pista>
+
+Ordenar es no tener que comparar todos con todos. Si `a` va antes que `b` y `b` antes que `c`, se deduce lo que falta. ¿Qué se deduce cuando `b` es un NaN?
+
+</Pista>
+
+<Solucion>
+
+`3 < NaN` es falso, y `NaN < 3` también. Para `std::sort`, dos elementos de los que ninguno va antes que el otro son equivalentes, y da lo mismo cómo queden. Según eso el 5 es equivalente al NaN, y el NaN, al 2. Lo lógico sería que el 5 fuera equivalente al 2, y no lo es. La norma pide que se pueda razonar así <F id="07-spec-2023-wg21-cpp23-n4950" en="§27.8.1, párr. 3 y 4" />, y si no se cumple no promete nada.
+
+<Epi c="implementacion">Con pocos elementos, el de libstdc++ va metiendo cada altura en su sitio, retrocediendo desde el final mientras sea menor que la anterior.</Epi> El 2 se ha comparado con el 4, ha pasado delante, y al compararse con el NaN la respuesta ha sido que no. Ahí se ha quedado, sin llegar a mirar el 5.
+
+Hay que apartar los NaN antes:
+
+<Codigo ejemplo="semantica-de-valor/ordenar-con-nan" archivo="ordenar.cpp" region="apartar" />
+
+<Salida ejemplo="semantica-de-valor/ordenar-con-nan" paso="ejecutar" />
+
+Con otros algoritmos el NaN hace cosas distintas. Buscarlo con `std::find` no lo encuentra, porque busca uno que sea igual.
+
+</Solucion>
+</Ejercicio>
+
+<Ejercicio id="contar-las-copias" titulo="Cuántas partículas se copian" tipo="lapiz">
+
+`todas` tiene cuatro partículas, de alturas 0, 1, 2 y 3. ¿Cuántas copias de una `Particula`, naciendo o asignando, hace cada llamada?
+
+<Codigo ejemplo="semantica-de-valor/contar-copias" archivo="contar.cpp" region="funciones" />
+
+<Pista>
+
+Copiar un vector copia sus elementos. Y en un `for`, `auto p` es una variable nueva en cada vuelta.
+
+</Pista>
+
+<Solucion>
+
+<Salida ejemplo="semantica-de-valor/contar-copias" paso="ejecutar" />
+
+`total` hace cuatro al recibir el vector y otras cuatro en el bucle. Con `const std::vector<Particula>& todas` y `const auto& p` no haría ninguna y sumaría lo mismo.
+
+`la_mas_alta` copia la primera al empezar y otra cada vez que encuentra una mejor. Con las alturas en orden creciente son tres más. Devolverla no cuesta nada, porque `mejor` se construye ya donde la espera quien llama. Eso los compiladores lo hacen casi siempre aunque nadie los obliga, y si no lo hicieran habría una copia más, porque `Particula` declara sus copias y no tiene movimientos. Se podría guardar un puntero a la mejor y copiar solo al final.
+
+`bajar` recibe una referencia y recorre con referencias, y tiene que ser así, porque quiere cambiar las de verdad.
+
+</Solucion>
+</Ejercicio>
+
+<Ejercicio id="valor-o-no" titulo="Qué debería hacer la copia" tipo="diseno">
+
+Decide qué tiene que pasar al copiar un objeto de cada una de estas clases, y si te hace falta escribir algo para conseguirlo.
+
+1. Un color, con sus tres componentes.
+2. La conexión con un servidor.
+3. Un documento, con sus párrafos y sus imágenes. Las imágenes pesan veinte megabytes y no se modifican nunca.
+4. Un generador de números al azar, con su estado.
+5. La ventana principal de un programa.
+
+<Pista>
+
+Pregúntate qué esperaría quien escriba `b = a;` y después cambie `b`. Si no se te ocurre qué podría esperar, ya tienes la respuesta.
+
+</Pista>
+
+<Solucion>
+
+1. Un valor. Tres números se copian solos y no hay que escribir nada.
+2. No se copia. Al otro lado hay alguien que habla con uno, y dos objetos mandando por la misma conexión se mezclarían. Se prohíben las dos copias y se deja que se mueva.
+3. Los párrafos, como valores. Con las imágenes se puede hacer una excepción, porque nadie las cambia. Compartirlas no se nota desde fuera y ahorra veinte megabytes por copia. En C++ se hace con `std::shared_ptr<const Imagen>`, que lleva la cuenta de cuántos la usan y la libera con el último. Con ese miembro y un `std::vector` de párrafos vale la regla del cero.
+4. Se puede copiar, y conviene saber lo que da. Los dos generadores tendrán el mismo estado y darán los mismos números. A veces se quiere, para repetir una simulación. Si se copia sin querer, al pasarlo por valor, cada función recibe el mismo azar. Los de la biblioteca se copian, y se pasan por referencia.
+5. No se copia. No está claro qué sería otra ventana principal igual, y cuando no se sabe qué debería hacer una operación, es mejor que no exista.
+
+</Solucion>
+</Ejercicio>

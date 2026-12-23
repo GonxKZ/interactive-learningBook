@@ -1,0 +1,14 @@
+{
+  "id": "algol/sin-pila",
+  "titulo": "Un factorial con un solo sitio para las variables",
+  "archivos": ["factorial.c"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "El factorial de 5",
+      "orden": "gcc -std=c23 -Wall -Wextra factorial.c -o factorial && ./factorial",
+      "espera": { "clase": "exito", "salida": { "contiene": "con un sitio fijo: 0" } }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,596 @@
+Este programa está escrito en L.
+
+<Codigo ejemplo="bajar-a-llvm/de-l" archivo="suma.l" />
+
+Y así se convierte en un ejecutable.
+
+<Salida ejemplo="bajar-a-llvm/de-l" paso="ejecutable" />
+
+`suma` es un archivo como los que salen de compilar C. No lleva dentro el árbol ni el bytecode, y funciona en un ordenador que no tenga Node. De la función `cuadrado` ha quedado esto:
+
+<Salida ejemplo="bajar-a-llvm/de-l" paso="cuadrado-x86" />
+
+Multiplica `n` por sí mismo, salta si el resultado no cabe y, si cabe, lo devuelve. Los tres números que se cargan después de la etiqueta son para el mensaje de error, qué ha fallado y en qué línea y columna.
+
+<Predice
+  id="instrucciones-por-vuelta"
+  pregunta="En la máquina virtual, cada vuelta del bucle de `cuadrados` eran dieciocho instrucciones inventadas, y cada una costaba varias del procesador. ¿Cuántas del procesador ejecuta ahora cada vuelta, con sus comprobaciones?"
+>
+  <Opcion correcta>Doce</Opcion>
+  <Opcion>Unas cuarenta</Opcion>
+  <Opcion>Unas cien</Opcion>
+  <Respuesta>
+
+En la máquina escrita en C del capítulo anterior, solo pasar de una instrucción a la siguiente costaba ocho. Las doce están en el apartado del ensamblador, y para entonces sabrás de dónde sale cada una.
+
+  </Respuesta>
+</Predice>
+
+El <C id="maquina-virtual">compilador a bytecode</C> no sabía nada de procesadores. El de este capítulo tampoco. No aparece en él ni un registro de x86-64, tiene unas seiscientas líneas, y lo que escribe se puede traducir también a las instrucciones de un móvil. El resto del trabajo lo hace un programa que ya existe.
+
+## Un lenguaje en medio
+
+<Desarrolla tema="que-es-llvm" />
+
+Podríamos traducir L directamente a x86-64. Habría que decidir qué instrucciones usar y en cuál de los dieciséis registros va cada valor, y al acabar tendríamos L en un tipo de procesador. Para otro, vuelta a empezar. Si cada lenguaje hiciera lo mismo, harían falta tantos compiladores como parejas de lenguaje y procesador. Chris Lattner echa esa cuenta en un capítulo de *The Architecture of Open Source Applications*, y explica la manera de evitarlo, que es poner en medio una representación común. Un lenguaje nuevo solo tiene que traducirse a ella, y para un procesador nuevo solo hay que saber leerla <F id="16_lib_2011_aosa_v1_llvm" en="§11.1.1" />.
+
+<Hito id="ms-2004-llvm-framework">LLVM</Hito> es una colección de bibliotecas construida alrededor de una de esas <T id="representacion-intermedia" adelanto="la forma en que un compilador guarda el programa mientras trabaja con él">representaciones intermedias</T>, que se llama LLVM IR o IR a secas. Lattner y Vikram Adve la presentaron en 2004. Querían que el mismo programa se pudiera analizar y mejorar al compilarlo, al enlazarlo y hasta mientras se ejecuta, y para eso la representación tenía que servir a cualquier lenguaje y conservarse todo el camino <F id="06-2004-lattner-adve-llvm-cgo" en="pág. 1" />. Clang traduce C y C++ a IR, y `rustc` hace lo mismo con Rust. A L le falta esa parte, y es la única que vamos a escribir.
+
+Las dos últimas letras del nombre confunden. En el artículo son *Virtual Machine*, y años después Lattner escribió que LLVM ya no son siglas de nada <F id="16_lib_2011_aosa_v1_llvm" en="introducción" />. Con la máquina virtual de Java tiene poco en común. Los autores dicen que con LLVM se podría construir una máquina como esa, y que por sí solo no garantiza que un programa respete los tipos ni la memoria, igual que no lo garantiza un procesador <F id="06-2004-lattner-adve-llvm-cgo" en="pág. 2" />. No trae recolector de basura, ni objetos, ni textos. Lo que L necesite de eso tendremos que ponerlo nosotros.
+
+El IR se puede escribir como texto, y es la manera más corta de empezar. Nuestro emisor escribe un archivo `.ll` y no llama a ninguna biblioteca. Después se encadenan las herramientas de LLVM <F id="16_lib_2011_aosa_v1_llvm" en="§11.4.1" />. `opt` lo optimiza, `llc` lo pasa a ensamblador, `lli` lo ejecuta tal cual, y `clang` lo acepta como si fuera un archivo de C.
+
+## Una función, línea a línea
+
+<Desarrolla tema="leer-un-modulo-de-llvm" />
+
+Esto es lo que el emisor escribe para `cuadrado`.
+
+<Salida ejemplo="bajar-a-llvm/de-l" paso="cuadrado-ir" />
+
+La primera línea dice que `@f.cuadrado` devuelve un `i64`, que es un entero de 64 bits, y que recibe un puntero y otro `i64`. Los nombres con `@` se ven desde todo el archivo, y los que llevan `%` son de dentro de la función <F id="06-2026-llvm-language-reference-manual" en="«Identifiers»" />. El puntero es para las funciones que usan variables de fuera. `cuadrado` no usa ninguna y lo recibe igual, porque quien llama a una función guardada en una variable no sabe de cuál de las dos clases es.
+
+Debajo, cada instrucción hace una sola cosa y lleva escrito el tipo de lo que toca. `load i64, ptr %n` lee un entero de 64 bits de la dirección `%n`, y `store` escribe en ella.
+
+Las líneas que acaban en dos puntos son etiquetas. Cada una empieza un <T id="bloque-basico" adelanto="un tramo de instrucciones en el que solo se entra por la primera y solo se sale por la última">bloque básico</T>, y la última instrucción del bloque, su *terminador*, dice por dónde se sigue. Aquí hay tres distintos. `br` va a un bloque o a otro según una condición, `ret` vuelve de la función y `unreachable` avisa de que a ese punto no se llega. Todos los bloques acaban en uno, y al primero no puede saltar nadie <F id="06-2026-llvm-language-reference-manual" en="«Functions»" />.
+
+El `si`, el `para`, el `y` y el `o` de L se convierten en bloques. Compara el `si` con el del capítulo anterior, que tenía que volver atrás a rellenar la distancia de cada salto.
+
+<Codigo ejemplo="bajar-a-llvm/de-l" archivo="emisor.ts" region="si" />
+
+Aquí los destinos tienen nombre, y se puede saltar a uno que todavía no se ha escrito. `salta` no hace nada si el bloque ya está cerrado, por ejemplo porque acababa en un `devuelve`.
+
+Un archivo `.ll` entero es un *módulo*. Además de funciones lleva las variables globales y una línea `declare` por cada función que está en otro sitio. Las de L están en `preludio.ll`, escrito a mano, y van delante de todos los programas.
+
+En la lámina está `n * n` en las cuatro formas que ha tenido hasta ahora, y qué trozo de cada una sale de cuál.
+
+<Lamina id="lam-de-l-a-x86" pieza="intrinseca" />
+
+## Registros que no se acaban
+
+<Desarrolla tema="registros-virtuales" />
+
+`%1`, `%2` y `%3` son <Define id="registro-virtual">registros virtuales</Define>. Cada uno guarda el resultado de una instrucción, y hay tantos como hagan falta <F id="06-2004-lattner-adve-llvm-cgo" en="§2.1, pág. 3" />. A cambio, cada uno se escribe en un solo lugar del programa. Si dos líneas empiezan por `%x =`, `opt` rechaza el módulo con un «multiple definition of local value».
+
+En el capítulo anterior elegimos una pila porque con registros había que saber cuándo vuelve a estar libre cada uno. Si no se acaban, se estrena otro y ya está.
+
+<Codigo ejemplo="bajar-a-llvm/de-l" archivo="emisor.ts" region="emite" />
+
+`calcula` escribe una instrucción y devuelve el registro en el que queda su resultado. Es la única diferencia de fondo con el compilador a bytecode. Aquel dejaba cada valor encima de la pila, y quien lo necesitara sabía dónde buscarlo. Este tiene que decirlo.
+
+<Codigo ejemplo="bajar-a-llvm/de-l" archivo="emisor.ts" region="binaria" />
+
+`x` e `y` llevan el registro y el tipo de cada lado, y con eso se escribe la instrucción que los junta. Por lo demás es el recorrido de siempre, con los hijos antes que el padre. El tutorial de LLVM, que construye otro lenguaje pequeño llamado Kaleidoscope, está hecho igual, con una función para cada clase de nodo que devuelve el valor que ha calculado <F id="06-2026-llvm-kaleidoscope-03-codegen-ir" en="§3.2 y 3.3" />.
+
+Un procesador no tiene infinitos registros. Quien los reparte es `llc`, y es una de las partes más difíciles de un compilador (<C id="generar-codigo">Elegir instrucciones y registros</C>). Dos registros virtuales pueden caer en el mismo si no hacen falta a la vez. En el ensamblador del principio, el número y el producto han pasado los dos por `rsi`. Cuando no caben, alguno pasa un rato en la pila.
+
+## Una variable tiene que poder cambiar
+
+<Desarrolla tema="variables-con-alloca" />
+
+`suma = suma + i * i` cambia `suma` en cada vuelta, y un registro virtual se escribe en un solo lugar. Así que el emisor no pone las variables de L en registros. Las pone en la memoria. Esta es la función del bucle:
+
+<Salida ejemplo="bajar-a-llvm/de-l" paso="cuadrados-ir" />
+
+`alloca i64` reserva ocho bytes en el <T id="marco-de-llamada">marco de llamada</T> de la función y deja su dirección en `%suma`. La dirección no cambia nunca. Lo que cambia es lo que hay en ella. Leer la variable es un `load` y asignarla es un `store`.
+
+`%va.1` es el contador del bucle, y en L no tiene nombre. En cada vuelta se copia en `%i`, que es la `i` del programa.
+
+El resultado es muy tonto. Para calcular `i * i` lee dos veces seguidas la misma dirección. Se podría hacer mejor averiguando en qué puntos se juntan dos valores distintos de una variable, que es de lo que trata <C id="representacion-intermedia">La representación intermedia</C>. El tutorial de LLVM aconseja no molestarse. LLVM tiene una pasada que lo hace, está muy probada porque Clang la usa para las variables de C, y al emisor le basta con dejar las cosas como esa pasada las espera <F id="06-2026-llvm-kaleidoscope-07-mutable-variables" en="§7.3" />.
+
+Lo que espera es que los `alloca` estén en el bloque de entrada, y ahí hay una dificultad. Cuando el emisor se encuentra un `var` en medio de un bucle, el bloque de entrada ya está escrito. Tampoco sabe todavía si alguna función de más abajo va a usar esa variable. Deja una línea en blanco en el lugar de la declaración, y lo decide al acabar la función.
+
+<Codigo ejemplo="bajar-a-llvm/de-l" archivo="emisor.ts" region="declara" />
+
+Si la variable solo se usa aquí, su `alloca` va al principio. Si la usa una función de dentro, tiene que seguir existiendo cuando esta acabe, y el marco de llamada desaparece entonces. En ese caso, la línea en blanco se rellena con una llamada a `l_reserva`, que da memoria que no se pierde al volver. Está donde la declaración, y no en la entrada, para que cada vuelta de un bucle tenga su propia variable.
+
+De las dos maneras hay una dirección en `%suma`, así que los `load` y los `store` que ya se habían escrito siguen valiendo. La máquina virtual esperaba hasta el último momento y mudaba la variable mientras el programa se ejecutaba. Aquí se sabe antes de empezar.
+
+## En qué se convierte cada tipo
+
+<Desarrolla tema="tipos-de-l-en-llvm" />
+
+<Codigo ejemplo="bajar-a-llvm/de-l" archivo="emisor.ts" region="tipos" />
+
+`i64` son 64 bits sin más. Quien decide si hay signo es la operación. `icmp slt` compara con signo (la `s` es de *signed*) e `icmp ult` sin él, y también hay `sdiv` y `udiv`. Suma hay una sola, porque los bits que salen son los mismos con signo que sin él (<C id="enteros">Cómo se guarda un entero</C>). `double` es un número de coma flotante de 64 bits, e `i1`, un solo bit.
+
+Los textos y las estructuras van por puntero, y se copian copiando el puntero. En L se puede hacer porque nadie los modifica después de creados.
+
+Las funciones son el caso raro. `contador` devuelve una que recuerda una `n`:
+
+<Codigo ejemplo="bajar-a-llvm/de-l" archivo="contador.l" />
+
+<Salida ejemplo="bajar-a-llvm/de-l" paso="contador-ir" />
+
+Un valor de tipo función es una pareja de punteros. El primero va al código, y el segundo, a una lista con las direcciones de las variables que usa de fuera. A la pareja se la llama <T id="clausura">clausura</T>. `@f.1` llega a `n` en dos pasos, primero lee de la lista la dirección de `n` y después lee `n`. Quien llama saca de la pareja los dos punteros y le pasa el segundo como primer argumento, el que a `cuadrado` no le servía para nada.
+
+<Salida ejemplo="bajar-a-llvm/de-l" paso="contador" />
+
+Cada llamada a `contador` reserva otra `n`, y por eso `a` y `b` cuentan por separado.
+
+### La dirección de un campo
+
+<Desarrolla tema="direcciones-con-getelementptr" />
+
+Con `a con { y: 9.0 }` se crea una copia de una estructura con un campo distinto.
+
+<Codigo ejemplo="bajar-a-llvm/de-l" archivo="punto.l" />
+
+<Salida ejemplo="bajar-a-llvm/de-l" paso="punto-ir" />
+
+`%r.Punto` es el nombre de un tipo, dos `double` seguidos. La penúltima cuenta, `getelementptr %r.Punto, ptr %5, i32 0, i32 1`, da la dirección del campo 1 de la estructura que está en `%5`. El 0 de delante quiere decir que es esa misma, y no la siguiente de un array de puntos. El `store` de la línea de debajo escribe allí el 9.
+
+Por el nombre parece que `getelementptr` va a buscar algo. La guía de LLVM dedica una pregunta a qué parte de la memoria lee, y la respuesta es que ninguna <F id="06-2026-llvm-getelementptr-guide" en="«What is dereferenced by GEP?»" />. Solo hace la cuenta.
+
+<Predice
+  id="medir-con-un-puntero-nulo"
+  pregunta="En la llamada a `l_reserva` hay otro `getelementptr`, y esta vez el puntero es `null`. ¿Qué sale de ahí?"
+>
+  <Opcion>El programa muere, porque en la dirección 0 no hay nada</Opcion>
+  <Opcion>`opt` rechaza el módulo</Opcion>
+  <Opcion correcta>Un 16</Opcion>
+  <Opcion>Un número distinto cada vez</Opcion>
+  <Respuesta>
+
+Pide la dirección del segundo `Punto` de un array que empezara en la dirección 0. Esa dirección es lo que ocupa el primero. Como no se lee nada, da igual que allí no haya memoria. El emisor lo escribe así para no tener que saber cuánto mide una estructura en cada procesador.
+
+  </Respuesta>
+</Predice>
+
+## Una suma que puede no caber
+
+<Desarrolla tema="desbordamiento-sin-veneno" />
+
+Si una suma de enteros no cabe en 64 bits, L tiene que parar y decir dónde. `add i64` no para. Da la vuelta, y al mayor `Ent` más uno le sale el menor de todos. El procesador se entera y lo deja apuntado, pero cada uno a su manera, y el IR no puede hablar de las manías de ninguno.
+
+Para eso hay <Define id="funcion-intrinseca">funciones intrínsecas</Define>. `llvm.sadd.with.overflow.i64` se llama como cualquier función y no está en ninguna biblioteca. LLVM la conoce, y la cambia por las instrucciones que hacen ese trabajo en cada procesador. Devuelve dos cosas, la suma y un bit que dice si no ha cabido <F id="06-2026-llvm-language-reference-manual" en="«‘llvm.sadd.with.overflow.*’ Intrinsics»" />.
+
+<Codigo ejemplo="bajar-a-llvm/de-l" archivo="emisor.ts" region="si-cabe" />
+
+`extractvalue` saca una de las dos. Primero el bit, para bifurcar, y después el resultado.
+
+### Prometer que cabe
+
+Clang no hace nada de esto cuando suma dos `long` de C. Escribe `add nsw`. Las tres letras son *no signed wrap*, y son una promesa. Quien las pone asegura que la suma cabe. Si no cabe, lo que sale es un <T id="valor-veneno" adelanto="un resultado que LLVM da por imposible, y que estropea todo lo que se calcula con él">valor envenenado</T>, y saltar según un valor envenenado es <T id="comportamiento-indefinido" adelanto="algo de lo que el compilador puede suponer que no ocurre nunca">comportamiento indefinido</T> <F id="06-2026-llvm-language-reference-manual" en="«‘add’ Instruction» y «Poison Values»" />.
+
+Supón que alguien no conoce la intrínseca y busca otra manera. Si se suma un número positivo y el resultado es menor que el otro sumando, es que ha dado la vuelta. Suma como Clang y lo mira después. Para `fn junta(a: Ent, b: Ent)`, que devuelve `a + b`, le queda esto.
+
+<Salida ejemplo="bajar-a-llvm/de-l" paso="junta-ir" />
+
+Con `junta(9223372036854775807, 1)`, este emisor hace lo que debe.
+
+<Salida ejemplo="bajar-a-llvm/de-l" paso="junta-sin" />
+
+<Predice
+  id="junta-optimizada"
+  pregunta="Ahora el mismo módulo pasa por `opt -O2` antes de ejecutarse. ¿Qué escribe?"
+>
+  <Opcion>El mismo error</Opcion>
+  <Opcion correcta>Un número negativo</Opcion>
+  <Opcion>Nada, el programa muere</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="bajar-a-llvm/de-l" paso="junta-con" />
+
+La suma ha dado la vuelta y nadie se ha quejado, porque la comprobación ya no está.
+
+<Salida ejemplo="bajar-a-llvm/de-l" paso="junta-o2" />
+
+El emisor ha prometido que la suma cabe y después ha preguntado si ha cabido. LLVM se ha creído la promesa, y entonces la pregunta tiene una sola respuesta.
+
+  </Respuesta>
+</Predice>
+
+La norma de C tampoco define qué ocurre cuando una suma con signo no cabe <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.5.1" />, y los `nsw` de Clang vienen de ahí. Sumar primero y mirar después es un error corriente en C. Los compiladores tienen funciones como `__builtin_add_overflow`, que acaban en la misma intrínseca que usa L, y el asunto tiene capítulo propio (<C id="comportamiento-indefinido">Comportamiento indefinido</C>).
+
+Un defecto como el de este emisor no se ve si solo se prueba sin optimizar. Con mil programas al azar, él y el intérprete coinciden en todos cuando se compila con `-O0`. Con `-O2` hay dieciséis en los que no.
+
+<Salida ejemplo="bajar-a-llvm/de-l" paso="compara-nsw" />
+
+La división tiene dos casos peligrosos, dividir por cero y dividir el menor `Ent` entre −1, que da un número que no cabe. Con `sdiv` los dos son comportamiento indefinido <F id="06-2026-llvm-language-reference-manual" en="«‘sdiv’ Instruction»" />, así que el emisor los comprueba antes de dividir.
+
+<Codigo ejemplo="bajar-a-llvm/de-l" archivo="emisor.ts" region="reparte" />
+
+Con el resto no hay error posible, porque el de dividir entre −1 siempre es 0. Pero `srem` tampoco admite el menor `Ent` entre −1, así que en ese caso el emisor divide entre 1, que también da 0.
+
+## Cuando algo falla
+
+<Desarrolla tema="errores-y-presupuesto-en-ir" />
+
+En el intérprete, un error era un `throw` de TypeScript. LLVM tiene excepciones, pensadas para C++, y para usarlas hacen falta unas tablas y una biblioteca que las lea. A L le sobra casi todo eso, porque un programa de L no puede capturar un error. Si algo falla, se acaba el programa entero.
+
+<Codigo ejemplo="bajar-a-llvm/de-l" archivo="emisor.ts" region="falla" />
+
+El bloque del error se guarda aparte y se escribe al final de la función, para no estorbar. Llama a `l_error` con la clase de fallo, la línea y la columna, y acaba en `unreachable`. `l_error` está declarada `noreturn`, así que no vuelve, y el `unreachable` cumple con que todo bloque tenga un terminador. No comprueba nada. Si `l_error` volviera, el programa seguiría por donde cayera.
+
+`l_error` está escrita en C.
+
+<Codigo ejemplo="bajar-a-llvm/de-l" archivo="l_rt.c" region="fallos" />
+
+Apunta qué ha pasado y llama a `longjmp`, que vuelve al lugar en el que se llamó a `setjmp` y abandona todas las funciones que hubiera a medias.
+
+<Codigo ejemplo="bajar-a-llvm/de-l" archivo="l_rt.c" region="ejecuta" />
+
+Una función abandonada no hace lo que le quedara por hacer. En un programa de C eso suele dejar memoria sin liberar. En L no queda nada pendiente, porque toda la memoria sale de una <T id="arena">arena</T> que se vacía de una vez.
+
+<Salida ejemplo="bajar-a-llvm/de-l" paso="desborda" />
+
+El presupuesto, el número de pasos que el programa puede dar antes de que lo paren, es una variable global.
+
+<Codigo ejemplo="bajar-a-llvm/de-l" archivo="preludio.ll" region="gasta" />
+
+Resta uno en cada llamada y en cada vuelta de un `para`, y si ya no quedaba nada, falla. Con `alwaysinline`, LLVM copia el cuerpo donde estaba la llamada. Un programa tiene que quedarse sin presupuesto en la misma vuelta con el intérprete, con la máquina virtual y aquí, y eso va a dar trabajo al optimizador.
+
+## Traducir en el momento de ejecutar
+
+<Desarrolla tema="compilar-en-caliente-con-lli" />
+
+Para probar el emisor no hace falta llegar a un ejecutable. `lli` lee un módulo, lo traduce a instrucciones del procesador en su propia memoria y llama a `main`.
+
+<Salida ejemplo="bajar-a-llvm/de-l" paso="en-caliente" />
+
+`l_rt.so` son las funciones escritas en C, compiladas una vez como biblioteca. Lo demás se hace al vuelo, y en el disco no queda ningún ejecutable.
+
+Traducir un programa a código máquina en el momento de ejecutarlo se llama <T id="compilacion-jit">compilar en caliente</T>. En su capítulo 4, el tutorial de LLVM le añade esto a Kaleidoscope para poder escribir una función en la terminal y usarla en la línea siguiente <F id="06-2026-llvm-kaleidoscope-04-jit-optimizer" en="§4.4" />. La máquina virtual de Java también compila en caliente, pero antes interpreta un rato, mira qué métodos se usan más y se concentra en ellos. `lli` compila lo que le dan y no mira nada.
+
+Si el emisor escribe algo que no tiene sentido, como sumar un `i64` y un `double`, `lli` se niega a empezar y dice en qué línea. Mientras se escribe un emisor se agradece mucho.
+
+## Donde se juntan dos caminos
+
+<Desarrolla tema="mem2reg-y-phi" />
+
+La pasada que quita los `alloca` se llama `mem2reg`. Deja así la función del bucle.
+
+<Salida ejemplo="bajar-a-llvm/de-l" paso="cuadrados-mem2reg" />
+
+No queda ningún `load` de una variable. En `mira.1` hay dos líneas nuevas. `%suma.0` vale 0 si se llega desde `l.entrada`, y `%6`, la suma recién hecha, si se llega desde `paso.1`. Eso es una <T id="funcion-phi" adelanto="una instrucción que elige un valor según el bloque del que se viene">función φ</T>. Al empezar una vuelta, `suma` tiene dos valores posibles, y un registro se escribe en un solo lugar, así que ese lugar tiene que elegir. Para eso recuerda de qué bloque se viene <F id="06-2026-llvm-kaleidoscope-05-control-flow" en="§5.2.4" />.
+
+La copia del contador ha desaparecido. `i * i` es ahora `%va.1.0` por sí mismo, sin una sola lectura.
+
+`mem2reg` solo toca los `alloca` del bloque de entrada, y solo cuando con su dirección no se hace otra cosa que leer y escribir en ella <F id="06-2026-llvm-kaleidoscope-07-mutable-variables" en="§7.3" />. Si la dirección se guarda en otro sitio, alguien más podría cambiar la variable y ya no se puede saber qué vale mirando esta función. Las variables que usa una función de dentro están en ese caso, y se quedan en la memoria.
+
+En estos rayos X hay una función de C con el mismo bucle. Señala `total` y mira en qué se convierte en las dos primeras capas.
+
+<RayosX id="rx-mem2reg-crea-phi" />
+
+Clang pone un `alloca` por variable, como nosotros. En la segunda capa se le ha pedido que optimice y que se detenga después de siete pasadas. La séptima es SROA, una versión más potente de `mem2reg` que también sabe partir una estructura en sus campos <F id="06-2026-llvm-kaleidoscope-07-mutable-variables" en="§7.3" />. La tercera capa es para el apartado siguiente.
+
+## Lo que no se puede quitar
+
+<Desarrolla tema="lo-que-hace-o2" />
+
+`opt -O2` es una lista larga de pasadas como esa. <Epi c="observacion">Con el programa del principio ejecuta 480, y 43 de ellas son la misma, la que simplifica los bloques</Epi>. 
+
+Vuelve a los rayos X de antes y elige la tercera capa. El bucle de C no está. En su lugar hay unas multiplicaciones, la fórmula que da la suma de los cuadrados sin sumarlos. Nadie que use la función puede notar el cambio, salvo en que tarda menos.
+
+Esta función de L ni siquiera depende de una `n`.
+
+<Codigo ejemplo="bajar-a-llvm/de-l" archivo="mil.l" />
+
+<Predice id="mil-optimizada" pregunta="¿Qué queda de `mil` después de `-O2`?">
+  <Opcion>Solo un `ret i64 332833500`</Opcion>
+  <Opcion>El bucle, y al final se devuelve lo que haya sumado</Opcion>
+  <Opcion correcta>El bucle, y al final un 332833500 escrito en el `ret`</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="bajar-a-llvm/de-l" paso="mil-o2" />
+
+LLVM ha hecho la cuenta y ha puesto el resultado en el `ret`. El bucle sigue, porque puede acabarse el presupuesto. Si se acaba en la vuelta 400, el programa tiene que fallar en la 400, y eso sí se nota desde fuera.
+
+En `mil` hay un producto y una suma, y los dos llevaban su comprobación. El producto se ha quedado en un `mul nuw nsw` sin nada que comprobar, porque el contador no pasa de 999 y 999 por 999 cabe. La de la suma está todavía. Con un poco de aritmética se ve que mil cuadrados también caben, pero ninguna de las pasadas ha hecho esa cuenta.
+
+  </Respuesta>
+</Predice>
+
+Esta es la función del principio, la que recibe `n`:
+
+<Salida ejemplo="bajar-a-llvm/de-l" paso="cuadrados-o2" />
+
+El presupuesto se lee una vez, antes de empezar, y dentro del bucle va en un registro, `%menos.i78`. La escritura sigue en cada vuelta. LLVM podría dejarla para el momento de salir y no lo hace, ni siquiera si se le asegura que `l_error` no va a mirar esa variable. Lo hemos probado. Si el presupuesto está agotado desde el principio, en ese camino no hay ninguna escritura, y LLVM no puede inventarse una en una variable que alguien de fuera podría estar mirando.
+
+Las dos comprobaciones se quedan porque hacen falta. Con una `n` enorme fallarían de verdad. En cambio, el contador ha pasado de `add` a `add nuw nsw`, y esta vez el `nsw` lo ha puesto LLVM. Ha demostrado que, si el contador es menor que `n`, sumarle uno no puede dar la vuelta. Es la misma promesa que hacía el emisor de `junta`, y aquí quien promete lo ha comprobado antes.
+
+Cuando los números están acotados no queda nada que preguntar.
+
+<Codigo ejemplo="bajar-a-llvm/de-l" archivo="poco.l" />
+
+<Salida ejemplo="bajar-a-llvm/de-l" paso="poco-o2" />
+
+El cuadrado de un número entre 0 y 1000 cabe, y la comprobación se ha ido. El `si` también, porque `select` elige entre dos valores sin saltar. Las reglas de qué se puede quitar y qué no están en <C id="optimizacion">Optimizar sin cambiar el significado</C>.
+
+## Al fin, instrucciones
+
+<Desarrolla tema="de-ir-a-ensamblador" />
+
+`llc` traduce el IR ya optimizado a ensamblador. Este es el bucle.
+
+<Salida ejemplo="bajar-a-llvm/de-l" paso="cuadrados-x86" />
+
+Va de la etiqueta `.LBB1_3` hasta el `jl`. Estas son sus doce instrucciones, según a qué se dedican.
+
+<Comparativa titulo="Una vuelta de `cuadrados` en x86-64">
+
+| Para qué | Instrucciones |
+|---|---|
+| El presupuesto | `cmpq $-1, %rdx`, `je`, `movq %rdx, (%rcx)`, `decq %rdx` |
+| `i * i` | `movq %rdi, %r8`, `imulq %rdi, %r8`, `jo` |
+| La suma | `addq %r8, %rax`, `jo` |
+| El `para` | `incq %rdi`, `cmpq %rsi, %rdi`, `jl` |
+
+</Comparativa>
+
+`imulq` y `addq` apuntan en un bit si el resultado no ha cabido, y `jo` (*jump if overflow*) salta cuando ese bit está puesto. De la intrínseca, la pareja y los dos `extractvalue` ha quedado una sola instrucción de más por cada operación, y en un programa que no falla ese salto no se toma nunca, que es lo que mejor <C id="prediccion-de-saltos">se predice</C>.
+
+Con el presupuesto hay un truco. Antes de entrar ya se le ha restado uno, y el bucle pregunta si vale −1 en lugar de preguntar si valía 0. Es lo mismo, y así un solo registro sirve para la pregunta y para la escritura.
+
+`movq l_presupuesto@GOTPCREL(%rip), %rcx` parece que lee el presupuesto, y lee su dirección. Está apuntada en una tabla, la <T id="got" adelanto="una lista de direcciones que se rellena al cargar el programa">GOT</T>, porque al compilar no se sabe todavía dónde va a estar una variable que es de otro archivo. El valor se lee en la línea siguiente.
+
+La herramienta de los rayos X no sabe leer L. Hemos escrito la misma función en C, con las comprobaciones a mano, y las instrucciones que salen son casi las mismas. Señala `presupuesto -= 1;` o una de las líneas con `__builtin_` y verás dónde ha acabado.
+
+<RayosX id="rx-l-bajado-a-x86" />
+
+Para otro procesador se le pide a `llc` otra arquitectura, con el mismo IR. Así queda `cuadrado` en AArch64, que es el de casi todos los móviles, y en RISC-V.
+
+<Salida ejemplo="bajar-a-llvm/de-l" paso="cuadrado-aarch64" />
+
+<Salida ejemplo="bajar-a-llvm/de-l" paso="cuadrado-riscv64" />
+
+Ninguno de los dos tiene una multiplicación que avise. Calculan por separado las dos mitades del producto, que tiene 128 bits, y miran si la mitad de arriba es solo la repetición del signo de la de abajo. Si hay algo más, no cabía. Nosotros hemos escrito `llvm.smul.with.overflow` sin saber nada de esto.
+
+## El intérprete sigue mandando
+
+<Desarrolla tema="tres-implementaciones-iguales" />
+
+L ya se puede ejecutar de tres maneras. Si dos no coinciden, quien tiene razón es el <C id="interprete">intérprete</C>. Para no llamar a Clang una vez por programa, `compara.ts` los junta todos en un solo módulo.
+
+<Codigo ejemplo="bajar-a-llvm/de-l" archivo="compara.ts" region="con-llvm" />
+
+De cada programa se compara lo que escribe, el error con su línea y su columna, y el presupuesto que ha gastado.
+
+<Salida ejemplo="bajar-a-llvm/de-l" paso="compara" />
+
+Son los mismos cinco mil programas del capítulo anterior, así que las tres maneras coinciden en todos.
+
+Con C no se puede pedir algo así. Este programa escribe una palabra al calcular cada argumento.
+
+<Codigo ejemplo="bajar-a-llvm/orden-de-c" archivo="orden.c" />
+
+<Salida ejemplo="bajar-a-llvm/orden-de-c" paso="dos-compiladores" />
+
+Los dos compiladores tienen razón. La norma de C no dice qué argumento se calcula antes <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.5.1 y 6.5.3.3" />. Tampoco dice cuánto ocupa un `long`. Deja sitio para que cada compilador haga lo que convenga en su procesador, y quien quiera comparar dos tiene que escribir programas que no dependan de nada de eso.
+
+En L está todo decidido. Los argumentos se calculan de izquierda a derecha, los decimales se redondean y se escriben de una sola manera, y cada vuelta cuesta uno. Hubo que copiar en C cómo escribe JavaScript los decimales, y esa función es la más larga de `l_rt.c`.
+
+## Un programa por todas las etapas
+
+<Desarrolla tema="un-programa-por-todas-las-etapas" />
+
+Este es el camino de `n * n`, desde que se escribe hasta que lo ejecuta el procesador.
+
+<Comparativa titulo="`n * n` en cada etapa">
+
+| Etapa | Qué hay |
+|---|---|
+| Fichas | `n`, `*`, `n` |
+| Árbol | Un nodo `*` con dos hojas |
+| Tipos | El mismo árbol, con `Ent` apuntado en los tres nodos |
+| Bytecode | `LOCAL_CARGA 0`, `LOCAL_CARGA 0`, `MUL_E` |
+| IR del emisor | Dos `load`, la intrínseca, dos `extractvalue` y un `br` |
+| IR optimizado | La intrínseca, dos `extractvalue` y un `br` |
+| x86-64 | `imulq %rsi, %rsi` y `jo` |
+
+</Comparativa>
+
+En el instrumento están todas a la vez. Cambia algo en el programa y fíjate en cuáles se enteran.
+
+<Instrumento id="ins-taller-de-l" escena="cuadrado" />
+
+Prueba primero a poner más espacios alrededor del `*`. Las fichas y el árbol son los mismos, y el código también, salvo un número. Es la columna del error, que ha pasado de 16 a 17.
+
+Después cambia los dos `Ent` de `cuadrado` por `Num` y el `12` por `12.0`. El árbol tiene la misma forma. El bytecode pasa a usar `MUL_N`, y del IR desaparecen dos de los tres bloques, porque un producto de decimales que no cabe vale `inf` y no hay nada que comprobar. Queda un `fmul`.
+
+## Ejercicios
+
+<Ejercicio id="mayor-en-ir" titulo="Un IR sin `alloca`" tipo="lapiz">
+
+Esto es lo que escribe el emisor para `mayor`, que devuelve el mayor de dos números.
+
+<Salida ejemplo="bajar-a-llvm/de-l" paso="mayor-ir" />
+
+Escríbela tú sin `alloca`, con los parámetros en `%a` y `%b`. Después escríbela otra vez con un solo `ret`. ¿Qué te hace falta en la segunda que no te hacía falta en la primera?
+
+<Pista>
+
+En la primera, cada parámetro ya es un registro y nadie lo cambia. Sobra todo lo que tenga que ver con la memoria.
+
+</Pista>
+
+<Pista>
+
+Con un solo `ret`, los dos caminos se juntan en un bloque, y allí el resultado puede ser `%a` o `%b`.
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="bajar-a-llvm/a-mano" archivo="mayor.ll" region="dos-salidas" />
+
+Quedan cuatro instrucciones. Con un solo `ret` hace falta una φ, porque el valor depende de por dónde se haya venido:
+
+<Codigo ejemplo="bajar-a-llvm/a-mano" archivo="mayor.ll" region="una-salida" />
+
+El bloque `es.a` está vacío, y aun así no se puede quitar sin más. Si `entrada` saltara a `fin` en los dos casos, la φ no podría distinguirlos.
+
+El error más corriente es poner en la φ la etiqueta del bloque al que se va, o la del bloque en el que se decidió. Va la del bloque desde el que se llega.
+
+A LLVM le da igual cuál de las dos escribas.
+
+<Salida ejemplo="bajar-a-llvm/a-mano" paso="o2" />
+
+Las dos acaban en `llvm.smax`, la intrínseca del mayor de dos números con signo.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="una-phi-del-emisor" titulo="Una φ sin `mem2reg`" tipo="instrumento">
+
+El emisor no pone φ para las variables. Hay una construcción de L para la que sí escribe una. Búscala en el instrumento con la función más corta que puedas, y averigua por qué ahí no necesita ayuda.
+
+<Instrumento id="ins-emisor-llvm-de-l" escena="una-funcion-corta" />
+
+<Pista>
+
+Busca algo que tenga dos caminos dentro de una sola expresión. Un `si` es una sentencia y no vale nada.
+
+</Pista>
+
+<Solucion>
+
+Son `y` y `o`. Vale con `fn f(a: Bool, b: Bool) -> Bool { devuelve a y b; }`. En una función con algo más de sentido queda así:
+
+<Codigo ejemplo="bajar-a-llvm/de-l" archivo="ambos.l" />
+
+<Salida ejemplo="bajar-a-llvm/de-l" paso="ambos-ir" />
+
+El lado derecho solo se calcula si el izquierdo es cierto, así que hay dos bloques y se vuelven a juntar en `fin.1`. Allí el resultado es `falso` si se viene de la entrada, y lo que haya dado la derecha si se viene de la otra.
+
+No necesita ayuda porque el emisor escribe los dos caminos y la unión en la misma función, `siHaceFalta`, y sabe qué valor llega por cada uno. Con una variable no lo sabe, porque puede haberse asignado en cualquier sitio.
+
+Hay que tener cuidado con una cosa. Al compilar el lado derecho se pueden abrir más bloques, por ejemplo si es otro `y`. La φ tiene que nombrar el último, y por eso el emisor mira en qué bloque está *después* de compilarlo.
+
+Con `-O2` no queda ni la φ. Como mirar el lado derecho no hace daño, se calculan los dos y se elige.
+
+<Salida ejemplo="bajar-a-llvm/de-l" paso="ambos-o2" />
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="plegar-constantes" titulo="Las cuentas que ya se pueden hacer" tipo="codigo">
+
+<Codigo ejemplo="bajar-a-llvm/de-l" archivo="dias.l" />
+
+<Salida ejemplo="bajar-a-llvm/de-l" paso="dias-ir" />
+
+De los tres productos, dos son siempre los mismos. Haz que el emisor los calcule y escriba directamente un 86400. Compruébalo con `compara.ts`, sin optimizar. Después mira qué ganas si luego se va a usar `-O2`.
+
+<Pista>
+
+El único sitio que hay que tocar es `siCabe`. El `ir` de un literal es su número escrito en cifras, y el de cualquier otra cosa empieza por `%`.
+
+</Pista>
+
+<Pista>
+
+¿Qué tiene que pasar con `9223372036854775807 + 1`? ¿Y si está dentro de un `si` que no se cumple nunca?
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="bajar-a-llvm/de-l" archivo="pliega.diff" />
+
+<Salida ejemplo="bajar-a-llvm/de-l" paso="dias-pliega" />
+
+<Salida ejemplo="bajar-a-llvm/de-l" paso="compara-pliega" />
+
+Si el resultado no cabe, se deja la suma como estaba. No se puede protestar al compilar, porque puede que el programa no llegue a esa línea, y entonces no hay error. Tampoco se puede escribir el número que sale al dar la vuelta. Con ese emisor, la comparación encuentra esto:
+
+<Salida ejemplo="bajar-a-llvm/de-l" paso="compara-pliega-mal" />
+
+Con `-O2` no se gana nada. LLVM hace las mismas cuentas aunque el emisor no las haga.
+
+<Salida ejemplo="bajar-a-llvm/de-l" paso="dias-o2" />
+
+La biblioteca con la que se suele escribir IR desde C++ ya pliega las constantes según las va recibiendo, y quien la usa no tiene que hacer este ejercicio <F id="06-2026-llvm-kaleidoscope-04-jit-optimizer" en="§4.2" />.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="alloca-en-el-bucle" titulo="El `alloca` en su sitio" tipo="codigo">
+
+Al emisor le cuesta trabajo llevar los `alloca` al bloque de entrada. Alguien propone dejarlos donde está cada `var`, que es más sencillo. Este módulo hace eso en un bucle que cuenta hasta un millón.
+
+<Codigo ejemplo="bajar-a-llvm/alloca-en-un-bucle" archivo="dentro.ll" />
+
+Di qué va a pasar al ejecutarlo sin optimizar, y si `mem2reg` lo arregla. Después haz la prueba.
+
+<Pista>
+
+Un `alloca` reserva un sitio nuevo cada vez que se ejecuta. ¿Cuándo se devuelve?
+
+</Pista>
+
+<Solucion>
+
+<Salida ejemplo="bajar-a-llvm/alloca-en-un-bucle" paso="sin-optimizar" />
+
+Cada vuelta reserva sitio en el marco de `cuenta`, y no se devuelve hasta que la función acaba. Con un millón de vueltas la pila se agota y el sistema operativo mata el programa. Con mil vueltas habría funcionado, y el defecto habría esperado al primer bucle largo.
+
+<Salida ejemplo="bajar-a-llvm/alloca-en-un-bucle" paso="mem2reg" />
+
+`mem2reg` quita el `alloca` del contador, que está en la entrada, y deja el de dentro. En la entrada, un `alloca` se ejecuta una sola vez y a cada variable le corresponde un sitio. En un bucle hay tantos sitios como vueltas, y la pasada no intenta seguirles la pista.
+
+Para arreglarlo basta con mover una línea. `%x = alloca i64` pasa a la entrada y el `store` se queda donde estaba.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="repartir-el-ir" titulo="Un `.ll` para todos" tipo="diseno">
+
+Los programas de Java se reparten compilados a bytecode, y el mismo archivo vale para cualquier ordenador. Del mismo IR salen instrucciones para tres procesadores. Alguien propone repartir los programas de L como archivos `.ll`.
+
+Haz una lista de lo que hay en nuestros módulos que solo vale para un procesador o para un sistema. Busca también qué puede ir mal al recibir uno de esos archivos. ¿Qué repartirías tú?
+
+<Pista>
+
+El emisor llama a funciones escritas en C. Esto es lo que escribe Clang al declarar dos de ellas en tres procesadores:
+
+<Salida ejemplo="bajar-a-llvm/cada-procesador" paso="declara" />
+
+</Pista>
+
+<Pista>
+
+¿Qué comprueba `lli` de un módulo antes de ejecutarlo? ¿Se entera de que un `getelementptr` se sale de una estructura?
+
+</Pista>
+
+<Solucion>
+
+Atado al procesador está el acuerdo con las funciones de C. En x86-64, quien devuelve un `_Bool` tiene que poner a cero los otros siete bits del byte, y se dice con `zeroext`. En AArch64 eso no se promete. Si allí se usa nuestro `preludio.ll`, que lleva escrita la versión de x86-64, `llc` se fía de unos bits que la función de C puede haber dejado con cualquier cosa, y un `==` entre textos podría dar un resultado que no es ni cierto ni falso. En RISC-V hay que extender además cada `int`, y eso es `signext`. A nosotros nos falta, y hoy no se nota porque los únicos que pasamos son números escritos en el módulo, la línea, la columna y la clase de fallo, que `llc` carga ya extendidos. Los tamaños de las estructuras no son un problema, porque se piden con `getelementptr` y no están escritos.
+
+Después está fiarse del archivo. `lli` comprueba que los tipos encajen y que cada bloque acabe bien, y con eso no basta. Un módulo puede escribir en la dirección que quiera. La JVM y WebAssembly comprueban los tipos de un programa al cargarlo y, si intenta un acceso fuera de su sitio, lo paran al ejecutarlo. LLVM no hace lo segundo.
+
+Alguien ya hizo la prueba. Chrome tuvo durante años un formato, PNaCl, basado en un subconjunto del IR de LLVM. Los autores de WebAssembly se plantearon reutilizarlo y lo descartaron. Cuentan que el formato no era del todo estable, que hubo que corregirle el comportamiento indefinido, que ocupaba más que una máquina de pila y que cada navegador habría tenido que llevar LLVM dentro o reescribir una parte <F id="05-2017-haas-rossberg-et-al-bringing-web-up-to-speed-webassembly" en="pág. 14" />.
+
+Una solución razonable es repartir el texto de L, o el bytecode del capítulo anterior con una comprobación al cargarlo, y generar el IR en cada ordenador. Compilar allí cuesta tiempo la primera vez, y se puede guardar el resultado.
+
+Una respuesta corriente es repartir el ejecutable de cada procesador. Funciona, y es lo que se hace con C. Hay que compilar tantas veces como procesadores y sistemas, y quien recibe el archivo se tiene que fiar igual.
+
+</Solucion>
+
+</Ejercicio>

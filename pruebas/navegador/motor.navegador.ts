@@ -714,8 +714,10 @@ test('lo que hace falta para cortar se compila antes que afinar la imagen', asyn
   await reposar(page);
   const alEncargarlos = await page.evaluate(() => window.trabajo);
   expect(alEncargarlos.length).toBeGreaterThan(12);
-  expect(Math.max(...alEncargarlos)).toBeLessThan(4);
-  expect(await imagenes(page)).toBeGreaterThan(8);
+  const alEncargarElUltimo = Math.max(...alEncargarlos);
+  expect(alEncargarElUltimo).toBeLessThan(4);
+  // Cuántas hacen falta para afinar depende de lo rápida que sea la tarjeta, pero son casi todas.
+  expect(await imagenes(page)).toBeGreaterThan(2 * alEncargarElUltimo);
 });
 
 for (const { quien, ocupada } of [
@@ -938,13 +940,13 @@ test('con la lámina ya tocada, prepararla no espera a que pase cada fotograma',
     if (figura === null) return null;
     window.escena.retirar();
     const deVerdad = requestAnimationFrame;
-    // Que pase el que ya estuviera pedido.
-    for (let i = 0; i < 3; i += 1) await new Promise((seguir) => void deVerdad(seguir));
     const parados: FrameRequestCallback[] = [];
     const suelta = (): void => {
       for (const uno of parados.splice(0)) uno(0);
     };
     window.requestAnimationFrame = (hacer) => parados.push(hacer);
+    // Que pase el que ya estuviera pedido. Si él pide otro, ese ya se queda parado.
+    for (let i = 0; i < 3; i += 1) await new Promise((seguir) => void deVerdad(seguir));
     const [imagenes, trozos] = [motor.cuentas.imagenes, motor.cuentas.trozos];
     window.escena = motor.montar(figura, window.montaje(1), { margen: 0.2 });
     await new Promise((seguir) => setTimeout(seguir, 300));

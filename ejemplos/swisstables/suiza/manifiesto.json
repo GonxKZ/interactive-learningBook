@@ -1,0 +1,70 @@
+{
+  "id": "swisstables/suiza",
+  "titulo": "Una tabla con bytes de control, contada por dentro",
+  "archivos": [
+    "suiza.hpp",
+    "contar.cpp",
+    "reparto.cpp",
+    "borrar.cpp",
+    "bits.cpp",
+    "punteros.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "contar",
+      "titulo": "Claves comparadas y grupos mirados",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 contar.cpp -o contar && ./contar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^0\\.8750 suiza +1\\.07 +1\\.11 +0\\.24 +2\\.12 +47\\.2 %$"
+        }
+      }
+    },
+    {
+      "id": "reparto",
+      "titulo": "Cómo se reparten las claves entre los grupos",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 reparto.cpp -o reparto && ./reparto",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^están llenos +47\\.2 %$"
+        }
+      }
+    },
+    {
+      "id": "borrar",
+      "titulo": "Cuántos borrados dejan lápida",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 borrar.cpp -o borrar && ./borrar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^0\\.4375 +3\\.9 % +0 +1460 +1\\.05$"
+        }
+      }
+    },
+    {
+      "id": "bits",
+      "titulo": "Cinco maneras de calcular el hash",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 bits.cpp -o bits && ./bits",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^H2 siempre 0 +6\\.85 +1\\.01 +13\\.23 +1\\.09$"
+        }
+      }
+    },
+    {
+      "id": "punteros",
+      "titulo": "Qué direcciones aguantan al crecer",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 punteros.cpp -o punteros && ./punteros",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^tabla plana: el 49 se ha mudado$"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

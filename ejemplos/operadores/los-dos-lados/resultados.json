@@ -1,0 +1,29 @@
+{
+  "id": "operadores/los-dos-lados",
+  "huella": "cd0ff4d9ea7913969e460758a7c272fab43cd3fe7d671a4190948eaf299077cf",
+  "huellas": {
+    "manifiesto": "8d67fcd37527f3850175d5b247024163d1eaf4feaa129a94e3d774f41199f8a2",
+    "archivos": [
+      {
+        "nombre": "cortocircuito.cpp",
+        "huella": "ea4767bcfc8c8dd2ec40fa91e82761345ddcd4c2b2d47dc6f850f93848c8eb0e"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:30:48.647Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra cortocircuito.cpp -o cortocircuito && ./cortocircuito",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "con Respuesta\n  ¿hay partícula? no\n  ¿está alta?\ncon bool\n  ¿hay partícula? no\n0 0\n",
+      "errores": ""
+    }
+  ]
+}

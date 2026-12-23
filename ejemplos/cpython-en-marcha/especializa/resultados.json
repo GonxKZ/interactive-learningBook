@@ -1,0 +1,41 @@
+{
+  "id": "cpython-en-marcha/especializa",
+  "huella": "caa7cb84f18fb8dbce0dba9a915cba1daa973759fd04742f92e5bd48744a02d4",
+  "huellas": {
+    "manifiesto": "f2aeec713d72ca4a8e1ae575777b7a41df0037e0305030cc53163159361beb19",
+    "archivos": [
+      {
+        "nombre": "cuando.py",
+        "huella": "634c19f6bfdd1a0e7bd094b8f8bb324dd75e1f7a44fb2866f8d15590500f6541"
+      },
+      {
+        "nombre": "tipos.py",
+        "huella": "791829d496a3643c062e8d35cc42a1d8b7896fc2b800bb2a58a6774a63afccae"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:19:01.634Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "cuando",
+      "orden": "python3 cuando.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "tras 1 con enteros: BINARY_OP\ntras 2 con enteros: BINARY_OP_ADD_INT\ntras 3 con enteros: BINARY_OP_ADD_INT\ntras 53 con decimales: BINARY_OP_ADD_FLOAT\n",
+      "errores": ""
+    },
+    {
+      "id": "tipos",
+      "orden": "python3 tipos.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "2 + 3:       BINARY_OP_ADD_INT\n2.5 + 0.5:   BINARY_OP_ADD_FLOAT\n2 + 0.5:     BINARY_OP_EXTEND\n'a' + 'b':   BINARY_OP_ADD_UNICODE\n2**40 + 1:   BINARY_OP_ADD_INT\n[1] + [2]:   BINARY_OP\n",
+      "errores": ""
+    }
+  ]
+}

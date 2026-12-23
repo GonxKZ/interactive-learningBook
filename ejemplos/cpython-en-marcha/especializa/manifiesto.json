@@ -1,0 +1,33 @@
+{
+  "id": "cpython-en-marcha/especializa",
+  "titulo": "Cuándo cambia una instrucción",
+  "archivos": [
+    "cuando.py",
+    "tipos.py"
+  ],
+  "pasos": [
+    {
+      "id": "cuando",
+      "titulo": "Contar las llamadas",
+      "orden": "python3 cuando.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "tras 53 con decimales: BINARY_OP_ADD_FLOAT"
+        }
+      }
+    },
+    {
+      "id": "tipos",
+      "titulo": "Según lo que se sume",
+      "orden": "python3 tipos.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[1] + [2]:   BINARY_OP"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

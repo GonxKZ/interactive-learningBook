@@ -1,0 +1,34 @@
+{
+  "id": "cpython-en-marcha/etapas",
+  "titulo": "Del texto al bytecode",
+  "archivos": [
+    "mitad.py",
+    "etapas.py",
+    "guardado.py"
+  ],
+  "pasos": [
+    {
+      "id": "etapas",
+      "titulo": "Todas las etapas",
+      "orden": "python3 etapas.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "LOAD_SMALL_INT           6"
+        }
+      }
+    },
+    {
+      "id": "guardado",
+      "titulo": "Lo que queda en el disco",
+      "orden": "python3 guardado.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "empieza por la versión del bytecode: True"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

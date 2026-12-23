@@ -1,0 +1,57 @@
+{
+  "id": "cpython-en-marcha/gil",
+  "titulo": "Hilos que se turnan",
+  "archivos": [
+    "cuatro.py",
+    "pierde.py",
+    "saldo.py",
+    "cerrojo.py"
+  ],
+  "pasos": [
+    {
+      "id": "cuatro",
+      "titulo": "Repartir una cuenta",
+      "orden": "python3 cuatro.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "que uno: False"
+        }
+      }
+    },
+    {
+      "id": "pierde",
+      "titulo": "Sumar en el mismo sitio",
+      "orden": "python3 pierde.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^seguido, faltan:     0\\ncon llamada, faltan: \\d{5,}$"
+        }
+      }
+    },
+    {
+      "id": "saldo",
+      "titulo": "Mirar y restar",
+      "orden": "python3 saldo.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "quedan -100"
+        }
+      }
+    },
+    {
+      "id": "cerrojo",
+      "titulo": "Con un cerrojo",
+      "orden": "python3 cerrojo.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "quedan 0"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

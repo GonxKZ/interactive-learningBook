@@ -10,7 +10,6 @@
     inline-size: 100%;
     min-inline-size: 17rem;
     border-collapse: collapse;
-    background: var(--papel-elevado);
     font-size: var(--cuerpo-rotulo);
     line-height: 1.25;
     table-layout: fixed;
@@ -51,7 +50,16 @@
     vertical-align: bottom;
   }
 
+  /* Y el programa, a la izquierda. */
+  .modelos-hoja tr > th:first-child {
+    position: sticky;
+    z-index: 1;
+    inset-inline-start: 0;
+    background: var(--papel-elevado);
+  }
+
   .modelos-hoja thead th:first-child {
+    z-index: 2;
     inline-size: 23%;
     padding-inline: 2px;
     color: var(--tinta-secundaria);
@@ -77,6 +85,7 @@
   /* Va aparte del nombre para que el tachado no llegue hasta él. */
   .modelos-nombre small {
     display: inline-block;
+    vertical-align: top;
     inline-size: 100%;
     color: var(--tinta-secundaria);
     font-size: inherit;
@@ -114,7 +123,8 @@
     color: var(--tinta);
   }
 
-  .modelos-hoja tr[aria-current] {
+  .modelos-hoja tr[aria-current],
+  .modelos-hoja tr[aria-current] > th {
     background: var(--acento-tenue);
     box-shadow: inset var(--trazo-firme) 0 0 var(--acento);
   }

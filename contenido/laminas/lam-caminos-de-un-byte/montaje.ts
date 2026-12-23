@@ -6,6 +6,8 @@
  *
  * Una unidad es, más o menos, un centímetro. La placa tiene su cara de arriba en y = 0.
  */
+import { suPaso, suRecorrido } from '#dominio/montaje/contrato.ts';
+import type { EstadoDelPaso } from '#dominio/montaje/contrato.ts';
 import type { Material, Montaje, Solido, V3 } from '#dominio/montaje/montaje.ts';
 
 type Sitio =
@@ -42,7 +44,7 @@ export interface EstadoDeCaminos {
   readonly copiado: boolean;
 }
 
-const REPOSO: EstadoDeCaminos = {
+export const REPOSO: EstadoDeCaminos = {
   linea: null,
   lleno: true,
   ficha: 'libre',
@@ -95,6 +97,13 @@ export const PASOS = {
     { ...EQUIVOCADA, linea: 'pagina-ajena' },
   ],
 } as const satisfies Readonly<Record<string, readonly EstadoDeCaminos[]>>;
+
+/** Cada paso de los recorridos de la lámina, contado desde 0. */
+export const estadoDelPaso = ((recorrido, paso) =>
+  suPaso<EstadoDeCaminos>(
+    PASOS[suRecorrido(PASOS, recorrido)],
+    paso,
+  )) satisfies EstadoDelPaso<EstadoDeCaminos>;
 
 type Extra = Partial<
   Pick<Solido, 'tono' | 'luz' | 'aparte' | 'turno' | 'impresos' | 'canto' | 'copias' | 'giro'>
@@ -597,7 +606,7 @@ const linea = (sitio: Sitio): Solido =>
 
 const PLACA = caja('placa', null, [3, -0.7, 2.4], [106, 0.7, 41], 'laca', { tono: -0.35, canto: 0.15 });
 
-export function caminos(estado: EstadoDeCaminos): Montaje {
+export function montaje(estado: EstadoDeCaminos): Montaje {
   return {
     metros: 0.01,
     pose: { mira: [3, 0, 2], distancia: 134, grados: -10, altura: 46 },

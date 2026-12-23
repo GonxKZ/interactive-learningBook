@@ -3,6 +3,7 @@ import { expect, test } from '@playwright/test';
 import type { Locator, Page } from '@playwright/test';
 import { servirMuestra } from '../laboratorio/sitio.ts';
 import type { Sitio } from '../laboratorio/sitio.ts';
+import { historia } from '../laboratorio/vista-viva.ts';
 
 test.describe.configure({ mode: 'default' });
 let sitio: Sitio | null = null;
@@ -71,9 +72,11 @@ test('para dar 8 KiB el terreno se corta tres veces, y al liberar se junta otra 
 test('la cuenta cambia el bit que vale lo que mide el bloque', async ({ page }) => {
   const mesa = await abrir(page, 'con-su-pareja-o-con-el-vecino');
   await tira(mesa).press('ArrowRight');
-  await pieza(mesa, 'bloque-3').click();
-  await expect(numeros(mesa)).toHaveCount(3);
-  const [empieza, mide, suya] = (await numeros(mesa).allTextContents()).map(Number);
+  // La escena compara dos historias, y se mira la primera.
+  const una = historia(mesa, 0);
+  await pieza(una, 'bloque-3-0').click();
+  await expect(numeros(una)).toHaveCount(3);
+  const [empieza, mide, suya] = (await numeros(una).allTextContents()).map(Number);
   expect((empieza ?? 0) ^ (mide ?? 0)).toBe(suya);
 });
 
@@ -92,7 +95,7 @@ test('dos huecos seguidos que no son pareja se quedan sueltos, y cada uno lo dic
   for (const _ of [1, 2]) await tira(mesa).press('ArrowRight');
   await expect(mesa.locator('.buddy__bloque[data-estado="libre"]')).toHaveCount(2);
   await expect(mesa.locator('.buddy__trazos:visible .buddy__arco')).toHaveCount(2);
-  await abreSuNota(page, mesa, 'sin-servir', 'KiB');
+  await abreSuNota(page, mesa, 'sin-servir', 'sumando huecos');
 });
 
 test('el lector pide y libera, también en un teléfono', async ({ page }) => {

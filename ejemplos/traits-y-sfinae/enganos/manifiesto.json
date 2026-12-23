@@ -1,0 +1,50 @@
+{
+  "id": "traits-y-sfinae/enganos",
+  "titulo": "Al pie de la letra",
+  "determinista": true,
+  "archivos": [
+    "enganos.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "enganos",
+      "titulo": "Seis respuestas, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra enganos.cpp -o enganos && ./enganos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "false\nfalse\ntrue true\nfalse\ntrue"
+        }
+      }
+    },
+    {
+      "id": "enganos-clang",
+      "titulo": "Seis respuestas, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra enganos.cpp -o enganos && ./enganos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "false\nfalse\ntrue true\nfalse\ntrue"
+        }
+      }
+    },
+    {
+      "id": "copiar",
+      "titulo": "Y al copiarlo, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DCOPIAR enganos.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "no matching function for call to ‘construct_at"
+      }
+    },
+    {
+      "id": "copiar-clang",
+      "titulo": "Y al copiarlo, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DCOPIAR enganos.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "no matching function for call to"
+      }
+    }
+  ]
+}

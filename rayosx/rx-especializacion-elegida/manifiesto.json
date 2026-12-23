@@ -1,0 +1,52 @@
+{
+  "id": "rx-especializacion-elegida",
+  "titulo": "La versión que se fabrica y la que se llama",
+  "archivo": "guardar.cpp",
+  "capas": [
+    {
+      "id": "gcc-o0",
+      "genera": "ensamblador",
+      "compilador": "gcc",
+      "opciones": "-std=c++23 -O0 -fcf-protection=none"
+    },
+    {
+      "id": "clang-o0",
+      "genera": "ensamblador",
+      "compilador": "clang",
+      "opciones": "-std=c++23 -O0"
+    },
+    {
+      "id": "gcc-o2",
+      "genera": "ensamblador",
+      "compilador": "gcc",
+      "opciones": "-std=c++23 -O2 -fcf-protection=none"
+    }
+  ],
+  "notas": [
+    {
+      "capa": "fuente",
+      "contiene": "int guardar(int*) { return 2; }",
+      "texto": "La escrita a mano. Cuando se lee esta línea solo existe la primera plantilla."
+    },
+    {
+      "capa": "gcc-o0",
+      "contiene": "_Z7guardarIPiEiT_:",
+      "texto": "Está en el objeto. Su nombre dice de qué es versión, de `guardar(T)` con `T` igual a `int*`, que se escribe `Pi`."
+    },
+    {
+      "capa": "gcc-o0",
+      "contiene": "call\t_Z7guardarIiEiPT_",
+      "texto": "Y se llama a esta otra, la de `guardar(T*)` con `T` igual a `int`."
+    },
+    {
+      "capa": "gcc-o2",
+      "contiene": "_Z7guardarIPiEiT_:",
+      "texto": "Optimizando sigue ahí, porque una versión completa es una función corriente y otro archivo podría llamarla."
+    },
+    {
+      "capa": "gcc-o2",
+      "contiene": "$3",
+      "texto": "`llamar` devuelve un 3, el de la plantilla de los punteros."
+    }
+  ]
+}

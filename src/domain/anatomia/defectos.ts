@@ -37,7 +37,7 @@ function seContieneASiMisma(pieza: Pieza, porId: PorId): boolean {
   return false;
 }
 
-function defectosDePiezas({ piezas, relaciones }: Anatomia, porId: PorId): readonly string[] {
+function defectosDePiezas({ piezas, relaciones, recorridos }: Anatomia, porId: PorId): readonly string[] {
   // El destino de un vínculo con otra lámina no es una pieza de esta, aunque se llame igual.
   const internas = relaciones.filter((relacion) => relacion.enLamina === undefined);
   const relacionadas = new Set([
@@ -51,7 +51,7 @@ function defectosDePiezas({ piezas, relaciones }: Anatomia, porId: PorId): reado
   const vistas = new Set<IdPieza>();
 
   return piezas.flatMap((pieza) => {
-    const { id, padre, nombre, queEs, porQue, sinElla, familia } = pieza;
+    const { id, padre, nombre, queEs, porQue, sinElla, familia, casos = [] } = pieza;
     const defectos: string[] = [];
     if (vistas.has(id)) defectos.push(`La pieza «${id}» está declarada dos veces`);
     vistas.add(id);
@@ -61,6 +61,14 @@ function defectosDePiezas({ piezas, relaciones }: Anatomia, porId: PorId): reado
     if (seContieneASiMisma(pieza, porId)) defectos.push(`«${id}» acaba siendo parte de sí misma`);
     if (vacio(nombre) || vacio(queEs) || vacio(porQue)) {
       defectos.push(`«${id}» no explica qué es o por qué existe`);
+    }
+    const situaciones = new Set(casos.map(({ cuando }) => cuando.trim()));
+    if (situaciones.size < casos.length || casos.some(({ cuando, pasa }) => vacio(cuando) || vacio(pasa))) {
+      defectos.push(`«${id}» tiene un caso repetido o a medio escribir`);
+    }
+    for (const { cuando, recorrido } of casos) {
+      if (recorrido !== undefined && !recorridos.some((uno) => uno.id === recorrido))
+        defectos.push(`En «${id}», el caso «${cuando}» pide el recorrido «${recorrido}», que no existe`);
     }
     if (imprescindibles.has(id) && vacio(sinElla ?? '')) {
       defectos.push(`Otras piezas necesitan «${id}» y no se dice qué pasa sin ella`);

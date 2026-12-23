@@ -50,7 +50,7 @@ Lo que tarda una señal en recorrer el camino es la <Define id="latencia-de-prop
 
 <Ecuacion id="ec-latencia-de-propagacion" />
 
-Casi nunca interesa la ida sola, porque después de preguntar hay que esperar la respuesta. El tiempo que pasa desde que sale un paquete hasta que vuelve la contestación es el <Define id="tiempo-de-ida-y-vuelta">tiempo de ida y vuelta</Define>, o RTT (*round-trip time*). Estos son los de Grigorik, en <Hito id="ms-2013-hpbn-modern-networking-stack">el libro de 2013</Hito> que seguimos en este capítulo <F id="16_lib_2013_grigorik_hpbn_01_latency_and_bandwidth" en="tabla 1-1" />:
+Casi nunca interesa la ida sola, porque después de preguntar hay que esperar la respuesta. El tiempo que pasa desde que sale un paquete hasta que vuelve la contestación es el <Define id="tiempo-de-ida-y-vuelta">tiempo de ida y vuelta</Define>, o RTT (*round-trip time*). Estos son los de Grigorik, en <Hito id="ms-2013-hpbn-modern-networking-stack">el libro de 2013</Hito> que seguimos en este capítulo, en su versión de internet, que tiene añadidos posteriores <F id="16_lib_2013_grigorik_hpbn_01_latency_and_bandwidth" en="tabla 1-1" />:
 
 <Comparativa titulo="Lo mínimo que puede tardar un paquete por una fibra">
 
@@ -242,9 +242,11 @@ La primera, buena. Dos envíos son dos lecturas, sin que se peguen como en TCP:
 
 <Salida ejemplo="pila-de-red/datagramas" paso="fronteras" />
 
-La segunda es un envío a un puerto en el que no hay nadie. Sin apretón de manos, `sendto` no tiene cómo saberlo:
+La segunda es un envío a un puerto en el que no hay nadie. Sin apretón de manos, `send` no tiene cómo saberlo:
 
 <Salida ejemplo="pila-de-red/datagramas" paso="nadie" />
+
+El núcleo del otro lado puede contestar que ahí no hay nadie, pero ese aviso llega cuando `send` ya ha vuelto. Aquí daría un error en el envío siguiente, y por una red puede no llegar nunca.
 
 La tercera manda mil seguidos a un programa que está vivo, en la misma máquina, y que tarda un poco en ponerse a leer.
 
@@ -322,7 +324,7 @@ Con eso, nuestra petición baja de 225 ms a 169.
 
 Quien vuelve puede además meter la petición en ese primer envío, cifrada con lo de la vez pasada, y ahorrarse también esa espera. Tiene el mismo precio que Fast Open. Alguien que haya grabado ese envío puede repetirlo, y la propia norma avisa de que TLS no garantiza que el servidor se dé cuenta <F id="rescorla-2018-rfc8446-tls13" en="§2.3" />.
 
-Mira el tamaño del primer envío, 1460 bytes. El de TLS 1.2 eran 191. La mayor parte es una clave de 1216 bytes, pensada para que un ordenador cuántico del futuro no pueda descifrar lo que alguien grabe hoy. OpenSSL la manda desde la versión 3.5 sin que nadie se la pida <F id="openssl-2025-news-3-5-0" en="«Major changes between OpenSSL 3.4 and OpenSSL 3.5.0»" />, y con ella el saludo ocupa un paquete entero.
+Mira el tamaño del primer envío, 1460 bytes. El de TLS 1.2 eran 191. La mayor parte es una clave de 1216 bytes, pensada para que un ordenador cuántico del futuro no pueda descifrar lo que alguien grabe hoy. OpenSSL la manda desde la versión 3.5 sin que nadie se la pida <F id="openssl-2025-news-3-5-0" en="«Major changes between OpenSSL 3.4 and OpenSSL 3.5.0»" />, y con ella el saludo de este ejemplo ya no cabe en un paquete, porque las cabeceras de IP y de TCP con sus marcas de tiempo dejan sitio para 1448.
 
 ## Los datos cifrados van en sobres de 16 KB como mucho
 

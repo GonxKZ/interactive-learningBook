@@ -1,0 +1,453 @@
+@layer componentes {
+  /*
+   * Etiquetas y cajones. Los nombres son etiquetas atadas con un hilo al cajón en el que están ahora, y las
+   * instrucciones, tiras de papel con una regla debajo en la que se ve cuándo trabaja cada una.
+   */
+  .renombra {
+    --renglon: 2.1875rem;
+    --hilos: 0.75rem;
+    --fila: 1.875rem;
+    --paso-de-hilos: calc(var(--fila) * 0.36);
+    --cabecera: 1.9375rem;
+    --almacen: calc(
+      var(--fila) * (1 + 0.36 + var(--filas)) + 0.375rem + 1.25rem * var(--filas-de-libres) + 0.125rem
+    );
+    display: grid;
+    grid-template: 'programa' minmax(
+        calc(var(--cabecera) + 3.5 * var(--renglon)),
+        1fr
+      ) 'almacen' auto / minmax(0, 1fr);
+    row-gap: 0.375rem;
+    box-sizing: border-box;
+    /* Mide siempre lo mismo, entre lo que entre y salga lo que salga. */
+    block-size: calc(
+      min(
+          var(--alto-de-dibujo),
+          calc(var(--cabecera) + var(--instrucciones) * var(--renglon) + 0.375rem + var(--almacen))
+        ) +
+        2 * var(--contorno)
+    );
+    font-size: 0.6875rem;
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .renombra :is(p, code) {
+    margin: 0;
+    line-height: inherit;
+  }
+
+  .renombra code {
+    font-family: var(--letra-codigo);
+    font-size: 0.65625rem;
+  }
+
+  .renombra i,
+  .renombra em {
+    font-style: normal;
+  }
+
+  .renombra b {
+    font-weight: var(--peso-fuerte);
+  }
+
+  /* — El programa ——————————————————————————————————————————————————————————————— */
+
+  .renombra-programa {
+    grid-area: programa;
+    display: grid;
+    grid-template-rows: 1.125rem 0.8125rem minmax(0, 1fr);
+    min-block-size: 0;
+  }
+
+  .renombra-cabecera {
+    display: flex;
+    justify-content: space-between;
+    color: var(--tinta-secundaria);
+    line-height: 1.125rem;
+    white-space: nowrap;
+  }
+
+  .renombra-cabecera > b {
+    color: var(--tinta);
+  }
+
+  .renombra-regla {
+    position: relative;
+    margin-inline-start: var(--hilos);
+    border-block-end: var(--trazo) solid var(--linea-firme);
+    background: repeating-linear-gradient(to right, var(--linea-firme) 0 1px, transparent 1px calc(100% / 24))
+      bottom / 100% 3px no-repeat;
+  }
+
+  .renombra-regla > span {
+    position: absolute;
+    inset-block-end: 2px;
+    inset-inline-start: calc(100% / 24 * (var(--ciclo) + 0.5));
+    translate: -50% 0;
+    color: var(--tinta-secundaria);
+    font-size: 0.5625rem;
+    line-height: 1;
+  }
+
+  .renombra-renglones {
+    position: relative;
+    display: grid;
+    grid-auto-rows: var(--renglon);
+    padding-inline-start: var(--hilos);
+  }
+
+  /* El ciclo de ahora, de arriba abajo. Se ve entre tira y tira. */
+  .renombra-renglones::before {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: calc(var(--hilos) + (100% - var(--hilos)) / 24 * var(--ciclo));
+    inline-size: calc((100% - var(--hilos)) / 24);
+    background: var(--papel-hundido);
+    box-shadow:
+      inset 1px 0 var(--linea-firme),
+      inset -1px 0 var(--linea-firme);
+    transition: inset-inline-start 0.3s;
+  }
+
+  .renombra-renglon {
+    position: relative;
+    display: grid;
+    grid-template: 0.8125rem 0.8125rem / auto minmax(0, 1fr) auto;
+    column-gap: 0.25rem;
+    align-items: center;
+    align-self: start;
+    box-sizing: border-box;
+    block-size: calc(var(--renglon) - 0.375rem);
+    margin-block-start: 1px;
+    padding: 1px 0.25rem;
+    border-radius: 2px;
+    background: var(--papel-elevado);
+    box-shadow:
+      0 0 0 1px var(--linea-firme),
+      0 2px 3px -1px var(--sombra-de-papel);
+    white-space: nowrap;
+  }
+
+  .renombra-numero {
+    grid-row: 1 / -1;
+    display: grid;
+    place-content: center;
+    box-sizing: border-box;
+    min-inline-size: 1.375em;
+    block-size: 1.375em;
+    border-radius: 1em;
+    background: var(--acento);
+    color: var(--papel);
+    font-weight: var(--peso-fuerte);
+    line-height: 1;
+  }
+
+  .renombra-anda,
+  .renombra-renglon > small {
+    justify-self: end;
+    color: var(--tinta-secundaria);
+    font-size: 0.59375rem;
+  }
+
+  .renombra-sin-nombres {
+    grid-column: 2;
+    font-weight: var(--peso-fuerte);
+  }
+
+  .renombra-sin-nombres > em {
+    font-family: var(--letra-texto);
+    font-size: 0.625rem;
+  }
+
+  /* Un operando sin valor está calado, y con él, relleno. */
+  .renombra-sin-nombres > [data-papel='lee'] {
+    padding-inline: 1px;
+    border-radius: 1px;
+    background: var(--acento-suave);
+  }
+
+  .renombra-sin-nombres > [data-falta] {
+    outline: 1px dashed var(--tinta);
+    outline-offset: -1px;
+    background: none;
+  }
+
+  .renombra-sin-nombres > [data-papel='escribe'] {
+    color: var(--acento);
+  }
+
+  .renombra-renglon[data-fase='fuera'] {
+    outline: var(--trazo) dashed var(--linea-firme);
+    outline-offset: -1px;
+    background: none;
+    box-shadow: none;
+    color: var(--tinta-secundaria);
+  }
+
+  .renombra-renglon[data-fase='fuera'] > .renombra-numero {
+    box-shadow: inset 0 0 0 1px var(--tinta-secundaria);
+    background: var(--papel);
+    color: var(--tinta-secundaria);
+  }
+
+  .renombra-renglon[data-puerta] {
+    outline: 1.5px solid var(--tinta);
+    background: repeating-linear-gradient(135deg, var(--linea) 0 1px, transparent 1px 5px), var(--papel);
+    color: var(--tinta);
+  }
+
+  .renombra-renglon[data-fase='en-marcha'] {
+    box-shadow:
+      0 0 0 1.5px var(--acento),
+      0 3px 4px -1px var(--sombra-de-papel);
+  }
+
+  /* Ya es definitiva: queda pegada a la hoja. */
+  .renombra-renglon[data-fase='retirada'] {
+    background: var(--papel-hundido);
+    box-shadow: 0 0 0 1px var(--linea);
+  }
+
+  /* Va debajo de la tira, en la regla. Lo relleno es lo que lleva hecho, y lo calado, lo que le queda. */
+  .renombra-barra {
+    position: absolute;
+    inset-block-start: calc(100% + 1px);
+    inset-inline-start: calc(100% / 24 * var(--desde));
+    box-sizing: border-box;
+    inline-size: calc(100% / 24 * (var(--hasta) - var(--desde)));
+    block-size: 0.25rem;
+    border: 1px solid var(--acento);
+    background: linear-gradient(var(--acento) 0 0) left /
+      calc(100% * (var(--hecho) - var(--desde)) / (var(--hasta) - var(--desde))) 100% no-repeat var(--papel);
+  }
+
+  .renombra-hilos {
+    position: absolute;
+    inset: 0 auto 0 0;
+    inline-size: var(--hilos);
+    block-size: 100%;
+    overflow: visible;
+    pointer-events: none;
+  }
+
+  .renombra-hilos > path,
+  .renombra-hilos-de-nombre > path {
+    fill: none;
+    stroke: var(--tinta);
+    stroke-width: 1.5;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .renombra-hilos > path {
+    stroke-dasharray: 3 2;
+  }
+
+  .renombra-hilos > path[data-encendida] {
+    stroke: var(--acento);
+    stroke-width: 2.5;
+    stroke-dasharray: none;
+  }
+
+  /* — La tabla y los cajones ———————————————————————————————————————————————————— */
+
+  .renombra-almacen {
+    grid-area: almacen;
+    display: grid;
+    gap: 0.375rem;
+    align-content: start;
+  }
+
+  .renombra-armario {
+    position: relative;
+    display: grid;
+    row-gap: var(--paso-de-hilos);
+  }
+
+  .renombra-tabla,
+  .renombra-cajones {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-auto-rows: var(--fila);
+  }
+
+  .renombra-nombre,
+  .renombra-registro {
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    box-sizing: border-box;
+    margin-inline-start: 13%;
+    line-height: 1.15;
+    white-space: nowrap;
+  }
+
+  /* Una etiqueta de cartón, con el agujero abajo, por donde pasa el hilo. */
+  .renombra-nombre {
+    position: relative;
+    border-radius: 3px 3px 7px 7px;
+    background: var(--acento-suave);
+    box-shadow:
+      inset 0 0 0 1px var(--acento),
+      0 2px 3px -1px var(--sombra-de-papel);
+  }
+
+  .renombra-nombre > code {
+    font-weight: var(--peso-fuerte);
+  }
+
+  .renombra-nombre > b,
+  .renombra-registro > b {
+    font-family: var(--letra-codigo);
+    font-size: 0.65625rem;
+  }
+
+  .renombra-nombre > b {
+    color: var(--acento);
+  }
+
+  .renombra-titulos {
+    grid-column: -3 / -1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: end;
+    color: var(--tinta-secundaria);
+    line-height: 0.9375rem;
+  }
+
+  .renombra-registro {
+    margin-block-start: 3px;
+    border: 1px solid var(--linea-firme);
+    border-block-start-width: 3px;
+    background: var(--papel-elevado);
+  }
+
+  .renombra-registro > small {
+    color: var(--tinta-secundaria);
+    font-family: var(--letra-codigo);
+    font-size: 0.5625rem;
+  }
+
+  .renombra-registro[data-situacion='con-nombre'] {
+    border-color: var(--acento);
+  }
+
+  /* Su nombre ya se ha ido a otro cajón, y él sigue ocupado. */
+  .renombra-registro[data-situacion='por-soltar'] {
+    border-style: dotted;
+    border-color: var(--tinta);
+  }
+
+  .renombra-registro[data-situacion='libre'] {
+    border-block-start-width: 1px;
+    border-style: dashed;
+    background: linear-gradient(var(--sombra-leve), transparent 6px), var(--papel-hundido);
+  }
+
+  .renombra-registro[data-situacion='libre'] > b {
+    color: var(--tinta-secundaria);
+    font-size: 0.5625rem;
+    font-weight: var(--peso-normal);
+  }
+
+  .renombra-registro[data-falta] {
+    background: repeating-linear-gradient(135deg, var(--linea) 0 1px, transparent 1px 5px), var(--papel);
+  }
+
+  .renombra-hilos-de-nombre {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-start: var(--fila);
+    inline-size: 100%;
+    block-size: calc(100% - var(--fila));
+    overflow: visible;
+    pointer-events: none;
+  }
+
+  .renombra-hilos-de-nombre > path {
+    stroke: var(--acento);
+  }
+
+  .renombra-hilos-de-nombre > path[data-encendida] {
+    stroke-width: 3;
+  }
+
+  /* — Los libres ———————————————————————————————————————————————————————————————— */
+
+  .renombra-libres {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.125rem 0.1875rem;
+    align-content: start;
+    align-items: center;
+    box-sizing: border-box;
+    block-size: calc(1.25rem * var(--filas-de-libres) + 0.125rem);
+    min-block-size: 1.5rem;
+    color: var(--tinta-secundaria);
+    white-space: nowrap;
+  }
+
+  .renombra-libres > b {
+    margin-inline-end: 0.125rem;
+    color: var(--tinta);
+    line-height: 1.125rem;
+  }
+
+  .renombra-libres > span {
+    box-sizing: border-box;
+    padding-inline: 0.1875rem;
+    border: 1px dashed var(--linea-firme);
+    background: var(--papel-hundido);
+    color: var(--tinta);
+    font-family: var(--letra-codigo);
+    font-size: 0.5625rem;
+    line-height: 1rem;
+  }
+
+  /* El primero es el próximo que se da. */
+  .renombra-libres > b + span {
+    border: 1px solid var(--acento);
+    background: var(--papel-elevado);
+    font-weight: var(--peso-fuerte);
+  }
+
+  .renombra-libres[data-vacia] > em {
+    color: var(--tinta);
+  }
+
+  /* — Con más sitio ————————————————————————————————————————————————————————————— */
+
+  /* A lo ancho de una página, el armario va al lado del programa. */
+  @container vista (min-width: 25rem) {
+    .renombra {
+      grid-template: 'programa almacen' minmax(calc(var(--cabecera) + 3.5 * var(--renglon)), 1fr) / minmax(
+          0,
+          1fr
+        ) 13.5rem;
+      column-gap: 1rem;
+      block-size: calc(
+        min(
+            var(--alto-de-dibujo),
+            max(calc(var(--cabecera) + var(--instrucciones) * var(--renglon)), var(--almacen))
+          ) +
+          2 * var(--contorno)
+      );
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .renombra-renglones::before {
+      transition: none;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .renombra-renglon,
+    .renombra-nombre {
+      outline: 1px solid CanvasText;
+    }
+  }
+}

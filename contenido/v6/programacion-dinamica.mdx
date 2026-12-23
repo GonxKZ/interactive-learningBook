@@ -100,7 +100,7 @@ La que cuesta es la segunda pregunta. Las relaciones de este capítulo salen tod
 
 <Desarrolla tema="por-que-se-llama-asi" />
 
-El nombre no ayuda. Lo puso Richard Bellman en los años cincuenta, cuando casi nadie escribía programas de ordenador, y *programming* quería decir planificar <F id="dpv-2006-ch06" en="«Programming?», p. 6" />. Es la misma palabra que en la programación de un teatro. Lo que él quería planificar eran procesos con varias etapas, en los que lo que decides hoy cambia lo que podrás hacer mañana, y a eso se refiere lo de dinámica. Cada etapa es una columna de casillas y cada decisión, una flecha.
+El nombre no ayuda. Lo puso Richard Bellman en los años cincuenta, cuando casi nadie escribía programas de ordenador, y *programming* quería decir planificar <F id="dpv-2006-ch06" en="«Programming?», p. 6" />. Es la misma palabra que en la programación de un teatro. Lo que él quería planificar eran procesos con varias etapas, en los que lo que decides hoy cambia lo que podrás hacer mañana, y a eso se refiere lo de dinámica. En una tabla puedes ver cada etapa como una columna y cada decisión como una flecha.
 
 En las notas del MIT dan otra razón, medio en broma. Necesitaba dinero del gobierno y un nombre que sonara bien y no dejara ver que se dedicaba a las matemáticas <F id="mit-6006-2020-lec15" en="p. 4" />.
 
@@ -156,7 +156,7 @@ Ahora vamos a pesar mejor. En lugar de 6 kilos ponemos 6000 gramos, y en lugar d
   </Respuesta>
 </Predice>
 
-El tiempo es $n \cdot W$, las cosas por el peso que cabe, y parece una cuenta corriente. Lo que pasa es que $W$ no es una cantidad de datos, es un número que viene escrito en los datos. Para escribir los pesos en gramos han hecho falta tres cifras más por cosa, y se ha multiplicado el tiempo por mil. A un algoritmo así se le llama <Define id="pseudopolinomico">pseudopolinómico</Define>. Va bien mientras los números sean pequeños, y con números de sesenta y cuatro bits no acaba nunca. Para la mochila no se conoce nada mejor en el peor caso, porque es uno de los problemas difíciles que vienen al final <F id="dpv-2006-ch08" en="p. 11" />.
+El tiempo es $n \cdot W$, las cosas por el peso que cabe, y parece una cuenta corriente. Lo que pasa es que $W$ no es una cantidad de datos, es un número que viene escrito en los datos. Para escribir los pesos en gramos han hecho falta tres cifras más por cosa, y se ha multiplicado el tiempo por mil. A un algoritmo así se le llama <Define id="pseudopolinomico">pseudopolinómico</Define>. Va bien mientras los números sean pequeños, y con números de sesenta y cuatro bits tardaría siglos. Para la mochila no se conoce ningún método que vaya bien también con números grandes y muchas cosas, porque es uno de los problemas difíciles que vienen al final <F id="dpv-2006-ch08" en="p. 11" />.
 
 La salida tiene otra fila, la de la libreta. Al preguntar solo por lo que hace falta, en gramos salen diez preguntas, las mismas que en kilos. Nadie pregunta por 5417 gramos si todo pesa kilos justos, y la tabla lo calculó igualmente <F id="dpv-2006-ch06" en="«Memoization», p. 15" />.
 
@@ -218,7 +218,7 @@ Los bucles por $i$ y por $j$ se pueden cambiar de sitio. ¿Y el de $k$?
 
 Con $k$ dentro, la distancia de $i$ a $j$ se decide de una vez, mirando todos los pueblos intermedios, y no se vuelve a tocar. Para que saliera bien, las distancias hasta esos pueblos tendrían que ser ya las definitivas, y casi ninguna lo es todavía. El programa no falla ni avisa, y los números que da son creíbles. Es de los errores más difíciles de encontrar que hay en un programa tan corto, y por eso compensa comparar con otro método, aunque sea lento. Aquí hemos usado <T id="bellman-ford">Bellman-Ford</T> desde cada pueblo, que repasa las carreteras hasta que ninguna distancia baja.
 
-Hay una cosa curiosa en las dos últimas líneas. Si el programa equivocado se repite, se va arreglando, y a la tercera no queda ninguna mal. Cada vuelta aprovecha lo que dejó la anterior.
+Hay una cosa curiosa en las dos últimas líneas. Si el programa equivocado se repite, se va arreglando, y en este mapa a la tercera no queda ninguna mal. Cada vuelta aprovecha lo que dejó la anterior.
 
 ## Apuntar conjuntos enteros
 
@@ -256,7 +256,7 @@ Para juntar las respuestas de los de abajo hay que saber si cada uno de ellos va
 
 <Salida ejemplo="programacion-dinamica/fiesta" paso="fiesta" />
 
-No hay tabla ni libreta. Cada persona tiene un solo jefe, así que por cada una se pregunta una vez, y el orden lo pone la recursión, que baja hasta el final y suma al volver. Con cien mil empleados cuesta cien mil pasos.
+No hay tabla ni libreta. Cada persona tiene un solo jefe, así que por cada una se pregunta una vez, y el orden lo pone la recursión, que baja hasta el final y suma al volver. Con cien mil empleados son cien mil pasos, si se guardan solo los dos números. Este programa arrastra además las listas de invitados, para poder decir quién va, y copiarlas en cada piso cuesta más.
 
 Quita la condición de que sea un árbol. Si en lugar de jefes hay personas que no se soportan, cualquiera con cualquiera, el problema se escribe casi igual y se vuelve de los difíciles <F id="dpv-2006-ch06" en="§6.7, p. 21" />. Lo que lo hacía fácil era poder partir la empresa en equipos que no se tocan.
 
@@ -275,7 +275,7 @@ La libreta y la tabla calculan lo mismo y crecen igual. En un curso de algoritmo
   <Opcion>Dos o tres veces más</Opcion>
   <Opcion correcta>Más de diez veces más</Opcion>
   <Respuesta>
-  Dieciséis veces más con el programa compilado de la manera corriente, y sesenta con el que usa vectores. Compara la primera y la tercera línea de cada bloque.
+  Unas veinte veces más con el programa compilado de la manera corriente, y de cuarenta para arriba con el que usa vectores. Compara la primera y la tercera línea de cada bloque.
 
   <Salida ejemplo="programacion-dinamica/silicio" paso="edicion" />
 
@@ -283,6 +283,8 @@ La libreta y la tabla calculan lo mismo y crecen igual. En un curso de algoritmo
 </Predice>
 
 Una casilla son tres sumas, una comparación de letras y dos mínimos, que es lo que se ve en la fila de abajo. Todo lo demás es la libreta. Cada pregunta calcula un hash y busca en una <C id="tablas-hash">tabla</C> que al final tiene cuatro millones de apuntes, cada uno en un trozo de memoria que se pidió aparte, y casi ninguno está en la caché cuando se le busca. Las dos filas son 16 KB y caben en la caché más pequeña.
+
+Esa primera línea baila mucho de una vez a otra. Al repetirlo hemos visto de 180 a 360 ciclos, con cualquiera de las dos maneras de compilar, porque casi todo es esperar a la memoria y eso depende de quién más la esté usando. Las otras tres apenas se mueven.
 
 La segunda línea sirve para separar las dos cosas. Es la misma recursión, apuntando en un array corriente en lugar de en una tabla hash. Se va la mayor parte del tiempo, y lo que queda de diferencia es lo que cuesta llamar a una función tres veces por casilla y que la siguiente que se necesita esté lejos de la anterior. Hay otro problema que no sale en el tiempo. La recursión baja 4000 niveles antes de volver, y con textos mucho más largos se acabaría la <T id="pila">pila</T>.
 
@@ -306,7 +308,7 @@ Escrito así el bucle de dentro ya no depende de sí mismo:
 
 La segunda palabra se guarda del revés, para que las letras que se comparan en una diagonal estén seguidas en la memoria en los dos textos. El `ivdep` es una promesa nuestra de que los tres arrays no se pisan, porque el compilador no puede saberlo.
 
-<Epi c="observacion">Por diagonales, cada casilla cuesta alrededor de un ciclo, unas seis veces menos que por filas en el mismo procesador.</Epi> Entre la primera línea de ese bloque y la última hay más de trescientas veces, y las cuatro calculan las mismas casillas con las mismas cuentas.
+<Epi c="observacion">Por diagonales, cada casilla cuesta alrededor de un ciclo, unas seis veces menos que por filas en el mismo procesador.</Epi> Entre la primera línea de ese bloque y la última hay cientos de veces, y las cuatro calculan las mismas casillas con las mismas cuentas.
 
 Floyd-Warshall no necesita nada de esto, porque ya viene con las flechas bien puestas. En la ronda $k$, cada casilla de la fila $i$ mira la suya de antes y una de la fila $k$, y ninguna mira a su vecina. Aquí está el bucle de dentro, compilado de dos maneras:
 
@@ -316,7 +318,7 @@ Floyd-Warshall no necesita nada de esto, porque ya viene con las flechas bien pu
 
 Los tiempos son ciclos por cada pareja y cada ronda. La suma de las distancias está para comprobar que las dos versiones encuentran lo mismo. Con 1024 pueblos la tabla ocupa 4 MB, que ya no caben en la caché de segundo nivel de este núcleo, y como cada ronda la recorre entera hay que volver a traerla mil veces. Es el problema de <C id="bloques-y-teselas" />, y también aquí se arregla trabajando a trozos.
 
-Todo esto vale porque los números son enteros. Con `float`, sumar en otro orden da otro resultado, como se ve en <C id="error-numerico" />, y dos recorridos de la misma tabla pueden no coincidir en la última cifra.
+Con `float` también valdría. Sumar varios números en otro orden cambia la última cifra, como se ve en <C id="error-numerico" />, pero aquí ninguna suma cambia de orden. Cada casilla hace la misma cuenta con los mismos tres datos, y lo único distinto es cuándo le toca. Las dos tablas salen iguales hasta el último bit.
 
 ## Cuando no se conoce ninguna tabla
 

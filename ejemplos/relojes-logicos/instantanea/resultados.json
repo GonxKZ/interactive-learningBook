@@ -1,0 +1,77 @@
+{
+  "id": "relojes-logicos/instantanea",
+  "huella": "894311358806327fe9438f769319510304b03ee7bb4663eebe654f09527c532b",
+  "huellas": {
+    "manifiesto": "d16157dfe9880f185c54ee4a9fc1db9e6aa43a443e4232fdd13cd3fedcb1eb72",
+    "archivos": [
+      {
+        "nombre": "banco.py",
+        "huella": "1f84b4271469c31f0888eac5849b04b35c1bd7f2599cfc9ae78fe55ab608c256"
+      },
+      {
+        "nombre": "cuadra.py",
+        "huella": "feb515b48c6c99f1a44c6edbc6939e46ab788636d4cedfd61efa702876edfd6a"
+      },
+      {
+        "nombre": "desorden.py",
+        "huella": "ab4d67ff6e0bae963f4309b8775277cf203706ab58190fec17423a9c73a6b9a2"
+      },
+      {
+        "nombre": "fantasma.py",
+        "huella": "504199831ad8c2591957770a31f680bad99932b0fc7078c6b8dbac7a7734fd85"
+      },
+      {
+        "nombre": "mezclas.py",
+        "huella": "c107bc696c88e42f8907c05c9de2a54399663dd4b95943383baeddf284c04d95"
+      },
+      {
+        "nombre": "nunca.py",
+        "huella": "2201e35646cfda557d106a789bdcc1599678a0978fec2b7f3e65d9b65ac926e0"
+      },
+      {
+        "nombre": "preguntar.py",
+        "huella": "b50d73fc8f84d9ddf1a93eabd9b961879935a7747a431369d63bee87e0338981"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:32:44.861Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "cuadra",
+      "orden": "python3 cuadra.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "preguntar a cada una                 110810 mal de 132660\ncon marcadores                            0 mal de 162242930\nmarcadores, canales en desorden   726500994 mal de 972972000\n",
+      "errores": ""
+    },
+    {
+      "id": "nunca",
+      "orden": "python3 nunca.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "pasa por norte 100  sur 100  hacia sur []        hacia norte []\npasa por norte  90  sur 100  hacia sur [10]      hacia norte []\npasa por norte  60  sur 100  hacia sur [10, 30]  hacia norte []\npasa por norte  60  sur  80  hacia sur [10, 30]  hacia norte [20]\npasa por norte  60  sur  90  hacia sur [30]      hacia norte [20]\npasa por norte  80  sur  90  hacia sur [30]      hacia norte []\npasa por norte  80  sur 120  hacia sur []        hacia norte []\nla foto  norte  60  sur 120  hacia sur []        hacia norte [20]\nde 944 mezclas, en 146 la foto es de un estado que no se dio\n",
+      "errores": ""
+    },
+    {
+      "id": "fantasma",
+      "orden": "python3 fantasma.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "ana pide la impresora a bea\npregunta a ana               dice que espera a bea\nbea se la da\nbea pide el escáner a ana\npregunta a bea               dice que espera a ana\ncon lo que le han dicho, círculo: sí\nde verdad, círculo: no\n",
+      "errores": ""
+    },
+    {
+      "id": "desorden",
+      "orden": "python3 desorden.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "canales en orden     0 mal de 162242930\ncanales en desorden  0 mal de 1160157600\n",
+      "errores": ""
+    }
+  ]
+}

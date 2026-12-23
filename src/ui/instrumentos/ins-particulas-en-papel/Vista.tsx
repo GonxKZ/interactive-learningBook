@@ -311,11 +311,10 @@ const FILAS_DEL_LAPIZ = 2;
 function Hoja({ estado, pieza, actuar, pasos }: Props) {
   const filas = hojaDe(estado);
   const { t, ahora } = estado;
-  const { visibles, enBlanco } = filasDeLaHoja(t, pasos);
+  const { enBlanco } = filasDeLaHoja(t, pasos);
   const seEscribe = actuar !== null && enBlanco > 0;
   /** La que se acaba de escribir y, debajo, la que toca. */
   const hoja = useAsomar<HTMLDivElement>('[data-toca]', t);
-  const medidas: Medidas<'--visibles'> = { '--visibles': visibles };
   /** De quién se dibuja el camino: el de A siempre, y el de la que el lector esté mirando. */
   const seSigue = (nombre: string): boolean =>
     nombre === 'A' ||
@@ -324,7 +323,7 @@ function Hoja({ estado, pieza, actuar, pasos }: Props) {
       return suya['data-elegida'] !== undefined || suya['data-senalada'] !== undefined;
     });
   return (
-    <div ref={hoja} className="caja-papel__hoja banco__desliza" style={medidas} {...pieza('hoja')}>
+    <div ref={hoja} className="caja-papel__hoja banco__desliza" {...pieza('hoja')}>
       {filas.map((caja, fila) => {
         const previa = filas[fila - 1];
         return (
@@ -366,9 +365,15 @@ function Hoja({ estado, pieza, actuar, pasos }: Props) {
             actuar({ tipo: 'paso' });
           }}
         >
-          <span className="caja-papel__renglon">{t + 1}</span>
+          <span className="caja-papel__renglon" aria-hidden="true">
+            {t + 1}
+          </span>
           <Lapiz />
-          {enBlanco > 1 && <span className="caja-papel__renglon">{t + 2}</span>}
+          {enBlanco > 1 && (
+            <span className="caja-papel__renglon" aria-hidden="true">
+              {t + 2}
+            </span>
+          )}
         </button>
       )}
       {Array.from({ length: enBlanco }, (_, lugar) =>
@@ -469,11 +474,14 @@ function Frase({
 }
 
 function Vista(props: Props) {
-  const { estado, pieza, escena } = props;
+  const { estado, pieza, escena, pasos } = props;
   const { rebote, conjetura, probados, ahora } = estado;
   /** Si no cabe todo, al hacer una prueba se ve lo que ha salido. */
   const lamina = useAsomar<HTMLDivElement>('.caja-papel__casos', probados === 0 ? null : probados);
-  const medidas: Medidas<'--columnas'> = { '--columnas': ahora.ancho };
+  const medidas: Medidas<'--columnas' | '--visibles'> = {
+    '--columnas': ahora.ancho,
+    '--visibles': filasDeLaHoja(estado.t, pasos).visibles,
+  };
   // En las dos historias, aunque con rebote no se salga ninguna: si no, no se pueden mirar a la par.
   const conRepisa = escena === 'sin-rebote';
   return (
@@ -492,7 +500,9 @@ function Vista(props: Props) {
       {conjetura === null ? (
         <>
           <Nota estado={estado} pieza={pieza} />
-          <Hoja {...props} />
+          <div className="caja-papel__hueco">
+            <Hoja {...props} />
+          </div>
         </>
       ) : (
         <>

@@ -50,13 +50,15 @@ async function llevar(pagina: Page, donde: Locator, nombre: string, casilla: num
   await pagina.mouse.move(hasta.x, hasta.y, { steps: 6 });
 }
 
-/** Dónde está lo escrito. La casilla de un número es más ancha que el número. */
-const centroDeLoEscrito = (donde: Locator): Promise<{ readonly x: number; readonly y: number }> =>
+/** Los bordes de lo escrito. La casilla de un número es más ancha que el número. */
+const loEscrito = (
+  donde: Locator,
+): Promise<{ readonly izquierda: number; readonly derecha: number; readonly alto: number }> =>
   donde.evaluate((parte) => {
     const escrito = document.createRange();
     escrito.selectNodeContents(parte);
-    const caja = escrito.getBoundingClientRect();
-    return { x: caja.x + caja.width / 2, y: caja.y + caja.height / 2 };
+    const { left, right, top, height } = escrito.getBoundingClientRect();
+    return { izquierda: left, derecha: right, alto: top + height / 2 };
   });
 
 /** En qué casilla está dibujada. */
@@ -126,20 +128,20 @@ test('tocarla cuenta de dónde viene, y su camino se dibuja en la hoja', async (
 });
 
 /** En la página de un teléfono los números van en renglones, y en media página de un libro abierto, en columnas. */
-for (const [ancho, eje] of [
-  [390, 'y'],
-  [1024, 'x'],
+for (const [ancho, bordes] of [
+  [390, ['alto', 'alto']],
+  [1024, ['derecha', 'izquierda']],
 ] as const)
   test(`a ${ancho} píxeles, en la nota, cada número está en línea con su rótulo`, async ({ page }) => {
     const caja = await abrir(page, 'la-caja', ancho);
     const nota = caja.locator('.caja-papel__nota');
-    for (const [rotulo, id] of [
-      ['x', 'particula-a/x'],
-      ['v', 'particula-d/v'],
+    for (const [rotulo, id, borde] of [
+      ['x', 'particula-a/x', bordes[0]],
+      ['v', 'particula-d/v', bordes[1]],
     ] as const) {
-      const suyo = await centroDeLoEscrito(nota.locator('> i', { hasText: rotulo }));
-      const numero = await centroDeLoEscrito(pieza(caja, id));
-      expect(Math.abs(suyo[eje] - numero[eje])).toBeLessThan(eje === 'y' ? 6 : 16);
+      const suyo = await loEscrito(nota.locator('> i', { hasText: rotulo }));
+      const numero = await loEscrito(pieza(caja, id));
+      expect(Math.abs(suyo[borde] - numero[borde])).toBeLessThan(6);
     }
   });
 

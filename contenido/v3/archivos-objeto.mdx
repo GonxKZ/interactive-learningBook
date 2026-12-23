@@ -135,10 +135,12 @@ Este archivo tiene nombres de muchas clases.
 
 `llamadas` es `llamadas.0`. GCC le pone un número detrás, porque otra función podría tener su propia `llamadas`.
 
+Declarar algo no deja rastro en el objeto. `falta` y `nadie` están declaradas igual, y solo la que se usa le hace falta a alguien. Los parámetros viven en registros o en la pila, así que tampoco tienen un sitio que apuntar. `llamadas` sí, porque una variable `static` ocupa siempre la misma memoria. Con `doble` hay que saber qué ha hecho el optimizador. Copió su cuenta dentro de `suma`, comprobó que nadie más podía llamarla y la quitó.
+
   </Respuesta>
 </Predice>
 
-Declarar algo no deja rastro en el objeto. `falta` y `nadie` están declaradas igual, y solo la que se usa le hace falta a alguien. Los parámetros viven en registros o en la pila, así que tampoco tienen un sitio que apuntar. `llamadas` sí, porque una variable `static` ocupa siempre la misma memoria. Con `doble` hay que saber qué ha hecho el optimizador. Copió su cuenta dentro de `suma`, comprobó que nadie más podía llamarla y la quitó. Sin optimizar, sigue ahí.
+Sin optimizar quedan más nombres.
 
 <Salida ejemplo="archivos-objeto/nombres" paso="sin-optimizar" />
 
@@ -248,15 +250,16 @@ Con las secciones colocadas, un símbolo ya tiene dirección.
 
 Y esta función rellena un hueco.
 
-<Codigo ejemplo="archivos-objeto/carga" archivo="carga.c" region="rellena" llamadas={['char *P', 'char *S', 'int64_t distancia', 'no cabe', 'memcpy']}>
-  1. Dónde está el hueco.
-  2. Dónde está aquello que necesita.
-  3. S + A − P.
-  4. El hueco mide 4 bytes. Si la distancia pasa de 2 GiB no entra, y seguir sería saltar a cualquier parte.
-  5. Los cuatro ceros dejan de ser ceros.
+<Codigo ejemplo="archivos-objeto/carga" archivo="carga.c" region="rellena" llamadas={['exit(3)', 'char *P', 'char *S', 'int64_t distancia', 'no cabe', 'memcpy']}>
+  1. De las cuatro clases de la tabla solo sabe rellenar dos, las que piden una distancia. Con las otras se para.
+  2. Dónde está el hueco.
+  3. Dónde está aquello que necesita.
+  4. S + A − P.
+  5. El hueco mide 4 bytes. Si la distancia pasa de 2 GiB no entra, y seguir sería saltar a cualquier parte.
+  6. Los cuatro ceros dejan de ser ceros.
 </Codigo>
 
-Se llama a `rellena` con cada nota. Al acabar, `mprotect` quita a la página del código el permiso de escritura y le da el de ejecución. Entonces se busca `avanza` por su nombre y se la llama con la misma partícula que en `principal.c`.
+Un `fisica.o` compilado con `-fPIC` trae una nota de las de la GOT, y con él este cargador se niega. Con el nuestro se llama a `rellena` una vez por nota. Al acabar, `mprotect` quita a la página del código el permiso de escritura y le da el de ejecución. Entonces se busca `avanza` por su nombre y se la llama con la misma partícula que en `principal.c`.
 
 <Salida ejemplo="archivos-objeto/carga" paso="ejecutar" />
 
@@ -423,7 +426,7 @@ Hay una forma de que alguien vea los dos archivos a la vez. Con `-flto`, GCC gua
 
 <Salida ejemplo="archivos-objeto/dos-structs" paso="lto" />
 
-Con `disco.cpp` y `pantalla.cpp`, en cambio, no dijo nada cuando lo probamos. Allí ninguna partícula cruza de un archivo a otro.
+Con `disco.cpp` y `pantalla.cpp`, en cambio, no dijo nada cuando lo probamos. Allí `Particula` no aparece en los parámetros de ninguna función, solo dentro de un `sizeof`. Que GCC calle no quiere decir que los tipos coincidan.
 
 Lo que evita el problema es más sencillo. Un tipo que usan dos archivos se define en una cabecera que incluyan los dos. Uno que solo es de un `.cpp` se mete en un espacio de nombres sin nombre, `namespace { … }`, y con eso deja de verse desde fuera <F id="07-guide-2026-isocpp-core-guidelines" en="SF.22" />. Con `Particula` ahí dentro, dos archivos pueden tener cada uno la suya.
 
@@ -447,12 +450,12 @@ Lo hemos comparado con los dos compiladores y en cuatro niveles de optimización
 
 <Salida ejemplo="archivos-objeto/depuracion" paso="mismo-codigo" />
 
+La información va en otras secciones, sin la letra `A`, y no llega a la memoria al ejecutar. Hemos probado un archivo, y no se puede asegurar que sea así en todos los programas. GCC trae una opción para vigilarlo, `-fcompare-debug`, que compila dos veces y protesta si el resultado cambia <F id="06-2026-gcc-using-gnu-compiler-collection" en="§3.19, p. 313" />. Lo que hace difícil depurar un programa optimizado es `-O2`, que mueve y junta instrucciones, y no `-g`.
+
   </Respuesta>
 </Predice>
 
-La información va en otras secciones, sin la letra `A`, y no llega a la memoria al ejecutar. Hemos probado un archivo, y no se puede asegurar que sea así en todos los programas. GCC trae una opción para vigilarlo, `-fcompare-debug`, que compila dos veces y protesta si el resultado cambia <F id="06-2026-gcc-using-gnu-compiler-collection" en="§3.19, p. 313" />. Lo que hace difícil depurar un programa optimizado es `-O2`, que mueve y junta instrucciones, y no `-g`.
-
-Dentro está la partícula entera, con el nombre de cada campo, su tipo y a cuántos bytes está del principio.
+Entre lo que ha añadido `-g` está la partícula entera, con el nombre de cada campo, su tipo y a cuántos bytes está del principio.
 
 <Salida ejemplo="archivos-objeto/depuracion" paso="particula" />
 

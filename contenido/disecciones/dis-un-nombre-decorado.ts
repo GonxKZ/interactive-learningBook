@@ -85,7 +85,7 @@ const diseccion: Diseccion = {
       padre: 'anidado',
       nombre: 'Acaba el nombre',
       categoria: 'abi',
-      queEs: '`E`, de *end*.',
+      queEs: '`E`.',
       porQue: 'Lo que viene detrás son los parámetros.',
       sinElla: 'La `R` y el `9` parecerían otra parte del nombre.',
       cita: { recurso: ITANIUM, lugar: '§5.1.2' },

@@ -39,6 +39,8 @@ static char *direccion(const Elf64_Sym *s) {
 
 // region: rellena
 static void rellena(char *codigo, const Elf64_Rela *nota) {
+    unsigned clase = ELF64_R_TYPE(nota->r_info);
+    if (clase != R_X86_64_PC32 && clase != R_X86_64_PLT32) exit(3);
     char *P = codigo + nota->r_offset;
     char *S = direccion(&simbolo[ELF64_R_SYM(nota->r_info)]);
     int64_t distancia = S + nota->r_addend - P;

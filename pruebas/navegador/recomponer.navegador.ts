@@ -294,10 +294,30 @@ test('las líneas que faltan salen a la vista, aunque el botón esté al pie de 
   await expect(page.locator('.salida-resto .sl').first()).toBeInViewport({ ratio: 1 });
 });
 
-test('un programa de siete líneas no deja la última sola en otra página', async ({ page }) => {
+test('un programa de siete líneas no deja la última sola en otra página, caiga donde caiga', async ({
+  page,
+}) => {
   await abrir(page);
-  await llevarAlPie(page, 'figure.codigo', '.linea:nth-child(6)');
-  const lineas = await page.locator('figure.codigo .linea').all();
-  expect(lineas).toHaveLength(7);
-  expect(new Set(await Promise.all(lineas.map(pliegoDe))).size).toBe(1);
+  // Solo se partía si la última línea se quedaba fuera por unos píxeles: se prueban todas las alturas de una página.
+  const { lineas, partidas } = await page.locator('figure.codigo').evaluate((figura) => {
+    const hoja = figura.closest<HTMLElement>('.paginas');
+    if (hoja === null || figura.previousElementSibling === null) throw new Error('No está en el libro');
+    const suyas = [...figura.querySelectorAll('.linea')];
+    const paginaDe = (linea: Element): number =>
+      Math.floor(
+        ((linea.getClientRects()[0]?.left ?? 0) - hoja.getBoundingClientRect().left + hoja.scrollLeft) /
+          (hoja.clientWidth / 2),
+      );
+    const cuna = document.createElement('div');
+    figura.previousElementSibling.before(cuna);
+    const alturas = Array.from({ length: Math.ceil(hoja.clientHeight / 2) }, (_, i) => 2 * i);
+    const malas = alturas.filter((altura) => {
+      cuna.style.blockSize = `${altura}px`;
+      return new Set(suyas.map(paginaDe)).size > 1;
+    });
+    cuna.remove();
+    return { lineas: suyas.length, partidas: malas };
+  });
+  expect(lineas).toBe(7);
+  expect(partidas).toEqual([]);
 });

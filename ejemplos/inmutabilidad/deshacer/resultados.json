@@ -1,16 +1,16 @@
 {
   "id": "inmutabilidad/deshacer",
-  "huella": "eeccad6fabec8c02a5e95541b1c59f12b7b28577304d3937905b370266716893",
+  "huella": "005f5dce1178fe33958053130afdff3e472dfebb66a9bb0809eb68a7110fe37f",
   "huellas": {
     "manifiesto": "a67571b4dff10ed6fc24a2c3dfedfb197fc28ba071d91d62b6dacc77133cc30c",
     "archivos": [
       {
         "nombre": "deshacer.py",
-        "huella": "a06cceaa88200ed58de9afcfd41de0e9f3f82ace1e86490e7d754cd2b6c94a86"
+        "huella": "df327b5ac32f867c4279863873599490949705cc1d1943674b1dff8e427e8102"
       }
     ]
   },
-  "ejecutado": "2026-12-23T04:28:23.791Z",
+  "ejecutado": "2026-12-23T04:48:19.556Z",
   "herramientas": {
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
     "linux": "Linux 7.0.0-48-generic",
@@ -22,7 +22,7 @@
       "orden": "python3 deshacer.py",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "tras deshacer dos veces: ('cama', ())\ntras rehacer una: ('mesa', ('cama', ()))\ncon otra cosa encima: ('lámpara', ('mesa', ('cama', ())))\n",
+      "salida": "tras deshacer dos veces: ('cama', ())\ntras rehacer una: ('mesa', ('cama', ()))\ncon otra cosa encima: ('lámpara', ('mesa', ('cama', ())))\ny rehacer ya no hace nada: ('lámpara', ('mesa', ('cama', ())))\n",
       "errores": ""
     }
   ]

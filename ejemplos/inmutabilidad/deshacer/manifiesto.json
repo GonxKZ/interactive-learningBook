@@ -12,7 +12,7 @@
       "espera": {
         "clase": "exito",
         "salida": {
-          "contiene": "con otra cosa encima"
+          "contiene": "con otra cosa encima: ('lámpara'"
         }
       }
     }

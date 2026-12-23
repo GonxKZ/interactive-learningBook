@@ -1,0 +1,71 @@
+{
+  "id": "idiomas-de-cpp-y-rust/pin",
+  "huella": "90dba98907f8610a7bb97438861248dba6e3fea433dd7cd75da80dcfdf137ba4",
+  "huellas": {
+    "manifiesto": "316e81fb01001b4872493d65d365b4e9d37b3a4a66b6f73a8b5abd905f09ffce",
+    "archivos": [
+      {
+        "nombre": "pin.rs",
+        "huella": "41b070e1a834d40a189d8339334ec9b229c19192670cd22b6f3dbacef499be26"
+      },
+      {
+        "nombre": "usa.rs",
+        "huella": "825c6f4f3b87577f1a5f6551fdf3725f3ffaab5b9d71d78746ffd2930c51757b"
+      },
+      {
+        "nombre": "transicion.rs",
+        "huella": "a60d9a852d411bc78ddef382347dbcfb66363f25b560a0f4ed48339f1918ee23"
+      },
+      {
+        "nombre": "transicion.sh",
+        "huella": "de5951c4ac2ce7b4d492e885ae045303f45e5bb942c2a6ebc405001f42fbe528"
+      },
+      {
+        "nombre": "vacios.cpp",
+        "huella": "c5784b1a1a229f155d06e549549332b9ad5c1b58909947a415f0017baf4a3a67"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T09:09:06.510Z",
+  "herramientas": {
+    "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "usa",
+      "orden": "rustc --edition 2024 -D warnings --check-cfg 'cfg(sin_cambiar)' usa.rs && ./usa",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "alto: false\nregistro: 0b00010010\nel estado ocupa 0 bytes\nel pin, 8, y su dirección, 8\n",
+      "errores": ""
+    },
+    {
+      "id": "sin-cambiar",
+      "orden": "rustc --edition 2024 -D warnings --cfg sin_cambiar usa.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error[E0599]: no method named `esta_alto` found for struct `pin::Pin<Salida>` in the current scope\n  --> usa.rs:14:30\n   |\n14 |     println!(\"alto: {}\", pin.esta_alto());\n   |                              ^^^^^^^^^ method not found in `pin::Pin<Salida>`\n   |\n  ::: pin.rs:8:1\n   |\n 8 | pub struct Pin<Estado> {\n   | ---------------------- method `esta_alto` not found for this struct\n   |\nnote: there's an earlier shadowed binding `pin` of type `pin::Pin<Entrada>` that has method `esta_alto` available\n  --> usa.rs:7:9\n   |\n 7 |     let pin: Pin<Entrada> = unsafe { Pin::nuevo(&mut registro) };\n   |         ^^^ `pin` of type `pin::Pin<Entrada>` that has method `esta_alto` defined earlier here\n...\n10 |     let mut pin = pin.a_salida();\n   |         ------- earlier `pin` shadowed here with type `pin::Pin<Salida>`\n   = note: the method was found for `pin::Pin<Entrada>`\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0599`.\n"
+    },
+    {
+      "id": "transicion",
+      "orden": "bash transicion.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "a_mano:\n\tmov\trax, rdi\n\tor\tdword ptr [rdi], 2\n\tret\ncon_tipos = a_mano\n",
+      "errores": ""
+    },
+    {
+      "id": "vacios",
+      "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror vacios.cpp -o vacios && ./vacios",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Entrada 1, con un miembro corriente 16, con el atributo 8\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,66 @@
+{
+  "id": "idiomas-de-cpp-y-rust/expresiones",
+  "huella": "850deae19caee68b39e82ba19dcd4ef3dc97ea213ac8001ce085ebb01d93f213",
+  "huellas": {
+    "manifiesto": "babe130d0d25b7c8fc91c37bfc1bf9edbdc1ad52820b869365ebb6def4efa0d0",
+    "archivos": [
+      {
+        "nombre": "contar.hpp",
+        "huella": "85f537181dbb69091b55772d829460950a868f8d918df2a2c8bc2c9c0ce45a25"
+      },
+      {
+        "nombre": "vectores.hpp",
+        "huella": "289a8a92f89a4abad7dc1c8dc764b14c72e3c36d3da7a0e1c5137a138296056d"
+      },
+      {
+        "nombre": "calcula.cpp",
+        "huella": "13d6e11d5ca398e455b4f09e3545c6a7bf2212d6fb5daf82727f6fe352ab1275"
+      },
+      {
+        "nombre": "cuesta.sh",
+        "huella": "04080882201d3c711f55d1609adc2e7d2c11d545f145f7be3a61f432658370f8"
+      },
+      {
+        "nombre": "tipo.cpp",
+        "huella": "4a10d50e07e59e986b8a25a661d9064463914b977c4d173de14fcd66d7990172"
+      },
+      {
+        "nombre": "guarda.cpp",
+        "huella": "e7b5b525b1890391e21fa91fcd2def381802fa5ef906789e0df8762141b8a7d7"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T09:09:04.058Z",
+  "herramientas": {
+    "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "cuesta",
+      "orden": "bash cuesta.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "              elementos  peticiones  instrucciones  líneas\na mano               10           0           17,0    0,12\ntemporales           10           3           79,7    0,22\nplantillas           10           0           17,1    0,12\na mano             1000           0            9,1    0,62\ntemporales         1000           3           41,0    0,92\nplantillas         1000           0            9,1    0,62\na mano           100000           0            9,0    0,63\ntemporales       100000           3           39,5    1,50\nplantillas       100000           0            9,0    0,63\n",
+      "errores": ""
+    },
+    {
+      "id": "tipo",
+      "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror tipo.cpp -o tipo && ./tipo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "void ensena(const T&) [with T = plantillas::Cuenta<plantillas::Division, plantillas::Cuenta<plantillas::Suma, plantillas::Vec, plantillas::Vec>, plantillas::Cuenta<plantillas::Resta, plantillas::Vec, plantillas::Vec> >]\n16 bytes\n",
+      "errores": ""
+    },
+    {
+      "id": "guarda",
+      "orden": "g++ -std=c++23 -g -fsanitize=address guarda.cpp -o guarda && ./guarda",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "=================================================================\n==‹pid›==ERROR: AddressSanitizer: stack-use-after-scope on address ‹A› at pc ‹B› bp ‹C› sp ‹C-0x10›\nREAD of size 8 at ‹A› thread T0\n    #0 ‹B-0x1› in plantillas::Cuenta<plantillas::Resta, plantillas::Vec, plantillas::Vec>::operator[](unsigned long) const vectores.hpp:50\n    #1 ‹B-0x3dc4› in plantillas::Cuenta<plantillas::Division, plantillas::Cuenta<plantillas::Suma, plantillas::Vec, plantillas::Vec>, plantillas::Cuenta<plantillas::Resta, plantillas::Vec, plantillas::Vec> >::operator[](unsigned long) const vectores.hpp:50\n    #2 ‹B-0xbf4a› in plantillas::Vec& plantillas::Vec::operator=<plantillas::Cuenta<plantillas::Division, plantillas::Cuenta<plantillas::Suma, plantillas::Vec, plantillas::Vec>, plantillas::Cuenta<plantillas::Resta, plantillas::Vec, plantillas::Vec> > >(plantillas::Expresion<plantillas::Cuenta<plantillas::Division, plantillas::Cuenta<plantillas::Suma, plantillas::Vec, plantillas::Vec>, plantillas::Cuenta<plantillas::Resta, plantillas::Vec, plantillas::Vec> > > const&) vectores.hpp:83\n    #3 ‹D› in main guarda.cpp:13\n    #4 ‹E› in __libc_start_call_main ../sysdeps/nptl/libc_start_call_main.h:59\n    #5 ‹E+0x117› in __libc_start_main_impl ../csu/libc-start.c:360\n    #6 ‹D-0x4b2› in _start (guarda+0x6a44) (BuildId: 405e4867fd385c7e294b0699d3aebe95d6e465ad)\n\nAddress ‹A› is located in stack of thread T0 at offset 104 in frame\n    #0 ‹D-0x3de› in main guarda.cpp:7\n\n  This frame has 9 object(s):\n    [32, 48) 'cuenta' (line 12)\n    [64, 80) '<unknown>'\n    [96, 112) '<unknown>' <== Memory access at offset 104 is inside this variable\n    [128, 144) '<unknown>'\n    [160, 184) 'a' (line 8)\n    [224, 248) 'b' (line 8)\n    [288, 312) 'c' (line 8)\n    [352, 376) 'd' (line 8)\n    [416, 440) 'y' (line 8)\nHINT: this may be a false positive if your program uses some custom stack unwind mechanism, swapcontext or vfork\n      (longjmp and C++ exceptions *are* supported)\nSUMMARY: AddressSanitizer: stack-use-after-scope vectores.hpp:50 in plantillas::Cuenta<plantillas::Resta, plantillas::Vec, plantillas::Vec>::operator[](unsigned long) const\nShadow bytes around the buggy address:\n  ‹A-0x2e8›: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  ‹A-0x268›: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  ‹A-0x1e8›: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  ‹A-0x168›: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  ‹A-0xe8›: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n=>‹A-0x68›: f1 f1 f1 f1 00 00 f2 f2 f8 f8 f2 f2 f8[f8]f2 f2\n  ‹A+0x18›: 00 00 f2 f2 00 00 00 f2 f2 f2 f2 f2 00 00 00 f2\n  ‹A+0x98›: f2 f2 f2 f2 00 00 00 f2 f2 f2 f2 f2 00 00 00 f2\n  ‹A+0x118›: f2 f2 f2 f2 00 00 00 f3 f3 f3 f3 f3 f3 f3 f3 f3\n  ‹A+0x198›: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  ‹A+0x218›: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\nShadow byte legend (one shadow byte represents 8 application bytes):\n  Addressable:           00\n  Partially addressable: 01 02 03 04 05 06 07 \n  Heap left redzone:       fa\n  Freed heap region:       fd\n  Stack left redzone:      f1\n  Stack mid redzone:       f2\n  Stack right redzone:     f3\n  Stack after return:      f5\n  Stack use after scope:   f8\n  Global redzone:          f9\n  Global init order:       f6\n  Poisoned by user:        f7\n  Container overflow:      fc\n  Array cookie:            ac\n  Intra object redzone:    bb\n  ASan internal:           fe\n  Left alloca redzone:     ca\n  Right alloca redzone:    cb\n==‹pid›==ABORTING\n"
+    }
+  ]
+}

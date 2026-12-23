@@ -1,0 +1,99 @@
+{
+  "id": "idiomas-de-cpp-y-rust/crtp",
+  "huella": "f460877dd5b124e570ed20fe694b02ee3dd54a5c41d662c765262e2bc739b2d2",
+  "huellas": {
+    "manifiesto": "d27f77ac3a53993254a39b641aba9836d49971f7ddcecff5c5c386b895d4c837",
+    "archivos": [
+      {
+        "nombre": "curvas.hpp",
+        "huella": "cf46f0293b5e87c997c3932ba546afd110ce114e885ae069bc47076ad38c6dce"
+      },
+      {
+        "nombre": "tres.cpp",
+        "huella": "c63add556a1d5a47b79917c3a29c9c891e0f3470ae289c154184714b86c0bf0b"
+      },
+      {
+        "nombre": "cuesta.sh",
+        "huella": "f13dfe4f85569fb5416968554facc7826ba3c650b198caef53b0f5d3bcd46dd7"
+      },
+      {
+        "nombre": "equivocada.cpp",
+        "huella": "2e0b8d228f937a452c0b213649d1892459486f17bb6255ef461ca1330528116b"
+      },
+      {
+        "nombre": "por-la-base.cpp",
+        "huella": "7560e1f8678580404e8de1548f894876188faf385b861eb54e083200385c61db"
+      },
+      {
+        "nombre": "pasos.cpp",
+        "huella": "fe0e70561532cfa377796867cf3953ebaf0f1e73686386748f02d78e4e6e392e"
+      },
+      {
+        "nombre": "pasos-antes.cpp",
+        "huella": "7d103cb77e775a76cfb8e2bc3e32a5a84af88de530aa4851db7621654f9145f9"
+      },
+      {
+        "nombre": "copias.cpp",
+        "huella": "3e04ca33dfda11f4e6652a96f1f5f6967e7f508fc2db7099f15953254900d717"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T09:12:30.350Z",
+  "herramientas": {
+    "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "nm": "GNU nm (GNU Binutils for Ubuntu) 2.46"
+  },
+  "pasos": [
+    {
+      "id": "cuesta",
+      "orden": "bash cuesta.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                     sizeof  medias  bytes de código  instrucciones por valor\nfunciones virtuales      16       1              219                     21,0\nCRTP                      4       3              539                      5,6\nobjeto explícito         4       3              539                      5,6\n",
+      "errores": ""
+    },
+    {
+      "id": "equivocada",
+      "orden": "g++ -std=c++23 -c equivocada.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "equivocada.cpp:9:10: error: use of deleted function ‘Parpadeo::Parpadeo()’\n    9 | Parpadeo p;\n      |          ^\nequivocada.cpp:4:8: note: ‘Parpadeo::Parpadeo()’ is implicitly deleted because the default definition would be ill-formed:\n    4 | struct Parpadeo : recurrente::Curva<recurrente::Recta> {  // copiada de Recta\n      |        ^~~~~~~~\nequivocada.cpp:4:8: error: ‘constexpr recurrente::Curva<Concreta>::Curva() [with Concreta = recurrente::Recta]’ is private within this context\nIn file included from equivocada.cpp:1:\ncurvas.hpp:44:5: note: declared private here\n   44 |     Curva() = default;\n      |     ^~~~~\nequivocada.cpp:9:10: note: use ‘-fdiagnostics-all-candidates’ to display considered candidates\n    9 | Parpadeo p;\n      |          ^\n"
+    },
+    {
+      "id": "por-la-base",
+      "orden": "g++ -std=c++23 -c por-la-base.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "In file included from por-la-base.cpp:1:\ncurvas.hpp: In instantiation of ‘float explicito::Curva::media(this const auto:1&) [with auto:1 = explicito::Curva]’:\npor-la-base.cpp:5:61:   required from here\n    5 | float media_base(const explicito::Curva& c) { return c.media(); }\n      |                                                      ~~~~~~~^~\ncurvas.hpp:69:49: error: ‘const class explicito::Curva’ has no member named ‘en’\n   69 |         for (int i = 0; i < 64; ++i) suma += yo.en((i + 0.5F) / 64);\n      |                                              ~~~^~\n"
+    },
+    {
+      "id": "pasos-antes",
+      "orden": "g++ -std=c++23 -c pasos-antes.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "pasos-antes.cpp: In function ‘void prepara(ConTextura&)’:\npasos-antes.cpp:18:55: error: ‘class Chispero’ has no member named ‘pintada’\n   18 | void prepara(ConTextura& receta) { receta.que_dure(2).pintada(\"humo.png\"); }\n      |                                                       ^~~~~~~\n"
+    },
+    {
+      "id": "pasos",
+      "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror pasos.cpp -o pasos && ./pasos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "2 s, brillo 0.5, humo.png\n",
+      "errores": ""
+    },
+    {
+      "id": "copias",
+      "orden": "g++ -std=c++23 -c copias.cpp && nm -C copias.o | grep media | cut -c20-",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "float Curva::media<Recta>(this Recta&&)\nfloat Curva::media<Recta&>(this Recta&)\nfloat Curva::media<Recta const&>(this Recta const&)\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,57 @@
+{
+  "id": "idiomas-de-cpp-y-rust/edicion",
+  "huella": "9a470ead877c31f45c615f2b964affdb8eee2aa7f28268412513d89d07e4aac0",
+  "huellas": {
+    "manifiesto": "2877876ca191e111ee7c29ed8c6c26496a0a3414f181b57c7cf83727f7e2e2c7",
+    "archivos": [
+      {
+        "nombre": "escena.rs",
+        "huella": "cf9e1b5df76ff7956ac26944e0296b2256de6620c195a2108ef97140b0fe12c0"
+      },
+      {
+        "nombre": "usa.rs",
+        "huella": "4d38f706689e07d645f36b166c996988c6a463d20e7890d8f26800328856106b"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T09:15:57.640Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "usa",
+      "orden": "rustc --edition 2024 -D warnings --check-cfg 'cfg(dentro, escapa, sin_drop)' usa.rs && ./usa",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "la caja va de (-1.0, 3.0)\ny ahora, de (-1.0, 3.0)\nuna edición ocupa 8 bytes\n",
+      "errores": ""
+    },
+    {
+      "id": "dentro",
+      "orden": "rustc --edition 2024 -D warnings --cfg dentro usa.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error[E0502]: cannot borrow `escena` as immutable because it is also borrowed as mutable\n  --> usa.rs:20:40\n   |\n18 |         let mut e = escena.edita();\n   |                     ------ mutable borrow occurs here\n19 |         e.chispas().push(9.0);\n20 |         println!(\"la caja va de {:?}\", escena.caja());\n   |                                        ^^^^^^ immutable borrow occurs here\n21 |         // endregion\n22 |     }\n   |     - mutable borrow might be used here, when `e` is dropped and runs the `Drop` code for type `Edicion`\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0502`.\n"
+    },
+    {
+      "id": "sin-drop",
+      "orden": "rustc --edition 2024 -D warnings --check-cfg 'cfg(dentro, escapa, sin_drop)' --cfg dentro --cfg sin_drop usa.rs && ./usa",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "la caja va de (0.0, 0.0)\nla caja va de (0.0, 0.0)\ny ahora, de (0.0, 0.0)\nuna edición ocupa 8 bytes\n",
+      "errores": ""
+    },
+    {
+      "id": "escapa",
+      "orden": "rustc --edition 2024 -D warnings --cfg escapa usa.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error[E0505]: cannot move out of `e` because it is borrowed\n  --> usa.rs:29:14\n   |\n27 |         let mut e = escena.edita();\n   |             ----- binding `e` declared here\n28 |         let chispas = e.chispas();\n   |                       - borrow of `e` occurs here\n29 |         drop(e);\n   |              ^ move out of `e` occurs here\n30 |         chispas.push(9.0);\n   |         ------- borrow later used here\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0505`.\n"
+    }
+  ]
+}

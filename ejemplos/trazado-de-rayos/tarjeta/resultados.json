@@ -1,8 +1,8 @@
 {
   "id": "trazado-de-rayos/tarjeta",
-  "huella": "2e7ae96d87c714009683a575e6219c17d4e754409ca3a9ac785a470f8a654e28",
+  "huella": "1b90899c96a8252a3a999cad8c1ee3dea092cc8a8c5ba866aa8170e7b73880c4",
   "huellas": {
-    "manifiesto": "1660c18326c05cbcbac35c8b58efdee1fc9274ac22457c9880247dc9b31c94c7",
+    "manifiesto": "04ab81c0ad4fde886b4709a5c78225b280de0390e34a587a4edc895073de16f0",
     "archivos": [
       {
         "nombre": "escena.hpp",
@@ -50,7 +50,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-23T15:57:52.415Z",
+  "ejecutado": "2026-12-23T16:42:47.538Z",
   "herramientas": {
     "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
@@ -60,10 +60,10 @@
   },
   "estado": {
     "perfil": "low-power",
-    "megahercios": 1398,
+    "megahercios": 1400,
     "megaherciosPermitidos": 4001,
     "turbo": true,
-    "carga": 58.87
+    "carga": 36.35
   },
   "pasos": [
     {
@@ -71,7 +71,15 @@
       "orden": "nvcc -std=c++20 -O2 -arch=sm_89 gpu.cu -o gpu && ./gpu",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "999999 nodos en una llamada, 0 distintos de los de la CPU\nNVIDIA GeForce RTX 4070 Laptop GPU, 0.10 ms\ncamara: 921600 rayos, 445 millones por segundo, y con hilos persistentes 432 (0 mal)\nrebote: 752460 rayos, 106 millones por segundo, y con hilos persistentes 104 (1 mal)\n",
+      "salida": "999999 nodos en una llamada, 0 distintos de los de la CPU\nNVIDIA GeForce RTX 4070 Laptop GPU, 0.13 ms\ncamara: 921600 rayos, 444 millones por segundo, y con hilos persistentes 432 (0 mal)\nrebote: 752460 rayos, 107 millones por segundo, y con hilos persistentes 103 (1 mal)\n",
+      "errores": ""
+    },
+    {
+      "id": "sin-juntar",
+      "orden": "nvcc -std=c++20 -O2 -fmad=false -arch=sm_89 gpu.cu -o gpu && ./gpu",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "999999 nodos en una llamada, 0 distintos de los de la CPU\nNVIDIA GeForce RTX 4070 Laptop GPU, 0.09 ms\ncamara: 921600 rayos, 437 millones por segundo, y con hilos persistentes 425 (0 mal)\nrebote: 752460 rayos, 105 millones por segundo, y con hilos persistentes 99 (0 mal)\n",
       "errores": ""
     },
     {
@@ -79,7 +87,7 @@
       "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror -Wno-missing-field-initializers -Wno-sign-conversion nucleo.cpp -o nucleo -l:libvulkan.so.1 && export VK_DRIVER_FILES=/usr/share/vulkan/icd.d/nvidia_icd.json && ./nucleo compara",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "NVIDIA GeForce RTX 4070 Laptop GPU\n                         hacerlo     MiB       Mrayos/s: de cámara de rebote   distintos\nque se haga pronto        3.2 ms      52                       438       314           0\nque se recorra pronto     3.9 ms      67                      3188      2378           0\n",
+      "salida": "NVIDIA GeForce RTX 4070 Laptop GPU\n                         hacerlo     MiB       Mrayos/s: de cámara de rebote   distintos\nque se haga pronto        3.3 ms      52                       438       314           0\nque se recorra pronto     3.9 ms      67                      3193      2353           0\n",
       "errores": ""
     },
     {
@@ -87,7 +95,7 @@
       "orden": "export VK_DRIVER_FILES=/usr/share/vulkan/icd.d/nvidia_icd.json && ./nucleo pregunta",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "NVIDIA GeForce RTX 4070 Laptop GPU\nrayos de rebote                       Mrayos/s  preguntas por rayo\nel más cercano                            2278                 0.0\ny en cada triángulo, preguntar            2257                 0.5\nsolo si da en algo                        2722                 0.0\n",
+      "salida": "NVIDIA GeForce RTX 4070 Laptop GPU\nrayos de rebote                       Mrayos/s  preguntas por rayo\nel más cercano                            2181                 0.0\ny en cada triángulo, preguntar            2190                 0.5\nsolo si da en algo                        2662                 0.0\n",
       "errores": ""
     },
     {
@@ -95,7 +103,7 @@
       "orden": "export VK_DRIVER_FILES=/usr/share/vulkan/icd.d/nvidia_icd.json && ./nucleo niveles",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "NVIDIA GeForce RTX 4070 Laptop GPU\nabajo, 640000 triángulos: 42.7 MiB, 2.36 ms\narriba, 5000 ejemplares: 1.44 MiB, 0.14 ms\n2004 millones de rayos por segundo, 210 comprobados, 157 dan en algo, 0 mal\n",
+      "salida": "NVIDIA GeForce RTX 4070 Laptop GPU\nabajo, 640000 triángulos: 42.7 MiB, 2.37 ms\narriba, 5000 ejemplares: 1.44 MiB, 0.14 ms\n1989 millones de rayos por segundo, 210 comprobados, 157 dan en algo, 0 mal\n",
       "errores": ""
     }
   ]

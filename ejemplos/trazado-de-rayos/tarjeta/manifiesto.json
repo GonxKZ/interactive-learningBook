@@ -31,6 +31,21 @@
       }
     },
     {
+      "id": "sin-juntar",
+      "titulo": "Lo mismo, multiplicando y sumando por separado",
+      "orden": "nvcc -std=c++20 -O2 -fmad=false -arch=sm_89 gpu.cu -o gpu && ./gpu",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "(0 mal)"
+        }
+      },
+      "limites": {
+        "segundos": 600,
+        "memoriaMiB": 4096
+      }
+    },
+    {
       "id": "compara",
       "titulo": "Con los núcleos de la tarjeta",
       "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror -Wno-missing-field-initializers -Wno-sign-conversion nucleo.cpp -o nucleo -l:libvulkan.so.1 && export VK_DRIVER_FILES=/usr/share/vulkan/icd.d/nvidia_icd.json && ./nucleo compara",

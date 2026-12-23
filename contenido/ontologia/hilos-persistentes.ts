@@ -6,7 +6,7 @@ export default definirTermino({
   ingles: 'persistent threads',
   variantes: ['hilo persistente', 'persistent threads'],
   necesidad:
-    'Un rayo que se pierde entre las hojas de un árbol tarda diez veces más que el de al lado, y la GPU no tenía a quién dar el sitio de los que ya han acabado.',
+    'Un rayo que se pierde entre las hojas de un árbol tarda varias veces más que los otros. Había trabajo esperando, y la GPU no lo repartía lo bastante deprisa entre los hilos que ya habían acabado.',
   definicion:
     'Hilos que se lanzan una sola vez, los justos para llenar la GPU, y que piden trabajo de una lista común hasta que se acaba.',
   frontera:

@@ -92,7 +92,7 @@ El otro es el de siempre, la <T id="jerarquia-de-volumenes-envolventes">jerarqu�
 | --- | --- | --- |
 | Las dos mitades | No se pisan, y entre las dos llenan el espacio | Se pueden pisar, y dejan fuera el aire |
 | Un triángulo | Está en todos los trozos que toca | Está una vez |
-| Cuántos nodos | No se sabe hasta que se acaba | Como mucho, dos menos uno por cada triángulo |
+| Cuántos nodos | No se sabe hasta que se acaba | Como mucho, uno menos que el doble de triángulos |
 | Si el rayo da en algo | Lo que hay detrás ya no hace falta mirarlo | Puede haber algo más cerca en la otra caja |
 | Si algo se mueve | Hay que volver a cortar | Basta con estirar las cajas |
 
@@ -120,7 +120,7 @@ Se prueban los cortes, se coge el más barato, y con cada mitad se vuelve a empe
 
 La cuenta de un corte supone que cada mitad se va a quedar como está, y casi nunca es así, porque luego se parte otra vez. Mirar más allá costaría demasiado. Se hace lo que parece mejor en cada nodo sin volver atrás, y por eso el árbol de «todos los cortes» de la primera tabla es muy bueno sin ser el mejor que se puede hacer con esos triángulos.
 
-La columna «coste» de esa tabla es la misma cuenta para el árbol entero, con uno por cada caja y uno por cada triángulo <F id="15_pap_2013_karras_aila_fast_parallel_high_quality_bvh_trbvh_hpg" en="p. 2" />. Dice 163 para el mejor, y un rayo de la cámara hace 394 pruebas. No aciertan porque la regla imagina rayos que llegan de lejos y desde todas partes, y que no paran hasta salir por el otro lado. Los del claustro empiezan dentro, entre las cuerdas, y paran en lo primero que tocan. Aun así, el orden de la tabla es casi el de la primera columna.
+La columna «coste» de esa tabla es la misma cuenta para el árbol entero, con uno por cada nodo que se abre, en el que se miran las cajas de sus dos hijos, y uno por cada triángulo <F id="15_pap_2013_karras_aila_fast_parallel_high_quality_bvh_trbvh_hpg" en="p. 2" />. Dice 163 para el mejor. Un rayo de la cámara mira en él 287 cajas, que son 143 nodos abiertos, y con los 107 triángulos salen 250. No aciertan porque la regla imagina rayos que llegan de lejos y desde todas partes, y que no paran hasta salir por el otro lado. Los del claustro empiezan dentro, entre las cuerdas, y paran en lo primero que tocan. Aun así, el orden de la tabla es casi el de la primera columna.
 
 ## Probando unos pocos cortes ya casi no se pierde
 
@@ -230,7 +230,7 @@ Karras y Aila volvieron al año siguiente con una idea para arreglarlo después.
 
 <Codigo ejemplo="trazado-de-rayos/claustro" archivo="mejorar.hpp" region="trozo" />
 
-Los siete se apuntan en siete bits, y cada número del 1 al 127 es un grupo. El mejor árbol de un grupo sale de partirlo en dos de la mejor manera, y los dos pedazos son números más pequeños, que ya se han resuelto. En la GPU cada trozo lo lleva un hilo distinto, y se va de abajo arriba.
+Los siete se apuntan en siete bits, y cada número del 1 al 127 es un grupo. El mejor árbol de un grupo sale de partirlo en dos de la mejor manera, y los dos pedazos son números más pequeños, que ya se han resuelto. Se va de abajo arriba, con muchos trozos a la vez. En la GPU cada uno lo llevan entre 32 hilos, porque dando uno a cada hilo casi todos acababan enseguida y se quedaban esperando.
 
 <Salida ejemplo="trazado-de-rayos/claustro" paso="curva" />
 
@@ -248,7 +248,7 @@ A una tarjeta con trazado de rayos se le puede pedir uno u otro. Se le da la lis
 
 <Salida ejemplo="trazado-de-rayos/tarjeta" paso="compara" />
 
-En el claustro, hacerlo con cuidado ha costado 0,7 milisegundos más, y con él cada rayo de la cámara se ahorra unos dos nanosegundos. Se empata a los 355 000 rayos, uno por cada seis píxeles de la pantalla. NVIDIA no publica qué hace en cada caso, y con otra escena la diferencia sería otra. Esta tiene cuerdas.
+En el claustro, hacerlo con cuidado ha costado 0,6 milisegundos más, y con él cada rayo de la cámara se ahorra unos dos nanosegundos. Se empata a unos 300 000 rayos, uno por cada siete píxeles de la pantalla. NVIDIA no publica qué hace en cada caso, y con otra escena la diferencia sería otra. Esta tiene cuerdas.
 
 En un juego de física hay pocas consultas y mucho movimiento, y manda el tiempo de hacerlo. Al trazar rayos manda la calidad <F id="15_pap_2012_karras_parallel_bvh_octree_kdtree_nvidia" en="p. 1" />. Karras y Aila calcularon para el suyo entre qué cantidades era el mejor de todos, contando las dos cosas. Salía de 7 millones a 60 000 millones de rayos por fotograma <F id="15_pap_2013_karras_aila_fast_parallel_high_quality_bvh_trbvh_hpg" en="p. 1" />. Por debajo gana cualquiera que se haga más deprisa. Por encima está el cine, donde una imagen puede tardar horas y da igual gastar unos segundos de más en el árbol.
 
@@ -270,7 +270,7 @@ El array sigue el orden en el que se baja. Detrás de cada nodo va su primer hij
 
 <Salida ejemplo="trazado-de-rayos/claustro" paso="lineas" />
 
-La última columna es cuántas líneas distintas pisa un rayo que rebota. Con dos punteros de ocho bytes en cada nodo, como sale al escribirlo sin pensar, son 40 bytes. La mitad de los nodos pisan dos líneas, y el rayo trae un tercio más. La última fila es el mismo árbol con los nodos ordenados por niveles, primero la raíz, luego sus dos hijos y luego los cuatro nietos. Ahí los dos hermanos van juntos, pero de un padre a su hijo hay medio árbol de distancia. En <C id="arboles-para-la-cache" /> hay maneras de colocarlo mejores que estas dos.
+La última columna es cuántas líneas distintas pisa un rayo que rebota. Con dos punteros de ocho bytes en cada nodo, como sale al escribirlo sin pensar, son 40 bytes. La mitad de los nodos pisan dos líneas, y el rayo trae un 37 % más. La última fila es el mismo árbol con los nodos ordenados por niveles, primero la raíz, luego sus dos hijos y luego los cuatro nietos. Ahí los dos hermanos van juntos, pero de un padre a su hijo hay medio árbol de distancia. En <C id="arboles-para-la-cache" /> hay maneras de colocarlo mejores que estas dos.
 
 ## El hijo más cercano se mira antes
 
@@ -325,9 +325,11 @@ Lo comprobaron quitándole el trabajo al circuito. Se lanzan solo los hilos que 
 
 A los <Define id="hilos-persistentes">hilos persistentes</Define> les bastó con eso. Los paquetes de rayos fueron entre 1,5 y 2,2 veces más rápidos, y se quedaron a un 10 o un 20 % de lo que se podía esperar <F id="15_pap_2009_aila_laine_ray_traversal_efficiency_gpus_hpg" en="p. 3" />.
 
-En la salida de CUDA de unas páginas atrás está el mismo experimento en una tarjeta de 2023. Un hilo por rayo da 445 millones de rayos de cámara por segundo, y con los hilos persistentes son 432. Con los que rebotan, 106 y 104. El circuito de ahora reparte bien, por lo menos estos rayos. El truco se sigue contando en muchos sitios como si hiciera falta. Yo lo mediría antes de escribirlo.
+En la salida de CUDA de unas páginas atrás está el mismo experimento en una tarjeta de 2023. Un hilo por rayo da 444 millones de rayos de cámara por segundo, y con los hilos persistentes son 432. Con los que rebotan, 107 y 103. El circuito de ahora reparte bien, por lo menos estos rayos. El truco se sigue contando en muchos sitios como si hiciera falta. Yo lo mediría antes de escribirlo.
 
-El 1 que hay entre paréntesis es un rayo en el que la tarjeta y la CPU no contestan lo mismo. La tarjeta multiplica y suma en una sola instrucción, con un redondeo en lugar de dos, y si se le prohíbe con `-fmad=false` sale un 0.
+El 1 que hay entre paréntesis es un rayo en el que la tarjeta y la CPU no contestan lo mismo. Se comprueba uno de cada 97, y es uno entre 7758. La tarjeta multiplica y suma en una sola instrucción, con un redondeo en lugar de dos. Si se le prohíbe al compilar, con `-fmad=false`, las dos contestan igual:
+
+<Salida ejemplo="trazado-de-rayos/tarjeta" paso="sin-juntar" />
 
 ## Un árbol de árboles, para no copiar los triángulos
 
@@ -383,13 +385,13 @@ Con esto ya se pueden comparar tres salidas que has visto por separado. Son los 
 
 | Millones de rayos por segundo | De la cámara | De rebote |
 | --- | --- | --- |
-| El programa de CUDA, con el árbol que corta las cuerdas | 445 | 106 |
+| El programa de CUDA, con el árbol que corta las cuerdas | 444 | 107 |
 | Los núcleos, con el árbol que se hace pronto | 438 | 314 |
-| Los núcleos, con el que se recorre pronto | 3188 | 2378 |
+| Los núcleos, con el que se recorre pronto | 3193 | 2353 |
 
-Con el buen árbol, los núcleos van siete veces más deprisa que el programa en los rayos que van juntos, y veintidós en los que rebotan. En el programa, los segundos salen cuatro veces más caros que los primeros, y en el circuito casi igual. Ese precio era en buena parte el de ir de 32 en 32. El árbol tampoco es el mismo, y con el que se hace pronto casi toda la ventaja desaparece.
+Con el buen árbol, los núcleos van siete veces más deprisa que el programa en los rayos que van juntos, y veintidós en los que rebotan. En el programa, los segundos salen cuatro veces más caros que los primeros, y en el circuito, un tercio más. Ese precio era en buena parte el de ir de 32 en 32. El árbol también cuenta. Con el que se hace pronto, el circuito empata con el programa en los rayos de la cámara, y en los que rebotan sigue yendo al triple.
 
-Los distintos de la penúltima tabla son cero. Los núcleos encuentran la misma distancia que el programa de la CPU en todos los rayos que se han comprobado.
+En la salida de los dos árboles, unas páginas atrás, la columna «distintos» tiene dos ceros. Los núcleos encuentran la misma distancia que el programa de la CPU en todos los rayos que se han comprobado, que son uno de cada 97.
 
 Mientras un rayo está dentro, los hilos quedan libres para otra cosa <F id="15_lib_2019_haines_akenine_moller_ray_tracing_gems_1" en="p. 17" />.
 
@@ -406,7 +408,7 @@ Los ocho triángulos de la lámina ocupan cada uno una caja de un metro de lado.
 1. ¿Cuánto cuesta ahora el corte que separaba cinco y tres, si la cuerda se va con los cinco?
 2. ¿Y dejar los nueve en una hoja?
 3. Se corta el espacio en el metro 5, y la cuerda va a los dos lados. ¿Qué mide cada caja, y cuánto cuesta?
-4. ¿Por qué no se corta en el 12, que es la mitad?
+4. ¿Por qué no se corta en el 12, que es casi la mitad?
 
 <Pista>
 
@@ -441,13 +443,13 @@ Las cubetas se reparten entre el primer centro y el último. Con cuatro, los cor
 
 <Solucion>
 
-Con cinco. Los montones quedan en 0, un cuarto, la mitad, tres cuartos y 1, y los tres cortes caen en mitad de un montón. Con cualquiera de ellos, dos cajas comparten un montón partido.
+Con dos, tres y cuatro no pierden nada, porque algún corte cae siempre en el aire. Empiezan a perder con cinco. Los montones quedan en 0, un cuarto, la mitad, tres cuartos y 1, y los tres cortes caen en mitad de un montón. Con cualquiera de ellos, dos cajas comparten un montón partido.
 
 Si además cada montón está hecho de otros cinco más pequeños, el error se repite en todos los niveles:
 
 <Salida ejemplo="trazado-de-rayos/claustro" paso="montones" />
 
-Con dieciséis cubetas no hay corte que caiga justo en los cinco. Con tres y con seis montones, cuatro cubetas aciertan igual que todas.
+Con dieciséis cubetas hay tres cortes que siguen cayendo en mitad de un montón, y otros doce entre los que elegir, varios en el aire. Con tres y con seis montones, cuatro cubetas aciertan igual que todas.
 
 </Solucion>
 

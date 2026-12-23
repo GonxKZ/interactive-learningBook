@@ -1,0 +1,193 @@
+@layer componentes {
+  /*
+   * Las casillas van en filas de 8, y de 16 cuando cada una sigue midiendo lo que un dedo. Con cualquiera de los dos
+   * anchos un subgrupo es un rectángulo. El alto de una casilla es lo que deja la página entre las filas que haya.
+   */
+  .filas {
+    --n: var(--alto-de-dibujo, 100rem);
+
+    container: filas / inline-size;
+    box-sizing: border-box;
+    inline-size: min(100%, 38rem);
+    max-block-size: var(--n);
+    margin-inline: auto;
+  }
+
+  .filas-hoja {
+    --parte: clamp(0, var(--paso, var(--este-paso)) - var(--este-paso) + 1, 1);
+    --por-fila: 8;
+    --filas: 8;
+    --hueco: 3px;
+    --casilla: clamp(24px, calc((var(--n) - 88px) / var(--filas) - 8px), 2rem);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.375rem;
+    font-family: var(--letra-interfaz);
+    font-size: max(11px, min(3.4cqi, var(--cuerpo-rotulo)));
+    line-height: 1.25;
+    font-variant-numeric: tabular-nums;
+    print-color-adjust: exact;
+  }
+
+  .filas :is(p, i) {
+    margin: 0;
+    padding: 0;
+    font-size: inherit;
+    font-style: normal;
+  }
+
+  /* — El bucle ————————————————————————————————————————————————————————————— */
+
+  .filas .filas-bucle {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    min-block-size: 24px;
+  }
+
+  .filas-bucle > span {
+    margin-inline-end: 0.25rem;
+    color: var(--tinta-secundaria);
+  }
+
+  .filas-bucle > b {
+    box-sizing: border-box;
+    min-inline-size: 1.9em;
+    padding: 0.1em 0.3em;
+    border: 1px solid transparent;
+    border-block-end-color: var(--linea-firme);
+    font-weight: normal;
+    text-align: center;
+    color: var(--tinta-secundaria);
+  }
+
+  .filas-bucle > b[data-cuando='ahora'] {
+    border-color: var(--tinta);
+    color: var(--tinta);
+    font-weight: var(--peso-fuerte);
+  }
+
+  .filas-bucle > b[data-cuando='hecha'] {
+    color: var(--tinta);
+  }
+
+  .filas-bucle > b[data-en-vano] {
+    text-decoration: line-through;
+  }
+
+  /* — Los hilos ———————————————————————————————————————————————————————————— */
+
+  .filas-hilos {
+    display: grid;
+    gap: var(--hueco);
+  }
+
+  .filas-subgrupo {
+    display: grid;
+    grid-template-columns: repeat(var(--por-fila), minmax(0, 1fr));
+    gap: 1px;
+    padding: 1px;
+    border: 1.5px solid var(--tinta-secundaria);
+  }
+
+  .filas[data-ancho='4'] .filas-hilos {
+    grid-template-columns: repeat(calc(var(--por-fila) / 4), minmax(0, 1fr));
+  }
+
+  .filas[data-ancho='4'] .filas-subgrupo {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .filas-hilo {
+    display: grid;
+    place-items: center;
+    min-inline-size: 0;
+    block-size: var(--casilla);
+    background: var(--papel-hundido);
+    color: var(--tinta-secundaria);
+    font-family: var(--letra-codigo);
+    font-size: max(11px, 1em);
+  }
+
+  /* El número de este hilo lo lleva ya el primero de su subgrupo. */
+  .filas-hilo[data-recogido] {
+    background: var(--acento-suave);
+    color: var(--tinta);
+  }
+
+  .filas-hilo[data-llega] {
+    background: color-mix(in oklab, var(--acento-suave) calc(var(--parte) * 100%), var(--papel-hundido));
+  }
+
+  .filas-hilo[data-primero] {
+    background: var(--papel);
+    box-shadow: inset 0 0 0 2px var(--acento);
+    font-weight: var(--peso-fuerte);
+  }
+
+  .filas-hilo[data-sin-respuesta] {
+    outline: 1px dashed var(--tinta-secundaria);
+    outline-offset: -3px;
+  }
+
+  .filas-hilo[data-perdido] {
+    background: repeating-linear-gradient(135deg, var(--linea) 0 1px, var(--papel) 1px 5px);
+  }
+
+  .filas-hilo[data-perdido] > span {
+    padding-inline: 1px;
+    background: var(--papel);
+  }
+
+  /* — El total ————————————————————————————————————————————————————————————— */
+
+  .filas-total {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.5rem;
+    min-block-size: 24px;
+  }
+
+  .filas-total > span {
+    color: var(--tinta-secundaria);
+  }
+
+  .filas-total > i {
+    --llena: calc(var(--hay) * var(--parte) * 100%);
+
+    block-size: 0.875em;
+    background: linear-gradient(to right, var(--acento) var(--llena), var(--papel-hundido) 0);
+    box-shadow: inset 0 -1px 0 var(--linea-firme);
+  }
+
+  .filas-total > b {
+    min-inline-size: 4.6em;
+    text-align: end;
+  }
+
+  @container filas (min-width: 27.5rem) {
+    .filas-hoja {
+      --por-fila: 16;
+      --filas: 4;
+    }
+
+    .filas[data-ancho='8'] .filas-hilos {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .filas[data-ancho='8'] .filas-subgrupo {
+      grid-template-columns: repeat(8, minmax(0, 1fr));
+    }
+  }
+
+  /*
+   * Dos historias en un teléfono van cada una en su papel. Si las dos cupieran en una página, la tira se partiría, así
+   * que cada una ocupa algo más de media.
+   */
+  @container banco (max-width: 27.99rem) {
+    .banco__historias[data-dos] .filas:not([data-medio='papel']) {
+      min-block-size: min(calc(var(--caja-alto, 30rem) / 2 - 4rem), var(--n));
+    }
+  }
+}

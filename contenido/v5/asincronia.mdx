@@ -286,7 +286,7 @@ Una biblioteca que quiera servir a los dos mundos acaba escribiéndose dos veces
 
 <Desarrolla tema="hilos-virtuales" />
 
-La función del principio era buena. Lo que no servía era lo que costaba el hilo. En lugar de cambiar la función se puede abaratar el hilo, y es lo que hizo Java. Los puso a prueba en la versión 19 <F id="09-2022-jep-425-virtual-threads-preview" en="«Summary»" /> y son parte del lenguaje desde la 21.
+La función del principio era buena. Lo que no servía era lo que costaba el hilo. En lugar de cambiar la función se puede abaratar el hilo, y es lo que hizo Java. Los puso a prueba en la versión 19 <F id="09-2022-jep-425-virtual-threads-preview" en="«Summary»" /> y se quedaron en la 21.
 
 Un <Define id="hilo-virtual">hilo virtual</Define> es un hilo de Java que no está atado a uno del sistema. Tiene su propia pila, se puede parar en cualquier función, y mientras espera no ocupa ningún hilo del sistema. Este es el servidor de saludos, con uno por conexión:
 

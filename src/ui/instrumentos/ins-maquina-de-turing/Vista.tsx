@@ -56,11 +56,12 @@ function Maquina({ estado, pieza, medio }: Pick<Props, 'estado' | 'pieza' | 'med
                 data-casilla={casilla}
                 {...pieza(idDeCasilla(casilla))}
               >
-                <span className="turing__simbolo" data-valor>
-                  {simbolo === BLANCO ? '\u00a0' : simbolo}
-                </span>
+                {/* Primero el número, como en el nombre de la casilla. El espacio los separa al leerlos. */}
                 <span className="turing__numero" aria-hidden="true">
                   {casilla < 0 ? `−${-casilla}` : casilla}
+                </span>{' '}
+                <span className="turing__simbolo" data-valor>
+                  {simbolo === BLANCO ? '\u00a0' : simbolo}
                 </span>
                 {/* En papel la cinta se parte en renglones, y la cabeza va en el de su casilla. */}
                 {medio === 'papel' && casilla === cabeza && suya}

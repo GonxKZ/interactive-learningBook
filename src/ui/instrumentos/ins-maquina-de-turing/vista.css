@@ -21,6 +21,7 @@
 
   /* La ventana. Por los lados el papel se pierde de vista, pero sigue. */
   .turing .turing__maquina {
+    position: relative;
     margin: 0;
     overflow: auto hidden;
     padding: 0;
@@ -33,6 +34,13 @@
     position: relative;
     inline-size: calc(var(--hay) * var(--paso));
     padding-block-start: 2.125rem;
+    /* La casilla de la cabeza, en el centro. */
+    translate: calc(50cqi - (var(--debajo) + 0.5) * var(--paso));
+  }
+
+  /* Cuando el banco está en marcha la centra él, y entonces se puede correr con el dedo. */
+  .turing__maquina[data-se-corre] > .turing__rollo {
+    translate: none;
   }
 
   .turing__cinta {
@@ -99,7 +107,14 @@
     font: 0.6875rem / 1 var(--letra-codigo);
   }
 
-  /* Una fila se toca por cualquier sitio, aunque su nombre esté en una esquina. */
+  /* Una fila se toca por cualquier sitio, aunque su nombre esté en una esquina. Mide lo que la fila, para que al ir a
+     ella con el teclado se vea entera. */
+  .turing__entera {
+    display: grid;
+    place-content: center;
+    align-self: stretch;
+  }
+
   .turing__entera::after {
     content: '';
     position: absolute;
@@ -125,7 +140,7 @@
     inline-size: calc(var(--paso) * 1.24);
     /* La ventana empieza ya con la cabeza en el centro, antes de que haya nada que la mueva. */
     scroll-initial-target: nearest;
-    scroll-margin-inline: 50cqi;
+    scroll-snap-align: center;
     border: 1.5px solid var(--tinta);
     border-block-start-width: 0;
     border-radius: 0 0 0.25rem 0.25rem;
@@ -155,6 +170,7 @@
     inset-inline-start: 50%;
     display: grid;
     place-items: center;
+    box-sizing: border-box;
     min-inline-size: calc(var(--paso) * 1.24 + 3px);
     block-size: 1.875rem;
     padding-inline: 0.5rem;
@@ -226,7 +242,7 @@
     overflow: hidden auto;
     scrollbar-width: none;
     /* Bajo la cabecera, que se queda arriba. */
-    scroll-padding-block-start: max(1.5rem, 1.5em);
+    scroll-padding-block-start: max(1.625rem, 1.5em);
     font-size: clamp(11px, 7.6cqi, 1rem);
     background: var(--papel);
     box-shadow:
@@ -242,7 +258,7 @@
     grid-template-columns: subgrid;
     align-items: center;
     justify-items: center;
-    min-block-size: max(1.5rem, 1.5em);
+    min-block-size: max(1.625rem, 1.5em);
     padding-inline: 0.5em;
     border-block-end: 1px solid var(--linea);
   }
@@ -287,7 +303,7 @@
     }
 
     .turing__fila {
-      min-block-size: 1.5rem;
+      min-block-size: 1.625rem;
     }
 
     .turing .turing__tabla[data-doble] {
@@ -327,6 +343,7 @@
   }
 
   [data-medio='papel'] > .turing__rollo {
+    translate: none;
     inline-size: auto;
     padding-block-start: 0;
   }

@@ -132,7 +132,7 @@ function Guion({ estado, pieza, medio }: Trozos & Pick<Props, 'medio'>) {
       </p>
       <div className="enlazado-lineas banco__desliza" ref={caja}>
         {lineas.map(({ texto, creaNombre, nombre, activa, falla }, i) =>
-          enPapel && !activa && !falla && nombre === null ? null : (
+          enPapel && !activa && !falla && !creaNombre ? null : (
             <div
               key={i}
               className="enlazado-linea"

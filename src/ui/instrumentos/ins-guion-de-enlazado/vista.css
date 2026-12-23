@@ -37,8 +37,17 @@
     scroll-padding-block-start: calc(3 * var(--r) + var(--alto-del-guion) + 10px);
   }
 
+  /* En papel no se desliza nada: del guion salen solo las líneas que cuentan, y enteras. */
+  .enlazado[data-en-papel] {
+    --alto-del-guion: auto;
+  }
+
   .enlazado[data-en-papel] .enlazado-lamina {
     max-block-size: none;
+  }
+
+  .enlazado[data-en-papel] .enlazado-guion {
+    contain: none;
   }
 
   /* — El ordenador ——————————————————————————————————————————————————————— */

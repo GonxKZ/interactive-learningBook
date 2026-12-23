@@ -39,8 +39,8 @@ describe('lo que se mueve en cada paso', () => {
     ]);
     // La tabla de paredes mide ocho bytes, así que la primera partícula sale de ella y las demás van corridas.
     const corrida = alLlegar('copiada', { programa: 'con-paredes', guion: TRAS_LAS_INSTRUCCIONES });
-    expect(corrida[0]).toMatch(/^trozo\/caja-con-paredes-o\/rodata → caja\/0: /u);
-    expect(corrida.slice(1)).toEqual([
+    expect(corrida).toEqual([
+      'trozo/caja-con-paredes-o/rodata → caja/0: 0 +9',
       'trozo/caja-con-paredes-o/data → caja/1: 0 →',
       'trozo/caja-con-paredes-o/data → caja/2: 3 ←',
       'trozo/caja-con-paredes-o/data → caja/3: 7 →',

@@ -27,9 +27,12 @@ export function piezaEn(estado: Estado, direccion: number): IdPieza | null {
   return trozo?.id ?? seccionEn(estado, direccion)?.id ?? memoriaDe(direccion);
 }
 
-/** «3 ←»: la casilla y hacia dónde va. */
-export const escribirParticula = ({ x, v }: Particula): string =>
-  x === null || v === null ? 'ruido' : `${x} ${v < 0 ? '←' : '→'}`;
+/** «3 ←»: la casilla y hacia dónde va. Un sentido que no es 1 ni −1 no es de una partícula, y se dice cuánto vale. */
+export const escribirParticula = ({ x, v }: Particula): string => {
+  if (x === null || v === null) return 'ruido';
+  if (v === 1) return `${x} →`;
+  return v === -1 ? `${x} ←` : `${x} ${v < 0 ? '−' : '+'}${Math.abs(v)}`;
+};
 
 /** Uno detrás de otro, montados a medias: se ve que van en orden sin que el paso se haga eterno. */
 const tramo = (cual: number, cuantos: number): readonly [number, number] => {

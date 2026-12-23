@@ -70,7 +70,8 @@ test('el arranque copia la caja, y si la busca donde no es, copia otra cosa', as
   const caja = (cual: number): Promise<string[]> =>
     mesa.locator('.banco__historia').nth(cual).locator('.enlazado-caja [data-valor]').allTextContents();
   await expect.poll(() => caja(1)).toEqual(['0 →', '3 ←', '7 →', '9 ←']);
-  expect((await caja(0)).slice(1)).toEqual(['0 →', '3 ←', '7 →']);
+  // Ha copiado antes la tabla `paredes`, que son un 0 y un 9, y la última partícula se ha quedado fuera.
+  expect(await caja(0)).toEqual(['0 +9', '0 →', '3 ←', '7 →']);
 });
 
 test('en un teléfono, lo que acaba de cambiar queda a la vista', async ({ page }) => {

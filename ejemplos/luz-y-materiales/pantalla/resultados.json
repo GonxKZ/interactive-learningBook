@@ -1,0 +1,53 @@
+{
+  "id": "luz-y-materiales/pantalla",
+  "huella": "214e5722f7e0c292facbec27a89d0a1e815e353ad2b0d42bf17830fc1d8086bb",
+  "huellas": {
+    "manifiesto": "7cbe7a203921d6a42bb2fcb65a0d49875489688b5a136f33b75b95871adf3db4",
+    "archivos": [
+      {
+        "nombre": "srgb.hpp",
+        "huella": "e9640a29729456a656ef2468d02b2b3f127b2d2d5934efa9a4b4c48187144424"
+      },
+      {
+        "nombre": "gamma.cpp",
+        "huella": "df5b1a1520d3b54688c56ef26ea098ca6f0ed717d582fff1a7b9e0240e486b1e"
+      },
+      {
+        "nombre": "exposicion.cpp",
+        "huella": "1044630586218e1a421e89f83a16ba173c5ffb09002100cabf19b05173c3e828"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T15:37:50.212Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "mitad",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror gamma.cpp -o gamma && ./gamma",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "la mitad de la luz del blanco es el 188\nel 128 es un 21.6 % de la luz del blanco\n\nmedio píxel rojo y medio verde\n  haciendo la media de los números  (128, 128, 0)\n  haciendo la media de la luz       (188, 188, 0)\n\ndos lámparas iguales sobre un gris de 100\n  sumando los números  200\n  sumando la luz       138\n",
+      "errores": ""
+    },
+    {
+      "id": "numeros",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror gamma.cpp -o gamma && ./gamma numeros",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "números de 0 a 255 que quedan por debajo de cada luz\n         luz     en sRGB   sin tocar\n       0.1 %           4           1\n       1.0 %          26           3\n      10.0 %          90          26\n      50.0 %         188         128\n     100.0 %         256         256\n\nuna luz del 2 %\n  con la curva de sRGB       39\n  con la potencia de 1/2,2   43\n",
+      "errores": ""
+    },
+    {
+      "id": "exposicion",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror exposicion.cpp -o exposicion && ./exposicion",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                                    cd/m²      dentro      fuera      media\n                                                 EV 6      EV 15    EV 11.3\ndebajo de la mesa                     0.6     22   22      0    0      1    1\nla pared                             23.9    151  134      2    2     22   22\nun libro, al lado de la lámpara     254.6    255  227     19   19     82   79\nla calle, a la sombra              1228.7    255  248     49   49    171  147\nla calle, al sol                   7002.8    255  254    117  108    255  218\nuna pared blanca al sol           28011.3    255  255    220  173    255  244\n\nen cada pareja, cortando en el blanco y con la curva\n",
+      "errores": ""
+    }
+  ]
+}

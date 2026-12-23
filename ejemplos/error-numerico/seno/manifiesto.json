@@ -1,0 +1,32 @@
+{
+  "id": "error-numerico/seno",
+  "titulo": "Un seno con dos resultados",
+  "archivos": [
+    "seno.c"
+  ],
+  "pasos": [
+    {
+      "id": "biblioteca",
+      "titulo": "Sin optimizar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 seno.c -o seno -lm && ./seno",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "0.62286614728624845"
+        }
+      }
+    },
+    {
+      "id": "compilador",
+      "titulo": "Con -O2",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 seno.c -o seno -lm && ./seno",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "0.62286614728624856"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

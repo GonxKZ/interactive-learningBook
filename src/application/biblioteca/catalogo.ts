@@ -6,7 +6,8 @@
  * aquí la copia suma al original su carpeta, sus temas y sus rutas, y todo lo que solo admite un valor
  * (título, año, tipo, nivel, acceso, licencia) lo pone el original.
  *
- * Los documentos de origen, el material de partida del proyecto, no se publican: no salen ni cuentan.
+ * Los documentos de origen, el material de partida del proyecto, no se publican: no salen ni cuentan. Las obras
+ * añadidas tampoco están aquí, porque no son de la biblioteca (`obrasAnadidas`, en `paginas.ts`).
  *
  * Las obras se guardan en orden de lectura: carpeta a carpeta, en el orden en que se apoyan unas en
  * otras, y dentro de cada carpeta como dice `ordenDeLectura`. Así una obra es un número, su posición.
@@ -119,8 +120,14 @@ export function sePublica(recurso: Pick<Recurso, 'acceso'>): boolean {
   return recurso.acceso !== 'documento-de-origen';
 }
 
+/** Si una obra es de la biblioteca descargada. Las añadidas se citan, pero no se cuentan con ella. */
+export function esDeLaBiblioteca(recurso: Pick<Recurso, 'anadida'>): boolean {
+  return recurso.anadida === undefined;
+}
+
 export function compactar(biblioteca: Pick<Biblioteca, 'recursos' | 'hipergrafo'>): CatalogoCompacto {
-  const { recursos, hipergrafo } = biblioteca;
+  const { hipergrafo } = biblioteca;
+  const recursos = new Map([...biblioteca.recursos].filter(([, recurso]) => esDeLaBiblioteca(recurso)));
 
   /**
    * El documento del que `id` es copia, siguiendo la cadena. Si no es copia de nada que exista, o la

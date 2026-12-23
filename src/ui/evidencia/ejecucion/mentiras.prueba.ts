@@ -247,6 +247,20 @@ describe('un bucle en una sola línea, con varias vueltas en un paso', () => {
     ],
     // No acaba nunca, pero siempre hace lo mismo.
     ['for (;;) x = v;', { x: 0, v: 3 }, { x: 3 }, { x: 'v' }],
+    [
+      'for (i = 0; i < 2; i++) x = (char)a == 3 ? (int)v : 9;',
+      { i: 7, x: 0, a: 3, v: 5 },
+      { i: 2, x: 5 },
+      { i: 'i', x: 'v' },
+    ],
+    [
+      'for (i = 0; i < 2; i++) x = sizeof(int) > 8 ? 5 : v;',
+      { i: 7, x: 0, v: 5 },
+      { i: 2, x: 5 },
+      { i: 'i', x: 'v' },
+    ],
+    // De lo que señala un puntero con el tipo cambiado no se sabe nada, pero el resto de la línea sí.
+    [String.raw`for (i = 0; i < 2; i++) printf("%p\n", (void *)&v);`, { i: 7, v: 5 }, { i: 2 }, { i: 'i' }],
   ])('%s', (codigo, antes, despues, origen) => {
     expect(pasar(codigo, antes, despues)).toEqual(origen);
   });
@@ -336,6 +350,28 @@ describe('lo que se lee antes y lo que se lee después', () => {
       entero('b', 1),
     ];
     expect(origenes('x = u - 1 < 0 ? a : b;', datos(0), datos(1))).toEqual({ x: 'b' });
+  });
+
+  it('contar en un `uint8_t` da la vuelta, también dentro de un bucle', () => {
+    const datos = (i: number, o: number) => [
+      entero('i', i),
+      dato('o', { tipo: 'uint8_t', bytes: 1, valor: `${o} ','` }),
+      entero('a', 250),
+    ];
+    const bucle = 'for (i = 0; i < 2; i++) o += a;';
+    expect(origenes(bucle, datos(5, 4), datos(2, 248))).toEqual({ i: 'i', o: 'o a' });
+    expect(origenes('o = a + 10;', datos(5, 7), datos(5, 4))).toEqual({ o: "a '10'" });
+  });
+
+  it('un campo de bits guarda solo los suyos', () => {
+    const datos = (bajo: number) => [
+      dato('bajo', { tipo: 'unsigned int : 3', bytes: 1, valor: String(bajo) }),
+      entero('i', 0),
+      entero('a', 9),
+      entero('b', 1),
+    ];
+    expect(origenes('if (i == 0) bajo = a; else bajo = b;', datos(0), datos(1))).toEqual({ bajo: 'linea' });
+    expect(origenes('while (i == 0) { bajo = a; break; }', datos(0), datos(1))).toEqual({ bajo: 'a' });
   });
 
   it('un número que no cabe se recorta al guardarlo, así que no se descarta', () => {

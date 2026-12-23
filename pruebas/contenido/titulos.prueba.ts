@@ -1,4 +1,4 @@
-/** Un enlace que llama a un capítulo por un título que no es el suyo es un consejo, no un hilo suelto. */
+/** Un enlace que llama a un capítulo por un título que no es el suyo es un hilo suelto. */
 import { cp, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -19,13 +19,12 @@ beforeEach(async () => {
 });
 afterEach(() => rm(raiz, { recursive: true, force: true }));
 
-/** Lo que se aconseja al añadir unas líneas al final del capítulo. */
-async function consejos(...lineas: readonly string[]): Promise<readonly string[]> {
+/** Los hilos sueltos que aparecen al añadir unas líneas al final del capítulo. */
+async function sueltos(...lineas: readonly string[]): Promise<readonly string[]> {
   const original = await readFile(join(LIMPIO, CAPITULO), 'utf8');
   await writeFile(join(raiz, CAPITULO), `${original}\n${lineas.join('\n\n')}\n`);
   const { hallazgos } = revisarContenido(await leerContenido(biblioteca, { raiz }), biblioteca);
-  expect(hallazgos.filter(({ clase }) => clase === 'error')).toEqual([]);
-  return hallazgos.filter(({ clase }) => clase === 'repasar').map(({ que, arreglo }) => `${que}. ${arreglo}`);
+  return hallazgos.filter(({ clase }) => clase === 'error').map(({ que, arreglo }) => `${que}. ${arreglo}`);
 }
 
 const VIEJO = '<C id="memoria">La casa de los datos</C>';
@@ -40,7 +39,7 @@ test.each([
   ['en una lista', `- Para saber más, ${VIEJO}.`],
   ['en una tabla', `| Uno | Dos |\n|---|---|\n| Mira ${VIEJO} | nada |`],
 ])('avisa %s', async (_, texto) => {
-  expect(await consejos(texto)).toEqual([AVISO]);
+  expect(await sueltos(texto)).toEqual([AVISO]);
 });
 
 test.each([
@@ -50,15 +49,15 @@ test.each([
   ['en el párrafo siguiente', `Hay más y sigue\n\n${VIEJO} lo cuenta.`],
   ['en otra casilla', `| Uno | Dos |\n|---|---|\n| nada | ${VIEJO} |`],
 ])('no avisa %s, donde la mayúscula no dice nada', async (_, texto) => {
-  expect(await consejos(texto)).toEqual([]);
+  expect(await sueltos(texto)).toEqual([]);
 });
 
 test('no avisa con el título del capítulo ni con el de uno de sus apartados', async () => {
-  expect(await consejos('Se cuenta en <C id="memoria">Dónde viven los datos</C>.')).toEqual([]);
-  expect(await consejos('Se cuenta en <C id="memoria">Bytes con dirección</C>.')).toEqual([]);
+  expect(await sueltos('Se cuenta en <C id="memoria">Dónde viven los datos</C>.')).toEqual([]);
+  expect(await sueltos('Se cuenta en <C id="memoria">Bytes con dirección</C>.')).toEqual([]);
 });
 
 test('no avisa con un nombre propio, y sí con una palabra que solo está en el plan', async () => {
-  expect(await consejos('Se cuenta en <C id="memoria">Meltdown</C>.')).toEqual([]);
-  expect(await consejos('Se cuenta en <C id="memoria">Distinguir</C>.')).toHaveLength(1);
+  expect(await sueltos('Se cuenta en <C id="memoria">Meltdown</C>.')).toEqual([]);
+  expect(await sueltos('Se cuenta en <C id="memoria">Distinguir</C>.')).toHaveLength(1);
 });

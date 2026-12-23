@@ -7,7 +7,7 @@
  * Las dos tablas son iguales y están en espejo, con el marco del lado de dentro, para que ningún hilo cruce por
  * delante de lo que hay que leer. Lo que está atado por un hilo no se aparta; se aparta lo que lo tapa.
  */
-import { suRecorrido } from '#dominio/montaje/contrato.ts';
+import { pasosDe, suNumero, suRecorrido } from '#dominio/montaje/contrato.ts';
 import type { EstadoDelPaso } from '#dominio/montaje/contrato.ts';
 import type { Impreso, Montaje, Pose, Solido, V3 } from '#dominio/montaje/montaje.ts';
 import lamina from './lamina.ts';
@@ -25,7 +25,7 @@ export const REPOSO: Estado = { recorrido: 'el-padre-lee-x', paso: null };
 /** Cada paso de los recorridos de la lámina, contado desde 0. */
 export const estadoDelPaso = ((recorrido, paso) => ({
   recorrido: suRecorrido(RECORRIDOS, recorrido),
-  paso,
+  paso: suNumero(pasosDe(lamina, recorrido), paso),
 })) satisfies EstadoDelPaso<Estado>;
 
 type Quien = 'padre' | 'hijo';

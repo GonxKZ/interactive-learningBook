@@ -331,11 +331,11 @@ const ESPERAS: Readonly<Record<Espera, string>> = {
 };
 
 const LO_QUE_QUEDA: Readonly<Record<Nota, string>> = {
-  antigua: 'la de antes',
-  nueva: 'la nueva',
-  'con-la-carta': 'la carta',
-  'con-ceros': 'ceros',
-  ilegible: 'no se abre',
+  antigua: 'como estaba',
+  nueva: 'nueva',
+  'con-la-carta': 'con la carta',
+  'con-ceros': 'con ceros',
+  ilegible: 'sin poder abrirse',
 };
 
 const VEREDICTOS = {
@@ -470,6 +470,7 @@ function Cola({
         <Papeletas estado={estado} pieza={pieza} actuar={actuar} />
         {medio === 'papel' ? (
           <>
+            <span className="luz__rotulo luz__rotulo--cortes">Cortando aquí, la nota queda</span>
             <SiSeCorta estado={estado} />
             <div className="luz__corte">{marcas}</div>
           </>

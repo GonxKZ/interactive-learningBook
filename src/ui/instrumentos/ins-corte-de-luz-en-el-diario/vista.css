@@ -256,6 +256,7 @@
   /* — La placa: lo que aguanta sin corriente ————————————————————————————————— */
 
   .luz__placa {
+    position: relative;
     display: grid;
     row-gap: 2px;
     grid-template-columns: minmax(0, 1fr) 0.75rem;
@@ -402,10 +403,12 @@
   /* — Lo que une un bloque con otro, en el margen ————————————————————————————— */
 
   .luz :is(.luz__puente, .luz__hilo) {
+    /* Fuera del reparto: si no, en papel empujaría a los renglones por los que pasa. */
+    position: absolute;
+    inset: 0;
     grid-column: 2;
     inline-size: 100%;
     block-size: 100%;
-    min-block-size: 0;
     overflow: visible;
     pointer-events: none;
   }
@@ -530,7 +533,19 @@
 
   /* Al lado de cada corte va lo que se encontraría quien encendiera después, y para leerlo hace falta sitio. */
   .luz[data-papel] {
+    --titulo: 2.5rem;
     --renglon: 2.125rem;
+  }
+
+  .luz[data-papel] .luz__placa {
+    --titulo: 1.25rem;
+  }
+
+  .luz__rotulo--cortes {
+    grid-row: 1;
+    grid-column: dice;
+    text-align: end;
+    white-space: normal;
   }
 
   .luz[data-papel] .luz__lamina {
@@ -549,7 +564,7 @@
   }
 
   .luz[data-papel] .luz__cola {
-    grid-template-columns: [dice] minmax(0, 1fr) [corte] 2.25rem [papel] minmax(0, 5.5rem);
+    grid-template-columns: [dice] minmax(0, 1fr) [corte] 2.25rem [papel] 6.5rem;
   }
 
   .luz__si-se-corta {
@@ -619,6 +634,10 @@
     .luz__revision {
       padding: 0.25rem 0.5rem;
     }
+
+    .luz[data-papel] .luz__disco {
+      grid-template: auto / 17.5rem minmax(0, 1fr);
+    }
   }
 
   @container vista (min-width: 36rem) {
@@ -648,11 +667,13 @@
     }
 
     .luz[data-papel] {
+      --titulo: 1.75rem;
+
       font-size: 0.75rem;
     }
 
     .luz[data-papel] .luz__disco {
-      grid-template: auto / minmax(0, 1.4fr) minmax(0, 1fr);
+      grid-template-columns: 20rem minmax(0, 1fr);
     }
 
     .luz[data-papel] .luz__cola {

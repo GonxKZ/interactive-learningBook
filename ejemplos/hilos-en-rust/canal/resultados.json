@@ -1,28 +1,28 @@
 {
   "id": "hilos-en-rust/canal",
-  "huella": "64705bbf29fe7b4565bd73fc0375e6dc944e85848034adb096f3aa3353f7058a",
+  "huella": "19559b61b08d2f94b59e7e7e894d1a67cbc626be748e2734eb3a99f1bbd98aa8",
   "huellas": {
     "manifiesto": "acab3aacc83eef3c5687e8846ce5618e34522267f570b6b44c0d1573dbf8bf2f",
     "archivos": [
       {
         "nombre": "canal.rs",
-        "huella": "8b51e99fbb7154a828f983e2337a0ab693f202ee0f7f94342531b40f19a1f0da"
+        "huella": "5ed72e217bc3934b09bb0af8cb370beaee967c42d285e665852199475830dc6b"
       },
       {
         "nombre": "sin-promesa.rs",
-        "huella": "c724d0a8e66626f32ff6c004e33151fa137f6b322e28c5f81faaee7169e2d2b7"
+        "huella": "fd9ebe1664fafc061b93d70b0f47daacf650f4f5d82342094473443274270455"
       },
       {
         "nombre": "dos-veces.rs",
-        "huella": "2d01c5f25fd57c00882d24752455288748c608cb281e0daab3dedc9275389f38"
+        "huella": "2ba270f67e5c8d51de5951a7832d5db1a106c763117c6ad34dbf206092f2d422"
       },
       {
         "nombre": "con-rc.rs",
-        "huella": "2c528de5cfbe020765c2c18b08d8933a51a828f9f584d110699d806b30bf964e"
+        "huella": "b0df365d86326d7efedf972ca30d05cda315ae2446bab654a18d8c9028c5bca6"
       }
     ]
   },
-  "ejecutado": "2026-12-23T08:27:15.676Z",
+  "ejecutado": "2026-12-23T08:34:38.857Z",
   "herramientas": {
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
     "linux": "Linux 7.0.0-48-generic",

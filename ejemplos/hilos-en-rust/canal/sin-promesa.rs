@@ -36,7 +36,7 @@ impl<T> Receptor<T> {
         while !self.0.listo.load(Ordering::Acquire) {
             thread::yield_now();
         }
-        // SAFETY: el mensaje está entero, quien lo envió ya no lo toca y hay un solo receptor.
+        // SAFETY: el mensaje está entero, o no lo hay. El emisor ya no lo toca y hay un solo receptor.
         unsafe { (*self.0.mensaje.get()).take() }
     }
 }

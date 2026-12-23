@@ -18,7 +18,10 @@ const REALES = [
 
 describe.each(REALES)('%s', (id) => {
   it('conserva el código y cada línea de cada capa', async () => {
-    const [entera, preparada] = await Promise.all([evidencia.rayosX(id), prepararRadiografia(evidencia, { id })]);
+    const [entera, preparada] = await Promise.all([
+      evidencia.rayosX(id),
+      prepararRadiografia(evidencia, { id }),
+    ]);
     const fuente = entera.capas.find(({ profundidad }) => profundidad === 'fuente');
     expect(preparada.codigo.map(({ trozos }) => trozos.map(({ texto }) => texto).join(''))).toEqual(
       fuente?.lineas.map(({ texto }) => texto),

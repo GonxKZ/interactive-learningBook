@@ -39,11 +39,7 @@ export function decirCapa(encendidas: number, todas: number, capas: number): str
 const [AL_EMPEZAR, AL_TOCAR, LETRA_DE_CODIGO] = [90, 74, 1.2];
 
 /** Los renglones que llega a ocupar la frase del pie: su sitio está desde el principio, y al tocar nada se mueve. */
-export function renglonesDeFrase(
-  trozos: readonly string[],
-  inicial: number,
-  porRenglon: number,
-): number {
+export function renglonesDeFrase(trozos: readonly string[], inicial: number, porRenglon: number): number {
   const ocupa = (fijas: number, letras: number): number =>
     Math.ceil((fijas + letras * LETRA_DE_CODIGO) / porRenglon);
   return Math.max(

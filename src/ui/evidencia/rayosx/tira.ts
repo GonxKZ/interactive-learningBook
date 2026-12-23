@@ -34,9 +34,7 @@ export interface CapaTendida {
 }
 
 /** Tiende el hilo por las capas, de arriba abajo: por los renglones que enciende cada una, hasta el último. */
-export function tender(
-  capas: readonly { readonly encendidos: number }[],
-): readonly CapaTendida[] {
+export function tender(capas: readonly { readonly encendidos: number }[]): readonly CapaTendida[] {
   const ultima = capas.findLastIndex(({ encendidos }) => encendidos > 0);
   let orden = 0;
   return capas.map(({ encendidos }, capa) => ({
@@ -72,7 +70,9 @@ export function elegirInicial(
   });
   let mejor = 0;
   for (const [simbolo, suyos] of puntos.entries()) {
-    const diferencia = suyos.map((punto, i) => punto - (puntos[mejor]?.[i] ?? 0)).find((resta) => resta !== 0);
+    const diferencia = suyos
+      .map((punto, i) => punto - (puntos[mejor]?.[i] ?? 0))
+      .find((resta) => resta !== 0);
     if ((diferencia ?? 0) > 0) mejor = simbolo;
   }
   return mejor;
@@ -115,7 +115,9 @@ export function topeQueCabe(
     const pies = cortes.filter(({ lugares }) => lugares.length === 0).length;
     return renglonesDe(suyas) + pies + capas.length * (HUECO_MINIMO / 1.5);
   };
-  return Array.from({ length: TOPE }, (_, i) => TOPE - i).find((tope) => ocupa(tope) <= RENGLONES_MAXIMOS) ?? 1;
+  return (
+    Array.from({ length: TOPE }, (_, i) => TOPE - i).find((tope) => ocupa(tope) <= RENGLONES_MAXIMOS) ?? 1
+  );
 }
 
 /** El hueco entre dos hojas, en rem. Con pocas líneas se separan más y la figura no se queda coja. */

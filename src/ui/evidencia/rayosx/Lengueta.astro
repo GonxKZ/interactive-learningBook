@@ -9,4 +9,5 @@ interface Props {
 const { capa } = Astro.props;
 const nombre = NOMBRES[capa.profundidad];
 ---
+
 <b>{nombre.charAt(0).toUpperCase() + nombre.slice(1)}</b> <span>{capa.variante}</span>

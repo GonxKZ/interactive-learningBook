@@ -46,45 +46,77 @@ const hueco = huecoEntre(
 {conEvidencia && <style is:inline set:html={hojaDeEvidencia} />}
 {conHoja && <style is:inline set:html={hojaDeRayosX} />}
 <es-rayosx>
-  <figure class="rayosx" id={ancla} data-rayosx={nombre} data-inicial={inicial} data-tope={tope} aria-label={`${archivo}, capa por capa`}>
+  <figure
+    class="rayosx"
+    id={ancla}
+    data-rayosx={nombre}
+    data-inicial={inicial}
+    data-tope={tope}
+    aria-label={`${archivo}, capa por capa`}
+  >
     <div class="rx-mesa" style={`--hueco:${hueco}rem;--minimo:${RENGLONES_MINIMOS};--pisos:${capas.length}`}>
       <div class="rx-plano">
         <section class="rx-fuente" data-digitos={digitos}>
-          <p class="rx-lengueta"><b>El código</b> <span>{archivo}</span></p>
+          <p class="rx-lengueta">
+            <b>El código</b> <span>{archivo}</span>
+          </p>
           <div class="rx-codigo">
             {codigo.map(({ numero, trozos, sangria, nota }, lugar) => (
-              <div class="rx-linea" data-hilo={lugar < nace ? undefined : lugar === nace ? 'nace' : 'pasa'} style={`--sangria:${sangria};--orden:${Math.max(0, (lugar - nace) / veces).toFixed(3)};--veces:${veces}`}>
+              <div
+                class="rx-linea"
+                data-hilo={lugar < nace ? undefined : lugar === nace ? 'nace' : 'pasa'}
+                style={`--sangria:${sangria};--orden:${Math.max(0, (lugar - nace) / veces).toFixed(3)};--veces:${veces}`}
+              >
                 <code class="rx-texto" data-n={numero} set:html={codigoHtml(trozos, simbolos, inicial)} />
-                {nota !== null && <p class="rx-nota"><Marcado texto={nota} /></p>}
+                {nota !== null && (
+                  <p class="rx-nota">
+                    <Marcado texto={nota} />
+                  </p>
+                )}
               </div>
             ))}
           </div>
         </section>
         <div class="rx-fondo">
-        <div class="rx-tiras">
-          {capas.map((capa, i) => {
-            const tendida = tendidas[i];
-            return (
-              <section class="rx-tira" data-capa={i} data-clase={capa.procedencia.clase} style={`--piso:${i + 1};--puente:${tendida?.puente ?? 0}`}>
-                <p class="rx-lengueta" data-hilo={tendida?.lengueta.hilo} style={`--orden:${tendida?.lengueta.orden ?? 0}`}>
-                  <Lengueta capa={capa} />
-                  {(cortes[i]?.quedan ?? 0) > 0 && <span class="rx-parte">{yMas(cortes[i]?.quedan ?? 0)}</span>}
-                </p>
-                {cortes[i]?.lugares.map((lugar, j) => {
-                  const linea = capa.lineas[lugar];
-                  return linea === undefined ? null : (
-                    <Renglon linea={linea} explicada={capa.procedencia.clase === 'explicada'} hilo={tendida?.renglones[j]} />
-                  );
-                })}
-                {tendida !== undefined && tendida.pie !== null && (
-                  <p class="rx-mas" data-hilo={tendida.pie.hilo} style={`--orden:${tendida.pie.orden}`}>
-                    De aquí no sale ninguna línea.
+          <div class="rx-tiras">
+            {capas.map((capa, i) => {
+              const tendida = tendidas[i];
+              return (
+                <section
+                  class="rx-tira"
+                  data-capa={i}
+                  data-clase={capa.procedencia.clase}
+                  style={`--piso:${i + 1};--puente:${tendida?.puente ?? 0}`}
+                >
+                  <p
+                    class="rx-lengueta"
+                    data-hilo={tendida?.lengueta.hilo}
+                    style={`--orden:${tendida?.lengueta.orden ?? 0}`}
+                  >
+                    <Lengueta capa={capa} />
+                    {(cortes[i]?.quedan ?? 0) > 0 && (
+                      <span class="rx-parte">{yMas(cortes[i]?.quedan ?? 0)}</span>
+                    )}
                   </p>
-                )}
-              </section>
-            );
-          })}
-        </div>
+                  {cortes[i]?.lugares.map((lugar, j) => {
+                    const linea = capa.lineas[lugar];
+                    return linea === undefined ? null : (
+                      <Renglon
+                        linea={linea}
+                        explicada={capa.procedencia.clase === 'explicada'}
+                        hilo={tendida?.renglones[j]}
+                      />
+                    );
+                  })}
+                  {tendida !== undefined && tendida.pie !== null && (
+                    <p class="rx-mas" data-hilo={tendida.pie.hilo} style={`--orden:${tendida.pie.orden}`}>
+                      De aquí no sale ninguna línea.
+                    </p>
+                  )}
+                </section>
+              );
+            })}
+          </div>
         </div>
       </div>
     </div>
@@ -101,22 +133,51 @@ const hueco = huecoEntre(
         )}
       </p>
       <div class="rx-seguir">
-        <button type="button" class="rx-cita" data-sube hidden>sube</button>
+        <button type="button" class="rx-cita" data-sube hidden>
+          sube
+        </button>
         <div class="rx-tiro">
-          <input type="range" class="rx-tirador" min="0" max={capas.length} step="1" value="0" aria-label="A qué profundidad miras" aria-valuetext="Todas las capas, cortadas por ese trozo" data-tirador disabled />
+          <input
+            type="range"
+            class="rx-tirador"
+            min="0"
+            max={capas.length}
+            step="1"
+            value="0"
+            aria-label="A qué profundidad miras"
+            aria-valuetext="Todas las capas, cortadas por ese trozo"
+            data-tirador
+            disabled
+          />
         </div>
-        <button type="button" class="rx-cita" data-baja hidden>baja</button>
+        <button type="button" class="rx-cita" data-baja hidden>
+          baja
+        </button>
       </div>
     </figcaption>
     <div class="rx-capas">
       {capas.map((capa, i) => (
-        <details class="rx-capa" data-capa={i} data-clase={capa.procedencia.clase} data-nombre={NOMBRES[capa.profundidad]} data-variante={capa.variante}>
-          <summary><Lengueta capa={capa} /></summary>
+        <details
+          class="rx-capa"
+          data-capa={i}
+          data-clase={capa.procedencia.clase}
+          data-nombre={NOMBRES[capa.profundidad]}
+          data-variante={capa.variante}
+        >
+          <summary>
+            <Lengueta capa={capa} />
+          </summary>
           <p class="rx-procedencia">
             {capa.procedencia.clase === 'generada' ? (
               <code set:html={ordenHtml(capa.procedencia.orden)} />
             ) : (
-              <><span title={FICHAS_EPISTEMICAS[capa.procedencia.categoria].significa}>{FICHAS_EPISTEMICAS[capa.procedencia.categoria].etiqueta}</span>. {capa.procedencia.cita.lugar}<F id={capa.procedencia.cita.recurso} en={capa.procedencia.cita.lugar} /></>
+              <>
+                <span title={FICHAS_EPISTEMICAS[capa.procedencia.categoria].significa}>
+                  {FICHAS_EPISTEMICAS[capa.procedencia.categoria].etiqueta}
+                </span>
+                . {capa.procedencia.cita.lugar}
+                <F id={capa.procedencia.cita.recurso} en={capa.procedencia.cita.lugar} />
+              </>
             )}
           </p>
           <div class="rx-lineas">

@@ -116,7 +116,9 @@
     position: relative;
     min-width: 0;
     padding-block: var(--encima, 0.3rem) var(--debajo, 0.45rem);
-    transform: translateZ(calc(var(--levanta, 0) * (var(--pisos) / 2 - var(--piso, 0)) * var(--escalon, 0) * 1px));
+    transform: translateZ(
+      calc(var(--levanta, 0) * (var(--pisos) / 2 - var(--piso, 0)) * var(--escalon, 0) * 1px)
+    );
     transform-style: preserve-3d;
   }
   .rx-lengueta {

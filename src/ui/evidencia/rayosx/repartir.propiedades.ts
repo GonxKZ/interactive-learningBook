@@ -43,18 +43,19 @@ test.prop([linea])('cada letra lleva el trozo más corto de los que la contienen
   }
 });
 
-test.prop([
-  fc.array(fc.record({ encendidos: fc.nat({ max: 7 }) }), { maxLength: 8 }),
-])('el hilo acaba una sola vez, y detrás de su final no hay nada encendido', (capas) => {
-  const renglones = tender(capas).flatMap((capa) => [
-    capa.lengueta,
-    ...capa.renglones,
-    ...(capa.pie === null ? [] : [capa.pie]),
-  ]);
-  const hilos = renglones.map(({ hilo }) => hilo);
-  const alguna = capas.some(({ encendidos }) => encendidos > 0);
-  expect(hilos.filter((hilo) => hilo === 'acaba')).toHaveLength(alguna ? 1 : 0);
-  expect(new Set(hilos.slice(hilos.indexOf('acaba') + 1))).toEqual(
-    new Set(hilos.slice(hilos.indexOf('acaba') + 1).map(() => 'nada')),
-  );
-});
+test.prop([fc.array(fc.record({ encendidos: fc.nat({ max: 7 }) }), { maxLength: 8 })])(
+  'el hilo acaba una sola vez, y detrás de su final no hay nada encendido',
+  (capas) => {
+    const renglones = tender(capas).flatMap((capa) => [
+      capa.lengueta,
+      ...capa.renglones,
+      ...(capa.pie === null ? [] : [capa.pie]),
+    ]);
+    const hilos = renglones.map(({ hilo }) => hilo);
+    const alguna = capas.some(({ encendidos }) => encendidos > 0);
+    expect(hilos.filter((hilo) => hilo === 'acaba')).toHaveLength(alguna ? 1 : 0);
+    expect(new Set(hilos.slice(hilos.indexOf('acaba') + 1))).toEqual(
+      new Set(hilos.slice(hilos.indexOf('acaba') + 1).map(() => 'nada')),
+    );
+  },
+);

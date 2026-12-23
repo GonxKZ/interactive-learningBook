@@ -112,7 +112,7 @@ FIRST se calcula mirando la regla de izquierda a derecha.
 
 Al calcular el FIRST de `expresion` hace falta el de `conjuncion`, que está más abajo y todavía no se sabe. Y con FOLLOW hay reglas que se necesitan unas a otras en círculo. Lo que se hace es empezar con todos los conjuntos vacíos y repetir la cuenta con todas las reglas hasta que una vuelta entera no añada nada. Tiene que parar, porque los conjuntos solo crecen y las fichas son las que son. Todo esto se hace una vez, con la gramática delante y sin ningún programa <F id="06-2014-cmu-15411-pfenning-09-predictive-parsing" en="§2, pág. L9.2" />.
 
-FOLLOW se calcula igual, llevando la cuenta de lo que hay a la derecha de cada nombre. En el mismo recorrido se puede mirar si algún sitio tiene dos caminos para la misma ficha.
+FOLLOW se calcula igual, llevando la cuenta de lo que hay a la derecha de cada nombre. En el mismo recorrido se puede mirar si algún sitio tiene dos caminos para la misma ficha. Entre las formas que separa una `|`, dos no pueden empezar por la misma. Lo que se puede dejar o repetir no puede empezar por algo que también vaya detrás. Y si una de las formas de una `|` puede quedar vacía, ninguna otra puede quedarlo también, ni empezar por lo que vaya detrás <F id="06-2012-stanford-cs143-09-top-down-parsing" en="pág. 15" />.
 
 <Codigo ejemplo="analisis-sintactico/de-l" archivo="conjuntos.ts" region="siguientes" />
 
@@ -134,7 +134,7 @@ En los operadores, que parecían lo difícil, no hay ninguno.
   </Respuesta>
 </Predice>
 
-Si no hay ningún sitio así, la gramática es *LL(1)*. La primera L quiere decir que el texto se lee de izquierda a derecha, la segunda que la derivación cambia siempre el nombre de más a la izquierda, y el 1 es el número de fichas que se miran <F id="06-2012-stanford-cs143-09-top-down-parsing" en="pág. 3" />. Una gramática LL(1) no puede ser ambigua, porque en cada sitio hay como mucho una cosa que hacer.
+Si no hay ningún sitio así, la gramática es *LL(1)*. La primera L quiere decir que el texto se lee de izquierda a derecha, la segunda que la derivación cambia siempre el nombre de más a la izquierda, y el 1 es el número de fichas que se miran <F id="06-2012-stanford-cs143-09-top-down-parsing" en="pág. 3" />. Una gramática LL(1) no puede ser ambigua, porque en cada sitio hay como mucho una cosa que hacer, y no hacer nada también cuenta como una.
 
 Cuando dos formas chocan, casi siempre es porque empiezan igual. Se puede sacar lo que tienen en común a una regla y dejar la diferencia para después, lo que en inglés se llama *left factoring* <F id="06-1990-grune-jacobs-parsing-techniques-1ed" en="§8.2.5.2" />. Y si se escribe a mano, a veces es más corto mirar otra ficha, que es lo que hace `sentencia` con la asignación. En las listas, el lector pasa la coma y después mira si lo que hay es el cierre.
 
@@ -304,7 +304,7 @@ Clang, con el mismo archivo, hace esto:
 
 El árbol dice que la multiplicación necesita lo que devuelvan `g` y `h`, y que la suma necesita la multiplicación. De `f` solo dice que hace falta para la suma. Puede llamarse la primera, la última o entre las otras dos, y el resultado es el mismo mientras las funciones no hagan nada más que devolver un número.
 
-En C el orden queda *sin especificar*. La norma dice que los operandos se pueden calcular en cualquier orden, menos en unos pocos operadores <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.5.1, ¶3" />, y en su ejemplo con cuatro llamadas a funciones dice que pueden ir en el orden que sea <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.5.3.3, ¶10" />. Dos compiladores buenos pueden escribir cosas distintas con el mismo programa. En Java y en L está fijado, y se calcula primero el operando de la izquierda <F id="09-2026-jls27" en="§15.7.1" />. Es una regla del lenguaje que hay que decir con palabras, porque en la gramática no sale. En el volumen 4 hay un capítulo sobre <C id="orden-de-evaluacion">los errores que da</C>.
+En C el orden queda *sin especificar*. La norma no fija ninguno entre los operandos, menos en unos pocos operadores <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.5.1, ¶3" />, y en su ejemplo con cuatro llamadas a funciones dice que pueden ir en el orden que sea <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.5.3.3, ¶10" />. Dos compiladores buenos pueden escribir cosas distintas con el mismo programa. En Java y en L está fijado, y se calcula primero el operando de la izquierda <F id="09-2026-jls27" en="§15.7.1" />. Es una regla del lenguaje que hay que decir con palabras, porque en la gramática no sale. En el volumen 4 hay un capítulo sobre <C id="orden-de-evaluacion">los errores que da</C>.
 
 ## Probar una forma y, si no, la siguiente
 
@@ -354,7 +354,7 @@ Las tres primeras tienen dos formas que empiezan igual. Para leer un `1`, `disyu
   ejemplo="analisis-sintactico/de-l"
   paso="cuantas"
 >
-  <Opcion>Unas 1300, seis veces lo de un paréntesis</Opcion>
+  <Opcion>Unas 1200, seis veces lo de un paréntesis</Opcion>
   <Opcion>Unas 40 000</Opcion>
   <Opcion correcta>Casi siete millones</Opcion>
   <Respuesta>
@@ -424,7 +424,7 @@ A este programa le faltan dos paréntesis de cerrar.
 
 <Predice
   id="dos-parentesis-que-faltan"
-  pregunta="Si después de cada error se empieza a leer otra cosa en la misma ficha, sin saltar nada, ¿cuántos errores salen?"
+  pregunta="Si después de cada error se sigue leyendo donde se había quedado, sin buscar antes un sitio seguro, ¿cuántos errores salen?"
   ejemplo="analisis-sintactico/de-l"
   paso="seguir"
 >
@@ -510,7 +510,7 @@ El otro papel de cada ficha está en `alPrincipio`.
 
 De las palabras blandas ya no hay que ocuparse. `y` está en la tabla `EN_MEDIO`, que solo se mira cuando hay una expresión leída delante. Si la expresión empieza por `y`, quien la recibe es `alPrincipio`, y ahí es un nombre. En `y y y`, la segunda es el operador y las otras dos son variables.
 
-¿Y está bien? Los errores de un analizador se esconden en las combinaciones raras, y con unos pocos ejemplos no se ven. Hay otro analizador de L, más largo, que es el que usan los instrumentos, y hemos leído con los dos 3467 programas inventados al azar. Cuatro de cada cinco están estropeados a propósito, quitando, cambiando o repitiendo una ficha. Los dos aceptan los mismos 1510, y con ellos construyen el mismo árbol.
+¿Y está bien? Los errores de un analizador se esconden en las combinaciones raras, y con unos pocos ejemplos no se ven. Hay otro analizador de L, más largo, que es el que usan los instrumentos, y hemos leído con los dos 3467 programas inventados al azar. Cuatro de cada cinco están estropeados a propósito, quitando, cambiando o repitiendo una ficha. <Epi c="observacion">Los dos aceptan los mismos 1510, y con ellos construyen el mismo árbol.</Epi>
 
 Los dos métodos del capítulo van de arriba abajo, desde la regla del programa hasta las fichas. El capítulo siguiente lo hace al revés, y de paso le deja a un programa el trabajo de escribir el analizador.
 
@@ -606,7 +606,7 @@ Basta con una entrada más en `EN_MEDIO`.
 
 La fuerza es 5, menos que la de `o`, para que `a o b` esté ya entero cuando llegue el `si`. Lo de detrás de `sino` se lee con 5, y así otro `si` entra ahí dentro. La condición se lee desde 0, porque el `sino` que la cierra no está en la tabla y el bucle se para en él.
 
-Si L lo tuviera de verdad, se perdería un error. En `sea x = y` seguido en otra línea de `si c { … }`, hoy el analizador ve que falta un punto y coma. Con este cambio leería `y si c`, y se quejaría en la llave de que falta un `sino`.
+Si L lo tuviera de verdad, se perdería un error. En `sea x = y` seguido en otra línea de `si c { … }`, hoy el analizador ve que falta un punto y coma. Con este cambio leería `y si c`, tomaría la llave por el principio de una estructura de tipo `c` y se quejaría de lo primero que hubiera dentro. Con `si c { devuelve 1; }` dice que falta un nombre y hay «devuelve», y de ahí salen otros tres errores.
 
 </Solucion>
 
@@ -637,11 +637,20 @@ Salen catorce choques más de los que había.
 Diez son de `devuelve`, porque ya no se sabe si lo que hay detrás es lo que devuelve o la sentencia siguiente. Los otros cuatro son de fichas que pueden seguir una expresión y también empezar una sentencia. `(` y `-` son los más peligrosos.
 
 ```txt
+total = precio
+- avisa(total)
+```
+
+Con sus puntos y coma son dos sentencias, y `total` acaba valiendo lo que `precio`. Sin ellos es una resta. `total` acaba valiendo otra cosa, y como el programa sigue siendo correcto no avisa nadie.
+
+Con el paréntesis hay más suerte.
+
+```txt
 sea total = precio
 (avisa)(total)
 ```
 
-Con las reglas de hoy, la segunda línea seguiría a la primera, y se llamaría a `precio` con `avisa`. Los dos que dicen `NOMBRE` vienen de las palabras blandas. Si una línea empieza por `y = 3`, esa `y` se tomaría por el operador.
+La segunda línea seguiría a la primera, y se llamaría a `precio` con `avisa`. El analizador no ve nada raro, pero `precio` es un número y el comprobador de tipos dice que no se puede llamar. Los dos que dicen `NOMBRE` vienen de las palabras blandas. Si una línea empieza por `y = 3`, esa `y` se tomaría por el operador.
 
 Una solución es que el salto de línea sea una ficha, como en Python, y que acabe la sentencia. Entonces hay que decidir cómo se parte en dos una expresión larga. Se puede decir que dentro de unos paréntesis el salto no cuenta, y que tampoco cuenta si la línea acaba en un operador. Con eso, `sea a = b +` y en la siguiente `c` sigue siendo una suma, y `sea a = b` seguido de `- c` son dos sentencias. Eso último es un cambio de significado para quien pone los operadores al principio de la línea, y a esa persona hay que avisarla.
 

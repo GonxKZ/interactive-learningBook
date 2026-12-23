@@ -88,14 +88,19 @@ function recorre(p: Parte, detras: Conjunto, regla: string): void {
     }
     case 'una-de':
       p.partes.forEach((una, i) => {
-        for (const otra of p.partes.slice(i + 1))
+        for (const otra of p.partes.slice(i + 1)) {
           choca(regla, 'dos formas empiezan', first(una), first(otra));
+          if (puedeFaltar(una) && puedeFaltar(otra)) vacia(regla);
+        }
+        if (p.partes.some((otra) => otra !== una && puedeFaltar(otra)))
+          choca(regla, 'puede seguir o acabar', first(una), detras);
         recorre(una, detras, regla);
       });
       return;
     case 'opcional':
     case 'repetida': {
       const dentro = first(p.dentro);
+      if (puedeFaltar(p.dentro)) vacia(regla);
       choca(regla, 'puede seguir o acabar', dentro, detras);
       const vuelta = p.clase === 'repetida' ? dentro : new Set<string>();
       return recorre(p.dentro, detras.union(vuelta), regla);
@@ -103,6 +108,10 @@ function recorre(p: Parte, detras: Conjunto, regla: string): void {
   }
 }
 // endregion
+
+/** El texto vacío sale por dos caminos. */
+const vacia = (regla: string) =>
+  choques.add(`${regla.padEnd(17)}dos formas pueden quedar vacías`);
 
 /** Las fichas que están en los dos lados. `y` y `o` son nombres. */
 function choca(regla: string, que: string, a: Conjunto, b: Conjunto) {

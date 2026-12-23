@@ -1,6 +1,6 @@
 {
   "id": "analisis-sintactico/de-l",
-  "huella": "0f4a59bd3c2daba8282fc61cb933522b1d235ae1b73ca3c77b17ba9e85295e6c",
+  "huella": "0a72f0a8848cb8be14ac4df5a1827c6c512c11a6643a618731d94111b58e4374",
   "huellas": {
     "manifiesto": "49e096e4b33df4f194476085d6a430441db417f5f4750f7165ee2543aff0eb74",
     "archivos": [
@@ -30,7 +30,7 @@
       },
       {
         "nombre": "conjuntos.ts",
-        "huella": "99c88b264c6b24741433253f01a84676f9ade962ef30377652d463a46d7a1d8d"
+        "huella": "dbaad89f4eeb7a64b283ad4d84d81c3bb437b6aeb80852a2e56c819154930d0b"
       },
       {
         "nombre": "cuantas.ts",
@@ -142,7 +142,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-23T06:51:22.435Z",
+  "ejecutado": "2026-12-23T07:17:56.210Z",
   "herramientas": {
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
     "linux": "Linux 7.0.0-48-generic",

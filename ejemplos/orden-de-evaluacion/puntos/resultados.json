@@ -1,0 +1,36 @@
+{
+  "id": "orden-de-evaluacion/puntos",
+  "huella": "faba88a539a1a43619b9bd2482986dd202e7b739eb9b0d5da4f7491e9167c9c3",
+  "huellas": {
+    "manifiesto": "bbd5dd735996d97a3e49d7d62f21967bd13bd6307404ffd84d623af2eea974cb",
+    "archivos": [
+      {
+        "nombre": "puntos.cpp",
+        "huella": "f3d5a440ee0227988a4b3d909cbc04509b56d79dad193401f5829e277526d8ee"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:50:44.406Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "for c in g++ clang++; do $c -std=c++23 -Wall -Wextra puntos.cpp -o p && echo \"$c: $(./p)\"; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "g++: 110\nclang++: 101\n",
+      "errores": ""
+    },
+    {
+      "id": "optimizado",
+      "orden": "for c in g++ clang++; do $c -std=c++23 -O2 -Wall -Wextra puntos.cpp -o p && echo \"$c: $(./p)\"; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "g++: 110\nclang++: 101\n",
+      "errores": ""
+    }
+  ]
+}

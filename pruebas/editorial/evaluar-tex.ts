@@ -139,6 +139,8 @@ class Cuenta {
         const uno = this.#entre('>');
         return uno > this.#entre(']') ? 1 : 0;
       }
+      case '\\sqrt':
+        return Math.sqrt(this.#grupo());
       case '\\lceil':
         return Math.ceil(this.#entre('\\rceil'));
       case '\\lfloor':

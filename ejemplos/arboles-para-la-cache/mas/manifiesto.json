@@ -1,0 +1,34 @@
+{
+  "id": "arboles-para-la-cache/mas",
+  "titulo": "Un árbol B+ con nodos de un tamaño fijo",
+  "archivos": [
+    "arbol-mas.hpp",
+    "por-dentro.cpp",
+    "comprobar.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "por-dentro",
+      "titulo": "Lo que hay en un nodo de 256 bytes",
+      "orden": "g++ -std=c++23 -Wall -Wextra por-dentro.cpp -o por-dentro && ./por-dentro",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "21 hijos, en los bytes 88 a 255"
+        }
+      }
+    },
+    {
+      "id": "comprobar",
+      "titulo": "Seis tamaños de nodo, comparados con std::set",
+      "orden": "g++ -std=c++23 -Wall -Wextra -g -O1 -fsanitize=address,undefined comprobar.cpp -o comprobar && ./comprobar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "salen como en std::set"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

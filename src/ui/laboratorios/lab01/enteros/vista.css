@@ -11,11 +11,9 @@
     --ventana: calc(var(--nombre) + 8 * var(--casilla-de-cinta) + 8px);
     display: grid;
     box-sizing: border-box;
-    block-size: min(var(--alto-de-dibujo, 28rem), 30rem);
-    padding: 4px;
-    margin: -4px;
+    /* Los 10 px son el margen que se toma `banco__desliza` para los contornos. */
+    block-size: calc(min(var(--alto-de-dibujo, 28rem), 30rem) + 10px);
     overflow: hidden auto;
-    scrollbar-width: thin;
     grid-template:
       'cuenta cuenta' auto 'rueda dicho' minmax(6rem, 1fr) 'columnas columnas' auto 'c c' auto
       / minmax(0, 1fr) minmax(5.75rem, max-content);

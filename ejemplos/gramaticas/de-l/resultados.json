@@ -1,0 +1,329 @@
+{
+  "id": "gramaticas/de-l",
+  "huella": "784851f5dac476729a5bf9de218b7658fed0377002285318a3b9da0d1ce124ee",
+  "huellas": {
+    "manifiesto": "33082fa52d66742ab863556303776fe22913228aa0ae609ca6e80b1a1bdf1722",
+    "archivos": [
+      {
+        "nombre": "ambigua.ebnf",
+        "huella": "1d22f36cd411652d763ec0f6d448461b7cc0c40e236d1bff6e1defbbcbee5be5"
+      },
+      {
+        "nombre": "arboles.ts",
+        "huella": "0f3855758ef23392a48a1f7aacd2c4d0cd5ff3cfb5f0bc06be8359418774fb92"
+      },
+      {
+        "nombre": "automata.ts",
+        "huella": "d2ee7ee3f2ecb548c634a5f0a3c304b826527e5ecd70f311c08502b03429dd77"
+      },
+      {
+        "nombre": "comparadas.l",
+        "huella": "08a7d4e34e187726bff8825a1d1998de416c18d21c9f0126d80ae804af5d57d2"
+      },
+      {
+        "nombre": "con-parentesis.l",
+        "huella": "c61fc197def6f3ed9bde1301474c129499b29dc295397ae3f5018e17cae6aae9"
+      },
+      {
+        "nombre": "cuenta.ts",
+        "huella": "a5f8e3119f3cbed64fb88781479ca67551bedd5c66ea46466cc35335e41d0638"
+      },
+      {
+        "nombre": "cuentas.ts",
+        "huella": "f91342ab3e5c4479ed3de98a5fe08b552625b007e40a01c57d9e273f215f14ae"
+      },
+      {
+        "nombre": "deriva.ts",
+        "huella": "a5b1e66d8e683209ddf5835585d9f4c9c80534684b3424cf4260139028347378"
+      },
+      {
+        "nombre": "ebnf.ts",
+        "huella": "9c5202485267f43f92814e43284a8095e30d27030817fabac816e08aa3c39249"
+      },
+      {
+        "nombre": "expresion.ts",
+        "huella": "692c35b68d94ef4f631e1a36c3f202a45a8151bcb21fed96bfbe864f5794298a"
+      },
+      {
+        "nombre": "fichas.ts",
+        "huella": "7d52d2981984c2b408baf87ca6a7770a5661ae481c81b0f803e596b6598545c8"
+      },
+      {
+        "nombre": "frases.ts",
+        "huella": "5954e97a0c713796a061b90334e5806766ff2fe245300389da3c5131ae04a3e7"
+      },
+      {
+        "nombre": "l-condicion.ebnf",
+        "huella": "81c29f233bba83cffd66169de5429213451d9e440b060dd54032e0e1d460302d"
+      },
+      {
+        "nombre": "l-expresiones.ebnf",
+        "huella": "0b43009f8a3ebb6a111fc534ea101bc36d397512e523970514343c4c50c3b695"
+      },
+      {
+        "nombre": "l-programa.ebnf",
+        "huella": "b1341cd6e5f93829d775252479067a30b81a4ba93a0450a75dc49c65f9aeb02e"
+      },
+      {
+        "nombre": "l-sentencias.ebnf",
+        "huella": "9a7b8b5f0b64323d515caaa0b55fbe1a054491fae8ed554dde5980d6eb684dcb"
+      },
+      {
+        "nombre": "pares.ts",
+        "huella": "c2d5ef36e3096b98f435e82184454647bfd1ccbd73235de5d2df2ef6a279c35e"
+      },
+      {
+        "nombre": "pasea.ts",
+        "huella": "2d7d761adf76b2c7cbc2710151e4e04580f9a637885c569c1197719c3d1840e4"
+      },
+      {
+        "nombre": "pegadas.l",
+        "huella": "60501658b0103b5c9c61a90669f177f03301830524d5d556d9aa4dbf801f3eed"
+      },
+      {
+        "nombre": "por-niveles.ebnf",
+        "huella": "c7333b599ce41f3c7a8bd97350333d6cc015d07e472a2e2e4526e42e63923aca"
+      },
+      {
+        "nombre": "potencia-mal.ebnf",
+        "huella": "71e0e517e5e0528c1afffc971aab39255ebf83f939dd26a3e37d6a52f568062e"
+      },
+      {
+        "nombre": "potencia.ebnf",
+        "huella": "7c7a2e91917e862ea76282006ba585aa102ee0458819d6d8abfc7337badef6f8"
+      },
+      {
+        "nombre": "programas.ts",
+        "huella": "fba6c3de8a5e94580ef894e22b7e523ffc42f9459143766c152b17d89a8f0415"
+      },
+      {
+        "nombre": "raro.l",
+        "huella": "e1d85878ae87d7a2c8624c6269665e969e1b5763e9805cb9333f681c073e8f1e"
+      },
+      {
+        "nombre": "reglas.ts",
+        "huella": "1d2bf56fc6f17b63f718c2d7b8689a801f1d24a1f741b2c33fa9b1de126de53a"
+      },
+      {
+        "nombre": "retroceso.ts",
+        "huella": "4da01a70ad2fb6305541cd34390a1f98965c922d78c799ba6e044d11de6ba5f8"
+      },
+      {
+        "nombre": "sin-parentesis.l",
+        "huella": "538603eb3f182be9354c222e43d3297e8c988e5abae53fc42ff1ece34096b105"
+      },
+      {
+        "nombre": "suelo.l",
+        "huella": "fadea531946e158ca6c75cf36071620f66979e6203b87f1e7d2770b650966b2f"
+      },
+      {
+        "nombre": "tabla.ts",
+        "huella": "0fae24e2b6a1ebda033be7b68568f748896ff3ffc7d52df692e5bfb47d182cc4"
+      },
+      {
+        "nombre": "y-o.l",
+        "huella": "6b56bd2e03c348987db0bb15f0e06a569df83e9bfbbd2a2727e787056086ac46"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:47:44.459Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "node": "v24.21.0"
+  },
+  "pasos": [
+    {
+      "id": "linea-5",
+      "orden": "node fichas.ts suelo.l | grep \"^5:\"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "5:5   reservada  si\n5:8   nombre     p\n5:9   símbolo    .\n5:10  nombre     y\n5:12  símbolo    <\n5:14  real       0.0\n5:18  nombre     y\n5:20  nombre     p\n5:21  símbolo    .\n5:22  nombre     vy\n5:25  símbolo    <\n5:27  real       0.0\n5:31  símbolo    {\n",
+      "errores": ""
+    },
+    {
+      "id": "pegadas",
+      "orden": "node fichas.ts pegadas.l",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1:1   reservada  si\n1:4   reservada  sino\n1:9   nombre     sinónimo\n1:18  nombre     siesta\n1:25  entero     1\n1:26  símbolo    ..\n1:28  entero     5\n1:30  real       1.5\n1:34  nombre     a\n1:35  símbolo    ->\n1:37  nombre     b\n1:39  nombre     a\n1:40  símbolo    -\n1:41  símbolo    ->\n1:43  nombre     b\n1:45  nombre     a\n1:46  símbolo    <=\n1:48  nombre     b\n1:50  nombre     a\n1:51  símbolo    <\n1:52  símbolo    -\n1:53  nombre     b\n",
+      "errores": ""
+    },
+    {
+      "id": "raro",
+      "orden": "node fichas.ts raro.l",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "1:1   reservada  fn\n1:4   nombre     principal\n1:13  símbolo    (\n1:14  símbolo    )\n1:16  símbolo    {\n2:5   reservada  sea\n2:9   nombre     año\n2:13  símbolo    =\n2:15  entero     2026\n2:19  símbolo    ;\n3:5   reservada  sea\n3:9   nombre     n\n3:11  símbolo    =\n3:13  entero     0\n3:14  entero     0\n3:15  entero     7\n3:16  símbolo    ;\n4:5   reservada  sea\n4:9   nombre     m\n4:11  símbolo    =\n4:13  entero     1\n4:14  nombre     _\n4:15  símbolo    ;\n5:5   reservada  si\n5:8   nombre     n\nlínea 5, columna 10: ninguna ficha empieza por «&»\n",
+      "errores": ""
+    },
+    {
+      "id": "pares",
+      "orden": "node pares.ts",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "si si → sisi   si x → six   si 1 → si1   si 1.5 → si1 . 5\nx si → xsi   x x → xx   x 1 → x1   x 1.5 → x1 . 5\n1 1 → 11   1 1.5 → 11.5\n1.5 1 → 1.51   1.5 1.5 → 1.51 . 5\n+ ++ → ++ +   + + → ++\n- >= → -> =   - > → ->\n< == → <= =   < = → <=\n> == → >= =   > = → >=\n= == → == =   = = → ==\n. .. → .. .   . . → ..\n",
+      "errores": ""
+    },
+    {
+      "id": "tabla-entero",
+      "orden": "node tabla.ts '0|[1-9](_?[0-9])*'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "estado   0        1-9      _        ¿vale?\n0        1        2        -        no\n1        -        -        -        sí\n2        2        2        3        sí\n3        2        2        -        no\n",
+      "errores": ""
+    },
+    {
+      "id": "pasea-entero",
+      "orden": "node pasea.ts '0|[1-9](_?[0-9])*' 12_3",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "letra  mínimo  determinista  acaba  no determinista, en todos a la vez\n       0       0                    0 1 3 5\n1      2       2             sí     2 6 7 8 9 10 11 13 14 15\n2      2       3             sí     2 8 9 10 11 13 14 15 16\n_      3       4                    10 12 15\n3      2       3             sí     2 8 9 10 11 13 14 15 16\n",
+      "errores": ""
+    },
+    {
+      "id": "pasea-real",
+      "orden": "node pasea.ts '[0-9]+\\.[0-9]+' 1..5",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "letra  mínimo  determinista  acaba  no determinista, en todos a la vez\n       0       0                    0 1\n1      1       1                    2 3 4 5 7\n.      2       2                    8 9\n.      -       -                    ninguno\n5      -       -                    ninguno\n",
+      "errores": ""
+    },
+    {
+      "id": "tabla-real",
+      "orden": "node tabla.ts '[0-9]+\\.[0-9]+([eE][+\\-]?[0-9]+)?'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "estado   + -      .        0-9      E e      ¿vale?\n0        -        -        1        -        no\n1        -        2        1        -        no\n2        -        -        3        -        no\n3        -        -        3        4        sí\n4        5        -        6        -        no\n5        -        -        6        -        no\n6        -        -        6        -        sí\n",
+      "errores": ""
+    },
+    {
+      "id": "cuenta",
+      "orden": "node cuenta.ts",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "no determinista  determinista  mínimo\n            145            54      35  reservada\n              7             3       2  nombre\n             17             5       4  entero\n             45            12       7  real\n             15             6       4  texto\n            105            25       7  símbolo\n             15             5       3  hueco\n            343           103      57  todas a la vez\n",
+      "errores": ""
+    },
+    {
+      "id": "cuenta-doble",
+      "orden": "node cuenta.ts '(a|b)*a(a|b)' '(a|b)*a(a|b)(a|b)' '(a|b)*a(a|b)(a|b)(a|b)' '(a|b)*a(a|b)(a|b)(a|b)(a|b)'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "no determinista  determinista  mínimo\n             17             5       4  (a|b)*a(a|b)\n             23             9       8  (a|b)*a(a|b)(a|b)\n             29            17      16  (a|b)*a(a|b)(a|b)(a|b)\n             35            33      32  (a|b)*a(a|b)(a|b)(a|b)(a|b)\n",
+      "errores": ""
+    },
+    {
+      "id": "retroceso",
+      "orden": "node retroceso.ts '(a+)+b'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "(a+)+b sobre n letras a\n\n n   volviendo atrás   con la lista\n 4                94             45\n 8              1534             93\n12             24574            141\n16            393214            189\n20           6291454            237\n",
+      "errores": ""
+    },
+    {
+      "id": "retroceso-aa",
+      "orden": "node retroceso.ts '(a|aa)*b'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "(a|aa)*b sobre n letras a\n\n n   volviendo atrás   con la lista\n 4                80             46\n 8               583             86\n12              4031            126\n16             27664            166\n20            189647            206\n",
+      "errores": ""
+    },
+    {
+      "id": "retroceso-arreglado",
+      "orden": "node retroceso.ts 'a+b'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "a+b sobre n letras a\n\n n   volviendo atrás   con la lista\n 4                15             19\n 8                27             35\n12                39             51\n16                51             67\n20                63             83\n",
+      "errores": ""
+    },
+    {
+      "id": "deriva",
+      "orden": "node deriva.ts ambigua.ebnf '10 - 2'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "el primero\n  expresion\n  → expresion operador expresion\n  → 10 operador expresion\n  → 10 - expresion\n  → 10 - 2\n\nel último\n  expresion\n  → expresion operador expresion\n  → expresion operador 2\n  → expresion - 2\n  → 10 - 2\n\nexpresion\n  expresion\n    «10»\n  operador\n    «-»\n  expresion\n    «2»\n",
+      "errores": ""
+    },
+    {
+      "id": "dos-arboles",
+      "orden": "node cuentas.ts ambigua.ebnf '10 - 2 * 5'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "10 - 2 * 5   árboles: 2\n\nexpresion\n  expresion\n    «10»\n  operador\n    «-»\n  expresion\n    expresion\n      «2»\n    operador\n      «*»\n    expresion\n      «5»\nvale 0\n\nexpresion\n  expresion\n    expresion\n      «10»\n    operador\n      «-»\n    expresion\n      «2»\n  operador\n    «*»\n  expresion\n    «5»\nvale 40\n",
+      "errores": ""
+    },
+    {
+      "id": "cuantos-arboles",
+      "orden": "node cuentas.ts ambigua.ebnf '1 + 2' '1 + 2 + 3' '1 + 2 + 3 + 4' '1 + 2 + 3 + 4 + 5' '1 + 2 + 3 + 4 + 5 + 6 + 7 + 8 + 9 + 10'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1 + 2   árboles: 1\n1 + 2 + 3   árboles: 2\n1 + 2 + 3 + 4   árboles: 5\n1 + 2 + 3 + 4 + 5   árboles: 14\n1 + 2 + 3 + 4 + 5 + 6 + 7 + 8 + 9 + 10   árboles: 4862\n",
+      "errores": ""
+    },
+    {
+      "id": "por-niveles",
+      "orden": "node cuentas.ts por-niveles.ebnf '10 - 2 * 5'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "10 - 2 * 5   árboles: 1\n\nexpresion\n  expresion\n    termino\n      factor\n        «10»\n  «-»\n  termino\n    termino\n      factor\n        «2»\n    «*»\n    factor\n      «5»\nvale 0\n",
+      "errores": ""
+    },
+    {
+      "id": "resta",
+      "orden": "node cuentas.ts por-niveles.ebnf '10 - 2 - 5' | tail -1",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "vale 3\n",
+      "errores": ""
+    },
+    {
+      "id": "frases",
+      "orden": "for g in ambigua por-niveles; do\n  echo \"$g:\"\n  node frases.ts 500 expresion $g.ebnf | head -2\ndone",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "ambigua:\nfrases: 500, con más de un árbol: 89\nla más corta: 1 / 1 * 1\npor-niveles:\nfrases: 500, con más de un árbol: 0\n",
+      "errores": ""
+    },
+    {
+      "id": "frases-de-l",
+      "orden": "node frases.ts 500 bloque l-*.ebnf",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "frases: 500, con más de un árbol: 0\n",
+      "errores": ""
+    },
+    {
+      "id": "sin-restriccion",
+      "orden": "sed -i 's/ condicion/ expresion/g' l-sentencias.ebnf\nnode frases.ts 500 bloque l-*.ebnf",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "frases: 500, con más de un árbol: 0\n",
+      "errores": ""
+    },
+    {
+      "id": "programas",
+      "orden": "node programas.ts suelo.l y-o.l comparadas.l sin-parentesis.l con-parentesis.l",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "suelo.l   fichas: 73, árboles: 1\ny-o.l   fichas: 21, árboles: 1\ncomparadas.l   fichas: 26, árboles: 0\nsin-parentesis.l   fichas: 25, árboles: 1\ncon-parentesis.l   fichas: 27, árboles: 1\n",
+      "errores": ""
+    },
+    {
+      "id": "potencia",
+      "orden": "for c in '2 ^ 3 ^ 2' '-2 ^ 2' '2 ^ -1'; do\n  echo \"$c $(node cuentas.ts potencia.ebnf \"$c\" | tail -1)\"\ndone\nnode frases.ts 500 expresion potencia.ebnf",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "2 ^ 3 ^ 2 vale 512\n-2 ^ 2 vale -4\n2 ^ -1 vale 0.5\nfrases: 500, con más de un árbol: 0\n",
+      "errores": ""
+    },
+    {
+      "id": "potencia-mal",
+      "orden": "node frases.ts 500 expresion potencia-mal.ebnf",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "frases: 500, con más de un árbol: 251\nla más corta: - 2 ^ 1\n\nexpresion\n  producto\n    potencia\n      unario\n        «-»\n        potencia\n          unario\n            primario\n              «2»\n      «^»\n      potencia\n        unario\n          primario\n            «1»\n\nexpresion\n  producto\n    potencia\n      unario\n        «-»\n        potencia\n          unario\n            primario\n              «2»\n          «^»\n          potencia\n            unario\n              primario\n                «1»\n",
+      "errores": ""
+    }
+  ]
+}

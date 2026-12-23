@@ -264,11 +264,7 @@ test('con el dedo se abre la pieza que contiene a las que no caben, y una línea
   const puertas = await llegar('lam-tres-puertas-al-nucleo');
   const elegida = puertas.locator('.ficha[data-elegida]');
   const elegir = async (id: string): Promise<void> => {
-    await puertas.locator(`svg .pieza[data-pieza="${id}"]`).evaluate((pieza) => {
-      const { x, y, width, height } = pieza.getBoundingClientRect();
-      const donde = { clientX: x + width / 2, clientY: y + height / 2 };
-      pieza.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1, ...donde }));
-    });
+    await puertas.locator(`svg .pieza[data-pieza="${id}"]`).dispatchEvent('click');
     await expect(elegida).toHaveAttribute('data-pieza', id);
   };
   await elegir('scause');

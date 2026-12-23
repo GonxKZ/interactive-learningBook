@@ -11,6 +11,7 @@ import { condiciones } from '../../herramientas/auditoria/nucleo/condiciones.ts'
 import type { ClaseDeDefecto } from '../../herramientas/auditoria/nucleo/defectos.ts';
 import type { IdMotor } from '../../src/domain/compartido/identificadores.ts';
 import { elegirRepresentativos } from '../../src/ui/laboratorio/revision/elegir.ts';
+import { repartirDibujos } from '../laboratorio/dibujos-que-se-miran.ts';
 import { abrirElLibro, laminasQueNoCaben } from '../laboratorio/en-el-libro.ts';
 import type { Ventana } from '../laboratorio/en-el-libro.ts';
 import { abrirHojas, dibujadas } from '../laboratorio/hojas.ts';
@@ -53,12 +54,16 @@ test.use({ launchOptions: { args: [...ARGUMENTOS_DE_CHROME] } });
 const PLAZO = 600_000;
 test.describe.configure({ timeout: PLAZO });
 
+/** Las hojas ya elegidas: las usan varias pruebas, y elegir obliga a dibujar la mesa entera. */
+const yaElegidas = new Map<IdMotor, Awaited<ReturnType<Hojas['dibujar']>>>();
 let hojas: Hojas | undefined;
 test.beforeAll(async () => {
   test.setTimeout(PLAZO);
   hojas = await abrirHojas();
 });
 test.afterAll(async () => {
+  // El mismo proceso puede volver a este archivo más tarde, con otro servidor: lo elegido llevaba la dirección de este.
+  yaElegidas.clear();
   await hojas?.cerrar();
 });
 
@@ -70,9 +75,6 @@ const dibujar: Hojas['dibujar'] = async (mesa, cuales) => abiertas().dibujar(mes
 
 /** Momentos en los que se mira lo que más tarda. Con más, serían demasiados minutos para tantas mesas. */
 const CON_CUIDADO = 16;
-
-/** Las hojas ya elegidas: las usan varias pruebas, y elegir obliga a dibujar la mesa entera. */
-const yaElegidas = new Map<IdMotor, Awaited<ReturnType<Hojas['dibujar']>>>();
 
 /** La hoja con los momentos en los que es más fácil que algo falle, elegidos después de verlos todos colocados. */
 async function dibujarAlgunos(browser: Browser, mesa: IdMotor): ReturnType<Hojas['dibujar']> {
@@ -324,6 +326,19 @@ test('en el libro, dos renglones de código seguidos de un dibujo no se pisan', 
   expect(entreLosDos).toBeGreaterThanOrEqual(-0.5);
 });
 
+test('en el libro, una respuesta de más de una página se tapa con una solapa que cabe en ella', async ({
+  page,
+}) => {
+  const { origen, pagina } = await abiertas().ponerEnElLibro('ins-muestra');
+  await abrirElLibro(page, `${origen}${pagina}`, { ancho: 320, alto: 568, letra: 100 });
+  const solapas = await page.locator('.solapa__debajo > div').evaluateAll((respuestas) => {
+    for (const respuesta of respuestas) respuesta.textContent = 'Una respuesta larga. '.repeat(80);
+    return respuestas.length;
+  });
+  expect(solapas).toBeGreaterThan(0);
+  expect(await page.evaluate(laminasQueNoCaben)).toEqual([]);
+});
+
 test('dos momentos que solo se diferencian en un atributo se ven iguales', async ({ page }) => {
   const momento = (paso: number, fase: string) =>
     `<div data-momento="paso ${paso}"><p data-fase="${fase}">Hilo 1</p></div>`;
@@ -400,7 +415,15 @@ function sinRepetir(avisos: readonly Aviso[]): readonly string[] {
   });
 }
 
-for (const mesa of dibujadas) {
+const { mirados, sinMirar, resumen } = repartirDibujos(dibujadas, process.env);
+test(resumen, () => {
+  expect(mirados.length + sinMirar.length).toBe(dibujadas.length);
+});
+for (const mesa of sinMirar) {
+  test.skip(`${mesa}: esta vez no se mira`, () => undefined);
+}
+
+for (const mesa of mirados) {
   // Una prueba por condición: en una mesa con muchas piezas, las cinco seguidas son varios minutos.
   for (const condicion of CONDICIONES) {
     test(`${mesa}: nada se pisa, se corta ni se sale (${condicion.nombre})`, async ({ browser }) => {

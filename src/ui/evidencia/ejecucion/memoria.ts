@@ -166,7 +166,9 @@ export function nombrar(memoria: Memoria, id: string): string {
 /** Un array de `char` viene sin partes: cada byte es un carácter. */
 export function esTexto(dato: DatoEnMemoria): boolean {
   return (
-    dato.partes.length === 0 && dato.bytes > 0 && (dato.valor.startsWith('"') || dato.tipo.endsWith(']'))
+    dato.partes.length === 0 &&
+    (dato.bytes ?? 0) > 0 &&
+    (dato.valor.startsWith('"') || dato.tipo.endsWith(']'))
   );
 }
 

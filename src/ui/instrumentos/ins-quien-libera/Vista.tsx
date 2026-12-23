@@ -45,7 +45,10 @@ function Papelitos({
         const puesto = puestos.includes(variable);
         const escrito = `free(${variable})`;
         return actuar === null ? (
-          puesto && <code key={variable}>{escrito};</code>
+          // Los que no están puestos no se leen, pero ocupan: al contestar la pregunta salen, y nada se mueve.
+          <code key={variable} data-guardado={puesto ? undefined : ''}>
+            {escrito}
+          </code>
         ) : (
           <button
             key={variable}

@@ -194,6 +194,8 @@
     column-gap: 1rem;
     column-fill: auto;
     padding: var(--aire);
+    /* Un número en binario o una ruta no tienen dónde partirse, y lo que se sale de la cara no se ve. */
+    overflow-wrap: anywhere;
   }
 
   .hueco__caras[data-sigue] {

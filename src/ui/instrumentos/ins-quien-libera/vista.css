@@ -126,17 +126,24 @@
   }
 
   /* El papelito mide lo que un renglón. Lo que se toca es más alto, para que quepa el dedo. */
-  .libera-linea button {
+  .libera-linea button,
+  .libera-papelitos > code {
     isolation: isolate;
     position: relative;
+    display: grid;
+    place-items: center;
     min-inline-size: 44px;
     min-block-size: 44px;
     padding: 0;
     border: 0;
+  }
+
+  .libera-linea button {
     cursor: pointer;
   }
 
-  .libera-linea button::before {
+  .libera-linea button::before,
+  .libera-papelitos > code::before {
     content: '';
     position: absolute;
     inset: calc(50% - 0.75rem) 1px;
@@ -144,11 +151,7 @@
     border: var(--trazo) dashed var(--tinta-tenue);
   }
 
-  .libera-papelitos > code {
-    border: var(--trazo) solid var(--tinta);
-    background: var(--papel-elevado);
-  }
-
+  .libera-papelitos > code::before,
   .libera-papelitos > [aria-pressed='true']::before {
     border: var(--trazo) solid var(--tinta);
     background: var(--papel-elevado);

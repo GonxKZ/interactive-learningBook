@@ -31,6 +31,37 @@ export interface GestosDeLienzo {
   readonly alTeclear: (evento: KeyboardEvent<HTMLElement>) => void;
 }
 
+/** Si el lector ha cambiado algo, y la historia ya no es la del libro. */
+export const esDelLector = ({
+  anteriores,
+  aMedida,
+}: Pick<Reproduccion<unknown, unknown, unknown, unknown>, 'anteriores' | 'aMedida'>): boolean =>
+  anteriores.length > 0 || aMedida;
+
+/**
+ * Un dibujo puede medir otra cosa en la historia del lector: menos procesos, un programa más largo. Mientras dure, se
+ * queda con el alto que tenía en la del libro, para que no se mueva lo que viene detrás.
+ */
+function guardarElAlto(dibujo: HTMLElement | undefined): void {
+  dibujo?.style.setProperty('min-block-size', getComputedStyle(dibujo).blockSize);
+}
+
+/** Si aun así no cabe, tiene menos sitio, como en una página más baja, y lo que sobra se desliza. */
+function sinPasarseDelAlto(dibujo: HTMLElement | undefined): void {
+  const suyo = dibujo?.firstElementChild;
+  if (dibujo === undefined || !(suyo instanceof Element)) return;
+  const { blockSize, minBlockSize } = getComputedStyle(dibujo);
+  const sobra = Number.parseFloat(blockSize) - Number.parseFloat(minBlockSize);
+  if (!(sobra > 0.01)) return;
+  const mide = Number.parseFloat(getComputedStyle(suyo).blockSize);
+  dibujo.style.setProperty('--alto-de-dibujo', `${mide - sobra}px`);
+}
+
+function soltarElAlto(dibujo: HTMLElement | undefined): void {
+  dibujo?.style.removeProperty('min-block-size');
+  dibujo?.style.removeProperty('--alto-de-dibujo');
+}
+
 interface PropsDeAviso {
   /** Justo antes de que React cambie la página, y justo después. */
   readonly alIrACambiar: () => void;
@@ -97,6 +128,7 @@ export function Lienzos<Configuracion, Estado, Accion, Suceso>({
 
   const pelicula = useRef<Pelicula | null>(null);
   const arrastrando = useRef(false);
+  const historias = useRef<HTMLDivElement>(null);
   const lienzos = useRef<(Lienzo | null)[]>([]);
   /** Lo último que se ha dibujado, para la película, que vive fuera de React. */
   const actual = useRef({ reproduccion, alMover, viajes });
@@ -154,9 +186,26 @@ export function Lienzos<Configuracion, Estado, Accion, Suceso>({
     [],
   );
 
+  // Al cambiar el ancho de la página, lo guardado ya no vale: el dibujo mide otra cosa.
+  useEfectoDeDibujo(() => {
+    const suyas = historias.current;
+    if (suyas === null) return undefined;
+    let ancho = suyas.clientWidth;
+    const observador = new ResizeObserver(() => {
+      if (suyas.clientWidth === ancho) return;
+      ancho = suyas.clientWidth;
+      for (const lienzo of lienzos.current) soltarElAlto(lienzo?.dibujo);
+    });
+    observador.observe(suyas);
+    return () => {
+      observador.disconnect();
+    };
+  }, []);
+
   const alCambiar = (): void => {
     const antes = actual.current.reproduccion;
     actual.current = { reproduccion, alMover, viajes };
+    if (esDelLector(reproduccion)) for (const lienzo of lienzos.current) sinPasarseDelAlto(lienzo?.dibujo);
     // Si lo dibujado sigue siendo parte de la historia, se llega a la marca nueva sin cortes.
     const continua =
       antes.escena === escena &&
@@ -183,10 +232,14 @@ export function Lienzos<Configuracion, Estado, Accion, Suceso>({
     <Aviso
       alIrACambiar={() => {
         pelicula.current?.soltar();
+        // Justo antes de que empiece la historia del lector, y al volver a la del libro.
+        const deElla = esDelLector(reproduccion);
+        if (deElla === esDelLector(actual.current.reproduccion)) return;
+        for (const lienzo of lienzos.current) (deElla ? guardarElAlto : soltarElAlto)(lienzo?.dibujo);
       }}
       alCambiar={alCambiar}
     >
-      <div className="banco__historias" data-dos={pistas.length > 1 ? '' : undefined}>
+      <div ref={historias} className="banco__historias" data-dos={pistas.length > 1 ? '' : undefined}>
         {vistas.map((instante, cual) => {
           const { pieza, relacion } = repartir(examinador, instante, atencion, 'pantalla');
           const rotulo = rotulos?.[cual];

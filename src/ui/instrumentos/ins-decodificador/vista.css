@@ -3,6 +3,7 @@
     --renglon: 1.5rem;
     display: grid;
     gap: var(--e1);
+    max-block-size: var(--alto-de-dibujo);
     font-family: var(--letra-codigo);
     font-size: var(--cuerpo-interfaz);
     line-height: var(--renglon);

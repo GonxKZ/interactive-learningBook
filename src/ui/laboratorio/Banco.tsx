@@ -30,7 +30,7 @@ import { sinMarcas } from './atributos.ts';
 import { seDesliza } from './desliza.ts';
 import { Ficha } from './Ficha.tsx';
 import { Apilado, Invariantes, Recado, Relatos } from './Leyenda.tsx';
-import { Lienzos, useEfectoDeDibujo } from './Lienzos.tsx';
+import { esDelLector, Lienzos, useEfectoDeDibujo } from './Lienzos.tsx';
 import type { Arrastre } from './Lienzos.tsx';
 import { losQueMasOcupan, momentoMasLargo, posiblesEn, relatosDe } from './relato.ts';
 import { vecinaEnOrden, vecinaHacia } from './rumbo.ts';
@@ -399,7 +399,7 @@ function Escena<Configuracion, Estado, Accion, Suceso>({
             ({ paso }) => paso,
           ),
         };
-  const cambiada = reproduccion.anteriores.length > 0 || reproduccion.aMedida;
+  const cambiada = esDelLector(reproduccion);
   const seCorta = pistas.some(({ cierre }) => cierre === 'cortada');
   const conAjustes = dibujo.ajustes !== undefined && ajustables.includes(escena.id);
   let recado = cambiada ? ESTA_ES_TU_HISTORIA : null;

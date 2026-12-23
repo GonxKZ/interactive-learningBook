@@ -68,7 +68,11 @@ function Procesador({ estado, pieza }: ParaDibujar) {
       {...pieza('procesador')}
     >
       <p className="cdc-cabecera">
-        <b>Procesador</b> <span className="cdc-modo">{enUsuario ? 'modo usuario' : 'modo privilegiado'}</span>
+        <b>Procesador</b>{' '}
+        <span className="cdc-modo">
+          <span>modo </span>
+          {enUsuario ? 'usuario' : 'privilegiado'}
+        </span>
       </p>
       <p className="cdc-dicho">
         registros <b>{deQuienSon(estado)}</b>

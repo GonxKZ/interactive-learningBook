@@ -131,11 +131,7 @@
     display: grid;
     grid-template-rows: repeat(3, var(--fila));
     border-block-end: var(--trazo) solid var(--linea);
-    padding-block-end: 2px;
-  }
-
-  [data-regla='edf'] > .tiempo-rollo .cab__renglon {
-    padding-block-start: 2px;
+    padding-block: 2px;
   }
 
   .cab__quien {

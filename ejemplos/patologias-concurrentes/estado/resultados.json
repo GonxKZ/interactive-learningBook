@@ -1,0 +1,41 @@
+{
+  "id": "patologias-concurrentes/estado",
+  "huella": "00bd8fc94d9dc0668819f67452b97bd4ed3b7e55fda73d44d2305730b4320601",
+  "huellas": {
+    "manifiesto": "518a4ca2f066641e5bdac331d3dad4d23502d8bd1af03760024eb7dcbb02e7dc",
+    "archivos": [
+      {
+        "nombre": "enfermo.cpp",
+        "huella": "a4776b4dd55b81918feb7700ce7a2fcd2b24b96d47af2d6c661d19e78b83c3db"
+      },
+      {
+        "nombre": "mira.py",
+        "huella": "78e170c33cbb8445229216ad27132c00d18598273ad5c24ca90245096b78e001"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T11:38:49.612Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1399,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 52.96
+  },
+  "pasos": [
+    {
+      "id": "mira",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra enfermo.cpp -o enfermo && python3 -B mira.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "               hilos  en marcha  en la cola  dormidos\ninterbloqueo       2       0 %        0 %    100 %\nbloqueo-vivo       2      67 %       33 %      0 %\nun-cerrojo         8      11 %       33 %     56 %\ndemasiados         8      38 %       62 %      0 %\n",
+      "errores": ""
+    }
+  ]
+}

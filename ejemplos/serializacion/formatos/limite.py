@@ -42,6 +42,8 @@ class Lector:
         empieza = sitio + 1 + (salto >> 2)
         if salto & 3 == LISTA:
             ocupa = resto >> 3
+        elif salto & 3 != ESTRUCTURA:
+            raise Malo("lleva a otro segmento, y aquí solo hay uno")
         else:
             ocupa = (resto & 0xFFFF) + (resto >> 16)
         if not 0 <= empieza <= len(self.palabras) - ocupa:

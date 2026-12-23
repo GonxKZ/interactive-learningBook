@@ -77,7 +77,8 @@ static char *arregla(char *s)
 // endregion
 
 /// Recursivo y sin comprobar que esté bien escrito. No es para usarlo con
-/// archivos que lleguen de fuera.
+/// archivos que lleguen de fuera, ni con elementos que mezclen texto y otros
+/// elementos.
 static char *elemento(char *s, struct nodo *padre)
 {
     struct nodo *yo = cuelga(padre);

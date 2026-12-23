@@ -1,6 +1,6 @@
 {
   "id": "serializacion/formatos",
-  "huella": "f3bd58ef6cf225de9dd911957190c0705925aa2607916d4635cc5995a4dd27a4",
+  "huella": "83b902d7a5677e8ae6dfba9ae57388bd2d32470d71bb39784de9c6e131d94e93",
   "huellas": {
     "manifiesto": "6bee9e293a1f7df0c7337789c5e285467cf586f7f8689bf78e5ec0d24051958a",
     "archivos": [
@@ -22,7 +22,7 @@
       },
       {
         "nombre": "capn.py",
-        "huella": "78bdfbcddc9102036cfa2b72a0e4a17b3c3f42b35e15ef0f782c01597096d83d"
+        "huella": "8d17bb05772ad8920cd74f6cd7b43155df7d40354492c3fb2beac3fbbc55aaff"
       },
       {
         "nombre": "arrow.py",
@@ -54,7 +54,7 @@
       },
       {
         "nombre": "limite.py",
-        "huella": "a045a75bbc88560a1af019f39f0d117de7935487ce7528849ead38e1f9106a8c"
+        "huella": "165f6d09d8a17e870144e033844ba5e767ce5a6e7af606292e13873fd9795da0"
       },
       {
         "nombre": "seguro.py",
@@ -62,7 +62,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-23T07:01:12.071Z",
+  "ejecutado": "2026-12-23T07:25:17.967Z",
   "herramientas": {
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
     "linux": "Linux 7.0.0-48-generic",

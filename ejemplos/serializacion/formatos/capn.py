@@ -45,7 +45,8 @@ def x_de(vista, cuales):
     _, raiz, datos, _ = lee_puntero(vista, 8)
     lista = raiz + 8 * datos
     primera = lista + 8 + 8 * (vista.lee("<i", lista) >> 2) + 8
-    paso = 8 * vista.lee("<H", primera - 4)
+    ocupa = vista.lee("<I", primera - 4)  # palabras de datos y punteros
+    paso = 8 * ((ocupa & 0xFFFF) + (ocupa >> 16))
     for i in cuales:
         yield vista.lee("<f", primera + paso * i + 4)
 

@@ -236,7 +236,7 @@ Así que comparar los bytes no dice si dos mensajes son iguales, y hay dos costu
 
 Se le puede pedir que ordene, y es la última línea. Vale para un mismo programa, y al actualizar la biblioteca puede cambiar <F id="16_esp_2026_protobuf_binary_wire_encoding" en="«Implications»" />.
 
-Hay otra cosa con la que no se puede contar. Un mensaje tiene que medir menos de 2 GiB <F id="16_esp_2026_protobuf_binary_wire_encoding" en="«Encoded Proto Size Limitations»" />. Nuestro millón de partículas son 34 megabytes, y con sesenta millones habría que partirlo.
+Hay otra cosa con la que no se puede contar. Un mensaje tiene que medir menos de 2 GiB <F id="16_esp_2026_protobuf_binary_wire_encoding" en="«Encoded Proto Size Limitations»" />. Nuestro millón de partículas son 34 megabytes, y con setenta millones habría que partirlo.
 
 ## Los datos se quedan donde caen
 
@@ -252,7 +252,7 @@ Lo que no puede haber son punteros. Donde un programa pondría una dirección, a
 
 <Codigo ejemplo="serializacion/formatos" archivo="flat.py" region="lee" />
 
-Las distancias son de 32 bits sin signo y van siempre hacia delante. Podrían ser de 64, y en casi todos los mensajes sobrarían cuatro bytes en cada una <F id="16_esp_2026_flatbuffers_internals" en="«Offsets»" />.
+Casi todas las distancias son de 32 bits sin signo y van hacia delante. La única con signo es la que hay al principio de cada tabla, y enseguida veremos por qué. Podrían ser de 64, y en casi todos los mensajes sobrarían cuatro bytes en cada una <F id="16_esp_2026_flatbuffers_internals" en="«Offsets»" />.
 
 Hay dos maneras de guardar un objeto. Una estructura (`struct`) va metida dentro de quien la usa, sin distancias ni nada delante. Ocupa lo justo, y no se le puede añadir un campo jamás. Es lo que hicimos al principio con `fwrite`, con el orden y los huecos ya acordados. Sirve para un punto o un color. Para lo que vaya a cambiar están las tablas, y nuestra partícula es una <F id="16_esp_2026_flatbuffers_internals" en="«Structs»" />.
 
@@ -266,7 +266,7 @@ Aquí la tienes junto a los otros tres formatos. Busca la edad en cada uno:
 
 En una tabla puede faltar cualquier campo, y pueden ir en cualquier orden. Para encontrarlos hay una lista, la <Define id="vtable-de-flatbuffers">vtable</Define>, con números de 16 bits. Los dos primeros son lo que mide ella y lo que mide la tabla. Después hay uno por cada campo del esquema, que dice a qué distancia está del principio de la tabla <F id="16_esp_2026_flatbuffers_internals" en="«Tables»" />. (En C++ se llama igual una lista de funciones que no tiene nada que ver.)
 
-`lee_campo` hace todo el camino. Va a la tabla, retrocede hasta su lista, mira el sitio y lee. Hay dos ocasiones en las que da el valor por defecto. En la partícula de arriba, la velocidad en y tiene un 0 en la lista, porque quien la escribió no la puso. En la otra, el campo es más nuevo que el mensaje y la lista es tan corta que no llega hasta él. Le añadimos una masa que vale 1 si nadie dice otra cosa. Es el octavo campo de la lista, y por eso se busca con un 7:
+`lee_campo` hace todo el camino. Va a la tabla, de ahí a su lista, mira el sitio y lee. Hay dos ocasiones en las que da el valor por defecto. En la partícula de arriba, la velocidad en y tiene un 0 en la lista, porque quien la escribió no la puso. En la otra, el campo es más nuevo que el mensaje y la lista es tan corta que no llega hasta él. Le añadimos una masa que vale 1 si nadie dice otra cosa. Es el octavo campo de la lista, y por eso se busca con un 7:
 
 <Codigo ejemplo="serializacion/formatos" archivo="masa.py" region="flat" />
 
@@ -278,7 +278,9 @@ Una lista de 18 bytes para una partícula de 28 parece mucho, pero en una nube c
 
 <Codigo ejemplo="serializacion/formatos" archivo="flat.py" region="tabla" />
 
-Cada campo llega con su formato, su valor y su valor por defecto, y `self.pon` lo escribe delante de lo que ya hay y dice en qué sitio ha quedado. El mensaje entero se hace de atrás adelante, porque las distancias van siempre hacia delante y así, cuando toca escribir una, lo que señala ya está puesto. Como lo único que no se mueve es el final, todos los sitios se cuentan desde ahí. Según sus autores, así hay que llevar muchas menos cuentas <F id="16_esp_2026_flatbuffers_internals" en="«Construction»" />.
+Cada campo llega con su formato, su valor y su valor por defecto, y `self.pon` lo escribe delante de lo que ya hay y dice en qué sitio ha quedado. El mensaje entero se hace de atrás adelante, porque las distancias van hacia delante y así, cuando toca escribir una, lo que señala ya está puesto. Como lo único que no se mueve es el final, todos los sitios se cuentan desde ahí. Según sus autores, así hay que llevar muchas menos cuentas <F id="16_esp_2026_flatbuffers_internals" en="«Construction»" />.
+
+La distancia de una tabla a su lista es la excepción. La primera tabla escribe su lista justo delante de ella, y para encontrarla hay que retroceder. Las que vienen después quedan delante de las dos, y tienen la misma lista más adelante. Por eso `lee_campo` lee ese número con signo <F id="16_esp_2026_flatbuffers_internals" en="«Tables»" />.
 
 Recorre tú el camino hasta un campo, y mira qué cambia si falta:
 
@@ -354,7 +356,7 @@ Los punteros de un mensaje los ha escrito otro. Esta función construye uno a ma
 
 <Salida ejemplo="serializacion/formatos" paso="limite" />
 
-Está prohibido que dos punteros lleven al mismo objeto. Comprobarlo al llegar obligaría a recorrer el mensaje entero, que es lo que no se quería hacer, así que se comprueba otra cosa más barata. Cada vez que se sigue un puntero se suma lo que ocupa aquello a lo que lleva, y al pasar de un límite se para:
+Está prohibido que dos punteros lleven al mismo objeto. Comprobarlo al llegar obligaría a recorrer el mensaje entero, que es lo que no se quería hacer, así que se comprueba otra cosa más barata. Cada vez que se sigue un puntero se suma lo que ocupa aquello a lo que lleva, y al pasar de un límite se para. Una lista de estructuras vacías no ocupa nada y puede decir que tiene quinientos millones, así que en ese caso hay que contar cada una como si fuera una palabra <F id="16_esp_2026_capnproto_encoding_spec" en="«Security Considerations»" />. Nuestro lector solo sabe de listas de punteros:
 
 <Codigo ejemplo="serializacion/formatos" archivo="limite.py" region="lector" />
 
@@ -429,11 +431,11 @@ Funciona porque las dos máquinas ordenan los bytes igual. El esquema dice en qu
 
 Con un formato de texto no hay más remedio que analizar, y aun así se puede hacer sin copiar. pugixml es una biblioteca de C++ que lee XML. Su autor, Arseny Kapoulkine, cuenta que lo corriente es copiar cada nombre y cada texto a su propio sitio, con peticiones de todos los tamaños. Él deja las palabras donde estaban y guarda dónde empieza cada una <F id="16_lib_2013_posa_parsing_xml_speed_of_light" en="«In-place parsing»" />. Es el <Define id="analisis-en-el-sitio">análisis en el sitio</Define>.
 
-Nuestro analizador es de juguete y solo sabe de elementos y texto. Estos son los bytes antes y después de pasar por ellos:
+Nuestro analizador es de juguete. Dentro de un elemento espera un texto u otros elementos, y nunca las dos cosas. Estos son los bytes antes y después de pasar por ellos:
 
 <Salida ejemplo="serializacion/xml" paso="chispa" />
 
-Para que un texto sea una cadena de C tiene que acabar en cero, y cada cero ha caído encima de un `<` o un `>` que ya no hacía falta. En la nota había `&lt;` y otras cosas así, que hay que cambiar por la letra de verdad. También se hace encima:
+Para que un texto sea una cadena de C tiene que acabar en cero, y casi todos los ceros han caído encima de un `<` o un `>` que ya no hacía falta. El de la nota está antes, porque el texto ha encogido. Tenía `&lt;` y otras cosas así, que hay que cambiar por la letra de verdad, y también se hace encima:
 
 <Codigo ejemplo="serializacion/xml" archivo="xml.c" region="texto" />
 
@@ -490,15 +492,15 @@ En <Hito id="ms-2026-zero-copy-wire-formats">estos formatos</Hito> se suele cont
 
 <Salida ejemplo="serializacion/formatos" paso="ocupan" />
 
-Es verdad en la segunda, donde Protobuf no escribe los ceros y los demás sí. En la primera no hay ceros que ahorrar, y casi todo son números de coma flotante que ocupan cuatro bytes en todas partes. Ahí gana Arrow, que no pone nada entre uno y otro. Y si se comprime lo que se manda, gana en los dos casos, porque los números parecidos han quedado juntos. Antes de decidir por el tamaño hay que mirar qué se va a mandar.
+Es verdad en la segunda. Protobuf no escribe los ceros y se queda en poco más de la tercera parte. FlatBuffers tampoco, y aun así ocupa bastante más, porque cada partícula lleva delante sus distancias. Cap'n Proto y Arrow los escriben todos y ocupan lo mismo que antes. En la primera no hay ceros que ahorrar, y casi todo son números de coma flotante que ocupan cuatro bytes en todas partes. Ahí gana Arrow, que no pone nada entre uno y otro. Y si se comprime lo que se manda, gana en los dos casos, porque los números parecidos han quedado juntos. Antes de decidir por el tamaño hay que mirar qué se va a mandar.
 
 | | Llegar a un campo | Cambiarlo en su sitio | Añadir uno nuevo | Lo que hay que comprobar |
 | --- | --- | --- | --- | --- |
 | JSON | Leer todo el texto | Si mide lo mismo | Otro nombre | Que esté bien escrito |
 | Protobuf | Pasar por los de delante | Si está y mide lo mismo | Otro número | Al analizar, todo de una vez |
 | FlatBuffers | Seguir distancias | Si está | Al final del esquema | Cada distancia |
-| Cap'n Proto | Una suma | Siempre | El número siguiente | Cada puntero, y cuánto se lleva leído |
-| Arrow | Una suma, y toda la columna al lado | Siempre | Otra columna, con otro esquema | La descripción de cada lote |
+| Cap'n Proto | Una suma | Los números, si el mensaje llega hasta él | El número siguiente | Cada puntero, y cuánto se lleva leído |
+| Arrow | Una suma, y toda la columna al lado | Los números | Otra columna, con otro esquema | La descripción de cada lote |
 
 Lo de cambiarlo en su sitio también lo hemos probado, con la edad y con la velocidad que vale cero:
 

@@ -1,6 +1,6 @@
 {
   "id": "serializacion/xml",
-  "huella": "c6ecb8f80902b97739b9700cf8f492e807b00787a9f933831c973a92d5800071",
+  "huella": "cdd7056facbab21ef21c7ab460e9c692855fbefc141880b95290cee11f3bb2ac",
   "huellas": {
     "manifiesto": "c6fc273aeb6d30677414150e6a423d49e067975ae96ae9c7cf9afad4825e758b",
     "archivos": [
@@ -10,7 +10,7 @@
       },
       {
         "nombre": "xml.c",
-        "huella": "7abaffe79def2e01511fd7ecb237bf6060f8c5cd78db8f91760c2ee3cb86ff38"
+        "huella": "8f9be92e60947f98055d67007bb0fb623ccfb78a4173fcccc84b1e07a5703d96"
       },
       {
         "nombre": "chispa.c",
@@ -22,7 +22,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-23T07:01:18.373Z",
+  "ejecutado": "2026-12-23T07:25:27.202Z",
   "herramientas": {
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",

@@ -158,7 +158,7 @@ Nuestro portátil es un x86-64 y no tiene nada de esto. Lo que sí podemos hacer
 
 <RayosX id="rx-etiquetar-y-leer" />
 
-`lee` no tiene nada nuevo. Por eso a un programa que ya está compilado se le puede poner MTE sin tocarlo, con tal de que `malloc` y `free` etiqueten. Para las variables de la pila hay que volver a compilar <F id="04-especificacion-2019-arm-mte-wp" en="pág. 5" />.
+`lee` no tiene nada nuevo. Por eso a un programa que ya está compilado se le puede poner MTE sin tocarlo, con tal de que `malloc` y `free` etiqueten. Para las variables de la pila hay que volver a compilar <F id="04-especificacion-2019-arm-mte-wp" en="págs. 2 y 7" />.
 
 El instrumento es un modelo pequeño, con 128 bytes en ocho granos. Se piden 24 bytes, y detrás hay otro bloque.
 
@@ -178,7 +178,7 @@ Aquí hay un puntero viejo y un sitio que se reutiliza doce veces.
 
 <Instrumento id="ins-etiquetas-de-memoria" escena="el-puntero-viejo" />
 
-Se pueden repartir mejor. Si `malloc` se asegura de que dos bloques vecinos no tengan la misma, un desbordamiento que vaya de seguido se detecta en cuanto llega al grano del vecino <F id="04-paper-2018-serebryany-mte-2018" en="pág. 5" />. Con los punteros viejos se puede intentar algo parecido y no sacar nunca la etiqueta que el bloque tenía justo antes. Este programa compara las dos reglas con un millón de bloques.
+Se pueden repartir mejor. Si `malloc` se asegura de que dos bloques vecinos no tengan la misma, un desbordamiento que vaya de seguido se detecta en cuanto llega al grano del vecino <F id="04-paper-2018-serebryany-mte-2018" en="pág. 5" />. Con los punteros viejos se puede intentar algo parecido. `free` no pone nunca la etiqueta que el bloque tenía, y el `malloc` que vuelve a dar ese sitio se queda con la que encuentra, porque si sacara otra podría salirle la del puntero viejo. Así la etiqueta cambia una vez cada vez que el sitio se reutiliza. Este programa compara las dos reglas con un millón de bloques.
 
 <Codigo ejemplo="defensas-de-memoria/cuantas-veces" archivo="veces.c" />
 
@@ -218,9 +218,9 @@ Al procesador se le puede pedir que avise de tres maneras. Android las usa así 
 
 </Comparativa>
 
-En el segundo modo, un puntero viejo puede escribir encima de otro objeto y el programa sigue un rato con el objeto estropeado. Lo que ya no puede es mandarlo por la red ni escribirlo en un archivo, porque para eso hay que entrar en el núcleo.
+En el segundo modo, un puntero viejo puede escribir encima de otro objeto y el programa sigue un rato con el objeto estropeado. Lo que ya no puede es mandarlo por la red ni guardarlo con `write`, porque para eso hay que entrar en el núcleo.
 
-Se acepta por lo que cuesta. Las medidas que hay en el artículo de 2018 son de unos procesadores SPARC que ya etiquetaban la memoria. Con ellos, el compilador Clang tardaba un 4 % más si el aviso podía llegar tarde y un 26 % más si las escrituras tenían que parar en su sitio <F id="04-paper-2018-serebryany-mte-2018" en="pág. 7" />.
+Se acepta por lo que cuesta. Las medidas que hay en el artículo de 2018 son de unos procesadores SPARC que ya etiquetaban la memoria. Con ellos, el compilador Clang tardaba un 4 % más si el aviso podía llegar tarde y un 26 % más si las escrituras tenían que parar en su sitio <F id="04-paper-2018-serebryany-mte-2018" en="pág. 8" />.
 
 ## Dos punteros iguales que no son iguales
 
@@ -252,7 +252,7 @@ La última línea falla porque x86-64 exige que los bits de arriba sean copia de
 
 Las dos primeras seguirían saliendo igual. Los dos números llevan al mismo entero, y al compararlos el programa dice que son distintos.
 
-En un programa correcto casi no se nota, porque todos los punteros a un bloque llevan la misma etiqueta y al restarlos se anula. Falla donde el programa cuenta con que el número es la dirección y nada más. Un asignador que redondea un puntero hacia abajo para encontrar la cabecera de su página llega a ella con la etiqueta del bloque, que no es la de la cabecera. Quien pregunta si `p` está entre dos direcciones sin etiqueta recibe que no. Y uno que ya guardaba algo suyo en los bits de arriba tendrá que buscarse otro sitio. Para esos casos Arm añadió instrucciones que tratan la etiqueta aparte, como `subp`, que resta dos punteros sin mirarla <F id="04-especificacion-2019-arm-mte-wp" en="pág. 4" />.
+En un programa correcto casi no se nota, porque todos los punteros a un bloque llevan la misma etiqueta y al restarlos se anula. Falla donde el programa cuenta con que el número es la dirección y nada más. Un asignador que redondea un puntero hacia abajo para encontrar la cabecera de su página llega a ella con la etiqueta del bloque, que no es la de la cabecera. Quien pregunta si `p` está entre dos direcciones sin etiqueta recibe que no, salvo que a `p` le haya tocado la 0. Y uno que ya guardaba algo suyo en los bits de arriba tendrá que buscarse otro sitio. Para esos casos Arm añadió instrucciones que tratan la etiqueta aparte, como `subp`, que resta dos punteros sin mirarla <F id="04-especificacion-2019-arm-mte-wp" en="pág. 4" />.
 
 En <C id="procedencia-de-punteros" /> un puntero ya era algo más que el número que se ve al imprimirlo, aunque eso solo lo sabía el compilador. Con MTE una parte se ve en los bits.
 
@@ -266,7 +266,7 @@ Falta el tercer dato, de dónde ha salido el puntero. En este programa, una fich
 
 <Predice
   id="puntero-pisado"
-  pregunta="Se le pasa `Penelope@`, de nueve letras. El saldo de la ficha es 10. ¿Qué escribe la segunda vez?"
+  pregunta="Se le pasa `Penelope@`, de nueve caracteres. El saldo de la ficha es 10. ¿Qué escribe la segunda vez?"
   ejemplo="defensas-de-memoria/puntero-pisado"
   paso="ejecutar"
 >
@@ -356,7 +356,7 @@ Cornucopia, un añadido al sistema CheriBSD, lo hace en tres tiempos <F id="04-p
 2. Cuando hay bastante en cuarentena, se recorren la memoria y los registros y se apaga la marca de toda capacidad que lleve a uno de esos bloques. A eso se le llama *revocar*.
 3. Ya no queda ninguna, y los bloques se pueden volver a dar.
 
-En el modelo es un bucle.
+En el modelo son dos bucles, uno para los registros y otro para la memoria.
 
 <Codigo ejemplo="defensas-de-memoria/capacidad" archivo="capacidad.c" region="revocar" />
 
@@ -364,7 +364,7 @@ En el modelo es un bucle.
 
 <Predice
   id="en-cuarentena"
-  pregunta="El bloque tenía un 7. Se libera, y antes del recorrido se lee con una de las dos copias que quedaban de la capacidad. ¿Qué pasa?"
+  pregunta="El bloque tenía un 7. Se libera, y antes del recorrido se lee con una de las dos copias que quedaban en la memoria. ¿Qué pasa?"
 >
   <Opcion>No deja leer, porque el bloque está liberado</Opcion>
   <Opcion correcta>Se lee el 7</Opcion>
@@ -373,7 +373,7 @@ En el modelo es un bucle.
 
 <Salida ejemplo="defensas-de-memoria/capacidad" paso="tiempo" />
 
-Es un uso tras liberar y no se ha detectado. Tampoco hace daño, porque el sitio no es de nadie todavía.
+Es un uso tras liberar y no se ha detectado. Tampoco hace daño, porque el sitio no es de nadie todavía. Después se anulan las tres, las dos copias y la que seguía en un registro.
 
   </Respuesta>
 </Predice>
@@ -382,7 +382,7 @@ Cornucopia no busca errores. Se asegura de que un bloque no tenga a la vez un du
 
 Queda fuera una dirección guardada como entero. No es una capacidad, el recorrido no la toca, y un programa que use direcciones como clave puede encontrar en su tabla lo que apuntó del bloque anterior.
 
-En el prototipo, un procesador CHERI montado en un chip programable, costaba de media menos de un 2 % de tiempo, y un 8,9 % en el peor de los programas de prueba <F id="04-paper-2020-filardo-cornucopia-2020" en="pág. 1" />. La cuarentena ocupa memoria. La dejaron llegar a un cuarto del montón, que es un tercio más de lo que el programa tiene en uso <F id="04-paper-2020-filardo-cornucopia-2020" en="págs. 8 y 10" />.
+En el prototipo, un procesador CHERI montado en un chip programable, los programas de prueba tardaban de media un 5,8 % más si el recorrido lo hacía el mismo núcleo, y un 1,9 % más si lo hacía otro. En el peor de ellos era un 26,2 % y un 8,9 % <F id="04-paper-2020-filardo-cornucopia-2020" en="pág. 9" />. La cuarentena ocupa memoria. La dejaron llegar a un cuarto del montón, que es un tercio más de lo que el programa tiene en uso <F id="04-paper-2020-filardo-cornucopia-2020" en="págs. 8 y 10" />.
 
 ## Que el compilador no acepte el error
 
@@ -439,7 +439,7 @@ En el segundo, ¿en qué grano cae el byte 25? ¿Cuántos granos ocupan 20 bytes
 | 4 | No | 15 de cada 16 | No |
 | 5 | No | No | No |
 
-Veinte bytes ocupan dos granos, del 0 al 31, y el 25 cae en lo que sobra del segundo. MTE no ve ni el primero ni el segundo. El byte 4000 está lejos, y la regla de los vecinos no ayuda. En el cuarto, si además se evita la etiqueta anterior, la primera reutilización se detecta siempre.
+Veinte bytes ocupan dos granos, del 0 al 31, y el 25 cae en lo que sobra del segundo. MTE no ve ni el primero ni el segundo. El byte 4000 está lejos, y la regla de los vecinos no ayuda. En el cuarto, si además `free` evita la etiqueta anterior y `malloc` se queda con la que encuentra, la primera reutilización se detecta siempre.
 
 En el quinto no se sale nadie del bloque. CHERI lo vería si se compila pidiendo límites para cada miembro.
 

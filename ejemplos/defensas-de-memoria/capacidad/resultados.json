@@ -1,16 +1,16 @@
 {
   "id": "defensas-de-memoria/capacidad",
-  "huella": "199c6781d0b199195529de8e2e9540aff26413cc66261612dd2bb0afee973a45",
+  "huella": "ccba4c3242e8301c0c2cdf52839dad3361e0aaaf83bf590f9c8804a503618aac",
   "huellas": {
     "manifiesto": "e8038053584adf36455ea4346b900a921fc5af0701d4c8266978364d37bf9255",
     "archivos": [
       {
         "nombre": "capacidad.c",
-        "huella": "076c1b4825709e753771fe7866d9117f5bdae949b3bce1cc6e92003b1584a8a1"
+        "huella": "ec397c38afc69ed85b11fd5c64c00e08c22c291a36fafa55cdcb6ac1a326ffe8"
       }
     ]
   },
-  "ejecutado": "2026-12-23T04:46:34.655Z",
+  "ejecutado": "2026-12-23T05:20:38.041Z",
   "herramientas": {
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
@@ -30,7 +30,7 @@
       "orden": "gcc -std=c23 -O2 -Wall -Wextra capacidad.c -o capacidad && ./capacidad tiempo",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "se libera el bloque, que queda en cuarentena\n  en el 96 hay un 7\nse revoca lo que lleve a él, y ya se puede volver a dar\n  anuladas: 2\n  no: no es una capacidad\n",
+      "salida": "se libera el bloque, que queda en cuarentena\n  en el 96 hay un 7\nse revoca lo que lleve a él, y ya se puede volver a dar\n  anuladas: 3\n  no: no es una capacidad\n  no: no es una capacidad\n",
       "errores": ""
     }
   ]

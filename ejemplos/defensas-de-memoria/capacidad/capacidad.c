@@ -60,9 +60,16 @@ static void ensena(struct registro r) {
 }
 
 // region: revocar
-// Recorre la memoria y anula las que lleven a ese bloque.
-static void revoca(uint32_t base, uint32_t limite) {
+// Anula las que lleven a ese bloque, en la memoria y en los registros.
+static void revoca(uint32_t base, uint32_t limite,
+                   struct registro *registros, int cuantos) {
     int cuantas = 0;
+    for (int i = 0; i < cuantos; i += 1) {
+        struct registro *r = &registros[i];
+        if (!r->vale || r->c.base < base || r->c.base >= limite) continue;
+        r->vale = false;
+        cuantas += 1;
+    }
     for (int i = 0; i < 128 / 16; i += 1) {
         struct capacidad c;
         memcpy(&c, &memoria[16 * i], 16);
@@ -101,17 +108,19 @@ static void espacio(struct registro todo) {
 
 // region: tiempo
 static void tiempo(struct registro todo) {
-    struct registro bloque = estrecha(todo, 96, 112, LEER | ESCRIBIR);
+    struct registro registros[] = {
+        estrecha(todo, 96, 112, LEER | ESCRIBIR)};
     struct registro una = estrecha(todo, 32, 48, LEER | ESCRIBIR);
     struct registro otra = estrecha(todo, 48, 64, LEER | ESCRIBIR);
-    escribe_capacidad(una, bloque); // dos copias en la memoria
-    escribe_capacidad(otra, bloque);
+    escribe_capacidad(una, registros[0]); // y dos copias en la memoria
+    escribe_capacidad(otra, registros[0]);
 
     puts("se libera el bloque, que queda en cuarentena");
     ensena(lee_capacidad(otra));
     puts("se revoca lo que lleve a él, y ya se puede volver a dar");
-    revoca(96, 112);
+    revoca(96, 112, registros, 1);
     ensena(lee_capacidad(otra));
+    ensena(registros[0]);
 }
 // endregion
 

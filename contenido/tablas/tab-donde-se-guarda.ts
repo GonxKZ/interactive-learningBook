@@ -230,9 +230,10 @@ const tabla: TablaExplicada = {
               visto: visto('capacidad', 'en el 96 hay un 7'),
             },
             {
-              cuando: 'Se revoca un bloque con dos copias de su capacidad',
-              pasa: 'Se anulan las dos.',
-              visto: visto('capacidad', 'anuladas: 2'),
+              cuando:
+                'Se revoca un bloque con dos copias de su capacidad en la memoria y otra en un registro',
+              pasa: 'Se anulan las tres.',
+              visto: visto('capacidad', 'anuladas: 3'),
             },
           ],
         },

@@ -311,8 +311,7 @@ const topeDe = unaVez(({ preparado }) =>
 );
 
 /** Lo alto que se pinta un número cuando no cabe escrito: de 0 a 1, y vacía la casilla que vale cero. */
-const colmoDe = (calle: Calle, valor: number): number =>
-  Math.min(1, Math.max(0, valor / topeDe(calle)));
+const colmoDe = (calle: Calle, valor: number): number => Math.min(1, Math.max(0, valor / topeDe(calle)));
 
 /** Lo alto del dibujo de una línea en pequeño. Un número llega como mucho a ocho décimas, y así se separa del borde. */
 export const ALTO_DE_MINIATURA = 10;

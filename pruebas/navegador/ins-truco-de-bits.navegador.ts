@@ -58,6 +58,7 @@ test('un byte abre su nota', async ({ page }) => {
 test('con otra palabra se empieza otra vez, también en un teléfono', async ({ page }) => {
   const mesa = await abrir(page, 'libre', 390, 844);
   await mesa.getByRole('textbox', { name: /La palabra/u }).fill('b40');
+  await mesa.getByRole('button', { name: 'Empezar con esto' }).click();
   await expect(mesa.locator('[data-pieza="palabra"] .truco-hexadecimal')).toHaveText('00000b40');
   await tira(mesa).press('End');
   await expect(mesa.locator('.truco-respuesta > b')).toHaveText('4096');

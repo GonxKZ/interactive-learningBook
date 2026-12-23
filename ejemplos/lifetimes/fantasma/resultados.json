@@ -1,0 +1,53 @@
+{
+  "id": "lifetimes/fantasma",
+  "huella": "4aef03e852fa98894378708d08e89124520512cfbe6b7d5e85a14d64d3226951",
+  "huellas": {
+    "manifiesto": "f9c0f9e41216d8a2221c6fb48e52f8c28c76f4340e8123ad425e6b197aad47e3",
+    "archivos": [
+      {
+        "nombre": "sin-usar.rs",
+        "huella": "a3862da746d7872f8d755d3bbd22ac13a4dbdcc47a06987886e399a5a0ec74d0"
+      },
+      {
+        "nombre": "con-marca.rs",
+        "huella": "7974ff0b512c0252bc4bd9eb47daa7ecd42856d11d47dca6529dc24f1bdabe66"
+      },
+      {
+        "nombre": "protege.rs",
+        "huella": "03cc614d186e48976a5235c16c411dec77bb66e51e53683eb2172e6b6ea8d4af"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:53:37.866Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "sin-usar",
+      "orden": "rustc --edition 2024 sin-usar.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error[E0392]: lifetime parameter `'a` is never used\n --> sin-usar.rs:1:14\n  |\n1 | struct Vista<'a, T> {\n  |              ^^ unused lifetime parameter\n  |\n  = help: consider removing `'a`, referring to it in a field, or using a marker such as `PhantomData`\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0392`.\n"
+    },
+    {
+      "id": "con-marca",
+      "orden": "rustc --edition 2024 con-marca.rs && ./con-marca",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Some(9), 16 bytes\n",
+      "errores": ""
+    },
+    {
+      "id": "protege",
+      "orden": "rustc --edition 2024 protege.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error[E0505]: cannot move out of `notas` because it is borrowed\n  --> protege.rs:26:10\n   |\n24 |     let notas = vec![7, 8, 9];\n   |         ----- binding `notas` declared here\n25 |     let vista = Vista::nueva(&notas);\n   |                              ------ borrow of `notas` occurs here\n26 |     drop(notas);\n   |          ^^^^^ move out of `notas` occurs here\n27 |     println!(\"{:?}\", vista.ultima());\n   |                      ----- borrow later used here\n   |\nhelp: consider cloning the value if the performance cost is acceptable\n   |\n25 |     let vista = Vista::nueva(&notas.clone());\n   |                                    ++++++++\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0505`.\n"
+    }
+  ]
+}

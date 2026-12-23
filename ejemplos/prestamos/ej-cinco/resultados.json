@@ -1,0 +1,77 @@
+{
+  "id": "prestamos/ej-cinco",
+  "huella": "ce6931b9c012b588c105b754ca2015ad4f6183186093d81d38c3761161fe17eb",
+  "huellas": {
+    "manifiesto": "bd7f2908253422683dbb082358d9fdfe966371f733024b506cb6009a5f29f4be",
+    "archivos": [
+      {
+        "nombre": "uno.rs",
+        "huella": "316bb16ed12770d39cf98d783c4b41ba2b37dec5679b62f2400e34e2cb5a4f1c"
+      },
+      {
+        "nombre": "dos.rs",
+        "huella": "e71b9cf8a9144654625ca120d23858028651583310ae718302d6a32c27783205"
+      },
+      {
+        "nombre": "tres.rs",
+        "huella": "acd834fd9a7da5da552ee9571f2fe582944a0abbe27893805b2fe610d0c6d64b"
+      },
+      {
+        "nombre": "cuatro.rs",
+        "huella": "eccc38a814b87595c742201d445525342bd06aa3012d47ebdb4473055742ecc0"
+      },
+      {
+        "nombre": "cinco.rs",
+        "huella": "0222599d64ae3b1ba671722f20d680f1c776eef4154f01bcd95eb0e1e60a7233"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:34:26.493Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "uno",
+      "orden": "rustc --edition 2024 uno.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error[E0506]: cannot assign to `nota` because it is borrowed\n --> uno.rs:4:5\n  |\n3 |     let quien_mira = &nota;\n  |                      ----- `nota` is borrowed here\n4 |     nota += 1;\n  |     ^^^^^^^^^ `nota` is assigned to here but it was already borrowed\n5 |     println!(\"{quien_mira}\");\n  |                ---------- borrow later used here\n\nwarning: value assigned to `nota` is never read\n --> uno.rs:4:5\n  |\n4 |     nota += 1;\n  |     ^^^^^^^^^\n  |\n  = help: maybe it is overwritten before being read?\n  = note: `#[warn(unused_assignments)]` (part of `#[warn(unused)]`) on by default\n\nerror: aborting due to 1 previous error; 1 warning emitted\n\nFor more information about this error, try `rustc --explain E0506`.\n"
+    },
+    {
+      "id": "dos",
+      "orden": "rustc --edition 2024 dos.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error[E0597]: `texto` does not live long enough\n --> dos.rs:5:21\n  |\n2 |     let mut largos = Vec::new();\n  |         ---------- variable `largos` declared here\n3 |     for n in 1..4 {\n4 |         let texto = \"a\".repeat(n);\n  |             ----- binding `texto` declared here\n5 |         largos.push(&texto);\n  |                     ^^^^^^ borrowed value does not live long enough\n6 |     }\n  |     - `texto` dropped here while still borrowed\n7 |     println!(\"{}\", largos.len());\n  |                    ------ borrow later used here\n  |\n  = note: `largos` is a collection that stores borrowed references, but `texto` does not live long enough to be stored in it\n  = help: buffer reuse with borrowed references requires unsafe code or restructuring\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0597`.\n"
+    },
+    {
+      "id": "tres",
+      "orden": "rustc --edition 2024 tres.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error[E0499]: cannot borrow `notas` as mutable more than once at a time\n --> tres.rs:8:22\n  |\n7 |     let una = mayor(&mut notas);\n  |                     ---------- first mutable borrow occurs here\n8 |     let otra = mayor(&mut notas);\n  |                      ^^^^^^^^^^ second mutable borrow occurs here\n9 |     *una += *otra;\n  |     ------------- first borrow later used here\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0499`.\n"
+    },
+    {
+      "id": "cuatro",
+      "orden": "rustc --edition 2024 cuatro.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error[E0716]: temporary value dropped while borrowed\n --> cuatro.rs:2:18\n  |\n2 |     let saludo = String::from(\"hola\").as_str();\n  |                  ^^^^^^^^^^^^^^^^^^^^         - temporary value is freed at the end of this statement\n  |                  |\n  |                  creates a temporary value which is freed while still in use\n3 |     println!(\"{saludo}\");\n  |                ------ borrow later used here\n  |\nhelp: consider using a `let` binding to create a longer lived value\n  |\n2 ~     let binding = String::from(\"hola\");\n3 ~     let saludo = binding.as_str();\n  |\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0716`.\n"
+    },
+    {
+      "id": "cinco",
+      "orden": "rustc --edition 2024 cinco.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error[E0505]: cannot move out of `carta` because it is borrowed\n --> cinco.rs:8:13\n  |\n6 |     let carta = String::from(\"hola a todos\");\n  |         ----- binding `carta` declared here\n7 |     let principio = &carta[..4];\n  |                      ----- borrow of `carta` occurs here\n8 |     guardar(carta);\n  |             ^^^^^ move out of `carta` occurs here\n9 |     println!(\"{principio}\");\n  |                --------- borrow later used here\n  |\nhelp: consider cloning the value if the performance cost is acceptable\n  |\n7 |     let principio = &carta.clone()[..4];\n  |                           ++++++++\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0505`.\n"
+    }
+  ]
+}

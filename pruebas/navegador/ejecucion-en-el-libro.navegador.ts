@@ -130,7 +130,7 @@ const aLaVista = (cosa: Locator): Promise<boolean> =>
 
 for (const movimiento of ['reduce', 'no-preference'] as const) {
   test(`tocar el listado lleva al dibujo y ejecuta la línea (${movimiento})`, async ({ page }) => {
-    test.setTimeout(90_000);
+    test.setTimeout(180_000);
     await page.emulateMedia({ reducedMotion: movimiento });
     await abrir(page, 'errores-de-memoria', { width: 390, height: 844 });
     // La hoja que vuela lleva copias de lo que se ve: aquí cuentan solo las páginas del libro.
@@ -157,10 +157,14 @@ for (const movimiento of ['reduce', 'no-preference'] as const) {
     await expect.poll(() => aLaVista(lamina), { timeout: 20_000 }).toBe(true);
     // Se ejecuta cuando la hoja ha caído, y con la máquina cargada eso tarda.
     await expect(ejecutada).toHaveText('línea 31', { timeout: 20_000 });
+    // La frase sale al momento, y el programa aún va de camino: la línea en curso es otra en cada paso. Se espera a que
+    // pare en la siguiente, porque el clic se quedaría buscando una que la tira ya ha dejado atrás.
+    const enCurso = camara.locator('.ej-tira [data-actual]:not([data-en-marcha])');
+    await expect(enCurso).toHaveAttribute('data-linea', '32', { timeout: 60_000 });
     // Y en la tira, sin moverse de la página.
     const antes = page.url();
-    await camara.locator('.ej-tira [data-actual]').click();
-    await expect(ejecutada).toHaveText('línea 32');
+    await enCurso.click();
+    await expect(ejecutada).toHaveText('línea 32', { timeout: 20_000 });
     expect(await aLaVista(lamina)).toBe(true);
     expect(page.url()).toBe(antes);
   });

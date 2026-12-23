@@ -1,9 +1,0 @@
----
-/** Todas las escenas del planificador, una debajo de otra. */
-import { mesaDelPlanificador } from '#dominio/instrumentos/ins-planificador-de-juguete/instrumento.ts';
-import Mesa from '#ui/laboratorio/Mesa.astro';
----
-
-{mesaDelPlanificador.escenarios.map(({ id }) => (
-  <Mesa mesa="ins-planificador-de-juguete" escena={id} />
-))}

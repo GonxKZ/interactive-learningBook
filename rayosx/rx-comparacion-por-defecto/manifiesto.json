@@ -1,0 +1,61 @@
+{
+  "id": "rx-comparacion-por-defecto",
+  "titulo": "Lo que queda de una comparación por defecto",
+  "archivo": "version.cpp",
+  "capas": [
+    {
+      "id": "gcc-o2",
+      "genera": "ensamblador",
+      "compilador": "gcc",
+      "opciones": "-std=c++23 -O2"
+    },
+    {
+      "id": "clang-o2",
+      "genera": "ensamblador",
+      "compilador": "clang",
+      "opciones": "-std=c++23 -O2"
+    }
+  ],
+  "notas": [
+    {
+      "capa": "gcc-o2",
+      "contiene": "cmpl %edx, (%rdi)",
+      "texto": "Los dos `mayor`, cara a cara. No hay ninguna llamada a `operator==`, porque el compilador ha puesto aquí lo que hacía."
+    },
+    {
+      "capa": "gcc-o2",
+      "contiene": "jne .L1",
+      "texto": "Si no son iguales ya está decidido, y el segundo número ni se lee. En `eax` ya hay un 0, que es `false`."
+    },
+    {
+      "capa": "gcc-o2",
+      "contiene": "je .L10",
+      "texto": "Los `mayor` se han comparado una vez, y sirve para dos preguntas, si uno es menor y si son iguales. Solo entonces se miran los `menor`. Del objeto que devuelve `<=>` no queda nada."
+    },
+    {
+      "capa": "gcc-o2",
+      "contiene": "cmove %edx, %eax",
+      "texto": "Esta sobra. Pone un 0 cuando los dos `menor` son iguales, y `setl` ya lo había puesto. Es el resto del caso «igual», que `<=>` distingue y a `<` le da lo mismo."
+    },
+    {
+      "capa": "clang-o2",
+      "contiene": "movq (%rdi), %xmm0",
+      "texto": "Clang lee los ocho bytes de una vez, los dos números juntos."
+    },
+    {
+      "capa": "clang-o2",
+      "contiene": "pcmpeqd %xmm0, %xmm1",
+      "texto": "Los compara a la vez, cada uno con el suyo."
+    },
+    {
+      "capa": "clang-o2",
+      "contiene": "cmpl $3, %eax",
+      "texto": "Un bit por pareja. Si están los dos encendidos, las versiones son iguales. No hay ningún salto."
+    },
+    {
+      "capa": "clang-o2",
+      "contiene": "cmovel %edx, %eax",
+      "texto": "Se han hecho las dos comparaciones, la de `mayor` y la de `menor`. Si los `mayor` son iguales, vale la segunda. La `l` del final dice que se mueven 32 bits."
+    }
+  ]
+}

@@ -242,7 +242,8 @@ export function abrirLibro(libro: HTMLElement): void {
       (uno) => uno !== null && uno !== paginas && paginas.contains(uno) && aLaVista(uno),
     );
     if (aqui instanceof Element) {
-      marca = { nodo: aqui, lugar: 0 };
+      // De una lámina, ella entera: con otro ancho, el nombre que se ha tocado puede no salir.
+      marca = { nodo: aqui.closest('[data-caja]') ?? aqui, lugar: 0 };
       return;
     }
     const bloque = bloques.find(({ hasta }) => hasta >= pagina);
@@ -252,9 +253,8 @@ export function abrirLibro(libro: HTMLElement): void {
 
   function paginaDeLaMarca({ nodo, lugar }: Marca): number | null {
     if (!paginas.contains(nodo)) return null;
-    if (nodo instanceof Element) return paginaDe(nodo);
     const tramo = document.createRange();
-    const largo = nodo.textContent?.length ?? 0;
+    const largo = nodo instanceof Element ? 0 : (nodo.textContent?.length ?? 0);
     // El espacio con el que acaba una línea no ocupa sitio: vale la letra siguiente.
     for (let letra = Math.min(lugar, largo - 1); letra >= 0 && letra < largo; letra += 1) {
       tramo.setStart(nodo, letra);
@@ -262,8 +262,8 @@ export function abrirLibro(libro: HTMLElement): void {
       const suya = paginaDe(tramo);
       if (suya !== null) return suya;
     }
-    // Dentro de algo cerrado no hay letras con sitio: se va a lo que las guarda.
-    let donde = nodo.parentElement;
+    // Lo que está dentro de algo cerrado, o no sale con este ancho, no tiene sitio: se va a lo que lo guarda.
+    let donde = nodo instanceof Element ? nodo : nodo.parentElement;
     while (donde !== null && donde !== paginas && paginaDe(donde) === null) donde = donde.parentElement;
     return donde === null || donde === paginas ? null : paginaDe(donde);
   }

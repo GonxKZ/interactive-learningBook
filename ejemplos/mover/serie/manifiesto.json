@@ -1,0 +1,22 @@
+{
+  "id": "mover/serie",
+  "titulo": "Un vector escrito a mano",
+  "archivos": [
+    "serie.hpp",
+    "usar.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Copiar una vez y mover dos",
+      "orden": "g++ -std=c++23 -Wall -Wextra -fsanitize=address,undefined usar.cpp -o usar && ./usar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "quedan 0, 4 y 0"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

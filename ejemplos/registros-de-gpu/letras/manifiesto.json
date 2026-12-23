@@ -1,0 +1,36 @@
+{
+  "id": "registros-de-gpu/letras",
+  "titulo": "Contar cuatro letras con un array por hilo",
+  "archivos": [
+    "letras.cu"
+  ],
+  "pasos": [
+    {
+      "id": "medir",
+      "titulo": "Lo que ocupa y lo que tarda cada manera de contar",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 letras.cu -o letras && ./letras",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^con indice +17 +16 B"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 4096
+      }
+    },
+    {
+      "id": "en-sass",
+      "titulo": "Los accesos a la memoria local de la primera",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 -cubin letras.cu -o letras.cubin && cuobjdump -sass -fun _Z10con_indicePKcPi letras.cubin | sed -nE 's@^ +/\\*([0-9a-f]{4})\\*/ +(.*;) .*@\\1  \\2@p' | grep -E 'STL|LDL' | sed -n 1,5p",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "LDL"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

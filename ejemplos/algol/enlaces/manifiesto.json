@@ -1,0 +1,20 @@
+{
+  "id": "algol/enlaces",
+  "titulo": "Un procedimiento que se declara en una llamada y se ejecuta en otra",
+  "archivos": ["anidado.algol", "anidado.c", "anidado.py"],
+  "pasos": [
+    {
+      "id": "a-mano",
+      "titulo": "Con los dos enlaces escritos a mano, en C",
+      "orden": "gcc -std=c23 -Wall -Wextra anidado.c -o anidado && ./anidado",
+      "espera": { "clase": "exito", "salida": { "contiene": "escrita dentro de baja con n = 2" } }
+    },
+    {
+      "id": "python",
+      "titulo": "El mismo programa en Python",
+      "orden": "python3 anidado.py",
+      "espera": { "clase": "exito", "salida": { "contiene": "2\n1" } }
+    }
+  ],
+  "determinista": true
+}

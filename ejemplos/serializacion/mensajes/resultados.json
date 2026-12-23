@@ -1,0 +1,76 @@
+{
+  "id": "serializacion/mensajes",
+  "huella": "35414f7ad36136330cbe266c9107b6bb5a5201bf0fa8c2d578da99c7e732c22f",
+  "huellas": {
+    "manifiesto": "1acf4a3d4dcce85a27155d16468b9ddc8378aa44713adf2e9957a6498fd255e6",
+    "archivos": [
+      {
+        "nombre": "version1.proto",
+        "huella": "6f69a55c6d878fa6ab90c69b854b0526d7e9b2a9706a891e9ddffb6ce7ad896a"
+      },
+      {
+        "nombre": "version2.proto",
+        "huella": "1936b4b553f604222a932841a8c456152595238b344b78999a1cf5d8f0942d6c"
+      },
+      {
+        "nombre": "suelta.proto",
+        "huella": "c5612dc857c4695ecb126ef0376c3eef290c0ae6a7d611efa15a4e308ae6349a"
+      },
+      {
+        "nombre": "una.txt",
+        "huella": "ab65383a46fb3b435307ab07f0a59a843a57acaf3479b60179613aa7d33e8ba9"
+      },
+      {
+        "nombre": "cambio.txt",
+        "huella": "3007f8bfef229c94405b3fc9dc08a924312e6eb86504d9fa832e4e1c535fb8a3"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:58:01.538Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "escribe",
+      "orden": "protoc --encode=Chispa version2.proto < una.txt > una.bin && xxd -g1 una.bin",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "00000000: 08 07 15 00 00 c0 3f 1d 00 00 00 40 22 03 03 0c  ......?....@\"...\n00000010: 09                                               .\n",
+      "errores": ""
+    },
+    {
+      "id": "viejo",
+      "orden": "protoc --decode=Chispa version1.proto < una.bin",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "id: 7\nx: 1.5\n3: 0x40000000\n4: \"\\003\\014\\t\"\n",
+      "errores": ""
+    },
+    {
+      "id": "fusion",
+      "orden": "protoc --encode=Chispa version2.proto < cambio.txt > cambio.bin && cat una.bin cambio.bin | protoc --decode=Chispa version2.proto",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "id: 7\nx: 4\nmasa: 2\nchoques: 3\nchoques: 12\nchoques: 9\nchoques: 5\n",
+      "errores": ""
+    },
+    {
+      "id": "suelta",
+      "orden": "protoc --encode=Chispa suelta.proto < una.txt > suelta.bin && xxd -g1 suelta.bin && protoc --decode=Chispa version2.proto < suelta.bin",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "00000000: 08 07 15 00 00 c0 3f 1d 00 00 00 40 20 03 20 0c  ......?....@ . .\n00000010: 20 09                                             .\nid: 7\nx: 1.5\nmasa: 2\nchoques: 3\nchoques: 12\nchoques: 9\n",
+      "errores": ""
+    },
+    {
+      "id": "cero",
+      "orden": "echo 'id: 7 x: 0' | protoc --encode=Chispa version2.proto | xxd -g1",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "00000000: 08 07                                            ..\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "id": "prestamos/rechaza",
+  "huella": "7d8e5d90ca68c2275b0a80df7c251bcad9bfdc267b619440a35f8f9e359a942e",
+  "huellas": {
+    "manifiesto": "8e88b604301f688fba373581045dbca077576572c323513afa48cfd17fb2c6fd",
+    "archivos": [
+      {
+        "nombre": "buscar.rs",
+        "huella": "69fc7edb29a630a957a9a0f2d6dab0d8a463f177264d74ba88a287b0e7aea377"
+      },
+      {
+        "nombre": "salidas.rs",
+        "huella": "349cbde054de661fbeb063bbffe98ad4ecf53e07f8d4a68e8379087053f1ab8a"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:45:41.479Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "buscar",
+      "orden": "rustc --edition 2024 buscar.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error[E0499]: cannot borrow `*notas` as mutable more than once at a time\n  --> buscar.rs:8:13\n   |\n 4 |   fn buscar_o_crear<'a>(notas: &'a mut HashMap<String, i32>, quien: &str) -> &'a mut i32 {\n   |                     -- lifetime `'a` defined here\n 5 |       match notas.get_mut(quien) {\n   |       -     ----- first mutable borrow occurs here\n   |  _____|\n   | |\n 6 | |         Some(nota) => nota,\n 7 | |         None => {\n 8 | |             notas.insert(quien.to_string(), 0);\n   | |             ^^^^^ second mutable borrow occurs here\n...  |\n11 | |     }\n   | |_____- returning this value requires that `*notas` is borrowed for `'a`\n\nerror[E0499]: cannot borrow `*notas` as mutable more than once at a time\n  --> buscar.rs:9:13\n   |\n 4 |   fn buscar_o_crear<'a>(notas: &'a mut HashMap<String, i32>, quien: &str) -> &'a mut i32 {\n   |                     -- lifetime `'a` defined here\n 5 |       match notas.get_mut(quien) {\n   |       -     ----- first mutable borrow occurs here\n   |  _____|\n   | |\n 6 | |         Some(nota) => nota,\n 7 | |         None => {\n 8 | |             notas.insert(quien.to_string(), 0);\n 9 | |             notas.get_mut(quien).unwrap()\n   | |             ^^^^^ second mutable borrow occurs here\n10 | |         }\n11 | |     }\n   | |_____- returning this value requires that `*notas` is borrowed for `'a`\n\nerror: aborting due to 2 previous errors\n\nFor more information about this error, try `rustc --explain E0499`.\n"
+    },
+    {
+      "id": "salidas",
+      "orden": "rustc --edition 2024 salidas.rs && ./salidas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "10 y 8\n",
+      "errores": ""
+    },
+    {
+      "id": "polonius",
+      "orden": "RUSTC_BOOTSTRAP=1 rustc --edition 2024 -Zpolonius=next buscar.rs && ./buscar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "10\n",
+      "errores": ""
+    }
+  ]
+}

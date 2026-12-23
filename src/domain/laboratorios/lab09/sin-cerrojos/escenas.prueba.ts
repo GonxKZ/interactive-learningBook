@@ -85,7 +85,7 @@ describe('las preguntas', () => {
     [
       'leer-lo-borrado',
       'Sí, si otro lo saca y lo libera entre medias',
-      'viene después de mirar qué hay detrás',
+      'Hay historias en las que el hilo 1 mira detrás de A cuando ya está liberado. El CAS se habría dado cuenta',
     ],
     [
       'todo-parece-igual',
@@ -148,6 +148,7 @@ describe('las preguntas', () => {
       horizonte: 40,
     });
     expect(responder('leer-lo-borrado', anotando).opcion).toBe('No, si lo ha leído es que estaba en la pila');
+    expect(responder('leer-lo-borrado', anotando).porque).toContain('no ocurre en ninguna historia');
     expect(responder('todo-parece-igual', con('contador')).opcion).toBe('Sí, falla y vuelve a empezar');
     const alReves = ({ configuracion }: (typeof escenas)[number]): Partial<(typeof escenas)[number]> => ({
       configuracion: { ...configuracion, turnos: [{ hilo: 2, acabadas: 1 }] },

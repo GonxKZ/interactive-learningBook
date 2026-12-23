@@ -142,15 +142,24 @@ export const escenas: readonly [Escena, ...Escena[]] = [
     horizonte: 12,
     fotogramas: [0, 1, 5, 6],
     prediccion: {
-      pregunta: '¿Puede estar ya liberado el nodo que el hilo 1 acaba de leer en la cabeza cuando vaya a mirarlo?',
+      pregunta:
+        '¿Puede estar ya liberado el nodo que el hilo 1 acaba de leer en la cabeza cuando vaya a mirarlo?',
       opciones: [
         'No, si lo ha leído es que estaba en la pila',
         'Sí, si otro lo saca y lo libera entre medias',
       ],
       segun: 'todas-las-historias',
       correcta: (finales) => (finales.some(({ estado }) => estado.rotura !== null) ? 1 : 0),
-      explicacion: () =>
-        'Tener la dirección no impide que otro libere el nodo. El CAS se habría dado cuenta de que la cabeza ha cambiado, pero viene después de mirar qué hay detrás. En un programa de verdad puede tardar mucho en verse, porque entre leer la cabeza y mirar detrás hay un par de instrucciones, y el otro hilo tiene que sacar y liberar justo ahí. Por eso cuesta tanto encontrarlo.',
+      explicacion: (finales) => {
+        const [rotura] = finales
+          .flatMap(({ estado }) => estado.rotura ?? [])
+          .toSorted((una, otra) => una.hilo - otra.hilo);
+        const ocurre =
+          rotura === undefined
+            ? 'Con esta forma de liberar no ocurre en ninguna historia.'
+            : `Hay historias en las que el hilo ${rotura.hilo} mira detrás de ${rotura.direccion} cuando ya está liberado.`;
+        return `Tener la dirección no impide que otro libere el nodo. ${ocurre} El CAS se habría dado cuenta de que la cabeza ha cambiado, pero viene después de mirar qué hay detrás. En un programa de verdad puede tardar mucho en verse, porque entre leer la cabeza y mirar detrás hay un par de instrucciones, y el otro hilo tiene que sacar y liberar justo ahí. Por eso cuesta tanto encontrarlo.`;
+      },
     },
   },
   {
@@ -209,7 +218,8 @@ export const escenas: readonly [Escena, ...Escena[]] = [
     horizonte: 32,
     fotogramas: [0, 4, 11, 18],
     prediccion: {
-      pregunta: '¿Qué dirección le dan al hilo 2 si saca A, que el 1 tiene anotado, y luego pide un nodo para el 4?',
+      pregunta:
+        '¿Qué dirección le dan al hilo 2 si saca A, que el 1 tiene anotado, y luego pide un nodo para el 4?',
       opciones: ['A, que acaba de sacarlo él', 'Otra dirección'],
       segun: 'las-dos-historias',
       correcta: ([anotando]) => (direccionDe(anotando.estado, 4) === 'A' ? 0 : 1),

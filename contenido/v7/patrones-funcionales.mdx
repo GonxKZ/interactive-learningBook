@@ -19,8 +19,8 @@ O encadenar los pasos, y que de comprobar se encargue `and_then`:
   paso="cuesta"
 >
   <Opcion>Ninguna, porque el compilador lo quita todo</Opcion>
-  <Opcion>Unas diez por cada paso</Opcion>
-  <Opcion correcta>Depende del compilador. Con uno, ninguna, y con otro, diez en total</Opcion>
+  <Opcion>Unas once por cada paso</Opcion>
+  <Opcion correcta>Depende del compilador. Con uno, ninguna, y con otro, once en total</Opcion>
   <Respuesta>
 
 <Salida ejemplo="patrones-funcionales/cadena" paso="cuesta" />
@@ -60,7 +60,7 @@ Lo que cuesta depende de cómo se pase. Hay dos maneras corrientes:
 
 En 1989 John Hughes escribió que lo que hace modular a un lenguaje es el pegamento con el que se pueden juntar los trozos, y que los lenguajes funcionales traen dos nuevos <F id="09-1989-hughes-why-functional-programming-matters" en="p. 3" />. Uno es pasar funciones a otras funciones. El otro es la evaluación perezosa, con la que un trozo produce solo lo que el siguiente le va pidiendo.
 
-Sirve para separar dos cosas que en un bucle van siempre mezcladas, cómo se sacan los datos y cuándo se deja de sacarlos. Hughes parte así el cálculo de una raíz cuadrada, con una lista de aproximaciones que no acaba nunca y otra función que decide cuándo ya vale <F id="09-1989-hughes-why-functional-programming-matters" en="pp. 9 y 10" />. Con nuestra carrera, se quieren los tres primeros del archivo que bajen de tres horas:
+Sirve para separar dos cosas que en un bucle van siempre mezcladas, cómo se sacan los datos y cuándo se deja de sacarlos. Hughes parte así el cálculo de una raíz cuadrada, con una lista de aproximaciones que no acaba nunca y otra función que decide cuándo ya vale <F id="09-1989-hughes-why-functional-programming-matters" en="pp. 9 a 11" />. Con nuestra carrera, se quieren los tres primeros del archivo que bajen de tres horas:
 
 <Codigo ejemplo="patrones-funcionales/perezosos" archivo="primeros.rs" region="cadena" />
 
@@ -210,7 +210,7 @@ Con tres pasos detrás de otro, y uno que solo mira los errores, queda así:
 
 <Diseccion id="dis-una-cadena-de-expected" />
 
-Quienes lo propusieron lo compararon con las otras dos maneras que había <F id="08-paper-2022-botet-p0323r12-std-expected" en="§2" />. Un código de error se ve en la firma, ocupa el sitio de lo que se devuelve y es fácil no mirarlo. Una excepción puede llevar lo que se quiera, y al leer el programa no se ve por dónde puede salir. `expected` se ve en la firma, lleva lo que se quiera y no deja llegar al valor sin haber pasado por él. Dijeron también que era mucho más fácil de optimizar, y eso se puede medir:
+Quienes lo propusieron lo compararon con las otras dos maneras que había <F id="08-paper-2022-botet-p0323r12-std-expected" en="§2" />. Un código de error se ve en la firma, ocupa el sitio de lo que se devuelve y es fácil no mirarlo. Una excepción puede llevar lo que se quiera, y al leer el programa no se ve por dónde puede salir. `expected` se ve en la firma, lleva lo que se quiera, y quien quiera el valor tiene que sacarlo de él. Lo que no hace es obligar a mirar antes. Escribir `*e` cuando dentro hay un error compila sin un solo aviso, y es comportamiento indefinido <F id="08-paper-2022-botet-p0323r12-std-expected" en="§3.14" />. En Rust, sin `unsafe`, al valor solo se llega con un `match`, con `?` o con algo que para el programa, como `unwrap`. Quienes lo propusieron para C++ dijeron también que era mucho más fácil de optimizar, y eso se puede medir:
 
 <Predice
   id="lo-que-cuesta-fallar"
@@ -320,7 +320,7 @@ Gibbons y Oliveira señalan que hacer un recorrido por cada cuenta es ineficient
 
 <Salida ejemplo="patrones-funcionales/contar" paso="cuesta" />
 
-Juntos traen la mitad de líneas a la caché, y ejecutan más instrucciones que por separado. Dando tres vueltas, el compilador ve que la de las letras es la longitud del texto y ni la da, y la de las líneas la hace de dieciséis en dieciséis bytes. Metidas las tres en el mismo bucle, ya no puede. El de Kernighan y Ritchie gana a los dos, porque con cada letra salta por encima de lo que no le toca, y las partes juntas suman en todas el cero o el uno de las líneas. Con un texto que cabe en la caché convienen las tres vueltas, y con un archivo de varios gigas, juntarlas, porque ahí lo que se espera es a que lleguen los datos y con una sola vuelta llegan una vez.
+Juntos traen la mitad de líneas a la caché, y ejecutan más instrucciones que por separado. Dando tres vueltas, el compilador ve que la de las letras es la longitud del texto y ni la da, y la de las líneas la hace de dieciséis en dieciséis bytes. Metidas las tres en el mismo bucle, ya no puede. El de Kernighan y Ritchie gana a los dos, porque con cada letra salta por encima de lo que no le toca, y las partes juntas suman en todas el cero o el uno de las líneas. Traer la mitad de líneas tampoco quiere decir tardar la mitad. Las letras van seguidas, y el procesador las pide antes de que hagan falta. Juntar las vueltas se nota cuando dar otra es volver a leer el archivo del disco, porque no cabe en la memoria.
 
 <Instrumento id="ins-contar-palabras-por-partes" />
 
@@ -380,7 +380,7 @@ Con ocho tipos que solo se distinguen en un número:
 
 <Salida ejemplo="patrones-funcionales/copias" paso="dyn" />
 
-Las ocho copias ocupan cuatro veces más y ejecutan cuatro instrucciones menos por marca. En un programa pequeño gana la primera sin discusión. Con un tipo genérico que se usa con doscientos tipos distintos, el código no cabe en la caché de instrucciones y tarda más en compilar, y entonces lo que se hace es dejar genérica solo una capa fina, que llame a una función que no lo sea.
+Las ocho copias ocupan cuatro veces más y ejecutan cuatro instrucciones menos por marca. En un programa pequeño gana la primera sin discusión. Son unos 100 bytes por copia. Con doscientos tipos serían 20 KB, que todavía caben en una caché de instrucciones de 32. Con una función cuatro veces mayor serían 80, y ya no. Lo que se hace entonces es dejar genérica solo una capa fina, que llame a una función que no lo sea, y de paso se compila antes.
 
 `Acumula` no se puede usar con `dyn`. `vacio` devuelve un valor del tipo sin recibir ninguno, y sin objeto no hay tabla en la que mirar. `Cuenta` está escrito de otra manera por eso.
 
@@ -468,7 +468,7 @@ Las dos cosas se pueden perder, y en este capítulo han salido las maneras de ha
 
 | Qué se ha escrito                                     | Qué queda en el programa                              | Cuánto ha sido aquí                                |
 | ----------------------------------------------------- | ----------------------------------------------------- | -------------------------------------------------- |
-| Una cadena de `and_then` sobre opcionales de 16 bytes | Los mismos saltos que con `if`, o alguna copia de más | Nada en Rust y Clang, diez instrucciones con GCC   |
+| Una cadena de `and_then` sobre opcionales de 16 bytes | Los mismos saltos que con `if`, o alguna copia de más | Nada en Rust y Clang, once instrucciones con GCC   |
 | Una cadena de iteradores que acaba en `sum`           | Un solo bucle                                         | Nada                                               |
 | La misma, con un `collect` en cada paso               | Un vector por paso                                    | 13 peticiones, y dos veces y media más de trabajo  |
 | Una lambda guardada en `std::function`                | Una llamada a través de un puntero                    | 8 instrucciones por marca más que con la plantilla |
@@ -477,7 +477,7 @@ Las dos cosas se pueden perder, y en este capítulo han salido las maneras de ha
 
 </Comparativa>
 
-Las tres últimas tienen algo en común. El tipo de la función, o el tamaño de lo que se lleva, deja de estar a la vista del compilador, y ya no puede quitar nada. Mientras todo sean lambdas que se pasan directamente a plantillas o a funciones genéricas, la cadena acaba siendo el mismo bucle. En cuanto una se guarda, se devuelve desde una función virtual o pasa a otro archivo, hay una llamada de verdad.
+Las tres últimas tienen algo en común. El tipo de la función, o el tamaño de lo que se lleva, deja de estar a la vista del compilador, y ya no puede quitar nada. Mientras todo sean lambdas que se pasan directamente a plantillas o a funciones genéricas, la cadena acaba siendo el mismo bucle. En cuanto una se guarda en una variable cuyo tipo no dice cuál es, se devuelve desde una función virtual o pasa a otro archivo, hay una llamada de verdad.
 
 Sobre lo que se lee mejor no hay instrucciones que contar. Una cadena de cuatro pasos sin nada raro se sigue de arriba abajo. Cuando hace falta un valor de hace tres pasos, las lambdas empiezan a meterse unas dentro de otras, como en el formulario, y suele ganar `?` o un `if`. Drysdale aconseja usar las transformaciones en lugar de los `match` escritos a mano <F id="10-2024-drysdale-effective-rust-print" en="«Item 3: Prefer Option and Result transforms over explicit match expressions»" />, y dejar el bucle normal cuando el cuerpo es largo o hace varias cosas.
 

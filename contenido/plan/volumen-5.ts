@@ -2889,7 +2889,7 @@ export const volumen5: PlanDeVolumen = {
         {
           id: 'contar-referencias-medido',
           compromiso:
-            'Lo que añaden los contadores de Rc (cerca de una sexta parte más de tiempo de procesador y 16 MiB en este programa) y lo que cuestan en CPython, separando el precio del intérprete del de liberar.',
+            'Lo que añaden los contadores de Rc (algo más de tiempo de procesador y 16 MiB en este programa) y lo que cuestan en CPython, separando el precio del intérprete del de liberar.',
         },
         {
           id: 'recorrer-lo-vivo-medido',

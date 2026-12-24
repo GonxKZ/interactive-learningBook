@@ -287,7 +287,7 @@ function muestras({ puestas, nueva }: Estado): readonly Solido[] {
         pieza,
         [15.4, SUELO, z + (i - (escrito.length - 1) / 2) * 2.85],
         { renglones, cuerpo, ancho: 19.4, fondo: escrito.length === 1 ? 5 : 2.65, grosor: 0.5 },
-        { ...mas, luz: baldosas.some(({ id, pieza: suya }) => id === nueva && suya === pieza) ? 1 : 0 },
+        { ...mas, luz: baldosas.some(({ id, pieza: suya }) => id === nueva && suya === pieza) ? 0.5 : 0 },
       ),
     );
     const altura = coste / 26;

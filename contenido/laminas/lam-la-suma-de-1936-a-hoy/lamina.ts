@@ -8,6 +8,7 @@ const lamina: Lamina = {
     'Casi todo lo que hay entre una fecha y la siguiente. Están las que sostienen este capítulo.',
     'Las máquinas que ya sumaban con ruedas, desde el siglo diecisiete, y las que no llegaron a construirse.',
     'Quién fue el primero en cada cosa. Casi todas estas ideas las tuvieron varios a la vez.',
+    'Las 80 columnas de una tarjeta. La dibujada tiene solo las de esa línea, con los agujeros de cada letra.',
   ],
   fuentes: [
     { recurso: 'turing-1936-computable-numbers', lugar: '§9' },

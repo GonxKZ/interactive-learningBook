@@ -3,7 +3,7 @@ import type { Mesa } from '#dominio/laboratorios/nucleo/motor.ts';
 import { leer } from './fijo.ts';
 import { motor } from './motor.ts';
 import type { Accion, Configuracion, Estado, Suceso } from './motor.ts';
-import { enDecimal } from './relato.ts';
+import { conPunto, enDecimal } from './relato.ts';
 
 const leido = ({ resultado }: Estado): string =>
   resultado === null ? 'nada' : enDecimal(leer(BigInt(resultado)));
@@ -82,7 +82,7 @@ export const mesaDelPuntoFijo: Mesa<Configuracion, Estado, Accion, Suceso> = {
           return pasos === 0 ? 0 : pasos < 0 ? 1 : 2;
         },
         explicacion: ([{ estado }]) =>
-          `${leido(estado)}. Al guardar 0,1 se perdieron seis décimas de paso, y multiplicar por cien las multiplica también.`,
+          `${conPunto(leido(estado))} Al guardar 0,1 se perdieron seis décimas de paso, y multiplicar por cien las multiplica también.`,
       },
       fotogramas: [0, 1, 2, 3],
     },

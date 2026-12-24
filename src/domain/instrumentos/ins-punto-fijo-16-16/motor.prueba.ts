@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { cifrasDelMedio } from './piezas.ts';
+import { mesaDelPuntoFijo } from './instrumento.ts';
 import { motor } from './motor.ts';
 import type { Configuracion, Estado } from './motor.ts';
 
@@ -60,6 +61,17 @@ describe('dividir', () => {
     expect(estado.resultado).toBe(21_845);
     expect(textos[1]).toBe(
       '4 294 967 296 ÷ 196 608 son 21 845. Lo que sobra se tira, y la coma queda en su sitio.',
+    );
+  });
+
+  it('si el resultado va cortado, los puntos suspensivos ya cierran la frase', () => {
+    expect(acabar(ENTRE).textos.at(-1)).toBe('Cabe en 32 bits y se guarda tal cual. Sale 0,33332824…');
+    const cien = mesaDelPuntoFijo.escenarios.find(({ id }) => id === 'cien-decimas');
+    if (cien?.prediccion?.segun !== 'esta-historia')
+      throw new Error('La pregunta de las cien décimas no está');
+    const { estado } = acabar(cien.configuracion);
+    expect(cien.prediccion.explicacion([{ estado, terminada: true }])).toMatch(
+      /^9,9990844… Al guardar 0,1 /u,
     );
   });
 

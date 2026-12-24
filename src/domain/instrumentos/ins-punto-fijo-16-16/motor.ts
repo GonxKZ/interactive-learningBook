@@ -6,7 +6,7 @@ import { CERO, clave, deClave, deTexto, dividir, multiplicar, sumar } from '#dom
 import type { Racional } from '#dominio/numeros/racional.ts';
 import { ESCALA, FRACCION, cabe, enTantosBits, guardar, leer } from './fijo.ts';
 import { examinar, raices, todas } from './piezas.ts';
-import { entero, enDecimal, enPasos } from './relato.ts';
+import { conPunto, entero, enDecimal, enPasos } from './relato.ts';
 
 export type Operacion = 'suma' | 'producto' | 'division';
 
@@ -215,10 +215,10 @@ function contar(suceso: Suceso): string {
         : `Se corre 16 lugares a la derecha y la coma vuelve a su sitio. Se pierden ${enPasos(suceso.caidos)}.`;
     case 'recorta': {
       const { habia, queda } = suceso;
-      const sale = `Sale ${enDecimal(leer(BigInt(queda)))}`;
+      const sale = conPunto(`Sale ${enDecimal(leer(BigInt(queda)))}`);
       return habia === String(queda)
-        ? `Cabe en 32 bits y se guarda tal cual. ${sale}.`
-        : `En 32 bits no cabe, y se quedan los de abajo. ${sale}.`;
+        ? `Cabe en 32 bits y se guarda tal cual. ${sale}`
+        : `En 32 bits no cabe, y se quedan los de abajo. ${sale}`;
     }
     case 'otro-numero':
       return `Se le suma un paso a \`${suceso.cual}\`, que ahora guarda ${entero(suceso.ahora)}. La cuenta empieza otra vez.`;

@@ -13,5 +13,8 @@ export const entero = (numero: string | number | bigint): string => {
 /** Un paso de 16.16 son cinco decimales y pico: con más de ocho cifras ya no se distingue nada. */
 export const enDecimal = (valor: Racional): string => escribir(valor, 8);
 
+/** Una frase que acaba en un número. Si el número va cortado, sus puntos suspensivos ya la cierran. */
+export const conPunto = (frase: string): string => (frase.endsWith('…') ? frase : `${frase}.`);
+
 /** Lo que se ha caído por la derecha, en partes de un paso. */
 export const enPasos = (caidos: number): string => `${escribir(racional(BigInt(caidos), 65_536n), 3)} pasos`;

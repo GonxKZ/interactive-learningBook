@@ -1,0 +1,190 @@
+{
+  "id": "particulas-en-cpu/tiempos",
+  "titulo": "Lo que tarda cada versión",
+  "archivos": [
+    "comun.hpp",
+    "rejilla.hpp",
+    "columnas.hpp",
+    "avx512.hpp",
+    "p0.cpp",
+    "p1.cpp",
+    "p1p.cpp",
+    "p2.cpp",
+    "p3.cpp",
+    "p4.cpp",
+    "p5.cpp",
+    "p6.cpp",
+    "p6-portable.cpp",
+    "p7.cpp",
+    "p10.cpp",
+    "medir.cpp",
+    "medir.sh",
+    "saltos.sh",
+    "tamano.sh"
+  ],
+  "pasos": [
+    {
+      "id": "primera",
+      "titulo": "Cuatro versiones con 262 144 partículas",
+      "orden": "sh medir.sh 18 p1 p3 p4 p6",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "p6 +[12]\\d\\d\\n"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 3072
+      }
+    },
+    {
+      "id": "todos-contra-todos",
+      "titulo": "Con rejilla y sin ella",
+      "orden": "sh medir.sh \"8 9 10 11 12\" p0 p1",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "p0 .* \\d{4,}\\np1 .* \\d{3}"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 3072
+      }
+    },
+    {
+      "id": "memoria",
+      "titulo": "Cuatro maneras de guardar las partículas",
+      "orden": "sh medir.sh \"10 12 14 16 18 20\" p1 p1p p2 p3",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "p1p .* [12]\\d{3}\\n"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 3072
+      }
+    },
+    {
+      "id": "saltos",
+      "titulo": "Los saltos que fallaría un predictor sencillo",
+      "orden": "sh saltos.sh",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "p3 .*fallados 2,1\\d\\d,\\d+\\np4 .*fallados 8\\d\\d,\\d+"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 3072
+      }
+    },
+    {
+      "id": "sin-saltos",
+      "titulo": "Con saltos y sin ellos",
+      "orden": "sh medir.sh \"10 14 18\" p3 p4",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "p4 +[3-6]\\d\\d"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 3072
+      }
+    },
+    {
+      "id": "compilador",
+      "titulo": "Vectorizada por el compilador",
+      "orden": "sh medir.sh \"10 14 18\" p4 p5",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "p5 +\\d{3}"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 3072
+      }
+    },
+    {
+      "id": "carriles",
+      "titulo": "Con dieciséis carriles",
+      "orden": "sh medir.sh \"10 14 18\" p4 p6 p6-portable",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "p6 +1?\\d\\d "
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 3072
+      }
+    },
+    {
+      "id": "bloques",
+      "titulo": "En bloques de dieciséis",
+      "orden": "sh medir.sh \"10 14 18\" p6 p7",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "p7 +[12]\\d\\d "
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 3072
+      }
+    },
+    {
+      "id": "tercera-ley",
+      "titulo": "Cada pareja una vez",
+      "orden": "sh medir.sh \"10 14 18\" p1 p10",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "p10 +[3-6]\\d\\d "
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 3072
+      }
+    },
+    {
+      "id": "tamano",
+      "titulo": "Lo que ocupa cada una",
+      "orden": "sh tamano.sh",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "p6"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 3072
+      }
+    }
+  ],
+  "determinista": false,
+  "medicion": {
+    "paso": "carriles",
+    "pregunta": "¿Cuánto se gana con cada versión?",
+    "magnitud": "Ciclos por partícula y paso",
+    "unidad": "ciclos",
+    "variable": "La versión y el número de partículas",
+    "amenazas": [
+      "Son ciclos del núcleo, y no cuentan los ratos en que el sistema tenía parado el programa. Los que se gastan en esperar a la memoria sí cambian con la frecuencia, que era de unos 1,4 GHz.",
+      "Había otros programas en marcha, y uno en el otro hilo del núcleo quita parte de las unidades y de la caché. Se apunta la vez más corta.",
+      "La densidad es la misma con cualquier número de partículas. Si cambiara, cambiaría el trabajo de cada una."
+    ]
+  }
+}

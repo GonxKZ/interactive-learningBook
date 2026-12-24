@@ -1,0 +1,43 @@
+{
+  "id": "particulas-en-cpu/vatios",
+  "titulo": "Lo que consume el procesador",
+  "archivos": [
+    "comun.hpp",
+    "rejilla.hpp",
+    "columnas.hpp",
+    "avx512.hpp",
+    "en-paralelo.hpp",
+    "p1.cpp",
+    "p9.cpp",
+    "vatios.sh"
+  ],
+  "pasos": [
+    {
+      "id": "vatios",
+      "titulo": "El sensor de consumo, por turnos",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -ffp-contract=off p1.cpp -o p1\ng++ -std=c++23 -O3 -march=znver4 -ffp-contract=off -pthread p9.cpp -o p9\nsh vatios.sh",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "P9, ocho hilos +\\d+,?\\.?\\d"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 3072
+      }
+    }
+  ],
+  "determinista": false,
+  "medicion": {
+    "paso": "vatios",
+    "pregunta": "¿Consume más el procesador con ocho hilos y AVX-512 que con uno?",
+    "magnitud": "Potencia",
+    "unidad": "vatios",
+    "variable": "Lo que está corriendo",
+    "amenazas": [
+      "El sensor mide el procesador entero, con la gráfica integrada y con todo lo que haya en marcha, y había otros programas.",
+      "El portátil estaba en su modo de bajo consumo, que le pone un tope."
+    ]
+  }
+}

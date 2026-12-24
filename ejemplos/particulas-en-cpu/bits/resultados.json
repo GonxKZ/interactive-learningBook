@@ -1,0 +1,125 @@
+{
+  "id": "particulas-en-cpu/bits",
+  "huella": "1b08167a1e51a2ad97487c564353a3d22e610d06ba90eac4c8632cf5a31fce90",
+  "huellas": {
+    "manifiesto": "0ea2e87fa9ade9e072eda4514179bcd64a56e379ed1f3c16e6163ec7454525c3",
+    "archivos": [
+      {
+        "nombre": "comun.hpp",
+        "huella": "07f365cc3b7ad121cb4eeda9e4578eb3ddcde8db41c64b5f2e12310d27604ee1"
+      },
+      {
+        "nombre": "rejilla.hpp",
+        "huella": "a09299bea11ed984ef103470d2e2360ca60bf438ec41cc7581045652847e19e5"
+      },
+      {
+        "nombre": "columnas.hpp",
+        "huella": "210fc152c741ffcabb0da04feda6ea886cdda9867e31ea01761a9294d8be893f"
+      },
+      {
+        "nombre": "avx512.hpp",
+        "huella": "9cbbfe5d41c0d88ea1b4d9d2e0d0b7caf1efe660ebbeaa796e62fbf0c46b5d79"
+      },
+      {
+        "nombre": "p0.cpp",
+        "huella": "2fe175cc256ab97044b7e044e2f963a89ebfed41839600534e0136b55e46633c"
+      },
+      {
+        "nombre": "p1.cpp",
+        "huella": "ab81f9b8060a12390f85bb78cb08badb74e00856f8cf8310b73b21443340c95a"
+      },
+      {
+        "nombre": "p4.cpp",
+        "huella": "9f943de2000689983ed33ecb73bce05263a17bbd55bd228ff3b68ccdcf6932e7"
+      },
+      {
+        "nombre": "p6.cpp",
+        "huella": "4f4e010c05ea12f6ccc5e562e16925d929e3dd3608b3b88e8ae9faba378d016b"
+      },
+      {
+        "nombre": "p10.cpp",
+        "huella": "1c52b470fa9393ded7650698aa11c3f06b8ec1afb1d890e3007ecff50c9f9423"
+      },
+      {
+        "nombre": "comparar.cpp",
+        "huella": "05424fe673bcc057e4894ab1a3e2bce643799328dd38ab3c4e61777e4614e0d0"
+      },
+      {
+        "nombre": "al-reves.cpp",
+        "huella": "7fc5112f1deb38ad397166d8bf36c491d2c1e44903d6ef1c4d37c2f5cb1a9e67"
+      },
+      {
+        "nombre": "ceros.cpp",
+        "huella": "224a80f0afafd57c3838f525aef8576cf4815666b1495dacc547c90aa2d15e64"
+      },
+      {
+        "nombre": "carriles.cpp",
+        "huella": "668f8a1191ad81680d96d2c5035d4ad90e0e7b7e6b8a67f3cb90aa7f38fa65de"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T17:46:13.757Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "parejas",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -ffp-contract=off comparar.cpp -o comparar && ./comparar parejas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "             todas contra todas          con rejilla\npartículas  comparaciones   empujes  comparaciones  empujes\n       256          65280      2932           7624     2932\n      1024        1047552     12142          33408    12142\n      4096       16773120     49932         141212    49932\n",
+      "errores": ""
+    },
+    {
+      "id": "cota",
+      "orden": "./comparar cota",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1024 partículas, un paso\n  velocidades distintas: 932 de 2048\n  la que más se aparta: 2.4e-07, y su cota es 3.1e-06\n  la que más se acerca a su cota llega al 24 %, y se pasan 0\n4096 partículas, un paso\n  velocidades distintas: 3840 de 8192\n  la que más se aparta: 1.8e-07, y su cota es 1.9e-06\n  la que más se acerca a su cota llega al 46 %, y se pasan 0\n",
+      "errores": ""
+    },
+    {
+      "id": "muchos-pasos",
+      "orden": "./comparar pasos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "             distintas   la de en medio   la que más   energía media   fuera\n   10 pasos      29        0.0e+00       9.5e-07     3.61 y 3.61    0\n   50 pasos     658        2.4e-07       1.3e-05     4.39 y 4.39    0\n  100 pasos    1012        4.7e-06       8.7e-05     4.60 y 4.60    0\n  200 pasos    1024        4.7e-04       1.4e-01     4.73 y 4.74    0\n  400 pasos    1024        1.2e+00       6.1e+00     4.82 y 4.83    0\n 1000 pasos    1024        5.2e+00       1.6e+01     5.09 y 4.92    0\n",
+      "errores": ""
+    },
+    {
+      "id": "al-reves",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -ffp-contract=off p1.cpp -o p1 && g++ -std=c++23 -O2 -Wall -Wextra -ffp-contract=off al-reves.cpp -o al-reves\nfor pasos in 0 1 100; do\n  echo \"$pasos pasos: $(./p1 4096 $pasos 2026 | sha256sum | cut -c1-16) $(./al-reves 4096 $pasos 2026 | sha256sum | cut -c1-16)\"\ndone",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0 pasos: 112caed2d1cfb8df 112caed2d1cfb8df\n1 pasos: fa82e5c3d6c7fc2b 77fb7b24c8513395\n100 pasos: a9045e7c602e5402 47c8c3e9e67b6f06\n",
+      "errores": ""
+    },
+    {
+      "id": "fundidas",
+      "orden": "for v in p1 p4 p6 p10; do\n  for junta in fast off; do\n    g++ -std=c++23 -O2 -march=znver4 -ffp-contract=$junta $v.cpp -o suelta\n    echo \"$v $junta $(./suelta 4096 100 2026 | sha256sum | cut -c1-16)\"\n  done\ndone",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "p1 fast 0d29c14e7972b9c9\np1 off a9045e7c602e5402\np4 fast 77e2e6cd0d67e2ac\np4 off a9045e7c602e5402\np6 fast 1970c008f2063b4f\np6 off a9045e7c602e5402\np10 fast 0d29c14e7972b9c9\np10 off a9045e7c602e5402\n",
+      "errores": ""
+    },
+    {
+      "id": "ceros",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -ffp-contract=off ceros.cpp -o ceros && ./ceros",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "la fuerza del modelo           0 distintas de 2048, 0 no son un número\nuna sola, empezando en -0      2 distintas de 2, 0 no son un número\nuna fuerza con división     2048 distintas de 2048, 2048 no son un número\n",
+      "errores": ""
+    },
+    {
+      "id": "carriles",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -ffp-contract=off carriles.cpp -o carriles && ./carriles",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "16384 partículas en 4096 celdas, y 13 en la más llena\nvueltas del bucle: P6 142188, P7 173101\ncarriles de 16 con una partícula de la celda: P6 4.2, P7 3.4\ny además cerca de la vecina: P6 1.4, P7 1.2\n",
+      "errores": ""
+    }
+  ]
+}

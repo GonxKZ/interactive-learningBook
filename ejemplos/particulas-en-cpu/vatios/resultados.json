@@ -1,0 +1,64 @@
+{
+  "id": "particulas-en-cpu/vatios",
+  "huella": "d0aef7a8ca6f697e3aac875e0eaf22d81c38608c4e650d5feb3ab2f2a548a4f1",
+  "huellas": {
+    "manifiesto": "da91935eb8d970fbf1c4fa0d233b68e9cd19938b2609aa6c1e36bfbf908741f9",
+    "archivos": [
+      {
+        "nombre": "comun.hpp",
+        "huella": "07f365cc3b7ad121cb4eeda9e4578eb3ddcde8db41c64b5f2e12310d27604ee1"
+      },
+      {
+        "nombre": "rejilla.hpp",
+        "huella": "a09299bea11ed984ef103470d2e2360ca60bf438ec41cc7581045652847e19e5"
+      },
+      {
+        "nombre": "columnas.hpp",
+        "huella": "210fc152c741ffcabb0da04feda6ea886cdda9867e31ea01761a9294d8be893f"
+      },
+      {
+        "nombre": "avx512.hpp",
+        "huella": "9cbbfe5d41c0d88ea1b4d9d2e0d0b7caf1efe660ebbeaa796e62fbf0c46b5d79"
+      },
+      {
+        "nombre": "en-paralelo.hpp",
+        "huella": "6afa654678acf8190329d15f7f5a80fa483bd575347e77e57481352cae4fd48d"
+      },
+      {
+        "nombre": "p1.cpp",
+        "huella": "ab81f9b8060a12390f85bb78cb08badb74e00856f8cf8310b73b21443340c95a"
+      },
+      {
+        "nombre": "p9.cpp",
+        "huella": "2c880d7d9fd588f69568843ab5497596a4e15ae0d5c0c8e40f2a33b30aef0ff4"
+      },
+      {
+        "nombre": "vatios.sh",
+        "huella": "852fd2d27710ab3b21c0f64d50f655e852d8f9281e9f30422b980a0b27acf1b6"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T17:47:43.184Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 3975,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 251.65
+  },
+  "pasos": [
+    {
+      "id": "vatios",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -ffp-contract=off p1.cpp -o p1\ng++ -std=c++23 -O3 -march=znver4 -ffp-contract=off -pthread p9.cpp -o p9\nsh vatios.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "sin nada nuestro       10.8 10.4 10.5\nP1, un hilo            10.5 10.9 10.8\nP9, ocho hilos         10.0  9.8 10.3\n",
+      "errores": ""
+    }
+  ]
+}

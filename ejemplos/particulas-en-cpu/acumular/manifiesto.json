@@ -1,0 +1,41 @@
+{
+  "id": "particulas-en-cpu/acumular",
+  "titulo": "Acumular entre todos los hilos",
+  "archivos": [
+    "comun.hpp",
+    "rejilla.hpp",
+    "columnas.hpp",
+    "en-paralelo.hpp",
+    "acumular.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ciclos",
+      "titulo": "Uno solo o entre todos",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -ffp-contract=off -pthread acumular.cpp -o acumular && ./acumular",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "\\n +8 +\\d\\.\\d+ +\\d\\.\\d+ +los mismos sitios"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 3072
+      }
+    }
+  ],
+  "determinista": false,
+  "medicion": {
+    "paso": "ciclos",
+    "pregunta": "¿Se gana al acumular entre todos los hilos?",
+    "magnitud": "Ciclos por partícula, en el hilo que más tarda",
+    "unidad": "ciclos",
+    "variable": "Quién acumula y cuántos hilos hay",
+    "amenazas": [
+      "Son ciclos del núcleo, y no cuentan los ratos en que el sistema tenía parado el programa. Los que se gastan en esperar a la memoria sí cambian con la frecuencia, que era de unos 1,4 GHz.",
+      "Había otros programas en marcha, y uno en el otro hilo del núcleo quita parte de las unidades y de la caché. Se apunta la vez más corta.",
+      "No se cuenta lo que cuesta esperarse. Entre todos hace falta una barrera más."
+    ]
+  }
+}

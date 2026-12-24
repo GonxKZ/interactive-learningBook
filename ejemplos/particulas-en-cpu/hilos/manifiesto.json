@@ -1,0 +1,43 @@
+{
+  "id": "particulas-en-cpu/hilos",
+  "titulo": "Un paso, repartido entre hilos",
+  "archivos": [
+    "comun.hpp",
+    "rejilla.hpp",
+    "columnas.hpp",
+    "avx512.hpp",
+    "en-paralelo.hpp",
+    "fases.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "fases",
+      "titulo": "Lo que tarda cada fase",
+      "orden": "g++ -std=c++23 -O3 -march=znver4 -Wall -Wextra -ffp-contract=off -pthread fases.cpp -o fases && ./fases",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "\\n +8 .* [5-8]\\.\\d +\\d+\\.\\d\\n"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 3072
+      }
+    }
+  ],
+  "determinista": false,
+  "medicion": {
+    "paso": "fases",
+    "pregunta": "¿Cuánto se gana al repartir un paso entre ocho hilos?",
+    "magnitud": "Ciclos por partícula, en el hilo que más tarda",
+    "unidad": "ciclos",
+    "variable": "El número de hilos",
+    "amenazas": [
+      "Son ciclos del núcleo, y no cuentan los ratos en que el sistema tenía parado el programa. Los que se gastan en esperar a la memoria sí cambian con la frecuencia, que era de unos 1,4 GHz.",
+      "Había otros programas en marcha, y uno en el otro hilo del núcleo quita parte de las unidades y de la caché. Se apunta la vez más corta.",
+      "La columna «reloj» sí cuenta los ratos parado, y con tantos programas en marcha casi siempre hay algún hilo que está esperando su turno.",
+      "De los ciclos se toma, en cada fase y en cada hilo, la vez más corta de cien pasos. La suma de las cinco fases es lo que tardaría un paso si nadie estorbara, sin lo que cuesta esperarse."
+    ]
+  }
+}

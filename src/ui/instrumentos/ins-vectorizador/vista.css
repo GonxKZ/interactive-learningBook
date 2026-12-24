@@ -52,7 +52,8 @@
     --abajo: transparent;
 
     display: grid;
-    grid-template: 'valor valor' 1.4em 'numero numero' 1.2em / 1fr 1fr;
+    grid-template: 'valor valor' 1.4em 'numero numero' 1.2em / auto auto;
+    place-content: center;
     place-items: center;
     box-sizing: border-box;
     padding-block: 2px;
@@ -105,13 +106,8 @@
     background: repeating-linear-gradient(135deg, var(--papel-hundido) 0 4px, var(--papel-elevado) 4px 8px);
   }
 
-  .vector-sitio[data-mal] > b {
-    justify-self: end;
-  }
-
   .vector-sitio[data-mal] > i {
     grid-area: tendria;
-    justify-self: start;
   }
 
   .vector-registro > p {
@@ -160,6 +156,19 @@
     .vector-array,
     .vector-registro > div {
       grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+  }
+
+  /* Y si va a haber números de dos cifras, lo que tendría que valer uno equivocado no cabe en menos de 33 px. */
+  @container vector (max-width: 285px) {
+    .vector[data-dos-cifras] :is(.vector-array, .vector-registro > div) {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+  }
+
+  @container vector (max-width: 214px) {
+    .vector[data-dos-cifras] :is(.vector-array, .vector-registro > div) {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
     }
   }
 }

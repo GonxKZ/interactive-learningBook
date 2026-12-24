@@ -34,7 +34,12 @@ function Vista({ estado, pieza, paso, medio }: Props) {
   const estePaso: Medidas = { '--este-paso': paso };
   const mal = equivocados(estado).length;
   return (
-    <div className="vector" data-medio={medio} style={estePaso}>
+    <div
+      className="vector"
+      data-medio={medio}
+      data-dos-cifras={estado.distancia > 0 && Math.max(...estado.bien) > 9 ? '' : undefined}
+      style={estePaso}
+    >
       <p className="vector-bucle" {...pieza('bucle')}>
         <code>a[i] = {loQueLee(estado)} + 1</code>
         <b data-valor>{estado.i < final(estado) ? `i = ${estado.i}` : 'ha acabado'}</b>

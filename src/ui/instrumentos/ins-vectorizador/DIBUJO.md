@@ -24,4 +24,4 @@ En la escena libre, la distancia, de ocho atrás a ocho adelante, y los carriles
 
 ## Cuánto ocupa
 
-En una página estrecha hay ocho sitios por fila, y en una ancha, doce.
+En una página estrecha hay ocho sitios por fila, y en una ancha, doce. En las más estrechas, seis, y cinco si va a haber números de dos cifras, para que quepa lo que tendría que valer uno equivocado.

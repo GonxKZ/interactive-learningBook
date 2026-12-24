@@ -108,6 +108,8 @@
     /* Lo que ocupa el orden, al margen, y lo que se mete cada renglón por estar dentro de otro. */
     --margen: 4ch;
     --sangria: 0.875rem;
+    /* Lo que ocupa el primer renglón de cada una, que es donde va su nombre y a donde llega su rama. */
+    --primero: max(var(--dedo), 1.25em);
 
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -120,7 +122,8 @@
     display: flex;
     grid-area: calc(var(--u) + 1) / 1;
     gap: 1ch;
-    align-items: center;
+    align-items: baseline;
+    padding-block: calc((var(--primero) - 1.25em) / 2);
     padding-inline-end: 3px;
     line-height: 1.25;
   }
@@ -196,11 +199,11 @@
   }
 
   .niveles__rama {
-    grid-area: calc(var(--desde) + 1) / 1 / calc(var(--hasta) + 2) / auto;
+    grid-area: calc(var(--desde) + 1) / 1 / calc(var(--hasta) + 1) / auto;
     justify-self: start;
     z-index: 1;
     inline-size: calc(var(--entra) * var(--sangria) - 1ch - 2px);
-    margin-block: calc(var(--dedo) / 2 + 0.5rem) calc(var(--dedo) / 2);
+    margin-block: calc(var(--primero) / 2 + 0.6em) calc(var(--primero) / -2);
     margin-inline-start: calc(var(--margen) + var(--fondo) * var(--sangria) + 0.75ch);
     border: solid var(--linea-firme);
     border-width: 0 0 var(--trazo) var(--trazo);
@@ -210,5 +213,25 @@
   .niveles__rama[data-encendida] {
     border-color: var(--acento);
     border-width: 0 0 2px 2px;
+  }
+
+  /* Con la letra al doble en un teléfono, la que está a medias acaba en puntos y lo que se hace con cada una va debajo. */
+  @container vista (max-width: 12rem) {
+    .niveles__renglon {
+      flex-wrap: wrap;
+    }
+
+    .niveles__renglon > small {
+      flex: 0 0 100%;
+    }
+
+    .niveles__renglon:is([data-abierta], :not([data-pieza])) > small,
+    .niveles__renglon > small:empty {
+      display: none;
+    }
+
+    .niveles__renglon[data-abierta] > code::after {
+      content: ' …';
+    }
   }
 }

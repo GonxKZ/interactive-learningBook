@@ -133,7 +133,7 @@ const Escrita = ({ definicion }: { readonly definicion: Definicion }) =>
 function Hoja(props: Props) {
   const { estado, sucesos, pieza, relacion } = props;
   const { fase, trozos } = estado;
-  const { definiciones } = estado.lectura;
+  const { definiciones, abiertas } = estado.lectura;
   const renglones = renglonesDe(estado);
   const fondoDe = (u: number): number => renglones[u]?.fondo ?? 0;
   const tocadas = new Set(sucesos.flatMap((suceso) => ('piezas' in suceso ? suceso.piezas : [])));
@@ -156,6 +156,7 @@ function Hoja(props: Props) {
         className="niveles__renglon"
         style={medidas}
         data-actual={si(tocadas.has(idDe(u)))}
+        data-abierta={si(fase === 'lee' && abiertas.includes(u) && definicion.operandos.length > 0)}
         {...pieza(idDe(u))}
       >
         <i>{lista ? `${orden}.º` : ''}</i>

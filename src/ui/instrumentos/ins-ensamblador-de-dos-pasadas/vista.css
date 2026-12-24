@@ -256,7 +256,7 @@
   }
 
   /* En media hoja, la línea más larga y su número caben con la letra un punto más pequeña. */
-  @container vista (max-width: 17.5rem) {
+  @container vista (max-width: 16.99rem) {
     .pasadas__linea,
     .pasadas__numero {
       font-size: 0.75rem;
@@ -275,6 +275,16 @@
 
     .pasadas__linea {
       column-gap: 0.25ch;
+      padding-inline: 0;
+    }
+
+    .pasadas__linea > i {
+      text-align: start;
+    }
+
+    .pasadas__numero {
+      column-gap: 0;
+      padding-inline: 0;
     }
 
     .pasadas__titulo[data-de='texto'] {
@@ -303,7 +313,7 @@
     }
   }
 
-  @container vista (min-width: 17.5rem) {
+  @container vista (min-width: 17rem) {
     .pasadas__partes {
       display: grid;
     }
@@ -390,7 +400,7 @@
       /* Con cuatro columnas, cada rótulo va en dos renglones. */
       --cabeza: 2.625rem;
 
-      grid-template-columns: minmax(0, 1fr) 2.75rem max-content;
+      grid-template-columns: minmax(0, 1fr) 3.5rem max-content;
       gap: 0;
     }
 

@@ -205,6 +205,9 @@ function Numeros({ estado, hecho, pieza }: Parte) {
 /** Lo que mide cada celda de la memoria, en `rem`. A las que se van a tocar se les da más alto. */
 const ALTO = { delPrograma: 1.5, delResto: 1.0625 } as const;
 
+/** Lo que va recto cada hilo antes de bajar, de cada cien. Encima lleva escrito lo que se le suma. */
+const LLANO = 42;
+
 /** La memoria entera, y los hilos por los que baja cada número. Los que llevan marca se corrigen por el camino. */
 function Memoria({ estado, hecho, pieza, relacion }: Parte) {
   const { base, lineas, traducidas, cargadas, fase } = estado;
@@ -220,15 +223,19 @@ function Memoria({ estado, hecho, pieza, relacion }: Parte) {
     <>
       <div className="pasadas__bajada" style={total}>
         <svg viewBox={`0 0 100 ${hasta(CELDAS)}`} preserveAspectRatio="none" aria-hidden="true">
-          {cargadas.map((_, linea) => (
-            <path
-              key={linea}
-              d={curva(0, (linea + 0.5) * ALTO.delPrograma, 100, hasta(base + linea) + ALTO.delPrograma / 2)}
-              data-hilo="carga"
-              data-ahora={enEsta(base + linea)}
-              {...relacion(`salida/numero-${linea}`, `memoria/celda-${base + linea}`)}
-            />
-          ))}
+          {cargadas.map((_, linea) => {
+            const sale = (linea + 0.5) * ALTO.delPrograma;
+            const llega = hasta(base + linea) + ALTO.delPrograma / 2;
+            return (
+              <path
+                key={linea}
+                d={`M0 ${sale}H${LLANO}${curva(LLANO, sale, 100, llega)}`}
+                data-hilo="carga"
+                data-ahora={enEsta(base + linea)}
+                {...relacion(`salida/numero-${linea}`, `memoria/celda-${base + linea}`)}
+              />
+            );
+          })}
         </svg>
         {traducidas.map(({ marca }, linea) => {
           const medidas: Medidas = { '--linea': linea };

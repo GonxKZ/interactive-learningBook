@@ -65,11 +65,19 @@
   }
 
   .lpd-linea {
+    position: relative;
     display: grid;
     gap: 1px;
     grid-template-columns: repeat(8, minmax(0, 1fr));
     padding: 3px;
     box-shadow: inset 0 0 0 var(--trazo) var(--linea);
+  }
+
+  /* Mide 21 píxeles de alto, y para un dedo hacen falta 24: responde también medio hueco por arriba y medio por abajo. */
+  .lpd-linea::after {
+    content: '';
+    position: absolute;
+    inset: -0.09375rem 0;
   }
 
   .lpd :is(.lpd-linea, .lpd-leyenda) i {

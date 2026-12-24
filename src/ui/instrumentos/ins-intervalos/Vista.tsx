@@ -71,7 +71,8 @@ function Vista(props: Props) {
   const medidas: Medidas = {
     '--renglones': estructuras.reduce((total, estructura) => total + filasDe(estructura), 0),
     '--estructuras': estructuras.length,
-    '--cifras': String(mayor).length,
+    // Dos como poco, que lo que se quita lleva delante su signo.
+    '--cifras': Math.max(2, String(mayor).length),
   };
   const tarea = examinar(estado, 'tarea');
   return (

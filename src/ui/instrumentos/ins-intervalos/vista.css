@@ -169,17 +169,13 @@
     }
   }
 
-  /* Con la letra al doble, los títulos ocupan dos renglones y no se van con las columnas. */
+  /* Con la letra al doble, los títulos ocupan los renglones que pidan y no se van con las columnas. */
   @container vista (max-width: 12rem) {
-    .tramos {
-      --titulo: 2.5rem;
-    }
-
     .tramos__una > p {
       position: sticky;
       inset-inline-start: 0;
-      align-content: end;
       inline-size: calc(100cqi - 0.5rem);
+      block-size: auto;
       line-height: 1.25;
       white-space: normal;
     }

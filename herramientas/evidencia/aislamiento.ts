@@ -53,6 +53,12 @@ const CON_GUION = [
     alLado: 'paquete',
     para: 'comprueba un programa de Rust con todos los datos posibles',
   },
+  {
+    programa: 'vectores',
+    guion: elGuion('vectores/vectores'),
+    alLado: 'bibliotecas',
+    para: 'dice cómo compilar con Highway y con la biblioteca de Agner Fog',
+  },
 ] as const;
 /** Lo que se guarda de cada canal. Lo que pase de aquí se descarta y el paso falla. */
 export const TOPE_DE_SALIDA = 1024 * 1024;

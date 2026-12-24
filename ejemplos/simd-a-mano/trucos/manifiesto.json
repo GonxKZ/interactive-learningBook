@@ -1,0 +1,56 @@
+{
+  "id": "simd-a-mano/trucos",
+  "titulo": "Trucos de bits",
+  "archivos": [
+    "trucos.cpp",
+    "todas.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "conocidos",
+      "titulo": "Los que GCC ya conoce",
+      "orden": "g++ -std=c++23 -O2 -march=x86-64-v3 -c trucos.cpp\nfor f in quitar aislar cuenta_unos elige_menor; do\n  objdump -d --no-show-raw-insn --no-addresses -M intel trucos.o | c++filt | sed -n '/^<'$f'/,/^$/p' | grep -v 'nop\\|endbr' | grep .\ndone",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "popcnt"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 3072
+      }
+    },
+    {
+      "id": "potencia",
+      "titulo": "El que no reconoce",
+      "orden": "for f in sube_con_or sube_con_nombre; do\n  objdump -d --no-show-raw-insn --no-addresses -M intel trucos.o | c++filt | sed -n '/^<'$f'/,/^$/p' | grep -v 'nop\\|endbr' | grep .\ndone",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "lzcnt"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 3072
+      }
+    },
+    {
+      "id": "todas",
+      "titulo": "Las 4 294 967 296 palabras de 32 bits",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O3 -march=x86-64-v4 todas.cpp -o todas && ./todas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "si hay alguno +0\\n.*primero +0\\n"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 3072
+      }
+    }
+  ],
+  "determinista": true
+}

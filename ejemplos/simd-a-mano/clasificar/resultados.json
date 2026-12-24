@@ -1,0 +1,52 @@
+{
+  "id": "simd-a-mano/clasificar",
+  "huella": "6fa5130c6528b1728d5df1af1f07e3228cba47c540b9fc90fd5f191e540b46d7",
+  "huellas": {
+    "manifiesto": "055daf5a79022eee2e35167ee9b082439503e67a1ed1921585f7bcb4eb66a9d4",
+    "archivos": [
+      {
+        "nombre": "clasificar.cpp",
+        "huella": "a87efe208c27363eafa621f9fc172f5a6e64a81bbc8efb76cf3592a30cf073d3"
+      },
+      {
+        "nombre": "principal.cpp",
+        "huella": "e14f8f0f9750024f6f27caf78072d5cf344553704c6e639b40df496e1d6e82e5"
+      },
+      {
+        "nombre": "medir.hpp",
+        "huella": "ac431fa150a99fe9a6efaa7cee0128063a40c686c8d695927c46187b2eb5c500"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-24T19:34:41.372Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1399,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 37.05
+  },
+  "pasos": [
+    {
+      "id": "ciclos",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 -march=x86-64-v4 clasificar.cpp principal.cpp -o clasificar && ./clasificar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "16384 bloques al azar, y las cuatro dicen lo mismo\n\n[{\"id\":76299,\"nombre\":\"cihxqqyd\",\"pos\":[986,417]},{\"id\":95188,\"nombre\":\"zcazvtd\",\"pos\":[524,256]},{\"id\":25648,\"nombre\":\"\n\ncon un switch            3.197 ciclos por byte\ncon una tabla            1.176 ciclos por byte\ncon seis comparaciones   0.192 ciclos por byte\ncon medios bytes         0.050 ciclos por byte\n",
+      "errores": ""
+    },
+    {
+      "id": "compiladores",
+      "orden": "for compilador in g++ clang++; do\n  $compilador -std=c++23 -O3 -march=x86-64-v4 clasificar.cpp principal.cpp -o clasificar\n  echo \"$compilador: $(./clasificar | grep switch)\"\ndone",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "g++: con un switch            3.245 ciclos por byte\nclang++: con un switch            1.066 ciclos por byte\n",
+      "errores": ""
+    }
+  ]
+}

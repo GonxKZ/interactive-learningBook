@@ -1,0 +1,48 @@
+{
+  "id": "simd-a-mano/micronucleo",
+  "huella": "d220d766232d44556c66dce6e61f8b231057d9c144e6344cb9584053bdf963a9",
+  "huellas": {
+    "manifiesto": "957895cf3673a8cd71f2285aebc0add24a61b20b25fcfe744185c8ff96125a28",
+    "archivos": [
+      {
+        "nombre": "micronucleo.cpp",
+        "huella": "11519464cd2c1a58da74ff4607d911a565523114bb033b698317d108b6ad3f9b"
+      },
+      {
+        "nombre": "medir.hpp",
+        "huella": "ac431fa150a99fe9a6efaa7cee0128063a40c686c8d695927c46187b2eb5c500"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-24T19:52:27.343Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1398,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 51.79
+  },
+  "pasos": [
+    {
+      "id": "ciclos",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -O2 -march=x86-64-v4 micronucleo.cpp -o micronucleo && ./micronucleo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "filas   columnas   acumuladores   operaciones por ciclo\n    1         16              1                     7.8\n    2         16              2                    15.6\n    3         16              3                    23.4\n    4         16              4                    31.2\n    6         16              6                    31.1\n    6         32             12                    31.2\n   12         32             24                    31.4\n   14         32             28                    31.5\n",
+      "errores": ""
+    },
+    {
+      "id": "pila",
+      "orden": "for letras in 0 16 32 48; do\n  printf '%2d letras   ' $letras\n  RELLENO=$(printf '%*s' $letras '' | tr ' ' x) setarch -R ./micronucleo dieciseis\ndone",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": " 0 letras   29.6 operaciones por ciclo\n16 letras   18.6 operaciones por ciclo\n32 letras   30.9 operaciones por ciclo\n48 letras   18.6 operaciones por ciclo\n",
+      "errores": ""
+    }
+  ]
+}

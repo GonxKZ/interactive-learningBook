@@ -30,7 +30,7 @@ import type { PropsDeVista } from '#ui/laboratorio/vista.ts';
 import { Eje, enElInstante, enElTiempo, Rollo } from '../linea-de-tiempo/Rollo.tsx';
 import type { Medidas } from '../linea-de-tiempo/Rollo.tsx';
 import { saltoEnPapel } from '../linea-de-tiempo/renglones.ts';
-import { DEDO, numerosDelEje, zonasDe } from '../linea-de-tiempo/tiempo.ts';
+import { DEDO, zonasDe } from '../linea-de-tiempo/tiempo.ts';
 import type { Escala, Trecho } from '../linea-de-tiempo/tiempo.ts';
 import {
   cuandoAsoma,
@@ -42,6 +42,7 @@ import {
   loQuePone,
   pisosDe,
   ratosDe,
+  subidasDe,
 } from './geometria.ts';
 import type { Piso } from './geometria.ts';
 import { viajes } from './viajes.ts';
@@ -246,6 +247,9 @@ function Procesador({
         ))}
       </span>
       <Eje hasta={ancho} salto={enPapel ? saltoEnPapel(ancho) : escala.salto} />
+      <span className="pla-lleva" aria-hidden>
+        lleva
+      </span>
       <Instantes impulsos={impulsos} />
     </div>
   );
@@ -321,7 +325,7 @@ function Medida({
 
 function Vista(props: Props) {
   const { estado, anterior, escena, configuracion, paso, medio, pieza } = props;
-  const { trabajos, ahora, reglas } = estado;
+  const { trabajos, ahora } = estado;
   const escala = laEscala(escena, configuracion);
   const ancho = hastaDonde(estado, escala.ventana);
   const enPapel = medio === 'papel';
@@ -333,9 +337,7 @@ function Vista(props: Props) {
     '--minima': enPapel ? 0 : escala.minima,
     '--ventana': enPapel ? ancho : escala.ventana,
   };
-  const { impulso } = reglas;
-  const impulsos =
-    porColas(estado) && impulso !== null ? numerosDelEje(ancho, impulso).filter((cuando) => cuando > 0) : [];
+  const impulsos = subidasDe(estado, ancho);
   return (
     <div className="tiempo pla banco__desliza" style={medidas}>
       <Colas {...props} />

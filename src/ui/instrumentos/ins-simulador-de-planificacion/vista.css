@@ -254,6 +254,23 @@
     z-index: -1;
   }
 
+  /* Qué cuenta el número de cada carril. Va en el renglón del eje, que antes del 0 no tiene nada. */
+  .pla-lleva {
+    position: sticky;
+    inset-inline-start: 0;
+    z-index: 3;
+    box-sizing: border-box;
+    inline-size: var(--cuenta);
+    block-size: 1rem;
+    margin-block-start: -1rem;
+    padding-inline-end: var(--e1);
+    background: var(--papel-elevado);
+    color: var(--tinta-secundaria);
+    font-size: 0.6875rem;
+    line-height: 0.875rem;
+    text-align: end;
+  }
+
   /* — Un carril por trabajo ————————————————————————————————————————————————— */
 
   .pla-carriles {
@@ -408,7 +425,7 @@
     display: none;
   }
 
-  @container vista (inline-size >= 22rem) {
+  @container vista (inline-size >= 20rem) {
     .pla-medidas {
       display: grid;
       grid-template-columns: repeat(2, auto);

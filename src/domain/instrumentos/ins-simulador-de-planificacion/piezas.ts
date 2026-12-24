@@ -11,14 +11,23 @@ import {
   respuesta,
   retorno,
 } from './maquina.ts';
-import type { Estado, Suceso, Trabajo } from './maquina.ts';
-import { conComa, enMs, NOMBRES, quienSigue } from './textos.ts';
+import type { Estado, Suceso, Trabajo, Tramo } from './maquina.ts';
+import { conComa, enMs, NOMBRES, porQueEsSuyo, quienSigue } from './textos.ts';
 
-const idDe = ({ nombre }: Pick<Trabajo, 'nombre'>): string => `trabajo-${nombre.toLowerCase()}`;
+export const idDe = ({ nombre }: Pick<Trabajo, 'nombre'>): string => `trabajo-${nombre.toLowerCase()}`;
+/** Un trozo se llama por cuándo empieza, que no cambia aunque siga creciendo. */
+export const idDeTramo = ({ desde }: Pick<Tramo, 'desde'>): string => `procesador/desde-${String(desde)}`;
+export const idDeCuenta = ({ nombre }: Pick<Trabajo, 'nombre'>): string =>
+  `medidas/de-${nombre.toLowerCase()}`;
 
-const porColas = ({ reglas }: Estado): boolean => reglas.politica === 'mlfq';
+/** Un trozo de tiempo que se puede señalar. Lo que cuesta un cambio va con el trozo que empieza después. */
+export type Trozo = Tramo & { readonly clase: Exclude<Tramo['clase'], 'cambia'> };
+export const trozosDe = ({ tramos }: Pick<Estado, 'tramos'>): readonly Trozo[] =>
+  tramos.filter((tramo): tramo is Trozo => tramo.clase !== 'cambia');
 
-const nombresDeCola = (estado: Estado): readonly string[] =>
+export const porColas = ({ reglas }: Pick<Estado, 'reglas'>): boolean => reglas.politica === 'mlfq';
+
+export const nombresDeCola = (estado: Estado): readonly string[] =>
   porColas(estado) ? Array.from({ length: COLAS }, (_, lugar) => `cola-${COLA_ALTA - lugar}`) : ['cola'];
 
 function dondeEsta(estado: Estado, { situacion, nivel }: Trabajo): string {
@@ -35,7 +44,7 @@ function dondeEsta(estado: Estado, { situacion, nivel }: Trabajo): string {
 }
 
 /** Los que están en un sitio, los de las colas por orden de puesto. */
-const losDe = (estado: Estado, sitio: string): readonly Trabajo[] =>
+export const losDe = (estado: Estado, sitio: string): readonly Trabajo[] =>
   estado.trabajos
     .filter((trabajo) => dondeEsta(estado, trabajo) === sitio)
     .sort((uno, otro) => uno.puesto - otro.puesto);
@@ -76,11 +85,68 @@ function examinarProcesador(estado: Estado): PiezaViva {
     nombre: 'El procesador',
     valor: quienLoTuvo(estado),
     explicacion: `${provecho} Reparte así: ${NOMBRES[reglas.politica].toLowerCase()}.`,
-    partes: [],
+    partes: trozosDe(estado).map(idDeTramo),
     relaciones:
       sigue === undefined
         ? []
         : [{ tipo: 'necesita', hacia: idDe(sigue), explicacion: 'Es el siguiente según la política.' }],
+  };
+}
+
+/** Lo que se fue en cambiar a uno por este, si costó algo. */
+function loQueCostoCambiar({ tramos }: Estado, tramo: Trozo): string {
+  const lugar = tramos.indexOf(tramo);
+  const cambio = tramos[lugar - 1];
+  if (cambio?.clase !== 'cambia') return '';
+  return ` Cambiar ${tramos[lugar - 2]?.quien ?? 'otro'} por ${tramo.quien ?? 'otro'} costó ${enMs(cambio.hasta - cambio.desde)}.`;
+}
+
+function porQueEsAsi(estado: Estado, tramo: Trozo): string {
+  const { clase, quien, hasta } = tramo;
+  switch (clase) {
+    case 'corre':
+      return `${porQueEsSuyo(estado.reglas.politica, quien ?? '', tramo)}${loQueCostoCambiar(estado, tramo)}`;
+    case 'retiene':
+      return `${quien ?? ''} espera al disco y no suelta el procesador, así que no puede correr nadie.`;
+    case 'parado':
+      return `No hubo nadie en la cola hasta el ${String(hasta)}.`;
+  }
+}
+
+const NOMBRE_DE_TRAMO: Readonly<Record<Trozo['clase'], (quien: string) => string>> = {
+  corre: (quien) => `Corre ${quien}`,
+  retiene: (quien) => `${quien} no lo suelta`,
+  parado: () => 'Parado',
+};
+
+function examinarTramo(estado: Estado, tramo: Trozo): PiezaViva {
+  const { clase, quien, desde, hasta, elecciones = [] } = tramo;
+  const rivales = [
+    ...new Set(elecciones.flatMap(({ candidatos }) => candidatos.map(({ nombre }) => nombre))),
+  ].filter((nombre) => nombre !== quien);
+  return {
+    id: idDeTramo(tramo),
+    padre: 'procesador',
+    nombre: NOMBRE_DE_TRAMO[clase](quien ?? ''),
+    valor: `del ${String(desde)} al ${String(hasta)}`,
+    explicacion: porQueEsAsi(estado, tramo),
+    partes: [],
+    relaciones: [
+      ...(quien === null
+        ? []
+        : [
+            {
+              tipo: 'posee' as const,
+              hacia: idDe({ nombre: quien }),
+              explicacion: 'Era quien tenía el procesador.',
+            },
+          ]),
+      ...rivales.map((nombre) => ({
+        tipo: 'compite' as const,
+        hacia: idDe({ nombre }),
+        explicacion: 'También podía correr, y se quedó esperando.',
+      })),
+    ],
   };
 }
 
@@ -154,6 +220,38 @@ function examinarMedida(estado: Estado, id: keyof typeof MEDIDAS): PiezaViva {
   };
 }
 
+/** Lo que ha tardado un trabajo, y qué parte de ese tiempo estaba trabajando. */
+function examinarCuenta({ ahora }: Estado, trabajo: Trabajo): PiezaViva {
+  const { nombre, llega, hecho, acabo, empezo } = trabajo;
+  const lleva = (acabo ?? ahora) - llega;
+  const comun = { id: idDeCuenta(trabajo), padre: 'medidas', nombre: `Lo que tarda ${nombre}`, partes: [] };
+  const relaciones: readonly RelacionViva[] = [
+    { tipo: 'describe', hacia: idDe(trabajo), explicacion: 'Cuenta desde que llega.' },
+  ];
+  if (lleva <= 0)
+    return {
+      ...comun,
+      valor: 'nada todavía',
+      explicacion: `Se empieza a contar cuando llega, en el ${String(llega)}.`,
+      relaciones,
+    };
+  const primera =
+    empezo === null
+      ? 'Todavía no ha corrido.'
+      : empezo === llega
+        ? 'Empezó en cuanto llegó.'
+        : `Esperó ${enMs(empezo - llega)} a correr por primera vez.`;
+  return {
+    ...comun,
+    valor: acabo === null ? `van ${enMs(lleva)}` : enMs(lleva),
+    explicacion:
+      hecho === lleva
+        ? 'No ha esperado nunca: desde que llegó no ha dejado de correr.'
+        : `${primera} De ${enMs(lleva)}, ha trabajado ${enMs(hecho)}. Lo demás ha sido esperar.`,
+    relaciones,
+  };
+}
+
 function comoVa(estado: Estado, trabajo: Trabajo): string {
   const { situacion, dura, hecho, vuelve, llega, billetes, recuento, deCupo, nivel } = trabajo;
   if (situacion === 'por-llegar') return `Llegará en el ${llega} y necesitará ${enMs(dura)}.`;
@@ -212,11 +310,15 @@ export function examinar(estado: Estado, id: string): PiezaViva | null {
       nombre: 'Las medidas',
       valor: `Van ${enMs(estado.ahora)}`,
       explicacion: 'Lo que se compara entre una política y otra.',
-      partes: Object.keys(MEDIDAS),
+      partes: [...Object.keys(MEDIDAS), ...estado.trabajos.map(idDeCuenta)],
       relaciones: [],
     };
   if (esMedida(id)) return examinarMedida(estado, id);
   if (piezas(estado).includes(id)) return examinarSitio(estado, id);
+  const tramo = trozosDe(estado).find((candidato) => idDeTramo(candidato) === id);
+  if (tramo !== undefined) return examinarTramo(estado, tramo);
+  const cuenta = estado.trabajos.find((candidato) => idDeCuenta(candidato) === id);
+  if (cuenta !== undefined) return examinarCuenta(estado, cuenta);
   const trabajo = estado.trabajos.find((candidato) => idDe(candidato) === id);
   return trabajo === undefined ? null : examinarTrabajo(estado, trabajo);
 }

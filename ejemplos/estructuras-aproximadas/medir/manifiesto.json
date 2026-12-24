@@ -1,0 +1,57 @@
+{
+  "id": "estructuras-aproximadas/medir",
+  "titulo": "Los filtros y la tabla exacta, con las mismas claves",
+  "archivos": [
+    "filtros.hpp",
+    "medir.cpp",
+    "reloj.hpp"
+  ],
+  "pasos": [
+    {
+      "id": "pocas",
+      "titulo": "Quince mil claves",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 -march=x86-64-v3 medir.cpp -o medir && ./medir 12",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "fuse"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "muchas",
+      "titulo": "Dieciséis millones",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 -march=x86-64-v3 medir.cpp -o medir && ./medir 22",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "fuse"
+        }
+      },
+      "limites": {
+        "segundos": 580,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "tamanos",
+      "titulo": "De quince mil a dieciséis millones",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 -march=x86-64-v3 medir.cpp -o medir && ./medir",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "en una línea"
+        }
+      },
+      "limites": {
+        "segundos": 580,
+        "memoriaMiB": 2048
+      }
+    }
+  ],
+  "determinista": false
+}

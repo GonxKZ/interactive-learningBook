@@ -1,0 +1,48 @@
+{
+  "id": "sin-cerrojos/anillo",
+  "huella": "df01b7eb6e1a9c89b7cb0308d953bd5a252d784de8e4fd18d7acbd602192ba7d",
+  "huellas": {
+    "manifiesto": "59d999fb655e99f6eb8aee191bd68b15fccb243d2f791bf2856f8e04d9df0706",
+    "archivos": [
+      {
+        "nombre": "anillo.h",
+        "huella": "6a87118b877b1904d62e0a32181febd022e0bc1dd97ab2e2afbd7c43dbaa29e9"
+      },
+      {
+        "nombre": "cerrojo.h",
+        "huella": "8a43b1cf0c14de88d79e2f0c814b25e3f1cb3970d7439030440c793d646342d8"
+      },
+      {
+        "nombre": "reloj.h",
+        "huella": "9f7c686eea1ecb2c6218d95f3da69aa2d1855a439a18da0e47f4e102d79f2f68"
+      },
+      {
+        "nombre": "anillo.cpp",
+        "huella": "0186355bb234ac6b30f102bd51cc6e173d98b1019cd82b8e6e7a3758d7775473"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-24T18:54:26.774Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1398,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 47.77
+  },
+  "pasos": [
+    {
+      "id": "anillo",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra anillo.cpp -o anillo && ./anillo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                      sumas por dato\ncola con cerrojo        178\nanillo                   37\nanillo con copia         27\n\nCon la copia, mirar el número del otro:\nquien mete, una vez cada 667 datos\nquien saca, una vez cada 8\n",
+      "errores": ""
+    }
+  ]
+}

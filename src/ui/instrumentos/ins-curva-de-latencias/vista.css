@@ -1,0 +1,153 @@
+/* La curva de latencias, y debajo, con su mismo eje, lo que cabe en cada sitio. */
+@import '../formas/formas.css';
+
+@layer componentes {
+  /* — La ficha que corre por el eje ————————————————————————————————————————————— */
+
+  .curva-tira {
+    --ficha: 14px;
+
+    position: absolute;
+    z-index: 1;
+    inset-block-start: 100%;
+    inset-inline: calc(-0.5 * var(--ficha));
+    inline-size: calc(100% + var(--ficha));
+    block-size: var(--dedo);
+    margin: 0;
+    background: none;
+    appearance: none;
+    cursor: ew-resize;
+  }
+
+  .curva-tira:disabled {
+    cursor: default;
+  }
+
+  .curva-tira::-webkit-slider-thumb {
+    inline-size: var(--ficha);
+    block-size: var(--dedo);
+    appearance: none;
+    background: none;
+  }
+
+  .curva-tira::-moz-range-thumb {
+    inline-size: var(--ficha);
+    block-size: var(--dedo);
+    border: 0;
+    background: none;
+  }
+
+  .curva-ficha {
+    position: absolute;
+    inset-block-start: calc(100% + 1px);
+    inset-inline-start: calc(var(--x) * 100%);
+    inline-size: 14px;
+    block-size: 9px;
+    background: var(--acento);
+    clip-path: polygon(50% 0, 100% 100%, 0 100%);
+    translate: -50%;
+  }
+
+  .curva-tira:focus-visible {
+    outline-offset: -2px;
+  }
+
+  @media (pointer: coarse) {
+    .curva-tira {
+      block-size: 45px;
+    }
+  }
+
+  /* — Lo que cabe en cada sitio ————————————————————————————————————————————————— */
+
+  .curva-pisos {
+    display: grid;
+    row-gap: 2px;
+    margin-block-start: var(--e2);
+  }
+
+  .curva-pisos > p {
+    display: flex;
+    justify-content: space-between;
+    color: var(--tinta-secundaria);
+  }
+
+  .curva-piso {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: var(--e2);
+    align-content: center;
+    min-block-size: var(--dedo);
+    line-height: 1.25;
+  }
+
+  .curva-piso > span:first-child {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 0.5rem;
+  }
+
+  .curva-piso b {
+    font-weight: 600;
+  }
+
+  .curva-piso__cabe {
+    position: relative;
+    grid-column: 1 / -1;
+    block-size: 7px;
+    border-block-end: var(--trazo) solid var(--linea);
+  }
+
+  .curva-piso__cabe > i {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    box-sizing: border-box;
+    inline-size: calc(var(--x) * 100%);
+    border: var(--trazo) solid var(--linea-firme);
+    border-inline-start: 0;
+    background: var(--papel-hundido);
+    print-color-adjust: exact;
+  }
+
+  .curva-piso__cabe > [data-entero] {
+    border-inline-end: 0;
+  }
+
+  .curva-piso[data-sirve] .curva-piso__cabe > i {
+    border-color: var(--acento);
+    background: color-mix(in oklab, var(--acento) 45%, var(--papel-elevado));
+  }
+
+  /* Hasta dónde llega la lista, en cada sitio: si pasa del final de la barra, ahí no cabe. */
+  .curva-piso .curva-piso__cabe > .curva-piso__lista {
+    inset-block: -2px -3px;
+    inset-inline-start: calc(var(--x) * 100%);
+    inline-size: 3px;
+    border: 0;
+    background: var(--tinta);
+    translate: -50%;
+  }
+
+  /* Lo que no tiene se lo pide a la de debajo: sale de una barra y entra en la siguiente. */
+  .curva-piso__baja {
+    position: absolute;
+    inset-block: calc(100% - 4px) calc(-100% + 2px);
+    inset-inline-start: -0.875rem;
+    inline-size: 0.625rem;
+    border: var(--trazo-firme) solid var(--linea-firme);
+    border-inline-end: 0;
+    border-start-start-radius: 4px;
+    border-end-start-radius: 4px;
+  }
+
+  .curva-piso__baja::after {
+    position: absolute;
+    inset-block-end: -5px;
+    inset-inline-start: calc(100% - 3px);
+    border-block: 4px solid transparent;
+    border-inline-start: 6px solid var(--linea-firme);
+    content: '';
+  }
+}

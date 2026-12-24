@@ -256,11 +256,11 @@ function siguiente({ medidas }: Estado): Accion | null {
 
 const conUnDecimal = escritor({ maximumFractionDigits: 1 });
 
-const nombreDe = (nivel: number): string => `L${nivel + 1}`;
+export const nombreDe = (nivel: number): string => `L${nivel + 1}`;
 
-const tamano = (kib: number): string => (kib < 1024 ? `${kib} KiB` : `${conUnDecimal(kib / 1024)} MiB`);
+export const tamano = (kib: number): string => (kib < 1024 ? `${kib} KiB` : `${conUnDecimal(kib / 1024)} MiB`);
 
-const enCiclos = (ciclos: number): string => {
+export const enCiclos = (ciclos: number): string => {
   const escritos = conUnDecimal(ciclos);
   return `${escritos} ${escritos === '1' ? 'ciclo' : 'ciclos'}`;
 };

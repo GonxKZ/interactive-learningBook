@@ -108,7 +108,6 @@
     border: var(--trazo) solid var(--linea-firme);
     border-inline-start: 0;
     background: var(--papel-hundido);
-    print-color-adjust: exact;
   }
 
   .curva-piso__cabe > [data-entero] {

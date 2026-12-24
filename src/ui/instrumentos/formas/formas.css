@@ -832,7 +832,6 @@
     border: 0;
     border-radius: 50%;
     background: var(--tinta);
-    print-color-adjust: exact;
   }
 
   .formas-grafica__nombre-y,

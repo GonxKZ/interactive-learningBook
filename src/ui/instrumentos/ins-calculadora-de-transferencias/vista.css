@@ -86,7 +86,6 @@
   .transf-hilos > [data-generacion] > i {
     inline-size: 2px;
     background: var(--linea-firme);
-    print-color-adjust: exact;
   }
 
   .transf-hilos > [data-generacion='4'] > i {
@@ -191,7 +190,6 @@
   .formas .transf-tiempo .formas-caja[data-marca='apagada'] {
     border-color: var(--linea-firme);
     background: repeating-linear-gradient(-45deg, var(--linea-firme) 0 1px, var(--papel-elevado) 1px 4px);
-    print-color-adjust: exact;
   }
 
   .transf-clave {

@@ -1,0 +1,26 @@
+{
+  "id": "sin-cerrojos/historias",
+  "titulo": "Tres historias de una cola",
+  "archivos": [
+    "lineal.py",
+    "historias.py"
+  ],
+  "pasos": [
+    {
+      "id": "tres",
+      "titulo": "Buscar un orden",
+      "orden": "python3 -B historias.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "la tercera(.|\\n)*orden +no hay"
+        }
+      },
+      "limites": {
+        "segundos": 60,
+        "memoriaMiB": 2048
+      }
+    }
+  ],
+  "determinista": true
+}

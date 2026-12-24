@@ -1,0 +1,29 @@
+{
+  "id": "estructuras-aproximadas/guiones",
+  "huella": "37db66bc216edfb20fd60704b36a8bb89ef62e08f945ea0e527df55bbe1cc275",
+  "huellas": {
+    "manifiesto": "f2a57096130a32299cf2aff82f44654e0ea8b00548f92c9da7cf78f9c26e1175",
+    "archivos": [
+      {
+        "nombre": "guiones.py",
+        "huella": "6bdbfc8894908ad53029067585ffee1358fca3aa26f8046816255b8a4e35a483"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T17:28:40.375Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "viajes",
+      "orden": "python3 guiones.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "las raras, letra a letra: 3668016 bits\nbits del filtro  sitios  viajes  se ahorra  según Bloom\n          72800       1  272971     45,4 %       45,0 %\n         145600       2  160664     67,9 %       67,5 %\n         218400       3  105260     78,9 %       78,7 %\n         291200       4   77437     84,5 %       84,4 %\n         364000       5   63584     87,3 %       87,2 %\n         509800       6   53447     89,3 %       88,5 %\n         436800       6   56994     88,6 %           \n",
+      "errores": ""
+    }
+  ]
+}

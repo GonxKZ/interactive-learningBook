@@ -94,7 +94,7 @@ const PROGRAMAS = [
 /** El hilo 0 está a la izquierda, y el 1, a la derecha: lo suyo es lo mismo, visto en un espejo. */
 const lado = (numero: Numero): -1 | 1 => (numero === 0 ? -1 : 1);
 const X = { hilo: 15.8, entrada: 11.8, salida: 3.6, registros: [8.4, 5.2] } as const;
-const Z = { linea: -3.4, canal: -1.7, registros: 2.7, detras: -6.6 } as const;
+const Z = { linea: -3.4, canal: -1.7, registros: 2.5, detras: -6.6 } as const;
 /** Lo que ocupa una línea de un programa, y de una a la siguiente. */
 const RENGLON = 2.3;
 const FICHA = [3.8, 0.7, 1.9] as const;
@@ -121,7 +121,7 @@ function hilo(numero: Numero, { hechas, r1, r2, lee }: Estado): readonly Solido[
         renglones: [numero === 0 ? `r${String(i + 1)}` : '', vale],
         cuerpo: 1.2,
         ancho: 3,
-        fondo: 3.2,
+        fondo: 2.8,
         grosor: 0.7,
         material: 'estaño',
       },

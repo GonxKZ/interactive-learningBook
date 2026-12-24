@@ -1,0 +1,36 @@
+{
+  "id": "jerarquia-de-caches/una-por-pagina",
+  "huella": "f59c17618c9240bfb001808d2b321a7554dca4bf09ce854b6ba6abca1c28e7e4",
+  "huellas": {
+    "manifiesto": "c9bee4015d0f41cdb6a89841c8a4a1e66f0b69da44485514ee56a2287b51dfe6",
+    "archivos": [
+      {
+        "nombre": "paginas.c",
+        "huella": "ef2c6067a093374e50ed95925e9e116d4ce01ce7f7cbb374252c54cb5323b7f2"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T16:28:07.849Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1398,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 40.14
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -Wall -Wextra -O2 paginas.c -o paginas && ./paginas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "líneas  seguidas  una por página  (ciclos por salto)\n    64         4               4\n   128         4              11\n   256         4              11\n   512         4              11\n  1024        14              22\n  2048        14              22\n  4096        14              34\n  8192        18              48\n",
+      "errores": ""
+    }
+  ]
+}

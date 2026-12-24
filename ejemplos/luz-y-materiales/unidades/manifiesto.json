@@ -1,0 +1,21 @@
+{
+  "id": "luz-y-materiales/unidades",
+  "titulo": "De una bombilla a una hoja de papel",
+  "archivos": [
+    "lamparas.py"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Lúmenes, lux y candelas",
+      "orden": "python3 lamparas.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "5699 veces"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,16 @@
+{
+  "id": "rx-nombre-de-un-estado",
+  "titulo": "Cinco preguntas que acaban en una tabla",
+  "archivo": "nombre.cpp",
+  "capas": [
+    { "id": "gcc-o0", "genera": "ensamblador", "compilador": "gcc", "opciones": "-std=c++23 -O0 -fcf-protection=none" },
+    { "id": "gcc-o2", "genera": "ensamblador", "compilador": "gcc", "opciones": "-std=c++23 -O2 -fcf-protection=none" },
+    { "id": "clang-o2", "genera": "ensamblador", "compilador": "clang", "opciones": "-std=c++23 -O2" }
+  ],
+  "notas": [
+    { "capa": "gcc-o0", "contiene": "cmpl\t$2, -4(%rbp)", "texto": "Sin optimizar, cada `if` es una comparación. Para llegar a `andando` se hacen tres." },
+    { "capa": "gcc-o2", "contiene": "cmpl\t$4, %edi", "texto": "La única comparación que queda. Separa los cinco estados de cualquier otro número." },
+    { "capa": "gcc-o2", "contiene": "jmp\t*%rax", "texto": "Con el número del estado se busca en una tabla a qué instrucción hay que ir, y se salta allí." },
+    { "capa": "clang-o2", "contiene": "movslq\t(%rcx,%rax,4), %rax", "texto": "Clang guarda en la tabla dónde está cada texto. No hace falta saltar a ningún sitio." }
+  ]
+}

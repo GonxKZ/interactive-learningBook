@@ -1,0 +1,25 @@
+{
+  "id": "jerarquia-de-caches/fallos-por-orden",
+  "titulo": "Los fallos de tres órdenes de los bucles",
+  "archivos": [
+    "ordenes.c"
+  ],
+  "pasos": [
+    {
+      "id": "contar",
+      "titulo": "Contar los fallos de cada orden en una L1 de 8 KiB",
+      "orden": "gcc -Wall -Wextra -O1 ordenes.c -o ordenes && for orden in ijk ikj jki; do echo \"$orden: $(valgrind --tool=callgrind --cache-sim=yes --callgrind-out-file=/dev/null --D1=8192,8,64 --toggle-collect=$orden ./ordenes $orden 2>&1 | awk '/D1  misses/ { gsub(\",\", \"\", $4); print $4 }') fallos\"; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^jki: \\d+ fallos$"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 2048
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,30 @@
+{
+  "id": "particulas-en-gpu/explicita",
+  "huella": "16df9cbf2838296c1e1eb75bf1f6732ff487c7f1a554fd31a77c353ea20ec830",
+  "huellas": {
+    "manifiesto": "b5998737ea2322c8b3df04358c48445956185afc140d908085a9c02090b1453f",
+    "archivos": [
+      {
+        "nombre": "explicita.cu",
+        "huella": "6a4f515a71b9d2abdf5d56318b4feed070237f63df013f3a9352171a47f77cc5"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T16:57:09.865Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "pasos": [
+    {
+      "id": "comparar",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 -Xcompiler -O2,-mfma explicita.cu -o explicita && ./explicita",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "de 1048576 sumas de ocho empujones, no coinciden\n\nque cada compilador junte lo que quiera   471097\ncon fmaf en las dos máquinas                   0\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "id": "subsuncion-de-restricciones/iguales",
+  "huella": "e966680387a8f4c474dfce2714993c241cf9f75c203b82108da5e9abb9f97e6d",
+  "huellas": {
+    "manifiesto": "c77334f7cac0f2521348d3696848c7d805d50ec130630f941b4766692513ef9e",
+    "archivos": [
+      {
+        "nombre": "iguales.cpp",
+        "huella": "53e2b0b1ff95d1fb4d2d1b4fc9615114a1c6ed67e0d2c5863d7c33173aab11a1"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T15:41:13.106Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "sin-nombre",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c iguales.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "iguales.cpp: In function ‘int main()’:\niguales.cpp:25:17: error: call of overloaded ‘ver(int)’ is ambiguous\n   25 | int main() { ver(1); }\n      |              ~~~^~~\niguales.cpp:25:17: note: there are 2 candidates\niguales.cpp:18:6: note: candidate 1: ‘void ver(T) [with T = int]’\n   18 | void ver(T) { std::println(\"entero\"); }\n      |      ^~~\niguales.cpp:22:6: note: candidate 2: ‘void ver(T) [with T = int]’\n   22 | void ver(T) { std::println(\"entero con signo\"); }\n      |      ^~~\n"
+    },
+    {
+      "id": "sin-nombre-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c iguales.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "iguales.cpp:25:14: error: call to 'ver' is ambiguous\n   25 | int main() { ver(1); }\n      |              ^~~\niguales.cpp:18:6: note: candidate function [with T = int]\n   18 | void ver(T) { std::println(\"entero\"); }\n      |      ^\niguales.cpp:22:6: note: candidate function [with T = int]\n   22 | void ver(T) { std::println(\"entero con signo\"); }\n      |      ^\niguales.cpp:17:14: note: similar constraint expressions not considered equivalent; constraint expressions cannot be considered equivalent unless they originate from the same concept\n   17 |     requires std::is_integral_v<T>\n      |              ^~~~~~~~~~~~~~~~~~~~~\niguales.cpp:21:15: note: similar constraint expression here\n   21 |     requires (std::is_integral_v<T> && std::is_signed_v<T>)\n      |               ^~~~~~~~~~~~~~~~~~~~~\n1 error generated.\n"
+    },
+    {
+      "id": "con-nombre",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DCON_NOMBRE iguales.cpp -o iguales && ./iguales",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "entero con signo\n",
+      "errores": ""
+    },
+    {
+      "id": "con-nombre-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -DCON_NOMBRE iguales.cpp -o iguales && ./iguales",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "entero con signo\n",
+      "errores": ""
+    }
+  ]
+}

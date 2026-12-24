@@ -2703,7 +2703,7 @@ const c26 = planificar({
     {
       id: 'los-datos-tienen-que-llegar',
       compromiso:
-        'De dónde sale el número: los 16 384 fallos de página de la primera escritura, la línea en la que viaja y el circuito que la pide por adelantado cuando se lee en orden.',
+        'De dónde sale el número: los 16 384 fallos de página de la primera escritura, la línea en la que viaja y el circuito que la pide por adelantado cuando se lee en orden.',
     },
     {
       id: 'la-suma-en-un-interprete',

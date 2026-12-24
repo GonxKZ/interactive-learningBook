@@ -212,6 +212,57 @@
     text-underline-offset: 2px;
   }
 
+  /* Un trozo mide lo que tapa, y los números que están en los dos van a rayas. */
+  .tramos__trozo {
+    display: flex;
+    align-items: center;
+    margin: 1px 0 2px;
+    border: 1px dashed var(--linea-firme);
+    background: repeating-linear-gradient(-45deg, var(--linea-firme) 0 1px, transparent 1px 5px) 100% 0 /
+      var(--pisa) 100% no-repeat;
+    font-family: var(--letra-codigo);
+    font-size: clamp(0.6875rem, var(--lado) * 0.4, 0.8125rem);
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+  }
+
+  .tramos__trozo + .tramos__trozo {
+    justify-content: end;
+    background-position: 0 0;
+  }
+
+  .tramos__trozo[data-como='preguntado'] {
+    border: 1px solid var(--acento);
+    background-color: var(--acento-suave);
+    background-image: repeating-linear-gradient(-45deg, var(--acento) 0 1px, transparent 1px 5px);
+  }
+
+  /* Si los dos trozos son el mismo, el número va encima de las rayas. */
+  .tramos__trozo > b {
+    padding: 0.125rem 0.25rem;
+    background: var(--acento-suave);
+  }
+
+  .tramos__largo {
+    align-self: center;
+    padding-inline-start: 0.25rem;
+    color: var(--tinta-secundaria);
+    font-size: 0.75rem;
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  .tramos__largo > i {
+    font-style: normal;
+  }
+
+  /* Donde solo queda una columna estrecha basta con el número. */
+  @container vista (max-width: 30rem) {
+    .tramos__largo > i {
+      display: none;
+    }
+  }
+
   /* En un teléfono la hoja puede deslizarse, y la regla se queda arriba. */
   @container vista (max-width: 20rem) {
     .tramos__regla {

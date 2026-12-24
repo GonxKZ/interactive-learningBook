@@ -94,3 +94,30 @@ test('con el teclado, las flechas y dos veces Intro', async ({ page }) => {
   await expect(regla(banco)).toHaveAttribute('aria-valuetext', 'El 15.º');
   expect(await fallosDeAccesibilidad(page, 'estratos-banco[data-escena="libre"]')).toEqual([]);
 });
+
+test('los dos trozos de la tabla dispersa miden lo que tapan, y siguen a la pinza', async ({ page }) => {
+  const banco = await abrir(page, 'trozos-que-se-pisan');
+  const lado = ((await regla(banco).boundingBox())?.width ?? 0) / 16;
+  const columnas = async (): Promise<readonly (readonly number[])[]> =>
+    Promise.all(
+      (await banco.locator('.tramos__trozo').all()).map(async (trozo) => {
+        const [caja, suya] = await Promise.all([trozo.boundingBox(), regla(banco).boundingBox()]);
+        const desde = Math.round(((caja?.x ?? 0) - (suya?.x ?? 0)) / lado);
+        return [desde + 1, desde + Math.round((caja?.width ?? 0) / lado)];
+      }),
+    );
+  // Del 4 al 14 son once números. Dos trozos de ocho, y cinco están en los dos.
+  expect(await columnas()).toEqual([
+    [4, 11],
+    [7, 14],
+  ]);
+  await page.mouse.move(...(await encimaDe(banco, 14)));
+  await page.mouse.down();
+  await page.mouse.move(...(await encimaDe(banco, 9)), { steps: 4 });
+  expect(await columnas()).toEqual([
+    [4, 7],
+    [6, 9],
+  ]);
+  await page.mouse.up();
+  await expect(pregunta(banco)).toContainText('del 4.º al 9.º, 28');
+});

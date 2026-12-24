@@ -1,6 +1,6 @@
 /** Lo que se puede tocar: las traducciones del ejecutable, la tarjeta, el controlador y cómo ha acabado. */
 import type { PiezaViva } from '#dominio/laboratorios/nucleo/motor.ts';
-import type { Estado, Final } from './instrumento.ts';
+import type { Configuracion, Estado, Final } from './instrumento.ts';
 import {
   TARJETAS,
   conPunto,
@@ -58,40 +58,63 @@ export const piezas = ({ final }: Estado): readonly string[] => [
   ...(final === null ? [] : ['final']),
 ];
 
-const FINALES: Readonly<Record<Final['tipo'], Pick<Datos, 'valor' | 'explicacion'>>> = {
-  'con-cubin': {
-    valor: 'arranca',
-    explicacion: 'El cubin ya está en las instrucciones de la tarjeta y no hay que traducir nada.',
-  },
-  traducido: {
-    valor: 'arranca',
-    explicacion:
-      'La primera vez tarda más, porque hay que traducir. Lo traducido se guarda para las siguientes.',
-  },
-  'sin-nada-que-valga': {
-    valor: 'error 209',
-    explicacion:
-      'El mensaje es «no kernel image is available for execution on the device». Se arregla con otro cubin, o con un PTX de una arquitectura más baja.',
-  },
-  'ptx-demasiado-nuevo': {
-    valor: 'error 222',
-    explicacion:
-      'El mensaje es «the provided PTX was compiled with an unsupported toolchain». Se arregla con un cubin para esta tarjeta o con un controlador más nuevo.',
-  },
-  vacio: { valor: 'no lleva nada', explicacion: 'Hay que elegir al menos un cubin o un PTX.' },
-};
+/** El 209 se quita con un cubin o con un PTX, pero el PTX solo sirve si este controlador sabe leerlo. */
+function comoSeQuitaEl209({ tarjeta, compilador, controlador }: Configuracion): string {
+  const esta = conPunto(tarjeta);
+  return compilador <= controlador
+    ? `Se arregla con un cubin que valga para una ${esta}, o con un PTX de la ${esta} o de una anterior.`
+    : `Se arregla con un cubin que valga para una ${esta}. Con un PTX saldría el error 222, porque lo escribiría CUDA ${versionDeCuda(compilador)} y el controlador es de la ${versionDeCuda(controlador)}.`;
+}
+
+function alLanzar({ tipo }: Final, con: Configuracion): Pick<Datos, 'valor' | 'explicacion'> {
+  switch (tipo) {
+    case 'con-cubin':
+      return {
+        valor: 'arranca',
+        explicacion: 'El cubin ya está en las instrucciones de la tarjeta y no hay que traducir nada.',
+      };
+    case 'traducido':
+      return {
+        valor: 'arranca',
+        explicacion:
+          'La primera vez tarda más, porque hay que traducir. Lo traducido se guarda para las siguientes.',
+      };
+    case 'sin-nada-que-valga':
+      return {
+        valor: 'error 209',
+        explicacion: `El mensaje es «no kernel image is available for execution on the device». ${comoSeQuitaEl209(con)}`,
+      };
+    case 'ptx-demasiado-nuevo':
+      return {
+        valor: 'error 222',
+        explicacion:
+          'El mensaje es «the provided PTX was compiled with an unsupported toolchain». Se arregla con un cubin para esta tarjeta o con un controlador más nuevo.',
+      };
+    case 'vacio':
+      return { valor: 'no lleva nada', explicacion: 'Hay que elegir al menos un cubin o un PTX.' };
+  }
+}
+
+/** Por qué no sale de aquí lo que se ejecuta. Vacío si sale de aquí o si todavía no se sabe. */
+function porQueNo({ con, final }: Estado, una: Traduccion, motivo: Motivo): string {
+  if (una.mirada && motivo !== 'vale') {
+    const suya = una.nombre.replace(/^\D+(\d)(\d+)a?$/u, '$1.$2');
+    return `Aquí no vale, porque ${porQueNoVale(motivo, suya, con.tarjeta)}. `;
+  }
+  if (final?.tipo === 'ptx-demasiado-nuevo' && una.esPtx)
+    return `Para esta tarjeta vale, pero no se ha traducido, porque este controlador lee hasta PTX ${versionDePtx(con.controlador)}. `;
+  if (final?.tipo !== 'con-cubin' || una.nombre === `sm_${final.cubin}`) return '';
+  return una.esPtx
+    ? 'No se ha usado, porque hay un cubin que vale. '
+    : `Aquí también vale, pero se ha usado el \`sm_${final.cubin}\`, que tiene el número más alto. `;
+}
 
 function deUnaTraduccion(estado: Estado, una: Traduccion): Datos {
-  const { con, final } = estado;
+  const { con } = estado;
   const motivo = una.motivos[TARJETAS.indexOf(con.tarjeta)];
   const valen = TARJETAS.filter((_, lugar) => una.motivos[lugar] === 'vale').map(conPunto);
   const donde = `De las cinco tarjetas del dibujo, vale para ${valen.length === 1 ? 'la' : 'las'} ${new Intl.ListFormat('es').format(valen)}.`;
-  const suya = una.nombre.replace(/^\D+(\d)(\d+)a?$/u, '$1.$2');
-  let porQue = '';
-  if (una.mirada && motivo !== undefined && motivo !== 'vale')
-    porQue = `Aquí no vale, porque ${porQueNoVale(motivo, suya, con.tarjeta)}. `;
-  else if (!una.mirada && final?.tipo === 'con-cubin')
-    porQue = 'No se ha usado, porque hay un cubin que vale. ';
+  const porQue = motivo === undefined ? '' : porQueNo(estado, una, motivo);
   return {
     nombre: una.esPtx ? `PTX ${una.nombre}` : `Cubin ${una.nombre}`,
     valor: una.mirada ? (motivo === 'vale' ? 'sí' : 'no') : '–',
@@ -164,7 +187,7 @@ export function examinar(estado: Estado, id: string): PiezaViva | null {
               ],
       });
     case 'final':
-      return final === null ? null : suelta({ nombre: 'Al lanzar el kernel', ...FINALES[final.tipo] });
+      return final === null ? null : suelta({ nombre: 'Al lanzar el kernel', ...alLanzar(final, con) });
     default:
       return null;
   }

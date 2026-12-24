@@ -72,16 +72,16 @@ describe('la tabla del ejercicio', () => {
   });
 });
 
-describe('las reglas', () => {
-  const unaTarjeta = fc.constantFrom(...TARJETAS);
-  const unaCualquiera = fc.record({
-    cubins: fc.subarray([...TARJETAS]),
-    ptx: fc.option(fc.constantFrom(...VIRTUALES)),
-    compilador: fc.nat(ULTIMA_DE_LA_13),
-    controlador: fc.nat(ULTIMA_DE_LA_13),
-    tarjeta: unaTarjeta,
-  });
+const unaTarjeta = fc.constantFrom(...TARJETAS);
+const unaCualquiera = fc.record({
+  cubins: fc.subarray([...TARJETAS]),
+  ptx: fc.option(fc.constantFrom(...VIRTUALES)),
+  compilador: fc.nat(ULTIMA_DE_LA_13),
+  controlador: fc.nat(ULTIMA_DE_LA_13),
+  tarjeta: unaTarjeta,
+});
 
+describe('las reglas', () => {
   test.prop([unaTarjeta, unaTarjeta])('un cubin nunca sirve donde no serviría su PTX', (cubin, tarjeta) => {
     const virtual = VIRTUALES.find((una) => una === String(cubin));
     if (virtual === undefined) throw new Error('a cada tarjeta le toca una virtual');
@@ -127,7 +127,28 @@ describe('cada traducción dice por qué no se usa', () => {
     [{ cubins: [89], ptx: null, tarjeta: 86 }, 'ejecutable/cubin-89', 'pide una 8.9 y esta es una 8.6'],
     [{ cubins: [], ptx: '90a' }, 'ejecutable/ptx', 'pide una 9.0 y esta es una 8.9'],
     [{}, 'ejecutable/ptx', 'No se ha usado, porque hay un cubin que vale.'],
+    [{ cubins: [] }, 'ejecutable/ptx', 'no se ha traducido, porque este controlador lee hasta PTX 9.2.'],
+    [
+      { cubins: [80, 86, 89] },
+      'ejecutable/cubin-80',
+      'se ha usado el `sm_89`, que tiene el número más alto.',
+    ],
   ])('%j, %s: %s', (cambios, id, dice) => {
     expect(explica(cambios, id)).toContain(dice);
+  });
+
+  it('el que se ha usado no da ninguna excusa', () => {
+    expect(explica({ cubins: [80, 86, 89] }, 'ejecutable/cubin-89')).toMatch(/^De las cinco tarjetas/u);
+    expect(explica({ cubins: [], controlador: 4 }, 'ejecutable/ptx')).toMatch(/^De las cinco tarjetas/u);
+  });
+
+  test.prop([unaCualquiera])('lo que aconseja con el error 209 lo arregla', (con) => {
+    if (comoAcaba(con) !== 'sin-nada-que-valga') return;
+    const virtual = VIRTUALES.find((una) => una === String(con.tarjeta));
+    if (virtual === undefined) throw new Error('a cada tarjeta le toca una virtual');
+    expect(comoAcaba({ ...con, cubins: [...con.cubins, con.tarjeta].toSorted() })).toBe('con-cubin');
+    expect(comoAcaba({ ...con, ptx: virtual })).toBe(
+      explica(con, 'final').includes('saldría el error 222') ? 'ptx-demasiado-nuevo' : 'traducido',
+    );
   });
 });

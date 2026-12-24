@@ -79,4 +79,6 @@ test('al tocar el resultado se lee el mensaje del controlador', async ({ page })
   await expect(mesa.locator('.nota')).toContainText('unsupported toolchain');
   await page.keyboard.press('Escape');
   await expect(mesa.locator('.nota')).toHaveCount(0);
+  await pieza(historia(mesa, 0), 'ejecutable/ptx').click();
+  await expect(mesa.locator('.nota')).toContainText('no se ha traducido');
 });

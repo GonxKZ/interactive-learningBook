@@ -593,10 +593,10 @@
       white-space: normal;
     }
 
-    /* A la derecha queda sitio para la mitad del último carrete, que es más ancho que su hueco. */
+    /* A la derecha queda sitio para lo que asoma el último carrete, que es más ancho que su hueco. */
     .reem[data-apretada] {
-      --izquierda: 1.75rem;
-      --derecha: 0.75rem;
+      --izquierda: 1.625rem;
+      --derecha: 8px;
     }
 
     /* Con tantas páginas los carretes se escalonan en tres renglones, cada uno encima de su hilo. */
@@ -611,6 +611,13 @@
 
     .reem[data-apretada] .reem-carrete[data-par] {
       inset-block-start: calc(1px + mod(var(--columna), 3) * 1.5625rem);
+    }
+
+    /* Se ven separados, y para el dedo cada uno llega hasta el siguiente. */
+    .reem[data-apretada] .reem-carrete::after {
+      content: '';
+      position: absolute;
+      inset: 0 -4px;
     }
 
     .reem-politica,

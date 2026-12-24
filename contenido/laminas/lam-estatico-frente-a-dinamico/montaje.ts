@@ -24,8 +24,8 @@ type Mira =
 export interface Estado {
   /** Lo que se lee para sumar el primer círculo, o lo que se ha escrito para la figura nueva. */
   readonly mira: Mira | null;
-  /** Lo que ya se ha hecho por el trapecio: tiene clase, tiene rama, han crecido los huecos, tiene lista. */
-  readonly nueva: 0 | 1 | 2 | 3 | 4;
+  /** Lo que ya se ha hecho por el trapecio: clase, rama, huecos mayores, lista y función. */
+  readonly nueva: 0 | 1 | 2 | 3 | 4 | 5;
 }
 
 export const REPOSO: Estado = { mira: null, nueva: 0 };
@@ -41,9 +41,11 @@ export const estadoDelPaso = pasosDe<Estado>({
   ],
   'un-tipo-mas': [
     { mira: 'nueva', nueva: 1 },
+    { mira: null, nueva: 1 },
     { mira: 'nueva', nueva: 2 },
     { mira: 'nueva', nueva: 3 },
     { mira: 'nueva', nueva: 4 },
+    { mira: 'nueva', nueva: 5 },
   ],
 }) satisfies EstadoDelPaso<Estado>;
 
@@ -168,6 +170,7 @@ function dinamico({ mira, nueva }: Estado): readonly Solido[] {
     const luzDe = (cual: Mira): number => (llega || (i === SEGUIDA && mira === cual) ? 1 : 0);
     // Suben lo mismo que los objetos, para que cada hilo siga tocando sus dos extremos.
     const deLaLista: Mas = { luz: luzDe('dinamico/lista'), ...(hay && { aparte: [0, 1.4, 0] }), turno: 0.1 };
+    const objeto = mira === 'nueva' && nueva === 1 && !esNueva ? 'dinamico' : 'dinamico/objeto';
     const suelto: Mas = { luz: luzDe('dinamico/objeto'), ...(hay && { aparte: [0, 1.4, 0] }), turno: 0.3 };
     return [
       caja(
@@ -184,11 +187,11 @@ function dinamico({ mira, nueva }: Estado): readonly Solido[] {
         [xDelPuntero(i), y + alto, Z.dinamico.fila + 0.4],
         [x + PALABRA / 2, y + alto, Z.dinamico.objetos - 0.7],
         { radio: 0.11, arco: 0.7, tendida: hay },
-        { ...deLaLista, luz: hay ? luzDe('dinamico/lista') || 0.25 : 0 },
+        { ...deLaLista, luz: hay ? luzDe('dinamico/lista') : 0 },
       ),
       caja(
         `vptr-${String(i)}`,
-        'dinamico/objeto',
+        objeto,
         [x + PALABRA / 2, y, Z.dinamico.objetos],
         [PALABRA - JUNTA, alto, FONDO],
         'aluminio',
@@ -196,7 +199,7 @@ function dinamico({ mira, nueva }: Estado): readonly Solido[] {
       ),
       ...datosDe({
         id: `objeto-${String(i)}`,
-        pieza: 'dinamico/objeto',
+        pieza: objeto,
         figura,
         en: [x + PALABRA, y, Z.dinamico.objetos],
         hay,
@@ -257,11 +260,12 @@ function estatico({ mira, nueva }: Estado): readonly Solido[] {
     const largo = DATOS[figura] * PALABRA;
     const x = hay ? xDeLaLista(figura) : xDeLaLista('triangulo') - PALABRA;
     const mas: Mas = { ...(hay && { aparte: [0, 1.4, 0] }), turno: 0.7 };
+    const lista = mira === 'nueva' && nueva === 4 && !llega ? 'estatico' : 'estatico/listas';
     return [
       ...Array.from({ length: cuantas }, (_, i) =>
         datosDe({
           id: `en-lista-${figura}-${String(i)}`,
-          pieza: 'estatico/listas',
+          pieza: lista,
           figura,
           en: [x + i * largo, SUELO + HUECO, Z.estatico.fila],
           hay,
@@ -273,7 +277,7 @@ function estatico({ mira, nueva }: Estado): readonly Solido[] {
       ).flat(),
       caja(
         `lista-${figura}`,
-        'estatico/listas',
+        lista,
         [x + (cuantas * largo) / 2, hay ? SUELO : ESCONDIDO.y, Z.estatico.fila],
         [cuantas * largo + 0.2, hay ? HUECO : ESCONDIDO.alto, FONDO + 0.2],
         'aluminio',
@@ -286,7 +290,7 @@ function estatico({ mira, nueva }: Estado): readonly Solido[] {
 /** Las que tienen algo escrito para cada clase. En la del `variant` son ramas de una; en la plantilla, van sueltas. */
 const POR_CLASE = {
   variante: { pieza: 'variante/funcion', desde: 2, apoyo: SUELO + 0.3, alto: 0.5, turno: 0.5 },
-  estatico: { pieza: 'estatico/funciones', desde: 4, apoyo: SUELO, alto: 0.8, turno: 0.7 },
+  estatico: { pieza: 'estatico/funciones', desde: 5, apoyo: SUELO, alto: 0.8, turno: 0.7 },
 } as const;
 function porClase(manera: keyof typeof POR_CLASE, { mira, nueva }: Estado): readonly Solido[] {
   const { pieza, desde, apoyo, alto, turno } = POR_CLASE[manera];

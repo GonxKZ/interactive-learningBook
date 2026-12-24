@@ -153,7 +153,8 @@ const lamina: Lamina = {
       id: 'un-tipo-mas',
       titulo: 'Si llega un trapecio',
       pasos: [
-        { pieza: 'dinamico', texto: 'Se escribe la clase. `sumar` no se toca, ni se compila otra vez.' },
+        { pieza: 'dinamico/objeto', texto: 'Se escribe la clase.' },
+        { pieza: 'dinamico/funcion', texto: '`sumar` no se toca, ni se compila otra vez.' },
         {
           pieza: 'variante',
           texto: 'Se añade a la lista de tipos, y el compilador se para en cada sitio donde falte.',
@@ -162,7 +163,8 @@ const lamina: Lamina = {
           pieza: 'variante/hueco',
           texto: 'Tiene tres medidas y es la mayor, así que crecen todos los huecos.',
         },
-        { pieza: 'estatico', texto: 'Hay una lista y una función más.' },
+        { pieza: 'estatico/listas', texto: 'Hay una lista más.' },
+        { pieza: 'estatico/funciones', texto: 'Y otra copia del bucle, para recorrerla.' },
       ],
     },
   ],

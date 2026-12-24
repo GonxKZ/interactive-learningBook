@@ -493,19 +493,9 @@
   }
 
   .solapa__debajo {
-    display: grid;
-    align-items: start;
     padding: var(--e3) var(--e4);
     background: var(--papel-hundido);
     box-shadow: inset 0 2px 4px var(--sombra-leve);
-  }
-
-  .solapa__debajo > * {
-    grid-area: 1 / 1;
-  }
-
-  .solapa__hueco {
-    visibility: hidden;
   }
 
   .solapa__hoja {

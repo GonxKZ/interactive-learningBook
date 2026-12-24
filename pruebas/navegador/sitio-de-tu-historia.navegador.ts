@@ -243,12 +243,6 @@ for (const mesa of mirados) {
         const escena = (await figura.getAttribute('data-escena')) ?? '';
         await figura.scrollIntoViewIfNeeded();
         await expect(figura.locator('estratos-banco')).toHaveAttribute('data-viva', '', { timeout: 60_000 });
-        // Una respuesta de más de una página crece al levantar la solapa, y con esta letra lo son casi todas.
-        const mirar = figura.getByRole('button', { name: 'Prefiero mirar sin apostar' });
-        if (estilo !== null && (await mirar.count()) > 0) {
-          await mirar.click();
-          await figura.getByRole('slider', { name: 'La tira del tiempo' }).press('End');
-        }
         const medida = await figura.evaluate(tocarla);
         cambios += medida.cambios;
         saltos.push(...medida.saltos.map((salto) => `${escena}: ${salto}`));

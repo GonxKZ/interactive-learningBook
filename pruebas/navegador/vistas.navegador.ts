@@ -372,11 +372,13 @@ test('en el libro, una respuesta de más de una página se tapa con una solapa q
 }) => {
   const { origen, pagina } = await abiertas().ponerEnElLibro('ins-muestra');
   await abrirElLibro(page, `${origen}${pagina}`, { ancho: 320, alto: 568, letra: 100 });
-  const solapas = await page.locator('.solapa__debajo > div').evaluateAll((respuestas) => {
-    for (const respuesta of respuestas) respuesta.textContent = 'Una respuesta larga. '.repeat(80);
-    return respuestas.length;
-  });
-  expect(solapas).toBeGreaterThan(0);
+  const respuestas = await page
+    .locator('.solapa :is(.apilado__moldes, .hueco__caras)')
+    .evaluateAll((escritas) => {
+      for (const escrita of escritas) escrita.textContent = 'Una respuesta larga. '.repeat(80);
+      return escritas.length;
+    });
+  expect(respuestas).toBeGreaterThan(0);
   expect(await page.evaluate(laminasQueNoCaben)).toEqual([]);
 });
 

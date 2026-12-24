@@ -1,0 +1,37 @@
+{
+  "id": "mas-alla-de-cuda/procesadores",
+  "huella": "9454eadbc5387df329b698ccfc1cd4b383474b1c8198fb9cb52a45dc3e510971",
+  "huellas": {
+    "manifiesto": "9964b2dbfea3b9384730314cfe66d0597ffd30fc182bd3bb634beabe3be5e474",
+    "archivos": [
+      {
+        "nombre": "leer.py",
+        "huella": "dbe3caa9b47bb393b782861ddb723add8a4ef499497cc1847173ca0d8c33acee"
+      },
+      {
+        "nombre": "vulkaninfo.txt",
+        "huella": "617ae12e93fafc2f260ae1fc4c9ea4a1fe5255a6eb72a76322c2fc04ea84a9bb"
+      },
+      {
+        "nombre": "capturar.sh",
+        "huella": "84d5a9821b835282ac235a98f939bd6260ec2e96bdd2435533cf9d2755576f35"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T14:54:34.423Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "lista",
+      "orden": "python3 leer.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                                          qué es                 subgrupo   puede ser  grupo  memoria\nNVIDIA GeForce RTX 4070 Laptop GPU        GPU aparte                   32          32   1024   48 KiB\nAMD Radeon 780M Graphics (RADV PHOENIX)   GPU en el procesador         64     32 o 64   1024   64 KiB\nllvmpipe (LLVM 22.1.2, 256 bits)          CPU                           8           8   1024   32 KiB\n",
+      "errores": ""
+    }
+  ]
+}

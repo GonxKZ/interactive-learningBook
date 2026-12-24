@@ -415,9 +415,9 @@ describe('los invariantes saben ver un fallo', () => {
 
   it('dos cachés en M', () => {
     expect(estropeado((estado) => conCopias(estado, [suya, suya]))).toEqual([
-      'de cada línea hay un solo escritor o muchos lectores',
-      'como mucho una caché responde de cada línea',
-      'el directorio tiene apuntado quién tiene cada línea, y nadie más',
+      'quien escribe está solo',
+      'como mucho responde una',
+      'el directorio está al día',
     ]);
   });
 
@@ -432,10 +432,10 @@ describe('los invariantes saben ver un fallo', () => {
       },
     ];
     expect(estropeado((estado) => conCopias(estado, [vieja, []]))).toEqual([
-      'quien puede leer una línea ve lo último que se escribió en ella',
-      'lo último que se escribió está siempre en alguna caché, en la memoria o de camino',
-      'si ninguna caché responde de una línea, la memoria tiene lo último que se escribió',
-      'el directorio tiene apuntado quién tiene cada línea, y nadie más',
+      'quien lee ve lo último',
+      'lo último no se pierde',
+      'sin dueño, vale la memoria',
+      'el directorio está al día',
     ]);
   });
 });

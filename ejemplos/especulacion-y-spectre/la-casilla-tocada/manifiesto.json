@@ -1,0 +1,17 @@
+{
+  "id": "especulacion-y-spectre/la-casilla-tocada",
+  "titulo": "Averiguar qué casilla ha leído una función que no devuelve nada",
+  "archivos": ["casillas.c"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Vaciar, llamar a la función y cronometrar las dieciséis casillas",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 casillas.c -o casillas && ./casillas",
+      "espera": {
+        "clase": "exito",
+        "salida": { "patron": "^ +10 +\\d+ +\\d{1,2} de 1001\\n +11 +\\d+ +(9\\d\\d|1000|1001) de 1001\\n +12 +\\d+ +\\d{1,2} de 1001$" }
+      }
+    }
+  ],
+  "determinista": false
+}

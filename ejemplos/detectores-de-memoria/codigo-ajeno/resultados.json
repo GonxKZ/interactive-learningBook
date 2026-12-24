@@ -1,0 +1,42 @@
+{
+  "id": "detectores-de-memoria/codigo-ajeno",
+  "huella": "d122ec9dbbdee0c3da0e0a9708129b1690d3130dd75efab6cf23084c910bc839",
+  "huellas": {
+    "manifiesto": "8589afdc943ea15c3f40f54a2d1a41940bf04632046623530158e53a8c7d6613",
+    "archivos": [
+      {
+        "nombre": "ajeno.c",
+        "huella": "4a14d3a3d7082b9e781d471968c5c372a90249f3047546eda9218673ce6e16df"
+      },
+      {
+        "nombre": "principal.c",
+        "huella": "d5e93a394ad05bca485183e03c9c0c10332ae9e74a197e5bbc53b593cebd1ca2"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T00:27:48.621Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "a-medias",
+      "orden": "gcc -std=c23 -g -c ajeno.c && clang -std=c23 -g -fsanitize=memory principal.c ajeno.o -o juego && ./juego 2>&1 | grep -E 'WARNING|principal.c:' >&2",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "==‹pid›==WARNING: MemorySanitizer: use-of-uninitialized-value\n    #0 ‹A› in main principal.c:8:15\nSUMMARY: MemorySanitizer: use-of-uninitialized-value principal.c:8:15 in main\n"
+    },
+    {
+      "id": "entero",
+      "orden": "clang -std=c23 -g -fsanitize=memory principal.c ajeno.c -o juego && ./juego",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "sigues jugando\n",
+      "errores": ""
+    }
+  ]
+}

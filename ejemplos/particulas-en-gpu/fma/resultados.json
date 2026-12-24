@@ -1,0 +1,55 @@
+{
+  "id": "particulas-en-gpu/fma",
+  "huella": "b3e2a51f83c44ac74d59b9dd195f98b1ff393b7b18eeff09b42cda583dcca2c1",
+  "huellas": {
+    "manifiesto": "3f20cd3edd39f9cbd3cc80c3ee9445860c5feb9a8c4e5e897e2d7c4853533c6f",
+    "archivos": [
+      {
+        "nombre": "fuerza.cu",
+        "huella": "6f13420caabbbc51a622bc68fde60d27f3cfd5ca92a190e318e1c1b12de48250"
+      },
+      {
+        "nombre": "redondeos.c",
+        "huella": "ef81534754340227c7dd8b54e0ed365b225af2ff6d5ba51730abc9cc0e334747"
+      },
+      {
+        "nombre": "cuenta.sh",
+        "huella": "b97e24f5ba0cd8984a5044dc176c9e2b8a0d1c892da8665a81aa48ba53b289c0"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T17:07:15.724Z",
+  "herramientas": {
+    "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "redondeos",
+      "orden": "gcc -std=c23 -Wall -Wextra -ffp-contract=off redondeos.c -lm -o redondeos && ./redondeos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "sin redondear  0.4000000298\npor partes     0.4000000060\ncon FMA        0.4000000358\n",
+      "errores": ""
+    },
+    {
+      "id": "de-serie",
+      "orden": "bash cuenta.sh # nvcc",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "mul.f32  %f3, %f2, %f2;\nfma.rn.f32  %f4, %f1, %f1, %f3;\nsub.f32  %f6, %f5, %f4;\nmul.f32  %f7, %f6, 0f42800000;\nmul.f32  %f8, %f6, %f7;\n",
+      "errores": ""
+    },
+    {
+      "id": "sin-juntar",
+      "orden": "bash cuenta.sh --fmad=false # nvcc",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "mul.rn.f32  %f3, %f1, %f1;\nmul.rn.f32  %f4, %f2, %f2;\nadd.rn.f32  %f5, %f3, %f4;\nsub.rn.f32  %f7, %f6, %f5;\nmul.rn.f32  %f8, %f7, 0f42800000;\nmul.rn.f32  %f9, %f7, %f8;\n",
+      "errores": ""
+    }
+  ]
+}

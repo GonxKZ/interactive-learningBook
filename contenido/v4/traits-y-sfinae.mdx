@@ -1,0 +1,535 @@
+`ocupa` dice cuántos bytes ocupa algo. Si es un número, los del número, y si es un texto o una lista, los de todos sus elementos:
+
+<Codigo ejemplo="traits-y-sfinae/preguntar" archivo="tamano.cpp" resalta="7-10,14,16" />
+
+<Predice id="ocupa-un-siete" pregunta="Con el texto escribe un 4. ¿Qué pasa con `ocupa(7)`?">
+  <Opcion>Escribe un 4, lo que ocupa un `int`</Opcion>
+  <Opcion>Compila, y falla al ejecutar</Opcion>
+  <Opcion correcta>No compila</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="traits-y-sfinae/preguntar" paso="numero-clang" />
+
+  </Respuesta>
+</Predice>
+
+La pregunta de la línea 7 está bien hecha y contesta que sí. La línea 10 no se ejecutaría nunca con un `int`. Pero un `if` elige al ejecutar, y para eso las dos ramas tienen que estar compiladas, también la que pide el `size` de un número. Hace falta que, según lo que conteste el tipo, se compile una cosa y no la otra. Hay varias maneras, y se verán casi en el orden contrario al que aparecieron, porque la más fácil es de las últimas.
+
+## Preguntas que contesta un tipo
+
+<Desarrolla tema="rasgo-de-tipo" />
+
+`std::is_arithmetic_v<T>` es un <Define id="rasgo-de-tipo">rasgo de tipo</Define>. Recibe un tipo y contesta algo sobre él mientras se compila. Parece una palabra del lenguaje y es una plantilla que se puede escribir a mano:
+
+<Codigo ejemplo="traits-y-sfinae/preguntar" archivo="preguntas.cpp" resalta="5-8,10-11,14-18" />
+
+<Salida ejemplo="traits-y-sfinae/preguntar" paso="preguntas" />
+
+`EsPuntero` contesta que no, y tiene una especialización parcial que contesta que sí para cualquier `T*` (<C id="especializar-y-sobrecargar">Sobrecargar y especializar</C>). La respuesta está en un miembro que se llama `value` y que las dos heredan de `std::false_type` y de `std::true_type`. Los rasgos de `<type_traits>` tienen esa misma forma <F id="07-spec-2023-wg21-cpp23-n4950" en="§21.3.2, párr. 1" />, y como escribir `::value` cansa, cada uno tiene una abreviatura acabada en `_v`.
+
+<Epi c="implementacion">Algunos no se pueden escribir así. Ninguna especialización encaja solo con las clases, por ejemplo, y en libstdc++ `std::is_class` se lo pregunta al compilador con una palabra suya, `__is_class`.</Epi>
+
+### Contestan al pie de la letra
+
+Estas preguntas se hacen sin pensar, y las respuestas sorprenden:
+
+<Codigo ejemplo="traits-y-sfinae/enganos" archivo="enganos.cpp" resalta="8-11,13-14,17" />
+
+<Predice id="un-vector-de-punteros" pregunta="Un `std::unique_ptr` no se puede copiar. ¿Qué contesta la línea 14 sobre un vector de ellos?">
+  <Opcion>`false`, porque copiar el vector es copiar sus elementos</Opcion>
+  <Opcion>No compila, porque la pregunta ya intenta copiarlo</Opcion>
+  <Opcion correcta>`true`, aunque la línea 17 no compile</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="traits-y-sfinae/enganos" paso="enganos" />
+
+  </Respuesta>
+</Predice>
+
+`std::vector` declara su constructor de copia para cualquier tipo de elemento, y la pregunta se queda en la declaración <F id="07-spec-2023-wg21-cpp23-n4950" en="§21.3.5.4, párr. 9" />. Lo que hay dentro del constructor no se mira hasta que alguien copia un vector, y entonces ya es un error. Si tu plantilla pregunta para no fallar, con ese tipo fallará de todas formas.
+
+Las otras respuestas también son exactas:
+
+<Comparativa titulo="Por qué contesta eso">
+
+| Se pregunta si | Contesta | Porque |
+|---|---|---|
+| `int const&` es `const` | No | Lo constante es el entero, y no la referencia |
+| `std::string&` es una clase | No | Es una referencia a una clase |
+| `char` y `bool` son enteros | Sí | Para el lenguaje lo son |
+| `char` y `signed char` son lo mismo | No | Son dos tipos distintos |
+
+</Comparativa>
+
+Las dos primeras se dan mucho en plantillas con un parámetro `T&&`, donde `T` puede ser una referencia (<C id="reenvio-perfecto">Reenviar argumentos sin cambiarlos</C>). Se quita la referencia antes de preguntar, con algo que está en el apartado siguiente.
+
+<Instrumento id="ins-consultor-de-rasgos" />
+
+## Tipos que salen de otros
+
+<Desarrolla tema="escribir-un-rasgo" />
+
+Un rasgo también puede contestar con un tipo en lugar de con un sí o un no. `QuitarPuntero` da aquello a lo que apunta un puntero, y deja lo demás como estaba:
+
+<Codigo ejemplo="traits-y-sfinae/fabricar" archivo="fabricar.cpp" resalta="4-7,8-11,12-13,15-17" />
+
+El resultado está en un miembro llamado `type`, y la abreviatura acaba en `_t`. Los `static_assert` de las líneas 15 a 17 son la prueba, y si alguno fallara no habría programa. Con un `int**` quita una capa y no dos, porque el patrón `T*` encaja con la de fuera y `T` es entonces `int*`.
+
+En `<type_traits>` hay unos cuantos de estos <F id="08-spec-2026-eel-meta-trans-other" en="tabla de «Other transformations»" />, y los que más se ven son cinco:
+
+<Comparativa titulo="De un tipo a otro">
+
+| Se escribe | Da | Hace |
+|---|---|---|
+| `std::remove_reference_t<int const&>` | `int const` | Quita la referencia, y nada más |
+| `std::remove_cvref_t<int const&>` | `int` | Quita la referencia y después el `const` |
+| `std::decay_t<int[3]>` | `int*` | Lo que quedaría al pasarlo por valor |
+| `std::conditional_t<(sizeof(long) > 4), long, long long>` | `long` | Escoge entre dos, según una condición |
+| `std::common_type_t<int, long, double>` | `double` | Uno al que se puedan convertir todos |
+
+</Comparativa>
+
+Las líneas 19 a 23 del programa comprueban las cinco filas.
+
+### Para qué se quieren
+
+<Desarrolla tema="transformaciones" />
+
+Una función genérica a menudo no puede decir qué devuelve sin hacer una cuenta con tipos. `mayor(3, 2.5)` recibe un `int` y un `double`. `std::common_type_t` da el tipo al que se convierten los dos cuando van juntos en una cuenta, y es el que se devuelve:
+
+<Codigo ejemplo="traits-y-sfinae/fabricar" archivo="fabricar.cpp" resalta="25-26,28" />
+
+<Salida ejemplo="traits-y-sfinae/fabricar" paso="fabricar" />
+
+Que los dos se conviertan a ese tipo no asegura que quepan en él. Con un −1 y un `1U`, que no tiene signo, la misma función dice esto:
+
+<Salida ejemplo="traits-y-sfinae/fabricar" paso="signos" />
+
+El tipo común de `int` y `unsigned` es `unsigned`, y ahí el −1 se convierte en 4&#8239;294&#8239;967&#8239;295. La comparación hace la misma conversión, así que además ha elegido el que no era. El compilador lo avisa si se lo pides con `-Wextra`. Para comparar enteros con signo y sin él está `std::cmp_less` <F id="07-spec-2023-wg21-cpp23-n4950" en="§22.2.7" />, y para devolverlos hay que decidir a mano en qué tipo caben los dos.
+
+`media` recibe unas notas de las que no sabe nada, y no puede sumarlas en una variable de su mismo tipo, porque con enteros la división quitaría los decimales:
+
+<Codigo ejemplo="traits-y-sfinae/fabricar" archivo="deshacer.cpp" resalta="6-8,11,15-18" />
+
+<Salida ejemplo="traits-y-sfinae/fabricar" paso="deshacer" />
+
+La línea 6 pregunta de qué tipo es un elemento. `decltype(notas[0])` es `int const&`, y para declarar una variable hay que quitarle las dos cosas. La 7 escoge `double` si las notas son enteras, y si no, su propio tipo. Con unos `float` la cuenta se hace en `float`, y el `static_assert` de la línea 18 lo comprueba.
+
+## Una rama que no se rellena
+
+<Desarrolla tema="if-constexpr" />
+
+Para que el programa del principio funcione basta una palabra, `constexpr`, detrás del `if`:
+
+<Codigo ejemplo="traits-y-sfinae/ramas" archivo="tamano.cpp" resalta="7-10,14-15" />
+
+<Salida ejemplo="traits-y-sfinae/ramas" paso="tamano" />
+
+Un <Define id="if-constexpr">`if constexpr`</Define> elige al compilar. Su condición tiene que saberse entonces, y la rama que no toca se descarta, que en una plantilla quiere decir que no se rellena <F id="08-spec-2026-eel-stmt-if" en="párr. 2" />. Con `T` igual a `int` no se escribe nunca un `x.size()`, y no hay nada que pueda fallar.
+
+<Diseccion id="dis-if-constexpr" />
+
+Llegó en C++17. La idea era de Ville Voutilainen, y la forma de escribirla, de Jens Maurer, que propuso poner la palabra detrás del `if` y una sola vez <F id="08-paper-2016-sutter-p0292r2-if-constexpr" en="«Introduction»" />. En la propuesta anterior iba delante, y había que repetirla en cada `else`.
+
+Con esto se puede hacer algo útil. Para copiar unos puntos basta con copiar sus bytes, todos de una vez. Con unos textos sería un desastre, porque cada uno guarda la dirección de sus letras y acabarían dos con la misma. `std::is_trivially_copyable_v` dice con qué tipos se puede <F id="07-spec-2023-wg21-cpp23-n4950" en="§6.8.1, párr. 3" />:
+
+<Codigo ejemplo="traits-y-sfinae/usar" archivo="copiar.cpp" resalta="8-9,12,17-19,24-25" />
+
+<Salida ejemplo="traits-y-sfinae/usar" paso="copiar" />
+
+La función no sabe nada de puntos ni de textos. Si alguien le añade a `Punto` un `std::string`, la respuesta cambia sola y la copia pasa a hacerse uno a uno.
+
+### Con un `if` corriente no se puede
+
+Las dos ramas de `valor` devuelven cosas de distinto tipo:
+
+<Codigo ejemplo="traits-y-sfinae/devolver" archivo="devolver.cpp" resalta="6,8-9,11-12,18" />
+
+<Salida ejemplo="traits-y-sfinae/devolver" paso="devolver" />
+
+`auto` saca el tipo de los `return` que no se han descartado <F id="07-spec-2023-wg21-cpp23-n4950" en="§9.2.9.6.1, párr. 8" />, y en cada `valor` queda uno. Con las líneas 11 y 12 quedan los dos, y no están de acuerdo:
+
+<Salida ejemplo="traits-y-sfinae/devolver" paso="corriente-clang" />
+
+El `else` tiene que estar escrito. Mucha gente se lo ahorra cuando la primera rama acaba en un `return`, y aquí no se puede:
+
+<Codigo ejemplo="traits-y-sfinae/devolver" archivo="sin-else.cpp" resalta="6-7" />
+
+<Salida ejemplo="traits-y-sfinae/devolver" paso="sin-else-clang" />
+
+La línea 7 viene después del `if`, y no es una de sus ramas. Nadie llegaría a ejecutarla con un `int`, pero se rellena igual.
+
+### Lo que cuesta al ejecutar
+
+Que sea más rápido no es un motivo para usarlo. Si la condición se sabe al compilar, un `if` corriente tampoco la mira al ejecutar:
+
+<RayosX id="rx-rama-descartada" />
+
+## Qué se mira en la que sobra
+
+<Desarrolla tema="rama-descartada" />
+
+Descartar una rama no es borrarla. El compilador la ha leído ya una vez, con la plantilla, y ahí ha comprobado lo que no depende de `T`:
+
+<Codigo ejemplo="traits-y-sfinae/descartada" archivo="fuera.cpp" resalta="3,5,11-14" />
+
+La línea 3 compila. `x.no_existe()` depende de qué sea `x`, y esa rama no se rellena con ningún tipo pequeño. En la 5 no hay nada que dependa de `T`, y el nombre se busca al leer (<C id="nombres-dependientes">Nombres que dependen</C>):
+
+<Salida ejemplo="traits-y-sfinae/descartada" paso="suelta-clang" />
+
+La línea 13 está fuera de una plantilla. Allí no hay nada que rellenar después, así que se comprueba todo, aunque la condición sea un `false` escrito a mano:
+
+<Salida ejemplo="traits-y-sfinae/descartada" paso="fuera-clang" />
+
+### Cuando no toca ninguna
+
+En una cadena de casos interesa que el último sea un error con un mensaje claro. Lo natural es un `static_assert(false)`:
+
+<Codigo ejemplo="traits-y-sfinae/descartada" archivo="descartada.cpp" resalta="6,8,10-11,16-17,20" />
+
+<Salida ejemplo="traits-y-sfinae/descartada" paso="descartada" />
+
+Con un tipo que no es ninguna de las dos cosas, el mensaje es el que hemos escrito:
+
+<Salida ejemplo="traits-y-sfinae/descartada" paso="punto-clang" />
+
+Durante años esto no estuvo permitido. La condición no depende de `T`, el compilador podía ver al leer la plantilla que era falsa y rechazarla sin que nadie la usara, y la propuesta de 2016 decía expresamente que no se cambiaba <F id="08-paper-2016-sutter-p0292r2-if-constexpr" en="«Not proposed»" />. La gente escribía condiciones rebuscadas que siempre eran falsas y que parecían depender de `T`. La norma de C++23 hace la excepción, y un `static_assert` que falla dentro de una plantilla solo cuenta si se rellena <F id="07-spec-2023-wg21-cpp23-n4950" en="§13.8.1, párr. 6.1" />. <Epi c="observacion">GCC 15 y Clang 21 lo aceptan también con `-std=c++17`.</Epi>
+
+## Un error que no lo es
+
+<Desarrolla tema="sfinae" />
+
+Antes de C++17 había que elegir de otra manera, y sigue habiendo mucho código escrito así. Aquí `medir` tiene dos versiones, y la primera solo tiene sentido para tipos con un `value_type`:
+
+<Codigo ejemplo="traits-y-sfinae/sfinae" archivo="sfinae.cpp" resalta="4-5,7,21-22" />
+
+<Salida ejemplo="traits-y-sfinae/sfinae" paso="medir" />
+
+En `medir(7)` se deduce que `T` es `int`, y al ponerlo en el segundo parámetro sale `int::value_type`, que no existe. Eso debería ser un error, y no lo es. La plantilla se retira de la lista de candidatas, sin decir nada, y se sigue con las demás <F id="07-spec-2023-wg21-cpp23-n4950" en="§13.10.3.1, párr. 8" />. La regla se conoce por las siglas de una frase en inglés, <Define id="sfinae">SFINAE</Define>, «un fallo al sustituir no es un error».
+
+Sin ella, una plantilla con un parámetro raro estropearía todas las llamadas a cualquier función que se llamara igual. Lo que descubrió la gente es que se podía fallar a propósito.
+
+### Solo lo que está a la vista
+
+La regla vale para los tipos y las expresiones de la declaración. Si para averiguar uno de ellos hay que rellenar otra plantilla y el fallo está dentro de esa, ya no se perdona:
+
+<Codigo ejemplo="traits-y-sfinae/sfinae" archivo="sfinae.cpp" resalta="9-13,15-16,18,24" />
+
+<Salida ejemplo="traits-y-sfinae/sfinae" paso="duro-clang" />
+
+`envolver(...)` estaba ahí y habría servido. No se ha llegado a mirar, porque el `static_assert` está dentro de `Envoltorio<int>`, y para saber qué es su `tipo` ha habido que rellenar la clase entera. La norma dice que solo cuenta lo que está en el contexto inmediato <F id="07-spec-2023-wg21-cpp23-n4950" en="§13.10.3.1, párr. 8" />, y rellenar una clase queda fuera. El cuerpo de la función, también.
+
+<Lamina id="lam-sfinae-poda-candidatas" recorrido="un-siete" />
+
+## Fallar a propósito
+
+<Desarrolla tema="enable-if" />
+
+`SiPasa` es una plantilla con un miembro `type` cuando su condición es cierta, y sin nada cuando es falsa:
+
+<Codigo ejemplo="traits-y-sfinae/enable-if" archivo="cierto.cpp" resalta="3-8,10,12" />
+
+<Salida ejemplo="traits-y-sfinae/enable-if" paso="falso-clang" />
+
+Puesto en la declaración de una función, ese error la retira. En la biblioteca se llama `std::enable_if` <F id="08-spec-2026-eel-meta-trans-other" en="tabla de «Other transformations»" />, y `std::enable_if_t<Condición, T>` es `T` o nada:
+
+<Codigo ejemplo="traits-y-sfinae/enable-if" archivo="doble.cpp" resalta="5-6,8-9,11" />
+
+<Salida ejemplo="traits-y-sfinae/enable-if" paso="doble" />
+
+Las dos plantillas se reparten todos los tipos, porque la segunda lleva la misma condición negada. Sin el `!`, un número valdría para las dos y un texto para ninguna. Al leer una línea así, lo que va delante de la coma dice cuándo existe la función, y lo que va detrás, qué devuelve.
+
+<Diseccion id="dis-enable-if" />
+
+### En qué sitio se pone
+
+Vale cualquier sitio de la declaración, y se usan tres:
+
+<Comparativa titulo="Tres sitios para la misma condición">
+
+| Dónde | Se escribe | Inconveniente |
+|---|---|---|
+| En lo que devuelve | `std::enable_if_t<…, T> f(T x)` | Un constructor no devuelve nada |
+| En un parámetro de más | `T f(T x, std::enable_if_t<…>* = nullptr)` | Queda a la vista de quien llama |
+| En la lista de la plantilla | `template <typename T, std::enable_if_t<…, int> = 0>` | Es fácil escribirlo mal |
+
+</Comparativa>
+
+El tropiezo del tercero es conocido:
+
+<Codigo ejemplo="traits-y-sfinae/enable-if" archivo="repetida.cpp" resalta="4-7,9-12,15" />
+
+<Salida ejemplo="traits-y-sfinae/enable-if" paso="repetida" />
+
+GCC cree que se ha escrito dos veces la misma función, y tiene razón. Lo que va detrás de un `=` es solo un valor por defecto, y no distingue una plantilla de otra <F id="07-spec-2023-wg21-cpp23-n4950" en="§13.7.7.2, párr. 6" />. Sin esa parte, las dos son `template <typename T, typename> void probar(T)`. En las líneas 9 a 12 la condición está en el tipo del parámetro, que sí cuenta, y el programa compila.
+
+## Preguntar si algo se puede escribir
+
+<Desarrolla tema="deteccion" />
+
+`vaciar` llama al `clear` de lo que le den, si lo tiene, y si no, le asigna uno recién hecho:
+
+<Codigo ejemplo="traits-y-sfinae/deteccion" archivo="vaciar.cpp" resalta="7-10,14,20" />
+
+<Salida ejemplo="traits-y-sfinae/deteccion" paso="vaciar" />
+
+No hay un rasgo que pregunte por `clear`. `TieneClear` lo fabrica con una especialización que solo se puede formar si la expresión `x.clear()` es válida, y a esa receta se la llama <Define id="idioma-de-deteccion">idioma de detección</Define>:
+
+<Diseccion id="dis-void-t" />
+
+`std::void_t` recibe los tipos que sean y es siempre `void` <F id="07-spec-2023-wg21-cpp23-n4950" en="§21.3.3" />. No sirve para calcular nada. Se usa para tener dónde poner una expresión que puede no ser válida. Si no lo es, la especialización se retira y queda la general, que dice que no.
+
+Desde C++20 se pregunta directamente, con un `requires`, que es lo que hace `vaciar_hoy`. Los conceptos se construyen con eso (<C id="conceptos">Conceptos</C>).
+
+## Elegir con un objeto vacío
+
+<Desarrolla tema="despacho-por-etiquetas" />
+
+Para avanzar dos sitios en un vector se suma, y en una <T id="lista-enlazada" adelanto="elementos sueltos por la memoria, cada uno con la dirección del siguiente">lista enlazada</T> hay que ir nodo a nodo. La biblioteca de Stepanov y Lee escogía entre las dos sin preguntar nada, solo con la sobrecarga:
+
+<Codigo ejemplo="traits-y-sfinae/etiquetas" archivo="avanzar.cpp" resalta="6-10,11-15,17-20" />
+
+<Salida ejemplo="traits-y-sfinae/etiquetas" paso="avanzar" />
+
+Cada iterador dice de qué clase es con un tipo que no tiene nada dentro, `std::random_access_iterator_tag` o el que le toque. La línea 19 crea un objeto de ese tipo y lo pasa como un argumento más, y la resolución de sobrecarga hace el resto. El informe de 1995 explica que son etiquetas para escoger el algoritmo más eficiente al compilar <F id="08-paper-1995-stepanov-lee-stl" en="§5.6" />, y a la técnica se la llama <Define id="despacho-por-etiquetas">despacho por etiquetas</Define>.
+
+Los iteradores de una lista llevan una etiqueta que `avanzar` no menciona, `std::bidirectional_iterator_tag`. Funciona porque unas heredan de otras <F id="07-spec-2023-wg21-cpp23-n4950" en="§25.4.2, párr. 1" />, y un iterador que va en las dos direcciones es también uno de los que van hacia delante. Elegir la versión más particular es lo mismo que elegir la clase base más cercana.
+
+## Un accidente que sabía calcular
+
+<Desarrolla tema="metaprogramacion" />
+
+Este programa no se puede ejecutar, porque no compila:
+
+<Codigo ejemplo="traits-y-sfinae/primos" archivo="primos.cpp" resalta="1-8,10-11,17-20,24-27,34" />
+
+<Predice id="lo-que-dice-el-compilador" pregunta="La línea 19 quiere meter un 1 en una clase que no lo admite. ¿Qué escribe GCC?">
+  <Opcion>Un error, el de la línea 19</Opcion>
+  <Opcion>Diecinueve errores, uno por cada número del 2 al 20</Opcion>
+  <Opcion correcta>Ocho errores, uno por cada número primo</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="traits-y-sfinae/primos" paso="primos" />
+
+  </Respuesta>
+</Predice>
+
+El resultado está en los mensajes. `Divide` pregunta si algún número entre el 2 y N − 1 divide a N. No hay ningún bucle, porque una plantilla no puede tenerlo. Se pide a sí misma con un número menos, y una especialización dice cuándo parar. `Decir<0, N>` solo se rellena si no lo divide nadie, y al rellenarse falla.
+
+Erwin Unruh repartió un programa así entre los miembros del comité de C++. El documento lleva el número de 1994, y sacaba los primos en los mensajes de aviso del compilador <F id="08-paper-1995-veldhuizen-template-metaprograms" en="«Compile-time programs» y referencia 1" />. Nadie había diseñado las plantillas para calcular <F id="08-paper-1999-veldhuizen-partial-evaluation" en="pág. 1" />. Un año después, Todd Veldhuizen publicó cómo sacarle partido a aquello, empezando por un factorial y siguiendo por una ordenación que se desenrolla al compilar <F id="08-paper-1995-veldhuizen-template-metaprograms" en="«Compile-time programs» y «An example: Bubble Sort»" />:
+
+<Codigo ejemplo="traits-y-sfinae/cuentas" archivo="factorial.cpp" resalta="3-10,12-16,19-20" />
+
+<Hito id="ms-1995-veldhuizen-template-metaprogramming" />
+
+Escribir programas que ejecuta el compilador mientras rellena plantillas es la <Define id="metaprogramacion-con-plantillas">metaprogramación con plantillas</Define>. Hasta dónde llega lo contestó el propio Veldhuizen en 2003. Representó una <T id="maquina-de-turing">máquina de Turing</T> con tipos, la cinta como una lista de tipos y las reglas como especializaciones, y con eso las plantillas pueden calcular todo lo que se puede calcular. Lo llama un esbozo, y avisa de que una demostración rigurosa es difícil mientras no haya una definición formal de cómo se rellenan <F id="08-paper-2003-veldhuizen-turing-complete" en="«Abstract»" />.
+
+### Una máquina hecha de tipos
+
+Con la misma idea se puede hacer una más pequeña, que suma uno a un número escrito en binario:
+
+<Codigo ejemplo="traits-y-sfinae/maquina" archivo="maquina.cpp" resalta="3-5,7-9,17-24,26-31,33-34,36-38" />
+
+La cinta va en tres trozos, que son lo que hay a la izquierda, la casilla que se mira y lo que hay a la derecha. Lo de la izquierda se guarda empezando por la casilla de al lado. Las cuatro especializaciones de las líneas 17 a 24 son las reglas. Si debajo hay un 1, se escribe un 0 y se pasa a la casilla de la izquierda, y si hay un 0 o no hay nada, se escribe un 1 y se acaba. Es lo que se hace a mano al sumar uno, con su «me llevo una».
+
+La línea 34 la pone en marcha con 1011, que es 11, y los tres `static_assert` dicen que ha quedado 1100, que es 12. No hay ningún número en el programa. `Cero` y `Uno` son tipos de los que solo se sabe el nombre, y la ejecución entera ha sido buscar qué especialización encajaba.
+
+## El compilador ejecuta una parte
+
+<Desarrolla tema="evaluacion-parcial" />
+
+`potencia<10>(x)` recibe dos números, y uno se sabe al compilar:
+
+<Codigo ejemplo="traits-y-sfinae/cuentas" archivo="potencia.cpp" resalta="3-8,10" />
+
+Lo que depende de `N`, que son las preguntas, las divisiones y las llamadas, se hace al compilar. Lo que depende de `x` se queda para después. Con `-O2`, de todo eso quedan cuatro multiplicaciones:
+
+<Salida ejemplo="traits-y-sfinae/cuentas" paso="potencia" />
+
+Con una función corriente a la que se le pasa el 10, eso depende de lo que decida el optimizador:
+
+<Codigo ejemplo="traits-y-sfinae/cuentas" archivo="corriente.cpp" resalta="1-8,10" />
+
+<Salida ejemplo="traits-y-sfinae/cuentas" paso="corriente" />
+
+<Salida ejemplo="traits-y-sfinae/cuentas" paso="corriente-clang" />
+
+<Epi c="observacion">GCC 15 hace casi todo el trabajo y deja una llamada. Clang 21 pone el 10 y salta a la función, con sus preguntas y sus divisiones.</Epi> Con la plantilla no hay nada que decidir, porque `potencia<10>` ya es otra función.
+
+Coger un programa y los datos que ya se conocen, y sacar otro más pequeño que solo espera los que faltan, se llama evaluación parcial. Veldhuizen hizo ver en 1999 que rellenar una plantilla se parece mucho a eso, y que la sintaxis era tan incómoda porque nadie lo había previsto <F id="08-paper-1999-veldhuizen-partial-evaluation" en="pág. 1" />. Proponía un lenguaje donde se escribiera igual lo que se hace al compilar y lo que se hace al ejecutar. Las funciones `constexpr` van por ese camino (<C id="evaluar-al-compilar">Calcular al compilar</C>).
+
+## Lo que costó
+
+<Desarrolla tema="lo-que-costo" />
+
+Contar los primos que hay hasta el 400, primero con plantillas y después con una función `constexpr`, da el mismo 78:
+
+<Codigo ejemplo="traits-y-sfinae/tiempo" archivo="plantillas.cpp" resalta="1-8,10-17,19" />
+
+<Codigo ejemplo="traits-y-sfinae/tiempo" archivo="funcion.cpp" resalta="1-5,7-11,13" />
+
+<Salida ejemplo="traits-y-sfinae/tiempo" paso="tiempo" />
+
+<Salida ejemplo="traits-y-sfinae/tiempo" paso="tiempo-clang" />
+
+<Epi c="observacion">Son segundos de procesador en un ordenador que estaba haciendo otras cosas.</Epi> Cada `Divide<N, D>` es una clase distinta, con su nombre, que el compilador guarda hasta el final, y aquí hay cerca de ochenta mil. La función usa dos variables.
+
+No siempre ganan las funciones. Este `fibonacci` pide lo mismo muchas veces, y una plantilla con los mismos argumentos se rellena una sola vez:
+
+<Codigo ejemplo="traits-y-sfinae/coste" archivo="fibonacci.cpp" resalta="1-4,14,17,19" />
+
+Con plantillas, los dos compiladores llegan a `Fibonacci<30>` con 31 clases. La función hace más de dos millones de llamadas para lo mismo, y Clang se cansa antes:
+
+<Salida ejemplo="traits-y-sfinae/coste" paso="funcion-clang" />
+
+El tope de GCC es otro, y la acepta. Escrita con un bucle, como `cuantos`, no habría problema en ninguno de los dos.
+
+También hay un tope de profundidad. Con dos mil pasos seguidos, los dos compiladores se niegan:
+
+<Salida ejemplo="traits-y-sfinae/coste" paso="hondo" />
+
+### Los mensajes
+
+Lo que más se ha pagado son los mensajes de error. `std::sort` salta de un elemento a otro, y con una lista enlazada no se puede:
+
+<Codigo ejemplo="traits-y-sfinae/dentro" archivo="ordenar.cpp" resalta="5,7,9" />
+
+Estos son el primer error que da GCC y las líneas que escribe en total:
+
+<Salida ejemplo="traits-y-sfinae/dentro" paso="sort" />
+
+No nombra la línea 7. Nombra una de dentro de la biblioteca, que resta dos iteradores, y hay que saber cómo está hecho `std::sort` para entender qué se ha hecho mal. `std::ranges::sort` pide lo que necesita en la declaración, y el error sale en la línea 9, que es la nuestra:
+
+<Salida ejemplo="traits-y-sfinae/dentro" paso="ranges" />
+
+Con GCC no es más corto que el otro. Con Clang sí, 24 líneas en vez de 38. En los dos cambia por dónde empieza.
+
+El segundo caso es un `doble` para enteros al que alguien le da un texto:
+
+<Codigo ejemplo="traits-y-sfinae/coste" archivo="mensajes.cpp" resalta="6-7,9-10,12-13,16" />
+
+Sin ninguna condición, el error sale dentro de la función, en una línea que quien llama no ha escrito. Con `enable_if` la función se retira, y lo que queda es el rastro de cómo se ha retirado:
+
+<Salida ejemplo="traits-y-sfinae/coste" paso="vieja" />
+
+Con un concepto, el compilador dice qué se pedía, por su nombre:
+
+<Salida ejemplo="traits-y-sfinae/coste" paso="concepto-clang" />
+
+Casi todo lo de este capítulo tiene hoy una manera más corta:
+
+<Comparativa titulo="Lo que se escribía y lo que se escribe">
+
+| Se quería | Antes | Ahora |
+|---|---|---|
+| Hacer una cosa u otra según el tipo | Despacho por etiquetas, `enable_if` | `if constexpr` |
+| Que una función no acepte cualquier tipo | `enable_if` | Un concepto |
+| Saber si una expresión vale | `void_t` | `requires` |
+| Calcular al compilar | Plantillas que se piden a sí mismas | Una función `constexpr` |
+| Sacar un tipo de otro | Un rasgo | Un rasgo |
+
+</Comparativa>
+
+La última fila no ha cambiado. Y la columna de en medio hay que saber leerla, porque el código que se escribió entonces se sigue usando.
+
+## Ejercicios
+
+<Ejercicio id="en-que-orden" titulo="El orden importa" tipo="lapiz">
+
+`QuitarConst` y `QuitarReferencia` son dos rasgos hechos a mano. Di qué es cada uno de estos cuatro tipos.
+
+<Codigo ejemplo="traits-y-sfinae/ejercicios" archivo="rasgos.cpp" resalta="3-6,8-13,15-18" />
+
+1. `Limpio<int const&>`
+2. `Limpio<int&&>`
+3. `Limpio<int const*>`
+4. `AlReves<int const&>`
+
+<Pista>
+
+`QuitarConst` solo encaja si el `const` es de la capa de fuera. ¿De quién es el `const` en `int const&`?
+
+</Pista>
+
+<Solucion>
+
+1. `int`. Se quita la referencia, queda `int const`, y entonces se puede quitar el `const`.
+2. `int`.
+3. `int const*`. El `const` es de lo apuntado, y el puntero no lleva ninguno.
+4. `int const`. Una referencia no lleva `const` propio, así que `QuitarConst` no encuentra nada que quitar. Después se quita la referencia, y el `const` que había debajo se queda.
+
+Por eso `std::remove_cvref_t` quita primero la referencia. Las líneas 20 a 23 del programa comprueban las cuatro.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="se-retira-o-no-compila" titulo="¿Se retira o no compila?" tipo="lapiz">
+
+Las tres plantillas de este programa piden algo que un `int` no tiene, y las tres tienen al lado una función que acepta cualquier cosa. ¿Con cuáles compila la llamada con un 7?
+
+<Codigo ejemplo="traits-y-sfinae/ejercicios" archivo="retira.cpp" resalta="4-6,8-10,12-14,18,20" />
+
+<Pista>
+
+Mira si el fallo está en la declaración o en el cuerpo.
+
+</Pista>
+
+<Solucion>
+
+Con `uno` y con `tres`. En `uno`, `decltype(x.size())` es parte de la declaración, y en `tres`, el `enable_if_t` también. Las dos se retiran:
+
+<Salida ejemplo="traits-y-sfinae/ejercicios" paso="retira" />
+
+`dos` devuelve `auto`. Para saber qué devuelve hay que rellenar el cuerpo, y el fallo está allí:
+
+<Salida ejemplo="traits-y-sfinae/ejercicios" paso="dos-clang" />
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="escribirlo-o-no" titulo="Escribirlo si se puede" tipo="codigo">
+
+Escribe un rasgo `Escribible<T>` que diga si `std::cout << x` vale para un `x` de tipo `T`, y una función `contar` que lo use para escribir el valor o un aviso. Pruébalo con un número, con un texto y con un vector.
+
+<Pista>
+
+Parte de `TieneClear` y cambia la expresión. Harán falta dos `std::declval`, uno para el flujo y otro para el valor.
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="traits-y-sfinae/ejercicios" archivo="escribible.cpp" resalta="6-10,14-15" />
+
+<Salida ejemplo="traits-y-sfinae/ejercicios" paso="escribible" />
+
+Con C++20 no hace falta el rasgo. La condición de la línea 14 sería `requires { std::cout << x; }`.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="avanzar-sin-etiquetas" titulo="Avanzar sin etiquetas" tipo="codigo">
+
+Reescribe `avanzar` en una sola función, sin etiquetas ni versiones. ¿Qué se pierde?
+
+<Pista>
+
+La biblioteca tiene un concepto para los iteradores que pueden saltar.
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="traits-y-sfinae/ejercicios" archivo="avanzar.cpp" resalta="8,11" />
+
+<Salida ejemplo="traits-y-sfinae/ejercicios" paso="avanzar" />
+
+Los dos casos quedan juntos y se leen de arriba abajo. Se pierde que otro pueda añadir un tercero desde fuera. Con las etiquetas bastaba con escribir otra versión para una etiqueta nueva, y aquí hay que tocar la función.
+
+</Solucion>
+
+</Ejercicio>

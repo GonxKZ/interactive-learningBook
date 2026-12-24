@@ -1,0 +1,29 @@
+{
+  "id": "verificar-rust/ida-y-vuelta",
+  "huella": "789e6e3f3ffd480a1f962220c3dcb44ca593fbb9ca975095787fd753f2baa16c",
+  "huellas": {
+    "manifiesto": "a7a6312714ed14a01085702f3da4a44bb3d7098d4ab09ce9c52b82f645b13685",
+    "archivos": [
+      {
+        "nombre": "ida-y-vuelta.rs",
+        "huella": "01b4302c9f694888a85a53a3fb76a1cfb2495d607eb2a5e027b07a7d6640a6a7"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T12:55:03.074Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "kani": "Kani Rust Verifier 0.69.0 (standalone)",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "iguales",
+      "orden": "kani --output-format=terse ida-y-vuelta.rs",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Kani Rust Verifier 0.69.0 (standalone)\nCBMC 6.11.0\nChecking harness dan_lo_mismo...\n\nVERIFICATION RESULT:\n ** 0 of 19 failed\n\nVERIFICATION:- SUCCESSFUL\n\nManual Harness Summary:\nComplete - 1 successfully verified harnesses, 0 failures, 1 total.\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "id": "patrones-paralelos/reparto",
+  "huella": "4b6186e535a37a25aff8f724a61c5ac1dca4a6192f691578b69e1c3a1c6b0ad0",
+  "huellas": {
+    "manifiesto": "1165c7564d9836a123469ed5f30cdc9caca28bc9c6f7c75117f462b5ab7c4a12",
+    "archivos": [
+      {
+        "nombre": "reparto.cpp",
+        "huella": "2e7335c0a6bbee587eb2e5c0f1fab5e4d5b0c40106c92fbc1c4587847702442d"
+      },
+      {
+        "nombre": "pares.cpp",
+        "huella": "4b408a5aac145a9eb4ae0066778c2c1cc399bed02a6ddc39aed75828c7892697"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T14:48:12.088Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "reparto",
+      "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror -O2 reparto.cpp -o reparto && ./reparto",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "cien estrellas cada uno\n  hilo 0   75050  #####################################\n  hilo 1   65050  ################################\n  hilo 2   55050  ###########################\n  hilo 3   45050  ######################\n  hilo 4   35050  #################\n  hilo 5   25050  ############\n  hilo 6   15050  #######\n  hilo 7    5050  ##\n  acaba 4.3 veces antes que uno solo\n\ndiez, y al acabar se piden otras diez\n  hilo 0   40050  ####################\n  hilo 1   40050  ####################\n  hilo 2   40050  ####################\n  hilo 3   40050  ####################\n  hilo 4   40050  ####################\n  hilo 5   40050  ####################\n  hilo 6   40050  ####################\n  hilo 7   40050  ####################\n  acaba 8.0 veces antes que uno solo\n\n",
+      "errores": ""
+    },
+    {
+      "id": "pares",
+      "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror -O2 pares.cpp -o pares && ./pares",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "320400 comparaciones, y hacían falta 320400\n",
+      "errores": ""
+    }
+  ]
+}

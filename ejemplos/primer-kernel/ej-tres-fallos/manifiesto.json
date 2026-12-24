@@ -1,0 +1,44 @@
+{
+  "id": "primer-kernel/ej-tres-fallos",
+  "titulo": "Un programa con tres fallos",
+  "archivos": [
+    "roto.cu",
+    "bien.cu"
+  ],
+  "pasos": [
+    {
+      "id": "roto",
+      "titulo": "Con los fallos",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 roto.cu -o roto && ./roto",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Doblados: 250 de 1000"
+        }
+      }
+    },
+    {
+      "id": "sanitizador",
+      "titulo": "Lo que dice compute-sanitizer del programa roto",
+      "orden": "compute-sanitizer --tool memcheck ./roto | head -9",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "by thread (250,0,0) in block (0,0,0)"
+        }
+      }
+    },
+    {
+      "id": "bien",
+      "titulo": "Arreglado",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 bien.cu -o bien && ./bien",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Doblados: 1000 de 1000"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

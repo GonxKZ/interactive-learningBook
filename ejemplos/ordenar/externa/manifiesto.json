@@ -1,0 +1,24 @@
+{
+  "id": "ordenar/externa",
+  "titulo": "Ordenar lo que no cabe",
+  "archivos": [
+    "externa.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "256 MiB con 8 de memoria",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 externa.cpp -o externa && ./externa",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "               32         1          512            512"
+        }
+      },
+      "limites": {
+        "segundos": 900
+      }
+    }
+  ],
+  "determinista": true
+}

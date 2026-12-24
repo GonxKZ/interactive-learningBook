@@ -1,0 +1,33 @@
+{
+  "id": "rx-el-optimizador-borra-el-error",
+  "titulo": "Dos `free` que desaparecen al optimizar",
+  "archivo": "dos-veces.c",
+  "capas": [
+    {
+      "id": "sin-optimizar",
+      "genera": "ensamblador",
+      "compilador": "gcc",
+      "opciones": "-std=c23 -w -O0 -fsanitize=address"
+    },
+    {
+      "id": "optimizado",
+      "genera": "ensamblador",
+      "compilador": "gcc",
+      "opciones": "-std=c23 -w -O1 -fsanitize=address"
+    }
+  ],
+  "notas": [
+    {
+      "capa": "sin-optimizar",
+      "de": "char *nota = malloc(24);",
+      "contiene": "malloc",
+      "texto": "El `malloc` de ASan, que rodea el bloque de zonas rojas. Más abajo hay dos llamadas a `free`, y la segunda es la que se detecta."
+    },
+    {
+      "capa": "optimizado",
+      "de": "puts(\"fin\");",
+      "contiene": "puts",
+      "texto": "De las cuatro líneas de `main` solo queda esta. No hay `malloc` ni `free`, así que tampoco hay nada que detectar."
+    }
+  ]
+}

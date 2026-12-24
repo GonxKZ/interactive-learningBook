@@ -133,3 +133,46 @@ it('en una zona con datos medidos, el que no tiene sitio también se ve', () => 
     filas.flatMap((fila) => (fila.clase === 'datos' ? fila.piezas.map(({ nombre }) => nombre) : [])),
   ).toEqual(['a', 'b']);
 });
+
+describe('un vector que no cabe entero', () => {
+  const casilla = (i: number) => ({
+    id: `v[${i}]`,
+    nombre: `[${i}]`,
+    tipo: 'int',
+    valor: String(i),
+    representacion: `0${i}000000`,
+    partes: [],
+    apuntaA: null,
+    estado: 'vivo' as const,
+    desplazamiento: 4 * i,
+    bytes: 4,
+  });
+  const vector = {
+    ...casilla(0),
+    id: 'v',
+    nombre: 'v',
+    tipo: 'int [8]',
+    valor: '',
+    bytes: 32,
+    partes: Array.from({ length: 8 }, (_, i) => casilla(i)),
+  };
+  const seLee = (interes: string, recien: readonly string[], maximo = 3) =>
+    filasDe([vector], { maximo, interes, recien: new Set(recien) }).map((fila) => {
+      if (fila.clase === 'datos') return fila.piezas.map(({ nombre }) => nombre).join('');
+      return fila.clase === 'resto' ? `${fila.cuantos} ${fila.lugar}` : fila.clase;
+    });
+
+  it('enseña los dos extremos cuando se intercambian, y dice cuántos quedan en medio', () => {
+    expect(seLee('v[0]', ['v[0]', 'v[7]'])).toEqual(['[0][1]', '[2][3]', '2 entre', '[6][7]']);
+    expect(seLee('v[0]', ['v[0]', 'v[7]'], 2)).toEqual(['[0][1]', '4 entre', '[6][7]']);
+  });
+
+  it('si lo escrito está junto, se ve lo de siempre: lo que hay alrededor', () => {
+    expect(seLee('v[2]', ['v[2]', 'v[5]'])).toEqual(['[0][1]', '[2][3]', '[4][5]', '2 despues']);
+    expect(seLee('v[7]', ['v[7]'])).toEqual(['2 antes', '[2][3]', '[4][5]', '[6][7]']);
+  });
+
+  it('si se ha escrito en más filas de las que caben, se ve lo que rodea al primero', () => {
+    expect(seLee('v[0]', ['v[0]', 'v[7]'], 1)).toEqual(['[0][1]', '6 despues']);
+  });
+});

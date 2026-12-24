@@ -1,0 +1,114 @@
+{
+  "id": "simd/suma",
+  "titulo": "Sumar 4096 números de coma flotante",
+  "archivos": [
+    "suma.cpp",
+    "principal.cpp",
+    "medir.hpp"
+  ],
+  "pasos": [
+    {
+      "id": "en-orden",
+      "titulo": "Con `-O3`",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 -c principal.cpp\ng++ -std=c++23 -Wall -Wextra -O3 suma.cpp principal.o -o suma && ./suma \"en orden\"",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "en orden +[23]\\.\\d+ ciclos"
+        }
+      },
+      "limites": {
+        "segundos": 180,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "informe",
+      "titulo": "Lo que dice GCC",
+      "orden": "g++ -std=c++23 -O3 -fopt-info-vec -c suma.cpp 2>&1",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "vectorized using 16 byte"
+        }
+      },
+      "limites": {
+        "segundos": 180,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "con-avx-512",
+      "titulo": "Con AVX-512 y con permiso para cambiar el orden",
+      "orden": "permiso=\"-fassociative-math -fno-signed-zeros -fno-trapping-math\"\ng++ -std=c++23 -O3 -march=x86-64-v4 $permiso suma.cpp principal.o -o suma && ./suma \"con AVX-512\"",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "con AVX-512 +0\\.[12]\\d ciclos"
+        }
+      },
+      "limites": {
+        "segundos": 180,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "anchos",
+      "titulo": "En tres niveles",
+      "orden": "permiso=\"-fassociative-math -fno-signed-zeros -fno-trapping-math\"\nfor nivel in v2 v3 v4; do\n  g++ -std=c++23 -O3 -march=x86-64-$nivel $permiso suma.cpp principal.o -o suma && ./suma $nivel\ndone",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "v2 +0\\.7\\d ciclos.*\\nv3 +0\\.[34]\\d ciclos.*\\nv4 +0\\.[12]\\d ciclos"
+        }
+      },
+      "limites": {
+        "segundos": 180,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "sin-redondear",
+      "titulo": "El total exacto",
+      "orden": "./suma =",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "2065.026073"
+        }
+      },
+      "limites": {
+        "segundos": 180,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "coste",
+      "titulo": "La misma suma, con `-O2`",
+      "orden": "permiso=\"-fassociative-math -fno-signed-zeros -fno-trapping-math\"\nfor nivel in v2 v3 v4; do\n  echo \"x86-64-$nivel\"\n  g++ -std=c++23 -O2 -march=x86-64-$nivel $permiso -fopt-info-vec-all-internals -c suma.cpp 2>&1 |\n    grep 'Static estimate\\|more expensive\\|vectorized using' | sed 's/^suma.cpp:4:23: //' | head -2\ndone",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "would be more expensive"
+        }
+      },
+      "limites": {
+        "segundos": 180,
+        "memoriaMiB": 2048
+      }
+    }
+  ],
+  "determinista": false,
+  "medicion": {
+    "paso": "en-orden",
+    "pregunta": "¿Cuánto se gana al sumar varios números con una instrucción?",
+    "magnitud": "Ciclos por número",
+    "unidad": "ciclos",
+    "variable": "El ancho de los vectores y el permiso para cambiar el orden",
+    "amenazas": [
+      "Se cuentan ciclos del núcleo, no segundos. La frecuencia a la que iba no cambia el resultado mientras los datos estén en la caché.",
+      "Había otros programas en marcha. Se repite doscientas veces y se apunta la más corta, a la que se le resta lo que cuesta medir una función vacía.",
+      "Los 4096 números caben en la caché de primer nivel. Con más, mandaría la memoria."
+    ]
+  }
+}

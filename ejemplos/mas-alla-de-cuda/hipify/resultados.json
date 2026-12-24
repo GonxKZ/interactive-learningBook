@@ -1,0 +1,54 @@
+{
+  "id": "mas-alla-de-cuda/hipify",
+  "huella": "c53918b48575a1021f72517ec5c264628a37d19bc642140b9bc2d328f696199c",
+  "huellas": {
+    "manifiesto": "dfdceec021197698d30b5b4f9ef4b4b0ceefe6d2357f3cdb56e828e24608a929",
+    "archivos": [
+      {
+        "nombre": "sumar.cu",
+        "huella": "e7b4d1bfbd9db782c99caedbb14aae486eea32a945fa5d4c938110022937f893"
+      },
+      {
+        "nombre": "sumar-hip.cpp",
+        "huella": "be566456e39b1411ae220ca9744da37145fc55360c9916af4f4a09aa63965194"
+      },
+      {
+        "nombre": "hipify.txt",
+        "huella": "3748a2a52e86861cf185d4150e9e61e04c43cfec44e55203155bd8afdb92fb91"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T14:54:02.044Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "pasos": [
+    {
+      "id": "cuda",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 sumar.cu -o sumar && ./sumar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "suma: 65536\n",
+      "errores": ""
+    },
+    {
+      "id": "aviso",
+      "orden": "cat hipify.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "\n[HIPIFY] info: file 'sumar.cu' statistics:\n  CONVERTED refs count: 13\n  TOTAL lines of code: 28\n  WARNINGS: 0\n[HIPIFY] info: CONVERTED refs by names:\n  __shfl_xor_sync => __shfl_xor_sync: 1\n  atomicAdd => atomicAdd: 1\n  cudaFree => hipFree: 2\n  cudaMalloc => hipMalloc: 2\n  cudaMemcpy => hipMemcpy: 2\n  cudaMemcpyDeviceToHost => hipMemcpyDeviceToHost: 1\n  cudaMemcpyHostToDevice => hipMemcpyHostToDevice: 1\n  cudaMemset => hipMemset: 1\n",
+      "errores": ""
+    },
+    {
+      "id": "cambios",
+      "orden": "diff sumar.cu sumar-hip.cpp | grep '^>'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "> #include \"hip/hip_runtime.h\"\n>     hipMalloc(&datos, cuantos * sizeof(int));\n>     hipMalloc(&total, sizeof(int));\n>     hipMemcpy(datos, unos.data(), cuantos * sizeof(int), hipMemcpyHostToDevice);\n>     hipMemset(total, 0, sizeof(int));\n>     hipMemcpy(&suma, total, sizeof(int), hipMemcpyDeviceToHost);\n>     hipFree(datos);\n>     hipFree(total);\n",
+      "errores": ""
+    }
+  ]
+}

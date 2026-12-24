@@ -1,0 +1,90 @@
+{
+  "id": "especializar-y-sobrecargar/no-se-mira",
+  "huella": "a967e5cee1d173244d1f1225c2a3d1726d15ca1af91f975f8b6e53034faff3de",
+  "huellas": {
+    "manifiesto": "2ca1b92ed698557cb061f02ce028e8be77e0e759863bcd330ac35db4a7c946b7",
+    "archivos": [
+      {
+        "nombre": "cobrar.cpp",
+        "huella": "b934f3cab7b85f80c455650a7c6ec8bf7d6f7075af1cb5a418343e5a4caa5ebb"
+      },
+      {
+        "nombre": "devuelve.cpp",
+        "huella": "60600dee18833a660c41975f7b2b10b71337c424686edca055ebf76190aa5284"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T12:57:03.133Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "cobrar",
+      "orden": "g++ -std=c++23 -Wall -Wextra cobrar.cpp -o cobrar && ./cobrar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "cobrar-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra cobrar.cpp -o cobrar && ./cobrar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "privada",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DPRIVADA cobrar.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "cobrar.cpp: In function ‘int main()’:\ncobrar.cpp:17:15: error: ‘void Caja::meter(int)’ is private within this context\n   17 |     caja.meter(7);\n      |     ~~~~~~~~~~^~~\ncobrar.cpp:6:10: note: declared private here\n    6 |     void meter(int) {}\n      |          ^~~~~\n"
+    },
+    {
+      "id": "privada-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DPRIVADA cobrar.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "cobrar.cpp:17:10: error: 'meter' is a private member of 'Caja'\n   17 |     caja.meter(7);\n      |     ~~~~~^~~~~\ncobrar.cpp:6:10: note: declared private here\n    6 |     void meter(int) {}\n      |          ^\n1 error generated.\n"
+    },
+    {
+      "id": "borrada",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DBORRADA cobrar.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "cobrar.cpp: In function ‘int main()’:\ncobrar.cpp:20:11: error: use of deleted function ‘void cobrar(double)’\n   20 |     cobrar(19.99);\n      |     ~~~~~~^~~~~~~\ncobrar.cpp:10:6: note: declared here\n   10 | void cobrar(double) = delete;\n      |      ^~~~~~\ncobrar.cpp:20:11: note: use ‘-fdiagnostics-all-candidates’ to display considered candidates\n   20 |     cobrar(19.99);\n      |     ~~~~~~^~~~~~~\n"
+    },
+    {
+      "id": "borrada-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DBORRADA cobrar.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "cobrar.cpp:20:5: error: call to deleted function 'cobrar'\n   20 |     cobrar(19.99);\n      |     ^~~~~~\ncobrar.cpp:10:6: note: candidate function has been explicitly deleted\n   10 | void cobrar(double) = delete;\n      |      ^\ncobrar.cpp:9:6: note: candidate function\n    9 | void cobrar(int) {}\n      |      ^\n1 error generated.\n"
+    },
+    {
+      "id": "devuelve",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c devuelve.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "devuelve.cpp:2:8: error: ambiguating new declaration of ‘double leer()’\n    2 | double leer();\n      |        ^~~~\ndevuelve.cpp:1:5: note: old declaration ‘int leer()’\n    1 | int leer();\n      |     ^~~~\n"
+    },
+    {
+      "id": "devuelve-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c devuelve.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "devuelve.cpp:2:8: error: functions that differ only in their return type cannot be overloaded\n    2 | double leer();\n      | ~~~~~~ ^\ndevuelve.cpp:1:5: note: previous declaration is here\n    1 | int leer();\n      | ~~~ ^\n1 error generated.\n"
+    }
+  ]
+}

@@ -1,0 +1,63 @@
+{
+  "id": "investigar-una-duda/cabe",
+  "huella": "87369007fa9493b8ee6ddaf398df746633c7a4a79a677d54a0c7030d2ba4442e",
+  "huellas": {
+    "manifiesto": "1a33cda0584c0869d55a4ef0eae988e9b9a05eaccc66d6252bdf2ba6e4042caa",
+    "archivos": [
+      {
+        "nombre": "cabe.c",
+        "huella": "8d24746555683b7274c3e8ab97f741bfbbad298880307371efcf3f4788e6a069"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T13:13:27.311Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "objdump": "GNU objdump (GNU Binutils for Ubuntu) 2.46"
+  },
+  "pasos": [
+    {
+      "id": "cuatro",
+      "orden": "for c in clang gcc; do for o in 0 2; do\n  $c -std=c23 -Wall -Wextra -O$o cabe.c -o cabe; echo \"$c -O$o  $(./cabe 2147483647)\"\ndone; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "clang -O0  2147483647: 0\nclang -O2  2147483647: 1\ngcc -O0  2147483647: 1\ngcc -O2  2147483647: 1\n",
+      "errores": ""
+    },
+    {
+      "id": "pequenos",
+      "orden": "clang -std=c23 -g -fsanitize=undefined cabe.c -o cabe && ./cabe 5 2147483646",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "5: 1\n2147483646: 1\n",
+      "errores": ""
+    },
+    {
+      "id": "mayor",
+      "orden": "./cabe 2147483647 2>&1 | grep -v SUMMARY",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "cabe.c:5:19: runtime error: signed integer overflow: 2147483647 + 1 cannot be represented in type 'int'\n2147483647: 0\n",
+      "errores": ""
+    },
+    {
+      "id": "gcc-calla",
+      "orden": "gcc -std=c23 -g -O0 -fsanitize=undefined cabe.c -o cabe && ./cabe 2147483647",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "2147483647: 1\n",
+      "errores": ""
+    },
+    {
+      "id": "gcc-codigo",
+      "orden": "objdump -d --no-show-raw-insn cabe | sed -n '/<cabe_uno_mas>:/,/ret/p'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "00000000000011e9 <cabe_uno_mas>:\n    11e9:\tendbr64\n    11ed:\tpush   %rbp\n    11ee:\tmov    %rsp,%rbp\n    11f1:\tmov    %edi,-0x4(%rbp)\n    11f4:\tmov    $0x1,%eax\n    11f9:\tpop    %rbp\n    11fa:\tret\n",
+      "errores": ""
+    }
+  ]
+}

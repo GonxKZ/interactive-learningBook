@@ -1,0 +1,26 @@
+{
+  "id": "patologias-concurrentes/contadores",
+  "titulo": "Una casilla por hilo",
+  "archivos": [
+    "cuentas.h",
+    "medir.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "veces",
+      "titulo": "En veces lo que tarda un hilo solo",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra medir.cpp -o medir && ./medir",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^ +8 +\\d"
+        }
+      },
+      "limites": {
+        "segundos": 400,
+        "memoriaMiB": 2048
+      }
+    }
+  ],
+  "determinista": false
+}

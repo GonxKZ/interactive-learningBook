@@ -1,0 +1,26 @@
+{
+  "id": "ecs/tipos",
+  "titulo": "Ponerle un número a cada tipo",
+  "archivos": ["mundo.hpp", "contador.hpp", "nombre.hpp", "nube.cpp", "juego.cpp", "orden.cpp", "prueba.sh"],
+  "pasos": [
+    {
+      "id": "orden",
+      "titulo": "El mismo programa en dos partidas",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror orden.cpp -o orden && ./orden && ./orden otra",
+      "espera": { "clase": "exito", "salida": { "contiene": "vida es el 1 y veneno el 0" } }
+    },
+    {
+      "id": "biblioteca",
+      "titulo": "Un programa y una biblioteca que numeran por orden",
+      "orden": "bash prueba.sh a-la-vista escondidos",
+      "espera": { "clase": "exito", "salida": { "contiene": "escondidos: vida 3, veneno 0" } }
+    },
+    {
+      "id": "por-nombre",
+      "titulo": "Lo mismo, con el número sacado del nombre del tipo",
+      "orden": "bash prueba.sh por-nombre a-la-vista escondidos",
+      "espera": { "clase": "exito", "salida": { "contiene": "escondidos: vida 20, veneno 3" } }
+    }
+  ],
+  "determinista": true
+}

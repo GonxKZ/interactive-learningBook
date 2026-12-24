@@ -1,0 +1,22 @@
+{
+  "id": "ordenar/insercion",
+  "titulo": "Cuándo ordenar los trozos pequeños",
+  "archivos": [
+    "espia.hpp",
+    "lineas.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "lineas",
+      "titulo": "Al final o en el momento",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 lineas.cpp -o lineas && ./lineas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^cada trozo, en el momento +\\d+$"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

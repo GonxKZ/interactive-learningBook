@@ -1,0 +1,44 @@
+{
+  "id": "rx-tabla-de-conexiones",
+  "titulo": "Cuatro conexiones en una línea de caché",
+  "archivo": "conexiones.rs",
+  "capas": [
+    {
+      "id": "ensamblador",
+      "genera": "ensamblador",
+      "opciones": "--crate-type=lib -C opt-level=2"
+    }
+  ],
+  "notas": [
+    {
+      "capa": "ensamblador",
+      "contiene": "andl\t$4095, %ecx",
+      "texto": "Los doce bits de abajo de la huella dicen en qué grupo mirar. Es el resto de dividir entre 4096."
+    },
+    {
+      "capa": "ensamblador",
+      "contiene": "shll\t$6, %ecx",
+      "texto": "Por 64, lo que ocupa un grupo. Los cuatro sitios están en la misma línea de caché, y mirarlos cuesta como mucho un viaje a la memoria."
+    },
+    {
+      "capa": "ensamblador",
+      "contiene": "cmpq\t%rsi, (%rdi,%rcx)",
+      "texto": "El primero de los cuatro. Se compara la huella entera, que resume las direcciones y los puertos."
+    },
+    {
+      "capa": "ensamblador",
+      "contiene": "movl\t8(%rax), %edx",
+      "texto": "Está, y este es su servidor. Son cuatro bytes, y detrás hay otros cuatro con la hora del último paquete."
+    },
+    {
+      "capa": "ensamblador",
+      "contiene": "xorl\t%eax, %eax",
+      "texto": "No está en ninguno de los cuatro. Habrá que mirar en la tabla de Maglev y apuntar lo que salga."
+    },
+    {
+      "capa": "ensamblador",
+      "contiene": ".asciz",
+      "texto": "Un grupo con dos conexiones y dos sitios libres, 64 bytes. El `\\025` es el servidor 21, escrito en octal."
+    }
+  ]
+}

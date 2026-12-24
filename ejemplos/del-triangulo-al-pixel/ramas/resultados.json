@@ -1,0 +1,29 @@
+{
+  "id": "del-triangulo-al-pixel/ramas",
+  "huella": "f976545ce91a22c0e07d0af2a2651af53640ecc6b800b80017de014da3e1ced1",
+  "huellas": {
+    "manifiesto": "cd6cd14ae20340e133284ee4c537f4a4b01f0b7fcae7ecbbea0a5ad89ec8454e",
+    "archivos": [
+      {
+        "nombre": "grupos.cpp",
+        "huella": "8c926945730a397faac5e8cd6d983a4a4845d25a6bccb9e798dc15330c0afe34"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T14:50:24.179Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror grupos.cpp -o grupos && ./grupos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "262144 fragmentos, y 26221 van por la rama cara\n                            trabajo grupos a medias\ncada uno por su cuenta       17.3 %           0.0 %\nlos caros, en una mancha     18.0 %           1.4 %\nlos caros, al azar           96.9 %          96.6 %\ntodos, por las dos ramas    100.0 %           0.0 %\n",
+      "errores": ""
+    }
+  ]
+}

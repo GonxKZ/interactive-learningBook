@@ -1,0 +1,28 @@
+{
+  "id": "especulacion-y-spectre/que-dice-linux",
+  "huella": "6ac005a3e300a182e85256bb32893b810e47cd8cc6f47beafeecf7759c3d5a81",
+  "huellas": {
+    "manifiesto": "b599ceb8146dd5aea803cb2b2affa4d74442eec00708b5455aa10b7568b0731f",
+    "archivos": [
+      {
+        "nombre": "mirar.sh",
+        "huella": "4e62b3c1b2dfc6139e304d43bb6dcd4f84e293a2d017fb136e10d6d0bfbc46ab"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T04:50:07.572Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "sh mirar.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "gather_data_sampling: Not affected\nghostwrite: Not affected\nindirect_target_selection: Not affected\nitlb_multihit: Not affected\nl1tf: Not affected\nmds: Not affected\nmeltdown: Not affected\nmmio_stale_data: Not affected\nold_microcode: Not affected\nreg_file_data_sampling: Not affected\nretbleed: Not affected\nspec_rstack_overflow: Mitigation: Safe RET\nspec_store_bypass: Mitigation: Speculative Store Bypass disabled via prctl\nspectre_v1: Mitigation: usercopy/swapgs barriers and __user pointer sanitization\nspectre_v2: Mitigation: Enhanced / Automatic IBRS; IBPB: conditional; STIBP: always-on; PBRSB-eIBRS: Not affected; BHI: Not affected\nsrbds: Not affected\ntsa: Mitigation: Clear CPU buffers\ntsx_async_abort: Not affected\nvmscape: Mitigation: IBPB before exit to userspace\n",
+      "errores": ""
+    }
+  ]
+}

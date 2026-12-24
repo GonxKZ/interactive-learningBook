@@ -1,0 +1,103 @@
+{
+  "id": "genericos-comparados/cuerpo",
+  "titulo": "Una función que pide lo que no ha dicho",
+  "determinista": true,
+  "archivos": [
+    "doble.cpp",
+    "Doble.java",
+    "doble.rs",
+    "doble.ts",
+    "doble.py"
+  ],
+  "pasos": [
+    {
+      "id": "cpp",
+      "titulo": "En C++, con GCC, sin que nadie la llame",
+      "orden": "g++ -std=c++23 -Wall -Wextra doble.cpp -o doble && ./doble && echo compila",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "compila"
+        }
+      }
+    },
+    {
+      "id": "cpp-clang",
+      "titulo": "En C++, con Clang, sin que nadie la llame",
+      "orden": "clang++ -std=c++23 -Wall -Wextra doble.cpp -o doble && ./doble && echo compila",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "compila"
+        }
+      }
+    },
+    {
+      "id": "cpp-usar",
+      "titulo": "En C++, con GCC, al llamarla",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DUSAR doble.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "request for member ‘area’ in ‘figura’, which is of non-class type ‘const int’"
+      }
+    },
+    {
+      "id": "cpp-usar-clang",
+      "titulo": "En C++, con Clang, al llamarla",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -DUSAR doble.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "member reference base type 'const int' is not a structure or union"
+      }
+    },
+    {
+      "id": "java",
+      "titulo": "En Java",
+      "orden": "javac Doble.java",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "cannot find symbol"
+      }
+    },
+    {
+      "id": "rust",
+      "titulo": "En Rust",
+      "orden": "rustc --edition 2024 doble.rs",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "no method named `area` found"
+      }
+    },
+    {
+      "id": "typescript",
+      "titulo": "En TypeScript",
+      "orden": "tsc --noEmit --strict doble.ts",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "Property 'area' does not exist on type 'T'"
+      }
+    },
+    {
+      "id": "python",
+      "titulo": "En Python, sin que nadie la llame",
+      "orden": "python3 doble.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "empieza"
+        }
+      }
+    },
+    {
+      "id": "python-usar",
+      "titulo": "En Python, al llamarla",
+      "orden": "python3 doble.py usar 2>&1 | sed -n \"1p;\\$p\"",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "empieza\nAttributeError: 'int' object has no attribute 'area'"
+        }
+      }
+    }
+  ]
+}

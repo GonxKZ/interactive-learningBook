@@ -1,0 +1,54 @@
+{
+  "id": "modelo-de-memoria-de-gpu/espera",
+  "huella": "40a56396896ceafa728f503d20c720283ed2168cfe00909ada364b3bf9d8745e",
+  "huellas": {
+    "manifiesto": "aae149c6ee3266b619c62ff05fa58bc27086b8d57457b4611b8efe001c6c543f",
+    "archivos": [
+      {
+        "nombre": "espera.cu",
+        "huella": "8934f0a5a744c39fbe73774692ec835c0441b99bb46da964d26a29a4c19ca127"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T17:20:12.346Z",
+  "herramientas": {
+    "cuobjdump": "Cuda compilation tools, release 13.4, V13.4.92",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1398,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 50.1
+  },
+  "pasos": [
+    {
+      "id": "sass",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 -cubin espera.cu -o espera.cubin && cuobjdump -sass -fun '_Z6esperaPKiPi' espera.cubin | sed -nE 's@^ +/\\*([0-9a-f]{4})\\*/ +(.*;) .*@\\1  \\2@p' | sed '/BRA/q'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0000  IMAD.MOV.U32 R1, RZ, RZ, c[0x0][0x28] ;\n0010  IMAD.MOV.U32 R2, RZ, RZ, c[0x0][0x160] ;\n0020  MOV R3, c[0x0][0x164] ;\n0030  ULDC.64 UR4, c[0x0][0x118] ;\n0040  LDG.E R2, [R2.64] ;\n0050  ISETP.NE.AND P0, PT, R2, RZ, PT ;\n0060  @P0 IMAD.MOV.U32 R7, RZ, RZ, 0x1 ;\n0070  @P0 MOV R4, c[0x0][0x168] ;\n0080  @P0 MOV R5, c[0x0][0x16c] ;\n0090  @P0 STG.E [R4.64], R7 ;\n00a0  @P0 EXIT ;\n00b0  BRA 0xb0 ;\n",
+      "errores": ""
+    },
+    {
+      "id": "sass-atomica",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 -cubin espera.cu -o espera.cubin && cuobjdump -sass -fun '_Z11espera_bienPiS_' espera.cubin | sed -nE 's@^ +/\\*([0-9a-f]{4})\\*/ +(.*;) .*@\\1  \\2@p' | sed '/^....  EXIT/q'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0000  IMAD.MOV.U32 R1, RZ, RZ, c[0x0][0x28] ;\n0010  IMAD.MOV.U32 R2, RZ, RZ, c[0x0][0x160] ;\n0020  MOV R3, c[0x0][0x164] ;\n0030  ULDC.64 UR4, c[0x0][0x118] ;\n0040  LD.E.STRONG.GPU R0, [R2.64] ;\n0050  ISETP.NE.AND P0, PT, R0, RZ, PT ;\n0060  @!P0 BRA 0x40 ;\n0070  IMAD.MOV.U32 R5, RZ, RZ, 0x1 ;\n0080  MOV R2, c[0x0][0x168] ;\n0090  MOV R3, c[0x0][0x16c] ;\n00a0  STG.E [R2.64], R5 ;\n00b0  EXIT ;\n",
+      "errores": ""
+    },
+    {
+      "id": "sass-valla",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 -cubin espera.cu -o espera.cubin && cuobjdump -sass -fun '_Z15espera_y_recogePiPKiS_' espera.cubin | sed -nE 's@^ +/\\*([0-9a-f]{4})\\*/ +(.*;) .*@\\1  \\2@p' | sed '/^....  EXIT/q'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0000  IMAD.MOV.U32 R1, RZ, RZ, c[0x0][0x28] ;\n0010  MOV R2, c[0x0][0x160] ;\n0020  IMAD.MOV.U32 R3, RZ, RZ, c[0x0][0x164] ;\n0030  ULDC.64 UR4, c[0x0][0x118] ;\n0040  LD.E.STRONG.GPU R0, [R2.64] ;\n0050  ISETP.NE.AND P0, PT, R0, RZ, PT ;\n0060  @!P0 BRA 0x40 ;\n0070  MOV R2, c[0x0][0x168] ;\n0080  IMAD.MOV.U32 R3, RZ, RZ, c[0x0][0x16c] ;\n0090  MEMBAR.ALL.GPU ;\n00a0  ERRBAR;\n00b0  CCTL.IVALL ;\n00c0  LDG.E R3, [R2.64] ;\n00d0  MOV R4, c[0x0][0x170] ;\n00e0  IMAD.MOV.U32 R5, RZ, RZ, c[0x0][0x174] ;\n00f0  STG.E [R4.64], R3 ;\n0100  EXIT ;\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "id": "mover-lo-vivo/sumar",
+  "titulo": "Las instrucciones de un new",
+  "archivos": [
+    "Sumar.java",
+    "desarma.py"
+  ],
+  "pasos": [
+    {
+      "id": "sumar",
+      "titulo": "Lo que escribe C2 para new Punto(x, y)",
+      "orden": "javac Sumar.java && java -Xbatch -XX:-TieredCompilation -XX:CompileCommand=quiet -XX:CompileCommand=dontinline,Sumar::nuevo -XX:CompileCommand=print,Sumar::nuevo Sumar 2>/dev/null | python3 desarma.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[rax+0x10]"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

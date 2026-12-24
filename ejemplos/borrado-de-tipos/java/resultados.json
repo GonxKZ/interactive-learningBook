@@ -1,0 +1,39 @@
+{
+  "id": "borrado-de-tipos/java",
+  "huella": "a78acef5be6de3f6e4f5d8963b43d8a118b40f6db0aad00d31f4398f0242ec58",
+  "huellas": {
+    "manifiesto": "459cb0a0ed6337d66c8936897e2b86be644ea8c762c430f307f2ca59775c68be",
+    "archivos": [
+      {
+        "nombre": "Borrado.java",
+        "huella": "fdb24c001cf2d3be5ad59a1d0c819e8166ff2fc3f5beb625fd698f84fc6ef728"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T13:42:47.644Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "javac": "javac 21.0.13.1",
+    "javap": "21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "borrado",
+      "orden": "javac Borrado.java && java Borrado",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "true\n7\n",
+      "errores": ""
+    },
+    {
+      "id": "codigo",
+      "orden": "javac Borrado.java && javap -c Borrado | sed -n '/ primera(/,/ireturn/p'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  static int primera(java.util.List<java.lang.Integer>);\n    Code:\n       0: aload_0\n       1: iconst_0\n       2: invokeinterface #7,  2            // InterfaceMethod java/util/List.get:(I)Ljava/lang/Object;\n       7: checkcast     #13                 // class java/lang/Integer\n      10: invokevirtual #15                 // Method java/lang/Integer.intValue:()I\n      13: ireturn\n",
+      "errores": ""
+    }
+  ]
+}

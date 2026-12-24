@@ -457,7 +457,7 @@ describe('la letra impresa', () => {
     expect(letrero({})).toBe(`class="i" style="${hueco(0)}"`);
     expect(letrero({ letra: 'interfaz' })).toBe(`class="i" style="${hueco(0)}"`);
     expect(letrero({ letra: 'codigo', tinta: 'acento' })).toBe(
-      `class="i codigo acento" style="${hueco(0, 'acento')}"`,
+      `class="i de-codigo acento" style="${hueco(0, 'acento')}"`,
     );
   });
 

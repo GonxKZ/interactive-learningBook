@@ -1,0 +1,24 @@
+{
+  "id": "dibujo-dirigido-por-gpu/esferas",
+  "titulo": "Un rayo que avanza lo que le deja un campo",
+  "archivos": [
+    "esferas.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "esferas",
+      "titulo": "Los pasos de cada rayo y un tabique fino",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror esferas.cpp -o esferas && ./esferas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "927 rayos"
+        }
+      },
+      "limites": {
+        "segundos": 120
+      }
+    }
+  ],
+  "determinista": true
+}

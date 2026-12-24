@@ -11,7 +11,7 @@ import type { ClaseDeDefecto } from '../../herramientas/auditoria/nucleo/defecto
 import type { IdMotor } from '../../src/domain/compartido/identificadores.ts';
 import { elegirRepresentativos } from '../../src/ui/laboratorio/revision/elegir.ts';
 import { fallosDeAccesibilidad } from '../laboratorio/accesibilidad.ts';
-import { repartirDibujos } from '../laboratorio/dibujos-que-se-miran.ts';
+import { alternados, repartirDibujos } from '../laboratorio/dibujos-que-se-miran.ts';
 import { abrirElLibro, laminasQueNoCaben } from '../laboratorio/en-el-libro.ts';
 import type { Ventana } from '../laboratorio/en-el-libro.ts';
 import { abrirHojas, dibujadas } from '../laboratorio/hojas.ts';
@@ -234,7 +234,7 @@ test('dos historias que se comparan pueden medir distinto', async ({ page }) => 
 /** Un libro de páginas de 300 × 400 px. La lámina tiene un título, su papel con el dibujo y la tira, y un pie. */
 const enUnLibro = (alto: number, estilo = ''): string => `<style>* { margin: 0 }
     .paginas { box-sizing: border-box; inline-size: 340px; block-size: 440px; padding: 20px; columns: 300px;
-      column-gap: 40px; column-fill: auto; overflow: hidden; font: 10px / 20px monospace }
+      column-gap: 40px; column-fill: auto; overflow: hidden; font: 11px / 20px monospace }
     .banco__hoja { break-inside: avoid; box-shadow: 0 0 0 1px } .banco__dibujo { block-size: ${alto}px }
     .molde { display: none } ${estilo}</style>
   <main class="paginas"><p>Antes.</p><figure class="banco-marco" data-escena="una"><p>Título</p>
@@ -294,6 +294,12 @@ for (const [que, alto, estilo, dice] of [
     20,
     '.banco__dibujo { inline-size: 330px }',
     ['algo se sale 30 px por la derecha'],
+  ],
+  [
+    'con la letra pequeña',
+    20,
+    '.banco__dibujo { font-size: 9px }',
+    ['la letra de «a» mide 9.0 px y tiene que medir 11'],
   ],
 ] as const) {
   test(`en el libro, un dibujo ${que}`, async ({ page }) => {
@@ -409,7 +415,7 @@ for (const mesa of sinMirar) {
   test.skip(`${mesa}: esta vez no se mira`, () => undefined);
 }
 
-for (const mesa of mirados) {
+for (const mesa of alternados(mirados)) {
   // Una prueba por condición: en una mesa con muchas piezas, las cinco seguidas son varios minutos.
   for (const condicion of CONDICIONES) {
     test(`${mesa}: nada se pisa, se corta ni se sale (${condicion.nombre})`, async ({ browser }) => {

@@ -135,7 +135,6 @@ const c01 = planificar({
     'desgarro',
     'doble-bufer',
     'rectangulos-sucios',
-    'punto-fijo',
   ],
   fuentes: [
     '15_lib_1997_abrash_graphics_programming_black_book_complete',
@@ -206,7 +205,7 @@ const c02 = planificar({
     {
       id: 'spans-ordenados',
       compromiso:
-        'Cómo la lista de aristas y la ordenación de spans por 1/z dibujan el mundo de Quake escribiendo cada píxel una sola vez.',
+        'Cómo la lista de aristas y el reparto de cada línea en spans, por el orden del BSP y solo a veces por 1/z, dibujan el mundo de Quake escribiendo cada píxel una sola vez.',
     },
     {
       id: 'rellenar-profundidad',
@@ -2870,7 +2869,7 @@ const c25 = planificar({
   hitos: ['ms-2006-plpp-berkeley-parallel-patterns'],
   laminas: ['lam-espacios-de-plpp'],
   instrumentos: ['ins-patron-y-dependencias', 'ins-enanos-y-limites'],
-  terminos: ['enano-de-berkeley', 'descomposicion-geometrica', 'maestro-y-trabajadores'],
+  terminos: ['enano-de-berkeley', 'descomposicion-geometrica', 'zona-halo', 'spmd', 'maestro-y-trabajadores'],
   fuentes: [
     '16_pap_2005_massingill_mattson_sanders_parallel_pattern_language_plpp',
     '16_pap_2006_asanovic_keutzer_patterson_view_from_berkeley_parallel_patterns',

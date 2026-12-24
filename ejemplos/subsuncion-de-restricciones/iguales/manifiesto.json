@@ -1,0 +1,50 @@
+{
+  "id": "subsuncion-de-restricciones/iguales",
+  "titulo": "La misma condición, escrita dos veces",
+  "determinista": true,
+  "archivos": [
+    "iguales.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "sin-nombre",
+      "titulo": "Sin conceptos, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c iguales.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "is ambiguous"
+      }
+    },
+    {
+      "id": "sin-nombre-clang",
+      "titulo": "Sin conceptos, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c iguales.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "similar constraint expressions not considered equivalent"
+      }
+    },
+    {
+      "id": "con-nombre",
+      "titulo": "Con un concepto, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DCON_NOMBRE iguales.cpp -o iguales && ./iguales",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "entero con signo"
+        }
+      }
+    },
+    {
+      "id": "con-nombre-clang",
+      "titulo": "Con un concepto, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -DCON_NOMBRE iguales.cpp -o iguales && ./iguales",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "entero con signo"
+        }
+      }
+    }
+  ]
+}

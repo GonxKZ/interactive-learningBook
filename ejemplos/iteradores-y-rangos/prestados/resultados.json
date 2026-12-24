@@ -1,0 +1,54 @@
+{
+  "id": "iteradores-y-rangos/prestados",
+  "huella": "9e5c8f5b8d794c9b5e77ced91cef8d7c1cb9005c566bbfc993f970159577bace",
+  "huellas": {
+    "manifiesto": "93f55f77ab1ba5a5557190ff05fd299da3fcfaeda5e5a7f709551392fee6c265",
+    "archivos": [
+      {
+        "nombre": "dangling.cpp",
+        "huella": "9cc630a78e9b48392d10a5d03a4d7aa2ec6cd969e990e54ed759e29727372bf1"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T12:04:39.577Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "dangling",
+      "orden": "g++ -std=c++23 -Wall -Wextra dangling.cpp -o dangling && ./dangling",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "9\n4\nfalse true\n",
+      "errores": ""
+    },
+    {
+      "id": "dangling-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra dangling.cpp -o dangling && ./dangling",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "9\n4\nfalse true\n",
+      "errores": ""
+    },
+    {
+      "id": "temporal",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DTEMPORAL dangling.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "dangling.cpp: In function ‘int main()’:\ndangling.cpp:14:24: error: no match for ‘operator*’ (operand type is ‘std::ranges::borrowed_iterator_t<std::vector<int> >’)\n   14 |     std::println(\"{}\", *std::ranges::max_element(leer()));\n      |                        ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n"
+    },
+    {
+      "id": "temporal-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DTEMPORAL dangling.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "dangling.cpp:14:24: error: indirection requires pointer operand ('borrowed_iterator_t<std::vector<int, std::allocator<int>>>' (aka 'std::ranges::dangling') invalid)\n   14 |     std::println(\"{}\", *std::ranges::max_element(leer()));\n      |                        ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n1 error generated.\n"
+    }
+  ]
+}

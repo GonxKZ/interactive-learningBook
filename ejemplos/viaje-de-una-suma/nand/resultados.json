@@ -1,24 +1,24 @@
 {
   "id": "viaje-de-una-suma/nand",
-  "huella": "b1e2b85c95b1f7cf4798cb6b319c0a699c06aa61d10daba8e7c251b381e9a9ca",
+  "huella": "5ed6e9f567d37112e37cf7de5d2c15bc77a90254ed2fd17d25bae63a8ae2d8d2",
   "huellas": {
     "manifiesto": "44109052b06eab26efb5a0380975270071cebf7146cc0bb94a330824d6470c06",
     "archivos": [
       {
         "nombre": "sumador.h",
-        "huella": "d4ba59623ccae6820289b66736b713dfe9625b62e2d0101f30a4619a9d44c3fc"
+        "huella": "1f184c8867ce3a56c49b932f3f48007eaafa1376343256a8289ef89fadf3126c"
       },
       {
         "nombre": "suma.c",
-        "huella": "c615c29baf899acf344815ffa4850a850b9b7e9861857b82618f29cdf1d6e3c3"
+        "huella": "e11184ecc948dc9da743e0a5838adade7edf81b13351b1b49d599bf21073a289"
       },
       {
         "nombre": "cuenta.c",
-        "huella": "a38ff9b5b384fade429931ec695b2a985bbb80e1056f965304f2f1201d7e7a9b"
+        "huella": "cb483125a6744d6aee4f574394267c8ee88257e1fd890e2c69c8fb7e698a864a"
       }
     ]
   },
-  "ejecutado": "2026-12-23T17:36:21.936Z",
+  "ejecutado": "2026-12-24T18:28:49.981Z",
   "herramientas": {
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",

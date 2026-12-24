@@ -4,11 +4,11 @@
 #include "sumador.h"
 
 // region: puerta
-static hilos antes[2000];  // lo que daba cada puerta en la vuelta anterior
+static cables antes[2000];  // lo que daba cada puerta en la otra vuelta
 static int paso, puertas, cambian;
 
-static hilos nand(hilos a, hilos b) {
-    hilos sale = ~(a & b) & ancho;
+static cables nand(cables a, cables b) {
+    cables sale = ~(a & b) & ancho;
     puertas += stdc_count_ones(ancho);
     cambian += stdc_count_ones(sale ^ antes[paso]);
     antes[paso++] = sale;
@@ -24,15 +24,17 @@ int main(void) {
         z = z * 1664525 + 1013904223;
         float numero = (z >> 8) * 0x1p-24f;
         if (i >= 9'999'999) {
-            hilos total, x;
+            cables total, x;
             memcpy(&total, &s, sizeof total);
             memcpy(&x, &numero, sizeof x);
             paso = puertas = cambian = 0;
             sumar(total, x);
             if (i >= 10'000'000) todas += cambian;
             if (i == 10'000'000) {
-                printf("puertas NAND: %d, transistores: %d\n", puertas, 4 * puertas);
-                printf("puertas que cambian al llegar x[%d]: %d\n", i, cambian);
+                printf("puertas NAND: %d, ", puertas);
+                printf("transistores: %d\n", 4 * puertas);
+                printf("puertas que cambian al llegar x[%d]: ", i);
+                printf("%d\n", cambian);
             }
         }
         s += numero;

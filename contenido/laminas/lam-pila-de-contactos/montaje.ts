@@ -139,18 +139,23 @@ const ESCALON = 1.5;
 const delante = (lugar: number): number => (2 - lugar) * ESCALON;
 const alSepararse = (lugar: number): Mas => ({ aparte: [0, lugar * 1.4, 0] });
 
-/** Lo que está en el aire se sostiene en una estaca clavada en la tabla. */
-const estaca = (id: string, pieza: string, [x, y, z]: V3, mas: Mas): Solido => ({
-  id,
-  pieza,
-  forma: 'hilo',
-  en: [x, 0, z],
-  hasta: [x, y, z],
-  radio: 0.09,
-  material: 'electrodo',
-  tono: -0.2,
-  ...mas,
-});
+/**
+ * Lo que está en el aire se sostiene en una estaca clavada en la tabla. Dentro lleva otra que no se mueve: al despiezar,
+ * se estira.
+ */
+const estaca = (id: string, pieza: string, [x, y, z]: V3, mas: Mas): readonly Solido[] =>
+  [
+    { id, radio: 0.09, ...mas },
+    { id: `${id}/dentro`, radio: 0.07 },
+  ].map((una) => ({
+    ...una,
+    pieza,
+    forma: 'hilo',
+    en: [x, 0, z],
+    hasta: [x, y, z],
+    material: 'electrodo',
+    tono: -0.2,
+  }));
 
 const DISCOS = ['disco-abajo', 'disco-medio', 'disco-arriba'] as const;
 
@@ -187,7 +192,7 @@ function disco(lugar: 0 | 1 | 2, { bajan, mira }: Estado): readonly Solido[] {
       { radio: 0.14, arco: 0, tendida: Math.abs(baja) > 0.01 },
       { luz: senalado ? 0.7 : 0, ...alSepararse(lugar) },
     ),
-    estaca(`${pieza}/estaca`, pieza, [enX - 2.5, y + 0.9, z - 0.35], alSepararse(lugar)),
+    ...estaca(`${pieza}/estaca`, pieza, [enX - 2.5, y + 0.9, z - 0.35], alSepararse(lugar)),
     cartel(
       `${pieza}/deprisa`,
       pieza,
@@ -241,7 +246,7 @@ function contacto(lugar: 0 | 1 | 2, { golpes, mira, decimales }: Estado): readon
       luz: encendido ? 0.55 : 0,
       ...aparte,
     }),
-    ...(lugar === 0 ? [] : [estaca(`${pieza}/estaca`, pieza, [enMeta, y - 0.1, z], aparte)]),
+    ...(lugar === 0 ? [] : estaca(`${pieza}/estaca`, pieza, [enMeta, y - 0.1, z], aparte)),
     barra('aro-abajo', [enMeta, y - 0.24, z], [0.22, 0.16, HOLGURA + 0.32]),
     barra('aro-arriba', [enMeta, y + grueso + 0.12, z], [0.22, 0.16, HOLGURA + 0.32]),
     barra('aro-detras', [enMeta, y - 0.24, z - HOLGURA / 2 - 0.08], [0.22, grueso + 0.52, 0.16]),

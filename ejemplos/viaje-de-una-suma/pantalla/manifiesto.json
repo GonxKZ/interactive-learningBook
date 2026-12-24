@@ -1,0 +1,14 @@
+{
+  "id": "viaje-de-una-suma/pantalla",
+  "titulo": "Lo que el programa le pide al sistema para enseñar el total",
+  "archivos": ["suma.c"],
+  "pasos": [
+    {
+      "id": "escribir",
+      "titulo": "Las llamadas con las que sale el total",
+      "orden": "gcc -std=c23 -O2 -Wall suma.c -o suma && strace -e trace=write ./suma 2>&1 >/dev/null | head -1\n./suma | od -An -tx1",
+      "espera": { "clase": "exito", "salida": { "contiene": "write(1, \"8392358.0\\n\", 10)" } }
+    }
+  ],
+  "determinista": true
+}

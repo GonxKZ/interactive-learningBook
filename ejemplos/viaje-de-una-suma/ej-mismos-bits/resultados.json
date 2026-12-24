@@ -1,0 +1,29 @@
+{
+  "id": "viaje-de-una-suma/ej-mismos-bits",
+  "huella": "7abc90cd78f92b8ea8679f7626245caba6ea39fe76d0789cfbd6fbf095de41c3",
+  "huellas": {
+    "manifiesto": "82c166c418b683f5b262353c47a3496c93bf110cf3072216c42b2460dfd0a250",
+    "archivos": [
+      {
+        "nombre": "mismos.c",
+        "huella": "9f181039f4d3ac4ab884664389b74f392ff46ca8b3916eff66181aa5ce903e3e"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T17:39:18.349Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "mismos",
+      "orden": "gcc -std=c23 -O2 -fopenmp -Wall mismos.c -o mismos && ./mismos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": " 1 hilos: 8391130.0  4b0009da\n 2 hilos: 8391130.0  4b0009da\n 4 hilos: 8391130.0  4b0009da\n 8 hilos: 8391130.0  4b0009da\n16 hilos: 8391130.0  4b0009da\n",
+      "errores": ""
+    }
+  ]
+}

@@ -210,10 +210,10 @@ Este programa carga dos pistas de un disco:
 
 <Codigo ejemplo="leer-cualquier-linea/reducir" archivo="pistas.cpp" resalta="11-14" />
 
-<Predice id="dos-pistas" pregunta="¿Compila?">
-  <Opcion>Sí, los dos punteros son temporales y se mueven al vector</Opcion>
-  <Opcion correcta>No, porque de una lista entre llaves solo se puede copiar</Opcion>
-  <Opcion>No, porque `make_unique` no sabe rellenar una `struct`</Opcion>
+<Predice id="dos-pistas" pregunta="No compila. ¿De qué se queja el compilador?">
+  <Opcion>De que `make_unique` no sabe rellenar una `struct`</Opcion>
+  <Opcion correcta>De que se copia un `unique_ptr`</Opcion>
+  <Opcion>De que en un vector no caben `unique_ptr`</Opcion>
   <Respuesta>
 
 Con GCC, el error ocupa 85 líneas. Estas son las que hacen falta:
@@ -246,17 +246,17 @@ Se quita una cosa cada vez y se vuelve a compilar. Si el error es el mismo, no h
 
 <Codigo ejemplo="leer-cualquier-linea/reducir" archivo="uno.cpp" />
 
-Después, el vector. Lo que hay entre las llaves es una `initializer_list`, y se puede crear sola:
+Después, el vector. Lo que hay entre las llaves es una `initializer_list`, y se puede crear sola. De ella se saca el puntero pidiendo que se mueva:
 
 <Codigo ejemplo="leer-cualquier-linea/reducir" archivo="dos.cpp" />
 
-Sigue fallando, y ahora la línea 5 dice cómo. `l.begin()` es un puntero a `const`, porque los elementos de una `initializer_list` lo son <F id="07-spec-2023-wg21-cpp23-n4950" en="§9.4.5, párr. 5" />. Entonces la lista tampoco hace falta, y basta con un `unique_ptr` que sea `const`:
+Sigue fallando, y es la línea 6, la que pide moverlo. `l.begin()` es un puntero a `const`, porque los elementos de una `initializer_list` lo son <F id="07-spec-2023-wg21-cpp23-n4950" en="§9.4.5, párr. 5" />. Entonces la lista tampoco hace falta, y basta con un `unique_ptr` que sea `const`:
 
 <Codigo ejemplo="leer-cualquier-linea/reducir" archivo="tres.cpp" />
 
 <Salida ejemplo="leer-cualquier-linea/reducir" paso="tres" />
 
-Para mover un `unique_ptr` hay que vaciarlo, y a uno que es `const` no se le puede hacer. Los dos del vector estaban en una lista que solo se puede leer, así que al vector no le quedaba otra que copiarlos, y eso es lo que `unique_ptr` prohíbe. El arreglo es crear el vector vacío y meter cada pista con `push_back`.
+Ya no queda nada que quitar, porque sin el `const` de la línea 4 compila. Para mover un `unique_ptr` hay que vaciarlo, y a uno que es `const` no se le puede hacer aunque se pida con `std::move`. Los dos del vector estaban en una lista que solo se puede leer, así que al vector no le quedaba otra que copiarlos, y eso es lo que `unique_ptr` prohíbe. El arreglo es crear el vector vacío y meter cada pista con `push_back`.
 
 La medida del mensaje dice cuánto se ha ganado, con GCC en la primera columna y Clang en la segunda:
 
@@ -338,7 +338,7 @@ En `qsort` la sintaxis es fácil y falta la respuesta a la tercera pregunta. El 
   </Respuesta>
 </Predice>
 
-Hasta C17, `bsearch` recibía un `void const*` y devolvía un `void*`, y con eso el `const` se perdía por el camino. En C23 devuelve un puntero a `const` si el array que recibe lo es <F id="04-especificacion-2024-wg14-c23-n3220" en="§7.24.5.1, párr. 5" />. La norma escribe `QVoid` en la declaración, y ningún tipo se llama así. Es su manera de decir que lo que devuelve depende de lo que recibe. Las diferencias con C++ están en <C id="c-frente-a-cpp" />.
+Hasta C17, `bsearch` recibía un `void const*` y devolvía un `void*`, y con eso el `const` se perdía por el camino. En C23 devuelve un puntero a `const` si el array que recibe lo es <F id="04-especificacion-2024-wg14-c23-n3220" en="§7.24.5.1, párr. 5" />. La norma escribe `QVoid` en la declaración, y ningún tipo se llama así. Es su manera de decir que lo que devuelve depende de lo que recibe. <Epi c="implementacion">Quien lo hace es una macro de la biblioteca de C, y en la de GNU está desde la versión 2.43. Con una anterior, GCC tampoco avisa en C23.</Epi> Las diferencias con C++ están en <C id="c-frente-a-cpp" />.
 
 ## Un archivo que comprueba lo que sabes
 
@@ -498,9 +498,9 @@ Con llaves son dos elementos, y los dos son iteradores. Con paréntesis, el cons
 
 <Ejercicio id="dos-copias" titulo="Un constructor de copia que dice que no" tipo="codigo">
 
-En libc++, `expected` tiene un constructor de copia borrado y otros dos, los de las líneas 13 y 17. El primero de los dos deja que el compilador copie los bytes, y el segundo copia a mano. En la 21 hay una negación que parece sobrar, porque la primera condición pide más cosas y tendría que ganar. Compila el programa con `-DSIN_NEGAR` y explica lo que dice Clang.
+En libc++, `expected` tiene un constructor de copia borrado y otros dos, los de las líneas 12 y 16. El primero de los dos deja que el compilador copie los bytes, y el segundo copia a mano. En la 20 hay una negación que parece sobrar, porque la primera condición pide más cosas y tendría que ganar. Compila el programa con `-DSIN_NEGAR` y explica lo que dice Clang.
 
-<Codigo ejemplo="leer-cualquier-linea/examen" archivo="copia.cpp" resalta="13-15,17,19,21" />
+<Codigo ejemplo="leer-cualquier-linea/examen" archivo="copia.cpp" resalta="12-14,16,18,20" />
 
 <Pista>
 

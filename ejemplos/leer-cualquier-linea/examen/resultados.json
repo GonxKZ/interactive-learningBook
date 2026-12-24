@@ -1,6 +1,6 @@
 {
   "id": "leer-cualquier-linea/examen",
-  "huella": "348c34fdb0d84ec59cd354b636a6a3da657e627ab894f78215d2a62273acdcb1",
+  "huella": "6ed5a7a9d66b573b13fb5055c14bd957de2fedec8d25596ebb8509660db66c97",
   "huellas": {
     "manifiesto": "44148ebe5343a2dd1c34ead90d652cedbeab76c13bc5bba3bf22029344a6fa92",
     "archivos": [
@@ -30,7 +30,7 @@
       },
       {
         "nombre": "copia.cpp",
-        "huella": "010e2d934a0c8a16f80da1df6145d93bce5416d3ea54febe33799eda6b06f718"
+        "huella": "685691e052a50548f70b85e7b4ee66e0be34cddb47ef2b37807e68664e9ba6a0"
       },
       {
         "nombre": "juntos.cpp",
@@ -50,7 +50,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-24T18:07:50.211Z",
+  "ejecutado": "2026-12-24T18:55:05.479Z",
   "herramientas": {
     "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
     "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
@@ -194,7 +194,7 @@
       "codigoDeSalida": 1,
       "senal": null,
       "salida": "",
-      "errores": "copia.cpp: In function ‘int main()’:\ncopia.cpp:30:28: error: call of overloaded ‘expected(expected<int>&)’ is ambiguous\n   30 |     expected<int> cuatro = tres;\n      |                            ^~~~\ncopia.cpp:30:28: note: there are 2 candidates\ncopia.cpp:17:15: note: candidate 1: ‘constexpr expected<T>::expected(const expected<T>&) requires  is_copy_constructible_v<T> [with T = int]’\n   17 |     constexpr expected(const expected& otro)\n      |               ^~~~~~~~\ncopia.cpp:13:15: note: candidate 2: ‘constexpr expected<T>::expected(const expected<T>&) requires (is_copy_constructible_v<T>) && (is_trivially_copy_constructible_v<T>) [with T = int]’\n   13 |     constexpr expected(const expected&)\n      |               ^~~~~~~~\n"
+      "errores": "copia.cpp: In function ‘int main()’:\ncopia.cpp:29:28: error: call of overloaded ‘expected(expected<int>&)’ is ambiguous\n   29 |     expected<int> cuatro = tres;\n      |                            ^~~~\ncopia.cpp:29:28: note: there are 2 candidates\ncopia.cpp:16:15: note: candidate 1: ‘constexpr expected<T>::expected(const expected<T>&) requires  is_copy_constructible_v<T> [with T = int]’\n   16 |     constexpr expected(const expected& otro)\n      |               ^~~~~~~~\ncopia.cpp:12:15: note: candidate 2: ‘constexpr expected<T>::expected(const expected<T>&) requires (is_copy_constructible_v<T>) && (is_trivially_copy_constructible_v<T>) [with T = int]’\n   12 |     constexpr expected(const expected&)\n      |               ^~~~~~~~\n"
     },
     {
       "id": "copia-sin-clang",
@@ -202,7 +202,7 @@
       "codigoDeSalida": 1,
       "senal": null,
       "salida": "",
-      "errores": "copia.cpp:30:19: error: call to constructor of 'expected<int>' is ambiguous\n   30 |     expected<int> cuatro = tres;\n      |                   ^        ~~~~\ncopia.cpp:13:15: note: candidate constructor\n   13 |     constexpr expected(const expected&)\n      |               ^\ncopia.cpp:17:15: note: candidate constructor\n   17 |     constexpr expected(const expected& otro)\n      |               ^\ncopia.cpp:19:18: note: similar constraint expressions not considered equivalent; constraint expressions cannot be considered equivalent unless they originate from the same concept\n   19 |         requires(std::is_copy_constructible_v<T>)\n      |                  ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\ncopia.cpp:14:18: note: similar constraint expression here\n   14 |         requires(std::is_copy_constructible_v<T> && std::is_trivially_copy_constructible_v<T>)\n      |                  ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n1 error generated.\n"
+      "errores": "copia.cpp:29:19: error: call to constructor of 'expected<int>' is ambiguous\n   29 |     expected<int> cuatro = tres;\n      |                   ^        ~~~~\ncopia.cpp:12:15: note: candidate constructor\n   12 |     constexpr expected(const expected&)\n      |               ^\ncopia.cpp:16:15: note: candidate constructor\n   16 |     constexpr expected(const expected& otro)\n      |               ^\ncopia.cpp:18:18: note: similar constraint expressions not considered equivalent; constraint expressions cannot be considered equivalent unless they originate from the same concept\n   18 |         requires(std::is_copy_constructible_v<T>)\n      |                  ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\ncopia.cpp:13:18: note: similar constraint expression here\n   13 |         requires(std::is_copy_constructible_v<T> && std::is_trivially_copy_constructible_v<T>)\n      |                  ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n1 error generated.\n"
     },
     {
       "id": "juntos",

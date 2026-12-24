@@ -1,8 +1,8 @@
 {
   "id": "leer-cualquier-linea/reducir",
-  "huella": "f7ca14c6cdfcda8a8d1c03c769a1e2b9bdc0c60939b46145609de925614d8a3b",
+  "huella": "6c45ef6aaf7c4cb4c130617b771aa7dbbdf30fb66ee254be22e26e9eb41e5402",
   "huellas": {
-    "manifiesto": "b8c4e57618a224f6cea00fda8f2e1fb9de5f644356db00575096049dbbdd63ef",
+    "manifiesto": "808bcb219bbdd8cfaec0a5ccebc0c0bba3092a97c2b6a8ae762eef8fd54a95db",
     "archivos": [
       {
         "nombre": "pistas.cpp",
@@ -14,15 +14,15 @@
       },
       {
         "nombre": "dos.cpp",
-        "huella": "0459fbbee5aab2eb9ad99a2ac811a8a6e2b6f0ded74cc98985f9383f9b96a88f"
+        "huella": "4c4eef4a6dadaffcbca2e63b8c38bf70a4ee2420ee0600cb8a634e14880eef92"
       },
       {
         "nombre": "tres.cpp",
-        "huella": "187b1bd470198fc3c3315d2ad0b167f319aad3feaca683a9b83c50032d6e434a"
+        "huella": "28c49172a8a9f784270d246f196337bafcab06b0980bff2f4d31b24e0f3ed3b6"
       }
     ]
   },
-  "ejecutado": "2026-12-24T18:04:02.603Z",
+  "ejecutado": "2026-12-24T18:52:45.636Z",
   "herramientas": {
     "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
     "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
@@ -68,7 +68,7 @@
       "codigoDeSalida": 1,
       "senal": null,
       "salida": "",
-      "errores": "tres.cpp:4:26: error: use of deleted function ‘std::unique_ptr<_Tp, _Dp>::unique_ptr(const std::unique_ptr<_Tp, _Dp>&) [with _Tp = int; _Dp = std::default_delete<int>]’\n    4 | std::unique_ptr<int> b = a;\n      |                          ^\nIn file included from /usr/include/c++/15/memory:80,\n                 from tres.cpp:1:\n/usr/include/c++/15/bits/unique_ptr.h:524:7: note: declared here\n  524 |       unique_ptr(const unique_ptr&) = delete;\n      |       ^~~~~~~~~~\ntres.cpp:4:26: note: use ‘-fdiagnostics-all-candidates’ to display considered candidates\n    4 | std::unique_ptr<int> b = a;\n      |                          ^\n"
+      "errores": "tres.cpp:5:37: error: use of deleted function ‘std::unique_ptr<_Tp, _Dp>::unique_ptr(const std::unique_ptr<_Tp, _Dp>&) [with _Tp = int; _Dp = std::default_delete<int>]’\n    5 | std::unique_ptr<int> b = std::move(a);\n      |                                     ^\nIn file included from /usr/include/c++/15/memory:80,\n                 from tres.cpp:1:\n/usr/include/c++/15/bits/unique_ptr.h:524:7: note: declared here\n  524 |       unique_ptr(const unique_ptr&) = delete;\n      |       ^~~~~~~~~~\ntres.cpp:5:37: note: use ‘-fdiagnostics-all-candidates’ to display considered candidates\n    5 | std::unique_ptr<int> b = std::move(a);\n      |                                     ^\n"
     },
     {
       "id": "tres-clang",
@@ -76,7 +76,15 @@
       "codigoDeSalida": 1,
       "senal": null,
       "salida": "",
-      "errores": "tres.cpp:4:22: error: call to deleted constructor of 'std::unique_ptr<int>'\n    4 | std::unique_ptr<int> b = a;\n      |                      ^   ~\n/usr/lib/gcc/x86_64-linux-gnu/15/../../../../include/c++/15/bits/unique_ptr.h:524:7: note: 'unique_ptr' has been explicitly marked deleted here\n  524 |       unique_ptr(const unique_ptr&) = delete;\n      |       ^\n1 error generated.\n"
+      "errores": "tres.cpp:5:22: error: call to deleted constructor of 'std::unique_ptr<int>'\n    5 | std::unique_ptr<int> b = std::move(a);\n      |                      ^   ~~~~~~~~~~~~\n/usr/lib/gcc/x86_64-linux-gnu/15/../../../../include/c++/15/bits/unique_ptr.h:524:7: note: 'unique_ptr' has been explicitly marked deleted here\n  524 |       unique_ptr(const unique_ptr&) = delete;\n      |       ^\n1 error generated.\n"
+    },
+    {
+      "id": "sin-const",
+      "orden": "for c in g++ clang++; do sed 's/ const a/ a/' tres.cpp | $c -std=c++23 -Wall -Wextra -x c++ -c -o /dev/null - && echo \"$c: compila\"; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "g++: compila\nclang++: compila\n",
+      "errores": ""
     }
   ]
 }

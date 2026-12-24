@@ -66,6 +66,17 @@
         "clase": "no-compila",
         "diagnostico": "call to deleted constructor"
       }
+    },
+    {
+      "id": "sin-const",
+      "titulo": "El mismo caso, sin el `const`",
+      "orden": "for c in g++ clang++; do sed 's/ const a/ a/' tres.cpp | $c -std=c++23 -Wall -Wextra -x c++ -c -o /dev/null - && echo \"$c: compila\"; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "g++: compila\nclang++: compila"
+        }
+      }
     }
   ]
 }

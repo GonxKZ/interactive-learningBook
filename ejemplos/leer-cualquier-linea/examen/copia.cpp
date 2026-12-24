@@ -6,9 +6,8 @@
 
 template <class T>
 struct expected {
-    union { T valor; };
+    T valor;
     expected(T x) : valor(std::move(x)) {}
-    ~expected() {}
 
     constexpr expected(const expected&)
         requires(std::is_copy_constructible_v<T> && std::is_trivially_copy_constructible_v<T>)

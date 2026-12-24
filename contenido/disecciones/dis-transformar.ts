@@ -21,10 +21,7 @@ const diseccion: Diseccion = {
     requisito: [{ linea: 2, columna: 5, lineaFinal: 2, columnaFinal: 41 }],
     parametro: [{ linea: 3, columna: 18, lineaFinal: 3, columnaFinal: 27 }],
     hueco: [{ linea: 3, columna: 1, lineaFinal: 3, columnaFinal: 5 }],
-    vector: [
-      { linea: 3, columna: 32, lineaFinal: 3, columnaFinal: 44 },
-      { linea: 3, columna: 73, lineaFinal: 3, columnaFinal: 75 },
-    ],
+    vector: [{ linea: 3, columna: 32, lineaFinal: 3, columnaFinal: 74 }],
     elemento: [{ linea: 3, columna: 44, lineaFinal: 3, columnaFinal: 73 }],
     final: [{ linea: 3, columna: 74, lineaFinal: 3, columnaFinal: 75 }],
   },

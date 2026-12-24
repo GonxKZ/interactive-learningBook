@@ -142,6 +142,25 @@ const lamina: Lamina = {
       porQue: 'El resultado no existía antes de la expresión.',
       cita: cpp23('§7.6.1.6, §7.6.2.2 y §7.6.6'),
     },
+    {
+      id: 'referencia',
+      padre: null,
+      nombre: 'Una referencia a un 42',
+      categoria: 'norma',
+      queEs: '`int&& r = 42;`, que liga una `T&&` a un prvalue.',
+      porQue: 'Una referencia necesita algo a lo que ligarse, y el 42 no está en ningún sitio.',
+      cita: cpp23('§9.4.4, párr. 5.3'),
+    },
+    {
+      id: 'objeto',
+      padre: null,
+      nombre: 'El objeto que se crea',
+      categoria: 'norma',
+      queEs: 'Un `int` temporal que vale 42.',
+      porQue: 'Con él, el 42 ya tiene un sitio, y `r` se puede ligar.',
+      termino: 'materializacion-de-temporales',
+      cita: cpp23('§7.3.5, párr. 1'),
+    },
   ],
   relaciones: [
     {
@@ -160,6 +179,30 @@ const lamina: Lamina = {
       desde: 'prvalue',
       hacia: 'xvalue',
       explicacion: 'Cuando hace falta un objeto se crea uno, y la expresión pasa a designarlo.',
+    },
+    {
+      tipo: 'necesita',
+      desde: 'referencia',
+      hacia: 'objeto',
+      explicacion: 'Se liga a él, y por eso hay que crearlo.',
+    },
+    {
+      tipo: 'alimenta',
+      desde: 'prvalue/literal',
+      hacia: 'objeto',
+      explicacion: 'Le da su primer valor.',
+    },
+    {
+      tipo: 'apunta',
+      desde: 'xvalue',
+      hacia: 'objeto',
+      explicacion: 'Lo designa mientras se liga la referencia.',
+    },
+    {
+      tipo: 'apunta',
+      desde: 'lvalue/nombre',
+      hacia: 'objeto',
+      explicacion: '`r` es su nombre desde entonces.',
     },
     {
       tipo: 'transforma',
@@ -207,8 +250,8 @@ const lamina: Lamina = {
       titulo: 'De un 42 a un objeto',
       pasos: [
         { pieza: 'prvalue/literal', texto: '`42` no está en ningún sitio.' },
-        { pieza: 'prvalue', texto: 'Se escribe `int&& r = 42;`, y una referencia pide un objeto.' },
-        { pieza: 'xvalue', texto: 'Se crea uno, y durante un momento hay un xvalue que lo designa.' },
+        { pieza: 'referencia', texto: 'Se escribe `int&& r = 42;`, y una referencia pide un objeto.' },
+        { pieza: 'objeto', texto: 'Se crea uno, y durante un momento hay un xvalue que lo designa.' },
         { pieza: 'lvalue/nombre', texto: 'Desde la línea siguiente se llama `r`, y `r` es un lvalue.' },
       ],
     },

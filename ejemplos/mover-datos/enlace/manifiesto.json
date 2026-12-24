@@ -1,0 +1,21 @@
+{
+  "id": "mover-datos/enlace",
+  "titulo": "Los dispositivos de este ordenador, sus carriles y su IOMMU",
+  "archivos": [
+    "enlace.sh"
+  ],
+  "pasos": [
+    {
+      "id": "mirar",
+      "titulo": "Leer lo que cuenta Linux de cada dispositivo",
+      "orden": "bash enlace.sh",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^tarjeta gráfica: "
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

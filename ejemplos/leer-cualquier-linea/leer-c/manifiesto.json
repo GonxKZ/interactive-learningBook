@@ -1,0 +1,39 @@
+{
+  "id": "leer-cualquier-linea/leer-c",
+  "titulo": "Tres declaraciones de la biblioteca de C",
+  "determinista": true,
+  "archivos": [
+    "leer.c"
+  ],
+  "pasos": [
+    {
+      "id": "c23",
+      "titulo": "En C23, con GCC",
+      "orden": "gcc -std=c23 -Wall -Wextra leer.c -o leer && ./leer",
+      "espera": {
+        "clase": "avisa",
+        "diagnostico": "discards ‘const’"
+      }
+    },
+    {
+      "id": "c23-clang",
+      "titulo": "En C23, con Clang",
+      "orden": "clang -std=c23 -Wall -Wextra leer.c -o leer && ./leer",
+      "espera": {
+        "clase": "avisa",
+        "diagnostico": "discards qualifiers"
+      }
+    },
+    {
+      "id": "c17",
+      "titulo": "En C17, con GCC",
+      "orden": "gcc -std=c17 -Wall -Wextra leer.c -o leer && ./leer",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "3 10 7 9"
+        }
+      }
+    }
+  ]
+}

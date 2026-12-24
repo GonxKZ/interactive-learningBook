@@ -391,12 +391,13 @@ const ordenarCuatro: Escena = {
   id: 'ordenar-cuatro',
   titulo: 'Ordenar cuatro números entre dos',
   invitacion:
-    'Cada cuadro con número es una tarea, y se hace en un turno. Las líneas dicen a cuáles espera. Mira en qué turnos trabajan los dos y en cuáles sobra uno. Después cambia cuántos hay.',
+    'Cada cuadro con número es una tarea, y se hace en un turno. Las líneas dicen a cuáles espera. Mira en qué turnos trabajan los dos y en cuáles sobra uno. Los huecos pintados son los que todavía se pueden quedar sin llenar, uno por cada tarea de la cadena.',
   configuracion: { grafo: 'ordenar-cuatro', trabajadores: 2 },
   horizonte: 12,
   fotogramas: [0, 4, 8, 12],
   prediccion: {
-    pregunta: '¿En cuántos turnos acaban dos trabajadores 12 tareas, si la cadena más larga tiene 7?',
+    pregunta:
+      '¿En cuántos turnos acaban dos trabajadores 12 tareas, si la cadena más larga tiene 7 y cogen siempre la primera que esté lista?',
     opciones: ['En 6, la mitad de 12', 'En 7, lo que mide la cadena', 'En 8', 'En 13, el tope'],
     segun: 'esta-historia',
     correcta: ([{ estado }]) => [6, 7, 8, 13].indexOf(estado.turnos.length),
@@ -411,7 +412,7 @@ const aQuienElijas: Escena = {
   id: 'a-quien-elijas',
   titulo: 'Elegir cualquiera de las que están listas',
   invitacion:
-    'Hay dos trabajadores, cuatro tareas sueltas y otras cuatro en fila. Elige tú a quién le toca. Busca el orden que menos tarda y el que más.',
+    'Hay dos trabajadores, cuatro tareas sueltas y otras cuatro en fila. Elige tú cuál toca. Busca el orden que menos tarda y el que más.',
   configuracion: { grafo: 'fila-y-sueltas', trabajadores: 2 },
   horizonte: 8,
   fotogramas: [0, 2, 4, 8],

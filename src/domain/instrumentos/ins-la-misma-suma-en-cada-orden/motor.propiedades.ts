@@ -6,14 +6,17 @@ import { errorDe, resultadoDe } from './lectura.ts';
 import { MANERAS, motor } from './motor.ts';
 import type { Accion, Estado, Manera } from './motor.ts';
 
+const [primera, ...otras] = mesaDeLaMismaSuma.escenarios;
+const conMil = (escena: typeof primera): typeof primera => ({
+  ...escena,
+  configuracion: { ...escena.configuracion, potencia: 10 },
+});
+
 /** Con la lista entera cada historia son dieciséis millones de sumas. El motor es el mismo con mil. */
 const corta = {
   ...mesaDeLaMismaSuma,
-  escenarios: mesaDeLaMismaSuma.escenarios.map((escena) => ({
-    ...escena,
-    configuracion: { ...escena.configuracion, potencia: 10 },
-  })),
-};
+  escenarios: [conMil(primera), ...otras.map(conMil)],
+} satisfies typeof mesaDeLaMismaSuma;
 
 const accion: fc.Arbitrary<Accion> = fc.oneof(
   { weight: 9, arbitrary: fc.constant<Accion>({ tipo: 'avanzar' }) },

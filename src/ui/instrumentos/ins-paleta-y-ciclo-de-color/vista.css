@@ -23,9 +23,22 @@
     grid-template-columns: repeat(7, minmax(0, 1fr));
     grid-auto-rows: var(--renglon);
     margin-inline-start: 24px;
-    outline: 3px solid var(--tinta);
-    border-radius: 2px;
     background: var(--papel-hundido);
+  }
+
+  /* El borde del cristal y el de la tabla van por dentro: así ninguno pisa lo que tiene al lado. */
+  .paleta-imagen::after,
+  .paleta-tabla::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border: 2px solid var(--tinta);
+    pointer-events: none;
+  }
+
+  .paleta-imagen::after {
+    border-width: 3px;
   }
 
   .paleta-pixel,
@@ -49,10 +62,13 @@
     print-color-adjust: exact;
   }
 
-  /* Un punto suelto: blanco, con el grano de una tele sin señal. */
+  /* Un punto suelto: blanco, con el grano de una tele sin señal. Los tres dibujos se repiten cada tantos píxeles, sin un
+     múltiplo a mano, y juntos no hacen filas. */
   .paleta-pixel[data-nieve] {
     background:
-      radial-gradient(circle at 30% 30%, black 0 12%, transparent 13%) 0 0 / 7px 7px,
+      radial-gradient(circle, black 0 1px, transparent 1.4px) 1px 2px / 7px 11px,
+      radial-gradient(circle, black 0 1px, transparent 1.4px) 4px 0 / 11px 5px,
+      radial-gradient(circle, black 0 1.4px, transparent 1.8px) 3px 7px / 13px 17px,
       white;
     color: transparent;
   }
@@ -82,10 +98,10 @@
   /* — La tabla —————————————————————————————————————————————————————————————————————————————————— */
 
   .paleta-tabla {
+    position: relative;
     display: grid;
     grid-template-columns: repeat(8, minmax(0, 1fr));
     grid-auto-rows: var(--renglon);
-    outline: 2px solid var(--tinta);
   }
 
   /* — El programa y las cuentas ————————————————————————————————————————————————————————————————— */
@@ -136,7 +152,7 @@
   /* En un teléfono pequeño, el dibujo comparte la hoja con el rótulo de su historia y con la tira, y va justo. */
   @media (max-width: 22rem) {
     .paleta {
-      gap: 1px;
+      gap: 3px;
     }
   }
 

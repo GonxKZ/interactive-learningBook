@@ -259,8 +259,8 @@ function hilos({ seguidas, enCurso, leida, hecha }: Estado): readonly Solido[] {
     ...flecha(
       'hilo-dato',
       'a-los-datos',
-      [aDatos.x - 2.4, arriba, EL_PUNTERO[2] - 1],
-      [EL_DATO[0] + 2.6, arriba, EL_DATO[2] + 1],
+      [aDatos.x - 2.2, arriba, EL_PUNTERO[2] - 1],
+      [EL_DATO[0] + 2.9, arriba, EL_DATO[2] + 0.9],
       { tendida: seguidas.includes('a-los-datos'), arco: 1.6, radio: 0.11 },
       { luz: fuerte('a-los-datos') },
     ),

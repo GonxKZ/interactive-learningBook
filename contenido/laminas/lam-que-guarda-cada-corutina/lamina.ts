@@ -17,7 +17,8 @@ const lamina: Lamina = {
   pregunta: '¿Qué hace falta para poder seguir, y dónde lo pone cada lenguaje?',
   omite: [
     'Las corutinas de C++20 tienen su propia lámina, con la promesa y los dos punteros del marco.',
-    'La pila de una corutina con pila es mucho mayor de lo que cabe aquí. Se dibuja solo la parte usada.',
+    'Los tamaños salen de los programas del capítulo, y cada uno hace una cosa distinta. El de Java es el de diez llamadas a medias, ya compiladas.',
+    'En los marcos de C no se separan unas llamadas de otras. Al optimizar, GCC mete varias en el mismo.',
   ],
   fuentes: [N4134, P1364, CPYTHON, JEP],
   piezas: [
@@ -94,7 +95,8 @@ const lamina: Lamina = {
       nombre: 'Un número',
       categoria: 'ilustracion',
       queEs: 'Dice en cuál de los sitios se paró.',
-      porQue: 'Ocupa un byte o dos, y en la pila haría falta una dirección.',
+      porQue:
+        'Le basta con un byte o dos, aunque a mano se hayan gastado cuatro. En la pila haría falta una dirección, que son ocho.',
     },
     {
       id: 'vivas',

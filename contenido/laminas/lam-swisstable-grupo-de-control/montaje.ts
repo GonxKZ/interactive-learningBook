@@ -129,7 +129,7 @@ const nombre = (id: string, pieza: string | null, renglones: readonly string[], 
     'papel',
     {
       impresos: renglones.map((texto, i) =>
-        letra(texto, 1.45, [0, (i - (renglones.length - 1) / 2) * 1.7], { letra: 'interfaz' }),
+        letra(texto, 1.6, [0, (i - (renglones.length - 1) / 2) * 1.7], { letra: 'interfaz' }),
       ),
       ...mas,
     },
@@ -157,7 +157,7 @@ function hash({ clave, enciende }: Estado): readonly Solido[] {
     ...flecha(
       'elige-el-grupo',
       'hash/h1',
-      [-ANCHO / 2 + 1.4, 1, Z.hash + 1.2],
+      [-ANCHO / 2 + 0.7, 1, Z.hash + 1.2],
       [-ANCHO / 2 - 1.2, 0.35, Z.control - 0.6],
       { arco: 1.1, radio: 0.13 },
       { ...comun, aparte: [0, 0, 0], luz: Math.max(0.1, luz1) },
@@ -230,7 +230,7 @@ function mascara({ clave, grupo, comparado, abre, enciende }: Estado): readonly 
         ? flecha(
             'abre-el-cajon',
             'mascara',
-            [enX(i), 1.5, Z.mascara + 0.8],
+            [enX(i), 1.1, Z.mascara + 0.95],
             [enX(i), SUELO + CAJON.alto + 0.1, Z.casillas - CAJON.fondo / 2 + 0.6],
             { arco: 0.5, radio: 0.14 },
             { ...mas, luz: Math.max(0.15, luz) },

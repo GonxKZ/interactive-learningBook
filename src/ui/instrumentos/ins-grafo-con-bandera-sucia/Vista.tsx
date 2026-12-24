@@ -188,7 +188,7 @@ function Mandos({ estado: { nodos }, pieza, actuar, medio }: Props) {
 /* — Las tres cuentas —————————————————————————————————————————————————————————— */
 
 function Cuentas({ estado: { cuentas, fotograma, pintado }, pieza }: Con) {
-  const mayor = Math.max(1, ...Object.values(cuentas));
+  const mayor = Math.max(1, ...MANERAS.map(({ clave }) => cuentas[clave]));
   return (
     <div className="puerto__cuentas" {...pieza('cuentas')}>
       <p>
@@ -244,6 +244,11 @@ const conArbol = (configuracion: Configuracion, arbol: Arbol): Configuracion => 
   guion: GUIONES[elGuion(configuracion)](arbol),
 });
 
+const conOcultas = (configuracion: Configuracion, ocultas: Configuracion['ocultas']): Configuracion => ({
+  ...configuracion,
+  ocultas,
+});
+
 export default registrarVista(mesaDelPuerto, {
   Vista,
   viajes,
@@ -288,10 +293,7 @@ export default registrarVista(mesaDelPuerto, {
         { valor: 'mitad', rotulo: 'La mitad' },
       ],
       leer: ({ ocultas }) => ocultas,
-      poner: (configuracion, valor) => ({
-        ...configuracion,
-        ocultas: valor === 'mitad' ? 'mitad' : 'ninguna',
-      }),
+      poner: (configuracion, valor) => conOcultas(configuracion, valor === 'mitad' ? 'mitad' : 'ninguna'),
     },
   ],
 });

@@ -157,7 +157,7 @@ const lamina: Lamina = {
       tipo: 'apunta',
       desde: 'compartida/nodo',
       hacia: 'tabla/desde-el-nodo',
-      explicacion: 'El número está justo antes de donde señala el puntero.',
+      explicacion: 'El número está tres posiciones antes de donde señala el puntero.',
     },
     {
       tipo: 'apunta',

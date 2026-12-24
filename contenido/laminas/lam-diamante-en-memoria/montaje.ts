@@ -69,7 +69,7 @@ const trozo = (
     id,
     pieza,
     [enElByte(desde, bytes), apoyo, z],
-    [bytes * BYTE - JUNTA, ALTO + (luz === 1 ? 0.8 : 0), FONDO],
+    [bytes * BYTE - JUNTA, ALTO + (luz === 1 ? 0.35 : 0), FONDO],
     material,
     { impresos: [letra(texto, 1.3)], luz, ...mas },
   );

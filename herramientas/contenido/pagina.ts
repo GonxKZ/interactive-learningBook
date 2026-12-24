@@ -9,9 +9,7 @@
  * pruebas/contenido/pagina.prueba.ts.
  */
 import { readdir } from 'node:fs/promises';
-import { unified } from '@astrojs/markdown-remark';
 import type { ElementContent, Root, RootContent } from 'hast';
-import remarkFrontmatter from 'remark-frontmatter';
 // Sus tipos añaden al árbol los componentes de MDX.
 import type {} from 'remark-mdx';
 import { EvidenciaPendiente } from '#aplicacion/libro/evidencia-pendiente.ts';
@@ -54,7 +52,8 @@ import { prepararEjecucion } from '#ui/evidencia/ejecucion/preparar.ts';
 import { prepararMedicion } from '#ui/evidencia/medicion/preparar.ts';
 import { prepararRadiografia } from '#ui/evidencia/rayosx/preparar.ts';
 import { elegirPaso } from '#ui/evidencia/salida/preparar.ts';
-import { MARKDOWN } from '../../integraciones/markdown.ts';
+import { abrirArbolador } from './arbol.ts';
+import type { Arbolador } from './arbol.ts';
 
 type Atributos = Readonly<Record<string, ValorDeAtributo>>;
 
@@ -278,41 +277,6 @@ export const DIBUJANTES: Readonly<Record<string, Dibujante>> = {
   },
 };
 
-interface Analizado {
-  readonly arbol: Root;
-  /** Lo que ha detenido a un complemento, como una fórmula mal escrita. El árbol se queda como estaba. */
-  readonly fallo: unknown;
-}
-
-/** Analiza el MDX como la página, y se queda con el árbol en lugar de compilarlo. */
-async function abrirProcesador(): Promise<(capitulo: CapituloLeido) => Promise<Analizado>> {
-  const arboles: Root[] = [];
-  const guardarlo = () => (entero: Root) => {
-    arboles.push(entero);
-  };
-  const llevarselo = () => (entero: Root) => {
-    arboles.push({ type: 'root', children: entero.children });
-    entero.children = [];
-  };
-  const procesador = await unified({
-    ...MARKDOWN,
-    remarkPlugins: [remarkFrontmatter, ...MARKDOWN.remarkPlugins],
-    rehypePlugins: [guardarlo, ...MARKDOWN.rehypePlugins, llevarselo],
-  }).createMdxRenderer?.({ syntaxHighlight: false }, { optimize: false });
-  return async ({ fuente, archivo }) => {
-    let fallo: unknown = null;
-    try {
-      await procesador?.process(fuente, archivo, {});
-    } catch (error) {
-      fallo = error;
-    }
-    // Sin árbol no hay nada que revisar, y callarlo daría por bueno el capítulo.
-    const arbol = arboles.splice(0).at(-1);
-    if (arbol === undefined) throw new Error(`No se ha podido analizar ${archivo}`, { cause: fallo });
-    return { arbol, fallo };
-  };
-}
-
 const escapar = (escrito: string): string =>
   escrito.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 
@@ -432,6 +396,8 @@ export interface LoQueSeRevisa {
   readonly elegidos: ReadonlySet<string> | null;
   /** Lo que ya ha encontrado la lectura del libro. */
   readonly yaDicho: readonly Hallazgo[];
+  /** Quién saca el árbol de cada capítulo. Por omisión, aquí mismo; la orden de la terminal recuerda los que ya sacó. */
+  readonly arbolar?: Arbolador;
 }
 
 export async function revisarPaginas({
@@ -440,11 +406,12 @@ export async function revisarPaginas({
   evidencia,
   elegidos,
   yaDicho,
+  arbolar,
 }: LoQueSeRevisa): Promise<readonly Hallazgo[]> {
   const libro: Libro = { biblioteca, contenido: lectura.contenido };
   const enElPlan = new Set(capitulosDe(lectura.contenido.plan).map(({ id }) => id));
   const guardada = sinRepetir(evidencia);
-  const analizar = await abrirProcesador();
+  const arbolDe = arbolar ?? (await abrirArbolador());
   const hallazgos: Hallazgo[] = [];
 
   for (const capitulo of lectura.capitulos) {
@@ -462,14 +429,13 @@ export async function revisarPaginas({
       );
       if (!repetido) hallazgos.push({ clase, capitulo: id, archivo, linea, que, arreglo, falta: null });
     };
-    const { arbol, fallo } = await analizar(capitulo);
-    if (typeof fallo === 'object' && fallo !== null) {
-      const linea = 'line' in fallo && typeof fallo.line === 'number' ? fallo.line : null;
-      // Un titular con una fórmula ya lo dice la lectura.
-      if (!suyos.some((uno) => uno.linea === linea && uno.que.includes('lleva una fórmula'))) {
-        const motivo = 'reason' in fallo ? fallo.reason : fallo;
-        anotar(linea, String(motivo), 'Corrige esa fórmula o esos dólares', null);
-      }
+    const { arbol, tropiezo } = await arbolDe(archivo, capitulo.fuente);
+    // Un titular con una fórmula ya lo dice la lectura.
+    if (
+      tropiezo !== null &&
+      !suyos.some((uno) => uno.linea === tropiezo.linea && uno.que.includes('lleva una fórmula'))
+    ) {
+      anotar(tropiezo.linea, tropiezo.motivo, 'Corrige esa fórmula o esos dólares', null);
     }
     await recorrer(capitulo, arbol, libro, guardada, anotar);
   }

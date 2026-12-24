@@ -260,7 +260,7 @@ function elGlobo({ globo, quiere, quien }: Estado): readonly Solido[] {
   return [
     caja('controlador', 'invitado/globo', [x(-1), Y.invitado, Z.losas], [2.9, 0.9, LOSA.fondo], 'resina', {
       luz: pide ? 1 : 0,
-      impresos: enDosRenglones(['globo', globo < quiere ? `pide ${String(quiere)}` : enGigas(globo)]),
+      impresos: enDosRenglones(['globo', globo < quiere ? `pide ${String(quiere)}` : enGigas(globo)], 1.06),
     }),
     {
       id: 'globo',

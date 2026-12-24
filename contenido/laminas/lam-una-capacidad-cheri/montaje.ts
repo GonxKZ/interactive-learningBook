@@ -134,7 +134,7 @@ function memoria({ comprobado, pisada, otra }: Estado): readonly Solido[] {
     'papel',
     {
       impresos: [
-        letra(`${String(BLOQUE.limite - BLOQUE.base)} bytes`, 0.76, [1.22, 0], { letra: 'interfaz' }),
+        letra(`${String(BLOQUE.limite - BLOQUE.base)} bytes`, 0.76, [0.98, 0], { letra: 'interfaz' }),
       ],
     },
   );

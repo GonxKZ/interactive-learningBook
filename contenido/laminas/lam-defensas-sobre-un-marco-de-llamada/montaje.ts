@@ -8,6 +8,7 @@
  * - La lista de destinos queda aparte, porque no protege este marco.
  */
 import type { EstadoDelPaso } from '#dominio/montaje/contrato.ts';
+import { anchoDeLetra } from '#dominio/montaje/camara.ts';
 import { caja, conCamara, flecha, letra, medidaDe, pasosDe, tarjeta } from '#dominio/montaje/formas.ts';
 import type { Mas } from '#dominio/montaje/formas.ts';
 import type { Impreso, Material, Montaje, Solido, V3 } from '#dominio/montaje/montaje.ts';
@@ -330,7 +331,8 @@ function barrera({ texto, barrera: como, quien }: Estado): readonly Solido[] {
       forma: 'cilindro',
       en: [BARRERA_X, 1.3, pie],
       mide: [0.3, 3.4, 0.3],
-      giro: [como === 'echada' ? -90 : -8, 0, 0],
+      // Alzada, se vence hacia quien mira: derecha del todo, taparía el puntero que hay detrás.
+      giro: [como === 'echada' ? -90 : 20, 0, 0],
       material: 'papel',
       luz,
       ...SUBE.puestos,
@@ -491,10 +493,9 @@ const FUNCIONES = [
 
 function destinos(): readonly Solido[] {
   const pieza = 'destinos';
-  const cuerpo = 0.86;
-  const que = (nombre: string) => ({ renglones: [nombre], cuerpo, fondo: 1.3, grosor: 0.16 }) as const;
-  const anchos = FUNCIONES.map(({ nombre }) => medidaDe(que(nombre))[0]);
-  const hueco = 0.35;
+  const cuerpo = 0.96;
+  const anchos = FUNCIONES.map(({ nombre }) => anchoDeLetra(nombre, cuerpo) + 0.6);
+  const hueco = 0.25;
   let desde = ORILLA.izquierda + 0.3;
   const sitios = anchos.map((ancho) => {
     const enX = desde + ancho / 2;
@@ -518,12 +519,13 @@ function destinos(): readonly Solido[] {
       const enX = sitios[i] ?? 0;
       const y = admitida ? 0.7 : 0;
       return [
-        tarjeta(
+        caja(
           `destino-${nombre}`,
           pieza,
           [enX, y, Z.copias + 0.75],
-          { ...que(nombre), material: admitida ? 'papel' : 'carton' },
-          SUBE.copias,
+          [anchos[i] ?? 0, 0.16, 1.3],
+          admitida ? 'papel' : 'carton',
+          { impresos: [letra(nombre, cuerpo)], ...SUBE.copias },
         ),
         ...(admitida
           ? [

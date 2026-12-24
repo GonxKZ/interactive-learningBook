@@ -159,7 +159,7 @@ function registro({ numeros, enciende }: Estado): readonly Solido[] {
       const escalon = i < 4 ? 2 : i < 8 ? 1 : 0;
       return caja(
         `carril-${String(i)}`,
-        i === 0 ? 'zmm0/ymm0/xmm0/carril' : (ESCALONES[escalon]?.pieza ?? 'zmm0'),
+        i === 0 ? 'zmm0/ymm0/xmm0/carril' : ESCALONES[escalon].pieza,
         [enX(i), 0.4 * (escalon + 1), Z.registro],
         [LADO, 0.12, LADO],
         'papel',

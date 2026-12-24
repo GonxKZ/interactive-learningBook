@@ -111,7 +111,7 @@ function enlazar({ fase, enciende }: Estado): readonly Solido[] {
     ...ARCHIVOS.map((cual, i) => {
       // Hasta que se enlaza, la copia del resumen está debajo del suyo.
       const en: V3 = unido
-        ? [X.indice, SUELO + 0.5, (Z.calles[1] ?? 0) - 0.7 + i * 1.7]
+        ? [X.indice, SUELO + 0.5, Z.calles[1] - 0.7 + i * 1.7]
         : [X.objeto, SUELO + 0.82, (Z.calles[i] ?? 0) + 0.72];
       return caja(`ficha-${cual}`, 'enlazar/indice', en, unido ? [3.8, 0.2, 1.3] : [3.4, 0.1, 0.9], 'oro', {
         luz,
@@ -270,7 +270,7 @@ function vueltas({ fase, enciende }: Estado): readonly Solido[] {
       'muestras/en-el-fuente',
       // A la izquierda del nombre, para no pisarle ninguna letra.
       [X.tunel - 1.6, 0.5, fondo],
-      [X.tunel - 1.6, SUELO + 0.2, (Z.calles[2] ?? 0) + 3.6],
+      [X.tunel - 1.6, SUELO + 0.2, Z.calles[2] + 3.6],
       { tendida: hechas, arco: 0.6, radio: 0.18 },
       { luz: hechas ? 0.3 + 0.7 * luz : 0 },
     ),
@@ -311,7 +311,7 @@ function vueltas({ fase, enciende }: Estado): readonly Solido[] {
 
 /** Por dónde pasa el programa de una estación a otra. */
 function caminos({ fase }: Estado): readonly Solido[] {
-  const [, medio = 0] = Z.calles;
+  const [, medio] = Z.calles;
   const paso = (id: string, de: V3, a: V3, desde: Estado['fase']) =>
     flecha(
       id,

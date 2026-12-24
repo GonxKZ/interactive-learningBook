@@ -97,6 +97,8 @@ const PASOS: Readonly<Record<string, readonly Estado[]>> = {
 };
 export const estadoDelPaso = pasosDe(PASOS) satisfies EstadoDelPaso<Estado>;
 
+/** Cartón claro para lo que ha hecho el analizador, y papel para las fichas que lee. */
+const CLARO = 0.35;
 const SUELO = 0.4;
 const LETRA = 1.85;
 const TEXTO_Z = 4.85;
@@ -137,10 +139,10 @@ function peg({ tiras, tira }: Estado): readonly Solido[] {
       pieza,
       [(letraX(desde) + letraX(hasta - 1)) / 2, SUELO, PEG_Z],
       [(hasta - desde) * LETRA - 0.1, i < tiras ? 0.6 : 0.1, 2.1],
-      'cobre',
+      'carton',
       {
         luz: tira === i ? 1 : 0,
-        tono: i < tiras ? 0 : -0.25,
+        tono: i < tiras ? CLARO : 0.1,
         aparte: [0, 1.4, 0],
         turno: 0.2,
         impresos: [letra(rotulo, 1.05, [0, 0], { letra: 'interfaz' })],
@@ -199,9 +201,10 @@ function fuerzas({ fuerzas: activas = [] }: Estado): readonly Solido[] {
         pieza,
         [FUERZAS_X + largo / 2, SUELO, z],
         [largo, operador ? 1 : 0.6, 2.9],
-        operador ? 'cobre' : 'papel',
+        operador ? 'carton' : 'papel',
         {
           ...mas,
+          tono: operador ? CLARO : 0,
           impresos:
             vale === 0 ? [] : [letra(operador ? `${cual}  ${String(vale)}` : cual, operador ? 1.6 : 1.25)],
         },
@@ -228,10 +231,10 @@ function arbol({ hechos, nuevo, sale }: Estado): readonly Solido[] {
     if (!esNodo(id)) return [];
     const [rotulo, pieza] = NODOS[id];
     return [
-      caja(id, pieza, en, [4.4, alto(id), 2.2], pieza === 'arbol' ? 'papel' : 'cobre', {
+      caja(id, pieza, en, [4.4, alto(id), 2.2], pieza === 'arbol' ? 'papel' : 'carton', {
         ...mas,
         luz: nuevo === id ? 1 : 0,
-        tono: hechos.includes(id) ? 0 : -0.25,
+        tono: (pieza === 'arbol' ? 0 : CLARO) - (hechos.includes(id) ? 0 : 0.25),
         impresos: [letra(rotulo, 1.7)],
       }),
     ];

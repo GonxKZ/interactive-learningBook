@@ -207,8 +207,8 @@ function enlace(cual: keyof typeof ENLACES, tendido: boolean, sigue: Estado['sig
       pieza,
       pieza,
       en,
-      { renglones: [cual], cuerpo: 1.22, ancho: 6.2, fondo: 2.3, grosor: 0.4, material: 'cobre' },
-      mas,
+      { renglones: [cual], cuerpo: 1.22, ancho: 6.2, fondo: 2.3, grosor: 0.4, material: 'carton' },
+      { ...mas, tono: 0.35 },
     ),
     ...flecha(
       `hilo-${cual}`,

@@ -69,9 +69,11 @@ const centrados = (...renglones: readonly string[]): Nombre['escrito'] =>
   renglones.map((texto, i) => [texto, 0, i - (renglones.length - 1) / 2] as const);
 
 const ficha = ({ id, escrito, en, ancho, uso = false }: Nombre, luz: number): Solido =>
-  caja(id, id, en, [ancho, GROSOR, 3.3], uso ? 'papel' : 'cobre', {
+  caja(id, id, en, [ancho, GROSOR, 3.3], uso ? 'papel' : 'carton', {
     ...SUBE,
     luz,
+    // Lo declarado, en cartón claro, y lo que lo usa, en papel.
+    tono: uso ? 0 : 0.35,
     impresos: escrito.map(([texto, x, renglon]) => letra(texto, CUERPO, [x, renglon * 1.45])),
   });
 

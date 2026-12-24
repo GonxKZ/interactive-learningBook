@@ -1,0 +1,42 @@
+{
+  "id": "sin-cerrojos/cola",
+  "titulo": "La cola de Michael y Scott",
+  "archivos": [
+    "cola.h",
+    "cola.cpp",
+    "a-medias.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "cuadra",
+      "titulo": "Ocho hilos en la cola",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra cola.cpp -o cola && ./cola",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "sacados una vez +2000000\\nfuera de orden +0\\nayudas +[1-9]"
+        }
+      },
+      "limites": {
+        "segundos": 60,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "a-medias",
+      "titulo": "Un hilo que se para entre los dos cambios",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra a-medias.cpp -o a-medias && ./a-medias",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "mete 2, ayudas 1\\nsaca 1\\nsaca 2"
+        }
+      },
+      "limites": {
+        "segundos": 60,
+        "memoriaMiB": 2048
+      }
+    }
+  ],
+  "determinista": false
+}

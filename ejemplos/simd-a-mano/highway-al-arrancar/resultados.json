@@ -1,0 +1,41 @@
+{
+  "id": "simd-a-mano/highway-al-arrancar",
+  "huella": "236b264d9e56596d1c34420c9265dc1880e6bf425bcbd03ddec4d7b961edd75d",
+  "huellas": {
+    "manifiesto": "1b75fde5e693c80dfd7dbcca71920a12e7c665536ddb8322fa1d77a1dbbbce4f",
+    "archivos": [
+      {
+        "nombre": "suma.cpp",
+        "huella": "f728f95c63b1f70ae6c67ee3a4d3a46378219dc296ddb87bbdfd3e310b252d39"
+      },
+      {
+        "nombre": "medir.hpp",
+        "huella": "ac431fa150a99fe9a6efaa7cee0128063a40c686c8d695927c46187b2eb5c500"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-24T19:42:04.697Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "vectores": "Highway 1.4.0, vectorclass 2.02.03"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1398,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 34.24
+  },
+  "pasos": [
+    {
+      "id": "ciclos",
+      "orden": "sobran=\"HWY_SSSE3|HWY_SSE4|HWY_AVX3_DL|HWY_AVX3_SPR|HWY_AVX10_2\"\ng++ -std=c++23 -O2 -I. -DHWY_DISABLED_TARGETS=\"($sobran)\" suma.cpp -o suma $(vectores) && ./suma",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "AVX3_ZEN4  16 carriles   0.20 ciclos por número   suma 2064.1035\nAVX3       16 carriles   0.20 ciclos por número   suma 2064.1035\nAVX2        8 carriles   0.38 ciclos por número   suma 2064.1038\nSSE2        4 carriles   0.75 ciclos por número   suma 2064.1038\nla que elige: AVX3_ZEN4\n",
+      "errores": ""
+    }
+  ]
+}

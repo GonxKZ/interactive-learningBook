@@ -237,6 +237,10 @@ Con un 9.2 se carga. En `avanza` no hay ninguna instrucción que PTX 9.2 no tuvi
 
 NVIDIA promete que un programa funciona con un controlador más viejo que su CUDA si los dos son de la misma versión mayor, aquí la 13. Pone dos condiciones. Una es que no se use nada que el controlador todavía no tenga, y la otra, que se compile con `-arch=sm_xx`, para que haya un cubin <F id="17-2026-nvidia-cuda-compatibility" en="§1 y §2.2, págs. 5 y 9" />. Dicho con sus palabras, las aplicaciones que se compilan a PTX no funcionan en controladores más viejos. El programa del principio no cumplía la segunda condición, y `-arch=sm_89` era justo lo que pedía. Al revés no hay requisitos. Un controlador nuevo admite los programas de cualquier CUDA anterior.
 
+Este es el programa del principio, el que lleva un cubin para `sm_75` y un PTX, con el controlador de este equipo y con el que haría falta:
+
+<Instrumento id="ins-que-arranca-donde" escena="dos-controladores" />
+
 Es fácil acabar así sin querer. Hasta hace poco el controlador venía con cada CUDA, y desde la 13.4 en Linux hay que instalarlo aparte <F id="17-2026-nvidia-cuda-13-5-release-notes" en="§2.2" />. Quien actualiza solo el compilador se queda con un controlador de antes.
 
 ## Varias traducciones en el mismo programa

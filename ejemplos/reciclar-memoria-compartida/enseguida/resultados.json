@@ -1,0 +1,48 @@
+{
+  "id": "reciclar-memoria-compartida/enseguida",
+  "huella": "775a729c8e4fe8207d7f643ae41a85d2a47298fdfd5d2cb9c13c6cb0b7073096",
+  "huellas": {
+    "manifiesto": "f2fb491ab91f9c04376ed76737da3253953374a9b0eb9d92e28154e0b20a3c9d",
+    "archivos": [
+      {
+        "nombre": "tarifas.h",
+        "huella": "f8b1db351189d2cd82b9298409c47ffa93e4262470404c773de90a84799f41a6"
+      },
+      {
+        "nombre": "enseguida.cpp",
+        "huella": "e3deb5ff3279b950375dbcbb73677a248d7f8effc7757671f52ddbd39d731b87"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T17:34:02.570Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1398,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 43.81
+  },
+  "pasos": [
+    {
+      "id": "cobrar",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra enseguida.cpp -o enseguida && ./enseguida",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "desayunos cobrados: 78301136\nnotas que no suman: 86291\nla última: 157 + 177 = 338\n",
+      "errores": ""
+    },
+    {
+      "id": "con-asan",
+      "orden": "g++ -std=c++23 -O1 -g -fsanitize=address enseguida.cpp -o enseguida-a && ./enseguida-a 2>&1 | awk '/ERROR/ {print $2, $3} /^(READ|freed|previously)/ {print \"  \" $0} / #[0-9] .*(enseguida.cpp|tarifas.h)/ && !v[$4 $NF]++ {sub(/.*\\//, \"\", $NF); print \"     \", $4, $NF}' | sed -E 's/ at 0x.*//; s/(READ of size [0-9]+).*/\\1/; s/ by thread.*:/:/'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "AddressSanitizer: heap-use-after-free\n  READ of size 24\n      operator() enseguida.cpp:25\n  freed:\n      sube_los_precios(int) enseguida.cpp:12\n  previously allocated:\n      tarifa_nueva(long) tarifas.h:10\n      sube_los_precios(int) enseguida.cpp:11\n      main enseguida.cpp:32\n",
+      "errores": ""
+    }
+  ]
+}

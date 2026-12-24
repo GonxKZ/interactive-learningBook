@@ -37,6 +37,8 @@
 
   .formas > * {
     flex: none;
+    /* Sin sus fondos, en papel no se leería lo activo ni saldrían las puntas de las flechas. */
+    print-color-adjust: exact;
     min-inline-size: 0;
   }
 
@@ -132,6 +134,12 @@
   /* El banco tiñe lo que acaba de cambiar. Sobre una marca ya se ve, y con la misma tinta no se leería. */
   .formas [data-marca] [data-valor] {
     color: inherit;
+  }
+
+  /* La casilla y la nota ponen su propia tinta, y sin esto la del banco no llegaría. */
+  .formas [data-cambiada] > .formas-caja[data-valor]:not([data-marca]),
+  .formas-renglon[data-cambiada] > small[data-valor] {
+    color: var(--acento);
   }
 
   /* — Casillas ———————————————————————————————————————————————————————————————— */
@@ -545,6 +553,7 @@
 
   .formas-carriles__eje {
     position: relative;
+    grid-row: -2;
     grid-column: 2;
     block-size: 1rem;
     color: var(--tinta-secundaria);
@@ -559,12 +568,11 @@
     translate: calc(var(--desde) * -100%);
   }
 
-  /* Al ir por su cuenta, el sitio que se le da en la cuadrícula es la caja en la que se mueve. */
+  /* Encima de los carriles, que llevan escrita su fila. Fuera de la cuadrícula, Chrome no la pintaría al imprimir. */
   .formas-carriles__ahora {
-    position: absolute;
+    position: relative;
     grid-row: 1 / -2;
     grid-column: 2;
-    inset: 0;
     pointer-events: none;
   }
 
@@ -636,8 +644,15 @@
   /* — Nodos sueltos y lo que los une —————————————————————————————————————————— */
 
   .formas-grafo {
+    --vuelta: 0.875rem;
+    /* Lo que ocupan por fuera de los nodos las vueltas, con su punta y su letra. */
+    --fuera: calc(var(--vuelta) + 6px + 0.875rem);
+
     aspect-ratio: var(--proporcion);
-    min-block-size: calc(var(--filas) * (max(var(--dedo), 1.75rem) + 0.75rem) - 0.75rem);
+    min-block-size: calc(
+      var(--filas) * (max(var(--dedo), 1.75rem) + 0.75rem) - 0.75rem +
+        (var(--sitio-arriba) + var(--sitio-abajo)) * var(--fuera)
+    );
     container-type: size;
     font-size: var(--letra-de-dato);
   }
@@ -647,7 +662,7 @@
     --formas-alto: max(var(--dedo), 1.75rem);
     /* Por donde se mueve el centro de un nodo sin que el nodo se salga. */
     --ancho: calc(100cqi - var(--formas-lado));
-    --alto: calc(100cqb - var(--formas-alto));
+    --alto: calc(100cqb - var(--formas-alto) - (var(--sitio-arriba) + var(--sitio-abajo)) * var(--fuera));
 
     position: relative;
     block-size: 100%;
@@ -655,7 +670,9 @@
 
   .formas-grafo__dentro > * {
     position: absolute;
-    inset-block-start: calc(var(--formas-alto) / 2 + var(--y) * var(--alto));
+    inset-block-start: calc(
+      var(--sitio-arriba) * var(--fuera) + var(--formas-alto) / 2 + var(--y) * var(--alto)
+    );
     inset-inline-start: calc(var(--formas-lado) / 2 + var(--x) * var(--ancho));
   }
 
@@ -674,7 +691,25 @@
     transform: translateY(5px);
   }
 
-  .formas-arista[data-dirigida]::after {
+  /* Sale de un lado del nodo y entra por el otro. La que cuelga es la misma, vuelta del revés. */
+  .formas-vuelta {
+    --hilo: 1.5px;
+
+    box-sizing: border-box;
+    inline-size: 1.5rem;
+    block-size: var(--vuelta);
+    border: var(--hilo) solid var(--linea-firme);
+    border-block-end: 0;
+    border-radius: 0.75rem 0.75rem 0 0;
+    translate: -50% calc(var(--formas-alto) / -2 - 100%);
+  }
+
+  .formas-vuelta[data-abajo] {
+    translate: -50% calc(var(--formas-alto) / 2);
+    scale: 1 -1;
+  }
+
+  :is(.formas-arista, .formas-vuelta)[data-dirigida]::after {
     position: absolute;
     inset-block-start: calc(var(--hilo) / -2);
     inset-inline-start: 50%;
@@ -686,18 +721,22 @@
     content: '';
   }
 
-  .formas-arista:is([data-marca='activa'], [data-marca='usada'], [data-encendida]) {
+  :is(.formas-arista, .formas-vuelta):is([data-marca='activa'], [data-marca='usada'], [data-encendida]) {
     --hilo: 2.5px;
 
     border-color: var(--acento);
   }
 
-  .formas-arista:is([data-marca='activa'], [data-marca='usada'], [data-encendida])::after {
+  :is(.formas-arista, .formas-vuelta):is(
+      [data-marca='activa'],
+      [data-marca='usada'],
+      [data-encendida]
+    )::after {
     background: var(--acento);
   }
 
-  .formas-arista[data-marca='apagada'] {
-    border-block-start-style: dashed;
+  :is(.formas-arista, .formas-vuelta)[data-marca='apagada'] {
+    border-style: dashed;
   }
 
   .formas-grafo small {
@@ -708,6 +747,14 @@
     line-height: 1.2;
     white-space: nowrap;
     translate: -50% -50%;
+  }
+
+  .formas-grafo .formas-vuelta__texto {
+    translate: -50% calc(var(--formas-alto) / -2 - var(--vuelta) - 100% - 6px);
+  }
+
+  .formas-grafo .formas-vuelta__texto[data-abajo] {
+    translate: -50% calc(var(--formas-alto) / 2 + var(--vuelta) + 6px);
   }
 
   .formas-nodo-suelto {
@@ -869,7 +916,8 @@
   .formas-grafica__punto > b {
     position: absolute;
     inset-block-end: 55%;
-    inset-inline-start: 80%;
+    /* Desde el borde del punto, que crece con la letra. */
+    inset-inline-start: calc(50% + 0.3125rem + 2px);
     padding-inline: 3px;
     background: var(--papel-elevado);
     print-color-adjust: exact;
@@ -880,7 +928,7 @@
   }
 
   .formas-grafica__punto[data-lado='izquierda'] > b {
-    inset-inline: auto 80%;
+    inset-inline: auto calc(50% + 0.3125rem + 2px);
   }
 
   .formas-grafica__punto[data-alto] > b {
@@ -888,6 +936,14 @@
   }
 
   @media (forced-colors: active) {
+    /* Son fondos recortados, y Chrome los pintaría del color del papel. */
+    :is(.formas-arista, .formas-vuelta)::after,
+    .formas-senal::before,
+    .formas-grafica__punto > i {
+      background: CanvasText;
+      forced-color-adjust: none;
+    }
+
     .formas .formas-caja[data-marca='activa'],
     .formas-valor[data-marca='activa'] {
       background: Highlight;

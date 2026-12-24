@@ -2650,18 +2650,18 @@ const c26 = planificar({
   pregunta:
     '¿Qué pasa de verdad cuando escribo `s += x[i]`, y por qué el mismo total sale con otros bits en Python, en C con hilos y en la GPU?',
   promesa:
-    'Seguirás una misma suma de 2²⁴ números desde el texto del programa hasta el sumador del chip, y desde un núcleo hasta la GPU, con el tiempo y el resultado medidos en cada capa de esta máquina, y sabrás de dónde sale cada diferencia de tiempo y de bits.',
+    'Seguirás una sola suma, la vuelta diez millones de un bucle, desde el texto del programa hasta los transistores que la hacen y de vuelta a la pantalla. Después la verás en Java, en Python, en la GPU y entre muchas máquinas, y sabrás de dónde sale cada diferencia de tiempo y de bits.',
   bloques: ['Q', 'A', 'C', 'F', 'K', 'L', 'O'],
   temas: [
     {
       id: 'la-suma-que-se-sigue',
       compromiso:
-        'Qué suma se sigue: 2²⁴ números `float` de la forma k/2²⁴, generados igual en C, Java, Python y CUDA, cuyo total exacto se conoce y permite contar el error de cada resultado en ulps.',
+        'Qué suma se sigue: la vuelta diez millones de un bucle que suma 2²⁴ números `float` de la forma k/2²⁴, los del capítulo de la reducción, generados igual en C, Java, Python y CUDA, con un total exacto conocido que permite contar el error de cada resultado.',
     },
     {
       id: 'del-texto-al-arbol',
       compromiso:
-        "Cómo `a + b` pasa de caracteres a fichas (`plus '+'`) y a un nodo `BinaryOperator 'float' '+'` con dos conversiones de lvalue a rvalue, tal como lo muestra Clang.",
+        'Cómo `s += x[i]` pasa de caracteres a fichas (`+=` es una sola) y a un nodo del árbol de Clang con sus conversiones de lvalue a rvalue, que son las lecturas de la memoria.',
     },
     {
       id: 'el-tipo-elige-la-suma',
@@ -2671,57 +2671,62 @@ const c26 = planificar({
     {
       id: 'la-suma-en-cada-intermedio',
       compromiso:
-        'Cómo queda la suma en cada representación intermedia: `fadd float` en LLVM, `fadd` en la JVM, `BINARY_OP 0 (+)` en CPython, `OpFAdd` en SPIR-V y `add.f32` en PTX 9.4.',
+        'Cómo queda la suma en cada representación intermedia (`fadd` en LLVM y en la JVM, `BINARY_OP` y `BINARY_OP_ADD_FLOAT` en CPython, `OpFAdd` en SPIR-V, `add.f32` en PTX) y con qué número la escribe cada una en su archivo.',
     },
     {
       id: 'la-instruccion-que-suma',
       compromiso:
-        'Qué instrucción ejecuta cada procesador (`addss` y `vaddss` en x86-64, `FADD` con un operando del banco de constantes en SASS) y qué dice cada parte de la instrucción.',
+        'Qué instrucción ejecuta el procesador, `addss` en cuatro bytes, qué dice cada uno y qué hacen las otras tres del bucle.',
     },
     {
       id: 'latencia-y-caudal-del-sumador',
       compromiso:
-        'Cuánto tarda el sumador de la CPU con una cadena dependiente (0,766 ns) y con 6 independientes (0,127 ns por suma), y por qué es la misma ley de Little que obliga a la GPU a tener miles de hilos.',
+        'Cuánto tarda el sumador de la CPU con una cadena dependiente (tres ciclos) y con seis independientes (medio ciclo por suma), y por qué es la misma ley de Little que obliga a la GPU a tener miles de hilos.',
     },
     {
       id: 'dentro-del-sumador',
       compromiso:
-        'Qué pasos da el hardware para sumar dos `float` (alinear exponentes, sumar significandos, normalizar y redondear al par más cercano) y cómo se construye eso con sumadores completos y transistores.',
+        'Qué pasos da el hardware para sumar dos `float` (alinear, sumar y redondear), seguidos con los bits de `x[10000000]` en un sumador hecho con 2116 NAND que suma la lista entera y da los mismos bits que el procesador.',
+    },
+    {
+      id: 'de-vuelta-a-la-pantalla',
+      compromiso:
+        'Cómo vuelve el total desde `xmm0` hasta los ojos: el registro acordado para devolver un `float`, su paso a texto decimal, la llamada `write` y el terminal que pinta cada letra.',
     },
     {
       id: 'el-orden-cambia-los-bits',
       compromiso:
-        'Por qué la misma suma da −151 ulp en orden, +156 con 16 carriles, +11 con 8 hilos y 0 por parejas o con acumulador `double`, y por qué el mismo orden da los mismos bits en C, Java y numpy.',
+        'Por qué la misma lista da un error de 1223 en orden, 17 con 16 carriles, −21 con ocho trozos y menos de uno por parejas, y por qué el mismo orden da los mismos bits en C, en Java y en un sumador hecho a mano.',
     },
     {
       id: 'permiso-para-reordenar',
       compromiso:
-        'Por qué GCC no vectoriza una suma de `float` sin permiso, qué permiso da `#pragma omp simd reduction` y cómo el tiempo baja de 12,8 a 1,47 ms con otro resultado.',
+        'Por qué GCC no vectoriza una suma de `float` sin permiso, qué permiso da `#pragma omp simd reduction`, y por qué con ocho hilos el mismo programa da dos resultados distintos en doscientas veces.',
     },
     {
       id: 'los-datos-tienen-que-llegar',
       compromiso:
-        'Por qué la suma vectorizada queda limitada por la memoria (1,47 ms con un hilo y 1,25 con ocho), qué costó escribir el array la primera vez (16 386 fallos de página) y por qué 16 hilos no ayudaron.',
+        'De dónde sale el número: los 16 384 fallos de página de la primera escritura, la línea en la que viaja y el circuito que la pide por adelantado cuando se lee en orden.',
     },
     {
       id: 'la-suma-en-un-interprete',
       compromiso:
-        'Qué hace CPython en cada vuelta con objetos `float` de 64 bits, por qué tarda 103 ms con `sum` y 227 con un `for`, y por qué con estos datos da el valor exacto.',
+        'Qué hace CPython en cada vuelta con objetos `float` de 64 bits, por qué tarda decenas de veces más que C y por qué con estos datos da el valor exacto.',
     },
     {
       id: 'la-suma-en-la-jvm',
       compromiso:
-        'Cómo la JVM pasa del bytecode `fadd` interpretado a código compilado en caliente (16,9 ms la primera vuelta y 12,9 después) y da los mismos bits que C.',
+        'Cómo la JVM pasa del bytecode `fadd` interpretado a código compilado en caliente, por qué da los mismos bits que C y por qué la especificación no le deja reordenar.',
     },
     {
       id: 'la-suma-en-la-gpu',
       compromiso:
-        'Cómo suma la GPU los 64 MiB en 0,27 o 0,28 ms, por qué un atómico por bloque dio 7 resultados distintos en 200 ejecuciones y cómo dos pasadas de orden fijo dan siempre el mismo.',
+        'Cómo suma la GPU la lista por parejas, qué hilo de qué bloque coge el número diez millones, por qué el bloque cae en un SM distinto cada vez y el total no cambia, y por qué con un atómico según llegan sí cambia.',
     },
     {
       id: 'cuando-la-copia-decide',
       compromiso:
-        'Por qué copiar y sumar en la GPU (5,3 ms) pierde contra la CPU (1,25 ms) cuando los datos están en la memoria del procesador, y qué tendría que cambiar para que ganara.',
+        'Por qué llevar la lista a la GPU cuesta unas quince veces más que sumarla allí, y qué tiene que pasar para que merezca la pena el viaje.',
     },
     {
       id: 'sumar-entre-muchas-maquinas',
@@ -2746,7 +2751,7 @@ const c26 = planificar({
     {
       id: 'la-tabla-de-esta-maquina',
       compromiso:
-        'Qué tiempo y qué resultado da la misma suma en cada capa medida en esta máquina (C, Java, CPython, numpy, SIMD, hilos y GPU con y sin copia) y de qué parte del sistema sale cada diferencia.',
+        'Qué tiempo y qué resultado da la misma suma en C, con permiso para reordenar, con hilos, en Java, en Python y en la GPU con y sin copia, y de qué parte del sistema sale cada diferencia.',
     },
     {
       id: 'cursos-abiertos-de-sistemas-paralelos',
@@ -2777,14 +2782,17 @@ const c26 = planificar({
   ],
   laminas: ['lam-una-suma-capa-a-capa', 'lam-la-suma-de-1936-a-hoy'],
   instrumentos: ['ins-la-misma-suma-en-cada-orden'],
-  rayosx: ['rx-una-suma-de-la-fuente-al-sass'],
+  rayosx: ['rx-una-suma-en-la-cpu'],
   terminos: ['especializacion-del-hardware', 'reduccion-determinista', 'energia-por-operacion'],
   fuentes: [
     '17-2023-cmu-15418-lec20-heterogeneity',
     '17-2025-stanford-cs149-syllabus',
     '17-2026-nvidia-cuda-programming-guide-13-5',
+    'agner-fog-2025-instruction-tables',
+    'amd-2023-sog-zen4-57647',
+    '09-2026-jls27',
+    '17-2025-gpu-mode-lectures-index',
   ],
-  lecturas: ['17-2025-gpu-mode-lectures-index'],
   hiperaristas: [
     'he-causal-evolutionary-spine-1936-2026',
     'he-performance-microarch-simd-and-roofline',

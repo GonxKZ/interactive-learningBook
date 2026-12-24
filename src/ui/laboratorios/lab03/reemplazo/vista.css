@@ -1,0 +1,654 @@
+@layer componentes {
+  /*
+   * El tiempo baja por la página. Cada página de memoria tiene su hilo, que sale de su carrete en el disco, y mientras
+   * está en la memoria su hilo va cubierto por una tira de papel. Al salir, la tira se corta.
+   */
+  .reem {
+    --fila: 1.5rem;
+    --izquierda: 1.75rem;
+    --derecha: 1.875rem;
+    --hueco: calc((100% - var(--izquierda) - var(--derecha)) / var(--columnas));
+    /* Cuánto va del paso, de cero a uno. Quieto, uno. */
+    --t: clamp(0, var(--paso, 9999) - var(--este) + 1, 1);
+
+    font: 0.75rem / 1.2 var(--letra-interfaz);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Si no cabe entera, se recorre la historia: el disco se queda arriba y la memoria, abajo. */
+  .reem.banco__desliza {
+    display: flex;
+    flex-direction: column;
+    /* Con menos, en un teléfono dos historias cortas llenan justo una página y la tira se queda sola en la siguiente. */
+    min-block-size: min(17.5rem, var(--alto-de-dibujo) + 2 * var(--contorno));
+    max-block-size: calc(var(--alto-de-dibujo) + 2 * var(--contorno));
+    overflow: visible;
+    background: none;
+  }
+
+  .reem .reem-rollo {
+    flex: 1 1 auto;
+    margin-block: 0;
+    /* Al traer una petición a la vista queda entera aunque el alto no sea un número redondo de píxeles. */
+    padding-block: 1px;
+  }
+
+  /* Donde el lector pide páginas la historia crece, y su sitio está reservado desde el principio. */
+  .reem.banco__desliza[data-se-pide] {
+    block-size: 32rem;
+  }
+
+  .reem :is(.reem-arriba, .reem-abajo) {
+    flex: none;
+    display: grid;
+    gap: var(--e1);
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .reem-arriba {
+    border-block-end: var(--trazo) solid var(--linea-firme);
+  }
+
+  .reem-abajo {
+    padding-block-start: var(--e1);
+  }
+
+  .reem-marcos {
+    position: relative;
+  }
+
+  .reem[data-apretada] {
+    --izquierda: 17px;
+    --derecha: 9px;
+  }
+
+  .reem :is(.reem-pide, .reem-carrete b, .reem-cuantas, .reem-marco b) {
+    font-family: var(--letra-codigo);
+    font-weight: var(--peso-normal);
+  }
+
+  .reem [data-pieza]:is([data-senalada], [data-elegida], [data-vecina]) {
+    outline-offset: -1.5px;
+  }
+
+  /* — La regla y las cuentas ——————————————————————————————————————————————— */
+
+  .reem-cabeza {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--e3);
+  }
+
+  .reem-politica,
+  .reem-cuentas,
+  .reem-proceso,
+  .reem-conjunto {
+    display: flex;
+    gap: 0.25em;
+    align-items: center;
+    min-inline-size: 1.5rem;
+    min-block-size: 1.5rem;
+    white-space: nowrap;
+  }
+
+  .reem-politica {
+    flex: 1 0 100%;
+  }
+
+  .reem-politica b,
+  .reem-cuentas b {
+    font-weight: var(--peso-fuerte);
+  }
+
+  .reem-cuentas {
+    flex: 1;
+    flex-wrap: wrap;
+    gap: 0 var(--e2);
+  }
+
+  /* Un taco por cada espera al disco: relleno si lee y a rayas si escribe. */
+  .reem-esperas {
+    flex: 1;
+    display: flex;
+    gap: 1px;
+    min-inline-size: 0;
+  }
+
+  .reem-esperas > i {
+    flex: 0 1 0.375rem;
+    block-size: 0.625rem;
+    background: var(--tinta-secundaria);
+  }
+
+  .reem-esperas > i[data-escribe] {
+    background: repeating-linear-gradient(135deg, var(--tinta-secundaria) 0 1.5px, transparent 1.5px 3px);
+    box-shadow: inset 0 0 0 1px var(--tinta-secundaria);
+  }
+
+  .reem-miniatura {
+    inline-size: 100%;
+    block-size: 2rem;
+    background: var(--papel-hundido);
+    fill: var(--tinta-secundaria);
+  }
+
+  .reem-miniatura path {
+    fill: none;
+    stroke: var(--acento);
+    stroke-width: 2px;
+    vector-effect: non-scaling-stroke;
+  }
+
+  /* — Los carretes ————————————————————————————————————————————————————————— */
+
+  .reem-procesos {
+    position: relative;
+    block-size: 1.5rem;
+  }
+
+  .reem-grupo {
+    position: absolute;
+    inset-inline-start: calc(var(--izquierda) + var(--columna) * var(--hueco));
+    inline-size: calc(var(--cuantas) * var(--hueco));
+    display: flex;
+    justify-content: space-between;
+    /* La raya no llega a la del proceso de al lado. */
+    background: linear-gradient(var(--linea-firme) 0 0) bottom / calc(100% - 6px) 2px no-repeat;
+    padding-block-end: 2px;
+  }
+
+  .reem-proceso {
+    justify-content: center;
+  }
+
+  .reem-proceso[data-suspendido] {
+    color: var(--tinta-secundaria);
+    font-style: italic;
+    text-decoration: line-through;
+  }
+
+  .reem-conjunto {
+    padding-inline: 0.25rem;
+    background: var(--acento-tenue);
+  }
+
+  .reem[data-apretada] .reem-usa {
+    display: none;
+  }
+
+  .reem[data-apretada] .reem-conjunto {
+    justify-content: center;
+  }
+
+  .reem-disco {
+    position: relative;
+    block-size: 1.625rem;
+  }
+
+  .reem[data-apretada] .reem-disco {
+    block-size: 3.0625rem;
+  }
+
+  .reem-rotulo {
+    position: absolute;
+    inset-inline-start: 0;
+    line-height: 1.625rem;
+    color: var(--tinta-secundaria);
+    font-size: 0.6875rem;
+  }
+
+  .reem[data-apretada] .reem-rotulo {
+    display: none;
+  }
+
+  .reem-carrete {
+    position: absolute;
+    inset-block-start: 1px;
+    inset-inline-start: calc(var(--izquierda) + (var(--columna) + 0.5) * var(--hueco));
+    translate: -50% 0;
+    box-sizing: border-box;
+    inline-size: 1.75rem;
+    block-size: 1.5rem;
+    display: grid;
+    place-items: center;
+    border-inline: 3px solid var(--tinta-secundaria);
+    background: var(--papel-hundido);
+    box-shadow:
+      inset 0 1px var(--linea-firme),
+      inset 0 -1px var(--linea-firme);
+  }
+
+  .reem[data-apretada] .reem-carrete {
+    inline-size: clamp(24px, 2 * var(--hueco), 1.75rem);
+  }
+
+  .reem[data-apretada] .reem-carrete[data-par] {
+    inset-block-start: 1.5625rem;
+  }
+
+  /* No hay nada guardado: el carrete está vacío. */
+  .reem-carrete[data-copia='sin-copia'] {
+    border-inline: 3px dotted var(--linea-firme);
+    background: none;
+    box-shadow: none;
+  }
+
+  /* Lo último que se ha escrito no está en él. */
+  .reem-carrete[data-copia='vieja'] {
+    background: repeating-linear-gradient(135deg, var(--linea) 0 1px, var(--papel-hundido) 1px 4px);
+  }
+
+  .reem-carrete[data-copia='perdida'] {
+    background: linear-gradient(
+      to top right,
+      transparent calc(50% - 1px),
+      var(--tinta) calc(50% - 1px) calc(50% + 1px),
+      transparent calc(50% + 1px)
+    );
+  }
+
+  /* Una raya a lápiz por cada escritura que le falta. */
+  .reem-faltan {
+    position: absolute;
+    inset: auto 1px 1px;
+    display: flex;
+    gap: 1px;
+    justify-content: center;
+  }
+
+  .reem-faltan > i {
+    flex: 0 1 3px;
+    block-size: 3px;
+    background: var(--tinta);
+  }
+
+  .reem-carrete > b {
+    padding-inline: 1px;
+    background: var(--papel-elevado);
+  }
+
+  /* — La historia —————————————————————————————————————————————————————————— */
+
+  .reem-pautado {
+    position: relative;
+    block-size: calc(var(--filas) * var(--fila));
+    min-block-size: 100%;
+  }
+
+  .reem-pautado > * {
+    position: absolute;
+  }
+
+  .reem-hilo {
+    inset-block: 0;
+    inset-inline-start: calc(var(--izquierda) + (var(--columna) + 0.5) * var(--hueco));
+    border-inline-start: 1px solid var(--linea-firme);
+  }
+
+  .reem-velo {
+    inset-block-start: calc((var(--desde) - 1) * var(--fila));
+    inset-inline-start: calc(var(--izquierda) + var(--columna) * var(--hueco));
+    inline-size: calc(var(--cuantas) * var(--hueco));
+    block-size: calc((var(--hasta) - var(--desde) + 1) * var(--fila));
+    background: var(--acento-tenue);
+    box-shadow: 0 0 0 1px var(--acento-suave);
+  }
+
+  .reem-tira {
+    --ancho: min(1.25rem, var(--hueco) * 0.75);
+
+    inset-block-start: calc((var(--desde) - 0.5) * var(--fila));
+    inset-inline-start: calc(var(--izquierda) + (var(--columna) + 0.5) * var(--hueco) - var(--ancho) / 2);
+    inline-size: var(--ancho);
+    /* La que sigue dentro llega hasta el pie de la fila de ahora; la que sale se corta a media fila. */
+    block-size: calc((var(--hasta) - var(--desde)) * var(--fila));
+    overflow: clip;
+    border: 1px solid var(--tinta-secundaria);
+    border-block-end-style: dashed;
+    background: var(--papel);
+  }
+
+  .reem-tira[data-sigue] {
+    block-size: calc((var(--hasta) - var(--desde) + 0.5) * var(--fila));
+    border-block-end: 0;
+    border-color: var(--tinta);
+    box-shadow: 1px 1px 3px var(--sombra-de-papel);
+  }
+
+  /* En cada petición, la tira de cada página que está en la memoria baja una fila más. */
+  .reem[data-avanza] .reem-tira[data-crece] {
+    clip-path: inset(-4px -4px calc((1 - var(--t)) * var(--fila)) -4px);
+  }
+
+  .reem-escrita {
+    position: absolute;
+    inset: calc(var(--baja) * var(--fila)) 0 0;
+    background: repeating-linear-gradient(135deg, var(--linea-firme) 0 1px, transparent 1px 4px);
+  }
+
+  /* Lo que mide la política, junto a cada candidata. */
+  .reem-medida {
+    inset-block-start: calc((var(--desde) - 0.5) * var(--fila));
+    inset-inline-start: calc(var(--izquierda) + (var(--columna) + 0.5) * var(--hueco) + 0.6875rem);
+    inline-size: 0.3125rem;
+    block-size: calc((var(--hasta) - var(--desde)) * var(--fila));
+    border: 1px solid var(--tinta-secundaria);
+    border-inline-start: 0;
+  }
+
+  .reem-medida[data-sale] {
+    border-width: 2px;
+    border-color: var(--acento);
+  }
+
+  .reem-medida[data-sin-fin] {
+    border-block-end: 0;
+    border-style: dashed;
+  }
+
+  .reem-fila {
+    inset-inline: 0;
+    inset-block-start: calc((var(--lugar) - 1) * var(--fila));
+    block-size: var(--fila);
+    scroll-margin-block: 1px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .reem-fila[data-ahora] {
+    box-shadow: inset 0 -2px var(--tinta);
+  }
+
+  .reem-pide {
+    color: var(--tinta-secundaria);
+  }
+
+  .reem-fila[data-ahora] .reem-pide {
+    color: var(--tinta);
+    font-weight: var(--peso-fuerte);
+  }
+
+  .reem-paso {
+    font-size: 0.6875rem;
+  }
+
+  .reem[data-apretada] .reem-paso {
+    display: none;
+  }
+
+  /* Un nudo por petición: prieto si la página estaba, abierto si hubo que traerla y a lápiz si aún no ha llegado. */
+  .reem-nudo {
+    --lado: 0.625rem;
+
+    position: absolute;
+    inset-inline-start: calc(var(--izquierda) + (var(--columna) + 0.5) * var(--hueco) - var(--lado) / 2);
+    inline-size: var(--lado);
+    block-size: var(--lado);
+    box-sizing: border-box;
+    border: 2px solid var(--tinta);
+    border-radius: 50%;
+    background: var(--tinta);
+  }
+
+  .reem[data-apretada] .reem-nudo {
+    --lado: 0.5rem;
+  }
+
+  .reem-fila[data-escribe] .reem-nudo {
+    border-radius: 0;
+  }
+
+  .reem-fila:is([data-como='fallo'], [data-como='en-curso']) .reem-nudo {
+    background: var(--papel-elevado);
+  }
+
+  .reem-fila:is([data-como='pendiente'], [data-como='falta']) .reem-nudo {
+    border: 1px dashed var(--tinta-secundaria);
+    background: var(--papel-elevado);
+  }
+
+  .reem-fila[data-ahora] .reem-nudo {
+    border-color: var(--acento);
+  }
+
+  .reem-fila[data-ahora][data-como='acierto'] .reem-nudo {
+    background: var(--acento);
+  }
+
+  .reem-cuantas {
+    position: absolute;
+    inset-inline-start: calc(var(--izquierda) + (var(--columna) + 0.5) * var(--hueco));
+    translate: -50% 0;
+    padding-inline: 2px;
+    background: var(--papel-elevado);
+    font-size: 0.6875rem;
+  }
+
+  .reem-cuantas[data-sale] {
+    background: var(--acento);
+    color: var(--sobre-acento);
+    font-weight: var(--peso-fuerte);
+  }
+
+  /* — La memoria ——————————————————————————————————————————————————————————— */
+
+  .reem-curso {
+    display: grid;
+    align-items: center;
+    min-block-size: 1.5rem;
+    font-weight: var(--peso-fuerte);
+  }
+
+  .reem-memoria {
+    display: grid;
+    grid-template-columns: repeat(var(--por-fila), minmax(0, 1fr));
+    gap: 2px;
+    padding: 2px;
+    background: var(--papel-hundido);
+    box-shadow: inset 0 0 0 1px var(--linea);
+  }
+
+  .reem-marco {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    min-inline-size: 0;
+    min-block-size: 1.625rem;
+    background: var(--papel);
+    box-shadow: inset 0 0 0 1px var(--tinta-secundaria);
+  }
+
+  .reem-marco[data-libre] {
+    background: none;
+    box-shadow: none;
+    outline: 1px dashed var(--linea-firme);
+    outline-offset: -1px;
+    color: var(--tinta-secundaria);
+  }
+
+  .reem-marco > small {
+    position: absolute;
+    inset: 1px auto auto 3px;
+    color: var(--tinta-secundaria);
+    font-size: 0.6875rem;
+    line-height: 1;
+  }
+
+  .reem-marco > b {
+    flex: 1 0 100%;
+    line-height: 1.5rem;
+    text-align: center;
+  }
+
+  /* Con muchos, el número del marco va delante de la página y no encima. */
+  .reem-memoria[data-muchos] .reem-marco {
+    flex-wrap: nowrap;
+    justify-content: space-between;
+    padding-inline: 3px;
+  }
+
+  .reem-memoria[data-muchos] :is(small, b) {
+    position: static;
+    flex: none;
+  }
+
+  .reem-bit {
+    flex: 1;
+    display: grid;
+    place-items: center;
+    min-inline-size: 1.5rem;
+    min-block-size: 1.5rem;
+    border-block-start: 1px solid var(--linea);
+    font-size: 0.6875rem;
+    white-space: nowrap;
+  }
+
+  .reem-marco[data-libre] > .reem-bit {
+    visibility: hidden;
+  }
+
+  .reem-bit[data-encendido] {
+    font-weight: var(--peso-fuerte);
+    box-shadow: inset 0 2px var(--tinta);
+  }
+
+  .reem-bit[data-modificada][data-encendido] {
+    background: repeating-linear-gradient(135deg, var(--linea) 0 1px, transparent 1px 5px);
+  }
+
+  .reem-memoria[data-con-aguja] {
+    margin-block-end: 1.625rem;
+  }
+
+  .reem-vuelta {
+    position: absolute;
+    inset: auto 4% 0;
+    block-size: 0.75rem;
+    border: 1px dashed var(--linea-firme);
+    border-block-start: 0;
+    border-radius: 0 0 0.75rem 0.75rem;
+  }
+
+  .reem-aguja {
+    position: absolute;
+    inset-block-end: 0;
+    inset-inline-start: calc((var(--donde) + 0.5) * 100% / var(--marcos) - 0.75rem);
+    display: grid;
+    justify-items: center;
+    inline-size: 1.5rem;
+    block-size: 1.5rem;
+  }
+
+  .reem-aguja > span {
+    inline-size: 0.875rem;
+    block-size: 1.375rem;
+    background: var(--tinta-secundaria);
+    clip-path: polygon(50% 0, 100% 45%, 62% 45%, 62% 100%, 38% 100%, 38% 45%, 0 45%);
+  }
+
+  .reem-aguja[data-busca] > span {
+    background: var(--acento);
+  }
+
+  /* A media página no caben en el mismo renglón que las demás cuentas. */
+  @container vista (max-width: 17.5rem) {
+    .reem-perdidas {
+      flex: 1 0 100%;
+    }
+  }
+
+  /* — Con la letra muy grande, se corre la lámina entera ————————————————————— */
+
+  @container vista (max-width: 13rem) {
+    .reem.banco__desliza {
+      overflow: auto;
+    }
+
+    .reem .reem-rollo {
+      flex: none;
+      overflow: visible;
+      background: none;
+    }
+
+    .reem.banco__desliza[data-se-pide] {
+      block-size: auto;
+    }
+
+    /* Cada proceso, en su renglón: encima de sus hilos no cabe el nombre. */
+    .reem .reem-procesos {
+      display: grid;
+      block-size: auto;
+    }
+
+    .reem .reem-grupo {
+      position: static;
+      flex-wrap: wrap;
+      inline-size: auto;
+    }
+
+    .reem .reem-conjunto {
+      white-space: normal;
+    }
+
+    /* A la derecha queda sitio para lo que asoma el último carrete, que es más ancho que su hueco. */
+    .reem[data-apretada] {
+      --izquierda: 1.625rem;
+      --derecha: 9px;
+    }
+
+    /* Con tantas páginas los carretes se escalonan en tres renglones, cada uno encima de su hilo. */
+    .reem[data-apretada] .reem-disco {
+      block-size: 4.75rem;
+    }
+
+    .reem[data-apretada] .reem-carrete {
+      inset-block-start: calc(1px + mod(var(--columna), 3) * 1.5625rem);
+      inline-size: min(1.5rem, 3 * var(--hueco) - 2px);
+    }
+
+    .reem[data-apretada] .reem-carrete[data-par] {
+      inset-block-start: calc(1px + mod(var(--columna), 3) * 1.5625rem);
+    }
+
+    /* Se ven separados, y para el dedo cada uno llega hasta el siguiente. */
+    .reem[data-apretada] .reem-carrete::after {
+      content: '';
+      position: absolute;
+      inset: 0 -4px;
+    }
+
+    .reem-politica,
+    .reem-cuentas,
+    .reem-curso {
+      flex-wrap: wrap;
+      white-space: normal;
+    }
+
+    .reem-esperas {
+      flex: 1 0 100%;
+      order: 1;
+    }
+
+    /* De tantas medidas seguidas solo cabe la de la página que sale. Las demás siguen dibujadas. */
+    .reem-paso,
+    .reem-rotulo,
+    .reem[data-apretada] .reem-cuantas:not([data-sale]) {
+      display: none;
+    }
+
+    .reem:not([data-apretada]) {
+      --derecha: 0px;
+    }
+
+    .reem:not([data-apretada]) .reem-carrete {
+      inline-size: min(1.75rem, var(--hueco) - 2px);
+    }
+
+    .reem-memoria {
+      grid-template-columns: repeat(auto-fill, minmax(3.25rem, 1fr));
+    }
+  }
+}

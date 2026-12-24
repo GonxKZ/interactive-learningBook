@@ -52,6 +52,7 @@
     );
   }
 
+  .tiempo-trozo,
   .tiempo-bloque,
   .tiempo-eje > i {
     position: absolute;
@@ -61,10 +62,58 @@
     font-style: normal;
   }
 
+  /*
+   * Ocupa la zona en la que responde al dedo, que es más ancho que un trozo de 1 ms: lo que le falta lo coge de los de
+   * al lado. Lo que se ve va dentro, en su instante, y no responde.
+   */
+  .tiempo-trozo {
+    inset-block: 0;
+    outline: none;
+  }
+
+  .tiempo-trozo > * {
+    pointer-events: none;
+  }
+
   .tiempo-bloque {
     inset-block: 0;
     border: var(--trazo) solid var(--tinta-secundaria);
     background: var(--suya);
+  }
+
+  /* La marca de señalado va alrededor de lo que se ve, y no de la zona del dedo. */
+  .tiempo-trozo:is([data-senalada], [data-elegida], :focus-visible) > .tiempo-bloque {
+    outline: 1.5px solid var(--tinta);
+    outline-offset: -3px;
+  }
+
+  .tiempo-trozo:focus-visible > .tiempo-bloque {
+    outline-color: var(--foco);
+  }
+
+  .tiempo-trozo[data-vecina] > .tiempo-bloque {
+    outline: 1.5px dotted var(--tinta-secundaria);
+    outline-offset: -3px;
+  }
+
+  .tiempo-trozo > b {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: calc(var(--desde) * var(--ms));
+    display: grid;
+    place-items: center;
+    inline-size: calc(var(--dura) * var(--ms));
+    overflow: hidden;
+    container-type: inline-size;
+    color: var(--sobre-la-suya);
+    line-height: 0.75rem;
+  }
+
+  /* En un trozo de 1 ms no cabe la letra, y media letra no dice de quién es. Lo dicen su tinta y su carril. */
+  @container (inline-size < 0.625rem) {
+    .tiempo-trozo > b > span {
+      visibility: hidden;
+    }
   }
 
   .tiempo-eje {
@@ -81,6 +130,13 @@
     padding-inline-start: 2px;
     border-inline-start: var(--trazo) solid var(--linea-firme);
     line-height: 0.875rem;
+  }
+
+  /* Las rayas que cruzan el papel pasan por detrás de los números. */
+  .tiempo-eje > i > span {
+    position: relative;
+    z-index: 2;
+    background: var(--papel-elevado);
   }
 
   .tiempo-ahora {

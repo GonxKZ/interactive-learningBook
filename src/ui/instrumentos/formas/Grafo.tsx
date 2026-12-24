@@ -20,7 +20,7 @@ export interface Arista {
   /** Dos en el mismo sentido entre los mismos nodos caen una encima de otra: haz una con los dos textos. */
   readonly desde: IdPieza;
   readonly hacia: IdPieza;
-  /** Lo que cuesta, lo que lleva escrito. */
+  /** Lo que cuesta, lo que lleva escrito. En la vuelta de un nodo del borde, no más largo que el propio nodo. */
   readonly texto?: string | undefined;
   readonly marca?: Marca | undefined;
   /** Con punta de flecha, en medio de la línea: ahí se ve midan lo que midan los nodos. */

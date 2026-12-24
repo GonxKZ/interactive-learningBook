@@ -9,6 +9,11 @@ const NODOS = [
   { id: 'abajo', texto: 'lleno', x: 1, y: 1 },
 ];
 
+const SIN_ESTADO = {
+  ...{ 'data-elegida': undefined, 'data-senalada': undefined, 'data-cambiada': undefined },
+  ...{ 'data-vecina': undefined, role: 'button', tabIndex: -1 },
+} as const;
+
 const elementosCon = (aristas: readonly Arista[]) =>
   leerDibujo(
     renderToStaticMarkup(
@@ -16,8 +21,11 @@ const elementosCon = (aristas: readonly Arista[]) =>
         nodos={NODOS}
         aristas={aristas}
         cifras={5}
-        pieza={(id) => ({ 'data-pieza': id })}
-        relacion={(desde, hacia) => ({ 'data-relacion': `${desde} ${hacia}` })}
+        pieza={(id) => ({ ...SIN_ESTADO, 'data-pieza': id, 'aria-label': id })}
+        relacion={(desde, hacia) => ({
+          ...{ 'data-relacion': `${desde} ${hacia}`, 'data-encendida': undefined },
+          ...{ 'data-desde': desde, 'data-hacia': hacia },
+        })}
       />,
     ),
   ).map(({ atributos, texto }) => ({

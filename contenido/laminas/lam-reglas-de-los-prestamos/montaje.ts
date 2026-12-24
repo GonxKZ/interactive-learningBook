@@ -54,6 +54,8 @@ const NUMEROS = [7, 8, 9] as const;
 function elValor({ mira }: Estado): readonly Solido[] {
   const nombre = caja('valor-nombre', 'valor', [X.valor, SUELO, -7.2], [ANCHO.valor, 0.35, 1.9], 'cobre', {
     impresos: [letra('notas', 1.1)],
+    aparte: [0, 1.5, 0],
+    turno: 0.2,
   });
   const numeros = NUMEROS.map((n, i) =>
     caja(
@@ -114,7 +116,7 @@ function camino(accion: Accion, { exclusivo, acabado, mira }: Estado): readonly 
       {
         impresos: cerrado ? [letra(error, 1)] : [],
         luz: viva && cerrado ? 0.6 : 0,
-        aparte: [0, 0.7, 0],
+        aparte: [0.3, 0.7, 0],
         turno: 0.6,
       },
     ),
@@ -132,7 +134,7 @@ function camino(accion: Accion, { exclusivo, acabado, mira }: Estado): readonly 
       `${accion}-va`,
       accion,
       [X.orden + ANCHO.orden / 2 - 0.4, SUELO + 0.7, z - 0.8],
-      cerrado ? [X.barrera - 0.35, SUELO + 1.1, z - 0.8] : [DEL_VALOR[0] + 0.5, SUELO + 0.9, z - 0.8],
+      cerrado ? [X.barrera - 0.35, SUELO + 1.1, z - 0.8] : [DEL_VALOR[0] + 0.3, SUELO + 0.9, z - 0.8],
       { tendida: viva, arco: 0.8, radio: 0.12 },
     ),
   ];
@@ -159,7 +161,7 @@ function prestamo(
     ...flecha(
       `${id}-enchufe`,
       pieza,
-      [x - ANCHO.prestamo / 2 + 0.4, SUELO + alto, z],
+      [x - ANCHO.prestamo / 2 + 0.15, SUELO + alto, z],
       [DEL_VALOR[1] - 0.5, SUELO + 0.9, z * 0.72 - 0.6],
       { tendida: puesto, arco: 1.1, radio: mut ? 0.2 : 0.11 },
       { luz: puesto ? Math.max(luz, 0.3) : 0 },

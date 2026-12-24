@@ -17,7 +17,7 @@
   .cabe__codigo {
     padding: 0;
     background: none;
-    /* El nombre de una de las cajas ocupa dos renglones, y con las otras no se mueve lo de debajo. */
+    /* Con una de las cajas son dos renglones, y con las otras no se mueve lo de debajo. */
     min-block-size: 2lh;
     font: 0.75rem / 1.25rem var(--letra-codigo);
     overflow-wrap: anywhere;
@@ -484,22 +484,20 @@
     }
 
     .cabe__codigo {
-      min-block-size: 0;
       font-size: 0.875rem;
-      line-height: 1.5rem;
+      line-height: 1.125rem;
     }
 
     .cabe__lienzo {
-      --alto-de-tira: 3rem;
+      --alto-de-tira: 2.875rem;
       --alto-del-rotulo: 1.25rem;
-      --aire: 1.25rem;
-      --bajo-la-caja: 1.5rem;
+      --aire: 1rem;
     }
 
     /* Con el cajón debajo, el dibujo cede sitio para seguir en la página de su título. */
     .cabe__lienzo:has(~ .cabe__cajon) {
-      --alto-de-tira: 2.5rem;
-      --aire: 0.75rem;
+      --alto-de-tira: 2.375rem;
+      --aire: 0.5rem;
     }
 
     .cabe__dato > b {
@@ -608,6 +606,13 @@
     .cabe__caja small,
     .cabe__titulo span {
       display: none;
+    }
+
+    /* El sello no se sale del hueco en el que se estampa. */
+    .cabe__sello {
+      padding-inline: 0.125rem;
+      font-size: 0.5rem;
+      line-height: 0.875rem;
     }
 
     /* El nombre más largo ocupa casi todo el renglón. */

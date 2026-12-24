@@ -1,0 +1,29 @@
+{
+  "id": "viaje-de-una-suma/ej-trozos",
+  "huella": "dc7943cfdd4bb7c4b57567fc5a92d709d4d1d1a6d9460a5fe1dd69d1ff54d5f6",
+  "huellas": {
+    "manifiesto": "7d8905485bc87b6dfe467f34eaa9a190b882a764ebf47082be4743b5580128f3",
+    "archivos": [
+      {
+        "nombre": "trozos.c",
+        "huella": "eced3d139ac38b8959913d811484934d897075f4b5e3de2eba1524374c16228b"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-24T19:50:40.340Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "trozos",
+      "orden": "gcc -std=c23 -O2 -Wall trozos.c -o trozos && ./trozos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "en  1: +1223.4\nen  2:   -36.6\nen  4:    +0.4   cada uno:  +42.1  -12.4  +4.4  -33.4\nen  8:   -20.6\nen 16:   -34.6\n",
+      "errores": ""
+    }
+  ]
+}

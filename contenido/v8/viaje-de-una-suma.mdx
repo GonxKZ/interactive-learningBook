@@ -399,6 +399,32 @@ La mitad del bucle no ha servido para nada, y el programa termina sin decirlo.
 
 </Ejercicio>
 
+<Ejercicio id="cuatro-trozos" titulo="Cuatro trozos y un poco de suerte" tipo="instrumento">
+
+Suma la lista en orden y párate cuando vayan 4 194 304 números, que son la cuarta parte. El total se ha pasado en 42,1. Alguien propone partir la lista en cuatro, sumar cada trozo por su lado y juntar los totales, y calcula que el error será cuatro veces ese, unos 168. ¿Qué le falta a la cuenta? ¿Y qué error se puede prometer antes de haber sumado nada?
+
+<Instrumento id="ins-la-misma-suma-en-cada-orden" escena="libre" />
+
+<Pista>
+
+Hay redondeos que suben y redondeos que bajan. Y al tocar el error, el instrumento dice también lo más que podría ser.
+
+</Pista>
+
+<Solucion>
+
+Cada trozo empieza desde cero y se equivoca en lo suyo, unos por arriba y otros por abajo. Esto es lo que sale con la lista partida en más o menos trozos:
+
+<Salida ejemplo="viaje-de-una-suma/ej-trozos" paso="trozos" />
+
+Con cuatro, los errores se anulan casi del todo. Ha sido suerte, porque con ocho y con dieciséis, que es repartir más, vuelven las decenas.
+
+Prometer se puede <T id="cota-de-error">la cota</T>, que solo mira por cuántas sumas pasa cada número. Para el bucle no promete nada. Con ocho trozos son 1,2 millones, con dieciséis carriles, menos de la mitad de eso, y por parejas, 25. De las cuatro maneras que hay en el instrumento, es la única con la que se puede firmar algo útil antes de empezar.
+
+</Solucion>
+
+</Ejercicio>
+
 <Ejercicio id="los-mismos-bits-con-cualquier-numero-de-hilos" titulo="Los mismos bits con cualquier número de hilos" tipo="codigo">
 
 La suma con ocho hilos ha dado dos resultados en doscientas veces. Escribe otra que dé los mismos bits siempre, y además los mismos con uno, dos, cuatro, ocho y dieciséis hilos.

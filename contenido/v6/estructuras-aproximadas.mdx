@@ -11,7 +11,7 @@ Un gestor de contraseñas quiere avisarte cuando elijas una que ya ha salido en 
 
 A quien le toque esa una tendrá que pensar otra, y ahí se acaba el problema. Por una molestia pequeña se ha ahorrado muchísimo sitio.
 
-Hay tratos parecidos para otras preguntas, como cuántas veces ha salido algo o cuántas cosas distintas han pasado. En todos se puede calcular antes cuánto se van a equivocar, y eso es lo que permite usarlos. Por el camino saldrán también dos estructuras que contestan siempre bien y ocupan casi lo mínimo.
+Hay tratos parecidos para otras preguntas, como cuántas veces ha salido algo o cuántas cosas distintas han pasado. En todos se puede calcular antes cuánto se van a equivocar, y eso es lo que permite usarlos. Por el camino saldrán también dos estructuras que contestan siempre bien y ocupan poco.
 
 Los tiempos son de un portátil en modo de ahorro, a 1,4 GHz y con otros programas en marcha. A esa velocidad la memoria cuesta menos ciclos que en una máquina que vaya deprisa.
 
@@ -218,7 +218,7 @@ Puede que en algún momento no haya ninguna casilla con una sola clave y queden 
 
 Con ocho bits de huella son 9,84 bits por clave y falla una de cada 256 veces, un 0,39 %. Bloom, con los mismos, falla más del doble.
 
-La última columna es la del **binary fuse**, de 2022 y de los mismos dos autores. Lo único que cambia es dónde están las tres casillas. En el xor hay una en cada tercio de la tabla. Aquí la tabla se corta en cientos de segmentos, y las tres van en tres seguidos, que pueden empezar en cualquiera <F id="graf-lemire-2022-binary-fuse" en="§3, pp. 4-5" />:
+La última columna es la del **binary fuse**, de 2022 y de los mismos dos autores, con una idea de Martin Dietzfelbinger y Stefan Walzer. Lo único que cambia es dónde están las tres casillas. En el xor hay una en cada tercio de la tabla. Aquí la tabla se corta en cientos de segmentos, y las tres van en tres seguidos, que pueden empezar en cualquiera <F id="graf-lemire-2022-binary-fuse" en="§3, pp. 4-5" />:
 
 <Codigo ejemplo="estructuras-aproximadas/pelar" archivo="pelar.cpp" region="sitios" />
 
@@ -240,7 +240,7 @@ Piensa en un filtro como en una tira de bits, sin preguntar cómo está hecho. C
 
 <Ecuacion id="ec-bits-por-clave" />
 
-El argumento no habla de hashes ni de tablas, y vale para cualquier filtro que se invente. Para fallar el 1 % de las veces son 6,64 bits, y con Bloom, 9,57, un 44 % más. El xor gasta un 23 % más que la cota y el binary fuse, un 13 % <F id="graf-lemire-2022-binary-fuse" en="p. 1" />.
+El argumento no habla de hashes ni de tablas, y vale para cualquier filtro que se invente. Para fallar el 1 % de las veces son 6,64 bits, y con Bloom, 9,6, un 44 % más. El xor gasta un 23 % más que la cota y el binary fuse, un 13 % <F id="graf-lemire-2022-binary-fuse" en="p. 1" />.
 
 La cota se puede alcanzar si el conjunto no cambia. Con un <T id="hashing-perfecto">hashing perfecto</T>, que da a cada clave una casilla para ella sola, basta con guardar ahí su huella <F id="broder-mitzenmacher-2005-bloom" en="p. 7" />. Lo que hay que contar entonces es lo que ocupa la función, que tiene que estar en algún sitio.
 
@@ -272,9 +272,9 @@ Con esa regla ningún trozo pasa de 8192 bytes, y cada número cuesta como mucho
 
 <Salida ejemplo="estructuras-aproximadas/roaring" paso="dibujo" />
 
-Al añadir el cuatro mil millones, el mapa de siempre crece hasta 500 MB, y este, dos bytes.
+Al añadir el cuatro mil millones, el mapa de siempre crece hasta 500 MB. Este crece dos bytes, y lo que cueste apuntar que hay un trozo más.
 
-<Hito id="ms-2008-sparse-sets-and-compact-filters">Después</Hito> se le añadió una tercera clase de trozo, para las rachas de números seguidos, en la que se guarda dónde empieza cada una y cuánto dura. Lo usan Elasticsearch, que es el buscador de Wikipedia, y sistemas de datos como Spark, Hive o Druid <F id="lemire-2018-roaring-impl" en="§1, p. 2" />.
+<Hito id="ms-2008-sparse-sets-and-compact-filters">Después</Hito> se le añadió una tercera clase de trozo, para las rachas de números seguidos, en la que se guarda dónde empieza cada una y cuánto dura. Lo usan sistemas de datos como Spark, Hive o Druid, y Elasticsearch, que es el buscador de Wikipedia. El de Elasticsearch no tiene rachas, y cuando en un trozo están casi todos guarda los que faltan <F id="lemire-2018-roaring-impl" en="§1, p. 2" />.
 
 ## Cruzar y juntar
 
@@ -317,7 +317,7 @@ En una palabra del mapa van 64 números de golpe, y en la lista van de uno en un
 
 Pasemos a los datos que no se guardan. Por un servidor pasan las visitas de una en una, y se quiere saber cuántas ha tenido cada página. Con un contador por página harían falta tantos como páginas, y cuando lo que se cuenta son direcciones o frases de búsqueda puede haber tantas distintas que no hay memoria para apuntarlas.
 
-<Define id="count-min-sketch">Count-Min</Define> es una tabla de contadores con unas cuantas filas, y cada fila tiene su función hash. Al llegar una visita se suma uno al contador que le toca en cada fila. Muchas páginas comparten contador, así que ninguno es de fiar. Para saber cuántas visitas tiene una se miran los suyos y se coge el menor <F id="cormode-muthukrishnan-2005-cms" en="§3 y §4.1, pp. 5-6" />.
+<Define id="count-min-sketch">Count-Min</Define>, de Graham Cormode y S. Muthukrishnan, es una tabla de contadores con unas cuantas filas, y cada fila tiene su función hash. Al llegar una visita se suma uno al contador que le toca en cada fila. Muchas páginas comparten contador, así que ninguno es de fiar. Para saber cuántas visitas tiene una se miran los suyos y se coge el menor <F id="cormode-muthukrishnan-2005-cms" en="§3 y §4.1, pp. 5-6" />.
 
 <Codigo ejemplo="estructuras-aproximadas/cuentas" archivo="cuentas.py" region="cuentas" />
 
@@ -347,7 +347,7 @@ Dándole la vuelta salen las medidas de la tabla. La anchura decide cuánto se p
 
 El número de páginas distintas no aparece por ningún lado. Con 13 595 contadores se puede contar cualquier cosa que pase por ahí, y la probabilidad de que una respuesta se pase en más de una milésima del total es, como mucho, de una entre cien.
 
-En la salida de antes, con una fila de 2000 se pasaban del tope un 4 % de las páginas, y lo prometido era menos de un 36,8 %. La promesa vale para las peores visitas que se puedan inventar, y las de verdad suelen ser más amables.
+En la salida de antes, con una fila de 2000 se pasaban del tope un 4 % de las páginas, y lo prometido era menos de un 36,8 %. La promesa vale para las peores visitas que se puedan inventar sin saber qué funciones hash se usan, y las de verdad suelen ser más amables.
 
 ## Cuántos distintos han pasado
 
@@ -379,7 +379,7 @@ Un registro solo tiene que guardar cuántos ceros, y con cinco bits llega hasta 
 
 <Instrumento id="ins-hyperloglog" />
 
-Dos se pueden juntar. En cada registro se deja el mayor de los dos, y queda exactamente el que habría salido viendo pasar a todos. Así se cuenta en muchas máquinas a la vez, o se guarda uno por día y se saca el del mes.
+Dos con los mismos registros y la misma función hash se pueden juntar. En cada registro se deja el mayor de los dos, y queda exactamente el que habría salido viendo pasar a todos. Así se cuenta en muchas máquinas a la vez, o se guarda uno por día y se saca el del mes.
 
 <Predice id="los-dos-dias" pregunta="El lunes vino un millón de personas y el martes otro, y 50 000 vinieron los dos días. Si se suman las estimaciones de cada día y se resta la de los dos juntos, ¿qué sale con 2048 registros?">
   <Opcion>Entre 49 000 y 51 000</Opcion>
@@ -474,9 +474,9 @@ Lo primero es saber si la exacta cabe. Si cabe, no hay nada que pensar, porque e
 | <T id="filtro-de-bloom">Filtro de Bloom</T> | ¿Está? | Dice «quizá» sin que esté | 1,44 veces la cota | Se añade, y no se borra <F id="fan-2014-cuckoo-filter" en="tabla 1, p. 2" /> |
 | <T id="filtro-de-cuco">Filtro de cuco</T> | ¿Está? | Igual | La cota y tres bits más, entre 0,95 <F id="fan-2014-cuckoo-filter" en="tabla 2, p. 8" /> | Se añade y se borra |
 | <T id="filtro-xor">Xor y binary fuse</T> | ¿Está? | Igual | 1,23 y 1,125 veces la cota <F id="graf-lemire-2022-binary-fuse" en="figura 1, p. 6" /> | Se hace otro |
-| <T id="roaring-bitmap">Roaring</T> | ¿Está, y cuáles hay en los dos? | No falla | Hasta 16 bits por número <F id="chambi-lemire-2016-roaring" en="§2, pp. 2-3" /> | Se añade y se borra |
+| <T id="roaring-bitmap">Roaring</T> | ¿Está, y cuáles hay en los dos? | No falla | Hasta 16 bits por número, y el apunte de cada trozo <F id="chambi-lemire-2016-roaring" en="§2, pp. 2-3" /> | Se añade y se borra |
 | <T id="count-min-sketch">Count-Min</T> | ¿Cuántas veces? | De más | Según lo que se admita pasarse, no según cuántas cosas haya | Se suma, y se resta lo que se sumó |
-| <T id="hyperloglog">HyperLogLog</T> | ¿Cuántos distintos? | De más o de menos | Un kilobyte para un 2 % <F id="flajolet-2007-hyperloglog" en="p. 1" /> | Se añade, y no se quita |
+| <T id="hyperloglog">HyperLogLog</T> | ¿Cuántos distintos? | De más o de menos | Kilobyte y medio para un 2 % <F id="flajolet-2007-hyperloglog" en="p. 1" /> | Se añade, y no se quita |
 
 </Comparativa>
 
@@ -594,7 +594,7 @@ El error típico al escribirla es subir solo el contador menor. Si hay dos empat
 
 <Ejercicio id="visitantes-por-pagina" titulo="Visitantes por página y por mes" tipo="diseno">
 
-Una web con un millón de páginas quiere saber cuántas personas distintas han visto cada una, por día y por mes. La mayoría de las páginas tiene menos de cien visitas al día y unas pocas, millones. Con un 2 % de error basta. Decide qué se guarda, cuánto ocupa y cómo se saca el mes a partir de los días. ¿Podrías contestar también cuántos de los de enero volvieron en febrero?
+Una web con un millón de páginas quiere saber cuántas personas distintas han visto cada una, por día y por mes. La mayoría de las páginas tiene menos de cien visitas al día y unas pocas, millones. Basta con un error típico del 2 o el 3 %. Decide qué se guarda, cuánto ocupa y cómo se saca el mes a partir de los días. ¿Podrías contestar también cuántos de los de enero volvieron en febrero?
 
 <Pista>
 

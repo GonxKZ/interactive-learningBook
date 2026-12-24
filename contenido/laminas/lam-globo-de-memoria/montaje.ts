@@ -257,8 +257,8 @@ const BULTOS = HINCHADO.globo;
 
 /** El globo tiene un bulto por gigabyte. Los que están sin hinchar esperan dentro del último. */
 function bulto(i: number, globo: number): Solido {
-  const mide: V3 = globo === 0 ? [0.7, 0.7, 0.7] : i < globo ? [4.3, 2.6, 2.5] : [1.4, 1.4, 1.4];
-  const enX = globo === 0 ? x(-1) + 1.8 : x(Math.min(i, globo - 1)) + 0.1;
+  const mide: V3 = globo === 0 ? [0.7, 0.7, 0.7] : i < globo ? [3.8, 2.6, 2.5] : [1.4, 1.4, 1.4];
+  const enX = globo === 0 ? x(-1) + 1.8 : x(Math.min(i, globo - 1)) + 0.4;
   return {
     id: `globo-${String(i)}`,
     pieza: 'invitado/globo',

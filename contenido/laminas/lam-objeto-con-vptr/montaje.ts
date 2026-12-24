@@ -1,17 +1,16 @@
 /**
- * Una `Variable`, con sus 16 bytes a escala, la tabla de su clase y el código de `valor`. Al lado está la tabla de
- * `Nodo`, con cada posición a la altura de la suya, para que se vea qué cambia de una a otra.
+ * Las tablas de las dos clases, una detrás de otra y con cada posición en la misma columna. Delante, una `Variable` con
+ * sus 16 bytes a escala y el código de su `valor`. Va de cobre lo que `Variable` tiene distinto.
  */
 import type { EstadoDelPaso } from '#dominio/montaje/contrato.ts';
-import { bandeja, conCamara, flecha, pasosDe, tarjeta } from '#dominio/montaje/formas.ts';
+import { bandeja, caja, conCamara, flecha, letra, pasosDe, tarjeta } from '#dominio/montaje/formas.ts';
 import type { Montaje, Solido, V3 } from '#dominio/montaje/montaje.ts';
 
-const FILAS = ['distancia', 'tipo', 'valor', 'escribir', 'destructores'] as const;
-type Fila = (typeof FILAS)[number];
+type Fila = 'distancia' | 'tipo' | 'valor' | 'escribir' | 'destructores';
 
 export interface Estado {
   /** De qué se habla. */
-  readonly mira: 'todo' | 'objeto' | 'vptr' | 'codigo' | Fila | null;
+  readonly mira: 'objeto' | 'vptr' | 'codigo' | Fila | null;
   /** Hasta dónde ha llegado la llamada: 1 es la tabla y 2, el código. */
   readonly llega: 0 | 1 | 2;
   /** Se mira a la vez la misma posición en la tabla de `Nodo`. */
@@ -27,187 +26,200 @@ export const estadoDelPaso = pasosDe<Estado>({
     { mira: 'codigo', llega: 2 },
   ],
   'lo-que-cambia': [
-    { mira: 'valor', llega: 2, compara: true },
-    { mira: 'escribir', llega: 2, compara: true },
-    { mira: 'tipo', llega: 2, compara: true },
+    { mira: 'valor', llega: 0, compara: true },
+    { mira: 'escribir', llega: 0, compara: true },
+    { mira: 'tipo', llega: 0, compara: true },
   ],
 }) satisfies EstadoDelPaso<Estado>;
 
 const SUELO = 0.4;
-/** Lo que mide un byte a lo ancho. */
-const BYTE = 1.2;
-const JUNTA = 0.12;
-const PRINCIPIO: V3 = [-29, SUELO, 1];
+/** Una posición de las tablas, que son 8 bytes. Lo justo para el nombre más largo: así la letra sale grande en el papel. */
+const HUECO = { ancho: 7.65, paso: 7.75, fondo: 3.1 } as const;
+const PRIMERA = -2.5 * HUECO.paso;
+/** Donde empiezan las tablas y el objeto. */
+const IZQUIERDA = PRIMERA - HUECO.ancho / 2;
+const Z = { nodo: -6.8, variable: -2.9, objeto: 9 } as const;
 
-/** Los trozos del objeto, por orden. Los dos primeros son del `Nodo` que lleva dentro. */
-const CAMPOS = [
-  { id: 'vptr', pieza: 'objeto/base/vptr', nombre: 'vptr', desde: 0, bytes: 8 },
-  { id: 'linea', pieza: 'objeto/base/linea', nombre: 'linea', desde: 8, bytes: 4 },
-  { id: 'cual', pieza: 'objeto/cual', nombre: 'cual', desde: 12, bytes: 4 },
-] as const;
+/** Lo que hay en las dos tablas, por orden. Los destructores van seguidos y son la misma pieza. */
+const POSICIONES = [
+  { fila: 'distancia', nodo: ['0'], variable: ['0'] },
+  { fila: 'tipo', nodo: ['ficha de', 'Nodo'], variable: ['ficha de', 'Variable'] },
+  { fila: 'valor', nodo: ['Nodo::', 'valor'], variable: ['Variable::', 'valor'] },
+  { fila: 'escribir', nodo: ['Nodo::', 'escribir'], variable: ['Nodo::', 'escribir'] },
+  { fila: 'destructores', nodo: ['~Nodo'], variable: ['~Variable'] },
+  { fila: 'destructores', nodo: ['~Nodo', 'y delete'], variable: ['~Variable', 'y delete'] },
+] as const satisfies readonly { fila: Fila; nodo: readonly string[]; variable: readonly string[] }[];
 
-function objeto({ mira }: Estado): readonly Solido[] {
-  const campos = CAMPOS.map(({ id, pieza, nombre, desde, bytes }) => {
-    const luz = mira === 'objeto' ? 0.6 : mira === id ? 1 : 0;
-    const x = PRINCIPIO[0] + (desde + bytes / 2) * BYTE;
-    const suyo = id === 'cual';
-    return [
-      tarjeta(
-        id,
-        pieza,
-        [x, suyo ? SUELO : 2 * SUELO, PRINCIPIO[2]],
-        {
-          renglones: [nombre],
-          cuerpo: 1.35,
-          ancho: bytes * BYTE - JUNTA,
-          fondo: 3.4,
-          grosor: 1.6,
-          material: id === 'vptr' ? 'cobre' : 'papel',
-        },
-        { luz, aparte: [suyo ? 3 : 0, suyo ? 1.6 : 3.4, 0], turno: 0.2 },
-      ),
-      tarjeta(`${id}-bytes`, pieza, [x, SUELO, PRINCIPIO[2] + 2.9], {
-        renglones: [`${String(desde)} a ${String(desde + bytes - 1)}`],
-        cuerpo: 0.95,
-        ancho: bytes * BYTE - JUNTA,
-        fondo: 1.5,
-        grosor: 0.1,
-        letra: 'interfaz',
-      }),
-    ];
-  });
-  const base = bandeja(
-    'nodo-de-dentro',
-    'objeto/base',
-    campos.slice(0, 2).flatMap(([campo]) => (campo === undefined ? [] : [campo])),
-    { margen: 0.2, grosor: SUELO, material: 'aluminio' },
-    { aparte: [0, 1.4, 0], turno: 0.2 },
-  );
-  const suyos = [base, ...campos.flat()];
-  const rotulo = tarjeta(
-    'rotulo-del-objeto',
-    'objeto',
-    [PRINCIPIO[0] + 8 * BYTE, SUELO, PRINCIPIO[2] - 3.4],
-    { renglones: ['Variable'], cuerpo: 1.35, grosor: 0.1 },
-    { luz: mira === 'objeto' ? 1 : 0 },
-  );
-  return [
-    bandeja('bandeja-del-objeto', 'objeto', [rotulo, ...suyos], { margen: 0.5, grosor: SUELO }),
-    rotulo,
-    ...suyos,
-  ];
-}
-
-const ENTRE_FILAS = 2.7;
-const FONDO_DE_FILA = 2.4;
-/** Los dos destructores van seguidos y ocupan dos posiciones. */
-const POSICION = { distancia: 0, tipo: 1, valor: 2, escribir: 3, destructores: 4.5 } as const;
-const enLaFila = (x: number, fila: Fila): V3 => [x, SUELO, -8 + POSICION[fila] * ENTRE_FILAS];
-
-const EN_VARIABLE = {
-  distancia: ['0'],
-  tipo: ['ficha de Variable'],
-  valor: ['Variable::valor'],
-  escribir: ['Nodo::escribir'],
-  destructores: ['~Variable', '~Variable y delete'],
-} as const satisfies Record<Fila, readonly string[]>;
-const EN_NODO = {
-  distancia: ['0'],
-  tipo: ['ficha de Nodo'],
-  valor: ['Nodo::valor'],
-  escribir: ['Nodo::escribir'],
-  destructores: ['~Nodo', '~Nodo y delete'],
-} as const satisfies Record<Fila, readonly string[]>;
-
+/** El nombre de cada tabla va por fuera, y así las dos quedan juntas y se comparan de un vistazo. */
 const TABLAS = {
-  variable: { x: 5, pieza: 'tabla', de: 'Variable', filas: EN_VARIABLE },
-  nodo: { x: 22.5, pieza: 'tabla-nodo', de: 'Nodo', filas: EN_NODO },
+  nodo: { pieza: 'tabla-nodo', nombre: 'tabla de Nodo', z: Z.nodo - 2.9 },
+  variable: { pieza: 'tabla', nombre: 'tabla de Variable', z: Z.variable + 4.45 },
 } as const;
-const ANCHO = 14.6;
+type Clase = keyof typeof TABLAS;
+const LETRA = 1.24;
 
-function tabla(cual: keyof typeof TABLAS, { mira, compara = false }: Estado): readonly Solido[] {
-  const { x, pieza, de, filas } = TABLAS[cual];
-  const suyas = FILAS.map((fila, i) => {
-    const mirada = mira === fila && (cual === 'variable' || compara);
-    const [igual] = filas[fila];
-    return tarjeta(
-      `${cual}-${fila}`,
-      cual === 'variable' ? `tabla/${fila}` : 'tabla-nodo',
-      enLaFila(x, fila),
+function tabla(clase: Clase, { mira, compara = false }: Estado): readonly Solido[] {
+  const { pieza, nombre, z } = TABLAS[clase];
+  const suyas = POSICIONES.map((posicion, i) => {
+    const { fila } = posicion;
+    const mirada = mira === fila && (clase === 'variable' || compara);
+    const renglones = posicion[clase];
+    const distinta = clase === 'variable' && posicion.variable.join('') !== posicion.nodo.join('');
+    return caja(
+      `${clase}-${String(i)}`,
+      clase === 'variable' ? `tabla/${fila}` : pieza,
+      [PRIMERA + i * HUECO.paso, SUELO, Z[clase]],
+      [HUECO.ancho, mirada ? 1.4 : 0.9, HUECO.fondo],
+      distinta ? 'cobre' : 'papel',
       {
-        renglones: filas[fila],
-        cuerpo: 1.2,
-        ancho: ANCHO,
-        fondo: fila === 'destructores' ? FONDO_DE_FILA + ENTRE_FILAS : FONDO_DE_FILA,
-        grosor: 0.9,
-        // Lo que tienen igual las dos es del mismo papel.
-        material: igual === EN_NODO[fila][0] ? 'papel' : 'cobre',
+        impresos: renglones.map((uno, n) =>
+          letra(uno, LETRA, [0, (n - (renglones.length - 1) / 2) * 1.25 * LETRA]),
+        ),
+        luz: mirada ? 1 : 0,
+        aparte: [0, 1.4 + i * 0.7, 0],
+        turno: 0.4,
       },
-      { luz: mirada ? 1 : 0, aparte: [0, 1.2 + (FILAS.length - i) * 0.8, 0], turno: 0.5 },
     );
   });
-  const rotulo = tarjeta(`rotulo-de-${cual}`, pieza, [x, SUELO, -11.2], {
-    renglones: [`tabla de ${de}`],
-    cuerpo: 1.2,
-    ancho: ANCHO,
-    grosor: 0.1,
-    letra: 'interfaz',
-  });
   return [
-    bandeja(`bandeja-de-${cual}`, pieza, [rotulo, ...suyas], { margen: 0.5, grosor: SUELO }),
-    rotulo,
+    tarjeta(
+      `nombre-de-${clase}`,
+      pieza,
+      [PRIMERA + 4.5 * HUECO.paso, SUELO, z],
+      { renglones: [nombre], cuerpo: 1.3, ancho: 14.8, grosor: 0.25, letra: 'interfaz' },
+      // El de `Nodo` está detrás de su tabla, y si no subiera más que ella quedaría tapado.
+      clase === 'nodo' ? { aparte: [0, 6.5, 0], turno: 0.4 } : {},
+    ),
     ...suyas,
+    ...(clase === 'variable' ? bytesDeLaTabla : []),
   ];
 }
 
-const HOJA: V3 = [-19.4, SUELO, 11.4];
+/** En qué byte empieza cada posición. El puntero del objeto lleva al 16. */
+const bytesDeLaTabla = POSICIONES.map((_, i) =>
+  tarjeta(`byte-${String(i)}`, 'tabla', [PRIMERA + i * HUECO.paso, SUELO, Z.variable + 2.3], {
+    renglones: [String(i * 8)],
+    cuerpo: 1.1,
+    ancho: 3,
+    grosor: 0.05,
+    material: 'carton',
+    letra: 'interfaz',
+  }),
+);
+
+/** Lo que mide un byte del objeto a lo ancho. */
+const BYTE = 1.35;
+const JUNTA = 0.12;
+/** Los trozos del objeto, por orden. Los dos primeros son del `Nodo` que lleva dentro. */
+const CAMPOS = [
+  { id: 'vptr', pieza: 'objeto/base/vptr', desde: 0, bytes: 8 },
+  { id: 'linea', pieza: 'objeto/base/linea', desde: 8, bytes: 4 },
+  { id: 'cual', pieza: 'objeto/cual', desde: 12, bytes: 4 },
+] as const;
+const ALTO = 1.4;
+
+function objeto({ mira }: Estado): readonly Solido[] {
+  const campos = CAMPOS.map(({ id, pieza, desde, bytes }) => {
+    const x = IZQUIERDA + (desde + bytes / 2) * BYTE;
+    const ancho = bytes * BYTE - JUNTA;
+    const suyo = id === 'cual';
+    return {
+      campo: caja(
+        id,
+        pieza,
+        // `cual` se apoya en el suelo del objeto y llega a la misma altura que los del nodo.
+        [x, suyo ? SUELO : 2 * SUELO, Z.objeto],
+        [ancho, (suyo ? ALTO + SUELO : ALTO) + (mira === id ? 0.7 : 0), 2.9],
+        suyo ? 'cobre' : 'papel',
+        {
+          impresos: [letra(id, 1.35)],
+          luz: mira === 'objeto' ? 0.7 : mira === id ? 1 : 0,
+          aparte: suyo ? [2.4, 0, 0] : [0, 3, 0],
+          turno: 0.1,
+        },
+      ),
+      bytes: caja(`bytes-de-${id}`, pieza, [x, SUELO, Z.objeto + 2.5], [ancho, 0.05, 2], 'carton', {
+        impresos: [
+          letra(`${String(desde)} a ${String(desde + bytes - 1)}`, 1.1, [0, 0], { letra: 'interfaz' }),
+        ],
+      }),
+    };
+  });
+  return [
+    // Detrás de los dos últimos, que por encima del primero sale la flecha.
+    tarjeta(
+      'nombre-del-objeto',
+      'objeto',
+      [IZQUIERDA + 13 * BYTE, SUELO, Z.objeto - 3.8],
+      { renglones: ['Variable x'], cuerpo: 1.35, grosor: 0.25 },
+      { luz: mira === 'objeto' ? 1 : 0 },
+    ),
+    bandeja(
+      'nodo-de-dentro',
+      'objeto/base',
+      campos.slice(0, 2).map(({ campo }) => campo),
+      { margen: 0.12, grosor: SUELO, material: 'aluminio' },
+      { aparte: [0, 1.6, 0], turno: 0.1 },
+    ),
+    ...campos.flatMap(({ campo, bytes }) => [campo, bytes]),
+  ];
+}
+
+const CODIGO: V3 = [13.4, SUELO, Z.objeto - 0.2];
+/** La letra va centrada, así que para que el código empiece a la izquierda todos los renglones miden lo mismo. */
+const RENGLONES = ['Variable::valor() {', '  return 4;', '}'].map((uno) =>
+  uno.padEnd(19).replaceAll(' ', '\u00a0'),
+);
 
 function codigo({ mira, llega }: Estado): readonly Solido[] {
-  const hoja = tarjeta(
-    'codigo',
-    'codigo',
-    HOJA,
-    {
-      renglones: ['double Variable::valor()', '    return 4;'],
-      cuerpo: 1.2,
-      fondo: 4,
-      grosor: 0.3,
-      material: 'papel',
-    },
-    { luz: mira === 'codigo' ? 1 : 0, aparte: [0, 1.4, 0], turno: 0.8 },
-  );
-  const [, , z] = enLaFila(0, 'valor');
-  const izquierda = TABLAS.variable.x - ANCHO / 2;
+  const valor = PRIMERA + 2 * HUECO.paso;
   return [
-    bandeja('bandeja-del-codigo', 'codigo', [hoja], { margen: 0.5, grosor: SUELO }),
-    hoja,
+    tarjeta(
+      'codigo',
+      'codigo',
+      CODIGO,
+      { renglones: RENGLONES, cuerpo: 1.15, grosor: mira === 'codigo' ? 0.9 : 0.35 },
+      { luz: mira === 'codigo' ? 1 : 0, aparte: [0, 2, 0], turno: 0.8 },
+    ),
     ...flecha(
       'del-objeto-a-la-tabla',
       'objeto/base/vptr',
-      [PRINCIPIO[0] + 4 * BYTE, 2 * SUELO + 1.6, PRINCIPIO[2] - 1],
-      [izquierda + 0.6, SUELO + 0.9, z - 0.5],
-      { radio: 0.14, arco: 3.4, tendida: llega >= 1 },
-      { aparte: [0, 3, 0], turno: 0.5 },
+      [IZQUIERDA + 7 * BYTE, 2 * SUELO + ALTO, Z.objeto - 1],
+      [valor - HUECO.ancho / 2 + 0.6, SUELO + 0.9, Z.variable + 1.2],
+      { radio: 0.14, arco: 1.6, tendida: llega >= 1 },
+      // Cuando la llamada ya va por el código, esta queda atrás.
+      { aparte: [0, 3, 0], turno: 0.1, ...(llega === 2 && { luz: 0.4 }) },
     ),
     ...flecha(
       'de-la-tabla-al-codigo',
       'tabla/valor',
-      [izquierda + 0.8, SUELO + 0.9, z + 0.7],
-      [HOJA[0] + 7, SUELO + 0.3, HOJA[2] - 1.2],
-      { radio: 0.14, arco: 2.4, tendida: llega >= 2 },
-      { aparte: [0, 3, 0], turno: 0.8 },
+      [valor + 1.4, SUELO + 0.9, Z.variable + 1.2],
+      [CODIGO[0] - 6.6, SUELO + 0.35, CODIGO[2] - 1.7],
+      { radio: 0.14, arco: 1.6, tendida: llega >= 2 },
+      { aparte: [0, 2, 0], turno: 0.8 },
     ),
   ];
 }
 
-const todo = (estado: Estado): readonly Solido[] => [
-  ...objeto(estado),
-  ...tabla('variable', estado),
-  ...tabla('nodo', estado),
-  ...codigo(estado),
+const deCadaCosa = (estado: Estado): Readonly<Record<Clase | 'objeto' | 'codigo', readonly Solido[]>> => ({
+  nodo: tabla('nodo', estado),
+  variable: tabla('variable', estado),
+  objeto: objeto(estado),
+  codigo: codigo(estado),
+});
+
+/** Los suelos se miden en reposo: si no, crecerían con cada paso. */
+const { nodo, variable, objeto: suyo, codigo: suCodigo } = deCadaCosa(REPOSO);
+const SUELOS = [
+  bandeja('suelo-de-nodo', 'tabla-nodo', nodo, { margen: 0.4, grosor: SUELO }),
+  bandeja('suelo-de-variable', 'tabla', variable, { margen: 0.4, grosor: SUELO }),
+  bandeja('suelo-del-objeto', 'objeto', suyo, { margen: 0.4, grosor: SUELO }),
+  bandeja('suelo-del-codigo', 'codigo', suCodigo.slice(0, 1), { margen: 0.4, grosor: SUELO }),
 ];
 
-/** La misma en todos los pasos: si se calculara en cada uno, la lámina daría saltos. */
-const { pose: POSE } = conCamara(todo(REPOSO), { grados: -12, altura: 50 });
+const todo = (estado: Estado): readonly Solido[] => [...SUELOS, ...Object.values(deCadaCosa(estado)).flat()];
 
-export const montaje = (estado: Estado): Montaje => ({ ...conCamara(todo(estado)), pose: POSE });
+/** La misma en todos los pasos: si se calculara en cada uno, la lámina daría saltos. */
+const { pose: POSE } = conCamara(todo(REPOSO), { grados: -7, altura: 56 });
+
+export const montaje = (estado: Estado): Montaje => ({ metros: 1e-2, pose: POSE, solidos: todo(estado) });

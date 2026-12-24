@@ -106,7 +106,7 @@ El segundo argumento de `color` dice desde qué distancia vale un choque. Lo ló
 
 <Salida ejemplo="trazado-de-caminos/cuarto" paso="sombras" />
 
-La mesa y las canicas han salido más oscuras, y más cuanto más cerca están unas de otras. Es un error que se comete solo, porque el programa está bien leído de arriba abajo.
+La mesa y las canicas han salido más oscuras, y más cuanto más cerca están unas de otras. Leyendo el programa no se ve.
 
 <Predice
   id="los-que-vuelven"
@@ -212,7 +212,7 @@ En el cuarto cerrado no hay cielo, y la única luz es un cuadrado del techo. Un 
 
 La densidad es la parte delicada. Desde lejos la lámpara se ve pequeña y ocupa pocas direcciones, así que cada una es más probable, y lo mismo si se ve de canto. De ahí salen el cuadrado de la distancia y el coseno <F id="15_lib_2025_shirley_black_hollasch_ray_tracing_the_rest_of_your_life" en="§ Getting the PDF of a Light" />.
 
-Aquí hay dos sitios, uno del suelo y otro del metal, y tres lámparas que dan la misma luz con tamaños distintos. En cada fila están el fallo de una sola muestra si la dirección la elige el material, si se elige apuntando a la lámpara y si se echa a suertes cuál de los dos la elige:
+Aquí hay dos sitios, uno del suelo y otro del metal, y tres lámparas que dan la misma luz con tamaños distintos. En cada fila están el fallo de una sola muestra si la dirección la elige el material, si se elige apuntando a la lámpara y si se echa a suertes cuál de los dos la elige. La última columna es la luz que llega al ojo desde ese sitio. En el metal cambia con el tamaño, porque lo que se ve ahí es el reflejo de la lámpara:
 
 <Salida ejemplo="trazado-de-caminos/cuarto" paso="lampara" />
 
@@ -222,7 +222,7 @@ Echarlo a suertes no gana en ninguna fila por mucho, y tampoco falla nunca más 
 
 <Codigo ejemplo="trazado-de-caminos/cuarto" archivo="lampara.cpp" region="una-muestra" />
 
-Una dirección que ha salido apuntando a la lámpara podría haber salido también del material. La densidad tiene que ser la de las dos juntas, la mitad de una más la mitad de la otra <F id="15_lib_2025_shirley_black_hollasch_ray_tracing_the_rest_of_your_life" en="§ Mixture Densities" />. Si se divide solo entre la que se ha usado, la luz de esas direcciones se cuenta dos veces. Eric Veach y Leonidas Guibas estudiaron en 1995 cómo mezclar varias, también lanzando un rayo con cada una en vez de sortear <F id="15_pap_2020_bitterli_wyman_pharr_shirley_restir_siggraph" en="p. 3" />.
+Una dirección que ha salido apuntando a la lámpara podría haber salido también del material. La densidad tiene que ser la de las dos juntas, la mitad de una más la mitad de la otra <F id="15_lib_2025_shirley_black_hollasch_ray_tracing_the_rest_of_your_life" en="§ Mixture Densities" />. Si se pone solo la mitad de la que se ha usado, la luz de esas direcciones se cuenta dos veces. Eric Veach y Leonidas Guibas estudiaron en 1995 cómo mezclar varias, también lanzando un rayo con cada una en vez de sortear <F id="15_pap_2020_bitterli_wyman_pharr_shirley_restir_siggraph" en="p. 3" />.
 
 ## La luz se puede seguir al revés
 
@@ -260,7 +260,7 @@ Lo primero que se piensa es poner un tope <F id="15_lib_2025_shirley_black_holla
 
 <Salida ejemplo="trazado-de-caminos/cuarto" paso="rebotes" />
 
-La primera tabla son esos sumandos, medidos. Con cuatro ya está el 76 %, y el resto se reparte en una cola larga. La luz que dan los rebotes que no se hacen no la repone nadie, así que con el tope en cuatro la imagen se queda con tres cuartos de la luz, por muchos caminos que se lancen. En la segunda tabla se ve. Con 16 caminos es la que menos falla, porque tiene menos cosas que puedan salir mal. Con 4096 es la peor.
+La primera tabla son esos sumandos, medidos. Con cuatro ya está el 76,5 %, y el resto se reparte en una cola larga. La luz que dan los rebotes que no se hacen no la repone nadie, así que con el tope en cuatro la imagen se queda con tres cuartos de la luz, por muchos caminos que se lancen. En la segunda tabla se ve. Con 16 caminos es la que menos falla, porque tiene menos cosas que puedan salir mal. Con 4096 es la peor.
 
 La <Define id="ruleta-rusa">ruleta rusa</Define> corta sin quitar luz. Pasados unos rebotes, en cada uno se tira un dado para ver si el camino sigue, y cuanto menos luz quede, menos probable es:
 
@@ -268,7 +268,7 @@ La <Define id="ruleta-rusa">ruleta rusa</Define> corta sin quitar luz. Pasados u
 
 Los que siguen llevan la parte de los que se han quedado. Si solo sigue uno de cada cuatro, su luz cuenta por cuatro, y la media es la misma.
 
-En el cuarto salen 3,5 rayos por camino en lugar de 6. El fallo sube cerca de un tercio, porque unos pocos caminos cargan con la luz de muchos. Con los rayos ahorrados se pueden lanzar siete por cada cuatro, y entonces empatan. Aquí la ruleta no ha dado una imagen mejor. Lo que ha hecho es que dé igual dónde esté el tope, que se puede poner en 64 o en mil sin pagarlo y sin perder luz. Se suele empezar después de unos cuantos rebotes y poner un tope a la probabilidad, que aquí es 0,95, para que tampoco un camino entre espejos dure siempre <F id="15_lib_2021_marrs_shirley_wald_ray_tracing_gems_2" en="p. 225" />.
+En el cuarto salen 3,5 rayos por camino en lugar de 6. El fallo sube cerca de un tercio, porque unos pocos caminos cargan con la luz de muchos. Con los rayos ahorrados se pueden lanzar siete por cada cuatro, y entonces empatan. Aquí la ruleta no ha dado una imagen mejor. Lo que ha hecho es que dé igual dónde esté el tope, que se puede poner en 64 o en mil sin pagarlo y sin perder luz. Se suele empezar después de unos cuantos rebotes y poner un tope a la probabilidad, que aquí es 0,95, para que tampoco un camino entre espejos dure siempre <F id="15_lib_2021_marrs_shirley_wald_ray_tracing_gems_2" en="cap. 14, p. 225 del PDF" />.
 
 ## Mover el rayo cuesta menos que mover el objeto
 
@@ -370,7 +370,7 @@ Se puede hacer de una pasada y sin lista. Las candidatas llegan de una en una, c
 
 <Codigo ejemplo="trazado-de-caminos/cuarto" archivo="reserva.cpp" region="reserva" />
 
-Se llama <Define id="muestreo-con-reservorio">muestreo con reservorio</Define>. La que llega se queda el sitio con una probabilidad que es su peso partido por la suma de todas hasta ella. Imagina que han pasado tres, de pesos 1, 5 y 2, y que la segunda está elegida con probabilidad 5/8, que es lo que le toca. Llega otra de peso 8. Se queda con 8/16. La segunda sigue si la nueva no entra, 5/8 por 8/16, y sale 5/16, que es lo que le toca ahora. Sin mirar atrás, el reparto está bien en cada momento <F id="15_lib_2021_marrs_shirley_wald_ray_tracing_gems_2" en="pp. 385 y 386" />.
+Se llama <Define id="muestreo-con-reservorio">muestreo con reservorio</Define>. La que llega se queda el sitio con una probabilidad que es su peso partido por la suma de todas hasta ella. Imagina que han pasado tres, de pesos 1, 5 y 2, y que la segunda está elegida con probabilidad 5/8, que es lo que le toca. Llega otra de peso 8. Se queda con 8/16. La segunda sigue si la nueva no entra, 5/8 por 8/16, y sale 5/16, que es lo que le toca ahora. Sin mirar atrás, el reparto está bien en cada momento <F id="15_lib_2021_marrs_shirley_wald_ray_tracing_gems_2" en="cap. 22, pp. 385 y 386 del PDF" />.
 
 Dos reservas se juntan de la misma forma, y no hace falta saber qué pasó por ninguna. La segunda entra en la primera como una candidata más, con todo su peso:
 
@@ -465,7 +465,7 @@ Lo que se promedia es la función partida por la densidad. Fíjate en dónde se 
 <Solucion>
 
 1. Cualquiera que salga mucho donde la función es pequeña y poco donde es grande.
-2. Ese trozo no sale nunca, y la media se queda corta. Más muestras no lo arreglan. Es la única manera de equivocarse que no avisa, porque el grano baja y el número al que se acerca no es el bueno.
+2. Ese trozo no sale nunca, y la media se queda corta. Más muestras no lo arreglan. No avisa, porque el grano baja y el número al que se acerca no es el bueno.
 3. Baja siempre que la división tenga un tope. Si la densidad se acerca a cero más deprisa que la función no hay tope, y pasa lo de la tercera fila del cielo. Cada cierto tiempo sale un número enorme que estropea la media.
 
 </Solucion>

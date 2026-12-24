@@ -165,7 +165,7 @@ const piezas: readonly Pieza[] = [
     padre: null,
     nombre: 'Lo que se va apuntando',
     categoria: 'implementacion',
-    queEs: 'Seis números, tres de cada color en `queda` y tres en `llega`.',
+    queEs: 'Seis números, uno por color en `queda` y otro por color en `llega`.',
     porQue: 'Con ellos basta. No hay que guardar por dónde ha pasado el camino.',
     cita: PBRT,
   },

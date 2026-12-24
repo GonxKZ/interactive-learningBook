@@ -65,9 +65,11 @@ export const estadoDelPaso = ((recorrido, paso) => {
   return { recorrido: suyo, paso: suNumero(PASOS[suyo], paso) };
 }) satisfies EstadoDelPaso<Estado>;
 
-const ENTRE = 4.3;
-const ANCHO = 4.1;
-const FONDO = 6.4;
+const ENTRE = 5.4;
+const ANCHO = 5.15;
+/** Los peldaños acaban por delante en 3,2. Por detrás son más hondos, y ahí nacen y mueren los arcos. */
+const FONDO = 8.2;
+const CENTRO = -0.9;
 const SUBE = 1.15;
 
 const xDe = (peldano: number): number => (peldano - 4) * ENTRE;
@@ -91,12 +93,12 @@ const escalera = ({ casan }: Momento): readonly Solido[] =>
     id: `peldano-${String(peldano)}`,
     pieza: PIEZA_DEL_PELDANO[peldano] ?? 'estados',
     forma: 'caja',
-    en: [xDe(peldano), 0, 0],
+    en: [xDe(peldano), 0, CENTRO],
     mide: [ANCHO, altoDe(peldano), FONDO],
     material: peldano === 8 ? 'laca' : 'carton',
     tono: peldano % 2 === 0 ? 0.25 : -0.05,
     ...(peldano === casan ? { luz: 0.45 } : {}),
-    impresos: [impreso(String(peldano), 2.3, [0, 1.8], peldano === 8 ? 'claro' : 'tinta')],
+    impresos: [impreso(String(peldano), 2.7, [0, 2.5], peldano === 8 ? 'claro' : 'tinta')],
   }));
 
 /** Un peón de oro sobre el peldaño en el que se está. Es todo lo que se recuerda del texto. */
@@ -111,19 +113,19 @@ const peon = ({ casan }: Momento): readonly Solido[] =>
     id,
     pieza: 'estados',
     forma,
-    en: [xDe(casan) - 1.15, altoDe(casan) + sube, -1.1],
+    en: [xDe(casan) - 1.45, altoDe(casan) + sube, -1.4],
     mide,
     material: 'oro',
     aparte: [0, 1.6, 0],
     turno: 0.4,
   }));
 
-const SUELO_DE_DELANTE = 7.4;
+const SUELO_DE_DELANTE = 5.9;
 
 function sitioDeLaLetra(donde: DondeEsta): V3 {
   if (donde === 'por-llegar') return [xDe(8), 0, SUELO_DE_DELANTE];
-  if (donde === 'perdida') return [xDe(0), 0, SUELO_DE_DELANTE + 4];
-  return [xDe(donde) + 0.85, altoDe(donde), -1.3];
+  if (donde === 'perdida') return [xDe(0), 0, SUELO_DE_DELANTE + 4.2];
+  return [xDe(donde) + 1.05, altoDe(donde), -1.35];
 }
 
 const letraQueLlega = ({ letra }: Momento, cual: string): Solido => ({
@@ -131,12 +133,12 @@ const letraQueLlega = ({ letra }: Momento, cual: string): Solido => ({
   pieza: 'letra',
   forma: 'caja',
   en: sitioDeLaLetra(letra),
-  mide: [2.3, 0.9, 3],
+  mide: [2.6, 0.9, 2.2],
   material: 'dato',
   luz: letra === 'perdida' ? 0.15 : 0.85,
   aparte: [0, 2.8, 0],
   turno: 0.2,
-  impresos: [impreso(cual, 2.5, [0, 0], 'claro')],
+  impresos: [impreso(cual, 2.6, [0, 0], 'claro')],
 });
 
 function piezaDelPatron(lugar: number): string {
@@ -154,13 +156,13 @@ const patron = ({ miradas }: Momento): readonly Solido[] =>
       pieza,
       forma: 'caja',
       en: [xDe(lugar), enUso ? 0.7 : 0, SUELO_DE_DELANTE],
-      mide: [ANCHO - 0.25, 0.3, 3.8],
+      mide: [ANCHO - 0.3, 0.3, 3.8],
       material: 'papel',
       tono: pieza === 'patron' ? -0.2 : 0.35,
       ...(enUso ? { luz: 0.6 } : {}),
       aparte: [0, 0, 2.4],
       turno: 0.7,
-      impresos: [impreso(letra, 2.7)],
+      impresos: [impreso(letra, 3.2)],
     };
   });
 
@@ -170,8 +172,8 @@ const subidas = ({ sube }: Momento): readonly Solido[] =>
     id: `subida-${String(desde)}`,
     pieza: 'avanzar',
     forma: 'hilo',
-    en: [xDe(desde) + 0.4, altoDe(desde) + 0.1, 0.55],
-    hasta: [xDe(desde + 1) - 1.3, altoDe(desde + 1) + 0.1, 0.55],
+    en: [xDe(desde) + 1.1, altoDe(desde) + 0.1, 0],
+    hasta: [xDe(desde + 1) - 1.7, altoDe(desde + 1) + 0.1, 0],
     radio: 0.1,
     arco: 0.7,
     material: 'cobre',
@@ -182,13 +184,13 @@ const subidas = ({ sube }: Momento): readonly Solido[] =>
 
 const PIEZA_DE_LA_CAIDA: Readonly<Record<number, string>> = { 3: 'caer/desde-tres', 7: 'caer/desde-siete' };
 
-/** Los arcos por los que se cae. Van por detrás, y cuanto más se pierde, más altos y más atrás. */
+/** Los arcos por los que se cae. Van por detrás, cada uno en su plano para que ninguno corte a otro. */
 const caidas = ({ cae }: Momento): readonly Solido[] =>
   FALLO.flatMap((hasta, desde): readonly Solido[] => {
     if (hasta < 0) return [];
     const pieza = PIEZA_DE_LA_CAIDA[desde] ?? 'caer';
     const pierde = desde - hasta;
-    const z = -1.9 - (pierde % 3) * 0.45;
+    const z = -2.75 - (desde - 1) * 0.3;
     return [
       {
         id: `caida-${String(desde)}`,
@@ -211,7 +213,7 @@ export function montaje({ recorrido, paso }: Estado): Montaje {
   const momento = PASOS[recorrido][paso ?? 1] ?? { casan: 7, letra: 7 };
   return {
     metros: 0.01,
-    pose: { mira: [0, 3.4, 1.4], distancia: 74, grados: -10, altura: 34 },
+    pose: { mira: [0, 3.2, 1.2], distancia: 82, grados: -6, altura: 46 },
     solidos: [
       ...escalera(momento),
       ...patron(momento),

@@ -93,7 +93,10 @@
     grid-area: programa;
   }
 
-  .flotante__programa {
+  .flotante .flotante__programa {
+    /* Más clara que en los demás sitios, porque cae sobre letra gris. */
+    --sombra-del-borde: color-mix(in oklch, var(--tinta) 14%, transparent);
+
     position: relative;
     /* Tres líneas a la vista, y si hay más se corre hasta la que toca. No asoma: el contorno de cada una va por dentro. */
     margin: 0;

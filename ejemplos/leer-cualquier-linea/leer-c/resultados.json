@@ -1,0 +1,46 @@
+{
+  "id": "leer-cualquier-linea/leer-c",
+  "huella": "a6303c408bffcbe0b6a171dc652440276f7330f66c9faf67c605ed503612f236",
+  "huellas": {
+    "manifiesto": "e283c3184eea4a8d6d5f697a654dac4f6b0f6d97b080cd603fbadb84295ab517",
+    "archivos": [
+      {
+        "nombre": "leer.c",
+        "huella": "7a28408a9ace8abdce4f177d9c021b1feb31f148a6d383af7581b84c07dc3a1c"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T17:46:03.683Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "c23",
+      "orden": "gcc -std=c23 -Wall -Wextra leer.c -o leer && ./leer",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "3 10 7 9\n",
+      "errores": "leer.c: In function ‘main’:\nleer.c:20:17: warning: initialization discards ‘const’ qualifier from pointer target type [-Wdiscarded-qualifiers]\n   20 |     int *esta = bsearch(&cual, fijas, 4, sizeof *fijas, compara);\n      |                 ^~~~~~~\n"
+    },
+    {
+      "id": "c23-clang",
+      "orden": "clang -std=c23 -Wall -Wextra leer.c -o leer && ./leer",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "3 10 7 9\n",
+      "errores": "leer.c:20:10: warning: initializing 'int *' with an expression of type 'const void *' discards qualifiers [-Wincompatible-pointer-types-discards-qualifiers]\n   20 |     int *esta = bsearch(&cual, fijas, 4, sizeof *fijas, compara);\n      |          ^      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n1 warning generated.\n"
+    },
+    {
+      "id": "c17",
+      "orden": "gcc -std=c17 -Wall -Wextra leer.c -o leer && ./leer",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "3 10 7 9\n",
+      "errores": ""
+    }
+  ]
+}

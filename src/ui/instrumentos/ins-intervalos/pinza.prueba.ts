@@ -4,9 +4,7 @@ import type { Accion, Estado } from '#dominio/instrumentos/ins-intervalos/motor.
 import { motor } from '#dominio/instrumentos/ins-intervalos/motor.ts';
 import { anclaDe, pinzaDe } from './pinza.ts';
 
-const primera = mesaDeIntervalos.escenarios[0];
-if (primera === undefined) throw new Error('no hay escenas');
-const alEmpezar = motor.iniciar(primera.configuracion);
+const alEmpezar = motor.iniciar(mesaDeIntervalos.escenarios[0].configuracion);
 const tras = (...acciones: readonly Accion[]): Estado =>
   acciones.reduce((estado, accion) => motor.reducir(estado, accion).estado, alEmpezar);
 

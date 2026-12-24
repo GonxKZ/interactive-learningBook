@@ -5,7 +5,7 @@
 import type { EstadoDelPaso } from '#dominio/montaje/contrato.ts';
 import { bandeja, caja, conCamara, flecha, letra, pasosDe, tarjeta } from '#dominio/montaje/formas.ts';
 import type { Mas } from '#dominio/montaje/formas.ts';
-import type { Montaje, Solido, V3 } from '#dominio/montaje/montaje.ts';
+import type { Impreso, Montaje, Solido, V3 } from '#dominio/montaje/montaje.ts';
 
 type Bloque = 'programa' | 'baja' | 'escribe';
 
@@ -36,68 +36,82 @@ const PASOS: Readonly<Record<string, readonly Estado[]>> = {
 export const estadoDelPaso = pasosDe(PASOS) satisfies EstadoDelPaso<Estado>;
 
 const SUELO = 0.4;
-const CUERPO = 0.85;
-const TEXTO_X = -11.4;
-const GRUESO = 0.7;
+const CUERPO = 1.27;
+const TEXTO_X = -11.2;
+const GRUESO = 0.6;
+/** Lo que avanza cada letra, en cuerpos: 0,6 de su tamaño, que es 0,86 del cuerpo. */
+const AVANCE = 0.516;
 
-/** Un bloque del texto, con sus renglones en el margen que deja el de dentro. */
+/** Un renglón que empieza en `x`, como en una página. */
+const renglon = (texto: string, x: number, z: number, cuerpo = CUERPO): Impreso =>
+  letra(texto, cuerpo, [x + (texto.length * cuerpo * AVANCE) / 2, z]);
+
+/**
+ * Un bloque del texto: desde qué z hasta cuál, y sus renglones con lo que se meten hacia dentro. Al despiezarlo sube
+ * hacia quien mira, y no le tapa ningún renglón al que tiene debajo.
+ */
+const BLOQUES = {
+  programa: {
+    ancho: 21,
+    z: [-10, 9.2],
+    sube: [0, 0, 0],
+    renglones: [
+      ['procedure baja(n, hazlo);', 0, -8.9],
+      ['procedure nada; ;', 0, 5.95],
+      ['baja(3, nada)', 0, 7.85],
+    ],
+  },
+  baja: {
+    ancho: 19.4,
+    z: [-6.9, 4.1],
+    sube: [0, 1.1, 0.5],
+    renglones: [
+      ['if n = 1 then', 0, -0.6],
+      ['begin hazlo; escribe end', 1.3, 1.15],
+      ['else baja(n - 1, escribe)', 0, 2.9],
+    ],
+  },
+  escribe: {
+    ancho: 17.8,
+    z: [-6.4, -2.55],
+    sube: [0, 1.8, 1.5],
+    renglones: [
+      ['procedure escribe;', 0, -5.4],
+      ['imprime(n);', 1.3, -3.6],
+    ],
+  },
+} as const satisfies Record<
+  Bloque,
+  {
+    readonly ancho: number;
+    readonly z: readonly [number, number];
+    readonly sube: V3;
+    readonly renglones: readonly (readonly [string, number, number])[];
+  }
+>;
+
 function texto({ bloque, impresa = false }: Estado): readonly Solido[] {
-  const uno = (
-    cual: Bloque,
-    nivel: number,
-    z: number,
-    mide: readonly [number, number],
-    renglones: readonly (readonly [string, number])[],
-  ): Solido =>
-    caja(
+  const suyos = (['programa', 'baja', 'escribe'] as const).map((cual, nivel) => {
+    const { ancho, z, sube, renglones } = BLOQUES[cual];
+    const centro = (z[0] + z[1]) / 2;
+    return caja(
       `bloque-${cual}`,
       `bloque-${cual}`,
-      [TEXTO_X, SUELO + nivel * GRUESO, z],
-      [mide[0], GRUESO, mide[1]],
+      [TEXTO_X, SUELO + nivel * GRUESO, centro],
+      [ancho, GRUESO, z[1] - z[0]],
       nivel === 1 ? 'carton' : 'papel',
       {
         luz: bloque === cual || (cual === 'escribe' && impresa) ? 1 : 0,
         tono: nivel === 0 ? -0.1 : 0,
-        aparte: [0, nivel * 2, 0],
+        aparte: sube,
         turno: 1 - nivel / 2,
-        impresos: renglones.map(([suyo, donde]) => letra(suyo, CUERPO, [0, donde])),
+        impresos: renglones.map(([suyo, entra, donde]) =>
+          renglon(suyo, -ancho / 2 + 0.7 + entra, donde - centro),
+        ),
       },
     );
-  const suyos = [
-    uno(
-      'programa',
-      0,
-      0,
-      [17, 15],
-      [
-        ['procedure baja(n, hazlo);', -6.5],
-        ['procedure nada; ;', 5.2],
-        ['baja(3, nada)', 6.5],
-      ],
-    ),
-    uno(
-      'baja',
-      1,
-      -0.7,
-      [15, 10],
-      [
-        ['if n = 1 then', 0.6],
-        ['begin hazlo; escribe end', 2],
-        ['else baja(n - 1, escribe)', 3.4],
-      ],
-    ),
-    uno(
-      'escribe',
-      2,
-      -3.4,
-      [13, 3.4],
-      [
-        ['procedure escribe;', -0.7],
-        ['imprime(n);', 0.7],
-      ],
-    ),
-  ];
-  return [bandeja('mesa-del-texto', 'texto', suyos.slice(0, 1), { margen: 0.6, grosor: SUELO }), ...suyos];
+  });
+  return [bandeja('mesa-del-texto', 'texto', suyos.slice(0, 1), { margen: 0.5, grosor: SUELO }), ...suyos];
 }
 
 const MARCOS = [
@@ -107,12 +121,12 @@ const MARCOS = [
   { pieza: 'marco-1', nombre: 'baja', n: '1', hazlo: 'escribe' },
   { pieza: 'marco-escribe', nombre: 'escribe' },
 ] as const;
-const PILA_X = 9.4;
-const ANCHO = 17.6;
+const PILA_X = 11.6;
+const ANCHO = 21.2;
 const ALTO = 1.1;
 /** Lo que asoma de cada marco por delante del que tiene encima. */
-const ASOMA = 2.8;
-const FONDO = -7.4;
+const ASOMA = 3.3;
+const FONDO = -8.7;
 /** El centro de lo que asoma del marco `i`, contando desde abajo, y a esa altura. */
 const asoma = (i: number, x: number): V3 => [
   PILA_X + x,
@@ -137,7 +151,7 @@ function pila(estado: Estado): readonly Solido[] {
         {
           ...encima(i),
           luz: (recien && i === vivas - 1) || (suyos && deBaja) ? 0.8 : 0,
-          impresos: [letra(marco.nombre, 1, [-6.1, (fondo - ASOMA) / 2])],
+          impresos: [renglon(marco.nombre, -ANCHO / 2 + 0.7, (fondo - ASOMA) / 2)],
         },
       ),
       ...(deBaja
@@ -145,40 +159,47 @@ function pila(estado: Estado): readonly Solido[] {
             tarjeta(
               `${marco.pieza}/n`,
               marco.pieza,
-              asoma(i, -1.4),
-              { renglones: [`n  ${marco.n}`], cuerpo: 1.15, ancho: 4, fondo: 1.9, grosor: 0.35 },
+              asoma(i, -2.05),
+              { renglones: [`n ${marco.n}`], cuerpo: 1.25, ancho: 3.8, fondo: 2.3, grosor: 0.4 },
               { ...encima(i), luz: nLuce ? (impresa === true ? 1 : 0.6) : 0 },
             ),
-            tarjeta(
-              `${marco.pieza}/hazlo`,
-              marco.pieza,
-              asoma(i, 4.1),
-              { renglones: [`hazlo  ${marco.hazlo}`], cuerpo: 0.75, ancho: 6.6, fondo: 1.7, grosor: 0.35 },
-              encima(i),
-            ),
+            caja(`${marco.pieza}/hazlo`, marco.pieza, asoma(i, 5.15), [10.4, 0.4, 2.3], 'papel', {
+              ...encima(i),
+              impresos: [letra(`hazlo ${marco.hazlo}`, 1.22)],
+            }),
           ]
         : []),
     ];
   });
   const enlaces = vivas < 5 ? [] : [...enlace('acceso', acceso, sigue), ...enlace('control', control, sigue)];
   return [
-    caja('suelo-de-la-pila', 'pila', [PILA_X, 0, -0.4], [ANCHO + 1.2, SUELO, 15.2], 'carton', { tono: -0.2 }),
+    caja(
+      'suelo-de-la-pila',
+      'pila',
+      [PILA_X, 0, FONDO + (MARCOS.length * ASOMA) / 2],
+      [ANCHO + 1, SUELO, MARCOS.length * ASOMA + 1],
+      'carton',
+      { tono: -0.2 },
+    ),
     ...marcos,
     ...enlaces,
     ...(suyos ? deCadaBloque() : []),
   ];
 }
 
-/** El de acceso acaba en la `n` del marco en el que se creó `escribe`; el de control, en el marco de quien ha llamado. */
+/**
+ * El de acceso acaba en el canto de la `n` del marco en el que se creó `escribe`, y baja por el pasillo que queda entre
+ * los nombres y las variables. El de control acaba en el marco de quien ha llamado.
+ */
 const ENLACES = {
-  acceso: { x: -1.4, marco: 2, llega: -1.4, hondo: -1.1 },
-  control: { x: 4.6, marco: 3, llega: 8.1, hondo: 0 },
+  acceso: { x: -1.25, sale: -3, marco: 2, llega: -3.9, alto: 0.4 },
+  control: { x: 6.3, sale: 2.85, marco: 3, llega: 10.2, alto: 0 },
 } as const;
 
 function enlace(cual: keyof typeof ENLACES, tendido: boolean, sigue: Estado['sigue']): readonly Solido[] {
-  const { x, marco, llega, hondo } = ENLACES[cual];
+  const { x, sale, marco, llega, alto } = ENLACES[cual];
   const pieza = `enlace-de-${cual}`;
-  const mas: Mas = { aparte: [0, 4.4, 0], turno: 0 };
+  const mas: Mas = { aparte: [0, 4.4, 0], turno: 0, luz: sigue === cual ? 1 : 0 };
   const en = asoma(4, x);
   const [hastaX, hastaY, hastaZ] = asoma(marco, llega);
   return [
@@ -186,16 +207,16 @@ function enlace(cual: keyof typeof ENLACES, tendido: boolean, sigue: Estado['sig
       pieza,
       pieza,
       en,
-      { renglones: [cual], cuerpo: 0.95, ancho: 5.4, fondo: 1.9, grosor: 0.35, material: 'cobre' },
-      { ...mas, luz: sigue === cual ? 1 : 0 },
+      { renglones: [cual], cuerpo: 1.22, ancho: 6.2, fondo: 2.3, grosor: 0.4, material: 'cobre' },
+      mas,
     ),
     ...flecha(
       `hilo-${cual}`,
       pieza,
-      [en[0] + (cual === 'control' ? 2.4 : 0), en[1] + 0.35, en[2] + 0.8],
-      [hastaX, hastaY + (cual === 'acceso' ? 0.35 : 0), hastaZ + hondo],
-      { tendida: tendido, arco: 1.1, radio: 0.1 },
-      { ...mas, luz: sigue === cual ? 1 : 0 },
+      [en[0] + sale, en[1] + 0.35, en[2] + 1],
+      [hastaX, hastaY + alto, hastaZ],
+      { tendida: tendido, arco: 0.9, radio: 0.1 },
+      mas,
     ),
   ];
 }
@@ -206,13 +227,13 @@ const deCadaBloque = (): readonly Solido[] =>
     flecha(
       `de-baja-${String(i)}`,
       null,
-      [TEXTO_X + 7.2, SUELO + 2 * GRUESO, 1 - i * 0.9],
-      asoma(i, -ANCHO / 2 + 0.4),
+      [TEXTO_X + 9.4, SUELO + 2 * GRUESO, 2.4 - i * 1.3],
+      asoma(i, -ANCHO / 2 + 0.35),
       { arco: 1.4, radio: 0.09 },
     ),
   );
 
-const POSE = conCamara([...texto(REPOSO), ...pila(REPOSO)], { grados: -8, altura: 50 }).pose;
+const POSE = conCamara([...texto(REPOSO), ...pila(REPOSO)], { grados: -6, altura: 53 }).pose;
 
 export const montaje = (estado: Estado): Montaje => ({
   metros: 1e-2,

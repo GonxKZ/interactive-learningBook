@@ -134,6 +134,10 @@ Cada conflicto dice quién tendría que ir delante. Si la 1 escribe la cuenta de
 
 <Salida ejemplo="transacciones/intercalar" paso="grafo-bien" />
 
+Y así van saliendo, paso a paso:
+
+<Instrumento id="ins-grafo-de-dependencias" escena="por-su-orden" />
+
 Las seis flechas dicen lo mismo, la 1 delante. Se han mezclado y es como si la 1 hubiera ido entera antes que la 2. En esta otra, la 2 adelanta a la 1 en la segunda cuenta:
 
 <Salida ejemplo="transacciones/intercalar" paso="grafo-mal" />
@@ -345,6 +349,10 @@ Vuelve a la tabla de las anomalías y mira la columna SI. Las seis primeras fila
 
 La séptima es la de los médicos. Los dos leen las mismas dos filas y cada uno escribe una distinta, de modo que la regla de la primera que confirma compara lo que han escrito, no encuentra nada en común y deja pasar a los dos. Lo que uno había leído lo ha cambiado el otro, y eso no lo mira nadie. Se llama <Define id="sesgo-de-escritura">sesgo de escritura</Define> (*write skew*), y en el artículo de 1995 es la anomalía A5B, junto a la A5A, que es el sesgo de lectura <F id="16_pap_1995_berenson_bernstein_gray_critique_ansi_sql_isolation" en="§4.2, pp. 9-10" />. Su ejemplo es de un banco en el que un matrimonio tiene dos cuentas y la suma no puede bajar de cero.
 
+Prueba a mezclarlos de otra manera. ¿Consigues que quede alguien de guardia?
+
+<Instrumento id="ins-medicos-de-guardia" escena="solo-la-foto" />
+
 En 68 de las 70 mezclas acaban los dos librando. Las otras dos son las que van en serie. La foto, que protege de todo lo demás, aquí garantiza el desastre, porque hace que ninguno vea lo que está haciendo el otro.
 
 La última fila es más escurridiza. Una persona no puede tener más de ocho horas de tareas. Dos compañeros le apuntan una hora a la vez:
@@ -377,7 +385,7 @@ Para saber quién ha leído qué, PostgreSQL pone en cada lectura un cerrojo que
 
 <Salida ejemplo="transacciones/aislamiento" paso="guardia-ssi" />
 
-La segunda flecha aparece cuando Bruno escribe, y ahí se acaba. Con el instrumento puedes hacer de los dos médicos, elegir en qué orden se mezclan y ver aparecer las flechas:
+La segunda flecha aparece cuando Bruno escribe, y ahí se acaba. Aquí están otra vez los dos, ahora con las flechas vigiladas. Elige en qué orden se mezclan y mira cuándo sale cada una:
 
 <Instrumento id="ins-medicos-de-guardia" />
 
@@ -486,6 +494,32 @@ Los conflictos son `r2(A) w1(A)`, que da una flecha de la 2 a la 1, y `r1(B) w2(
 Basta con llevar `w1(A)` delante de `r2(A)`. La historia queda `r1(A) r1(B) r2(B) w1(A) r2(A) w2(B)` y las dos flechas van de la 1 a la 2. Eso dice el grafo. En la aplicación pasa algo más, porque ahora la 2 lee que Alba está libre y ya no hace `w2(B)`. El grafo trata los pasos como si vinieran dados y no sabe por qué se da cada uno.
 
 El error más corriente es poner flechas entre lecturas, o fijarse en que las dos escriben en filas distintas y concluir que no hay conflicto. Es justo lo que hace el aislamiento por instantánea.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="quien-cae" titulo="A quién le toca" tipo="instrumento">
+
+Con las flechas vigiladas, busca un orden en el que caiga Alba y otro en el que no caiga ninguno de los dos. Después elige en los ajustes «Solo hace la foto», repite los dos órdenes y mira quién queda de guardia.
+
+<Instrumento id="ins-medicos-de-guardia" escena="libre" />
+
+<Pista>
+
+Fíjate en qué paso sale la segunda flecha y en quién lo ha dado.
+
+</Pista>
+
+<Solucion>
+
+Cae siempre quien escribe el segundo, porque los dos han leído ya las dos filas y con esa escritura sale la segunda flecha. Para que sea Alba, Bruno tiene que poner «libre» antes que ella, y ella tiene que haber empezado antes de que él confirme.
+
+Para que no caiga nadie, uno tiene que confirmar antes de que el otro lea nada. La foto del segundo ya es la nueva, ve que su compañero libra y no escribe. Solo pasa si van en serie, uno entero detrás del otro.
+
+Si nadie vigila, con el primer orden libran los dos y la guardia se queda vacía. Con el segundo queda uno, igual que antes, porque ahí no había nada que vigilar.
+
+Lo más fácil de confundir es escribir y confirmar. Aunque Alba escriba la primera, Bruno no lo ve. Hasta que ella no confirme, su cambio solo está en su transacción, y si él ya tenía su foto no lo verá ni entonces.
 
 </Solucion>
 

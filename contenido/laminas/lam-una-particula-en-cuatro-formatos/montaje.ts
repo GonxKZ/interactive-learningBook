@@ -26,7 +26,7 @@ export const estadoDelPaso = pasosDe({
   'edad-en-protobuf': [
     mirando('proto/anteriores'),
     mirando('proto/anteriores', 'proto/etiqueta'),
-    encontrada('proto', 'proto/etiqueta'),
+    encontrada('proto', 'proto/anteriores', 'proto/etiqueta'),
   ],
   'edad-en-flatbuffers': [
     mirando('flat/raiz'),

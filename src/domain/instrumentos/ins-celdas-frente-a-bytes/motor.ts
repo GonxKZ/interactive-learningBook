@@ -1,7 +1,7 @@
 /** Sumarle 1 a un puntero y leer lo que señala, en un lenguaje de celdas y en uno de bytes con tipos. */
 import type { IdPieza } from '#dominio/compartido/identificadores.ts';
 import { haCambiado } from '#dominio/laboratorios/nucleo/motor.ts';
-import type { Motor, PiezaViva, Transicion } from '#dominio/laboratorios/nucleo/motor.ts';
+import type { Motor, PiezaViva, RelacionViva, Transicion } from '#dominio/laboratorios/nucleo/motor.ts';
 import { BYTES, MODOS, esDeB, leidoEn, letraDe, numeroEn } from './memoria.ts';
 import type { Manera, Operacion } from './memoria.ts';
 
@@ -90,6 +90,10 @@ export const byteDe = ({ manera, puntero, letra }: Estado): number =>
 
 const SUELTA = { padre: null, partes: [], relaciones: [] };
 
+/** A un byte de la memoria. Detrás del último no hay nada a lo que apuntar. */
+const apuntaA = (byte: number | null, explicacion: string): readonly RelacionViva[] =>
+  byte === null || byte >= BYTES.length ? [] : [{ tipo: 'apunta', hacia: `memoria/${byte}`, explicacion }];
+
 const QUE_HACE: Readonly<Record<Operacion, string>> = {
   reparte: 'mirar en qué celda está la letra',
   escala: 'pasar de celda a byte',
@@ -133,17 +137,34 @@ function examinar(estado: Estado, id: string): PiezaViva | null {
         explicacion: deB
           ? `\`${modo.declaracion}\` Guarda el número de una celda. Nadie sabe que es un puntero, y la declaración no lo dice.`
           : `\`${modo.declaracion}\` Guarda el número de un byte, y su declaración dice qué hay allí.`,
-        relaciones: [{ tipo: 'apunta', hacia: 'memoria', explicacion: `Al byte ${byteDe(estado)}.` }],
+        relaciones: [
+          ...apuntaA(byteDe(estado), `Al byte ${byteDe(estado)}.`),
+          deB
+            ? {
+                tipo: 'transforma',
+                hacia: 'direccion',
+                explicacion: 'Hay que multiplicarlo por 2 cada vez que se va a leer.',
+              }
+            : { tipo: 'equivale', hacia: 'direccion', explicacion: 'Es el mismo número.' },
+        ],
       };
     case 'tipo':
       return {
         ...SUELTA,
         id,
         nombre: 'Lo que suma sumar 1',
-        valor: deB ? '1 celda' : `${modo.salto} ${modo.salto === 1 ? 'byte' : 'bytes'}`,
-        explicacion: deB
-          ? 'La suma es la de cualquier número. Como las celdas se cuentan de una en una, la siguiente es la buena.'
-          : 'El compilador mira el tipo y multiplica el 1 por lo que mide un elemento, antes de que el programa se ejecute.',
+        valor:
+          manera === 'b-letra'
+            ? '1 letra'
+            : deB
+              ? '1 celda'
+              : `${modo.salto} ${modo.salto === 1 ? 'byte' : 'bytes'}`,
+        explicacion:
+          manera === 'b-letra'
+            ? 'El 1 se le suma a `i`, que cuenta letras. `p` no se mueve de la celda en la que empieza el nombre.'
+            : deB
+              ? 'La suma es la de cualquier número. Como las celdas se cuentan de una en una, la siguiente es la buena.'
+              : 'El compilador mira el tipo y multiplica el 1 por lo que mide un elemento, antes de que el programa se ejecute.',
         relaciones: [{ tipo: 'controla', hacia: 'puntero', explicacion: 'Decide a dónde va.' }],
       };
     case 'direccion':
@@ -155,6 +176,7 @@ function examinar(estado: Estado, id: string): PiezaViva | null {
         explicacion: deB
           ? 'La máquina cuenta en bytes. En cada acceso hay que multiplicar por 2 el número de la celda.'
           : 'Es lo mismo que guarda el puntero. No hay nada que calcular.',
+        relaciones: apuntaA(direccion, 'Es el primer byte de lo que se lee.'),
       };
     case 'leido':
       return {

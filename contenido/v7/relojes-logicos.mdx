@@ -113,7 +113,7 @@ En <C id="ocurre-antes">el capítulo de los modelos de memoria</C> está la mism
 
 <Codigo ejemplo="relojes-logicos/sucesos" archivo="relojes.py" region="antes" />
 
-La pregunta de Ana ocurre antes que el agradecimiento de Caro, aunque no haya ningún mensaje del norte al este. Se llega pasando por el sur. En un dibujo con una línea para cada máquina y una flecha para cada mensaje, un suceso ocurre antes que otro si se puede ir del primero al segundo sin volver nunca atrás en el tiempo:
+La pregunta de Ana ocurre antes que el agradecimiento de Caro, aunque no haya ningún mensaje del norte al este. Se llega pasando por el sur. En un dibujo con un hilo para lo que hace cada máquina y otro para cada mensaje, un suceso ocurre antes que otro si se puede ir del primero al segundo siguiendo los hilos, sin bajar nunca:
 
 <Lamina id="lam-diagrama-espacio-tiempo" />
 
@@ -265,11 +265,11 @@ Cuatro envíos, y ninguno se pierde. Hemos recorrido todas las maneras de mezcla
   </Respuesta>
 </Predice>
 
-Vuelve al dibujo de las líneas y las flechas. Preguntar a todas es trazar una raya que cruza cada línea en un punto. Mattern la llama corte, y dice que es una línea en zigzag que separa el dibujo en dos partes, el pasado y el futuro <F id="16_pap_1989_mattern_virtual_time_global_states_vector_clocks" en="§3, p. 3" />. Las flechas que la cruzan del pasado al futuro son mensajes que iban de camino. Una que la cruce del futuro al pasado es dinero que ha llegado antes de salir.
+Vuelve al dibujo de los hilos. Preguntar a todas es trazar una raya que corta el de cada máquina en un punto. Mattern la llama corte, y dice que es una línea en zigzag que separa el dibujo en dos partes, el pasado y el futuro <F id="16_pap_1989_mattern_virtual_time_global_states_vector_clocks" en="§3, p. 3" />. Los mensajes que la cruzan del pasado al futuro iban de camino. Uno que la cruce del futuro al pasado es dinero que ha llegado antes de salir.
 
-Un <Define id="corte-consistente">corte consistente</Define> no tiene ninguna de esas. Si dentro hay un suceso, está también todo lo que ocurre antes <F id="16_pap_1989_mattern_virtual_time_global_states_vector_clocks" en="definición 3, p. 4" />. Hay una manera bonita de verlo. Imagina que las líneas del dibujo son de goma. Si el corte es consistente puedes estirarlas hasta que la raya quede recta sin que ninguna flecha vaya hacia atrás. Podría haber sido una foto hecha en un instante <F id="16_pap_1989_mattern_virtual_time_global_states_vector_clocks" en="teorema 4, p. 5" />.
+Un <Define id="corte-consistente">corte consistente</Define> no tiene ninguno de esos. Si dentro hay un suceso, está también todo lo que ocurre antes <F id="16_pap_1989_mattern_virtual_time_global_states_vector_clocks" en="definición 3, p. 4" />. Hay una manera bonita de verlo. Imagina que los hilos de las máquinas son de goma. Si el corte es consistente puedes estirarlos hasta que la raya quede recta sin que ningún mensaje vaya hacia atrás. Podría haber sido una foto hecha en un instante <F id="16_pap_1989_mattern_virtual_time_global_states_vector_clocks" en="teorema 4, p. 5" />.
 
-Con eso no basta para el banco. Hay que contar también las flechas que cruzan la raya en la buena dirección.
+Con eso no basta para el banco. Hay que contar también los mensajes que cruzan la raya en la buena dirección.
 
 ## Los marcadores de Chandy y Lamport
 

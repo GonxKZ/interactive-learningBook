@@ -9,6 +9,8 @@ pnpm contenido:comprobar v2                       # un volumen
 pnpm contenido:comprobar                          # el libro entero
 ```
 
+Guarda en `.cache/contenido` lo que ha leído de cada capítulo, y la próxima vez solo vuelve a leer los que han cambiado. Borrar esa carpeta no pierde nada. Si tienes varias copias del proyecto a la vez, pueden compartirla: dile cuál es en `ESTRATOS_CACHE`.
+
 ## Qué te dice
 
 Divide lo que encuentra en cuatro partes, según quién tiene que hacer algo.

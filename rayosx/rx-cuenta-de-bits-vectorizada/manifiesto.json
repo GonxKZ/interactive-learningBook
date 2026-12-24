@@ -1,0 +1,72 @@
+{
+  "id": "rx-cuenta-de-bits-vectorizada",
+  "titulo": "Contar los unos de un array",
+  "archivo": "unos.cpp",
+  "capas": [
+    {
+      "id": "de-una-en-una",
+      "genera": "ensamblador",
+      "compilador": "gcc",
+      "opciones": "-std=c++23 -O2 -march=x86-64-v3 -fcf-protection=none -masm=intel"
+    },
+    {
+      "id": "con-tablas",
+      "genera": "ensamblador",
+      "compilador": "clang",
+      "opciones": "-std=c++23 -O2 -march=x86-64-v3 -fno-unroll-loops -masm=intel"
+    },
+    {
+      "id": "con-vpopcntq",
+      "genera": "ensamblador",
+      "compilador": "gcc",
+      "opciones": "-std=c++23 -O2 -march=x86-64-v4 -mavx512vpopcntdq -fcf-protection=none -masm=intel"
+    }
+  ],
+  "notas": [
+    {
+      "capa": "fuente",
+      "contiene": "std::popcount(v[i])",
+      "texto": "Da los unos de una palabra. Sumarlos es una reducción con enteros, y el compilador la puede repartir entre los carriles que quiera."
+    },
+    {
+      "capa": "de-una-en-una",
+      "contiene": "popcnt\trdx",
+      "texto": "Una instrucción por palabra. Cada suma necesita la anterior, así que no puede pasar de una palabra por ciclo."
+    },
+    {
+      "capa": "con-tablas",
+      "contiene": "vpshufb\tymm5",
+      "texto": "Busca en una tabla de dieciséis cuántos unos tiene el medio byte de abajo. Son 32 búsquedas a la vez."
+    },
+    {
+      "capa": "con-tablas",
+      "contiene": "vpsrlw",
+      "texto": "Baja el medio byte de arriba, que se busca en la misma tabla."
+    },
+    {
+      "capa": "con-tablas",
+      "contiene": "vpsadbw",
+      "texto": "Suma los ocho bytes de cada palabra de 64 bits. Es una instrucción para sumar diferencias, y aquí se resta cero."
+    },
+    {
+      "capa": "con-tablas",
+      "contiene": "popcnt\trsi",
+      "texto": "Las palabras que no llenan un registro, de una en una."
+    },
+    {
+      "capa": "con-vpopcntq",
+      "contiene": "vpopcntq",
+      "texto": "Cuenta los unos de ocho palabras. Todo lo que hacía Clang con las tablas cabe en esta instrucción."
+    },
+    {
+      "capa": "con-vpopcntq",
+      "contiene": "vpaddq\tzmm0",
+      "texto": "Hay un registro con ocho totales. En la versión escrita a mano hay dos."
+    },
+    {
+      "capa": "con-vpopcntq",
+      "contiene": "vextracti64x4",
+      "texto": "Se ha acabado el bucle y los ocho totales se juntan por mitades."
+    }
+  ]
+}

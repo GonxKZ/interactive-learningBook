@@ -90,7 +90,7 @@ particula: Partícula 7 = `(10, 1.5)`
   [vy: -3.0]
   [edad: 0]
 instruccion: La instrucción que toca = `FIJA 4`
-  Su operando se refiere a `vy`. Sale de la línea 6 del programa.
+  El 4 es el lugar de `vy` entre los campos de la estructura. Sale de la línea 6 del programa.
   [empieza en el byte: 55]
   [ocupa: 3 B]
 marco-0: Marco 1 = `suelo`
@@ -100,16 +100,16 @@ marco-0: Marco 1 = `suelo`
   apunta -> instruccion: Es la que va a ejecutar ahora.
     hueco-0: La función que se ejecuta, en el lugar 0 = `fn suelo`
       Quien llama deja aquí la función, debajo de los argumentos. Al volver, el resultado ocupa su sitio.
-    hueco-1: Variable `p`, en el lugar 1 = `Particula { 7, 10.0, 1.5, 2.0, -3.0, 0 }`
-      Se quedó en la pila al declararla. Su sitio no cambia mientras dure su bloque.
+    hueco-1: Parámetro `p`, en el lugar 1 = `Particula { 7, 10.0, 1.5, 2.0, -3.0, 0 }`
+      Quien llama dejó aquí el argumento. Para la función es una variable más.
       [id: `7`]
       [x: `10.0`]
       [y: `1.5`]
       [vx: `2.0`]
       [vy: `-3.0`]
       [edad: `0`]
-    hueco-2: Variable `dt`, en el lugar 2 = `0.1`
-      Se quedó en la pila al declararla. Su sitio no cambia mientras dure su bloque.
+    hueco-2: Parámetro `dt`, en el lugar 2 = `0.1`
+      Quien llama dejó aquí el argumento. Para la función es una variable más.
     hueco-3: Variable `g`, en el lugar 3 = `Golpe { 2.7, 1 }`
       Se quedó en la pila al declararla. Su sitio no cambia mientras dure su bloque.
       [vy: `2.7`]

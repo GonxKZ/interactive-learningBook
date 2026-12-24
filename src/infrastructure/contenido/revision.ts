@@ -396,7 +396,15 @@ function anadidasSinCitar(
   });
 }
 
-export function revisarContenido(lectura: Lectura, { recursos }: Pick<Biblioteca, 'recursos'>): Revision {
+/**
+ * `elegidos` son los capítulos que interesan, o `null` si son todos. De los demás no se busca qué términos nombran sin
+ * enlazar: es un consejo para quien los escribe, y buscarlo en todo el libro es media revisión.
+ */
+export function revisarContenido(
+  lectura: Lectura,
+  { recursos }: Pick<Biblioteca, 'recursos'>,
+  { elegidos = null }: { readonly elegidos?: ReadonlySet<string> | null } = {},
+): Revision {
   const { contenido, capitulos, defectos, planes, registro } = lectura;
   const capituloDe = crearRepartidor(lectura);
   const originales = new Map<Elemento, Elemento>(
@@ -411,7 +419,11 @@ export function revisarContenido(lectura: Lectura, { recursos }: Pick<Biblioteca
   const buscar = crearVocabulario(
     capitulosDe(contenido.plan).flatMap(({ terminos }) => terminos.map((id) => nombresDe(id, contenido))),
   );
-  const textos = legibles.map((capitulo) => ({ capitulo, ...situarTexto(capitulo, original, buscar) }));
+  const interesa = (id: IdCapitulo): boolean => elegidos?.has(id) ?? true;
+  const textos = legibles.map((capitulo) => ({
+    capitulo,
+    ...situarTexto(capitulo, original, interesa(capitulo.id) ? buscar : undefined),
+  }));
   const leida = revisarLectura(
     contenido.plan,
     textos.map(({ texto }) => texto),

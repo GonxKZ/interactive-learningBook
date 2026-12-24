@@ -1,0 +1,1 @@
+function doble<T>(x: T): number { return LO_QUE_PIDE; }

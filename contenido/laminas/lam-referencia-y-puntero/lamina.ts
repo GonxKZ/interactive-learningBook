@@ -64,7 +64,7 @@ const lamina: Lamina = {
     {
       id: 'memoria',
       padre: null,
-      nombre: 'En la memoria',
+      nombre: 'En la máquina',
       categoria: 'implementacion',
       queEs: 'Lo que hay cuando el programa está en marcha.',
       porQue: 'Aquí casi no se distinguen.',

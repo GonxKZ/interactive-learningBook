@@ -1,5 +1,5 @@
 /**
- * Dos pisos. Arriba, en el programa, tres papeles con su línea de código. Abajo, en la memoria, solo dos cosas: el entero y
+ * Dos pisos. Arriba, en el programa, tres papeles con su línea de código. Abajo, en la máquina, solo dos cosas: el entero y
  * el puntero. Los hilos de `nota` y de `r` acaban en la misma caja, y debajo de `r` el suelo está vacío, porque una
  * referencia así no ocupa sitio. El de `p` va a una caja suya, y de ahí sale otro hasta la dirección del entero.
  *
@@ -62,7 +62,7 @@ const PISOS: readonly Solido[] = [
   }),
   caja('suelo/rotulo', 'memoria', [X.r, SUELO, 0.4], [12, 0.05, 2.2], 'carton', {
     tono: -0.35,
-    impresos: [letra('en la memoria', 1.6, [0, 0], { letra: 'interfaz' })],
+    impresos: [letra('en la máquina', 1.6, [0, 0], { letra: 'interfaz' })],
   }),
   caja(
     'estante',

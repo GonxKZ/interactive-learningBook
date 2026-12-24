@@ -73,10 +73,7 @@ function Vista({ estado, pieza }: Props) {
   const { tesela, hechas, traidas } = estado;
   return (
     <div className="cid banco__desliza">
-      <p className="cid-como">
-        <span>{conMayuscula(comoSeParte(tesela))}</span>
-        <span>{`${numeroEscrito(hechas)} de ${numeroEscrito(MULTIPLICACIONES)}`}</span>
-      </p>
+      <p className="cid-como">{conMayuscula(comoSeParte(tesela))}</p>
       <div className="cid-producto">
         {MATRICES.map((matriz) => (
           <LaMatriz key={matriz} matriz={matriz} estado={estado} pieza={pieza} />
@@ -84,7 +81,10 @@ function Vista({ estado, pieza }: Props) {
       </div>
       <Cache estado={estado} pieza={pieza} />
       <div className="cid-cuenta" {...pieza('cuenta')}>
-        líneas traídas <b data-valor>{numeroEscrito(total(traidas))}</b>
+        <span>
+          <b data-valor>{numeroEscrito(total(traidas))}</b> líneas traídas
+        </span>
+        <span>{`${numeroEscrito(hechas)} de ${numeroEscrito(MULTIPLICACIONES)} multiplicaciones`}</span>
       </div>
     </div>
   );

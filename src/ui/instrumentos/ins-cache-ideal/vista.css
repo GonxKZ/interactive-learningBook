@@ -28,16 +28,8 @@
   }
 
   .cid-como {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: 0 var(--e2);
     margin: 0;
     max-inline-size: none;
-  }
-
-  .cid-como > :last-child {
-    color: var(--tinta-secundaria);
   }
 
   /* — Las matrices ——————————————————————————————————————————————————————————— */
@@ -143,8 +135,12 @@
     border-block-start: var(--trazo) solid var(--linea-firme);
   }
 
-  .cid-cuenta > b {
+  .cid-cuenta b {
     font-size: 0.9375rem;
+  }
+
+  .cid-cuenta > :last-child {
+    color: var(--tinta-secundaria);
   }
 
   /* — Según el sitio ————————————————————————————————————————————————————————— */
@@ -152,6 +148,12 @@
   @container vista (inline-size <= 13rem) {
     .cid .cid-huecos {
       grid-template-columns: repeat(8, minmax(0, 1fr));
+    }
+
+    /* Tres renglones, aunque con pocas multiplicaciones sobren. */
+    .cid .cid-cuenta {
+      align-content: start;
+      min-block-size: 3.25rem;
     }
   }
 }

@@ -1,0 +1,38 @@
+{
+  "id": "de-dibujar-a-calcular/nueva",
+  "huella": "6844b3254289e4457e21ef54d3639765051a55324294edb2995e17136b56eec0",
+  "huellas": {
+    "manifiesto": "c7e7db8c850b6999f6264218817a03240c34bad91733a6be37b0ac6736933a13",
+    "archivos": [
+      {
+        "nombre": "grupos.cu",
+        "huella": "422c637928594cc85653d4a07a8bc3a7f3aceb33e7d3505de10546b6e5ace3a7"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T16:00:58.817Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "pasos": [
+    {
+      "id": "esta",
+      "orden": "nvcc -std=c++20 -arch=sm_89 grupos.cu -o grupos",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "grupos.cu(5): error: namespace \"cooperative_groups\" has no member \"this_cluster\"\n      auto grupo = cooperative_groups::this_cluster();\n                                       ^\n\n1 error detected in the compilation of \"grupos.cu\".\n"
+    },
+    {
+      "id": "hopper",
+      "orden": "nvcc -std=c++20 -arch=sm_90 grupos.cu -o grupos && ./grupos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "al lanzarlo: cudaErrorNoKernelImageForDevice\n",
+      "errores": ""
+    }
+  ]
+}

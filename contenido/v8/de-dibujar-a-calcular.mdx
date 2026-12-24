@@ -1,0 +1,381 @@
+Este programa suma dos listas de un millón de números. Lo hace la GPU, y no hay en él ni un bucle ni una línea de CUDA:
+
+<Codigo ejemplo="de-dibujar-a-calcular/dibujo" archivo="suma.py" region="suma" />
+
+La cuenta está en otro archivo, `suma.frag`:
+
+<Codigo ejemplo="de-dibujar-a-calcular/dibujo" archivo="suma.frag" />
+
+<Salida ejemplo="de-dibujar-a-calcular/dibujo" paso="suma" />
+
+Las listas son imágenes. La suma es un programa que decide de qué color va cada punto. Y para que se ejecute hay que dibujar un rectángulo que lo tape todo. Nadie haría hoy esto para sumar, pero en 2003 no había otra manera de que una tarjeta gráfica calculara algo, y hubo gente que simuló nubes, plegó proteínas y puso precio a opciones de bolsa pintando rectángulos.
+
+Los ordenadores que entrenan las redes neuronales de ahora vienen de ahí. En este capítulo se ve qué había que quitarle a una tarjeta gráfica para que sirviera para lo demás y qué le han ido poniendo después. Al final sabrás leer la ficha de cualquiera.
+
+## Dos millones de puntos iguales
+
+<Desarrolla tema="pixeles-independientes" />
+
+Una pantalla corriente tiene 1920 por 1080 puntos, algo más de dos millones. Si la imagen cambia sesenta veces por segundo, hay que decidir el color de 124 millones de puntos en cada segundo. En realidad son más, porque los objetos se tapan unos a otros y muchos puntos se pintan varias veces.
+
+Para todos se hace casi la misma cuenta, y ninguno necesita saber cómo ha quedado el de al lado. Mark Harris, que en 2005 explicaba cómo calcular con estas tarjetas, veía ahí la causa de lo que vino después. Con un trabajo así, los transistores nuevos se gastan en unidades que calculan y no en cachés <F id="17-2005-harris-mapping-concepts-gpus-gpugems2" en="§31.1.1" />. Es la <C id="latencia-o-caudal">máquina de caudal</C> del capítulo anterior, y se hizo así porque a nadie le importa cuánto tarda un punto, con tal de que estén todos cuando toca enseñar la imagen.
+
+Las primeras tarjetas no se podían programar. Tenían un circuito para cada paso del dibujo, y como mucho se elegía entre unas cuantas opciones. Pero los juegos querían agua, piel y metal, y para cada cosa hacía falta otra cuenta. Hacia 2003, algunos de esos pasos ya ejecutaban un programa escrito por quien hacía el juego <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§1.1.1" />. El que decide el color de cada punto se llama *programa de fragmentos*, y en cuanto pudo hacer una cuenta cualquiera, hubo quien le pidió cuentas que no eran de color.
+
+## Pintar una suma
+
+<Desarrolla tema="calcular-disfrazado-de-dibujo" />
+
+A eso se le llamó <Define id="gpgpu">GPGPU</Define>, *general-purpose GPU*. Había que contar cada problema como si fuera un dibujo. Harris daba las equivalencias <F id="17-2005-harris-mapping-concepts-gpus-gpugems2" en="§31.3" />, y son las del programa del principio:
+
+| Lo que quieres | Con lo que se hace |
+| --- | --- |
+| Una lista de números | Una textura, que es una imagen que se puede consultar |
+| El cuerpo del bucle | El programa de fragmentos |
+| La `i` del bucle | El sitio del punto que se está pintando, `gl_FragCoord` |
+| Ejecutar el bucle | Dibujar un rectángulo que cubra todo |
+| Guardar el resultado | Pintar en otra textura en vez de en la pantalla |
+
+Ese rectángulo son cuatro esquinas. Al dibujarlo, la tarjeta averigua qué puntos caen dentro, que son todos, y ejecuta el programa una vez en cada uno. Los hilos los crea y los reparte ella.
+
+`suma.frag` lee de dos imágenes, y podría leer de cualquier sitio de las dos. Escribir es otra cosa. Este otro programa quiere darle la vuelta a la lista, y para eso intenta pintar cada número en la columna contraria:
+
+<Codigo ejemplo="de-dibujar-a-calcular/dibujo" archivo="a-otro-sitio.frag" />
+
+<Predice id="pintar-en-otro-sitio" pregunta="¿Qué pasa al dibujar con él?" ejemplo="de-dibujar-a-calcular/dibujo" paso="a-otro-sitio">
+  <Opcion>Salen las filas del revés</Opcion>
+  <Opcion>Sale mal, porque dos puntos escriben en el mismo sitio a la vez</Opcion>
+  <Opcion correcta>El programa no compila</Opcion>
+  <Respuesta>
+
+  <Salida ejemplo="de-dibujar-a-calcular/dibujo" paso="a-otro-sitio" />
+
+  </Respuesta>
+</Predice>
+
+Cuando el programa empieza, su punto ya tiene sitio. Puede decidir el color y nada más <F id="17-2005-harris-mapping-concepts-gpus-gpugems2" en="§31.2.1" />. Para un dibujo es lo razonable. En este rectángulo cada punto sale una vez, y nadie pisa a nadie. Cuando hay triángulos que se tapan, varios programas acaban en el mismo punto, y de cuál se queda se encarga la tarjeta, sin que ellos se enteren. Para calcular es un fastidio. No se puede ordenar una lista ni contar cuántas veces sale cada número, al menos de la manera en que lo harías. El programa que coloca las esquinas sí elige dónde va cada una, y por ahí se podía llegar a cualquier sitio, a cambio de dibujar un punto suelto por cada número <F id="17-2005-harris-mapping-concepts-gpus-gpugems2" en="§31.2.1" />.
+
+Había más pegas. NVIDIA las enumeró años más tarde, cuando ya vendía la solución <F id="17-2009-nvidia-fermi-gf100-whitepaper" en="pág. 3" />. Hacía falta saber de gráficos y de cómo era cada tarjeta por dentro. Todo tenía que ser un triángulo, una textura o un color. No se podía leer y escribir en la memoria donde uno quisiera. Y faltaban los números de doble precisión, así que algunos científicos no podían usarlo aunque aprendieran todo lo demás.
+
+(Mi programa hace trampa en una cosa. Está escrito para una tarjeta de ahora, donde las listas pueden ser enormes. En las de 2004 una textura de números no pasaba de 4096 por 4096 <F id="17-2004-buck-brook-for-gpus-siggraph" en="§4.1" />.)
+
+## Quitar el disfraz
+
+<Desarrolla tema="brook-flujos-y-nucleos" />
+
+¿Cómo se suman todos los números de una lista, si cada punto solo puede escribir en su sitio? Con un dibujo más pequeño. Cada punto de la imagen nueva suma cuatro de la anterior:
+
+<Codigo ejemplo="de-dibujar-a-calcular/dibujo" archivo="de-cuatro.frag" />
+
+Y se repite hasta que queda uno:
+
+<Codigo ejemplo="de-dibujar-a-calcular/dibujo" archivo="reduce.py" region="reduce" />
+
+<Salida ejemplo="de-dibujar-a-calcular/dibujo" paso="reduce" />
+
+Funciona, y quien lo lea dentro de un mes no sabrá que era una suma. En <Hito id="ms-2004-brookgpu-gpgpu-birth">2004</Hito>, Ian Buck y otros seis de Stanford presentaron Brook, un C con unas pocas palabras más <F id="17-2004-buck-brook-for-gpus-siggraph" en="resumen" />. Las listas son *flujos*, y la cuenta que se hace con cada elemento es un *kernel*. Si de la lista queda un solo número, es una *reducción*. La suma quedaría más o menos así, y la reducción es la que ponen ellos de ejemplo, con otro nombre <F id="17-2004-buck-brook-for-gpus-siggraph" en="§3" />:
+
+```c
+kernel void suma(float a<>, float b<>, out float c<>) {
+    c = a + b;
+}
+reduce void total(float a<>, reduce float r<>) {
+    r += a;
+}
+```
+
+Ya no hay rectángulos ni colores. Por debajo sí que los había, porque el compilador de Brook escribía los programas de fragmentos, y los flujos seguían siendo texturas <F id="17-2004-buck-brook-for-gpus-siggraph" en="§4" />. Eso le ponía los mismos límites. Tenía una operación para escribir en cualquier sitio, y la hacía la CPU, porque la tarjeta no podía <F id="17-2004-buck-brook-for-gpus-siggraph" en="§3.4" />.
+
+Con cinco programas de prueba llegaron a ir hasta siete veces más deprisa que la CPU. Ya sabes lo que hay que <C id="latencia-o-caudal" a="una-comparación-sin-trampas">preguntarle a una cifra así</C>. Lo que quedó de Brook fue la manera de contarlo. La palabra *kernel*, para una función que se ejecuta una vez por elemento, se sigue usando.
+
+## Un solo procesador para todo
+
+<Desarrolla tema="g80-y-la-arquitectura-unificada" />
+
+Hasta 2006, una tarjeta tenía dos clases de procesadores. Unos movían las esquinas de los triángulos y otros coloreaban puntos. La GeForce 6800 Ultra, por ejemplo, llevaba 16 de los segundos <F id="17-2005-harris-mapping-concepts-gpus-gpugems2" en="§31.2.1" />. En una escena con muchos triángulos pequeños faltaban de los primeros y los otros se quedaban mirando, y con un cielo enorme pasaba al revés.
+
+En noviembre de 2006, NVIDIA sacó la GeForce 8800, con un chip al que llamaba G80. En él todos los procesadores son iguales, y a cada uno se le da lo que haga falta en cada momento, esquinas, puntos o una cuenta cualquiera <F id="17-2009-nvidia-fermi-gf100-whitepaper" en="pág. 4" />. Es una <Define id="arquitectura-unificada">arquitectura unificada</Define>. Como los procesadores ya no eran de nada en concreto, para calcular con ellos dejó de hacer falta un disfraz.
+
+Con el chip venían otras cosas que ya no eran para dibujar. La principal es que un programa puede leer y escribir en la dirección que quiera. Esto le da la vuelta a la lista, que es lo que antes no compilaba:
+
+<Codigo ejemplo="de-dibujar-a-calcular/kernel" archivo="reparte.cu" region="kernel" />
+
+<Salida ejemplo="de-dibujar-a-calcular/kernel" paso="reparte" />
+
+`sale[n - 1 - yo] = a[yo]` es una línea de C. A eso lo llamaron CUDA, y todo lo que hay alrededor de esa línea se explica palabra por palabra en <C id="primer-kernel" />.
+
+También cambió lo que era un hilo. Antes, cada procesador trabajaba con cuatro números a la vez, porque un color son cuatro, y había que ingeniárselas para llenarlos. En la G80 cada hilo lleva los suyos, de uno en uno, y es la máquina la que <C id="simt">junta los hilos en grupos</C>. Y los de un mismo bloque pueden pasarse datos por una <C id="memoria-compartida-de-gpu">memoria que comparten</C> y esperarse unos a otros <F id="17-2009-nvidia-fermi-gf100-whitepaper" en="pág. 4" />. En un dibujo eso no sirve de mucho, porque un punto no espera a otro.
+
+## Lo que pidieron los primeros
+
+<Desarrolla tema="de-tesla-a-fermi" />
+
+Lo que ha pasado desde entonces se entiende mejor si se mira quién se quejaba de qué. En junio de 2008 llegó la GT200, que pasó de 128 a 240 unidades de cálculo y dobló los registros, para que cupieran más hilos. El propio hardware juntaba en un solo viaje las lecturas de hilos vecinos. Y traía la doble precisión que pedían los científicos <F id="17-2009-nvidia-fermi-gf100-whitepaper" en="pág. 4" />.
+
+Para la siguiente, Fermi, NVIDIA publicó la lista de lo que le habían pedido <F id="17-2009-nvidia-fermi-gf100-whitepaper" en="págs. 4 y 5" />. Son seis, y estas cuatro son las quejas de gente que ya no dibujaba:
+
+- Una caché de verdad. La <T id="memoria-compartida-de-bloque" adelanto="una memoria pequeña que tienen a medias los hilos de un bloque">memoria compartida</T> va muy bien si sabes de antemano qué vas a leer, y hay programas que no lo saben. Hasta la GT200, para lo que un kernel lee con un puntero no había ninguna L1 ni ninguna L2 <F id="17-2009-nvidia-fermi-gf100-whitepaper" en="pág. 11" />, y Fermi puso una L1 en cada SM y una L2 para todos.
+- Memoria que corrija errores. En un juego, un bit que cambia solo es un punto de otro color durante un instante. En una radiografía es un resultado equivocado que nadie ve. Fermi fue la primera GPU con <T id="ecc">ECC</T>, unos bits de más con los que se nota si otro ha cambiado y se arregla.
+- Más memoria compartida, porque 16 KB se quedaban cortos.
+- Operaciones atómicas más rápidas, para que muchos hilos puedan sumar en el mismo sitio.
+
+Puso también todas las memorias en un solo espacio de direcciones. Suena a detalle, y sin eso un puntero de C++ tenía que saber de antemano a cuál de las memorias iba a apuntar <F id="17-2009-nvidia-fermi-gf100-whitepaper" en="pág. 12" />.
+
+## Más grande, con más memoria al lado
+
+<Desarrolla tema="kepler-maxwell-pascal" />
+
+En 2012, un programa de Krizhevsky, Sutskever y Hinton ganó por mucho un concurso de reconocer fotos. Era una red neuronal, y la habían entrenado con un millón de imágenes en GPU de NVIDIA <F id="17-2016-nvidia-pascal-gp100-whitepaper" en="pág. 37" />. Lo que hace una red así es, sobre todo, <C id="multiplicar-matrices">multiplicar matrices</C>, la misma cuenta con millones de números y sin que unas partes esperen a otras. Se parece mucho a colorear puntos.
+
+A partir de ahí las GPU tuvieron un cliente nuevo. En la tabla hay tres tarjetas de cálculo de esos años, según la ficha de NVIDIA <F id="17-2016-nvidia-pascal-gp100-whitepaper" en="pág. 11, tabla 1" />:
+
+| | K40, Kepler | M40, Maxwell | P100, Pascal |
+| --- | --- | --- | --- |
+| SM | 15 | 24 | 56 |
+| Unidades de cálculo por SM | 192 | 128 | 64 |
+| Registros por SM | 256 KB | 256 KB | 256 KB |
+| Caché L2 | 1536 KB | 3072 KB | 4096 KB |
+| Cables hasta la memoria | 384 | 384 | 4096 |
+| Miles de millones de cuentas de doble precisión por segundo | 1680 | 210 | 5300 |
+
+Cada SM tiene menos unidades que el anterior y los mismos registros. O sea que a cada unidad le tocan cada vez más, 1,3 KB en Kepler y 4 en Pascal, y con más registros por unidad es más fácil tener <C id="registros-de-gpu">hilos de sobra para tapar una espera</C>. La M40 se quedó casi sin doble precisión, que para dibujar no hace falta.
+
+En la P100 cambió la memoria. Pasó de 384 cables a 4096, y dentro de un rato se verá cómo cabe eso. Trajo también <T id="nvlink" adelanto="una conexión de NVIDIA entre tarjetas">NVLink</T>, una conexión directa entre tarjetas con cinco veces el caudal de PCIe, porque cada vez se ponían más en un mismo ordenador y el cable común se quedaba corto <F id="17-2016-nvidia-pascal-gp100-whitepaper" en="pág. 7" />. Y fue la primera que sabía fallar. Si un hilo pide una página que está en la memoria de la CPU, espera a que se la traigan y sigue <F id="17-2016-nvidia-pascal-gp100-whitepaper" en="pág. 9" />. Es lo que permite que las dos <C id="memoria-unificada">parezcan una sola memoria</C>.
+
+## Circuitos para una sola cuenta
+
+<Desarrolla tema="volta-turing-ampere" />
+
+En las tres generaciones siguientes, NVIDIA empezó a gastar transistores en circuitos que solo saben hacer una cosa.
+
+Volta trajo los <T id="tensor-core" adelanto="un circuito que solo multiplica matrices pequeñas">Tensor Cores</T>, que <C id="tensor-cores">multiplican de una vez dos matrices pequeñas</C>, porque entrenar una red es casi todo eso <F id="17-2017-nvidia-volta-v100-whitepaper" en="pág. 19" />. También le dio a cada hilo su propio contador de programa. Hasta Pascal, los treinta y dos de un grupo compartían uno, y si unos esperaban a que otros del mismo grupo hicieran algo, podían quedarse así para siempre <F id="17-2017-nvidia-volta-v100-whitepaper" en="págs. 31 y 32" />.
+
+Turing volvió a los juegos, con circuitos para el <C id="trazado-de-rayos">trazado de rayos</C>, los RT Cores <F id="17-2018-nvidia-turing-whitepaper" en="pág. 8" />. Fue la primera con memoria GDDR6 <F id="17-2018-nvidia-turing-whitepaper" en="pág. 12" />, la de la tarjeta de este libro.
+
+Ampere se ocupó sobre todo de que esos circuitos no esperasen. Añadió una copia de la <T id="memoria-global" adelanto="la memoria grande de la tarjeta">memoria global</T> a la compartida que se hace por su cuenta, mientras el SM trabaja en otra cosa <F id="17-2020-nvidia-ampere-a100-whitepaper" en="pág. 17" />. Añadió un formato de número más corto, TF32, con el alcance de un `float` y la precisión de uno de 16 bits <F id="17-2020-nvidia-ampere-a100-whitepaper" en="pág. 26" />. Y como hay trabajos que no llenan una entera, se puede partir en siete que no se estorban, que es lo que llaman MIG <F id="17-2020-nvidia-ampere-a100-whitepaper" en="pág. 16" />.
+
+<Lamina id="lam-linea-del-tiempo-de-la-gpu" />
+
+## La de este libro
+
+<Desarrolla tema="ada-la-gpu-de-este-libro" />
+
+Todo lo que se mide en este volumen se mide en una GeForce RTX 4070 de portátil. Es de la generación siguiente, Ada, y se le puede preguntar cómo es:
+
+<Codigo ejemplo="de-dibujar-a-calcular/ficha" archivo="consulta.cu" region="pregunta" />
+
+<Salida ejemplo="de-dibujar-a-calcular/ficha" paso="consulta" />
+
+Cada <T id="sm" adelanto="cada una de las partes iguales de la GPU que ejecutan hilos">SM</T> tiene 128 unidades de cálculo, cuatro Tensor Cores, 256 KB de registros y 128 KB que se reparten la caché L1 y la memoria compartida <F id="17-2022-nvidia-ada-lovelace-whitepaper" en="pág. 8" />. NVIDIA llama a esas unidades <T id="nucleo-cuda" adelanto="una unidad que hace cuentas para un hilo">núcleos CUDA</T>, y 36 por 128 son los 4608 que salen en los anuncios. Un núcleo de la CPU busca sus propias instrucciones. Estos no, así que lo que hay que poner al lado de los ocho núcleos de un Ryzen son los 36 SM.
+
+El libro blanco de Ada describe la grande, la AD102. Si se dividen los 18 432 KB de L1 que tiene entre los 128 de cada SM salen 144 <F id="17-2022-nvidia-ada-lovelace-whitepaper" en="pág. 12" />, cuatro veces los de esta. Lo que se dice de un SM vale para las dos. Lo que se dice del chip entero, no, y conviene mirarlo antes de copiar una cifra. La L2 de la grande son 96 MB y la de esta, 32. En la grande es dieciséis veces la de su antecesora. Con una así, <C id="memoria-global-de-gpu">problemas enteros caben en ella</C> y no llegan a ir a la memoria.
+
+## Las que no tenemos
+
+<Desarrolla tema="hopper-y-blackwell" />
+
+De las dos siguientes solo puedo contar lo que dicen sus documentos, porque aquí no hay ninguna.
+
+Hopper, de 2022, es una GPU para centros de datos. Es la primera con HBM3, y su memoria da más de 3 TB por segundo <F id="17-2022-choquette-hopper-in-depth" en="introducción" />, doce veces lo que da esta. Los hilos se lanzan en bloques, y todos los bloques de un lanzamiento forman una rejilla. En medio añade otro escalón, el grupo de bloques. {/* sin enlazar: bloque de hilos */} Los que van en el mismo grupo se ejecutan a la vez y pueden leer y escribir en la memoria compartida de los otros <F id="17-2022-choquette-hopper-in-depth" en="«Thread block clusters» y «Distributed shared memory»" />. Hasta entonces, lo que un SM quería contarle a otro tenía que dar la vuelta por la memoria global. Tiene también la TMA, una unidad que copia trozos enteros de una matriz con un solo encargo <F id="17-2022-choquette-hopper-in-depth" en="«Asynchronous execution»" />.
+
+Blackwell es de 2024. Un chip no puede ser más grande de lo que cabe en la máquina que lo imprime. Este son dos de ese tamaño máximo, unidos para que se comporten como uno, con 208 000 millones de transistores <F id="17-2024-nvidia-blackwell-brief" en="págs. 6 y 7" />. Sus Tensor Cores trabajan con números de seis bits y hasta de cuatro <F id="17-2025-nvidia-rtx-blackwell-whitepaper" en="pág. 15" />. Con cuatro bits solo hay dieciséis valores posibles, y resulta que a muchas redes les basta. La NVLink de esta generación, la quinta, sirve para unir hasta 576 GPU <F id="17-2024-nvidia-blackwell-brief" en="pág. 8" />.
+
+Si pones todas las generaciones en fila, llama la atención cuántas novedades no son para calcular. Hay cachés, copias que se hacen solas, memorias más anchas y escalones intermedios, y hasta los números más cortos sirven en parte para que quepan más en cada viaje. Yo diría que desde Fermi la mitad del trabajo ha sido que los datos lleguen.
+
+## Estrecha y rápida, o ancha y al lado
+
+<Desarrolla tema="gddr-frente-a-hbm" />
+
+Lo que da una memoria se calcula multiplicando los cables que la unen al procesador por los bits que pasan cada segundo por cada uno, y dividiendo entre ocho, porque se cuenta en bytes. Se puede mejorar cualquiera de los dos números, y hay una clase de memoria para cada uno.
+
+La <Define id="memoria-gddr">GDDR</Define> va en chips sueltos, soldados en la placa alrededor de la GPU. En una placa caben pocos cables, así que se hace que cada uno vaya lo más deprisa posible.
+
+La <Define id="memoria-hbm">HBM</Define> va dentro del mismo paquete que la GPU. Los chips de memoria se ponen unos encima de otros, atravesados por miles de conductores verticales, y la pila y la GPU se apoyan en una lámina de silicio que las une <F id="17-2016-nvidia-pascal-gp100-whitepaper" en="pág. 16" />. En el silicio los cables pueden ser finísimos y caben miles.
+
+<Lamina id="lam-gddr-frente-a-hbm" />
+
+<Comparativa titulo="Cables por velocidad">
+
+| Tarjeta | Memoria | Cables | Miles de millones de bits por segundo en cada uno | GB/s |
+| --- | --- | --- | --- | --- |
+| RTX 4070 de portátil, <Epi c="observacion">según ella misma</Epi> | GDDR6 | 128 | 16 | 256 |
+| RTX 4090 <F id="17-2025-nvidia-rtx-blackwell-whitepaper" en="pág. 47" /> | GDDR6X | 384 | 21 | 1008 |
+| RTX 5090 <F id="17-2025-nvidia-rtx-blackwell-whitepaper" en="pág. 47" /> | GDDR7 | 512 | 28 | 1792 |
+| V100 <F id="17-2020-nvidia-ampere-a100-whitepaper" en="págs. 36 y 37" /> | HBM2 | 4096 | 1,8 | 900 |
+| A100 <F id="17-2020-nvidia-ampere-a100-whitepaper" en="págs. 35 y 36" /> | HBM2 | 5120 | 2,4 | 1555 |
+| MI300X <F id="17-2023-amd-cdna3-mi300-whitepaper" en="págs. 11 y 24" /> | HBM3 | 8192 | 5,2 | 5300 |
+
+</Comparativa>
+
+Los cables de la primera fila los ha dicho el programa de antes. La velocidad sale del reloj de su memoria, que se puede preguntar, y por cada cable pasan dos bits en cada vuelta:
+
+<Salida ejemplo="de-dibujar-a-calcular/ficha" paso="reloj" />
+
+De qué clase es la memoria no lo contesta ninguno de los dos. Es GDDR6 según la página de portátiles de NVIDIA.
+
+Por un cable de la V100 pasan nueve veces menos bits que por uno de este portátil. Cuando se dice que la HBM es más rápida, se está diciendo que es más ancha.
+
+No la llevan todas porque cuesta mucho más. Hay que fabricar las pilas y la lámina que las une, y montarlo todo en un paquete, y la cantidad de memoria queda decidida ahí. Se paga cuando la memoria es lo que manda, y con los modelos de lenguaje manda muchas veces.
+
+<Instrumento id="ins-caudal-de-un-bus-de-memoria" />
+
+Todos esos cables van de la GPU a su memoria. De ahí a la CPU hay otros, muchos menos, y se habla de ellos en <C id="cruzar-el-bus" />.
+
+## Con memoria propia o prestada
+
+<Desarrolla tema="integrada-frente-a-discreta" />
+
+En este portátil hay otra GPU, una Radeon 780M, dentro del mismo chip que la CPU. Esto es lo que sabe Linux de las dos:
+
+<Salida ejemplo="de-dibujar-a-calcular/ficha" paso="las-dos" />
+
+La de AMD es una <Define id="gpu-integrada">GPU integrada</Define>. No tiene memoria suya. Se le apartan 512 MiB de la del ordenador, y puede usar hasta 15 GiB más de la misma. La otra es una <Define id="gpu-discreta">GPU discreta</Define>, con ocho gigas propios, y lo que quiera de la CPU tiene que cruzar un cable.
+
+<Lamina id="lam-integrada-frente-a-discreta" />
+
+Se suele decir que la integrada es la lenta. Cada una pierde en un sitio distinto. La integrada comparte con la CPU una memoria que da <C id="dram">89,6 GB/s como mucho</C>, y para algo que lee sin parar se queda corta. La discreta tiene 256 para ella sola, pero antes los datos han tenido que llegar, a <C id="cruzar-el-bus">13 como mucho</C>. Ya se vio con <C id="latencia-o-caudal">los 64 millones de senos</C> que ese viaje podía costar más que el cálculo. Con una integrada el viaje se puede ahorrar, porque los datos ya están en la memoria que va a leer.
+
+AMD tiene un chip que junta lo mejor de las dos, el MI300A. En el mismo paquete lleva núcleos de CPU, la GPU y 128 GB de HBM3, y todos ven la misma memoria, sin copias <F id="17-2023-amd-cdna3-mi300-whitepaper" en="págs. 3 y 11" />. Es para superordenadores, y la idea es la del portátil barato, con una memoria que da sesenta veces más.
+
+## El número que hay que mirar
+
+<Desarrolla tema="capacidad-de-computo" />
+
+Este programa pide un grupo de bloques, el escalón que añadió Hopper:
+
+<Codigo ejemplo="de-dibujar-a-calcular/nueva" archivo="grupos.cu" />
+
+Compilado para la tarjeta del libro, no hay nada que hacer:
+
+<Salida ejemplo="de-dibujar-a-calcular/nueva" paso="esta" />
+
+<Predice id="compilado-para-otra" pregunta="Compilado para Hopper sí compila. ¿Qué hace en esta tarjeta?" ejemplo="de-dibujar-a-calcular/nueva" paso="hopper">
+  <Opcion>Funciona más despacio, porque el controlador imita lo que falta</Opcion>
+  <Opcion correcta>No ejecuta el kernel, y el programa sigue como si nada</Opcion>
+  <Opcion>Se cae al arrancar</Opcion>
+  <Respuesta>
+
+  <Salida ejemplo="de-dibujar-a-calcular/nueva" paso="hopper" />
+
+  La línea que falta es la que tenía que escribir el kernel. Si el programa no preguntara por el error, no habría ninguna señal de que algo ha ido mal.
+
+  </Respuesta>
+</Predice>
+
+Lo que sabe hacer una tarjeta de NVIDIA se resume en dos cifras, su <Define id="capacidad-de-computo">capacidad de cómputo</Define>. La de esta es la 8.9. Es también la versión de sus SM, y al compilar se escribe sin el punto, `sm_89` <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§1.3.1" />.
+
+<Comparativa titulo="Con qué número llegó cada cosa">
+
+| Capacidad | Arquitectura | Lo que trajo |
+| --- | --- | --- |
+| 6.0 | Pascal | Páginas que se traen solas de la CPU <F id="17-2016-nvidia-pascal-gp100-whitepaper" en="págs. 9 y 16" /> |
+| 7.0 | Volta | Tensor Cores, y un contador de programa en cada hilo <F id="17-2017-nvidia-volta-v100-whitepaper" en="págs. 7 y 23" /> |
+| 8.0 | Ampere | Copias a la memoria compartida que se hacen por su cuenta <F id="17-2020-nvidia-ampere-a100-whitepaper" en="págs. 17 y 43" /> |
+| 9.0 | Hopper | Grupos de bloques y TMA <F id="17-2022-choquette-hopper-in-depth" en="«Compute capability»" /> |
+
+</Comparativa>
+
+El número no dice si es rápida. Tampoco basta para saber qué programa ya compilado se puede ejecutar en ella, porque eso tiene sus reglas, y están en <C id="de-cuda-a-sass" />.
+
+Ya puedes leer una ficha. De la capacidad de cómputo sale qué se le puede pedir. Los SM dicen cuántos hilos caben. Los cables y su velocidad, cuántos bytes por segundo. Los gigas, qué problema cabe entero. Y si es integrada o discreta, si hay que contar el viaje. Las cifras de portada, las de los billones de cuentas por segundo, solo se alcanzan cuando todo lo demás acompaña.
+
+## Las de otras casas
+
+<Desarrolla tema="otras-casas" />
+
+AMD tiene para calcular una arquitectura aparte, CDNA. La tercera versión es la del MI300X, que lleva ocho chips de cálculo y 192 GB de memoria en un paquete, y la del MI300A, que deja seis y pone núcleos de CPU en el sitio de los otros dos <F id="17-2023-amd-cdna3-mi300-whitepaper" en="págs. 3 y 11" />.
+
+Los ejemplos de estos capítulos son de NVIDIA porque es la tarjeta que tengo delante, y en este libro no se cuenta como medido nada que no se haya medido. CUDA es de NVIDIA. Cuánto de lo que se aprende aquí sirve en otras, y con qué lenguajes, es el asunto de <C id="mas-alla-de-cuda" />. Tapar la espera con hilos, llenar la memoria y no mover lo que no hace falta sirve en todas.
+
+Lo que falta es usarla. Ya has visto un kernel, el que le daba la vuelta a la lista, con sus `blockIdx`, sus `threadIdx` y aquel `if`. En el capítulo siguiente se escribe uno desde cero, y se lanza, y se le hace fallar de las maneras que no avisan.
+
+## Ejercicios
+
+<Ejercicio id="trasponer-con-un-dibujo" titulo="Trasponer con un dibujo" tipo="codigo">
+
+Trasponer una matriz es cambiar filas por columnas. Lo normal es escribirlo como «el número de la fila `f` y la columna `c` va a la fila `c` y la columna `f`», y un programa de fragmentos no puede mandar nada a ningún sitio.
+
+1. Escribe `trasponer.frag`, a partir de `suma.frag`, para que lo haga con un solo dibujo.
+2. ¿Se puede hacer el mismo truco para contar cuántos números hay de cada valor?
+
+<Pista>
+
+En vez de pensar a dónde va cada número, piensa de dónde viene el que le toca a cada punto.
+
+</Pista>
+
+<Solucion>
+
+1. Cada punto va a buscar el suyo, y para saber dónde está basta con darle la vuelta a las coordenadas:
+
+<Codigo ejemplo="de-dibujar-a-calcular/ej-trasponer" archivo="trasponer.frag" />
+
+<Salida ejemplo="de-dibujar-a-calcular/ej-trasponer" paso="trasponer" />
+
+2. No de esta manera. Al trasponer se sabe de antemano de dónde viene cada número. Al contar depende de los datos, y el punto que lleva la cuenta de los sietes tendría que mirar la lista entera. Se puede, y es leerla entera una vez por cada valor. Con escrituras en cualquier sitio y sumas atómicas es una línea, y así se hace en <C id="scan-e-histograma" />.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="que-se-puede-dibujar" titulo="Qué se puede dibujar" tipo="lapiz">
+
+Con las reglas de 2003, un punto lee donde quiera y escribe solo en el suyo. Di cuáles de estas cuentas salen en un dibujo y cuáles en varios.
+
+1. Difuminar una foto, haciendo la media de cada punto con los ocho de alrededor.
+2. Encontrar el mayor de una lista.
+3. Ordenar una lista.
+4. Avanzar un paso cien mil partículas que no chocan.
+5. Lo mismo, si cada una atrae a todas las demás.
+
+<Solucion>
+
+1. En uno. Se leen nueve y se escribe uno.
+2. En varios, como la suma, quedándose con el mayor de cada cuatro.
+3. En muchos. Un punto no puede mandar su número a su sitio, pero sí mirar a un compañero fijo y quedarse con el menor o con el mayor de los dos. Hay maneras de ordenar que comparan siempre las mismas parejas, sean cuales sean los números, y con ellas se puede.
+4. En uno, o en dos si hay que escribir la posición y la velocidad y la tarjeta solo deja pintar en una imagen cada vez.
+5. En uno, si el programa pudiera leer cien mil posiciones para cada punto. Los de entonces no podían ser tan largos, así que se haría en muchos, sumando en cada dibujo lo que tira un puñado de partículas.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="cables-y-velocidad" titulo="Cables y velocidad" tipo="lapiz">
+
+1. Una tarjeta tiene 192 cables de GDDR6X a 21 000 millones de bits por segundo. ¿Cuántos GB/s puede dar?
+2. ¿Cuántos cables harían falta para llegar a los 1792 GB/s de la RTX 5090 con la velocidad de la HBM2 de la V100, que son 1755 millones?
+3. Esta GPU tiene 7,6 GiB. ¿Cuánto tarda, como poco, en leer toda su memoria una vez? ¿Y la MI300X, que tiene 192 GB?
+4. Un modelo de lenguaje tiene que leer todos sus pesos para escribir cada palabra. Si ocupan 7 GB, ¿cuántas palabras por segundo puede escribir esta tarjeta para una sola persona?
+
+<Solucion>
+
+1. 192 · 21 / 8 = 504 GB/s.
+2. 1792 · 8 / 1,755 ≈ 8170. Son dieciséis veces los que lleva.
+3. Son 8,2 GB a 256 GB/s, 32 milisegundos. En la MI300X, 192 entre 5300 son 36. Da veinte veces más, tiene más de veinte veces más que leer, y se queda casi igual.
+4. 256 / 7 son 36 y medio, y ninguna más por mucho que calcule. Con otros números y a más escala, es la razón de que las tarjetas para modelos lleven HBM.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="elegir-una" titulo="Elegir una" tipo="diseno">
+
+Para cada encargo, di qué mirarías primero en la ficha y si preferirías una integrada, una discreta con GDDR o una de centro de datos con HBM.
+
+1. Un programa que retoca fotos en portátiles, y en el que cada cambio se tiene que ver al momento.
+2. Predecir el tiempo de un país, con doble precisión.
+3. Un modelo de lenguaje de 60 GB para mil personas a la vez.
+4. Un juego.
+
+<Solucion>
+
+Una posibilidad.
+
+1. La que haya, y muchas veces será integrada. Las fotos ya están en la memoria del ordenador y se usan unos milisegundos, así que ahorrarse la copia se nota.
+2. Las cuentas de doble precisión, que en algunas tarjetas van muy recortadas, como en aquella M40. Después, la memoria por segundo. Una de centro de datos, y seguramente varias, con lo que habría que mirar cómo se unen entre ellas.
+3. Lo primero, que quepa. En una de 24 GB no cabe, y repartirlo entre tres obliga a pasar datos de una a otra. Después, los bytes por segundo. Una con HBM y más de 60 GB.
+4. Una discreta con GDDR. Los datos se mandan una vez y se usan en muchas imágenes, y el precio cuenta. En la de centro de datos hasta podría faltar lo de dibujar. En la H100, casi ningún SM sabe hacerlo <F id="17-2022-choquette-hopper-in-depth" en="«NVIDIA H100 GPU architecture in-depth»" />.
+
+</Solucion>
+
+</Ejercicio>

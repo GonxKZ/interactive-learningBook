@@ -1,0 +1,61 @@
+{
+  "id": "del-triangulo-al-pixel/cauce",
+  "titulo": "Un triángulo de los vértices a los píxeles",
+  "archivos": [
+    "triangulo.hpp",
+    "raster.hpp",
+    "gl.hpp",
+    "entorno.sh",
+    "etapas.cpp",
+    "gpu.cpp",
+    "juntos.cpp",
+    "caras.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "etapas",
+      "titulo": "Los tres vértices, en cada etapa",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror etapas.cpp -o etapas && ./etapas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "48 píxeles"
+        }
+      }
+    },
+    {
+      "id": "gpu",
+      "titulo": "El mismo, dibujado por OpenGL",
+      "orden": ". ./entorno.sh && g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror gpu.cpp -o gpu && ./gpu",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "48 píxeles, y 0 no coinciden"
+        }
+      }
+    },
+    {
+      "id": "juntos",
+      "titulo": "De quién son los píxeles del borde",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror juntos.cpp -o juntos && ./juntos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "0 huecos      0 repetidos"
+        }
+      }
+    },
+    {
+      "id": "caras",
+      "titulo": "Las caras de delante y las de detrás de un rosco",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror caras.cpp -o caras && ./caras",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "píxeles de cara 85108, de espaldas 85108"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

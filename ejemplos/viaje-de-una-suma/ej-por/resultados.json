@@ -1,6 +1,6 @@
 {
   "id": "viaje-de-una-suma/ej-por",
-  "huella": "76eda156cd888f7365258950b4b747947da13f604c78719e32b951ddf0196bfa",
+  "huella": "9f7bb4443cd5d376c461e7e5da4402e2211d6d594d00b5b13bc5d2ae1396ee12",
   "huellas": {
     "manifiesto": "070f978601b5ed4186c94711906e9f67b59739baeccfed05ca27f78a08a9f1de",
     "archivos": [
@@ -18,15 +18,15 @@
       },
       {
         "nombre": "producto.cu",
-        "huella": "316f6fa51a886360dd147d01485e27322e9fd77f9b75a5be369267a10b759164"
+        "huella": "36157c72da5be0a70373e9a0df0370fba086b658bb5aa12d1da3d437999e006e"
       },
       {
         "nombre": "numeros.py",
-        "huella": "52e282a6b312a0555f44b62402f94f8c31c0efd2226401c8aaf9130c7d492f1c"
+        "huella": "5208456f219f13923b4dd8f7d6f30c8d8e2d559db0425578fb5243628d24198d"
       }
     ]
   },
-  "ejecutado": "2026-12-23T17:38:58.538Z",
+  "ejecutado": "2026-12-24T19:12:57.303Z",
   "herramientas": {
     "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",

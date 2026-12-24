@@ -493,17 +493,15 @@
   }
 
   /*
-   * Un rótulo largo ocupa dos renglones o tres, y se los quita a su dibujo. `rotulo.ts` dice cuántas letras hacen falta
-   * por renglón para que quepa en uno, en dos y en tres. Aquí se cuenta cuáles no caben, con una letra algo ancha: si se
-   * equivoca, que sobre sitio.
+   * Un rótulo largo ocupa dos renglones o tres, y se los quita a su dibujo. `rotulo.ts` dice qué ancho hace falta para que
+   * quepa en uno, en dos y en tres, y aquí se añade un renglón por cada uno que no llega.
    */
   .banco__historias[data-dos] {
-    --letra: 0.56em;
     --ancho-del-rotulo: calc(100cqi - 2 * var(--e4));
     --otros-renglones: calc(
-      clamp(0px, 999 * (var(--en-uno) * var(--letra) - var(--ancho-del-rotulo)), 1lh) +
-        clamp(0px, 999 * (var(--en-dos) * var(--letra) - var(--ancho-del-rotulo)), 1lh) +
-        clamp(0px, 999 * (var(--en-tres) * var(--letra) - var(--ancho-del-rotulo)), 1lh)
+      clamp(0px, 999 * (var(--en-uno) - var(--ancho-del-rotulo)), 1lh) +
+        clamp(0px, 999 * (var(--en-dos) - var(--ancho-del-rotulo)), 1lh) +
+        clamp(0px, 999 * (var(--en-tres) - var(--ancho-del-rotulo)), 1lh)
     );
   }
 

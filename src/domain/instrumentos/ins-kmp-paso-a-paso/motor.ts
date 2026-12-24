@@ -252,7 +252,7 @@ export const motor: Motor<Configuracion, Estado, Accion, Suceso> = {
     const cambiadas = todas(estado).filter((id) => haCambiado(examinar(antes, id), examinar(estado, id)));
     const sucesos = estado.carriles.flatMap(({ manera, sitio, ultima, fin }, i): readonly Suceso[] => {
       const suyo = antes.carriles[i];
-      if (suyo === undefined || suyo.fin !== null || ultima === null) return [];
+      if (suyo?.fin !== null || ultima === null) return [];
       return [
         {
           tipo: 'mira',

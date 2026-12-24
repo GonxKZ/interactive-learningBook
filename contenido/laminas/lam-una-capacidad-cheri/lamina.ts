@@ -11,6 +11,7 @@ const lamina: Lamina = {
     'Es la de un procesador de 64 bits. En uno de 32 mide 64 bits.',
     'Los límites están dibujados como dos números. En los 64 bits de arriba van comprimidos, escritos con respecto a la dirección.',
     'La anchura de cada campo cambia de un procesador a otro, y aquí no se da.',
+    'El bloque es inventado, de 32 bytes, y de las direcciones de la memoria se escribe solo el final. De los permisos se ponen tres: faltan los de leer y escribir capacidades.',
   ],
   fuentes: [INTRO('págs. 8 y 9, figura 2.1'), GUIA('págs. 14 a 16')],
   piezas: [
@@ -184,7 +185,11 @@ const lamina: Lamina = {
       id: 'un-byte-encima',
       titulo: 'Un texto demasiado largo le cae encima',
       pasos: [
-        { pieza: 'capacidad/direccion', texto: 'El texto cambia un byte de la dirección.' },
+        {
+          pieza: 'capacidad/direccion',
+          texto:
+            'La última letra, una `@`, cae en un byte de la dirección, que era `0c` y pasa a ser `40`. Ahora lleva 52 bytes más allá, fuera del bloque.',
+        },
         {
           pieza: 'validez',
           texto: 'El procesador apaga la etiqueta, porque lo que se ha escrito son datos.',

@@ -365,7 +365,7 @@ function sobres(lado: Lado, cuantos: number, luz: number): readonly Solido[] {
 function solidosDe({ norte, escrita, bea, perdidos, luz }: Estado): readonly Solido[] {
   const si = (cual: Estado['luz']): number => (luz === cual ? 1 : 0);
   return [
-    caja('mar', null, [0, 0, 0], [41, MAR, 16.4], 'oxido', { tono: -0.75, turno: 0 }),
+    caja('mar', null, [0, 0, 0], [41, MAR, 16.4], 'laca', { tono: 0.8, turno: 0 }),
     ...isla('norte'),
     ...isla('sur'),
     ...vecinas('norte'),

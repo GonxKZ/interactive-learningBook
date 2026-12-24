@@ -1,0 +1,29 @@
+{
+  "id": "luz-y-materiales/unidades",
+  "huella": "a007a7762adc360735f3b1244880ba243bfb8fdbb9059553098a665379922982",
+  "huellas": {
+    "manifiesto": "1373525553645bd0175f56277120f57f83878b5c6c445b6263bba678bffb3dc4",
+    "archivos": [
+      {
+        "nombre": "lamparas.py",
+        "huella": "cbe71c2e1d9f8402e2f78ce56f18d6d78728c3ed24812ed4b11f6001f7674bef"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T15:37:46.356Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "python3 lamparas.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "bombilla de 800 lúmenes\n  a 1 m    63.7 cd       63.7 lx       16.2 cd/m²\n  a 2 m    63.7 cd       15.9 lx        4.1 cd/m²\n  a 4 m    63.7 cd        4.0 lx        1.0 cd/m²\nel sol                90700.0 lx    23096.6 cd/m²\n\nun vatio de luz verde de 555 nm son 683 lúmenes\n  60 W, incandescente          820 lm\n  60 W, la misma, la mejor    2049 lm\n\ndel sol a la bombilla hay 5699 veces, 12.5 pasos de cámara\n",
+      "errores": ""
+    }
+  ]
+}

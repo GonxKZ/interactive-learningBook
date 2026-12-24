@@ -1,0 +1,30 @@
+{
+  "id": "primer-kernel/no-espera",
+  "huella": "3f069d55290713aeea1ebc9a098dbf394f29813e867f480d49af40dac5b070e5",
+  "huellas": {
+    "manifiesto": "e580fa2843f2d79979010271c541bde4ec840d5448dbc3988f0303fd60380bfd",
+    "archivos": [
+      {
+        "nombre": "vuelve.cu",
+        "huella": "b896ae9c93520ad94371f053d20330a67c1223d43c8cb9d01b823c4c92c8aef9"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T16:54:45.167Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "pasos": [
+    {
+      "id": "vuelve",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 vuelve.cu -o vuelve && ./vuelve",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "la llamada ha vuelto, y el kernel está sin acabar\ndespués de esperar, acabado\nla copia trae un 7\n",
+      "errores": ""
+    }
+  ]
+}

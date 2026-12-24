@@ -1,0 +1,39 @@
+{
+  "id": "subsuncion-de-restricciones/recordar",
+  "titulo": "Una respuesta que cambia",
+  "determinista": true,
+  "archivos": [
+    "recordar.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "recordar",
+      "titulo": "La clase se termina a mitad, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c recordar.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "changed from ‘false’ to ‘true’"
+      }
+    },
+    {
+      "id": "recordar-clang",
+      "titulo": "La clase se termina a mitad, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c recordar.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "because 'Ficha' does not satisfy 'Completo'"
+      }
+    },
+    {
+      "id": "recordar-gcc-corto",
+      "titulo": "Lo que dice GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c recordar.cpp 2>&1 | grep -E \"satisfaction value\"",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "changed from ‘false’ to ‘true’"
+        }
+      }
+    }
+  ]
+}

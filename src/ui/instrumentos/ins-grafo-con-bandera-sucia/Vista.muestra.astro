@@ -1,0 +1,9 @@
+---
+/** Todas las escenas del puerto, una debajo de otra. */
+import { mesaDelPuerto } from '#dominio/instrumentos/ins-grafo-con-bandera-sucia/instrumento.ts';
+import Mesa from '#ui/laboratorio/Mesa.astro';
+---
+
+{mesaDelPuerto.escenarios.map(({ id }) => (
+  <Mesa mesa="ins-grafo-con-bandera-sucia" escena={id} />
+))}

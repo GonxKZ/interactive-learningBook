@@ -12,6 +12,7 @@
  */
 import { pasosDe, suNumero, suRecorrido } from '#dominio/montaje/contrato.ts';
 import type { EstadoDelPaso } from '#dominio/montaje/contrato.ts';
+import { verTodo } from '#dominio/montaje/formas.ts';
 import type { Material, Montaje, Solido, V3 } from '#dominio/montaje/montaje.ts';
 import lamina from './lamina.ts';
 
@@ -329,13 +330,13 @@ const LUCES = new Map<string, readonly (readonly string[])[]>([
     [
       ['array-0-', 'array-1-', 'resultado-0', 'resultado-1'],
       ['array-2-', 'array-hilo-2', 'resultado-0', 'resultado-1', 'resultado-2'],
-      ['resultado-3', 'resultado-4', 'resultado-5'],
+      ['array-3-', 'array-4-', 'array-5-', 'resultado-3', 'resultado-4', 'resultado-5'],
       ['array-6-', 'array-hilo-6', 'resultado-2', 'resultado-5', 'resultado-6'],
     ],
   ],
 ]);
 
-export function montaje(estado: Estado): Montaje {
+function solidosDe(estado: Estado): readonly Solido[] {
   const { recorrido, paso } = estado;
   const encendidos = (paso === null ? undefined : LUCES.get(recorrido ?? '')?.[paso]) ?? [];
   const solidos: readonly Solido[] = [
@@ -347,11 +348,16 @@ export function montaje(estado: Estado): Montaje {
     ...hilosDelArray,
     ...resultados(apuntados(estado)),
   ];
-  return {
-    metros: 0.01,
-    pose: { mira: [-2, 1.2, 0.6], distancia: 78, grados: 0, altura: 44 },
-    solidos: solidos.map((solido) =>
-      encendidos.some((principio) => solido.id.startsWith(principio)) ? { ...solido, luz: 0.8 } : solido,
-    ),
-  };
+  return solidos.map((solido) =>
+    encendidos.some((principio) => solido.id.startsWith(principio)) ? { ...solido, luz: 0.8 } : solido,
+  );
 }
+
+/** La misma en todos los pasos: si se calculara en cada uno, la lámina daría saltos. */
+const POSE = verTodo(solidosDe(REPOSO), { grados: 0, altura: 44 });
+
+export const montaje = (estado: Estado): Montaje => ({
+  metros: 0.01,
+  pose: POSE,
+  solidos: solidosDe(estado),
+});

@@ -24,7 +24,9 @@ const buscar = (estado: Estado, cual: string): Solido => {
 /** Si la jugada está encima de esa pieza, mirándolo desde arriba. */
 const encimaDe = (estado: Estado, servidor: string, cual: string): boolean => {
   const [x, , z] = buscar(estado, `${servidor}-jugada`).en;
-  const { en, mide = [0, 0, 0] } = buscar(estado, cual);
+  const debajo = buscar(estado, cual);
+  if (!('mide' in debajo)) throw new Error(`«${cual}» no tiene medidas`);
+  const { en, mide } = debajo;
   return Math.abs(x - en[0]) <= mide[0] / 2 && Math.abs(z - en[2]) <= mide[2] / 2;
 };
 /** Los carretes que están de pie, contados por el hilo que llevan enrollado. */

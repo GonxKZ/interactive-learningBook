@@ -11,7 +11,8 @@
  */
 import { pasosDe, suNumero, suRecorrido } from '#dominio/montaje/contrato.ts';
 import type { EstadoDelPaso } from '#dominio/montaje/contrato.ts';
-import type { Hoja, Material, Montaje, Solido, V3 } from '#dominio/montaje/montaje.ts';
+import { verTodo } from '#dominio/montaje/formas.ts';
+import type { Hoja, Impreso, Material, Montaje, Solido, V3 } from '#dominio/montaje/montaje.ts';
 import lamina from './lamina.ts';
 
 export interface Estado {
@@ -119,7 +120,7 @@ interface Encima {
   readonly mide: V3;
   readonly material: Material;
   readonly tono?: number;
-  readonly impresos?: Solido['impresos'];
+  readonly impresos?: readonly Impreso[];
   readonly hoja?: Hoja;
 }
 
@@ -364,7 +365,7 @@ const TECLEA: readonly { readonly en: V3; readonly luces: readonly string[] }[] 
 const enElTeclado = ({ recorrido, paso }: Estado) =>
   recorrido === 'el-operador-teclea' && paso !== null ? TECLEA[paso] : undefined;
 
-export function montaje(estado: Estado): Montaje {
+function solidosDe(estado: Estado): readonly Solido[] {
   const hay = puestos(estado);
   const teclea = enElTeclado(estado);
   const encendidos = new Set(teclea?.luces);
@@ -376,14 +377,19 @@ export function montaje(estado: Estado): Montaje {
     teclea === undefined
       ? []
       : [{ id: 'aviso', forma: 'esfera', en: teclea.en, mide: [0.7, 0.7, 0.7], material: 'dato', luz: 1 }];
-  return {
-    metros: 0.01,
-    pose: { mira: [0, 5.4, 0], distancia: 66, grados: -14, altura: 26 },
-    solidos: [
-      ...[...MAQUINA, ...plantas].map((solido) =>
-        encendidos.has(solido.id) ? { ...solido, luz: 0.9 } : solido,
-      ),
-      ...aviso,
-    ],
-  };
+  return [
+    ...[...MAQUINA, ...plantas].map((solido) =>
+      encendidos.has(solido.id) ? { ...solido, luz: 0.9 } : solido,
+    ),
+    ...aviso,
+  ];
 }
+
+/** La misma en todos los pasos: si se calculara en cada uno, la lámina daría saltos. */
+const POSE = verTodo(solidosDe(REPOSO), { grados: -14, altura: 26 });
+
+export const montaje = (estado: Estado): Montaje => ({
+  metros: 0.01,
+  pose: POSE,
+  solidos: solidosDe(estado),
+});

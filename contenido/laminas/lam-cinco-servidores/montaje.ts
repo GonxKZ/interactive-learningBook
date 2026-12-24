@@ -10,6 +10,7 @@
 import type { IdPieza } from '#dominio/compartido/identificadores.ts';
 import { pasosDe, suNumero, suRecorrido } from '#dominio/montaje/contrato.ts';
 import type { EstadoDelPaso } from '#dominio/montaje/contrato.ts';
+import { verTodo } from '#dominio/montaje/formas.ts';
 import type { Material, Montaje, Solido, V3 } from '#dominio/montaje/montaje.ts';
 import lamina from './lamina.ts';
 
@@ -298,24 +299,29 @@ function lider(vacio: boolean): readonly Solido[] {
   ];
 }
 
-export function montaje({ paso }: Estado): Montaje {
+function solidosDe({ paso }: Estado): readonly Solido[] {
   const atiende = paso === 4;
   const puestoVacio = paso === 5;
-  return {
-    metros: 0.01,
-    pose: { mira: [0, 0.6, 0], distancia: 78, grados: 0, altura: 42 },
-    solidos: [
-      ...SERVIDORES.flatMap(mostrador),
-      ...hilos(),
-      ...reactor(),
-      ...proactor(),
-      ...mitades(atiende),
-      ...lider(puestoVacio),
-      jugada('hilos', [0, BASE + 4 * 0.42, -4.2]),
-      jugada('reactor', EN_EL_NUCLEO),
-      jugada('proactor', [0, BASE + 0.16, -0.4]),
-      jugada('mitades', atiende ? [1.25, BASE, -3.2] : [4, BASE + 0.25, -0.9]),
-      jugada('lider', EN_EL_NUCLEO),
-    ],
-  };
+  return [
+    ...SERVIDORES.flatMap(mostrador),
+    ...hilos(),
+    ...reactor(),
+    ...proactor(),
+    ...mitades(atiende),
+    ...lider(puestoVacio),
+    jugada('hilos', [0, BASE + 4 * 0.42, -4.2]),
+    jugada('reactor', EN_EL_NUCLEO),
+    jugada('proactor', [0, BASE + 0.16, -0.4]),
+    jugada('mitades', atiende ? [1.25, BASE, -3.2] : [4, BASE + 0.25, -0.9]),
+    jugada('lider', EN_EL_NUCLEO),
+  ];
 }
+
+/** La misma en todos los pasos: si se calculara en cada uno, la lámina daría saltos. */
+const POSE = verTodo(solidosDe(REPOSO), { grados: 0, altura: 42 });
+
+export const montaje = (estado: Estado): Montaje => ({
+  metros: 0.01,
+  pose: POSE,
+  solidos: solidosDe(estado),
+});

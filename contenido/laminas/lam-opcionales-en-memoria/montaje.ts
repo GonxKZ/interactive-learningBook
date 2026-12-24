@@ -12,6 +12,7 @@
 import type { IdPieza } from '#dominio/compartido/identificadores.ts';
 import { pasosDe, suNumero, suRecorrido } from '#dominio/montaje/contrato.ts';
 import type { EstadoDelPaso } from '#dominio/montaje/contrato.ts';
+import { verTodo } from '#dominio/montaje/formas.ts';
 import type { Material, Montaje, Solido } from '#dominio/montaje/montaje.ts';
 import lamina from './lamina.ts';
 
@@ -249,15 +250,20 @@ const LETREROS: readonly Solido[] = (['cpp', 'rust'] as const).map((fila) => ({
 }));
 
 /** Al hablar de una caja se encienden también los dados de los que se está diciendo algo. */
-export function montaje({ paso }: Estado): Montaje {
+function solidosDe({ paso }: Estado): readonly Solido[] {
   const pieza = paso === null ? undefined : lamina.recorridos[0]?.pasos[paso]?.pieza;
-  return {
-    metros: 0.01,
-    pose: { mira: [-2, 0, 0], distancia: 70, grados: 0, altura: 48 },
-    solidos: [...LETREROS, ...SOLIDOS].map((solido) =>
-      solido.id.endsWith('-cabeza') && pieza !== undefined && solido.id.startsWith(pieza.split('/')[0] ?? '')
-        ? { ...solido, luz: 0.8 }
-        : solido,
-    ),
-  };
+  return [...LETREROS, ...SOLIDOS].map((solido) =>
+    solido.id.endsWith('-cabeza') && pieza !== undefined && solido.id.startsWith(pieza.split('/')[0] ?? '')
+      ? { ...solido, luz: 0.8 }
+      : solido,
+  );
 }
+
+/** La misma en todos los pasos: si se calculara en cada uno, la lámina daría saltos. */
+const POSE = verTodo(solidosDe(REPOSO), { grados: 0, altura: 48 });
+
+export const montaje = (estado: Estado): Montaje => ({
+  metros: 0.01,
+  pose: POSE,
+  solidos: solidosDe(estado),
+});

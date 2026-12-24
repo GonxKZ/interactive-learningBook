@@ -715,6 +715,17 @@ export function medir(opciones: OpcionesDeMedida): Instantanea {
       // Lo que queda oculto del todo por algo que no se desplaza suele estar escondido a propósito. Se
       // apunta aparte: si otra línea del mismo bloque asoma por el mismo sitio, el párrafo está cortado.
       const fijos = cadena.filter((r) => !r.desplazable);
+      /**
+       * Lo que le llega de la línea a algo que no se desliza: lo que dejan ver los trozos que sí se deslizan dentro de
+       * él. `null` si no le llega nada. La cadena va de fuera adentro.
+       */
+      const loQueLeLlega = (este: Recorte): Caja | null =>
+        cadena
+          .slice(cadena.indexOf(este) + 1)
+          .reduce<Caja | null>(
+            (queda, otro) => (queda !== null && otro.desplazable ? interseccion(queda, otro.caja) : queda),
+            tinta,
+          );
       const grupo = grupoDe(el, base);
       let alVista: Caja = tinta;
       let escondePor: (typeof fijos)[number] | null = null;
@@ -727,8 +738,10 @@ export function medir(opciones: OpcionesDeMedida): Instantanea {
         alVista = queda;
       }
       if (escondePor !== null) {
-        // Lo que esconden unos puntos suspensivos ya cuenta en la elipsis.
-        if (!escondePor.elipsis && escondidos.length < MAXIMO_DE_ESCONDIDOS) {
+        // Lo que esconden unos puntos suspensivos ya cuenta en la elipsis, y a lo que esconde un trozo que se desliza
+        // se llega deslizándolo.
+        const loEscondeEl = !escondePor.elipsis && loQueLeLlega(escondePor) !== null;
+        if (loEscondeEl && escondidos.length < MAXIMO_DE_ESCONDIDOS) {
           escondidos.push({
             elemento: registrar(el),
             grupo,
@@ -767,7 +780,10 @@ export function medir(opciones: OpcionesDeMedida): Instantanea {
         contenedor: contenedor === null ? null : registrar(contenedor),
         recortes: fijos
           .filter((r) => !r.elipsis)
-          .map((r) => ({ elemento: registrar(r.elemento), caja: r.caja })),
+          .map((r) => {
+            const llega = loQueLeLlega(r);
+            return { elemento: registrar(r.elemento), caja: r.caja, ...(llega !== null && { llega }) };
+          }),
         deshabilitado,
         fijo,
         enCapaSuperior: capa,

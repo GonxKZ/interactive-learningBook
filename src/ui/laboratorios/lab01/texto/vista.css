@@ -285,13 +285,11 @@
     box-sizing: border-box;
     block-size: calc(100% + 10px);
     overflow: hidden auto;
-    /* Tampoco media fila de sobres. */
+    /* Al llegar a un sobre con el teclado, su contorno también se ve. */
     scroll-padding-block: var(--contorno);
-    scroll-snap-type: y mandatory;
   }
 
   .texto__sobre {
-    scroll-snap-align: start;
     position: relative;
     display: grid;
     box-sizing: border-box;

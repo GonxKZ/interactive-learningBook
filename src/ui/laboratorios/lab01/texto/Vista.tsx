@@ -21,6 +21,7 @@ import {
   NOMBRES_DE_CODIFICACION,
 } from '#dominio/laboratorios/lab01/texto/textos.ts';
 import { useALaVista as useTrozoALaVista } from '#ui/instrumentos/comun/a-la-vista.ts';
+import { useFilaALaVista } from '#ui/instrumentos/comun/filas.ts';
 import { useEfectoDeDibujo } from '#ui/laboratorio/Lienzos.tsx';
 import { registrarVista } from '#ui/laboratorio/vista.ts';
 import type { Ajuste, PropsDeVista } from '#ui/laboratorio/vista.ts';
@@ -58,8 +59,8 @@ function Escrito({ texto }: { readonly texto: string }): ReactNode {
 const sinAcentos = (codigo: string): string => codigo.replaceAll('`', '');
 const enHex = (byte: number): string => byte.toString(16).padStart(2, '0');
 
-/** Deja a la vista lo que toca, sin mover la página. */
-function useALaVista(marco: RefObject<HTMLElement | null>, cual: number, de: string): void {
+/** En cada paso deja a la vista lo que toca, sin mover la página. */
+function useALaVista(marco: RefObject<HTMLElement | null>, de: string, cual: number, paso: unknown): void {
   useEfectoDeDibujo(() => {
     const suyo = marco.current?.querySelectorAll<HTMLElement>(de)[cual];
     if (marco.current === null || suyo === undefined) return;
@@ -69,7 +70,7 @@ function useALaVista(marco: RefObject<HTMLElement | null>, cual: number, de: str
       left: offsetLeft - (clientWidth - offsetWidth) / 2,
       top: offsetTop - (clientHeight - offsetHeight) / 2,
     });
-  });
+  }, [marco, de, cual, paso]);
 }
 
 /** Apunta por qué lados queda algo sin ver. La hoja de estilo desvanece esos bordes. */
@@ -105,7 +106,7 @@ function Programa({ estado, pieza }: Parte) {
   const marco = useRef<HTMLOListElement>(null);
   const { entrada, lineas, linea: actual, hechos, texto, bytes, parada } = estado;
   // Delante de todas va la que da el texto o los bytes.
-  useALaVista(marco, Math.min(actual + 1, lineas.length), '.texto__linea');
+  useALaVista(marco, '.texto__linea', Math.min(actual + 1, lineas.length), estado);
   return (
     // La pieza es la caja: si fuera la lista, el papel de grupo le quitaría el de lista a sus renglones.
     <div className="texto__sitio-del-programa" {...pieza('programa')}>
@@ -160,7 +161,7 @@ function Tipo({ punto, sola = false }: { readonly punto: number; readonly sola?:
 function Texto({ estado, pieza }: Parte) {
   const marco = useRef<HTMLDivElement>(null);
   const toca = puntoQueToca(estado);
-  useALaVista(marco, toca ?? 0, '.texto__tipo');
+  useALaVista(marco, '.texto__tipo', toca ?? 0, estado);
   useBordes(marco, 'ancho');
   const hay = estado.texto.length > 0;
   return (
@@ -202,7 +203,7 @@ function Bytes({ estado, pieza, elegido, alElegir }: PropsDeBytes) {
     conQueSeMiran(estado) === 'utf-8',
     letraDeCadaByte(estado),
   ];
-  useALaVista(marco, byteALaVista(estado), '.texto__sobre');
+  useFilaALaVista(marco, '.texto__sobre', byteALaVista(estado), estado);
   useBordes(marco, 'alto');
   return (
     <div className="texto__renglon texto__renglon--bytes" {...pieza('bytes')}>
@@ -295,7 +296,7 @@ function Lupa({
 function Lector({ estado, pieza }: Parte) {
   const marco = useRef<HTMLSpanElement>(null);
   const { leyendo, leidos, lector, bytes } = estado;
-  useALaVista(marco, Math.max(0, leidos.length - 1), '.texto__trozo');
+  useALaVista(marco, '.texto__trozo', Math.max(0, leidos.length - 1), estado);
   useBordes(marco, 'ancho');
   if (leyendo === null) {
     return <div className="texto__lector texto__lector--quieto">Todavía no está leyendo nadie.</div>;

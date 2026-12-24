@@ -52,7 +52,7 @@ const DERECHA = IZQUIERDA + LARGO;
 const x = (columna: number): number =>
   IZQUIERDA + ANCHOS.slice(0, columna).reduce((suma, ancho) => suma + ancho, 0) + (ANCHOS[columna] ?? 0) / 2;
 const HONDO = 4.3;
-const Z = { estandar: -6.6, puntero: -2.3, letra: 2, propia: 7 } as const;
+const Z = { estandar: -6.6, puntero: -2.3, letra: 2, propia: 7.8 } as const;
 const ESCALERA = { x: DERECHA + 6.1, ancho: 10.2 } as const;
 
 /** Lo que se levanta al despiezar sube a la vez, y así nada tapa la letra de detrás. */
@@ -69,7 +69,9 @@ const rotulo = (cual: 'estandar' | 'puntero' | 'letra', renglones: readonly stri
   caja(`rotulo-${cual}`, cual, [x(0), SUELO + 0.2, Z[cual]], [ANCHOS[0] - 0.4, 0.4, HONDO - 0.5], 'resina', {
     ...SUBE,
     impresos: renglones.map((texto, i) =>
-      letra(texto, CUERPO, [0, (i - 0.5) * 1.6], { letra: cual === 'estandar' ? 'interfaz' : 'codigo' }),
+      cual === 'estandar'
+        ? letra(texto, 1.36, [0, (i - 0.5) * 1.6], { letra: 'interfaz' })
+        : letra(texto, CUERPO, [0, (i - 0.5) * 1.6]),
     ),
   });
 
@@ -177,17 +179,20 @@ const DE_LA_TUYA = [
   { cual: 'despues', x: 8.6, ancho: 12.8 },
 ] as const;
 
+/** Lo que hay entre un renglón de la tarjeta de en medio y el siguiente. */
+const ENTRE_NOMBRES = 1.6;
+
 function propia({ mira, haciendo, van }: Estado): readonly Solido[] {
-  const alSalir = haciendo === 'propia' && van === 3;
   const llevan = haciendo === 'propia' ? van : 3;
   const renglones = {
     antes: ['estándar', 'int a double'],
-    tuya: ['la tuya', alSalir ? 'operator double' : 'Celsius(double)'],
+    // Son dos conversiones distintas: a una le llega lo de la izquierda, y de la otra sale lo de la derecha.
+    tuya: ['la tuya', 'Celsius(double)', 'operator double'],
     despues: ['estándar', 'double a float'],
   } as const;
   const altoDe = (cual: (typeof DE_LA_TUYA)[number]['cual']): number => (cual === 'tuya' ? 1.6 : 0.6);
   return [
-    caja('suelo-propia', 'propia', [IZQUIERDA + LARGO / 2, 0, Z.propia], [LARGO + 0.6, SUELO, 4.8], 'carton'),
+    caja('suelo-propia', 'propia', [IZQUIERDA + LARGO / 2, 0, Z.propia], [LARGO + 0.6, SUELO, 6.4], 'carton'),
     ...DE_LA_TUYA.flatMap(({ cual, x: enX, ancho }, i): readonly Solido[] => {
       const puesta = i < llevan;
       const antes = DE_LA_TUYA[i - 1];
@@ -211,8 +216,12 @@ function propia({ mira, haciendo, van }: Estado): readonly Solido[] {
           : flecha(
               `propia-${antes.cual}-${cual}`,
               `propia/${cual}`,
-              [antes.x + antes.ancho / 2 - 0.3, SUELO + altoDe(antes.cual), Z.propia],
-              [enX - ancho / 2 + 0.3, SUELO + altoDe(cual), Z.propia],
+              [
+                antes.x + antes.ancho / 2 - 0.3,
+                SUELO + altoDe(antes.cual),
+                Z.propia + (i - 1) * ENTRE_NOMBRES,
+              ],
+              [enX - ancho / 2 + 0.3, SUELO + altoDe(cual), Z.propia + (i - 1) * ENTRE_NOMBRES],
               { tendida: puesta, arco: 0.8 },
               SUBE,
             )),
@@ -226,11 +235,11 @@ const RANGOS = [
   ['exacta', 'exacta', 'int a int', 1.45, 1.4],
   ['promocion', 'promoción', 'char a int', 1.4, 1.34],
   ['conversion', 'conversión', 'int a double', 1.35, 1.28],
-  ['usuario', 'usuario', 'texto a string', 1.3, 1.15],
-  ['puntos', 'f(...)', 'lo que sea', 1.3, 1.15],
+  ['usuario', 'usuario', 'texto a string', 1.3, 1.2],
+  ['puntos', 'f(...)', 'lo que sea', 1.3, 1.2],
 ] as const;
 /** La escalera ocupa lo mismo de hondo que todo lo demás. */
-const [ATRAS, DELANTE] = [Z.estandar - HONDO / 2 - 0.3, Z.propia + 2.4];
+const [ATRAS, DELANTE] = [Z.estandar - HONDO / 2 - 0.3, Z.propia + 3.2];
 const HUELLA = (DELANTE - ATRAS) / RANGOS.length;
 const altoDel = (rango: number): number => (RANGOS.length - rango) * 0.8;
 const zDel = (rango: number): number => ATRAS + (rango + 0.5) * HUELLA;

@@ -28,7 +28,7 @@
     "tipos": "pnpm run tipos:dominio && pnpm run tipos:app && pnpm run tipos:astro",
     "tipos:dominio": "tsc --noEmit -p tsconfig.dominio.json",
     "tipos:app": "tsc --noEmit -p tsconfig.json",
-    "tipos:astro": "astro check --minimumFailingSeverity warning",
+    "tipos:astro": "node --max-old-space-size=8192 node_modules/astro/bin/astro.mjs check --minimumFailingSeverity warning",
     "pruebas": "vitest run",
     "pruebas:vigilar": "vitest",
     "pruebas:cobertura": "vitest run --coverage",

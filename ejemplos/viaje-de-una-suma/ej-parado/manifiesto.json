@@ -1,0 +1,14 @@
+{
+  "id": "viaje-de-una-suma/ej-parado",
+  "titulo": "Un total que deja de subir",
+  "archivos": ["parado.c"],
+  "pasos": [
+    {
+      "id": "parado",
+      "titulo": "Sumar una lista cuatro veces más larga",
+      "orden": "gcc -std=c23 -O2 -Wall parado.c -o parado && ./parado",
+      "espera": { "clase": "exito", "salida": { "contiene": "al final: 16777216" } }
+    }
+  ],
+  "determinista": true
+}

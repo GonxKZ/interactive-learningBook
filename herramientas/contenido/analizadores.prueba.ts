@@ -1,3 +1,4 @@
+import { Worker } from 'node:worker_threads';
 import { afterEach, describe, expect, test } from 'vitest';
 import { leerCapitulo } from '#infra/contenido/lector.ts';
 import { abrirAnalizadores, cuantosHilos } from './analizadores.ts';
@@ -31,6 +32,21 @@ describe('abrirAnalizadores', () => {
     const { analizar } = (abiertos = abrirAnalizadores(2));
     const entregas = await Promise.all(textos.map((texto, n) => analizar(`cap-${String(n)}`, texto)));
     expect(entregas).toEqual(textos.map((texto, n) => leerCapitulo(`cap-${String(n)}`, texto)));
+  });
+
+  test('un hilo solo arranca cuando hay algo que analizar y los demás están ocupados', async () => {
+    let arrancados = 0;
+    const arrancar = (): Worker => {
+      arrancados++;
+      return new Worker(new URL('./hilo.ts', import.meta.url));
+    };
+    const { analizar } = (abiertos = abrirAnalizadores(3, arrancar));
+    expect(arrancados).toBe(0);
+    await analizar('uno', '## Uno\n');
+    await analizar('dos', '## Dos\n');
+    expect(arrancados).toBe(1);
+    await Promise.all(['a', 'b', 'c', 'd', 'e'].map((id) => analizar(id, '## Más\n')));
+    expect(arrancados).toBe(3);
   });
 
   test('un MDX ilegible es un defecto de su capítulo y no tumba el hilo', async () => {

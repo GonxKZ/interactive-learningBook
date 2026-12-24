@@ -1,0 +1,38 @@
+{
+  "id": "simd-a-mano/empaquetar",
+  "titulo": "Enteros con los bits justos",
+  "archivos": [
+    "empaquetar.cpp",
+    "medir.hpp"
+  ],
+  "pasos": [
+    {
+      "id": "ciclos",
+      "titulo": "En fila y en columna",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 -march=x86-64-v4 empaquetar.cpp -o empaquetar && ./empaquetar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "\\n +7 +3584 +[12]\\.\\d+ +0\\.[12]\\d +0\\.1\\d\\n"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 3072
+      }
+    }
+  ],
+  "determinista": false,
+  "medicion": {
+    "paso": "ciclos",
+    "pregunta": "¿Cuánto cuesta desempaquetar un entero?",
+    "magnitud": "Ciclos por número",
+    "unidad": "ciclos",
+    "variable": "Los bits de cada número y cómo están colocados",
+    "amenazas": [
+      "Se cuentan ciclos del núcleo, no segundos. La frecuencia a la que iba no cambia el resultado mientras los datos estén en la caché.",
+      "Había otros programas en marcha. En el otro hilo del núcleo no entra ninguno mientras se mide. Cada función se repite hasta que sale veinte veces a solas, o durante un segundo, y se apunta la más corta.",
+      "Son 4096 números, y empaquetados y desempaquetados caben en la caché de primer nivel."
+    ]
+  }
+}

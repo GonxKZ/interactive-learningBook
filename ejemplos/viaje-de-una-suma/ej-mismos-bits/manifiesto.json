@@ -1,0 +1,14 @@
+{
+  "id": "viaje-de-una-suma/ej-mismos-bits",
+  "titulo": "Los mismos bits con cualquier número de hilos",
+  "archivos": ["mismos.c"],
+  "pasos": [
+    {
+      "id": "mismos",
+      "titulo": "Sumar con uno, dos, cuatro, ocho y dieciséis hilos",
+      "orden": "gcc -std=c23 -O2 -fopenmp -Wall mismos.c -o mismos && ./mismos",
+      "espera": { "clase": "exito", "salida": { "patron": "^16 hilos: " } }
+    }
+  ],
+  "determinista": true
+}

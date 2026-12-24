@@ -780,9 +780,9 @@ export function medir(opciones: OpcionesDeMedida): Instantanea {
         contenedor: contenedor === null ? null : registrar(contenedor),
         recortes: fijos
           .filter((r) => !r.elipsis)
-          .map((r) => {
+          .flatMap((r) => {
             const llega = loQueLeLlega(r);
-            return { elemento: registrar(r.elemento), caja: r.caja, ...(llega !== null && { llega }) };
+            return llega === null ? [] : [{ elemento: registrar(r.elemento), caja: r.caja, llega }];
           }),
         deshabilitado,
         fijo,

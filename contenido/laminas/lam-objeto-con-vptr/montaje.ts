@@ -69,7 +69,7 @@ function tabla(clase: Clase, { mira, compara = false }: Estado): readonly Solido
       `${clase}-${String(i)}`,
       clase === 'variable' ? `tabla/${fila}` : pieza,
       [PRIMERA + i * HUECO.paso, SUELO, Z[clase]],
-      [HUECO.ancho, mirada ? 1.4 : 0.9, HUECO.fondo],
+      [HUECO.ancho, mirada ? 1.15 : 0.9, HUECO.fondo],
       distinta ? 'cobre' : 'papel',
       {
         impresos: renglones.map((uno, n) =>
@@ -152,7 +152,8 @@ function objeto({ mira }: Estado): readonly Solido[] {
       'objeto',
       [IZQUIERDA + 13 * BYTE, SUELO, Z.objeto - 3.8],
       { renglones: ['Variable x'], cuerpo: 1.35, grosor: 0.25 },
-      { luz: mira === 'objeto' ? 1 : 0 },
+      // Sube con los trozos, que están delante y lo taparían.
+      { luz: mira === 'objeto' ? 1 : 0, aparte: [0, 3, 0], turno: 0.1 },
     ),
     bandeja(
       'nodo-de-dentro',

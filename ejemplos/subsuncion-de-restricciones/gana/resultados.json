@@ -1,0 +1,38 @@
+{
+  "id": "subsuncion-de-restricciones/gana",
+  "huella": "c737bfdf0f2975e22c7ad6a060e39a9e8260d32346f45e0e781a50af768f0299",
+  "huellas": {
+    "manifiesto": "243bc201826a05fb3561b76a25f77c1d82c8a71ad32c42c92c85ac605c909c66",
+    "archivos": [
+      {
+        "nombre": "gana.cpp",
+        "huella": "f86312a7a7e81c636ea4fcbd352383d3cab1b43b9dbcbccec06549986b8cea5d"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T15:35:50.500Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "gana",
+      "orden": "g++ -std=c++23 -Wall -Wextra gana.cpp -o gana && ./gana",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "entero con signo\nentero\n",
+      "errores": ""
+    },
+    {
+      "id": "gana-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra gana.cpp -o gana && ./gana",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "entero con signo\nentero\n",
+      "errores": ""
+    }
+  ]
+}

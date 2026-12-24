@@ -1,0 +1,30 @@
+{
+  "id": "primer-kernel/en-dos-dimensiones",
+  "huella": "33903368d9e7445e02c730d200443cdf8b3874ba27559fc1a560920a6f88c838",
+  "huellas": {
+    "manifiesto": "c609d7439b4444982860da1e5ee7015cf1415f100d7577a89db02829da648247",
+    "archivos": [
+      {
+        "nombre": "quien.cu",
+        "huella": "dc67492964b5ccb80ada987407818324a66c125005e855ea7796dae626e11eb1"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T16:51:03.408Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "pasos": [
+    {
+      "id": "quien",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 quien.cu -o quien && ./quien",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "A A A A B B B B C C \nA A A A B B B B C C \nA A A A B B B B C C \nA A A A B B B B C C \nD D D D E E E E F F \nD D D D E E E E F F \n96 hilos para 60 casillas\n",
+      "errores": ""
+    }
+  ]
+}

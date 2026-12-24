@@ -1,0 +1,38 @@
+{
+  "id": "subsuncion-de-restricciones/cinco",
+  "huella": "dac902230108813ddd72bdf79edd87702f131205bb2c5df01047017be3f9bb58",
+  "huellas": {
+    "manifiesto": "99239d5b0535446e6b9183c8d5715bc5557008721206a08c9d060b2ac58f93ea",
+    "archivos": [
+      {
+        "nombre": "cinco.cpp",
+        "huella": "e09049318a48c18b605b10a010c4a98da324910bd8ec3efda10835e0d54671e1"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T15:40:00.470Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "cinco",
+      "orden": "g++ -std=c++23 -Wall -Wextra cinco.cpp -o cinco && ./cinco",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1. E && S          E        gana la a\n2. E               E || C   gana la a\n3. E && S          E || C   gana la a\n4. E || C          C || E   ambigua\n5. (E || C) && S   E        ambigua\n",
+      "errores": ""
+    },
+    {
+      "id": "cinco-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra cinco.cpp -o cinco && ./cinco",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1. E && S          E        gana la a\n2. E               E || C   gana la a\n3. E && S          E || C   gana la a\n4. E || C          C || E   ambigua\n5. (E || C) && S   E        ambigua\n",
+      "errores": ""
+    }
+  ]
+}

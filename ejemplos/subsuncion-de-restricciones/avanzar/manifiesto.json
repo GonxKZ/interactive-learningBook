@@ -1,0 +1,32 @@
+{
+  "id": "subsuncion-de-restricciones/avanzar",
+  "titulo": "Avanzar de tres maneras",
+  "determinista": true,
+  "archivos": [
+    "avanzar.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "avanzar",
+      "titulo": "Tres listas, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra avanzar.cpp -o avanzar && ./avanzar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "un salto de -2\n3 2 2"
+        }
+      }
+    },
+    {
+      "id": "avanzar-clang",
+      "titulo": "Tres listas, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra avanzar.cpp -o avanzar && ./avanzar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "un salto de -2\n3 2 2"
+        }
+      }
+    }
+  ]
+}

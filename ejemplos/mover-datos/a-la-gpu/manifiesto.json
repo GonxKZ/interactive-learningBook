@@ -1,0 +1,21 @@
+{
+  "id": "mover-datos/a-la-gpu",
+  "titulo": "Medio gigabyte dentro de la memoria, a la tarjeta gráfica y de vuelta",
+  "archivos": [
+    "a-la-gpu.cu"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar con nvcc y llevar 512 MiB de cuatro maneras",
+      "orden": "nvcc -O2 -std=c++20 a-la-gpu.cu -o a-la-gpu && ./a-la-gpu",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "desde la GPU, memoria fijada"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

@@ -413,7 +413,8 @@ function letrero(c: Camara, letra: Letra, { caras, ventanas, luz, desdeQueAncho 
   const deSuLuz = luz > 0 && (tinta === 'tinta' || (tinta === 'acento' && luz > LUZ_CON_HUECO));
   const clases = [
     'i',
-    impreso.letra === 'codigo' ? 'codigo' : '',
+    // No `codigo` a secas, que es la clase de los programas del libro y les pone su tamaño de letra.
+    impreso.letra === 'codigo' ? 'de-codigo' : '',
     tinta === 'acento' && deSuLuz ? '' : (impreso.tinta ?? ''),
   ]
     .filter(Boolean)

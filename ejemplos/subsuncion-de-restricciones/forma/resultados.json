@@ -1,0 +1,90 @@
+{
+  "id": "subsuncion-de-restricciones/forma",
+  "huella": "f25835266e0744325036baba83af89a1e9f912c87bcb212e098eaee81c4e25a5",
+  "huellas": {
+    "manifiesto": "2d966e73cdedeeb047ad620dd16ee549135fb14735dc1cecf40470f5b58637d9",
+    "archivos": [
+      {
+        "nombre": "forma.cpp",
+        "huella": "37ac2743c3cdd97b9bb3bc88809795eadb98919ede7c6d262aca8ea0f21e08e6"
+      },
+      {
+        "nombre": "proteger.cpp",
+        "huella": "468454c84f9fd164aaf32148777dc7e428c635cbc1529e710c3a3a54e274dd41"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T16:33:25.311Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "forma",
+      "orden": "g++ -std=c++23 -Wall -Wextra forma.cpp -o forma && ./forma",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "número\nnúmero corto\nnúmero corto\n",
+      "errores": ""
+    },
+    {
+      "id": "forma-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra forma.cpp -o forma && ./forma",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "número\nnúmero corto\nnúmero corto\n",
+      "errores": ""
+    },
+    {
+      "id": "con-entero",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DCON_ENTERO forma.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "forma.cpp: In function ‘int main()’:\nforma.cpp:22:8: error: call of overloaded ‘ver(int)’ is ambiguous\n   22 |     ver(7);\n      |     ~~~^~~\nforma.cpp:22:8: note: there are 3 candidates\nforma.cpp:13:6: note: candidate 1: ‘void ver(auto:11) [with auto:11 = int]’\n   13 | void ver(Numero auto) { std::println(\"número\"); }\n      |      ^~~\nforma.cpp:14:6: note: candidate 2: ‘void ver(auto:12) [with auto:12 = int]’\n   14 | void ver(Corto auto) { std::println(\"número corto\"); }\n      |      ^~~\nforma.cpp:16:6: note: candidate 3: ‘void ver(auto:13) [with auto:13 = int]’\n   16 | void ver(Entero auto) { std::println(\"entero\"); }\n      |      ^~~\n"
+    },
+    {
+      "id": "con-entero-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DCON_ENTERO forma.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "forma.cpp:22:5: error: call to 'ver' is ambiguous\n   22 |     ver(7);\n      |     ^~~\nforma.cpp:14:6: note: candidate function [with auto:1 = int]\n   14 | void ver(Corto auto) { std::println(\"número corto\"); }\n      |      ^\nforma.cpp:16:6: note: candidate function [with auto:1 = int]\n   16 | void ver(Entero auto) { std::println(\"entero\"); }\n      |      ^\n1 error generated.\n"
+    },
+    {
+      "id": "proteger",
+      "orden": "g++ -std=c++23 -Wall -Wextra proteger.cpp -o proteger && ./proteger",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "false\n",
+      "errores": ""
+    },
+    {
+      "id": "proteger-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra proteger.cpp -o proteger && ./proteger",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "false\n",
+      "errores": ""
+    },
+    {
+      "id": "suelto",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DSUELTO proteger.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "proteger.cpp: In instantiation of ‘constexpr bool grande() [with T = int]’:\nproteger.cpp:11:27:   required from here\n   11 | concept Suelto = grande<T>();\n      |                  ~~~~~~~~~^~\nproteger.cpp:4:34: error: ‘int’ is not a class, struct, or union type\n    4 | constexpr bool grande() { return sizeof(typename T::tipo) > 4; }\n      |                                  ^~~~~~~~~~~~~~~~~~~~~~~~\n"
+    },
+    {
+      "id": "suelto-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DSUELTO proteger.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "proteger.cpp:4:50: error: type 'int' cannot be used prior to '::' because it has no members\n    4 | constexpr bool grande() { return sizeof(typename T::tipo) > 4; }\n      |                                                  ^\nproteger.cpp:11:18: note: in instantiation of function template specialization 'grande<int>' requested here\n   11 | concept Suelto = grande<T>();\n      |                  ^\nproteger.cpp:11:18: note: while substituting template arguments into constraint expression here\n   11 | concept Suelto = grande<T>();\n      |                  ^~~~~~~~~~~\nproteger.cpp:16:24: note: while checking the satisfaction of concept 'Suelto<int>' requested here\n   16 |     std::println(\"{}\", Suelto<int>);\n      |                        ^~~~~~~~~~~\nproteger.cpp:11:18: error: substitution into constraint expression resulted in a non-constant expression\n   11 | concept Suelto = grande<T>();\n      |                  ^~~~~~~~~~~\nproteger.cpp:16:24: note: while checking the satisfaction of concept 'Suelto<int>' requested here\n   16 |     std::println(\"{}\", Suelto<int>);\n      |                        ^~~~~~~~~~~\nproteger.cpp:11:18: note: subexpression not valid in a constant expression\n   11 | concept Suelto = grande<T>();\n      |                  ^\n2 errors generated.\n"
+    }
+  ]
+}

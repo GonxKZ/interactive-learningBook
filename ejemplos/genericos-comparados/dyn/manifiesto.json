@@ -1,0 +1,21 @@
+{
+  "id": "genericos-comparados/dyn",
+  "titulo": "Cosas distintas en una pila de Rust",
+  "determinista": true,
+  "archivos": [
+    "dyn.rs"
+  ],
+  "pasos": [
+    {
+      "id": "dyn",
+      "titulo": "Lo que ocupa cada una",
+      "orden": "rustc --edition 2024 dyn.rs && ./dyn",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "4 bytes cada una\n16 bytes cada una\n7 nueve 2.5 y 2 notas"
+        }
+      }
+    }
+  ]
+}

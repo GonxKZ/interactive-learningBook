@@ -1,0 +1,46 @@
+{
+  "id": "modelo-de-memoria-de-gpu/adelantar",
+  "huella": "bf8982885f4289ea7e423c7c382ce43677cb22c8313bedb472618d5f9f1fe464",
+  "huellas": {
+    "manifiesto": "d81806a5bf4fce3bf57feb0e87cad5b63e12f1b2f9b263523b9b61a3d3c244fe",
+    "archivos": [
+      {
+        "nombre": "correo.cu",
+        "huella": "9f9668abe8375c82734b9b8fabca57e212819f37b4f9e2e7624dfe4fb08a1fc4"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T17:10:04.962Z",
+  "herramientas": {
+    "cuobjdump": "Cuda compilation tools, release 13.4, V13.4.92",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1398,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 49.42
+  },
+  "pasos": [
+    {
+      "id": "correo",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 correo.cu -o correo && ./correo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "con el aviso puesto, la carta es  nueva      vieja\naviso leído con relaxed     27428082       8417\naviso leído con acquire     24348542          0\n",
+      "errores": ""
+    },
+    {
+      "id": "sass",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 -cubin correo.cu -o correo.cubin && cuobjdump -sass correo.cubin | sed -n '/Function : .*6correo.*E0E/,/Function : .*6cuenta/p' | sed -nE 's@^ +/\\*([0-9a-f]{4})\\*/ +(.*;) .*@\\1  \\2@p' | grep -E ' (LDG?|STG?|MEMBAR)[.]| EXIT'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0150  LDG.E R7, [R6.64] ;\n0160  LD.E.STRONG.GPU R5, [R4.64] ;\n01b0  STG.E [R2.64+0x4], R7 ;\n01c0  STG.E [R2.64], R5 ;\n01d0  EXIT ;\n0250  STG.E [R2.64], R7 ;\n0260  MEMBAR.ALL.GPU ;\n0280  ST.E.STRONG.GPU [R4.64], R7 ;\n0290  EXIT ;\n",
+      "errores": ""
+    }
+  ]
+}

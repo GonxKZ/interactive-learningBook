@@ -1,0 +1,190 @@
+{
+  "id": "particulas-en-gpu/caja",
+  "huella": "f169f9e3c66f04782064aa2ac4ec9bb6653efa1bf868b3f62e7bb6812e839033",
+  "huellas": {
+    "manifiesto": "7b881bc8b24d28e4eeaaea5f776317de8d37de20e54bfa2d261955ab3d7ddb17",
+    "archivos": [
+      {
+        "nombre": "caja.cuh",
+        "huella": "15cf62a5417db30a5105024f000801caaa593513f1762fc52d88b308e119cfe3"
+      },
+      {
+        "nombre": "ordenar.cu",
+        "huella": "affdf8770e017e690168838fdad2b38e3a020fe03477f94c7c9515942635f16f"
+      },
+      {
+        "nombre": "avanza.cu",
+        "huella": "f688d9ba5fa9574b898a209d7aa9667c8b1d11954552c2fc66c364aec30ae139"
+      },
+      {
+        "nombre": "fases.cu",
+        "huella": "b4c63a2fd7103634dff329b555940f5a07cceac10a3886cd5ea0b02382b4cb2c"
+      },
+      {
+        "nombre": "solo-posiciones.cu",
+        "huella": "524db88cf4a5c8e64a9f3c9260e68baa7e78efb6a918b03e3872a143ff572dfb"
+      },
+      {
+        "nombre": "copias.cu",
+        "huella": "f004ca0a26e2747230c6d520c8d71aab411e2871cde61601ae08474acd452c10"
+      },
+      {
+        "nombre": "parejas.cu",
+        "huella": "95b2b77c9dd4c49a99e747b1e92e3ee5f288769668d2b3b900088613cb38be2f"
+      },
+      {
+        "nombre": "todas.cu",
+        "huella": "b54ba792ff8c0cd63d1c7779b283cbabcbb3ee02fcb603c0a9342d223565785b"
+      },
+      {
+        "nombre": "compara.cpp",
+        "huella": "7401caebc7f9ec31e420bd7015ca01d327193f6e6cb05e47d98e02b4aea48bfe"
+      },
+      {
+        "nombre": "warps.cpp",
+        "huella": "a6b5b6401ec4a15455bfc876f8f6f92916c0097c27609791dca0883427e65b19"
+      },
+      {
+        "nombre": "modelo.h",
+        "huella": "8ade6590f49248f019de2874b0b9725e8475d71f383dfb6bf4d3f075781d1371"
+      },
+      {
+        "nombre": "ordenar.h",
+        "huella": "b57d9b2a8154edf865ef22895a1cae8ca4eea91b6c65488238a0153e88b800d5"
+      },
+      {
+        "nombre": "reloj.cuh",
+        "huella": "0a7298bac5d5d4d3929c96d9a65256625be23eeb1156ce6a2edd9b3581c97618"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T17:19:22.101Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1398,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 48.17
+  },
+  "pasos": [
+    {
+      "id": "compilar",
+      "orden": "IGUAL='-std=c++20 -O3 -arch=sm_89 -Xcompiler -O2,-ffp-contract=off'; nvcc $IGUAL -c ordenar.cu -o ordenar.o && nvcc $IGUAL avanza.cu ordenar.o -o con-fma && nvcc $IGUAL fases.cu ordenar.o -o fases-con-fma && nvcc $IGUAL --fmad=false avanza.cu ordenar.o -o exacta && for f in fases solo-posiciones copias parejas todas; do nvcc $IGUAL --fmad=false $f.cu ordenar.o -o $f || exit 1; done; g++ -std=c++23 -O2 -Wall -Wextra compara.cpp -o compara && g++ -std=c++23 -O2 -Wall -Wextra warps.cpp -o warps",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "huella",
+      "orden": "./exacta 4096 100 | sha256sum",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "a9045e7c602e54024c5229d7d4fa7b1d3642f290700b121ddb4d8e64fb687472  -\n",
+      "errores": ""
+    },
+    {
+      "id": "un-paso",
+      "orden": "./exacta 16384 1 > una; ./con-fma 16384 1 > otra; ./compara una otra",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": " 11918 distintas, a 0.0000010 la que más\n",
+      "errores": ""
+    },
+    {
+      "id": "al-reves",
+      "orden": "for pasos in 1 100; do ./exacta 16384 $pasos > una; ./exacta 16384 $pasos al-reves > otra; echo \"$pasos: $(./compara una otra)\"; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1:  10701 distintas, a 0.0000038 la que más\n100:  16382 distintas, a 0.0002583 la que más\n",
+      "errores": ""
+    },
+    {
+      "id": "crece",
+      "orden": "for pasos in 1 10 100 300 1000 3000; do ./exacta 16384 $pasos > una; ./exacta 16384 $pasos un-bit > otra; printf '%4d pasos: %s\\n' $pasos \"$(./compara una otra)\"; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "   1 pasos:     13 distintas, a 0.0000019 la que más\n  10 pasos:     21 distintas, a 0.0000019 la que más\n 100 pasos:    398 distintas, a 0.0001184 la que más\n 300 pasos:   4178 distintas, a 0.4733443 la que más\n1000 pasos:  15718 distintas, a 25.9208808 la que más\n3000 pasos:  16384 distintas, a 76.5626999 la que más\n",
+      "errores": ""
+    },
+    {
+      "id": "medias",
+      "orden": "echo \"exacta    $(./exacta 16384 3000 > a; ./compara a)\"; echo \"un bit    $(./exacta 16384 3000 un-bit > a; ./compara a)\"; echo \"con FMA   $(./con-fma 16384 3000 > a; ./compara a)\"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "exacta    16384 partículas   altura media 22.95   energía cinética media 9.24\nun bit    16384 partículas   altura media 22.98   energía cinética media 9.19\ncon FMA   16384 partículas   altura media 22.90   energía cinética media 9.21\n",
+      "errores": ""
+    },
+    {
+      "id": "warps",
+      "orden": "./warps",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                    media   el mayor   aprovechado\ncomo nacieron        36.9     49.9       74 %\nordenadas por celda   36.9     43.8       84 %\n",
+      "errores": ""
+    },
+    {
+      "id": "fases",
+      "orden": "./fases",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "milisegundos por paso\n\npartículas   celdas  ordenar   reunir  inicios  fuerzas    total\n     16384    0.010    0.062    0.007    0.004    0.014    0.098  el primero\n     16384    0.009    0.059    0.004    0.004    0.013    0.090  los demás\n    131072    0.006    0.094    0.031    0.005    0.035    0.171  el primero\n    131072    0.005    0.041    0.008    0.004    0.033    0.091  los demás\n   1048576    0.069    0.126    0.366    0.028    0.202    0.790  el primero\n   1048576    0.037    0.128    0.172    0.028    0.186    0.551  los demás\n",
+      "errores": ""
+    },
+    {
+      "id": "fases-con-fma",
+      "orden": "for f in fases fases-con-fma; do printf '%-14s' $f; ./$f | tail -1 | awk '{print $6 \" ms\"}'; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "fases         0.188 ms\nfases-con-fma 0.164 ms\n",
+      "errores": ""
+    },
+    {
+      "id": "solo-posiciones",
+      "orden": "./solo-posiciones; ./solo-posiciones 4096 100 | sha256sum",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "reunir x e y               0.045 ms\nfuerzas, y traer lo demás  0.207 ms\na9045e7c602e54024c5229d7d4fa7b1d3642f290700b121ddb4d8e64fb687472  -\n",
+      "errores": ""
+    },
+    {
+      "id": "copias",
+      "orden": "./copias",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "un paso, sin copiar nada                    0.56 ms\nbajando x e y después de cada paso          1.16 ms\nbajándolas mientras se ordena el siguiente  0.82 ms\n\nsubir la caja entera, una vez               1.58 ms\ny bajarla                                   1.60 ms\n",
+      "errores": ""
+    },
+    {
+      "id": "parejas",
+      "orden": "./parejas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "cada partícula mira las nueve celdas     0.16 ms\ncada pareja una vez, con atómicos        0.58 ms\nresultados distintos en 20 ejecuciones     20\n",
+      "errores": ""
+    },
+    {
+      "id": "todas",
+      "orden": "./todas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "milisegundos por paso\n\npartículas  directo  teselas  rejilla   parejas por segundo, con teselas\n     16384     0.88     0.79    0.087   341 mil millones\n     65536     9.45     8.34    0.092   515 mil millones\n    262144   120.25   108.00    0.123   636 mil millones\n",
+      "errores": ""
+    },
+    {
+      "id": "todas-huella",
+      "orden": "./todas 64 20 | sha256sum",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "6f7cfc33cfd4b5e82e4ec0ab63440c747aaa579d02c2106fce803ab4664cc4b4  -\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,113 @@
+{
+  "id": "genericos-comparados/cuerpo",
+  "huella": "8c9f655dfdca24cc02d6aa4a442dde96774a93f796656f8e99d9293edf1f2b84",
+  "huellas": {
+    "manifiesto": "7ade6b7b2579c3fa1b79788bcae2d7ec476c7f38c1b539d5c4ffc21bac77253e",
+    "archivos": [
+      {
+        "nombre": "doble.cpp",
+        "huella": "018dd1789e3bf4312a0422c5b6c4b48dfae9c903109515d0d6358b85851de8e8"
+      },
+      {
+        "nombre": "Doble.java",
+        "huella": "aa5bc7e052ecf776ff4d8351fd295c822e715b27b12759b56c857a22a18f6bd2"
+      },
+      {
+        "nombre": "doble.rs",
+        "huella": "952b88f7adbc16ffaeaa92ccf420c28923dda239a39ed63a6b361c22f1a8b130"
+      },
+      {
+        "nombre": "doble.ts",
+        "huella": "8c07b84dd0bdf93a981ec3b2c868e3105b926d2ca3c3d9a212454bce391fd66c"
+      },
+      {
+        "nombre": "doble.py",
+        "huella": "8998a3aa96bc46770b618dc8e5f869dd844057ea9b474042455b746f5d504ea5"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T15:01:16.307Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "javac": "javac 21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "cpp",
+      "orden": "g++ -std=c++23 -Wall -Wextra doble.cpp -o doble && ./doble && echo compila",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "compila\n",
+      "errores": ""
+    },
+    {
+      "id": "cpp-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra doble.cpp -o doble && ./doble && echo compila",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "compila\n",
+      "errores": ""
+    },
+    {
+      "id": "cpp-usar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DUSAR doble.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "doble.cpp: In instantiation of ‘double doble(const T&) [with T = int]’:\ndoble.cpp:8:10:   required from here\n    8 |     doble(7);\n      |     ~~~~~^~~\ndoble.cpp:3:23: error: request for member ‘area’ in ‘figura’, which is of non-class type ‘const int’\n    3 |     return 2 * figura.area();\n      |                ~~~~~~~^~~~\n"
+    },
+    {
+      "id": "cpp-usar-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -DUSAR doble.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "doble.cpp:3:22: error: member reference base type 'const int' is not a structure or union\n    3 |     return 2 * figura.area();\n      |                ~~~~~~^~~~~\ndoble.cpp:8:5: note: in instantiation of function template specialization 'doble<int>' requested here\n    8 |     doble(7);\n      |     ^\n1 error generated.\n"
+    },
+    {
+      "id": "java",
+      "orden": "javac Doble.java",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "Doble.java:3: error: cannot find symbol\n        return 2 * figura.area();\n                         ^\n  symbol:   method area()\n  location: variable figura of type T\n  where T is a type-variable:\n    T extends Object declared in method <T>doble(T)\n1 error\n"
+    },
+    {
+      "id": "rust",
+      "orden": "rustc --edition 2024 doble.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error[E0599]: no method named `area` found for reference `&T` in the current scope\n --> doble.rs:2:18\n  |\n2 |     2.0 * figura.area()\n  |                  ^^^^ method not found in `&T`\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0599`.\n"
+    },
+    {
+      "id": "typescript",
+      "orden": "tsc --noEmit --strict doble.ts",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "doble.ts(2,23): error TS2339: Property 'area' does not exist on type 'T'.\n",
+      "errores": ""
+    },
+    {
+      "id": "python",
+      "orden": "python3 doble.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "empieza\n",
+      "errores": ""
+    },
+    {
+      "id": "python-usar",
+      "orden": "python3 doble.py usar 2>&1 | sed -n \"1p;\\$p\"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "empieza\nAttributeError: 'int' object has no attribute 'area'\n",
+      "errores": ""
+    }
+  ]
+}

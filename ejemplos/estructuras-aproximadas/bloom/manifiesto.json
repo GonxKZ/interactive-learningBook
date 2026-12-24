@@ -1,0 +1,115 @@
+{
+  "id": "estructuras-aproximadas/bloom",
+  "titulo": "Un filtro de Bloom, bit a bit",
+  "archivos": [
+    "bloom.py"
+  ],
+  "pasos": [
+    {
+      "id": "treinta-y-dos",
+      "titulo": "Tres contraseñas en 32 bits",
+      "orden": "python3 bloom.py 32",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "farola50"
+        }
+      },
+      "limites": {
+        "segundos": 60,
+        "memoriaMiB": 1024
+      }
+    },
+    {
+      "id": "bloques",
+      "titulo": "Las mismas, en bloques de ocho",
+      "orden": "python3 bloom.py bloques",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "quizá"
+        }
+      },
+      "limites": {
+        "segundos": 60,
+        "memoriaMiB": 1024
+      }
+    },
+    {
+      "id": "lineas",
+      "titulo": "Lo que cuesta juntarlos en una línea",
+      "orden": "python3 bloom.py lineas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "bits de más"
+        }
+      },
+      "limites": {
+        "segundos": 60,
+        "memoriaMiB": 1024
+      }
+    },
+    {
+      "id": "cuantos-sitios",
+      "titulo": "De uno a catorce sitios por clave",
+      "orden": "python3 bloom.py k",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "fórmula"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 1024
+      }
+    },
+    {
+      "id": "memoria",
+      "titulo": "De 4 a 16 bits por clave",
+      "orden": "python3 bloom.py memoria",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "0,6185"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 1024
+      }
+    },
+    {
+      "id": "pasarse",
+      "titulo": "Meter ocho veces más de lo previsto",
+      "orden": "python3 bloom.py pasarse",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "800000"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 1024
+      }
+    },
+    {
+      "id": "borrar",
+      "titulo": "Borrar poniendo ceros",
+      "orden": "python3 bloom.py borrar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "perdidas"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 1024
+      }
+    }
+  ],
+  "determinista": true
+}

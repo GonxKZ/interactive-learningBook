@@ -1,0 +1,41 @@
+{
+  "id": "sin-cerrojos/aba",
+  "titulo": "Los mismos 64 nodos",
+  "archivos": [
+    "contadas.h",
+    "aba.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "aba",
+      "titulo": "Cuatro hilos sacan y meten",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra aba.cpp -o aba && ./aba",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "sin contador +quedan +\\d de 64(.|\\n)*con contador +quedan 64 de 64, 0 el"
+        }
+      },
+      "limites": {
+        "segundos": 60,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "con-tsan",
+      "titulo": "Con ThreadSanitizer mirando",
+      "orden": "g++ -std=c++23 -O2 -g -fsanitize=thread aba.cpp -o aba-t && ./aba-t && echo 'ThreadSanitizer no ha avisado de nada'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "sin contador +quedan +\\d+ de 64, [1-9](.|\\n)*no ha avisado de nada"
+        }
+      },
+      "limites": {
+        "segundos": 200,
+        "memoriaMiB": 2048
+      }
+    }
+  ],
+  "determinista": false
+}

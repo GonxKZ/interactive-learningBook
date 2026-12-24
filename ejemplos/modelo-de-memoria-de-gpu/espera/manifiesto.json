@@ -1,0 +1,55 @@
+{
+  "id": "modelo-de-memoria-de-gpu/espera",
+  "titulo": "Dos bucles que esperan a que cambie una variable",
+  "archivos": [
+    "espera.cu"
+  ],
+  "pasos": [
+    {
+      "id": "sass",
+      "titulo": "El bucle con una lectura corriente",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 -cubin espera.cu -o espera.cubin && cuobjdump -sass -fun '_Z6esperaPKiPi' espera.cubin | sed -nE 's@^ +/\\*([0-9a-f]{4})\\*/ +(.*;) .*@\\1  \\2@p' | sed '/BRA/q'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "BRA"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 4096
+      }
+    },
+    {
+      "id": "sass-atomica",
+      "titulo": "El bucle con una lectura atómica",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 -cubin espera.cu -o espera.cubin && cuobjdump -sass -fun '_Z11espera_bienPiS_' espera.cubin | sed -nE 's@^ +/\\*([0-9a-f]{4})\\*/ +(.*;) .*@\\1  \\2@p' | sed '/^....  EXIT/q'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "LD.E.STRONG.GPU"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 4096
+      }
+    },
+    {
+      "id": "sass-valla",
+      "titulo": "El bucle con relaxed y una valla al salir",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 -cubin espera.cu -o espera.cubin && cuobjdump -sass -fun '_Z15espera_y_recogePiPKiS_' espera.cubin | sed -nE 's@^ +/\\*([0-9a-f]{4})\\*/ +(.*;) .*@\\1  \\2@p' | sed '/^....  EXIT/q'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "CCTL.IVALL"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 4096
+      }
+    }
+  ],
+  "determinista": false
+}

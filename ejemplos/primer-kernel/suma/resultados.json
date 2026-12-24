@@ -1,0 +1,30 @@
+{
+  "id": "primer-kernel/suma",
+  "huella": "4c7151dbb136d877ae8dbda5099f325f49e2a24b5fa0baffe3bacbc33213420c",
+  "huellas": {
+    "manifiesto": "9c27b8b9569178f857ca18b02ef3b793174c9b6b8e8efa92348683fd3186ba2d",
+    "archivos": [
+      {
+        "nombre": "suma.cu",
+        "huella": "f608e64765e8beba954977e84d25f44fd1164eeb9185b6e990d0dce8d9c0bd8e"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T16:56:55.704Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "pasos": [
+    {
+      "id": "suma",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 suma.cu -o suma && ./suma",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "el último da 999, y 999 en la CPU. Distintos: 0 de 1000000\n",
+      "errores": ""
+    }
+  ]
+}

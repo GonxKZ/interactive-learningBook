@@ -1,0 +1,272 @@
+{
+  "id": "leer-cualquier-linea/examen",
+  "huella": "6ed5a7a9d66b573b13fb5055c14bd957de2fedec8d25596ebb8509660db66c97",
+  "huellas": {
+    "manifiesto": "44148ebe5343a2dd1c34ead90d652cedbeab76c13bc5bba3bf22029344a6fa92",
+    "archivos": [
+      {
+        "nombre": "xdlsym.c",
+        "huella": "ce687e4c06bab716d65af469332ee6d32878fed0ab4f1352f610916eb9eeb1d5"
+      },
+      {
+        "nombre": "menos-uno.c",
+        "huella": "0f573c838e86425cc8469d45ebd098a065d98a3e5f0260181f436b93d38e7ba6"
+      },
+      {
+        "nombre": "digito.c",
+        "huella": "0553996129a5622b2ccac0bcf60dd202475ea589868c070ee438ff0c725c8c80"
+      },
+      {
+        "nombre": "prioridad.cpp",
+        "huella": "642e27060528ec7c5a46733205a7a067f35b163e839ff45d78c2a42562d6e273"
+      },
+      {
+        "nombre": "valor.cpp",
+        "huella": "f9af73e4dff16c60dd85b267ae4629ac677a7fdfe04e1a56c25fe8ab681a5bed"
+      },
+      {
+        "nombre": "ctad.cpp",
+        "huella": "ac7059601fe1fe29095d610316fb9d548f9be124bfd14eaacd16376226771ffd"
+      },
+      {
+        "nombre": "copia.cpp",
+        "huella": "685691e052a50548f70b85e7b4ee66e0be34cddb47ef2b37807e68664e9ba6a0"
+      },
+      {
+        "nombre": "juntos.cpp",
+        "huella": "e718835bc525bc5a1d75f431c7b87ab504dd5a636b9a669713fcac765bf5d2b7"
+      },
+      {
+        "nombre": "tabla.cpp",
+        "huella": "1fb99b6b41a13d5ce7b51ca4ccd2d3949c242c0fffe76cb0f5197c960f5f9004"
+      },
+      {
+        "nombre": "tarea.cpp",
+        "huella": "aba0f4ae799b3032bd82fe896d0491fa3ae1744164d74727069a148e581f2daf"
+      },
+      {
+        "nombre": "invocar.cpp",
+        "huella": "70c25ce2dc5be63c829497b13250a100fcc202da72e91362eff02b796f76de95"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-24T18:55:05.479Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "xdlsym",
+      "orden": "gcc -std=c23 -Wall -Wextra xdlsym.c -o xdlsym && ./xdlsym",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "busca sqlite3_extension_init\nabierto\n",
+      "errores": ""
+    },
+    {
+      "id": "xdlsym-clang",
+      "orden": "clang -std=c23 -Wall -Wextra xdlsym.c -o xdlsym && ./xdlsym",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "busca sqlite3_extension_init\nabierto\n",
+      "errores": ""
+    },
+    {
+      "id": "menos-uno",
+      "orden": "gcc -std=c23 -Wall -Wextra menos-uno.c -o menos-uno && ./menos-uno",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "6\n0xffffffffffffffff\n",
+      "errores": ""
+    },
+    {
+      "id": "menos-uno-clang",
+      "orden": "clang -std=c23 -Wall -Wextra menos-uno.c -o menos-uno && ./menos-uno",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "6\n0xffffffffffffffff\n",
+      "errores": ""
+    },
+    {
+      "id": "digito",
+      "orden": "gcc -std=c23 -Wall -Wextra digito.c -o digito && ./digito",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "55 7 1\n32 4294967280 0\n120 72 0\n",
+      "errores": ""
+    },
+    {
+      "id": "digito-clang",
+      "orden": "clang -std=c23 -Wall -Wextra digito.c -o digito && ./digito",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "55 7 1\n32 4294967280 0\n120 72 0\n",
+      "errores": ""
+    },
+    {
+      "id": "prioridad",
+      "orden": "g++ -std=c++23 -Wall -Wextra prioridad.cpp -o prioridad && ./prioridad",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "3\n4\n1\n",
+      "errores": ""
+    },
+    {
+      "id": "prioridad-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra prioridad.cpp -o prioridad && ./prioridad",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "3\n4\n1\n",
+      "errores": ""
+    },
+    {
+      "id": "valor",
+      "orden": "g++ -std=c++23 -Wall -Wextra valor.cpp -o valor && ./valor",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "2.5 2\n",
+      "errores": ""
+    },
+    {
+      "id": "valor-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra valor.cpp -o valor && ./valor",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "2.5 2\n",
+      "errores": ""
+    },
+    {
+      "id": "valor-sin",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DSIN_PALABRA valor.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "valor.cpp: In function ‘ValueType leer(Iterador)’:\nvalor.cpp:16:16: warning: expected ‘template’ keyword before dependent template name [-Wmissing-template-keyword]\n   16 |     return it->get<ValueType>();\n      |                ^~~\n      |                template\nvalor.cpp:16:29: error: expected primary-expression before ‘>’ token [-Wtemplate-body]\n   16 |     return it->get<ValueType>();\n      |                             ^\nvalor.cpp:16:31: error: expected primary-expression before ‘)’ token [-Wtemplate-body]\n   16 |     return it->get<ValueType>();\n      |                               ^\n"
+    },
+    {
+      "id": "valor-sin-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DSIN_PALABRA valor.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "valor.cpp:16:16: error: use 'template' keyword to treat 'get' as a dependent template name\n   16 |     return it->get<ValueType>();\n      |                ^\n      |                template \n1 error generated.\n"
+    },
+    {
+      "id": "ctad",
+      "orden": "g++ -std=c++23 -Wall -Wextra ctad.cpp -o ctad && ./ctad",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "2 3\n",
+      "errores": ""
+    },
+    {
+      "id": "ctad-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra ctad.cpp -o ctad && ./ctad",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "2 3\n",
+      "errores": ""
+    },
+    {
+      "id": "copia",
+      "orden": "g++ -std=c++23 -Wall -Wextra copia.cpp -o copia && ./copia",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "a mano hola 3\n",
+      "errores": ""
+    },
+    {
+      "id": "copia-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra copia.cpp -o copia && ./copia",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "a mano hola 3\n",
+      "errores": ""
+    },
+    {
+      "id": "copia-sin",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DSIN_NEGAR copia.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "copia.cpp: In function ‘int main()’:\ncopia.cpp:29:28: error: call of overloaded ‘expected(expected<int>&)’ is ambiguous\n   29 |     expected<int> cuatro = tres;\n      |                            ^~~~\ncopia.cpp:29:28: note: there are 2 candidates\ncopia.cpp:16:15: note: candidate 1: ‘constexpr expected<T>::expected(const expected<T>&) requires  is_copy_constructible_v<T> [with T = int]’\n   16 |     constexpr expected(const expected& otro)\n      |               ^~~~~~~~\ncopia.cpp:12:15: note: candidate 2: ‘constexpr expected<T>::expected(const expected<T>&) requires (is_copy_constructible_v<T>) && (is_trivially_copy_constructible_v<T>) [with T = int]’\n   12 |     constexpr expected(const expected&)\n      |               ^~~~~~~~\n"
+    },
+    {
+      "id": "copia-sin-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DSIN_NEGAR copia.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "copia.cpp:29:19: error: call to constructor of 'expected<int>' is ambiguous\n   29 |     expected<int> cuatro = tres;\n      |                   ^        ~~~~\ncopia.cpp:12:15: note: candidate constructor\n   12 |     constexpr expected(const expected&)\n      |               ^\ncopia.cpp:16:15: note: candidate constructor\n   16 |     constexpr expected(const expected& otro)\n      |               ^\ncopia.cpp:18:18: note: similar constraint expressions not considered equivalent; constraint expressions cannot be considered equivalent unless they originate from the same concept\n   18 |         requires(std::is_copy_constructible_v<T>)\n      |                  ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\ncopia.cpp:13:18: note: similar constraint expression here\n   13 |         requires(std::is_copy_constructible_v<T> && std::is_trivially_copy_constructible_v<T>)\n      |                  ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n1 error generated.\n"
+    },
+    {
+      "id": "juntos",
+      "orden": "g++ -std=c++23 -Wall -Wextra juntos.cpp -o juntos && ./juntos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "true\n",
+      "errores": ""
+    },
+    {
+      "id": "juntos-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra juntos.cpp -o juntos && ./juntos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "true\n",
+      "errores": ""
+    },
+    {
+      "id": "tabla",
+      "orden": "g++ -std=c++23 -Wall -Wextra tabla.cpp -o tabla && ./tabla",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "un disco de jazz {1: \"un disco\", 2: \" de jazz\"}\n",
+      "errores": ""
+    },
+    {
+      "id": "tabla-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra tabla.cpp -o tabla && ./tabla",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "un disco de jazz {1: \"un disco\", 2: \" de jazz\"}\n",
+      "errores": ""
+    },
+    {
+      "id": "invocar",
+      "orden": "g++ -std=c++23 -Wall -Wextra invocar.cpp -o invocar && ./invocar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "8\n",
+      "errores": ""
+    },
+    {
+      "id": "invocar-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra invocar.cpp -o invocar && ./invocar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "8\n",
+      "errores": ""
+    },
+    {
+      "id": "tarea",
+      "orden": "g++ -std=c++23 -Wall -Wextra tarea.cpp -o tarea && ./tarea",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "empieza\nhierve el agua\necha la pasta\n",
+      "errores": ""
+    },
+    {
+      "id": "tarea-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra tarea.cpp -o tarea && ./tarea",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "empieza\nhierve el agua\necha la pasta\n",
+      "errores": ""
+    }
+  ]
+}

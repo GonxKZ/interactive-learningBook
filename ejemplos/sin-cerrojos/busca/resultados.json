@@ -1,0 +1,41 @@
+{
+  "id": "sin-cerrojos/busca",
+  "huella": "e892d3b56cf4711510e7c6c52cc7fbca31fa904eebb063b6c6d3c94f3cf1b442",
+  "huellas": {
+    "manifiesto": "b07101be06fe5d4587ad9f4099fa7e176f8a6dce0225c65a4e07f20b3c502e46",
+    "archivos": [
+      {
+        "nombre": "lineal.py",
+        "huella": "2c941131846bbadab7dd35a178465154b80b5f77e08cfab2d54f8d4923630176"
+      },
+      {
+        "nombre": "busca.py",
+        "huella": "f4651467c67e70623323423fe2cad34fbdd1d5156e08050738cc490b11f4539a"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-24T18:47:14.437Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "sin-contador",
+      "orden": "python3 -B busca.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "órdenes 2735, sin explicación 18\npasos de cada hilo: 1 1 2 2 2 2 2 2 2 2 1\n  hilo 2: saca a\n  hilo 2: saca b\n  hilo 2: mete c\n  hilo 1: saca c\n  hilo 3: saca b\n  hilo 3: saca nada\n",
+      "errores": ""
+    },
+    {
+      "id": "con-contador",
+      "orden": "python3 -B busca.py contador",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "órdenes 2735, sin explicación 0\n",
+      "errores": ""
+    }
+  ]
+}

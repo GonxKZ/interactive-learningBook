@@ -1,0 +1,38 @@
+{
+  "id": "subsuncion-de-restricciones/antes",
+  "huella": "769c66818a4213ee8049172ff9000282910f985c0d9c35c478edf536f8b9ec28",
+  "huellas": {
+    "manifiesto": "217fbfc67d9aa49c9bd3d12eb853188acb9b0faf02cd8bebf5d98d3b16becc21",
+    "archivos": [
+      {
+        "nombre": "antes.cpp",
+        "huella": "54d4d9d85ab070cc71e11c054c55f44609fcf752ce24cf1a52ccb9521a7064bd"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T15:40:00.776Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "antes",
+      "orden": "g++ -std=c++23 -Wall -Wextra antes.cpp -o antes && ./antes",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "con signo\nlong\nse copia\npuntero\n",
+      "errores": ""
+    },
+    {
+      "id": "antes-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra antes.cpp -o antes && ./antes",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "con signo\nlong\nse copia\npuntero\n",
+      "errores": ""
+    }
+  ]
+}

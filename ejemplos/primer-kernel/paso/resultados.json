@@ -1,0 +1,37 @@
+{
+  "id": "primer-kernel/paso",
+  "huella": "9014cb2496e7130ec2ac2179ea5a0e525cb2e2d66f19384e33086cc7f9cadf83",
+  "huellas": {
+    "manifiesto": "214ee608625a09da2aa71dbfdeb78bcbb8e3a3c0a1bb955d01848e52a144d532",
+    "archivos": [
+      {
+        "nombre": "paso.cu",
+        "huella": "392a3a9b4cb7a211e3f394a2c4306b5289e660e26f4f44bd7447e1450b352576"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T17:31:43.417Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 46.11
+  },
+  "pasos": [
+    {
+      "id": "paso",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 paso.cu -o paso && ./paso",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "bloques   ningún número   un millón   dos millones   mal\n      1         11.3 µs    496.7 µs       980.5 µs     0\n     36         11.4 µs     21.7 µs        35.9 µs     0\n    216         10.5 µs     14.4 µs        19.0 µs     0\n   3907         11.0 µs     16.5 µs        20.3 µs     0\n",
+      "errores": ""
+    }
+  ]
+}

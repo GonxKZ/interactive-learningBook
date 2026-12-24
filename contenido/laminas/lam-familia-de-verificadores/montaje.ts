@@ -6,7 +6,7 @@
  * En el recorrido, encima de la losa crece lo que pone quien la usa. Las hojas dan el orden de los pasos, no una medida.
  */
 import type { EstadoDelPaso } from '#dominio/montaje/contrato.ts';
-import { caja, conCamara, flecha, letra, pasosDe } from '#dominio/montaje/formas.ts';
+import { caja, conCamara, flecha, letra, type Mas, pasosDe } from '#dominio/montaje/formas.ts';
 import type { Material, Montaje, Solido, V3 } from '#dominio/montaje/montaje.ts';
 
 type Herramienta = 'prusti' | 'aeneas' | 'oxide' | 'rustbelt' | 'refinedrust' | 'refinedc' | 'dimsum';
@@ -45,7 +45,7 @@ const PISO = { cimiento: 1, iris: 2.2 } as const;
 const FILA = { detras: { z: -4.6, alto: 5.2 }, delante: { z: -0.6, alto: 3.9 } } as const;
 const LOSA = { grosor: 0.5, fondo: 2.8 } as const;
 /** Al despiezar se levanta entera, y debajo de sus pilares queda a la vista en qué se apoyaba. */
-const SUBE = { aparte: [0, 1.1, 0] as V3, turno: 0.5 } as const;
+const SUBE: Mas = { aparte: [0, 1.1, 0], turno: 0.5 };
 
 const anchoDe = ([x0, x1]: readonly [number, number]): number => x1 - x0;
 const centroDe = ([x0, x1]: readonly [number, number]): number => (x0 + x1) / 2;

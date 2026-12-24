@@ -251,7 +251,7 @@ function funcion({ leida, llamada, hecha }: Estado): readonly Solido[] {
 }
 
 /** Las direcciones, tendidas. La de la función sale de su casilla, y la que ella usa para leer es la del dato. */
-function hilos({ seguidas, enCurso, leida, llamada, hecha }: Estado): readonly Solido[] {
+function hilos({ seguidas, enCurso, leida, hecha }: Estado): readonly Solido[] {
   const arriba = SUELO + 0.9;
   const [aDatos, aTabla] = PALABRAS;
   const fuerte = (id: Palabra): number => (enCurso === id ? 1 : 0.25);

@@ -1,0 +1,83 @@
+{
+  "id": "algoritmos-de-cadenas/buscadores",
+  "titulo": "Seis maneras de buscar",
+  "archivos": [
+    "buscar.hpp",
+    "tabla.cpp",
+    "comprobar.cpp",
+    "contar.cpp",
+    "medir.cpp",
+    "textos.hpp",
+    "reloj.hpp",
+    "libro.txt"
+  ],
+  "pasos": [
+    {
+      "id": "tabla",
+      "titulo": "La función de fallo de «abacabab»",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 -mavx2 tabla.cpp -o tabla && ./tabla",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "7  abacaba     aba                      3"
+        }
+      }
+    },
+    {
+      "id": "comprobar",
+      "titulo": "Todas dan la misma respuesta",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 -mavx2 comprobar.cpp -o comprobar && ./comprobar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "respuestas distintas de las de find: 0"
+        }
+      }
+    },
+    {
+      "id": "contar-dos",
+      "titulo": "Cuántas letras miran las dos primeras",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 -mavx2 contar.cpp -o contar && ./contar dos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "este libro +1\\.06 +1\\.04\\n(.|\\n)*a\\.\\.\\.ab +16\\.00 +2\\.00"
+        }
+      }
+    },
+    {
+      "id": "contar",
+      "titulo": "Cuántas letras mira cada una",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 -mavx2 contar.cpp -o contar && ./contar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "este libro +1\\.06 +1\\.04 +0\\.20(.|\\n)*a\\.\\.\\.ab +16\\.00 +2\\.00 +2\\.00"
+        }
+      }
+    },
+    {
+      "id": "dos",
+      "titulo": "Las dos primeras, con este libro",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 -mavx2 medir.cpp -o medir && ./medir dos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^ciclos por letra +el libro\\ningenua +[2-5]\\.\\d\\d\\nKMP +([3-9]|1\\d)\\.\\d\\d$"
+        }
+      }
+    },
+    {
+      "id": "medir",
+      "titulo": "Cuánto tarda cada una",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 -mavx2 medir.cpp -o medir && ./medir",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "ingenua +\\d+\\.\\d\\d(.|\\n)*KMP +\\d+\\.\\d\\d(.|\\n)*filtro +0\\.\\d\\d +0\\.\\d\\d +\\d\\.\\d\\d +0\\.\\d\\d +0\\.\\d\\d +\\d+\\.\\d\\d"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

@@ -1,0 +1,57 @@
+{
+  "id": "del-triangulo-al-pixel/alfa",
+  "titulo": "Componer imágenes con transparencia",
+  "archivos": [
+    "borde.cpp",
+    "doce.py",
+    "cristales.cpp",
+    "octetos.c"
+  ],
+  "pasos": [
+    {
+      "id": "borde",
+      "titulo": "Un borde rojo que se reduce a la mitad",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror borde.cpp -o borde && ./borde",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "(191, 128, 128)"
+        }
+      }
+    },
+    {
+      "id": "doce",
+      "titulo": "Los doce operadores",
+      "orden": "python3 doce.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "A encima de B"
+        }
+      }
+    },
+    {
+      "id": "cristales",
+      "titulo": "Dos cristales en un orden y en otro",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror cristales.cpp -o cristales && ./cristales",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "(102,  41, 194)"
+        }
+      }
+    },
+    {
+      "id": "octetos",
+      "titulo": "La mezcla con enteros de 8 bits",
+      "orden": "gcc -std=c23 -O2 -Wall -Wextra -Werror octetos.c -o octetos && ./octetos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "de 65536 productos, 0 mal"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

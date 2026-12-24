@@ -1,0 +1,53 @@
+{
+  "id": "rx-comportamiento-erroneo",
+  "titulo": "Lo que devuelve una variable sin valor",
+  "archivo": "puntos.cpp",
+  "capas": [
+    {
+      "id": "suponer",
+      "genera": "ensamblador",
+      "compilador": "clang",
+      "opciones": "-std=c++26 -O2 -w"
+    },
+    {
+      "id": "ir-relleno",
+      "genera": "llvm-ir",
+      "compilador": "clang",
+      "opciones": "-std=c++26 -O0 -w -ftrivial-auto-var-init=pattern"
+    },
+    {
+      "id": "relleno",
+      "genera": "ensamblador",
+      "compilador": "clang",
+      "opciones": "-std=c++26 -O2 -w -ftrivial-auto-var-init=pattern"
+    }
+  ],
+  "notas": [
+    {
+      "capa": "suponer",
+      "contiene": "movl\t$15, %eax",
+      "texto": "Devuelve siempre 15. Clang no ha leído `socio`, que venía en `edi`, y tampoco ninguna memoria."
+    },
+    {
+      "capa": "ir-relleno",
+      "de": "int puntos;",
+      "contiene": "store i32 -1431655766",
+      "texto": "Con la opción de rellenar, la declaración guarda un valor. En hexadecimal es `0xAAAAAAAA`, el mismo byte cuatro veces."
+    },
+    {
+      "capa": "relleno",
+      "contiene": "testl\t%edi, %edi",
+      "texto": "Ahora sí mira `socio`, porque hay dos respuestas."
+    },
+    {
+      "capa": "relleno",
+      "contiene": "movl\t$-1431655766, %eax",
+      "texto": "El relleno va en `eax`, que es donde se devuelve el resultado."
+    },
+    {
+      "capa": "relleno",
+      "contiene": "cmovnel\t%ecx, %eax",
+      "texto": "Si `socio` no era cero, encima se escribe el 15."
+    }
+  ]
+}

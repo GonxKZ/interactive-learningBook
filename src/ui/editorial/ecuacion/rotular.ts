@@ -6,7 +6,17 @@ const LINEA_MINIMA = 5;
 
 const corta = (uno: DOMRect, x: number): boolean => uno.left - 1 < x && x < uno.right + 1;
 
-export function rotular(figura: HTMLElement): void {
+/**
+ * Escribe los de varias fórmulas a la vez. Cada una mira y escribe por turnos, y en cada turno pasan todas: si fuera
+ * una entera detrás de otra, el navegador tendría que colocar el capítulo de nuevo para cada fórmula.
+ */
+export function rotular(...figuras: readonly HTMLElement[]): void {
+  let enMarcha = figuras.map(porTurnos);
+  while (enMarcha.length > 0) enMarcha = enMarcha.filter((una) => una.next().done !== true);
+}
+
+/** Se para antes de cada cambio de mirar a escribir y de escribir a mirar. */
+function* porTurnos(figura: HTMLElement): Generator<undefined, void> {
   const lamina = figura.querySelector<HTMLElement>('[data-lamina]');
   const formula = figura.querySelector<HTMLElement>('[data-formula]');
   const hueco = figura.querySelector<HTMLElement>('[data-rotulos]');
@@ -50,7 +60,9 @@ export function rotular(figura: HTMLElement): void {
     rotulo.append(...(nombre?.cloneNode(true).childNodes ?? []));
     return rotulo;
   });
+  yield;
   hueco.replaceChildren(...rotulos);
+  yield;
   const reparto = repartirRotulos(
     sitios.map(({ x, abajo, arriba }, uno) => ({
       x: x - caja.left,
@@ -60,6 +72,7 @@ export function rotular(figura: HTMLElement): void {
     })),
     caja.width,
   );
+  yield;
   // El que no tiene por dónde salir se escribe encima de su tira.
   for (const tira of figura.querySelectorAll<HTMLElement>('.ec-tira'))
     tira.toggleAttribute(
@@ -71,16 +84,20 @@ export function rotular(figura: HTMLElement): void {
     return;
   }
   // El sitio se guardó a ojo al construir. Si hacía falta más, se abre ahora.
-  for (const [lado, hacen] of [
+  const lados = [
     ['--filas-abajo', reparto.abajo],
     ['--filas-arriba', reparto.arriba],
-  ] as const) {
-    lamina.style.removeProperty(lado);
-    if (hacen > Number(getComputedStyle(lamina).getPropertyValue(lado)))
-      lamina.style.setProperty(lado, String(hacen));
-  }
+  ] as const;
+  for (const [lado] of lados) lamina.style.removeProperty(lado);
+  yield;
+  const guardadas = getComputedStyle(lamina);
+  const faltan = lados.filter(([lado, hacen]) => hacen > Number(guardadas.getPropertyValue(lado)));
+  yield;
+  for (const [lado, hacen] of faltan) lamina.style.setProperty(lado, String(hacen));
+  yield;
   const [techo, suelo] = [formula.offsetTop, formula.offsetTop + formula.offsetHeight];
   const alto = rotulos[0]?.offsetHeight ?? 0;
+  yield;
   sitios.forEach(({ simbolo, x, top, bottom }, uno) => {
     const [rotulo, puesto] = [rotulos[uno], reparto.rotulos[uno]];
     if (rotulo === undefined || puesto === undefined) return;

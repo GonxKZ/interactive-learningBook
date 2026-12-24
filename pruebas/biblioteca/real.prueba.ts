@@ -202,8 +202,8 @@ describe('abrir la biblioteca de verdad', () => {
     expect(hito('ms-1968-thompson-regex-nfa')?.nuevoLimite).toContain('retrorreferencias');
     expect(arista('e-058')?.porQue).toContain('a costa de tiempo');
     expect(biblioteca.correcciones.get('e-123')?.map((c) => c.clase)).toEqual(['contenido']);
-    expect(biblioteca.correcciones.size).toBe(610);
-    expect([...biblioteca.correcciones.values()].flat()).toHaveLength(841);
+    expect(biblioteca.correcciones.size).toBe(611);
+    expect([...biblioteca.correcciones.values()].flat()).toHaveLength(842);
   });
 
   it('ir detrás en la lista de un tema no hace que un hito salga del anterior', () => {

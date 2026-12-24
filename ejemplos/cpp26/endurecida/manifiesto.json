@@ -1,0 +1,33 @@
+{
+  "id": "cpp26/endurecida",
+  "titulo": "Dieciséis descuidos con la biblioteca",
+  "archivos": [
+    "casos.cpp",
+    "aparte.hpp"
+  ],
+  "pasos": [
+    {
+      "id": "sin",
+      "titulo": "Con -O2",
+      "orden": "g++ -std=c++26 -Wall -Wextra -O2 casos.cpp -o casos && ./casos | expand -t 34 | tail -n 1",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "se paran 0 de 16"
+        }
+      }
+    },
+    {
+      "id": "con",
+      "titulo": "Con -O2 y -D_GLIBCXX_ASSERTIONS",
+      "orden": "g++ -std=c++26 -Wall -Wextra -O2 -D_GLIBCXX_ASSERTIONS casos.cpp -o casos && ./casos | expand -t 34",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "se paran 15 de 16"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

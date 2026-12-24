@@ -1,0 +1,45 @@
+{
+  "id": "cpp26/biblioteca",
+  "titulo": "Veinte piezas de la biblioteca",
+  "archivos": [
+    "piezas.txt",
+    "tabla.sh",
+    "hay.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "gcc",
+      "titulo": "Las que trae libstdc++ 15",
+      "orden": "LC_ALL=C.UTF-8 bash tabla.sh g++",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "inplace_vector"
+        }
+      }
+    },
+    {
+      "id": "clang",
+      "titulo": "Si Clang ve lo mismo",
+      "orden": "LC_ALL=C.UTF-8 bash tabla.sh g++ > gcc.txt && LC_ALL=C.UTF-8 bash tabla.sh clang++ > clang.txt && cmp gcc.txt clang.txt && echo \"las dos tablas son iguales\"",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "iguales"
+        }
+      }
+    },
+    {
+      "id": "hay",
+      "titulo": "Dos piezas que ya están",
+      "orden": "g++ -std=c++26 -Wall -Wextra hay.cpp -o hay -lstdc++exp && LC_ALL=C.UTF-8 ./hay && LC_ALL=C ./hay | tail -n 1",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "ANSI_X3.4"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

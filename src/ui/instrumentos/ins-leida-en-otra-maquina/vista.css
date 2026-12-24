@@ -1,0 +1,380 @@
+@import '../formas/formas.css';
+
+/*
+ * La cinta y sus dos reglas van en una sola rejilla, para que cada marca caiga encima de su byte. Por renglón hay cuatro
+ * filas: la regla de quien escribe, los bytes, la regla de quien lee y un hueco.
+ */
+@layer componentes {
+  .leida {
+    --regla: 1.5rem;
+    --byte: 1.625rem;
+    --entre: 0.25rem;
+    --margen: 1.5rem;
+
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--e1);
+    min-inline-size: 13.5rem;
+    font-size: var(--cuerpo-rotulo);
+    line-height: 1.2;
+  }
+
+  .formas:has(> .leida) {
+    gap: var(--e2);
+  }
+
+  .leida__programa > span {
+    display: inline-flex;
+    gap: 0.35em;
+    align-items: center;
+    min-block-size: var(--dedo);
+  }
+
+  .leida__programa b {
+    font-weight: var(--peso-fuerte);
+  }
+
+  .leida__leyenda {
+    color: var(--tinta-secundaria);
+    font-size: var(--letra-chica);
+    text-wrap: pretty;
+  }
+
+  .leida__reglas {
+    display: grid;
+    grid-template-columns: var(--margen) repeat(8, minmax(0, 1fr));
+    grid-template-rows: repeat(var(--renglones-de-cinta), var(--regla) var(--byte) var(--regla) var(--entre));
+    /* Detrás del último renglón no hace falta hueco. */
+    margin-block-end: calc(-1 * var(--entre));
+    font-family: var(--letra-codigo);
+  }
+
+  /* — El archivo ————————————————————————————————————————————————————————————— */
+
+  /* El lomo, del que salen los trozos de papel. */
+  .leida__archivo {
+    display: grid;
+    grid-row: 2 / calc(4 * var(--ultimo) + 3);
+    grid-column: 1;
+    grid-template-rows: subgrid;
+    border: var(--trazo) solid var(--linea-firme);
+    background: var(--papel-hundido);
+    color: var(--tinta-secundaria);
+    font-size: var(--letra-chica);
+  }
+
+  .leida__archivo > span {
+    grid-row: calc(4 * var(--renglon) + 1);
+    place-self: center;
+  }
+
+  /* Entre el primer trozo y el segundo, que siempre los hay. */
+  .leida__archivo > b {
+    grid-row: 2 / 5;
+    place-self: center;
+    font-family: var(--letra-prosa);
+    font-weight: inherit;
+    rotate: 180deg;
+    writing-mode: vertical-rl;
+  }
+
+  .leida__papel,
+  .leida__byte {
+    grid-row: calc(4 * var(--renglon) + 2);
+  }
+
+  .leida__papel {
+    grid-column: 2 / calc(var(--hasta) + 2);
+    border: var(--trazo) solid var(--linea-firme);
+    border-inline-start: 0;
+    background: var(--papel-hundido);
+  }
+
+  /* Al señalar el lomo se señala todo el papel. */
+  .leida__archivo:is([data-senalada], [data-elegida], [data-vecina]) ~ .leida__papel {
+    border-color: var(--tinta);
+  }
+
+  .leida__byte {
+    display: grid;
+    grid-column: calc(var(--casilla) + 2);
+    place-items: center;
+    margin-block: var(--trazo);
+    border-inline-start: var(--trazo) solid var(--linea);
+    background: var(--papel-elevado);
+    font-size: var(--letra-de-dato);
+  }
+
+  /* Deja ver el canto derecho del papel. */
+  .leida__byte[data-ultimo] {
+    margin-inline-end: var(--trazo);
+  }
+
+  .leida__byte > b {
+    font-weight: inherit;
+  }
+
+  .leida__byte[data-relleno] {
+    background:
+      repeating-linear-gradient(-45deg, var(--linea) 0 1px, transparent 1px 5px), var(--papel-hundido);
+    color: var(--tinta-secundaria);
+  }
+
+  /* Las rayas no llegan a las cifras, que se leerían peor. */
+  .leida__byte[data-relleno] > b {
+    padding-inline: 0.125rem;
+    background: var(--papel-hundido);
+  }
+
+  .leida__byte[data-nuevo] {
+    background: var(--acento-suave);
+  }
+
+  /* Donde empieza un campo para quien escribió. */
+  .leida__byte[data-empieza] {
+    border-inline-start: var(--trazo-firme) solid var(--tinta);
+  }
+
+  /* — Las reglas ————————————————————————————————————————————————————————————— */
+
+  /* La caja del nombre, que es lo que ocupa la pieza. */
+  .leida__tramo {
+    --tinta-de-regla: var(--tinta-secundaria);
+    --cede: 0;
+    /* Lo que mide una casilla, contado desde aquí dentro. */
+    --ancho-de-casilla: calc(100% / (var(--hasta) - var(--casilla) - var(--cede)));
+
+    position: relative;
+    display: grid;
+    grid-row: calc(4 * var(--renglon) + var(--fila));
+    grid-column: calc(var(--casilla) + var(--cede) + 2) / calc(var(--hasta) + 2);
+    justify-items: center;
+    min-inline-size: 0;
+    outline: none;
+  }
+
+  .leida__tramo[data-cede] {
+    --cede: 1;
+  }
+
+  .leida__tramo[data-quien='escribe'] {
+    --fila: 1;
+  }
+
+  .leida__tramo[data-quien='lee'] {
+    --fila: 3;
+  }
+
+  /* Lo que coge en cada renglón, sea en el de su nombre o en otro. */
+  .leida__parte {
+    position: absolute;
+    inset-block-start: calc(var(--a-renglones) * (2 * var(--regla) + var(--byte) + var(--entre)));
+    inset-inline-start: calc((var(--a-casillas) - var(--cede)) * var(--ancho-de-casilla));
+    inline-size: calc(var(--casillas) * var(--ancho-de-casilla));
+    block-size: var(--regla);
+  }
+
+  .leida__tramo[data-vecina] > .leida__parte {
+    outline: 1.5px dotted var(--tinta-secundaria);
+  }
+
+  .leida__tramo:is([data-senalada], [data-elegida]) > .leida__parte {
+    outline: 1.5px solid var(--tinta);
+  }
+
+  .leida__tramo:focus-visible > .leida__parte {
+    outline: 2px solid var(--foco);
+  }
+
+  /* La raya, con sus dos topes, que tocan la cinta. */
+  .leida__parte::before {
+    position: absolute;
+    inset-inline: 2px;
+    block-size: 0.375rem;
+    border: 0 solid var(--tinta-de-regla);
+    content: '';
+  }
+
+  .leida__parte[data-abre]::before {
+    border-inline-start-width: 1.5px;
+  }
+
+  .leida__parte[data-cierra]::before {
+    border-inline-end-width: 1.5px;
+  }
+
+  [data-quien='escribe'] > .leida__parte::before {
+    inset-block-end: 1px;
+    border-block-start-width: 1.5px;
+  }
+
+  [data-quien='lee'] > .leida__parte::before {
+    inset-block-start: 1px;
+    border-block-end-width: 1.5px;
+  }
+
+  .leida__tramo[data-relleno] > .leida__parte::before {
+    border-block-style: dotted;
+  }
+
+  /* La punta de la flecha, sobre la raya. */
+  .leida__parte[data-punta]::after {
+    position: absolute;
+    inline-size: 0.375rem;
+    block-size: 0.4375rem;
+    background: var(--tinta-de-regla);
+    content: '';
+  }
+
+  .leida__parte[data-punta='final']::after {
+    inset-inline-end: 2px;
+    clip-path: polygon(0 0, 100% 50%, 0 100%);
+  }
+
+  .leida__parte[data-punta='principio']::after {
+    inset-inline-start: 2px;
+    clip-path: polygon(100% 0, 0 50%, 100% 100%);
+  }
+
+  [data-quien='escribe'] > .leida__parte[data-punta]::after {
+    inset-block-end: calc(0.15625rem + 0.25px);
+  }
+
+  [data-quien='lee'] > .leida__parte[data-punta]::after {
+    inset-block-start: calc(0.15625rem + 0.25px);
+  }
+
+  .leida__rotulo {
+    display: flex;
+    gap: 0.25ch;
+    align-items: center;
+    align-self: start;
+    block-size: 1rem;
+    padding-inline: 0.2ch;
+    white-space: nowrap;
+  }
+
+  [data-quien='lee'] .leida__rotulo {
+    align-self: end;
+  }
+
+  /* Una casilla sola es más estrecha que su nombre, y el tramo de al lado le deja sitio. */
+  .leida__tramo[data-solo] {
+    justify-items: start;
+  }
+
+  .leida__tramo[data-solo] > .leida__rotulo {
+    padding-inline: 0;
+  }
+
+  .leida__tramo[data-relleno] {
+    justify-items: end;
+    color: var(--tinta-secundaria);
+  }
+
+  .leida__rotulo b {
+    margin-inline-start: 0.35ch;
+    font-weight: var(--peso-fuerte);
+  }
+
+  .leida__tramo[data-como='sin-leer'] {
+    color: var(--tinta-secundaria);
+  }
+
+  .leida__tramo[data-activo] {
+    --tinta-de-regla: var(--acento);
+  }
+
+  .leida__tramo:is([data-como='bien'], [data-como='mal']) {
+    --tinta-de-regla: var(--tinta);
+  }
+
+  .leida__tramo[data-como='mal'] .leida__rotulo {
+    background: repeating-linear-gradient(-45deg, var(--acento-suave) 0 4px, transparent 4px 8px);
+  }
+
+  .leida__senal {
+    inline-size: 0.5625rem;
+    block-size: 0.5625rem;
+    fill: none;
+    stroke: currentcolor;
+    stroke-width: 1.75;
+  }
+
+  /* Lo que está leyendo: los bytes que le caen encima, sean de quien sean. */
+  .leida__ventana {
+    grid-row: calc(4 * var(--renglon) + 2);
+    grid-column: calc(var(--casilla) + 2) / calc(var(--hasta) + 2);
+    border: 0 solid var(--acento);
+    border-block-width: 2px;
+    pointer-events: none;
+  }
+
+  .leida__ventana[data-abre] {
+    border-inline-start-width: 2px;
+  }
+
+  .leida__ventana[data-cierra] {
+    border-inline-end-width: 2px;
+  }
+
+  /* — Con qué máquina se lee —————————————————————————————————————————————————— */
+
+  .leida__maquinas {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    border: var(--trazo) solid var(--linea-firme);
+    border-radius: var(--radio);
+  }
+
+  .leida__maquinas > button {
+    min-block-size: 2.75rem;
+    padding: 0 0.125rem;
+    border: 0;
+    border-inline-start: var(--trazo) solid var(--linea-firme);
+    background: none;
+    color: var(--tinta);
+    cursor: pointer;
+    font: inherit;
+    font-size: var(--letra-chica);
+    line-height: 1.15;
+  }
+
+  .leida__maquinas > button:first-child {
+    border-inline-start: 0;
+  }
+
+  .leida__maquinas > button:hover {
+    background: var(--papel-hundido);
+  }
+
+  .leida__maquinas > button[aria-pressed='true'] {
+    background: var(--acento-suave);
+    box-shadow: inset 0 -2px 0 var(--acento);
+    font-weight: var(--peso-fuerte);
+  }
+
+  @container vista (min-width: 24rem) {
+    .leida {
+      --regla: 1.6875rem;
+      --byte: 2.125rem;
+      --entre: 0.375rem;
+      --margen: 1.75rem;
+
+      font-size: var(--cuerpo-nota);
+    }
+
+    .leida__byte {
+      font-size: 0.9375rem;
+    }
+
+    .leida__leyenda,
+    .leida__archivo {
+      font-size: var(--cuerpo-rotulo);
+    }
+
+    .leida__maquinas > button {
+      font-size: var(--cuerpo-nota);
+    }
+  }
+}

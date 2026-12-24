@@ -1,0 +1,73 @@
+{
+  "id": "subsuncion-de-restricciones/negar",
+  "titulo": "Condiciones con una negación",
+  "determinista": true,
+  "archivos": [
+    "negar.cpp",
+    "tampoco.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "sin-nombre",
+      "titulo": "Dos veces la misma negación, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c negar.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "is ambiguous"
+      }
+    },
+    {
+      "id": "sin-nombre-clang",
+      "titulo": "Dos veces la misma negación, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c negar.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "is ambiguous"
+      }
+    },
+    {
+      "id": "con-nombre",
+      "titulo": "La negación, con nombre, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DCON_NOMBRE negar.cpp -o negar && ./negar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "tiene coma"
+        }
+      }
+    },
+    {
+      "id": "con-nombre-clang",
+      "titulo": "La negación, con nombre, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -DCON_NOMBRE negar.cpp -o negar && ./negar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "tiene coma"
+        }
+      }
+    },
+    {
+      "id": "tampoco",
+      "titulo": "Negar algo que no existe, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra tampoco.cpp -o tampoco && ./tampoco",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "int            false true"
+        }
+      }
+    },
+    {
+      "id": "tampoco-clang",
+      "titulo": "Negar algo que no existe, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra tampoco.cpp -o tampoco && ./tampoco",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "int            false true"
+        }
+      }
+    }
+  ]
+}

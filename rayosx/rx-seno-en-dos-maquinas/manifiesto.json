@@ -1,0 +1,6 @@
+{
+  "id": "rx-seno-en-dos-maquinas",
+  "titulo": "El seno de un hilo de la GPU, con tres términos",
+  "archivo": "senos.cu",
+  "capas": [{ "id": "sass", "genera": "sass" }]
+}

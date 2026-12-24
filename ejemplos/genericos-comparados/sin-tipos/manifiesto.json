@@ -1,0 +1,43 @@
+{
+  "id": "genericos-comparados/sin-tipos",
+  "titulo": "Lo que TypeScript quita y lo que no mira",
+  "determinista": true,
+  "archivos": [
+    "pila.ts",
+    "tres.ts",
+    "formas.ts"
+  ],
+  "pasos": [
+    {
+      "id": "pila",
+      "titulo": "El archivo que sale",
+      "orden": "tsc --strict --target es2024 pila.ts && cat pila.js && node pila.js",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "8"
+        }
+      }
+    },
+    {
+      "id": "tres",
+      "titulo": "`any`, `unknown` y `T`",
+      "orden": "tsc --strict --target es2024 tres.ts",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "tres.ts(6,11): error TS2571: Object is of type 'unknown'."
+      }
+    },
+    {
+      "id": "formas",
+      "titulo": "Dos clases con la misma forma",
+      "orden": "tsc --strict --target es2024 formas.ts && node formas.js",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "1"
+        }
+      }
+    }
+  ]
+}

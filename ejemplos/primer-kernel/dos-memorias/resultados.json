@@ -1,0 +1,45 @@
+{
+  "id": "primer-kernel/dos-memorias",
+  "huella": "31db12d6cd3e9b70fd3e44f6373c28830e4ab21d15e09dbcc506a88097d36839",
+  "huellas": {
+    "manifiesto": "9f37b5a24d7afca2fdd6105642403bfc1facf56aa164b030e437ffdfdc33293d",
+    "archivos": [
+      {
+        "nombre": "direcciones.cu",
+        "huella": "95b517b7f147ef8c98b06c581487b737899e1ff1f3b3729e8c9f841d113436c6"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T16:43:02.202Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1286,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 38.9
+  },
+  "pasos": [
+    {
+      "id": "compila",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 direcciones.cu -o direcciones",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "lee",
+      "orden": "./direcciones",
+      "codigoDeSalida": null,
+      "senal": "SIGSEGV",
+      "salida": "en la CPU  ‹A›\nen la GPU  ‹B›\n",
+      "errores": ""
+    }
+  ]
+}

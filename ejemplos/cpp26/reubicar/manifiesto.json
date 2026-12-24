@@ -1,0 +1,30 @@
+{
+  "id": "cpp26/reubicar",
+  "titulo": "Un tipo que se puede llevar copiando sus bytes",
+  "archivos": [
+    "dueno.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "clang",
+      "titulo": "Con Clang",
+      "orden": "clang++ -std=c++26 -Wall -Wextra dueno.cpp -o dueno && ./dueno",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "copiando sus bytes"
+        }
+      }
+    },
+    {
+      "id": "gcc",
+      "titulo": "Con GCC",
+      "orden": "g++ -std=c++26 -fno-diagnostics-show-caret -c dueno.cpp 2>&1 | grep -m 1 error; exit 1",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "trivially_relocatable_if_eligible"
+      }
+    }
+  ],
+  "determinista": true
+}

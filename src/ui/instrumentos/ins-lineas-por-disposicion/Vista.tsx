@@ -67,6 +67,16 @@ function Vista({ estado, sucesos, pieza }: Props) {
   return (
     <div className="lpd banco__desliza">
       <p className="lpd-como">{`${conMayuscula(COMO[estado.disposicion])}.`}</p>
+      <p className="lpd-leyenda">
+        <span>
+          <i data-de-mover="" aria-hidden="true" />
+          para mover
+        </span>
+        <span>
+          <i aria-hidden="true" />
+          para pintar
+        </span>
+      </p>
       <p className="lpd-que">
         <span>{conMayuscula(QUE[estado.recorrido])}</span>
         <span>{tratada === null ? '' : `ahora, la ${tratada.particula}`}</span>

@@ -1,0 +1,70 @@
+{
+  "id": "estructuras-aproximadas/cuco",
+  "titulo": "Huellas en una tabla cuco",
+  "archivos": [
+    "cuco.py"
+  ],
+  "pasos": [
+    {
+      "id": "llenar",
+      "titulo": "Hasta dónde se llena",
+      "orden": "python3 cuco.py llenar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "primer fallo"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 1024
+      }
+    },
+    {
+      "id": "tasa",
+      "titulo": "Lo que se equivoca y lo que ocupa",
+      "orden": "python3 cuco.py tasa",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Bloom con esa tasa"
+        }
+      },
+      "limites": {
+        "segundos": 400,
+        "memoriaMiB": 1024
+      }
+    },
+    {
+      "id": "quitar",
+      "titulo": "Borrar las que están y las que no",
+      "orden": "python3 cuco.py quitar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "se pierden"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 1024
+      }
+    },
+    {
+      "id": "repetida",
+      "titulo": "La misma clave diez veces",
+      "orden": "python3 cuco.py repetida",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "no cabe"
+        }
+      },
+      "limites": {
+        "segundos": 60,
+        "memoriaMiB": 1024
+      }
+    }
+  ],
+  "determinista": true
+}

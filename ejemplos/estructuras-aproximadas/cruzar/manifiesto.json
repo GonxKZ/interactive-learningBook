@@ -1,0 +1,26 @@
+{
+  "id": "estructuras-aproximadas/cruzar",
+  "titulo": "Los que tienen en común dos conjuntos",
+  "archivos": [
+    "cruzar.cpp",
+    "reloj.hpp"
+  ],
+  "pasos": [
+    {
+      "id": "cruzar",
+      "titulo": "Listas en orden o trozos",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 -march=x86-64-v3 cruzar.cpp -o cruzar && ./cruzar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "trozos"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 2048
+      }
+    }
+  ],
+  "determinista": false
+}

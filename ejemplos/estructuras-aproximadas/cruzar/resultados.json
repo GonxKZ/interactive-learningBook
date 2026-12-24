@@ -1,0 +1,40 @@
+{
+  "id": "estructuras-aproximadas/cruzar",
+  "huella": "2588c2d611b55a81ea8509421a5b3333152282f28550b851c8346c5fc0121858",
+  "huellas": {
+    "manifiesto": "d4c7037a3397646c871452755b565b02d8225c42b2e7eb0cb148fd5dd9d9653f",
+    "archivos": [
+      {
+        "nombre": "cruzar.cpp",
+        "huella": "82e3754f8f00d1ec5ca926cb01a812906b51e8a9415f88f657ea646d40c442c3"
+      },
+      {
+        "nombre": "reloj.hpp",
+        "huella": "194f8d624205dfb835a3a7e794bb2f9aca38a08e8a1e1957655a346bd636808b"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T17:34:57.286Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 49.07
+  },
+  "pasos": [
+    {
+      "id": "cruzar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 -march=x86-64-v3 cruzar.cpp -o cruzar && ./cruzar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "uno de cada     números   comunes   ciclos: listas   trozos\n          2     8391563   4196781             3,30     0,02\n          8     2097375    261592             4,35     0,07\n         15     1117720     74705             4,32     0,14\n         17      986650     58388             4,48     4,25\n        100      168118      1654             4,72     4,81\n       1000       16769        20             4,69     4,66\n",
+      "errores": ""
+    }
+  ]
+}

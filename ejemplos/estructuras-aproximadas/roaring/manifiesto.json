@@ -1,0 +1,55 @@
+{
+  "id": "estructuras-aproximadas/roaring",
+  "titulo": "Trozos de 65 536 números",
+  "archivos": [
+    "roaring.py"
+  ],
+  "pasos": [
+    {
+      "id": "dibujo",
+      "titulo": "Tres trozos distintos",
+      "orden": "python3 roaring.py dibujo",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "también"
+        }
+      },
+      "limites": {
+        "segundos": 60,
+        "memoriaMiB": 1024
+      }
+    },
+    {
+      "id": "umbral",
+      "titulo": "Lista o mapa",
+      "orden": "python3 roaring.py umbral",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "elige"
+        }
+      },
+      "limites": {
+        "segundos": 60,
+        "memoriaMiB": 1024
+      }
+    },
+    {
+      "id": "comprobar",
+      "titulo": "Uniones e intersecciones al azar",
+      "orden": "python3 roaring.py comprobar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "todas bien"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 1024
+      }
+    }
+  ],
+  "determinista": true
+}

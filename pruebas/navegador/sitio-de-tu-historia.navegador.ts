@@ -254,3 +254,26 @@ for (const mesa of mirados) {
     });
   }
 }
+
+test('al girar el teléfono con tu historia empezada, los ajustes siguen sin mover la página', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.setViewportSize({ width: 320, height: 900 });
+  await page.goto(`${sitio?.url ?? ''}mesa/ins-precision-reducida`);
+  const figura = page.locator('figure[data-mesa]:has(.banco-ajustes)').first();
+  await figura.scrollIntoViewIfNeeded();
+  await expect(figura.locator('estratos-banco')).toHaveAttribute('data-viva', '', { timeout: 60_000 });
+  const dibujo = figura.locator('.banco__dibujo');
+  const formato = (nombre: string) => figura.getByRole('radio', { name: nombre, exact: true });
+  await formato('binary16').click();
+  const guardado = (await dibujo.boundingBox())?.height;
+  await page.setViewportSize({ width: 390, height: 900 });
+  await expect.poll(async () => (await dibujo.boundingBox())?.height).not.toBe(guardado);
+  const altos = new Map<string, number | undefined>();
+  for (const nombre of ['E5M2', 'binary16', 'E4M3', 'bfloat16']) {
+    await formato(nombre).click();
+    altos.set(nombre, (await figura.boundingBox())?.height);
+  }
+  expect(new Set(altos.values()).size, [...altos].join(' · ')).toBe(1);
+});

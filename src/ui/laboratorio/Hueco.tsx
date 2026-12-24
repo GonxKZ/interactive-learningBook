@@ -42,10 +42,13 @@ export function Hueco({
     if (suyas === null || hueco === null || hueco === undefined) return undefined;
     const medir = (): void => {
       const son = (): number => Math.max(1, Math.round(suyas.scrollWidth / salto(suyas)));
+      // Al girar el teléfono cambia lo que mide una cara. Lo deslizado se quedaría entre dos.
+      const cara = Math.round(suyas.scrollLeft / salto(suyas));
       // Con todo el sitio. Si no cabe, el último renglón es para darle la vuelta.
       suyas.removeAttribute('data-sigue');
       suyas.toggleAttribute('data-sigue', son() > 1);
       const cuantasSon = son();
+      suyas.scrollLeft = cara * salto(suyas);
       contar(cuantasSon);
       // El botón desaparece. Si tenía el foco, se queda en lo que se lee, y el teclado sigue valiendo en la lámina.
       const enfocado = document.activeElement;

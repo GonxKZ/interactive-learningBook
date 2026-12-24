@@ -58,8 +58,9 @@ function sinPasarseDelAlto(dibujo: HTMLElement | undefined): void {
   if (dibujo === undefined || !(suyo instanceof Element)) return;
   const VECES = 3;
   for (let vez = 0; vez < VECES; vez += 1) {
-    const { blockSize, minBlockSize } = getComputedStyle(dibujo);
-    const sobra = Number.parseFloat(blockSize) - Number.parseFloat(minBlockSize);
+    const { blockSize } = getComputedStyle(dibujo);
+    // Si no se ha guardado ninguno, no hay nada de lo que pasarse.
+    const sobra = Number.parseFloat(blockSize) - Number.parseFloat(dibujo.style.minBlockSize);
     if (!(sobra > 0)) return;
     const dado = dibujo.style.getPropertyValue('--alto-de-dibujo') || getComputedStyle(suyo).blockSize;
     // Un poco más de lo que sobra, porque el navegador mide de 1/64 en 1/64 de píxel.
@@ -204,7 +205,11 @@ export function Lienzos<Configuracion, Estado, Accion, Suceso>({
     const observador = new ResizeObserver(() => {
       if (suyas.clientWidth === ancho) return;
       ancho = suyas.clientWidth;
-      for (const lienzo of lienzos.current) soltarElAlto(lienzo?.dibujo);
+      for (const lienzo of lienzos.current) {
+        soltarElAlto(lienzo?.dibujo);
+        // Con su historia empezada se guarda el que tenga ahora, para que siga sin moverse nada.
+        if (esDelLector(actual.current.reproduccion)) guardarElAlto(lienzo?.dibujo);
+      }
     });
     observador.observe(suyas);
     return () => {

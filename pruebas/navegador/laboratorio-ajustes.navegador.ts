@@ -75,6 +75,28 @@ test('lo que no cabe en la leyenda sigue a la vuelta, y la lámina no crece', as
   expect(await altoDe(uno)).toBe(alto);
 });
 
+test('al girar el teléfono, lo que se lee a la vuelta sigue en una cara entera', async ({ page }) => {
+  await abrir(page, 320);
+  const uno = banco(page, 2);
+  await uno.getByLabel('Lo que suma').fill('999999999999');
+  await boton(uno, 'Empezar con esto').click();
+  await tiraDe(uno).press('End');
+  await boton(uno, 'Sigue a la vuelta').click();
+  const relato = uno.locator('.banco__relatos .hueco__caras');
+  /** Lo que hay entre el borde de la cara y el renglón que empieza más cerca de él. */
+  const aMedias = () =>
+    relato.evaluate((caras) => {
+      const letras = document.createRange();
+      letras.selectNodeContents(caras);
+      const borde = caras.getBoundingClientRect().x + Number.parseFloat(getComputedStyle(caras).paddingLeft);
+      return Math.min(...[...letras.getClientRects()].map(({ x }) => Math.abs(x - borde)));
+    });
+  await expect.poll(aMedias).toBeLessThan(1);
+  await page.setViewportSize({ width: 330, height: 900 });
+  await expect(boton(uno, 'Vuelve al principio')).toBeVisible();
+  await expect.poll(aMedias).toBeLessThan(1);
+});
+
 test('arrastrar un ajuste se deshace de una vez', async ({ page }) => {
   await abrir(page, 548);
   const libre = banco(page, 2);

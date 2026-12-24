@@ -184,10 +184,10 @@ function flechaHasta(hasta: Casilla, clase: Clase, estado: Estado): readonly Sol
       en: punto(de, 1),
       hasta: punto(hasta, -1),
       radio: gratis || andada || mira ? 0.17 : 0.07,
-
       material: gratis ? 'oro' : 'cobre',
       luz: andada || mira ? 1 : 0,
-      aparte: [0, 1.2, 0],
+      // Poco: si subieran más, desde aquí se verían cruzando los números de la fila de detrás.
+      aparte: [0, 0.3, 0],
       turno: 0,
     },
   ];

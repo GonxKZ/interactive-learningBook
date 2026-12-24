@@ -2,19 +2,33 @@
 @import '../formas/formas.css';
 
 @layer componentes {
-  .hilos-mejor {
+  /* Lo más que han rendido y, en la punta del eje, lo que se cuenta en él. */
+  .hilos-pie {
+    display: flex;
+    justify-content: space-between;
+    column-gap: var(--e3);
+    font-size: 0.75rem;
+  }
+
+  .hilos-pie > p {
     display: flex;
     flex-wrap: wrap;
     column-gap: 0.4ch;
-    align-items: center;
+    align-content: center;
     min-block-size: var(--dedo);
-    font-size: 0.75rem;
+  }
+
+  .hilos-pie > span {
+    color: var(--tinta-secundaria);
+    font-size: var(--letra-chica);
   }
 
   /* — Lo que cuesta un pedido ——————————————————————————————————————————————————— */
 
   .hilos-costes {
-    --corro: clamp(2.5rem, 18cqi, 5rem);
+    --corro: clamp(2.5rem, 16cqi, 5rem);
+    /* Lo que mide la barra más larga, con sitio para su número. Las tres van a la misma escala. */
+    --larga: calc(100cqi - var(--corro) - var(--e3) - 2.75rem);
 
     display: grid;
     row-gap: var(--e1);
@@ -47,13 +61,35 @@
 
   .hilos-coste__barra > i {
     flex: none;
-    inline-size: calc(var(--mide) * (100% - 5ch - 0.5rem));
+    inline-size: calc(var(--mide) * var(--larga));
     block-size: 0.75rem;
     border-inline-start: 0;
   }
 
   .hilos-coste__barra > b {
     font-weight: inherit;
+  }
+
+  /* En un teléfono, los dos corros van uno al lado del otro. */
+  @container vista (min-width: 16rem) {
+    .hilos-costes {
+      --larga: calc((100cqi - var(--e3)) / 2 - var(--corro) - var(--e2) - 2.75rem);
+
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: var(--e3);
+    }
+
+    .hilos-costes > :nth-child(-n + 2) {
+      grid-column: 1 / -1;
+    }
+
+    .hilos-coste {
+      column-gap: var(--e2);
+    }
+
+    .hilos-costes > .hilos-coste:nth-child(2) {
+      display: flex;
+    }
   }
 
   .hilos-corro {
@@ -93,6 +129,9 @@
   /* — En qué se va el tiempo ———————————————————————————————————————————————————— */
 
   .hilos-tiempo {
+    /* En un teléfono cada hilo es un poco más fino. */
+    --hilo: clamp(4px, (var(--alto-de-dibujo, 30rem) - 20rem) / 16, 6px);
+
     display: grid;
     row-gap: var(--e1);
     font-size: 0.75rem;
@@ -100,7 +139,7 @@
 
   .hilos-tiempo__caja {
     display: flex;
-    block-size: calc(var(--hasta) * 6px + 1px);
+    block-size: calc(var(--hasta) * var(--hilo) + 1px);
     border: var(--trazo) solid var(--linea);
     border-inline-start-color: var(--linea-firme);
     background: var(--papel-hundido);
@@ -126,7 +165,7 @@
 
   .hilos-tiempo__caja i {
     display: block;
-    block-size: 6px;
+    block-size: var(--hilo);
   }
 
   .hilos-tiempo__eje {
@@ -145,20 +184,41 @@
 
   .hilos-mandos {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
-    gap: var(--e2) var(--e5);
+    gap: var(--e2) var(--e3);
   }
 
   .hilos-mandos > div {
     display: grid;
   }
 
+  /* El nombre, el coeficiente y lo que suma, cada uno en su renglón: si no, al mover la tira saltarían. */
   .hilos-mandos [data-pieza] {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
+    display: grid;
+    align-content: center;
     min-block-size: var(--dedo);
     font-size: 0.75rem;
+  }
+
+  @container vista (min-width: 16rem) {
+    .hilos-mandos {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .hilos-mandos > button {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @container vista (min-width: 26rem) {
+    .hilos-mandos {
+      column-gap: var(--e5);
+    }
+
+    .hilos-mandos [data-pieza] {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
   }
 
   .hilos-mandos b {

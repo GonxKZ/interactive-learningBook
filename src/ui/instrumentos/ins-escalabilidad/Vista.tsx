@@ -25,12 +25,16 @@ type DeEstado = Pick<Props, 'estado' | 'pieza'>;
 const valorDe = (estado: Estado, id: IdPieza): string =>
   mesaDeLaEscalabilidad.motor.examinar(estado, id)?.valor ?? '';
 
-function Rendimiento({
-  estado,
-  escena,
-  seMueve,
-  pieza,
-}: DeEstado & Pick<Props, 'escena'> & { readonly seMueve: boolean }) {
+/** Lo que va debajo de la curva, y lo que ocupa con todo lo demás en un teléfono, en `rem`. */
+const RESTO = { costes: 13.75, tiempo: 14.5, mandos: 17.25 } as const;
+const debajoDe = (escena: string): keyof typeof RESTO => {
+  if (escena === 'libre') return 'mandos';
+  return escena === 'el-mismo-tiempo' ? 'tiempo' : 'costes';
+};
+
+function Rendimiento({ estado, escena, pieza }: DeEstado & Pick<Props, 'escena'>) {
+  const debajo = debajoDe(escena);
+  const seMueve = debajo === 'mandos';
   const { hasta, hilos } = estado;
   const tope = topeDeLoQueRinden(escena, seMueve);
   const ahora = rinden(estado);
@@ -39,7 +43,8 @@ function Rendimiento({
     <Grafica
       series={seriesDe(estado, { tope, entera: seMueve, medidas: 'medidas' })}
       ejeX={{
-        nombre: 'Hilos',
+        // Va en el renglón de debajo, al lado de lo más que han rendido.
+        nombre: '',
         // Con cero, el punto de un hilo no cae encima de los números del otro eje.
         desde: 0,
         hasta,
@@ -47,14 +52,19 @@ function Rendimiento({
         escribir: String,
       }}
       ejeY={{ nombre: 'Rinden como tantos hilos', desde: 0, hasta: tope, escribir: cifra }}
-      rayas={mejor < hilos ? [{ x: mejor, nombre: 'el máximo' }] : []}
+      // Con los dos programas nadie se pone de acuerdo con nadie: sumar hilos nunca empeora, y no hay máximo.
+      {...(debajo !== 'tiempo' && { rayas: mejor < hilos ? [{ x: mejor, nombre: 'el máximo' }] : [] })}
       punto={{ id: 'rinden', x: hilos, y: ahora, texto: cifra(ahora) }}
       letrasDeY={2}
+      resto={RESTO[debajo]}
       pieza={pieza}
       debajo={
-        <p className="hilos-mejor" {...pieza('mejor')}>
-          Lo más que han rendido: <b data-valor>{valorDe(estado, 'mejor')}</b>
-        </p>
+        <div className="hilos-pie">
+          <p {...pieza('mejor')}>
+            Lo más que han rendido: <b data-valor>{valorDe(estado, 'mejor')}</b>
+          </p>
+          <span>Hilos</span>
+        </div>
       }
     />
   );
@@ -212,7 +222,7 @@ function Vista({ estado: elDelMotor, escena, paso, medio, pieza, actuar }: Props
   // Mientras se arrastra una tira la curva la sigue, y el cambio se apunta al soltarla: es uno, y no cien.
   const [moviendo, alMover] = useState<Partial<Coeficientes>>({});
   const estado: Estado = { ...elDelMotor, ...moviendo };
-  const seMueve = escena === 'libre';
+  const debajo = debajoDe(escena);
   const alSoltar = (): void => {
     for (const { cual } of MANDOS) {
       const en = estado[cual] - elDelMotor[cual];
@@ -222,8 +232,8 @@ function Vista({ estado: elDelMotor, escena, paso, medio, pieza, actuar }: Props
   };
   return (
     <Dibujo paso={paso}>
-      <Rendimiento estado={estado} escena={escena} seMueve={seMueve} pieza={pieza} />
-      {seMueve ? (
+      <Rendimiento estado={estado} escena={escena} pieza={pieza} />
+      {debajo === 'mandos' ? (
         <Mandos
           estado={estado}
           medio={medio}
@@ -234,7 +244,7 @@ function Vista({ estado: elDelMotor, escena, paso, medio, pieza, actuar }: Props
           }}
           alSoltar={alSoltar}
         />
-      ) : escena === 'el-mismo-tiempo' ? (
+      ) : debajo === 'tiempo' ? (
         <Tiempo estado={estado} pieza={pieza} />
       ) : (
         <Costes estado={estado} escena={escena} pieza={pieza} />

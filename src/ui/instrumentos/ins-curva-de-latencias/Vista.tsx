@@ -59,7 +59,14 @@ const conSusFlechas = (evento: KeyboardEvent<HTMLInputElement>): void => {
 };
 
 /** La lista, estirada sobre el mismo eje. Crece de uno en uno, y vuelve a cualquier tamaño que ya se haya medido. */
-function Lista({ estado: { medidas, ultima }, medio, actuar }: Pick<Props, 'estado' | 'medio' | 'actuar'>) {
+function Lista({
+  estado: { medidas, ultima },
+  seEstira,
+  actuar,
+}: Pick<Props, 'estado' | 'actuar'> & {
+  /** En papel no se puede tocar, y con dos curvas a la vez no hay sitio: ahí la mueve la tira del tiempo. */
+  readonly seEstira: boolean;
+}) {
   const primeraSinMedir = medidas.indexOf(null);
   const tope = primeraSinMedir === -1 ? TAMANOS.length - 1 : primeraSinMedir;
   return (
@@ -68,23 +75,29 @@ function Lista({ estado: { medidas, ultima }, medio, actuar }: Pick<Props, 'esta
         <span>{ultima === null ? 'Lo que ocupa la lista' : <>La lista ocupa {tamano(ultima)}</>}</span>
         <span>sirve</span>
       </p>
-      <span className="curva-lista__barra" style={aLoLargo(ultima ?? MENOR)}>
-        <i aria-hidden />
-        {medio === 'pantalla' && (
-          <input
-            type="range"
-            min={0}
-            max={TAMANOS.length - 1}
-            value={ultima === null ? 0 : TAMANOS.indexOf(ultima)}
-            disabled={actuar === null}
-            aria-label="Lo que ocupa la lista"
-            aria-valuetext={ultima === null ? 'sin medir' : tamano(ultima)}
-            onKeyDown={conSusFlechas}
-            onChange={(evento) => {
-              const kib = TAMANOS[Math.min(tope, evento.target.valueAsNumber)];
-              if (kib !== undefined && kib !== ultima) actuar?.({ tipo: 'medir', kib });
-            }}
-          />
+      <span
+        className="curva-lista__barra"
+        data-se-estira={seEstira ? '' : undefined}
+        style={aLoLargo(ultima ?? MENOR)}
+      >
+        {seEstira && (
+          <>
+            <i aria-hidden />
+            <input
+              type="range"
+              min={0}
+              max={TAMANOS.length - 1}
+              value={ultima === null ? 0 : TAMANOS.indexOf(ultima)}
+              disabled={actuar === null}
+              aria-label="Lo que ocupa la lista"
+              aria-valuetext={ultima === null ? 'sin medir' : tamano(ultima)}
+              onKeyDown={conSusFlechas}
+              onChange={(evento) => {
+                const kib = TAMANOS[Math.min(tope, evento.target.valueAsNumber)];
+                if (kib !== undefined && kib !== ultima) actuar?.({ tipo: 'medir', kib });
+              }}
+            />
+          </>
         )}
       </span>
     </div>
@@ -159,10 +172,11 @@ function Vista({ estado, escena, paso, medio, pieza, relacion, actuar }: Props) 
             },
           })}
           letrasDeY={3}
+          resto={14}
           pieza={pieza}
           debajo={
             <div className="curva-pisos">
-              <Lista estado={estado} medio={medio} actuar={actuar} />
+              <Lista estado={estado} seEstira={medio === 'pantalla' && !compara} actuar={actuar} />
               {pisos.map((piso, lugar) => (
                 <Fila
                   key={piso.id}

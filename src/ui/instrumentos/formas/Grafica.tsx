@@ -47,6 +47,7 @@ export function Grafica({
   rayas,
   punto,
   letrasDeY,
+  resto,
   pieza,
   children,
   debajo,
@@ -61,13 +62,18 @@ export function Grafica({
   readonly punto?: PuntoMirado;
   /** Las letras del número más largo del eje de la izquierda. */
   readonly letrasDeY: number;
+  /** Lo que ocupa todo lo demás del dibujo, en `rem`: la curva se queda con el alto que sobre en su página. */
+  readonly resto?: number;
   readonly pieza: Reparte;
   /** Lo que se pone encima de la curva, medido con su caja. */
   readonly children?: ReactNode;
   /** Lo que va debajo y se mide con el mismo eje: empieza y acaba donde él. */
   readonly debajo?: ReactNode;
 }) {
-  const medidas: Medidas = { '--de-y': letrasDeY };
+  const medidas: Medidas = {
+    '--de-y': letrasDeY,
+    '--resto': resto === undefined ? undefined : `${resto}rem`,
+  };
   const camino = ({ puntos, sueltos }: Serie): string =>
     puntos
       .map(([x, y], i) => {
@@ -100,6 +106,7 @@ export function Grafica({
       <div
         className="formas-grafica__caja"
         data-rayas={rayas === undefined ? undefined : ''}
+        data-cede={resto === undefined ? undefined : ''}
         {...siSeToca(pieza, id)}
       >
         {(ejeY.numeros ?? numerosDe(ejeY, 4, ejeY.base)).map((y) => (

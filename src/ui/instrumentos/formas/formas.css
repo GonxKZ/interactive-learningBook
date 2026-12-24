@@ -853,6 +853,10 @@
     border-block-end: var(--trazo) solid var(--linea-firme);
   }
 
+  .formas-grafica__caja[data-cede] {
+    block-size: clamp(5rem, var(--alto-de-dibujo, 30rem) - var(--resto), clamp(10.5rem, 40cqi, 14rem));
+  }
+
   /* Encima de la caja, el sitio de los nombres de las rayas. */
   .formas-grafica__caja[data-rayas] {
     margin-block-start: 1.125rem;
@@ -914,6 +918,15 @@
   @container vista (max-width: 12rem) {
     .formas-grafica__x:nth-child(even of .formas-grafica__x) > b {
       display: none;
+    }
+
+    /* Y los nombres de las rayas van en dos renglones. */
+    .formas-grafica__caja[data-rayas] {
+      margin-block-start: 2.125rem;
+    }
+
+    .formas-grafica__raya:nth-child(even of .formas-grafica__raya) > b {
+      inset-block-end: calc(100% + 1.3em);
     }
   }
 

@@ -15,7 +15,11 @@
 
     position: relative;
     display: block;
-    /* Lo que mide un dedo, con la barra en medio. */
+    block-size: var(--dedo);
+  }
+
+  /* Lo que mide un dedo, con la barra en medio. */
+  .curva-lista__barra[data-se-estira] {
     block-size: 45px;
   }
 
@@ -94,6 +98,13 @@
 
   .curva-piso b {
     font-weight: 600;
+  }
+
+  /* Con la letra al doble, lo que sirve va en su renglón. */
+  @container vista (max-width: 12rem) {
+    .curva-piso {
+      grid-template-columns: minmax(0, 1fr);
+    }
   }
 
   .curva-piso__cabe {

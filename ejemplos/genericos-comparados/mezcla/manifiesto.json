@@ -1,0 +1,22 @@
+{
+  "id": "genericos-comparados/mezcla",
+  "titulo": "Un texto entre un millón de números",
+  "determinista": true,
+  "archivos": [
+    "mezcla.ts",
+    "nodo.d.ts"
+  ],
+  "pasos": [
+    {
+      "id": "mezcla",
+      "titulo": "La memoria, antes y después",
+      "orden": "tsc --strict --target es2024 mezcla.ts nodo.d.ts && node --expose-gc mezcla.js",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "un millón de números, a 10 bytes\ny con un texto más, a 26"
+        }
+      }
+    }
+  ]
+}

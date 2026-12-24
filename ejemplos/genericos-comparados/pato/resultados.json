@@ -1,0 +1,41 @@
+{
+  "id": "genericos-comparados/pato",
+  "huella": "4ed0e3a7b9b3f84a0b0092cb0b688e8cdcfd6204a41c208bddf62d1470dd4c9f",
+  "huellas": {
+    "manifiesto": "254b6f89ae52cae751bdcca031d285ed6207b9c751edaa8c199cf722dad97f2f",
+    "archivos": [
+      {
+        "nombre": "pato.py",
+        "huella": "9fb7eda769f5efaa833615879942d487a82d74e312cb6a394333ee3dcf7efd57"
+      },
+      {
+        "nombre": "sola.py",
+        "huella": "1a35c12cf0b691eb6b879a89ff22eb96db0a6c4d64f63412e662dabb8aad6f60"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T15:23:47.653Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "pato",
+      "orden": "python3 pato.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "XL\n{'x': T, 'return': None}\n",
+      "errores": ""
+    },
+    {
+      "id": "sola",
+      "orden": "python3 sola.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "nuevenueve\n",
+      "errores": ""
+    }
+  ]
+}

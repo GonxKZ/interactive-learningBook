@@ -1,0 +1,101 @@
+{
+  "id": "subsuncion-de-restricciones/ejercicios",
+  "titulo": "Las soluciones de los ejercicios",
+  "determinista": true,
+  "archivos": [
+    "pares.cpp",
+    "guardar.cpp",
+    "copiar.cpp",
+    "mostrar.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "pares",
+      "titulo": "Tres parejas, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra pares.cpp -o pares && ./pares",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "1. ambigua\n2. gana la a\n3. ambigua"
+        }
+      }
+    },
+    {
+      "id": "pares-clang",
+      "titulo": "Tres parejas, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra pares.cpp -o pares && ./pares",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "1. ambigua\n2. gana la a\n3. ambigua"
+        }
+      }
+    },
+    {
+      "id": "guardar",
+      "titulo": "Cuatro y ocho, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra guardar.cpp -o guardar && ./guardar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "cuatro o más\nocho o más"
+        }
+      }
+    },
+    {
+      "id": "guardar-clang",
+      "titulo": "Cuatro y ocho, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra guardar.cpp -o guardar && ./guardar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "cuatro o más\nocho o más"
+        }
+      }
+    },
+    {
+      "id": "copiar",
+      "titulo": "Tres tipos, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra copiar.cpp -o copiar && ./copiar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "unique_ptr  false false"
+        }
+      }
+    },
+    {
+      "id": "copiar-clang",
+      "titulo": "Tres tipos, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra copiar.cpp -o copiar && ./copiar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "unique_ptr  false false"
+        }
+      }
+    },
+    {
+      "id": "mostrar",
+      "titulo": "Listas de textos, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra mostrar.cpp -o mostrar && ./mostrar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "((«Ana», «Luis»), («Eva»))7«fin»"
+        }
+      }
+    },
+    {
+      "id": "mostrar-clang",
+      "titulo": "Listas de textos, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra mostrar.cpp -o mostrar && ./mostrar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "((«Ana», «Luis»), («Eva»))7«fin»"
+        }
+      }
+    }
+  ]
+}

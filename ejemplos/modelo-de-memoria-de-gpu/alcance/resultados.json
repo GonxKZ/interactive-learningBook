@@ -1,0 +1,46 @@
+{
+  "id": "modelo-de-memoria-de-gpu/alcance",
+  "huella": "7822ed7a071296cd7fc1d0415e7791b6e5f968cca67f5650a505fc2353204ee7",
+  "huellas": {
+    "manifiesto": "a838304e999fee68fa69b2d7cc78a0f530c4c80ea8e5b43bf515c8422b0a4a0f",
+    "archivos": [
+      {
+        "nombre": "alcance.cu",
+        "huella": "cf565f2c320e1cad5e7a56ee5310e61693b637cce2c8b551f7ac405f0acc6bdd"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T17:04:47.218Z",
+  "herramientas": {
+    "cuobjdump": "Cuda compilation tools, release 13.4, V13.4.92",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 48.18
+  },
+  "pasos": [
+    {
+      "id": "sumas",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 alcance.cu -o alcance && ./alcance",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "atomicAdd_block     25600000 de 25600000\natomicAdd           25600000 de 25600000\n",
+      "errores": ""
+    },
+    {
+      "id": "sass",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 -cubin alcance.cu -o alcance.cubin && cuobjdump -sass alcance.cubin | grep -oE 'Function : .*|RED[^;]*;'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Function : _Z6de_gpuPi\nRED.E.ADD.STRONG.GPU [R2.64], R5 ;\nFunction : _Z9de_bloquePi\nRED.E.ADD.STRONG.SM [R2.64], R5 ;\n",
+      "errores": ""
+    }
+  ]
+}

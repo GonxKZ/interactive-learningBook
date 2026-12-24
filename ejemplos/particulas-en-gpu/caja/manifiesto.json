@@ -1,0 +1,201 @@
+{
+  "id": "particulas-en-gpu/caja",
+  "titulo": "La caja de partículas en la GPU, medida y comparada bit a bit",
+  "archivos": [
+    "caja.cuh",
+    "ordenar.cu",
+    "avanza.cu",
+    "fases.cu",
+    "solo-posiciones.cu",
+    "copias.cu",
+    "parejas.cu",
+    "todas.cu",
+    "compara.cpp",
+    "warps.cpp",
+    "modelo.h",
+    "ordenar.h",
+    "reloj.cuh"
+  ],
+  "pasos": [
+    {
+      "id": "compilar",
+      "titulo": "Los programas, una vez. avanza.cu y fases.cu, dos, con `--fmad=false` y sin ella",
+      "orden": "IGUAL='-std=c++20 -O3 -arch=sm_89 -Xcompiler -O2,-ffp-contract=off'; nvcc $IGUAL -c ordenar.cu -o ordenar.o && nvcc $IGUAL avanza.cu ordenar.o -o con-fma && nvcc $IGUAL fases.cu ordenar.o -o fases-con-fma && nvcc $IGUAL --fmad=false avanza.cu ordenar.o -o exacta && for f in fases solo-posiciones copias parejas todas; do nvcc $IGUAL --fmad=false $f.cu ordenar.o -o $f || exit 1; done; g++ -std=c++23 -O2 -Wall -Wextra compara.cpp -o compara && g++ -std=c++23 -O2 -Wall -Wextra warps.cpp -o warps",
+      "espera": {
+        "clase": "exito"
+      },
+      "limites": {
+        "segundos": 1800,
+        "memoriaMiB": 8000
+      }
+    },
+    {
+      "id": "huella",
+      "titulo": "La huella de 4096 partículas después de 100 pasos",
+      "orden": "./exacta 4096 100 | sha256sum",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "a9045e7c602e54024c5229d7d4fa7b1d3642f290700b121ddb4d8e64fb687472"
+        }
+      }
+    },
+    {
+      "id": "un-paso",
+      "titulo": "Un paso con cada programa, y se comparan",
+      "orden": "./exacta 16384 1 > una; ./con-fma 16384 1 > otra; ./compara una otra",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "11918 distintas"
+        }
+      }
+    },
+    {
+      "id": "al-reves",
+      "titulo": "Si las de una celda salen en otro orden",
+      "orden": "for pasos in 1 100; do ./exacta 16384 $pasos > una; ./exacta 16384 $pasos al-reves > otra; echo \"$pasos: $(./compara una otra)\"; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^1:  10701 distintas"
+        }
+      }
+    },
+    {
+      "id": "crece",
+      "titulo": "Un bit de una partícula, y lo que pasa después",
+      "orden": "for pasos in 1 10 100 300 1000 3000; do ./exacta 16384 $pasos > una; ./exacta 16384 $pasos un-bit > otra; printf '%4d pasos: %s\\n' $pasos \"$(./compara una otra)\"; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "3000 pasos:  16384 distintas"
+        }
+      },
+      "limites": {
+        "segundos": 120
+      }
+    },
+    {
+      "id": "medias",
+      "titulo": "Después de 3000 pasos, las tres cajas",
+      "orden": "echo \"exacta    $(./exacta 16384 3000 > a; ./compara a)\"; echo \"un bit    $(./exacta 16384 3000 un-bit > a; ./compara a)\"; echo \"con FMA   $(./con-fma 16384 3000 > a; ./compara a)\"",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "altura media 22.95"
+        }
+      },
+      "limites": {
+        "segundos": 120
+      }
+    },
+    {
+      "id": "warps",
+      "titulo": "A cuántas mira cada hilo, y a cuántas el más lento de su warp",
+      "orden": "./warps",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "ordenadas por celda"
+        }
+      }
+    },
+    {
+      "id": "fases",
+      "titulo": "Cada kernel por separado",
+      "orden": "./fases",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "1048576"
+        }
+      },
+      "limites": {
+        "segundos": 120
+      }
+    },
+    {
+      "id": "fases-con-fma",
+      "titulo": "Lo que tarda el kernel de las fuerzas, con FMA y sin ella",
+      "orden": "for f in fases fases-con-fma; do printf '%-14s' $f; ./$f | tail -1 | awk '{print $6 \" ms\"}'; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "fases-con-fma"
+        }
+      },
+      "limites": {
+        "segundos": 120
+      }
+    },
+    {
+      "id": "solo-posiciones",
+      "titulo": "Reuniendo solo x e y",
+      "orden": "./solo-posiciones; ./solo-posiciones 4096 100 | sha256sum",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "a9045e7c602e54024c5229d7d4fa7b1d3642f290700b121ddb4d8e64fb687472"
+        }
+      },
+      "limites": {
+        "segundos": 120
+      }
+    },
+    {
+      "id": "copias",
+      "titulo": "Un millón de partículas, con copias y sin ellas",
+      "orden": "./copias",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "subir la caja entera"
+        }
+      },
+      "limites": {
+        "segundos": 120
+      }
+    },
+    {
+      "id": "parejas",
+      "titulo": "Un millón de partículas, cada pareja una vez o dos",
+      "orden": "./parejas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "en 20 ejecuciones +\\d+"
+        }
+      },
+      "limites": {
+        "segundos": 180
+      }
+    },
+    {
+      "id": "todas",
+      "titulo": "Todas contra todas",
+      "orden": "./todas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "mil millones"
+        }
+      },
+      "limites": {
+        "segundos": 180
+      }
+    },
+    {
+      "id": "todas-huella",
+      "titulo": "Todas contra todas, con 64 partículas y 20 pasos",
+      "orden": "./todas 64 20 | sha256sum",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "6f7cfc33cfd4b5e82e4ec0ab63440c747aaa579d02c2106fce803ab4664cc4b4"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

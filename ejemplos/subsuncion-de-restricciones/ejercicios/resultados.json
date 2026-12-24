@@ -1,0 +1,98 @@
+{
+  "id": "subsuncion-de-restricciones/ejercicios",
+  "huella": "5a4d6f3e1ab80cd7e295978850ab56df672ba41d3f02886df838172acd5f511c",
+  "huellas": {
+    "manifiesto": "7857209fb4074cc2e0d21f3ac060a3008d85e10268217178fe31da9aaec72693",
+    "archivos": [
+      {
+        "nombre": "pares.cpp",
+        "huella": "331b357ae63e58120bd4db61ddb6c3c6cae9d6171d7813cb5935ac19a1f96b4d"
+      },
+      {
+        "nombre": "guardar.cpp",
+        "huella": "5002ecfaf85669ef4427f817c9654568ecf4f775d6e036a975cf400fb03cbc68"
+      },
+      {
+        "nombre": "copiar.cpp",
+        "huella": "301a5ae7811fbff13cf814005170a5c9d8e23c47c33a68d8193d95841edfc049"
+      },
+      {
+        "nombre": "mostrar.cpp",
+        "huella": "1e3cd035698d54925c90a1f729333e5d31ea128f3d0d698166630e46d7f36962"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T16:33:48.541Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "pares",
+      "orden": "g++ -std=c++23 -Wall -Wextra pares.cpp -o pares && ./pares",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1. ambigua\n2. gana la a\n3. ambigua\n",
+      "errores": ""
+    },
+    {
+      "id": "pares-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra pares.cpp -o pares && ./pares",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1. ambigua\n2. gana la a\n3. ambigua\n",
+      "errores": ""
+    },
+    {
+      "id": "guardar",
+      "orden": "g++ -std=c++23 -Wall -Wextra guardar.cpp -o guardar && ./guardar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "cuatro o más\nocho o más\n",
+      "errores": ""
+    },
+    {
+      "id": "guardar-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra guardar.cpp -o guardar && ./guardar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "cuatro o más\nocho o más\n",
+      "errores": ""
+    },
+    {
+      "id": "copiar",
+      "orden": "g++ -std=c++23 -Wall -Wextra copiar.cpp -o copiar && ./copiar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "int         true  true \nstring      true  false\nunique_ptr  false false\n",
+      "errores": ""
+    },
+    {
+      "id": "copiar-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra copiar.cpp -o copiar && ./copiar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "int         true  true \nstring      true  false\nunique_ptr  false false\n",
+      "errores": ""
+    },
+    {
+      "id": "mostrar",
+      "orden": "g++ -std=c++23 -Wall -Wextra mostrar.cpp -o mostrar && ./mostrar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "((«Ana», «Luis»), («Eva»))7«fin»\n",
+      "errores": ""
+    },
+    {
+      "id": "mostrar-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra mostrar.cpp -o mostrar && ./mostrar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "((«Ana», «Luis»), («Eva»))7«fin»\n",
+      "errores": ""
+    }
+  ]
+}

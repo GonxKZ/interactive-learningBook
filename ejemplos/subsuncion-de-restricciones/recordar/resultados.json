@@ -1,0 +1,46 @@
+{
+  "id": "subsuncion-de-restricciones/recordar",
+  "huella": "a8fa41c58a463eea66cb477973187ea65bb869c122620e9f5cc196a25c66f0b1",
+  "huellas": {
+    "manifiesto": "c404e72d4f5e1a9b6e380ea22c26e8a17a999fb550cc9ec867162b4425597d4c",
+    "archivos": [
+      {
+        "nombre": "recordar.cpp",
+        "huella": "47b1222e63f730adb19b500d293d7c0bb7090da68758c4d0c3f0e53eae7bf475"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T15:43:07.376Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "recordar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c recordar.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "recordar.cpp:9:15: error: static assertion failed\n    9 | static_assert(Completo<Ficha>);\n      |               ^~~~~~~~~~~~~~~\nrecordar.cpp:9:15: note: constraints not satisfied\nrecordar.cpp:2:9:   required by the constraints of ‘template<class T> concept Completo’\nrecordar.cpp:2:20:   in requirements  [with T = Ficha]\nrecordar.cpp:2:20: error: satisfaction value of atomic constraint ‘requires{sizeof (T);} [with T = Ficha]’ changed from ‘false’ to ‘true’\n    2 | concept Completo = requires { sizeof(T); };\n      |                    ^~~~~~~~~~~~~~~~~~~~~~~\nrecordar.cpp:5:16: note: satisfaction value first evaluated to ‘false’ from here\n    5 | static_assert(!Completo<Ficha>);\n      |                ^~~~~~~~~~~~~~~\n"
+    },
+    {
+      "id": "recordar-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c recordar.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "recordar.cpp:9:15: error: static assertion failed\n    9 | static_assert(Completo<Ficha>);\n      |               ^~~~~~~~~~~~~~~\nrecordar.cpp:9:15: note: because 'Ficha' does not satisfy 'Completo'\nrecordar.cpp:2:31: note: because 'sizeof(T)' would be invalid: invalid application of 'sizeof' to an incomplete type 'Ficha'\n    2 | concept Completo = requires { sizeof(T); };\n      |                               ^\n1 error generated.\n"
+    },
+    {
+      "id": "recordar-gcc-corto",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c recordar.cpp 2>&1 | grep -E \"satisfaction value\"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "recordar.cpp:2:20: error: satisfaction value of atomic constraint ‘requires{sizeof (T);} [with T = Ficha]’ changed from ‘false’ to ‘true’\nrecordar.cpp:5:16: note: satisfaction value first evaluated to ‘false’ from here\n",
+      "errores": ""
+    }
+  ]
+}

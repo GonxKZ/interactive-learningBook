@@ -1,0 +1,38 @@
+{
+  "id": "subsuncion-de-restricciones/avanzar",
+  "huella": "d98cfa374eeccd2a0e322a305ce60a2581de8ea837304a2fa3258855cf6ade46",
+  "huellas": {
+    "manifiesto": "76e52572284a1a5004f27e574514fd8188cc611687bcc251eb1c388f56682f73",
+    "archivos": [
+      {
+        "nombre": "avanzar.cpp",
+        "huella": "5ecee4432fa50f96bca0d29c07dd20be3ab55c5dcc92d577e710cbae4006009c"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T15:41:00.820Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "avanzar",
+      "orden": "g++ -std=c++23 -Wall -Wextra avanzar.cpp -o avanzar && ./avanzar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "2 pasos hacia delante\n-2 pasos, y puede ser hacia atrás\nun salto de -2\n3 2 2\n",
+      "errores": ""
+    },
+    {
+      "id": "avanzar-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra avanzar.cpp -o avanzar && ./avanzar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "2 pasos hacia delante\n-2 pasos, y puede ser hacia atrás\nun salto de -2\n3 2 2\n",
+      "errores": ""
+    }
+  ]
+}

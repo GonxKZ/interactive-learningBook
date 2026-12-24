@@ -2895,7 +2895,7 @@ export const volumen6: PlanDeVolumen = {
         {
           id: 'epocas',
           compromiso:
-            'Implementa la reclamación por épocas de Fraser con tres listas de limbo y explica por qué basta con tres.',
+            'Implementa la recuperación por épocas de Fraser con tres listas de limbo y explica por qué basta con tres.',
         },
         {
           id: 'periodo-de-gracia',
@@ -2905,7 +2905,7 @@ export const volumen6: PlanDeVolumen = {
         {
           id: 'rcu',
           compromiso:
-            'Explica las fases de eliminación y reclamación de RCU y por qué sus lectores no excluyen al escritor.',
+            'Explica las fases de eliminación y recuperación de RCU y por qué sus lectores no excluyen al escritor.',
         },
         {
           id: 'rcu-en-espacio-de-usuario',

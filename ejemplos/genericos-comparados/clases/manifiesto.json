@@ -1,0 +1,80 @@
+{
+  "id": "genericos-comparados/clases",
+  "titulo": "Si dos pilas son de la misma clase",
+  "determinista": true,
+  "archivos": [
+    "clases.cpp",
+    "Clases.java",
+    "clases.rs",
+    "clases.ts",
+    "clases.py"
+  ],
+  "pasos": [
+    {
+      "id": "cpp",
+      "titulo": "En C++, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra clases.cpp -o clases && ./clases",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "false"
+        }
+      }
+    },
+    {
+      "id": "cpp-clang",
+      "titulo": "En C++, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra clases.cpp -o clases && ./clases",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "false"
+        }
+      }
+    },
+    {
+      "id": "java",
+      "titulo": "En Java",
+      "orden": "javac Clases.java && java Clases",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "true"
+        }
+      }
+    },
+    {
+      "id": "rust",
+      "titulo": "En Rust",
+      "orden": "rustc --edition 2024 clases.rs && ./clases",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "false"
+        }
+      }
+    },
+    {
+      "id": "typescript",
+      "titulo": "En TypeScript",
+      "orden": "tsc --strict --target es2024 clases.ts && node clases.js",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "true"
+        }
+      }
+    },
+    {
+      "id": "python",
+      "titulo": "En Python",
+      "orden": "python3 clases.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "True\n__main__.Pila[int]"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "id": "primer-kernel/espacios",
+  "titulo": "Funciones para la CPU, para la GPU y para las dos",
+  "archivos": [
+    "espacios.cu"
+  ],
+  "pasos": [
+    {
+      "id": "bien",
+      "titulo": "Cada una donde puede",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 espacios.cu -o espacios && ./espacios",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "en la GPU 13.0, en la CPU 5.5"
+        }
+      }
+    },
+    {
+      "id": "de-la-cpu",
+      "titulo": "Un kernel llama a una de la CPU",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 -DMAL espacios.cu -o mal",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "is not allowed"
+      }
+    },
+    {
+      "id": "de-la-gpu",
+      "titulo": "La CPU llama a una de la GPU",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 -DPEOR espacios.cu -o peor",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "is not allowed"
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,91 @@
+{
+  "id": "genericos-comparados/clases",
+  "huella": "2922543c503bc6b96216ee6eeace66d0ca4b35200b0072278f1c13a468375734",
+  "huellas": {
+    "manifiesto": "8a5884eec9f262c264c976599d749227cf774c34212d3d4b4d3e4b0cbd55c36b",
+    "archivos": [
+      {
+        "nombre": "clases.cpp",
+        "huella": "2084f59570b59d229dd55ce19f5be5adecb81d7b50c68e583284dfc59e71cfc1"
+      },
+      {
+        "nombre": "Clases.java",
+        "huella": "b60a56c574e414f2f17c4f134b6b4796b75bdc11801af1d70304aa0626f8601f"
+      },
+      {
+        "nombre": "clases.rs",
+        "huella": "220e16ca241abfa3aeb5c75d6c7f70bfba1f609eb99b70dbbd32c0430508ade5"
+      },
+      {
+        "nombre": "clases.ts",
+        "huella": "6d8ef6cb9c9d6098b907e230957a9375f3f8344c626ac2116287dbddfde7f82d"
+      },
+      {
+        "nombre": "clases.py",
+        "huella": "db845642ff65f293cb16747aa072f4ec8ac60b7b7eda40d4a7852e2e8e4af8f1"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T15:04:32.286Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "javac": "javac 21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic",
+    "node": "v24.21.0",
+    "python3": "Python 3.14.4",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "cpp",
+      "orden": "g++ -std=c++23 -Wall -Wextra clases.cpp -o clases && ./clases",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "false\n",
+      "errores": ""
+    },
+    {
+      "id": "cpp-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra clases.cpp -o clases && ./clases",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "false\n",
+      "errores": ""
+    },
+    {
+      "id": "java",
+      "orden": "javac Clases.java && java Clases",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "true\n",
+      "errores": ""
+    },
+    {
+      "id": "rust",
+      "orden": "rustc --edition 2024 clases.rs && ./clases",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "false\n7 Ada\n",
+      "errores": ""
+    },
+    {
+      "id": "typescript",
+      "orden": "tsc --strict --target es2024 clases.ts && node clases.js",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "true\n",
+      "errores": ""
+    },
+    {
+      "id": "python",
+      "orden": "python3 clases.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "True\n__main__.Pila[int]\n",
+      "errores": ""
+    }
+  ]
+}

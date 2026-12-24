@@ -1,0 +1,50 @@
+{
+  "id": "subsuncion-de-restricciones/logica",
+  "titulo": "Cuatro y ocho bytes",
+  "determinista": true,
+  "archivos": [
+    "tamano.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "float",
+      "titulo": "Con un `float`, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra tamano.cpp -o tamano && ./tamano",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "cuatro o más"
+        }
+      }
+    },
+    {
+      "id": "float-clang",
+      "titulo": "Con un `float`, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra tamano.cpp -o tamano && ./tamano",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "cuatro o más"
+        }
+      }
+    },
+    {
+      "id": "con-double",
+      "titulo": "Con un `double`, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DCON_DOUBLE tamano.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "is ambiguous"
+      }
+    },
+    {
+      "id": "con-double-clang",
+      "titulo": "Con un `double`, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DCON_DOUBLE tamano.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "is ambiguous"
+      }
+    }
+  ]
+}

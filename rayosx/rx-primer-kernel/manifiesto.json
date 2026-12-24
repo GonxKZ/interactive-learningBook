@@ -1,0 +1,32 @@
+{
+  "id": "rx-primer-kernel",
+  "titulo": "La suma de dos listas, en PTX y en SASS",
+  "archivo": "suma.cu",
+  "region": "kernel",
+  "capas": [
+    { "id": "ptx", "genera": "ptx" },
+    { "id": "sass", "genera": "sass" }
+  ],
+  "notas": [
+    {
+      "capa": "ptx",
+      "contiene": "%ctaid.x",
+      "texto": "`blockIdx.x`. En PTX, el bloque se llama *cooperative thread array*, y de ahí salen las letras."
+    },
+    {
+      "capa": "ptx",
+      "contiene": "setp.ge",
+      "texto": "La guarda, con la pregunta al revés. Si `i` es mayor o igual que `n`, el hilo salta al final."
+    },
+    {
+      "capa": "sass",
+      "contiene": "@P0 EXIT",
+      "texto": "Aquí no hay salto. El hilo al que no le toca nada acaba en esta línea."
+    },
+    {
+      "capa": "sass",
+      "contiene": "FADD",
+      "texto": "La suma. Las otras quince instrucciones son para llegar a esta y guardar lo que sale."
+    }
+  ]
+}

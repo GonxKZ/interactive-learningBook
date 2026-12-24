@@ -1,0 +1,33 @@
+{
+  "id": "primer-kernel/configuracion",
+  "titulo": "Cuántos bloques y de cuántos hilos",
+  "archivos": [
+    "limites.cu",
+    "redondeo.cu"
+  ],
+  "pasos": [
+    {
+      "id": "redondeo",
+      "titulo": "n entre 256, sin redondear hacia arriba",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 redondeo.cu -o redondeo && ./redondeo",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "hechos  768, cudaSuccess"
+        }
+      }
+    },
+    {
+      "id": "limites",
+      "titulo": "Lo que admite esta GPU",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 limites.cu -o limites && ./limites",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "1024 como mucho"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,37 @@
+{
+  "id": "modelo-de-memoria-de-gpu/ultimo",
+  "huella": "002201e6cd3bea7c7dd09e946e7b4678c34b2ab6ce27495e21055412d2b262c5",
+  "huellas": {
+    "manifiesto": "8d0f6e0ecdf8845b82ea35ed01c4a5b770b5d0025ef62bf2cbf0fbd8ecd579a7",
+    "archivos": [
+      {
+        "nombre": "ultimo.cu",
+        "huella": "23136c7590ca51c7f0e864a0284a4b49b959b81cf3c4b6fa56e916230847bb80"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T17:11:07.771Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1398,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 52.2
+  },
+  "pasos": [
+    {
+      "id": "sumar",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 ultimo.cu -o ultimo && ./ultimo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "sumas equivocadas, de 2000\n  con relaxed      0\n  con acq_rel      0\n",
+      "errores": ""
+    }
+  ]
+}

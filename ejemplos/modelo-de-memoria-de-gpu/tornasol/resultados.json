@@ -1,0 +1,78 @@
+{
+  "id": "modelo-de-memoria-de-gpu/tornasol",
+  "huella": "ee0ac7e0c54a727c70583f84cb4a654be00dd22f79f03b81f0d71d034258b9ee",
+  "huellas": {
+    "manifiesto": "d4e4ab9aba600b4e4b4fcaf20407a9657b3e6b7830798c17135730552c400b33",
+    "archivos": [
+      {
+        "nombre": "pruebas.cu",
+        "huella": "129819efc9d64fed8b4a59b40f777b1c36e7bb1dedc7ff7afdbc226990b5df63"
+      },
+      {
+        "nombre": "tornasol.cu",
+        "huella": "f07140f1784fa48aa7b5af694f09ca33f5bb0a9f1857353b00ecfbfbc159f450"
+      },
+      {
+        "nombre": "juntas.cu",
+        "huella": "2a2ddee91bfe3a491507d79cb8aa48f85dcd93f6fe182cf9bce3683130c35da4"
+      },
+      {
+        "nombre": "variantes.cu",
+        "huella": "5d8a73bebb1e8cd4d5ba8bfa11a69f67c8858eb6fa9cb5d59a56fd8740f26440"
+      },
+      {
+        "nombre": "ver.cu",
+        "huella": "0e971734feeff0e37496b7f4e014f129c25469429df8d1a7faef5330bf9aa30e"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T17:07:08.093Z",
+  "herramientas": {
+    "cuobjdump": "Cuda compilation tools, release 13.4, V13.4.92",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1399,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 46.09
+  },
+  "pasos": [
+    {
+      "id": "tabla",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 tornasol.cu -o tornasol && ./tornasol",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "veces que sale lo raro, de 65536000\n\n            sin vallas  de bloque     de GPU  de GPU, sc\naviso               373         51          0          0\ncruce              1418        711          0          0\nadelanto           1141        279          0          0\ndos veces             0          0          0          0\n",
+      "errores": ""
+    },
+    {
+      "id": "juntas",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 juntas.cu -o juntas && ./juntas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "el aviso sin vallas, de 65536000\n  cada variable en su línea     392\n  las dos en la misma línea       0\n",
+      "errores": ""
+    },
+    {
+      "id": "variantes",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 variantes.cu -o variantes && ./variantes",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "veces que sale lo raro sin vallas, de 65536000\n\naviso                            375\naviso, con volatile              311\nadelanto                        1038\nadelanto, apuntando antes          0\n",
+      "errores": ""
+    },
+    {
+      "id": "sass",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 -cubin ver.cu -o ver.cubin && cuobjdump -sass -fun '_Z10aviso_otroPiS_i' ver.cubin | sed -nE 's@^ +/\\*([0-9a-f]{4})\\*/ +(.*;) .*@\\1  \\2@p' | sed '/^....  EXIT/q'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0000  MOV R1, c[0x0][0x28] ;\n0010  MOV R4, c[0x0][0x160] ;\n0020  IMAD.MOV.U32 R5, RZ, RZ, c[0x0][0x164] ;\n0030  ULDC.64 UR4, c[0x0][0x118] ;\n0040  LD.E.STRONG.GPU R7, [R4.64+0x80] ;\n0050  LD.E.STRONG.GPU R9, [R4.64] ;\n0060  MOV R2, c[0x0][0x168] ;\n0070  IMAD.MOV.U32 R3, RZ, RZ, c[0x0][0x16c] ;\n0080  STG.E [R2.64], R7 ;\n0090  STG.E [R2.64+0x4], R9 ;\n00a0  EXIT ;\n",
+      "errores": ""
+    }
+  ]
+}

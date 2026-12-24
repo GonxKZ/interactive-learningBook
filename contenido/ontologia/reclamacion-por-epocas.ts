@@ -2,9 +2,9 @@ import { definirTermino } from '#dominio/ontologia/termino.ts';
 
 export default definirTermino({
   id: 'reclamacion-por-epocas',
-  nombre: 'reclamación por épocas',
+  nombre: 'recuperación por épocas',
   ingles: 'epoch-based reclamation',
-  variantes: ['epoch-based reclamation'],
+  variantes: ['reclamación por épocas', 'epoch-based reclamation'],
   necesidad:
     'Anunciar cada nodo de una lista de mil cuesta mil esperas. Hace falta una manera de decir una sola vez «estoy dentro» y que valga para todo lo que se encuentre.',
   definicion:

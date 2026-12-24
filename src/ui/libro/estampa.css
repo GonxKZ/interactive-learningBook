@@ -48,7 +48,7 @@
     paint-order: stroke;
   }
 
-  .estampa .i.codigo {
+  .estampa .i.de-codigo {
     font-family: var(--letra-codigo);
     font-weight: 400;
   }

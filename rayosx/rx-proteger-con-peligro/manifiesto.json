@@ -1,0 +1,56 @@
+{
+  "id": "rx-proteger-con-peligro",
+  "titulo": "Lo que queda de anunciar, esperar y volver a mirar",
+  "archivo": "proteger.cpp",
+  "capas": [
+    {
+      "id": "gcc",
+      "genera": "ensamblador",
+      "compilador": "gcc",
+      "opciones": "-std=c++23 -O2 -fcf-protection=none"
+    },
+    {
+      "id": "clang",
+      "genera": "ensamblador",
+      "compilador": "clang",
+      "opciones": "-std=c++23 -O2"
+    }
+  ],
+  "notas": [
+    {
+      "capa": "gcc",
+      "contiene": "movq\t%rax, (%rsi)",
+      "texto": "El anuncio. Es una escritura corriente, y como todas se queda un rato en el búfer del núcleo."
+    },
+    {
+      "capa": "gcc",
+      "contiene": "lock orq\t$0, (%rsp)",
+      "texto": "La valla. Hace un «o» con cero sobre la pila, que deja lo que había. Lo que se busca es el `lock`, porque hasta que el anuncio no sale del búfer no se sigue."
+    },
+    {
+      "capa": "gcc",
+      "contiene": "movq\t(%rdi), %rcx",
+      "texto": "Volver a mirar. Es la misma lectura que la primera, y esta va detrás del anuncio."
+    },
+    {
+      "capa": "gcc",
+      "contiene": "jne\t.L2",
+      "texto": "Han cambiado los precios. Se anuncian los nuevos y otra vez a esperar."
+    },
+    {
+      "capa": "gcc",
+      "contiene": "movq\t16(%rcx), %rax",
+      "texto": "El desayuno, que está a 16 bytes del principio. Es la primera vez que se lee dentro de los precios."
+    },
+    {
+      "capa": "gcc",
+      "contiene": "movq\t$0, (%rsi)",
+      "texto": "Borrar el anuncio no lleva valla. Si tarda en verse, los precios viejos se guardan un poco más de lo necesario, y no pasa nada."
+    },
+    {
+      "capa": "clang",
+      "contiene": "orl\t$0, -64(%rsp)",
+      "texto": "El mismo truco, 64 bytes por debajo de lo alto de la pila."
+    }
+  ]
+}

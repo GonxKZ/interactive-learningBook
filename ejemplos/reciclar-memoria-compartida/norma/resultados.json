@@ -1,0 +1,38 @@
+{
+  "id": "reciclar-memoria-compartida/norma",
+  "huella": "f9ef861341d4276d5c2fa487bb9a3c0383d1fde6d237c402d88525d37227694d",
+  "huellas": {
+    "manifiesto": "52b0cf822b81ebcdf53e8755e0ad2a121e00ab399dcc39f3ad9ed674a247d63b",
+    "archivos": [
+      {
+        "nombre": "norma.cpp",
+        "huella": "878abb03951c5ab1d4085c3c90949ebc32db41c917f5714ea4fa323c8a7c326a"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T17:33:17.905Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "gcc",
+      "orden": "g++ -std=c++26 norma.cpp -o norma && ./norma",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "<hazard_pointer>: no está\n<rcu>: no está\n",
+      "errores": ""
+    },
+    {
+      "id": "clang",
+      "orden": "clang++ -std=c++26 norma.cpp -o norma && ./norma",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "<hazard_pointer>: no está\n<rcu>: no está\n",
+      "errores": ""
+    }
+  ]
+}

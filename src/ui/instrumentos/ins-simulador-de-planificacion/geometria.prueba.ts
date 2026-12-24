@@ -18,6 +18,7 @@ import {
   loQuePone,
   pisosDe,
   ratosDe,
+  subidasDe,
 } from './geometria.ts';
 
 const escena = (id: string) => {
@@ -46,6 +47,29 @@ const cual = ({ trabajos }: Estado, nombre: string): Trabajo => {
   if (trabajo === undefined) throw new Error(`No hay ningún ${nombre}`);
   return trabajo;
 };
+
+describe('cuándo suben todos', () => {
+  it('sin cola de arriba, o sin impulso, no suben nunca', () => {
+    expect(subidasDe(enEscena('hambre', 5), 200)).toEqual([]);
+    expect(subidasDe(enEscena('libre', 5, { politica: 'turnos' }), 200)).toEqual([]);
+  });
+
+  it('las que ya han pasado, cuando pasaron; las demás, a su hora', () => {
+    const lento = { politica: 'mlfq', cuanto: 8, cambio: 3, impulso: 25 } as const;
+    const suyas = (pasos: number) => subidasDe(enEscena('libre', pasos, lento), 120);
+    expect(suyas(0)).toEqual([25, 50, 75, 100]);
+    const despues = enEscena('libre', 40, lento);
+    const contadas = despues.impulsos;
+    // Cambiar cuesta 3 ms, y alguna subida se retrasa.
+    expect(contadas.some((cuando) => cuando % 25 !== 0)).toBe(true);
+    expect(suyas(40).slice(0, contadas.length)).toEqual(contadas);
+    expect(
+      suyas(40)
+        .slice(contadas.length)
+        .every((cuando) => cuando % 25 === 0),
+    ).toBe(true);
+  });
+});
 
 describe('a qué escala va el tiempo', () => {
   it.each(mesaDePlanificacion.escenarios.map((una) => [una.id, una] as const))(

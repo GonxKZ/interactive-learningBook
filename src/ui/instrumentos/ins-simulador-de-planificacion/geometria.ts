@@ -53,6 +53,14 @@ export const hastaDonde = ({ ahora, trabajos }: Estado, ventana: number): number
     ),
   );
 
+/** Cuándo suben todos a la cola de arriba: las veces que ya han subido y, a partir de la próxima, las que faltan. */
+export function subidasDe({ reglas, impulsos, proximoImpulso }: Estado, hasta: number): readonly number[] {
+  const { politica, impulso } = reglas;
+  if (politica !== 'mlfq' || impulso === null) return [];
+  const faltan = Math.max(0, Math.floor((hasta - proximoImpulso) / impulso) + 1);
+  return [...impulsos, ...Array.from({ length: faltan }, (_, i) => proximoImpulso + i * impulso)];
+}
+
 /* — Los trozos y los carriles ————————————————————————————————————————————— */
 
 export interface Piso extends Trecho {

@@ -297,6 +297,7 @@ describe('las colas que aprenden', () => {
     const { estado, sucesos } = correr(con('mlfq', 'A:95+5', { impulso: 30 }), 1);
     expect(sucesos.filter(({ tipo }) => tipo === 'impulso')).toHaveLength(1);
     expect(estado.proximoImpulso).toBe(120);
+    expect(estado.impulsos).toEqual([95]);
   });
 
   it('las demás políticas no hacen caso del impulso', () => {

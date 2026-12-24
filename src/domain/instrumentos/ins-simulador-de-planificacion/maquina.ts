@@ -85,6 +85,8 @@ export interface Estado {
   readonly ultimo: string | null;
   readonly proximoPuesto: number;
   readonly proximoImpulso: number;
+  /** Cuándo han subido todos. No es en los múltiplos justos: quien corre o el disco pueden hacer que se retrase. */
+  readonly impulsos: readonly number[];
   readonly azar: Azar;
 }
 
@@ -160,6 +162,7 @@ export function iniciar({ encargos, semilla, ...reglas }: Configuracion): Estado
     ultimo: null,
     proximoPuesto: trabajos.length,
     proximoImpulso: impulso ?? Infinity,
+    impulsos: [],
     azar: crearAzar(semilla),
   };
   return recibir(vacio).estado;
@@ -266,14 +269,15 @@ function recibir(estado: Estado): { readonly estado: Estado; readonly sucesos: r
     const recuento = Math.max(trabajo.recuento, Number.isFinite(minimo) ? minimo : 0);
     return { ...trabajo, situacion: 'listo', puesto, recuento };
   });
-  let { proximoImpulso } = estado;
+  let { proximoImpulso, impulsos } = estado;
   if (estado.reglas.politica === 'mlfq' && estado.reglas.impulso !== null && estado.ahora >= proximoImpulso) {
     const suben = trabajos.filter(({ situacion, nivel }) => situacion === 'listo' && nivel < COLA_ALTA);
     trabajos = trabajos.map((trabajo) => ({ ...trabajo, nivel: COLA_ALTA, deCupo: 0 }));
     sucesos.push({ tipo: 'impulso', cuando: estado.ahora, suben: suben.map(({ nombre }) => nombre) });
+    impulsos = [...impulsos, estado.ahora];
     while (proximoImpulso <= estado.ahora) proximoImpulso += estado.reglas.impulso;
   }
-  return { estado: { ...estado, trabajos, proximoPuesto, proximoImpulso }, sucesos };
+  return { estado: { ...estado, trabajos, proximoPuesto, proximoImpulso, impulsos }, sucesos };
 }
 
 /** Cuándo llegará o volverá el siguiente. */

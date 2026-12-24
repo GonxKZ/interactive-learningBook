@@ -120,6 +120,15 @@ const DE_FASE: Readonly<Record<string, string>> = {
 };
 const LUGAR_DE_FASE: Readonly<Record<string, number | null>> = { mira: null, es: 2, mayores: 3, menores: 4 };
 export const enLaFase = (estado: Estado, fase: string): boolean => renglonDe(estado) === LUGAR_DE_FASE[fase];
+/** De qué fase viene: la primera, o el lado por el que siguió la mirada anterior. */
+export const veniaDe = ({ miradas, buscado }: Estado): string | null => {
+  if (miradas.length < 2) return miradas.length === 0 ? null : 'mira';
+  return vistoEn(miradas.at(-2) ?? 0) < buscado ? 'mayores' : 'menores';
+};
+/** De cada una, a cuáles se puede pasar al mirar el siguiente. */
+export const PASOS_DE_FASE = ['mira', 'menores', 'mayores'].flatMap((desde) =>
+  ['menores', 'mayores', 'es'].map((hacia) => ({ desde, hacia })),
+);
 const NOMBRE_DE_FASE: Readonly<Record<string, string>> = {
   mira: 'Mirar el del medio',
   menores: 'Seguir por la izquierda',
@@ -217,6 +226,13 @@ function fichaDe(estado: Estado, clase: string, cual: string): Ficha {
         nombre: NOMBRE_DE_FASE[cual] ?? '',
         valor: enLaFase(estado, cual) ? 'está aquí' : 'no está aquí',
         explicacion: DE_FASE[cual] ?? '',
+        relaciones: PASOS_DE_FASE.filter(({ desde, hacia }) => desde === cual && hacia !== cual).map(
+          ({ hacia }) => ({
+            tipo: 'precede' as const,
+            hacia: `fase/${hacia}`,
+            explicacion: 'Depende de lo que haya en el sitio del medio.',
+          }),
+        ),
       };
     default:
       return {

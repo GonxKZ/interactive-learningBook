@@ -16,11 +16,13 @@ inline long expulsiones() {
     return u.ru_nivcsw;
 }
 
-// Los tics del reloj que dura una suma detrás de otra, ahora mismo.
+// Los tics del reloj que dura una suma detrás de otra, ahora mismo. Van
+// de veinte en veinte para que mande la suma y no el salto del bucle.
 inline double tics_por_suma() {
     long x = 1;
     const auto antes = __rdtsc();
-    for (int k = 0; k < 2'000; ++k) asm volatile("add $1, %0" : "+r"(x));
+    for (int k = 0; k < 100; ++k)
+        asm volatile(".rept 20\n\tadd $1, %0\n\t.endr" : "+r"(x));
     return static_cast<double>(__rdtsc() - antes) / 2'000;
 }
 

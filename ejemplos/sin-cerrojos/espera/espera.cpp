@@ -43,8 +43,8 @@ int main() {
     std::println("hilos  insistiendo  esperando");
     for (int hilos : {1, 2, 4, 8}) {
         std::vector<Nodo> nodos(hilos * parejas);
-        Pila pila;
-        PilaConEspera con_espera;
+        alignas(64) Pila pila;
+        alignas(64) PilaConEspera con_espera;
         auto insistiendo = [&](int h) {
             for (int k = 0; k < parejas; ++k) {
                 Nodo* sale;

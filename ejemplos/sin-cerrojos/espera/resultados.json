@@ -1,0 +1,44 @@
+{
+  "id": "sin-cerrojos/espera",
+  "huella": "2c3adb3749cdaec61046caa8e62ca7ea45fc7a59178469ae0c5f93f733968e54",
+  "huellas": {
+    "manifiesto": "60aa2c92e039a20476b4a5f7db2cc797dc6ab6c119fa35868de88194b50044a1",
+    "archivos": [
+      {
+        "nombre": "pilas.h",
+        "huella": "e1c402a1ac01a253ba36c660d60b7a02378ad85d80e387920d4d5c321649f6a8"
+      },
+      {
+        "nombre": "reloj.h",
+        "huella": "9f7c686eea1ecb2c6218d95f3da69aa2d1855a439a18da0e47f4e102d79f2f68"
+      },
+      {
+        "nombre": "espera.cpp",
+        "huella": "c153da7b662eb44c982f2702f897415beb39135c9d5374ec7848f40f574945d9"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-24T18:55:13.981Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 43.98
+  },
+  "pasos": [
+    {
+      "id": "espera",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra espera.cpp -o espera && ./espera",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "hilos  insistiendo  esperando\n    1           21         21\n    2           78         63\n    4          236        156\n    8          475        184\n",
+      "errores": ""
+    }
+  ]
+}

@@ -12,7 +12,12 @@ const ID = /^[a-z0-9]+(?:[-/][a-z0-9]+)*$/u;
 function malEscrito(texto: string): boolean {
   const { errores, fragmentos } = analizarMarcado(texto);
   const enProsa = fragmentos.map((f) => (f.clase === 'codigo' ? '' : (f.texto ?? ''))).join('');
-  return texto.trim() === '' || errores.length > 0 || /undefined|NaN|Infinity|\[object/u.test(enProsa);
+  return (
+    texto.trim() === '' ||
+    errores.length > 0 ||
+    /undefined|NaN|Infinity|\[object/u.test(enProsa) ||
+    /(?:^|\s)(?:a|de) el\s/iu.test(enProsa)
+  );
 }
 
 function defectosDePieza(pieza: PiezaViva, examinar: (id: string) => PiezaViva | null): readonly string[] {

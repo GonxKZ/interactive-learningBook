@@ -19,6 +19,7 @@ import {
   type Peticion,
   type Politica,
 } from './motor.ts';
+import { MARCOS_MAXIMOS } from './tipos.ts';
 
 const accionesDelLector: fc.Arbitrary<AccionDeReemplazo> = fc.oneof(
   fc.constant({ tipo: 'siguiente-peticion' } as const),
@@ -196,6 +197,8 @@ describe('leyes teóricas del reemplazo de páginas', () => {
     (listas, turno, ventana, detalle) => {
       const programas = listas.map((paginas, i) => ({ proceso: ['A', 'B', 'C'][i] ?? 'A', paginas }));
       const { fallos, marcosQueHacenFalta } = segunDenning(programas, turno, ventana);
+      // Con tres procesos de seis páginas harían falta hasta 18, y el simulador no tiene tantos.
+      fc.pre(marcosQueHacenFalta <= MARCOS_MAXIMOS);
       const estado = ejecutar(
         configurar({
           politica: 'conjunto-de-trabajo',

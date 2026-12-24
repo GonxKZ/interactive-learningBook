@@ -271,7 +271,7 @@ function elSitio(estado: Estado): readonly Solido[] {
     caja(
       'regleta',
       'sitio',
-      [(desde + hasta) / 2, SUELO, (suyos[0]?.z ?? 0) + ((suyos.length - 1) * ENTRE_CARRILES) / 2],
+      [(desde + hasta) / 2, SUELO, CARRILES[0].z + ((suyos.length - 1) * ENTRE_CARRILES) / 2],
       [hasta - desde, REGLETA, suyos.length * ENTRE_CARRILES - 0.1],
       'aluminio',
       { luz: Math.max(luzDe('sitio'), luzDe('new/pedir') * 0.6) },

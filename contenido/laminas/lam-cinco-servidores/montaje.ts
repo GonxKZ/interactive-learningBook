@@ -77,8 +77,8 @@ function carrete(id: string, pieza: IdPieza, [x, y, z]: V3, despierto: boolean):
       {
         giro: despierto ? [0, 0, 0] : [0, 0, -90],
         tono: despierto ? 0.15 : -0.1,
-        aparte: [0, 2.4, 0],
-        turno: 0.5,
+        // Solo se levanta el líder, para que se vea el puesto. Los demás no tienen nada debajo.
+        ...(id === 'lider-hilo' ? { aparte: [0, 2.4, 0], turno: 0.5 } : { turno: 0 }),
       },
     );
   return [
@@ -88,13 +88,19 @@ function carrete(id: string, pieza: IdPieza, [x, y, z]: V3, despierto: boolean):
   ];
 }
 
-const jugada = (servidor: Servidor, [x, y, z]: V3): Solido => ({
+/** Al despiezar va con lo que la lleva encima. */
+const jugada = (
+  servidor: Servidor,
+  [x, y, z]: V3,
+  mas: Partial<Pick<Solido, 'aparte' | 'turno'>> = {},
+): Solido => ({
   id: `${servidor}-jugada`,
   forma: 'caja',
   en: [centroDe(servidor) + x, y, z],
   mide: [1.3, 0.28, 0.9],
   material: 'dato',
   luz: 1,
+  ...mas,
 });
 
 /** Lo que tienen igual los cinco: la mesa, los tres jugadores, sus cables y las casillas del núcleo. */
@@ -309,9 +315,9 @@ function solidosDe({ paso }: Estado): readonly Solido[] {
     ...proactor(),
     ...mitades(atiende),
     ...lider(puestoVacio),
-    jugada('hilos', [0, BASE + 4 * 0.42, -4.2]),
+    jugada('hilos', [0, BASE + 4 * 0.42, -4.2], { aparte: [0, 2.4, 0], turno: 0.3 }),
     jugada('reactor', EN_EL_NUCLEO),
-    jugada('proactor', [0, BASE + 0.16, -0.4]),
+    jugada('proactor', [0, BASE + 0.16, -0.4], { aparte: [0, 1.4, 0], turno: 0.3 }),
     jugada('mitades', atiende ? [1.25, BASE, -3.2] : [4, BASE + 0.25, -0.9]),
     jugada('lider', EN_EL_NUCLEO),
   ];

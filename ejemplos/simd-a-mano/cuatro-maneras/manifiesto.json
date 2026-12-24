@@ -112,7 +112,7 @@
     "variable": "La herramienta y el nivel de instrucciones",
     "amenazas": [
       "Se cuentan ciclos del núcleo, no segundos. La frecuencia a la que iba no cambia el resultado mientras los datos estén en la caché.",
-      "Había otros programas en marcha. Cada función se repite hasta que sale veinte veces con el otro hilo del núcleo parado, o durante un segundo, y se apunta la más corta.",
+      "Había otros programas en marcha. En el otro hilo del núcleo no entra ninguno mientras se mide. Cada función se repite hasta que sale veinte veces a solas, o durante un segundo, y se apunta la más corta.",
       "El tiempo de compilar es del procesador entero y sí depende de lo que hubiera en marcha. Se da en proporción al de la primera versión, y se toma el menor de tres."
     ]
   }

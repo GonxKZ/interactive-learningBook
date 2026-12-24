@@ -1,6 +1,6 @@
 {
   "id": "simd-a-mano/cuatro-maneras",
-  "huella": "90bdbdda1c7a718a6571eeccac215e9c1cfa723c94aee289a934bb2e128d8e39",
+  "huella": "0a6e285bc61a1652ea7b60233ea2c3c84e2b10083387d2b488f4c057aaa340ec",
   "huellas": {
     "manifiesto": "91b94d2db20b142c207970718ed125057a75601f0cfc869383e262032d5b40bf",
     "archivos": [
@@ -22,11 +22,11 @@
       },
       {
         "nombre": "principal.cpp",
-        "huella": "85c6d5fbcaee32665c8509c21c177c9d1d1bb74ad1395ca79022deb01af396b5"
+        "huella": "596e5b1d1471a9273e6d5e1207d27df2dcd5a4ffa0b5fadf0786c83eb5285583"
       },
       {
         "nombre": "medir.hpp",
-        "huella": "2ecb9f7a057fd2ad735e340064fdee1a7b23a91cf5ff228cee28a06e013c8771"
+        "huella": "ac431fa150a99fe9a6efaa7cee0128063a40c686c8d695927c46187b2eb5c500"
       },
       {
         "nombre": "medir.sh",
@@ -34,11 +34,11 @@
       },
       {
         "nombre": "coste.sh",
-        "huella": "27dd204e7584009887fb68428f8d975fe0c047cefd0cdf47015ae48925c6cd58"
+        "huella": "4a1e6a28dff7680ea1091c1b2347a34954d9d512fa4aeac3d8f1f8416259203f"
       }
     ]
   },
-  "ejecutado": "2026-12-23T17:33:33.825Z",
+  "ejecutado": "2026-12-24T19:58:12.811Z",
   "herramientas": {
     "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
     "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
@@ -49,10 +49,10 @@
   },
   "estado": {
     "perfil": "low-power",
-    "megahercios": 1401,
+    "megahercios": 1398,
     "megaherciosPermitidos": 4001,
     "turbo": true,
-    "carga": 61.64
+    "carga": 58.35
   },
   "pasos": [
     {
@@ -60,7 +60,7 @@
       "orden": "g++ -std=c++23 -O2 -march=x86-64-v4 intrinsecas.cpp principal.cpp -o suma && ./suma v4 intrinsecas",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "v4  intrinsecas   0.19 ciclos por número   suma 2064.1038\n",
+      "salida": "v4  intrinsecas     0.20 ciclos por número   suma 2064.1038\n",
       "errores": ""
     },
     {
@@ -84,7 +84,7 @@
       "orden": "sh medir.sh",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "v2  highway       0.76 ciclos por número   suma 2064.1038\nv2  agner         0.20 ciclos por número   suma 2064.1038\nv2  std-simd      0.78 ciclos por número   suma 2064.1038\nv3  highway       0.38 ciclos por número   suma 2064.1038\nv3  agner         0.20 ciclos por número   suma 2064.1038\nv3  std-simd      0.39 ciclos por número   suma 2064.1038\nv4  intrinsecas   0.20 ciclos por número   suma 2064.1038\nv4  highway       0.20 ciclos por número   suma 2064.1035\nv4  agner         0.20 ciclos por número   suma 2064.1038\nv4  std-simd      0.20 ciclos por número   suma 2064.1038\n",
+      "salida": "v2  highway         0.75 ciclos por número   suma 2064.1038\nv2  agner           0.19 ciclos por número   suma 2064.1038\nv2  std-simd        0.77 ciclos por número   suma 2064.1038\nv3  highway         0.38 ciclos por número   suma 2064.1038\nv3  agner           0.19 ciclos por número   suma 2064.1038\nv3  std-simd        0.38 ciclos por número   suma 2064.1038\nv4  intrinsecas     0.20 ciclos por número   suma 2064.1038\nv4  highway         0.20 ciclos por número   suma 2064.1035\nv4  agner           0.20 ciclos por número   suma 2064.1038\nv4  std-simd        0.20 ciclos por número   suma 2064.1038\n",
       "errores": ""
     },
     {
@@ -92,7 +92,7 @@
       "orden": "for mas in \"\" \"-maes -mpclmul\"; do\n  g++ -std=c++23 -O2 -march=x86-64-v4 $mas highway.cpp principal.cpp -o suma $(vectores) && ./suma v4 \"${mas:-sin -maes}\"\ndone",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "v4  sin -maes     0.76 ciclos por número   suma 2064.1038\nv4  -maes -mpclmul0.20 ciclos por número   suma 2064.1035\n",
+      "salida": "v4  sin -maes       0.75 ciclos por número   suma 2064.1038\nv4  -maes -mpclmul  0.20 ciclos por número   suma 2064.1035\n",
       "errores": ""
     },
     {
@@ -100,7 +100,7 @@
       "orden": "bash coste.sh",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "              bytes   líneas con las cabeceras   tiempo de compilar\nintrinsecas     166                      72350                 1.0\nhighway         182                     179272                 3.2\nagner           166                      94998                 1.5\nstd-simd        182                     195714                 3.5\n",
+      "salida": "              bytes   líneas con las cabeceras   tiempo de compilar\nintrinsecas     166                      72350                 1.0\nhighway         182                     179272                 3.5\nagner           166                      94998                 1.6\nstd-simd        182                     195714                 3.7\n",
       "errores": ""
     }
   ]

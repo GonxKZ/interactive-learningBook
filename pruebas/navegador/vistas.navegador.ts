@@ -311,6 +311,22 @@ for (const [que, alto, estilo, dice] of [
   });
 }
 
+test('en el libro, un dibujo y su tira solo van en páginas distintas si la ventana es baja', async ({
+  page,
+}) => {
+  await page.setContent(
+    enUnLibro(
+      390,
+      '.banco__hoja { break-inside: auto; box-shadow: none } .banco__dibujo { break-inside: avoid }',
+    ),
+  );
+  expect(await page.evaluate(laminasQueNoCaben)).toEqual([
+    'escena «una»: el dibujo y su tira están en páginas distintas',
+  ]);
+  await page.setViewportSize({ width: 800, height: 400 });
+  expect(await page.evaluate(laminasQueNoCaben)).toEqual([]);
+});
+
 for (const [que, dentro, dice] of [
   ['en otra cara de un hueco no se sale', '<p>uno</p><p style="break-before: column"><svg></svg></p>', []],
   [

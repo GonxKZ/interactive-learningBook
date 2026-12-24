@@ -1,0 +1,343 @@
+@layer componentes {
+  .pool {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--e2);
+    max-block-size: var(--alto-de-dibujo);
+    font-size: 0.75rem;
+    line-height: 1.25;
+  }
+
+  .pool p {
+    margin: 0;
+  }
+
+  .pool b {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* — El juego ————————————————————————————————————————————————————————— */
+
+  /* Es de noche con cualquier tema: las chispas son la única luz. */
+  .pool__cielo {
+    --noche: oklch(0.21 0.035 275);
+    --letra-de-noche: oklch(0.88 0.015 90);
+    --alto-del-vuelo: 5.25rem;
+    --chispa: 1.25rem;
+    overflow: hidden;
+    border-radius: var(--radio) var(--radio) 0 0;
+    background: linear-gradient(var(--noche), oklch(0.29 0.055 285));
+    color: var(--letra-de-noche);
+  }
+
+  .pool__cielo > p {
+    padding: var(--e1) var(--e2);
+  }
+
+  .pool__cielo > div {
+    position: relative;
+    block-size: calc(var(--alto-del-vuelo) + var(--chispa));
+  }
+
+  .pool__cielo b,
+  .pool__cielo i {
+    /* De recién encendida, casi blanca, a punto de apagarse, roja. */
+    --color: oklch(
+      calc(0.7 + 0.24 * var(--calor, 0.2)) calc(0.19 - 0.09 * var(--calor, 0.2))
+        calc(35 + 60 * var(--calor, 0.2))
+    );
+    position: absolute;
+    inset-block-end: calc(var(--sube) * var(--alto-del-vuelo));
+    inset-inline-start: calc((var(--casilla) + 0.22 + 0.56 * var(--lado)) * 100% / var(--columnas));
+    translate: -50% 0;
+    border-radius: 50%;
+    background: var(--color);
+  }
+
+  .pool__cielo b {
+    display: grid;
+    place-items: center;
+    inline-size: var(--chispa);
+    block-size: var(--chispa);
+    color: oklch(0.18 0.03 40);
+    font-size: 0.6875rem;
+    line-height: 1;
+    box-shadow:
+      0 0 0.375rem var(--color),
+      0 0 1.125rem color-mix(in oklch, var(--color) 55%, transparent);
+  }
+
+  .pool__cielo i {
+    inline-size: calc(0.125rem + 0.1875rem * var(--parte));
+    block-size: calc(0.125rem + 0.1875rem * var(--parte));
+    margin-block-end: calc(var(--chispa) / 2 - 0.125rem);
+    opacity: calc(0.2 + 0.6 * var(--parte));
+  }
+
+  /* — La primera de la lista ———————————————————————————————————————————— */
+
+  .pool__libre {
+    --centro: calc((var(--casilla) + 0.5) * 100% / var(--columnas));
+    position: relative;
+    display: flex;
+    block-size: 2rem;
+    padding-inline-start: var(--centro);
+  }
+
+  /* Se corre lo justo para no salirse por ningún lado. */
+  .pool__libre > span {
+    align-self: start;
+    translate: calc(-100% * (var(--casilla) + 0.5) / var(--columnas)) 0;
+    box-sizing: border-box;
+    min-block-size: 24px;
+    border-radius: var(--radio);
+    padding: 0.1875rem 0.375rem;
+    background: var(--acento);
+    color: var(--sobre-acento);
+    white-space: nowrap;
+  }
+
+  .pool__libre::after {
+    position: absolute;
+    inset-block-end: 0.125rem;
+    inset-inline-start: var(--centro);
+    translate: -50% 0;
+    border: 0.3125rem solid transparent;
+    border-block: 0.375rem solid var(--acento);
+    border-block-end: 0;
+    content: '';
+  }
+
+  .pool__libre[data-perdida]::after {
+    content: none;
+  }
+
+  .pool__libre[data-perdida] > span {
+    outline: var(--trazo-firme) dashed var(--acento);
+    outline-offset: 2px;
+    background: var(--papel-elevado);
+    color: var(--tinta);
+  }
+
+  /* — Las casillas —————————————————————————————————————————————————————— */
+
+  .pool__reserva {
+    display: grid;
+    grid-template-columns: repeat(var(--columnas), minmax(0, 1fr));
+  }
+
+  .pool__casilla,
+  .pool__fin {
+    position: relative;
+    display: grid;
+    grid-template-rows: auto 1fr;
+    justify-items: center;
+    box-sizing: border-box;
+    min-block-size: max(3.25rem, 44px);
+    padding-block: 0.1875rem;
+    line-height: 1;
+  }
+
+  .pool__casilla {
+    margin-inline-end: calc(-1 * var(--trazo-firme));
+    border: var(--trazo-firme) solid var(--linea-firme);
+    background: var(--papel-elevado);
+  }
+
+  .pool__casilla > span:first-child {
+    color: var(--tinta-secundaria);
+    font-size: 0.6875rem;
+  }
+
+  .pool__casilla > b {
+    align-self: center;
+    color: var(--acento);
+    font-size: 1rem;
+  }
+
+  .pool__casilla[data-encendida] {
+    background: light-dark(oklch(0.93 0.065 80), oklch(0.34 0.055 60));
+  }
+
+  /* Un punto por fotograma. Los que ya han pasado se quedan en el aro. */
+  .pool__vida {
+    display: grid;
+    grid-template-columns: repeat(3, auto);
+    gap: 0.125rem;
+    align-self: center;
+  }
+
+  .pool__vida > i {
+    box-sizing: border-box;
+    inline-size: 0.375rem;
+    block-size: 0.375rem;
+    border: var(--trazo) solid light-dark(oklch(0.52 0.13 45), oklch(0.8 0.12 70));
+    border-radius: 50%;
+  }
+
+  .pool__vida > i[data-queda] {
+    background: light-dark(oklch(0.52 0.13 45), oklch(0.8 0.12 70));
+  }
+
+  /* Una más que la última: no hay casilla, y vale para decir que no queda ninguna. */
+  .pool__fin {
+    align-content: end;
+    color: var(--tinta-secundaria);
+    font-size: 0.6875rem;
+    margin-inline-start: var(--trazo-firme);
+    border-block-end: var(--trazo-firme) dashed var(--linea-firme);
+  }
+
+  /* — La lista —————————————————————————————————————————————————————————— */
+
+  .pool__arcos {
+    position: relative;
+    block-size: 3rem;
+  }
+
+  .pool__arcos > svg {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    fill: none;
+    stroke: var(--acento);
+    stroke-width: 1.75;
+  }
+
+  .pool__arcos path {
+    vector-effect: non-scaling-stroke;
+  }
+
+  .pool__arcos path[data-perdido] {
+    stroke: var(--linea-firme);
+    stroke-dasharray: 4 3;
+  }
+
+  .pool__arcos > i {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: calc((var(--casilla) + 0.5) * 100% / var(--columnas));
+    translate: -50% 0;
+    border: 0.25rem solid transparent;
+    border-block: 0.375rem solid var(--acento);
+    border-block-start: 0;
+  }
+
+  /* — Los mandos ———————————————————————————————————————————————————————— */
+
+  .pool__mandos {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(max-content, 1fr));
+    gap: var(--e1);
+  }
+
+  .pool__mandos > button {
+    box-sizing: border-box;
+    min-block-size: max(2.75rem, 44px);
+    min-inline-size: 44px;
+    border: var(--trazo) solid var(--linea-firme);
+    border-radius: var(--radio);
+    padding: 0.125rem 0.375rem;
+    background: var(--papel-elevado);
+    color: var(--tinta);
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .pool__mandos > button:hover:not(:disabled) {
+    border-color: var(--acento);
+  }
+
+  .pool__mandos > button:disabled {
+    color: var(--tinta-tenue);
+    cursor: default;
+  }
+
+  /* — Las dos cuentas ——————————————————————————————————————————————————— */
+
+  .pool__cuentas {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr) 2rem;
+    gap: 0 var(--e2);
+  }
+
+  .pool__cuentas > p {
+    display: flex;
+    flex-wrap: wrap;
+    grid-column: 1 / -1;
+    gap: 0 var(--e3);
+    justify-content: space-between;
+    color: var(--tinta-secundaria);
+  }
+
+  .pool__cuenta {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    align-items: center;
+    min-block-size: max(1.5rem, 24px);
+  }
+
+  .pool__cuenta > i {
+    inline-size: calc(100% * var(--parte));
+    block-size: 0.625rem;
+    border-radius: 1px;
+    background: var(--linea-firme);
+  }
+
+  .pool__cuenta[data-clave='conLista'] > i {
+    background: var(--acento);
+  }
+
+  .pool__cuenta > b {
+    text-align: end;
+  }
+
+  /* — En papel —————————————————————————————————————————————————————————— */
+
+  .pool[data-medio='papel'] .pool__cielo {
+    border: var(--trazo) solid var(--linea-firme);
+    background: none;
+    color: var(--tinta);
+  }
+
+  .pool[data-medio='papel'] .pool__cielo b {
+    border: var(--trazo) solid var(--tinta);
+    background: none;
+    color: var(--tinta);
+    box-shadow: none;
+  }
+
+  .pool[data-medio='papel'] .pool__cielo i {
+    background: var(--tinta-secundaria);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .pool__cielo b {
+      transition:
+        inset-block-end 450ms cubic-bezier(0.3, 0, 0.3, 1),
+        inset-inline-start 450ms linear,
+        background 450ms;
+
+      @starting-style {
+        inset-block-end: calc(-1 * var(--chispa));
+      }
+    }
+
+    .pool__cuenta > i {
+      transition: inline-size 300ms ease-out;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .pool__cuenta > i,
+    .pool__vida > i[data-queda] {
+      background: CanvasText;
+    }
+
+    .pool__cielo b {
+      border: 1px solid;
+    }
+  }
+}

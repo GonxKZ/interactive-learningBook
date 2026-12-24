@@ -8,6 +8,10 @@ const HUECO = 0.34;
 
 const en = (x: number, y: number): string => `${Number(x.toFixed(3))} ${Number(y.toFixed(3))}`;
 
+/** Si va a otra fila saltándose columnas. */
+export const cruza = (de: Sitio, a: Sitio): boolean =>
+  de.fila !== a.fila && Math.abs(a.columna - de.columna) > 1;
+
 export function trazo(de: Sitio, a: Sitio): string {
   const [x, y] = [de.columna + 0.5, de.fila + 0.5];
   const [dx, dy] = [a.columna - de.columna, a.fila - de.fila];
@@ -16,6 +20,6 @@ export function trazo(de: Sitio, a: Sitio): string {
     return `M${en(x, y + HUECO)}Q${en(x + dx / 2, y + HUECO + 0.3 + 0.25 * dx)} ${en(x + dx, y + HUECO)}`;
   }
   // A la fila de abajo, por la raya que las separa si no son vecinas.
-  if (Math.abs(dx) > 1) return `M${en(x, y + HUECO)}L${en(x + dx, y + dy - HUECO)}`;
+  if (cruza(de, a)) return `M${en(x, y + HUECO)}L${en(x + dx, y + dy - HUECO)}`;
   return `M${en(x + dx * HUECO, y + dy * HUECO)}L${en(x + dx * (1 - HUECO), y + dy * (1 - HUECO))}`;
 }

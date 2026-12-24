@@ -17,7 +17,7 @@ import { caminoDe } from '#dominio/instrumentos/ins-tabla-dinamica/problemas.ts'
 import { registrarVista } from '../../laboratorio/vista.ts';
 import type { PropsDeVista } from '../../laboratorio/vista.ts';
 import { leerCosas, leerNumeros, leerPalabra } from './leer.ts';
-import { trazo } from './trazo.ts';
+import { cruza, trazo } from './trazo.ts';
 
 type Props = PropsDeVista<typeof mesaDeLaTabla>;
 type Medidas = CSSProperties & Readonly<Record<'--columnas' | '--filas', number>>;
@@ -25,6 +25,7 @@ type Medidas = CSSProperties & Readonly<Record<'--columnas' | '--filas', number>
 function Trazos({ estado, relacion }: Pick<Props, 'estado' | 'relacion'>) {
   const { tabla, vuelta } = estado;
   const puestas = escritas(estado);
+  const nuevas = new Set(recientes(estado));
   const camino = new Set(vuelta ? caminoDe(tabla) : []);
   return (
     <svg
@@ -37,11 +38,15 @@ function Trazos({ estado, relacion }: Pick<Props, 'estado' | 'relacion'>) {
         const de = casilla.gana === null ? undefined : casilla.llegadas[casilla.gana]?.desde;
         const otra = de === undefined ? undefined : tabla.casillas[de];
         if (otra === undefined || de === undefined || !puestas.has(lugar)) return null;
+        const delCamino = camino.has(lugar) && camino.has(de);
+        // En la mochila, los que cruzan varias columnas se amontonan entre dos renglones. Se ven los que hacen falta.
+        const sobra = cruza(otra, casilla) && !delCamino && !nuevas.has(lugar);
         return (
           <path
             key={lugar}
             d={trazo(otra, casilla)}
-            data-camino={camino.has(lugar) && camino.has(de) ? '' : undefined}
+            data-camino={delCamino ? '' : undefined}
+            data-sobra={sobra ? '' : undefined}
             {...relacion(idDe(casilla), idDe(otra))}
           />
         );
@@ -130,7 +135,7 @@ function Vista(props: Props) {
 const PROBLEMAS: Readonly<Record<Problema['tipo'], { readonly rotulo: string; readonly datos: Problema }>> = {
   edicion: { rotulo: 'De una palabra a otra', datos: PALABRAS },
   mochila: { rotulo: 'La mochila, con una cosa de cada', datos: MOCHILA },
-  creciente: { rotulo: 'La fila creciente más larga', datos: NUMEROS },
+  creciente: { rotulo: 'La subsecuencia creciente más larga', datos: NUMEROS },
 };
 const ORDENES: Readonly<Record<Orden, string>> = {
   filas: 'Por filas, de una en una',

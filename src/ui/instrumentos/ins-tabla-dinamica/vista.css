@@ -131,6 +131,10 @@
     vector-effect: non-scaling-stroke;
   }
 
+  .rellenar__trazos [data-sobra]:not([data-encendida]) {
+    display: none;
+  }
+
   .rellenar__trazos [data-camino] {
     stroke: var(--acento);
     stroke-width: 2.5;

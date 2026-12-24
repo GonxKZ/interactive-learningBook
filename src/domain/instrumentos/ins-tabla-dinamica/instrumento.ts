@@ -27,7 +27,7 @@ export const mesaDeLaTabla: Mesa<Configuracion, Estado, Accion, Suceso> = {
     id: 'ins-tabla-dinamica',
     titulo: 'Una tabla y tres maneras de rellenarla',
     resumen:
-      'La distancia entre dos palabras, una mochila o la fila creciente más larga, en una tabla que se rellena por filas, varias casillas a la vez o preguntando solo lo que hace falta.',
+      'La distancia entre dos palabras, una mochila o la subsecuencia creciente más larga, en una tabla que se rellena por filas, varias casillas a la vez o preguntando solo lo que hace falta.',
     representa: [
       'Las casillas de cada problema, las que necesita cada una y el valor que sale de la mejor.',
       'Tres órdenes. De una en una por filas, todas las que ya se pueden a la vez, y el de una función que se llama a sí misma y apunta lo que contesta.',
@@ -94,9 +94,9 @@ export const mesaDeLaTabla: Mesa<Configuracion, Estado, Accion, Suceso> = {
     },
     {
       id: 'la-mas-larga',
-      titulo: 'La fila creciente más larga',
+      titulo: 'La subsecuencia creciente más larga',
       invitacion:
-        'Cada casilla dice cuántos números hay en la fila creciente más larga que acaba en ella. Mira de cuáles viene cada una.',
+        'Cada casilla dice cuántos números hay en la subsecuencia creciente más larga que acaba en ella. Mira de cuál viene cada una.',
       configuracion: { problema: NUMEROS, orden: 'filas' },
       horizonte: 8,
       fotogramas: [0, 3, 5, 8],

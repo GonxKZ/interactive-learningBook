@@ -24,7 +24,8 @@ const POR_QUE_TABLA = {
     'Una casilla por cada pareja de principios. La fila dice cuántas letras se han tomado de la primera palabra y la columna, cuántas de la segunda.',
   mochila:
     'Una casilla por cada peso y por cada grupo de cosas. La fila dice cuáles se pueden usar y la columna, cuántos kilos caben.',
-  creciente: 'Una casilla por cada número. Dice cuántos hay en la fila creciente más larga que acaba en él.',
+  creciente:
+    'Una casilla por cada número. Dice cuántos hay en la subsecuencia creciente más larga que acaba en él.',
 } as const;
 
 function examinarCasilla(estado: Estado, casilla: Casilla, lugar: number): PiezaViva {

@@ -47,6 +47,32 @@ test('en la escena libre, al apagar un bit de una letra ya no se puede leer', as
   await expect(pieza(banco, 'bytes/byte-0/marca')).toHaveText('10');
 });
 
+test('en un teléfono, la línea que se está leyendo se ve entera, o al menos desde el principio', async ({
+  page,
+}) => {
+  const [telefono] = PAGINAS;
+  const banco = await abrirLamina(page, sitio?.url ?? '', 'empezar-por-la-mitad', telefono);
+  const cortadas = async (): Promise<readonly string[]> =>
+    banco.locator('.texto__programa').evaluateAll((programas) =>
+      programas.flatMap((programa) => {
+        const linea = programa.querySelector('[data-va="toca"] code');
+        if (linea === null) return [];
+        const [caja, suya] = [programa.getBoundingClientRect(), linea.getBoundingClientRect()];
+        const cabe = suya.height <= caja.height + 1;
+        return suya.top >= caja.top - 1 && (!cabe || suya.bottom <= caja.bottom + 1)
+          ? []
+          : [linea.textContent];
+      }),
+    );
+  await pulsar(banco, 'Home');
+  for (let paso = 0; paso <= 12; paso += 1) {
+    await expect.poll(cortadas, `en el paso ${String(paso)}`).toEqual([]);
+    // Con la cuenta al lado, la línea no cabría en un renglón.
+    await expect(banco.locator('.texto__linea small:visible')).toHaveCount(0);
+    await pulsar(banco, 'ArrowRight');
+  }
+});
+
 for (const medida of PAGINAS) {
   test(`a ${medida.ventana} píxeles cabe en su página, no cambia de alto y no se sale a lo ancho`, async ({
     page,

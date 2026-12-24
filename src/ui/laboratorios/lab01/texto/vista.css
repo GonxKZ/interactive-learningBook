@@ -710,6 +710,11 @@
       );
       --alto-del-lector: 4.125rem;
 
+      /* Con la cuenta al lado, la línea que se está leyendo no cabe en un renglón, y puede que solo se vea uno. */
+      & .texto__linea small {
+        display: none;
+      }
+
       & .texto__letras {
         padding-block-start: 5px;
       }

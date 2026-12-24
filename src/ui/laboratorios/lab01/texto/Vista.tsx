@@ -68,7 +68,8 @@ function useALaVista(marco: RefObject<HTMLElement | null>, de: string, cual: num
     const { clientWidth, clientHeight } = marco.current;
     marco.current.scrollTo({
       left: offsetLeft - (clientWidth - offsetWidth) / 2,
-      top: offsetTop - (clientHeight - offsetHeight) / 2,
+      // Lo que no cabe entero se ve desde el principio.
+      top: offsetTop - Math.max(0, clientHeight - offsetHeight) / 2,
     });
   }, [marco, de, cual, paso]);
 }

@@ -97,6 +97,47 @@ describe('lo que se enseña de la máquina', () => {
   });
 });
 
+describe('lo que se cuenta de cada orden', () => {
+  /** Lo que se cuenta de cada una de las primeras órdenes de un programa. */
+  const contadas = (memoria: readonly number[], ordenes: number): readonly (readonly string[])[] => {
+    let estado = motor.iniciar({ memoria });
+    return Array.from({ length: ordenes }, () => {
+      const { estado: despues, sucesos } = motor.reducir(estado, { tipo: 'orden' });
+      estado = despues;
+      return sucesos.map((suceso) => motor.narrar(suceso).texto);
+    });
+  };
+
+  it('es lo que se ve moverse', () => {
+    const [carga, suma, guarda, , , , salta] = contadas(OTRA_CUENTA, 7);
+    expect(carga).toEqual([
+      'En la celda 0 hay un 29, que se lee «LOAD 13». El contador pasa a 1.',
+      'En la celda 13 hay un 21.',
+      'El acumulador pasa a valer 21.',
+    ]);
+    expect(suma?.at(-1)).toBe('Suma 21 y 5, y el acumulador pasa a valer 26.');
+    expect(guarda).toEqual([
+      'En la celda 2 hay un 45, que se lee «STORE 13». El contador pasa a 3.',
+      'La celda 13 pasa a valer 26.',
+    ]);
+    expect(salta?.at(-1)).toBe('El acumulador no es 0, así que se sigue por la orden siguiente.');
+  });
+
+  it('la máquina se para con un HALT y con un número que no es ninguna orden', () => {
+    expect(contadas([0], 1)).toEqual([
+      ['En la celda 0 hay un 0, que se lee «HALT». El contador pasa a 1.', 'La máquina se para.'],
+    ]);
+    expect(contadas([255], 1)).toEqual([
+      ['En la celda 0 hay un 255, que no es ninguna orden. El contador pasa a 1.', 'La máquina se para.'],
+    ]);
+  });
+
+  it('no nombra nada de lo que aquí no se enseña', () => {
+    for (const memoria of [OTRA_CUENTA, SIN_RENUMERAR, DOBLA_DOS_VECES, SE_LLAMA(1)])
+      expect(contadas(memoria, 25).flat().join(' ')).not.toMatch(/ALU|registro|dato|mandos?/u);
+  });
+});
+
 it('la acción de cada paso dice qué número va a obedecer', () => {
   const estado = motor.iniciar({ memoria: OTRA_CUENTA });
   expect(motor.describir({ tipo: 'orden' }, estado)).toBe('La orden 29, en la celda 0');

@@ -20,6 +20,7 @@
 
   .fijo p > span {
     color: var(--tinta-secundaria);
+    white-space: nowrap;
   }
 
   .fijo p > b {

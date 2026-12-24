@@ -120,6 +120,17 @@ describe('la medida', () => {
   it('si están lejos, tampoco', () => {
     expect(losQueSePisan({ solidos: dosTablas(1.2, 6), pose: deLado })).toEqual([]);
   });
+  it('dos trozos seguidos de un renglón de código tampoco, porque la letra ocupa 0,43 del renglón', () => {
+    const ocho = (texto: string, x: number): Solido =>
+      placa(texto, x, 1, {
+        mide: [3.5, 1, 1],
+        impresos: [{ texto, en: [0, 0], cuerpo: 1, letra: 'codigo' }],
+      });
+    const separados = (cuanto: number): readonly string[] =>
+      losQueSePisan({ solidos: [ocho('Accept: ', 0), ocho('text/css', cuanto)], pose: desdeArriba });
+    expect(separados(8 * 0.43)).toEqual([]);
+    expect(separados(8 * 0.4)).toEqual(['«Accept: » y «text/css»']);
+  });
   it('un recorte de papel tapa, y por sus huecos se ve', () => {
     const [abajo] = dosTablas(0, 0);
     const papel = (huecos: readonly (readonly (readonly [number, number])[])[]): Solido => ({

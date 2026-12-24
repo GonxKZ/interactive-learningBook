@@ -124,7 +124,8 @@
     grid-template-rows: 1fr 1.1em;
     place-items: center;
     box-sizing: border-box;
-    block-size: 28px;
+    block-size: 32px;
+    padding-block: 1px 3px;
     border: var(--trazo) dashed var(--linea-firme);
     border-radius: 3px;
     color: var(--tinta-secundaria);

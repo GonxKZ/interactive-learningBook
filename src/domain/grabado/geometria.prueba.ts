@@ -179,6 +179,15 @@ describe('recortar', () => {
     ).toEqual([]);
   });
 
+  it('por una ventana que es una raya no se ve nada', () => {
+    const raya: readonly Punto[] = [
+      [0, 0],
+      [5, 0],
+      [10, 0],
+    ];
+    expect(recortar(cuadrado, raya)).toEqual([]);
+  });
+
   it('recortar da lo mismo empiece por donde empiece: es lo que tienen en común', () => {
     fc.assert(
       fc.property(fc.array(punto2, { minLength: 3, maxLength: 8 }), (puntos) => {

@@ -28,8 +28,35 @@
   }
 
   .cid-como {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0 var(--e2);
     margin: 0;
     max-inline-size: none;
+  }
+
+  /* Qué es lo gris y qué es el recuadro, dibujados como en las matrices. */
+  .cid-leyenda {
+    display: flex;
+    gap: var(--e2);
+  }
+
+  .cid-leyenda > span {
+    display: flex;
+    gap: 0.25rem;
+    align-items: center;
+  }
+
+  .cid-leyenda i {
+    inline-size: 0.75rem;
+    block-size: 0.5rem;
+    background: var(--tinta-secundaria);
+  }
+
+  .cid-leyenda i[data-tocado] {
+    background: none;
+    box-shadow: inset 0 0 0 2px var(--acento);
   }
 
   /* — Las matrices ——————————————————————————————————————————————————————————— */
@@ -144,6 +171,17 @@
   }
 
   /* — Según el sitio ————————————————————————————————————————————————————————— */
+
+  /* Los dos números no caben seguidos en cuanto crecen. Van en dos renglones desde el principio, para no dar saltos. */
+  @container vista (inline-size < 17rem) {
+    .cid .cid-cuenta {
+      min-block-size: 2.125rem;
+    }
+
+    .cid .cid-cuenta > * {
+      flex: 1 0 100%;
+    }
+  }
 
   @container vista (inline-size <= 13rem) {
     .cid .cid-huecos {

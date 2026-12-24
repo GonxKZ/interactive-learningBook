@@ -3313,12 +3313,12 @@ const pruebasQueBuscan = planificar({
     {
       id: 'propiedades',
       compromiso:
-        'Qué es una propiedad en el sentido de QuickCheck, cómo se escribe una para L (lo que escribe el intérprete coincide con un modelo de la especificación) y qué es un oráculo.',
+        'Qué es una propiedad en el sentido de QuickCheck, cómo se escribe una para las cuentas enteras de L, escritas en C y comparadas con un modelo de la especificación, y qué es un oráculo.',
     },
     {
       id: 'generadores-con-bordes',
       compromiso:
-        'Cómo se generan entradas que encuentran fallos (valores de borde como 0, ±1, MAX y MIN + 1, tamaños crecientes) y por qué el azar uniforme casi nunca llega a ellos.',
+        'Cómo se generan entradas que encuentran fallos (valores de borde como 0, ±1, el mayor y el menor entero, y números de todos los tamaños) y por qué el azar uniforme casi nunca llega a ellos.',
     },
     {
       id: 'encoger',
@@ -3328,12 +3328,12 @@ const pruebasQueBuscan = planificar({
     {
       id: 'mutantes',
       compromiso:
-        'Qué es la prueba de mutación, cómo se generan mutantes del intérprete de L y qué dice la proporción de mutantes muertos sobre unas pruebas.',
+        'Qué es la prueba de mutación, cómo se generan mutantes de las cuentas enteras de L y qué dice la proporción de mutantes muertos sobre unas pruebas.',
     },
     {
       id: 'mutantes-equivalentes',
       compromiso:
-        'Por qué `a + (-b)` en lugar de `a - b` sobrevive a cualquier prueba, cómo se reconoce un mutante equivalente y por qué impide llegar siempre al 100 %.',
+        'Por qué cambiar `a + b` por `b + a` sobrevive a cualquier prueba, por qué `a + (-b)` es equivalente a `a - b` en el intérprete de L y no en C, cómo se reconoce un mutante equivalente y por qué impide llegar siempre al 100 %.',
     },
     {
       id: 'fuzzing-guiado-por-cobertura',
@@ -3399,11 +3399,13 @@ const pruebasQueBuscan = planificar({
     '06-2026-aflplusplus-fuzzing-in-depth',
     '06-2011-yang-regehr-finding-bugs-c-compilers-csmith',
     '06-2021-lopes-lee-regehr-et-al-alive2-translation-validation-llvm',
-  ],
-  lecturas: [
-    '06-2012-regehr-et-al-test-case-reduction-c-compiler-bugs-creduce',
     '06-2011-lattner-what-every-c-programmer-should-know-ub-3',
+    '04-especificacion-2024-wg14-c23-n3220',
+    'intel-2025-sdm-vol2a',
+    'lee-seshia-2025-embedded-systems-2ed',
+    'mckenney-2026-perfbook',
   ],
+  lecturas: ['06-2012-regehr-et-al-test-case-reduction-c-compiler-bugs-creduce'],
   hilos: ['mini-lenguaje'],
 });
 
@@ -3464,7 +3466,7 @@ const rutasYEspecialidades = planificar({
     {
       id: 'sintesis-de-programas',
       compromiso:
-        'Qué es la síntesis de programas según la lección 12 de CS 6120 (buscar en un espacio de programas uno que cumpla la especificación, a menudo con un resolutor), y qué pasa al sintetizar una expresión de L con dos ejemplos o con seis.',
+        'Qué es la síntesis de programas según la lección 12 de CS 6120 (buscar en un espacio de programas uno que cumpla la especificación, a menudo con un resolutor), y qué pasa al sintetizar una expresión de L con dos ejemplos, y cuando se añade cada vez uno en el que ha fallado.',
     },
     {
       id: 'compiladores-y-concurrencia',
@@ -3512,28 +3514,39 @@ const rutasYEspecialidades = planificar({
   instrumentos: ['ins-ruta-hasta-un-capitulo', 'ins-sintetizar-una-expresion-de-l'],
   terminos: ['sintesis-de-programas'],
   fuentes: [
-    '06-2024-cmu-15411-compiler-design-schedule',
-    '06-2023-siek-essentials-of-compilation',
+    '03-guia_curso-2024-mit-61810-l-pgfaults',
+    '04-especificacion-2024-wg14-c23-n3220',
+    '05-1973-hoare-hints-on-programming-language-design',
+    '05-2003-aycock-brief-history-of-jit',
+    '05-2016-harper-practical-foundations-programming-languages-abridged',
+    '06-2007-taylor-linkers-complete-20-parts',
+    '06-2009-leroy-formal-verification-compcert',
+    '06-2011-yang-regehr-finding-bugs-c-compilers-csmith',
+    '06-2014-cmu-15411-pfenning-01-overview',
+    '06-2015-rastello-et-al-static-single-assignment-book',
     '06-2020-cornell-cs6120-lesson-01-welcome-overview',
+    '06-2020-cornell-cs6120-lesson-11-dynamic-compilers-jit',
     '06-2020-cornell-cs6120-lesson-12-garbage-collection',
     '06-2020-cornell-cs6120-lesson-13-synthesis-and-concurrency',
+    '06-2020-lattner-et-al-mlir-compiler-infrastructure',
+    '06-2021-lopes-lee-regehr-et-al-alive2-translation-validation-llvm',
+    '06-2021-maskray-symbol-processing',
+    '06-2023-siek-essentials-of-compilation',
+    '06-2024-cmu-15411-compiler-design-schedule',
+    '06-2026-aflplusplus-fuzzing-in-depth',
+    '06-2026-llvm-libfuzzer-documentation',
+    '06-2026-llvm-target-independent-code-generator',
+    '06-2026-moller-schwartzbach-static-program-analysis',
     '06-2026-pierce-software-foundations-vol1-preface',
-    'cmu-15213-2015-09-machine-advanced',
-    '03-guia_curso-2024-mit-61810-l-pgfaults',
+    '06-2026-ueyama-mold-linker-readme',
     '16_gui_2026_mit_65840_raft_lecture_notes',
     '17-2023-cmu-15418-lec07-perf1',
     '17-2025-stanford-cs149-cache-coherence',
-  ],
-  lecturas: [
-    '06-2015-rastello-et-al-static-single-assignment-book',
-    '06-2026-moller-schwartzbach-static-program-analysis',
-    '06-2009-leroy-formal-verification-compcert',
-    '06-2020-lattner-et-al-mlir-compiler-infrastructure',
-    '05-2016-harper-practical-foundations-programming-languages-abridged',
-    'com-2002-pierce-tapl',
-    'com-2022-cooper-torczon-engineering-a-compiler-3ed',
+    'cmu-15213-2015-09-machine-advanced',
     'com-1999-levine-linkers-and-loaders',
+    'com-2002-pierce-tapl',
   ],
+  lecturas: ['com-2022-cooper-torczon-engineering-a-compiler-3ed'],
   hilos: ['mini-lenguaje'],
 });
 

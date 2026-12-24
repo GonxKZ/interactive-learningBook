@@ -1,0 +1,216 @@
+import type { Lamina } from '#dominio/anatomia/lamina.ts';
+
+const vb = (lugar: string) => ({ recurso: '15_pap_2013_burns_hunt_visibility_buffer_jcgt', lugar });
+const lo = (lugar: string) => ({ recurso: '15_lib_2020_de_vries_learnopengl_complete_book', lugar });
+
+const lamina: Lamina = {
+  id: 'lam-g-buffer-y-visibilidad',
+  titulo: 'Dos maneras de apuntar lo que se ve en un píxel',
+  pregunta: '¿Qué hay que guardar para poder dar la luz más tarde?',
+  omite: [
+    'La profundidad, que se guarda aparte y es la misma en los dos.',
+    'La compresión que hacen las tarjetas por su cuenta. Las cifras son sin comprimir.',
+    'Otros repartos. Cada motor tiene el suyo, casi siempre entre 16 y 32 bytes.',
+  ],
+  fuentes: [vb('§ 1 y § 3.2'), lo('cap. 41, p. 351')],
+  piezas: [
+    {
+      id: 'gordo',
+      padre: null,
+      nombre: 'Una muestra del G-búfer',
+      categoria: 'implementacion',
+      queEs:
+        'Veinticuatro bytes, repartidos en cinco imágenes del tamaño de la pantalla. Es el formato que usaron Burns y Hunt para comparar.',
+      porQue: 'La segunda pasada tiene aquí todo lo que necesita, y no vuelve a tocar los triángulos.',
+      sinElla: 'Habría que dar luz al dibujar, también a lo que se tapa después.',
+      termino: 'g-buffer',
+      cita: vb('§ 3.2, listado 1'),
+      cifras: [
+        { nombre: 'A 1920 × 1080, una muestra', valor: '50 MB', categoria: 'observacion' },
+        { nombre: 'Con ocho muestras', valor: '398 MB', categoria: 'observacion' },
+      ],
+    },
+    {
+      id: 'posicion',
+      padre: 'gordo',
+      nombre: 'La posición',
+      categoria: 'implementacion',
+      queEs: 'Cuatro números de 16 bits, y el cuarto no se usa. 8 bytes.',
+      porQue: 'Hace falta para saber a qué distancia están las lámparas.',
+      sinElla: 'No se podría dar luz.',
+      casos: [
+        {
+          cuando: 'Se quiere ahorrar',
+          pasa: 'Se quita, porque con la profundidad y el sitio del píxel se vuelve a calcular.',
+        },
+      ],
+      cita: vb('§ 3.2, listado 1'),
+    },
+    {
+      id: 'normal',
+      padre: 'gordo',
+      nombre: 'La normal',
+      categoria: 'implementacion',
+      queEs: 'Dos números de 16 bits. El tercero sale de que la flecha mide 1. 4 bytes.',
+      porQue: 'Con ella se calculan el coseno y el brillo.',
+      sinElla: 'Todo quedaría plano.',
+      cita: vb('§ 3.1'),
+      cifras: [
+        {
+          nombre: 'Lo que se tuerce, en el peor caso',
+          valor: '0,004 grados',
+          categoria: 'observacion',
+          matiz: 'con un octaedro y dos números de 16 bits',
+        },
+      ],
+    },
+    {
+      id: 'mate',
+      padre: 'gordo',
+      nombre: 'El color de la parte mate',
+      categoria: 'implementacion',
+      queEs: 'Tres bytes y uno que sobra. 4 bytes.',
+      porQue: 'Es lo que se ha leído de la textura.',
+      sinElla: 'Todo sería gris.',
+      cita: vb('§ 3.2, listado 1'),
+    },
+    {
+      id: 'brillo',
+      padre: 'gordo',
+      nombre: 'El color del brillo',
+      categoria: 'implementacion',
+      queEs: 'Tres bytes, y en el cuarto cuánto de pulida está la superficie. 4 bytes.',
+      porQue: 'Los metales tienen el brillo de color.',
+      sinElla: 'Un metal y un plástico no se distinguirían.',
+      cita: vb('§ 3.2, listado 1'),
+      casos: [
+        {
+          cuando: 'Se guarda si es metal o no',
+          pasa: 'Basta un byte más, porque el color del brillo sale del color base. Es lo que hace Unreal.',
+        },
+      ],
+    },
+    {
+      id: 'quien',
+      padre: 'gordo',
+      nombre: 'Qué triángulo es',
+      categoria: 'implementacion',
+      queEs: 'Cuatro bytes. Aquí se guardan para juntar las muestras del mismo triángulo.',
+      porQue: 'Es lo único que comparten los dos formatos.',
+      sinElla: 'Con varias muestras por píxel no se sabría cuáles repetir.',
+      cita: vb('§ 3.1'),
+    },
+    {
+      id: 'flaco',
+      padre: null,
+      nombre: 'Una muestra del búfer de visibilidad',
+      categoria: 'implementacion',
+      queEs: 'Cuatro bytes y nada más.',
+      porQue: 'Con esto se vuelve a por el triángulo.',
+      sinElla: 'Es lo mínimo. Sin él no se sabría ni qué hay en el píxel.',
+      termino: 'bufer-de-visibilidad',
+      cita: vb('§ 1'),
+      cifras: [
+        { nombre: 'A 1920 × 1080, una muestra', valor: '8 MB', categoria: 'observacion' },
+        { nombre: 'Con ocho muestras', valor: '66 MB', categoria: 'observacion' },
+      ],
+    },
+    {
+      id: 'copia',
+      padre: 'flaco',
+      nombre: 'Qué objeto',
+      categoria: 'observacion',
+      queEs:
+        'Los bits de arriba. El mismo objeto puede estar en muchos sitios, y cada copia tiene su número.',
+      porQue: 'Con él se encuentran su matriz y su material.',
+      sinElla: 'Se sabría la forma y no dónde está.',
+      cifras: [{ nombre: 'En el programa del capítulo', valor: '12 bits', categoria: 'observacion' }],
+    },
+    {
+      id: 'triangulo',
+      padre: 'flaco',
+      nombre: 'Qué triángulo',
+      categoria: 'observacion',
+      queEs: 'Los bits de abajo. El número del triángulo dentro de su malla.',
+      porQue: 'Con él se encuentran sus tres índices, y con ellos los vértices.',
+      sinElla: 'No se podrían volver a mezclar.',
+      cifras: [{ nombre: 'En el programa del capítulo', valor: '20 bits', categoria: 'observacion' }],
+    },
+    {
+      id: 'fuera',
+      padre: null,
+      nombre: 'Lo que sigue en la memoria',
+      categoria: 'ilustracion',
+      queEs: 'Los vértices, las matrices y las texturas. Ya estaban, y los usan todos.',
+      porQue: 'Lo que se quita de la muestra hay que ir a buscarlo a otra parte.',
+      sinElla: 'El número del triángulo no serviría de nada.',
+    },
+    {
+      id: 'vertices',
+      padre: 'fuera',
+      nombre: 'Los vértices',
+      categoria: 'implementacion',
+      queEs: 'Los tres del triángulo que se ve. Los píxeles vecinos suelen pedir los mismos.',
+      porQue: 'Se vuelven a colocar en la pantalla y se calculan los tres pesos.',
+      sinElla: 'No habría normal, ni sitio en la textura.',
+      cita: vb('§ 2'),
+      termino: 'coordenadas-baricentricas',
+    },
+    {
+      id: 'texturas',
+      padre: 'fuera',
+      nombre: 'Las texturas',
+      categoria: 'implementacion',
+      queEs: 'El color y la rugosidad de cada material.',
+      porQue:
+        'Con el G-búfer se leen al guardar, también para lo que se tapa. Con el otro, solo para lo que se ve.',
+      sinElla: 'Cada triángulo sería de un color liso.',
+      cita: vb('§ 1'),
+    },
+  ],
+  relaciones: [
+    { tipo: 'compite', desde: 'flaco', hacia: 'gordo', explicacion: 'Cuatro bytes contra veinticuatro.' },
+    { tipo: 'equivale', desde: 'quien', hacia: 'triangulo', explicacion: 'El mismo dato en los dos.' },
+    {
+      tipo: 'apunta',
+      desde: 'triangulo',
+      hacia: 'vertices',
+      explicacion: 'Tres índices, y de ellos tres vértices.',
+    },
+    { tipo: 'apunta', desde: 'copia', hacia: 'vertices', explicacion: 'La matriz con la que se colocan.' },
+    {
+      tipo: 'equivale',
+      desde: 'vertices',
+      hacia: 'normal',
+      explicacion: 'Mezclando las de los tres vértices sale la misma.',
+    },
+    { tipo: 'equivale', desde: 'vertices', hacia: 'posicion', explicacion: 'Y el mismo sitio.' },
+    { tipo: 'alimenta', desde: 'texturas', hacia: 'mate', explicacion: 'Al guardar, en la primera pasada.' },
+    { tipo: 'alimenta', desde: 'texturas', hacia: 'brillo', explicacion: 'También.' },
+  ],
+  recorridos: [
+    {
+      id: 'con-el-g-bufer',
+      titulo: 'Dar luz con el G-búfer',
+      pasos: [
+        { pieza: 'posicion', texto: 'A qué distancia está cada lámpara.' },
+        { pieza: 'normal', texto: 'Cuánto de frente llega la luz.' },
+        { pieza: 'mate', texto: 'Qué color sale.' },
+        { pieza: 'brillo', texto: 'Y cómo brilla.' },
+      ],
+    },
+    {
+      id: 'con-el-otro',
+      titulo: 'Dar luz con cuatro bytes',
+      pasos: [
+        { pieza: 'flaco', texto: 'Se lee un número.' },
+        { pieza: 'copia', texto: 'Dice con qué matriz.' },
+        { pieza: 'triangulo', texto: 'Y con qué tres vértices.' },
+        { pieza: 'vertices', texto: 'Se colocan otra vez y se mezclan.' },
+        { pieza: 'texturas', texto: 'Se lee el color, solo para lo que se ve.' },
+      ],
+    },
+  ],
+};
+
+export default lamina;

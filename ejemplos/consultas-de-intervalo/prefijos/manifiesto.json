@@ -1,0 +1,25 @@
+{
+  "id": "consultas-de-intervalo/prefijos",
+  "titulo": "Lo vendido entre dos minutos",
+  "archivos": [
+    "prefijos.py"
+  ],
+  "pasos": [
+    {
+      "id": "prefijos",
+      "titulo": "Restar dos totales, y corregir uno",
+      "orden": "python3 prefijos.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "524 160 casillas"
+        }
+      },
+      "limites": {
+        "segundos": 60,
+        "memoriaMiB": 2048
+      }
+    }
+  ],
+  "determinista": true
+}

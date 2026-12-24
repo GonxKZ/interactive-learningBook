@@ -1,0 +1,51 @@
+{
+  "id": "leer-cualquier-linea/siete",
+  "titulo": "Los siete casos",
+  "determinista": true,
+  "archivos": [
+    "siete.cpp",
+    "seis.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "siete",
+      "titulo": "Los siete, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra siete.cpp -o siete && ./siete",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "1. 11\n2. 2\n3. true\n4. 195\n5. 5\n6. 4\n7. se puede cambiar"
+        }
+      }
+    },
+    {
+      "id": "siete-clang",
+      "titulo": "Los siete, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra siete.cpp -o siete && ./siete",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "1. 11\n2. 2\n3. true\n4. 195\n5. 5\n6. 4\n7. se puede cambiar"
+        }
+      }
+    },
+    {
+      "id": "cola",
+      "titulo": "El sexto, con una cola, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c seis.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "discards qualifiers"
+      }
+    },
+    {
+      "id": "cola-clang",
+      "titulo": "El sexto, con una cola, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c seis.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "not marked const"
+      }
+    }
+  ]
+}

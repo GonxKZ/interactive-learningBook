@@ -1,0 +1,298 @@
+{
+  "id": "leer-cualquier-linea/examen",
+  "titulo": "Líneas de programas de verdad",
+  "determinista": true,
+  "archivos": [
+    "xdlsym.c",
+    "menos-uno.c",
+    "digito.c",
+    "prioridad.cpp",
+    "valor.cpp",
+    "ctad.cpp",
+    "copia.cpp",
+    "juntos.cpp",
+    "tabla.cpp",
+    "tarea.cpp",
+    "invocar.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "xdlsym",
+      "titulo": "Un puntero a función que da otro, con GCC",
+      "orden": "gcc -std=c23 -Wall -Wextra xdlsym.c -o xdlsym && ./xdlsym",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "abierto"
+        }
+      }
+    },
+    {
+      "id": "xdlsym-clang",
+      "titulo": "Un puntero a función que da otro, con Clang",
+      "orden": "clang -std=c23 -Wall -Wextra xdlsym.c -o xdlsym && ./xdlsym",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "abierto"
+        }
+      }
+    },
+    {
+      "id": "menos-uno",
+      "titulo": "Una resta y un molde, con GCC",
+      "orden": "gcc -std=c23 -Wall -Wextra menos-uno.c -o menos-uno && ./menos-uno",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "6\n0xffffffffffffffff"
+        }
+      }
+    },
+    {
+      "id": "menos-uno-clang",
+      "titulo": "Una resta y un molde, con Clang",
+      "orden": "clang -std=c23 -Wall -Wextra menos-uno.c -o menos-uno && ./menos-uno",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "6\n0xffffffffffffffff"
+        }
+      }
+    },
+    {
+      "id": "digito",
+      "titulo": "La macro de musl, con GCC",
+      "orden": "gcc -std=c23 -Wall -Wextra digito.c -o digito && ./digito",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "32 4294967280 0"
+        }
+      }
+    },
+    {
+      "id": "digito-clang",
+      "titulo": "La macro de musl, con Clang",
+      "orden": "clang -std=c23 -Wall -Wextra digito.c -o digito && ./digito",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "32 4294967280 0"
+        }
+      }
+    },
+    {
+      "id": "prioridad",
+      "titulo": "Tres prioridades, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra prioridad.cpp -o prioridad && ./prioridad",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "3\n4\n1"
+        }
+      }
+    },
+    {
+      "id": "prioridad-clang",
+      "titulo": "Tres prioridades, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra prioridad.cpp -o prioridad && ./prioridad",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "3\n4\n1"
+        }
+      }
+    },
+    {
+      "id": "valor",
+      "titulo": "Con la palabra `template`, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra valor.cpp -o valor && ./valor",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "2.5 2"
+        }
+      }
+    },
+    {
+      "id": "valor-clang",
+      "titulo": "Con la palabra `template`, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra valor.cpp -o valor && ./valor",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "2.5 2"
+        }
+      }
+    },
+    {
+      "id": "valor-sin",
+      "titulo": "Sin la palabra `template`, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DSIN_PALABRA valor.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "expected ‘template’ keyword"
+      }
+    },
+    {
+      "id": "valor-sin-clang",
+      "titulo": "Sin la palabra `template`, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DSIN_PALABRA valor.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "use 'template' keyword"
+      }
+    },
+    {
+      "id": "ctad",
+      "titulo": "Llaves y paréntesis, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra ctad.cpp -o ctad && ./ctad",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "2 3"
+        }
+      }
+    },
+    {
+      "id": "ctad-clang",
+      "titulo": "Llaves y paréntesis, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra ctad.cpp -o ctad && ./ctad",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "2 3"
+        }
+      }
+    },
+    {
+      "id": "copia",
+      "titulo": "Dos constructores de copia, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra copia.cpp -o copia && ./copia",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "a mano hola 3"
+        }
+      }
+    },
+    {
+      "id": "copia-clang",
+      "titulo": "Dos constructores de copia, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra copia.cpp -o copia && ./copia",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "a mano hola 3"
+        }
+      }
+    },
+    {
+      "id": "copia-sin",
+      "titulo": "Sin la negación, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DSIN_NEGAR copia.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "is ambiguous"
+      }
+    },
+    {
+      "id": "copia-sin-clang",
+      "titulo": "Sin la negación, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DSIN_NEGAR copia.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "is ambiguous"
+      }
+    },
+    {
+      "id": "juntos",
+      "titulo": "Una lambda dentro de `std::apply`, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra juntos.cpp -o juntos && ./juntos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "true"
+        }
+      }
+    },
+    {
+      "id": "juntos-clang",
+      "titulo": "Una lambda dentro de `std::apply`, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra juntos.cpp -o juntos && ./juntos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "true"
+        }
+      }
+    },
+    {
+      "id": "tabla",
+      "titulo": "Un `std::move` que no mueve, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra tabla.cpp -o tabla && ./tabla",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "un disco de jazz {1: \"un disco\", 2: \" de jazz\"}"
+        }
+      }
+    },
+    {
+      "id": "tabla-clang",
+      "titulo": "Un `std::move` que no mueve, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra tabla.cpp -o tabla && ./tabla",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "un disco de jazz {1: \"un disco\", 2: \" de jazz\"}"
+        }
+      }
+    },
+    {
+      "id": "invocar",
+      "titulo": "De la frase a la línea, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra invocar.cpp -o invocar && ./invocar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "8"
+        }
+      }
+    },
+    {
+      "id": "invocar-clang",
+      "titulo": "De la frase a la línea, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra invocar.cpp -o invocar && ./invocar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "8"
+        }
+      }
+    },
+    {
+      "id": "tarea",
+      "titulo": "Una corutina que espera a otra, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra tarea.cpp -o tarea && ./tarea",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "empieza\nhierve el agua\necha la pasta"
+        }
+      }
+    },
+    {
+      "id": "tarea-clang",
+      "titulo": "Una corutina que espera a otra, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra tarea.cpp -o tarea && ./tarea",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "empieza\nhierve el agua\necha la pasta"
+        }
+      }
+    }
+  ]
+}

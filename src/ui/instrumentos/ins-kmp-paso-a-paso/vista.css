@@ -55,13 +55,16 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
+  /* Siempre en un renglón, que es lo que cuenta `--alto`. Lo que más ocupa son doce emes. */
   .buscar .buscar-nombre {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr) auto;
-    column-gap: 0.625rem;
+    column-gap: 0.45em;
     margin-block-end: 0.25rem;
     border-block-end: 1px solid var(--linea);
     color: var(--tinta-secundaria);
+    font-size: max(11px, min(1em, 100cqi / 12.4));
+    white-space: nowrap;
   }
 
   .buscar-nombre > span {
@@ -69,8 +72,32 @@
     font-weight: var(--peso-fuerte);
   }
 
-  .buscar-nombre > em {
+  .buscar .buscar-nombre > em {
+    display: flex;
+    align-items: center;
+    gap: 0.3em;
     font-style: italic;
+  }
+
+  .buscar-nombre svg {
+    flex: none;
+    inline-size: 0.8em;
+    block-size: 0.8em;
+    fill: none;
+    stroke: var(--tinta);
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  @container buscar (inline-size < 17em) {
+    .buscar-nombre > em > span {
+      position: absolute;
+      inline-size: 1px;
+      block-size: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
   }
 
   .buscar-nombre > strong {
@@ -92,7 +119,8 @@
 
     position: relative;
     display: grid;
-    grid-template-rows: max(var(--alto), calc(var(--largo) * 4px)) var(--alto);
+    /* Entre el montón y la letra, 44 píxeles o más: es lo que se toca con el dedo. */
+    grid-template-rows: max(var(--alto), calc(var(--largo) * 4px), calc(44px - var(--alto))) var(--alto);
     justify-items: center;
     min-inline-size: 0;
     color: var(--tinta);
@@ -201,7 +229,7 @@
     block-size: 1.25em;
     border-block-start: 1px dotted var(--linea-firme);
     font-family: var(--letra-codigo);
-    font-size: max(11px, 0.6875rem);
+    font-size: max(11px, min(0.6875rem, calc(var(--columna) * 0.75)));
     line-height: 1;
   }
 

@@ -19,6 +19,29 @@ const medidas = (suyas: Medidas): Medidas => suyas;
 
 const NOMBRES: Readonly<Record<Manera, string>> = { ingenua: 'La ingenua', kmp: 'KMP', horspool: 'Horspool' };
 
+/** Cómo ha acabado. Con la letra muy grande en un teléfono la palabra no cabe, y se queda la marca. */
+const Fin = ({ fin }: Pick<CarrilDibujado, 'fin'>) =>
+  fin === null ? (
+    <em />
+  ) : (
+    <em>
+      <svg viewBox="0 0 10 10" aria-hidden>
+        <path d={fin === 'encontrado' ? 'M1.2 5.6 3.9 8.3 8.8 1.9' : 'M1.8 1.8 8.2 8.2M8.2 1.8 1.8 8.2'} />
+      </svg>
+      <span>{fin === 'encontrado' ? 'encontrado' : 'no está'}</span>
+    </em>
+  );
+
+/**
+ * En un teléfono estrecho una letra del texto no llega a los 24 píxeles de ancho que pide un dedo. Con diez letras
+ * llegaría, y entonces no cabría el ejemplo del capítulo. Cada una mide 44 de alto o más, no hay hueco entre dos, y con
+ * las flechas se va de una a la siguiente.
+ */
+const AL_DEDO = [
+  'permite-blanco-pequeno: mide 44 píxeles de alto o más, y con las flechas se llega a todas',
+  'permite-blancos-juntos: son las letras seguidas de un texto, sin hueco entre una y otra',
+].join('; ');
+
 /** Un espacio se dibuja como el hueco que es, con su marca en el renglón. */
 const Letra = ({ letra }: { readonly letra: string }) =>
   letra === ' ' ? <b data-espacio>{'\u00a0'}</b> : <b>{letra}</b>;
@@ -50,10 +73,10 @@ function UnCarril({
     <div className="buscar-carril" data-fin={fin ?? undefined} {...pieza(manera)}>
       <p className="buscar-nombre">
         <span>{NOMBRES[manera]}</span>
-        <em>{fin === null ? '' : fin === 'encontrado' ? 'encontrado' : 'no está'}</em>
+        <Fin fin={fin} />
         <strong data-valor>{miradas === 1 ? '1 mirada' : `${String(miradas)} miradas`}</strong>
       </p>
-      <div className="buscar-texto">
+      <div className="buscar-texto" data-auditoria={AL_DEDO}>
         {texto.map((letra) => (
           <DelTexto key={letra.id} suya={letra} pieza={pieza} />
         ))}

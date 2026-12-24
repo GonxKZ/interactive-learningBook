@@ -26,3 +26,7 @@ En la escena libre, el texto (hasta 20 letras), el patrón (hasta 8) y si está 
 ## Cuánto ocupa
 
 Las columnas son siempre las del texto, y no bajan de 15 px en un teléfono. El alto de una casilla es lo que deje la página entre los carriles.
+
+Con 12 letras, en un teléfono de 320 px cada una mide 21 de ancho, menos de los 24 que pide un dedo. Está declarado en `data-auditoria`: miden 44 de alto o más, no hay hueco entre dos y con las flechas se llega a todas. Lo comprueba `pruebas/navegador/ins-kmp-paso-a-paso.navegador.ts`.
+
+Con la letra al doble el nombre, el resultado y las miradas no caben en un renglón, y del resultado se queda la marca. La palabra la sigue leyendo el lector de pantalla.

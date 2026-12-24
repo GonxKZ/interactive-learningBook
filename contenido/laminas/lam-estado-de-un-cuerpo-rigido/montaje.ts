@@ -242,7 +242,7 @@ interface DeGrupo {
 const ESTADO: readonly DeGrupo[] = [
   { id: 'posicion', nombres: [[['posición'], ['x', 'y', 'z']]], material: 'cobre' },
   { id: 'giro', nombres: [[['giro'], ['w', 'x', 'y', 'z']]], material: 'oro' },
-  { id: 'velocidad', nombres: [[['velocidad'], ['x', 'y', 'z']]], material: 'laca', tono: 0.35 },
+  { id: 'velocidad', nombres: [[['velocidad'], ['x', 'y', 'z']]], material: 'laca', tono: 1 },
   {
     id: 'velocidad-de-giro',
     nombres: [
@@ -268,8 +268,8 @@ const CALCULADO: readonly DeGrupo[] = [
         ['0', '1', '2', '3', '4', '5'],
       ],
     ],
-    material: 'tungsteno',
-    tono: 0.2,
+    material: 'oxido',
+    tono: -0.2,
   },
   {
     id: 'fuerza-y-par',

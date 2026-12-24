@@ -1,7 +1,7 @@
 /** Curvas con sus dos ejes, cada una con su trazo y su nombre, y el punto que se está mirando. */
 import type { ReactNode } from 'react';
 import type { IdPieza } from '#dominio/compartido/identificadores.ts';
-import { siSeToca } from './comun.ts';
+import { letrasDe, siSeToca } from './comun.ts';
 import type { Medidas, Reparte } from './comun.ts';
 import { lugarEn, numerosDe } from './ejes.ts';
 import type { Eje } from './ejes.ts';
@@ -82,6 +82,11 @@ export function Grafica({
         return sueltos ? `M${sitio} L${sitio}` : `${i === 0 ? 'M' : 'L'}${sitio}`;
       })
       .join(' ');
+  /** Con la curva llegando de arriba, o casi en el borde, lo del punto se escribe debajo: encima la taparía. */
+  const vaDebajo = ({ x, y }: PuntoMirado): boolean => {
+    const antes = series[0]?.puntos.findLast((otro) => otro[0] < x);
+    return lugarEn(ejeY, y) > 0.8 || (antes !== undefined && antes[1] > y);
+  };
   const enX = (x: number): Medidas => ({ '--x': lugarEn(ejeX, x) });
   const enY = (y: number): Medidas => ({ '--y': 1 - Math.min(1, lugarEn(ejeY, y)) });
   return (
@@ -133,10 +138,9 @@ export function Grafica({
         {punto !== undefined && (
           <span
             className="formas-grafica__punto"
-            data-lado={lugarEn(ejeX, punto.x) > 0.5 ? 'izquierda' : 'derecha'}
-            data-alto={lugarEn(ejeY, punto.y) > 0.8 ? '' : undefined}
+            data-debajo={vaDebajo(punto) ? '' : undefined}
             data-fuera={punto.y > ejeY.hasta ? '' : undefined}
-            style={{ ...enX(punto.x), ...enY(punto.y) }}
+            style={{ ...enX(punto.x), ...enY(punto.y), '--letras': letrasDe(punto.texto) }}
             {...siSeToca(pieza, punto.id)}
           >
             <i aria-hidden />

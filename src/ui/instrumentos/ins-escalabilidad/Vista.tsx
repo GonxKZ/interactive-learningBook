@@ -43,13 +43,13 @@ function Rendimiento({ estado, escena, pieza }: DeEstado & Pick<Props, 'escena'>
     <Grafica
       series={seriesDe(estado, { tope, entera: seMueve, medidas: 'medidas' })}
       ejeX={{
-        // Va en el renglón de debajo, al lado de lo más que han rendido.
+        // Lo que se cuenta va con el primer número.
         nombre: '',
         // Con cero, el punto de un hilo no cae encima de los números del otro eje.
         desde: 0,
         hasta,
         numeros: hasta > 8 ? [1, 4, 8, 12, 16] : [1, 2, 4, 6, 8],
-        escribir: String,
+        escribir: (cuantos) => (cuantos === 1 ? '1 hilo' : String(cuantos)),
       }}
       ejeY={{ nombre: 'Rinden como tantos hilos', desde: 0, hasta: tope, escribir: cifra }}
       // Con los dos programas nadie se pone de acuerdo con nadie: sumar hilos nunca empeora, y no hay máximo.
@@ -59,12 +59,9 @@ function Rendimiento({ estado, escena, pieza }: DeEstado & Pick<Props, 'escena'>
       resto={RESTO[debajo]}
       pieza={pieza}
       debajo={
-        <div className="hilos-pie">
-          <p {...pieza('mejor')}>
-            Lo más que han rendido: <b data-valor>{valorDe(estado, 'mejor')}</b>
-          </p>
-          <span>Hilos</span>
-        </div>
+        <p className="hilos-mejor" {...pieza('mejor')}>
+          Lo más que han rendido: <b data-valor>{valorDe(estado, 'mejor')}</b>
+        </p>
       }
     />
   );
@@ -130,11 +127,11 @@ function Tiempo({ estado, pieza }: DeEstado) {
       <p>{trabajo === 'fijo' ? 'El trabajo de siempre, repartido' : 'Cada hilo trae su parte'}</p>
       <div className="hilos-tiempo__caja">
         <span {...pieza('turno')}>
-          <i className="formas-caja" data-marca="activa" />
+          <i />
         </span>
         <span aria-hidden>
           {Array.from({ length: hilos }, (_, hilo) => (
-            <i key={hilo} className="formas-caja" data-marca="usada" />
+            <i key={hilo} />
           ))}
         </span>
       </div>

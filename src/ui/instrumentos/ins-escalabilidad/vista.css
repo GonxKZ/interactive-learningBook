@@ -2,25 +2,20 @@
 @import '../formas/formas.css';
 
 @layer componentes {
-  /* Lo más que han rendido y, en la punta del eje, lo que se cuenta en él. */
-  .hilos-pie {
-    display: flex;
-    justify-content: space-between;
-    column-gap: var(--e3);
-    font-size: 0.75rem;
-  }
-
-  .hilos-pie > p {
+  .hilos-mejor {
     display: flex;
     flex-wrap: wrap;
     column-gap: 0.4ch;
     align-content: center;
     min-block-size: var(--dedo);
+    font-size: 0.75rem;
   }
 
-  .hilos-pie > span {
-    color: var(--tinta-secundaria);
-    font-size: var(--letra-chica);
+  /* En media hoja va en dos renglones, y se le guardan aunque algún número quepa en uno. */
+  @container vista (max-width: 17rem) {
+    .hilos-mejor {
+      min-block-size: 2lh;
+    }
   }
 
   /* — Lo que cuesta un pedido ——————————————————————————————————————————————————— */
@@ -89,6 +84,14 @@
 
     .hilos-costes > .hilos-coste:nth-child(2) {
       display: flex;
+    }
+  }
+
+  /* Un nombre ocupa dos renglones y el otro uno: así las dos barras quedan a la misma altura. */
+  @container vista (min-width: 16rem) and (max-width: 25.99rem) {
+    .hilos-coste > svg ~ .hilos-coste__nombre {
+      align-content: end;
+      min-block-size: 2lh;
     }
   }
 
@@ -163,9 +166,12 @@
     inline-size: calc(var(--reparte) * 100%);
   }
 
+  /* Cada hilo es una raya, con su hueco hasta la siguiente. */
   .hilos-tiempo__caja i {
     display: block;
+    box-sizing: border-box;
     block-size: var(--hilo);
+    border-block-start: calc(var(--hilo) - 1.5px) solid var(--acento);
   }
 
   .hilos-tiempo__eje {

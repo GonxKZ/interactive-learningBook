@@ -789,6 +789,7 @@
   .formas-grafica {
     --de-izquierda: calc(var(--de-y) * 1ch + 0.375rem);
 
+    container-type: inline-size;
     font-size: var(--letra-chica);
   }
 
@@ -995,11 +996,16 @@
     clip-path: polygon(50% 0, 100% 100%, 0 100%);
   }
 
+  /* A la derecha, adonde la curva no ha llegado todavía. Si ahí no cabe, salta entero al otro lado del punto. */
   .formas-grafica__punto > b {
+    /* Desde el borde del punto, que crece con la letra. */
+    --hueco: calc(0.3125rem + 2px);
+    --queda: calc((1 - var(--x)) * (100cqi - var(--de-izquierda) - 0.5rem) + 0.5rem);
+    --falta: calc(var(--hueco) + var(--letras) * 0.4375rem + 6px - var(--queda));
+
     position: absolute;
     inset-block-end: 55%;
-    /* Desde el borde del punto, que crece con la letra. */
-    inset-inline-start: calc(50% + 0.3125rem + 2px);
+    inset-inline-start: calc(50% + var(--hueco));
     padding-inline: 3px;
     background: var(--papel-elevado);
     print-color-adjust: exact;
@@ -1007,13 +1013,10 @@
     font-weight: var(--peso-fuerte);
     line-height: 1.2;
     white-space: nowrap;
+    translate: calc(-1 * clamp(0px, var(--falta) * 999, 100% + 2 * var(--hueco)));
   }
 
-  .formas-grafica__punto[data-lado='izquierda'] > b {
-    inset-inline: auto calc(50% + 0.3125rem + 2px);
-  }
-
-  .formas-grafica__punto[data-alto] > b {
+  .formas-grafica__punto[data-debajo] > b {
     inset-block: 55% auto;
   }
 

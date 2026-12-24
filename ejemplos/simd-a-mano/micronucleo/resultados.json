@@ -1,20 +1,20 @@
 {
   "id": "simd-a-mano/micronucleo",
-  "huella": "bcdf7fbabb3942f1bb864526af7e94b4ddae1d5b2daba097405f567f1c50e566",
+  "huella": "d220d766232d44556c66dce6e61f8b231057d9c144e6344cb9584053bdf963a9",
   "huellas": {
-    "manifiesto": "bf51a472e34c2d8e95eafb801635cb75976f71f2a12044181841981ffdbe6bc0",
+    "manifiesto": "957895cf3673a8cd71f2285aebc0add24a61b20b25fcfe744185c8ff96125a28",
     "archivos": [
       {
         "nombre": "micronucleo.cpp",
-        "huella": "d43efff598e93574f9196bc9693590b4977019400da9618f3cf14cd43d33c95d"
+        "huella": "11519464cd2c1a58da74ff4607d911a565523114bb033b698317d108b6ad3f9b"
       },
       {
         "nombre": "medir.hpp",
-        "huella": "2ecb9f7a057fd2ad735e340064fdee1a7b23a91cf5ff228cee28a06e013c8771"
+        "huella": "ac431fa150a99fe9a6efaa7cee0128063a40c686c8d695927c46187b2eb5c500"
       }
     ]
   },
-  "ejecutado": "2026-12-23T16:30:27.081Z",
+  "ejecutado": "2026-12-24T19:52:27.343Z",
   "herramientas": {
     "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
@@ -22,10 +22,10 @@
   },
   "estado": {
     "perfil": "low-power",
-    "megahercios": 1397,
+    "megahercios": 1398,
     "megaherciosPermitidos": 4001,
     "turbo": true,
-    "carga": 37.11
+    "carga": 51.79
   },
   "pasos": [
     {
@@ -33,7 +33,15 @@
       "orden": "clang++ -std=c++23 -Wall -Wextra -O2 -march=x86-64-v4 micronucleo.cpp -o micronucleo && ./micronucleo",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": " 1 filas por 16 columnas,  1 acumuladores     7.8 operaciones por ciclo\n 2 filas por 16 columnas,  2 acumuladores    15.8 operaciones por ciclo\n 3 filas por 16 columnas,  3 acumuladores    23.4 operaciones por ciclo\n 4 filas por 16 columnas,  4 acumuladores    31.2 operaciones por ciclo\n 6 filas por 16 columnas,  6 acumuladores    31.0 operaciones por ciclo\n 6 filas por 32 columnas, 12 acumuladores    31.3 operaciones por ciclo\n12 filas por 32 columnas, 24 acumuladores    31.4 operaciones por ciclo\n14 filas por 32 columnas, 28 acumuladores    31.5 operaciones por ciclo\n16 filas por 32 columnas, 32 acumuladores    19.5 operaciones por ciclo\n",
+      "salida": "filas   columnas   acumuladores   operaciones por ciclo\n    1         16              1                     7.8\n    2         16              2                    15.6\n    3         16              3                    23.4\n    4         16              4                    31.2\n    6         16              6                    31.1\n    6         32             12                    31.2\n   12         32             24                    31.4\n   14         32             28                    31.5\n",
+      "errores": ""
+    },
+    {
+      "id": "pila",
+      "orden": "for letras in 0 16 32 48; do\n  printf '%2d letras   ' $letras\n  RELLENO=$(printf '%*s' $letras '' | tr ' ' x) setarch -R ./micronucleo dieciseis\ndone",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": " 0 letras   29.6 operaciones por ciclo\n16 letras   18.6 operaciones por ciclo\n32 letras   30.9 operaciones por ciclo\n48 letras   18.6 operaciones por ciclo\n",
       "errores": ""
     }
   ]

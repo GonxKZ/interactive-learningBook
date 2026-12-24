@@ -28,8 +28,9 @@ void micronucleo(float* c, const float* a, const float* b, int k) {
 
 alignas(64) float a[128 * 32], b[128 * 32], c[32 * 32];
 
+// Comprueba el trozo contra la cuenta en double y devuelve las operaciones por ciclo.
 template <int filas, int anchos>
-void prueba() {
+double prueba() {
     constexpr int k = 128;
     const double tarda = por_vuelta(1, [&] { micronucleo<filas, anchos>(c, a, b, k); return c[0]; });
     double peor = 0;
@@ -40,22 +41,31 @@ void prueba() {
             peor = std::max(peor, std::abs(c[16 * anchos * i + j] / bien - 1));
         }
     if (peor > 1e-5) std::abort();
-    std::printf("%2d filas por %2d columnas, %2d acumuladores   %5.1f operaciones por ciclo\n", filas, 16 * anchos, filas * anchos, 2.0 * filas * 16 * anchos * k / tarda);
+    return 2.0 * filas * 16 * anchos * k / tarda;
 }
 
-int main() {
+template <int filas, int anchos>
+void renglon() {
+    std::printf("%5d   %8d   %12d   %21.1f\n", filas, 16 * anchos, filas * anchos, prueba<filas, anchos>());
+}
+
+int main(int argc, char**) {
     fijar();
     std::mt19937 azar(1);
     std::uniform_real_distribution<float> entre(0, 1);
     for (float& x : a) x = entre(azar);
     for (float& x : b) x = entre(azar);
-    prueba<1, 1>();
-    prueba<2, 1>();
-    prueba<3, 1>();
-    prueba<4, 1>();
-    prueba<6, 1>();
-    prueba<6, 2>();
-    prueba<12, 2>();
-    prueba<14, 2>();
-    prueba<16, 2>();
+    if (argc > 1) {  // con un argumento, solo la de dieciséis filas
+        std::printf("%.1f operaciones por ciclo\n", prueba<16, 2>());
+        return 0;
+    }
+    std::puts("filas   columnas   acumuladores   operaciones por ciclo");
+    renglon<1, 1>();
+    renglon<2, 1>();
+    renglon<3, 1>();
+    renglon<4, 1>();
+    renglon<6, 1>();
+    renglon<6, 2>();
+    renglon<12, 2>();
+    renglon<14, 2>();
 }

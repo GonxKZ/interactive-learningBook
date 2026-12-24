@@ -13,7 +13,22 @@
       "espera": {
         "clase": "exito",
         "salida": {
-          "patron": " 1 filas.* [78]\\.\\d(.|\\n)*  4 acumuladores +(29|3\\d)\\.\\d"
+          "patron": "\\n +1 +16 +1 +[78]\\.\\d(.|\\n)*\\n +4 +16 +4 +(29|3\\d)\\.\\d"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 3072
+      }
+    },
+    {
+      "id": "pila",
+      "titulo": "Dieciséis filas, con una variable de entorno cada vez más larga",
+      "orden": "for letras in 0 16 32 48; do\n  printf '%2d letras   ' $letras\n  RELLENO=$(printf '%*s' $letras '' | tr ' ' x) setarch -R ./micronucleo dieciseis\ndone",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^(?=[^]* (29|3[01])\\.\\d)(?=[^]* 1[6-9]\\.\\d)"
         }
       },
       "limites": {
@@ -31,7 +46,7 @@
     "variable": "Las filas y las columnas del trozo de resultado",
     "amenazas": [
       "Se cuentan ciclos del núcleo, no segundos. La frecuencia a la que iba no cambia el resultado mientras los datos estén en la caché.",
-      "Había otros programas en marcha. Cada función se repite hasta que sale veinte veces con el otro hilo del núcleo parado, o durante un segundo, y se apunta la más corta.",
+      "Había otros programas en marcha. En el otro hilo del núcleo no entra ninguno mientras se mide. Cada función se repite hasta que sale veinte veces a solas, o durante un segundo, y se apunta la más corta.",
       "Los trozos de las dos matrices caben en la caché de primer nivel."
     ]
   }

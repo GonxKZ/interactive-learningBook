@@ -24,7 +24,11 @@ export const mesaDelTruco: Mesa<Configuracion, Estado, Accion, Suceso> = {
       'Lo que tarda cada operación. Casi todas son de un ciclo, y algunas se pueden hacer a la vez.',
     ],
     fuentes: [
-      { recurso: 'seander-2005-bithacks', lugar: '«Contents»' },
+      {
+        recurso: 'seander-2005-bithacks',
+        lugar:
+          '«Counting bits set, Brian Kernighan’s way», «Round up to the next highest power of 2» y «Determine if a word has a zero byte»',
+      },
       { recurso: 'mit-6172-2018-lec03', lugar: 'pp. 44 y 63' },
     ],
   },

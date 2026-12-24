@@ -72,9 +72,9 @@ const TROZOS = [
 const trozoDe = (byte: number): string =>
   `bytes/${TROZOS.find(({ de, a }) => byte >= de && byte <= a)?.id ?? 'relleno'}`;
 
-/** La memoria: una losa por trozo, con los números de sus bytes en el borde que asoma por delante. */
+/** La memoria: una losa por trozo, con el número del primer byte y el del último en el borde que asoma por delante. */
 const MEMORIA: readonly Solido[] = [
-  caja('losa', 'bytes', [0, 0, 0.7], [16 * PASO + 1, SUELO / 2, FONDO + 2.6], 'carton', { tono: -0.5 }),
+  caja('losa', 'bytes', [0, 0, 0.7], [16 * PASO + 0.5, SUELO / 2, FONDO + 2.6], 'carton', { tono: -0.5 }),
   ...TROZOS.map(({ id, de, a }) =>
     caja(
       `losa-${id}`,
@@ -84,8 +84,8 @@ const MEMORIA: readonly Solido[] = [
       id === 'indice' ? 'cobre' : 'carton',
       {
         tono: id === 'relleno' ? -0.3 : 0.1,
-        impresos: Array.from({ length: a - de + 1 }, (_, i) =>
-          letra(String(de + i), 0.95, [enX(de + i) - entre(de, a), FONDO / 2 + 0.05]),
+        impresos: [...new Set([de, a])].map((byte) =>
+          letra(String(byte), 1.7, [enX(byte) - entre(de, a), FONDO / 2 + 0.12]),
         ),
       },
     ),
@@ -97,9 +97,9 @@ const grada = (turno: number): V3 => [0, 0.7 + turno * 1.1, -4.6 - turno * 3];
 
 const GRADAS: readonly Solido[] = GUARDADOS.flatMap(({ cual, escrito, alternativa, bytes }, turno) => {
   const [, alto, z] = grada(turno);
-  const aparte: V3 = [0, 0, -5];
+  const aparte: V3 = [0, 0, -3.4];
   return [
-    caja(`grada-${cual}`, `guarda/${cual}`, [0, 0, z], [16 * PASO + 1, alto, 2.9], 'carton', {
+    caja(`grada-${cual}`, `guarda/${cual}`, [0, 0, z], [16 * PASO + 0.5, alto, 2.9], 'carton', {
       tono: -0.2 + turno * 0.12,
       // Lo que lleva cada ficha está también escrito debajo, para que se pueda leer cuando la ficha ya ha bajado.
       impresos: [
@@ -154,7 +154,7 @@ function fichasDe(turno: number, { valores, indices, enciende }: Estado): readon
         impresos: [letra(texto, 1.55)],
         tono: byte === INDICE ? 0.2 : turno === 1 ? -0.35 : 0.3,
         luz: luce ? 1 : 0,
-        aparte: puesta ? [0, 0.4 + capas * 2.3, 0] : [0, 0, -5],
+        aparte: puesta ? [0, 0.4 + capas * 2.3, 0] : [0, 0, -3.4],
         turno: puesta ? 0.4 : 0,
       },
     );
@@ -171,25 +171,19 @@ function lectura({ valores, indices, enciende }: Estado): readonly Solido[] {
   const mide = bytes.length;
   const luce = enciende === 'indice' ? 0.45 : 0;
   return [
-    tarjeta(
-      'lectura',
-      'bytes/indice',
-      [entre(0, mide - 1), 0, z],
-      {
-        renglones: [`${alternativa === 0 ? 'int32_t' : 'double'} ${escrito.slice('v = '.length)}`],
-        cuerpo: 1.3,
-        ancho: anchoDe(mide),
-        fondo: 2,
-        grosor: 0.35,
-      },
-      { luz: luce, aparte: [0, 0, 1.5], turno: 0.2 },
-    ),
+    // Justo del ancho de los bytes que se leen, ni más ni menos.
+    caja('lectura', 'bytes/indice', [entre(0, mide - 1), 0, z], [anchoDe(mide), 0.35, 2.3], 'papel', {
+      impresos: [letra(`${alternativa === 0 ? 'int32_t' : 'double'} ${escrito.slice('v = '.length)}`, 1.52)],
+      luz: luce,
+      aparte: [0, 0, 1.5],
+      turno: 0.2,
+    }),
     ...flecha(
       'como-se-lee',
       'bytes/indice',
       [enX(INDICE), SUELO, FONDO / 2 + 1.55],
       [enX(mide - 1) + 0.6, 0.4, z],
-      { arco: 0.8 },
+      { arco: 0.15 },
       { luz: enciende === 'indice' ? 1 : 0.2, aparte: [0, 0, 1.5], turno: 0.2 },
     ),
   ];

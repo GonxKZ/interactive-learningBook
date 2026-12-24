@@ -21,7 +21,7 @@ export default definirTermino({
   ],
   lenguajes: {
     c: {
-      como: 'A mano, con un contador, un sitio por hilo y tres listas en cada uno. Así la escribió Keir Fraser en 2004.',
+      como: 'A mano, con un contador, un sitio por hilo y tres listas en cada uno. Así la escribió Keir Fraser en su tesis.',
     },
     cpp: {
       como: 'La norma no la trae con ese nombre. El RCU de C++26 promete lo mismo a quien lee, y cada biblioteca elige cómo saber que han salido todos.',

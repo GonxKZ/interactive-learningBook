@@ -137,13 +137,13 @@ Si retiran todos los hilos, cada uno tiene su lista, y ya se puede poner un tope
 
 Con ocho hilos y un anuncio cada uno son 128, y con sesenta y cuatro, 8192. Da igual cuántas veces se cambien los precios y da igual que alguien se quede parado. Quienes propusieron llevarlos a C++ ponen ese tope como la primera de sus ventajas <F id="wg21-2021-p1121r3" en="p. 6" />.
 
-Para recorrer una lista enlazada hace falta más de un anuncio. Al ir de un nodo al siguiente hay que tener protegidos los dos, y si por medio alguien quita el de detrás hay que volver a empezar <F id="wg21-2021-p1121r3" en="p. 7" />. Además se anuncia y se espera en cada nodo. Keir Fraser probó a poner solo esas vallas en su árbol de búsqueda, sin nada más, y el programa tardaba más de un 20 % más <F id="fraser-2004-epoch" en="p. 81" />.
+Para recorrer una lista enlazada hace falta más de un anuncio. Al ir de un nodo al siguiente hay que tener protegidos los dos, y si mientras tanto alguien ha quitado el segundo hay que volver a empezar <F id="wg21-2021-p1121r3" en="pp. 7 y 8" />. Además se anuncia y se espera en cada nodo. Keir Fraser probó a poner solo esas vallas en su árbol de búsqueda, sin nada más, y el programa tardaba más de un 20 % más <F id="fraser-2004-epoch" en="p. 81" />.
 
 ## Decir solo cuándo se ha entrado
 
 <Desarrolla tema="epocas" />
 
-Fraser buscó algo más barato para su tesis, de 2004. En vez de decir qué está mirando, un hilo dice que ha entrado a mirar, y desde ahí hasta que sale puede recorrer lo que quiera sin anunciar nada más.
+Fraser buscó algo más barato para su tesis, publicada en 2004. En vez de decir qué está mirando, un hilo dice que ha entrado a mirar, y desde ahí hasta que sale puede recorrer lo que quiera sin anunciar nada más.
 
 Hay un número para todo el programa, la *época*. Al entrar, cada hilo apunta en su sitio la época que ve, y al salir lo borra. Quien retira algo lo guarda en una lista que lleva el número de la época en la que ha entrado:
 
@@ -171,6 +171,8 @@ He escrito los pasos de un lector, de quien retira y del reloj, y un programa qu
 <Salida ejemplo="reciclar-memoria-compartida/tres-listas" paso="buscar" />
 
 Blas entró en la 6 y sigue dentro cuando el reloj pasa a la 7. Ana entra ya en la 7 y encuentra el nodo, que sigue enganchado. Entonces Blas lo desengancha y lo guarda con el número que tenía él, el 6. O sea que un nodo con la etiqueta 6 puede estar en manos de alguien de la 7, y hay que esperar a que se vayan también los de la 7.
+
+Con tres se espera justo a esos. La lista de la 6 se vacía en la 9, y a la 9 no se llega mientras quede dentro alguien que solo haya visto la 7. Los que entraron en la 8 no lo tienen, porque a la 8 no se pasa hasta que Blas sale, y para entonces el nodo ya no se puede encontrar.
 
   </Respuesta>
 </Predice>
@@ -228,7 +230,7 @@ kfree(vieja);                         /* recuperación */
 
 `rcu_read_lock` tiene nombre de cerrojo y no cierra nada. En los núcleos que se compilan para servidores no deja ni una instrucción <F id="desnoyers-mckenney-2012-urcu" en="p. 2" />. ¿Cómo sabe entonces `synchronize_rcu` que han salido todos? Hay una regla, y es que quien está leyendo no puede dejar el procesador hasta que acabe, así que un núcleo que ha cambiado de tarea no estaba leyendo. El cambio de tarea es el estado de reposo, y para llevar la cuenta se aprovecha lo que el planificador ya hacía <F id="desnoyers-mckenney-2012-urcu" en="p. 2" />. Cuando todos los núcleos han cambiado de tarea una vez, el periodo de gracia ha pasado <F id="03-guia_curso-2024-mit-61810-l-rcu" en="«RCU idea 3»" />.
 
-Quien no pueda pararse a esperar tiene `call_rcu`, que deja apuntada una función para cuando acabe el periodo <F id="linux-2026-whatis-rcu" en="«RCU overview»" />. Un solo periodo sirve para todo lo que se haya retirado antes de que empezara, y si hay muchos cambios seguidos la espera se reparte entre todos <F id="desnoyers-mckenney-2012-urcu" en="p. 2" />.
+Quien no pueda pararse a esperar tiene `call_rcu`, que deja apuntada una función para cuando acabe el periodo <F id="linux-2026-whatis-rcu" en="«What is RCU's core API?»" />. Un solo periodo sirve para todo lo que se haya retirado antes de que empezara, y si hay muchos cambios seguidos la espera se reparte entre todos <F id="desnoyers-mckenney-2012-urcu" en="p. 2" />.
 
 Nadie excluye a nadie, y eso se nota desde fuera. Con el cerrojo de lectores y escritores, cuando el dueño ha cambiado los precios nadie vuelve a cobrar con los viejos. Con RCU, una caja que ya había empezado sigue con los que tenía, y durante un momento hay dos clientes que pagan distinto por lo mismo. En una cafetería no importa, pero si lo que se cambia es una lista de tarjetas robadas hay que pensarlo. Entre los que cambian, RCU no pone orden ninguno, y necesitan un cerrojo suyo o que solo cambie un hilo <F id="desnoyers-mckenney-2012-urcu" en="p. 1" />.
 
@@ -256,7 +258,7 @@ La primera es la más fácil de escribir. Hay un reloj que avanza con cada cambi
 
 `lee` es una lectura corriente. A cambio, cada caja tiene que acordarse de llamar a `descansa` entre desayuno y desayuno, porque mientras una no lo haga no se puede borrar nada. En un programa con un bucle principal es una línea, pero una biblioteca no puede pedírselo a los hilos de otro. CPython sin su cerrojo global usa esta manera, porque su intérprete ya tenía un sitio por el que cada hilo pasa a menudo <F id="09-2026-cpython-qsbr" en="«Introduction»" />, y <C id="pyobject">allí se cuenta</C>.
 
-Lo que encarece una lectura de RCU son las vallas, y según cómo se haga lleva desde ninguna hasta dos <F id="mckenney-2026-perfbook" en="tabla 9.12, p. 207 del PDF" />. A quien lee se le pueden quitar si carga con ellas quien libera, que cuando va a mirar los apuntes obliga a los demás a pasar por una valla en ese momento, sin que ellos la hayan pedido. En Linux hay una llamada que lo hace, `membarrier`. El núcleo que la llama interrumpe a los otros, y cada uno pasa por su valla al atender la interrupción <F id="mckenney-2026-perfbook" en="§15.5.5, p. 401 del PDF" />. Vale también para los punteros de peligro <F id="mckenney-2026-perfbook" en="tabla 9.12, p. 207 del PDF" />, y en los programas de este capítulo tanto ellos como las épocas están escritos de las dos maneras. Donde antes ponía la valla llaman a `anuncia`, y se les da una clase o la otra:
+Lo que encarece una lectura de RCU son las vallas, y según cómo se haga lleva desde ninguna hasta dos <F id="mckenney-2026-perfbook" en="tabla 9.12, p. 207 del PDF" />. A quien lee se le pueden quitar si carga con ellas quien libera, que cuando va a mirar los apuntes obliga a los demás a pasar por una valla en ese momento, sin que ellos la hayan pedido. En Linux hay una llamada que lo hace, `membarrier`. El núcleo de quien la llama interrumpe a los otros, y cada uno pasa por su valla al atender la interrupción <F id="mckenney-2026-perfbook" en="§15.5.5, p. 401 del PDF" />. Vale también para los punteros de peligro <F id="mckenney-2026-perfbook" en="tabla 9.12, p. 207 del PDF" />, y en los programas de este capítulo tanto ellos como las épocas están escritos de las dos maneras. Donde antes ponía la valla llaman a `anuncia`, y se les da una clase o la otra:
 
 <Codigo ejemplo="reciclar-memoria-compartida/maneras" archivo="barrera.h" region="barreras" />
 
@@ -278,7 +280,7 @@ La caja 1 empieza a cobrar un desayuno y se queda dormida con los precios en la 
 
 <Salida ejemplo="reciclar-memoria-compartida/maneras" paso="dormido" />
 
-Contando referencias queda sin borrar uno, el que tiene la caja. Con punteros de peligro quedan esos y los que esperan al siguiente repaso. Con épocas y con reposo no se borra ninguno, porque el dueño no sabe cuáles tiene la caja y tiene que suponer que podrían ser todos.
+Contando referencias queda sin borrar uno, el que tiene la caja. Con punteros de peligro quedan ese y los que esperan al siguiente repaso. Con épocas y con reposo no se borra ninguno, porque el dueño no sabe cuáles tiene la caja y tiene que suponer que podrían ser todos.
 
   </Respuesta>
 </Predice>
@@ -297,7 +299,7 @@ La tabla de antes, entera:
 
 <Salida ejemplo="reciclar-memoria-compartida/maneras" paso="medir-todo" />
 
-De los punteros de peligro para abajo, a una caja le da casi igual que haya otras siete. Protegerse cuesta unos siete ciclos, tanto con punteros de peligro como con épocas. Si la valla la pone quien libera, se queda en unos dos con los primeros y en unos cuatro con las segundas. Con reposos explícitos no cuesta nada, que es lo que prometían.
+De los punteros de peligro para abajo, a una caja le da casi igual que haya otras siete. Protegerse cuesta unos siete ciclos, tanto con punteros de peligro como con épocas. Si la valla la pone quien libera, se queda en unos dos con los primeros y en unos cuatro con las segundas. Con reposos explícitos no cuesta nada, que es lo que prometían. Aquí cada caja descansa una vez cada quinientos desayunos.
 
 El trabajo se ha ido al otro lado. Esto es lo que le cuesta al dueño cada cambio, contando pedir la memoria y borrarla:
 
@@ -313,7 +315,7 @@ Para elegir hace falta mirar más cosas que el tiempo:
 |---|---|---|---|
 | Los que leen, ¿se estorban? | mucho <F id="wg21-2021-p1121r3" en="p. 6" /> | no <F id="wg21-2021-p1121r3" en="p. 6" /> | no <F id="wg21-2021-p1121r3" en="p. 6" /> |
 | Retirado y sin liberar | tiene un tope <F id="wg21-2021-p1121r3" en="p. 6" /> | tiene un tope <F id="wg21-2021-p1121r3" en="p. 6" /> | no tiene tope <F id="wg21-2021-p1121r3" en="p. 6" /> |
-| Coger un nodo, ¿puede fallar? | si el contador va dentro del nodo, sí <F id="mckenney-2026-perfbook" en="p. 207 del PDF" />, y con `atomic<shared_ptr>`, no <F id="wg21-2021-p1121r3" en="p. 6" /> | sí, y entonces se empieza el recorrido otra vez <F id="mckenney-2026-perfbook" en="p. 207 del PDF" /> | no <F id="mckenney-2026-perfbook" en="p. 207 del PDF" /> |
+| Coger un nodo, ¿puede fallar? | si el contador va dentro del nodo, sí <F id="mckenney-2026-perfbook" en="p. 207 del PDF" />, y con `atomic<shared_ptr>`, no <F id="07-spec-2026-wg21-cpp26-n5050" en="§32.5.8.7.2, párr. 9" /> | sí, y entonces se empieza el recorrido otra vez <F id="mckenney-2026-perfbook" en="p. 207 del PDF" /> | no <F id="mckenney-2026-perfbook" en="p. 207 del PDF" /> |
 | Con uno cogido, ¿se puede esperar a algo? | sí <F id="wg21-2021-p1121r3" en="p. 6" /> | sí <F id="wg21-2021-p1121r3" en="p. 6" /> | no, o con complicaciones <F id="wg21-2021-p1121r3" en="p. 6" /> |
 | Se libera sin que nadie lo pida | sí, si no hay ciclos <F id="mckenney-2026-perfbook" en="p. 208 del PDF" /> | no, hay que retirar <F id="wg21-2021-p1121r3" en="p. 6" /> | no, hay que retirar <F id="wg21-2021-p1121r3" en="p. 6" /> |
 

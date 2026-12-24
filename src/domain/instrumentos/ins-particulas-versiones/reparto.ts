@@ -200,22 +200,47 @@ function cuenta(estado: EstadoDeReparto, id: IdPieza, hilo: number, celda: numbe
     estado.fase === 'poner' ||
     estado.fase === 'hecho' ||
     (estado.fase === 'acumular' && celda < estado.hecho);
-  const libre = acumulada && estado.sitios[valor] === null && celdaDelSitio(estado, valor) === celda;
+  const suyas = estado.celdas.flatMap((una, numero) =>
+    una === celda && hiloDe(estado, numero) === hilo ? [numero] : [],
+  );
+  const libre = acumulada && suyas.some((numero) => !estado.sitios.includes(numero));
   return {
     id,
     padre: `cuentas-${hilo}`,
     nombre: estado.hilos === 2 ? `Celda ${celda}, hilo ${hilo}` : `Celda ${celda}`,
     valor: String(valor),
-    explicacion: acumulada
-      ? libre
-        ? `La siguiente partícula de esta celda va al sitio ${valor}.`
-        : 'Es el sitio en el que acaban las suyas.'
-      : `Cuántas partículas de esta celda se han contado.`,
+    explicacion: explicarCuenta(estado, { hilo, valor, suyas: suyas.length, acumulada, libre }),
     partes: [],
     relaciones: libre
       ? [{ tipo: 'apunta', hacia: `repartidas/sitio-${valor}`, explicacion: 'Es el primer sitio libre.' }]
       : [],
   };
+}
+
+/** Lo que es una cuenta depende del momento: primero cuenta, después dice dónde va la siguiente y al final sobra. */
+function explicarCuenta(
+  { hilos }: EstadoDeReparto,
+  {
+    hilo,
+    valor,
+    suyas,
+    acumulada,
+    libre,
+  }: {
+    readonly hilo: number;
+    readonly valor: number;
+    readonly suyas: number;
+    readonly acumulada: boolean;
+    readonly libre: boolean;
+  },
+): string {
+  if (!acumulada) return 'Cuántas partículas de esta celda se han contado.';
+  if (suyas === 0)
+    return hilos === 2
+      ? `El hilo ${hilo} no lleva ninguna partícula de esta celda.`
+      : 'En esta celda no hay ninguna partícula.';
+  if (!libre) return `Ya están todas en su sitio. La última ha ido al ${valor - 1}.`;
+  return `La siguiente partícula de esta celda${hilos === 2 ? ` que lleve el hilo ${hilo}` : ''} va al sitio ${valor}.`;
 }
 
 export function examinarReparto(estado: EstadoDeReparto, id: IdPieza): PiezaViva | null {
@@ -281,7 +306,7 @@ export function narrarReparto(suceso: SucesoDeReparto): string {
     case 'acumula': {
       const [primera = 0, segunda] = suceso.empiezan;
       return segunda === undefined
-        ? `La celda ${suceso.celda} empieza en el sitio ${primera}, detrás de todas las anteriores.`
+        ? `La celda ${suceso.celda} empieza en el sitio ${primera}${suceso.celda === 0 ? '' : ', detrás de todas las anteriores'}.`
         : `En la celda ${suceso.celda}, las del hilo 0 empiezan en el sitio ${primera} y las del hilo 1, en el ${segunda}.`;
     }
     case 'pone': {

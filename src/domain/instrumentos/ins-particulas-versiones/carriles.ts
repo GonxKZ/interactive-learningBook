@@ -203,7 +203,10 @@ export function examinarCarriles(estado: EstadoDeCarriles, id: IdPieza): PiezaVi
       ...base,
       nombre: 'Las vueltas del bucle',
       valor: `${estado.vuelta} de ${vueltasDe(estado)}`,
-      explicacion: `Han pasado ${estado.vuelta * CARRILES} carriles, y ${utiles} han sumado algo.`,
+      explicacion:
+        estado.vuelta === 0
+          ? 'Todavía no ha pasado ninguna vecina.'
+          : `Han pasado ${estado.vuelta * CARRILES} carriles, y ${utiles === 0 ? 'ninguno ha sumado nada' : utiles === 1 ? 'solo uno ha sumado algo' : `${utiles} han sumado algo`}.`,
       partes: ['cuenta/sumas'],
     };
   }

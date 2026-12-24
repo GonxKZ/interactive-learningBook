@@ -60,6 +60,7 @@ describe('el reparto', () => {
   it('se cuenta con frases que se entienden solas', () => {
     const { textos } = reparto(1);
     expect(textos[4]).toBe('La partícula 4 está en la celda 2, y su cuenta sube a 1.');
+    expect(textos[16]).toBe('La celda 0 empieza en el sitio 0.');
     expect(textos[18]).toBe('La celda 2 empieza en el sitio 8, detrás de todas las anteriores.');
     expect(textos[24]).toBe('La partícula 4 va al sitio 8, el primero que quedaba libre en la celda 2.');
     const dos = reparto(2).textos;
@@ -76,6 +77,26 @@ describe('el reparto', () => {
     expect(motor.examinar(estado, 'cuentas-1/celda-2')).toBeNull();
     expect(motor.examinar(estado, 'repartidas/sitio-16')).toBeNull();
     expect(motor.examinar(estado, 'llegada/p-x')).toBeNull();
+  });
+
+  it('una cuenta dice qué es ahora, también a mitad de acumular', () => {
+    const dice = (estado: EstadoDeReparto, hilo: number, celda: number): string | undefined =>
+      motor.examinar(estado, `cuentas-${String(hilo)}/celda-${String(celda)}`)?.explicacion;
+    const { estado: aMedias } = reparto(1, 18);
+    expect([0, 1, 2].map((celda) => dice(aMedias, 0, celda))).toEqual([
+      'La siguiente partícula de esta celda va al sitio 0.',
+      'La siguiente partícula de esta celda va al sitio 6.',
+      'Cuántas partículas de esta celda se han contado.',
+    ]);
+    expect(motor.examinar(aMedias, 'cuentas-0/celda-1')?.relaciones).toMatchObject([
+      { tipo: 'apunta', hacia: 'repartidas/sitio-6' },
+    ]);
+    expect(dice(reparto(1).estado, 0, 2)).toBe('Ya están todas en su sitio. La última ha ido al 11.');
+    const { estado: conDos } = reparto(2, 12);
+    expect(dice(conDos, 1, 2)).toBe(
+      'La siguiente partícula de esta celda que lleve el hilo 1 va al sitio 9.',
+    );
+    expect(dice(conDos, 1, 0)).toBe('El hilo 1 no lleva ninguna partícula de esta celda.');
   });
 });
 
@@ -122,6 +143,13 @@ describe('los carriles', () => {
     expect(textos[0]).toMatch(/^Pasa la partícula \d+\. De las 3 del registro, (?:no )?suman?/u);
     expect(textos[36]).toMatch(/^Las vecinas vuelven a empezar con el otro bloque\./u);
     expect(textos.filter((texto) => texto.includes('su carril se apaga'))).toHaveLength(10);
+    const vueltas = (pasos: number): string | undefined =>
+      motor.examinar(carriles('P6', 11, pasos).estado, 'cuenta')?.explicacion;
+    expect([0, 1, 2].map(vueltas)).toEqual([
+      'Todavía no ha pasado ninguna vecina.',
+      'Han pasado 16 carriles, y solo uno ha sumado algo.',
+      'Han pasado 32 carriles, y 3 han sumado algo.',
+    ]);
   });
 
   it('una celda sin partículas no tiene nada que hacer', () => {

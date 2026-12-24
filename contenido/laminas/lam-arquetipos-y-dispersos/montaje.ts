@@ -1,18 +1,15 @@
 /**
- * El mismo mundo de seis entidades, guardado de dos maneras. A la izquierda, cuatro tablas, una por combinación de
- * componentes, y el array que dice dónde está cada entidad. A la derecha, un almacén por componente. Al darle velocidad
- * al barril, su fila vuela entera de una tabla a otra y el tonel tapa el hueco. En los almacenes solo se escribe un valor
- * al final de una columna.
+ * El mismo mundo de seis cosas, guardado de dos maneras. A la izquierda, una tabla por combinación de componentes, y al
+ * lado el array que dice dónde está cada una. A la derecha, un almacén por componente. Al darle velocidad al barril, su
+ * fila vuela entera a la tabla de los duendes y el tonel tapa el hueco. En los almacenes solo cae un dado al final.
+ *
+ * Lo alto que es un dado es lo que ocupa: 4 bytes la vida, 8 la posición y la velocidad, y 16 el dibujo.
  */
 import type { EstadoDelPaso } from '#dominio/montaje/contrato.ts';
 import { bandeja, caja, conCamara, flecha, letra, pasosDe, tarjeta } from '#dominio/montaje/formas.ts';
 import type { Mas } from '#dominio/montaje/formas.ts';
 import type { Material, Montaje, Solido, V3 } from '#dominio/montaje/montaje.ts';
-
-const ARBOL = 0;
-const BARRIL = 2;
-const TONEL = 4;
-const FLECHA = 5;
+import { ARBOL, BARRIL, FLECHA, TONEL, figura } from './figuras.ts';
 
 export interface Estado {
   /** El barril ya está en la tabla de los duendes. */
@@ -25,7 +22,7 @@ export interface Estado {
   readonly escrita: boolean;
   readonly apuntada: boolean;
   readonly recorre: boolean;
-  readonly mira: 'barril' | 'hueco' | 'tonel' | 'sitio' | 'velocidad' | 'lugar' | null;
+  readonly mira: 'barril' | 'hueco' | 'tonel' | 'sitio' | 'velocidad' | 'lugar' | 'recorrer' | null;
 }
 
 const ANTES: Estado = {
@@ -55,76 +52,87 @@ export const estadoDelPaso = pasosDe<Estado>({
     { ...ANTES, pasado: true, tapado: true, corregido: true, mira: 'sitio' },
     { ...REPOSO, apuntada: false, mira: 'velocidad' },
     { ...REPOSO, mira: 'lugar' },
-    { ...REPOSO, recorre: true },
+    { ...REPOSO, recorre: true, mira: 'recorrer' },
   ],
 }) satisfies EstadoDelPaso<Estado>;
 
 type Componente = 'pos' | 'vel' | 'vida' | 'dib';
 /** Cada componente es siempre del mismo material: así se le sigue de una tabla a otra. */
-const DE: Readonly<Record<Componente, { readonly material: Material; readonly tono: number }>> = {
-  pos: { material: 'cobre', tono: 0 },
-  vel: { material: 'oro', tono: 0 },
-  vida: { material: 'laca', tono: 0.2 },
-  dib: { material: 'papel', tono: -0.1 },
+const DE: Readonly<Record<Componente, { material: Material; tono: number; bytes: number }>> = {
+  pos: { material: 'cobre', tono: 0, bytes: 8 },
+  vel: { material: 'oro', tono: 0, bytes: 8 },
+  vida: { material: 'laca', tono: 0.3, bytes: 4 },
+  dib: { material: 'papel', tono: -0.05, bytes: 16 },
 };
+const altoDe = (componente: Componente): number => DE[componente].bytes * 0.056;
 
-const SUELO = 0.4;
 const LADO = 2;
 const PASO = LADO + 0.12;
-const ALTO = 0.7;
-const encima = { aparte: [0, 1.8, 0] } as const;
+const FONDO = 1.8;
+const PASO_Z = FONDO + 0.12;
+const SUELO = 0.35;
+const encima = { aparte: [0, 1.6, 0] } as const;
+
+const dado = (
+  id: string,
+  pieza: string,
+  en: V3,
+  componente: Componente,
+  escrito: string,
+  mas: Mas = {},
+): Solido =>
+  caja(id, pieza, en, [LADO, altoDe(componente), FONDO], DE[componente].material, {
+    ...encima,
+    tono: DE[componente].tono,
+    impresos: [letra(escrito, escrito.length > 1 ? 0.74 : 1.2)],
+    ...mas,
+  });
 
 interface Tabla {
   readonly id: 'duendes' | 'barriles' | 'arboles' | 'flechas';
   readonly letra: string;
   readonly lleva: readonly Componente[];
   readonly filas: number;
-  /** La esquina del fondo a la izquierda. */
-  readonly en: readonly [x: number, z: number];
+  /** El borde del fondo. */
+  readonly z: number;
 }
 const TABLAS: Readonly<Record<Tabla['id'], Tabla>> = {
-  duendes: { id: 'duendes', letra: 'A', lleva: ['pos', 'vel', 'vida', 'dib'], filas: 3, en: [-24, -9.5] },
-  barriles: { id: 'barriles', letra: 'B', lleva: ['pos', 'vida', 'dib'], filas: 2, en: [-11.2, -9.5] },
-  flechas: { id: 'flechas', letra: 'C', lleva: ['pos', 'vel', 'dib'], filas: 1, en: [-24, 0.6] },
-  arboles: { id: 'arboles', letra: 'D', lleva: ['pos', 'dib'], filas: 1, en: [-11.2, 0.6] },
+  duendes: { id: 'duendes', letra: 'A', lleva: ['pos', 'vel', 'vida', 'dib'], filas: 3, z: 0 },
+  barriles: { id: 'barriles', letra: 'B', lleva: ['pos', 'vida', 'dib'], filas: 2, z: 6.7 },
+  flechas: { id: 'flechas', letra: 'C', lleva: ['pos', 'vel', 'dib'], filas: 1, z: 11.5 },
+  arboles: { id: 'arboles', letra: 'D', lleva: ['pos', 'dib'], filas: 1, z: 14.4 },
 };
-
-/** El centro de una celda. La columna 0 dice de quién es la fila. */
-const celda = ({ en: [x, z] }: Tabla, fila: number, columna: number): V3 => [
-  x + (columna + 0.5) * PASO,
-  SUELO + 0.15,
-  z + 1.7 + (fila + 0.5) * PASO,
+/** La peana de una entidad: su número a la izquierda y su figura a la derecha. */
+const PEANA = 3.2;
+const enPeana = ({ z }: Tabla, fila: number): V3 => [PEANA / 2, SUELO, z + (fila + 0.5) * PASO_Z];
+const celda = ({ z }: Tabla, fila: number, columna: number): V3 => [
+  PEANA + 0.12 + (columna + 0.5) * PASO,
+  SUELO,
+  z + (fila + 0.5) * PASO_Z,
 ];
+const anchoDe = ({ lleva }: Tabla): number => PEANA + 0.12 + lleva.length * PASO;
 
-/** La fila de una entidad: su número y un dado por componente. El `id` es de la entidad, y por eso vuela entera. */
+/** La fila de una entidad. El `id` es de ella y no del sitio, y por eso vuela entera. */
 function fila(
   quien: number,
   tabla: Tabla,
   cual: number,
   pieza: string,
-  luces: { readonly todas?: number; readonly velocidad?: number } = {},
+  luces: Partial<Record<Componente, number>> = {},
 ): readonly Solido[] {
-  const { todas = 0, velocidad = todas } = luces;
+  const id = `fila-${String(quien)}`;
+  const [x, y, z] = enPeana(tabla, cual);
   return [
-    caja(`fila-${String(quien)}/quien`, pieza, celda(tabla, cual, 0), [LADO, ALTO, LADO], 'carton', {
+    caja(`${id}/quien`, pieza, [x, y, z], [PEANA, 0.3, FONDO], 'ceramica', {
       ...encima,
-      luz: todas,
-      impresos: [letra(String(quien), 1.4)],
+      tono: 0.25,
+      impresos: [letra(String(quien), 1.2, [-1.08, 0])],
     }),
+    ...figura(`${id}/figura`, pieza, quien, [x + 0.62, y + 0.3, z], encima),
     ...tabla.lleva.map((componente, i) =>
-      caja(
-        `fila-${String(quien)}/${componente}`,
-        pieza,
-        celda(tabla, cual, i + 1),
-        [LADO, ALTO, LADO],
-        DE[componente].material,
-        {
-          ...encima,
-          tono: DE[componente].tono,
-          luz: componente === 'vel' ? velocidad : todas,
-          impresos: [letra(componente, 0.76)],
-        },
-      ),
+      dado(`${id}/${componente}`, pieza, celda(tabla, cual, i), componente, componente, {
+        luz: luces[componente] ?? 0,
+      }),
     ),
   ];
 }
@@ -132,56 +140,61 @@ function fila(
 function tablas({ pasado, tapado, mira }: Estado): readonly Solido[] {
   const { duendes, barriles, arboles, flechas } = TABLAS;
   const bandejas = Object.values(TABLAS).flatMap((tabla) => {
-    const { id, letra: nombre, lleva, filas, en } = tabla;
-    const ancho = (lleva.length + 1) * PASO;
-    const fondo = 1.7 + filas * PASO;
+    const { id, letra: nombre, filas, z } = tabla;
+    const [ancho, fondo] = [anchoDe(tabla), filas * PASO_Z];
     return [
       caja(
         `tabla-${id}`,
         `tablas/${id}`,
-        [en[0] + ancho / 2, 0, en[1] + fondo / 2 - 0.1],
-        [ancho + 0.7, SUELO, fondo + 0.6],
+        [ancho / 2, 0, z + fondo / 2],
+        [ancho + 0.6, SUELO, fondo + 0.5],
         'carton',
-        { luz: 0 },
+        { tono: -0.15 },
       ),
-      tarjeta(`tabla-${id}/letra`, `tablas/${id}`, [en[0] + PASO / 2, SUELO, en[1] + 0.75], {
+      tarjeta(`tabla-${id}/letra`, `tablas/${id}`, [-1.55, 0, z + fondo / 2], {
         renglones: [nombre],
-        cuerpo: 1.4,
-        ancho: LADO,
-        fondo: 1.5,
-        grosor: 0.15,
+        cuerpo: 1.7,
+        ancho: 2,
+        fondo: Math.min(fondo, 2.6),
+        grosor: SUELO,
         letra: 'interfaz',
       }),
     ];
   });
   /** El sitio de una fila, marcado en la tabla: se ve cuando no hay nadie encima. */
   const marca = (id: string, pieza: string, tabla: Tabla, cual: number, luz: number): Solido => {
-    const [x, , z] = celda(tabla, cual, tabla.lleva.length / 2);
-    return caja(id, pieza, [x, SUELO, z], [(tabla.lleva.length + 1) * PASO, 0.15, PASO], 'ceramica', { luz });
+    const ancho = anchoDe(tabla);
+    return caja(
+      id,
+      pieza,
+      [ancho / 2, SUELO, enPeana(tabla, cual)[2]],
+      [ancho, 0.04, FONDO],
+      luz > 0 ? 'dato' : 'plastico',
+      { luz },
+    );
   };
-  const [delTonel, delBarril] = [tapado ? 0 : 1, pasado ? 1 : 0];
   return [
-    bandeja('bandeja-de-las-tablas', 'tablas', bandejas, { margen: 0.6, grosor: 0.3, material: 'papel' }),
     ...bandejas,
-    marca('sitio-nuevo', 'tablas/duendes/nueva', duendes, 2, mira === 'barril' ? 0.4 : 0),
-    marca('hueco', 'tablas/barriles/hueco', barriles, 0, mira === 'hueco' ? 1 : 0),
+    marca('sitio-nuevo', 'tablas/duendes/nueva', duendes, 2, 0),
+    marca('hueco', 'tablas/barriles/hueco', barriles, 0, mira === 'hueco' ? 0.12 : 0),
+    marca('detras', 'tablas/barriles', barriles, 1, 0),
     ...fila(1, duendes, 0, 'tablas/duendes'),
     ...fila(3, duendes, 1, 'tablas/duendes'),
     ...fila(ARBOL, arboles, 0, 'tablas/arboles'),
     ...fila(FLECHA, flechas, 0, 'tablas/flechas'),
-    ...fila(TONEL, barriles, delTonel, 'tablas/barriles/tonel', { todas: mira === 'tonel' ? 1 : 0 }),
-    ...(delBarril === 1
+    ...fila(TONEL, barriles, tapado ? 0 : 1, 'tablas/barriles/tonel'),
+    ...(pasado
       ? fila(BARRIL, duendes, 2, 'tablas/duendes/nueva', {
-          todas: mira === 'barril' ? 0.45 : 0,
-          velocidad: 1,
+          vel: mira === null || mira === 'barril' ? 0.9 : 0,
         })
       : fila(BARRIL, barriles, 0, 'tablas/barriles')),
   ];
 }
 
-const SITIO_X = -11.2;
-const SITIO_Z = 8.6;
-const enSitio = (quien: number): V3 => [SITIO_X + (quien - 2.5) * 3.1, SUELO, SITIO_Z];
+const SITIO_X = 15.4;
+const SITIO_Z = 1.6;
+const PASO_SITIO = 2.45;
+const enSitio = (quien: number): V3 => [SITIO_X, SUELO, SITIO_Z + quien * PASO_SITIO];
 
 /** Una casilla por entidad, con la letra de su tabla y su fila. */
 function sitio({ corregido, mira }: Estado): readonly Solido[] {
@@ -191,159 +204,159 @@ function sitio({ corregido, mira }: Estado): readonly Solido[] {
       `sitio-${String(quien)}`,
       'sitio',
       enSitio(quien),
-      { renglones: [texto], cuerpo: 1.15, ancho: 2.95, fondo: 2.1, grosor: 0.6 },
-      { ...encima, luz: mira === 'sitio' && (quien === BARRIL || quien === TONEL) ? 1 : 0 },
+      { renglones: [texto], cuerpo: 1.15, ancho: 2.9, fondo: 2.2, grosor: 0.4 },
+      { ...encima, luz: mira === 'sitio' && (quien === BARRIL || quien === TONEL) ? 0.6 : 0 },
     ),
   );
-  const pies = dice.map((_, quien) => {
+  const indices = dice.map((_, quien) => {
     const [x, y, z] = enSitio(quien);
-    return tarjeta(`sitio-${String(quien)}/pie`, 'sitio', [x, y, z + 1.85], {
+    return tarjeta(`sitio-${String(quien)}/indice`, 'sitio', [x + 2.45, y, z], {
       renglones: [String(quien)],
-      cuerpo: 1,
-      ancho: 1.6,
-      fondo: 1.2,
-      grosor: 0.08,
+      cuerpo: 1.1,
+      ancho: 1.4,
+      fondo: 1.7,
+      grosor: 0.05,
+      material: 'ceramica',
     });
   });
-  const hilo = (quien: number, a: V3): readonly Solido[] => {
+  const hilo = (quien: number, tabla: Tabla, cual: number): readonly Solido[] => {
     const [x, y, z] = enSitio(quien);
+    const [, , hastaZ] = enPeana(tabla, cual);
     return flecha(
       `lleva-${String(quien)}`,
       'sitio',
-      [x, y + 0.6, z - 0.9],
-      [a[0], a[1] + ALTO, a[2]],
-      { tendida: mira === 'sitio', arco: 2.4 },
-      encima,
+      [x - 1.3, y + 0.4, z],
+      [anchoDe(tabla) + 0.1, SUELO + 0.5, hastaZ],
+      { tendida: mira === 'sitio', arco: 1, radio: 0.11 },
+      { ...encima, luz: mira === 'sitio' ? 0.3 : 0 },
     );
   };
+  const encimaDeLaBandeja = [...casillas, ...indices];
   return [
-    bandeja('bandeja-del-sitio', 'sitio', [...casillas, ...pies], { margen: 0.5, grosor: SUELO }),
-    ...casillas,
-    ...pies,
-    ...hilo(BARRIL, celda(TABLAS.duendes, 2, 0)),
-    ...hilo(TONEL, celda(TABLAS.barriles, 0, 0)),
+    bandeja(
+      'bandeja-del-sitio',
+      'sitio',
+      encimaDeLaBandeja,
+      { margen: 0.35, grosor: SUELO },
+      { tono: -0.15 },
+    ),
+    ...encimaDeLaBandeja,
+    ...hilo(BARRIL, TABLAS.duendes, 2),
+    ...hilo(TONEL, TABLAS.barriles, 0),
   ];
 }
 
-const ALMACEN_X = 14.2;
+const ALMACEN_X = 24.4;
 const VELOCIDADES = [1, 3, FLECHA, BARRIL] as const;
-const enVelocidad = (lugar: number): V3 => [ALMACEN_X + (lugar - 2.5) * PASO, SUELO, -6.1];
-const enLugar = (quien: number): V3 => [ALMACEN_X + (quien - 2.5) * PASO, SUELO, -1.6];
-const enPosicion = (quien: number): V3 => [ALMACEN_X + (quien - 2.5) * PASO, SUELO, 3.6];
+const columna = (lugar: number): number => ALMACEN_X + (lugar + 0.5) * PASO;
+const Z = { figuras: 0.6, lugar: 2.7, vel: 6.1, pos: 9.4, vida: 12.7, dib: 15.4 } as const;
+const enFilaDe = (fila: keyof typeof Z, lugar: number): V3 => [columna(lugar), SUELO, Z[fila]];
 
 function rotulo(id: string, pieza: string, texto: string, z: number): Solido {
-  return tarjeta(id, pieza, [ALMACEN_X - 3 * PASO - 2.6, SUELO, z], {
+  return tarjeta(id, pieza, [ALMACEN_X - 2.35, SUELO, z], {
     renglones: [texto],
-    cuerpo: 1.1,
-    ancho: 4.4,
-    fondo: 1.9,
-    grosor: 0.12,
-    letra: 'interfaz',
+    cuerpo: 1.15,
+    ancho: 4.3,
+    fondo: FONDO,
+    grosor: 0.05,
+    material: 'ceramica',
+    letra: 'codigo',
   });
 }
 
 function almacenes({ escrita, apuntada, recorre, mira }: Estado): readonly Solido[] {
-  const dado = (
-    id: string,
-    pieza: string,
-    en: V3,
-    componente: Componente,
-    quien: number,
-    mas: Mas = {},
-  ): Solido =>
-    caja(id, pieza, en, [LADO, ALTO, LADO], DE[componente].material, {
-      ...encima,
-      tono: DE[componente].tono,
-      impresos: [letra(String(quien), 1.4)],
-      ...mas,
-    });
-  const velocidades = VELOCIDADES.map((quien, lugar) => {
-    const nueva = quien === BARRIL;
-    const [x, y, z] = enVelocidad(lugar);
-    // Antes de escribirla, la velocidad del barril no está en ninguna parte: espera hundida en la bandeja.
-    return dado(
+  const velocidades = VELOCIDADES.filter((quien) => escrita || quien !== BARRIL).map((quien) =>
+    dado(
       `velocidad-${String(quien)}`,
-      nueva ? 'almacenes/velocidad/nueva' : 'almacenes/velocidad',
-      nueva && !escrita ? [x, y - ALTO - 0.05, z] : [x, y, z],
+      quien === BARRIL ? 'almacenes/velocidad/nueva' : 'almacenes/velocidad',
+      enFilaDe('vel', VELOCIDADES.indexOf(quien)),
       'vel',
-      quien,
-      { luz: nueva && mira === 'velocidad' ? 1 : recorre ? 0.5 : 0 },
-    );
-  });
-  const lugares = [null, 0, apuntada ? 3 : null, 1, null, 2].map((lugar, quien) =>
+      String(quien),
+      { luz: recorre ? 0.35 : quien === BARRIL && (mira === null || mira === 'velocidad') ? 0.9 : 0 },
+    ),
+  );
+  const [xNueva, , zNueva] = enFilaDe('vel', 3);
+  const alFinal = caja(
+    'velocidad-al-final',
+    'almacenes/velocidad/nueva',
+    [xNueva, SUELO, zNueva],
+    [LADO, 0.04, FONDO],
+    'plastico',
+  );
+  const casillas = [null, 0, apuntada ? 3 : null, 1, null, 2].map((lugar, quien) =>
     tarjeta(
       `lugar-${String(quien)}`,
       'almacenes/lugar',
-      enLugar(quien),
+      enFilaDe('lugar', quien),
       {
         renglones: [lugar === null ? '–' : String(lugar)],
-        cuerpo: 1.3,
+        cuerpo: 1.2,
         ancho: LADO,
-        fondo: LADO,
-        grosor: lugar === null ? 0.2 : 0.5,
+        fondo: FONDO,
+        grosor: lugar === null ? 0.15 : 0.4,
         material: lugar === null ? 'carton' : 'papel',
       },
-      { ...encima, luz: mira === 'lugar' && quien === BARRIL ? 1 : 0 },
+      { ...encima, luz: mira === 'lugar' && quien === BARRIL ? 0.7 : 0 },
     ),
   );
+  const mundo = Array.from({ length: 6 }, (_, quien) => {
+    const [x, y, z] = enFilaDe('figuras', quien);
+    return figura(`mundo-${String(quien)}`, 'almacenes/lugar', quien, [x, y, z], encima);
+  }).flat();
   const posiciones = Array.from({ length: 6 }, (_, quien) =>
-    dado(`posicion-${String(quien)}`, 'almacenes/posicion', enPosicion(quien), 'pos', quien, {
-      luz: recorre && VELOCIDADES.some((una) => una === quien) ? 0.6 : 0,
+    dado(`posicion-${String(quien)}`, 'almacenes/posicion', enFilaDe('pos', quien), 'pos', String(quien), {
+      luz: recorre && VELOCIDADES.some((una) => una === quien) ? 0.3 : 0,
     }),
   );
   // La vida y el dibujo tienen los suyos, y con la patada no cambian.
-  const otros = (['vida', 'dib'] as const).flatMap((componente, i) =>
-    (componente === 'vida' ? [1, BARRIL, 3, TONEL] : [ARBOL, 1, BARRIL, 3, TONEL, FLECHA]).map(
-      (quien, lugar) =>
-        dado(
-          `${componente}-${String(quien)}`,
-          'almacenes',
-          [ALMACEN_X + (lugar - 2.5) * PASO, SUELO, 6.6 + i * 2.6],
-          componente,
-          quien,
-        ),
-    ),
+  const vidas = [1, BARRIL, 3, TONEL].map((quien, lugar) =>
+    dado(`vida-${String(quien)}`, 'almacenes', enFilaDe('vida', lugar), 'vida', String(quien)),
   );
-  const rotulos = [
-    rotulo('rotulo-velocidad', 'almacenes/velocidad', 'vel', -6.1),
-    rotulo('rotulo-lugar', 'almacenes/lugar', 'lugar', -1.6),
-    rotulo('rotulo-posicion', 'almacenes/posicion', 'pos', 3.6),
-    rotulo('rotulo-vida', 'almacenes', 'vida', 6.6),
-    rotulo('rotulo-dibujo', 'almacenes', 'dib', 9.2),
-  ];
-  const enSuSitio = (solido: Solido): boolean => solido.en[1] >= SUELO;
+  const dibujos = Array.from({ length: 6 }, (_, quien) =>
+    dado(`dibujo-${String(quien)}`, 'almacenes', enFilaDe('dib', quien), 'dib', String(quien)),
+  );
   const encimaDeLaBandeja = [
-    ...velocidades.filter(enSuSitio),
-    ...lugares,
+    ...velocidades,
+    alFinal,
+    ...casillas,
     ...posiciones,
-    ...otros,
-    ...rotulos,
+    ...vidas,
+    ...dibujos,
+    rotulo('rotulo-lugar', 'almacenes/lugar', 'lugar', Z.lugar),
+    rotulo('rotulo-velocidad', 'almacenes/velocidad', 'vel', Z.vel),
+    rotulo('rotulo-posicion', 'almacenes/posicion', 'pos', Z.pos),
+    rotulo('rotulo-vida', 'almacenes', 'vida', Z.vida),
+    rotulo('rotulo-dibujo', 'almacenes', 'dib', Z.dib),
   ];
+  const [xBarril, , zLugar] = enFilaDe('lugar', BARRIL);
   const apunta = flecha(
     'apunta-al-barril',
     'almacenes/lugar',
-    [enLugar(BARRIL)[0], SUELO + 0.5, enLugar(BARRIL)[2] - 0.9],
-    [enVelocidad(3)[0], SUELO + ALTO, enVelocidad(3)[2] + 0.7],
-    { tendida: apuntada && !recorre, arco: 0.8 },
-    encima,
+    [xBarril, SUELO + 0.4, zLugar + 0.8],
+    [xNueva, SUELO + altoDe('vel') + 0.1, zNueva - 0.6],
+    { tendida: mira === 'lugar', arco: 0.8, radio: 0.11 },
+    { ...encima, luz: mira === 'lugar' ? 0.3 : 0 },
   );
   const saltos = VELOCIDADES.flatMap((quien, lugar) =>
     flecha(
       `salta-${String(quien)}`,
       'almacenes/velocidad',
-      [enVelocidad(lugar)[0], SUELO + ALTO, enVelocidad(lugar)[2] + 0.8],
-      [enPosicion(quien)[0], SUELO + ALTO, enPosicion(quien)[2] - 0.6],
-      { tendida: recorre, arco: 3 },
-      encima,
+      [columna(lugar), SUELO + altoDe('vel'), Z.vel + 0.85],
+      [columna(quien), SUELO + altoDe('pos') + 0.1, Z.pos - 0.75],
+      { tendida: recorre, arco: 0.7, radio: 0.09 },
+      { ...encima, luz: recorre ? 0.25 : 0 },
     ),
   );
   return [
-    bandeja('bandeja-de-los-almacenes', 'almacenes', encimaDeLaBandeja, { margen: 0.6, grosor: SUELO }),
-    ...velocidades,
-    ...lugares,
-    ...posiciones,
-    ...otros,
-    ...rotulos,
+    bandeja(
+      'bandeja-de-los-almacenes',
+      'almacenes',
+      [...encimaDeLaBandeja, ...mundo],
+      { margen: 0.4, grosor: SUELO },
+      { tono: -0.15 },
+    ),
+    ...mundo,
+    ...encimaDeLaBandeja,
     ...apunta,
     ...saltos,
   ];
@@ -354,6 +367,6 @@ const solidosDe = (estado: Estado): readonly Solido[] => [
   ...sitio(estado),
   ...almacenes(estado),
 ];
-const { pose } = conCamara(solidosDe(REPOSO), { grados: -10, altura: 54 });
+const { pose } = conCamara(solidosDe(REPOSO), { grados: -8, altura: 52 });
 
 export const montaje = (estado: Estado): Montaje => ({ metros: 1e-2, pose, solidos: solidosDe(estado) });

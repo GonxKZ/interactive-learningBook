@@ -148,7 +148,7 @@ export default registrarVista(mesaDelGrafo, {
       clase: 'texto',
       id: 'pasos',
       rotulo: 'Los pasos',
-      ayuda: `Con «r» lee y con «w» escribe. Hasta ${TOPES.pasos} pasos de ${TOPES.transacciones} transacciones.`,
+      ayuda: `Con «r» lee y con «w» escribe. Hasta ${TOPES.pasos} pasos y ${TOPES.transacciones} transacciones.`,
       renglones: 2,
       leer: ({ pasos }) => pasos.map(escribirPaso).join(' '),
       poner: (_, escrita) => {

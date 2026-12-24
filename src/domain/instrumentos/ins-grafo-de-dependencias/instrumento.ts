@@ -65,7 +65,7 @@ export const mesaDelGrafo: Mesa<Configuracion, Estado, Accion, Suceso> = {
       id: 'por-su-orden',
       titulo: 'Mezcladas y como en serie',
       invitacion:
-        'Los mismos ocho pasos. Ahora la 1 va siempre delante, primero en A y después en B. Mira hacia dónde van las flechas.',
+        'Dos transacciones leen y escriben A y luego B, y se mezclan. La 1 va siempre delante, primero en A y después en B. Mira hacia dónde van las flechas.',
       configuracion: { pasos: pasosDe('r1(A) w1(A) r2(A) w2(A) r1(B) w1(B) r2(B) w2(B)') },
       horizonte: 8,
       fotogramas: [0, 4, 8],

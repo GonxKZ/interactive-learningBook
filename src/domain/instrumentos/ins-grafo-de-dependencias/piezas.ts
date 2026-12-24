@@ -54,15 +54,19 @@ function examinarTransaccion({ historia, quedan }: Estado, tx: number): PiezaViv
     if (uno?.tx !== tx || otro === undefined) continue;
     hacia.set(otro.tx, [...(hacia.get(otro.tx) ?? []), `${escribirPaso(uno)} y ${escribirPaso(otro)}`]);
   }
+  const suyos = dados.length + faltan.length;
   return {
     id: `t${tx}`,
     padre: null,
     nombre: `La transacción ${tx}`,
-    valor: faltan.length === 0 ? 'ha acabado' : `${dados.length} de ${dados.length + faltan.length} pasos`,
+    valor:
+      suyos === 0 ? 'sin pasos' : faltan.length === 0 ? 'ha acabado' : `${dados.length} de ${suyos} pasos`,
     explicacion:
-      faltan.length === 0
-        ? 'Ha dado todos sus pasos.'
-        : `Le quedan ${faltan.map(escribirPaso).join(', ')}. Los suyos van siempre en ese orden.`,
+      suyos === 0
+        ? 'En esta historia no hace nada.'
+        : faltan.length === 0
+          ? 'Ha dado todos sus pasos.'
+          : `Le quedan ${faltan.map(escribirPaso).join(', ')}. Los suyos van siempre en ese orden.`,
     partes: [],
     relaciones: [...hacia].map(([otra, motivos]) => ({
       tipo: 'precede' as const,

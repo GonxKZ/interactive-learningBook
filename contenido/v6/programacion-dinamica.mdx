@@ -120,7 +120,11 @@ El primer intento suele ser preguntarse cuál es la más larga de las primeras $
 
 <Salida ejemplo="programacion-dinamica/creciente" paso="lista" />
 
-La respuesta no está en la última casilla. Está en la mayor de todas, porque la cadena puede acabar en cualquier sitio. Se quedan quietas cuatro y se mueven cuatro. Para fiarnos de lo de las quietas hemos cogido los 5040 órdenes de siete canciones y hemos buscado, probando arrastres uno a uno, cuántos hacen falta para arreglar cada uno. Coincide en todos.
+Con las canciones, la más larga acaba en la última. Mira si con estos otros números pasa lo mismo:
+
+<Instrumento id="ins-tabla-dinamica" escena="la-mas-larga" />
+
+La respuesta está en la mayor de todas las casillas, esté donde esté, porque la cadena puede acabar en cualquier sitio. De las canciones se quedan quietas cuatro y se mueven cuatro. Para fiarnos de lo de las quietas hemos cogido los 5040 órdenes de siete canciones y hemos buscado, probando arrastres uno a uno, cuántos hacen falta para arreglar cada uno. Coincide en todos.
 
 `viene_de` guarda de dónde salió cada casilla, y para sacar la cadena se tira de él hacia atrás. En la tabla de las palabras no hizo falta, porque se podía volver a mirar las tres vecinas. Aquí volver a mirar costaría recorrer otra vez todas las anteriores.
 
@@ -159,6 +163,10 @@ Ahora vamos a pesar mejor. En lugar de 6 kilos ponemos 6000 gramos, y en lugar d
 El tiempo es $n \cdot W$, las cosas por el peso que cabe, y parece una cuenta corriente. Lo que pasa es que $W$ no es una cantidad de datos, es un número que viene escrito en los datos. Para escribir los pesos en gramos han hecho falta tres cifras más por cosa, y se ha multiplicado el tiempo por mil. A un algoritmo así se le llama <Define id="pseudopolinomico">pseudopolinómico</Define>. Va bien mientras los números sean pequeños, y con números de sesenta y cuatro bits tardaría siglos. Para la mochila no se conoce ningún método que vaya bien también con números grandes y muchas cosas, porque es uno de los problemas difíciles que vienen al final <F id="dpv-2006-ch08" en="p. 11" />.
 
 La salida tiene otra fila, la de la libreta. Al preguntar solo por lo que hace falta, en gramos salen diez preguntas, las mismas que en kilos. Nadie pregunta por 5417 gramos si todo pesa kilos justos, y la tabla lo calculó igualmente <F id="dpv-2006-ch06" en="«Memoization», p. 15" />.
+
+En esa fila las cosas se pueden repetir. Con una de cada, la tabla entera son cuatro filas de diez casillas, y aquí se ve por cuáles pregunta:
+
+<Instrumento id="ins-tabla-dinamica" escena="con-libreta" />
 
 ## En qué orden multiplicar
 
@@ -462,6 +470,30 @@ Doce minutos. La cadena más larga va de la primera casilla a la última bajando
 De media se calculan 3,5 por minuto, aunque haya seis personas. Con palabras así de cortas se pierde mucho al empezar y al acabar. Con dos textos de 2000 letras hay 3999 diagonales y casi todas tienen cientos de casillas.
 
 El error habitual es pensar que por filas también se podría, poniendo a cada persona en una fila. Se puede si cada una espera a que la de arriba vaya una casilla por delante, y si lo dibujas verás que lo que hacen entre todas en cada momento es una diagonal.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="hasta-donde-pregunta" titulo="Hasta dónde pregunta la libreta" tipo="instrumento">
+
+Con la mochila de las cuatro cosas, la libreta calculaba 15 casillas de 40. Elige aquí la mochila, con el orden «Preguntando y apuntando», y cambia lo que pesa cada cosa sin añadir ninguna. ¿Cuántas casillas puede llegar a calcular como mucho? ¿Y como poco?
+
+<Instrumento id="ins-tabla-dinamica" escena="libre" />
+
+<Pista>
+
+Empieza por la última fila, en la que solo se calcula una, y mira a cuántas de la fila de arriba pregunta cada casilla.
+
+</Pista>
+
+<Solucion>
+
+Como mucho 15, las que ya salían. Cada casilla pregunta a dos de la fila de arriba, la de los mismos kilos y la de los que quedan al meter la cosa. En la última fila se calcula una, en la de encima dos, luego cuatro y luego ocho. Si por dos caminos se llega a los mismos kilos, la segunda vez ya está apuntado y salen menos. Con cuatro cosas de un kilo son 1 + 2 + 3 + 4, diez.
+
+Como poco cuatro, una por fila. Pasa cuando no cabe ninguna cosa, por ejemplo si todas pesan 11 kilos.
+
+El error más común es seguir probando pesos para llegar a las 40. No los hay. Lo que sí cambia la cuenta es añadir cosas, porque las preguntas se pueden doblar en cada fila y con diez kilos solo hay diez distintas. Con veinte cosas podrían llenarse casi todas las filas, y entonces la libreta no ahorra nada.
 
 </Solucion>
 

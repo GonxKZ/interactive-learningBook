@@ -137,7 +137,7 @@ Así que los trozos con los que se responde no pueden salirse del intervalo. Un 
 
 Para un intervalo se cogen los nodos más grandes que caben dentro sin salirse. En cada piso hacen falta dos como mucho, uno por cada punta. Si hubiera tres seguidos, dos de ellos serían hermanos, y en su lugar se habría cogido al padre <F id="slotin-2022-alg-12_segment_trees" en="«Segment Tree Structure»" />. Con un año de minutos hay unos veinte pisos, así que son unos cuarenta nodos en el peor caso.
 
-<Instrumento id="ins-intervalos" />
+<Instrumento id="ins-intervalos" escena="el-menor" />
 
 Al cambiar un minuto solo hay que repasar los nodos que tiene encima, uno por piso.
 
@@ -222,6 +222,8 @@ Un tramo de 13 minutos no se puede partir en dos de tamaño redondo. Pero se pue
 Entonces basta con tener calculados los tramos de 1, 2, 4, 8 y así, empezando en todos los sitios. Cada uno sale de dos de la mitad de largo, y se rellenan de menor a mayor <F id="laaksonen-2018-cph" en="«Minimum queries», p. 95" />. Es una <Define id="tabla-dispersa">tabla dispersa</Define>, y rellenarla así es lo que hacíamos en <C id="programacion-dinamica" />.
 
 <Codigo ejemplo="consultas-de-intervalo/dispersa" archivo="dispersa.py" region="tabla" />
+
+<Instrumento id="ins-intervalos" escena="trozos-que-se-pisan" />
 
 <Predice id="y-si-se-suma" pregunta="El programa hace la prueba con todos los intervalos de 300 números, que son 45 150. Con el mínimo y el máximo acierta en todos. ¿En cuántos acierta con la suma?" ejemplo="consultas-de-intervalo/dispersa" paso="dispersa">
   <Opcion>En todos</Opcion>
@@ -341,7 +343,11 @@ También es el más largo de escribir y el que menos cosas sabe hacer. Está pen
 
 ## Cuál elegir
 
-Cuando son pocos números no hace falta nada de esto. Una lista corriente se suma de ocho en ocho, y cambiar un número es escribirlo:
+Aquí están la lista, los totales y los dos árboles con los mismos números. Se les hace una pregunta y después se cambia uno:
+
+<Instrumento id="ins-intervalos" escena="preguntar-y-cambiar" />
+
+Contar casillas orienta cuando los datos son muchos. Con pocos números no hace falta nada de esto. Una lista corriente se suma de ocho en ocho, y cambiar un número es escribirlo:
 
 <Salida ejemplo="consultas-de-intervalo/medir" paso="pequenos" />
 
@@ -385,6 +391,30 @@ La 24 es 11000. Su último uno vale 8 y guarda del 17 al 24.
 La que más lee es la 31, que es 11111 y pasa por cinco. La 32, siendo mayor, lee una.
 
 El error más común es sumar siempre 1 en lugar del último uno, y pasar por la 23. Esa guarda solo su número y no tiene nada que ver con el 22.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="la-mas-cara" titulo="La pregunta más cara" tipo="instrumento">
+
+Con dieciséis números, ¿qué intervalo obliga a leer más casillas al árbol de segmentos? ¿Y al de Fenwick? Prueba con la regla antes de hacer cuentas. También se puede preguntar por un solo número, con dos toques en el mismo sitio.
+
+<Instrumento id="ins-intervalos" escena="libre" />
+
+<Pista>
+
+En el de segmentos, empieza por el intervalo entero y quítale un número de cada punta. En el de Fenwick se restan dos sumas, y cada una lee tantas casillas como unos tiene su posición en binario.
+
+</Pista>
+
+<Solucion>
+
+En el de segmentos, del 2.º al 15.º, que lee seis. Sin los dos números de las puntas no se puede coger ningún nodo de las orillas, y quedan dos de un número, dos de dos y dos de cuatro.
+
+En el de Fenwick, el 15.º él solo, que lee siete. Son cuatro casillas para los quince primeros, porque 15 es 1111, y tres para quitarles los catorce de antes, que en binario son 1110. Las mismas siete salen empezando en el 8.º, en el 12.º o en el 14.º, y acabando siempre en el 15.º.
+
+El error más común es creer que cuestan más los intervalos largos. Los dieciséis números juntos se leen con una casilla en cualquiera de los dos árboles. Si hace falta a menudo un número suelto, compensa guardar también la lista.
 
 </Solucion>
 

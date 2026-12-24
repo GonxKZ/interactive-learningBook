@@ -1,0 +1,29 @@
+{
+  "id": "genericos-comparados/dyn",
+  "huella": "737e4f9621e9386a917e26f4f377fab8bf75cce785332760e5e24a02ff008d04",
+  "huellas": {
+    "manifiesto": "a3cdb7838561b14c7b61453e4318481af0150d585b98108c086c1723fd551221",
+    "archivos": [
+      {
+        "nombre": "dyn.rs",
+        "huella": "bda2929725da082b113bb1571e19b5f2fbea3ae31696fd1fe71ec06792c9c843"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T15:28:36.457Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "dyn",
+      "orden": "rustc --edition 2024 dyn.rs && ./dyn",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "4 bytes cada una\n16 bytes cada una\n7 nueve 2.5 y 2 notas\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "asset": { "version": "2.0" },
+  "buffers": [{ "uri": "triangulo.bin", "byteLength": 48 }],
+  "bufferViews": [
+    { "buffer": 0, "byteOffset": 0, "byteLength": 48, "byteStride": 16 }
+  ],
+  "accessors": [
+    { "bufferView": 0, "byteOffset": 0, "componentType": 5126,
+      "type": "VEC3", "count": 3,
+      "min": [-1, -0.75, 0], "max": [1, 1, 0] },
+    { "bufferView": 0, "byteOffset": 12, "componentType": 5121,
+      "type": "VEC4", "count": 3, "normalized": true }
+  ],
+  "meshes": [
+    { "primitives": [{ "attributes": { "POSITION": 0, "COLOR_0": 1 } }] }
+  ]
+}

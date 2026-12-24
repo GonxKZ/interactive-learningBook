@@ -100,11 +100,12 @@ function valor(estado: Estado, lugar: number): SinId | null {
 
 function balance(estado: Estado): SinId | null {
   if (!haHecho(estado, 'comparar')) return null;
-  const { fuera, ceros, peor } = balanceDe(estado);
+  const { fuera, ceros, quedan, peor } = balanceDe(estado);
+  const resto = peor === null ? 'sin error en los que quedan' : `hasta un ${porcentaje(peor.error)} de error`;
   return {
     padre: null,
     nombre: 'Lo guardado frente a lo escrito',
-    valor: peor === null ? 'sin error en los que quedan' : `hasta un ${porcentaje(peor.error)} de error`,
+    valor: quedan === 0 ? 'no queda ninguno' : resto,
     explicacion:
       'La media escondería a los que se han perdido. Por eso se cuentan aparte los que se han quedado en 0 y los que no han cabido.',
     cifras: [

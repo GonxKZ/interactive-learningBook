@@ -1,0 +1,30 @@
+{
+  "id": "reflexion/repetidos",
+  "titulo": "Dos nombres para el mismo valor",
+  "archivos": [
+    "teclas.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "si",
+      "titulo": "Preguntando uno a uno",
+      "orden": "g++ -std=c++23 -Wall -Wextra teclas.cpp -o teclas && ./teclas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "entrar"
+        }
+      }
+    },
+    {
+      "id": "switch",
+      "titulo": "Con un switch",
+      "orden": "g++ -std=c++23 -fno-diagnostics-show-caret -DCON_SWITCH -c teclas.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "duplicate case value"
+      }
+    }
+  ],
+  "determinista": true
+}

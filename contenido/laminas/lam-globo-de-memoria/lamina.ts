@@ -11,6 +11,8 @@ const lamina: Lamina = {
     'Un invitado tiene más clases de memoria que estas tres. Su núcleo también ocupa, y esa parte no se la puede dar a nadie.',
     'Enseña el globo parado en cada tamaño. En ESX se hincha poco a poco, a la velocidad a la que el invitado encuentra páginas.',
     'Las cantidades son de un invitado inventado de 8 GiB con 1 libre, 2 de caché de páginas y 5 de programas.',
+    'Cada losa y cada chip son un gigabyte, con un número de marco inventado. El pmap de verdad tiene una entrada por página.',
+    'Los marcos recuperados se adelantan para que se vean. En la máquina se quedan donde están y solo cambian de dueño.',
   ],
   fuentes: [esx('§3.2'), esx('§3.2, fig. 1')],
   piezas: [

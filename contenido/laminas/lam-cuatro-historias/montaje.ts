@@ -300,7 +300,11 @@ const apuntes = (x: number, mas: Mas): readonly Solido[] =>
       alLado(x, de, de === 'alba' ? 'bruno' : 'alba'),
       [1.75, 0.16, 1.75],
       DE[de].material,
-      { ...mas, giro: [0, DE[de].lado * 9, 0], impresos: [letra(DE[de].inicial, 1.3, [0, 0], tintaDe(de))] },
+      {
+        ...mas,
+        giro: [0, de === 'alba' ? -9 : 13, 0],
+        impresos: [letra(DE[de].inicial, 1.3, [0, 0], tintaDe(de))],
+      },
     ),
   );
 

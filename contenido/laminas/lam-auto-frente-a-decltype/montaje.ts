@@ -102,7 +102,7 @@ function memoria({ mira }: Estado): readonly Solido[] {
   return [bandeja('bandeja-de-la-memoria', 'expresion', suyos, { margen: 0.6, grosor: SUELO }), ...suyos];
 }
 
-/** Un objeto nuevo: una caja con su valor dentro. Lo que no ha podido entrar se queda caído a su lado. */
+/** Un objeto nuevo: una caja con su valor dentro. Al hacerla, lo que no ha podido entrar se queda caído a su lado. */
 function conAuto({ hechas, mira }: Estado): readonly Solido[] {
   return CUALES.flatMap((cual): readonly Solido[] => {
     const id = `auto/${cual}` as const;
@@ -124,7 +124,7 @@ function conAuto({ hechas, mira }: Estado): readonly Solido[] {
           impresos: hecha ? [letra(cual === 'datos' ? COPIA[cual] : `${COPIA[cual]}  7`, CUERPO)] : [],
         },
       ),
-      ...SE_PIERDE[cual].map((texto, i) =>
+      ...(hecha ? SE_PIERDE[cual] : []).map((texto, i) =>
         tarjeta(
           `perdido-${cual}-${String(i)}`,
           id,

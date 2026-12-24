@@ -19,6 +19,7 @@
     "p10.cpp",
     "medir.cpp",
     "medir.sh",
+    "por-turnos.sh",
     "saltos.sh",
     "tamano.sh"
   ],
@@ -65,6 +66,21 @@
       },
       "limites": {
         "segundos": 900,
+        "memoriaMiB": 3072
+      }
+    },
+    {
+      "id": "por-turnos",
+      "titulo": "P1 con cajas de 256 partículas, una sola y varias por turnos",
+      "orden": "sh por-turnos.sh",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "p1 +[45]\\d\\d( +\\d{3}){3}"
+        }
+      },
+      "limites": {
+        "segundos": 300,
         "memoriaMiB": 3072
       }
     },

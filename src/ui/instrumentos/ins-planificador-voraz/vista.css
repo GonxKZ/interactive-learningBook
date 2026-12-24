@@ -7,10 +7,17 @@
     --parte: clamp(0, var(--paso, var(--este-paso)) - var(--este-paso) + 1, 1);
     /* Lo que hay de una columna del grafo a la siguiente, y lo que mide una tarea. */
     --casilla: 3.1em;
-    --ancho: 2.65em;
+    --ancho: 2.8em;
     --alto: 2.2em;
+    /* Lo que mide el cuadro de un trabajador en un turno, y todo lo que hay debajo del grafo. */
+    --cuadro: clamp(0.4em, calc(3.45em / var(--trabajadores)), 1.25em);
+    --debajo: calc(14.2em + 2 * var(--trabajadores) * var(--cuadro));
     /* Los renglones se separan hasta llenar la página. */
-    --renglon-mide: clamp(2.4em, calc((var(--alto-de-dibujo, 30em) - 19em) / var(--renglones)), 3.6em);
+    --renglon-mide: clamp(
+      2.4em,
+      calc((var(--alto-de-dibujo, 30em) - var(--debajo)) / var(--renglones)),
+      3.6em
+    );
     max-block-size: var(--alto-de-dibujo, none);
     /* Con la letra al doble, el papel manda: el dibujo se queda en lo que cabe. */
     --letra: clamp(0.6875rem, 0.44rem + 1.35cqi, 0.9375rem);
@@ -167,7 +174,8 @@
   .vor-turno {
     display: grid;
     place-content: center;
-    inline-size: 1.2em;
+    min-inline-size: 1.05em;
+    padding-inline: 0.08em;
     background: var(--papel);
     color: var(--tinta);
   }
@@ -214,7 +222,7 @@
 
   .vor-trabajador {
     box-sizing: border-box;
-    inline-size: max(24px, 2.05em);
+    inline-size: max(24px, 2em);
     border: var(--trazo) solid var(--linea-firme);
     background: var(--papel);
   }
@@ -238,8 +246,8 @@
   /* — Los turnos, donde caben ————————————————————————————————————————————— */
 
   .vor-cuentas {
-    --cuadro: clamp(0.4em, calc(3em / var(--trabajadores)), 1.25em);
     display: grid;
+    margin-block-start: 0.5em;
     grid-template-columns: max-content minmax(0, 1fr);
     gap: 0.35em 0.6em;
   }
@@ -304,10 +312,6 @@
     background: repeating-linear-gradient(-45deg, var(--linea-firme) 0 1px, transparent 1px 0.35em);
   }
 
-  .vor-cuentas:not([data-numeros]) .vor-pila > i {
-    font-size: 0;
-  }
-
   .vor-ranura > small {
     line-height: 1.2em;
   }
@@ -320,18 +324,18 @@
     white-space: nowrap;
   }
 
-  /* Una página de menos de doscientos píxeles, con la letra al doble en un teléfono. El turno se lee abajo. */
+  /* Media página, cuando van las dos historias juntas. El turno se lee abajo, y cada regla, debajo de su cuenta. */
   @container vista (max-width: 230px) {
     .vor {
       --casilla: 26px;
       --ancho: 25px;
+      --debajo: calc(17em + 2 * var(--trabajadores) * var(--cuadro));
     }
 
     .vor-sitio {
       min-inline-size: 0;
     }
 
-    .vor-rotulos,
     .vor-tarea > .vor-turno {
       display: none;
     }
@@ -349,12 +353,8 @@
       grid-template-columns: minmax(0, 1fr);
     }
 
-    .vor-ranura {
-      grid-template-rows: auto;
-    }
-
-    .vor-ranura > small {
-      display: none;
+    .vor-cuenta > span:first-child {
+      line-height: 1.5em;
     }
   }
 

@@ -118,7 +118,13 @@ function Gente({ estado, pieza, dato }: ConEstado) {
 }
 
 /** Una columna por turno y un cuadro por trabajador. Los turnos que aún no han sido dejan su hueco. */
-const Ranuras = ({ ranuras }: { readonly ranuras: readonly Ranura[] }) => (
+const Ranuras = ({
+  ranuras,
+  conNumeros,
+}: {
+  readonly ranuras: readonly Ranura[];
+  readonly conNumeros: boolean;
+}) => (
   <span className="vor-ranuras" aria-hidden>
     {ranuras.map(({ ancho, turno, tareas }, lugar) => (
       <span
@@ -130,7 +136,7 @@ const Ranuras = ({ ranuras }: { readonly ranuras: readonly Ranura[] }) => (
         <span className="vor-pila">
           {tareas.map((tarea, quien) => (
             <i key={quien} data-hecha={si(tarea !== null)}>
-              {tarea}
+              {conNumeros && tarea}
             </i>
           ))}
         </span>
@@ -149,23 +155,20 @@ function Cuentas({ estado, pieza, dato }: ConEstado) {
   const { trabajadores } = estado;
   const caben = Math.max(Math.ceil(trabajo / trabajadores), profundidad);
   const { llenas, sinLlenar: aMedias } = ranurasDe(estado);
+  const conNumeros = caben <= RANURAS_CON_NUMERO && trabajadores <= TRABAJADORES_CON_NUMERO;
   return (
-    <div
-      className="vor-cuentas"
-      data-numeros={si(caben <= RANURAS_CON_NUMERO && trabajadores <= TRABAJADORES_CON_NUMERO)}
-      style={con({ '--trabajadores': trabajadores, '--caben': caben })}
-    >
+    <div className="vor-cuentas" style={con({ '--caben': caben })}>
       <div className="vor-cuenta" {...pieza('llenos')}>
         <span>
           llenos <b {...dato}>{llenos}</b> de {conComa(trabajo / trabajadores)}
         </span>
-        <Ranuras ranuras={llenas} />
+        <Ranuras ranuras={llenas} conNumeros={conNumeros} />
       </div>
       <div className="vor-cuenta" {...pieza('sin-llenar')}>
         <span>
           sin llenar <b {...dato}>{sinLlenar}</b> de {profundidad}
         </span>
-        <Ranuras ranuras={aMedias} />
+        <Ranuras ranuras={aMedias} conNumeros={conNumeros} />
       </div>
       <p className="vor-tope" {...pieza('tope')}>
         van {llenos + sinLlenar} {llenos + sinLlenar === 1 ? 'turno' : 'turnos'}, y el tope es{' '}
@@ -199,7 +202,12 @@ function Vista({ estado, anterior, sucesos, paso, medio, pieza, relacion }: Prop
   return (
     <div
       className="vor banco__desliza"
-      style={con({ '--este-paso': paso, '--columnas': columnas, '--renglones': renglones })}
+      style={con({
+        '--este-paso': paso,
+        '--columnas': columnas,
+        '--renglones': renglones,
+        '--trabajadores': estado.trabajadores,
+      })}
     >
       <div className="vor-sitio">
         <div className="vor-lamina">

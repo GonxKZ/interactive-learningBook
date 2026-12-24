@@ -4,7 +4,7 @@ import type { Mesa } from '#dominio/laboratorios/nucleo/motor.ts';
 import type { Accion, Configuracion, Estado, Suceso } from './motor.ts';
 import { valorDe } from './estructuras.ts';
 import { motor } from './motor.ts';
-import { enumerar, ordinal } from './texto.ts';
+import { ordinal } from './texto.ts';
 
 const NUMEROS = [3, 1, 4, 1, 5, 9, 2, 6, 5, 3, 5, 8, 9, 7, 9, 3];
 
@@ -36,7 +36,7 @@ export const mesaDeIntervalos: Mesa<Configuracion, Estado, Accion, Suceso> = {
       id: 'preguntar-y-cambiar',
       titulo: 'Una pregunta y un cambio',
       invitacion:
-        'Primero se pide lo que suman once números. Después cambia uno de ellos, y cada estructura tiene que ponerse al día.',
+        'Primero se pide lo que suman once números. Después cambia uno de ellos, y cada estructura tiene que ponerse al día. Luego pregunta tú, arrastrando por la regla los tiradores de la pinza.',
       configuracion: {
         operacion: 'suma',
         numeros: NUMEROS,
@@ -74,7 +74,7 @@ export const mesaDeIntervalos: Mesa<Configuracion, Estado, Accion, Suceso> = {
       configuracion: {
         operacion: 'minimo',
         numeros: NUMEROS,
-        estructuras: ['lista', 'totales', 'segmentos', 'dispersa'],
+        estructuras: ['lista', 'fenwick', 'segmentos'],
         tareas: [
           { tipo: 'preguntar', del: 1, al: 13 },
           { tipo: 'cambiar', sitio: 7, pone: 6 },
@@ -85,16 +85,15 @@ export const mesaDeIntervalos: Mesa<Configuracion, Estado, Accion, Suceso> = {
       fotogramas: [0, 1, 2, 3],
       prediccion: {
         pregunta: '¿Cuál no podrá contestar a la última pregunta?',
-        opciones: ['La lista', 'Los totales', 'El árbol de segmentos', 'La tabla dispersa'],
+        opciones: ['La lista', 'El árbol de Fenwick', 'El árbol de segmentos'],
         segun: 'esta-historia',
         correcta: ([{ estado }]) => estado.ultimo?.trabajos.findIndex(({ sale }) => sale === null) ?? -1,
         explicacion: ([{ estado }]) => {
-          const leidas = estado.ultimo?.trabajos.find(({ sale }) => sale === null)?.leidas ?? [];
-          const dicen = leidas.map(
-            ({ casilla }) =>
-              `hasta el ${ordinal(casilla.hasta)} es ${valorDe('minimo', estado.numeros, casilla)}`,
-          );
-          return `Los totales solo saben que el menor ${enumerar(dicen)}. De lo que hay en medio no dicen nada, porque un mínimo no se puede quitar de otro.`;
+          const { ultimo, numeros } = estado;
+          if (ultimo?.tarea.tipo !== 'preguntar') return '';
+          const hasta = (sitio: number): string =>
+            `Hasta el ${ordinal(sitio)} es ${valorDe('minimo', numeros, { de: 0, hasta: sitio })}`;
+          return `Con el de Fenwick solo se sabe el menor desde el principio. ${hasta(ultimo.tarea.al)}, y h${hasta(ultimo.tarea.del - 1).slice(1)}. De lo que hay en medio no dice nada, porque un mínimo no se puede quitar de otro.`;
         },
       },
     },
@@ -102,7 +101,7 @@ export const mesaDeIntervalos: Mesa<Configuracion, Estado, Accion, Suceso> = {
       id: 'trozos-que-se-pisan',
       titulo: 'Dos trozos que se pisan',
       invitacion:
-        'La tabla dispersa tapa cualquier intervalo con dos trozos iguales. Si hace falta, se pisan. Aquí se le pide una suma.',
+        'La tabla dispersa tapa cualquier intervalo con dos trozos iguales. Si hace falta, se pisan, y lo que está en los dos va a rayas. Aquí se le pide una suma.',
       configuracion: {
         operacion: 'suma',
         numeros: NUMEROS,
@@ -131,7 +130,7 @@ export const mesaDeIntervalos: Mesa<Configuracion, Estado, Accion, Suceso> = {
       id: 'libre',
       titulo: 'Pregunta tú',
       invitacion:
-        'Arrastra por la regla de arriba para preguntar por lo que hay entre dos sitios. Con un toque marcas uno solo, y entonces también puedes cambiar ese número.',
+        'Arrastra los tiradores de la regla para preguntar por lo que hay entre dos sitios. Con un toque marcas uno solo, y entonces también puedes cambiar ese número.',
       configuracion: {
         operacion: 'suma',
         numeros: NUMEROS,

@@ -200,7 +200,8 @@
 
   .rec-guardado > .rec-parte {
     grid-column: 2;
-    min-block-size: 1.25rem;
+    /* Se tocan una a una: menos no le basta a un dedo. */
+    min-block-size: 1.5rem;
   }
 
   .rec-parte > code {

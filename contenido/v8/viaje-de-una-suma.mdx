@@ -66,9 +66,9 @@ Busca en el árbol las líneas que dicen `LValueToRValue`. Nadie las ha escrito.
 
 <Desarrolla tema="el-tipo-elige-la-suma" />
 
-El signo no dice cómo hay que sumar. Lo dice el tipo, y por eso en el árbol pone `'float'` al lado del `+=`. En x86-64, dos `int` se suman con `add`, dos `float` con `addss` y dos `double` con `addsd`. La primera y la última las tuviste delante en <C id="que-es-un-tipo" />, y en los dos árboles ponía lo mismo, `'+'`.
+El signo no dice cómo hay que sumar. Lo dice el tipo, y por eso en el árbol pone `'float'` al lado del `+=`. En x86-64, dos `int` se suman con `add`, dos `float` con `addss` y dos `double` con `addsd`. La de `double` la tuviste delante en <C id="que-es-un-tipo" />, al lado de una de `int`, y en los dos árboles ponía lo mismo, `'+'`.
 
-Si la lista fuera de enteros, este capítulo sería mucho más corto. La suma de enteros da lo mismo en cualquier orden, y los cuatro programas habrían escrito el mismo número. Que no coincidan viene de que aquí hay números con coma.
+Si la lista fuera de enteros, este capítulo sería mucho más corto. La suma de enteros da lo mismo en cualquier orden, y mientras cupiera el total, los cuatro programas habrían escrito el mismo número. Que no coincidan viene de que aquí hay números con coma.
 
 En C se decide al compilar, una vez, y en Java también. En Python no se puede, porque al llegar a `s += v` no sabe qué hay en `v` hasta que lo mira, y como en la vuelta siguiente podría haber un texto, tiene que preguntarlo cada vez. A eso volveremos.
 
@@ -108,7 +108,7 @@ Nos quedamos con la CPU. Si a GCC se le pide que optimice poco, con `-O1`, el bu
 
 La primera es nuestra línea, en cuatro bytes. (Clang le pone cinco, porque lleva la dirección de otra manera). `0f 58` es sumar números con coma. El `f3` de delante dice que es uno solo y de 32 bits. Sin él, los otros tres bytes <C id="simd">sumarían cuatro de golpe</C>. El `00` del final dice de dónde se lee y dónde se deja, y en este caso se lee de donde apunte `rax` y se suma en `xmm0`.
 
-Las otras tres están para que haya una vuelta siguiente. Una avanza cuatro bytes, otra mira si se ha llegado al final y la última salta. (<Epi c="implementacion">Con `-O2`, que es como está compilado el programa del principio, GCC escribe cuatro `addss` seguidas por cada salto.</Epi> Son las mismas sumas y van en el mismo orden). Cuando le toca al número diez millones, ese salto se ha hecho ya millones de veces, y el procesador <C id="prediccion-de-saltos">ni espera a saber si se hace</C>, así que nuestra suma lleva un rato leída, decodificada y en la cola, con otras cuantas vueltas detrás.
+Las otras tres están para que haya una vuelta siguiente. Una avanza cuatro bytes, otra mira si se ha llegado al final y la última salta. (<Epi c="implementacion">Con `-O2`, que es como está compilado el programa del principio, GCC mete la función dentro de `main` y escribe cuatro `addss` seguidas por cada salto.</Epi> Son las mismas sumas y van en el mismo orden). Cuando le toca al número diez millones, ese salto se ha hecho ya millones de veces, y el procesador <C id="prediccion-de-saltos">ni espera a saber si se hace</C>, así que nuestra suma lleva un rato leída, decodificada y en la cola, con otras cuantas vueltas detrás.
 
 ## El número no está
 
@@ -128,7 +128,7 @@ Desde ahí hasta el sumador hay un viaje largo. Primero hay que saber en qué si
 
 <Desarrolla tema="latencia-y-caudal-del-sumador" />
 
-El total es peor. Lo tiene que dejar la vuelta de antes, que a su vez espera a la suya. En este procesador un sumador tarda tres ciclos, y en cada ciclo pueden empezar dos sumas <F id="agner-fog-2025-instruction-tables" en="«AMD Zen 4», pág. 139" />. Para aprovecharlo hay que llevar varios totales, en cadenas que no se esperen unas a otras.
+El total es peor. Lo tiene que dejar la vuelta de antes, que a su vez espera a la suya. Este procesador tiene dos sumadores. En cada uno, una suma tarda tres ciclos, y en cada ciclo puede empezar otra <F id="agner-fog-2025-instruction-tables" en="«AMD Zen 4», pág. 139" />. Para aprovecharlos hay que llevar varios totales, en cadenas que no se esperen unas a otras.
 
 <Predice id="cuantas-cadenas" pregunta="¿Con cuántas cadenas se llega al tope?" ejemplo="viaje-de-una-suma/tiempos" paso="cadenas">
   <Opcion>Con dos</Opcion>
@@ -146,7 +146,7 @@ El total es peor. Lo tiene que dejar la vuelta de antes, que a su vez espera a l
 
 Es la <T id="ley-de-little">ley de Little</T>, la misma cuenta que obliga a <C id="ocupacion-y-techos">llenar una GPU de hilos</C> para que rinda. Nuestro bucle tiene una cadena sola, y paga los tres ciclos en cada número.
 
-Mientras la vuelta 9 999 999 decide que su 0,19 no se nota, en el sumador hay sitio para otras cinco sumas. En este bucle no hay ninguna que se pueda adelantar.
+Mientras la vuelta 9 999 999 decide que su 0,19 no se nota, en los dos sumadores hay sitio para otras cinco sumas. En este bucle no hay ninguna que se pueda adelantar.
 
 ## Dentro del sumador
 
@@ -155,11 +155,11 @@ Mientras la vuelta 9 999 999 decide que su 0,19 no se nota, en el sumador ha
 Ya están los dos. Por un lado entran los 32 bits del total y por el otro los 32 del número. En binario, con la coma de cada uno debajo de la del otro, son estos:
 
 ```text
-    10011000101000110100000,0
-  +                       0,110100000011010001010001
-    ------------------------------------------------
-    10011000101000110100000,110100000011010001010001
-    10011000101000110100001,0
+  10011000101000110100000,0
++                       0,11010000001…
+  ------------------------------------
+  10011000101000110100000,11010000001…
+  10011000101000110100001,0
 ```
 
 Un `float` guarda 24 cifras, y el total ya gasta 23 delante de la coma. Detrás solo cabe una. El número tiene 24, así que al correrlo hasta ponerlo en su sitio cabe la primera, que vale medio, y las otras 23 se quedan fuera. Lo que hay fuera empieza por 1 y detrás trae más unos, así que pasa de la mitad de la cifra que ha entrado, y toca <T id="redondeo">redondear</T> hacia arriba. Medio que entra y medio del redondeo hacen el uno que ha subido el total, que está en la última línea.
@@ -220,13 +220,13 @@ Mientras el total es pequeño, las pizcas que sobran y las que faltan son tambi�
 
 <Salida ejemplo="viaje-de-una-suma/ordenes" paso="ordenes" />
 
-A la derecha está el error. Los números son los mismos en todas, y en las cinco filas de en medio solo cambia <C id="error-numerico">dónde van los paréntesis</C>, o sea, quién se suma antes con quién. (En la última, el total va en un `double` y se redondea una vez, al final). Por eso C y Java coinciden sin haberse puesto de acuerdo. Suman en el mismo orden, y con el orden y la norma ya está decidido hasta el último bit. El sumador hecho de NAND tampoco podía dar otra cosa.
+A la derecha está el error. Los números son los mismos en todas, y en las cinco filas de en medio solo cambia <C id="error-numerico">quién se suma antes con quién</C>. (En la última, el total va en un `double` y se redondea una vez, al final). Por eso C y Java coinciden sin haberse puesto de acuerdo. Suman en el mismo orden, y con el orden y la norma ya está decidido hasta el último bit. El sumador hecho de NAND tampoco podía dar otra cosa.
 
 ## Pedir permiso para reordenar
 
 <Desarrolla tema="permiso-para-reordenar" />
 
-De lo anterior sale que el compilador no puede arreglar nuestro bucle. Lo rápido sería llevar varios totales, y eso son otros paréntesis y otros bits, así que GCC lo deja como está aunque se le pida que optimice. Para que lo cambie hay que decírselo:
+De lo anterior sale que el compilador no puede arreglar nuestro bucle. Lo rápido sería llevar varios totales, y eso es otro orden y otros bits, así que GCC lo deja como está aunque se le pida que optimice. Para que lo cambie hay que decírselo:
 
 <Codigo ejemplo="viaje-de-una-suma/tiempos" archivo="cpu.c" region="permiso" />
 
@@ -293,15 +293,11 @@ Los totales de los bloques se vuelven a sumar igual, y otra vez, hasta que queda
   </Respuesta>
 </Predice>
 
-El total no se entera. Ha sido el mismo las doscientas veces, porque quién suma con quién está escrito en el kernel y no depende de dónde caiga cada bloque ni de quién llegue antes. A eso se le llama <Define id="reduccion-determinista">reducción determinista</Define>.
+El total no se entera. Ha sido el mismo las doscientas veces, 8391134.0, porque quién suma con quién está escrito en el kernel y no depende de dónde caiga cada bloque ni de quién llegue antes. (Es el `float` de al lado del que daba la CPU por parejas. Aquí cada número se junta primero con el que está 128 sitios más allá, y no con su vecino). A eso se le llama <Define id="reduccion-determinista">reducción determinista</Define>.
 
 Basta un cambio pequeño para perderla. Si cada bloque añade su parcial a un total común <C id="comunicacion-entre-hilos-de-gpu" a="una-suma-de-float-que-cambia-en-cada-ejecución">con una operación atómica</C>, según acaba, no se pierde ninguno, pero el orden de esas sumas lo decide la máquina en cada momento y puede cambiar de una vez a otra <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§5.6.1.8" />. <Epi c="observacion">Con los mismos bloques, esas doscientas veces, han salido más de diez totales.</Epi>
 
-Dentro de cada hilo, nuestra suma vuelve a ser una línea. Así queda la de un bucle en la GPU:
-
-<RayosX id="rx-una-suma-en-la-tarjeta" />
-
-El `FADD` se le da a un grupo de 32 hilos a la vez. Donde la CPU tenía un sumador esperando a la vuelta anterior, aquí hay miles. Y nuestro número, para llegar al total, pasa por ocho sumas en su bloque y dieciséis más en los de arriba. En el bucle le quedaban por delante casi siete millones.
+Dentro de cada hilo, nuestra suma vuelve a ser una línea y un `FADD`, que se le da a un grupo de 32 hilos a la vez. Donde la CPU tenía un sumador esperando a la vuelta anterior, aquí hay miles. Y nuestro número, para llegar al total, pasa por ocho sumas en su bloque y dieciséis más en los de arriba. En el bucle le quedaban por delante casi siete millones.
 
 ## El viaje cuesta más que la suma
 
@@ -309,7 +305,7 @@ El `FADD` se le da a un grupo de 32 hilos a la vez. Donde la CPU tenía un sumad
 
 La GPU suma la lista en unas tres décimas de milisegundo. Pero la lista estaba en la memoria del procesador, y antes hay que llevarla. Son 64 MiB, y por <C id="cruzar-el-bus">este bus</C> pasan 13,4 GB en cada segundo, así que el viaje son cinco milisegundos. Se tarda unas quince veces más en llegar que en sumar.
 
-Con ocho hilos, y si no tiene otra cosa que hacer, la CPU acaba antes de que la lista haya llegado. Si la lista está en su memoria y solo se va a sumar una vez, lo mejor es no moverla. En las <C id="particulas-en-gpu">partículas</C> era al revés, porque las posiciones se suben una vez y se quedan allí un paso detrás de otro. De qué máquina es más rápida sumando se puede hablar mucho rato. Casi siempre decide dónde están los datos y cuántas cosas se van a hacer con ellos antes de devolverlos.
+Con permiso para reordenar, y con la memoria para ella sola, a la CPU le basta un hilo para acabar antes de que la lista haya llegado. Si la lista está en su memoria y solo se va a sumar una vez, lo mejor es no moverla. En las <C id="particulas-en-gpu">partículas</C> era al revés, porque las posiciones se suben una vez y se quedan allí un paso detrás de otro. De qué máquina es más rápida sumando se puede hablar mucho rato. Casi siempre decide dónde están los datos y cuántas cosas se van a hacer con ellos antes de devolverlos.
 
 ## La más lenta es la que acierta
 
@@ -319,19 +315,19 @@ Este es el tiempo de todo lo que ha salido, con el resultado al lado:
 
 <Salida ejemplo="viaje-de-una-suma/tiempos" paso="tabla" />
 
-(Se midieron con el portátil ahorrando batería y con más programas en marcha. A toda velocidad los de la CPU bajan bastante y los de la GPU, poco. Mira cuántas veces cabe uno en otro, y no los milisegundos).
+(Se midieron con el portátil ahorrando batería y con más programas en marcha. Entre dos filas de la misma máquina, mira cuántas veces cabe una en otra, y no los milisegundos).
 
-Ya sabes leerla entera. En la primera fila, cada suma espera a la anterior. En la segunda hay dieciséis totales por registro, y lo que manda es la memoria, que no puede traer los números más deprisa, así que con ocho hilos se gana muy poco. En Java, la primera vez lleva dentro al intérprete y al compilador, y después tarda lo que C, porque es el mismo bucle con la misma espera. En Python se pagan los objetos. Y en las dos de la GPU, la única diferencia es el viaje.
+Ya sabes leerla entera. En la primera fila, cada suma espera a la anterior. En la segunda hay dieciséis totales por registro, y lo que manda es la memoria. Ahorrando batería da <C id="leyes-del-rendimiento" a="lo-más-que-trae-la-memoria">unos 19 GB por segundo</C>, a repartir entre todos los programas que estén en marcha. Un hilo ya casi la llena, y con ocho se gana muy poco o nada. En Java, la primera vez lleva dentro al intérprete y al compilador, y después tarda lo que C, porque es el mismo bucle con la misma espera. En Python se pagan los objetos. Y en las dos de la GPU, la única diferencia es el viaje.
 
-La columna de la derecha tiene otra historia, y no va con la primera. La fila más lenta es la que da el valor exacto, y las que más corren se equivocan mucho menos que el bucle.
+La columna de la derecha tiene otra historia, y no va con la primera. Las dos filas más lentas son las que dan el valor exacto, y las que más corren se equivocan mucho menos que el bucle.
 
 ## Cuando la lista no cabe en una máquina
 
 <Desarrolla tema="sumar-entre-muchas-maquinas" />
 
-Un modelo de lenguaje de los grandes se entrena en miles de tarjetas, y en cada paso hay que sumar lo que ha calculado cada una. Es el <C id="varias-gpu">AllReduce</C>, y por dentro son nuestras sumas con un cable en medio. Si todas mandaran lo suyo a una, las demás se quedarían esperándola. Se reparten la lista a trozos y cada una suma el suyo. Y hay que cuidar que cada trozo lo sume una sola y se lo mande a las demás, porque si cada una lo suma por su cuenta y en su orden, acaban con modelos distintos en el último bit.
+Un modelo de lenguaje de los grandes se entrena en miles de tarjetas, y en cada paso hay que sumar lo que ha calculado cada una. Es el <C id="varias-gpu">AllReduce</C>, y por dentro son nuestras sumas con un cable en medio. Si todas mandaran lo suyo a una, las demás se quedarían esperándola. Lo que se hace es partir la lista en trozos, y cada trozo va de tarjeta en tarjeta hasta que lleva la suma de todas. Y hay que cuidar que se sume una sola vez y las demás lo copien, porque si cada una lo suma por su cuenta y en su orden, acaban con modelos distintos en el último bit.
 
-<C id="gfs-mapreduce-y-bigtable">MapReduce</C> hizo lo mismo con discos y máquinas que se estropean. Ahí el que suma recibe los parciales cuando llegan, y si una máquina se rompe a mitad, otra repite su parte. Contar palabras da siempre el mismo número, porque son enteros, pero con `float` hay que ordenar los parciales antes de sumarlos o aceptar que dos ejecuciones no coincidan en los últimos bits. De un sumador a un edificio entero, la pregunta sigue siendo dónde van los paréntesis.
+<C id="gfs-mapreduce-y-bigtable">MapReduce</C> hizo lo mismo con discos y máquinas que se estropean. Ahí el que suma recibe los parciales cuando llegan, y si una máquina se rompe a mitad, otra repite su parte. Contar palabras da siempre el mismo número, porque son enteros, pero con `float` hay que ordenar los parciales antes de sumarlos o aceptar que dos ejecuciones no coincidan en los últimos bits. De un sumador a un edificio entero, la pregunta sigue siendo quién se suma antes con quién.
 
 ## Traer el número gasta más que sumarlo
 
@@ -349,7 +345,7 @@ De ahí salen consejos que ya conocías por otro motivo. Recorrer la lista en or
 
 En este portátil hay ocho núcleos que intentan acabar cada cosa cuanto antes, 36 SM que intentan acabar muchas a la vez, y 144 <C id="tensor-cores">tensor cores</C> que solo multiplican matrices. También hay circuitos para descomprimir vídeo y para seguir rayos de luz. Hacer unidades que solo valen para un trabajo es la <Define id="especializacion-del-hardware">especialización del hardware</Define>.
 
-Se hace por la energía. En la misma lección hay unas reglas a ojo. Comparada con buen código C en una CPU, una GPU da unas diez veces más trabajo por cada vatio, si el problema se deja repartir. Un circuito hecho para una sola cosa puede llegar a cien o a mil, y la diapositiva avisa de que eso no vale para la coma flotante <F id="17-2023-cmu-15418-lec20-heterogeneity" en="PDF p. 28" />. Una suma de `float` ya cuesta por sí sola veinte veces lo que una de enteros <F id="17-2023-cmu-15418-lec20-heterogeneity" en="PDF p. 51" />, y por mucho que se quite de alrededor, eso se queda.
+Se hace por la energía. En la misma lección hay unas reglas a ojo. Comparada con buen código C en una CPU, una GPU da unas diez veces más trabajo por cada vatio, si el problema se deja repartir y lo que lo frena son las cuentas. (A nuestra suma la frena la memoria, así que esas diez veces no son para ella). Un circuito hecho para una sola cosa puede llegar a cien o a mil, y la diapositiva avisa de que eso no vale para la coma flotante <F id="17-2023-cmu-15418-lec20-heterogeneity" en="PDF p. 28" />. Una suma de `float` ya cuesta por sí sola veinte veces lo que una de enteros <F id="17-2023-cmu-15418-lec20-heterogeneity" en="PDF p. 51" />, y por mucho que se quite de alrededor, eso se queda.
 
 La factura la pagamos nosotros. Hay que decidir qué parte va a cada sitio, llevar los datos y escribirlo dos veces, y la lección termina diciendo que sacarles partido queda en manos de quien programa <F id="17-2023-cmu-15418-lec20-heterogeneity" en="PDF p. 53" />. Es una buena descripción de los últimos dos volúmenes.
 
@@ -421,7 +417,7 @@ Se corta la lista en 256 trozos, sean los hilos que sean. Cada total se guarda e
 
 <Salida ejemplo="viaje-de-una-suma/ej-mismos-bits" paso="mismos" />
 
-Es lo que hacía el kernel con sus bloques de 256. Los hilos se reparten los trozos como quieran, y los paréntesis ya estaban puestos.
+Es lo que hacía el kernel con sus bloques de 256. Los hilos se reparten los trozos como quieran, porque ya estaba decidido quién se suma con quién.
 
 </Solucion>
 
@@ -436,8 +432,8 @@ Con las cifras de la lección, 20 picojulios por operación y 1200 por cada 64 b
 
 <Solucion>
 
-1. Cada número son 64 bits, así que son 16 777 216 viajes de 1200 picojulios, unos 20 milijulios. Las sumas siguen siendo 0,3, si se deja en 20 picojulios lo que cuesta una de `double`. Acertar el último bit como Python cuesta el doble de transporte.
-2. En los dos casos son tres operaciones por número, 60 picojulios. En total, un milijulio. Con dos bucles la lista viaja dos veces, porque no cabe en la caché, y son 20 milijulios más. Con uno solo, 10. Sale a 21 milijulios contra 11, por hacer las mismas cuentas.
+1. Cada número son 64 bits, así que son 16 777 216 viajes de 1200 picojulios, unos 20 milijulios. Las sumas siguen siendo 0,3, si se deja en 20 picojulios lo que cuesta una de `double`. Y para acertar como Python no hacía falta, porque basta con que sea `double` el total, que no viaja.
+2. Con la lista otra vez en `float`, en los dos casos son tres operaciones por número, 60 picojulios. En total, un milijulio. Con dos bucles la lista viaja dos veces, porque no cabe en la caché, y son 20 milijulios más. Con uno solo, 10. Sale a 21 milijulios contra 11, por hacer las mismas cuentas.
 
 </Solucion>
 
@@ -462,7 +458,7 @@ En CPython, `BINARY_OP` vale para cualquier operación de dos. Cuál toca va en 
 
 <Salida ejemplo="viaje-de-una-suma/ej-por" paso="numeros" />
 
-En x86-64 y en la tarjeta los dos números son vecinos. Quien los repartió puso juntas las operaciones que se parecen.
+En el texto, en x86-64 y en la tarjeta los dos números son vecinos. Quien los repartió puso juntas las operaciones que se parecen.
 
 2. Sobra alinear, porque para multiplicar no hace falta que las comas estén una debajo de otra. Los exponentes se suman. Falta un multiplicador de 24 por 24 cifras, que es una torre de sumadores, y es lo más grande de todo el circuito. Redondear sigue haciendo falta, y se hace igual.
 
@@ -490,7 +486,7 @@ Luego, si es el mismo programa. Una versión nueva del compilador, otra opción 
 
 Si todo eso es igual, queda quién llega antes. Que lo repita con un hilo. Si los bits dejan de cambiar, es el orden en que se juntan los parciales. En la tarjeta, se busca un `atomicAdd` de `float`.
 
-Y al final hay que decidir si se arregla. Si alguien compara el resultado con el de ayer, se dejan puestos los paréntesis, como en el segundo ejercicio, o se compara con un margen. Si nadie lo hace, se queda como está y se apunta en el código, para que el siguiente no pierda la tarde.
+Y al final hay que decidir si se arregla. Si alguien compara el resultado con el de ayer, se deja fijo el orden, como en el segundo ejercicio, o se compara con un margen. Si nadie lo hace, se queda como está y se apunta en el código, para que el siguiente no pierda la tarde.
 
 </Solucion>
 

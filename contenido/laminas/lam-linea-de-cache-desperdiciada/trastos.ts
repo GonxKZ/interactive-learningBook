@@ -47,9 +47,9 @@ const textura: readonly Trozo[] = [
 /** Rojo, verde, azul y cuánto se transparenta. */
 const color: readonly Trozo[] = (
   [
-    ['cobre', 0],
-    ['laca', 0.5],
-    ['silicio', 0.4],
+    ['cobre', 0.6],
+    ['laca', 0.6],
+    ['vidrio', 1],
     ['papel', 0],
   ] as const
 ).flatMap(([material, tono], i): readonly Trozo[] => {
@@ -65,9 +65,9 @@ const color: readonly Trozo[] = (
     },
     {
       id: `pintura-${String(i)}`,
-      forma: 'cilindro',
-      en: [x, 0.97, 0],
-      mide: [1.3, 0.06, 1.3],
+      forma: 'esfera',
+      en: [x, 0.86, 0],
+      mide: [1.34, 0.32, 1.34],
       material,
       tono,
     },
@@ -115,26 +115,18 @@ const choque: readonly Trozo[] = [
 
 /** Un reloj de arena. */
 const dura: readonly Trozo[] = [
-  { id: 'base', forma: 'cilindro', en: [0, 0, 0], mide: [1.3, 0.14, 1.3], material: 'oro', tono: -0.2 },
-  { id: 'abajo', forma: 'esfera', en: [0, 0.12, 0], mide: [0.95, 0.72, 0.95], material: 'electrodo' },
-  { id: 'arriba', forma: 'esfera', en: [0, 0.76, 0], mide: [0.95, 0.72, 0.95], material: 'oxido', tono: 0.4 },
-  { id: 'tapa', forma: 'cilindro', en: [0, 1.44, 0], mide: [1.3, 0.14, 1.3], material: 'oro', tono: -0.2 },
-  {
-    id: 'varilla-0',
+  { id: 'base', forma: 'cilindro', en: [0, 0, 0], mide: [1.2, 0.12, 1.2], material: 'oro', tono: -0.2 },
+  { id: 'abajo', forma: 'esfera', en: [0, 0.1, 0], mide: [0.84, 0.56, 0.84], material: 'electrodo' },
+  { id: 'arriba', forma: 'esfera', en: [0, 0.6, 0], mide: [0.84, 0.56, 0.84], material: 'oxido', tono: 0.4 },
+  { id: 'tapa', forma: 'cilindro', en: [0, 1.14, 0], mide: [1.2, 0.12, 1.2], material: 'oro', tono: -0.2 },
+  ...[-0.5, 0.5].map((x, i): Trozo => ({
+    id: `varilla-${String(i)}`,
     forma: 'cilindro',
-    en: [-0.54, 0.1, 0],
-    mide: [0.1, 1.4, 0.1],
+    en: [x, 0.1, 0],
+    mide: [0.1, 1.08, 0.1],
     material: 'oro',
     tono: -0.2,
-  },
-  {
-    id: 'varilla-1',
-    forma: 'cilindro',
-    en: [0.54, 0.1, 0],
-    mide: [0.1, 1.4, 0.1],
-    material: 'oro',
-    tono: -0.2,
-  },
+  })),
 ];
 
 const TRASTOS = { nombre, textura, color, choque, dura } as const;

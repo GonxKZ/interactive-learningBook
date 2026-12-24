@@ -114,7 +114,7 @@ En la CPU, el reparto mira las partículas de la primera a la última y las va d
 
 Un reparto por recuento y un <C id="scan-e-histograma">radix sort</C> en paralelo no se parecen en nada por dentro. Pero si una ordenación es estable, su resultado está decidido del todo. Manda la celda, y a igual celda, el puesto que se tenía. Solo hay una manera de colocarlas que cumpla las dos cosas, y los dos algoritmos llegan a ella.
 
-El `bits` del final es para que trabaje menos. Un radix sort va mirando la clave por trozos de unos cuantos bits. Con un millón de partículas hay 262 144 celdas, y para escribir ese número bastan 19 bits de los 32. Los otros son ceros y no hace falta pasar por ellos.
+El `bits` del final es para que trabaje menos. Un radix sort va mirando la clave por trozos de unos cuantos bits. Con un millón de partículas las celdas van de la 0 a la 262 143, y con 19 bits de los 32 sobra para escribir cualquiera. Los otros son ceros y no hace falta pasar por ellos.
 
 ## Un hilo por partícula
 
@@ -124,7 +124,7 @@ El último kernel suma los empujones y mueve. Cada hilo lleva una partícula y h
 
 <Codigo ejemplo="particulas-en-gpu/caja" archivo="caja.cuh" region="fuerzas" />
 
-Mira nueve celdas en tres bucles. Las celdas están numeradas por filas, y las partículas, ordenadas por el número de celda. Las de tres celdas seguidas de una fila están seguidas en la memoria, y basta con saber dónde empieza la primera y dónde acaba la última. El orden es el de antes, por filas de abajo arriba y dentro de cada fila de izquierda a derecha, y la huella no cambia.
+Mira las nueve celdas en tres tramos, uno por fila. Las celdas están numeradas por filas, y las partículas, ordenadas por el número de celda. Las de tres celdas seguidas de una fila están seguidas en la memoria, y basta con saber dónde empieza la primera y dónde acaba la última. El orden es el de antes, por filas de abajo arriba y dentro de cada fila de izquierda a derecha, y la huella no cambia.
 
 De las partículas que mira, poco más de un tercio están lo bastante cerca. Las otras se descartan en el `if`. Con cuatro por celda, las nueve celdas tienen 36, y con ella misma salen unas 37 de media. Pero unos hilos tienen más que otros, y los 32 de un <T id="warp">warp</T> no acaban hasta que acaba el último:
 
@@ -161,9 +161,9 @@ Con 1 048 576 partículas, `reunir` tarda el doble en el primer paso.
   </Respuesta>
 </Predice>
 
-Un radix sort da las mismas pasadas estén como estén los datos, y por eso ordenar cuesta igual. La diferencia está en `reunir`. Al empezar, cada partícula está en cualquier sitio de la caja, y el hilo que llena la casilla 0 y el que llena la 1 van a buscar a sitios que no tienen nada que ver. Cada carril toca una línea de caché distinta, y de ella usa 4 bytes. En los pasos siguientes las partículas ya están casi en orden, porque en 7,8 milésimas de segundo muy pocas cambian de celda. Los 32 carriles leen casi seguido.
+Un radix sort da las mismas pasadas estén como estén los datos, y con un millón ordenar cuesta igual las dos veces. (En las filas de 131 072 no, y no hemos averiguado por qué.) La diferencia está en `reunir`. Al empezar, cada partícula está en cualquier sitio de la caja, y el hilo que llena la casilla 0 y el que llena la 1 van a buscar a sitios que no tienen nada que ver. Cada carril toca una línea de caché distinta, y de ella usa 4 bytes. En los pasos siguientes las partículas ya están casi en orden, porque en 7,8 milésimas de segundo muy pocas cambian de celda. Los 32 carriles leen casi seguido.
 
-Aun así tarda casi tanto como el de las fuerzas, y hace muy poco. Por cada partícula lee 24 bytes y escribe 20, que con un millón son 46 MB. En menos de 0,2 milisegundos, son unos 250 GB/s, <C id="ocupacion-y-techos">lo que da la memoria</C> de esta tarjeta. No se puede hacer más deprisa si no se copia menos.
+Aun así tarda casi tanto como el de las fuerzas, y hace muy poco. Por cada partícula lee 24 bytes y escribe 20, que con un millón son 46 MB. En 0,172 milisegundos son 268 GB/s, y <C id="ocupacion-y-techos">la memoria</C> de esta tarjeta da 256. Sale un poco más porque una parte no llega a ir a la memoria. La lista con el orden nuevo la acaba de escribir la ordenación, son 4 MB y cabe en la L2. Copiando lo mismo no se puede ir mucho más deprisa.
 
 Y se puede copiar menos. Las vecinas solo leen `x` e `y`. La velocidad y el identificador los lee cada hilo una vez, los suyos, y los puede ir a buscar a su sitio viejo cuando los necesite:
 
@@ -175,7 +175,7 @@ Y se puede copiar menos. Las vecinas solo leen `x` e `y`. La velocidad y el iden
 
 `reunir` baja a la cuarta parte, el kernel de las fuerzas tarda solo un poco más y la huella es la de siempre. El paso entero queda cerca de una quinta parte más corto. Lo primero que uno mira es el kernel de las fuerzas, que es donde están las cuentas, y el tiempo que sobraba estaba en el que solo copia.
 
-Con pocas partículas la tabla cuenta otra cosa. De 16 384 a 131 072 hay ocho veces más trabajo, y el paso tarda lo mismo o poco más. Con las primeras se va casi todo en lanzar cinco kernels y las pasadas de la ordenación. La tarjeta tiene sitio para 55 296 hilos a la vez y no llega a llenarse.
+Con pocas partículas la tabla cuenta otra cosa. De 16 384 a 131 072 hay ocho veces más trabajo, y en la fila de los demás el paso tarda lo mismo. Con las primeras se va casi todo en lanzar cinco kernels y las pasadas de la ordenación. La tarjeta tiene sitio para 55 296 hilos a la vez y no llega a llenarse.
 
 ## Lo que cuestan las copias
 
@@ -199,7 +199,7 @@ No tiene por qué esperar. Los cuatro primeros kernels solo leen `p`, y el que l
 
 <Desarrolla tema="contra-que-cpu-se-compara" />
 
-Un paso con un millón de partículas son unos 0,6 milisegundos, 0,6 nanosegundos por partícula. ¿Es mucho o es poco? Hace falta otro programa al lado, y según cuál se elija saldrá cualquier cosa.
+Un paso con un millón de partículas son 0,55 milisegundos, medio nanosegundo por partícula. ¿Es mucho o es poco? Hace falta otro programa al lado, y según cuál se elija saldrá cualquier cosa.
 
 En 2010, un grupo de Intel miró de dónde salían los artículos que prometían entre 10 y 1000 veces más velocidad en una GPU. Cogieron catorce problemas y los trabajaron igual de bien en las dos máquinas, un Core i7 de cuatro núcleos y una GTX 280. La GPU ganó por 2,5 de media, y en dos de los problemas perdió <F id="17-2010-lee-debunking-100x-gpu-cpu-isca" en="págs. 451 y 455" />. Uno de esos dos era ordenar. Conviene saber quién lo firma, porque Intel vendía la CPU. También es verdad que no contaron las copias, y contarlas le habría dado más ventaja a la CPU.
 
@@ -212,7 +212,7 @@ Para que nuestra comparación valga hay que decir cuatro cosas.
 
 Se puede saber además lo que cabe esperar, sin medir nada. Los ocho núcleos Zen 4 de este portátil pueden hacer 32 operaciones con `float` por ciclo cada uno, si todas son multiplicaciones con suma <F id="amd-2023-sog-zen4-57647" en="§2.11.1" />. A 4 GHz son un billón por segundo, y la GPU <C id="multiplicar-matrices">puede hacer 22,9</C>. Entre dos programas que aprovecharan del todo las dos máquinas, la diferencia sería de unas 22 veces. Eso si no hiciera falta leer nada. En las partes que solo mueven datos manda la memoria, y la de la tarjeta le saca mucha menos ventaja a la del portátil.
 
-Si alguien anuncia que su simulación va 200 veces más rápida, no hace falta suponer que miente. Seguramente ha comparado con un solo núcleo que hacía las cuentas de una en una.
+Si alguien anuncia que su simulación va 200 veces más rápida, no hace falta suponer que miente. Seguramente ha comparado con un solo núcleo que hacía las cuentas de una en una. En <C id="particulas-en-cpu">el capítulo de la CPU</C> hay una tabla con lo que gana cada versión sobre la primera, para hacerse una idea.
 
 ## Multiplicar y sumar de una vez
 
@@ -324,7 +324,7 @@ Son la mitad de parejas. Lo hemos medido con un millón de partículas, y hemos 
 
 <Salida ejemplo="particulas-en-gpu/caja" paso="parejas" />
 
-Tarda más del doble. Calcular un empujón son una docena de operaciones con datos que ya están en el hilo, y es lo que mejor se le da. El atómico hay que mandarlo a la L2, y escribe en una partícula que casi nunca es la misma que la de los otros carriles. Se ha cambiado algo barato por algo caro.
+Tarda más del triple. (El kernel de las nueve celdas salía en la otra tabla a 0,19. Es el mismo, y repitiéndolo hemos visto desde 0,16 hasta 0,22.) Calcular un empujón son una docena de operaciones con datos que ya están en el hilo, y es lo que mejor se le da. El atómico hay que mandarlo a la L2, y escribe en una partícula que casi nunca es la misma que la de los otros carriles. Se ha cambiado algo barato por algo caro.
 
 Además se han perdido los bits. Los atómicos llegan en el orden en que llegan, y de veinte ejecuciones han salido veinte resultados distintos. Con esta versión la huella ya no sirve, ni siquiera contra ella misma. Y aunque llegaran siempre igual, un `atomicAdd` de `float` en la memoria global convierte en cero los denormales, se compile como se compile <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§5.6.3" />.
 

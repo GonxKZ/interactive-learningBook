@@ -232,6 +232,9 @@ function fila(una: Fila, cual: number, { lee, edades }: Estado): readonly Solido
   // Las dos primeras acaban a la vez, que al lado va Arrow.
   const [izquierda, derecha] = [enByte(0) - 0.5, enByte(Math.max(28, una.bytes)) + 0.5];
   const luzDe = (suya: string): number => (lee.includes(suya) ? 1 : 0);
+  // Con la lista entera se enciende también la entrada de la edad, que está en ella. Su salto, no.
+  const conSuTodo = (suya: string): number =>
+    Number(lee.some((una) => suya === una || suya.startsWith(`${una}/`)));
   return [
     caja(
       `bandeja-${id}`,
@@ -245,7 +248,7 @@ function fila(una: Fila, cual: number, { lee, edades }: Estado): readonly Solido
       const { desde, bytes: suyos, que, texto = '' } = trozo;
       const x = enByte(desde + suyos / 2);
       const luz =
-        trozo.edad === true ? Number(edades.includes(id)) : que === 'sitio' ? luzDe(trozo.pieza) : 0;
+        trozo.edad === true ? Number(edades.includes(id)) : que === 'sitio' ? conSuTodo(trozo.pieza) : 0;
       const suelto = `${id}-${String(desde)}`;
       const asoma = conPestanas && (que === 'sitio' || trozo.edad === true);
       return [

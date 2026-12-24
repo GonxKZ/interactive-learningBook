@@ -115,13 +115,13 @@ const mayorias = (): readonly Solido[] =>
   (['ana', 'bea'] as const).flatMap((quien) => {
     const lado = quien === 'ana' ? -1 : 1;
     const pieza = `mayoria-de-${quien}`;
-    // La de Ana es más honda: por delante y por detrás asoma debajo de la otra.
-    const fondo = quien === 'ana' ? 10.6 : 9.6;
+    // La de Ana es más honda y asoma por delante, debajo de la otra: así se ve que se cruzan.
+    const [z, fondo] = quien === 'ana' ? [0.52, 10.06] : [0.25, 9.6];
     return [
       caja(
         `bandeja-${quien}`,
         pieza,
-        [lado * PASO, 0, 0.25],
+        [lado * PASO, 0, z],
         [2 * PASO + DISCO.diametro + 0.5, BANDEJA[quien], fondo],
         quien === 'ana' ? 'carton' : 'oxido',
       ),
@@ -133,6 +133,37 @@ const mayorias = (): readonly Solido[] =>
     ];
   });
 
+/** La que está en las dos mayorías lleva un aro y, por detrás del muro, una bandera. */
+function enLasDos(pieza: string, x: number): readonly Solido[] {
+  const comun = { pieza, material: 'oro', tono: 0.25 } as const;
+  const [enX, enZ, alto] = [x - 3.1, -2.3, 3.7];
+  return [
+    {
+      ...comun,
+      id: 'aro',
+      forma: 'cilindro',
+      en: [x, BANDEJA.bea, 0],
+      mide: [DISCO.diametro + 0.7, 0.14, DISCO.diametro + 0.7],
+    },
+    { ...comun, id: 'mastil', forma: 'cilindro', en: [enX, BANDEJA.bea, enZ], mide: [0.22, alto, 0.22] },
+    {
+      ...comun,
+      id: 'bandera',
+      forma: 'hoja',
+      en: [enX, BANDEJA.bea + alto - 1.2, enZ],
+      giro: [84, 0, 0],
+      hoja: {
+        contorno: [
+          [0, 0],
+          [-1.8, -0.55],
+          [0, -1.1],
+        ],
+      },
+      grosor: 0.14,
+    },
+  ];
+}
+
 function maquina(cual: Maquina, { prometido, tienenElRojo, luces }: Estado): readonly Solido[] {
   const x = enX(cual);
   const y = encima(cual);
@@ -141,6 +172,7 @@ function maquina(cual: Maquina, { prometido, tienenElRojo, luces }: Estado): rea
   const tieneElRojo = tienenElRojo.includes(cual);
   const luzDe = (pieza: string): number => (luces.includes(pieza) ? 1 : 0);
   return [
+    ...(cual === 'C' ? enLasDos(suya, x) : []),
     {
       id: `disco-${cual}`,
       pieza: disco,
@@ -280,8 +312,14 @@ function mesaDeBea({ prometido, prepara, promesas, propone = false, va, luces }:
         impresos: propone ? [letra('2 rojo', CUERPO)] : prepara ? [letra('2 ?', CUERPO)] : [],
       },
     ),
-    ...MAYORIA_DE_BEA.flatMap((cual) => {
+    ...MAYORIA_DE_BEA.flatMap((cual, i) => {
       const x = enX(cual);
+      // Cada hilo sale de su sitio, a lo largo del borde de delante: del mismo punto harían un nudo.
+      const deSuSitio = ([medio]: V3, separa: number): V3 => [
+        medio + (i - 1) * separa,
+        y + alto(2) * 0.55,
+        FILA.mesa + 1,
+      ];
       const llego = promesas.includes(cual);
       const dice = cual === 'C' ? '1 rojo' : 'nada';
       return [
@@ -297,7 +335,7 @@ function mesaDeBea({ prometido, prepara, promesas, propone = false, va, luces }:
           ? flecha(
               `hilo-de-prepara-${cual}`,
               'preparar',
-              [sitioDePrepara[0], y + alto(2) * 0.8, FILA.mesa + 1],
+              deSuSitio(sitioDePrepara, 2.4),
               [x - 1.6, encima(cual) + alto(prometido[MAQUINAS.indexOf(cual)] ?? 0), MURO.z],
               { arco: 0.3 },
             )
@@ -315,7 +353,7 @@ function mesaDeBea({ prometido, prepara, promesas, propone = false, va, luces }:
           ? flecha(
               `hilo-de-acepta-${cual}`,
               'aceptar',
-              [sitioDeAcepta[0], y + alto(2) * 0.8, FILA.mesa + 1],
+              deSuSitio(sitioDeAcepta, 2),
               [x + 2.4, encima(cual) + (cual === 'C' ? alto(1) : 0.2), HUECO.z],
               { arco: 3.4 },
             )

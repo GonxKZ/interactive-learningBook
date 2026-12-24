@@ -48,6 +48,11 @@
     gap: 5px;
   }
 
+  /* Con las dos historias en la misma página, más bajas, para que quepa también la tira. */
+  .versiones[data-dos] .reparto {
+    --ficha: 24px;
+  }
+
   .reparto-fases {
     display: grid;
     grid-template-columns: repeat(3, 1fr);

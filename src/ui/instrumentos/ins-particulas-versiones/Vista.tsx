@@ -9,10 +9,15 @@ import { viajesDe } from './viajes.ts';
 
 type Medidas = CSSProperties & Readonly<Record<`--${string}`, number | string>>;
 
-function Vista({ estado, pieza, paso, medio }: PropsDeVista<typeof mesaDeLasVersiones>) {
+function Vista({ estado, pieza, paso, medio, escena }: PropsDeVista<typeof mesaDeLasVersiones>) {
   const estePaso: Medidas = { '--este-paso': paso };
   return (
-    <div className="versiones" data-medio={medio} style={estePaso}>
+    <div
+      className="versiones"
+      data-medio={medio}
+      data-dos={escena === 'dos-hilos' ? '' : undefined}
+      style={estePaso}
+    >
       {estado.que === 'repartir' ? (
         <Reparto estado={estado} pieza={pieza} />
       ) : (

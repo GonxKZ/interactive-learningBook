@@ -32,7 +32,7 @@
     "variable": "El largo del texto y la manera de buscar",
     "amenazas": [
       "Se cuentan ciclos del núcleo, no segundos. La frecuencia a la que iba no cambia el resultado mientras los datos estén en la caché.",
-      "Había otros programas en marcha. Cada función se repite hasta que sale veinte veces con el otro hilo del núcleo parado, o durante un segundo, y se apunta la más corta.",
+      "Había otros programas en marcha. En el otro hilo del núcleo no entra ninguno mientras se mide. Cada función se repite hasta que sale veinte veces a solas, o durante un segundo, y se apunta la más corta.",
       "El byte está siempre al final, y el texto es el mismo cada vez. El procesador se aprende los saltos."
     ]
   }

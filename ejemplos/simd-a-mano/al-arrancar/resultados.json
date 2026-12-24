@@ -1,6 +1,6 @@
 {
   "id": "simd-a-mano/al-arrancar",
-  "huella": "740eac8f0963412ac2706aee8f80ce3322b9b77a4d756ef9e3bdf13316f267ee",
+  "huella": "13a538dd211fc90727ea25d586818dbf14bc4c4fc515727cdb3d6d0986f2754c",
   "huellas": {
     "manifiesto": "d3641e9ed22d45fdba53ed5649f50a9a69b1d67287b09142c4f2b2f12bc1b548",
     "archivos": [
@@ -10,11 +10,11 @@
       },
       {
         "nombre": "medir.hpp",
-        "huella": "2ecb9f7a057fd2ad735e340064fdee1a7b23a91cf5ff228cee28a06e013c8771"
+        "huella": "ac431fa150a99fe9a6efaa7cee0128063a40c686c8d695927c46187b2eb5c500"
       }
     ]
   },
-  "ejecutado": "2026-12-23T16:30:53.508Z",
+  "ejecutado": "2026-12-24T19:37:04.306Z",
   "herramientas": {
     "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
@@ -27,7 +27,7 @@
     "megahercios": 1397,
     "megaherciosPermitidos": 4001,
     "turbo": true,
-    "carga": 32.56
+    "carga": 27.6
   },
   "pasos": [
     {
@@ -35,7 +35,7 @@
       "orden": "g++ -std=c++23 -Wall -Wextra -O3 clones.cpp -o clones && ./clones",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "sin elegir                          0.31 ciclos por número\ntarget_clones                       0.16 ciclos por número\nelegida a mano                      0.16 ciclos por número\neligiendo en cada número           8.00 ciclos por número\ntarget_clones, de uno en uno       10.00 ciclos por número\n",
+      "salida": "sin elegir                          0.30 ciclos por número\ntarget_clones                       0.16 ciclos por número\nelegida a mano                      0.16 ciclos por número\neligiendo en cada número          10.00 ciclos por número\ntarget_clones, de uno en uno       10.00 ciclos por número\n",
       "errores": ""
     },
     {

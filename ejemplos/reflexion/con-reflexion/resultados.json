@@ -1,0 +1,186 @@
+{
+  "id": "reflexion/con-reflexion",
+  "huella": "247648dc962072e4c741ecad7f93b89e2d97602c8cc00e4ed949e07ea3b26bf9",
+  "huellas": {
+    "manifiesto": "e51e5c5537a2ee741a983c77acd858540b09e483d330e46525c0edbf947c0a16",
+    "archivos": [
+      {
+        "nombre": "alias.cpp",
+        "huella": "c421f4ad0fa98427c1a3e584e520eb2bd41a3608c0f9a7676ad4f6cfb7ae421d"
+      },
+      {
+        "nombre": "cinco-empalmes.cpp",
+        "huella": "adea4903ea913afce4b6d05cbe67424e48c231886fe68e764a8f6fc3dc64c36f"
+      },
+      {
+        "nombre": "columnas.cpp",
+        "huella": "c53965616606391cce7d031d96d451fad1ec3d1f9dd64324a7c506fa93bdec88"
+      },
+      {
+        "nombre": "de-texto.cpp",
+        "huella": "1f1bc2d5e4be2d9ceb55fa05df99015a7cf888f270b09937d81457a514b64f4e"
+      },
+      {
+        "nombre": "ficha.cpp",
+        "huella": "ea26898273cbb161ff2dddcc3e0a802761d9dcdd0ed791871405375f669fd45b"
+      },
+      {
+        "nombre": "ida-y-vuelta.cpp",
+        "huella": "ea95a65c47fe74a602e176055b496bc7f82355fd1c7d5bed076fe9ba056cb88d"
+      },
+      {
+        "nombre": "json.cpp",
+        "huella": "e6cdc424935cf34cf07cc2e8d1636c998a3293ce92903aff6fa8a6f9e9badd60"
+      },
+      {
+        "nombre": "limites.cpp",
+        "huella": "a5e7003590cf3f02ea945ad5ac095c30dd0a72683faafd7cf079e51bf106f827"
+      },
+      {
+        "nombre": "nombre.cpp",
+        "huella": "3e4cb651c5210f16bd35b2cfa2a1a71cd5d370a564577f124f517e7b3318281f"
+      },
+      {
+        "nombre": "otro-nombre.cpp",
+        "huella": "b484bc569106da60da696508b41622f38b4c750490d01911db7910cf1b893793"
+      },
+      {
+        "nombre": "parametros.cpp",
+        "huella": "ada44d068206c360527bb6fc97860b403e7de5ec3f95ea7c5e01ee5d801859a2"
+      },
+      {
+        "nombre": "privados.cpp",
+        "huella": "b3886dd5ef0914123047436032181d8206324d1bbb8bcb678e4dee9619a1db7c"
+      },
+      {
+        "nombre": "repetir.cpp",
+        "huella": "aa7ebf616cbb64c9c7f9cc13f7754a9384653e925336d695f5ec9512e08344f7"
+      },
+      {
+        "nombre": "tabla.sh",
+        "huella": "eb5ebef9ba5d888fb46f74696da92d49c17c30dc0999ee76ae5f350c84e5e97e"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T17:12:03.600Z",
+  "herramientas": {
+    "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "tabla",
+      "orden": "LC_ALL=C.UTF-8 bash tabla.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "g++ -std=c++26: compilan 0 de 13\nclang++ -std=c++26: compilan 0 de 13\ng++: error: unrecognized command-line option ‘-freflection’\n",
+      "errores": ""
+    },
+    {
+      "id": "alias",
+      "orden": "g++ -std=c++26 -fno-diagnostics-show-caret -fsyntax-only alias.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "alias.cpp:2:10: fatal error: meta: No such file or directory\ncompilation terminated.\n"
+    },
+    {
+      "id": "cinco-empalmes",
+      "orden": "g++ -std=c++26 -fno-diagnostics-show-caret -fsyntax-only cinco-empalmes.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "cinco-empalmes.cpp:2:10: fatal error: meta: No such file or directory\ncompilation terminated.\n"
+    },
+    {
+      "id": "columnas",
+      "orden": "g++ -std=c++26 -fno-diagnostics-show-caret -fsyntax-only columnas.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "columnas.cpp:4:10: fatal error: meta: No such file or directory\ncompilation terminated.\n"
+    },
+    {
+      "id": "de-texto",
+      "orden": "g++ -std=c++26 -fno-diagnostics-show-caret -fsyntax-only de-texto.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "de-texto.cpp:2:10: fatal error: meta: No such file or directory\ncompilation terminated.\n"
+    },
+    {
+      "id": "ficha",
+      "orden": "g++ -std=c++26 -fno-diagnostics-show-caret -fsyntax-only ficha.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "ficha.cpp:2:10: fatal error: meta: No such file or directory\ncompilation terminated.\n"
+    },
+    {
+      "id": "ida-y-vuelta",
+      "orden": "g++ -std=c++26 -fno-diagnostics-show-caret -fsyntax-only ida-y-vuelta.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "ida-y-vuelta.cpp:2:10: fatal error: meta: No such file or directory\ncompilation terminated.\n"
+    },
+    {
+      "id": "json",
+      "orden": "g++ -std=c++26 -fno-diagnostics-show-caret -fsyntax-only json.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "json.cpp:3:10: fatal error: meta: No such file or directory\ncompilation terminated.\n"
+    },
+    {
+      "id": "limites",
+      "orden": "g++ -std=c++26 -fno-diagnostics-show-caret -fsyntax-only limites.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "limites.cpp:2:10: fatal error: meta: No such file or directory\ncompilation terminated.\n"
+    },
+    {
+      "id": "nombre",
+      "orden": "g++ -std=c++26 -fno-diagnostics-show-caret -fsyntax-only nombre.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "nombre.cpp:2:10: fatal error: meta: No such file or directory\ncompilation terminated.\n"
+    },
+    {
+      "id": "otro-nombre",
+      "orden": "g++ -std=c++26 -fno-diagnostics-show-caret -fsyntax-only otro-nombre.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "otro-nombre.cpp:2:10: fatal error: meta: No such file or directory\ncompilation terminated.\n"
+    },
+    {
+      "id": "parametros",
+      "orden": "g++ -std=c++26 -fno-diagnostics-show-caret -fsyntax-only parametros.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "parametros.cpp:2:10: fatal error: meta: No such file or directory\ncompilation terminated.\n"
+    },
+    {
+      "id": "privados",
+      "orden": "g++ -std=c++26 -fno-diagnostics-show-caret -fsyntax-only privados.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "privados.cpp:2:10: fatal error: meta: No such file or directory\ncompilation terminated.\n"
+    },
+    {
+      "id": "repetir",
+      "orden": "g++ -std=c++26 -fno-diagnostics-show-caret -fsyntax-only repetir.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "repetir.cpp:3:10: fatal error: meta: No such file or directory\ncompilation terminated.\n"
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "id": "consultas-de-intervalo/buscar",
+  "titulo": "En qué sitio se llega a una cantidad",
+  "archivos": [
+    "buscar.py"
+  ],
+  "pasos": [
+    {
+      "id": "buscar",
+      "titulo": "El programa de 1993 y el de 1995",
+      "orden": "python3 buscar.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "y el de 1995, 1000"
+        }
+      },
+      "limites": {
+        "segundos": 60,
+        "memoriaMiB": 2048
+      }
+    }
+  ],
+  "determinista": true
+}

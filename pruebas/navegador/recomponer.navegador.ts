@@ -73,17 +73,12 @@ test.beforeAll(async () => {
 test.afterAll(() => servidor.cerrar());
 
 async function abrir(pagina: Page, ancho = 1440, alto = 900): Promise<void> {
-  // Cada reparto empieza poniendo a cero las hojas de más, y acaba poniendo las que hacen falta.
+  // Cada reparto acaba escribiendo en el libro cuántos pliegos tiene, aunque sean los mismos.
   await pagina.addInitScript(() => {
     globalThis.repartos = 0;
     new MutationObserver((cambios) => {
-      globalThis.repartos += cambios.filter(({ oldValue }) => /--pliegos: ?0;/u.test(oldValue ?? '')).length;
-    }).observe(document, {
-      subtree: true,
-      attributes: true,
-      attributeFilter: ['style'],
-      attributeOldValue: true,
-    });
+      globalThis.repartos += cambios.length;
+    }).observe(document, { subtree: true, attributes: true, attributeFilter: ['data-pliegos'] });
   });
   await pagina.emulateMedia({ reducedMotion: 'reduce' });
   await pagina.setViewportSize({ width: ancho, height: alto });

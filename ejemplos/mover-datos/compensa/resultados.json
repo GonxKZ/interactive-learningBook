@@ -1,0 +1,37 @@
+{
+  "id": "mover-datos/compensa",
+  "huella": "34f72f56dd916f5b6c47819000be145a040a0d3cc28cd7ce0b77cccadda449f7",
+  "huellas": {
+    "manifiesto": "7905230c0f22ed16d3c6cbe265cf6b756f5e5a80c650b8aaabdce31348f7cffb",
+    "archivos": [
+      {
+        "nombre": "compensa.cu",
+        "huella": "b6a63896d7cfb5454093bbaf4cb025047f55c05b16cf03639a0c6714073745fe"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T15:49:54.584Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 47.54
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "nvcc -arch=sm_89 -O3 -std=c++20 -Xcompiler -march=native compensa.cu -o compensa && ./compensa",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "operaciones por byte   un núcleo   llevar, calcular y traer\n                 0.5       15 ms                      22 ms\n                 2.0       18 ms                      22 ms\n                 8.0       52 ms                      22 ms\n                32.0      172 ms                      25 ms\n               128.0      682 ms                      25 ms\n",
+      "errores": ""
+    }
+  ]
+}

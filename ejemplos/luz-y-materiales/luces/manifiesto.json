@@ -1,0 +1,21 @@
+{
+  "id": "luz-y-materiales/luces",
+  "titulo": "Repartir 512 luces por la pantalla",
+  "archivos": [
+    "repartir.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Por mosaicos y por clústeres",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror repartir.cpp -o repartir && ./repartir",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "las que llegan de verdad"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

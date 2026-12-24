@@ -1,0 +1,25 @@
+{
+  "id": "patrones-paralelos/frenos",
+  "titulo": "Lo que pide cada cálculo",
+  "archivos": [
+    "frenos.cpp",
+    "contar.sh"
+  ],
+  "pasos": [
+    {
+      "id": "contar",
+      "titulo": "Instrucciones y líneas de caché, cada mil pasos",
+      "orden": "bash contar.sh",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "enlaces"
+        }
+      },
+      "limites": {
+        "segundos": 900
+      }
+    }
+  ],
+  "determinista": true
+}

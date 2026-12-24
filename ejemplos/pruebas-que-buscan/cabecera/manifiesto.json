@@ -1,0 +1,80 @@
+{
+  "id": "pruebas-que-buscan/cabecera",
+  "titulo": "Leer una cabecera de L",
+  "archivos": [
+    "cabecera.h",
+    "cabecera.c",
+    "pregunta.c",
+    "objetivo.c",
+    "a-ciegas.c"
+  ],
+  "pasos": [
+    {
+      "id": "pregunta",
+      "titulo": "Cinco cabeceras",
+      "orden": "clang -std=c23 -g cabecera.c pregunta.c -o pregunta && ./pregunta 'fn(a)' 'fn(a, b)' 'fn(a, b )' 'fn' 'fn()' 'fn(,)'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "fn()       0"
+        }
+      }
+    },
+    {
+      "id": "a-ciegas",
+      "titulo": "Cien millones de textos al azar",
+      "orden": "clang -std=c23 -O2 a-ciegas.c -o a-ciegas && ./a-ciegas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "empiezan por fn() 0"
+        }
+      }
+    },
+    {
+      "id": "busca",
+      "titulo": "libFuzzer, con ASan",
+      "orden": "clang -std=c23 -g -O1 -fsanitize=fuzzer,address cabecera.c objetivo.c -o busca\nmkdir corpus; ./busca -seed=1 -max_len=16 corpus 2> dice\ngrep '^#' dice | tail -n 1 | sed 's/ *exec.*//'; grep -E '^READ|parametros .*c:30' dice | sed 's# /.*/# #'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "parametros"
+        }
+      }
+    },
+    {
+      "id": "corpus",
+      "titulo": "Lo que se ha guardado",
+      "orden": "for f in corpus/*; do od -An -c $f; done; echo \"y el que falla:\"; od -An -c crash-*",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "f   n   (   )"
+        }
+      }
+    },
+    {
+      "id": "repite",
+      "titulo": "El fallo, otra vez",
+      "orden": "./busca crash-* 2>&1 | grep -E '^Running|^SUMMARY' | sed 's#[^ ]*/##; s/crash-.*/crash-…/'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "heap-buffer-overflow"
+        }
+      }
+    },
+    {
+      "id": "sin-asan",
+      "titulo": "Dos millones de intentos sin ASan",
+      "orden": "clang -std=c23 -g -O1 -fsanitize=fuzzer cabecera.c objetivo.c -o sin-asan\n./sin-asan -seed=1 -max_len=16 -runs=2000000 2>&1 | grep -o 'Done [0-9]* runs'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Done 2000000 runs"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -74,7 +74,7 @@ const trozoDe = (byte: number): string =>
 
 /** La memoria: una losa por trozo, con el número del primer byte y el del último en el borde que asoma por delante. */
 const MEMORIA: readonly Solido[] = [
-  caja('losa', 'bytes', [0, 0, 0.7], [16 * PASO + 0.5, SUELO / 2, FONDO + 2.6], 'carton', { tono: -0.5 }),
+  caja('losa', 'bytes', [0, 0, 0.7], [16 * PASO + 0.1, SUELO / 2, FONDO + 2.6], 'carton', { tono: -0.5 }),
   ...TROZOS.map(({ id, de, a }) =>
     caja(
       `losa-${id}`,
@@ -99,7 +99,7 @@ const GRADAS: readonly Solido[] = GUARDADOS.flatMap(({ cual, escrito, alternativ
   const [, alto, z] = grada(turno);
   const aparte: V3 = [0, 0, -3.4];
   return [
-    caja(`grada-${cual}`, `guarda/${cual}`, [0, 0, z], [16 * PASO + 0.5, alto, 2.9], 'carton', {
+    caja(`grada-${cual}`, `guarda/${cual}`, [0, 0, z], [16 * PASO + 0.1, alto, 2.9], 'carton', {
       tono: -0.2 + turno * 0.12,
       // Lo que lleva cada ficha está también escrito debajo, para que se pueda leer cuando la ficha ya ha bajado.
       impresos: [

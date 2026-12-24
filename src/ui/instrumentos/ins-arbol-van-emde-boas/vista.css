@@ -317,8 +317,30 @@
       margin-inline-end: 0;
     }
 
-    .veb :is(.veb-grupo, .veb-resumen > span) {
+    .veb .veb-grupo {
       padding-inline: 2px;
+    }
+
+    /* «algo», en negrita, ocupa casi toda la columna. La raya de dentro del resumen mide dos píxeles. */
+    .veb .veb-resumen > span {
+      margin-inline: 2px;
+      padding-inline: 0;
+    }
+
+    /* Un grupo tiene hasta dos paradas y no caben en su renglón. Todos guardan sitio para el segundo. */
+    .veb .veb-nombre {
+      flex-wrap: wrap;
+      align-content: start;
+      gap: 0.125rem;
+      min-block-size: 2rem;
+    }
+
+    .veb .veb-nombre > .veb-paradas {
+      display: contents;
+    }
+
+    .veb .veb-nombre i {
+      margin-inline-start: auto;
     }
   }
 }

@@ -1,0 +1,299 @@
+/*
+ * De arriba abajo: los totales, lo que sale al juntarlos, la suma exacta y la diferencia entre los dos, que es la curva.
+ * La curva descansa sobre la lista: lo gastado de una y lo dibujado de la otra acaban siempre en el mismo sitio.
+ */
+@layer componentes {
+  .mismas {
+    --canal: 2.75rem;
+    --parte: clamp(0, var(--paso) - var(--este-paso) + 1, 1);
+    --va: calc(var(--gastada-antes) + (var(--gastada) - var(--gastada-antes)) * var(--parte));
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    /* Los renglones miden lo que su texto, y las dos láminas se reparten el resto. */
+    grid-template-rows: minmax(6.5rem, 11fr) max-content max-content minmax(5.5rem, 10fr) max-content;
+    gap: var(--e1);
+    box-sizing: border-box;
+    block-size: min(28rem, var(--alto-de-dibujo) + 2 * var(--contorno));
+    font-size: var(--cuerpo-rotulo);
+    line-height: 1rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .mismas p {
+    margin: 0;
+  }
+
+  .mismas i {
+    font-style: normal;
+  }
+
+  .mismas :is(b, strong) {
+    font-weight: var(--peso-fuerte);
+  }
+
+  .mismas-titulo {
+    display: flex;
+    white-space: nowrap;
+  }
+
+  .mismas-titulo > strong {
+    margin-inline-start: var(--e2);
+  }
+
+  /* Lo que quiere decir «salto», donde cabe. Donde no, está al tocar los totales. */
+  .mismas-titulo > small {
+    display: none;
+    margin-inline-start: auto;
+    color: var(--tinta-secundaria);
+    font-size: 0.6875rem;
+  }
+
+  .mismas-titulo code {
+    font-family: var(--letra-codigo);
+    font-size: 0.625rem;
+  }
+
+  @container vista (inline-size >= 25rem) {
+    .mismas-titulo > small {
+      display: inline;
+    }
+  }
+
+  /* — Los totales ————————————————————————————————————————————————————————— */
+
+  .mismas-totales,
+  .mismas-error {
+    display: grid;
+    grid-template: 1.25rem minmax(0, 1fr) / minmax(0, 1fr);
+  }
+
+  .mismas-titulo > i {
+    flex: none;
+    inline-size: var(--canal);
+    color: var(--tinta-secundaria);
+  }
+
+  .mismas-plano {
+    --suelo: 1.125rem;
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(var(--cuantas), minmax(0, 2.75rem));
+    padding-inline-start: var(--canal);
+  }
+
+  /* Cada escalón es una franja con su salto escrito a la izquierda. Más arriba, más hondo el color. */
+  .mismas-escalon {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: calc(var(--suelo) + (100% - var(--suelo)) * var(--bajo));
+    display: grid;
+    align-items: center;
+    box-sizing: border-box;
+    block-size: calc((100% - var(--suelo)) * (var(--alto) - var(--bajo)));
+    border-block-start: var(--trazo) solid var(--linea);
+    color: var(--tinta-secundaria);
+    font-size: 0.6875rem;
+    line-height: 0.75rem;
+    pointer-events: none;
+  }
+
+  .mismas-escalon:nth-child(3) {
+    border-block-end: var(--trazo) solid var(--linea);
+  }
+
+  /* En un teléfono, el escalón de abajo es más bajo que su número. */
+  .mismas-escalon > i {
+    z-index: 1;
+    justify-self: start;
+    padding-inline-end: 2px;
+    background: var(--papel-elevado);
+  }
+
+  .mismas-columna {
+    --sube: calc(var(--antes) + (var(--ahora) - var(--antes)) * var(--parte));
+    position: relative;
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) var(--suelo);
+    text-align: center;
+  }
+
+  /* El color va con la altura y no con la columna, así que la columna es una ventana que se abre desde abajo. */
+  .mismas-columna > i {
+    margin-inline: 1px;
+    background: linear-gradient(
+      to top,
+      color-mix(in oklab, var(--acento) 22%, var(--papel-elevado)) 0 calc(var(--escalon-3) * 100%),
+      color-mix(in oklab, var(--acento) 38%, var(--papel-elevado)) 0 calc(var(--escalon-2) * 100%),
+      color-mix(in oklab, var(--acento) 62%, var(--papel-elevado)) 0 calc(var(--escalon-1) * 100%),
+      var(--acento) 0
+    );
+    clip-path: inset(calc(100% - var(--sube) * 100%) 0 0);
+    print-color-adjust: exact;
+  }
+
+  .mismas-columna::before {
+    content: '';
+    position: absolute;
+    inset-inline: 1px;
+    inset-block-end: calc(var(--suelo) + (100% - var(--suelo)) * var(--sube));
+    border-block-end: var(--trazo-firme) solid var(--tinta);
+    /* Una columna vacía no tiene tapa. */
+    opacity: min(1, var(--sube) * 500);
+  }
+
+  .mismas-columna > span {
+    border-block-start: var(--trazo) solid var(--linea-firme);
+    color: var(--tinta-secundaria);
+    font-size: 0.6875rem;
+    line-height: var(--suelo);
+  }
+
+  /* — Lo que sale ————————————————————————————————————————————————————————— */
+
+  .mismas-dato {
+    display: flex;
+    align-items: center;
+    gap: var(--e2);
+    min-block-size: 1.5rem;
+    border-block-start: var(--trazo) solid var(--linea);
+    white-space: nowrap;
+  }
+
+  .mismas-dato > span {
+    color: var(--tinta-secundaria);
+  }
+
+  .mismas-dato > code {
+    margin-inline-start: auto;
+    font-family: var(--letra-codigo);
+    font-size: inherit;
+  }
+
+  /* — El error ———————————————————————————————————————————————————————————— */
+
+  .mismas-error {
+    border-block-start: var(--trazo) solid var(--linea);
+    padding-block-start: var(--e1);
+  }
+
+  .mismas-curva {
+    position: relative;
+    /* A la derecha, el sitio de media punta. */
+    margin-inline: var(--canal) 0.25rem;
+  }
+
+  .mismas-raya {
+    position: absolute;
+    inset-inline: calc(-1 * var(--canal)) 0;
+    inset-block-end: calc(var(--alto) * 100%);
+    display: grid;
+    color: var(--tinta-secundaria);
+    font-size: 0.6875rem;
+    line-height: 0.75rem;
+    pointer-events: none;
+    translate: 0 50%;
+  }
+
+  .mismas-raya::after {
+    content: '';
+    position: absolute;
+    inset: 50% 0 auto var(--canal);
+    border-block-start: var(--trazo) solid var(--linea);
+  }
+
+  .mismas-raya[data-cero]::after {
+    border-color: var(--linea-firme);
+  }
+
+  /* La curva está entera hasta donde se ha llegado, y se descubre a la vez que se gasta la lista. */
+  .mismas-curva > svg {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    overflow: visible;
+    clip-path: inset(-0.25rem calc(100% - var(--va) * 100%) -0.25rem -0.25rem);
+  }
+
+  .mismas-relleno {
+    fill: var(--acento-suave);
+  }
+
+  .mismas-linea {
+    fill: none;
+    stroke: var(--acento);
+    stroke-width: 2;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .mismas-punta {
+    position: absolute;
+    inset-inline-start: calc(var(--va) * 100%);
+    inset-block-end: calc((var(--antes) + (var(--ahora) - var(--antes)) * var(--parte)) * 100%);
+    inline-size: 0.5rem;
+    block-size: 0.5rem;
+    border-radius: 50%;
+    background: var(--acento);
+    box-shadow: 0 0 0 2px var(--papel-elevado);
+    translate: -50% 50%;
+    print-color-adjust: exact;
+  }
+
+  /* — La lista ———————————————————————————————————————————————————————————— */
+
+  .mismas-lista {
+    min-block-size: 1.5rem;
+    margin-inline: var(--canal) 0.25rem;
+  }
+
+  .mismas-lista > i {
+    display: block;
+    block-size: 0.5rem;
+    border: var(--trazo) solid var(--linea-firme);
+    background: linear-gradient(
+      90deg,
+      var(--tinta-secundaria) calc(var(--va) * 100%),
+      var(--papel-hundido) 0
+    );
+    print-color-adjust: exact;
+  }
+
+  .mismas-lista > p {
+    display: flex;
+    justify-content: space-between;
+    white-space: nowrap;
+  }
+
+  .mismas-lista span {
+    color: var(--tinta-secundaria);
+  }
+
+  /* Con la letra al doble no cabe todo a la vez: se desliza el dibujo entero. */
+  @container vista (inline-size < 13rem) {
+    .mismas {
+      --canal: 2rem;
+      grid-template-rows: 9rem max-content max-content 8rem max-content;
+    }
+
+    .mismas-titulo > b,
+    .mismas-dato,
+    .mismas-lista > p {
+      flex-wrap: wrap;
+      white-space: normal;
+    }
+
+    .mismas-totales,
+    .mismas-error {
+      grid-template-rows: auto minmax(0, 1fr);
+    }
+  }
+
+  @media (forced-colors: active) {
+    .mismas-columna > i,
+    .mismas-lista > i,
+    .mismas-punta {
+      forced-color-adjust: none;
+    }
+  }
+}

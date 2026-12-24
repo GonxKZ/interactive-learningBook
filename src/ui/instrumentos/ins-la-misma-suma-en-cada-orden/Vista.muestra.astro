@@ -1,0 +1,12 @@
+---
+/** Las escenas de la misma suma en cada orden, cada una como sale en el capítulo. */
+import { mesaDeLaMismaSuma } from '#dominio/instrumentos/ins-la-misma-suma-en-cada-orden/instrumento.ts';
+import Mesa from '../../laboratorio/Mesa.astro';
+---
+
+<section aria-labelledby="muestra-ins-la-misma-suma-en-cada-orden">
+  <h2 id="muestra-ins-la-misma-suma-en-cada-orden">La misma suma, en cada orden</h2>
+  {mesaDeLaMismaSuma.escenarios.map(({ id }) => (
+    <Mesa mesa={mesaDeLaMismaSuma.ficha.id} escena={id} />
+  ))}
+</section>

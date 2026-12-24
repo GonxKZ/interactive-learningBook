@@ -6,7 +6,8 @@ import { cotaDe, errorDe, hayAlgoEn, resultadoDe, sumasDelMasHondo } from './lec
 import type { Estado, Manera } from './lectura.ts';
 
 const conUnDecimal = escritor({ maximumFractionDigits: 1 });
-const conTodo = escritor({ maximumFractionDigits: 8 });
+/** Con todas sus cifras: los números de la lista son múltiplos de 2^-24. */
+export const sinRedondear = escritor({ maximumFractionDigits: 8 });
 
 export const numero = (valor: number): string => conUnDecimal(valor);
 export const conSigno = (error: number): string =>
@@ -76,7 +77,8 @@ export function examinar(estado: Estado, id: string): PiezaViva | null {
         id,
         nombre: 'Los totales a medias',
         valor: seSuma(estado.manera),
-        explicacion: 'Dónde está lo que se lleva sumado. Es lo único que cambia de una manera a otra.',
+        explicacion:
+          'Dónde está lo que se lleva sumado. Es lo único que cambia de una manera a otra. El salto es lo que hay de un `float` al siguiente a esa altura.',
         partes: estado.totales.map((_, cual) => `total-${String(cual)}`),
       };
     case 'resultado':
@@ -93,7 +95,7 @@ export function examinar(estado: Estado, id: string): PiezaViva | null {
         ...suelta,
         id,
         nombre: 'La suma exacta',
-        valor: conTodo(estado.exacta),
+        valor: sinRedondear(estado.exacta),
         explicacion: 'La misma suma llevada en un `double`, donde estos números caben sin redondear.',
       };
     case 'error': {

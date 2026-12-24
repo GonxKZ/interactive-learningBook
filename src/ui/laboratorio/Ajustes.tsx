@@ -102,7 +102,7 @@ function Numero<Configuracion>({
       </label>
       <output htmlFor={id}>
         <span className="banco-ajuste__molde" data-molde={masLargo} aria-hidden="true" />
-        {escrito}
+        <span>{escrito}</span>
       </output>
       <input
         id={id}

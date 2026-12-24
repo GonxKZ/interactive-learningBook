@@ -306,15 +306,18 @@
     flex: 1 1 min-content;
   }
 
+  /* El valor va encima del más largo, que no se ve: así ocupa siempre lo mismo, también si se parte en dos renglones. */
   .banco-ajuste--numero > output {
+    display: grid;
     margin-inline-start: auto;
     text-align: end;
   }
 
-  /* No se ve ni tiene alto: solo da el ancho del valor más largo. */
+  .banco-ajuste--numero > output > * {
+    grid-area: 1 / 1;
+  }
+
   .banco-ajuste__molde {
-    display: block;
-    block-size: 0;
     visibility: hidden;
   }
 

@@ -44,7 +44,7 @@ const lamina: Lamina = {
       categoria: 'implementacion',
       queEs: 'Cada partícula en su propio trozo de memoria, y un array de punteros.',
       porQue: 'Es lo que sale al guardar objetos sueltos.',
-      detalle: ['Con mil partículas casi empata con P1. Con un millón tarda la cuarta parte más.'],
+      detalle: ['Con mil partículas tarda un poco más que P1. Con un millón, un tercio más.'],
     },
     {
       id: 'p2',
@@ -139,7 +139,7 @@ const lamina: Lamina = {
       queEs: 'Calcula el empujón una vez y se lo suma a una y se lo resta a la otra.',
       porQue: 'Se ahorra la mitad de las cuentas.',
       detalle: [
-        'Tarda algo más de la mitad que P1, y mucho más que P6. Con varios hilos, dos podrían escribir en la misma partícula.',
+        'Tarda más o menos la mitad que P1, y mucho más que P6. Con varios hilos, dos podrían escribir en la misma partícula.',
       ],
     },
     {

@@ -78,7 +78,7 @@ El programa con rejilla es P1. Con 4096 partículas hace 141 212 comparaciones
 
 <Salida ejemplo="particulas-en-cpu/tiempos" paso="todos-contra-todos" />
 
-Cuando el número de partículas se dobla, el trabajo de cada una casi se dobla en P0. En P1 deja de crecer, porque sus vecinas siguen siendo las mismas. Que al principio suba un poco es cosa de los saltos, y se explica al llegar a P4.
+Cuando el número de partículas se dobla, el trabajo de cada una casi se dobla en P0. En P1 sube unos dos tercios y a partir de 2048 se queda quieto, porque sus vecinas siguen siendo las mismas. Lo que sube al principio es casi todo cosa de los saltos, y se explica al llegar a P4.
 
 ## La huella de una caja
 
@@ -136,7 +136,7 @@ Al pasar de la fuerza a la velocidad hay unos redondeos más, y se añaden igual
 
 <Salida ejemplo="particulas-en-cpu/bits" paso="cota" />
 
-Casi la mitad de las velocidades son distintas, y ninguna se pasa de lo que le toca. La que más se acerca no llega a la mitad. Si P1 se dejara una vecina, la diferencia sería el empujón entero, muchísimo mayor que una cota de una millonésima.
+Casi la mitad de las velocidades son distintas, y ninguna se pasa de lo que le toca. La que más se acerca no llega a la mitad. Si P1 se dejara una vecina, la diferencia sería el empujón entero, muchísimo mayor que una cota de unas millonésimas.
 
 La comparación vale para un paso. Con más, cada versión parte de una caja que ya no es la misma.
 
@@ -148,12 +148,12 @@ La comparación vale para un paso. Con más, cada versión parte de una caja que
 
 <Salida ejemplo="particulas-en-cpu/bits" paso="muchos-pasos" />
 
-El lado de la caja mide 16. En el paso 400, la mitad de las partículas se han apartado más de una celda, y en el 1000, más de cinco. La energía media sale casi igual en las dos, y ninguna se ha salido.
+El lado de la caja mide 16. En el paso 400, la mitad de las partículas se han apartado más de una celda, y en el 1000, más de cinco. La energía del movimiento sale casi igual en las dos, y ninguna partícula se ha salido. Crece porque al principio hay algunas casi encima de otras, que salen disparadas, y porque van cayendo.
 
   </Respuesta>
 </Predice>
 
-Cada choque aumenta la diferencia que traían dos partículas, y el siguiente la vuelve a aumentar. En una simulación larga no se puede pedir que dos versiones con distinto redondeo dejen cada partícula en el mismo sitio, y ninguna de las dos es la buena. Lo que se compara es lo que las dos tienen que cumplir. No se pierde ninguna partícula, ninguna se sale de la caja y la energía media es parecida.
+Cada choque aumenta la diferencia que traían dos partículas, y el siguiente la vuelve a aumentar. En una simulación larga no se puede pedir que dos versiones con distinto redondeo dejen cada partícula en el mismo sitio, y ninguna de las dos es la buena. Lo que se compara es lo que las dos tienen que cumplir. No se pierde ninguna partícula, ninguna se sale de la caja y la energía es parecida.
 
 Desde P1 en adelante no hace falta nada de esto, porque todas suman en el orden de P1.
 
@@ -175,7 +175,7 @@ En P1′, el array guarda punteros, y cada partícula está en su propio trozo d
 
 <Salida ejemplo="particulas-en-cpu/tiempos" paso="memoria" />
 
-Con mil partículas, P1′ tarda casi lo mismo que P1, porque todo cabe en la caché y un puntero más se nota poco. A partir de 16 384 se va quedando atrás, y con un millón tarda la cuarta parte más. A 80 bytes cada una, contando lo que `malloc` se guarda, esas 16 384 son 1,3 MB, y la caché de segundo nivel es de 1 MB.
+Con mil partículas, P1′ tarda un poco más que P1. Todo cabe en la caché, y allí un puntero más se nota poco. A partir de 16 384 se va quedando atrás, y con un millón tarda un tercio más. A 80 bytes cada una, contando lo que `malloc` se guarda, esas 16 384 son 1,3 MB, y la caché de segundo nivel es de 1 MB.
 
   </Respuesta>
 </Predice>
@@ -190,7 +190,11 @@ Con P2 no se gana nada y con P3, muy poco. En P2 se mueve la tercera parte de lo
 
 Si no es la memoria, ¿en qué se van ochocientos ciclos? De las 35 vecinas que se miran, unas doce están cerca, y como no hay manera de adivinar cuáles, el `if (r2 < 1.0f)` es un salto que el procesador falla muchas veces.
 
-Con una caja pequeña falla menos. De un paso al siguiente casi todas siguen teniendo cerca a las mismas, y con 256 partículas el procesador se aprende buena parte de las comparaciones. Por eso P1 empezaba en unos quinientos ciclos en la primera tabla. Con 4096 ya son demasiadas.
+Con una caja pequeña falla menos. De un paso al siguiente casi todas siguen teniendo cerca a las mismas, y con 256 partículas el procesador se aprende buena parte de las comparaciones. Se ve si se llevan varias cajas a la vez y cada una da un paso cuando le toca.
+
+<Salida ejemplo="particulas-en-cpu/tiempos" paso="por-turnos" />
+
+Cada caja hace lo mismo que cuando estaba sola. Con 64 son tantas comparaciones que ya no se aprende ninguna, y se tarda casi como con una de 4096. Por eso P1 empezaba en unos quinientos ciclos en la primera tabla. Lo que falta es del borde. En una caja pequeña hay más celdas pegadas a la pared, y ahí se miran menos vecinas.
 
 P4 no pregunta. Hace la cuenta con todas y multiplica por uno o por cero lo que haya salido.
 
@@ -262,7 +266,11 @@ Ahora gana P5, y no por poco. Para hacer lo mismo le basta con algo más de la m
 
 <Salida ejemplo="particulas-en-cpu/instrucciones" paso="cuenta" />
 
-A solas eso no se ve. P4 falla menos saltos y el procesador le saca más de cuatro instrucciones por ciclo, mientras que con P5 pasa muchos ratos parado. Cuando hay otro programa en el núcleo, esos ratos los aprovecha el vecino, y pierde menos el que menos necesita. Quien compare versiones en un ordenador en el que se está haciendo otra cosa mide una mezcla de las dos tablas, y le puede salir cualquiera de las dos respuestas.
+A solas eso no se ve, porque P4 falla menos saltos. Los hemos contado con el simulador de antes. No conoce AVX-512, así que esta P5 está compilada para AVX2.
+
+<Salida ejemplo="particulas-en-cpu/instrucciones" paso="saltos" />
+
+Con mil partículas, el procesador le saca a P4 más de cuatro instrucciones por ciclo, mientras que con P5 pasa muchos ratos parado. Cuando hay otro programa en el núcleo, esos ratos los aprovecha el vecino, y pierde menos el que menos necesita. Quien compare versiones en un ordenador en el que se está haciendo otra cosa mide una mezcla de las dos tablas, y le puede salir cualquiera de las dos respuestas.
 
 ## Dieciséis carriles y cuatro partículas
 
@@ -295,11 +303,11 @@ Esta es una celda con tres partículas, y sus vecinas pasan de una en una.
 
 <Instrumento id="ins-particulas-versiones" escena="dieciseis-carriles" />
 
-En cada registro va una celda, unas cuatro partículas, así que lo más que se podía ganar era cuatro veces. Se queda en unas tres.
+En cada registro va una celda, unas cuatro partículas, así que lo más que se podía ganar era cuatro veces. Se queda en algo más de tres.
 
 <Salida ejemplo="particulas-en-cpu/tiempos" paso="carriles" />
 
-`p6-portable` son las mismas cuentas con `std::experimental::simd`, sin ninguna intrínseca. Tarda un poco más, y vale para cualquier ancho y cualquier procesador para el que haya compilador.
+`p6-portable` son las mismas cuentas con `std::experimental::simd`, sin ninguna intrínseca. Tarda la cuarta parte más. Con cada vecina vuelve a comprobar qué carriles están ocupados, y al final mueve las partículas de una en una. En cambio, vale para cualquier ancho y para cualquier procesador para el que haya compilador.
 
 ## Un registro por campo, en bloques
 
@@ -399,7 +407,7 @@ Las partículas se recorren en orden. Cuando le llega el turno a una, las que va
 
 <Salida ejemplo="particulas-en-cpu/tiempos" paso="tercera-ley" />
 
-Tarda algo más de la mitad que P1, que es lo que cabía esperar. P6, que calcula cada pareja dos veces, tarda entre la tercera y la cuarta parte que P10.
+Tarda más o menos la mitad que P1, que es lo que cabía esperar. P6, que calcula cada pareja dos veces, tarda entre la tercera y la cuarta parte que P10.
 
 Con los hilos se complica más. En P8 cada hilo escribe solo en sus partículas. En P10, el que lleva una celda escribe también en las de al lado, que pueden ser de otro hilo. Si los dos suman a la vez en el mismo número, se pierde un empujón. Se puede arreglar con operaciones atómicas o repartiendo las celdas para que dos vecinas no coincidan nunca en el tiempo. Con lo primero, el orden de las sumas depende de quién llegue antes y los bits cambian de una vez a otra. Con lo segundo hay un orden fijo, pero es otro, y todas las demás versiones tendrían que copiarlo.
 
@@ -427,7 +435,7 @@ Estas son las líneas de cada versión, sin contar comentarios ni lo que compart
 
 <Lamina id="lam-diez-versiones" recorrido="de-una-en-una" />
 
-P6 no es mucho más larga que P1, y es la que menos ciclos gasta en un hilo. Lo que cuesta de P6 no se ve en las líneas, porque solo funciona con AVX-512, y si mañana la fuerza cambia, quien la cambie tiene que saber escribir intrínsecas. `p6-portable` es la más corta de todas, tarda menos de un 10 % más que P6 y se compila para cualquier cosa. Para un programa que se vaya a repartir es la que yo elegiría, con los hilos de P8 encima.
+P6 no es mucho más larga que P1, y es la que menos ciclos gasta en un hilo. Lo que cuesta de P6 no se ve en las líneas, porque solo funciona con AVX-512, y si mañana la fuerza cambia, quien la cambie tiene que saber escribir intrínsecas. `p6-portable` es la más corta de todas, tarda la cuarta parte más que P6 y se compila para cualquier cosa. Para un programa que se vaya a repartir es la que yo elegiría, con los hilos de P8 encima.
 
 P2, P5 y P7 no se las quedaría nadie en este programa. Eso no quiere decir que sobren en otro. Con celdas de cuarenta partículas, P5 y P7 cambiarían de sitio en la tabla. Con una partícula de 200 bytes, P2 también. Lo que decide es cuántas hay en cada celda y qué se usa de cada una, y eso no lo dice el nombre de la técnica.
 
@@ -497,7 +505,7 @@ La tira de la memoria enseña dónde está la celda y qué trozo hay en el regis
 
 <Solucion>
 
-1. En la 4, la del centro, que tiene diez partículas. Algunas vecinas están cerca de todas, y entonces suman diez. Aun así, seis carriles van vacíos en todas las vueltas.
+1. En la 4, la del centro, que tiene diez partículas. Suman las diez cuando pasa la vecina 3, que está cerca de todas, y es la única vez. En las demás vueltas suman nueve o menos, y siempre van seis carriles vacíos.
 2. La 7. Tiene siete partículas, cuatro al final de un bloque y tres al principio del siguiente. P6 da 27 vueltas y P7 da 54.
 3. Da 21 vueltas con todos los carriles apagados. Empieza en el principio del bloque y sigue mientras no llegue al final de la celda, sin mirar si en ella hay alguien. Con cuatro partículas por celda hay pocas vacías, y no se nota. Si la mitad lo estuvieran, convendría preguntarlo antes.
 

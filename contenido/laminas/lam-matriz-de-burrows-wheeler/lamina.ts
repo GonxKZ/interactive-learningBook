@@ -44,7 +44,8 @@ const lamina: Lamina = {
       padre: null,
       nombre: 'La primera columna, F',
       categoria: 'implementacion',
-      queEs: '$, a, a, a, p, t, t. Las letras del texto en orden.',
+      queEs:
+        '$, a, a, a, p, t, t. Las letras del texto en orden. Está otra vez detrás de L, porque cada fila da la vuelta y a su última letra le sigue la primera.',
       porQue: 'Como está ordenada, basta saber cuántas hay de cada una para saber dónde empiezan las suyas.',
     },
     {
@@ -112,7 +113,8 @@ const lamina: Lamina = {
       padre: null,
       nombre: 'De L a F',
       categoria: 'implementacion',
-      queEs: 'La primera a de L es la primera a de F, la segunda es la segunda, y así con cada letra.',
+      queEs:
+        'La primera a de L es la primera a de F, la segunda es la segunda, y así con cada letra. Por eso los hilos de una misma letra no se cruzan.',
       porQue: 'Lleva de una fila a la que empieza una letra antes en el texto.',
       termino: 'busqueda-hacia-atras',
     },
@@ -121,7 +123,8 @@ const lamina: Lamina = {
       padre: null,
       nombre: 'Las filas que quedan',
       categoria: 'ilustracion',
-      queEs: 'Las que empiezan por lo que se lleva leído del patrón. Están seguidas.',
+      queEs:
+        'Las que empiezan por lo que se lleva leído del patrón. Están seguidas, y antes de empezar son todas.',
       porQue: 'Con dos números, la primera y la que sigue a la última, se sabe cuántas son.',
     },
   ],
@@ -190,7 +193,11 @@ const lamina: Lamina = {
           pieza: 'matriz/dolar',
           texto: 'La fila 0 empieza por $. Su última letra, una a, es la última del texto.',
         },
-        { pieza: 'ultima/aes', texto: 'Es la primera a de L.' },
+        {
+          pieza: 'ultima/aes',
+          texto:
+            'Es la primera a de L. Detrás de ella la fila vuelve a empezar, y por eso a la derecha está F otra vez.',
+        },
         { pieza: 'primera/aes', texto: 'Y la primera a de F está en la fila 1. Allí se va.' },
         {
           pieza: 'ultima/tes',

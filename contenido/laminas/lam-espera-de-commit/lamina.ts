@@ -9,6 +9,17 @@ const LECTURA: Cita = { recurso: SPANNER, lugar: '§4.1.3, p. 7, y §4.1.4, p. 7
 
 const piezas: readonly Pieza[] = [
   {
+    id: 'hora',
+    padre: null,
+    nombre: 'La hora de verdad',
+    categoria: 'ilustracion',
+    queEs:
+      'Los milisegundos que han pasado desde que se confirma la transferencia. La ventana está en el de ahora.',
+    porQue: 'Ninguna de las dos máquinas la sabe. Solo saben entre qué dos valores está.',
+    sinElla: 'Con un reloj que la diera exacta bastaría con apuntarla, y no habría que esperar.',
+    cita: RELOJ,
+  },
+  {
     id: 'primera',
     padre: null,
     nombre: 'La transferencia',
@@ -48,6 +59,13 @@ const piezas: readonly Pieza[] = [
     porQue: 'Son dos veces el margen de error. Mientras tanto se está escribiendo en las copias.',
     sinElla:
       'Se contestaría en el 0, y quien preguntara enseguida en Bogotá podría recibir una marca menor que 5.',
+    casos: [
+      {
+        cuando: 'Se contesta sin esperar',
+        pasa: 'La otra máquina puede tener el reloj más atrasado y ponerle una marca menor a lo que ha ocurrido después.',
+        recorrido: 'sin-esperar',
+      },
+    ],
     termino: 'espera-de-confirmacion',
     cita: REGLAS,
   },
@@ -61,12 +79,21 @@ const piezas: readonly Pieza[] = [
     cita: REGLAS,
   },
   {
+    id: 'llamada',
+    padre: null,
+    nombre: 'La llamada',
+    categoria: 'ilustracion',
+    queEs: 'Alguien ve en Madrid que la transferencia está hecha, coge el teléfono y lo cuenta en Bogotá.',
+    porQue: 'Es lo único que une las dos transacciones, y Spanner no la ha visto.',
+    cita: REGLAS,
+  },
+  {
     id: 'segunda',
     padre: null,
     nombre: 'La retirada',
     categoria: 'ilustracion',
     queEs: 'La segunda transacción. Empieza en Bogotá en el milisegundo 9, tras ver la primera.',
-    porQue: 'Spanner no sabe que la ha visto. Nadie se lo ha dicho.',
+    porQue: 'Quien la hace sabe que la primera ha terminado. Spanner no.',
     cita: REGLAS,
   },
   {
@@ -128,10 +155,28 @@ const lamina: Lamina = {
       explicacion: 'Antes de que acabe no se contesta ni se enseñan los datos.',
     },
     {
+      tipo: 'describe',
+      desde: 'primera/intervalo',
+      hacia: 'hora',
+      explicacion: 'Dice entre qué dos valores está, y siempre acierta.',
+    },
+    {
+      tipo: 'describe',
+      desde: 'segunda/intervalo',
+      hacia: 'hora',
+      explicacion: 'Lo mismo, preguntándole a otro reloj.',
+    },
+    {
       tipo: 'precede',
       desde: 'primera/respuesta',
+      hacia: 'llamada',
+      explicacion: 'Hasta que no se contesta no hay nada que contar.',
+    },
+    {
+      tipo: 'precede',
+      desde: 'llamada',
       hacia: 'segunda/intervalo',
-      explicacion: 'Alguien ve la transferencia, llama por teléfono, y entonces empieza la retirada.',
+      explicacion: 'Al colgar empieza la retirada.',
     },
     {
       tipo: 'alimenta',
@@ -173,8 +218,37 @@ const lamina: Lamina = {
         { pieza: 'primera/marca', texto: 'Se queda con la más tardía, el 5.' },
         { pieza: 'primera/espera', texto: 'Espera hasta estar segura de que el 5 ha pasado.' },
         { pieza: 'primera/respuesta', texto: 'En el 8 contesta. Ya puede saberlo cualquiera.' },
-        { pieza: 'segunda/intervalo', texto: 'En el 9 empieza otra en Bogotá, con su reloj.' },
+        { pieza: 'llamada', texto: 'Quien lo ve llama a Bogotá. Las dos máquinas no se enteran.' },
+        {
+          pieza: 'segunda/intervalo',
+          texto: 'En el 9 empieza allí otra, y se le pregunta la hora a otro reloj.',
+        },
         { pieza: 'segunda/marca', texto: 'Su marca es 14. No podía salir menor que 9.' },
+      ],
+    },
+    {
+      id: 'sin-esperar',
+      titulo: 'Si Madrid no esperara',
+      pasos: [
+        {
+          pieza: 'primera/marca',
+          texto: 'Contesta en el 0, y su marca es del 5, que aún no ha llegado.',
+        },
+        {
+          pieza: 'segunda/intervalo',
+          texto:
+            'En el 1 empieza la otra. Ahora el reloj de Bogotá va uno atrasado, y dice que entre −4 y 4.',
+        },
+        { pieza: 'segunda/marca', texto: 'Su marca es 4. Ha ocurrido después y queda delante.' },
+      ],
+    },
+    {
+      id: 'leer',
+      titulo: 'Leer lo que había a la hora 10',
+      pasos: [
+        { pieza: 'lectura', texto: 'Alguien pide las dos cuentas tal como estaban a la hora 10.' },
+        { pieza: 'primera/marca', texto: 'El 5 cae antes. La transferencia se ve.' },
+        { pieza: 'segunda/marca', texto: 'El 14 cae después. La retirada no se ve, aunque ya esté hecha.' },
       ],
     },
   ],

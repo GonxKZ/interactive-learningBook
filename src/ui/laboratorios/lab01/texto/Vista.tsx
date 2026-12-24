@@ -317,13 +317,15 @@ function Lector({ estado, pieza }: Parte) {
 function Medidas({ estado, pieza }: Parte) {
   const { bytes, unidades, puntos, letras } = medir(estado.texto);
   const cuatro: readonly (readonly [string, number, string])[] = [
-    ['bytes', bytes, 'bytes'],
+    ['bytes', bytes, bytes === 1 ? 'byte UTF-8' : 'bytes UTF-8'],
     ['unidades', unidades, 'de 16 bits'],
-    ['puntos', puntos, 'puntos'],
-    ['letras', letras, 'letras'],
+    ['puntos', puntos, puntos === 1 ? 'punto' : 'puntos'],
+    ['letras', letras, letras === 1 ? 'letra' : 'letras'],
   ];
   return (
     <div className="texto__medidas" {...pieza('medidas')}>
+      {/* Lo que se mide es el texto, aunque los sobres sean de otra cosa. */}
+      <span className="texto__nombre">t</span>
       {cuatro.map(([id, cuanto, rotulo]) => (
         <span key={id} className="texto__medida" {...pieza(`medidas/${id}`)}>
           <b>{cuanto}</b>

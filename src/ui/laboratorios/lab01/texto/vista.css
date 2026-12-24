@@ -3,6 +3,40 @@
  * quedan con el sitio que sobra y, si no caben todos, se corren hasta el que toca. Todo lo que se toca mide al menos
  * 1.5rem por cada lado.
  */
+
+/* Lo que se desvanece de cada borde de una zona que se desliza, mientras quede algo por ese lado. */
+@property --texto-antes {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --texto-despues {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+@keyframes texto-lo-que-queda {
+  from {
+    --texto-antes: 0px;
+    --texto-despues: 1.25rem;
+  }
+
+  10% {
+    --texto-antes: 1.25rem;
+  }
+
+  90% {
+    --texto-despues: 1.25rem;
+  }
+
+  to {
+    --texto-antes: 1.25rem;
+    --texto-despues: 0px;
+  }
+}
+
 @layer componentes {
   /* Lo que hay de alto, para saber si cabe todo. */
   .texto-sitio {
@@ -49,6 +83,30 @@
     }
   }
 
+  /* Donde la sombra no se ve, porque la tapa el papel de lo que se desliza, se desvanece el borde. */
+  @supports (animation-timeline: scroll()) {
+    .texto,
+    .texto__letras,
+    .texto__sobres,
+    .texto__trozos {
+      --desvanecido:
+        transparent, #000 var(--texto-antes), #000 calc(100% - var(--texto-despues)), transparent;
+
+      animation: texto-lo-que-queda linear both;
+      animation-timeline: scroll(self block);
+    }
+
+    .texto__letras,
+    .texto__trozos {
+      animation-timeline: scroll(self inline);
+      mask-image: linear-gradient(to right, var(--desvanecido));
+    }
+
+    .texto__sobres {
+      mask-image: linear-gradient(var(--desvanecido));
+    }
+  }
+
   /* Al imprimir, y con el contraste alto del sistema, no hay fondos: el canto grueso y la tinta hacen de relleno. */
   @media print, (forced-colors: active) {
     .texto {
@@ -62,6 +120,11 @@
 
   .texto[data-lee] {
     grid-template-rows: max-content max-content minmax(4.125rem, 1fr) max-content max-content;
+  }
+
+  .texto:not([data-lee], :has(> .texto__sitio-de-la-lupa)) {
+    /* Si no lee nadie sobra alto, y cabe entera una línea partida en dos. */
+    --alto-del-programa: round(down, min(7.5rem, var(--hay) - 11rem), 1.5rem);
   }
 
   .texto:has(> .texto__sitio-de-la-lupa) {
@@ -90,6 +153,8 @@
     margin: 0;
     padding: 0;
     overflow: hidden auto;
+    /* Al deslizarse no deja media línea a la vista. */
+    scroll-snap-type: y mandatory;
     list-style: none;
     font: 0.75rem / 1.0625rem var(--letra-codigo);
   }
@@ -102,6 +167,7 @@
     min-block-size: var(--alto-del-renglon, 1.5rem);
     padding-inline-end: 2px;
     outline-offset: -2px;
+    scroll-snap-align: start;
   }
 
   /* Los emojis traen sus colores, y no todos se leen sobre el papel. Pasados a gris oscuro, son tinta. */
@@ -114,6 +180,12 @@
     background: none;
     font: inherit;
     letter-spacing: -0.03em;
+    /* Si se parte, ocupa dos renglones justos, con el segundo metido hacia dentro. */
+    line-height: var(--alto-del-renglon, 1.5rem);
+    padding-inline-start: 2ch;
+    text-indent: -2ch;
+    /* Se parte por donde ya hay un espacio, y no por el guion de `utf-8` para que queden iguales. */
+    text-wrap: wrap;
     overflow-wrap: anywhere;
   }
 
@@ -244,9 +316,13 @@
     box-sizing: border-box;
     block-size: calc(100% + 10px);
     overflow: hidden auto;
+    /* Tampoco media fila de sobres. */
+    scroll-padding-block: var(--contorno);
+    scroll-snap-type: y mandatory;
   }
 
   .texto__sobre {
+    scroll-snap-align: start;
     position: relative;
     display: grid;
     box-sizing: border-box;
@@ -371,7 +447,34 @@
   }
 
   .texto__sobre[data-empieza]::after {
-    inset-inline-start: 2px;
+    inset-inline-start: 0;
+  }
+
+  .texto__sobre:has(+ [data-empieza])::after,
+  .texto__sobre:last-of-type::after {
+    inset-inline-end: 0;
+  }
+
+  /* En UTF-16 van de dos en dos, y una pareja no se parte entre dos renglones. */
+  .texto__sobres[data-de-dos] {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, 2.75rem 3.125rem);
+    gap: 5px 0;
+    justify-content: start;
+  }
+
+  .texto__sobres[data-de-dos] > .texto__sobre:nth-child(odd)::after {
+    inset-inline-end: 0;
+  }
+
+  .texto__sobres[data-de-dos] > .texto__sobre:nth-child(even) > .texto__hex {
+    border-inline-start: 0;
+  }
+
+  /* Una letra de cuatro bytes son dos parejas, y su raya cruza el hueco que hay entre ellas. */
+  .texto__sobres[data-de-dos]
+    > .texto__sobre:nth-child(even):not(:has(+ [data-empieza]), :last-of-type)::after {
+    inset-inline-end: -6px;
   }
 
   /* El que toca leer. Los que ya se han leído quedan abiertos. */
@@ -391,7 +494,7 @@
 
   /* — El byte elegido, para cambiarle los bits ————————————————————————————————— */
 
-  /* Por encima de los sobres, que llegan justo hasta aquí. */
+  /* También por encima de los sobres. */
   .texto__sitio-de-la-lupa {
     position: relative;
     block-size: calc(2 * max(2.75rem, 44px));
@@ -434,6 +537,8 @@
   /* — La bandeja de quien lee ————————————————————————————————————————————— */
 
   .texto__lector {
+    /* Por encima de los sobres, que llegan justo hasta aquí. */
+    position: relative;
     display: grid;
     box-sizing: border-box;
     grid-template: 'quien espera' 2rem 'bandeja trozos' 1.875rem / 6.75rem minmax(0, 1fr);
@@ -465,6 +570,7 @@
     min-block-size: 1.5rem;
     font-size: 0.75rem;
     line-height: 1rem;
+    text-wrap: balance;
   }
 
   .texto__bandeja {
@@ -534,9 +640,13 @@
 
   .texto__medidas {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: 1.125rem repeat(4, minmax(0, 1fr));
     padding-block-start: 2px;
     border-block-start: var(--trazo) dashed var(--linea-firme);
+  }
+
+  .texto__medidas > .texto__nombre {
+    padding: 0;
   }
 
   .texto__medida {
@@ -558,6 +668,8 @@
 
   .texto__medida > span {
     color: var(--tinta-secundaria);
+    /* Con «bytes» arriba y «UTF-8» debajo, y no partido por el guion. */
+    text-wrap: balance;
   }
 
   /* — Con sitio, lo que se escribe a un lado y lo que sale, al otro ———————————————————————————— */
@@ -578,6 +690,8 @@
     }
 
     .texto:has(> .texto__sitio-de-la-lupa) {
+      --alto-del-programa: 7.5rem;
+
       grid-template:
         'programa letras' max-content 'programa bytes' minmax(1.5rem, 1fr) 'lector bytes' max-content
         'medidas lupa' max-content / 12rem minmax(0, 1fr);
@@ -632,7 +746,7 @@
       }
 
       & .texto__medidas {
-        grid-template-columns: repeat(4, auto);
+        grid-template-columns: 0.875rem repeat(4, auto);
         margin-block-start: -2px;
         padding-block-start: 0;
       }
@@ -650,6 +764,15 @@
       & .texto__medida > b {
         font-size: 0.8125rem;
       }
+
+      & .texto__lector:not(.texto__lector--quieto) {
+        grid-template-rows: 1.875rem 1.75rem;
+      }
+
+      & .texto__espera {
+        line-height: 0.9375rem;
+        min-block-size: 0;
+      }
     }
 
     .texto:has(> .texto__sitio-de-la-lupa) {
@@ -661,6 +784,7 @@
   @container sitio (12rem <= inline-size < 27rem) and (block-size < 21rem) {
     .texto:has(> .texto__sitio-de-la-lupa) {
       overflow: hidden auto;
+      mask-image: linear-gradient(var(--desvanecido, #000, #000));
     }
   }
 
@@ -680,6 +804,7 @@
   @container vista (inline-size < 12rem) {
     .texto {
       overflow: var(--se-desliza, visible);
+      mask-image: linear-gradient(var(--desvanecido, #000, #000));
     }
 
     .texto:has(> .texto__sitio-de-la-lupa) {
@@ -691,11 +816,15 @@
     }
 
     .texto__medidas {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-columns: 1.125rem repeat(2, minmax(0, 1fr));
       row-gap: var(--e1);
     }
 
-    .texto__medida:nth-child(3) {
+    .texto__medidas > .texto__nombre {
+      grid-row: 1 / span 2;
+    }
+
+    .texto__medida:nth-of-type(4) {
       border-inline-start: 0;
     }
 

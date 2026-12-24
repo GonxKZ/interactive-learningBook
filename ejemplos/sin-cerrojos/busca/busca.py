@@ -48,16 +48,6 @@ def mete(m, valor):
 # endregion
 
 
-def hilo(yo, m, reloj, historia):
-    for tarea in TAREAS[yo]:
-        que, _, dato = tarea.partition(" ")
-        empieza = reloj[0]
-        dio = yield from (saca(m) if que == "saca" else mete(m, dato))
-        historia.append(Operacion(yo + 1, empieza, reloj[0], que,
-                                  dato or None, dio))
-        yield
-
-
 # region: ejecuta
 def ejecuta(orden):
     """Da los pasos en ese orden. Dice qué hilos no han acabado y lo que

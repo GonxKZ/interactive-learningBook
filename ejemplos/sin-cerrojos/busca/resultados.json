@@ -1,6 +1,6 @@
 {
   "id": "sin-cerrojos/busca",
-  "huella": "7eeb282e282fe2543673bce06ef29321b3c1ffb4d917ebe85fefbdeb054e8f3b",
+  "huella": "e892d3b56cf4711510e7c6c52cc7fbca31fa904eebb063b6c6d3c94f3cf1b442",
   "huellas": {
     "manifiesto": "b07101be06fe5d4587ad9f4099fa7e176f8a6dce0225c65a4e07f20b3c502e46",
     "archivos": [
@@ -10,11 +10,11 @@
       },
       {
         "nombre": "busca.py",
-        "huella": "704db7027ab4c4ba38e03808879ded8994b383987ae99cef6bb74fb3c4942ceb"
+        "huella": "f4651467c67e70623323423fe2cad34fbdd1d5156e08050738cc490b11f4539a"
       }
     ]
   },
-  "ejecutado": "2026-12-23T16:32:06.658Z",
+  "ejecutado": "2026-12-24T18:47:14.437Z",
   "herramientas": {
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
     "linux": "Linux 7.0.0-48-generic",

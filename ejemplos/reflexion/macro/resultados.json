@@ -1,0 +1,37 @@
+{
+  "id": "reflexion/macro",
+  "huella": "28f41a42d03e51de3c71d92caf0a21b76a8ed7df8a173013efc9b663a2465b98",
+  "huellas": {
+    "manifiesto": "6a9f670aec44f03f716e00bb8d4590843ff115b2e21244a5f49a5f146252dd43",
+    "archivos": [
+      {
+        "nombre": "estados.cpp",
+        "huella": "1debb4ae99663c9ff0a0454ee3f9c3d94c664dd9c8760c6f68072f8da8b64812"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T16:38:39.282Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "gcc",
+      "orden": "g++ -std=c++23 -Wall -Wextra estados.cpp -o estados && ./estados",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "el duende está andando\n",
+      "errores": ""
+    },
+    {
+      "id": "expandir",
+      "orden": "g++ -E -P estados.cpp | tail -n 7",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "}\nenum class Estado { quieto, agachado, andando, corriendo, saltando, };\nconstexpr std::string_view nombre(Estado estado) {\n    if (estado == Estado::quieto) return \"quieto\"; if (estado == Estado::agachado) return \"agachado\"; if (estado == Estado::andando) return \"andando\"; if (estado == Estado::corriendo) return \"corriendo\"; if (estado == Estado::saltando) return \"saltando\";\n    return \"?\";\n}\nint main() { std::println(\"el duende está {}\", nombre(Estado::andando)); }\n",
+      "errores": ""
+    }
+  ]
+}

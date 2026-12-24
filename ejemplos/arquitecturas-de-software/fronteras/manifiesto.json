@@ -1,0 +1,29 @@
+{
+  "id": "arquitecturas-de-software/fronteras",
+  "titulo": "Un módulo que mira dentro de otro",
+  "archivos": [
+    "mundo/mundo.hpp",
+    "mundo/interior.hpp",
+    "mundo/mundo.cpp",
+    "dibujo/dibujo.cpp",
+    "disco/disco.cpp",
+    "vigila.py"
+  ],
+  "pasos": [
+    {
+      "id": "vigila",
+      "titulo": "Lo que ve el compilador y lo que ve la prueba",
+      "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror -c dibujo/dibujo.cpp -o dibujo.o && echo 'el compilador no dice nada' && rm dibujo.o; python3 vigila.py || echo \"la prueba falla\"",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "mira dentro de mundo"
+        }
+      },
+      "limites": {
+        "segundos": 300
+      }
+    }
+  ],
+  "determinista": true
+}

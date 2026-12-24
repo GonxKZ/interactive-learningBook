@@ -90,7 +90,7 @@ function variable(
   return [
     caja(`${id}-nombre`, id, [x0 + LENGUETA / 2, SUELO, z], [LENGUETA, esta ? 0.45 : 0.03, FONDO], 'papel', {
       tono: esta ? 0 : -0.3,
-      impresos: esta ? [letra(dice, 1.4)] : [],
+      impresos: esta ? [letra(dice, 1.4, [-0.14, 0])] : [],
       luz,
     }),
     caja(`${id}-fondo`, id, [x, SUELO, z], [ancho, 0.02, FONDO], 'laca'),
@@ -115,7 +115,7 @@ const valor = (
   caja(id, pieza, en, [ancho, FICHA.alto, FICHA.fondo], 'papel', {
     impresos: [letra(dice, 1.2)],
     luz,
-    aparte: [0, 1, 0],
+    aparte: [0, 0.7, 0],
     turno: 0.5,
   });
 
@@ -277,7 +277,8 @@ function entero(
     esta ? 'oxido' : 'carton',
     {
       tono: esta ? (suelto ? -0.35 : GRIS) : -0.3,
-      impresos: esta ? [letra(dice, 1.15)] : [],
+      // Un poco a la derecha, que por la izquierda entran los cordeles.
+      impresos: esta ? [letra(dice, 1.1, [0.2, 0])] : [],
       luz,
       ...(esta && SUBE),
     },

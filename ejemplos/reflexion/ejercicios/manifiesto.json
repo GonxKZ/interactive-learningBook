@@ -1,0 +1,21 @@
+{
+  "id": "reflexion/ejercicios",
+  "titulo": "Los campos de una partícula, con macros",
+  "archivos": [
+    "campos.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "gcc",
+      "titulo": "Con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra campos.cpp -o campos && ./campos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "float y = 2.5"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

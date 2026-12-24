@@ -1,0 +1,37 @@
+{
+  "id": "luz-y-materiales/diferido",
+  "huella": "bc3a2ee5df6f8776b2950980bb26f775c15a2de5803af30149b5401500260987",
+  "huellas": {
+    "manifiesto": "52d4a16dffcbb423563d1ba174696534ecd8efb85eb20391d494aa26a6e2a4c3",
+    "archivos": [
+      {
+        "nombre": "gl.hpp",
+        "huella": "14d109e7e1eaf26f31760e7e68bb0bd2bc82f9b9300f276d78d04dd379f39d13"
+      },
+      {
+        "nombre": "entorno.sh",
+        "huella": "144a6d6d054883e6d38bc66e54814080299ce11f4f8cc0e2d2fea5923d3039cf"
+      },
+      {
+        "nombre": "diferido.cpp",
+        "huella": "074ba4c5a43f4c87e8ffef2fc0594b0af629a4689cc91a7c4da162754dc1959f"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T15:33:45.500Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "contar",
+      "orden": ". ./entorno.sh && g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror diferido.cpp -o diferido && ./diferido",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "65536 píxeles, 64 luces y 90 cajas sin ordenar\n\n                            fragmentos   luces sumadas\nde una pasada                   306446        19612544\nde dos, al guardar              306446               0\nde dos, al alumbrar              65536         4194304\n\nentre las dos imágenes, 2 de 255 como mucho\n",
+      "errores": ""
+    }
+  ]
+}

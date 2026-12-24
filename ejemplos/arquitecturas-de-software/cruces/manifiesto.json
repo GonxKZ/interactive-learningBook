@@ -1,0 +1,40 @@
+{
+  "id": "arquitecturas-de-software/cruces",
+  "titulo": "Lo que pasa por cada flecha",
+  "archivos": [
+    "particulas.hpp",
+    "cruces.cpp",
+    "servicio.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "cruces",
+      "titulo": "Un fotograma con mil partículas",
+      "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror -O2 cruces.cpp -o cruces && ./cruces",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "mundo a"
+        }
+      },
+      "limites": {
+        "segundos": 300
+      }
+    },
+    {
+      "id": "servicio",
+      "titulo": "Las fuerzas, en otro proceso",
+      "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror -O2 servicio.cpp -o servicio && ./servicio",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "salen iguales: sí"
+        }
+      },
+      "limites": {
+        "segundos": 300
+      }
+    }
+  ],
+  "determinista": true
+}

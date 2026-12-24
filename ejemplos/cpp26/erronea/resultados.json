@@ -1,0 +1,58 @@
+{
+  "id": "cpp26/erronea",
+  "huella": "a5ebcce633d05155b6c9237a807713d0cec697117271fe476733d1069926fec9",
+  "huellas": {
+    "manifiesto": "b1fac825c67f29ff7f25bb1c753eb7f6d1e721853f10bd481791a3c45f142eaf",
+    "archivos": [
+      {
+        "nombre": "fuga.cpp",
+        "huella": "5f1d66f3161869434ff506eb9646c1e4fb67dc3e462f9796484e7ac62cb32b81"
+      },
+      {
+        "nombre": "letras.cpp",
+        "huella": "215917a3005edcb92b6b202acedfce44d3d884d275a051b89e1b7eaaf164cdb5"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T15:29:11.661Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "fuga",
+      "orden": "g++ -std=c++26 -Wall -Wextra -O2 fuga.cpp -o fuga && ./fuga 2> /dev/null | xxd -c 8 -g 1",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "00000000: 4d 61 72 74 61 00 20 20  Marta.  \n00000008: 74 6f 72 74 75 67 61 2d  tortuga-\n00000010: 76 65 72 64 65 2d 34 32  verde-42\n00000018: 00 00 00 00 00 00 00 00  ........\n",
+      "errores": ""
+    },
+    {
+      "id": "relleno",
+      "orden": "g++ -std=c++26 -Wall -Wextra -O2 -ftrivial-auto-var-init=pattern fuga.cpp -o fuga && ./fuga 2> /dev/null | xxd -c 8 -g 1",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "00000000: 4d 61 72 74 61 00 fe fe  Marta...\n00000008: fe fe fe fe fe fe fe fe  ........\n00000010: fe fe fe fe fe fe fe fe  ........\n00000018: fe fe fe fe fe fe fe fe  ........\n",
+      "errores": ""
+    },
+    {
+      "id": "avisos",
+      "orden": "g++ -std=c++26 -fno-diagnostics-show-caret -c letras.cpp 2>&1 && clang++ -std=c++26 -fno-caret-diagnostics -c letras.cpp 2>&1",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "letras.cpp: In function ‘void de_la_norma()’:\nletras.cpp:8:39: warning: ‘indeterminate’ attribute directive ignored [-Wattributes]\nletras.cpp:8:25: warning: unknown attribute 'indeterminate' ignored [-Wunknown-attributes]\n",
+      "errores": ""
+    },
+    {
+      "id": "letras",
+      "orden": "for c in g++ clang++; do $c -std=c++26 -w -O2 -ftrivial-auto-var-init=pattern -c letras.cpp -o $c.o; for f in sin_mas de_la_norma de_hoy; do objdump -d --no-show-raw-insn -r $c.o | awk -v c=$c -v f=$f '$2 ~ f { dentro = 1 } dentro && /rep stos|memset|jmp .*sin_mas/ { r = 1 } dentro && NF == 0 { exit } END { printf \"%-8s %-12s %s\\n\", c, f, r ? \"rellena\" : \"no rellena\" }'; done; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "g++      sin_mas      rellena\ng++      de_la_norma  rellena\ng++      de_hoy       no rellena\nclang++  sin_mas      rellena\nclang++  de_la_norma  rellena\nclang++  de_hoy       no rellena\n",
+      "errores": ""
+    }
+  ]
+}

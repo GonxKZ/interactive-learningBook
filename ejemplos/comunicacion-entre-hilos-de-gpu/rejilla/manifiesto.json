@@ -1,0 +1,57 @@
+{
+  "id": "comunicacion-entre-hilos-de-gpu/rejilla",
+  "titulo": "Esperar a los demás bloques sin salir del kernel",
+  "archivos": [
+    "esperar.cu",
+    "barra.cu",
+    "medir.h"
+  ],
+  "pasos": [
+    {
+      "id": "esperar",
+      "titulo": "Todos los bloques esperan al último, con 216 y con 217",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 esperar.cu -o esperar\nfor bloques in 216 217; do timeout 5 ./esperar $bloques || echo \"con $bloques bloques, a los 5 segundos seguía en marcha\"; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "con 217 bloques, a los 5 segundos seguía en marcha"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 4096
+      }
+    },
+    {
+      "id": "barra",
+      "titulo": "Diez mil pasos, con un kernel para cada uno y con uno para todos",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 barra.cu -o barra && ./barra 36 216 217",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "too many blocks in cooperative launch"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 4096
+      }
+    },
+    {
+      "id": "sin-barrera",
+      "titulo": "El mismo kernel sin grid.sync()",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 -DSIN_BARRERA barra.cu -o sin-barrera && ./sin-barrera 216",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "us +[1-9]\\d* trozos distintos$"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 4096
+      }
+    }
+  ],
+  "determinista": false
+}

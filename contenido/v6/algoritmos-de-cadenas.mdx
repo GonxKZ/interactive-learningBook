@@ -122,6 +122,8 @@ Buscas «servicios», de nueve letras. En lugar de la primera del texto, mira la
 
 Lo que se avanza está en `salto`, con una casilla por cada uno de los 256 valores de un byte. Las letras que no salen valen *m*, y las demás, lo que hay desde su última aparición hasta el final. La última letra del patrón no se cuenta, porque daría un salto de cero.
 
+<Instrumento id="ins-kmp-paso-a-paso" escena="empezar-por-el-final" />
+
 Boyer y Moore usan además otra tabla, que aprovecha lo que ya había casado por el final, en la línea de la función de fallo <F id="knuth-morris-pratt-1977-kmp" en="p. 19" />. La versión con una sola tabla es más corta y casi siempre basta. Wirth la explica paso a paso <F id="wirth-2012-ad" en="§1.9.3, pp. 45-46" />, y la biblioteca de C++ la llama Boyer-Moore-Horspool.
 
 Cuánto salta de media depende del alfabeto y del patrón:
@@ -309,7 +311,7 @@ Todos juntos, con el `find` y el `memmem` de las bibliotecas, buscando un patró
 
 Rabin-Karp hace las mismas cuentas en las seis, y a KMP no le hace daño ninguno de los tres últimos patrones. Son los que aguantan cualquier texto. El filtro es de los más rápidos en cinco columnas, y en la sexta se cae. Con la b en medio, la primera letra y la última están siempre bien, no se descarta ningún sitio, y hay que comparar en todos. En ese texto gana KMP.
 
-`find` depende de la primera letra del patrón. En libstdc++ la busca con `memchr` y compara desde ahí, así que con una b delante, que en ese texto no sale, va a varias decenas de letras por ciclo, y con quince aes delante tarda como la ingenua.
+`find` depende de la primera letra del patrón. En libstdc++ la busca con `memchr` y compara desde ahí, así que con una b delante, que en ese texto no sale, va a varias decenas de letras por ciclo, y con quince aes delante se queda cerca de la ingenua.
 
 Quien elige por el <T id="caso-medio">caso medio</T> se queda con el filtro, y quien elige por el peor, con KMP. También se pueden juntar los dos. Se empieza con el filtro y se cuentan los candidatos falsos, y si pasan de uno cada dos sitios, es que el texto o el patrón son malos para él, y se sigue con KMP desde donde se iba. Son dos líneas más y otro final:
 
@@ -412,7 +414,9 @@ Mira qué pasa con *j* cuando ya vale *m* − 1 y llega otra a.
 
 <Ejercicio id="mejor-la-ingenua" titulo="Cuando gana la ingenua" tipo="instrumento">
 
-Con el instrumento de antes, busca un texto y un patrón de ocho letras en los que Horspool haga más comparaciones que la búsqueda ingenua. Después, uno en el que la ingenua haga más que KMP y Horspool juntos.
+Con el instrumento, busca un texto y un patrón de ocho letras en los que Horspool haga más comparaciones que la búsqueda ingenua. Después, uno en el que la ingenua haga más que KMP y Horspool juntos.
+
+<Instrumento id="ins-kmp-paso-a-paso" escena="libre" />
 
 <Pista>
 

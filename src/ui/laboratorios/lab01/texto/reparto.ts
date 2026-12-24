@@ -1,4 +1,4 @@
-/** Qué se dibuja junto: los puntos de cada letra, los bytes de cada punto y por dónde va cada línea. */
+/** Qué se dibuja junto, por dónde va cada línea y qué se ve de lo que no cabe. */
 import type { EstadoDeTexto } from '#dominio/laboratorios/lab01/texto/estado.ts';
 import { letrasDe, puntosDe } from '#dominio/laboratorios/lab01/texto/programa.ts';
 import { partir } from '#dominio/laboratorios/lab01/texto/textos.ts';
@@ -88,3 +88,13 @@ export function comoVaLaLinea({ linea, parada }: EstadoDeTexto, numero: number):
   if (numero !== linea) return numero < linea ? 'hecha' : 'pendiente';
   return parada === null ? 'toca' : 'parada';
 }
+
+/** Por qué lados queda algo sin ver. Un píxel es redondeo. */
+export const loQueQueda = ({
+  visto,
+  cabe,
+  hay,
+}: Readonly<Record<'visto' | 'cabe' | 'hay', number>>): Readonly<Record<'antes' | 'despues', boolean>> => ({
+  antes: visto > 1,
+  despues: hay - cabe - visto > 1,
+});

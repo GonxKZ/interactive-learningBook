@@ -8,6 +8,7 @@ import {
   comoVaLaLinea,
   letraDeCadaByte,
   letrasDelTexto,
+  loQueQueda,
   puntoQueToca,
   sobreDe,
 } from './reparto.ts';
@@ -86,4 +87,16 @@ describe('por dónde va', () => {
       'hecha',
     ]);
   });
+});
+
+it('dice por qué lados queda algo sin ver, sin contar un píxel de redondeo', () => {
+  const [cabe, hay] = [100, 250];
+  expect([0, 1, 60, 149, 150].map((visto) => loQueQueda({ visto, cabe, hay }))).toEqual([
+    { antes: false, despues: true },
+    { antes: false, despues: true },
+    { antes: true, despues: true },
+    { antes: true, despues: false },
+    { antes: true, despues: false },
+  ]);
+  expect(loQueQueda({ visto: 0, cabe, hay: cabe })).toEqual({ antes: false, despues: false });
 });

@@ -4,39 +4,6 @@
  * 1.5rem por cada lado.
  */
 
-/* Lo que se desvanece de cada borde de una zona que se desliza, mientras quede algo por ese lado. */
-@property --texto-antes {
-  syntax: '<length>';
-  inherits: false;
-  initial-value: 0px;
-}
-
-@property --texto-despues {
-  syntax: '<length>';
-  inherits: false;
-  initial-value: 0px;
-}
-
-@keyframes texto-lo-que-queda {
-  from {
-    --texto-antes: 0px;
-    --texto-despues: 1.25rem;
-  }
-
-  10% {
-    --texto-antes: 1.25rem;
-  }
-
-  90% {
-    --texto-despues: 1.25rem;
-  }
-
-  to {
-    --texto-antes: 1.25rem;
-    --texto-despues: 0px;
-  }
-}
-
 @layer componentes {
   /* Lo que hay de alto, para saber si cabe todo. */
   .texto-sitio {
@@ -83,28 +50,30 @@
     }
   }
 
-  /* Donde la sombra no se ve, porque la tapa el papel de lo que se desliza, se desvanece el borde. */
-  @supports (animation-timeline: scroll()) {
-    .texto,
-    .texto__letras,
-    .texto__sobres,
-    .texto__trozos {
-      --desvanecido:
-        transparent, #000 var(--texto-antes), #000 calc(100% - var(--texto-despues)), transparent;
+  /*
+   * Donde la sombra no se ve, porque la tapa el papel de lo que se desliza, se desvanece el borde mientras quede algo
+   * por ese lado.
+   */
+  :is(.texto, .texto__letras, .texto__sobres, .texto__trozos) {
+    --antes: 0rem;
+    --despues: 0rem;
+    --desvanecido: transparent, #000 var(--antes), #000 calc(100% - var(--despues)), transparent;
 
-      animation: texto-lo-que-queda linear both;
-      animation-timeline: scroll(self block);
+    &[data-queda-antes] {
+      --antes: 1.25rem;
     }
 
-    .texto__letras,
-    .texto__trozos {
-      animation-timeline: scroll(self inline);
-      mask-image: linear-gradient(to right, var(--desvanecido));
+    &[data-queda-despues] {
+      --despues: 1.25rem;
     }
+  }
 
-    .texto__sobres {
-      mask-image: linear-gradient(var(--desvanecido));
-    }
+  .texto__sobres:is([data-queda-antes], [data-queda-despues]) {
+    mask-image: linear-gradient(var(--desvanecido));
+  }
+
+  :is(.texto__letras, .texto__trozos):is([data-queda-antes], [data-queda-despues]) {
+    mask-image: linear-gradient(to right, var(--desvanecido));
   }
 
   /* Al imprimir, y con el contraste alto del sistema, no hay fondos: el canto grueso y la tinta hacen de relleno. */
@@ -784,7 +753,7 @@
   @container sitio (12rem <= inline-size < 27rem) and (block-size < 21rem) {
     .texto:has(> .texto__sitio-de-la-lupa) {
       overflow: hidden auto;
-      mask-image: linear-gradient(var(--desvanecido, #000, #000));
+      mask-image: linear-gradient(var(--desvanecido));
     }
   }
 
@@ -804,7 +773,7 @@
   @container vista (inline-size < 12rem) {
     .texto {
       overflow: var(--se-desliza, visible);
-      mask-image: linear-gradient(var(--desvanecido, #000, #000));
+      mask-image: linear-gradient(var(--desvanecido));
     }
 
     .texto:has(> .texto__sitio-de-la-lupa) {

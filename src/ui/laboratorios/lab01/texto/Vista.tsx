@@ -31,6 +31,7 @@ import {
   conQueSeMiran,
   letraDeCadaByte,
   letrasDelTexto,
+  loQueQueda,
   puntoQueToca,
   sobreDe,
 } from './reparto.ts';
@@ -68,6 +69,31 @@ function useALaVista(marco: RefObject<HTMLElement | null>, cual: number, de: str
       left: offsetLeft - (clientWidth - offsetWidth) / 2,
       top: offsetTop - (clientHeight - offsetHeight) / 2,
     });
+  });
+}
+
+/** Apunta por qué lados queda algo sin ver. La hoja de estilo desvanece esos bordes. */
+function useBordes(marco: RefObject<HTMLElement | null>, lado: 'ancho' | 'alto'): void {
+  useEfectoDeDibujo(() => {
+    const suyo = marco.current;
+    if (suyo === null) return;
+    const apuntar = (): void => {
+      const { antes, despues } = loQueQueda(
+        lado === 'ancho'
+          ? { visto: suyo.scrollLeft, cabe: suyo.clientWidth, hay: suyo.scrollWidth }
+          : { visto: suyo.scrollTop, cabe: suyo.clientHeight, hay: suyo.scrollHeight },
+      );
+      suyo.toggleAttribute('data-queda-antes', antes);
+      suyo.toggleAttribute('data-queda-despues', despues);
+    };
+    const alCambiarElPapel = new ResizeObserver(apuntar);
+    alCambiarElPapel.observe(suyo);
+    suyo.addEventListener('scroll', apuntar, { passive: true });
+    apuntar();
+    return () => {
+      alCambiarElPapel.disconnect();
+      suyo.removeEventListener('scroll', apuntar);
+    };
   });
 }
 
@@ -135,6 +161,7 @@ function Texto({ estado, pieza }: Parte) {
   const marco = useRef<HTMLDivElement>(null);
   const toca = puntoQueToca(estado);
   useALaVista(marco, toca ?? 0, '.texto__tipo');
+  useBordes(marco, 'ancho');
   const hay = estado.texto.length > 0;
   return (
     <div className="texto__renglon" {...pieza('texto')}>
@@ -176,6 +203,7 @@ function Bytes({ estado, pieza, elegido, alElegir }: PropsDeBytes) {
     letraDeCadaByte(estado),
   ];
   useALaVista(marco, byteALaVista(estado), '.texto__sobre');
+  useBordes(marco, 'alto');
   return (
     <div className="texto__renglon texto__renglon--bytes" {...pieza('bytes')}>
       <span className="texto__nombre">b</span>
@@ -268,6 +296,7 @@ function Lector({ estado, pieza }: Parte) {
   const marco = useRef<HTMLSpanElement>(null);
   const { leyendo, leidos, lector, bytes } = estado;
   useALaVista(marco, Math.max(0, leidos.length - 1), '.texto__trozo');
+  useBordes(marco, 'ancho');
   if (leyendo === null) {
     return <div className="texto__lector texto__lector--quieto">Todavía no está leyendo nadie.</div>;
   }
@@ -351,6 +380,7 @@ function Vista({ estado, pieza, escena, actuar }: Props): ReactNode {
   const byte = estado.bytes[numero];
   // Con la letra al doble no cabe todo a la vez: se ve el sitio donde acaba de pasar algo.
   const hoja = useTrozoALaVista<HTMLDivElement>(LO_QUE_CAMBIA, estado);
+  useBordes(hoja, 'alto');
   return (
     <div className="texto-sitio">
       <div className="texto banco__desliza" data-lee={seLee ? '' : undefined} ref={hoja}>

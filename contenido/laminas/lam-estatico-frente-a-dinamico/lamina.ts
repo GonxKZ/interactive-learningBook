@@ -91,7 +91,7 @@ const lamina: Lamina = {
       categoria: 'ilustracion',
       queEs: 'Solo los datos, seguidos.',
       porQue: 'Lo que son lo dice la lista en la que están.',
-      sinElla: 'No se sabría en qué orden llegaron, porque se ha perdido.',
+      detalle: ['En qué orden llegaron las figuras ya no se sabe.'],
     },
     {
       id: 'estatico/funciones',
@@ -151,14 +151,17 @@ const lamina: Lamina = {
     },
     {
       id: 'un-tipo-mas',
-      titulo: 'Si llega un triángulo',
+      titulo: 'Si llega un trapecio',
       pasos: [
         { pieza: 'dinamico', texto: 'Se escribe la clase. `sumar` no se toca, ni se compila otra vez.' },
         {
           pieza: 'variante',
           texto: 'Se añade a la lista de tipos, y el compilador se para en cada sitio donde falte.',
         },
-        { pieza: 'variante/hueco', texto: 'Si es mayor que las demás, crecen todos los huecos.' },
+        {
+          pieza: 'variante/hueco',
+          texto: 'Tiene tres medidas y es la mayor, así que crecen todos los huecos.',
+        },
         { pieza: 'estatico', texto: 'Hay una lista y una función más.' },
       ],
     },

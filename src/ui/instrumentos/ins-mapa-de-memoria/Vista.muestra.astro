@@ -1,0 +1,12 @@
+---
+/** Las dos escenas del mapa, cada una como sale en el capítulo. */
+import { mesaDelMapa } from '#dominio/instrumentos/ins-mapa-de-memoria/instrumento.ts';
+import Mesa from '../../laboratorio/Mesa.astro';
+---
+
+<section aria-labelledby="muestra-mapa-de-memoria">
+  <h2 id="muestra-mapa-de-memoria">Quién contesta en cada dirección</h2>
+  {mesaDelMapa.escenarios.map(({ id }) => (
+    <Mesa mesa={mesaDelMapa.ficha.id} escena={id} />
+  ))}
+</section>

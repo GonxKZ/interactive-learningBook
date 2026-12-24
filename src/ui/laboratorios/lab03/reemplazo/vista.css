@@ -59,7 +59,7 @@
 
   .reem[data-apretada] {
     --izquierda: 17px;
-    --derecha: 8px;
+    --derecha: 9px;
   }
 
   .reem :is(.reem-pide, .reem-carrete b, .reem-cuantas, .reem-marco b) {
@@ -596,7 +596,7 @@
     /* A la derecha queda sitio para lo que asoma el último carrete, que es más ancho que su hueco. */
     .reem[data-apretada] {
       --izquierda: 1.625rem;
-      --derecha: 8px;
+      --derecha: 9px;
     }
 
     /* Con tantas páginas los carretes se escalonan en tres renglones, cada uno encima de su hilo. */

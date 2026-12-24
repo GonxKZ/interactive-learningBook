@@ -27,6 +27,11 @@
     text-align: end;
   }
 
+  /* Para que la «g» de «guardado» no toque la fila de debajo. */
+  .fijo-numero > p {
+    margin-block-end: 2px;
+  }
+
   .fijo-fila {
     display: grid;
     grid-template-columns: repeat(8, minmax(0, 1fr));
@@ -107,6 +112,13 @@
 
   .fijo-cuentas > p > b {
     text-align: start;
+  }
+
+  /* En un teléfono pequeño, el dibujo comparte la hoja con el rótulo de su historia y con la tira, y va justo. */
+  @media (max-width: 22rem) {
+    .fijo {
+      gap: 3px;
+    }
   }
 
   .fijo[data-medio='papel'] {

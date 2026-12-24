@@ -4,7 +4,7 @@ En esta caja hay sesenta y cuatro partículas que se empujan cuando están cerca
 
 <Predice id="cuanto-se-gana" pregunta="Con 262 144 partículas, la versión P1 gasta unos novecientos ciclos en cada una en cada paso. ¿Cuánto se puede bajar en un solo hilo, con los mismos bits?">
   <Opcion>A la mitad</Opcion>
-  <Opcion correcta>A la sexta o la séptima parte</Opcion>
+  <Opcion correcta>A la séptima o la octava parte</Opcion>
   <Opcion>A la dieciseisava parte, porque el procesador tiene dieciséis carriles</Opcion>
   <Respuesta>
 
@@ -307,7 +307,7 @@ En cada registro va una celda, unas cuatro partículas, así que lo más que se 
 
 <Salida ejemplo="particulas-en-cpu/tiempos" paso="carriles" />
 
-`p6-portable` son las mismas cuentas con `std::experimental::simd`, sin ninguna intrínseca. Tarda la cuarta parte más. Con cada vecina vuelve a comprobar qué carriles están ocupados, y al final mueve las partículas de una en una. En cambio, vale para cualquier ancho y para cualquier procesador para el que haya compilador.
+`p6-portable` son las mismas cuentas con `std::experimental::simd`, sin ninguna intrínseca. Tarda la cuarta parte más, y vale para cualquier ancho y cualquier procesador para el que haya compilador.
 
 ## Un registro por campo, en bloques
 

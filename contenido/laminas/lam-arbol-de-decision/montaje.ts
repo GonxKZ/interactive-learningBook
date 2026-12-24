@@ -120,21 +120,18 @@ function numeros({ trio, contestadas }: Estado): readonly Solido[] {
   const pareja: readonly Letra[] = esPregunta(id) ? PREGUNTAS[id].pareja : [];
   const enOrden: readonly string[] = esPregunta(id) ? LETRAS : Array.from(id);
   return LETRAS.map((cual) => {
-    const seCompara = pareja.includes(cual);
+    // En una hoja se adelantan los tres. Más atrás taparían la respuesta por la que se ha bajado.
+    const delante = pareja.includes(cual) || pareja.length === 0;
     return caja(
       `numero-${cual}`,
       null,
-      [
-        x + (enOrden.indexOf(cual) - 1) * 1.95,
-        CARTEL.grueso + 1.25 + (seCompara ? 0.45 : 0),
-        z - medio(id) + (seCompara ? 1.15 : 0.55),
-      ],
-      [1.85, 0.35, 2.5],
+      [x + (enOrden.indexOf(cual) - 1) * 1.95, CARTEL.grueso + 1.2, z - medio(id) + (delante ? 1.15 : 0.45)],
+      [1.85, 0.35, 2.4],
       'dato',
       {
         giro: [90, 0, 0],
-        luz: seCompara || pareja.length === 0 ? 0.8 : 0.2,
-        impresos: [letra(cual, 1.05, [0, -0.6]), letra(String(trio[cual]), 1.35, [0, 0.55])],
+        luz: delante ? 0.8 : 0.2,
+        impresos: [letra(cual, 1.05, [0, -0.6]), letra(String(trio[cual]), 1.35, [0, 0.5])],
       },
     );
   });

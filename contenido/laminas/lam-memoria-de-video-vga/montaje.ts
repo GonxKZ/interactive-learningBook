@@ -268,13 +268,14 @@ function lector(estado: Estado): readonly Solido[] {
     alturaDelPlano(0) + 0.42 + (delante - z) * ((alturaDelPlano(3) - alturaDelPlano(0)) / (delante - detras)),
     z,
   ];
-  const barra = (id: string, en: V3, hasta: V3, plano: number): Solido => ({
+  const barra = (id: string, en: V3, hasta: V3, plano: number, arco = 0): Solido => ({
     id,
     pieza,
     forma: 'hilo',
     en,
     hasta,
     radio: 0.11,
+    arco,
     material: 'oro',
     luz,
     ...alSeparar(plano),
@@ -304,10 +305,7 @@ function lector(estado: Estado): readonly Solido[] {
     barra('marco-delante', punto(-0.94, delante), punto(0.94, delante), 0),
     barra('marco-detras', punto(-0.94, detras), punto(0.94, detras), 3),
     ...PLANOS.flatMap((plano) => [pie(`sale-pie-${String(plano)}`, pieza, EN_X.sale, plano), sale(plano)]),
-    {
-      ...barra('sale-cable', punto(0.94, detras), [EN_X.sale, alturaDelPlano(3) + 0.1, detras + 0.1], 3),
-      arco: 0.5,
-    },
+    barra('sale-cable', punto(0.94, detras), [EN_X.sale, alturaDelPlano(3) + 0.1, detras + 0.1], 3, 0.5),
   ];
 }
 
@@ -315,7 +313,7 @@ function lector(estado: Estado): readonly Solido[] {
 const alLado = (estado: Estado): readonly Solido[] =>
   PLANOS.flatMap((plano): readonly Solido[] => {
     const [y, z] = [alturaDelPlano(plano), fondoDelPlano(plano)];
-    const abierta = estado.mapMask[plano] ?? false;
+    const abierta = estado.mapMask[plano];
     return [
       pie(`latch-pie-${String(plano)}`, 'latches', EN_X.latch, plano),
       casilla(

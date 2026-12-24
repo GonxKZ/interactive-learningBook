@@ -1,0 +1,185 @@
+/*
+ * Una hoja de cuadrícula. Los números que ya se sabían van en tinta suave, los que se acaban de calcular, encendidos, y
+ * entre cada uno y aquel del que ha venido hay un trazo de lápiz. Al volver, los de la solución se repasan.
+ */
+@layer componentes {
+  .rellenar {
+    --margen: 1.25rem;
+    --arcos: 0;
+    /* Lo que deja la página después del pie. */
+    --tope: calc(var(--alto-de-dibujo, 100rem) - 3.5rem);
+    --lado: clamp(
+      1.5rem,
+      min(
+        (100cqi - var(--margen) - 4px) / var(--columnas),
+        (var(--tope) - 1.5rem) / (var(--filas) + var(--arcos))
+      ),
+      2.25rem
+    );
+    display: grid;
+    gap: var(--e2);
+    /* Si la tabla no cabe, encoge su hoja, que se desliza. El pie se ve siempre entero. */
+    grid-template-rows: minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr);
+    max-block-size: var(--alto-de-dibujo);
+    line-height: 1.5;
+  }
+
+  .rellenar[data-problema='mochila'] {
+    --margen: 2.5rem;
+  }
+
+  .rellenar[data-problema='creciente'] {
+    --margen: 0rem;
+    --arcos: 1.25;
+  }
+
+  .rellenar :is(p, i) {
+    margin: 0;
+    font-style: normal;
+  }
+
+  /* Se ven columnas enteras, que media casilla no se puede tocar. El margen del final, solo si está la última. */
+  .rellenar__hoja {
+    --sitio: calc(100cqi - var(--margen) - 3px);
+
+    inline-size: fit-content;
+    max-inline-size: calc(
+      var(--margen) + round(down, var(--sitio), var(--lado)) + 1px + var(--contorno) +
+        clamp(0px, (var(--sitio) - var(--columnas) * var(--lado)) * 1000, var(--contorno))
+    );
+  }
+
+  /* La mochila se empieza a preguntar por la última columna. Si no caben todas, esa es la que se ve. */
+  .rellenar[data-problema='mochila'] .rellenar__hoja {
+    direction: rtl;
+  }
+
+  .rellenar__rejilla {
+    direction: ltr;
+    position: relative;
+    display: grid;
+    grid-template-rows: auto repeat(var(--filas), var(--lado));
+    grid-template-columns: var(--margen) repeat(var(--columnas), var(--lado));
+    inline-size: max-content;
+    margin-block-end: calc(var(--arcos) * var(--lado));
+    padding: 1px;
+    font-family: var(--letra-codigo);
+    font-size: clamp(0.8125rem, var(--lado) * 0.42, 1rem);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .rellenar__rotulo {
+    align-self: center;
+    justify-self: center;
+    color: var(--tinta-secundaria);
+    white-space: nowrap;
+  }
+
+  .rellenar__rotulo[data-de='fila'] {
+    justify-self: end;
+    padding-inline-end: 0.375rem;
+  }
+
+  /* Lo que pesa y, debajo, lo que vale. No se va al deslizar las columnas, y tapa las que pasan por debajo. */
+  .rellenar[data-problema='mochila'] .rellenar__rotulo[data-de='fila'] {
+    position: sticky;
+    z-index: 3;
+    inset-inline-start: var(--contorno);
+    display: grid;
+    align-self: stretch;
+    align-content: center;
+    justify-self: stretch;
+    padding-inline-end: 0.3125rem;
+    background: var(--papel-elevado);
+    box-shadow: calc(-1 * var(--contorno)) 0 0 var(--papel-elevado);
+    font-size: 0.6875rem;
+    line-height: 1.05;
+    text-align: end;
+    white-space: pre;
+  }
+
+  .rellenar__casilla {
+    position: relative;
+    display: grid;
+    margin: -0.5px;
+    border: 1px solid var(--linea);
+    place-items: center;
+    font-weight: var(--peso-normal);
+    color: var(--tinta);
+  }
+
+  .rellenar__casilla[data-dada] {
+    color: var(--tinta-secundaria);
+  }
+
+  .rellenar__casilla[data-nueva] {
+    z-index: 1;
+    border-color: var(--acento);
+    background: var(--acento-suave);
+    color: var(--tinta);
+    font-weight: var(--peso-fuerte);
+  }
+
+  .rellenar__casilla[data-camino] {
+    background: var(--acento-tenue);
+    font-weight: var(--peso-fuerte);
+  }
+
+  .rellenar__trazos {
+    grid-area: 2 / 2 / -1 / -1;
+    z-index: 2;
+    inline-size: 100%;
+    block-size: 100%;
+    overflow: visible;
+    fill: none;
+    stroke: var(--linea-firme);
+    stroke-width: 1.25;
+    stroke-linecap: round;
+    pointer-events: none;
+  }
+
+  .rellenar__trazos path {
+    vector-effect: non-scaling-stroke;
+  }
+
+  .rellenar__trazos [data-camino] {
+    stroke: var(--acento);
+    stroke-width: 2.5;
+  }
+
+  .rellenar__trazos [data-encendida] {
+    stroke: var(--tinta);
+    stroke-width: 2;
+  }
+
+  .rellenar__pie {
+    display: flex;
+    gap: 0 var(--e4);
+    justify-content: space-between;
+  }
+
+  .rellenar__pie b {
+    display: inline-block;
+    min-block-size: 24px;
+  }
+
+  /* Donde no caben seguidas, cada una en su renglón, y así mide lo mismo antes y después de saber la solución. */
+  @container vista (max-width: 26rem) {
+    .rellenar__pie {
+      flex-direction: column;
+    }
+  }
+
+  /* Con la letra al doble cada una ocupa dos renglones, y se juntan para que quede más sitio a la tabla. */
+  @container vista (max-width: 14rem) {
+    .rellenar__pie {
+      font-size: 0.875rem;
+      line-height: 1.25;
+    }
+  }
+
+  .rellenar__pie span:not([data-vuelta]) {
+    color: var(--tinta-secundaria);
+  }
+}

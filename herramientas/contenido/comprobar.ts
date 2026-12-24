@@ -24,6 +24,7 @@ import { leerCapitulo } from '#infra/contenido/lector.ts';
 import { mapaDeDependencias, porSitio, revisarContenido } from '#infra/contenido/revision.ts';
 import { abrirEvidencia } from '#infra/evidencia/evidencia.ts';
 import { RAIZ_DEL_PROGRAMA } from '#infra/recuerdo/programa.ts';
+import { conHistoriaPublica } from '#ui/composicion/biblioteca-publica.ts';
 import { abrirAnalizadores, cuantosHilos } from './analizadores.ts';
 import { abrirArbolador } from './arbol.ts';
 import { informar } from './informe.ts';
@@ -86,7 +87,7 @@ if (values.dependencias) {
   const revision = revisarContenido(lectura, biblioteca, { elegidos });
   const deLasPaginas = await revisarPaginas({
     lectura,
-    biblioteca,
+    biblioteca: conHistoriaPublica(biblioteca),
     evidencia: abrirEvidencia({ raiz }),
     elegidos,
     yaDicho: revision.hallazgos,

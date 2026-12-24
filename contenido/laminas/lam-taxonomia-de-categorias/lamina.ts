@@ -158,6 +158,7 @@ const lamina: Lamina = {
       categoria: 'norma',
       queEs: 'Un `int` temporal que vale 42.',
       porQue: 'Con él, el 42 ya tiene un sitio, y `r` se puede ligar.',
+      sinElla: 'Para darle un 42 a una función que pide una referencia habría que crear antes una variable.',
       termino: 'materializacion-de-temporales',
       cita: cpp23('§7.3.5, párr. 1'),
     },

@@ -1,0 +1,518 @@
+Una cafetería tiene los precios en una `struct`: lo que cuesta un café, lo que cuesta una tostada y lo que cuesta el desayuno, que son los dos juntos. Cuando el dueño los cambia, prepara unos nuevos aparte, cambia el puntero que mira todo el mundo y borra los viejos.
+
+<Codigo ejemplo="reciclar-memoria-compartida/enseguida" archivo="tarifas.h" region="tarifas" />
+
+<Codigo ejemplo="reciclar-memoria-compartida/enseguida" archivo="enseguida.cpp" region="compartida" />
+
+`exchange` pone el puntero nuevo y devuelve el que había, en un solo paso. En otro hilo, la caja cobra desayunos sin parar y comprueba que la nota suma:
+
+<Codigo ejemplo="reciclar-memoria-compartida/enseguida" archivo="enseguida.cpp" region="caja" />
+
+El puntero es atómico, y nadie escribe en unos precios después de haberlos publicado. El dueño los cambia cinco millones de veces.
+
+<Predice id="la-nota-del-desayuno" pregunta="¿Cómo acaba el programa?">
+  <Opcion>Se para con un error, porque la caja lee memoria que ya se ha borrado</Opcion>
+  <Opcion>Llega al final, y todas las notas suman</Opcion>
+  <Opcion correcta>Llega al final, y hay notas que no suman</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="reciclar-memoria-compartida/enseguida" paso="cobrar" />
+
+En la última, el café y la tostada son de unos precios y el desayuno es de otros. La caja leyó la dirección, y antes de que copiara los tres números el dueño borró esos precios. El siguiente `new` recibió el mismo trozo de memoria, y el dueño escribió encima mientras la caja leía.
+
+  </Respuesta>
+</Predice>
+
+Mal cobrada sale una nota de cada mil, más o menos, y el programa no se queja de ninguna. Si se compila con AddressSanitizer, sí:
+
+<Salida ejemplo="reciclar-memoria-compartida/enseguida" paso="con-asan" />
+
+Es un <T id="uso-tras-liberar">uso tras liberar</T>, y no viene de un descuido con la atómica. Cambiar el puntero impide que alguien llegue nuevo a los precios viejos. De quien ya tenía la dirección no dice nada. La caja la guardó en `t`, que está en un registro de su núcleo, y el dueño no puede ir a mirar allí.
+
+<Desarrolla tema="el-problema-de-liberar" />
+
+Lo mismo pasa con cada nodo que sale de <C id="sin-cerrojos">una pila o de una cola sin cerrojos</C>. En esta mesa puedes parar a uno de los dos hilos donde quieras y mirar qué ha sido del nodo que tenía apuntado:
+
+<Laboratorio id="lab09" escena="sin-cerrojos/leer-lo-borrado" />
+
+A un objeto que ya no se puede alcanzar desde la estructura y que todavía no se ha liberado se le llama <Define id="objeto-retirado">objeto retirado</Define>. Retirarlo es fácil. Lo difícil es saber cuándo se le puede llamar a `delete`, y para eso hay que enterarse, de alguna manera, de quién sigue mirando.
+
+## En Java no falla ninguna
+
+<Desarrolla tema="con-recolector-y-sin-el" />
+
+El mismo programa en Java cambia los precios veinte veces más, y con solo 64 MiB de memoria:
+
+<Codigo ejemplo="reciclar-memoria-compartida/recolector" archivo="Enseguida.java" region="compartida" />
+
+<Salida ejemplo="reciclar-memoria-compartida/recolector" paso="cobrar" />
+
+Aquí nadie llama a `delete`. Cuando hace falta sitio, el <C id="recolectar-basura">recolector</C> busca qué objetos se pueden alcanzar, y empieza por las variables de todos los hilos. Si la caja tiene unos precios en `t`, esos se quedan. El recolector hace justo lo que el dueño no podía, que es mirar en los registros de los demás, y para hacerlo la máquina virtual detiene a los hilos en sitios que ella ha elegido.
+
+C++ no tiene quien haga eso. Rust tampoco, pero su compilador no acepta el programa equivocado:
+
+<Codigo ejemplo="reciclar-memoria-compartida/prestamo" archivo="enseguida.rs" region="prestada" />
+
+<Salida ejemplo="reciclar-memoria-compartida/prestamo" paso="enseguida" />
+
+Mientras alguien tenga los precios <C id="prestamos">prestados</C>, no se pueden soltar. En la cafetería los préstamos empiezan y acaban en otro hilo, cuando a la caja le parece, y el compilador no puede saber cuándo. Hay que llevar la cuenta mientras el programa se ejecuta, y en Rust lo corriente es un `Arc`, que es un puntero con un contador de dueños:
+
+<Codigo ejemplo="reciclar-memoria-compartida/prestamo" archivo="contada.rs" region="contada" />
+
+Cada caja se lleva una copia del `Arc`, y los precios se borran cuando se suelta la última. No falla ninguna nota, y a cambio hay un cerrojo y un contador en medio de cada lectura.
+
+## Contar cuántos los tienen
+
+<Desarrolla tema="contar-referencias-compartidas" />
+
+En C++ se puede hacer lo mismo de dos maneras. La primera es un <T id="cerrojo-de-lectores-y-escritores">cerrojo de lectores y escritores</T>. Las cajas leen a la vez, y el dueño entra cuando no queda ninguna:
+
+<Codigo ejemplo="reciclar-memoria-compartida/maneras" archivo="contar.h" region="cerrojo" />
+
+`lee` recibe la función que va a usar los precios, para que nadie se lleve la dirección fuera. Todas las maneras del capítulo tienen estas dos funciones, `lee` y `publica`, y así se pueden probar y medir con el mismo programa.
+
+Una vez dentro, el dueño sabe que no hay nadie leyendo, y al salir puede borrar los precios viejos con calma. Otra cosa es que consiga entrar. Con siete cajas cobrando sin parar y el `std::shared_mutex` de GCC 15.2, cien mil cambios no habían acabado al cabo de un minuto, porque casi siempre queda alguna caja dentro.
+
+La segunda es <C id="punteros-inteligentes">`std::shared_ptr`</C>, que lleva el contador:
+
+<Codigo ejemplo="reciclar-memoria-compartida/maneras" archivo="contar.h" region="contar" />
+
+Un `shared_ptr` corriente no bastaría. Un contador protege los precios desde que se sube, y entre leer la dirección y subirlo queda un hueco. Si el dueño pasa por ahí, lo baja a cero y borra, la caja sube después el contador de algo que ya no existe. McKenney pone este mismo fallo en una tabla de rutas y saca la conclusión de que un contador metido dentro del objeto no puede protegerlo mientras se está cogiendo <F id="mckenney-2026-perfbook" en="p. 138" />. `std::atomic<std::shared_ptr>` lee la dirección y sube el contador sin que se cuele nadie, y en GCC 15.2 lo hace con un cerrojo pequeño.
+
+Funciona, y esto es lo que cuesta:
+
+<Salida ejemplo="reciclar-memoria-compartida/maneras" paso="medir" />
+
+Cada número es lo que tarda una caja en cobrar un desayuno. La unidad es una suma que tiene que esperar a la anterior, o sea un ciclo del procesador. Mientras se mide, nadie cambia los precios.
+
+Sin proteger nada, ocho cajas van tan rápido como una. Contando, cada una de las ocho tarda más de cien veces lo que tardaba sola. Solo están leyendo unos precios, pero para leerlos escriben dos veces en el mismo contador, y la <T id="linea-de-cache">línea de caché</T> donde está solo la puede tener un núcleo cada vez que se escribe en ella. Se la van quitando unos a otros. Con el cerrojo ocurre igual, porque dentro lleva la cuenta de cuántos lectores hay. En sus apuntes del MIT sobre este mismo asunto, el problema de los cerrojos de lectores se resume en que leer obliga a hacer escrituras caras <F id="03-guia_curso-2024-mit-61810-l-rcu" en="«The underlying problem with r_lock()»" />.
+
+Las maneras que vienen ahora intentan que quien lee no escriba nunca en un sitio en el que también escriben los demás.
+
+## Decir qué se está mirando
+
+<Desarrolla tema="punteros-de-peligro" />
+
+En vez de contar cuántos miran los precios, se puede apuntar quién mira qué. Cada caja tiene un sitio para ella sola, en su propia línea de caché. Antes de usar unos precios escribe allí su dirección, y al acabar la borra.
+
+<Codigo ejemplo="reciclar-memoria-compartida/maneras" archivo="peligro.h" region="anuncios" />
+
+Ese sitio es un <Define id="puntero-de-peligro">puntero de peligro</Define>. Escribe en él un solo hilo y lo lee cualquiera <F id="wg21-2023-p2530r3" en="p. 4" />. El dueño, antes de borrar, mira los de todas las cajas. Unos precios retirados se pueden liberar cuando ningún puntero de peligro los lleva señalando desde antes de que se retiraran <F id="wg21-2023-p2530r3" en="p. 4" />. McKenney lo llama un contador de referencias vuelto del revés, porque cada uno se apunta en su casa y quien tiene que recorrer las casas es el que libera <F id="mckenney-2026-perfbook" en="p. 139" />.
+
+Leer queda así:
+
+<Diseccion id="dis-proteger-un-puntero" />
+
+El bucle parece demasiado para algo tan sencillo como anunciar y usar. Para ver si sobra algo, hay un programa que prueba todos los órdenes en que se pueden mezclar los pasos de una caja y los del dueño. También cuenta con que lo que escribe un núcleo se queda un rato en su <C id="modelos-de-memoria-reales">búfer de escritura</C> antes de que lo vean los demás. Lo he pasado con tres maneras de leer:
+
+<Salida ejemplo="reciclar-memoria-compartida/ordenes" paso="buscar" />
+
+En la primera historia la caja lee la dirección y, antes de que se vea su anuncio, el dueño cambia los precios, mira los anuncios y no encuentra nada. El anuncio sale cuando ya se había decidido borrar. En la segunda la caja vuelve a mirar, ve que los precios siguen siendo los mismos y se fía. El dueño los cambia después, y como el anuncio seguía en el búfer tampoco lo ve.
+
+Con la espera, el anuncio ya ha salido cuando la caja vuelve a mirar. Entonces solo hay dos casos. Si el cambio fue antes, la caja encuentra otra dirección y empieza de nuevo. Si es después, el dueño encuentra el anuncio.
+
+Esa espera es una <T id="valla-de-memoria">valla</T>, y es lo único caro de toda la función:
+
+<RayosX id="rx-proteger-con-peligro" />
+
+En la mesa se ve por qué basta con mirar una sola dirección por hilo:
+
+<Laboratorio id="lab09" escena="sin-cerrojos/estoy-mirando-esto" />
+
+## Cuántos quedan esperando
+
+<Desarrolla tema="cuanto-queda-sin-liberar" />
+
+Mirar los anuncios de todos cada vez que cambia un precio sería mucho trabajo. El dueño guarda los retirados en una lista, y cuando tiene bastantes da un repaso:
+
+<Codigo ejemplo="reciclar-memoria-compartida/maneras" archivo="peligro.h" region="publica" />
+
+A un repaso sobreviven, como mucho, tantos precios como anuncios hay. Por eso `bastantes` tiene que ser mayor que el número de anuncios. Aquí es el doble, y así cada repaso libera por lo menos la mitad de la lista. Leer los anuncios de todos sale a uno, como mucho, por cada objeto liberado.
+
+Si retiran todos los hilos, cada uno tiene su lista, y ya se puede poner un tope a lo que queda sin liberar en todo el programa:
+
+<Ecuacion id="ec-retirados-sin-liberar" />
+
+Con ocho hilos y un anuncio cada uno son 128. Da igual cuántas veces se cambien los precios y da igual que alguien se quede parado. La propuesta de C++26 pone ese tope como la primera de sus ventajas <F id="wg21-2021-p1121r3" en="p. 6" />.
+
+Para recorrer una lista enlazada hace falta más de un anuncio. Al ir de un nodo al siguiente hay que tener protegidos los dos, y si por medio alguien quita el de detrás hay que volver a empezar <F id="wg21-2021-p1121r3" en="p. 7" />. Además se anuncia y se espera en cada nodo. Keir Fraser calculó lo que serían solo esas vallas en su árbol de búsqueda, y tardaba más de un 20 % más <F id="fraser-2004-epoch" en="p. 81" />.
+
+## Decir solo cuándo se ha entrado
+
+<Desarrolla tema="epocas" />
+
+Fraser buscó algo más barato para su tesis, de 2004. Un hilo no dice qué está mirando. Dice que ha entrado a mirar, y entre la entrada y la salida puede recorrer lo que quiera sin anunciar nada más.
+
+Hay un número para todo el programa, la *época*. Al entrar, cada hilo apunta en su sitio la época que ve, y al salir lo borra. Quien retira algo lo guarda en una lista que lleva el número de la época en la que ha entrado:
+
+<Codigo ejemplo="reciclar-memoria-compartida/maneras" archivo="epocas.h" region="datos" />
+
+<Codigo ejemplo="reciclar-memoria-compartida/maneras" archivo="epocas.h" region="usa" />
+
+De vez en cuando, alguien intenta pasar a la época siguiente. Solo puede si todos los que están dentro ya han visto la de ahora:
+
+<Codigo ejemplo="reciclar-memoria-compartida/maneras" archivo="epocas.h" region="adelanta" />
+
+Es la <Define id="reclamacion-por-epocas">reclamación por épocas</Define>. Con cada época que empieza se puede vaciar una de las listas viejas, que Fraser llama *listas de limbo* <F id="fraser-2004-epoch" en="pp. 79 y 80" />. Se vacía al entrar:
+
+<Codigo ejemplo="reciclar-memoria-compartida/maneras" archivo="epocas.h" region="entra" />
+
+Hay tres listas por hilo, y se van turnando. En la época 9 se usa la lista 0, donde quedaba lo que se retiró en la 6. Con dos listas se liberaría antes, porque en la 8 se volvería a usar la de la 6.
+
+<Predice id="con-dos-listas" pregunta="¿Bastaría con dos listas, si nadie pasa de época hasta que todos han visto la de ahora?" ejemplo="reciclar-memoria-compartida/tres-listas" paso="buscar">
+  <Opcion salida="Con 2 listas: bien">Sí, porque en la 8 todos han visto ya la 7</Opcion>
+  <Opcion salida="Con 2 listas: falla">No, porque puede quedar alguien de la 7 con algo de la 6</Opcion>
+  <Respuesta>
+
+He escrito los pasos de un lector, de quien retira y del reloj, y un programa que prueba todas las mezclas. Con dos listas encuentra una historia mala:
+
+<Salida ejemplo="reciclar-memoria-compartida/tres-listas" paso="buscar" />
+
+Blas entró en la 6 y sigue dentro cuando el reloj pasa a la 7. Ana entra ya en la 7 y encuentra el nodo, que sigue enganchado. Entonces Blas lo desengancha y lo guarda con el número que tenía él, el 6. Un nodo con la etiqueta 6 puede estar, por tanto, en manos de alguien de la 7, y hay que esperar a que se vayan también los de la 7.
+
+  </Respuesta>
+</Predice>
+
+A Fraser le pareció que no se veía a la primera, y lo explica con las mismas razones. Como los hilos no cambian de época todos a la vez, siempre hay dos listas llenándose <F id="fraser-2004-epoch" en="p. 80" />.
+
+## A quién hay que esperar
+
+<Desarrolla tema="periodo-de-gracia" />
+
+El dueño ya no sabe quién mira qué. Lo que hace es esperar a que salgan todos los que estaban dentro cuando retiró los precios, estuvieran mirando esos o no.
+
+Un hilo que en este momento no tiene entre manos nada compartido está en un <Define id="estado-de-reposo">estado de reposo</Define>. Y un rato en el que todos los hilos han pasado por lo menos una vez por un estado de reposo es un <Define id="periodo-de-gracia">periodo de gracia</Define> <F id="desnoyers-mckenney-2012-urcu" en="p. 2" />. Lo que se retiró antes de que empezara se puede liberar cuando acaba. Quien leía entonces ya ha terminado, y quien ha entrado después no ha podido encontrarlo.
+
+En este dibujo cada par de corchetes es una lectura, y en el instante 6 se retira algo:
+
+<Codigo ejemplo="reciclar-memoria-compartida/gracia" archivo="gracia.py" region="dibujo" />
+
+<Codigo ejemplo="reciclar-memoria-compartida/gracia" archivo="gracia.py" region="cuenta" />
+
+<Salida ejemplo="reciclar-memoria-compartida/gracia" paso="dibujo" />
+
+Se espera a Ana hasta que acaba la primera de sus dos lecturas, y a Carla. Diego empieza en el 10, cuando lo retirado ya no estaba, y da igual que siga leyendo cuando se libere. Por eso el periodo se acaba siempre que cada lectura se acabe, aunque no paren de llegar otras <F id="desnoyers-mckenney-2012-urcu" en="p. 2" />.
+
+<Instrumento id="ins-periodo-de-gracia" />
+
+Con punteros de peligro habría bastado con esperar a quien tuviera anunciado justo eso. En esta lámina están las tres maneras una encima de otra, con los mismos lectores:
+
+<Lamina id="lam-tres-formas-de-reciclar" recorrido="el-mismo-instante" />
+
+## Quitar ahora y borrar después
+
+<Desarrolla tema="rcu" />
+
+El núcleo de Linux trabaja así desde octubre de 2002 <F id="desnoyers-mckenney-2012-urcu" en="p. 1" />. Tiene tablas que se miran en cada paquete de red o en cada archivo que se abre y que cambian muy de tarde en tarde. Su manera se llama <Define id="rcu">RCU</Define>, de *read, copy, update*. Quien quiere cambiar algo lee lo que hay, prepara una copia cambiada y pone la copia en el sitio del original.
+
+Su documentación parte cada cambio en dos fases. En la de *eliminación* se quitan los punteros a lo viejo, y puede ocurrir mientras otros leen, porque quien lee encuentra lo viejo entero o lo nuevo entero. En la de *reclamación* se libera, y no puede empezar hasta que hayan terminado los lectores que había durante la primera <F id="linux-2026-whatis-rcu" en="«RCU overview»" />. En medio va el periodo de gracia. Con las funciones del núcleo, la cafetería quedaría más o menos así (no lo he ejecutado, porque solo existe dentro del núcleo):
+
+```c
+/* Quien lee. */
+rcu_read_lock();
+total = rcu_dereference(vigente)->desayuno;
+rcu_read_unlock();
+
+/* Quien cambia, con un cerrojo para que no haya dos a la vez. */
+vieja = vigente;
+rcu_assign_pointer(vigente, nueva);   /* eliminación */
+synchronize_rcu();                    /* espera el periodo de gracia */
+kfree(vieja);                         /* reclamación */
+```
+
+`rcu_read_lock` tiene nombre de cerrojo y no cierra nada. En los núcleos que se compilan para servidores no deja ni una instrucción <F id="desnoyers-mckenney-2012-urcu" en="p. 2" />. ¿Cómo sabe entonces `synchronize_rcu` que han salido todos? Por una regla. Quien está leyendo no puede dejar el procesador hasta que acabe, así que un núcleo que ha cambiado de tarea no estaba leyendo. El cambio de tarea es el estado de reposo, y el sistema operativo ya los contaba para lo suyo. Cuando todos los núcleos han cambiado de tarea una vez, el periodo de gracia ha pasado <F id="03-guia_curso-2024-mit-61810-l-rcu" en="«RCU idea 3»" />.
+
+Quien no pueda pararse a esperar tiene `call_rcu`, que deja apuntada una función para cuando acabe el periodo <F id="linux-2026-whatis-rcu" en="«RCU overview»" />. Un solo periodo sirve para todo lo que se haya retirado antes de que empezara, y si hay muchos cambios seguidos la espera se reparte entre todos <F id="desnoyers-mckenney-2012-urcu" en="p. 2" />.
+
+Nadie excluye a nadie, y eso se nota desde fuera. Con el cerrojo de lectores y escritores, cuando el dueño ha cambiado los precios nadie vuelve a cobrar con los viejos. Con RCU, una caja que ya había empezado sigue con los que tenía, y durante un momento hay dos clientes que pagan distinto por lo mismo. En una cafetería no importa. Si lo que se cambia es una lista de tarjetas robadas, hay que pensarlo. Entre los que cambian, RCU no pone orden ninguno, y necesitan un cerrojo suyo o que solo cambie un hilo <F id="desnoyers-mckenney-2012-urcu" en="p. 1" />.
+
+## Sin ser el sistema operativo
+
+<Desarrolla tema="rcu-en-espacio-de-usuario" />
+
+Un programa corriente no se entera de los cambios de tarea de sus hilos, y tampoco puede evitar que lo quiten del procesador a mitad de una lectura. En 2012 Mathieu Desnoyers, Paul McKenney y otros tres publicaron tres maneras de hacerlo sin ayuda del núcleo:
+
+<Comparativa titulo="RCU en un programa corriente">
+
+| | Qué hace quien lee | Qué se le pide al programa |
+|---|---|---|
+| Con reposos explícitos (QSBR) | nada | que cada hilo llame de vez en cuando a una función que dice que está en reposo <F id="desnoyers-mckenney-2012-urcu" en="p. 3" /> |
+| De uso general | apunta que entra y que sale, y pasa por una valla | casi nada, y por eso sirve para una biblioteca <F id="desnoyers-mckenney-2012-urcu" en="p. 3" /> |
+| Con señales | apunta que entra y que sale, sin valla | que ceda una <T id="senal">señal</T> <F id="desnoyers-mckenney-2012-urcu" en="p. 3" /> |
+
+</Comparativa>
+
+La primera es la más fácil de escribir. Hay un reloj que avanza con cada cambio, y cada hilo copia la hora cuando no tiene nada entre manos:
+
+<Codigo ejemplo="reciclar-memoria-compartida/maneras" archivo="reposo.h" region="lee" />
+
+<Codigo ejemplo="reciclar-memoria-compartida/maneras" archivo="reposo.h" region="publica" />
+
+`lee` es una lectura corriente. A cambio, la caja tiene que acordarse de llamar a `descansa` entre desayuno y desayuno, y la que se olvide deja a todas las demás esperando. En un programa con un bucle principal es una línea. Una biblioteca no puede pedírselo a los hilos de otro. CPython sin su cerrojo global usa esta manera, porque su intérprete ya tenía un sitio por el que cada hilo pasa a menudo, y <C id="pyobject">allí se cuenta</C>.
+
+La tercera quita la valla de quien lee y se la carga a quien libera. Antes de mirar los apuntes, manda una señal a cada hilo, y quien la recibe pasa por una valla en ese momento. Linux tiene desde hace años una llamada que hace esto sin señales, `membarrier`. McKenney advierte de que sirve igual para los punteros de peligro <F id="mckenney-2026-perfbook" en="p. 195, tabla 9.12" />, y tanto ellos como las épocas están aquí escritos de las dos maneras:
+
+<Codigo ejemplo="reciclar-memoria-compartida/maneras" archivo="barrera.h" region="barreras" />
+
+En `Ajena`, el que anuncia solo le pide al compilador que no cambie el orden. Sigue pudiendo tener el anuncio en el búfer, pero cuando el dueño va a mirar, el sistema obliga a todos los hilos del programa a vaciarlo.
+
+## Una caja que se duerme
+
+<Desarrolla tema="un-hilo-dormido" />
+
+La caja 1 empieza a cobrar un desayuno y se queda dormida con los precios en la mano. Mientras tanto, el dueño los cambia diez mil veces:
+
+<Codigo ejemplo="reciclar-memoria-compartida/maneras" archivo="dormido.cpp" region="dormido" />
+
+<Predice id="la-caja-dormida" pregunta="¿Con qué maneras se acumulan miles de precios viejos sin borrar?" ejemplo="reciclar-memoria-compartida/maneras" paso="dormido">
+  <Opcion salida="punteros de peligro            10000">Con todas, porque nadie sabe cuándo va a despertar</Opcion>
+  <Opcion salida="épocas                         10000">Con las épocas y con el reposo</Opcion>
+  <Opcion salida="épocas                            10">Con ninguna, porque la caja solo tiene unos en la mano</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="reciclar-memoria-compartida/maneras" paso="dormido" />
+
+Contando referencias queda sin borrar uno, el que tiene la caja. Con punteros de peligro quedan esos y los que esperan al siguiente repaso. Con épocas y con reposo no se borra ninguno, porque el dueño no sabe cuáles tiene la caja y tiene que suponer que podrían ser todos.
+
+  </Respuesta>
+</Predice>
+
+Son precios de 24 bytes, y diez mil ocupan poco. En un servidor que retire un mega por segundo, un hilo que espera un minuto a la red con una lectura abierta deja sesenta megas sin liberar. El hilo no tiene que hacer nada raro para pararse. Basta con que el sistema le quite el procesador, y no hay garantía de cuándo se lo devuelve <F id="fraser-2004-epoch" en="p. 81" />. Por eso en un programa con épocas o con RCU las lecturas se hacen cortas, y no se espera a nada dentro de una.
+
+<Laboratorio id="lab09" escena="sin-cerrojos/un-lector-dormido" />
+
+Al despertar la caja todo se va vaciando. En la segunda columna, después de cien cambios más, a cada manera le queda lo que tiene siempre en espera.
+
+## Cuánto cuesta cada una
+
+<Desarrolla tema="comparar-los-metodos" />
+
+La tabla de antes, entera:
+
+<Salida ejemplo="reciclar-memoria-compartida/maneras" paso="medir-todo" />
+
+De los punteros de peligro para abajo, a una caja le da igual que haya otras siete. Proteger cuesta unos pocos ciclos, y casi todos son la valla, porque al quitársela a quien lee baja a la mitad. Con reposos explícitos no cuesta nada, que es lo que prometían.
+
+El trabajo se ha ido al otro lado. Esto es lo que le cuesta al dueño cada cambio, contando pedir la memoria y borrarla:
+
+<Salida ejemplo="reciclar-memoria-compartida/maneras" paso="publicar" />
+
+Con siete cajas leyendo, cada cambio cuesta cientos de sumas. Todas tienen una copia de los precios y del puntero, y hay que quitárselas. Las filas con barrera ajena pagan aparte la llamada al sistema. Contar referencias sale mal también aquí, porque el dueño pelea por el mismo contador que las cajas.
+
+Para elegir hace falta mirar más cosas que el tiempo:
+
+<Comparativa titulo="Lo que se da a cambio">
+
+| | Contar referencias | Punteros de peligro | Épocas y RCU |
+|---|---|---|---|
+| Los que leen, ¿se estorban? | mucho <F id="wg21-2021-p1121r3" en="p. 6" /> | no <F id="wg21-2021-p1121r3" en="p. 6" /> | no <F id="wg21-2021-p1121r3" en="p. 6" /> |
+| Retirado y sin liberar | tiene un tope <F id="wg21-2021-p1121r3" en="p. 6" /> | tiene un tope <F id="wg21-2021-p1121r3" en="p. 6" /> | no tiene tope <F id="wg21-2021-p1121r3" en="p. 6" /> |
+| Coger un nodo, ¿puede fallar? | sí, y hay que empezar el recorrido otra vez <F id="mckenney-2026-perfbook" en="p. 195" /> | sí, igual <F id="mckenney-2026-perfbook" en="p. 195" /> | no <F id="mckenney-2026-perfbook" en="p. 195" /> |
+| Se libera sin que nadie lo pida | sí, si no hay ciclos <F id="mckenney-2026-perfbook" en="p. 196" /> | no, hay que retirar <F id="wg21-2021-p1121r3" en="p. 6" /> | no, hay que retirar <F id="wg21-2021-p1121r3" en="p. 6" /> |
+
+</Comparativa>
+
+La tercera fila pesa cuando hay que recorrer algo largo. Con RCU se escribe el recorrido como si no hubiera nadie más, y con punteros de peligro cada paso puede acabar en «vuelve al principio».
+
+También se combinan. El núcleo de Linux recorre sus estructuras con RCU, y a lo poco que quiere guardar mucho tiempo le sube un contador antes de salir <F id="mckenney-2026-perfbook" en="p. 196" />. Las lecturas quedan cortas, y al contador solo se va cuando hace falta.
+
+## La misma dirección, otra vez
+
+<Desarrolla tema="reciclar-cura-aba" />
+
+En <C id="sin-cerrojos">la pila sin cerrojos</C>, Ana lee que arriba está el nodo A y que detrás va el B, y se para. Blas saca los dos y mete uno nuevo, que ha caído en la dirección de A. Cuando Ana sigue, compara, ve la dirección que esperaba y pone B arriba, que ya no está en la pila. Es el <T id="problema-aba">problema ABA</T>, y allí se arregla con un contador que sube en cada cambio.
+
+Aquí la pila pide cada nodo con `new` y lo retira al sacarlo. Sacar es la misma función con el anuncio delante:
+
+<Codigo ejemplo="reciclar-memoria-compartida/pila" archivo="pila.h" region="saca" />
+
+Sin el anuncio, y con un `delete` nada más sacar, AddressSanitizer encuentra enseguida a alguien leyendo `vieja->sig` de un nodo borrado:
+
+<Salida ejemplo="reciclar-memoria-compartida/pila" paso="sin-cuidado" />
+
+Con él, cuatro hilos meten y sacan un millón doscientos mil nodos, y no falta ni sobra nada:
+
+<Salida ejemplo="reciclar-memoria-compartida/pila" paso="con-cuidado" />
+
+La pila no lleva contador. He preparado el reparto de antes, con Ana parada en el peor sitio, y Blas libera los nodos de las dos maneras:
+
+<Codigo ejemplo="reciclar-memoria-compartida/pila" archivo="aba.cpp" region="reparto" />
+
+<Predice id="ana-se-para" pregunta="¿Qué se encuentra Ana al seguir, si Blas ha retirado los nodos en vez de borrarlos?" ejemplo="reciclar-memoria-compartida/pila" paso="aba">
+  <Opcion salida="retirando : Ana cambia">La dirección que esperaba, igual que con `delete`</Opcion>
+  <Opcion salida="retirando : Ana ve que la cima es otra">Otra dirección, y no cambia nada</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="reciclar-memoria-compartida/pila" paso="aba" />
+
+  </Respuesta>
+</Predice>
+
+Mientras Ana tenga A anunciado, A no se libera. Si no se libera, `new` no puede entregar otra vez esa dirección, y el nodo nuevo de Blas cae en otro sitio. Para que Ana encontrara la misma dirección haría falta que el nodo de arriba fuera el mismo nodo.
+
+Eso todavía puede pasar si Blas, en vez de retirar A, lo vuelve a meter tal cual. Los nodos tienen que pasar por la lista de retirados antes de usarse otra vez. Con esa condición, las épocas y RCU quitan el problema igual, porque tampoco liberan nada que alguien pueda estar mirando <F id="desnoyers-mckenney-2012-urcu" en="p. 2, nota 1" />.
+
+## En C++26 ya vienen hechos
+
+<Desarrolla tema="reciclaje-en-cpp26" />
+
+C++26 trae los punteros de peligro y RCU en dos cabeceras nuevas <F id="07-spec-2026-wg21-cpp26-n5050" en="§32.11" />. Los compiladores de este libro todavía no las tienen:
+
+<Salida ejemplo="reciclar-memoria-compartida/norma" paso="gcc" />
+
+Con Clang 21.1 y la misma biblioteca sale igual. Lo que sigue está escrito con el borrador N5050 delante y no lo he podido compilar. Con punteros de peligro, los precios heredan de una clase de la biblioteca, que les da la función `retire`:
+
+```cpp
+struct Tarifas : std::hazard_pointer_obj_base<Tarifas> {
+    long cafe, tostada, desayuno;
+};
+std::atomic<Tarifas*> vigente;
+
+long cobra() {
+    std::hazard_pointer mira = std::make_hazard_pointer();
+    Tarifas* t = mira.protect(vigente);
+    return t->desayuno;
+}
+
+void publica(Tarifas* nueva) { vigente.exchange(nueva)->retire(); }
+```
+
+`protect` es el bucle de este capítulo. Anuncia, vuelve a leer y repite hasta que coinciden <F id="07-spec-2026-wg21-cpp26-n5050" en="§32.11.3.4.3, párrs. 2 y 5" />. La valla no aparece en ese texto. La norma exige el resultado, que es que no se libere nada que alguien tuviera protegido desde antes de retirarlo, y deja a cada biblioteca cómo conseguirlo <F id="07-spec-2026-wg21-cpp26-n5050" en="§32.11.3.1, párr. 6" />. En Folly, la biblioteca de Facebook de la que sale la propuesta, crear un `hazard_pointer` cuesta unos 4 nanosegundos y proteger con uno que ya se tenía, menos de uno <F id="wg21-2023-p2530r3" en="p. 6" />. Si se va a leer mucho conviene guardarlo.
+
+Con RCU cambia quien lee, que abre y cierra una región:
+
+```cpp
+struct Tarifas : std::rcu_obj_base<Tarifas> {
+    long cafe, tostada, desayuno;
+};
+std::atomic<Tarifas*> vigente;
+
+long cobra() {
+    std::scoped_lock dentro(std::rcu_default_domain());
+    return vigente.load()->desayuno;
+}
+
+void publica(Tarifas* nueva) { vigente.exchange(nueva)->retire(); }
+```
+
+Quien no pueda tocar la clase tiene `std::rcu_retire(p)`, que a cambio puede pedir memoria y fallar <F id="07-spec-2026-wg21-cpp26-n5050" en="§32.11.2.4.3, párrs. 8 y 9" />. Y hay dos funciones para esperar que se confunden con facilidad. `std::rcu_synchronize()` espera a que salgan los que estaban leyendo. `std::rcu_barrier()` espera a que se hayan hecho los borrados que había apuntados, que es lo que hace falta antes de cerrar el programa. Ninguna de las dos hace lo de la otra <F id="07-spec-2026-wg21-cpp26-n5050" en="§32.11.2.4.3, párrs. 2 a 5" />.
+
+Lo que la norma no dice en ningún caso es cuándo se libera. `retire` *puede* aprovechar para borrar lo que ya esté libre, y el número de objetos en espera tiene un tope que cada biblioteca elige y no está obligada a contar <F id="07-spec-2026-wg21-cpp26-n5050" en="§32.11.3.1, párr. 7" />. Un destructor que tenga que ejecutarse en un momento concreto, como el que cierra un archivo, no puede depender de esto.
+
+## Ejercicios
+
+<Ejercicio id="diez-y-no-otro" titulo="Diez, y después catorce" tipo="lapiz">
+
+En la prueba de la caja dormida, con punteros de peligro quedan 10 precios sin borrar después de diez mil cambios. Cien cambios después de que la caja despierte quedan 14. `bastantes` vale 16. Haz la cuenta de los dos números.
+
+<Pista>
+
+Sigue la longitud de la lista. ¿Cuántos sobreviven al primer repaso? ¿Cuántos cambios más hacen falta para el siguiente?
+
+</Pista>
+
+<Solucion>
+
+Mientras la caja duerme hay un anuncio, y a cada repaso sobrevive uno, los precios que ella tiene. El primer repaso llega al cambio 16 y deja la lista en 1. Desde ahí cada repaso necesita 15 cambios más. En los 9984 que quedan caben 665 repasos, que gastan 9975 cambios, y sobran 9. La lista tiene el que está protegido y esos 9.
+
+Al despertar, la lista tiene 10, y con 6 cambios más llega a 16. Ese repaso no encuentra ningún anuncio y la vacía. Quedan 94 cambios, que son 5 repasos de 16 y 14 precios sueltos.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="marcar-el-periodo" titulo="Marca el periodo de gracia" tipo="lapiz">
+
+Cuatro hilos leen, y algo se retira en el instante 9:
+
+<Codigo ejemplo="reciclar-memoria-compartida/gracia" archivo="otro.txt" />
+
+¿Cuándo se puede liberar con un periodo de gracia? ¿Y con punteros de peligro, si la única que lo tenía anunciado era Fran?
+
+<Pista>
+
+Busca qué corchetes tienen debajo la marca. Los que se abren después no cuentan.
+
+</Pista>
+
+<Solucion>
+
+<Salida ejemplo="reciclar-memoria-compartida/gracia" paso="otro" />
+
+En el 19, cuando acaba Eva, aunque Eva no haya mirado nunca lo que se retiró. Hugo empieza en el 10 y no cuenta. Con punteros de peligro, en el 11, en cuanto Fran termina la primera de sus lecturas. En la segunda ya no lo puede encontrar.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="fiarse-de-la-epoca" titulo="Fiarse de la época" tipo="lapiz">
+
+`entra` lee la época, la anuncia y vuelve a mirar si ha cambiado. Alguien quita la segunda lectura. ¿Se rompe algo si la quita solo quien lee? ¿Y si la quita solo quien retira?
+
+<Pista>
+
+Quien se para entre leer la época y anunciarla anuncia una vieja. Piensa para qué se usa ese número en cada caso.
+
+</Pista>
+
+<Solucion>
+
+<Salida ejemplo="reciclar-memoria-compartida/tres-listas" paso="sin-mirar" />
+
+A quien solo lee, el anuncio viejo lo protege de más. La época no puede avanzar mientras él siga dentro con un número atrasado, y se retrasan los borrados sin que pase nada malo.
+
+Quien retira usa además ese número como etiqueta. Con una etiqueta atrasada parece que el nodo lleva retirado más tiempo del que lleva, y se borra antes de que salga quien lo tiene.
+
+Se podría quitar en `lee` y dejarla en `publica`. La valla tiene que seguir en las dos, porque sin ella el anuncio puede tardar en verse.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="leer-la-carta-entera" titulo="Leer la carta entera" tipo="medicion">
+
+Los precios de las medidas caben en media línea de caché. Repite la medida con una carta de 512 precios, que son 4 KiB, y que cada lectura los sume todos. Antes de ejecutarlo, di qué maneras seguirán yendo peor con ocho hilos que con uno.
+
+<Pista>
+
+Lo que cuesta proteger no depende de cuánto se lea después.
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="reciclar-memoria-compartida/carta" archivo="carta.cpp" region="lecturas" />
+
+<Salida ejemplo="reciclar-memoria-compartida/carta" paso="medir" />
+
+Los punteros de peligro y las épocas se confunden con no hacer nada. Unos ciclos de más sobre los que cuesta sumar 512 números no se ven. Contar referencias sigue costando con ocho hilos, aunque ya no cien veces más, porque entre dos visitas al contador pasa más tiempo y es más raro coincidir.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="que-manera-pondrias" titulo="Qué manera pondrías" tipo="diseno">
+
+Elige cómo saber cuándo se puede liberar en cada caso, y di qué te haría cambiar de idea:
+
+- A. Una tabla de rutas que se consulta un millón de veces por segundo desde 32 hilos y cambia cada pocos segundos. Los hilos atienden peticiones en un bucle.
+- B. Una biblioteca con una cola sin cerrojos, que usarán programas que no conoces, desde hilos que no has creado tú.
+- C. Una imagen que ha pedido un usuario y que se le manda por la red poco a poco, durante varios segundos.
+- D. Una lista ordenada de un millón de nodos que se recorre entera muy a menudo, y de la que se quitan nodos todo el rato.
+
+<Pista>
+
+Mira cuánto dura cada lectura, quién controla los hilos y cuántos nodos pasa cada uno.
+
+</Pista>
+
+<Solucion>
+
+- A. Reposos explícitos. Al final de cada vuelta del bucle no hay ninguna ruta entre manos, y es el sitio para decirlo. Si algún hilo se queda esperando a una base de datos en mitad de una vuelta, tiene que avisar de que se va antes de esperar.
+- B. Punteros de peligro. No se les puede pedir a esos hilos que digan nada ni que no se duerman, y cada operación de la cola toca uno o dos nodos. El tope de memoria no depende de lo que hagan.
+- C. Contar referencias. Son segundos, y una lectura abierta tanto tiempo pararía las épocas de todo el programa. El contador se toca dos veces por envío, que no se nota.
+- D. Épocas o RCU. Con punteros de peligro habría una valla por nodo y, con tanto cambio, muchas vueltas al principio. Si recorrerla tarda demasiado se acumulan los retirados, y entonces hay que partir el recorrido en trozos y salir entre uno y otro.
+
+</Solucion>
+
+</Ejercicio>

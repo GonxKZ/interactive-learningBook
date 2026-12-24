@@ -65,7 +65,7 @@ export const mesaDeLaMaquinaDeL: Mesa<
     ],
     omite: [
       'Lo que ocupa cada valor en la memoria del ordenador, y quién recoge las celdas que ya no usa nadie.',
-      'Cómo encuentra la máquina el código de cada instrucción, que es lo que más tarda.',
+      'Cómo encuentra la máquina el código de cada instrucción.',
     ],
     fuentes: [
       { recurso: '06-2021-nystrom-crafting-interpreters-24-calls-and-functions', lugar: '§24.5.1' },

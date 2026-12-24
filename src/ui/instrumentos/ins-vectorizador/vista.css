@@ -1,7 +1,8 @@
 @layer componentes {
   .vector {
+    /* Dos de estos, con su tira, tienen que caber en la página de un teléfono. */
     display: grid;
-    gap: 6px;
+    gap: 5px;
     container: vector / inline-size;
     box-sizing: border-box;
     inline-size: min(100%, 34rem);
@@ -28,7 +29,7 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    min-block-size: 24px;
+    min-block-size: max(24px, 0.95rem);
     border-block-end: var(--trazo) solid var(--linea);
   }
 
@@ -41,7 +42,7 @@
   .vector-registro > div {
     display: grid;
     grid-template-columns: repeat(8, minmax(0, 1fr));
-    gap: 4px 3px;
+    gap: 3px;
   }
 
   /* El valor y, al lado, lo que tendría que valer si ha salido mal. Debajo, el número del sitio. */
@@ -54,7 +55,7 @@
     grid-template: 'valor valor' 1.4em 'numero numero' 1.2em / 1fr 1fr;
     place-items: center;
     box-sizing: border-box;
-    padding-block: 3px;
+    padding-block: 2px;
     border: var(--trazo) solid var(--linea-firme);
     border-radius: 3px;
     background: var(--papel-elevado);
@@ -123,7 +124,7 @@
     grid-template-rows: 1fr 1.1em;
     place-items: center;
     box-sizing: border-box;
-    block-size: 34px;
+    block-size: 28px;
     border: var(--trazo) dashed var(--linea-firme);
     border-radius: 3px;
     color: var(--tinta-secundaria);

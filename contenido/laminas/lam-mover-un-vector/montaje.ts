@@ -133,7 +133,7 @@ function vector(cual: Vector, { mira, copiadas, vacio }: Estado): readonly Solid
         grosor: hay ? 0.5 : HUELLA,
         material: hay ? 'aluminio' : 'carton',
       },
-      { luz: entero ? 1 : 0 },
+      { luz: entero ? 1 : 0, aparte: [0, 1.6, 0], turno: 0.4 },
     ),
     ...palabras,
   ];

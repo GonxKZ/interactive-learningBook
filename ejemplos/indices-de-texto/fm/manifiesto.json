@@ -1,0 +1,72 @@
+{
+  "id": "indices-de-texto/fm",
+  "titulo": "El índice FM",
+  "determinista": false,
+  "archivos": [
+    "compensa.cpp",
+    "comprobar.cpp",
+    "fm.hpp",
+    "lineas.cpp",
+    "medir.cpp",
+    "reloj.hpp",
+    "situar.cpp",
+    "sufijos.hpp"
+  ],
+  "pasos": [
+    {
+      "id": "comprobar",
+      "titulo": "Cuenta y sitúa lo mismo que el array",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 -march=x86-64-v3 comprobar.cpp -o comprobar && ./comprobar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "mal contadas 0\\n\\d+ apariciones, mal situadas 0"
+        }
+      }
+    },
+    {
+      "id": "compensa",
+      "titulo": "Cuándo sale a cuenta",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 -march=x86-64-v3 compensa.cpp -o compensa && ./compensa",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "a partir de \\d{3,4} preguntas"
+        }
+      }
+    },
+    {
+      "id": "medir",
+      "titulo": "El array y el índice, con textos cada vez mayores",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 -march=x86-64-v3 medir.cpp -o medir && ./medir 24",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "16384 +80 +\\d+ +5 +\\d+\\n(.|\\n)*16777216 +81920 +\\d{4,5} +5461 +\\d{4}"
+        }
+      }
+    },
+    {
+      "id": "lineas",
+      "titulo": "Cuántas líneas de caché toca cada búsqueda",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 -march=x86-64-v3 lineas.cpp -o lineas && ./lineas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "16384 +24\\.5 +21\\.1\\n(.|\\n)*16777216 +45\\.1 +28\\.6"
+        }
+      }
+    },
+    {
+      "id": "situar",
+      "titulo": "Lo que ocupa, y lo que cuesta decir dónde",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 -march=x86-64-v3 situar.cpp -o situar && ./situar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "GATTACA sale 241 veces\\ncontarlas cuesta +\\d{3} ciclos en total\\ndecir dónde está cada una +\\d{3,4} ciclos"
+        }
+      }
+    }
+  ]
+}

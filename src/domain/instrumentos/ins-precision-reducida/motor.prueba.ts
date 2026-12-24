@@ -331,6 +331,10 @@ describe('lo que se lee en cada pieza', () => {
       valor: 'sin error en los que quedan',
       cifras: ['Convertidos en 0: 0', 'Fuera del formato: 1'],
     });
+    expect(leer(acabar({ valores: '0,0001; 500', escalar: false }), 'balance')).toMatchObject({
+      valor: 'no queda ninguno',
+      cifras: ['Convertidos en 0: 1', 'Fuera del formato: 1'],
+    });
     expect(motor.examinar(acabar(), 'balance')?.termino).toBe('error-relativo');
   });
 });

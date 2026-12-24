@@ -1,12 +1,12 @@
 {
   "id": "sin-cerrojos/cola",
-  "huella": "485ab3034202da8fee9c00b0193e9572de5d695ef95396ce252b2e1602985914",
+  "huella": "2ba73f26cd610c1e538feeb6403cc32b0513b6a5462f75aabeafe835e2d444b1",
   "huellas": {
     "manifiesto": "b838ea5067ed778ee458cd50458c44b8aec1b814dab77eb594f97d3920c5e50d",
     "archivos": [
       {
         "nombre": "cola.h",
-        "huella": "c3cd73a60aca67c80bd1c73cf2b110d8e179a21862dad00bcdfdfca5b4f5cd75"
+        "huella": "67304076e647013df8a754793504860870711cda7c86b1d5304df8d0aecdd34d"
       },
       {
         "nombre": "cola.cpp",
@@ -18,7 +18,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-23T16:33:10.556Z",
+  "ejecutado": "2026-12-24T18:51:58.228Z",
   "herramientas": {
     "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
@@ -26,10 +26,10 @@
   },
   "estado": {
     "perfil": "low-power",
-    "megahercios": 1399,
+    "megahercios": 1400,
     "megaherciosPermitidos": 4001,
     "turbo": true,
-    "carga": 38.28
+    "carga": 18.56
   },
   "pasos": [
     {
@@ -37,7 +37,7 @@
       "orden": "g++ -std=c++23 -O2 -Wall -Wextra cola.cpp -o cola && ./cola",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "metidos            2000000\nsacados una vez    2000000\nfuera de orden           0\nayudas                8557\n",
+      "salida": "metidos            2000000\nsacados una vez    2000000\nfuera de orden           0\nayudas               45789\n",
       "errores": ""
     },
     {

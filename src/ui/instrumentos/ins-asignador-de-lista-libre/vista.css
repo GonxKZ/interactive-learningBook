@@ -8,7 +8,7 @@
 @layer componentes {
   .hilvan {
     --cabeza: 1.5rem;
-    --cuentas: 1.625rem;
+    --cuentas: 1.75rem;
     --mandos: 0px;
     --hueco: 3px;
     --fijo: calc(var(--cabeza) + var(--cuentas) + var(--mandos) + 2 * var(--hueco));
@@ -16,7 +16,7 @@
     /* Lo que quepa, sin que una casilla baje de lo que se acierta con el dedo. */
     --alto: clamp(
       var(--fijo) + var(--de-alto) * 31px,
-      var(--alto-de-dibujo),
+      var(--alto-de-dibujo, 28rem),
       var(--fijo) + var(--de-alto) * 3.25rem
     );
     --u: calc(100cqi / var(--ancho));
@@ -220,7 +220,7 @@
 
   .hilvan__bloque[data-estado='descartado'] > .hilvan__molde {
     border-color: var(--tinta-secundaria);
-    background: repeating-linear-gradient(-45deg, var(--linea) 0 1px, transparent 1px 6px);
+    background: none;
   }
 
   .hilvan__bloque[data-estado='se-libera'] > .hilvan__papel {
@@ -317,12 +317,17 @@
 
   /* — Lo que se lee en cada bloque ———————————————————————————————————————————————— */
 
+  /* Una muesca por palabra, arriba y abajo: una raya entera cruzaría lo que hay escrito. */
   .hilvan__datos > i {
-    background: repeating-linear-gradient(
+    --muescas: repeating-linear-gradient(
       90deg,
       transparent 0 calc(var(--u) - 1px),
-      var(--linea) calc(var(--u) - 1px) var(--u)
+      var(--linea-firme) calc(var(--u) - 1px) var(--u)
     );
+
+    background:
+      var(--muescas) top / 100% 5px no-repeat,
+      var(--muescas) bottom / 100% 5px no-repeat;
   }
 
   .hilvan .hilvan__datos > .hilvan__sobra {
@@ -352,6 +357,10 @@
     font-size: 1.0625rem;
     font-weight: var(--peso-fuerte);
     line-height: 1;
+  }
+
+  .hilvan__dueno[data-se-va] > b {
+    text-decoration: line-through 2px;
   }
 
   .hilvan__dueno > small,
@@ -524,7 +533,7 @@
   @container vista (max-width: 12rem) {
     .hilvan {
       --cabeza: 2.25rem;
-      --u: max(23.6px, 100cqi / var(--ancho));
+      --u: max(24.4px, 100cqi / var(--ancho));
     }
 
     .hilvan__cabecera {
@@ -535,6 +544,17 @@
     .hilvan__peticion,
     .hilvan__sin-sitio {
       flex: 1 0 100%;
+    }
+
+    /* Si los dos crecieran como el resto, no cabrían en el mismo renglón. */
+    .hilvan__carrete,
+    .hilvan__marcador {
+      font-size: min(0.75rem, 18px);
+    }
+
+    .hilvan__marcador {
+      padding-inline-end: 4px;
+      translate: calc(4px - 100%);
     }
 
     .hilvan__cuentas {

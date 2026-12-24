@@ -8,17 +8,19 @@
 
 @layer componentes {
   .abaco {
-    --cabeza: 3.25rem;
+    --cabeza: calc(3px + 1.625rem + max(24px, 1.5rem));
     --pie: 1.875rem;
     --mandos: 0px;
     --hueco: 3px;
     --boton: max(44px, 2.75rem);
     /* Lo que queda para las varillas. */
-    --queda: calc(var(--alto-de-dibujo) - var(--cabeza) - var(--pie) - var(--mandos) - 3 * var(--hueco));
+    --queda: calc(
+      var(--alto-de-dibujo, 26rem) - var(--cabeza) - var(--pie) - var(--mandos) - 3 * var(--hueco)
+    );
     --de-alto: calc(var(--se-ven) + var(--blanco));
     --u: calc(100cqi / var(--ancho));
     /* Lo que quepa, sin que un bloque baje de lo que se acierta con el dedo. */
-    --p: clamp(32.5px, var(--queda) / var(--de-alto), 2.875rem);
+    --p: clamp(33.7px, var(--queda) / var(--de-alto), 2.875rem);
     --h: calc((1 - var(--blanco)) * var(--p));
 
     display: grid;
@@ -30,6 +32,7 @@
   }
 
   .abaco:has(> .abaco__mandos) {
+    --pie: 1.5rem;
     --mandos: calc(2 * var(--boton) + var(--hueco));
   }
 
@@ -77,28 +80,41 @@
     block-size: var(--cabeza);
   }
 
+  /* Cada uno pega a su lado lo suyo, y así la lista queda en la orilla por la que baja su cordel. */
   .abaco__monton {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0 0.375rem;
-    align-content: space-between;
+    display: grid;
+    grid-template: 'nombre uso' 1fr 'lista buzon' max(24px, 1.5rem) / auto auto;
     align-items: center;
-    padding: 0.125rem 0.375rem 0;
+    justify-content: space-between;
+    padding-inline: 0.375rem;
     border-block-start: 3px solid var(--suya);
     background: var(--papel);
     white-space: nowrap;
   }
 
   .abaco__monton[data-de='2'] {
-    justify-content: flex-end;
+    grid-template-areas: 'uso nombre' 'buzon lista';
   }
 
   .abaco__monton[data-de='global'] {
-    justify-content: center;
     border-block-start-style: dashed;
   }
 
+  .abaco[data-reparto='hoard'] .abaco__monton {
+    grid-template: 'nombre' 1.25rem 'uso' 1fr 'medida' 0.75rem / minmax(0, 1fr);
+    justify-items: start;
+  }
+
+  .abaco[data-reparto='hoard'] .abaco__monton[data-de='global'] {
+    justify-items: center;
+  }
+
+  .abaco[data-reparto='hoard'] .abaco__monton[data-de='2'] {
+    justify-items: end;
+  }
+
   .abaco__nombre {
+    grid-area: nombre;
     display: flex;
     gap: 0.25rem;
     align-items: center;
@@ -120,15 +136,16 @@
   }
 
   .abaco__en-uso {
+    grid-area: uso;
     font-size: 0.6875rem;
   }
 
   /* Lo usado de lo recibido, con la raya de tres cuartos por debajo de la que sobra demasiado. */
   .abaco__medida {
     position: relative;
-    flex: 1 0 100%;
+    grid-area: medida;
+    inline-size: 100%;
     block-size: 0.5rem;
-    margin-block-end: 0.25rem;
     border: 1px solid var(--linea-firme);
     background: linear-gradient(var(--suya) 0 0) 0 0 / calc(var(--lleno) * 100%) 100% no-repeat;
     print-color-adjust: exact;
@@ -144,27 +161,18 @@
 
   .abaco__cabeza {
     display: grid;
+    grid-area: lista;
     grid-auto-flow: column;
     gap: 0.25rem;
     align-items: center;
-    min-block-size: 24px;
+    justify-content: start;
+    min-inline-size: 24px;
+    block-size: 100%;
     font-size: 0.6875rem;
   }
 
-  .abaco__monton[data-de='1'] > .abaco__cabeza[data-clase='lista'] {
-    order: 1;
-  }
-
-  .abaco__monton[data-de='1'] > .abaco__cabeza[data-clase='buzon'] {
-    order: 2;
-  }
-
-  .abaco__monton[data-de='2'] > .abaco__cabeza[data-clase='lista'] {
-    order: 2;
-  }
-
-  .abaco__monton[data-de='2'] > .abaco__cabeza[data-clase='buzon'] {
-    order: 1;
+  .abaco__cabeza[data-clase='buzon'] {
+    grid-area: buzon;
   }
 
   /* — Las varillas y las cajas ———————————————————————————————————————————————————— */
@@ -243,11 +251,11 @@
   .abaco__bloque > b {
     display: grid;
     place-items: center;
-    min-inline-size: 1.25rem;
-    block-size: 1.25rem;
-    padding-inline: 0.125rem;
+    min-inline-size: min(1.25rem, 0.84 * var(--u));
+    block-size: min(1.25rem, 0.84 * var(--u));
     border-radius: var(--redondo);
     background: var(--suya);
+    font-size: min(0.75rem, 0.52 * var(--u));
     font-weight: var(--peso-fuerte);
     print-color-adjust: exact;
   }
@@ -258,8 +266,8 @@
 
   /* Un hueco es un aro con la forma del hilo que lo tiene en su lista, y con puntos si espera en un buzón. */
   .abaco__bloque > i {
-    inline-size: 0.6875rem;
-    block-size: 0.6875rem;
+    inline-size: min(0.6875rem, 0.42 * var(--u));
+    aspect-ratio: 1;
     border: 2px solid var(--suya, var(--linea-firme));
     border-radius: var(--redondo, 1rem);
   }
@@ -288,7 +296,6 @@
   }
 
   .abaco__cordeles > path {
-    pointer-events: stroke;
     stroke: var(--suya);
     vector-effect: non-scaling-stroke;
   }
@@ -373,10 +380,14 @@
     color: var(--tinta-secundaria);
   }
 
-  /* Con la letra al doble en un teléfono se desliza todo a la vez, y no un trozo dentro de otro. */
+  /*
+   * Con la letra al doble en un teléfono se desliza todo a la vez, y no un trozo dentro de otro. Los montones van uno
+   * debajo de otro.
+   */
   @container vista (max-width: 12rem) {
     .abaco {
-      --u: max(23.6px, 100cqi / var(--ancho));
+      --u: max(24.4px, 100cqi / var(--ancho));
+      --p: 44px;
     }
 
     .abaco .abaco__ventana {
@@ -384,11 +395,23 @@
     }
 
     .abaco__cabecera {
+      grid-auto-flow: row;
       block-size: auto;
+    }
+
+    .abaco__monton,
+    .abaco[data-reparto='hoard'] .abaco__monton {
+      grid-template: 'nombre uso' auto 'lista buzon' auto 'medida medida' auto / auto auto;
+      justify-items: start;
     }
 
     .abaco__mandos > div {
       flex-wrap: wrap;
+    }
+
+    .abaco__mandos button {
+      flex: 1 0 auto;
+      padding-inline: 0.5rem;
     }
   }
 }

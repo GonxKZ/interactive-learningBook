@@ -48,6 +48,10 @@ test('el hilo del que libera entra por el último bloque y cruza la caja del otr
   ]);
   expect(cadena.map(({ alLado }) => alLado)).toEqual([false, true, true, true, false, true, true, true]);
   expect(caboDe(estado, { trozo: 2, lugar: 3 })).toEqual({ fila: 1, x: INICIO + 3.5 });
+  // El que llega de la cabeza y el que sube a la caja de encima se cruzan en el mismo blanco, y no se tocan.
+  const [llega, , , , sube] = cadena;
+  expect(llega?.hacia.x).toBeGreaterThan(INICIO + 3.5);
+  expect(sube?.hacia.x).toBeLessThan(INICIO + 3.5);
 });
 
 test('con Hoard no hay listas, y con buzones hay cuatro', () => {

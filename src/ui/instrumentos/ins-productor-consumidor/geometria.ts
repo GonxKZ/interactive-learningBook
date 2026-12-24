@@ -16,7 +16,7 @@ const ORILLA = 0.33;
 const ENTRE_CAJAS = 0.08;
 export const INICIO = NUMERO + ORILLA;
 export const ANCHO = INICIO + 2 * BLOQUES_POR_TROZO + ENTRE_CAJAS + ORILLA;
-export const BLANCO = 0.26;
+export const BLANCO = 0.3;
 
 export const HOJA: Hoja = {
   blanco: BLANCO,
@@ -73,17 +73,22 @@ export interface Eslabon extends Enlace {
   readonly alLado: boolean;
 }
 
+/** Lo que se aparta del centro del bloque el hilo que llega, para no tocar al que sale por el otro lado de la caja. */
+const APARTADO = 0.2;
+
 /** El hilo de una lista, eslabón a eslabón, desde su cabeza. */
 export function eslabonesDe(estado: Estado, lista: Lista, cabeza: Cabo): readonly Eslabon[] {
-  const lado = lista.de === 1 ? 'izquierda' : 'derecha';
+  const [lado, haciaSuLado] =
+    lista.de === 1 ? (['izquierda', -APARTADO] as const) : (['derecha', APARTADO] as const);
   return lista.sitios.map((sitio, lugar) => {
     const antes = lista.sitios[lugar - 1];
-    const hacia = caboDe(estado, sitio);
-    const desde = antes === undefined ? cabeza : caboDe(estado, antes);
-    return {
-      ...{ de: antes === undefined ? lista.id : idDe(antes), a: idDe(sitio) },
-      ...{ lista, lado, desde, hacia },
-      alLado: antes?.trozo === sitio.trozo && Math.abs(antes.lugar - sitio.lugar) === 1,
-    };
+    const centro = caboDe(estado, sitio);
+    if (antes === undefined) {
+      const hacia = { ...centro, x: centro.x + haciaSuLado };
+      return { de: lista.id, a: idDe(sitio), lista, lado, desde: cabeza, hacia, alLado: false };
+    }
+    const alLado = antes.trozo === sitio.trozo && Math.abs(antes.lugar - sitio.lugar) === 1;
+    const hacia = alLado ? centro : { ...centro, x: centro.x - haciaSuLado };
+    return { de: idDe(antes), a: idDe(sitio), lista, lado, desde: caboDe(estado, antes), hacia, alLado };
   });
 }

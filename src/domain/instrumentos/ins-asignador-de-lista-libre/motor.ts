@@ -185,6 +185,14 @@ const libres = ({ bloques }: Estado): readonly Bloque[] => bloques.filter(({ de 
 
 const suma = (numeros: readonly number[]): number => numeros.reduce((total, numero) => total + numero, 0);
 
+/** Lo que se entregó sin que nadie lo pidiera. En uno que se está liberando ya no sobra nada, porque no es de nadie. */
+export const sobraDentro = (estado: Estado): number =>
+  suma(
+    estado.bloques.map((bloque) =>
+      bloque.de === null || seEstaLiberando(estado, bloque) ? 0 : bloque.mide - ETIQUETA - bloque.de.pidio,
+    ),
+  );
+
 /** Un cambio de estado y lo que hay que contar de él. */
 interface Efecto {
   readonly estado: Estado;
@@ -450,11 +458,20 @@ function fichaDeParte(estado: Estado, bloque: Bloque, parte: string): Ficha | nu
   if (parte === 'datos' && de !== null) {
     const caben = mide - ETIQUETA;
     return {
-      nombre: `Datos de \`${de.nombre}\`, en el byte ${en + ETIQUETA}`,
-      valor: `${plural(de.pidio, 'byte pedido', 'bytes pedidos')} de ${caben}`,
-      explicacion: `Empiezan en el byte ${en + ETIQUETA}, que es la dirección que recibió el programa. ${
-        caben === de.pidio ? 'No sobra ninguno.' : `Sobran ${caben - de.pidio} que nadie va a usar.`
-      }`,
+      ...(seEstaLiberando(estado, bloque)
+        ? {
+            nombre: `Lo que deja \`${de.nombre}\``,
+            valor: `${caben} bytes`,
+            explicacion:
+              'Ya no son de nadie. Cuando el hueco entre en la lista, aquí irán los dos enlaces y el pie.',
+          }
+        : {
+            nombre: `Datos de \`${de.nombre}\`, en el byte ${en + ETIQUETA}`,
+            valor: `${plural(de.pidio, 'byte pedido', 'bytes pedidos')} de ${caben}`,
+            explicacion: `Empiezan en el byte ${en + ETIQUETA}, que es la dirección que recibió el programa. ${
+              caben === de.pidio ? 'No sobra ninguno.' : `Sobran ${caben - de.pidio} que nadie va a usar.`
+            }`,
+          }),
       relaciones: [
         {
           tipo: 'necesita',
@@ -505,9 +522,7 @@ function fichaDeCuenta(estado: Estado, cual: string): Ficha | null {
     case 'dentro':
       return {
         nombre: 'Bytes que sobran dentro de los bloques',
-        valor: String(
-          suma(estado.bloques.map(({ mide, de }) => (de === null ? 0 : mide - ETIQUETA - de.pidio))),
-        ),
+        valor: String(sobraDentro(estado)),
         explicacion: 'Se entregaron sin que nadie los pidiera. Es la fragmentación interna.',
         termino: 'fragmentacion',
       };

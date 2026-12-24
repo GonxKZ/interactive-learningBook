@@ -25,9 +25,9 @@ import type { Eslabon, Lista } from './geometria.ts';
 
 type Props = PropsDeVista<typeof mesaDelProductor>;
 
-/** Las varillas que se ven como poco. En la escena libre caben más, para no tener que deslizar enseguida. */
+/** Las varillas que se ven como poco. En la escena libre, dos más de las que se usan sin tocar nada. */
 const VARILLAS = 4;
-const VARILLAS_LIBRES = 6;
+const VARILLAS_LIBRES = 5;
 const LIBRE = 'libre';
 
 const HILOS: readonly Hilo[] = [1, 2];
@@ -204,17 +204,17 @@ function Mandos({ estado, actuar, pieza }: Pick<Props, 'estado' | 'actuar' | 'pi
       {HILOS.map((hilo) => (
         <div key={hilo} data-de={hilo}>
           <span className="abaco__nombre">{hilo}</span>
-          {manda('pide 1', { tipo: 'pedir', hilo, cuantos: 1 }, `El hilo ${hilo} pide un bloque`)}
-          {manda('pide 4', { tipo: 'pedir', hilo, cuantos: 4 }, `El hilo ${hilo} pide cuatro bloques`)}
+          {manda('pide 1', { tipo: 'pedir', hilo, cuantos: 1 }, `Hilo ${hilo}: pide 1 bloque`)}
+          {manda('pide 4', { tipo: 'pedir', hilo, cuantos: 4 }, `Hilo ${hilo}: pide 4 bloques`)}
           {manda(
             objeto === undefined ? 'libera' : `libera ${objeto}`,
             objeto === undefined ? null : { tipo: 'liberar', hilo, objeto },
-            objeto === undefined ? 'No hay nada que liberar' : `El hilo ${hilo} libera ${objeto}`,
+            objeto === undefined ? `Hilo ${hilo}: libera` : `Hilo ${hilo}: libera ${objeto}`,
           )}
           {manda(
             'todo',
             objeto === undefined ? null : { tipo: 'liberar-todos', hilo },
-            `El hilo ${hilo} libera todo`,
+            `Hilo ${hilo}: libera todo`,
           )}
         </div>
       ))}
@@ -236,7 +236,7 @@ function Sistema({
   return (
     <p className="abaco__sistema" {...pieza('sistema')}>
       <b data-valor>{plural(trozos.length, 'trozo')}</b> del sistema,{' '}
-      {plural(trozos.length * BLOQUES_POR_TROZO, 'bloque')}. En uso a la vez, como mucho {maximo}.
+      {plural(trozos.length * BLOQUES_POR_TROZO, 'bloque')}. En uso, como mucho {maximo}.
     </p>
   );
 }

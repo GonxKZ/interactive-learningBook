@@ -1,7 +1,7 @@
 /**
  * El montón es una torre a escala, y su final, una tapa que solo puede bajar hasta el último trozo que no está libre. Lo
- * que la sujeta puede ser una raya de 768 bytes. De pie sobre ese trozo hay una vara, que es el umbral de recorte: si la
- * tapa queda por encima de su punta, baja.
+ * que la para puede ser una raya de 768 bytes. En esa misma repisa hay una vara de pie, que es el umbral de recorte: si la
+ * tapa llega a su punta, baja.
  */
 import { mesaDeLaCima } from '#dominio/instrumentos/ins-quien-fija-la-cima/instrumento.ts';
 import { cimaEn } from '#dominio/instrumentos/ins-quien-fija-la-cima/motor.ts';
@@ -15,9 +15,6 @@ import type { Medidas } from '../formas/comun.ts';
 import { aEscala, banderinesDe, FINO, paginasEnMemoria, PAGINA } from './geometria.ts';
 
 type Props = PropsDeVista<typeof mesaDeLaCima>;
-
-/** El umbral de `mmap` con el que empieza todo programa. */
-const UMBRAL = 128 * 1024;
 
 /** Dónde empieza algo y cuánto mide, como partes de la altura del dibujo. */
 const alto = (en: number, mide: number): Medidas => ({
@@ -43,33 +40,37 @@ function Torre({ estado, anterior, pieza, relacion }: Props) {
   const { trozos, fin } = estado;
   const cima = cimaEn(estado);
   const ultimo = trozos.at(-1);
-  const seHaMovido = anterior !== null && anterior.fin !== fin;
+  const haBajado = anterior !== null && anterior.fin > fin;
   return (
-    <div className="cima__torre" {...pieza('monton')}>
-      {trozos.map((trozo) =>
-        trozo.mide < FINO ? (
-          <i key={trozo.en} className="cima__raya" style={alto(trozo.en, trozo.mide)} />
-        ) : (
-          <div
-            key={trozo.en}
-            className="cima__trozo"
-            data-uso={trozo.uso.tipo}
-            style={alto(trozo.en, trozo.mide)}
-            {...pieza(idDe(trozo))}
-          >
-            <Rotulo trozo={trozo} />
-          </div>
-        ),
-      )}
-      {seHaMovido && <i className="cima__antes" style={alto(anterior.fin, 0)} />}
-      <div className="cima__cima" style={alto(cima, fin - cima)} {...pieza('cima')}>
-        <span className="cima__tapa">
-          <span>cima</span>
-          <b data-valor>{numeroEscrito(fin - cima)}</b>
-        </span>
-        {ultimo !== undefined && <i className="cima__sujeta" {...relacion(idDe(ultimo), 'cima')} />}
+    <>
+      <div className="cima__torre" style={alto(0, fin)} {...pieza('monton')}>
+        {trozos.map((trozo) =>
+          trozo.mide < FINO ? (
+            <i key={trozo.en} className="cima__raya" style={alto(trozo.en, trozo.mide)} />
+          ) : (
+            <div
+              key={trozo.en}
+              className="cima__trozo"
+              data-uso={trozo.uso.tipo}
+              style={alto(trozo.en, trozo.mide)}
+              {...pieza(idDe(trozo))}
+            >
+              <Rotulo trozo={trozo} />
+            </div>
+          ),
+        )}
+        {haBajado && <i className="cima__antes" style={alto(anterior.fin, 0)} />}
+        <div className="cima__cima" style={alto(cima, fin - cima)} {...pieza('cima')}>
+          <span className="cima__tapa">
+            <span>cima</span>
+            <b data-valor>{numeroEscrito(fin - cima)}</b>
+          </span>
+        </div>
       </div>
-    </div>
+      {ultimo !== undefined && (
+        <i className="cima__tope" style={alto(cima, 0)} {...relacion(idDe(ultimo), 'cima')} />
+      )}
+    </>
   );
 }
 
@@ -118,15 +119,23 @@ function Banderines({ estado, pieza, relacion }: Props) {
   );
 }
 
-/** Los dos umbrales, cada uno una vara de su medida: la de recorte, de pie sobre lo último ocupado, y la de `mmap`. */
+/** A partir de aquí, encima de la vara ya no cabe su letrero. */
+const MUY_ALTA = 0.86;
+
+/** Los dos umbrales, cada uno una vara de su medida: la de recorte, de pie sobre el tope, y la de `mmap`, en el suelo. */
 function Varas({ estado, pieza, relacion }: Props) {
   const { umbralDeMmap, umbralDeRecorte } = estado;
+  const cima = cimaEn(estado);
   return (
-    <div className="cima__umbrales" {...pieza('umbrales')}>
+    <>
+      <span className="cima__umbrales" {...pieza('umbrales')}>
+        umbrales
+      </span>
       <div
         className="cima__vara"
         data-cual="recorte"
-        style={alto(cimaEn(estado), umbralDeRecorte)}
+        data-muy-alta={aEscala(cima + umbralDeRecorte) > MUY_ALTA ? '' : undefined}
+        style={alto(cima, umbralDeRecorte)}
         {...pieza('umbrales/recorte')}
       >
         <i {...relacion('umbrales/recorte', 'cima')} />
@@ -142,7 +151,7 @@ function Varas({ estado, pieza, relacion }: Props) {
           <b data-valor>{numeroEscrito(umbralDeMmap)}</b>
         </span>
       </div>
-    </div>
+    </>
   );
 }
 
@@ -153,10 +162,7 @@ function Campo(props: Props) {
     <div className="cima__campo">
       <div className="cima__paginas" style={alto(0, fin)}>
         {presentes.map(({ desde, hasta }) => (
-          <i
-            key={desde}
-            style={{ ...alto(desde * PAGINA, (hasta - desde) * PAGINA), ...{ '--fin': aEscala(fin) } }}
-          />
+          <i key={desde} style={alto(desde * PAGINA, (hasta - desde) * PAGINA)} />
         ))}
       </div>
       <Torre {...props} />
@@ -165,6 +171,7 @@ function Campo(props: Props) {
       {enCurso?.fase === 'ampliar' && (
         <span className="cima__pedido" style={alto(0, enCurso.mide)}>
           <strong>{enCurso.nombre}</strong>
+          <i />
         </span>
       )}
       {aparte.map(({ nombre, mide }) => (
@@ -243,12 +250,10 @@ function AMedias({ estado: { enCurso, trozos, aparte }, medio, actuar, pieza }: 
 }
 
 function Vista(props: Props) {
-  const { estado, configuracion, paso, pieza } = props;
-  // Con un bloque que llega a la vara de `mmap`, la zona aparte necesita más sitio, y lo tiene toda la historia.
-  const conAparte = configuracion.programa.some((una) => una.tipo === 'pedir' && una.bytes >= UMBRAL);
+  const { estado, paso, pieza } = props;
   return (
     <Dibujo paso={paso}>
-      <div className="cima" data-con-aparte={conAparte ? '' : undefined}>
+      <div className="cima">
         <Campo {...props} />
         <Cuentas estado={estado} pieza={pieza} />
         <AMedias {...props} />

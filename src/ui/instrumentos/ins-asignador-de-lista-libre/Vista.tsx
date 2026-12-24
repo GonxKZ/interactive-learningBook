@@ -4,6 +4,7 @@
  */
 import type { ReactNode } from 'react';
 import { mesaDelAsignador } from '#dominio/instrumentos/ins-asignador-de-lista-libre/instrumento.ts';
+import { sobraDentro } from '#dominio/instrumentos/ins-asignador-de-lista-libre/motor.ts';
 import type { Bloque, Estado } from '#dominio/instrumentos/ins-asignador-de-lista-libre/motor.ts';
 import { Dibujo } from '../formas/Dibujo.tsx';
 import type { Medidas } from '../formas/comun.ts';
@@ -141,7 +142,7 @@ function BloqueDibujado({
     const seLibera = enCurso !== null && 'en' in enCurso && enCurso.en === en;
     const datos = trozosDe(primera + 1, cuantas - 1);
     const suya = cajaDe(datos);
-    const sobran = mide - PALABRA - de.pidio;
+    const sobran = seLibera ? 0 : mide - PALABRA - de.pidio;
     return (
       <div
         className="hilvan__bloque"
@@ -158,12 +159,10 @@ function BloqueDibujado({
           {trozosDe(primera + 1 + de.pidio / PALABRA, sobran / PALABRA).map((trozo) => (
             <i key={trozo.fila} className="hilvan__sobra" style={sitio(trozo, suya)} />
           ))}
-          <span className="hilvan__dueno">
+          <span className="hilvan__dueno" data-se-va={seLibera ? '' : undefined}>
             <b data-valor>{de.nombre}</b>
             {suya.palabras >= 4 && (
-              <small>
-                {de.pidio} de {mide - PALABRA}
-              </small>
+              <small>{seLibera ? `${mide - PALABRA} bytes` : `${de.pidio} de ${mide - PALABRA}`}</small>
             )}
           </span>
         </span>
@@ -336,14 +335,10 @@ const cuantos = (numero: number, cosa: string): string => `${numero} ${cosa}${nu
 
 function Cuentas({ estado, pieza }: Pick<Props, 'estado' | 'pieza'>) {
   const huecos = estado.bloques.filter(({ de }) => de === null).map(({ mide }) => mide);
-  const dentro = estado.bloques.reduce(
-    (total, { mide, de }) => total + (de === null ? 0 : mide - PALABRA - de.pidio),
-    0,
-  );
   const cuentas = [
     ['libre', 'libres', huecos.reduce((total, mide) => total + mide, 0)],
     ['mayor', 'mayor', Math.max(0, ...huecos)],
-    ['dentro', 'dentro', dentro],
+    ['dentro', 'dentro', sobraDentro(estado)],
     ['mirados', 'mirados', estado.mirados],
   ] as const;
   return (

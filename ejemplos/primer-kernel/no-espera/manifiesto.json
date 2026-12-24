@@ -1,0 +1,21 @@
+{
+  "id": "primer-kernel/no-espera",
+  "titulo": "La llamada vuelve antes de que acabe el kernel",
+  "archivos": [
+    "vuelve.cu"
+  ],
+  "pasos": [
+    {
+      "id": "vuelve",
+      "titulo": "Cómo va el kernel cuando vuelve la llamada",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 vuelve.cu -o vuelve && ./vuelve",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "y el kernel está sin acabar"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

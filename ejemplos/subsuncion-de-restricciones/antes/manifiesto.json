@@ -1,0 +1,32 @@
+{
+  "id": "subsuncion-de-restricciones/antes",
+  "titulo": "Lo que decide antes que las restricciones",
+  "determinista": true,
+  "archivos": [
+    "antes.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "antes",
+      "titulo": "Cuatro llamadas, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra antes.cpp -o antes && ./antes",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "con signo\nlong\nse copia\npuntero"
+        }
+      }
+    },
+    {
+      "id": "antes-clang",
+      "titulo": "Cuatro llamadas, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra antes.cpp -o antes && ./antes",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "con signo\nlong\nse copia\npuntero"
+        }
+      }
+    }
+  ]
+}

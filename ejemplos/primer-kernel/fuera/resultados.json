@@ -1,0 +1,46 @@
+{
+  "id": "primer-kernel/fuera",
+  "huella": "aa2f252339fcda40a0ddadc71c10b322d6f8448428a9587317bfda7466acd9d5",
+  "huellas": {
+    "manifiesto": "5e1b1267cbde059ca5519e0f1ce2e2f784090fa6563ec95f4f7764134978756d",
+    "archivos": [
+      {
+        "nombre": "fuera.cu",
+        "huella": "2b9f4db63c7955bd550fef2667df7fa6561c2067377fe3d7c239e1ec042a9673"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T16:54:35.378Z",
+  "herramientas": {
+    "compute-sanitizer": "Version 2026.3.0.0 (build 38855100) (public-release)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1398,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 39.5
+  },
+  "pasos": [
+    {
+      "id": "sin-avisar",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 fuera.cu -o fuera && ./fuera",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "lanzar: cudaSuccess\nesperar: cudaSuccess\nla vecina está a 4096 bytes, y le han cambiado 256 números\n",
+      "errores": ""
+    },
+    {
+      "id": "sanitizador",
+      "orden": "compute-sanitizer --tool memcheck ./fuera | head -9",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "========= COMPUTE-SANITIZER\n========= Invalid __global__ write of size 4 bytes\n=========     at suma(const float *, const float *, float *)+0xc0\n=========     by thread (232,0,0) in block (3,0,0)\n=========     Access to ‹A› is out of bounds\n=========     and is 1 bytes after the nearest allocation at ‹A-0xfa0› of size 4000 bytes\n=========     Saved host backtrace up to driver entry point at kernel launch time\n=========         Host Frame: main [0x8cab] in fuera\n========= \n",
+      "errores": ""
+    }
+  ]
+}

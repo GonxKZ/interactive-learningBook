@@ -1,0 +1,486 @@
+Este bucle suma dos listas de un millón de números. Cada vuelta hace una suma, y a ninguna le importa lo que hayan hecho las demás:
+
+<Codigo ejemplo="primer-kernel/suma" archivo="suma.cu" region="cpu" />
+
+Esta otra función hace lo mismo en la GPU. No tiene bucle:
+
+<Codigo ejemplo="primer-kernel/suma" archivo="suma.cu" region="kernel" />
+
+<Salida ejemplo="primer-kernel/suma" paso="suma" />
+
+Hace una sola suma. La ejecutan un millón de hilos, y las dos líneas que tiene dentro son para que cada uno averigüe cuál le toca y para que se retire si no le toca ninguna.
+
+En este capítulo se escribe, se lanza y se mira por dentro. También se estropea de varias maneras, porque casi todas las que hay de equivocarse aquí acaban en un programa que termina bien y da un resultado malo.
+
+<Nota titulo="Para seguirlo con una tarjeta">
+
+Hacen falta una GPU de NVIDIA y el CUDA Toolkit, que trae el compilador, `nvcc`. Los programas de este capítulo se compilan así:
+
+```bash
+nvcc -std=c++20 -O3 -arch=sm_89 suma.cu -o suma
+```
+
+El 89 es la <C id="de-dibujar-a-calcular">capacidad de cómputo</C> de la tarjeta de este libro, la 8.9. Pon la de la tuya. Si no tienes ninguna, todo lo que sale en las páginas se ha ejecutado de verdad en esta.
+
+</Nota>
+
+## Un archivo para dos máquinas
+
+<Desarrolla tema="anfitrion-y-dispositivo" />
+
+`suma.cu` tiene código para la CPU y código para la GPU, uno al lado del otro. A la CPU con su memoria se la llama <Define id="anfitrion-cuda">anfitrión</Define>, y a la GPU con la suya, <Define id="dispositivo-cuda">dispositivo</Define> <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§1.2.1" />. `nvcc` separa las dos partes y compila cada una para su máquina.
+
+El programa empieza en `main`, en el anfitrión, como cualquier otro, y es él quien manda. Pide sitio en la otra memoria y hace las tres cosas que hacen todos los programas de CUDA, llevar los datos, encargar el trabajo y recoger el resultado <F id="17-2020-cuda-refresher-programming-model" en="párrafo de «host» y «device»" />:
+
+<Codigo ejemplo="primer-kernel/suma" archivo="suma.cu" region="lanzar" />
+
+La línea de `<<<` y `>>>` es el encargo. Una función que se ejecuta en la GPU y se lanza desde fuera se llama <Define id="kernel">kernel</Define>. No tiene que ver con el <C id="nucleo-y-privilegios">kernel de un sistema operativo</C>.
+
+Mira los punteros. `ga` es un `float*`, igual que los que devuelve `a.data()`, y en su tipo no pone que lo que hay al otro lado esté en otra tarjeta. Si a la CPU se le pide leer uno de esos, pasa esto:
+
+<Codigo ejemplo="primer-kernel/dos-memorias" archivo="direcciones.cu" region="leer" />
+
+<Predice id="leer-de-la-gpu" pregunta="`alli` viene de `cudaMalloc`. ¿Qué hace la CPU al leer `*alli`?" ejemplo="primer-kernel/dos-memorias" paso="lee">
+  <Opcion>No compila, porque `nvcc` sabe que ese puntero es de la GPU</Opcion>
+  <Opcion>Trae el número por el bus, más despacio que uno suyo</Opcion>
+  <Opcion correcta>Se cae</Opcion>
+  <Respuesta>
+
+  <Salida ejemplo="primer-kernel/dos-memorias" paso="lee" />
+
+  Ha compilado sin un aviso. La dirección es buena, pero solo la GPU sabe llegar a ella, y como para la CPU en ese sitio no hay nada, el sistema mata el programa igual que con <C id="errores-de-memoria">cualquier puntero que no lleva a ninguna parte</C>.
+
+  </Respuesta>
+</Predice>
+
+Al revés depende de la máquina. En este portátil un kernel sí puede leer un puntero de la CPU, porque el controlador se da cuenta y le lleva la página. Eso se cuenta en <C id="memoria-unificada" />. Hasta entonces cada uno lee lo suyo, y como el compilador no te va a avisar si te equivocas de puntero, ayuda ponerles nombres que se distingan de un vistazo, como `a` y `ga`.
+
+## Pedir sitio, llevar y traer
+
+<Desarrolla tema="reservar-copiar-liberar" />
+
+`cudaMalloc` recibe el puntero que tiene que rellenar y cuántos bytes quieres. No devuelve la dirección, como `malloc`. Devuelve si ha ido bien. `cudaMemcpy` es `memcpy` con un argumento más, que dice en qué sentido va la copia, y también empieza por el destino. `cudaFree` lo suelta.
+
+Las cantidades van siempre en bytes, y esta es la equivocación más corriente de todas. Quien escribe `cudaMalloc(&ga, n)` pide la cuarta parte de lo que necesita. En un ejercicio del final verás lo poco que se nota.
+
+La memoria que da `cudaMalloc` llega con lo que hubiera antes, como la de `malloc`. Si tiene que empezar a cero hay que decirlo, y para eso está `cudaMemset`.
+
+Llevar las dos listas y traer la suma son 12 MB. Por este bus pasan <C id="cruzar-el-bus">unos 13 GB en cada segundo</C>, así que en el viaje se va casi un milisegundo, y la suma, como se verá dentro de unas páginas, tarda unas decenas de microsegundos. Para sumar una sola vez no merece la pena venir hasta aquí. Los programas que ganan llevan los datos una vez y hacen con ellos muchas cosas antes de volver.
+
+## Lo que hay en dos líneas
+
+<Desarrolla tema="el-kernel-simbolo-a-simbolo" />
+
+En el kernel hay cuatro palabras que no son de C++. Toca cada parte para ver qué hace:
+
+<Diseccion id="dis-suma-en-cuda" />
+
+Todos los hilos reciben los mismos cuatro argumentos y ejecutan las mismas líneas. Lo único distinto en cada uno son `blockIdx` y `threadIdx`, que ya vienen puestas. Se cuentan desde cero y se combinan como los pisos y las puertas de una calle de edificios iguales. Con bloques de cuatro hilos saldría esto:
+
+| Bloque | Hilo 0 | Hilo 1 | Hilo 2 | Hilo 3 |
+| --- | --- | --- | --- | --- |
+| 0 | 0 | 1 | 2 | 3 |
+| 1 | 4 | 5 | 6 | 7 |
+| 2 | 8 | 9 | 10 | 11 |
+
+Con los de 256 del programa, el hilo 232 del bloque 3 suma los números que están en el sitio 3 · 256 + 232, que es el 1000. Ese hilo va a salir otra vez.
+
+A una ejecución del kernel con su par de números se la llama <Define id="hilo-cuda">hilo</Define>, y se parece poco a <C id="hilos">los del sistema operativo</C>. Linux no sabe que existen. No se crean ni se destruyen uno a uno, no se les puede poner nombre ni esperar a uno en concreto, y como nacen todos juntos y con el mismo encargo, se puede tener un millón para hacer un millón de sumas, que con los otros sería un disparate.
+
+La última línea lleva un `if` porque los números no suelen cuadrar. Un millón entre 256 son 3906 bloques y un cuarto. Se lanzan 3907, sobran 192 hilos, y a esos hay que decirles que no toquen nada.
+
+## Quién puede llamar a quién
+
+<Desarrolla tema="espacios-de-ejecucion" />
+
+`__global__` es una de las tres marcas que dicen dónde se ejecuta una función. Las otras dos son estas:
+
+<Codigo ejemplo="primer-kernel/espacios" archivo="espacios.cu" region="tres" />
+
+Lo que dicen es su <Define id="espacio-de-ejecucion">espacio de ejecución</Define>. Una función `__device__` se compila para la GPU, y la pueden llamar los kernels y otras como ella. Una corriente se compila para la CPU, que es como si llevara `__host__`. Con las dos marcas se compila dos veces, una para cada máquina, y vale en los dos sitios <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§2.1.8 y §5.4.1.1" />.
+
+<Salida ejemplo="primer-kernel/espacios" paso="bien" />
+
+A diferencia de los punteros, esto sí lo mira el compilador. Este kernel llama a `en_la_cpu` si se compila con `-DMAL`:
+
+<Codigo ejemplo="primer-kernel/espacios" archivo="espacios.cu" region="kernel" />
+
+<Salida ejemplo="primer-kernel/espacios" paso="de-la-cpu" />
+
+Y si la CPU intenta llamar a `en_la_gpu`:
+
+<Salida ejemplo="primer-kernel/espacios" paso="de-la-gpu" />
+
+Tiene su lógica, porque de `en_la_gpu` solo existen instrucciones que la CPU no entiende, y nadie ha dicho en cuántos hilos habría que ejecutarla. A una `__global__` sí se la puede llamar desde fuera, y es porque la llamada trae eso puesto.
+
+La que más vas a usar es la doble. Una cuenta que hace falta en los dos lados se escribe una vez, se prueba en la CPU, donde es fácil depurar, y el kernel llama a la misma.
+
+## Lo que va entre los ángulos
+
+<Desarrolla tema="configuracion-de-ejecucion" />
+
+Lo que se escribe entre `<<<` y `>>>` es la <Define id="configuracion-de-ejecucion">configuración de ejecución</Define>. Primero va cuántos bloques, y después de cuántos hilos. Se pueden añadir dos cosas más, los bytes de <C id="memoria-compartida-de-gpu">memoria compartida</C> que quiere cada bloque y <C id="streams-y-grafos">la cola en la que se pone el trabajo</C>. Si no se dicen, son cero bytes y la cola de siempre.
+
+En el programa del principio, los bloques salen de `(n + 255) / 256`. Esta es la versión que se escribe con prisa:
+
+<Codigo ejemplo="primer-kernel/configuracion" archivo="redondeo.cu" region="lanza" />
+
+<Predice id="sin-redondear" pregunta="Con `n` igual a 1000, ¿en cuántos sitios se pone un 1?" ejemplo="primer-kernel/configuracion" paso="redondeo">
+  <Opcion>En los 1000</Opcion>
+  <Opcion correcta>En 768</Opcion>
+  <Opcion>En ninguno, porque CUDA rechaza el lanzamiento</Opcion>
+  <Respuesta>
+
+  <Salida ejemplo="primer-kernel/configuracion" paso="redondeo" />
+
+  La división entre enteros tira lo que sobra. 1000 entre 256 da 3, y tres bloques son 768 hilos. Los 232 últimos números no los toca nadie, y CUDA no tiene ningún motivo para quejarse.
+
+  </Respuesta>
+</Predice>
+
+Con `n` igual a 1024 el fallo no existe, y es el tamaño con el que cualquiera hace la primera prueba. Con 100 sale una rejilla de cero bloques. Eso sí es un error, aunque para verlo hay que preguntar. Sumar 255 antes de dividir redondea hacia arriba, y es lo que hay que escribir siempre.
+
+Esto es lo que admite la tarjeta:
+
+<Salida ejemplo="primer-kernel/configuracion" paso="limites" />
+
+El tope que se encuentra uno es el primero, 1024 hilos en un bloque. El de bloques no se alcanza casi nunca. En estos programas son de 256, que es un múltiplo de 32 y cabe de sobra. Por qué conviene que sea múltiplo de 32 se cuenta en <C id="simt" />.
+
+## Por qué no van todos sueltos
+
+<Desarrolla tema="jerarquia-de-hilos" />
+
+Se podría haber hecho de otra manera, con hilos del 0 al 999 999 y ya está. El programa sería una línea más corto. Los bloques están porque un hilo a veces necesita a otros, y hay que decir a cuáles.
+
+Un <Define id="bloque-de-hilos">bloque de hilos</Define> se ejecuta entero en uno de los 36 <T id="sm" adelanto="cada una de las partes iguales de la GPU que ejecutan hilos">SM</T>, con todos sus hilos dentro a la vez. Así pueden pasarse datos por una memoria pequeña que está ahí mismo y esperarse unos a otros. La <Define id="rejilla">rejilla</Define> es el conjunto de bloques de un lanzamiento, y entre ellos no hay nada de eso. La guía pide que se puedan ejecutar en cualquier orden, a la vez o de uno en uno <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§1.2.2.1" />.
+
+<Lamina id="lam-jerarquia-de-hilos" />
+
+Parece una limitación, y es lo que hace que el programa sirva en cualquier tarjeta. En esta caben a la vez seis bloques de 256 en cada SM, 216 en total. Los otros 3691 esperan fuera, y entran según van acabando los primeros. En una con un solo SM pasarían de seis en seis, y en una con 144, muchos más de golpe. Como ninguno puede depender de otro, da igual en qué orden entren y cuántos quepan, y el mismo programa da el mismo resultado en las tres.
+
+Imagina que se pudiera. El bloque 0 se queda esperando un dato que tiene que escribir el bloque 3000. El 3000 está fuera, porque no hay sitio, y no lo habrá hasta que acabe alguno de los que están dentro, así que si todos los de dentro esperan a alguno de los de fuera, no acaba nadie. En una tarjeta más grande el mismo programa funcionaría, y sería mucho peor, porque te enterarías el día que lo ejecutara otro.
+
+Hay excepciones, y se pueden <C id="comunicacion-entre-hilos-de-gpu">hacer sumas entre bloques con operaciones atómicas</C>. La regla para empezar es que lo que un bloque escribe lo lee el siguiente kernel.
+
+## Una tabla en vez de una lista
+
+<Desarrolla tema="datos-en-dos-y-tres-dimensiones" />
+
+`blockIdx` y las demás tienen `.x`, `.y` y `.z`, y hasta ahora se ha usado solo la primera. Con una imagen es más cómodo que la rejilla y los bloques tengan dos lados, y para decirlos se usa `dim3`:
+
+<Codigo ejemplo="primer-kernel/en-dos-dimensiones" archivo="quien.cu" region="lanza" />
+
+En este kernel cada hilo escribe la letra de su bloque:
+
+<Codigo ejemplo="primer-kernel/en-dos-dimensiones" archivo="quien.cu" region="kernel" />
+
+<Salida ejemplo="primer-kernel/en-dos-dimensiones" paso="quien" />
+
+La tabla tiene diez columnas y seis filas, y los bloques son de cuatro por cuatro. Hacen falta tres a lo ancho y dos a lo alto. Los de la derecha y los de abajo se salen, así que ahora el `if` pregunta por los dos lados. De los 96 hilos trabajan 60.
+
+Las dos dimensiones son solo una manera de numerar los hilos. La memoria sigue siendo una fila de bytes, y es el kernel el que calcula `y * ancho + x`, <C id="arrays-vectores-y-listas">fila a fila</C>. Si se confunde y escribe `x * alto + y`, trasponerá la tabla sin decir nada.
+
+Prueba aquí otros tamaños, y mira qué casillas toca cada bloque y cuántos hilos se quedan sin nada:
+
+<Instrumento id="ins-de-indice-a-dato" />
+
+Y con `.z` se hace igual para un volumen, como el de una simulación de aire o el de una radiografía por capas.
+
+## El bucle vuelve
+
+<Desarrolla tema="bucle-de-paso-de-rejilla" />
+
+Hasta aquí, a cada dato le toca un hilo, y hay que lanzar tantos como datos. Este kernel hace la misma suma con la rejilla que se le dé:
+
+<Codigo ejemplo="primer-kernel/paso" archivo="paso.cu" region="kernel" />
+
+Cada hilo empieza en su sitio, como antes. Cuando acaba no se va. Salta tantos números como hilos hay en total, y si sigue dentro de la lista, suma otra vez. Se llama <Define id="bucle-de-paso-de-rejilla">bucle de paso de rejilla</Define> <F id="17-2017-harris-even-easier-cuda" en="código de add_grid.cu" />. La guarda no ha desaparecido. Es la condición del `for`.
+
+Aquí se prueba con cuatro rejillas. `tarda(bloques, n)` lanza muchas veces la suma con `n` números y dice cuánto tarda un lanzamiento, según el reloj de la GPU. La última columna cuenta las sumas que han salido mal:
+
+<Codigo ejemplo="primer-kernel/paso" archivo="paso.cu" region="lanza" />
+
+<Salida ejemplo="primer-kernel/paso" paso="paso" />
+
+Está bien con las cuatro. Para un millón de números, un bloque son 256 hilos que dan unas 3906 vueltas cada uno, y con 3907 bloques, cada hilo da una. El número de bloques ha dejado de ser parte de la cuenta, y se puede elegir por lo que tarda. O por otra cosa. Con un bloque de un hilo, el kernel es el bucle del principio, en orden y sin compañía, que es una buena manera de buscar un fallo.
+
+Con 216 bloques la tarjeta está llena desde el primer momento, y es incluso un poco más rápido que con 3907. Los que pasan de ahí no pueden entrar hasta que salga alguno, y poner cada uno en su SM también cuesta un poco. La diferencia crece cuando cada hilo tiene que <C id="reduccion">preparar algo antes de empezar</C>, porque con pocos bloques se prepara una vez y sirve para muchas vueltas, y con muchos hay que prepararlo en cada uno.
+
+## Volver no es haber acabado
+
+<Desarrolla tema="lanzar-no-espera" />
+
+Este kernel da vueltas hasta que pasan 200 millones de ciclos, una décima de segundo, y escribe un 7:
+
+<Codigo ejemplo="primer-kernel/no-espera" archivo="vuelve.cu" region="kernel" />
+
+Se lanza, y se le pregunta cómo va en cuanto vuelve la llamada. La `marca` es un *evento*, una señal que la GPU pone cuando ha acabado con lo que tenía delante:
+
+<Codigo ejemplo="primer-kernel/no-espera" archivo="vuelve.cu" region="lanza" />
+
+<Predice id="al-volver" pregunta="¿Cómo está el kernel justo después de lanzarlo?" ejemplo="primer-kernel/no-espera" paso="vuelve">
+  <Opcion>Acabado, porque la línea siguiente no se ejecuta hasta que termina</Opcion>
+  <Opcion correcta>Sin acabar</Opcion>
+  <Respuesta>
+
+  <Salida ejemplo="primer-kernel/no-espera" paso="vuelve" />
+
+  </Respuesta>
+</Predice>
+
+Lanzar es dejar un encargo. La CPU lo apunta en una cola, tarda <C id="streams-y-grafos">unos 4 microsegundos</C> y sigue con lo suyo. El kernel puede no haber empezado siquiera <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§2.1.4" />. Si te lo han explicado de otra manera, no eres el único. En unas transparencias de Carnegie Mellon pone que la llamada vuelve cuando han terminado todos los hilos <F id="17-2023-cmu-15418-lec05-cuda" en="diap. 22" />, que es más sencillo de contar y no es lo que ocurre. `cudaDeviceSynchronize` hace que la CPU espere a que la GPU haya terminado con todo.
+
+En el programa del principio no aparecía, y daba bien. La tercera línea de la salida explica por qué. El `cudaMemcpy` que trae el resultado va a la misma cola, detrás del kernel, y no vuelve hasta que ha copiado. Tampoco hay que esperar entre un kernel y el siguiente. Los de una misma cola van uno detrás de otro, y cada uno encuentra acabado lo que hizo el anterior.
+
+Donde se cae todo el mundo es al medir, porque si se mira el reloj antes y después de la línea de `<<<`, salen 4 microsegundos para cualquier kernel, dure lo que dure. Hay que esperar antes de volver a mirar el reloj, o hacer que mida la propia GPU, que es lo que hacen los eventos en los programas de este volumen.
+
+## Preguntar en el momento justo
+
+<Desarrolla tema="errores-de-lanzamiento-y-asincronos" />
+
+Casi todas las funciones de CUDA devuelven un `cudaError_t`, y si ha ido bien es `cudaSuccess`. El lanzamiento no puede, porque es una función `void`. CUDA guarda en un sitio aparte el último error que ha visto cada hilo de la CPU, y `cudaGetLastError` lo devuelve y lo borra <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§2.1.7.1" />.
+
+Aquí se pide un hilo más de los que caben en un bloque. `di` escribe el nombre de la función y lo que ha devuelto:
+
+<Codigo ejemplo="primer-kernel/errores" archivo="errores.cu" region="configuracion" />
+
+<Predice id="quien-lo-dice" pregunta="¿Cuál de las tres llamadas devuelve el error?" ejemplo="primer-kernel/errores" paso="configuracion">
+  <Opcion>La primera, porque espera al kernel y se entera de que ha fallado</Opcion>
+  <Opcion correcta>Solo la segunda</Opcion>
+  <Opcion>Las tres</Opcion>
+  <Respuesta>
+
+  <Salida ejemplo="primer-kernel/errores" paso="configuracion" />
+
+  El kernel no se ha lanzado, así que no hay nada a lo que esperar, y para `cudaDeviceSynchronize` todo está en orden. La segunda recoge el error y al recogerlo lo borra, y por eso la tercera ya no encuentra nada.
+
+  </Respuesta>
+</Predice>
+
+Ahora un kernel que sí arranca y se estrella. El segundo argumento es un puntero nulo:
+
+<Codigo ejemplo="primer-kernel/errores" archivo="errores.cu" region="dentro" />
+
+<Salida ejemplo="primer-kernel/errores" paso="dentro" />
+
+Al revés que antes. Justo después de lanzar no hay ningún error, porque el kernel todavía no ha hecho nada. Es un *error asíncrono*, y sale en la primera llamada que mire después de que ocurra. Aquí ha sido la que espera, y podría haber sido un `cudaMemcpy` que no tiene la culpa de nada.
+
+Y ya no se va. La guía dice que estos errores se repiten hasta que alguien llama a `cudaGetLastError` <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§2.1.7.2" />. Lo que se borra al llamarla es el apunte. El destrozo sigue ahí, y la llamada siguiente vuelve a encontrárselo, aunque solo sea para pedir memoria. El manual de la API avisa de que el proceso queda en un estado inservible y hay que terminarlo y volver a empezar <F id="17-2026-nvidia-cuda-runtime-api-13-5" en="cudaErrorIllegalAddress, PDF p. 134" />.
+
+<Comparativa titulo="A quién hay que preguntar">
+
+| Qué ha pasado | Quién lo dice |
+| --- | --- |
+| La llamada a una función de CUDA no puede hacer lo que se le pide <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§2.1.7" /> | Lo que devuelve esa llamada |
+| La configuración no vale <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§2.1.7.1" /> | `cudaGetLastError`, justo después de lanzar |
+| El kernel se estrella a mitad <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§2.1.7.2" /> | Lo que devuelva la siguiente llamada que espere |
+| El kernel escribe donde no debe, en memoria que es tuya | Nadie |
+
+</Comparativa>
+
+En los programas de verdad, las dos preguntas se meten en una macro que dice también el archivo y la línea, y se pone alrededor de todas las llamadas. La guía trae una <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§2.1.7" />. En los de este capítulo no está para que se vea lo demás. Queda la última fila.
+
+## El que no avisa
+
+<Desarrolla tema="escribir-fuera-de-rango" />
+
+Este kernel no lleva el `if`:
+
+<Codigo ejemplo="primer-kernel/fuera" archivo="fuera.cu" region="kernel" />
+
+Las listas tienen 1000 números, y se lanzan cinco bloques, 1280 hilos. En `a` hay sitio para todos. En `c`, no. Detrás de `c` se ha pedido otra lista, `vecina`, que el kernel no conoce:
+
+<Codigo ejemplo="primer-kernel/fuera" archivo="fuera.cu" region="main" />
+
+<Salida ejemplo="primer-kernel/fuera" paso="sin-avisar" />
+
+No se ha enterado nadie. 280 hilos han escrito fuera de `c`, y 256 de ellos lo han hecho encima de `vecina`. El programa ha terminado con todo en orden, con la suma bien hecha y con otra lista estropeada. Si `vecina` fueran las posiciones de unas partículas, el fallo se vería en el dibujo, bastante después y muy lejos de este kernel, que es donde nadie iría a buscarlo.
+
+La GPU sí comprueba las direcciones, pero lo hace <C id="traducir-direcciones">por páginas</C>, igual que la CPU. Mientras la dirección caiga en una página del programa, para ella está bien. El puntero nulo no caía en ninguna, y por eso se notó.
+
+Para lo demás hay una herramienta, `compute-sanitizer`. Ejecuta el mismo programa vigilando cada acceso <F id="17-2026-nvidia-compute-sanitizer" en="«Memcheck Tool»" />:
+
+<Salida ejemplo="primer-kernel/fuera" paso="sanitizador" />
+
+Dice qué kernel ha sido, qué hilo de qué bloque y a cuántos bytes del final. Es el hilo 232 del bloque 3, el que calculamos antes. Le tocaba el sitio 1000 en una lista que acaba en el 999.
+
+El programa va mucho más despacio así, como con <C id="detectores-de-memoria">los detectores de la CPU</C>, y se usa con casos pequeños. Un kernel nuevo debería pasar por él la primera vez que da un resultado que te crees.
+
+## Lo que `nvcc` escribe por ti
+
+<Desarrolla tema="que-hace-el-triple-chevron" />
+
+`suma<<<…>>>(…)` no es C++, y el compilador que hace la parte de la CPU es el de siempre. `nvcc` lo reescribe antes de dárselo. Con `--keep` deja en la carpeta los archivos intermedios, y en uno está la línea ya cambiada:
+
+<Salida ejemplo="primer-kernel/por-dentro" paso="llamada" />
+
+Son dos llamadas. La primera deja apuntados los bloques y los hilos, y si va bien, la segunda llama a `suma` como a una función cualquiera. En la CPU, `suma` tiene otro cuerpo. `nvcc` ha quitado el kernel y ha puesto esto en su sitio:
+
+<Salida ejemplo="primer-kernel/por-dentro" paso="esbozo" />
+
+El nombre es el del kernel, con <C id="abi-y-ffi">los tipos de los argumentos metidos dentro</C>. Lo que hace es poner los cuatro argumentos en una caja, cada uno a su distancia del principio, 0, 8, 16 y 24 bytes. Y luego lanza, con lo que se había apuntado.
+
+De aquí salen dos cosas que conviene saber. Los argumentos se copian byte a byte a otra máquina. Una <C id="referencias">referencia</C> compila, y lo que llega al kernel es una dirección de la CPU, con el mismo peligro que tenía antes el puntero. Un `std::vector` también compila mientras no se use, pero solo viaja el vector, y sus números se quedan donde estaban. Por eso a los kernels se les pasan números sueltos y punteros a su memoria. Y como la configuración se apunta en una llamada aparte, un fallo en ella no se ve en nada que devuelva `suma`.
+
+<Epi c="implementacion">Estas funciones son de nvcc 13.4, y no están pensadas para que nadie las llame a mano.</Epi> Si hace falta lanzar sin los ángulos existe `cudaLaunchKernelEx`, que sí es para todos <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§2.1.2.2" />.
+
+## Las dieciséis instrucciones
+
+<Desarrolla tema="el-kernel-en-sass" />
+
+La otra mitad del trabajo de `nvcc` es el kernel. Primero lo pasa a <Define id="ptx">PTX</Define>, un ensamblador de una GPU que no existe, con todos los registros que se quieran. Es el paso intermedio, y se parece en todas las tarjetas. De ahí sale el <Define id="sass">SASS</Define>, las instrucciones que ejecuta una generación concreta. Para esta quedan así:
+
+<Salida ejemplo="primer-kernel/por-dentro" paso="sass" />
+
+No hace falta saber SASS para encontrar las dos líneas del kernel. Los registros son `R0`, `R1` y los demás, y el resultado va <C id="leer-ensamblador">el primero, como en Intel</C>. Lo que pone `c[0x0][…]` es una memoria pequeña donde el lanzamiento deja la configuración y los argumentos.
+
+- `S2R` copia un registro especial. `SR_CTAID.X` es `blockIdx.x`, y `SR_TID.X`, `threadIdx.x`. Con `c[0x0][0x0]`, que es `blockDim.x`, el `IMAD` multiplica, suma y deja `i` en `R6`.
+- `ISETP.GE` pregunta si `i` es mayor o igual que `n`, que está en `0x178`, y guarda la respuesta en `P0`. `@P0 EXIT` quiere decir que el hilo se va si es que sí. Esas dos son el `if`.
+- Los tres `IMAD.WIDE` calculan direcciones, un puntero más cuatro veces `i`. Los punteros están en `0x160`, `0x168` y `0x170`, a ocho bytes uno de otro, igual que en la caja de los argumentos.
+- Los dos `LDG` leen de la <T id="memoria-global" adelanto="la memoria grande de la tarjeta, la que da cudaMalloc">memoria global</T>, `FADD` suma y `STG` escribe.
+
+Quedan cuatro. Una es el `EXIT` del final y otra guarda en `R7` el 4 de las direcciones. `MOV R1` deja a mano la dirección de una pila, y es la única que aquí no sirve para nada. La de `UR4` parece otra igual, porque nadie vuelve a nombrar ese registro. Los dos `LDG` y el `STG` sí lo usan. Su número va dentro de esas tres instrucciones, en los bits, y `cuobjdump` no lo escribe.
+
+De dieciséis, la que hace lo que se ha pedido es una. Con un cálculo tan pequeño, casi todo el trabajo es averiguar de dónde se lee y dónde se escribe, y por eso a la GPU le sientan mejor los kernels que hacen muchas cuentas con cada número que traen.
+
+<RayosX id="rx-primer-kernel" />
+
+En <C id="de-cuda-a-sass" /> se hace este camino entero, con todos los programas que lanza `nvcc` y lo que se pierde y se gana en cada uno.
+
+## Un escalón que aquí no hay
+
+<Desarrolla tema="clusteres-de-bloques" />
+
+Entre el bloque y la rejilla falta algo. Los hilos de un bloque se pueden ayudar, pero son 1024 como mucho y tienen una memoria de unas decenas de kilobytes. Si no basta con eso, lo siguiente es la rejilla entera, donde nadie puede contar con nadie.
+
+Las GPU de capacidad 9.0 en adelante tienen un paso en medio, el <Define id="cluster-de-bloques">clúster de bloques</Define>. Son bloques vecinos que se ejecutan a la vez, en SM que están cerca. Pueden esperarse y leer cada uno la <T id="memoria-compartida-de-bloque" adelanto="la memoria pequeña que tienen a medias los hilos de un bloque">memoria compartida</T> de los otros. NVIDIA dice que con ocho bloques funciona en todas las que lo tienen, salvo que sean muy pequeñas o estén partidas <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§1.2.2.1.1 y §2.1.10" />. Se pide en la declaración del kernel:
+
+<Codigo ejemplo="primer-kernel/cluster" archivo="pareja.cu" region="kernel" />
+
+Esta tarjeta es de la 8.9, y el compilador lo rechaza:
+
+<Salida ejemplo="primer-kernel/cluster" paso="ada" />
+
+Compilado para Hopper no hay queja, y ya se vio en <C id="de-dibujar-a-calcular" /> lo que pasa al traerlo aquí. No arranca, y hay que preguntar para enterarse. Así que de los clústeres no puedo contar ninguna medida. Lo que cambia al usarlos se cuenta en <C id="memoria-compartida-de-gpu" />, con los números de otros.
+
+`blockIdx` y `gridDim` siguen siendo los de antes. Quien no quiera saber nada del clúster no se entera de que está dentro de uno.
+
+Ya sabes qué dato le toca a cada hilo. No sabes en qué parte de la GPU acaba, ni con quién comparte las unidades que suman, ni qué pasa cuando en un `if` unos van por un lado y otros por el otro. Todo eso lo decide la máquina, y tiene mucho que ver con aquel 32 que quedó sin explicar.
+
+## Ejercicios
+
+<Ejercicio id="la-casilla-37-5" titulo="La casilla de la columna 37" tipo="instrumento">
+
+Una imagen tiene 100 columnas y 50 filas, y se recorre con bloques de 16 por 16.
+
+1. ¿Cuántos bloques hacen falta? ¿Cuántos hilos se quedan sin casilla?
+2. ¿Qué bloque y qué hilo escriben la columna 37 de la fila 5?
+3. ¿En qué sitio de la memoria está esa casilla, si la imagen se guarda por filas?
+
+Compruébalo:
+
+<Instrumento id="ins-de-indice-a-dato" escena="imagen-de-100-por-50" />
+
+<Pista>
+
+La división dice el bloque, y el resto, el hilo.
+
+</Pista>
+
+<Solucion>
+
+1. A lo ancho, 100 entre 16 son 6,25, y hacen falta 7. A lo alto, 50 entre 16 son 3,125, y hacen falta 4. Son 28 bloques y 7168 hilos para 5000 casillas, así que sobran 2168.
+2. 37 entre 16 da 2 y sobran 5, y 5 entre 16 da 0 y sobran 5. Es el hilo (5, 5) del bloque (2, 0).
+3. En el 5 · 100 + 37, que es el 537.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="tres-fallos" titulo="Un programa con tres fallos" tipo="codigo">
+
+Este programa tenía que doblar mil números. Compila, termina y no da ningún error:
+
+<Codigo ejemplo="primer-kernel/ej-tres-fallos" archivo="roto.cu" region="main" />
+
+<Salida ejemplo="primer-kernel/ej-tres-fallos" paso="roto" />
+
+1. Encuentra los fallos y arréglalos.
+2. ¿Por qué salen 250, y no 768?
+3. ¿Cuál de ellos habría encontrado `compute-sanitizer`?
+
+<Solucion>
+
+1. Se reservan `n` bytes, y tenían que ser `n * sizeof(float)`. Se copian `n` bytes a la ida y a la vuelta. Y los bloques se redondean hacia abajo. Contando las dos copias son cuatro sitios, y tres maneras de equivocarse:
+
+<Codigo ejemplo="primer-kernel/ej-tres-fallos" archivo="bien.cu" region="main" />
+
+<Salida ejemplo="primer-kernel/ej-tres-fallos" paso="bien" />
+
+2. A la vuelta solo se traen 1000 bytes, que son 250 números. El kernel ha doblado 768, y 518 de ellos los ha leído y escrito fuera de lo reservado.
+3. El primero. El hilo 250 del bloque 0 es el que lee justo detrás de los 1000 bytes reservados:
+
+<Salida ejemplo="primer-kernel/ej-tres-fallos" paso="sanitizador" />
+
+Copiar de menos no es un acceso malo, y dejar números sin tocar, tampoco. Esos dos solo se ven comparando el resultado con el de la CPU.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="diez-pasos" titulo="Las partículas avanzan" tipo="codigo">
+
+Mil partículas están en la posición 1 y se mueven a una velocidad de 3. En cada paso, `x[i]` aumenta en `v[i] * dt`, con `dt` igual a 0,5.
+
+1. Escribe el kernel `avanza` y un `main` que dé diez pasos. ¿Dónde tienen que acabar?
+2. ¿Hay que llamar a `cudaDeviceSynchronize` entre un paso y el siguiente? ¿Y traer las posiciones a la CPU?
+3. ¿Qué pasaría si el kernel escribiera `x[i + 1]` en vez de `x[i]`?
+
+<Pista>
+
+Es la suma del principio con otra cuenta. `x` ya no es `const`, porque se lee y se escribe.
+
+</Pista>
+
+<Solucion>
+
+1. En 1 + 10 · 3 · 0,5, que es 16:
+
+<Codigo ejemplo="primer-kernel/ej-avanza" archivo="avanza.cu" region="kernel" />
+
+<Codigo ejemplo="primer-kernel/ej-avanza" archivo="avanza.cu" region="main" />
+
+<Salida ejemplo="primer-kernel/ej-avanza" paso="avanza" />
+
+2. Ninguna de las dos cosas. Los kernels van en orden por la misma cola, y las posiciones se quedan en la tarjeta de un paso a otro. Los datos cruzan el bus una vez para ir y otra para volver, sean diez pasos o diez mil.
+3. Si lee de `x[i]`, dos hilos vecinos tocarían la misma casilla, uno para leerla y otro para escribirla, y el resultado dependería de cuál llegara antes. El último escribiría además fuera de la lista. Para eso se usan dos listas, una para leer y otra para escribir, y se cambian en cada paso.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="mas-rapido-que-la-memoria" titulo="Más rápido que la memoria" tipo="lapiz">
+
+Vuelve a la salida del bucle de paso de rejilla.
+
+1. ¿Cuánto tarda un lanzamiento que no suma nada? Con 216 bloques, ¿qué parte del tiempo de un millón es sumar?
+2. Resta la columna de un millón de la de dos. Es lo que cuesta un millón de sumas más, sin el lanzamiento. ¿Cuántas veces más rápido va con 36 bloques que con uno?
+3. ¿Y con 216 respecto a 36? ¿Por qué ya no son seis?
+4. Calcula cuántos bytes por segundo se mueven con 216 bloques en ese millón de más. La memoria de esta tarjeta da 256 GB/s. ¿De dónde están saliendo los datos?
+
+<Pista>
+
+Para la última, cada suma lee dos números de cuatro bytes y escribe otro. Busca cuánto cabe en la L2.
+
+</Pista>
+
+<Solucion>
+
+1. Unos 11 microsegundos, con cualquier rejilla. El millón con 216 bloques tarda 14,4, así que más de dos tercios se van en lanzar. Quien mida un kernel tan corto y no lo sepa creerá que está midiendo la suma.
+2. Con un bloque son 484 microsegundos y con 36, 14,2. El cociente es 34. Con un bloque trabaja un SM, con 36 trabajan todos, y casi no se estorban.
+3. Con 216 son 4,6, y 14,2 entre 4,6 son 3. Ahora hay seis bloques en cada SM en vez de uno, y mientras unos esperan sus datos suman otros, pero los seis comparten las mismas unidades y el mismo camino hasta la memoria.
+4. Son 12 MB en 4,6 microsegundos, unos 2600 GB por segundo, diez veces lo que da la memoria. No salen de ella. Las tres listas de dos millones ocupan 24 MB, caben enteras en los 32 de la L2 y, cuando se mide, el programa ya las ha recorrido muchas veces. La primera vez habría que traerlas, y 12 MB a 256 GB/s son 47 microsegundos.
+
+</Solucion>
+
+</Ejercicio>

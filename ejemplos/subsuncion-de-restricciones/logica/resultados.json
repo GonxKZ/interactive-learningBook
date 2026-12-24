@@ -1,0 +1,54 @@
+{
+  "id": "subsuncion-de-restricciones/logica",
+  "huella": "bdb373c35203bd2abaf027fed9189add121738e9e2fe001a7f564197d251981b",
+  "huellas": {
+    "manifiesto": "5fef0d1ba9f2e434a97b8204476b683acbf0a2caceba2a40ff4a9721de5289bc",
+    "archivos": [
+      {
+        "nombre": "tamano.cpp",
+        "huella": "b4b0d36e74c947dae1291effda68b823d9f9d8346f23ce60d0e632d099cc990c"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T15:40:33.579Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "float",
+      "orden": "g++ -std=c++23 -Wall -Wextra tamano.cpp -o tamano && ./tamano",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "cuatro o más\n",
+      "errores": ""
+    },
+    {
+      "id": "float-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra tamano.cpp -o tamano && ./tamano",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "cuatro o más\n",
+      "errores": ""
+    },
+    {
+      "id": "con-double",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DCON_DOUBLE tamano.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "tamano.cpp: In function ‘int main()’:\ntamano.cpp:14:12: error: call of overloaded ‘guardar(double)’ is ambiguous\n   14 |     guardar(1.5);\n      |     ~~~~~~~^~~~~\ntamano.cpp:14:12: note: there are 2 candidates\ntamano.cpp:5:6: note: candidate 1: ‘void guardar(T) [with T = double]’\n    5 | void guardar(T) { std::println(\"cuatro o más\"); }\n      |      ^~~~~~~\ntamano.cpp:9:6: note: candidate 2: ‘void guardar(T) [with T = double]’\n    9 | void guardar(T) { std::println(\"ocho o más\"); }\n      |      ^~~~~~~\n"
+    },
+    {
+      "id": "con-double-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DCON_DOUBLE tamano.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "tamano.cpp:14:5: error: call to 'guardar' is ambiguous\n   14 |     guardar(1.5);\n      |     ^~~~~~~\ntamano.cpp:5:6: note: candidate function [with T = double]\n    5 | void guardar(T) { std::println(\"cuatro o más\"); }\n      |      ^\ntamano.cpp:9:6: note: candidate function [with T = double]\n    9 | void guardar(T) { std::println(\"ocho o más\"); }\n      |      ^\n1 error generated.\n"
+    }
+  ]
+}

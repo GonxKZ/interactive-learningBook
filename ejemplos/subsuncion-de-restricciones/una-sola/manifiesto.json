@@ -1,0 +1,50 @@
+{
+  "id": "subsuncion-de-restricciones/una-sola",
+  "titulo": "Un `&&` y algo que da lo mismo",
+  "determinista": true,
+  "archivos": [
+    "conjuncion.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "separado",
+      "titulo": "Con `&&`, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra conjuncion.cpp -o conjuncion && ./conjuncion",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "con signo"
+        }
+      }
+    },
+    {
+      "id": "separado-clang",
+      "titulo": "Con `&&`, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra conjuncion.cpp -o conjuncion && ./conjuncion",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "con signo"
+        }
+      }
+    },
+    {
+      "id": "junto",
+      "titulo": "Con `conjunction_v`, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DJUNTO conjuncion.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "is ambiguous"
+      }
+    },
+    {
+      "id": "junto-clang",
+      "titulo": "Con `conjunction_v`, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DJUNTO conjuncion.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "is ambiguous"
+      }
+    }
+  ]
+}

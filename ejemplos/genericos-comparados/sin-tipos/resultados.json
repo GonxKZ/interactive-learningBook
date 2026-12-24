@@ -1,0 +1,53 @@
+{
+  "id": "genericos-comparados/sin-tipos",
+  "huella": "753aedf6cff83e5cb3377c6986ea33120d8d9c2832dfb07bec83aea51ea57a90",
+  "huellas": {
+    "manifiesto": "ecbd1807bdeb94ae32235c10cf4d7866f5593d2f8edeee78e429d40f72c628dd",
+    "archivos": [
+      {
+        "nombre": "pila.ts",
+        "huella": "77d9fe6a0e44176536a72634789357a36f6b484ea60c832fddbb4b2f2b9b4141"
+      },
+      {
+        "nombre": "tres.ts",
+        "huella": "b2ee2fb5280c6df8184a3899b85a899003b37555eb4695cc135bc6a04af653bc"
+      },
+      {
+        "nombre": "formas.ts",
+        "huella": "a39392567ef115ecec2f74736caea2e121f6d557d7c40e544a6a092c479de16e"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T15:20:38.142Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "node": "v24.21.0"
+  },
+  "pasos": [
+    {
+      "id": "pila",
+      "orden": "tsc --strict --target es2024 pila.ts && cat pila.js && node pila.js",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "\"use strict\";\nclass Pila {\n    datos = [];\n    meter(x) { this.datos.push(x); }\n    ultimo() { return this.datos.at(-1); }\n}\nconst notas = new Pila();\nnotas.meter(7);\nconst n = notas.ultimo();\nconsole.log(n + 1);\n8\n",
+      "errores": ""
+    },
+    {
+      "id": "tres",
+      "orden": "tsc --strict --target es2024 tres.ts",
+      "codigoDeSalida": 2,
+      "senal": null,
+      "salida": "tres.ts(6,11): error TS2571: Object is of type 'unknown'.\ntres.ts(7,11): error TS2362: The left-hand side of an arithmetic operation must be of type 'any', 'number', 'bigint' or an enum type.\n",
+      "errores": ""
+    },
+    {
+      "id": "formas",
+      "orden": "tsc --strict --target es2024 formas.ts && node formas.js",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1\n",
+      "errores": ""
+    }
+  ]
+}

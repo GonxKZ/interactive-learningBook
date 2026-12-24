@@ -1,0 +1,303 @@
+{
+  "id": "trazado-de-caminos/cuarto",
+  "titulo": "Tres canicas en una mesa y en un cuarto cerrado",
+  "archivos": [
+    "basico.hpp",
+    "canicas.hpp",
+    "materiales.hpp",
+    "cuarto.hpp",
+    "caminos.hpp",
+    "guardar.hpp",
+    "primera.cpp",
+    "colores.cpp",
+    "sombras.cpp",
+    "acne.cpp",
+    "pi.cpp",
+    "celdas.cpp",
+    "cielo.cpp",
+    "grano.cpp",
+    "buena.cpp",
+    "ruido.cpp",
+    "lampara.cpp",
+    "uno.cpp",
+    "rebotes.cpp",
+    "huevo.cpp",
+    "pocas.cpp",
+    "reserva.cpp",
+    "muchas.cpp",
+    "linea.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "primera",
+      "titulo": "Un rayo por punto",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror primera.cpp -o primera && ./primera",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "1728 rayos"
+        }
+      },
+      "limites": {
+        "segundos": 600,
+        "memoriaMiB": 4096
+      }
+    },
+    {
+      "id": "colores",
+      "titulo": "Tres materiales bajo el cielo",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror colores.cpp -o colores && ./colores",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "100.0 %"
+        }
+      },
+      "limites": {
+        "segundos": 600,
+        "memoriaMiB": 4096
+      }
+    },
+    {
+      "id": "sombras",
+      "titulo": "Lo mismo, buscando desde cero",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror sombras.cpp -o sombras && ./sombras",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "luz media"
+        }
+      },
+      "limites": {
+        "segundos": 600,
+        "memoriaMiB": 4096
+      }
+    },
+    {
+      "id": "acne",
+      "titulo": "Rebotes que chocan con su propia bola",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror acne.cpp -o acne && ./acne",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "20000"
+        }
+      },
+      "limites": {
+        "segundos": 600,
+        "memoriaMiB": 4096
+      }
+    },
+    {
+      "id": "pi",
+      "titulo": "Pi tirando puntos",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror pi.cpp -o pi && ./pi",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "1638400"
+        }
+      },
+      "limites": {
+        "segundos": 600,
+        "memoriaMiB": 4096
+      }
+    },
+    {
+      "id": "celdas",
+      "titulo": "Puntos a su aire o por celdas",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror celdas.cpp -o celdas && ./celdas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "dimensiones"
+        }
+      },
+      "limites": {
+        "segundos": 600,
+        "memoriaMiB": 4096
+      }
+    },
+    {
+      "id": "cielo",
+      "titulo": "Tres maneras de mirar al cielo",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror cielo.cpp -o cielo && ./cielo",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "como el coseno"
+        }
+      },
+      "limites": {
+        "segundos": 600,
+        "memoriaMiB": 4096
+      }
+    },
+    {
+      "id": "grano",
+      "titulo": "Un camino por punto",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror grano.cpp -o grano && ./grano",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "@"
+        }
+      },
+      "limites": {
+        "segundos": 600,
+        "memoriaMiB": 4096
+      }
+    },
+    {
+      "id": "buena",
+      "titulo": "La imagen buena",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror buena.cpp -o buena && ./buena",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "65536 caminos"
+        }
+      },
+      "limites": {
+        "segundos": 600,
+        "memoriaMiB": 4096
+      }
+    },
+    {
+      "id": "ruido",
+      "titulo": "Cada vez cuatro veces más caminos",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror ruido.cpp -o ruido && ./ruido",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "4096"
+        }
+      },
+      "limites": {
+        "segundos": 600,
+        "memoriaMiB": 4096
+      }
+    },
+    {
+      "id": "lampara",
+      "titulo": "Tres maneras de buscar la lámpara",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror lampara.cpp -o lampara && ./lampara",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "en el metal"
+        }
+      },
+      "limites": {
+        "segundos": 600,
+        "memoriaMiB": 4096
+      }
+    },
+    {
+      "id": "uno",
+      "titulo": "Un camino, choque a choque",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror uno.cpp -o uno && ./uno",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "la lámpara"
+        }
+      },
+      "limites": {
+        "segundos": 600,
+        "memoriaMiB": 4096
+      }
+    },
+    {
+      "id": "rebotes",
+      "titulo": "De qué rebote sale la luz",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror rebotes.cpp -o rebotes && ./rebotes",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "ruleta rusa"
+        }
+      },
+      "limites": {
+        "segundos": 600,
+        "memoriaMiB": 4096
+      }
+    },
+    {
+      "id": "huevo",
+      "titulo": "Mover el rayo y no el huevo",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror huevo.cpp -o huevo && ./huevo",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "normal, con la inversa"
+        }
+      },
+      "limites": {
+        "segundos": 600,
+        "memoriaMiB": 4096
+      }
+    },
+    {
+      "id": "pocas",
+      "titulo": "Un camino por punto, y lo que se junta",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror pocas.cpp -o pocas && ./pocas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "juntando los fotogramas"
+        }
+      },
+      "limites": {
+        "segundos": 600,
+        "memoriaMiB": 4096
+      }
+    },
+    {
+      "id": "reserva",
+      "titulo": "Uno de una fila que pasa una vez",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror reserva.cpp -o reserva && ./reserva",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "40.00 %"
+        }
+      },
+      "limites": {
+        "segundos": 600,
+        "memoriaMiB": 4096
+      }
+    },
+    {
+      "id": "muchas",
+      "titulo": "Dos mil bombillas",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror muchas.cpp -o muchas && ./muchas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "sin sesgo"
+        }
+      },
+      "limites": {
+        "segundos": 600,
+        "memoriaMiB": 4096
+      }
+    },
+    {
+      "id": "linea",
+      "titulo": "Una línea al azar",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror linea.cpp -o linea && printf 'sol\\nsombra\\nluz\\npenumbra\\n' | ./linea",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "sumando tarde"
+        }
+      },
+      "limites": {
+        "segundos": 600,
+        "memoriaMiB": 4096
+      }
+    }
+  ],
+  "determinista": true
+}

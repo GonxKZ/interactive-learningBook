@@ -1,0 +1,54 @@
+{
+  "id": "subsuncion-de-restricciones/una-sola",
+  "huella": "86ab1b30f1e9bbf66184f2b5fb7681055e3bca2342d9d0f9d83ccbb9be836d64",
+  "huellas": {
+    "manifiesto": "e2bdb3309ae9d3c3475a20b3c4fc5e8eb94c338a400fd7aadeca7657ce2f60fc",
+    "archivos": [
+      {
+        "nombre": "conjuncion.cpp",
+        "huella": "d4e907a9270c00ab479c6de54d03c333ccc1e5fa3277f632f7248a70703ce12a"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T15:41:49.872Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "separado",
+      "orden": "g++ -std=c++23 -Wall -Wextra conjuncion.cpp -o conjuncion && ./conjuncion",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "con signo\n",
+      "errores": ""
+    },
+    {
+      "id": "separado-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra conjuncion.cpp -o conjuncion && ./conjuncion",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "con signo\n",
+      "errores": ""
+    },
+    {
+      "id": "junto",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DJUNTO conjuncion.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "conjuncion.cpp: In function ‘int main()’:\nconjuncion.cpp:20:17: error: call of overloaded ‘ver(int)’ is ambiguous\n   20 | int main() { ver(1); }\n      |              ~~~^~~\nconjuncion.cpp:20:17: note: there are 2 candidates\nconjuncion.cpp:13:6: note: candidate 1: ‘void ver(auto:11) [with auto:11 = int]’\n   13 | void ver(Entero auto) { std::println(\"entero\"); }\n      |      ^~~\nconjuncion.cpp:15:6: note: candidate 2: ‘void ver(auto:12) [with auto:12 = int]’\n   15 | void ver(Junto auto) { std::println(\"con signo\"); }\n      |      ^~~\n"
+    },
+    {
+      "id": "junto-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DJUNTO conjuncion.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "conjuncion.cpp:20:14: error: call to 'ver' is ambiguous\n   20 | int main() { ver(1); }\n      |              ^~~\nconjuncion.cpp:13:6: note: candidate function [with auto:1 = int]\n   13 | void ver(Entero auto) { std::println(\"entero\"); }\n      |      ^\nconjuncion.cpp:15:6: note: candidate function [with auto:1 = int]\n   15 | void ver(Junto auto) { std::println(\"con signo\"); }\n      |      ^\n1 error generated.\n"
+    }
+  ]
+}

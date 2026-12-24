@@ -1,0 +1,16 @@
+{
+  "id": "rx-pila-generica-comparada",
+  "titulo": "Una función por tipo, o una para todos",
+  "archivo": "pila.cpp",
+  "capas": [
+    { "id": "gcc-o1", "genera": "ensamblador", "compilador": "gcc", "opciones": "-std=c++23 -O1 -fcf-protection=none -fno-stack-protector" }
+  ],
+  "notas": [
+    { "capa": "fuente", "contiene": "template int mayores(int const*, int, int);", "texto": "Se piden dos copias, una para `int` y otra para `double`." },
+    { "capa": "fuente", "contiene": "using Mayor = bool (*)(void const*, void const*);", "texto": "Esta otra manera no conoce los tipos. Recibe direcciones, y una función que sabe comparar lo que hay en ellas." },
+    { "capa": "gcc-o1", "contiene": "cmpl\t%edx, (%rax)", "texto": "En la copia de `int`, comparar es una instrucción. Los números están seguidos, y para ir al siguiente se suman 4." },
+    { "capa": "gcc-o1", "contiene": "comisd\t%xmm0, %xmm1", "texto": "En la de `double` es otra instrucción, y se suman 8. No hay manera de que las dos copias sean la misma." },
+    { "capa": "gcc-o1", "contiene": "movq\t(%rbx), %rdi", "texto": "En la que vale para todos, primero se lee dónde está el dato." },
+    { "capa": "gcc-o1", "contiene": "call\t*%r13", "texto": "Y se llama a la función que compara, una vez por cada elemento." }
+  ]
+}

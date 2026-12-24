@@ -1,0 +1,55 @@
+{
+  "id": "primer-kernel/por-dentro",
+  "titulo": "En qué se convierte un lanzamiento",
+  "archivos": [
+    "suma.cu",
+    "esbozo.sh"
+  ],
+  "pasos": [
+    {
+      "id": "llamada",
+      "titulo": "La línea del lanzamiento, ya en C++",
+      "orden": "nvcc -std=c++20 -arch=sm_89 --keep -c suma.cu && grep '__cudaPushCallConfiguration((n' suma.cudafe1.cpp",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "__cudaPushCallConfiguration"
+        }
+      }
+    },
+    {
+      "id": "esbozo",
+      "titulo": "La función que lanza",
+      "orden": "sh esbozo.sh",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "__cudaSetupArgSimple"
+        }
+      }
+    },
+    {
+      "id": "ptx",
+      "titulo": "El kernel en PTX",
+      "orden": "nvcc -std=c++20 -arch=sm_89 -ptx suma.cu -o suma.ptx && sed -n '/^{/,/^}/p' suma.ptx | grep '%'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "ctaid.x"
+        }
+      }
+    },
+    {
+      "id": "sass",
+      "titulo": "El kernel en SASS",
+      "orden": "nvcc -std=c++20 -arch=sm_89 -cubin suma.cu -o suma.cubin && cuobjdump -sass suma.cubin | sed -nE 's@^ +/\\*([0-9a-f]{4})\\*/ +(.*;) .*@\\1  \\2@p' | sed '/STG/,/EXIT/{/EXIT/q}'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "LDG.E"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

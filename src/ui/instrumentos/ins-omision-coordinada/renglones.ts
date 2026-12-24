@@ -1,5 +1,5 @@
 /** Dónde cae cada cosa: la prueba se escribe en renglones de huecos, uno por cada petición que tocaba. */
-import { momento } from '#dominio/instrumentos/ins-omision-coordinada/estado.ts';
+import { hanTocado, huecosDe } from '#dominio/instrumentos/ins-omision-coordinada/estado.ts';
 import type { Configuracion, Estado } from '#dominio/instrumentos/ins-omision-coordinada/estado.ts';
 
 /** Un rato, o la parte de él que cabe en un renglón. Va de 0 a 1, que es el renglón entero. */
@@ -8,8 +8,6 @@ export interface Trozo {
   readonly desde: number;
   readonly hasta: number;
 }
-
-export const huecosDe = ({ dura, cada }: Configuracion): number => Math.ceil(dura / cada);
 
 export const renglonesDe = (configuracion: Configuracion, porRenglon: number): number =>
   Math.ceil(huecosDe(configuracion) / porRenglon);
@@ -23,10 +21,10 @@ export const huecoDe = (cuando: number, { cada }: Configuracion): number => Math
 /** Los huecos en los que tocaba pedir y nadie ha pedido. */
 export function huecosVacios(estado: Estado): readonly number[] {
   const { configuracion, peticiones } = estado;
-  if (peticiones.length === 0) return [];
   const ocupados = new Set(peticiones.map(({ desde }) => huecoDe(desde, configuracion)));
-  const hastaAhora = huecoDe(momento(estado), configuracion) + 1;
-  return Array.from({ length: hastaAhora }, (_, hueco) => hueco).filter((hueco) => !ocupados.has(hueco));
+  return Array.from({ length: hanTocado(estado) }, (_, hueco) => hueco).filter(
+    (hueco) => !ocupados.has(hueco),
+  );
 }
 
 const ENUMERACION = new Intl.ListFormat('es');

@@ -1,10 +1,10 @@
 import { fc, test } from '@fast-check/vitest';
 import { describe, expect, it } from 'vitest';
-import { sinSalir } from '#dominio/instrumentos/ins-omision-coordinada/estado.ts';
+import { huecosDe, sinSalir } from '#dominio/instrumentos/ins-omision-coordinada/estado.ts';
 import type { Cliente, Estado } from '#dominio/instrumentos/ins-omision-coordinada/estado.ts';
 import { motor } from '#dominio/instrumentos/ins-omision-coordinada/motor.ts';
 import type { Configuracion } from '#dominio/instrumentos/ins-omision-coordinada/motor.ts';
-import { cuandoPara, huecoDe, huecosDe, huecosVacios, partir, renglonesDe } from './renglones.ts';
+import { cuandoPara, huecoDe, huecosVacios, partir, renglonesDe } from './renglones.ts';
 
 const CLIENTES: readonly Cliente[] = ['espera', 'a-su-hora', 'corrige'];
 

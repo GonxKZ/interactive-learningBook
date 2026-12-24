@@ -7,6 +7,7 @@
 import { Fragment } from 'react';
 import type { IdPieza } from '#dominio/compartido/identificadores.ts';
 import {
+  huecosDe,
   percentil,
   siguienteSalida,
   sinSalir,
@@ -18,7 +19,7 @@ import { registrarVista } from '#ui/laboratorio/vista.ts';
 import type { PropsDeVista } from '#ui/laboratorio/vista.ts';
 import type { Medidas } from '../formas/comun.ts';
 import { Dibujo } from '../formas/Dibujo.tsx';
-import { cuandoPara, huecoDe, huecosDe, huecosVacios, partir, renglonesDe } from './renglones.ts';
+import { cuandoPara, huecoDe, huecosVacios, partir, renglonesDe } from './renglones.ts';
 import type { Trozo } from './renglones.ts';
 
 type Props = PropsDeVista<typeof mesaDeLaOmision>;

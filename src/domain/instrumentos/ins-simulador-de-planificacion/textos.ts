@@ -20,7 +20,7 @@ export const NOMBRES: Readonly<Record<Politica, string>> = {
 
 /** La regla, como se lee al lado de la cola. */
 export const REGLAS: Readonly<Record<Politica, string>> = {
-  fifo: 'va el que más espera',
+  fifo: 'va el primero',
   sjf: 'va el más corto',
   stcf: 'va al que menos le queda',
   turnos: 'va el primero',
@@ -37,13 +37,12 @@ function porQue(estado: Estado, nombre: string): string {
   const elegido = candidatos.find((trabajo) => trabajo.nombre === nombre);
   switch (estado.reglas.politica) {
     case 'fifo':
-      return 'porque es el que lleva más tiempo en la cola';
+    case 'turnos':
+      return 'porque es el primero de la cola';
     case 'sjf':
       return 'porque es el más corto de los que hay';
     case 'stcf':
       return 'porque es al que menos le queda';
-    case 'turnos':
-      return 'porque es el primero de la cola';
     case 'mlfq':
       return `porque es el primero de la cola ${elegido?.nivel ?? COLA_ALTA}`;
     case 'loteria':
@@ -111,7 +110,7 @@ export function porQueFue(politica: Politica, quien: string, eleccion: Eleccion,
     iguales === null ? ventaja : `que empataba con ${iguales} y estaba antes en la cola`;
   switch (politica) {
     case 'fifo':
-      return `${en} esperaban ${nombres}, en ese orden. ${entro}, que llevaba más tiempo.`;
+      return `${en} esperaban ${nombres}, en ese orden. ${entro}, el primero.`;
     case 'turnos':
       return `${en} la cola era ${nombres}. ${entro}, el primero.`;
     case 'a-mano':
@@ -131,32 +130,40 @@ export function porQueFue(politica: Politica, quien: string, eleccion: Eleccion,
   }
 }
 
+const cambiosDeCola = (elecciones: readonly Eleccion[]): readonly Eleccion[] =>
+  elecciones.filter(({ nivel }, lugar) => lugar > 0 && nivel !== elecciones[lugar - 1]?.nivel);
+
+const enMayuscula = (frase: string): string => `${frase.charAt(0).toUpperCase()}${frase.slice(1)}`;
+
 /** Las colas por las que ha pasado mientras seguía corriendo: «En el 10 pasó a la cola 1 y en el 20, a la 0». */
-function pasoPorLasColas(elecciones: readonly Eleccion[]): string {
-  const cambios = elecciones.filter(
-    ({ nivel }, lugar) => lugar > 0 && nivel !== elecciones[lugar - 1]?.nivel,
-  );
+function pasoPorLasColas(cambios: readonly Eleccion[]): string {
   if (cambios.length === 0) return '';
   const partes = cambios.map(({ cuando, nivel }, lugar) =>
     lugar === 0
       ? `en el ${String(cuando)} pasó a la cola ${String(nivel)}`
       : `en el ${String(cuando)}, a la ${String(nivel)}`,
   );
-  const frase = lista.format(partes);
-  return ` ${frase.charAt(0).toUpperCase()}${frase.slice(1)}.`;
+  // Desde la segunda, cada parte lleva ya su coma: si hay más de dos, se separan con punto y coma.
+  const frase =
+    partes.length < 3 ? partes.join(' y ') : `${partes.slice(0, -1).join('; ')}, y ${partes.at(-1) ?? ''}`;
+  return ` ${enMayuscula(frase)}.`;
 }
 
 /** Por qué ha sido suyo un trozo de tiempo, y si se volvió a mirar mientras tanto. */
 export function porQueEsSuyo(politica: Politica, quien: string, { elecciones = [] }: Tramo): string {
   const [primera, ...otras] = elecciones;
   if (primera === undefined) return '';
-  const deColas = politica === 'mlfq' ? pasoPorLasColas(elecciones) : '';
-  const alPrincipio = `${porQueFue(politica, quien, primera)}${deColas}`;
+  const cambios = politica === 'mlfq' ? cambiosDeCola(elecciones) : [];
+  const alPrincipio = `${porQueFue(politica, quien, primera)}${pasoPorLasColas(cambios)}`;
   const conRivales = otras.filter(({ candidatos }) => candidatos.length > 1);
   const ultima = conRivales.at(-1);
   if (ultima === undefined) return alPrincipio;
   const veces = conRivales.length === 1 ? '' : ` ${String(conRivales.length)} veces`;
-  return `${alPrincipio} Luego se volvió a mirar${veces}. ${porQueFue(politica, quien, ultima, true)}`;
+  const seRepite = `se volvió a ${politica === 'loteria' ? 'sortear' : 'mirar'}${veces}`;
+  // Si se miró al cambiar de cola, no fue luego: fue entonces.
+  const aLaVez = cambios.at(-1)?.cuando === ultima.cuando;
+  const cuandoFue = aLaVez ? enMayuscula(seRepite) : `Luego ${seRepite}`;
+  return `${alPrincipio} ${cuandoFue}. ${porQueFue(politica, quien, ultima, true)}`;
 }
 
 export function describir({ elige }: Accion, estado: Estado): string {

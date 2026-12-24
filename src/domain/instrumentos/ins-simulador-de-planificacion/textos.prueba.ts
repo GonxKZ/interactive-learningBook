@@ -11,7 +11,7 @@ const eleccion = (medidas: Readonly<Record<string, number>>, resto: Partial<Elec
 
 describe('por qué le tocó a uno', () => {
   it.each<[Politica, Readonly<Record<string, number>>, string]>([
-    ['fifo', { A: 0, B: 0 }, 'En el 20 esperaban A y B, en ese orden. Entró A, que llevaba más tiempo.'],
+    ['fifo', { A: 0, B: 0 }, 'En el 20 esperaban A y B, en ese orden. Entró A, el primero.'],
     ['turnos', { A: 0, B: 0, C: 0 }, 'En el 20 la cola era A, B y C. Entró A, el primero.'],
     ['a-mano', { B: 0, A: 0 }, 'En el 20 podían correr B y A. Elegiste A.'],
     ['sjf', { B: 9, A: 4 }, 'En el 20 podían correr B (dura 9 ms) y A (4 ms). Entró A, el más corto.'],
@@ -87,6 +87,28 @@ describe('por qué es suyo un trozo entero', () => {
     );
     expect(porQueEsSuyo('mlfq', 'A', trozo(baja(2, 0), baja(1, 10), baja(0, 20)))).toBe(
       'En el 0 solo podía correr A. En el 10 pasó a la cola 1 y en el 20, a la 0.',
+    );
+    expect(porQueEsSuyo('mlfq', 'A', trozo(baja(2, 0), baja(1, 10), baja(0, 20), baja(2, 25)))).toBe(
+      'En el 0 solo podía correr A. En el 10 pasó a la cola 1; en el 20, a la 0, y en el 25, a la 2.',
+    );
+  });
+
+  it('si se vuelve a mirar al cambiar de cola, no se dice que fuera luego', () => {
+    const sola = eleccion({ A: 2 }, { nivel: 2, cuando: 70 });
+    const alBajar = eleccion({ B: 1, A: 1 }, { nivel: 1, cuando: 80 });
+    const despues = eleccion({ B: 1, A: 1 }, { nivel: 1, cuando: 85 });
+    expect(porQueEsSuyo('mlfq', 'A', trozo(sola, alBajar))).toContain(
+      'En el 80 pasó a la cola 1. Se volvió a mirar. En el 80 la cola 1 era B y A.',
+    );
+    expect(porQueEsSuyo('mlfq', 'A', trozo(sola, alBajar, despues))).toContain(
+      'En el 80 pasó a la cola 1. Luego se volvió a mirar 2 veces. En el 85',
+    );
+  });
+
+  it('en el sorteo no se mira: se vuelve a sortear', () => {
+    const sorteo = (cuando: number) => eleccion({ A: 5, B: 5 }, { cuando });
+    expect(porQueEsSuyo('loteria', 'A', trozo(sorteo(0), sorteo(10)))).toContain(
+      ' Luego se volvió a sortear. En el 10 entraban en el sorteo A (5 billetes) y B (5). Salió otra vez uno de los de A.',
     );
   });
 });

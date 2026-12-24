@@ -37,8 +37,8 @@ const otra = (id: string, pasos: number) => {
 describe('lo que se lee en cada paso', () => {
   it('por orden de llegada', () => {
     expect(enEscena('convoy', 9).lineas).toEqual([
-      'Corre A, porque es el que lleva más tiempo en la cola → A corre del 0 al 60 y termina.',
-      'Corre B, porque es el que lleva más tiempo en la cola → B corre del 60 al 90 y termina.',
+      'Corre A, porque es el primero de la cola → A corre del 0 al 60 y termina.',
+      'Corre B, porque es el primero de la cola → B corre del 60 al 90 y termina.',
       'Corre C, porque no hay nadie más → C corre del 90 al 96 y termina.',
     ]);
   });

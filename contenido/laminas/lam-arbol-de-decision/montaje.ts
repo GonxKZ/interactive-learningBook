@@ -33,7 +33,7 @@ export interface Estado {
 /** Por dónde baja un trío: las preguntas que le tocan y, al final, su hoja. */
 function bajada(trio: Trio): readonly string[] {
   const visto: string[] = [];
-  let aqui: string = 'primera';
+  let aqui = 'primera';
   while (esPregunta(aqui)) {
     visto.push(aqui);
     const { pareja, si, no }: (typeof PREGUNTAS)[Pregunta] = PREGUNTAS[aqui];

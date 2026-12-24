@@ -23,7 +23,7 @@ En la última, el café y la tostada son de unos precios y el desayuno es de otr
   </Respuesta>
 </Predice>
 
-Mal cobrada sale una nota de cada mil, más o menos, y el programa no se queja de ninguna. Si se compila con AddressSanitizer, sí:
+Aquí sale mal una nota de cada mil, más o menos. En otras ejecuciones han sido muchas menos, y una vez solo una entre cincuenta millones. El programa no se queja de ninguna. Si se compila con AddressSanitizer, sí:
 
 <Salida ejemplo="reciclar-memoria-compartida/enseguida" paso="con-asan" />
 
@@ -77,7 +77,7 @@ La segunda es <C id="punteros-inteligentes">`std::shared_ptr`</C>, que lleva el 
 
 <Codigo ejemplo="reciclar-memoria-compartida/maneras" archivo="contar.h" region="contar" />
 
-Un `shared_ptr` corriente no bastaría. Un contador protege los precios desde que se sube, y entre leer la dirección y subirlo queda un hueco. Si el dueño pasa por ahí, lo baja a cero y borra, la caja sube después el contador de algo que ya no existe. McKenney pone este mismo fallo en una tabla de rutas y saca la conclusión de que un contador metido dentro del objeto no puede protegerlo mientras se está cogiendo <F id="mckenney-2026-perfbook" en="p. 138" />. `std::atomic<std::shared_ptr>` lee la dirección y sube el contador sin que se cuele nadie, y en GCC 15.2 lo hace con un cerrojo pequeño.
+Un `shared_ptr` corriente no bastaría. Un contador protege los precios desde que se sube, y entre leer la dirección y subirlo queda un hueco. Si el dueño pasa por ahí, lo baja a cero y borra, la caja sube después el contador de algo que ya no existe. McKenney pone este mismo fallo en una tabla de rutas y saca la conclusión de que un contador metido dentro del objeto no puede protegerlo mientras se está cogiendo <F id="mckenney-2026-perfbook" en="p. 150 del PDF" />. `std::atomic<std::shared_ptr>` lee la dirección y sube el contador sin que se cuele nadie, y en GCC 15.2 lo hace con un cerrojo pequeño.
 
 Funciona, y esto es lo que cuesta:
 
@@ -97,7 +97,7 @@ En vez de contar cuántos miran los precios, se puede apuntar quién mira qué. 
 
 <Codigo ejemplo="reciclar-memoria-compartida/maneras" archivo="peligro.h" region="anuncios" />
 
-Ese sitio es un <Define id="puntero-de-peligro">puntero de peligro</Define>. Escribe en él un solo hilo y lo lee cualquiera <F id="wg21-2023-p2530r3" en="p. 4" />. El dueño, antes de borrar, mira los de todas las cajas. Unos precios retirados se pueden liberar cuando ningún puntero de peligro los lleva señalando desde antes de que se retiraran <F id="wg21-2023-p2530r3" en="p. 4" />. McKenney lo llama un contador de referencias vuelto del revés, porque cada uno se apunta en su casa y quien tiene que recorrer las casas es el que libera <F id="mckenney-2026-perfbook" en="p. 139" />.
+Ese sitio es un <Define id="puntero-de-peligro">puntero de peligro</Define>. Escribe en él un solo hilo y lo lee cualquiera <F id="wg21-2023-p2530r3" en="p. 4" />. El dueño, antes de borrar, mira los de todas las cajas. Unos precios retirados se pueden liberar cuando ningún puntero de peligro los lleva señalando desde antes de que se retiraran <F id="wg21-2023-p2530r3" en="p. 4" />. McKenney lo llama un contador de referencias vuelto del revés, porque cada uno se apunta en su casa y quien tiene que recorrer las casas es el que libera <F id="mckenney-2026-perfbook" en="p. 151 del PDF" />.
 
 Leer queda así:
 
@@ -195,6 +195,10 @@ Se espera a Ana hasta que acaba la primera de sus dos lecturas, y a Carla. Diego
 
 <Instrumento id="ins-periodo-de-gracia" />
 
+En la mesa se puede dejar a un lector dentro y ver qué espera el que ha retirado:
+
+<Laboratorio id="lab09" escena="sin-cerrojos/cuando-todos-hayan-pasado" />
+
 Con punteros de peligro habría bastado con esperar a quien tuviera anunciado justo eso. En esta lámina están las tres maneras una encima de otra, con los mismos lectores:
 
 <Lamina id="lam-tres-formas-de-reciclar" recorrido="el-mismo-instante" />
@@ -250,7 +254,7 @@ La primera es la más fácil de escribir. Hay un reloj que avanza con cada cambi
 
 `lee` es una lectura corriente. A cambio, la caja tiene que acordarse de llamar a `descansa` entre desayuno y desayuno, y la que se olvide deja a todas las demás esperando. En un programa con un bucle principal es una línea. Una biblioteca no puede pedírselo a los hilos de otro. CPython sin su cerrojo global usa esta manera, porque su intérprete ya tenía un sitio por el que cada hilo pasa a menudo, y <C id="pyobject">allí se cuenta</C>.
 
-La tercera quita la valla de quien lee y se la carga a quien libera. Antes de mirar los apuntes, manda una señal a cada hilo, y quien la recibe pasa por una valla en ese momento. Linux tiene desde hace años una llamada que hace esto sin señales, `membarrier`. McKenney advierte de que sirve igual para los punteros de peligro <F id="mckenney-2026-perfbook" en="p. 195, tabla 9.12" />, y tanto ellos como las épocas están aquí escritos de las dos maneras:
+La tercera quita la valla de quien lee y se la carga a quien libera. Antes de mirar los apuntes, manda una señal a cada hilo, y quien la recibe pasa por una valla en ese momento. Linux tiene desde hace años una llamada que hace esto sin señales, `membarrier`. McKenney advierte de que sirve igual para los punteros de peligro <F id="mckenney-2026-perfbook" en="tabla 9.12, p. 207 del PDF" />, y tanto ellos como las épocas están aquí escritos de las dos maneras:
 
 <Codigo ejemplo="reciclar-memoria-compartida/maneras" archivo="barrera.h" region="barreras" />
 
@@ -281,7 +285,7 @@ Son precios de 24 bytes, y diez mil ocupan poco. En un servidor que retire un me
 
 <Laboratorio id="lab09" escena="sin-cerrojos/un-lector-dormido" />
 
-Al despertar la caja todo se va vaciando. En la segunda columna, después de cien cambios más, a cada manera le queda lo que tiene siempre en espera.
+Al despertar la caja se va vaciando todo. En la segunda columna, después de cien cambios más, a cada manera le queda lo que tiene siempre en espera.
 
 ## Cuánto cuesta cada una
 
@@ -291,7 +295,7 @@ La tabla de antes, entera:
 
 <Salida ejemplo="reciclar-memoria-compartida/maneras" paso="medir-todo" />
 
-De los punteros de peligro para abajo, a una caja le da igual que haya otras siete. Proteger cuesta unos pocos ciclos, y casi todos son la valla, porque al quitársela a quien lee baja a la mitad. Con reposos explícitos no cuesta nada, que es lo que prometían.
+De los punteros de peligro para abajo, a una caja le da igual que haya otras siete. Proteger cuesta tres o cuatro ciclos, y lo más caro es la valla. Sin ella, a los punteros de peligro les queda un ciclo de más, y a las épocas, dos. Con reposos explícitos no cuesta nada, que es lo que prometían.
 
 El trabajo se ha ido al otro lado. Esto es lo que le cuesta al dueño cada cambio, contando pedir la memoria y borrarla:
 
@@ -307,14 +311,14 @@ Para elegir hace falta mirar más cosas que el tiempo:
 |---|---|---|---|
 | Los que leen, ¿se estorban? | mucho <F id="wg21-2021-p1121r3" en="p. 6" /> | no <F id="wg21-2021-p1121r3" en="p. 6" /> | no <F id="wg21-2021-p1121r3" en="p. 6" /> |
 | Retirado y sin liberar | tiene un tope <F id="wg21-2021-p1121r3" en="p. 6" /> | tiene un tope <F id="wg21-2021-p1121r3" en="p. 6" /> | no tiene tope <F id="wg21-2021-p1121r3" en="p. 6" /> |
-| Coger un nodo, ¿puede fallar? | sí, y hay que empezar el recorrido otra vez <F id="mckenney-2026-perfbook" en="p. 195" /> | sí, igual <F id="mckenney-2026-perfbook" en="p. 195" /> | no <F id="mckenney-2026-perfbook" en="p. 195" /> |
-| Se libera sin que nadie lo pida | sí, si no hay ciclos <F id="mckenney-2026-perfbook" en="p. 196" /> | no, hay que retirar <F id="wg21-2021-p1121r3" en="p. 6" /> | no, hay que retirar <F id="wg21-2021-p1121r3" en="p. 6" /> |
+| Coger un nodo, ¿puede fallar? | sí, y hay que empezar el recorrido otra vez <F id="mckenney-2026-perfbook" en="p. 207 del PDF" /> | sí, igual <F id="mckenney-2026-perfbook" en="p. 207 del PDF" /> | no <F id="mckenney-2026-perfbook" en="p. 207 del PDF" /> |
+| Se libera sin que nadie lo pida | sí, si no hay ciclos <F id="mckenney-2026-perfbook" en="p. 208 del PDF" /> | no, hay que retirar <F id="wg21-2021-p1121r3" en="p. 6" /> | no, hay que retirar <F id="wg21-2021-p1121r3" en="p. 6" /> |
 
 </Comparativa>
 
 La tercera fila pesa cuando hay que recorrer algo largo. Con RCU se escribe el recorrido como si no hubiera nadie más, y con punteros de peligro cada paso puede acabar en «vuelve al principio».
 
-También se combinan. El núcleo de Linux recorre sus estructuras con RCU, y a lo poco que quiere guardar mucho tiempo le sube un contador antes de salir <F id="mckenney-2026-perfbook" en="p. 196" />. Las lecturas quedan cortas, y al contador solo se va cuando hace falta.
+También se combinan. El núcleo de Linux recorre sus estructuras con RCU, y a lo poco que quiere guardar mucho tiempo le sube un contador antes de salir <F id="mckenney-2026-perfbook" en="p. 208 del PDF" />. Las lecturas quedan cortas, y al contador solo se va cuando hace falta.
 
 ## La misma dirección, otra vez
 

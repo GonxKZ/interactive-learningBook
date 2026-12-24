@@ -270,7 +270,7 @@
 
   /* Impreso hay sitio de sobra, y ningún número pisa la raya de su escalón. */
   .banco-fotogramas .mismas {
-    grid-template-rows: 10rem max-content max-content 8rem max-content;
+    grid-template-rows: 13.5rem max-content max-content 8rem max-content;
   }
 
   /* Con la letra al doble no cabe todo a la vez: se desliza el dibujo entero. */

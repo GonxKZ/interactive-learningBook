@@ -1,0 +1,626 @@
+/* Una mesa en la que encajan tres T y, debajo, el estante, que es un árbol de familia. */
+@import '../formas/formas.css';
+
+@layer componentes {
+  .compila-fuentes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+  }
+
+  .compila-fuentes > .formas-caja {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--dedo);
+    padding-inline: 0.25rem;
+    font-family: var(--letra-codigo);
+    font-size: var(--letra-chica);
+    line-height: 1;
+  }
+
+  /* Los cinco nombres caben en un renglón de un teléfono si van sin su extensión. */
+  @container vista (max-width: 25rem) {
+    .compila-fuentes > .formas-caja > span {
+      display: none;
+    }
+  }
+
+  /* — La mesa —————————————————————————————————————————————————————————————— */
+
+  .compila-mesa {
+    --hueco-de-diente: 0.5rem;
+    display: grid;
+    grid-template: 1.5rem 1.875rem 2.625rem 2.125rem 2rem / repeat(7, minmax(0, 1fr));
+    box-sizing: border-box;
+    inline-size: 100%;
+    max-inline-size: 38rem;
+    block-size: 10.125rem;
+    margin-inline: auto;
+    padding-inline-start: var(--hueco-de-diente);
+    font-family: var(--letra-codigo);
+    font-size: var(--letra-chica);
+    line-height: 1;
+  }
+
+  @container vista (min-width: 28rem) {
+    .compila-mesa {
+      font-size: var(--letra-de-dato);
+    }
+  }
+
+  .compila-te {
+    display: grid;
+    grid-template: subgrid / subgrid;
+    pointer-events: none;
+    --fondo: var(--papel-elevado);
+    --borde: var(--linea-firme);
+  }
+
+  .compila-te > * {
+    pointer-events: auto;
+  }
+
+  .compila-fuente {
+    z-index: 1;
+    grid-area: 1 / 1 / 4 / 4;
+    translate: calc(-1 * var(--hueco-de-diente)) 0;
+  }
+
+  .compila-fuente[data-dentro] {
+    translate: 0 0;
+  }
+
+  /* Llega hasta el margen de la izquierda, porque ahí va su nombre. */
+  .compila-trabaja {
+    grid-area: 3 / 1 / 5 / 6;
+    --fondo: var(--papel-hundido);
+    --borde: var(--tinta);
+  }
+
+  .compila-sale {
+    grid-area: 1 / 5 / 4 / 8;
+    --fondo: var(--acento-suave);
+    --borde: var(--acento);
+  }
+
+  .compila-sale[data-vacia] {
+    --fondo: transparent;
+    --borde: var(--linea-firme);
+  }
+
+  .compila-nombre {
+    grid-area: 1 / 1 / 2 / -1;
+    align-self: center;
+    justify-self: center;
+    font-family: var(--letra-codigo);
+    font-size: inherit;
+    font-weight: var(--peso-fuerte);
+    white-space: nowrap;
+  }
+
+  .compila-trabaja > .compila-nombre {
+    grid-area: 2 / 1 / 3 / 4;
+    justify-self: end;
+    margin-inline-end: 0.375rem;
+  }
+
+  .compila-brazos {
+    display: flex;
+    grid-area: 2 / 1 / 3 / -1;
+    gap: 0.25rem;
+    align-items: center;
+    justify-content: space-between;
+    box-sizing: border-box;
+    padding-inline: 0.3125rem;
+    border: var(--trazo-firme) solid var(--borde);
+    border-radius: 3px;
+    background: var(--fondo);
+    white-space: nowrap;
+  }
+
+  .compila-brazos > b {
+    font-weight: inherit;
+  }
+
+  .compila-brazos i {
+    font-family: var(--letra-interfaz);
+    font-style: normal;
+  }
+
+  @container vista (max-width: 27.99rem) {
+    .compila-brazos > b > i {
+      display: none;
+    }
+  }
+
+  .compila-trabaja > .compila-brazos {
+    grid-area: 1 / 3 / 2 / 6;
+    padding-inline-start: 0;
+  }
+
+  .compila-sale[data-vacia] > :is(.compila-brazos, .compila-pie) {
+    border-style: dashed;
+  }
+
+  .compila-sale[data-vacia] > .compila-brazos {
+    justify-content: center;
+    font-family: var(--letra-interfaz);
+  }
+
+  .compila-flecha {
+    color: var(--tinta-secundaria);
+    font-style: normal;
+  }
+
+  /* El pie sale de los brazos, así que tapa el borde de abajo que comparte con ellos. */
+  .compila-pie {
+    position: relative;
+    display: grid;
+    grid-area: 3 / 2;
+    gap: 2px;
+    align-content: center;
+    justify-items: center;
+    box-sizing: border-box;
+    margin-block-start: calc(-1 * var(--trazo-firme));
+    padding-block-start: var(--trazo-firme);
+    border: var(--trazo-firme) solid var(--borde);
+    border-block-start: 0;
+    border-radius: 0 0 3px 3px;
+    background: var(--fondo);
+  }
+
+  .compila-trabaja > .compila-pie {
+    grid-area: 2 / 4;
+  }
+
+  .compila-sale[data-vacia] > .compila-pie {
+    background: linear-gradient(var(--papel-elevado) 0 0) 0 0 / 100% var(--trazo-firme) no-repeat;
+  }
+
+  .compila-pie > small {
+    font-size: var(--letra-chica);
+  }
+
+  /* — Los dientes y sus huecos ————————————————————————————————————————————— */
+
+  .compila-dientes,
+  .compila-huecos {
+    display: grid;
+    grid-template-rows: repeat(3, minmax(0, 1fr));
+    align-self: stretch;
+    font-size: var(--letra-chica);
+  }
+
+  .compila-dientes {
+    justify-self: stretch;
+    justify-items: end;
+    block-size: calc(2.625rem - var(--trazo-firme));
+  }
+
+  .compila-dientes > span,
+  .compila-huecos > span {
+    position: relative;
+    display: grid;
+    align-items: center;
+    min-inline-size: 0.75rem;
+  }
+
+  .compila-dientes > span {
+    padding-inline-end: 0.25rem;
+  }
+
+  .compila-huecos > span {
+    padding-inline-start: 0.75rem;
+  }
+
+  .compila-dientes > :is([data-esta='si'], [data-esta='mal'])::after {
+    position: absolute;
+    inset-block: 3px;
+    inset-inline-start: 100%;
+    inline-size: calc(var(--hueco-de-diente) + 1px);
+    background: var(--tinta);
+    content: '';
+  }
+
+  .compila-dientes > [data-esta='mal'] {
+    font-weight: var(--peso-fuerte);
+  }
+
+  .compila-dientes > [data-esta='mal']::after {
+    outline: var(--trazo) solid var(--tinta);
+    background: repeating-linear-gradient(-45deg, var(--acento) 0 2px, var(--papel-elevado) 2px 4px);
+  }
+
+  .compila-huecos > [data-esta='si']::before {
+    position: absolute;
+    inset-block: 2px;
+    inset-inline-start: calc(-1 * var(--trazo-firme));
+    inline-size: calc(var(--hueco-de-diente) + 1px);
+    border: var(--trazo) solid var(--borde);
+    border-inline-start: 0;
+    background: var(--papel-elevado);
+    content: '';
+  }
+
+  /* — Las cuatro cifras, dibujadas ————————————————————————————————————————— */
+
+  .compila-huella {
+    display: block;
+    inline-size: 1.375rem;
+    block-size: 1.375rem;
+    outline: var(--trazo) solid var(--linea-firme);
+    background: var(--papel-elevado);
+    fill: var(--tinta);
+  }
+
+  .compila-huella > path[data-solo] {
+    fill: var(--acento);
+  }
+
+  .compila-huella > path[data-falta] {
+    fill: none;
+    stroke: var(--acento);
+    stroke-width: 0.1;
+  }
+
+  /* — Lo que imprime un programa ——————————————————————————————————————————— */
+
+  .compila-pantalla {
+    display: grid;
+    align-content: center;
+    justify-content: start;
+    font-family: var(--letra-interfaz);
+    font-size: var(--letra-chica);
+    line-height: 1.05;
+  }
+
+  /* Coge también la columna de en medio, que a esa altura está libre. */
+  .compila-sale > .compila-pantalla {
+    margin-inline-start: calc(-100% / 3);
+    background: var(--tinta);
+    color: var(--papel-elevado);
+  }
+
+  .compila-linea {
+    grid-area: 5 / 1 / 6 / -1;
+    align-self: end;
+  }
+
+  .formas .compila-linea {
+    padding: 0;
+    background: none;
+    font-size: var(--letra-chica);
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+  }
+
+  .compila-parecer {
+    display: grid;
+    grid-area: 4 / 5 / 5 / 8;
+    align-items: center;
+    align-self: center;
+    justify-self: end;
+    min-inline-size: var(--dedo);
+    min-block-size: var(--dedo);
+    font-size: var(--letra-chica);
+    line-height: 1.15;
+    text-align: end;
+  }
+
+  /* — Dos archivos —————————————————————————————————————————————————————————— */
+
+  .compila-mesa[data-que='compara'] {
+    grid-template: minmax(0, 1fr) 1.625rem / minmax(0, 1fr) 3rem minmax(0, 1fr);
+    padding: 0;
+  }
+
+  .compila-mesa[data-que='compara'] > .compila-parecer {
+    grid-area: 2 / 1 / 3 / 4;
+    justify-self: center;
+    font-size: var(--letra-de-dato);
+  }
+
+  .compila-lado {
+    display: grid;
+    grid-template-rows: 1.5rem minmax(0, 1fr) 1.125rem;
+    justify-items: center;
+    align-items: center;
+    min-inline-size: 0;
+  }
+
+  .compila-lado > .compila-nombre {
+    grid-area: auto;
+  }
+
+  .compila-lado > .compila-huella {
+    inline-size: 5rem;
+    block-size: 5rem;
+  }
+
+  .compila-lado > small {
+    font-family: var(--letra-interfaz);
+    font-size: var(--letra-chica);
+    white-space: nowrap;
+  }
+
+  .compila-lado > small > b {
+    font-family: var(--letra-codigo);
+  }
+
+  .compila-signo {
+    align-self: center;
+    justify-self: center;
+    font-size: 1.75rem;
+  }
+
+  /* — El estante ——————————————————————————————————————————————————————————— */
+
+  .compila-estante {
+    --fila: 2rem;
+    display: grid;
+    align-content: start;
+    min-block-size: calc(var(--sitio) * var(--fila));
+    border-block-start: var(--trazo) solid var(--linea-firme);
+  }
+
+  .compila-archivo {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    column-gap: 0.375rem;
+    align-items: center;
+    box-sizing: border-box;
+    block-size: var(--fila);
+    padding-inline: 0.25rem;
+    border-block-end: var(--trazo) solid var(--linea-firme);
+  }
+
+  .compila-archivo[data-usado] {
+    box-shadow: inset 3px 0 0 var(--acento);
+  }
+
+  .compila-archivo[data-actual] {
+    background: var(--acento-suave);
+    box-shadow: inset 0 0 0 var(--trazo) var(--acento);
+  }
+
+  .compila-archivo > p {
+    display: grid;
+    line-height: 1.1;
+    white-space: nowrap;
+  }
+
+  .compila-archivo > p > span {
+    font-family: var(--letra-codigo);
+    font-size: var(--letra-de-dato);
+  }
+
+  .compila-archivo > p > span > b {
+    font-weight: var(--peso-fuerte);
+  }
+
+  .compila-archivo > p > span > span[data-encendida] {
+    color: var(--acento);
+  }
+
+  .compila-archivo small {
+    color: var(--tinta-secundaria);
+    font-size: var(--letra-chica);
+  }
+
+  .compila-letras {
+    display: grid;
+    align-items: center;
+    justify-self: end;
+    min-block-size: var(--dedo);
+    font-family: var(--letra-codigo);
+    font-size: var(--letra-chica);
+    white-space: nowrap;
+  }
+
+  .compila-imprime {
+    justify-self: end;
+    padding: 1px 0.25rem;
+    border-radius: 2px;
+    background: var(--tinta);
+    color: var(--papel-elevado);
+    font-family: var(--letra-interfaz);
+    font-size: var(--letra-chica);
+    line-height: 1.1;
+  }
+
+  .compila-bytes {
+    display: grid;
+    grid-template: auto auto / auto 2.375rem;
+    column-gap: 0.25rem;
+    align-items: center;
+    min-block-size: var(--dedo);
+    font-family: var(--letra-interfaz);
+    line-height: 1.05;
+    white-space: nowrap;
+  }
+
+  .compila-bytes > .compila-huella {
+    grid-row: 1 / 3;
+  }
+
+  .compila-bytes > b {
+    font-family: var(--letra-codigo);
+    font-size: var(--letra-chica);
+    font-weight: inherit;
+  }
+
+  /* Cada uno cuelga del que lo ha compilado. */
+  .compila-hijos {
+    margin-inline-start: 0.25rem;
+  }
+
+  .compila-hijo {
+    position: relative;
+    padding-inline-start: 0.5rem;
+  }
+
+  .compila-hijo > i {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    box-sizing: border-box;
+    inline-size: 0.5rem;
+    block-size: calc(var(--fila) / 2);
+    border: solid var(--tinta);
+    border-width: 0 0 var(--trazo-firme) var(--trazo-firme);
+    border-end-start-radius: 4px;
+  }
+
+  .compila-hijo > i[data-encendida] {
+    border-color: var(--acento);
+  }
+
+  .compila-hijo:not(:last-child)::before {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    border-inline-start: var(--trazo-firme) solid var(--tinta);
+    content: '';
+  }
+
+  /* — Los mandos ——————————————————————————————————————————————————————————— */
+
+  .compila-mandos {
+    display: flex;
+    gap: 0.1875rem;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.75rem;
+  }
+
+  .compila-mandos > span {
+    display: none;
+  }
+
+  @container vista (min-width: 28rem) {
+    .compila-mandos {
+      gap: 0.5rem;
+      justify-content: start;
+    }
+
+    .compila-mandos > span {
+      display: inline;
+    }
+  }
+
+  .compila-mandos > :is(select, button) {
+    box-sizing: border-box;
+    min-inline-size: 2.75rem;
+    min-block-size: 2.75rem;
+    border: var(--trazo) solid var(--linea-firme);
+    border-radius: 3px;
+    line-height: 1;
+  }
+
+  .compila-mandos > select {
+    padding: 0 0.875rem 0 0.25rem;
+    appearance: none;
+    background:
+      linear-gradient(45deg, transparent 50%, var(--tinta) 50%) calc(100% - 7px) 52% / 5px 5px no-repeat,
+      linear-gradient(-45deg, transparent 50%, var(--tinta) 50%) calc(100% - 2px) 52% / 5px 5px no-repeat,
+      var(--papel-elevado);
+    color: var(--tinta);
+    font-family: var(--letra-codigo);
+    font-size: var(--letra-chica);
+  }
+
+  .compila-mandos > button {
+    padding: 0 0.375rem;
+    border-color: var(--acento);
+    background: var(--acento);
+    color: var(--sobre-acento);
+    font-family: var(--letra-interfaz);
+    font-size: 0.75rem;
+  }
+
+  .compila-mandos > :is(select, button):enabled {
+    cursor: pointer;
+  }
+
+  .compila-mandos > button:disabled {
+    border-color: var(--linea-firme);
+    background: var(--papel-hundido);
+    color: var(--tinta-secundaria);
+  }
+
+  /* — Con la letra al doble en un teléfono, una T debajo de otra ———————————————— */
+
+  @container vista (max-width: 12rem) {
+    .compila-mesa,
+    .compila-mesa[data-que='compara'] {
+      grid-template: none / minmax(0, 1fr);
+      gap: 0.5rem;
+      block-size: auto;
+      padding: 0;
+    }
+
+    .compila-te {
+      grid-area: auto;
+      grid-template: auto minmax(1.875rem, auto) auto / repeat(3, minmax(0, 1fr));
+      translate: none;
+    }
+
+    .compila-te > .compila-nombre {
+      grid-area: 1 / 1 / 2 / -1;
+      justify-self: center;
+      margin: 0;
+    }
+
+    .compila-te > .compila-brazos {
+      grid-area: 2 / 1 / 3 / -1;
+      flex-wrap: wrap;
+      margin: 0;
+    }
+
+    .compila-te > .compila-pie {
+      grid-area: 3 / 2;
+      min-block-size: 2.625rem;
+    }
+
+    .compila-linea {
+      grid-area: auto;
+    }
+
+    .compila-archivo {
+      grid-template-columns: minmax(0, 1fr);
+      block-size: auto;
+    }
+
+    .compila-archivo > * {
+      justify-self: start;
+    }
+
+    .compila-parecer,
+    .compila-mesa[data-que='compara'] > .compila-parecer {
+      grid-area: auto;
+      justify-self: start;
+    }
+
+    .compila-mandos {
+      flex-wrap: wrap;
+      justify-content: start;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .compila-fuente {
+      transition: translate 0.3s ease-out;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .compila-dientes > span::after,
+    .compila-hijo > i {
+      forced-color-adjust: none;
+    }
+
+    .compila-huella {
+      fill: CanvasText;
+    }
+  }
+}

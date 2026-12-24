@@ -1,0 +1,187 @@
+/*
+ * Una hoja de cuadrícula con dieciséis columnas, una por número. Cada estructura va debajo de la anterior, con las mismas
+ * columnas. Lo que se lee se tiñe, lo que se quita lleva su signo y el borde a rayas, y lo que se corrige, un subrayado.
+ */
+@layer componentes {
+  .tramos {
+    --regla: 2.75rem;
+    --titulo: 1.375rem;
+    display: grid;
+    gap: 0.3125rem;
+    /* Si no cabe todo, encoge la hoja, que se desliza. Lo que se ha pedido se ve siempre. */
+    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
+    max-block-size: var(--alto-de-dibujo);
+    line-height: 1.4;
+  }
+
+  .tramos p {
+    margin: 0;
+  }
+
+  .tramos p > span {
+    color: var(--tinta-secundaria);
+  }
+
+  .tramos__tarea {
+    justify-self: start;
+    min-block-size: 24px;
+  }
+
+  .tramos__hoja {
+    /* Las dieciséis columnas enteras, mientras quepan sus cifras. */
+    --lado: clamp(var(--cifras) * 0.35rem + 0.1875rem, (100cqi - 4px) / 16, 2rem);
+    --renglon-de-tramo: clamp(
+      0.9375rem,
+      (
+          var(--alto-de-dibujo, 100rem) - 1.5rem - var(--regla) - var(--estructuras) *
+            (var(--titulo) + 0.25rem) - 4px
+        ) /
+        var(--renglones),
+      1.625rem
+    );
+    display: grid;
+    gap: 0.25rem;
+    justify-content: start;
+    grid-template-columns: max-content;
+    /* Se ven columnas enteras, y el margen del final solo si está la última. */
+    inline-size: fit-content;
+    max-inline-size: calc(
+      round(down, 100cqi - 3px, var(--lado)) + 1px + var(--contorno) +
+        clamp(0px, (100cqi - 3px - 16 * var(--lado)) * 1000, var(--contorno))
+    );
+  }
+
+  /* Los números, pegados a sus columnas. Encima, la pinza que coge lo que se pregunta. */
+  .tramos__regla {
+    display: grid;
+    align-items: end;
+    grid-template-rows: 1fr auto;
+    grid-template-columns: repeat(16, var(--lado));
+    block-size: var(--regla);
+    padding: 0;
+    border: 0;
+    background: var(--papel-elevado);
+  }
+
+  .tramos__regla > i {
+    grid-row: 1;
+    block-size: 0.5rem;
+    margin-inline: 2px;
+    border: 2px solid var(--acento);
+    border-block-end: 0;
+    border-radius: 3px 3px 0 0;
+  }
+
+  .tramos__regla > span {
+    grid-row: 2;
+  }
+
+  button.tramos__regla {
+    cursor: ew-resize;
+    touch-action: none;
+  }
+
+  .tramos__regla > span {
+    padding-block-end: 0.1875rem;
+    border-block-end: 2px solid var(--linea);
+    color: var(--tinta-secundaria);
+    font-family: var(--letra-codigo);
+    font-size: clamp(0.6875rem, var(--lado) * 0.4, 0.8125rem);
+    text-align: center;
+  }
+
+  button.tramos__regla:hover > span {
+    border-color: var(--linea-firme);
+  }
+
+  .tramos__regla > [data-marca],
+  button.tramos__regla:hover > [data-marca] {
+    border-color: var(--acento);
+    color: var(--tinta);
+    font-weight: var(--peso-fuerte);
+  }
+
+  .tramos__regla > [data-marca='cambia'] {
+    border-block-end-style: double;
+    border-block-end-width: 4px;
+  }
+
+  .tramos__una > p {
+    block-size: var(--titulo);
+    font-size: 0.875rem;
+    white-space: nowrap;
+  }
+
+  .tramos__casillas {
+    display: grid;
+    grid-auto-rows: var(--renglon-de-tramo);
+    grid-template-columns: repeat(16, var(--lado));
+  }
+
+  .tramos__casilla {
+    display: grid;
+    margin: 0 -0.5px -1px;
+    border: 1px solid var(--linea);
+    place-items: center;
+    color: var(--tinta);
+    font-family: var(--letra-codigo);
+    font-size: clamp(0.6875rem, var(--lado) * 0.4, 0.8125rem);
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+  }
+
+  /* Cada una se guarda en la casilla en la que acaba su tramo. */
+  .tramos__una[data-cual='fenwick'] .tramos__casilla {
+    justify-items: end;
+    padding-inline-end: calc(var(--lado) / 2 - 1ch);
+  }
+
+  .tramos__casilla[data-toque] {
+    z-index: 1;
+    border-color: var(--acento);
+    font-weight: var(--peso-fuerte);
+  }
+
+  .tramos__casilla[data-toque='leida'] {
+    background: var(--acento-suave);
+  }
+
+  .tramos__casilla[data-toque='quitada'] {
+    letter-spacing: -0.06em;
+    border-style: dashed;
+    background: var(--papel-elevado);
+  }
+
+  .tramos__casilla[data-toque='escrita'] {
+    background: var(--acento-tenue);
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 2px;
+  }
+
+  /* En un teléfono la hoja puede deslizarse, y la regla se queda arriba. */
+  @container vista (max-width: 20rem) {
+    .tramos__regla {
+      position: sticky;
+      z-index: 2;
+      inset-block-start: 0;
+    }
+  }
+
+  /* Con la letra al doble, los títulos ocupan dos renglones y no se van con las columnas. */
+  @container vista (max-width: 12rem) {
+    .tramos {
+      --titulo: 2.5rem;
+    }
+
+    .tramos__una > p {
+      position: sticky;
+      inset-inline-start: 0;
+      align-content: end;
+      inline-size: calc(100cqi - 0.5rem);
+      line-height: 1.25;
+      white-space: normal;
+    }
+  }
+}

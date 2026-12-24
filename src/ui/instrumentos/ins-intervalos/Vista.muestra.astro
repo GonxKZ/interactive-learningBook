@@ -1,0 +1,12 @@
+---
+/** Las escenas de los intervalos, cada una como sale en el capítulo. */
+import { mesaDeIntervalos } from '#dominio/instrumentos/ins-intervalos/instrumento.ts';
+import Mesa from '../../laboratorio/Mesa.astro';
+---
+
+<section aria-labelledby="muestra-tramos">
+  <h2 id="muestra-tramos">Cinco maneras de guardar lo mismo</h2>
+  {mesaDeIntervalos.escenarios.map(({ id }) => (
+    <Mesa mesa={mesaDeIntervalos.ficha.id} escena={id} />
+  ))}
+</section>

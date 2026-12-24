@@ -7,7 +7,7 @@ const lamina: Lamina = {
   omite: [
     'Los tamaños son los de GCC 15 y rustc 1.98 en una máquina de 64 bits. Dónde pone Rust cada cosa lo decide el compilador, y puede cambiar.',
     'El `std::string` se dibuja como una sola caja. Dentro lleva una dirección, un tamaño y sitio para quince letras.',
-    'Lo que está en el montón se dibuja al lado de quien lo señala.',
+    'Lo que señala un puntero está en el montón, y no se dibuja.',
   ],
   fuentes: [
     { recurso: '10-2026-unsafe-code-guidelines-print', lugar: '«Niche»' },

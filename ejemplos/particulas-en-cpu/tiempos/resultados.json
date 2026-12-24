@@ -1,0 +1,179 @@
+{
+  "id": "particulas-en-cpu/tiempos",
+  "huella": "d2391b01bd5e324ac25310d20d3274ee37c5f40d1bf90d69e4f24986ab2a27b6",
+  "huellas": {
+    "manifiesto": "55a350fda3be3600a23a26ccb8d5ca7a886ea46a4ac5d5cb8b5e1004b723b49a",
+    "archivos": [
+      {
+        "nombre": "comun.hpp",
+        "huella": "07f365cc3b7ad121cb4eeda9e4578eb3ddcde8db41c64b5f2e12310d27604ee1"
+      },
+      {
+        "nombre": "rejilla.hpp",
+        "huella": "a09299bea11ed984ef103470d2e2360ca60bf438ec41cc7581045652847e19e5"
+      },
+      {
+        "nombre": "columnas.hpp",
+        "huella": "210fc152c741ffcabb0da04feda6ea886cdda9867e31ea01761a9294d8be893f"
+      },
+      {
+        "nombre": "avx512.hpp",
+        "huella": "9cbbfe5d41c0d88ea1b4d9d2e0d0b7caf1efe660ebbeaa796e62fbf0c46b5d79"
+      },
+      {
+        "nombre": "p0.cpp",
+        "huella": "2fe175cc256ab97044b7e044e2f963a89ebfed41839600534e0136b55e46633c"
+      },
+      {
+        "nombre": "p1.cpp",
+        "huella": "ab81f9b8060a12390f85bb78cb08badb74e00856f8cf8310b73b21443340c95a"
+      },
+      {
+        "nombre": "p1p.cpp",
+        "huella": "640e14e933f840e652b1141f4fcbf418033cd85b8991c6e357208991e1d9ff00"
+      },
+      {
+        "nombre": "p2.cpp",
+        "huella": "da0cd908ef6d52c2f80806b509ce18905e6516a4aee202f2e996c976aac54432"
+      },
+      {
+        "nombre": "p3.cpp",
+        "huella": "4109ceaec36dac6d861ae3bce2d1ed846ff70fbea94068e1cb77c2a0cc111a4a"
+      },
+      {
+        "nombre": "p4.cpp",
+        "huella": "9f943de2000689983ed33ecb73bce05263a17bbd55bd228ff3b68ccdcf6932e7"
+      },
+      {
+        "nombre": "p5.cpp",
+        "huella": "52ad4d1c23a1c0d1360b32d2d8e7be624dc817797e88f95d6f4f9ddb04ed15ec"
+      },
+      {
+        "nombre": "p6.cpp",
+        "huella": "4f4e010c05ea12f6ccc5e562e16925d929e3dd3608b3b88e8ae9faba378d016b"
+      },
+      {
+        "nombre": "p6-portable.cpp",
+        "huella": "4bfd43c8ac21f9a8297fbe8841d16cda50cbaddbba5f7057e675dceb696fd2c4"
+      },
+      {
+        "nombre": "p7.cpp",
+        "huella": "cda54f6344c86c88a4603642984b037eec5535876180f4672f40aefd7bbb3ebc"
+      },
+      {
+        "nombre": "p10.cpp",
+        "huella": "1c52b470fa9393ded7650698aa11c3f06b8ec1afb1d890e3007ecff50c9f9423"
+      },
+      {
+        "nombre": "medir.cpp",
+        "huella": "bb1d10c63129bfe866758507793c88b00587fb51eb396d7c1bd653df6a949f96"
+      },
+      {
+        "nombre": "medir.sh",
+        "huella": "55c3713072bbb87c1f3144069ec63652cc87291a118fb7e046ca7e32ad771301"
+      },
+      {
+        "nombre": "saltos.sh",
+        "huella": "a13f49510d31d09744f7ea64a578506822e27d281f7043418bea9c2fb7b21860"
+      },
+      {
+        "nombre": "tamano.sh",
+        "huella": "2582464111522942392163c44b7750ed706f0c3fe56a025d664f9df4f098fd12"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-24T18:16:26.912Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 3207,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 54.53
+  },
+  "pasos": [
+    {
+      "id": "primera",
+      "orden": "sh medir.sh 18 p1 p3 p4 p6",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "partículas      262144\np1                1011\np3                 998\np4                 567\np6                 152\n",
+      "errores": ""
+    },
+    {
+      "id": "todos-contra-todos",
+      "orden": "sh medir.sh \"8 9 10 11 12\" p0 p1",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "partículas         256     512    1024    2048    4096\np0                1613    3089    5660   12368   22395\np1                 556     705     813     851     906\n",
+      "errores": ""
+    },
+    {
+      "id": "memoria",
+      "orden": "sh medir.sh \"10 12 14 16 18 20\" p1 p1p p2 p3",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "partículas        1024    4096   16384   65536  262144 1048576\np1                 822     827     931     968    1004    1008\np1p                873    1041    1140    1304    1377    1505\np2                 836     901     977    1008    1053    1063\np3                 782     884     932     955    1009    1023\n",
+      "errores": ""
+    },
+    {
+      "id": "saltos",
+      "orden": "sh saltos.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "p3  instrucciones 96,770,798  saltos 13,331,844  fallados 2,173,937\np4  instrucciones 129,737,291  saltos 7,299,812  fallados 893,450\n",
+      "errores": ""
+    },
+    {
+      "id": "sin-saltos",
+      "orden": "sh medir.sh \"10 14 18\" p3 p4",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "partículas        1024   16384  262144\np3                 781     896     982\np4                 435     524     595\n",
+      "errores": ""
+    },
+    {
+      "id": "compilador",
+      "orden": "sh medir.sh \"10 14 18\" p4 p5",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "partículas        1024   16384  262144\np4                 440     506     562\np5                 348     459     504\n",
+      "errores": ""
+    },
+    {
+      "id": "carriles",
+      "orden": "sh medir.sh \"10 14 18\" p4 p6 p6-portable",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "partículas        1024   16384  262144\np4                 323     383     564\np6                 120     128     151\np6-portable        154     161     188\n",
+      "errores": ""
+    },
+    {
+      "id": "bloques",
+      "orden": "sh medir.sh \"10 14 18\" p6 p7",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "partículas        1024   16384  262144\np6                 118     126     151\np7                 174     244     292\n",
+      "errores": ""
+    },
+    {
+      "id": "tercera-ley",
+      "orden": "sh medir.sh \"10 14 18\" p1 p10",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "partículas        1024   16384  262144\np1                 844     977    1053\np10                413     524     616\n",
+      "errores": ""
+    },
+    {
+      "id": "tamano",
+      "orden": "sh tamano.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "versión        líneas  opciones\np1                 68  -O2\np2                 72  -O2\np3                 79  -O2\np4                 88  -O2 -fno-tree-vectorize\np5                 70  -O3 -march=znver4\np6                 83  -O3 -march=znver4\np6-portable        60  -O3 -march=znver4\np7                105  -O3 -march=znver4\np10                79  -O2\n",
+      "errores": ""
+    }
+  ]
+}

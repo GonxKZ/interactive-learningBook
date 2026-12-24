@@ -1,0 +1,54 @@
+{
+  "id": "leer-cualquier-linea/laboratorio",
+  "huella": "481deb311d9c7067f76e5a2ecb222b53a7ed02eb3d86cbf5167d426f00d771f0",
+  "huellas": {
+    "manifiesto": "222ac876554b269c106546cc8a95c9d50d91b86a5cf3f0157926aae90c73cddb",
+    "archivos": [
+      {
+        "nombre": "laboratorio.cpp",
+        "huella": "bd1f5f601f56c511757fc2bdd282ccea8625c236abca10aa1ba7349790e69a59"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T17:46:18.473Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "gcc-23",
+      "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror laboratorio.cpp -o laboratorio && ./laboratorio",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[20, 4, 8] 6\n",
+      "errores": ""
+    },
+    {
+      "id": "gcc-26",
+      "orden": "g++ -std=c++26 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror laboratorio.cpp -o laboratorio && ./laboratorio",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[20, 4, 8] 6\n",
+      "errores": ""
+    },
+    {
+      "id": "clang-23",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror laboratorio.cpp -o laboratorio && ./laboratorio",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[20, 4, 8] 6\n",
+      "errores": ""
+    },
+    {
+      "id": "clang-26",
+      "orden": "clang++ -std=c++26 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror laboratorio.cpp -o laboratorio && ./laboratorio",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[20, 4, 8] 6\n",
+      "errores": ""
+    }
+  ]
+}

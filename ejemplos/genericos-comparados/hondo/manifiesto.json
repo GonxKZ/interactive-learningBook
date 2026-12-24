@@ -1,0 +1,97 @@
+{
+  "id": "genericos-comparados/hondo",
+  "titulo": "Una función genérica que se llama con una caja más",
+  "determinista": true,
+  "archivos": [
+    "hondo.cpp",
+    "hondo.rs",
+    "Hondo.java",
+    "hondo.ts",
+    "hondo.py",
+    "hondo-si.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "cpp",
+      "titulo": "En C++, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra hondo.cpp -o hondo",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "template instantiation depth exceeds maximum of 900"
+      }
+    },
+    {
+      "id": "cpp-clang",
+      "titulo": "En C++, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra hondo.cpp -o hondo",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "recursive template instantiation exceeded maximum depth of 1024"
+      }
+    },
+    {
+      "id": "rust",
+      "titulo": "En Rust",
+      "orden": "rustc --edition 2024 --error-format=short hondo.rs",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "reached the recursion limit while instantiating"
+      }
+    },
+    {
+      "id": "java",
+      "titulo": "En Java",
+      "orden": "javac Hondo.java && java Hondo",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "5"
+        }
+      }
+    },
+    {
+      "id": "typescript",
+      "titulo": "En TypeScript",
+      "orden": "tsc --strict --target es2024 hondo.ts && node hondo.js",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "5"
+        }
+      }
+    },
+    {
+      "id": "python",
+      "titulo": "En Python",
+      "orden": "python3 hondo.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "5"
+        }
+      }
+    },
+    {
+      "id": "cpp-si",
+      "titulo": "En C++, con el número en el tipo, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra hondo-si.cpp -o hondo && ./hondo",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "5"
+        }
+      }
+    },
+    {
+      "id": "cpp-si-clang",
+      "titulo": "En C++, con el número en el tipo, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra hondo-si.cpp -o hondo && ./hondo",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "5"
+        }
+      }
+    }
+  ]
+}

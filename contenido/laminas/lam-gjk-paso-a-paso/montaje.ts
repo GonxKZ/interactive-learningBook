@@ -224,7 +224,13 @@ const losa = (
   ...mas,
 });
 
-const bola = (id: string, pieza: string, [x, y, z]: V3, diametro: number, mas: Mas = {}): Solido => ({
+const bola = (
+  id: string,
+  pieza: string,
+  [x, y, z]: V3,
+  diametro: number,
+  mas: Mas & { readonly material?: Material } = {},
+): Solido => ({
   id,
   pieza,
   forma: 'esfera',

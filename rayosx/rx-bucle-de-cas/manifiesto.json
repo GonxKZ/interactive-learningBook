@@ -21,7 +21,7 @@
       "capa": "ensamblador",
       "de": "Nodo* vista = cima.load(relaxed);",
       "contiene": "movq",
-      "texto": "La única lectura de la cima en toda la función. Está fuera del bucle."
+      "texto": "La única lectura suelta de la cima en toda la función. Está fuera del bucle."
     },
     {
       "capa": "ensamblador",

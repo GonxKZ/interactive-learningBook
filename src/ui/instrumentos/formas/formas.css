@@ -484,7 +484,12 @@
     align-items: center;
   }
 
+  /* Si va encima de su carril, la raya del instante pasa por detrás de él. */
   .formas-carril__nombre {
+    position: relative;
+    z-index: 1;
+    justify-self: start;
+    background: var(--papel-elevado);
     font-size: 0.75rem;
   }
 
@@ -555,6 +560,7 @@
     position: absolute;
     inset-inline-start: calc(var(--desde) * 100%);
     font-style: normal;
+    white-space: nowrap;
     /* El primero empieza en su raya, el último acaba en ella y los demás se centran: ninguno se sale. */
     translate: calc(var(--desde) * -100%);
   }
@@ -584,6 +590,13 @@
     .formas-carriles__eje,
     .formas-carriles__ahora {
       grid-column: 1;
+    }
+  }
+
+  /* Con la letra al doble no caben todos los números, y se escribe uno sí y otro no. */
+  @container vista (max-width: 12rem) {
+    .formas-carriles__eje > :nth-child(even) {
+      display: none;
     }
   }
 
@@ -743,6 +756,9 @@
     display: inline-flex;
     gap: var(--e1);
     align-items: center;
+  }
+
+  .formas-grafica__leyenda > [data-pieza] {
     min-block-size: var(--dedo);
   }
 
@@ -763,6 +779,15 @@
     border-block-start: 4px double var(--acento);
   }
 
+  .formas-grafica__leyenda [data-sueltos] i {
+    inline-size: 8px;
+    block-size: 8px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--tinta);
+    print-color-adjust: exact;
+  }
+
   .formas-grafica__nombre-y,
   .formas-grafica__nombre-x {
     display: block;
@@ -780,6 +805,31 @@
     margin-inline: var(--de-izquierda) 0.5rem;
     border-inline-start: var(--trazo) solid var(--linea-firme);
     border-block-end: var(--trazo) solid var(--linea-firme);
+  }
+
+  /* Encima de la caja, el sitio de los nombres de las rayas. */
+  .formas-grafica__caja[data-rayas] {
+    margin-block-start: 1.125rem;
+  }
+
+  .formas-grafica__debajo {
+    margin-inline: var(--de-izquierda) 0.5rem;
+  }
+
+  .formas-grafica__raya {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: calc(var(--x) * 100%);
+    border-inline-start: var(--trazo) dashed var(--linea-firme);
+  }
+
+  .formas-grafica__raya > b {
+    position: absolute;
+    inset-block-end: 100%;
+    font-weight: inherit;
+    line-height: 1.3;
+    white-space: nowrap;
+    translate: -50%;
   }
 
   .formas-grafica__y {
@@ -845,6 +895,13 @@
 
   .formas-grafica svg [data-trazo='3'] {
     stroke-width: 4px;
+  }
+
+  .formas-grafica svg [data-sueltos] {
+    stroke: var(--tinta);
+    stroke-width: 8px;
+    stroke-dasharray: none;
+    stroke-linecap: round;
   }
 
   .formas-grafica__punto {

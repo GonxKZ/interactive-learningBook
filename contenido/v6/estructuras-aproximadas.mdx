@@ -148,7 +148,7 @@ Lo que faltaba era una tabla que se pudiera llenar casi del todo y en la que se 
 
 Con huellas aparece un problema. Para mandar a la expulsada a su otro cubo hay que saber cuál es, y eso se calculaba con la clave, que ya no está. Bin Fan, David Andersen, Michael Kaminsky y Mitzenmacher lo resolvieron en 2014 con un o exclusivo <F id="fan-2014-cuckoo-filter" en="§3.1, p. 4" />. El segundo cubo es `primero ^ hash(huella)`. Y como hacer dos veces el mismo o exclusivo deja todo como estaba, el primero es también `segundo ^ hash(huella)`. Desde cualquiera de los dos se llega al otro sin saber de quién es.
 
-Para que el o exclusivo no se salga de la tabla, el número de cubos tiene que ser una potencia de dos, y según cuántas claves haya puede quedarse sin usar la mitad del sitio. Graf y Lemire lo cambian por `cubos - primero - hash(huella)`, sumando `cubos` si sale menos que cero. También sirve para volver, y vale con cualquier número de cubos <F id="graf-lemire-2020-xor-filters" en="§4.1, p. 9" />. Aquí va el de siempre:
+Para que el o exclusivo no se salga de la tabla, el número de cubos tiene que ser una potencia de dos, y según cuántas claves haya puede quedarse sin usar la mitad del sitio. Graf y Lemire lo cambian por `-primero - hash(huella)`, y le suman `cubos` hasta que deja de ser negativo. También sirve para volver, y vale con cualquier número de cubos <F id="graf-lemire-2020-xor-filters" en="§4.1, p. 9" />. Aquí va el de siempre:
 
 <Codigo ejemplo="estructuras-aproximadas/cuco" archivo="cuco.py" region="filtro" />
 
@@ -160,7 +160,7 @@ Eso es un <Define id="filtro-de-cuco">filtro de cuco</Define>. De cuántas huell
 
 Con una por cubo se atasca a la mitad. Con cuatro llega al 95 % largo, que es lo que se suele usar <F id="fan-2014-cuckoo-filter" en="§5.1, pp. 7-8" />.
 
-Cuando `mete` contesta `False` ya es tarde. La clave nueva se ha quedado dentro, y la huella que anda suelta es de otra que llevaba ahí desde antes:
+Cuando `mete` contesta `False` ya es tarde. La clave nueva casi siempre se queda dentro, y la huella que anda suelta es de otra que llevaba ahí desde antes:
 
 <Salida ejemplo="estructuras-aproximadas/cuco" paso="lleno" />
 

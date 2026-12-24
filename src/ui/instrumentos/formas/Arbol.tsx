@@ -27,6 +27,7 @@ export function Arbol({
   hojas,
   plantas,
   nodos: cuantos,
+  letrasDeRama = 1,
   pieza,
   relacion,
 }: {
@@ -37,6 +38,8 @@ export function Arbol({
   readonly hojas?: number;
   readonly plantas?: number;
   readonly nodos?: number;
+  /** Las letras de lo más largo que llega a decir una rama. Tendido, de ellas sale lo que se mete cada nivel. */
+  readonly letrasDeRama?: number;
   readonly pieza: Reparte;
   /** Si el motor declara que cada padre se relaciona con sus hijos, la rama lo enseña al tocar uno de los dos. */
   readonly relacion?: Une;
@@ -45,7 +48,7 @@ export function Arbol({
   const { nodos } = colocado;
   const medidas: Medidas = {
     '--cifras': cifras,
-    '--ramas': loMasLargo(nodos.map(({ nodo }) => nodo.rama ?? '')),
+    '--ramas': Math.max(letrasDeRama, loMasLargo(nodos.map(({ nodo }) => nodo.rama ?? ''))),
     '--hojas': Math.max(1, hojas ?? 0, colocado.hojas),
     '--plantas': Math.max(plantas ?? 0, colocado.plantas),
     '--nodos': Math.max(cuantos ?? 0, nodos.length),

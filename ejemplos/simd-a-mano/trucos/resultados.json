@@ -1,0 +1,50 @@
+{
+  "id": "simd-a-mano/trucos",
+  "huella": "c410e4dec894062d9193034fc6be5577dd95ec91fcc31ed560bcb6a94ebffc8d",
+  "huellas": {
+    "manifiesto": "c30f8096020bc38c1b28ac24fec95ecba6cd472ae23444a1dd9bb500d5757afe",
+    "archivos": [
+      {
+        "nombre": "trucos.cpp",
+        "huella": "8f3be00150798829a403d3d8a4b5d69aa891264adfeccb32b39c6bbaa6ee3d3c"
+      },
+      {
+        "nombre": "todas.cpp",
+        "huella": "0a4c543dc7df54763d421c0da6b69769f30abb8876df32b79f5e97da1d2bf17b"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T14:54:42.213Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "objdump": "GNU objdump (GNU Binutils for Ubuntu) 2.46"
+  },
+  "pasos": [
+    {
+      "id": "conocidos",
+      "orden": "g++ -std=c++23 -O2 -march=x86-64-v3 -c trucos.cpp\nfor f in quitar aislar cuenta_unos elige_menor; do\n  objdump -d --no-show-raw-insn --no-addresses -M intel trucos.o | c++filt | sed -n '/^<'$f'/,/^$/p' | grep -v 'nop\\|endbr' | grep .\ndone",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "<quitar(unsigned int)>:\n\tblsr   eax,edi\n\tret\n<aislar(unsigned int)>:\n\tblsi   eax,edi\n\tret\n<cuenta_unos(unsigned int)>:\n\txor    eax,eax\n\tpopcnt eax,edi\n\tret\n<elige_menor(int, int)>:\n\tcmp    edi,esi\n\tmov    eax,esi\n\tcmovle eax,edi\n\tret\n",
+      "errores": ""
+    },
+    {
+      "id": "potencia",
+      "orden": "for f in sube_con_or sube_con_nombre; do\n  objdump -d --no-show-raw-insn --no-addresses -M intel trucos.o | c++filt | sed -n '/^<'$f'/,/^$/p' | grep -v 'nop\\|endbr' | grep .\ndone",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "<sube_con_or(unsigned int)>:\n\tlea    eax,[rdi-0x1]\n\tmov    edx,eax\n\tshr    edx,1\n\tor     eax,edx\n\tmov    edx,eax\n\tshr    edx,0x2\n\tor     eax,edx\n\tmov    edx,eax\n\tshr    edx,0x4\n\tor     eax,edx\n\tmov    edx,eax\n\tshr    edx,0x8\n\tor     eax,edx\n\tmov    edx,eax\n\tshr    edx,0x10\n\tor     eax,edx\n\tadd    eax,0x1\n\tret\n<sube_con_nombre(unsigned int)>:\n\tmov    eax,0x1\n\tcmp    edi,0x1\n\tjbe    <sube_con_nombre(unsigned int)+0x1c>\n\tsub    edi,0x1\n\tlzcnt  edi,edi\n\tneg    edi\n\tshlx   eax,eax,edi\n\tret\n",
+      "errores": ""
+    },
+    {
+      "id": "todas",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O3 -march=x86-64-v4 todas.cpp -o todas && ./todas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "palabras de 32 bits con algún byte a cero     66716671\nse equivoca al decir si hay alguno                   0\nse equivoca al decir cuál es el primero              0\nmarca de más por encima del primero             196607\nsin el «& ~x», se equivoca                  3959815169\n",
+      "errores": ""
+    }
+  ]
+}

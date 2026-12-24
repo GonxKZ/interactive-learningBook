@@ -1,0 +1,51 @@
+{
+  "id": "rx-bloom-por-bloques",
+  "titulo": "Siete bits de una línea",
+  "archivo": "quiza.cpp",
+  "capas": [
+    {
+      "id": "gcc",
+      "genera": "ensamblador",
+      "compilador": "gcc",
+      "opciones": "-std=c++23 -O2 -march=x86-64-v3"
+    },
+    {
+      "id": "clang",
+      "genera": "ensamblador",
+      "compilador": "clang",
+      "opciones": "-std=c++23 -O2 -march=x86-64-v3"
+    }
+  ],
+  "notas": [
+    {
+      "capa": "gcc",
+      "contiene": "movq (%rdi,%rax,8), %rax",
+      "texto": "La palabra de 64 bits en la que está el bit. Las siete lecturas caen en el mismo bloque, y solo la primera puede faltar en la caché."
+    },
+    {
+      "capa": "gcc",
+      "contiene": "btq %rsi, %rax",
+      "texto": "Copia el bit que se busca en el acarreo. `bt` usa solo los seis bits de abajo de `%rsi`, así que el `% 64` no cuesta ninguna instrucción."
+    },
+    {
+      "capa": "gcc",
+      "contiene": "jnc .L4",
+      "texto": "Si es un cero, se acaba. Con la mitad de los bits a uno, la primera vez es como tirar una moneda, y el procesador no puede acertar siempre."
+    },
+    {
+      "capa": "gcc",
+      "contiene": "andq %rdx, %rax",
+      "texto": "La otra función no pregunta. Junta los siete bits con un «y» y mira el resultado al final."
+    },
+    {
+      "capa": "clang",
+      "contiene": "setb %al",
+      "texto": "Clang ha escrito las siete vueltas una detrás de otra, y la última no necesita salto. Devuelve el bit."
+    },
+    {
+      "capa": "clang",
+      "contiene": "shrxq %rsi, (%rdi,%rax), %rax",
+      "texto": "Lee la palabra y la desplaza en una sola instrucción. En esta función no hay ningún salto."
+    }
+  ]
+}

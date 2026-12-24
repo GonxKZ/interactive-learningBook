@@ -109,6 +109,8 @@
         flex-direction: column;
         height: 9rem;
         overflow: hidden;
+        /* El trozo que se desliza acaba antes que el marco, y tapa él solo un renglón que cruza su borde. */
+        padding-block-end: 12px;
       }
       .marco > div {
         flex: 0 1 auto;

@@ -4835,7 +4835,7 @@ const leerCualquierLinea = planificar({
   ],
   prerrequisitos: ['declaradores', 'categorias-de-valor', 'especializar-y-sobrecargar', 'conceptos'],
   dialogaCon: ['analisis-semantico', 'investigar-una-duda', 'leer-ensamblador'],
-  hitos: ['ms-2026-atlas-origin-synthesis'],
+  hitos: [],
   seccionesOrigen: [46, 47, 48, 49],
   laboratorios: ['lab05'],
   laminas: ['lam-cinco-analisis'],

@@ -21,9 +21,11 @@ import {
   mesaDeFormas,
   MIRADAS,
   mirados,
+  PASOS_DE_FASE,
   RENGLONES,
   renglonDe,
   ultimaMirada,
+  veniaDe,
   vistoEn,
 } from './mesa.ts';
 import type { Estado, Rama } from './mesa.ts';
@@ -150,14 +152,14 @@ const EnElTiempo = ({ estado, paso, pieza }: Props) => (
 
 const FASES = [
   { cual: 'mira', texto: 'mirar', x: 0.5, y: 0 },
-  { cual: 'menores', texto: 'menor', x: 0, y: 0.5 },
-  { cual: 'mayores', texto: 'mayor', x: 1, y: 0.5 },
-  { cual: 'es', texto: 'igual', x: 0.5, y: 1 },
+  { cual: 'es', texto: 'igual', x: 0.5, y: 0.55 },
+  { cual: 'menores', texto: 'menor', x: 0, y: 1 },
+  { cual: 'mayores', texto: 'mayor', x: 1, y: 1 },
 ] as const;
 
 const LARGOS = [1, 2, 4, 8, 16, 32, 64];
 
-const EnLasCurvas = ({ estado, paso, pieza }: Props) => (
+const EnLasCurvas = ({ estado, paso, pieza, relacion }: Props) => (
   <Dibujo paso={paso}>
     <Zonas ancho={14}>
       <Grafo
@@ -165,14 +167,16 @@ const EnLasCurvas = ({ estado, paso, pieza }: Props) => (
           ...{ id: `fase/${cual}`, texto, x, y },
           marca: enLaFase(estado, cual) ? 'activa' : undefined,
         }))}
-        aristas={['menores', 'mayores', 'es'].map((cual) => ({
-          desde: 'fase/mira',
-          hacia: `fase/${cual}`,
+        aristas={PASOS_DE_FASE.map(({ desde, hacia }) => ({
+          desde: `fase/${desde}`,
+          hacia: `fase/${hacia}`,
+          texto: desde === hacia ? 'otra vez' : undefined,
           dirigida: true,
-          marca: enLaFase(estado, cual) ? 'activa' : undefined,
+          marca: veniaDe(estado) === desde && enLaFase(estado, hacia) ? 'activa' : undefined,
         }))}
         cifras={5}
         pieza={pieza}
+        relacion={relacion}
       />
       <Grafica
         series={[

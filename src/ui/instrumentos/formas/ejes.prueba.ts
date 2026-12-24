@@ -21,6 +21,11 @@ describe('numerosDe', () => {
     expect(numerosDe({ desde: 4, hasta: 32, multiplica: true }, 5, 2)).toEqual([4, 8, 16, 32]);
   });
 
+  test('si multiplica y no cabe más de una potencia, lleva números redondos', () => {
+    expect(numerosDe({ desde: 20, hasta: 90, multiplica: true })).toEqual([20, 40, 60, 80]);
+    expect(numerosDe({ desde: 15, hasta: 120, multiplica: true })).toEqual([50, 100]);
+  });
+
   test('son pocos, van en orden y ninguno se sale del eje', () => {
     const medida = fc.double({ min: -1e6, max: 1e6, noNaN: true });
     fc.assert(

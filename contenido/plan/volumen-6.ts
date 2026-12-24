@@ -2895,7 +2895,7 @@ export const volumen6: PlanDeVolumen = {
         {
           id: 'epocas',
           compromiso:
-            'Implementa la reclamación por épocas de Fraser con tres listas de limbo y explica por qué basta con tres.',
+            'Implementa la recuperación por épocas de Fraser con tres listas de limbo y explica por qué basta con tres.',
         },
         {
           id: 'periodo-de-gracia',
@@ -2905,7 +2905,7 @@ export const volumen6: PlanDeVolumen = {
         {
           id: 'rcu',
           compromiso:
-            'Explica las fases de eliminación y reclamación de RCU y por qué sus lectores no excluyen al escritor.',
+            'Explica las fases de eliminación y recuperación de RCU y por qué sus lectores no excluyen al escritor.',
         },
         {
           id: 'rcu-en-espacio-de-usuario',
@@ -3590,13 +3590,7 @@ export const volumen6: PlanDeVolumen = {
       laminas: ['lam-indice-estructural'],
       instrumentos: ['ins-truco-de-bits'],
       rayosx: ['rx-cuenta-de-bits-vectorizada'],
-      terminos: [
-        'intrinseco',
-        'despacho-por-procesador',
-        'cuenta-de-bits',
-        'indice-estructural',
-        'empaquetado-de-bits',
-      ],
+      terminos: ['despacho-por-procesador', 'cuenta-de-bits', 'indice-estructural', 'empaquetado-de-bits'],
       fuentes: [
         'langdale-lemire-2019-simdjson',
         'lemire-boytsov-2015-simd-int',
@@ -3608,6 +3602,10 @@ export const volumen6: PlanDeVolumen = {
         '07-spec-2026-wg21-cpp26-n5050',
         'seander-2005-bithacks',
         'mit-6172-2018-lec03',
+        'agner-fog-2025-instruction-tables',
+        '06-2026-gcc-using-gnu-compiler-collection',
+        'intel-2025-sdm-vol2a',
+        'amd-2023-sog-zen4-57647',
       ],
       lecturas: ['warren-2012-hackers-delight-ref'],
     }),

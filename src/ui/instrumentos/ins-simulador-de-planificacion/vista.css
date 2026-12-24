@@ -246,6 +246,11 @@
     inset-block-start: 1.125rem;
   }
 
+  /* Cuándo suben todos pasa por detrás de los trozos: por delante cruzaría la letra de uno que siga corriendo. */
+  .pla-procesador > .pla-impulso {
+    z-index: -1;
+  }
+
   /* — Un carril por trabajo ————————————————————————————————————————————————— */
 
   .pla-carriles {

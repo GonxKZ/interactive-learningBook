@@ -132,6 +132,13 @@
     line-height: 0.875rem;
   }
 
+  /* Las rayas que cruzan el papel pasan por detrás de los números. */
+  .tiempo-eje > i > span {
+    position: relative;
+    z-index: 2;
+    background: var(--papel-elevado);
+  }
+
   .tiempo-ahora {
     position: absolute;
     z-index: 1;

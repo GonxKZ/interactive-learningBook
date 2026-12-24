@@ -5,7 +5,12 @@
 import type { CSSProperties } from 'react';
 import type { IdPieza } from '#dominio/compartido/identificadores.ts';
 import { mesaDeLaPaleta } from '#dominio/instrumentos/ins-paleta-y-ciclo-de-color/instrumento.ts';
-import type { Estado, Suceso } from '#dominio/instrumentos/ins-paleta-y-ciclo-de-color/motor.ts';
+import type {
+  Accion,
+  Configuracion,
+  Estado,
+  Suceso,
+} from '#dominio/instrumentos/ins-paleta-y-ciclo-de-color/motor.ts';
 import { lectura, turnosPorImagen } from '#dominio/instrumentos/ins-paleta-y-ciclo-de-color/motor.ts';
 import {
   COLUMNAS,
@@ -146,7 +151,7 @@ export default registrarVista(mesaDeLaPaleta, {
   Vista,
   viajes,
   altoFijo: true,
-  acciones: () => [{ tipo: 'imagen' }],
+  acciones: (): readonly Accion[] => [{ tipo: 'imagen' }],
   ajustes: [
     {
       clase: 'elegir',
@@ -157,7 +162,10 @@ export default registrarVista(mesaDeLaPaleta, {
         { valor: 'tinte', rotulo: 'La tabla entera' },
       ],
       leer: ({ cambio }) => cambio,
-      poner: (configuracion, valor) => ({ ...configuracion, cambio: valor === 'rio' ? 'rio' : 'tinte' }),
+      poner: (configuracion, valor): Configuracion => ({
+        ...configuracion,
+        cambio: valor === 'rio' ? 'rio' : 'tinte',
+      }),
     },
     {
       clase: 'activar',
@@ -165,7 +173,7 @@ export default registrarVista(mesaDeLaPaleta, {
       rotulo: 'Esperar a la vuelta',
       ayuda: 'El programa solo escribe en la tabla mientras el monitor vuelve arriba.',
       leer: ({ cuando }) => cuando === 'en-la-vuelta',
-      poner: (configuracion, espera) => ({
+      poner: (configuracion, espera): Configuracion => ({
         ...configuracion,
         cuando: espera ? 'en-la-vuelta' : 'en-cuanto-puede',
       }),

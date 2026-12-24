@@ -208,11 +208,38 @@
     }
   }
 
-  /* En un teléfono pequeño, el dibujo comparte la hoja con el rótulo de su historia y con la tira, y baja un poco sobre el margen, que está vacío. */
+  /* En un teléfono pequeño, el dibujo comparte la hoja con el rótulo de su historia y con la tira, y va justo. Los bordes
+     se pintan hacia dentro para que no pisen el nombre de cada hoja ni las cuentas. */
   @media (max-width: 22rem) {
     .haz {
+      --letrero: 1.1em;
       gap: 1px;
-      margin-block-end: -8px;
+    }
+
+    /* Un píxel más arriba, para que la «g» de «Página» no toque el borde. */
+    .haz-hoja > p {
+      position: relative;
+      inset-block-start: -1px;
+      overflow: visible;
+      line-height: 1.1;
+    }
+
+    .haz-lineas {
+      outline-offset: calc(-1 * var(--trazo));
+    }
+
+    .haz-pagina[data-se-ve] > .haz-lineas {
+      outline-offset: -2px;
+      box-shadow: 2px 1px 0 var(--linea);
+    }
+
+    .haz-monitor > .haz-lineas {
+      outline-offset: -3px;
+    }
+
+    .haz .haz-cuenta {
+      border-block-start: 0;
+      line-height: 1.1;
     }
   }
 

@@ -5,7 +5,12 @@
 import type { IdPieza } from '#dominio/compartido/identificadores.ts';
 import { cabe } from '#dominio/instrumentos/ins-punto-fijo-16-16/fijo.ts';
 import { mesaDelPuntoFijo } from '#dominio/instrumentos/ins-punto-fijo-16-16/instrumento.ts';
-import type { Configuracion, Estado, Operacion } from '#dominio/instrumentos/ins-punto-fijo-16-16/motor.ts';
+import type {
+  Accion,
+  Configuracion,
+  Estado,
+  Operacion,
+} from '#dominio/instrumentos/ins-punto-fijo-16-16/motor.ts';
 import { deTexto } from '#dominio/numeros/racional.ts';
 import { registrarVista } from '#ui/laboratorio/vista.ts';
 import type { PropsDeVista } from '#ui/laboratorio/vista.ts';
@@ -122,7 +127,7 @@ function poner(cual: 'a' | 'b') {
 export default registrarVista(mesaDelPuntoFijo, {
   Vista,
   viajes,
-  acciones: () => [
+  acciones: (): readonly Accion[] => [
     { tipo: 'suma-un-paso', cual: 'a' },
     { tipo: 'suma-un-paso', cual: 'b' },
   ],
@@ -146,7 +151,7 @@ export default registrarVista(mesaDelPuntoFijo, {
       rotulo: 'Con 64 bits en medio',
       ayuda: 'Sin ellos, el producto y el número corrido se guardan en 32.',
       leer: ({ ancho }) => ancho === 64,
-      poner: (configuracion, ancha) => ({ ...configuracion, ancho: ancha ? 64 : 32 }),
+      poner: (configuracion, ancha): Configuracion => ({ ...configuracion, ancho: ancha ? 64 : 32 }),
     },
   ],
 });

@@ -6,7 +6,7 @@
 import type { CSSProperties } from 'react';
 import type { IdPieza } from '#dominio/compartido/identificadores.ts';
 import { mesaDelMapaDeMosaicos } from '#dominio/instrumentos/ins-mapa-de-mosaicos/instrumento.ts';
-import type { Estado } from '#dominio/instrumentos/ins-mapa-de-mosaicos/motor.ts';
+import type { Accion, Configuracion, Estado } from '#dominio/instrumentos/ins-mapa-de-mosaicos/motor.ts';
 import {
   FILAS,
   HIERBA,
@@ -147,7 +147,11 @@ export default registrarVista(mesaDelMapaDeMosaicos, {
   Vista,
   viajes,
   altoFijo: true,
-  acciones: () => [{ tipo: 'pon' }, { tipo: 'dibuja', tesela: LADRILLO }, { tipo: 'dibuja', tesela: HIERBA }],
+  acciones: (): readonly Accion[] => [
+    { tipo: 'pon' },
+    { tipo: 'dibuja', tesela: LADRILLO },
+    { tipo: 'dibuja', tesela: HIERBA },
+  ],
   ajustes: [
     {
       clase: 'elegir',
@@ -158,7 +162,7 @@ export default registrarVista(mesaDelMapaDeMosaicos, {
         { valor: 'puntos', rotulo: 'Todos los puntos' },
       ],
       leer: ({ manera }) => manera,
-      poner: (configuracion, valor) => ({
+      poner: (configuracion, valor): Configuracion => ({
         ...configuracion,
         manera: valor === 'puntos' ? 'puntos' : 'numeros',
       }),

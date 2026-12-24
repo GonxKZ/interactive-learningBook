@@ -5,6 +5,7 @@
 import type { CSSProperties } from 'react';
 import type { IdPieza } from '#dominio/compartido/identificadores.ts';
 import { mesaDelHaz } from '#dominio/instrumentos/ins-desgarro-y-doble-bufer/instrumento.ts';
+import type { Accion } from '#dominio/instrumentos/ins-desgarro-y-doble-bufer/motor.ts';
 import {
   ALTO,
   ANCHO,
@@ -182,7 +183,7 @@ export default registrarVista(mesaDelHaz, {
   Vista,
   viajes,
   altoFijo: true,
-  acciones: () => [{ tipo: 'imagen' }],
+  acciones: (): readonly Accion[] => [{ tipo: 'imagen' }],
   ajustes: [
     {
       clase: 'elegir',

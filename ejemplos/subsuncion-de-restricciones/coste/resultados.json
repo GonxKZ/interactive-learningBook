@@ -1,0 +1,40 @@
+{
+  "id": "subsuncion-de-restricciones/coste",
+  "huella": "098bed7f25cd76d05bbbdd692a202936b55af6ed774e89ee2c14061a1a16129b",
+  "huellas": {
+    "manifiesto": "e4a9ca8e8da6c1d0e4a10f94db0e820d67cdfdd77b3d892565c50caa4b26e3df",
+    "archivos": [
+      {
+        "nombre": "generar.sh",
+        "huella": "87bed599c8719814c6cda4c251f3d0739198ede8be1a2badf960e34d0976a6d0"
+      },
+      {
+        "nombre": "medir.sh",
+        "huella": "7a8d3ce0e00c2800f467a25d65b4b11fbbc88329b1e2a0bc451eb327003ae4ca"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T17:03:15.726Z",
+  "herramientas": {
+    "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1398,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 46.02
+  },
+  "pasos": [
+    {
+      "id": "coste",
+      "orden": "bash generar.sh && bash medir.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "               GCC Clang\ncorrientes     1.0   1.0\nenable         2.4   6.4\nconceptos      2.8   6.6\ncien           0.9   2.6\nrepetidas      3.2   7.9\n",
+      "errores": ""
+    }
+  ]
+}

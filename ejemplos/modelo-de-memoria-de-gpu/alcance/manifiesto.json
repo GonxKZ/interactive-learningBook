@@ -1,0 +1,40 @@
+{
+  "id": "modelo-de-memoria-de-gpu/alcance",
+  "titulo": "Contar entre bloques con un atómico de bloque",
+  "archivos": [
+    "alcance.cu"
+  ],
+  "pasos": [
+    {
+      "id": "sumas",
+      "titulo": "El mismo contador con atomicAdd_block y con atomicAdd",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 alcance.cu -o alcance && ./alcance",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^atomicAdd_block +25600000 de 25600000$"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 4096
+      }
+    },
+    {
+      "id": "sass",
+      "titulo": "El atómico de cada kernel",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 -cubin alcance.cu -o alcance.cubin && cuobjdump -sass alcance.cubin | grep -oE 'Function : .*|RED[^;]*;'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "RED.E.ADD.STRONG.SM"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 4096
+      }
+    }
+  ],
+  "determinista": false
+}

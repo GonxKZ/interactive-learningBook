@@ -51,7 +51,8 @@ const SITIO: Readonly<Record<Repisa, { readonly y: number; readonly z: number; r
   condiciones: { y: 1.7, z: -0.2, hueco: 0.7 },
   igual: { y: 0.6, z: 4.8, hueco: 1.4 },
 };
-const ANCHO = 28;
+/** Lo que miden de ancho los atriles, que llevan debajo la fila entera, y la placa del chip. */
+const ANCHO = { atril: 32.4, placa: 30 } as const;
 const FONDO = 2.6;
 const CUERPO = 1.25;
 /** Una ficha: su grueso, lo que mide de alto y lo que se recuesta, en grados. */
@@ -66,7 +67,7 @@ const anchoDe = ({ dice }: Cosa): number => Math.max(4, medidaDe({ renglones: [d
 /** Unos detrás de otros y centrados, que unos nombres son largos y otros cortos. En el chip dejan sitio para lo que baje. */
 function enSuSitio(repisa: Repisa): readonly V3[] {
   const { y, z, hueco } = SITIO[repisa];
-  const corridos = repisa === 'igual' ? -0.7 : 0;
+  const corridos = repisa === 'igual' ? -1.5 : 0;
   const anchos = COSAS[repisa].map(anchoDe);
   const hasta = (cuantos: number): number =>
     anchos.slice(0, cuantos).reduce((suma, ancho) => suma + ancho + hueco, 0);
@@ -86,15 +87,15 @@ function atril(repisa: Exclude<Repisa, 'igual'>, { mira }: Estado): readonly Sol
       ...(giro !== undefined && { giro }),
     });
   return [
-    parte('tabla', [0, y - 0.3, z], [ANCHO, 0.3, FONDO]),
-    parte('respaldo', [0, y + SENO - 0.4, z - 0.25], [ANCHO, 0.2, 2.2], [FICHA.recostada, 0, 0]),
+    parte('tabla', [0, y - 0.3, z], [ANCHO.atril, 0.3, FONDO]),
+    parte('respaldo', [0, y + SENO - 0.4, z - 0.25], [ANCHO.atril, 0.2, 2.2], [FICHA.recostada, 0, 0]),
     // El de arriba lleva un listón entero, y de ahí no pasa nada.
-    ...(repisa === 'no-esta' ? [parte('liston', [0, y, z + 1.1], [ANCHO, 0.32, 0.3])] : []),
+    ...(repisa === 'no-esta' ? [parte('liston', [0, y, z + 1.1], [ANCHO.atril, 0.32, 0.3])] : []),
     ...([-1, 1] as const).map((lado) =>
       caja(
         `atril/${repisa}/pie/${String(lado)}`,
         repisa,
-        [lado * (ANCHO / 2 - 0.5), -0.3, z],
+        [lado * (ANCHO.atril / 2 - 0.5), -0.3, z],
         [0.5, y, FONDO - 0.4],
         'aluminio',
       ),
@@ -124,7 +125,7 @@ function ficha(repisa: Repisa, cosa: Cosa, [x, y, z]: V3, { mira }: Estado): rea
       recostada
         ? [x + corrido, y + SENO * (FICHA.alto / 2), z + 0.1]
         : rota
-          ? [10.4 + corrido * 1.15, SITIO.igual.y, SITIO.igual.z + corrido * 0.25]
+          ? [10.9 + corrido * 1.2, SITIO.igual.y, SITIO.igual.z + corrido * 0.25]
           : [x + corrido, y, z],
       [largo, FICHA.grueso, FICHA.alto],
       material,
@@ -165,14 +166,14 @@ function chip({ mira }: Estado): readonly Solido[] {
   const { y, z } = SITIO.igual;
   const luz = mira === 'igual' ? 0.4 : 0;
   return [
-    caja('placa', 'igual', [0, -0.3, z], [ANCHO, 0.3, 4.4], 'laca', { tono: -0.2 }),
-    caja('chip', 'igual', [0, 0, z], [ANCHO - 1.6, y, 3.2], 'silicio', { luz }),
+    caja('placa', 'igual', [0, -0.3, z], [ANCHO.placa, 0.3, 4.4], 'laca', { tono: -0.2 }),
+    caja('chip', 'igual', [0, 0, z], [ANCHO.placa - 1.6, y, 3.2], 'silicio', { luz }),
     {
-      ...caja('patas', 'igual', [-12.6, 0, z + 1.8], [0.5, 0.25, 0.6], 'estaño'),
-      copias: { cuantas: [22, 1, 1], paso: [1.2, 1, 1] },
+      ...caja('patas', 'igual', [-13.2, 0, z + 1.8], [0.5, 0.25, 0.6], 'estaño'),
+      copias: { cuantas: [23, 1, 1], paso: [1.2, 1, 1] },
     },
-    caja('letrero-de-la-gpu', 'igual', [-12.6, y, z], [3.6, 0.2, 1.9], 'aluminio', {
-      impresos: [letra('GPU', 1.2)],
+    caja('letrero-de-la-gpu', 'igual', [-13, y, z], [3.9, 0.2, 2.1], 'aluminio', {
+      impresos: [letra('GPU', 1.45)],
     }),
   ];
 }

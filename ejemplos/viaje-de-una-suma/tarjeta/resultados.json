@@ -1,0 +1,37 @@
+{
+  "id": "viaje-de-una-suma/tarjeta",
+  "huella": "5a3c8f0b010db8275f9077084fe3e3f1fc2a6bb89bbf2bd69a497989ebd4e67c",
+  "huellas": {
+    "manifiesto": "098d12b33676c7e24e795b26d5ad8626e507ea8260b38b0ab501c49dc7945c20",
+    "archivos": [
+      {
+        "nombre": "tarjeta.cu",
+        "huella": "a052500fb07d4b10b56455a3721748b8f880d4153f5fad9cf924c07e0d51f475"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-24T19:13:16.287Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1399,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 30.17
+  },
+  "pasos": [
+    {
+      "id": "seguir",
+      "orden": "nvcc -std=c++20 -arch=sm_89 tarjeta.cu -o tarjeta && ./tarjeta",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "x[10000000] lo coge el hilo 128 del bloque 39062\nSM distintos en los que ha caído, en 200 veces: 35\nresultados distintos con el árbol entero: 1, 8391134.0\nresultados distintos según llegan los bloques: 15, de 8391128.0 a 8391144.0\n",
+      "errores": ""
+    }
+  ]
+}

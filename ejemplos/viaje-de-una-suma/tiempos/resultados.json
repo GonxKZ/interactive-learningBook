@@ -1,0 +1,69 @@
+{
+  "id": "viaje-de-una-suma/tiempos",
+  "huella": "c41f6b586bf29cb1dc756ab7aa353caf05774ff7aca86679627ef90efbba6e06",
+  "huellas": {
+    "manifiesto": "050f03401f23c40094f87647e0be2c4d0d6d481e71d252f94634713ddff2498e",
+    "archivos": [
+      {
+        "nombre": "lista.h",
+        "huella": "675251405623cf17a91d14d8d89ad082f316f757ebcf79afb9b03e148ea81f3e"
+      },
+      {
+        "nombre": "cadenas.c",
+        "huella": "6120c664910d57bddd31f8e66681e882ef4379fc8090bd4cb02ed2dd823e229c"
+      },
+      {
+        "nombre": "cpu.c",
+        "huella": "de47f6f2525bfad18f9448bf55ed4831c4f18df45f090e4c5588f0461a653f1b"
+      },
+      {
+        "nombre": "Suma.java",
+        "huella": "133084ddf2416c1b229382d96a3b96f3db7124c5c92d1a3d8a0e93c9fb4eb4f7"
+      },
+      {
+        "nombre": "suma.py",
+        "huella": "bb224e06b8f63cb9fb71d43998730eebabf43ab8bef669014000a48dd7b55d15"
+      },
+      {
+        "nombre": "tarjeta.cu",
+        "huella": "7a8c274c2d672bb09c2c6f2b608f13930b8fac1ba4d0f2df46572e9139b629f6"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-24T19:44:51.079Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "javac": "javac 21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92",
+    "python3": "Python 3.14.4"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1398,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 34.09
+  },
+  "pasos": [
+    {
+      "id": "cadenas",
+      "orden": "gcc -std=gnu23 -O2 -Wall cadenas.c -o cadenas && ./cadenas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": " 1 cadenas: 3.00 ciclos por suma\n 2 cadenas: 1.50 ciclos por suma\n 3 cadenas: 1.00 ciclos por suma\n 6 cadenas: 0.50 ciclos por suma\n12 cadenas: 0.50 ciclos por suma\n",
+      "errores": ""
+    },
+    {
+      "id": "tabla",
+      "orden": "gcc -std=gnu23 -O2 -march=native -fopenmp cpu.c -o cpu && ./cpu\njavac Suma.java && java Suma\npython3 suma.py\nnvcc -std=c++20 -arch=sm_89 tarjeta.cu -o tarjeta && ./tarjeta",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "C, en orden                           36.66 ms   8392358.0\nC, con permiso para reordenar          5.69 ms   8391152.0\nC, con permiso y ocho hilos            5.73 ms   8391134.0\nJava, la primera vez                  56.18 ms   8392358.0\nJava, la mejor de veinte               36.76 ms   8392358.0\nPython, con un bucle                 827.05 ms   8391134.6\nPython, con sum(x)                   313.00 ms   8391134.6\nGPU, con la lista ya en ella           0.32 ms   8391134.0\nGPU, copiando antes la lista           5.51 ms   8391134.0\n",
+      "errores": ""
+    }
+  ]
+}

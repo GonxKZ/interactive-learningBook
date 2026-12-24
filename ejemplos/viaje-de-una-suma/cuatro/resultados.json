@@ -1,0 +1,46 @@
+{
+  "id": "viaje-de-una-suma/cuatro",
+  "huella": "165da9d9b205e65e7d3d6d265d248ece6c8fed9b2f13069a7b10d5c1eaa15484",
+  "huellas": {
+    "manifiesto": "95d3459b7b756095bc1088711927478162d6d97a873bb943e795f75eaefcf0e1",
+    "archivos": [
+      {
+        "nombre": "suma.c",
+        "huella": "8d6a96ddb3b8be0e74e529f5a9de172385999a2d157c563941e07ad534318e8b"
+      },
+      {
+        "nombre": "Suma.java",
+        "huella": "74e1a83ef2759915c8255168882640a65514402634bea48a883c94599c50f6bd"
+      },
+      {
+        "nombre": "suma.py",
+        "huella": "07e3ab3f38401b4f7b4d5e9570c8818e3e1f5d42c90a57d0e517ab515407bd4b"
+      },
+      {
+        "nombre": "suma.cu",
+        "huella": "4a599b40c5cf37c2acffe3c37930eefedfceb564775eac92afb69d61a1d3b1bb"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T17:35:02.597Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "javac": "javac 21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "sumar",
+      "orden": "gcc -std=c23 -O2 -Wall suma.c -o suma && ./suma\njavac Suma.java && java Suma\npython3 suma.py\nnvcc -std=c++20 -arch=sm_89 suma.cu -o tarjeta && ./tarjeta",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "C        8392358.0          4b000ea6\nJava     8392358.0          4b000ea6\nPython   8391134.58203125   4b0009df\nla GPU   8391134.0          4b0009de\n",
+      "errores": ""
+    }
+  ]
+}

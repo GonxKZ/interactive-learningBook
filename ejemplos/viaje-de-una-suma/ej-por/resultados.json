@@ -1,0 +1,50 @@
+{
+  "id": "viaje-de-una-suma/ej-por",
+  "huella": "9f7bb4443cd5d376c461e7e5da4402e2211d6d594d00b5b13bc5d2ae1396ee12",
+  "huellas": {
+    "manifiesto": "070f978601b5ed4186c94711906e9f67b59739baeccfed05ca27f78a08a9f1de",
+    "archivos": [
+      {
+        "nombre": "producto.c",
+        "huella": "e01119f4fe2fd613b4611dbe36abba32c5e5a5c7d2ab5e9ebc05582e40eee86d"
+      },
+      {
+        "nombre": "Producto.java",
+        "huella": "174c457120d00df34704406b61d538ba39c3e23e8795360943c3a4979846e363"
+      },
+      {
+        "nombre": "producto.cl",
+        "huella": "b62910829e79afa4ddabf140ab02741daf67675904e25f781886e7a0540951da"
+      },
+      {
+        "nombre": "producto.cu",
+        "huella": "36157c72da5be0a70373e9a0df0370fba086b658bb5aa12d1da3d437999e006e"
+      },
+      {
+        "nombre": "numeros.py",
+        "huella": "5208456f219f13923b4dd8f7d6f30c8d8e2d559db0425578fb5243628d24198d"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-24T19:12:57.303Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "javac": "javac 21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "numeros",
+      "orden": "gcc -std=c23 -O1 -c producto.c\njavac Producto.java\nclang --target=spirv64 -cl-std=CL3.0 -O2 -c producto.cl -o producto.spv\nnvcc -std=c++20 -arch=sm_89 -cubin producto.cu -o producto.cubin\npython3 numeros.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "en el texto   0x2a\nJVM           0x6a\nCPython       0x2c\nSPIR-V        0x85\nx86-64        0x59\nRTX 4070      0x220\n",
+      "errores": ""
+    }
+  ]
+}

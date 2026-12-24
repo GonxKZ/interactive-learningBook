@@ -16,7 +16,9 @@ export function marcasSueltas(html: string): readonly string[] {
     .slice(html.indexOf('<body'))
     // El texto de un programa o de su salida, tal como se copia.
     .replace(/<template id="[^"]*-texto"[^>]*>.*?<\/template>/gsu, '')
-    .replace(/<(script|style|pre|code|textarea|annotation)\b[^>]*>.*?<\/\1>|<!--.*?-->/gsu, '');
+    .replace(/<(script|style|pre|code|textarea|annotation)\b[^>]*>.*?<\/\1>|<!--.*?-->/gsu, '')
+    // En la letra de un dibujo, `**p` es un puntero a un puntero. Con otros dos detrás ya sería una negrita.
+    .replace(/<svg\b.*?<\/svg>/gsu, (dibujo) => dibujo.replace(/\*\*(?=[a-z_][^*<]*<)/gu, ''));
   const dichos = [...sinCodigo.matchAll(/\s(?:aria-label|title|alt|data-lugar)="([^"]*)"/gu)].map(
     ([, dicho = '']) => dicho,
   );

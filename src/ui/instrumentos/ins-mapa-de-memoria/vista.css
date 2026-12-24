@@ -1,0 +1,742 @@
+@import '../formas/formas.css';
+
+/*
+ * El edificio y todo lo que lo rodea van en una sola rejilla: el programa, las seis plantas y, debajo, las palabras. Así un
+ * camino puede empezar en una línea del programa y acabar en su planta sin que nadie mida nada.
+ *
+ * Las columnas son el hueco por el que baja el acceso, la cota de cada planta, su nombre y la fachada.
+ */
+@layer componentes {
+  .direcciones {
+    --hueco: 0.875rem;
+    --cotas: 1.875rem;
+    --nombres: 4.75rem;
+    --izquierda: calc(var(--hueco) + var(--cotas) + var(--nombres));
+    --renglon: 1.0625rem;
+    /* Lo que ocupa todo lo que no es el edificio. */
+    --fijo: 11.5rem;
+    --libre: calc(var(--alto-de-dibujo, 33rem) - var(--fijo));
+    --piso: clamp(var(--piso-minimo, 1.75rem), var(--libre) / 8, 2.6rem);
+    /* Lo que queda libre en cada planta por debajo de las ventanas. Por ahí llega el acceso. */
+    --pasillo: clamp(0.5rem, 0.28 * var(--piso), 0.75rem);
+    /* Dos plantas miden el doble. Si no hay sitio, son las que encogen, porque dentro no vive nadie. */
+    --doble: clamp(1.5rem, (var(--libre) - 4 * var(--piso)) / 2, 2 * var(--piso));
+    --separa: 0.3125rem;
+    --tinta-de-camino: var(--acento);
+
+    display: grid;
+    grid-template-columns: var(--hueco) minmax(0, 1fr);
+    isolation: isolate;
+    min-inline-size: 13rem;
+    font-size: var(--letra-chica);
+    line-height: 1.15;
+  }
+
+  .direcciones code {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font-size: inherit;
+  }
+
+  .direcciones b {
+    font-weight: var(--peso-fuerte);
+  }
+
+  .direcciones__senal {
+    display: block;
+    flex: none;
+    inline-size: 0.75rem;
+    block-size: 0.75rem;
+    overflow: visible;
+    fill: none;
+    stroke: currentcolor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.75;
+  }
+
+  .direcciones__senal[data-como='va'] {
+    fill: var(--tinta-de-camino);
+    stroke: var(--tinta-de-camino);
+  }
+
+  /* — Lo que pide el programa ————————————————————————————————————————————————— */
+
+  .direcciones__programa {
+    display: grid;
+    grid-row: 1 / span var(--lineas);
+    grid-column: 1 / -1;
+    grid-template-columns: var(--hueco) auto auto minmax(0, 1fr);
+    grid-template-rows: subgrid;
+    margin-block-end: var(--e1);
+  }
+
+  .direcciones__linea {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    align-items: center;
+    min-block-size: var(--renglon);
+  }
+
+  .direcciones__linea > :nth-child(n + 3) {
+    padding-inline-start: 0.45em;
+  }
+
+  .direcciones__linea:not([data-actual]) {
+    color: var(--tinta-secundaria);
+  }
+
+  .direcciones__linea[data-actual] {
+    font-weight: var(--peso-fuerte);
+  }
+
+  .direcciones__dice {
+    font-weight: normal;
+  }
+
+  .direcciones__linea[data-como='mal'] .direcciones__dice {
+    text-decoration: underline wavy var(--acento) 1px;
+    text-underline-offset: 0.2em;
+  }
+
+  .direcciones__direccion {
+    white-space: nowrap;
+  }
+
+  .direcciones__direccion > b {
+    font-weight: inherit;
+  }
+
+  .direcciones__linea[data-actual] .direcciones__direccion > b {
+    color: var(--acento);
+  }
+
+  /* — Lo que pide el lector ——————————————————————————————————————————————————— */
+
+  /* Todo se ve de 26 píxeles de alto y responde en 44: la zona sigue por el hueco de arriba y por el de abajo. */
+  .direcciones__peticion {
+    --se-ve: 1.625rem;
+    --de-mas: calc((2.875rem - var(--se-ve)) / 2);
+
+    display: flex;
+    grid-row: calc(var(--lineas) + 1);
+    grid-column: 2;
+    gap: 0.25rem;
+    margin-block-end: var(--de-mas);
+  }
+
+  .direcciones__peticion > label {
+    position: relative;
+    display: flex;
+    flex: 1 1 5rem;
+    gap: 0.5rem;
+    align-items: center;
+    min-inline-size: 0;
+    margin-block: calc(-1 * var(--de-mas));
+    padding-block: var(--de-mas);
+  }
+
+  .direcciones__peticion > label > span {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .direcciones__peticion :is(input, button) {
+    box-sizing: border-box;
+    block-size: var(--se-ve);
+    margin: 0;
+    padding: 0 0.3125rem;
+    border: var(--trazo) solid var(--linea-firme);
+    border-radius: 2px;
+    background: var(--papel-elevado);
+    color: var(--tinta);
+    font: inherit;
+  }
+
+  .direcciones__peticion input {
+    flex: 1;
+    min-inline-size: 0;
+    max-inline-size: 7rem;
+    font-family: var(--letra-codigo);
+  }
+
+  .direcciones__peticion > .direcciones__valor {
+    display: none;
+    flex: 0 1 4rem;
+  }
+
+  .direcciones__peticion > button {
+    position: relative;
+    min-inline-size: 2.75rem;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .direcciones__peticion > button::after {
+    position: absolute;
+    inset: calc(-1 * var(--de-mas) - var(--trazo)) 0;
+    content: '';
+  }
+
+  .direcciones__peticion > button:hover:enabled {
+    background: var(--acento-tenue);
+  }
+
+  .direcciones__peticion :disabled {
+    border-color: var(--linea);
+    color: var(--tinta-tenue);
+    cursor: default;
+  }
+
+  /* — El edificio ————————————————————————————————————————————————————————————— */
+
+  .direcciones__planta {
+    display: grid;
+    grid-row: calc(var(--lineas) + var(--planta) + 2);
+    grid-column: 2;
+    grid-template-columns: var(--cotas) var(--nombres) 44fr 3fr 53fr;
+    block-size: var(--piso);
+  }
+
+  .direcciones__planta[data-doble] {
+    block-size: var(--doble);
+  }
+
+  /* La cota es la del suelo de cada planta. Por debajo le pasa el camino. */
+  .direcciones__cota {
+    align-self: end;
+    margin-block-end: var(--pasillo);
+    color: var(--tinta-secundaria);
+    white-space: nowrap;
+  }
+
+  .direcciones__cota > b {
+    font-weight: inherit;
+  }
+
+  .direcciones__cota > span {
+    display: none;
+  }
+
+  .direcciones__cota > b::after {
+    content: '…';
+  }
+
+  .direcciones__planta[data-va] > .direcciones__cota {
+    color: var(--acento);
+    font-weight: var(--peso-fuerte);
+  }
+
+  .direcciones__region {
+    display: grid;
+    grid-column: 2 / -1;
+    grid-template-columns: var(--nombres) minmax(0, 1fr);
+    min-inline-size: 0;
+    border: 0 solid var(--linea-firme);
+    border-block-end-width: var(--trazo);
+    border-inline-width: var(--trazo-firme);
+  }
+
+  .direcciones__planta[style*='--planta:0'] > .direcciones__region,
+  .direcciones__region:is([data-id='bus-privado'], [data-id='fabricante']) {
+    border-block-start-width: var(--trazo-firme);
+  }
+
+  .direcciones__region[data-id='bus-privado'] {
+    grid-column: 2 / 4;
+  }
+
+  .direcciones__region[data-id='fabricante'] {
+    grid-column: 5 / -1;
+  }
+
+  .direcciones__region[data-id='codigo'] {
+    border-block-end-width: var(--trazo-firme);
+  }
+
+  .direcciones__region[data-va] {
+    background: var(--acento-tenue);
+  }
+
+  .direcciones__nombre {
+    display: flex;
+    grid-row: 1;
+    grid-column: 1 / -1;
+    gap: 0.2em;
+    align-items: center;
+    align-self: start;
+    min-block-size: calc(var(--piso) - var(--pasillo));
+    padding-inline-start: 0.25rem;
+    white-space: nowrap;
+  }
+
+  .direcciones__no-se-ejecuta {
+    flex: none;
+    inline-size: 0.6875rem;
+    block-size: 0.625rem;
+    fill: none;
+    stroke: var(--tinta-secundaria);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.25;
+  }
+
+  .direcciones__fachada {
+    position: relative;
+    grid-row: 1;
+    grid-column: 2;
+    pointer-events: none;
+  }
+
+  .direcciones__region[data-id='fabricante'] > .direcciones__fachada {
+    grid-column: 1 / -1;
+  }
+
+  .direcciones__ventana {
+    position: absolute;
+    inset-block: 0.0625rem var(--pasillo);
+    inset-inline-start: calc(var(--desde) * 100%);
+    display: flex;
+    gap: 0.35em;
+    place-content: center;
+    align-items: center;
+    box-sizing: border-box;
+    inline-size: calc((var(--hasta) - var(--desde)) * 100%);
+    min-inline-size: max-content;
+    padding-inline: 0.125rem;
+    border: var(--trazo) solid var(--linea-firme);
+    background: var(--papel-hundido);
+    pointer-events: auto;
+    white-space: nowrap;
+  }
+
+  /* Responde también en su trozo de pasillo, que es donde se llama. */
+  .direcciones__ventana::after {
+    position: absolute;
+    inset: -0.1875rem 0 calc(-1 * var(--pasillo) - var(--trazo));
+    content: '';
+  }
+
+  .direcciones__ventana > b {
+    font-weight: inherit;
+  }
+
+  .direcciones__ventana > small {
+    color: var(--tinta-secundaria);
+    font-size: inherit;
+  }
+
+  /* No vive nadie: es la puerta de atrás de los bits. */
+  .direcciones__ventana[data-alias] {
+    border-style: dashed;
+    background: none;
+    pointer-events: none;
+  }
+
+  .direcciones__ventana[data-alias] > small {
+    display: none;
+  }
+
+  .direcciones__ventana[data-llaman] {
+    border-color: var(--acento);
+  }
+
+  /* Se enciende la luz. */
+  .direcciones__ventana[data-contesta] {
+    border-color: var(--acento);
+    background: var(--acento-suave);
+    box-shadow: inset 0 0 0 var(--trazo) var(--acento);
+  }
+
+  .direcciones__ventana[data-contesta] > small {
+    color: inherit;
+  }
+
+  /* Dónde ha llamado cada acceso. */
+  .direcciones__llamada {
+    position: absolute;
+    inset-block-end: 0;
+    inset-inline-start: calc(var(--x) * 100%);
+    display: grid;
+    place-items: center;
+    inline-size: var(--pasillo);
+    block-size: var(--pasillo);
+    margin-inline-start: calc(var(--pasillo) / -2);
+    color: var(--tinta-secundaria);
+    pointer-events: none;
+  }
+
+  .direcciones__llamada > .direcciones__senal {
+    inline-size: min(0.5625rem, var(--pasillo));
+    block-size: min(0.5625rem, var(--pasillo));
+    stroke-width: 2;
+  }
+
+  .direcciones__llamada[data-actual] {
+    color: var(--tinta);
+  }
+
+  /* — El camino ——————————————————————————————————————————————————————————————— */
+
+  .direcciones__camino,
+  .direcciones__cable {
+    position: relative;
+    pointer-events: none;
+  }
+
+  .direcciones__camino {
+    grid-row: calc(var(--linea) + 1) / calc(var(--lineas) + var(--planta) + 3);
+    grid-column: 1 / -1;
+    inline-size: max(0px, var(--izquierda) + var(--x) * (100% - var(--izquierda)) - 0.8125rem);
+    margin-block: calc(var(--renglon) / 2 + 0.4375rem) calc(var(--pasillo) / 2);
+    margin-inline-start: 0.375rem;
+  }
+
+  :is(.direcciones__camino, .direcciones__cable) > svg {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    overflow: visible;
+    fill: none;
+    stroke: var(--tinta-de-camino);
+    stroke-width: 2;
+  }
+
+  :is(.direcciones__camino, .direcciones__cable) path {
+    vector-effect: non-scaling-stroke;
+  }
+
+  .direcciones path[data-encendida] {
+    stroke-width: 3.5;
+  }
+
+  /* — Lo que ya se sabe ——————————————————————————————————————————————————————— */
+
+  .direcciones__escritas {
+    display: grid;
+    grid-row: calc(var(--lineas) + 8);
+    grid-column: 1 / -1;
+    grid-template-rows: auto minmax(2.125rem, auto);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.25rem 0.375rem;
+    margin-block-start: var(--e2);
+  }
+
+  .direcciones__rotulo {
+    grid-column: 1 / -1;
+    color: var(--tinta-secundaria);
+    white-space: nowrap;
+  }
+
+  .direcciones__escrita {
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    border: var(--trazo) solid var(--linea-firme);
+    border-radius: 2px;
+    background: var(--papel-elevado);
+    font-family: var(--letra-codigo);
+  }
+
+  .direcciones__escrita > .direcciones__direccion {
+    color: var(--tinta-secundaria);
+  }
+
+  .direcciones__escrita[data-tocada] {
+    border-color: var(--acento);
+    background: var(--acento-suave);
+  }
+
+  .direcciones__escrita[data-tocada] > .direcciones__direccion {
+    color: inherit;
+  }
+
+  /* — La palabra ampliada ————————————————————————————————————————————————————— */
+
+  .direcciones[data-con-los-bits] {
+    --fijo: 9.875rem;
+    --piso-minimo: 1.625rem;
+    --renglon: 1.5rem;
+    --bit: 1.5rem;
+  }
+
+  .direcciones[data-con-los-bits] > .direcciones__programa {
+    margin-block-end: 0;
+  }
+
+  .direcciones__lupa {
+    z-index: -1;
+    grid-row: calc(var(--lineas) + var(--planta) + 2) / calc(var(--lineas) + 8);
+    grid-column: 2;
+    background: var(--papel-hundido);
+    clip-path: polygon(
+      calc(var(--sale) - 0.25rem) calc(var(--piso) - var(--pasillo)),
+      calc(var(--sale) + 0.25rem) calc(var(--piso) - var(--pasillo)),
+      100% 100%,
+      0 100%
+    );
+
+    --sale: calc(var(--cotas) + var(--nombres) + var(--x) * (100% - var(--cotas) - var(--nombres)));
+  }
+
+  .direcciones__palabra {
+    display: grid;
+    grid-row: calc(var(--lineas) + 8) / span 5;
+    grid-column: 2;
+    grid-template-rows: subgrid;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    column-gap: var(--separa);
+    padding-block-end: 0.25rem;
+    padding-inline: calc(var(--separa) / 2);
+    background: var(--papel-hundido);
+    font-family: var(--letra-codigo);
+  }
+
+  .direcciones__palabra[data-entera] {
+    background: var(--acento-suave);
+    box-shadow: inset 0 0 0 var(--trazo) var(--acento);
+  }
+
+  .direcciones__titulo {
+    display: flex;
+    grid-row: 1;
+    grid-column: 1 / -1;
+    gap: 1ch;
+    align-items: center;
+    min-block-size: 1.375rem;
+    padding-inline-start: 0.375rem;
+    font-size: var(--cuerpo-rotulo);
+  }
+
+  /* Cada bit es un cajón, con su número en el canto y su valor dentro. */
+  .direcciones__bit {
+    --hueco-de-bit: 0.1875rem;
+
+    position: relative;
+    display: grid;
+    grid-row: calc(var(--f) + 2);
+    grid-column: calc(var(--c) + 1);
+    grid-template-columns: 0.9375rem minmax(0, 1fr);
+    box-sizing: border-box;
+    block-size: var(--bit);
+    margin-block-start: var(--hueco-de-bit);
+    border: var(--trazo) solid var(--linea-firme);
+  }
+
+  /* Entre un bit y otro no queda nada sin dueño. */
+  .direcciones__bit::after {
+    position: absolute;
+    inset: calc(-1 * var(--trazo)) calc(-0.5 * var(--separa) - var(--trazo));
+    content: '';
+  }
+
+  .direcciones__bit > * {
+    display: grid;
+    place-items: center;
+  }
+
+  .direcciones__bit > i {
+    background: var(--papel-hundido);
+    color: var(--tinta-secundaria);
+    font-style: normal;
+  }
+
+  .direcciones__bit > b {
+    background: var(--papel-elevado);
+    font-size: var(--letra-de-dato);
+  }
+
+  .direcciones__bit:not([data-puesto]) > b {
+    font-weight: normal;
+  }
+
+  .direcciones__bit[data-puesto] > b {
+    background: var(--tinta);
+    color: var(--papel);
+  }
+
+  /* El banco tiñe lo que acaba de cambiar, y sobre la tinta no se leería. */
+  .direcciones__bit [data-valor] {
+    color: inherit;
+  }
+
+  .direcciones__bit[data-cambia='enciende'] > b {
+    background: var(--acento);
+    color: var(--sobre-acento);
+  }
+
+  /* Estaba encendido, y ya no. */
+  .direcciones__bit[data-cambia='apaga'] {
+    outline: var(--trazo-firme) solid var(--tinta);
+  }
+
+  .direcciones__bit[data-cambia='apaga'] > b {
+    background: repeating-linear-gradient(-45deg, var(--acento-suave) 0 3px, var(--papel-elevado) 3px 6px);
+  }
+
+  .direcciones__bit[data-elegido] {
+    outline: 2px solid var(--acento);
+    outline-offset: 1px;
+  }
+
+  /* — El cable de los alias ——————————————————————————————————————————————————— */
+
+  /* Baja entre las dos últimas columnas de bits, que es donde queda la ventana de los alias. */
+  .direcciones__cable {
+    --paso-de-bit: calc(100% / 8);
+
+    grid-row: calc(var(--lineas) + var(--planta) + 2) / calc(var(--lineas) + 9);
+    grid-column: 2;
+    justify-self: end;
+    margin-block-start: calc(var(--piso) - var(--pasillo));
+    margin-inline-end: var(--paso-de-bit);
+    border-inline-start: var(--trazo-firme) dotted var(--linea-firme);
+  }
+
+  .direcciones__cable[data-encendido] {
+    grid-row-end: calc(var(--lineas) + 9 + var(--f));
+    inline-size: calc((6.5 - var(--c)) * var(--paso-de-bit));
+    margin-block-end: -0.125rem;
+    border: 0;
+  }
+
+  .direcciones__cable[data-hacia='derecha'] {
+    inline-size: calc(var(--paso-de-bit) / 2);
+    margin-inline-end: calc(var(--paso-de-bit) / 2);
+  }
+
+  /* La punta, que entra en su bit. */
+  .direcciones__cable[data-encendido]::after {
+    position: absolute;
+    inset-block-start: 100%;
+    inset-inline-start: -0.25rem;
+    inline-size: 0.5rem;
+    block-size: 0.3125rem;
+    background: var(--tinta-de-camino);
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
+    content: '';
+  }
+
+  .direcciones__cable[data-hacia='derecha']::after {
+    inset-inline: auto -0.25rem;
+  }
+
+  /* — Según el sitio —————————————————————————————————————————————————————————— */
+
+  /* En un teléfono pequeño y a media página, de cada ventana queda lo primero que dice. */
+  @container vista (max-width: 17rem) {
+    .direcciones__ventana > small {
+      display: none;
+    }
+  }
+
+  /* A media página, lo que contesta va debajo de lo que se pide. */
+  @container vista (max-width: 15rem) {
+    .direcciones {
+      --cotas: 1.625rem;
+      --nombres: 3.75rem;
+    }
+
+    /* Con la letra al doble, esta escena también acaba aquí, y sus líneas necesitan el ancho de un teléfono. */
+    .direcciones:not([data-con-los-bits]) {
+      min-inline-size: 17.25rem;
+    }
+
+    .direcciones[data-con-los-bits] {
+      --fijo: 12.75rem;
+      --renglon: 1.25rem;
+      --bit: 1.875rem;
+    }
+
+    .direcciones__bit {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: 0.8125rem minmax(0, 1fr);
+    }
+
+    .direcciones[data-con-los-bits] .direcciones__linea {
+      grid-template-rows: var(--renglon) 1rem;
+      font-size: var(--cuerpo-rotulo);
+    }
+
+    .direcciones[data-con-los-bits] .direcciones__dice {
+      grid-row: 2;
+      grid-column: 2 / -1;
+      padding: 0;
+    }
+  }
+
+  @container vista (min-width: 26rem) {
+    .direcciones {
+      --cotas: 5rem;
+      --nombres: 6.75rem;
+      --renglon: 1.25rem;
+      --piso-minimo: 2rem;
+
+      font-size: var(--cuerpo-rotulo);
+    }
+
+    .direcciones__cota > span {
+      display: inline;
+    }
+
+    .direcciones__nombre {
+      padding-inline-start: 0.375rem;
+    }
+
+    .direcciones__lo-de-siempre {
+      display: none;
+    }
+
+    .direcciones__no-se-ejecuta {
+      inline-size: 0.875rem;
+      block-size: 0.75rem;
+    }
+
+    .direcciones__cota > b::after {
+      content: none;
+    }
+
+    .direcciones__peticion > label:not(.direcciones__valor) > span {
+      position: static;
+      inline-size: auto;
+      block-size: auto;
+      clip-path: none;
+    }
+
+    .direcciones__peticion > label {
+      flex: 0 0 auto;
+    }
+
+    .direcciones__peticion > .direcciones__valor {
+      display: flex;
+    }
+
+    .direcciones__valor > input {
+      inline-size: 4rem;
+    }
+
+    .direcciones__ventana[data-alias] > small {
+      display: inline;
+    }
+
+    .direcciones__escritas {
+      grid-template-columns: auto repeat(3, minmax(0, 8rem));
+      grid-template-rows: minmax(2.25rem, auto);
+      align-items: stretch;
+    }
+
+    .direcciones__rotulo {
+      grid-column: 1;
+      align-self: center;
+      padding-inline: var(--hueco) 0.5rem;
+    }
+  }
+}

@@ -65,11 +65,11 @@ async function contar(pagina: Page): Promise<() => Promise<Cuenta>> {
         cambios.push(`${type} ${attributeName ?? ''} ${target.nodeName}`);
     });
     deLaLamina.observe(lamina, { attributes: true, childList: true, characterData: true, subtree: true });
-    // Al componer, el libro borra cuántos pliegos tiene y los vuelve a escribir.
+    // Al componer, el libro vuelve a escribir cuántos pliegos tiene, aunque sean los mismos.
     const delLibro = new MutationObserver((vistos) => {
       compuesto += vistos.length;
     });
-    delLibro.observe(libro, { attributes: true, attributeFilter: ['style'] });
+    delLibro.observe(libro, { attributes: true, attributeFilter: ['data-pliegos'] });
     return () => ({ cambios, compuesto });
   });
   return () => cuenta.evaluate((dar) => dar());
@@ -170,7 +170,10 @@ for (const { donde, opciones } of SITIOS) {
             movida = true;
           }).observe(paginas, { childList: true });
           const repartido = new Promise((listo) => {
-            new MutationObserver(listo).observe(libro, { attributes: true, attributeFilter: ['style'] });
+            new MutationObserver(listo).observe(libro, {
+              attributes: true,
+              attributeFilter: ['data-pliegos'],
+            });
           });
           parrafo.append(` ${parrafo.textContent.repeat(2)}`);
           await repartido;
@@ -555,13 +558,51 @@ async function contarMotores(page: Page): Promise<() => Promise<number>> {
   return () => page.evaluate(() => Number(document.documentElement.dataset['motores'] ?? 0));
 }
 
+/** Cuántas veces se ha pedido el código que atiende a una lámina. */
+function contarCodigo(page: Page): () => number {
+  let veces = 0;
+  page.on('request', (peticion) => {
+    if (/\/levantable\.[^/]+\.js$/u.test(peticion.url())) veces += 1;
+  });
+  return () => veces;
+}
+
+test('si se toca una palabra que lleva a una lámina lejana antes de que haya llegado su código, el toque espera', async ({
+  page,
+}) => {
+  test.slow();
+  await conElProcesador(page);
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.route(/\/levantable\.[^/]+\.js$/u, async (ruta) => {
+    await new Promise((listo) => setTimeout(listo, 1500));
+    await ruta.continue();
+  });
+  await page.goto(`${servidor.origen}/libro/dram/`, { waitUntil: 'networkidle' });
+  // Con la hoja en el aire hay copias de la página entera: la buena es la del libro.
+  const lamina = page.locator('.hojas > .paginas > .levantable');
+  await expect(lamina).not.toHaveAttribute('data-viva');
+  await page.evaluate(() => {
+    const palabra = Object.assign(document.createElement('a'), {
+      textContent: 'el condensador',
+      id: 'la-palabra',
+    });
+    palabra.href = '#lam-celda-dram';
+    Object.assign(palabra.dataset, { senala: 'condensador', deLamina: 'lam-celda-dram' });
+    document.querySelector('.paginas p')?.prepend(palabra);
+  });
+  await page.locator('#la-palabra').click();
+  await expect(lamina).not.toHaveAttribute('data-viva');
+  await expect(lamina).toHaveAttribute('data-contando', '', { timeout: 60_000 });
+  await expect(lamina.locator('.relato[data-presente]')).toHaveAttribute('data-pieza', 'condensador');
+});
+
 test('el motor se abre solo cuando la lámina está en la página siguiente, y no antes', async ({ page }) => {
   test.slow();
   await page.setViewportSize({ width: 1280, height: 800 });
   const motores = await contarMotores(page);
-  await page.goto(`${servidor.origen}/libro/dram/`);
+  const codigo = contarCodigo(page);
+  await page.goto(`${servidor.origen}/libro/dram/`, { waitUntil: 'networkidle' });
   const lamina = page.locator('.levantable');
-  await expect(lamina).toHaveAttribute('data-viva', '');
   /** A cuántos pliegos está de los que se ven. */
   const lejos = (): Promise<number> =>
     lamina.evaluate((raiz) => {
@@ -574,9 +615,12 @@ test('el motor se abre solo cuando la lámina está en la página siguiente, y n
   while ((await lejos()) > 1) {
     await page.waitForTimeout(400);
     expect(await motores()).toBe(0);
+    expect(codigo()).toBe(0);
     await pasar(page, 'ArrowRight');
   }
   expect(await lejos()).toBe(1);
+  await expect(lamina).toHaveAttribute('data-viva', '');
+  expect(codigo()).toBe(1);
   await expect.poll(motores, { timeout: 30_000 }).toBeGreaterThan(0);
 });
 

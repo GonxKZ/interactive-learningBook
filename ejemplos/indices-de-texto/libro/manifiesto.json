@@ -1,0 +1,45 @@
+{
+  "id": "indices-de-texto/libro",
+  "titulo": "Las palabras y las letras de tres capítulos",
+  "determinista": true,
+  "archivos": [
+    "libro.txt",
+    "palabras.py",
+    "rachas.py"
+  ],
+  "pasos": [
+    {
+      "id": "palabras",
+      "titulo": "Un índice de palabras",
+      "orden": "python3 palabras.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "«ervidor» +0 +76"
+        }
+      }
+    },
+    {
+      "id": "agrupadas",
+      "titulo": "Lo que va delante de «uer»",
+      "orden": "python3 rachas.py agrupadas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "los 39 finales que empiezan por «uer»"
+        }
+      }
+    },
+    {
+      "id": "medidas",
+      "titulo": "Las rachas y los bits por letra",
+      "orden": "python3 rachas.py medidas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "rachas +111818 +103950 +84630\\nrachas al transformarlo +51817 "
+        }
+      }
+    }
+  ]
+}

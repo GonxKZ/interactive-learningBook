@@ -1,0 +1,33 @@
+{
+  "id": "limites-del-recolector/debiles",
+  "titulo": "Mapas que sueltan solos",
+  "archivos": [
+    "Mapa.java",
+    "debil.py"
+  ],
+  "pasos": [
+    {
+      "id": "mapa",
+      "titulo": "Dos `WeakHashMap`",
+      "orden": "javac Mapa.java && java Mapa",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "con la ficha: quedan 1000"
+        }
+      }
+    },
+    {
+      "id": "python",
+      "titulo": "Un `WeakValueDictionary`",
+      "orden": "python3 debil.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "quedan guardadas: 0"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

@@ -1,0 +1,37 @@
+{
+  "id": "del-triangulo-al-pixel/reduccion",
+  "huella": "1070d530d64b80a71951f963d5b1035d87e673787a29e89524451eb37c1601a2",
+  "huellas": {
+    "manifiesto": "bc606361d82097e33f5c2b736c1e59200fb5e882f46925cbef9354e8bfb31a8b",
+    "archivos": [
+      {
+        "nombre": "gl.hpp",
+        "huella": "14d109e7e1eaf26f31760e7e68bb0bd2bc82f9b9300f276d78d04dd379f39d13"
+      },
+      {
+        "nombre": "entorno.sh",
+        "huella": "144a6d6d054883e6d38bc66e54814080299ce11f4f8cc0e2d2fea5923d3039cf"
+      },
+      {
+        "nombre": "maximo.cpp",
+        "huella": "d49ed7eea1039ef38d6a92a229715ab90eeaea4ee54e49808e3e9cb8400758d5"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T14:50:48.303Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": ". ./entorno.sh && g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror maximo.cpp -o maximo && ./maximo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1048576 números, 10 pasadas, 349525 fragmentos\nel mayor es 9999.994, y la CPU dice 9999.994\n",
+      "errores": ""
+    }
+  ]
+}

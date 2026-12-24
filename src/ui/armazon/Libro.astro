@@ -47,6 +47,9 @@ const LADOS = ['izquierda', 'derecha'] as const;
     <main id="texto" class="paginas prosa" tabindex="-1">
       <slot />
     </main>
+    <script is:inline>
+      document.getElementById('texto').dataset.entera = '';
+    </script>
     {LADOS.map((lado, i) => (
       <div class="adorno" data-lado={lado} aria-hidden="true">
         <div class="adorno__cabecera">

@@ -1,0 +1,25 @@
+{
+  "id": "consultas-de-intervalo/fenwick",
+  "titulo": "El árbol de Fenwick, casilla a casilla",
+  "archivos": [
+    "fenwick.py"
+  ],
+  "pasos": [
+    {
+      "id": "fenwick",
+      "titulo": "Qué guarda cada una y por cuáles se pasa",
+      "orden": "python3 fenwick.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "toca como mucho 20"
+        }
+      },
+      "limites": {
+        "segundos": 60,
+        "memoriaMiB": 2048
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -53,7 +53,8 @@ function Una({ estado, pieza, estructura }: Props & { readonly estructura: Estru
               data-toque={toque}
               {...pieza(id)}
             >
-              <span data-valor>{toque === 'quitada' ? `−${valor}` : valor}</span>
+              {/* Un mínimo no se puede quitar de otro: ahí no hay nada que restar. */}
+              <span data-valor>{toque === 'quitada' && operacion === 'suma' ? `−${valor}` : valor}</span>
             </span>
           );
         })}

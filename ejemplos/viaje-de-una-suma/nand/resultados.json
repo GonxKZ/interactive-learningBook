@@ -1,12 +1,12 @@
 {
   "id": "viaje-de-una-suma/nand",
-  "huella": "5ed6e9f567d37112e37cf7de5d2c15bc77a90254ed2fd17d25bae63a8ae2d8d2",
+  "huella": "54cfb03372ea7e93fa3f6828e23dfaa843934965edb9834b9c3b4ae7dc0a9feb",
   "huellas": {
     "manifiesto": "44109052b06eab26efb5a0380975270071cebf7146cc0bb94a330824d6470c06",
     "archivos": [
       {
         "nombre": "sumador.h",
-        "huella": "1f184c8867ce3a56c49b932f3f48007eaafa1376343256a8289ef89fadf3126c"
+        "huella": "f6c79a4ddf1cf912b08a0d98d5078beb7b0dbba5da25ca6a12e500ca19290132"
       },
       {
         "nombre": "suma.c",
@@ -14,11 +14,11 @@
       },
       {
         "nombre": "cuenta.c",
-        "huella": "cb483125a6744d6aee4f574394267c8ee88257e1fd890e2c69c8fb7e698a864a"
+        "huella": "666138171248db1f72d444f6a7db33625e5fa69c43b0eba9ca1fa1e2e7c633c1"
       }
     ]
   },
-  "ejecutado": "2026-12-24T18:28:49.981Z",
+  "ejecutado": "2026-12-24T18:49:11.410Z",
   "herramientas": {
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
@@ -38,7 +38,7 @@
       "orden": "gcc -std=c23 -O2 -mpopcnt -Wall -Wextra cuenta.c -o cuenta && ./cuenta",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "puertas NAND: 2116, transistores: 8464\npuertas que cambian al llegar x[10000000]: 436\nde media, en un millón de vueltas: 362\n",
+      "salida": "                          todas  ordenar  alinear   sumar  redondear\npuertas NAND               2116      558      883     216        459\ncambian con x[10000000]     436      129      289       4         14\nmedia de 1000000 vueltas    361      122      217       8         14\n",
       "errores": ""
     }
   ]

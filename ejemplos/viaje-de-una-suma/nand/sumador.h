@@ -1,6 +1,8 @@
 // Un sumador de float hecho solo con NAND, para números positivos o cero.
 typedef unsigned cables;  // hasta 32, uno en cada bit
 
+enum { ORDENAR, ALINEAR, SUMAR, REDONDEAR, PARTES };
+static int parte;         // de qué parte es la puerta que toca
 static cables ancho = 1;  // qué cables tienen puerta en este paso
 static cables nand(cables a, cables b);
 
@@ -38,6 +40,7 @@ static cables alguno(cables a, int cuantos) {
 static cables todos(cables bit) { return -bit; }  // un cable, repartido
 
 static cables sumar(cables a, cables b) {
+    parte = ORDENAR;
     // region: ordenar
     ancho = 0x7fffffff;
     cables no_b = no(b);
@@ -48,6 +51,7 @@ static cables sumar(cables a, cables b) {
     cables mayor = elige(cabe, a, b), menor = elige(cabe, b, a);
     // endregion
 
+    parte = ALINEAR;
     // region: alinear
     ancho = 0xff;
     cables no_exponente = no(menor >> 23);
@@ -72,11 +76,13 @@ static cables sumar(cables a, cables b) {
     chico = y(chico, no(todos(lejos)));
     // endregion
 
+    parte = SUMAR;
     // region: sumar
     ancho = 1;
     cables suma = cascada(grande, chico >> 1, 0, 24);
     // endregion
 
+    parte = REDONDEAR;
     // region: redondear
     cables paso = suma >> 24, tirado = chico & 1;
     cables mitad = elige(paso, suma & 1, tirado);

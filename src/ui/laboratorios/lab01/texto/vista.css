@@ -534,6 +534,7 @@
   .texto__espera {
     grid-area: espera;
     display: block;
+    align-content: center;
     min-block-size: 1.5rem;
     font-size: 0.75rem;
     line-height: 1rem;
@@ -738,7 +739,6 @@
 
       & .texto__espera {
         line-height: 0.9375rem;
-        min-block-size: 0;
       }
     }
 
@@ -774,7 +774,14 @@
       mask-image: linear-gradient(var(--desvanecido));
     }
 
+    /* Las medidas van en dos renglones, y al programa le queda menos. */
+    .texto:not([data-lee], :has(> .texto__sitio-de-la-lupa)) {
+      --alto-del-programa: round(down, min(7.5rem, var(--hay) - 13.25rem), 1.5rem);
+    }
+
+    /* Como ya se desliza todo, del programa se ven cuatro renglones, que cada línea ocupa dos o más. */
     .texto:has(> .texto__sitio-de-la-lupa) {
+      --alto-del-programa: 6.25rem;
       --se-desliza: hidden auto;
     }
 

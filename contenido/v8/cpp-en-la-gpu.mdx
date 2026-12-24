@@ -291,6 +291,10 @@ Lo que se pide así dura hasta que alguien lo suelta, aunque el kernel haya term
 
 <Salida ejemplo="cpp-en-la-gpu/monton" paso="soltando" />
 
+En el dibujo hay un montón de 64 MiB, y cada hilo pide 2048 bytes. En una historia los sueltan y en la otra no:
+
+<Instrumento id="ins-pila-y-monton-del-dispositivo" escena="soltar-o-no" />
+
 Cuando no hay sitio, `malloc` devuelve un puntero nulo y no pasa nada más. No es un error de CUDA, y si el programa no mira el puntero escribirá en la dirección 0. Con `new` es igual. En la CPU lanzaría una excepción (<C id="pedir-y-devolver-memoria" />), y como aquí no las hay devuelve también un puntero nulo:
 
 <Salida ejemplo="cpp-en-la-gpu/monton" paso="nuevo" />
@@ -323,7 +327,7 @@ Con 64 KiB llega a los mil niveles. En Linux, un hilo de la CPU suele tener 8 Mi
 
 La tabla no cuenta los 54 MiB que ya estaban apartados al empezar. Con 64 KiB por hilo se van 3,4 GiB. Con 128 KiB, 6,75 de los 8 que tiene la tarjeta, y todavía no se ha guardado ningún dato. Es memoria apartada aunque el kernel se lance con un solo hilo.
 
-En este instrumento se cambian el tamaño de la pila, el de los marcos y la profundidad, y también el del montón:
+En este instrumento se cambian el tamaño de la pila, el de los marcos y la profundidad:
 
 <Instrumento id="ins-pila-y-monton-del-dispositivo" escena="treinta-y-dos-marcos" />
 
@@ -467,6 +471,10 @@ Si el árbol fuera más hondo de lo previsto, `push_back` pararía el kernel con
 <Ejercicio id="mover-los-limites" titulo="Hasta dónde llega" tipo="instrumento">
 
 Con el instrumento de la pila y el montón, busca la pila más pequeña con la que una función de marcos de 96 bytes llega a 200 niveles. Apunta cuánta memoria de la tarjeta se va. Después busca un montón con el que 16 384 hilos puedan pedir 1 KiB cada uno. ¿Cuál de los dos sale más caro por hilo?
+
+La pila se cambia en el instrumento de más arriba, y el montón, en este. Aquí se reparte entero, así que con los números del principio llega para dos kernels. En la tarjeta, al segundo le faltaba sitio para 10 101 hilos.
+
+<Instrumento id="ins-pila-y-monton-del-dispositivo" escena="un-kernel-tras-otro" />
 
 <Pista>
 

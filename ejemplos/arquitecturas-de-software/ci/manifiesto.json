@@ -1,0 +1,24 @@
+{
+  "id": "arquitecturas-de-software/ci",
+  "titulo": "Tres clases de proceso que prueban cambios",
+  "archivos": [
+    "ci.py"
+  ],
+  "pasos": [
+    {
+      "id": "ci",
+      "titulo": "Se muere uno que prueba, y después el que reparte",
+      "orden": "python3 ci.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "vuelve a la cola"
+        }
+      },
+      "limites": {
+        "segundos": 300
+      }
+    }
+  ],
+  "determinista": true
+}

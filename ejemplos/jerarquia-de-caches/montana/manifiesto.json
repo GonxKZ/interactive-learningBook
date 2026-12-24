@@ -1,0 +1,50 @@
+{
+  "id": "jerarquia-de-caches/montana",
+  "titulo": "La montaña de memoria de esta máquina",
+  "archivos": [
+    "montana.c",
+    "resumen.awk"
+  ],
+  "pasos": [
+    {
+      "id": "medir",
+      "titulo": "Quince tamaños y cinco pasos, siete veces",
+      "orden": "gcc -Wall -Wextra -O2 montana.c -o montana && ./montana | tee medidas.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^16 262144( \\d+\\.\\d\\d){7}$"
+        }
+      },
+      "limites": {
+        "segundos": 600,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "resumen",
+      "titulo": "La mejor pasada de cada casilla",
+      "orden": "awk -f resumen.awk medidas.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^ +262144 "
+        }
+      }
+    }
+  ],
+  "determinista": false,
+  "medicion": {
+    "paso": "medir",
+    "pregunta": "¿Cuántos gigabytes por segundo lee un núcleo según lo que ocupan los datos y los que se salta?",
+    "magnitud": "Lectura por segundo",
+    "unidad": "GB/s",
+    "variable": "Tamaño de los datos (KiB)",
+    "amenazas": [
+      "Los núcleos iban a 1,4 GHz por ahorro de energía. A 4 GHz, la parte alta de la montaña sería casi el triple de alta.",
+      "La L3 y la memoria estaban ocupadas por otros programas, y la cuesta del fondo sale más baja que en una máquina en calma.",
+      "El bucle lee de cuatro en cuatro, sin instrucciones vectoriales. En la L1 mide lo deprisa que va ese bucle, y la caché podría dar bastante más.",
+      "Se cuentan los 8 bytes que se usan de cada lectura, no los 64 que viajan."
+    ]
+  }
+}

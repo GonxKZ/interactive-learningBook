@@ -1,0 +1,315 @@
+@import '../formas/formas.css';
+
+/*
+ * Arriba, el código, con una etiqueta colgando de cada ficha que se puede cambiar. Debajo, cuántos han muerto y las
+ * pruebas que los han matado. El número de la prueba lleva la misma chapa en los dos sitios.
+ */
+@layer componentes {
+  .mutantes__codigo,
+  .mutantes__pruebas {
+    --renglon: 1.125rem;
+
+    font-size: var(--letra-de-dato);
+    line-height: var(--renglon);
+  }
+
+  .mutantes__codigo :is(code, b),
+  .mutantes__pruebas :is(code, b, em),
+  .mutantes__cuantos b {
+    padding: 0;
+    background: none;
+    font-family: var(--letra-codigo);
+    font-size: inherit;
+    font-style: normal;
+    font-weight: var(--peso-normal);
+  }
+
+  /* — El código ———————————————————————————————————————————————————————————————— */
+
+  .mutantes__codigo > code {
+    display: block;
+    min-block-size: var(--dedo);
+    overflow-wrap: anywhere;
+  }
+
+  .mutantes__cuerpo {
+    display: grid;
+    row-gap: var(--e1);
+  }
+
+  .mutantes__cuerpo > p {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--e1) 1ch;
+    padding-inline-start: calc(var(--sangria) * 0.5ch);
+    font-family: var(--letra-codigo);
+  }
+
+  .mutantes__grupo {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 0.25rem;
+  }
+
+  .mutantes__grupo > code {
+    white-space: pre;
+  }
+
+  .mutantes__uno {
+    display: grid;
+    grid-template-rows: var(--renglon) 0.375rem auto;
+    min-inline-size: var(--dedo);
+    text-align: center;
+  }
+
+  .mutantes__uno[data-pegado] > code {
+    justify-self: end;
+  }
+
+  /* El hilo del que cuelga. Si está muerto, está cortado. */
+  .mutantes__uno > i {
+    justify-self: center;
+    border-inline-start: 1.5px solid var(--linea-firme);
+  }
+
+  .mutantes__uno[data-vivo='false'] > i {
+    border-inline-start-style: dotted;
+  }
+
+  .mutantes__uno > i[data-encendida] {
+    border-color: var(--acento);
+  }
+
+  /* Mide lo mismo antes y después, con el número y sin él. */
+  .mutantes__ficha {
+    display: grid;
+    align-content: center;
+    block-size: calc(1.75rem + 2px);
+    padding-inline: 2px;
+    border-color: var(--tinta);
+    line-height: 0.875rem;
+  }
+
+  .mutantes__uno[data-vivo='true'] > code {
+    background: var(--acento-suave);
+    box-shadow: 0 0 0 2px var(--acento-suave);
+  }
+
+  .mutantes__uno[data-vivo='true'] > .mutantes__ficha {
+    background: var(--acento-suave);
+  }
+
+  .mutantes__uno[data-vivo='false'] > .mutantes__ficha {
+    border-color: var(--linea);
+    background: none;
+    color: var(--tinta-secundaria);
+  }
+
+  .mutantes__uno[data-vivo='false'] > .mutantes__ficha > code {
+    text-decoration: line-through;
+  }
+
+  /* La chapa con el número de la prueba, aquí y en su lista. */
+  .mutantes__ficha > b,
+  .mutantes__prueba > i {
+    justify-self: center;
+    box-sizing: border-box;
+    min-inline-size: 0.9375rem;
+    padding-inline: 2px;
+    border: 1px solid var(--tinta);
+    background: var(--tinta);
+    color: var(--papel-elevado);
+    font: var(--peso-normal) var(--letra-chica) / 0.75rem var(--letra-interfaz);
+    text-align: center;
+  }
+
+  .mutantes__codigo .mutantes__ficha > b:is([data-encendida], [data-cambiada] *) {
+    border-color: var(--acento);
+    background: var(--acento);
+    color: var(--sobre-acento);
+  }
+
+  .mutantes__vivos {
+    margin-inline-start: auto;
+    font-family: var(--letra-interfaz);
+  }
+
+  /* — Cuántos han muerto ——————————————————————————————————————————————————————— */
+
+  .mutantes__cuantos {
+    position: relative;
+  }
+
+  .mutantes__cuantos > p {
+    display: flex;
+    gap: var(--e2);
+    align-items: center;
+    min-block-size: var(--dedo);
+  }
+
+  .mutantes__cuantos b {
+    flex: none;
+  }
+
+  .mutantes__cuantos > p > span[aria-hidden] {
+    display: flex;
+    flex: 0 1 14rem;
+    gap: 2px;
+  }
+
+  .mutantes__cuantos > p > span > i {
+    flex: 1;
+    block-size: 0.75rem;
+    border: 1px solid var(--tinta);
+  }
+
+  .mutantes__cuantos > p > span > [data-muerto='true'] {
+    background: var(--tinta);
+  }
+
+  /* Mide las pruebas, y a ellas va la flecha. */
+  .mutantes__cuantos > i {
+    position: absolute;
+    inset-block-start: calc(100% - 1px);
+    inset-inline-start: 1rem;
+    block-size: calc(var(--e3) - 1px);
+    border-inline-start: 1.5px solid var(--linea-firme);
+  }
+
+  .mutantes__cuantos > i::after {
+    position: absolute;
+    inset-block-end: 0;
+    inset-inline-start: calc(-4px - 0.75px);
+    inline-size: 8px;
+    block-size: 6px;
+    background: var(--linea-firme);
+    clip-path: polygon(0 0, 50% 100%, 100% 0);
+    content: '';
+  }
+
+  .mutantes__cuantos > i[data-encendida],
+  .mutantes__cuantos > i[data-encendida]::after {
+    border-color: var(--acento);
+    background: var(--acento);
+  }
+
+  /* — Las pruebas —————————————————————————————————————————————————————————————— */
+
+  /* Las que escribe quien lee van detrás. Si no caben, se deslizan por dentro y lo demás no se mueve. */
+  .mutantes__pruebas {
+    --columnas: 2;
+    --de-mas: 0;
+    --fila: max(var(--dedo), var(--renglon));
+  }
+
+  .mutantes__pruebas > div {
+    display: grid;
+    grid-auto-rows: minmax(var(--fila), auto);
+    grid-template-columns: repeat(var(--columnas), minmax(0, 1fr));
+    align-content: start;
+    column-gap: 0.75rem;
+    block-size: calc(round(up, var(--cuantas) / var(--columnas) + var(--de-mas), 1) * var(--fila));
+    overflow-y: auto;
+  }
+
+  .mutantes__prueba {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 0.375rem;
+    align-items: center;
+    min-block-size: var(--dedo);
+    overflow-wrap: anywhere;
+  }
+
+  /* En una página estrecha no cabe. Lo dice también la ficha del mutante. */
+  .mutantes__prueba > em {
+    display: none;
+    color: var(--tinta-secundaria);
+    font-family: var(--letra-interfaz);
+  }
+
+  .mutantes__prueba > em[data-distinto='true'] {
+    color: var(--acento);
+  }
+
+  .mutantes__prueba[data-falta] {
+    color: var(--tinta-secundaria);
+  }
+
+  .mutantes__prueba[data-falta] > i {
+    border-color: var(--linea-firme);
+    background: none;
+    color: inherit;
+  }
+
+  .mutantes__prueba > s {
+    flex: 0 1 2.5rem;
+    border-block-end: 1px dotted var(--linea-firme);
+  }
+
+  /* — Escribir otra ———————————————————————————————————————————————————————————— */
+
+  .mutantes__otra > fieldset {
+    display: flex;
+    gap: var(--e3);
+    align-items: center;
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .mutantes__otra input {
+    box-sizing: border-box;
+    min-inline-size: 0;
+    inline-size: 6rem;
+    block-size: 2.75rem;
+    padding-inline: var(--e2);
+    border: 1px solid var(--linea-firme);
+    background: var(--papel-elevado);
+    color: var(--tinta);
+    font: var(--letra-de-dato) / 1 var(--letra-codigo);
+  }
+
+  .mutantes__otra button {
+    min-block-size: 2.75rem;
+  }
+
+  .mutantes__otra > fieldset:disabled {
+    visibility: hidden;
+  }
+
+  @container vista (min-width: 30rem) {
+    .mutantes__codigo {
+      --renglon: 1.375rem;
+
+      font-size: 0.9375rem;
+    }
+
+    .mutantes__pruebas {
+      --de-mas: 0.5;
+    }
+
+    .mutantes__prueba > em {
+      display: inline;
+    }
+  }
+
+  @container vista (17rem < width < 30rem) {
+    .mutantes__pruebas[data-cortas] {
+      --columnas: 3;
+    }
+  }
+
+  /* Con la letra al doble en un teléfono. */
+  @container vista (max-width: 11rem) {
+    .mutantes__pruebas {
+      --columnas: 1;
+    }
+
+    .mutantes__cuantos > p,
+    .mutantes__otra > fieldset {
+      flex-wrap: wrap;
+    }
+  }
+}

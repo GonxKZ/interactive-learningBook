@@ -1,0 +1,29 @@
+{
+  "id": "patrones-paralelos/comillas",
+  "huella": "03c9e4bdc9b30ec961767fc389ca8cf0862094a8d6cf845a177f563644f4cb1a",
+  "huellas": {
+    "manifiesto": "858bb153b7b7b8eafed384aaed0257f6a7b5ca93da7ee62d8ad93a20dba53b4a",
+    "archivos": [
+      {
+        "nombre": "comillas.cpp",
+        "huella": "480e180cb4103e266acd1dbf8592f392dcdaa137b3f0b13a4a09e98e6e504ae6"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T14:47:05.459Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "comillas",
+      "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror -O2 comillas.cpp -o comillas && ./comillas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[Betelgeuse,\"roja,]\n  si empieza fuera,  1 y acaba dentro\n  si empieza dentro, 1 y acaba fuera\n[ enorme\",0.5,Rige]\n  si empieza fuera,  0 y acaba dentro\n  si empieza dentro, 2 y acaba fuera\n[l,\"azul, muy cali]\n  si empieza fuera,  1 y acaba dentro\n  si empieza dentro, 1 y acaba fuera\n[ente, joven\",0.1]\n  si empieza fuera,  1 y acaba dentro\n  si empieza dentro, 1 y acaba fuera\n\ntodo junto, 5 comas. De una vez, 5\n",
+      "errores": ""
+    }
+  ]
+}

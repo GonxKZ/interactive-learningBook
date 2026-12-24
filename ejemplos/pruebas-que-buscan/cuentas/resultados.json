@@ -1,0 +1,158 @@
+{
+  "id": "pruebas-que-buscan/cuentas",
+  "huella": "17cccfbae10370c4d223929536ed5155692c02cf87f7bc8e3eb12dd265d0236c",
+  "huellas": {
+    "manifiesto": "8439d0c1af8db9e58d23d3548915c03da8fbc806390b2eb2a1af477b4d71333d",
+    "archivos": [
+      {
+        "nombre": "cuentas.h",
+        "huella": "b002fa1b623bc9cbb9dd5dc6975df22ab70c0ec78bc8bc8e2742f8a382699197"
+      },
+      {
+        "nombre": "cuentas.c",
+        "huella": "b246c70fed4460bd877f24921e5404ac1305c60ee51898f29e99b14d7dfa6f9a"
+      },
+      {
+        "nombre": "calcula.c",
+        "huella": "8433273be146f9e20c7d1c4e478502e49785147526c5a63c0f36d0889c7f0d8a"
+      },
+      {
+        "nombre": "a-mano.txt",
+        "huella": "af55ff5d02df2cd5bfee63c19d8cfae5eb6c24a49b9529ba607068bb24fb9806"
+      },
+      {
+        "nombre": "contesta.py",
+        "huella": "09f1d7ac56766e731013bc90103220b0ee1bd3c5d06261119d34ca16040770b1"
+      },
+      {
+        "nombre": "repasa.py",
+        "huella": "9d7fdff559723837cc61ad8945f00a04c06b5893eaaca60ea9ae5742c7f5fabe"
+      },
+      {
+        "nombre": "busca.py",
+        "huella": "776c540bf58981ff2c3ca18ba5cdc90a0a14abb1b22c495aafe216e74486b658"
+      },
+      {
+        "nombre": "reparto.py",
+        "huella": "902ec8d4744ed7ea6c82b62e5a0f11599035cc451428805f5e17ca46f8e61b8d"
+      },
+      {
+        "nombre": "resto.diff",
+        "huella": "bf9bf2096c450ba3248c61039a9d447dc90d8c6cefe48e78e63f265bec0d0cf7"
+      },
+      {
+        "nombre": "suelo.diff",
+        "huella": "ee44de354eb2ace7ea38dcc845e58b763b70a8eefbca496b38b94e1cde381615"
+      },
+      {
+        "nombre": "regla.py",
+        "huella": "f26e0c9efacea02600d73eb9ee28f971128a4f6005e36d2a938b7ff4fa9d68eb"
+      },
+      {
+        "nombre": "coincide.py",
+        "huella": "6022f81be16487684e14e1f3014457d7a0052f2331ae6de916bf1963caf9d540"
+      },
+      {
+        "nombre": "mutantes.py",
+        "huella": "56f26151c6086b162069ce19a39c32a7c31b78e5576fef2376f69fea44aad859"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T15:03:53.634Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "a-mano",
+      "orden": "clang -std=c23 -O1 -Wall -Wextra cuentas.c calcula.c -o calcula && python3 repasa.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "14 de 14 salen bien\n",
+      "errores": ""
+    },
+    {
+      "id": "parejo",
+      "orden": "python3 busca.py parejo 1000000",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1000000 casos, y coinciden en todos\n",
+      "errores": ""
+    },
+    {
+      "id": "reparto",
+      "orden": "python3 reparto.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "de cada mil productos se desbordan 1000\nde cada mil cocientes valen 0, 1 o -1 750\nde cada mil divisores son 0, 1 o -1 0\n",
+      "errores": ""
+    },
+    {
+      "id": "bordes",
+      "orden": "python3 busca.py bordes 100000",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "no coinciden en el caso 238: -9223372036854775808 % -1\n  la especificación: 0\n  el programa:       muere con la señal 8\nel más pequeño: -9223372036854775808 % -1\n",
+      "errores": ""
+    },
+    {
+      "id": "buenas",
+      "orden": "patch -s -o buenas.c cuentas.c resto.diff && clang -std=c23 -O1 -Wall -Wextra buenas.c calcula.c -o buenas &&\n  python3 busca.py bordes 100000 ./buenas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "100000 casos, y coinciden en todos\n",
+      "errores": ""
+    },
+    {
+      "id": "suelo",
+      "orden": "patch -s -o suelo.c cuentas.c suelo.diff && clang -std=c23 -O1 -Wall -Wextra suelo.c calcula.c -o suelo &&\n  python3 busca.py bordes 10000 ./suelo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "no coinciden en el caso 3: -411192579034791 / 2\n  la especificación: -205596289517395\n  el programa:       -205596289517396\n  sigue fallando -1 / 2\nel más pequeño: -1 / 2\n",
+      "errores": ""
+    },
+    {
+      "id": "cuadra",
+      "orden": "python3 regla.py cuadra ./suelo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "100000 divisiones, y se cumple en todas\n",
+      "errores": ""
+    },
+    {
+      "id": "cuadra-con-signo",
+      "orden": "python3 regla.py cuadra-con-signo ./suelo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  sigue fallando 1 / -2\nno se cumple con 1 entre -2. Da -1 y sobran -1\n",
+      "errores": ""
+    },
+    {
+      "id": "coincide",
+      "orden": "python3 coincide.py ./suelo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "177460 cuentas, y coinciden en 177460\n",
+      "errores": ""
+    },
+    {
+      "id": "escondido",
+      "orden": "sed 's/^static cuenta suma.*{$/&\\n    if (a == 123456789) return sale(0);/' buenas.c > escondido.c\ndiff buenas.c escondido.c\nclang -std=c23 -O1 escondido.c calcula.c -o escondido && python3 busca.py bordes 100000 ./escondido",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "12a13\n>     if (a == 123456789) return sale(0);\n100000 casos, y coinciden en todos\n",
+      "errores": ""
+    },
+    {
+      "id": "mutantes",
+      "orden": "python3 mutantes.py buenas.c",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "23 mutantes. Las pruebas a mano matan 18. Las pruebas al azar matan 21.\nlínea 14: &r, a, b → &r, b, a. Vivo con las pruebas a mano y al azar\nlínea 22: &r, a, b → &r, b, a. Vivo con las pruebas a mano y al azar\nlínea 28: && → ||. Vivo con las pruebas a mano\nlínea 35: -1 → 1. Vivo con las pruebas a mano\nlínea 35: if (b == -1) return sale(0); → (nada). Vivo con las pruebas a mano\n",
+      "errores": ""
+    }
+  ]
+}

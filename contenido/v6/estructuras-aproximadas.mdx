@@ -467,7 +467,7 @@ Al clásico y al de una línea, si la clave no está, el procesador no puede adi
 
 <Salida ejemplo="estructuras-aproximadas/medir" paso="tamanos" />
 
-Si la clave está, gana la tabla con pocas claves y con muchas, y en medio andan parecidos. Si no está, casi empatan. Con un cuarto de millón de claves y con un millón, el filtro cabe en una caché en la que la tabla ya no cabe, y ahí le puede sacar unos ciclos.
+Si la clave está, gana la tabla con pocas claves y con muchas, y en medio el filtro se le acerca. Si no está se llevan mucho menos, y con un cuarto de millón de claves o con un millón puede ganar el filtro, que cabe en una caché en la que la tabla ya no cabe.
 
 Entonces, ¿para qué quiere nadie un filtro? Para lo del principio, para que quepa. 20 MB se pueden meter en un programa que se descarga la gente, y 268 ya cuesta más. Y para ponerlo delante de algo mucho más lento que la memoria. Un viaje al disco o a otra máquina son cientos de miles de ciclos, o millones, y al lado de eso cien ciclos más o menos no se notan.
 

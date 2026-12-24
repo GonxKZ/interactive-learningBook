@@ -224,9 +224,13 @@ function tipo({ mira, puestas }: Estado, declaracion: readonly Solido[]): readon
       {
         tono: -0.15,
         luz: mira === 'tipo' ? 0.6 : 0,
-        impresos: [letra('su tipo', 1.2, [-(hasta - desde) / 2 + 2.4, 0], { letra: 'interfaz' })],
       },
     ),
+    caja('rotulo-del-tipo', 'tipo', [desde + 2.55, SUELO, Z.delante], [4.6, 0.12, 1.9], 'carton', {
+      luz: mira === 'tipo' ? 0.6 : 0,
+      impresos: [letra('su tipo', 1.2, [0, 0], { letra: 'interfaz' })],
+      ...SUBE,
+    }),
     ...[0, 1].flatMap((renglon) => {
       let x = desde + 5.4;
       return DEL_TIPO.flatMap((una, i) => {

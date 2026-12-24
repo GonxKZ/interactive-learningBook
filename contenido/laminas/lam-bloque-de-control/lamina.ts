@@ -110,6 +110,14 @@ const lamina: Lamina = {
       queEs: 'Cómo se destruye, los dos contadores y la dirección de la partícula.',
       porQue: 'Guarda la dirección que hay que liberar, que puede no ser la que tiene cada puntero.',
     },
+    {
+      id: 'aparte/puntero',
+      padre: 'aparte',
+      nombre: 'Su `shared_ptr`',
+      categoria: 'implementacion',
+      queEs: 'Las mismas dos direcciones, 16 bytes.',
+      porQue: 'El tipo es el mismo, así que quien lo usa no sabe si detrás hay un sitio o dos.',
+    },
   ],
   relaciones: [
     {
@@ -144,10 +152,28 @@ const lamina: Lamina = {
       explicacion: 'Por aquí se llega a su destructor.',
     },
     {
+      tipo: 'controla',
+      desde: 'junto/tabla',
+      hacia: 'junto',
+      explicacion: 'Y por aquí, a la función que lo devuelve.',
+    },
+    {
       tipo: 'apunta',
       desde: 'aparte/bloque',
       hacia: 'aparte/objeto',
       explicacion: 'Hay que saber qué liberar.',
+    },
+    {
+      tipo: 'apunta',
+      desde: 'aparte/puntero',
+      hacia: 'aparte/objeto',
+      explicacion: 'Directo, sin pasar por el bloque.',
+    },
+    {
+      tipo: 'apunta',
+      desde: 'aparte/puntero',
+      hacia: 'aparte/bloque',
+      explicacion: 'Al principio, igual que con `make_shared`.',
     },
     {
       tipo: 'compite',

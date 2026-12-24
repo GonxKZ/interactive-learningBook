@@ -1,0 +1,388 @@
+@layer componentes {
+  .tipos {
+    max-block-size: var(--alto-de-dibujo);
+    display: grid;
+    grid-template-columns: 3.75rem 3.375rem minmax(0, 1fr) minmax(0, 1.25fr);
+    align-content: start;
+    column-gap: 0.125rem;
+    font-family: var(--letra-interfaz);
+    --alto-de-etiqueta: 1rem;
+    /* Cuánto lleva hecho el paso que se está viendo, de 0 a 1. */
+    --t: clamp(0, calc(var(--paso) - var(--llega-en) + 1), 1);
+  }
+
+  .tipos__cabecera,
+  .tipos__renglon {
+    display: grid;
+    grid-template-columns: subgrid;
+    grid-column: 1 / -1;
+    align-items: center;
+  }
+
+  .tipos__cabecera {
+    color: var(--tinta-secundaria);
+    font-size: 0.75rem;
+    line-height: 1.25rem;
+  }
+
+  .tipos__renglon {
+    grid-template-rows: 2.25rem;
+    border-block-start: var(--trazo) solid var(--linea);
+  }
+
+  .tipos__nombre {
+    display: grid;
+    line-height: 1.125rem;
+  }
+
+  .tipos__nombre > b:first-child {
+    font-size: 0.75rem;
+    font-weight: var(--peso-fuerte);
+    letter-spacing: -0.01em;
+  }
+
+  .tipos__nombre > small {
+    color: var(--tinta-secundaria);
+    font-size: 0.6875rem;
+    line-height: 1rem;
+    white-space: nowrap;
+  }
+
+  .tipos[data-llega='mirada'] .tipos__nombre > small {
+    clip-path: inset(0 calc(100% * (1 - var(--t))) 0 0);
+  }
+
+  /* — Las paradas ————————————————————————————————————————————————————————— */
+
+  .tipos__parada {
+    display: grid;
+    position: relative;
+    grid-row: 1;
+    grid-auto-rows: var(--alto-de-etiqueta);
+    align-content: center;
+    gap: 0.125rem;
+    min-inline-size: 0;
+  }
+
+  .tipos__parada[data-parada='fuente'] {
+    grid-column: 2;
+  }
+
+  .tipos__parada[data-parada='codigo'] {
+    grid-column: 3;
+  }
+
+  .tipos__parada[data-parada='pilas'] {
+    grid-column: 4;
+  }
+
+  .tipos__hoja,
+  .tipos__pila {
+    display: flex;
+    align-items: center;
+    gap: 0.1875rem;
+    min-inline-size: 0;
+  }
+
+  /* Una función es una hoja con renglones. Si solo hay una, ocupa el sitio de las dos. */
+  .tipos__hoja[data-codigo] {
+    box-sizing: border-box;
+    border: var(--trazo) solid var(--linea-firme);
+    border-radius: var(--radio);
+    background: var(--papel-elevado);
+    box-shadow: 0 1px 2px var(--sombra-leve);
+  }
+
+  .tipos__hoja[data-codigo]:nth-child(1):not(:has(+ .tipos__hoja)) {
+    grid-row: 1 / 3;
+  }
+
+  .tipos__hoja > small {
+    padding-inline-start: 0.1875rem;
+    color: var(--tinta-secundaria);
+    font: 0.6875rem / 1rem var(--letra-codigo);
+    white-space: nowrap;
+  }
+
+  .tipos__renglones {
+    flex: 1;
+    min-inline-size: 0.5rem;
+    margin-inline-end: 0.25rem;
+    align-self: stretch;
+    margin-block: 0.25rem;
+    background: repeating-linear-gradient(var(--linea-firme) 0 1px, transparent 1px 0.25rem);
+    opacity: 0.6;
+  }
+
+  /* — Las etiquetas de los tipos ————————————————————————————————————————————— */
+
+  .tipos__etiqueta {
+    box-sizing: border-box;
+    flex: none;
+    padding: 0 0.1875rem;
+    border: var(--trazo) solid var(--acento);
+    border-radius: var(--radio);
+    font: 0.6875rem / calc(var(--alto-de-etiqueta) - 2px) var(--letra-codigo);
+    white-space: nowrap;
+  }
+
+  .tipos__etiqueta[data-puesto='0'] {
+    background: var(--acento);
+    color: var(--sobre-acento);
+  }
+
+  .tipos__etiqueta[data-puesto='1'] {
+    background: var(--papel-elevado);
+    color: var(--acento);
+  }
+
+  /* Una nota cuelga, torcida, y no está pegada a nada. */
+  .tipos__etiqueta[data-nota] {
+    border-style: dashed;
+    background: none;
+    color: var(--acento);
+    rotate: -4deg;
+  }
+
+  /* — Los datos de una pila —————————————————————————————————————————————————— */
+
+  .tipos__datos {
+    display: flex;
+    flex: none;
+    block-size: 0.875rem;
+    border: var(--trazo) solid var(--linea-firme);
+    border-radius: var(--radio);
+    background: var(--papel-elevado);
+  }
+
+  .tipos__datos > i {
+    inline-size: 0.6875rem;
+    border-inline-end: var(--trazo) solid var(--linea-firme);
+    background: var(--papel-hundido);
+  }
+
+  .tipos__datos > i:last-child {
+    border-inline-end: 0;
+  }
+
+  .tipos__intruso {
+    position: relative;
+    padding-inline: 0.1875rem;
+    background: var(--tinta);
+    color: var(--papel);
+    font: 0.6875rem / 0.875rem var(--letra-codigo);
+    white-space: nowrap;
+  }
+
+  /* Es pequeña para un dedo: responde también a su alrededor. */
+  .tipos__intruso::before {
+    content: '';
+    position: absolute;
+    inset: -0.5rem 0;
+  }
+
+  /* El que no ha pasado se queda debajo del nombre del compilador que lo ha parado, tachado. */
+  .tipos__intruso[data-parado] {
+    justify-self: start;
+    border-radius: var(--radio);
+    outline: var(--trazo) solid var(--tinta);
+    outline-offset: -1px;
+    background: none;
+    color: var(--tinta);
+    line-height: 1rem;
+  }
+
+  .tipos__intruso[data-parado]::after {
+    content: '';
+    position: absolute;
+    inset: 50% -0.1875rem auto;
+    border-block-start: 1px solid var(--tinta);
+  }
+
+  .tipos[data-llega='colado'] .tipos__intruso[data-parado]::after {
+    scale: clamp(0, calc(3 * var(--t) - 2), 1) 1;
+    transform-origin: 0 50%;
+  }
+
+  /* — Lo que se mueve ————————————————————————————————————————————————————————— */
+
+  /* Cada parada sale de la anterior. */
+  .tipos[data-llega='codigo'] [data-parada='codigo'] > .tipos__hoja,
+  .tipos[data-llega='en-marcha'] [data-parada='pilas'] > .tipos__pila {
+    translate: calc(-100% * (1 - var(--t)));
+    opacity: min(1, 2 * var(--t));
+  }
+
+  /* Las que se han borrado se sueltan de la hoja y caen. */
+  .tipos__caidas {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    grid-auto-rows: var(--alto-de-etiqueta);
+    align-content: center;
+    justify-items: start;
+    gap: 0.125rem;
+    pointer-events: none;
+    opacity: clamp(0, calc(3 - 3 * var(--t)), 1);
+  }
+
+  .tipos__caidas > .tipos__etiqueta {
+    translate: calc(-60% * (1 - var(--t))) calc(2.5rem * var(--t) * var(--t));
+    rotate: calc(28deg * var(--t));
+  }
+
+  /* Cada una cae desde su sitio, aunque la otra se quede. */
+  .tipos__caidas > .tipos__etiqueta[data-puesto='1'] {
+    grid-row: 2;
+    rotate: calc(-18deg * var(--t));
+  }
+
+  /* Las del último renglón caen por detrás del borde: si no, parecería que hay más debajo. */
+  .tipos__renglon:last-child {
+    /* En los dos ejes: con uno solo, Chrome no hace caso del margen y corta el contorno de la pieza elegida. */
+    overflow: clip;
+    overflow-clip-margin: 5px;
+  }
+
+  .tipos[data-llega='colado'] .tipos__intruso {
+    translate: calc(1.5rem * (1 - min(1, 1.5 * var(--t))));
+    opacity: min(1, 2 * var(--t));
+  }
+
+  /* — Según el ancho ———————————————————————————————————————————————————————— */
+
+  /* En un teléfono estrecho, una pila que ya enseña algo no necesita más casillas. */
+  @container vista (max-width: 22rem) {
+    .tipos__datos:has(.tipos__intruso) > i {
+      display: none;
+    }
+  }
+
+  @container vista (max-width: 17rem) {
+    .tipos__datos > i + i {
+      display: none;
+    }
+
+    .tipos__renglones {
+      min-inline-size: 0;
+      margin-inline-end: 0;
+    }
+  }
+
+  @container vista (min-width: 17.01rem) {
+    .tipos {
+      grid-template-columns: 4.5rem 3.625rem minmax(0, 1fr) minmax(0, 1.25fr);
+      column-gap: var(--e1);
+    }
+
+    .tipos__nombre > b:first-child {
+      font-size: 0.875rem;
+    }
+  }
+
+  @container vista (min-width: 26rem) {
+    .tipos {
+      grid-template-columns: 6rem minmax(0, 0.8fr) minmax(0, 1fr) minmax(0, 1.25fr);
+      column-gap: var(--e4);
+      --alto-de-etiqueta: 1.25rem;
+    }
+
+    .tipos__cabecera {
+      font-size: 0.875rem;
+      line-height: 1.75rem;
+    }
+
+    .tipos__renglon {
+      grid-template-rows: 3.25rem;
+    }
+
+    .tipos__nombre {
+      line-height: 1.375rem;
+    }
+
+    .tipos__nombre > b:first-child {
+      font-size: 1rem;
+    }
+
+    .tipos__nombre > small,
+    .tipos__etiqueta,
+    .tipos__hoja > small,
+    .tipos__intruso {
+      font-size: 0.8125rem;
+    }
+
+    .tipos__etiqueta {
+      padding-inline: 0.3125rem;
+    }
+
+    .tipos__datos {
+      block-size: 1.125rem;
+    }
+
+    .tipos__datos > i {
+      inline-size: 1rem;
+    }
+
+    .tipos__intruso {
+      line-height: 1.125rem;
+    }
+  }
+
+  /* Con la letra al doble en un teléfono, cada lenguaje lleva su nombre encima. */
+  @container vista (max-width: 12rem) {
+    .tipos {
+      grid-template-columns: 3.125rem 3.125rem minmax(0, 1fr);
+    }
+
+    .tipos__etiqueta {
+      padding-inline: 0.0625rem;
+    }
+
+    .tipos__pila:has(> .tipos__etiqueta) > .tipos__datos:not(:has(.tipos__intruso)) {
+      display: none;
+    }
+
+    .tipos__cabecera > :first-child {
+      display: none;
+    }
+
+    .tipos__renglon {
+      grid-template-rows: 1.25rem 2.5rem;
+    }
+
+    .tipos__nombre {
+      display: flex;
+      grid-column: 1 / -1;
+      gap: var(--e2);
+      align-items: baseline;
+    }
+
+    .tipos__parada {
+      grid-row: 2;
+    }
+
+    .tipos__parada[data-parada='fuente'] {
+      grid-column: 1;
+    }
+
+    .tipos__parada[data-parada='codigo'] {
+      grid-column: 2;
+    }
+
+    .tipos__parada[data-parada='pilas'] {
+      grid-column: 3;
+    }
+  }
+
+  /* Y si además es de los estrechos, las tres cabeceras caben justas en su renglón. */
+  @container vista (max-width: 9rem) {
+    .tipos__cabecera {
+      font-size: 0.5625rem;
+      white-space: nowrap;
+    }
+
+    .tipos__cabecera > :last-child {
+      justify-self: end;
+    }
+  }
+}

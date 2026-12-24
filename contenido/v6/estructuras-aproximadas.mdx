@@ -1,0 +1,621 @@
+Un gestor de contraseñas quiere avisarte cuando elijas una que ya ha salido en algún robo. Tiene una lista de dieciséis millones de contraseñas robadas, y la tiene que mirar en tu ordenador, porque mandar la tuya a otro sitio para preguntar sería peor.
+
+<Predice id="lo-que-ocupa-la-lista" pregunta="¿Cuánta memoria hace falta para que no se le escape ninguna de las robadas?">
+  <Opcion>Unos 130 MB, a ocho bytes por contraseña</Opcion>
+  <Opcion>Depende de lo largas que sean</Opcion>
+  <Opcion correcta>20 MB, midan lo que midan</Opcion>
+  <Respuesta>
+  20 MB. Son diez bits por contraseña, aunque cada una tenga cien letras. A cambio, de cada cien contraseñas buenas rechaza una.
+  </Respuesta>
+</Predice>
+
+A quien le toque esa una tendrá que pensar otra, y ahí se acaba el problema. Por una molestia pequeña se ha ahorrado muchísimo sitio.
+
+Hay tratos parecidos para otras preguntas, como cuántas veces ha salido algo o cuántas cosas distintas han pasado. En todos se puede calcular antes cuánto se van a equivocar, y eso es lo que permite usarlos. Por el camino saldrán también dos estructuras que contestan siempre bien y ocupan casi lo mínimo.
+
+Los tiempos son de un portátil en modo de ahorro, a 1,4 GHz y con otros programas en marcha. A esa velocidad la memoria cuesta menos ciclos que en una máquina que vaya deprisa.
+
+## Cuando basta con un «quizá»
+
+<Desarrolla tema="pertenencia-aproximada" />
+
+Un programa que dice si algo está en una lista puede fallar de dos maneras. Si dice que está y no está, es un **falso positivo**. Si dice que no está y sí que está, un **falso negativo**. Para el gestor no son iguales. Con el primero alguien pierde medio minuto, y con el segundo se queda con una contraseña robada.
+
+Las estructuras de esta primera parte solo fallan de la primera manera. Por eso contestan «no» o «quizá». El «no» es seguro. El «quizá» quiere decir que no lo pueden descartar.
+
+Se les llama filtros porque casi siempre van delante de algo lento. Una base de datos que tiene que ir al disco a por una clave le pregunta antes al filtro. Con un «no» se ahorra el viaje, y con un «quizá» va, y si era mentira lo descubre allí, de modo que nadie llega a ver un resultado equivocado. Las bases de datos de <C id="arboles-lsm" /> llevan uno en cada archivo. Andrei Broder y Michael Mitzenmacher lo dejaron escrito como un principio: «Siempre que se use una lista o un conjunto y falte espacio, plantéate usar un filtro de Bloom si el efecto de los falsos positivos se puede mitigar» <F id="broder-mitzenmacher-2005-bloom" en="p. 2" />.
+
+El final de la frase es lo que se suele olvidar. Un filtro que decidiera por su cuenta a quién se le bloquea la tarjeta dejaría sin dinero a gente que no ha hecho nada.
+
+De las preguntas por algo que no está, la parte que recibe un «quizá» se llama <Define id="tasa-de-falsos-positivos">tasa de falsos positivos</Define>. Hay que tener cuidado con lo que se lee en ella. Supón que el del gestor tiene una tasa del 1 % y que se le hacen diez mil preguntas, de las que solo diez son contraseñas robadas.
+
+<Predice id="lo-que-vale-un-quiza" pregunta="Si a una de esas preguntas contesta «quizá», ¿qué probabilidad hay de que la contraseña sea robada?">
+  <Opcion>Un 99 %</Opcion>
+  <Opcion>La mitad</Opcion>
+  <Opcion correcta>Un 9 %</Opcion>
+  <Respuesta>
+  Un 9 %. Las diez robadas reciben un «quizá», y de las 9990 que no lo son, el 1 %, que son cien. De 110 respuestas, diez son verdad.
+  </Respuesta>
+</Predice>
+
+La tasa es del filtro, y lo que vale un «quizá» depende además de por qué se le pregunte. Si casi nada de lo que se busca está, que es cuando un filtro ahorra más, casi todos los «quizá» son mentira.
+
+## Unos cuantos bits a uno
+
+<Desarrolla tema="filtro-de-bloom" />
+
+El <Define id="filtro-de-bloom">filtro de Bloom</Define> es un array de bits, todos a cero al empezar. Para meter una clave se le pide a una <T id="funcion-hash">función hash</T> unos cuantos sitios del array, tres por ejemplo, y se ponen a uno. Para preguntar por otra se calculan los suyos y se miran. Si alguno está a cero, esa clave no se ha metido, porque al meterla se habría quedado a uno. Si están todos a uno, quizá <F id="broder-mitzenmacher-2005-bloom" en="pp. 2-3" />.
+
+<Codigo ejemplo="estructuras-aproximadas/bloom" archivo="bloom.py" region="filtro" />
+
+`sitios` calcula un solo hash y lo parte en dos números. El primer sitio es `a`, y los demás salen sumándole `b` cada vez. Con 32 bits y tres contraseñas de las que nadie debería usar:
+
+<Salida ejemplo="estructuras-aproximadas/bloom" paso="treinta-y-dos" />
+
+Debajo de cada contraseña está el filtro después de meterla. El bit 1 lo han pedido «123456» y «futbol», así que hay ocho bits a uno y no nueve. A «girasol» y a «farola» les falta alguno. A «farola50» no la ha metido nadie y tiene sus tres bits a uno. El 2 y el 7 los puso «tequiero», y el 12, «futbol».
+
+<Lamina id="lam-filtro-de-bloom" recorrido="meter-y-preguntar" />
+
+De las contraseñas no se ha guardado ni una letra. Por eso da igual lo que midan.
+
+Lo que falla se puede calcular. Llama *m* a los bits que hay, *n* a las claves que se han metido y *k* a los sitios de cada una. Un bit sigue a cero si no lo ha pedido nadie. Cada petición lo deja como estaba con probabilidad $1 - 1/m$, y ha habido *kn*, así que sigue a cero con probabilidad $(1 - 1/m)^{kn}$, que es casi $e^{-kn/m}$. Los demás están a uno. Una clave que no está recibe un «quizá» si sus *k* sitios caen todos en bits a uno <F id="broder-mitzenmacher-2005-bloom" en="pp. 3-4" />:
+
+<Ecuacion id="ec-falsos-positivos-de-bloom" />
+
+En la fórmula solo quedan los bits que tocan a cada clave y los sitios que se miran. Con mil claves o con mil millones, diez bits por clave dan la misma tasa, y por eso los filtros se piden así, en bits por clave.
+
+<Predice id="cuantos-sitios" pregunta="Con diez bits por clave, ¿cuántos sitios conviene que ponga a uno cada una?">
+  <Opcion>Uno, para no llenar el filtro</Opcion>
+  <Opcion correcta>Siete</Opcion>
+  <Opcion>Catorce, para tener más pruebas</Opcion>
+  <Respuesta>
+  Siete. Con uno solo hay muy pocas pruebas. Con catorce hay muchas, y también tantos bits a uno que cualquiera parece que está.
+
+  <Salida ejemplo="estructuras-aproximadas/bloom" paso="cuantos-sitios" />
+
+  </Respuesta>
+</Predice>
+
+Fíjate en la columna de los bits a uno. El mejor *k* es el que deja la mitad a uno y la mitad a cero, y ocurre siempre, con los bits que sean. Es 0,69 por los bits que toquen a cada clave <F id="broder-mitzenmacher-2005-bloom" en="p. 5" />. Entonces mirar un sitio de una clave que no está es como tirar una moneda, y siete caras seguidas salen una de cada 128 veces.
+
+De ahí sale también lo que cuesta fallar menos. Cada bit que se añade por clave multiplica la tasa por 0,6185 <F id="broder-mitzenmacher-2005-bloom" en="p. 5" />, y para fallar diez veces menos hacen falta casi cinco:
+
+<Salida ejemplo="estructuras-aproximadas/bloom" paso="memoria" />
+
+<Instrumento id="ins-falsos-positivos" />
+
+Hay dos cosas que un filtro de Bloom hace mal. La primera es que nunca avisa de que está lleno. Este se preparó para cien mil claves, y siempre cabe otra:
+
+<Salida ejemplo="estructuras-aproximadas/bloom" paso="pasarse" />
+
+Con el doble de lo previsto falla una de cada siete veces, y con ocho veces más dice «quizá» a casi todo. El programa que lo usa sigue funcionando, cada vez más despacio.
+
+La segunda es que no se puede borrar, porque al poner a cero los bits de una clave se rompen todas las que compartían alguno con ella:
+
+<Salida ejemplo="estructuras-aproximadas/bloom" paso="borrar" />
+
+Al borrar una se pierden otras seis, y de esas el filtro dice ahora que no están. Son falsos negativos, justo lo que no podía pasar. Si en lugar de cada bit hay un contador que sube y baja, se puede borrar, y con los cuatro bits que se le suelen dar ocupa cuatro veces más <F id="fan-2014-cuckoo-filter" en="§2.1, p. 2" />.
+
+Juntar dos, en cambio, es fácil. Si miden lo mismo y usan las mismas funciones, el «o» bit a bit de los dos es el filtro que habría salido metiendo todas las claves en uno <F id="broder-mitzenmacher-2005-bloom" en="p. 8" />.
+
+## El diccionario que no cabía
+
+<Desarrolla tema="partir-palabras-en-1970" />
+
+Burton Bloom lo publicó en 1970, y el ejemplo que puso fue partir palabras al final de un renglón. Supuso que unas pocas reglas parten bien nueve de cada diez palabras inglesas. Para la que queda hay que mirar en un diccionario por dónde se corta, y ese diccionario no cabe en la memoria y está en el disco <F id="bloom-1970-bloom-filters-ref" en="p. 423" />.
+
+El problema es saber qué palabras son de las raras. Si no se sabe, hay que ir al disco con todas, y eso es muy lento. Bloom echó la cuenta con medio millón de palabras, de las que 50 000 eran raras. Una tabla hash corriente en la que buscarlas eran dos millones de bits, y le parecían demasiados para la memoria de una máquina de entonces. Con su método, y admitiendo que una de cada dieciséis de las normales hiciera un viaje de más, bastaba con menos de 300 000 <F id="bloom-1970-bloom-filters-ref" en="p. 426" />.
+
+Al final del artículo hay una tabla con lo que se ahorra según el tamaño. Se puede repetir hoy, con medio millón de palabras inventadas a base de juntar sílabas:
+
+<Salida ejemplo="estructuras-aproximadas/guiones" paso="viajes" />
+
+Casi todas las filas coinciden con las suyas a medio punto, y la última la he añadido yo para un ejercicio. Se ve además que lo que se ahorra no pasa del 90 %, porque una de cada diez palabras es rara de verdad y con ella hay que ir siempre, por grande que sea el filtro. Doblar el filtro de 72 800 bits ahorra 22 puntos más, y pasar de 291 200 a 364 000, menos de tres. Cuando los viajes de balde ya son pocos comparados con los que no lo son, gastar más memoria no arregla nada.
+
+Los primeros correctores ortográficos de UNIX hacían lo mismo con el diccionario entero. Ahí un falso positivo era una falta que se quedaba sin marcar <F id="broder-mitzenmacher-2005-bloom" en="p. 11" />.
+
+## Todos en la misma línea
+
+<Desarrolla tema="bloom-por-bloques" />
+
+Los sitios de una clave caen por todo el array, y con un filtro grande cada uno está en una <T id="linea-de-cache">línea de caché</T> distinta. Para decir «quizá» hay que mirarlos todos, y con siete son siete líneas. Para decir «no» se para en el primer cero. Como la mitad de los bits son ceros, la mitad de las veces basta con uno, la cuarta parte con dos, y la media sale en dos líneas.
+
+Se puede hacer que todos caigan en la misma. Una parte del hash elige un bloque de 512 bits, que es lo que mide una línea, y otros 63 bits eligen siete sitios de dentro, a nueve cada uno:
+
+<Codigo ejemplo="estructuras-aproximadas/medir" archivo="filtros.hpp" region="bloques" />
+
+En lugar de un filtro grande hay muchos muy pequeños, y cada pregunta trae una línea <F id="fan-2014-cuckoo-filter" en="«Blocked Bloom filters», p. 2" />. Con las tres contraseñas de antes y bloques de ocho bits se ve lo que tiene de malo:
+
+<Salida ejemplo="estructuras-aproximadas/bloom" paso="bloques" />
+
+Dos bloques se han quedado vacíos, y en el tercero han caído dos claves. En un filtro de verdad ocurre lo mismo, porque con diez bits por clave tocan 51 a cada línea, pero a unas les caen 35 y a otras 70. Lo que gana una línea con pocas claves no compensa lo que pierde una con muchas:
+
+<Salida ejemplo="estructuras-aproximadas/bloom" paso="lineas" />
+
+Con diez bits, para volver a fallar lo de antes basta con un 3 % más de memoria. Cuanto menos se quiera fallar, más cuesta. Thomas Mueller Graf y Daniel Lemire dicen que suele ser un 30 % <F id="graf-lemire-2020-xor-filters" en="§2.1, p. 3" />.
+
+<RayosX id="rx-bloom-por-bloques" />
+
+Las dos funciones del panel hacen lo mismo. La primera se para en cuanto ve un cero, y el procesador tiene que adivinar cuándo va a ser. La segunda mira los siete siempre. Al final se ve cuál va mejor.
+
+## Guardar huellas
+
+<Desarrolla tema="filtro-de-cuco" />
+
+Hay otra manera de no guardar las claves. De cada una se saca una **huella**, unos pocos bits de su hash, y se guardan las huellas en una tabla, de forma que una clave que no está solo recibe un «quizá» si en su sitio hay una huella igual que la suya. Bloom también lo probó. Era el primer método de su artículo, y con una tabla corriente le salía peor que el de los bits <F id="bloom-1970-bloom-filters-ref" en="pp. 423 y 426" />.
+
+Lo que faltaba era una tabla que se pudiera llenar casi del todo y en la que se mirasen pocos sitios. En <C id="tablas-hash" /> salió una así, la del <T id="hashing-cuco">hashing cuco</T>. Cada clave tiene dos casillas posibles, y si no queda sitio en ninguna echa a la que está, que se va a su otra casilla. Aquí en cada casilla caben varias huellas, y se le llama cubo.
+
+Con huellas aparece un problema. Para mandar a la expulsada a su otro cubo hay que saber cuál es, y eso se calculaba con la clave, que ya no está. Bin Fan, David Andersen, Michael Kaminsky y Mitzenmacher lo resolvieron en 2014 con un o exclusivo <F id="fan-2014-cuckoo-filter" en="§3.1, p. 4" />. El segundo cubo es el primero ^ el hash de la huella. Y como hacer dos veces el mismo o exclusivo deja todo como estaba, el primero es también el segundo ^ el hash de la huella. Desde cualquiera de los dos se llega al otro sin saber de quién es:
+
+<Codigo ejemplo="estructuras-aproximadas/cuco" archivo="cuco.py" region="filtro" />
+
+<Codigo ejemplo="estructuras-aproximadas/cuco" archivo="cuco.py" region="mete" />
+
+Eso es un <Define id="filtro-de-cuco">filtro de cuco</Define>. De cuántas huellas quepan en cada cubo depende lo que se puede llenar:
+
+<Salida ejemplo="estructuras-aproximadas/cuco" paso="llenar" />
+
+Con una por cubo se atasca a la mitad. Con cuatro llega al 95 % largo, que es lo que se suele usar <F id="fan-2014-cuckoo-filter" en="§5.1, pp. 7-8" />.
+
+Para borrar se busca la huella en los dos cubos y se quita una:
+
+<Codigo ejemplo="estructuras-aproximadas/cuco" archivo="cuco.py" region="quita" />
+
+Si dos claves tienen la misma huella y los mismos cubos, da igual de cuál sea la que se quita, porque queda otra idéntica. Lo que no se puede hacer es borrar algo que no se ha metido:
+
+<Salida ejemplo="estructuras-aproximadas/cuco" paso="quitar" />
+
+Las treinta mil que estaban se borran sin estropear nada. Al borrar sesenta mil que nadie había metido, 48 tenían una huella igual que otra, y las que se han perdido son las de verdad. El filtro no puede avisar, porque para él eran la misma. Quien borra tiene que saber que la clave está <F id="fan-2014-cuckoo-filter" en="§3.3, p. 5" />.
+
+Las huellas miden *f* bits, y al preguntar se miran hasta ocho. Si cada una coincide por casualidad una vez de cada $2^f$, la tasa es como mucho $8/2^f$. Esto es lo que sale con el filtro lleno al 95 %, junto a los bits que gastaría uno de Bloom para fallar lo mismo:
+
+<Salida ejemplo="estructuras-aproximadas/cuco" paso="tasa" />
+
+Si puedes fallar un 3 % de las veces, Bloom ocupa menos. Si quieres fallar una de cada mil, ocupa menos el de cuco. Cada bit que se añade a la huella divide la tasa por dos. En Bloom hacen falta 1,44, así que a la larga pierde. Los tres bits de más que gasta cada huella por mirar en ocho sitios se pagan una sola vez.
+
+En el resumen del artículo dicen que ganan a Bloom por debajo del 3 %, y en esta tabla el cambio está entre el 0,7 % y el 0,2 %. Su cifra es la de una versión que guarda las cuatro huellas de cada cubo en orden y con eso ahorra un bit en cada una <F id="fan-2014-cuckoo-filter" en="tabla 2 y §5.2, p. 8" />. Sin ese truco, Graf y Lemire lo ponen en el 0,4 % <F id="graf-lemire-2020-xor-filters" en="§3.4, p. 7" />.
+
+Queda un límite que en Bloom no existe. La misma clave metida muchas veces ocupa siempre los mismos dos cubos, y a la novena ya no cabe:
+
+<Salida ejemplo="estructuras-aproximadas/cuco" paso="repetida" />
+
+## Tres casillas y un o exclusivo
+
+<Desarrolla tema="filtros-xor-y-binary-fuse" />
+
+La lista de contraseñas robadas se prepara una vez y se reparte, y nadie va a meter ni a borrar nada en tu ordenador. Cuando es así se puede trabajar más al construir el filtro para que salga más pequeño.
+
+En un <Define id="filtro-xor">filtro xor</Define> a cada clave le tocan tres casillas, y la huella no está en ninguna de ellas. Está en el o exclusivo de las tres <F id="graf-lemire-2020-xor-filters" en="§3, pp. 3-4" />. Preguntar es leer tres bytes, juntarlos y comparar:
+
+<Codigo ejemplo="estructuras-aproximadas/xor" archivo="xor.py" region="rellenar" />
+
+Lo difícil es rellenarlo. Cada casilla es de varias claves a la vez, y al cambiarla para que a una le salga su huella se le estropea a las demás. Hay que encontrar un orden en el que eso no ocurra.
+
+Se busca una casilla que sea de una sola clave. Esa clave se puede dejar para el final, porque pase lo que pase con las demás, esa casilla seguirá libre para que salga su huella. Así que se aparta y se borra de sus tres casillas, y al hacerlo quizá alguna otra casilla se quede con una sola clave. Se sigue hasta que no quede ninguna:
+
+<Codigo ejemplo="estructuras-aproximadas/xor" archivo="xor.py" region="pelar" />
+
+Después se rellena al revés, empezando por la última que se apartó. Con seis contraseñas y doce casillas:
+
+<Salida ejemplo="estructuras-aproximadas/xor" paso="seis" />
+
+La primera que se rellena es «secreto», en la 4. Las otras dos suyas están a cero, y pone `f4`. Luego va «123456», en la 11. Su huella es `4c` y en la 4 ya hay `f4`, así que escribe `4c ^ f4`, que es `b8`. Y así hasta «hola», en la 10. Cada casilla se escribe una vez, y cuando se escribe, ninguna de las claves ya arregladas la usa.
+
+Puede que en algún momento no haya ninguna casilla con una sola clave y queden claves sin apartar. Entonces se cambia la función hash y se empieza otra vez. Cuántas casillas hacen falta para que eso no pase se puede probar.
+
+<Predice id="una-centesima-mas" pregunta="Con un millón de claves y 1,22 casillas por clave, de diez intentos de construir un filtro xor no sale ninguno. ¿Y con 1,23?">
+  <Opcion>Tampoco sale ninguno</Opcion>
+  <Opcion>Sale alguno</Opcion>
+  <Opcion correcta>Salen los diez</Opcion>
+  <Respuesta>
+  Los diez, por una centésima. Hay un punto en el que se pasa de no poder nunca a poder siempre, y cuantas más claves hay, más brusco es.
+
+  <Salida ejemplo="estructuras-aproximadas/pelar" paso="pelar" />
+
+  </Respuesta>
+</Predice>
+
+Con ocho bits de huella son 9,84 bits por clave y falla una de cada 256 veces, un 0,39 %. Bloom, con los mismos, falla más del doble.
+
+La última columna es la del **binary fuse**, de 2022 y de los mismos dos autores. Lo único que cambia es dónde están las tres casillas. En el xor hay una en cada tercio de la tabla. Aquí la tabla se corta en cientos de segmentos, y las tres van en tres seguidos, que pueden empezar en cualquiera <F id="graf-lemire-2022-binary-fuse" en="§3, pp. 4-5" />:
+
+<Codigo ejemplo="estructuras-aproximadas/pelar" archivo="pelar.cpp" region="sitios" />
+
+Ese cambio tan pequeño baja el límite de 1,23 a menos de 1,14 casillas por clave. Los autores dan 1,125 para conjuntos grandes <F id="graf-lemire-2022-binary-fuse" en="§3, p. 5" />. En el primer segmento solo caen claves que empiezan ahí, la tercera parte que en uno del centro, y en el último, igual. En los dos extremos quedan muchas casillas con una sola clave. Al apartarlas se descarga el segmento de al lado, y el hueco va entrando desde las puntas hasta el medio.
+
+Hay además otra ventaja, que las tres casillas están cerca. Al construirlo se trabaja en un trozo de la tabla cada vez, que cabe en la caché, y por eso puede tardar menos de la mitad que el xor <F id="graf-lemire-2022-binary-fuse" en="p. 1 y §3, pp. 5-6" />. Con cuatro casillas en lugar de tres se baja a 1,075.
+
+A cambio de todo eso, hay que tener las claves juntas al construirlo. Si mañana aparece una contraseña robada más, se hace otro filtro.
+
+## Lo menos que se puede gastar
+
+<Desarrolla tema="cota-inferior-de-un-filtro" />
+
+Para fallar una de cada mil veces, un filtro de Bloom gasta 14,4 bits por clave, y un binary fuse, 11,2. ¿Hasta dónde se puede bajar?
+
+Piensa en un filtro como en una tira de bits, sin preguntar cómo está hecho. Cada tira posible contesta «quizá» a unas claves y «no» a las demás. Si falla con una tasa ε, dice «quizá» a una parte ε de todas las claves que existen, además de a las suyas.
+
+¿Para cuántos conjuntos distintos puede servir la misma tira? Solo para los que tengan todas sus claves entre las que reciben un «quizá», porque el «no» tiene que ser seguro. Si se eligen al azar *n* claves, la primera está ahí con probabilidad ε, la segunda también, y las *n* a la vez, con probabilidad $ε^n$. O sea que cada tira sirve para una parte $ε^n$ de los conjuntos, y para que haya alguna para cada uno hacen falta por lo menos $1/ε^n$ tiras distintas. Con $b$ bits hay $2^b$. Los bits que se necesitan son entonces $n \log_2(1/ε)$, y por cada clave, $\log_2(1/ε)$ <F id="broder-mitzenmacher-2005-bloom" en="pp. 6-7" />.
+
+<Ecuacion id="ec-bits-por-clave" />
+
+El argumento no habla de hashes ni de tablas, y vale para cualquier filtro que se invente. Para fallar el 1 % de las veces son 6,64 bits, y con Bloom, 9,57, un 44 % más. El xor gasta un 23 % más que la cota y el binary fuse, un 13 % <F id="graf-lemire-2022-binary-fuse" en="p. 1" />.
+
+La cota se puede alcanzar si el conjunto no cambia. Con un <T id="hashing-perfecto">hashing perfecto</T>, que da a cada clave una casilla para ella sola, basta con guardar ahí su huella <F id="broder-mitzenmacher-2005-bloom" en="p. 7" />. Lo que hay que contar entonces es lo que ocupa la función, que tiene que estar en algún sitio.
+
+## Un conjunto de números, a trozos
+
+<Desarrolla tema="mapas-de-bits-roaring" />
+
+Cuando lo que hay que guardar son números, se puede acertar siempre y ocupar poco. Basta con un mapa de bits, que tiene un bit por cada número posible, a uno si está en el conjunto. Para saber si está el 300 se mira el bit 300, y no hay hash ni choques. Lo malo es que ocupa lo que diga el número más alto, y con números de 32 bits puede llegar a medio gigabyte aunque dentro solo haya dos.
+
+Lo contrario es una lista en orden, que gasta cuatro bytes en cada número que hay. Con pocos sale mejor, y con muchos, mucho peor.
+
+Un <Define id="roaring-bitmap">mapa de bits Roaring</Define> no elige una de las dos cosas para todo el conjunto. Lo parte en trozos de 65 536 números, los que comparten los 16 bits altos, y elige en cada uno <F id="chambi-lemire-2016-roaring" en="§2, p. 2" />. Dentro del trozo basta con guardar los 16 bits de abajo, así que en una lista cada número ocupa dos bytes.
+
+<Predice id="lista-o-mapa" pregunta="¿Cuántos de los 65 536 números de un trozo tiene que haber para que el mapa ocupe menos que la lista?">
+  <Opcion>Más de la mitad</Opcion>
+  <Opcion>Más de uno de cada cuatro</Opcion>
+  <Opcion correcta>Más de uno de cada dieciséis</Opcion>
+  <Respuesta>
+  Más de uno de cada dieciséis, que son 4096. En la lista, cada número que está gasta 16 bits. En el mapa, cada número gasta uno, esté o no.
+
+  <Salida ejemplo="estructuras-aproximadas/roaring" paso="umbral" />
+
+  </Respuesta>
+</Predice>
+
+<Codigo ejemplo="estructuras-aproximadas/roaring" archivo="roaring.py" region="trozo" />
+
+Con esa regla ningún trozo pasa de 8192 bytes, y cada número cuesta como mucho 16 bits más lo que ocupe apuntar los trozos. Este es el ejemplo del artículo, con los mil primeros múltiplos de 62, cien números seguidos y todos los pares de un trozo <F id="chambi-lemire-2016-roaring" en="figura 1, p. 3" />:
+
+<Salida ejemplo="estructuras-aproximadas/roaring" paso="dibujo" />
+
+Al añadir el cuatro mil millones, el mapa de siempre crece hasta 500 MB, y este, dos bytes.
+
+<Hito id="ms-2008-sparse-sets-and-compact-filters">Después</Hito> se le añadió una tercera clase de trozo, para las rachas de números seguidos, en la que se guarda dónde empieza cada una y cuánto dura. Lo usan Elasticsearch, que es el buscador de Wikipedia, y sistemas de datos como Spark, Hive o Druid <F id="lemire-2018-roaring-impl" en="§1, p. 2" />.
+
+## Cruzar y juntar
+
+<Desarrolla tema="operaciones-entre-conjuntos" />
+
+Un buscador que recibe «gato negro» tiene el conjunto de los documentos que dicen «gato» y el de los que dicen «negro», y quiere los que están en los dos. Con dos Roaring se va trozo a trozo. Los que tienen los mismos 16 bits altos se cruzan entre ellos, y los que solo están en uno se saltan sin abrirlos.
+
+<Codigo ejemplo="estructuras-aproximadas/roaring" archivo="roaring.py" region="cruzar" />
+
+Entre dos mapas es un «y» de 1024 palabras. Entre una lista y lo que sea se pregunta por cada número de la lista. En el artículo, si las dos son listas y miden parecido, se recorren a la vez, como al mezclar en <C id="ordenar" /> <F id="chambi-lemire-2016-roaring" en="§4, p. 5" />.
+
+Falta decidir de qué clase es el resultado, porque de dos mapas pueden salir muy pocos números. Hay que contarlos, y eso es sumar los unos de cada palabra. `popcount` lo hace en una instrucción, y los procesadores que la tienen pueden dar una por ciclo <F id="chambi-lemire-2016-roaring" en="§4, p. 5" />. Si salen 4096 o menos se pasan a una lista, sacando los unos de cada palabra uno a uno:
+
+<Codigo ejemplo="estructuras-aproximadas/roaring" archivo="roaring.py" region="sueltos" />
+
+Juntar es igual, con un «o» en lugar del «y». Contra los conjuntos de Python, las tres combinaciones dan lo mismo:
+
+<Salida ejemplo="estructuras-aproximadas/roaring" paso="comprobar" />
+
+Vamos a cruzar dos parejas de conjuntos con números del 0 al 16 millones. Los de la primera tienen uno de cada 15, y los de la segunda, uno de cada 17.
+
+<Predice id="quien-se-cruza-antes" pregunta="¿Qué pareja tarda menos en cruzarse?">
+  <Opcion>La segunda, que tiene menos números</Opcion>
+  <Opcion>Tardan casi igual</Opcion>
+  <Opcion correcta>La primera, muchas veces menos</Opcion>
+  <Respuesta>
+  La primera, unas treinta veces menos por número. Con uno de cada 15 hay unos 4370 en cada trozo, y son mapas. Con uno de cada 17 hay unos 3860, y son listas.
+
+  <Salida ejemplo="estructuras-aproximadas/cruzar" paso="cruzar" />
+
+  Los ciclos son por cada número de los dos conjuntos.
+  </Respuesta>
+</Predice>
+
+En una palabra del mapa van 64 números de golpe, y en la lista van de uno en uno. El tope de 4096 está puesto para ocupar lo mínimo, y justo por debajo de él se va despacio. En la biblioteca de verdad las listas se cruzan con instrucciones que comparan ocho números contra otros ocho a la vez, y la diferencia es menor <F id="lemire-2018-roaring-impl" en="§4.2, p. 12" />.
+
+## Cuántas veces ha salido
+
+<Desarrolla tema="count-min-sketch" />
+
+Pasemos a los datos que no se guardan. Por un servidor pasan las visitas de una en una, y se quiere saber cuántas ha tenido cada página. Con un contador por página harían falta tantos como páginas, y cuando lo que se cuenta son direcciones o frases de búsqueda puede haber tantas distintas que no hay memoria para apuntarlas.
+
+<Define id="count-min-sketch">Count-Min</Define> es una tabla de contadores con unas cuantas filas, y cada fila tiene su función hash. Al llegar una visita se suma uno al contador que le toca en cada fila. Muchas páginas comparten contador, así que ninguno es de fiar. Para saber cuántas visitas tiene una se miran los suyos y se coge el menor <F id="cormode-muthukrishnan-2005-cms" en="§3 y §4.1, pp. 5-6" />.
+
+<Codigo ejemplo="estructuras-aproximadas/cuentas" archivo="cuentas.py" region="cuentas" />
+
+Nunca dice de menos. En cada uno de sus contadores se han sumado todas sus visitas, y además las de otras. El menor de varios números que son todos iguales o mayores que la cuenta buena también lo es.
+
+<Salida ejemplo="estructuras-aproximadas/cuentas" paso="ver" />
+
+La página más visitada tiene 26 163 visitas, y dice 26 190. La última tiene una, y dice 32. El error es parecido en todas, unas decenas de visitas, y para las muy vistas no es nada y para las poco vistas es todo. Un Count-Min sirve para encontrar lo que sale mucho.
+
+<Predice id="una-fila-o-cinco" pregunta="Con diez mil contadores, ¿es mejor una fila de 10 000 o cinco filas de 2000?">
+  <Opcion>Una fila larga, porque choca menos</Opcion>
+  <Opcion>Da igual, son los mismos contadores</Opcion>
+  <Opcion correcta>Cinco filas cortas</Opcion>
+  <Respuesta>
+  Cinco cortas. Con una sola, alguna página con una visita comparte contador con la más vista, y le salen más de veintiséis mil. Con cinco tendría que ocurrirle en todas a la vez.
+
+  <Salida ejemplo="estructuras-aproximadas/cuentas" paso="garantia" />
+
+  </Respuesta>
+</Predice>
+
+Lo que se puede prometer también se demuestra. Si han pasado *N* visitas y la fila tiene *w* contadores, en el de una página caen de media *N*/*w* visitas de otras. Que una cantidad que no puede ser negativa sea más de *e* veces mayor que su media ocurre menos de una vez de cada *e*, que es 2,72. Eso con una fila. Para que se pase el menor de *d* contadores tienen que pasarse los *d*, y la probabilidad es menor que $1/e^d$ <F id="cormode-muthukrishnan-2005-cms" en="teorema 1, p. 7" />.
+
+Dándole la vuelta salen las medidas de la tabla. La anchura decide cuánto se puede pasar, en partes del total, y las filas, cada cuánto se puede pasar de ahí <F id="cormode-muthukrishnan-2005-cms" en="§3, p. 6" />:
+
+<Salida ejemplo="estructuras-aproximadas/cuentas" paso="elegir" />
+
+El número de páginas distintas no aparece por ningún lado. Con 13 595 contadores se puede contar cualquier cosa que pase por ahí, y la probabilidad de que una respuesta se pase en más de una milésima del total es, como mucho, de una entre cien.
+
+En la salida de antes, con una fila de 2000 se pasaban del tope un 4 % de las páginas, y lo prometido era menos de un 36,8 %. La promesa vale para las peores visitas que se puedan inventar, y las de verdad suelen ser más amables.
+
+## Cuántos distintos han pasado
+
+<Desarrolla tema="hyperloglog" />
+
+Otra pregunta que parece pedir mucha memoria es cuántos visitantes distintos ha habido. Para no contar dos veces al mismo hay que acordarse de todos.
+
+Piensa en alguien que tira una moneda hasta que sale cara y te dice cuántas cruces seguidas han salido. Si te dice que una, ha jugado poco. Si te dice que veinte, ha tenido que intentarlo cerca de un millón de veces. Con un hash se hace lo mismo sin monedas. Los bits de un hash son como cruces y caras, y un hash que empieza con veinte ceros sale una de cada millón de veces. Basta con recordar el mayor número de ceros que se ha visto, y si el mismo visitante vuelve no cambia nada, porque su hash es el mismo que la otra vez <F id="flajolet-2007-hyperloglog" en="p. 2" />.
+
+Con un solo número la estimación baila muchísimo, porque basta con un golpe de suerte. <Define id="hyperloglog">HyperLogLog</Define> usa los primeros bits del hash para repartir a los visitantes entre unos miles de registros, y en cada uno apunta el máximo de los suyos:
+
+<Codigo ejemplo="estructuras-aproximadas/distintos" archivo="distintos.cpp" region="registros" />
+
+Después hay que hacer una media. Si se hiciera la corriente, un registro con una racha de suerte la dispararía. Philippe Flajolet, Éric Fusy, Olivier Gandouet y Frédéric Meunier usan la media armónica, que hace poco caso de los valores muy altos, y la multiplican por una constante para quitar lo que se desvía siempre hacia el mismo lado <F id="flajolet-2007-hyperloglog" en="§1, pp. 3-4" />:
+
+<Codigo ejemplo="estructuras-aproximadas/distintos" archivo="distintos.cpp" region="estima" />
+
+<Salida ejemplo="estructuras-aproximadas/distintos" paso="crecer" />
+
+Con pocos visitantes la fórmula no vale. A cero le da 92, porque hasta un registro vacío suma algo. Mientras queden registros vacíos se cuentan esos. Si de 128 siguen vacíos 53 es que han pasado unos 113, y ya es una estimación mejor <F id="flajolet-2007-hyperloglog" en="§4, pp. 14-15" />.
+
+Un millón de visitantes contados en 128 registros, con un error del 6 %. ¿Ha sido suerte? Aquí están mil cuentas distintas con cada tamaño, y a la derecha, en cuántas de cada cien el error no pasa de una, de dos y de tres veces el típico:
+
+<Salida ejemplo="estructuras-aproximadas/distintos" paso="muchas" />
+
+<Ecuacion id="ec-error-de-hyperloglog" />
+
+Un registro solo tiene que guardar cuántos ceros, y con cinco bits llega hasta 31. Con kilobyte y medio, dicen los autores, se cuentan más de mil millones de cosas distintas con un error típico del 2 % <F id="flajolet-2007-hyperloglog" en="p. 1" />. Si se quiere la mitad de error hacen falta cuatro veces más registros.
+
+<Instrumento id="ins-hyperloglog" />
+
+Dos se pueden juntar. En cada registro se deja el mayor de los dos, y queda exactamente el que habría salido viendo pasar a todos. Así se cuenta en muchas máquinas a la vez, o se guarda uno por día y se saca el del mes.
+
+<Predice id="los-dos-dias" pregunta="El lunes vino un millón de personas y el martes otro, y 50 000 vinieron los dos días. Si se suman las estimaciones de cada día y se resta la de los dos juntos, ¿qué sale con 2048 registros?">
+  <Opcion>Entre 49 000 y 51 000</Opcion>
+  <Opcion>Entre 40 000 y 60 000</Opcion>
+  <Opcion correcta>Un número negativo</Opcion>
+  <Respuesta>
+  Un número negativo, casi veintiséis mil menos que cero.
+
+  <Salida ejemplo="estructuras-aproximadas/distintos" paso="unir" />
+
+  </Respuesta>
+</Predice>
+
+Cada estimación se aparta un 2 %, y el 2 % de dos millones son 40 000. Al restar, los números grandes se van y los errores se quedan. Es lo mismo que pasaba con los decimales en <C id="error-numerico" />. Sirve para saber cuántos vienen en total, y no para saber cuántos repiten, salvo que repitan muchísimos.
+
+## Contar los unos de delante
+
+<Desarrolla tema="rango-y-seleccion" />
+
+Vuelve a la tabla del filtro xor. De sus casillas, casi una de cada cinco se queda sin usar y vale cero. Se podrían quitar y guardar solo las demás, seguidas. Haría falta un bit por casilla que dijera cuáles se han quitado, y con ocho bits de huella se bajaría de 9,84 a 9,23 bits por clave <F id="graf-lemire-2020-xor-filters" en="§3.3, p. 7" />.
+
+Para leer la casilla 70 000 se mira su bit. Si está a cero, vale cero. Si está a uno, hay que saber en qué puesto ha quedado, y son tantos como unos haya delante de ella. Esa cuenta es el **rango**. La pregunta contraria, dónde está el uno que tiene tantos delante, es la **selección**, y las dos juntas se llaman <Define id="rango-y-seleccion">rango y selección</Define>.
+
+Contar desde el principio cada vez no vale. Si se apunta cada poco cuántos unos van, solo hay que contar desde el último apunte. Aquí hay dos clases de apuntes. Los grandes van cada 4096 bits y cuentan desde el principio. Los pequeños van cada 512, cuentan desde el grande que tienen detrás, y como nunca pasan de 4096 caben en 16 bits:
+
+<Codigo ejemplo="estructuras-aproximadas/rango" archivo="bits.hpp" region="vector" />
+
+El rango suma un apunte grande, uno pequeño y como mucho ocho `popcount`, mida lo que mida el vector:
+
+<Codigo ejemplo="estructuras-aproximadas/rango" archivo="bits.hpp" region="rango" />
+
+Lo que se añade son 64 bits de cada 4096 y 16 de cada 512, un 4,7 %. Con apuntes más juntos se cuenta menos y se ocupa más, y cada biblioteca elige lo suyo. Rank9, uno muy conocido, gasta un 25 %, y otro que se llama Poppy, un 3 % <F id="graf-lemire-2020-xor-filters" en="§3.3, p. 7" />.
+
+La selección va al revés, buscando entre los apuntes. Para no empezar desde el primero se guarda una pista cada 4096 unos, que dice en qué bloque grande está ese. Se mira entre dos pistas, después entre los ocho bloques pequeños, y después entre ocho palabras:
+
+<Codigo ejemplo="estructuras-aproximadas/rango" archivo="bits.hpp" region="seleccion" />
+
+Al final queda una palabra de 64 bits y hay que encontrar su uno número *k*. `pdep` coge los bits de un número y los va soltando, por orden, en los sitios donde otro tiene unos. Si el primero tiene solo el bit *k*, ese bit acaba encima del uno que se busca.
+
+<Salida ejemplo="estructuras-aproximadas/rango" paso="comprobar" />
+
+Las pistas van según los unos, y por eso con muchos unos ocupan algo más. A cambio, cuando hay pocos, entre una y otra puede haber muchos bloques que mirar.
+
+<Salida ejemplo="estructuras-aproximadas/rango" paso="medir" />
+
+El vector crece 32 768 veces y el rango tarda solo entre tres y cinco veces más. Las cuentas que se hacen son las mismas. Lo que tarda más es traer los apuntes y los bits, que con los vectores grandes ya no están en la caché.
+
+Con estas dos operaciones, Guy Jacobson enseñó en 1989 a guardar un árbol sin punteros, con dos bits por nodo y poco más, y a bajar por él igual de bien <F id="jacobson-1989-succinct-ref" en="resumen y §§2-3, pp. 549-551" />. Una estructura que ocupa casi el mínimo y a la que se le puede preguntar sin descomprimirla se llama <Define id="estructura-sucinta">estructura sucinta</Define>. El índice FM de <C id="indices-de-texto" /> es una, y el rango de sus letras se cuenta igual que aquí.
+
+## Con el cronómetro delante
+
+<Desarrolla tema="aproximado-en-el-silicio" />
+
+Volvemos a los dieciséis millones de contraseñas. Para medir, cada una es un número de 64 bits. La tabla exacta los guarda enteros y tiene la mitad de los huecos libres, así que son 268 MB en total. El filtro de Bloom son 20.
+
+<Predice id="quien-contesta-antes" pregunta="¿Cuál de los dos contesta antes?">
+  <Opcion>El filtro, que ocupa trece veces menos</Opcion>
+  <Opcion>Tardan lo mismo</Opcion>
+  <Opcion correcta>La tabla</Opcion>
+  <Respuesta>
+  La tabla, y cuando la clave está, con mucha diferencia.
+
+  <Salida ejemplo="estructuras-aproximadas/medir" paso="muchas" />
+
+  </Respuesta>
+</Predice>
+
+La columna de las líneas lo explica. Ninguno de los dos cabe en la caché de tercer nivel, que son 16 MB, y entonces lo que cuenta es cuántas veces hay que ir a la memoria. La tabla lee poco más de una línea y el filtro clásico dos, o siete si la clave está. Las siete se piden casi a la vez y no cuestan siete veces más, pero cuestan.
+
+El que mete todo en una línea se pone a la altura de la tabla cuando la clave no está. El de cuco y el xor leen dos y tres líneas y van igual o mejor, porque no tienen ningún salto que adivinar. Con quince mil claves, cuando todo cabe en la caché, los saltos son casi lo único que se nota:
+
+<Salida ejemplo="estructuras-aproximadas/medir" paso="pocas" />
+
+Al clásico y al de una línea, si la clave no está, el procesador no puede adivinarles en qué vuelta van a parar. Mirar los siete siempre es más trabajo y sale un tercio más barato. Con dieciséis millones ya no compensa, y el que se para antes vuelve a ganar.
+
+<Salida ejemplo="estructuras-aproximadas/medir" paso="tamanos" />
+
+Si la clave está, gana la tabla en todos los tamaños. Si no está andan parecidos, y el filtro le saca unos pocos ciclos con un cuarto de millón de claves y con un millón, que es cuando él cabe en una caché en la que ella ya no cabe.
+
+Entonces, ¿para qué quiere nadie un filtro? Para lo del principio, para que quepa. 20 MB se pueden meter en un programa que se descarga la gente, y 268 ya cuesta más. Y para ponerlo delante de algo mucho más lento que la memoria. Un viaje al disco o a otra máquina son cientos de miles de ciclos, o millones, y al lado de eso da igual que el filtro tarde ochenta o cien.
+
+## Qué poner
+
+<Desarrolla tema="elegir-una-estructura-aproximada" />
+
+Lo primero es saber si la exacta cabe. Si cabe, no hay nada que pensar, porque es más sencilla, no falla y no tarda más. Si no cabe, hay que mirar qué se pregunta y qué pasa cuando la respuesta está mal.
+
+<Comparativa titulo="Qué contesta cada una y en qué se equivoca">
+
+| | Contesta | Cómo falla | Lo que ocupa | Si cambia el conjunto |
+| --- | --- | --- | --- | --- |
+| <T id="filtro-de-bloom">Filtro de Bloom</T> | ¿Está? | Dice «quizá» sin que esté | 1,44 veces la cota | Se añade, y no se borra <F id="fan-2014-cuckoo-filter" en="tabla 1, p. 2" /> |
+| <T id="filtro-de-cuco">Filtro de cuco</T> | ¿Está? | Igual | La cota y tres bits más, entre 0,95 <F id="fan-2014-cuckoo-filter" en="tabla 2, p. 8" /> | Se añade y se borra |
+| <T id="filtro-xor">Xor y binary fuse</T> | ¿Está? | Igual | 1,23 y 1,125 veces la cota <F id="graf-lemire-2022-binary-fuse" en="figura 1, p. 6" /> | Se hace otro |
+| <T id="roaring-bitmap">Roaring</T> | ¿Está, y cuáles hay en los dos? | No falla | Hasta 16 bits por número <F id="chambi-lemire-2016-roaring" en="§2, pp. 2-3" /> | Se añade y se borra |
+| <T id="count-min-sketch">Count-Min</T> | ¿Cuántas veces? | De más | Según lo que se admita pasarse, no según cuántas cosas haya | Se suma, y se resta lo que se sumó |
+| <T id="hyperloglog">HyperLogLog</T> | ¿Cuántos distintos? | De más o de menos | Un kilobyte para un 2 % <F id="flajolet-2007-hyperloglog" en="p. 1" /> | Se añade, y no se quita |
+
+</Comparativa>
+
+Ninguna de las que fallan guarda lo que se le ha metido. No pueden listarlo ni decir en qué se han equivocado. Si hace falta comprobarlo, los datos tienen que estar en otro sitio, aunque sea lento.
+
+Y todas dependen del hash. Las cuentas de este capítulo suponen que reparte como si fuera al azar. Si alguien puede elegir las claves sabiendo cuál es, puede juntar todas las que quiera en los mismos bits, igual que con las tablas de <C id="tablas-hash" />.
+
+## Ejercicios
+
+<Ejercicio id="la-errata-de-1970" titulo="El número que no encaja" tipo="lapiz">
+
+En la tabla del artículo de Bloom, para que una de cada dos palabras normales haga un viaje de balde bastan 72 800 bits. Con una de cada cuatro son 145 600. Con una de cada ocho, 218 400. Con una de cada 16, 291 200, y con una de cada 32, 364 000. Para una de cada 64 pone 509 800, y dice que se ahorra un 88,5 % de los viajes.
+
+1. ¿De dónde salen los cinco primeros números, si hay 50 000 palabras raras?
+2. ¿Qué tendría que poner en el sexto? ¿Cuál de las dos cosas de esa fila está mal, los bits o el ahorro?
+
+<Pista>
+
+Divide 72 800 entre 50 000. Después compara con la fórmula de los bits por clave, con lo que gasta un filtro de Bloom.
+
+</Pista>
+
+<Solucion>
+
+1. Cada vez que se falla la mitad se añaden 72 800 bits, que son 1,456 por palabra rara. Es el 1,44 de la fórmula con otro redondeo. En el texto llega a escribir 1,47.
+2. Seis veces 72 800 son 436 800. El ahorro está bien. Con una de cada 64 hacen un viaje las 50 000 raras y 7031 de las otras, y se ahorra el 88,6 %. Lo que está mal son los bits. 509 600 es lo que harían falta para una de cada 128.
+
+La salida de este capítulo tiene al final la fila con 436 800, y ahorra lo que decía Bloom. Con 509 800 ahorra más, un 89,3 %.
+
+El error más corriente es dar por buena la tabla y buscarle una explicación al salto.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="cincuenta-millones" titulo="Cincuenta millones de direcciones" tipo="lapiz">
+
+Un navegador lleva una lista de 50 millones de direcciones peligrosas. Cada «quizá» lo comprueba preguntando a un servidor. Quiere que de las páginas buenas no pregunte por más de una de cada mil.
+
+1. ¿Cuántos megabytes son con un filtro de Bloom? ¿Y con un binary fuse?
+2. El binary fuse se puede hacer con huellas de 8, 9, 10 bits o los que sean. ¿Cuántos necesita?
+3. La lista cambia cada hora, y se añaden y se quitan unas pocas. ¿Cambia algo de lo que has contestado?
+
+<Pista>
+
+Hay que partir por la mitad diez veces para llegar a una de cada mil, casi justas. Multiplica por lo que gasta cada uno.
+
+</Pista>
+
+<Solucion>
+
+1. Con Bloom, 1,44 × 9,97 son 14,35 bits por dirección, y con 50 millones, 90 MB. Con el binary fuse, 1,125 × 9,97 son 11,2 bits, 70 MB.
+2. Diez bits, que fallan una vez de cada 1024. Con nueve fallaría una de cada 512. Con diez son 11,25 bits por dirección.
+3. Al binary fuse no se le puede añadir nada, así que habría que mandar los 70 MB cada hora. Con uno de cuco se mandan solo las que cambian. Con huellas de 13 bits falla como mucho 8 de cada 8192, y ocupa unos 13,7 bits por dirección, 86 MB. Otra manera es dejar el binary fuse quieto durante un mes y llevar aparte, en una tabla corriente, lo que ha cambiado desde entonces.
+
+El fallo habitual es calcular el mejor filtro y no mirar cuánto se mueve la lista.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="ocho-bits-por-clave" titulo="Con ocho bits por clave" tipo="instrumento">
+
+Pon el instrumento en ocho bits por clave. Antes de moverlo, calcula cuántos sitios convienen y qué tasa saldrá. Después busca el mejor probando, y mira cuánto empeora con uno más y con uno menos.
+
+<Instrumento id="ins-falsos-positivos" />
+
+<Pista>
+
+El mejor *k* es 0,69 por los bits por clave, y tiene que ser un número entero.
+
+</Pista>
+
+<Solucion>
+
+Sale 5,5, así que hay que probar con cinco y con seis. La fórmula da 2,17 % con cinco y 2,16 % con seis. Con cuatro es 2,40 % y con siete, 2,29 %.
+
+Son casi iguales. Cerca del mejor se puede poner un sitio menos sin que se note en la tasa, y se ahorra una lectura cada vez que la clave está. Muchos programas eligen por eso el pequeño.
+
+Lo que se suele hacer mal es dejar el *k* quieto al cambiar la memoria. Con diez bits y cinco sitios se falla más de lo que se podría.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="subir-lo-justo" titulo="Subir lo justo" tipo="codigo">
+
+Cuando llega una visita, Count-Min suma uno en todas las filas, también en las que ya se han pasado. Escribe una versión que suba cada contador solo lo necesario para que la respuesta siga sin quedarse corta. Comprueba con muchas listas al azar que nunca dice de menos, y mide cuánto se pasa de media comparada con la otra.
+
+¿Qué se pierde?
+
+<Pista>
+
+Después de la visita, la cuenta de esa página tiene que ser una más de lo que decía el resumen. ¿Hay que tocar un contador que ya está por encima de eso?
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="estructuras-aproximadas/cuentas" archivo="justo.py" region="justo" />
+
+La prueba usa tablas diminutas, de hasta ocho contadores por fila, para que haya choques en todas:
+
+<Codigo ejemplo="estructuras-aproximadas/cuentas" archivo="justo.py" region="propiedades" />
+
+<Salida ejemplo="estructuras-aproximadas/cuentas" paso="justo" />
+
+El error medio se queda en la mitad con la misma memoria. Lo que se pierde es poder juntar y poder restar. En la versión corriente, sumando casilla a casilla las tablas de dos servidores sale la de las visitas de los dos, y aquí ya no, porque lo que se apuntó en cada casilla depende de lo que había antes en las demás.
+
+El error típico al escribirla es subir solo el contador menor. Si hay dos empatados, hay que subir los dos.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="visitantes-por-pagina" titulo="Visitantes por página y por mes" tipo="diseno">
+
+Una web con un millón de páginas quiere saber cuántas personas distintas han visto cada una, por día y por mes. La mayoría de las páginas tiene menos de cien visitas al día y unas pocas, millones. Con un 2 % de error basta. Decide qué se guarda, cuánto ocupa y cómo se saca el mes a partir de los días. ¿Podrías contestar también cuántos de los de enero volvieron en febrero?
+
+<Pista>
+
+Calcula lo que ocupa un HyperLogLog por página y por día, y compáralo con lo que ocuparía una lista de cien visitantes.
+
+</Pista>
+
+<Solucion>
+
+Con 2048 registros de un byte son 2 KB por página, y con un millón de páginas, 2 GB al día. Cien visitantes de ocho bytes son 800 bytes y no fallan, así que en casi todas las páginas sale mejor la lista. Se empieza con la lista, y cuando pasa de 256 visitantes, que son 2 KB, se convierte en HyperLogLog. Se puede hacer porque basta con meterlos uno a uno.
+
+El mes es quedarse con el mayor de los treinta en cada registro. No se pueden sumar los treinta números, porque quien viene todos los días contaría treinta veces. Hay que guardar los registros de cada día, no solo la cuenta.
+
+Los que volvieron salen de sumar enero y febrero y restar los dos juntos, y con millones de visitantes el error de la resta puede ser mayor que la respuesta. Si hace falta de verdad, se guarda una muestra. Por ejemplo, los visitantes cuyo hash acaba en siete ceros, que son uno de cada 128, enteros y en una lista. Son los mismos en enero y en febrero, así que las listas se pueden cruzar, y lo que salga se multiplica por 128.
+
+El error que más se paga es guardar solo el número de cada día. De treinta números no se puede sacar cuántos distintos hubo en el mes.
+
+</Solucion>
+
+</Ejercicio>
+
+## Lo que trae cada línea
+
+Que los siete bits caigan en una línea o en siete ha cambiado el tiempo, y para la tasa apenas contaba. Con los datos exactos ocurre lo mismo. En <C id="datos-y-cache" /> no se cambia el algoritmo ni los resultados, solo en qué sitio de la memoria está cada campo.

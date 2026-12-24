@@ -239,8 +239,9 @@
 
   /* Las del último renglón caen por detrás del borde: si no, parecería que hay más debajo. */
   .tipos__renglon:last-child {
-    overflow-y: clip;
-    overflow-clip-margin: 4px;
+    /* En los dos ejes: con uno solo, Chrome no hace caso del margen y corta el contorno de la pieza elegida. */
+    overflow: clip;
+    overflow-clip-margin: 5px;
   }
 
   .tipos[data-llega='colado'] .tipos__intruso {

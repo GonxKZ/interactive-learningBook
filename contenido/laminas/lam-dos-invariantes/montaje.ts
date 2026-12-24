@@ -117,7 +117,7 @@ const rotulo = (
   fondo: number,
 ): Solido =>
   caja(id, pieza, [IZQUIERDA + ROTULOS / 2, y, z], [ROTULOS - 0.5, 0.2, fondo], 'laca', {
-    impresos: [letra(dice, 0.95, [0, 0], { letra: 'interfaz', tinta: 'claro' })],
+    impresos: [letra(dice, 0.92, [-0.12, 0], { letra: 'interfaz', tinta: 'claro' })],
   });
 
 const renglones = (textos: readonly string[], cuerpo: number): readonly Impreso[] =>
@@ -194,6 +194,8 @@ function columna(suya: Columna, i: number, { mira }: Estado): readonly Solido[] 
   return [
     caja(`${tipo}-nombre`, deValidez, [x, ALTO.nunca, Z.nombres], [ANCHO - 0.35, 0.3, 1.8], 'cobre', {
       impresos: [letra(nombre, 1.08)],
+      aparte: [0, 0.45, 0],
+      turno: 0.4,
     }),
     caja(
       `${tipo}-umbral-validez`,
@@ -233,8 +235,10 @@ function hilos({ mira }: Estado): readonly Solido[] {
   const [deRef, deStr] = [xDe(1), xDe(2)];
   const hilo = (rellano: 'momento' | 'siempre', pieza: string): readonly Solido[] => {
     const y = ALTO[rellano] + 0.6;
-    const de: V3 = [deRef + 0.9, y, Z[rellano]];
-    const a: V3 = [deStr - ANCHO / 2 + 0.75, y, Z[rellano]];
+    // Con dos renglones, la punta va al lado del segundo, que es más corto.
+    const z = Z[rellano] + (rellano === 'siempre' ? 0.5 : 0);
+    const de: V3 = [deRef + 0.9, y, z];
+    const a: V3 = [deStr - ANCHO / 2 + 0.75, y, z];
     return flecha(
       `referencia-${rellano}-hilo`,
       pieza,

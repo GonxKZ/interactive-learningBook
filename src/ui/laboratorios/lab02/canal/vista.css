@@ -67,6 +67,41 @@
     }
   }
 
+  /*
+   * Una sombra al pie dice que hay más debajo, también cuando las casillas tapan el fondo. Se va al llegar al final, y
+   * si cabe todo no sale.
+   */
+  @supports (animation-timeline: scroll()) {
+    .canal::after,
+    .canal-almacen::after {
+      content: '';
+      display: block;
+      position: sticky;
+      z-index: 4;
+      inset-block-end: 0;
+      block-size: 6px;
+      margin-block-start: -6px;
+      background: linear-gradient(transparent, color-mix(in oklch, var(--tinta) 30%, transparent));
+      opacity: 0;
+      pointer-events: none;
+      animation: canal-queda linear both;
+      animation-timeline: scroll(nearest block);
+    }
+
+    .canal::after {
+      grid-area: 1 / 1 / -1 / -1;
+      align-self: end;
+      margin: 0;
+    }
+  }
+
+  @keyframes canal-queda {
+    from,
+    90% {
+      opacity: 1;
+    }
+  }
+
   /* Lo que se elige se marca por dentro, y así nada tiene que dejar sitio a su alrededor. */
   .canal,
   .canal .banco__desliza {
@@ -535,9 +570,6 @@
 
   .canal-almacen {
     grid-area: almacen;
-    display: grid;
-    gap: 2px;
-    align-content: start;
     max-block-size: var(--almacen);
   }
 
@@ -550,6 +582,7 @@
 
   .canal-memoria {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-block-start: 2px;
   }
 
   .canal-titulo {
@@ -736,9 +769,16 @@
     }
   }
 
+  /* Con la etapa en su mínimo, los dos renglones de una ficha caben porque el segundo es un poco más pequeño. */
   @container vista (16.5rem <= width < 25rem) {
     .canal {
       --columnas: 4;
+      --apunte: clamp(0.6875rem, calc(0.34 * var(--etapa)), var(--cuerpo-rotulo));
+      --interlineado: 1.15;
+    }
+
+    .canal-numero {
+      block-size: 1.25em;
     }
   }
 
@@ -769,6 +809,11 @@
       display: none;
     }
 
+    /* El nombre de una compuerta es más ancho que la sigla de una etapa: la raya empieza donde acaba él. */
+    .canal-compuerta {
+      grid-template-columns: auto minmax(0, 1fr);
+    }
+
     .canal-texto {
       gap: 3px;
     }
@@ -784,7 +829,8 @@
     }
 
     .canal-cuentas {
-      column-gap: 6px;
+      column-gap: 5px;
+      font-size: clamp(11px, 5.8cqi, 1rem);
     }
   }
 

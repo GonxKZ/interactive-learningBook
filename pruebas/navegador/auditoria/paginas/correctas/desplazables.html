@@ -103,6 +103,20 @@
         height: 12rem;
         stroke: var(--borde);
       }
+      /* Un marco que no deja salir nada, con un trozo dentro que se desliza: un párrafo queda a medias, y se llega a él. */
+      .marco {
+        display: flex;
+        flex-direction: column;
+        height: 9rem;
+        overflow: hidden;
+      }
+      .marco > div {
+        flex: 0 1 auto;
+        overflow-y: auto;
+      }
+      .marco p {
+        max-width: 24ch;
+      }
       button {
         display: block;
         width: 100%;
@@ -197,6 +211,15 @@
           <button type="button">Copia un 7</button>
           <button type="button">Escribe un 9</button>
           <button type="button">Lee un 9</button>
+        </div>
+      </div>
+      <div class="marco">
+        <h2>Los pasos</h2>
+        <div tabindex="0" role="group" aria-label="Los pasos, uno debajo de otro">
+          <p>
+            Se copia el dato de la memoria a un registro, se suma con el de antes y se guarda en su sitio.
+          </p>
+          <p>Después se mira si queda alguno por sumar. Si queda, se vuelve a empezar por el primer paso.</p>
         </div>
       </div>
     </main>

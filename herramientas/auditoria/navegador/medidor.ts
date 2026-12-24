@@ -715,6 +715,17 @@ export function medir(opciones: OpcionesDeMedida): Instantanea {
       // Lo que queda oculto del todo por algo que no se desplaza suele estar escondido a propósito. Se
       // apunta aparte: si otra línea del mismo bloque asoma por el mismo sitio, el párrafo está cortado.
       const fijos = cadena.filter((r) => !r.desplazable);
+      /**
+       * Lo que le llega de la línea a algo que no se desliza: lo que dejan ver los trozos que sí se deslizan dentro de
+       * él. `null` si no le llega nada. La cadena va de fuera adentro.
+       */
+      const loQueLeLlega = (este: Recorte): Caja | null =>
+        cadena
+          .slice(cadena.indexOf(este) + 1)
+          .reduce<Caja | null>(
+            (queda, otro) => (queda !== null && otro.desplazable ? interseccion(queda, otro.caja) : queda),
+            tinta,
+          );
       const grupo = grupoDe(el, base);
       let alVista: Caja = tinta;
       let escondePor: (typeof fijos)[number] | null = null;
@@ -727,8 +738,10 @@ export function medir(opciones: OpcionesDeMedida): Instantanea {
         alVista = queda;
       }
       if (escondePor !== null) {
-        // Lo que esconden unos puntos suspensivos ya cuenta en la elipsis.
-        if (!escondePor.elipsis && escondidos.length < MAXIMO_DE_ESCONDIDOS) {
+        // Lo que esconden unos puntos suspensivos ya cuenta en la elipsis, y a lo que esconde un trozo que se desliza
+        // se llega deslizándolo.
+        const loEscondeEl = !escondePor.elipsis && loQueLeLlega(escondePor) !== null;
+        if (loEscondeEl && escondidos.length < MAXIMO_DE_ESCONDIDOS) {
           escondidos.push({
             elemento: registrar(el),
             grupo,
@@ -768,14 +781,7 @@ export function medir(opciones: OpcionesDeMedida): Instantanea {
         recortes: fijos
           .filter((r) => !r.elipsis)
           .map((r) => {
-            // La cadena va de fuera adentro: detrás de él está lo que tiene dentro.
-            const llega = cadena
-              .slice(cadena.indexOf(r) + 1)
-              .reduce<Caja | null>(
-                (queda, otro) =>
-                  queda !== null && otro.desplazable ? interseccion(queda, otro.caja) : queda,
-                tinta,
-              );
+            const llega = loQueLeLlega(r);
             return { elemento: registrar(r.elemento), caja: r.caja, ...(llega !== null && { llega }) };
           }),
         deshabilitado,

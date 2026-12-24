@@ -28,6 +28,13 @@ const enSuColumna = (tarjeta: Tarjeta): CSSProperties => ({ gridColumn: COLUMNAS
 /** Los cinco cubins y el PTX. */
 const RENGLONES = TARJETAS.length + 1;
 
+/** Con dos historias en una página, los renglones en blanco no ocupan nada. */
+const renglonesDe = (escritos: number): CSSProperties & Readonly<Record<'--renglones', string>> => {
+  const vacios = RENGLONES - escritos;
+  const llenos = escritos === 0 ? '' : `repeat(${escritos}, minmax(1.75rem, auto))`;
+  return { '--renglones': vacios === 0 ? llenos : `${llenos} repeat(${vacios}, 0)` };
+};
+
 function Tarjetas({ estado, pieza }: Pick<Props, 'estado' | 'pieza'>) {
   return TARJETAS.map((tarjeta) =>
     tarjeta === estado.con.tarjeta ? (
@@ -101,17 +108,22 @@ const RESULTADO: Readonly<Record<Final['tipo'], readonly [string, string]>> = {
 function Vista({ estado, pieza, medio }: Props) {
   const { con, final } = estado;
   const [resultado, detalle] = final === null ? ['', ''] : RESULTADO[final.tipo];
+  const escritas = traducciones(estado);
   return (
-    <div className="donde" data-en-papel={medio === 'papel' ? '' : undefined}>
+    <div
+      className="donde"
+      data-en-papel={medio === 'papel' ? '' : undefined}
+      style={renglonesDe(escritas.length)}
+    >
       <i className="donde__columna" style={enSuColumna(con.tarjeta)} />
       <span className="donde__ejecutable" {...pieza('ejecutable')}>
         <span>Ejecutable</span> <b data-valor>CUDA {versionDeCuda(con.compilador)}</b>
       </span>
       <Tarjetas estado={estado} pieza={pieza} />
-      {traducciones(estado).map((una, lugar) => (
+      {escritas.map((una, lugar) => (
         <Renglon key={una.id} una={una} lugar={lugar} estado={estado} pieza={pieza} />
       ))}
-      {Array.from({ length: RENGLONES - traducciones(estado).length }, (_, falta) => (
+      {Array.from({ length: RENGLONES - escritas.length }, (_, falta) => (
         <i key={falta} className="donde__en-blanco" style={{ gridRow: RENGLONES + 1 - falta }} />
       ))}
       <span className="donde__pie" data-cual="controlador" {...pieza('controlador')}>

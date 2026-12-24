@@ -167,7 +167,7 @@
   }
 
   .donde__pie > :first-child {
-    padding-inline-start: 0.25rem;
+    padding-inline: 0.25rem 0.375rem;
   }
 
   .donde__pie > :last-child {
@@ -213,6 +213,22 @@
     .donde__ejecutable,
     .donde__nombre {
       padding-inline-end: 0.375rem;
+    }
+  }
+
+  /* Con dos historias en una página mide lo que ocupa, y los renglones en blanco no salen. */
+  @container vista (min-width: 11.01rem) and (max-width: 17rem) {
+    .donde {
+      grid-template-rows: auto var(--renglones) repeat(2, var(--pie));
+    }
+
+    .donde,
+    .donde[data-en-papel] {
+      block-size: auto;
+    }
+
+    .donde__en-blanco {
+      display: none;
     }
   }
 

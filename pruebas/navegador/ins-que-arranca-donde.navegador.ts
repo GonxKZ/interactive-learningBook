@@ -19,7 +19,8 @@ const pieza = (donde: Locator, id: string): Locator => donde.locator(`[data-piez
 const valor = (donde: Locator, id: string): Locator => pieza(donde, id).locator('[data-valor]').first();
 const tira = (donde: Locator): Locator => donde.locator('.tira').getByRole('slider');
 const elegir = async (donde: Locator, grupo: string, opcion: string): Promise<void> => {
-  await donde.getByRole('group', { name: grupo, exact: true }).getByText(opcion, { exact: true }).click();
+  const opciones = donde.getByRole('group', { name: grupo, exact: true });
+  await opciones.getByRole('radio', { name: opcion, exact: true }).check();
 };
 
 /** Una escena despierta y al principio de su tira. */

@@ -573,8 +573,8 @@
   }
 
   /*
-   * En un portátil bajo, con dos historias a la par, cabe todo si se aprieta: el formato va en la primera línea del
-   * programa, que enseña dos.
+   * En un portátil bajo, con dos historias a la par, cabe todo si se aprieta: el formato va al lado del programa, que
+   * enseña dos líneas.
    */
   @container sitio (12rem <= inline-size < 27rem) and (block-size < 28rem) {
     .flotante[data-por-dentro] {
@@ -582,15 +582,25 @@
 
       gap: 0.1875rem;
       grid-template:
-        'programa' max-content 'variables' minmax(4.6875rem, 1fr) 'camino' max-content
-        'regla' max-content 'avisos' max-content / minmax(0, 1fr);
+        'programa formato' max-content 'variables variables' minmax(4.6875rem, 1fr)
+        'camino camino' max-content 'regla regla' max-content 'avisos avisos' max-content / minmax(
+          0,
+          1fr
+        ) max-content;
     }
 
     .flotante[data-por-dentro] > .flotante__formato {
-      z-index: 1;
-      grid-area: programa;
-      place-self: start end;
+      align-self: start;
       padding-inline-end: 4px;
+    }
+
+    /* El margen para los contornos llega justo hasta la última línea del programa. */
+    .flotante[data-por-dentro] > .flotante__variables {
+      --contorno: 3px;
+    }
+
+    .flotante[data-por-dentro] > .flotante__variables [data-pieza] {
+      outline-offset: 1px;
     }
   }
 

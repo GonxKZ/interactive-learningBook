@@ -5,7 +5,7 @@
   "pasos": [
     {
       "id": "ordenes",
-      "titulo": "Seis maneras de poner los paréntesis",
+      "titulo": "La misma lista, con los paréntesis en otro sitio",
       "orden": "gcc -std=c23 -O2 -Wall ordenes.c -o ordenes && ./ordenes",
       "espera": { "clase": "exito", "salida": { "patron": "^en orden +8392358\\.0" } }
     },

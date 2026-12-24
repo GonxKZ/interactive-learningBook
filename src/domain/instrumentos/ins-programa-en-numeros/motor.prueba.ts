@@ -62,6 +62,41 @@ describe('una subrutina que lleva la vuelta escrita', () => {
   });
 });
 
+describe('lo que se enseña de la máquina', () => {
+  /** Los estados por los que pasa un programa, con lo que se cuenta de cada paso. */
+  const vivir = (memoria: readonly number[]) => {
+    let estado = motor.iniciar({ memoria });
+    const estados = [estado];
+    const nombradas = new Set<string>();
+    for (let paso = 0; paso < 20; paso++) {
+      const { estado: despues, sucesos } = motor.reducir(estado, { tipo: 'orden' });
+      for (const suceso of sucesos) for (const id of motor.narrar(suceso).piezas ?? []) nombradas.add(id);
+      estado = despues;
+      estados.push(estado);
+    }
+    return { estados, nombradas };
+  };
+
+  it('es la memoria, el contador, la orden y el acumulador', () => {
+    const [estado] = vivir(OTRA_CUENTA).estados;
+    if (estado === undefined) throw new Error('No hay ningún estado');
+    expect(motor.piezas(estado)).toEqual(['memoria', 'contador', 'instruccion', 'acumulador']);
+    for (const id of ['alu', 'alu/cifra-0', 'control', 'dato', 'cero'] as const)
+      expect(motor.examinar(estado, id)).toBeNull();
+  });
+
+  it('ni las flechas ni lo que se cuenta hablan de otra pieza', () => {
+    const { estados, nombradas } = vivir(DOBLA_DOS_VECES);
+    for (const estado of estados) {
+      const vivas = motor.piezas(estado).flatMap((id) => [id, ...(motor.examinar(estado, id)?.partes ?? [])]);
+      for (const id of vivas)
+        for (const { hacia } of motor.examinar(estado, id)?.relaciones ?? []) expect(vivas).toContain(hacia);
+      for (const id of nombradas) expect(vivas).toContain(id);
+    }
+    expect(nombradas).toContain('memoria/celda-9');
+  });
+});
+
 it('la acción de cada paso dice qué número va a obedecer', () => {
   const estado = motor.iniciar({ memoria: OTRA_CUENTA });
   expect(motor.describir({ tipo: 'orden' }, estado)).toBe('La orden 29, en la celda 0');

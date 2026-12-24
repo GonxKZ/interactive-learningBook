@@ -1,3 +1,4 @@
+import type { IdPieza } from '#dominio/compartido/identificadores.ts';
 import { direccionDe, ordenDe } from '#dominio/instrumentos/ins-cpu-minima/maquina.ts';
 import { motor as deLaCpu } from '#dominio/instrumentos/ins-cpu-minima/motor.ts';
 import type { Accion, Configuracion, Estado, Suceso } from '#dominio/instrumentos/ins-cpu-minima/motor.ts';
@@ -5,11 +6,23 @@ import { registrar } from '#dominio/laboratorios/nucleo/motor.ts';
 import type { Mesa, Motor } from '#dominio/laboratorios/nucleo/motor.ts';
 import { DOBLA_DOS_VECES, OTRA_CUENTA, RENUMERADO, SE_LLAMA, SIN_RENUMERAR } from './programas.ts';
 
+/** Lo que hay que mirar para seguir un programa. La ALU, los mandos y el dato que pasa por ellos ya se han visto. */
+const seEnsena = (id: IdPieza): boolean => /^(?:memoria|contador|instruccion|acumulador)(?:\/|$)/u.test(id);
+
 /** La misma máquina, que aquí avanza de orden en orden. Los tres ciclos de cada una ya se han visto. */
 export const motor: Motor<Configuracion, Estado, Accion, Suceso> = {
   ...deLaCpu,
   id: 'ins-programa-en-numeros',
   siguiente: ({ maquina }) => (maquina.fase === 'parada' ? null : { tipo: 'orden' }),
+  piezas: (estado) => deLaCpu.piezas(estado).filter(seEnsena),
+  examinar: (estado, id) => {
+    const pieza = seEnsena(id) ? deLaCpu.examinar(estado, id) : null;
+    return pieza && { ...pieza, relaciones: pieza.relaciones.filter(({ hacia }) => seEnsena(hacia)) };
+  },
+  narrar: (suceso) => {
+    const { piezas = [], ...narracion } = deLaCpu.narrar(suceso);
+    return { ...narracion, piezas: piezas.filter(seEnsena) };
+  },
   describir: (accion, estado) => {
     if (accion.tipo !== 'orden') return deLaCpu.describir(accion, estado);
     const { fase, contador, memoria } = estado.maquina;
@@ -37,7 +50,7 @@ export const mesaDelProgramaEnNumeros: Mesa<Configuracion, Estado, Accion, Suces
     ],
     omite: [
       'Cómo se escribían los números en la memoria. Podía hacerse con interruptores, cinta o tarjetas, según la máquina.',
-      'Los tres ciclos de cada orden, que se dan juntos.',
+      'Los tres ciclos de cada orden, que se dan juntos, y lo que pasa en ellos por la ALU y los mandos.',
     ],
     fuentes: [
       { recurso: '05-1978-backus-hopl1-history-of-fortran', lugar: '§1.1, p. 165' },

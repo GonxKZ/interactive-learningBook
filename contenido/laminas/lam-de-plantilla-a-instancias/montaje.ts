@@ -136,13 +136,13 @@ function enCamino({ mira, llegan }: Estado): readonly Solido[] {
         ? [x, SUELO, Z.objetos]
         : enPrograma
           ? [EN_EL_PROGRAMA[i] ?? x, SUELO, Z.programa]
-          : [x, SUELO, Z.enlazador + (sobra ? 0.5 : 0)],
+          : [x - (sobra ? 0.4 : 0), SUELO, Z.enlazador + (sobra ? 0.5 : 0)],
       salido ? [FUNCION.ancho, alto, FUNCION.fondo] : [FUNCION.ancho - 0.6, HUELLA / 2, FUNCION.fondo - 0.6],
       sobra ? 'carton' : 'cobre',
       {
         impresos: salido ? nombreDe(tipo) : [],
         // La que se tira queda torcida y más oscura, fuera de la fila.
-        ...(sobra && salido && { giro: [0, 16, 0] as const, tono: -0.35 }),
+        ...(sobra && salido && { giro: [0, 12, 0] as const, tono: -0.35 }),
         luz: sobra ? luz * 0.5 : luz,
         aparte: [0, 1.6, 0],
         turno: 0.7,
@@ -190,6 +190,8 @@ const objeto = (cual: 'uno' | 'dos', suyas: readonly Solido[]): readonly Solido[
       grosor: 0.2,
       material: 'carton',
     },
+    // Sube con sus funciones, que si no los caminos le pasan por encima.
+    { aparte: [0, 2, 0], turno: 0.3 },
   );
   return [
     bandeja(`suelo-de-${cual}`, cual, [...suyas, nombre], {

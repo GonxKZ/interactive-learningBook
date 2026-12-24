@@ -1,0 +1,116 @@
+/*
+ * La historia es una hoja rayada con una columna por transacción, y el grafo va al lado, a tinta. Las rayas finas unen los
+ * pasos que chocan. Cuando se cierra un ciclo, sus flechas se repasan con trazo grueso.
+ */
+@layer componentes {
+  .dependencias {
+    display: grid;
+    gap: var(--e2) var(--e4);
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    align-items: center;
+    max-block-size: var(--alto-de-dibujo);
+    line-height: 1.4;
+  }
+
+  .dependencias__historia {
+    /* Lo que deja la página después de las cabeceras y del orden en serie. */
+    --renglon-de-paso: clamp(1.25rem, (var(--alto-de-dibujo, 100rem) - 5rem) / var(--renglones), 1.75rem);
+    position: relative;
+    display: grid;
+    align-self: start;
+    grid-template-rows: 1.5rem repeat(var(--renglones), var(--renglon-de-paso));
+    grid-template-columns: repeat(var(--columnas), minmax(0, 1fr));
+    font-family: var(--letra-codigo);
+    font-size: 0.8125rem;
+    line-height: 1.2;
+  }
+
+  .dependencias__cabeza {
+    border-block-end: 1px solid var(--linea-firme);
+    text-align: center;
+    font-weight: var(--peso-fuerte);
+  }
+
+  .dependencias__choques {
+    grid-area: 2 / 1 / -1 / -1;
+    inline-size: 100%;
+    block-size: 100%;
+    fill: none;
+    stroke: var(--linea-firme);
+    stroke-width: 1.25;
+    pointer-events: none;
+  }
+
+  .dependencias__choques path {
+    vector-effect: non-scaling-stroke;
+  }
+
+  .dependencias__choques [data-encendida] {
+    stroke: var(--acento);
+    stroke-width: 2.25;
+  }
+
+  .dependencias :is(.dependencias__paso, .dependencias__falta) {
+    place-self: center;
+    padding-inline: 0.1875rem;
+    white-space: nowrap;
+  }
+
+  .dependencias__paso {
+    font-weight: var(--peso-normal);
+  }
+
+  .dependencias__paso[data-ultimo] {
+    background: var(--acento-suave);
+    font-weight: var(--peso-fuerte);
+  }
+
+  .dependencias__falta {
+    color: var(--tinta-tenue);
+    font-style: italic;
+  }
+
+  .dependencias__grafo {
+    inline-size: 100%;
+    max-block-size: calc(var(--alto-de-dibujo, 100rem) - 3rem);
+    overflow: visible;
+    fill: none;
+    stroke: var(--tinta-secundaria);
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .dependencias__grafo circle {
+    fill: var(--papel);
+    stroke-dasharray: 3 3;
+  }
+
+  .dependencias__grafo [data-acabada] circle {
+    stroke-dasharray: none;
+  }
+
+  .dependencias__grafo text {
+    fill: var(--tinta);
+    stroke: none;
+    font-family: var(--letra-codigo);
+    font-size: 13px;
+    text-anchor: middle;
+  }
+
+  .dependencias__grafo [data-encendida] {
+    stroke: var(--tinta);
+  }
+
+  .dependencias__grafo [data-ciclo],
+  .dependencias__grafo [data-ciclo] circle {
+    stroke: var(--acento);
+    stroke-width: 3;
+  }
+
+  .dependencias .dependencias__orden {
+    grid-column: 1 / -1;
+    justify-self: start;
+    margin: 0;
+  }
+}

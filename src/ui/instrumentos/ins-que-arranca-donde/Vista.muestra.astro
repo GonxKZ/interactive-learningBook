@@ -1,0 +1,12 @@
+---
+/** Las dos escenas de qué arranca en cada tarjeta, como salen en el capítulo. */
+import { mesaDeQueArrancaDonde } from '#dominio/instrumentos/ins-que-arranca-donde/instrumento.ts';
+import Mesa from '../../laboratorio/Mesa.astro';
+---
+
+<section aria-labelledby="muestra-que-arranca">
+  <h2 id="muestra-que-arranca">Qué arranca en cada tarjeta</h2>
+  {mesaDeQueArrancaDonde.escenarios.map(({ id }) => (
+    <Mesa mesa={mesaDeQueArrancaDonde.ficha.id} escena={id} />
+  ))}
+</section>

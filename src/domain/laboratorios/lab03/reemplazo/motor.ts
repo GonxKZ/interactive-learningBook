@@ -106,15 +106,14 @@ const enCursoCuenta = ({ enCurso }: EstadoDeReemplazo): number => (enCurso === n
 
 const invariantes: readonly Invariante<EstadoDeReemplazo>[] = [
   {
-    nombre: 'ninguna página está en dos marcos a la vez',
+    nombre: 'ninguna página está en dos marcos',
     seCumple: ({ marcos }) => {
       const claves = marcos.flatMap((marco) => (marco === null ? [] : [claveDePagina(marco)]));
       return new Set(claves).size === claves.length;
     },
   },
   {
-    nombre:
-      'cada página que está en un marco tiene abierta su estancia, y las que salieron la tienen cerrada',
+    nombre: 'lo que ha salido no sigue en la memoria',
     seCumple: ({ marcos, estancias }) => {
       const dentro = marcos.flatMap((marco, indice) =>
         marco === null ? [] : [`${claveDePagina(marco)} ${indice} ${marco.cargadaEn}`],
@@ -126,7 +125,7 @@ const invariantes: readonly Invariante<EstadoDeReemplazo>[] = [
     },
   },
   {
-    nombre: 'cada petición es un acierto o un fallo',
+    nombre: 'cada petición acierta o falla',
     seCumple: (estado) => {
       const { cuentas, atendidas } = estado;
       const aciertos = atendidas.filter(({ resultado }) => resultado === 'acierto').length;
@@ -137,13 +136,13 @@ const invariantes: readonly Invariante<EstadoDeReemplazo>[] = [
     },
   },
   {
-    nombre: 'cada fallo atendido trae la página del disco o la llena de ceros',
+    nombre: 'cada fallo trae su página',
     seCumple: ({ cuentas, atendidas }) =>
       cuentas.lecturasDeDisco === atendidas.filter(({ origen }) => origen === 'disco').length &&
       cuentas.paginasACero === atendidas.filter(({ origen }) => origen === 'ceros').length,
   },
   {
-    nombre: 'el tiempo es el de los accesos a memoria más el de las lecturas y escrituras del disco',
+    nombre: 'el tiempo es el de la memoria más el del disco',
     seCumple: ({ cuentas, atendidas, configuracion }) =>
       cuentas.nsUtiles === configuracion.nsMemoria * atendidas.length &&
       cuentas.ns ===
@@ -159,7 +158,7 @@ const invariantes: readonly Invariante<EstadoDeReemplazo>[] = [
     exigible: ({ configuracion }) => configuracion.escribirSucias,
   },
   {
-    nombre: 'con el conjunto de trabajo, cada proceso solo guarda en memoria páginas de su ventana',
+    nombre: 'el conjunto de trabajo no guarda nada de fuera de su ventana',
     seCumple: ({ configuracion, marcos, procesos, ventana }) =>
       configuracion.politica !== 'conjunto-de-trabajo' ||
       marcos.every((marco) => {

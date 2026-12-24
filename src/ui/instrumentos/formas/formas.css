@@ -1,0 +1,894 @@
+/*
+ * Las piezas comunes de las simulaciones. Cada una se ajusta al ancho que le dejan, no al de la página, así que sirven
+ * igual enteras que en media hoja. Ninguna cambia de alto de un paso a otro si se le dice lo que llega a haber.
+ */
+/* Con su tipo, cada una se calcula donde se declara y llega hecha a los de dentro, tengan la letra que tengan. */
+@property --formas-de-pie {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+
+@property --formas-lado {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0;
+}
+
+@property --formas-alto {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0;
+}
+
+@layer componentes {
+  .formas {
+    display: flex;
+    flex-direction: column;
+    gap: var(--e3);
+    max-block-size: calc(var(--alto-de-dibujo) + 2 * var(--contorno));
+    font-size: var(--cuerpo-interfaz);
+    line-height: 1.3;
+    /* Lo mínimo que se acierta con el dedo. */
+    --dedo: 24px;
+    --letra-chica: 0.6875rem;
+    --letra-de-dato: 0.8125rem;
+  }
+
+  .formas > * {
+    flex: none;
+    min-inline-size: 0;
+  }
+
+  .formas p,
+  .formas ol {
+    margin: 0;
+    padding: 0;
+  }
+
+  .formas > .formas__cede {
+    flex: 0 1 auto;
+    min-block-size: calc(var(--minimo) * var(--dedo));
+  }
+
+  /* Con la letra al doble en un teléfono se desliza todo a la vez, y no un trozo dentro de otro. */
+  @container vista (max-width: 12rem) {
+    .formas > .formas__cede {
+      flex: none;
+    }
+  }
+
+  .formas__zonas {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--ancho)), 1fr));
+    gap: var(--e3) var(--e4);
+    align-items: start;
+  }
+
+  .formas__zona {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--e1);
+    min-inline-size: 0;
+  }
+
+  .formas__titulo {
+    color: var(--tinta-secundaria);
+    font-size: var(--cuerpo-rotulo);
+  }
+
+  .formas__titulo > [data-pieza] {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--dedo);
+  }
+
+  .formas__frase {
+    min-block-size: calc(var(--renglones) * 1lh);
+    text-wrap: pretty;
+  }
+
+  /* — Cómo está cada cosa. Cambia la tinta y además el borde o la trama. ————————————— */
+
+  .formas-caja {
+    box-sizing: border-box;
+    border: var(--trazo) solid var(--linea-firme);
+    border-radius: 2px;
+    background: var(--papel-elevado);
+    color: var(--tinta);
+    font-style: normal;
+    font-weight: inherit;
+  }
+
+  .formas .formas-caja[data-marca='activa'] {
+    border-color: var(--acento);
+    background: var(--acento);
+    color: var(--sobre-acento);
+  }
+
+  .formas .formas-caja[data-marca='usada'] {
+    border-color: var(--acento);
+    background: var(--acento-suave);
+    box-shadow: inset 0 0 0 var(--trazo) var(--acento);
+  }
+
+  .formas .formas-caja[data-marca='apagada'] {
+    border-color: var(--linea);
+    background: var(--papel-hundido);
+    color: var(--tinta-secundaria);
+  }
+
+  .formas .formas-caja[data-marca='vacia'] {
+    border-style: dashed;
+    background: none;
+    color: var(--tinta-secundaria);
+  }
+
+  .formas .formas-caja[data-marca='mal'] {
+    border: var(--trazo-firme) solid var(--tinta);
+    background: repeating-linear-gradient(-45deg, var(--acento-suave) 0 4px, var(--papel-elevado) 4px 8px);
+  }
+
+  /* El banco tiñe lo que acaba de cambiar. Sobre una marca ya se ve, y con la misma tinta no se leería. */
+  .formas [data-marca] [data-valor] {
+    color: inherit;
+  }
+
+  /* — Casillas ———————————————————————————————————————————————————————————————— */
+
+  .formas-celdas {
+    --separa: 3px;
+    --lado: max(var(--dedo), var(--cifras) * 1ch + 0.625rem);
+    --tope: max(var(--lado), 4rem);
+    --entera: calc(var(--fila) * (var(--lado) + var(--separa)) - var(--separa) + 1px);
+    --mitad: calc(var(--media) * (var(--lado) + var(--separa)) - var(--separa) + 1px);
+
+    display: grid;
+    /*
+     * Una fila entera, la mitad o la cuarta parte: la primera que quepa. Lo que falta para que quepa, por mil, se sale
+     * de los dos topes de cada `clamp` y elige uno de ellos.
+     */
+    grid-template-columns: repeat(
+      auto-fill,
+      clamp(
+        (100% - (var(--fila) - 1) * var(--separa)) / var(--fila) - 0.02px,
+        (var(--entera) - 100%) * 1000,
+        clamp(
+          (100% - (var(--media) - 1) * var(--separa)) / var(--media) - 0.02px,
+          (var(--mitad) - 100%) * 1000,
+          (100% - (var(--cuarto) - 1) * var(--separa)) / var(--cuarto) - 0.02px
+        )
+      )
+    );
+    gap: var(--e1) var(--separa);
+    max-inline-size: calc(var(--fila) * (var(--tope) + var(--separa)) - var(--separa));
+    font-family: var(--letra-codigo);
+    font-size: var(--letra-de-dato);
+  }
+
+  .formas-celdas__columna {
+    display: flex;
+    flex-direction: column;
+    min-inline-size: 0;
+  }
+
+  .formas-celda {
+    display: flex;
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .formas-celda > .formas-caja {
+    display: grid;
+    place-items: center;
+    min-block-size: 1.875rem;
+    white-space: nowrap;
+  }
+
+  .formas-celda > small {
+    color: var(--tinta-secundaria);
+    font-size: var(--letra-chica);
+    line-height: 1.35;
+  }
+
+  .formas-senales {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-block-size: calc(var(--senales) * max(var(--dedo), 1.5rem));
+  }
+
+  .formas-senal {
+    position: relative;
+    display: grid;
+    place-items: end center;
+    box-sizing: border-box;
+    min-inline-size: var(--dedo);
+    block-size: max(var(--dedo), 1.5rem);
+    padding-block-start: 0.4375rem;
+    color: var(--acento);
+    font-size: 0.75rem;
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+
+  .formas-senal::before {
+    position: absolute;
+    inset-block-start: 0.125rem;
+    inline-size: 0.5rem;
+    block-size: 0.375rem;
+    background: currentcolor;
+    clip-path: polygon(50% 0, 100% 100%, 0 100%);
+    content: '';
+  }
+
+  /* — Nombres con su valor ———————————————————————————————————————————————————— */
+
+  .formas-valores {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--letras) * 1ch + 3rem), 1fr));
+    column-gap: var(--e5);
+  }
+
+  .formas-valor {
+    display: flex;
+    gap: var(--e1);
+    align-items: baseline;
+    min-block-size: var(--dedo);
+    padding-inline: 2px;
+    line-height: 1.5rem;
+  }
+
+  .formas-valor > i {
+    flex: 1;
+    min-inline-size: 0.75rem;
+    border-block-end: var(--trazo) dotted var(--linea-firme);
+  }
+
+  .formas-valor > b {
+    font-family: var(--letra-codigo);
+    font-size: var(--letra-de-dato);
+    font-weight: inherit;
+  }
+
+  .formas-valor[data-marca='activa'] {
+    background: var(--acento);
+    color: var(--sobre-acento);
+  }
+
+  .formas-valor[data-marca='usada'] {
+    background: var(--acento-suave);
+    box-shadow: inset 2px 0 0 var(--acento);
+  }
+
+  .formas-valor[data-marca='apagada'] {
+    color: var(--tinta-secundaria);
+  }
+
+  .formas-valor[data-marca='mal'] {
+    outline: var(--trazo-firme) solid var(--tinta);
+    outline-offset: -2px;
+  }
+
+  /* — Un programa ————————————————————————————————————————————————————————————— */
+
+  .formas-listado {
+    list-style: none;
+    font-family: var(--letra-codigo);
+    font-size: var(--letra-de-dato);
+  }
+
+  .formas-renglon {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) calc(var(--notas) * 1ch);
+    column-gap: var(--e2);
+    align-items: center;
+    min-block-size: max(var(--dedo), 1.625rem);
+    padding-inline: var(--e2) var(--e1);
+    border-inline-start: 3px solid transparent;
+  }
+
+  .formas-listado[data-numeros] .formas-renglon {
+    grid-template-columns: 2ch minmax(0, 1fr) calc(var(--notas) * 1ch);
+  }
+
+  .formas-renglon > i {
+    color: var(--tinta-secundaria);
+    font-style: normal;
+    text-align: end;
+  }
+
+  /* Si un renglón no cabe, lo que sigue va más adentro. */
+  .formas-renglon > code {
+    padding: 0 0 0 2ch;
+    border-radius: 0;
+    background: none;
+    font: inherit;
+    text-indent: -2ch;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+  }
+
+  .formas-renglon > small {
+    color: var(--tinta-secundaria);
+    font-size: inherit;
+    text-align: end;
+    white-space: nowrap;
+  }
+
+  .formas-renglon[data-marca='usada'] {
+    background: var(--papel-hundido);
+  }
+
+  .formas-renglon[data-marca='apagada'] {
+    color: var(--tinta-secundaria);
+  }
+
+  .formas-renglon[data-marca='mal'] {
+    background: repeating-linear-gradient(-45deg, var(--acento-tenue) 0 4px, transparent 4px 8px);
+  }
+
+  .formas-renglon[data-actual] {
+    border-color: var(--acento);
+    background: var(--acento-suave);
+  }
+
+  /* — Una encima de otra —————————————————————————————————————————————————————— */
+
+  .formas-pila {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .formas-pila[data-crece='arriba'] {
+    flex-direction: column-reverse;
+  }
+
+  .formas-pila > .formas-caja {
+    display: flex;
+    gap: var(--e2);
+    align-items: center;
+    justify-content: space-between;
+    min-block-size: 1.75rem;
+    padding-inline: var(--e2);
+  }
+
+  .formas-pila b {
+    font-family: var(--letra-codigo);
+    font-size: var(--letra-de-dato);
+    font-weight: inherit;
+    white-space: nowrap;
+  }
+
+  /* — Árbol ——————————————————————————————————————————————————————————————————— */
+
+  .formas-arbol {
+    container-type: inline-size;
+    font-family: var(--letra-codigo);
+    font-size: var(--letra-de-dato);
+  }
+
+  .formas-arbol__copa {
+    --lado: max(var(--dedo), var(--cifras) * 1ch + 0.75rem);
+    --caja: max(var(--dedo), 1.625rem);
+    /* De pie: lo que hay de una planta a otra. Tendido: de un renglón a otro, y lo que se mete cada nivel. */
+    --planta: calc(var(--caja) + 1.5rem);
+    --renglones: calc(var(--caja) + 4px);
+    --sangria: calc(var(--ramas) * 1ch + 1.25rem);
+    /* 1 si caben todas las hojas una al lado de otra. */
+    --formas-de-pie: max(0, sign(100cqi - var(--hojas) * (var(--lado) + 6px)));
+    --tendido: calc(1 - var(--formas-de-pie));
+    --hilo: 1.5px;
+
+    position: relative;
+    block-size: calc(
+      var(--formas-de-pie) * ((var(--plantas) - 1) * var(--planta) + var(--caja)) + var(--tendido) *
+        ((var(--nodos) - 1) * var(--renglones) + var(--caja))
+    );
+  }
+
+  .formas-nodo {
+    position: absolute;
+    display: grid;
+    place-items: center;
+    inset-block-start: calc(
+      var(--formas-de-pie) * var(--nivel) * var(--planta) + var(--tendido) * var(--renglon) * var(--renglones)
+    );
+    inset-inline-start: calc(
+      var(--formas-de-pie) * (var(--x) * 100% - var(--lado) / 2) + var(--tendido) * var(--nivel) *
+        var(--sangria)
+    );
+    inline-size: var(--lado);
+    block-size: var(--caja);
+    white-space: nowrap;
+  }
+
+  .formas-nodo > b {
+    font-weight: inherit;
+  }
+
+  /*
+   * De pie sale del costado del padre y baja hasta el hijo. Tendido, baja por el margen del padre y entra en el hijo.
+   */
+  .formas-rama {
+    --a-la-izquierda: 1;
+    --a-la-derecha: calc(1 - var(--a-la-izquierda));
+
+    position: absolute;
+    box-sizing: border-box;
+    inset-block-start: calc(
+      var(--formas-de-pie) * ((var(--nivel) - 1) * var(--planta) + var(--caja) / 2) + var(--tendido) *
+        ((var(--renglon) - var(--baja)) * var(--renglones) + var(--caja))
+    );
+    inset-inline-start: calc(
+      var(--formas-de-pie) * (var(--desde-x) * 100% - var(--hilo) / 2) + var(--tendido) *
+        ((var(--nivel) - 1) * var(--sangria) + 0.625rem)
+    );
+    inline-size: calc(
+      var(--formas-de-pie) * (var(--largo-x) * 100% + var(--hilo)) + var(--tendido) *
+        (var(--sangria) - 0.625rem)
+    );
+    block-size: calc(
+      var(--formas-de-pie) * (var(--planta) - var(--caja) / 2) + var(--tendido) *
+        (var(--baja) * var(--renglones) - var(--caja) / 2)
+    );
+    border: 0 solid var(--linea-firme);
+    border-block-start-width: calc(var(--formas-de-pie) * var(--hilo));
+    border-block-end-width: calc(var(--tendido) * var(--hilo));
+    border-inline-start-width: calc((1 - var(--formas-de-pie) * var(--a-la-derecha)) * var(--hilo));
+    border-inline-end-width: calc(var(--formas-de-pie) * var(--a-la-derecha) * var(--hilo));
+    font-style: normal;
+  }
+
+  .formas-rama[data-lado='derecha'] {
+    --a-la-izquierda: 0;
+  }
+
+  .formas-rama[data-encendida] {
+    border-color: var(--acento);
+  }
+
+  /* Lo que dice la rama, sobre el trazo y cerca del hijo. */
+  .formas-rama > small {
+    position: absolute;
+    inset-block-end: calc(var(--formas-de-pie) * 0.1875rem - var(--tendido) * 0.5lh);
+    inset-inline-start: calc(
+      var(--formas-de-pie) *
+        (var(--a-la-derecha) * 100% - var(--hilo) / 2 - 0.5ch * var(--letras-de-la-rama)) + var(--tendido) *
+        0.3125rem
+    );
+    background: var(--papel-elevado);
+    color: var(--tinta-secundaria);
+    font-size: var(--letra-chica);
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+
+  /* — Quién hace qué en cada momento —————————————————————————————————————————— */
+
+  .formas-carriles {
+    position: relative;
+    display: grid;
+    grid-template-rows: repeat(var(--filas), auto) auto;
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: 3px var(--e2);
+  }
+
+  .formas-carril {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    align-items: center;
+  }
+
+  .formas-carril__nombre {
+    font-size: 0.75rem;
+  }
+
+  .formas-carril__via {
+    position: relative;
+    display: block;
+    block-size: max(var(--dedo), 1.75rem);
+    border-block-end: var(--trazo) solid var(--linea);
+  }
+
+  .formas-carril__via > .formas-caja {
+    position: absolute;
+    display: grid;
+    place-items: center;
+    inset-block: 2px;
+    inset-inline-start: calc(var(--desde) * 100%);
+    inline-size: max(3px, var(--dura) * 100%);
+    overflow: clip;
+    container: tramo / inline-size;
+  }
+
+  .formas-carril__via b {
+    display: none;
+    font-size: var(--letra-chica);
+    font-weight: inherit;
+    white-space: nowrap;
+  }
+
+  @container tramo (min-width: 1.25rem) {
+    [data-letras='2'] > b {
+      display: inline;
+    }
+  }
+
+  @container tramo (min-width: 2.25rem) {
+    [data-letras='4'] > b {
+      display: inline;
+    }
+  }
+
+  @container tramo (min-width: 3.25rem) {
+    [data-letras='6'] > b {
+      display: inline;
+    }
+  }
+
+  @container tramo (min-width: 4.25rem) {
+    [data-letras='8'] > b {
+      display: inline;
+    }
+  }
+
+  @container tramo (min-width: 6.25rem) {
+    [data-letras='12'] > b {
+      display: inline;
+    }
+  }
+
+  .formas-carriles__eje {
+    position: relative;
+    grid-column: 2;
+    block-size: 1rem;
+    color: var(--tinta-secundaria);
+    font-size: var(--letra-chica);
+  }
+
+  .formas-carriles__eje > i {
+    position: absolute;
+    inset-inline-start: calc(var(--desde) * 100%);
+    font-style: normal;
+    /* El primero empieza en su raya, el último acaba en ella y los demás se centran: ninguno se sale. */
+    translate: calc(var(--desde) * -100%);
+  }
+
+  /* Al ir por su cuenta, el sitio que se le da en la cuadrícula es la caja en la que se mueve. */
+  .formas-carriles__ahora {
+    position: absolute;
+    grid-row: 1 / -2;
+    grid-column: 2;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .formas-carriles__ahora > i {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: calc(var(--desde) * 100%);
+    border-inline-start: var(--trazo-firme) solid var(--acento);
+  }
+
+  /* El nombre encima, cuando a su lado no quedaría sitio para el tiempo. */
+  @container vista (max-width: 15rem) {
+    .formas-carriles {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .formas-carriles__eje,
+    .formas-carriles__ahora {
+      grid-column: 1;
+    }
+  }
+
+  /* — Cantidades —————————————————————————————————————————————————————————————— */
+
+  .formas-barras {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: 3px var(--e2);
+  }
+
+  .formas-barra {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    align-items: center;
+    min-block-size: max(var(--dedo), 1.625rem);
+  }
+
+  .formas-barra__via {
+    display: flex;
+    gap: 0.375rem;
+    align-items: center;
+    border-inline-start: var(--trazo) solid var(--linea-firme);
+    font-family: var(--letra-codigo);
+    font-size: var(--letra-de-dato);
+  }
+
+  .formas-barra__via > .formas-caja {
+    flex: none;
+    inline-size: calc(var(--mide) * (100% - var(--escritos) * 1ch - 0.5rem));
+    block-size: 1rem;
+    border-inline-start: 0;
+    border-start-start-radius: 0;
+    border-end-start-radius: 0;
+    background: color-mix(in oklab, var(--acento) 45%, var(--papel-elevado));
+  }
+
+  .formas-barra__via > b {
+    font-weight: inherit;
+    white-space: nowrap;
+  }
+
+  @container vista (max-width: 27.99rem) {
+    .formas-barras {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  /* — Nodos sueltos y lo que los une —————————————————————————————————————————— */
+
+  .formas-grafo {
+    aspect-ratio: var(--proporcion);
+    min-block-size: calc(var(--filas) * (max(var(--dedo), 1.75rem) + 0.75rem) - 0.75rem);
+    container-type: size;
+    font-size: var(--letra-de-dato);
+  }
+
+  .formas-grafo__dentro {
+    --formas-lado: max(var(--dedo), var(--cifras) * 1ch + 0.75rem);
+    --formas-alto: max(var(--dedo), 1.75rem);
+    /* Por donde se mueve el centro de un nodo sin que el nodo se salga. */
+    --ancho: calc(100cqi - var(--formas-lado));
+    --alto: calc(100cqb - var(--formas-alto));
+
+    position: relative;
+    block-size: 100%;
+  }
+
+  .formas-grafo__dentro > * {
+    position: absolute;
+    inset-block-start: calc(var(--formas-alto) / 2 + var(--y) * var(--alto));
+    inset-inline-start: calc(var(--formas-lado) / 2 + var(--x) * var(--ancho));
+  }
+
+  .formas-arista {
+    --hilo: 1.5px;
+
+    inline-size: hypot(var(--dx) * var(--ancho), var(--dy) * var(--alto));
+    margin-block-start: calc(var(--hilo) / -2);
+    border-block-start: var(--hilo) solid var(--linea-firme);
+    rotate: atan2(var(--dy) * var(--alto), var(--dx) * var(--ancho));
+    transform-origin: 0 50%;
+  }
+
+  /* La de ida y la de vuelta van en paralelo, cada una por su derecha. */
+  .formas-arista[data-de-vuelta] {
+    transform: translateY(5px);
+  }
+
+  .formas-arista[data-dirigida]::after {
+    position: absolute;
+    inset-block-start: calc(var(--hilo) / -2);
+    inset-inline-start: 50%;
+    inline-size: 9px;
+    block-size: 10px;
+    background: var(--linea-firme);
+    clip-path: polygon(0 0, 100% 50%, 0 100%);
+    translate: -50% -50%;
+    content: '';
+  }
+
+  .formas-arista:is([data-marca='activa'], [data-marca='usada'], [data-encendida]) {
+    --hilo: 2.5px;
+
+    border-color: var(--acento);
+  }
+
+  .formas-arista:is([data-marca='activa'], [data-marca='usada'], [data-encendida])::after {
+    background: var(--acento);
+  }
+
+  .formas-arista[data-marca='apagada'] {
+    border-block-start-style: dashed;
+  }
+
+  .formas-grafo small {
+    padding-inline: 2px;
+    background: var(--papel-elevado);
+    font-family: var(--letra-codigo);
+    font-size: var(--letra-chica);
+    line-height: 1.2;
+    white-space: nowrap;
+    translate: -50% -50%;
+  }
+
+  .formas-nodo-suelto {
+    display: grid;
+    place-items: center;
+    inline-size: var(--formas-lado);
+    block-size: var(--formas-alto);
+    border-radius: 1rem;
+    white-space: nowrap;
+    translate: -50% -50%;
+  }
+
+  .formas-nodo-suelto > b {
+    font-weight: inherit;
+  }
+
+  /* — Curvas —————————————————————————————————————————————————————————————————— */
+
+  .formas-grafica {
+    --de-izquierda: calc(var(--de-y) * 1ch + 0.375rem);
+
+    font-size: var(--letra-chica);
+  }
+
+  .formas-grafica__leyenda {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--e4);
+    font-size: 0.75rem;
+  }
+
+  .formas-grafica__leyenda > span {
+    display: inline-flex;
+    gap: var(--e1);
+    align-items: center;
+    min-block-size: var(--dedo);
+  }
+
+  .formas-grafica__leyenda i {
+    inline-size: 1.5rem;
+    border-block-start: var(--trazo-firme) solid var(--acento);
+  }
+
+  .formas-grafica__leyenda [data-trazo='1'] i {
+    border-block-start: var(--trazo-firme) dashed var(--tinta);
+  }
+
+  .formas-grafica__leyenda [data-trazo='2'] i {
+    border-block-start: var(--trazo-firme) dotted var(--tinta);
+  }
+
+  .formas-grafica__leyenda [data-trazo='3'] i {
+    border-block-start: 4px double var(--acento);
+  }
+
+  .formas-grafica__nombre-y,
+  .formas-grafica__nombre-x {
+    display: block;
+    color: var(--tinta-secundaria);
+  }
+
+  .formas-grafica__nombre-x {
+    text-align: end;
+  }
+
+  .formas-grafica__caja {
+    position: relative;
+    block-size: clamp(8rem, 40cqi, 14rem);
+    margin-block: 0.5rem 1.125rem;
+    margin-inline: var(--de-izquierda) 0.5rem;
+    border-inline-start: var(--trazo) solid var(--linea-firme);
+    border-block-end: var(--trazo) solid var(--linea-firme);
+  }
+
+  .formas-grafica__y {
+    position: absolute;
+    inset-block-start: calc(var(--y) * 100%);
+    inset-inline: 0;
+    border-block-start: var(--trazo) solid var(--linea);
+  }
+
+  .formas-grafica__y > b {
+    position: absolute;
+    inset-block-start: -0.6lh;
+    inset-inline-end: calc(100% + 0.25rem);
+    font-weight: inherit;
+    white-space: nowrap;
+  }
+
+  .formas-grafica__x {
+    position: absolute;
+    inset-block-start: 100%;
+    inset-inline-start: calc(var(--x) * 100%);
+    block-size: 0.25rem;
+    border-inline-start: var(--trazo) solid var(--linea-firme);
+  }
+
+  .formas-grafica__x > b {
+    position: absolute;
+    inset-block-start: 0.25rem;
+    font-weight: inherit;
+    white-space: nowrap;
+    translate: -50%;
+  }
+
+  .formas-grafica i {
+    font-style: normal;
+  }
+
+  .formas-grafica svg {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    overflow: visible;
+    fill: none;
+    stroke: var(--acento);
+    stroke-width: 2px;
+  }
+
+  .formas-grafica svg path {
+    vector-effect: non-scaling-stroke;
+  }
+
+  .formas-grafica svg [data-trazo='1'] {
+    stroke: var(--tinta);
+    stroke-dasharray: 7 5;
+  }
+
+  .formas-grafica svg [data-trazo='2'] {
+    stroke: var(--tinta);
+    stroke-dasharray: 2 4;
+  }
+
+  .formas-grafica svg [data-trazo='3'] {
+    stroke-width: 4px;
+  }
+
+  .formas-grafica__punto {
+    position: absolute;
+    display: grid;
+    place-items: center;
+    inset-block-start: calc(var(--y) * 100%);
+    inset-inline-start: calc(var(--x) * 100%);
+    inline-size: var(--dedo);
+    block-size: var(--dedo);
+    translate: -50% -50%;
+  }
+
+  .formas-grafica__punto > i {
+    inline-size: 0.625rem;
+    block-size: 0.625rem;
+    border: 2px solid var(--papel-elevado);
+    border-radius: 50%;
+    background: var(--tinta);
+  }
+
+  .formas-grafica__punto > b {
+    position: absolute;
+    inset-block-end: 55%;
+    inset-inline-start: 80%;
+    padding-inline: 3px;
+    background: var(--papel-elevado);
+    font-size: 0.75rem;
+    font-weight: var(--peso-fuerte);
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+
+  .formas-grafica__punto[data-lado='izquierda'] > b {
+    inset-inline: auto 80%;
+  }
+
+  .formas-grafica__punto[data-alto] > b {
+    inset-block: 55% auto;
+  }
+
+  @media (forced-colors: active) {
+    .formas .formas-caja[data-marca='activa'],
+    .formas-valor[data-marca='activa'] {
+      background: Highlight;
+      color: HighlightText;
+      forced-color-adjust: none;
+    }
+  }
+}

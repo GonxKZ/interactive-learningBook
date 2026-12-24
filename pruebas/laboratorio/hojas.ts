@@ -21,6 +21,7 @@ export const dibujadas: readonly IdMotor[] = [
     .filter((id) => esIdMesa(id) || esIdInstrumento(id))
     .sort(),
   'ins-muestra',
+  'ins-formas',
 ];
 
 const esModuloDeHoja = (modulo: object): modulo is typeof ModuloDeHoja =>

@@ -17,6 +17,7 @@ const mesas: readonly IdMotor[] = [
   ...[...registro.laboratorios.values()].flatMap((laboratorio) => [...laboratorio.mesas.keys()]),
   ...registro.instrumentos.keys(),
   'ins-muestra',
+  'ins-formas',
 ];
 
 describe('el dibujo de cada mesa', () => {

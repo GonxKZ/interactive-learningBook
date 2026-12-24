@@ -100,7 +100,7 @@ const ALFOMBRA = 0.07;
 /** El nombre va en un letrero echado hacia atrás, para que se lea de frente. */
 const LETRERO = { ancho: 7.1, fondo: 2, echado: 24, x: -2.3 } as const;
 /** Una columna del vector. Mide lo que cuenta, y con un cero no levanta nada. */
-const COLUMNA = { ancho: 1.55, fondo: 1.8, desde: 2.2, paso: 1.68, porUno: 0.3, suelo: 0.1 } as const;
+const COLUMNA = { ancho: 1.55, fondo: 1.8, desde: 2.2, paso: 1.68, porUno: 0.25, suelo: 0.1 } as const;
 
 const enX = (maquina: Maquina): number => (MAQUINAS.indexOf(maquina) - 1) * CARRIL;
 const enZ = (peldano: number): number => ((PELDANOS + 1) / 2 - peldano) * FONDO;

@@ -33,7 +33,7 @@
     "amenazas": [
       "Se cuentan ciclos del núcleo, no segundos. La frecuencia a la que iba no cambia el resultado mientras los datos estén en la caché.",
       "Había otros programas en marcha. Cada función se repite hasta que sale veinte veces con el otro hilo del núcleo parado, o durante un segundo, y se apunta la más corta.",
-      "Los 65 536 números están al azar, y la caché de segundo nivel los contiene a ellos y al resultado."
+      "Los 65 536 números están al azar, y la caché de segundo nivel los contiene a ellos y al resultado."
     ]
   }
 }

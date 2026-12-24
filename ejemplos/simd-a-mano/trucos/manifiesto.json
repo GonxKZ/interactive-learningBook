@@ -38,7 +38,7 @@
     },
     {
       "id": "todas",
-      "titulo": "Las 4 294 967 296 palabras de 32 bits",
+      "titulo": "Las 4 294 967 296 palabras de 32 bits",
       "orden": "g++ -std=c++23 -Wall -Wextra -O3 -march=x86-64-v4 todas.cpp -o todas && ./todas",
       "espera": {
         "clase": "exito",

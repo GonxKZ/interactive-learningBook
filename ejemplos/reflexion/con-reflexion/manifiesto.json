@@ -1,0 +1,151 @@
+{
+  "id": "reflexion/con-reflexion",
+  "titulo": "Trece programas que se miran a sí mismos",
+  "archivos": [
+    "alias.cpp",
+    "cinco-empalmes.cpp",
+    "columnas.cpp",
+    "de-texto.cpp",
+    "ficha.cpp",
+    "ida-y-vuelta.cpp",
+    "json.cpp",
+    "limites.cpp",
+    "nombre.cpp",
+    "otro-nombre.cpp",
+    "parametros.cpp",
+    "privados.cpp",
+    "repetir.cpp",
+    "tabla.sh"
+  ],
+  "pasos": [
+    {
+      "id": "tabla",
+      "titulo": "Con los compiladores del libro",
+      "orden": "LC_ALL=C.UTF-8 bash tabla.sh",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "compilan 0 de 13"
+        }
+      }
+    },
+    {
+      "id": "alias",
+      "titulo": "No compila con GCC 15.2",
+      "orden": "g++ -std=c++26 -fno-diagnostics-show-caret -fsyntax-only alias.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "error"
+      }
+    },
+    {
+      "id": "cinco-empalmes",
+      "titulo": "No compila con GCC 15.2",
+      "orden": "g++ -std=c++26 -fno-diagnostics-show-caret -fsyntax-only cinco-empalmes.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "error"
+      }
+    },
+    {
+      "id": "columnas",
+      "titulo": "No compila con GCC 15.2",
+      "orden": "g++ -std=c++26 -fno-diagnostics-show-caret -fsyntax-only columnas.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "error"
+      }
+    },
+    {
+      "id": "de-texto",
+      "titulo": "No compila con GCC 15.2",
+      "orden": "g++ -std=c++26 -fno-diagnostics-show-caret -fsyntax-only de-texto.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "error"
+      }
+    },
+    {
+      "id": "ficha",
+      "titulo": "No compila con GCC 15.2",
+      "orden": "g++ -std=c++26 -fno-diagnostics-show-caret -fsyntax-only ficha.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "error"
+      }
+    },
+    {
+      "id": "ida-y-vuelta",
+      "titulo": "No compila con GCC 15.2",
+      "orden": "g++ -std=c++26 -fno-diagnostics-show-caret -fsyntax-only ida-y-vuelta.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "error"
+      }
+    },
+    {
+      "id": "json",
+      "titulo": "No compila con GCC 15.2",
+      "orden": "g++ -std=c++26 -fno-diagnostics-show-caret -fsyntax-only json.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "error"
+      }
+    },
+    {
+      "id": "limites",
+      "titulo": "No compila con GCC 15.2",
+      "orden": "g++ -std=c++26 -fno-diagnostics-show-caret -fsyntax-only limites.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "error"
+      }
+    },
+    {
+      "id": "nombre",
+      "titulo": "No compila con GCC 15.2",
+      "orden": "g++ -std=c++26 -fno-diagnostics-show-caret -fsyntax-only nombre.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "error"
+      }
+    },
+    {
+      "id": "otro-nombre",
+      "titulo": "No compila con GCC 15.2",
+      "orden": "g++ -std=c++26 -fno-diagnostics-show-caret -fsyntax-only otro-nombre.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "error"
+      }
+    },
+    {
+      "id": "parametros",
+      "titulo": "No compila con GCC 15.2",
+      "orden": "g++ -std=c++26 -fno-diagnostics-show-caret -fsyntax-only parametros.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "error"
+      }
+    },
+    {
+      "id": "privados",
+      "titulo": "No compila con GCC 15.2",
+      "orden": "g++ -std=c++26 -fno-diagnostics-show-caret -fsyntax-only privados.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "error"
+      }
+    },
+    {
+      "id": "repetir",
+      "titulo": "No compila con GCC 15.2",
+      "orden": "g++ -std=c++26 -fno-diagnostics-show-caret -fsyntax-only repetir.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "error"
+      }
+    }
+  ],
+  "determinista": true
+}

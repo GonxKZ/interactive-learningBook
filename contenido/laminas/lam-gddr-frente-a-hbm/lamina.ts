@@ -1,0 +1,186 @@
+import type { Lamina } from '#dominio/anatomia/lamina.ts';
+
+const lamina: Lamina = {
+  id: 'lam-gddr-frente-a-hbm',
+  titulo: 'Memoria en la placa y memoria en el paquete',
+  pregunta: '¿Por dónde pasan los datos en cada una?',
+  omite: [
+    'Los controladores de memoria, que están dentro de la GPU y reparten los pedidos.',
+    'Las distancias y los grosores. En el paquete todo es mucho más pequeño de como se dibuja.',
+    'Cómo se guardan los bits. En las dos es DRAM.',
+  ],
+  fuentes: [
+    { recurso: '17-2016-nvidia-pascal-gp100-whitepaper', lugar: 'pág. 16' },
+    { recurso: '17-2025-nvidia-rtx-blackwell-whitepaper', lugar: 'pág. 47' },
+    { recurso: '17-2020-nvidia-ampere-a100-whitepaper', lugar: 'págs. 35 y 36' },
+  ],
+  piezas: [
+    {
+      id: 'placa',
+      padre: null,
+      nombre: 'Una tarjeta con GDDR',
+      categoria: 'implementacion',
+      queEs: 'La GPU en medio y los chips de memoria alrededor, soldados en la misma placa.',
+      porQue: 'Es barato, y cada fabricante decide cuántos chips pone.',
+      termino: 'memoria-gddr',
+    },
+    {
+      id: 'placa/gpu',
+      padre: 'placa',
+      nombre: 'La GPU',
+      categoria: 'implementacion',
+      queEs: 'El chip que calcula, en su paquete.',
+      porQue: 'Todo lo que gasta tiene que entrar por sus patillas.',
+    },
+    {
+      id: 'placa/chips',
+      padre: 'placa',
+      nombre: 'Los chips de memoria',
+      categoria: 'implementacion',
+      queEs: 'Cada uno en su propio paquete.',
+      porQue: 'Se sueldan sueltos, y por eso caben pocos cables hasta cada uno.',
+    },
+    {
+      id: 'placa/cables',
+      padre: 'placa',
+      nombre: 'Los cables de la placa',
+      categoria: 'implementacion',
+      queEs: 'Unos cientos. En la RTX 4090 son 384.',
+      porQue: 'Son gruesos y largos, y no caben más. Se hace que cada uno vaya deprisa.',
+      sinElla: 'La GPU no tendría de dónde leer.',
+      cifras: [
+        {
+          nombre: 'Cables',
+          valor: '384',
+          categoria: 'implementacion',
+          cita: { recurso: '17-2025-nvidia-rtx-blackwell-whitepaper', lugar: 'pág. 47' },
+        },
+        {
+          nombre: 'Por cada uno',
+          valor: '21 000 millones de bits por segundo',
+          categoria: 'implementacion',
+          cita: { recurso: '17-2025-nvidia-rtx-blackwell-whitepaper', lugar: 'pág. 47' },
+        },
+      ],
+    },
+    {
+      id: 'paquete',
+      padre: null,
+      nombre: 'Un paquete con HBM',
+      categoria: 'implementacion',
+      queEs: 'La GPU y la memoria en una sola pieza.',
+      porQue: 'Los cables quedan tan cortos que caben miles.',
+      termino: 'memoria-hbm',
+      cita: { recurso: '17-2016-nvidia-pascal-gp100-whitepaper', lugar: 'pág. 16' },
+    },
+    {
+      id: 'paquete/gpu',
+      padre: 'paquete',
+      nombre: 'La GPU',
+      categoria: 'implementacion',
+      queEs: 'El mismo papel que en la otra.',
+      porQue: 'Está a unos milímetros de su memoria.',
+    },
+    {
+      id: 'paquete/pila',
+      padre: 'paquete',
+      nombre: 'La pila',
+      categoria: 'implementacion',
+      queEs: 'Varios chips de DRAM, uno encima de otro.',
+      porQue: 'En el sitio de uno hay mucha más memoria.',
+      cita: { recurso: '17-2016-nvidia-pascal-gp100-whitepaper', lugar: 'pág. 16' },
+    },
+    {
+      id: 'paquete/pila/agujeros',
+      padre: 'paquete/pila',
+      nombre: 'Los conductores que la atraviesan',
+      categoria: 'implementacion',
+      queEs: 'Pasan de un chip al de abajo por agujeros hechos en el silicio.',
+      porQue: 'Cada piso tiene su camino hasta la base.',
+      sinElla: 'Solo se podría leer del chip de abajo.',
+      cifras: [
+        {
+          nombre: 'En un chip de HBM2',
+          valor: 'más de 5000',
+          categoria: 'implementacion',
+          cita: { recurso: '17-2016-nvidia-pascal-gp100-whitepaper', lugar: 'pág. 16' },
+        },
+      ],
+    },
+    {
+      id: 'paquete/lamina',
+      padre: 'paquete',
+      nombre: 'La lámina de silicio',
+      categoria: 'implementacion',
+      queEs: 'Una pieza de silicio debajo de todo, con cables y nada más.',
+      porQue: 'En silicio los cables se hacen con las mismas máquinas que un chip, y salen finísimos.',
+      sinElla: 'Habría que pasar por la placa, y allí no caben miles.',
+      cifras: [
+        {
+          nombre: 'Cables en la V100',
+          valor: '4096',
+          categoria: 'implementacion',
+          cita: { recurso: '17-2020-nvidia-ampere-a100-whitepaper', lugar: 'pág. 36' },
+        },
+        {
+          nombre: 'Por cada uno',
+          valor: '1800 millones de bits por segundo',
+          categoria: 'implementacion',
+          cita: { recurso: '17-2020-nvidia-ampere-a100-whitepaper', lugar: 'pág. 36' },
+        },
+      ],
+      cita: { recurso: '17-2016-nvidia-pascal-gp100-whitepaper', lugar: 'pág. 16' },
+    },
+  ],
+  relaciones: [
+    {
+      tipo: 'alimenta',
+      desde: 'placa/chips',
+      hacia: 'placa/cables',
+      explicacion: 'Ponen en ellos los bits que se les piden.',
+    },
+    { tipo: 'alimenta', desde: 'placa/cables', hacia: 'placa/gpu', explicacion: 'Pocos y muy rápidos.' },
+    {
+      tipo: 'alimenta',
+      desde: 'paquete/pila/agujeros',
+      hacia: 'paquete/lamina',
+      explicacion: 'Los bits bajan hasta la base y salen por la lámina.',
+    },
+    { tipo: 'alimenta', desde: 'paquete/lamina', hacia: 'paquete/gpu', explicacion: 'Muchos, y sin prisa.' },
+    {
+      tipo: 'necesita',
+      desde: 'paquete/pila',
+      hacia: 'paquete/pila/agujeros',
+      explicacion: 'Los chips de arriba no tienen otro camino.',
+    },
+    {
+      tipo: 'compite',
+      desde: 'placa',
+      hacia: 'paquete',
+      explicacion: 'Se elige una u otra según lo que mande, el precio o los bytes por segundo.',
+    },
+  ],
+  recorridos: [
+    {
+      id: 'gddr',
+      titulo: 'Un dato que viene de la placa',
+      pasos: [
+        { pieza: 'placa/chips', texto: 'Sale de uno de los chips.' },
+        { pieza: 'placa/cables', texto: 'Va por un cable con otros 21 000 millones de bits en ese segundo.' },
+        { pieza: 'placa/gpu', texto: 'Llega a la GPU.' },
+      ],
+    },
+    {
+      id: 'hbm',
+      titulo: 'Un dato que viene de la pila',
+      pasos: [
+        { pieza: 'paquete/pila', texto: 'Está en uno de los pisos.' },
+        { pieza: 'paquete/pila/agujeros', texto: 'Baja por el silicio.' },
+        { pieza: 'paquete/lamina', texto: 'Cruza la lámina, al lado de otros miles.' },
+        { pieza: 'paquete/gpu', texto: 'Llega a la GPU.' },
+      ],
+    },
+  ],
+};
+
+export default lamina;

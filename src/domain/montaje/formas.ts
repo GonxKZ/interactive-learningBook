@@ -1,0 +1,332 @@
+/**
+ * Lo que casi todas las láminas acaban escribiendo: tarjetas en las que cabe su letra, filas de celdas, bandejas a la
+ * medida de lo que llevan, flechas, árboles y la cámara desde la que se ve todo. Todo da sólidos corrientes, que se
+ * pueden cambiar uno a uno con `{ ...solido, luz: 1 }`.
+ */
+import { anchoDeLetra, camaraDe, proyectar } from './camara.ts';
+import type { Impreso, Material, Montaje, Pose, Solido, V3 } from './montaje.ts';
+
+/** Lo que cualquiera de estas formas deja añadir. */
+export type Mas = Partial<
+  Pick<
+    Solido,
+    'ejemplar' | 'giro' | 'tono' | 'canto' | 'luz' | 'aparte' | 'turno' | 'corta' | 'impresos' | 'minimo'
+  >
+>;
+
+export const caja = (
+  id: string,
+  pieza: string | null,
+  en: V3,
+  mide: V3,
+  material: Material,
+  mas: Mas = {},
+): Solido => ({ id, ...(pieza !== null && { pieza }), forma: 'caja', en, mide, material, ...mas });
+
+/** Un renglón impreso. En código, salvo que se diga otra cosa: casi todo lo que se rotula es un nombre o un valor. */
+export const letra = (
+  texto: string,
+  cuerpo: number,
+  en: Impreso['en'] = [0, 0],
+  mas: Partial<Pick<Impreso, 'tinta' | 'letra'>> = {},
+): Impreso => ({ texto, en, cuerpo, letra: 'codigo', ...mas });
+
+export interface Tarjeta {
+  /** De arriba abajo. Un renglón vacío deja su hueco. */
+  readonly renglones: readonly string[];
+  readonly cuerpo?: number;
+  /** Lo que mide como poco, para que varias salgan iguales. Si la letra no cabe, crece. */
+  readonly ancho?: number;
+  readonly fondo?: number;
+  readonly grosor?: number;
+  readonly material?: Material;
+  readonly letra?: Impreso['letra'];
+  readonly tinta?: Impreso['tinta'];
+}
+
+/** El renglón, de alto, y el aire que queda alrededor de la letra, en veces su cuerpo. */
+const RENGLON = 1.25;
+const AIRE = 0.6;
+
+/** Lo que mide una tarjeta con esos renglones, a lo ancho y a lo hondo. */
+export const medidaDe = ({
+  renglones,
+  cuerpo = 1,
+  ancho = 0,
+  fondo = 0,
+}: Tarjeta): readonly [number, number] => [
+  Math.max(ancho, ...renglones.map((uno) => anchoDeLetra(uno, cuerpo) + 2 * AIRE * cuerpo)),
+  Math.max(fondo, (renglones.length * RENGLON + AIRE) * cuerpo),
+];
+
+/** Una ficha con letra encima. Mide lo que pide su letra, así que no se sale nunca. */
+export function tarjeta(id: string, pieza: string | null, en: V3, que: Tarjeta, mas: Mas = {}): Solido {
+  const { renglones, cuerpo = 1, grosor = 0.4, material = 'papel', letra: cual = 'codigo', tinta } = que;
+  const [ancho, fondo] = medidaDe(que);
+  return caja(id, pieza, en, [ancho, grosor, fondo], material, {
+    impresos: renglones.flatMap((texto, i) =>
+      texto === ''
+        ? []
+        : [
+            letra(texto, cuerpo, [0, (i - (renglones.length - 1) / 2) * RENGLON * cuerpo], {
+              letra: cual,
+              ...(tinta !== undefined && { tinta }),
+            }),
+          ],
+    ),
+    ...mas,
+  });
+}
+
+/** Los sitios de `cuantos` puestos a la misma distancia, con el centro de la fila en `centro`. */
+export const enFila = (
+  cuantos: number,
+  paso: number,
+  centro: V3 = [0, 0, 0],
+  eje: 'x' | 'z' = 'x',
+): readonly V3[] =>
+  Array.from({ length: cuantos }, (_, i): V3 => {
+    const corre = (i - (cuantos - 1) / 2) * paso;
+    return eje === 'x'
+      ? [centro[0] + corre, centro[1], centro[2]]
+      : [centro[0], centro[1], centro[2] + corre];
+  });
+
+export interface Celda {
+  readonly pieza?: string;
+  readonly texto?: string;
+  readonly luz?: number;
+  readonly material?: Material;
+  readonly tono?: number;
+}
+
+export interface Celdas {
+  readonly celdas: readonly Celda[];
+  readonly centro: V3;
+  /** Lo que mide cada una como poco. Si a alguna no le cabe la letra, crecen todas. */
+  readonly mide?: V3;
+  readonly cuerpo?: number;
+  readonly hueco?: number;
+  /** Lo que se escribe delante de cada una, sobre la mesa: direcciones, posiciones… */
+  readonly alPie?: (i: number) => string;
+}
+
+/** Una fila de celdas: bytes, palabras de memoria, registros, las casillas de una cola. Su `id` es `id/0`, `id/1`… */
+export function celdas(
+  id: string,
+  pieza: string | null,
+  { celdas: suyas, centro, mide = [2, 0.8, 2], cuerpo = 0.9, hueco = 0.15, alPie }: Celdas,
+  mas: Mas = {},
+): readonly Solido[] {
+  const ancho = Math.max(
+    mide[0],
+    ...suyas.map(({ texto = '' }) => (texto === '' ? 0 : anchoDeLetra(texto, cuerpo) + AIRE * cuerpo)),
+    ...suyas.map((_, i) => (alPie === undefined ? 0 : anchoDeLetra(alPie(i), cuerpo * 0.8) + AIRE * cuerpo)),
+  );
+  const sitios = enFila(suyas.length, ancho + hueco, centro);
+  return suyas.flatMap((una, i) => {
+    const en = sitios[i] ?? centro;
+    const suya = una.pieza ?? pieza;
+    return [
+      caja(`${id}/${String(i)}`, suya, en, [ancho, mide[1], mide[2]], una.material ?? 'papel', {
+        tono: una.tono ?? (i % 2 === 0 ? 0 : -0.12),
+        luz: una.luz ?? 0,
+        impresos: una.texto === undefined || una.texto === '' ? [] : [letra(una.texto, cuerpo)],
+        ...mas,
+      }),
+      ...(alPie === undefined
+        ? []
+        : [
+            caja(
+              `${id}/${String(i)}/pie`,
+              suya,
+              [en[0], en[1], en[2] + mide[2] / 2 + cuerpo * 0.7],
+              [ancho, 0.05, cuerpo],
+              'papel',
+              { ...mas, impresos: [letra(alPie(i), cuerpo * 0.8)] },
+            ),
+          ]),
+    ];
+  });
+}
+
+/** De dónde a dónde llegan unos sólidos. Lo que gira y los hilos cuentan por sus extremos. */
+export function limites(solidos: readonly Solido[]): readonly [minimo: V3, maximo: V3] {
+  const puntos = solidos.flatMap((solido): readonly V3[] => {
+    const [x, y, z] = solido.en;
+    if (solido.forma === 'hilo') return [solido.en, solido.hasta];
+    if (solido.forma === 'nube' || solido.forma === 'hoja') return [solido.en];
+    const [ancho, alto, fondo] = solido.mide;
+    const [masX, masY, masZ] = (solido.copias?.cuantas ?? [1, 1, 1]).map(
+      (n, eje) => (n - 1) * (solido.copias?.paso[eje] ?? 0),
+    );
+    return [
+      [x - ancho / 2, y, z - fondo / 2],
+      [x + ancho / 2 + (masX ?? 0), y + alto + (masY ?? 0), z + fondo / 2 + (masZ ?? 0)],
+    ];
+  });
+  const de = (eje: 0 | 1 | 2, cual: (...n: readonly number[]) => number): number =>
+    cual(...puntos.map((p) => p[eje]));
+  return [
+    [de(0, Math.min), de(1, Math.min), de(2, Math.min)],
+    [de(0, Math.max), de(1, Math.max), de(2, Math.max)],
+  ];
+}
+
+/** La bandeja en la que se apoyan: los rodea a todos, con un margen, y queda justo debajo. */
+export function bandeja(
+  id: string,
+  pieza: string | null,
+  encima: readonly Solido[],
+  {
+    margen = 0.6,
+    grosor = 0.4,
+    material = 'carton',
+  }: { readonly margen?: number; readonly grosor?: number; readonly material?: Material } = {},
+  mas: Mas = {},
+): Solido {
+  const [[x0, y0, z0], [x1, , z1]] = limites(encima);
+  return caja(
+    id,
+    pieza,
+    [(x0 + x1) / 2, y0 - grosor, (z0 + z1) / 2],
+    [x1 - x0 + 2 * margen, grosor, z1 - z0 + 2 * margen],
+    material,
+    mas,
+  );
+}
+
+export interface Flecha {
+  readonly radio?: number;
+  readonly arco?: number;
+  /** Recogida en su principio, si lo que cuenta no es verdad todavía. Así se la ve salir. */
+  readonly tendida?: boolean;
+  readonly material?: Material;
+}
+
+/** Un hilo con una bola en la punta: a quién apunta, quién llama a quién, por dónde va un mensaje. */
+export function flecha(
+  id: string,
+  pieza: string | null,
+  de: V3,
+  a: V3,
+  { radio = 0.08, arco = 0.9, tendida = true, material = 'cobre' }: Flecha = {},
+  mas: Mas = {},
+): readonly Solido[] {
+  const punta: V3 = tendida ? a : [de[0], de[1] + 0.01, de[2]];
+  const comun = { ...(pieza !== null && { pieza }), material, luz: tendida ? 1 : 0, ...mas };
+  const bola = tendida ? radio * 4 : 0.002;
+  return [
+    {
+      ...comun,
+      id,
+      forma: 'hilo',
+      en: de,
+      hasta: punta,
+      radio: tendida ? radio : 0.001,
+      arco: tendida ? arco : 0,
+    },
+    {
+      ...comun,
+      id: `${id}/punta`,
+      forma: 'esfera',
+      en: [punta[0], punta[1] - bola / 2, punta[2]],
+      mide: [bola, bola, bola],
+    },
+  ];
+}
+
+export interface Rama {
+  readonly id: string;
+  readonly hijos?: readonly Rama[];
+}
+
+/**
+ * Dónde va cada nodo de un árbol, por su `id`: la raíz al fondo, y cada nivel más cerca de quien mira. Las hojas se
+ * reparten a la misma distancia y cada padre queda en medio de sus hijos.
+ */
+export function sitiosDelArbol(
+  raiz: Rama,
+  { entreHojas, entreNiveles, centro = [0, 0, 0] }: { entreHojas: number; entreNiveles: number; centro?: V3 },
+): ReadonlyMap<string, V3> {
+  const enX = new Map<string, readonly [x: number, nivel: number]>();
+  let hojas = 0;
+  let hondo = 0;
+  const poner = ({ id, hijos = [] }: Rama, nivel: number): number => {
+    if (enX.has(id)) throw new RangeError(`El árbol tiene dos nodos que se llaman «${id}»`);
+    enX.set(id, [0, nivel]);
+    hondo = Math.max(hondo, nivel);
+    const suyas = hijos.map((hijo) => poner(hijo, nivel + 1));
+    const [primera, ultima] = [suyas[0], suyas.at(-1)];
+    const x = primera === undefined || ultima === undefined ? hojas++ : (primera + ultima) / 2;
+    enX.set(id, [x, nivel]);
+    return x;
+  };
+  poner(raiz, 0);
+  return new Map(
+    [...enX].map(([id, [x, nivel]]): [string, V3] => [
+      id,
+      [
+        centro[0] + (x - (hojas - 1) / 2) * entreHojas,
+        centro[1],
+        centro[2] + (nivel - hondo / 2) * entreNiveles,
+      ],
+    ]),
+  );
+}
+
+/** El teléfono aprieta a lo ancho y el libro abierto a lo alto, porque allí la cámara no abre el campo. */
+const MARCOS = [
+  { ancho: 340, alto: 323 },
+  { ancho: 1108, alto: 324 },
+] as const;
+
+/** La pose más cercana desde la que se ven enteros unos sólidos, con algo de aire. */
+export function verTodo(
+  solidos: readonly Solido[],
+  {
+    grados = -20,
+    altura = 42,
+    aire = 0.04,
+  }: Partial<Pick<Pose, 'grados' | 'altura'>> & { aire?: number } = {},
+): Pose {
+  const [[x0, y0, z0], [x1, y1, z1]] = limites(solidos);
+  const mira: V3 = [(x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2];
+  const esquinas = [x0, x1].flatMap((x) => [y0, y1].flatMap((y) => [z0, z1].map((z): V3 => [x, y, z])));
+  const cabe = (distancia: number): boolean =>
+    MARCOS.every((marco) => {
+      const camara = camaraDe({ mira, distancia, grados, altura }, marco);
+      return esquinas.every((esquina) => {
+        const { x, y, fondo } = proyectar(camara, esquina);
+        return fondo > 0 && x >= aire && x <= 1 - aire && y >= aire && y <= 1 - aire;
+      });
+    });
+  let lejos = 1;
+  while (!cabe(lejos)) {
+    lejos *= 2;
+    if (lejos > 1e9) throw new RangeError('No hay ninguna distancia desde la que se vea todo');
+  }
+  let cerca = lejos / 2;
+  for (let vez = 0; vez < 20; vez += 1) {
+    const medio = (cerca + lejos) / 2;
+    if (cabe(medio)) lejos = medio;
+    else cerca = medio;
+  }
+  return { mira, distancia: lejos, grados, altura };
+}
+
+/** `estadoDelPaso` a partir de una lista de estados por recorrido. Un paso que no está es un error, y lo dice. */
+export const pasosDe =
+  <Estado>(pasos: Readonly<Record<string, readonly Estado[]>>) =>
+  (recorrido: string, paso: number): Estado => {
+    const estado = pasos[recorrido]?.[paso];
+    if (estado === undefined)
+      throw new RangeError(`El montaje no conoce el paso ${String(paso + 1)} de «${recorrido}»`);
+    return estado;
+  };
+
+/** Un montaje con la cámara puesta sola. `metros` es 1e-2 en lo que no tiene tamaño, como un árbol de sintaxis. */
+export const conCamara = (
+  solidos: readonly Solido[],
+  { metros = 1e-2, ...mirar }: { metros?: number } & Parameters<typeof verTodo>[1] = {},
+): Montaje => ({ metros, pose: verTodo(solidos, mirar), solidos });

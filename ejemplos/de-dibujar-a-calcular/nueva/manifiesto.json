@@ -1,0 +1,30 @@
+{
+  "id": "de-dibujar-a-calcular/nueva",
+  "titulo": "Pedir algo que esta GPU no tiene",
+  "archivos": [
+    "grupos.cu"
+  ],
+  "pasos": [
+    {
+      "id": "esta",
+      "titulo": "Compilado para la GPU del libro",
+      "orden": "nvcc -std=c++20 -arch=sm_89 grupos.cu -o grupos",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "this_cluster"
+      }
+    },
+    {
+      "id": "hopper",
+      "titulo": "Compilado para Hopper",
+      "orden": "nvcc -std=c++20 -arch=sm_90 grupos.cu -o grupos && ./grupos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "cudaErrorNoKernelImageForDevice"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -72,7 +72,7 @@ const LADOS: readonly Palabra[] = [
 ];
 const TABLA: Palabra = [{ id: 'tabla', bytes: 8, material: 'oro' }];
 const MARCA: Palabra = [
-  { id: 'marca', bytes: 1, material: 'resina', pieza: 'variante/marca' },
+  { id: 'marca', bytes: 1, material: 'oro', pieza: 'variante/marca' },
   { id: 'cola', bytes: 7, material: 'vidrio' },
 ];
 const SIN_USAR: Trozo = { id: 'hueco', bytes: 8, material: 'vidrio', pieza: 'variante/hueco' };
@@ -95,7 +95,7 @@ export const conVariante = (nodo: Nodo): readonly Palabra[] =>
 
 export const enElArray = (nodo: Nodo): readonly Palabra[] => [
   [
-    { id: 'clase', bytes: 1, material: 'resina' },
+    { id: 'clase', bytes: 1, material: 'oro' },
     { id: 'relleno', bytes: 3, material: 'vidrio' },
     { id: 'cual', bytes: 4, material: esSigno(nodo) ? 'cobre' : 'vidrio' },
   ],
@@ -234,7 +234,7 @@ const hilosDelArray: readonly Solido[] = NODOS.flatMap(({ izquierda }, cual): re
 });
 
 /** La tabla de los signos está detrás y a un lado, donde no la tapa ningún montón, y los tres la señalan. */
-const EN_LA_TABLA: V3 = [CENTROS.objetos - 7.9, BASE, -ESCALON - 0.6];
+const EN_LA_TABLA: V3 = [CENTROS.objetos - 9.2, BASE, -ESCALON - 0.6];
 const LA_TABLA: readonly Solido[] = [
   {
     id: 'tabla-de-binaria',
@@ -273,7 +273,7 @@ const LA_TABLA: readonly Solido[] = [
 
 const BANDEJAS: readonly Solido[] = (
   [
-    ['objetos', 18.4, '160 bytes'],
+    ['objetos', 19.7, '160 bytes'],
     ['variante', 15.6, '224 bytes'],
     ['array', 21.2, '112 bytes'],
   ] as const
@@ -281,12 +281,12 @@ const BANDEJAS: readonly Solido[] = (
   id: `bandeja-${manera}`,
   pieza: manera,
   forma: 'caja',
-  en: [CENTROS[manera] - (manera === 'objetos' ? 1.2 : 0), 0, 0.9],
+  en: [CENTROS[manera] - (manera === 'objetos' ? 1.85 : 0), 0, 0.9],
   mide: [ancho, BASE, 16],
   material: 'carton',
   tono: lugar % 2 === 0 ? 0.35 : 0.2,
   turno: 0,
-  impresos: [{ texto, en: [0, 6.7], cuerpo: 1.5, letra: 'interfaz' }],
+  impresos: [{ texto, en: [manera === 'objetos' ? 1.85 : 0, 6.7], cuerpo: 1.5, letra: 'interfaz' }],
 }));
 
 /** Cuántos resultados hay ya apuntados en cada paso de la segunda historia. */

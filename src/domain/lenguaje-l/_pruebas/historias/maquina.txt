@@ -171,9 +171,10 @@ presupuesto: Presupuesto = 2 de 1 000 000
 salida: Salida = 0 líneas
   Lo que el programa ha escrito hasta ahora con `escribe`. Si después falla, no se borra.
 instruccion: La instrucción que toca = `LOCAL_CARGA 1`
-  Su operando se refiere a el contador del bucle. Sale de la línea 8 del programa.
+  El 1 es el lugar del contador del bucle contando desde encima de la función. En la pila es el 2. Sale de la línea 8 del programa.
   [empieza en el byte: 11]
   [ocupa: 3 B]
+  apunta -> hueco-2: Es la variable que usa.
 marco-0: Marco 1 = `principal`
   Es el de la función que se está ejecutando.
   [sigue por el byte: 11]
@@ -185,9 +186,9 @@ marco-0: Marco 1 = `principal`
       Se quedó en la pila al declararla. Su sitio no cambia mientras dure su bloque.
       apunta -> celda-0: La función usa una variable de fuera, y está en esa celda.
     hueco-2: El contador del bucle, en el lugar 2 = `0`
-      Se quedó en la pila al declararla. Su sitio no cambia mientras dure su bloque.
+      La ha puesto el `para`, y el programa no puede nombrarla. Se va cuando acaba el bucle.
     hueco-3: El límite del bucle, en el lugar 3 = `2`
-      Se quedó en la pila al declararla. Su sitio no cambia mientras dure su bloque.
+      La ha puesto el `para`, y el programa no puede nombrarla. Se va cuando acaba el bucle.
 celda-0: Celda 1 = `0`
   Está cerrada: la variable ya no está en la pila, y su valor vive aquí.
 
@@ -199,7 +200,7 @@ presupuesto: Presupuesto = 4 de 1 000 000
 salida: Salida = 0 líneas
   Lo que el programa ha escrito hasta ahora con `escribe`. Si después falla, no se borra.
 instruccion: La instrucción que toca = `SUMA_E`
-  No lleva nada más que su número. Sale de la línea 8 del programa.
+  No lleva operando. Sale de la línea 8 del programa.
   [empieza en el byte: 68]
   [ocupa: 1 B]
 marco-0: Marco 1 = `principal`
@@ -213,9 +214,9 @@ marco-0: Marco 1 = `principal`
       Se quedó en la pila al declararla. Su sitio no cambia mientras dure su bloque.
       apunta -> celda-0: La función usa una variable de fuera, y está en esa celda.
     hueco-2: El contador del bucle, en el lugar 2 = `0`
-      Se quedó en la pila al declararla. Su sitio no cambia mientras dure su bloque.
+      La ha puesto el `para`, y el programa no puede nombrarla. Se va cuando acaba el bucle.
     hueco-3: El límite del bucle, en el lugar 3 = `2`
-      Se quedó en la pila al declararla. Su sitio no cambia mientras dure su bloque.
+      La ha puesto el `para`, y el programa no puede nombrarla. Se va cuando acaba el bucle.
     hueco-4: Valor de paso, en el lugar 4 = `0`
       Una operación lo ha dejado aquí, y la que lo necesite lo sacará.
     hueco-5: Valor de paso, en el lugar 5 = `1`

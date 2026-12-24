@@ -34,6 +34,12 @@
     font-size: 0.6875rem;
   }
 
+  /* Lo que no se llama así en el programa. */
+  .maquina i {
+    color: var(--tinta-secundaria);
+    font-style: italic;
+  }
+
   .maquina__rotulo {
     display: flex;
     justify-content: space-between;
@@ -67,12 +73,38 @@
     text-align: end;
   }
 
-  .maquina__orden > span {
+  .maquina__dice {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    column-gap: 0.5rem;
+    min-inline-size: 0;
+  }
+
+  .maquina__dice > span {
     overflow-wrap: anywhere;
+  }
+
+  /* Si lleva un nombre al lado, es el nombre el que se acorta. */
+  .maquina__dice > span:not(:only-child) {
+    flex: none;
   }
 
   .maquina__orden em {
     color: var(--tinta-secundaria);
+  }
+
+  .maquina__dice > :is(i, code),
+  .maquina__hueco > span {
+    padding-block: 0.2em;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .maquina__dice > i {
+    font-family: var(--letra-prosa);
+    font-size: 1.08em;
   }
 
   .maquina__orden[data-toca] {
@@ -142,6 +174,12 @@
   /* Lo que ha dejado una operación y sacará otra, que no tiene nombre. */
   .maquina__hueco[data-de-paso] {
     background: repeating-linear-gradient(135deg, var(--acento-suave) 0 2px, transparent 2px 7px);
+    print-color-adjust: exact;
+  }
+
+  /* La lee, la cambia o la llama la instrucción marcada, y lleva la misma barra que ella. */
+  .maquina :is(.maquina__hueco, .maquina__celda)[data-usada] {
+    box-shadow: inset 3px 0 0 var(--acento);
     print-color-adjust: exact;
   }
 
@@ -276,6 +314,30 @@
 
     .maquina__orden:not([data-toca]) {
       display: none;
+    }
+
+    .maquina__dice {
+      flex-wrap: wrap;
+    }
+
+    .maquina__dice > :is(i, code) {
+      margin-inline-start: auto;
+    }
+
+    .maquina__salida,
+    .maquina__gasto {
+      padding-inline: 0;
+    }
+
+    .maquina__orden,
+    .maquina__pie,
+    .maquina__salida,
+    .maquina__gasto {
+      column-gap: 0.1875rem;
+    }
+
+    .maquina__orden {
+      grid-template-columns: 0.875rem minmax(0, 1fr);
     }
 
     .maquina__salida > code {

@@ -56,6 +56,28 @@ test('al devolver, la `i` pasa de la pila a su celda', async ({ page }) => {
   await expect(pieza(mesa, 'marco-1')).toHaveCount(0);
 });
 
+test('la instrucción lleva al lado el nombre de su variable, y en la pila se marca su lugar', async ({
+  page,
+}) => {
+  const mesa = await abrir(page, 'un-bucle');
+  const usada = mesa.locator('.maquina__hueco[data-usada]');
+  await avanzar(mesa, 14);
+  await expect(pieza(mesa, 'instruccion')).toHaveText(/LOCAL_GUARDA 0\s*s$/u);
+  await expect(usada).toHaveCount(1);
+  await expect(usada).toHaveAttribute('data-pieza', 'hueco-1');
+  await expect(usada.locator('code')).toHaveText('s');
+  await avanzar(mesa, 1);
+  await expect(usada).toHaveCount(0);
+});
+
+test('lo que pone el `para` no se confunde con una variable del programa', async ({ page }) => {
+  const mesa = await abrir(page, 'una-variable-que-se-muda');
+  await expect(huecos(mesa).locator('code')).toHaveText(['limite']);
+  await expect(huecos(mesa).locator('i')).toHaveText(['hasta', 'va por', 'función', 'función']);
+  await pieza(mesa, 'hueco-4').click();
+  await expect(mesa.locator('.nota')).toContainText('el programa no puede nombrarla');
+});
+
 test('el lector escribe su programa, y si está mal se le dice en qué línea', async ({ page }) => {
   const mesa = await abrir(page, 'dos-que-comparten', 390, 844);
   const programa = mesa.getByRole('textbox', { name: 'El programa' });

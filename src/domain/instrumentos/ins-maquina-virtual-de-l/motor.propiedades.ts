@@ -32,8 +32,7 @@ const salidaDe = (estados: readonly Estado[]): readonly string[] => estados.at(-
 function dePaso({ fuente, nucleo }: Estado): number {
   const { preparado } = preparar(fuente);
   if (preparado === null) return 0;
-  return huecosDe(nucleo, preparado).filter(({ variable, esFuncion }) => variable === undefined && !esFuncion)
-    .length;
+  return huecosDe(nucleo, preparado).filter(({ clase }) => clase === 'paso').length;
 }
 
 const escena = (id: string) => {
@@ -110,5 +109,144 @@ describe('dos-que-comparten', () => {
       '',
     ]);
     expect(salidaDe(estados)).toEqual(['1']);
+  });
+});
+
+/** Una estructura, una función con parámetros, otra que se lleva una variable y un bucle con un salto dentro. */
+const DE_TODO = `estructura Punto { x: Ent, y: Ent }
+fn suma(p: Punto, mas: Ent) -> Ent { devuelve p.y + mas; }
+fn cuenta() -> fn() {
+    var total = 30;
+    devuelve fn() {
+        total = total + suma(Punto { x: 1, y: 7 }, 3);
+        escribe(texto(total));
+    };
+}
+fn principal() {
+    sea apunta = cuenta();
+    para i en 0..2 {
+        si i < 1 { apunta(); }
+    }
+}
+`;
+
+describe('la nota de la instrucción que toca', () => {
+  const notas = recorrer(DE_TODO).flatMap((estado) => {
+    const pieza = motor.examinar(estado, 'instruccion');
+    return pieza === null ? [] : [{ estado, pieza }];
+  });
+  const laDe = (valor: string) => {
+    const nota = notas.find(({ pieza }) => pieza.valor === `\`${valor}\``);
+    if (nota === undefined) throw new Error(`no se ha ejecutado ninguna ${valor}`);
+    return nota;
+  };
+
+  it.each([
+    ['SUMA_E', 'No lleva operando. Sale de la línea 2 del programa.'],
+    ['CONST 1', 'El 1 es el lugar de `2` entre las constantes de la función.'],
+    [
+      'LOCAL_CARGA 0',
+      'El 0 es el lugar de `apunta` contando desde encima de la función. En la pila es el 1.',
+    ],
+    [
+      'LOCAL_CARGA 1',
+      'El 1 es el lugar del contador del bucle contando desde encima de la función. En la pila es el 2.',
+    ],
+    ['GLOBAL_CARGA 7', 'El 7 es el lugar de `suma` entre lo que se declara fuera de las funciones.'],
+    ['CAPTURA_CARGA 0', 'El 0 es el lugar de `total` entre las variables que la función se llevó de fuera.'],
+    ['NUEVO 1', 'El 1 es el lugar de `Punto` entre las estructuras del programa.'],
+    ['FIJA 1', 'El 1 es el lugar de `y` entre los campos de la estructura.'],
+    ['CAMPO 1', 'El 1 es el lugar de `y` entre los campos de la estructura.'],
+    ['LLAMA 0', 'El 0 es cuántos argumentos recibe la función, que está en lo alto de la pila.'],
+    ['LLAMA 2', 'El 2 es cuántos argumentos recibe la función, que está en la pila debajo de ellos.'],
+    [
+      'NATIVA 0 1',
+      'El 0 es el lugar de `escribe` entre las funciones de la biblioteca, y el 1, cuántos argumentos recibe.',
+    ],
+  ])('%s', (valor, dice) => {
+    expect(laDe(valor).pieza.explicacion).toContain(dice);
+  });
+
+  it('un salto dice cuánto avanza o retrocede, y a qué byte lleva', () => {
+    const saltos = notas.filter(({ pieza }) => /^`(?:SALTA|VUELTA)/u.test(pieza.valor));
+    for (const { estado, pieza } of saltos) {
+      const [, cuanto = '', adonde = ''] =
+        /^El (\d+) es cuántos bytes hay que (?:avanzar|retroceder) desde el final de la instrucción\. Lleva al (\d+)\./u.exec(
+          pieza.explicacion,
+        ) ?? [];
+      const { donde = -1 } = estado.nucleo.marcos.at(-1) ?? {};
+      const final = donde + 3;
+      expect(pieza.valor).toContain(` ${cuanto}\``);
+      expect(Number(adonde)).toBe(
+        pieza.valor.startsWith('`VUELTA') ? final - Number(cuanto) : final + Number(cuanto),
+      );
+    }
+    expect(new Set(saltos.map(({ pieza }) => pieza.valor.split(' ')[0]))).toEqual(
+      new Set(['`SALTA_SI_FALSO', '`VUELTA']),
+    );
+  });
+
+  it('lleva a lo que usa: la fila de la variable, su celda o la función a la que llama', () => {
+    const LLEVA: readonly (readonly [RegExp, RegExp])[] = [
+      [/^`LOCAL_/u, /^hueco-/u],
+      [/^`CAPTURA_/u, /^celda-/u],
+      [/^`LLAMA /u, /^hueco-/u],
+    ];
+    for (const { estado, pieza } of notas) {
+      const [, adonde] = LLEVA.find(([cual]) => cual.test(pieza.valor)) ?? [];
+      expect(pieza.relaciones).toHaveLength(adonde === undefined ? 0 : 1);
+      const [relacion] = pieza.relaciones;
+      if (relacion === undefined || adonde === undefined) continue;
+      expect(relacion.hacia).toMatch(adonde);
+      const usada = motor.examinar(estado, relacion.hacia);
+      if (pieza.valor.startsWith('`LLAMA ')) expect(usada?.valor).toMatch(/^`fn/u);
+      const [, nombre] = /el lugar del? (.+?) contando/u.exec(pieza.explicacion) ?? [];
+      if (nombre !== undefined) expect(usada?.nombre).toContain(nombre);
+    }
+  });
+});
+
+describe('cada lugar de la pila dice por qué hay algo en él', () => {
+  const estados = recorrer(`sea dos = 1 + 1;\n${DE_TODO}`);
+  const explicaciones = (nombre: string): readonly string[] =>
+    Array.from(
+      new Set(
+        estados.flatMap((estado) =>
+          estado.nucleo.pila.flatMap((_, lugar) => {
+            const pieza = motor.examinar(estado, `hueco-${lugar}`);
+            return pieza?.nombre.startsWith(`${nombre}, en`) === true ? [pieza.explicacion] : [];
+          }),
+        ),
+      ),
+    );
+
+  it.each([
+    ['Variable `total`', 'Se quedó en la pila al declararla. Su sitio no cambia mientras dure su bloque.'],
+    ['Variable `apunta`', 'Se quedó en la pila al declararla. Su sitio no cambia mientras dure su bloque.'],
+    ['Variable `i`', 'Es una copia de por dónde va el bucle. Cada vuelta hace la suya.'],
+    ['Parámetro `p`', 'Quien llama dejó aquí el argumento. Para la función es una variable más.'],
+    ['Parámetro `mas`', 'Quien llama dejó aquí el argumento. Para la función es una variable más.'],
+    [
+      'El contador del bucle',
+      'La ha puesto el `para`, y el programa no puede nombrarla. Se va cuando acaba el bucle.',
+    ],
+    [
+      'El límite del bucle',
+      'La ha puesto el `para`, y el programa no puede nombrarla. Se va cuando acaba el bucle.',
+    ],
+    [
+      'La función que se ejecuta',
+      'Quien llama deja aquí la función, debajo de los argumentos. Al volver, el resultado ocupa su sitio.',
+    ],
+    [
+      'Un sitio vacío',
+      'Se está calculando el valor de una declaración, y no hay ninguna función a la que llamar. El resultado ocupará este sitio.',
+    ],
+    [
+      'El resultado',
+      'Es lo que queda en la pila al acabar. Se lo lleva el anfitrión, que es quien lo había pedido.',
+    ],
+  ])('%s', (nombre, dice) => {
+    expect(explicaciones(nombre)).toEqual([dice]);
   });
 });

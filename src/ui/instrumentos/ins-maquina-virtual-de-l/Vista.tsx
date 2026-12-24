@@ -3,12 +3,20 @@
  * que son suyos. Debajo están las celdas de las variables que se comparten y lo que lleva escrito el programa.
  */
 import { mesaDeLaMaquinaDeL } from '#dominio/instrumentos/ins-maquina-virtual-de-l/instrumento.ts';
-import { desensamblar, glosar, huecosDe, mostrarValor, preparar } from '#dominio/lenguaje-l/index.ts';
+import {
+  desensamblar,
+  glosar,
+  huecosDe,
+  mostrarValor,
+  nombreDelOperando,
+  preparar,
+} from '#dominio/lenguaje-l/index.ts';
 import type {
   ConfiguracionDeEjecucion,
   FuncionCompilada,
   Hueco,
   InstruccionLeida,
+  Nombrado,
   ProgramaPreparado,
 } from '#dominio/lenguaje-l/index.ts';
 import { numeroEscrito } from '#dominio/texto/numeros.ts';
@@ -22,6 +30,17 @@ type ConPrograma = Pick<Props, 'estado' | 'pieza'> & { readonly preparado: Progr
 const A_LA_VISTA = 11;
 
 const nombreDe = ({ nombre }: FuncionCompilada): string => (nombre === '' ? 'fn' : nombre);
+
+/** Las dos variables que pone el `para`. Se leen con su valor detrás: «va por 8» y «hasta 100». */
+const DEL_PARA: ReadonlyMap<string, string> = new Map([
+  ['el contador del bucle', 'va por'],
+  ['el límite del bucle', 'hasta'],
+]);
+
+/** Un nombre del programa va como código. Lo que no está en el programa, en cursiva. */
+function Nombre({ nombre, oculta }: Nombrado) {
+  return oculta ? <i>{DEL_PARA.get(nombre) ?? nombre}</i> : <code>{nombre}</code>;
+}
 
 function escribirOperandos(
   { modulo }: ProgramaPreparado,
@@ -50,11 +69,15 @@ function Codigo({ estado, pieza, preparado }: ConPrograma) {
       <span className="maquina__rotulo">Código de {nombreDe(funcion)}</span>
       {todas.slice(desde, desde + A_LA_VISTA).map((leida) => {
         const operandos = escribirOperandos(preparado, funcion, leida);
+        const nombrado = nombreDelOperando(preparado, { funcion, leida });
         const dentro = (
           <>
             <small>{leida.donde}</small>
-            <span>
-              {leida.nombre} <em>{operandos}</em>
+            <span className="maquina__dice">
+              <span>
+                {leida.nombre} <em>{operandos}</em>
+              </span>
+              {nombrado === null ? null : <Nombre {...nombrado} />}
             </span>
           </>
         );
@@ -73,34 +96,34 @@ function Codigo({ estado, pieza, preparado }: ConPrograma) {
   );
 }
 
-function comoSeLlama({ esFuncion, variable }: Hueco): string {
-  if (esFuncion) return 'función';
-  if (variable === undefined) return '';
-  return variable.oculta
-    ? variable.nombre.replace(/^(?:el|la) /u, '').replace(' del bucle', '')
-    : variable.nombre;
-}
+/** Lo que se lee en un lugar de la pila que no es de ninguna variable. */
+const SIN_VARIABLE = { funcion: 'función', 'sin-funcion': null, paso: null, resultado: 'resultado' } as const;
+
+/** Lo que toca la instrucción marcada: la variable que lee o que cambia, su celda o la función a la que llama. */
+const loQueUsa = (estado: Props['estado']): readonly string[] =>
+  mesaDeLaMaquinaDeL.motor.examinar(estado, 'instruccion')?.relaciones.map(({ hacia }) => hacia) ?? [];
 
 function Huecos({
   estado,
   pieza,
   huecos,
 }: Pick<Props, 'estado' | 'pieza'> & { readonly huecos: readonly Hueco[] }) {
+  const usa = loQueUsa(estado);
   return huecos.toReversed().map((hueco) => {
-    const celda = estado.nucleo.celdas.findIndex(
-      (una) => una.clase === 'abierta' && una.lugar === hueco.lugar,
-    );
+    const { clase, lugar, valor } = hueco;
+    const celda = estado.nucleo.celdas.findIndex((una) => una.clase === 'abierta' && una.lugar === lugar);
     return (
       <span
-        key={hueco.lugar}
+        key={lugar}
         className="maquina__hueco"
-        data-de-paso={hueco.variable === undefined && !hueco.esFuncion ? '' : undefined}
+        data-de-paso={clase === 'paso' ? '' : undefined}
         data-con-celda={celda === -1 ? undefined : ''}
-        {...pieza(`hueco-${hueco.lugar}`)}
+        data-usada={usa.includes(`hueco-${lugar}`) ? '' : undefined}
+        {...pieza(`hueco-${lugar}`)}
       >
-        <small>{hueco.lugar}</small>
-        <span>{comoSeLlama(hueco)}</span>
-        <b data-valor>{hueco.esFuncion && hueco.valor === null ? 'vacío' : mostrarValor(hueco.valor)}</b>
+        <small>{lugar}</small>
+        <span>{clase === 'variable' ? <Nombre {...hueco.variable} /> : <i>{SIN_VARIABLE[clase]}</i>}</span>
+        <b data-valor>{clase === 'sin-funcion' ? 'vacío' : mostrarValor(valor)}</b>
       </span>
     );
   });
@@ -146,10 +169,17 @@ function Pila({ estado, pieza, preparado }: ConPrograma) {
 
 function Celdas({ estado, pieza }: Pick<Props, 'estado' | 'pieza'>) {
   const { celdas, pila } = estado.nucleo;
+  const usa = loQueUsa(estado);
   return (
     <div className="maquina__celdas banco__desliza">
       {celdas.map((celda, numero) => (
-        <span key={numero} className="maquina__celda" data-clase={celda.clase} {...pieza(`celda-${numero}`)}>
+        <span
+          key={numero}
+          className="maquina__celda"
+          data-clase={celda.clase}
+          data-usada={usa.includes(`celda-${numero}`) ? '' : undefined}
+          {...pieza(`celda-${numero}`)}
+        >
           <span>Celda {numero + 1}</span>
           <b data-valor>
             {mostrarValor(celda.clase === 'cerrada' ? celda.valor : (pila[celda.lugar] ?? null))}

@@ -116,10 +116,10 @@ const PASOS: Readonly<Record<string, readonly Estado[]>> = {
 export const estadoDelPaso = pasosDe(PASOS) satisfies EstadoDelPaso<Estado>;
 
 const SUELO = 0.4;
-const COLUMNA = 2.1;
-const FILA = 1.35;
-const TABLA_X = -20.4;
-const TABLA_Z = -8.6;
+const COLUMNA = 2.35;
+const FILA = 1.72;
+const TABLA_X = -21.08;
+const TABLA_Z = -10.34;
 
 function tabla(marcha: Marcha, mira: Mira | undefined): readonly Solido[] {
   const ir = mira === 'ir';
@@ -128,23 +128,24 @@ function tabla(marcha: Marcha, mira: Mira | undefined): readonly Solido[] {
   const fila = ir ? debajo : arriba(marcha).estado;
   const columna = COLUMNAS.indexOf(ir ? (regla(marcha)?.[0] ?? '') : viene(marcha));
   const en = (f: number, c: number): V3 => [
-    TABLA_X + c * COLUMNA + (c > FICHAS.length ? 0.6 : 0),
+    TABLA_X + c * COLUMNA + (c > FICHAS.length ? 0.5 : 0),
     SUELO,
     TABLA_Z + f * FILA,
   ];
+  // Las casillas vacías se quedan más bajas que las que mandan algo.
   const una = (f: number, c: number, texto: string, luz: number, cabeza: boolean): Solido =>
     caja(
       `casilla-${String(f)}-${String(c)}`,
       cabeza ? 'tabla' : c > FICHAS.length ? 'tabla/ir' : 'tabla/accion',
       en(f, c),
-      [COLUMNA - 0.12, cabeza ? 0.5 : luz === 1 ? 0.9 : 0.35, FILA - 0.12],
+      [COLUMNA - 0.1, cabeza ? 0.5 : luz === 1 ? 0.7 : texto === '.' ? 0.2 : 0.4, FILA - 0.1],
       cabeza ? 'cobre' : 'papel',
       {
         luz,
         tono: !cabeza && f % 2 === 0 ? -0.08 : 0,
-        aparte: [0, cabeza ? 0.6 : 1.6, 0],
+        aparte: [f > 0 && c === 0 ? -0.7 : c > FICHAS.length ? 0.5 : 0, 1.2, f === 0 ? -0.7 : 0],
         turno: 0,
-        impresos: texto === '' || texto === '.' ? [] : [letra(texto, 0.85)],
+        impresos: texto === '.' ? [] : [letra(texto, cabeza ? 1.4 : 1.25)],
       },
     );
   const luzDe = (f: number, c: number): number => {
@@ -163,10 +164,15 @@ function tabla(marcha: Marcha, mira: Mira | undefined): readonly Solido[] {
   return [bandeja('mesa-de-la-tabla', 'tabla', suyas, { margen: 0.5, grosor: SUELO }), ...suyas];
 }
 
-const PELDANO = 2.5;
-const PILA_X = 3;
-const PILA_Z = 8;
-const subida = (i: number): number => 0.55 * (i + 1);
+const PELDANO = 3.15;
+const PILA_X = 4.93;
+const PILA_Z = 6.5;
+/** A la derecha de la tabla: detrás, los dos movimientos y el árbol, y delante, lo que queda por leer y la pila. */
+const DERECHA_X = PILA_X + 2.5 * PELDANO;
+const DERECHA_ANCHO = 6 * PELDANO + 1;
+/** Lo que se adelanta lo que se quita. */
+const QUITA = 3.2;
+const subida = (i: number): number => 0.4 + 0.17 * i;
 
 function pila(marcha: Marcha, mira: Mira | undefined): readonly Solido[] {
   const mango = largoDelMango(marcha);
@@ -178,8 +184,9 @@ function pila(marcha: Marcha, mira: Mira | undefined): readonly Solido[] {
   const suelta = (i: number): boolean => enMano && i >= primero;
   const peldanos = suyos.flatMap(({ simbolo, estado }, i): readonly Solido[] => {
     const x = PILA_X + i * PELDANO;
-    const z = PILA_Z + (suelta(i) ? 3.4 : 0);
-    const mas: Mas = { aparte: [0, 0.5 * i, 0], turno: 0.4 };
+    const z = PILA_Z + (suelta(i) ? QUITA : 0);
+    // Al despiezar se adelanta, para no taparle la entrada a quien mira.
+    const mas: Mas = { aparte: [0, 0.4 + 0.12 * i, suelta(i) ? 0 : 0.9], turno: 0.4 };
     const deArriba = i === ultimo;
     const alto = subida(i);
     const luzEstado =
@@ -193,23 +200,23 @@ function pila(marcha: Marcha, mira: Mira | undefined): readonly Solido[] {
             caja(
               `simbolo-${String(i)}`,
               'pila/simbolo',
-              [x, SUELO, z - 0.65],
-              [PELDANO - 0.15, alto, 1.7],
+              [x, SUELO, z - 0.7],
+              [PELDANO - 0.15, alto, 1.8],
               'papel',
               {
                 ...mas,
                 luz: deSimbolo || (deArriba && mira === 'estado') ? 0.8 : 0,
-                impresos: [letra(simbolo, 1.2)],
+                impresos: [letra(simbolo, 1.6)],
               },
             ),
           ]),
       caja(
         `estado-${String(i)}`,
         i === 0 ? 'pila/fondo' : 'pila/estado',
-        [x, SUELO, z + 0.85],
-        [PELDANO - 0.15, alto, 1.2],
+        [x, SUELO, z + 0.9],
+        [PELDANO - 0.15, alto, 1.4],
         'cobre',
-        { ...mas, luz: luzEstado ? 1 : 0, impresos: [letra(String(estado), 0.95)] },
+        { ...mas, luz: luzEstado ? 1 : 0, impresos: [letra(String(estado), 1.3)] },
       ),
     ];
   });
@@ -220,20 +227,23 @@ function pila(marcha: Marcha, mira: Mira | undefined): readonly Solido[] {
         tarjeta(
           'el-mango',
           'pila/mango',
-          [PILA_X + (primero + (mango - 1) / 2) * PELDANO, SUELO, PILA_Z + (enMano ? 5.7 : 2.3)],
-          { renglones: ['mango'], cuerpo: 0.85, ancho, fondo: 1.4, grosor: 0.3, letra: 'interfaz' },
-          { luz: mira === 'mango' || enMano ? 1 : 0, aparte: [0, 0.8, 0], turno: 0.4 },
+          enMano
+            ? // Al lado de lo que se ha quitado, que se ha venido a su sitio.
+              [PILA_X + (primero - 1 - mango / 2) * PELDANO + PELDANO / 2, SUELO, PILA_Z + QUITA]
+            : [PILA_X + (primero + (mango - 1) / 2) * PELDANO, SUELO, PILA_Z + 2.35],
+          { renglones: ['mango'], cuerpo: 1.15, ancho, fondo: 1.4, grosor: 0.3, letra: 'interfaz' },
+          { luz: mira === 'mango' || enMano ? 1 : 0, aparte: [0, 0.8, enMano ? 0 : 1.6], turno: 0.4 },
         ),
       ]
     : [];
   return [
-    caja('mesa-de-la-pila', 'pila', [PILA_X + 2.5 * PELDANO, 0, PILA_Z + 2.4], [16.4, SUELO, 8.6], 'carton'),
+    caja('mesa-de-la-pila', 'pila', [DERECHA_X, 0, PILA_Z + 1.55], [DERECHA_ANCHO, SUELO, 7.3], 'carton'),
     ...peldanos,
     ...barra,
   ];
 }
 
-const ENTRADA_Z = 3.6;
+const ENTRADA_Z = 3.1;
 const enLaEntrada = (i: number): V3 => [PILA_X + i * PELDANO, SUELO, ENTRADA_Z];
 
 function entrada(marcha: Marcha, mira: Mira | undefined): readonly Solido[] {
@@ -244,30 +254,36 @@ function entrada(marcha: Marcha, mira: Mira | undefined): readonly Solido[] {
       `entrada-${String(i)}`,
       ficha === '$' ? 'entrada/final' : 'entrada',
       enLaEntrada(i),
-      [PELDANO - 0.15, leida ? 0.08 : 0.8, 1.7],
+      [PELDANO - 0.15, leida ? 0.08 : 0.6, 1.7],
       'papel',
       {
         ...mas,
         tono: leida ? -0.3 : 0,
         luz: i === marcha.leidas && mira === 'casilla' ? 1 : 0,
-        impresos: [letra(ficha, 1.1)],
+        impresos: [letra(ficha, 1.5)],
       },
     );
   });
   const [x, y, z] = enLaEntrada(Math.min(marcha.leidas, FRASE.length - 1));
   return [
-    bandeja('mesa-de-la-entrada', 'entrada', suyas, { margen: 0.5, grosor: SUELO }),
+    caja(
+      'mesa-de-la-entrada',
+      'entrada',
+      [DERECHA_X, 0, ENTRADA_Z - 0.9],
+      [DERECHA_ANCHO, SUELO, 3.8],
+      'carton',
+    ),
     ...suyas,
     tarjeta(
       'la-que-viene',
       'entrada/viene',
-      [x, y, z - 1.55],
+      [x, y, z - 1.8],
       {
         renglones: ['viene'],
-        cuerpo: 0.65,
+        cuerpo: 1.05,
         ancho: PELDANO - 0.15,
-        fondo: 1.1,
-        grosor: 0.3,
+        fondo: 1.3,
+        grosor: 0.45,
         material: 'cobre',
         letra: 'interfaz',
       },
@@ -276,41 +292,47 @@ function entrada(marcha: Marcha, mira: Mira | undefined): readonly Solido[] {
   ];
 }
 
+/** Lo que ocupa cada movimiento, y dónde está el primero. */
+const MOVIMIENTO = { ancho: 7.9, fondo: 5.7, z: -8.85 } as const;
+const MOVIMIENTO_X = DERECHA_X - DERECHA_ANCHO / 2 + MOVIMIENTO.ancho / 2;
+const movimientoZ = (i: number): number => MOVIMIENTO.z + i * (MOVIMIENTO.fondo + 0.3);
+
 /** Los dos movimientos que hay. Está encendido el que manda la casilla. */
 function movimientos(marcha: Marcha, mira: Mira | undefined): readonly Solido[] {
   const suya = regla(marcha);
   const que = accion(marcha);
   const mas: Mas = { aparte: [0, 1.2, 0], turno: 0.8 };
-  const x = PILA_X + 7.4 * PELDANO;
   const una = (
     cual: 'desplazar' | 'reducir',
     renglones: readonly string[],
-    z: number,
+    i: 0 | 1,
     toca: boolean,
   ): Solido =>
-    tarjeta(
+    caja(
       cual,
       cual,
-      [x, SUELO, z],
-      { renglones, cuerpo: 0.9, ancho: 7.2, fondo: 3, grosor: 0.6 },
-      { ...mas, luz: toca ? (mira === 'casilla' ? 1 : 0.4) : 0 },
+      [MOVIMIENTO_X, SUELO, movimientoZ(i)],
+      [MOVIMIENTO.ancho - 0.6, 0.6, MOVIMIENTO.fondo - 0.6],
+      'papel',
+      {
+        ...mas,
+        luz: toca ? (mira === 'casilla' ? 1 : 0.4) : 0,
+        impresos: renglones.map((uno, k) => letra(uno, 1.3, [0, (k - (renglones.length - 1) / 2) * 1.6])),
+      },
     );
   const ultima = marcha.nodos.at(-1) ?? '';
   const desplaza = que.startsWith('d') || mira === 'desplaza';
   const suyas = [
     una(
       'desplazar',
-      ['desplazar', que.startsWith('d') ? `y va al ${que.slice(1)}` : 'la que viene'],
-      ENTRADA_Z,
+      que.startsWith('d') ? ['desplazar', viene(marcha), `y va al ${que.slice(1)}`] : ['desplazar'],
+      0,
       desplaza,
     ),
     una(
       'reducir',
-      [
-        'reducir',
-        suya === null ? (que === 'ok' ? 'ya no queda nada' : 'el mango') : `${suya[1]}  a  ${suya[0]}`,
-      ],
-      PILA_Z,
+      suya === null ? [que === 'ok' ? 'aceptar' : 'reducir'] : ['reducir', suya[1], `a ${suya[0]}`],
+      1,
       suya !== null || (mira === 'reduce' && ultima.startsWith('reducida')),
     ),
   ];
@@ -321,8 +343,8 @@ function movimientos(marcha: Marcha, mira: Mira | undefined): readonly Solido[] 
       caja(
         `mesa-de-movimiento-${String(i)}`,
         una_.pieza ?? null,
-        [x, 0, una_.en[2]],
-        [8.2, SUELO, 4],
+        [MOVIMIENTO_X, 0, una_.en[2]],
+        [MOVIMIENTO.ancho, SUELO, MOVIMIENTO.fondo],
         'carton',
       ),
     ),
@@ -330,7 +352,7 @@ function movimientos(marcha: Marcha, mira: Mira | undefined): readonly Solido[] 
     ...flecha(
       'entra',
       'desplazar',
-      [fichaX, fichaY + 0.8, ENTRADA_Z + 0.6],
+      [fichaX, fichaY + 0.6, ENTRADA_Z + 0.7],
       [cima + (que.startsWith('d') ? PELDANO : 0), SUELO + 0.1, PILA_Z - 0.6],
       { tendida: que.startsWith('d'), arco: 0.6 },
       mas,
@@ -364,9 +386,9 @@ const ROTULOS: Readonly<Record<string, string>> = {
   ),
 };
 const NODOS = sitiosDelArbol(RAICES, {
-  entreHojas: 4.6,
-  entreNiveles: 2.1,
-  centro: [PILA_X + 4.6 * PELDANO, SUELO, -3.8],
+  entreHojas: 2.15,
+  entreNiveles: 2.27,
+  centro: [16.9, SUELO, -5.85],
 });
 
 function arbol({ nodos }: Marcha, mira: Mira | undefined): readonly Solido[] {
@@ -376,11 +398,11 @@ function arbol({ nodos }: Marcha, mira: Mira | undefined): readonly Solido[] {
   const mas: Mas = { aparte: [0, 1.4, 0], turno: 1 };
   const alto = (id: string): number => (hecho(id) ? 0.8 : 0.1);
   const suyos = [...NODOS].map(([id, en]) =>
-    caja(id, piezaDe(id), en, [2.6, alto(id), 1.35], id.startsWith('ficha') ? 'papel' : 'cobre', {
+    caja(id, piezaDe(id), en, [1.9, alto(id), 1.4], id.startsWith('ficha') ? 'papel' : 'cobre', {
       ...mas,
       luz: mira === 'nodo' && id === nodos.at(-1) ? 1 : 0,
       tono: hecho(id) ? 0 : -0.25,
-      impresos: [letra(ROTULOS[id] ?? '', 0.95)],
+      impresos: [letra(ROTULOS[id] ?? '', 1.35)],
     }),
   );
   const ramas = (rama: Rama): readonly Solido[] =>
@@ -392,9 +414,9 @@ function arbol({ nodos }: Marcha, mira: Mira | undefined): readonly Solido[] {
           ? flecha(
               `rama-${hijo.id}`,
               piezaDe(rama.id),
-              [de[0], de[1] + 0.8, de[2] - 0.5],
-              [a[0] + Math.sign(de[0] - a[0]) * 0.9, a[1] + 0.4, a[2] + 0.72],
-              { arco: 0.15, radio: 0.06 },
+              [de[0], de[1] + 0.8, de[2] - 0.6],
+              [a[0] + Math.sign(de[0] - a[0]) * 0.65, a[1] + 0.4, a[2] + 0.8],
+              { arco: 0.25, radio: 0.08 },
               { ...mas, luz: 0 },
             )
           : []),

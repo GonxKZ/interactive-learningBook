@@ -134,7 +134,7 @@ const PROBLEMAS: Readonly<Record<Problema['tipo'], { readonly rotulo: string; re
 };
 const ORDENES: Readonly<Record<Orden, string>> = {
   filas: 'Por filas, de una en una',
-  'a-la-vez': 'Todas las que se pueda a la vez',
+  'a-la-vez': 'Todas las que se puedan a la vez',
   libreta: 'Preguntando y apuntando',
 };
 

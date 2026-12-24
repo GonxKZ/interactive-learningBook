@@ -55,7 +55,7 @@ export const mesaDeLaTabla: Mesa<Configuracion, Estado, Accion, Suceso> = {
         'La misma tabla, rellenada de dos maneras. En la primera se calculan en cada turno todas las que ya tienen lo que necesitan. Mira qué forma hacen.',
       configuracion: { problema: PALABRAS, orden: 'a-la-vez' },
       comparar: {
-        rotulos: ['Todas las que se pueda', 'Por filas'],
+        rotulos: ['Todas las que se puedan', 'Por filas'],
         configuracion: { problema: PALABRAS, orden: 'filas' },
       },
       horizonte: 43,

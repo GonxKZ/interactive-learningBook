@@ -1,0 +1,12 @@
+---
+/** Las escenas de los médicos, cada una como sale en el capítulo. */
+import { mesaDeLosMedicos } from '#dominio/instrumentos/ins-medicos-de-guardia/instrumento.ts';
+import Mesa from '../../laboratorio/Mesa.astro';
+---
+
+<section aria-labelledby="muestra-guardia">
+  <h2 id="muestra-guardia">Dos médicos y una guardia</h2>
+  {mesaDeLosMedicos.escenarios.map(({ id }) => (
+    <Mesa mesa={mesaDeLosMedicos.ficha.id} escena={id} />
+  ))}
+</section>

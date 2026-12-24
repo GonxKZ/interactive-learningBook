@@ -1,0 +1,199 @@
+/*
+ * El cuadro es un papel con dos renglones. Debajo hay una hoja por médico, con su foto pegada un poco torcida y la lista
+ * de lo que va a hacer. Al acabar lleva un sello, y la que se aborta queda con el borde a rayas.
+ */
+@layer componentes {
+  .guardia {
+    display: grid;
+    gap: 0.25rem;
+    grid-template-columns: minmax(0, 1fr);
+    max-block-size: var(--alto-de-dibujo);
+    font-size: 0.875rem;
+    line-height: 1.35;
+  }
+
+  .guardia :is(p, ol) {
+    margin: 0;
+    padding: 0;
+  }
+
+  .guardia__cuadro {
+    display: grid;
+    column-gap: var(--e4);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    border: 1px solid var(--linea-firme);
+    background: var(--papel);
+  }
+
+  .guardia .guardia__cuadro > p {
+    padding: 0.1875rem 0.5rem;
+  }
+
+  .guardia__cuadro > p:first-child {
+    grid-column: 1 / -1;
+    border-block-end: 1px solid var(--linea);
+  }
+
+  .guardia__fila[data-puesto='libre'] {
+    background: var(--acento-suave);
+  }
+
+  .guardia__fila[data-puesto='libre'] b {
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  .guardia__flechas {
+    inline-size: 100%;
+    block-size: 2.25rem;
+    fill: none;
+    stroke: var(--tinta-secundaria);
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .guardia__flechas [data-encendida] {
+    stroke: var(--tinta);
+  }
+
+  .guardia__flechas [data-las-dos] {
+    stroke: var(--acento);
+    stroke-width: 3;
+  }
+
+  .guardia__hojas {
+    display: grid;
+    gap: var(--e3);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .guardia__hoja {
+    display: grid;
+    gap: 0.25rem;
+    align-content: start;
+    padding: 0.5rem;
+    border: 1px solid var(--linea);
+    background: var(--papel);
+  }
+
+  /* El sitio de la foto mide lo mismo antes de hacerla. */
+  .guardia .guardia__foto {
+    min-block-size: calc(2lh + 0.75rem);
+    padding: 0.3125rem 0.375rem;
+    border: 1px solid var(--linea-firme);
+    background: var(--papel-elevado);
+    font-size: 0.8125rem;
+    rotate: -0.75deg;
+  }
+
+  .guardia .guardia__foto[data-vacia] {
+    border-style: dashed;
+    color: var(--tinta-secundaria);
+    rotate: none;
+  }
+
+  .guardia__hoja ol {
+    list-style: none;
+  }
+
+  .guardia__hoja li {
+    position: relative;
+    margin: 0;
+    padding-inline-start: 1.125rem;
+  }
+
+  .guardia__hoja li::before {
+    content: '';
+    position: absolute;
+    inset-block-start: 0.3em;
+    inset-inline-start: 0;
+    box-sizing: border-box;
+    inline-size: 0.75rem;
+    block-size: 0.75rem;
+    border: 1px solid var(--tinta-secundaria);
+  }
+
+  .guardia__hoja li[data-va='hecho']::before {
+    background: var(--tinta-secundaria);
+    box-shadow: inset 0 0 0 2px var(--papel);
+  }
+
+  .guardia__hoja li[data-va='ahora'] {
+    font-weight: var(--peso-fuerte);
+  }
+
+  .guardia__hoja li[data-va='ahora']::before {
+    border: 2px solid var(--acento);
+  }
+
+  .guardia__hoja li:is([data-va='falta'], [data-va='tachado']) {
+    color: var(--tinta-secundaria);
+  }
+
+  .guardia__hoja li[data-va='tachado'] {
+    text-decoration: line-through;
+  }
+
+  .guardia .guardia__sello {
+    justify-self: end;
+    padding-inline: 0.375rem;
+    border: 1.5px solid transparent;
+    color: var(--tinta-secundaria);
+    font-style: italic;
+  }
+
+  .guardia__hoja[data-acaba] .guardia__sello {
+    border-color: currentcolor;
+    color: var(--tinta);
+    font-style: normal;
+    font-weight: var(--peso-fuerte);
+    rotate: -2deg;
+  }
+
+  .guardia__hoja[data-acaba='aborta'] {
+    border-style: dashed;
+    border-color: var(--acento);
+  }
+
+  .guardia__hoja[data-acaba='aborta'] .guardia__sello {
+    color: var(--acento);
+  }
+
+  /* En el teléfono más estrecho, para que quepa sin partir renglones. */
+  @container vista (max-width: 18rem) {
+    .guardia {
+      font-size: 0.75rem;
+      line-height: 1.3;
+    }
+
+    .guardia .guardia__cuadro > p {
+      padding-inline: 0.3125rem;
+    }
+
+    .guardia__cuadro {
+      column-gap: 0;
+    }
+
+    .guardia__hojas {
+      gap: 0.5rem;
+    }
+
+    .guardia__hoja {
+      padding: 0.3125rem;
+    }
+
+    .guardia__de {
+      display: none;
+    }
+
+    .guardia .guardia__foto {
+      padding: 0.25rem;
+      font-size: 0.75rem;
+    }
+
+    .guardia__flechas {
+      block-size: 1.75rem;
+    }
+  }
+}

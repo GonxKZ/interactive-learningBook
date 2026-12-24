@@ -1,9 +1,10 @@
 /**
- * Las cajas son los ámbitos, unas dentro de otras como en el texto. Cada función tiene delante su fila de ranuras, y cada
- * declaración baja por un hilo a la que le ha tocado. Un uso busca saliendo de caja en caja.
+ * Las cajas son los ámbitos, unas dentro de otras como en el texto. En medio de cada función va su fila de ranuras.
+ * Detrás está lo que se declara primero, encima de la ranura que le toca, y delante, lo que viene después en el texto.
+ * Un uso busca saliendo de caja en caja.
  */
 import type { EstadoDelPaso } from '#dominio/montaje/contrato.ts';
-import { bandeja, caja, celdas, conCamara, flecha, pasosDe, tarjeta } from '#dominio/montaje/formas.ts';
+import { caja, conCamara, enFila, flecha, letra, pasosDe } from '#dominio/montaje/formas.ts';
 import type { Mas } from '#dominio/montaje/formas.ts';
 import type { Montaje, Solido, V3 } from '#dominio/montaje/montaje.ts';
 
@@ -26,9 +27,9 @@ export const REPOSO: Estado = {
 };
 const NUMERAR = [
   ['portada', ['portada'], ['portada']],
-  ['ocultas', ['portada', 'por dónde', 'hasta'], ['portada', 'ocultas']],
-  ['i', ['portada', 'por dónde', 'hasta', 'i'], ['portada', 'ocultas', 'i']],
-  ['frase', ['portada', 'por dónde', 'hasta', 'i', 'frase'], ['portada', 'ocultas', 'i', 'frase']],
+  ['ocultas', ['portada', 'va por', 'hasta'], ['portada', 'ocultas']],
+  ['i', ['portada', 'va por', 'hasta', 'i'], ['portada', 'ocultas', 'i']],
+  ['frase', ['portada', 'va por', 'hasta', 'i', 'frase'], ['portada', 'ocultas', 'i', 'frase']],
   ['para', ['portada'], ['portada']],
   ['n-de-principal', ['portada', 'n'], ['portada', 'n-de-principal']],
 ] as const;
@@ -46,217 +47,286 @@ const SUELO = 0.4;
 const PISO = 0.6;
 const GROSOR = 0.5;
 const SUBE: Mas = { aparte: [0, 1.6, 0], turno: 0.5 };
-const RANURA_Z = 7.4;
+/** De detrás adelante: lo declarado, las ranuras y lo que viene después. */
+const [DETRAS, RANURAS, DELANTE] = [-5.95, -0.5, 5.85];
+const FONDO = 16.8;
+/** Lo que ocupa una ranura, con el hueco hasta la siguiente. */
+const PASO = 5.4;
+const Y = SUELO + PISO;
+
+const CUERPO = 1.25;
 
 interface Nombre {
   readonly id: string;
-  readonly renglones: readonly string[];
+  /** Lo que lleva escrito, y dónde: cuánto a la derecha y en qué renglón. */
+  readonly escrito: readonly (readonly [texto: string, x: number, renglon: number])[];
   readonly en: V3;
   readonly ancho: number;
   readonly uso?: boolean;
 }
+/** Uno o dos renglones centrados. */
+const centrados = (...renglones: readonly string[]): Nombre['escrito'] =>
+  renglones.map((texto, i) => [texto, 0, i - (renglones.length - 1) / 2] as const);
 
-const ficha = ({ id, renglones, en, ancho, uso = false }: Nombre, luz: number, mas: Mas = SUBE): Solido =>
-  tarjeta(
+const ficha = ({ id, escrito, en, ancho, uso = false }: Nombre, luz: number): Solido =>
+  caja(id, id, en, [ancho, GROSOR, 3.3], uso ? 'papel' : 'cobre', {
+    ...SUBE,
+    luz,
+    impresos: escrito.map(([texto, x, renglon]) => letra(texto, CUERPO, [x, renglon * 1.45])),
+  });
+
+/** Las ranuras de una función, con su número delante. */
+const ranurasDe = (
+  funcion: 'contador' | 'principal',
+  x: number,
+  suyas: readonly { readonly texto: string; readonly luz: number }[],
+): readonly Solido[] => {
+  const mas: Mas = { aparte: [0, 0.6, 0], turno: 0.2 };
+  const sitios = enFila(suyas.length, PASO, [x, Y, RANURAS]);
+  return suyas.flatMap(({ texto, luz }, i) => {
+    const [centro] = sitios[i] ?? [x];
+    return [
+      caja(
+        `ranura-de-${funcion}-${String(i)}`,
+        funcion,
+        [centro, Y, RANURAS],
+        [PASO - 0.15, 0.6, 1.9],
+        'papel',
+        {
+          ...mas,
+          luz,
+          tono: texto === LIBRE ? -0.3 : 0,
+          impresos: texto === LIBRE ? [] : [letra(texto, 1.18)],
+        },
+      ),
+      caja(
+        `numero-de-${funcion}-${String(i)}`,
+        funcion,
+        [centro, Y, RANURAS + 1.7],
+        [1.8, 0.05, 1.3],
+        'papel',
+        {
+          ...mas,
+          impresos: [letra(String(i), 1.2)],
+        },
+      ),
+    ];
+  });
+};
+
+/** De una declaración a la ranura que le ha tocado, que está justo delante. */
+const toca = (id: string, i: number, [de, y]: readonly [x: number, y: number], a: number, luce: boolean) =>
+  flecha(
+    `toca-${id}-${String(i)}`,
     id,
-    id,
-    en,
-    { renglones, cuerpo: 0.9, ancho, fondo: 2.6, grosor: GROSOR, material: uso ? 'papel' : 'cobre' },
-    { ...mas, luz },
+    [de, y + GROSOR / 2, DETRAS + 1.65],
+    [a, Y + 0.6, RANURAS - 0.6],
+    { arco: 0.4, radio: 0.08 },
+    { ...SUBE, luz: luce ? 1 : 0 },
   );
 
-const CONTADOR_X = -11.6;
-const DENTRO: V3 = [CONTADOR_X, SUELO + PISO, 1.7];
+const CONTADOR_X = -10.9;
+const CONTADOR_ANCHO = 16.4;
 
 function contador({ capturada, halla, mira }: Estado): readonly Solido[] {
   const luz = (id: string): number => (mira === id ? 1 : 0);
-  const y = SUELO + PISO;
-  const nombre: Nombre = {
-    id: 'nombre',
-    renglones: ['1  nombre', 'capturada'],
-    en: [CONTADOR_X + 4.6, y, -4.6],
-    ancho: 7.4,
-  };
-  const laN: Nombre = {
-    id: 'n-de-contador',
-    renglones: ['2  var n = 0', capturada ? 'capturada' : 'sin usar aún'],
-    en: [CONTADOR_X - 4.2, y, -4.6],
-    ancho: 8,
-  };
-  const usos: Nombre = {
-    id: 'usos-de-n',
-    renglones: ['4  n = n + 1', '5  texto(n)'],
-    en: [CONTADOR_X - 4.2, y + PISO, 1.7],
-    ancho: 8,
-    uso: true,
-  };
-  const uso: Nombre = {
-    id: 'uso-de-nombre',
-    renglones: ['5  nombre ++'],
-    en: [CONTADOR_X + 4.6, y + PISO, 1.7],
-    ancho: 7.4,
-    uso: true,
-  };
-  const dentro = [ficha(usos, luz('usos-de-n')), ficha(uso, luz('uso-de-nombre'))];
-  const ranuras = celdas(
-    'ranura-de-contador',
-    'contador',
+  const declarados: readonly Nombre[] = [
     {
-      celdas: [{ texto: 'nombre' }, { texto: 'n', luz: mira === 'n-de-contador' ? 0.6 : 0 }],
-      centro: [CONTADOR_X, y, RANURA_Z],
-      mide: [4.6, 0.6, 1.7],
-      cuerpo: 0.85,
-      alPie: (i) => String(i),
+      id: 'nombre',
+      escrito: centrados('1 nombre', 'capturada'),
+      en: [CONTADOR_X - 3.95, Y, DETRAS],
+      ancho: 7.6,
     },
-    { aparte: [0, 0.6, 0], turno: 0.2 },
-  );
+    {
+      id: 'n-de-contador',
+      escrito: centrados('2 var n', capturada ? 'capturada' : 'sin usar'),
+      en: [CONTADOR_X + 3.95, Y, DETRAS],
+      ancho: 7.6,
+    },
+  ];
+  const usos: readonly Nombre[] = [
+    {
+      id: 'uso-de-nombre',
+      escrito: centrados('5', 'nombre ++'),
+      en: [CONTADOR_X - 4.35, Y + PISO, DELANTE],
+      ancho: 6.9,
+      uso: true,
+    },
+    {
+      id: 'usos-de-n',
+      escrito: centrados('4 n = n + 1', '5 texto(n)'),
+      en: [CONTADOR_X + 3.55, Y + PISO, DELANTE],
+      ancho: 8.5,
+      uso: true,
+    },
+  ];
+  // Por fuera de las ranuras, para no pasar por encima de ninguna letra.
+  const busca = (id: string, lado: -1 | 1, tendida: boolean, luce: boolean): readonly Solido[] =>
+    flecha(
+      `busca-${id}`,
+      id,
+      [CONTADOR_X + lado * 6.8, Y + PISO + GROSOR, DELANTE - 1.1],
+      [CONTADOR_X + lado * 6.8, Y + GROSOR, DETRAS + 1.1],
+      { tendida, arco: 0.7 },
+      { ...SUBE, luz: luce ? 1 : 0 },
+    );
   return [
-    caja('piso-de-contador', 'contador', [CONTADOR_X, SUELO, 1.4], [18.4, PISO, 16.4], 'papel', {
-      luz: 0,
+    caja('piso-de-contador', 'contador', [CONTADOR_X, SUELO, 0], [CONTADOR_ANCHO, PISO, FONDO], 'papel', {
       aparte: [0, 0.4, 0],
       turno: 0,
     }),
-    ficha(nombre, luz('nombre')),
-    ficha(laN, luz('n-de-contador')),
-    caja('piso-de-dentro', 'la-de-dentro', DENTRO, [17.4, PISO, 4], 'carton', {
+    ...declarados.map((uno) => ficha(uno, luz(uno.id))),
+    ...ranurasDe('contador', CONTADOR_X, [
+      { texto: 'nombre', luz: mira === 'nombre' ? 1 : 0 },
+      { texto: 'n', luz: mira === 'n-de-contador' ? 0.6 : 0 },
+    ]),
+    ...toca('nombre', 0, [CONTADOR_X - 2.7, Y], CONTADOR_X - PASO / 2, luz('nombre') > 0),
+    ...toca('n-de-contador', 1, [CONTADOR_X + 2.7, Y], CONTADOR_X + PASO / 2, luz('n-de-contador') > 0),
+    caja('piso-de-dentro', 'la-de-dentro', [CONTADOR_X, Y, DELANTE], [16, PISO, 4], 'carton', {
       luz: luz('la-de-dentro'),
       aparte: [0, 1, 0],
       turno: 0.4,
     }),
-    ...dentro,
-    ...ranuras,
-    ...busca('de-n', 'usos-de-n', usos.en, laN.en, halla, mira === 'n-de-contador'),
-    ...busca('de-nombre', 'uso-de-nombre', uso.en, nombre.en, true, false),
+    ...usos.map((uno) => ficha(uno, luz(uno.id))),
+    ...busca('uso-de-nombre', -1, true, false),
+    ...busca('usos-de-n', 1, halla, mira === 'n-de-contador'),
   ];
 }
 
-/** Del uso a su declaración, que está más atrás en el texto. */
-const busca = (
-  id: string,
-  pieza: string,
-  uso: V3,
-  declara: V3,
-  tendida: boolean,
-  luce: boolean,
-): readonly Solido[] =>
-  flecha(
-    `busca-${id}`,
-    pieza,
-    [uso[0] + 2.6, uso[1] + GROSOR, uso[2] - 1],
-    [declara[0] + 2.6, declara[1] + GROSOR, declara[2] + 1],
-    { tendida, arco: 0.8 },
-    { ...SUBE, luz: luce ? 1 : 0 },
-  );
-
-const PRINCIPAL_X = 10.4;
+const PRINCIPAL_X = 12.1;
+const PRINCIPAL_ANCHO = 29.2;
+/** El centro de la ranura `i`. Lo que se declara va detrás, a la misma altura. */
+const enRanura = (i: number): number => PRINCIPAL_X + (i - 2) * PASO;
 
 function principal({ ranuras, puestos, mira }: Estado): readonly Solido[] {
   const luz = (id: string): number => (mira === id ? 1 : 0);
-  const y = SUELO + PISO;
-  const yPara = y + PISO;
+  const yPara = Y + PISO;
   const nombres: readonly (Nombre & { readonly ranura: readonly number[] })[] = [
-    { id: 'portada', renglones: ['9  sea portada'], en: [PRINCIPAL_X - 5.8, y, -5], ancho: 9.4, ranura: [0] },
+    {
+      id: 'portada',
+      escrito: centrados('9 sea', 'portada'),
+      en: [enRanura(0) - 0.3, Y, DETRAS],
+      ancho: 5.3,
+      ranura: [0],
+    },
     {
       id: 'ocultas',
-      renglones: ['sin nombre', 'por dónde y hasta'],
-      en: [PRINCIPAL_X - 5, yPara, -0.9],
-      ancho: 11,
+      // Debajo de `sin nombre`, cada una encima de su ranura.
+      escrito: [
+        ['sin nombre', 0, -0.5],
+        ['va por\u00a0\u00a0\u00a0hasta', -0.1, 0.5],
+      ],
+      en: [enRanura(1.5), yPara, DETRAS],
+      ancho: 10.8,
       ranura: [1, 2],
     },
-    { id: 'i', renglones: ['10  i'], en: [PRINCIPAL_X + 3.3, yPara, -0.9], ancho: 4.4, ranura: [3] },
-    { id: 'frase', renglones: ['11  frase'], en: [PRINCIPAL_X + 8.5, yPara, -0.9], ancho: 5.6, ranura: [4] },
     {
-      id: 'n-de-principal',
-      renglones: ['14  sea n = 7'],
-      en: [PRINCIPAL_X - 5.4, y, 3.4],
-      ancho: 8.4,
-      ranura: [1],
+      id: 'i',
+      escrito: centrados('10 para', 'i'),
+      en: [enRanura(3), yPara, DETRAS],
+      ancho: 5.3,
+      ranura: [3],
+    },
+    {
+      id: 'frase',
+      escrito: centrados('11 sea', 'frase'),
+      en: [enRanura(4), yPara, DETRAS],
+      ancho: 5.3,
+      ranura: [4],
     },
   ];
+  const laN: Nombre = {
+    id: 'n-de-principal',
+    escrito: centrados('14 sea', 'n = 7'),
+    en: [enRanura(1), Y, DELANTE],
+    ancho: 5.3,
+  };
   const uso: Nombre = {
     id: 'uso-de-n',
-    renglones: ['15  texto(n)'],
-    en: [PRINCIPAL_X + 6, y, 3.4],
-    ancho: 8,
+    escrito: centrados('15 texto(n)'),
+    en: [enRanura(3), Y, DELANTE],
+    ancho: 8.4,
     uso: true,
   };
-  const suyas = celdas(
-    'ranura-de-principal',
-    'principal',
-    {
-      celdas: Array.from({ length: 5 }, (_, i) => {
-        const texto = ranuras[i] ?? LIBRE;
-        const nueva = nombres.some(({ id, ranura }) => id === mira && ranura.includes(i));
-        return { texto, luz: nueva ? 1 : 0, tono: texto === LIBRE ? -0.3 : 0 };
-      }),
-      centro: [PRINCIPAL_X, y, RANURA_Z],
-      mide: [4.4, 0.6, 1.7],
-      cuerpo: 0.75,
-      hueco: 0.15,
-      alPie: (i) => String(i),
-    },
-    { aparte: [0, 0.6, 0], turno: 0.2 },
-  );
-  const enRanura = (i: number): V3 => {
-    const una = suyas.find(({ id }) => id === `ranura-de-principal/${String(i)}`);
-    return una === undefined ? [0, 0, 0] : [una.en[0], y + 0.6, RANURA_Z - 0.6];
-  };
-  const hilos = nombres
-    .filter(({ id }) => puestos.includes(id))
-    .flatMap(({ id, en, ranura }) =>
-      ranura.flatMap((i) => {
-        const [x, alto, z] = enRanura(i);
-        return flecha(
-          `toca-${id}-${String(i)}`,
-          id,
-          [en[0] + Math.max(-2, Math.min(2, x - en[0])), en[1] + GROSOR / 2, en[2] + 1.3],
-          [x, alto, z],
-          { arco: 0.5, radio: 0.07 },
-          { ...SUBE, luz: id === mira ? 1 : 0 },
-        );
-      }),
-    );
+  const todos = [...nombres, { ...laN, ranura: [1] }];
   return [
-    caja('piso-de-principal', 'principal', [PRINCIPAL_X, SUELO, 1.4], [24, PISO, 16.4], 'papel', {
+    caja('piso-de-principal', 'principal', [PRINCIPAL_X, SUELO, 0], [PRINCIPAL_ANCHO, PISO, FONDO], 'papel', {
       aparte: [0, 0.4, 0],
       turno: 0,
     }),
-    caja('piso-del-para', 'para', [PRINCIPAL_X + 0.6, y, -0.9], [22.4, PISO, 3.6], 'carton', {
+    caja('piso-del-para', 'para', [enRanura(2.5), Y, DETRAS], [4 * PASO + 0.2, PISO, 4], 'carton', {
       luz: luz('para'),
       aparte: [0, 1, 0],
       turno: 0.4,
     }),
-    ...nombres.map((uno) => ficha(uno, luz(uno.id))),
-    ficha(uso, luz('uso-de-n')),
-    ...suyas,
-    ...hilos,
+    ...[...nombres, laN, uso].map((uno) => ficha(uno, luz(uno.id))),
+    ...ranurasDe(
+      'principal',
+      PRINCIPAL_X,
+      Array.from({ length: 5 }, (_, i) => ({
+        texto: ranuras[i] ?? LIBRE,
+        luz: todos.some(({ id, ranura }) => id === mira && ranura.includes(i)) ? 1 : 0,
+      })),
+    ),
+    ...nombres
+      .filter(({ id }) => puestos.includes(id))
+      .flatMap(({ id, en, ranura }) =>
+        ranura.flatMap((i) => toca(id, i, [enRanura(i), en[1]], enRanura(i), id === mira)),
+      ),
+    // Esta llega por delante, y a un lado del número de la ranura.
     ...flecha(
-      'busca-de-n-de-principal',
+      'toca-n-de-principal-1',
+      'n-de-principal',
+      [enRanura(1) + 1.7, Y + GROSOR / 2, DELANTE - 1.65],
+      [enRanura(1) + 1.7, Y + 0.6, RANURAS + 0.6],
+      { tendida: puestos.includes('n-de-principal'), arco: 0.4, radio: 0.08 },
+      { ...SUBE, luz: luz('n-de-principal') },
+    ),
+    ...flecha(
+      'busca-uso-de-n',
       'uso-de-n',
-      [uso.en[0] - 4, y + GROSOR, uso.en[2]],
-      [PRINCIPAL_X - 1.4, y + GROSOR, 3.4],
-      { arco: 0.6 },
+      [enRanura(3) - 4, Y + GROSOR, DELANTE],
+      [enRanura(1) + 2.1, Y + GROSOR, DELANTE],
+      { arco: 0.8 },
       { ...SUBE, luz: 0 },
     ),
   ];
 }
 
-function deL(): readonly Solido[] {
-  const suyas = ['escribe', 'texto'].map((texto, i) =>
-    tarjeta(
-      `de-l-${texto}`,
+/** El ámbito de fuera de todos, con lo que trae L escrito antes que el programa. Los demás están dentro. */
+const PROGRAMA_X = 3.8;
+const PROGRAMA_ANCHO = 46.6;
+const deL = (): readonly Solido[] => {
+  const [detras, delante] = [-FONDO / 2 - 4.2, FONDO / 2 + 1];
+  return [
+    caja(
+      'mesa-de-l',
       'de-l',
-      [-3 + i * 6, SUELO, -11.2],
-      { renglones: [texto], cuerpo: 0.95, ancho: 5.4, fondo: 1.8, grosor: GROSOR },
-      { aparte: [0, 1, 0], turno: 0.8 },
+      [PROGRAMA_X, 0, (detras + delante) / 2],
+      [PROGRAMA_ANCHO + 1.2, SUELO, delante - detras],
+      'carton',
+      { tono: -0.3 },
     ),
-  );
-  return [bandeja('mesa-de-l', 'de-l', suyas, { margen: 0.6, grosor: SUELO }), ...suyas];
-}
+    ...['escribe', 'texto'].map((suyo, i) =>
+      caja(
+        `de-l-${suyo}`,
+        'de-l',
+        [CONTADOR_X + (i * 2 - 1) * 3.95, SUELO, detras + 1.9],
+        [7.6, GROSOR, 2.6],
+        'papel',
+        {
+          aparte: [0, 1, 0],
+          turno: 0.8,
+          impresos: [letra(suyo, CUERPO)],
+        },
+      ),
+    ),
+  ];
+};
 
 const solidos = (estado: Estado): readonly Solido[] => [
-  caja('mesa-del-programa', 'programa', [0.8, 0, 1.4], [45, SUELO, 18], 'carton', { tono: -0.15 }),
   ...deL(),
+  caja('mesa-del-programa', 'programa', [PROGRAMA_X, SUELO, 0], [PROGRAMA_ANCHO, 0.2, FONDO + 0.8], 'carton'),
   ...contador(estado),
   ...principal(estado),
 ];

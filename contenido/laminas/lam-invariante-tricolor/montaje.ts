@@ -103,7 +103,10 @@ const SUBE: Mas = { aparte: [0, 0.6, 0], turno: 0.4 };
 const altoDe = (cual: Objeto, { color, sinC }: Estado): number =>
   cual === 'c' && sinC ? 0.05 : DE_COLOR[color[cual]].alto;
 
-/** Un objeto con su nombre y, si puede apuntar a otro, la casilla de donde sale la flecha. */
+/**
+ * Un objeto con su nombre y, si puede apuntar a otro, la casilla de donde sale la flecha. Cuando el recolector lo mira se
+ * enciende la casilla, que está vacía, y el objeto se queda de su color.
+ */
 function objeto(cual: Objeto, estado: Estado): readonly Solido[] {
   const { color, sinC, mira } = estado;
   const { pieza, x, casilla } = OBJETOS[cual];
@@ -116,7 +119,7 @@ function objeto(cual: Objeto, estado: Estado): readonly Solido[] {
     caja(cual, pieza, [x, SUELO, Z.objetos], [ancho, alto, MIDE.fondo], libre ? 'carton' : material, {
       tono: libre ? -0.35 : tono,
       impresos: [letra(cual, 2.6, [casilla * -1.5, 0], { tinta })],
-      luz,
+      luz: casilla === 0 ? luz : 0,
       ...SUBE,
     }),
     ...(casilla === 0
@@ -128,7 +131,7 @@ function objeto(cual: Objeto, estado: Estado): readonly Solido[] {
             [x + casilla * 1.75, SUELO + alto, Z.objetos],
             [2.7, 0.2, 2.7],
             'papel',
-            SUBE,
+            { luz, ...SUBE },
           ),
         ]),
   ];

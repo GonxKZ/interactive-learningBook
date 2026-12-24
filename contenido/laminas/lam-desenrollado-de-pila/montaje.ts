@@ -183,8 +183,11 @@ function marco(cual: Marco, estado: Estado): readonly Solido[] {
   return [
     caja(`bandeja/${cual}`, cual, [x, alto, 0], [ancho, BANDEJA, HONDO], 'papel', {
       tono: -0.25,
-      // En medio de `paso` está la llamada de la que no se vuelve.
-      impresos: cual === 'paso' ? [letra('mover(0);', 1.2, [0, -0.25])] : [],
+      // En medio de `paso` está la llamada. Con una masa de cero no se vuelve de ella.
+      impresos:
+        cual === 'paso'
+          ? [letra(estado.excepcion === 'no' ? 'mover(2);' : 'mover(0);', 1.2, [0, -0.25])]
+          : [],
       ...SUBE.bandeja,
     }),
     caja(

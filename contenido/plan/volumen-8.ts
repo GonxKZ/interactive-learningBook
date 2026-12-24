@@ -2779,7 +2779,7 @@ const c26 = planificar({
   ],
   laminas: ['lam-una-suma-capa-a-capa', 'lam-la-suma-de-1936-a-hoy'],
   instrumentos: ['ins-la-misma-suma-en-cada-orden'],
-  rayosx: ['rx-una-suma-en-la-cpu', 'rx-una-suma-en-la-tarjeta'],
+  rayosx: ['rx-una-suma-en-la-cpu'],
   terminos: ['especializacion-del-hardware', 'reduccion-determinista', 'energia-por-operacion'],
   fuentes: [
     '17-2023-cmu-15418-lec20-heterogeneity',

@@ -6,7 +6,6 @@ import {
   ALTO,
   ANCHO,
   FIGURA,
-  MANERAS,
   TURNOS_POR_IMAGEN,
   columnaDe,
   encargoDe,

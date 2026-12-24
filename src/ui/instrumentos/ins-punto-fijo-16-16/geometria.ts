@@ -66,7 +66,11 @@ export function viajes({
         return [a];
       case 'recorta':
         return [{ desde: 'medio', hacia: 'resultado', que: `${Math.min(32, estado.ancho)} bits` }];
-      default:
+      case 'divide-entre-cero':
+      case 'baja':
+      case 'otro-numero':
+      case 'no-sube':
+      case 'ya-esta':
         return [];
     }
   });

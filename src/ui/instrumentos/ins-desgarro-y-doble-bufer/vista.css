@@ -3,6 +3,8 @@
     --rotulo: clamp(11px, 4cqi, var(--cuerpo-rotulo));
     /* Ocho líneas que se tocan con el dedo. Lo demás se reparte lo que sobra. */
     --renglon: clamp(24px, calc((var(--alto-de-dibujo, 24rem) - 7.5rem) / 8), 30px);
+    /* El renglón con el nombre de cada hoja. La flecha del monitor empieza a contar debajo de él. */
+    --letrero: 1.35em;
     display: grid;
     gap: 6px;
     font-size: var(--rotulo);
@@ -50,13 +52,12 @@
   .haz-hoja {
     position: relative;
     display: grid;
-    grid-template-rows: 1.1em auto;
+    grid-template-rows: var(--letrero) auto;
     min-inline-size: 0;
   }
 
   .haz-hoja > p {
     overflow: hidden;
-    line-height: 1.1;
     color: var(--tinta-secundaria);
     white-space: nowrap;
   }
@@ -157,7 +158,7 @@
   .haz-marca {
     position: absolute;
     inset-inline-start: 0;
-    inset-block-start: calc(1.5em + var(--linea) * var(--renglon));
+    inset-block-start: calc(var(--letrero) + var(--linea) * var(--renglon));
     inline-size: 24px;
     block-size: var(--renglon);
   }
@@ -193,7 +194,7 @@
 
   @container (max-width: 17rem) {
     .haz .haz-cuenta {
-      line-height: 1;
+      line-height: 1.15;
     }
   }
 
@@ -207,18 +208,11 @@
     }
   }
 
-  /* En un teléfono pequeño, el dibujo comparte la hoja con el rótulo de su historia y con la tira, y va justo. */
+  /* En un teléfono pequeño, el dibujo comparte la hoja con el rótulo de su historia y con la tira, y baja un poco sobre el margen, que está vacío. */
   @media (max-width: 22rem) {
     .haz {
       gap: 1px;
-    }
-
-    .haz-hoja {
-      grid-template-rows: 1em auto;
-    }
-
-    .haz-hoja > p {
-      line-height: 1;
+      margin-block-end: -8px;
     }
   }
 

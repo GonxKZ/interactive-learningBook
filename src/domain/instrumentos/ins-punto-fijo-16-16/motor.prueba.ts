@@ -21,8 +21,8 @@ const valor = (estado: Estado, id: string): string | undefined => motor.examinar
 
 describe('multiplicar', () => {
   it('lleva la coma al bit 32 y la devuelve al 16', () => {
-    expect(acabar(POR)).toEqual({
-      estado: expect.objectContaining({ resultado: 221_184, coma: 16, caidos: 0 }) as unknown,
+    expect(acabar(POR)).toMatchObject({
+      estado: { resultado: 221_184, coma: 16, caidos: 0 },
       textos: [
         '98 304 × 147 456 son 14 495 514 624. Cada factor lleva 16 bits de fracción, y el producto, 32.',
         'Se corre 16 lugares a la derecha y la coma vuelve a su sitio. Los que se caen eran ceros.',
@@ -49,7 +49,7 @@ describe('multiplicar', () => {
 
   it('si no cabe, se queda con los 32 bits de abajo', () => {
     // Es la cuenta que sale en `fuera.c`.
-    expect(valor(acabar({ ...POR, a: '200', b: '200' }).estado, 'resultado')).toMatch(/^−25 536, /u);
+    expect(valor(acabar({ ...POR, a: '200', b: '200' }).estado, 'resultado')).toMatch(/^−25\u202F536, /u);
   });
 });
 

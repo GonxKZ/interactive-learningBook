@@ -187,7 +187,7 @@
 
   @container (max-width: 17rem) {
     .mosaico .mosaico-cuenta {
-      line-height: 1;
+      line-height: 1.2;
     }
   }
 

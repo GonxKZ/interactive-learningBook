@@ -1,0 +1,429 @@
+/*
+ * Una torre a escala. Todo lo que hay en el campo se coloca desde el suelo, y su altura es la parte del dibujo que le
+ * toca a sus bytes, así que la tapa, las varas y los trozos se pueden comparar a ojo.
+ */
+@import '../formas/formas.css';
+
+@layer componentes {
+  .cima {
+    --pie: max(44px, 2.75rem);
+    --cuentas: 1.875rem;
+    --hueco: 3px;
+    --alto: clamp(15rem, var(--alto-de-dibujo) - var(--pie) - var(--cuentas) - 2 * var(--hueco), 27rem);
+    /* De izquierda a derecha: las páginas, la torre, los banderines y lo que va aparte. */
+    --paginas: 0.75rem;
+    --torre: 34%;
+    --aparte: 3.25rem;
+    --asta: 0.625rem;
+    --banderin: 4.25rem;
+
+    display: grid;
+    gap: var(--hueco);
+    grid-template-columns: minmax(0, 1fr);
+    font-size: 0.75rem;
+    line-height: 1.15;
+  }
+
+  .cima[data-con-aparte] {
+    --aparte: 5.25rem;
+  }
+
+  .cima,
+  .cima * {
+    box-sizing: border-box;
+  }
+
+  .cima :is(i, p) {
+    margin: 0;
+    font-style: normal;
+  }
+
+  .cima :is(b, small) {
+    font-size: inherit;
+    font-weight: inherit;
+  }
+
+  .cima b {
+    font-family: var(--letra-codigo);
+  }
+
+  .cima strong {
+    font-family: var(--letra-codigo);
+    font-size: 0.9375rem;
+    font-weight: var(--peso-fuerte);
+    line-height: 1;
+  }
+
+  .cima__a-medias {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    justify-content: space-between;
+    min-block-size: var(--pie);
+  }
+
+  .cima__a-medias > span {
+    display: grid;
+    align-items: center;
+    min-block-size: 24px;
+  }
+
+  .cima .cima__a-medias b {
+    color: var(--acento);
+    font-family: inherit;
+    font-weight: var(--peso-fuerte);
+  }
+
+  .cima__a-medias > button {
+    flex: none;
+    min-inline-size: 5.5rem;
+    block-size: var(--pie);
+    margin-inline-start: auto;
+    padding: 0;
+    border: 1px solid var(--linea-firme);
+    border-radius: 2px;
+    background: var(--papel);
+    font-size: 0.75rem;
+  }
+
+  .cima__a-medias > button:disabled {
+    border-style: dashed;
+    color: var(--tinta-secundaria);
+  }
+
+  .cima__campo {
+    position: relative;
+    block-size: var(--alto);
+    border-block-end: 2px solid var(--tinta);
+  }
+
+  .cima__campo :is(div, i, .cima__pedido) {
+    position: absolute;
+  }
+
+  .cima__campo
+    :is(
+      .cima__trozo,
+      .cima__raya,
+      .cima__cima,
+      .cima__antes,
+      .cima__vara,
+      .cima__pedido,
+      .cima__aparte,
+      .cima__paginas
+    ) {
+    inset-block-end: calc(var(--en) * 100%);
+    block-size: calc(var(--mide) * 100%);
+  }
+
+  .cima__rotulo {
+    display: grid;
+    justify-items: start;
+    white-space: nowrap;
+  }
+
+  .cima__rotulo > b {
+    font-size: 0.6875rem;
+  }
+
+  .cima__rotulo > span {
+    font-size: 0.6875rem;
+  }
+
+  /* — Las páginas con memoria detrás ————————————————————————————————————————————— */
+
+  .cima__paginas {
+    inset-inline-start: 0;
+    inline-size: var(--paginas);
+    border: 1px solid var(--linea);
+  }
+
+  .cima__paginas > i {
+    inset-block-end: calc(var(--en) / var(--fin) * 100%);
+    inset-inline: 0;
+    block-size: calc(var(--mide) / var(--fin) * 100%);
+    background: var(--acento);
+    print-color-adjust: exact;
+  }
+
+  /* — La torre ——————————————————————————————————————————————————————————————— */
+
+  .cima__torre {
+    inset-block: 0;
+    inset-inline-start: calc(var(--paginas) + 3px);
+    inline-size: var(--torre);
+  }
+
+  .cima__trozo {
+    display: flex;
+    inset-inline: 0;
+    align-items: center;
+    justify-content: space-between;
+    padding-inline-start: 0.375rem;
+    border: 1px solid var(--linea-firme);
+    background: color-mix(in oklab, var(--tinta) 9%, var(--papel-elevado));
+    print-color-adjust: exact;
+  }
+
+  .cima__trozo[data-uso='hueco'] {
+    border-color: var(--linea-firme);
+    background: var(--papel-hundido);
+    box-shadow: inset 0 3px 6px -2px var(--sombra-de-papel);
+    color: var(--tinta-secundaria);
+  }
+
+  /* A escala, lo que sujeta la tapa es esto. */
+  .cima__raya {
+    inset-inline: 0;
+    min-block-size: 2px;
+    background: var(--tinta);
+    print-color-adjust: exact;
+  }
+
+  .cima__cima {
+    inset-inline: 0;
+    /* El rótulo va encima de la tapa, y así se lee mida lo que mida lo que hay debajo. */
+    block-size: calc(var(--mide) * 100% + 1.75rem);
+  }
+
+  .cima__cima::after {
+    position: absolute;
+    inset-block: 1.75rem 0;
+    inset-inline: 0;
+    border-block-start: 3px solid var(--acento);
+    background: radial-gradient(circle, var(--linea-firme) 0.7px, transparent 0.9px) 0 0 / 7px 7px;
+    content: '';
+  }
+
+  .cima__tapa {
+    position: absolute;
+    display: grid;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    align-content: center;
+    block-size: 1.75rem;
+    padding-inline: 0.375rem;
+    border-radius: 0.375rem 0.375rem 0 0;
+    background: var(--acento);
+    color: var(--sobre-acento);
+    font-size: 0.6875rem;
+    print-color-adjust: exact;
+    white-space: nowrap;
+  }
+
+  .cima .cima__tapa > [data-valor] {
+    color: inherit;
+  }
+
+  /* Dónde estaba la tapa antes de moverse. */
+  .cima__antes {
+    inset-inline: 0;
+    border-block-start: 2px dashed var(--acento);
+  }
+
+  .cima .cima__sujeta {
+    inset-block-end: 0;
+    inset-inline-start: 0.25rem;
+    inline-size: 9px;
+    block-size: 14px;
+    background: var(--tinta);
+    clip-path: polygon(50% 0, 100% 6px, 65% 6px, 65% 100%, 35% 100%, 35% 6px, 0 6px);
+    print-color-adjust: exact;
+  }
+
+  .cima .cima__sujeta[data-encendida] {
+    background: var(--acento);
+  }
+
+  /* — Los banderines de lo que a escala es una raya ————————————————————————————————————— */
+
+  .cima__banderin {
+    --sube: calc(var(--puesto) * 1.875rem);
+
+    display: flex;
+    gap: 0.25rem;
+    inset-block-end: calc(var(--en) * 100% + var(--sube));
+    inset-inline-start: calc(var(--paginas) + 3px + var(--torre) + var(--asta));
+    align-items: center;
+    inline-size: var(--banderin);
+    block-size: 1.75rem;
+    padding-inline-start: 0.375rem;
+    border: 1px solid var(--tinta);
+    background: var(--papel-elevado);
+  }
+
+  .cima__banderin[data-uso='tablas'] {
+    background: var(--tinta);
+    color: var(--papel-elevado);
+    print-color-adjust: exact;
+  }
+
+  .cima .cima__banderin[data-uso='tablas'] [data-valor] {
+    color: inherit;
+  }
+
+  .cima__banderin[data-uso='guardado'] {
+    border-style: dashed;
+  }
+
+  /* El asta sale de la raya y sube hasta su banderín. */
+  .cima__banderin > i {
+    inset-block-end: calc(-1 * var(--sube) - 1px);
+    inset-inline-end: 100%;
+    inline-size: var(--asta);
+    block-size: calc(var(--sube) + 0.875rem);
+    border-block-end: 1.5px solid var(--tinta);
+    border-inline-end: 1.5px solid var(--tinta);
+  }
+
+  .cima__apunta {
+    inset-block-end: calc(var(--en) * 100% + (var(--puesto) + 0.5) * 1.875rem);
+    inset-inline-start: calc(var(--paginas) + 3px + var(--torre) + var(--asta) + var(--banderin));
+    inline-size: 0.75rem;
+    block-size: calc(var(--mide) * 100% + var(--puestos) * 1.875rem);
+    border: 1.5px solid var(--tinta-secundaria);
+    border-inline-start: 0;
+    border-start-end-radius: 0.5rem;
+    border-end-end-radius: 0.5rem;
+  }
+
+  .cima__apunta[data-encendida] {
+    border-color: var(--acento);
+    border-width: 2.5px;
+    border-inline-start: 0;
+  }
+
+  .cima__apunta::after {
+    position: absolute;
+    inset-inline-start: -3px;
+    inline-size: 7px;
+    block-size: 9px;
+    background: var(--tinta-secundaria);
+    clip-path: polygon(100% 0, 0 50%, 100% 100%);
+    content: '';
+  }
+
+  .cima__apunta:not([data-hacia-abajo])::after {
+    inset-block-start: -5px;
+  }
+
+  .cima__apunta[data-hacia-abajo]::after {
+    inset-block-end: -5px;
+  }
+
+  .cima__apunta[data-encendida]::after {
+    background: var(--acento);
+  }
+
+  /* — Las dos varas ——————————————————————————————————————————————————————————— */
+
+  .cima__umbrales {
+    inset: 0;
+    outline: none;
+    pointer-events: none;
+  }
+
+  .cima__vara {
+    inline-size: 24px;
+    pointer-events: auto;
+  }
+
+  .cima__vara[data-cual='recorte'] {
+    inset-inline-start: calc(var(--paginas) + 3px + var(--torre) - 24px);
+  }
+
+  .cima__vara[data-cual='mmap'] {
+    inset-inline-end: 0;
+  }
+
+  .cima__vara > i {
+    inset-block: 0;
+    inset-inline: 8px;
+    border: 1px solid var(--tinta);
+    border-block-start-width: 3px;
+    background: repeating-linear-gradient(
+      to top,
+      var(--papel-elevado) 0 calc(12.5% - 1px),
+      var(--tinta) calc(12.5% - 1px) 12.5%
+    );
+    print-color-adjust: exact;
+  }
+
+  .cima__vara > i[data-encendida] {
+    border-color: var(--acento);
+  }
+
+  .cima__vara > .cima__rotulo {
+    position: absolute;
+    color: var(--tinta-secundaria);
+  }
+
+  .cima__vara[data-cual='recorte'] > .cima__rotulo {
+    inset-block-start: 0;
+    inset-inline-start: calc(100% + 0.25rem);
+  }
+
+  .cima__vara[data-cual='mmap'] > .cima__rotulo {
+    inset-block-end: calc(100% + 2px);
+    inset-inline-end: 0;
+    justify-items: end;
+  }
+
+  /* — Lo que se pide y lo que va aparte ———————————————————————————————————————————— */
+
+  .cima__pedido,
+  .cima__aparte {
+    display: grid;
+    inset-inline-end: 24px;
+    align-content: center;
+    justify-items: center;
+    inline-size: calc(var(--aparte) - 24px);
+    border: 1.5px dashed var(--acento);
+    background: var(--acento-suave);
+    print-color-adjust: exact;
+  }
+
+  .cima__aparte {
+    border: 1px solid var(--linea-firme);
+    background: color-mix(in oklab, var(--tinta) 9%, var(--papel-elevado));
+  }
+
+  /* — Las cuentas ————————————————————————————————————————————————————————————— */
+
+  .cima__cuentas {
+    display: grid;
+    grid-template-columns: repeat(4, auto);
+    justify-content: space-between;
+    block-size: var(--cuentas);
+  }
+
+  .cima__cuentas > span {
+    display: grid;
+    align-content: center;
+    min-inline-size: 24px;
+    white-space: nowrap;
+  }
+
+  .cima__cuentas small {
+    color: var(--tinta-secundaria);
+    font-size: 0.6875rem;
+  }
+
+  .cima__cuentas > [data-cual='presente'] > small::before {
+    display: inline-block;
+    inline-size: 0.5rem;
+    block-size: 0.5rem;
+    margin-inline-end: 0.25rem;
+    background: var(--acento);
+    print-color-adjust: exact;
+    content: '';
+  }
+
+  @container vista (min-width: 28rem) {
+    .cima {
+      --torre: 30%;
+      --asta: 1rem;
+      --banderin: 5.5rem;
+    }
+  }
+}

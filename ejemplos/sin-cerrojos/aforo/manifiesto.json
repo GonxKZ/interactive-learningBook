@@ -1,0 +1,41 @@
+{
+  "id": "sin-cerrojos/aforo",
+  "titulo": "Dos puertas y una cuenta",
+  "archivos": [
+    "aforo.py",
+    "puertas.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "puertas",
+      "titulo": "Mil lecturas imposibles",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra puertas.cpp -o puertas && ./puertas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "la menor, -[1-9]"
+        }
+      },
+      "limites": {
+        "segundos": 60,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "ordenes",
+      "titulo": "Todos los órdenes",
+      "orden": "python3 -B aforo.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "lee -1, hubo 0 1 0  <- nunca"
+        }
+      },
+      "limites": {
+        "segundos": 60,
+        "memoriaMiB": 2048
+      }
+    }
+  ],
+  "determinista": false
+}

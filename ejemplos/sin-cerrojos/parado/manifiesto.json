@@ -1,0 +1,25 @@
+{
+  "id": "sin-cerrojos/parado",
+  "titulo": "Un proceso que muere a mitad de una suma",
+  "archivos": [
+    "parado.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "parado",
+      "titulo": "Cuatro procesos, y el primero muere",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra parado.cpp -o parado && ./parado",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "acaban 0 de los otros 3(.|\\n)*acaban 3 de los otros 3, cuenta 301000"
+        }
+      },
+      "limites": {
+        "segundos": 60,
+        "memoriaMiB": 2048
+      }
+    }
+  ],
+  "determinista": false
+}

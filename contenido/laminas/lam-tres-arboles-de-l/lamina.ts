@@ -7,6 +7,7 @@ const lamina: Lamina = {
   titulo: '`(1 + 2) * (3 - 4)` guardado de tres maneras',
   pregunta: '¿Cuánta memoria ocupa la misma cuenta y cuántas direcciones hay que seguir para hacerla?',
   omite: [
+    'Los números tienen también su tabla, con su propia `evalua`. No se dibuja, y sus ocho bytes sí.',
     'El asignador añade a cada petición su propia cabecera. Los bytes son los que se piden.',
     'En el dibujo los nodos salen cerca unos de otros. Donde caen de verdad depende de cuándo se crearon.',
     'Un lenguaje de verdad guarda además en cada nodo el tipo y la línea del texto de la que sale.',

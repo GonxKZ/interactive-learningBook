@@ -1,0 +1,40 @@
+{
+  "id": "reciclar-memoria-compartida/norma",
+  "titulo": "Qué trae la biblioteca estándar",
+  "archivos": [
+    "norma.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "gcc",
+      "titulo": "Con GCC",
+      "orden": "g++ -std=c++26 norma.cpp -o norma && ./norma",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "no está(.|\\n)*no está"
+        }
+      },
+      "limites": {
+        "segundos": 30,
+        "memoriaMiB": 1024
+      }
+    },
+    {
+      "id": "clang",
+      "titulo": "Con Clang",
+      "orden": "clang++ -std=c++26 norma.cpp -o norma && ./norma",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "no está(.|\\n)*no está"
+        }
+      },
+      "limites": {
+        "segundos": 30,
+        "memoriaMiB": 1024
+      }
+    }
+  ],
+  "determinista": true
+}

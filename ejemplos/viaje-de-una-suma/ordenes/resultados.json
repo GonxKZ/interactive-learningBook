@@ -1,0 +1,48 @@
+{
+  "id": "viaje-de-una-suma/ordenes",
+  "huella": "6faf237432cef9fbeed260c2196a358418f12f8f54c204f422f768ca1d6edab5",
+  "huellas": {
+    "manifiesto": "d28efe29b325a90ae881daf310d11bc7c3db6e8ececca8a2d21a78d087b909a6",
+    "archivos": [
+      {
+        "nombre": "ordenes.c",
+        "huella": "a1a33d630cb6e7bb0d4aac94cbfce3482cd1d82b295984266230d2062b4ead90"
+      },
+      {
+        "nombre": "hilos.c",
+        "huella": "3a54f11b43ebf629a1ef5be203abff83e6df33442713124a90c940c01d8e2883"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T17:35:38.810Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 47.61
+  },
+  "pasos": [
+    {
+      "id": "ordenes",
+      "orden": "gcc -std=c23 -O2 -Wall ordenes.c -o ordenes && ./ordenes",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "exacta                 8391134.58203125\nen orden               8392358.0  4b000ea6  +1223.4\n16 carriles            8391152.0  4b0009f0  +17.4\n8 trozos               8391114.0  4b0009ca  -20.6\n4096 carriles          8391127.0  4b0009d7  -7.6\npor parejas            8391135.0  4b0009df  +0.4\ntotal en double        8391135.0  4b0009df  +0.4\n",
+      "errores": ""
+    },
+    {
+      "id": "hilos",
+      "orden": "gcc -std=c23 -O3 -march=native -fopenmp -Wall hilos.c -o hilos && ./hilos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "ocho hilos, 200 veces, 2 resultados: 8391134.0 8391135.0\n",
+      "errores": ""
+    }
+  ]
+}

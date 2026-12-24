@@ -1,0 +1,29 @@
+{
+  "id": "reciclar-memoria-compartida/ordenes",
+  "huella": "eed7d0d9c4560686aadf124fdf5bab8674e88f86b78131555fa6f7dfaa51d25a",
+  "huellas": {
+    "manifiesto": "14e825a6b2ee7604e61913755e2f80baaf1a89c6612ab911fdec44336aaff15f",
+    "archivos": [
+      {
+        "nombre": "ordenes.py",
+        "huella": "64e9d22f2f34c6779990448b6a3d655ae7b99443a45ca30eb65e196fba36bc4a"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T17:33:18.605Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "buscar",
+      "orden": "python3 ordenes.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Anunciar y usar: falla\n    lector    t = vigente\n    lector    tarda: anuncio = t\n    escritor  vigente = 'nueva'\n    escritor  si: anuncio == 'vieja'\n    sale el anuncio\n    lector    barrera\n    escritor  libera: 'vieja'\n    lector    usa: t\nAnunciar, volver a mirar y usar: falla\n    lector    t = vigente\n    lector    tarda: anuncio = t\n    lector    si: vigente != t\n    escritor  vigente = 'nueva'\n    escritor  si: anuncio == 'vieja'\n    escritor  libera: 'vieja'\n    lector    usa: t\nAnunciar, esperar, volver a mirar y usar: bien en los 48 estados\n",
+      "errores": ""
+    }
+  ]
+}

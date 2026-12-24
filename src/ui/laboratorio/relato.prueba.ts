@@ -1,8 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { crearReproductor } from '#aplicacion/laboratorio/reproductor.ts';
 import { mesaDeMuestra } from './_muestra/ins-muestra/mesa.ts';
-import { lasOpcionesMasLargas, losQueMasOcupan, momentoMasLargo, relatosDe } from './relato.ts';
+import {
+  lasOpcionesMasLargas,
+  losQueMasOcupan,
+  momentoMasLargo,
+  opcionesConOtroAjuste,
+  relatosDe,
+} from './relato.ts';
 import type { Relato } from './relato.ts';
+import type { Ajuste } from './vista.ts';
 
 const reproductor = crearReproductor(mesaDeMuestra);
 const historias = (escena: string) =>
@@ -59,16 +66,54 @@ describe('los que más ocupan', () => {
 });
 
 describe('las opciones más largas', () => {
-  it('salen de todos los pasos, sin repetir y con la más larga delante', () => {
-    const pasos = [relato('uno', ['va', 'espera']), relato('dos'), relato('tres', ['espera', 'despierta'])];
-    expect(lasOpcionesMasLargas(pasos)).toEqual(['despierta', 'espera', 'va']);
+  it('van sin repetir y con la más larga delante', () => {
+    expect(lasOpcionesMasLargas(['va', 'espera', 'espera', 'despierta'])).toEqual([
+      'despierta',
+      'espera',
+      'va',
+    ]);
   });
 
   it('no son más de veinticuatro, por muchas que ofrezca la historia', () => {
     const muchas = Array.from({ length: 200 }, (_, cual) => 'a'.repeat(cual + 1));
-    const elegidas = lasOpcionesMasLargas([relato('uno', muchas)]);
+    const elegidas = lasOpcionesMasLargas(muchas);
     expect(elegidas).toHaveLength(24);
     expect(elegidas[0]).toHaveLength(200);
+  });
+});
+
+describe('lo que se puede elegir al cambiar un ajuste', () => {
+  type Configuracion = Parameters<typeof mesaDeMuestra.motor.iniciar>[0];
+  const cerrojo: Ajuste<Configuracion> = {
+    clase: 'activar',
+    id: 'cerrojo',
+    rotulo: 'Con cerrojo',
+    leer: ({ conCerrojo }) => conCerrojo,
+    poner: (configuracion, conCerrojo) => ({ ...configuracion, conCerrojo }),
+  };
+  const con = (ajustes: readonly Ajuste<Configuracion>[]): readonly string[] =>
+    opcionesConOtroAjuste(mesaDeMuestra.motor, { ajustes }, { conCerrojo: false });
+  const COGER = ['El hilo 1 coge el cerrojo', 'El hilo 2 coge el cerrojo'];
+
+  it('es lo que ofrece la historia que empieza con él', () => {
+    expect(con([cerrojo])).toEqual(COGER);
+  });
+
+  it('de una lista, con cada una de sus opciones', () => {
+    const lista: Ajuste<Configuracion> = {
+      clase: 'elegir',
+      id: 'cerrojo',
+      rotulo: 'Cerrojo',
+      opciones: ['no', 'sí'].map((valor) => ({ valor, rotulo: valor })),
+      leer: ({ conCerrojo }) => (conCerrojo ? 'sí' : 'no'),
+      poner: (_, valor) => ({ conCerrojo: valor === 'sí' }),
+    };
+    expect(con([lista])).toEqual(['El hilo 1 lee la cuenta', 'El hilo 2 lee la cuenta', ...COGER]);
+  });
+
+  it('no cuenta el ajuste que no está disponible, ni hace falta tener ninguno', () => {
+    expect(con([{ ...cerrojo, disponible: () => false }])).toEqual([]);
+    expect(con([])).toEqual([]);
   });
 });
 

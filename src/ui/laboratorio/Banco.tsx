@@ -32,7 +32,14 @@ import { Ficha } from './Ficha.tsx';
 import { Apilado, Invariantes, Recado, Relatos } from './Leyenda.tsx';
 import { esDelLector, Lienzos, useEfectoDeDibujo } from './Lienzos.tsx';
 import type { Arrastre } from './Lienzos.tsx';
-import { lasOpcionesMasLargas, losQueMasOcupan, momentoMasLargo, posiblesEn, relatosDe } from './relato.ts';
+import {
+  lasOpcionesMasLargas,
+  losQueMasOcupan,
+  momentoMasLargo,
+  opcionesConOtroAjuste,
+  posiblesEn,
+  relatosDe,
+} from './relato.ts';
 import { vecinaEnOrden, vecinaHacia } from './rumbo.ts';
 import type { Rumbo } from './rumbo.ts';
 import { sitioDeLaNota } from './sitio-de-la-nota.ts';
@@ -352,12 +359,18 @@ function Escena<Configuracion, Estado, Accion, Suceso>({
     dado === null || anterior === null
       ? SIN_EMPEZAR
       : sucesos.map((suceso) => motor.narrar(suceso).texto).join(' ');
+  const conAjustes = dibujo.ajustes !== undefined && (dibujo.ajustables ?? ['libre']).includes(escena.id);
   // Todo lo que se cuenta en la historia del libro: la leyenda guarda sitio para lo más largo. En la del lector no
   // cambia, porque la lámina no puede crecer mientras se la toca.
   const [guardado] = useState(() => ({
-    relatos: pistas
-      .map((pista) => relatosDe(motor, dibujo, pista))
-      .map((suyos) => ({ todos: losQueMasOcupan(suyos), opciones: lasOpcionesMasLargas(suyos) })),
+    relatos: pistas.map((pista) => {
+      const suyos = relatosDe(motor, dibujo, pista);
+      const otras = conAjustes ? opcionesConOtroAjuste(motor, dibujo, pista.configuracion) : [];
+      return {
+        todos: losQueMasOcupan(suyos),
+        opciones: lasOpcionesMasLargas([...suyos.flatMap(({ posibles }) => posibles), ...otras]),
+      };
+    }),
     paso: elRotuloMasLargo(duracion(reproduccion), momentoMasLargo(motor, pistas)),
   }));
   const relatos = vistas.map((instante, cual) => {
@@ -377,7 +390,6 @@ function Escena<Configuracion, Estado, Accion, Suceso>({
     .map(({ rotulo: suyo, texto }) => (suyo === null ? texto : `${suyo}: ${texto}`))
     .join(' ');
 
-  const ajustables = dibujo.ajustables ?? ['libre'];
   const primera = pistas[0];
   const { prediccion } = escena;
 
@@ -403,7 +415,6 @@ function Escena<Configuracion, Estado, Accion, Suceso>({
         };
   const cambiada = esDelLector(reproduccion);
   const seCorta = pistas.some(({ cierre }) => cierre === 'cortada');
-  const conAjustes = dibujo.ajustes !== undefined && ajustables.includes(escena.id);
   let recado = cambiada ? ESTA_ES_TU_HISTORIA : null;
   if (aviso?.clase === 'futuro-cambiado') recado = avisoDeFuturo(aviso.decisiones);
   if (aviso?.clase === 'no-procede')

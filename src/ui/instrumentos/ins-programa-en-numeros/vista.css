@@ -7,7 +7,7 @@
    */
   .numeros {
     --renglon: clamp(1.5rem, (var(--alto-de-dibujo, 30rem) - 9rem) / 8, 1.875rem);
-    --margen: 1rem;
+    --margen: 0.875rem;
 
     display: grid;
     grid-template-rows: auto 0.75rem repeat(8, var(--renglon)) auto;
@@ -93,8 +93,8 @@
     display: grid;
     grid-row: calc(var(--fila) + 2);
     grid-column: calc(var(--columna) * 2 + 2);
-    grid-template-columns: 2ch calc(3ch + 0.5rem) minmax(0, 1fr);
-    column-gap: 0.1875rem;
+    grid-template-columns: 2ch calc(3ch + 0.75rem) minmax(0, 1fr);
+    column-gap: 0.125rem;
     align-items: center;
     font-family: var(--letra-codigo);
   }
@@ -128,13 +128,13 @@
 
   .numeros__flecha {
     --tinta-de-flecha: var(--tinta-secundaria);
-    --carril: 0.25rem;
+    --carril: 0.1875rem;
     --alto-del-tramo: 0.25rem;
   }
 
   .numeros__flecha[data-de='instruccion/direccion'] {
     --tinta-de-flecha: var(--acento);
-    --carril: 0.5625rem;
+    --carril: 0.4375rem;
     --alto-del-tramo: 0.5rem;
   }
 
@@ -228,6 +228,7 @@
   }
 
   .numeros__corregir :disabled {
+    opacity: 1;
     color: var(--tinta-secundaria);
     cursor: default;
   }

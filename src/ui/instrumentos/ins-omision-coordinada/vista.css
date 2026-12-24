@@ -258,6 +258,7 @@
   /* — De menor a mayor ————————————————————————————————————————————————————————— */
 
   .omision__ordenadas {
+    box-sizing: border-box;
     display: grid;
     grid-template-columns: repeat(var(--sitios), minmax(0, 1fr));
     block-size: calc(var(--barra) + 0.5rem);

@@ -68,7 +68,9 @@ function Carril({
     <span className="causal__fila" data-hilo={nombre} style={enLaFila(fila)} {...pieza(ID[nombre])}>
       <span className="causal__quien">
         <b>{nombre}</b>
-        <small data-valor>{faltan > 0 ? `${faltan} × ${dura} ms` : `${trabajado(hilo)} ms`}</small>
+        <small data-valor>
+          {faltan > 0 ? `${trabajado(hilo)} de ${trabajado(hilo) + faltan * dura}` : `${trabajado(hilo)} ms`}
+        </small>
       </span>
       <span className="causal__via">
         {conPendientes &&

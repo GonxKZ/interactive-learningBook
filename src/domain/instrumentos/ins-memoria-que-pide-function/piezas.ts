@@ -109,16 +109,21 @@ function dato(estado: Estado, lugar: number): SinId | null {
 }
 
 function relleno(estado: Estado, desde: number): SinId | null {
-  const suyo = disponer(estado.capturas).rellenos.find((hueco) => hueco.desde === desde);
+  const { sitios, rellenos } = disponer(estado.capturas);
+  const suyo = rellenos.find((hueco) => hueco.desde === desde);
   if (suyo === undefined) return null;
+  const delante = sitios.findIndex((sitio) => sitio.desde + sitio.bytes === desde);
   return {
     padre: 'lambda',
-    nombre: 'Relleno',
+    ...(delante === -1
+      ? { nombre: 'Un byte de nadie', explicacion: 'El byte que ocupa un objeto vacío.' }
+      : {
+          // Con la letra: al quitar una captura el relleno cambia de sitio, y con el mismo nombre parecería el de antes.
+          nombre: `Relleno detrás de \`${letraDe(delante)}\``,
+          explicacion:
+            'No es de nadie. Está para que lo que viene detrás empiece en una dirección que sea múltiplo de su alineación.',
+        }),
     valor: bytes(suyo.bytes),
-    explicacion:
-      estado.capturas.length === 0
-        ? 'El byte que ocupa un objeto vacío.'
-        : 'No es de nadie. Está para que lo que viene detrás empiece en una dirección que sea múltiplo de su alineación.',
     ...SUELTA,
   };
 }
@@ -154,7 +159,7 @@ function hueco(estado: Estado): SinId {
         ? 'la lambda entera'
         : 'vacío',
     explicacion: conHueco(estado.caja)
-      ? 'El sitio que la caja reserva dentro de ella. Guarda el objeto si es pequeño, y si no, su dirección.'
+      ? 'El sitio que la caja reserva dentro de ella. Guarda la lambda si cabe y se puede mudar ahí, y si no, su dirección.'
       : 'Aquí nunca va la lambda, solo dónde está.',
     partes: donde === 'hueco' ? ['lambda'] : [],
     relaciones: apunta
@@ -182,7 +187,11 @@ function funcionDeLaCaja(estado: Estado, cual: 'gestor' | 'llamar'): SinId {
     explicacion:
       cual === 'gestor'
         ? guardar
-        : 'Sabe qué hay en el hueco y lo llama. Es lo único que recuerda qué lambda era.',
+        : `Sabe qué hay en el hueco y lo llama. ${
+            conHueco(estado.caja)
+              ? 'Esta y la que la cuida son las que recuerdan qué lambda era.'
+              : 'Es lo único que recuerda qué lambda era.'
+          }`,
     partes: [],
     relaciones: puesta
       ? [{ tipo: 'controla', hacia: 'lambda', explicacion: 'Está hecha para ella y para ninguna otra.' }]
@@ -190,14 +199,21 @@ function funcionDeLaCaja(estado: Estado, cual: 'gestor' | 'llamar'): SinId {
   };
 }
 
+/** Qué pasa con el bloque cuando a la caja le pasa algo. */
+const DEL_BLOQUE: Readonly<Record<Caja, string>> = {
+  function: 'Se devuelve cuando se destruye la caja, y al copiar la caja se pide otro.',
+  'solo-mover':
+    'Se devuelve cuando se destruye la caja. Si la caja se mueve a otra, el bloque se queda donde está y pasa a ser de la otra.',
+  prestada: '',
+};
+
 function bloque(estado: Estado): SinId | null {
   if (dondeEsta(estado) !== 'bloque') return null;
   return {
     padre: null,
     nombre: 'Un bloque del montón',
     valor: bytes(disponer(estado.capturas).bytes),
-    explicacion:
-      'Memoria pedida con `new`. Se devuelve cuando se destruye la caja, y al copiar la caja se pide otro.',
+    explicacion: `Memoria pedida con \`new\`. ${DEL_BLOQUE[estado.caja]}`,
     partes: ['lambda'],
     relaciones: [],
   };

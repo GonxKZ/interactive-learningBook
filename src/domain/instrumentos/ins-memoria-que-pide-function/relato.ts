@@ -27,11 +27,11 @@ export function contarSiSeAcepta({ capturas, caja }: Lugar): string {
       ? `\`${nombre}\` no se queda con la lambda. Le da igual lo que mida y si se puede copiar.`
       : unicos.length === 0
         ? `\`${nombre}\` no se copia, y tampoco le pide a la lambda que se pueda copiar.`
-        : `\`${nombre}\` no se copia nunca, así que admite ${nombrar(unicos)}, que tampoco se deja copiar.`;
+        : `\`${nombre}\` no se copia nunca, así que admite ${nombrar(unicos)}, que tampoco se ${unicos.length === 1 ? 'deja' : 'dejan'} copiar.`;
   }
   return unicos.length === 0
     ? `\`${nombre}\` se puede copiar, y por eso exige que la lambda también se pueda. Esta se puede.`
-    : `\`${nombre}\` se puede copiar, y para eso tendría que copiar la lambda. Un \`std::unique_ptr\` como ${nombrar(unicos)} no se deja. El programa no compila.`;
+    : `\`${nombre}\` se puede copiar, y para eso tendría que copiar la lambda. Un \`std::unique_ptr\`, como ${nombrar(unicos)}, no se deja. El programa no compila.`;
 }
 
 export function contarSiCabe({ capturas, caja }: Lugar): string {
@@ -53,8 +53,8 @@ export function contarSiSeLleva({ capturas, caja }: Lugar): string {
   if (!pideBytes) {
     return `Para llevarla dentro hay que llamar al constructor de movimiento de ${nombrar(delicadas)}. \`${nombre}\` tiene una función que lo hace.`;
   }
-  const uno = delicadas.length === 1;
-  return `Copiar los bytes de ${nombrar(delicadas)} no basta, porque ${uno ? 'tiene' : 'tienen'} que enterarse de que hay otra copia. \`${nombre}\` mueve lo que hay en su hueco copiando los 16 bytes, así que ahí no ${uno ? 'lo' : 'los'} quiere.`;
+  // Aquí hay una sola: dos de las que no se copian byte a byte ya no caben en 16.
+  return `Copiar los bytes de ${nombrar(delicadas)} no basta, porque tiene que enterarse de que hay otra copia. \`${nombre}\` mueve lo que hay en su hueco copiando los 16 bytes, así que ahí no lo quiere.`;
 }
 
 export function contarDondeQueda({ capturas, caja }: Lugar): string {

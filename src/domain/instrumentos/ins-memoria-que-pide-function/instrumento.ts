@@ -29,11 +29,15 @@ export const mesaDeLasCajas: Mesa<Configuracion, Estado, Accion, Suceso> = {
     omite: [
       'Otras bibliotecas. La norma recomienda no pedir memoria para los objetos pequeños y no dice cuánto es pequeño, así que la de LLVM y la de Microsoft tienen otros huecos.',
       '`std::copyable_function`, que es de C++26. `std::function_ref`, que también lo es y no está en GCC 15, va con las dos direcciones que pide la norma.',
-      'Las lambdas con datos que piden más alineación de 16 bytes, o que pueden fallar al moverse, que van siempre al montón.',
+      'El orden en el que una lambda guarda sus datos, que la norma deja sin decir. Aquí van en el de los corchetes, como en GCC y en Clang.',
+      'Las lambdas con datos que piden más alineación de 8 bytes, como un `long double`, o que pueden fallar al moverse, que van siempre al montón.',
       'Lo que el asignador añade a cada bloque.',
     ],
     fuentes: [
-      { recurso: '07-spec-2023-wg21-cpp23-n4950', lugar: '§22.10.17.3.2, párr. 15, y §22.10.17.4.3' },
+      {
+        recurso: '07-spec-2023-wg21-cpp23-n4950',
+        lugar: '§22.10.17.3.2, párr. 15, §22.10.17.4.2, párr. 2, y §22.10.17.4.3',
+      },
       { recurso: '07-spec-2026-wg21-cpp26-n5050', lugar: '§22.10.17.6' },
     ],
   },

@@ -75,14 +75,14 @@ describe('lo que se cuenta', () => {
       'lo que no se copia no compila',
       en('function', 'entero', 'unico'),
       [
-        '`std::function` se puede copiar, y para eso tendría que copiar la lambda. Un `std::unique_ptr` como `b` no se deja. El programa no compila.',
+        '`std::function` se puede copiar, y para eso tendría que copiar la lambda. Un `std::unique_ptr`, como `b`, no se deja. El programa no compila.',
       ],
     ],
     [
       'y en la otra, sí',
       en('solo-mover', 'unico', 'unico', 'largo'),
       [
-        '`std::move_only_function` no se copia nunca, así que admite `a` y `b`, que tampoco se deja copiar.',
+        '`std::move_only_function` no se copia nunca, así que admite `a` y `b`, que tampoco se dejan copiar.',
         'La lambda mide 24 bytes y el hueco, 24. Por tamaño, cabe.',
         'Para llevarla dentro hay que llamar al constructor de movimiento de `a` y `b`. `std::move_only_function` tiene una función que lo hace.',
         'La lambda se queda en el hueco. No se ha pedido memoria.',
@@ -303,6 +303,20 @@ describe('las piezas', () => {
     expect(examinar(estado, 'bloque')).toBeNull();
   });
 
+  it('el relleno dice detrás de qué está, y al quitar algo no se confunde con otro', () => {
+    const antes = motor.iniciar(en('function', 'entero', 'largo', 'entero'));
+    expect(['4', '20'].map((desde) => examinar(antes, `lambda/relleno-${desde}`)?.nombre)).toEqual([
+      'Relleno detrás de `a`',
+      'Relleno detrás de `c`',
+    ]);
+    const despues = pasar(antes, { tipo: 'quitar', lugar: 0 });
+    expect(examinar(despues, 'lambda/relleno-12')?.nombre).toBe('Relleno detrás de `b`');
+    expect(examinar(motor.iniciar(en('function')), 'lambda/relleno-0')).toMatchObject({
+      nombre: 'Un byte de nadie',
+      explicacion: 'El byte que ocupa un objeto vacío.',
+    });
+  });
+
   it('la caja prestada no tiene quien cuide la lambda, porque no es suya', () => {
     const prestada = motor.iniciar(en('prestada', 'largo'));
     expect(examinar(prestada, 'caja/gestor')).toBeNull();
@@ -317,6 +331,29 @@ describe('las piezas', () => {
     });
     expect(examinar(propia, 'caja/gestor')?.explicacion).toMatch(/^Mueve y destruye/u);
     expect(examinar(motor.iniciar(en('function')), 'caja/gestor')?.explicacion).toMatch(/^Copia y destruye/u);
+  });
+
+  it('lo que se cuenta del hueco, del bloque y de quien llama depende de la caja', () => {
+    const que = (id: string, configuracion: Configuracion) =>
+      examinar(guardada(configuracion), id)?.explicacion;
+    expect(que('caja/hueco', en('function', 'compartido'))).toBe(
+      'El sitio que la caja reserva dentro de ella. Guarda la lambda si cabe y se puede mudar ahí, y si no, su dirección.',
+    );
+    // Al mover una `std::move_only_function` solo cambia de sitio la dirección del bloque.
+    expect(que('bloque', en('function', 'texto'))).toBe(
+      'Memoria pedida con `new`. Se devuelve cuando se destruye la caja, y al copiar la caja se pide otro.',
+    );
+    expect(que('bloque', en('solo-mover', 'texto'))).toBe(
+      'Memoria pedida con `new`. Se devuelve cuando se destruye la caja. Si la caja se mueve a otra, el bloque se queda donde está y pasa a ser de la otra.',
+    );
+    // Solo la prestada no tiene más que una función.
+    expect(que('caja/llamar', en('prestada', 'largo'))).toBe(
+      'Sabe qué hay en el hueco y lo llama. Es lo único que recuerda qué lambda era.',
+    );
+    expect(que('caja/llamar', en('function', 'largo'))).toBe(
+      'Sabe qué hay en el hueco y lo llama. Esta y la que la cuida son las que recuerdan qué lambda era.',
+    );
+    expect(que('caja/llamar', en('solo-mover', 'largo'))).toBe(que('caja/llamar', en('function', 'largo')));
   });
 
   it('empieza con lo que cabe en el dibujo', () => {

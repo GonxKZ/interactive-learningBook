@@ -90,7 +90,8 @@ export const errorDe = (estado: Estado): number => resultadoDe(estado) - estado.
 /** Por cuántas sumas pasa, como mucho, un número antes de estar en el resultado. */
 export function sumasDelMasHondo({ manera, cuantos, sumados, totales }: Estado): number {
   if (sumados === 0) return 0;
-  if (manera === 'parejas') return 2 * totales.length;
+  // Un grupo de 2^k ha costado k sumas a cada uno de los suyos, y juntar los grupos nunca pide más que doblar la lista.
+  if (manera === 'parejas') return Math.ceil(Math.log2(sumados));
   if (manera === 'trozos') return Math.min(sumados, cuantos / TROZOS) + TROZOS;
   return Math.ceil(sumados / totales.length) + totales.length;
 }

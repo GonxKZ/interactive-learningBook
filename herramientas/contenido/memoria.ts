@@ -6,7 +6,7 @@
  */
 import { basename, join } from 'node:path';
 import type { Analizador } from '#infra/contenido/contenido.ts';
-import { huellaDelPrograma, RAIZ_DEL_PROGRAMA } from '#infra/recuerdo/programa.ts';
+import { leerPrograma, RAIZ_DEL_PROGRAMA } from '#infra/recuerdo/programa.ts';
 import { abrirRecuerdo } from '#infra/recuerdo/recuerdo.ts';
 import type { ArbolDeCapitulo, Arbolador } from './arbol.ts';
 
@@ -30,13 +30,12 @@ export const carpetaDeLaMemoria = (proyecto: string, comun = process.env['ESTRAT
   comun === undefined || comun === '' ? join(proyecto, '.cache', 'contenido') : comun;
 
 export async function abrirMemoria(carpeta: string): Promise<Memoria> {
-  const [lector, arbolador] = await Promise.all(
-    ['src/infrastructure/contenido/lector.ts', 'herramientas/contenido/arbol.ts'].map((archivo) =>
-      huellaDelPrograma(RAIZ_DEL_PROGRAMA, [archivo]),
-    ),
-  );
-  const lecturas = abrirRecuerdo({ carpeta: join(carpeta, 'lecturas'), programa: lector ?? '' });
-  const arboles = abrirRecuerdo({ carpeta: join(carpeta, 'arboles'), programa: arbolador ?? '' });
+  const [lector, arbolador] = await Promise.all([
+    leerPrograma(RAIZ_DEL_PROGRAMA, ['herramientas/contenido/hilo.ts']),
+    leerPrograma(RAIZ_DEL_PROGRAMA, ['herramientas/contenido/arbol.ts']),
+  ]);
+  const lecturas = abrirRecuerdo({ carpeta: join(carpeta, 'lecturas'), programa: lector });
+  const arboles = abrirRecuerdo({ carpeta: join(carpeta, 'arboles'), programa: arbolador });
   return {
     lectura: (analizar) => (id, fuente) =>
       lecturas.recordar({ de: id, texto: fuente, vale: esLectura, calcular: () => analizar(id, fuente) }),
@@ -45,6 +44,7 @@ export async function abrirMemoria(carpeta: string): Promise<Memoria> {
         de: basename(archivo, '.mdx'),
         texto: fuente,
         vale: esArbol,
+        delTexto: ({ tropiezo }) => tropiezo?.delTexto ?? true,
         calcular: () => arbolar(archivo, fuente),
       }),
   };

@@ -11,6 +11,7 @@ import { join } from 'node:path';
 import { promisify } from 'node:util';
 import { deserialize, serialize } from 'node:v8';
 import { gunzip, gzip } from 'node:zlib';
+import type { Programa } from './programa.ts';
 
 export interface Peticion<T> {
   /** De qué es, en letras que valgan para una carpeta: «ambito-y-vida». */
@@ -20,6 +21,8 @@ export interface Peticion<T> {
   /** Si lo guardado es de verdad lo que se espera. */
   readonly vale: (valor: unknown) => valor is T;
   readonly calcular: () => T | Promise<T>;
+  /** Si lo calculado depende solo del texto. Un fallo de la máquina no se guarda. Por omisión, siempre. */
+  readonly delTexto?: (valor: T) => boolean;
 }
 
 export interface Recuerdo {
@@ -72,20 +75,20 @@ export function abrirRecuerdo({
   programa,
 }: {
   readonly carpeta: string;
-  /** Huella de quien calcula (`programa.ts`). */
-  readonly programa: string;
+  /** Quien calcula. */
+  readonly programa: Programa;
 }): Recuerdo {
   return {
-    recordar: async ({ de, texto, vale, calcular }) => {
+    recordar: async ({ de, texto, vale, calcular, delTexto = () => true }) => {
       const suya = join(carpeta, de);
       const huella = createHash('sha256')
-        .update(JSON.stringify([programa, de, texto]))
+        .update(JSON.stringify([programa.huella, de, texto]))
         .digest('hex');
       const nombre = `${huella}${ACABA_EN}`;
       const guardado = await leer(join(suya, nombre));
       if (guardado !== null && vale(guardado.valor)) return guardado.valor;
       const valor = await calcular();
-      await guardar(suya, nombre, valor);
+      if (delTexto(valor) && (await programa.sigueIgual())) await guardar(suya, nombre, valor);
       return valor;
     },
   };

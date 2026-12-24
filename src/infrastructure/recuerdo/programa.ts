@@ -2,10 +2,10 @@
  * De qué archivos está hecho un programa, y una huella de todos.
  *
  * Con ella se sabe si algo calculado otro día saldría igual hoy: cambia si cambia el programa, cualquier archivo que
- * importe, la versión de una biblioteca o la de Node.
+ * importe, la versión instalada de una biblioteca o la de Node.
  */
 import { createHash } from 'node:crypto';
-import { readFile } from 'node:fs/promises';
+import { readFile, stat } from 'node:fs/promises';
 import { dirname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { z } from 'zod';
@@ -67,13 +67,45 @@ export async function archivosDelPrograma(
   return textos;
 }
 
-export async function huellaDelPrograma(raiz: string, entradas: readonly string[]): Promise<string> {
+/** Lo que pnpm ha instalado de verdad. `pnpm-lock.yaml` dice lo que habría que instalar, y puede ir por delante. */
+const INSTALADO = join('node_modules', '.pnpm', 'lock.yaml');
+
+/** El reloj de los archivos va a saltos de unos milisegundos, en este tiempo no se sabe qué fue antes. */
+const SALTO_DEL_RELOJ = 50;
+
+export interface Programa {
+  /** Cambia si cambia cualquiera de sus archivos, una biblioteca instalada o Node. */
+  readonly huella: string;
+  /**
+   * Si en el disco sigue el programa que está en marcha. Se carga al arrancar y su huella se saca después: si alguien lo
+   * toca entretanto, lo que calcula es del de antes y la huella, del nuevo.
+   */
+  readonly sigueIgual: () => Promise<boolean>;
+}
+
+export async function leerPrograma(
+  raiz: string,
+  entradas: readonly string[],
+  arranque = performance.timeOrigin,
+): Promise<Programa> {
   const [archivos, versiones] = await Promise.all([
     archivosDelPrograma(raiz, entradas),
-    readFile(join(raiz, 'pnpm-lock.yaml'), 'utf8'),
+    readFile(join(raiz, INSTALADO), 'utf8'),
   ]);
   const enOrden = [...archivos].sort(([uno], [otro]) => (uno < otro ? -1 : 1));
-  return createHash('sha256')
-    .update(JSON.stringify([process.version, versiones, enOrden]))
-    .digest('hex');
+  const suyos = [...archivos.keys(), INSTALADO].map((archivo) => join(raiz, archivo));
+  return {
+    huella: createHash('sha256')
+      .update(JSON.stringify([process.version, versiones, enOrden]))
+      .digest('hex'),
+    sigueIgual: async () => {
+      try {
+        // La fecha en que cambió el archivo, y no la de su texto, que se conserva al ponerlo en el sitio de otro.
+        const fechas = await Promise.all(suyos.map(async (archivo) => (await stat(archivo)).ctimeMs));
+        return fechas.every((fecha) => fecha < arranque - SALTO_DEL_RELOJ);
+      } catch {
+        return false;
+      }
+    },
+  };
 }

@@ -74,6 +74,20 @@ describe('la memoria de los capítulos', () => {
     expect([primera.veces.arbol, segunda.veces.arbol]).toEqual([1, 0]);
   });
 
+  test('si se cae por algo que no está en el capítulo, la próxima vez se vuelve a intentar', async () => {
+    let veces = 0;
+    const tropiezo = { linea: null, motivo: 'no queda memoria', delTexto: false };
+    const seCae: Arbolador = () => {
+      veces += 1;
+      return Promise.resolve({ arbol: { type: 'root', children: [] }, tropiezo });
+    };
+    const { arbol } = await abrirMemoria(carpeta);
+    for (const _ of [1, 2]) {
+      expect((await arbol(seCae)('contenido/v2/la-pila.mdx', LA_PILA)).tropiezo).toEqual(tropiezo);
+    }
+    expect(veces).toBe(2);
+  });
+
   test('un capítulo que cambia se vuelve a analizar', async () => {
     const { lectura, veces } = await contados();
     await lectura('la-pila', LA_PILA);
@@ -96,6 +110,7 @@ describe('abrirArbolador', () => {
     const { tropiezo } = await (await abrirArbolador())('contenido/v2/la-pila.mdx', MAL_LA_FORMULA);
     expect(tropiezo?.linea).toBe(5);
     expect(tropiezo?.motivo).toMatch(/\S/u);
+    expect(tropiezo?.delTexto).toBe(true);
   });
 
   test('un capítulo sin nada raro no tropieza', async () => {

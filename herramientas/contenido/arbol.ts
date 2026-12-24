@@ -13,6 +13,8 @@ import { MARKDOWN } from '../../integraciones/markdown.ts';
 export interface Tropiezo {
   readonly linea: number | null;
   readonly motivo: string;
+  /** Lo encontró un complemento al leer el capítulo. Si no, se ha caído el programa: falta memoria, falta un archivo. */
+  readonly delTexto: boolean;
 }
 
 export interface ArbolDeCapitulo {
@@ -28,6 +30,7 @@ function tropiezoDe(fallo: unknown): Tropiezo | null {
   return {
     linea: 'line' in fallo && typeof fallo.line === 'number' ? fallo.line : null,
     motivo: String('reason' in fallo ? fallo.reason : fallo),
+    delTexto: 'reason' in fallo,
   };
 }
 

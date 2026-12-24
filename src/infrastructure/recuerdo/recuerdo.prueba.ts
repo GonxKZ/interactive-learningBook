@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import fc from 'fast-check';
 import { afterEach, beforeEach, describe, expect, test } from 'vitest';
+import type { Programa } from './programa.ts';
 import { abrirRecuerdo, LECTURAS_POR_COSA } from './recuerdo.ts';
 
 interface Lectura {
@@ -19,10 +20,15 @@ afterEach(async () => {
   await rm(carpeta, { recursive: true, force: true });
 });
 
+const programaDe = (huella: string, igual = true): Programa => ({
+  huella,
+  sigueIgual: () => Promise.resolve(igual),
+});
+
 /** Un lector que cuenta palabras y apunta cuántas veces ha tenido que leer. */
 function lector(programa = 'v1', donde = carpeta) {
   const leidos: string[] = [];
-  const { recordar } = abrirRecuerdo({ carpeta: donde, programa });
+  const { recordar } = abrirRecuerdo({ carpeta: donde, programa: programaDe(programa) });
   return {
     leidos,
     leer: (de: string, texto: string) =>
@@ -67,7 +73,7 @@ describe('lo que ya se ha leído', () => {
         fc.anything({ withMap: true, withSet: true, withBigInt: true, withDate: true }),
         async (valor) => {
           const peticion = { de: 'x', texto: String(vez++), vale: cualquiera };
-          const { recordar } = abrirRecuerdo({ carpeta, programa: 'v1' });
+          const { recordar } = abrirRecuerdo({ carpeta, programa: programaDe('v1') });
           await recordar({ ...peticion, calcular: () => valor });
           const vuelto = await recordar({ ...peticion, calcular: () => 'otra vez' });
           expect(vuelto).toEqual(valor);
@@ -92,7 +98,7 @@ describe('si algo va mal', () => {
   });
 
   test('lo guardado que no es lo que se espera no se da por bueno', async () => {
-    const { recordar } = abrirRecuerdo({ carpeta, programa: 'v1' });
+    const { recordar } = abrirRecuerdo({ carpeta, programa: programaDe('v1') });
     const cualquiera = (_: unknown): _ is unknown => true;
     await recordar({ de: 'la-pila', texto: 'crece', vale: cualquiera, calcular: () => 'otra cosa' });
     const otro = lector();
@@ -100,8 +106,15 @@ describe('si algo va mal', () => {
     expect(otro.leidos).toEqual(['crece']);
   });
 
+  test('si el programa cambia mientras se calcula, se devuelve lo calculado y no se guarda', async () => {
+    const { recordar } = abrirRecuerdo({ carpeta, programa: programaDe('v1', false) });
+    const calcular = () => ({ palabras: 7 });
+    expect(await recordar({ de: 'la-pila', texto: 'crece', vale, calcular })).toEqual({ palabras: 7 });
+    expect(await readdir(carpeta)).toEqual([]);
+  });
+
   test('un fallo al leer llega a quien lo pidió y no se guarda', async () => {
-    const { recordar } = abrirRecuerdo({ carpeta, programa: 'v1' });
+    const { recordar } = abrirRecuerdo({ carpeta, programa: programaDe('v1') });
     const mal = recordar({
       de: 'la-pila',
       texto: 'crece',

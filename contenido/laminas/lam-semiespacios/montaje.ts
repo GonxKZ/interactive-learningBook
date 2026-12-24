@@ -4,7 +4,17 @@
  * Los números salen de copiar de verdad. Aquí debajo está el recolector, y cada paso es una foto suya.
  */
 import type { EstadoDelPaso } from '#dominio/montaje/contrato.ts';
-import { bandeja, caja, conCamara, flecha, letra, pasosDe, tarjeta } from '#dominio/montaje/formas.ts';
+import {
+  bandeja,
+  caja,
+  conCamara,
+  flecha,
+  letra,
+  medidaDe,
+  pasosDe,
+  tarjeta,
+  type Mas,
+} from '#dominio/montaje/formas.ts';
 import type { Material, Montaje, Solido, V3 } from '#dominio/montaje/montaje.ts';
 
 const MIDE = 3;
@@ -100,7 +110,9 @@ function sitio(celda: number): V3 {
   const [objeto, campo] = [Math.floor((celda % MITAD) / MIDE), celda % MIDE];
   const lejos = campo * (FONDO + HUECO);
   const x = (objeto - (CUANTOS - 1) / 2) * PASO;
-  return esVieja(celda) ? [-x, SUELO + SITIO, PRIMERA.viejo - lejos] : [x, SUELO + SITIO, PRIMERA.nuevo + lejos];
+  return esVieja(celda)
+    ? [-x, SUELO + SITIO, PRIMERA.viejo - lejos]
+    : [x, SUELO + SITIO, PRIMERA.nuevo + lejos];
 }
 const encima = (celda: number, corre: readonly [x: number, z: number]): V3 => {
   const [x, y, z] = sitio(celda);
@@ -121,8 +133,8 @@ const DE_QUE: Readonly<Record<string, { readonly material: Material; readonly to
   'origen/copiado': { material: 'carton', tono: 0.32 },
   'origen/basura': { material: 'papel', tono: 0.1 },
   'origen/sin-copiar': { material: 'papel', tono: 0.1 },
-  'destino/pendientes': { material: 'aluminio', tono: 0 },
-  'destino/hechas': { material: 'plastico', tono: 0.1 },
+  'destino/pendientes': { material: 'oxido', tono: -0.82 },
+  'destino/hechas': { material: 'resina', tono: 0.1 },
 };
 const NOMBRES = ['a', 'b', 'c', 'd', 'e', 'f', 'x'] as const;
 type Nombre = (typeof NOMBRES)[number];
@@ -137,6 +149,62 @@ const brilla = (nombre: Nombre, objeto: number, { habla, mira }: Estado): boolea
   (habla === 'esperan' && objeto >= mira) ||
   (habla === 'mira' && objeto === mira);
 
+/** Lo que se levantan las chapas hacia quien lee. Tumbado, el cobre refleja el cielo en unos sitios sí y en otros no. */
+const EN_PIE = 74;
+/** Una chapa de cobre de pie, con un letrero. `en` es el centro de su canto de abajo. */
+function chapa(
+  id: string,
+  pieza: string,
+  [x, y, z]: V3,
+  [ancho, alto]: readonly [number, number],
+  letrero: { readonly texto: string; readonly cuerpo: number },
+  mas: Mas,
+): Solido {
+  const giro = (EN_PIE * Math.PI) / 180;
+  return caja(
+    id,
+    pieza,
+    [x, y + (alto / 2) * Math.sin(giro), z - (alto / 2) * Math.cos(giro)],
+    [ancho, 0.2, alto],
+    'cobre',
+    {
+      giro: [EN_PIE, 0, 0],
+      // Oscuro, para que el brillo de lo que se enciende al lado no cambie la tinta de unas sí y de otras no.
+      tono: -0.45,
+      impresos: [letra(letrero.texto, letrero.cuerpo, [0, 0], { tinta: 'claro' })],
+      ...mas,
+    },
+  );
+}
+
+/** Dónde se apoya la nota: en el canto de delante de la celda del nombre, que es la que deja de verse. */
+const piesDeLaNota = (nombre: Nombre): V3 => {
+  const [x, y, z] = sitio(viejoDe(nombre));
+  return [x, y + ALTO, z + FONDO / 2 - 0.05];
+};
+/** La dirección nueva, escrita donde estaba el nombre. Hasta entonces, la chapa espera tumbada dentro de la celda. */
+function nota(nombre: Nombre, estado: Estado): readonly Solido[] {
+  const { habla, memoria } = estado;
+  const viejo = viejoDe(nombre);
+  const nueva = memoria[viejo];
+  const id = `nota-${nombre}`;
+  if (typeof nueva !== 'number') {
+    const [x, y, z] = sitio(viejo);
+    return [caja(id, piezaDe(viejo, estado), [x, y + 0.2, z], [ANCHO * 0.9, 0.2, 1.3], 'cobre', SUBEN)];
+  }
+  const suya = habla === undefined || habla === 'nota' ? habla !== 'nota' || nombre === 'f' : habla !== 'f';
+  return [
+    chapa(
+      id,
+      suya ? 'origen/nota' : 'origen/copiado',
+      piesDeLaNota(nombre),
+      [ANCHO, 1.25],
+      { texto: String(nueva), cuerpo: 1.35 },
+      { ...SUBEN, luz: habla === 'nota' && nombre === 'f' ? 0.8 : 0 },
+    ),
+  ];
+}
+
 /** Un objeto son tres celdas sobre su base: el nombre y las dos referencias. */
 function objeto(
   id: string,
@@ -145,7 +213,7 @@ function objeto(
 ): readonly Solido[] {
   const { material, tono } = DE_QUE[pieza] ?? { material: 'papel', tono: 0 };
   const [x, y, z] = sitio(donde + 1);
-  const oscuro = material === 'plastico';
+  const oscuro = material === 'resina';
   return [
     caja(
       id,
@@ -158,25 +226,21 @@ function objeto(
     ...[0, 1, 2].map((campo): Solido => {
       const celda = donde + campo;
       const vale = estado.memoria[celda] ?? '·';
-      const nota = esVieja(celda) && campo === 0 && typeof vale === 'number' && encogido === 1;
+      const debajoDeLaNota = campo === 0 && typeof vale === 'number';
       const [cx, cy, cz] = sitio(celda);
       return caja(
         `${id}/${String(campo)}`,
-        nota && (estado.habla !== 'nota' || vale === 36) && estado.habla !== 'f' ? 'origen/nota' : pieza,
+        pieza,
         [cx, cy + 0.14, cz],
         [ANCHO * encogido, (ALTO - 0.14) * encogido, FONDO * encogido],
-        nota ? 'cobre' : material,
+        material,
         {
           ...SUBEN,
-          tono: nota ? 0 : tono,
-          luz: nota && estado.habla === 'nota' && vale === 36 ? 0.7 : luz,
+          tono,
+          luz,
           impresos:
-            encogido === 1
-              ? [
-                  letra(String(vale), campo === 0 ? 1.55 : 1.3, [0, 0], {
-                    ...(oscuro && { tinta: 'claro' }),
-                  }),
-                ]
+            encogido === 1 && !debajoDeLaNota
+              ? [letra(String(vale), campo === 0 ? 1.55 : 1.3, [0, 0], oscuro ? { tinta: 'claro' } : {})]
               : [],
         },
       );
@@ -193,52 +257,64 @@ function deUno(nombre: Nombre, estado: Estado): readonly Solido[] {
     ...objeto(`original-${nombre}`, viejo, { ...estado, pieza: original, luz: seVe(viejo) }),
     ...(nombre === 'x'
       ? []
-      : objeto(
-          `copia-${nombre}`,
-          nuevo ?? viejo,
-          nuevo === null
-            ? { ...estado, pieza: original, luz: 0, encogido: 0.9 }
-            : { ...estado, pieza: piezaDe(nuevo, estado), luz: seVe(nuevo) },
-        )),
+      : [
+          ...nota(nombre, estado),
+          ...objeto(
+            `copia-${nombre}`,
+            nuevo ?? viejo,
+            nuevo === null
+              ? { ...estado, pieza: original, luz: 0, encogido: 0.9 }
+              : { ...estado, pieza: piezaDe(nuevo, estado), luz: seVe(nuevo) },
+          ),
+        ]),
   ];
 }
 
 const DE_LADO = 0.95;
 const AL_PASILLO = FONDO / 2 - 0.12;
+/** El borde de las bandejas que da al pasillo, y el de detrás de la vieja. */
+const AL_BORDE = PASILLO + 0.14;
+const POR_DETRAS = PRIMERA.viejo - 2 * (FONDO + HUECO) - FONDO / 2 - 0.35;
+/** Lo que se corren hacia la derecha los números de la vieja, para dejar sitio a los hilos que bajan. */
+const NUMERO = 0.45;
 
 function hilos(estado: Estado): readonly Solido[] {
   const { memoria, libre, habla } = estado;
   const avisos = NOMBRES.flatMap((nombre): readonly Solido[] => {
     const viejo = viejoDe(nombre);
-    const nota = memoria[viejo];
-    const hay = typeof nota === 'number';
-    const sale = encima(viejo, [DE_LADO, AL_PASILLO]);
+    const nueva = memoria[viejo];
+    const hay = typeof nueva === 'number';
+    const [x, y, z] = piesDeLaNota(nombre);
+    const sale: V3 = [x - DE_LADO, y + 0.1, z + 0.24];
     const deEsta = habla !== 'f' && (habla !== 'nota' || nombre === 'f');
     return flecha(
       `aviso-${nombre}`,
       deEsta ? 'origen/nota' : 'origen/copiado',
       sale,
-      hay ? encima(nota, [DE_LADO, -AL_PASILLO]) : sale,
-      { tendida: hay, arco: 0.9, radio: 0.075 },
+      hay ? encima(nueva, [sitio(nueva)[0] < sitio(viejo)[0] ? DE_LADO : -DE_LADO, -AL_PASILLO]) : sale,
+      { tendida: hay, arco: 0.7, radio: 0.075 },
       { ...SUBEN, luz: habla === 'nota' && nombre === 'f' ? 0.8 : 0 },
     );
   });
-  /** Las referencias que llevan todavía las copias que esperan, y la del que se pierde. */
+  /**
+   * Las referencias que llevan todavía las copias que esperan. Salen de detrás de la copia y acaban en el número de la
+   * dirección, así que solo cruzan el pasillo. La del que se pierde va por el otro lado, por detrás de su fila.
+   */
   const viejas = NOMBRES.flatMap((nombre): readonly Solido[] => {
     const suyo = nombre === 'x' ? viejoDe(nombre) : nuevoDe(nombre, estado);
     const lleva = suyo === null ? null : memoria[suyo + 1];
-    const espera = suyo !== null && (nombre === 'x' || suyo < libre) && typeof lleva === 'number' && lleva < MITAD;
-    const sale = encima((suyo ?? viejoDe(nombre)) + 1, [nombre === 'x' ? DE_LADO : 0.75, 0]);
-    const llega = espera
-      ? encima(lleva + (nombre === 'x' ? 1 : 0), [-DE_LADO, nombre === 'x' ? 0 : 0.3])
-      : sale;
+    const espera =
+      suyo !== null && (nombre === 'x' || suyo < libre) && typeof lleva === 'number' && lleva < MITAD;
+    const [x] = sitio(suyo ?? viejoDe(nombre));
+    const sale: V3 = [x, SUELO, nombre === 'x' ? POR_DETRAS : (suyo === null ? -1 : 1) * AL_BORDE];
+    const [hasta] = espera ? sitio(lleva) : [x];
     return flecha(
       `vieja-${nombre}`,
       nombre === 'x' ? 'origen/basura' : 'destino/pendientes',
       sale,
-      llega,
-      { tendida: espera, arco: nombre === 'x' ? 2 : 2.6, radio: 0.055, material: 'aluminio' },
-      { ...SUBEN, luz: 0 },
+      nombre === 'x' ? [hasta, SUELO, POR_DETRAS] : [hasta + NUMERO, SUELO + 0.05, -AL_BORDE],
+      { tendida: espera, arco: nombre === 'x' ? 2 : 0.6, radio: 0.06, material: 'aluminio' },
+      { luz: 0 },
     );
   });
   return [...avisos, ...viejas];
@@ -263,12 +339,12 @@ function mitad(cual: 'viejo' | 'nuevo', { libre, habla }: Estado): readonly Soli
   });
   const [ancho, fondo] = [CUANTOS * PASO + 0.5, 3 * FONDO + 2 * HUECO + TIRA + 0.55];
   const z = cual === 'viejo' ? -(PASILLO + fondo / 2) : PASILLO + fondo / 2;
-  const enLaTira = z + fondo / 2 - TIRA / 2 - 0.02;
+  const enLaTira = z + fondo / 2 - TIRA / 2 + 0.16;
   return [
     caja(`bandeja-${cual}`, pieza, [0, 0, z], [ancho, SUELO, fondo], 'carton', {
       impresos: suyos.map((donde) => {
         const [x] = sitio(donde);
-        return letra(String(donde), 1.15, [x - (cual === 'viejo' ? 0.4 : 0), enLaTira - z]);
+        return letra(String(donde), 1.15, [x + (cual === 'viejo' ? NUMERO : 0), enLaTira - z]);
       }),
     }),
     caja(
@@ -282,47 +358,53 @@ function mitad(cual: 'viejo' | 'nuevo', { libre, habla }: Estado): readonly Soli
   ];
 }
 
-/** Un separador entre dos sitios, con su pestaña: `mira` cuelga hacia lo ya repasado, y `libre`, hacia lo vacío. */
+/** El borde de delante de la bandeja nueva. */
+const DELANTE = PASILLO + 3 * FONDO + 2 * HUECO + TIRA + 0.55;
+
+/** Un separador entre dos sitios, con su letrero: el de `mira` cae del lado de lo ya repasado, y el de `libre`, del vacío. */
 function marca(cual: 'mira' | 'donde', donde: number, encendida: boolean): readonly Solido[] {
   const lado = cual === 'mira' ? -1 : 1;
   const x = sitio(donde)[0] - PASO / 2 + lado * 0.1;
-  const [detras, delante] = [PASILLO + 0.15, PASILLO + 3 * FONDO + 2 * HUECO + TIRA + 0.55];
+  const detras = PASILLO + 0.15;
   const mas = { luz: encendida ? 0.9 : 0, aparte: [0, 0, 1.1], turno: 1 } as const;
-  const ancho = 6.1;
-  const ficha = delante + 0.55 + 1.9 / 2;
+  const letrero = { texto: `${cual === 'mira' ? 'mira' : 'libre'} ${String(donde)}`, cuerpo: 1.3 };
+  const [ancho, alto] = medidaDe({ renglones: [letrero.texto], cuerpo: letrero.cuerpo });
+  // Más cerca de la bandeja, los letreros taparían las direcciones.
+  const canto = DELANTE + 2.1;
   return [
     caja(
       `separador-${cual}`,
       `marcas/${cual}`,
-      [x, SUELO, (detras + delante) / 2],
-      [0.16, 1.25, delante - detras],
+      [x, SUELO, (detras + DELANTE) / 2],
+      [0.16, 1.25, DELANTE - detras],
       'cobre',
       mas,
     ),
     caja(
       `pie-${cual}`,
       `marcas/${cual}`,
-      [x, 0, (delante + 0.01 + ficha + 0.95) / 2],
-      [0.16, 0.5, ficha + 0.95 - delante - 0.01],
+      [x, 0, (DELANTE + 0.01 + canto + 0.1) / 2],
+      [0.16, 0.5, canto + 0.1 - DELANTE - 0.01],
       'cobre',
       mas,
     ),
-    tarjeta(
+    chapa(
       `marca-${cual}`,
       `marcas/${cual}`,
-      [x + lado * (ancho / 2 + 0.08), 0, ficha],
-      {
-        renglones: [`${cual === 'mira' ? 'mira' : 'libre'} ${String(donde)}`],
-        cuerpo: 1.3,
-        ancho,
-        fondo: 1.9,
-        grosor: 0.5,
-        material: 'cobre',
-      },
+      [x + lado * (ancho / 2 + 0.08), 0, canto],
+      [ancho, alto],
+      letrero,
       mas,
     ),
   ];
 }
+
+/** Por donde corren las dos marcas, delante del sitio nuevo. */
+const carril = caja('carril', 'marcas', [0, 0, DELANTE + 0.36], [CUANTOS * PASO + 0.5, 0.2, 0.26], 'cobre', {
+  tono: -0.25,
+  aparte: [0, 0, 1.1],
+  turno: 1,
+});
 
 function raices({ lista }: Estado): readonly Solido[] {
   const [x, , z] = [-(CUANTOS * PASO) / 2 - 5.2, 0, PRIMERA.nuevo + 0.6];
@@ -354,6 +436,7 @@ const cuerpos = (estado: Estado): readonly Solido[] => [
   ...hilos(estado),
   ...marca('mira', estado.mira, estado.habla === 'mira' || estado.habla === 'sobra'),
   ...marca('donde', estado.libre, estado.habla === 'libre' || estado.habla === 'sobra'),
+  carril,
   ...raices(estado),
 ];
 

@@ -1,7 +1,8 @@
 /**
  * Los cuatro registros, uno detrás de otro y con las posiciones alineadas. Cada entrada es un bloque tan alto como su
  * mandato: como los mandatos no bajan nunca, cada registro es una escalera, y dos registros iguales tienen el mismo
- * perfil. Al reparar uno, lo que choca se cae hacia delante y las copias salen de los bloques del líder.
+ * perfil. En oro va lo que el líder apunta de los demás. Al reparar uno, lo que choca se cae hacia delante y las copias
+ * salen de los bloques del líder.
  */
 import type { EstadoDelPaso } from '#dominio/montaje/contrato.ts';
 import { caja, conCamara, flecha, letra, pasosDe, tarjeta } from '#dominio/montaje/formas.ts';
@@ -34,16 +35,16 @@ export interface Estado {
   readonly compara?: boolean;
   /** Se habla del número de la siguiente. */
   readonly siguiente?: boolean;
-  /** A quién se le ha caído ya lo que chocaba, y quién tiene ya las copias. */
-  readonly fuera: readonly Seguidor[];
-  readonly copiados: readonly Seguidor[];
+  /** A quién se le ha caído ya lo que chocaba y tiene ya las copias. */
+  readonly reparados: readonly Seguidor[];
+  /** Los cuatro son iguales, y de lo que se cayó no queda nada. */
   readonly todos?: boolean;
 }
 
-export const REPOSO: Estado = { con: null, previa: PRIMERA_PRUEBA, fuera: [], copiados: [] };
+export const REPOSO: Estado = { con: null, previa: PRIMERA_PRUEBA, reparados: [] };
 const hablando = (con: Seguidor, resto: Partial<Estado>): Estado => ({ ...REPOSO, con, ...resto });
 const reparado = (con: Seguidor): Estado =>
-  hablando(con, { previa: coinciden(con), contesta: 'sí', fuera: [con], copiados: [con] });
+  hablando(con, { previa: coinciden(con), contesta: 'sí', reparados: [con] });
 
 export const estadoDelPaso = pasosDe<Estado>({
   'el-atrasado': [
@@ -65,49 +66,62 @@ export const estadoDelPaso = pasosDe<Estado>({
   ],
   'el-mas-largo': [
     hablando('de-mas', { contesta: 'sí', compara: true }),
-    hablando('de-mas', { contesta: 'sí', fuera: ['de-mas'] }),
-    { ...REPOSO, fuera: NOMBRES, copiados: NOMBRES, todos: true },
+    reparado('de-mas'),
+    { ...REPOSO, previa: LIDER.length, reparados: NOMBRES, todos: true },
   ],
 }) satisfies EstadoDelPaso<Estado>;
 
 const SUELO = 0.4;
-const PASO = 2.35;
-const LADO = 2.1;
+const PASO = 2.25;
+const LADO = 2;
 const CUERPO = 1.5;
+/** Lo hondo que es lo que se ha caído, y a cuánto queda de su registro. */
+const CAIDO = { fondo: 1.4, a: 2.05 } as const;
 const FILA: Readonly<Record<Seguidor | 'lider', number>> = {
-  lider: -8.6,
-  corto: -2.6,
-  'otra-historia': 3.2,
-  'de-mas': 9,
+  lider: 0,
+  corto: 3.9,
+  'otra-historia': 7.2,
+  'de-mas': 12.8,
 };
-const alto = (mandato: number): number => 0.35 + mandato * 0.32;
+/** Los hilos van por el borde de los bloques que queda más lejos del centro, para no pasar por encima de sus números. */
+const alLado = (posicion: number): number => enX(posicion) + (posicion < 7 ? -0.86 : 0.86);
+/** Las posiciones, detrás del registro del líder y echadas hacia quien lee: así ninguna queda tapada. */
+const REGLA = { y: 2.05, z: -3.2, fondo: 1.7, grosor: 0.16, giro: [34, 0, 0] } as const;
+const alto = (mandato: number): number => 0.35 + mandato * 0.3;
 const enX = (posicion: number): number => (posicion - (POSICIONES + 1) / 2) * PASO;
-const IZQUIERDA = enX(1) - PASO / 2 - 2.8;
-const DERECHA = enX(POSICIONES) + PASO / 2 + 2.2;
+const NOMBRE = { ancho: 4.8, x: enX(1) - PASO / 2 - 2.8 } as const;
+const LIBRETA = { ancho: 7.7, x: enX(POSICIONES) + PASO / 2 + 0.3 + 3.85 } as const;
 
-const DEL_LIDER = { aparte: [0, 1.6, 0], turno: 0.2 } as const;
-const DEL_TOPE = { aparte: [0, 1, 1], turno: 0.4 } as const;
-const DEL_SEGUIDOR = { aparte: [0, 1.6, 0], turno: 0.7 } as const;
+const DEL_LIDER = { aparte: [0, 1.4, 0], turno: 0.2 } as const;
+const DE_LA_REGLA = { aparte: [0, 1.4, 0], turno: 0.4 } as const;
+const DEL_ORO = { aparte: [0, 2.1, 0], turno: 0.5, tono: 0.25 } as const;
+const DEL_SEGUIDOR = { aparte: [0, 1.4, 0], turno: 0.7 } as const;
 
-/** La tabla sobre la que está cada registro, con su nombre delante. */
-const fila = (quien: Seguidor | 'lider', nombre: string, luz: number): readonly Solido[] => [
-  caja(`tabla-${quien}`, quien, [0, 0, FILA[quien]], [POSICIONES * PASO + 0.6, SUELO, LADO + 0.7], 'carton'),
-  tarjeta(
-    `nombre-${quien}`,
-    quien,
-    [IZQUIERDA, 0, FILA[quien]],
-    { renglones: [nombre], cuerpo: 1.5, ancho: 4.8, fondo: 2.4, letra: 'interfaz' },
-    { luz },
-  ),
-];
+/** La tabla sobre la que está cada registro. */
+const tabla = (quien: Seguidor | 'lider'): Solido =>
+  caja(`tabla-${quien}`, quien, [0, 0, FILA[quien]], [POSICIONES * PASO + 0.5, SUELO, LADO + 0.5], 'carton');
 
-function lider({ previa, con, compara = false, todos = false, copiados }: Estado): readonly Solido[] {
+function lider({
+  previa,
+  con,
+  compara = false,
+  siguiente = false,
+  todos = false,
+  reparados,
+}: Estado): readonly Solido[] {
   return [
-    ...fila('lider', 'líder', todos ? 1 : 0),
+    tabla('lider'),
+    tarjeta(
+      'nombre-lider',
+      'lider',
+      [NOMBRE.x, 0, FILA.lider],
+      { renglones: ['líder'], cuerpo: CUERPO, ancho: NOMBRE.ancho, fondo: 2.3, letra: 'interfaz' },
+      { luz: todos ? 1 : 0 },
+    ),
     ...LIDER.map((mandato, i) => {
       const posicion = i + 1;
-      const laCompara = compara && posicion === previa;
-      const laManda = con !== null && copiados.includes(con) && posicion > previa;
+      const seNombra = (compara && posicion === previa) || (siguiente && posicion === previa + 1);
+      const laManda = con !== null && reparados.includes(con) && posicion > previa;
       return caja(
         `lider-${String(posicion)}`,
         'lider',
@@ -116,7 +130,7 @@ function lider({ previa, con, compara = false, todos = false, copiados }: Estado
         'aluminio',
         {
           ...DEL_LIDER,
-          luz: laCompara || laManda || todos ? 1 : 0,
+          luz: seNombra || todos ? 1 : laManda ? 0.4 : 0,
           impresos: [letra(String(mandato), CUERPO)],
         },
       );
@@ -124,65 +138,87 @@ function lider({ previa, con, compara = false, todos = false, copiados }: Estado
   ];
 }
 
-/** El tope que baja por el registro del líder. Detrás deja una marca por cada vez que le han dicho que no. */
+/** El tope que baja por las posiciones del líder. Las que ya ha probado se quedan en oro. */
 function anterior({ previa, con, compara = false }: Estado): readonly Solido[] {
-  const z = FILA.lider + LADO / 2 + 1.35;
-  const probadas = Array.from({ length: PRIMERA_PRUEBA - previa }, (_, i) => PRIMERA_PRUEBA - i);
   const enfrente = con === null ? undefined : SUYOS[con][previa - 1];
   return [
-    tarjeta(
-      'la-anterior',
-      'lider/previa',
-      [enX(previa), 0, z],
-      {
-        renglones: [String(previa)],
-        cuerpo: CUERPO,
-        ancho: LADO,
-        fondo: 1.8,
-        grosor: 0.9,
-        material: 'cobre',
-      },
-      { ...DEL_TOPE, luz: con === null ? 0 : 1 },
-    ),
-    ...probadas.map((posicion) =>
-      caja(
-        `probada-${String(posicion)}`,
+    caja('atril', 'lider/previa', [0, 0, REGLA.z - 0.3], [POSICIONES * PASO, REGLA.y - 0.15, 0.9], 'carton'),
+    ...Array.from({ length: POSICIONES }, (_, i) => {
+      const posicion = i + 1;
+      const probada = posicion > previa && posicion <= PRIMERA_PRUEBA;
+      return caja(
+        `posicion-${String(posicion)}`,
         'lider/previa',
-        [enX(posicion), 0, z],
-        [1.2, 0.16, 0.5],
-        'cobre',
-        DEL_TOPE,
-      ),
-    ),
+        [enX(posicion), REGLA.y, REGLA.z],
+        [LADO, REGLA.grosor, REGLA.fondo],
+        probada ? 'oro' : 'papel',
+        {
+          ...DE_LA_REGLA,
+          giro: REGLA.giro,
+          impresos: posicion === previa ? [] : [letra(String(posicion), 1.35)],
+        },
+      );
+    }),
+    caja('el-tope', 'lider/previa', [enX(previa), REGLA.y, REGLA.z], [LADO, 0.8, REGLA.fondo], 'oro', {
+      ...DEL_ORO,
+      giro: REGLA.giro,
+      luz: con === null ? 0 : 1,
+      impresos: [letra(String(previa), CUERPO)],
+    }),
     ...(con === null
       ? []
       : flecha(
           'pregunta',
           'lider/previa',
-          [enX(previa) + 0.7, 0.9, z + 0.7],
-          [enX(previa) + 0.7, SUELO + (enfrente === undefined ? 0.1 : alto(enfrente)), FILA[con] - 0.8],
-          { arco: 1.4, radio: 0.1, tendida: compara },
-          DEL_TOPE,
+          [alLado(previa), REGLA.y + 0.3, REGLA.z + 1],
+          [
+            alLado(previa),
+            SUELO + (enfrente === undefined ? 0.1 : alto(enfrente)),
+            FILA[con] - LADO / 2 + 0.1,
+          ],
+          { arco: con === 'corto' ? 1.2 : 1.8, radio: 0.12, tendida: compara, material: 'oro' },
+          DEL_ORO,
         )),
   ];
 }
 
-/** Un número por seguidor: el sitio de la primera entrada que le va a mandar. */
-const siguientes = ({ con, previa, siguiente = false, copiados }: Estado): readonly Solido[] =>
-  NOMBRES.map((quien, i) => {
-    const suya = copiados.includes(quien)
-      ? LIDER.length + 1
-      : quien === con
-        ? previa + 1
-        : PRIMERA_PRUEBA + 1;
-    return tarjeta(
-      `siguiente-${quien}`,
+/** Lo que el líder apunta de cada seguidor: la posición de la primera entrada que le va a mandar. */
+function siguientes({ con, previa, siguiente = false, reparados }: Estado): readonly Solido[] {
+  const desde = FILA.lider - LADO / 2 - 0.25;
+  const hasta = FILA['de-mas'] + LADO / 2 + 0.25;
+  return [
+    caja(
+      'libreta',
       'lider/siguiente',
-      [enX(2.6) + i * 9, 0, FILA.lider - 4],
-      { renglones: [`${EN_LA_FIGURA[quien]}: la ${String(suya)}`], cuerpo: 1.3, ancho: 8, fondo: 2 },
-      { luz: quien === con && siguiente ? 1 : 0, aparte: [0, 1.4, -1], turno: 0.4 },
-    );
-  });
+      [LIBRETA.x, 0, (desde + hasta) / 2],
+      [LIBRETA.ancho, SUELO, hasta - desde],
+      'carton',
+    ),
+    tarjeta('titulo-de-la-libreta', 'lider/siguiente', [LIBRETA.x, SUELO, FILA.lider], {
+      renglones: ['siguiente'],
+      cuerpo: 1.25,
+      ancho: LIBRETA.ancho - 0.5,
+      fondo: 2,
+      grosor: 0.15,
+      letra: 'interfaz',
+    }),
+    ...NOMBRES.map((quien) => {
+      const suya = reparados.includes(quien)
+        ? LIDER.length + 1
+        : quien === con
+          ? previa + 1
+          : PRIMERA_PRUEBA + 1;
+      return caja(
+        `siguiente-${quien}`,
+        'lider/siguiente',
+        [LIBRETA.x, SUELO, FILA[quien]],
+        [3, 0.7, LADO],
+        'oro',
+        { ...DEL_ORO, luz: quien === con && siguiente ? 1 : 0, impresos: [letra(String(suya), CUERPO)] },
+      );
+    }),
+  ];
+}
 
 /** De qué pieza es cada entrada de un seguidor. Las que no tienen pieza propia son de su registro. */
 function piezaDe(quien: Seguidor, posicion: number): string {
@@ -193,97 +229,123 @@ function piezaDe(quien: Seguidor, posicion: number): string {
 }
 
 function seguidor(quien: Seguidor, estado: Estado): readonly Solido[] {
-  const { con, previa, contesta, compara = false, fuera, copiados, todos = false } = estado;
+  const { con, previa, contesta, compara = false, reparados, todos = false } = estado;
   const suyo = SUYOS[quien];
   const z = FILA[quien];
   const iguales = coinciden(quien);
   const hablaConEl = con === quien;
+  const yaReparado = reparados.includes(quien);
   const enPrueba = (posicion: number): boolean => hablaConEl && compara && posicion === previa;
 
-  const suyas = suyo.map((mandato, i) => {
+  const suyas = suyo.flatMap((mandato, i) => {
     const posicion = i + 1;
     const choca = posicion > iguales;
-    const caida = choca && fuera.includes(quien);
-    const elRegistroEntero = hablaConEl && !compara && contesta === 'no';
-    return caja(
-      `${quien}-${String(posicion)}`,
-      piezaDe(quien, posicion),
-      caida ? [enX(posicion), 0, z + 2.75] : [enX(posicion), SUELO, z],
-      caida ? [LADO, 0.3, 1.7] : [LADO, alto(mandato), LADO],
-      choca ? 'cobre' : 'papel',
-      {
-        ...DEL_SEGUIDOR,
-        luz: enPrueba(posicion) || (todos && !choca) ? 1 : elRegistroEntero ? 0.5 : 0,
-        impresos: [letra(String(mandato), CUERPO)],
-      },
-    );
-  });
-
-  const huecos = LIDER.flatMap((_, i) => {
-    const posicion = i + 1;
-    return posicion <= suyo.length
-      ? []
-      : [
-          caja(
-            `hueco-${String(posicion)}`,
-            piezaDe(quien, posicion),
-            [enX(posicion), SUELO, z],
-            [LADO, 0.08, LADO],
-            'vidrio',
-            { luz: enPrueba(posicion) ? 1 : 0 },
-          ),
-        ];
-  });
-
-  // Esperan dentro del bloque del líder del que son copia, y al mandarlas salen de él.
-  const puestas = copiados.includes(quien);
-  const copias = LIDER.flatMap((mandato, i) => {
-    const posicion = i + 1;
-    if (posicion <= iguales) return [];
+    if (choca && todos) return [];
+    const caida = choca && yaReparado;
     return [
       caja(
-        `copia-${quien}-${String(posicion)}`,
-        puestas ? piezaDe(quien, posicion) : 'lider',
-        [enX(posicion), SUELO + 0.08, puestas ? z : FILA.lider],
-        puestas ? [LADO, alto(mandato), LADO] : [LADO * 0.8, alto(mandato) * 0.8, LADO * 0.8],
-        'aluminio',
-        puestas ? { ...DEL_SEGUIDOR, luz: 1, impresos: [letra(String(mandato), CUERPO)] } : DEL_LIDER,
+        `${quien}-${String(posicion)}`,
+        piezaDe(quien, posicion),
+        caida ? [enX(posicion), 0, z + CAIDO.a] : [enX(posicion), SUELO, z],
+        caida ? [LADO, 0.25, CAIDO.fondo] : [LADO, alto(mandato), LADO],
+        choca ? 'cobre' : 'papel',
+        {
+          ...DEL_SEGUIDOR,
+          luz: enPrueba(posicion) ? 1 : todos || (hablaConEl && !compara && contesta === 'no') ? 0.35 : 0,
+          impresos: [letra(String(mandato), CUERPO)],
+        },
       ),
     ];
   });
 
-  const respuesta =
-    hablaConEl && contesta !== undefined
-      ? [
-          tarjeta(
-            `respuesta-${quien}`,
-            quien,
-            [DERECHA, 0, z],
-            { renglones: [contesta], cuerpo: 1.6, ancho: 3.4, fondo: 2.4, letra: 'interfaz' },
-            { luz: contesta === 'sí' ? 1 : 0.3 },
+  // Lo que le falta para llegar hasta donde llega el líder: un cajón vacío, con un sitio para cada entrada.
+  const faltan = LIDER.length - suyo.length;
+  const huecos =
+    faltan <= 0
+      ? []
+      : [
+          caja(
+            'cajon',
+            piezaDe(quien, LIDER.length),
+            [(enX(suyo.length + 1) + enX(LIDER.length)) / 2, SUELO, z],
+            [faltan * PASO - 0.05, 0.06, LADO + 0.2],
+            'resina',
+            DEL_SEGUIDOR,
           ),
-        ]
-      : [];
+          ...Array.from({ length: faltan }, (_, i) => {
+            const posicion = suyo.length + 1 + i;
+            return caja(
+              `hueco-${String(posicion)}`,
+              piezaDe(quien, posicion),
+              [enX(posicion), SUELO + 0.06, z],
+              [LADO, 0.06, LADO],
+              'vidrio',
+              { ...DEL_SEGUIDOR, luz: enPrueba(posicion) ? 1 : 0 },
+            );
+          }),
+        ];
 
+  // Esperan dentro del bloque del líder del que son copia, y al mandarlas salen de él. Un hilo dice de cuál.
+  const copias = LIDER.flatMap((mandato, i) => {
+    const posicion = i + 1;
+    if (posicion <= iguales) return [];
+    const [x, encima] = [alLado(posicion), SUELO + alto(mandato)];
+    return [
+      ...(hablaConEl && yaReparado
+        ? flecha(
+            `viene-${quien}-${String(posicion)}`,
+            piezaDe(quien, posicion),
+            [x, encima, FILA.lider + LADO / 2 - 0.1],
+            [x, encima, z - LADO / 2 + 0.1],
+            { arco: quien === 'corto' ? 0.5 : 1.2, radio: 0.07, material: 'aluminio' },
+            { ...DEL_SEGUIDOR, luz: 0.7 },
+          )
+        : []),
+      caja(
+        `copia-${quien}-${String(posicion)}`,
+        yaReparado ? piezaDe(quien, posicion) : 'lider',
+        [enX(posicion), SUELO + 0.08, yaReparado ? z : FILA.lider],
+        yaReparado ? [LADO, alto(mandato), LADO] : [LADO * 0.8, alto(mandato) * 0.8, LADO * 0.8],
+        'aluminio',
+        yaReparado
+          ? { ...DEL_SEGUIDOR, luz: todos ? 0.35 : 0.8, impresos: [letra(String(mandato), CUERPO)] }
+          : DEL_LIDER,
+      ),
+    ];
+  });
+
+  // El nombre y, al lado, lo que contesta.
+  const mitad = (NOMBRE.ancho - 0.2) / 2;
+  const rotulo = (id: string, texto: string, lado: -1 | 1, luz: number): Solido =>
+    tarjeta(
+      id,
+      quien,
+      [NOMBRE.x + (lado * NOMBRE.ancho) / 4, 0, z],
+      { renglones: [texto], cuerpo: CUERPO, ancho: mitad, fondo: 2.3, letra: 'interfaz' },
+      { luz },
+    );
   return [
-    ...fila(quien, EN_LA_FIGURA[quien], hablaConEl || todos ? 1 : 0),
+    tabla(quien),
+    rotulo(`nombre-${quien}`, EN_LA_FIGURA[quien], -1, hablaConEl ? 1 : 0),
+    ...(hablaConEl && contesta !== undefined
+      ? [rotulo(`respuesta-${quien}`, contesta, 1, contesta === 'sí' ? 1 : 0.3)]
+      : []),
     ...suyas,
     ...huecos,
     ...copias,
-    ...respuesta,
   ];
 }
 
 const solidosDe = (estado: Estado): readonly Solido[] => [
-  ...siguientes(estado),
   ...lider(estado),
   ...anterior(estado),
+  ...siguientes(estado),
   ...NOMBRES.flatMap((quien) => seguidor(quien, estado)),
 ];
 
 const MIRAR = { grados: -8, altura: 52 } as const;
-/** La misma en todos los pasos, y con sitio para las respuestas: si no, la lámina daría saltos. */
-const { pose: POSE } = conCamara(solidosDe(hablando('corto', { contesta: 'no' })), MIRAR);
+/** La misma en todos los pasos, y con sitio para lo que se cae: si no, la lámina daría saltos. */
+const { pose: POSE } = conCamara(solidosDe(reparado('de-mas')), MIRAR);
 
 export function montaje(estado: Estado): Montaje {
   return { ...conCamara(solidosDe(estado), MIRAR), pose: POSE };

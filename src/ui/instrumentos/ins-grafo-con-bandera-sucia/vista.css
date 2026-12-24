@@ -354,6 +354,7 @@
   }
 
   .puerto__clave {
+    max-inline-size: 62ch;
     color: var(--tinta-secundaria);
   }
 

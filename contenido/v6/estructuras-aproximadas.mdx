@@ -58,7 +58,7 @@ Debajo de cada contraseña está el filtro después de meterla. El bit 1 lo han 
 
 De las contraseñas no se ha guardado ni una letra. Por eso da igual lo que midan.
 
-Lo que falla se puede calcular. Llama *m* a los bits que hay, *n* a las claves que se han metido y *k* a los sitios de cada una. Un bit sigue a cero si no lo ha pedido nadie. Cada petición lo deja como estaba con probabilidad $1 - 1/m$, y ha habido *kn*, así que sigue a cero con probabilidad $(1 - 1/m)^{kn}$, que es casi $e^{-kn/m}$. Los demás están a uno. Una clave que no está recibe un «quizá» si sus *k* sitios caen todos en bits a uno <F id="broder-mitzenmacher-2005-bloom" en="pp. 3-4" />:
+Lo que falla se puede calcular. Llama *m* a los bits que hay, *n* a las claves que se han metido y *k* a los sitios de cada una. Un bit sigue a cero si no lo ha pedido nadie. Cada petición lo deja como estaba con probabilidad $1 - 1/m$, y ha habido *kn*, así que sigue a cero con probabilidad $(1 - 1/m)^{kn}$. En cuanto *m* pasa de unas decenas, $(1 - 1/m)^m$ es casi 0,368, que es uno partido por el número *e*, 2,718, y entonces lo de antes es casi $e^{-kn/m}$. Los demás están a uno. Una clave que no está recibe un «quizá» si sus *k* sitios caen todos en bits a uno <F id="broder-mitzenmacher-2005-bloom" en="pp. 3-4" />:
 
 <Ecuacion id="ec-falsos-positivos-de-bloom" />
 
@@ -361,13 +361,13 @@ Con un solo número la estimación baila muchísimo, porque basta con un golpe d
 
 <Codigo ejemplo="estructuras-aproximadas/distintos" archivo="distintos.cpp" region="registros" />
 
-Después hay que hacer una media. Si se hiciera la corriente, un registro con una racha de suerte la dispararía. Philippe Flajolet, Éric Fusy, Olivier Gandouet y Frédéric Meunier usan la media armónica, que hace poco caso de los valores muy altos, y la multiplican por una constante para quitar lo que se desvía siempre hacia el mismo lado <F id="flajolet-2007-hyperloglog" en="§1, pp. 3-4" />:
+Después hay que hacer una media. Si se hiciera la corriente, un registro con una racha de suerte la dispararía. Philippe Flajolet, Éric Fusy, Olivier Gandouet y Frédéric Meunier usan la media armónica, que es la inversa de la media de los inversos. La de 2, 2 y 1024 es 3, y la corriente, 343, así que a los valores muy altos les hace poco caso. Después la multiplican por una constante para quitar lo que se desvía siempre hacia el mismo lado <F id="flajolet-2007-hyperloglog" en="§1, pp. 3-4" />:
 
 <Codigo ejemplo="estructuras-aproximadas/distintos" archivo="distintos.cpp" region="estima" />
 
 <Salida ejemplo="estructuras-aproximadas/distintos" paso="crecer" />
 
-Con pocos visitantes la fórmula no vale. A cero le da 92, porque hasta un registro vacío suma algo. Mientras queden registros vacíos se cuentan esos. Si de 128 siguen vacíos 53 es que han pasado unos 113, y ya es una estimación mejor <F id="flajolet-2007-hyperloglog" en="§4, pp. 14-15" />.
+Con pocos visitantes la fórmula no vale. A cero le da 92, porque hasta un registro vacío suma algo. Por eso, si sale menos de dos veces y media los registros y queda alguno vacío, se cuentan los vacíos. Si de 128 siguen vacíos 53 es que han pasado unos 113, y ya es una estimación mejor <F id="flajolet-2007-hyperloglog" en="§4, pp. 14-15" />.
 
 Un millón de visitantes contados en 128 registros, con un error del 6 %. ¿Ha sido suerte? Aquí están mil cuentas distintas con cada tamaño, y a la derecha, en cuántas de cada cien el error no pasa de una, de dos y de tres veces el típico:
 

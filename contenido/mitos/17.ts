@@ -1,5 +1,14 @@
 import { definirMito } from '#dominio/mitos/mito.ts';
 
+/**
+ * En la fila de dos hilos van primero las dos pilas y después las dos colas, sin cerrojos y con uno. Sin ellos cuesta
+ * unas 470 sumas y con uno, unas 130. El corte está en 300.
+ */
+const POCO = '(?:\\d{2}|[12]\\d{2})';
+const MUCHO = '[3-9]\\d{2}';
+const conDosHilos = (colas: string) =>
+  ({ clase: 'exito', salida: { patron: `\\n +2 +\\d+ +\\d+ +${colas}\\n` } }) as const;
+
 export default definirMito({
   id: 17,
   creencia: 'Si le quitas los cerrojos a una estructura, irá más rápida.',
@@ -7,29 +16,26 @@ export default definirMito({
     'Los cerrojos hacen esperar, y quien ha visto un programa parado en uno se acuerda. Además el nombre, sin cerrojos, parece decir que lo que estorbaba ya no está.',
   reto: {
     situacion:
-      'La misma cola, escrita de dos maneras. Una es la de Michael y Scott, sin ningún cerrojo. La otra es una cola corriente con un cerrojo que gira. Los hilos no hacen otra cosa que meter un número y sacar otro, cien veces, todos a la vez.',
+      'Dos colas que hacen lo mismo. Una es la de Michael y Scott, sin ningún cerrojo. La otra es un array que da la vuelta, con un cerrojo que gira. Los hilos no hacen otra cosa que meter un número y sacar otro, cien veces, todos a la vez.',
     pregunta: 'Con dos hilos, ¿cuál cuesta menos por cada pareja de meter y sacar?',
     opciones: [
       {
         texto: 'La que no tiene cerrojos',
         razonamiento:
           'Es verdad que en ella nadie espera a que otro suelte nada. Pero los dos hilos siguen queriendo la misma línea de caché, y ahora la piden más veces.',
-        ocurriria: { clase: 'exito', salida: { patron: '\\n +2 +\\d+ +\\d+ +\\d{2} +\\d{3}\\n' } },
+        ocurriria: conDosHilos(`${POCO} +${MUCHO}`),
       },
       {
         texto: 'Más o menos lo mismo',
         razonamiento:
           'Sería así si las dos hicieran el mismo número de operaciones atómicas, como pasa en la pila.',
-        ocurriria: {
-          clase: 'exito',
-          salida: { patron: '\\n +2 +\\d+ +\\d+ +(\\d{2} +\\d{2}|\\d{3} +\\d{3})\\n' },
-        },
+        ocurriria: conDosHilos(`(?:${POCO} +${POCO}|${MUCHO} +${MUCHO})`),
       },
       {
         texto: 'La del cerrojo',
         razonamiento:
           'Coger el cerrojo es una operación atómica, y con él en la mano todo lo demás son lecturas y escrituras corrientes.',
-        ocurriria: { clase: 'exito', salida: { patron: '\\n +2 +\\d+ +\\d+ +\\d{3} +\\d{2}\\n' } },
+        ocurriria: conDosHilos(`${MUCHO} +${POCO}`),
       },
     ],
   },

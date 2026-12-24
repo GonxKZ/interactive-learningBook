@@ -9,7 +9,16 @@ import type { Mas } from '#dominio/montaje/formas.ts';
 import type { Material, Montaje, Solido, V3 } from '#dominio/montaje/montaje.ts';
 
 type Pagina = 0 | 1 | 2;
-const MATERIAL: Readonly<Record<Pagina, Material>> = { 0: 'cobre', 1: 'laca', 2: 'aluminio' };
+/**
+ * El color de cada página. El motor pone la letra negra o blanca según lo clara que vea la cara, y aquí ninguna anda cerca
+ * del cambio: si no, según les diera la luz, dos bloques iguales la llevarían distinta. Tampoco brilla ninguno tanto como
+ * para parecer papel.
+ */
+const COLOR: Readonly<Record<Pagina, { readonly material: Material; readonly tono: number }>> = {
+  0: { material: 'cobre', tono: 0.3 },
+  1: { material: 'resina', tono: 0 },
+  2: { material: 'oxido', tono: -0.7 },
+};
 
 interface Apunte {
   /** De quién es, o de qué habla si es del punto de control. */
@@ -262,9 +271,11 @@ function hoja(
   { luzDelLsn = 0, ...mas }: Mas & { readonly luz: number; readonly luzDelLsn?: number },
 ): readonly Solido[] {
   const encima = y + HOJA.bandeja;
+  const luz = Math.max(mas.luz, luzDelLsn);
   return [
-    caja(`${id}/bandeja`, pieza, [x, y, z], [HOJA.ancho, HOJA.bandeja, HOJA.fondo], MATERIAL[pagina], {
+    caja(`${id}/bandeja`, pieza, [x, y, z], [HOJA.ancho, HOJA.bandeja, HOJA.fondo], COLOR[pagina].material, {
       ...mas,
+      tono: COLOR[pagina].tono,
       luz: 0,
     }),
     caja(
@@ -286,10 +297,11 @@ function hoja(
       pieza,
       [x + (HOJA.ancho - HOJA.lsn) / 2 - 0.15, encima, z],
       [HOJA.lsn, BLOQUE.alto, HOJA.fondo - 0.3],
-      MATERIAL[pagina],
+      COLOR[pagina].material,
       {
         ...mas,
-        luz: Math.max(mas.luz, luzDelLsn),
+        tono: COLOR[pagina].tono,
+        luz,
         impresos: [letra('LSN', 1.2, [0, -0.9]), letra(String(lsn), 1.5, [0, 0.8])],
       },
     ),
@@ -336,7 +348,13 @@ function cinta(estado: Estado): readonly Solido[] {
     const suya = pieza ?? (llego ? 'registro/en-el-disco' : 'registro');
     const seSigue =
       rehace.includes(numero) || cadena.includes(numero) || (saleLaCero && numero === enElDisco);
-    const material = pagina === undefined ? (confirma ? 'oro' : 'papel') : MATERIAL[pagina];
+    const { material, tono } =
+      pagina === undefined
+        ? confirma
+          ? ({ material: 'oro', tono: 0.25 } as const)
+          : ({ material: 'papel', tono: -0.12 } as const)
+        : COLOR[pagina];
+    const luz = seSigue || (pieza !== undefined && luzDe(estado, pieza) === 1) ? 1 : 0;
     return [
       caja(
         `apunte-${String(numero)}`,
@@ -346,9 +364,8 @@ function cinta(estado: Estado): readonly Solido[] {
         material,
         {
           ...DE_LA_CINTA,
-          ...(confirma && { tono: 0.25 }),
-          ...(pagina === undefined && !confirma && { tono: -0.12 }),
-          luz: seSigue || (pieza !== undefined && luzDe(estado, pieza) === 1) ? 1 : 0,
+          tono,
+          luz,
           impresos: [
             letra(String(numero), CUERPO, [0, -0.65]),
             ...(de === '' ? [] : [letra(de, CUERPO, [0, 0.8])]),
@@ -391,8 +408,12 @@ function tablas({ tablas: suyas, luces }: Estado): readonly Solido[] {
           'memoria/tablas',
           [x + 1.15, y, z],
           [2.2, 0.35, 1.65],
-          pagina === undefined ? 'papel' : MATERIAL[pagina],
-          { ...comun, impresos: [letra(String(apunte), CUERPO)] },
+          pagina === undefined ? 'papel' : COLOR[pagina].material,
+          {
+            ...comun,
+            ...(pagina !== undefined && { tono: COLOR[pagina].tono }),
+            impresos: [letra(String(apunte), CUERPO)],
+          },
         ),
       ];
     }),

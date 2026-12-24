@@ -1,0 +1,42 @@
+{
+  "id": "de-dibujar-a-calcular/ej-trasponer",
+  "huella": "56e0377f482747dfc70ad1df220641fda84340f462a7c4f83b1f7dfe211ce4a3",
+  "huellas": {
+    "manifiesto": "ad00d6a5567b65746abfd1fb156df22f9669f69ad1f561ea0e3caa648513f38b",
+    "archivos": [
+      {
+        "nombre": "trasponer.frag",
+        "huella": "9b67caadeedc54e4f331d1982d94179cde2bf86f8aa4aefb7e4311bdf9b1af64"
+      },
+      {
+        "nombre": "trasponer.py",
+        "huella": "8d244bd049942c51ed90a3a4724a4027cd9c4bfbaaba0472c6b0f84408f934ae"
+      },
+      {
+        "nombre": "rectangulo.vert",
+        "huella": "220612ab80e780aa58c170441f5be911dbe033f62ced79885f2dd970bf81e08f"
+      },
+      {
+        "nombre": "tarjeta.py",
+        "huella": "c5dbc64e380d238f3a7e4a9353cef05f1931fa7bc4f65f708a81a980f1ff2913"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T15:59:16.816Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "trasponer",
+      "orden": "nvidia-smi --query-gpu=name --format=csv,noheader; python3 trasponer.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "NVIDIA GeForce RTX 4070 Laptop GPU\nfila 0: 0 10000 20000 30000\nfila 1: 1 10001 20001 30001\nfuera de sitio hay 0\n",
+      "errores": ""
+    }
+  ]
+}

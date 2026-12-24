@@ -1,0 +1,213 @@
+@import '../formas/formas.css';
+/*
+ * Cada paréntesis es una caja con su nombre en la esquina, y las de dentro van más oscuras y más claras por turnos para
+ * que se vea dónde acaba cada una. Los renglones de la hoja se unen como un árbol tumbado.
+ */
+@layer componentes {
+  .niveles__tira {
+    max-block-size: 11rem;
+    font-family: var(--letra-codigo);
+    font-size: var(--letra-de-dato);
+  }
+
+  .niveles__formula {
+    display: flex;
+    align-items: baseline;
+    box-sizing: border-box;
+    inline-size: max-content;
+    min-inline-size: 100%;
+    min-block-size: calc(var(--fondo) * 1rem + 1.5rem);
+    line-height: 1.25rem;
+    white-space: nowrap;
+  }
+
+  .niveles__formula b,
+  .niveles__formula i {
+    padding-inline: 0.3125rem;
+    border-radius: 2px;
+    font-style: normal;
+    font-weight: inherit;
+  }
+
+  .niveles__formula i {
+    padding-inline: 0.1875rem;
+  }
+
+  .niveles__formula [data-actual] {
+    background: var(--acento);
+    color: var(--sobre-acento);
+  }
+
+  .niveles__formula[data-mal] > b {
+    outline: var(--trazo-firme) dashed var(--tinta);
+  }
+
+  .niveles__caja {
+    position: relative;
+    display: inline-flex;
+    align-items: baseline;
+    justify-content: center;
+    box-sizing: border-box;
+    min-inline-size: 1.75rem;
+    margin-inline: 1px;
+    padding: 0.8125rem 2px 2px;
+    border: var(--trazo) solid var(--linea-firme);
+    border-radius: 2px;
+    background: var(--papel-elevado);
+  }
+
+  .niveles__caja .niveles__caja {
+    background: var(--papel-hundido);
+  }
+
+  .niveles__caja .niveles__caja .niveles__caja {
+    background: var(--papel-elevado);
+  }
+
+  .niveles__caja .niveles__caja .niveles__caja .niveles__caja {
+    background: var(--papel-hundido);
+  }
+
+  .niveles__caja .niveles__caja .niveles__caja .niveles__caja .niveles__caja {
+    background: var(--papel-elevado);
+  }
+
+  .niveles__caja > small {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 3px;
+    color: var(--tinta-secundaria);
+    font-size: var(--letra-chica);
+    line-height: 0.875rem;
+  }
+
+  /* La que está a medias no tiene cierre todavía. */
+  .niveles__caja[data-abierta] {
+    border-inline-end-style: dashed;
+    border-inline-end-color: var(--acento);
+  }
+
+  .niveles__caja[data-mirada] {
+    border-color: var(--acento);
+    box-shadow: 0 0 0 1px var(--acento);
+  }
+
+  .niveles__caja[data-mirada] > small {
+    color: var(--acento);
+  }
+
+  .niveles__resto {
+    padding-inline-start: var(--e2);
+    color: var(--tinta-secundaria);
+  }
+
+  /* — La hoja ———————————————————————————————————————————————————————————————— */
+
+  .niveles__hoja {
+    /* Lo que ocupa el orden, al margen, y lo que se mete cada renglón por estar dentro de otro. */
+    --margen: 4ch;
+    --sangria: 0.875rem;
+
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-auto-rows: minmax(var(--dedo), auto);
+    font-family: var(--letra-codigo);
+    font-size: var(--letra-de-dato);
+  }
+
+  .niveles__renglon {
+    display: flex;
+    grid-area: calc(var(--u) + 1) / 1;
+    gap: 1ch;
+    align-items: center;
+    padding-inline-end: 3px;
+    line-height: 1.25;
+  }
+
+  .niveles__renglon::before {
+    flex: none;
+    order: 1;
+    inline-size: calc(var(--fondo) * var(--sangria) - 1ch);
+    content: '';
+  }
+
+  .niveles__renglon > i {
+    flex: none;
+    box-sizing: border-box;
+    inline-size: calc(var(--margen) - 1ch);
+    color: var(--acento);
+    font-size: var(--letra-chica);
+    font-style: normal;
+    text-align: end;
+    white-space: nowrap;
+  }
+
+  .niveles__renglon > span {
+    flex: none;
+    order: 2;
+    min-inline-size: 2ch;
+    font-weight: 600;
+  }
+
+  .niveles__renglon > code {
+    flex: 1;
+    order: 3;
+    min-inline-size: 0;
+    padding: 0;
+    background: none;
+    font: inherit;
+  }
+
+  .niveles__renglon > code > u {
+    color: var(--acento);
+    text-decoration: none;
+  }
+
+  .niveles__renglon > small {
+    order: 4;
+    color: var(--tinta-secundaria);
+    font-family: var(--letra-interfaz);
+    font-size: 0.75rem;
+    text-align: end;
+  }
+
+  .niveles__renglon[data-actual] {
+    background: var(--acento-suave);
+  }
+
+  /* Todavía sin abrir: el renglón está, y no pone nada. */
+  .niveles__renglon[data-falta]::after {
+    flex: 1;
+    order: 2;
+    align-self: end;
+    border-block-end: var(--trazo) dotted var(--linea-firme);
+    content: '';
+  }
+
+  /* Se tacha y no se borra: así se ve cuántas sobraban. */
+  .niveles__renglon:is(s) {
+    color: var(--tinta-secundaria);
+    text-decoration-thickness: 1.5px;
+  }
+
+  .niveles__renglon:is(s) > span {
+    font-weight: inherit;
+  }
+
+  .niveles__rama {
+    grid-area: calc(var(--desde) + 1) / 1 / calc(var(--hasta) + 2) / auto;
+    justify-self: start;
+    z-index: 1;
+    inline-size: calc(var(--entra) * var(--sangria) - 1ch - 2px);
+    margin-block: calc(var(--dedo) / 2 + 0.5rem) calc(var(--dedo) / 2);
+    margin-inline-start: calc(var(--margen) + var(--fondo) * var(--sangria) + 0.75ch);
+    border: solid var(--linea-firme);
+    border-width: 0 0 var(--trazo) var(--trazo);
+    pointer-events: none;
+  }
+
+  .niveles__rama[data-encendida] {
+    border-color: var(--acento);
+    border-width: 0 0 2px 2px;
+  }
+}

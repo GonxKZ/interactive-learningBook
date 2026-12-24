@@ -67,7 +67,7 @@ const fuente = (): readonly Solido[] =>
     ARCHIVOS.map((cual, i) =>
       tarjeta(`fuente-${cual}`, 'fuente', [X.fuente, SUELO, Z.calles[i] ?? 0], {
         renglones: [`${cual}.cpp`],
-        cuerpo: 1.35,
+        cuerpo: 1.5,
         ancho: 5.2,
         fondo: 2.6,
         grosor: 0.2,
@@ -322,7 +322,7 @@ function caminos({ fase }: Estado): readonly Solido[] {
       { luz: 0 },
     );
   return [
-    ...paso('camino-1', [X.fuente + 2.8, 0.8, medio], [X.tunel - 2, 0.8, medio], 1),
+    ...paso('camino-1', [X.fuente + 3.2, 0.8, medio], [X.tunel - 2, 0.8, medio], 1),
     ...paso('camino-2', [X.objeto + 2.4, 0.8, medio], [X.indice - 2.4, 0.8, medio], 2),
     ...paso('camino-3', [X.unido + 3.7, 0.8, medio], [enLaTira(0) - 0.9, 0.8, medio], 2),
     ...paso('camino-4', [X.tira, 0.4, medio + 4.4], [X.tira, 0.9, Z.abajo - 1.5], 3),

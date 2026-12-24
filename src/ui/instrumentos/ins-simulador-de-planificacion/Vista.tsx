@@ -29,6 +29,7 @@ import { registrarVista } from '#ui/laboratorio/vista.ts';
 import type { PropsDeVista } from '#ui/laboratorio/vista.ts';
 import { Eje, enElInstante, enElTiempo, Rollo } from '../linea-de-tiempo/Rollo.tsx';
 import type { Medidas } from '../linea-de-tiempo/Rollo.tsx';
+import { saltoEnPapel } from '../linea-de-tiempo/renglones.ts';
 import { DEDO, numerosDelEje, zonasDe } from '../linea-de-tiempo/tiempo.ts';
 import type { Escala, Trecho } from '../linea-de-tiempo/tiempo.ts';
 import {
@@ -41,7 +42,6 @@ import {
   pisosDe,
   ratosDe,
 } from './geometria.ts';
-import type { Piso as PisoDeTrozo } from './geometria.ts';
 import { viajes } from './viajes.ts';
 
 type Props = PropsDeVista<typeof mesaDePlanificacion>;
@@ -165,45 +165,37 @@ const Instantes = ({ impulsos }: { readonly impulsos: readonly number[] }) => (
 
 /* — El procesador ————————————————————————————————————————————————————————— */
 
-/** La parte de un trozo que corrió desde una misma cola. */
-function Piso({ piso, desde }: { readonly piso: PisoDeTrozo; readonly desde: number }) {
-  const estilo: Medidas = {
-    ...enElTiempo({ desde: piso.desde - desde, hasta: piso.hasta - desde }),
-    '--nivel': piso.nivel,
-  };
-  return <i className="tiempo-bloque" style={estilo} />;
-}
-
+/** Un trozo ocupa la zona en la que responde al dedo, y dentro lleva su papel, que puede ser más estrecho o más ancho. */
 function TrozoDibujado({
   trozo,
   zona,
   estado,
   pieza,
 }: Pick<Props, 'estado' | 'pieza'> & { readonly trozo: Trozo; readonly zona: Trecho }) {
-  const { clase, quien, desde, hasta } = trozo;
+  const { clase, quien } = trozo;
   const pisos = clase === 'corre' && porColas(estado) ? pisosDe(trozo) : [];
-  const enSuPiso: Medidas = { '--nivel': pisos[0]?.nivel ?? 0 };
-  const estilo: Medidas = {
-    ...enElTiempo(trozo),
-    // Hasta dónde llega el dedo a cada lado, en milisegundos. Los estrechos van por encima de los anchos.
-    '--antes-de': desde - zona.desde,
-    '--despues-de': zona.hasta - hasta,
-    zIndex: Math.max(1, 999 - Math.round(hasta - desde)),
-  };
+  const dentro = ({ desde, hasta }: Trecho): Medidas =>
+    enElTiempo({ desde: desde - zona.desde, hasta: hasta - zona.desde });
   return (
     <span
       className="tiempo-trozo"
       data-clase={clase}
       data-tinte={estado.trabajos.findIndex(({ nombre }) => nombre === quien)}
-      style={estilo}
+      style={enElTiempo(zona)}
       {...pieza(idDeTramo(trozo))}
     >
       {pisos.length === 0 ? (
-        <i className="tiempo-bloque" />
+        <i className="tiempo-bloque" style={dentro(trozo)} />
       ) : (
-        pisos.map((piso) => <Piso key={piso.desde} piso={piso} desde={desde} />)
+        pisos.map((piso) => (
+          <i key={piso.desde} className="tiempo-bloque" style={{ ...dentro(piso), '--nivel': piso.nivel }} />
+        ))
       )}
-      {clase !== 'parado' && <b style={enSuPiso}>{quien}</b>}
+      {clase !== 'parado' && (
+        <b style={{ ...dentro(trozo), '--nivel': pisos[0]?.nivel ?? 0 }}>
+          <span>{quien}</span>
+        </b>
+      )}
     </span>
   );
 }
@@ -214,10 +206,12 @@ function Procesador({
   escala,
   ancho,
   impulsos,
+  enPapel,
 }: Pick<Props, 'estado' | 'pieza'> & {
   readonly escala: Escala;
   readonly ancho: number;
   readonly impulsos: readonly number[];
+  readonly enPapel: boolean;
 }) {
   const { tramos, ahora } = estado;
   const trozos = trozosDe(estado);
@@ -249,7 +243,7 @@ function Procesador({
           />
         ))}
       </span>
-      <Eje hasta={ancho} salto={escala.salto} />
+      <Eje hasta={ancho} salto={enPapel ? saltoEnPapel(ancho) : escala.salto} />
       <Instantes impulsos={impulsos} />
     </div>
   );
@@ -267,18 +261,23 @@ function Carril(
       className="pla-carril"
       data-tinte={estado.trabajos.indexOf(trabajo)}
       data-acabado={acabo === null ? undefined : ''}
-      {...pieza(idDeCuenta(trabajo))}
     >
-      <span className="pla-cuenta">
+      <div
+        className="pla-historia"
+        style={enElTiempo({ desde: 0, hasta: situacion === 'por-llegar' ? 0 : (acabo ?? estado.ahora) })}
+        {...pieza(idDeCuenta(trabajo))}
+      >
+        <span className="tiempo-tira">
+          {ratosDe(estado, trabajo).map((rato) => (
+            <i key={rato.desde} className="pla-rato" data-que={rato.que} style={enElTiempo(rato)} />
+          ))}
+        </span>
+        <i className="pla-llegada" style={enElInstante(llega)} />
+      </div>
+      <span className="pla-cuenta" aria-hidden>
         <b>{nombre}</b>
-        <span data-valor>{conComa(lleva(estado, trabajo))}</span>
+        <span>{conComa(lleva(estado, trabajo))}</span>
       </span>
-      <span className="tiempo-tira">
-        {ratosDe(estado, trabajo).map((rato) => (
-          <i key={rato.desde} className="pla-rato" data-que={rato.que} style={enElTiempo(rato)} />
-        ))}
-      </span>
-      <i className="pla-llegada" style={enElInstante(llega)} />
       {situacion !== 'listo' && (
         <Ficha
           {...{ estado, anterior, sucesos, trabajo, pieza }}
@@ -345,7 +344,7 @@ function Vista(props: Props) {
     <div className="tiempo pla banco__desliza" style={medidas}>
       <Colas {...props} />
       <Rollo ancho={ancho}>
-        <Procesador {...{ estado, pieza, escala, ancho, impulsos }} />
+        <Procesador {...{ estado, pieza, escala, ancho, impulsos, enPapel }} />
         <div className="pla-carriles">
           {trabajos.map((trabajo) => (
             <Carril key={trabajo.nombre} {...props} trabajo={trabajo} />

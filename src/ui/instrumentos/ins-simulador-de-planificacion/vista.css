@@ -215,8 +215,8 @@
   }
 
   .tiempo-tira[data-pisos] .tiempo-trozo[data-clase='corre'] > b {
-    align-self: start;
-    margin-block-start: calc((2 - var(--nivel)) * 0.75rem);
+    inset-block: calc((2 - var(--nivel)) * 0.75rem) auto;
+    block-size: 0.75rem;
   }
 
   .tiempo-trozo[data-clase='retiene'] > .tiempo-bloque {
@@ -224,10 +224,12 @@
   }
 
   .tiempo-trozo[data-clase='retiene'] > b {
-    justify-self: center;
+    color: var(--tinta);
+  }
+
+  .tiempo-trozo[data-clase='retiene'] > b > span {
     padding-inline: 3px;
     background: var(--papel-hundido);
-    color: var(--tinta);
   }
 
   .tiempo-trozo[data-clase='parado'] > .tiempo-bloque {
@@ -252,19 +254,38 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     grid-auto-rows: minmax(var(--alto-de-carril), 1fr);
+    /* Con dos trabajos mide como con tres, y las escenas que se comparan llenan igual su página. */
+    min-block-size: calc(3 * var(--alto-de-carril));
   }
 
   .pla-carril {
     position: relative;
-    display: block;
+  }
+
+  /* La raya va por encima y no ocupa: un renglón es justo lo que necesita el dedo. */
+  .pla-carril::before {
+    content: '';
+    position: absolute;
+    z-index: 3;
+    inset: 0 0 auto;
     border-block-start: var(--trazo) solid var(--linea);
+    pointer-events: none;
+  }
+
+  /* Llega hasta donde ha llegado su trabajo. Lo que aún no ha pasado queda libre para la ficha, que se toca aparte. */
+  .pla-historia {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    inline-size: calc(var(--cuenta) + var(--dura) * var(--ms));
     outline-offset: -2px;
   }
 
-  .pla-carril > .tiempo-tira {
+  .pla-historia > .tiempo-tira {
     --alto-de-tira: 100%;
   }
 
+  /* Se queda a la vista aunque el papel corra. Tocarla es tocar la historia, que empieza debajo. */
   .pla-cuenta {
     position: sticky;
     inset-inline-start: 0;
@@ -273,7 +294,7 @@
     align-items: center;
     justify-content: space-between;
     box-sizing: border-box;
-    float: inline-start;
+    pointer-events: none;
     inline-size: var(--cuenta);
     block-size: 100%;
     padding-inline-end: var(--e1);
@@ -286,9 +307,14 @@
     color: var(--tinta);
   }
 
-  .pla-carril[data-acabado] > .pla-cuenta {
+  .pla-carril[data-acabado] .pla-cuenta {
     color: var(--tinta);
     font-weight: var(--peso-fuerte);
+  }
+
+  .pla-historia[data-cambiada] + .pla-cuenta > span {
+    text-decoration: underline 1.5px var(--acento);
+    text-underline-offset: 3px;
   }
 
   .pla-rato {
@@ -417,15 +443,46 @@
       flex-wrap: wrap;
       white-space: normal;
     }
+
+    /* Tampoco caben todos los números del eje: queda uno de cada dos. */
+    .pla .tiempo-eje > i:nth-child(even) {
+      visibility: hidden;
+    }
   }
 
-  @container vista (inline-size >= 13rem) {
-    .tiempo.pla {
-      margin: 0;
-      padding: 0;
-      overflow: visible;
-      background: none;
-      touch-action: auto;
+  /* Si cabe, solo se desliza el papel del tiempo. */
+  @media (min-height: 40.01rem) {
+    @container vista (inline-size >= 13rem) {
+      .tiempo.pla {
+        margin: 0;
+        padding: 0;
+        overflow: visible;
+        background: none;
+        touch-action: auto;
+      }
+    }
+  }
+
+  /* En un teléfono bajo no: el papel del tiempo se quedaría en una rendija. Sale entero y se desliza todo a la vez. */
+  @media (max-height: 40rem) {
+    .tiempo.pla > .tiempo-rollo {
+      flex: none;
+    }
+
+    .pla-medidas {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--e2);
+      padding-block-start: var(--e1);
+    }
+
+    .pla-medida {
+      flex-wrap: wrap;
+      column-gap: 0.5ch;
+    }
+
+    .pla-medida > span:first-child {
+      inline-size: 100%;
     }
   }
 

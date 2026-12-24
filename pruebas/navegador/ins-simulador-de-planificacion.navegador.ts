@@ -63,13 +63,8 @@ test('un trozo de un milisegundo también se acierta con el dedo en un teléfono
   const trozo = pieza(historia(banco, 0), 'procesador/desde-19');
   await expect(trozo).toHaveAttribute('data-clase', 'corre');
   const zona = await trozo.evaluate((elemento) => {
-    const { left, top, height } = elemento.getBoundingClientRect();
-    const detras = getComputedStyle(elemento, '::after');
-    return {
-      ancho: parseFloat(detras.width),
-      x: left + parseFloat(detras.left) + parseFloat(detras.width) / 2,
-      y: top + height / 2,
-    };
+    const { left, top, width, height } = elemento.getBoundingClientRect();
+    return { ancho: width, x: left + width / 2, y: top + height / 2 };
   });
   expect(zona.ancho).toBeGreaterThanOrEqual(23.9);
   await banco.page().touchscreen.tap(zona.x, zona.y);

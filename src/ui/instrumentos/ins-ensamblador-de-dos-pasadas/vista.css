@@ -1,0 +1,391 @@
+@import '../formas/formas.css';
+/*
+ * Una hoja con el texto, un fichero con una ficha por nombre y una columna de números, cada uno en el renglón del que
+ * sale. Las direcciones van siempre en la misma tinta: al margen, en la ficha y en la segunda parte de cada número.
+ */
+@layer componentes {
+  .pasadas {
+    --renglon: 1.5rem;
+    --cabeza: 1.75rem;
+
+    display: grid;
+    gap: var(--e3);
+  }
+
+  .pasadas__hoja {
+    display: grid;
+    grid-template-rows: auto auto var(--cabeza) repeat(var(--lineas), minmax(var(--renglon), auto));
+    grid-template-columns: minmax(0, 1fr) max-content;
+    column-gap: var(--e2);
+  }
+
+  .pasadas__titulo {
+    display: flex;
+    gap: 0.5ch;
+    align-items: center;
+    justify-content: flex-end;
+    white-space: nowrap;
+  }
+
+  .pasadas__titulo[data-toca] {
+    color: var(--acento);
+    font-weight: 600;
+  }
+
+  .pasadas__titulo[data-de='tabla'] {
+    grid-area: 1 / 1 / auto / -1;
+    justify-content: flex-start;
+  }
+
+  .pasadas__titulo[data-de='texto'] {
+    grid-area: 3 / 1 / auto / -1;
+    justify-self: start;
+  }
+
+  .pasadas__titulo[data-de='salida'] {
+    grid-area: 3 / 1 / auto / -1;
+    justify-self: end;
+  }
+
+  .pasadas__hilos,
+  .pasadas__bajada {
+    display: none;
+  }
+
+  /* — El texto ———————————————————————————————————————————————————————————————— */
+
+  .pasadas__linea {
+    display: grid;
+    grid-area: calc(var(--linea) + 4) / 1;
+    grid-template-columns: 2ch minmax(0, 1fr);
+    column-gap: 0.75ch;
+    align-items: center;
+    padding-inline: 3px;
+    border-inline-start: 3px solid transparent;
+    font-family: var(--letra-codigo);
+    font-size: var(--letra-de-dato);
+  }
+
+  .pasadas__linea > i {
+    color: var(--acento);
+    font-size: var(--letra-chica);
+    font-style: normal;
+    text-align: end;
+  }
+
+  .pasadas__linea > code {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 1ch;
+    padding: 0;
+    background: none;
+    font: inherit;
+  }
+
+  .pasadas__linea b {
+    min-inline-size: calc(var(--etiqueta) * 1ch);
+    font-weight: 600;
+  }
+
+  .pasadas__linea span {
+    white-space: nowrap;
+  }
+
+  /* Un nombre que todavía no está en el fichero no dice nada a quien va traduciendo. */
+  .pasadas__linea u {
+    text-decoration: underline solid var(--acento);
+    text-underline-offset: 0.2em;
+  }
+
+  .pasadas__linea u[data-falta] {
+    text-decoration: underline dashed var(--tinta-secundaria);
+  }
+
+  .pasadas__linea[data-actual] {
+    border-color: var(--acento);
+    background: var(--acento-suave);
+  }
+
+  .pasadas__linea[data-mal] {
+    border-color: var(--tinta);
+    background: repeating-linear-gradient(-45deg, var(--acento-suave) 0 4px, transparent 4px 8px);
+  }
+
+  /* — El fichero —————————————————————————————————————————————————————————————— */
+
+  .pasadas__fichero {
+    display: flex;
+    flex-wrap: wrap;
+    grid-area: 2 / 1 / auto / -1;
+    gap: 3px;
+  }
+
+  .pasadas__ficha {
+    display: flex;
+    gap: 1ch;
+    align-items: center;
+    justify-content: space-between;
+    inline-size: calc(var(--letras) * 1ch + 3ch + var(--e3));
+    min-block-size: max(var(--dedo), 1.625rem);
+    padding-inline: var(--e1);
+    font-family: var(--letra-codigo);
+    font-size: var(--letra-de-dato);
+    white-space: nowrap;
+  }
+
+  .pasadas__ficha > b {
+    color: var(--acento);
+    font-weight: 600;
+  }
+
+  /* — Los números ————————————————————————————————————————————————————————————— */
+
+  .pasadas__numero {
+    display: grid;
+    grid-area: calc(var(--linea) + 4) / 2;
+    grid-template-columns: minmax(0, auto) 3ch 1ch;
+    column-gap: 0.75ch;
+    align-items: center;
+    justify-content: end;
+    padding-inline: 3px 1px;
+    font-family: var(--letra-codigo);
+    font-size: var(--letra-de-dato);
+    font-style: normal;
+    text-align: end;
+  }
+
+  .pasadas__numero > b {
+    grid-column: 2;
+    font-weight: 600;
+  }
+
+  .pasadas__numero > small {
+    grid-column: 3;
+    color: var(--acento);
+    font-size: inherit;
+    font-weight: 600;
+    text-align: start;
+  }
+
+  .pasadas__numero[data-falta]::after {
+    grid-column: 2;
+    border-block-end: var(--trazo-firme) dotted var(--linea-firme);
+    content: '';
+  }
+
+  .pasadas__numero[data-ahora] {
+    background: var(--acento-suave);
+  }
+
+  /* Las dos partes del número: el código de la orden y la dirección. */
+  .pasadas__partes {
+    display: none;
+    grid-template-columns: 1.75ch 2.75ch;
+    text-align: center;
+  }
+
+  .pasadas__partes > i {
+    border: var(--trazo) solid var(--linea-firme);
+    font-size: var(--letra-chica);
+    font-style: normal;
+    line-height: 1.4;
+  }
+
+  .pasadas__partes > i[data-celda] {
+    border-inline-start: none;
+    background: var(--papel-hundido);
+    color: var(--acento);
+  }
+
+  /* — La memoria —————————————————————————————————————————————————————————————— */
+
+  .pasadas__memoria > .pasadas__titulo {
+    justify-content: flex-start;
+    min-block-size: var(--cabeza);
+  }
+
+  .pasadas__celdas {
+    display: grid;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    gap: 3px;
+  }
+
+  .pasadas__celda {
+    display: grid;
+    align-content: space-between;
+    justify-items: center;
+    box-sizing: border-box;
+    min-block-size: 2.5rem;
+    border: var(--trazo) solid var(--linea);
+    border-radius: 2px;
+    font-family: var(--letra-codigo);
+    font-size: var(--letra-de-dato);
+    font-style: normal;
+  }
+
+  .pasadas__celda > small {
+    color: var(--acento);
+    font-size: var(--letra-chica);
+  }
+
+  .pasadas__celda > b {
+    font-weight: 600;
+  }
+
+  .pasadas__celda > em {
+    display: none;
+    color: var(--tinta-secundaria);
+    font-size: var(--letra-chica);
+    font-style: normal;
+    white-space: nowrap;
+  }
+
+  .pasadas__celda[data-pieza] {
+    border-color: var(--linea-firme);
+    background: var(--papel-elevado);
+  }
+
+  .pasadas__celda[data-ahora] {
+    border-color: var(--acento);
+    background: var(--acento-suave);
+  }
+
+  @container vista (max-width: 14rem) {
+    .pasadas__celdas {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  @container vista (min-width: 17.5rem) {
+    .pasadas__partes {
+      display: grid;
+    }
+  }
+
+  /* — Con ancho para las tres cosas, los hilos ———————————————————————————————— */
+
+  @container vista (min-width: 27rem) {
+    .pasadas__hoja {
+      grid-template-rows: var(--cabeza) repeat(var(--lineas), var(--renglon));
+      grid-template-columns: max-content minmax(6rem, 1fr) max-content;
+      column-gap: 0;
+    }
+
+    .pasadas__titulo[data-de] {
+      grid-row: 1;
+    }
+
+    .pasadas__titulo[data-de='tabla'] {
+      justify-self: center;
+    }
+
+    .pasadas__linea {
+      grid-area: calc(var(--linea) + 2) / 1;
+    }
+
+    .pasadas__numero {
+      grid-area: calc(var(--linea) + 2) / 3;
+    }
+
+    .pasadas__hilos,
+    .pasadas__fichero {
+      grid-area: 2 / 2 / span var(--lineas) / auto;
+    }
+
+    .pasadas__hilos,
+    .pasadas__bajada {
+      display: block;
+    }
+
+    .pasadas__hilos {
+      inline-size: 100%;
+      block-size: 100%;
+    }
+
+    /* Cada ficha, en medio de la parte del alto que le toca, que es donde acaban sus hilos. */
+    .pasadas__fichero {
+      display: grid;
+      grid-auto-rows: minmax(0, 1fr);
+      gap: 0;
+      place-items: center;
+      pointer-events: none;
+    }
+
+    .pasadas__ficha {
+      box-sizing: border-box;
+      inline-size: 54%;
+      pointer-events: auto;
+    }
+
+    .pasadas path {
+      fill: none;
+      stroke: var(--linea-firme);
+      stroke-width: 1.25px;
+      vector-effect: non-scaling-stroke;
+    }
+
+    .pasadas [data-hilo='directo'] {
+      stroke-dasharray: 1 4;
+    }
+
+    /* Un nombre lo pueden usar cinco órdenes. Sus hilos salen cuando les toca, o al señalarlos. */
+    .pasadas [data-hilo='uso']:not([data-ahora], [data-encendida]) {
+      opacity: 0;
+    }
+
+    .pasadas path[data-ahora],
+    .pasadas path[data-encendida] {
+      stroke: var(--acento);
+      stroke-width: 2px;
+    }
+
+    .pasadas[data-carga] {
+      grid-template-columns: minmax(0, 1fr) 2.75rem max-content;
+      gap: 0;
+    }
+
+    .pasadas__bajada {
+      position: relative;
+      padding-block-start: var(--cabeza);
+    }
+
+    .pasadas__bajada > svg {
+      display: block;
+      inline-size: 100%;
+      block-size: var(--total);
+    }
+
+    .pasadas__bajada > small {
+      position: absolute;
+      inset-block-start: calc(var(--cabeza) + var(--linea) * var(--renglon));
+      inset-inline-start: 1px;
+      color: var(--acento);
+      font-family: var(--letra-codigo);
+      font-size: var(--letra-chica);
+      line-height: 1.1;
+    }
+
+    .pasadas__celdas {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0;
+    }
+
+    .pasadas__celda {
+      grid-template-columns: 2ch 3ch 7ch;
+      column-gap: 0.75ch;
+      align-content: center;
+      align-items: center;
+      justify-items: end;
+      block-size: var(--alto);
+      min-block-size: 0;
+      margin-block-start: calc(-1 * var(--trazo));
+      padding-inline: 4px;
+      border-radius: 0;
+    }
+
+    .pasadas__celda > em {
+      display: block;
+      justify-self: start;
+    }
+  }
+}

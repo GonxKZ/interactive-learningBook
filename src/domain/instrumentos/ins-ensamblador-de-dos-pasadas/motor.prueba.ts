@@ -57,6 +57,17 @@ describe('las dos pasadas', () => {
     ]);
   });
 
+  it('de un nombre se llega a su línea y a los números que llevan su celda dentro', () => {
+    const relaciones = (nombre: string) =>
+      motor.examinar(estado, `tabla/${nombre}`)?.relaciones.map(({ tipo, hacia }) => `${tipo} ${hacia}`);
+    expect(relaciones('fin')).toEqual(['describe texto/linea-10', 'alimenta salida/numero-8']);
+    expect(relaciones('vueltas')).toEqual([
+      'describe texto/linea-15',
+      'alimenta salida/numero-5',
+      'alimenta salida/numero-7',
+    ]);
+  });
+
   it('lo que sale funciona', () => {
     expect(correr(estado.traducidas.map(({ numero }) => numero)).memoria[13]).toBe(21);
     const sinBorrar = ensamblarEntero(PRODUCTO);

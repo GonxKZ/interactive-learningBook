@@ -190,7 +190,7 @@ function conSuBandeja(caja: Caja, columna: number, atras: number): readonly Soli
     x + PASO.x * ((byte % PALABRA) + 0.5),
     atras + PASO.z * (Math.floor(byte / PALABRA) + 0.5),
   ] as const;
-  const sale = { aparte: [0, 4.2, 0], turno: 0.7 } as const;
+  const sale = { aparte: [0, 2.4, 0], turno: 0.7 } as const;
   return [
     {
       id: `${caja.id}-bandeja`,
@@ -205,7 +205,7 @@ function conSuBandeja(caja: Caja, columna: number, atras: number): readonly Soli
         {
           texto: bytes === 1 ? '1 byte' : `${bytes} bytes`,
           en: [0, fondo / 2 - 0.75],
-          cuerpo: 1.35,
+          cuerpo: 1.75,
           letra: 'interfaz',
         },
       ],
@@ -249,12 +249,13 @@ const LETREROS: readonly Solido[] = (['cpp', 'rust'] as const).map((fila) => ({
   impresos: [{ texto: fila === 'cpp' ? 'C++' : 'Rust', en: [0, 0], cuerpo: 1.7, letra: 'interfaz' }],
 }));
 
-/** Al hablar de una caja se encienden también los dados de los que se está diciendo algo. */
+/** Al hablar de una caja se enciende su chincheta, y al hablar de los bytes que no usa nadie, también ellos. */
 function solidosDe({ paso }: Estado): readonly Solido[] {
   const pieza = paso === null ? undefined : lamina.recorridos[0]?.pasos[paso]?.pieza;
+  const cabeza = `${pieza?.split('/')[0] ?? ''}-cabeza`;
   return [...LETREROS, ...SOLIDOS].map((solido) =>
-    solido.id.endsWith('-cabeza') && pieza !== undefined && solido.id.startsWith(pieza.split('/')[0] ?? '')
-      ? { ...solido, luz: 0.8 }
+    solido.id === cabeza || (pieza === 'cpp-double/relleno' && solido.pieza === pieza)
+      ? { ...solido, luz: 0.7 }
       : solido,
   );
 }

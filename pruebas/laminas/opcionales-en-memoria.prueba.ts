@@ -75,13 +75,15 @@ describe('en el papel', () => {
 });
 
 describe('al contarlo', () => {
-  it('en cada paso se enciende una chincheta, la de la caja de la que se habla', () => {
+  it('se enciende la chincheta de la caja de la que se habla, y con ella los bytes que no usa nadie', () => {
     const pasos = lamina.recorridos[0]?.pasos ?? [];
     for (const [paso, { pieza }] of pasos.entries()) {
       const encendidas = montaje(estadoDelPaso('del-bool-al-texto', paso)).solidos.filter(
         ({ luz = 0 }) => luz > 0.35,
       );
-      expect(encendidas.map(({ id }) => id)).toEqual([`${pieza.split('/')[0] ?? ''}-cabeza`]);
+      const [caja = '', parte] = pieza.split('/');
+      const sinUsar = parte === 'relleno' ? [`${caja}-trozo-2`] : [];
+      expect(encendidas.map(({ id }) => id)).toEqual([...sinUsar, `${caja}-cabeza`]);
     }
   });
 });

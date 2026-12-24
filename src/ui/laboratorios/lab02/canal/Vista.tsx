@@ -355,14 +355,17 @@ function MemoriaDibujada({ estado, pieza }: Pick<Props, 'estado' | 'pieza'>) {
 /** Los tres números y, debajo, la cinta: un sello por cada cosa que ha salido, la última a la derecha. */
 function Cuentas({ estado, pieza }: Pick<Props, 'estado' | 'pieza'>) {
   const { ciclo, cuentas } = estado;
+  const van = ciclo === 0 ? 'Sin empezar' : contar(ciclo, 'ciclo', 'ciclos');
+  const tiradas = cuentas.anuladas > 0 ? `, ${contar(cuentas.anuladas, 'tirada', 'tiradas')}` : '';
+  const salidas = `${contar(cuentas.retiradas, 'terminada', 'terminadas')}${tiradas}`;
+  const huecos = contar(cuentas.burbujas, 'hueco', 'huecos');
+  // Un programa largo alarga las tres cuentas. En una hoja estrecha, su letra se ajusta para que quepan en un renglón.
+  const medidas: Medidas = { '--letras': `${van}${salidas}${huecos}`.length };
   return (
-    <div className="canal-cuentas">
-      <b {...pieza('cuentas')}>{ciclo === 0 ? 'Sin empezar' : contar(ciclo, 'ciclo', 'ciclos')}</b>
-      <span {...pieza('salida')}>
-        {contar(cuentas.retiradas, 'terminada', 'terminadas')}
-        {cuentas.anuladas > 0 && `, ${contar(cuentas.anuladas, 'tirada', 'tiradas')}`}
-      </span>
-      <span {...pieza('burbujas')}>{contar(cuentas.burbujas, 'hueco', 'huecos')}</span>
+    <div className="canal-cuentas" style={medidas}>
+      <b {...pieza('cuentas')}>{van}</b>
+      <span {...pieza('salida')}>{salidas}</span>
+      <span {...pieza('burbujas')}>{huecos}</span>
       <div className="canal-cinta banco__desliza">
         {cintaDe(estado).map((sello) =>
           sello.clase === 'burbuja' ? (

@@ -348,8 +348,9 @@
       var(--renglon),
       round(down, calc(var(--etapa) - max(1.2 * var(--letra), 1.25 * var(--sello)) - 5px), var(--renglon))
     );
-    margin-block-start: -4rem;
-    padding-block-start: 4rem;
+    margin-block: -4rem -2px;
+    /* Abajo, lo que cuelga una «y» del renglón. */
+    padding-block: 4rem 2px;
     overflow: hidden;
     pointer-events: none;
     color: var(--tinta-secundaria);
@@ -361,6 +362,11 @@
     gap: 0.25em;
     color: var(--tinta);
     font-style: italic;
+  }
+
+  /* El sello de la que se espera cabe en el renglón del apunte. */
+  .canal-apunte > .canal-numero {
+    block-size: 1.1em;
   }
 
   /* Se toca también por encima, que ahí solo está el nombre de su ficha. */
@@ -638,12 +644,16 @@
   /* — Las cuentas ——————————————————————————————————————————————————————————— */
 
   .canal-cuentas {
+    /* La letra con la que caben las tres cuentas en el ancho de la hoja, a medio cuadratín cada carácter. */
+    --separan: 0.75rem;
+    --caben: calc((100cqi - 2 * var(--separan)) / (0.5 * var(--letras)));
     grid-area: cuentas;
     display: grid;
     grid-template: var(--renglon-de-cuentas) var(--renglon-de-cuentas) / 1fr auto auto;
-    column-gap: 0.75rem;
+    column-gap: var(--separan);
     align-items: center;
     color: var(--tinta-secundaria);
+    font-size: clamp(11px, var(--caben), var(--cuerpo-rotulo));
     white-space: nowrap;
   }
 
@@ -829,8 +839,7 @@
     }
 
     .canal-cuentas {
-      column-gap: 5px;
-      font-size: clamp(11px, 5.8cqi, 1rem);
+      --separan: 5px;
     }
   }
 

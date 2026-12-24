@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { crearReproductor } from '#aplicacion/laboratorio/reproductor.ts';
 import { mesaDeMuestra } from './_muestra/ins-muestra/mesa.ts';
-import { losQueMasOcupan, momentoMasLargo, relatosDe } from './relato.ts';
+import { lasOpcionesMasLargas, losQueMasOcupan, momentoMasLargo, relatosDe } from './relato.ts';
 import type { Relato } from './relato.ts';
 
 const reproductor = crearReproductor(mesaDeMuestra);
@@ -38,13 +38,13 @@ describe('lo que se lee en cada paso', () => {
   });
 });
 
-describe('los que más ocupan', () => {
-  const relato = (texto: string, posibles: readonly string[] = []): Relato => ({
-    texto,
-    cierre: null,
-    posibles,
-  });
+const relato = (texto: string, posibles: readonly string[] = []): Relato => ({
+  texto,
+  cierre: null,
+  posibles,
+});
 
+describe('los que más ocupan', () => {
   it('van primero, sin repetir, y una casilla cuenta como un renglón entero', () => {
     const [corto, largo, conCasillas] = [relato('a'), relato('a'.repeat(100)), relato('a', ['b', 'c'])];
     expect(losQueMasOcupan([corto, largo, corto, conCasillas])).toEqual([conCasillas, largo, corto]);
@@ -55,6 +55,20 @@ describe('los que más ocupan', () => {
     const elegidos = losQueMasOcupan(muchos);
     expect(elegidos).toHaveLength(24);
     expect(elegidos[0]?.texto).toHaveLength(199);
+  });
+});
+
+describe('las opciones más largas', () => {
+  it('salen de todos los pasos, sin repetir y con la más larga delante', () => {
+    const pasos = [relato('uno', ['va', 'espera']), relato('dos'), relato('tres', ['espera', 'despierta'])];
+    expect(lasOpcionesMasLargas(pasos)).toEqual(['despierta', 'espera', 'va']);
+  });
+
+  it('no son más de veinticuatro, por muchas que ofrezca la historia', () => {
+    const muchas = Array.from({ length: 200 }, (_, cual) => 'a'.repeat(cual + 1));
+    const elegidas = lasOpcionesMasLargas([relato('uno', muchas)]);
+    expect(elegidas).toHaveLength(24);
+    expect(elegidas[0]).toHaveLength(200);
   });
 });
 

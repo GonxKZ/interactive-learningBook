@@ -69,6 +69,16 @@ export function losQueMasOcupan(relatos: readonly Relato[]): readonly Relato[] {
   return [...distintos.values()].toSorted((uno, otro) => bulto(otro) - bulto(uno)).slice(0, MEDIDOS);
 }
 
+/**
+ * Las opciones más largas de todas las que habrá que elegir. Cada una es un botón, que el navegador no parte: la
+ * leyenda guarda sitio para que quepa entera.
+ */
+export function lasOpcionesMasLargas(relatos: readonly Relato[]): readonly string[] {
+  return [...new Set(relatos.flatMap(({ posibles }) => posibles))]
+    .toSorted((una, otra) => otra.length - una.length)
+    .slice(0, MEDIDOS);
+}
+
 /** El momento que más letras lleva de todos los de la historia, si el motor tiene reloj: «ciclo 1.200». */
 export function momentoMasLargo<Configuracion, Estado, Accion, Suceso>(
   { reloj }: Pick<Motor<Configuracion, Estado, Accion, Suceso>, 'reloj'>,

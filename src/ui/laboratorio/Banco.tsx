@@ -5,7 +5,7 @@
  * va la historia lo sabe el reproductor y el dibujo es de la vista. El banco une las tres cosas con los dedos
  * del lector.
  */
-import { useEffect, useId, useMemo, useReducer, useRef, useState, useSyncExternalStore } from 'react';
+import { useEffect, useId, useReducer, useRef, useState, useSyncExternalStore } from 'react';
 import type { KeyboardEvent, MouseEvent, PointerEvent } from 'react';
 import { crearExaminador, historiaDePieza } from '#aplicacion/laboratorio/examen.ts';
 import {
@@ -30,14 +30,14 @@ import { sinMarcas } from './atributos.ts';
 import { seDesliza } from './desliza.ts';
 import { Ficha } from './Ficha.tsx';
 import { Apilado, Invariantes, Recado, Relatos } from './Leyenda.tsx';
-import { Lienzos, useEfectoDeDibujo } from './Lienzos.tsx';
+import { esDelLector, Lienzos, useEfectoDeDibujo } from './Lienzos.tsx';
 import type { Arrastre } from './Lienzos.tsx';
-import { losQueMasOcupan, momentoMasLargo, posiblesEn, relatosDe } from './relato.ts';
+import { lasOpcionesMasLargas, losQueMasOcupan, momentoMasLargo, posiblesEn, relatosDe } from './relato.ts';
 import { vecinaEnOrden, vecinaHacia } from './rumbo.ts';
 import type { Rumbo } from './rumbo.ts';
 import { sitioDeLaNota } from './sitio-de-la-nota.ts';
 import type { Tramo } from './sitio-de-la-nota.ts';
-import { avisoDeFuturo, ESTA_ES_TU_HISTORIA, rotuloDePaso, SIN_EMPEZAR } from './textos.ts';
+import { avisoDeFuturo, elRotuloMasLargo, ESTA_ES_TU_HISTORIA, rotuloDePaso, SIN_EMPEZAR } from './textos.ts';
 import type { Caja } from './toma.ts';
 import { cajaEn, juntar, trozoCon, trozosDe } from './trozos.ts';
 import type { Dibujo, VistaRegistrada } from './vista.ts';
@@ -352,11 +352,14 @@ function Escena<Configuracion, Estado, Accion, Suceso>({
     dado === null || anterior === null
       ? SIN_EMPEZAR
       : sucesos.map((suceso) => motor.narrar(suceso).texto).join(' ');
-  // Todo lo que se contará en esta historia: la leyenda guarda sitio para lo más largo.
-  const porContar = useMemo(
-    () => pistas.map((pista) => losQueMasOcupan(relatosDe(motor, dibujo, pista))),
-    [pistas, motor, dibujo],
-  );
+  // Todo lo que se cuenta en la historia del libro: la leyenda guarda sitio para lo más largo. En la del lector no
+  // cambia, porque la lámina no puede crecer mientras se la toca.
+  const [guardado] = useState(() => ({
+    relatos: pistas
+      .map((pista) => relatosDe(motor, dibujo, pista))
+      .map((suyos) => ({ todos: losQueMasOcupan(suyos), opciones: lasOpcionesMasLargas(suyos) })),
+    paso: elRotuloMasLargo(duracion(reproduccion), momentoMasLargo(motor, pistas)),
+  }));
   const relatos = vistas.map((instante, cual) => {
     const cierre = alFinal || instante.paso === pistas[cual]?.pasos.length ? pistas[cual]?.cierre : undefined;
     return {
@@ -367,7 +370,7 @@ function Escena<Configuracion, Estado, Accion, Suceso>({
       posibles: posiblesEn(motor, dibujo, instante.estado).map((accion) =>
         motor.describir(accion, instante.estado),
       ),
-      todos: porContar[cual] ?? [],
+      ...(guardado.relatos[cual] ?? { todos: [], opciones: [] }),
     };
   });
   const narracion = relatos
@@ -398,25 +401,13 @@ function Escena<Configuracion, Estado, Accion, Suceso>({
             ({ paso }) => paso,
           ),
         };
-  const cambiada = reproduccion.anteriores.length > 0 || reproduccion.aMedida;
+  const cambiada = esDelLector(reproduccion);
   const seCorta = pistas.some(({ cierre }) => cierre === 'cortada');
   const conAjustes = dibujo.ajustes !== undefined && ajustables.includes(escena.id);
-  const cambiable =
-    conAjustes || porContar.some((suyos) => suyos.some(({ posibles }) => posibles.length > 0));
   let recado = cambiada ? ESTA_ES_TU_HISTORIA : null;
   if (aviso?.clase === 'futuro-cambiado') recado = avisoDeFuturo(aviso.decisiones);
   if (aviso?.clase === 'no-procede')
     recado = aviso.sucesos.map((suceso) => motor.narrar(suceso).texto).join(' ');
-  const seRompen = useMemo(
-    () =>
-      motor.invariantes.map(({ seCumple }) =>
-        pistas.flatMap(({ partida, pasos }, cual) =>
-          [partida, ...pasos.map(({ estado }) => estado)].every(seCumple) ? [] : [cual],
-        ),
-      ),
-    [pistas, motor],
-  );
-  const momento = useMemo(() => momentoMasLargo(motor, pistas), [motor, pistas]);
 
   return (
     // Las teclas de la lámina valen con el foco en cualquiera de sus partes, que son las que lo reciben.
@@ -462,7 +453,7 @@ function Escena<Configuracion, Estado, Accion, Suceso>({
             }}
           />
         )}
-        {dibujo.ajustes !== undefined && ajustables.includes(escena.id) && primera !== undefined && (
+        {conAjustes && primera !== undefined && (
           <Ajustes
             // La pregunta es de la escena tal como está: hasta que se conteste no se toca nada.
             apagados={cerrada}
@@ -543,9 +534,7 @@ function Escena<Configuracion, Estado, Accion, Suceso>({
           }}
         />
         <div className="banco__leyenda">
-          <Apilado
-            moldes={<p className="banco__molde-aparte" data-molde={rotuloDePaso(total, total, momento)} />}
-          >
+          <Apilado moldes={<p className="banco__molde-aparte" data-molde={guardado.paso} />}>
             <p className="banco__paso">{rotulo}</p>
           </Apilado>
           <Relatos
@@ -555,27 +544,25 @@ function Escena<Configuracion, Estado, Accion, Suceso>({
               const suyo = vistas[cual];
               const accion = suyo === undefined ? undefined : posiblesEn(motor, dibujo, suyo.estado)[lugar];
               if (accion === undefined) return;
-              llevarElFoco(`.banco__relatos > :nth-child(${cual + 1}) button`);
+              llevarElFoco(`.banco__relatos > :nth-child(${cual + 1}) .banco__acciones button`);
               actuar(cual, accion);
             }}
           />
-          {seCorta && (
-            <p className="banco__seguir" data-guardado={alFinal && !cerrada ? undefined : ''}>
-              <button
-                type="button"
-                className="toque"
-                onClick={() => {
-                  llevarElFoco(null);
-                  ordenar({ tipo: 'seguir' });
-                }}
-              >
-                Que siga
-              </button>
-            </p>
-          )}
+          {/* La del lector puede cortarse aunque la del libro acabe: el renglón está siempre. */}
+          <p className="banco__seguir" data-guardado={seCorta && alFinal && !cerrada ? undefined : ''}>
+            <button
+              type="button"
+              className="toque"
+              onClick={() => {
+                llevarElFoco(null);
+                ordenar({ tipo: 'seguir' });
+              }}
+            >
+              Que siga
+            </button>
+          </p>
           <Recado
             texto={recado}
-            cambiable={cambiable}
             alDeshacer={
               reproduccion.anteriores.length === 0
                 ? null
@@ -628,11 +615,11 @@ function Escena<Configuracion, Estado, Accion, Suceso>({
         {anunciar && sentido === 0 && !cerrada ? `${rotulo}. ${sinMarcas(narracion)}` : ''}
       </p>
       <Invariantes
-        invariantes={motor.invariantes.map(({ nombre, seCumple }, lugar) => ({
+        invariantes={motor.invariantes.map(({ nombre, seCumple }) => ({
           nombre,
           rotoEn: vistas.flatMap(({ estado }, cual) => (seCumple(estado) ? [] : [rotulos?.[cual] ?? ''])),
-          seRompeEn: (seRompen[lugar] ?? []).map((cual) => rotulos?.[cual] ?? ''),
         }))}
+        rotulos={rotulos ?? ['']}
       />
     </div>
   );

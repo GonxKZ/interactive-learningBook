@@ -87,9 +87,6 @@ export const estadoDelPaso = pasosDe<Estado>({
   ],
 }) satisfies EstadoDelPaso<Estado>;
 
-/** Desde dónde se ve en el papel. */
-const MIRADA = { grados: -8, altura: 48 };
-
 /* — Medidas —————————————————————————————————————————————————————————————————— */
 
 const COLUMNA = 2.6;
@@ -244,14 +241,22 @@ function clavos(puesta: Puesta, estado: Estado, [z0, z1]: readonly [number, numb
   });
 }
 
+/** Lo que ocupa su losa cuando se ha llegado a ese pase. */
+const sitioDe = ({ desde, hasta, empieza, bytes }: Puesta, visto: number) => ({
+  ...{ x0: enPase(desde - 0.5), x1: enPase(Math.min(hasta, visto) + 0.5) },
+  ...{ z0: enByte(empieza + bytes), z1: enByte(empieza) },
+});
+
+/** Este nombre va detrás de su losa. Al despiezar sube más, y así lo que tiene delante no lo tapa. */
+const SUBE: Readonly<Partial<Record<Textura, Mas>>> = { brillos: { aparte: [0, 2.9, -0.4] } };
+
 function losa(puesta: Puesta, estado: Estado): readonly Solido[] {
-  const { id, desde, hasta, empieza, bytes } = puesta;
+  const { id, desde, hasta } = puesta;
   const { nombre, material, tono } = ASPECTO[id];
   if (estado.visto < desde) return [];
   const pieza = `texturas/${id}`;
   const luz = encendida(estado, pieza, 1);
-  const [x0, x1] = [enPase(desde - 0.5), enPase(Math.min(hasta, estado.visto) + 0.5)];
-  const [z0, z1] = [enByte(empieza + bytes), enByte(empieza)];
+  const { x0, x1, z0, z1 } = sitioDe(puesta, estado.visto);
   const cuerpo = letraEn(z1);
   const ancho = anchoDeChapa(nombre, cuerpo);
   const trasLaFoto = x0 + deAncho(id) + 0.4;
@@ -276,7 +281,7 @@ function losa(puesta: Puesta, estado: Estado): readonly Solido[] {
     ),
     ...(enSuLosa && trasLaFoto + ancho > x1
       ? []
-      : [chapa(`losa/${id}/nombre`, pieza, enNombre, nombre, { ...seLevanta, cuerpo })]),
+      : [chapa(`losa/${id}/nombre`, pieza, enNombre, nombre, { ...(SUBE[id] ?? seLevanta), cuerpo })]),
     ...(suya === undefined ? [] : [{ ...suya.marco, luz: luz * 0.35 }, ...suya.cuentas]),
     ...clavos(puesta, estado, [z0, z1]),
   ];
@@ -343,44 +348,37 @@ const pases = (estado: Estado): readonly Solido[] => [
       )),
 ];
 
-type Tramo = readonly [desde: number, hasta: number];
-/** Lo que queda de una raya hacia el fondo en `x` al interrumpirla donde hay un letrero. */
-const sinLosLetreros = (x: number, raya: Tramo, encima: readonly Solido[]): readonly Tramo[] =>
-  encima.reduce<readonly Tramo[]>(
-    (libres, uno) => {
-      if (uno.forma !== 'caja' || uno.impresos === undefined) return libres;
-      const { en, mide } = uno;
-      // La raya va por encima de las losas: a un letrero que está en el fondo lo cruzaría un poco más adelante.
-      const porDebajo = ALTO - en[1];
-      if (Math.abs(en[0] - x) > mide[0] / 2 + 0.1 + porDebajo * 0.6) return libres;
-      const enSuSitio = en[2] + porDebajo / Math.tan((MIRADA.altura * Math.PI) / 180);
-      const [detras, delante] = [enSuSitio - mide[2] / 2, enSuSitio + mide[2] / 2];
-      return libres
-        .flatMap(([a, b]): readonly Tramo[] => [
-          [a, Math.min(b, detras)],
-          [Math.max(a, delante), b],
-        ])
-        .filter(([a, b]) => b - a > 0.4);
-    },
-    [raya],
-  );
-
-/** La columna del pase que se está mirando. Pasa por debajo de los letreros. */
-function marco({ pase }: Estado, encima: readonly Solido[]): readonly Solido[] {
+/**
+ * La columna del pase que se está mirando. Es una raya en el suelo que sigue por encima de cada losa que cruza, siempre a
+ * ras: los letreros y las fotos quedan encima, se mire desde donde se mire.
+ */
+function marco({ pase, visto }: Estado): readonly Solido[] {
   const [delante, detras] = [0.02, FONDO - 0.08];
-  const [y, lado] = [ALTO + 0.02, 0.13];
-  const barra = (id: string, en: V3, mide: V3): Solido =>
-    caja(`marco/${id}`, 'pases', en, mide, 'cobre', { luz: 0.55 });
-  const deLado = (id: string, x: number): readonly Solido[] =>
-    sinLosLetreros(x, [detras, delante], encima).map(([a, b], i) =>
-      barra(`${id}-${String(i)}`, [x, y, (a + b) / 2], [lado, lado, b - a]),
-    );
+  const [suelo, grueso, lado] = [-0.04, 0.036, 0.16];
   const x = enPase(pase);
+  const raya = (id: string, en: V3, mide: V3, mas: Mas = {}): Solido =>
+    caja(`marco/${id}`, 'pases', en, mide, 'cobre', { luz: 0.55, ...mas });
+  const deLado = (id: string, donde: number): readonly Solido[] => [
+    raya(id, [donde, suelo, (delante + detras) / 2], [lado, grueso, delante - detras]),
+    ...PUESTAS.flatMap((puesta) => {
+      const { x0, x1, z0, z1 } = sitioDe(puesta, visto);
+      return x0 < donde - lado && donde + lado < x1
+        ? [
+            raya(
+              `${id}/${puesta.id}`,
+              [donde, ALTO, (z0 + z1) / 2],
+              [lado, grueso, z1 - z0 - 0.07],
+              seLevanta,
+            ),
+          ]
+        : [];
+    }),
+  ];
   return [
     ...deLado('izquierda', x - COLUMNA / 2),
     ...deLado('derecha', x + COLUMNA / 2),
-    barra('delante', [x, y, delante], [COLUMNA + lado, lado, lado]),
-    barra('detras', [x, y, detras], [COLUMNA + lado, lado, lado]),
+    raya('delante', [x, suelo, delante], [COLUMNA + lado, grueso, lado]),
+    raya('detras', [x, suelo, detras], [COLUMNA + lado, grueso, lado]),
   ];
 }
 
@@ -432,20 +430,19 @@ function memoria(estado: Estado): readonly Solido[] {
   ];
 }
 
-function solidosDe(estado: Estado): readonly Solido[] {
-  const enElTablero = [
-    ...memoria(estado),
-    ...PUESTAS.flatMap((puesta) => losa(puesta, estado)),
-    ...pases(estado),
-    ...(estado.quitado
-      ? []
-      : [
-          { ...VACIA.marco, luz: encendida(estado, 'texturas/vista', 0.6) },
-          chapa('vista/nombre', 'texturas/vista', [enPase(11), 0, enByte(41e6) + 0.65], 'vista', seLevanta),
-        ]),
-  ];
-  return [...enElTablero, ...pantalla(estado), ...marco(estado, enElTablero)];
-}
-const { pose } = conCamara(solidosDe(REPOSO), MIRADA);
+const solidosDe = (estado: Estado): readonly Solido[] => [
+  ...memoria(estado),
+  ...PUESTAS.flatMap((puesta) => losa(puesta, estado)),
+  ...pases(estado),
+  ...(estado.quitado
+    ? []
+    : [
+        { ...VACIA.marco, luz: encendida(estado, 'texturas/vista', 0.6) },
+        chapa('vista/nombre', 'texturas/vista', [enPase(11), 0, enByte(41e6) + 0.65], 'vista', seLevanta),
+      ]),
+  ...pantalla(estado),
+  ...marco(estado),
+];
+const { pose } = conCamara(solidosDe(REPOSO), { grados: -8, altura: 48 });
 
 export const montaje = (estado: Estado): Montaje => ({ metros: 1e-2, pose, solidos: solidosDe(estado) });

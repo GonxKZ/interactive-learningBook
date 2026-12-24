@@ -330,7 +330,7 @@ function fortran({ en, toca }: DeLaPieza): readonly Solido[] {
       id: `tarjeta-de-detras-${String(i)}`,
       pieza: 'fortran',
       forma: 'hoja',
-      en: en(0.25 * i, 1.9, -0.55 * i),
+      en: en(0.25 * i, toca ? 2.5 : 1.9, -0.55 * i),
       giro: [66, 0, 0],
       grosor: 0.1,
       hoja: { contorno: TARJETA.contorno },

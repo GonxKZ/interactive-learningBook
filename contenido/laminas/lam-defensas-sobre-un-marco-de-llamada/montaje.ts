@@ -122,8 +122,8 @@ const VUELTA = 7;
 
 /** Los rótulos que van delante: el número del puesto y qué es. El centro está corrido para que quepan los largos. */
 const ROTULOS = [
-  { pieza: 'marco/hueco-bajo', puesto: 4, nombre: 'hueco', corre: -0.2, ancho: 2.6 },
-  { pieza: 'marco/canario', puesto: CANARIO, nombre: 'canario', corre: 0, ancho: 3.6 },
+  { pieza: 'marco/hueco-bajo', puesto: 4, nombre: 'hueco', corre: -0.25, ancho: 2.6 },
+  { pieza: 'marco/canario', puesto: CANARIO, nombre: 'canario', corre: -0.1, ancho: 3.5 },
   { pieza: 'marco/hueco-alto', puesto: 6, nombre: 'hueco', corre: -0.05, ancho: 2.35 },
   { pieza: 'marco/vuelta', puesto: VUELTA, nombre: 'vuelta', corre: 0.15, ancho: 3 },
   { pieza: 'marco-de-main', puesto: 8, nombre: 'main', corre: 0.08, ancho: 2.5 },
@@ -245,13 +245,29 @@ const aMain = (id: string, pieza: string, en: V3, luz: number, mas: Mas): Solido
 
 /* ---- Lo que se compara ---- */
 
-/** El signo que hay entre un puesto y su copia. Lleva luz cuando se está mirando. */
-const signo = (id: string, pieza: string, puesto: number, iguales: boolean, luz: number): Solido =>
-  caja(id, pieza, [x(puesto), SUELO + ALTO - 0.4, Z.compara], [PUESTO.ancho, 0.3, 1.9], 'aluminio', {
-    impresos: [letra(iguales ? '=' : '≠', 1.5, [0.62, 0.05])],
-    luz,
-    ...SUBE.compara,
-  });
+/**
+ * El signo que hay entre un puesto y su copia. Lleva luz cuando se está mirando. La raya que tacha el igual va aparte: la
+ * del «≠» de la letra, vista desde aquí, queda de pie y se lee otra cosa.
+ */
+function signo(id: string, pieza: string, puesto: number, iguales: boolean, luz: number): readonly Solido[] {
+  const [enX, y] = [x(puesto), SUELO + ALTO - 0.4];
+  return [
+    caja(id, pieza, [enX, y, Z.compara], [PUESTO.ancho, 0.3, 1.9], 'aluminio', {
+      impresos: [letra('=', 1.5, [0.62, 0.05])],
+      luz,
+      ...SUBE.compara,
+    }),
+    ...(iguales
+      ? []
+      : [
+          caja(`${id}/raya`, pieza, [enX + 0.62, y + 0.3, Z.compara + 0.05], [0.12, 0.05, 1.45], 'plastico', {
+            giro: [0, -36, 0],
+            tono: -0.6,
+            ...SUBE.compara,
+          }),
+        ]),
+  ];
+}
 
 function copias({ texto, indice, quien }: Estado): readonly Solido[] {
   const canarioIgual = (texto ?? 0) <= CANARIO;
@@ -259,7 +275,7 @@ function copias({ texto, indice, quien }: Estado): readonly Solido[] {
   const mira = quien === 'pila-sombra' ? 1 : 0;
   const hoja = (SUELO + ALTO - 0.5) / 3;
   return [
-    signo('compara-canario', 'marco/canario', CANARIO, canarioIgual, quien === 'compara' ? 1 : 0),
+    ...signo('compara-canario', 'marco/canario', CANARIO, canarioIgual, quien === 'compara' ? 1 : 0),
     caja(
       'original/pie',
       'marco/canario',
@@ -277,7 +293,7 @@ function copias({ texto, indice, quien }: Estado): readonly Solido[] {
       SUBE.copias,
     ),
     ...pajaro('original', 'marco/canario', [x(CANARIO) - 0.62, SUELO + ALTO, Z.copias], SUBE.copias),
-    signo('compara-vuelta', 'pila-sombra', VUELTA, vueltaIgual, mira),
+    ...signo('compara-vuelta', 'pila-sombra', VUELTA, vueltaIgual, mira),
     caja(
       'pila-sombra',
       'pila-sombra',

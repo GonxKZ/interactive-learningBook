@@ -16,7 +16,7 @@ interface Trozo {
 }
 
 /** Seis bloques de letras. Todas las chispas se llaman igual. */
-const nombre: readonly Trozo[] = [...'chispa'].map((una, i) => ({
+const nombre: readonly Trozo[] = ['c', 'h', 'i', 's', 'p', 'a'].map((una, i) => ({
   id: `letra-${String(i)}`,
   en: [(i - 2.5) * 1.95, 0, i % 2 === 0 ? 0.06 : -0.08],
   mide: [1.5, 0.75, 1.5],

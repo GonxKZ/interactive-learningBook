@@ -251,6 +251,8 @@ function seguidor(quien: Seguidor, estado: Estado): readonly Solido[] {
         choca ? 'cobre' : 'papel',
         {
           ...DEL_SEGUIDOR,
+          // Más claro que el cobre: en el suyo, según diera la luz, unos números salían negros y otros blancos.
+          ...(choca && { tono: 0.3 }),
           luz: enPrueba(posicion) ? 1 : todos || (hablaConEl && !compara && contesta === 'no') ? 0.35 : 0,
           impresos: [letra(String(mandato), CUERPO)],
         },

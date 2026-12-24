@@ -231,8 +231,16 @@
     rotate: calc(28deg * var(--t));
   }
 
-  .tipos__caidas > .tipos__etiqueta + .tipos__etiqueta {
+  /* Cada una cae desde su sitio, aunque la otra se quede. */
+  .tipos__caidas > .tipos__etiqueta[data-puesto='1'] {
+    grid-row: 2;
     rotate: calc(-18deg * var(--t));
+  }
+
+  /* Las del último renglón caen por detrás del borde: si no, parecería que hay más debajo. */
+  .tipos__renglon:last-child {
+    overflow-y: clip;
+    overflow-clip-margin: 4px;
   }
 
   .tipos[data-llega='colado'] .tipos__intruso {
@@ -243,9 +251,14 @@
   /* — Según el ancho ———————————————————————————————————————————————————————— */
 
   /* En un teléfono estrecho, una pila que ya enseña algo no necesita más casillas. */
-  @container vista (max-width: 17rem) {
-    .tipos__datos > i + i,
+  @container vista (max-width: 22rem) {
     .tipos__datos:has(.tipos__intruso) > i {
+      display: none;
+    }
+  }
+
+  @container vista (max-width: 17rem) {
+    .tipos__datos > i + i {
       display: none;
     }
 
@@ -357,6 +370,18 @@
 
     .tipos__parada[data-parada='pilas'] {
       grid-column: 3;
+    }
+  }
+
+  /* Y si además es de los estrechos, las tres cabeceras caben justas en su renglón. */
+  @container vista (max-width: 9rem) {
+    .tipos__cabecera {
+      font-size: 0.5625rem;
+      white-space: nowrap;
+    }
+
+    .tipos__cabecera > :last-child {
+      justify-self: end;
     }
   }
 }

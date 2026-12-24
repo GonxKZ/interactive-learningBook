@@ -1,0 +1,38 @@
+{
+  "id": "reflexion/tabla",
+  "huella": "bba5e5298fef84cee883bc066e3a6e1ead07846213e16ea36e06cba7b5fac009",
+  "huellas": {
+    "manifiesto": "fb7a68a4f7754984a6146c26288e21600889178a7b9ec6719ef982d4d0c2a514",
+    "archivos": [
+      {
+        "nombre": "estados.cpp",
+        "huella": "119ab92f71072cedad13447e7ed31156b92d7d27ed0d74baa2c48469e847d6fa"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T16:39:33.387Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "gcc",
+      "orden": "g++ -std=c++23 -Wall -Wextra estados.cpp -o estados && ./estados",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "el duende está corriendo\n",
+      "errores": ""
+    },
+    {
+      "id": "clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra estados.cpp -o estados && ./estados",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "el duende está corriendo\n",
+      "errores": ""
+    }
+  ]
+}

@@ -184,6 +184,8 @@ class Cuenta {
         return Math.tan(this.#angulo());
       case 'e':
         return Math.E;
+      case '\\pi':
+        return Math.PI;
       case '\\vale': {
         this.#pide('{');
         const numero = this.#coge();

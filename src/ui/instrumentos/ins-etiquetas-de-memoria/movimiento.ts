@@ -47,17 +47,18 @@ export function viajes({ sucesos }: { readonly sucesos: readonly Suceso[] }): re
   });
 }
 
-/** Liberar el primero que siga vivo y, con el último que se liberó, reutilizar su sitio y volver a usarlo. */
+/**
+ * Liberar el primero que siga vivo y, con el último que se liberó, reutilizar su sitio y volver a usarlo. Con etiquetas
+ * cualesquiera puede volver a salir la misma, y el botón no cambiaría nada: ahí se reutiliza desde el guion.
+ */
 export function accionesDelLector(estado: Estado): readonly Accion[] {
   const vivo = estado.punteros.find((puntero) => puntero.vivo);
   const viejo = estado.punteros.findLast((puntero) => sitioLibre(estado, puntero));
   return [
-    ...(viejo === undefined
+    ...(viejo === undefined || estado.regla === 'cualquiera'
       ? []
-      : ([
-          { tipo: 'reutilizar', puntero: viejo.nombre },
-          { tipo: 'usar', puntero: viejo.nombre, byte: 0 },
-        ] as const)),
+      : [{ tipo: 'reutilizar', puntero: viejo.nombre } as const]),
+    ...(viejo === undefined ? [] : [{ tipo: 'usar', puntero: viejo.nombre, byte: 0 } as const]),
     ...(vivo === undefined ? [] : [{ tipo: 'liberar', puntero: vivo.nombre } as const]),
   ];
 }

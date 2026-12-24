@@ -19,7 +19,7 @@
   "pasos": [
     {
       "id": "compilar",
-      "titulo": "Los programas, una vez. avanza.cu y fases.cu, dos: con --fmad=false y sin ella",
+      "titulo": "Los programas, una vez. avanza.cu y fases.cu, dos, con `--fmad=false` y sin ella",
       "orden": "IGUAL='-std=c++20 -O3 -arch=sm_89 -Xcompiler -O2,-ffp-contract=off'; nvcc $IGUAL -c ordenar.cu -o ordenar.o && nvcc $IGUAL avanza.cu ordenar.o -o con-fma && nvcc $IGUAL fases.cu ordenar.o -o fases-con-fma && nvcc $IGUAL --fmad=false avanza.cu ordenar.o -o exacta && for f in fases solo-posiciones copias parejas todas; do nvcc $IGUAL --fmad=false $f.cu ordenar.o -o $f || exit 1; done; g++ -std=c++23 -O2 -Wall -Wextra compara.cpp -o compara && g++ -std=c++23 -O2 -Wall -Wextra warps.cpp -o warps",
       "espera": {
         "clase": "exito"

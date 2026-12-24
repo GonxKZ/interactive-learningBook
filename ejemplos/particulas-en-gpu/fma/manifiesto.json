@@ -17,7 +17,7 @@
     },
     {
       "id": "sin-juntar",
-      "titulo": "Y con --fmad=false",
+      "titulo": "Y con `--fmad=false`",
       "orden": "bash cuenta.sh --fmad=false # nvcc",
       "espera": { "clase": "exito", "salida": { "patron": "mul\\.rn\\.f32[^\\n]*\\nmul\\.rn\\.f32[^\\n]*\\nadd\\.rn\\.f32" } }
     }

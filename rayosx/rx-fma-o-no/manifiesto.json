@@ -1,6 +1,6 @@
 {
   "id": "rx-fma-o-no",
-  "titulo": "La misma fuerza con la opción de siempre y con --fmad=false",
+  "titulo": "La misma fuerza con la opción de siempre y con `--fmad=false`",
   "archivo": "fuerza.cu",
   "capas": [
     { "id": "de-serie", "genera": "ptx" },

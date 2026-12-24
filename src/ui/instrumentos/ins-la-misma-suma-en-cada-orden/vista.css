@@ -50,7 +50,7 @@
 
   .mismas-titulo code {
     font-family: var(--letra-codigo);
-    font-size: 0.625rem;
+    font-size: inherit;
   }
 
   @container vista (inline-size >= 25rem) {
@@ -87,7 +87,7 @@
     inset-inline: 0;
     inset-block-end: calc(var(--suelo) + (100% - var(--suelo)) * var(--bajo));
     display: grid;
-    align-items: center;
+    place-content: center start;
     box-sizing: border-box;
     block-size: calc((100% - var(--suelo)) * (var(--alto) - var(--bajo)));
     border-block-start: var(--trazo) solid var(--linea);
@@ -104,7 +104,6 @@
   /* En un teléfono, el escalón de abajo es más bajo que su número. */
   .mismas-escalon > i {
     z-index: 1;
-    justify-self: start;
     padding-inline-end: 2px;
     background: var(--papel-elevado);
   }
@@ -269,11 +268,21 @@
     color: var(--tinta-secundaria);
   }
 
+  /* Impreso hay sitio de sobra, y ningún número pisa la raya de su escalón. */
+  .banco-fotogramas .mismas {
+    grid-template-rows: 10rem max-content max-content 8rem max-content;
+  }
+
   /* Con la letra al doble no cabe todo a la vez: se desliza el dibujo entero. */
   @container vista (inline-size < 13rem) {
     .mismas {
       --canal: 2rem;
       grid-template-rows: 9rem max-content max-content 8rem max-content;
+    }
+
+    .mismas-totales,
+    .mismas-error {
+      grid-template-rows: auto minmax(0, 1fr);
     }
 
     .mismas-titulo > b,
@@ -283,9 +292,18 @@
       white-space: normal;
     }
 
-    .mismas-totales,
-    .mismas-error {
-      grid-template-rows: auto minmax(0, 1fr);
+    .mismas-dato > b {
+      min-inline-size: 0;
+      overflow-wrap: anywhere;
+    }
+
+    /* Una columna que no se puede tocar no sirve. Las de los carriles se tocan todas a la vez, y sobran sus números. */
+    .mismas-plano:not([data-juntas]) {
+      min-inline-size: calc(var(--canal) + var(--cuantas) * 1rem);
+    }
+
+    .mismas-plano[data-juntas] .mismas-columna > span {
+      visibility: hidden;
     }
   }
 

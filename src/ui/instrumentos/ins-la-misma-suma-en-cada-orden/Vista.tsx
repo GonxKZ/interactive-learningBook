@@ -61,6 +61,7 @@ function Totales({ estado, anterior, pieza }: Pick<Props, 'estado' | 'anterior' 
       </p>
       <div
         className="mismas-plano"
+        data-juntas={SE_TOCA_CADA_UNA[manera] ? undefined : ''}
         style={medidas({
           '--cuantas': columnas.length,
           ...Object.fromEntries(escalones.map(({ bajo }, i) => [`--escalon-${String(i + 1)}`, bajo])),

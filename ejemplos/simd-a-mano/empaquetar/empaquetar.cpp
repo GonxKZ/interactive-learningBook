@@ -4,7 +4,6 @@
 #include <cstring>
 #include <immintrin.h>
 #include <random>
-#include <vector>
 
 using Entero = std::uint32_t;
 
@@ -56,28 +55,53 @@ void desempaqueta_en_columna(const Entero* v, Entero* sale) {
 }
 // endregion
 
+// region: en-fila-con-vectores
+// Los mismos datos que en fila, de dieciséis en dieciséis. Cada carril coge la palabra de 32 bits en la que empieza su
+// número y la siguiente, y las desplaza lo suyo.
+template <int bits>
+void desempaqueta_en_fila_con_vectores(const std::uint8_t* v, int n, Entero* sale) {
+    alignas(64) Entero empieza[16], sobran[16];
+    for (int i = 0; i < 16; ++i) empieza[i] = i * bits / 32, sobran[i] = i * bits % 32;
+    const __m512i una = _mm512_load_si512(empieza), otra = _mm512_add_epi32(una, _mm512_set1_epi32(1));
+    const __m512i derecha = _mm512_load_si512(sobran), izquierda = _mm512_sub_epi32(_mm512_set1_epi32(32), derecha);
+    const __m512i solo_estos = _mm512_set1_epi32((1 << bits) - 1);
+    for (int i = 0; i < n; i += 16, v += 2 * bits) {
+        const __m512i datos = _mm512_loadu_si512(v);
+        const __m512i bajos = _mm512_srlv_epi32(_mm512_permutexvar_epi32(una, datos), derecha);
+        const __m512i altos = _mm512_sllv_epi32(_mm512_permutexvar_epi32(otra, datos), izquierda);
+        _mm512_storeu_si512(sale + i, _mm512_and_si512(_mm512_or_si512(bajos, altos), solo_estos));
+    }
+}
+// endregion
+
+constexpr int n = 4096;
+alignas(64) Entero v[n], vuelve[n], columna[n];
+alignas(64) std::uint8_t fila[4 * n + 64];
+
 template <int bits>
 void prueba() {
-    constexpr int n = 4096;
     std::mt19937 azar(bits);
-    std::vector<Entero> v(n), vuelve(n);
     for (Entero& x : v) x = azar() & ((1u << bits) - 1);
-    std::vector<std::uint8_t> fila(n * bits / 8 + 8);
-    std::vector<Entero> columna(n / 32 * bits);
-    empaqueta_en_fila<bits>(v.data(), n, fila.data());
-    const double una = por_vuelta(n, [&] { return desempaqueta_en_fila<bits>(fila.data(), n, vuelve.data()), vuelve[0]; });
-    if (vuelve != v) std::abort();
-    for (int b = 0; b < n; b += 512) empaqueta_en_columna<bits>(v.data() + b, columna.data() + b / 32 * bits);
-    const double dieciseis = por_vuelta(n, [&] {
-        for (int b = 0; b < n; b += 512) desempaqueta_en_columna<bits>(columna.data() + b / 32 * bits, vuelve.data() + b);
-        return vuelve[0];
+    std::memset(fila, 0, sizeof fila);
+    empaqueta_en_fila<bits>(v, n, fila);
+    for (int b = 0; b < n; b += 512) empaqueta_en_columna<bits>(v + b, columna + b / 32 * bits);
+    std::printf("%4d %9d", bits, n * bits / 8);
+    const auto cuesta = [](auto desempaqueta) {
+        std::printf("%14.2f", por_vuelta(n, [&] { return desempaqueta(), vuelve[0]; }));
+        if (!std::equal(v, v + n, vuelve)) std::abort();
+    };
+    cuesta([] { desempaqueta_en_fila<bits>(fila, n, vuelve); });
+    cuesta([] { desempaqueta_en_fila_con_vectores<bits>(fila, n, vuelve); });
+    cuesta([] {
+        for (int b = 0; b < n; b += 512) desempaqueta_en_columna<bits>(columna + b / 32 * bits, vuelve + b);
     });
-    if (vuelve != v) std::abort();
-    std::printf("%2d bits   %5d bytes en vez de %d   %.2f ciclos por número en fila   %.3f en columna\n", bits, n * bits / 8, n * 4, una, dieciseis);
+    std::printf("\n");
 }
 
 int main() {
     fijar();
+    std::printf("ciclos por número    en fila       en fila    en columna\n");
+    std::printf("bits     bytes     de 1 en 1   de 16 en 16   de 16 en 16\n");
     prueba<3>();
     prueba<7>();
     prueba<12>();

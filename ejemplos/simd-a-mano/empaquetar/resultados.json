@@ -1,20 +1,20 @@
 {
   "id": "simd-a-mano/empaquetar",
-  "huella": "6ba21aafac6a8d602b25be460e711d417edd5daf5235f23c489ad9988a2f08f5",
+  "huella": "1774d0d2099ee86d7209cae4abfdd6e0b9d2468cf4dac79ea2e292640b7eb320",
   "huellas": {
     "manifiesto": "f1713e5f8b732bdb96793e89c5b7482f4d0a2adfedd9396123c0bfb6821d5259",
     "archivos": [
       {
         "nombre": "empaquetar.cpp",
-        "huella": "c5aff93624996e6f05206bf2edbdc22347fa394d3fa822ef0e36cebb708f6215"
+        "huella": "cad4c3e47f6fb83502bccabcfa3ebd196246aa85c387ac1bb3908af2326b12cb"
       },
       {
         "nombre": "medir.hpp",
-        "huella": "2ecb9f7a057fd2ad735e340064fdee1a7b23a91cf5ff228cee28a06e013c8771"
+        "huella": "ac431fa150a99fe9a6efaa7cee0128063a40c686c8d695927c46187b2eb5c500"
       }
     ]
   },
-  "ejecutado": "2026-12-23T16:21:19.132Z",
+  "ejecutado": "2026-12-24T19:36:02.622Z",
   "herramientas": {
     "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
@@ -22,10 +22,10 @@
   },
   "estado": {
     "perfil": "low-power",
-    "megahercios": 1397,
+    "megahercios": 1400,
     "megaherciosPermitidos": 4001,
     "turbo": true,
-    "carga": 50.43
+    "carga": 27.99
   },
   "pasos": [
     {
@@ -33,7 +33,7 @@
       "orden": "g++ -std=c++23 -Wall -Wextra -O2 -march=x86-64-v4 empaquetar.cpp -o empaquetar && ./empaquetar",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": " 3 bits    1536 bytes en vez de 16384   2.02 ciclos por número en fila   0.182 en columna\n 7 bits    3584 bytes en vez de 16384   2.01 ciclos por número en fila   0.168 en columna\n12 bits    6144 bytes en vez de 16384   2.01 ciclos por número en fila   0.169 en columna\n20 bits   10240 bytes en vez de 16384   2.01 ciclos por número en fila   0.174 en columna\n",
+      "salida": "ciclos por número    en fila       en fila    en columna\nbits     bytes     de 1 en 1   de 16 en 16   de 16 en 16\n   3      1536          1.83          0.19          0.13\n   7      3584          1.82          0.21          0.13\n  12      6144          2.00          0.22          0.13\n  20     10240          1.98          0.21          0.13\n",
       "errores": ""
     }
   ]

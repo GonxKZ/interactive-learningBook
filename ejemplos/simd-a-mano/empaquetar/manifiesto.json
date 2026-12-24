@@ -13,7 +13,7 @@
       "espera": {
         "clase": "exito",
         "salida": {
-          "patron": "7 bits +3584 .* 0\\.\\d+ en columna"
+          "patron": "\\n +7 +3584 +[12]\\.\\d+ +0\\.[12]\\d +0\\.1\\d\\n"
         }
       },
       "limites": {
@@ -31,8 +31,8 @@
     "variable": "Los bits de cada número y cómo están colocados",
     "amenazas": [
       "Se cuentan ciclos del núcleo, no segundos. La frecuencia a la que iba no cambia el resultado mientras los datos estén en la caché.",
-      "Había otros programas en marcha. Cada función se repite hasta que sale veinte veces con el otro hilo del núcleo parado, o durante un segundo, y se apunta la más corta.",
-      "Son 4096 números. Empaquetados y desempaquetados caben en la caché de primer nivel."
+      "Había otros programas en marcha. En el otro hilo del núcleo no entra ninguno mientras se mide. Cada función se repite hasta que sale veinte veces a solas, o durante un segundo, y se apunta la más corta.",
+      "Son 4096 números, y empaquetados y desempaquetados caben en la caché de primer nivel."
     ]
   }
 }

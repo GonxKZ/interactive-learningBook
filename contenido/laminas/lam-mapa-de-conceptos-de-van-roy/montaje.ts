@@ -3,7 +3,8 @@
  * mismo material en todas las pilas, así que se ve cuáles lo tienen. Cuanto más alta la pila, más conceptos.
  *
  * A la izquierda, los estilos en los que nada cambia a la vista de otros, y a la derecha, los demás. En un recorrido, los
- * estilos a los que aún no se ha llegado tienen lo mismo que el anterior. Al llegar cae encima lo que les falta.
+ * estilos a los que aún no se ha llegado tienen lo mismo que el anterior, y su nombre está en cartón. Al llegar cae encima
+ * lo que les falta.
  */
 import type { EstadoDelPaso } from '#dominio/montaje/contrato.ts';
 import { caja, conCamara, flecha, letra, type Mas, pasosDe } from '#dominio/montaje/formas.ts';
@@ -145,13 +146,14 @@ const puestos = (id: IdEstilo, { faltan }: Estado): number =>
   ESTILOS[id].tiene.length - (faltan.includes(id) ? 1 : 0);
 
 /** Lo que está arriba de una pila se levanta con el cordel que llega a ella. */
-const SUBE: Mas = { aparte: [0, 0.22, 0], turno: 0.4 };
+const SUBE: Mas = { aparte: [0, 0.18, 0], turno: 0.4 };
 
 function pila(id: IdEstilo, estado: Estado): readonly Solido[] {
   const { mira, viene } = estado;
   const { dice, tiene } = ESTILOS[id];
   const { x, y, z, ancho } = sitioDe(id);
   const cima = puestos(id, estado) - 1;
+  const llegado = !estado.faltan.includes(id);
   const luz = mira === id ? 1 : 0;
   return [
     ...tiene.map((concepto, i) => {
@@ -173,9 +175,10 @@ function pila(id: IdEstilo, estado: Estado): readonly Solido[] {
         },
       );
     }),
-    caja(`${id}-nombre`, id, [x, y, z + 0.8], [ancho, 0.14, NOMBRE], 'papel', {
-      tono: 0.1,
-      impresos: [letra(dice, queQuepa(dice, ancho - 0.5, 1, 0.56), [0, 0], { letra: 'interfaz' })],
+    caja(`${id}-nombre`, id, [x, y, z + 0.8], [ancho, 0.14, NOMBRE], llegado ? 'papel' : 'carton', {
+      tono: llegado ? 0.1 : -0.2,
+      // Un poco hacia atrás: al levantarse la pila de delante tapa el borde.
+      impresos: [letra(dice, queQuepa(dice, ancho - 0.5, 1, 0.56), [0, -0.12], { letra: 'interfaz' })],
       luz: luz * 0.6,
     }),
   ];

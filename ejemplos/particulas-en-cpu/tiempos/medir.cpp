@@ -1,6 +1,12 @@
 // Mide una versión sin tocar su archivo. Al compilar se dice cuál: -DVERSION='"p3.cpp"'.
-//   ./m 10 12 14   ciclos por partícula y paso con 2¹⁰, 2¹² y 2¹⁴ partículas
+//   ./m 10 12 14            ciclos por partícula y paso con 2¹⁰, 2¹² y 2¹⁴ partículas
+//   VECINO=1 ./m 10 12 14   con otra copia del programa trabajando en el otro hilo del núcleo
+#include <cstdlib>
+#include <fstream>
 #include <sched.h>
+#include <string>
+#include <sys/prctl.h>
+#include <thread>
 #include <time.h>
 
 #define main programa_suelto
@@ -44,11 +50,40 @@ double ciclos_de(Trabajo trabajo) {
 }
 // endregion
 
+// region: a-solas
+// Un núcleo ejecuta dos hilos a la vez. Esto le pide a Linux que, mientras uno sea nuestro, en el otro no ponga a ningún
+// otro programa.
+inline void nucleo_para_mi() {
+    prctl(PR_SCHED_CORE, PR_SCHED_CORE_CREATE, 0, PR_SCHED_CORE_SCOPE_THREAD_GROUP, 0);
+}
+// endregion
+
+// Los contadores son de un núcleo, así que no hay que cambiar de sitio.
+inline void fijar(int procesador) {
+    cpu_set_t uno;
+    CPU_ZERO(&uno);
+    CPU_SET(procesador, &uno);
+    sched_setaffinity(0, sizeof uno, &uno);
+}
+
+inline int el_otro_hilo_de(int procesador) {
+    std::ifstream dos("/sys/devices/system/cpu/cpu" + std::to_string(procesador) + "/topology/thread_siblings_list");
+    int uno, otro;
+    char coma;
+    dos >> uno >> coma >> otro;
+    return uno == procesador ? otro : uno;
+}
+
 int main(int argc, char** argv) {
-    cpu_set_t este;
-    CPU_ZERO(&este);
-    CPU_SET(sched_getcpu(), &este);
-    sched_setaffinity(0, sizeof este, &este);  // los contadores son de un núcleo: no hay que cambiar de sitio
+    nucleo_para_mi();
+    const int este = sched_getcpu();
+    fijar(este);
+    if (std::getenv("VECINO"))
+        std::thread([otro = el_otro_hilo_de(este)] {
+            fijar(otro);
+            Caja suya(partida(1 << 12, 1), lado_para(1 << 12), 1);
+            for (;;) suya.avanzar(1);
+        }).detach();
     for (int a = 1; a < argc; ++a) {
         const int cuantas = 1 << std::atoi(argv[a]), pasos = std::max(2, (1 << 14) / cuantas);
         Caja caja(partida(cuantas, 2026), lado_para(cuantas), 1);
@@ -62,4 +97,6 @@ int main(int argc, char** argv) {
         std::fflush(stdout);
     }
     std::printf("\n");
+    std::fflush(stdout);
+    std::_Exit(0);  // sin esperar al vecino, que no acaba nunca
 }

@@ -1,8 +1,8 @@
 {
   "id": "particulas-en-cpu/tiempos",
-  "huella": "d2391b01bd5e324ac25310d20d3274ee37c5f40d1bf90d69e4f24986ab2a27b6",
+  "huella": "2e5f6ee3cf059c37e354eb47de41d288617271ceef3b373c3f9946ebabb3b47b",
   "huellas": {
-    "manifiesto": "55a350fda3be3600a23a26ccb8d5ca7a886ea46a4ac5d5cb8b5e1004b723b49a",
+    "manifiesto": "a9205d6aa397cce77353758b5622bcb5b574acd0fa16f0a0533055e26968de2a",
     "archivos": [
       {
         "nombre": "comun.hpp",
@@ -66,11 +66,11 @@
       },
       {
         "nombre": "medir.cpp",
-        "huella": "bb1d10c63129bfe866758507793c88b00587fb51eb396d7c1bd653df6a949f96"
+        "huella": "cb5f67b967d888886310bc6b9848ea7c9937e29473595723c353d64e375162d9"
       },
       {
         "nombre": "medir.sh",
-        "huella": "55c3713072bbb87c1f3144069ec63652cc87291a118fb7e046ca7e32ad771301"
+        "huella": "77595df6be4ba1b85d22295792eedde999fe4ab98f8599ff713ec347653639f8"
       },
       {
         "nombre": "saltos.sh",
@@ -82,17 +82,17 @@
       }
     ]
   },
-  "ejecutado": "2026-12-24T18:16:26.912Z",
+  "ejecutado": "2026-12-24T19:25:58.596Z",
   "herramientas": {
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
     "linux": "Linux 7.0.0-48-generic"
   },
   "estado": {
     "perfil": "low-power",
-    "megahercios": 3207,
+    "megahercios": 2909,
     "megaherciosPermitidos": 4001,
     "turbo": true,
-    "carga": 54.53
+    "carga": 25.53
   },
   "pasos": [
     {
@@ -100,7 +100,7 @@
       "orden": "sh medir.sh 18 p1 p3 p4 p6",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "partículas      262144\np1                1011\np3                 998\np4                 567\np6                 152\n",
+      "salida": "partículas      262144\np1                 905\np3                 911\np4                 433\np6                 136\n",
       "errores": ""
     },
     {
@@ -108,7 +108,7 @@
       "orden": "sh medir.sh \"8 9 10 11 12\" p0 p1",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "partículas         256     512    1024    2048    4096\np0                1613    3089    5660   12368   22395\np1                 556     705     813     851     906\n",
+      "salida": "partículas         256     512    1024    2048    4096\np0                1201    2201    4087    7304   13817\np1                 507     597     688     787     787\n",
       "errores": ""
     },
     {
@@ -116,7 +116,7 @@
       "orden": "sh medir.sh \"10 12 14 16 18 20\" p1 p1p p2 p3",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "partículas        1024    4096   16384   65536  262144 1048576\np1                 822     827     931     968    1004    1008\np1p                873    1041    1140    1304    1377    1505\np2                 836     901     977    1008    1053    1063\np3                 782     884     932     955    1009    1023\n",
+      "salida": "partículas        1024    4096   16384   65536  262144 1048576\np1                 681     807     835     866     902     911\np1p                731     827     911    1006    1096    1151\np2                 708     813     862     878     921     925\np3                 688     780     810     827     893     895\n",
       "errores": ""
     },
     {
@@ -132,7 +132,7 @@
       "orden": "sh medir.sh \"10 14 18\" p3 p4",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "partículas        1024   16384  262144\np3                 781     896     982\np4                 435     524     595\n",
+      "salida": "partículas        1024   16384  262144\np3                 687     811     897\np4                 319     362     405\n",
       "errores": ""
     },
     {
@@ -140,7 +140,15 @@
       "orden": "sh medir.sh \"10 14 18\" p4 p5",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "partículas        1024   16384  262144\np4                 440     506     562\np5                 348     459     504\n",
+      "salida": "partículas        1024   16384  262144\np4                 317     365     435\np5                 309     397     452\n",
+      "errores": ""
+    },
+    {
+      "id": "con-vecino",
+      "orden": "VECINO=1 sh medir.sh \"10 14 18\" p4 p5",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "partículas        1024   16384  262144\np4                 570     634     691\np5                 431     506     556\n",
       "errores": ""
     },
     {
@@ -148,7 +156,7 @@
       "orden": "sh medir.sh \"10 14 18\" p4 p6 p6-portable",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "partículas        1024   16384  262144\np4                 323     383     564\np6                 120     128     151\np6-portable        154     161     188\n",
+      "salida": "partículas        1024   16384  262144\np4                 316     362     418\np6                 112     123     139\np6-portable        121     133     148\n",
       "errores": ""
     },
     {
@@ -156,7 +164,7 @@
       "orden": "sh medir.sh \"10 14 18\" p6 p7",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "partículas        1024   16384  262144\np6                 118     126     151\np7                 174     244     292\n",
+      "salida": "partículas        1024   16384  262144\np6                 111     122     136\np7                 142     162     189\n",
       "errores": ""
     },
     {
@@ -164,7 +172,7 @@
       "orden": "sh medir.sh \"10 14 18\" p1 p10",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "partículas        1024   16384  262144\np1                 844     977    1053\np10                413     524     616\n",
+      "salida": "partículas        1024   16384  262144\np1                 700     834     905\np10                343     462     552\n",
       "errores": ""
     },
     {

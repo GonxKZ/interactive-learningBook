@@ -25,7 +25,7 @@
   "pasos": [
     {
       "id": "primera",
-      "titulo": "Cuatro versiones con 262 144 partículas",
+      "titulo": "Cuatro versiones con 262 144 partículas",
       "orden": "sh medir.sh 18 p1 p3 p4 p6",
       "espera": {
         "clase": "exito",
@@ -34,7 +34,7 @@
         }
       },
       "limites": {
-        "segundos": 300,
+        "segundos": 600,
         "memoriaMiB": 3072
       }
     },
@@ -49,13 +49,13 @@
         }
       },
       "limites": {
-        "segundos": 300,
+        "segundos": 600,
         "memoriaMiB": 3072
       }
     },
     {
       "id": "memoria",
-      "titulo": "Cuatro maneras de guardar las partículas",
+      "titulo": "Según cómo se guardan las partículas",
       "orden": "sh medir.sh \"10 12 14 16 18 20\" p1 p1p p2 p3",
       "espera": {
         "clase": "exito",
@@ -64,7 +64,7 @@
         }
       },
       "limites": {
-        "segundos": 300,
+        "segundos": 900,
         "memoriaMiB": 3072
       }
     },
@@ -94,7 +94,7 @@
         }
       },
       "limites": {
-        "segundos": 300,
+        "segundos": 600,
         "memoriaMiB": 3072
       }
     },
@@ -109,7 +109,22 @@
         }
       },
       "limites": {
-        "segundos": 300,
+        "segundos": 600,
+        "memoriaMiB": 3072
+      }
+    },
+    {
+      "id": "con-vecino",
+      "titulo": "Con una copia del programa en el otro hilo del núcleo",
+      "orden": "VECINO=1 sh medir.sh \"10 14 18\" p4 p5",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "p5 +\\d{3}"
+        }
+      },
+      "limites": {
+        "segundos": 600,
         "memoriaMiB": 3072
       }
     },
@@ -124,7 +139,7 @@
         }
       },
       "limites": {
-        "segundos": 300,
+        "segundos": 600,
         "memoriaMiB": 3072
       }
     },
@@ -139,7 +154,7 @@
         }
       },
       "limites": {
-        "segundos": 300,
+        "segundos": 600,
         "memoriaMiB": 3072
       }
     },
@@ -154,7 +169,7 @@
         }
       },
       "limites": {
-        "segundos": 300,
+        "segundos": 600,
         "memoriaMiB": 3072
       }
     },
@@ -183,7 +198,7 @@
     "variable": "La versión y el número de partículas",
     "amenazas": [
       "Son ciclos del núcleo, y no cuentan los ratos en que el sistema tenía parado el programa. Los que se gastan en esperar a la memoria sí cambian con la frecuencia, que era de unos 1,4 GHz.",
-      "Había otros programas en marcha, y uno en el otro hilo del núcleo quita parte de las unidades y de la caché. Se apunta la vez más corta.",
+      "Había otros programas en marcha. En el otro hilo del núcleo no entraba ninguno mientras se medía, pero la caché de tercer nivel y la memoria son de todos. Se mide en tres turnos y se apunta la vez más corta.",
       "La densidad es la misma con cualquier número de partículas. Si cambiara, cambiaría el trabajo de cada una."
     ]
   }

@@ -15,7 +15,7 @@
       "espera": {
         "clase": "exito",
         "salida": {
-          "patron": "anillo con copia +\\d"
+          "patron": "anillo con copia +[1-9]\\d*\\n[\\s\\S]*cada \\d+ datos\\nquien saca, una vez cada \\d+"
         }
       },
       "limites": {

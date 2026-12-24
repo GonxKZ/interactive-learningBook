@@ -43,11 +43,14 @@ class AnilloConCopia {
     std::size_t copia_de_metidos = 0;  // Y esta, quien saca.
 
 public:
+    long mira_quien_mete = 0, mira_quien_saca = 0;
+
     bool mete(long v) {
         std::size_t m = metidos.load(relaxed);
         if (m - copia_de_sacados == casillas) {
             copia_de_sacados = sacados.load(acquire);
             if (m - copia_de_sacados == casillas) return false;
+            ++mira_quien_mete;
         }
         datos[m % casillas] = v;
         metidos.store(m + 1, release);
@@ -59,6 +62,7 @@ public:
         if (copia_de_metidos == s) {
             copia_de_metidos = metidos.load(acquire);
             if (copia_de_metidos == s) return false;
+            ++mira_quien_saca;
         }
         v = datos[s % casillas];
         sacados.store(s + 1, release);

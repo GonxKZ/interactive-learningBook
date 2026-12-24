@@ -8,12 +8,41 @@ const nada = (): void => undefined;
 const leido = (html: string): string =>
   html.replace(/<code[^>]*>([^<]*)<\/code>/gu, '[$1]').replace(/<[^>]*>/gu, '');
 
+const relato = {
+  rotulo: null,
+  texto: 'Todavía no ha ocurrido nada.',
+  cierre: null,
+  posibles: ['Lee', 'Escribe'],
+  enEspera: false,
+  todos: [],
+  opciones: ['Escribe', 'Lee'],
+} as const;
+
+describe('lo que se puede elegir', () => {
+  it('espera a que se conteste la pregunta, y mientras se dice que no ha ocurrido nada', () => {
+    const conPregunta = (cerrada: boolean): string =>
+      renderToStaticMarkup(<Relatos relatos={[relato]} cerrada={cerrada} alElegir={nada} />);
+    expect(leido(conPregunta(true))).toBe('Todavía no ha ocurrido nada.');
+    expect(conPregunta(true)).not.toContain('<button');
+    expect(leido(conPregunta(false))).toBe(
+      'Todavía no ha ocurrido nada.Lo siguiente lo eliges tú:LeeEscribe',
+    );
+  });
+
+  it('tiene guardado el sitio de la opción más larga aunque en este paso no se ofrezca', () => {
+    const html = renderToStaticMarkup(
+      <Relatos relatos={[{ ...relato, posibles: [] }]} cerrada={false} alElegir={nada} />,
+    );
+    expect(html).toMatch(/class="hueco__enteros".*data-molde="Escribe"/u);
+  });
+});
+
 describe('el rótulo de cada historia', () => {
   it('se dibuja con su código, en lo que se lee y en el sitio que se guarda', () => {
-    const relato = { texto: 'Escribe `x`.', cierre: null, posibles: [] };
+    const suyo = { texto: 'Escribe `x`.', cierre: null, posibles: [] };
     const html = renderToStaticMarkup(
       <Relatos
-        relatos={[{ ...relato, rotulo: 'Con `fsync`', enEspera: false, todos: [relato] }]}
+        relatos={[{ ...suyo, rotulo: 'Con `fsync`', enEspera: false, todos: [suyo], opciones: [] }]}
         cerrada={false}
         alElegir={nada}
       />,

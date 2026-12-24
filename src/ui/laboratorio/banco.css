@@ -170,18 +170,22 @@
 
   /* Una cosa y los moldes de lo que habrá en su sitio en otros pasos. Manda el más alto. */
   .apilado,
-  .apilado__moldes {
+  .apilado__moldes,
+  .hueco__enteros {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     align-items: start;
   }
 
   .apilado > *,
-  .apilado__moldes > * {
+  .apilado__moldes > *,
+  .hueco__enteros > *,
+  .hueco > :is(.apilado__moldes, .hueco__enteros) {
     grid-area: 1 / 1;
   }
 
-  .apilado__moldes {
+  .apilado__moldes,
+  .hueco__enteros {
     visibility: hidden;
   }
 
@@ -204,6 +208,16 @@
     padding-block-start: var(--aire);
     /* Partido entre dos páginas, lo que se lee se quedaría en la primera y la segunda, en blanco. */
     break-inside: avoid;
+    /* Un número en binario o una ruta no tienen dónde partirse, y lo que se sale de la cara no se ve. */
+    overflow-wrap: anywhere;
+  }
+
+  /* Un botón no se parte entre dos caras. La suya lo lleva entero, encima del renglón de darle la vuelta. */
+  .hueco__enteros {
+    box-sizing: border-box;
+    max-block-size: calc(var(--caja-alto, 100rem) - var(--aire));
+    padding-block-end: 1lh;
+    overflow: hidden;
   }
 
   /*
@@ -218,8 +232,6 @@
     column-gap: 1rem;
     column-fill: auto;
     padding: var(--aire);
-    /* Un número en binario o una ruta no tienen dónde partirse, y lo que se sale de la cara no se ve. */
-    overflow-wrap: anywhere;
   }
 
   .hueco__caras[data-sigue] {
@@ -817,36 +829,33 @@
   @container banco (max-width: 14rem) {
     .banco__pie {
       display: block;
+      break-inside: auto;
       /* El sitio de la marca de la rueda. Un margen no vale: al empezar página, el navegador lo quita. */
       padding-block-start: 0.25rem;
     }
 
     .banco__leyenda {
+      margin-block-start: var(--e2);
+    }
+
+    .banco__leyenda,
+    .banco__relatos {
       display: block;
-      /*
-       * En una página de menos de 12 rem no caben la rueda, el paso y lo que se cuenta, que al empezar está vacío. El
-       * paso se va entonces con ello a la siguiente, empujado por un margen que el navegador quita al cambiar de página.
-       */
-      margin-block-start: clamp(var(--e2), (12.25rem - var(--caja-alto, 44rem)) * 100, 100svh);
     }
 
     /*
-     * Con la rueda encima y la letra al doble no cabe todo en una página. La rueda, el paso y lo que se cuenta van en
-     * una. El recado va con lo que no puede fallar, que se lee siempre: solo, dejaría una página en blanco.
+     * Con la rueda encima y la letra al doble no cabe todo en una página. La rueda va con el paso, y el recado, con lo
+     * que no puede fallar, que se lee siempre: solo, dejaría una página en blanco. Lo que se cuenta puede pasar a otra.
      */
-    .banco__pie {
-      break-inside: auto;
+    .banco__pie,
+    .banco__pie > :first-child,
+    .banco__leyenda > :is(.banco__seguir, .hueco) {
       break-after: avoid;
     }
 
     .banco__pie > :first-child,
-    .banco__leyenda > * {
+    .banco__seguir {
       break-inside: avoid;
-      break-after: avoid;
-    }
-
-    .banco__relatos {
-      break-after: auto;
     }
 
     .banco__relatos > .hueco > .apilado__moldes {

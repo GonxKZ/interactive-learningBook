@@ -21,10 +21,13 @@ function salto(caras: HTMLElement): number {
 
 export function Hueco({
   moldes,
+  enteros,
   leido,
   children,
 }: {
   readonly moldes: ReactNode;
+  /** Los moldes de lo que no se puede partir entre dos caras. Caben enteros en una por baja que sea la página. */
+  readonly enteros?: ReactNode;
   /** Lo que se lee ahora. Cuando cambia, se vuelve a la primera cara. */
   readonly leido: string;
   readonly children: ReactNode;
@@ -64,6 +67,11 @@ export function Hueco({
       <div className="apilado__moldes" aria-hidden="true">
         {moldes}
       </div>
+      {enteros !== undefined && (
+        <div className="hueco__enteros" aria-hidden="true">
+          {enteros}
+        </div>
+      )}
       <div
         className="hueco__caras"
         ref={caras}

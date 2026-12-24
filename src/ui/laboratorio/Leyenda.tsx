@@ -23,6 +23,19 @@ export function Apilado({ moldes, children }: { readonly moldes: ReactNode; read
   );
 }
 
+function MoldeDeOpcion({ texto }: { readonly texto: string }) {
+  return (
+    <div>
+      <span className="casilla">
+        <Aspa />
+        <span>
+          <Molde texto={texto} />
+        </span>
+      </span>
+    </div>
+  );
+}
+
 function MoldeDeRelato({
   rotulo,
   relato: { texto, cierre, posibles },
@@ -46,14 +59,7 @@ function MoldeDeRelato({
           <p className="banco__molde-aparte" data-molde={LO_ELIGES_TU} />
           <div className="banco__acciones">
             {posibles.map((una) => (
-              <div key={una}>
-                <span className="casilla">
-                  <Aspa />
-                  <span>
-                    <Molde texto={una} />
-                  </span>
-                </span>
-              </div>
+              <MoldeDeOpcion key={una} texto={una} />
             ))}
           </div>
         </>
@@ -68,6 +74,8 @@ export interface RelatoDeAhora extends Relato {
   readonly enEspera: boolean;
   /** Los que tendrá que contar en algún paso. */
   readonly todos: readonly Relato[];
+  /** Las que habrá que elegir en algún paso. */
+  readonly opciones: readonly string[];
 }
 
 export function Relatos({
@@ -76,21 +84,25 @@ export function Relatos({
   alElegir,
 }: {
   readonly relatos: readonly RelatoDeAhora[];
-  /** Falta contestar la pregunta: aún no se cuenta nada. */
+  /** Falta contestar la pregunta: aún no ha ocurrido nada y no hay nada que elegir. */
   readonly cerrada: boolean;
   readonly alElegir: (pista: number, cual: number) => void;
 }) {
   return (
     <div className="banco__relatos">
-      {relatos.map(({ rotulo, texto, cierre, posibles, enEspera, todos }, pista) => (
-        <Hueco
-          key={pista}
-          leido={cerrada ? '' : [texto, cierre, ...posibles].join(' ')}
-          moldes={todos.map((relato, lugar) => (
-            <MoldeDeRelato key={lugar} rotulo={rotulo} relato={relato} />
-          ))}
-        >
-          {!cerrada && (
+      {relatos.map(({ rotulo, texto, enEspera, todos, opciones, ...suyo }, pista) => {
+        const { cierre, posibles } = cerrada ? { cierre: null, posibles: [] } : suyo;
+        return (
+          <Hueco
+            key={pista}
+            leido={[texto, cierre, ...posibles].join(' ')}
+            moldes={todos.map((relato, lugar) => (
+              <MoldeDeRelato key={lugar} rotulo={rotulo} relato={relato} />
+            ))}
+            enteros={opciones.map((una) => (
+              <MoldeDeOpcion key={una} texto={una} />
+            ))}
+          >
             <div className="banco__relato" data-en-espera={enEspera ? '' : undefined}>
               <p>
                 {rotulo !== null && (
@@ -121,9 +133,9 @@ export function Relatos({
                 </>
               )}
             </div>
-          )}
-        </Hueco>
-      ))}
+          </Hueco>
+        );
+      })}
     </div>
   );
 }

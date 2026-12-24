@@ -32,7 +32,7 @@ import { Ficha } from './Ficha.tsx';
 import { Apilado, Invariantes, Recado, Relatos } from './Leyenda.tsx';
 import { esDelLector, Lienzos, useEfectoDeDibujo } from './Lienzos.tsx';
 import type { Arrastre } from './Lienzos.tsx';
-import { losQueMasOcupan, momentoMasLargo, posiblesEn, relatosDe } from './relato.ts';
+import { lasOpcionesMasLargas, losQueMasOcupan, momentoMasLargo, posiblesEn, relatosDe } from './relato.ts';
 import { vecinaEnOrden, vecinaHacia } from './rumbo.ts';
 import type { Rumbo } from './rumbo.ts';
 import { sitioDeLaNota } from './sitio-de-la-nota.ts';
@@ -355,7 +355,9 @@ function Escena<Configuracion, Estado, Accion, Suceso>({
   // Todo lo que se cuenta en la historia del libro: la leyenda guarda sitio para lo más largo. En la del lector no
   // cambia, porque la lámina no puede crecer mientras se la toca.
   const [guardado] = useState(() => ({
-    relatos: pistas.map((pista) => losQueMasOcupan(relatosDe(motor, dibujo, pista))),
+    relatos: pistas
+      .map((pista) => relatosDe(motor, dibujo, pista))
+      .map((suyos) => ({ todos: losQueMasOcupan(suyos), opciones: lasOpcionesMasLargas(suyos) })),
     paso: elRotuloMasLargo(duracion(reproduccion), momentoMasLargo(motor, pistas)),
   }));
   const relatos = vistas.map((instante, cual) => {
@@ -368,7 +370,7 @@ function Escena<Configuracion, Estado, Accion, Suceso>({
       posibles: posiblesEn(motor, dibujo, instante.estado).map((accion) =>
         motor.describir(accion, instante.estado),
       ),
-      todos: guardado.relatos[cual] ?? [],
+      ...(guardado.relatos[cual] ?? { todos: [], opciones: [] }),
     };
   });
   const narracion = relatos

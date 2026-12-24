@@ -204,7 +204,18 @@ async function tocarla(figura: Element): Promise<Medida> {
 }
 
 /** Un teléfono, una página en la que todo va uno debajo de otro y otra en la que lo que se lee va al margen. */
-const ANCHOS = [320, 768, 1024];
+const PAGINAS = [
+  { cual: '320 px', ancho: 320, estilo: '' },
+  { cual: '768 px', ancho: 768, estilo: '' },
+  { cual: '1024 px', ancho: 1024, estilo: '' },
+  {
+    // La página de un teléfono de 390 × 720 con la letra al doble. En ella cada relato tiene muy pocos renglones.
+    cual: '390 px y la letra al doble',
+    ancho: 390,
+    estilo:
+      ':root { --caja-alto: 510px; font-size: 200% } main { inline-size: 296px; padding: 0 !important }',
+  },
+];
 
 const { mirados, sinMirar, resumen } = repartirDibujos(dibujadas, process.env);
 test(resumen, () => {
@@ -215,17 +226,24 @@ for (const mesa of sinMirar) {
 }
 
 for (const mesa of mirados) {
-  for (const ancho of ANCHOS) {
-    test(`${mesa}: al cambiar la historia no se mueve la página (${ancho} px)`, async ({ page }) => {
+  for (const { cual, ancho, estilo } of PAGINAS) {
+    test(`${mesa}: al cambiar la historia no se mueve la página (${cual})`, async ({ page }) => {
       await page.emulateMedia({ reducedMotion: 'reduce' });
       await page.setViewportSize({ width: ancho, height: 900 });
       await page.goto(`${sitio?.url ?? ''}mesa/${mesa}`);
+      await page.addStyleTag({ content: estilo });
       let cambios = 0;
       const saltos: string[] = [];
       for (const figura of await page.locator('figure[data-mesa]').all()) {
         const escena = (await figura.getAttribute('data-escena')) ?? '';
         await figura.scrollIntoViewIfNeeded();
         await expect(figura.locator('estratos-banco')).toHaveAttribute('data-viva', '', { timeout: 60_000 });
+        // Una respuesta de más de una página crece al levantar la solapa, y con esta letra lo son casi todas.
+        const mirar = figura.getByRole('button', { name: 'Prefiero mirar sin apostar' });
+        if (estilo !== '' && (await mirar.count()) > 0) {
+          await mirar.click();
+          await figura.getByRole('slider', { name: 'La tira del tiempo' }).press('End');
+        }
         const medida = await figura.evaluate(tocarla);
         cambios += medida.cambios;
         saltos.push(...medida.saltos.map((salto) => `${escena}: ${salto}`));

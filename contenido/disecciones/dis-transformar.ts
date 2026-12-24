@@ -52,7 +52,8 @@ const diseccion: Diseccion = {
       categoria: 'norma',
       queEs: 'Pide que `R` se pueda recorrer.',
       porQue: 'Si no se cumple, el error sale en la llamada, y no dentro del cuerpo.',
-      sinElla: 'Con un `int` se elegiría igual, y fallaría al calcular lo que devuelve.',
+      sinElla:
+        'Con un `int` tampoco compilaría, pero el error hablaría de `range_value_t` y no de lo que pide la función.',
       cita: { recurso: NORMA, lugar: '§26.4.5' },
     },
     {

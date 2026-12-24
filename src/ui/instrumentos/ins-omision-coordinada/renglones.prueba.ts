@@ -62,30 +62,35 @@ it('se dicen todas las veces que se ha parado', () => {
 
 describe('partir un rato por renglones', () => {
   const prueba: Configuracion = { cliente: 'espera', cada: 10, servicio: 2, parada: 80, dura: 300 };
+  /** Los trozos, en milisegundos contados desde que empieza su renglón. */
+  const partido = (desde: number, hasta: number, huecos: number) =>
+    partir({ desde, hasta }, prueba, huecos).map((trozo) => ({
+      renglon: trozo.renglon,
+      desde: Math.round(trozo.desde * huecos * prueba.cada),
+      hasta: Math.round(trozo.hasta * huecos * prueba.cada),
+    }));
 
   it('la parada del capítulo cabe en el segundo', () => {
-    expect(partir({ desde: 100, hasta: 180 }, prueba, 10)).toEqual([{ renglon: 1, desde: 0, hasta: 0.8 }]);
+    expect(partido(100, 180, 10)).toEqual([{ renglon: 1, desde: 0, hasta: 80 }]);
   });
 
   it('con la mitad de huecos en cada uno, la parada del capítulo coge dos', () => {
     expect(renglonesDe(prueba, 5)).toBe(6);
-    expect(partir({ desde: 100, hasta: 180 }, prueba, 5)).toEqual([
-      { renglon: 2, desde: 0, hasta: 1 },
-      { renglon: 3, desde: 0, hasta: expect.closeTo(0.6) },
+    expect(partido(100, 180, 5)).toEqual([
+      { renglon: 2, desde: 0, hasta: 50 },
+      { renglon: 3, desde: 0, hasta: 30 },
     ]);
   });
 
   it('una que empieza al final de uno sigue en el siguiente', () => {
-    expect(partir({ desde: 80, hasta: 130 }, prueba, 10)).toEqual([
-      { renglon: 0, desde: 0.8, hasta: 1 },
-      { renglon: 1, desde: 0, hasta: expect.closeTo(0.3) },
+    expect(partido(80, 130, 10)).toEqual([
+      { renglon: 0, desde: 80, hasta: 100 },
+      { renglon: 1, desde: 0, hasta: 30 },
     ]);
   });
 
   it('lo que pasa cuando la prueba ha acabado no se dibuja', () => {
-    expect(partir({ desde: 290, hasta: 340 }, prueba, 10)).toEqual([
-      { renglon: 2, desde: expect.closeTo(0.9), hasta: 1 },
-    ]);
-    expect(partir({ desde: 300, hasta: 312 }, prueba, 10)).toEqual([]);
+    expect(partido(290, 340, 10)).toEqual([{ renglon: 2, desde: 90, hasta: 100 }]);
+    expect(partido(300, 312, 10)).toEqual([]);
   });
 });

@@ -416,6 +416,9 @@
   .orden-operando {
     position: relative;
     display: inline-grid;
+    /* Mide 25 píxeles de alto para el dedo, y la letra se queda donde estaba. */
+    padding-block: 1.25px;
+    margin-block: -1.25px;
     justify-items: center;
     line-height: 1.05;
     color: var(--tinta);

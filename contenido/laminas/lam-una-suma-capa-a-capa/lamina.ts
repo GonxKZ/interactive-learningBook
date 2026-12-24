@@ -189,6 +189,20 @@ const lamina: Lamina = {
       queEs: 'Un interruptor sin piezas que se muevan. Conduce o no según la tensión que tenga encima.',
       porQue: 'Dos en fila y dos en paralelo hacen una NAND, y con NAND se hace todo lo demás.',
       sinElla: 'La puerta se quedaría con la salida sin conectar, o unida a la vez a los dos lados.',
+      cifras: [
+        {
+          nombre: 'Cambian en esta suma',
+          valor: '1794',
+          categoria: 'observacion',
+          matiz: 'de los 8464 que hay en el dibujo',
+        },
+      ],
+      casos: [
+        {
+          cuando: 'Entra `x[10000000]`',
+          pasa: 'Casi todos los que cambian están en la parte que alinea. En la que suma las columnas son doce.',
+        },
+      ],
       familia: { cuantas: 8464, seDistinguenPor: 'la puerta en la que están y su sitio en ella' },
       termino: 'transistor',
       capitulo: 'transistores-y-puertas',
@@ -299,7 +313,7 @@ const lamina: Lamina = {
         { pieza: 'sumador/sumar', texto: 'Las columnas se suman de verdad.' },
         {
           pieza: 'sumador/transistor',
-          texto: 'Algunos de estos cambian de estado, y otros se quedan como estaban.',
+          texto: 'De los 8464 cambian de estado 1794. En la parte que suma, doce.',
         },
         {
           pieza: 'sumador/redondear',

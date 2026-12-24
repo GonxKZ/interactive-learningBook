@@ -1,0 +1,60 @@
+{
+  "id": "reciclar-memoria-compartida/carta",
+  "huella": "9d89b45cc00e8453d79429c82ab63d8fb1cf4176eec710e03fd58488b10f4653",
+  "huellas": {
+    "manifiesto": "5f7c30fb8c3205aecf17ebd851c031b68cffb64cc9070647d92b3dc0c95a8815",
+    "archivos": [
+      {
+        "nombre": "tarifas.h",
+        "huella": "0a68cf64c8ce930101345d6540d7d5caccaeea787f5069bca6b688f1a47189ac"
+      },
+      {
+        "nombre": "contar.h",
+        "huella": "4e9c18b87cee8f83a972d60d68e07ae608b3841e6922b423cfc36f04a7abc11c"
+      },
+      {
+        "nombre": "barrera.h",
+        "huella": "fef9a84bd7584cd597a7097cbdda077f4be88fc433104270f73ff2b811961326"
+      },
+      {
+        "nombre": "peligro.h",
+        "huella": "70610198e587432828e013f78bcea25b58f047b6e7ada85c33eed125a9c67933"
+      },
+      {
+        "nombre": "epocas.h",
+        "huella": "86f17029d9b39c1685a14a86e83ca6b607b0cdd5cc6f7b5e3d8254e4c683f0b4"
+      },
+      {
+        "nombre": "reloj.h",
+        "huella": "da9e7118724590950d73a838caca37466cc407eca588e7c8e5eff12a5343590f"
+      },
+      {
+        "nombre": "carta.cpp",
+        "huella": "9352de22cad5db5f54b745eb3ac5148b56cfbf07f9d450d1b3684b555447dc58"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-24T18:53:52.735Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1400,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 21.05
+  },
+  "pasos": [
+    {
+      "id": "medir",
+      "orden": "g++ -std=c++26 -O2 -Wall -Wextra carta.cpp -o carta && ./carta",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                        1 hilo  2 hilos  8 hilos\nsin proteger               469      467      477\ncontar referencias         474      580     3413\npunteros de peligro        460      468      474\népocas                     462      471      481\n",
+      "errores": ""
+    }
+  ]
+}

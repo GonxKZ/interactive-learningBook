@@ -1,0 +1,29 @@
+{
+  "id": "sin-cerrojos/consenso",
+  "huella": "c2145009a7601d6afd80b3380969c9d50b0d54ff8aa7ec6a8806d1af0dd709d0",
+  "huellas": {
+    "manifiesto": "bf9f97a9c21b8be92274eaa3ffd49f509631bc553ee78cbe362267fd3b15759d",
+    "archivos": [
+      {
+        "nombre": "consenso.py",
+        "huella": "30f394297fc3fca0a464a87b4e165112708f669a2a9cad4121aa8b3b8c3a4edc"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T16:32:37.145Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "tabla",
+      "orden": "python3 -B consenso.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                 hilos  órdenes  no acuerdan  por ejemplo\nleer y escribir      2        6            1  la de 0, la de 1\nleer y escribir      3       90           24  la de 0, la de 1, la de 0\nexchange             2       20            0\nexchange             3     1680         1680  la de 0, la de 0, la de 1\nfetch_add            2       20            0\nfetch_add            3     1680         1101  la de 1, la de 1, la de 0\nCAS                  2       20            0\nCAS                  3     1680            0\n",
+      "errores": ""
+    }
+  ]
+}

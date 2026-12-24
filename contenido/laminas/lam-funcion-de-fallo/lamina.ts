@@ -88,7 +88,8 @@ const lamina: Lamina = {
       padre: null,
       nombre: 'Las caídas',
       categoria: 'implementacion',
-      queEs: 'Una flecha hacia atrás desde cada estado. Es la función de fallo.',
+      queEs:
+        'Una flecha hacia atrás desde cada estado menos el cero, que no tiene a dónde caer. Es la función de fallo.',
       porQue: 'Se sigue sin leer otra letra. La misma se vuelve a comparar en el estado al que se cae.',
       termino: 'funcion-de-fallo',
       sinElla: 'Habría que volver atrás en el texto.',
@@ -114,7 +115,7 @@ const lamina: Lamina = {
       padre: null,
       nombre: 'La letra que llega',
       categoria: 'ilustracion',
-      queEs: 'Una c, cuando se esperaba una b.',
+      queEs: 'En un recorrido es una c y en el otro, una z. Se esperaba una b.',
       porQue: 'No se suelta hasta que algún estado la acepta o no queda ninguno.',
     },
   ],

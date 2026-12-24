@@ -4,7 +4,8 @@ import type { Page } from '@playwright/test';
 
 /**
  * Espera a que no se mueva nada: ni una animación, ni un dato que va hacia su casilla. A medio camino un papel se
- * transparenta y una casilla enseña todavía el valor de antes, y axe lo cuenta como un fallo.
+ * transparenta y una casilla enseña todavía el valor de antes, y axe lo cuenta como un fallo. Las animaciones que van
+ * con el desplazamiento no se esperan: figuran siempre en marcha, y sin desplazar nada no se mueven.
  */
 export const enReposo = (pagina: Page): Promise<void> =>
   pagina.evaluate(async () => {
@@ -12,7 +13,12 @@ export const enReposo = (pagina: Page): Promise<void> =>
       document.querySelector('.banco-dato, [data-en-camino]') !== null ||
       document
         .getAnimations()
-        .some((una) => una.playState === 'running' && una.effect?.getComputedTiming().endTime !== Infinity);
+        .some(
+          (una) =>
+            una.playState === 'running' &&
+            una.timeline === document.timeline &&
+            una.effect?.getComputedTiming().endTime !== Infinity,
+        );
     for (let quietos = 0; quietos < 5; quietos = seMueve() ? 0 : quietos + 1)
       await new Promise(requestAnimationFrame);
   });

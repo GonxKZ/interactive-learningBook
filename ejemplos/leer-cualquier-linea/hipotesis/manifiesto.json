@@ -1,0 +1,45 @@
+{
+  "id": "leer-cualquier-linea/hipotesis",
+  "titulo": "Trece hipótesis para el compilador",
+  "determinista": true,
+  "archivos": [
+    "hipotesis.cpp",
+    "pregunta.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "hipotesis",
+      "titulo": "Las trece, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c hipotesis.cpp",
+      "espera": {
+        "clase": "exito"
+      }
+    },
+    {
+      "id": "hipotesis-clang",
+      "titulo": "Las trece, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c hipotesis.cpp",
+      "espera": {
+        "clase": "exito"
+      }
+    },
+    {
+      "id": "pregunta",
+      "titulo": "El tipo, en el mensaje, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c pregunta.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "has incomplete type"
+      }
+    },
+    {
+      "id": "pregunta-clang",
+      "titulo": "El tipo, en el mensaje, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c pregunta.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "implicit instantiation of undefined template"
+      }
+    }
+  ]
+}

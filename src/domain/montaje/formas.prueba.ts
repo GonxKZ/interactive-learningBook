@@ -122,7 +122,10 @@ describe('cartela', () => {
           const [placa, pie] = cartela('c', null, en, { renglones: [texto], cuerpo, alza });
           if (placa === undefined || pie?.forma !== 'caja') throw new Error('Una cartela son dos cajas');
           // El borde que baja es el de delante.
-          const borde = girar([0, 0, medidaDe({ renglones: [texto], cuerpo })[1] / 2], cuaternion(placa.giro ?? [0, 0, 0]));
+          const borde = girar(
+            [0, 0, medidaDe({ renglones: [texto], cuerpo })[1] / 2],
+            cuaternion(placa.giro ?? [0, 0, 0]),
+          );
           expect(placa.en[1] + borde[1]).toBeCloseTo(en[1] + alza, 9);
           expect(pie.en[1]).toBe(en[1]);
           expect(pie.en[1] + pie.mide[1]).toBeCloseTo(placa.en[1], 9);

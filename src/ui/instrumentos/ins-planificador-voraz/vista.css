@@ -1,0 +1,369 @@
+@layer componentes {
+  /*
+   * Arriba, las tareas y a cuáles espera cada una. En medio, quién hace qué. Abajo, la demostración: los turnos
+   * llenos van en los sitios de T₁/P y los que no se llenan, en los de T∞. Los dos trozos juntos son el tope.
+   */
+  .vor {
+    --parte: clamp(0, var(--paso, var(--este-paso)) - var(--este-paso) + 1, 1);
+    /* Lo que hay de una columna del grafo a la siguiente, y lo que mide una tarea. */
+    --casilla: 3.1em;
+    --ancho: 2.65em;
+    --alto: 2.2em;
+    /* Los renglones se separan hasta llenar la página. */
+    --renglon-mide: clamp(2.4em, calc((var(--alto-de-dibujo, 30em) - 19em) / var(--renglones)), 3.6em);
+    max-block-size: var(--alto-de-dibujo, none);
+    /* Con la letra al doble, el papel manda: el dibujo se queda en lo que cabe. */
+    --letra: clamp(0.6875rem, 0.44rem + 1.35cqi, 0.9375rem);
+    font-size: max(11px, min(var(--letra), 4.3cqi));
+    line-height: 1.2;
+    font-family: var(--letra-interfaz);
+    font-variant-numeric: tabular-nums;
+    print-color-adjust: exact;
+  }
+
+  .vor-sitio {
+    position: relative;
+    min-inline-size: max(calc(var(--columnas) * var(--casilla)), 15em);
+    max-inline-size: 40em;
+    margin-inline: auto;
+  }
+
+  .vor-lamina {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.5em;
+  }
+
+  /* Lo de antes tapa a lo nuevo hasta que llega lo que viaja. Con el paso acabado no se ve nunca. */
+  .vor-lamina--antes {
+    position: absolute;
+    inset: 0;
+    background: var(--papel-elevado);
+    --tapa: clamp(0, (0.95 - var(--parte)) * 25, 1);
+
+    clip-path: inset(0 0 calc((1 - var(--tapa)) * 100%) 0);
+    opacity: var(--tapa);
+    pointer-events: none;
+  }
+
+  .vor p {
+    margin: 0;
+    padding: 0;
+  }
+
+  .vor :is(i, small) {
+    font-style: normal;
+    font-size: 1em;
+  }
+
+  /* — El grafo ———————————————————————————————————————————————————————————— */
+
+  .vor-grafo {
+    position: relative;
+    block-size: calc(var(--renglones) * var(--renglon-mide));
+  }
+
+  .vor-grafo > svg {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    overflow: visible;
+  }
+
+  .vor-grafo path {
+    fill: none;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .vor-linea {
+    stroke: var(--linea-firme);
+    stroke-width: 1px;
+  }
+
+  .vor-linea[data-cadena] {
+    stroke: var(--tinta);
+    stroke-width: 1.5px;
+  }
+
+  .vor-linea[data-encendida] {
+    stroke: var(--acento);
+    stroke-width: 2.5px;
+  }
+
+  .vor-rotulador {
+    stroke: var(--acento-suave);
+    stroke-width: 11px;
+    stroke-linecap: round;
+  }
+
+  .vor-tarea {
+    position: absolute;
+    inset-inline-start: calc((var(--columna) - 0.5) / var(--columnas) * 100% - var(--ancho) / 2);
+    inset-block-start: calc((var(--renglon) - 0.5) * var(--renglon-mide) - var(--alto) / 2);
+    box-sizing: border-box;
+    inline-size: var(--ancho);
+    block-size: var(--alto);
+    display: flex;
+    align-items: stretch;
+    border: var(--trazo) solid var(--linea-firme);
+    background: var(--papel);
+    line-height: 1;
+  }
+
+  .vor-tarea > b {
+    flex: 1;
+    display: grid;
+    place-content: center;
+    font-weight: normal;
+  }
+
+  /* Espera a otras: un punto por cada una que falta. */
+  .vor-tarea[data-como='espera'] {
+    border-style: dashed;
+    color: var(--tinta-secundaria);
+  }
+
+  .vor-faltan {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.25em;
+    padding-inline-end: 0.35em;
+  }
+
+  .vor-faltan i {
+    inline-size: 0.35em;
+    block-size: 0.35em;
+    border-radius: 50%;
+    background: var(--tinta-secundaria);
+  }
+
+  .vor-tarea[data-como='lista'] {
+    border: var(--trazo-firme) solid var(--acento);
+  }
+
+  .vor-tarea[data-como='lista'] > b {
+    font-weight: var(--peso-fuerte);
+  }
+
+  .vor-tarea[data-cadena] {
+    background: var(--acento-suave);
+  }
+
+  .vor-tarea[data-como='en-marcha'] {
+    border-color: var(--acento);
+    background: var(--acento);
+    color: var(--sobre-acento);
+  }
+
+  /* Hecha, como en la regla de abajo: en negro, y al lado, el turno. */
+  .vor-tarea[data-como='hecha'] {
+    border-color: var(--tinta);
+    background: var(--tinta);
+    color: var(--papel);
+  }
+
+  .vor-turno {
+    display: grid;
+    place-content: center;
+    inline-size: 1.2em;
+    background: var(--papel);
+    color: var(--tinta);
+  }
+
+  /* — La cadena que queda ————————————————————————————————————————————————— */
+
+  .vor-cadena {
+    justify-self: center;
+    display: flex;
+    align-items: center;
+    gap: 0.5em;
+    min-block-size: 2.2em;
+    white-space: nowrap;
+  }
+
+  .vor-cadena b {
+    padding: 0.15em 0.5em;
+    background: var(--acento-suave);
+  }
+
+  /* — Quién hace qué ————————————————————————————————————————————————————— */
+
+  .vor-gente {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 0.25em;
+    text-align: center;
+  }
+
+  .vor-rotulos,
+  .vor-trabajador {
+    display: grid;
+    grid-template-rows: repeat(3, 1.4em);
+    align-items: center;
+    line-height: 1;
+  }
+
+  .vor-rotulos {
+    justify-items: end;
+    padding-inline-end: 0.35em;
+    color: var(--tinta-secundaria);
+  }
+
+  .vor-trabajador {
+    box-sizing: border-box;
+    inline-size: max(24px, 2.05em);
+    border: var(--trazo) solid var(--linea-firme);
+    background: var(--papel);
+  }
+
+  .vor-trabajador > i {
+    color: var(--tinta-secundaria);
+  }
+
+  .vor-trabajador > b {
+    align-self: stretch;
+    display: grid;
+    place-content: center;
+    background: var(--papel-hundido);
+  }
+
+  .vor-trabajador[data-ocupado] > b {
+    background: var(--acento);
+    color: var(--sobre-acento);
+  }
+
+  /* — Los turnos, donde caben ————————————————————————————————————————————— */
+
+  .vor-cuentas {
+    --cuadro: clamp(0.4em, calc(3em / var(--trabajadores)), 1.25em);
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: 0.35em 0.6em;
+  }
+
+  .vor-cuenta {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: subgrid;
+    align-items: start;
+    min-block-size: 2.2em;
+  }
+
+  .vor-cuenta > span:first-child {
+    line-height: max(1.25em, calc(var(--trabajadores) * var(--cuadro)));
+    white-space: nowrap;
+  }
+
+  /* Los dos renglones van a la misma escala: un hueco es un turno. */
+  .vor-ranuras {
+    display: grid;
+    grid-template-columns: repeat(var(--caben), minmax(0, 1fr));
+    min-inline-size: 0;
+  }
+
+  .vor-ranura {
+    display: grid;
+    grid-template-rows: auto 1.2em;
+    inline-size: calc(var(--parte-de-turno) * 100%);
+    min-inline-size: 0;
+    text-align: center;
+  }
+
+  .vor-pila {
+    display: grid;
+    grid-auto-rows: var(--cuadro);
+    block-size: calc(var(--trabajadores) * var(--cuadro));
+    margin-inline-end: 2px;
+    outline: var(--trazo) dashed var(--linea-firme);
+    outline-offset: -1px;
+  }
+
+  .vor-ranura[data-hay] > .vor-pila {
+    outline: var(--trazo) solid var(--tinta);
+  }
+
+  .vor-pila > i {
+    display: grid;
+    place-content: center;
+    overflow: hidden;
+    line-height: 1;
+    font-size: max(11px, 0.85em);
+  }
+
+  .vor-pila > [data-hecha] {
+    background: var(--tinta);
+    color: var(--papel);
+    box-shadow: inset 0 -1px 0 var(--papel);
+  }
+
+  /* Un turno que no se llenó: los cuadros de quien trabajó, y el resto rayado. */
+  .vor-pila > :not([data-hecha]) {
+    background: repeating-linear-gradient(-45deg, var(--linea-firme) 0 1px, transparent 1px 0.35em);
+  }
+
+  .vor-cuentas:not([data-numeros]) .vor-pila > i {
+    font-size: 0;
+  }
+
+  .vor-ranura > small {
+    line-height: 1.2em;
+  }
+
+  .vor-tope {
+    grid-column: 1 / -1;
+    justify-self: center;
+    min-block-size: 2.2em;
+    line-height: 2.2em;
+    white-space: nowrap;
+  }
+
+  /* Una página de menos de doscientos píxeles, con la letra al doble en un teléfono. El turno se lee abajo. */
+  @container vista (max-width: 230px) {
+    .vor {
+      --casilla: 26px;
+      --ancho: 25px;
+    }
+
+    .vor-sitio {
+      min-inline-size: 0;
+    }
+
+    .vor-rotulos,
+    .vor-tarea > .vor-turno {
+      display: none;
+    }
+
+    .vor-faltan {
+      padding-inline-end: 2px;
+    }
+
+    .vor-cadena {
+      white-space: normal;
+      text-align: center;
+    }
+
+    .vor-cuentas {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .vor-ranura {
+      grid-template-rows: auto;
+    }
+
+    .vor-ranura > small {
+      display: none;
+    }
+  }
+
+  /* En un portátil la página es ancha y baja: la letra la marca la altura. */
+  @media (max-height: 52rem) {
+    @container vista (min-width: 26rem) {
+      .vor {
+        --letra: clamp(0.6875rem, 2.4cqi, 0.9375rem);
+      }
+    }
+  }
+}

@@ -12,12 +12,25 @@ const VECTORES: Cita = {
 /** Los sucesos, las marcas y los vectores son los que imprime `ver.py tabla`. */
 const piezas: readonly Pieza[] = [
   {
+    id: 'escalera',
+    padre: null,
+    nombre: 'Los peldaños',
+    categoria: 'observacion',
+    queEs:
+      'Un peldaño por número. Cada suceso está en el más bajo que deja por debajo todo lo que ocurrió antes que él, y ese número es su marca de Lamport.',
+    porQue: 'Siguiendo los hilos siempre se sube.',
+    sinElla:
+      'Los hilos dirían lo mismo de cada pareja. Lo que no habría es con qué poner los nueve sucesos en una sola fila.',
+    termino: 'reloj-de-lamport',
+    cita: MARCAS,
+  },
+  {
     id: 'norte',
     padre: null,
     nombre: 'La máquina del norte',
     categoria: 'ilustracion',
-    queEs: 'Una línea de arriba abajo con lo que pasa en ella. Tiene tres sucesos.',
-    porQue: 'Dentro de una máquina siempre se sabe qué fue antes. Basta con seguir su línea.',
+    queEs: 'Una alfombra que sube por la escalera, con lo que pasa en ella. Tiene tres sucesos.',
+    porQue: 'Dentro de una máquina siempre se sabe qué fue antes. Basta con seguir su hilo.',
     cita: REGLAS,
   },
   {
@@ -25,7 +38,8 @@ const piezas: readonly Pieza[] = [
     padre: 'norte',
     nombre: 'Ana pregunta',
     categoria: 'observacion',
-    queEs: 'Marca 1, vector (1, 0, 0).',
+    queEs:
+      'Marca 1, vector (1, 0, 0). Las tres columnas cuentan lo que se conoce del norte, del sur y del este.',
     porQue: 'Es lo primero que ocurre aquí, y todavía no se sabe nada de las otras dos.',
   },
   {
@@ -43,16 +57,16 @@ const piezas: readonly Pieza[] = [
     nombre: 'Ana corrige una errata',
     categoria: 'observacion',
     queEs: 'Marca 3, vector (3, 0, 0).',
-    porQue: 'De aquí no sale ninguna flecha. Nadie más se entera, y es concurrente con casi todo.',
+    porQue: 'De aquí no sale ningún hilo. Nadie más se entera, y es concurrente con casi todo.',
   },
   {
     id: 'sur',
     padre: null,
     nombre: 'La máquina del sur',
     categoria: 'ilustracion',
-    queEs: 'Otra línea, con tres sucesos. Su reloj de cuarzo va atrasado, y aquí da lo mismo.',
+    queEs: 'Otra alfombra, con tres sucesos. Su reloj de cuarzo va atrasado, y aquí da lo mismo.',
     porQue:
-      'La altura a la que se dibuja cada punto no significa nada. Solo cuentan las flechas y el orden en la línea.',
+      'Lo alto que está un suceso no es la hora a la que pasó. Es la marca, y solo depende de los hilos que llevan a él.',
   },
   {
     id: 'sur/llegada',
@@ -88,7 +102,7 @@ const piezas: readonly Pieza[] = [
     padre: null,
     nombre: 'La máquina del este',
     categoria: 'ilustracion',
-    queEs: 'La tercera línea. Nunca le llega nada directamente del norte.',
+    queEs: 'La tercera alfombra. Nunca le llega nada directamente del norte.',
     porQue: 'Aun así acaba sabiendo de él, por lo que le cuenta el sur.',
   },
   {
@@ -98,7 +112,7 @@ const piezas: readonly Pieza[] = [
     categoria: 'observacion',
     queEs: 'Marca 1, vector (0, 0, 1).',
     porQue:
-      'No le ha llegado nada y todavía no ha mandado nada. Es concurrente con todo lo del norte y lo del sur.',
+      'Al este aún no le ha llegado nada ni ha salido nada de él, así que es concurrente con todo lo del norte y lo del sur.',
   },
   {
     id: 'este/llegada',
@@ -122,7 +136,7 @@ const piezas: readonly Pieza[] = [
 const lamina: Lamina = {
   id: 'lam-diagrama-espacio-tiempo',
   titulo: 'Quién ha podido influir en quién',
-  pregunta: '¿De qué sucesos se puede llegar a cuáles siguiendo las líneas y las flechas?',
+  pregunta: '¿De qué sucesos se puede llegar a cuáles siguiendo los hilos, sin bajar nunca?',
   piezas,
   relaciones: [
     {
@@ -136,7 +150,7 @@ const lamina: Lamina = {
       tipo: 'precede',
       desde: 'norte/envio',
       hacia: 'sur/llegada',
-      explicacion: 'Un mensaje no puede llegar antes de salir. Es la única flecha que sale del norte.',
+      explicacion: 'Un mensaje no puede llegar antes de salir. Es el único que sale del norte.',
     },
     {
       tipo: 'precede',
@@ -164,11 +178,11 @@ const lamina: Lamina = {
       id: 'de-la-pregunta-a-las-gracias',
       titulo: 'De la pregunta a las gracias',
       pasos: [
-        { pieza: 'norte/pregunta', texto: 'Marca 1. Se baja por la línea del norte.' },
-        { pieza: 'norte/envio', texto: 'Marca 2. Se coge la flecha.' },
-        { pieza: 'sur/llegada', texto: 'Marca 3. Se baja por la línea del sur.' },
-        { pieza: 'sur/envio', texto: 'Marca 5. Otra flecha.' },
-        { pieza: 'este/llegada', texto: 'Marca 6. Se baja por la del este.' },
+        { pieza: 'norte/pregunta', texto: 'Marca 1. Se sube por el hilo del norte.' },
+        { pieza: 'norte/envio', texto: 'Marca 2. De aquí sale el mensaje que va al sur.' },
+        { pieza: 'sur/llegada', texto: 'Marca 3. Se sube por el hilo del sur.' },
+        { pieza: 'sur/envio', texto: 'Marca 5. Otro mensaje, ahora al este.' },
+        { pieza: 'este/llegada', texto: 'Marca 6. Se sube por el del este.' },
         {
           pieza: 'este/gracias',
           texto:
@@ -178,23 +192,26 @@ const lamina: Lamina = {
     },
     {
       id: 'la-errata-se-queda-sola',
-      titulo: 'De la errata a la respuesta no se puede ir',
+      titulo: '¿Se puede ir de la errata a la respuesta?',
       pasos: [
-        { pieza: 'norte/errata', texto: 'Marca 3. No hay nada debajo y no sale ninguna flecha.' },
+        {
+          pieza: 'norte/errata',
+          texto: 'Marca 3. Es lo último del norte, y de aquí no sale ningún mensaje.',
+        },
         {
           pieza: 'norte/envio',
-          texto: 'La flecha salió antes. Para cogerla habría que subir, y eso no vale.',
+          texto: 'El mensaje salió un peldaño más abajo. Para cogerlo habría que bajar, y eso no vale.',
         },
         {
           pieza: 'sur/respuesta',
           texto:
-            'Tiene un 4 y no ha visto la errata. Los vectores lo dicen, (3, 0, 0) y (2, 2, 0) no se pueden ordenar.',
+            'Está más arriba, en el 4, y no ha visto la errata. En los vectores se nota. La errata tiene más del norte, la respuesta tiene más del sur, y no hay manera de ordenarlos.',
         },
       ],
     },
   ],
   omite: [
-    'La hora a la que ocurrió cada cosa. Los puntos se podrían mover por su línea y el dibujo diría lo mismo, mientras ninguna flecha vuelva hacia arriba.',
+    'La hora a la que ocurrió cada cosa. La pregunta y la foto están en el mismo peldaño, y entre las dos podrían haber pasado horas.',
     'Las copias que el norte y el sur le deben a los demás. En el foro de verdad, cada mensaje iría a las otras dos máquinas.',
   ],
   fuentes: [REGLAS, MARCAS, VECTORES],

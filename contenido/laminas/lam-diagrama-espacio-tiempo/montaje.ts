@@ -1,43 +1,56 @@
 /**
- * Las tres máquinas, cada una un carril que viene hacia quien lee. Cada suceso es un poste tan alto como su marca de
- * Lamport, así que un camino que se puede seguir sube siempre. A su lado está el vector.
+ * Las tres máquinas suben por la misma escalera, cada una por su alfombra y con su pasamanos. Un suceso está en el
+ * peldaño de su marca de Lamport, que es el más bajo que deja por debajo todo lo que ocurrió antes que él: siguiendo los
+ * hilos siempre se sube. Al lado de su nombre está su vector, con una columna por máquina.
  */
 import type { EstadoDelPaso } from '#dominio/montaje/contrato.ts';
 import { caja, conCamara, flecha, letra, pasosDe, tarjeta } from '#dominio/montaje/formas.ts';
 import type { Montaje, Solido, V3 } from '#dominio/montaje/montaje.ts';
 
-type Maquina = 'norte' | 'sur' | 'este';
+const MAQUINAS = ['norte', 'sur', 'este'] as const;
+type Maquina = (typeof MAQUINAS)[number];
 interface Suceso {
   readonly id: string;
   readonly en: Maquina;
-  /** En qué sitio de su carril. Solo cuenta el orden. */
-  readonly turno: number;
+  readonly nombre: string;
   readonly marca: number;
   readonly vector: readonly [number, number, number];
-  /** Los sucesos que tienen que haber ocurrido justo antes. */
-  readonly tras: readonly string[];
 }
 
 /** Lo que imprime `ver.py tabla`. */
-const SUCESOS: readonly Suceso[] = [
-  { id: 'norte/pregunta', en: 'norte', turno: 0, marca: 1, vector: [1, 0, 0], tras: [] },
-  { id: 'norte/envio', en: 'norte', turno: 1, marca: 2, vector: [2, 0, 0], tras: ['norte/pregunta'] },
-  { id: 'norte/errata', en: 'norte', turno: 3, marca: 3, vector: [3, 0, 0], tras: ['norte/envio'] },
-  { id: 'sur/llegada', en: 'sur', turno: 2, marca: 3, vector: [2, 1, 0], tras: ['norte/envio'] },
-  { id: 'sur/respuesta', en: 'sur', turno: 3, marca: 4, vector: [2, 2, 0], tras: ['sur/llegada'] },
-  { id: 'sur/envio', en: 'sur', turno: 4, marca: 5, vector: [2, 3, 0], tras: ['sur/respuesta'] },
-  { id: 'este/foto', en: 'este', turno: 1, marca: 1, vector: [0, 0, 1], tras: [] },
-  { id: 'este/llegada', en: 'este', turno: 5, marca: 6, vector: [2, 3, 2], tras: ['sur/envio', 'este/foto'] },
-  { id: 'este/gracias', en: 'este', turno: 6, marca: 7, vector: [2, 3, 3], tras: ['este/llegada'] },
+const SUCESOS = [
+  { id: 'norte/pregunta', en: 'norte', nombre: 'pregunta', marca: 1, vector: [1, 0, 0] },
+  { id: 'norte/envio', en: 'norte', nombre: 'sale', marca: 2, vector: [2, 0, 0] },
+  { id: 'norte/errata', en: 'norte', nombre: 'errata', marca: 3, vector: [3, 0, 0] },
+  { id: 'sur/llegada', en: 'sur', nombre: 'llega', marca: 3, vector: [2, 1, 0] },
+  { id: 'sur/respuesta', en: 'sur', nombre: 'contesta', marca: 4, vector: [2, 2, 0] },
+  { id: 'sur/envio', en: 'sur', nombre: 'sale', marca: 5, vector: [2, 3, 0] },
+  { id: 'este/foto', en: 'este', nombre: 'foto', marca: 1, vector: [0, 0, 1] },
+  { id: 'este/llegada', en: 'este', nombre: 'llega', marca: 6, vector: [2, 3, 2] },
+  { id: 'este/gracias', en: 'este', nombre: 'gracias', marca: 7, vector: [2, 3, 3] },
+] as const satisfies readonly Suceso[];
+type Cual = (typeof SUCESOS)[number]['id'];
+/** El último peldaño es el de la marca mayor. */
+const PELDANOS = Math.max(...SUCESOS.map(({ marca }) => marca));
+/** De qué suceso a cuál se puede ir de un paso: el siguiente de la misma máquina, o la llegada de lo que se manda. */
+const PASOS: readonly (readonly [de: Cual, a: Cual])[] = [
+  ['norte/pregunta', 'norte/envio'],
+  ['norte/envio', 'norte/errata'],
+  ['norte/envio', 'sur/llegada'],
+  ['sur/llegada', 'sur/respuesta'],
+  ['sur/respuesta', 'sur/envio'],
+  ['sur/envio', 'este/llegada'],
+  ['este/foto', 'este/llegada'],
+  ['este/llegada', 'este/gracias'],
 ];
 
 export interface Estado {
-  /** Los sucesos encendidos. */
-  readonly vistos: readonly string[];
-  /** Dónde está el dedo que sigue el camino. */
-  readonly aqui: string | null;
-  /** Dos vectores que se comparan. */
-  readonly compara?: readonly [string, string];
+  /** Los sucesos encendidos, por el orden en que se pasa por ellos. */
+  readonly vistos: readonly Cual[];
+  /** Dónde está la bola que sigue el camino. */
+  readonly aqui: Cual | null;
+  /** Dos vectores que se comparan, casilla a casilla. */
+  readonly compara?: readonly [Cual, Cual];
 }
 
 export const REPOSO: Estado = { vistos: [], aqui: null };
@@ -66,103 +79,185 @@ export const estadoDelPaso = pasosDe<Estado>({
   'la-errata-se-queda-sola': [
     { aqui: 'norte/errata', vistos: ['norte/errata'] },
     { aqui: 'norte/errata', vistos: ['norte/errata', 'norte/envio', 'sur/llegada'] },
-    {
-      aqui: 'norte/errata',
-      vistos: ['norte/errata', 'norte/envio', 'sur/llegada', 'sur/respuesta'],
-      compara: ['norte/errata', 'sur/respuesta'],
-    },
+    { aqui: null, vistos: [], compara: ['norte/errata', 'sur/respuesta'] },
   ],
 }) satisfies EstadoDelPaso<Estado>;
 
-const SUELO = 0.4;
-const TURNOS = 7;
-const PASO = 3.1;
-const CARRIL: Readonly<Record<Maquina, number>> = { norte: -11.5, sur: 0, este: 11.5 };
-const MARCA = 0.62;
-const POSTE = 2.1;
-const enZ = (turno: number): number => (turno - (TURNOS - 1) / 2) * PASO;
-const cima = ({ en, turno, marca }: Suceso): V3 => [CARRIL[en], SUELO + marca * MARCA, enZ(turno)];
+const FONDO = 2.45;
+const ALTO = 1.1;
+const CARRIL = 15.9;
+const ANCHO = 14.1;
+/** El pasamanos de cada máquina sube por la izquierda de su alfombra, y los mensajes salen por la derecha. */
+const PASAMANOS = -ANCHO / 2 + 0.7;
+const SALIDA = ANCHO / 2 - 0.35;
+/** A qué altura sobre el peldaño va el pasamanos: tiene que pasar por encima del canto de los que sube. */
+const POSTE = 0.95;
+/** Lo que sobresale la escalera por la izquierda, donde van los números. */
+const NUMEROS = 2.8;
+const IZQUIERDA = -CARRIL - ANCHO / 2 - NUMEROS;
+const DERECHA = CARRIL + ANCHO / 2 + 0.8;
+const ALFOMBRA = 0.07;
+/** El nombre va en un letrero echado hacia atrás, para que se lea de frente. */
+const LETRERO = { ancho: 7.1, fondo: 2, echado: 24, x: -2.3 } as const;
+/** Una columna del vector. Mide lo que cuenta, y con un cero no levanta nada. */
+const COLUMNA = { ancho: 1.55, fondo: 1.8, desde: 2.2, paso: 1.68, porUno: 0.3, suelo: 0.1 } as const;
 
-function carril(maquina: Maquina): readonly Solido[] {
-  const x = CARRIL[maquina];
-  const fondo = TURNOS * PASO + 0.6;
-  return [
-    caja(`carril-${maquina}`, maquina, [x, 0, 0], [2.9, SUELO, fondo], 'carton'),
-    tarjeta(`nombre-${maquina}`, maquina, [x, 0, -fondo / 2 - 1.5], {
-      renglones: [maquina],
-      cuerpo: 1.5,
-      ancho: 6.4,
-      fondo: 2.4,
-      letra: 'interfaz',
-    }),
-  ];
-}
+const enX = (maquina: Maquina): number => (MAQUINAS.indexOf(maquina) - 1) * CARRIL;
+const enZ = (peldano: number): number => ((PELDANOS + 1) / 2 - peldano) * FONDO;
+const enY = (peldano: number): number => peldano * ALTO;
 
-function suceso(uno: Suceso, { vistos, aqui, compara }: Estado): readonly Solido[] {
-  const [x, y, z] = cima(uno);
-  const visto = vistos.includes(uno.id);
-  const mas = { aparte: [0, 1.5, 0], turno: 0.6 } as const;
+const peldanos = (): readonly Solido[] =>
+  Array.from({ length: PELDANOS }, (_, i) => {
+    const peldano = i + 1;
+    const medio = (IZQUIERDA + DERECHA) / 2;
+    return caja(
+      `peldano-${String(peldano)}`,
+      'escalera',
+      [medio, 0, enZ(peldano)],
+      [DERECHA - IZQUIERDA, enY(peldano), FONDO],
+      'papel',
+      { impresos: [letra(String(peldano), 1.9, [IZQUIERDA + NUMEROS / 2 - medio, 0])] },
+    );
+  });
+
+/** Una alfombra que sube por la escalera, y al pie, el nombre de su máquina. */
+function alfombra(maquina: Maquina): readonly Solido[] {
+  const x = enX(maquina);
   return [
-    caja(`poste-${uno.id}`, uno.id, [x, SUELO, z], [POSTE, y - SUELO, POSTE], 'aluminio', {
-      ...mas,
-      luz: visto ? 1 : 0,
-      impresos: [letra(String(uno.marca), 1.4)],
-    }),
+    ...Array.from({ length: PELDANOS }, (_, i) => {
+      const peldano = i + 1;
+      return [
+        caja(
+          `alfombra-${maquina}-${String(peldano)}`,
+          maquina,
+          [x, enY(peldano), enZ(peldano)],
+          [ANCHO, ALFOMBRA, FONDO],
+          'carton',
+        ),
+        caja(
+          `caida-${maquina}-${String(peldano)}`,
+          maquina,
+          [x, enY(peldano - 1), enZ(peldano) + (FONDO + ALFOMBRA) / 2],
+          [ANCHO, ALTO, ALFOMBRA],
+          'carton',
+        ),
+      ];
+    }).flat(),
     tarjeta(
-      `vector-${uno.id}`,
-      uno.id,
-      [x + 4.6, 0, z],
-      { renglones: [`(${uno.vector.join(', ')})`], cuerpo: 0.95, ancho: 6, fondo: 1.9 },
-      { ...mas, luz: compara?.includes(uno.id) === true ? 1 : aqui === uno.id ? 0.7 : 0 },
+      `nombre-${maquina}`,
+      maquina,
+      [x, 0.45, enZ(1) + FONDO / 2 + 1.25],
+      { renglones: [maquina], cuerpo: 1.7, ancho: ANCHO, fondo: 2.1, grosor: 0.2, letra: 'interfaz' },
+      { giro: [LETRERO.echado, 0, 0] },
     ),
   ];
 }
 
-/** Una flecha si va de una máquina a otra. Dentro de la misma, basta con seguir el carril. */
-function mensajes({ vistos }: Estado): readonly Solido[] {
-  return SUCESOS.flatMap((llega) =>
-    SUCESOS.filter(({ id, en }) => llega.tras.includes(id) && en !== llega.en).flatMap((sale) => {
-      const [x, y, z] = cima(sale);
-      const [otraX, otraY, otraZ] = cima(llega);
-      return flecha(
-        `mensaje-${sale.id}`,
-        sale.id,
-        [x + POSTE / 2 - 0.2, y, z + 0.7],
-        [otraX - POSTE / 2 + 0.25, otraY, otraZ - 0.7],
-        { arco: 1.6, radio: 0.13 },
-        { luz: vistos.includes(sale.id) && vistos.includes(llega.id) ? 1 : 0, aparte: [0, 3.2, 0], turno: 0 },
-      );
+const SE_LEVANTA = { aparte: [0, 1, 0], turno: 0.6 } as const;
+
+/** El letrero con el nombre a la izquierda y el vector a la derecha. */
+function suceso(
+  { id, en, nombre, marca, vector }: Suceso,
+  { vistos, aqui, compara }: Estado,
+): readonly Solido[] {
+  const [x, y, z] = [enX(en), enY(marca) + ALFOMBRA, enZ(marca)];
+  const esUno = (cual: Cual): boolean => cual === id;
+  const seCompara = compara?.some(esUno) === true;
+  const otro = SUCESOS.find((uno) => seCompara && compara.includes(uno.id) && uno.id !== id);
+  const seEstaAqui = aqui === id;
+  return [
+    caja(`letrero-${id}`, id, [x + LETRERO.x, y + 0.42, z], [LETRERO.ancho, 0.2, LETRERO.fondo], 'papel', {
+      ...SE_LEVANTA,
+      giro: [LETRERO.echado, 0, 0],
+      luz: seEstaAqui ? 1 : seCompara || vistos.some(esUno) ? 0.35 : 0,
+      impresos: [letra(nombre, 1.4, [0, 0], { letra: 'interfaz' })],
     }),
-  );
+    ...vector.map((cuantos, i) =>
+      caja(
+        `vector-${id}/${String(i)}`,
+        id,
+        [x + COLUMNA.desde + i * COLUMNA.paso, y, z],
+        [COLUMNA.ancho, COLUMNA.suelo + cuantos * COLUMNA.porUno, COLUMNA.fondo],
+        cuantos === 0 ? 'papel' : 'aluminio',
+        {
+          ...SE_LEVANTA,
+          // Al comparar se enciende la casilla en la que gana cada uno.
+          luz: seCompara ? (cuantos > (otro?.vector[i] ?? 0) ? 1 : 0) : seEstaAqui ? 1 : 0,
+          impresos: [letra(String(cuantos), 1.65)],
+        },
+      ),
+    ),
+    poste(`poste-${id}`, id, [x + PASAMANOS, y, z]),
+  ];
 }
 
-/** El dedo que sigue el camino, a la izquierda de cada poste. */
-function dedo({ aqui }: Estado): readonly Solido[] {
-  const donde = SUCESOS.find(({ id }) => id === aqui);
+const poste = (id: string, pieza: string, en: V3): Solido => ({
+  id,
+  pieza,
+  forma: 'cilindro',
+  en,
+  mide: [0.28, POSTE - ALFOMBRA, 0.28],
+  material: 'cobre',
+  ...SE_LEVANTA,
+});
+
+const buscar = (cual: Cual): Suceso | undefined => SUCESOS.find(({ id }) => id === cual);
+/** Donde está un suceso en el pasamanos de su máquina. */
+const enElPasamanos = ({ en, marca }: Suceso, x: number = PASAMANOS): V3 => [
+  enX(en) + x,
+  enY(marca) + POSTE,
+  enZ(marca),
+];
+
+/** Los hilos que unen cada suceso con el siguiente. Los que se han seguido son del suceso al que han llevado. */
+const hilos = ({ vistos, aqui }: Estado): readonly Solido[] =>
+  PASOS.flatMap(([de, a]) => {
+    const [uno, otro] = [buscar(de), buscar(a)];
+    if (uno === undefined || otro === undefined) return [];
+    const esMensaje = uno.en !== otro.en;
+    const seguido = vistos.includes(de) && vistos.includes(a);
+    const suya = seguido && aqui !== null ? aqui : esMensaje ? de : uno.en;
+    const sale = enElPasamanos(uno, esMensaje ? SALIDA : PASAMANOS);
+    return [
+      ...(esMensaje ? [poste(`salida-${de}`, de, [sale[0], sale[1] - POSTE + ALFOMBRA, sale[2]])] : []),
+      ...flecha(
+        `hilo-${de}-${a}`,
+        suya,
+        sale,
+        enElPasamanos(otro),
+        { arco: esMensaje ? 0.9 : 0, radio: esMensaje ? 0.17 : 0.14 },
+        { ...SE_LEVANTA, luz: seguido ? 1 : 0 },
+      ),
+    ];
+  });
+
+/** La bola que sigue el camino, sobre el pasamanos. */
+function bola({ aqui }: Estado): readonly Solido[] {
+  const donde = aqui === null ? undefined : buscar(aqui);
   if (donde === undefined) return [];
-  const [x, , z] = cima(donde);
+  const [x, y, z] = enElPasamanos(donde);
   return [
     {
-      id: 'el-dedo',
+      id: 'la-bola',
       forma: 'esfera',
-      en: [x - 2.1, 0, z],
+      en: [x, y - 0.5, z],
       mide: [1.1, 1.1, 1.1],
       material: 'dato',
       luz: 1,
-      aparte: [0, 1.5, 0],
-      turno: 0.6,
+      ...SE_LEVANTA,
     },
   ];
 }
 
 const solidosDe = (estado: Estado): readonly Solido[] => [
-  ...(['norte', 'sur', 'este'] as const).flatMap(carril),
+  ...peldanos(),
+  ...MAQUINAS.flatMap(alfombra),
   ...SUCESOS.flatMap((uno) => suceso(uno, estado)),
-  ...mensajes(estado),
-  ...dedo(estado),
+  ...hilos(estado),
+  ...bola(estado),
 ];
 
-const MIRAR = { grados: -12, altura: 46 } as const;
+const MIRAR = { grados: -10, altura: 49 } as const;
 /** La misma en todos los pasos: si se calculara en cada uno, la lámina daría saltos. */
 const { pose: POSE } = conCamara(solidosDe(REPOSO), MIRAR);
 

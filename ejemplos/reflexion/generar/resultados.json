@@ -1,0 +1,44 @@
+{
+  "id": "reflexion/generar",
+  "huella": "0da0cb158c679b60ca96ca52704da3fc8bdba4ca40f49cd6c2104dd4427f8c38",
+  "huellas": {
+    "manifiesto": "770071086f474edeed2b6bf3e4d51368bb5464e9062689a1d26fdba7f468eda8",
+    "archivos": [
+      {
+        "nombre": "estados.hpp",
+        "huella": "2241f34a4fc4ea082bf1f005f953b1b8ef09f230bd72bb7ede45ab362a8afe1f"
+      },
+      {
+        "nombre": "estados-de-hoy.hpp",
+        "huella": "044a698712f9e9825705e40715ffff9ce502f6fb785b2b2b764dac630974aeec"
+      },
+      {
+        "nombre": "generar.awk",
+        "huella": "96796e7ea657d3ec82ada9fee3c1a35dde1133e7ba6f4aba17113b6c8a1ca48f"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T16:38:25.838Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "bien",
+      "orden": "awk -f generar.awk estados.hpp",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "constexpr std::string_view nombre(Estado valor) {\n    if (valor == Estado::quieto) return \"quieto\";\n    if (valor == Estado::agachado) return \"agachado\";\n    if (valor == Estado::andando) return \"andando\";\n    return \"?\";\n}\n",
+      "errores": ""
+    },
+    {
+      "id": "mal",
+      "orden": "awk -f generar.awk estados-de-hoy.hpp",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "constexpr std::string_view nombre(Estado valor) {\n    if (valor == Estado::quieto//sinmoverseperomirando) return \"quieto//sinmoverseperomirando\";\n    if (valor == Estado::agachadoandando) return \"agachadoandando\";\n    if (valor == Estado::#ifdefCON_AGUA) return \"#ifdefCON_AGUA\";\n    if (valor == Estado::nadando) return \"nadando\";\n    if (valor == Estado::#endif) return \"#endif\";\n    if (valor == Estado::saltando=10) return \"saltando=10\";\n    return \"?\";\n}\n",
+      "errores": ""
+    }
+  ]
+}

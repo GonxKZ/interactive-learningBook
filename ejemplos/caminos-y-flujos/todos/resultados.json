@@ -1,0 +1,49 @@
+{
+  "id": "caminos-y-flujos/todos",
+  "huella": "290b26847dc6c03e3a10d1ecd46b0839a0218cb31ede42a63dafda4c4357acca",
+  "huellas": {
+    "manifiesto": "410a49b9db6c43fedac176b55505df11055ae4effa52d3bcd97c004c49974c63",
+    "archivos": [
+      {
+        "nombre": "montes.hpp",
+        "huella": "9e7a5fc26bb74f48dfc2b8c7ce30f3d83cf0c86de4734bd210289d8d43f3c8a6"
+      },
+      {
+        "nombre": "todos.hpp",
+        "huella": "f9ab5e33a101f84edffc9cfcc2d88a8d399753ab848740c7d8232625cb0acb75"
+      },
+      {
+        "nombre": "tabla.cpp",
+        "huella": "4321466a85882e9392ef758b713fe6cf3371305f743af58a6f48ffa2d8bd12d9"
+      },
+      {
+        "nombre": "probar.cpp",
+        "huella": "e5779e4df0383a15fa5cb2cbda94ce3f7dae4aa5a35a088cd59ec602bb3d5bbe"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T15:21:31.377Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "tabla",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 tabla.cpp -o tabla && ./tabla",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "               Valle  Puerto    Lago  Ermita    Faro    Sima\npotencial          8       0      11       4      11      22\n\nde / a      \nValle              0      36      25      32      25      14\nPuerto            -8       0     -11      -4     -11     -22\nLago               3      39       0       7       0     -11\nErmita            -4      32      21       0      -7     -18\nFaro               3      39      28      21       0     -11\nSima              28      64      53      32      25       0\n",
+      "errores": ""
+    },
+    {
+      "id": "probar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -g -O1 -fsanitize=address,undefined probar.cpp -o probar && ./probar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "2000 grafos con 9419 aristas negativas, y todas las distancias coinciden\n",
+      "errores": ""
+    }
+  ]
+}

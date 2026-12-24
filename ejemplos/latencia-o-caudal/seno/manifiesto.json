@@ -1,0 +1,36 @@
+{
+  "id": "latencia-o-caudal/seno",
+  "titulo": "Sesenta y cuatro millones de senos",
+  "archivos": [
+    "seno.h",
+    "bucles.h",
+    "bucles.cpp",
+    "gpu.cu",
+    "cpu.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "gpu",
+      "titulo": "En la GPU, con copias y sin ellas",
+      "orden": "g++ -std=c++20 -O3 -march=znver4 -Wall -Wextra -c bucles.cpp\nnvcc -std=c++20 -O3 -arch=sm_89 gpu.cu bucles.o -o seno && ./seno",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "senos"
+        }
+      }
+    },
+    {
+      "id": "divisiones",
+      "titulo": "Las divisiones de cada bucle",
+      "orden": "g++ -std=c++20 -O3 -march=znver4 -c bucles.cpp\nfor f in recibido fijo; do\n  objdump -d --no-show-raw-insn -C bucles.o | sed -n \"/<$f(/,/^$/p\" > $f.asm\n  echo \"$f: $(grep -c 'vdivps.*zmm' $f.asm) de dieciséis números, $(grep -c vdivss $f.asm) de uno\"\ndone",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "recibido: 0 de dieciséis números, 1 de uno"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

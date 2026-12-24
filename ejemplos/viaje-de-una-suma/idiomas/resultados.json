@@ -1,6 +1,6 @@
 {
   "id": "viaje-de-una-suma/idiomas",
-  "huella": "931f43ce20967ec3822a3fc5660a9d2389f224ab0916a7f0523693f8d9b4a390",
+  "huella": "ad0377e63a904d6097fa08378d24665503dbd4f02fef4ac41474b8d9822ace77",
   "huellas": {
     "manifiesto": "080cbebc2421cb82ea520b81fdc3392c91fd5b8b7638787b2c3e85531cfcb8ef",
     "archivos": [
@@ -26,11 +26,11 @@
       },
       {
         "nombre": "numeros.py",
-        "huella": "398b623dee5bc942a592b0460e2aeb74748c0b2d33775a07375741fbfbb8b9a1"
+        "huella": "bc68ecbc9434fb67263719c4a5a4b00f1c17e2002c929a2adab62de7ae01e9f0"
       }
     ]
   },
-  "ejecutado": "2026-12-23T17:40:08.254Z",
+  "ejecutado": "2026-12-24T19:12:41.642Z",
   "herramientas": {
     "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
     "cuobjdump": "Cuda compilation tools, release 13.4, V13.4.92",

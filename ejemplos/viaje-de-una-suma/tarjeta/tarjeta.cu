@@ -58,7 +58,7 @@ int main() {
     for (int vez = 0; vez < 200; vez++) {
         arbol<<<bloques, 256>>>(x, a, 10'000'000, visto);
         Sitio sitio = traer(visto);
-        if (vez == 0) printf("x[10000000] lo suma el hilo %d del bloque %d\n", sitio.hilo, sitio.bloque);
+        if (vez == 0) printf("x[10000000] lo coge el hilo %d del bloque %d\n", sitio.hilo, sitio.bloque);
         procesadores.insert(sitio.sm);
 
         cudaMemset(total, 0, sizeof(float));

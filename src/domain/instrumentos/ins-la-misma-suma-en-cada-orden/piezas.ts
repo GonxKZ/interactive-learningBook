@@ -17,7 +17,7 @@ const SE_SUMA: Readonly<Record<Manera, string>> = {
   'en-orden': 'En orden, con un solo total',
   carriles: 'Con dieciséis totales, como un registro vectorial',
   trozos: 'En ocho trozos, como ocho hilos',
-  parejas: 'Por parejas, como el árbol de la GPU',
+  parejas: 'Por parejas, cada uno con su vecino',
 };
 export const seSuma = (manera: Manera): string => SE_SUMA[manera];
 

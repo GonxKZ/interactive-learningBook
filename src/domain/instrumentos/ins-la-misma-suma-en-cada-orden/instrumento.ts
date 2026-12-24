@@ -33,7 +33,7 @@ export const mesaDeLaMismaSuma: Mesa<Configuracion, Estado, Accion, Suceso> = {
       id: 'en-orden-y-por-parejas',
       titulo: 'En orden y por parejas',
       invitacion:
-        'La lista es la misma en los dos lados. A la izquierda se suma como en el bucle de C, y a la derecha como en la GPU.',
+        'La lista es la misma en los dos lados. A la izquierda se suma como en el bucle de C, y a la derecha, de dos en dos.',
       configuracion: { manera: 'en-orden', potencia: LA_LISTA },
       comparar: {
         rotulos: ['En orden', 'Por parejas'],

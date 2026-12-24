@@ -18,10 +18,11 @@ def salida(*orden):
 
 mulss = re.search(r"f3 0f (\w\w) \w\w\s+mulss", salida("objdump", "-d", "producto.o"))
 fmul = re.search(r"FMUL.*/\* 0x\w{13}(\w{3}) \*/", salida("cuobjdump", "-sass", "producto.cubin"))
+binaria = next(i for i in dis.get_instructions(compile("s *= v", "", "exec")) if i.opname == "BINARY_OP")
 
 print(f"en el texto   {ord("*"):#x}")
 print(f"JVM           {clase[faload + 3]:#x}")
-print(f"CPython       {dis.opmap['BINARY_OP']:#x}")
+print(f"CPython       {binaria.opcode:#x}")
 print(f"SPIR-V        {133:#x}" if 133 in cinco else "SPIR-V        no está")
 print(f"x86-64        0x{mulss[1]}")
 print(f"RTX 4070      0x{fmul[1]}")

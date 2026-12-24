@@ -179,7 +179,7 @@ function ordenes({ orden, llamadas, quien }: Estado): readonly Solido[] {
         `orden-${uno}`,
         `ordenes/${uno}`,
         {
-          celdas: [...uno].map((cual, lugar) => ({
+          celdas: Array.from(uno, (cual, lugar) => ({
             texto: `${cual}()`,
             luz: elegido && lugar < llamadas ? 1 : 0,
           })),
@@ -228,7 +228,7 @@ function asignacion({ asignado }: Estado): readonly Solido[] {
       `asignar-${cual}`,
       `asignacion/${cual}`,
       sitios[i] ?? [0, 0, 0],
-      { renglones: [`${String(i + 1)}`, texto], cuerpo: 0.95, ancho: 4.9, fondo: 3.2 },
+      { renglones: [String(i + 1), texto], cuerpo: 0.95, ancho: 4.9, fondo: 3.2 },
       { luz: i + 1 === asignado ? 1 : i + 1 < asignado ? 0.35 : 0, aparte: [0, 1.6, 0], turno: 0.8 },
     ),
   );

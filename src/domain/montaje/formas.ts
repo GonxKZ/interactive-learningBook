@@ -178,7 +178,11 @@ export function bandeja(
   id: string,
   pieza: string | null,
   encima: readonly Solido[],
-  { margen = 0.6, grosor = 0.4, material = 'carton' as Material } = {},
+  {
+    margen = 0.6,
+    grosor = 0.4,
+    material = 'carton',
+  }: { readonly margen?: number; readonly grosor?: number; readonly material?: Material } = {},
   mas: Mas = {},
 ): Solido {
   const [[x0, y0, z0], [x1, , z1]] = limites(encima);

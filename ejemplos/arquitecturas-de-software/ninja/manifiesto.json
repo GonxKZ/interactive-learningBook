@@ -1,0 +1,27 @@
+{
+  "id": "arquitecturas-de-software/ninja",
+  "titulo": "Quien decide y quien ejecuta",
+  "archivos": [
+    "genera.py",
+    "src/fuerzas.cpp",
+    "src/main.cpp",
+    "probar.sh"
+  ],
+  "pasos": [
+    {
+      "id": "ninja",
+      "titulo": "Generar una vez y ejecutar tres",
+      "orden": "bash probar.sh",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "no work to do"
+        }
+      },
+      "limites": {
+        "segundos": 300
+      }
+    }
+  ],
+  "determinista": true
+}

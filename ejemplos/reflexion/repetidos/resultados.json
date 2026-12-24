@@ -1,0 +1,37 @@
+{
+  "id": "reflexion/repetidos",
+  "huella": "56287dc94addf13577a037f898cf8a18dacd5404ea09f50bfd6bb269dc5a9561",
+  "huellas": {
+    "manifiesto": "8ed550f1c8521b6e99ecf2670a10188c1422cabcb43df563aee0b5ff874cb472",
+    "archivos": [
+      {
+        "nombre": "teclas.cpp",
+        "huella": "e13fc9df2443cf04d9678028683f1091934b63426b81b239c9f411885727b0d0"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T16:39:06.986Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "si",
+      "orden": "g++ -std=c++23 -Wall -Wextra teclas.cpp -o teclas && ./teclas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "entrar\n",
+      "errores": ""
+    },
+    {
+      "id": "switch",
+      "orden": "g++ -std=c++23 -fno-diagnostics-show-caret -DCON_SWITCH -c teclas.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "teclas.cpp: In function ‘constexpr std::string_view nombre(Tecla)’:\nteclas.cpp:13:9: error: duplicate case value\nteclas.cpp:12:9: note: previously used here\n"
+    }
+  ]
+}

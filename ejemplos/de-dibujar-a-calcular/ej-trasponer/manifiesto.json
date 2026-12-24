@@ -1,0 +1,24 @@
+{
+  "id": "de-dibujar-a-calcular/ej-trasponer",
+  "titulo": "Trasponer una matriz de un dibujo",
+  "archivos": [
+    "trasponer.frag",
+    "trasponer.py",
+    "rectangulo.vert",
+    "tarjeta.py"
+  ],
+  "pasos": [
+    {
+      "id": "trasponer",
+      "titulo": "Cada punto va a buscar el suyo",
+      "orden": "nvidia-smi --query-gpu=name --format=csv,noheader; python3 trasponer.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "hay 0"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,12 @@
+---
+/** Las tres escenas de la pila y el montón, cada una como sale en el capítulo. */
+import { mesaDeLaPilaYElMonton } from '#dominio/instrumentos/ins-pila-y-monton-del-dispositivo/instrumento.ts';
+import Mesa from '../../laboratorio/Mesa.astro';
+---
+
+<section aria-labelledby="muestra-pila-y-monton">
+  <h2 id="muestra-pila-y-monton">La pila de cada hilo y el montón de todos</h2>
+  {mesaDeLaPilaYElMonton.escenarios.map(({ id }) => (
+    <Mesa mesa={mesaDeLaPilaYElMonton.ficha.id} escena={id} />
+  ))}
+</section>

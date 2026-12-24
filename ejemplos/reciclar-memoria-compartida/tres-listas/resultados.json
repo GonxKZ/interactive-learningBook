@@ -1,16 +1,16 @@
 {
   "id": "reciclar-memoria-compartida/tres-listas",
-  "huella": "3ca374c9bbb26b4f7a3588769bf9bbcb67e01a04d2f8cd8af846217060cf5dd3",
+  "huella": "95a47e0c9f39b0025ec2c5882a3faef86dfe0a6cbc91f60b8cef6141a6e2ebdc",
   "huellas": {
-    "manifiesto": "0fd9f9c94cb2a157b9818450eabaa1afbc302b8df3e8edbc683336d6a06c327f",
+    "manifiesto": "4bbc929fa35ff4ec8db1c67f43b001a8e821f230a05cf03456fa304717c43447",
     "archivos": [
       {
         "nombre": "tres.py",
-        "huella": "2d1ce297241edb87c15f109f3cca7a4010a9a84842414ded5dcd6d6f8a3a7406"
+        "huella": "6573c4633fd0b83de10c3921205ddb2cb420a5b230492640578fbb8803dc2e37"
       }
     ]
   },
-  "ejecutado": "2026-12-23T17:34:27.204Z",
+  "ejecutado": "2026-12-24T18:04:56.513Z",
   "herramientas": {
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
     "linux": "Linux 7.0.0-48-generic",
@@ -23,6 +23,14 @@
       "codigoDeSalida": 0,
       "senal": null,
       "salida": "Con 2 listas: falla\n    Blas lee la época, 6\n    Blas anuncia que está en la 6\n    Blas entra\n            la época pasa a ser la 7\n    Ana lee la época, 7\n    Ana anuncia que está en la 7\n    Ana entra\n    Ana lee la dirección del nodo\n    Blas desengancha el nodo\n    Blas lo guarda en la lista 0\n    Blas sale\n            la época pasa a ser la 8\n    Blas lee la época, 8\n    Blas anuncia que está en la 8\n    Blas entra\n    Blas vacía la lista 0\n    Ana usa el nodo\nCon 3 listas: bien en los 8275 estados\n",
+      "errores": ""
+    },
+    {
+      "id": "sin-mirar",
+      "orden": "python3 tres.py sin-mirar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Con 3 listas, y Ana sin volver a mirar la época: bien en los 7525 estados\nCon 3 listas, y Blas sin volver a mirar la época: falla\n    Blas lee la época, 6\n            la época pasa a ser la 7\n    Blas anuncia que está en la 6\n    Blas entra\n            la época pasa a ser la 8\n    Ana lee la época, 8\n    Ana anuncia que está en la 8\n    Ana entra\n    Ana lee la dirección del nodo\n    Blas desengancha el nodo\n    Blas lo guarda en la lista 0\n    Blas sale\n            la época pasa a ser la 9\n    Blas lee la época, 9\n    Blas anuncia que está en la 9\n    Blas entra\n    Blas vacía la lista 0\n    Ana usa el nodo\n",
       "errores": ""
     }
   ]

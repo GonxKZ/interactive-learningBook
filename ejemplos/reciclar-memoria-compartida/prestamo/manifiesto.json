@@ -12,9 +12,7 @@
       "orden": "rustc --edition 2024 -O enseguida.rs",
       "espera": {
         "clase": "no-compila",
-        "salida": {
-          "patron": "E0505"
-        }
+        "diagnostico": "E0505"
       },
       "limites": {
         "segundos": 60,

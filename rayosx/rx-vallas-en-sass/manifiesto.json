@@ -1,0 +1,9 @@
+{
+  "id": "rx-vallas-en-sass",
+  "titulo": "Una valla de bloque, una de GPU, un `release` y un `acquire`",
+  "archivo": "vallas.cu",
+  "capas": [
+    { "id": "ptx", "genera": "ptx" },
+    { "id": "sass", "genera": "sass" }
+  ]
+}

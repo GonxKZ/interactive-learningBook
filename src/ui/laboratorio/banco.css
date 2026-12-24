@@ -704,6 +704,11 @@
       break-inside: avoid;
     }
 
+    /* La segunda historia llena su página, y la tira pasa entera a la siguiente. */
+    .banco__historias[data-dos] + .tira {
+      break-before: auto;
+    }
+
     @container banco (min-width: 28rem) {
       .banco__historias[data-dos] {
         --ancho-del-rotulo: calc((100cqi - var(--pliegue)) / 2);

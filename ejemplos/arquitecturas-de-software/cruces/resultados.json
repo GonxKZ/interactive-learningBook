@@ -1,0 +1,45 @@
+{
+  "id": "arquitecturas-de-software/cruces",
+  "huella": "c7f533ec71a133be928304f55fcb1594cb56e7421d09b18a157f4a16a8e654af",
+  "huellas": {
+    "manifiesto": "e10357092f0ec776a983379abce5e33901a048953b43d5d79b78f4e0cb7543f9",
+    "archivos": [
+      {
+        "nombre": "particulas.hpp",
+        "huella": "e26cf10fc7cf9888d095bbc5359f9f7f5a7443f0dea030ca02c4697f99e53bea"
+      },
+      {
+        "nombre": "cruces.cpp",
+        "huella": "786bd15716e8641f430c7233211302d0cf3790af1973ac6325c80e29ca1dbcf2"
+      },
+      {
+        "nombre": "servicio.cpp",
+        "huella": "445cd04a5bdb886c8481b29f7f498c3988aa5c5699a5aa51d14e5f3fae2ed58d"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T15:29:20.497Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "cruces",
+      "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror -O2 cruces.cpp -o cruces && ./cruces",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "mundo a        llamadas      bytes\n  rejilla          1000      45968\n  fuerzas          8492     203808\n  dibujo              1       8000\n",
+      "errores": ""
+    },
+    {
+      "id": "servicio",
+      "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror -O2 servicio.cpp -o servicio && ./servicio",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "8492 parejas, y salen iguales: sí\n  una a una       25476 llamadas al sistema en este lado\n  todas juntas        3\n",
+      "errores": ""
+    }
+  ]
+}

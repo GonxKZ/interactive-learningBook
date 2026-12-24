@@ -103,8 +103,11 @@ const piezaDe = (casilla: Casilla): string => {
   if (i === 0) return 'tabla/arriba';
   if (j === 0) return 'tabla/izquierda';
   if (esLa(casilla, UNA)) return 'tabla/casilla';
-  return esLa(casilla, LLEGADA) ? 'camino/llegada' : 'tabla';
+  if (esLa(casilla, LLEGADA)) return 'camino/llegada';
+  return CAMINO.some((una) => esLa(una, casilla)) ? 'camino' : 'tabla';
 };
+/** Al separarla suben los bordes y el camino, y lo demás se queda en la mesa. */
+const SUBE = { aparte: [0, 1.2, 0], turno: 0.4 } as const;
 
 const casillas = (estado: Estado): readonly Solido[] =>
   FILAS.flatMap((i) =>
@@ -124,8 +127,7 @@ const casillas = (estado: Estado): readonly Solido[] =>
           tono: (i + j) % 2 === 0 ? 0 : -0.1,
           luz: estado.enciende === pieza && escrita ? 1 : pisada ? 0.3 : 0,
           impresos: escrita ? [letra(String(vale(casilla)), 1.4)] : [],
-          aparte: pieza === 'tabla' ? [0, 0, 0] : [0, 1.2, 0],
-          turno: 0.4,
+          ...(pieza === 'tabla' ? {} : SUBE),
         },
       );
     }),
@@ -139,15 +141,18 @@ const palabras = (): readonly Solido[] =>
       cual,
       en: [enX(j + 1), 0, enZ(0) - 2.6] as const,
       alto: 0.7 + vale([0, j + 1]) * RELIEVE,
+      // Con la fila que tienen delante, o la fila las taparía.
+      mas: SUBE,
     })),
     ...DE.map((cual, i) => ({
       id: `fila-${String(i + 1)}`,
       cual,
       en: [enX(0) - 2.7, 0, enZ(i + 1)] as const,
       alto: 0.3,
+      mas: {},
     })),
-  ].map(({ id, cual, en, alto }) =>
-    caja(`letra-${id}`, 'tabla', en, [1.9, alto, 1.9], 'cobre', { impresos: [letra(cual, 1.6)] }),
+  ].map(({ id, cual, en, alto, mas }) =>
+    caja(`letra-${id}`, 'tabla', en, [1.9, alto, 1.9], 'cobre', { ...mas, impresos: [letra(cual, 1.6)] }),
   );
 
 /** De qué casilla se viene con cada clase de flecha. */
@@ -183,12 +188,13 @@ function flechaHasta(hasta: Casilla, clase: Clase, estado: Estado): readonly Sol
       forma: 'hilo',
       en: punto(de, 1),
       hasta: punto(hasta, -1),
-      radio: gratis || andada || mira ? 0.17 : 0.07,
+      radio: andada || mira ? 0.2 : gratis ? 0.15 : 0.07,
+      // Lo andado va a saltos, de casilla en casilla.
+      arco: andada ? 0.35 : 0,
       material: gratis ? 'oro' : 'cobre',
       luz: andada || mira ? 1 : 0,
-      // Poco: si subieran más, desde aquí se verían cruzando los números de la fila de detrás.
-      aparte: [0, 0.3, 0],
-      turno: 0,
+      // Las del camino, con sus casillas. Las demás, poco: si no, cruzarían los números de la fila de detrás.
+      ...(andada ? SUBE : { aparte: [0, 0.3, 0], turno: 0 }),
     },
   ];
 }

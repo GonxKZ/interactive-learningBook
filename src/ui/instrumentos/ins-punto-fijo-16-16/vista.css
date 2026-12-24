@@ -96,9 +96,10 @@
     color: var(--tinta-secundaria);
   }
 
+  /* El error se escribe con más letras que lo que tenía que dar. */
   .fijo-cuentas {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
     gap: var(--e2);
   }
 
@@ -112,6 +113,11 @@
 
   .fijo-cuentas > p > b {
     text-align: start;
+  }
+
+  /* Con los números que escriba el lector, puede ocupar dos renglones. */
+  .fijo[data-medio='pantalla'][data-escena='libre'] .fijo-cuentas > p {
+    min-block-size: calc(3lh + var(--trazo));
   }
 
   /* En un teléfono pequeño, el dibujo comparte la hoja con el rótulo de su historia y con la tira, y va justo. */

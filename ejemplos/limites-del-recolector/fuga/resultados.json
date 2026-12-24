@@ -1,0 +1,65 @@
+{
+  "id": "limites-del-recolector/fuga",
+  "huella": "cad4f3a8a5d9b755129cdf487f65feca775944bc2fa0e50c3cfe5a8611082046",
+  "huellas": {
+    "manifiesto": "26533804fae844125b10e182f1574075d4e6d4a312fbac4c1110eeabef0747a1",
+    "archivos": [
+      {
+        "nombre": "Escaparate.java",
+        "huella": "4568c08d7843a98319f2955d3bf0423b1d98a2aeab9165aa1773d183ba606997"
+      },
+      {
+        "nombre": "ConTope.java",
+        "huella": "d618155e999cb2f248f6351d48364f18f6cfe15819cb37b5911da72f83394e38"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T15:19:36.560Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "javac": "javac 21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1400,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 32.78
+  },
+  "pasos": [
+    {
+      "id": "fuga",
+      "orden": "javac Escaparate.java && java -Xmx64m Escaparate",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "se acaba la memoria en la visita 6398: Java heap space\n",
+      "errores": ""
+    },
+    {
+      "id": "registro",
+      "orden": "javac Escaparate.java && java -XX:+UseSerialGC -Xmx64m -Xlog:gc:file=r:tags Escaparate > n; grep Pause r | sed -n \"1p;3p;5p;7p;9p;\\$p\"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[gc] GC(0) Pause Young (Allocation Failure) 18M->16M(61M) 39.595ms\n[gc] GC(2) Pause Young (Allocation Failure) 50M->50M(61M) 0.070ms\n[gc] GC(4) Pause Full (Allocation Failure) 61M->61M(61M) 15.916ms\n[gc] GC(6) Pause Full (Allocation Failure) 61M->61M(61M) 27.586ms\n[gc] GC(8) Pause Full (Allocation Failure) 61M->61M(61M) 14.295ms\n[gc] GC(9) Pause Full (Allocation Failure) 61M->1M(61M) 12.461ms\n",
+      "errores": ""
+    },
+    {
+      "id": "quien",
+      "orden": "javac Escaparate.java && java -XX:+UseSerialGC -Xmx64m -Xlog:gc+classhisto=trace:file=r:none Escaparate > n; grep \"after full\" -B 600 -m 1 r | grep -A 5 \"#instances\" | tail -n 6 | sed \"s/GC([0-9]*) //; s/ (java.base.*//\"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": " num     #instances         #bytes  class name (module)\n-------------------------------------------------------\n   1:         18339       51811072  [B\n   2:         13141         315384  java.lang.String\n   3:          6134         196288  java.util.HashMap$Node\n   4:          1504         186072  java.lang.Class\n",
+      "errores": ""
+    },
+    {
+      "id": "tope",
+      "orden": "javac ConTope.java && java -Xmx64m ConTope",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "servidas 100000 páginas, y quedan guardadas 1000\n",
+      "errores": ""
+    }
+  ]
+}

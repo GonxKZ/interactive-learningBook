@@ -1,0 +1,35 @@
+{
+  "id": "algoritmos-de-cadenas/un-byte",
+  "titulo": "Ocho letras en un registro",
+  "archivos": [
+    "palabra.hpp",
+    "marcas.cpp",
+    "medir.cpp",
+    "reloj.hpp"
+  ],
+  "pasos": [
+    {
+      "id": "marcas",
+      "titulo": "Dónde pone las marcas",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 marcas.cpp -o marcas && ./marcas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "marcas 00 00 80 80 80 00 00 00  el primero es el 2"
+        }
+      }
+    },
+    {
+      "id": "medir",
+      "titulo": "De una en una o de ocho en ocho",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 medir.cpp -o medir && ./medir",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "una en una +[01]\\.\\d\\d(.|\\n)*ocho en ocho +0\\.[123]\\d(.|\\n)*memchr +0\\.0\\d"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

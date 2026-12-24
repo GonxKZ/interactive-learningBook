@@ -1,0 +1,29 @@
+{
+  "id": "jerarquia-de-caches/lineas-de-particulas",
+  "huella": "807942efffb94325896c4023d44a4fc8f89a20274724f258036ef98f93e390ac",
+  "huellas": {
+    "manifiesto": "4df29e69a71c5e7f10375ab3e6e6332ee6134accba37c65869b907a3241bbb8c",
+    "archivos": [
+      {
+        "nombre": "lineas.c",
+        "huella": "c74e684e5de330ad173d935b63b7c198576b7776699e349d610a14db95c56435"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T07:12:37.436Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "contar",
+      "orden": "gcc -Wall -Wextra -O1 lineas.c -o lineas && for cual in envejecer_juntas envejecer_aparte mover_juntas mover_aparte; do echo \"$cual: $(valgrind --tool=callgrind --cache-sim=yes --callgrind-out-file=/dev/null --D1=32768,8,64 --toggle-collect=$cual ./lineas $cual 2>&1 | awk '/D1  misses/ { gsub(\",\", \"\", $4); print $4 }') fallos\"; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "envejecer_juntas: 32769 fallos\nenvejecer_aparte: 4097 fallos\nmover_juntas: 32769 fallos\nmover_aparte: 24577 fallos\n",
+      "errores": ""
+    }
+  ]
+}

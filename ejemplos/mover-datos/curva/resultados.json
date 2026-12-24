@@ -1,0 +1,36 @@
+{
+  "id": "mover-datos/curva",
+  "huella": "3587542bae20a9552c61b4bb153cc4861f5e24133420c1abed9430497d32b064",
+  "huellas": {
+    "manifiesto": "3aee2163af63d543e6ba53494e954ea6a70ba7530674a38165ffd52732ecfb8a",
+    "archivos": [
+      {
+        "nombre": "curva.c",
+        "huella": "70c644ccc23d167cb8fc16b4ca35ae6b4f270ba133fe619c30692ce4d938461e"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T15:50:09.088Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 52.12
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 curva.c -o curva && ./curva",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "       4 KiB    21.9 GB/s\n      16 KiB    21.1 GB/s\n      64 KiB    18.6 GB/s\n     256 KiB    16.6 GB/s\n    1024 KiB    14.3 GB/s\n    4096 KiB     8.4 GB/s\n   16384 KiB     5.6 GB/s\n   65536 KiB     5.5 GB/s\n  262144 KiB     5.7 GB/s\n",
+      "errores": ""
+    }
+  ]
+}

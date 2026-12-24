@@ -1,0 +1,40 @@
+{
+  "id": "caminos-y-flujos/paso-a-paso",
+  "titulo": "Cuatro pueblos, línea a línea",
+  "archivos": [
+    "dijkstra.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Desde el primero",
+      "orden": "g++ -std=c++23 -Wall -Wextra dijkstra.cpp -o dijkstra && ./dijkstra",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "0 5 2 9"
+        }
+      }
+    }
+  ],
+  "determinista": true,
+  "ejecucion": {
+    "lenguaje": "cpp",
+    "preparar": "g++ -std=c++23 -g -O0 dijkstra.cpp -o dijkstra",
+    "programa": "./dijkstra",
+    "comentarios": [
+      {
+        "en": "if (!cerrado[u] && (v == -1 || lejos[u] < lejos[v])) v = u;",
+        "texto": "Se busca, de los que están sin cerrar, el que está más cerca."
+      },
+      {
+        "en": "cerrado[v] = true;",
+        "texto": "Su distancia ya no cambia. Cualquier otro camino hasta aquí pasa por uno que está igual de lejos o más."
+      },
+      {
+        "en": "if (KM[v][w] > 0 && lejos[v] + KM[v][w] < lejos[w]) lejos[w] = lejos[v] + KM[v][w];",
+        "texto": "La relajación. Si por `v` se llega antes a `w`, se apunta."
+      }
+    ]
+  }
+}

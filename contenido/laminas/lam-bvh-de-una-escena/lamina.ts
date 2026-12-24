@@ -30,7 +30,7 @@ const lamina: Lamina = {
       nombre: 'La fuente',
       categoria: 'ilustracion',
       queEs: 'La cosa más grande, en el centro. El rayo pasa por ella.',
-      porQue: 'Está dentro de la caja de los bancos aunque no se agrupe con ellos hasta el final.',
+      porQue: 'Queda entre los dos bancos, y por eso el árbol la agrupa con ellos.',
       sinElla: 'El rayo seguiría hasta el banco.',
     },
     {
@@ -304,7 +304,7 @@ const lamina: Lamina = {
       titulo: 'De qué está hecho un nodo',
       pasos: [
         { pieza: 'array', texto: 'Todos los nodos están seguidos, cada uno en su número.' },
-        { pieza: 'nodo', texto: 'El 18 es el grupo de los coches. Ocupa 44 bytes, como los demás.' },
+        { pieza: 'nodo', texto: 'El 18 es la rama de los coches. Ocupa 44 bytes, como los demás.' },
         {
           pieza: 'nodo/caja',
           texto: 'Más de la mitad es la caja. Son dos esquinas, una en (0, 0, 14) y la otra en (19, 1, 18).',

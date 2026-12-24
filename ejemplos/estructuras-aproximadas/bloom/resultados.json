@@ -1,0 +1,77 @@
+{
+  "id": "estructuras-aproximadas/bloom",
+  "huella": "c9810a51b35f8156c7f465e1a2f9d3758643aa465cc8eeeb8d25e3277cf0fd93",
+  "huellas": {
+    "manifiesto": "3c247926a7a263258b06202a9134f234e26000acaacd7a0f03a38271719a5aed",
+    "archivos": [
+      {
+        "nombre": "bloom.py",
+        "huella": "bd4fab1545268d7a62647af620b0d17116dd3a8ab560f9486aecdd2a44b34bc9"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T17:38:16.037Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "treinta-y-dos",
+      "orden": "python3 bloom.py 32",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "123456    [6, 1, 28]\n01000010000000000000000000001000\nfutbol    [22, 1, 12]\n01000010000010000000001000001000\ntequiero  [7, 2, 29]\n01100011000010000000001000001100\n\nfutbol    [22, 1, 12]  [1, 1, 1]  quizá\ngirasol   [18, 13, 8]  [0, 0, 0]  no\nfarola    [27, 12, 29] [0, 1, 1]  no\nfarola50  [2, 7, 12]   [1, 1, 1]  quizá\n",
+      "errores": ""
+    },
+    {
+      "id": "bloques",
+      "orden": "python3 bloom.py bloques",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "123456    [19, 20, 21]\nfutbol    [19, 22, 17]\ntequiero  [27, 26, 25]\n00000000 00000000 01011110 01110000\ngirasol   [19, 16, 21]  no\nfarola    [25, 24, 31]  no\nfarola50  [21, 20, 19]  quizá\n",
+      "errores": ""
+    },
+    {
+      "id": "lineas",
+      "orden": "python3 bloom.py lineas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "en una línea, con diez bits por clave y k = 7\n  35 claves   0,115 %\n  51 claves   0,804 %\n  70 claves   3,364 %\nbits/clave   k  por todo  en una línea  bits de más\n         6   4   5,606 %       5,738 %          1 %\n        10   7   0,819 %       0,953 %          3 %\n        16  11   0,046 %       0,085 %         10 %\n        24  17   0,001 %       0,007 %         24 %\n",
+      "errores": ""
+    },
+    {
+      "id": "cuantos-sitios",
+      "orden": "python3 bloom.py k",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": " k   a uno    medida    fórmula\n 1    10 %   9,463 %   9,516 %\n 2    18 %   3,256 %   3,286 %\n 3    26 %   1,764 %   1,741 %\n 4    33 %   1,188 %   1,181 %\n 5    39 %   0,951 %   0,943 %\n 6    45 %   0,851 %   0,844 %\n 7    50 %   0,813 %   0,819 %\n 8    55 %   0,840 %   0,846 %\n10    63 %   0,984 %   1,019 %\n14    75 %   1,907 %   1,898 %\n",
+      "errores": ""
+    },
+    {
+      "id": "memoria",
+      "orden": "python3 bloom.py memoria",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "bits por clave   k    medida   0,6185^bits\n             4   3  14,697 %  14,634 %\n             6   4   5,671 %   5,598 %\n             8   6   2,164 %   2,141 %\n            10   7   0,813 %   0,819 %\n            12   8   0,302 %   0,313 %\n            16  11   0,057 %   0,046 %\n",
+      "errores": ""
+    },
+    {
+      "id": "pasarse",
+      "orden": "python3 bloom.py pasarse",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "claves metidas   bits a uno    medida\n         50000         30 %   0,019 %\n        100000         50 %   0,813 %\n        200000         75 %  13,684 %\n        400000         94 %  64,556 %\n        800000        100 %  97,472 %\n",
+      "errores": ""
+    },
+    {
+      "id": "borrar",
+      "orden": "python3 bloom.py borrar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "   1 borradas,     6 perdidas\n  10 borradas,    50 perdidas\n 100 borradas,   452 perdidas\n1000 borradas,  4636 perdidas\n",
+      "errores": ""
+    }
+  ]
+}

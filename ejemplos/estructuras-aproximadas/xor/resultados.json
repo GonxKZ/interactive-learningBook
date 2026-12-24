@@ -1,0 +1,37 @@
+{
+  "id": "estructuras-aproximadas/xor",
+  "huella": "17333cd6c83fbf370dc04c596d28ffc80185e33fb797732b135b69d56a420f99",
+  "huellas": {
+    "manifiesto": "dd3c7b524628004c9f269cf41326b4040e5844b32d07e97264f39d52dbe48aaa",
+    "archivos": [
+      {
+        "nombre": "xor.py",
+        "huella": "ce0a86fa96217c4602a2f80e5b32a2fe12668d79f0327b8d57117967e2f7cf19"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T17:39:56.540Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "seis",
+      "orden": "python3 xor.py seis",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "clave     huella  casillas\n123456    4c      (2, 4, 11)\nfutbol    3b      (0, 7, 11)\ntequiero  14      (0, 5, 8)\nsecreto   f4      (2, 4, 9)\nabc123    08      (1, 4, 11)\nhola      0d      (1, 7, 10)\n\nse quitan: hola por la 10, futbol por la 7, tequiero por la 0, abc123 por la 1, 123456 por la 11, secreto por la 4\n\ntabla: 14 44 00 00 f4 00 00 97 00 00 de b8\ntequiero: 14 ^ 00 ^ 00 = 14, y su huella es 14\nfarola: 00 ^ 97 ^ 00 = 97, y su huella es df\n",
+      "errores": ""
+    },
+    {
+      "id": "tasa",
+      "orden": "python3 xor.py tasa",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "intentos: 1\ncasillas: 123030, sin usar: 23402\nclaves que se pierden: 0\ndice quizá de 1496 de 400000 que no están: 0,374 %\n",
+      "errores": ""
+    }
+  ]
+}

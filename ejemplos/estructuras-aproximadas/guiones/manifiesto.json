@@ -1,0 +1,25 @@
+{
+  "id": "estructuras-aproximadas/guiones",
+  "titulo": "Las palabras que no siguen las reglas",
+  "archivos": [
+    "guiones.py"
+  ],
+  "pasos": [
+    {
+      "id": "viajes",
+      "titulo": "La tabla de Bloom, repetida",
+      "orden": "python3 guiones.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "según Bloom"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 1024
+      }
+    }
+  ],
+  "determinista": true
+}

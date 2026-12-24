@@ -1,0 +1,60 @@
+{
+  "id": "estructuras-aproximadas/medir",
+  "huella": "9c3043b02d122dd0a985d3dcef60a723348bbbd14d672afc0429c3a8453aa6ab",
+  "huellas": {
+    "manifiesto": "ab083921ed74623e2ffd471ecd9abd7a6bdb62cf158b088823cb840bab75b039",
+    "archivos": [
+      {
+        "nombre": "filtros.hpp",
+        "huella": "72222dde31ca88759d540a429e7a78598a7420c249a4479812205b41df08718f"
+      },
+      {
+        "nombre": "medir.cpp",
+        "huella": "4cd66ebc9e997cb066878890dd2a5002c35a5d5ceb93527f015dea6f787f6068"
+      },
+      {
+        "nombre": "reloj.hpp",
+        "huella": "5ff735d14c91d47c6f85cea350d4fa2f9ae94205d9abf0f1b17d9dfdc9094896"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-24T19:33:48.460Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 2062,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 46.39
+  },
+  "pasos": [
+    {
+      "id": "pocas",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 -march=x86-64-v3 medir.cpp -o medir && ./medir 12",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "15564 claves de 64 bits\n                          bits           sobre   líneas        ciclos\n                        /clave    falla   cota     no   sí    no   sí\ntabla con las claves     134,7   0,00 %           1,2   1,1    41    21\nBloom, siete sitios       10,0   0,82 %   44 %    2,0   6,9    45    31\nsiete en una línea       10,0   0,99 %   50 %    1,0   1,0    49    28\nlo mismo, sin saltos      10,0   0,99 %   50 %    1,0   1,0    28    28\ncuco, huella de 12 bits   12,6   0,18 %   39 %    2,0   2,0    20    20\nxor de 8 bits              9,9   0,39 %   23 %    3,0   3,0    19    19\nbinary fuse de 8 bits     10,0   0,39 %   25 %    3,0   3,0    23    23\n",
+      "errores": ""
+    },
+    {
+      "id": "muchas",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 -march=x86-64-v3 medir.cpp -o medir && ./medir 22",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "15938355 claves de 64 bits\n                          bits           sobre   líneas        ciclos\n                        /clave    falla   cota     no   sí    no   sí\ntabla con las claves     134,7   0,00 %           1,2   1,1    84    44\nBloom, siete sitios       10,0   0,83 %   45 %    2,0   7,0   102   100\nsiete en una línea       10,0   0,96 %   49 %    1,0   1,0    80    78\nlo mismo, sin saltos      10,0   0,96 %   49 %    1,0   1,0    83    84\ncuco, huella de 12 bits   12,6   0,19 %   40 %    2,0   2,0    66    69\nxor de 8 bits              9,8   0,38 %   22 %    3,0   3,0    61    64\nbinary fuse de 8 bits      9,0   0,39 %   13 %    3,0   3,0    65    64\n",
+      "errores": ""
+    },
+    {
+      "id": "tamanos",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 -march=x86-64-v3 medir.cpp -o medir && ./medir",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                 la tabla             Bloom       en una línea\n   claves      MB   no   sí      MB   no   sí      MB   no   sí\n    15564    0,26   42   21    0,02   48   37    0,02   50   33\n    62259    1,05   52   27    0,08   49   31    0,08   53   28\n   249036    4,19   66   31    0,31   53   32    0,31   57   29\n   996147   16,78   78   38    1,25   66   45    1,25   69   45\n  3984588   67,11   75   40    4,98   97   87    4,98   88  117\n 15938355  268,44   86   41   19,92  116  116   19,92  101  127\n",
+      "errores": ""
+    }
+  ]
+}

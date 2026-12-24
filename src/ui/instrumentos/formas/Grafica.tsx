@@ -34,7 +34,7 @@ export interface PuntoMirado {
   readonly id?: IdPieza;
   readonly x: number;
   readonly y: number;
-  /** Lo que se lee a su lado: «8 núcleos: 4,7». */
+  /** Lo que se lee a su lado: «8 núcleos: 4,7». Hasta unas 25 letras, que es lo que cabe en un teléfono. */
   readonly texto: string;
 }
 

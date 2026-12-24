@@ -1,0 +1,37 @@
+{
+  "id": "reciclar-memoria-compartida/recolector",
+  "huella": "d7a89e425082ce5c446769ceb802664a8b932b097ab6b181d4742b46d11e5c6b",
+  "huellas": {
+    "manifiesto": "4f24cd8c1caf8e05597f0d1e4e0476f53322b3d1b517aa83917031b719908a4c",
+    "archivos": [
+      {
+        "nombre": "Enseguida.java",
+        "huella": "cf5e4fa7a564e8f8faa7f6b8505c09ab758b76baa8ed6933d2a7f5969f9da8ec"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T17:34:25.958Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "javac": "javac 21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 42.05
+  },
+  "pasos": [
+    {
+      "id": "cobrar",
+      "orden": "javac Enseguida.java && java -Xmx64m Enseguida",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "notas que no suman: 0\nveces que ha pasado el recolector: 103\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,92 @@
+{
+  "id": "viaje-de-una-suma/idiomas",
+  "titulo": "El mismo signo más, traducido por cada compilador",
+  "archivos": [
+    "suma.c",
+    "Suma.java",
+    "suma.py",
+    "suma.cl",
+    "suma.cu",
+    "numeros.py"
+  ],
+  "pasos": [
+    {
+      "id": "fichas",
+      "titulo": "La línea, partida en fichas por Clang",
+      "orden": "clang -std=c23 -fsyntax-only -Xclang -dump-tokens suma.c 2>&1 | grep 'suma.c:4:' | sed 's/\\t.*//'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "plusequal '+='"
+        }
+      }
+    },
+    {
+      "id": "jvm",
+      "titulo": "La línea en bytecode de Java",
+      "orden": "javac Suma.java && javap -c Suma | sed -n '/ 10:/,/ 15:/p'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "fadd"
+        }
+      }
+    },
+    {
+      "id": "cpython",
+      "titulo": "La línea en bytecode de CPython, antes y después de usarla",
+      "orden": "python3 suma.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "BINARY_OP_ADD_FLOAT"
+        }
+      }
+    },
+    {
+      "id": "spirv",
+      "titulo": "La línea en SPIR-V",
+      "orden": "clang --target=spirv64 -cl-std=CL3.0 -O2 -c suma.cl -o suma.spv\nclang --target=spirv64 -cl-std=CL3.0 -O2 -S suma.cl -o - | grep -m 1 OpFAdd",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "OpFAdd"
+        }
+      }
+    },
+    {
+      "id": "x86",
+      "titulo": "El bucle en x86-64",
+      "orden": "gcc -std=c23 -O1 -c suma.c\nobjdump -d suma.o | sed -n '/addss/,/jne/p'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "addss"
+        }
+      }
+    },
+    {
+      "id": "tarjeta",
+      "titulo": "La línea en PTX y en SASS",
+      "orden": "nvcc -std=c++20 -arch=sm_89 -ptx suma.cu -o suma.ptx && grep add.f32 suma.ptx\nnvcc -std=c++20 -arch=sm_89 -cubin suma.cu -o suma.cubin\ncuobjdump -sass suma.cubin | grep -m 1 FADD | sed 's@ */[*][^*]*[*]/ *@@g'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "FADD"
+        }
+      }
+    },
+    {
+      "id": "numeros",
+      "titulo": "El número con el que lo escribe cada uno",
+      "orden": "python3 numeros.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^RTX 4070      0x221$"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

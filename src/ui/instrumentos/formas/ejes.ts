@@ -26,9 +26,10 @@ export function saltoRedondo(largo: number, cuantos: number): number {
 /** Los números de un eje, del primero al último. Si multiplica, van de potencia en potencia de `base`. */
 export function numerosDe(eje: Eje, cuantos = 5, base = 10): readonly number[] {
   const { desde, hasta, multiplica = false } = eje;
-  if (multiplica) {
-    const primera = Math.ceil(Math.log(desde) / Math.log(base) - 1e-9);
-    const ultima = Math.floor(Math.log(hasta) / Math.log(base) + 1e-9);
+  const primera = Math.ceil(Math.log(desde) / Math.log(base) - 1e-9);
+  const ultima = Math.floor(Math.log(hasta) / Math.log(base) + 1e-9);
+  // Con una sola potencia no se sabe a qué escala va el eje: entonces lleva los números de uno que suma.
+  if (multiplica && ultima > primera) {
     const cada = Math.max(1, Math.ceil((ultima - primera) / cuantos));
     return Array.from(
       { length: Math.max(0, Math.floor((ultima - primera) / cada) + 1) },

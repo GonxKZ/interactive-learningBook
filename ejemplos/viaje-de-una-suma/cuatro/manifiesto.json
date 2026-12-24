@@ -1,0 +1,15 @@
+{
+  "id": "viaje-de-una-suma/cuatro",
+  "titulo": "La misma suma en cuatro sitios",
+  "archivos": ["suma.c", "Suma.java", "suma.py", "suma.cu"],
+  "pasos": [
+    {
+      "id": "sumar",
+      "titulo": "Sumar la misma lista en C, en Java, en Python y en la GPU",
+      "orden": "gcc -std=c23 -O2 -Wall suma.c -o suma && ./suma\njavac Suma.java && java Suma\npython3 suma.py\nnvcc -std=c++20 -arch=sm_89 suma.cu -o tarjeta && ./tarjeta",
+      "espera": { "clase": "exito", "salida": { "patron": "^la GPU   8391134\\.0" } },
+      "limites": { "segundos": 600, "memoriaMiB": 8192 }
+    }
+  ],
+  "determinista": true
+}

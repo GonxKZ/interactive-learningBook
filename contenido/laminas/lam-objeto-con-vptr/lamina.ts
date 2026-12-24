@@ -115,6 +115,14 @@ const lamina: Lamina = {
       porQue: 'El segundo es el que usa `delete`.',
     },
     {
+      id: 'tabla-nodo',
+      padre: null,
+      nombre: 'La tabla de `Nodo`',
+      categoria: 'abi',
+      queEs: 'Las mismas seis posiciones, con otras direcciones en algunas.',
+      porQue: 'Cada posición significa lo mismo en las dos, y por eso basta con saber cuál es.',
+    },
+    {
       id: 'codigo',
       padre: null,
       nombre: 'El código de la función',
@@ -153,6 +161,12 @@ const lamina: Lamina = {
       desde: 'objeto/base/vptr',
       hacia: 'tabla/valor',
       explicacion: 'No señala al principio de la tabla, sino a la primera función.',
+    },
+    {
+      tipo: 'equivale',
+      desde: 'tabla-nodo',
+      hacia: 'tabla',
+      explicacion: 'Tienen el mismo número de posiciones y en el mismo orden.',
     },
     { tipo: 'apunta', desde: 'tabla/valor', hacia: 'codigo', explicacion: 'Aquí se salta.' },
     {

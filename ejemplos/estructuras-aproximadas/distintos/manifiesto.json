@@ -1,0 +1,55 @@
+{
+  "id": "estructuras-aproximadas/distintos",
+  "titulo": "Cuántos distintos han pasado",
+  "archivos": [
+    "distintos.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "crecer",
+      "titulo": "128 registros mientras llegan",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 distintos.cpp -o distintos && ./distintos crecer",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "otra vez"
+        }
+      },
+      "limites": {
+        "segundos": 120,
+        "memoriaMiB": 1024
+      }
+    },
+    {
+      "id": "muchas",
+      "titulo": "Mil cuentas con cada tamaño",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 distintos.cpp -o distintos && ./distintos muchas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "1,04"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 1024
+      }
+    },
+    {
+      "id": "unir",
+      "titulo": "Dos días, juntos y restados",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 distintos.cpp -o distintos && ./distintos unir",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "restando"
+        }
+      },
+      "limites": {
+        "segundos": 120,
+        "memoriaMiB": 1024
+      }
+    }
+  ],
+  "determinista": true
+}

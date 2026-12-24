@@ -8,7 +8,7 @@ const lamina: Lamina = {
   pregunta: '¿Qué se concluiría de estas medidas según cuál se mire?',
   omite: [
     'Son sesenta medidas de un rato concreto en un ordenador ocupado. En otro rato saldrían otras.',
-    'Las que se salen del dibujo van con su número en el borde. A escala, la mayor estaría unas cien veces más lejos que las demás.',
+    'Las tres que se salen del eje van aparte, con su número delante. A escala, la mayor estaría unas cien veces más lejos que las demás.',
     'No se ve en qué momento se tomó cada una, y eso también importa.',
   ],
   fuentes: [GEORGES('§3.2 y §3.3, pp. 6 y 7')],
@@ -18,9 +18,10 @@ const lamina: Lamina = {
       padre: null,
       nombre: 'Las treinta de A',
       categoria: 'observacion',
-      queEs: 'Un punto por cada vez que se ha medido A, puesto según los ciclos que ha tardado cada llamada.',
+      queEs:
+        'Una ficha por cada vez que se ha medido A, puesta según los ciclos que ha tardado cada llamada. Las que caen en los mismos dos ciclos se apilan.',
       porQue:
-        'Con los puntos a la vista se nota si están juntos, si hacen dos montones o si hay alguno perdido.',
+        'Con las fichas a la vista se nota si están juntas, si hacen dos montones o si hay alguna perdida.',
       sinElla: 'Quedaría un número, y con él no se sabe cuánto se movían los demás.',
       detalle: ['Van de 207,2 a 242,5 ciclos, y más de la mitad caben entre 207 y 216.'],
     },
@@ -30,7 +31,7 @@ const lamina: Lamina = {
       nombre: 'La mediana de A',
       categoria: 'observacion',
       queEs: '214,7 ciclos. Hay quince medidas a cada lado.',
-      porQue: 'Para moverla hay que mover muchos puntos. Uno solo, por lejos que esté, no la cambia.',
+      porQue: 'Para moverla hay que mover muchas fichas. Una sola, por lejos que esté, no la cambia.',
       sinElla: 'Habría que fiarse de la media o de una sola medida.',
     },
     {

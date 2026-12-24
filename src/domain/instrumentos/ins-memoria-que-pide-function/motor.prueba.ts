@@ -199,6 +199,7 @@ describe('lo que toca el lector', () => {
       'Capturar un `std::shared_ptr`',
     );
     expect(motor.describir({ tipo: 'quitar', lugar: 1 }, final)).toBe('Quitar `b`');
+    expect(motor.describir({ tipo: 'quitar', lugar: -1 }, final)).toBe('Quitar una captura que no está');
     expect(motor.describir({ tipo: 'caja', caja: 'prestada' }, final)).toBe(
       'Guardarla en `std::function_ref`',
     );

@@ -135,8 +135,10 @@ function describir(accion: Accion, estado: Estado): string {
     }
     case 'poner':
       return `Capturar un \`${DATOS[accion.captura].tipo}\``;
-    case 'quitar':
-      return `Quitar \`${letraDe(accion.lugar)}\``;
+    case 'quitar': {
+      const letra = letraDe(accion.lugar);
+      return letra === '' ? 'Quitar una captura que no está' : `Quitar \`${letra}\``;
+    }
     case 'caja':
       return `Guardarla en \`${DE_LA_CAJA[accion.caja].nombre}\``;
   }

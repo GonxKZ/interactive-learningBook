@@ -127,15 +127,15 @@ function vista(cual: Caja, { mira, hecho }: Estado): readonly Solido[] {
       [ancho, hay ? BORDE : HUELLA, fondo],
       { grosor: pared(cual, hecho), material, mas: { luz: luz * 0.8, ...mas } },
     ),
-    // El nombre va dentro, en la parte de delante, y asoma por encima del borde.
+    // El nombre va dentro, en la parte de delante, y asoma por encima del borde. El hilo del 2 pasa por su derecha.
     tarjeta(
       `nombre-de-${cual}`,
       cual,
-      [-9.45, fondoDe(cual, hecho), z + fondo / 2 - PARED - 1.35],
+      [-11.5, fondoDe(cual, hecho), z + fondo / 2 - PARED - 1.35],
       {
         renglones: hay ? [nombre] : [],
-        cuerpo: 1.15,
-        ancho: 14.3,
+        cuerpo: 1.1,
+        ancho: 10.9,
         fondo: 1.9,
         grosor: hay ? BORDE : HUELLA,
         material: hay ? 'papel' : 'carton',
@@ -213,12 +213,19 @@ function vector({ mira, leido }: Estado): readonly Solido[] {
 }
 
 const DELANTE = 1.9;
-const PARADAS: Readonly<Record<Parada, V3>> = {
-  bucle: [BUCLE.x, SUELO + GUARDADO, BUCLE.z + DELANTE],
-  'cambio/funcion': [GUARDADOS['cambio/funcion'].x, fondoDe('cambio', 3) + GUARDADO, -5.6 + DELANTE],
-  'filtro/condicion': [GUARDADOS['filtro/condicion'].x, fondoDe('filtro', 3) + GUARDADO, -5.6 + 1.4],
+/** Dónde se para la ficha, y cómo se aparta lo que tiene debajo, que se la lleva puesta. */
+const PARADAS: Readonly<Record<Parada, { readonly en: V3; readonly mas: Mas }>> = {
+  bucle: { en: [BUCLE.x, SUELO + GUARDADO, BUCLE.z + DELANTE], mas: { aparte: [2, 0, 0], turno: 0.6 } },
+  'cambio/funcion': {
+    en: [GUARDADOS['cambio/funcion'].x, fondoDe('cambio', 3) + GUARDADO, -5.6 + DELANTE],
+    mas: { aparte: [0, 1.5, 0], turno: 0.3 },
+  },
+  'filtro/condicion': {
+    en: [GUARDADOS['filtro/condicion'].x, fondoDe('filtro', 3) + GUARDADO, -5.6 + 1.4],
+    mas: { aparte: [0, 5, 0], turno: 0.3 },
+  },
   // Entre las cajas y el número que se ha leído.
-  vector: [xDelNumero(2), 0, V.z - 3.5],
+  vector: { en: [xDelNumero(2), 0, V.z - 3.5], mas: {} },
 };
 
 function quienPide({ mira, ficha }: Estado): readonly Solido[] {
@@ -234,7 +241,7 @@ function quienPide({ mira, ficha }: Estado): readonly Solido[] {
     tarjeta(
       'ficha',
       'bucle',
-      PARADAS[en],
+      PARADAS[en].en,
       {
         renglones: dice === '' ? [] : [dice],
         cuerpo: 1.6,
@@ -243,7 +250,7 @@ function quienPide({ mira, ficha }: Estado): readonly Solido[] {
         grosor: ficha ? 0.5 : HUELLA,
         material: 'oro',
       },
-      { luz: ficha === null ? 0 : 0.6, aparte: [0, 1.5, 0], turno: 0.6 },
+      { luz: ficha === null ? 0 : 0.6, ...PARADAS[en].mas },
     ),
   ];
 }
@@ -253,17 +260,17 @@ const flechas = ({ mira, hecho, apuntado }: Estado): readonly Solido[] => [
     'hacia-v',
     'filtro/debajo',
     [-15.8, fondoDe('filtro', hecho) + GUARDADO, -5.6],
-    [V.x, SUELO + 0.6, V.z - 1],
+    [V.x, SUELO + 0.6, V.z - 1.25],
     { radio: 0.13, arco: 1.2, tendida: hecho >= 1 },
-    { luz: hecho >= 1 ? (mira === 'filtro/debajo' ? 1 : 0.3) : 0, aparte: [0, 4, 0], turno: 0.3 },
+    { luz: hecho >= 1 ? (mira === 'filtro/debajo' ? 1 : 0.3) : 0, aparte: [0, 5, 0], turno: 0.3 },
   ),
   ...flecha(
     'hacia-el-primero',
     'filtro/primero',
-    [-4.3, fondoDe('filtro', hecho) + GUARDADO, -5.4],
-    [xDelNumero(2) + 1, SUELO + 1.8, V.z - 1],
+    [-4.3, fondoDe('filtro', hecho) + GUARDADO, -5.05],
+    [xDelNumero(2) + 1.2, SUELO + 1.8, V.z - 1],
     { radio: 0.13, arco: 1.2, tendida: apuntado },
-    { luz: apuntado ? (mira === 'filtro/primero' ? 1 : 0.3) : 0, aparte: [0, 4, 0], turno: 0.3 },
+    { luz: apuntado ? (mira === 'filtro/primero' ? 1 : 0.3) : 0, aparte: [0, 5, 0], turno: 0.3 },
   ),
 ];
 

@@ -1,6 +1,6 @@
 {
   "id": "estructuras-aproximadas/medir",
-  "huella": "d4470ff00a3b2cdd9b12e382e0ea4b101c57d06b00cd120fbb6173857af4d4c8",
+  "huella": "9c3043b02d122dd0a985d3dcef60a723348bbbd14d672afc0429c3a8453aa6ab",
   "huellas": {
     "manifiesto": "ab083921ed74623e2ffd471ecd9abd7a6bdb62cf158b088823cb840bab75b039",
     "archivos": [
@@ -14,11 +14,11 @@
       },
       {
         "nombre": "reloj.hpp",
-        "huella": "194f8d624205dfb835a3a7e794bb2f9aca38a08e8a1e1957655a346bd636808b"
+        "huella": "5ff735d14c91d47c6f85cea350d4fa2f9ae94205d9abf0f1b17d9dfdc9094896"
       }
     ]
   },
-  "ejecutado": "2026-12-23T17:38:48.815Z",
+  "ejecutado": "2026-12-24T19:33:48.460Z",
   "herramientas": {
     "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
@@ -26,10 +26,10 @@
   },
   "estado": {
     "perfil": "low-power",
-    "megahercios": 2475,
+    "megahercios": 2062,
     "megaherciosPermitidos": 4001,
     "turbo": true,
-    "carga": 51.02
+    "carga": 46.39
   },
   "pasos": [
     {
@@ -37,7 +37,7 @@
       "orden": "g++ -std=c++23 -Wall -Wextra -O2 -march=x86-64-v3 medir.cpp -o medir && ./medir 12",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "15564 claves de 64 bits\n                          bits           sobre   líneas        ciclos\n                        /clave    falla   cota     no   sí    no   sí\ntabla con las claves     134,7   0,00 %           1,2   1,1    27    14\nBloom, siete sitios       10,0   0,82 %   44 %    2,0   6,9    27    20\nsiete en una línea       10,0   0,99 %   50 %    1,0   1,0    29    19\nlo mismo, sin saltos      10,0   0,99 %   50 %    1,0   1,0    19    19\ncuco, huella de 12 bits   12,6   0,18 %   39 %    2,0   2,0    13    15\nxor de 8 bits              9,9   0,39 %   23 %    3,0   3,0    13    13\nbinary fuse de 8 bits     10,0   0,39 %   25 %    3,0   3,0    16    16\n",
+      "salida": "15564 claves de 64 bits\n                          bits           sobre   líneas        ciclos\n                        /clave    falla   cota     no   sí    no   sí\ntabla con las claves     134,7   0,00 %           1,2   1,1    41    21\nBloom, siete sitios       10,0   0,82 %   44 %    2,0   6,9    45    31\nsiete en una línea       10,0   0,99 %   50 %    1,0   1,0    49    28\nlo mismo, sin saltos      10,0   0,99 %   50 %    1,0   1,0    28    28\ncuco, huella de 12 bits   12,6   0,18 %   39 %    2,0   2,0    20    20\nxor de 8 bits              9,9   0,39 %   23 %    3,0   3,0    19    19\nbinary fuse de 8 bits     10,0   0,39 %   25 %    3,0   3,0    23    23\n",
       "errores": ""
     },
     {
@@ -45,7 +45,7 @@
       "orden": "g++ -std=c++23 -Wall -Wextra -O2 -march=x86-64-v3 medir.cpp -o medir && ./medir 22",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "15938355 claves de 64 bits\n                          bits           sobre   líneas        ciclos\n                        /clave    falla   cota     no   sí    no   sí\ntabla con las claves     134,7   0,00 %           1,2   1,1    62    31\nBloom, siete sitios       10,0   0,83 %   45 %    2,0   7,0    71    93\nsiete en una línea       10,0   0,96 %   49 %    1,0   1,0    53    71\nlo mismo, sin saltos      10,0   0,96 %   49 %    1,0   1,0    69    72\ncuco, huella de 12 bits   12,6   0,19 %   40 %    2,0   2,0    57    56\nxor de 8 bits              9,8   0,38 %   22 %    3,0   3,0    54    51\nbinary fuse de 8 bits      9,0   0,39 %   13 %    3,0   3,0    62    64\n",
+      "salida": "15938355 claves de 64 bits\n                          bits           sobre   líneas        ciclos\n                        /clave    falla   cota     no   sí    no   sí\ntabla con las claves     134,7   0,00 %           1,2   1,1    84    44\nBloom, siete sitios       10,0   0,83 %   45 %    2,0   7,0   102   100\nsiete en una línea       10,0   0,96 %   49 %    1,0   1,0    80    78\nlo mismo, sin saltos      10,0   0,96 %   49 %    1,0   1,0    83    84\ncuco, huella de 12 bits   12,6   0,19 %   40 %    2,0   2,0    66    69\nxor de 8 bits              9,8   0,38 %   22 %    3,0   3,0    61    64\nbinary fuse de 8 bits      9,0   0,39 %   13 %    3,0   3,0    65    64\n",
       "errores": ""
     },
     {
@@ -53,7 +53,7 @@
       "orden": "g++ -std=c++23 -Wall -Wextra -O2 -march=x86-64-v3 medir.cpp -o medir && ./medir",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "                 la tabla             Bloom       en una línea\n   claves      MB   no   sí      MB   no   sí      MB   no   sí\n    15564    0,26   26   14    0,02   25   21    0,02   27   20\n    62259    1,05   28   16    0,08   31   22    0,08   31   21\n   249036    4,19   37   20    0,31   30   22    0,31   33   21\n   996147   16,78   51   27    1,25   39   29    1,25   42   31\n  3984588   67,11   50   26    4,98   56   61    4,98   50   53\n 15938355  268,44   50   26   19,92   79   81   19,92   56   67\n",
+      "salida": "                 la tabla             Bloom       en una línea\n   claves      MB   no   sí      MB   no   sí      MB   no   sí\n    15564    0,26   42   21    0,02   48   37    0,02   50   33\n    62259    1,05   52   27    0,08   49   31    0,08   53   28\n   249036    4,19   66   31    0,31   53   32    0,31   57   29\n   996147   16,78   78   38    1,25   66   45    1,25   69   45\n  3984588   67,11   75   40    4,98   97   87    4,98   88  117\n 15938355  268,44   86   41   19,92  116  116   19,92  101  127\n",
       "errores": ""
     }
   ]

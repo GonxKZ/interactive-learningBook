@@ -13,7 +13,7 @@ A quien le toque esa una tendrá que pensar otra, y ahí se acaba el problema. P
 
 Hay tratos parecidos para otras preguntas, como cuántas veces ha salido algo o cuántas cosas distintas han pasado. En todos se puede calcular antes cuánto se van a equivocar, y eso es lo que permite usarlos. Por el camino saldrán también dos estructuras que contestan siempre bien y ocupan poco.
 
-Los tiempos son de un portátil en modo de ahorro, a 1,4 GHz y con otros programas en marcha. A esa velocidad la memoria cuesta menos ciclos que en una máquina que vaya deprisa.
+Los tiempos son de un portátil en modo de ahorro, a 1,4 GHz y con otros programas en marcha. A esa velocidad la memoria cuesta menos ciclos que en una máquina que vaya deprisa. Cada vez que se miden salen algo distintos, y aquí solo se comenta lo que ha salido siempre.
 
 ## Cuando basta con un «quizá»
 
@@ -146,7 +146,9 @@ Hay otra manera de no guardar las claves. De cada una se saca una **huella**, un
 
 Lo que faltaba era una tabla que se pudiera llenar casi del todo y en la que se mirasen pocos sitios. En <C id="tablas-hash" /> salió una así, la del <T id="hashing-cuco">hashing cuco</T>. Cada clave tiene dos casillas posibles, y si no queda sitio en ninguna echa a la que está, que se va a su otra casilla. Aquí en cada casilla caben varias huellas, y se le llama cubo.
 
-Con huellas aparece un problema. Para mandar a la expulsada a su otro cubo hay que saber cuál es, y eso se calculaba con la clave, que ya no está. Bin Fan, David Andersen, Michael Kaminsky y Mitzenmacher lo resolvieron en 2014 con un o exclusivo <F id="fan-2014-cuckoo-filter" en="§3.1, p. 4" />. El segundo cubo es `primero ^ hash(huella)`. Y como hacer dos veces el mismo o exclusivo deja todo como estaba, el primero es también `segundo ^ hash(huella)`. Desde cualquiera de los dos se llega al otro sin saber de quién es:
+Con huellas aparece un problema. Para mandar a la expulsada a su otro cubo hay que saber cuál es, y eso se calculaba con la clave, que ya no está. Bin Fan, David Andersen, Michael Kaminsky y Mitzenmacher lo resolvieron en 2014 con un o exclusivo <F id="fan-2014-cuckoo-filter" en="§3.1, p. 4" />. El segundo cubo es `primero ^ hash(huella)`. Y como hacer dos veces el mismo o exclusivo deja todo como estaba, el primero es también `segundo ^ hash(huella)`. Desde cualquiera de los dos se llega al otro sin saber de quién es.
+
+Para que el o exclusivo no se salga de la tabla, el número de cubos tiene que ser una potencia de dos, y según cuántas claves haya puede quedarse sin usar la mitad del sitio. Graf y Lemire lo cambian por `cubos - primero - hash(huella)`, sumando `cubos` si sale menos que cero. También sirve para volver, y vale con cualquier número de cubos <F id="graf-lemire-2020-xor-filters" en="§4.1, p. 9" />. Aquí va el de siempre:
 
 <Codigo ejemplo="estructuras-aproximadas/cuco" archivo="cuco.py" region="filtro" />
 
@@ -157,6 +159,12 @@ Eso es un <Define id="filtro-de-cuco">filtro de cuco</Define>. De cuántas huell
 <Salida ejemplo="estructuras-aproximadas/cuco" paso="llenar" />
 
 Con una por cubo se atasca a la mitad. Con cuatro llega al 95 % largo, que es lo que se suele usar <F id="fan-2014-cuckoo-filter" en="§5.1, pp. 7-8" />.
+
+Cuando `mete` contesta `False` ya es tarde. La clave nueva se ha quedado dentro, y la huella que anda suelta es de otra que llevaba ahí desde antes:
+
+<Salida ejemplo="estructuras-aproximadas/cuco" paso="lleno" />
+
+A esa le dirá que no a partir de ahora, y el «no» deja de ser seguro. Quien lo use tiene que guardar aparte la huella que sobra, o parar antes de llegar ahí.
 
 Para borrar se busca la huella en los dos cubos y se quita una:
 
@@ -240,7 +248,9 @@ Piensa en un filtro como en una tira de bits, sin preguntar cómo está hecho. C
 
 <Ecuacion id="ec-bits-por-clave" />
 
-El argumento no habla de hashes ni de tablas, y vale para cualquier filtro que se invente. Para fallar el 1 % de las veces son 6,64 bits, y con Bloom, 9,6, un 44 % más. El xor gasta un 23 % más que la cota y el binary fuse, un 13 % <F id="graf-lemire-2022-binary-fuse" en="p. 1" />.
+El argumento no habla de hashes ni de tablas, y vale para cualquier filtro que se invente. Solo da por hecho que las claves posibles son muchísimas más que las guardadas, como ocurre con las contraseñas <F id="broder-mitzenmacher-2005-bloom" en="p. 6" />. Si no lo son, se puede acertar siempre y gastar menos, y de eso trata lo que viene después.
+
+Para fallar el 1 % de las veces son 6,64 bits, y con Bloom, 9,6, un 44 % más. El xor gasta un 23 % más que la cota y el binary fuse, un 13 % <F id="graf-lemire-2022-binary-fuse" en="p. 1" />.
 
 La cota se puede alcanzar si el conjunto no cambia. Con un <T id="hashing-perfecto">hashing perfecto</T>, que da a cada clave una casilla para ella sola, basta con guardar ahí su huella <F id="broder-mitzenmacher-2005-bloom" en="p. 7" />. Lo que hay que contar entonces es lo que ocupa la función, que tiene que estar en algún sitio.
 
@@ -425,7 +435,7 @@ Las pistas van según los unos, y por eso con muchos unos ocupan algo más. A ca
 
 <Salida ejemplo="estructuras-aproximadas/rango" paso="medir" />
 
-El vector crece 32 768 veces y el rango tarda solo entre tres y cinco veces más. Las cuentas que se hacen son las mismas. Lo que tarda más es traer los apuntes y los bits, que con los vectores grandes ya no están en la caché.
+El vector crece 32 768 veces y el rango no llega a tardar cinco veces más. Las cuentas que se hacen son las mismas. Lo que tarda más es traer los apuntes y los bits, que con los vectores grandes ya no están en la caché.
 
 Con estas dos operaciones, Guy Jacobson enseñó en 1989 a guardar un árbol sin punteros, con dos bits por nodo y poco más, y a bajar por él igual de bien <F id="jacobson-1989-succinct-ref" en="resumen y §§2-3, pp. 549-551" />. Una estructura que ocupa casi el mínimo y a la que se le puede preguntar sin descomprimirla se llama <Define id="estructura-sucinta">estructura sucinta</Define>. El índice FM de <C id="indices-de-texto" /> es una, y el rango de sus letras se cuenta igual que aquí.
 
@@ -449,23 +459,23 @@ Volvemos a los dieciséis millones de contraseñas. Para medir, cada una es un n
 
 La columna de las líneas lo explica. Ninguno de los dos cabe en la caché de tercer nivel, que son 16 MB, y entonces lo que cuenta es cuántas veces hay que ir a la memoria. La tabla lee poco más de una línea y el filtro clásico dos, o siete si la clave está. Las siete se piden casi a la vez y no cuestan siete veces más, pero cuestan.
 
-El que mete todo en una línea se pone a la altura de la tabla cuando la clave no está. El de cuco y el xor leen dos y tres líneas y van igual o mejor, porque no tienen ningún salto que adivinar. Con quince mil claves, cuando todo cabe en la caché, los saltos son casi lo único que se nota:
+El que mete todo en una línea se pone a la altura de la tabla cuando la clave no está. El de cuco lee dos líneas y el xor tres, y aun así andan cerca, porque no tienen ningún salto que adivinar. Con quince mil claves, cuando todo cabe en la caché, los saltos son casi lo único que se nota:
 
 <Salida ejemplo="estructuras-aproximadas/medir" paso="pocas" />
 
-Al clásico y al de una línea, si la clave no está, el procesador no puede adivinarles en qué vuelta van a parar. Mirar los siete siempre es más trabajo y sale un tercio más barato. Con dieciséis millones ya no compensa, y el que se para antes vuelve a ganar.
+Al clásico y al de una línea, si la clave no está, el procesador no puede adivinarles en qué vuelta van a parar. Mirar los siete siempre es más trabajo y sale bastante más barato. Con dieciséis millones ya no está claro. Ahí casi todo el tiempo se va en ir a la memoria, y unas veces gana uno y otras el otro.
 
 <Salida ejemplo="estructuras-aproximadas/medir" paso="tamanos" />
 
-Si la clave está, gana la tabla en todos los tamaños. Si no está andan parecidos, y el filtro le saca unos pocos ciclos con un cuarto de millón de claves y con un millón, que es cuando él cabe en una caché en la que ella ya no cabe.
+Si la clave está, gana la tabla con pocas claves y con muchas, y en medio andan parecidos. Si no está, casi empatan. Con un cuarto de millón de claves y con un millón, el filtro cabe en una caché en la que la tabla ya no cabe, y ahí le puede sacar unos ciclos.
 
-Entonces, ¿para qué quiere nadie un filtro? Para lo del principio, para que quepa. 20 MB se pueden meter en un programa que se descarga la gente, y 268 ya cuesta más. Y para ponerlo delante de algo mucho más lento que la memoria. Un viaje al disco o a otra máquina son cientos de miles de ciclos, o millones, y al lado de eso da igual que el filtro tarde ochenta o cien.
+Entonces, ¿para qué quiere nadie un filtro? Para lo del principio, para que quepa. 20 MB se pueden meter en un programa que se descarga la gente, y 268 ya cuesta más. Y para ponerlo delante de algo mucho más lento que la memoria. Un viaje al disco o a otra máquina son cientos de miles de ciclos, o millones, y al lado de eso cien ciclos más o menos no se notan.
 
 ## Qué poner
 
 <Desarrolla tema="elegir-una-estructura-aproximada" />
 
-Lo primero es saber si la exacta cabe. Si cabe, no hay nada que pensar, porque es más sencilla, no falla y no tarda más. Si no cabe, hay que mirar qué se pregunta y qué pasa cuando la respuesta está mal.
+Lo primero es saber si la exacta cabe. Si cabe, no hay nada que pensar, porque es más sencilla y no falla. Si no cabe, hay que mirar qué se pregunta y qué pasa cuando la respuesta está mal.
 
 <Comparativa titulo="Qué contesta cada una y en qué se equivoca">
 
@@ -530,7 +540,7 @@ Hay que partir por la mitad diez veces para llegar a una de cada mil, casi justa
 
 1. Con Bloom, 1,44 × 9,97 son 14,35 bits por dirección, y con 50 millones, 90 MB. Con el binary fuse, 1,125 × 9,97 son 11,2 bits, 70 MB.
 2. Diez bits, que fallan una vez de cada 1024. Con nueve fallaría una de cada 512. Con diez son 11,25 bits por dirección.
-3. Al binary fuse no se le puede añadir nada, así que habría que mandar los 70 MB cada hora. Con uno de cuco se mandan solo las que cambian. Con huellas de 13 bits falla como mucho 8 de cada 8192, y ocupa unos 13,7 bits por dirección, 86 MB. Otra manera es dejar el binary fuse quieto durante un mes y llevar aparte, en una tabla corriente, lo que ha cambiado desde entonces.
+3. Al binary fuse no se le puede añadir nada, así que habría que mandar los 70 MB cada hora. Con uno de cuco se mandan solo las que cambian. Con huellas de 13 bits falla como mucho 8 de cada 8192. Con el o exclusivo harían falta $2^{24}$ cubos de cuatro, que se quedan llenos a tres cuartos, y son 109 MB. Con la cuenta que vale para cualquier tamaño se llenan al 95 % y son 86 MB. Otra manera es dejar el binary fuse quieto durante un mes y llevar aparte, en una tabla corriente, lo que ha cambiado desde entonces.
 
 El fallo habitual es calcular el mejor filtro y no mirar cuánto se mueve la lista.
 

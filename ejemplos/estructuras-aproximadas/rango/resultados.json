@@ -1,6 +1,6 @@
 {
   "id": "estructuras-aproximadas/rango",
-  "huella": "20b1d24f85193648248f093bd150c0b6c5b3b225bb336040725c1d3d8920dbb9",
+  "huella": "e8515282a2d1a3d4d26952fb981d66c8bdb43b7b3f4915cf7675228562822271",
   "huellas": {
     "manifiesto": "adf51aa7842b806a573f8dd03d418d925a7fb9b56e4ae1686d32e8e19f378b7a",
     "archivos": [
@@ -18,11 +18,11 @@
       },
       {
         "nombre": "reloj.hpp",
-        "huella": "194f8d624205dfb835a3a7e794bb2f9aca38a08e8a1e1957655a346bd636808b"
+        "huella": "5ff735d14c91d47c6f85cea350d4fa2f9ae94205d9abf0f1b17d9dfdc9094896"
       }
     ]
   },
-  "ejecutado": "2026-12-23T17:34:32.467Z",
+  "ejecutado": "2026-12-24T19:04:27.877Z",
   "herramientas": {
     "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
@@ -33,7 +33,7 @@
     "megahercios": 1397,
     "megaherciosPermitidos": 4001,
     "turbo": true,
-    "carga": 42.05
+    "carga": 45.55
   },
   "pasos": [
     {
@@ -49,7 +49,7 @@
       "orden": "g++ -std=c++23 -Wall -Wextra -O2 -march=x86-64-v3 medir.cpp -o medir && ./medir",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "                     ciclos\n       bits   contando desde 0   rango   selección\n      32768                312      18          53\n     262144               2088      17          55\n    2097152              16927      19          63\n   16777216             130081      36          96\n  134217728            1207097      59         180\n 1073741824            9021365      62         244\n",
+      "salida": "                     ciclos\n       bits   contando desde 0   rango   selección\n      32768               1033      30          90\n     262144               7259      32          94\n    2097152              54957      32         106\n   16777216             497064      53         170\n  134217728            3768972      86         297\n 1073741824           29537320     109         463\n",
       "errores": ""
     }
   ]

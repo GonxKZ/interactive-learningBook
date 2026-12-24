@@ -9,15 +9,17 @@ inline double nanosegundos() {
     return std::chrono::duration<double, std::nano>(ahora).count();
 }
 
-// Lo que dura un ciclo, con una cadena de sumas a una por ciclo. El
-// procesador cambia de velocidad, y hay que mirarlo cada vez.
+// Lo que dura un ciclo, con una cadena de sumas a una por ciclo. Van de
+// veinte en veinte para que no se note el salto del bucle, que con el otro
+// hilo del núcleo trabajando le quita el sitio a la suma. El procesador cambia
+// de velocidad, y hay que mirarlo cada vez.
 inline double un_ciclo() {
     double menor = 1e18;
     for (int vez = 0; vez < 10; ++vez) {
         const double antes = nanosegundos();
         std::uint64_t x = 0;
-        for (int i = 0; i < 2000; ++i)
-            asm volatile("add $1, %0" : "+r"(x));
+        for (int i = 0; i < 100; ++i)
+            asm volatile(".rept 20\n\tadd $1, %0\n\t.endr" : "+r"(x) : : "cc");
         menor = std::min(menor, (nanosegundos() - antes) / 2000);
     }
     return menor;

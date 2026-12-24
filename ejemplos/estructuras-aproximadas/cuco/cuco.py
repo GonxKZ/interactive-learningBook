@@ -50,7 +50,7 @@ class Cuco:
             if len(self.cubos[cubo]) < self.caben:
                 self.cubos[cubo].append(huella)
                 return True
-        return False  # está lleno, y una huella se ha quedado fuera
+        return False  # la nueva está dentro, y otra se ha quedado fuera
     # endregion
 
     # region: quita
@@ -75,6 +75,17 @@ def llenar():
         while filtro.mete(f"dentro {metidas}"):
             metidas += 1
         print(f"{caben:>16}   {100 * metidas / 65536:>21.0f} %")
+
+
+def lleno():
+    filtro, metidas = Cuco(4096, 4, 12), 0
+    while filtro.mete(f"dentro {metidas}"):
+        metidas += 1
+    print(f"{metidas} claves dentro, y con la siguiente mete da False")
+    ultima = "quizá" if filtro.quiza(f"dentro {metidas}") else "no"
+    print(f"si se pregunta por ella, {ultima}")
+    faltan = sum(not filtro.quiza(f"dentro {i}") for i in range(metidas))
+    print(f"de las {metidas} de antes, contesta que no a {faltan}")
 
 
 def tasa():
@@ -117,5 +128,5 @@ def repetida():
         print(f"{vez:>2} {'cabe' if filtro.mete('futbol') else 'no cabe'}")
 
 
-{"llenar": llenar, "tasa": tasa, "quitar": quitar,
+{"llenar": llenar, "lleno": lleno, "tasa": tasa, "quitar": quitar,
  "repetida": repetida}[sys.argv[1]]()

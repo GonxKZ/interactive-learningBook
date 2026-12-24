@@ -1,16 +1,16 @@
 {
   "id": "estructuras-aproximadas/cuco",
-  "huella": "9a91c4188454e5645c031faec84c11898ac0bd843200e7fcf840f1ff49f391b2",
+  "huella": "76174a0670870c4c338a5476584ea65de62618658ac9533475756b07a38acfee",
   "huellas": {
-    "manifiesto": "54a7663b1713174ea65a94a82633ec751315e41c75c2363eff42f6cc4ac903de",
+    "manifiesto": "e4c09fbd7e410d4f352934044e62b9e18827ee6dad3e6e72d6db12779b08b28c",
     "archivos": [
       {
         "nombre": "cuco.py",
-        "huella": "781f9692381570ebbf1d127ce38b0207231d4cf8ec8b835ec76a870e05dbe775"
+        "huella": "0b35d87037e4ade5202266ee1a4b18b71a84deb1502e41ca5f8c89489484e1d8"
       }
     ]
   },
-  "ejecutado": "2026-12-23T17:39:34.289Z",
+  "ejecutado": "2026-12-24T19:37:12.181Z",
   "herramientas": {
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
     "linux": "Linux 7.0.0-48-generic",
@@ -23,6 +23,14 @@
       "codigoDeSalida": 0,
       "senal": null,
       "salida": "huellas por cubo   ocupado al primer fallo\n               1                      51 %\n               2                      88 %\n               4                      96 %\n               8                      99 %\n",
+      "errores": ""
+    },
+    {
+      "id": "lleno",
+      "orden": "python3 cuco.py lleno",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "15857 claves dentro, y con la siguiente mete da False\nsi se pregunta por ella, quizá\nde las 15857 de antes, contesta que no a 1\n",
       "errores": ""
     },
     {

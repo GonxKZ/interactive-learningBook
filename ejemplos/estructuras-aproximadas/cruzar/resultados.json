@@ -1,6 +1,6 @@
 {
   "id": "estructuras-aproximadas/cruzar",
-  "huella": "2588c2d611b55a81ea8509421a5b3333152282f28550b851c8346c5fc0121858",
+  "huella": "77909f0751ac7e52db922b9d5e590671be3e3f96d9e9232192017229531ff9c1",
   "huellas": {
     "manifiesto": "d4c7037a3397646c871452755b565b02d8225c42b2e7eb0cb148fd5dd9d9653f",
     "archivos": [
@@ -10,11 +10,11 @@
       },
       {
         "nombre": "reloj.hpp",
-        "huella": "194f8d624205dfb835a3a7e794bb2f9aca38a08e8a1e1957655a346bd636808b"
+        "huella": "5ff735d14c91d47c6f85cea350d4fa2f9ae94205d9abf0f1b17d9dfdc9094896"
       }
     ]
   },
-  "ejecutado": "2026-12-23T17:34:57.286Z",
+  "ejecutado": "2026-12-24T19:03:52.719Z",
   "herramientas": {
     "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
@@ -25,7 +25,7 @@
     "megahercios": 1397,
     "megaherciosPermitidos": 4001,
     "turbo": true,
-    "carga": 49.07
+    "carga": 49.79
   },
   "pasos": [
     {
@@ -33,7 +33,7 @@
       "orden": "g++ -std=c++23 -Wall -Wextra -O2 -march=x86-64-v3 cruzar.cpp -o cruzar && ./cruzar",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "uno de cada     números   comunes   ciclos: listas   trozos\n          2     8391563   4196781             3,30     0,02\n          8     2097375    261592             4,35     0,07\n         15     1117720     74705             4,32     0,14\n         17      986650     58388             4,48     4,25\n        100      168118      1654             4,72     4,81\n       1000       16769        20             4,69     4,66\n",
+      "salida": "uno de cada     números   comunes   ciclos: listas   trozos\n          2     8391563   4196781             6,57     0,03\n          8     2097375    261592             7,99     0,13\n         15     1117720     74705             8,08     0,24\n         17      986650     58388             8,03     7,88\n        100      168118      1654             7,24     8,29\n       1000       16769        20             7,35     7,91\n",
       "errores": ""
     }
   ]

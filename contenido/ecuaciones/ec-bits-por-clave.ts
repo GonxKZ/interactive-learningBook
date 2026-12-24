@@ -52,7 +52,7 @@ const ecuacion: Ecuacion = {
     ],
   },
   limites:
-    'Vale para conjuntos grandes. El filtro de cuco no cabe en esta forma, porque gasta tres bits fijos por clave además de los del logaritmo.',
+    'La cota supone que las claves posibles son muchísimas más que las guardadas, y los demás valores, que el conjunto es grande. El filtro de cuco no cabe en esta forma, porque gasta tres bits fijos por clave además de los del logaritmo.',
   cita: { recurso: 'graf-lemire-2022-binary-fuse', lugar: 'figura 1, p. 6' },
 };
 

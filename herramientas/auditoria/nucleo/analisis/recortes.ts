@@ -93,8 +93,8 @@ export function recortes(instantanea: Instantanea): readonly Defecto[] {
   );
   const cortados = [
     ...textos.flatMap((trozo) =>
-      trozo.recortes.flatMap(({ elemento, caja }) => {
-        const exceso = sobresale(trozo.tinta, caja);
+      trozo.recortes.flatMap(({ elemento, caja, llega = trozo.tinta }) => {
+        const exceso = sobresale(llega, caja);
         return lados(exceso, TOLERANCIA) === null ? [] : [{ trozo, exceso, de: elemento, zona: caja }];
       }),
     ),

@@ -767,7 +767,17 @@ export function medir(opciones: OpcionesDeMedida): Instantanea {
         contenedor: contenedor === null ? null : registrar(contenedor),
         recortes: fijos
           .filter((r) => !r.elipsis)
-          .map((r) => ({ elemento: registrar(r.elemento), caja: r.caja })),
+          .map((r) => {
+            // La cadena va de fuera adentro: detrás de él está lo que tiene dentro.
+            const llega = cadena
+              .slice(cadena.indexOf(r) + 1)
+              .reduce<Caja | null>(
+                (queda, otro) =>
+                  queda !== null && otro.desplazable ? interseccion(queda, otro.caja) : queda,
+                tinta,
+              );
+            return { elemento: registrar(r.elemento), caja: r.caja, ...(llega !== null && { llega }) };
+          }),
         deshabilitado,
         fijo,
         enCapaSuperior: capa,

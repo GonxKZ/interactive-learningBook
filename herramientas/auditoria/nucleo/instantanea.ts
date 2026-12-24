@@ -62,8 +62,11 @@ export interface TrozoDeTexto {
   readonly control: number | null;
   /** Antepasado más cercano con fondo o borde visible: el recuadro que el lector ve como su caja. */
   readonly contenedor: number | null;
-  /** Antepasados que recortan lo que se sale de ellos, con la zona que dejan ver. */
-  readonly recortes: readonly { readonly elemento: number; readonly caja: Caja }[];
+  /**
+   * Antepasados que recortan lo que se sale de ellos, con la zona que dejan ver. Si dentro de uno hay algo que se
+   * desliza y ya esconde parte del texto, a él solo le llega el resto: `llega`.
+   */
+  readonly recortes: readonly { readonly elemento: number; readonly caja: Caja; readonly llega?: Caja }[];
   /** Pertenece a un control deshabilitado: WCAG lo exime del contraste. */
   readonly deshabilitado: boolean;
   /**

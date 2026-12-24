@@ -1,0 +1,49 @@
+{
+  "id": "sin-cerrojos/aforo",
+  "huella": "3e9b9ec3ec278c0737397f4b703750d6d38dccbf8bc0b14b19b54192168b0201",
+  "huellas": {
+    "manifiesto": "1e088f321f6243a8a4b23550541d011212524a5be75cef93bf337bfc89ed15a5",
+    "archivos": [
+      {
+        "nombre": "aforo.py",
+        "huella": "a172ef9cad6dac53a13cd7ecc0e1507ee4a35408aa872798d39c6c55da8c2d62"
+      },
+      {
+        "nombre": "puertas.cpp",
+        "huella": "0e148b74d5f739662f369f73b91f3def51743b367c0858912245fcb3e9af47a7"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T16:44:02.217Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 45.14
+  },
+  "pasos": [
+    {
+      "id": "puertas",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra puertas.cpp -o puertas && ./puertas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "mil veces menos de cero en 523989426 lecturas\nla menor, -194155\n",
+      "errores": ""
+    },
+    {
+      "id": "ordenes",
+      "orden": "python3 -B aforo.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "lee A, lee B, entra una por A, sale una por B  lee  0, hubo 0\nlee A, entra una por A, lee B, sale una por B  lee  0, hubo 0 1\nlee A, entra una por A, sale una por B, lee B  lee -1, hubo 0 1 0  <- nunca\nentra una por A, lee A, lee B, sale una por B  lee  1, hubo 1\nentra una por A, lee A, sale una por B, lee B  lee  0, hubo 1 0\nentra una por A, sale una por B, lee A, lee B  lee  0, hubo 0\n",
+      "errores": ""
+    }
+  ]
+}

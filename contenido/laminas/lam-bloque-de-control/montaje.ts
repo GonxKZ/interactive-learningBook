@@ -50,13 +50,15 @@ interface Trozo {
   readonly pieza: string;
   readonly bytes: number;
   readonly renglones: readonly string[];
-  /** El del primer renglón. El segundo dice qué es, y va siempre igual. */
+  /** Con un cuerpo mayor que `LETRA`, el primer renglón es un número y el segundo dice de qué. */
   readonly cuerpo?: number;
   readonly luz?: number;
   readonly material?: Solido['material'];
 }
 
-const LETRA = 0.9;
+const LETRA = 1.15;
+/** El nombre de un número tiene que caber en cuatro bytes. */
+const NOMBRE = 0.9;
 
 /**
  * Lo que se mueve al separar la lámina. Cada puntero se lleva sus hilos, y el bloque queda libre: sube un poco, y la
@@ -73,13 +75,19 @@ function seguidas(trozos: readonly Trozo[], [x, y, z]: V3, mas: Mas = {}): reado
     const antes = trozos.slice(0, i).reduce((suma, uno) => suma + uno.bytes, 0);
     const centro = x + (antes + bytes / 2 - total / 2) * BYTE;
     // Un número grande con su nombre debajo se reparte de otra manera que dos palabras seguidas.
-    const paso = cuerpo > LETRA ? 1.7 : 1.3;
+    const esNumero = cuerpo > LETRA;
+    const paso = esNumero ? 1.7 : 1.45;
     return caja(id, pieza, [centro, y, z], [bytes * BYTE - 0.12, ALTO, FONDO], material, {
       luz,
       impresos: renglones.map((texto, renglon) =>
-        letra(texto, renglon === 0 ? cuerpo : LETRA, [0, (renglon - (renglones.length - 1) / 2) * paso], {
-          letra: 'interfaz',
-        }),
+        letra(
+          texto,
+          renglon > 0 && esNumero ? NOMBRE : cuerpo,
+          [0, (renglon - (renglones.length - 1) / 2) * paso],
+          {
+            letra: 'interfaz',
+          },
+        ),
       ),
       ...mas,
     });
@@ -111,7 +119,7 @@ function puntero(id: string, pieza: string, nombre: string, en: V3, estado: Esta
     pieza: pieza === 'puntero' ? `puntero/${cual}` : pieza,
     bytes: 8,
     renglones: [`al ${cual}`],
-    cuerpo: 1.1,
+    cuerpo: 1.28,
     luz,
   });
   return [
@@ -120,7 +128,7 @@ function puntero(id: string, pieza: string, nombre: string, en: V3, estado: Esta
       `${id}/nombre`,
       pieza,
       [en[0], en[1], en[2] + (detras ? -1 : 1) * (FONDO / 2 + 0.95)],
-      { renglones: [nombre], cuerpo: 1.15, ancho: 16 * BYTE - 0.12, fondo: 1.7, grosor: ALTO },
+      { renglones: [nombre], cuerpo: 1.35, ancho: 16 * BYTE - 0.12, fondo: 1.9, grosor: ALTO },
       mas,
     ),
   ];
@@ -218,7 +226,7 @@ function conMakeShared(estado: Estado): readonly Solido[] {
       id === 'weak' ? 'junto/observadores' : `puntero/${cual}`,
       encimaDe(punteros, `${id}/${cual}`, 0, id === 'weak' ? -1 : 1),
       a,
-      { arco: id === 'weak' ? 0.7 : 1.6 },
+      { arco: id === 'weak' ? 0.7 : cual === 'objeto' ? 1.1 : 1.6 },
       { ...(id === 'weak' ? MIRON : DUENO), luz: Math.max(0.15, hayLuz(estado, id)) },
     );
     // La punta es del puntero entero, y así al mirarlo se ve también adónde llega.
@@ -269,7 +277,7 @@ function conNew(estado: Estado): readonly Solido[] {
       { id: 'aparte/tabla', bytes: 8, renglones: ['cómo se', 'destruye'], material: 'cobre' as const },
       { id: 'aparte/duenos', bytes: 4, renglones: ['1', 'dueño'], cuerpo: 1.8 },
       { id: 'aparte/observadores', bytes: 4, renglones: ['1', 'mira'], cuerpo: 1.8 },
-      { id: 'aparte/direccion', bytes: 8, renglones: ['qué hay', 'que liberar'] },
+      { id: 'aparte/direccion', bytes: 8, renglones: ['qué', 'liberar'] },
     ].map((uno) => ({ ...uno, pieza: 'aparte/bloque', luz: hayLuz(estado, 'aparte/bloque') })),
     enBloque,
     SUBE,
@@ -304,7 +312,7 @@ function conNew(estado: Estado): readonly Solido[] {
       ? [
           ...bloque,
           ...suPuntero,
-          ...baja('shared-new/objeto/flecha', 'objeto', 0.1, [
+          ...baja('shared-new/objeto/flecha', 'objeto', -1.2, [
             izquierda + 0.5,
             SUELO + 1.9,
             enObjeto[2] - 1.5,

@@ -29,7 +29,9 @@ interface Tarjeta {
 
 interface Bandeja {
   readonly id: string;
-  readonly titulo: string;
+  /** Lo que lleva escrito delante, por renglones, y a qué tamaño. Con menos no se lee en la página. */
+  readonly titulo: readonly string[];
+  readonly cuerpo: number;
   /** El centro, y lo alta que está. */
   readonly en: readonly [x: number, alto: number, z: number];
   readonly columnas: number;
@@ -46,7 +48,8 @@ const SUELO = 0.6;
 const BANDEJAS: readonly Bandeja[] = [
   {
     id: 'los-dos',
-    titulo: 'Con los dos compiladores',
+    titulo: ['Con los dos compiladores'],
+    cuerpo: 1.5,
     en: [-16.7, 4.6, -5.5],
     columnas: 3,
     filas: 2,
@@ -61,7 +64,8 @@ const BANDEJAS: readonly Bandeja[] = [
   },
   {
     id: 'uno',
-    titulo: 'Solo con Clang',
+    titulo: ['Solo', 'Clang'],
+    cuerpo: 1.6,
     en: [0, 3, -5.5],
     columnas: 1,
     filas: 2,
@@ -69,7 +73,8 @@ const BANDEJAS: readonly Bandeja[] = [
   },
   {
     id: 'ninguno',
-    titulo: 'Con ninguno de los dos',
+    titulo: ['Con ninguno de los dos'],
+    cuerpo: 1.5,
     en: [16.7, 1.4, -5.5],
     columnas: 3,
     filas: 2,
@@ -83,7 +88,8 @@ const BANDEJAS: readonly Bandeja[] = [
   },
   {
     id: 'biblioteca',
-    titulo: 'En la biblioteca que hay',
+    titulo: ['Biblioteca que hay'],
+    cuerpo: 1.3,
     en: [-20.4, 4.6, 3.4],
     columnas: 2,
     filas: 1,
@@ -94,7 +100,8 @@ const BANDEJAS: readonly Bandeja[] = [
   },
   {
     id: 'falta',
-    titulo: 'En una biblioteca que vendrá',
+    titulo: ['Biblioteca que vendrá'],
+    cuerpo: 1.3,
     en: [12.7, 1.4, 3.4],
     columnas: 4,
     filas: 1,
@@ -212,7 +219,7 @@ function solidoDe({ tarjeta: { id, renglones, esCodigo }, en, torcida }: Puesta,
 }
 
 /** Una bandeja: el taco de cartón que la levanta, con su nombre delante, y un borde bajo por los otros tres lados. */
-function bandeja({ id, titulo, en: [x, alto, z], columnas, filas }: Bandeja): readonly Solido[] {
+function bandeja({ id, titulo, cuerpo, en: [x, alto, z], columnas, filas }: Bandeja): readonly Solido[] {
   const [ancho, fondo] = [anchoDe(columnas), fondoDe(filas)];
   const comun = {
     pieza: id,
@@ -235,7 +242,11 @@ function bandeja({ id, titulo, en: [x, alto, z], columnas, filas }: Bandeja): re
       en: [x, SUELO, z],
       mide: [ancho, alto, fondo],
       tono: alto / 10 - 0.2,
-      impresos: [{ texto: titulo, en: [0, fondo / 2 - ROTULO / 2 - 0.1], cuerpo: 1.05 }],
+      impresos: titulo.map((texto, i) => ({
+        texto,
+        en: [0, fondo / 2 - ROTULO / 2 - 0.1 - (titulo.length - 1 - i) * 1.25 * cuerpo] as const,
+        cuerpo,
+      })),
     },
     lado('izquierda', -ancho / 2 + BORDE.grueso / 2, 0, [BORDE.grueso, BORDE.alto, fondo]),
     lado('derecha', ancho / 2 - BORDE.grueso / 2, 0, [BORDE.grueso, BORDE.alto, fondo]),

@@ -228,7 +228,7 @@ function laParticula({ nombres, libre, sumados, mira }: Estado): readonly Solido
         [derecha + 1.3, 0.3, (zDe(de) + zDe(a) - FILA) / 2],
         [1.8, nivel - 0.3 + (sumado(i) === 1 ? 0.45 : 0.1), ((a - de) / 8) * FILA - 0.12],
         i < 2 ? 'cobre' : 'papel',
-        { impresos: [letra(String(bytes), 1.02, [0, i === 0 ? 0.55 : 0])], luz: sumado(i) },
+        { impresos: [letra(String(bytes), 1.02, [0, i === 0 ? 0.78 : 0])], luz: sumado(i) },
       ),
     ),
   ];

@@ -1,0 +1,12 @@
+---
+/** Las escenas de la precisión reducida, cada una como sale en el capítulo. */
+import { mesaDeLaPrecision } from '#dominio/instrumentos/ins-precision-reducida/instrumento.ts';
+import Mesa from '../../laboratorio/Mesa.astro';
+---
+
+<section aria-labelledby="muestra-ins-precision-reducida">
+  <h2 id="muestra-ins-precision-reducida">Una lista guardada en pocos bits</h2>
+  {mesaDeLaPrecision.escenarios.map(({ id }) => (
+    <Mesa mesa={mesaDeLaPrecision.ficha.id} escena={id} />
+  ))}
+</section>

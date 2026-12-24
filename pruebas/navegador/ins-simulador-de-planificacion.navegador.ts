@@ -2,10 +2,10 @@
  * El simulador de planificación en Chrome: el papel que se desenrolla con el tiempo, los trozos que dicen por qué
  * fueron de uno y no de otro, y que nada se salga ni se pise en ningún momento de ninguna escena.
  */
-import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import type { Locator, Page } from '@playwright/test';
 import { mesaDePlanificacion } from '../../src/domain/instrumentos/ins-simulador-de-planificacion/instrumento.ts';
+import { fallosDeAccesibilidad } from '../laboratorio/accesibilidad.ts';
 import { servirMuestra } from '../laboratorio/sitio.ts';
 import type { Sitio } from '../laboratorio/sitio.ts';
 
@@ -183,10 +183,6 @@ test('sin fallos de accesibilidad, en los dos temas', async ({ page }) => {
     await page.emulateMedia({ colorScheme: tema, reducedMotion: 'reduce' });
     const banco = await abrir(page, 'hambre');
     await dar(banco, 5);
-    const { violations } = await new AxeBuilder({ page })
-      .include('.pla')
-      .disableRules(['page-has-heading-one'])
-      .analyze();
-    expect(violations).toEqual([]);
+    expect(await fallosDeAccesibilidad(page)).toEqual([]);
   }
 });

@@ -6,7 +6,8 @@
     "cola.h",
     "cerrojo.h",
     "reloj.h",
-    "competir.cpp"
+    "competir.cpp",
+    "con-trabajo.cpp"
   ],
   "pasos": [
     {
@@ -17,6 +18,21 @@
         "clase": "exito",
         "salida": {
           "patron": "\\n +8 +[1-9]\\d* +[1-9]\\d* +[1-9]\\d* +[1-9]"
+        }
+      },
+      "limites": {
+        "segundos": 500,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "con-trabajo",
+      "titulo": "Tres colas, con algo que hacer entre una operación y la siguiente",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra con-trabajo.cpp -o con-trabajo && ./con-trabajo",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "\\n +8 +[1-9]\\d* +[1-9]\\d* +[1-9]\\d* +[1-9]\\d* +[1-9]\\d* +[1-9]\\d*\\n"
         }
       },
       "limites": {

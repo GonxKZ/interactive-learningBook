@@ -9,23 +9,23 @@ int main() {
     std::println("       ------- pila -------    ------- cola -------");
     std::println("hilos  sin cerrojo  con uno    sin cerrojo  con uno");
     for (int hilos : {1, 2, 4, 8}) {
-        std::vector<Nodo> nodos(hilos * parejas);
-        Pila pila;
-        PilaConCerrojo pila_con;
-        Cola cola;
-        ColaConCerrojo<256> cola_con;
+        std::vector<Nodo> suyos(hilos * parejas);
+        alignas(64) Pila pila;
+        alignas(64) PilaConCerrojo pila_con;
+        alignas(64) Cola cola;
+        alignas(64) ColaConCerrojo<nodos> cola_con;
         // region: maneras
         // Cien veces: meter algo y sacar lo que haya.
         auto en_pila = [&](int h) {
             for (int k = 0; k < parejas; ++k) {
                 Nodo* sale;
-                pila.mete(&nodos[h * parejas + k]);
+                pila.mete(&suyos[h * parejas + k]);
                 pila.saca(sale);
             }
         };
         auto en_pila_con = [&](int h) {
             for (int k = 0; k < parejas; ++k) {
-                pila_con.mete(&nodos[h * parejas + k]);
+                pila_con.mete(&suyos[h * parejas + k]);
                 pila_con.saca();
             }
         };

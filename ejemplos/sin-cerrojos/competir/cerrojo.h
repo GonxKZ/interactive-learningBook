@@ -2,8 +2,10 @@
 #include <array>
 #include <atomic>
 #include <cstddef>
+#include <cstdint>
 #include <mutex>
 #include <optional>
+#include <utility>
 #include <x86intrin.h>
 #include "pilas.h"
 
@@ -61,6 +63,42 @@ public:
         std::scoped_lock l(cerrojo);
         if (metidos == sacados) return std::nullopt;
         return datos[sacados++ % sitios];
+    }
+};
+// endregion
+
+// region: cola-de-nodos
+// Los nodos de la cola de Michael y Scott, con su nodo de relleno y su
+// lista de libres. El cerrojo hace innecesarios los CAS y los contadores.
+template <std::uint32_t nodos>
+class ColaDeNodosConCerrojo {
+    Cerrojo cerrojo;
+    std::uint32_t primero = 1, ultimo = 1, libres = 0;
+    std::array<std::uint32_t, nodos + 1> sig{};
+    std::array<long, nodos + 1> valor{};
+
+public:
+    ColaDeNodosConCerrojo() {
+        for (std::uint32_t n = 2; n <= nodos; ++n)
+            sig[n] = std::exchange(libres, n);
+    }
+    bool mete(long v) {
+        std::scoped_lock l(cerrojo);
+        std::uint32_t n = libres;
+        if (n == 0) return false;
+        libres = std::exchange(sig[n], 0);
+        valor[n] = v;
+        sig[ultimo] = n;
+        ultimo = n;
+        return true;
+    }
+    std::optional<long> saca() {
+        std::scoped_lock l(cerrojo);
+        std::uint32_t s = sig[primero];
+        if (s == 0) return std::nullopt;
+        sig[primero] = std::exchange(libres, primero);
+        primero = s;
+        return valor[s];
     }
 };
 // endregion

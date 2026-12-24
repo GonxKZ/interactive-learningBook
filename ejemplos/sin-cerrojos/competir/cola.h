@@ -33,11 +33,18 @@ class Cola {
             l = libres.load();
         return nodo(l);
     }
+    // Este nodo ya es solo de este hilo, pero otro puede llevar un rato
+    // parado en `enlaza`, mirándolo, porque era el último. Si lee el
+    // enlace nuevo, con `release` ve también que el final ha cambiado.
+    void pon(std::uint32_t n, std::uint32_t siguiente) {
+        sig[n].store(tras(sig[n].load(), siguiente),
+                     std::memory_order_release);
+    }
     void devuelve(std::uint32_t n) {
         Enlace l;
         do {
             l = libres.load();
-            sig[n].store(tras(sig[n].load(), nodo(l)));
+            pon(n, nodo(l));
         } while (!cambia(libres, l, n));
     }
 
@@ -60,8 +67,9 @@ class Cola {
     std::uint32_t prepara(long v) {
         std::uint32_t n = pide();
         if (n == 0) return 0;
-        valor[n].store(v);
-        sig[n].store(tras(sig[n].load(), 0));
+        // Lo verá quien vea el nodo enganchado, por el CAS de `enlaza`.
+        valor[n].store(v, std::memory_order_relaxed);
+        pon(n, 0);
         return n;
     }
 

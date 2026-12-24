@@ -1,8 +1,8 @@
 {
   "id": "sin-cerrojos/competir",
-  "huella": "5b36f06ee20d7abc65b98c2b6c2a7f06981d9276be1f1aa870c40c313e7dd982",
+  "huella": "b089f8fde440cb54c74741ddcbeef0ce66c04c235ad082407dc4e1d4f53c0214",
   "huellas": {
-    "manifiesto": "fab5a1e3d9a39c436e0f049672d2f594efefef4ae112d4ce94363faa1b86eab0",
+    "manifiesto": "a2a93d98ef4c60a9c7ef4445a8ed32212bf5cf5540cfca53798eff0f4ad0abb4",
     "archivos": [
       {
         "nombre": "pilas.h",
@@ -10,23 +10,27 @@
       },
       {
         "nombre": "cola.h",
-        "huella": "c3cd73a60aca67c80bd1c73cf2b110d8e179a21862dad00bcdfdfca5b4f5cd75"
+        "huella": "67304076e647013df8a754793504860870711cda7c86b1d5304df8d0aecdd34d"
       },
       {
         "nombre": "cerrojo.h",
-        "huella": "5b4fddc26192e9a8e915e79ae5a95c782e281ea0d88e5ea508911d2f9c96898d"
+        "huella": "7aa28531274d60251ebb9e509b228c64dd84d2fecbd4ee00ba1434f21d0238e6"
       },
       {
         "nombre": "reloj.h",
-        "huella": "ed2ed579340707354bf51f9b567183cc6808e89700616a1f040ce15d7859bafd"
+        "huella": "9f7c686eea1ecb2c6218d95f3da69aa2d1855a439a18da0e47f4e102d79f2f68"
       },
       {
         "nombre": "competir.cpp",
-        "huella": "050cf77498eb8c5e5d5b65f54e670fa650bd9ec63ce6e6e4498de61a2203abc3"
+        "huella": "c2506ba90325ebc119b65c386c08ee1cc21b816a3e7bb17533ae000c931206ff"
+      },
+      {
+        "nombre": "con-trabajo.cpp",
+        "huella": "478666e4eb09a5a5f15eea94262c4c36e64e1a61a2c2b7249e9b29044fbbfa36"
       }
     ]
   },
-  "ejecutado": "2026-12-23T16:37:22.647Z",
+  "ejecutado": "2026-12-24T19:03:23.970Z",
   "herramientas": {
     "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
@@ -34,10 +38,10 @@
   },
   "estado": {
     "perfil": "low-power",
-    "megahercios": 1398,
+    "megahercios": 1399,
     "megaherciosPermitidos": 4001,
     "turbo": true,
-    "carga": 52.7
+    "carga": 42.85
   },
   "pasos": [
     {
@@ -45,7 +49,15 @@
       "orden": "g++ -std=c++23 -O2 -Wall -Wextra competir.cpp -o competir && ./competir",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "       ------- pila -------    ------- cola -------\nhilos  sin cerrojo  con uno    sin cerrojo  con uno\n    1           12       11             40       11\n    2           53       64            344       69\n    4          157      203            524      219\n    8          274      355            753      385\n",
+      "salida": "       ------- pila -------    ------- cola -------\nhilos  sin cerrojo  con uno    sin cerrojo  con uno\n    1           22       19             48       19\n    2          124      135            461      136\n    4          320      387            866      404\n    8          479      649           1410      717\n",
+      "errores": ""
+    },
+    {
+      "id": "con-trabajo",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra con-trabajo.cpp -o con-trabajo && ./con-trabajo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "           nada en medio            600 sumas en medio\nhilos    sin   nodos   array       sin   nodos   array\n    1     36       9       6        56      27      26\n    2    476     125     133       179      85      21\n    4    907     482     417       475     738     161\n    8   1400     874     711      1139    1309     649\n\nveces seguidas que lo coge el mismo, con cuatro hilos\n                 3.9                       1.1\n",
       "errores": ""
     }
   ]

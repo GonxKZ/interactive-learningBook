@@ -93,7 +93,8 @@ function examinarTarea(estado: Estado): PiezaViva {
       ...base,
       nombre: 'La pregunta',
       valor: 'ninguna todavía',
-      explicacion: 'Toca dos sitios de la regla para preguntar por lo que hay entre ellos.',
+      explicacion:
+        'Arrastra los tiradores de la regla, o toca dos sitios, para preguntar por lo que hay entre ellos.',
     };
   }
   const { tarea, buena } = ultimo;

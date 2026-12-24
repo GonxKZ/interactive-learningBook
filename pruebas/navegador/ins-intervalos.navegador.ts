@@ -16,9 +16,9 @@ test.afterAll(async () => {
 });
 test.use({ contextOptions: { reducedMotion: 'reduce' }, viewport: { width: 560, height: 900 } });
 
-async function abrir(pagina: Page): Promise<Locator> {
+async function abrir(pagina: Page, escena = 'libre'): Promise<Locator> {
   await pagina.goto(sitio?.url ?? '');
-  const suya = pagina.locator('estratos-banco[data-escena="libre"]');
+  const suya = pagina.locator(`estratos-banco[data-escena="${escena}"]`);
   await suya.scrollIntoViewIfNeeded();
   await expect(suya).toHaveAttribute('data-viva', '', { timeout: 30_000 });
   return suya;
@@ -46,6 +46,29 @@ test('al arrastrar de un sitio a otro se pregunta por lo que hay en medio', asyn
   await expect(banco.locator('.nota')).toHaveCount(0);
 });
 
+test('la pinza está puesta desde el principio, y al tirar de una punta la otra no se mueve', async ({
+  page,
+}) => {
+  const banco = await abrir(page);
+  await expect(regla(banco).locator('[data-marca="espera"]')).toHaveCount(7);
+  await page.mouse.move(...(await encimaDe(banco, 12)));
+  await page.mouse.down();
+  await page.mouse.move(...(await encimaDe(banco, 15)), { steps: 3 });
+  await page.mouse.up();
+  await expect(pregunta(banco)).toContainText('del 6.º al 15.º, 64');
+});
+
+test('con uno ya marcado, al arrastrar cuenta el sitio en el que baja el dedo', async ({ page }) => {
+  const banco = await abrir(page);
+  await page.mouse.click(...(await encimaDe(banco, 9)));
+  await expect(pregunta(banco)).toContainText('desde el 9.º');
+  await page.mouse.move(...(await encimaDe(banco, 3)));
+  await page.mouse.down();
+  await page.mouse.move(...(await encimaDe(banco, 13)), { steps: 4 });
+  await page.mouse.up();
+  await expect(pregunta(banco)).toContainText('del 3.º al 13.º, 57');
+});
+
 test('con dos toques se pregunta igual, y con uno se puede cambiar el número', async ({ page }) => {
   const banco = await abrir(page);
   await page.mouse.click(...(await encimaDe(banco, 9)));
@@ -57,10 +80,16 @@ test('con dos toques se pregunta igual, y con uno se puede cambiar el número', 
 
 test('con el teclado, las flechas y dos veces Intro', async ({ page }) => {
   const banco = await abrir(page);
+  const cursor = regla(banco).locator('[data-cursor]');
   await regla(banco).focus();
-  for (const tecla of ['Home', 'ArrowRight', 'ArrowRight', 'Enter', 'End', 'ArrowLeft', 'Enter']) {
-    await page.keyboard.press(tecla);
-  }
+  await expect(cursor).toHaveText('1');
+  for (const tecla of ['Home', 'ArrowRight', 'ArrowRight']) await page.keyboard.press(tecla);
+  await expect(cursor).toHaveText('3');
+  for (const tecla of ['Enter', 'End', 'ArrowLeft']) await page.keyboard.press(tecla);
+  // Antes de preguntar ya se ve hasta dónde llega.
+  await expect(cursor).toHaveText('15');
+  await expect(regla(banco).locator('[data-marca="dentro"]')).toHaveCount(13);
+  await page.keyboard.press('Enter');
   await expect(pregunta(banco)).toContainText('del 3.º al 15.º, 73');
   await expect(regla(banco)).toHaveAttribute('aria-valuetext', 'El 15.º');
   expect(await fallosDeAccesibilidad(page, 'estratos-banco[data-escena="libre"]')).toEqual([]);

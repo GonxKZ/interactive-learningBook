@@ -2,8 +2,14 @@
  * La regla de los sitios y, debajo, cada estructura con sus casillas puestas encima de los números que resumen. Los
  * totales y la tabla dispersa tienen tramos que se pisan, y ahí cada casilla va donde se guarda.
  */
+import { useState } from 'react';
 import type { CSSProperties } from 'react';
-import type { Casilla, Estructura, Operacion } from '#dominio/instrumentos/ins-intervalos/estructuras.ts';
+import type {
+  Casilla,
+  Estructura,
+  Operacion,
+  Tramo,
+} from '#dominio/instrumentos/ins-intervalos/estructuras.ts';
 import { casillasDe, CUANTOS, filasDe, valorDe } from '#dominio/instrumentos/ins-intervalos/estructuras.ts';
 import { mesaDeIntervalos } from '#dominio/instrumentos/ins-intervalos/instrumento.ts';
 import type { Accion } from '#dominio/instrumentos/ins-intervalos/motor.ts';
@@ -12,6 +18,7 @@ import { examinar, idDe, resumenDe, toquesDe } from '#dominio/instrumentos/ins-i
 import { NOMBRES } from '#dominio/instrumentos/ins-intervalos/texto.ts';
 import { registrarVista } from '../../laboratorio/vista.ts';
 import type { PropsDeVista } from '../../laboratorio/vista.ts';
+import { pinzaDe } from './pinza.ts';
 import { Regla } from './regla.tsx';
 
 type Props = PropsDeVista<typeof mesaDeIntervalos>;
@@ -66,6 +73,8 @@ function Una({ estado, pieza, estructura }: Props & { readonly estructura: Estru
 function Vista(props: Props) {
   const { estado, pieza, medio, actuar } = props;
   const { operacion, numeros, estructuras } = estado;
+  const [elegido, elegir] = useState<Tramo | null>(null);
+  const pinza = pinzaDe(estado, elegido);
   const mayor = Math.max(
     ...estructuras.flatMap(casillasDe).map((casilla) => valorDe(operacion, numeros, casilla)),
   );
@@ -82,7 +91,7 @@ function Vista(props: Props) {
         <b>{tarea?.nombre}</b> <span data-valor>{tarea?.valor}</span>
       </p>
       <div className="tramos__hoja banco__desliza">
-        <Regla estado={estado} actuar={medio === 'papel' ? null : actuar} />
+        <Regla estado={estado} pinza={pinza} elegir={elegir} actuar={medio === 'papel' ? null : actuar} />
         {estructuras.map((estructura) => (
           <Una key={estructura} {...props} estructura={estructura} />
         ))}

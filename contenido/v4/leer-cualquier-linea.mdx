@@ -646,7 +646,7 @@ template for (constexpr auto e : std::define_static_array(std::meta::enumerators
     return std::meta::identifier_of(e);
 ```
 
-Hay tres cosas que no se han visto en las otras líneas, `template for`, `^^E` y `[:e:]`. ¿Qué crees que hace cada una, y qué devuelve esto para el valor `verde`? GCC 15.2 y Clang 21 no lo compilan, así que esta vez no hay salida que mirar.
+Hay tres cosas que no se han visto en las otras líneas, `template for`, `^^E` y `[:e:]`. ¿Qué crees que hace cada una, y qué devuelve esto para el valor `verde`? GCC 15.2 y Clang 21 todavía no lo compilan.
 
 <Pista>
 
@@ -658,7 +658,7 @@ Dos de los signos nuevos son el camino de ida y el de vuelta entre el programa y
 
 `^^E` da un valor que representa a la enumeración, y con él se le pueden hacer preguntas. `enumerators_of` da una lista con una ficha por enumerador, y cada `e` es una. `[:e:]` hace el camino contrario, de la ficha a lo que representa, y por eso se puede comparar con `value`.
 
-`template for` repite el cuerpo una vez por cada enumerador al compilar. Si `E` tiene tres, queda como si alguien hubiera escrito tres `if` seguidos. Con `verde` devuelve el texto `"verde"`, el que está en el código, que hasta ahora se perdía al compilar (<C id="reflexion" />).
+`template for` repite el cuerpo una vez por cada enumerador al compilar. Si `E` tiene tres, queda como si alguien hubiera escrito tres `if` seguidos. Con `verde` devuelve el texto `"verde"`, el que está en el código, que hasta ahora se perdía al compilar. GCC 16.0.1, con `-freflection`, ya compila estas líneas y da eso (<C id="reflexion" />).
 
 </Solucion>
 

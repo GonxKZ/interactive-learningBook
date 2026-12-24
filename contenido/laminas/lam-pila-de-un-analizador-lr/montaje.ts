@@ -96,8 +96,8 @@ export const REPOSO: Estado = { hechos: 11 };
 const PASOS: Readonly<Record<string, readonly Estado[]>> = {
   'paso-a-paso': [
     { hechos: 0, mira: 'fondo' },
-    { hechos: 4, mira: 'reduce' },
-    { hechos: 8, mira: 'desplaza' },
+    { hechos: 3, mira: 'reduce' },
+    { hechos: 5, mira: 'desplaza' },
     { hechos: 8, mira: 'casilla' },
     { hechos: 11, mira: 'mango' },
     { hechos: 12, mira: 'nodo' },
@@ -115,6 +115,8 @@ const PASOS: Readonly<Record<string, readonly Estado[]>> = {
 };
 export const estadoDelPaso = pasosDe(PASOS) satisfies EstadoDelPaso<Estado>;
 
+/** Cartón claro: lo que ordena o ya está hecho, para distinguirlo del papel de las fichas. */
+const CLARO = 0.35;
 const SUELO = 0.4;
 const COLUMNA = 2.35;
 const FILA = 1.72;
@@ -139,10 +141,10 @@ function tabla(marcha: Marcha, mira: Mira | undefined): readonly Solido[] {
       cabeza ? 'tabla' : c > FICHAS.length ? 'tabla/ir' : 'tabla/accion',
       en(f, c),
       [COLUMNA - 0.1, cabeza ? 0.5 : luz === 1 ? 0.7 : texto === '.' ? 0.2 : 0.4, FILA - 0.1],
-      cabeza ? 'cobre' : 'papel',
+      cabeza ? 'carton' : 'papel',
       {
         luz,
-        tono: !cabeza && f % 2 === 0 ? -0.08 : 0,
+        tono: cabeza ? CLARO : f % 2 === 0 ? -0.08 : 0,
         aparte: [f > 0 && c === 0 ? -0.7 : c > FICHAS.length ? 0.5 : 0, 1.2, f === 0 ? -0.7 : 0],
         turno: 0,
         impresos: texto === '.' ? [] : [letra(texto, cabeza ? 1.4 : 1.25)],
@@ -215,8 +217,8 @@ function pila(marcha: Marcha, mira: Mira | undefined): readonly Solido[] {
         i === 0 ? 'pila/fondo' : 'pila/estado',
         [x, SUELO, z + 0.9],
         [PELDANO - 0.15, alto, 1.4],
-        'cobre',
-        { ...mas, luz: luzEstado ? 1 : 0, impresos: [letra(String(estado), 1.3)] },
+        'carton',
+        { ...mas, tono: CLARO, luz: luzEstado ? 1 : 0, impresos: [letra(String(estado), 1.3)] },
       ),
     ];
   });
@@ -236,8 +238,13 @@ function pila(marcha: Marcha, mira: Mira | undefined): readonly Solido[] {
         ),
       ]
     : [];
+  // Si toca desplazar, el sitio en el que va a caer la ficha.
+  const hueco = [PILA_X + suyos.length * PELDANO, SUELO, PILA_Z + 0.1] as const;
   return [
     caja('mesa-de-la-pila', 'pila', [DERECHA_X, 0, PILA_Z + 1.55], [DERECHA_ANCHO, SUELO, 7.3], 'carton'),
+    ...(accion(marcha).startsWith('d')
+      ? [caja('hueco', 'desplazar', hueco, [PELDANO - 0.15, 0.06, 3], 'papel', { tono: -0.3, turno: 0.4 })]
+      : []),
     ...peldanos,
     ...barra,
   ];
@@ -259,7 +266,7 @@ function entrada(marcha: Marcha, mira: Mira | undefined): readonly Solido[] {
       {
         ...mas,
         tono: leida ? -0.3 : 0,
-        luz: i === marcha.leidas && mira === 'casilla' ? 1 : 0,
+        luz: i === marcha.leidas && mira === 'casilla' ? 0.5 : 0,
         impresos: [letra(ficha, 1.5)],
       },
     );
@@ -284,10 +291,10 @@ function entrada(marcha: Marcha, mira: Mira | undefined): readonly Solido[] {
         ancho: PELDANO - 0.15,
         fondo: 1.3,
         grosor: 0.45,
-        material: 'cobre',
+        material: 'carton',
         letra: 'interfaz',
       },
-      { ...mas, luz: mira === 'casilla' ? 1 : 0 },
+      { ...mas, tono: CLARO, luz: mira === 'casilla' ? 0.5 : 0 },
     ),
   ];
 }
@@ -398,10 +405,10 @@ function arbol({ nodos }: Marcha, mira: Mira | undefined): readonly Solido[] {
   const mas: Mas = { aparte: [0, 1.4, 0], turno: 1 };
   const alto = (id: string): number => (hecho(id) ? 0.8 : 0.1);
   const suyos = [...NODOS].map(([id, en]) =>
-    caja(id, piezaDe(id), en, [1.9, alto(id), 1.4], id.startsWith('ficha') ? 'papel' : 'cobre', {
+    caja(id, piezaDe(id), en, [1.9, alto(id), 1.4], id.startsWith('ficha') ? 'papel' : 'carton', {
       ...mas,
       luz: mira === 'nodo' && id === nodos.at(-1) ? 1 : 0,
-      tono: hecho(id) ? 0 : -0.25,
+      tono: (id.startsWith('ficha') ? 0 : CLARO) - (hecho(id) ? 0 : 0.25),
       impresos: [letra(ROTULOS[id] ?? '', 1.35)],
     }),
   );

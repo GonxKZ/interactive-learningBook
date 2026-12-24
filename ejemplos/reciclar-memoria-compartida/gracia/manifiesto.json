@@ -1,0 +1,41 @@
+{
+  "id": "reciclar-memoria-compartida/gracia",
+  "titulo": "A quién hay que esperar",
+  "archivos": [
+    "gracia.py",
+    "otro.txt"
+  ],
+  "pasos": [
+    {
+      "id": "dibujo",
+      "titulo": "Cuatro lectores y un nodo retirado",
+      "orden": "python3 gracia.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "del 6 al 17"
+        }
+      },
+      "limites": {
+        "segundos": 30,
+        "memoriaMiB": 1024
+      }
+    },
+    {
+      "id": "otro",
+      "titulo": "El dibujo del ejercicio",
+      "orden": "python3 gracia.py otro.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "del 9 al 19"
+        }
+      },
+      "limites": {
+        "segundos": 30,
+        "memoriaMiB": 1024
+      }
+    }
+  ],
+  "determinista": true
+}

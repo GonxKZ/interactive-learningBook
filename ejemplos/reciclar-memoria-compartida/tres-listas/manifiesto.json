@@ -1,0 +1,40 @@
+{
+  "id": "reciclar-memoria-compartida/tres-listas",
+  "titulo": "Una historia que rompe las épocas con dos listas",
+  "archivos": [
+    "tres.py"
+  ],
+  "pasos": [
+    {
+      "id": "buscar",
+      "titulo": "Buscar un fallo con dos listas y con tres",
+      "orden": "python3 tres.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "Con 2 listas: falla(.|\\n)*Con 3 listas: bien"
+        }
+      },
+      "limites": {
+        "segundos": 30,
+        "memoriaMiB": 1024
+      }
+    },
+    {
+      "id": "sin-mirar",
+      "titulo": "Fiarse de la época que se leyó",
+      "orden": "python3 tres.py sin-mirar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "y Ana sin(.*)bien(.|\\n)*y Blas sin(.*)falla"
+        }
+      },
+      "limites": {
+        "segundos": 30,
+        "memoriaMiB": 1024
+      }
+    }
+  ],
+  "determinista": true
+}

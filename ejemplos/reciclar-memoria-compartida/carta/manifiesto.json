@@ -1,0 +1,31 @@
+{
+  "id": "reciclar-memoria-compartida/carta",
+  "titulo": "La carta entera, cuatro KiB",
+  "archivos": [
+    "tarifas.h",
+    "contar.h",
+    "barrera.h",
+    "peligro.h",
+    "epocas.h",
+    "reloj.h",
+    "carta.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "medir",
+      "titulo": "Sumar los 512 precios de la carta",
+      "orden": "g++ -std=c++26 -O2 -Wall -Wextra carta.cpp -o carta && ./carta",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "épocas +\\d"
+        }
+      },
+      "limites": {
+        "segundos": 500,
+        "memoriaMiB": 2048
+      }
+    }
+  ],
+  "determinista": false
+}

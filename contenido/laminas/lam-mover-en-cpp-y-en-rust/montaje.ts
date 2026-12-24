@@ -110,8 +110,8 @@ function variable(
         {
           impresos: [letra(texto, texto === '0' ? 1.7 : 1.15)],
           luz,
-          // Poco, para que `a` no tape la orden que tiene detrás.
-          aparte: [0, 0.55, 0],
+          // Poco y hacia delante, para que `a` no tape la orden que tiene detrás.
+          aparte: [0, 0.55, 0.7],
           turno: 0.3,
         },
       ),
@@ -217,7 +217,7 @@ function limpieza(
 const deB = (lado: Lado, { bDestruida }: EnLaLlave): V3 =>
   bDestruida
     ? [xDelNumero(lado, 0), SUELO + TINTA_EN_EL_SUELO, Z.monton + 0.3]
-    : [LADOS[lado].x + X.nombre + 0.3, SUELO + 0.35, Z.b + 0.95];
+    : [LADOS[lado].x + X.nombre + 0.68, SUELO + 0.35, Z.b + 0.95];
 
 function enCpp(estado: EnLaLlave): readonly Solido[] {
   const { destruye, bDestruida, miraA } = estado;

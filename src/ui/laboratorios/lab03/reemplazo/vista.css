@@ -593,8 +593,10 @@
       white-space: normal;
     }
 
+    /* A la derecha queda sitio para la mitad del último carrete, que es más ancho que su hueco. */
     .reem[data-apretada] {
       --izquierda: 1.75rem;
+      --derecha: 0.75rem;
     }
 
     /* Con tantas páginas los carretes se escalonan en tres renglones, cada uno encima de su hilo. */
@@ -604,7 +606,7 @@
 
     .reem[data-apretada] .reem-carrete {
       inset-block-start: calc(1px + mod(var(--columna), 3) * 1.5625rem);
-      inline-size: calc(3 * var(--hueco));
+      inline-size: min(1.5rem, 3 * var(--hueco) - 2px);
     }
 
     .reem[data-apretada] .reem-carrete[data-par] {
@@ -635,7 +637,7 @@
     }
 
     .reem:not([data-apretada]) .reem-carrete {
-      inline-size: min(1.75rem, var(--hueco));
+      inline-size: min(1.75rem, var(--hueco) - 2px);
     }
 
     .reem-memoria {

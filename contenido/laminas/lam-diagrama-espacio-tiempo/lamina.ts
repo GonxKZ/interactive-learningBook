@@ -172,6 +172,25 @@ const lamina: Lamina = {
       hacia: 'este/gracias',
       explicacion: 'Son de la misma máquina.',
     },
+    {
+      tipo: 'necesita',
+      desde: 'norte',
+      hacia: 'escalera',
+      explicacion: 'Sus tres sucesos van seguidos, del primer peldaño al tercero.',
+    },
+    {
+      tipo: 'necesita',
+      desde: 'sur',
+      hacia: 'escalera',
+      explicacion:
+        'Empieza en el tercero, porque lo primero que le pasa es recibir un mensaje que salió del segundo.',
+    },
+    {
+      tipo: 'necesita',
+      desde: 'este',
+      hacia: 'escalera',
+      explicacion: 'Salta del primero al sexto. El mensaje que le llega ahí salió del quinto.',
+    },
   ],
   recorridos: [
     {

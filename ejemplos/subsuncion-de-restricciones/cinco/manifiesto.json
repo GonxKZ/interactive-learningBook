@@ -1,0 +1,32 @@
+{
+  "id": "subsuncion-de-restricciones/cinco",
+  "titulo": "Cinco parejas de restricciones",
+  "determinista": true,
+  "archivos": [
+    "cinco.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "cinco",
+      "titulo": "Quién gana con un `int`, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra cinco.cpp -o cinco && ./cinco",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "E        ambigua"
+        }
+      }
+    },
+    {
+      "id": "cinco-clang",
+      "titulo": "Quién gana con un `int`, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra cinco.cpp -o cinco && ./cinco",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "E        ambigua"
+        }
+      }
+    }
+  ]
+}

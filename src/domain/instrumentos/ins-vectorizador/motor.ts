@@ -115,8 +115,11 @@ export const loQueLee = ({ distancia }: Configuracion): string =>
 
 const RAICES: readonly IdPieza[] = ['bucle', 'array', 'registro', 'mal'];
 
-const seguidos = (desde: number, cuantos: number): string =>
-  cuantos === 1 ? `el sitio ${desde}` : `los sitios del ${desde} al ${desde + cuantos - 1}`;
+const seguidos = (desde: number, cuantos: number): string => {
+  if (cuantos === 1) return `el sitio ${desde}`;
+  const ultimo = desde + cuantos - 1;
+  return cuantos === 2 ? `los sitios ${desde} y ${ultimo}` : `los sitios del ${desde} al ${ultimo}`;
+};
 
 function sitioDelArray(estado: Estado, id: IdPieza, sitio: number): PiezaViva | null {
   const valor = estado.valores[sitio];

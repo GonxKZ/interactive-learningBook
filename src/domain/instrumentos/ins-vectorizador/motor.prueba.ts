@@ -47,6 +47,10 @@ describe('el bucle de tres atrás', () => {
       'Lee los sitios del 4 al 7. El 7 lo escribe esta misma vuelta, y aún tiene lo de antes.',
       'Suma 1 y escribe los sitios del 7 al 10. El 9 y el 10 quedan mal.',
     ]);
+    expect(tras({ ...TRES, carriles: 2 }).textos.slice(0, 2)).toEqual([
+      'Lee los sitios 0 y 1.',
+      'Suma 1 y escribe los sitios 3 y 4.',
+    ]);
     const { textos } = tras({ distancia: 1, carriles: 4, cuantos: 9 });
     expect(textos[0]).toBe(
       'Lee los sitios del 0 al 3. El 1, el 2 y el 3 los escribe esta misma vuelta, y aún tienen lo de antes.',

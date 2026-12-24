@@ -31,7 +31,7 @@ export interface MalEscrito {
   readonly error: string;
 }
 
-const esError = <Leido>(leido: Leido | MalEscrito): leido is MalEscrito =>
+const esError = (leido: unknown): leido is MalEscrito =>
   typeof leido === 'object' && leido !== null && 'error' in leido;
 
 function leerNumero(escrito: string, cual: keyof typeof LIMITES, donde: string): number | MalEscrito {

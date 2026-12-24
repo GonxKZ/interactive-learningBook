@@ -43,6 +43,7 @@ import {
   pisosDe,
   ratosDe,
 } from './geometria.ts';
+import type { Piso } from './geometria.ts';
 import { viajes } from './viajes.ts';
 
 type Props = PropsDeVista<typeof mesaDePlanificacion>;
@@ -178,6 +179,7 @@ function TrozoDibujado({
   const letra = dondeVaLaLetra(trozo);
   const dentro = ({ desde, hasta }: Trecho): Medidas =>
     enElTiempo({ desde: desde - zona.desde, hasta: hasta - zona.desde });
+  const enSuPiso = (piso: Piso): Medidas => ({ ...dentro(piso), '--nivel': piso.nivel });
   return (
     <span
       className="tiempo-trozo"
@@ -189,12 +191,10 @@ function TrozoDibujado({
       {pisos.length === 0 ? (
         <i className="tiempo-bloque" style={dentro(trozo)} />
       ) : (
-        pisos.map((piso) => (
-          <i key={piso.desde} className="tiempo-bloque" style={{ ...dentro(piso), '--nivel': piso.nivel }} />
-        ))
+        pisos.map((piso) => <i key={piso.desde} className="tiempo-bloque" style={enSuPiso(piso)} />)
       )}
       {clase !== 'parado' && (
-        <b style={{ ...dentro(letra), '--nivel': letra.nivel }}>
+        <b style={enSuPiso(letra)}>
           <span>{quien}</span>
         </b>
       )}

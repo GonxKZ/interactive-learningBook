@@ -46,7 +46,7 @@ describe('los trabajos escritos en papel', () => {
     ['A, 0, 5, disco 4', 'En el renglón 1 no se entiende «disco 4». Puede ir «disco 4/12» o «billetes 50».'],
     ['A, 0, 5, prisa', 'En el renglón 1 no se entiende «prisa». Puede ir «disco 4/12» o «billetes 50».'],
     ['A, 0, 5\nA, 1, 5', 'Hay dos trabajos que se llaman A.'],
-    [[...'ABCDEFG'].map((nombre) => `${nombre}, 0, 1`).join('\n'), 'Caben 6 trabajos como mucho.'],
+    [Array.from('ABCDEFG', (nombre) => `${nombre}, 0, 1`).join('\n'), 'Caben 6 trabajos como mucho.'],
   ])('«%s» dice qué falla', (escrito, dicho) => {
     expect(error(escrito)).toBe(dicho);
   });

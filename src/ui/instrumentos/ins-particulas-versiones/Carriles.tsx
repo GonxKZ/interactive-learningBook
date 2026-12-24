@@ -26,13 +26,18 @@ const SIGNO: Readonly<Record<Carril['como'], string>> = {
   suma: '+',
 };
 
+/** Lo que sobresale de la caja el punto de una partícula que está pegada a la pared. */
+const BORDE = 0.08;
+
 /** La celda en el registro, la vecina que pasa con lo que alcanza y una raya a cada una de las que empuja. */
 function Caja({ estado }: { readonly estado: EstadoDeCarriles }) {
   const { lado, celdas, puntos, pasa, venia, empujones } = planoDe(estado);
   const viene =
     pasa === null || venia === null ? { x: 0, y: 0 } : { x: venia.x - pasa.x, y: venia.y - pasa.y };
+  const camino = medidas({ '--viene-x': `${viene.x}px`, '--viene-y': `${viene.y}px` });
+  const [desde, cuanto] = [-BORDE, lado + 2 * BORDE];
   return (
-    <svg viewBox={`-0.02 -0.02 ${lado + 0.04} ${lado + 0.04}`} aria-hidden>
+    <svg viewBox={`${desde} ${desde} ${cuanto} ${cuanto}`} aria-hidden>
       {celdas.map(({ celda, x, y, ancho, alto, mira, suya }) => (
         <rect
           key={celda}
@@ -46,13 +51,13 @@ function Caja({ estado }: { readonly estado: EstadoDeCarriles }) {
         />
       ))}
       {pasa !== null && (
-        <g
-          className="carriles-pasa"
-          style={medidas({ '--viene-x': `${viene.x}px`, '--viene-y': `${viene.y}px` })}
-        >
-          <circle className="carriles-alcance" cx={pasa.x} cy={pasa.y} r={1} />
-          <circle className="carriles-halo" cx={pasa.x} cy={pasa.y} r={0.13} />
-        </g>
+        <>
+          {/* Lo que alcanza se corta en la pared, así que va dentro de otro del tamaño de la caja. */}
+          <svg width={lado} height={lado}>
+            <circle className="carriles-pasa carriles-alcance" style={camino} cx={pasa.x} cy={pasa.y} r={1} />
+          </svg>
+          <circle className="carriles-pasa carriles-halo" style={camino} cx={pasa.x} cy={pasa.y} r={0.13} />
+        </>
       )}
       {pasa !== null &&
         empujones.map(({ id, x, y }) => (

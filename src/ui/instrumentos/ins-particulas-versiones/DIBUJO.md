@@ -7,7 +7,7 @@ Son dos dibujos. En `la-rejilla` y `dos-hilos` se reparten las partículas en ce
 | Qué | Pieza | Cómo se dibuja |
 |---|---|---|
 | Lo que se hace | `fase` | Contar, acumular y dar sitio, con una raya debajo de lo que toca |
-| Una partícula que llega | `llegada/p-4` | Su número y la caja de cuatro celdas en pequeño, con la suya rellena |
+| Una partícula que llega | `llegada/p-4` | Su número y la caja de cuatro celdas en pequeño, con la suya rellena. En media página, la caja es la propia ficha y se rellena una esquina |
 | La cuenta de una celda | `cuentas-0/celda-2` | Un número. Cuando pasa a ser un sitio, la ficha acaba en punta |
 | Un sitio | `repartidas/sitio-8` | Vacío hasta que llega la suya, con su número debajo |
 

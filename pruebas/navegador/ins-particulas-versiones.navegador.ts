@@ -46,6 +46,22 @@ test('con un hilo y con dos, cada una acaba en el mismo sitio', async ({ page })
   expect(sitios.slice(16)).toEqual(sitios.slice(0, 16));
 });
 
+test('en media página, el número de cada partícula cabe en su ficha', async ({ page }) => {
+  const mesa = await abrir(page, 'dos-hilos');
+  const seSalen = await mesa.locator('.versiones').evaluateAll((dibujos) =>
+    dibujos.flatMap((dibujo) => {
+      // Lo que mide cada historia con el libro abierto en una pantalla de 1366.
+      dibujo.style.inlineSize = '215px';
+      return [...dibujo.querySelectorAll('.reparto-ficha')].flatMap((ficha) => {
+        const [fuera, numero] = [ficha, ficha.querySelector('b')].map((una) => una?.getBoundingClientRect());
+        if (fuera === undefined || numero === undefined) return ['no hay número'];
+        return numero.left < fuera.left + 1 || numero.right > fuera.right - 1 ? [ficha.textContent] : [];
+      });
+    }),
+  );
+  expect(seSalen).toEqual([]);
+});
+
 test('un carril dice qué le ha pasado', async ({ page }) => {
   const mesa = await abrir(page, 'dieciseis-carriles');
   await tira(mesa).press('ArrowRight');

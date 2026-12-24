@@ -224,6 +224,8 @@
     display: block;
     inline-size: 100%;
     block-size: auto;
+    /* El halo de la que pasa sobresale un poco si está pegada a la pared. */
+    overflow: visible;
   }
 
   .carriles-celda {
@@ -412,15 +414,33 @@
     }
   }
 
+  /* En media página el número y la cajita no caben uno al lado del otro. La ficha hace de caja, y la esquina rellena
+   * dice la celda. */
+  @container versiones (max-width: 17rem) {
+    .reparto-ficha {
+      position: relative;
+    }
+
+    .reparto-ficha > .reparto-celda {
+      position: absolute;
+      inset: 0;
+      inline-size: auto;
+      block-size: auto;
+      border: 0;
+      background-size: 6px 6px;
+    }
+
+    .reparto-ficha[data-ahora] > .reparto-celda {
+      inset: 2px;
+      background-size: 5px 5px;
+    }
+  }
+
   /* Con la letra al doble en un teléfono, ocho por fila serían demasiado estrechos para el dedo. */
   @container versiones (max-width: 214px) {
     .reparto-fila,
     .carriles-fila {
       grid-template-columns: repeat(6, minmax(0, 1fr));
-    }
-
-    .reparto-ficha {
-      gap: 1px;
     }
   }
 }

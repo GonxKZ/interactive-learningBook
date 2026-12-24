@@ -144,7 +144,7 @@ function candidatas({ van, mira }: Estado): readonly Solido[] {
           [Math.sign(X[id]) * (Math.abs(X[id]) > 10 ? 5.4 : 2.4), SUELO + 0.9, Z.llamada + 1],
           [X[id], SUELO + 0.6, Z.candidatas - HONDO / 2 + 0.1],
           { tendida: van >= desde, arco: 0.8 },
-          { ...SUBE, luz: van >= desde ? 0.5 + luz / 2 : 0 },
+          { ...SUBE, luz },
         ),
       ];
     }),
@@ -178,7 +178,7 @@ function viables({ van, mira }: Estado): readonly Solido[] {
           [X[id], SUELO + 0.6, Z.candidatas + HONDO / 2 - 0.1],
           [X[id], SUELO + 0.8, Z.viables - HONDO / 2 + 0.1],
           { tendida: hay, arco: 0.7 },
-          { ...SUBE, luz: hay ? 0.5 + luz / 2 : 0 },
+          { ...SUBE, luz },
         ),
       ];
     }),
@@ -263,7 +263,7 @@ function final({ van, mira }: Estado): readonly Solido[] {
       [X.carta + 1, SUELO + 0.4, Z.viables + HONDO / 2 + 0.05],
       [ELEGIDA.x, detras, Z.mejor - HONDO / 2 + 0.1],
       { tendida: hay, arco: 0.2 },
-      { ...SUBE, luz: hay ? 0.5 + luz / 2 : 0 },
+      { ...SUBE, luz },
     ),
     caja('suelo-despues', 'despues', [17.8, 0, Z.mejor], [7.8, SUELO, HONDO + 0.7], 'carton'),
     ficha(

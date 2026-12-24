@@ -64,6 +64,8 @@ async function tocarla(figura: Element): Promise<Medida> {
     await dibujada();
   };
 
+  /** Al partir los renglones, el navegador redondea a 1/64 de píxel. Eso no lo ve nadie. */
+  const IGUAL = 0.1;
   const deAntes = alto();
   /** Lo que medía cada cosa, para decir cuál ha cambiado. */
   const median = new Map(
@@ -72,7 +74,7 @@ async function tocarla(figura: Element): Promise<Medida> {
   const cambiadas = (): string => {
     const otras = [...median]
       .map(([una, media]) => ({ una, media, mide: una.getBoundingClientRect().height }))
-      .filter(({ una, media, mide }) => una.isConnected && Math.abs(media - mide) > 0.01);
+      .filter(({ una, media, mide }) => una.isConnected && Math.abs(media - mide) > IGUAL);
     return otras
       .filter(({ una }) => !otras.some((otra) => otra.una !== una && una.contains(otra.una)))
       .slice(0, 4)
@@ -97,7 +99,7 @@ async function tocarla(figura: Element): Promise<Medida> {
       }
     }
     const ahora = alto();
-    if (Math.abs(ahora - deAntes) < 0.01 || saltos.has(cuando)) return;
+    if (Math.abs(ahora - deAntes) < IGUAL || saltos.has(cuando)) return;
     saltos.set(
       cuando,
       `${cuando}, ${paso()}: de ${deAntes.toFixed(1)} a ${ahora.toFixed(1)}, por ${cambiadas()}`,

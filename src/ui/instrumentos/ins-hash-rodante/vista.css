@@ -1,0 +1,259 @@
+/*
+ * Arriba, la fila de cifras y sus restos, en las mismas columnas. Abajo, la rueda y las cuentas de cada paso. La rueda es
+ * cuadrada y mide lo que deje la página.
+ */
+@layer componentes {
+  .rodar {
+    --n: var(--alto-de-dibujo, 100rem);
+    --parte: clamp(0, var(--paso, var(--este-paso)) - var(--este-paso) + 1, 1);
+    --papel-puesto: 0 0 0 1px var(--linea-firme), 0 2px 4px -1px var(--sombra-de-papel);
+
+    container: rodar / inline-size;
+    box-sizing: border-box;
+    inline-size: min(100%, 30rem);
+    max-block-size: var(--n);
+    margin-inline: auto;
+    font-family: var(--letra-interfaz);
+    font-size: max(11px, var(--cuerpo-rotulo));
+    line-height: 1.25;
+    font-variant-numeric: tabular-nums;
+    print-color-adjust: exact;
+  }
+
+  .rodar :is(p, i, b, em) {
+    margin: 0;
+    padding: 0;
+    font-size: inherit;
+    font-style: normal;
+    font-weight: normal;
+  }
+
+  /* — La fila ————————————————————————————————————————————————————————————— */
+
+  .rodar-fila {
+    --columna: calc(100cqi / var(--letras));
+
+    max-inline-size: calc(var(--letras) * 2.5rem);
+    margin-inline: auto;
+  }
+
+  .rodar-cifras,
+  .rodar-restos {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(var(--letras), minmax(0, 1fr));
+  }
+
+  .rodar-cifras > span,
+  .rodar-restos > span {
+    display: grid;
+    place-items: center;
+    min-inline-size: 0;
+    font-family: var(--letra-codigo);
+  }
+
+  .rodar-cifras > span {
+    position: relative;
+    block-size: 2rem;
+    font-size: 1.125rem;
+  }
+
+  .rodar-cifras > [data-dentro] {
+    font-weight: var(--peso-fuerte);
+  }
+
+  .rodar-cifras > [data-ha-salido] {
+    color: var(--tinta-tenue);
+  }
+
+  /* Una tira de papel con el hueco de la ventana: lo de dentro se lee sobre el papel limpio. */
+  .rodar-ventana {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    inline-size: calc(var(--largo) / var(--letras) * 100%);
+    border: 2px solid var(--acento);
+    border-radius: 2px;
+    box-sizing: border-box;
+    background: var(--papel-elevado);
+    box-shadow: 0 2px 4px -1px var(--sombra-de-papel);
+    translate: calc((var(--antes) + (var(--sitio) - var(--antes)) * var(--parte)) / var(--largo) * 100%) 0;
+  }
+
+  .rodar-restos {
+    margin-block-start: 3px;
+    border-block-start: 1px solid var(--linea);
+  }
+
+  .rodar-restos > span {
+    block-size: 1.5rem;
+    color: var(--tinta-secundaria);
+    font-size: max(11px, min(0.8125rem, calc(100cqi / var(--letras) * 0.46)));
+  }
+
+  .rodar-restos > [data-ultimo] {
+    color: var(--tinta);
+    font-weight: var(--peso-fuerte);
+  }
+
+  .rodar-restos > [data-hallazgo='coincide'] {
+    box-shadow: inset 0 0 0 1.5px var(--acento);
+  }
+
+  .rodar-restos > [data-hallazgo='falso'] {
+    background: repeating-linear-gradient(135deg, var(--acento-suave) 0 3px, transparent 3px 6px);
+    color: var(--tinta);
+    text-decoration: line-through;
+  }
+
+  .rodar-restos > [data-hallazgo='esta'] {
+    background: var(--acento);
+    color: var(--sobre-acento);
+  }
+
+  /* — La rueda ———————————————————————————————————————————————————————————— */
+
+  .rodar-abajo {
+    display: grid;
+    grid-template-columns: auto minmax(0, 13rem);
+    justify-content: center;
+    align-items: center;
+    column-gap: clamp(0.5rem, 4cqi, 1.75rem);
+  }
+
+  .rodar-rueda {
+    --lado: clamp(7.5rem, min(calc(var(--n) - 6.25rem), 48cqi), 15rem);
+
+    position: relative;
+    display: grid;
+    place-items: center;
+    inline-size: var(--lado);
+    block-size: var(--lado);
+  }
+
+  .rodar-rueda > svg {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+  }
+
+  .rodar-rueda line {
+    stroke: var(--linea-firme);
+    stroke-width: 1.5;
+  }
+
+  .rodar-borde {
+    fill: var(--papel-elevado);
+    stroke: var(--tinta-secundaria);
+    stroke-width: 1.5;
+  }
+
+  .rodar-rueda text {
+    fill: var(--tinta-secundaria);
+    /* La aguja pasa por debajo del número, y el cerco de papel la aparta. */
+    stroke: var(--papel-elevado);
+    stroke-width: 7px;
+    paint-order: stroke;
+    font: 19px / 1 var(--letra-codigo);
+    text-anchor: middle;
+    dominant-baseline: central;
+  }
+
+  .rodar-cuna {
+    fill: var(--acento);
+  }
+
+  .rodar-punto {
+    fill: var(--tinta-secundaria);
+  }
+
+  .rodar-punto:not([data-hallazgo='distinto']) {
+    fill: var(--acento);
+  }
+
+  .rodar-aguja {
+    transform: rotate(calc((var(--desde) + (var(--hasta) - var(--desde)) * var(--parte)) * 1turn));
+    transform-origin: center;
+  }
+
+  .rodar-aguja > line {
+    stroke: var(--tinta);
+    stroke-width: 2.5;
+  }
+
+  .rodar-aguja > circle {
+    fill: var(--tinta);
+  }
+
+  .rodar-rueda[data-coincide] .rodar-aguja > circle {
+    fill: var(--acento);
+  }
+
+  .rodar-rueda > p {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-inline-size: 2.25rem;
+    min-block-size: 2rem;
+    font-family: var(--letra-codigo);
+    font-size: clamp(1.0625rem, calc(var(--lado) * 0.115), 1.5rem);
+  }
+
+  /* — Las cuentas ————————————————————————————————————————————————————————— */
+
+  .rodar-cuentas {
+    display: grid;
+  }
+
+  .rodar-cuentas > p {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 0.5rem;
+    min-block-size: 1.625rem;
+    padding-inline: 0.375rem;
+    border-block-end: 1px solid var(--linea);
+  }
+
+  .rodar-cuentas > p > span {
+    color: var(--tinta-secundaria);
+  }
+
+  .rodar-cuentas > p > b {
+    font-family: var(--letra-codigo);
+    font-size: max(12px, 0.875rem);
+    white-space: nowrap;
+  }
+
+  .rodar-cuentas em {
+    padding: 0.2em;
+    border-block-end: 1px dotted var(--tinta-secundaria);
+  }
+
+  .rodar-cuentas > [data-ahora] {
+    background: var(--acento-suave);
+    font-weight: var(--peso-fuerte);
+  }
+
+  .rodar-cuentas > [data-ahora] > * {
+    color: var(--tinta);
+    font-weight: var(--peso-fuerte);
+  }
+
+  .rodar-buscado > span::before {
+    content: '';
+    display: inline-block;
+    inline-size: 0.6em;
+    block-size: 0.6em;
+    margin-inline-end: 0.375em;
+    background: var(--acento);
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
+  }
+
+  .rodar .rodar-pie {
+    margin-block-end: 0.25rem;
+    text-align: center;
+    color: var(--tinta-secundaria);
+  }
+}

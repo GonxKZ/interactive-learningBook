@@ -1,0 +1,13 @@
+---
+/** Las seis escenas del visor, una detrás de otra, como las cita el capítulo «Ámbito y vida». */
+import Mesa from '../../laboratorio/Mesa.astro';
+
+const ESCENAS = ['dos-llamadas', 'recuerda', 'parentesis', 'solar', 'colgante-y-fuga', 'libre'];
+---
+
+<section aria-labelledby="muestra-texto-y-tiempo">
+  <h2 id="muestra-texto-y-tiempo">El visor de texto y tiempo</h2>
+  {ESCENAS.map((escena) => (
+    <Mesa mesa="ins-texto-y-tiempo" escena={escena} />
+  ))}
+</section>

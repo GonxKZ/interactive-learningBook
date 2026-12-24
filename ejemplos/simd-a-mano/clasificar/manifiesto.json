@@ -9,12 +9,12 @@
   "pasos": [
     {
       "id": "ciclos",
-      "titulo": "Con un `switch`, una tabla y dos tablas",
+      "titulo": "Con un `switch`, con una tabla y con vectores",
       "orden": "g++ -std=c++23 -Wall -Wextra -O2 -march=x86-64-v4 clasificar.cpp principal.cpp -o clasificar && ./clasificar",
       "espera": {
         "clase": "exito",
         "salida": {
-          "patron": "las tres dicen lo mismo(.|\\n)*medios bytes +0\\.0\\d+"
+          "patron": "las cuatro dicen lo mismo(.|\\n)*seis comparaciones +0\\.[12]\\d+(.|\\n)*medios bytes +0\\.0\\d+"
         }
       },
       "limites": {
@@ -47,8 +47,8 @@
     "variable": "La manera de clasificarlo",
     "amenazas": [
       "Se cuentan ciclos del núcleo, no segundos. La frecuencia a la que iba no cambia el resultado mientras los datos estén en la caché.",
-      "Había otros programas en marcha. Cada función se repite hasta que sale veinte veces con el otro hilo del núcleo parado, o durante un segundo, y se apunta la más corta.",
-      "El texto son 16 KiB de un JSON inventado, con nombres de largos distintos."
+      "Había otros programas en marcha. En el otro hilo del núcleo no entra ninguno mientras se mide. Cada función se repite hasta que sale veinte veces a solas, o durante un segundo, y se apunta la más corta.",
+      "El texto son 256 KiB de un JSON inventado, con nombres de largos distintos. Si se repite uno de 16 KiB, a la quinta vez el procesador ya se sabe casi todos los saltos, y el `switch` baja de 3,2 ciclos a 2,4."
     ]
   }
 }

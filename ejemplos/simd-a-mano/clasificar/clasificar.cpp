@@ -33,6 +33,18 @@ void con_tabla(const char* v, int bloques, std::uint64_t* marcas) {
 }
 // endregion
 
+// region: seis-comparaciones
+void con_seis_comparaciones(const char* v, int bloques, std::uint64_t* marcas) {
+    for (int b = 0; b < bloques; ++b, v += 64) {
+        const __m512i bytes = _mm512_loadu_si512(v);
+        std::uint64_t marca = 0;
+#pragma GCC unroll 6
+        for (char c : {'{', '}', '[', ']', ':', ','}) marca |= _mm512_cmpeq_epi8_mask(bytes, _mm512_set1_epi8(c));
+        marcas[b] = marca;
+    }
+}
+// endregion
+
 // region: medios-bytes
 void con_medios_bytes(const char* v, int bloques, std::uint64_t* marcas) {
     // El 1 es la coma, el 2 son los dos puntos y el 4, los corchetes y las llaves.

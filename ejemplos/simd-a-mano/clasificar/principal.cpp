@@ -4,7 +4,7 @@
 #include <random>
 #include <string>
 using Clasifica = void(const char*, int, std::uint64_t*);
-Clasifica con_switch, con_tabla, con_medios_bytes;
+Clasifica con_switch, con_tabla, con_seis_comparaciones, con_medios_bytes;
 int main() {
     fijar();
     std::mt19937 azar(1);
@@ -15,30 +15,33 @@ int main() {
         for (int sitio = 0; sitio < 64; ++sitio) {
             for (char& c : bloque) c = azar();
             bloque[sitio] = byte;
-            std::uint64_t a, b, c;
+            std::uint64_t a, b, c, d;
             con_switch(bloque, 1, &a);
             con_tabla(bloque, 1, &b);
-            con_medios_bytes(bloque, 1, &c);
-            if (a != b || a != c) std::abort();
+            con_seis_comparaciones(bloque, 1, &c);
+            con_medios_bytes(bloque, 1, &d);
+            if (a != b || a != c || a != d) std::abort();
             ++casos;
         }
-    std::printf("%d bloques al azar, y las tres dicen lo mismo\n\n", casos);
+    std::printf("%d bloques al azar, y las cuatro dicen lo mismo\n\n", casos);
+    constexpr int trozos = 4096, n = 64 * trozos;  // con menos texto, el procesador se lo aprende
     std::string json = "[";
-    while (json.size() < 16384) {
+    while (int(json.size()) < n) {
         json += "{\"id\":" + std::to_string(azar() % 100000) + ",\"nombre\":\"";
         for (int letras = 3 + azar() % 9; letras > 0; --letras) json += char('a' + azar() % 26);
         json += "\",\"pos\":[" + std::to_string(azar() % 1000) + "," + std::to_string(azar() % 1000) + "]},";
     }
     std::printf("%.120s\n\n", json.c_str());
     const auto fila = [&](const char* t, Clasifica* f) {
-        const double tarda = por_vuelta(16384, [&] {
-            static std::uint64_t marcas[256];
-            f(json.data(), 256, marcas);
+        const double tarda = por_vuelta(n, [&] {
+            static std::uint64_t marcas[trozos];
+            f(json.data(), trozos, marcas);
             return marcas[0];
         });
-        std::printf("%-20s %6.3f ciclos por byte\n", t, tarda);
+        std::printf("%-23s %6.3f ciclos por byte\n", t, tarda);
     };
     fila("con un switch", con_switch);
     fila("con una tabla", con_tabla);
+    fila("con seis comparaciones", con_seis_comparaciones);
     fila("con medios bytes", con_medios_bytes);
 }

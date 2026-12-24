@@ -39,7 +39,7 @@ async function dibujar(banco: Banco, muestra: string, props = {}): Promise<strin
 export async function servirMuestra(muestra: string): Promise<Sitio> {
   const banco = await abrirBanco();
   const pagina = await dibujar(banco, muestra).finally(banco.cerrar);
-  return servir(basename(muestra, '.muestra.astro'), async (ruta) => (ruta === '/' ? pagina : null));
+  return servir(basename(muestra, '.muestra.astro'), (ruta) => Promise.resolve(ruta === '/' ? pagina : null));
 }
 
 /** Una página por mesa, en `/mesa/<id>`, con todas sus escenas. Se dibuja al pedirla: muchas veces solo se mira una. */

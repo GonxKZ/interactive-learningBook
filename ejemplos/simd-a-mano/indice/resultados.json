@@ -1,20 +1,39 @@
 {
   "id": "simd-a-mano/indice",
-  "huella": "5f5da95c099d4eea7628f66d195b53397d14728d1ad60ec0a37752e986e84a36",
+  "huella": "f94ca3101709a12835cc3eb473fe00b241204a70c341521f16591c4472e94ccd",
   "huellas": {
-    "manifiesto": "4623778cff670c437daf93d9253de2bef12fc693a8d2c8a8458db879d1d6fd24",
+    "manifiesto": "101cc6c27d4781d56e5ebeaa7c16f09b51ee189282e7647586ea0105d4ffc483",
     "archivos": [
       {
         "nombre": "indice.cpp",
-        "huella": "fb973bb035cb2dc6ad3ac85977a7c56095b1565a446b6093295ac6ffd0b7a49f"
+        "huella": "34e025677e2ab01d81b01724dfc4c934c98ded6b258b142b2f9c1021e6760990"
+      },
+      {
+        "nombre": "fase.hpp",
+        "huella": "4487339d94813984982c1116ab177977cfd8cd9fb12d767bca482efa936f4337"
+      },
+      {
+        "nombre": "tres-textos.cpp",
+        "huella": "ad81c9d223c960ef00161e1bb62ac6fa56a92f12a3dcab65c30370de8530a24a"
+      },
+      {
+        "nombre": "medir.hpp",
+        "huella": "ac431fa150a99fe9a6efaa7cee0128063a40c686c8d695927c46187b2eb5c500"
       }
     ]
   },
-  "ejecutado": "2026-12-23T15:42:37.225Z",
+  "ejecutado": "2026-12-24T19:35:07.407Z",
   "herramientas": {
     "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
     "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1399,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 37.59
   },
   "pasos": [
     {
@@ -31,6 +50,14 @@
       "codigoDeSalida": 0,
       "senal": null,
       "salida": "{\"id\":7,\"pie\":\"a, \\\"b\\\": {c}\",\"xs\":[1,20,300],\"ok\":true}        \n",
+      "errores": ""
+    },
+    {
+      "id": "tres-textos",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 -march=x86-64-v4 -mpclmul tres-textos.cpp -o tres-textos && ./tres-textos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "100000 textos enredados, y salen los mismos sitios que letra a letra\n\nciclos por trozo    sitios   máscaras   sacarlos   letra a letra\nel JSON de antes      25.5       11.1       46.1           245.1\nuna cadena larga       0.0       11.1        3.0           128.0\nla misma, con \\n       0.0       22.8        3.0           217.1\n",
       "errores": ""
     }
   ]

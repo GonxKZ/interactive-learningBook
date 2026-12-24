@@ -2,7 +2,10 @@
   "id": "simd-a-mano/indice",
   "titulo": "El índice de 64 bytes de JSON",
   "archivos": [
-    "indice.cpp"
+    "indice.cpp",
+    "fase.hpp",
+    "tres-textos.cpp",
+    "medir.hpp"
   ],
   "pasos": [
     {
@@ -34,7 +37,34 @@
         "segundos": 300,
         "memoriaMiB": 3072
       }
+    },
+    {
+      "id": "tres-textos",
+      "titulo": "La primera fase, contra un lector que va letra a letra",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 -march=x86-64-v4 -mpclmul tres-textos.cpp -o tres-textos && ./tres-textos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "salen los mismos sitios(.|\\n)*el JSON de antes +2\\d\\.\\d(.|\\n)*una cadena larga +0\\.0"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 3072
+      }
     }
   ],
-  "determinista": true
+  "determinista": false,
+  "medicion": {
+    "paso": "tres-textos",
+    "pregunta": "¿Cuánto cuesta averiguar dónde está cada cosa en un JSON?",
+    "magnitud": "Ciclos por trozo de 64 bytes",
+    "unidad": "ciclos",
+    "variable": "El texto, y si se mira de 64 en 64 bytes o letra a letra",
+    "amenazas": [
+      "Se cuentan ciclos del núcleo, no segundos. La frecuencia a la que iba no cambia el resultado mientras los datos estén en la caché.",
+      "Había otros programas en marcha. En el otro hilo del núcleo no entra ninguno mientras se mide. Cada función se repite hasta que sale veinte veces a solas, o durante un segundo, y se apunta la más corta.",
+      "Los textos son inventados y miden 256 KiB, para que el procesador no se aprenda los saltos. En el JSON casi todo son números y nombres cortos, y hay más que apuntar en cada trozo que en uno corriente."
+    ]
+  }
 }

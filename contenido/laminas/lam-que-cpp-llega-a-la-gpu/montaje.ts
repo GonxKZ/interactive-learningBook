@@ -116,10 +116,10 @@ function ficha(repisa: Repisa, cosa: Cosa, [x, y, z]: V3, { mira }: Estado): rea
   const rota = deLaCpu && mira === 'de-la-cpu';
   const luz = suya ? 0.85 : rota ? 0.9 : 0;
   const recostada = repisa !== 'igual' && !rota;
-  const mas = { luz, aparte: [0, 1, 0.6] as V3, turno: 0.3 };
   const material = MATERIAL[repisa];
-  const trozo = (cual: string, texto: string, corrido: number, largo: number, torcido: number): Solido =>
-    caja(
+  const trozo = (cual: string, texto: string, corrido: number, largo: number, torcido: number): Solido => {
+    const giro: V3 = rota ? [0, torcido, 0] : [recostada ? FICHA.recostada : 0, 0, 0];
+    return caja(
       `${cual}/${id}`,
       pieza,
       recostada
@@ -130,9 +130,10 @@ function ficha(repisa: Repisa, cosa: Cosa, [x, y, z]: V3, { mira }: Estado): rea
       [largo, FICHA.grueso, FICHA.alto],
       material,
       {
-        ...mas,
-        ...(recostada && { giro: [FICHA.recostada, 0, 0] as V3 }),
-        ...(rota && { giro: [0, torcido, 0] as V3 }),
+        luz,
+        aparte: [0, 1, 0.6],
+        turno: 0.3,
+        giro,
         impresos: [
           letra(texto, CUERPO, [0, recostada ? -0.26 : 0], {
             tinta: repisa === 'no-esta' ? 'claro' : 'tinta',
@@ -140,6 +141,7 @@ function ficha(repisa: Repisa, cosa: Cosa, [x, y, z]: V3, { mira }: Estado): rea
         ],
       },
     );
+  };
   return [
     ...(deLaCpu
       ? [

@@ -10,8 +10,14 @@ interface Props {
 const { mesa } = Astro.props;
 const vista = await cargarVista(mesa);
 const escenas = vista?.usar(({ escenarios }) => escenarios.map(({ id }) => id)) ?? [];
+/** Si hay algo que el lector pueda cambiar. De los mandos del propio dibujo no se sabe hasta que se ve. */
+const seCambia = vista?.usar(({ motor }, { ajustes, acciones }) =>
+  [motor.alternativas, ajustes, acciones].some((algo) => algo !== undefined),
+);
 ---
 
-{escenas.map((escena) => (
-  <Mesa mesa={mesa} escena={escena} />
-))}
+<div data-se-cambia={seCambia === true ? '' : undefined}>
+  {escenas.map((escena) => (
+    <Mesa mesa={mesa} escena={escena} />
+  ))}
+</div>

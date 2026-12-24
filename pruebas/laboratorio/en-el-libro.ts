@@ -121,6 +121,12 @@ export function laminasQueNoCaben(): readonly string[] {
   const seTocan = (uno: DOMRect, otro: DOMRect): boolean =>
     uno.left < otro.right && otro.left < uno.right && uno.top < otro.bottom && otro.top < uno.bottom;
 
+  /** Lo que no cabe en un hueco sigue en otra cara, que no se ve hasta que se le da la vuelta. */
+  const estaDetras = (elemento: Element, caja: DOMRect): boolean => {
+    const caras = elemento.closest('.hueco__caras')?.getBoundingClientRect();
+    return caras !== undefined && !seTocan(caja, caras);
+  };
+
   /** La caja de un elemento, sin lo que le tapan los que se deslizan. */
   const loQueSeVe = (elemento: Element): DOMRect => {
     const { left, right, top, bottom } = elemento.getBoundingClientRect();
@@ -147,7 +153,9 @@ export function laminasQueNoCaben(): readonly string[] {
     const tinta = vistos
       .filter(tieneTinta)
       .flatMap((elemento) =>
-        [...elemento.getClientRects()].filter(({ width, height }) => width * height > 0),
+        [...elemento.getClientRects()].filter(
+          (caja) => caja.width * caja.height > 0 && !estaDetras(elemento, caja),
+        ),
       );
 
     for (const [que, clase] of [

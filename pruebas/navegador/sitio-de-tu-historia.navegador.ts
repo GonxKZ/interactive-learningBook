@@ -219,6 +219,9 @@ const PAGINAS = [
   },
 ];
 
+/** Los del dibujo. Tocar una pieza solo cuenta qué es. */
+const MANDOS = '.banco__dibujo :is(button, input):not([data-pieza])';
+
 const { mirados, sinMirar, resumen } = repartirDibujos(dibujadas, process.env);
 test(resumen, () => {
   expect(mirados.length + sinMirar.length).toBe(dibujadas.length);
@@ -251,8 +254,9 @@ for (const mesa of mirados) {
         saltos.push(...medida.saltos.map((salto) => `${escena}: ${salto}`));
       }
       expect(saltos).toEqual([]);
-      // Si no se encuentra nada que cambiar, esta prueba no estaría mirando nada.
-      expect(cambios).toBeGreaterThan(0);
+      // Si no se encuentra lo que hay para cambiar, esta prueba no estaría mirando nada.
+      const mandos = page.locator(`[data-se-cambia], ${MANDOS}`);
+      expect(cambios > 0, 'el lector cambia la historia').toBe((await mandos.count()) > 0);
     });
   }
 }

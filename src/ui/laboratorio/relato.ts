@@ -3,7 +3,7 @@ import type { Pista } from '#aplicacion/laboratorio/pista.ts';
 import { mismoDato } from '#dominio/laboratorios/nucleo/datos.ts';
 import type { Motor } from '#dominio/laboratorios/nucleo/motor.ts';
 import { SIN_EMPEZAR } from './textos.ts';
-import type { Dibujo } from './vista.ts';
+import type { Ajuste, Dibujo } from './vista.ts';
 
 export interface Relato {
   readonly texto: string;
@@ -73,10 +73,35 @@ export function losQueMasOcupan(relatos: readonly Relato[]): readonly Relato[] {
  * Las opciones más largas de todas las que habrá que elegir. Cada una es un botón, que el navegador no parte: la
  * leyenda guarda sitio para que quepa entera.
  */
-export function lasOpcionesMasLargas(relatos: readonly Relato[]): readonly string[] {
-  return [...new Set(relatos.flatMap(({ posibles }) => posibles))]
-    .toSorted((una, otra) => otra.length - una.length)
-    .slice(0, MEDIDOS);
+export function lasOpcionesMasLargas(todas: readonly string[]): readonly string[] {
+  return [...new Set(todas)].toSorted((una, otra) => otra.length - una.length).slice(0, MEDIDOS);
+}
+
+/** Las configuraciones a las que se llega cambiando un solo ajuste. De lo que se elige con un número no salen otras. */
+function conOtroValor<Configuracion>(
+  ajuste: Ajuste<Configuracion>,
+  configuracion: Configuracion,
+): readonly Configuracion[] {
+  if (ajuste.disponible?.(configuracion) === false) return [];
+  if (ajuste.clase === 'activar') return [ajuste.poner(configuracion, !ajuste.leer(configuracion))];
+  if (ajuste.clase === 'elegir')
+    return ajuste.opciones.map(({ valor }) => ajuste.poner(configuracion, valor));
+  return [];
+}
+
+/**
+ * Lo que se podrá elegir nada más cambiar un ajuste. Al cambiarlo no crece el sitio de lo que se lee, así que hay que
+ * guardarlo desde el principio también para esto.
+ */
+export function opcionesConOtroAjuste<Configuracion, Estado, Accion, Suceso>(
+  motor: Motor<Configuracion, Estado, Accion, Suceso>,
+  dibujo: Pick<Dibujo<Configuracion, Estado, Accion, Suceso>, 'acciones' | 'ajustes'>,
+  configuracion: Configuracion,
+): readonly string[] {
+  return (dibujo.ajustes ?? [])
+    .flatMap((ajuste) => conOtroValor(ajuste, configuracion))
+    .map((otra) => motor.iniciar(otra))
+    .flatMap((estado) => posiblesEn(motor, dibujo, estado).map((accion) => motor.describir(accion, estado)));
 }
 
 /** El momento que más letras lleva de todos los de la historia, si el motor tiene reloj: «ciclo 1.200». */

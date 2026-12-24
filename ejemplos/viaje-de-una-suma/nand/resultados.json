@@ -1,0 +1,45 @@
+{
+  "id": "viaje-de-una-suma/nand",
+  "huella": "54cfb03372ea7e93fa3f6828e23dfaa843934965edb9834b9c3b4ae7dc0a9feb",
+  "huellas": {
+    "manifiesto": "44109052b06eab26efb5a0380975270071cebf7146cc0bb94a330824d6470c06",
+    "archivos": [
+      {
+        "nombre": "sumador.h",
+        "huella": "f6c79a4ddf1cf912b08a0d98d5078beb7b0dbba5da25ca6a12e500ca19290132"
+      },
+      {
+        "nombre": "suma.c",
+        "huella": "e11184ecc948dc9da743e0a5838adade7edf81b13351b1b49d599bf21073a289"
+      },
+      {
+        "nombre": "cuenta.c",
+        "huella": "666138171248db1f72d444f6a7db33625e5fa69c43b0eba9ca1fa1e2e7c633c1"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-24T18:49:11.410Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "sumar",
+      "orden": "gcc -std=c23 -O2 -Wall -Wextra suma.c -o suma && ./suma",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "NAND     8392358.0          4b000ea6\n",
+      "errores": ""
+    },
+    {
+      "id": "contar",
+      "orden": "gcc -std=c23 -O2 -mpopcnt -Wall -Wextra cuenta.c -o cuenta && ./cuenta",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                          todas  ordenar  alinear   sumar  redondear\npuertas NAND               2116      558      883     216        459\ncambian con x[10000000]     436      129      289       4         14\nmedia de 1000000 vueltas    361      122      217       8         14\n",
+      "errores": ""
+    }
+  ]
+}

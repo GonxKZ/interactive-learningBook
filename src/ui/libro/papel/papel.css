@@ -575,6 +575,7 @@
     --recorte: var(--al-canto) inset(-2px -0.5rem -2px 0);
     --sombra: var(--al-canto) 90deg;
     --solapada: var(--al-canto) 0 0 0 -1px;
+    --bajada: var(--al-canto) auto;
     --sin-ensanchar: var(--al-canto) calc(var(--e3) + 1px);
     --metida: var(--al-canto) -3px 0;
 
@@ -655,7 +656,9 @@
 
   .lengueta:is([aria-pressed='true'], :has(:checked)) {
     z-index: 1;
-    margin: var(--solapada, 0 0 -1px);
+    /* Tapa la raya de debajo. Con un margen, si está sola en su renglón, lo dejaría un píxel más bajo. */
+    inset-block-start: var(--bajada, 1px);
+    margin: var(--solapada, 0);
     /* Lo que se corre hacia el canto no lo gana el texto, que podría partirse por otro sitio. */
     padding-inline-end: var(--sin-ensanchar, var(--e3));
     background: linear-gradient(var(--brillo-de-papel), transparent 40%), var(--papel-elevado);

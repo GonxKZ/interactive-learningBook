@@ -1,0 +1,12 @@
+---
+/** Las escenas del grafo de dependencias, cada una como sale en el capítulo. */
+import { mesaDelGrafo } from '#dominio/instrumentos/ins-grafo-de-dependencias/instrumento.ts';
+import Mesa from '../../laboratorio/Mesa.astro';
+---
+
+<section aria-labelledby="muestra-dependencias">
+  <h2 id="muestra-dependencias">Quién tiene que ir antes</h2>
+  {mesaDelGrafo.escenarios.map(({ id }) => (
+    <Mesa mesa={mesaDelGrafo.ficha.id} escena={id} />
+  ))}
+</section>

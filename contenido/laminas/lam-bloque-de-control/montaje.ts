@@ -10,7 +10,7 @@ import type { Mas } from '#dominio/montaje/formas.ts';
 import type { Montaje, Solido, V3 } from '#dominio/montaje/montaje.ts';
 
 /** Lo que mide un byte. */
-const BYTE = 0.64;
+const BYTE = 0.7;
 const SUELO = 0.4;
 const ALTO = 1.1;
 const FONDO = 4;
@@ -50,21 +50,34 @@ interface Trozo {
   readonly pieza: string;
   readonly bytes: number;
   readonly renglones: readonly string[];
+  /** El del primer renglón. El segundo dice qué es, y va siempre igual. */
   readonly cuerpo?: number;
   readonly luz?: number;
   readonly material?: Solido['material'];
 }
 
-/** Varias cosas seguidas, cada una del ancho de sus bytes. Devuelve también el centro de cada una. */
+const LETRA = 0.9;
+
+/**
+ * Lo que se mueve al separar la lámina. Cada puntero se lleva sus hilos, y el bloque queda libre: sube un poco, y la
+ * partícula más, para que se vea el sitio que ocupa.
+ */
+const DUENO: Mas = { aparte: [0, 4.4, -2.5], turno: 0 };
+const MIRON: Mas = { aparte: [0, 1.5, 3], turno: 0 };
+const SUBE: Mas = { aparte: [0, 1.8, 0], turno: 0.5 };
+
+/** Varias cosas seguidas, cada una del ancho de sus bytes. */
 function seguidas(trozos: readonly Trozo[], [x, y, z]: V3, mas: Mas = {}): readonly Solido[] {
   const total = trozos.reduce((suma, { bytes }) => suma + bytes, 0);
-  return trozos.map(({ id, pieza, bytes, renglones, cuerpo = 0.85, luz = 0, material = 'papel' }, i) => {
+  return trozos.map(({ id, pieza, bytes, renglones, cuerpo = LETRA, luz = 0, material = 'papel' }, i) => {
     const antes = trozos.slice(0, i).reduce((suma, uno) => suma + uno.bytes, 0);
     const centro = x + (antes + bytes / 2 - total / 2) * BYTE;
+    // Un número grande con su nombre debajo se reparte de otra manera que dos palabras seguidas.
+    const paso = cuerpo > LETRA ? 1.7 : 1.3;
     return caja(id, pieza, [centro, y, z], [bytes * BYTE - 0.12, ALTO, FONDO], material, {
       luz,
       impresos: renglones.map((texto, renglon) =>
-        letra(texto, renglon === 0 ? cuerpo : 0.7, [0, (renglon - (renglones.length - 1) / 2) * 1.5], {
+        letra(texto, renglon === 0 ? cuerpo : LETRA, [0, (renglon - (renglones.length - 1) / 2) * paso], {
           letra: 'interfaz',
         }),
       ),
@@ -73,9 +86,12 @@ function seguidas(trozos: readonly Trozo[], [x, y, z]: V3, mas: Mas = {}): reado
   });
 }
 
-const IZQUIERDA = -12.6;
-const DERECHA = 14.6;
+const IZQUIERDA = -12.1;
+const DERECHA = 14.3;
 const ANCHO_JUNTO = 32 * BYTE;
+const Z_PUNTEROS = -5.4;
+const Z_BLOQUE = 0.6;
+const Z_DELANTE = 6.9;
 
 const hayLuz = ({ luz }: Estado, id: string): number => (luz.includes(id) ? 1 : 0);
 /** El borde de un sólido, por arriba: el de delante, o el de detrás con un −1. Así el hilo no cruza lo que lleva escrito. */
@@ -86,46 +102,45 @@ const encimaDe = (solidos: readonly Solido[], id: string, corre = 0, haciaDelant
 };
 
 /** Un puntero de 16 bytes: a la izquierda la dirección del objeto y a la derecha la del bloque. */
-const puntero = (id: string, pieza: string, nombre: string, en: V3, estado: Estado): readonly Solido[] => [
-  ...seguidas(
-    [
-      {
-        id: `${id}/objeto`,
-        pieza: pieza === 'puntero' ? 'puntero/objeto' : pieza,
-        bytes: 8,
-        renglones: ['al objeto'],
-        luz: hayLuz(estado, id),
-      },
-      {
-        id: `${id}/bloque`,
-        pieza: pieza === 'puntero' ? 'puntero/bloque' : pieza,
-        bytes: 8,
-        renglones: ['al bloque'],
-        luz: hayLuz(estado, id),
-      },
-    ],
-    en,
-    { aparte: [0, 1.5, -2], turno: 0 },
-  ),
-  tarjeta(
-    `${id}/nombre`,
-    pieza,
-    [en[0], en[1], en[2] + (en[2] < 0 ? -1 : 1) * (FONDO / 2 + 0.9)],
-    { renglones: [nombre], cuerpo: 0.95, ancho: 16 * BYTE - 0.12, fondo: 1.6, grosor: ALTO },
-    { aparte: [0, 1.5, -2], turno: 0 },
-  ),
-];
+function puntero(id: string, pieza: string, nombre: string, en: V3, estado: Estado): readonly Solido[] {
+  const luz = hayLuz(estado, id);
+  const detras = en[2] < 0;
+  const mas = detras ? DUENO : MIRON;
+  const mitad = (cual: 'objeto' | 'bloque'): Trozo => ({
+    id: `${id}/${cual}`,
+    pieza: pieza === 'puntero' ? `puntero/${cual}` : pieza,
+    bytes: 8,
+    renglones: [`al ${cual}`],
+    cuerpo: 1.1,
+    luz,
+  });
+  return [
+    ...seguidas([mitad('objeto'), mitad('bloque')], en, mas),
+    tarjeta(
+      `${id}/nombre`,
+      pieza,
+      [en[0], en[1], en[2] + (detras ? -1 : 1) * (FONDO / 2 + 0.95)],
+      { renglones: [nombre], cuerpo: 1.15, ancho: 16 * BYTE - 0.12, fondo: 1.7, grosor: ALTO },
+      mas,
+    ),
+  ];
+}
 
-const Z_PUNTEROS = -7.8;
-const Z_BLOQUE = 0.6;
-const Z_DELANTE = 8.6;
+const particula = (id: string, en: V3, ancho: number, luz: number, mas: Mas): Solido =>
+  caja(id, id, en, [ancho, 1.9, FONDO - 0.4], 'resina', {
+    luz,
+    impresos: [letra('Partícula', 1.3, [0, -0.6], { letra: 'interfaz' }), letra('x     y', 1.05, [0, 0.95])],
+    ...mas,
+  });
 
 function conMakeShared(estado: Estado): readonly Solido[] {
   const { duenos, mira, naciendo = false } = estado.junto;
   // Mientras quede algún dueño, entre todos cuentan como un observador más.
   const observadores = (mira ? 1 : 0) + (duenos > 0 ? 1 : 0);
+  const viva = duenos > 0;
+  // Al devolverlo sale del montón y se queda en la mesa, delante del sitio que deja.
   const devuelto = observadores === 0;
-  const en: V3 = [IZQUIERDA, SUELO + (devuelto ? 0.35 : 0), Z_BLOQUE + (devuelto ? 2.6 : 0)];
+  const en: V3 = devuelto ? [IZQUIERDA, 0, Z_DELANTE] : [IZQUIERDA, SUELO, Z_BLOQUE];
   const bloque = seguidas(
     [
       {
@@ -133,7 +148,6 @@ function conMakeShared(estado: Estado): readonly Solido[] {
         pieza: 'junto/tabla',
         bytes: 8,
         renglones: ['cómo se', 'destruye'],
-        cuerpo: 0.7,
         luz: hayLuz(estado, 'junto/tabla'),
         material: 'cobre',
       },
@@ -142,7 +156,7 @@ function conMakeShared(estado: Estado): readonly Solido[] {
         pieza: 'junto/duenos',
         bytes: 4,
         renglones: [String(duenos), 'dueños'],
-        cuerpo: 1.7,
+        cuerpo: 1.8,
         luz: hayLuz(estado, 'junto/duenos'),
       },
       {
@@ -150,88 +164,82 @@ function conMakeShared(estado: Estado): readonly Solido[] {
         pieza: 'junto/observadores',
         bytes: 4,
         renglones: [String(observadores), 'miran'],
-        cuerpo: 1.7,
+        cuerpo: 1.8,
         luz: hayLuz(estado, 'junto/observadores'),
       },
     ],
     [en[0] - 8 * BYTE, en[1], en[2]],
-    { aparte: [0, 2, 0], turno: 0.5 },
+    SUBE,
   );
-  const viva = duenos > 0;
+  const enElObjeto: V3 = [en[0] + 8 * BYTE, en[1], en[2]];
   const objeto = [
-    caja(
-      'junto/sitio-del-objeto',
-      'junto/objeto',
-      [en[0] + 8 * BYTE, en[1], en[2]],
-      [16 * BYTE - 0.12, 0.25, FONDO],
-      'carton',
-      {
-        tono: -0.25,
-        impresos: [letra('16 bytes, ya sin partícula', 0.6, [0, 0], { letra: 'interfaz' })],
-        aparte: [0, 2, 0],
-        turno: 0.5,
-      },
-    ),
+    caja('junto/sitio-del-objeto', 'junto/objeto', enElObjeto, [16 * BYTE - 0.12, 0.25, FONDO], 'carton', {
+      tono: -0.25,
+      impresos: viva
+        ? []
+        : [
+            letra('16 bytes', 1.3, [0, -0.8], { letra: 'interfaz' }),
+            letra('sin partícula', 1.1, [0, 0.8], { letra: 'interfaz' }),
+          ],
+      ...SUBE,
+    }),
     ...(viva
       ? [
-          caja(
+          particula(
             'junto/objeto',
-            'junto/objeto',
-            [en[0] + 8 * BYTE, en[1] + 0.25, en[2]],
-            [16 * BYTE - 0.5, 1.9, FONDO - 0.4],
-            'resina',
-            {
-              luz: hayLuz(estado, 'junto/objeto'),
-              impresos: [
-                letra('Partícula', 1.15, [0, -0.6], { letra: 'interfaz' }),
-                letra('x    y', 0.9, [0, 0.9]),
-              ],
-              aparte: [0, 4, 0],
-              turno: 0.5,
-            },
+            [enElObjeto[0], enElObjeto[1] + 0.25, enElObjeto[2]],
+            16 * BYTE - 0.5,
+            hayLuz(estado, 'junto/objeto'),
+            { ...SUBE, aparte: [0, 4, 0] },
           ),
         ]
       : []),
   ];
+  const tiene = duenos > 0 && !naciendo;
   const punteros = [
-    ...(duenos > 0 && !naciendo
-      ? puntero('shared-1', 'puntero', 'shared_ptr p', [IZQUIERDA - 5.6, SUELO, Z_PUNTEROS], estado)
+    ...(tiene
+      ? puntero('shared-1', 'puntero', 'shared_ptr p', [IZQUIERDA - 6, SUELO, Z_PUNTEROS], estado)
       : []),
     ...(duenos > 1
-      ? puntero('shared-2', 'puntero', 'shared_ptr q', [IZQUIERDA + 5.6, SUELO, Z_PUNTEROS], estado)
+      ? puntero('shared-2', 'puntero', 'shared_ptr q', [IZQUIERDA + 6, SUELO, Z_PUNTEROS], estado)
       : []),
     ...(mira
-      ? puntero('weak', 'junto/observadores', 'weak_ptr w', [IZQUIERDA - 5.6, SUELO, Z_DELANTE], estado)
+      ? puntero('weak', 'junto/observadores', 'weak_ptr w', [IZQUIERDA - 6, SUELO, Z_DELANTE], estado)
       : []),
   ];
   const quienes = [
-    ...(duenos > 0 && !naciendo ? ['shared-1'] : []),
+    ...(tiene ? ['shared-1'] : []),
     ...(duenos > 1 ? ['shared-2'] : []),
     ...(mira ? ['weak'] : []),
   ];
-  const llega = (id: string, cual: 'objeto' | 'bloque', a: V3): readonly Solido[] =>
-    flecha(
+  const llega = (id: string, cual: 'objeto' | 'bloque', a: V3): readonly Solido[] => {
+    const suya = flecha(
       `${id}/${cual}/flecha`,
       id === 'weak' ? 'junto/observadores' : `puntero/${cual}`,
       encimaDe(punteros, `${id}/${cual}`, 0, id === 'weak' ? -1 : 1),
       a,
       { arco: 1.6 },
-      { luz: Math.max(0.15, hayLuz(estado, id)), aparte: [0, 1.5, 0], turno: 0.2 },
+      { ...(id === 'weak' ? MIRON : DUENO), luz: Math.max(0.15, hayLuz(estado, id)) },
     );
+    // La punta es del puntero entero, y así al mirarlo se ve también adónde llega.
+    return id === 'weak'
+      ? suya
+      : suya.map((uno) => (uno.forma === 'esfera' ? { ...uno, pieza: 'puntero' } : uno));
+  };
   return [
     caja(
       'junto/monton',
       'junto',
-      [IZQUIERDA, 0, Z_BLOQUE],
-      [ANCHO_JUNTO + 1.6, SUELO, FONDO + 3.4],
+      [IZQUIERDA, 0, Z_BLOQUE + 0.6],
+      [ANCHO_JUNTO + 1.6, SUELO, FONDO + 2.4],
       'carton',
       {
         tono: -0.35,
         luz: 0,
         impresos: [
-          letra(devuelto ? '32 bytes libres' : '32 bytes de una vez', 0.95, [0, devuelto ? -1.6 : 2.85], {
-            letra: 'interfaz',
-          }),
+          devuelto
+            ? letra('32 bytes libres', 1.8, [0, 0], { letra: 'interfaz' })
+            : letra('32 bytes de una vez', 1.5, [4.2, 2.3], { letra: 'interfaz' }),
         ],
       },
     ),
@@ -243,7 +251,7 @@ function conMakeShared(estado: Estado): readonly Solido[] {
         ? []
         : llega(id, 'objeto', [IZQUIERDA + BYTE + i * 1.4, en[1] + 2.15, en[2] - 1.5])),
       ...llega(id, 'bloque', [
-        IZQUIERDA - 15 * BYTE + i * 1.2,
+        IZQUIERDA - 15 * BYTE + (id === 'weak' ? 0 : i * 1.2),
         en[1] + ALTO,
         en[2] + (id === 'weak' ? 1.7 : -1.7),
       ]),
@@ -253,76 +261,66 @@ function conMakeShared(estado: Estado): readonly Solido[] {
 
 function conNew(estado: Estado): readonly Solido[] {
   const { bloque: hayBloque } = estado.aparte;
-  // El puntero y la partícula se corren media pieza, y así cada flecha baja recta hasta donde apunta.
-  const corrido = DERECHA - 12 * BYTE;
-  const enObjeto: V3 = [corrido, SUELO, Z_DELANTE];
+  // La partícula asoma por la izquierda del bloque, y así el hilo que va derecho a ella no lo cruza.
+  const enObjeto: V3 = [DERECHA - 4.6, SUELO, Z_BLOQUE + FONDO + 1.2];
   const enBloque: V3 = [DERECHA, SUELO, Z_BLOQUE];
   const bloque = seguidas(
     [
-      {
-        id: 'aparte/tabla',
-        bytes: 8,
-        renglones: ['cómo se', 'destruye'],
-        cuerpo: 0.7,
-        material: 'cobre' as const,
-      },
-      { id: 'aparte/duenos', bytes: 4, renglones: ['1', 'dueño'], cuerpo: 1.7 },
-      { id: 'aparte/observadores', bytes: 4, renglones: ['1', 'mira'], cuerpo: 1.7 },
-      { id: 'aparte/direccion', bytes: 8, renglones: ['qué hay', 'que liberar'], cuerpo: 0.7 },
+      { id: 'aparte/tabla', bytes: 8, renglones: ['cómo se', 'destruye'], material: 'cobre' as const },
+      { id: 'aparte/duenos', bytes: 4, renglones: ['1', 'dueño'], cuerpo: 1.8 },
+      { id: 'aparte/observadores', bytes: 4, renglones: ['1', 'mira'], cuerpo: 1.8 },
+      { id: 'aparte/direccion', bytes: 8, renglones: ['qué hay', 'que liberar'] },
     ].map((uno) => ({ ...uno, pieza: 'aparte/bloque', luz: hayLuz(estado, 'aparte/bloque') })),
     enBloque,
-    { aparte: [0, 2, 0], turno: 0.5 },
+    SUBE,
   );
-  const suPuntero = puntero('shared-new', 'puntero', 'shared_ptr r', [corrido, SUELO, Z_PUNTEROS], estado);
-  const objeto = caja(
-    'aparte/objeto',
-    'aparte/objeto',
-    enObjeto,
-    [16 * BYTE - 0.12, 1.9, FONDO - 0.4],
-    'resina',
-    {
-      luz: hayLuz(estado, 'aparte/objeto'),
-      impresos: [letra('Partícula', 1.15, [0, -0.6], { letra: 'interfaz' }), letra('x    y', 0.9, [0, 0.9])],
-      aparte: [0, 2, 0],
-      turno: 0.5,
-    },
+  const suPuntero = puntero(
+    'shared-new',
+    'aparte/puntero',
+    'shared_ptr r',
+    [DERECHA - 7.2, SUELO, Z_PUNTEROS],
+    estado,
   );
   const monton = (id: string, [x, , z]: V3, bytes: number, libre: boolean): Solido =>
-    caja(id, 'aparte', [x, 0, z], [bytes * BYTE + 1, SUELO, FONDO + 1.2], 'carton', {
+    caja(id, 'aparte', [x, 0, z], [bytes * BYTE + 1, SUELO, FONDO + 0.8], 'carton', {
       tono: -0.35,
-      impresos: libre ? [letra(`${String(bytes)} bytes`, 0.95, [0, 0], { letra: 'interfaz' })] : [],
+      impresos: libre ? [letra(`${String(bytes)} bytes`, 1.5, [0, 0], { letra: 'interfaz' })] : [],
     });
+  const izquierda = enObjeto[0] - 8 * BYTE;
+  const baja = (id: string, cual: 'objeto' | 'bloque', corre: number, a: V3): readonly Solido[] =>
+    flecha(
+      id,
+      'aparte/puntero',
+      encimaDe(suPuntero, `shared-new/${cual}`, corre),
+      a,
+      { arco: 1.3 },
+      { ...DUENO, luz: 0.15 },
+    );
   return [
     monton('aparte/monton-del-objeto', enObjeto, 16, false),
     monton('aparte/monton-del-bloque', enBloque, 24, !hayBloque),
-    objeto,
+    particula('aparte/objeto', enObjeto, 16 * BYTE - 0.12, hayLuz(estado, 'aparte/objeto'), {}),
     ...(hayBloque
       ? [
           ...bloque,
           ...suPuntero,
-          ...flecha(
-            'shared-new/objeto/flecha',
-            'puntero/objeto',
-            encimaDe(suPuntero, 'shared-new/objeto', -1.4),
-            [corrido - 4 * BYTE - 1.4, SUELO + 1.9, Z_DELANTE - 1.5],
-            { arco: 1.4 },
-            { luz: 0.15, aparte: [0, 1.5, 0], turno: 0.2 },
-          ),
-          ...flecha(
-            'shared-new/bloque/flecha',
-            'puntero/bloque',
-            encimaDe(suPuntero, 'shared-new/bloque', -1.8),
-            [DERECHA - 12 * BYTE + 0.8, SUELO + ALTO, Z_BLOQUE - 1.7],
-            { arco: 1.2 },
-            { luz: 0.15, aparte: [0, 1.5, 0], turno: 0.2 },
-          ),
+          ...baja('shared-new/objeto/flecha', 'objeto', 0.1, [
+            izquierda + 0.5,
+            SUELO + 1.9,
+            enObjeto[2] - 1.5,
+          ]),
+          ...baja('shared-new/bloque/flecha', 'bloque', -1.8, [
+            DERECHA - 12 * BYTE + 0.8,
+            SUELO + ALTO,
+            Z_BLOQUE - 1.7,
+          ]),
           ...flecha(
             'aparte/que-liberar',
             'aparte/bloque',
             encimaDe(bloque, 'aparte/direccion'),
-            [corrido + 8 * BYTE - 0.6, SUELO + 1.9, Z_DELANTE - 0.6],
+            [izquierda + 16 * BYTE - 0.7, SUELO + 1.9, enObjeto[2] - 0.8],
             { arco: 1.4 },
-            { luz: Math.max(0.15, hayLuz(estado, 'aparte/bloque')), aparte: [0, 1.5, 0], turno: 0.2 },
+            { ...SUBE, luz: Math.max(0.15, hayLuz(estado, 'aparte/bloque')) },
           ),
         ]
       : []),
@@ -331,6 +329,6 @@ function conNew(estado: Estado): readonly Solido[] {
 
 const solidosDe = (estado: Estado): readonly Solido[] => [...conMakeShared(estado), ...conNew(estado)];
 
-const { metros, pose } = conCamara(solidosDe(REPOSO), { grados: -6, altura: 48 });
+const { metros, pose } = conCamara(solidosDe(REPOSO), { grados: -6, altura: 50 });
 
 export const montaje = (estado: Estado): Montaje => ({ metros, pose, solidos: solidosDe(estado) });

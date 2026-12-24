@@ -181,6 +181,13 @@ const dondeEsta = (cual: Paquete, { donde }: Estado): V3 => [
   VIAS[cual],
 ];
 
+/** El nombre de una cosa, en una etiqueta de papel. Impreso en lo oscuro, unas veces sale en blanco y otras en negro. */
+const etiqueta = (id: string, pieza: IdPieza, en: V3, texto: string, mas: Mas): Solido =>
+  caja(id, pieza, en, [anchoDeLetra(texto, 0.95) + 0.5, 0.08, 1.35], 'papel', {
+    impresos: [letra(texto, 1.05, [0, 0], { letra: 'interfaz' })],
+    ...mas,
+  });
+
 /** El sitio de un byte en su bandeja, contado desde el centro de ella. */
 const enSuCasilla = (byte: number): readonly [number, number] => [
   ((byte % POR_FILA) - (POR_FILA - 1) / 2) * BYTE.paso,
@@ -262,11 +269,14 @@ function paquete(cual: Paquete, estado: Estado): readonly Solido[] {
       'laca',
       {
         tono: 0.1,
-        impresos: [letra(rotulo, 1.05, [0, BANDEJA.fondo / 2 - 0.85], { letra: 'interfaz', tinta: 'claro' })],
         aparte: [0, sube, 0],
         turno: 0,
       },
     ),
+    etiqueta(`${cual}-rotulo`, cual, [en[0], en[1], en[2] + BANDEJA.fondo / 2 - 0.85], rotulo, {
+      aparte: [0, sube, 0],
+      turno: 0,
+    }),
     ...campos.flatMap((uno, lugar) => {
       const pieza =
         cual === 'ida' ? `ida/${uno.campo}` : uno.campo === 'butaca' ? 'vuelta/butaca' : 'vuelta/cabecera';
@@ -345,9 +355,9 @@ const piezaDe = (lado: Lado, piso: Piso): IdPieza =>
 const maquina = (lado: Lado): readonly Solido[] => [
   caja(lado, lado, [CENTRO[lado], MESA, 0], [TORRE.ancho + 0.4, TORRE.base, 17.6], 'plastico', {
     tono: 0.5,
-    impresos: [letra(lado, 1.35, [0, 7.8], { letra: 'interfaz', tinta: 'claro' })],
     turno: 0,
   }),
+  etiqueta(`${lado}-rotulo`, lado, [CENTRO[lado], MESA + TORRE.base, 7.95], lado, { turno: 0 }),
   ...PISOS.flatMap((piso, i): readonly Solido[] => [
     ...(i === 0
       ? []
@@ -373,6 +383,8 @@ const maquina = (lado: Lado): readonly Solido[] => [
 ];
 
 const CUERPO = 1.08;
+/** Lo que se pasa a la función, escrito como en el programa. */
+const NOMBRE = JSON.stringify('ana');
 /** Lo que mide a lo ancho una ficha de un renglón, con el margen justo. */
 const loQuePide = (texto: string): number => anchoDeLetra(texto, CUERPO) + 0.55;
 
@@ -406,7 +418,7 @@ const usuario = ({ devuelve, luces }: Estado): readonly Solido[] => {
       'usuario-dice',
       pieza,
       enElPiso('cliente', 'arriba', 0, 0, 1.25),
-      { texto: 'compra("ana")' },
+      { texto: `compra(${NOMBRE})` },
       { luz, ...alSubir('arriba', 0.5) },
     ),
     ficha(
@@ -422,8 +434,8 @@ const usuario = ({ devuelve, luces }: Estado): readonly Solido[] => {
 /** Un cabo pasa de una cosa a la otra: el nombre a bytes en el cliente, y al revés en el servidor. */
 function cabo(lado: Lado, hecho: boolean, luz: number): readonly Solido[] {
   const pieza = `${lado}/cabo`;
-  const [nombre, bytes] = ['"ana"', '61 6e 61'];
-  const [de, a] = lado === 'cliente' ? [nombre, bytes] : [bytes, nombre];
+  const bytes = '61 6e 61';
+  const [de, a] = lado === 'cliente' ? [NOMBRE, bytes] : [bytes, NOMBRE];
   const mas = alSubir('cabo', 0.5);
   const x0 = -TORRE.ancho / 2 + 0.6 + loQuePide(de) / 2;
   const x1 = TORRE.ancho / 2 - 0.6 - loQuePide(a) / 2;

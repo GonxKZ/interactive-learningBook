@@ -1,5 +1,8 @@
 /** Los paquetes dibujados son los que manda el programa, y están donde cuenta la lámina en cada paso. */
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { z } from 'zod';
 import lamina from '#contenido/laminas/lam-una-llamada-remota/lamina.ts';
 import { CAMPOS, estadoDelPaso, montaje, REPOSO } from '#contenido/laminas/lam-una-llamada-remota/montaje.ts';
 import type { Estado } from '#contenido/laminas/lam-una-llamada-remota/montaje.ts';
@@ -27,10 +30,31 @@ const pasos = (recorrido: string): readonly Estado[] =>
     estadoDelPaso(recorrido, i),
   );
 
+/** Lo que escribió `de_verdad.py` al mandarlos por UDP: quién manda cada paquete, lo que mide y sus bytes. */
+const loQueMando = (
+  quien: 'cliente' | 'servidor',
+): { readonly mide: number; readonly bytes: readonly string[] } => {
+  const { pasos: deVerdad } = z
+    .object({ pasos: z.array(z.object({ id: z.string(), salida: z.string() })) })
+    .parse(
+      JSON.parse(
+        readFileSync(
+          resolve(import.meta.dirname, '../../ejemplos/llamadas-remotas/protocolo/resultados.json'),
+          'utf8',
+        ),
+      ),
+    );
+  const salida = deVerdad.find(({ id }) => id === 'de-verdad')?.salida ?? '';
+  const paquete = new RegExp(`^${quien} (\\d+) bytes\\n((?: +[0-9a-f ]+\\n)+)`, 'mu').exec(salida);
+  return { mide: Number(paquete?.[1]), bytes: (paquete?.[2] ?? '').trim().split(/\s+/u) };
+};
+
 describe('los paquetes', () => {
-  it('miden 31 bytes y 28', () => {
-    expect(bytesDe(CAMPOS.ida(false))).toHaveLength(31);
-    expect(bytesDe(CAMPOS.vuelta('resultado'))).toHaveLength(28);
+  it('son byte a byte los que mandó el programa', () => {
+    const [llamada, resultado] = [loQueMando('cliente'), loQueMando('servidor')];
+    expect([llamada.mide, resultado.mide]).toEqual([31, 28]);
+    expect(bytesDe(CAMPOS.ida(false))).toEqual(llamada.bytes);
+    expect(bytesDe(CAMPOS.vuelta('resultado'))).toEqual(resultado.bytes);
   });
 
   it('cada campo ocupa los bytes que dice su ficha', () => {

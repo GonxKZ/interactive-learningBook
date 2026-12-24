@@ -1,6 +1,6 @@
 {
   "id": "particulas-en-cpu/bits",
-  "huella": "1b08167a1e51a2ad97487c564353a3d22e610d06ba90eac4c8632cf5a31fce90",
+  "huella": "14a072ee9c23b86723415836de5b536e1c6681a497a24f999d436f50c7cc2282",
   "huellas": {
     "manifiesto": "0ea2e87fa9ade9e072eda4514179bcd64a56e379ed1f3c16e6163ec7454525c3",
     "archivos": [
@@ -42,7 +42,7 @@
       },
       {
         "nombre": "comparar.cpp",
-        "huella": "05424fe673bcc057e4894ab1a3e2bce643799328dd38ab3c4e61777e4614e0d0"
+        "huella": "85567b1c57f1adc1801a34db2156057ebe10d85a0f630a7f991366696c8dd0e5"
       },
       {
         "nombre": "al-reves.cpp",
@@ -58,7 +58,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-23T17:46:13.757Z",
+  "ejecutado": "2026-12-24T20:25:19.813Z",
   "herramientas": {
     "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
@@ -86,7 +86,7 @@
       "orden": "./comparar pasos",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "             distintas   la de en medio   la que más   energía media   fuera\n   10 pasos      29        0.0e+00       9.5e-07     3.61 y 3.61    0\n   50 pasos     658        2.4e-07       1.3e-05     4.39 y 4.39    0\n  100 pasos    1012        4.7e-06       8.7e-05     4.60 y 4.60    0\n  200 pasos    1024        4.7e-04       1.4e-01     4.73 y 4.74    0\n  400 pasos    1024        1.2e+00       6.1e+00     4.82 y 4.83    0\n 1000 pasos    1024        5.2e+00       1.6e+01     5.09 y 4.92    0\n",
+      "salida": "             distintas   la de en medio   la que más   energía del movimiento   fuera\n   10 pasos      29        0.0e+00       9.5e-07            3.61 y 3.61           0\n   50 pasos     658        2.4e-07       1.3e-05            4.39 y 4.39           0\n  100 pasos    1012        4.7e-06       8.7e-05            4.60 y 4.60           0\n  200 pasos    1024        4.7e-04       1.4e-01            4.73 y 4.74           0\n  400 pasos    1024        1.2e+00       6.1e+00            4.82 y 4.83           0\n 1000 pasos    1024        5.2e+00       1.6e+01            5.09 y 4.92           0\n",
       "errores": ""
     },
     {

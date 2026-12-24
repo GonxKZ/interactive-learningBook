@@ -107,7 +107,7 @@ void muchos_pasos(int cuantas) {
     const float lado = lado_para(cuantas);
     todos_contra_todos::Caja a(partida(cuantas, 2026), lado, 1);
     con_rejilla::Caja b(partida(cuantas, 2026), lado, 1);
-    std::printf("             distintas   la de en medio   la que más   energía media   fuera\n");
+    std::printf("             distintas   la de en medio   la que más   energía del movimiento   fuera\n");
     int dados = 0;
     for (const int pasos : {10, 50, 100, 200, 400, 1000}) {
         a.avanzar(pasos - dados);
@@ -124,7 +124,7 @@ void muchos_pasos(int cuantas) {
             de_b += (double(vb[i].vx) * vb[i].vx + double(vb[i].vy) * vb[i].vy) / 2;
         }
         std::ranges::sort(aparta);
-        std::printf("%5d pasos  %6td       %8.1e      %8.1e     %.2f y %.2f    %d\n", pasos,
+        std::printf("%5d pasos  %6td       %8.1e      %8.1e            %.2f y %.2f           %d\n", pasos,
                     std::ranges::count_if(aparta, [](double d) { return d > 0; }), aparta[cuantas / 2], aparta.back(),
                     de_a / cuantas, de_b / cuantas, fuera);
     }

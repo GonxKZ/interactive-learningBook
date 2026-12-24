@@ -117,7 +117,10 @@ function Gente({ estado, pieza, dato }: ConEstado) {
   );
 }
 
-/** Una columna por turno y un cuadro por trabajador. Los turnos que aún no han sido dejan su hueco. */
+/**
+ * Una columna por turno y un cuadro por trabajador. Los turnos que aún no han sido dejan su hueco, y va del color de la
+ * cadena si se lo guarda ella.
+ */
 const Ranuras = ({
   ranuras,
   conNumeros,
@@ -126,11 +129,12 @@ const Ranuras = ({
   readonly conNumeros: boolean;
 }) => (
   <span className="vor-ranuras" aria-hidden>
-    {ranuras.map(({ ancho, turno, tareas }, lugar) => (
+    {ranuras.map(({ ancho, turno, tareas, guardada }, lugar) => (
       <span
         key={lugar}
         className="vor-ranura"
         data-hay={si(turno !== null)}
+        data-guardada={si(guardada)}
         style={con({ '--parte-de-turno': ancho })}
       >
         <span className="vor-pila">
@@ -156,23 +160,30 @@ function Cuentas({ estado, pieza, dato }: ConEstado) {
   const caben = Math.max(Math.ceil(trabajo / trabajadores), profundidad);
   const { llenas, sinLlenar: aMedias } = ranurasDe(estado);
   const conNumeros = caben <= RANURAS_CON_NUMERO && trabajadores <= TRABAJADORES_CON_NUMERO;
+  const van = llenos + sinLlenar;
   return (
     <div className="vor-cuentas" style={con({ '--caben': caben })}>
       <div className="vor-cuenta" {...pieza('llenos')}>
-        <span>
-          llenos <b {...dato}>{llenos}</b> de {conComa(trabajo / trabajadores)}
+        <span className="vor-cuantos">
+          <span>
+            llenos <b {...dato}>{llenos}</b> de {conComa(trabajo / trabajadores)}
+          </span>
+          {llenos > 0 && <small>turno</small>}
         </span>
         <Ranuras ranuras={llenas} conNumeros={conNumeros} />
       </div>
       <div className="vor-cuenta" {...pieza('sin-llenar')}>
-        <span>
-          sin llenar <b {...dato}>{sinLlenar}</b> de {profundidad}
+        <span className="vor-cuantos">
+          <span>
+            sin llenar <b {...dato}>{sinLlenar}</b> de {profundidad}
+          </span>
+          {sinLlenar > 0 && <small>turno</small>}
         </span>
         <Ranuras ranuras={aMedias} conNumeros={conNumeros} />
       </div>
       <p className="vor-tope" {...pieza('tope')}>
-        van {llenos + sinLlenar} {llenos + sinLlenar === 1 ? 'turno' : 'turnos'}, y el tope es{' '}
-        <b {...dato}>{conComa(tope)}</b>
+        {van === 1 ? 'va 1 turno' : `van ${van} turnos`}, y el tope es {conComa(trabajo / trabajadores)} +{' '}
+        {profundidad} = <b {...dato}>{conComa(tope)}</b>
       </p>
     </div>
   );

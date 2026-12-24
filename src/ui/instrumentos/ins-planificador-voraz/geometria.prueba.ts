@@ -133,7 +133,36 @@ describe('los turnos, donde caben', () => {
     const estado = dar({ grafo: 'fila-y-sueltas', trabajadores: 3 }, [5, 1, 2, 3, 4, 6, 7]);
     const { llenas, sinLlenar } = ranurasDe(estado);
     expect(llenas.map(({ tareas }) => tareas)).toEqual([[5, 1, 2], [3, 4, 6], []]);
-    expect(sinLlenar[0]).toEqual({ ancho: 1, turno: 3, tareas: [7, null, null] });
+    expect(sinLlenar[0]).toEqual({ ancho: 1, turno: 3, tareas: [7, null, null], guardada: false });
+  });
+
+  it.each(partidas)(
+    'con «$grafo» y $trabajadores, a la cadena que queda le cabe un hueco por tarea',
+    (cual) => {
+      for (const estado of historia(cual)) {
+        const { llenas, sinLlenar } = ranurasDe(estado);
+        // Si no cupieran todos, la demostración sería falsa.
+        expect(sinLlenar.filter(({ guardada }) => guardada)).toHaveLength(cadenaDe(estado).length);
+        expect([...llenas, ...sinLlenar].some(({ guardada, turno }) => guardada && turno !== null)).toBe(
+          false,
+        );
+        expect(llenas.some(({ guardada }) => guardada)).toBe(false);
+      }
+    },
+  );
+
+  it('un turno sin llenar gasta un hueco de la cadena, y uno lleno que la acorta deja uno libre para siempre', () => {
+    const guardados = (tareas: readonly number[]): readonly boolean[] =>
+      ranurasDe(dar({ grafo: 'fila-y-sueltas', trabajadores: 2 }, tareas)).sinLlenar.map(
+        ({ guardada }) => guardada,
+      );
+    expect(guardados([])).toEqual([true, true, true, true]);
+    // Lleno, con la primera de la fila: la cadena baja a tres.
+    expect(guardados([5, 1])).toEqual([true, true, true, false]);
+    // Lleno, sin tocar la fila: sigue midiendo cuatro.
+    expect(guardados([1, 2])).toEqual([true, true, true, true]);
+    // Con las sueltas ya hechas, el siguiente se queda sin llenar.
+    expect(guardados([1, 2, 3, 4, 5])).toEqual([false, true, true, true]);
   });
 });
 

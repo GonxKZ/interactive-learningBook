@@ -260,9 +260,17 @@
     min-block-size: 2.2em;
   }
 
-  .vor-cuenta > span:first-child {
-    line-height: max(1.25em, calc(var(--trabajadores) * var(--cuadro)));
+  /* A la altura de los cuadros, cuántos van. Debajo, qué son los números que llevan al pie. */
+  .vor-cuantos {
+    display: grid;
+    grid-template-rows: max(1.25em, calc(var(--trabajadores) * var(--cuadro))) 1.2em;
+    align-items: center;
     white-space: nowrap;
+  }
+
+  .vor-cuantos > small {
+    justify-self: end;
+    color: var(--tinta-secundaria);
   }
 
   /* Los dos renglones van a la misma escala: un hueco es un turno. */
@@ -291,6 +299,10 @@
 
   .vor-ranura[data-hay] > .vor-pila {
     outline: var(--trazo) solid var(--tinta);
+  }
+
+  .vor-ranura[data-guardada] > .vor-pila {
+    background: var(--acento-suave);
   }
 
   .vor-pila > i {
@@ -353,8 +365,16 @@
       grid-template-columns: minmax(0, 1fr);
     }
 
-    .vor-cuenta > span:first-child {
-      line-height: 1.5em;
+    .vor-cuantos {
+      grid-template-rows: 1.5em;
+    }
+
+    .vor-cuantos > small {
+      display: none;
+    }
+
+    .vor-ranura[data-hay]:first-child > small::before {
+      content: 'turno ';
     }
   }
 

@@ -127,6 +127,8 @@ export interface Ranura {
   readonly ancho: number;
   readonly turno: number | null;
   readonly tareas: readonly (number | null)[];
+  /** Todavía se puede gastar. De los turnos sin llenar quedan, como mucho, tantos como tareas tiene la cadena. */
+  readonly guardada: boolean;
 }
 
 /** Los turnos llenos en los sitios que caben en T₁/P y los que no se llenaron en los de T∞. */
@@ -141,15 +143,19 @@ export function ranurasDe(estado: Estado): {
     tareas: Array.from({ length: trabajadores }, (_, quien) => tareas[quien] ?? null),
     lleno: tareas.length === trabajadores,
   }));
-  const poner = (lleno: boolean, sitio: number): readonly Ranura[] => {
+  const poner = (lleno: boolean, sitio: number, guardadas = 0): readonly Ranura[] => {
     const suyos = turnos.filter((turno) => turno.lleno === lleno);
     return Array.from({ length: Math.ceil(sitio) }, (_, lugar): Ranura => ({
       ancho: Math.min(1, sitio - lugar),
       turno: suyos[lugar]?.turno ?? null,
       tareas: suyos[lugar]?.tareas ?? [],
+      guardada: lugar >= suyos.length && lugar < suyos.length + guardadas,
     }));
   };
-  return { llenas: poner(true, trabajo / trabajadores), sinLlenar: poner(false, profundidad) };
+  return {
+    llenas: poner(true, trabajo / trabajadores),
+    sinLlenar: poner(false, profundidad, cadenaDe(estado).length),
+  };
 }
 
 /** La tarea va de su sitio en el grafo a quien la hace. */

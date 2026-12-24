@@ -174,9 +174,13 @@ const montadas = Object.entries(montajes).flatMap(([ruta, modulo]) => {
   const lamina = laminas[ruta.replace('montaje.ts', 'lamina.ts')];
   const guion = guiones[ruta.replace('montaje.ts', 'guion.ts')];
   if (lamina === undefined) return [];
-  return [
-    { id: lamina.id, lamina, enCadaPaso: guion === undefined ? conPlano(lamina, modulo) : conSuGuion(guion) },
-  ];
+  let hecho: EnCadaPaso | null = null;
+  // Se calcula al ir a mirarla. Si no, para comprobar una sola lámina habría que preparar las de todo el libro.
+  const enCadaPaso: EnCadaPaso = (tamano, alto) => {
+    hecho ??= guion === undefined ? conPlano(lamina, modulo) : conSuGuion(guion);
+    return hecho(tamano, alto);
+  };
+  return [{ id: lamina.id, lamina, enCadaPaso }];
 });
 
 test.each(montadas)(

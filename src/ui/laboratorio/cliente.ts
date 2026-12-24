@@ -50,6 +50,23 @@ async function arrancar(elemento: HTMLElement): Promise<void> {
   elemento.dataset['viva'] = '';
 }
 
+/** Los fotogramas de cada escena van en un `<noscript>`: para quien tiene JavaScript son texto hasta que imprime. */
+function sacarLosDelPapel(): void {
+  for (const guardados of document.querySelectorAll('.banco-marco > noscript')) {
+    const molde = document.createElement('template');
+    molde.innerHTML = guardados.textContent;
+    guardados.replaceWith(molde.content);
+  }
+}
+if (typeof matchMedia !== 'undefined') {
+  const papel = matchMedia('print');
+  if (papel.matches) sacarLosDelPapel();
+  papel.addEventListener('change', ({ matches }) => {
+    if (matches) sacarLosDelPapel();
+  });
+  addEventListener('beforeprint', sacarLosDelPapel);
+}
+
 if (typeof customElements !== 'undefined' && customElements.get('estratos-banco') === undefined) {
   customElements.define(
     'estratos-banco',

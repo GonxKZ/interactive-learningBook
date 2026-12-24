@@ -1,0 +1,304 @@
+import fc from 'fast-check';
+import { describe, expect, it } from 'vitest';
+import { anchoDeLetra, camaraDe, proyectar } from './camara.ts';
+import {
+  bandeja,
+  caja,
+  celdas,
+  conCamara,
+  enFila,
+  flecha,
+  letra,
+  limites,
+  medidaDe,
+  pasosDe,
+  sitiosDelArbol,
+  tarjeta,
+  verTodo,
+} from './formas.ts';
+import type { Rama } from './formas.ts';
+import type { Solido, V3 } from './montaje.ts';
+
+const unidadV3 = fc.tuple(
+  fc.integer({ min: -40, max: 40 }),
+  fc.integer({ min: 0, max: 20 }),
+  fc.integer({ min: -40, max: 40 }),
+);
+const mide = fc.tuple(
+  fc.integer({ min: 1, max: 30 }),
+  fc.integer({ min: 1, max: 10 }),
+  fc.integer({ min: 1, max: 30 }),
+);
+const cajas = fc
+  .array(fc.tuple(unidadV3, mide), { minLength: 1, maxLength: 8 })
+  .map((unas) => unas.map(([en, m], i) => caja(`c${String(i)}`, null, en, m, 'papel')));
+
+describe('caja y letra', () => {
+  it('sin pieza no lleva `pieza`, y lo que se añade manda', () => {
+    expect(caja('a', null, [0, 0, 0], [1, 2, 3], 'papel')).not.toHaveProperty('pieza');
+    expect(caja('a', 'p', [0, 0, 0], [1, 2, 3], 'papel', { luz: 1, turno: 0.5 })).toEqual({
+      id: 'a',
+      pieza: 'p',
+      forma: 'caja',
+      en: [0, 0, 0],
+      mide: [1, 2, 3],
+      material: 'papel',
+      luz: 1,
+      turno: 0.5,
+    });
+  });
+
+  it('la letra es de código si no se dice otra', () => {
+    expect(letra('x', 1)).toEqual({ texto: 'x', en: [0, 0], cuerpo: 1, letra: 'codigo' });
+    expect(letra('x', 1, [2, 3], { letra: 'interfaz', tinta: 'claro' })).toEqual({
+      texto: 'x',
+      en: [2, 3],
+      cuerpo: 1,
+      letra: 'interfaz',
+      tinta: 'claro',
+    });
+  });
+});
+
+describe('tarjeta', () => {
+  it('la letra cabe siempre, a lo ancho y a lo hondo, y los renglones no se pisan', () => {
+    fc.assert(
+      fc.property(
+        fc.array(fc.string({ maxLength: 40 }), { minLength: 1, maxLength: 6 }),
+        fc.double({ min: 0.2, max: 4, noNaN: true }),
+        (renglones, cuerpo) => {
+          const una = tarjeta('t', null, [0, 0, 0], { renglones, cuerpo });
+          if (una.forma !== 'caja') throw new Error('Una tarjeta es una caja');
+          const zs = (una.impresos ?? []).map(({ en: [, z] }) => z);
+          for (const { texto, en, cuerpo: suyo } of una.impresos ?? []) {
+            expect(anchoDeLetra(texto, suyo)).toBeLessThan(una.mide[0]);
+            expect(Math.abs(en[1]) + suyo / 2).toBeLessThan(una.mide[2] / 2 + 1e-9);
+          }
+          zs.slice(1).forEach((z, i) => {
+            expect(z - (zs[i] ?? 0)).toBeGreaterThanOrEqual(cuerpo * 1.25 - 1e-9);
+          });
+        },
+      ),
+    );
+  });
+
+  it('un renglón vacío deja su sitio y no se imprime', () => {
+    const una = tarjeta('t', 'p', [0, 0, 0], { renglones: ['a', '', 'b'] });
+    expect(una.impresos?.map(({ texto, en }) => [texto, en[1]])).toEqual([
+      ['a', -1.25],
+      ['b', 1.25],
+    ]);
+  });
+
+  it('crece por encima de lo que se le pide solo si hace falta', () => {
+    expect(medidaDe({ renglones: ['a'], ancho: 9, fondo: 5 })).toEqual([9, 5]);
+    expect(medidaDe({ renglones: ['abcdefghij'], ancho: 2 })[0]).toBeCloseTo(6.2 + 1.2);
+  });
+
+  it('acepta otra letra, otra tinta y otro material', () => {
+    const una = tarjeta('t', null, [0, 0, 0], {
+      renglones: ['a'],
+      letra: 'interfaz',
+      tinta: 'acento',
+      material: 'cobre',
+      grosor: 2,
+    });
+    expect(una).toMatchObject({ material: 'cobre', mide: [expect.any(Number), 2, expect.any(Number)] });
+    expect(una.impresos).toEqual([{ texto: 'a', en: [0, 0], cuerpo: 1, letra: 'interfaz', tinta: 'acento' }]);
+  });
+});
+
+describe('enFila', () => {
+  it('reparte a la misma distancia y deja el centro donde se pide', () => {
+    expect(enFila(3, 2, [10, 1, 5])).toEqual([
+      [8, 1, 5],
+      [10, 1, 5],
+      [12, 1, 5],
+    ]);
+    expect(enFila(2, 4, [0, 0, 1], 'z')).toEqual([
+      [0, 0, -1],
+      [0, 0, 3],
+    ]);
+    expect(enFila(0, 2)).toEqual([]);
+  });
+});
+
+describe('celdas', () => {
+  it('ninguna pisa a la de al lado, por larga que sea su letra', () => {
+    fc.assert(
+      fc.property(fc.array(fc.string({ maxLength: 20 }), { minLength: 2, maxLength: 12 }), (textos) => {
+        const fila = celdas('f', 'p', { celdas: textos.map((texto) => ({ texto })), centro: [0, 0, 0] });
+        const bordes = fila.map((una) => limites([una]));
+        bordes.slice(1).forEach(([de], i) => {
+          expect(de[0]).toBeGreaterThan(bordes[i]?.[1][0] ?? Infinity);
+        });
+      }),
+    );
+  });
+
+  it('cada una puede ser su propia pieza, con su luz y su letrero al pie', () => {
+    const fila = celdas(
+      'f',
+      'fila',
+      {
+        celdas: [{ texto: '7f', pieza: 'fila/primera', luz: 1 }, {}],
+        centro: [0, 0, 0],
+        alPie: (i) => `+${String(i)}`,
+      },
+      { aparte: [0, 2, 0] },
+    );
+    expect(fila.map(({ id, pieza, luz }) => [id, pieza, luz])).toEqual([
+      ['f/0', 'fila/primera', 1],
+      ['f/0/pie', 'fila/primera', undefined],
+      ['f/1', 'fila', 0],
+      ['f/1/pie', 'fila', undefined],
+    ]);
+    expect(fila[0]?.impresos?.[0]?.texto).toBe('7f');
+    expect(fila[1]?.impresos?.[0]?.texto).toBe('+0');
+    expect(fila[2]?.impresos).toEqual([]);
+    expect(fila.every(({ aparte }) => aparte?.[1] === 2)).toBe(true);
+    // El pie va delante de su celda, sin tocarla.
+    expect(limites(fila.slice(1, 2))[0][2]).toBeGreaterThan(limites(fila.slice(0, 1))[1][2]);
+  });
+});
+
+describe('limites y bandeja', () => {
+  it('cuenta las copias, los hilos y lo que no tiene medida', () => {
+    const copias: Solido = {
+      ...caja('a', null, [0, 0, 0], [2, 1, 2], 'papel'),
+      copias: { cuantas: [3, 1, 2], paso: [4, 0, 5] },
+    };
+    expect(limites([copias])).toEqual([
+      [-1, 0, -1],
+      [9, 1, 6],
+    ]);
+    expect(limites(flecha('f', null, [0, 0, 0], [5, 1, -3]).slice(0, 1))).toEqual([
+      [0, 0, -3],
+      [5, 1, 0],
+    ]);
+  });
+
+  it('la bandeja los rodea a todos y queda justo debajo', () => {
+    fc.assert(
+      fc.property(cajas, (unas) => {
+        const [de, a] = limites(unas);
+        const [suDe, suA] = limites([bandeja('b', null, unas, { margen: 0.5, grosor: 0.3 })]);
+        expect(suDe[0]).toBeCloseTo(de[0] - 0.5);
+        expect(suA[2]).toBeCloseTo(a[2] + 0.5);
+        expect(suA[1]).toBeCloseTo(de[1]);
+        expect(suDe[1]).toBeCloseTo(de[1] - 0.3);
+      }),
+    );
+  });
+});
+
+describe('flecha', () => {
+  it('tendida llega con su bola, y recogida se queda en su principio casi sin verse', () => {
+    const [hilo, punta] = flecha('f', 'p', [0, 1, 0], [5, 2, 0], { radio: 0.1, arco: 2 }, { turno: 1 });
+    expect(hilo).toMatchObject({ forma: 'hilo', hasta: [5, 2, 0], arco: 2, luz: 1, pieza: 'p', turno: 1 });
+    expect(punta).toMatchObject({ id: 'f/punta', forma: 'esfera', mide: [0.4, 0.4, 0.4], en: [5, 1.8, 0] });
+    const [suelto, sinPunta] = flecha('f', null, [0, 1, 0], [5, 2, 0], { tendida: false });
+    expect(suelto).toMatchObject({ hasta: [0, 1.01, 0], arco: 0, luz: 0, radio: 0.001 });
+    expect(suelto).not.toHaveProperty('pieza');
+    expect(sinPunta).toMatchObject({ mide: [0.002, 0.002, 0.002] });
+  });
+});
+
+describe('sitiosDelArbol', () => {
+  const { arbol } = fc.letrec<{ arbol: Rama }>((tie) => ({
+    arbol: fc.record({
+      id: fc.uuid(),
+      hijos: fc.oneof(
+        { maxDepth: 4 },
+        fc.constant<readonly Rama[]>([]),
+        fc.array(tie('arbol'), { maxLength: 3 }),
+      ),
+    }),
+  }));
+  const nodos = ({ id, hijos = [] }: Rama): readonly string[] => [id, ...hijos.flatMap(nodos)];
+
+  it('dos nodos del mismo nivel nunca están más cerca que dos hojas', () => {
+    fc.assert(
+      fc.property(arbol, (raiz) => {
+        const sitios = sitiosDelArbol(raiz, { entreHojas: 3, entreNiveles: 4 });
+        expect([...sitios.keys()].sort()).toEqual([...nodos(raiz)].sort());
+        const porNivel = Map.groupBy(sitios.values(), ([, , z]) => z);
+        for (const fila of porNivel.values()) {
+          const xs = fila.map(([x]) => x).sort((a, b) => a - b);
+          xs.slice(1).forEach((x, i) => {
+            expect(x - (xs[i] ?? 0)).toBeGreaterThanOrEqual(3 - 1e-9);
+          });
+        }
+      }),
+    );
+  });
+
+  it('el padre queda en medio, la raíz al fondo, y todo alrededor del centro', () => {
+    const sitios = sitiosDelArbol(
+      { id: 'r', hijos: [{ id: 'a' }, { id: 'b', hijos: [{ id: 'c' }, { id: 'd' }] }] },
+      { entreHojas: 2, entreNiveles: 3, centro: [10, 1, 0] },
+    );
+    expect(Object.fromEntries(sitios)).toEqual({
+      a: [8, 1, 0],
+      b: [11, 1, 0],
+      c: [10, 1, 3],
+      d: [12, 1, 3],
+      r: [9.5, 1, -3],
+    });
+  });
+
+  it('no admite dos nodos con el mismo nombre', () => {
+    expect(() =>
+      sitiosDelArbol({ id: 'r', hijos: [{ id: 'r' }] }, { entreHojas: 1, entreNiveles: 1 }),
+    ).toThrow('«r»');
+  });
+});
+
+describe('verTodo', () => {
+  const esquinas = (solidos: readonly Solido[]): readonly V3[] => {
+    const [de, a] = limites(solidos);
+    return [de[0], a[0]].flatMap((x) =>
+      [de[1], a[1]].flatMap((y) => [de[2], a[2]].map((z): V3 => [x, y, z])),
+    );
+  };
+
+  it('se ve todo, en el teléfono y en el libro abierto, y más cerca ya no se vería', () => {
+    fc.assert(
+      fc.property(cajas, (unas) => {
+        const pose = verTodo(unas);
+        const seVe = (distancia: number, marco: { ancho: number; alto: number }): boolean =>
+          esquinas(unas).every((esquina) => {
+            const { x, y } = proyectar(camaraDe({ ...pose, distancia }, marco), esquina);
+            return x >= 0 && x <= 1 && y >= 0 && y <= 1;
+          });
+        const marcos = [
+          { ancho: 340, alto: 323 },
+          { ancho: 1108, alto: 324 },
+        ];
+        expect(marcos.every((marco) => seVe(pose.distancia, marco))).toBe(true);
+        expect(marcos.every((marco) => seVe(pose.distancia * 0.8, marco))).toBe(false);
+      }),
+    );
+  });
+
+  it('deja elegir desde dónde, y `conCamara` la pone en el montaje', () => {
+    const unas = [caja('a', null, [0, 0, 0], [4, 1, 4], 'papel')];
+    expect(verTodo(unas, { grados: 10, altura: 60 })).toMatchObject({
+      grados: 10,
+      altura: 60,
+      mira: [0, 0.5, 0],
+    });
+    expect(conCamara(unas)).toEqual({ metros: 1e-2, pose: verTodo(unas), solidos: unas });
+    expect(conCamara(unas, { metros: 1, grados: 5 }).pose.grados).toBe(5);
+    expect(conCamara(unas, { metros: 1 }).metros).toBe(1);
+  });
+});
+
+describe('pasosDe', () => {
+  it('da el estado de cada paso, y avisa del que no hay', () => {
+    const estado = pasosDe({ ida: ['a', 'b'] });
+    expect(estado('ida', 1)).toBe('b');
+    expect(() => estado('ida', 2)).toThrow('El montaje no conoce el paso 3 de «ida»');
+    expect(() => estado('vuelta', 0)).toThrow('«vuelta»');
+  });
+});

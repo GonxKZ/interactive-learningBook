@@ -1,0 +1,540 @@
+En esta caja hay sesenta y cuatro partículas que se empujan cuando están cerca. Debajo pone su huella, un número que resume dónde está cada una y a qué velocidad va, hasta el último bit. Cambia de versión con las lengüetas. Son programas distintos, guardan las partículas de otra manera, hacen las cuentas de otra manera, y la huella no se mueve.
+
+<CajaDeParticulas titulo="Sesenta y cuatro partículas después de un paso, y los bytes de una" pasos={1} seguida={37} />
+
+<Predice id="cuanto-se-gana" pregunta="Con 262 144 partículas, la versión P1 gasta unos mil ciclos en cada una en cada paso. ¿Cuánto se puede bajar en un solo hilo, con los mismos bits?">
+  <Opcion>A la mitad</Opcion>
+  <Opcion correcta>A la sexta parte</Opcion>
+  <Opcion>A la dieciseisava parte, porque el procesador tiene dieciséis carriles</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="particulas-en-cpu/tiempos" paso="primera" />
+
+La que más corre es P6. Usa registros de dieciséis carriles y no va, ni con mucho, dieciséis veces más deprisa. Averiguar qué hacen los demás ocupa buena parte del capítulo.
+
+  </Respuesta>
+</Predice>
+
+La única que tiene otra huella es P0, la primera de todas. También tiene su explicación, y se puede calcular cuánto se aparta.
+
+<Nota titulo="Cómo se ha medido">
+
+Las tablas dan ciclos del núcleo por partícula y paso, en un Zen 4. No cuentan los ratos en que el sistema tenía parado el programa. En la máquina había otros programas, y como cada núcleo del procesador ejecuta dos hilos, un vecino le quita al nuestro parte de las unidades y de la caché. Por eso se repite cada medida durante un segundo y se apunta la más corta. El portátil iba a 1,4 GHz. A otra frecuencia cambiarían los ciclos que se pasan esperando a la memoria.
+
+</Nota>
+
+## Todas contra todas
+
+<Desarrolla tema="el-modelo-y-el-oraculo" />
+
+La caja es un cuadrado, con cuatro partículas por unidad de superficie. Si hay más partículas, la caja crece, y cada una sigue teniendo más o menos las mismas alrededor. Todos los números son `float`.
+
+Dos partículas se empujan si están a menos de 1. Con $r^2$, la distancia al cuadrado, la fuerza es $64\,(1 - r^2)^2$ por la diferencia de posiciones. Vale cero justo a distancia 1, así que no hay ningún escalón cuando una partícula entra o sale del alcance de otra, y como solo usa $r^2$ no hace falta ninguna raíz cuadrada.
+
+<Codigo ejemplo="particulas/cpu" archivo="p0.cpp" region="fuerzas" />
+
+Con las fuerzas sumadas se mueve todo. Primero cambia la velocidad y después, con la velocidad ya nueva, la posición. Es el método de {/* sin enlazar: Euler semiimplícito */}Euler semiimplícito, y un paso dura $1/128$ de segundo, que es una potencia de dos y no añade ningún redondeo.
+
+<Codigo ejemplo="particulas/cpu" archivo="p0.cpp" region="mover" />
+
+`rebotar` le da la vuelta a la que se sale por una pared. Eso es todo el programa, y le llamamos P0.
+
+Se lee de una vez, y cuesta equivocarse. Nyland, Harris y Prins, que lo hicieron en una tarjeta gráfica para simular estrellas, dicen que es fuerza bruta y que con muchos cuerpos se suele combinar con otros métodos <F id="17-2007-nyland-harris-prins-nbody-cuda" en="§31.1, «Introduction»" />. Con $N$ partículas hay que mirar $N(N-1)$ veces. Para lo que sirve P0 es para comprobar a las demás, que son más enrevesadas.
+
+<Predice id="cuantas-sirven" pregunta="Con 4096 partículas, P0 hace casi 17 millones de comparaciones en cada paso. ¿Cuántas acaban en un empujón?">
+  <Opcion>Una de cada diez</Opcion>
+  <Opcion>Una de cada cuarenta</Opcion>
+  <Opcion correcta>Una de cada trescientas, más o menos</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="particulas-en-cpu/bits" paso="parejas" />
+
+Son las dos primeras columnas. Cada partícula tiene unas doce a menos de 1, haya las que haya en la caja, y las demás se miran para nada.
+
+  </Respuesta>
+</Predice>
+
+## Mirar solo alrededor
+
+<Desarrolla tema="la-rejilla" />
+
+Una partícula solo la pueden empujar las que están a menos de 1. Si la caja se divide en cuadros de lado 1, esas están en su cuadro o en los ocho de alrededor. Es una <Define id="rejilla-de-celdas">rejilla de celdas</Define>, y para usarla hace falta tener juntas a las partículas de cada celda.
+
+<Codigo ejemplo="particulas/cpu" archivo="rejilla.hpp" region="repartir" />
+
+Son tres pasadas. La primera cuenta cuántas hay en cada celda, la segunda acumula las cuentas y la tercera da sitio a cada una. Con cinco partículas en las celdas 2, 0, 3, 0 y 3, las cuentas son 2, 0, 1 y 2. Acumuladas, dicen que la celda 0 empieza en el sitio 0, la 1 en el 2, la 2 también en el 2 y la 3 en el 3. La primera partícula, que está en la celda 2, va al sitio 2. La segunda, al 0. La tercera, al 3, la cuarta al 1 y la quinta al 4.
+
+Los sitios se dan de la primera partícula a la última, así que dentro de una celda siguen en el orden que traían. Un reparto que hace eso es estable. Parece un detalle, y dentro de un momento va a importar más que todo lo demás.
+
+<Instrumento id="ins-particulas-versiones" escena="la-rejilla" />
+
+Con las partículas repartidas, las vecinas de una celda se recorren así.
+
+<Codigo ejemplo="particulas/cpu" archivo="rejilla.hpp" region="vecinas" />
+
+`inicio` es el array de las cuentas acumuladas. Las de la celda `c` van de `inicio[c]` hasta donde empieza la siguiente, y no hace falta guardar ninguna lista por celda. Los `max` y los `min` son para las celdas pegadas a la pared, que tienen menos alrededor.
+
+El programa con rejilla es P1. Con 4096 partículas hace 141 212 comparaciones en lugar de casi 17 millones, y encuentra los mismos empujones.
+
+<Salida ejemplo="particulas-en-cpu/tiempos" paso="todos-contra-todos" />
+
+Cuando el número de partículas se dobla, el trabajo de cada una se dobla en P0. En P1 se queda casi igual, porque sus vecinas siguen siendo las mismas.
+
+## La huella de una caja
+
+<Desarrolla tema="mismos-bits" />
+
+Vamos a escribir el programa otras nueve veces y en cada una se puede colar un error, que no se vería en un dibujo si lo único que hace es que una partícula se salte una vecina de vez en cuando.
+
+Para comparar dos versiones, cada una escribe cómo ha quedado la caja en un <Define id="volcado-canonico">volcado canónico</Define>, que es un texto con una sola forma posible. Lleva una línea por partícula, ordenadas por su número, con los bits de sus cuatro `float` en hexadecimal.
+
+```txt
+0 3e86bf03 3b972996 bed53263 3f21f796
+1 3eef62da 3f0c1a97 3cea1d20 3e924102
+```
+
+El orden por número hace falta porque la rejilla cambia las partículas de sitio y cada versión puede tenerlas en un orden distinto. Se escriben los bits porque dos números que solo se distinguen en la última cifra pueden quedar iguales al pasarlos a decimales. De ese texto se calcula su SHA-256, que es la huella. Si dos huellas coinciden, las dos cajas tienen <Define id="equivalencia-bit-a-bit">los mismos bits</Define>, y no hay que discutir qué diferencia es aceptable.
+
+Exigir los mismos bits parece mucho, y casi siempre se puede. Las sumas, las restas y los productos de `float` están definidos hasta el último bit. Dos programas que hagan las mismas operaciones con los mismos números y en el mismo orden dan lo mismo, estén donde estén los datos y aunque el trabajo se reparta entre dieciséis carriles o entre ocho hilos. El orden sí cuenta. En los libros de introducción se ve con dos operaciones, porque `(0.75 / 2) * 3` y `(0.75 * 3) / 2` dan resultados distintos cuando hay pocos bits <F id="dive-into-systems-2020-c4-floating-point" en="§4.8.1, «Fixed-Point Representation»" />. Aquí cada partícula suma los empujones de unas doce vecinas, y si las suma en otro orden le puede salir otro número.
+
+<Predice id="reparto-al-reves" pregunta="Hacemos una P1 que, dentro de cada celda, coloca las partículas al revés de como llegaron. Las celdas y las vecinas son las mismas. ¿Qué pasa con la huella después de un solo paso?">
+  <Opcion>Es la misma, porque se suman los mismos números</Opcion>
+  <Opcion correcta>Es otra</Opcion>
+  <Opcion>Es la misma en el primer paso y otra en el segundo</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="particulas-en-cpu/bits" paso="al-reves" />
+
+Las dos parten de la misma caja, y con un paso ya se separan. Las vecinas se suman en otro orden y a alguna partícula le cambia el último bit de la velocidad.
+
+  </Respuesta>
+</Predice>
+
+Por eso el reparto tiene que ser estable en todas las versiones, y las nueve celdas se recorren siempre en el mismo orden. Son parte del modelo, igual que la fuerza.
+
+El compilador también puede cambiar los bits. Las opciones de GCC dicen que en C++ tiene permiso para juntar un producto y una suma en una <T id="fma">FMA</T> si el procesador la tiene <F id="04-especificacion-2025-gcc-optimize-strict-aliasing" en="«-ffp-contract»" />. Redondea una vez en lugar de dos, y el resultado es algo mejor y es otro.
+
+<Salida ejemplo="particulas-en-cpu/bits" paso="fundidas" />
+
+Con `fast`, que es lo que hace si no se le dice nada, P1 y P10 dan una huella, P4 otra y P6 otra distinta. Cada una le da a GCC ocasiones diferentes de juntar cuentas. Con `off`, las cuatro dan la de siempre. Todos los programas del capítulo se compilan con `-ffp-contract=off`, y ninguno con `-ffast-math`, que deja además cambiar el orden de las sumas.
+
+## Cuando no pueden ser los mismos
+
+<Desarrolla tema="una-tolerancia-calculada" />
+
+P0 y P1 suman los mismos empujones en distinto orden. P0 los suma según nacieron las partículas y P1, celda a celda. No van a tener la misma huella, y habrá que decidir cuánto se pueden separar sin elegir un número a ojo.
+
+En <C id="error-numerico" /> calculamos la <T id="cota-de-error">cota</T> de una suma antes de hacerla. Si se suman $n$ números, lo que sale no se aparta del resultado exacto más de $\gamma_{n-1}$ por la suma de sus tamaños sin signo, con $\gamma_k = ku/(1 - ku)$ y, para `float`, $u = 2^{-24}$. Las dos versiones tienen su error, y en el peor caso uno va hacia arriba y el otro hacia abajo.
+
+$$
+|S_{P0} - S_{P1}| \le 2\,\gamma_{n-1}\,\bigl(|x_1| + |x_2| + \dots + |x_n|\bigr)
+$$
+
+Al pasar de la fuerza a la velocidad hay unos redondeos más, y se añaden igual. Con eso, cada velocidad tiene su propia cota, que depende de cuántas vecinas la empujan y de cuánto.
+
+<Codigo ejemplo="particulas-en-cpu/bits" archivo="comparar.cpp" region="cota" />
+
+<Salida ejemplo="particulas-en-cpu/bits" paso="cota" />
+
+Casi la mitad de las velocidades son distintas, y ninguna se pasa de lo que le toca. La que más se acerca no llega a la mitad. Si P1 se dejara una vecina, la diferencia sería el empujón entero, muchísimo mayor que una cota de una millonésima.
+
+La comparación vale para un paso. Con más, cada versión parte de una caja que ya no es la misma.
+
+<Predice id="mil-pasos" pregunta="En el primer paso, las posiciones de P0 y de P1 son iguales y las velocidades se separan en la séptima cifra. ¿Dónde están las partículas después de mil pasos?">
+  <Opcion>Separadas en la cuarta o la quinta cifra</Opcion>
+  <Opcion>Casi todas en su sitio, y alguna lejos</Opcion>
+  <Opcion correcta>Cada una en otra parte de la caja</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="particulas-en-cpu/bits" paso="muchos-pasos" />
+
+El lado de la caja mide 16. En el paso 400, la mitad de las partículas se han apartado más de una celda, y en el 1000, más de cinco. La energía media sale casi igual en las dos, y ninguna se ha salido.
+
+  </Respuesta>
+</Predice>
+
+Cada choque aumenta la diferencia que traían dos partículas, y el siguiente la vuelve a aumentar. En una simulación larga no se puede pedir que dos versiones con distinto redondeo dejen cada partícula en el mismo sitio, y ninguna de las dos es la buena. Lo que se compara es lo que las dos tienen que cumplir. No se pierde ninguna partícula, ninguna se sale de la caja y la energía media es parecida.
+
+Desde P1 en adelante no hace falta nada de esto, porque todas suman en el orden de P1.
+
+## Dónde está cada partícula
+
+<Desarrolla tema="memoria-de-las-particulas" />
+
+En P1 una partícula ocupa 64 bytes, una línea de caché. El bucle de fuerzas usa ocho, los de `x` e `y`. En <C id="datos-y-cache" /> vimos lo que se hace en estos casos, y aquí están las tres maneras, con otra peor para comparar.
+
+En P1′, el array guarda punteros, y cada partícula está en su propio trozo de memoria. Al repartir se ordenan los punteros, y las partículas se quedan donde estaban, así que dos vecinas de celda pueden estar en puntas opuestas de la memoria. En P2, el color, la edad y lo demás que solo usa el dibujo se van a otro array, y quedan 20 bytes <T id="caliente-y-frio">calientes</T>. En P3 hay un array por campo, <T id="soa">SoA</T>, y las `x` van seguidas.
+
+<Codigo ejemplo="particulas/cpu" archivo="p3.cpp" region="columnas" />
+
+<Predice id="cual-sufre" pregunta="De mil partículas a un millón, ¿a cuál le crece más lo que tarda por partícula?">
+  <Opcion>A P1, que gasta una línea entera por partícula</Opcion>
+  <Opcion correcta>A P1′, la de los punteros</Opcion>
+  <Opcion>A P3, que tiene que leer de varios arrays</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="particulas-en-cpu/tiempos" paso="memoria" />
+
+Con mil partículas, P1′ tarda casi lo mismo que P1, porque todo cabe en la caché y un puntero más no se nota. Con un millón tarda la mitad más. El salto está entre las 16 384 y las 65 536 partículas. A 80 bytes cada una, contando lo que `malloc` se guarda, las primeras son 1,3 MB y las segundas, 5. En medio está la caché de segundo nivel, de 1 MB.
+
+  </Respuesta>
+</Predice>
+
+Un puntero lleva a cualquier parte, y el procesador no puede pedir la línea antes de haberlo leído. En P1, en cambio, las partículas están en el orden de las celdas, que es casi el orden en que se van a usar, así que el procesador adivina las líneas que vienen y las pide por adelantado.
+
+Con P2 y con P3 se gana menos de lo que uno espera. En P2 se mueve la tercera parte de los bytes, pero a este bucle no lo frena la memoria. Por cada partícula hace unas 35 comparaciones y suma unos doce empujones, y lo que lee está casi siempre en la caché, porque acaba de usarlo la celda de al lado. Las columnas van a hacer falta por otro motivo. Dieciséis `x` seguidas son un registro de AVX-512, y en P1 están repartidas entre dieciséis líneas.
+
+## Una suma que no cuenta
+
+<Desarrolla tema="quitar-los-saltos" />
+
+Si no es la memoria, ¿en qué se van ochocientos ciclos? De las 35 vecinas que se miran, unas doce están cerca, y como no hay manera de adivinar cuáles, el `if (r2 < 1.0f)` es un salto que el procesador falla muchas veces.
+
+P4 no pregunta. Hace la cuenta con todas y multiplica por uno o por cero lo que haya salido.
+
+<Codigo ejemplo="particulas/cpu" archivo="p4.cpp" region="fuerzas" />
+
+Un simulador puede contar los saltos que fallaría un predictor sencillo. No es el de este procesador, y sirve para comparar los dos programas.
+
+<Salida ejemplo="particulas-en-cpu/tiempos" paso="saltos" />
+
+<Predice id="mas-instrucciones" pregunta="P4 ejecuta un tercio más de instrucciones y falla menos de la mitad de los saltos. ¿Cuánto tarda, comparada con P3?">
+  <Opcion>Un poco más</Opcion>
+  <Opcion>Lo mismo</Opcion>
+  <Opcion correcta>Más o menos la mitad</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="particulas-en-cpu/tiempos" paso="sin-saltos" />
+
+Hacer cuentas que no sirven sale más barato que equivocarse al adivinar cuáles sobran.
+
+  </Respuesta>
+</Predice>
+
+En las paredes pasa algo parecido, y P4 cambia el signo dando la vuelta al bit que lo guarda, si toca.
+
+Multiplicar por cero y sumar no siempre deja las cosas como estaban, y sin embargo la huella no ha cambiado. Hay dos casos en que cambiaría.
+
+<Codigo ejemplo="particulas-en-cpu/bits" archivo="ceros.cpp" region="fuerzas" />
+
+<Salida ejemplo="particulas-en-cpu/bits" paso="ceros" />
+
+El segundo es el cero con signo. Si la suma empieza en −0 y se le suma +0, sale +0, que es otro patrón de bits. Las de P4 empiezan en +0, y sumándole ceros de cualquier signo sigue siendo +0. El tercero es peor. Con una fuerza que divide entre $r^2$, la partícula que se compara consigo misma da infinito, y cero por infinito no es un número. Un solo caso así estropea la suma entera, y le pasa a todas, porque todas pasan por ellas mismas. Nuestra fuerza es un polinomio, y ahí nunca sale infinito.
+
+Escribirlo con `cuenta ? fx + f * dx : fx` sería más prudente, porque elige en lugar de multiplicar. El problema es que GCC lo convierte otra vez en un salto, y para elegir de verdad habrá que esperar a las máscaras de AVX-512.
+
+## Lo que hace el compilador solo
+
+<Desarrolla tema="lo-que-vectoriza-el-compilador" />
+
+Con las `x` seguidas y sin saltos, el bucle parece listo para que GCC lo reparta entre carriles. Lo primero que se le ocurre a cualquiera es poner dieciséis vecinas en un registro y calcular sus empujones a la vez. Al final habría que juntar dieciséis totales en uno, y las sumas se harían en otro orden. Adiós a los bits.
+
+Hay otra manera. Se deja quieta a una vecina y se ponen en los carriles las partículas de la celda. Cada carril lleva la suma de una partícula, y la vecina va pasando por todas. Cada una recibe sus empujones en el mismo orden que antes.
+
+<Codigo ejemplo="particulas/cpu" archivo="p5.cpp" region="vecina" />
+
+`__restrict__` promete que los arrays no se pisan, y sin él GCC tendría que comprobarlo cada vez. Con eso, dice que ha vectorizado el bucle, el de la línea 30, y que lo ha hecho en tres anchos.
+
+<Salida ejemplo="particulas/cpu" paso="p5-avisos" />
+
+<Predice id="lo-que-gana-gcc" pregunta="GCC ha vectorizado el bucle de las fuerzas. ¿Cuánto gana P5 sobre P4?">
+  <Opcion>Va cuatro veces más deprisa</Opcion>
+  <Opcion>El doble</Opcion>
+  <Opcion correcta>Casi nada, y con muchas partículas pierde</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="particulas-en-cpu/tiempos" paso="compilador" />
+
+En una celda hay unas cuatro partículas. El bucle entra con cada vecina, mira cuántas quedan, elige un ancho, da una vuelta de cuatro si las hay y hace las que sobran de una en una. Se le va más tiempo en decidir que en sumar.
+
+  </Respuesta>
+</Predice>
+
+El «loop vectorized» del informe quiere decir que ese bucle existe en el programa. No dice cuántas veces se va a usar ni si hacerlo así sale a cuenta, y eso solo se sabe midiendo.
+
+## Dieciséis carriles y cuatro partículas
+
+<Desarrolla tema="mascaras-en-las-particulas" />
+
+P6 hace lo mismo con intrínsecas, como en <C id="simd-a-mano" />. Pone la celda entera en un registro, si cabe, y apaga con una máscara los carriles que sobran.
+
+<Codigo ejemplo="particulas/cpu" archivo="avx512.hpp" region="fuerzas" />
+
+`usados` dice qué carriles llevan una partícula. De ellos, la comparación deja encendidos los que tienen cerca a la vecina, y la siguiente quita el de la propia partícula, si la vecina es ella. Con `_mm512_mask_add_ps`, los carriles encendidos suman y los demás se quedan con el número que tenían. Eso es elegir, sin salto y sin multiplicar por cero.
+
+<RayosX id="rx-fuerza-con-mascara" />
+
+No hay ningún salto dentro del bucle, y no hay que decidir nada sobre el ancho. Da igual que en la celda haya dos partículas o nueve.
+
+<Predice id="carriles-llenos" pregunta="En el registro caben dieciséis partículas. ¿Cuántos carriles hacen, de media, una suma que sirve?">
+  <Opcion>Unos doce</Opcion>
+  <Opcion>Unos cuatro</Opcion>
+  <Opcion correcta>Entre uno y dos</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="particulas-en-cpu/bits" paso="carriles" />
+
+De los dieciséis, unos cuatro llevan una partícula. Y de esos cuatro, solo uno de cada tres tiene cerca a la vecina que está pasando.
+
+  </Respuesta>
+</Predice>
+
+Esta es una celda con tres partículas, y sus vecinas pasan de una en una.
+
+<Instrumento id="ins-particulas-versiones" escena="dieciseis-carriles" />
+
+En cada registro va una celda, unas cuatro partículas, así que lo más que se podía ganar era cuatro veces. No se queda lejos.
+
+<Salida ejemplo="particulas-en-cpu/tiempos" paso="carriles" />
+
+`p6-portable` son las mismas cuentas con `std::experimental::simd`, sin ninguna intrínseca. Va algo peor, y vale para cualquier ancho y cualquier procesador para el que haya compilador.
+
+## Un registro por campo, en bloques
+
+<Desarrolla tema="bloques-de-dieciseis" />
+
+En P3 y en P6, cada campo está en un array, y lo de una partícula queda repartido entre cinco sitios. P7 lo guarda en bloques de dieciséis, <T id="aosoa">AoSoA</T>. En cada bloque hay dieciséis `x`, después dieciséis `y`, y así.
+
+<Codigo ejemplo="particulas/cpu" archivo="p7.cpp" region="bloque" />
+
+Cada campo de un bloque es una línea de caché y es un registro. Sobre el papel es la disposición perfecta para AVX-512. Al medirla, pierde.
+
+<Salida ejemplo="particulas-en-cpu/tiempos" paso="bloques" />
+
+El bloque tiene dieciséis y la celda tiene cuatro. Como donde acaba una celda empieza la siguiente, a menudo las partículas de una celda caen en dos bloques, y entonces hay que recorrer las vecinas dos veces, una por bloque. Contándolas, P7 da un 22 % más de vueltas que P6 para hacer las mismas sumas. P6 no tiene ese problema, porque carga el registro desde la primera partícula de la celda, esté donde esté.
+
+<Instrumento id="ins-particulas-versiones" escena="una-celda-en-dos-bloques" />
+
+Además, encontrar la `x` de la vecina `j` son dos cuentas, `j / 16` para el bloque y `j % 16` para el carril. Si las celdas tuvieran treinta o cuarenta partículas, casi todos los bloques serían de una sola celda y las dos cosas pesarían mucho menos.
+
+## Ocho hilos y ninguna sorpresa
+
+<Desarrolla tema="ocho-hilos-deterministas" />
+
+Repartir las fuerzas entre hilos es fácil. Cada uno se queda con unas celdas y solo escribe en las suyas, y las posiciones no cambian mientras tanto. El reparto en celdas es otra cosa, porque ahí todos escriben en el mismo array, y si el sitio de una partícula dependiera de qué hilo llega antes, el orden dentro de la celda cambiaría de una vez a otra. Y con él, los bits.
+
+La salida es que nadie llegue antes. Cada hilo cuenta sus partículas en un array de cuentas propio, y después se acumulan todas juntas, celda a celda y, dentro de la celda, hilo a hilo.
+
+<Codigo ejemplo="particulas/cpu" archivo="en-paralelo.hpp" region="rejilla" />
+
+Imagina que en la celda 5 el hilo 0 ha contado dos partículas y el hilo 1, tres, y que la celda empieza en el sitio 20. Las del hilo 0 van al 20 y al 21, y las del 1, al 22, 23 y 24. Cada hilo sabe dónde poner las suyas sin preguntar a nadie. Como el hilo 0 tiene las primeras del array y el 1 las siguientes, quedan en el mismo orden que con un hilo solo.
+
+<Instrumento id="ins-particulas-versiones" escena="dos-hilos" />
+
+<Codigo ejemplo="particulas/cpu" archivo="p8.cpp" region="avanzar" />
+
+Entre fase y fase hay una <T id="barrera-de-hilos">barrera</T>, en la que cada hilo espera a que lleguen los demás. Hace falta una después de cada cosa que los demás vayan a leer, porque si alguien empezara a mover sus partículas antes de que todos hubieran sumado las fuerzas, otro hilo leería una posición nueva donde tenía que estar la vieja.
+
+<Salida ejemplo="particulas/cpu" paso="p8" />
+
+Con uno, con tres y con ocho hilos, la huella de P1.
+
+Queda un sitio donde dos hilos se tocan. Las partículas de uno acaban donde empiezan las del siguiente, y las dos pueden estar en la misma línea de caché. Es <T id="comparticion-falsa">compartición falsa</T>. No cambia ningún bit, y con ocho hilos son siete fronteras y unas pocas líneas en cada una, entre miles.
+
+## Lo que hace uno solo
+
+<Desarrolla tema="todo-junto" />
+
+P9 son los hilos de P8 con las cuentas de P6. Un paso tiene cinco fases. Contar, copiar, sumar las fuerzas y mover se reparten. Acumular lo hace un hilo mientras los demás esperan.
+
+La ley de Amdahl dice hasta dónde se puede llegar. Si una parte $s$ del trabajo la hace uno solo y el resto se reparte entre $p$, el programa va
+
+$$
+\frac{1}{s + \dfrac{1 - s}{p}}
+$$
+
+veces más deprisa. Hemos puesto un reloj en cada fase, con 131 072 partículas. Con un hilo, acumular se lleva el 0,6 % del paso, y con ese $s$ salen 7,7 veces para ocho hilos.
+
+<Predice id="amdahl-y-ocho-hilos" pregunta="¿Se llega a esas 7,7 veces?">
+  <Opcion>Sí, y por muy poco</Opcion>
+  <Opcion>Se pasa, porque ocho núcleos tienen ocho cachés</Opcion>
+  <Opcion correcta>No, se queda en poco más de seis</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="particulas-en-cpu/hilos" paso="fases" />
+
+Son ciclos por partícula. En cada fase se apunta el hilo que más tarda, y «en total» es la suma de las cinco. Todas las fases bajan al añadir hilos menos una. Acumular tarda con ocho unas seis veces más que con uno, y se lleva ya la cuarta parte del paso.
+
+La última columna es la del reloj de la pared, y ahí ocho hilos casi no le ganan nada a uno. La máquina estaba ocupada con otros programas y el sistema repartía los núcleos entre todos. En cada barrera se espera al último, y de ocho hilos casi siempre hay alguno parado, esperando a que le toque.
+
+  </Respuesta>
+</Predice>
+
+La fórmula supone que la parte de uno solo no cambia. La nuestra crece con cada hilo que se añade, porque trae su array de cuentas y hay que recorrerlos todos. Además acaban de escribirlos otros núcleos, y las líneas están en sus cachés. Con muchos más hilos, acumular se llevaría lo que se gana al repartir lo demás, así que habría que repartirlo también, y eso está en los ejercicios.
+
+Los ciclos dicen lo que haría el programa si tuviera la máquina para él. El reloj dice lo que ha hecho, y quien lo usa solo ve el reloj. Un programa con ocho hilos y seis barreras por paso es muy sensible a los vecinos, porque basta con que uno de los ocho se quede sin núcleo para que los otros siete esperen.
+
+## Cada pareja, una vez
+
+<Desarrolla tema="la-tercera-ley" />
+
+Hasta ahora hemos calculado todo dos veces. Si una partícula empuja a otra, la otra la empuja a ella con la misma fuerza en sentido contrario, que es la tercera ley de Newton. P10 calcula cada pareja una vez y apunta el empujón en las dos. Le basta con mirar cinco celdas, la suya y cuatro de las de alrededor.
+
+<Codigo ejemplo="particulas/cpu" archivo="p10.cpp" region="fuerzas" />
+
+<Predice id="tercera-ley-y-bits" pregunta="P10 suma los empujones de otra manera, y una partícula recibe algunos cuando le toca a otra. ¿Tiene la huella de P1?">
+  <Opcion>No, porque el orden de las sumas cambia</Opcion>
+  <Opcion correcta>Sí, la misma</Opcion>
+  <Opcion>Solo con pocas partículas</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="particulas/cpu" paso="p10" />
+
+Las partículas se recorren en orden. Cuando le llega el turno a una, las que van delante de ella ya le han apuntado su empujón, cada una en su momento, y son las mismas que P1 habría sumado primero. Después añade las que van detrás. Cambiar el signo de un `float` no redondea nada, así que restar el empujón es lo mismo que sumar el contrario.
+
+  </Respuesta>
+</Predice>
+
+<Salida ejemplo="particulas-en-cpu/tiempos" paso="tercera-ley" />
+
+Tarda algo más de la mitad que P1, que es lo que cabía esperar. P6, que calcula cada pareja dos veces, tarda la tercera parte que P10.
+
+Con los hilos se complica más. En P8 cada hilo escribe solo en sus partículas. En P10, el que lleva una celda escribe también en las de al lado, que pueden ser de otro hilo. Si los dos suman a la vez en el mismo número, se pierde un empujón. Se puede arreglar con operaciones atómicas o repartiendo las celdas para que dos vecinas no coincidan nunca en el tiempo. Con lo primero, el orden de las sumas depende de quién llegue antes y los bits cambian de una vez a otra. Con lo segundo hay un orden fijo, pero es otro, y todas las demás versiones tendrían que copiarlo.
+
+## Diez vatios
+
+<Desarrolla tema="energia-por-paso" />
+
+Un programa que hace más cosas a la vez parece que tiene que gastar más. El procesador tiene un sensor que dice los vatios que consume todo el chip, y lo hemos leído con cada cosa en marcha, por turnos.
+
+<Salida ejemplo="particulas-en-cpu/vatios" paso="vatios" />
+
+Marca unos diez en todos los casos. Este portátil estaba en su modo de bajo consumo, que pone un tope, y con todo lo que tenía en marcha ya estaba en él. Si se le da más trabajo no gasta más vatios, hace cada cosa más despacio.
+
+La energía es la potencia por el tiempo. Si la potencia no se mueve, un paso gasta tanto como tarda. Con 131 072 partículas y a 1,4 GHz, uno de P1 es algo menos de una décima de segundo, y si los diez vatios fueran para él gastaría unas nueve décimas de julio. El de P9 con ocho hilos, sin nadie que estorbe, serían unos dos milisegundos y medio, y dos centésimas y media de julio. Eso está calculado y no medido, porque el sensor no sabe de quién es cada vatio y allí había más programas.
+
+En un procesador sin tope, ocho hilos con registros de 512 bits sí marcarían más que uno. Entonces hay que leer las dos cosas, la potencia y el tiempo, con la máquina en reposo y restando lo que marca cuando no hace nada. Suele salir a cuenta acabar antes, porque el resto del chip gasta también mientras espera.
+
+## Con cuál quedarse
+
+<Desarrolla tema="que-version-te-quedas" />
+
+Estas son las líneas de cada versión, sin contar comentarios ni lo que comparten todas, y lo que hay que decirle al compilador.
+
+<Salida ejemplo="particulas-en-cpu/tiempos" paso="tamano" />
+
+<Lamina id="lam-diez-versiones" recorrido="de-una-en-una" />
+
+P6 no es mucho más larga que P1, y es la que menos ciclos gasta en un hilo. Lo que cuesta de P6 no se ve en las líneas, porque solo funciona con AVX-512, y si mañana la fuerza cambia, quien la cambie tiene que saber escribir intrínsecas. `p6-portable` es la más corta de todas, tarda la mitad más que P6 y se compila para cualquier cosa. Para un programa que se vaya a repartir es la que yo elegiría, con los hilos de P8 encima.
+
+P2, P5 y P7 no se las quedaría nadie en este programa. Eso no quiere decir que sobren en otro. Con celdas de cuarenta partículas, P5 y P7 cambiarían de sitio en la tabla. Con una partícula de 200 bytes, P2 también. Lo que decide es cuántas hay en cada celda y qué se usa de cada una, y eso no lo dice el nombre de la técnica.
+
+Y P1 se queda siempre, aunque no la use nadie. Es la que se entiende, y la huella que tienen que dar las demás es la suya. En <C id="particulas-en-gpu" />, la tarjeta gráfica tendrá que escribir ese mismo número.
+
+## Ejercicios
+
+<Ejercicio id="vecinas-a-lapiz" titulo="Cuántas miro y cuántas me empujan" tipo="lapiz">
+
+Hay cuatro partículas por unidad de superficie, colocadas al azar, y se empujan a menos de 1. Las celdas miden 1 de lado.
+
+1. ¿Cuántas espera tener a su alcance cada partícula, lejos de las paredes?
+2. ¿Cuántas tiene que mirar con la rejilla?
+3. Si las celdas midieran medio de lado, ¿cuántas habría que mirar en total, y cuántas mirarían para nada?
+
+<Pista>
+
+La primera es la superficie de un círculo. Para la tercera, con celdas de medio hay que llegar dos más allá en cada dirección.
+
+</Pista>
+
+<Solucion>
+
+1. El círculo de radio 1 mide $\pi$, unas 12,6 partículas. En la salida de las comparaciones salen 49 932 empujones entre 4096, que son 12,2. Las de los bordes tienen menos.
+2. Nueve celdas de 4 partículas, 36, contándose a sí misma. Dos de cada tres miradas no sirven.
+3. Son 25 celdas de $4 \cdot 0{,}25 = 1$ partícula, 25 en total, y se quedan fuera unas doce. Se mira menos, y a cambio hay que recorrer 25 celdas pequeñas en lugar de nueve, con una partícula en cada una. Para los carriles es peor todavía.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="reparto-a-mano" titulo="Dos hilos y cuatro celdas" tipo="lapiz">
+
+Ocho partículas están en las celdas 1, 0, 1, 3, 1, 3, 0 y 1, en ese orden. El hilo 0 lleva las cuatro primeras y el hilo 1, las otras cuatro. Escribe las cuentas de cada hilo, los sitios que le tocan a cada uno en cada celda y dónde acaba cada partícula. ¿Qué cambiaría si al acumular se diera sitio antes a las del hilo 1?
+
+<Pista>
+
+Dentro de una celda van primero las del hilo 0.
+
+</Pista>
+
+<Solucion>
+
+El hilo 0 cuenta 1, 2, 0 y 1, y el hilo 1 cuenta 1, 2, 0 y 1. En total hay 2, 4, 0 y 2, así que las celdas empiezan en los sitios 0, 2, 6 y 6.
+
+El hilo 0 empieza en el 0 en la celda 0, en el 2 en la celda 1 y en el 6 en la celda 3. El hilo 1, en el 1, en el 4 y en el 7. Las ocho partículas van a los sitios 2, 0, 3, 6, 4, 7, 1 y 5, igual que con un hilo.
+
+Si se diera sitio antes a las del hilo 1, las celdas tendrían las mismas partículas en otro orden, y con él cambiaría el de las sumas. La huella sería otra, y encima dependería del número de hilos.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="la-cola-de-la-celda" titulo="Carriles apagados" tipo="instrumento">
+
+<Instrumento id="ins-particulas-versiones" escena="libre" />
+
+1. Pon la partida 11 en P6. ¿En qué celda llegan a sumar más carriles a la vez? ¿Cuántos son?
+2. Pasa a P7 y busca otra celda, además de esa, que caiga en dos bloques. ¿Cuántas vueltas de más da el bucle?
+3. En P7, mira la celda 6. No tiene ninguna partícula. ¿Qué hace el bucle?
+
+<Pista>
+
+La tira de la memoria enseña dónde está la celda y qué trozo hay en el registro.
+
+</Pista>
+
+<Solucion>
+
+1. En la 4, la del centro, que tiene diez partículas. Algunas vecinas están cerca de todas, y entonces suman diez. Aun así, seis carriles van vacíos en todas las vueltas.
+2. La 7. Tiene siete partículas, cuatro al final de un bloque y tres al principio del siguiente. P6 da 27 vueltas y P7 da 54.
+3. Da 21 vueltas con todos los carriles apagados. Empieza en el principio del bloque y sigue mientras no llegue al final de la celda, sin mirar si en ella hay alguien. Con cuatro partículas por celda hay pocas vacías, y no se nota. Si la mitad lo estuvieran, convendría preguntarlo antes.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="acumular-entre-todos" titulo="Que acumulen todos" tipo="codigo">
+
+Cambia `acumular` para que la hagan entre todos los hilos, sin que cambie ni un sitio. Cada hilo tiene que acabar con el mismo `huecos[h]` que antes.
+
+<Pista>
+
+Un hilo no puede saber dónde empieza su primera celda sin saber cuántas partículas hay en las anteriores. ¿Y si primero cada uno suma las de su tramo?
+
+</Pista>
+
+<Solucion>
+
+Se hace en dos vueltas. En la primera, cada hilo suma todas las cuentas de su tramo de celdas y apunta el total. Un hilo acumula esos totales, que son tantos como hilos, y con eso cada uno sabe en qué sitio empieza su tramo. En la segunda vuelta, cada uno da los sitios de sus celdas como antes.
+
+<Codigo ejemplo="particulas-en-cpu/acumular" archivo="acumular.cpp" region="entre-todos" />
+
+<Salida ejemplo="particulas-en-cpu/acumular" paso="ciclos" />
+
+Cada hilo mira las cuentas de su tramo dos veces, así que con uno solo se pierde un poco. Al doblar los hilos hay el doble de arrays y cada tramo mide la mitad, y la fase cuesta lo mismo con dos que con ocho.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="celdas-llenas" titulo="Partículas con el brazo más largo" tipo="diseno">
+
+En otra simulación, con la misma densidad, las partículas se empujan a menos de 4 en lugar de a menos de 1. ¿Cuánto mediría la celda, cuántas partículas tendría y cuántas se mirarían? ¿Qué versión de las diez elegirías para empezar, y qué cambiarías en ella?
+
+<Pista>
+
+Rehaz las cuentas del primer ejercicio y piensa cuántos carriles trabajarían.
+
+</Pista>
+
+<Solucion>
+
+Celdas de 4 de lado, con 64 partículas cada una. Se mirarían 576 y empujarían unas 200. La fracción que sirve es la misma, algo más de un tercio, y cada partícula da dieciséis veces más trabajo.
+
+Con 64 por celda, los registros van llenos. P6 pasaría de cuatro carriles ocupados a casi dieciséis, y P5, que aquí empataba, probablemente se le acercaría, porque GCC usaría su bucle ancho. P7 dejaría de perder por las celdas partidas. Habría que medirlo, y empezar por P5, que no lleva ninguna intrínseca, es lo más barato.
+
+Con tanto trabajo por partícula, repartir en celdas y acumular serían una parte aún más pequeña del paso, y con los hilos se iría mejor que aquí. También se podrían partir las celdas en otras más pequeñas para no mirar las esquinas, que quedan lejos.
+
+</Solucion>
+
+</Ejercicio>

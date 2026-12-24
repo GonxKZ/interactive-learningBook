@@ -22,7 +22,6 @@ int main() {
                 }
                 metido += mete;
                 sacado += saca;
-                anuncios[h].mira = nullptr;
                 while (!retirados.empty()) {
                     revisa();
                     std::this_thread::yield();

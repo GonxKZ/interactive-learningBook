@@ -18,12 +18,13 @@ public:
         std::atomic<Nodo*>& mira = anuncios[h].mira;
         for (;;) {
             Nodo* vieja = cima.load(acquire);
-            if (vieja == nullptr) return std::nullopt;
             if constexpr (con_cuidado) {
                 mira.store(vieja, release);
                 std::atomic_thread_fence(seq_cst);
                 if (cima.load(acquire) != vieja) continue;
             }
+            // Si está vacía, lo que se ha anunciado es nullptr.
+            if (vieja == nullptr) return std::nullopt;
             Nodo* detras = vieja->sig;
             if (!cima.compare_exchange_strong(vieja, detras, acq_rel))
                 continue;

@@ -1,6 +1,6 @@
 {
   "id": "reciclar-memoria-compartida/pila",
-  "huella": "3c5378858be3a8d21a6cf020638e7824577fad502590085722f6d5364040a46e",
+  "huella": "c26908c442e54d25f6b1666a09a7d71fafdee5ff59183321669b291749fe8978",
   "huellas": {
     "manifiesto": "9819db4359c7c39fa55a587fcad95f21900f74c3df14242f04a1f4231e29e29f",
     "archivos": [
@@ -10,11 +10,11 @@
       },
       {
         "nombre": "pila.h",
-        "huella": "5611e6e82b830cb9572ff1749251d557c2931732882faaab384a31737027b056"
+        "huella": "2cd7e0ec958f60cb52b97c66db9bfb8bccc8c5322d03c111802a5ce6e991f093"
       },
       {
         "nombre": "pila.cpp",
-        "huella": "9ced79aee404ed8e8363b6bb9c2716c7f583cbf25eec4b74383363172daf2013"
+        "huella": "5d89efe4b6cae510eccb676fe514a57e14812b488722f54f609ef571a0d9617d"
       },
       {
         "nombre": "aba.cpp",
@@ -22,7 +22,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-23T17:35:11.026Z",
+  "ejecutado": "2026-12-24T19:45:32.708Z",
   "herramientas": {
     "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
@@ -33,7 +33,7 @@
     "megahercios": 1398,
     "megaherciosPermitidos": 4001,
     "turbo": true,
-    "carga": 43.37
+    "carga": 38.47
   },
   "pasos": [
     {

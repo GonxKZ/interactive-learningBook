@@ -30,7 +30,10 @@ const lamina: Lamina = {
       queEs: 'Un puntero. No tiene candado.',
       porQue: 'Detrás del último asterisco no hay ningún `const`.',
       sinElla: 'No habría por dónde llegar a los otros dos.',
-      detalle: ['`p = q;` compila.', 'Con `int const* const* const p` también estaría cerrado.'],
+      detalle: [
+        '`p = &m;` compila, si `m` es otro puntero como el del medio.',
+        'Con `int const* const* const p` también estaría cerrado.',
+      ],
       cita: cpp23('§9.3.4.2, párr. 1'),
     },
     {
@@ -120,7 +123,10 @@ const lamina: Lamina = {
       id: 'tres-asignaciones',
       titulo: 'Tres asignaciones y qué pasa con cada una',
       pasos: [
-        { pieza: 'camino/p', texto: '`p = q;` compila. `p` no tiene candado.' },
+        {
+          pieza: 'camino/p',
+          texto: '`p = &m;` compila, con `m` otro puntero como el del medio. `p` no tiene candado.',
+        },
         { pieza: 'camino/medio', texto: '`*p = &otro;` no compila.' },
         { pieza: 'candados/del-medio', texto: 'Lo impide este `const`.' },
         { pieza: 'camino/entero', texto: '`**p = 5;` tampoco.' },

@@ -1,0 +1,56 @@
+{
+  "id": "simd/otros",
+  "titulo": "El mismo bucle en otros procesadores",
+  "archivos": [
+    "escala.c",
+    "bucle.sh"
+  ],
+  "pasos": [
+    {
+      "id": "neon",
+      "titulo": "AArch64 con NEON",
+      "orden": "sh bucle.sh --target=aarch64-linux-gnu",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "fmla"
+        }
+      },
+      "limites": {
+        "segundos": 180,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "sve",
+      "titulo": "AArch64 con SVE",
+      "orden": "sh bucle.sh --target=aarch64-linux-gnu -march=armv9-a -DCON_PREDICADO",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "whilelo"
+        }
+      },
+      "limites": {
+        "segundos": 180,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "rvv",
+      "titulo": "RISC-V con la extensión vectorial",
+      "orden": "sh bucle.sh --target=riscv64-linux-gnu -march=rv64gcv -mabi=lp64d -DCON_PREDICADO \\\n  -mllvm -force-tail-folding-style=data-with-evl",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "vsetvli"
+        }
+      },
+      "limites": {
+        "segundos": 180,
+        "memoriaMiB": 2048
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,55 @@
+{
+  "id": "investigar-una-duda/media",
+  "titulo": "La media de dos bytes",
+  "archivos": [
+    "media.c",
+    "media.rs"
+  ],
+  "pasos": [
+    {
+      "id": "ejecuta",
+      "titulo": "La media y la suma de 200 y 100",
+      "orden": "clang -std=c23 media.c -o media && ./media",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "media: 150"
+        }
+      }
+    },
+    {
+      "id": "avisos",
+      "titulo": "Lo que avisan con -Wconversion",
+      "orden": "for c in clang gcc; do\n  echo \"$c:\"; $c -std=c23 -Wall -Wextra -Wconversion -c media.c 2>&1\ndone",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "media.c:6"
+        }
+      }
+    },
+    {
+      "id": "rust",
+      "titulo": "La misma cuenta en Rust",
+      "orden": "rustc media.rs && ./media 200 100 2>&1 | grep -v -e '^$' -e note | sed 's/ ([0-9]*)//'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "attempt to add with overflow"
+        }
+      }
+    },
+    {
+      "id": "rust-o",
+      "titulo": "En Rust, optimizando",
+      "orden": "rustc -O media.rs -o media-o && ./media-o 200 100",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "media: 22"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

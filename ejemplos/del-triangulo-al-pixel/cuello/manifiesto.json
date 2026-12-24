@@ -1,0 +1,21 @@
+{
+  "id": "del-triangulo-al-pixel/cuello",
+  "titulo": "Buscar la etapa que frena",
+  "archivos": [
+    "cuello.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Siete pruebas, y otra vez",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror cuello.cpp -o cuello && ./cuello",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "8.6 ms  <"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

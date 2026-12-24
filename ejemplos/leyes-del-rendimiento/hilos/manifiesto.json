@@ -1,0 +1,42 @@
+{
+  "id": "leyes-del-rendimiento/hilos",
+  "titulo": "De uno a ocho hilos",
+  "archivos": ["tandas.hpp", "repartir.cpp", "totales.cpp", "ajusta.py", "compartir.cpp"],
+  "pasos": [
+    {
+      "id": "repartir",
+      "titulo": "El mismo trabajo y el mismo tiempo",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -pthread repartir.cpp -o repartir && ./repartir",
+      "espera": { "clase": "exito", "salida": { "contiene": "Gustafson" } },
+      "limites": { "segundos": 600, "memoriaMiB": 2048 }
+    },
+    {
+      "id": "totales",
+      "titulo": "Ocho totales entre todos",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -pthread totales.cpp -o totales && ./totales | tee puntos.txt",
+      "espera": { "clase": "exito", "salida": { "contiene": "8 " } },
+      "limites": { "segundos": 600, "memoriaMiB": 2048 }
+    },
+    {
+      "id": "propios",
+      "titulo": "Ocho totales para cada hilo",
+      "orden": "./totales propios",
+      "espera": { "clase": "exito", "salida": { "contiene": "8 " } },
+      "limites": { "segundos": 600, "memoriaMiB": 2048 }
+    },
+    {
+      "id": "ajustar",
+      "titulo": "Ajustar la ley a los puntos",
+      "orden": "python3 ajusta.py < puntos.txt",
+      "espera": { "clase": "exito", "salida": { "contiene": "máximo con" } }
+    },
+    {
+      "id": "compartir",
+      "titulo": "Tres bucles en núcleos compartidos y propios",
+      "orden": "g++ -std=c++23 -O3 -march=native -Wall -Wextra -pthread compartir.cpp -o compartir && ./compartir",
+      "espera": { "clase": "exito", "salida": { "contiene": "cuatro núcleos" } },
+      "limites": { "segundos": 600, "memoriaMiB": 2048 }
+    }
+  ],
+  "determinista": false
+}

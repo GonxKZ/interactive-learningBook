@@ -1,0 +1,97 @@
+import type { Secuencia } from '#dominio/explicaciones/secuencia.ts';
+
+const secuencia: Secuencia = {
+  id: 'sec-un-permiso-que-ya-no-vale',
+  titulo: 'Un permiso que ya no vale',
+  unidadDeTiempo: null,
+  participantes: [
+    { id: 'lee', nombre: 'Quien lee', queEs: 'Un servidor web al que le han pedido la página.' },
+    {
+      id: 'cache',
+      nombre: 'La caché',
+      queEs: 'Un servidor de memcached. Aquí solo miramos una clave.',
+      termino: 'cache-al-lado',
+    },
+    { id: 'base', nombre: 'La base de datos', queEs: 'La que tiene razón.' },
+    { id: 'escribe', nombre: 'Quien escribe', queEs: 'Otro servidor web, que atiende a otra persona.' },
+  ],
+  intercambios: [
+    {
+      id: 'pide',
+      de: 'lee',
+      a: 'cache',
+      sale: 1,
+      llega: 2,
+      texto: '¿Tienes el título?',
+      explicacion: 'Pregunta primero en la caché, como siempre.',
+    },
+    {
+      id: 'permiso',
+      de: 'cache',
+      a: 'lee',
+      sale: 3,
+      llega: 4,
+      texto: 'No. Permiso 1',
+      explicacion: 'Le da un número de 64 bits que solo vale para esta clave, y se lo queda apuntado.',
+    },
+    {
+      id: 'consulta',
+      de: 'lee',
+      a: 'base',
+      sale: 5,
+      llega: 6,
+      texto: 'Dame el título',
+      explicacion: 'La base todavía tiene el de antes.',
+    },
+    {
+      id: 'cambia',
+      de: 'escribe',
+      a: 'base',
+      sale: 7,
+      llega: 8,
+      texto: 'Cámbialo',
+      explicacion: 'Un momento después de que la base haya leído el viejo.',
+    },
+    {
+      id: 'borra',
+      de: 'escribe',
+      a: 'cache',
+      sale: 9,
+      llega: 10,
+      texto: 'Borra el título',
+      explicacion: 'No hay nada que borrar, y aun así sirve. La caché tacha el permiso 1.',
+    },
+    {
+      id: 'viejo',
+      de: 'base',
+      a: 'lee',
+      sale: 7,
+      llega: 11,
+      texto: 'El título viejo',
+      explicacion: 'La respuesta estaba de camino, y ya no es verdad.',
+    },
+    {
+      id: 'guarda',
+      de: 'lee',
+      a: 'cache',
+      sale: 12,
+      llega: 13,
+      texto: 'Guárdalo, permiso 1',
+      explicacion: 'Sin permisos, aquí se quedaría dentro el título viejo.',
+    },
+    {
+      id: 'no',
+      de: 'cache',
+      a: 'lee',
+      sale: 14,
+      llega: 15,
+      texto: 'Ya no vale',
+      explicacion:
+        'No guarda nada. Quien lee enseña el título viejo una vez, y el siguiente que pregunte irá a la base.',
+    },
+  ],
+  actividades: [],
+  citas: [{ recurso: '16_pap_2013_nishtala_scaling_memcache_at_facebook_nsdi', lugar: '§3.2.1, p. 4' }],
+};
+
+export default secuencia;

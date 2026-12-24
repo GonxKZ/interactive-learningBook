@@ -1,0 +1,29 @@
+{
+  "id": "maquinas-de-8-y-16-bits/recorte",
+  "huella": "b6470346db8851f7afeb059f977bbce8c000c2a3fdd05f5bad633791506f6898",
+  "huellas": {
+    "manifiesto": "730f10f94d2fef24c04a5bd9bf39cf115a786d86b99b22dc25d3795d6df94b29",
+    "archivos": [
+      {
+        "nombre": "recorte.c",
+        "huella": "3fac900cabb1c8bb320ba1c057dd5096a7cd13f624d9c3aaf55853caac7332eb"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T12:39:13.517Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -O2 -Wall -Wextra -Wpedantic -Werror recorte.c -o recorte && ./recorte",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "---------------- ----=[__]>>----- ---------------- ----------------\n---------------- -----o--o------- ---------------- ----------------\n]>>------------- ---------------- ---------------- ----------------\no--------------- ---------------- --------------__ ----------------\n---------------- ---------------- ------------=[__ ----------------\n",
+      "errores": ""
+    }
+  ]
+}

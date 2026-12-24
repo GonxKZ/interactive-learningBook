@@ -1,0 +1,25 @@
+{
+  "id": "caminos-y-flujos/tiempos",
+  "titulo": "Lo que cuesta cerrar una esquina",
+  "archivos": [
+    "ciudad.hpp",
+    "tiempos.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "medir",
+      "titulo": "Nueve tandas de cada uno",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 tiempos.cpp -o tiempos && ./tiempos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^A\\* +1352908 +\\d+ +1\\.38 +\\d+ +\\d+ mill\\.$"
+        }
+      },
+      "limites": {
+        "segundos": 900
+      }
+    }
+  ],
+  "determinista": false
+}

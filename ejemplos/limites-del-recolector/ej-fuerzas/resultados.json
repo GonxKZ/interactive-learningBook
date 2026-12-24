@@ -1,0 +1,30 @@
+{
+  "id": "limites-del-recolector/ej-fuerzas",
+  "huella": "108073b3029ad0b34309687421e1269362c55d4d9b478cd37efc6859c73f6ab9",
+  "huellas": {
+    "manifiesto": "5fae7fde7b5cdb839eb2f168c1470b650d6a374b45af4593c730e14091f20070",
+    "archivos": [
+      {
+        "nombre": "Grafo.java",
+        "huella": "595cf049104423893643f5973c7d0b828af44107831355051f4054e3da7267f5"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T15:21:35.338Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "javac": "javac 21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "grafo",
+      "orden": "javac Grafo.java && java -Xmx64m Grafo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "con memoria de sobra: A, C, D\ncon la memoria llena: A\n",
+      "errores": ""
+    }
+  ]
+}

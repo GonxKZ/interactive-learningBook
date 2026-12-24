@@ -1,0 +1,45 @@
+{
+  "id": "latencia-o-caudal/caudal",
+  "huella": "7ef3bf31f7b4d3501007e7eb34d0662f8d55d3b74bc8bb2e87f59f3690556769",
+  "huellas": {
+    "manifiesto": "425621eec55a2d8952bf97db6b667249116b10b4aef00dff297e1315e5b2789e",
+    "archivos": [
+      {
+        "nombre": "caudal.cu",
+        "huella": "2542ab0bd091e9c4b9deaeb3383621fe79cfd543c282655c75d8bc85982c4108"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T15:09:25.947Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 24.31
+  },
+  "pasos": [
+    {
+      "id": "reloj",
+      "orden": "nvidia-smi --query-gpu=clocks.max.memory --format=csv,noheader",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "8001 MHz\n",
+      "errores": ""
+    },
+    {
+      "id": "lee",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 caudal.cu -o caudal && ./caudal",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "128 cables hasta la memoria\n\n hilos    GB/s\n     1    0.07\n    32    0.46\n  1152   16.54\n 55296  244.99\n",
+      "errores": ""
+    }
+  ]
+}

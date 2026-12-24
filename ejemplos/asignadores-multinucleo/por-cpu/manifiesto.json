@@ -1,0 +1,21 @@
+{
+  "id": "asignadores-multinucleo/por-cpu",
+  "titulo": "Un contador por CPU, a pelo y con una secuencia reiniciable",
+  "archivos": [
+    "por-cpu.c"
+  ],
+  "pasos": [
+    {
+      "id": "contar",
+      "titulo": "Sesenta y cuatro hilos y un millón de sumas cada uno",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 por-cpu.c -o por-cpu && ./por-cpu",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "con secuencia reiniciable +faltan 0 sumas"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

@@ -1,0 +1,23 @@
+{
+  "id": "corutinas-en-cpp/a-la-vez",
+  "titulo": "Dos compras con un solo hilo",
+  "archivos": [
+    "tarea.hpp",
+    "bucle.hpp",
+    "precios.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Ana y Luis",
+      "orden": "g++ -std=c++23 -Wall -Wextra precios.cpp -o precios && ./precios",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Ana paga 11 euros"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

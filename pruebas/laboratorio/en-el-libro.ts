@@ -87,11 +87,13 @@ export async function abrirElLibro(
 
 /**
  * Láminas mal repartidas entre las páginas. El dibujo y su tira van juntos y enteros en una. El título, la pregunta y el
- * pie son texto y pueden seguir en la siguiente. No queda ninguna página en blanco, ni papel sin nada encima. Se
- * ejecuta dentro de la página.
+ * pie son texto y pueden seguir en la siguiente. No queda ninguna página en blanco, ni papel sin nada encima, y la letra
+ * del dibujo se puede leer también a media página. Se ejecuta dentro de la página.
  */
 export function laminasQueNoCaben(): readonly string[] {
   const MARGEN = 1;
+  /** En píxeles de pantalla, la misma que pide la auditoría. */
+  const LETRA_MINIMA = 11;
   const libro = document.querySelector('.paginas');
   if (libro === null) return ['no hay ningún libro abierto'];
   const estilo = getComputedStyle(libro);
@@ -105,6 +107,12 @@ export function laminasQueNoCaben(): readonly string[] {
     Math.floor((left + width / 2 - izquierda) / entrePaginas);
   const px = (medida: number): string => `${Math.round(medida)} px`;
 
+  /** Cómo de alta es la letra en pantalla. La de un SVG crece y encoge con él, y si se estrecha no cambia de alto. */
+  const letraDe = (elemento: Element): number => {
+    const matriz = elemento instanceof SVGGraphicsElement ? elemento.getScreenCTM() : null;
+    const escala = matriz === null ? 1 : Math.hypot(matriz.c, matriz.d);
+    return parseFloat(getComputedStyle(elemento).fontSize) * escala;
+  };
   const tieneTinta = (elemento: Element): boolean =>
     elemento.matches('svg, img, canvas, input, button') ||
     [...elemento.childNodes].some(
@@ -204,6 +212,20 @@ export function laminasQueNoCaben(): readonly string[] {
         });
         if (sePisan) defectos.push(`los renglones de «${(trozo.textContent ?? '').trim()}» se pisan`);
       }
+    }
+
+    const pequenas = vistos
+      .filter((elemento) => elemento.closest('.banco__dibujo') !== null)
+      .flatMap((elemento) => {
+        const escrito = [...elemento.childNodes]
+          .map(({ nodeType, textContent }) => (nodeType === Node.TEXT_NODE ? (textContent ?? '').trim() : ''))
+          .join('');
+        const mide = letraDe(elemento);
+        return escrito === '' || mide >= LETRA_MINIMA - 0.05 ? [] : [{ escrito, mide }];
+      });
+    if (pequenas.length > 0) {
+      const { escrito, mide } = pequenas.reduce((una, otra) => (otra.mide < una.mide ? otra : una));
+      defectos.push(`la letra de «${escrito}» mide ${mide.toFixed(1)} px y tiene que medir ${LETRA_MINIMA}`);
     }
 
     const conTinta = new Set(tinta.map(paginaDe));

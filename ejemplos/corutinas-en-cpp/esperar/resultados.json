@@ -1,0 +1,41 @@
+{
+  "id": "corutinas-en-cpp/esperar",
+  "huella": "b5deafc4682efe67589b66ac5b05abc9f974182ebf896346fa67cf3d993db8c6",
+  "huellas": {
+    "manifiesto": "f234ce34a0c5b9cd0771b48ac4b2dbfdaabd9230ad5e3e03059ec9a778eaa5ec",
+    "archivos": [
+      {
+        "nombre": "reloj.cpp",
+        "huella": "8bf4a77af6288b6fe0ac0236c6090b72a2a19be54f83ef7cc7a4077a9c4e864c"
+      },
+      {
+        "nombre": "dos-tipos.cpp",
+        "huella": "6c15efc94985fcc2f5872724c27b7c70678d28423f299b398aeee6769080a521"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T12:01:14.522Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra reloj.cpp -o reloj && ./reloj",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "pido el primero\n  await_ready: todavía no\n  await_suspend: apunto a quién avisar\n(la función ha vuelto, y main hace otras cosas)\n  await_resume: aquí está\nha llegado un 42. Pido el segundo\n  await_ready: sí, no hace falta parar\n  await_resume: aquí está\nha llegado un 42\n",
+      "errores": ""
+    },
+    {
+      "id": "bool",
+      "orden": "g++ -std=c++23 -Wall -Wextra dos-tipos.cpp -o dos-tipos && ./dos-tipos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Ana pide turno\nAna entra\nLuis pide turno\nmain\nLuis entra\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "id": "maquinas-de-8-y-16-bits/mascara",
+  "titulo": "Un árbol y una nave, con máscara y sin ella",
+  "archivos": [
+    "mascara.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Tres maneras de juntarlos",
+      "orden": "gcc -std=c23 -O2 -Wall -Wextra -Wpedantic -Werror mascara.c -o mascara && ./mascara",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "^^^^=[__]>>"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

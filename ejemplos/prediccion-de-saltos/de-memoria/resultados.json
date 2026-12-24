@@ -1,0 +1,44 @@
+{
+  "id": "prediccion-de-saltos/de-memoria",
+  "huella": "12d78568365180539001d4d139df2b0920baa0db85950e3f8456b1d5f5c0f035",
+  "huellas": {
+    "manifiesto": "141e8ee30834205352019917a25acf6cc53eb260bce03ff7a8cc27d1a38a882d",
+    "archivos": [
+      {
+        "nombre": "filtrar.c",
+        "huella": "3fe7f2fca9e9916b7ced532652695db8efb39dcdf7dc3c98a6af5fba9df342fb"
+      },
+      {
+        "nombre": "repetir.c",
+        "huella": "b9b554151df59b79c1264355a4cafc1793f299755c058503dc9020812a947862"
+      },
+      {
+        "nombre": "ciclos.h",
+        "huella": "0a871e0988a5eb5744db97f113ae4c047069c13034c168cbb141d44146395b68"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T13:47:03.929Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 53.92
+  },
+  "pasos": [
+    {
+      "id": "medir",
+      "orden": "gcc -std=c23 -Wall -O2 filtrar.c repetir.c -o repetir && ./repetir",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "ciclos por número en cada pasada\nnúmeros       la 1       la 2       la 5      la 20\n   1000       11.8        3.4        2.9        2.9\n   4000       12.2        4.4        3.0        3.0\n  16000       12.3        6.7        3.4        3.2\n  64000       12.4       11.5       10.7       10.8\n 256000       13.3       13.3       13.2       13.3\n",
+      "errores": ""
+    }
+  ]
+}

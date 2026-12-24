@@ -1,0 +1,68 @@
+{
+  "id": "nombres-dependientes/adl",
+  "titulo": "Un punto que se escribe solo",
+  "determinista": true,
+  "archivos": [
+    "punto.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "punto",
+      "titulo": "Tres llamadas sin apellido, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra punto.cpp -o punto && ./punto",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "(3, 4)\n25\nsin apellido"
+        }
+      }
+    },
+    {
+      "id": "punto-clang",
+      "titulo": "Tres llamadas sin apellido, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra punto.cpp -o punto && ./punto",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "(3, 4)\n25\nsin apellido"
+        }
+      }
+    },
+    {
+      "id": "parentesis",
+      "titulo": "Con el nombre entre paréntesis, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DPARENTESIS punto.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "‘norma’ was not declared in this scope"
+      }
+    },
+    {
+      "id": "parentesis-clang",
+      "titulo": "Con el nombre entre paréntesis, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DPARENTESIS punto.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "use of undeclared identifier 'norma'"
+      }
+    },
+    {
+      "id": "entero",
+      "titulo": "Con un entero, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DENTERO punto.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "‘norma’ was not declared in this scope"
+      }
+    },
+    {
+      "id": "entero-clang",
+      "titulo": "Con un entero, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DENTERO punto.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "use of undeclared identifier 'norma'"
+      }
+    }
+  ]
+}

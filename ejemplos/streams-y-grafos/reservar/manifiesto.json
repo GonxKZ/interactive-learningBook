@@ -1,0 +1,41 @@
+{
+  "id": "streams-y-grafos/reservar",
+  "titulo": "Pedir y soltar memoria en cada vuelta",
+  "archivos": [
+    "reservar.cu",
+    "partes.cu"
+  ],
+  "pasos": [
+    {
+      "id": "medir",
+      "titulo": "Cuatro maneras y tres tamaños",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 reservar.cu -o reservar && ./reservar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^ +256( +\\d+\\.\\d us){4}$"
+        }
+      },
+      "limites": {
+        "segundos": 600,
+        "memoriaMiB": 8192
+      }
+    },
+    {
+      "id": "partes",
+      "titulo": "Cada llamada por separado, esperando en cada vuelta",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 partes.cu -o partes && ./partes",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^Async( +\\d+\\.\\d us){4}$"
+        }
+      },
+      "limites": {
+        "segundos": 600,
+        "memoriaMiB": 8192
+      }
+    }
+  ],
+  "determinista": false
+}

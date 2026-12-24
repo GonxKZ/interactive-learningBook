@@ -1,0 +1,42 @@
+{
+  "id": "rx-nodo-de-bvh",
+  "titulo": "Un nodo de 32 bytes, y cómo se llega a sus dos hijos",
+  "archivo": "nodo.cpp",
+  "capas": [
+    {
+      "id": "sitios",
+      "genera": "disposicion",
+      "opciones": "-std=c++23"
+    },
+    {
+      "id": "x86-64",
+      "genera": "ensamblador",
+      "compilador": "gcc",
+      "opciones": "-std=c++23 -O2"
+    }
+  ],
+  "notas": [
+    {
+      "capa": "sitios",
+      "contiene": "uint8_t eje",
+      "texto": "Con este van 31 bytes. El que falta hasta 32 queda libre."
+    },
+    {
+      "capa": "x86-64",
+      "de": "n + 1",
+      "contiene": "32(%rdi)",
+      "texto": "El primer hijo es una suma. No se lee nada de la memoria."
+    },
+    {
+      "capa": "x86-64",
+      "de": "n->otro",
+      "contiene": "24(%rsi)",
+      "texto": "Para el segundo sí hay que leer. Es el mismo nodo del que se acaba de mirar la caja, y ya está en la caché."
+    },
+    {
+      "capa": "x86-64",
+      "contiene": "salq\t$5",
+      "texto": "Correr cinco lugares es multiplicar por 32, lo que mide un nodo."
+    }
+  ]
+}

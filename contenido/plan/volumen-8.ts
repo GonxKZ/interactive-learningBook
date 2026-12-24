@@ -941,7 +941,7 @@ const c10 = planificar({
     {
       id: 'subir-calcular-y-bajar-a-la-vez',
       compromiso:
-        'Cómo se parte un trabajo en trozos y streams para solapar copias y cálculo, y por qué en este portátil 256 MiB pasan de 44 a 25,2 ms.',
+        'Cómo se parte un trabajo en trozos y streams para solapar copias y cálculo, y por qué en este portátil 256 MiB pasan de 42 a 27 ms.',
     },
     {
       id: 'dos-motores-de-copia',
@@ -961,27 +961,27 @@ const c10 = planificar({
     {
       id: 'kernels-a-la-vez',
       compromiso:
-        'Cuándo dos kernels de streams distintos se ejecutan a la vez (dos kernels de un bloque: 16,3 ms en un stream, 8,0 en dos) y cuándo lo impiden los recursos del SM.',
+        'Cuándo dos kernels de streams distintos se ejecutan a la vez (dos kernels de un bloque: 16,1 ms en un stream, 8,1 en dos) y cuándo lo impiden los recursos del SM.',
     },
     {
       id: 'el-coste-de-lanzar',
       compromiso:
-        'Cuánto cuesta lanzar un kernel (1,55 µs aquí con lanzamientos encadenados) y por qué con kernels de pocos microsegundos el lanzamiento pesa más que el cálculo.',
+        'Cuánto cuesta lanzar un kernel y por qué con kernels de pocos microsegundos el lanzamiento pesa más que el cálculo.',
     },
     {
       id: 'grafos-cuda',
       compromiso:
-        'Cómo un grafo CUDA describe una secuencia de operaciones una vez (a mano o capturando un stream), se instancia y se lanza de golpe, y por qué baja el coste a 0,51 µs por kernel.',
+        'Cómo un grafo CUDA describe una secuencia de operaciones una vez (a mano o capturando un stream), se instancia y se lanza de golpe, y por qué con kernels muy cortos baja el coste a menos de 1 µs.',
     },
     {
       id: 'reservar-en-orden',
       compromiso:
-        'Por qué `cudaFree` sincroniza el dispositivo y cómo `cudaMallocAsync` y `cudaFreeAsync` piden memoria en el orden del stream con un pool (89,3 µs frente a 7,8 µs por pareja).',
+        'Por qué `cudaFree` espera a la GPU y cómo `cudaMallocAsync` y `cudaFreeAsync` piden memoria en el orden del stream con un pool, y qué pasa con ese pool cuando la CPU espera.',
     },
     {
       id: 'sincronizaciones-escondidas',
       compromiso:
-        'Qué llamadas sincronizan sin decirlo (`cudaMalloc`, `cudaFree`, copias desde memoria paginable, el stream por defecto) y cómo se encuentran en una traza.',
+        'Qué llamadas esperan sin decirlo (`cudaFree`, `cudaMemcpy` con streams normales, copias desde memoria paginable, el stream por defecto) y cómo se encuentran en una traza.',
     },
   ],
   prerrequisitos: ['cruzar-el-bus', 'primer-kernel'],
@@ -992,10 +992,10 @@ const c10 = planificar({
     'varias-gpu',
     'particulas-en-gpu',
   ],
-  laboratorios: ['lab12'],
+  laboratorios: [],
   laminas: ['lam-tres-colas-y-dos-motores'],
   instrumentos: ['ins-lanzar-o-grafo'],
-  rayosx: ['rx-solapamiento-en-nsys'],
+  rayosx: [],
   terminos: [
     'stream-cuda',
     'stream-por-defecto',
@@ -1056,12 +1056,12 @@ const c11 = planificar({
     {
       id: 'atomicos-de-la-gpu',
       compromiso:
-        'Qué hacen `atomicAdd`, `atomicCAS` y los demás sobre memoria global y compartida, qué diferencia hay en el SASS entre un atómico que devuelve el valor (`ATOM`) y otro que no (`RED`), y por qué la guía recomienda `cuda::atomic_ref`.',
+        'Qué hacen `atomicAdd`, `atomicCAS` y los demás sobre memoria global y compartida, qué diferencia hay en el SASS entre un atómico que devuelve el valor (`ATOMG`) y otro que no (`RED`), y por qué la guía recomienda `cuda::atomic_ref`.',
     },
     {
       id: 'contencion',
       compromiso:
-        'Por qué el coste de un atómico depende de cuántos hilos se pelean por la misma dirección o la misma línea, con los cinco patrones medidos aquí (de 0,40 a 6,8 ms para 67 millones de incrementos).',
+        'Por qué el coste de un atómico depende de cuántos hilos se pelean por la misma dirección o la misma línea, con varios repartos medidos aquí (de 0,4 a 31 ms para 67 millones de incrementos).',
     },
     {
       id: 'un-atomico-por-warp',
@@ -1081,7 +1081,7 @@ const c11 = planificar({
     {
       id: 'sumas-que-cambian-cada-vez',
       compromiso:
-        'Por qué una suma con atómicos de `float` da un resultado distinto en cada ejecución (cinco ejecuciones, cuatro resultados aquí) y qué opciones hay cuando hace falta que sea reproducible.',
+        'Por qué una suma con atómicos de `float` da un resultado distinto en cada ejecución (cinco ejecuciones, cinco resultados aquí) y qué opciones hay cuando hace falta que sea reproducible.',
     },
     {
       id: 'grupos-cooperativos',
@@ -1155,12 +1155,12 @@ const c12 = planificar({
     {
       id: 'lo-que-se-ve-en-ada',
       compromiso:
-        'Qué dieron esas pruebas en esta RTX 4070 (ningún resultado débil del hardware en millones de intentos) y por qué eso no convierte en correcto un programa con carreras.',
+        'Qué dieron esas pruebas en esta RTX 4070 (el aviso sin el dato, el cruce y el adelanto salen de cuando en cuando sin que el compilador haya movido nada, y dos lecturas de la misma variable no van hacia atrás) y por qué un cero no demuestra que algo esté prohibido.',
     },
     {
       id: 'el-compilador-tambien-reordena',
       compromiso:
-        'Cómo ptxas, al juntar dos lecturas débiles de la misma dirección, produjo el resultado prohibido más de cien mil veces de dos millones, y qué se ve en el PTX y en el SASS.',
+        'Cómo ptxas adelanta la lectura corriente del dato a la lectura `relaxed` del aviso, cómo se queda en un salto a sí mismo un bucle que espera con una lectura corriente, y por qué lo primero se ve en el SASS y no en el PTX.',
     },
     {
       id: 'operaciones-debiles-y-fuertes',
@@ -2129,7 +2129,7 @@ const c21 = planificar({
     {
       id: 'cufft-frente-a-fftw',
       compromiso:
-        'Cómo se compara una FFT de 2²⁴ puntos en cuFFT y en FFTW con 1 y 16 hilos, con y sin copias, y por qué la ventaja baja de 13 veces a 2 cuando los datos salen de la CPU.',
+        'Cuánto tarda en cuFFT una FFT de 2²⁴ puntos, cuánto más con las copias, y a qué velocidad tendría que ir una CPU con FFTW para empatar con el bus.',
     },
     {
       id: 'numeros-aleatorios-en-paralelo',
@@ -2376,7 +2376,7 @@ const c23 = planificar({
     {
       id: 'la-cpu-y-la-gpu-a-la-vez',
       compromiso:
-        'Cómo se reparte un trabajo entre la CPU y la GPU de esta máquina con los datos en la memoria del anfitrión, y por qué el reparto a medias (de 14 a 17 ms) gana a cada procesador por separado (de 19 a 23 y 25 ms).',
+        'Cómo se reparte un trabajo entre la CPU y la GPU de esta máquina con los datos en la memoria del anfitrión, y por qué el mejor reparto es el que hace que los dos acaben a la vez, contando las copias.',
     },
     {
       id: 'repartir-sobre-la-marcha',
@@ -2456,7 +2456,7 @@ const c24 = planificar({
     {
       id: 'gpu-de-amd-por-dentro',
       compromiso:
-        'Cómo es una GPU CDNA 3 de AMD según su ISA: «wavefronts» de 64, unidades de cálculo, memoria local de grupo e instrucciones de matrices MFMA, y qué cambia al llevar allí los kernels de CUDA.',
+        'Cómo es una GPU CDNA 3 de AMD según su ISA: frentes de onda de 64, instrucciones para toda la fila y para cada hilo, memoria local de grupo y matrices con MFMA, y qué cambia al llevar allí los kernels de CUDA.',
     },
     {
       id: 'opencl',
@@ -2466,7 +2466,7 @@ const c24 = planificar({
     {
       id: 'opencl-en-esta-gpu',
       compromiso:
-        'Qué devuelve el OpenCL de NVIDIA medido aquí: OpenCL C 1.2, sin SPIR-V, el mismo tiempo que CUDA (2,37 ms) y un PTX 9.2 para sm_89 como binario.',
+        'Qué devuelve el OpenCL de NVIDIA probado aquí: OpenCL C 1.2, sin SPIR-V y con un PTX 9.2 para sm_89 como binario, y por qué la misma suma tiene más instrucciones que en CUDA.',
     },
     {
       id: 'sycl-y-una-sola-fuente',
@@ -2481,7 +2481,7 @@ const c24 = planificar({
     {
       id: 'spir-v-el-intermedio-comun',
       compromiso:
-        'Qué es SPIR-V y para qué sirve, cómo lo genera clang desde OpenCL C (medido aquí: 1664 bytes) y por qué el OpenCL de NVIDIA lo rechaza.',
+        'Qué es SPIR-V y para qué sirve, cómo lo genera clang desde OpenCL C (medido aquí: 1368 bytes), en qué se diferencian el de OpenCL y el de Vulkan, y qué pasa al dárselo al OpenCL de NVIDIA.',
     },
     {
       id: 'calculo-en-vulkan-webgpu-y-metal',
@@ -2491,7 +2491,7 @@ const c24 = planificar({
     {
       id: 'tres-procesadores-en-esta-maquina',
       compromiso:
-        'Qué dispositivos de cálculo ve Vulkan en esta máquina (la GPU discreta, la GPU integrada del Ryzen y la CPU) y por qué sus subgrupos de 32, 64 y 8 obligan a no fijar el tamaño del warp.',
+        'Qué dispositivos de cálculo ve Vulkan en esta máquina (la GPU discreta, la GPU integrada del Ryzen y la CPU), y por qué un kernel que da por hecho 32 hilos por subgrupo pierde la mitad de la suma en el que tiene 64.',
     },
     {
       id: 'atarse-a-una-gpu-a-proposito',
@@ -2515,7 +2515,6 @@ const c24 = planificar({
   hitos: ['ms-2023-dpc-sycl-open-heterogeneous', 'ms-2025-deepseek-triton-open-gpu-ecosystems'],
   laminas: ['lam-mismas-piezas-otros-nombres'],
   instrumentos: ['ins-tres-procesadores-en-una-maquina'],
-  rayosx: ['rx-opencl-a-ptx'],
   terminos: ['hip', 'opencl', 'sycl', 'spir-v', 'wgsl', 'subgrupo', 'frente-de-onda'],
   fuentes: [
     '17-2026-amd-rocm-hip-porting',
@@ -2530,6 +2529,8 @@ const c24 = planificar({
     '17-2024-openmp-6-0-spec',
     '17-2022-openacc-3-3-spec',
     '17-2024-deepseek-v3-fp8-ptx-codesign',
+    '17-2025-stanford-hipkittens-amd-kernels',
+    '17-2026-nvidia-cuda-programming-guide-13-5',
   ],
   lecturas: [
     '17-2023-reinders-data-parallel-cpp-sycl-2ed',
@@ -2543,7 +2544,7 @@ const c25 = planificar({
   id: 'particulas-en-gpu',
   titulo: 'Las partículas en la GPU',
   pregunta:
-    'Mi simulación de partículas ya va con 16 hilos y SIMD en la CPU: si la paso a la GPU, ¿cuánto gano de verdad contando las copias, y cómo compruebo que calcula exactamente lo mismo?',
+    'Mi simulación de partículas ya va con 16 hilos y SIMD en la CPU: si la paso a la GPU, ¿qué puedo esperar contando las copias, y cómo compruebo que calcula exactamente lo mismo?',
   promesa:
     'Sabrás llevar la versión con rejilla del proyecto de partículas a la GPU (ordenar por celdas, reunir, buscar inicios, un hilo por partícula), medir el tiempo de cada paso y el total con copias, y conseguir los mismos bits que la CPU, sabiendo qué opción del compilador los rompe.',
   bloques: ['Q', 'P', 'O', 'T'],
@@ -2571,17 +2572,17 @@ const c25 = planificar({
     {
       id: 'donde-va-el-tiempo-de-un-paso',
       compromiso:
-        'Cuánto tarda cada kernel de un paso con un millón de partículas (fuerzas de 0,38 a 0,43 ms, reunir de 0,19 a 0,25, ordenar 0,15) y cuál conviene mejorar primero.',
+        'Cuánto tarda cada kernel de un paso con un millón de partículas (unos 0,2 ms las fuerzas, casi lo mismo reunir y 0,13 ordenar) y cuál conviene mejorar primero.',
     },
     {
       id: 'tiempos-totales-con-copias',
       compromiso:
-        'Cuánto tarda la simulación entera con las copias de ida y vuelta, y cuánto si la CPU necesita las posiciones en cada paso para dibujarlas (de 0,83 a 1,72 ms por paso con un millón).',
+        'Cuánto tarda la simulación entera con las copias de ida y vuelta, y cuánto si la CPU necesita las posiciones en cada paso para dibujarlas (cerca del doble por paso con un millón), y cómo se tapa parte de la copia con el paso siguiente.',
     },
     {
       id: 'contra-que-cpu-se-compara',
       compromiso:
-        'Cómo se compara con honradez contra la CPU: la misma versión (P1 con 16 hilos) y la mejor del volumen 6 (P9), con la misma N y la misma densidad, y cuándo la CPU de un hilo hace parecer enorme la ganancia.',
+        'Cómo se compara con honradez contra la CPU: qué versión del volumen 6 hay que poner al lado (P1, P8 o P9), con qué N y qué densidad, qué diferencia cabe esperar por lo que puede dar cada máquina y cuándo la CPU de un hilo hace parecer enorme la ganancia.',
     },
     {
       id: 'los-mismos-bits',
@@ -2591,7 +2592,7 @@ const c25 = planificar({
     {
       id: 'la-fma-que-rompe-la-igualdad',
       compromiso:
-        'Por qué la opción por defecto de nvcc, que fusiona `a*b+c` en FMA, hace que 5058 de 16 384 partículas difieran tras un solo paso, y cómo se evita con `-ffp-contract=off` en la CPU y `--fmad=false` en nvcc, o con FMA explícita en las dos máquinas.',
+        'Por qué la opción por defecto de nvcc, que fusiona `a*b+c` en FMA, hace que 11 918 de 16 384 partículas difieran tras un solo paso, y cómo se evita con `-ffp-contract=off` en la CPU y `--fmad=false` en nvcc, o con FMA explícita en las dos máquinas.',
     },
     {
       id: 'caos-y-tolerancias',
@@ -2631,6 +2632,9 @@ const c25 = planificar({
     '17-2023-cmu-15418-lec08-perf2',
     '17-2026-nvidia-cuda-programming-guide-13-5',
     '17-2026-nvidia-cccl-overview',
+    '17-2010-lee-debunking-100x-gpu-cpu-isca',
+    'amd-2023-sog-zen4-57647',
+    '04-especificacion-2025-gcc-optimize-strict-aliasing',
   ],
   hilos: ['particulas'],
   hiperaristas: [

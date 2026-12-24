@@ -1,0 +1,33 @@
+{
+  "id": "caminos-y-flujos/cuerdas",
+  "huella": "185d212441e254ee782e86a65e75d12cd82cb6fdd72762bae0478e995f9a52e0",
+  "huellas": {
+    "manifiesto": "d0f6c796b63043e3f0c6549e896923c66f64be3d12c049b03950a25dba0f8b41",
+    "archivos": [
+      {
+        "nombre": "mapa.hpp",
+        "huella": "7a33063659defbe992369b3a519bb6a15461a7939a9482cfc81541757be098a4"
+      },
+      {
+        "nombre": "cuerdas.cpp",
+        "huella": "1d3444c59c44299ce9de27729236c8590295aa5b337ab49af7369660f421daa8"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T15:09:28.642Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "colgar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 cuerdas.cpp -o cuerdas && ./cuerdas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Alba   y Brezo   cuerda de  7, entre los nudos  3  \nAlba   y Cardo   cuerda de  4, entre los nudos  4  tensa\nBrezo  y Duna    cuerda de  9, entre los nudos  9  tensa\nBrezo  y Cardo   cuerda de  3, entre los nudos  1  \nCardo  y Duna    cuerda de  8, entre los nudos  8  tensa\nCardo  y Encina  cuerda de 11, entre los nudos 10  \nDuna   y Encina  cuerda de  2, entre los nudos  2  tensa\nDuna   y Fresno  cuerda de 10, entre los nudos  3  \nEncina y Fresno  cuerda de  5, entre los nudos  5  tensa\nFresno y Haya    cuerda de 12, entre los nudos 11  \nEncina y Haya    cuerda de  6, entre los nudos  6  tensa\nAlba queda 20 por debajo de Haya\n",
+      "errores": ""
+    }
+  ]
+}

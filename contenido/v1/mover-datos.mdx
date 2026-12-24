@@ -220,7 +220,7 @@ Una tarjeta de red lo tiene más difícil que un disco, porque los paquetes lleg
 
 <Secuencia id="sec-recibir-un-paquete" />
 
-Fíjate en el rato en el que el búfer es de la tarjeta. El procesador puede leerlo, porque nadie se lo impide, pero encontraría un paquete a medias, o el anterior. Tiene que saber cuándo ha terminado, y por eso el aviso forma parte de la transferencia. Sin él, los datos habrían llegado y no se podrían usar.
+Fíjate en el rato en el que el búfer es de la tarjeta. El procesador puede leerlo, porque nadie se lo impide, pero encontraría un paquete a medias, o el anterior. Por eso el aviso forma parte de la transferencia, porque sin él los datos habrían llegado y el procesador, sin saber cuándo ha terminado la tarjeta, seguiría sin poder usarlos.
 
 Nada de esto sale gratis. Hay que preparar la ficha, conseguir una dirección, avisar a la tarjeta y atender la interrupción, y todo eso cuesta lo mismo para un byte que para un millón.
 
@@ -300,7 +300,7 @@ Son dos averías opuestas, y se arreglan con acciones opuestas <F id="corbet-rub
 
 </Comparativa>
 
-En los PC lo hace el hardware. Los dispositivos entran por donde los núcleos, y las cachés se enteran. En muchos chips de móviles y de aparatos pequeños no es así, y tiene que hacerlo el controlador. Linux esconde la diferencia detrás de dos clases de búfer <F id="linux-2026-dma-api-howto" en="«Types of DMA mappings»" />.
+En los PC lo hace el hardware, porque los dispositivos entran por donde los núcleos y las cachés se enteran, mientras que en muchos chips de móviles y de aparatos pequeños no es así y tiene que hacerlo el controlador. Linux esconde la diferencia detrás de dos clases de búfer <F id="linux-2026-dma-api-howto" en="«Types of DMA mappings»" />.
 
 Los *coherentes* se preparan una vez, al arrancar el controlador, y desde entonces los dos lados ven lo que escribe el otro. Son para lo que tocan los dos a la vez, como el anillo de fichas. En una máquina sin ayuda del hardware suelen conseguirse dejando esa memoria fuera de las cachés, y entonces cada lectura es lenta.
 
@@ -406,7 +406,7 @@ Esa cuenta, operaciones por byte transferido, sirve para cualquier camino, tambi
 
 Es el modelo de la línea de techo, el *roofline*, que en 2008 propusieron Williams, Waterman y Patterson <F id="williams-waterman-patterson-2008-roofline" en="§3" />. Volveremos a él con gráficas y programas de verdad en <C id="leyes-del-rendimiento">Leyes y techos</C>.
 
-Mira lo que ha pasado con un `float` y una suma. El núcleo podía hacerla miles de millones de veces por segundo y se ha quedado esperando a la memoria. Cuando un programa hace poco con cada dato, comprar más unidades de cálculo no lo acelera. Traer menos bytes, sí. Y cuando hace mucho, pasa lo contrario, y es el cable el que da igual.
+Mira lo que ha pasado con un `float` y una suma. El núcleo podía hacerla miles de millones de veces por segundo y se ha quedado esperando a la memoria, así que a un programa que hace poco con cada dato lo acelera traer menos bytes, y le da igual tener más unidades de cálculo. Cuando hace mucho, pasa lo contrario, y es el cable el que da igual.
 
 <Instrumento id="ins-calculadora-de-transferencias" escena="manda-el-calculo" />
 

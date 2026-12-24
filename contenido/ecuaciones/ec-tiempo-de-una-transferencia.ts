@@ -61,7 +61,7 @@ const ecuacion: Ecuacion = {
     desarrollo: [
       'Mandar 4 kB a 10 GB/s son 4 / 10 = 0,4 µs.',
       'Con los 10 µs de la puesta en marcha son 10,4 µs. Casi todo se ha ido en empezar.',
-      'Mil envíos así, uno detrás de otro, son 10 400 µs.',
+      'Mil envíos así, uno detrás de otro, son 10 400 µs.',
       'Los mismos 4000 kB en un solo envío son 10 + 400 = 410 µs, unas 25 veces menos.',
     ],
   },

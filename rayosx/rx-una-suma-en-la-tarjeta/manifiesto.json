@@ -1,0 +1,9 @@
+{
+  "id": "rx-una-suma-en-la-tarjeta",
+  "titulo": "`t += x[i]`, del kernel a la tarjeta",
+  "archivo": "suma.cu",
+  "capas": [
+    { "id": "ptx", "genera": "ptx" },
+    { "id": "sass", "genera": "sass" }
+  ]
+}

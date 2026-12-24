@@ -5,7 +5,7 @@ const AMD = 'amd-2023-sog-zen4-57647';
 const lamina: Lamina = {
   id: 'lam-una-suma-capa-a-capa',
   titulo: 'La vuelta diez millones, capa a capa',
-  pregunta: '¿Por dónde pasa `s += x[i]` hasta que el total sube de 5 001 632 a 5 001 633?',
+  pregunta: '¿Por dónde pasa `s += x[i]` hasta que el total sube de 5 001 632 a 5 001 633?',
   omite: [
     'Las demás vueltas. Mientras esta suma, hay otras delante y detrás en distintas etapas.',
     'El sumador del procesador, que es más grande y más rápido. El que se abre aquí es el que hemos hecho con puertas, y da los mismos bits.',
@@ -76,11 +76,11 @@ const lamina: Lamina = {
     {
       id: 'numero',
       padre: null,
-      nombre: 'x[10 000 000]',
+      nombre: '`x[10000000]`',
       categoria: 'observacion',
       queEs: 'El número que toca sumar, 0,813298285 escrito en cuatro bytes.',
       porQue: 'Está en la memoria, y hay que llevarlo hasta el sumador.',
-      sinElla: 'El total se quedaría en 5 001 632.',
+      sinElla: 'El total se quedaría en 5 001 632.',
       cifras: [{ nombre: 'Sus bits', valor: '3f503451', categoria: 'observacion' }],
       termino: 'coma-flotante',
       capitulo: 'coma-flotante',
@@ -92,6 +92,13 @@ const lamina: Lamina = {
       categoria: 'implementacion',
       queEs: 'Los 64 bytes que viajan juntos. Con él van otros quince números de la lista.',
       porQue: 'Traer uno solo costaría lo mismo, y los siguientes van a hacer falta enseguida.',
+      cifras: [{ nombre: 'Sitio dentro de la línea', valor: 'byte 16', categoria: 'observacion' }],
+      casos: [
+        {
+          cuando: 'Le toca a `x[10000000]`',
+          pasa: 'Ya está en la caché. La línea la pidió `x[9999996]`, que es el primero de los dieciséis, si no la había pedido antes el circuito que se adelanta.',
+        },
+      ],
       termino: 'linea-de-cache',
       capitulo: 'jerarquia-de-caches',
     },
@@ -103,8 +110,14 @@ const lamina: Lamina = {
       queEs:
         'Los 4096 bytes que el sistema le dio al programa la primera vez que se escribió en uno de ellos.',
       porQue:
-        'La lista ocupa 16 384 páginas, y pedirlas todas al empezar sería dar memoria que quizá no se use.',
+        'La lista ocupa 16 384 páginas, y pedirlas todas al empezar sería dar memoria que quizá no se use.',
       cifras: [{ nombre: 'Sitio dentro de la página', valor: 'byte 2576', categoria: 'observacion' }],
+      casos: [
+        {
+          cuando: 'Se escribe en ella por primera vez',
+          pasa: 'El programa se detiene, el sistema busca una página libre, la llena de ceros y la instrucción se repite como si nada.',
+        },
+      ],
       termino: 'pagina',
       capitulo: 'fallos-de-pagina',
     },
@@ -140,7 +153,7 @@ const lamina: Lamina = {
       sinElla: 'Se sumarían millones con millonésimas.',
       casos: [
         {
-          cuando: 'Le toca a x[10 000 000]',
+          cuando: 'Le toca a `x[10000000]`',
           pasa: 'Se corre 23 sitios. De sus 24 cifras queda dentro una, que ahora vale medio. De las demás solo se apunta si pasaban de la mitad de eso.',
         },
       ],
@@ -189,8 +202,8 @@ const lamina: Lamina = {
       porQue: 'La vuelta siguiente lo necesita, y no puede empezar a sumar hasta que esté.',
       sinElla: 'Habría que guardar el total en la memoria y volver a leerlo en cada vuelta.',
       cifras: [
-        { nombre: 'Antes', valor: '4a98a340', categoria: 'observacion', matiz: '5 001 632' },
-        { nombre: 'Después', valor: '4a98a342', categoria: 'observacion', matiz: '5 001 633' },
+        { nombre: 'Antes', valor: '4a98a340', categoria: 'observacion', matiz: '5 001 632' },
+        { nombre: 'Después', valor: '4a98a342', categoria: 'observacion', matiz: '5 001 633' },
       ],
       termino: 'registro',
       capitulo: 'fuera-de-orden',
@@ -205,6 +218,12 @@ const lamina: Lamina = {
     },
     {
       tipo: 'transforma',
+      desde: 'linea/mas',
+      hacia: 'arbol',
+      explicacion: 'Es el nodo de arriba. El total y el número cuelgan de él.',
+    },
+    {
+      tipo: 'transforma',
       desde: 'arbol',
       hacia: 'instruccion',
       explicacion: 'Por ser `float` sale `addss`. Con `int` habría salido `add`.',
@@ -213,7 +232,25 @@ const lamina: Lamina = {
       tipo: 'controla',
       desde: 'instruccion',
       hacia: 'sumador',
-      explicacion: 'Le dice a esa unidad que le toca sumar, y con qué dos números.',
+      explicacion: 'Le dice de dónde salen los dos números y dónde se deja el total.',
+    },
+    {
+      tipo: 'controla',
+      desde: 'instruccion/codigo',
+      hacia: 'sumador',
+      explicacion: 'De los cuatro bytes, este es el que le hace sumar.',
+    },
+    {
+      tipo: 'alimenta',
+      desde: 'numero/pagina',
+      hacia: 'numero/linea-de-cache',
+      explicacion: 'Es la línea 41 de las 64 que tiene la página. Las cuarenta de antes ya se han leído.',
+    },
+    {
+      tipo: 'alimenta',
+      desde: 'numero/linea-de-cache',
+      hacia: 'sumador/alinear',
+      explicacion: 'De los 64 bytes que han llegado, al sumador van cuatro.',
     },
     { tipo: 'alimenta', desde: 'numero', hacia: 'sumador', explicacion: 'Sus 32 bits entran por un lado.' },
     {
@@ -227,6 +264,12 @@ const lamina: Lamina = {
       desde: 'sumador/alinear',
       hacia: 'sumador/sumar',
       explicacion: 'Las dos filas de cifras, ya con la coma en el mismo sitio.',
+    },
+    {
+      tipo: 'necesita',
+      desde: 'sumador/sumar',
+      hacia: 'sumador/transistor',
+      explicacion: 'En cada columna hay nueve NAND, y en cada NAND, cuatro transistores.',
     },
     {
       tipo: 'alimenta',
@@ -262,7 +305,7 @@ const lamina: Lamina = {
           pieza: 'sumador/redondear',
           texto: 'Medio que ha quedado dentro y medio que se redondea. El total sube uno.',
         },
-        { pieza: 'registro', texto: '5 001 633. La siguiente vuelta ya puede empezar.' },
+        { pieza: 'registro', texto: '5 001 633. La siguiente vuelta ya puede empezar.' },
       ],
     },
   ],

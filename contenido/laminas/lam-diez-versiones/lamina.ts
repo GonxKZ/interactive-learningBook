@@ -44,7 +44,7 @@ const lamina: Lamina = {
       categoria: 'implementacion',
       queEs: 'Cada partícula en su propio trozo de memoria, y un array de punteros.',
       porQue: 'Es lo que sale al guardar objetos sueltos.',
-      detalle: ['Con mil partículas empata con P1. Con un millón tarda la mitad más.'],
+      detalle: ['Con mil partículas casi empata con P1. Con un millón tarda la cuarta parte más.'],
     },
     {
       id: 'p2',
@@ -54,7 +54,7 @@ const lamina: Lamina = {
       queEs: 'Quedan 20 bytes por partícula, y los 44 que solo usa el dibujo van a otro array.',
       porQue: 'Se mueve la tercera parte de memoria.',
       sinElla: 'Al repartir se copiarían también el color y la edad.',
-      detalle: ['Se nota poco, porque a este bucle no lo frena la memoria.'],
+      detalle: ['No se nota, porque a este bucle no lo frena la memoria.'],
       termino: 'caliente-y-frio',
     },
     {
@@ -65,7 +65,7 @@ const lamina: Lamina = {
       queEs: 'Las `x` van seguidas, y las `y`, y las velocidades.',
       porQue: 'Dieciséis `x` seguidas se cargan en un registro con una instrucción.',
       sinElla: 'Habría que recoger cada `x` de una línea distinta.',
-      detalle: ['Por sí sola gana algo. Lo que hace es abrir la puerta a P6.'],
+      detalle: ['Por sí sola gana muy poco. Lo que hace es abrir la puerta a P6.'],
       termino: 'soa',
     },
     {
@@ -76,7 +76,7 @@ const lamina: Lamina = {
       queEs: 'Hace la cuenta con todas las vecinas y multiplica por uno o por cero.',
       porQue: 'Unas dos de cada tres comparaciones no sirven, y no se puede adivinar cuáles.',
       sinElla: 'El procesador fallaría el salto muchas veces en cada partícula.',
-      detalle: ['Ejecuta un tercio más de instrucciones y tarda más o menos la mitad que P3.'],
+      detalle: ['Ejecuta un tercio más de instrucciones y tarda algo menos de la mitad que P3.'],
     },
     {
       id: 'p5',
@@ -88,7 +88,7 @@ const lamina: Lamina = {
       porQue: 'Cada partícula suma en el orden de siempre.',
       sinElla: 'Al repartir las vecinas entre los carriles, las sumas irían en otro orden.',
       detalle: [
-        'Empata con P4. Con cuatro partículas por celda se va más tiempo en elegir el ancho que en sumar.',
+        'Empata con P4. Con cuatro partículas por celda, elegir el ancho cuesta lo que ahorran los carriles.',
       ],
     },
     {

@@ -2,9 +2,9 @@ En esta caja hay sesenta y cuatro partículas que se empujan cuando están cerca
 
 <CajaDeParticulas titulo="Sesenta y cuatro partículas después de un paso, y los bytes de una" pasos={1} seguida={37} />
 
-<Predice id="cuanto-se-gana" pregunta="Con 262 144 partículas, la versión P1 gasta unos mil ciclos en cada una en cada paso. ¿Cuánto se puede bajar en un solo hilo, con los mismos bits?">
+<Predice id="cuanto-se-gana" pregunta="Con 262 144 partículas, la versión P1 gasta unos novecientos ciclos en cada una en cada paso. ¿Cuánto se puede bajar en un solo hilo, con los mismos bits?">
   <Opcion>A la mitad</Opcion>
-  <Opcion correcta>A la sexta parte</Opcion>
+  <Opcion correcta>A la sexta o la séptima parte</Opcion>
   <Opcion>A la dieciseisava parte, porque el procesador tiene dieciséis carriles</Opcion>
   <Respuesta>
 
@@ -19,7 +19,7 @@ La única que tiene otra huella es P0, la primera de todas. También tiene su ex
 
 <Nota titulo="Cómo se ha medido">
 
-Las tablas dan ciclos del núcleo por partícula y paso, en un Zen 4. No cuentan los ratos en que el sistema tenía parado el programa. En la máquina había otros programas, y como cada núcleo del procesador ejecuta dos hilos, un vecino le quita al nuestro parte de las unidades y de la caché. Por eso se repite cada medida durante un segundo y se apunta la más corta. El portátil iba a 1,4 GHz. A otra frecuencia cambiarían los ciclos que se pasan esperando a la memoria.
+Las tablas dan ciclos del núcleo por partícula y paso, en un Zen 4. No cuentan los ratos en que el sistema tenía parado el programa. En la máquina había otros programas, y como cada núcleo del procesador ejecuta dos hilos, un vecino le quita al nuestro parte de las unidades y de la caché. Al medir las versiones de un solo hilo, le pedimos a Linux que en el otro no ponga a nadie. Cada una pasa por tres turnos, en cada turno se repite durante un segundo y se apunta la vez más corta. El núcleo iba a 1,4 GHz. A otra frecuencia cambiarían los ciclos que se pasan esperando a la memoria.
 
 </Nota>
 
@@ -78,7 +78,7 @@ El programa con rejilla es P1. Con 4096 partículas hace 141 212 comparaciones
 
 <Salida ejemplo="particulas-en-cpu/tiempos" paso="todos-contra-todos" />
 
-Cuando el número de partículas se dobla, el trabajo de cada una se dobla en P0. En P1 se queda casi igual, porque sus vecinas siguen siendo las mismas.
+Cuando el número de partículas se dobla, el trabajo de cada una casi se dobla en P0. En P1 deja de crecer, porque sus vecinas siguen siendo las mismas. Que al principio suba un poco es cosa de los saltos, y se explica al llegar a P4.
 
 ## La huella de una caja
 
@@ -175,20 +175,22 @@ En P1′, el array guarda punteros, y cada partícula está en su propio trozo d
 
 <Salida ejemplo="particulas-en-cpu/tiempos" paso="memoria" />
 
-Con mil partículas, P1′ tarda casi lo mismo que P1, porque todo cabe en la caché y un puntero más no se nota. Con un millón tarda la mitad más. El salto está entre las 16 384 y las 65 536 partículas. A 80 bytes cada una, contando lo que `malloc` se guarda, las primeras son 1,3 MB y las segundas, 5. En medio está la caché de segundo nivel, de 1 MB.
+Con mil partículas, P1′ tarda casi lo mismo que P1, porque todo cabe en la caché y un puntero más se nota poco. A partir de 16 384 se va quedando atrás, y con un millón tarda la cuarta parte más. A 80 bytes cada una, contando lo que `malloc` se guarda, esas 16 384 son 1,3 MB, y la caché de segundo nivel es de 1 MB.
 
   </Respuesta>
 </Predice>
 
 Un puntero lleva a cualquier parte, y el procesador no puede pedir la línea antes de haberlo leído. En P1, en cambio, las partículas están en el orden de las celdas, que es casi el orden en que se van a usar, así que el procesador adivina las líneas que vienen y las pide por adelantado.
 
-Con P2 y con P3 se gana menos de lo que uno espera. En P2 se mueve la tercera parte de los bytes, pero a este bucle no lo frena la memoria. Por cada partícula hace unas 35 comparaciones y suma unos doce empujones, y lo que lee está casi siempre en la caché, porque acaba de usarlo la celda de al lado. Las columnas van a hacer falta por otro motivo. Dieciséis `x` seguidas son un registro de AVX-512, y en P1 están repartidas entre dieciséis líneas.
+Con P2 no se gana nada y con P3, muy poco. En P2 se mueve la tercera parte de los bytes, pero a este bucle no lo frena la memoria. Por cada partícula hace unas 35 comparaciones y suma unos doce empujones, y lo que lee está casi siempre en la caché, porque acaba de usarlo la celda de al lado. Las columnas van a hacer falta por otro motivo. Dieciséis `x` seguidas son un registro de AVX-512, y en P1 están repartidas entre dieciséis líneas.
 
 ## Una suma que no cuenta
 
 <Desarrolla tema="quitar-los-saltos" />
 
 Si no es la memoria, ¿en qué se van ochocientos ciclos? De las 35 vecinas que se miran, unas doce están cerca, y como no hay manera de adivinar cuáles, el `if (r2 < 1.0f)` es un salto que el procesador falla muchas veces.
+
+Con una caja pequeña falla menos. De un paso al siguiente casi todas siguen teniendo cerca a las mismas, y con 256 partículas el procesador se aprende buena parte de las comparaciones. Por eso P1 empezaba en unos quinientos ciclos en la primera tabla. Con 4096 ya son demasiadas.
 
 P4 no pregunta. Hace la cuenta con todas y multiplica por uno o por cero lo que haya salido.
 
@@ -201,7 +203,7 @@ Un simulador puede contar los saltos que fallaría un predictor sencillo. No es 
 <Predice id="mas-instrucciones" pregunta="P4 ejecuta un tercio más de instrucciones y falla menos de la mitad de los saltos. ¿Cuánto tarda, comparada con P3?">
   <Opcion>Un poco más</Opcion>
   <Opcion>Lo mismo</Opcion>
-  <Opcion correcta>Más o menos la mitad</Opcion>
+  <Opcion correcta>Algo menos de la mitad</Opcion>
   <Respuesta>
 
 <Salida ejemplo="particulas-en-cpu/tiempos" paso="sin-saltos" />
@@ -245,12 +247,22 @@ Hay otra manera. Se deja quieta a una vecina y se ponen en los carriles las part
 
 <Salida ejemplo="particulas-en-cpu/tiempos" paso="compilador" />
 
-En una celda hay unas cuatro partículas. El bucle entra con cada vecina, mira cuántas quedan, elige un ancho, da una vuelta de cuatro si las hay y hace las que sobran de una en una. Se le va más tiempo en decidir que en sumar.
+En una celda hay unas cuatro partículas. El bucle entra con cada vecina, mira cuántas quedan, elige un ancho, da una vuelta de cuatro si las hay y hace las que sobran de una en una. Cada una de esas decisiones es un salto que depende de cuántas haya en la celda. P4 había quitado los suyos y aquí han entrado otros.
 
   </Respuesta>
 </Predice>
 
 El «loop vectorized» del informe quiere decir que ese bucle existe en el programa. No dice cuántas veces se va a usar ni si hacerlo así sale a cuenta, y eso solo se sabe midiendo.
+
+También hay que mirar cómo se mide. En todas estas tablas el programa tiene el núcleo para él. Esta es de los mismos dos, cada uno con otra copia trabajando en el otro hilo de su núcleo.
+
+<Salida ejemplo="particulas-en-cpu/tiempos" paso="con-vecino" />
+
+Ahora gana P5, y no por poco. Para hacer lo mismo le basta con algo más de la mitad de las instrucciones.
+
+<Salida ejemplo="particulas-en-cpu/instrucciones" paso="cuenta" />
+
+A solas eso no se ve. P4 falla menos saltos y el procesador le saca más de cuatro instrucciones por ciclo, mientras que con P5 pasa muchos ratos parado. Cuando hay otro programa en el núcleo, esos ratos los aprovecha el vecino, y pierde menos el que menos necesita. Quien compare versiones en un ordenador en el que se está haciendo otra cosa mide una mezcla de las dos tablas, y le puede salir cualquiera de las dos respuestas.
 
 ## Dieciséis carriles y cuatro partículas
 
@@ -283,11 +295,11 @@ Esta es una celda con tres partículas, y sus vecinas pasan de una en una.
 
 <Instrumento id="ins-particulas-versiones" escena="dieciseis-carriles" />
 
-En cada registro va una celda, unas cuatro partículas, así que lo más que se podía ganar era cuatro veces. No se queda lejos.
+En cada registro va una celda, unas cuatro partículas, así que lo más que se podía ganar era cuatro veces. Se queda en unas tres.
 
 <Salida ejemplo="particulas-en-cpu/tiempos" paso="carriles" />
 
-`p6-portable` son las mismas cuentas con `std::experimental::simd`, sin ninguna intrínseca. Va algo peor, y vale para cualquier ancho y cualquier procesador para el que haya compilador.
+`p6-portable` son las mismas cuentas con `std::experimental::simd`, sin ninguna intrínseca. Tarda un poco más, y vale para cualquier ancho y cualquier procesador para el que haya compilador.
 
 ## Un registro por campo, en bloques
 
@@ -387,7 +399,7 @@ Las partículas se recorren en orden. Cuando le llega el turno a una, las que va
 
 <Salida ejemplo="particulas-en-cpu/tiempos" paso="tercera-ley" />
 
-Tarda algo más de la mitad que P1, que es lo que cabía esperar. P6, que calcula cada pareja dos veces, tarda la tercera parte que P10.
+Tarda algo más de la mitad que P1, que es lo que cabía esperar. P6, que calcula cada pareja dos veces, tarda entre la tercera y la cuarta parte que P10.
 
 Con los hilos se complica más. En P8 cada hilo escribe solo en sus partículas. En P10, el que lleva una celda escribe también en las de al lado, que pueden ser de otro hilo. Si los dos suman a la vez en el mismo número, se pierde un empujón. Se puede arreglar con operaciones atómicas o repartiendo las celdas para que dos vecinas no coincidan nunca en el tiempo. Con lo primero, el orden de las sumas depende de quién llegue antes y los bits cambian de una vez a otra. Con lo segundo hay un orden fijo, pero es otro, y todas las demás versiones tendrían que copiarlo.
 
@@ -401,7 +413,7 @@ Un programa que hace más cosas a la vez parece que tiene que gastar más. El pr
 
 Marca unos diez en todos los casos. Este portátil estaba en su modo de bajo consumo, que pone un tope, y con todo lo que tenía en marcha ya estaba en él. Si se le da más trabajo no gasta más vatios, hace cada cosa más despacio.
 
-La energía es la potencia por el tiempo. Si la potencia no se mueve, un paso gasta tanto como tarda. Con 131 072 partículas y a 1,4 GHz, uno de P1 es algo menos de una décima de segundo, y si los diez vatios fueran para él gastaría unas nueve décimas de julio. El de P9 con ocho hilos, sin nadie que estorbe, serían unos dos milisegundos y medio, y dos centésimas y media de julio. Eso está calculado y no medido, porque el sensor no sabe de quién es cada vatio y allí había más programas.
+La energía es la potencia por el tiempo. Si la potencia no se mueve, un paso gasta tanto como tarda. Con 131 072 partículas y a 1,4 GHz, uno de P1 es algo menos de una décima de segundo, y si los diez vatios fueran para él gastaría unas ocho décimas de julio. El de P9 con ocho hilos, sin nadie que estorbe, serían unos dos milisegundos y medio, y dos centésimas y media de julio. Eso está calculado y no medido, porque el sensor no sabe de quién es cada vatio y allí había más programas.
 
 En un procesador sin tope, ocho hilos con registros de 512 bits sí marcarían más que uno. Entonces hay que leer las dos cosas, la potencia y el tiempo, con la máquina en reposo y restando lo que marca cuando no hace nada. Suele salir a cuenta acabar antes, porque el resto del chip gasta también mientras espera.
 
@@ -415,7 +427,7 @@ Estas son las líneas de cada versión, sin contar comentarios ni lo que compart
 
 <Lamina id="lam-diez-versiones" recorrido="de-una-en-una" />
 
-P6 no es mucho más larga que P1, y es la que menos ciclos gasta en un hilo. Lo que cuesta de P6 no se ve en las líneas, porque solo funciona con AVX-512, y si mañana la fuerza cambia, quien la cambie tiene que saber escribir intrínsecas. `p6-portable` es la más corta de todas, tarda la mitad más que P6 y se compila para cualquier cosa. Para un programa que se vaya a repartir es la que yo elegiría, con los hilos de P8 encima.
+P6 no es mucho más larga que P1, y es la que menos ciclos gasta en un hilo. Lo que cuesta de P6 no se ve en las líneas, porque solo funciona con AVX-512, y si mañana la fuerza cambia, quien la cambie tiene que saber escribir intrínsecas. `p6-portable` es la más corta de todas, tarda menos de un 10 % más que P6 y se compila para cualquier cosa. Para un programa que se vaya a repartir es la que yo elegiría, con los hilos de P8 encima.
 
 P2, P5 y P7 no se las quedaría nadie en este programa. Eso no quiere decir que sobren en otro. Con celdas de cuarenta partículas, P5 y P7 cambiarían de sitio en la tabla. Con una partícula de 200 bytes, P2 también. Lo que decide es cuántas hay en cada celda y qué se usa de cada una, y eso no lo dice el nombre de la técnica.
 

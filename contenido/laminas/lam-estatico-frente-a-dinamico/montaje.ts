@@ -83,7 +83,7 @@ const MEMORIA = -11.35;
 const PUNTEROS = -6.5;
 const Z = {
   dinamico: { titulo: -9.6, fila: -7.1, objetos: -3.2 },
-  variante: { titulo: -0.05, fila: 2.55 },
+  variante: { titulo: -0.25, fila: 2.55 },
   estatico: { titulo: 5.85, fila: 8.45 },
 } as const;
 type Manera = keyof typeof Z;

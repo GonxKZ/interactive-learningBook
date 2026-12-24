@@ -373,7 +373,11 @@ function Regla({ estado, pieza }: Parte) {
         <b data-valor>{oPunto(valorDePieza({ estado }, 'regla/abajo'))}</b>
       </p>
       <p className="flotante__arriba" style={en(arriba)} {...pieza('regla/arriba')}>
-        <b data-valor>{repetida ? 'el mismo' : oPunto(valorDePieza({ estado }, 'regla/arriba'))}</b>
+        {repetida ? (
+          <span>el mismo</span>
+        ) : (
+          <b data-valor>{oPunto(valorDePieza({ estado }, 'regla/arriba'))}</b>
+        )}
       </p>
     </div>
   );

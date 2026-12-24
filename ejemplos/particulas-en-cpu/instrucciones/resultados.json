@@ -1,0 +1,53 @@
+{
+  "id": "particulas-en-cpu/instrucciones",
+  "huella": "c1401f77d0663e6dbef6f466471461567870bef0515d125b02d3e3f58fe919c4",
+  "huellas": {
+    "manifiesto": "a5980ca58441ea92e070a7ebfeabb85babf1e863923496300bfe6fe3e2a726b0",
+    "archivos": [
+      {
+        "nombre": "comun.hpp",
+        "huella": "07f365cc3b7ad121cb4eeda9e4578eb3ddcde8db41c64b5f2e12310d27604ee1"
+      },
+      {
+        "nombre": "rejilla.hpp",
+        "huella": "a09299bea11ed984ef103470d2e2360ca60bf438ec41cc7581045652847e19e5"
+      },
+      {
+        "nombre": "columnas.hpp",
+        "huella": "210fc152c741ffcabb0da04feda6ea886cdda9867e31ea01761a9294d8be893f"
+      },
+      {
+        "nombre": "p4.cpp",
+        "huella": "9f943de2000689983ed33ecb73bce05263a17bbd55bd228ff3b68ccdcf6932e7"
+      },
+      {
+        "nombre": "p5.cpp",
+        "huella": "52ad4d1c23a1c0d1360b32d2d8e7be624dc817797e88f95d6f4f9ddb04ed15ec"
+      },
+      {
+        "nombre": "un-paso.cpp",
+        "huella": "73c11b67cd75374d855db5facca2176ebfc388f3ed0423dcdd011ece367cd57b"
+      },
+      {
+        "nombre": "contar.cpp",
+        "huella": "dfa7eba546273b664ad9630a76e2feb260982e12b1872f93ff2cd5dc240c086a"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-24T19:40:46.006Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "cuenta",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra contar.cpp -o contar\ng++ -std=c++23 -O2 -fno-tree-vectorize -ffp-contract=off -DVERSION='\"p4.cpp\"' un-paso.cpp -o p4\ng++ -std=c++23 -O3 -march=znver4 -ffp-contract=off -DVERSION='\"p5.cpp\"' un-paso.cpp -o p5\n./contar ./p4 && ./contar ./p5",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "p4  1280 instrucciones por partícula y paso\np5   709 instrucciones por partícula y paso\n",
+      "errores": ""
+    }
+  ]
+}

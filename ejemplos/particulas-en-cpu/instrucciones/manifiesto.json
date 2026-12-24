@@ -1,0 +1,15 @@
+{
+  "id": "particulas-en-cpu/instrucciones",
+  "titulo": "Las instrucciones de un paso",
+  "archivos": ["comun.hpp", "rejilla.hpp", "columnas.hpp", "p4.cpp", "p5.cpp", "un-paso.cpp", "contar.cpp"],
+  "pasos": [
+    {
+      "id": "cuenta",
+      "titulo": "Contadas de una en una, con 256 partículas",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra contar.cpp -o contar\ng++ -std=c++23 -O2 -fno-tree-vectorize -ffp-contract=off -DVERSION='\"p4.cpp\"' un-paso.cpp -o p4\ng++ -std=c++23 -O3 -march=znver4 -ffp-contract=off -DVERSION='\"p5.cpp\"' un-paso.cpp -o p5\n./contar ./p4 && ./contar ./p5",
+      "espera": { "clase": "exito", "salida": { "patron": "^p4 +1\\d{3} .*\\np5 +\\d{3} " } },
+      "limites": { "segundos": 900, "memoriaMiB": 3072 }
+    }
+  ],
+  "determinista": true
+}

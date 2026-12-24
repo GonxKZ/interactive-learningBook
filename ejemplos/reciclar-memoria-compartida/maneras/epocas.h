@@ -11,7 +11,7 @@ class ConEpocas {
     // region: datos
     std::atomic<long> epoca = 1;
     struct alignas(64) Hilo {
-        std::atomic<long> dentro = 0;  // La época que vio, o 0 si está fuera.
+        std::atomic<long> dentro = 0;  // La época que vio. 0, está fuera.
         long ultima = 0;
         std::array<std::vector<Tarifas*>, 3> limbo;
         int retirados = 0;

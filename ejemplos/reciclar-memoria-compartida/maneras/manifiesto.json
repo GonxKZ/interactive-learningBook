@@ -10,6 +10,7 @@
     "reposo.h",
     "reloj.h",
     "probar.cpp",
+    "entrar.cpp",
     "dormido.cpp",
     "medir.cpp",
     "publicar.cpp"
@@ -43,6 +44,21 @@
       "limites": {
         "segundos": 300,
         "memoriaMiB": 4096
+      }
+    },
+    {
+      "id": "entrar",
+      "titulo": "Cuántas veces entra el dueño",
+      "orden": "g++ -std=c++26 -O2 -Wall -Wextra entrar.cpp -o entrar && ./entrar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "con siete cajas +\\d+\\n"
+        }
+      },
+      "limites": {
+        "segundos": 60,
+        "memoriaMiB": 2048
       }
     },
     {

@@ -459,6 +459,8 @@
         0.3125rem
     );
     background: var(--papel-elevado);
+    /* Sin su fondo, en papel la raya cruzaría la letra. */
+    print-color-adjust: exact;
     color: var(--tinta-secundaria);
     font-size: var(--letra-chica);
     line-height: 1.2;
@@ -870,6 +872,7 @@
     inset-inline-start: 80%;
     padding-inline: 3px;
     background: var(--papel-elevado);
+    print-color-adjust: exact;
     font-size: 0.75rem;
     font-weight: var(--peso-fuerte);
     line-height: 1.2;

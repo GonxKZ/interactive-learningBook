@@ -6,7 +6,7 @@
 #undef main
 
 int main() {
-    constexpr int cuantas = 256;
+    constexpr int cuantas = 1024;
     Caja caja(partida(cuantas, 2026), lado_para(cuantas), 1);
     caja.avanzar(10);
     std::raise(SIGUSR1);

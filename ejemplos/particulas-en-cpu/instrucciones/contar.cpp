@@ -23,5 +23,5 @@ int main(int, char** argv) {
         else cuantas += entre_avisos;
         ptrace(entre_avisos ? PTRACE_SINGLESTEP : PTRACE_CONT, hijo, nullptr, nullptr);
     }
-    std::printf("%s  %4ld instrucciones por partícula y paso\n", argv[1] + 2, cuantas / 256);
+    std::printf("%s  %4ld instrucciones por partícula y paso\n", argv[1] + 2, cuantas / 1024);
 }

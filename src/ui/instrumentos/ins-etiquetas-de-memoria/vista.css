@@ -101,7 +101,8 @@
     display: grid;
     grid-template-columns: repeat(8, minmax(0, 1fr));
     gap: 1px;
-    padding-inline: 1px;
+    /* La marca del byte que se usa sobresale dos píxeles, y no tiene que tocar el marco del grano. */
+    padding-inline: 5px;
   }
 
   .etm-bytes > i {
@@ -121,7 +122,11 @@
   }
 
   .etm-bytes > i[data-usado] {
+    /* Por encima de los bytes que van detrás, que si no le tapan dos lados. */
+    position: relative;
+    z-index: 1;
     outline: 2px solid var(--tinta);
+    box-shadow: none;
     background: var(--papel-elevado);
   }
 
@@ -229,8 +234,8 @@
   }
 
   .etm-historial > i[data-calla] {
+    block-size: 1.125rem;
     background: var(--acento);
-    outline: 1px solid var(--acento);
   }
 
   /* — Según el sitio ————————————————————————————————————————————————————————— */

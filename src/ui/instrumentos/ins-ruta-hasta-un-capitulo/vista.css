@@ -1,0 +1,264 @@
+@import '../formas/formas.css';
+
+@layer componentes {
+  .sendero {
+    /* El lado de una casilla del plano y un renglón de los apuntes. */
+    --casilla: 1.625rem;
+    --renglon: 0.875rem;
+    --hondo: color-mix(in oklab, var(--tinta) 5%, var(--papel-elevado));
+
+    gap: 0.5rem;
+  }
+
+  /* — El plano ———————————————————————————————————————————————————————————————— */
+
+  /* Está plegado en cuatro a lo ancho y en dos a lo alto, y las dobleces se notan. */
+  .sendero__plano {
+    display: grid;
+    grid-template-rows: repeat(var(--filas), var(--casilla));
+    grid-template-columns: repeat(var(--columnas), minmax(1.5rem, 1fr));
+    padding-block: 0.25rem;
+    border: var(--trazo) solid var(--linea-firme);
+    border-radius: 2px;
+    background:
+      linear-gradient(transparent calc(50% - 0.5px), var(--linea) 50%, transparent calc(50% + 0.5px)),
+      repeating-linear-gradient(
+        to right,
+        var(--hondo) 0,
+        var(--papel-elevado) 6%,
+        var(--papel-elevado) 19%,
+        var(--hondo) 25%,
+        var(--papel-elevado) calc(25% + 1px),
+        var(--papel-elevado) 44%,
+        var(--hondo) 50%
+      );
+    box-shadow: 0 1px 3px -1px var(--sombra-de-papel);
+  }
+
+  .sendero__caminos {
+    grid-area: 1 / 1 / -1 / -1;
+    inline-size: 100%;
+    block-size: 100%;
+    overflow: visible;
+  }
+
+  .sendero__borde,
+  .sendero__camino {
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .sendero__borde {
+    stroke: var(--papel-elevado);
+    stroke-width: 6px;
+  }
+
+  .sendero__camino {
+    stroke: color-mix(in oklab, var(--acento) 55%, var(--papel-elevado));
+    stroke-width: 2.5px;
+  }
+
+  .sendero__camino:is([data-nuevo], [data-encendida]) {
+    stroke: var(--acento);
+    stroke-width: 4px;
+  }
+
+  .sendero__sitio {
+    position: relative;
+    display: grid;
+  }
+
+  .sendero__parada {
+    display: grid;
+    place-items: center;
+    border-radius: 3px;
+  }
+
+  .sendero__parada > b,
+  .sendero__cuenta > i {
+    box-sizing: border-box;
+    border: var(--trazo) solid var(--linea);
+    border-radius: 3px;
+    background: var(--papel-elevado);
+    print-color-adjust: exact;
+  }
+
+  .sendero__parada > b {
+    min-inline-size: 1.4375rem;
+    color: var(--tinta-secundaria);
+    font-family: var(--letra-interfaz);
+    font-size: var(--letra-chica);
+    font-weight: inherit;
+    line-height: 1.0625rem;
+    text-align: center;
+  }
+
+  /* Se ha pedido, y falta mirar qué pide él. */
+  .sendero__parada[data-como='pedido'] > b,
+  .sendero__cuenta > [data-como='pedido'] {
+    border: 1.5px dashed var(--acento);
+    color: var(--tinta);
+  }
+
+  .sendero__parada[data-como='mirado'] > b,
+  .sendero__cuenta > [data-como='mirado'] {
+    border-color: var(--acento);
+    background: var(--acento-suave);
+    color: var(--tinta);
+  }
+
+  .sendero__parada[data-como='destino'] > b {
+    border-color: var(--acento);
+    background: var(--acento);
+    color: var(--sobre-acento);
+    font-weight: var(--peso-fuerte);
+  }
+
+  /* Tachado, como se tacha en una lista. */
+  .sendero__parada[data-como='leido'] > b {
+    background: var(--hondo);
+    text-decoration: line-through;
+    text-decoration-thickness: 1.5px;
+  }
+
+  .sendero__cuenta > [data-como='leido'] {
+    background: linear-gradient(
+      var(--hondo) calc(50% - 0.75px),
+      var(--tinta-secundaria) calc(50% - 0.75px) calc(50% + 0.75px),
+      var(--hondo) calc(50% + 0.75px)
+    );
+  }
+
+  .sendero__parada[data-mirado] > b {
+    outline: 2px solid var(--tinta);
+  }
+
+  /* — Los números ————————————————————————————————————————————————————————————— */
+
+  /* En la esquina del plano en la que no hay capítulos. */
+  .sendero__cuentas {
+    display: grid;
+    grid-area: 2 / 1 / 5 / 4;
+    grid-template-rows: subgrid;
+    align-items: stretch;
+    padding-inline-start: 0.25rem;
+  }
+
+  .sendero__cuenta {
+    display: flex;
+    gap: 0.25rem;
+    align-items: center;
+    font-size: var(--letra-chica);
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  .sendero__cuenta > i {
+    flex: none;
+    inline-size: 0.625rem;
+    block-size: 0.625rem;
+  }
+
+  .sendero__cuenta > b {
+    min-inline-size: 1rem;
+    font-family: var(--letra-codigo);
+    font-size: var(--letra-de-dato);
+    font-weight: var(--peso-fuerte);
+    text-align: end;
+  }
+
+  .sendero__cuenta > span {
+    color: var(--tinta-secundaria);
+  }
+
+  /* — Los apuntes ————————————————————————————————————————————————————————————— */
+
+  /* Lo que sobra debajo del plano. Si no llega a cuatro renglones, no se enseñan. */
+  .sendero > .sendero__apuntes {
+    --contorno: 0px;
+    --sitio: calc(var(--alto-de-dibujo) - 8 * var(--casilla) - 1.25rem);
+
+    block-size: clamp(0px, (var(--sitio) - 4 * var(--renglon)) * 999, min(32 * var(--renglon), var(--sitio)));
+  }
+
+  .sendero__apuntes > ol {
+    box-sizing: border-box;
+    min-block-size: 100%;
+    background: repeating-linear-gradient(
+      transparent 0 calc(var(--renglon) - 1px),
+      var(--linea) calc(var(--renglon) - 1px) var(--renglon)
+    );
+    list-style: none;
+  }
+
+  .sendero__apuntes li {
+    display: flex;
+    gap: 0.375rem;
+    margin: 0;
+    padding: 0;
+    font-size: var(--letra-chica);
+    line-height: var(--renglon);
+    break-inside: avoid;
+  }
+
+  .sendero__apuntes li > :first-child {
+    flex: none;
+    min-inline-size: 1.5rem;
+    color: var(--tinta-secundaria);
+    font-family: var(--letra-interfaz);
+    text-align: end;
+  }
+
+  .sendero__apuntes li[data-nuevo] {
+    background: var(--acento-suave);
+  }
+
+  .sendero__apuntes li[data-como='destino'] {
+    color: var(--acento);
+    font-weight: var(--peso-fuerte);
+  }
+
+  /* A página entera caben todos, en dos columnas de diecisiete renglones. */
+  @container vista (min-width: 26rem) {
+    .sendero {
+      --renglon: clamp(0.78rem, (var(--alto-de-dibujo) - 13.25rem) / 17, 0.9375rem);
+      --casilla: clamp(1.5rem, (var(--alto-de-dibujo) - 17 * var(--renglon) - 1.25rem) / 8, 2.25rem);
+    }
+
+    .sendero > .sendero__apuntes {
+      block-size: min(17 * var(--renglon), var(--sitio));
+    }
+
+    .sendero__apuntes > ol {
+      block-size: 100%;
+      columns: 2;
+      column-fill: auto;
+      column-gap: 1rem;
+    }
+
+    .sendero__apuntes li {
+      font-size: max(var(--letra-chica), var(--renglon) * 0.8);
+    }
+
+    .sendero__parada > b {
+      min-inline-size: 2.125rem;
+      font-size: 0.8125rem;
+      line-height: 1.25rem;
+    }
+
+    .sendero__cuentas {
+      padding-inline-start: 1rem;
+    }
+
+    .sendero__cuenta {
+      gap: 0.5rem;
+      font-size: 0.8125rem;
+    }
+
+    .sendero__cuenta > b {
+      font-size: 1rem;
+    }
+  }
+}

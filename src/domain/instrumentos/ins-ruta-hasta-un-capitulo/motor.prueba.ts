@@ -19,11 +19,12 @@ const rutaDe = (destino: string, leidos: readonly string[] = []): readonly strin
   enOrden(recorrer({ destino, leidos }).estado.ruta);
 
 describe('los capítulos', () => {
-  it('son los del plan, con los mismos títulos y pidiendo lo mismo', () => {
-    const plan = [volumen1, volumen3].flatMap(({ numero, capitulos }) =>
-      capitulos.map(({ id, titulo, prerrequisitos }) => ({
+  it('son los del plan, con los mismos números y títulos y pidiendo lo mismo', () => {
+    const plan = [volumen1, volumen3].flatMap(({ numero: volumen, capitulos }) =>
+      capitulos.map(({ id, titulo, prerrequisitos }, lugar) => ({
         id,
-        volumen: numero,
+        volumen,
+        numero: lugar + 1,
         titulo,
         antes: prerrequisitos,
       })),
@@ -49,6 +50,13 @@ describe('la ruta', () => {
       capitulo: 'archivos-objeto',
     });
     expect(recorrer(estado).estado.ruta).toEqual([]);
+  });
+
+  it('se toca con el número que lleva en el libro', () => {
+    const { estado } = recorrer({ destino: 'enlazador', leidos: [] });
+    expect(motor.examinar(estado, 'ruta/isa-y-microarquitectura')?.explicacion).toMatch(
+      /^Es el capítulo 1·13\. /u,
+    );
   });
 
   it('está vacía si el capítulo no pide nada', () => {

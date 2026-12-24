@@ -1,0 +1,57 @@
+{
+  "id": "reflexion/a-mano",
+  "titulo": "Lo mismo, escrito a mano",
+  "archivos": [
+    "nombre.cpp",
+    "ficha.cpp",
+    "json.cpp",
+    "columnas.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "nombre",
+      "titulo": "El nombre de un estado",
+      "orden": "g++ -std=c++23 -Wall -Wextra nombre.cpp -o nombre && ./nombre",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "el duende está ?"
+        }
+      }
+    },
+    {
+      "id": "ficha",
+      "titulo": "Los campos de la partícula",
+      "orden": "g++ -std=c++23 -Wall -Wextra ficha.cpp -o ficha && ./ficha",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "byte 16"
+        }
+      }
+    },
+    {
+      "id": "json",
+      "titulo": "Una partícula en JSON",
+      "orden": "g++ -std=c++23 -Wall -Wextra json.cpp -o json && ./json",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "\"donde\""
+        }
+      }
+    },
+    {
+      "id": "columnas",
+      "titulo": "Una columna por campo",
+      "orden": "g++ -std=c++23 -Wall -Wextra columnas.cpp -o columnas && ./columnas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "20000 bytes"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

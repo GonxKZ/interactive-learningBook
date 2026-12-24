@@ -1,0 +1,159 @@
+{
+  "id": "trazado-de-rayos/claustro",
+  "titulo": "Un claustro de un millón de triángulos, y siete maneras de hacer su árbol",
+  "archivos": [
+    "escena.hpp",
+    "arbol.hpp",
+    "construir.hpp",
+    "partir.hpp",
+    "morton.hpp",
+    "mejorar.hpp",
+    "bordes.cpp",
+    "calidad.cpp",
+    "partidos.cpp",
+    "orden.cpp",
+    "curva.cpp",
+    "lineas.cpp",
+    "warps.cpp",
+    "mueve.cpp",
+    "montones.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "bordes",
+      "titulo": "Rayos a la arista de dos triángulos",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror bordes.cpp -o bordes && ./bordes",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "se cuelan 83003"
+        }
+      },
+      "limites": {
+        "segundos": 600,
+        "memoriaMiB": 4096
+      }
+    },
+    {
+      "id": "calidad",
+      "titulo": "Seis maneras de elegir el corte",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror calidad.cpp -o calidad && ./calidad",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "1225291"
+        }
+      },
+      "limites": {
+        "segundos": 600,
+        "memoriaMiB": 4096
+      }
+    },
+    {
+      "id": "partidos",
+      "titulo": "Cortar también los triángulos",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror -Wno-sign-conversion partidos.cpp -o partidos && ./partidos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "0 rayos con otra respuesta"
+        }
+      },
+      "limites": {
+        "segundos": 600,
+        "memoriaMiB": 4096
+      }
+    },
+    {
+      "id": "curva",
+      "titulo": "El árbol de la curva, y mejorarlo",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror -Wno-sign-conversion curva.cpp -o curva && ./curva",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "rayos con otra respuesta: 0"
+        }
+      },
+      "limites": {
+        "segundos": 600,
+        "memoriaMiB": 4096
+      }
+    },
+    {
+      "id": "lineas",
+      "titulo": "Cuántas líneas de caché toca un rayo",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror -Wno-sign-conversion lineas.cpp -o lineas && ./lineas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "por niveles"
+        }
+      },
+      "limites": {
+        "segundos": 600,
+        "memoriaMiB": 4096
+      }
+    },
+    {
+      "id": "orden",
+      "titulo": "A qué hijo mirar antes",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror orden.cpp -o orden && ./orden",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "sin acortar el rayo"
+        }
+      },
+      "limites": {
+        "segundos": 600,
+        "memoriaMiB": 4096
+      }
+    },
+    {
+      "id": "warps",
+      "titulo": "Treinta y dos rayos juntos",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror -Wno-sign-conversion warps.cpp -o warps && ./warps",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "if-if"
+        }
+      },
+      "limites": {
+        "segundos": 600,
+        "memoriaMiB": 4096
+      }
+    },
+    {
+      "id": "mueve",
+      "titulo": "Cuando los triángulos se mueven",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror mueve.cpp -o mueve && ./mueve",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "se retuerce"
+        }
+      },
+      "limites": {
+        "segundos": 600,
+        "memoriaMiB": 4096
+      }
+    },
+    {
+      "id": "montones",
+      "titulo": "Escenas que se les atragantan a pocas cubetas",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror montones.cpp -o montones && ./montones",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "15625"
+        }
+      },
+      "limites": {
+        "segundos": 600,
+        "memoriaMiB": 4096
+      }
+    }
+  ],
+  "determinista": true
+}

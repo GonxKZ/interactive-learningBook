@@ -51,20 +51,24 @@ function guardarElAlto(dibujo: HTMLElement | undefined): void {
 
 /**
  * Si aun así no cabe, tiene menos sitio, como en una página más baja, y lo que sobra se desliza. Cada dibujo saca su
- * medida de la que se le da: si la primera vez se pasa, a la siguiente se le quita lo que falta.
+ * medida de la que se le da: si la primera vez se pasa, a la siguiente se le quita lo que falta. El que va por renglones
+ * enteros no encoge hasta que le falta uno, y mientras no encoja se le quita el doble cada vez.
  */
 function sinPasarseDelAlto(dibujo: HTMLElement | undefined): void {
   const suyo = dibujo?.firstElementChild;
   if (dibujo === undefined || !(suyo instanceof Element)) return;
-  const VECES = 3;
+  const VECES = 8;
+  let [antes, quita] = [0, 0];
   for (let vez = 0; vez < VECES; vez += 1) {
-    const { blockSize } = getComputedStyle(dibujo);
+    const mide = Number.parseFloat(getComputedStyle(dibujo).blockSize);
     // Si no se ha guardado ninguno, no hay nada de lo que pasarse.
-    const sobra = Number.parseFloat(blockSize) - Number.parseFloat(dibujo.style.minBlockSize);
+    const sobra = mide - Number.parseFloat(dibujo.style.minBlockSize);
     if (!(sobra > 0)) return;
+    quita = mide === antes ? 2 * quita : sobra;
+    antes = mide;
     const dado = dibujo.style.getPropertyValue('--alto-de-dibujo') || getComputedStyle(suyo).blockSize;
     // Un poco más de lo que sobra, porque el navegador mide de 1/64 en 1/64 de píxel.
-    dibujo.style.setProperty('--alto-de-dibujo', `${Number.parseFloat(dado) - sobra - 0.02}px`);
+    dibujo.style.setProperty('--alto-de-dibujo', `${Number.parseFloat(dado) - quita - 0.02}px`);
   }
 }
 

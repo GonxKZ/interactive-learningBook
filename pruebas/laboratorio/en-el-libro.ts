@@ -177,6 +177,14 @@ export function laminasQueNoCaben(): readonly string[] {
         defectos.push('el título y el dibujo están en páginas distintas');
     }
 
+    // Lo que se lee va encima del sitio que se le guarda. Si empieza en otra página, allí se corta.
+    for (const caras of vistos.filter((uno) => uno.matches('.hueco__caras'))) {
+      const [suya] = caras.getClientRects();
+      const [suSitio] = caras.parentElement?.getClientRects() ?? [];
+      if (suya !== undefined && suSitio !== undefined && paginaDe(suya) !== paginaDe(suSitio))
+        defectos.push(`«${caras.textContent.trim().slice(0, 40)}» se lee fuera de su página`);
+    }
+
     // Lo que se sale por debajo de un dibujo va a parar encima de la tira.
     const pisan = vistos.filter((uno) => uno.matches('.banco__dibujo *') && tieneTinta(uno));
     const pisa = pisan.find((uno) => {

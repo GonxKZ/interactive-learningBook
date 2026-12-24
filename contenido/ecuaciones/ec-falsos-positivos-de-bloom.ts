@@ -3,9 +3,9 @@ import type { Ecuacion } from '#dominio/explicaciones/ecuacion.ts';
 const ecuacion: Ecuacion = {
   id: 'ec-falsos-positivos-de-bloom',
   titulo: 'Cuántas veces dice «quizá» sin que esté',
-  tex: 'f = \\left(1 - e^{-k/b}\\right)^k',
+  tex: 'f = 100 \\cdot \\left(1 - e^{-k/b}\\right)^k',
   seLee:
-    'La parte de bits que están a uno, multiplicada por sí misma tantas veces como sitios se miran. Los bits a uno son los que no se han librado de ninguna clave.',
+    'La parte de bits que están a uno, multiplicada por sí misma tantas veces como sitios se miran, y por cien para que salga en tanto por ciento. Los bits a uno son los que no se han librado de ninguna clave.',
   simbolos: [
     {
       id: 'bits',

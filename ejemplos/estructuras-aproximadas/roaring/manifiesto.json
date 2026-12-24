@@ -1,6 +1,6 @@
 {
   "id": "estructuras-aproximadas/roaring",
-  "titulo": "Trozos de 65 536 números",
+  "titulo": "Trozos de 65 536 números",
   "archivos": [
     "roaring.py"
   ],

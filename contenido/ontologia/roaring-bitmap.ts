@@ -8,7 +8,7 @@ export default definirTermino({
   necesidad:
     'Un mapa de bits cruza dos conjuntos muy deprisa y ocupa lo que diga su número mayor, aunque dentro haya pocos.',
   definicion:
-    'Conjunto de enteros de 32 bits partido en trozos por sus 16 bits altos. De cada trozo se guardan los 16 bajos, en una lista ordenada si son 4096 o menos y en un mapa de 65 536 bits si son más.',
+    'Conjunto de enteros de 32 bits partido en trozos por sus 16 bits altos. De cada trozo se guardan los 16 bajos, en una lista ordenada si son 4096 o menos y en un mapa de 65 536 bits si son más.',
   frontera:
     'Contesta siempre bien, porque guarda los números. Sale a cuenta cuando están agrupados, y con números muy repartidos se queda en una lista corta por trozo.',
   falsosAmigos: [

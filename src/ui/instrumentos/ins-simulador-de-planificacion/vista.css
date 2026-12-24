@@ -132,10 +132,11 @@
     flex: 0 1 calc(var(--peso) * var(--ms));
     min-inline-size: min-content;
     padding-inline: 2px;
-    /* Por dónde se cortará, con una muesca arriba y otra abajo: de lado a lado cruzaría lo que pone. Donde se acaba no
-       hay nada que cortar, y ahí se tapa. */
+    /* Por dónde se cortará, con una muesca arriba y otra abajo: de lado a lado cruzaría lo que pone. En medio no se ven,
+       porque junto a un número parecerían parte de él, ni al final, donde ya no hay nada que cortar. */
     --muesca: linear-gradient(90deg, transparent calc(100% - 1px), var(--sobre-la-suya) 0);
     background:
+      linear-gradient(var(--suya)) 50% 0 / 2.25rem 100% no-repeat,
       linear-gradient(var(--suya)) 100% 0 / 2px 100% no-repeat,
       var(--muesca) 0 0 / calc(var(--corte) * 100%) 3px repeat-x,
       var(--muesca) 0 100% / calc(var(--corte) * 100%) 3px repeat-x,
@@ -145,18 +146,6 @@
   .pla-estante > .pla-ficha > b {
     min-inline-size: 1.5rem;
     text-align: center;
-  }
-
-  /* Lo escrito tapa las muescas que le caen encima: junto a un número, una muesca parece parte de él. */
-  .pla-estante > .pla-ficha > :is(b, span) {
-    background: var(--suya);
-    box-shadow:
-      0 -1px var(--suya),
-      0 1px var(--suya);
-  }
-
-  .pla-estante > .pla-ficha > span {
-    padding-inline: 2px;
   }
 
   .pla-nivel {

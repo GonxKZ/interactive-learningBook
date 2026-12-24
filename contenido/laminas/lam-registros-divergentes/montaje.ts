@@ -94,7 +94,7 @@ const LIBRETA = { ancho: 7.7, x: enX(POSICIONES) + PASO / 2 + 0.3 + 3.85 } as co
 
 const DEL_LIDER = { aparte: [0, 1.4, 0], turno: 0.2 } as const;
 const DE_LA_REGLA = { aparte: [0, 1.4, 0], turno: 0.4 } as const;
-const DEL_ORO = { aparte: [0, 2.1, 0], turno: 0.5, tono: 0.25 } as const;
+const DEL_ORO = { aparte: [0, 1.2, 0], turno: 0.5, tono: 0.25 } as const;
 const DEL_SEGUIDOR = { aparte: [0, 1.4, 0], turno: 0.7 } as const;
 
 /** La tabla sobre la que está cada registro. */

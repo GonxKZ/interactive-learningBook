@@ -8,6 +8,8 @@ const lamina: Lamina = {
     'La ciudad está inventada, y sus números salen de contarlos con dos cámaras.',
     'La maqueta es un barrio de nueve manzanas por cuatro. Los números son de la ciudad entera, que tiene 50 por 50.',
     'El helicóptero está a casi dos kilómetros del barrio. Aquí solo dice desde qué lado mira.',
+    'La imagen solo está pintada para la cámara de la acera. Desde el aire, la pantalla se queda apagada.',
+    'En el programa, los árboles, las farolas y las papeleras comparten malla. Con una distinta para cada uno habría más llamadas.',
     'Un motor puede poner las capas en otro orden, o saltarse alguna.',
     'Las sombras vuelven a hacer todo el camino, con la luz en el sitio de la cámara.',
   ],
@@ -192,7 +194,7 @@ const lamina: Lamina = {
         {
           pieza: 'arbol',
           texto:
-            'La CPU baja por el árbol desde la caja de toda la ciudad. Las oscuras quedan fuera y las doradas dentro, y esas ya no las abre.',
+            'La CPU baja por el árbol desde la caja de toda la ciudad. Las oscuras quedan fuera y las doradas, dentro. Ninguna de las dos se abre.',
         },
         {
           pieza: 'frustum',

@@ -188,12 +188,10 @@ const PASOS: readonly {
   readonly ancho: number;
   readonly pieza: 'lecturas' | 'escrituras';
 }[] = [
-  { quien: 'alba', texto: 'lee Alba', ancho: 5.9, pieza: 'lecturas' },
-  { quien: 'alba', texto: 'y Bruno', ancho: 5.6, pieza: 'lecturas' },
-  { quien: 'bruno', texto: 'lee Bruno', ancho: 6.4, pieza: 'lecturas' },
-  { quien: 'bruno', texto: 'y Alba', ancho: 5.1, pieza: 'lecturas' },
-  { quien: 'alba', texto: 'escribe libre', ancho: 8.4, pieza: 'escrituras' },
-  { quien: 'bruno', texto: 'escribe libre', ancho: 8.4, pieza: 'escrituras' },
+  { quien: 'alba', texto: 'lee las dos filas', ancho: 11.2, pieza: 'lecturas' },
+  { quien: 'bruno', texto: 'lee las dos filas', ancho: 11.2, pieza: 'lecturas' },
+  { quien: 'alba', texto: 'se pone libre', ancho: 8.7, pieza: 'escrituras' },
+  { quien: 'bruno', texto: 'se pone libre', ancho: 8.7, pieza: 'escrituras' },
 ];
 
 function programas({ programas: cuales }: Estado): readonly Solido[] {

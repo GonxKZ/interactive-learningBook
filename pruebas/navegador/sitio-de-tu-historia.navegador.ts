@@ -205,9 +205,9 @@ async function tocarla(figura: Element): Promise<Medida> {
 
 /** Un teléfono, una página en la que todo va uno debajo de otro y otra en la que lo que se lee va al margen. */
 const PAGINAS = [
-  { cual: '320 px', ancho: 320, estilo: '' },
-  { cual: '768 px', ancho: 768, estilo: '' },
-  { cual: '1024 px', ancho: 1024, estilo: '' },
+  { cual: '320 px', ancho: 320, estilo: null },
+  { cual: '768 px', ancho: 768, estilo: null },
+  { cual: '1024 px', ancho: 1024, estilo: null },
   {
     // La página de un teléfono de 390 × 720 con la letra al doble. En ella cada relato tiene muy pocos renglones.
     cual: '390 px y la letra al doble',
@@ -231,7 +231,7 @@ for (const mesa of mirados) {
       await page.emulateMedia({ reducedMotion: 'reduce' });
       await page.setViewportSize({ width: ancho, height: 900 });
       await page.goto(`${sitio?.url ?? ''}mesa/${mesa}`);
-      await page.addStyleTag({ content: estilo });
+      if (estilo !== null) await page.addStyleTag({ content: estilo });
       let cambios = 0;
       const saltos: string[] = [];
       for (const figura of await page.locator('figure[data-mesa]').all()) {
@@ -240,7 +240,7 @@ for (const mesa of mirados) {
         await expect(figura.locator('estratos-banco')).toHaveAttribute('data-viva', '', { timeout: 60_000 });
         // Una respuesta de más de una página crece al levantar la solapa, y con esta letra lo son casi todas.
         const mirar = figura.getByRole('button', { name: 'Prefiero mirar sin apostar' });
-        if (estilo !== '' && (await mirar.count()) > 0) {
+        if (estilo !== null && (await mirar.count()) > 0) {
           await mirar.click();
           await figura.getByRole('slider', { name: 'La tira del tiempo' }).press('End');
         }

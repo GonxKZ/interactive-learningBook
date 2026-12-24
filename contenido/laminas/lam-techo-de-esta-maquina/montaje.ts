@@ -15,8 +15,8 @@ const TOPE = 32;
 const BUCLES = [
   { id: 'triada', nombre: 'tríada', hace: 2, lee: 12, mide: 2.2, corre: 0, cartel: -12.6 },
   // Los dos de en medio tienen la misma intensidad: su sitio es la raya que los separa.
-  { id: 'directa', nombre: 'directa', hace: 2, lee: 8, mide: 3.3, corre: -0.6, cartel: -6.3 },
-  { id: 'escalar', nombre: 'escalar', hace: 2, lee: 8, mide: 3.3, corre: 0.6, cartel: 0 },
+  { id: 'directa', nombre: 'directa', hace: 2, lee: 8, mide: 3.3, corre: -0.42, cartel: -6.3 },
+  { id: 'escalar', nombre: 'escalar', hace: 2, lee: 8, mide: 3.3, corre: 0.42, cartel: 0 },
   { id: 'grado-16', nombre: 'grado 16', hace: 32, lee: 4, mide: 31.9, corre: 0, cartel: 10.2 },
 ] as const;
 type Bucle = (typeof BUCLES)[number]['id'];
@@ -132,6 +132,7 @@ function tejado({ enciende }: Estado): readonly Solido[] {
       radio: 0.06,
       material: 'oro',
       luz: suelta ? 1 : 0,
+      ...arriba,
     },
     {
       id: 'plomo',
@@ -141,12 +142,13 @@ function tejado({ enciende }: Estado): readonly Solido[] {
       mide: [0.6, 0.6, 0.6],
       material: 'oro',
       luz: suelta ? 1 : 0,
+      ...arriba,
     },
     tarjeta(
       'donde-cae',
       'tejado/esquina',
       [ESQUINA, REGLA.grueso, REGLA.z],
-      { renglones: ['2,3'], cuerpo: 1, ancho: 2.5, fondo: 1.35, grosor: 0.2, material: 'oro' },
+      { renglones: ['2,3'], cuerpo: 1.25, ancho: 2.8, fondo: 1.5, grosor: 0.2, material: 'oro' },
       { luz: suelta ? 1 : 0 },
     ),
   ];
@@ -229,7 +231,7 @@ function columnas({ bucles, enciende }: Estado): readonly Solido[] {
     const x = enX(hace / lee) + corre;
     const comun = { aparte: [0, 0, 1.6], turno: 0.6, luz: luzSi(enciende, id) } as const;
     return [
-      caja(`columna-${id}`, pieza, [x, 0, 0.8], [1.05, puesta ? enY(mide) : 0.2, 1.05], 'estaño', comun),
+      caja(`columna-${id}`, pieza, [x, 0, 0.8], [0.8, puesta ? enY(mide) : 0.2, 0.8], 'estaño', comun),
       // Pasa por debajo de la regla, para no tachar ningún número.
       {
         id: `hilo-${id}`,

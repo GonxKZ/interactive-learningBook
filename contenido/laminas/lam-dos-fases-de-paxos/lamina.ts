@@ -32,7 +32,8 @@ const piezas: readonly Pieza[] = [
     categoria: 'norma',
     queEs: 'La primera pregunta. Lleva solo un número, y no dice qué color quiere Bea.',
     porQue: 'Antes de proponer hay que cerrar el paso a lo anterior y enterarse de lo que haya.',
-    sinElla: 'Bea propondría el azul, y a A, B y C les podría llegar después el rojo de Ana.',
+    sinElla:
+      'Bea propondría el azul, y C, D y E lo aceptarían. Si el rojo les llegara después a A y a B, con el voto que ya dio C serían tres, y habría dos colores elegidos.',
     cita: FASES,
   },
   {
@@ -94,7 +95,7 @@ const piezas: readonly Pieza[] = [
     padre: 'comun',
     nombre: 'Lo prometido',
     categoria: 'norma',
-    queEs: 'Un 2. Con un número menor ya no aceptará nada.',
+    queEs: 'Un 2. Es un muro, y lo que lleve un número menor ya no entra.',
     porQue: 'Mientras Bea decide, nadie puede cambiar por detrás lo que le han contado.',
     sinElla: 'Podría aceptar una propuesta vieja después de haber dicho que no tenía nada.',
     cita: DISCO,
@@ -162,7 +163,7 @@ const lamina: Lamina = {
       tipo: 'invalida',
       desde: 'comun/prometido',
       hacia: 'ana',
-      explicacion: 'Ana ya no puede conseguir nada en C con el número 1.',
+      explicacion: 'Con el número 1, C ya no le aceptará nada más. Lo que ya le aceptó sigue contando.',
     },
     {
       tipo: 'alimenta',
@@ -228,7 +229,8 @@ const lamina: Lamina = {
       tipo: 'invalida',
       desde: 'mayoria-de-bea',
       hacia: 'mayoria-de-ana',
-      explicacion: 'Con tres comprometidos con el 2, el 1 ya no puede juntar otros tres.',
+      explicacion:
+        'Con tres comprometidas con el 2, con el 1 solo puede salir lo que alguna de ellas ya hubiera aceptado.',
     },
   ],
   recorridos: [
@@ -248,11 +250,18 @@ const lamina: Lamina = {
       id: 'cerrar-el-paso',
       titulo: 'Por qué Ana ya no puede estropearlo',
       pasos: [
-        { pieza: 'mayoria-de-bea', texto: 'D y E han prometido el 2.' },
-        { pieza: 'comun/prometido', texto: 'C también.' },
+        {
+          pieza: 'mayoria-de-bea',
+          texto: 'D y E han prometido el 2. El rojo de Ana lleva un 1, y ya no les entra.',
+        },
+        {
+          pieza: 'comun/prometido',
+          texto: 'C también lo ha prometido, pero ya tenía el rojo, y ese voto sigue contando.',
+        },
         {
           pieza: 'mayoria-de-ana',
-          texto: 'Con el 1, a Ana solo le quedan A y B. Dos de cinco no eligen nada.',
+          texto:
+            'A Ana le quedan A y B. Si les llega el rojo lo aceptan, y con C son tres. Sale el rojo, que es lo mismo que propone Bea.',
         },
       ],
     },

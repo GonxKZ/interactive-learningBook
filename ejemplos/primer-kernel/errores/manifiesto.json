@@ -1,0 +1,32 @@
+{
+  "id": "primer-kernel/errores",
+  "titulo": "Un error al lanzar y un error dentro del kernel",
+  "archivos": [
+    "errores.cu"
+  ],
+  "pasos": [
+    {
+      "id": "configuracion",
+      "titulo": "Con 1025 hilos en un bloque",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 errores.cu -o errores && ./errores",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "cudaErrorInvalidValue"
+        }
+      }
+    },
+    {
+      "id": "dentro",
+      "titulo": "Con un puntero nulo",
+      "orden": "./errores dentro",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "cudaErrorIllegalAddress"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

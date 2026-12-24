@@ -1,0 +1,94 @@
+{
+  "id": "modelo-de-memoria-de-gpu/cerrojo",
+  "huella": "4622f33ee6ab35cfa60a75eb01a6378cdb204ebcbde7d04c96117f9c8c147ee0",
+  "huellas": {
+    "manifiesto": "275e92fc93abf793ea298c924cea967d5ab07dd7b6afa13a27bace7e57042d22",
+    "archivos": [
+      {
+        "nombre": "cerrojo.cu",
+        "huella": "4b29ee74cfbe20c9ec11cb69b3219f589eb85a577a7ed36d195508ab79a54daf"
+      },
+      {
+        "nombre": "cien-mil.cu",
+        "huella": "11f6d3e0b554c9c5bb8279a93dbbac9f8073207eb95cbbef385510360d56de01"
+      },
+      {
+        "nombre": "por-bloque.cu",
+        "huella": "836e917fc58ce4b66b963f30b401ea9cb0d153b8500720b3d0263e5428f46626"
+      },
+      {
+        "nombre": "cerrojos.cu",
+        "huella": "e9dc141b8000b2b2db0709564f330766999b561f8ae1a90f5ccfd85c166ee9ec"
+      },
+      {
+        "nombre": "distancia.cu",
+        "huella": "62f242c62888a92e698fee44e0db60923f5987ace37c84475a42e3d0fb371b75"
+      },
+      {
+        "nombre": "arreglos.cu",
+        "huella": "2cec3dd08a3fa0ef3ce206b92bbe5c4f59940e6748237a5ca769d36b6a4e6e2d"
+      },
+      {
+        "nombre": "para-ver.cu",
+        "huella": "7700cfd5410ffeac984d230751c9da83d12403f794d059a7c5f5329c7d869471"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T16:45:21.478Z",
+  "herramientas": {
+    "cuobjdump": "Cuda compilation tools, release 13.4, V13.4.92",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1398,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 43.41
+  },
+  "pasos": [
+    {
+      "id": "cien-mil",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 cien-mil.cu -o cien-mil && ./cien-mil",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "total = 3338\n",
+      "errores": ""
+    },
+    {
+      "id": "por-bloque",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 por-bloque.cu -o por-bloque && ./por-bloque",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "lo último que ha escrito cada bloque\n  3138  3130  3138  3132  3134  3133  3131  3127\n  3125  3128  3137  3135  3131  3135  3129  3132\n  3131  3133  3126  3133  3130  3135  3135  3134\n  3140  3132  3131  3132  3134  3133  3129  3130\ntotal = 3133\n",
+      "errores": ""
+    },
+    {
+      "id": "distancia",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 distancia.cu -o distancia && ./distancia",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "distancia del cerrojo al total\n  4096 bytes            3130    22.2 ms\n   128 bytes            3138    20.8 ms\n   124 bytes          100000    36.1 ms\n     4 bytes          100000    35.9 ms\n",
+      "errores": ""
+    },
+    {
+      "id": "arreglos",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 arreglos.cu -o arreglos && ./arreglos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "sin vallas              3141    21.4 ms\nvallas de bloque        3148    21.5 ms\nvallas de GPU         100000    72.2 ms\nacquire y release     100000    42.0 ms\nel total, volatile    100000    24.5 ms\n",
+      "errores": ""
+    },
+    {
+      "id": "sass",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 -cubin para-ver.cu -o para-ver.cubin && cuobjdump -sass -fun '_Z8una_sumaPiS_' para-ver.cubin | sed -nE 's@^ +/\\*([0-9a-f]{4})\\*/ +(.*;) .*@\\1  \\2@p' | sed '/^....  EXIT/q'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0000  IMAD.MOV.U32 R1, RZ, RZ, c[0x0][0x28] ;\n0010  BSSY B0, 0xd0 ;\n0020  MOV R2, c[0x0][0x160] ;\n0030  IMAD.MOV.U32 R3, RZ, RZ, c[0x0][0x164] ;\n0040  MOV R5, 0x1 ;\n0050  ULDC.64 UR4, c[0x0][0x118] ;\n0060  IMAD.MOV.U32 R4, RZ, RZ, RZ ;\n0070  YIELD ;\n0080  ATOM.E.CAS.STRONG.GPU PT, R0, [R2], R4, R5 ;\n0090  ISETP.NE.AND P0, PT, R0, RZ, PT ;\n00a0  CCTL.IVALL ;\n00b0  @P0 BRA 0x60 ;\n00c0  BSYNC B0 ;\n00d0  MOV R4, c[0x0][0x168] ;\n00e0  IMAD.MOV.U32 R5, RZ, RZ, c[0x0][0x16c] ;\n00f0  LDG.E R0, [R4.64] ;\n0100  IADD3 R7, R0, 0x1, RZ ;\n0110  STG.E [R4.64], R7 ;\n0120  MEMBAR.ALL.GPU ;\n0130  ERRBAR;\n0140  ST.E.STRONG.GPU [R2.64], RZ ;\n0150  EXIT ;\n",
+      "errores": ""
+    }
+  ]
+}

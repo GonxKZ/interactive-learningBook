@@ -1,0 +1,38 @@
+{
+  "id": "leer-cualquier-linea/mezclar",
+  "huella": "2f2460c9be11a66e7dc655d3db8b28ef6d9c26bf7aef4fee4bc329a1ffcf26db",
+  "huellas": {
+    "manifiesto": "65db6fed4180370cfafc09a00dcbfd26fbb352760a0af77b679dce3b546201be",
+    "archivos": [
+      {
+        "nombre": "mezclar.cpp",
+        "huella": "df084a29a1762d2b371c15906eebe9c7b44d4242a01e3399997be1cf15a8b88f"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T17:23:49.613Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "mezclar",
+      "orden": "g++ -std=c++23 -Wall -Wextra mezclar.cpp -o mezclar && ./mezclar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1. copia \n2. copia \n3. 2\n4. 2\n",
+      "errores": ""
+    },
+    {
+      "id": "mezclar-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra mezclar.cpp -o mezclar && ./mezclar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1. copia \n2. copia \n3. 2\n4. 2\n",
+      "errores": "mezclar.cpp:23:9: warning: implicit conversion from 'double' to 'int' changes value from 2.9 to 2 [-Wliteral-conversion]\n   23 |     n = 2.9;\n      |       ~ ^~~\n1 warning generated.\n"
+    }
+  ]
+}

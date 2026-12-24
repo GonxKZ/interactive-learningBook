@@ -1,0 +1,54 @@
+{
+  "id": "leer-cualquier-linea/laboratorio",
+  "titulo": "El laboratorio de partida, con los compiladores de ahora",
+  "determinista": true,
+  "archivos": [
+    "laboratorio.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "gcc-23",
+      "titulo": "GCC, C++23",
+      "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror laboratorio.cpp -o laboratorio && ./laboratorio",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[20, 4, 8] 6"
+        }
+      }
+    },
+    {
+      "id": "gcc-26",
+      "titulo": "GCC, C++26",
+      "orden": "g++ -std=c++26 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror laboratorio.cpp -o laboratorio && ./laboratorio",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[20, 4, 8] 6"
+        }
+      }
+    },
+    {
+      "id": "clang-23",
+      "titulo": "Clang, C++23",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror laboratorio.cpp -o laboratorio && ./laboratorio",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[20, 4, 8] 6"
+        }
+      }
+    },
+    {
+      "id": "clang-26",
+      "titulo": "Clang, C++26",
+      "orden": "clang++ -std=c++26 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror laboratorio.cpp -o laboratorio && ./laboratorio",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[20, 4, 8] 6"
+        }
+      }
+    }
+  ]
+}

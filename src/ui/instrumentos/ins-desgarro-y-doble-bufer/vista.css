@@ -70,25 +70,41 @@
   .haz-lineas {
     position: relative;
     block-size: calc(8 * var(--renglon));
-    outline: var(--trazo) solid var(--linea-firme);
     background: var(--papel-elevado);
+  }
+
+  /* El borde va por dentro y encima de las líneas: así no pisa el nombre de la hoja, y una línea recién escrita no lo tapa. */
+  .haz-lineas::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border: var(--trazo) solid var(--linea-firme);
+    border-radius: inherit;
+    pointer-events: none;
   }
 
   /* La página que se está leyendo está encima, y la otra, debajo. */
   .haz-pagina[data-se-ve] > .haz-lineas {
-    outline: 2px solid var(--tinta);
     box-shadow: 3px 3px 0 var(--linea);
   }
 
+  .haz-pagina[data-se-ve] > .haz-lineas::after {
+    border: 2px solid var(--tinta);
+  }
+
   .haz-monitor > .haz-lineas {
-    outline: 3px solid var(--tinta);
-    border-radius: 6px;
+    border-radius: 8px;
     background: var(--papel-hundido);
     overflow: hidden;
   }
 
-  .haz-ram > .haz-lineas {
-    outline-style: dashed;
+  .haz-monitor > .haz-lineas::after {
+    border: 3px solid var(--tinta);
+  }
+
+  .haz-ram > .haz-lineas::after {
+    border-style: dashed;
   }
 
   /* La raya de cada línea va en el papel, y no en la pieza: las de arriba y las de abajo son la misma. */
@@ -108,8 +124,8 @@
 
   .haz-linea > i {
     position: absolute;
-    /* Medio píxel de más por abajo, para que entre dos trozos no asome el papel. */
-    inset-block: 0 -0.5px;
+    /* Medio píxel de más por arriba, para que entre dos trozos no asome el papel. */
+    inset-block: -0.5px 0;
     inset-inline-start: calc(var(--desde) * 100%);
     inline-size: calc(var(--mide) * 100%);
     background: linear-gradient(
@@ -208,8 +224,7 @@
     }
   }
 
-  /* En un teléfono pequeño, el dibujo comparte la hoja con el rótulo de su historia y con la tira, y va justo. Los bordes
-     se pintan hacia dentro para que no pisen el nombre de cada hoja ni las cuentas. */
+  /* En un teléfono pequeño, el dibujo comparte la hoja con el rótulo de su historia y con la tira, y va justo. */
   @media (max-width: 22rem) {
     .haz {
       --letrero: 1.1em;
@@ -224,17 +239,8 @@
       line-height: 1.1;
     }
 
-    .haz-lineas {
-      outline-offset: calc(-1 * var(--trazo));
-    }
-
     .haz-pagina[data-se-ve] > .haz-lineas {
-      outline-offset: -2px;
       box-shadow: 2px 1px 0 var(--linea);
-    }
-
-    .haz-monitor > .haz-lineas {
-      outline-offset: -3px;
     }
 
     .haz .haz-cuenta {

@@ -32,7 +32,7 @@ const configuracion: fc.Arbitrary<ConfiguracionDeCanal> = fc.record({
 
 function historia(suya: ConfiguracionDeCanal): readonly EstadoDeCanal[] {
   const estados = [motorDeCanal.iniciar(suya)];
-  for (let estado = estados[0]; estado !== undefined && estado.parada === null && estados.length < 80;) {
+  for (let estado = estados[0]; estado?.parada === null && estados.length < 80;) {
     estado = motorDeCanal.reducir(estado, { tipo: 'ciclo' }).estado;
     estados.push(estado);
   }

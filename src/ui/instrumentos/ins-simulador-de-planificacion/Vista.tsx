@@ -35,6 +35,7 @@ import type { Escala, Trecho } from '../linea-de-tiempo/tiempo.ts';
 import {
   cuandoAsoma,
   dondeSeClava,
+  dondeVaLaLetra,
   escalaDe,
   hastaDonde,
   lleva,
@@ -174,6 +175,7 @@ function TrozoDibujado({
 }: Pick<Props, 'estado' | 'pieza'> & { readonly trozo: Trozo; readonly zona: Trecho }) {
   const { clase, quien } = trozo;
   const pisos = clase === 'corre' && porColas(estado) ? pisosDe(trozo) : [];
+  const letra = dondeVaLaLetra(trozo);
   const dentro = ({ desde, hasta }: Trecho): Medidas =>
     enElTiempo({ desde: desde - zona.desde, hasta: hasta - zona.desde });
   return (
@@ -192,7 +194,7 @@ function TrozoDibujado({
         ))
       )}
       {clase !== 'parado' && (
-        <b style={{ ...dentro(trozo), '--nivel': pisos[0]?.nivel ?? 0 }}>
+        <b style={{ ...dentro(letra), '--nivel': letra.nivel }}>
           <span>{quien}</span>
         </b>
       )}

@@ -11,6 +11,7 @@ import { DEDO, numerosDelEje, VUELO, zonasDe } from '../linea-de-tiempo/tiempo.t
 import {
   cuandoAsoma,
   dondeSeClava,
+  dondeVaLaLetra,
   escalaDe,
   hastaDonde,
   lleva,
@@ -155,6 +156,24 @@ describe('qué ha sido de cada trabajo', () => {
     // Si el cambio cuesta, se eligió antes de que empezara el trozo.
     const caro = trozosDe(enEscena('aprende', 20, { cambio: 2 }))[1];
     expect(caro === undefined ? null : pisosDe(caro)[0]?.desde).toBe(caro?.desde);
+  });
+
+  it('la letra de un trozo va en la cola en la que más ha corrido y, si empatan, en la primera', () => {
+    const letraEn = (id: string, pasos: number, lugar: number) => {
+      const trozo = trozosDe(enEscena(id, pasos))[lugar];
+      if (trozo === undefined) throw new Error('Falta el trozo');
+      return dondeVaLaLetra(trozo);
+    };
+    // A corre 10 ms arriba, 10 en medio y 24 abajo. En medio de los 44 no hay nada suyo a la altura de la primera.
+    expect(letraEn('aprende', 20, 0)).toEqual({ nivel: 0, desde: 20, hasta: 44 });
+    expect(letraEn('hambre', 3, 0)).toEqual({ nivel: 2, desde: 0, hasta: 10 });
+    expect(letraEn('aprende', 20, 1)).toEqual({ nivel: 2, desde: 44, hasta: 52 });
+  });
+
+  it('si no hay colas, la letra va en medio de su trozo', () => {
+    const [trozo] = trozosDe(enEscena('convoy', 1));
+    if (trozo === undefined) throw new Error('Falta el trozo');
+    expect(dondeVaLaLetra({ ...trozo, elecciones: [] })).toEqual({ nivel: 0, desde: 0, hasta: 60 });
   });
 });
 

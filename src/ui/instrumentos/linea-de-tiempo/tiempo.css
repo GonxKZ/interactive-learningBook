@@ -104,8 +104,16 @@
     place-items: center;
     inline-size: calc(var(--dura) * var(--ms));
     overflow: hidden;
+    container-type: inline-size;
     color: var(--sobre-la-suya);
     line-height: 0.75rem;
+  }
+
+  /* En un trozo de 1 ms no cabe la letra, y media letra no dice de quién es. Lo dicen su tinta y su carril. */
+  @container (inline-size < 0.625rem) {
+    .tiempo-trozo > b > span {
+      visibility: hidden;
+    }
   }
 
   .tiempo-eje {

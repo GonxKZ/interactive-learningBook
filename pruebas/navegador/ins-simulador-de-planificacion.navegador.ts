@@ -134,6 +134,22 @@ test('en todos los momentos de todas las escenas, nada se sale ni se pisa y el d
                 if (otra !== undefined && otra.left < una.right - 0.5) malos.push('una ficha pisa a otra');
               });
             }
+            for (const letra of dibujo.querySelectorAll('.tiempo-trozo > b > span')) {
+              if (getComputedStyle(letra).visibility === 'hidden') continue;
+              const { left, right, top, bottom } = letra.getBoundingClientRect();
+              const bloques = letra.closest('.tiempo-trozo')?.querySelectorAll('.tiempo-bloque') ?? [];
+              const cabe = [...bloques].some((bloque) => {
+                const caja = bloque.getBoundingClientRect();
+                const enMedio = (top + bottom) / 2;
+                return (
+                  left > caja.left - 0.5 &&
+                  right < caja.right + 0.5 &&
+                  enMedio > caja.top &&
+                  enMedio < caja.bottom
+                );
+              });
+              if (!cabe) malos.push(`la letra ${letra.textContent} no cae dentro de su trozo`);
+            }
           }
           return {
             fallos: malos,

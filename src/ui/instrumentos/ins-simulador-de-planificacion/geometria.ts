@@ -71,6 +71,16 @@ export function pisosDe({ elecciones = [], desde, hasta }: Trozo): readonly Piso
   }));
 }
 
+/**
+ * Dónde se escribe de quién es un trozo: en la cola en la que más ha corrido. En medio del trozo entero, uno que ha ido
+ * bajando de cola no tiene nada a esa altura, y la letra quedaría sobre el papel.
+ */
+export const dondeVaLaLetra = (trozo: Trozo): Piso => {
+  const [primero = { nivel: 0, desde: trozo.desde, hasta: trozo.hasta }, ...resto] = pisosDe(trozo);
+  const mide = ({ desde, hasta }: Piso): number => hasta - desde;
+  return resto.reduce((ancho, uno) => (mide(uno) > mide(ancho) ? uno : ancho), primero);
+};
+
 export interface Rato extends Trecho {
   readonly que: 'corre' | 'espera' | 'disco' | 'retiene';
 }

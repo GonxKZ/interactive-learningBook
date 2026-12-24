@@ -1,8 +1,8 @@
 {
   "id": "reciclar-memoria-compartida/maneras",
-  "huella": "e63d740598d7215e90204398d3874da17b731432e73d4914d33bdcbacfc2c224",
+  "huella": "2e67ebc26adba4a56c000d9f2f3cb946c1489bfed3be2663a921c8db8832417d",
   "huellas": {
-    "manifiesto": "e45e086932b5781d3ed36606774c894829c0582d82e37a47ef90bd7f6077767a",
+    "manifiesto": "ffd79d46df67d351fa2a33a17e0d1a3e863d14d14148f4225af96967578f3869",
     "archivos": [
       {
         "nombre": "tarifas.h",
@@ -22,7 +22,7 @@
       },
       {
         "nombre": "epocas.h",
-        "huella": "6a0e4f7d85a189cef3578ce9f4cdf92341529245a090729625b7e47ab8a6cfc2"
+        "huella": "86f17029d9b39c1685a14a86e83ca6b607b0cdd5cc6f7b5e3d8254e4c683f0b4"
       },
       {
         "nombre": "reposo.h",
@@ -30,11 +30,15 @@
       },
       {
         "nombre": "reloj.h",
-        "huella": "86c2a576a55a147ceb1bdb4ac9c6ac81fca8f56fd9221f8a2d1bef343e2da8f4"
+        "huella": "da9e7118724590950d73a838caca37466cc407eca588e7c8e5eff12a5343590f"
       },
       {
         "nombre": "probar.cpp",
         "huella": "48a5d002015cc2533f33af68a5c0ad97560cba433cff9054a8f2ff4b345db99f"
+      },
+      {
+        "nombre": "entrar.cpp",
+        "huella": "9859d761f971530d2cfd40913e5a33dbe30d393a65ec2ab16e8272679569491e"
       },
       {
         "nombre": "dormido.cpp",
@@ -50,7 +54,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-24T18:09:06.270Z",
+  "ejecutado": "2026-12-24T18:51:14.295Z",
   "herramientas": {
     "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
@@ -58,10 +62,10 @@
   },
   "estado": {
     "perfil": "low-power",
-    "megahercios": 1398,
+    "megahercios": 1401,
     "megaherciosPermitidos": 4001,
     "turbo": true,
-    "carga": 49.5
+    "carga": 27.48
   },
   "pasos": [
     {
@@ -81,6 +85,14 @@
       "errores": ""
     },
     {
+      "id": "entrar",
+      "orden": "g++ -std=c++26 -O2 -Wall -Wextra entrar.cpp -o entrar && ./entrar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "sin nadie cobrando   8326373\ncon siete cajas           21\ncon siete cajas           33\ncon siete cajas           27\n",
+      "errores": ""
+    },
+    {
       "id": "dormido",
       "orden": "g++ -std=c++26 -O2 -Wall -Wextra dormido.cpp -o dormido && ./dormido",
       "codigoDeSalida": 0,
@@ -93,7 +105,7 @@
       "orden": "g++ -std=c++26 -O2 -Wall -Wextra medir.cpp -o medir && ./medir > medidas.txt && sed -n '1,4p;$p' medidas.txt",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "                        1 hilo  2 hilos  4 hilos  8 hilos\nsin proteger               1.1      1.3      1.3      1.4\ncerrojo de lectores       16.7     95.1    203.7    383.6\ncontar referencias        22.9    261.3    930.3      0.0\n¿contar referencias sin cerrojos? no\n",
+      "salida": "                        1 hilo  2 hilos  4 hilos  8 hilos\nsin proteger               2.1      2.2      2.3      2.4\ncerrojo de lectores       32.0    153.0    342.3    688.1\ncontar referencias        45.4    454.4   1521.7   5889.5\n¿contar referencias sin cerrojos? no\n",
       "errores": ""
     },
     {
@@ -101,7 +113,7 @@
       "orden": "head -9 medidas.txt",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "                        1 hilo  2 hilos  4 hilos  8 hilos\nsin proteger               1.1      1.3      1.3      1.4\ncerrojo de lectores       16.7     95.1    203.7    383.6\ncontar referencias        22.9    261.3    930.3      0.0\npunteros de peligro        4.7      5.0      5.2      5.4\n  con barrera ajena        2.3      2.4      2.4      2.5\népocas                     4.6      5.1      5.4      5.7\n  con barrera ajena        3.3      3.4      3.5      3.7\nreposo                     1.2      1.3      1.3      1.4\n",
+      "salida": "                        1 hilo  2 hilos  4 hilos  8 hilos\nsin proteger               2.1      2.2      2.3      2.4\ncerrojo de lectores       32.0    153.0    342.3    688.1\ncontar referencias        45.4    454.4   1521.7   5889.5\npunteros de peligro        9.2      9.3      9.1      9.8\n  con barrera ajena        4.3      4.4      4.3      4.5\népocas                     9.1      9.3      9.3     10.0\n  con barrera ajena        6.3      6.3      6.2      7.1\nreposo                     2.2      2.3      2.3      2.4\n",
       "errores": ""
     },
     {
@@ -109,7 +121,7 @@
       "orden": "g++ -std=c++26 -O2 -Wall -Wextra publicar.cpp -o publicar && ./publicar",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "                      sin lectores  3 lectores  7 lectores\ncontar referencias              58         866        2462\npunteros de peligro             49         297         573\n  con barrera ajena            162         597         981\népocas                          42         374         671\n  con barrera ajena            152         623        1034\nreposo                          42         507         891\n",
+      "salida": "                      sin lectores  3 lectores  7 lectores\ncontar referencias              99        1494        4554\npunteros de peligro             80         526        1032\n  con barrera ajena            276        1016        1720\népocas                          72         671        1215\n  con barrera ajena            268        1083        1799\nreposo                          74         916        1575\n",
       "errores": ""
     }
   ]

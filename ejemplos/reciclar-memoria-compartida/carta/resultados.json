@@ -1,6 +1,6 @@
 {
   "id": "reciclar-memoria-compartida/carta",
-  "huella": "27a87032ace528450844cdec7eb4787c872609a13ce7903c7ba5a53bba15736c",
+  "huella": "9d89b45cc00e8453d79429c82ab63d8fb1cf4176eec710e03fd58488b10f4653",
   "huellas": {
     "manifiesto": "5f7c30fb8c3205aecf17ebd851c031b68cffb64cc9070647d92b3dc0c95a8815",
     "archivos": [
@@ -22,11 +22,11 @@
       },
       {
         "nombre": "epocas.h",
-        "huella": "6a0e4f7d85a189cef3578ce9f4cdf92341529245a090729625b7e47ab8a6cfc2"
+        "huella": "86f17029d9b39c1685a14a86e83ca6b607b0cdd5cc6f7b5e3d8254e4c683f0b4"
       },
       {
         "nombre": "reloj.h",
-        "huella": "86c2a576a55a147ceb1bdb4ac9c6ac81fca8f56fd9221f8a2d1bef343e2da8f4"
+        "huella": "da9e7118724590950d73a838caca37466cc407eca588e7c8e5eff12a5343590f"
       },
       {
         "nombre": "carta.cpp",
@@ -34,7 +34,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-24T18:04:44.045Z",
+  "ejecutado": "2026-12-24T18:53:52.735Z",
   "herramientas": {
     "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
@@ -42,10 +42,10 @@
   },
   "estado": {
     "perfil": "low-power",
-    "megahercios": 1397,
+    "megahercios": 1400,
     "megaherciosPermitidos": 4001,
     "turbo": true,
-    "carga": 49.5
+    "carga": 21.05
   },
   "pasos": [
     {
@@ -53,7 +53,7 @@
       "orden": "g++ -std=c++26 -O2 -Wall -Wextra carta.cpp -o carta && ./carta",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "                        1 hilo  2 hilos  8 hilos\nsin proteger               259      258      264\ncontar referencias         267      327     1815\npunteros de peligro        264      261      265\népocas                     264      264      268\n",
+      "salida": "                        1 hilo  2 hilos  8 hilos\nsin proteger               469      467      477\ncontar referencias         474      580     3413\npunteros de peligro        460      468      474\népocas                     462      471      481\n",
       "errores": ""
     }
   ]

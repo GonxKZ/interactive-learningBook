@@ -48,7 +48,7 @@ export const mesaDeMutantes: Mesa<Configuracion, Estado, Accion, Suceso> = {
       id: 'cuatro-anos',
       titulo: 'Cuatro años',
       invitacion:
-        'La función dice si un año es bisiesto. Tiene catorce mutantes. Las dos primeras pruebas son 2023 y 2024, que es lo que escribiría cualquiera. Luego vienen 1900 y 2000.',
+        'La función dice si un año es bisiesto. Tiene catorce mutantes. Las dos primeras pruebas son 2023 y 2024, que es lo que escribiría cualquiera. Luego vienen 1900 y 2000. Si tocas un mutante, se ve qué da él.',
       configuracion: { funcion: BISIESTO, pruebas: [['2023'], ['2024'], ['1900'], ['2000']] },
       horizonte: 4,
       prediccion: {

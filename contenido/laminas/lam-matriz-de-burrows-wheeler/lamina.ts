@@ -193,7 +193,11 @@ const lamina: Lamina = {
           pieza: 'matriz/dolar',
           texto: 'La fila 0 empieza por $. Su última letra, una a, es la última del texto.',
         },
-        { pieza: 'ultima/aes', texto: 'Es la primera a de L.' },
+        {
+          pieza: 'ultima/aes',
+          texto:
+            'Es la primera a de L. Detrás de ella la fila vuelve a empezar, y por eso a la derecha está F otra vez.',
+        },
         { pieza: 'primera/aes', texto: 'Y la primera a de F está en la fila 1. Allí se va.' },
         {
           pieza: 'ultima/tes',

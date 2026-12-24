@@ -99,7 +99,9 @@ const FINA = 1.52;
 const FINO = 0.35;
 const GRUESA = 3.2;
 const GRUESO = 1;
-const SUELO = 0.35;
+/** La bandeja de abajo y, encima, la cama de cada columna: es lo que se ve entre dos filas. */
+const CAMA = 0.15;
+const SUELO = 0.2 + CAMA;
 
 /** El centro de cada cosa, de izquierda a derecha. */
 const X_DE_F = -9.7;
@@ -124,8 +126,8 @@ const CLAVIJA = GRUESA / 2 - 0.3;
 const conSuNumero = (columna: (fila: number) => string, fila: number, x: number): readonly Impreso[] => {
   const cual = columna(fila);
   return FILAS.filter((otra) => columna(otra) === cual).length > 1
-    ? [letra(cual, 1.65, [x - 0.5, 0]), letra(String(cualEs(columna, fila)), 1.45, [x + 0.55, 0.08])]
-    : [letra(cual, 1.65, [x, 0])];
+    ? [letra(cual, 1.75, [x - 0.42, 0]), letra(String(cualEs(columna, fila)), 1.33, [x + 0.42, 0.2])]
+    : [letra(cual, 1.75, [x, 0])];
 };
 
 const quedaDentro = ({ quedan }: Momento, fila: number): boolean =>
@@ -170,14 +172,14 @@ const GRUESAS: Readonly<
   l: {
     x: X_DE_L,
     letraDe: ultimaDe,
-    corrida: -0.6,
+    corrida: -0.55,
     pieza: 'ultima',
     piezas: { a: 'ultima/aes', t: 'ultima/tes', $: 'ultima/dolar' },
   },
   f: {
     x: X_DE_LA_OTRA_F,
     letraDe: primeraDe,
-    corrida: 0.6,
+    corrida: 0.45,
     pieza: 'primera',
     piezas: { a: 'primera/aes', t: 'primera/tes', p: 'primera/pe' },
   },
@@ -336,23 +338,51 @@ const tira = ({ quedan, van }: Momento): readonly Solido[] =>
     );
   });
 
+/**
+ * La cama de una columna, desde detrás de su nombre hasta la última fila. Asoma alrededor de sus fichas, y al tocar la
+ * columna se ve entera, aunque sus letras sean de otras piezas.
+ */
+function cama(id: string, pieza: string, [x0, x1]: readonly [number, number], mas: Mas = {}): Solido {
+  const z0 = zDe(0) - (pieza === 'matriz/medio' ? FONDO / 2 + 0.1 : 2.6);
+  const z1 = zDe(N - 1) + FONDO / 2 + 0.2;
+  return caja(
+    `cama-${id}`,
+    pieza,
+    [(x0 + x1) / 2, SUELO - CAMA, (z0 + z1) / 2],
+    [x1 - x0, CAMA, z1 - z0],
+    'carton',
+    { tono: -0.45, ...mas },
+  );
+}
+
 function solidosDe(momento: Momento): readonly Solido[] {
   const { leidas, saltos } = momento;
   const llegan = saltos.map(saltoDe);
   const alaDerecha: Mas = { aparte: [A_LA_DERECHA, 0, 0], turno: DERECHA };
+  const alaIzquierda: Mas = { aparte: [-0.6, 0, 0], turno: IZQUIERDA };
+  const [fina, gruesa] = [FINA / 2, GRUESA / 2];
   const deLaMatriz = [
+    cama('primera', 'primera', [X_DE_F - fina - 0.1, X_DE_F + fina], alaIzquierda),
+    cama('medio', 'matriz/medio', [xFina(1) - fina, xFina(N - 2) + fina + 0.1]),
+    cama('ultima', 'ultima', [X_DE_L - gruesa - 0.1, X_DE_L + gruesa + 0.15], alaDerecha),
     ...finas(momento),
     ...gruesas('l', (fila) => leidas.includes(fila) || saltos.includes(fila)),
     ...NUMEROS_DELANTE,
-    nombre('primera', 'F', X_DE_F, FINO, { aparte: [-0.6, 0, 0], turno: IZQUIERDA }),
+    nombre('primera', 'F', X_DE_F, FINO, alaIzquierda),
     nombre('ultima', 'L', X_DE_L, GRUESO, alaDerecha),
   ];
   const deLaOtraF = [
+    cama(
+      'la-otra-primera',
+      'primera',
+      [X_DE_LA_OTRA_F - gruesa - 0.15, X_DE_LA_OTRA_F + gruesa + 0.1],
+      alaDerecha,
+    ),
     ...gruesas('f', (fila) => llegan.includes(fila) || quedaDentro(momento, fila)),
     ...NUMEROS_DETRAS,
     nombre('la-otra-primera', 'F', X_DE_LA_OTRA_F, GRUESO, alaDerecha),
   ];
-  const suelo = { margen: 0.3, grosor: SUELO };
+  const suelo = { margen: 0.25, grosor: SUELO - CAMA };
   return [
     bandeja('suelo-de-la-matriz', 'matriz', deLaMatriz, suelo, { tono: -0.2 }),
     bandeja('suelo-de-la-otra-f', 'matriz', deLaOtraF, suelo, { tono: -0.2, ...alaDerecha }),

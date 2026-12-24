@@ -2,15 +2,15 @@ Un JSON está lleno de llaves, corchetes, comas y dos puntos, y quien lo lee tie
 
 <Codigo ejemplo="simd-a-mano/clasificar" archivo="clasificar.cpp" region="con-switch" />
 
-<Predice id="hasta-donde-baja" pregunta="Con el `switch`, cada byte del JSON cuesta más de dos ciclos. ¿Hasta dónde se puede bajar en el mismo procesador?">
+<Predice id="hasta-donde-baja" pregunta="Con el `switch`, cada byte del JSON cuesta más de tres ciclos. ¿Hasta dónde se puede bajar en el mismo procesador?">
   <Opcion>Hasta un ciclo por byte</Opcion>
   <Opcion>Hasta dos décimas de ciclo</Opcion>
-  <Opcion correcta>Hasta unas seis centésimas</Opcion>
+  <Opcion correcta>Hasta cinco centésimas</Opcion>
   <Respuesta>
 
 <Salida ejemplo="simd-a-mano/clasificar" paso="ciclos" />
 
-La última fila hace los sesenta y cuatro bytes de un trozo en tres ciclos y pico.
+Comparar a la vez los sesenta y cuatro bytes de un trozo con cada uno de los seis caracteres ya deja el byte en dos décimas. Hasta ahí llegan los carriles. La última fila hace el trozo entero en poco más de tres ciclos, cerca de la cuarta parte, porque la idea es otra.
 
   </Respuesta>
 </Predice>
@@ -19,11 +19,13 @@ Pidiendo más optimizaciones, GCC deja el `switch` como estaba y Clang lo baja a
 
 <Salida ejemplo="simd-a-mano/clasificar" paso="compiladores" />
 
-Los vectorizadores de <C id="simd" /> reparten entre <T id="carril">carriles</T> las cuentas que ya están en el bucle, y aquí hay que cambiar de idea, porque se trata de clasificar un byte sin compararlo con nada. Eso lo tiene que pensar alguien, y después hay que escribirlo con las instrucciones del procesador o con algo que se les parezca mucho.
+Los vectorizadores de <C id="simd" /> reparten entre <T id="carril">carriles</T> las cuentas que ya están en el bucle, y de este no han sacado ni las seis comparaciones. A la última fila no podían llegar, porque clasifica cada byte sin compararlo con nada. Eso lo tiene que pensar alguien, y después hay que escribirlo con las instrucciones del procesador o con algo que se les parezca mucho.
 
 <Nota titulo="Cómo se ha medido">
 
-Son ciclos del núcleo, contados con `rdpru` en un Zen 4. Cada núcleo de este procesador ejecuta dos hilos, que se reparten sus unidades, y un programa ajeno en el otro hilo estropea la medida. Antes y después de cada vez se cronometra un bucle corto que delata al vecino. Se repite hasta que sale veinte veces con el otro hilo parado, o durante un segundo, y se apunta la más corta. El portátil iba a 1,4 GHz, y con los datos en la caché eso no cambia los ciclos.
+Son ciclos del núcleo, contados con `rdpru` en un Zen 4. Cada núcleo de este procesador ejecuta dos hilos, que se reparten sus unidades, y un programa ajeno en el otro hilo estropea la medida. Se le pide a Linux que mientras tanto no ponga ahí a nadie, y antes y después de cada vez se cronometra un bucle corto que delataría al vecino. Se repite hasta que sale veinte veces a solas, o durante un segundo, y se apunta la más corta. El portátil iba a 1,4 GHz, y con los datos en la caché eso no cambia los ciclos.
+
+Repetir tiene un peligro cuando hay saltos. Con 16 KiB de JSON, a la quinta vez el procesador ya se los sabe casi todos, y el `switch` baja de 3,2 ciclos a 2,4 sin que nadie lo haya tocado. Por eso aquí el texto es de 256 KiB, que no le da tiempo a aprenderse.
 
 </Nota>
 
@@ -83,6 +85,8 @@ También se puede hacer a mano, con un puntero a función.
 
 Elegir en cada número obliga a llamar a una función para sumar uno solo. No queda nada que repartir entre carriles.
 
+La elegida lleva cuatro veces más carriles que la mínima y solo tarda la mitad. Este procesador escribe como mucho 32 bytes por ciclo <F id="amd-2023-sog-zen4-57647" en="§2.12, pág. 39" />, que son ocho números, así que de 0,125 ciclos por número no se puede bajar.
+
   </Respuesta>
 </Predice>
 
@@ -116,7 +120,7 @@ Compilada así, la función es para un solo procesador. Con unas líneas más, H
 
 <Salida ejemplo="simd-a-mano/cuatro-maneras" paso="sin-aes" />
 
-Tarda lo mismo que con SSE2, porque es lo que está usando. Con `-maes` y `-mpclmul`, que no tienen nada que ver con sumar, pasa a los dieciséis.
+Tarda lo mismo que con SSE2, porque se ha quedado en los registros de 128 bits. Con `-maes` y `-mpclmul`, que no tienen nada que ver con sumar, pasa a los dieciséis.
 
   </Respuesta>
 </Predice>
@@ -155,7 +159,7 @@ Las cuatro sumas hacen lo mismo, cada una con sus nombres.
 
 <Salida ejemplo="simd-a-mano/cuatro-maneras" paso="ciclos" />
 
-En v4 las cuatro acaban en el mismo bucle. En v2 gana la de Agner Fog, y no porque sus instrucciones sean mejores. Lleva dieciséis totales en cuatro registros, y con cuatro registros se espera menos a la suma anterior.
+En v4 las cuatro acaban en el mismo bucle. En v2 y en v3 gana la de Agner Fog, y no porque sus instrucciones sean mejores. Lleva siempre dieciséis totales, que ahí ocupan cuatro registros o dos, y con más de uno se espera menos a la suma anterior.
 
 Las intrínsecas no salen en v2 ni en v3, porque ahí no compilan.
 
@@ -168,7 +172,7 @@ Ninguna necesita `-ffast-math`. En las cuatro está escrito que los totales van 
 
 <Desarrolla tema="trucos-de-bits" />
 
-Con una máscara en un entero se pueden hacer muchas cosas sin mirar los bits de uno en uno. Estas funciones son viejas, y casi todas están en una página que Sean Anderson lleva reuniendo desde los años noventa <F id="seander-2005-bithacks" en="cabecera y «Contents»" />.
+Con una máscara en un entero se pueden hacer muchas cosas sin mirar los bits de uno en uno. Estas funciones son viejas, y casi todas están en una página que Sean Anderson reunió entre 1997 y 2005 <F id="seander-2005-bithacks" en="cabecera y «Contents»" />.
 
 <Codigo ejemplo="simd-a-mano/trucos" archivo="trucos.cpp" region="trucos" />
 
@@ -186,7 +190,7 @@ Con el primero se pueden contar los unos de un número, borrando uno en cada vue
 
 <Codigo ejemplo="simd-a-mano/trucos" archivo="trucos.cpp" region="cuenta" />
 
-<Predice id="bucle-de-unos" pregunta="¿Qué hace GCC con este bucle?">
+<Predice id="bucle-de-unos" pregunta="¿Qué hace GCC con este bucle, si compila para v3?">
   <Opcion>Un bucle de tres instrucciones</Opcion>
   <Opcion>Un bucle desenrollado</Opcion>
   <Opcion correcta>Una sola instrucción, sin bucle</Opcion>
@@ -199,11 +203,11 @@ Ha reconocido el truco y lo ha cambiado por `popcnt`.
   </Respuesta>
 </Predice>
 
-GCC conoce casi todos. Quitar el 1 más bajo es `blsr` y aislarlo es `blsi`, dos instrucciones que están desde v3 <F id="intel-2025-sdm-vol2a" en="«BLSI» y «BLSR»" />. Hasta el mínimo, escrito con un O exclusivo y un signo, acaba en una comparación y un <T id="movimiento-condicional">movimiento condicional</T>, lo mismo que saldría de `a < b ? a : b`. Hay uno que se le escapa, el de la potencia de dos.
+GCC conoce casi todos. Quitar el 1 más bajo es `blsr` y aislarlo es `blsi`, dos instrucciones que están desde v3 <F id="intel-2025-sdm-vol2a" en="«BLSI» y «BLSR»" />. Hasta el mínimo, escrito con un O exclusivo y un signo, acaba en una comparación y un <T id="movimiento-condicional">movimiento condicional</T>, lo mismo que saldría de `a < b ? a : b`. Hay uno que se le escapa, el que sube a la siguiente potencia de dos.
 
 <Salida ejemplo="simd-a-mano/trucos" paso="potencia" />
 
-La primera función es la nuestra, con todos sus desplazamientos. La segunda llama a `std::bit_ceil`, de `<bit>`, que cuenta los ceros de delante y desplaza una vez. Desde C++20 casi todos estos trucos tienen nombre en la biblioteca, y con el nombre se lee mejor y el compilador lo tiene más fácil. Merece la pena conocer los trucos para entender lo que hacen otros, y para cuando un registro tiene más de un número dentro.
+La primera función es la nuestra, con todos sus desplazamientos. La segunda llama a `std::bit_ceil`, de `<bit>`, que cuenta los ceros de delante y desplaza una vez. Otros tres tienen también su nombre en la biblioteca, `std::has_single_bit`, `std::popcount` y `std::min`, y con el nombre se lee mejor y el compilador lo tiene más fácil. Quitar el 1 más bajo y aislarlo no tienen ninguno, y son los dos que hacen falta para el JSON. Merece la pena conocerlos todos para entender lo que hacen otros, y para cuando un registro tiene más de un número dentro.
 
 ## Ocho carriles en un registro corriente
 
@@ -215,7 +219,7 @@ Una palabra de 64 bits tiene sitio para ocho bytes. No hay instrucciones que los
 
 `x - unos` le resta 1 a cada byte. Un byte que valía 0 pasa a `ff`, con el bit de arriba a 1. También lo tienen a 1 los que ya valían más de `80`, y a esos los quita `~x`, que lo tiene a 0. Queda un 1 arriba donde había un cero.
 
-La resta va de abajo arriba, y mientras no aparezca un cero ningún byte pide prestado al de al lado. El primer cero que se encuentra está bien marcado. A partir de ahí hay un préstamo dando vueltas y ya no es seguro.
+Queda una duda. Para restarle 1, al byte que valía 0 le tiene que prestar el de encima, y la cuenta de ese ya no es la suya.
 
 <Predice id="todas-las-palabras" pregunta="Hemos probado la fórmula con las 4 294 967 296 palabras de 32 bits. ¿En cuántas se equivoca al decir cuál es el primer byte a cero?">
   <Opcion correcta>En ninguna</Opcion>
@@ -225,7 +229,9 @@ La resta va de abajo arriba, y mientras no aparezca un cero ningún byte pide pr
 
 <Salida ejemplo="simd-a-mano/trucos" paso="todas" />
 
-Con un 1 al lado de un cero marca los dos, y eso es lo que cuenta la cuarta línea. El primero sigue siendo el bueno.
+La resta va de abajo arriba, y hasta el primer cero nadie pide prestado, de modo que ese está bien marcado. Con un 1 encima de un cero marca los dos, y eso es lo que cuenta la cuarta línea.
+
+El primero es el de más abajo. En x86 es también el que va antes en el texto, porque el byte de la dirección más baja se guarda en los bits de abajo. En una máquina que los guarde al revés ya no lo es, y con esta fórmula no se sabe cuál va delante.
 
   </Respuesta>
 </Predice>
@@ -262,26 +268,28 @@ La más rápida del artículo es la de Harley y Seal, que ahorra búsquedas. Su 
 
 <Codigo ejemplo="simd-a-mano/contar-bits" archivo="contar.cpp" region="sumador" />
 
-Entran tres registros y salen dos. En uno queda el bit de las unidades de cada columna y en el otro, lo que se lleva, que vale 2. Con dieciséis registros y quince sumadores se llega a uno en el que cada 1 vale dieciséis, y solo ese pasa por la tabla. Los de las unidades, los doses, los cuatros y los ochos se quedan para la vuelta siguiente y se cuentan una vez al final. Cada sumador son cinco operaciones lógicas, de las que el procesador hace varias en un ciclo.
+Entran tres registros y salen dos. En uno queda el bit de las unidades de cada columna y en el otro, lo que se lleva, que vale 2. Con dieciséis registros y quince sumadores se llega a uno en el que cada 1 vale dieciséis, y solo ese pasa por la tabla. Los de las unidades, los doses, los cuatros y los ochos se quedan para la vuelta siguiente y se cuentan una vez al final. Cada sumador son cinco operaciones lógicas, de las que el procesador hace varias en un ciclo. Los autores lo midieron en un procesador de Intel de 2013 <F id="mula-lemire-2018-avx2-popcnt" en="§5, pág. 7" />.
 
-<Predice id="harley-y-seal" pregunta="El artículo es de 2018, y los procesadores que midió eran de Intel. Este es un Zen 4 de AMD, que además tiene `vpopcntq`, la instrucción que cuenta ocho palabras a la vez. ¿Cuál gana?">
+<Predice id="harley-y-seal" pregunta="¿Cuál gana en este Zen 4?">
   <Opcion>Harley y Seal, como en el artículo</Opcion>
-  <Opcion correcta>`vpopcntq`</Opcion>
-  <Opcion>`popcnt`, de una en una</Opcion>
+  <Opcion>`popcnt`, que aquí puede contar varias palabras en cada ciclo</Opcion>
+  <Opcion correcta>`vpopcntq`, que es de AVX-512 y cuenta ocho palabras a la vez</Opcion>
   <Respuesta>
 
 <Salida ejemplo="simd-a-mano/contar-bits" paso="v4" />
 
-Con AVX2 y nada más, el resultado del artículo se repite.
+Con AVX2 y nada más, el orden es el del artículo.
 
 <Salida ejemplo="simd-a-mano/contar-bits" paso="v3" />
 
-Harley y Seal tarda menos de la mitad que `popcnt`. La última fila de esta tabla lleva AVX-512 aunque el resto no, y está para comparar.
+La última fila lleva AVX-512 aunque el resto no, y está para comparar. Lo que ha cambiado es la ventaja. Aquel procesador empezaba un `popcnt` por ciclo <F id="mula-lemire-2018-avx2-popcnt" en="pág. 1" /> y este puede con cuatro <F id="agner-fog-2025-instruction-tables" en="«AMD Zen 4», `POPCNT`, pág. 128" />. Con un solo total no se aprovecha, porque cada suma espera a la anterior. Con cuatro se nota, y Harley y Seal pasa de tardar menos de la mitad a tardar algo más.
 
   </Respuesta>
 </Predice>
 
-Una medida vale para la máquina en la que se hizo. El artículo no se equivocaba, pero buscaba la manera de suplir una instrucción que sus procesadores no tenían, y en uno que la tiene ese rodeo ya no hace falta.
+De una tabla a otra, Harley y Seal baja de tres ciclos y medio a menos de tres sin que le hayamos cambiado una línea. AVX-512 tiene una instrucción, `vpternlogq`, que hace de una vez cualquier operación lógica de tres bits, y GCC deja cada sumador en dos de esas. Los autores ya lo proponían en un apéndice <F id="mula-lemire-2018-avx2-popcnt" en="apéndice A, pp. 9 y 10" />.
+
+Una medida vale para la máquina en la que se hizo. El artículo no se equivocaba, pero buscaba la manera de suplir una instrucción que su procesador no tenía, y en uno que la tiene ese rodeo ya no hace falta.
 
 El bucle más tonto, sumar `std::popcount` de cada palabra, también ha cambiado con los años.
 
@@ -315,7 +323,7 @@ La comparación deja la máscara `valen`, y su cuenta de bits dice cuántos núm
 
 <Salida ejemplo="simd-a-mano/filtro" paso="ciclos" />
 
-Con la mitad, el salto es una moneda al aire y el procesador falla una de cada dos veces. En los extremos acierta casi siempre, y entonces la versión con salto le gana a la que copia todo. La que comprime se queda alrededor de medio ciclo por número, pasen los que pasen.
+Con la mitad, el salto es una moneda al aire. El procesador falla una de cada dos veces, y cada número sale por doce ciclos. En los extremos acierta casi siempre, y entonces la versión con salto le gana a la que copia todo. La que comprime se queda en unas cuatro décimas de ciclo por número, pasen los que pasen.
 
 La última fila es la misma función con un cambio, que explicamos ahora.
 
@@ -326,7 +334,7 @@ La última fila es la misma función con un cambio, que explicamos ahora.
 
 <Codigo ejemplo="simd-a-mano/filtro" archivo="filtro.cpp" region="a-memoria" resalta="8" />
 
-En este procesador es un desastre. Tarda unas diez veces lo que tardan las dos instrucciones por separado, y más que la versión corriente sin saltos. Las tablas de Agner Fog dan la de registro a registro como una sola operación de cinco ciclos <F id="agner-fog-2025-instruction-tables" en="«AMD Zen 4», pág. 133" />, y de la que escribe en la memoria no dicen nada. Con el código delante, nada hace sospechar. Solo se ve midiendo, y en el procesador en el que va a trabajar.
+En este procesador es un desastre. Tarda más de diez veces lo que tardan las dos instrucciones por separado, y más que la versión corriente sin saltos. La de registro a registro es una sola operación, de cinco ciclos <F id="agner-fog-2025-instruction-tables" en="«AMD Zen 4», pág. 133" />. La que escribe en la memoria está hecha con <T id="microcodigo">microcódigo</T>, y la guía de AMD avisa de que se evite <F id="amd-2023-sog-zen4-57647" en="§2.11.2, pág. 37" />. Con el código delante nada hace sospechar. Hay que leer la guía del procesador en el que va a trabajar, o medirlo en él.
 
 ## Clasificar bytes sin compararlos
 
@@ -334,7 +342,7 @@ En este procesador es un desastre. Tarda unas diez veces lo que tardan las dos i
 
 Volvamos al JSON. Los seis caracteres que buscamos valen, en hexadecimal, `2c`, `3a`, `5b`, `5d`, `7b` y `7d`. Si se parte cada byte en dos mitades, la de abajo tiene que ser `a`, `b`, `c` o `d`, y la de arriba, `2`, `3`, `5` o `7`. No vale cualquier pareja. `3b` es un punto y coma.
 
-La idea, que es de Geoff Langdale y Daniel Lemire <F id="langdale-lemire-2019-simdjson" en="§3.1.2, pp. 6 y 7" />, es dar un bit a cada clase de carácter. La coma es el 1, los dos puntos son el 2, y los corchetes y las llaves, el 4. Una tabla dice, para cada mitad de abajo, en qué clases puede estar. Otra lo dice para la de arriba. Un byte es de una clase si las dos tienen encendido el mismo bit.
+Geoff Langdale y Daniel Lemire le dieron un bit a cada clase de carácter y buscaron las dos mitades en dos tablas, una manera de clasificar bytes que Lemire ya había usado con Wojciech Muła <F id="langdale-lemire-2019-simdjson" en="§3.1.2, pp. 6 y 7" />. La coma es el 1, los dos puntos son el 2, y los corchetes y las llaves, el 4. Una tabla dice, para cada mitad de abajo, en qué clases puede estar. Otra lo dice para la de arriba. Un byte es de una clase si las dos tienen encendido el mismo bit.
 
 <Codigo ejemplo="simd-a-mano/clasificar" archivo="clasificar.cpp" region="medios-bytes" />
 
@@ -350,17 +358,23 @@ Son dos búsquedas y cuatro operaciones sencillas para 64 bytes, y no hay ningú
 
 <Desarrolla tema="simdjson" />
 
-simdjson es la biblioteca para la que se pensó esa clasificación. <Hito id="ms-2019-simd-vectorization-simdjson-rvv">Su artículo</Hito> se titula *Parsing Gigabytes of JSON per Second*, y lee el texto en dos fases <F id="langdale-lemire-2019-simdjson" en="§3, pág. 4" />. En la primera se averigua dónde empieza y acaba cada cosa, y en la segunda se mira qué es.
+simdjson es la biblioteca de Langdale y Lemire. <Hito id="ms-2019-simd-vectorization-simdjson-rvv">Su artículo</Hito> se titula *Parsing Gigabytes of JSON per Second*, y lee el texto en dos fases <F id="langdale-lemire-2019-simdjson" en="§3, pág. 4" />. En la primera se averigua dónde empieza y acaba cada cosa, y en la segunda se mira qué es.
 
 Con saber dónde están las comas no basta, porque una coma dentro de una cadena es una letra más. Esto es lo que hace la primera fase con 64 bytes, simplificado.
 
 <Codigo ejemplo="simd-a-mano/indice" archivo="indice.cpp" region="primera-fase" />
 
-Primero se buscan las comillas, y se quitan las que van detrás de una barra invertida. Después hay que pasar de las comillas a lo que hay entre ellas. Un sitio está dentro de una cadena si antes ha habido un número impar de comillas, y eso es el O exclusivo de todos los bits que tiene a la derecha.
+Primero se buscan las comillas y se quitan las que van detrás de una barra invertida, que son una letra más. Con las barras hay que andar con ojo, porque una puede ir detrás de otra. En `"c:\\"` la segunda es la letra, y la última comilla sí cierra la cadena.
 
-<Codigo ejemplo="simd-a-mano/indice" archivo="indice.cpp" region="dentro" />
+<Codigo ejemplo="simd-a-mano/indice" archivo="fase.hpp" region="escapados" />
 
-`_mm_clmulepi64_si128` multiplica sin llevar nada, como si las sumas de la multiplicación fueran O exclusivos. Al multiplicar por todo unos, en cada columna se juntan ese bit y todos los de su derecha. Está en los procesadores para cifrar, y aquí hace en una instrucción lo que serían 64 pasos <F id="langdale-lemire-2019-simdjson" en="§3.1.1, pág. 6" />.
+La función va de barra en barra. La de simdjson no tiene ningún bucle, y lo saca todo con dos sumas y unas cuantas máscaras <F id="langdale-lemire-2019-simdjson" en="fig. 3, pág. 7" />.
+
+Después hay que pasar de las comillas a lo que hay entre ellas. Un sitio está dentro de una cadena si antes ha habido un número impar de comillas, y eso es el O exclusivo de todos los bits que tiene a la derecha.
+
+<Codigo ejemplo="simd-a-mano/indice" archivo="fase.hpp" region="dentro" />
+
+`_mm_clmulepi64_si128` multiplica sin llevar nada, como si las sumas de la multiplicación fueran O exclusivos. Al multiplicar por todo unos, en cada columna se juntan ese bit y todos los de su derecha. Está en los procesadores para cifrar <F id="langdale-lemire-2019-simdjson" en="§3.1.1, pág. 6" />. Con desplazamientos harían falta seis pasos, doblando cada vez los sitios como en `sube_a_potencia`.
 
 Vamos a hacerlo con este texto, que está puesto para confundir.
 
@@ -385,11 +399,17 @@ Cada máscara tiene el bit de más a la izquierda en el primer byte, al revés d
 
 La lista de posiciones es el <Define id="indice-estructural">índice estructural</Define>. Se saca con los trucos de antes, contando los ceros de la derecha y borrando el 1 más bajo.
 
-<Codigo ejemplo="simd-a-mano/indice" archivo="indice.cpp" region="posiciones" />
+<Codigo ejemplo="simd-a-mano/indice" archivo="fase.hpp" region="posiciones" />
 
-La segunda fase va de posición en posición. Si en la que toca hay una comilla, lee una cadena. Si hay una llave, abre un objeto. Ya no necesita recorrer una cadena para saber dónde está la siguiente, y puede ir adelantando trabajo de varias <F id="langdale-lemire-2019-simdjson" en="§3.1, pág. 5" />.
+La segunda fase va de posición en posición. Si en la que toca hay una comilla, lee una cadena. Si hay una llave, abre un objeto. Ya no necesita recorrer una cadena para saber dónde está la siguiente, y puede ir adelantando trabajo de varias <F id="langdale-lemire-2019-simdjson" en="§3, pág. 5" />.
 
-Un lector corriente, que va letra a letra, tiene que preguntarse en cada una qué es, y muchas de esas preguntas son un salto que no se puede adivinar. La primera fase hace siempre lo mismo, haya lo que haya en el texto. Con un JSON que sea casi todo una cadena larga hace trabajo de más, y aun así sale a cuenta, porque un solo salto mal adivinado cuesta en Zen 4 unos trece ciclos <F id="amd-2023-sog-zen4-57647" en="§2.8, pág. 21" />, y clasificar un trozo de 64 bytes, menos de cuatro.
+Un lector corriente, que va letra a letra, tiene que preguntarse en cada una qué es, y muchas de esas preguntas son un salto que no se puede adivinar. Esto es lo que cuesta un trozo de 64 bytes de las dos maneras. La primera fase son las dos columnas de en medio, hacer las máscaras y sacar los sitios.
+
+<Salida ejemplo="simd-a-mano/indice" paso="tres-textos" />
+
+Las máscaras cuestan lo mismo en los dos primeros textos y el doble en el tercero, porque `escapados` da una vuelta por barra. Lo que cambia es sacar los sitios. En este JSON hay veinticinco por trozo, y además el procesador casi nunca adivina en qué vuelta se acaba el bucle, que en Zen 4 son otros trece ciclos <F id="amd-2023-sog-zen4-57647" en="§2.8, pág. 21" />. simdjson los saca de ocho en ocho y no hace caso de los que sobren, y si en cada trozo hay menos de ocho falla pocas veces <F id="langdale-lemire-2019-simdjson" en="§3.1.4, pág. 9" />.
+
+Con el JSON, las dos cosas juntas cuestan la cuarta parte que ir letra a letra. Con la cadena larga la diferencia es mayor, de nueve veces, y ahí el lector corriente tampoco falla ningún salto. Pasa por las 64 letras, a dos ciclos cada una, mientras que la primera fase solo tiene que ver que no hay nada que apuntar.
 
 ## Enteros con los bits justos
 
@@ -401,23 +421,29 @@ Lo natural es ponerlos en fila, uno detrás de otro.
 
 <Codigo ejemplo="simd-a-mano/empaquetar" archivo="empaquetar.cpp" region="en-fila" />
 
-Para sacar el número `i` se leen ocho bytes a partir del que lo contiene, se desplazan y se borra lo que sobra. Cada uno necesita un desplazamiento distinto, y eso se lleva mal con los carriles.
+Para sacar el número `i` se leen ocho bytes a partir del que lo contiene, se desplazan y se borra lo que sobra. Con carriles, cada uno tendría que desplazarse una cantidad distinta, y cuando Daniel Lemire y Leonid Boytsov se pusieron con esto en x86 no había ninguna instrucción que lo hiciera <F id="lemire-boytsov-2015-simd-int" en="§4, pág. 13" />.
 
-Se pueden colocar de otra manera. Los dieciséis primeros van cada uno a un carril, los dieciséis siguientes, encima de ellos, y así. Ahora los números de una misma fila empiezan todos en el mismo bit de su carril, de manera que un solo desplazamiento sirve para los dieciséis. Daniel Lemire y Leonid Boytsov lo hicieron con cuatro carriles, y a esta colocación se la llama vertical <F id="lemire-boytsov-2015-simd-int" en="§4, pág. 12" />.
+Colocaron los números de otra manera. Los primeros van cada uno a un carril, los siguientes, encima de ellos, y así. Los que quedan a la misma altura empiezan en el mismo bit de su carril, y un solo desplazamiento sirve para todos. A esta colocación se la llama vertical <F id="lemire-boytsov-2015-simd-int" en="§4, pág. 12" />. Ellos la usaron con cuatro carriles, y aquí va con dieciséis.
 
 <Codigo ejemplo="simd-a-mano/empaquetar" archivo="empaquetar.cpp" region="en-columna" />
 
 Cuando un número cae entre dos palabras de 32 bits hay que juntar un trozo de cada una, y es el `if` del final. No es un salto. `fila` y `bits` se saben al compilar, y el compilador desenrolla las 32 vueltas y deja en cada una lo que toca.
 
-<Predice id="cuanto-cuesta-desempaquetar" pregunta="En fila, cada número cuesta 2 ciclos. ¿Y en columna, de dieciséis en dieciséis?">
-  <Opcion>Medio ciclo</Opcion>
-  <Opcion correcta>Menos de dos décimas de ciclo</Opcion>
-  <Opcion>Tres centésimas de ciclo</Opcion>
+La instrucción que faltaba llegó con AVX2 y se llama `vpsrlvd`. Con ella también se pueden sacar en fila de dieciséis en dieciséis.
+
+<Codigo ejemplo="simd-a-mano/empaquetar" archivo="empaquetar.cpp" region="en-fila-con-vectores" />
+
+`_mm512_permutexvar_epi32` lleva a cada carril la palabra que se le diga, y `srlv` y `sllv` desplazan cada carril lo suyo.
+
+<Predice id="cuanto-cuesta-desempaquetar" pregunta="En fila y de uno en uno, cada número cuesta casi 2 ciclos. ¿Qué pasa al ir de dieciséis en dieciséis?">
+  <Opcion>En columna baja mucho y en fila casi nada</Opcion>
+  <Opcion correcta>Bajan mucho las dos, y la columna algo más</Opcion>
+  <Opcion>Bajan mucho las dos, y la fila algo más</Opcion>
   <Respuesta>
 
 <Salida ejemplo="simd-a-mano/empaquetar" paso="ciclos" />
 
-Son entre cinco y seis números por ciclo. Con un solo gigahercio ya serían miles de millones por segundo, que es lo que promete el título del artículo.
+Casi todo lo ponen los carriles. La columna se ahorra mover las palabras de sitio, y tarda un tercio menos. Son casi ocho números por ciclo, los 32 bytes que este procesador puede escribir. Con un solo gigahercio ya serían miles de millones por segundo, que es lo que promete el título del artículo.
 
   </Respuesta>
 </Predice>
@@ -453,7 +479,13 @@ Son dos FMA cada cuatro ciclos, la mitad de las que caben.
 
 Con cuatro acumuladores se llega al 97 % del máximo, y a partir de ahí añadir filas no hace que las cuentas vayan más deprisa. Lo que mejora es otra cosa. Un trozo más grande hace más cuentas con cada número que lee de `b`, y así aguanta mejor cuando las matrices no caben en la caché.
 
-El límite por arriba son los registros. AVX-512 tiene treinta y dos. Con dieciséis filas de dos registros se gastan todos en el resultado y no queda ninguno para `b`. Clang tiene que guardar algunos en la pila en cada vuelta, y se pierde más de la tercera parte. Con catorce filas son veintiocho, más dos de `b`, y cabe todo.
+El límite por arriba son los registros. AVX-512 tiene treinta y dos. Con catorce filas de dos registros se gastan veintiocho, más dos de `b`, y cabe todo. Con dieciséis se van todos en el resultado y no queda ninguno para `b`, así que Clang guarda algunos en la <T id="pila">pila</T> y los vuelve a leer en cada vuelta. Lo que cuesta eso depende de algo que no está en el programa.
+
+<Salida ejemplo="simd-a-mano/micronucleo" paso="pila" />
+
+`RELLENO` es una variable de entorno que nadie lee. Las variables de entorno van al principio de la pila, y con dieciséis letras más todo lo que viene después se corre dieciséis bytes. Una escritura de 512 bits son en Zen 4 dos de 256, con la frontera en los múltiplos de 32 <F id="amd-2023-sog-zen4-57647" en="§2.6.2.2, pág. 18" />. El procesador puede leer lo que acaba de escribir sin esperar a que llegue a la caché, pero solo si lo que pide está entero en una de las escrituras pendientes <F id="amd-2023-sog-zen4-57647" en="§2.12, pág. 39" />. Cuando el registro no empieza en un múltiplo de 32, la lectura se hace en tres trozos, al de en medio le toca una parte de cada escritura y tiene que esperar.
+
+Lo habitual es que Linux ponga la pila en un sitio distinto en cada ejecución. Aquí se lo hemos impedido con `setarch -R`. Sin eso, el mismo programa va una vez a 31 y otra a 18, a cara o cruz, y quien lo mida una sola vez se queda con lo que le haya tocado.
 
 ## Probar contra la versión sencilla
 
@@ -503,6 +535,8 @@ La que está bien es `_mm512_maskz_loadu_epi8`, que lleva la máscara también a
 <Salida ejemplo="simd-a-mano/probar" paso="tercera" />
 
 Así que hay que probar con datos al azar, con todos los largos hasta un par de vectores, con todas las posiciones, contra el borde de una página y con más de un compilador. En `clasificar` pudimos hacer algo mejor, que fue poner los 256 bytes posibles en los 64 sitios. Y en los trucos de bits, todas las palabras. Cuando se pueden probar todos los casos, no hay que elegir.
+
+Mientras escribíamos este capítulo, `escapados` tuvo un fallo de estos. Con una barra en el último de los 64 bytes no acababa nunca, y nuestro texto no tiene ninguna ahí. Ahora la prueba pone una barra en cada sitio, y después compara cien mil textos enredados con el lector que va letra a letra.
 
 ## Lo que hay que mantener
 
@@ -558,7 +592,7 @@ La primera copia deja dos unos seguidos desde el más alto, y la segunda, cuatro
 
 Con el 37 basta con las dos primeras. Al restar 1 queda `24`, la primera copia lo deja en `36` y la segunda en `3f`, que ya son seis unos seguidos. Al sumar 1 sale `40`, que es 64.
 
-Las cinco hacen falta cuando, después de restar, hay un 1 con dieciséis ceros seguidos detrás. Le pasa a `80000001`, porque al restar 1 queda `80000000` y cada copia dobla los unos, hasta los treinta y dos. Sumar 1 entonces da cero, porque la potencia siguiente es 2³² y no cabe en la palabra. Quien use la función tiene que saber que por encima de 2³¹ no hay respuesta.
+Las cinco hacen falta cuando, después de restar, hay un 1 con dieciséis ceros seguidos detrás. Le pasa a `80000001`, porque al restar 1 queda `80000000` y cada copia dobla los unos, hasta los treinta y dos. Sumar 1 entonces da cero, porque la potencia siguiente es 2³² y no cabe en la palabra. Quien use la función tiene que saber que por encima de 2³¹ no hay respuesta. Con el 0 también da 0, y ahí no hace lo mismo que `std::bit_ceil`, que devuelve 1, la potencia de dos más pequeña.
 
 </Solucion>
 
@@ -620,7 +654,7 @@ Tienes que hacer una biblioteca que busque una palabra corta dentro de textos mu
 
 <Solucion>
 
-Los teléfonos descartan la de Agner Fog, que es solo para x86, y las intrínsecas obligarían a mantener al menos tres versiones. Highway vale para todos y trae la elección hecha. `std::simd` también valdría, si todos los compiladores que uses la tienen ya.
+Los teléfonos descartan la de Agner Fog, que es solo para x86, y las intrínsecas obligarían a mantener al menos tres versiones. Highway vale para todos y trae la elección hecha. `std::simd` también valdría, si todos los compiladores que uses la tienen ya, pero no elige al arrancar y esa parte habría que ponerla aparte.
 
 La elección va en la función que recibe el texto entero, que se llama una vez por texto. Si se pusiera en la que compara un trozo, se pagaría en cada uno.
 

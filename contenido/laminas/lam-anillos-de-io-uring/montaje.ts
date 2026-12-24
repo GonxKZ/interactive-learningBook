@@ -10,6 +10,7 @@ import type { Impreso, Material, Montaje, Solido, V3 } from '#dominio/montaje/mo
 
 /** Quién está haciendo algo en este paso, y dónde. */
 type Gesto =
+  | 'va-a-escribir'
   | 'escribe-el-encargo'
   | 'escribe-la-etiqueta'
   | 'apunta-el-indice'
@@ -32,6 +33,8 @@ export interface Estado {
   /** Los índices que hay escritos en los huecos de envío, desde el 0. */
   readonly indices: number;
   readonly encargo: readonly [string, string];
+  /** Lo que el programa quiere pedir y todavía no ha escrito en la entrada. */
+  readonly porEscribir: readonly [string, string] | null;
   readonly etiqueta: string;
   readonly operacion: readonly [string, string] | null;
   /** El hueco de terminación que se mira de cerca, y lo que lleva escrito: la etiqueta y los bytes leídos. */
@@ -51,6 +54,7 @@ const RECIEN_CREADO: Estado = {
   terminacion: { cabeza: 0, cola: 0 },
   indices: 0,
   encargo: [NADA, NADA],
+  porEscribir: null,
   etiqueta: NADA,
   operacion: null,
   respuesta: [NADA, NADA, NADA],
@@ -95,8 +99,9 @@ const PASOS: Readonly<Record<string, readonly Estado[]>> = {
     { terminacion: { cabeza: 0, cola: 1 }, gesto: 'mueve-la-cola-de-terminacion' },
     { terminacion: { cabeza: 1, cola: 1 }, gesto: 'mueve-la-cabeza-de-terminacion' },
   ]),
-  'media-peticion': encadenados({ ...RECIEN_CREADO, etiqueta: '2019', indices: 1 }, [
-    { encargo: ['leer', 'en B'], gesto: 'escribe-el-encargo' },
+  // «Leer en A» se queda en el programa hasta el final, al lado de lo que ha pasado por no haberlo escrito.
+  'media-peticion': encadenados({ ...RECIEN_CREADO, porEscribir: LEER, etiqueta: '2019', indices: 1 }, [
+    { encargo: ['leer', 'en B'], gesto: 'va-a-escribir' },
     { envio: { cabeza: 0, cola: 1 }, gesto: 'mueve-la-cola-de-envio' },
     { operacion: ['leer', 'en B'], gesto: 'recoge' },
     { lleno: 'B', gesto: 'llena-el-bufer' },
@@ -118,7 +123,7 @@ const PASOS: Readonly<Record<string, readonly Estado[]>> = {
         gesto: 'mueve-la-cola-de-envio',
       },
       { terminacion: { cabeza: 0, cola: 16 }, operacion: ['1', 'más'], gesto: 'responde' },
-      { operacion: null, sobrante: true, gesto: 'guarda-la-que-no-cabe' },
+      { operacion: null, sobrante: true, lleno: 'A', gesto: 'guarda-la-que-no-cabe' },
       { bandera: true, gesto: 'levanta-la-bandera' },
       { terminacion: { cabeza: 16, cola: 16 }, gesto: 'mueve-la-cabeza-de-terminacion' },
       {
@@ -367,21 +372,37 @@ function banderas({ bandera }: Estado): readonly Solido[] {
 
 /* — El programa y el núcleo ——————————————————————————————————————————————————— */
 
-const LLAMADA: V3 = [-7.6, SUELO, PROGRAMA];
+const POR_ESCRIBIR: V3 = [-13.7, SUELO, PROGRAMA];
+const LLAMADA: V3 = [-7, SUELO, PROGRAMA];
 const BUFERES = { A: [-0.4, SUELO, PROGRAMA], B: [13.4, SUELO, PROGRAMA] } as const;
 const OPERACION: V3 = [3.2, SUELO, NUCLEO];
 const SOBRANTES: V3 = [11.4, SUELO, NUCLEO];
 /** En la recta que sale del eje del reloj de envío y pasa entre el hueco 7 y el 0. */
 const OJO: V3 = [-9.7, SUELO, NUCLEO];
 
-function programa({ lleno, gesto }: Estado): readonly Solido[] {
+function programa({ lleno, porEscribir, gesto }: Estado): readonly Solido[] {
   const mas = CON_EL_PROGRAMA;
+  const [x0, y0, z0] = POR_ESCRIBIR;
   const entra = gesto === 'entra' || gesto === 'pasa-la-guardada';
   return [
     caja('bandeja-del-programa', 'programa', [0, 0, PROGRAMA], [LARGO, SUELO, FONDO], 'carton', {
       ...mas,
-      impresos: [nombre('programa', 1.9, [-17.5, 0])],
+      impresos: [nombre('programa', 1.7, [-19.5, 0])],
     }),
+    // Si no hay nada por escribir está dentro del cartón, donde no se ve.
+    tarjeta(
+      'por-escribir',
+      'programa',
+      [x0, porEscribir === null ? 0.1 : y0, z0],
+      {
+        renglones: porEscribir ?? [NADA, NADA],
+        cuerpo: 1.35,
+        ancho: 5,
+        fondo: 3.8,
+        grosor: porEscribir === null ? 0.1 : 0.6,
+      },
+      { ...mas, luz: gesto === 'va-a-escribir' ? 1 : 0 },
+    ),
     tarjeta(
       'llamada',
       'entrar',
@@ -451,7 +472,7 @@ function nucleo({ operacion, sobrante, vigila, gesto }: Estado): readonly Solido
   return [
     caja('bandeja-del-nucleo', 'nucleo', [0, 0, NUCLEO], [LARGO, SUELO, FONDO], 'carton', {
       ...mas,
-      impresos: [nombre('núcleo', 1.9, [-17.5, 0])],
+      impresos: [nombre('núcleo', 1.7, [-20.1, 0])],
     }),
     {
       id: 'pie-del-hilo',
@@ -490,8 +511,6 @@ function nucleo({ operacion, sobrante, vigila, gesto }: Estado): readonly Solido
         ancho: 7.4,
         fondo: 2.6,
         grosor: 0.6,
-        material: DEL_NUCLEO,
-        tinta: 'claro',
       },
       mas,
     ),

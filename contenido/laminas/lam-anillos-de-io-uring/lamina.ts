@@ -477,7 +477,8 @@ const lamina: Lamina = {
       pasos: [
         {
           pieza: 'encargo',
-          texto: 'El programa va a leer en A. En el hueco queda lo de la vez anterior, que era leer en B.',
+          texto:
+            'El programa quiere leer en A, y no lo ha escrito todavía. En el hueco queda lo de la vez anterior, leer en B.',
         },
         {
           pieza: 'cola-de-envio',

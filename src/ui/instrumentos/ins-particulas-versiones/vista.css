@@ -419,10 +419,12 @@
   @container versiones (max-width: 17rem) {
     .reparto-ficha {
       position: relative;
+      isolation: isolate;
     }
 
     .reparto-ficha > .reparto-celda {
       position: absolute;
+      z-index: -1;
       inset: 0;
       inline-size: auto;
       block-size: auto;

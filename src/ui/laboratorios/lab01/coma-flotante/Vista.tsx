@@ -264,6 +264,18 @@ function EnColumnas({ valor }: { readonly valor: string }) {
   );
 }
 
+/** Lo que se ve de menos de la primera cifra, en píxeles: con eso quitado, empieza entera al lado de su letra. */
+function partida(marco: HTMLElement): number {
+  const [rotulo, cifras] = marco.querySelector('p')?.children ?? [];
+  const escrito = cifras?.firstChild;
+  if (rotulo === undefined || !(escrito instanceof Text)) return 0;
+  const rango = document.createRange();
+  rango.selectNodeContents(escrito);
+  const { left, width } = rango.getBoundingClientRect();
+  const tapado = rotulo.getBoundingClientRect().right - left;
+  return tapado <= 0 ? 0 : tapado % (width / escrito.length);
+}
+
 function Camino({ estado, pieza, medio }: Parte & Pick<Props, 'medio'>) {
   const ventana = useRef<HTMLDivElement>(null);
   const suma = valorDePieza({ estado }, 'camino/registro');
@@ -272,7 +284,9 @@ function Camino({ estado, pieza, medio }: Parte & Pick<Props, 'medio'>) {
   // Lo que se redondea está al final: en cuanto hay algo sumado, la ventana se corre hasta ahí.
   useEfectoDeDibujo(() => {
     const marco = ventana.current;
-    if (marco !== null) marco.scrollLeft = /^[01]/u.test(suma) ? marco.scrollWidth : 0;
+    if (marco === null) return;
+    marco.scrollLeft = /^[01]/u.test(suma) ? marco.scrollWidth : 0;
+    marco.scrollLeft -= partida(marco);
   }, [suma]);
   const fila = (id: string, rotulo: string): ReactNode => (
     <p className="flotante__fila" {...pieza(id)}>

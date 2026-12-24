@@ -45,7 +45,7 @@
     }
   }
 
-  /* En un portátil bajo, con dos historias a la par, tampoco. */
+  /* Si no hay alto ni con todo apretado, lo mismo. */
   @container sitio (inline-size < 27rem) and (block-size < 28rem) {
     .flotante[data-por-dentro] {
       overflow: hidden auto;
@@ -100,6 +100,8 @@
     padding: 0;
     block-size: calc(min(var(--lineas), var(--a-la-vista, 3)) * 1.5rem);
     overflow: hidden auto;
+    /* Al deslizarse no deja media línea a la vista. */
+    scroll-snap-type: y mandatory;
     list-style: none;
     font: 0.8125rem / 1.125rem var(--letra-codigo);
   }
@@ -110,10 +112,17 @@
 
   .flotante__linea {
     display: grid;
-    grid-template-columns: 1rem minmax(0, 1fr) auto auto;
+    /* La respuesta va al lado de su línea. */
+    grid-template-columns: 1rem minmax(0, max-content) repeat(2, max-content);
+    gap: 0 0.625rem;
     align-items: center;
     padding-inline-end: 4px;
     outline-offset: -2px;
+    scroll-snap-align: start;
+  }
+
+  .flotante__linea > span + code {
+    margin-inline-start: -0.625rem;
   }
 
   .flotante__linea code {
@@ -151,6 +160,12 @@
     gap: 2px;
     align-content: start;
     overflow: hidden auto;
+    scroll-padding-block: var(--contorno);
+    scroll-snap-type: y mandatory;
+  }
+
+  .flotante__variable {
+    scroll-snap-align: start;
   }
 
   .flotante__renglon {
@@ -270,9 +285,12 @@
   /* La letra de cada fila se queda pegada, con las cifras por debajo. */
   .flotante__fila > span {
     position: sticky;
-    inset-inline-start: -5px;
+    /* Tapa también el margen del contorno, que si no asomaría por ahí un trocito de cifra. */
+    inset-inline-start: calc(-1 * var(--contorno));
     flex: none;
     inline-size: 1.125rem;
+    margin-inline-start: calc(-1 * var(--contorno));
+    padding-inline-start: var(--contorno);
     background: var(--papel-hundido);
   }
 
@@ -342,9 +360,24 @@
     white-space: nowrap;
   }
 
-  /* Las 17 cifras de un `double` no caben en media regla: cada marca lleva su número en un renglón. */
-  .flotante[data-formato='binary64'] .flotante__regla {
-    grid-template: 'exacto' auto 'eje' 1.875rem 'abajo' auto 'arriba' auto 'elegido' auto / minmax(0, 1fr);
+  @container vista (inline-size >= 12rem) {
+    /* Las 17 cifras de un `double` no caben en media regla: cada número ocupa lo que mide. */
+    .flotante[data-formato='binary64'] .flotante__regla {
+      grid-template-columns: auto auto;
+    }
+
+    /* Cuando es el mismo número se escribe una vez. */
+    .flotante[data-formato='binary64'] .flotante__regla[data-justo] {
+      & > .flotante__abajo {
+        grid-column: 1 / -1;
+        text-align: center;
+      }
+
+      & > .flotante__arriba {
+        grid-area: abajo;
+        opacity: 0;
+      }
+    }
   }
 
   .flotante__regla p > span {
@@ -553,6 +586,28 @@
     font-weight: var(--peso-fuerte);
   }
 
+  /*
+   * En un portátil bajo, con dos historias a la par, cabe todo si se aprieta: el formato va en la primera línea del
+   * programa, que enseña dos.
+   */
+  @container sitio (12rem <= inline-size < 27rem) and (block-size < 28rem) {
+    .flotante[data-por-dentro] {
+      --a-la-vista: 2;
+
+      gap: 0.1875rem;
+      grid-template:
+        'programa' max-content 'variables' minmax(4.6875rem, 1fr) 'camino' max-content
+        'regla' max-content 'avisos' max-content / minmax(0, 1fr);
+    }
+
+    .flotante[data-por-dentro] > .flotante__formato {
+      z-index: 1;
+      grid-area: programa;
+      place-self: start end;
+      padding-inline-end: 4px;
+    }
+  }
+
   /* — A media página, los cinco avisos caben en un renglón ————————————————————————————————————————— */
 
   @container vista (inline-size < 17rem) {
@@ -585,6 +640,11 @@
   /* — Con sitio, el programa y las variables a un lado, y la cuenta y la regla al otro ———————————————————— */
 
   @container vista (inline-size >= 27rem) {
+    /* A lo ancho ocupa menos, y con más alto media hoja se quedaría en blanco. */
+    .flotante-sitio {
+      block-size: min(var(--alto-de-dibujo, 27rem), 27rem);
+    }
+
     .flotante {
       grid-template:
         'formato avisos' max-content 'programa camino' max-content 'variables camino' max-content

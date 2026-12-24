@@ -26,6 +26,7 @@ import type { Zona } from '#dominio/laboratorios/lab01/coma-flotante/programa.ts
 import { escribirLinea, NOMBRES_DE_TIPO } from '#dominio/laboratorios/lab01/coma-flotante/textos.ts';
 import type { IdPieza } from '#dominio/compartido/identificadores.ts';
 import { useALaVista } from '#ui/instrumentos/comun/a-la-vista.ts';
+import { useFilaALaVista } from '#ui/instrumentos/comun/filas.ts';
 import { useEfectoDeDibujo } from '#ui/laboratorio/Lienzos.tsx';
 import { registrarVista } from '#ui/laboratorio/vista.ts';
 import type { Ajuste, PropsDeVista } from '#ui/laboratorio/vista.ts';
@@ -212,11 +213,8 @@ function Variables(props: Props) {
   const linea = estado.lineas[Math.min(estado.linea, estado.lineas.length - 1)];
   const activa = linea === undefined ? null : linea.clase === 'compara' ? linea.b : linea.en;
   const cual = estado.variables.findIndex(({ nombre }) => nombre === activa);
-  useEfectoDeDibujo(() => {
-    const suya = marco.current?.children[cual];
-    if (marco.current === null || !(suya instanceof HTMLElement)) return;
-    marco.current.scrollTop = suya.offsetTop - (marco.current.clientHeight - suya.offsetHeight) / 2;
-  }, [cual, estado.formato]);
+  // Solo al cambiar de variable o de formato: si no, al tocar un bit de otra se iría de la vista.
+  useFilaALaVista(marco, '.flotante__variable', cual, estado.formato);
   return (
     <div className="flotante__variables banco__desliza" ref={marco}>
       {estado.variables.map((una) => (

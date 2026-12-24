@@ -160,12 +160,8 @@
     gap: 2px;
     align-content: start;
     overflow: hidden auto;
+    /* Al llegar a un campo con el teclado, su contorno también se ve. */
     scroll-padding-block: var(--contorno);
-    scroll-snap-type: y mandatory;
-  }
-
-  .flotante__variable {
-    scroll-snap-align: start;
   }
 
   .flotante__renglon {

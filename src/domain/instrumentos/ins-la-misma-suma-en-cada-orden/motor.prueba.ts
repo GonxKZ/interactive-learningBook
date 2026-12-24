@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { probarMesa } from '#aplicacion/laboratorio/_pruebas/arnes.ts';
 import { mesaDeLaMismaSuma } from './instrumento.ts';
-import { cotaDe, enHexadecimal, errorDe, resultadoDe } from './lectura.ts';
+import { cotaDe, empezar, enHexadecimal, errorDe, resultadoDe, sumasDelMasHondo } from './lectura.ts';
 import { motor } from './motor.ts';
 import type { Estado, Manera } from './motor.ts';
 
@@ -10,6 +10,20 @@ function acabar(manera: Manera, potencia: number): Estado {
   for (let toca = motor.siguiente(ahora); toca !== null; toca = motor.siguiente(ahora))
     ahora = motor.reducir(ahora, toca).estado;
   return ahora;
+}
+
+/** Junta de dos en dos, y al acabar, del grupo más pequeño al más grande. Cada grupo lleva las sumas del suyo que más. */
+function lasDelQueMasPasa(cuantos: number): number {
+  const grupos: { tamano: number; sumas: number }[] = [];
+  for (let i = 0; i < cuantos; i += 1) {
+    let nuevo = { tamano: 1, sumas: 0 };
+    for (let ultimo = grupos.at(-1); ultimo?.tamano === nuevo.tamano; ultimo = grupos.at(-1)) {
+      nuevo = { tamano: 2 * nuevo.tamano, sumas: Math.max(ultimo.sumas, nuevo.sumas) + 1 };
+      grupos.pop();
+    }
+    grupos.push(nuevo);
+  }
+  return grupos.reduceRight((van, { sumas }) => (van < 0 ? sumas : Math.max(van, sumas) + 1), -1);
 }
 
 describe('la lista entera', () => {
@@ -33,8 +47,20 @@ describe('la cota', () => {
     expect(motor.examinar(acabar('en-orden', 24), 'error')?.cifras?.[0]?.valor).toBe('cualquier cosa');
   });
 
-  it('por parejas es pequeña', () => {
-    expect(cotaDe(acabar('parejas', 24))).toBeLessThan(30);
+  // Es la cuenta que hace `reduccion` para el mismo árbol y la misma lista.
+  it('por parejas es de 12, porque cada número pasa por 24 sumas', () => {
+    const final = acabar('parejas', 24);
+    expect(sumasDelMasHondo(final)).toBe(24);
+    expect(cotaDe(final)).toBeCloseTo(12, 1);
+  });
+
+  it('por parejas cuenta las sumas del que más pasa, vaya por donde vaya la lista', () => {
+    const cuantos = 1024;
+    const cortas = Array.from({ length: cuantos }, (_, i) => ({
+      ...empezar('parejas', cuantos),
+      sumados: i + 1,
+    }));
+    expect(cortas.map(sumasDelMasHondo)).toEqual(cortas.map(({ sumados }) => lasDelQueMasPasa(sumados)));
   });
 });
 

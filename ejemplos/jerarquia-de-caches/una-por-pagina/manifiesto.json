@@ -1,0 +1,25 @@
+{
+  "id": "jerarquia-de-caches/una-por-pagina",
+  "titulo": "Las mismas líneas, seguidas o cada una en una página",
+  "archivos": [
+    "paginas.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "De 64 a 8192 líneas",
+      "orden": "gcc -Wall -Wextra -O2 paginas.c -o paginas && ./paginas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^ +8192 "
+        }
+      },
+      "limites": {
+        "segundos": 120,
+        "memoriaMiB": 512
+      }
+    }
+  ],
+  "determinista": false
+}

@@ -1,0 +1,29 @@
+{
+  "id": "consultas-de-intervalo/segmentos",
+  "huella": "6a63627d557d01fe9b27665c75fd7d69e7a1e25458e48977c52ba07a85a10572",
+  "huellas": {
+    "manifiesto": "e21a7c1c30d75acbf37e22cb73351ac1e25a2f2231a51dbc27462b3596ee9847",
+    "archivos": [
+      {
+        "nombre": "segmentos.py",
+        "huella": "740180b04da80e76cd6d44c8f7878183400dc64eb395ac54728f83a8c833566d"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T15:47:17.521Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "segmentos",
+      "orden": "python3 segmentos.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "mínimo         11480 de 11480 bien, y 2 nodos por piso como mucho\nsuma           11480 de 11480 bien, y 2 nodos por piso como mucho\njuntar textos  11480 de 11480 bien, y 2 nodos por piso como mucho\n\ncon trece letras, los nodos del 1 al 12:\nDEFGHIJKLMABC DEFGHIJK LMABC DEFG HIJK LMA BC DE FG HI JK LM\nde la C a la L: CDEFGHIJKL [15, 24, 2]\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,85 @@
+{
+  "id": "pruebas-que-buscan/cabecera",
+  "huella": "ac099bce169f6138a4ed18fadbe93020cb07c152013a2f697590493bb163f859",
+  "huellas": {
+    "manifiesto": "e748f782cab1bd1da3d1ca519deb84c6ceb65fc74cc4d8563c8f68a2db95362a",
+    "archivos": [
+      {
+        "nombre": "cabecera.h",
+        "huella": "911da6d455c6a6219f9fd3858ad8e1ad79d5c6b128a656bf200e1947625b5f36"
+      },
+      {
+        "nombre": "cabecera.c",
+        "huella": "de142a99c928aad8925cecb0b73788d95d81dacc2ba1ece969cd03ecd5092af5"
+      },
+      {
+        "nombre": "pregunta.c",
+        "huella": "0ba7afc6a0f9565b830c5d530cbe0a8d29c06c4633e97d21d095a60d1c829aff"
+      },
+      {
+        "nombre": "objetivo.c",
+        "huella": "a5bff580e547756c0b0156ec5c9c3f09368238ddb78f710007006f664c99eaee"
+      },
+      {
+        "nombre": "a-ciegas.c",
+        "huella": "a9eaa2c7e8f481531fbca12cfce384ce5f8195af4768adf324c1273380cc32d9"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T14:52:04.615Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "pregunta",
+      "orden": "clang -std=c23 -g cabecera.c pregunta.c -o pregunta && ./pregunta 'fn(a)' 'fn(a, b)' 'fn(a, b )' 'fn' 'fn()' 'fn(,)'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "fn(a)      1\nfn(a, b)   2\nfn(a, b )  2\nfn         -1\nfn()       0\nfn(,)      2\n",
+      "errores": ""
+    },
+    {
+      "id": "a-ciegas",
+      "orden": "clang -std=c23 -O2 a-ciegas.c -o a-ciegas && ./a-ciegas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "empiezan por f    390419\nempiezan por fn   1561\nempiezan por fn(  4\nempiezan por fn() 0\n",
+      "errores": ""
+    },
+    {
+      "id": "busca",
+      "orden": "clang -std=c23 -g -O1 -fsanitize=fuzzer,address cabecera.c objetivo.c -o busca\nmkdir corpus; ./busca -seed=1 -max_len=16 corpus 2> dice\ngrep '^#' dice | tail -n 1 | sed 's/ *exec.*//'; grep -E '^READ|parametros .*c:30' dice | sed 's# /.*/# #'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "#18975\tREDUCE cov: 14 ft: 15 corp: 6/12b lim: 16\nREAD of size 1 at ‹A› thread T0\n    #0 ‹B› in parametros cabecera.c:30:12\n",
+      "errores": ""
+    },
+    {
+      "id": "corpus",
+      "orden": "for f in corpus/*; do od -An -c $f; done; echo \"y el que falla:\"; od -An -c crash-*",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "   f   n\n   f\n   f   n   k\n   f   n   (\n   f   k\ny el que falla:\n   f   n   (   )\n",
+      "errores": ""
+    },
+    {
+      "id": "repite",
+      "orden": "./busca crash-* 2>&1 | grep -E '^Running|^SUMMARY' | sed 's#[^ ]*/##; s/crash-.*/crash-…/'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Running: crash-…\nSUMMARY: AddressSanitizer: heap-buffer-overflow cabecera.c:30:12 in parametros\n",
+      "errores": ""
+    },
+    {
+      "id": "sin-asan",
+      "orden": "clang -std=c23 -g -O1 -fsanitize=fuzzer cabecera.c objetivo.c -o sin-asan\n./sin-asan -seed=1 -max_len=16 -runs=2000000 2>&1 | grep -o 'Done [0-9]* runs'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Done 2000000 runs\n",
+      "errores": ""
+    }
+  ]
+}

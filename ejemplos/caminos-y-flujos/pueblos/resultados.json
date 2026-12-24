@@ -1,0 +1,45 @@
+{
+  "id": "caminos-y-flujos/pueblos",
+  "huella": "1daa85a3a452de1f560f4ab76ef15ddb47f4b4a19a27f6d4d7e2e2e3cbf7f302",
+  "huellas": {
+    "manifiesto": "85e2b92324a046d718f06deb991b4af5956e94bfb598ff4fa25c77715a2c0621",
+    "archivos": [
+      {
+        "nombre": "mapa.hpp",
+        "huella": "7a33063659defbe992369b3a519bb6a15461a7939a9482cfc81541757be098a4"
+      },
+      {
+        "nombre": "pasos.cpp",
+        "huella": "d73f8fd44051f537e35b2f812c7ec3bfc5289d8bd855f6e655f1f169e48b2d29"
+      },
+      {
+        "nombre": "nota.cpp",
+        "huella": "5a47435feb0287768af6668640be197703deef52c06e4e869872770c230cfe96"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T15:20:45.522Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "pasos",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 pasos.cpp -o pasos && ./pasos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "se cierra Haya   a  0 km    Fresno 12  Encina 6\nse cierra Encina a  6 km    Cardo 17  Duna 8  Fresno 12 -> 11\nse cierra Duna   a  8 km    Brezo 17  Cardo 17 -> 16\nse cierra Fresno a 11 km  \nse cierra Cardo  a 16 km    Alba 20\nse cierra Brezo  a 17 km  \nse cierra Alba   a 20 km  \n",
+      "errores": ""
+    },
+    {
+      "id": "nota",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 nota.cpp -o nota && ./nota",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "problema 1, la red más corta\nAlba    por Cardo    4 km de tramo, 20 hasta Haya\nBrezo   por Cardo    3 km de tramo, 19 hasta Haya\nCardo   por Duna     8 km de tramo, 16 hasta Haya\nDuna    por Encina   2 km de tramo,  8 hasta Haya\nEncina  por Haya     6 km de tramo,  6 hasta Haya\nFresno  por Encina   5 km de tramo, 11 hasta Haya\n28 km de red, y 6 ramas guardadas de 11\n\nproblema 2, los caminos desde Haya\nAlba    por Cardo    4 km de tramo, 20 hasta Haya\nBrezo   por Duna     9 km de tramo, 17 hasta Haya\nCardo   por Duna     8 km de tramo, 16 hasta Haya\nDuna    por Encina   2 km de tramo,  8 hasta Haya\nEncina  por Haya     6 km de tramo,  6 hasta Haya\nFresno  por Encina   5 km de tramo, 11 hasta Haya\n34 km de red, y 6 ramas guardadas de 11\n",
+      "errores": ""
+    }
+  ]
+}

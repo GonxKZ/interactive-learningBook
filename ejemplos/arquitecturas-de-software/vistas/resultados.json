@@ -1,0 +1,61 @@
+{
+  "id": "arquitecturas-de-software/vistas",
+  "huella": "24b17006f7c8615a320944280204d3916bd87d3711fbff1b1b7cf24fc62edd73",
+  "huellas": {
+    "manifiesto": "2204c14f4526bf37dc46d73622e232ae77ce1277f1609b17c531e29fecf0a0f1",
+    "archivos": [
+      {
+        "nombre": "fuerzas.hpp",
+        "huella": "ab63f545a2413e0f76cacd1f1e07c9e74b12e4d398f5b5b6d01c38996022215b"
+      },
+      {
+        "nombre": "fuerzas.cpp",
+        "huella": "fd42ab5e08b077432ebd27e3670b8bcef7f829f71ecd1aab091a77e29a9e3101"
+      },
+      {
+        "nombre": "mundo.hpp",
+        "huella": "55d7b9331a59a0c70f9f11cbac6c93e2f7af99f696cc263a529a569805be70df"
+      },
+      {
+        "nombre": "mundo.cpp",
+        "huella": "870715d31aeee7a5883a5854e3d14e57101e4e14aa49879ef1c392726737c8ee"
+      },
+      {
+        "nombre": "guardar.hpp",
+        "huella": "4935eed08a8ef20f5d8c3483450ad952e44426dbca9ad6212b91f9eabca3ee7b"
+      },
+      {
+        "nombre": "guardar.cpp",
+        "huella": "8929670d4f5526b9476c3cecbf4d279e24ba3d9571bf0a9eaee7260dc940b35c"
+      },
+      {
+        "nombre": "main.cpp",
+        "huella": "d1228130fa192bb0f5c41ac903d890aa94a3db1d93ae375fa66725d35f69d9e4"
+      },
+      {
+        "nombre": "dibujo.cpp",
+        "huella": "41b071a171a8497327013df35a70f6873025b40ba84635efb0fed3f347b94e18"
+      },
+      {
+        "nombre": "mirar.sh",
+        "huella": "8a4d226c7e06117ded37d6ed433de5dd33dde994af79a5d4f2c749468f3bc3f8"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T15:51:29.875Z",
+  "herramientas": {
+    "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "vistas",
+      "orden": "bash mirar.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "quién incluye a quién\n  fuerzas   fuerzas\n  mundo     mundo fuerzas\n  guardar   guardar mundo fuerzas\n  main      guardar mundo fuerzas\n  dibujo   \n\nen marcha\n  hilo     guardar\n  hilo     particulas\n  proceso  dibujo, y le han llegado 3 puntos\n\nfunciones en el ejecutable\n  Mundo::paso  0\n  guardar      0\n  fuerza       0\n",
+      "errores": ""
+    }
+  ]
+}

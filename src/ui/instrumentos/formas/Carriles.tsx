@@ -44,8 +44,8 @@ export function Carriles({
   const medidas: Medidas = { '--filas': carriles.length };
   return (
     <div className="formas-carriles" style={medidas}>
-      {carriles.map(({ id, nombre, tramos }) => (
-        <span key={id} className="formas-carril" {...pieza(id)}>
+      {carriles.map(({ id, nombre, tramos }, fila) => (
+        <span key={id} className="formas-carril" style={{ gridRow: fila + 1 }} {...pieza(id)}>
           <span className="formas-carril__nombre">{nombre}</span>
           <span className="formas-carril__via">
             {tramos.map((tramo) => (

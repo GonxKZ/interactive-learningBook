@@ -3,7 +3,11 @@
     --rotulo: clamp(11px, 4cqi, var(--cuerpo-rotulo));
     /* Tres filas de casillas que se tocan con el dedo. La pantalla se queda con lo que sobra. */
     --renglon: clamp(24px, calc(var(--alto-de-dibujo, 24rem) / 12), 34px);
-    --alto-de-pantalla: clamp(92px, calc(var(--alto-de-dibujo, 24rem) - 3 * var(--renglon) - 6.5rem), 34cqi);
+    /* La pantalla es el doble de ancha que de alta, sin contar el borde, y las cuatro teselas hacen un cuadrado de su alto. */
+    --alto-de-pantalla: min(
+      max(80px, calc(var(--alto-de-dibujo, 24rem) - 3 * var(--renglon) - 6.5rem)),
+      calc((100cqi + 6px - var(--e2)) / 3)
+    );
     display: grid;
     gap: 6px;
     font-size: var(--rotulo);
@@ -45,12 +49,14 @@
 
   .mosaico-arriba {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: calc(2 * var(--alto-de-pantalla) - 6px) var(--alto-de-pantalla);
+    justify-content: center;
     gap: var(--e2);
     block-size: var(--alto-de-pantalla);
   }
 
   .mosaico-pantalla {
+    box-sizing: border-box;
     display: grid;
     border: 3px solid var(--tinta);
     border-radius: 6px;
@@ -67,7 +73,7 @@
 
   .mosaico-teselas {
     display: grid;
-    grid-template: repeat(2, minmax(0, 1fr)) / repeat(2, calc(var(--alto-de-pantalla) / 2 - 2px));
+    grid-template: repeat(2, minmax(0, 1fr)) / repeat(2, minmax(0, 1fr));
     gap: 4px;
   }
 
@@ -128,6 +134,7 @@
     display: flex;
     justify-content: space-between;
     gap: 0.6em;
+    margin-block-end: 3px;
     line-height: 1.35;
   }
 
@@ -200,7 +207,7 @@
   /* En un teléfono pequeño, el dibujo comparte la hoja con el rótulo de su historia y con la tira, y va justo. */
   @media (max-width: 22rem) {
     .mosaico {
-      gap: 1px;
+      gap: 4px;
     }
   }
 

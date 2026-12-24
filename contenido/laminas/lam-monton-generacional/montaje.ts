@@ -118,12 +118,12 @@ function losSuelos({ mira }: Estado): readonly Solido[] {
       codigo: true,
     }),
     hueco('from-suelo', 'joven/lleno', [SUPERVIVIENTES.x0, SUPERVIVIENTES.x1], EN_FILA.from - 0.4),
-    rotulo('from-rotulo', 'joven/lleno', 'from', [-1.9, SUELO, -5.65], 3.2, {
+    rotulo('from-rotulo', 'joven/lleno', 'from', [-2.05, SUELO + 0.12, EN_FILA.from + 0.75], 2.9, {
       material: 'papel',
       codigo: true,
     }),
     hueco('to-suelo', 'joven/vacio', [SUPERVIVIENTES.x0, SUPERVIVIENTES.x1], EN_FILA.to + 0.1),
-    rotulo('to-rotulo', 'joven/vacio', 'to', [-2.35, SUELO + 0.12, 4], 2.1, {
+    rotulo('to-rotulo', 'joven/vacio', 'to', [-2.05, SUELO + 0.12, EN_FILA.to + 1.25], 2.9, {
       material: 'papel',
       codigo: true,
     }),
@@ -158,31 +158,42 @@ function losDeEden({ recogido }: Estado): readonly Solido[] {
           tono: vivo || recogido ? 0 : -0.12,
           // Con la medida en unos pocos basta: todos los pequeños son iguales.
           impresos: !recogido && (columna === 1 || columna === 5 || vivo) ? [letra('48', 0.92)] : [],
-          aparte: vivo ? [0, 0.8, 0] : [0, 0.3, 0],
+          aparte: vivo ? [0, 0.45, 0] : [0, 0.3, 0],
           turno: 0.3,
         },
       );
     });
 }
 
-/** Los dos arrays pequeños que siguen vivos se copian una vez, y a la siguiente ya no los usa nadie. */
+/**
+ * Los dos arrays pequeños que siguen vivos se copian una vez, y a la siguiente ya no los usa nadie. En `from` están los dos
+ * de la recogida anterior, hundidos.
+ */
 function losDePaso({ recogido }: Estado): readonly Solido[] {
-  return [0, 1].map((i) =>
-    caja(
-      `de-paso-${String(i)}`,
-      'joven/vacio',
-      [-0.35 + i * 1.42, SUELO + 0.12, EN_FILA.to + 1.25],
-      [1.25, recogido ? 0.75 : 0.03, 1.7],
-      recogido ? 'papel' : 'carton',
-      { tono: recogido ? 0 : -0.3, impresos: recogido ? [letra('48', 0.92)] : [] },
-    ),
-  );
+  const dos = (id: string, pieza: string, z: number, alto: number): readonly Solido[] =>
+    [0, 1].map((i) =>
+      caja(
+        `${id}-${String(i)}`,
+        pieza,
+        [0.15 + i * 1.42, SUELO + 0.12, z],
+        [1.25, alto, 1.7],
+        alto > 0.5 ? 'papel' : 'carton',
+        {
+          tono: alto > 0.5 ? 0 : alto > 0.1 ? -0.12 : -0.3,
+          impresos: alto > 0.1 ? [letra('48', 0.92)] : [],
+        },
+      ),
+    );
+  return [
+    ...dos('de-antes', 'joven/lleno', EN_FILA.from + 0.75, recogido ? 0.03 : 0.22),
+    ...dos('de-paso', 'joven/vacio', EN_FILA.to + 1.25, recogido ? 0.75 : 0.03),
+  ];
 }
 
 const DONDE: Readonly<Record<Sitio, V3>> = {
   eden: [enEden(GRANDE.fila, GRANDE.columna + 1)[0], SUELO + 0.12, enEden(GRANDE.fila, 0)[1]],
-  from: [enMedio(SUPERVIVIENTES.x0, SUPERVIVIENTES.x1) - 0.6, SUELO + 0.12, EN_FILA.from - 0.4],
-  to: [enMedio(SUPERVIVIENTES.x0, SUPERVIVIENTES.x1) + 0.7, SUELO + 0.12, EN_FILA.to - 0.95],
+  from: [-0.3, SUELO + 0.12, EN_FILA.from - 1.45],
+  to: [-0.3, SUELO + 0.12, EN_FILA.to - 0.95],
   vieja: [6.2, PISO, -3.15],
 };
 
@@ -209,16 +220,22 @@ function elNuevo({ nuevo, edad, mira }: Estado): readonly Solido[] {
   ];
 }
 
+/** El nombre de `quedan` se levanta con sus trozos, que si no lo tapan. */
+const SUBE: Mas = { aparte: [0, 0.35, 0], turno: 0.3 };
+
 /** Los trozos de `quedan` y, delante de cada uno, su tarjeta. */
 function losViejos({ mira, marcada, lector }: Estado): readonly Solido[] {
   const trozos = Array.from({ length: TROZOS }, (_, i) => i);
   const xDelLector =
     lector === 'antes' ? VIEJA.x0 + 0.4 : lector === 'despues' ? VIEJA.x1 - 0.4 : xDeTrozo(ESCRITO);
   return [
-    rotulo('quedan-rotulo', 'vieja/quedan', 'quedan', [13.2, PISO, -3.55], 4.6, {
-      material: 'papel',
-      codigo: true,
-    }),
+    {
+      ...rotulo('quedan-rotulo', 'vieja/quedan', 'quedan', [13.2, PISO, -3.55], 4.6, {
+        material: 'papel',
+        codigo: true,
+      }),
+      ...SUBE,
+    },
     ...trozos.map((i) =>
       caja(
         `quedan-${String(i)}`,
@@ -229,8 +246,7 @@ function losViejos({ mira, marcada, lector }: Estado): readonly Solido[] {
         {
           tono: i % 2 === 0 ? 0 : -0.1,
           luz: i === ESCRITO && (mira === 'quedan' || mira === 'por-la-tarjeta') ? 1 : 0,
-          aparte: [0, 0.35, 0],
-          turno: 0.3,
+          ...SUBE,
         },
       ),
     ),
@@ -265,6 +281,9 @@ function losViejos({ mira, marcada, lector }: Estado): readonly Solido[] {
   ];
 }
 
+/** Cuanto más cerca, más tendida: si no, taparía el nombre de la zona vieja. */
+const ARCO: Readonly<Record<Sitio, number>> = { eden: 2.2, to: 1.6, from: 1, vieja: 0.8 };
+
 function lasReferencias({ guardado, nuevo, mira }: Estado): readonly Solido[] {
   const [x, y, z] = DONDE[nuevo];
   const viva = mira === 'quedan' || mira === 'por-la-tarjeta';
@@ -273,7 +292,7 @@ function lasReferencias({ guardado, nuevo, mira }: Estado): readonly Solido[] {
     'vieja/quedan',
     [xDeTrozo(ESCRITO), PISO + 0.7, Z_DE.quedan - 0.5],
     nuevo === 'vieja' ? [x - 0.4, y + 0.5, z + 0.95] : [x + 1.95, y + 0.95, z - 0.8],
-    { tendida: guardado, arco: nuevo === 'vieja' ? 0.8 : 2.2, radio: 0.13 },
+    { tendida: guardado, arco: ARCO[nuevo], radio: 0.13 },
     { luz: viva ? 1 : 0.2 },
   );
 }

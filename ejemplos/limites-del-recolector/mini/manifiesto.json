@@ -1,0 +1,76 @@
+{
+  "id": "limites-del-recolector/mini",
+  "titulo": "Un recolector para L",
+  "archivos": [
+    "recolector.ts",
+    "con-prisa.ts",
+    "guarda-textos.ts",
+    "ejecuta.ts",
+    "camino.l",
+    "nombres.l",
+    "contador.l",
+    "arbol.ts",
+    "codigo.ts",
+    "compilador.ts",
+    "leer.ts",
+    "maquina.ts"
+  ],
+  "pasos": [
+    {
+      "id": "camino",
+      "titulo": "Las recolecciones",
+      "orden": "node ejecuta.ts camino.l --cuenta",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "acaba en x = 21"
+        }
+      }
+    },
+    {
+      "id": "con-prisa",
+      "titulo": "Recoger antes de meter",
+      "orden": "node ejecuta.ts camino.l --con-prisa && node ejecuta.ts contador.l --con-prisa",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "acaba en x = 21"
+        }
+      }
+    },
+    {
+      "id": "estres",
+      "titulo": "Recoger en cada oportunidad",
+      "orden": "for p in camino contador; do echo \"$p, metiendo antes: $(node ejecuta.ts $p.l --estres)\"; echo \"$p, con prisa: $(node ejecuta.ts $p.l --con-prisa --estres)\"; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "se rompe en la línea 5"
+        }
+      }
+    },
+    {
+      "id": "textos",
+      "titulo": "La tabla de textos",
+      "orden": "node ejecuta.ts nombres.l --cuenta | tail -n 3",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "hola, 99"
+        }
+      }
+    },
+    {
+      "id": "textos-raiz",
+      "titulo": "Si la tabla es raíz",
+      "orden": "node ejecuta.ts nombres.l --guarda-textos --cuenta | tail -n 3",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "hola, 99"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

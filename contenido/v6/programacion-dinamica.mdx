@@ -1,0 +1,524 @@
+Buscas en el ordenador un archivo que se llama «maceta» y no hay ninguno. Antes de contestar que no, el programa mira si alguno tiene un nombre parecido, por si te has equivocado al escribir, y se encuentra con «carpeta». ¿Se parecen? Para que un programa pueda decidirlo, parecerse tiene que ser un número, y el más sencillo es contar cuántas letras hay que quitar, poner o cambiar para pasar de una palabra a la otra.
+
+La cuenta se hace por el final. Lo último que se hizo solo pudo ser una de tres cosas, quitar la última letra de la primera palabra, poner la última de la segunda o dejar una en el sitio de la otra. En cada caso lo que queda es la misma pregunta con palabras más cortas. Escrito en Python es casi lo mismo que acabas de leer:
+
+<Codigo ejemplo="programacion-dinamica/edicion" archivo="veces.py" region="tal-cual" />
+
+<Predice id="cuantos-calculos" pregunta="«maceta» tiene seis letras y «carpeta», siete. Contando las llamadas que se hace a sí misma, ¿cuántas veces se ejecuta la función?" ejemplo="programacion-dinamica/edicion" paso="veces">
+  <Opcion>56, una por cada pareja de trozos</Opcion>
+  <Opcion>Unas mil</Opcion>
+  <Opcion salida="sin memoria: de maceta a carpeta hay 3 cambios, y 29737 cálculos">Casi treinta mil</Opcion>
+  <Respuesta>
+  Casi treinta mil, para decir que son tres cambios.
+  </Respuesta>
+</Predice>
+
+Con dos palabras de dieciséis letras serían 378 mil millones de llamadas. Con dos de veinte, 390 billones, que a mil millones por segundo son cuatro días y medio. Y el buscador tiene que hacerlo con cada nombre del disco.
+
+## Preguntar lo mismo una y otra vez
+
+<Desarrolla tema="distancia-de-edicion" />
+
+El programa apunta cuántas veces se ha calculado cada cosa. La fila dice cuántas letras de «maceta» se han tomado y la columna, cuántas de «carpeta»:
+
+<Salida ejemplo="programacion-dinamica/edicion" paso="veces" />
+
+Abajo a la derecha está la pregunta del principio, que se hace una vez. De ahí hacia arriba, a cada casilla le preguntan desde varias, y cada vez se vuelve a calcular desde cero. De no tener nada a tener una ce hay una letra, y eso se ha averiguado 5336 veces.
+
+Preguntas distintas solo hay 56, siete filas por ocho columnas. La segunda mitad de la salida es la misma función con una libreta. Antes de calcular mira si ya lo tiene apuntado:
+
+<Codigo ejemplo="programacion-dinamica/edicion" archivo="veces.py" region="con-memoria" />
+
+A guardar lo que contesta una función para no volver a calcularlo se le llama <Define id="memoizacion">memoización</Define>, sin erre, de *memo*. De 29 737 cálculos ha pasado a 56, y no hemos tenido que pensar nada nuevo sobre las palabras.
+
+Ya que al final van a hacer falta las 56, se puede quitar la recursión y rellenar la tabla entera, de arriba abajo y de izquierda a derecha. Cuando le toca a una casilla, las tres que necesita ya están escritas:
+
+<Codigo ejemplo="programacion-dinamica/edicion" archivo="tabla.py" region="rellenar" />
+
+Resolver un problema así es <Define id="programacion-dinamica">programación dinámica</Define>. Se piensa en qué problemas más pequeños se apoya, se ponen en fila de manera que ninguno necesite a otro que venga detrás, y se resuelve cada uno una vez <F id="dpv-2006-ch06" en="§6.1, p. 2" />. El número que sale en la última casilla es la <Define id="distancia-de-edicion">distancia de edición</Define> entre las dos palabras.
+
+Al buscador le basta con el número. Si lo que quieres es enseñar los cambios, como hace un programa que compara dos versiones de un archivo, hay que volver por la tabla desde el final. En cada casilla se mira de cuál de las tres vecinas pudo salir:
+
+<Codigo ejemplo="programacion-dinamica/edicion" archivo="tabla.py" region="volver" />
+
+<Salida ejemplo="programacion-dinamica/edicion" paso="tabla" />
+
+{/* sin enlazar: por columnas, A a */}
+
+## Una tabla que es un mapa
+
+<Desarrolla tema="subproblemas-en-un-dag" />
+
+Dibuja una flecha desde cada casilla hasta las que la necesitan. De cada una salen tres, hacia abajo, hacia la derecha y en diagonal. Ahora pon en cada flecha lo que cuesta. Quitar y poner valen 1, y la diagonal vale 1 si las letras son distintas y 0 si son la misma. La distancia de edición es el camino más corto desde la esquina de arriba hasta la de abajo <F id="dpv-2006-ch06" en="«The underlying dag», p. 9" />.
+
+<Lamina id="lam-dag-de-subproblemas" recorrido="el-mas-corto" />
+
+Ninguna flecha vuelve hacia atrás, y no podría. Si una casilla necesitara a otra y esa otra, dando un rodeo, a la primera, no habría manera de calcular ninguna de las dos. Un <T id="grafo">grafo</T> con flechas y sin vueltas se llama DAG, por *directed acyclic graph*, y siempre se puede poner en fila de manera que todas las flechas vayan en el mismo sentido. En <C id="grafos" /> vimos que esa fila se llama <T id="orden-topologico">orden topológico</T>. Rellenar por filas es uno. Por columnas también vale, y más adelante habrá uno que le gusta mucho más al procesador.
+
+Para saber lo que va a costar un programa de estos se cuentan las flechas, porque cada una se mira una vez <F id="dpv-2006-ch06" en="«On time and memory», p. 22" />. Con dos textos de $m$ y $n$ letras hay unas $3mn$.
+
+La función que ordena por mezcla también se llama a sí misma y no repite nada. Allí cada mitad es distinta de la otra, y nadie vuelve a pedir la que ya está ordenada. El dibujo de sus llamadas es un árbol. Además cada problema mide la mitad que el anterior, y en veinte pasos se ha acabado con un millón de números. Aquí cada problema es solo una letra más corto que el siguiente, y por eso el árbol de llamadas crece tanto <F id="dpv-2006-ch06" en="«Recursion? No, thanks», p. 5" />. Apuntar respuestas ayuda cuando los caminos se vuelven a juntar.
+
+## La receta
+
+<Desarrolla tema="receta-srtbot" />
+
+Con un problema conocido la tabla parece evidente. Con uno nuevo cuesta saber por dónde empezar. En el curso 6.006 del MIT enseñan a buscar seis cosas, siempre las mismas, el subproblema, la relación, el orden, los casos base, la pregunta original y el tiempo. Las llaman SRTBOT por sus iniciales en inglés <F id="mit-6006-2020-lec15" en="p. 4" />. Vamos a buscarlas en algo que hace cualquier programa que enseña texto, partir un párrafo en renglones.
+
+Lo más directo es ir metiendo palabras hasta que no quepa la siguiente. Vamos a medir lo feo que queda. Por cada renglón se toman los huecos que sobran al final y se elevan al cuadrado, para que uno de seis huecos moleste mucho más que seis de uno. El último no cuenta.
+
+<Predice id="llenar-cada-renglon" pregunta="Metiendo en cada renglón todas las palabras que caben, ¿se consigue siempre el párrafo con menos puntos de hueco?">
+  <Opcion>Sí, porque ningún renglón puede llevar más</Opcion>
+  <Opcion>Sí, si no hay palabras muy largas</Opcion>
+  <Opcion correcta>No</Opcion>
+  <Respuesta>
+  No. Llenar mucho un renglón puede dejar una palabra larga para el siguiente, que se queda cojo.
+
+  <Salida ejemplo="programacion-dinamica/renglones" paso="partir" />
+
+  </Respuesta>
+</Predice>
+
+En el primer párrafo «volvieron» no cabía detrás de «otros», y quedan ocho huecos. En el segundo se ha dejado sitio al principio para que no pase. Vamos con las seis, en forma de preguntas:
+
+1. ¿Qué trozo del problema tiene sentido por sí solo? «Lo que cuesta partir bien desde la palabra $i$ hasta el final.»
+2. ¿Qué tendría que saber para que lo demás fuera un problema más corto? Dónde acaba el primer renglón. Como no lo sé, pruebo todos los sitios que caben. Si acaba antes de la palabra $j$, cuesta los huecos de ese renglón más lo que cueste partir bien desde $j$.
+3. ¿En qué orden? Desde $i$ solo se pregunta por palabras de más adelante, así que no hay vueltas.
+4. ¿Qué se contesta sin pensar? Si lo que queda cabe en un renglón, no cuesta nada.
+5. ¿Cuál era la pregunta de verdad? Partir bien desde la primera palabra.
+6. ¿Cuánto cuesta? Hay una pregunta por palabra, y en cada una se prueban las pocas que caben en un renglón.
+
+El programa es esa lista, escrita de otra manera:
+
+<Codigo ejemplo="programacion-dinamica/renglones" archivo="partir.py" region="receta" />
+
+`@cache` es la libreta. Python apunta lo que devuelve la función y no la vuelve a ejecutar con el mismo argumento.
+
+La que cuesta es la segunda pregunta. Las relaciones de este capítulo salen todas del mismo sitio, imaginar que alguien te chiva una sola cosa de la solución, la última letra o el primer renglón, y ver qué queda por resolver. Como no te la ha chivado nadie, se prueban todas las posibilidades. Es fuerza bruta, pero sobre una decisión cada vez.
+
+## Un nombre para no dar explicaciones
+
+<Desarrolla tema="por-que-se-llama-asi" />
+
+El nombre no ayuda. Lo puso Richard Bellman en los años cincuenta, cuando casi nadie escribía programas de ordenador, y *programming* quería decir planificar <F id="dpv-2006-ch06" en="«Programming?», p. 6" />. Es la misma palabra que en la programación de un teatro. Lo que él quería planificar eran procesos con varias etapas, en los que lo que decides hoy cambia lo que podrás hacer mañana, y a eso se refiere lo de dinámica. En una tabla puedes ver cada etapa como una columna y cada decisión como una flecha.
+
+En las notas del MIT dan otra razón, medio en broma. Necesitaba dinero del gobierno y un nombre que sonara bien y no dejara ver que se dedicaba a las matemáticas <F id="mit-6006-2020-lec15" en="p. 4" />.
+
+La programación lineal, que está en <C id="caminos-y-flujos" />, se llama así por lo mismo, y tampoco tiene que ver con escribir código.
+
+## Mover las menos canciones posibles
+
+<Desarrolla tema="subsecuencia-creciente" />
+
+Tienes ocho canciones en una lista y las quieres en otro orden. Cada vez puedes coger una y soltarla en cualquier sitio. Numéralas según el orden que quieres. Ahora están así, 4 1 8 5 2 6 3 7. ¿Cuántas hay que mover?
+
+En lugar de pensar en las que se mueven, piensa en las que se quedan quietas. Dos canciones quietas no cambian de orden entre ellas, así que ya tienen que estar bien colocadas, y si las quietas van todas de menos a más, las otras se pueden ir metiendo en su hueco. Entonces hay que encontrar el mayor grupo de números que ya esté en orden sin tocar nada, aunque no estén seguidos. Es la subsecuencia creciente más larga.
+
+El primer intento suele ser preguntarse cuál es la más larga de las primeras $j$ canciones. No funciona, porque al llegar la siguiente hay que saber en qué número acababa para ver si se puede enganchar detrás. A veces la pregunta tiene que ser más concreta de lo que uno quería para que la relación salga. Aquí se pregunta por la más larga que **acaba en** la canción $j$, y entonces basta con mirar las anteriores que sean menores, quedarse con la más larga y sumar uno:
+
+<Codigo ejemplo="programacion-dinamica/creciente" archivo="lista.py" region="cadena" />
+
+<Salida ejemplo="programacion-dinamica/creciente" paso="lista" />
+
+La respuesta no está en la última casilla. Está en la mayor de todas, porque la cadena puede acabar en cualquier sitio. Se quedan quietas cuatro y se mueven cuatro. Para fiarnos de lo de las quietas hemos cogido los 5040 órdenes de siete canciones y hemos buscado, probando arrastres uno a uno, cuántos hacen falta para arreglar cada uno. Coincide en todos.
+
+`viene_de` guarda de dónde salió cada casilla, y para sacar la cadena se tira de él hacia atrás. En la tabla de las palabras no hizo falta, porque se podía volver a mirar las tres vecinas. Aquí volver a mirar costaría recorrer otra vez todas las anteriores.
+
+Se mira cada pareja una vez, y son $n^2/2$. En el dibujo, cada número es un punto con una flecha hacia todos los mayores que vienen después, y lo que se busca es el camino **más largo** <F id="dpv-2006-ch06" en="§6.2, p. 3" />. En un grafo cualquiera no se conoce ninguna manera rápida de hacerlo <F id="dpv-2006-ch08" en="§8.2, p. 11" />. En uno sin vueltas cuesta lo mismo que el más corto.
+
+## Lo que cabe en la mochila
+
+<Desarrolla tema="mochila" />
+
+Tienes una mochila en la que caben 10 kilos y cuatro cosas para meter. Una pesa 6 kilos y vale 30 euros, otra pesa 3 y vale 14, la tercera pesa 4 y vale 16, y la última, 2 y 9 <F id="dpv-2006-ch06" en="§6.4, p. 13" />. Quieres llevar lo que más valga.
+
+Si de cada cosa hay las que quieras, basta con una fila de casillas, una por cada peso. Lo mejor con $w$ kilos es elegir una cosa, sumar lo que vale y mirar lo mejor que se podía hacer con lo que queda. Salen 48 euros, con la de 6 y dos de 2.
+
+Si solo hay una de cada, eso ya no vale. En la casilla de los 4 kilos pone 18, y no dice si para conseguirlos se ha gastado la cosa que ahora quieres meter. La pregunta tiene que llevar dentro también eso. «Lo mejor con $w$ kilos, eligiendo solo entre las $j$ primeras.» La cosa $j$ va o no va, y en los dos casos lo que queda es una pregunta sobre las $j - 1$ anteriores <F id="dpv-2006-ch06" en="§6.4, p. 14" />.
+
+Eso es una tabla con una fila por cosa. Como cada fila solo mira la de antes, se puede guardar una y escribir encima, con un cuidado:
+
+<Diseccion id="dis-mochila-en-una-fila" />
+
+Los dos problemas se distinguen en el sentido en que se recorre la fila. Si alguna vez programas uno y te salen cosas repetidas, mira ahí.
+
+Ahora vamos a pesar mejor. En lugar de 6 kilos ponemos 6000 gramos, y en lugar de 10, 10 000. Las cosas son las mismas y la respuesta también.
+
+<Predice id="en-gramos" pregunta="Con los pesos en kilos se han rellenado 29 casillas. ¿Cuántas se rellenan con los pesos en gramos?" ejemplo="programacion-dinamica/mochila" paso="mochila">
+  <Opcion>Las mismas, porque hay las mismas cosas</Opcion>
+  <Opcion>Unas 90, tres cifras más por cosa</Opcion>
+  <Opcion salida="gramos       46 €     25 004 casillas">Unas 25 000</Opcion>
+  <Respuesta>
+  Casi mil veces más, y en miligramos, casi un millón de veces más.
+
+  <Salida ejemplo="programacion-dinamica/mochila" paso="mochila" />
+
+  </Respuesta>
+</Predice>
+
+El tiempo es $n \cdot W$, las cosas por el peso que cabe, y parece una cuenta corriente. Lo que pasa es que $W$ no es una cantidad de datos, es un número que viene escrito en los datos. Para escribir los pesos en gramos han hecho falta tres cifras más por cosa, y se ha multiplicado el tiempo por mil. A un algoritmo así se le llama <Define id="pseudopolinomico">pseudopolinómico</Define>. Va bien mientras los números sean pequeños, y con números de sesenta y cuatro bits tardaría siglos. Para la mochila no se conoce ningún método que vaya bien también con números grandes y muchas cosas, porque es uno de los problemas difíciles que vienen al final <F id="dpv-2006-ch08" en="p. 11" />.
+
+La salida tiene otra fila, la de la libreta. Al preguntar solo por lo que hace falta, en gramos salen diez preguntas, las mismas que en kilos. Nadie pregunta por 5417 gramos si todo pesa kilos justos, y la tabla lo calculó igualmente <F id="dpv-2006-ch06" en="«Memoization», p. 15" />.
+
+## En qué orden multiplicar
+
+<Desarrolla tema="cadenas-de-matrices" />
+
+Hay que multiplicar cuatro matrices, A · B · C · D. Se pueden agrupar como se quiera, porque (A · B) · C da lo mismo que A · (B · C). Lo que cambia es el trabajo. Multiplicar una de $m \times n$ por otra de $n \times p$ son $m \cdot n \cdot p$ multiplicaciones.
+
+Aquí A es de 50 × 20, B de 20 × 1, C de 1 × 10 y D de 10 × 100 <F id="dpv-2006-ch06" en="§6.5, p. 16" />. Se nos ocurre empezar por la multiplicación más barata de las tres, que es B · C, y seguir igual.
+
+<Predice id="la-mas-barata" pregunta="Haciendo en cada paso la multiplicación más barata de las que quedan salen 60 200. ¿Cuántas hacen falta con el mejor orden?" ejemplo="programacion-dinamica/matrices" paso="orden">
+  <Opcion>Esas mismas</Opcion>
+  <Opcion>Unas 40 000</Opcion>
+  <Opcion salida="el de la tabla          ((AB)(CD))       7 000">Unas 7000</Opcion>
+  <Respuesta>
+  Unas 7000, casi nueve veces menos. B y C se juntan en ese 1 que tienen en medio, y al multiplicarlas primero el 1 desaparece y queda una matriz de 20 × 10.
+
+  <Salida ejemplo="programacion-dinamica/matrices" paso="orden" />
+
+  </Respuesta>
+</Predice>
+
+Las primeras veces, los trozos de los que hablábamos eran el principio de una palabra o el final de un texto. Aquí son trozos de en medio. La última multiplicación junta dos matrices, la que sale de A hasta alguna y la que sale de la siguiente hasta D, y cada una es otra fila de matrices más corta. Así que la pregunta es «lo menos que cuesta multiplicar de la $i$ a la $j$», y lo que nadie te ha chivado es por dónde se corta.
+
+<Codigo ejemplo="programacion-dinamica/matrices" archivo="orden.py" region="tabla" />
+
+El orden también es otro. Para el trozo de A a D hacen falta el de A a C y el de B a D, así que no vale ir por filas. Se rellenan primero los trozos de dos, después los de tres, y así, que en la tabla son diagonales. Hay unos $n^2/2$ trozos y en cada uno se prueban hasta $n$ cortes, $n^3$ en total <F id="dpv-2006-ch06" en="§6.5, p. 17" />.
+
+Con cuatro matrices hay cinco maneras de agruparlas, y se podían haber probado todas. Con veinte hay casi mil ochocientos millones.
+
+## De cada pueblo a todos los demás
+
+<Desarrolla tema="floyd-warshall" />
+
+Un mapa tiene 300 pueblos y quieres una tabla con la distancia de cada uno a cada uno. Podrías ejecutar 300 veces alguno de los programas de <C id="caminos-y-flujos" />. Hay otro mucho más corto, el de Floyd y Warshall, que son tres bucles.
+
+La dificultad está en encontrar la pregunta pequeña. No puede ser «de $i$ a $j$ en un mapa con menos pueblos», porque los que quitas pueden ser justo el atajo. La idea es dejar todos los pueblos y limitar por cuáles se puede **pasar**. Al principio por ninguno, y la distancia de $i$ a $j$ es la carretera directa, si la hay. Después se permite pasar por el 1. Después por el 1 y el 2. Cada vez que se abre un pueblo $k$ se mira, para cada pareja, si ahora conviene ir de $i$ a $k$ y de $k$ a $j$ <F id="dpv-2006-ch06" en="«All-pairs shortest paths», p. 19" />.
+
+<Codigo ejemplo="programacion-dinamica/todos-los-pares" archivo="pares.c" region="orden-bueno" />
+
+Parece que en `d` faltan índices, porque no se guarda en qué ronda va cada distancia. No hace falta. En la ronda $k$ se leen las distancias hasta $k$ y desde $k$, y esas no cambian en esa ronda, porque nadie llega antes a $k$ pasando por $k$.
+
+Los bucles por $i$ y por $j$ se pueden cambiar de sitio. ¿Y el de $k$?
+
+<Codigo ejemplo="programacion-dinamica/todos-los-pares" archivo="pares.c" region="k-dentro" />
+
+<Predice id="k-dentro" pregunta="Este programa hace las mismas comprobaciones en otro orden, con el bucle de k dentro. ¿Cuántas de las 90 000 distancias salen mal?" ejemplo="programacion-dinamica/todos-los-pares" paso="pares">
+  <Opcion>Ninguna, porque se mira lo mismo</Opcion>
+  <Opcion>Unas pocas, las de los pueblos más lejanos</Opcion>
+  <Opcion salida="con k dentro, 1 vez:       39754 mal">Casi la mitad</Opcion>
+  <Respuesta>
+  Casi la mitad, y todas más largas de lo que son.
+
+  <Salida ejemplo="programacion-dinamica/todos-los-pares" paso="pares" />
+
+  </Respuesta>
+</Predice>
+
+Con $k$ dentro, la distancia de $i$ a $j$ se decide de una vez, mirando todos los pueblos intermedios, y no se vuelve a tocar. Para que saliera bien, las distancias hasta esos pueblos tendrían que ser ya las definitivas, y casi ninguna lo es todavía. El programa no falla ni avisa, y los números que da son creíbles. Es de los errores más difíciles de encontrar que hay en un programa tan corto, y por eso compensa comparar con otro método, aunque sea lento. Aquí hemos usado <T id="bellman-ford">Bellman-Ford</T> desde cada pueblo, que repasa las carreteras hasta que ninguna distancia baja.
+
+Hay una cosa curiosa en las dos últimas líneas. Si el programa equivocado se repite, se va arreglando, y en este mapa a la tercera no queda ninguna mal. Cada vuelta aprovecha lo que dejó la anterior.
+
+## Apuntar conjuntos enteros
+
+<Desarrolla tema="viajante-en-tiempo-exponencial" />
+
+Un repartidor sale de su ciudad, tiene que pasar una vez por otras once y volver. ¿Cuál es el viaje más corto? Es el problema del viajante. Con once ciudades detrás de la suya hay 11 · 10 · 9 · … · 1 órdenes, casi cuarenta millones, y con diecinueve, más de cien mil billones.
+
+Piensa en dos viajes a medias. Uno ha pasado por Ávila, Burgos y Cuenca, y el otro por Burgos, Ávila y Cuenca. Los dos han visitado lo mismo y están en el mismo sitio, así que lo que les queda por hacer es igual, y del más largo de los dos no hace falta volver a acordarse. Lo que importa del pasado cabe en dos cosas, **qué ciudades** se han visitado y **en cuál** se está. No importa en qué orden.
+
+Esa es la pregunta pequeña. «El camino más corto que pasa por las ciudades de $S$ y acaba en la $j$» <F id="dpv-2006-ch06" en="«The traveling salesman problem», p. 21" />. Un conjunto de ciudades se escribe en un entero, con un bit por ciudad, y quitar o poner una es cambiar un bit:
+
+<Codigo ejemplo="programacion-dinamica/viajante" archivo="exacto.c" region="probando" />
+
+<Codigo ejemplo="programacion-dinamica/viajante" archivo="conjuntos.h" region="conjuntos" />
+
+Añadir una ciudad pone un bit a uno y el número crece, así que recorrer los conjuntos de menor a mayor ya es un buen orden.
+
+<Salida ejemplo="programacion-dinamica/viajante" paso="exacto" />
+
+Con doce ciudades son 56 331 pasos en lugar de 108 millones. Con veinte, 45 millones, y probándolo todo no lo hemos intentado. Aun así sigue siendo exponencial. Hay $2^n$ conjuntos, y cada ciudad de más dobla el trabajo.
+
+<Ecuacion id="ec-viaje-por-conjuntos" />
+
+Sube hasta 30 ciudades, y después a 40. Y antes de quedarte sin tiempo te quedas sin memoria. La tabla del programa ocupa 4 bytes por conjunto y ciudad, que con 20 son 80 MiB y con 30, 120 GiB.
+
+## Una fiesta sin jefes
+
+<Desarrolla tema="dinamica-en-arboles" />
+
+En una empresa de doce personas quieren hacer una fiesta en la que nadie coincida con su jefe directo, y que vaya la mayor cantidad de gente. Quien manda en quién es un árbol, y en un árbol lo que cuelga de cada persona es otra empresa más pequeña.
+
+Para juntar las respuestas de los de abajo hay que saber si cada uno de ellos va o no va. Así que se piden dos números por persona, la mejor fiesta de su equipo si va y la mejor si no va. Si va, ninguno de los que dependen de él puede ir. Si no va, cada uno que haga lo que más convenga:
+
+<Codigo ejemplo="programacion-dinamica/fiesta" archivo="fiesta.py" region="dos-numeros" />
+
+<Salida ejemplo="programacion-dinamica/fiesta" paso="fiesta" />
+
+No hay tabla ni libreta. Cada persona tiene un solo jefe, así que por cada una se pregunta una vez, y el orden lo pone la recursión, que baja hasta el final y suma al volver. Con cien mil empleados son cien mil pasos, si se guardan solo los dos números. Este programa arrastra además las listas de invitados, para poder decir quién va, y copiarlas en cada piso cuesta más.
+
+Quita la condición de que sea un árbol. Si en lugar de jefes hay personas que no se soportan, cualquiera con cualquiera, el problema se escribe casi igual y se vuelve de los difíciles <F id="dpv-2006-ch06" en="§6.7, p. 21" />. Lo que lo hacía fácil era poder partir la empresa en equipos que no se tocan.
+
+## Recordar o rellenar
+
+<Desarrolla tema="memoizar-o-tabular" />
+
+La libreta y la tabla calculan lo mismo y crecen igual. En un curso de algoritmos ahí se acaba la comparación. Vamos a cronometrarlas con dos textos de 2000 letras, que son cuatro millones de casillas. La primera función es la recursiva con una tabla hash, la segunda rellena por filas y solo guarda dos.
+
+<Codigo ejemplo="programacion-dinamica/silicio" archivo="edicion.cpp" region="con-hash" />
+
+<Codigo ejemplo="programacion-dinamica/silicio" archivo="edicion.cpp" region="dos-filas" />
+
+<Predice id="libreta-o-filas" pregunta="Las dos hacen cuatro millones de cálculos iguales. ¿Cuánto más tarda la de la tabla hash?">
+  <Opcion>Lo mismo, porque calculan lo mismo</Opcion>
+  <Opcion>Dos o tres veces más</Opcion>
+  <Opcion correcta>Más de diez veces más</Opcion>
+  <Respuesta>
+  Unas veinte veces más con el programa compilado de la manera corriente, y de cuarenta para arriba con el que usa vectores. Compara la primera y la tercera línea de cada bloque.
+
+  <Salida ejemplo="programacion-dinamica/silicio" paso="edicion" />
+
+  </Respuesta>
+</Predice>
+
+Una casilla son tres sumas, una comparación de letras y dos mínimos, que es lo que se ve en la fila de abajo. Todo lo demás es la libreta. Cada pregunta calcula un hash y busca en una <C id="tablas-hash">tabla</C> que al final tiene cuatro millones de apuntes, cada uno en un trozo de memoria que se pidió aparte, y casi ninguno está en la caché cuando se le busca. Las dos filas son 16 KB y caben en la caché más pequeña.
+
+Esa primera línea baila mucho de una vez a otra. Al repetirlo hemos visto de 180 a 360 ciclos, con cualquiera de las dos maneras de compilar, porque casi todo es esperar a la memoria y eso depende de quién más la esté usando. Las otras tres apenas se mueven.
+
+La segunda línea sirve para separar las dos cosas. Es la misma recursión, apuntando en un array corriente en lugar de en una tabla hash. Se va la mayor parte del tiempo, y lo que queda de diferencia es lo que cuesta llamar a una función tres veces por casilla y que la siguiente que se necesita esté lejos de la anterior. Hay otro problema que no sale en el tiempo. La recursión baja 4000 niveles antes de volver, y con textos mucho más largos se acabaría la <T id="pila">pila</T>.
+
+Guardar dos filas tiene un precio. Dan el número y no los cambios, porque para volver por el camino hace falta la tabla entera.
+
+¿Cuándo conviene la libreta, entonces? Cuando casi nada de la tabla hace falta, como con la mochila en gramos. Cuando no se ve fácilmente en qué orden rellenar. O cuando son pocas casillas y lo que quieres es acabar de escribirlo hoy, que es lo más frecuente. Se escribe la relación, se le pone `@cache` y se comprueba que está bien. Si luego resulta lenta, ya hay con qué comparar la otra.
+
+## El orden que prefiere el procesador
+
+<Desarrolla tema="orden-de-recorrido-y-vectores" />
+
+En la salida de antes, el segundo bloque es el mismo programa compilado para que use instrucciones que trabajan con ocho enteros a la vez, las de <C id="simd" />. Rellenar por filas mejora, pero sigue yendo casilla a casilla. El compilador no puede hacer ocho de golpe porque cada casilla necesita la de su izquierda, que se acaba de calcular. Con ocho a la vez, siete no tendrían todavía su dato.
+
+Lo que obliga a ir de una en una son las flechas y no las filas. Mira otra vez el dibujo. Las casillas que están en la misma diagonal, de abajo a la izquierda a arriba a la derecha, no tienen ninguna flecha entre ellas. Todas necesitan casillas de las dos diagonales anteriores y ninguna de la suya. Se pueden calcular a la vez, o en el orden que se quiera.
+
+<Instrumento id="ins-tabla-dinamica" escena="por-diagonales" />
+
+Escrito así el bucle de dentro ya no depende de sí mismo:
+
+<Codigo ejemplo="programacion-dinamica/silicio" archivo="edicion.cpp" region="diagonales" />
+
+La segunda palabra se guarda del revés, para que las letras que se comparan en una diagonal estén seguidas en la memoria en los dos textos. El `ivdep` es una promesa nuestra de que los tres arrays no se pisan, porque el compilador no puede saberlo.
+
+<Epi c="observacion">Por diagonales, cada casilla cuesta alrededor de un ciclo, unas seis veces menos que por filas en el mismo procesador.</Epi> Entre la primera línea de ese bloque y la última hay cientos de veces, y las cuatro calculan las mismas casillas con las mismas cuentas.
+
+Floyd-Warshall no necesita nada de esto, porque ya viene con las flechas bien puestas. En la ronda $k$, cada casilla de la fila $i$ mira la suya de antes y una de la fila $k$, y ninguna mira a su vecina. Aquí está el bucle de dentro, compilado de dos maneras:
+
+<RayosX id="rx-bucle-de-floyd" />
+
+<Salida ejemplo="programacion-dinamica/silicio" paso="floyd" />
+
+Los tiempos son ciclos por cada pareja y cada ronda. La suma de las distancias está para comprobar que las dos versiones encuentran lo mismo. Con 1024 pueblos la tabla ocupa 4 MB, que ya no caben en la caché de segundo nivel de este núcleo, y como cada ronda la recorre entera hay que volver a traerla mil veces. Es el problema de <C id="bloques-y-teselas" />, y también aquí se arregla trabajando a trozos.
+
+Con `float` también valdría. Sumar varios números en otro orden cambia la última cifra, como se ve en <C id="error-numerico" />, pero aquí ninguna suma cambia de orden. Cada casilla hace la misma cuenta con los mismos tres datos, y lo único distinto es cuándo le toca. Las dos tablas salen iguales hasta el último bit.
+
+## Cuando no se conoce ninguna tabla
+
+<Desarrolla tema="problemas-np-completos" />
+
+Por el camino se nos han ido quedando problemas que no salían, y siempre al lado de otro casi igual que sí:
+
+<Comparativa titulo="Dos problemas que se parecen">
+
+| Se sabe hacer deprisa | No se sabe |
+| --- | --- |
+| El camino más corto entre dos puntos | El más largo |
+| Pasar una vez por cada calle | Pasar una vez por cada esquina |
+| La fiesta más grande si solo molestan los jefes | La más grande si puede molestar cualquiera |
+| Emparejar dos grupos | Hacer tríos con tres grupos |
+| La mochila, con pesos pequeños | La mochila, con pesos de muchas cifras |
+
+</Comparativa>
+
+La tabla es una parte de la que ponen Dasgupta, Papadimitriou y Vazirani <F id="dpv-2006-ch08" en="p. 11" />. Los de la izquierda son fáciles cada uno por un motivo. Los de la derecha tienen algo en común, y es que son el mismo problema.
+
+En <C id="coste-y-complejidad" /> vimos que son de los que se comprueban deprisa. Si te dan un viaje de menos de 300 kilómetros, sumar y ver si es verdad no cuesta nada. A todos los problemas que se pueden comprobar así se les llama <T id="clase-np">NP</T>. Lo que falta por ver es cómo se convierte uno en otro.
+
+Estás haciendo un bocadillo para cuatro personas y cada una pone una condición. Una quiere queso, tomate o atún. Otra no quiere queso y tomate juntos, o sea, que falte uno de los dos. Otra no quiere atún, salvo que haya queso. La última, que haya tomate o que no haya atún. Es un problema de síes y noes, y en inglés se llama SAT.
+
+Ahora haz un dibujo. Por cada condición pon tantos puntos como maneras hay de cumplirla. Une con una raya los de la misma condición, y une también cada «con queso» con cada «sin queso», y lo mismo con lo demás. Busca cuatro puntos que no tengan ninguna raya entre ellos. Como los de una condición están todos unidos, habrá uno de cada una, y como los contrarios también lo están, no se contradicen. Esos cuatro puntos son el bocadillo <F id="dpv-2006-ch08" en="«3SAT → Independent set», pp. 17-19" />.
+
+<Codigo ejemplo="programacion-dinamica/reduccion" archivo="reduccion.py" region="dibuja" />
+
+<Codigo ejemplo="programacion-dinamica/reduccion" archivo="reduccion.py" region="resuelve" />
+
+<Salida ejemplo="programacion-dinamica/reduccion" paso="reduccion" />
+
+`sin_rayas` se escribió para buscar gente que no se lleve mal, la fiesta de antes, y de bocadillos no sabe nada. Con una traducción de ida y otra de vuelta ha resuelto un problema que no se parece en nada. Si las dos traducciones cuestan tiempo polinómico, se llama <Define id="reduccion-polinomica">reducción polinómica</Define> <F id="dpv-2006-ch08" en="«Reductions, again», p. 13" />.
+
+Se puede leer en los dos sentidos. Quien tenga un programa rápido para la fiesta tiene uno rápido para el bocadillo. Y si el bocadillo no tiene ningún programa rápido, la fiesta tampoco. La dificultad va en el sentido de la traducción, y es fácil equivocarse. Traducir tu problema a uno difícil solo demuestra que has elegido un mal camino. Para demostrar que el tuyo es difícil hay que traducir **a él** uno que ya se sepa que lo es.
+
+El bocadillo es especial, porque a él se puede traducir cualquier problema de los que se comprueban deprisa. El motivo es que el propio programa que comprueba la solución, con todos sus pasos, se puede escribir como una lista de condiciones de síes y noes <F id="dpv-2006-ch08" en="«Any problem in NP → SAT», p. 28" />. Un problema con esa propiedad se llama <Define id="np-completo">NP-completo</Define>. Como de SAT se llega a la fiesta y de ahí a los demás, todos los de la derecha lo son.
+
+Nadie ha demostrado que no haya un método rápido para ellos. Lo que se sabe es que si lo hubiera para uno lo habría para todos, y llevan muchos años buscándolo personas que empezaron por problemas muy distintos.
+
+## Qué hacer mientras tanto
+
+<Desarrolla tema="convivir-con-np" />
+
+Que tu problema sea NP-completo quiere decir que puedes dejar de buscar un método que sea rápido siempre, exacto siempre y que valga para cualquier entrada. Hay que renunciar a una de las tres cosas.
+
+Lo primero es mirar si tus datos son de verdad cualquiera. Las empresas son árboles, y los pesos de una mochila suelen tener pocas cifras.
+
+Si hace falta la solución exacta, se prueba todo, pero dejándolo en cuanto se ve que no lleva a nada. Con el bocadillo, si ya se ha puesto queso y tomate no hay que pensar en el atún, porque la segunda condición no se va a cumplir. A eso se le llama **vuelta atrás**. Con el repartidor no hay condiciones que fallen, y lo que se hace es comparar. Se lleva el mejor viaje encontrado hasta el momento, y para cada camino a medias se calcula algo que seguro que es menos de lo que falta. Si ni con eso mejora al que ya se tiene, se abandona. Es **ramificación y poda** <F id="dpv-2006-ch09" en="§9.1, pp. 2-6" />.
+
+Para que sirva, la cuenta de lo que falta tiene que ser barata y no pasarse. La nuestra es lo que mide el árbol más corto que une las ciudades que quedan, más ir hasta la más cercana y volver desde la más cercana a casa. El viaje que falta es una manera de unirlas, así que no puede medir menos:
+
+<Codigo ejemplo="programacion-dinamica/viajante" archivo="atajos.c" region="poda" />
+
+Si te puedes conformar con algo peor, conviene saber cuánto peor. Hay que poner cámaras en los cruces de un barrio para que se vean todas las calles, con las menos posibles. Coge una calle que no se vea y pon una cámara en cada punta. Repite hasta que no quede ninguna. Parece un derroche, y tiene una garantía. Las calles que has ido cogiendo no comparten ningún cruce, así que cualquier solución necesita por lo menos una cámara en cada una. Tú has puesto dos. Como mucho gastas el doble, en cualquier barrio del mundo <F id="dpv-2006-ch09" en="§9.2.1, pp. 8-10" />.
+
+<Codigo ejemplo="programacion-dinamica/reduccion" archivo="camaras.py" region="parejas" />
+
+<Salida ejemplo="programacion-dinamica/reduccion" paso="camaras" />
+
+Un método rápido con una garantía así es un <Define id="algoritmo-de-aproximacion">algoritmo de aproximación</Define>. Lo curioso es que se sabe que no pasas del doble sin saber cuál es la mejor solución, porque se compara con algo que seguro que es menor. En el viaje se puede hacer lo mismo con el árbol más corto. Recorriéndolo entero se pasa dos veces por cada rama, y saltándose las ciudades repetidas sale un viaje que no llega al doble del mejor <F id="dpv-2006-ch09" en="§9.2.3, p. 12" />. Vale si ir directo es más corto que dar un rodeo, que en un mapa es lo normal. Con precios de avión no siempre es así, y sin esa condición no hay garantía posible, salvo que todos estos problemas resulten ser fáciles <F id="dpv-2006-ch09" en="«General TSP», p. 13" />.
+
+Lo último es renunciar también a la garantía. Coge un viaje cualquiera, mira si dándole la vuelta a un trozo queda más corto y, si es así, dásela. Cuando ningún trozo mejore nada, para. En el mapa lo que se ve es que se van deshaciendo los cruces. Es **búsqueda local** <F id="dpv-2006-ch09" en="§9.3, pp. 15-16" />, y se puede quedar en un viaje que solo mejoraría cambiando varias cosas a la vez.
+
+<Salida ejemplo="programacion-dinamica/viajante" paso="atajos" />
+
+La primera tabla cuenta lo que se ahorra podando. De media se dan muchos menos pasos que con la tabla de conjuntos, aunque cada uno cuesta más, porque hay que calcular un árbol. Fíjate en la última columna. Hay mapas de 16 ciudades en los que se podó tan poco que se dieron treinta veces más pasos que en uno normal, y mirando el mapa no se nota cuáles son. En la segunda tabla, el método que promete el doble se ha quedado siempre en la mitad más, y el que no promete nada ha sido el mejor de los tres. Así suele pasar, y por eso los dos se usan juntos. El de la garantía da un viaje para empezar y el otro lo va arreglando.
+
+## Ejercicios
+
+<Ejercicio id="cadena-a-mano" titulo="Dibuja las flechas" tipo="lapiz">
+
+Escribe en fila los números 5, 2, 8, 6, 3, 6, 9, 7 y dibuja una flecha de cada uno a todos los que son mayores y van después. ¿Cuántas salen? Escribe encima de cada número cuántos hay en el camino más largo que acaba en él, y di qué números forman el más largo de todos.
+
+<Pista>
+
+Ve de izquierda a derecha. Encima de cada número va uno más que el mayor de los que ya has escrito encima de los que le mandan una flecha. Si no le llega ninguna, un 1.
+
+</Pista>
+
+<Solucion>
+
+Salen 19 flechas. Del 5 salen cinco, del 2 seis, del 8 una, del primer 6 dos, del 3 tres y del segundo 6 dos. Entre los dos seis no hay ninguna, porque tienen que ser estrictamente mayores.
+
+Encima quedan 1, 1, 2, 2, 2, 3, 4 y 4. El más largo tiene cuatro, y hay dos, 2 3 6 9 y 2 3 6 7. El programa daría el primero, porque el 9 aparece antes que el 7.
+
+El error más corriente es empezar siempre por el primer número. Con el 5 dentro no se puede pasar de tres.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="monedas" titulo="Devolver el cambio con la receta" tipo="lapiz">
+
+En un país hay monedas de 1, 4 y 5. Hay que devolver 8 con las menos monedas posibles. Contesta a las seis preguntas de la receta, rellena la tabla a mano y compara con lo que haría un cajero que da siempre la moneda más grande que cabe.
+
+<Pista>
+
+Lo que nadie te ha chivado es cuál es la última moneda que se pone.
+
+</Pista>
+
+<Solucion>
+
+1. Subproblema, $m(v)$, las menos monedas que suman $v$.
+2. Relación. La última moneda es de 1, de 4 o de 5, y lo demás es una cantidad menor. Se prueban las tres, y $m(v)$ es uno más que el menor de $m(v-1)$, $m(v-4)$ y $m(v-5)$, sin contar las que se pasan.
+3. Orden, de menos a más.
+4. $m(0) = 0$.
+5. Se quiere $m(8)$.
+6. Una casilla por cada cantidad y una prueba por cada moneda, así que $V$ por el número de monedas. Es pseudopolinómico, como la mochila.
+
+| Cantidad | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Monedas | 0 | 1 | 2 | 3 | 1 | 1 | 2 | 3 | 2 |
+
+Son dos de 4. El cajero daría una de 5 y tres de 1, cuatro monedas. Con las monedas de euro acierta, y por eso nadie se lo piensa al pagar, pero es una suerte de las cantidades que se eligieron.
+
+Un error frecuente es poner en la segunda pregunta «cuántas monedas de 5 uso». También funciona, pero hay que guardar además qué monedas quedan por usar, y la tabla tiene una dimensión más.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="en-diagonal" titulo="Cuántas a la vez" tipo="instrumento">
+
+En la tabla de «maceta» y «carpeta» hay 42 casillas que calcular, sin contar los bordes. Imagina que tienes tantas personas como quieras para rellenarla y que cada una tarda un minuto en una casilla. ¿Cuántos minutos hacen falta como poco? Encuentra el orden y comprueba en la tabla que en ningún momento alguien necesita una casilla que se está calculando.
+
+<Instrumento id="ins-tabla-dinamica" escena="por-diagonales" />
+
+<Pista>
+
+Busca la cadena más larga de casillas en la que cada una necesita a la anterior. Con menos minutos que eso no se puede.
+
+</Pista>
+
+<Solucion>
+
+Doce minutos. La cadena más larga va de la primera casilla a la última bajando y yendo a la derecha de una en una, y pasa por 6 + 7 − 1 = 12. Por diagonales se consigue justo eso. En el primer minuto se calcula una, en el segundo dos, y del sexto al séptimo seis a la vez. Después van siendo menos.
+
+De media se calculan 3,5 por minuto, aunque haya seis personas. Con palabras así de cortas se pierde mucho al empezar y al acabar. Con dos textos de 2000 letras hay 3999 diagonales y casi todas tienen cientos de casillas.
+
+El error habitual es pensar que por filas también se podría, poniendo a cada persona en una fila. Se puede si cada una espera a que la de arriba vaya una casilla por delante, y si lo dibujas verás que lo que hacen entre todas en cada momento es una diagonal.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="por-donde-se-va" titulo="Que Floyd-Warshall diga el camino" tipo="codigo">
+
+La tabla de distancias dice que hay 87 kilómetros y no dice por dónde ir. Cambia el programa de los tres bucles para que también apunte lo necesario para sacar el camino entre dos pueblos, y compruébalo con mapas al azar.
+
+<Pista>
+
+Guardar el camino entero de cada pareja ocuparía demasiado. Basta con apuntar cuál es el **primer** pueblo al que hay que ir. Si ahora conviene ir de `i` a `j` pasando por `k`, ¿cuál es el primero?
+
+</Pista>
+
+<Solucion>
+
+El primero es el mismo que para ir de `i` a `k`:
+
+<Codigo ejemplo="programacion-dinamica/todos-los-pares" archivo="caminos.py" region="siguiente" />
+
+La prueba suma las carreteras del camino y mira que den lo que dice la tabla, y que la tabla coincida con Bellman-Ford. En los mapas hay carreteras con largo negativo, que se consiguen sumando y restando una altura a cada pueblo para que ninguna vuelta salga negativa.
+
+<Salida ejemplo="programacion-dinamica/todos-los-pares" paso="caminos" />
+
+El error más fácil de cometer es apuntar `siguiente[i][j] = k`. El pueblo `k` está en el camino, pero casi nunca es el siguiente, y al reconstruirlo se salta un trozo.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="festival" titulo="El festival" tipo="diseno">
+
+Un festival tiene 60 conciertos en varios escenarios. De cada uno sabes cuándo empieza, cuándo acaba y del 1 al 10 cuánto te apetece. Quieres una lista en la que no se pisen y que sume lo más posible. Después te das cuenta de que hay parejas de grupos que tocan lo mismo y no quieres ver a los dos, aunque sea en días distintos.
+
+Resuelve la primera parte. En la segunda, decide si merece la pena buscar un método rápido y exacto, y di qué harías con 60 conciertos.
+
+<Pista>
+
+En la primera, ordénalos por la hora a la que acaban y pregúntate si el último va o no va. En la segunda, intenta escribir la fiesta en la que puede molestar cualquiera como si fuera un festival.
+
+</Pista>
+
+<Solucion>
+
+Ordenados por la hora de acabar, la pregunta es «lo mejor eligiendo entre los $j$ primeros». El $j$ no va, y queda lo mejor con $j-1$, o va, y se suma lo que te apetece a lo mejor con los que acaban antes de que él empiece. Son 60 casillas, y con una <C id="coste-y-complejidad">búsqueda por la mitad</C> para encontrar cuántos acaban antes, se hace en nada.
+
+La segunda parte es NP-completa si se pregunta por llegar a una puntuación dada. Coge cualquier fiesta en la que puede molestar cualquiera, pon un concierto por persona, todos a horas distintas y con las mismas ganas, y como parejas repetidas las que no se soportan. Una lista de conciertos que valga es una fiesta que vale. Quien resuelva deprisa todos los festivales resuelve deprisa todas las fiestas.
+
+Eso no quiere decir que el tuyo sea difícil. Con 60 conciertos y unas pocas parejas repetidas se puede probar qué grupo de cada pareja se descarta y resolver cada caso con la primera parte. Con diez parejas son 1024 casos de 60 casillas. Si las parejas fueran cientos, vuelta atrás con poda.
+
+El error más común es traducir al revés, escribir tu festival como una fiesta y concluir que es difícil porque la fiesta lo es. Así solo se demuestra que la fiesta sirve para resolver festivales.
+
+</Solucion>
+
+</Ejercicio>
+
+## Del número a la pregunta
+
+Casi todas las tablas de este capítulo contestan una pregunta y se tiran. En <C id="consultas-de-intervalo" /> la tabla se queda, le hacen millones de preguntas distintas y, mientras tanto, los datos cambian. Para eso hay que decidir qué respuestas parciales compensa guardar, que es lo mismo que has hecho aquí, y además poder corregirlas sin rellenarlo todo otra vez.

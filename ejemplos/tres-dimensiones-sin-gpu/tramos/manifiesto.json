@@ -1,0 +1,21 @@
+{
+  "id": "tres-dimensiones-sin-gpu/tramos",
+  "titulo": "Una línea de la pantalla, sin escribir nada dos veces",
+  "archivos": [
+    "tramos.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Seis polígonos y un monstruo",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror tramos.cpp -o tramos && ./tramos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "por tramos, 64"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,45 @@
+{
+  "id": "grafos/construir",
+  "huella": "9d5f3b33a14fa767d15c35d3ba3e64a3ff577ed182c5ea6d87041d2aa6a65940",
+  "huellas": {
+    "manifiesto": "c61c1f2778ad7e463beb2aa52984f66238612760b1e34b612c48645716ea787b",
+    "archivos": [
+      {
+        "nombre": "construir.hpp",
+        "huella": "a4f147e815a7d7a09423be6a4f4066132fa40e5ce58ad4fa2056781d60a87fd3"
+      },
+      {
+        "nombre": "ver.cpp",
+        "huella": "6c19194ce692350f215988e023d3b7140a8e04dce228b7dddc406e5c30d7314f"
+      },
+      {
+        "nombre": "memoria.cpp",
+        "huella": "ec385732f126412daa29f44eca0a6a98ee3bcc1e8370fc79ab927f0e7192dda3"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T14:19:38.772Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ver",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 ver.cpp -o ver && ./ver",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "inicio     0  3  5  5  7  9  9\nvecinos    1  3  4  2  4  0  4  5  2\n\nde 0 se va a 1 3 4\nde 1 se va a 2 4\nde 2 se va a ningún sitio\nde 3 se va a 0 4\nde 4 se va a 5 2\nde 5 se va a ningún sitio\n",
+      "errores": ""
+    },
+    {
+      "id": "memoria",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 memoria.cpp -o memoria && ./memoria",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "4194304 vértices y 16777216 aristas\nmatriz, un bit por pareja     2097152 MiB\nun vector por vértice             251 MiB\ndos arrays                         80 MiB\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "id": "grafos/paso-a-paso",
+  "huella": "933d3cc1d65a548093dca47611e0930011efa7297c9d2a4e19208cf2d6f029aa",
+  "huellas": {
+    "manifiesto": "5b12688cbc02f8ddf3962adc1135fd685f3670769272fd8ed101cdb843f3fbeb",
+    "archivos": [
+      {
+        "nombre": "bfs.cpp",
+        "huella": "50ca6d4f0d85518f930e49c8977b3def881e9c01c461c0f1b9009b588f7f97bc"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T14:21:36.588Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra bfs.cpp -o bfs && ./bfs",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0 1 2 1 1 2 \n",
+      "errores": ""
+    }
+  ]
+}

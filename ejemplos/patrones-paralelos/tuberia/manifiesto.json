@@ -1,0 +1,38 @@
+{
+  "id": "patrones-paralelos/tuberia",
+  "titulo": "Seis fotos por tres etapas",
+  "archivos": [
+    "tuberia.py"
+  ],
+  "pasos": [
+    {
+      "id": "uno",
+      "titulo": "Con un buscador",
+      "orden": "python3 tuberia.py 1",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "acaba en 39"
+        }
+      },
+      "limites": {
+        "segundos": 300
+      }
+    },
+    {
+      "id": "tres",
+      "titulo": "Con tres buscadores",
+      "orden": "python3 tuberia.py 3",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "acaba en 19"
+        }
+      },
+      "limites": {
+        "segundos": 300
+      }
+    }
+  ],
+  "determinista": true
+}

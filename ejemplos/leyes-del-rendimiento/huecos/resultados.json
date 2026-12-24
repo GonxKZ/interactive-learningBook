@@ -1,0 +1,48 @@
+{
+  "id": "leyes-del-rendimiento/huecos",
+  "huella": "a6812a5a124ef2479808883bfb692e72c0bacce5c57e45df9f44aacb9811eacd",
+  "huellas": {
+    "manifiesto": "d3c21619add56c853f0f8fff353a3435498faf2e80756c457311d151265e92e0",
+    "archivos": [
+      {
+        "nombre": "huecos.cpp",
+        "huella": "88d7dc0c23915ad3636bdefc6dc2bbc8fec36c764e4f2cfe80bd8ef663d73e78"
+      },
+      {
+        "nombre": "tandas.hpp",
+        "huella": "eaceb4283561ab841f0b00a0936013be3fb63e9c5445042e905762ec9d1d6860"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T16:01:51.726Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1398,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 62.93
+  },
+  "pasos": [
+    {
+      "id": "uno",
+      "orden": "g++ -std=c++23 -O3 -march=native -Wall -Wextra -pthread huecos.cpp -o huecos && ./huecos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "cadenas  empiezan por ciclo\n      1   0.25\n      2   0.49\n      4   0.98\n      6   1.45\n      8   1.89\n     12   1.92\n",
+      "errores": ""
+    },
+    {
+      "id": "dos",
+      "orden": "./huecos dos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "cadenas  dos hilos en el mismo núcleo\n      1   1.98 veces lo de uno\n      2   1.99 veces lo de uno\n      4   1.98 veces lo de uno\n      6   1.34 veces lo de uno\n      8   1.01 veces lo de uno\n     12   1.01 veces lo de uno\n",
+      "errores": ""
+    }
+  ]
+}

@@ -11,7 +11,10 @@ import type { IdPieza } from '#dominio/compartido/identificadores.ts';
 import type { EstadoDelPaso } from '#dominio/montaje/contrato.ts';
 import { caja, conCamara, flecha, letra, pasosDe } from '#dominio/montaje/formas.ts';
 import type { Mas } from '#dominio/montaje/formas.ts';
-import type { Material, Montaje, Solido, V2, V3 } from '#dominio/montaje/montaje.ts';
+import type { Material, Montaje, Solido, V3 } from '#dominio/montaje/montaje.ts';
+
+/** Un punto visto desde arriba. */
+type V2 = readonly [x: number, z: number];
 
 export interface Estado {
   /** Cuántos píxeles del rectángulo se han mirado ya, fila a fila. Con todos, la nave está pintada entera. */
@@ -31,15 +34,15 @@ export const NAVE = [
   '......FEEF......',
   '.....FFEEFF.....',
   '.....FFFFFF.....',
-  '....FFF44FFF....',
-  '....FFF44FFF....',
-  '...FFFF44FFFF...',
-  '..4FFFF44FFFF4..',
-  '.44FFFF44FFFF44.',
-  '.44FFFFFFFFFF44.',
+  '....FFF22FFF....',
+  '....FFF22FFF....',
+  '...FFFF22FFFF...',
+  '..2FFFF22FFFF2..',
+  '.22FFFF22FFFF22.',
+  '.22FFFFFFFFFF22.',
   '.....888888.....',
-  '......C44C......',
-  '.......CC.......',
+  '......E66E......',
+  '.......EE.......',
 ] as const;
 
 /** El píxel de la nave que se sigue, y el de la esquina. */
@@ -68,7 +71,10 @@ const PASOS: Readonly<Record<string, readonly Estado[]>> = {
 };
 export const estadoDelPaso = pasosDe(PASOS) satisfies EstadoDelPaso<Estado>;
 
-/** Las dieciséis primeras casillas de la paleta del VGA, con el material que más se parece a cada color. */
+/**
+ * Las dieciséis primeras casillas de la paleta del VGA, con el material que más se parece a cada color. El metal refleja lo
+ * que tiene al lado y no sale igual en el sprite que en la imagen, así que los de la nave y los del cielo no son de metal.
+ */
 const PALETA: readonly (readonly [Material, number])[] = [
   ['resina', 0],
   ['silicio', -0.6],
@@ -76,15 +82,15 @@ const PALETA: readonly (readonly [Material, number])[] = [
   ['silicio', -0.2],
   ['cobre', -0.35],
   ['cobre', -0.7],
-  ['ceramica', -0.3],
+  ['carton', -0.6],
   ['oxido', -0.1],
   ['plastico', 0.35],
   ['silicio', 0.6],
   ['laca', 0.9],
   ['silicio', 1],
   ['cobre', 0.35],
-  ['electrodo', 0.1],
-  ['oro', 0.1],
+  ['ceramica', 0.3],
+  ['electrodo', -0.05],
   ['papel', 0.4],
 ];
 const LUNA = 7;
@@ -195,6 +201,8 @@ export function silueta(mirados: number): readonly V2[] {
 
 const luzDe = ({ luces }: Estado, ...nombres: readonly string[]): number =>
   nombres.some((uno) => luces.includes(uno)) ? 1 : 0;
+/** La luz del píxel que se sigue y la de su hilo. Con más, tiñen la nave entera y no se sabe cuál es. */
+const POCA = 0.4;
 
 /** El número de un píxel, en grande, delante de su rejilla, y el hilo que va hasta él. */
 function enGrande(
@@ -215,7 +223,7 @@ function enGrande(
     radio: 0.05,
     arco,
     material: 'cobre',
-    luz,
+    luz: POCA * luz,
     turno: 0,
   });
   const fuera = px - PIXEL / 2 - MARGEN - 0.25;
@@ -271,7 +279,7 @@ function sprite(estado: Estado): readonly Solido[] {
         'sprite',
         tramo,
         { y: fuera, alto: esElSeguido(tramo) ? 0.6 : 0.42, numero: numeroDe(tramo.letra) },
-        { luz: esElSeguido(tramo) ? luzDe(estado, 'opaco') : 0, aparte: [0, 1.5, 0], turno: 0.3 },
+        { luz: esElSeguido(tramo) ? POCA * luzDe(estado, 'opaco') : 0, aparte: [0, 1.5, 0], turno: 0.3 },
       );
     }),
     ...enGrande(
@@ -305,17 +313,21 @@ function mascara(estado: Estado): readonly Solido[] {
       tono: 0.2,
       turno: 0,
     }),
-    {
-      ...caja(
-        'mascara-unos',
-        pieza,
-        centroDe('mascara', 0, 0, BANDEJA - 0.1),
-        [PIXEL - 0.05, 0.1, PIXEL - 0.05],
-        'papel',
-        { tono: 0.4, turno: 0 },
-      ),
-      copias: { cuantas: [LADO, 1, LADO], paso: [PIXEL, 0, PIXEL] },
-    },
+    // Los unos: un tramo por fila, porque la nave no tiene huecos por dentro.
+    ...NAVE.map((renglon, fila): Solido => {
+      const desde = renglon.search(/[^.]/u);
+      return {
+        ...caja(
+          `mascara-unos-${String(fila)}`,
+          pieza,
+          centroDe('mascara', desde, fila, BANDEJA - 0.1),
+          [PIXEL - 0.05, 0.1, PIXEL - 0.05],
+          'papel',
+          { tono: 0.4, turno: 0 },
+        ),
+        copias: { cuantas: [renglon.replaceAll('.', '').length, 1, 1], paso: [PIXEL, 0, 0] },
+      };
+    }),
     {
       id: 'plantilla',
       pieza,
@@ -339,7 +351,7 @@ function mascara(estado: Estado): readonly Solido[] {
     },
     caja('mascara-uno', pieza, uno, [PIXEL, 0.12, PIXEL], 'cobre', {
       tono: 0.3,
-      luz: luzDe(estado, 'uno'),
+      luz: POCA * luzDe(estado, 'uno'),
       turno: 0,
     }),
     caja('mascara-cero', pieza, cero, [PIXEL, 0.08, PIXEL], 'plastico', {
@@ -436,8 +448,9 @@ function imagen(estado: Estado): readonly Solido[] {
       id: 'cielo',
       pieza: 'fondo',
       forma: 'hoja',
-      en: [x, BANDEJA, z],
-      grosor: 0.3,
+      // Una hoja fina, separada de la tabla: el agujero de la nave se ve hondo.
+      en: [x, BANDEJA + 0.2, z],
+      grosor: 0.1,
       material: hojaDelCielo,
       tono,
       hoja: {
@@ -476,7 +489,7 @@ function imagen(estado: Estado): readonly Solido[] {
           numero: numeroDe(tramo.letra),
         },
         {
-          luz: hay > 0 && esElSeguido(tramo) ? luzDe(estado, 'pintado') : 0,
+          luz: hay > 0 && esElSeguido(tramo) ? POCA * luzDe(estado, 'pintado') : 0,
           aparte: [0, hay === 0 ? 0 : 2.6, 0],
           turno: 0.5,
         },

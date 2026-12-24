@@ -1,0 +1,29 @@
+{
+  "id": "consultas-de-intervalo/video",
+  "huella": "42382d3d022aa841df802480cf576e02534c58fc2aa25e05db47a3f52cf349db",
+  "huellas": {
+    "manifiesto": "3071ba2b639f84a74336f5cae29d09686722a4463ff5c5bc5b5868ee0ca83bc2",
+    "archivos": [
+      {
+        "nombre": "video.py",
+        "huella": "b8b182008065180ebaf781d076fef0afc210a69334a1396251551ebd34e2cf32"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T15:42:01.093Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "video",
+      "orden": "python3 video.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "3000 personas, y coincide en los 5400 segundos\nhan visto el minuto 45: 1542\nsegundos vistos del 10:00 al 20:00: 522805\nver una hora entera cambia 17 casillas\n",
+      "errores": ""
+    }
+  ]
+}

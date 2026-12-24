@@ -1655,8 +1655,10 @@ export const volumen5: PlanDeVolumen = {
         '09-2020-shipilev-quark-08-local-var-reachability',
         '09-2024-jep-454-foreign-function-memory-api',
         '06-2021-nystrom-crafting-interpreters-26-garbage-collection',
+        '08-guide-2026-python-datamodel',
+        '09-2013-pep-0442-safe-object-finalization',
+        '09-2026-python-library-weakref',
       ],
-      lecturas: ['09-2013-pep-0442-safe-object-finalization', '09-2026-python-library-weakref'],
       hilos: ['mini-lenguaje'],
     }),
     planificar({

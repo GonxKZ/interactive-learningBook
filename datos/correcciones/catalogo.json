@@ -2958,6 +2958,14 @@
     "prueba": "Ficha del artículo, bajo «Licensed under»: enlaces a https://creativecommons.org/licenses/by/4.0/ y https://creativecommons.org/licenses/by-nc/4.0/."
   },
   {
+    "id": "17-2023-cmu-15418-lec07-perf1",
+    "campo": "title",
+    "dice": "CMU 15-418/618 — Lecture 07: Performance Optimization Part 1 (Work Distribution & Scheduling)",
+    "debeDecir": "CMU 15-418/618 — Lecture 8: Performance Optimization Part 1 (Work Distribution and Scheduling)",
+    "motivo": "El documento guardado es de un curso posterior al que dice la ficha, y allí es la clase 8.",
+    "prueba": "Página 1: «Lecture 8: Performance Optimization Part 1: Work Distribution and Scheduling […] CMU 15-418/15-618, Fall 2026»."
+  },
+  {
     "id": "17-2025-eijkhout-intro-hpc-vol1",
     "campo": "license",
     "dice": "CC BY 3.0 (Author Open Access Book, TACC / UT Austin)",

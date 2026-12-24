@@ -290,3 +290,28 @@ test('una respuesta de más de una página no asoma por debajo de la solapa, y a
   await expect(page.locator('[data-aviso]')).toHaveText(new RegExp(` de ${despues + 1}$`, 'u'));
   expect(await page.evaluate(laminasQueNoCaben)).not.toContainEqual(expect.stringContaining('en blanco'));
 });
+
+test('los fotogramas del papel no pesan en la pantalla, y al imprimir están los de todas las láminas', async ({
+  page,
+  browser,
+}) => {
+  const fotogramas = page.locator('.banco-marco .banco-fotograma');
+  await page.goto(`${servidor.origen}/libro/procesos/`);
+  await expect(page.locator('[data-libro][data-abierto]')).toBeAttached();
+  await expect(fotogramas).toHaveCount(0);
+
+  const sinGuiones = await browser.newContext({ javaScriptEnabled: false });
+  const quieta = await sinGuiones.newPage();
+  await quieta.goto(`${servidor.origen}/libro/procesos/`);
+  const cuantos = await quieta.locator('.banco-marco .banco-fotograma').count();
+  await sinGuiones.close();
+  expect(cuantos).toBeGreaterThan(2);
+
+  await page.emulateMedia({ media: 'print' });
+  await expect(fotogramas).toHaveCount(cuantos);
+  await expect(fotogramas.first()).toBeVisible();
+  // Si se imprime dos veces, no salen dos veces.
+  await page.emulateMedia({ media: 'screen' });
+  await page.emulateMedia({ media: 'print' });
+  await expect(fotogramas).toHaveCount(cuantos);
+});

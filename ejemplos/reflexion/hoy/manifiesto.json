@@ -1,0 +1,47 @@
+{
+  "id": "reflexion/hoy",
+  "titulo": "Dos piezas nuevas y dos compiladores",
+  "archivos": [
+    "operador.cpp",
+    "bucle.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "gcc-operador",
+      "titulo": "El operador, con GCC 15.2",
+      "orden": "g++ -std=c++26 -fno-diagnostics-show-caret -c operador.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "before ‘^’ token"
+      }
+    },
+    {
+      "id": "clang-operador",
+      "titulo": "El operador, con Clang 21.1",
+      "orden": "clang++ -std=c++26 -fno-caret-diagnostics -c operador.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "blocks support disabled"
+      }
+    },
+    {
+      "id": "gcc-bucle",
+      "titulo": "El bucle, con GCC 15.2",
+      "orden": "g++ -std=c++26 -fno-diagnostics-show-caret -c bucle.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "before ‘template’"
+      }
+    },
+    {
+      "id": "clang-bucle",
+      "titulo": "El bucle, con Clang 21.1",
+      "orden": "clang++ -std=c++26 -fno-caret-diagnostics -c bucle.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "expected '<'"
+      }
+    }
+  ],
+  "determinista": true
+}

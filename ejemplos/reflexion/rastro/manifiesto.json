@@ -1,0 +1,44 @@
+{
+  "id": "reflexion/rastro",
+  "titulo": "Dónde quedan los nombres",
+  "archivos": [
+    "Ficha.java",
+    "ficha.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "java",
+      "titulo": "Cambiar un campo por su nombre",
+      "orden": "javac Ficha.java && java Ficha masa 9",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "masa vale ahora 9.0"
+        }
+      }
+    },
+    {
+      "id": "cpp",
+      "titulo": "En C++",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 ficha.cpp -o ficha && ./ficha",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "1 2 7 0.5"
+        }
+      }
+    },
+    {
+      "id": "buscar",
+      "titulo": "Buscar la palabra «vecinas»",
+      "orden": "javac Ficha.java && g++ -std=c++23 -Wall -Wextra -O2 ficha.cpp -o ficha && for f in 'Ficha$Particula.class' ficha; do echo \"$f: $(strings -a \"$f\" | grep -c vecinas)\"; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "ficha: 0"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

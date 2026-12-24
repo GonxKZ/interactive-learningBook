@@ -1,0 +1,50 @@
+{
+  "id": "conceptos/numero",
+  "titulo": "Un concepto que quiere decir algo",
+  "determinista": true,
+  "archivos": [
+    "numero.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "numero",
+      "titulo": "Tres números, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra numero.cpp -o numero && ./numero",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "3.75"
+        }
+      }
+    },
+    {
+      "id": "numero-clang",
+      "titulo": "Tres números, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra numero.cpp -o numero && ./numero",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "3.75"
+        }
+      }
+    },
+    {
+      "id": "textos",
+      "titulo": "Dos nombres, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DTEXTOS numero.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "constraints not satisfied"
+      }
+    },
+    {
+      "id": "textos-clang",
+      "titulo": "Dos nombres, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DTEXTOS numero.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "does not satisfy 'Numero'"
+      }
+    }
+  ]
+}

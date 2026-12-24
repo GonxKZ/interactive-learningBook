@@ -1,0 +1,121 @@
+@layer componentes {
+  .orden {
+    display: grid;
+    box-sizing: border-box;
+    /* Los 10 px son el margen que se toma `banco__desliza` para los contornos. */
+    max-block-size: calc(var(--alto-de-dibujo, 30rem) + 10px);
+    gap: var(--e3);
+    font-variant-numeric: tabular-nums;
+    /* Lo que ocupan el suelo del árbol y el balance, para que todo quepa en la página. */
+    --bajada: 1.9rem;
+    --reserva: 7.75rem;
+    --estrecho: 0;
+  }
+
+  .orden__arbol {
+    --escalones: max(var(--hay-muchos), var(--estrecho));
+    position: relative;
+    /* Entre una planta y la siguiente tiene que caber un número, aunque la letra sea grande. */
+    block-size: max(var(--plantas) * 1.5rem, min(17rem, var(--alto-de-dibujo, 25rem) - var(--reserva)));
+    margin: 0.75rem 0.75rem calc(0.75rem + var(--escalones) * var(--bajada));
+  }
+
+  /* Una caja con dos bordes, el que sube desde el número de abajo y el que va hasta la suma. */
+  .orden__rama {
+    position: absolute;
+    inset-block-end: calc(100% * var(--y) - var(--escalon) * var(--bajada));
+    inset-inline-start: calc(100% * var(--x) - var(--trazo-firme) / 2);
+    box-sizing: border-box;
+    inline-size: calc(100% * var(--ancho) + var(--trazo-firme) / 2);
+    block-size: calc(100% * var(--sube) + var(--escalon) * var(--bajada));
+    border: 0 solid var(--linea-firme);
+    border-block-start-width: var(--trazo-firme);
+    border-inline-start-width: var(--trazo-firme);
+  }
+
+  .orden__rama[data-hacia='izquierda'] {
+    inset-inline: auto calc(100% - 100% * var(--x) - var(--trazo-firme) / 2);
+    border-inline-width: 0 var(--trazo-firme);
+  }
+
+  .orden__nodo,
+  .orden__rama {
+    --escalon: max(var(--con-muchos), var(--si-es-estrecho) * var(--estrecho));
+  }
+
+  .orden__nodo {
+    position: absolute;
+    inset-block-end: calc(100% * var(--y) - var(--escalon) * var(--bajada));
+    inset-inline-start: calc(100% * var(--x));
+    display: grid;
+    place-items: center;
+    box-sizing: border-box;
+    min-inline-size: 1.5rem;
+    min-block-size: 1.5rem;
+    padding: 0 var(--e1);
+    border: var(--trazo) solid var(--linea-firme);
+    background: var(--papel);
+    /* Impreso, el papel del número también tapa la rama que llega por detrás. */
+    print-color-adjust: exact;
+    font-family: var(--letra-codigo);
+    font-size: 0.8125em;
+    line-height: 1.2;
+    white-space: nowrap;
+    transform: translate(-50%, 50%);
+  }
+
+  .orden__nodo b {
+    font-weight: inherit;
+  }
+
+  /* Lo que ha perdido algo al guardarse lleva la raya de abajo partida. */
+  .orden__nodo[data-redondeado] {
+    border-block-end: var(--trazo-firme) dashed var(--acento);
+  }
+
+  .orden__nodo[data-suelto] {
+    border-color: var(--tinta);
+    font-weight: var(--peso-fuerte);
+  }
+
+  /* Las cifras del final van a los mismos renglones desde el principio: el dibujo no crece. */
+  .orden__balance {
+    display: flex;
+    flex-wrap: wrap;
+    align-content: start;
+    gap: 0 var(--e4);
+    min-block-size: 2lh;
+    margin: 0;
+    font-size: 0.875em;
+    line-height: 1.5;
+  }
+
+  @container vista (max-width: 27.99rem) {
+    .orden__arbol {
+      --reserva: 9.5rem;
+    }
+
+    .orden__nodo {
+      font-size: 0.75em;
+    }
+
+    .orden__balance {
+      flex-direction: column;
+      flex-wrap: nowrap;
+      min-block-size: 3lh;
+    }
+  }
+
+  /* Con la letra al doble en un teléfono. */
+  @container vista (max-width: 12rem) {
+    .orden {
+      --estrecho: 1;
+    }
+
+    .orden__nodo {
+      min-inline-size: 24px;
+      padding-inline: 1px;
+      font-size: 0.52em;
+    }
+  }
+}

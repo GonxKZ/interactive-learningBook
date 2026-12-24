@@ -1,0 +1,25 @@
+{
+  "id": "arquitecturas-de-software/tres-fases",
+  "titulo": "Un lenguaje de una tarde y cuatro máquinas",
+  "archivos": [
+    "suma.py",
+    "tres.sh"
+  ],
+  "pasos": [
+    {
+      "id": "tres",
+      "titulo": "Lo que sale para cada máquina",
+      "orden": "bash tres.sh",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "riscv64"
+        }
+      },
+      "limites": {
+        "segundos": 300
+      }
+    }
+  ],
+  "determinista": true
+}

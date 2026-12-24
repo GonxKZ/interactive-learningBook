@@ -32,7 +32,7 @@
     display: grid;
     grid-template: 'formula hexadecimal' auto 'bits bits' auto / 1fr auto;
     align-content: center;
-    gap: 1px 0.5rem;
+    gap: 3px 0.5rem;
     box-sizing: border-box;
     block-size: var(--renglon);
     border-block-end: var(--trazo-firme) solid var(--linea);
@@ -111,7 +111,7 @@
     inset-block-end: 100%;
     inset-inline-start: calc(-1 * var(--hueco) - var(--casilla));
     inline-size: calc(var(--hueco) + 2 * var(--casilla));
-    block-size: 5px;
+    block-size: 4px;
     border: 1.5px solid var(--acento);
     border-block-end: 0;
     border-start-start-radius: 6px;

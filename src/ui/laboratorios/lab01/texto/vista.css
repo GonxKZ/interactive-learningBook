@@ -156,6 +156,8 @@
     /* Se parte por donde ya hay un espacio, y no por el guion de `utf-8` para que queden iguales. */
     text-wrap: wrap;
     overflow-wrap: anywhere;
+    /* También se puede parar donde acaba una línea. Si no, a la de abajo no se llega entera. */
+    scroll-snap-align: end;
   }
 
   .texto__linea small {
@@ -533,6 +535,9 @@
 
   .texto__espera {
     grid-area: espera;
+    /* Por encima del margen que llevan los trozos para su contorno, que llega hasta aquí. */
+    position: relative;
+    z-index: 1;
     display: block;
     align-content: center;
     min-block-size: 1.5rem;

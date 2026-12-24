@@ -1,0 +1,71 @@
+{
+  "id": "leer-cualquier-linea/reducir",
+  "titulo": "Un error de 85 líneas, hasta dejarlo en dos",
+  "determinista": true,
+  "archivos": [
+    "pistas.cpp",
+    "uno.cpp",
+    "dos.cpp",
+    "tres.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "entero",
+      "titulo": "El programa entero, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c pistas.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "use of deleted function"
+      }
+    },
+    {
+      "id": "entero-clang",
+      "titulo": "El programa entero, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c pistas.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "call to deleted constructor"
+      }
+    },
+    {
+      "id": "lineas",
+      "titulo": "Cuántas líneas de mensaje",
+      "orden": "for f in pistas uno dos tres; do printf '%-7s %3s %3s\\n' $f $(g++ -std=c++23 -c $f.cpp 2>&1 | wc -l) $(clang++ -std=c++23 -c $f.cpp 2>&1 | wc -l); done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "tres"
+        }
+      }
+    },
+    {
+      "id": "filtrado",
+      "titulo": "Solo los errores y tu línea",
+      "orden": "g++ -std=c++23 -c pistas.cpp 2>&1 | grep -E 'error:|required from here'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "use of deleted function"
+        }
+      }
+    },
+    {
+      "id": "tres",
+      "titulo": "Reducido, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c tres.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "use of deleted function"
+      }
+    },
+    {
+      "id": "tres-clang",
+      "titulo": "Reducido, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c tres.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "call to deleted constructor"
+      }
+    }
+  ]
+}

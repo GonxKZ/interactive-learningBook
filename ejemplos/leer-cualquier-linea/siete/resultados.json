@@ -1,0 +1,74 @@
+{
+  "id": "leer-cualquier-linea/siete",
+  "huella": "a2c949c7a95a9fb4bd1a44554d6eecbb198b69eba47d59010bd0e58a21a4c6ec",
+  "huellas": {
+    "manifiesto": "a05ec17889baa16815d7dec4a3b867d34a2b971be1a516f682d3263989cd9fcf",
+    "archivos": [
+      {
+        "nombre": "siete.cpp",
+        "huella": "525d45d08d05465ce8963d770c2a7c8686a60f44d0be8ec0186bee7b559ee763"
+      },
+      {
+        "nombre": "seis.cpp",
+        "huella": "407e59d8e996a9da2875c7e03de312b34896f5698f1e8d9055cd60f3032327f5"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T17:36:18.539Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "siete",
+      "orden": "g++ -std=c++23 -Wall -Wextra siete.cpp -o siete && ./siete",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1. 11\n3. true\n5. 5\n7. se puede cambiar\n",
+      "errores": ""
+    },
+    {
+      "id": "siete-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra siete.cpp -o siete && ./siete",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1. 11\n3. true\n5. 5\n7. se puede cambiar\n",
+      "errores": ""
+    },
+    {
+      "id": "seis",
+      "orden": "g++ -std=c++23 -Wall -Wextra seis.cpp -o seis && ./seis",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "4\n",
+      "errores": ""
+    },
+    {
+      "id": "seis-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra seis.cpp -o seis && ./seis",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "4\n",
+      "errores": ""
+    },
+    {
+      "id": "cola",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DCOLA seis.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "seis.cpp: In instantiation of ‘void f(const T&) [with T = Cola]’:\nseis.cpp:16:6:   required from here\n   16 |     f(Cola{});\n      |     ~^~~~~~~~\nseis.cpp:6:47: error: passing ‘const Cola’ as ‘this’ argument discards qualifiers [-fpermissive]\n    6 | void f(T const& x) { std::println(\"{}\", x.size()); }\n      |                                         ~~~~~~^~\nseis.cpp:10:9: note:   in call to ‘int Cola::size()’\n   10 |     int size() { return cuantos; }\n      |         ^~~~\n"
+    },
+    {
+      "id": "cola-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DCOLA seis.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "seis.cpp:6:41: error: 'this' argument to member function 'size' has type 'const Cola', but function is not marked const\n    6 | void f(T const& x) { std::println(\"{}\", x.size()); }\n      |                                         ^\nseis.cpp:16:5: note: in instantiation of function template specialization 'f<Cola>' requested here\n   16 |     f(Cola{});\n      |     ^\nseis.cpp:10:9: note: 'size' declared here\n   10 |     int size() { return cuantos; }\n      |         ^\n1 error generated.\n"
+    }
+  ]
+}

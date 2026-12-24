@@ -10,7 +10,7 @@ Aquí solo figura como terminado lo que está fusionado y comprobado. Cada cifra
 |---|---|---|
 | 0 | Decisiones de arquitectura, tipos compartidos, calidad automática, esqueleto de la aplicación | Terminada |
 | 1 | Biblioteca, lectura, láminas, núcleo de los laboratorios, evidencia, componentes del texto, historia, explorador, buscador, auditorías | En `main`, también las láminas que se levantan, las páginas de la historia, el glosario y los mitos. Faltan los dibujos de los simuladores |
-| 2 | Los ocho volúmenes y los doce laboratorios | 287 capítulos de 292 escritos, revisados y en `main`. De 373 simuladores que citan, 66 se ven y se tocan; los demás esperan su motor o su dibujo |
+| 2 | Los ocho volúmenes y los doce laboratorios | 287 capítulos de 292 escritos, revisados y en `main`. De 373 simuladores que citan, 67 se ven y se tocan; los demás esperan su motor o su dibujo |
 | 3 | Auditorías técnica, visual y de rendimiento del libro entero | Sin empezar |
 
 ## Qué se puede leer hoy

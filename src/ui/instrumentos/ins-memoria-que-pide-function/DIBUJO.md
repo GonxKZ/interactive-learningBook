@@ -4,11 +4,11 @@ Una lambda es un objeto con unos bytes, y la caja en la que se guarda tiene un h
 
 ## De arriba abajo
 
-1. **La sentencia**, con los corchetes tal como se escribirían.
+1. **La sentencia**, con los corchetes tal como se escribirían. Con `std::function_ref` son dos, porque la lambda tiene que tener nombre: si no, desaparece en el punto y coma y la caja se queda con una dirección que ya no vale.
 2. **La tira**, que es la lambda. Cada captura ocupa su sitio, con su letra y su tipo, y el relleno se ve rayado.
 3. **La caja**, con su hueco recortado y las direcciones de sus funciones. Lo que mide no cambia nunca.
 4. **El montón**, vacío hasta que hace falta.
-5. **Las preguntas** que hace la biblioteca, en el orden en el que las hace, con la respuesta y el porqué en dos palabras. Al lado, las peticiones de memoria.
+5. **Las preguntas** que hace la biblioteca, con la respuesta y el porqué en dos palabras. Se contestan todas al compilar, así que el orden es el que mejor se sigue, y no el suyo. Al lado, las peticiones de memoria.
 
 ## Qué se mueve
 

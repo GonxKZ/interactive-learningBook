@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { juzgar } from './lambda.ts';
+import { escribirSentencia, juzgar } from './lambda.ts';
 import type { Captura } from './lambda.ts';
 import { motor } from './motor.ts';
 import type { Accion, Configuracion, Estado } from './motor.ts';
@@ -114,6 +114,23 @@ describe('lo que se cuenta', () => {
     expect(historia(en('solo-mover', 'texto')).textos.slice(1)).toEqual([
       'La lambda mide 32 bytes y el hueco, 24. No cabe.',
       'Se piden 32 bytes al montón, la lambda se deja allí y en el hueco se apunta dónde.',
+    ]);
+  });
+});
+
+describe('la sentencia', () => {
+  it('guarda la lambda en la caja', () => {
+    expect(escribirSentencia(['largo', 'unico'], 'function')).toEqual([
+      'std::function<void()> f = [a, b = std::move(b)] { … };',
+    ]);
+    expect(escribirSentencia([], 'solo-mover')).toEqual(['std::move_only_function<void()> f = [] { … };']);
+  });
+
+  // Sin nombre moriría en el punto y coma, y la caja se quedaría con la dirección de algo que ya no está.
+  it('si la caja no se queda con ella, antes le da un nombre', () => {
+    expect(escribirSentencia(['referencia', 'largo'], 'prestada')).toEqual([
+      'auto lambda = [&a, b] { … };',
+      'std::function_ref<void()> f = lambda;',
     ]);
   });
 });

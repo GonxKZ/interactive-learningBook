@@ -11,7 +11,7 @@ import {
   DATOS,
   DE_LA_CAJA,
   disponer,
-  escribirLambda,
+  escribirSentencia,
   letraDe,
 } from '#dominio/instrumentos/ins-memoria-que-pide-function/lambda.ts';
 import type { Captura } from '#dominio/instrumentos/ins-memoria-que-pide-function/lambda.ts';
@@ -50,6 +50,25 @@ function Tipo({ de }: { readonly de: Captura }) {
       {antes}_<wbr />
       {despues}
     </>
+  );
+}
+
+/** Un renglón de código que, si no entra, se parte a los lados de `<void()>`, y nunca entre una letra y lo que vale. */
+function Renglon({ codigo }: { readonly codigo: string }) {
+  const [caja = '', guardar] = codigo
+    .replace('{ … }', '{\u00A0…\u00A0}')
+    .replaceAll(/\b([a-f]) = /gu, '$1\u00A0=\u00A0')
+    .split('<void()>');
+  return (
+    <span>
+      {caja}
+      {guardar !== undefined && (
+        <>
+          <wbr />
+          {`<void()>${guardar}`}
+        </>
+      )}
+    </span>
   );
 }
 
@@ -163,7 +182,12 @@ function Lienzo(props: Props) {
   const donde = dondeEsta(estado);
   const apunta = estado.fase === 'guardada' && donde !== 'hueco';
   return (
-    <div className="cabe__lienzo" data-de={dondeEsta(anterior ?? estado)} data-a={donde}>
+    <div
+      className="cabe__lienzo"
+      data-de={dondeEsta(anterior ?? estado)}
+      data-a={donde}
+      style={conMedidas({ '--mide': bytes })}
+    >
       <span className="cabe__regla" aria-hidden="true">
         {MARCAS.map((marca) => (
           <i key={marca} style={enBytes(marca, 0)}>
@@ -278,9 +302,9 @@ function Vista(props: Props) {
       style={conMedidas({ '--llega-en': paso })}
     >
       <code className="cabe__codigo">
-        {DE_LA_CAJA[estado.caja].nombre}
-        {'<void()> '}
-        <wbr />f = {escribirLambda(estado.capturas)};
+        {escribirSentencia(estado.capturas, estado.caja).map((codigo) => (
+          <Renglon key={codigo} codigo={codigo} />
+        ))}
       </code>
       <Lienzo {...props} />
       <Preguntas {...props} />

@@ -141,3 +141,13 @@ export function escribirCaptura(captura: Captura, lugar: number): string {
 
 export const escribirLambda = (capturas: readonly Captura[]): string =>
   `[${capturas.map(escribirCaptura).join(', ')}] { … }`;
+
+/**
+ * Cómo se guarda, renglón a renglón. La caja que no se queda con la lambda necesita que esta tenga nombre: una sin él
+ * desaparece en el punto y coma, y en la caja quedaría la dirección de algo que ya no está.
+ */
+export function escribirSentencia(capturas: readonly Captura[], caja: Caja): readonly string[] {
+  const lambda = escribirLambda(capturas);
+  const guardar = (que: string): string => `${DE_LA_CAJA[caja].nombre}<void()> f = ${que};`;
+  return caja === 'prestada' ? [`auto lambda = ${lambda};`, guardar('lambda')] : [guardar(lambda)];
+}

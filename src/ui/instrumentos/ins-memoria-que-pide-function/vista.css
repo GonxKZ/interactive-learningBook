@@ -23,6 +23,10 @@
     overflow-wrap: anywhere;
   }
 
+  .cabe__codigo > span {
+    display: block;
+  }
+
   /* — El dibujo ——————————————————————————————————————————————————————————— */
 
   /* La regla, la tira, la caja y el montón, cada uno en su renglón, y todos con el byte 0 en el mismo filo. */
@@ -35,6 +39,8 @@
     --hasta-el-monton: calc(
       2 * var(--alto-de-tira) + var(--aire) + var(--alto-del-rotulo) + var(--bajo-la-caja)
     );
+    /* De dónde sale el hilo: del centro de la dirección, o del de la lambda si mide menos que ella. */
+    --sale: max(0.3125rem, min(4, var(--mide) / 2) * var(--byte));
 
     display: grid;
     grid-template:
@@ -144,6 +150,7 @@
 
   .cabe__dato > i {
     font: 0.6875rem / 0.6875rem var(--letra-codigo);
+    letter-spacing: -0.03em;
   }
 
   .cabe__dato[data-nuevo] {
@@ -238,7 +245,7 @@
   /* La dirección ocupa los ocho primeros bytes. */
   .cabe__hueco > .cabe__direccion {
     justify-self: start;
-    margin-inline-start: calc(4 * var(--byte) - 0.3125rem);
+    margin-inline-start: calc(var(--sale) - 0.3125rem);
   }
 
   /* El sello del compilador, que estampa quien no la acepta. */
@@ -262,10 +269,12 @@
     scale: clamp(0, calc(4 * var(--t) - 3), 1);
   }
 
+  /* Debajo de la caja que nombra, a la derecha del hilo que baja de ella. */
   .cabe__titulo {
     grid-area: titulo;
-    justify-self: end;
+    justify-self: start;
     align-self: center;
+    margin-inline-start: calc(6 * var(--byte));
     font-size: 0.75rem;
     white-space: nowrap;
   }
@@ -354,9 +363,10 @@
   .cabe__hilo {
     grid-row: caja / titulo;
     grid-column: 1;
+    position: relative;
     z-index: 2;
     margin-block-start: calc(var(--alto-de-tira) / 2);
-    margin-inline-start: calc(4 * var(--byte) - 1px);
+    margin-inline-start: calc(var(--sale) - 1px);
     inline-size: 0;
     border-inline-start: var(--trazo-firme) solid var(--acento);
     pointer-events: none;
@@ -397,13 +407,14 @@
 
   .cabe__cuentas {
     display: grid;
-    grid-template-columns: 3fr 1fr;
+    grid-template-columns: 2.85fr 1fr;
     border-block: var(--trazo) solid var(--linea-firme);
   }
 
   .cabe__preguntas {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    /* La segunda pregunta es la más corta, y así las otras dos entran en un renglón. */
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.75fr) minmax(0, 1fr);
   }
 
   /* Las tres respuestas, a la misma altura, aunque una pregunta ocupe dos renglones. */
@@ -565,6 +576,11 @@
 
   /* Con la letra al doble en un teléfono. */
   @container vista (max-width: 12rem) {
+    /* El nombre de la caja más larga entra en un renglón. */
+    .cabe__codigo {
+      font-size: 0.625rem;
+    }
+
     /* Cada pregunta, con su respuesta, en un renglón. */
     .cabe__preguntas {
       grid-template-columns: minmax(0, 1fr);
@@ -592,6 +608,11 @@
     .cabe__caja small,
     .cabe__titulo span {
       display: none;
+    }
+
+    /* El nombre más largo ocupa casi todo el renglón. */
+    .cabe__titulo {
+      justify-self: end;
     }
 
     .cabe__lienzo {

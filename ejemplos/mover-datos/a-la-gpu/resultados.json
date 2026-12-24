@@ -1,0 +1,37 @@
+{
+  "id": "mover-datos/a-la-gpu",
+  "huella": "5df29fd8c634992ae8ac661a6e164bd0fe70d86a0069e9cac3cac816abcebdbf",
+  "huellas": {
+    "manifiesto": "150f6a0c93b4b42b8d299588ad6088baff4393e7ed98c82bede702f77cebd86d",
+    "archivos": [
+      {
+        "nombre": "a-la-gpu.cu",
+        "huella": "c2ae7a873f52029d0153e54fac75f2b2be7e73b44bcdc52f1b79a5352a7e2a90"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T15:48:30.978Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1398,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 47.42
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "nvcc -O2 -std=c++20 a-la-gpu.cu -o a-la-gpu && ./a-la-gpu",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "memcpy, de memoria a memoria         85.5 ms   6.3 GB/s, el procesador trabaja  85.46 ms\na la GPU, memoria corriente         102.2 ms   5.3 GB/s, el procesador trabaja  91.92 ms\na la GPU, memoria fijada             40.4 ms  13.3 GB/s, el procesador trabaja   0.11 ms\ndesde la GPU, memoria fijada         41.2 ms  13.0 GB/s, el procesador trabaja   0.11 ms\n",
+      "errores": ""
+    }
+  ]
+}

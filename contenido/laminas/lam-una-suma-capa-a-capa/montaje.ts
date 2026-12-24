@@ -209,7 +209,7 @@ function arbol({ ha, toca }: Estado): readonly Solido[] {
     ),
     ...flecha(
       'del-mas-al-arbol',
-      'linea/mas',
+      'arbol',
       [xLetra(2), Y_LINEA - 0.3, -7.8],
       [X_MAS, arriba + 2.5, -6.9],
       { arco: 0.3, radio: 0.16 },
@@ -397,7 +397,9 @@ const cifra = (
 /** Dónde acaba una cifra que se ha caído: casi en la vertical de donde estaba, de pie detrás o tumbada delante. */
 function enElSuelo(i: number): { readonly en: V3; readonly giro: V3 } {
   const [a, b] = repartida(i);
-  const x = xDe(SE_CORRE + i) + 1.7 + (a - 0.5) * 0.5;
+  // La primera se aparta medio sitio más, para que el +1 no la tape. Las demás, cada vez menos.
+  const aparta = 1.7 + (COLUMNA / 2) * (1 - (i - 2) / (CIFRAS - 3));
+  const x = xDe(SE_CORRE + i) + aparta + (a - 0.5) * 0.5;
   const gira = (a - 0.5) * 60;
   return b < 0.4
     ? { en: [x, SUELO - CIFRA[1] / 2, -1.4 + b], giro: [-90, gira, 0] }

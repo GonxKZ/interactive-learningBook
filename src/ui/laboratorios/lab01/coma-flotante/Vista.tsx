@@ -343,6 +343,8 @@ function Regla({ estado, pieza }: Parte) {
   const { abajo, arriba, exacto, alfiler, justo, seSabe } = colocar(estado);
   const regla = reglaDe(estado);
   const elegido = valorDePieza({ estado }, 'regla/elegido');
+  // Dos veces las 17 cifras de un `double` no caben, y son las mismas.
+  const repetida = justo && estado.formato === 'binary64';
   return (
     <div
       className="flotante__regla"
@@ -371,7 +373,7 @@ function Regla({ estado, pieza }: Parte) {
         <b data-valor>{oPunto(valorDePieza({ estado }, 'regla/abajo'))}</b>
       </p>
       <p className="flotante__arriba" style={en(arriba)} {...pieza('regla/arriba')}>
-        <b data-valor>{oPunto(valorDePieza({ estado }, 'regla/arriba'))}</b>
+        <b data-valor>{repetida ? 'el mismo' : oPunto(valorDePieza({ estado }, 'regla/arriba'))}</b>
       </p>
     </div>
   );

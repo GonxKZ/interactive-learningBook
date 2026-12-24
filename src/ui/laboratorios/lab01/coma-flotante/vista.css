@@ -361,19 +361,6 @@
     .flotante[data-formato='binary64'] .flotante__regla {
       grid-template-columns: auto auto;
     }
-
-    /* Cuando es el mismo número se escribe una vez. */
-    .flotante[data-formato='binary64'] .flotante__regla[data-justo] {
-      & > .flotante__abajo {
-        grid-column: 1 / -1;
-        text-align: center;
-      }
-
-      & > .flotante__arriba {
-        grid-area: abajo;
-        opacity: 0;
-      }
-    }
   }
 
   .flotante__regla p > span {

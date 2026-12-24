@@ -7,7 +7,7 @@
       "id": "cadenas",
       "titulo": "Sumas que esperan a la anterior y sumas que no",
       "orden": "gcc -std=gnu23 -O2 -Wall cadenas.c -o cadenas && ./cadenas",
-      "espera": { "clase": "exito", "salida": { "patron": "^ 1 cadenas: [23]\\." } }
+      "espera": { "clase": "exito", "salida": { "patron": "^ 2 cadenas: 1\\.(4[6-9]|5[0-4])" } }
     },
     {
       "id": "tabla",

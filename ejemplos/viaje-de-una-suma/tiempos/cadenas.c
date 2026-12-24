@@ -29,17 +29,19 @@ PRUEBA(ciclos, "add $1, %%eax\nadd $1, %%eax\nadd $1, %%eax\nadd $1, %%eax\nadd 
                "add $1, %%eax\nadd $1, %%eax\nadd $1, %%eax\nadd $1, %%eax\nadd $1, %%eax\nadd $1, %%eax\n")
 
 // La vez más rápida de muchas cortas, que es la que nadie ha interrumpido.
-static double mejor(double (*prueba)(long)) {
-    double minimo = 1e30;
+// Se turna con la de enteros, para que el procesador vaya igual en las dos.
+static double ciclos_por_suma(double (*prueba)(long)) {
+    double suya = 1e30, reloj = 1e30;
     for (int vez = 0; vez < 1000; vez++) {
-        double tarda = prueba(1 << 14);
-        if (tarda < minimo) minimo = tarda;
+        double tarda = prueba(1 << 14), enteros = ciclos(1 << 14);
+        if (tarda < suya) suya = tarda;
+        if (enteros < reloj) reloj = enteros;
     }
-    return minimo;
+    return suya / reloj;
 }
 
 int main(void) {
     struct { int cadenas; double (*prueba)(long); } todas[] = {{1, una}, {2, dos}, {3, tres}, {6, seis}, {12, doce}};
     for (int i = 0; i < 5; i++)
-        printf("%2d cadenas: %.2f ciclos por suma\n", todas[i].cadenas, mejor(todas[i].prueba) / mejor(ciclos));
+        printf("%2d cadenas: %.2f ciclos por suma\n", todas[i].cadenas, ciclos_por_suma(todas[i].prueba));
 }

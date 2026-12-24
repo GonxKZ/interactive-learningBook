@@ -12,6 +12,20 @@ std::uint64_t una_a_una(const std::uint64_t* v, int n) {
 }
 // endregion
 
+// region: cuatro-totales
+[[gnu::optimize("no-tree-vectorize")]]
+std::uint64_t con_cuatro_totales(const std::uint64_t* v, int n) {
+    std::uint64_t a = 0, b = 0, c = 0, d = 0;
+    for (int i = 0; i < n; i += 4) {
+        a += std::popcount(v[i]);
+        b += std::popcount(v[i + 1]);
+        c += std::popcount(v[i + 2]);
+        d += std::popcount(v[i + 3]);
+    }
+    return a + b + c + d;
+}
+// endregion
+
 // region: compilador
 std::uint64_t el_compilador(const std::uint64_t* v, int n) {
     std::uint64_t unos = 0;

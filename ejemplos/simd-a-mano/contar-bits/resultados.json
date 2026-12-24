@@ -1,24 +1,24 @@
 {
   "id": "simd-a-mano/contar-bits",
-  "huella": "4ab55dfadddd4c4b915b52ee6e3ad5ab7c88b1effdd15d03c0bb18f8c5d04c43",
+  "huella": "e8ccbde0b32d2b1c5cd5ce492e421eedcedce2313edf6410b4268e34aaea5661",
   "huellas": {
     "manifiesto": "961a77d9a70fb8a757d09c974ee61c3933bfc420ededcbeed108fd8114551b50",
     "archivos": [
       {
         "nombre": "contar.cpp",
-        "huella": "2a1c9d4aff0f83c41aa6e519386cbf836330a39822a63192031ddccb90c77b8e"
+        "huella": "a30701c4a3753b5550696c2d43335bbd1c1a2d569204cb3d17085dc853eeacb0"
       },
       {
         "nombre": "principal.cpp",
-        "huella": "f22b88a7bd6a90d727250dc8ce109c63cdc200731dfd81b6021a62189a6bdaaf"
+        "huella": "df9a012d8e7641926efa351f235fcfe8a553b5cbcf473ef5f89ea2cf534a0911"
       },
       {
         "nombre": "medir.hpp",
-        "huella": "2ecb9f7a057fd2ad735e340064fdee1a7b23a91cf5ff228cee28a06e013c8771"
+        "huella": "ac431fa150a99fe9a6efaa7cee0128063a40c686c8d695927c46187b2eb5c500"
       }
     ]
   },
-  "ejecutado": "2026-12-23T15:05:03.490Z",
+  "ejecutado": "2026-12-24T19:35:33.041Z",
   "herramientas": {
     "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
@@ -26,10 +26,10 @@
   },
   "estado": {
     "perfil": "low-power",
-    "megahercios": 1398,
+    "megahercios": 1399,
     "megaherciosPermitidos": 4001,
     "turbo": true,
-    "carga": 43.25
+    "carga": 32.98
   },
   "pasos": [
     {
@@ -37,7 +37,7 @@
       "orden": "g++ -std=c++23 -Wall -Wextra -O2 -march=x86-64-v3 contar.cpp principal.cpp -o contar && ./contar",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "ciclos por cada 64 bytes      16 KiB  1 MiB\npopcnt, de una en una          8.09   8.31\nel mismo bucle, con vectores   8.24   9.64\ndos tablas de 16               4.75   4.94\nHarley y Seal                  3.50   3.81\nvpopcntq a mano                1.86   2.51\n",
+      "salida": "ciclos por cada 64 bytes      16 KiB  1 MiB\npopcnt, de una en una          8.04   8.01\npopcnt, con cuatro totales     6.11   6.13\nel mismo bucle, con vectores   8.20   9.03\ndos tablas de 16               4.66   4.88\nHarley y Seal                  3.46   3.90\nvpopcntq a mano                1.84   2.56\n",
       "errores": ""
     },
     {
@@ -45,7 +45,7 @@
       "orden": "g++ -std=c++23 -Wall -Wextra -O2 -march=x86-64-v4 -mavx512vpopcntdq contar.cpp principal.cpp -o contar && ./contar",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "ciclos por cada 64 bytes      16 KiB  1 MiB\npopcnt, de una en una          8.11   8.05\nel mismo bucle, con vectores   2.12   2.75\ndos tablas de 16               5.30   5.51\nHarley y Seal                  2.74   3.39\nvpopcntq a mano                1.85   2.72\n",
+      "salida": "ciclos por cada 64 bytes      16 KiB  1 MiB\npopcnt, de una en una          8.04   8.01\npopcnt, con cuatro totales     6.11   6.08\nel mismo bucle, con vectores   2.05   2.57\ndos tablas de 16               4.66   4.78\nHarley y Seal                  2.75   2.95\nvpopcntq a mano                1.86   2.54\n",
       "errores": ""
     }
   ]

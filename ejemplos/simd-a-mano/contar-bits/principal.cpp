@@ -5,7 +5,7 @@
 #include <vector>
 
 using Cuenta = std::uint64_t(const std::uint64_t*, int);
-Cuenta una_a_una, el_compilador, con_tabla, harley_seal, con_vpopcntq;
+Cuenta una_a_una, con_cuatro_totales, el_compilador, con_tabla, harley_seal, con_vpopcntq;
 
 int main() {
     fijar();
@@ -22,6 +22,7 @@ int main() {
         std::printf("\n");
     };
     fila("popcnt, de una en una", una_a_una);
+    fila("popcnt, con cuatro totales", con_cuatro_totales);
     fila("el mismo bucle, con vectores", el_compilador);
     fila("dos tablas de 16", con_tabla);
     fila("Harley y Seal", harley_seal);

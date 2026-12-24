@@ -14,7 +14,7 @@
       "espera": {
         "clase": "exito",
         "salida": {
-          "patron": "popcnt, de una en una +\\d+\\.\\d+ .*\\n.*\\n.*\\nHarley y Seal +[34]\\.\\d+"
+          "patron": "popcnt, de una en una +\\d+\\.\\d+ .*\\npopcnt, con cuatro totales +[56]\\.\\d+ .*\\n.*\\n.*\\nHarley y Seal +[34]\\.\\d+"
         }
       },
       "limites": {
@@ -47,7 +47,7 @@
     "variable": "El método, las instrucciones que hay y el tamaño del array",
     "amenazas": [
       "Se cuentan ciclos del núcleo, no segundos. La frecuencia a la que iba no cambia el resultado mientras los datos estén en la caché.",
-      "Había otros programas en marcha. Cada función se repite hasta que sale veinte veces con el otro hilo del núcleo parado, o durante un segundo, y se apunta la más corta.",
+      "Había otros programas en marcha. En el otro hilo del núcleo no entra ninguno mientras se mide. Cada función se repite hasta que sale veinte veces a solas, o durante un segundo, y se apunta la más corta.",
       "Con 1 MiB los datos salen de la caché de segundo nivel."
     ]
   }

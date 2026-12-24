@@ -1,5 +1,5 @@
 /** Lo que la construcción y el servidor de desarrollo preguntan antes de seguir: si el libro está entero. */
-import { mkdir, mkdtemp, readdir, rm, symlink, writeFile } from 'node:fs/promises';
+import { cp, mkdir, mkdtemp, readdir, readFile, rm, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -34,6 +34,17 @@ test('con uno solo se detiene, y dice dónde está', async () => {
   const { bien, texto } = await comprobarElLibro(PROYECTO, libro);
   expect(bien).toBe(false);
   expect(texto).toContain('contenido/v1/cache.mdx\n  Tiene texto pero no figura en el plan');
+});
+
+test('un hito que no tiene página se dice aquí, y no al construir', async () => {
+  await cp(join(PROYECTO, 'pruebas/contenido/limpio/contenido'), join(libro, 'contenido'), {
+    recursive: true,
+  });
+  const capitulo = join(libro, 'contenido/v1/ambito.mdx');
+  const hito = '<Hito id="ms-2026-atlas-origin-synthesis">unos apuntes</Hito>';
+  await writeFile(capitulo, `${await readFile(capitulo, 'utf8')}\nSale de ${hito}.\n`);
+  const { texto } = await comprobarElLibro(PROYECTO, libro);
+  expect(texto).toContain('no hay ningún hito «ms-2026-atlas-origin-synthesis»');
 });
 
 test('un servidor que no vigila archivos no comprueba el libro, que nadie va a leer el aviso', async () => {

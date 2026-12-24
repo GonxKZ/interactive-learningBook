@@ -272,20 +272,19 @@
     pointer-events: none;
   }
 
-  /* Llega hasta donde ha llegado su trabajo. Lo que aún no ha pasado queda libre para la ficha, que se toca aparte. */
-  .pla-historia {
+  .pla-carril > .tiempo-tira {
     position: absolute;
-    inset-block: 0;
-    inset-inline-start: 0;
-    inline-size: calc(var(--cuenta) + var(--dura) * var(--ms));
-    outline-offset: -2px;
-  }
-
-  .pla-historia > .tiempo-tira {
+    inset: 0 0 0 var(--cuenta);
     --alto-de-tira: 100%;
+    margin: 0;
   }
 
-  /* Se queda a la vista aunque el papel corra. Tocarla es tocar la historia, que empieza debajo. */
+  /* Al tocar la cuenta se marca el renglón entero, que es de donde sale. */
+  .pla-carril:has(> .pla-cuenta:is([data-senalada], [data-elegida])) {
+    background: var(--papel-hundido);
+  }
+
+  /* Se queda a la vista aunque el papel corra. */
   .pla-cuenta {
     position: sticky;
     inset-inline-start: 0;
@@ -294,7 +293,6 @@
     align-items: center;
     justify-content: space-between;
     box-sizing: border-box;
-    pointer-events: none;
     inline-size: var(--cuenta);
     block-size: 100%;
     padding-inline-end: var(--e1);
@@ -310,11 +308,6 @@
   .pla-carril[data-acabado] .pla-cuenta {
     color: var(--tinta);
     font-weight: var(--peso-fuerte);
-  }
-
-  .pla-historia[data-cambiada] + .pla-cuenta > span {
-    text-decoration: underline 1.5px var(--acento);
-    text-underline-offset: 3px;
   }
 
   .pla-rato {

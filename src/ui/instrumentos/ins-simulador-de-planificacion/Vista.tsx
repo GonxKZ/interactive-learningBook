@@ -262,21 +262,15 @@ function Carril(
       data-tinte={estado.trabajos.indexOf(trabajo)}
       data-acabado={acabo === null ? undefined : ''}
     >
-      <div
-        className="pla-historia"
-        style={enElTiempo({ desde: 0, hasta: situacion === 'por-llegar' ? 0 : (acabo ?? estado.ahora) })}
-        {...pieza(idDeCuenta(trabajo))}
-      >
-        <span className="tiempo-tira">
-          {ratosDe(estado, trabajo).map((rato) => (
-            <i key={rato.desde} className="pla-rato" data-que={rato.que} style={enElTiempo(rato)} />
-          ))}
-        </span>
-        <i className="pla-llegada" style={enElInstante(llega)} />
-      </div>
-      <span className="pla-cuenta" aria-hidden>
+      <span className="tiempo-tira">
+        {ratosDe(estado, trabajo).map((rato) => (
+          <i key={rato.desde} className="pla-rato" data-que={rato.que} style={enElTiempo(rato)} />
+        ))}
+      </span>
+      <i className="pla-llegada" style={enElInstante(llega)} />
+      <span className="pla-cuenta" {...pieza(idDeCuenta(trabajo))}>
         <b>{nombre}</b>
-        <span>{conComa(lleva(estado, trabajo))}</span>
+        <span data-valor>{conComa(lleva(estado, trabajo))}</span>
       </span>
       {situacion !== 'listo' && (
         <Ficha

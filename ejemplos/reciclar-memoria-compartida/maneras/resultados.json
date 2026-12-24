@@ -1,0 +1,116 @@
+{
+  "id": "reciclar-memoria-compartida/maneras",
+  "huella": "e63d740598d7215e90204398d3874da17b731432e73d4914d33bdcbacfc2c224",
+  "huellas": {
+    "manifiesto": "e45e086932b5781d3ed36606774c894829c0582d82e37a47ef90bd7f6077767a",
+    "archivos": [
+      {
+        "nombre": "tarifas.h",
+        "huella": "dde30c1b2431f2c8a549197b45246b19b4610f28595f6285d303790997db066e"
+      },
+      {
+        "nombre": "contar.h",
+        "huella": "4e9c18b87cee8f83a972d60d68e07ae608b3841e6922b423cfc36f04a7abc11c"
+      },
+      {
+        "nombre": "barrera.h",
+        "huella": "fef9a84bd7584cd597a7097cbdda077f4be88fc433104270f73ff2b811961326"
+      },
+      {
+        "nombre": "peligro.h",
+        "huella": "70610198e587432828e013f78bcea25b58f047b6e7ada85c33eed125a9c67933"
+      },
+      {
+        "nombre": "epocas.h",
+        "huella": "6a0e4f7d85a189cef3578ce9f4cdf92341529245a090729625b7e47ab8a6cfc2"
+      },
+      {
+        "nombre": "reposo.h",
+        "huella": "922433e14eadc17fccc008feb5874c01fe75e156147c9c238fcc9bab23e5de2c"
+      },
+      {
+        "nombre": "reloj.h",
+        "huella": "86c2a576a55a147ceb1bdb4ac9c6ac81fca8f56fd9221f8a2d1bef343e2da8f4"
+      },
+      {
+        "nombre": "probar.cpp",
+        "huella": "48a5d002015cc2533f33af68a5c0ad97560cba433cff9054a8f2ff4b345db99f"
+      },
+      {
+        "nombre": "dormido.cpp",
+        "huella": "fdfce66997984229406d9177eb3dfe9868aec648a6c2cef845e3c2d997aa858d"
+      },
+      {
+        "nombre": "medir.cpp",
+        "huella": "e497c324f9c681e37e4a1464174d70119fa383a5663f0221ee63078103f0cc58"
+      },
+      {
+        "nombre": "publicar.cpp",
+        "huella": "721326de0a15fbf59ece555a305d41dd85976ffd4a84fdce385dd77cf69ff26f"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-24T18:09:06.270Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1398,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 49.5
+  },
+  "pasos": [
+    {
+      "id": "probar",
+      "orden": "g++ -std=c++26 -O2 -Wall -Wextra probar.cpp -o probar && ./probar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                           mal   sin liberar\ncerrojo de lectores          0             0\ncontar referencias           0             0\npunteros de peligro          0             0\n  con barrera ajena          0             0\népocas                       0             0\n  con barrera ajena          0             0\nreposo                       0             0\n",
+      "errores": ""
+    },
+    {
+      "id": "probar-asan",
+      "orden": "g++ -std=c++26 -O1 -g -fsanitize=address probar.cpp -o probar-a && ./probar-a",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                           mal   sin liberar\ncerrojo de lectores          0             0\ncontar referencias           0             0\npunteros de peligro          0             0\n  con barrera ajena          0             0\népocas                       0             0\n  con barrera ajena          0             0\nreposo                       0             0\n",
+      "errores": ""
+    },
+    {
+      "id": "dormido",
+      "orden": "g++ -std=c++26 -O2 -Wall -Wextra dormido.cpp -o dormido && ./dormido",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                      mientras duerme    al despertar\ncontar referencias                 1               0\npunteros de peligro               10              14\népocas                         10000              36\nreposo                         10000               0\ncada una ocupa 24 bytes\n",
+      "errores": ""
+    },
+    {
+      "id": "medir",
+      "orden": "g++ -std=c++26 -O2 -Wall -Wextra medir.cpp -o medir && ./medir > medidas.txt && sed -n '1,4p;$p' medidas.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                        1 hilo  2 hilos  4 hilos  8 hilos\nsin proteger               1.1      1.3      1.3      1.4\ncerrojo de lectores       16.7     95.1    203.7    383.6\ncontar referencias        22.9    261.3    930.3      0.0\n¿contar referencias sin cerrojos? no\n",
+      "errores": ""
+    },
+    {
+      "id": "medir-todo",
+      "orden": "head -9 medidas.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                        1 hilo  2 hilos  4 hilos  8 hilos\nsin proteger               1.1      1.3      1.3      1.4\ncerrojo de lectores       16.7     95.1    203.7    383.6\ncontar referencias        22.9    261.3    930.3      0.0\npunteros de peligro        4.7      5.0      5.2      5.4\n  con barrera ajena        2.3      2.4      2.4      2.5\népocas                     4.6      5.1      5.4      5.7\n  con barrera ajena        3.3      3.4      3.5      3.7\nreposo                     1.2      1.3      1.3      1.4\n",
+      "errores": ""
+    },
+    {
+      "id": "publicar",
+      "orden": "g++ -std=c++26 -O2 -Wall -Wextra publicar.cpp -o publicar && ./publicar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                      sin lectores  3 lectores  7 lectores\ncontar referencias              58         866        2462\npunteros de peligro             49         297         573\n  con barrera ajena            162         597         981\népocas                          42         374         671\n  con barrera ajena            152         623        1034\nreposo                          42         507         891\n",
+      "errores": ""
+    }
+  ]
+}

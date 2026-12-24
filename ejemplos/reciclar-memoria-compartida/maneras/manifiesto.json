@@ -67,7 +67,7 @@
       "espera": {
         "clase": "exito",
         "salida": {
-          "patron": "contar referencias +\\d(.|\\n)*sin cerrojos"
+          "patron": "contar referencias( +[1-9]\\d*\\.\\d){4}(.|\\n)*sin cerrojos"
         }
       },
       "limites": {

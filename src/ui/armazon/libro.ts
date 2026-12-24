@@ -84,6 +84,20 @@ function sinEscapar(trozo: string): string {
   }
 }
 
+/**
+ * Lleva a su sitio el punto que marca dónde acaba el último pliego (`.paginas::after`). Se escribe en una regla: como
+ * propiedad del libro la heredaría todo lo que hay dentro, y habría que volver a mirar los estilos del capítulo entero.
+ */
+function topeDelLibro(): (pixeles: number) => void {
+  const hoja = new CSSStyleSheet();
+  hoja.replaceSync('.paginas::after { translate: 0 }');
+  document.adoptedStyleSheets = [...document.adoptedStyleSheets, hoja];
+  const [regla] = hoja.cssRules;
+  return (pixeles) => {
+    if (regla instanceof CSSStyleRule) regla.style.translate = `${String(pixeles)}px`;
+  };
+}
+
 export function abrirLibro(libro: HTMLElement): void {
   const encontrar = (selector: string): HTMLElement => {
     const elemento = libro.querySelector<HTMLElement>(selector);
@@ -127,15 +141,18 @@ export function abrirLibro(libro: HTMLElement): void {
   };
 
   const vigia = vigilar(paginas, paginaDe, pedirRecomponer);
+  const ponerTope = topeDelLibro();
 
   function componer(): void {
-    libro.style.setProperty('--pliegos', '0');
+    ponerTope(0);
     hojas = getComputedStyle(libro).getPropertyValue('--hojas').trim() === '2' ? 2 : 1;
     ancho = paginas.clientWidth / hojas;
     alto = paginas.clientHeight;
     ponerEnSuPliego(paginas, ancho, hojas);
     total = cuantasPaginas(paginas.scrollWidth, ancho);
-    libro.style.setProperty('--pliegos', String(Math.ceil(total / hojas)));
+    const pliegos = Math.ceil(total / hojas);
+    ponerTope(pliegos * ancho * hojas - 1);
+    libro.dataset['pliegos'] = String(pliegos);
     bloques = medirBloques(paginas, ancho);
     notas = repartirNotas(paginas.querySelectorAll<HTMLElement>('.ed-f:not([data-caja] *)'), paginaDe);
     // Primero se miran todas y luego se escriben: cada cifra escrita obligaría a colocar otra vez el capítulo para mirar

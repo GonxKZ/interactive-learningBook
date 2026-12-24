@@ -1,0 +1,14 @@
+2 + 3 = 5
+9223372036854775807 + 1 = desbordamiento
+2 - 5 = -3
+-9223372036854775808 - 1 = desbordamiento
+6 * 7 = 42
+4611686018427387904 * 2 = desbordamiento
+7 / 2 = 3
+-7 / 2 = -3
+1 / 0 = division-por-cero
+-9223372036854775808 / -1 = desbordamiento
+7 % 3 = 1
+-7 % 3 = -1
+7 % -3 = 1
+1 % 0 = division-por-cero

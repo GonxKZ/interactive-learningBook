@@ -1,0 +1,492 @@
+Quieres saber si en un texto sale una frase, y dónde. El texto son tres capítulos de este libro puestos uno detrás de otro hasta juntar medio millón de letras. La frase es «de los servicios», que no está.
+
+Hay una manera que se le ocurre a cualquiera, y es ponerse en la primera letra del texto, comparar, pasar a la segunda y volver a comparar. En 1977 se publicó otra que no mira dos veces la misma parte del texto si puede evitarlo, y que promete no pasar nunca de dos comparaciones por letra.
+
+<Predice id="la-famosa-o-la-ingenua" pregunta="Con este texto y esta frase, ¿cuál acaba antes?">
+  <Opcion>La de 1977, por bastante</Opcion>
+  <Opcion>Tardan lo mismo, porque la frase no está</Opcion>
+  <Opcion correcta>La que se le ocurre a cualquiera</Opcion>
+  <Respuesta>
+  La que se le ocurre a cualquiera. La otra, escrita como se explica en los cursos, tarda más, y según el rato llega al doble.
+  </Respuesta>
+</Predice>
+
+<Salida ejemplo="algoritmos-de-cadenas/buscadores" paso="dos" />
+
+La promesa es verdad, y en este capítulo se demuestra. También vas a ver un texto en el que la primera se hunde y la segunda ni se entera. Con el texto de un libro no ocurre nada de eso, y lo que decide es cuánto cuesta cada letra. Al final habrá otra manera más de diez veces más rápida que cualquiera de las dos, y esa no promete nada.
+
+Los tiempos de este capítulo van en ciclos del procesador. El portátil estaba en modo de ahorro, a 1,4 GHz, y con más programas en marcha, así que fíate de las diferencias grandes y no de los decimales. Alguna búsqueda sale en dos tablas con números distintos, y esa diferencia es lo que estorbaban los demás en cada rato.
+
+## Probar en todos los sitios
+
+<Desarrolla tema="busqueda-ingenua" />
+
+A lo que se busca se le llama patrón, y al problema, <Define id="busqueda-de-patrones">búsqueda de patrones</Define>. Esta es la manera directa, que en los libros lleva el nombre de búsqueda ingenua:
+
+<Codigo ejemplo="algoritmos-de-cadenas/buscadores" archivo="buscar.hpp" region="ingenua" />
+
+Si el patrón tiene *m* letras y el texto *n*, hay *n* − *m* + 1 sitios donde empezar, y en cada uno se comparan como mucho *m*. Con medio millón de letras y un patrón de dieciséis podrían ser casi ocho millones de comparaciones. Para que ocurra, cada intento tiene que ir bien hasta la última letra. Pasa buscando `aaaaaaaaaaaaaaab` en un texto que solo tiene aes.
+
+En un texto corriente la primera letra casi nunca es la buena, y se pasa al sitio siguiente sin haber mirado ninguna más. Con 26 letras al azar, una de cada 26 veces hay que mirar la segunda, una de cada 676 la tercera, y así.
+
+<Ecuacion id="ec-letras-por-sitio" />
+
+Salen 1,04 letras por sitio, y casi da igual lo largo que sea el patrón. Entre el peor caso y el corriente hay quince veces de diferencia, con el mismo programa. En la fórmula se puede bajar el alfabeto a cuatro letras, que es lo que tiene el <C id="indices-de-texto">ADN</C>, y todavía se queda en 1,33.
+
+## No volver atrás en el texto
+
+### Lo que ya se sabe cuando falla
+
+<Desarrolla tema="funcion-de-fallo" />
+
+Buscas «abacabab» y han casado las siete primeras letras. La octava tenía que ser una b y es una c. La versión ingenua lo olvida todo, se mueve un sitio y vuelve a leer letras del texto que ya ha leído. Se lo podía haber ahorrado, porque se sabe cuáles son, las siete primeras del patrón, «abacaba».
+
+Si el patrón estuviera en otro sitio que se solape con este, tendría que empezar dentro de esas siete letras, y su principio tendría que coincidir con el final de lo leído. «abacaba» empieza por «aba» y acaba por «aba». Ahí puede haber uno, y ya lleva tres letras buenas. No puede haberlo antes, porque no hay ningún trozo más largo que esté a la vez al principio y al final. Se sigue comparando desde la cuarta letra del patrón, y en el texto no se retrocede.
+
+Un trozo que está al principio y al final de una cadena se llama **borde** <F id="laaksonen-2018-cph" en="p. 254" />. La cadena entera también lo es, y esa no sirve, porque dejaría el patrón donde estaba. Todo lo que hay que saber del patrón es cuánto mide el borde más largo de cada uno de sus comienzos, sin contar el entero, y depende solo del patrón, así que se apunta en una tabla antes de empezar.
+
+<Predice id="siete-y-una-c" pregunta="Han casado las siete primeras letras de «abacabab», y la siguiente del texto es una c. Después de leer esa c, ¿cuántas letras del patrón casan?">
+  <Opcion>Ninguna</Opcion>
+  <Opcion>Tres</Opcion>
+  <Opcion correcta>Cuatro</Opcion>
+  <Respuesta>
+  Cuatro. De las siete quedan tres, «aba», y la cuarta letra del patrón es una c. La misma letra que ha roto un intento hace avanzar el siguiente.
+  </Respuesta>
+</Predice>
+
+<Lamina id="lam-funcion-de-fallo" recorrido="una-c-de-mas" />
+
+La <Define id="funcion-de-fallo">función de fallo</Define> es esa tabla. Para cada *j*, cuántas letras siguen valiendo cuando casaban *j* y la que viene no es la buena:
+
+<Salida ejemplo="algoritmos-de-cadenas/buscadores" paso="tabla" />
+
+El −1 de la primera fila quiere decir que no casaba nada, y que esta letra del texto se da por perdida. Con la tabla, buscar es esto:
+
+<Codigo ejemplo="algoritmos-de-cadenas/buscadores" archivo="buscar.hpp" region="kmp" />
+
+La `i` solo sube. Si `patron[j]` no es la letra que ha llegado, se va cayendo de borde en borde hasta que una sirva o no quede ninguna. Así, el texto puede venir de una cinta o de la red, y no hay que guardar nada de lo que ya ha pasado.
+
+Falta calcular la tabla, y se hace con el mismo truco. Se busca el patrón dentro de sí mismo, empezando un sitio más allá, y lo que casa en cada momento es el borde:
+
+<Codigo ejemplo="algoritmos-de-cadenas/buscadores" archivo="buscar.hpp" region="fallo" />
+
+Usa la parte de `fallo` que ya está hecha para calcular la siguiente. Es <C id="programacion-dinamica">programación dinámica</C>.
+
+### Una máquina que lee letras
+
+<Desarrolla tema="kmp-como-automata" />
+
+La segunda mitad de la salida cuenta lo mismo de otra manera. Lo único que recuerda el programa de todo lo que ha leído es un número, cuántas letras casan. Llega una letra y ese número cambia a otro. Es un <T id="automata-finito">autómata finito</T> con un estado por cada valor de *j*, y al llegar al 8 se ha encontrado el patrón. Búscate el 7 y la c, y verás el 4 de antes.
+
+Con la tabla completa bastaría una consulta por letra, sin ningún bucle. Tiene un inconveniente, y es que con 256 letras posibles y un patrón de mil son 256 000 casillas. La función de fallo guarda mil números y calcula las demás casillas cuando hacen falta.
+
+Calcularlas cuesta comparaciones, y hay letras que piden varias. ¿Cuántas en total? Con cada letra del texto hay una comparación que la cierra, la que acierta o la que falla cuando ya no casa nada. Esas son *n*. Las demás son fallos que bajan *j* y dejan la letra para volver a compararla. Pero *j* empieza en 0, solo sube con un acierto y sube de uno en uno, así que en todo el texto no puede bajar más de *n* veces. En total son como mucho 2*n* <F id="knuth-morris-pratt-1977-kmp" en="p. 3" />.
+
+Es una cuenta <T id="analisis-amortizado">amortizada</T>. Una letra suelta puede costar muchas comparaciones, y para eso las anteriores han tenido que ir bien. Con la tabla pasa lo mismo, y son como mucho 2*m*.
+
+<Instrumento id="ins-kmp-paso-a-paso" />
+
+### El verano de 1969
+
+<Desarrolla tema="la-historia-de-kmp" />
+
+James Morris estaba escribiendo un editor de texto para un CDC 6400. El archivo se iba leyendo a trozos, y poder volver atrás complicaba mucho el manejo de los búferes. Pensó en autómatas y dio con una manera de no retroceder. A los demás programadores del sistema les pareció demasiado complicada. Unos meses después abrió el programa y vio que lo habían arreglado tanto que ya no funcionaba <F id="knuth-morris-pratt-1977-kmp" en="§7, p. 16" />.
+
+Donald Knuth llegó por otro lado a principios de 1970. Stephen Cook acababa de demostrar que todo lo que reconoce cierta clase de autómata se puede reconocer en un tiempo proporcional a lo que mide la entrada, aunque el autómata tarde muchísimo más. Knuth conocía un problema de palíndromos que cumplía la condición y que él no sabía resolver tan deprisa. Se puso a seguir la demostración de Cook a mano, paso por paso, durante horas, para ver de dónde salía la rapidez, y lo que encontró servía también para buscar en un texto. Cuenta que fue la primera vez que la teoría de autómatas le enseñó a resolver un problema de programación mejor de lo que él sabía <F id="knuth-morris-pratt-1977-kmp" en="§7, pp. 16-17" />.
+
+Se lo enseñó a Vaughan Pratt, que cambió la tabla para que no dependiera de cuántas letras hay en el alfabeto. Y cuando Pratt se lo contó a Morris, este le dijo que ese algoritmo era el suyo. No sabía, eso sí, que tardara tan poco, y se alegró de enterarse. A Knuth le sentó bastante mal que lo hubiera encontrado antes que él y sin conocer el teorema de Cook, y lo dejó por escrito <F id="knuth-morris-pratt-1977-kmp" en="§7, p. 17" />. <Hito id="ms-1977-kmp-linear-string-matching">El artículo de los tres</Hito> salió en 1977, y al algoritmo se le llama por sus iniciales, KMP.
+
+En el mismo artículo avisan de lo que has visto al empezar. Tal como lo presentan, dicen, probablemente no compite con la versión ingenua en datos corrientes, y en la página siguiente, que bien escrito debería ir bastante más deprisa que ella <F id="knuth-morris-pratt-1977-kmp" en="pp. 6-7" />. Lo primero se puede ver contando las letras que mira cada uno:
+
+<Salida ejemplo="algoritmos-de-cadenas/buscadores" paso="contar-dos" />
+
+En este libro la ingenua mira 1,06 por cada letra del texto y KMP, 1,04. Solo se puede ahorrar lo que se había casado, y casi nunca se ha casado nada. A cambio, nuestro KMP cuesta más por letra. La vuelta siguiente necesita la `j` de esta, y una vuelta no puede empezar hasta que la anterior ha acabado. En la ingenua cada sitio se empieza de cero, y el procesador va adelantando varios a la vez, como se cuenta en <C id="fuera-de-orden" />.
+
+Con las aes es al revés. La ingenua mira 16 por letra y KMP, 2, que es su tope.
+
+El arreglo que dan es tratar aparte el caso en que no casa ninguna letra, que en un libro es casi siempre. Mientras dure, lo único que hay que hacer es buscar la primera letra del patrón, y no hay ninguna `j` que esperar:
+
+<Codigo ejemplo="algoritmos-de-cadenas/buscadores" archivo="buscar.hpp" region="kmp-con-bucle" />
+
+Con ese bucle KMP va por delante de la ingenua, y sigue sin pasar de dos comparaciones por letra. A la ingenua se le puede poner el mismo, y con el mismo cuidado en las dos queda más o menos en empate. Los tiempos de todas están juntos al final, en «Lo que garantiza cada uno».
+
+## Empezar por el final
+
+<Desarrolla tema="boyer-moore-y-horspool" />
+
+En la primavera de 1974, Robert Boyer y J Strother Moore por un lado y R. W. Gosper por otro se dieron cuenta de que se puede hacer algo mejor que no releer, y es no leer. Lo cuenta Knuth en una posdata al artículo de KMP <F id="knuth-morris-pratt-1977-kmp" en="§8, p. 18" />.
+
+Buscas «servicios», de nueve letras. En lugar de la primera del texto, mira la novena. Si es una h, que no sale en la palabra, ninguno de los nueve primeros sitios vale, porque en todos ellos la h tendría que ser una letra de «servicios». De una sola mirada se avanza nueve. Si es una v, puede que sea la de la palabra, y hay que mover el patrón hasta que las dos coincidan, que son cinco sitios. Cuanto más largo el patrón, menos letras se leen.
+
+<Codigo ejemplo="algoritmos-de-cadenas/buscadores" archivo="buscar.hpp" region="horspool" />
+
+Lo que se avanza está en `salto`, con una casilla por cada uno de los 256 valores de un byte. Las letras que no salen valen *m*, y las demás, lo que hay desde su última aparición hasta el final. La última letra del patrón no se cuenta, porque daría un salto de cero.
+
+Boyer y Moore usan además otra tabla, que aprovecha lo que ya había casado por el final, en la línea de la función de fallo <F id="knuth-morris-pratt-1977-kmp" en="p. 19" />. La versión con una sola tabla es más corta y casi siempre basta. Wirth la explica paso a paso <F id="wirth-2012-ad" en="§1.9.3, pp. 45-46" />, y la biblioteca de C++ la llama Boyer-Moore-Horspool.
+
+Cuánto salta de media depende del alfabeto y del patrón:
+
+<Ecuacion id="ec-salto-de-horspool" />
+
+Con 26 letras son 12 de los 16 posibles. Con cuatro letras no llega a 4, por largo que sea el patrón, porque enseguida aparece una letra que sale cerca del final.
+
+<Predice id="el-peor-texto-de-horspool" pregunta="Se busca una b seguida de quince aes en un texto que solo tiene aes. ¿Cuántas letras mira Horspool por cada una del texto?" ejemplo="algoritmos-de-cadenas/buscadores" paso="contar">
+  <Opcion>Menos de una, porque salta</Opcion>
+  <Opcion>Dos, el mismo tope que KMP</Opcion>
+  <Opcion salida="aaaa, y buscar ba...a          1.00      1.00     17.00">Diecisiete, todas y una más</Opcion>
+  <Respuesta>
+  Diecisiete. Empieza por el final, casan quince aes, falla en la b, y la tabla dice que la a está a un sitio. La ingenua falla en la primera letra y mira una sola.
+  </Respuesta>
+</Predice>
+
+<Salida ejemplo="algoritmos-de-cadenas/buscadores" paso="contar" />
+
+En este libro lee 0,20 letras por cada una del texto, y eso que cuenta dos veces la última de cada ventana, una para compararla y otra para ir a la tabla. Con cuatro letras ya son 0,51.
+
+La fila del 17 es el peor caso de la ingenua dado la vuelta. La segunda tabla de Boyer y Moore arregla este caso, pero no todos. Con una corrección que hizo Ben Kuipers en esa tabla, Knuth demuestra que, si el patrón no está, las comparaciones que aciertan no pasan de 6*n* <F id="knuth-morris-pratt-1977-kmp" en="pp. 20-21" />.
+
+## Comparar números en lugar de letras
+
+### Un hash que se mueve
+
+<Desarrolla tema="rabin-karp" />
+
+Otra idea es resumir el patrón en un número y compararlo con el de cada trozo del texto que mida lo mismo. Si los números son distintos, los textos también lo son. Una <T id="funcion-hash">función hash</T> corriente no sirve, porque hay que leer el trozo entero para calcularla, y no se gana nada.
+
+Hace falta una que se pueda corregir. Las letras se toman como las cifras de un número escrito en una base cualquiera, y se guarda el resto de dividirlo entre algo. Al avanzar un sitio se quita la cifra de la izquierda, se multiplica todo por la base y se suma la nueva. Es lo que harías para pasar de 4815 a 8157 en un texto de cifras. Se le llama <Define id="hash-rodante">hash rodante</Define>, y buscar así, Rabin-Karp <F id="laaksonen-2018-cph" en="p. 255" />:
+
+<Codigo ejemplo="algoritmos-de-cadenas/buscadores" archivo="buscar.hpp" region="rabin-karp" />
+
+`peso` es lo que vale la cifra de la izquierda, la base multiplicada por sí misma *m* − 1 veces. El divisor es 2⁶¹ − 1, que es primo y tiene una ventaja. El resto sale con una suma y un desplazamiento, porque 2⁶¹ y 1 dan el mismo, igual que en decimal el resto de dividir entre 9 sale sumando las cifras.
+
+Cuando los dos números coinciden hay que comparar las letras. Dos trozos distintos pueden dar el mismo, y sin esa comprobación el programa diría que ha encontrado algo que no está. Quitarla es un error fácil de cometer, porque en las pruebas no se nota.
+
+Cuesta lo mismo con cualquier texto, siempre que haya pocas coincidencias. Donde gana es con muchos patrones de la misma longitud. Se meten sus números en una <C id="tablas-hash">tabla hash</C> y en cada sitio se hace una sola consulta, sean diez patrones o un millón.
+
+<Instrumento id="ins-hash-rodante" />
+
+### Dos textos que siempre dan lo mismo
+
+<Desarrolla tema="colisiones-fabricadas" />
+
+Dividir es caro, y hay un divisor que sale gratis. Si se usan enteros de 64 bits sin signo y se deja que se desborden, lo que queda es el resto de dividir entre 2⁶⁴. Hay quien lo hace, y elige la base al azar para que nadie pueda preparar un texto malo.
+
+<Predice id="sin-saber-la-base" pregunta="Un programa usa el resto entre 2⁶⁴ con una base impar secreta. ¿Se pueden preparar dos textos distintos que den el mismo número sin saber cuál es?">
+  <Opcion>No, haría falta conocer la base</Opcion>
+  <Opcion>Sí, pero con miles de millones de letras</Opcion>
+  <Opcion correcta>Sí, y basta con mil letras</Opcion>
+  <Respuesta>
+  Con 1024 letras hay dos que coinciden con todas las bases impares. Con algunas bases bastan 256.
+  </Respuesta>
+</Predice>
+
+<Codigo ejemplo="algoritmos-de-cadenas/colisiones" archivo="morse.py" region="morse" />
+
+<Salida ejemplo="algoritmos-de-cadenas/colisiones" paso="morse" />
+
+Los dos textos se construyen doblando. Cada vez, uno se alarga con el otro, y si medían L letras y la base es B, la diferencia entre sus dos números queda multiplicada por Bᴸ − 1. Primero L vale 1, y B − 1 es par. Después vale 2, y B² − 1 es el producto de dos pares seguidos, múltiplo de 8. B⁴ − 1 lo es de 16, y cada vez hay un factor 2 más. En los diez primeros pasos se juntan 1 + 3 + 4 + 5 + 6 + 7 + 8 + 9 + 10 + 11, que son 64. La diferencia es múltiplo de 2⁶⁴, y su resto, cero. Con una base par es todavía más fácil. Las letras que tienen otras 64 detrás, o más, están multiplicadas por un múltiplo de 2⁶⁴ y no cuentan.
+
+Por eso no se recomiendan como divisor ni 2³² ni 2⁶⁴ <F id="laaksonen-2018-cph" en="p. 257" />. Con un primo no hay factores que juntar. Para que dos textos de *m* letras coincidan, la base tiene que ser una de las soluciones de una ecuación de grado menor que *m*, y módulo un primo hay menos de *m* soluciones. Con mil letras son menos de mil bases malas entre más de dos trillones. Si la base se elige al azar cuando el programa arranca, quien prepara el texto no sabe a cuál apuntar. Y aunque acertara, se comparan las letras, y lo que se pierde es tiempo.
+
+## Cada sitio, comparado con el principio
+
+<Desarrolla tema="algoritmo-z" />
+
+Hay otra tabla que cuenta lo mismo que la función de fallo desde el otro lado. El <Define id="algoritmo-z">algoritmo Z</Define> calcula, para cada sitio de una cadena, cuántas letras seguidas coinciden con las del principio <F id="laaksonen-2018-cph" en="pp. 257-259" />:
+
+<Codigo ejemplo="algoritmos-de-cadenas/zeta" archivo="zeta.cpp" region="zeta" />
+
+Entre `desde` y `hasta` está el trozo que ha coincidido más a la derecha. Es una copia del principio de la cadena, así que lo que hay en cada sitio de dentro ya se miró cuando se pasó por el original, en `i - desde`. Solo se compara más allá de `hasta`, y `hasta` no retrocede.
+
+Para buscar se escribe el patrón, una letra que no salga en ningún sitio, y el texto. Donde ponga *m*, ahí está:
+
+<Salida ejemplo="algoritmos-de-cadenas/zeta" paso="zeta" />
+
+Las comparaciones que aciertan mueven `hasta`, y las que fallan son una por sitio como mucho. Son también menos de 2*n*. Con mil aes, 999.
+
+Se escribe en menos líneas que KMP con su tabla. A cambio pide un array tan largo como el texto, y KMP solo como el patrón.
+
+## Muchas palabras a la vez
+
+<Desarrolla tema="aho-corasick" />
+
+Un filtro de mensajes tiene una lista de mil palabras. Buscarlas una a una es leer el texto mil veces.
+
+El artículo de KMP dice cómo hacerlo de una pasada, y que Alfred Aho y Margaret Corasick lo encontraron por su cuenta <F id="knuth-morris-pratt-1977-kmp" en="p. 9" />. Se le llama <Define id="aho-corasick">Aho-Corasick</Define>. Se empieza por meter las palabras en un <T id="arbol-radix">trie</T>, un árbol en el que se baja letra a letra y las que empiezan igual comparten camino:
+
+<Codigo ejemplo="algoritmos-de-cadenas/varios" archivo="aho_corasick.hpp" region="trie" />
+
+En KMP había una fila de estados y aquí hay un árbol, y lo demás es igual. Lo que se ha leído es el camino desde la raíz. Si la letra que llega no tiene por dónde bajar, se cae al nodo cuyo camino sea el final más largo de lo leído. Con las cuatro palabras que pone el artículo de ejemplo, «abcab», «ababc», «bcac» y «bbc»:
+
+<Salida ejemplo="algoritmos-de-cadenas/varios" paso="articulo" />
+
+De «abca» se cae a «bca», que es de otra palabra. Al leer «ababcac», el programa ha encontrado «ababc», ha seguido, y sin releer nada estaba ya a la mitad de «bcac».
+
+Los fallos se calculan por pisos. El de un nodo está siempre más arriba que él, y cuando le toca ya está hecho:
+
+<Codigo ejemplo="algoritmos-de-cadenas/varios" archivo="aho_corasick.hpp" region="enlaza" />
+
+La última línea del bucle rellena las letras que no tienen hijo con el sitio al que se acabaría llegando. Es el autómata completo de antes, y al buscar no hay que caer:
+
+<Codigo ejemplo="algoritmos-de-cadenas/varios" archivo="aho_corasick.hpp" region="busca" />
+
+El bucle de dentro hace falta porque en un mismo sitio pueden acabar varias. Si se buscan «rata» y «ata», al llegar a la última a están las dos. `otra` lleva de una a la siguiente sin pasar por los nodos en los que no acaba ninguna.
+
+<Predice id="cuantas-para-juntarlas" pregunta="La versión que las busca juntas consulta una tabla por letra. La que va una a una usa el `find` de C++, que es muy rápido. ¿Con cuántas palabras empieza a compensar juntarlas?">
+  <Opcion>Con dos</Opcion>
+  <Opcion correcta>Con unas pocas decenas</Opcion>
+  <Opcion>Con varios cientos</Opcion>
+  <Respuesta>
+  Con diez va todavía por delante buscarlas una a una. Con treinta tarda ya el doble, y con mil, más de treinta veces más.
+  </Respuesta>
+</Predice>
+
+<Salida ejemplo="algoritmos-de-cadenas/varios" paso="medir" />
+
+Juntas cuestan casi lo mismo diez que cien. Con mil sube, y el programa sigue haciendo una consulta por letra. Cada nodo tiene 256 hijos de 4 bytes, más de un kilobyte, y 4460 nodos son más de 4 MB que ya no caben en las <C id="jerarquia-de-caches">cachés</C> más cercanas. Con listas mucho más largas habría que guardar los nodos de otra forma, sin una casilla por cada byte posible.
+
+## Preguntar por muchas letras a la vez
+
+### Ocho en un registro
+
+<Desarrolla tema="buscar-un-byte-en-una-palabra" />
+
+Todos los programas anteriores comparan las letras de una en una, y un registro de 64 bits tiene sitio para ocho. Hay una cuenta que dice si alguno de los ocho bytes es cero:
+
+<Codigo ejemplo="algoritmos-de-cadenas/un-byte" archivo="palabra.hpp" region="marca" />
+
+Al restar 1 a cada byte, los que valían cero se quedan en `ff`, con el bit de arriba a uno. También lo tienen los que ya lo traían, y de esos se deshace `~x`. Para buscar otra letra se hace antes un XOR con ella repetida ocho veces, y los bytes que la tenían quedan a cero <F id="agner-2025-optimizing-asm" en="p. 131" />. A manejar así varios datos dentro de un registro corriente se le llama <Define id="swar">SWAR</Define>.
+
+Prueba con «catorce.», y después cambiando algunas letras por ceros y por un 1:
+
+<Salida ejemplo="algoritmos-de-cadenas/un-byte" paso="marcas" />
+
+En la última palabra hay tres marcas y solo dos ceros. El tercer `80` es del 1. La resta se hace con los ocho bytes a la vez, el cero de abajo ha tenido que pedir prestado, y al 1 le han quitado dos. Un cero solo puede estropear lo que tiene por encima. La primera marca es siempre buena, y si se busca la última hay que comprobarla. En una máquina que guarde el primer byte en la parte alta, como las que se ven en <C id="bytes-y-texto" />, es al revés, y la dudosa es la primera.
+
+<Salida ejemplo="algoritmos-de-cadenas/un-byte" paso="medir" />
+
+De ocho en ocho cuesta unas cinco veces menos. `memchr`, que es la función de la biblioteca de C para esto, lee del orden de cincuenta letras por ciclo. Usa registros de 32 bytes, y eso lleva a la última manera.
+
+### Solo la primera y la última
+
+<Desarrolla tema="filtro-de-primera-y-ultima-letra" />
+
+Con AVX2 se pueden comparar 32 letras de golpe con una sola, y es lo que hacían las <C id="swisstables">SwissTables</C> con sus bytes de control. Buscar así la primera letra del patrón deja muchos candidatos, porque en un texto las letras se repiten. Pero se puede pedir a la vez otra cosa. En cada sitio *i*, que esté la primera letra, y que en *i* + *m* − 1 esté la última:
+
+<Codigo ejemplo="algoritmos-de-cadenas/buscadores" archivo="buscar.hpp" region="filtro" />
+
+`_mm256_cmpeq_epi8` pone `ff` donde coinciden y `00` donde no. El AND deja los sitios que cumplen las dos cosas, y `_mm256_movemask_epi8` los resume en 32 bits, uno por sitio. Solo en esos se compara el patrón entero. Con 26 letras al azar pasa uno de cada 676, y casi todas las vueltas acaban sin mirar nada más.
+
+<RayosX id="rx-filtro-primera-y-ultima" />
+
+Las dos últimas líneas hacen falta. Los sitios que quedan al final son menos de 32, y si se miran igual, la segunda carga lee más allá del texto. Este programa lo hace mal, y busca un patrón que no está en cien letras. Primero las pone al principio de una página de memoria, y después al final de una página que tiene detrás otra que no se puede leer:
+
+<Salida ejemplo="algoritmos-de-cadenas/orilla" paso="orilla" />
+
+En el primer caso lee bytes de otro, no pasa nada y el resultado es bueno. Con peor suerte, esos bytes completarían el patrón y contestaría que está en un sitio que cae medio fuera. El error estaba también ahí. Un programa así puede ir bien durante años, hasta el día en que un texto acaba justo donde acaba la memoria.
+
+### La instrucción que compara cadenas
+
+<Desarrolla tema="instrucciones-de-cadenas" />
+
+Los procesadores x86-64 tienen instrucciones hechas para esto, en el grupo SSE4.2. `PCMPESTRI` recibe dos trozos de hasta 16 bytes con su longitud. En el modo que sirve para buscar, contesta en qué sitio del segundo empieza el primero. Si solo cabe el principio, también vale, y contesta dónde empieza ese principio:
+
+<Codigo ejemplo="algoritmos-de-cadenas/sse42" archivo="sse42.hpp" region="sse42" />
+
+<Salida ejemplo="algoritmos-de-cadenas/sse42" paso="medir" />
+
+En la tercera línea, «el pat» está a medias al final del trozo. La instrucción dice 13, se avanza hasta ahí, y en la vuelta siguiente se ve entero. El manual de Intel explica así cómo hacer `strstr`, y para que un texto malo no obligue a releer combina la instrucción con la tabla de KMP <F id="intel-2026-optimization-manual-vol1" en="§14.3.3, pp. 422-425" />.
+
+Lo que tarda no depende de las letras que haya, porque hace la misma cuenta con todas. Con 26 letras sale varias veces más caro que el filtro, que usa tres instrucciones sencillas y el doble de bytes. Con cuatro letras van parecidos, porque al filtro se le cuelan muchos candidatos.
+
+## Lo que garantiza cada uno
+
+<Desarrolla tema="garantia-frente-a-caso-medio" />
+
+Todos juntos, con el `find` y el `memmem` de las bibliotecas, buscando un patrón de 16 letras que no está. Las tres primeras columnas son textos corrientes. Las otras tres son un texto de aes con patrones elegidos para hacer daño, quince aes y una b, una b y quince aes, y una b en medio:
+
+<Salida ejemplo="algoritmos-de-cadenas/buscadores" paso="medir" />
+
+Rabin-Karp hace las mismas cuentas en las seis, y a KMP no le hace daño ninguno de los tres últimos patrones. Son los que aguantan cualquier texto. El filtro es de los más rápidos en cinco columnas, y en la sexta se cae. Con la b en medio, la primera letra y la última están siempre bien, no se descarta ningún sitio, y hay que comparar en todos. En ese texto gana KMP.
+
+`find` depende de la primera letra del patrón. En libstdc++ la busca con `memchr` y compara desde ahí, así que con una b delante, que en ese texto no sale, va a varias decenas de letras por ciclo, y con quince aes delante tarda como la ingenua.
+
+Quien elige por el <T id="caso-medio">caso medio</T> se queda con el filtro, y quien elige por el peor, con KMP. También se pueden juntar los dos. Se empieza con el filtro y se cuentan los candidatos falsos, y si pasan de uno cada dos sitios, es que el texto o el patrón son malos para él, y se sigue con KMP desde donde se iba. Son dos líneas más y otro final:
+
+<Codigo ejemplo="algoritmos-de-cadenas/buscadores" archivo="buscar.hpp" region="mixta" />
+
+Es la última fila de la salida. En los textos corrientes tarda lo que el filtro, y en el que le hace daño, más o menos lo que KMP. Con patrones muy largos habría que contar letras comparadas y no candidatos, porque cada uno puede costar *m*.
+
+Hay una trampa al medir esto en la que caímos nosotros. La primera vez, el patrón que buscábamos en el texto de cuatro letras acababa en una z, que allí no sale nunca. El filtro no encontraba ni un candidato, y salía igual de rápido con cuatro letras que con 26. El patrón decide el resultado tanto como el algoritmo, y uno inventado deprisa suele ser de los fáciles.
+
+<Comparativa titulo="Qué promete cada manera de buscar">
+
+| | Comparaciones en el peor caso | Lo que prepara antes | Le va mal con |
+| --- | --- | --- | --- |
+| Ingenua | *n* · *m* | nada | patrones que casi casan en todas partes |
+| KMP | 2*n* | una tabla de *m* números | ninguno en especial |
+| Horspool | *n* · *m* | una tabla de 256 números | alfabetos pequeños y patrones cortos |
+| Rabin-Karp | *n* · *m* si se fabrican las coincidencias | un número | textos preparados por alguien que conozca la base |
+| Algoritmo Z | 2(*n* + *m*) | un array tan largo como el texto | textos que no caben en la memoria |
+| Aho-Corasick | una consulta por letra, más las apariciones | un árbol con todas las palabras | listas tan largas que el árbol no cabe en la caché |
+| Filtro con AVX2 | *n* · *m* | dos registros | patrones que acaban y empiezan por letras corrientes |
+
+</Comparativa>
+
+## En un programa de C++
+
+<Desarrolla tema="buscar-en-cpp" />
+
+Casi nunca hay que escribir nada de esto. `texto.find(patron)` es lo primero que hay que probar. La norma le permite costar *n* · *m* y añade que las implementaciones deberían hacerlo mejor <F id="07-spec-2026-wg21-cpp26-n5050" en="§27.3.3.9, párr. 1" />, sin decir cómo. `std::search` hace lo mismo con cualquier cosa que se pueda recorrer, con el mismo límite <F id="07-spec-2026-wg21-cpp26-n5050" en="§26.6.15, párr. 2" />, y admite además un **buscador**, un objeto que se prepara una vez con el patrón y se usa muchas:
+
+```cpp
+const std::boyer_moore_horspool_searcher buscador(patron.begin(), patron.end());
+const auto donde = std::search(texto.begin(), texto.end(), buscador);
+```
+
+`memmem` no es de C++ ni de C. Está en glibc y en otras bibliotecas, y busca bytes en un trozo de memoria. Los cinco, con este libro y una frase que empieza por «barcos de vela»:
+
+<Salida ejemplo="algoritmos-de-cadenas/en-cpp" paso="medir" />
+
+`find` va aquí varias veces más deprisa que con «de los servicios», porque una b sale mucho menos que una d. Le da igual lo que mida el patrón. Los de Boyer y Moore ganan al alargarlo, y con cuatro letras son los peores. Prepararlos cuesta unos cientos de ciclos, que no se notan en un libro y sí en una línea de ochenta letras.
+
+El buscador guarda dos iteradores al patrón y no una copia <F id="07-spec-2026-wg21-cpp26-n5050" en="§22.10.18.3" />. Si el patrón cambia, o desaparece porque era un `std::string` temporal, el buscador se queda con una tabla hecha para otras letras:
+
+<Codigo ejemplo="algoritmos-de-cadenas/en-cpp" archivo="cambiado.cpp" />
+
+<Salida ejemplo="algoritmos-de-cadenas/en-cpp" paso="cambiado" />
+
+En la tabla vieja la r no estaba, así que al ver una r salta cuatro sitios, y la rata se queda en medio.
+
+Todo esto lee el texto entero, o una buena parte, en cada búsqueda. Si es siempre el mismo y se le pregunta miles de veces, vale más prepararlo a él que preparar el patrón <F id="mit-6851-lec16" en="p. 1" />. Es lo que hace el buscador de este libro, y de eso trata <C id="indices-de-texto" />.
+
+## Ejercicios
+
+<Ejercicio id="una-tabla-a-lapiz" titulo="Una tabla a lápiz" tipo="lapiz">
+
+El patrón es «aabaaab».
+
+1. Escribe su función de fallo.
+2. Búscalo en «aabaacaabaaab» con KMP. ¿Cuánto vale *j* después de leer cada letra?
+3. ¿En qué letra del texto hay más comparaciones?
+
+<Pista>
+
+Para cada comienzo del patrón, busca el trozo más largo que esté al principio y al final sin ser el comienzo entero. «aabaa» empieza y acaba por «aa».
+
+</Pista>
+
+<Solucion>
+
+1. −1, 0, 1, 0, 1, 2, 2, 3. La fila del seis es la que engaña. «aabaaa» acaba por «aa», y «aaa» no está al principio.
+2. 1, 2, 3, 4, 5, 0, 1, 2, 3, 4, 5, 6, 7. En la última se ha encontrado, y empieza en la posición 6.
+3. En la c. Casaban cinco letras y se esperaba una a. Se cae a 2 y se espera una b, a 1 y se espera una a, a 0 y se espera otra a, y no queda nada. Son cuatro comparaciones para una letra, y solo se pueden pagar porque las cinco de antes han costado una cada una.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="ni-una-mas-de-dos" titulo="Ni una más de dos" tipo="lapiz">
+
+El texto son *n* aes y el patrón, *m* − 1 aes y una b, con *m* mayor que 1.
+
+1. ¿Cuántas comparaciones hace KMP, contando exactamente?
+2. La demostración dice que nunca pasan de 2*n*. ¿Se puede llegar justo a ese número?
+3. Knuth, Morris y Pratt afinan la tabla. Si al caer se va a comparar la misma letra que acaba de fallar, se cae directamente más abajo <F id="knuth-morris-pratt-1977-kmp" en="p. 5" />. ¿Cuántas comparaciones quedan con este texto?
+
+<Pista>
+
+Mira qué pasa con *j* cuando ya vale *m* − 1 y llega otra a.
+
+</Pista>
+
+<Solucion>
+
+1. Las primeras *m* − 1 letras cuestan una. Con cada una de las demás se compara con la b, falla, se cae a *m* − 2 y se acierta. Son dos. En total, (*m* − 1) + 2(*n* − *m* + 1), que es 2*n* − *m* + 1. Con medio millón de letras y *m* = 16 son 999 985, y en la salida sale 2.00.
+2. No. La primera letra cuesta una sola, porque *j* vale 0 y no hay de dónde caer. Con *m* = 2 y el texto de aes salen 2*n* − 1, que es lo más cerca que se puede estar.
+3. Las mismas. Al fallar la b se cae a *m* − 2, donde se espera una a, que es otra letra. La mejora se nota al revés. Con un patrón de aes y un texto que trae una b, la tabla corriente compara esa b con todas las aes, y la afinada con una sola.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="mejor-la-ingenua" titulo="Cuando gana la ingenua" tipo="instrumento">
+
+Con el instrumento de antes, busca un texto y un patrón de ocho letras en los que Horspool haga más comparaciones que la búsqueda ingenua. Después, uno en el que la ingenua haga más que KMP y Horspool juntos.
+
+<Pista>
+
+Una falla pronto si se equivoca en la primera letra del patrón. La otra, si se equivoca en la última.
+
+</Pista>
+
+<Solucion>
+
+Para lo primero, el principio del patrón tiene que ser malo y el final bueno, y el salto corto. Con «baaaaaaa» en un texto de aes, la ingenua hace una comparación por sitio y Horspool ocho, y avanza de uno en uno.
+
+Para lo segundo, al revés. Con «aaaaaaab», la ingenua hace ocho por sitio, KMP dos por letra, y Horspool falla en la b a la primera y avanza uno, con lo que se queda en una. Son ocho contra tres.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="una-lista-de-palabras" titulo="Una lista de palabras" tipo="codigo">
+
+Escribe un Aho-Corasick a partir de `aho_corasick.hpp`, sin la línea que rellena los atajos. Al buscar tendrás que caer de fallo en fallo, como en KMP.
+
+Pruébalo con textos de cien letras y diez palabras de una a cinco letras, todo al azar con un alfabeto de tres, contra diez búsquedas con `find`. Hazlo cien mil veces. Después compara lo que tardan los dos con las palabras del libro.
+
+<Pista>
+
+Con palabras tan cortas saldrán repetidas, y unas dentro de otras. Son los casos que hay que probar. Decide qué haces si una palabra está dos veces en la lista.
+
+</Pista>
+
+<Solucion>
+
+La búsqueda queda así, con un 0 donde no hay hijo:
+
+```cpp
+for (const unsigned char letra : texto) {
+    while (aqui != 0 && nodos[aqui].hijo[letra] == 0) aqui = nodos[aqui].fallo;
+    aqui = nodos[aqui].hijo[letra];
+    for (int n = aqui; n != 0; n = nodos[n].otra)
+        if (nodos[n].palabra >= 0) avisa(nodos[n].palabra);
+}
+```
+
+En `enlaza`, el fallo de un hijo ya no se lee de una casilla, y hay que buscarlo cayendo desde el fallo del padre con el mismo `while`. Es la línea más fácil de equivocar, y con el alfabeto de tres letras se ve enseguida.
+
+Las palabras repetidas acaban en el mismo nodo, y la segunda borra el número de la primera. O se quitan antes, o cada nodo guarda una lista.
+
+Los nodos podrían ser ahora mucho más pequeños, porque casi todos tienen un hijo o dos y no hace falta un array de 256. Se cambian comparaciones de más por memoria de menos, y con una lista muy larga puede salir a cuenta.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="mide-con-tu-texto" titulo="Mide con tu texto" tipo="diseno">
+
+Quieres elegir cómo buscar dentro de los mensajes de tus usuarios, y has visto las tablas de este capítulo. Piensa una prueba que te sirva a ti.
+
+¿Qué texto usas? ¿Qué patrones, y cuántos? ¿Los que están o los que no? ¿Qué mides, el tiempo medio o el peor? ¿Qué pasa si quien escribe los mensajes quiere que tu servidor vaya despacio?
+
+<Pista>
+
+Los mensajes son cortos. Fíjate en la última columna de la tabla de los cinco de C++.
+
+</Pista>
+
+<Solucion>
+
+El texto, mensajes de verdad, o generados con el mismo reparto de letras y longitudes. Las letras al azar no valen, porque la e sale mucho más que la w y los espacios más que ninguna.
+
+Los patrones, los que la gente busca, y entre ellos muchos que no están. Hay que probar cientos, y mirar cómo se reparten los tiempos. Con uno solo mides ese patrón.
+
+Con mensajes de ochenta letras, preparar un buscador de Boyer-Moore cuesta más que buscar, salvo que se prepare una vez para muchos mensajes. `find` es difícil de mejorar.
+
+Si alguien puede elegir a la vez el mensaje y el patrón, cuenta el peor caso. Con mil letras en el mensaje y cien en el patrón, la ingenua llega a unas cien mil comparaciones, que son una fracción de milisegundo. Limitar lo que puede medir el patrón es más sencillo que cambiar de algoritmo. Si los textos son de megabytes, ya no basta, y hace falta uno con garantía.
+
+</Solucion>
+
+</Ejercicio>

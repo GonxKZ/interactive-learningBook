@@ -1,0 +1,15 @@
+{
+  "id": "leyes-del-rendimiento/cadenas",
+  "titulo": "Lecturas en vuelo",
+  "archivos": ["cadenas.cpp", "medir.hpp"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "De una a sesenta y cuatro cadenas",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra cadenas.cpp -o cadenas && ./cadenas",
+      "espera": { "clase": "exito", "salida": { "contiene": "a la vez" } },
+      "limites": { "segundos": 180, "memoriaMiB": 2048 }
+    }
+  ],
+  "determinista": false
+}

@@ -1,0 +1,51 @@
+{
+  "id": "reflexion/rastro",
+  "huella": "00cecb67079a42f7ee97c32f1ffe08eca3a177af9d03c71421b192dd8021d2e0",
+  "huellas": {
+    "manifiesto": "fef6922635ff6c57fea1942323a0d2e22df1a1808467bea9596609f0a101f7c1",
+    "archivos": [
+      {
+        "nombre": "Ficha.java",
+        "huella": "e424568c1ee366ec432c610075d2dd6dbdf0c52f68711fcc5a05d41774d622ef"
+      },
+      {
+        "nombre": "ficha.cpp",
+        "huella": "1f34bc4f0848541f97200e75480583e10fd966cf317c395ec478ef87331490f8"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T16:39:05.825Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "javac": "javac 21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "java",
+      "orden": "javac Ficha.java && java Ficha masa 9",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "double x = 1.0\ndouble y = 2.0\nint vecinas = 7\ndouble masa = 0.5\nmasa vale ahora 9.0\n",
+      "errores": ""
+    },
+    {
+      "id": "cpp",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 ficha.cpp -o ficha && ./ficha",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1 2 7 0.5\n",
+      "errores": ""
+    },
+    {
+      "id": "buscar",
+      "orden": "javac Ficha.java && g++ -std=c++23 -Wall -Wextra -O2 ficha.cpp -o ficha && for f in 'Ficha$Particula.class' ficha; do echo \"$f: $(strings -a \"$f\" | grep -c vecinas)\"; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Ficha$Particula.class: 1\nficha: 0\n",
+      "errores": ""
+    }
+  ]
+}

@@ -402,7 +402,7 @@
   /* — Los bits de cada caso, una fila por cada vez que se encoge ————————————————— */
 
   .props__tira {
-    --boton: 1.75rem;
+    --boton: 45px;
 
     display: grid;
     grid-template-rows: minmax(0, 1fr) 1.125rem var(--boton);
@@ -500,18 +500,12 @@
     overflow-wrap: anywhere;
   }
 
-  @container vista (max-width: 26rem) {
-    .props__tira {
-      --boton: 45px;
-    }
-  }
-
   /* — El que falla ————————————————————————————————————————————————————————————— */
 
   .props__fallo {
     display: grid;
     grid-row: 5;
-    grid-template-rows: repeat(calc(1 + var(--numeros)), var(--dedo)) minmax(0, 1fr);
+    grid-template-rows: calc(var(--dedo) + 1px) repeat(var(--numeros), var(--dedo)) minmax(0, 1fr);
   }
 
   .props__fallo > p {

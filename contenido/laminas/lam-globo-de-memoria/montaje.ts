@@ -252,25 +252,35 @@ function memoriaDelInvitado({ globo, libres, cache, quien }: Estado): readonly S
   ];
 }
 
+/** Lo más que llega a hincharse. */
+const BULTOS = HINCHADO.globo;
+
+/** El globo tiene un bulto por gigabyte. Los que están sin hinchar esperan dentro del último. */
+function bulto(i: number, globo: number): Solido {
+  const mide: V3 = globo === 0 ? [0.7, 0.7, 0.7] : i < globo ? [4.3, 2.6, 2.5] : [1.4, 1.4, 1.4];
+  const enX = globo === 0 ? x(-1) + 1.8 : x(Math.min(i, globo - 1)) + 0.1;
+  return {
+    id: `globo-${String(i)}`,
+    pieza: 'invitado/globo',
+    forma: 'esfera',
+    en: [enX, Y.invitado + 0.1 + (globo > i || globo === 0 ? 0 : 0.6), Z.losas],
+    mide,
+    material: 'dato',
+    ...SUBE.globo,
+  };
+}
+
 /** El controlador, que es quien pide, el globo que sale de él y la manguera que viene de la bomba. */
 function elGlobo({ globo, quiere, quien }: Estado): readonly Solido[] {
   const pide = quien === 'globo' || quien === 'nucleo';
-  const ancho = Math.max(0.7, globo * PASO - 0.3);
-  const alto = globo === 0 ? 0.7 : 2.7 + 0.15 * globo;
+  // Hasta que el hipervisor no ha acabado de decirlo, el controlador no lo sabe.
+  const leFalta = globo < quiere && quien !== 'hipervisor';
   return [
     caja('controlador', 'invitado/globo', [x(-1), Y.invitado, Z.losas], [2.9, 0.9, LOSA.fondo], 'resina', {
       luz: pide ? 1 : 0,
-      impresos: enDosRenglones(['globo', globo < quiere ? `pide ${String(quiere)}` : enGigas(globo)], 1.06),
+      impresos: enDosRenglones(['globo', leFalta ? `pide ${String(quiere)}` : enGigas(globo)], 1.06),
     }),
-    {
-      id: 'globo',
-      pieza: 'invitado/globo',
-      forma: 'esfera',
-      en: [x(-1) + 1.45 + ancho / 2, Y.invitado + 0.1, Z.losas],
-      mide: [ancho, alto, Math.min(2.6, alto)],
-      material: 'dato',
-      ...SUBE.globo,
-    },
+    ...Array.from({ length: BULTOS }, (_, i) => bulto(i, globo)),
     ...flecha(
       'manguera',
       'hipervisor',
@@ -301,7 +311,10 @@ function grua({ globo, quien }: Estado): readonly Solido[] {
         SUBE.nucleo,
       ),
     ),
-    caja('carro', pieza, [enX, alto + 0.3, carril + 0.2], [4.4, 0.35, 1.9], 'oro', {
+    caja('carro', pieza, [enX, alto + 0.3, carril + 0.1], [1.8, 0.4, 0.9], 'oro', mas),
+    // El letrero, inclinado como los rótulos: tumbado, de lejos no se leía.
+    caja('carro/letrero', pieza, [enX, alto + 1.15, carril + 0.35], [4.2, 0.14, 1.6], 'oro', {
+      giro: [36, 0, 0],
       impresos: [letra('núcleo', 1.15, [0, 0], { letra: 'interfaz' })],
       ...mas,
     }),
@@ -331,8 +344,9 @@ const invitado = (estado: Estado): readonly Solido[] => {
     rotulo(
       'rotulo-invitado',
       'invitado',
-      [x(8) + 0.45, Y.invitado, Z.losas + 0.6],
+      [x(8) + 0.9, Y.invitado, Z.losas + 0.8],
       ['invitado', enGigas(LOSAS)],
+      SUBE.losas,
     ),
     ...memoriaDelInvitado(estado),
     ...elGlobo(estado),

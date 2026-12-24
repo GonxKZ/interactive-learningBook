@@ -1,0 +1,338 @@
+@import '../formas/formas.css';
+
+/*
+ * Un bit que se sostiene solo: arriba el circuito y abajo lo que ha ido valiendo. El color del volumen es solo de lo que
+ * vale 1, en los tubos, en los mandos y en el cronograma.
+ *
+ * `--t` va de 0 a 1 dentro del paso que se está viendo, y `--u` es lo que mide en pantalla una unidad del dibujo.
+ */
+@layer componentes {
+  .biestable {
+    --letra: 13;
+    --lleno: var(--acento);
+    /* Un renglón del cronograma, con lo que lo separa del siguiente. */
+    --renglon: 1.4375rem;
+    --alto-de-lo-demas: calc(
+      var(--filas) * var(--renglon) + var(--renglones) * 1.25rem + 1rem + 2 * var(--e3)
+    );
+
+    font-family: var(--letra-interfaz);
+  }
+
+  /* — El circuito ———————————————————————————————————————————————————————— */
+
+  /* Mide lo que deja la página, y nunca tan poco que la letra baje de once píxeles: lo que no quepa se recorre. */
+  .biestable__campo {
+    background: none;
+  }
+
+  .biestable__plano {
+    --minimo: calc(var(--ancho) * 0.69rem / var(--letra));
+
+    position: relative;
+    container-type: inline-size;
+    inline-size: max(
+      var(--minimo),
+      min(100%, 25rem, (var(--alto-de-dibujo, 34rem) - var(--alto-de-lo-demas)) * var(--ancho) / var(--alto))
+    );
+    aspect-ratio: var(--ancho) / var(--alto);
+    margin-inline: auto;
+  }
+
+  .biestable__plano > * {
+    --u: calc(100cqi / var(--ancho));
+  }
+
+  .biestable svg {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    overflow: visible;
+  }
+
+  .biestable text {
+    fill: currentColor;
+    font-size: calc(var(--letra) * 1px);
+    line-height: 1;
+    text-anchor: middle;
+    dominant-baseline: central;
+    user-select: none;
+  }
+
+  .biestable__toque {
+    fill: transparent;
+  }
+
+  .biestable__caja {
+    fill: var(--papel);
+    stroke: var(--linea-firme);
+    stroke-width: 1;
+  }
+
+  /* Los cables no se tocan: lo que se toca es la puerta de la que salen. */
+  .biestable__hilo {
+    fill: none;
+    pointer-events: none;
+    --avance: clamp(0, calc((var(--t) - var(--desde)) / var(--dura)), 1);
+  }
+
+  /* Al cruzarse, el de encima aparta al de debajo. */
+  .biestable__halo {
+    stroke: var(--papel);
+    stroke-width: 7;
+  }
+
+  .biestable__borde {
+    stroke: var(--tinta-secundaria);
+    stroke-width: 4;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+  }
+
+  .biestable__borde[data-encendida] {
+    stroke: var(--tinta);
+    stroke-width: 5.2;
+  }
+
+  .biestable__dentro {
+    stroke: var(--papel-elevado);
+    stroke-width: 2.4;
+    stroke-linejoin: round;
+  }
+
+  .biestable__dentro[data-lleno] {
+    stroke: var(--lleno);
+  }
+
+  /* Lo nuevo avanza por el tubo y tapa lo de antes. */
+  .biestable__dentro[data-llega] {
+    stroke-dasharray: 1 2;
+    stroke-dashoffset: calc((1.001 - var(--avance)) * 1px);
+  }
+
+  /* — Las puertas ———————————————————————————————————————————————————————— */
+
+  .biestable__cartulina,
+  .biestable__burbuja {
+    fill: var(--papel-elevado);
+    stroke: var(--tinta-secundaria);
+    stroke-width: 1.3;
+    stroke-linejoin: round;
+  }
+
+  .biestable__sombra {
+    fill: var(--sombra-leve);
+    translate: 1px 2.5px;
+  }
+
+  .biestable__puerta[data-lleno] .biestable__cartulina {
+    fill: var(--acento-suave);
+  }
+
+  /* Vale una cosa y sus entradas mandan otra. */
+  .biestable__puerta[data-pendiente] .biestable__cartulina {
+    stroke: var(--tinta);
+    stroke-width: 2;
+    stroke-dasharray: 3.2 2.4;
+  }
+
+  .biestable .biestable__bit {
+    font-family: var(--letra-codigo);
+    font-weight: var(--peso-fuerte);
+    font-size: calc((var(--letra) + 1) * 1px);
+  }
+
+  .biestable__nombre {
+    color: var(--tinta-secundaria);
+  }
+
+  .biestable .biestable__hace {
+    text-anchor: start;
+  }
+
+  /* — La compuerta de cada latch ——————————————————————————————————————————— */
+
+  .biestable__guia {
+    fill: none;
+    stroke: var(--linea-firme);
+    stroke-width: 1;
+  }
+
+  .biestable__hoja {
+    --m: clamp(0, calc((var(--t) - var(--desde)) / var(--dura)), 1);
+    fill: var(--tinta);
+    translate: 0 calc((var(--era) + (var(--es) - var(--era)) * var(--m)) * -20px);
+  }
+
+  /* — Los mandos ————————————————————————————————————————————————————————— */
+
+  .biestable__mando {
+    position: absolute;
+    inset-block-start: calc(var(--y) * var(--u));
+    inset-inline-start: calc(var(--x) * var(--u));
+    inline-size: calc(var(--mide) * var(--u));
+    block-size: calc(var(--mide-alto) * var(--u));
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 3px;
+    background: linear-gradient(var(--linea-firme), var(--linea-firme)) center / 1.5px
+      calc(100% - 14 * var(--u)) no-repeat var(--papel-hundido);
+    box-shadow:
+      0 0 0 1px var(--linea-firme),
+      inset 0 2px 3px var(--sombra-de-papel);
+    color: var(--tinta);
+    font: inherit;
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .biestable__mando:disabled {
+    cursor: default;
+  }
+
+  .biestable__mando:focus-visible {
+    outline: var(--trazo-firme) solid var(--foco);
+    outline-offset: 2px;
+  }
+
+  .biestable__pomo {
+    --m: clamp(0, calc((var(--t) - var(--desde)) / var(--dura)), 1);
+    --sube: calc(var(--era) + (var(--es) - var(--era)) * var(--m));
+
+    position: absolute;
+    inset-inline: calc(2 * var(--u));
+    inset-block-end: calc((2 + var(--sube) * 14) * var(--u));
+    block-size: calc(20 * var(--u));
+    display: grid;
+    place-items: center;
+    border-radius: 2px;
+    background: var(--papel-elevado);
+    box-shadow:
+      0 0 0 1px var(--tinta-secundaria),
+      0 2px 3px var(--sombra-de-papel);
+    font: var(--peso-fuerte) calc((var(--letra) + 1) * var(--u)) / 1 var(--letra-codigo);
+  }
+
+  .biestable__pomo[data-lleno] {
+    background: var(--lleno);
+    color: var(--sobre-acento);
+  }
+
+  /* — Lo que se dice debajo ——————————————————————————————————————————————— */
+
+  .biestable .formas__frase {
+    font-size: 0.8125rem;
+    line-height: 1.25rem;
+  }
+
+  .biestable__muestra {
+    display: inline-block;
+    box-sizing: border-box;
+    inline-size: 1.125rem;
+    block-size: 0.75rem;
+    margin-inline-end: 0.375rem;
+    vertical-align: -0.0625rem;
+    border: 1.5px dashed var(--tinta);
+    border-radius: 2px;
+  }
+
+  /* — El cronograma ——————————————————————————————————————————————————————— */
+
+  .biestable__tiempo {
+    position: relative;
+    display: grid;
+    grid-template-rows: repeat(var(--filas), auto) auto;
+    grid-template-columns: max-content minmax(0, 1fr);
+    column-gap: var(--e2);
+  }
+
+  .biestable__senal {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    align-items: center;
+    block-size: var(--renglon);
+  }
+
+  .biestable__senal-nombre {
+    font-size: 0.75rem;
+  }
+
+  .biestable__via {
+    position: relative;
+    block-size: 0.875rem;
+  }
+
+  .biestable__via > i,
+  .biestable__ahora > i {
+    position: absolute;
+    box-sizing: border-box;
+    inset-inline-start: calc(var(--desde) * 100%);
+    inline-size: calc(var(--dura) * 100%);
+    inset-block: 0;
+  }
+
+  /* El tubo por el que va la señal, hasta el paso que se está viendo. */
+  .biestable__andado {
+    border-block-end: 1.5px solid var(--tinta-secundaria);
+  }
+
+  .biestable__uno {
+    background: var(--lleno);
+    border: 1px solid var(--tinta-secundaria);
+  }
+
+  .biestable__via > .biestable__ventana {
+    inset-block: -0.1875rem;
+  }
+
+  .biestable__ventana,
+  .biestable__muestra[data-de='ventana'] {
+    border: 1px solid var(--tinta);
+    border-radius: 2px;
+    background: repeating-linear-gradient(-45deg, var(--tinta) 0 1px, transparent 1px 4px);
+  }
+
+  .biestable__ventana[data-mal] {
+    border-width: 2.5px;
+  }
+
+  .biestable__ahora {
+    position: relative;
+    grid-row: 1 / -2;
+    grid-column: 2;
+    pointer-events: none;
+  }
+
+  .biestable__ahora > i {
+    border: 1px solid var(--tinta-secundaria);
+    border-block-width: 0;
+    background: color-mix(in oklab, var(--tinta) 8%, transparent);
+  }
+
+  .biestable__del-eje {
+    grid-row: -2;
+    grid-column: 1;
+    color: var(--tinta-secundaria);
+    line-height: 1rem;
+  }
+
+  .biestable__eje {
+    position: relative;
+    grid-row: -2;
+    grid-column: 2;
+    block-size: 1rem;
+    color: var(--tinta-secundaria);
+    font-size: 0.6875rem;
+    line-height: 1rem;
+  }
+
+  .biestable__eje > i {
+    position: absolute;
+    inset-inline-start: calc(var(--desde) * 100%);
+    font-style: normal;
+    translate: calc(var(--desde) * -100%);
+  }
+}

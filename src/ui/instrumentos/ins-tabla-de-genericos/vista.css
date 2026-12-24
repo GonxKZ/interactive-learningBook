@@ -7,6 +7,8 @@
     column-gap: 0.125rem;
     font-family: var(--letra-interfaz);
     --alto-de-etiqueta: 1rem;
+    /* De las etiquetas a la raya que cierra su renglón. */
+    --hasta-el-borde: 0.0625rem;
     /* Cuánto lleva hecho el paso que se está viendo, de 0 a 1. */
     --t: clamp(0, calc(var(--paso) - var(--llega-en) + 1), 1);
   }
@@ -213,10 +215,11 @@
     opacity: min(1, 2 * var(--t));
   }
 
-  /* Las que se han borrado se sueltan de la hoja y caen. */
+  /* Las que se han borrado se sueltan de la hoja y caen por detrás del borde de su renglón. */
   .tipos__caidas {
     position: absolute;
     inset: 0;
+    clip-path: inset(-9rem -9rem calc(-1 * var(--hasta-el-borde)));
     display: grid;
     grid-auto-rows: var(--alto-de-etiqueta);
     align-content: center;
@@ -227,7 +230,7 @@
   }
 
   .tipos__caidas > .tipos__etiqueta {
-    translate: calc(-60% * (1 - var(--t))) calc(2.5rem * var(--t) * var(--t));
+    translate: calc(-60% * (1 - var(--t))) calc(3.5rem * var(--t) * var(--t));
     rotate: calc(28deg * var(--t));
   }
 
@@ -235,13 +238,6 @@
   .tipos__caidas > .tipos__etiqueta[data-puesto='1'] {
     grid-row: 2;
     rotate: calc(-18deg * var(--t));
-  }
-
-  /* Las del último renglón caen por detrás del borde: si no, parecería que hay más debajo. */
-  .tipos__renglon:last-child {
-    /* En los dos ejes: con uno solo, Chrome no hace caso del margen y corta el contorno de la pieza elegida. */
-    overflow: clip;
-    overflow-clip-margin: 5px;
   }
 
   .tipos[data-llega='colado'] .tipos__intruso {
@@ -285,6 +281,7 @@
       grid-template-columns: 6rem minmax(0, 0.8fr) minmax(0, 1fr) minmax(0, 1.25fr);
       column-gap: var(--e4);
       --alto-de-etiqueta: 1.25rem;
+      --hasta-el-borde: 0.3125rem;
     }
 
     .tipos__cabecera {
@@ -332,6 +329,7 @@
   @container vista (max-width: 12rem) {
     .tipos {
       grid-template-columns: 3.125rem 3.125rem minmax(0, 1fr);
+      --hasta-el-borde: 0.1875rem;
     }
 
     .tipos__etiqueta {

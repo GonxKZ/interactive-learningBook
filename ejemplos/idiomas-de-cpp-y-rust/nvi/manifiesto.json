@@ -1,0 +1,11 @@
+{
+  "id": "idiomas-de-cpp-y-rust/nvi",
+  "titulo": "Una función pública que llama a una virtual privada",
+  "archivos": ["fuerzas.hpp", "llama.cpp", "iguales.sh", "masa.cpp", "protegido.cpp"],
+  "pasos": [
+    {"id": "iguales", "titulo": "Las dos llamadas, compiladas", "orden": "bash iguales.sh", "espera": {"clase": "exito", "salida": {"contiene": "las mismas dos instrucciones"}}, "limites": {"segundos": 300}},
+    {"id": "masa", "titulo": "Una masa negativa", "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror masa.cpp -o masa && ./masa", "espera": {"clase": "muere-por", "senal": "SIGABRT"}, "limites": {"segundos": 300}},
+    {"id": "protegido", "titulo": "Borrar por la base cuando no se puede", "orden": "g++ -std=c++23 -c protegido.cpp", "espera": {"clase": "no-compila", "diagnostico": "is protected within this context"}, "limites": {"segundos": 300}}
+  ],
+  "determinista": true
+}

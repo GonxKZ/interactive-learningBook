@@ -1,0 +1,14 @@
+{
+  "id": "circuitos-con-memoria/empate",
+  "titulo": "Cuántas vueltas tarda en decidirse un anillo que empieza casi empatado",
+  "archivos": ["empate.c"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra empate.c -o empate && ./empate",
+      "espera": { "clase": "exito", "salida": { "contiene": "1 µV del centro: 7 vueltas" } }
+    }
+  ],
+  "determinista": true
+}

@@ -29,21 +29,166 @@
     stroke-linejoin: round;
   }
 
-  .estampa .i {
-    fill: var(--tinta);
-    font-family: var(--letra-codigo);
+  /* Lo repetido lleva su papel y su contorno en un solo trazo: pesa la mitad. */
+  .estampa .f[stroke-width] {
+    stroke: var(--tinta);
+    stroke-linejoin: round;
   }
 
-  /* La serigrafía blanca de un chip: se lee por el hueco que deja en el rayado. */
-  .estampa .i.claro {
-    stroke: var(--papel);
+  /*
+   * Cada letra deja a su alrededor un hueco sin rayar, del color que lleva escrito: en oscuro las líneas son del color de
+   * la letra y, sin él, la cruzarían.
+   */
+  .estampa .i {
+    fill: var(--tinta);
+    font-family: var(--letra-interfaz);
+    font-weight: 600;
     stroke-width: 420;
     stroke-linejoin: round;
     paint-order: stroke;
   }
 
+  .estampa .i.de-codigo {
+    font-family: var(--letra-codigo);
+    font-weight: 400;
+  }
+
   .estampa .i.acento {
     fill: var(--acento);
+  }
+
+  /*
+   * Un letrero que no llegaría a medir 9 píxeles no se dibuja: aparece al acercarse, o donde la lámina sale más grande.
+   * Las anchuras son las de `legible.ts`.
+   */
+  .estampa [data-desde] {
+    display: none;
+  }
+
+  @container estampa (inline-size >= 260px) {
+    .estampa [data-desde='260'] {
+      display: inline;
+    }
+  }
+
+  @container estampa (inline-size >= 285px) {
+    .estampa [data-desde='285'] {
+      display: inline;
+    }
+  }
+
+  @container estampa (inline-size >= 310px) {
+    .estampa [data-desde='310'] {
+      display: inline;
+    }
+  }
+
+  @container estampa (inline-size >= 340px) {
+    .estampa [data-desde='340'] {
+      display: inline;
+    }
+  }
+
+  @container estampa (inline-size >= 370px) {
+    .estampa [data-desde='370'] {
+      display: inline;
+    }
+  }
+
+  @container estampa (inline-size >= 405px) {
+    .estampa [data-desde='405'] {
+      display: inline;
+    }
+  }
+
+  @container estampa (inline-size >= 445px) {
+    .estampa [data-desde='445'] {
+      display: inline;
+    }
+  }
+
+  @container estampa (inline-size >= 485px) {
+    .estampa [data-desde='485'] {
+      display: inline;
+    }
+  }
+
+  @container estampa (inline-size >= 530px) {
+    .estampa [data-desde='530'] {
+      display: inline;
+    }
+  }
+
+  @container estampa (inline-size >= 580px) {
+    .estampa [data-desde='580'] {
+      display: inline;
+    }
+  }
+
+  @container estampa (inline-size >= 635px) {
+    .estampa [data-desde='635'] {
+      display: inline;
+    }
+  }
+
+  @container estampa (inline-size >= 695px) {
+    .estampa [data-desde='695'] {
+      display: inline;
+    }
+  }
+
+  @container estampa (inline-size >= 760px) {
+    .estampa [data-desde='760'] {
+      display: inline;
+    }
+  }
+
+  @container estampa (inline-size >= 835px) {
+    .estampa [data-desde='835'] {
+      display: inline;
+    }
+  }
+
+  @container estampa (inline-size >= 915px) {
+    .estampa [data-desde='915'] {
+      display: inline;
+    }
+  }
+
+  @container estampa (inline-size >= 1000px) {
+    .estampa [data-desde='1000'] {
+      display: inline;
+    }
+  }
+
+  @container estampa (inline-size >= 1095px) {
+    .estampa [data-desde='1095'] {
+      display: inline;
+    }
+  }
+
+  @container estampa (inline-size >= 1200px) {
+    .estampa [data-desde='1200'] {
+      display: inline;
+    }
+  }
+
+  @container estampa (inline-size >= 1320px) {
+    .estampa [data-desde='1320'] {
+      display: inline;
+    }
+  }
+
+  @container estampa (inline-size >= 1450px) {
+    .estampa [data-desde='1450'] {
+      display: inline;
+    }
+  }
+
+  @container estampa (inline-size >= 1600px) {
+    .estampa [data-desde='1600'] {
+      display: inline;
+    }
   }
 
   .estampa .r {

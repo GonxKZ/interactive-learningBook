@@ -1,0 +1,33 @@
+{
+  "id": "ordenar/cota",
+  "huella": "36f58685dede20eaf94761d747e311917f53aeaa9c4aee6abc268358d827201a",
+  "huellas": {
+    "manifiesto": "e92ebd5dce8fc8fc9253d2f1b20ef88a18f5645ed3bfd4d4b6df24f992f2deef",
+    "archivos": [
+      {
+        "nombre": "contada.hpp",
+        "huella": "1db9d0c581f7c5fc9e3a5dfa94b749c1aed94bdc65d2824511a2c0fa29a95b46"
+      },
+      {
+        "nombre": "cota.cpp",
+        "huella": "800a49a297362303c36e49368df8339d4a4d54c3f73bd75799ca3ba63b9e3adc"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T11:57:53.570Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "contar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 cota.cpp -o cota && ./cota",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": " n  permutaciones  hacen falta  inserción  mezcla  std::sort\n 2              2            1          1       1          2\n 3              6            3          3       3          5\n 4             24            5          6       5          9\n 5            120            7         10       8         14\n 6            720           10         15      11         20\n 7           5040           13         21      14         27\n 8          40320           16         28      17         35\n 9         362880           19         36      21         44\n",
+      "errores": ""
+    }
+  ]
+}

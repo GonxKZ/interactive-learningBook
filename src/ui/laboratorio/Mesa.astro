@@ -1,0 +1,85 @@
+---
+/**
+ * Una mesa o un instrumento en la página: su paso 0 ya dibujado, que se pone en marcha al acercarse, y los
+ * fotogramas de la escena para el papel y para quien no tiene JavaScript. Mientras no tenga dibujo, o no exista,
+ * en su sitio hay un aviso. Aquí se decide para todas: el día que entre su `Vista.tsx`, el aviso deja de salir.
+ */
+import { createElement } from 'react';
+import { renderToStaticMarkup, renderToString } from 'react-dom/server';
+import type { IdMotor } from '#dominio/compartido/identificadores.ts';
+import papel from '../libro/papel/papel.css?inline';
+import EnObras from '../texto/EnObras.astro';
+import estilos from './banco.css?inline';
+import { Banco } from './Banco.tsx';
+import { hojaDe } from './estilos.ts';
+import { Fotogramas } from './Fotogramas.tsx';
+import { situar } from './pagina.ts';
+import { jsonIncrustado, respuestasDe } from './preparar.ts';
+import { cargarVista } from './vistas.ts';
+
+interface Props {
+  /** `null` si el capítulo cita una que aún no está en el registro. */
+  mesa: IdMotor | null;
+  escena?: string | undefined;
+  /** En su propia página se puede cambiar de escena; en un capítulo se ve la que se cita. */
+  escenas?: readonly string[];
+  /** Con qué nombre la cita el capítulo: el de un laboratorio o el de un instrumento. */
+  laboratorio?: string;
+  instrumento?: string;
+}
+const { mesa, escena = '', escenas = [escena], laboratorio, instrumento } = Astro.props;
+const registrada = mesa === null ? null : await cargarVista(mesa);
+
+/** Lo que hace falta para dibujarla. Una sin dibujo no lleva hojas ni código. */
+async function preparar(suya: NonNullable<typeof registrada>) {
+  const { id } = suya.ficha;
+  const { prefijo, hojaComun, hojaSuya } = situar(Astro.locals, id);
+  const propia = hojaSuya ? await hojaDe(id) : null;
+  const respuestas = respuestasDe(suya, escenas);
+  return {
+    id,
+    prefijo,
+    respuestas,
+    hojas: [...(hojaComun ? [papel, estilos] : []), ...(propia === null ? [] : [propia])],
+    pintado: renderToString(createElement(Banco, { registrada: suya, escena, escenas, respuestas }), {
+      identifierPrefix: prefijo,
+    }),
+    fotogramas: renderToStaticMarkup(
+      createElement(Fotogramas, { registrada: suya, escena, respuesta: respuestas[escena] ?? null }),
+    ),
+  };
+}
+const lista = registrada === null ? null : await preparar(registrada);
+---
+
+{lista === null ? (
+  <EnObras
+    frase={`Aquí irá un ${laboratorio === undefined ? 'simulador' : 'laboratorio'} que todavía se está construyendo.`}
+    data-laboratorio={laboratorio}
+    data-instrumento={instrumento}
+    data-escena={escena === '' ? undefined : escena}
+  />
+) : (
+  <>
+    {lista.hojas.length > 0 && <style is:inline set:html={lista.hojas.join('\n')} />}
+    <figure class="banco-marco" data-mesa={lista.id} data-escena={escena}>
+      <estratos-banco data-mesa={lista.id} data-escena={escena} data-prefijo={lista.prefijo}>
+        <div data-isla set:html={lista.pintado} />
+        <script
+          is:inline
+          type="application/json"
+          data-datos
+          set:html={jsonIncrustado({ escenas, respuestas: lista.respuestas })}
+        />
+      </estratos-banco>
+      {/*
+        Con JavaScript, el navegador ni los lee: eran de la cuarta parte a la mitad de los elementos de un capítulo. Para el papel los
+        saca `cliente.ts`.
+      */}
+      <noscript data-pagefind-ignore="all" set:html={lista.fotogramas} />
+    </figure>
+    <script>
+      import './cliente.ts';
+    </script>
+  </>
+)}

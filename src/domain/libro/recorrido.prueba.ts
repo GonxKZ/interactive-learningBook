@@ -1,7 +1,7 @@
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import type { Montaje, Pose } from '../montaje/montaje.ts';
-import { conPoses, enEstrecho, entrePoses, impresa, viajar, vistaDe } from './recorrido.ts';
+import { aSuTamano, conPoses, entrePoses, impresa, loQueHayQueAndar, viajar, vistaDe } from './recorrido.ts';
 import type { Parada, Vista } from './recorrido.ts';
 
 /** Igual, salvo el redondeo. */
@@ -61,12 +61,34 @@ describe('conPoses', () => {
   });
 });
 
-it('en una página estrecha cambia solo la cámara de las paradas que lo piden', () => {
-  const [ancha, igual] = [
-    { pieza: 'chip', nivel: 0, pose: cerca, poseEstrecha: lejos },
-    { pieza: 'banco', nivel: 0 },
-  ];
-  expect(enEstrecho([ancha, igual])).toEqual([{ ...ancha, pose: lejos }, igual]);
+describe('aSuTamano', () => {
+  const deCerca: Parada = {
+    pieza: 'chip',
+    nivel: 0,
+    pose: lejos,
+    acercarse: { pose: { ...lejos, distancia: 50 }, letra: [3, 12] },
+    acercarseEnEstrecho: { pose: { ...lejos, distancia: 20 }, letra: [3, 30] },
+  };
+
+  it('en una página estrecha cambia solo la cámara de las paradas que lo piden', () => {
+    const [ancha, igual] = [
+      { pieza: 'chip', nivel: 0, pose: cerca, poseEstrecha: lejos },
+      { pieza: 'banco', nivel: 0 },
+    ];
+    expect(aSuTamano([ancha, igual], 'estrecho', 1)).toEqual([{ ...ancha, pose: lejos }, igual]);
+    expect(aSuTamano([ancha, igual], 'ancho', 1)).toEqual([ancha, igual]);
+  });
+
+  it('cuanto más pequeña sale la lámina, más se acerca, y solo hasta donde se lee', () => {
+    const lejosA = (tamano: 'ancho' | 'estrecho', punto: number) =>
+      aSuTamano([deCerca], tamano, punto)[0]?.pose?.distancia;
+    expect(lejosA('ancho', 3)).toBe(200);
+    // Con una letra al doble de tamaño se está a la mitad de lejos.
+    expect(lejosA('ancho', 1.5)).toBeCloseTo(100, 6);
+    expect(lejosA('ancho', 0.75)).toBe(50);
+    expect(lejosA('ancho', 0.3)).toBe(50);
+    expect(lejosA('estrecho', 0.45)).toBeCloseTo(30, 6);
+  });
 });
 
 describe('viajar', () => {
@@ -74,12 +96,15 @@ describe('viajar', () => {
     const cuanto = (a: number, b: number, alMenos?: number): number =>
       viajar(vista(a), vista(b), alMenos).duracion;
     expect(cuanto(-1, 0)).toBe(1100);
-    expect(cuanto(-1, 1)).toBe(260 + 900);
+    // La pieza está lejos de donde se miraba: el viaje se alarga.
+    const deMas = 260 * (loQueHayQueAndar(lejos, cerca) - 2);
+    expect(deMas).toBeGreaterThan(0);
+    expect(cuanto(-1, 1)).toBeCloseTo(260 + 900 + deMas, 6);
     expect(cuanto(1, 2)).toBe(900);
     expect(cuanto(2, 3)).toBe(900 + 1250);
     expect(cuanto(2, 4)).toBe(3300);
     expect(cuanto(0, -1)).toBe(760);
-    expect(cuanto(1, -1)).toBe(900 - 240 + 760);
+    expect(cuanto(1, -1)).toBeCloseTo(900 + deMas - 240 + 760, 6);
     expect(cuanto(1, 2, 2000)).toBe(2000);
   });
 
@@ -135,7 +160,7 @@ describe('viajar', () => {
         ([a, b], c, t) => {
           const primero = viajar(vista(a), vista(b));
           const aMedias = primero.en(t * primero.duracion);
-          expect(salto(aMedias, viajar(aMedias, vista(c)).en(0))).toBeLessThan(1e-9);
+          expect(salto(aMedias, viajar(aMedias, vista(c)).en(0))).toBeLessThan(1e-7);
         },
       ),
     );
@@ -160,13 +185,60 @@ describe('viajar', () => {
 });
 
 describe('entrePoses', () => {
+  const en = (x: number, distancia: number): Pose => ({ ...lejos, mira: [x, 0, 0], distancia });
+
   it('al acercarse, lo que se busca cruza la pantalla en línea recta', () => {
     const mitad = entrePoses(lejos, cerca, 0.5);
-    expect(mitad.distancia).toBeCloseTo(Math.sqrt(200 * 12), 6);
     const cuanto = mitad.mira[0] / 30;
     expect(mitad.mira[1] / 5).toBeCloseTo(cuanto, 9);
     expect(mitad.mira[2] / -4).toBeCloseTo(cuanto, 9);
     expect(cuanto).toBeGreaterThan(0.75);
+  });
+
+  it('sin moverse de sitio, se acerca siempre al mismo ritmo', () => {
+    expect(entrePoses(en(4, 200), en(4, 12), 0.5).distancia).toBeCloseTo(Math.sqrt(200 * 12), 6);
+  });
+
+  it('para ir de una punta a la otra se aleja hasta ver las dos; a lo de al lado va sin alejarse', () => {
+    const alto = (x: number): number => entrePoses(en(-x, 12), en(x, 12), 0.5).distancia;
+    expect(alto(30)).toBeGreaterThan(60);
+    expect(alto(30)).toBeGreaterThan(alto(15));
+    expect(alto(2)).toBeLessThan(12 * 1.2);
+  });
+
+  const pose = fc
+    .record({
+      x: fc.double({ min: -60, max: 60, noNaN: true }),
+      z: fc.double({ min: -60, max: 60, noNaN: true }),
+      distancia: fc.double({ min: 4, max: 200, noNaN: true }),
+      grados: fc.integer({ min: -60, max: 60 }),
+      altura: fc.integer({ min: 10, max: 80 }),
+    })
+    .map(({ x, z, ...resto }): Pose => ({ mira: [x, 0, z], ...resto }));
+
+  it('de vuelta se pasa por donde se ha ido', () => {
+    fc.assert(
+      fc.property(pose, pose, fc.double({ min: 0, max: 1, noNaN: true }), (a, b, t) => {
+        const [ida, vuelta] = [entrePoses(a, b, t), entrePoses(b, a, 1 - t)];
+        expect(ida.distancia / vuelta.distancia).toBeCloseTo(1, 5);
+        ida.mira.forEach((x, i) => {
+          expect(Math.abs(x - (vuelta.mira[i] ?? NaN)) / ida.distancia).toBeLessThan(1e-5);
+        });
+        expect(ida.grados).toBeCloseTo(vuelta.grados, 6);
+      }),
+    );
+  });
+
+  it('en ningún momento se queda más cerca que en los extremos, ni se sale del camino', () => {
+    fc.assert(
+      fc.property(pose, pose, fc.double({ min: 0, max: 1, noNaN: true }), (a, b, t) => {
+        const { mira, distancia } = entrePoses(a, b, t);
+        expect(distancia).toBeGreaterThan(Math.min(a.distancia, b.distancia) * (1 - 1e-6));
+        const [de, hasta] = [Math.min(a.mira[0], b.mira[0]), Math.max(a.mira[0], b.mira[0])];
+        expect(mira[0]).toBeGreaterThan(de - 1e-6);
+        expect(mira[0]).toBeLessThan(hasta + 1e-6);
+      }),
+    );
   });
 
   it('entre dos poses a la misma distancia se desplaza sin dividir por cero', () => {

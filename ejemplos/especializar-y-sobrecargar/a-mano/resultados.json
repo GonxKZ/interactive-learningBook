@@ -1,0 +1,54 @@
+{
+  "id": "especializar-y-sobrecargar/a-mano",
+  "huella": "fd4e382ad98a6a4d12fcd08f2ecd53c68c56e0c62815783b23a9c11963b2db45",
+  "huellas": {
+    "manifiesto": "9519f5afb8e1aae47f3a77b50775d1dbf694d7fc812fac48e77fbc06669dd005",
+    "archivos": [
+      {
+        "nombre": "a-mano.cpp",
+        "huella": "378b7befcb1230fc8d716f9900d40c56983efe94a80349dcafdc8a6e3aef29c6"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T12:58:43.114Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "a-mano",
+      "orden": "g++ -std=c++23 -Wall -Wextra a-mano.cpp -o a-mano && ./a-mano",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[14, 18]\n[28, 36]\n",
+      "errores": ""
+    },
+    {
+      "id": "a-mano-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra a-mano.cpp -o a-mano && ./a-mano",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[14, 18]\n[28, 36]\n",
+      "errores": ""
+    },
+    {
+      "id": "nombre",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DNOMBRE a-mano.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "a-mano.cpp: In function ‘int main()’:\na-mano.cpp:11:27: error: no match for call to ‘(const std::ranges::__transform_fn) (std::vector<int, std::allocator<int> >&, std::vector<int, std::allocator<int> >::iterator, <unresolved overloaded function type>)’\n   11 |     std::ranges::transform(v, v.begin(), doble);\n      |     ~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~\nIn file included from /usr/include/c++/15/algorithm:65,\n                 from a-mano.cpp:1:\n/usr/include/c++/15/bits/ranges_algo.h:717:10: note: there are 4 candidates\n  717 |   struct __transform_fn\n      |          ^~~~~~~~~~~~~~\n/usr/include/c++/15/bits/ranges_algo.h:726:7: note: candidate 1: ‘template<class _Iter, class _Sent, class _Out, class _Fp, class _Proj>  requires (input_iterator<_Iter>) && (sentinel_for<_Sent, _Iter>) && (weakly_incrementable<_Out>) && (copy_constructible<_Fp>) && (indirectly_writable<_Out, typename std::invoke_result<_Fp&, decltype(*(declval<typename std::__detail::__projected<_I1, _P1>::__type&>)())>::type>) constexpr std::ranges::unary_transform_result<_Iter, _Out> std::ranges::__transform_fn::operator()(_Iter, _Sent, _Out, _Fp, _Proj) const’\n  726 |       operator()(_Iter __first1, _Sent __last1, _Out __result,\n      |       ^~~~~~~~\n/usr/include/c++/15/bits/ranges_algo.h:726:7: note: candidate expects 4 arguments, 3 provided\n/usr/include/c++/15/bits/ranges_algo.h:740:7: note: candidate 2: ‘template<class _Range, class _Out, class _Fp, class _Proj>  requires (input_range<_Range>) && (weakly_incrementable<_Out>) && (copy_constructible<_Fp>) && (indirectly_writable<_Out, typename std::invoke_result<_Fp&, decltype(*(declval<typename std::__detail::__projected<decltype(std::ranges::__access::__begin((declval<_Container&>)())), _Proj>::__type&>)())>::type>) constexpr std::ranges::unary_transform_result<std::ranges::borrowed_iterator_t<_Range>, _Out> std::ranges::__transform_fn::operator()(_Range&&, _Out, _Fp, _Proj) const’\n  740 |       operator()(_Range&& __r, _Out __result, _Fp __op, _Proj __proj = {}) const\n      |       ^~~~~~~~\n/usr/include/c++/15/bits/ranges_algo.h:740:7: note: template argument deduction/substitution failed:\na-mano.cpp:11:27: note:   couldn’t deduce template parameter ‘_Fp’\n   11 |     std::ranges::transform(v, v.begin(), doble);\n      |     ~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~\n/usr/include/c++/15/bits/ranges_algo.h:756:7: note: candidate 3: ‘template<class _Iter1, class _Sent1, class _Iter2, class _Sent2, class _Out, class _Fp, class _Proj1, class _Proj2>  requires (input_iterator<_Iter1>) && (sentinel_for<_Sent1, _Iter1>) && (input_iterator<_Iter2>) && (sentinel_for<_Sent2, _Iter2>) && (weakly_incrementable<_Out>) && (copy_constructible<_Fp>) && (indirectly_writable<_Out, typename std::invoke_result<_Fp&, decltype(*(declval<typename std::__detail::__projected<_Iter1, _Proj1>::__type&>)()), decltype(*(declval<typename std::__detail::__projected<_Iter2, _Proj2>::__type&>)())>::type>) constexpr std::ranges::binary_transform_result<_Iter1, _Iter2, _Out> std::ranges::__transform_fn::operator()(_Iter1, _Sent1, _Iter2, _Sent2, _Out, _Fp, _Proj1, _Proj2) const’\n  756 |       operator()(_Iter1 __first1, _Sent1 __last1,\n      |       ^~~~~~~~\n/usr/include/c++/15/bits/ranges_algo.h:756:7: note: candidate expects 6 arguments, 3 provided\n/usr/include/c++/15/bits/ranges_algo.h:778:7: note: candidate 4: ‘template<class _Range1, class _Range2, class _Out, class _Fp, class _Proj1, class _Proj2>  requires (input_range<_Range1>) && (input_range<_Range2>) && (weakly_incrementable<_Out>) && (copy_constructible<_Fp>) && (indirectly_writable<_Out, typename std::invoke_result<_Fp&, decltype(*(declval<typename std::__detail::__projected<decltype(std::ranges::__access::__begin((declval<_Container&>)())), _Proj1>::__type&>)()), decltype(*(declval<typename std::__detail::__projected<decltype(std::ranges::__access::__begin((declval<_Range2&>)())), _Proj2>::__type&>)())>::type>) constexpr std::ranges::binary_transform_result<std::ranges::borrowed_iterator_t<_Range>, std::ranges::borrowed_iterator_t<_Range2>, _Out> std::ranges::__transform_fn::operator()(_Range1&&, _Range2&&, _Out, _Fp, _Proj1, _Proj2) const’\n  778 |       operator()(_Range1&& __r1, _Range2&& __r2, _Out __result, _Fp __binary_op,\n      |       ^~~~~~~~\n/usr/include/c++/15/bits/ranges_algo.h:778:7: note: candidate expects 4 arguments, 3 provided\n"
+    },
+    {
+      "id": "nombre-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DNOMBRE a-mano.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "a-mano.cpp:11:5: error: no matching function for call to object of type 'const __transform_fn'\n   11 |     std::ranges::transform(v, v.begin(), doble);\n      |     ^~~~~~~~~~~~~~~~~~~~~~\n/usr/lib/gcc/x86_64-linux-gnu/15/../../../../include/c++/15/bits/ranges_algo.h:740:7: note: candidate template ignored: couldn't infer template argument '_Fp'\n  740 |       operator()(_Range&& __r, _Out __result, _Fp __op, _Proj __proj = {}) const\n      |       ^\n/usr/lib/gcc/x86_64-linux-gnu/15/../../../../include/c++/15/bits/ranges_algo.h:726:7: note: candidate function template not viable: requires at least 4 arguments, but 3 were provided\n  726 |       operator()(_Iter __first1, _Sent __last1, _Out __result,\n      |       ^          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n  727 |                  _Fp __op, _Proj __proj = {}) const\n      |                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~\n/usr/lib/gcc/x86_64-linux-gnu/15/../../../../include/c++/15/bits/ranges_algo.h:778:7: note: candidate function template not viable: requires at least 4 arguments, but 3 were provided\n  778 |       operator()(_Range1&& __r1, _Range2&& __r2, _Out __result, _Fp __binary_op,\n      |       ^          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n  779 |                  _Proj1 __proj1 = {}, _Proj2 __proj2 = {}) const\n      |                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n/usr/lib/gcc/x86_64-linux-gnu/15/../../../../include/c++/15/bits/ranges_algo.h:756:7: note: candidate function template not viable: requires at least 6 arguments, but 3 were provided\n  756 |       operator()(_Iter1 __first1, _Sent1 __last1,\n      |       ^          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n  757 |                  _Iter2 __first2, _Sent2 __last2,\n      |                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n  758 |                  _Out __result, _Fp __binary_op,\n      |                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n  759 |                  _Proj1 __proj1 = {}, _Proj2 __proj2 = {}) const\n      |                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n1 error generated.\n"
+    }
+  ]
+}

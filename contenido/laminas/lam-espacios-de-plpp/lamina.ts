@@ -1,0 +1,237 @@
+import type { Lamina } from '#dominio/anatomia/lamina.ts';
+
+const PLPP = '16_pap_2005_massingill_mattson_sanders_parallel_pattern_language_plpp';
+
+const lamina: Lamina = {
+  id: 'lam-espacios-de-plpp',
+  titulo: 'La misma foto en los cuatro espacios de diseño',
+  pregunta: '¿Qué hay que decidir, y en qué orden, para que ocho hilos busquen estrellas en una foto?',
+  omite: [
+    'Se dibuja una sola foto cortada en franjas. El catálogo tiene muchos más patrones de los que salen aquí.',
+    'Las flechas bajan, pero diseñando se sube a menudo, cuando algo de abajo obliga a cortar de otra manera.',
+    'Los cuatro pisos son decisiones. En la memoria del programa solo está el último.',
+  ],
+  fuentes: [{ recurso: PLPP, lugar: 'p. 2 a 5' }],
+  piezas: [
+    {
+      id: 'encontrar',
+      padre: null,
+      nombre: 'Encontrar la concurrencia',
+      categoria: 'ilustracion',
+      queEs: 'El piso de arriba. Se mira el problema y todavía no se piensa en hilos.',
+      porQue: 'Lo que no se vea aquí no se puede aprovechar más abajo.',
+      detalle: ['Son dos preguntas. Qué se podría hacer a la vez, y qué necesita cada parte de las otras.'],
+      sinElla: 'Se empezaría por poner cerrojos a un programa que quizá no los necesita.',
+      cita: { recurso: PLPP, lugar: 'p. 2' },
+    },
+    {
+      id: 'encontrar/cortes',
+      padre: 'encontrar',
+      nombre: 'Tres maneras de cortar',
+      categoria: 'ilustracion',
+      queEs: 'Las fotos de la noche, las fases del programa o las franjas de una foto.',
+      porQue: 'Cada corte deja unas partes que no se necesitan y otras que sí.',
+      detalle: ['Las fotos y las fases son un reparto de trabajos, y las franjas, un reparto de datos.'],
+      sinElla: 'Se usaría el primer corte que se ocurriera, que suele ser el del bucle más grande.',
+    },
+    {
+      id: 'encontrar/quien-toca-que',
+      padre: 'encontrar',
+      nombre: 'Quién toca cada dato',
+      categoria: 'ilustracion',
+      queEs:
+        'La cuenta de quién lee y quién escribe la foto, los bordes de las franjas, el brillo y la lista.',
+      porQue: 'Lo que escribe uno y lee otro es lo único que obliga a esperar.',
+      sinElla: 'Habría que descubrirlo después, con el programa dando resultados distintos cada vez.',
+      cita: { recurso: PLPP, lugar: 'p. 19' },
+    },
+    {
+      id: 'algoritmo',
+      padre: null,
+      nombre: 'La estructura del algoritmo',
+      categoria: 'ilustracion',
+      queEs: 'El segundo piso. Se elige cómo organizar el cálculo entre seis patrones.',
+      porQue:
+        'Hay unas pocas maneras de organizarse que valen para casi todo, y ya se sabe qué falla en cada una.',
+      sinElla: 'Habría que inventar la organización entera para cada programa.',
+      cita: { recurso: PLPP, lugar: 'p. 3' },
+    },
+    {
+      id: 'algoritmo/franjas',
+      padre: 'algoritmo',
+      nombre: 'Ocho franjas',
+      categoria: 'ilustracion',
+      queEs: 'La foto cortada en ocho trozos de 60 filas. Es una descomposición geométrica.',
+      porQue: 'Casi todos los puntos tienen a sus vecinos en la misma franja.',
+      sinElla: 'Los hilos tendrían que preguntarse por cada punto.',
+      termino: 'descomposicion-geometrica',
+      cabida: [{ cuantos: 60, de: 'filas en cada franja' }],
+    },
+    {
+      id: 'algoritmo/halo',
+      padre: 'algoritmo',
+      nombre: 'Las filas prestadas',
+      categoria: 'ilustracion',
+      queEs: 'Una fila por encima y otra por debajo de cada franja. Las escribe el hilo de al lado.',
+      porQue:
+        'Para suavizar un punto hacen falta los ocho de alrededor, y en el borde tres están en la otra franja.',
+      sinElla: 'En esta foto faltarían 28 estrellas y saldrían 60 que no existen.',
+      termino: 'zona-halo',
+    },
+    {
+      id: 'apoyo',
+      padre: null,
+      nombre: 'Las estructuras de apoyo',
+      categoria: 'ilustracion',
+      queEs: 'El tercer piso. Se decide qué forma tiene eso en el programa.',
+      porQue:
+        'La misma organización se puede escribir de varias maneras, y no todas valen para todas las máquinas.',
+      sinElla: 'Se mezclarían las cuentas con las esperas, y costaría cambiar cualquiera de las dos cosas.',
+      cita: { recurso: PLPP, lugar: 'p. 3 y 4' },
+    },
+    {
+      id: 'apoyo/ocho-iguales',
+      padre: 'apoyo',
+      nombre: 'Ocho hilos con el mismo código',
+      categoria: 'ilustracion',
+      queEs: 'Cada uno ejecuta la misma función, y por su número sabe cuáles son sus filas.',
+      porQue: 'Así el programa es el mismo con ocho hilos que con ochenta.',
+      sinElla: 'Habría que escribir a mano lo que hace cada hilo.',
+      termino: 'spmd',
+      cabida: [{ cuantos: 8, de: 'hilos' }],
+    },
+    {
+      id: 'apoyo/listas',
+      padre: 'apoyo',
+      nombre: 'Una lista para cada uno',
+      categoria: 'ilustracion',
+      queEs: 'Las estrellas que encuentra cada hilo, guardadas en un vector suyo.',
+      porQue: 'Nadie espera a nadie mientras busca.',
+      detalle: ['Al final se cuentan, y con esas cuentas cada hilo sabe dónde copiar las suyas.'],
+      sinElla: 'Todos escribirían en la misma lista, por turnos y en cualquier orden.',
+    },
+    {
+      id: 'mecanismos',
+      padre: null,
+      nombre: 'Los mecanismos',
+      categoria: 'ilustracion',
+      queEs: 'El piso de abajo, lo que da el lenguaje. Aquí sí hay hilos.',
+      porQue:
+        'Es lo que se escribe, y cambia de un lenguaje a otro aunque los tres pisos de arriba sean iguales.',
+      detalle: ['El propio catálogo dice que estos ya no son patrones.'],
+      sinElla: 'El diseño se quedaría en un dibujo.',
+      cita: { recurso: PLPP, lugar: 'p. 4 y 5' },
+    },
+    {
+      id: 'mecanismos/jthread',
+      padre: 'mecanismos',
+      nombre: '`std::jthread`',
+      categoria: 'ilustracion',
+      queEs: 'Lo que crea los ocho hilos, y los espera al destruirse.',
+      porQue: 'Alguien tiene que arrancar a cada uno con su número.',
+      sinElla: 'La función se ejecutaría una sola vez.',
+      termino: 'hilo',
+    },
+    {
+      id: 'mecanismos/barrera',
+      padre: 'mecanismos',
+      nombre: '`std::barrier`',
+      categoria: 'ilustracion',
+      queEs: 'El sitio donde los ocho se esperan. En la búsqueda se usa cinco veces.',
+      porQue: 'Las filas prestadas hay que leerlas cuando el de al lado ya las ha escrito.',
+      sinElla: 'Un hilo rápido leería filas a medio limpiar.',
+      termino: 'barrera-de-hilos',
+    },
+  ],
+  relaciones: [
+    {
+      tipo: 'alimenta',
+      desde: 'encontrar/cortes',
+      hacia: 'algoritmo/franjas',
+      explicacion: 'De los tres cortes, aquí se sigue el de las franjas.',
+    },
+    {
+      tipo: 'necesita',
+      desde: 'apoyo/ocho-iguales',
+      hacia: 'mecanismos/jthread',
+      explicacion: 'Es quien los crea y le da a cada uno su número.',
+    },
+    {
+      tipo: 'precede',
+      desde: 'encontrar',
+      hacia: 'algoritmo',
+      explicacion: 'No se puede elegir una organización sin saber qué partes se necesitan.',
+    },
+    {
+      tipo: 'precede',
+      desde: 'algoritmo',
+      hacia: 'apoyo',
+      explicacion: 'Lo que se escribe depende de cómo se haya cortado.',
+    },
+    {
+      tipo: 'precede',
+      desde: 'apoyo',
+      hacia: 'mecanismos',
+      explicacion: 'Sabiendo quién espera a quién, se elige con qué.',
+    },
+    {
+      tipo: 'necesita',
+      desde: 'algoritmo/franjas',
+      hacia: 'algoritmo/halo',
+      explicacion: 'Para suavizar la primera fila y la última.',
+    },
+    {
+      tipo: 'controla',
+      desde: 'encontrar/quien-toca-que',
+      hacia: 'mecanismos/barrera',
+      explicacion: 'Hay una barrera por cada cosa que escribe uno y lee otro.',
+    },
+    {
+      tipo: 'protege',
+      desde: 'mecanismos/barrera',
+      hacia: 'algoritmo/halo',
+      explicacion: 'Nadie las lee hasta que están escritas.',
+    },
+    {
+      tipo: 'posee',
+      desde: 'apoyo/ocho-iguales',
+      hacia: 'apoyo/listas',
+      explicacion: 'Cada hilo tiene la suya y no toca las demás.',
+    },
+  ],
+  recorridos: [
+    {
+      id: 'bajar-los-cuatro',
+      titulo: 'De la noche entera a la barrera',
+      pasos: [
+        {
+          pieza: 'encontrar/cortes',
+          texto: 'Se puede cortar por fotos, por fases o por franjas. Aquí se sigue el tercero.',
+        },
+        {
+          pieza: 'encontrar/quien-toca-que',
+          texto: 'Con franjas casi nada se comparte. Quedan los bordes, el brillo y la lista.',
+        },
+        {
+          pieza: 'algoritmo/franjas',
+          texto: 'Son trozos seguidos que se hablan por los bordes. Eso ya tiene nombre.',
+        },
+        { pieza: 'algoritmo/halo', texto: 'Cada franja lee una fila más por cada lado.' },
+        {
+          pieza: 'apoyo/ocho-iguales',
+          texto: 'Todos ejecutan la misma función, y el número dice qué filas tocan.',
+        },
+        {
+          pieza: 'apoyo/listas',
+          texto: 'Lo que todos quieren escribir se guarda por separado y se junta al final.',
+        },
+        {
+          pieza: 'mecanismos/barrera',
+          texto: 'Y con una barrera se espera a que las filas de los demás estén escritas.',
+        },
+      ],
+    },
+  ],
+};
+
+export default lamina;

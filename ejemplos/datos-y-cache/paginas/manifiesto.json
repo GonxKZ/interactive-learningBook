@@ -1,0 +1,26 @@
+{
+  "id": "datos-y-cache/paginas",
+  "titulo": "Las traducciones que faltan al saltar entre partículas",
+  "archivos": [
+    "saltos.cpp",
+    "contar.sh"
+  ],
+  "pasos": [
+    {
+      "id": "contar",
+      "titulo": "Con páginas de 4 KiB y de 2 MiB",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra saltos.cpp -o saltos && sh contar.sh",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "columnas   enormes"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 2048
+      }
+    }
+  ],
+  "determinista": true
+}

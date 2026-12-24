@@ -1,0 +1,32 @@
+{
+  "id": "limites-del-recolector/ultimo",
+  "titulo": "Un objeto que se va antes de tiempo",
+  "archivos": [
+    "Cierre.java"
+  ],
+  "pasos": [
+    {
+      "id": "interpretado",
+      "titulo": "Interpretado",
+      "orden": "javac Cierre.java && java -Xint Cierre",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "sin valla: leído"
+        }
+      }
+    },
+    {
+      "id": "compilado",
+      "titulo": "Compilado entero",
+      "orden": "javac Cierre.java && java -Xcomp Cierre",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "sin valla: se ha cerrado a mitad de leer"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

@@ -1,0 +1,23 @@
+{
+  "id": "intel-1986-80386-programmers-reference-manual",
+  "title": "Intel 80386 Programmer's Reference Manual",
+  "authors": ["Intel"],
+  "year": 1986,
+  "first_year": 1986,
+  "edition": "edición de 1986, copia de la asignatura 6.828 del MIT de 2018",
+  "opened": "2026-12-23",
+  "chapters": ["maquinas-de-8-y-16-bits", "tres-dimensiones-sin-gpu"],
+  "category": "especificacion",
+  "topic_folder": "02_cpu_caches_y_transferencia",
+  "subtopics": ["80386", "ciclos por instrucción", "multiplicación de enteros"],
+  "level": "avanzado",
+  "language": "en",
+  "canonical_url": "https://pdos.csail.mit.edu/6.828/2018/readings/i386/toc.htm",
+  "access_group": "author_or_institutional_repo",
+  "access_type": "version_autor_o_repositorio_institucional",
+  "license": "Copyright de Intel, 1986. El MIT la publica como lectura de su asignatura de sistemas operativos",
+  "license_family": "Proprietary / Copyrighted (Official Free or Reference)",
+  "related_ids": ["15_lib_1997_abrash_graphics_programming_black_book_complete"],
+  "why_essential": "Dice cuántos ciclos tarda cada instrucción en el primer x86 de 32 bits, y con esos números se decide qué se puede hacer en un fotograma.",
+  "web_ready_summary": "El capítulo 17 es la lista de instrucciones. De cada una dice qué hace, qué banderas toca, qué fallos puede dar y cuántos ciclos tarda con cada clase de operando."
+}

@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import type { Montaje, Pose, Solido, V3 } from '../montaje/montaje.ts';
+import type { Impreso, Montaje, Pose, Solido, V3 } from '../montaje/montaje.ts';
 import { area, camaraDeEstampa, desdeElOjo, estaDentro, proyectar } from './geometria.ts';
 import type { Punto } from './geometria.ts';
+import { vistaDe } from './_pruebas/mirar.ts';
 import { grabar } from './grabar.ts';
+import { colorDeLetraEnCss, colorDelHuecoEnCss, LINEA_BASE, LUZ_CON_HUECO, tamanoDeLetra } from './letra.ts';
 import { TINTAS, tonoDeLuz, tonoFinal } from './rayado.ts';
 
 /** Igual, salvo el redondeo. */
@@ -56,7 +58,7 @@ function leer(d: string): readonly (readonly Punto[])[] {
 }
 
 const trazosDe = (svg: string): readonly Trazo[] =>
-  [...svg.matchAll(/<path class="([^"]+)"([^>]*?) d="([^"]*)"\/>/gu)].map(
+  [...svg.matchAll(/<path class="([^"]+)"([^>]*?) d="([^"]*)"[^>]*\/>/gu)].map(
     ([, clase = '', atributos = '', d = '']) => ({
       clase,
       atributos,
@@ -139,7 +141,7 @@ describe('una caja sola', () => {
         ],
       },
     ];
-    const rayados = deClase(grabada.svg, 'r');
+    const rayados = trazosDe(grabada.svg).filter(({ clase }) => clase === 'r' || clase === 'r s');
     for (const { normal, esquinas } of caras) {
       const contorno = esquinas.map((p) => proyectar(camara, p));
       const suyas = rayados.map((trazo) => ({
@@ -175,6 +177,69 @@ describe('una caja sola', () => {
   });
 });
 
+it('un letrero que no se lee a ninguna anchura no se imprime, y el que se lee a partir de una, lo dice', () => {
+  const placa = (id: string, x: number, cuerpo: number): Solido =>
+    caja(id, [x, 0, 0], [8, 1, 8], { impresos: [{ texto: id, en: [0, 0], cuerpo }] });
+  const medidas: number[] = [];
+  const { svg } = grabar(montaje([placa('grande', -9, 4), placa('mediano', 0, 2), placa('menudo', 9, 1)]), {
+    ancho: ANCHO,
+    alto: ALTO,
+    titulo: '',
+    desdeQueAncho: (alto) => {
+      medidas.push(alto);
+      return alto > 40 ? 0 : alto > 20 ? 640 : null;
+    },
+  });
+  expect(
+    [...svg.matchAll(/<text class="i"( data-desde="\d+")? [^>]*>(\w+)</gu)].map(([, a, b]) => [a, b]),
+  ).toEqual([
+    [undefined, 'grande'],
+    [' data-desde="640"', 'mediano'],
+  ]);
+  // Lo que se mide es el alto del renglón tal como se ve: una letra de la mitad mide la mitad, o casi.
+  const [menudo = 0, mediano = 0, grande = 0] = medidas.toSorted((a, b) => a - b);
+  expect(mediano / menudo).toBeCloseTo(2, 0);
+  expect(grande / mediano).toBeCloseTo(2, 0);
+});
+
+describe('lo que llega hasta detrás de quien mira', () => {
+  const dado = caja('dado', [0, 0, 0], [4, 4, 4]);
+  const deLado = (mide: number) => caja('suelo', [0, -1, 0], [mide, 1, mide]);
+
+  it('un suelo que sigue por debajo del ojo se ve como el que llega justo hasta el borde del papel', () => {
+    const [grande, enorme] = [70, 400].map((mide) => vistaDe(estampar([dado, deLado(mide)]).svg));
+    const sitios = [0.1, 0.3, 0.5, 0.7, 0.9].flatMap((x) =>
+      [0.5, 0.7, 0.9].map((y): Punto => [x * ANCHO, y * ALTO]),
+    );
+    expect(sitios.map((donde) => enorme?.(donde))).toEqual(sitios.map((donde) => grande?.(donde)));
+    expect(enorme?.([ANCHO / 2, 0.93 * ALTO])).toBe('suelo');
+  });
+
+  it('la sombra de algo que está delante no sale del revés aunque caiga detrás', () => {
+    const poste = caja('poste', [0, 0, 26], [2, 60, 2]);
+    const { svg } = estampar([dado, deLado(400), poste]);
+    expect(svg).not.toMatch(/NaN|Infinity/u);
+    const lejos = [...svg.matchAll(/-?\d+/gu)].filter(([n]) => Math.abs(Number(n)) > 1e6);
+    expect(lejos).toEqual([]);
+  });
+
+  it('algo redondo no se puede recortar, y lo dice', () => {
+    const bola: Solido = {
+      id: 'bola',
+      forma: 'esfera',
+      en: [0, -60, 0],
+      mide: [120, 120, 120],
+      material: 'estaño',
+    };
+    expect(() => estampar([dado, bola])).toThrow('«bola» llega hasta detrás de la cámara');
+  });
+
+  it('lo que está entero detrás no se graba', () => {
+    const espalda = caja('espalda', [-40, 40, 80], [4, 4, 4]);
+    expect(estampar([dado, espalda]).svg).toBe(estampar([dado]).svg);
+  });
+});
+
 describe('lo que tapa a lo que tiene detrás', () => {
   const orden = (svg: string): readonly string[] =>
     [...svg.matchAll(/data-pieza="([^"]+)"/gu)].map(([, pieza = '']) => pieza);
@@ -198,6 +263,41 @@ describe('lo que tapa a lo que tiene detrás', () => {
     ]);
   });
 
+  it('un vaso vacío enseña lo que lleva dentro, y uno lleno lo guarda', () => {
+    const vaso: Solido = {
+      id: 'vaso',
+      pieza: 'vaso',
+      forma: 'vaso',
+      en: [0, 0, 0],
+      mide: [12, 4, 12],
+      pared: 0.4,
+      material: 'carton',
+    };
+    const dentro = caja('dentro', [0, 0.4, 0], [3, 2, 3]);
+    const abierto = orden(estampar([vaso, dentro]).svg);
+    // Por detrás va lo del fondo de la pared, y por delante, lo que tapa al dado.
+    expect(abierto).toContain('dentro');
+    expect([abierto.at(0), abierto.at(-1)]).toEqual(['vaso', 'vaso']);
+    expect(orden(estampar([{ ...vaso, lleno: 1 }, dentro]).svg)).toEqual(['vaso']);
+  });
+
+  it('la pared de un vaso vacío se raya con anillos, como la de uno lleno', () => {
+    const vaso: Solido = {
+      id: 'vaso',
+      forma: 'vaso',
+      en: [0, -4, 0],
+      mide: [8, 8, 8],
+      pared: 0.3,
+      material: 'electrodo',
+    };
+    // De frente, un anillo es una línea tumbada; una arista de la pared iría de pie.
+    const rayas = deClase(estampar([vaso], { ...pose, altura: 0 }).svg, 'r').flatMap(({ lineas }) => lineas);
+    expect(rayas.length).toBeGreaterThan(50);
+    const recorren = (eje: 0 | 1): number =>
+      rayas.reduce((n, [a = [0, 0], b = [0, 0]]) => n + Math.abs(b[eje] - a[eje]), 0);
+    expect(recorren(1)).toBeLessThan(recorren(0) * 0.25);
+  });
+
   it('las que no se pisan van juntas, con sus copias en un solo grupo', () => {
     const fichas = caja('fichas', [-9, 0, 0], [2, 1, 2], { copias: { cuantas: [4, 1, 1], paso: [6, 1, 1] } });
     const { svg } = estampar([fichas]);
@@ -205,6 +305,32 @@ describe('lo que tapa a lo que tiene detrás', () => {
     expect(deClase(svg, 'f')[0]?.lineas).toHaveLength(4);
     // Lo repetido no lleva contorno grueso: serían cuatro manchas.
     expect(deClase(svg, 'c')).toEqual([]);
+  });
+});
+
+describe('una cara muy oscura', () => {
+  const tonos = (svg: string, clase: string): readonly number[] =>
+    deClase(svg, clase).map(({ atributos }) => Number(/--t:([\d.]+)/u.exec(atributos)?.[1]));
+
+  it('se cruza con otra serie de líneas, que en oscuro no se imprime: ahí la línea es luz, y sería la cara más clara', () => {
+    const { svg } = estampar([caja('una', [0, -4, 0], [10, 8, 10])]);
+    // Con un tono tan pequeño, en oscuro saldrían gruesas. Las que sí se imprimen son las de sus tres caras: la de arriba,
+    // con 0,04, y las otras dos, de 0,12 para arriba.
+    expect(Math.max(...tonos(svg, 'r s'))).toBeLessThan(0.15);
+    expect(tonos(svg, 'r').filter((tono) => tono > 0.04 && tono < 0.12)).toEqual([]);
+    const { svg: dePapel } = estampar([caja('una', [0, -4, 0], [10, 8, 10], { material: 'papel' })]);
+    expect(deClase(dePapel, 'r s')).toEqual([]);
+  });
+});
+
+describe('la sombra que echa al despegarse de la página', () => {
+  it('es la de los cuerpos grandes, tal como caen en el papel, y sin los detalles', () => {
+    const [placa, patilla] = [caja('placa', [0, 0, 0], [20, 1, 12]), caja('patilla', [14, 0, 0], [1, 1, 1])];
+    const sola = estampar([placa]);
+    const contornos = leer(estampar([placa, patilla]).sombra);
+    expect(contornos).toHaveLength(1);
+    expect(Math.abs(area(contornos[0] ?? []))).toBeCloseTo(Math.abs(area(sola.silueta)), -2);
+    expect(leer(estampar([placa, caja('otra', [0, 0, 14], [10, 1, 8])]).sombra)).toHaveLength(2);
   });
 });
 
@@ -227,6 +353,14 @@ describe('las sombras', () => {
     expect(sombra([suelo])).toEqual([]);
     expect(sombra([suelo, { ...dado, material: 'vidrio' }])).toEqual([]);
     expect(sombra([suelo, caja('sotano', [0, -8, 0], [5, 5, 5])])).toEqual([]);
+  });
+
+  it('lo que atraviesa el suelo echa la misma sombra que lo que asoma de él', () => {
+    const poste = (y: number, alto: number) => sombra([suelo, caja('poste', [0, y, 0], [5, alto, 5])]);
+    const [entera = []] = poste(0, 5);
+    const [asomada = []] = poste(-4, 9);
+    expect(Math.abs(area(entera))).toBeGreaterThan(500);
+    expect(Math.abs(area(asomada))).toBeCloseTo(Math.abs(area(entera)), 0);
   });
 
   it('no se salen de la cara en la que caen', () => {
@@ -252,10 +386,10 @@ describe('lo que lleva dato', () => {
 
   it('se tiñe de acento tanto como dice su luz, y sin luz no se tiñe', () => {
     expect(tintes(estampar([caja('a', [0, 0, 0], [5, 5, 5], { luz: 0.5 })]).svg)).toEqual([
-      'fill-opacity="0.5"',
+      'fill-opacity="0.46"',
     ]);
     expect(tintes(estampar([caja('a', [0, 0, 0], [5, 5, 5], { material: 'dato' })]).svg)).toEqual([
-      'fill-opacity="1"',
+      'fill-opacity="0.92"',
     ]);
     expect(tintes(estampar([caja('a', [0, 0, 0], [5, 5, 5])]).svg)).toEqual([]);
   });
@@ -306,6 +440,41 @@ describe('lo redondo', () => {
 });
 
 describe('la letra impresa', () => {
+  const letrero = (suyo: Partial<Impreso>, luz = 0): string =>
+    /<text ([^>]*) transform/u.exec(
+      estampar([
+        caja('chip', [0, 0, 0], [20, 1, 20], {
+          luz,
+          impresos: [{ texto: 'Fila', en: [0, 0], cuerpo: 3, ...suyo }],
+        }),
+      ]).svg,
+    )?.[1] ?? '';
+
+  const hueco = (...cara: Parameters<typeof colorDelHuecoEnCss>): string =>
+    `stroke:${colorDelHuecoEnCss(...cara)}`;
+
+  it('es de interfaz si no se pide la de código, y deja su hueco en el rayado', () => {
+    expect(letrero({})).toBe(`class="i" style="${hueco(0)}"`);
+    expect(letrero({ letra: 'interfaz' })).toBe(`class="i" style="${hueco(0)}"`);
+    expect(letrero({ letra: 'codigo', tinta: 'acento' })).toBe(
+      `class="i de-codigo acento" style="${hueco(0, 'acento')}"`,
+    );
+  });
+
+  it('en una pieza encendida cambia de color, también la de acento; la blanca se queda como está', () => {
+    const color = `style="fill:${colorDeLetraEnCss(0.6)};${hueco(0.6)}"`;
+    expect(letrero({}, 0.6)).toBe(`class="i" ${color}`);
+    expect(letrero({ tinta: 'tinta' }, 0.6)).toBe(`class="i tinta" ${color}`);
+    expect(letrero({ tinta: 'acento' }, 0.6)).toBe(`class="i" ${color}`);
+    expect(letrero({ tinta: 'claro' }, 0.6)).toBe(`class="i claro" style="${hueco(0.6, 'claro')}"`);
+  });
+
+  it('con tan poca luz que la cara sigue siendo casi papel, la de acento no cambia', () => {
+    const poca = LUZ_CON_HUECO;
+    expect(letrero({}, poca)).toBe(`class="i" style="fill:${colorDeLetraEnCss(poca)};${hueco(poca)}"`);
+    expect(letrero({ tinta: 'acento' }, poca)).toBe(`class="i acento" style="${hueco(poca, 'acento')}"`);
+  });
+
   const con = (texto: string, cuerpo: number): string =>
     estampar([
       caja('chip', [0, 0, 0], [20, 1, 20], { impresos: [{ texto, en: [0, 0], cuerpo, tinta: 'claro' }] }),
@@ -315,6 +484,7 @@ describe('la letra impresa', () => {
     const svg = con('A<B & C>D', 3);
     expect(svg).toContain('>A&lt;B &amp; C&gt;D</text>');
     expect(svg).toContain('class="i claro"');
+    expect(svg).toContain(`font-size="${String(tamanoDeLetra(1000))}" dy="${String(LINEA_BASE * 1000)}"`);
     const [a = 0, b = 0, c = 0, d = 0, x = 0, y = 0] =
       /matrix\(([^)]+)\)/u.exec(svg)?.[1]?.split(' ').map(Number) ?? [];
     const camara = camaraDeEstampa(pose, ANCHO, ALTO);
@@ -369,8 +539,11 @@ it('una hoja con una ventana deja ver lo que hay detrás', () => {
       ],
     },
   };
-  const { svg } = estampar([hoja, caja('debajo', [0, 0, 0], [2, 1, 2])], { ...pose, altura: 80 });
-  expect([...svg.matchAll(/data-pieza="([^"]+)"/gu)].map(([, pieza]) => pieza)).toEqual(['debajo', 'hoja']);
+  const desde: Pose = { ...pose, altura: 80 };
+  const seVe = vistaDe(estampar([hoja, caja('debajo', [0, 0, 0], [2, 1, 2])], desde).svg);
+  const c = camaraDeEstampa(desde, ANCHO, ALTO);
+  expect(seVe(proyectar(c, [0, 1, 0]))).toBe('debajo');
+  expect(seVe(proyectar(c, [6.5, 6.1, 0]))).toBe('hoja');
 });
 
 describe('la estampa de referencia', () => {
@@ -468,7 +641,7 @@ describe('la estampa de referencia', () => {
   );
   /** Para poder abrirla y mirarla, con la tinta que le pone el libro. */
   const TINTA = `<style>
-.f,.p{fill:#faf9f5}.p{stroke:none;opacity:0}.c,.a{fill:none;stroke:#1f2328;stroke-linejoin:round}
+.f,.p{fill:#faf9f5}.p{stroke:none;opacity:0}.f[stroke-width]{stroke:#1f2328}.c,.a{fill:none;stroke:#1f2328;stroke-linejoin:round}
 .r{fill:none;stroke:#1f2328;stroke-width:calc(min(var(--t),.62)*var(--s)*10px)}
 .t{fill:#2f7d4f}.i{font:italic 1000px serif}.claro{fill:#faf9f5}.acento{fill:#2f7d4f}
 </style>`;
@@ -480,7 +653,7 @@ describe('la estampa de referencia', () => {
     await expect(`${suelta.replaceAll('<g', '\n<g').replaceAll('<path', '\n<path')}\n`).toMatchFileSnapshot(
       './_pruebas/estampa.svg',
     );
-    expect(trazos).toMatchInlineSnapshot(`1746`);
+    expect(trazos).toMatchInlineSnapshot(`2250`);
     expect(silueta).toHaveLength(9);
   });
 });

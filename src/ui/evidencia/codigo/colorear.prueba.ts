@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { colorear, lenguajeDe } from './colorear.ts';
 import type { LineaColoreada } from './colorear.ts';
 
@@ -43,6 +43,16 @@ describe('el coloreado al construir', () => {
     expect(lineas[0]?.find((trozo) => trozo.texto.includes('la respuesta'))?.clase).toBe('comentario');
     // Cada clase es una variable del tema de Shiki: las cadenas entre comillas tienen la suya.
     expect(lineas[1]?.find((trozo) => trozo.texto.includes('hola'))?.clase).toBe('expresion');
+  });
+
+  it('con la máquina muy cargada no deja ninguna línea a medias', async () => {
+    let hora = 0;
+    // Cada vez que se mira el reloj ha pasado un segundo.
+    const reloj = vi.spyOn(Date, 'now').mockImplementation(() => (hora += 1000));
+    const [linea] = await colorear('int x = 42; // la respuesta\n', 'c');
+    reloj.mockRestore();
+    expect(claseDe(linea, 'int')).toBe('clave');
+    expect(claseDe(linea, '42')).toBe('constante');
   });
 
   it('entiende las palabras propias de CUDA también dentro de una función', async () => {

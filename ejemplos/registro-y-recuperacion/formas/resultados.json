@@ -1,0 +1,29 @@
+{
+  "id": "registro-y-recuperacion/formas",
+  "huella": "a99ad314dbc9184f904d4f7504ee8930adef3e0ee9944c4fdd8dfc1455d9d281",
+  "huellas": {
+    "manifiesto": "605f12a5c36227d6ae886eefdb41fbf9269c8219d38bcfb9b404632c59f62ea0",
+    "archivos": [
+      {
+        "nombre": "formas.py",
+        "huella": "c1d39e25ea0952b403c83c36e7e4134958bdae5ec9a501b0e372180660741fd2"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:56:02.162Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "python3 formas.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Meter una fila en medio\n  físico          676 bytes    100 apuntes\n  fisiológico      31 bytes      1\n  lógico           54 bytes      1\nSubir un 1 % todos los saldos\n  físico         6000 bytes   1000 apuntes\n  fisiológico   22000 bytes   1000\n  lógico           39 bytes      1\n",
+      "errores": ""
+    }
+  ]
+}

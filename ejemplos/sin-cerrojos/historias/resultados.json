@@ -1,0 +1,33 @@
+{
+  "id": "sin-cerrojos/historias",
+  "huella": "9d623065090d77637e35906c1b0a0a735a68f187f0126818e8b28c6ac00debb0",
+  "huellas": {
+    "manifiesto": "7a15605592b1c4833fd985867d67608721bf01532917c91d604ed7fe8637ce47",
+    "archivos": [
+      {
+        "nombre": "lineal.py",
+        "huella": "2c941131846bbadab7dd35a178465154b80b5f77e08cfab2d54f8d4923630176"
+      },
+      {
+        "nombre": "historias.py",
+        "huella": "6ba4500cbf7573b45b36d9a6caa48cb219524e590a2008b88a2eb75823b774af"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T16:32:40.406Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "tres",
+      "orden": "python3 -B historias.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "la primera\n  hilo 1  |--mete a-|                     |-saca a|\n  hilo 2      |---mete b--|   |-saca b|\n  orden    mete b, mete a, saca b, saca a\nla segunda\n  hilo 1  |--mete a-|                   |--saca a-|\n  hilo 2                |-mete b|   |-saca b|\n  orden    mete a, mete b, saca a, saca b\nla tercera\n  hilo 1  |--mete a-|                           |-saca a|\n  hilo 2                |-mete b|   |-saca b|\n  orden    no hay\n",
+      "errores": ""
+    }
+  ]
+}

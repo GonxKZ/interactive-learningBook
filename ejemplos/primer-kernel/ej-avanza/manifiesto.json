@@ -1,0 +1,21 @@
+{
+  "id": "primer-kernel/ej-avanza",
+  "titulo": "Diez pasos de mil partículas",
+  "archivos": [
+    "avanza.cu"
+  ],
+  "pasos": [
+    {
+      "id": "avanza",
+      "titulo": "Dónde acaban",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 avanza.cu -o avanza && ./avanza",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "la última en 16.0"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

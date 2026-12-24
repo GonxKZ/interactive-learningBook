@@ -4,21 +4,34 @@ En la página se ve un grabado. Al tocar una de sus piezas sale del papel, y deb
 
 ## Qué archivos lleva
 
-| Archivo | Qué dice |
+| Archivo | Qué dice | Hace falta |
+|---|---|---|
+| `lamina.ts` | La anatomía: piezas, relaciones, recorridos y fuentes | Siempre |
+| `montaje.ts` | Los sólidos de cada nivel, con sus medidas, y qué hay dentro de cuál | Para que se levante |
+| `guion.ts` | En qué piezas se para, desde dónde se mira cada una y desde dónde se graba la estampa | Si no está, sale del montaje |
+| `relatos.ts` | Lo que se lee de cada pieza | Si no está, sale de la anatomía |
+| `casos.ts` | El estado de todo en cada paso de cada recorrido | Si no está, los recorridos van de pieza en pieza |
+
+En el capítulo se pone como cualquier otra: `<Lamina id="lam-celda-dram" />`. Si tiene montaje, ocupa su propio pliego y se levanta. El texto que la nombra va antes o después, y el libro lo recoloca a su alrededor. En su página de la biblioteca sigue siendo la de siempre.
+
+## Las formas
+
+`src/domain/montaje/formas.ts` trae lo que casi todas las láminas necesitan. `lam-arbol-frente-a-orden` está hecha solo con ellas.
+
+| Forma | Para qué |
 |---|---|
-| `lamina.ts` | La anatomía: piezas, relaciones, recorridos y fuentes |
-| `montaje.ts` | Los sólidos de cada nivel, con sus medidas, y qué hay dentro de cuál |
-| `guion.ts` | En qué piezas se para, desde dónde se mira cada una y desde dónde se graba la estampa |
-| `relatos.ts` | Lo que se lee de cada pieza |
-| `casos.ts` | El estado de todo en cada paso de cada recorrido, si los hay |
+| `tarjeta` | Una ficha con letra. Mide lo que pide su letra, así que no se sale |
+| `celdas` | Bytes, registros, las casillas de una cola, con lo que se escriba al pie de cada una |
+| `bandeja` | El suelo de un grupo, a la medida de lo que lleva encima |
+| `flecha` | Quién apunta a quién. Recogida, se queda en su principio, y al tenderse se la ve salir |
+| `sitiosDelArbol` | Dónde va cada nodo de un árbol sin que se pisen |
+| `enFila`, `limites`, `caja`, `letra` | Lo de debajo, para lo que no encaje en lo anterior |
+| `verTodo`, `conCamara` | La cámara más cercana desde la que se ve todo, en el teléfono y en el libro abierto |
+| `pasosDe` | `estadoDelPaso` a partir de una lista de estados por recorrido |
 
-En el capítulo se pone así. Lo que va dentro de la etiqueta es el texto que acompaña a la lámina, y ocupa la primera columna:
+Son un punto de partida. Una lámina de fichas sobre una bandeja se entiende, pero una que se parece a la cosa se recuerda: si tiene forma propia (un anillo, una escalera, un cajón que se abre), dásela con `caja`, `cilindro`, `vaso` e `hilo`. Los seis órdenes de `lam-arbol-frente-a-orden` son escaleras porque así se ve quién va primero.
 
-```astro
-<Levantable lamina={lamina} guion={guion} relatos={RELATOS} obras={OBRAS} numero="7">
-  <p>Los <Senala lamina={lamina.id} pieza="condensador">condensadores</Senala> de esa fila se vacían…</p>
-</Levantable>
-```
+La cámara se calcula una vez, con la lámina en reposo, y se usa la misma en todos los pasos. Si se calculara en cada uno, el dibujo daría saltos.
 
 ## Las paradas
 

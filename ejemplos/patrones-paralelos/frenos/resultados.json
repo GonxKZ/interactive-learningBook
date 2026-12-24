@@ -1,0 +1,33 @@
+{
+  "id": "patrones-paralelos/frenos",
+  "huella": "06a4d95333ab4a13e74da87ae6f41744d3e184abe546e5d79af7d2c0a6bd6114",
+  "huellas": {
+    "manifiesto": "b901d6b0b8bc8b2cb27f423732cd712ffa8d84f90301ff2a348443b7ee253583",
+    "archivos": [
+      {
+        "nombre": "frenos.cpp",
+        "huella": "68a9ac5c467d39412ebbd62cad4d18b8b5b5c9da9061662e5dbcf13932d8c0cb"
+      },
+      {
+        "nombre": "contar.sh",
+        "huella": "2d5359833d193ab8f2655a1be0faed2fa0459aedbf46242113e08692fea2dc33"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T14:47:55.969Z",
+  "herramientas": {
+    "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "contar",
+      "orden": "bash contar.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "cada mil pasos          instrucciones     líneas que hay que traer\nparejas                          4844                          0.5\nplantilla                        9990                        124.9\nenlaces                          3000                       1000.0\nautomata                         7000                         15.6\n",
+      "errores": ""
+    }
+  ]
+}

@@ -24,6 +24,7 @@ describe('dos trozos de montaje que dicen lo mismo', () => {
     expect(dicenLoMismo(caja, { id: 'chip', mide: [1, 2, 3] })).toBe(false);
     expect(dicenLoMismo(caja, { id: 'chip', mide: [1, 2, 3], tono: 1 })).toBe(false);
     expect(dicenLoMismo({ luz: undefined }, { tono: undefined })).toBe(false);
+    expect(dicenLoMismo({ copias: [] }, { copias: {} })).toBe(false);
     expect(dicenLoMismo(null, {})).toBe(false);
     expect(dicenLoMismo({}, null)).toBe(false);
   });

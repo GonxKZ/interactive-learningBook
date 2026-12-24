@@ -1,0 +1,58 @@
+{
+  "id": "declaradores/mapa",
+  "huella": "be530cb23a22c07ca38c869bd74a78a458b583fb7bcc3ff16fcc17a96e594578",
+  "huellas": {
+    "manifiesto": "f20606de9efc18e4250c27e1cfbd0e39646c6a4231a27077378dc423c09c26ac",
+    "archivos": [
+      {
+        "nombre": "mapa.cpp",
+        "huella": "959f2f3456b2f9b97a1c936fb9be2683aeaea4c3e0890bf8c957bf6f50b00a9b"
+      },
+      {
+        "nombre": "doble.cpp",
+        "huella": "078f311552a6e9dc89ac7da6a04f3482484c9395e2b9a1ad3da1601de5e04528"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:27:13.325Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "pintar",
+      "orden": "g++ -std=c++23 -Wall -Wextra mapa.cpp -o mapa && ./mapa",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "24 12 4\n1 2 3\n4 5 6\n",
+      "errores": ""
+    },
+    {
+      "id": "pintar-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra mapa.cpp -o mapa && ./mapa",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "24 12 4\n1 2 3\n4 5 6\n",
+      "errores": ""
+    },
+    {
+      "id": "doble",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c doble.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "doble.cpp: In function ‘void f()’:\ndoble.cpp:5:12: error: cannot convert ‘int (*)[3]’ to ‘int**’\n    5 |     pintar(mapa, 2);\n      |            ^~~~\n      |            |\n      |            int (*)[3]\ndoble.cpp:1:19: note: initializing argument 1 of ‘void pintar(int**, int)’\n    1 | void pintar(int** filas, int cuantas);\n      |             ~~~~~~^~~~~\n"
+    },
+    {
+      "id": "doble-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c doble.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "doble.cpp:5:5: error: no matching function for call to 'pintar'\n    5 |     pintar(mapa, 2);\n      |     ^~~~~~\ndoble.cpp:1:6: note: candidate function not viable: no known conversion from 'int[2][3]' to 'int **' for 1st argument\n    1 | void pintar(int** filas, int cuantas);\n      |      ^      ~~~~~~~~~~~\n1 error generated.\n"
+    }
+  ]
+}

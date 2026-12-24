@@ -1,0 +1,162 @@
+@layer componentes {
+  .paleta {
+    --rotulo: clamp(11px, 4cqi, var(--cuerpo-rotulo));
+    /* Seis líneas de imagen y dos de tabla, que se tocan con el dedo. */
+    --renglon: clamp(24px, calc((var(--alto-de-dibujo, 24rem) - 7rem) / 8), 38px);
+    display: grid;
+    gap: 6px;
+    font-size: var(--rotulo);
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .paleta p {
+    margin: 0;
+    padding: 0;
+  }
+
+  /* — La imagen ————————————————————————————————————————————————————————————————————————————————— */
+
+  .paleta-imagen {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    grid-auto-rows: var(--renglon);
+    margin-inline-start: 24px;
+    background: var(--papel-hundido);
+  }
+
+  /* El borde del cristal y el de la tabla van por dentro: así ninguno pisa lo que tiene al lado. */
+  .paleta-imagen::after,
+  .paleta-tabla::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border: 2px solid var(--tinta);
+    pointer-events: none;
+  }
+
+  .paleta-imagen::after {
+    border-width: 3px;
+  }
+
+  .paleta-pixel,
+  .paleta-casilla {
+    display: grid;
+    place-content: center;
+    outline-offset: -2px;
+    color: var(--tinta-secundaria);
+  }
+
+  .paleta-pixel {
+    border: 0 solid var(--linea);
+    border-width: 0 var(--trazo) var(--trazo) 0;
+  }
+
+  .paleta-pixel[data-visto],
+  .paleta-casilla {
+    border-color: transparent;
+    background: var(--color);
+    color: var(--letra);
+    print-color-adjust: exact;
+  }
+
+  /* Un punto suelto: blanco, con el grano de una tele sin señal. Los tres dibujos se repiten cada tantos píxeles, sin un
+     múltiplo a mano, y juntos no hacen filas. */
+  .paleta-pixel[data-nieve] {
+    background:
+      radial-gradient(circle, black 0 1px, transparent 1.4px) 1px 2px / 7px 11px,
+      radial-gradient(circle, black 0 1px, transparent 1.4px) 4px 0 / 11px 5px,
+      radial-gradient(circle, black 0 1.4px, transparent 1.8px) 3px 7px / 13px 17px,
+      white;
+    color: transparent;
+  }
+
+  .paleta-lectura {
+    position: absolute;
+    inset-inline-start: -24px;
+    inset-block-start: calc(var(--linea) * var(--renglon));
+    inline-size: 24px;
+    block-size: var(--renglon);
+  }
+
+  .paleta-lectura::before {
+    content: '';
+    position: absolute;
+    inset-block: calc(50% - 7px);
+    inset-inline: 2px 6px;
+    background: var(--tinta);
+    clip-path: polygon(0 0, 100% 50%, 0 100%);
+  }
+
+  .paleta-lectura[data-vuelve]::before {
+    background: var(--tinta-secundaria);
+    clip-path: polygon(50% 0, 100% 100%, 0 100%);
+  }
+
+  /* — La tabla —————————————————————————————————————————————————————————————————————————————————— */
+
+  .paleta-tabla {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    grid-auto-rows: var(--renglon);
+  }
+
+  /* — El programa y las cuentas ————————————————————————————————————————————————————————————————— */
+
+  .paleta .paleta-programa {
+    box-sizing: border-box;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: 0.6em;
+    min-block-size: 24px;
+    padding: 1px var(--e2);
+    border: 2px solid var(--tinta);
+    background: var(--papel-elevado);
+  }
+
+  .paleta-programa > span,
+  .paleta-cuenta > span {
+    color: var(--tinta-secundaria);
+  }
+
+  .paleta-cuentas {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--e2);
+  }
+
+  .paleta .paleta-cuenta {
+    display: grid;
+    align-content: start;
+    min-block-size: 24px;
+    border-block-start: 2px solid var(--tinta);
+  }
+
+  @container (min-width: 28rem) {
+    .paleta {
+      --rotulo: clamp(11px, 2.6cqi, var(--cuerpo-rotulo));
+    }
+  }
+
+  /* Con la letra al doble, la flecha se sale al margen de la hoja, y así los siete píxeles se siguen tocando. */
+  @container (max-width: 13rem) {
+    .paleta {
+      margin-inline-start: -10px;
+    }
+  }
+
+  /* En un teléfono pequeño, el dibujo comparte la hoja con el rótulo de su historia y con la tira, y va justo. */
+  @media (max-width: 22rem) {
+    .paleta {
+      gap: 3px;
+    }
+  }
+
+  .paleta[data-medio='papel'] {
+    --renglon: 16px;
+  }
+}

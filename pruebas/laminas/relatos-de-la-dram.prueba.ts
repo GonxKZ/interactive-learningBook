@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { CASOS } from '#contenido/laminas/lam-organizacion-de-la-dram/casos.ts';
 import lamina from '#contenido/laminas/lam-organizacion-de-la-dram/lamina.ts';
 import { OBRAS, RELATOS } from '#contenido/laminas/lam-organizacion-de-la-dram/relatos.ts';
-import { destinosDe, partir } from '#dominio/libro/relato.ts';
+import { destinosDe, partir } from '#dominio/anatomia/relato.ts';
 
 const piezas = new Set(lamina.piezas.map(({ id }) => id));
 

@@ -1,0 +1,54 @@
+{
+  "id": "especializar-y-sobrecargar/en-std",
+  "titulo": "Un tipo propio dentro de `std`",
+  "determinista": true,
+  "archivos": [
+    "punto.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "punto",
+      "titulo": "En un conjunto y con `{}`, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra punto.cpp -o punto && ./punto",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "2 (5, 6)"
+        }
+      }
+    },
+    {
+      "id": "punto-clang",
+      "titulo": "En un conjunto y con `{}`, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra punto.cpp -o punto && ./punto",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "2 (5, 6)"
+        }
+      }
+    },
+    {
+      "id": "mal",
+      "titulo": "Lo que está prohibido, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DMAL punto.cpp -o punto && ./punto",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "¿entero? true  ¿clase? true"
+        }
+      }
+    },
+    {
+      "id": "mal-clang",
+      "titulo": "Lo que está prohibido, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -DMAL punto.cpp -o punto && ./punto",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "¿entero? true  ¿clase? true"
+        }
+      }
+    }
+  ]
+}

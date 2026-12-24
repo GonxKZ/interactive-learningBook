@@ -1,0 +1,33 @@
+{
+  "id": "conversiones/mezclas",
+  "titulo": "Un operador con dos tipos distintos",
+  "archivos": [
+    "tipo.hpp",
+    "mezclas.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar",
+      "orden": "g++ -std=c++23 -w mezclas.cpp -o mezclas && ./mezclas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "grande + f        float          16777216"
+        }
+      }
+    },
+    {
+      "id": "clang",
+      "titulo": "Con Clang",
+      "orden": "clang++ -std=c++23 -w mezclas.cpp -o mezclas && ./mezclas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "grande + f        float          16777216"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

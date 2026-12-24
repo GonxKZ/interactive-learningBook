@@ -1,0 +1,3 @@
+{"id":"llamadas-remotas/rpcgen","titulo":"Los cabos que escribe rpcgen","archivos":["taquilla.x"],"pasos":[
+{"id":"cliente","titulo":"El cabo de compra, en el cliente","orden":"rpcgen -l taquilla.x | sed -n '/^compra_1/,/^}/p' | expand -t4","espera":{"clase":"exito","salida":{"contiene":"clnt_call"}}},
+{"id":"todo","titulo":"Cuánto escribe","orden":"rpcgen -a taquilla.x && wc -l taquilla.x taquilla.h taquilla_clnt.c taquilla_svc.c taquilla_xdr.c","espera":{"clase":"exito","salida":{"contiene":"taquilla_clnt.c"}}}],"determinista":true}

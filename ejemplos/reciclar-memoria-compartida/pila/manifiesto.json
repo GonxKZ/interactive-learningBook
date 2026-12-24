@@ -1,0 +1,58 @@
+{
+  "id": "reciclar-memoria-compartida/pila",
+  "titulo": "Una pila que libera sus nodos",
+  "archivos": [
+    "peligro.h",
+    "pila.h",
+    "pila.cpp",
+    "aba.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "sin-cuidado",
+      "titulo": "Con delete nada más sacar el nodo",
+      "orden": "g++ -std=c++23 -O1 -g -fsanitize=address -DCUIDADO=false pila.cpp -o pila-mal && ./pila-mal 2>&1 | awk '/ERROR/ {print $2, $3}'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "heap-use-after-free"
+        }
+      },
+      "limites": {
+        "segundos": 90,
+        "memoriaMiB": 4096
+      }
+    },
+    {
+      "id": "con-cuidado",
+      "titulo": "Con punteros de peligro",
+      "orden": "g++ -std=c++23 -O1 -g -fsanitize=address pila.cpp -o pila && ./pila",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "sin liberar 0"
+        }
+      },
+      "limites": {
+        "segundos": 90,
+        "memoriaMiB": 4096
+      }
+    },
+    {
+      "id": "aba",
+      "titulo": "Ana se para con la cima en la mano",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra aba.cpp -o aba && ./aba",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "nodo liberado(.|\\n)*la cima es otra(.|\\n)*sin liberar 0"
+        }
+      },
+      "limites": {
+        "segundos": 30,
+        "memoriaMiB": 1024
+      }
+    }
+  ],
+  "determinista": false
+}

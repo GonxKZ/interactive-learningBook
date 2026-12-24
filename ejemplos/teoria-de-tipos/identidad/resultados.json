@@ -1,0 +1,38 @@
+{
+  "id": "teoria-de-tipos/identidad",
+  "huella": "bb6765170d9c6647e8a488aa4169eb19aee8959b4c3dc3c0c571346d3442826b",
+  "huellas": {
+    "manifiesto": "bcab46bbefe26c01a944f1ed48e280465b25e641d40323697840638b4a69e3dd",
+    "archivos": [
+      {
+        "nombre": "igual.cpp",
+        "huella": "e510a08d45e9f6bd208290c0f62b3886aedff0cbf288e4390fca8fbbf698cf6c"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T08:25:28.611Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "igual",
+      "orden": "g++ -std=c++23 -Wall -Wextra igual.cpp -o igual && ./igual",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "hola\na\n0\n",
+      "errores": ""
+    },
+    {
+      "id": "igual-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra igual.cpp -o igual && ./igual",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "hola\na\n0\n",
+      "errores": ""
+    }
+  ]
+}

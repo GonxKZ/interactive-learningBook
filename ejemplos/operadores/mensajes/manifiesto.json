@@ -1,0 +1,22 @@
+{
+  "id": "operadores/mensajes",
+  "titulo": "Lo que mide un error",
+  "archivos": [
+    "veinte.cpp",
+    "contar.sh"
+  ],
+  "pasos": [
+    {
+      "id": "contar",
+      "titulo": "Contar las líneas",
+      "orden": "sh contar.sh",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "amigos ocultos"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

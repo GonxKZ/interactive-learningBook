@@ -1,0 +1,44 @@
+{
+  "id": "rx-tramo-de-dapper",
+  "titulo": "Un tramo en 72 bytes, y lo que cuesta no guardarlo",
+  "archivo": "tramo.rs",
+  "capas": [
+    {
+      "id": "ensamblador",
+      "genera": "ensamblador",
+      "opciones": "--crate-type=lib -C opt-level=2 -C relocation-model=static"
+    }
+  ],
+  "notas": [
+    {
+      "capa": "ensamblador",
+      "contiene": "movzbl\t%fs:",
+      "texto": "Los tres datos de la petición están en el almacenamiento local de este hilo, a una distancia fija del registro `fs`. Esta lectura trae el tercero, si la traza se guarda."
+    },
+    {
+      "capa": "ensamblador",
+      "contiene": "je\t.LBB0_3",
+      "texto": "Si es cero, no se guarda, y con la lectura, la comparación y este salto se ha terminado. Es lo que pasa en casi todas las peticiones."
+    },
+    {
+      "capa": "ensamblador",
+      "contiene": "cmpl\t$2, %ecx",
+      "texto": "En ese mismo byte, un 2 querría decir que el hilo está terminando y ya no tiene sus variables. Lo comprueba Rust, y solo se llega aquí si la traza se guarda."
+    },
+    {
+      "capa": "ensamblador",
+      "contiene": "jmpq\t*%rax",
+      "texto": "La traza se guarda. Se han cargado su número y el del tramo, y se salta a la función que lo escribe."
+    },
+    {
+      "capa": "ensamblador",
+      "contiene": "movups\t(%rdi), %xmm0",
+      "texto": "Ha llegado una petición. Los dos números de ocho bytes se copian juntos de la cabecera al hilo."
+    },
+    {
+      "capa": "ensamblador",
+      "contiene": ".asciz\t\"\\006",
+      "texto": "Rust ha puesto delante el nombre, con la dirección de «E.foto» y un 6, lo que mide. Detrás van el número de la traza escrito del revés, el del tramo, el del padre y las cuatro horas. Con la dirección de la línea de arriba son 72 bytes."
+    }
+  ]
+}

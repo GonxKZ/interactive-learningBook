@@ -1,0 +1,32 @@
+{
+  "id": "verificar-rust/arc",
+  "titulo": "Un `Arc` que pregunta si es el único dueño",
+  "archivos": [
+    "relajado.rs",
+    "arreglado.rs"
+  ],
+  "pasos": [
+    {
+      "id": "relajado",
+      "titulo": "Con `Relaxed`",
+      "orden": "miri relajado.rs",
+      "espera": {
+        "clase": "detectado-por",
+        "herramienta": "miri",
+        "aviso": "Data race detected"
+      }
+    },
+    {
+      "id": "arreglado",
+      "titulo": "Con `Acquire`",
+      "orden": "miri arreglado.rs",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "al final hay 1"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,28 @@
+{
+  "id": "rx-barrera-de-especulacion",
+  "titulo": "Una lectura comprobada, sin proteger y protegida",
+  "archivo": "victima.c",
+  "capas": [
+    { "id": "x86-o2", "genera": "ensamblador", "compilador": "clang", "opciones": "-std=c23 -O2" },
+    {
+      "id": "x86-protegido",
+      "genera": "ensamblador",
+      "compilador": "clang",
+      "opciones": "-std=c23 -O2 -mspeculative-load-hardening"
+    }
+  ],
+  "notas": [
+    {
+      "capa": "x86-o2",
+      "de": "if (x < cuantos)",
+      "contiene": "jae",
+      "texto": "El único freno es este salto, y los saltos se adivinan."
+    },
+    {
+      "capa": "x86-protegido",
+      "de": "if (x < cuantos)",
+      "contiene": "jae",
+      "texto": "El salto sigue aquí. Lo que cambia es lo que pasa si el núcleo se equivoca con él."
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "id": "medir/dos-divisiones",
+  "titulo": "Un banco de pruebas entero",
+  "archivos": [
+    "banco.cpp",
+    "estadistica.hpp",
+    "medir.hpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Entre ocho, por un octavo y entre siete",
+      "orden": "g++ -std=c++23 -O3 -march=x86-64-v3 -Wall -Wextra banco.cpp -o banco && ./banco",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "x / 7"
+        }
+      },
+      "limites": {
+        "segundos": 600,
+        "memoriaMiB": 2048
+      }
+    }
+  ],
+  "determinista": false
+}

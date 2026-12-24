@@ -1,0 +1,41 @@
+{
+  "id": "paradigmas/cambiar-por-su-valor",
+  "huella": "af40005d368a7cfb2c42b292539c96e50d016264db7ab7773e3cdcd2ba1e4582",
+  "huellas": {
+    "manifiesto": "9aca03451fe484de0d8905cb04f4e940c55365c02b39ca74b88360a862db9170",
+    "archivos": [
+      {
+        "nombre": "valor.py",
+        "huella": "d29128ac65d62c10305ce6a7e1c52a5c62ca8f624350c74fff424a03412beead"
+      },
+      {
+        "nombre": "caja.py",
+        "huella": "fe5b703e260382c72949bc24534e119a904eeb86c88d3ec594542575eafde726"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T02:35:58.113Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "valor",
+      "orden": "python3 valor.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "cuadrado: 18\ncuadrado, por su valor: 18\nsiguiente: 2\nsiguiente, por su valor: 6\n",
+      "errores": ""
+    },
+    {
+      "id": "caja",
+      "orden": "python3 caja.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "b tiene 0\nb tiene 1\n",
+      "errores": ""
+    }
+  ]
+}

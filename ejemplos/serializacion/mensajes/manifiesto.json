@@ -1,0 +1,69 @@
+{
+  "id": "serializacion/mensajes",
+  "titulo": "Lo que un analizador tiene que aguantar",
+  "archivos": [
+    "version1.proto",
+    "version2.proto",
+    "suelta.proto",
+    "una.txt",
+    "cambio.txt"
+  ],
+  "pasos": [
+    {
+      "id": "escribe",
+      "titulo": "La versión 2 escribe una chispa",
+      "orden": "protoc --encode=Chispa version2.proto < una.txt > una.bin && xxd -g1 una.bin",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "22 03 03 0c"
+        }
+      }
+    },
+    {
+      "id": "viejo",
+      "titulo": "La lee la versión 1",
+      "orden": "protoc --decode=Chispa version1.proto < una.bin",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "4: "
+        }
+      }
+    },
+    {
+      "id": "fusion",
+      "titulo": "Dos mensajes, uno detrás de otro",
+      "orden": "protoc --encode=Chispa version2.proto < cambio.txt > cambio.bin && cat una.bin cambio.bin | protoc --decode=Chispa version2.proto",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "choques: 5"
+        }
+      }
+    },
+    {
+      "id": "suelta",
+      "titulo": "La misma lista, elemento a elemento",
+      "orden": "protoc --encode=Chispa suelta.proto < una.txt > suelta.bin && xxd -g1 suelta.bin && protoc --decode=Chispa version2.proto < suelta.bin",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "20 03 20 0c"
+        }
+      }
+    },
+    {
+      "id": "cero",
+      "titulo": "Un campo que vale cero",
+      "orden": "echo 'id: 7 x: 0' | protoc --encode=Chispa version2.proto | xxd -g1",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "08 07"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

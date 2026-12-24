@@ -228,3 +228,16 @@ Los análisis son funciones puras sobre una instantánea de la página, y se pru
 - Cada página de `correctas/` se parece a un defecto sin serlo (texto para lectores de pantalla, código que se desplaza, rótulos con halo sobre una línea, botones de icono con la zona ampliada, cabeceras pegajosas, contrastes justos) y no puede dar ningún aviso en ninguna de sus seis condiciones.
 
 `pnpm navegador` las pasa todas. Si la auditoría da un aviso falso en una página del libro, la manera de arreglarlo es añadir aquí una página correcta que lo reproduzca, verla fallar y corregir el análisis. Si deja pasar un defecto, lo mismo con una página rota.
+
+## Medir una sola cosa en GitHub
+
+Un dibujo tarda varios minutos en medirse, y en una máquina con más gente trabajando puede pasar horas en la cola. GitHub lo mide aparte, en la rama que se le diga y sin abrir un PR:
+
+```sh
+gh workflow run medir.yml -f rama=feat/dibujo-de-la-dram -f cuales='ins-banco-de-dram:'
+gh workflow run medir.yml -f rama=feat/disecciones -f archivos=disecciones.navegador.ts -f cuales='dis-bucle-de-euclides'
+```
+
+`cuales` es lo mismo que se le da a `playwright test --grep`. Si algo falla, las capturas quedan dos días en el archivo `fallos` de esa ejecución.
+
+No sustituye a las comprobaciones del PR, que miran el libro entero.

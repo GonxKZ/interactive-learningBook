@@ -1,0 +1,23 @@
+{
+  "id": "id-software-1997-quake",
+  "title": "Quake Source Code: WinQuake and QuakeWorld",
+  "authors": ["id Software"],
+  "year": 1997,
+  "first_year": 1996,
+  "edition": "copia de id Software en GitHub, commit bf4ac424ce75",
+  "opened": "2026-12-23",
+  "chapters": ["bucle-del-juego", "tres-dimensiones-sin-gpu"],
+  "category": "especificacion",
+  "topic_folder": "15_videojuegos_motores_dod_y_ecs",
+  "subtopics": ["Quake", "QuakeWorld", "predicción en el cliente", "cliente y servidor"],
+  "level": "avanzado",
+  "language": "en",
+  "canonical_url": "https://github.com/id-Software/Quake/tree/bf4ac424ce754894ac8f1dae6a3981954bc9852d",
+  "access_group": "open_licensed_book_or_work",
+  "access_type": "libro_abierto_con_licencia",
+  "license": "GNU General Public License, version 2 or later",
+  "license_family": "GNU GPL / GFDL",
+  "related_ids": ["15_gui_2011_sanglard_quake_source_overview", "id-software-1997-linuxdoom-1-10"],
+  "why_essential": "En `QW/client/cl_pred.c` está la predicción con la que QuakeWorld escondía el retraso de un módem. En `WinQuake/host.c`, los límites que ponía Quake a lo que puede durar un paso.",
+  "web_ready_summary": "El código completo de Quake y de QuakeWorld, su versión para jugar por internet, con la licencia GPL. Los datos del juego no están incluidos."
+}

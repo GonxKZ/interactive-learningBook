@@ -1,0 +1,17 @@
+{
+  "id": "exclusion-mutua/precio",
+  "titulo": "Lo que se toca para entrar",
+  "archivos": ["algoritmos.h", "precio.cpp"],
+  "pasos": [
+    {
+      "id": "contar",
+      "titulo": "Cuando no hay nadie más",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra precio.cpp -o precio && ./precio",
+      "espera": {
+        "clase": "exito",
+        "salida": { "patron": "^panadería, 64 hilos +8192 +192 +4 +0$" }
+      }
+    }
+  ],
+  "determinista": true
+}

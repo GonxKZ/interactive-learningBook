@@ -1,0 +1,58 @@
+{
+  "id": "dificultar-el-ataque/trozos",
+  "huella": "e00b478c52e94b8b0aad5b637c17c515863b53aed53476e07aa935b55ada7216",
+  "huellas": {
+    "manifiesto": "9a69fa133a290114593c586f925ae913ff08d52d116e440d463dae60b757250b",
+    "archivos": [
+      {
+        "nombre": "trozos.c",
+        "huella": "c58c2b3d187a1ed47b0fc10b4ea3eb7466d651ed9a5c7a1a0e1a3f78a6683bdd"
+      },
+      {
+        "nombre": "precio.c",
+        "huella": "13bbdece02b17209395052df2138e2b59161566ea316c2219d5780506559fe41"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:44:38.208Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "objdump": "GNU objdump (GNU Binutils for Ubuntu) 2.46"
+  },
+  "pasos": [
+    {
+      "id": "contar",
+      "orden": "gcc -std=c23 -O2 -Wall -Wextra trozos.c -o trozos && ./trozos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1669529 bytes de código, y 8930 valen c3\n",
+      "errores": ""
+    },
+    {
+      "id": "ret",
+      "orden": "echo \"$(objdump -d /usr/lib/x86_64-linux-gnu/libc.so.6 | grep -cw ret) instrucciones ret\"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "6260 instrucciones ret\n",
+      "errores": ""
+    },
+    {
+      "id": "entera",
+      "orden": "gcc -std=c23 -O2 -c precio.c && objdump -d -M intel --no-addresses precio.o | tail -n 3",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "\tf3 0f 1e fa          \tendbr64\n\tb8 59 c3 00 00       \tmov    eax,0xc359\n\tc3                   \tret\n",
+      "errores": ""
+    },
+    {
+      "id": "por-dentro",
+      "orden": "gcc -std=c23 -O2 -c precio.c && objdump -d -M intel --no-addresses --start-address=5 precio.o | tail -n 5",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "<precio+0x5>:\n\t59                   \tpop    rcx\n\tc3                   \tret\n\t00 00                \tadd    BYTE PTR [rax],al\n\tc3                   \tret\n",
+      "errores": ""
+    }
+  ]
+}

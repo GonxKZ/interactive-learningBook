@@ -1,0 +1,42 @@
+{
+  "id": "mapa-de-lenguajes/java-sin-goto",
+  "huella": "743073e0e62a6b7c75d27e8e206b5b58a57d091c50aa5e51baaaaac7a1de3145",
+  "huellas": {
+    "manifiesto": "f6e0064216481585f8a397b36f8887bb6accf22d8133865358cc487c9aa5b2c5",
+    "archivos": [
+      {
+        "nombre": "Salta.java",
+        "huella": "262cd237dbda572b1e62a4eba6468e3ba1df68b5423eff193543d61e10f82106"
+      },
+      {
+        "nombre": "Busca.java",
+        "huella": "8bc464425405ec1f48789b2e9244ba693be5dbb17175bffb3da238e7cf1c9e84"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T08:47:08.971Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "javac": "javac 21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "salta",
+      "orden": "javac Salta.java",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "Salta.java:3: error: illegal start of expression\n        goto fin;\n        ^\nSalta.java:3: error: not a statement\n        goto fin;\n             ^\n2 errors\n"
+    },
+    {
+      "id": "busca",
+      "orden": "javac Busca.java && java Busca",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1, 1\n",
+      "errores": ""
+    }
+  ]
+}

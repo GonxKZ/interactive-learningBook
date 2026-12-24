@@ -1,0 +1,19 @@
+{
+  "id": "herencia-y-despacho/pura-en-constructor",
+  "titulo": "Una virtual pura llamada desde el constructor",
+  "archivos": [
+    "pura.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Todavía no hay nadie que conteste",
+      "orden": "g++ -std=c++23 -Wall -Wextra pura.cpp -o pura && ./pura",
+      "espera": {
+        "clase": "muere-por",
+        "senal": "SIGABRT"
+      }
+    }
+  ],
+  "determinista": true
+}

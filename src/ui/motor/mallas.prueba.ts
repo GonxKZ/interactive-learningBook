@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Hoja } from '#dominio/montaje/montaje.ts';
 import { mallaDeHoja } from './hojas.ts';
-import { crearMallas } from './mallas.ts';
+import { MALLAS } from './mallas.ts';
 import type { Malla } from './mallas.ts';
 
 type Punto = readonly [number, number, number];
@@ -41,8 +41,8 @@ const volumen = (caras: readonly (readonly [Punto, Punto, Punto])[]): number =>
 
 const clave = (p: Punto): string => p.map((x) => (Math.round(x * 1e4) / 1e4 + 0).toFixed(4)).join();
 
-/** Aristas que no comparten justo dos triángulos: por ahí se vería el hueco. */
-function rendijas(caras: readonly (readonly [Punto, Punto, Punto])[]): number {
+/** Aristas que no comparten justo dos triángulos, con la altura a la que están: por ahí se vería el hueco. */
+function rendijas(caras: readonly (readonly [Punto, Punto, Punto])[]): readonly number[] {
   const veces = new Map<string, number>();
   for (const cara of caras) {
     cara.forEach((p, i) => {
@@ -52,11 +52,11 @@ function rendijas(caras: readonly (readonly [Punto, Punto, Punto])[]): number {
       veces.set(arista, (veces.get(arista) ?? 0) + 1);
     });
   }
-  return [...veces.values()].filter((n) => n % 2 !== 0).length;
+  return [...veces].flatMap(([arista, n]) => (n % 2 === 0 ? [] : [Number(arista.split(',')[1])]));
 }
 
 describe('las formas', () => {
-  const mallas = crearMallas();
+  const mallas = Object.fromEntries([...MALLAS].map(([nombre, crear]) => [nombre, crear()]));
   const de = (nombre: string): Malla => {
     const malla = mallas[nombre];
     if (malla === undefined) throw new Error(`Falta la malla «${nombre}»`);
@@ -68,7 +68,8 @@ describe('las formas', () => {
       const puntos = puestos(malla);
       expect(malla.indices.length % 3, nombre).toBe(0);
       expect(Math.max(...malla.indices), nombre).toBeLessThan(puntos.length);
-      if (nombre.startsWith('hilo')) continue;
+      // Las de la sombra no se iluminan: ahí la normal es la esquina a la que llega el vértice.
+      if (nombre.startsWith('hilo') || ['cajaSombra', 'cilindroSombra'].includes(nombre)) continue;
       for (const { n } of puntos) expect(Math.hypot(...n), nombre).toBeCloseTo(1, 5);
     }
   });
@@ -86,9 +87,55 @@ describe('las formas', () => {
         malla,
         puestos(malla).map(({ p }) => p),
       );
-      expect(rendijas(caras), nombre).toBe(0);
+      expect(rendijas(caras), nombre).toEqual([]);
       expect(volumen(caras), nombre).toBeGreaterThan(menos);
       expect(volumen(caras), nombre).toBeLessThan(mas);
+    }
+  });
+
+  it('a lo más pequeño solo le falta lo que nunca se ve, y cuesta mucho menos', () => {
+    const caras = (nombre: string) =>
+      triangulos(
+        de(nombre),
+        puestos(de(nombre)).map(({ p }) => p),
+      );
+    // Al cilindro, la base. A lo que llena un vaso, también la pared: se ve su superficie, y el resto lo tapa el vaso.
+    const abiertas = { cilindroMinimo: -1 + CANTO, superficieMinimo: 1 - CANTO } as const;
+    for (const [nombre, altura] of Object.entries(abiertas)) {
+      const huecos = rendijas(caras(nombre));
+      expect(huecos.length, nombre).toBeGreaterThan(3);
+      for (const y of huecos) expect(y, nombre).toBeCloseTo(altura, 5);
+      expect(caras(nombre).length, nombre).toBeLessThan(caras('cilindroLejos').length / 2.5);
+    }
+    expect(caras('vasoMinimo').length).toBeLessThan(caras('vasoLejos').length / 1.6);
+  });
+
+  it('la de la sombra llega hasta el borde del sólido, tenga el canto que tenga, y está cerrada', () => {
+    for (const [forma, entera] of [
+      ['caja', 'caja'],
+      ['cilindro', 'cilindroLejos'],
+    ] as const) {
+      const malla = de(`${forma}Sombra`);
+      const caras = triangulos(
+        malla,
+        puestos(malla).map(({ p }) => p),
+      );
+      const esquinas = caras.flat();
+      for (const eje of [0, 1, 2] as const)
+        expect(Math.max(...esquinas.map((p) => p[eje])), `${forma} ${String(eje)}`).toBeCloseTo(
+          1,
+          eje === 2 ? 1 : 5,
+        );
+      expect(rendijas(caras), forma).toEqual([]);
+      expect(malla.indices.length, forma).toBeLessThan(de(entera).indices.length / 2);
+    }
+  });
+
+  it('lo que llena un vaso tiene los lados de su vaso, para no dejar rendijas', () => {
+    for (const cual of ['', 'Medio', 'Lejos', 'Minimo']) {
+      const lados = (nombre: string): number =>
+        new Set(puestos(de(`${nombre}${cual}`)).map(({ p: [x, , z] }) => Math.atan2(z, x).toFixed(4))).size;
+      expect(lados('superficie'), cual).toBe(lados('vaso'));
     }
   });
 });

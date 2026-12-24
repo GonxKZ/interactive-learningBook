@@ -1,0 +1,42 @@
+{
+  "id": "detectores-de-memoria/matriz",
+  "huella": "2dc53199d190d4d7dd49631898a52af39edc01c876a9488f0b093135531684cf",
+  "huellas": {
+    "manifiesto": "61f0589b1fc42ee302b710696bb7aff3afb1bb81f2c0382cc6a6c822ad9aa759",
+    "archivos": [
+      {
+        "nombre": "errores.c",
+        "huella": "a90c50a84b2d04cdb733b7baa0b8af4b86f76fdd98841a97ea4b1907c3ba2969"
+      },
+      {
+        "nombre": "matriz.sh",
+        "huella": "1700f2f0de2c1fe2b36b245d561889e2fd8bdb38239a779959b685753eb13510"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T08:07:38.509Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "valgrind": "valgrind-3.26.0"
+  },
+  "pasos": [
+    {
+      "id": "probar",
+      "orden": "sh matriz.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "error                Memcheck  ASan      UBSan     MSan      TSan      TySan    \nfuera-del-bloque     lo ve     lo ve     -         -         -         -        \nfuera-y-muy-lejos    -         -         -         -         -         -        \nfuera-en-la-pila     -         lo ve     lo ve     -         -         -        \nfuera-del-campo      -         -         -         -         -         -        \nuso-tras-liberar     lo ve     lo ve     -         -         lo ve     -        \nuso-mucho-despues    lo ve     -         -         -         -         -        \nlibera-dos-veces     lo ve     lo ve     -         -         -         -        \nuso-tras-volver      -         lo ve     -         -         -         -        \nlee-sin-escribir     lo ve     -         -         lo ve     -         -        \npierde-un-bloque     lo ve     lo ve     -         -         -         -        \nse-pasa-del-maximo   -         -         lo ve     -         -         -        \ncarrera              -         -         -         -         lo ve     -        \notro-tipo            -         -         -         -         -         lo ve    \nmisma-direccion      -         -         -         -         -         -        \n",
+      "errores": ""
+    },
+    {
+      "id": "a-quien-culpa",
+      "orden": "for n in 1000000 999999; do sed \"s/1 << 20/$n/\" errores.c >otro.c; gcc -std=c23 -g -O0 -w -pthread otro.c -o otro; echo \"con bloques de $n bytes\"; valgrind ./otro uso-mucho-despues 2>&1 | grep -o 'is 0 bytes.*'; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "con bloques de 1000000 bytes\nis 0 bytes inside a block of size 24 free'd\ncon bloques de 999999 bytes\nis 0 bytes inside a block of size 999,999 free'd\n",
+      "errores": ""
+    }
+  ]
+}

@@ -40,9 +40,16 @@ const LADOS = ['izquierda', 'derecha'] as const;
     <div class="canto" data-lado={lado} aria-hidden="true" />
   ))}
   <div class="hojas">
+    {/* Delante del texto: con el teclado, es lo primero que se encuentra. Mientras no se sabe por dónde iba, al principio. */}
+    <a class="cinta" href="#texto" data-cinta hidden>
+      Sigue por donde ibas
+    </a>
     <main id="texto" class="paginas prosa" tabindex="-1">
       <slot />
     </main>
+    <script is:inline>
+      document.getElementById('texto').dataset.entera = '';
+    </script>
     {LADOS.map((lado, i) => (
       <div class="adorno" data-lado={lado} aria-hidden="true">
         <div class="adorno__cabecera">
@@ -88,7 +95,11 @@ const LADOS = ['izquierda', 'derecha'] as const;
 </div>
 
 <script>
+  import { recordarLectura } from './lectura.ts';
   import { abrirLibro } from './libro.ts';
   const libro = document.querySelector<HTMLElement>('[data-libro]');
-  if (libro !== null) abrirLibro(libro);
+  if (libro !== null) {
+    recordarLectura(libro);
+    abrirLibro(libro);
+  }
 </script>

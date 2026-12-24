@@ -1,0 +1,14 @@
+{
+  "id": "arboles-lsm/lista-a-medias",
+  "titulo": "Un lector que llega a mitad de una inserción",
+  "archivos": ["lista.cpp"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Meter el 15 en los dos órdenes",
+      "orden": "g++ -std=c++23 -Wall -Wextra lista.cpp -o lista && ./lista",
+      "espera": { "clase": "exito", "salida": { "contiene": "de arriba abajo" } }
+    }
+  ],
+  "determinista": true
+}

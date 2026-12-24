@@ -1,0 +1,46 @@
+{
+  "id": "cpp-en-la-gpu/vector",
+  "huella": "16283fced2360445a27c03f8fa4e3c47f05755adfb0b05cfd6d1ab2fbb9c0806",
+  "huellas": {
+    "manifiesto": "ee804fcc2fe091b500995cd79d4642b90b94d41cc486f76b6e2770f0776ce9d7",
+    "archivos": [
+      {
+        "nombre": "suma.cu",
+        "huella": "c2828ac7f556f7f97cefa30d67eef13268bcc341ceeb6f7e8baf28a3b311f86a"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T13:39:49.751Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "pasos": [
+    {
+      "id": "sin-opcion",
+      "orden": "nvcc -std=c++20 -arch=sm_89 -c suma.cu 2>&1 | sed 's/ (note:.*//; /^$/d; /^ /d'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "suma.cu(13): error: calling a constexpr __host__ function(\"suma_hasta\") from a __global__ function(\"kernel\") is not allowed. The experimental flag '--expt-relaxed-constexpr' can be used to allow this\n1 error detected in the compilation of \"suma.cu\".\n",
+      "errores": ""
+    },
+    {
+      "id": "con-opcion",
+      "orden": "nvcc -std=c++20 -arch=sm_89 --expt-relaxed-constexpr suma.cu -o suma\n./suma",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "en la CPU: 10\nen la GPU: 0, no error\n",
+      "errores": ""
+    },
+    {
+      "id": "ptx",
+      "orden": "nvcc -std=c++20 -arch=sm_89 --expt-relaxed-constexpr -ptx suma.cu -o - | sed -n '/entry/,/^}/p' | grep -v '^$'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": ".visible .entry _Z6kernelPii(\n\t.param .u64 _Z6kernelPii_param_0,\n\t.param .u32 _Z6kernelPii_param_1\n)\n{\n\t.reg .b32 \t%r<2>;\n\t.reg .b64 \t%rd<3>;\n\tld.param.u64 \t%rd1, [_Z6kernelPii_param_0];\n\tcvta.to.global.u64 \t%rd2, %rd1;\n\tmov.u32 \t%r1, 0;\n\tst.global.u32 \t[%rd2], %r1;\n\tret;\n}\n",
+      "errores": ""
+    }
+  ]
+}

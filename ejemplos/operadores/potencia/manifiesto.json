@@ -1,0 +1,30 @@
+{
+  "id": "operadores/potencia",
+  "titulo": "Un ^ que eleva",
+  "archivos": [
+    "potencia.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Un medio al cuadrado, más uno",
+      "orden": "g++ -std=c++23 -Wall -Wextra -w potencia.cpp -o potencia && ./potencia",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "1/8"
+        }
+      }
+    },
+    {
+      "id": "aviso",
+      "titulo": "Con los avisos",
+      "orden": "g++ -std=c++23 -Wall -Wextra -fno-diagnostics-show-caret -c potencia.cpp",
+      "espera": {
+        "clase": "avisa",
+        "diagnostico": "suggest parentheses around arithmetic"
+      }
+    }
+  ],
+  "determinista": true
+}

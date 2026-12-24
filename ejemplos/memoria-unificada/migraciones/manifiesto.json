@@ -1,0 +1,116 @@
+{
+  "id": "memoria-unificada/migraciones",
+  "titulo": "Los viajes de un programa sin copias, con Nsight Systems",
+  "archivos": [
+    "ida-y-vuelta.cu",
+    "una-a-una.cu",
+    "pocas.cu",
+    "contar.py",
+    "bloque.py"
+  ],
+  "pasos": [
+    {
+      "id": "compilar",
+      "titulo": "Compilar",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 ida-y-vuelta.cu -o ida-y-vuelta",
+      "espera": {
+        "clase": "exito"
+      },
+      "limites": {
+        "segundos": 600,
+        "memoriaMiB": 8192
+      }
+    },
+    {
+      "id": "contar",
+      "titulo": "Un kernel y una suma en la CPU, sin una sola copia",
+      "orden": "nsys profile -t cuda -f true -o registro ./ida-y-vuelta > /dev/null 2>&1 && nsys export -t sqlite -q true --force-overwrite true -o registro.sqlite registro.nsys-rep > /dev/null 2>&1 && python3 contar.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^bajan +64 MiB en +\\d+ viajes$"
+        }
+      },
+      "limites": {
+        "segundos": 600,
+        "memoriaMiB": 8192
+      }
+    },
+    {
+      "id": "bloque",
+      "titulo": "Cómo vuelven 2 MiB a la CPU",
+      "orden": "python3 bloque.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "1024 KiB      4 KiB      1020 KiB"
+        }
+      },
+      "limites": {
+        "segundos": 600,
+        "memoriaMiB": 8192
+      }
+    },
+    {
+      "id": "con-prefetch",
+      "titulo": "El mismo programa, con prefetch",
+      "orden": "nsys profile -t cuda -f true -o registro ./ida-y-vuelta prefetch > /dev/null 2>&1 && nsys export -t sqlite -q true --force-overwrite true -o registro.sqlite registro.nsys-rep > /dev/null 2>&1 && python3 contar.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "lo pide el prefetch"
+        }
+      },
+      "limites": {
+        "segundos": 600,
+        "memoriaMiB": 8192
+      }
+    },
+    {
+      "id": "una-a-una",
+      "titulo": "Con el consejo de quedarse en la GPU",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 una-a-una.cu -o una-a-una && nsys profile -t cuda -f true -o registro ./una-a-una > /dev/null 2>&1 && nsys export -t sqlite -q true --force-overwrite true -o registro.sqlite registro.nsys-rep > /dev/null 2>&1 && python3 contar.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^bajan +16 MiB en 4096 viajes$"
+        }
+      },
+      "limites": {
+        "segundos": 600,
+        "memoriaMiB": 8192
+      }
+    },
+    {
+      "id": "seguidas",
+      "titulo": "La CPU toca 256 páginas seguidas",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 pocas.cu -o pocas && nsys profile -t cuda -f true -o registro ./pocas > /dev/null 2>&1 && nsys export -t sqlite -q true --force-overwrite true -o registro.sqlite registro.nsys-rep > /dev/null 2>&1 && python3 contar.py | sed -n '/^bajan/,$p'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^bajan"
+        }
+      },
+      "limites": {
+        "segundos": 600,
+        "memoriaMiB": 8192
+      }
+    },
+    {
+      "id": "repartidas",
+      "titulo": "La CPU toca 256 páginas repartidas",
+      "orden": "nsys profile -t cuda -f true -o registro ./pocas repartidas > /dev/null 2>&1 && nsys export -t sqlite -q true --force-overwrite true -o registro.sqlite registro.nsys-rep > /dev/null 2>&1 && python3 contar.py | sed -n '/^bajan/,$p'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^bajan"
+        }
+      },
+      "limites": {
+        "segundos": 600,
+        "memoriaMiB": 8192
+      }
+    }
+  ],
+  "determinista": false
+}

@@ -6,7 +6,7 @@ import { medidaDelNombre, nombresDeLaEstampa, PAPELES } from '#dominio/libro/est
 import type { Tamano } from '#dominio/libro/estampas.ts';
 import { bultosDe, colocar, duenoDe, miradaDe } from '#dominio/libro/llamadas.ts';
 import type { Llamada } from '#dominio/libro/llamadas.ts';
-import { enEstrecho, impresa, vistaDe } from '#dominio/libro/recorrido.ts';
+import { aSuTamano, impresa, vistaDe } from '#dominio/libro/recorrido.ts';
 import { niveles } from '#dominio/montaje/montaje.ts';
 
 const nombreDe = (id: string): string => lamina.piezas.find((pieza) => pieza.id === id)?.nombre ?? id;
@@ -15,7 +15,7 @@ const TAMANOS: readonly Tamano[] = ['ancho', 'estrecho'];
 /** El nombre de cada parada con la lámina levantada, como lo coloca la página. */
 function alLlegar(tamano: Tamano): readonly (Llamada | undefined)[] {
   const papel = PAPELES[tamano];
-  const paradas = tamano === 'estrecho' ? enEstrecho(guion.paradas) : guion.paradas;
+  const paradas = aSuTamano(guion.paradas, tamano, 1);
   const [, ...dentro] = niveles(guion.montajeEn(0)).map(({ pose }) => pose);
   const { poses } = impresa([guion.reposo[tamano], ...dentro]);
   return paradas.map(({ pieza, ancla, nivel }, i) => {

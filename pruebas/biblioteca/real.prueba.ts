@@ -6,7 +6,11 @@
 import { readdir, readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { beforeAll, describe, expect, it } from 'vitest';
+import { compactar, esDeLaBiblioteca } from '#aplicacion/biblioteca/catalogo.ts';
+import { obrasAnadidas } from '#aplicacion/biblioteca/paginas.ts';
+import { prepararCorte } from '#aplicacion/historia/corte.ts';
 import type { Recurso } from '#dominio/catalogo/recurso.ts';
+import type { TipoDeArista } from '#dominio/hipergrafo/hipergrafo.ts';
 import type { DatosOriginales } from '#dominio/hipergrafo/original.ts';
 import { cargarBiblioteca } from '#infra/biblioteca/biblioteca.ts';
 import type { BibliotecaAbierta } from '#infra/biblioteca/biblioteca.ts';
@@ -14,9 +18,13 @@ import { leerInstantanea } from '#infra/biblioteca/instantanea.ts';
 import { localizarBiblioteca } from '#infra/biblioteca/localizar.ts';
 import { instantanea } from '#herramientas/instantanea/instantanea.ts';
 import { defectosDePublicacion } from '#herramientas/repo/reglas-publicacion.ts';
+import { planPorCarpetas } from '../historia/grafo-real.ts';
 
 const REPOSITORIO = fileURLToPath(new URL('../..', import.meta.url));
 const CARPETA = fileURLToPath(new URL('../../datos/instantanea/', import.meta.url));
+
+/** Los vínculos que dicen que un hito sale de otro. */
+const CAUSALES: ReadonlySet<TipoDeArista> = new Set(['problem_to_solution', 'historical_influence']);
 
 let biblioteca: BibliotecaAbierta;
 let datos: DatosOriginales;
@@ -41,7 +49,8 @@ function contar<T>(valores: Iterable<T>, clave: (valor: T) => string): Record<st
   return Object.fromEntries([...cuenta].sort(([a], [b]) => (a < b ? -1 : 1)));
 }
 
-const recursos = (): readonly Recurso[] => [...biblioteca.recursos.values()];
+/** Las de la biblioteca, sin las añadidas. */
+const recursos = (): readonly Recurso[] => [...biblioteca.recursos.values()].filter(esDeLaBiblioteca);
 
 describe('la instantánea versionada', () => {
   it('guarda el catálogo y el grafo enteros', () => {
@@ -94,9 +103,24 @@ describe('la instantánea versionada', () => {
 describe('abrir la biblioteca de verdad', () => {
   it('la abre desde la instantánea, sin la biblioteca en disco', () => {
     expect(biblioteca.modo).toBe('instantanea');
-    expect(biblioteca.recursos.size).toBe(1840);
+    expect(recursos()).toHaveLength(1840);
     expect(biblioteca.hipergrafo.hitos).toHaveLength(187);
     expect(biblioteca.hipergrafo.aristas).toHaveLength(310);
+  });
+
+  it('suma aparte las obras añadidas, que no traen documento y dicen qué edición son y qué día se abrieron', () => {
+    const anadidas = obrasAnadidas(biblioteca);
+    expect(anadidas).toHaveLength(biblioteca.recursos.size - 1840);
+    for (const { id, archivo, url, licencia, anadida } of anadidas) {
+      expect(archivo, id).toBeNull();
+      expect(url, id).toMatch(/^https:/u);
+      expect(licencia, id).not.toBe('');
+      expect(anadida?.edicion, id).toBeTruthy();
+      expect(anadida?.abierta, id).toMatch(/^\d{4}-\d{2}-\d{2}$/u);
+    }
+    const enDisco = compactar(biblioteca);
+    expect(enDisco.obras.ids.filter((id) => biblioteca.recursos.get(id)?.anadida !== undefined)).toEqual([]);
+    expect(enDisco.obras.ids).toHaveLength(1753);
   });
 
   it('reparte las obras en las ocho clases de acceso, con las copias como su original', () => {
@@ -175,10 +199,49 @@ describe('abrir la biblioteca de verdad', () => {
     expect(hito('ms-1973-hoare-hints-pl-design')?.titulo).not.toMatch(/bill[oó]n/u);
     expect(hito('ms-1973-hoare-hints-pl-design')?.problemaPrevio).not.toContain('nulos');
     expect(arista('e-239')?.porQue).not.toContain('LLVM');
-    expect(arista('e-143')?.porQue).toContain('retrorreferencias');
+    expect(hito('ms-1968-thompson-regex-nfa')?.nuevoLimite).toContain('retrorreferencias');
+    expect(arista('e-058')?.porQue).toContain('a costa de tiempo');
     expect(biblioteca.correcciones.get('e-123')?.map((c) => c.clase)).toEqual(['contenido']);
-    expect(biblioteca.correcciones.size).toBe(442);
-    expect([...biblioteca.correcciones.values()].flat()).toHaveLength(659);
+    expect(biblioteca.correcciones.size).toBe(611);
+    expect([...biblioteca.correcciones.values()].flat()).toHaveLength(842);
+  });
+
+  it('ir detrás en la lista de un tema no hace que un hito salga del anterior', () => {
+    const deLista = new Set(datos.aristas.filter((a) => a.rationale.startsWith('[')).map((a) => a.id));
+    const { aristas } = biblioteca.hipergrafo;
+    const causas = aristas.filter(({ tipo }) => CAUSALES.has(tipo));
+    const sinDemostrar = causas.filter(({ id, porQue }) => {
+      const razon = biblioteca.correcciones.get(id)?.find(({ campo }) => campo === 'porQue');
+      return deLista.has(id) && (porQue.startsWith('[') || (razon?.fuentes ?? []).length === 0);
+    });
+    expect(sinDemostrar.map(({ id, porQue }) => `${id}: ${porQue}`)).toEqual([]);
+    expect(deLista.size).toBe(158);
+    // Del Mars Pathfinder a un libro de controladores de Linux: van seguidos por año, y nada más.
+    expect(aristas.find(({ id }) => id === 'e-170')).toMatchObject({
+      tipo: 'related_topic',
+      porQue: 'Van seguidos en la lista «Embebidos y tiempo real».',
+    });
+    expect(contar(aristas, ({ tipo }) => tipo)).toEqual({
+      bottom_up_abstraction: 5,
+      cross_language_contrast: 6,
+      historical_influence: 35,
+      memory_hardware_link: 18,
+      prerequisite: 41,
+      problem_to_solution: 46,
+      related_topic: 151,
+      top_down_lowering: 8,
+    });
+  });
+
+  it('el corte de la historia no tiende hilos entre vecinos de lista', () => {
+    const { hilos } = prepararCorte(
+      { hipergrafo: biblioteca.hipergrafo, plan: planPorCarpetas },
+      { separacion: 1 },
+    );
+    const tipos = new Map<string, TipoDeArista>(biblioteca.hipergrafo.aristas.map((a) => [a.id, a.tipo]));
+    expect(hilos.filter(({ arista }) => tipos.get(arista) === 'related_topic')).toEqual([]);
+    // Con los vínculos de lista como causas eran 89, y 83 de ellos no contaban ninguna.
+    expect(hilos).toHaveLength(10);
   });
 
   it('no enlaza como suyo el archivo que es de otra obra y dice por qué', () => {

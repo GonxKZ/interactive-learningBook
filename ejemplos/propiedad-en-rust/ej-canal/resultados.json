@@ -1,0 +1,42 @@
+{
+  "id": "propiedad-en-rust/ej-canal",
+  "huella": "b28069fc4928c4463c335a66661fc8af4a02a705efaa44831f65183ab40c3b8a",
+  "huellas": {
+    "manifiesto": "510d2808ff46a9a5cde922d43559094106ffecd6e325d28010ff269d0a126e12",
+    "archivos": [
+      {
+        "nombre": "canal.cpp",
+        "huella": "088f1545cca3667c3a081d8eac7b3e2087d14ca6341f4faaf78d160a8f4b797c"
+      },
+      {
+        "nombre": "canal.rs",
+        "huella": "a100e94b593c931c42919987e2171266da095bc93e66407360321ef73b8b21ee"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:00:25.968Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "cpp",
+      "orden": "g++ -std=c++23 -Wall -Wextra canal.cpp -o canal && ./canal",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "destructor sin nada que cerrar\nb tiene el 3\ncierra el 3\ndestructor sin nada que cerrar\n",
+      "errores": ""
+    },
+    {
+      "id": "rust",
+      "orden": "rustc --edition 2024 canal.rs && ./canal",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "b tiene el 3\ncierra el 3\n",
+      "errores": ""
+    }
+  ]
+}

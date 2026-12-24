@@ -1,0 +1,53 @@
+{
+  "id": "herencia-y-despacho/destructor",
+  "titulo": "Borrar por un puntero a la base",
+  "archivos": [
+    "mal.cpp",
+    "bien.cpp",
+    "compartido.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "aviso",
+      "titulo": "Lo que dice el compilador",
+      "orden": "g++ -std=c++23 -Wall -Wextra -fno-diagnostics-show-caret -c mal.cpp",
+      "espera": {
+        "clase": "avisa",
+        "diagnostico": "non-virtual destructor"
+      }
+    },
+    {
+      "id": "mal",
+      "titulo": "Sin destructor virtual",
+      "orden": "g++ -std=c++23 -Wall -Wextra -g -fsanitize=address mal.cpp -o mal && ./mal 2> aviso.txt || { grep -E 'ERROR|size of|SUMMARY' aviso.txt >&2; exit 1; }",
+      "espera": {
+        "clase": "detectado-por",
+        "herramienta": "address",
+        "aviso": "new-delete-type-mismatch"
+      }
+    },
+    {
+      "id": "bien",
+      "titulo": "Con él",
+      "orden": "g++ -std=c++23 -Wall -Wextra -fsanitize=address bien.cpp -o bien && ./bien",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "muere el texto"
+        }
+      }
+    },
+    {
+      "id": "compartido",
+      "titulo": "Con shared_ptr y sin destructor virtual",
+      "orden": "g++ -std=c++23 -Wall -Wextra -fsanitize=address compartido.cpp -o compartido && ./compartido",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "muere el número"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

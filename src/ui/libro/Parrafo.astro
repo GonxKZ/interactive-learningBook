@@ -1,8 +1,9 @@
 ---
 /** Un párrafo de un relato, con sus palabras que llevan a otra parte y sus citas. */
-import { partir } from '#dominio/libro/relato.ts';
+import { partir } from '#dominio/anatomia/relato.ts';
 import { unirCifras } from '#dominio/texto/uniones.ts';
 import F from '#ui/editorial/en-linea/F.astro';
+import { escapar } from '#ui/evidencia/codigo/html.ts';
 
 interface Props {
   readonly texto: string;
@@ -17,10 +18,17 @@ const trozos = partir(unirCifras(texto));
 <p>
   {trozos.map(({ clase, ...resto }) => {
     if ('lugar' in resto) return <F id={obras[resto.obra] ?? resto.obra} en={resto.lugar} />;
-    const { texto: dicho } = resto;
-    if (clase === 'ingles') return <i lang="en" set:text={dicho} />;
-    if (!('id' in resto)) return dicho;
-    const destino = clase === 'caso' ? { 'data-caso': resto.id } : { 'data-senala': resto.id };
-    return <a class="palabra" href={`#${lamina}-${resto.id}`} {...destino} set:text={dicho} />;
+    if ('palabras' in resto) {
+      const destino = clase === 'caso' ? { 'data-caso': resto.id } : { 'data-senala': resto.id };
+      const dichas = resto.palabras.map(({ clase: deQue, texto: dicho }) =>
+        deQue === 'codigo' ? `<code>${escapar(dicho)}</code>` : escapar(dicho),
+      );
+      // Entre las etiquetas no puede haber un salto de línea: se vería un espacio delante de los signos.
+      return <a class="palabra" href={`#${lamina}-${resto.id}`} {...destino} set:html={dichas.join('')} />;
+    }
+    if (clase === 'codigo') return <code set:text={resto.texto} />;
+    if (clase === 'acotacion') return <i class="acotacion" set:text={resto.texto} />;
+    if (clase === 'ingles') return <i lang="en" set:text={resto.texto} />;
+    return resto.texto;
   })}
 </p>

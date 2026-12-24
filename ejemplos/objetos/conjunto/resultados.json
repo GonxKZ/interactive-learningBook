@@ -1,0 +1,93 @@
+{
+  "id": "objetos/conjunto",
+  "huella": "5400ec59c81d0556fbda858cb6ef2082cf2bb36db84f1f88d02c5accc6374adb",
+  "huellas": {
+    "manifiesto": "7fe24fa9fced0bb2854897e49aa6d1d73b697deb670c797773ecb77b313301cb",
+    "archivos": [
+      {
+        "nombre": "conjunto.h",
+        "huella": "5ee939cd57984108374cd9c455efe51acadebf9bfeacd638ea122ee369c5a9d2"
+      },
+      {
+        "nombre": "lista.c",
+        "huella": "58c3f3924ca148e5e08e4e0e2a48335cc0e73432197cc30de8d661a47b2e9bf5"
+      },
+      {
+        "nombre": "bits.c",
+        "huella": "1958114362687ab5027101d963e07f824bf56f50db1cfe541b5c14e8263c66c7"
+      },
+      {
+        "nombre": "uso.c",
+        "huella": "ec42b871fbed0539ba82889a3e27ee71bb7f5d1f77326b6c09fc3b81dbb96f3d"
+      },
+      {
+        "nombre": "mira.c",
+        "huella": "ba4fb74298a6fbe91ad9653c2683a2709952dc156acfc252c04fc73181223c56"
+      },
+      {
+        "nombre": "fuga.c",
+        "huella": "a624283f5121e867b2fea49d4a42698db7bebac5693cded7db995aca7fd1a0ef"
+      },
+      {
+        "nombre": "crece.c",
+        "huella": "40db25672ccfbafa9ab39a1afcd41edcea539d05f30400f4924c64767fb00358"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:41:29.127Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "lista",
+      "orden": "gcc -std=c23 -Wall -Wextra uso.c lista.c -o uso && ./uso",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "hay 2, y el 17 está\n",
+      "errores": ""
+    },
+    {
+      "id": "bits",
+      "orden": "gcc -std=c23 -Wall -Wextra uso.c bits.c -o uso && ./uso",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "hay 2, y el 17 está\n",
+      "errores": ""
+    },
+    {
+      "id": "mira",
+      "orden": "gcc -std=c23 -c mira.c",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "mira.c: In function ‘primero’:\nmira.c:3:42: error: invalid use of incomplete typedef ‘conjunto’\n    3 | int primero(const conjunto *c) { return c->numeros[0]; }\n      |                                          ^~\nmira.c: In function ‘medida’:\nmira.c:4:39: error: invalid application of ‘sizeof’ to incomplete type ‘conjunto’\n    4 | int medida(void) { return (int)sizeof(conjunto); }\n      |                                       ^~~~~~~~\n"
+    },
+    {
+      "id": "fuga-lista",
+      "orden": "gcc -std=c23 -Wall -Wextra fuga.c lista.c -o fuga && ./fuga",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "¿ha metido el 1967? sí\nempezando por el 0, ha metido 99 más\n",
+      "errores": ""
+    },
+    {
+      "id": "fuga-bits",
+      "orden": "gcc -std=c23 -Wall -Wextra fuga.c bits.c -o fuga && ./fuga",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "¿ha metido el 1967? no\nempezando por el 0, ha metido 64 más\n",
+      "errores": ""
+    },
+    {
+      "id": "fuga-crece",
+      "orden": "gcc -std=c23 -Wall -Wextra -fsanitize=address,undefined uso.c crece.c -o uso && ./uso && gcc -std=c23 -Wall -Wextra fuga.c crece.c -o fuga && ./fuga",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "hay 2, y el 17 está\n¿ha metido el 1967? sí\nempezando por el 0, ha metido 1000 más\n",
+      "errores": ""
+    }
+  ]
+}

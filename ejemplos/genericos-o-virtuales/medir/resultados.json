@@ -1,0 +1,94 @@
+{
+  "id": "genericos-o-virtuales/medir",
+  "huella": "9d5c1b5e7c3db6d12cae404a12e3203d9df438b47593e45c5f2cd8543e02651c",
+  "huellas": {
+    "manifiesto": "83582b7398c31f2670dde9df45b6afbe8e7580dee6665d5b0905224b1faeae28",
+    "archivos": [
+      {
+        "nombre": "figuras.hpp",
+        "huella": "882a02f8f1be55f27400f33743a467cd9ac1581d9af033f3dba84284b5062a30"
+      },
+      {
+        "nombre": "llenar.hpp",
+        "huella": "79860ffdfdf439535070a97271ed57fb9ec0db9f2867aa272d01d42f462908dc"
+      },
+      {
+        "nombre": "virtual.cpp",
+        "huella": "e14bf8e240a4de37342028bd335ea37adaec28677ef7f8e17c796cf3c083a6c0"
+      },
+      {
+        "nombre": "variant.cpp",
+        "huella": "3e70af6ae0c312a4efbfdbe0dd6e90dd53711496118c2e992be36b003d19cf34"
+      },
+      {
+        "nombre": "plantilla.cpp",
+        "huella": "daa8417f3ffb3a874ff77b74ba8c75681e1a248e13d9747d77a4e6c92201e135"
+      },
+      {
+        "nombre": "memoria.cpp",
+        "huella": "744712e1e5bce5a29862e29134d0338efc87b4eec7a66b187b4283fa08456312"
+      },
+      {
+        "nombre": "tiempo.cpp",
+        "huella": "1f4cbaf8db6184886f2b1b8d63d57971910e5648ad0ed6257cd5ba7893be9a1d"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T14:11:24.367Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "nm": "GNU nm (GNU Binutils for Ubuntu) 2.46"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 62.54
+  },
+  "pasos": [
+    {
+      "id": "memoria",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 virtual.cpp variant.cpp plantilla.cpp memoria.cpp -o memoria && ./memoria",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "plantilla       3 peticiones, 13 bytes por figura\nvariant         1 peticiones, 24 bytes por figura\nvirtual   1000001 peticiones, 29 bytes por figura\n",
+      "errores": ""
+    },
+    {
+      "id": "codigo",
+      "orden": "g++ -std=c++23 -O2 -c plantilla.cpp variant.cpp virtual.cpp memoria.cpp && nm -SC -t d plantilla.o variant.o virtual.o memoria.o | awk '/ T con_.*sumar/ {sub(/::.*/, \"\", $4); printf \"sumar, %-14s %3d bytes\\n\", $4, $2} /con_virtual::.*::area/ {a += $2} /vtable for con_virtual/ {t += $2} END {printf \"las tres area         %3d bytes\\nlas tres tablas       %3d bytes\\n\", a, t}'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "sumar, con_plantilla  191 bytes\nsumar, con_variant    139 bytes\nsumar, con_virtual     77 bytes\nlas tres area          64 bytes\nlas tres tablas       120 bytes\n",
+      "errores": ""
+    },
+    {
+      "id": "codigo-clang",
+      "orden": "clang++ -std=c++23 -O2 -c plantilla.cpp variant.cpp virtual.cpp memoria.cpp && nm -SC -t d plantilla.o variant.o virtual.o memoria.o | awk '/ T con_.*sumar/ {sub(/::.*/, \"\", $4); printf \"sumar, %-14s %3d bytes\\n\", $4, $2} /con_virtual::.*::area/ {a += $2} /vtable for con_virtual/ {t += $2} END {printf \"las tres area         %3d bytes\\nlas tres tablas       %3d bytes\\n\", a, t}'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "sumar, con_plantilla  163 bytes\nsumar, con_variant    127 bytes\nsumar, con_virtual     82 bytes\nlas tres area          52 bytes\nlas tres tablas       120 bytes\n",
+      "errores": ""
+    },
+    {
+      "id": "tiempo",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 virtual.cpp variant.cpp plantilla.cpp tiempo.cpp -o tiempo && for que in plantilla variant figuras_ordenadas virtual punteros_ordenados pedidas_en_orden; do ./tiempo $que 40; done | awk 'NR==1 {p = $2} {printf \"%-18s %4.1f\\n\", $1, $2 / p}'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "plantilla           1.0\nvariant             5.9\nfiguras_ordenadas   1.4\nvirtual             8.9\npunteros_ordenados 10.9\npedidas_en_orden    4.2\n",
+      "errores": ""
+    },
+    {
+      "id": "tiempo-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -O2 virtual.cpp variant.cpp plantilla.cpp tiempo.cpp -o tiempo && for que in plantilla variant figuras_ordenadas virtual punteros_ordenados pedidas_en_orden; do ./tiempo $que 40; done | awk 'NR==1 {p = $2} {printf \"%-18s %4.1f\\n\", $1, $2 / p}'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "plantilla           1.0\nvariant             6.1\nfiguras_ordenadas   1.5\nvirtual             9.4\npunteros_ordenados 17.3\npedidas_en_orden    6.9\n",
+      "errores": ""
+    }
+  ]
+}

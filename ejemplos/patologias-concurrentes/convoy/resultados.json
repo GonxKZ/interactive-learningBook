@@ -1,0 +1,29 @@
+{
+  "id": "patologias-concurrentes/convoy",
+  "huella": "9610be493bd7d4eb5e4bb20f6733a71c70b79d50aad978057a88eee4980c0835",
+  "huellas": {
+    "manifiesto": "9efcb5d4a005335932283583247f7ca77b404a12b2a2e869b24c4c8b68098c39",
+    "archivos": [
+      {
+        "nombre": "robo.py",
+        "huella": "dcc912a7757c4698935146c77487b164662ab1c69c3f73cab5d7c7ae7a68f471"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T11:38:10.892Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "robo",
+      "orden": "python3 -B robo.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": " tienen trabajo      lock  try_lock\n              2        20        20\n              4        42        41\n              8        65        63\n             16       101        85\n             32       199       109\n             64       664       145\n",
+      "errores": ""
+    }
+  ]
+}

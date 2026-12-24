@@ -1,0 +1,32 @@
+{
+  "id": "reenvio-perfecto/dos-veces",
+  "titulo": "Dos listas y un solo nombre",
+  "determinista": true,
+  "archivos": [
+    "dos-veces.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "dos-veces",
+      "titulo": "Una variable y dos temporales, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra dos-veces.cpp -o dos-veces && ./dos-veces",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "\"Ana, la del segundo\", \"\", \"Zoe, la del bajo\""
+        }
+      }
+    },
+    {
+      "id": "dos-veces-clang",
+      "titulo": "Una variable y dos temporales, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra dos-veces.cpp -o dos-veces && ./dos-veces",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "\"Ana, la del segundo\", \"\", \"Zoe, la del bajo\""
+        }
+      }
+    }
+  ]
+}

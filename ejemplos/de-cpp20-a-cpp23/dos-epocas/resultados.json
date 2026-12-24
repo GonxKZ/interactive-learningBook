@@ -1,0 +1,50 @@
+{
+  "id": "de-cpp20-a-cpp23/dos-epocas",
+  "huella": "fc9a478233534c9a5c21d1c5c82d6a03d8b1ad0ad4f56ee973f1aa2fb98544e6",
+  "huellas": {
+    "manifiesto": "35ef8c6b30229a776b61427e66d7dd42a61bb0fac2c0257f30c4ab2086d73f53",
+    "archivos": [
+      {
+        "nombre": "once.cpp",
+        "huella": "1d9db224793586628a0365a971936f016ab32fa32bd9a8114b2b08a5b54db0b2"
+      },
+      {
+        "nombre": "veintitres.cpp",
+        "huella": "b1117522dd3d313a9d5983d8b6e3487615b17974d7551c8b9847aa9acc298bca"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T13:08:52.755Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "once",
+      "orden": "g++ -std=c++11 -Wall -Wextra once.cpp -o once && ./once",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1. Ana   8.25\n2. Luis  4.75\n3. Marta 6.50\n",
+      "errores": ""
+    },
+    {
+      "id": "veintitres",
+      "orden": "g++ -std=c++23 -Wall -Wextra veintitres.cpp -o veintitres && ./veintitres",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1. Ana   8.25\n2. Luis  4.75\n3. Marta 6.50\n",
+      "errores": ""
+    },
+    {
+      "id": "veintitres-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra veintitres.cpp -o veintitres && ./veintitres",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1. Ana   8.25\n2. Luis  4.75\n3. Marta 6.50\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "id": "patrones-de-juegos/gruas",
+  "titulo": "Dos grúas como un árbol de piezas",
+  "archivos": ["gruas.hpp", "contar.cpp", "olvido.cpp", "coste.cpp", "coste.sh"],
+  "pasos": [
+    {"id": "contar", "titulo": "Productos de matrices en un fotograma", "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror -O2 contar.cpp -o contar && ./contar", "espera": {"clase": "exito", "salida": {"contiene": "con bandera"}}, "limites": {"segundos": 300}},
+    {"id": "olvido", "titulo": "Una pieza que se mueve sin avisar", "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror olvido.cpp -o olvido && ./olvido", "espera": {"clase": "exito", "salida": {"contiene": "de torre, 14"}}, "limites": {"segundos": 300}},
+    {"id": "coste", "titulo": "Miles de instrucciones por fotograma", "orden": "bash coste.sh", "espera": {"clase": "exito", "salida": {"contiene": "no se mueve nada"}}, "limites": {"segundos": 900}}
+  ],
+  "determinista": true
+}

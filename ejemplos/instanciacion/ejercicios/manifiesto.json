@@ -1,0 +1,62 @@
+{
+  "id": "instanciacion/ejercicios",
+  "titulo": "Las soluciones",
+  "determinista": true,
+  "archivos": [
+    "solo-clang.cpp",
+    "sin-fin.cpp",
+    "con-fin.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "solo-clang-gcc",
+      "titulo": "GCC, que no dice nada",
+      "orden": "g++ -std=c++23 -c solo-clang.cpp",
+      "espera": {
+        "clase": "exito"
+      }
+    },
+    {
+      "id": "solo-clang",
+      "titulo": "Clang, que la rechaza",
+      "orden": "clang++ -std=c++23 -c solo-clang.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "is a private member of"
+      }
+    },
+    {
+      "id": "sin-fin",
+      "titulo": "Una fila de funciones sin final",
+      "orden": "g++ -std=c++23 -c sin-fin.cpp 2>&1 | grep -A2 fatal",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "template instantiation depth exceeds maximum of 900"
+        }
+      }
+    },
+    {
+      "id": "con-fin",
+      "titulo": "Con `if constexpr`, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra con-fin.cpp -o con-fin && ./con-fin",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "nivel 3"
+        }
+      }
+    },
+    {
+      "id": "con-fin-clang",
+      "titulo": "Con `if constexpr`, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra con-fin.cpp -o con-fin && ./con-fin",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "nivel 3"
+        }
+      }
+    }
+  ]
+}

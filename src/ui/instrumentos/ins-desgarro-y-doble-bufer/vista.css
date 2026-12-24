@@ -1,0 +1,255 @@
+@layer componentes {
+  .haz {
+    --rotulo: clamp(11px, 4cqi, var(--cuerpo-rotulo));
+    /* Ocho líneas que se tocan con el dedo. Lo demás se reparte lo que sobra. */
+    --renglon: clamp(24px, calc((var(--alto-de-dibujo, 24rem) - 7.5rem) / 8), 30px);
+    /* El renglón con el nombre de cada hoja. La flecha del monitor empieza a contar debajo de él. */
+    --letrero: 1.35em;
+    display: grid;
+    gap: 6px;
+    font-size: var(--rotulo);
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .haz p {
+    margin: 0;
+    padding: 0;
+  }
+
+  /* — El programa ——————————————————————————————————————————————————————————————————————————————— */
+
+  .haz .haz-programa {
+    box-sizing: border-box;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: 0.6em;
+    min-block-size: 24px;
+    padding: 1px var(--e2);
+    border: 2px solid var(--tinta);
+    background: var(--papel-elevado);
+  }
+
+  .haz-programa[data-tarea='espera'] {
+    border-style: dashed;
+  }
+
+  .haz-programa > span,
+  .haz-cuenta > span {
+    color: var(--tinta-secundaria);
+  }
+
+  /* — Las hojas ————————————————————————————————————————————————————————————————————————————————— */
+
+  .haz-hojas {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: var(--e2);
+  }
+
+  .haz-hoja {
+    position: relative;
+    display: grid;
+    grid-template-rows: var(--letrero) auto;
+    min-inline-size: 0;
+  }
+
+  .haz-hoja > p {
+    overflow: hidden;
+    color: var(--tinta-secundaria);
+    white-space: nowrap;
+  }
+
+  .haz-pagina[data-se-ve] > p {
+    color: var(--tinta);
+    font-weight: var(--peso-fuerte);
+  }
+
+  .haz-lineas {
+    position: relative;
+    block-size: calc(8 * var(--renglon));
+    background: var(--papel-elevado);
+  }
+
+  /* El borde va por dentro y encima de las líneas: así no pisa el nombre de la hoja, y una línea recién escrita no lo tapa. */
+  .haz-lineas::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border: var(--trazo) solid var(--linea-firme);
+    border-radius: inherit;
+    pointer-events: none;
+  }
+
+  /* La página que se está leyendo está encima, y la otra, debajo. */
+  .haz-pagina[data-se-ve] > .haz-lineas {
+    box-shadow: 3px 3px 0 var(--linea);
+  }
+
+  .haz-pagina[data-se-ve] > .haz-lineas::after {
+    border: 2px solid var(--tinta);
+  }
+
+  .haz-monitor > .haz-lineas {
+    border-radius: 8px;
+    background: var(--papel-hundido);
+    overflow: hidden;
+  }
+
+  .haz-monitor > .haz-lineas::after {
+    border: 3px solid var(--tinta);
+  }
+
+  .haz-ram > .haz-lineas::after {
+    border-style: dashed;
+  }
+
+  /* La raya de cada línea va en el papel, y no en la pieza: las de arriba y las de abajo son la misma. */
+  .haz-lineas {
+    background-image: repeating-linear-gradient(
+      to bottom,
+      transparent 0 calc(var(--renglon) - 1px),
+      var(--linea) 0 var(--renglon)
+    );
+  }
+
+  .haz-linea {
+    position: relative;
+    block-size: var(--renglon);
+    outline-offset: -2px;
+  }
+
+  .haz-linea > i {
+    position: absolute;
+    /* Medio píxel de más por arriba, para que entre dos trozos no asome el papel. */
+    inset-block: -0.5px 0;
+    inset-inline-start: calc(var(--desde) * 100%);
+    inline-size: calc(var(--mide) * 100%);
+    background: linear-gradient(
+      to right,
+      var(--acento) 50%,
+      color-mix(in oklab, var(--acento) 72%, var(--papel)) 0
+    );
+    clip-path: polygon(
+      calc(50% - 50% * var(--arriba)) 0,
+      calc(50% + 50% * var(--arriba)) 0,
+      calc(50% + 50% * var(--abajo)) 100%,
+      calc(50% - 50% * var(--abajo)) 100%
+    );
+  }
+
+  /* Lo que queda en el cristal de la imagen anterior. */
+  .haz-linea[data-vieja] > i {
+    background: repeating-linear-gradient(135deg, var(--acento-suave) 0 3px, var(--linea-firme) 3px 4px);
+  }
+
+  .haz-linea[data-nueva] {
+    background: var(--acento-suave);
+  }
+
+  /* Por aquí ha cambiado la memoria a mitad de la lectura. */
+  .haz-linea[data-corte]::before {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    inset-block-start: 0;
+    border-block-start: 3px dashed var(--tinta);
+    pointer-events: none;
+  }
+
+  /* — La lectura ———————————————————————————————————————————————————————————————————————————————— */
+
+  .haz-monitor {
+    padding-inline-start: 24px;
+  }
+
+  /* El rótulo empieza donde la marca, para que quepa entero con la letra grande. */
+  .haz .haz-monitor > p {
+    margin-inline-start: -24px;
+  }
+
+  .haz-marca {
+    position: absolute;
+    inset-inline-start: 0;
+    inset-block-start: calc(var(--letrero) + var(--linea) * var(--renglon));
+    inline-size: 24px;
+    block-size: var(--renglon);
+  }
+
+  .haz-marca::before {
+    content: '';
+    position: absolute;
+    inset-block: calc(50% - 7px);
+    inset-inline: 4px;
+    background: var(--tinta);
+    clip-path: polygon(0 0, 100% 50%, 0 100%);
+  }
+
+  .haz-marca[data-vuelve]::before {
+    background: var(--tinta-secundaria);
+    clip-path: polygon(50% 0, 100% 100%, 0 100%);
+  }
+
+  /* — Las cuentas ——————————————————————————————————————————————————————————————————————————————— */
+
+  .haz-cuentas {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--e2);
+  }
+
+  .haz .haz-cuenta {
+    display: grid;
+    align-content: start;
+    min-block-size: 24px;
+    border-block-start: 2px solid var(--tinta);
+  }
+
+  @container (max-width: 17rem) {
+    .haz .haz-cuenta {
+      line-height: 1.15;
+    }
+  }
+
+  @container (min-width: 28rem) {
+    .haz {
+      --rotulo: clamp(11px, 2.6cqi, var(--cuerpo-rotulo));
+    }
+
+    .haz-hojas {
+      gap: var(--e4);
+    }
+  }
+
+  /* En un teléfono pequeño, el dibujo comparte la hoja con el rótulo de su historia y con la tira, y va justo. */
+  @media (max-width: 22rem) {
+    .haz {
+      --letrero: 1.1em;
+      gap: 1px;
+    }
+
+    /* Un píxel más arriba, para que la «g» de «Página» no toque el borde. */
+    .haz-hoja > p {
+      position: relative;
+      inset-block-start: -1px;
+      overflow: visible;
+      line-height: 1.1;
+    }
+
+    .haz-pagina[data-se-ve] > .haz-lineas {
+      box-shadow: 2px 1px 0 var(--linea);
+    }
+
+    .haz .haz-cuenta {
+      border-block-start: 0;
+      line-height: 1.1;
+    }
+  }
+
+  .haz[data-medio='papel'] {
+    --renglon: 14px;
+  }
+}

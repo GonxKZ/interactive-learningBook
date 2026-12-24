@@ -1,0 +1,41 @@
+{
+  "id": "patrones-funcionales/pasar",
+  "huella": "3fa6b16ebee02c3b9a927087d64a46de85affaafaf4181fdbd59f489dfe9eb31",
+  "huellas": {
+    "manifiesto": "9618105ca4c29b3ca1fd4b3c6b94cfe012bfaf1ecf0aea1804de03e5318f10fc",
+    "archivos": [
+      {
+        "nombre": "criterios.hpp",
+        "huella": "1e9b166590bd5161edb23404b0dd6e8f683f30a03b340138584ce3b368c1d7b7"
+      },
+      {
+        "nombre": "criterios.cpp",
+        "huella": "2fcce0b25e5f43269e74f2450636284588b425fd23311faec091d1bc276c7b13"
+      },
+      {
+        "nombre": "cuenta.cpp",
+        "huella": "2d8d3349b3a64b6d09cbda5678fc8a5318003ad6202fc0cf30ed733a8e268e8a"
+      },
+      {
+        "nombre": "cuesta.sh",
+        "huella": "3970f08399607b8b194e491b72881bf660342458e28e1d3386d8f5e4ab7a2562"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:03:29.428Z",
+  "herramientas": {
+    "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "cuesta",
+      "orden": "bash cuesta.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                                cuántas   instrucciones\nun objeto con función virtual       202            12,0\nla lambda, en std::function          202            15,1\nel tipo de la lambda, plantilla      202             7,0\n",
+      "errores": ""
+    }
+  ]
+}

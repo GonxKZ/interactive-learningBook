@@ -1,0 +1,43 @@
+{
+  "id": "estructuras-aproximadas/rango",
+  "titulo": "Rango y selección en un vector de bits",
+  "archivos": [
+    "bits.hpp",
+    "comprobar.cpp",
+    "medir.cpp",
+    "reloj.hpp"
+  ],
+  "pasos": [
+    {
+      "id": "comprobar",
+      "titulo": "Contra una cuenta a mano",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 -march=x86-64-v3 comprobar.cpp -o comprobar && ./comprobar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "de más"
+        }
+      },
+      "limites": {
+        "segundos": 120,
+        "memoriaMiB": 1024
+      }
+    },
+    {
+      "id": "medir",
+      "titulo": "Lo que tarda cada pregunta",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 -march=x86-64-v3 medir.cpp -o medir && ./medir",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "selección"
+        }
+      },
+      "limites": {
+        "segundos": 400,
+        "memoriaMiB": 2048
+      }
+    }
+  ],
+  "determinista": false
+}

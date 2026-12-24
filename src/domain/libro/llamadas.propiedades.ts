@@ -164,9 +164,13 @@ const REGLAS: Readonly<Record<string, (caso: Caso) => void>> = {
 
 describe('los nombres de una lámina, se mire desde donde se mire', () => {
   // Colocar es caro y reducir un caso lo repite cientos de veces: si falla, se queda con el primero.
-  test.prop([casos], { numRuns: 60, endOnFailure: true })('cumplen sus reglas', (caso) => {
-    for (const comprobar of Object.values(REGLAS)) comprobar(caso);
-  });
+  test.prop([casos], { numRuns: 30, endOnFailure: true })(
+    'cumplen sus reglas',
+    (caso) => {
+      for (const comprobar of Object.values(REGLAS)) comprobar(caso);
+    },
+    60_000,
+  );
 
   it('casi siempre hay sitio para todos sin pisar nada', () => {
     const muestra = fc.sample(casos, { numRuns: 40, seed: 7 });

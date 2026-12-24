@@ -1,0 +1,448 @@
+@import '../linea-de-tiempo/tiempo.css';
+@import '../linea-de-tiempo/tintes.css';
+
+@layer componentes {
+  .juguete {
+    --cuenta: 1.75rem;
+    --letra-menor: 0.6875rem;
+    --renglon-escrito: 1.125rem;
+    --cabeza: max(1.25rem, var(--dedo));
+    --bandeja: 1.75rem;
+    --varilla: calc(var(--renglon-escrito) + var(--cabeza));
+    /* Del alambre de la última varilla al centro de la bandeja. */
+    --baja: calc((var(--varilla) + var(--bandeja)) / 2);
+    /* Lo que se ha movido ya una cuenta en este paso, de 0 a 1. */
+    --movida: clamp(0, (var(--parte) - var(--sale, 0)) / (1 - var(--sale, 0)), 1);
+    gap: var(--e2);
+    font-size: 0.8125rem;
+    line-height: 1.25;
+  }
+
+  .juguete :is(p, i) {
+    margin: 0;
+    font-style: normal;
+  }
+
+  /* Los dos llevan ancho propio: que quepan en un renglón o en dos no depende de sus cifras. */
+  .juguete__cabecera {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 var(--e2);
+  }
+
+  .juguete__cambios {
+    flex: 1 0 9.5rem;
+    color: var(--tinta-secundaria);
+  }
+
+  .juguete__reloj {
+    flex: none;
+    min-inline-size: 4rem;
+    min-block-size: var(--cabeza);
+    align-content: center;
+    border-inline-start: var(--trazo-firme) solid var(--acento);
+    padding-inline: var(--e1);
+  }
+
+  /* — El ábaco —————————————————————————————————————————————————————————— */
+
+  /* A la izquierda, de quién es cada varilla. A la derecha, los tres sitios por los que corren las cuentas. */
+  .abaco {
+    position: relative;
+    display: grid;
+    grid-template-columns: 5.25rem minmax(0, 1fr);
+    column-gap: var(--e1);
+  }
+
+  .abaco__sitios {
+    grid-column: 2;
+    display: grid;
+    grid-template-columns: 42fr 28fr 30fr;
+    color: var(--tinta-secundaria);
+    font-size: clamp(11px, 7cqi, var(--letra-menor));
+    line-height: var(--cabeza);
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  .abaco__sitios > [data-sitio='procesador'] {
+    color: var(--tinta);
+    font-weight: var(--peso-fuerte);
+  }
+
+  .abaco__varillas {
+    position: relative;
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: subgrid;
+  }
+
+  /* Donde se acaba la espera y empieza la lista. */
+  .abaco__varillas::before {
+    content: '';
+    position: absolute;
+    grid-column: 2;
+    inset-block: 0;
+    inset-inline-start: 42%;
+    border-inline-start: var(--trazo) dashed var(--linea-firme);
+  }
+
+  /* En el procesador solo cabe una. Es un hueco en el papel. */
+  .abaco__hueco {
+    position: absolute;
+    grid-column: 2;
+    inset-block: 0;
+    inset-inline: 70% 0;
+    box-sizing: border-box;
+    border: var(--trazo-firme) solid var(--tinta);
+    border-radius: var(--radio, 0.25rem);
+    background: var(--papel-hundido);
+    box-shadow: inset 0 2px 5px var(--sombra-de-papel);
+  }
+
+  .abaco__varilla {
+    position: relative;
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: subgrid;
+    block-size: var(--varilla);
+  }
+
+  .abaco__quien {
+    display: grid;
+    grid-template-rows: var(--renglon-escrito) var(--cabeza);
+    align-items: end;
+    white-space: nowrap;
+  }
+
+  .abaco__quien > span {
+    display: grid;
+    align-items: center;
+    justify-self: start;
+    min-inline-size: var(--dedo);
+    block-size: 100%;
+    color: var(--tinta-secundaria);
+    font-size: var(--letra-menor);
+  }
+
+  .abaco__varilla[data-le-toca] > .abaco__quien > b::before {
+    content: '▸ ';
+  }
+
+  .abaco__alambre {
+    position: relative;
+  }
+
+  .abaco__alambre::before {
+    content: '';
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline: 0;
+    translate: 0 -50%;
+    border-block-start: var(--trazo-firme) solid var(--linea-firme);
+  }
+
+  .abaco__cuenta {
+    position: absolute;
+    z-index: 1;
+    inset-block-start: 50%;
+    inset-inline-start: calc(var(--de-x) + (var(--a-x) - var(--de-x)) * var(--movida));
+    display: grid;
+    place-content: center;
+    box-sizing: border-box;
+    inline-size: 1.5rem;
+    block-size: 1.5rem;
+    border: var(--trazo) solid var(--tinta-secundaria);
+    border-radius: 50%;
+    translate: -50% calc(-50% + var(--de-y) + (var(--a-y) - var(--de-y)) * var(--movida));
+    background: var(--suya);
+    box-shadow: 0 1px 2px var(--sombra-de-papel);
+    color: var(--sobre-la-suya);
+    font: var(--peso-fuerte) 0.8125rem / 1 var(--letra-codigo);
+  }
+
+  /* La bandeja, debajo de la última varilla. Se toca por su nombre, que así no queda debajo de ninguna cuenta. */
+  .abaco__bandeja {
+    justify-self: start;
+    min-inline-size: 4.5rem;
+    block-size: var(--bandeja);
+    color: var(--tinta-secundaria);
+    font-size: var(--letra-menor);
+    line-height: var(--bandeja);
+  }
+
+  .abaco__bandeja::before {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    border-block-start: var(--trazo) dashed var(--linea-firme);
+  }
+
+  /* — El tiempo ————————————————————————————————————————————————————————— */
+
+  /* Cede hasta que solo se ve una tarea y el principio de la siguiente, para que se note que hay más. */
+  .juguete > .tiempo-rollo {
+    min-block-size: 3.125rem;
+  }
+
+  .juguete__renglon {
+    position: relative;
+    display: grid;
+    block-size: 1.75rem;
+    align-items: center;
+    border-block-end: var(--trazo) solid var(--linea);
+  }
+
+  .juguete__renglon > .tiempo-tira {
+    grid-area: 1 / 1;
+  }
+
+  /* La historia entera se toca de una vez: un rato de 1 ms es más estrecho que un dedo. */
+  .juguete__historia {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    inline-size: max(var(--dedo), var(--dura) * var(--ms));
+  }
+
+  /* Los trabajos que tiene pendientes, en un montoncito de papeles. */
+  .juguete__debe {
+    position: sticky;
+    z-index: 3;
+    inset-inline-start: 0;
+    grid-area: 1 / 1;
+    display: grid;
+    place-items: center;
+    inline-size: calc(var(--cuenta) - 2px);
+    /* Dos píxeles más arriba, para tapar también la punta de los avisos que pasan por debajo. */
+    block-size: calc(100% + 2px);
+    margin-block-start: -2px;
+    background: var(--papel-elevado);
+  }
+
+  .juguete__debe > b {
+    display: grid;
+    place-content: center;
+    min-inline-size: 1.125rem;
+    block-size: 1.25rem;
+    border: var(--trazo) solid var(--tinta-secundaria);
+    background: var(--suya);
+    color: var(--sobre-la-suya);
+    font: var(--peso-fuerte) var(--letra-menor) / 1 var(--letra-codigo);
+  }
+
+  .juguete__debe[data-monton] > b {
+    box-shadow:
+      2px 2px 0 -1px var(--papel-elevado),
+      2px 2px 0 0 var(--tinta-secundaria);
+  }
+
+  .juguete__espera {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: calc(var(--desde) * var(--ms));
+    container-type: inline-size;
+    display: grid;
+    place-content: center;
+    inline-size: calc(var(--dura) * var(--ms));
+    background: repeating-linear-gradient(135deg, var(--linea-firme) 0 1px, transparent 1px 5px);
+  }
+
+  /* El número tapa los avisos que le caen encima, que también se leen por arriba. */
+  .juguete__espera > b {
+    position: relative;
+    z-index: 2;
+    display: none;
+    padding-inline: 2px;
+    background: var(--papel-elevado);
+    color: var(--tinta-secundaria);
+    font-size: var(--letra-menor);
+    font-weight: var(--peso-normal);
+    line-height: 1;
+  }
+
+  @container (min-width: 1.75rem) {
+    .juguete__espera > b {
+      display: block;
+    }
+  }
+
+  /* Le toca trabajar. */
+  .juguete__aviso {
+    position: absolute;
+    z-index: 1;
+    inset-block: -2px 0;
+    inset-inline-start: calc(var(--desde) * var(--ms));
+    border-inline-start: var(--trazo-firme) solid var(--tinta);
+    pointer-events: none;
+  }
+
+  .juguete__aviso::before {
+    content: '';
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    border-block: 3px solid transparent;
+    border-inline-start: 5px solid var(--tinta);
+  }
+
+  /* El hilo de ahora pasa por detrás de todo lo escrito, también de los números del eje. */
+  .juguete .tiempo-ahora {
+    z-index: 0;
+  }
+
+  .juguete .tiempo-eje {
+    font-size: var(--letra-menor);
+  }
+
+  .juguete .tiempo-eje > i {
+    background: var(--papel-elevado);
+  }
+
+  /*
+   * En una página estrecha, dos historias de dos tareas cabrían juntas y no dejarían sitio para la tira, que se partiría.
+   * Con este alto va cada una en su página. Lo que sobra es para los renglones del tiempo.
+   */
+  @container vista (min-width: 12.01rem) and (max-width: 25.99rem) {
+    .juguete {
+      min-block-size: min(17.25rem, var(--alto-de-dibujo, 17.25rem));
+    }
+
+    .juguete > .tiempo-rollo {
+      flex-grow: 1;
+    }
+  }
+
+  /* En una ventana baja, el ábaco se aprieta y el tiempo se queda con lo que sobre. Lo demás se desliza por dentro. */
+  @media (max-height: 36rem) {
+    @container vista (min-width: 12.01rem) and (max-width: 25.99rem) {
+      .juguete {
+        --renglon-escrito: 1rem;
+        --bandeja: var(--dedo);
+        gap: var(--e1);
+      }
+    }
+  }
+
+  /* En un papel ancho, cada varilla sigue en su renglón. */
+  @container vista (min-width: 26rem) {
+    .juguete {
+      display: grid;
+      grid-template: auto auto / 15rem minmax(0, 1fr);
+      column-gap: var(--e4);
+    }
+
+    .juguete__cabecera {
+      grid-column: 1 / -1;
+    }
+
+    .juguete > .tiempo-rollo {
+      margin-block-start: var(--cabeza);
+    }
+
+    .juguete .tiempo-papel {
+      align-content: start;
+    }
+
+    .juguete__renglon {
+      block-size: var(--varilla);
+    }
+  }
+
+  /* Con la letra muy grande, el nombre va encima del alambre y todo es algo más pequeño, para que quepa el tiempo. */
+  @container vista (max-width: 12rem) {
+    .juguete {
+      --cuenta: 1.25rem;
+      --letra-menor: max(0.5625rem, 11px);
+      --renglon-escrito: var(--dedo);
+      --cabeza: var(--dedo);
+      --bandeja: max(0.75rem, var(--dedo));
+      --varilla: calc(2 * var(--dedo));
+      --baja: calc((var(--dedo) + var(--bandeja)) / 2);
+      --alto-de-tira: max(0.8125rem, var(--dedo));
+      gap: 2px;
+      font-size: max(0.625rem, 11px);
+      line-height: 1.15;
+    }
+
+    .juguete__cambios {
+      flex-basis: 3.5rem;
+    }
+
+    .juguete__cambios > span {
+      display: none;
+    }
+
+    .juguete__reloj {
+      min-inline-size: 2rem;
+      padding-inline: 4px 0;
+    }
+
+    .abaco {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .abaco__sitios,
+    .abaco__varillas::before {
+      grid-column: 1;
+    }
+
+    /* El hueco se reparte entre los alambres: entero pasaría por detrás de lo escrito. */
+    .abaco__hueco {
+      display: none;
+    }
+
+    .abaco__varillas::before {
+      content: none;
+    }
+
+    .abaco__varilla {
+      grid-template-rows: 1fr 1fr;
+    }
+
+    .abaco__quien {
+      grid-template: auto / auto minmax(0, 1fr);
+      gap: var(--e2);
+      align-items: center;
+    }
+
+    .abaco__alambre {
+      background: linear-gradient(var(--papel-hundido) 0 0) 100% 0 / 30% 100% no-repeat;
+    }
+
+    .abaco__cuenta {
+      inline-size: 22px;
+      block-size: 22px;
+      font-size: max(0.5625rem, 11px);
+    }
+
+    .juguete > .tiempo-rollo {
+      min-block-size: 3.375rem;
+    }
+
+    .juguete__renglon {
+      block-size: calc(var(--alto-de-tira) + 2px);
+    }
+
+    .juguete__debe > b {
+      min-inline-size: 0.875rem;
+      block-size: 0.6875rem;
+    }
+
+    .juguete .tiempo-eje {
+      block-size: 0.75rem;
+    }
+
+    .juguete .tiempo-eje > i {
+      line-height: 0.6875rem;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .abaco__cuenta,
+    .juguete__debe > b {
+      forced-color-adjust: none;
+    }
+  }
+}

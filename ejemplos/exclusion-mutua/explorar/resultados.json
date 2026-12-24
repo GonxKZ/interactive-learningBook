@@ -1,0 +1,217 @@
+{
+  "id": "exclusion-mutua/explorar",
+  "huella": "9a5daaa3ba1f8dc767f7171db1981c7340ed5faea64db40fbe3582df65b545ca",
+  "huellas": {
+    "manifiesto": "cb20727cc597a80d8c0cc19d46dceda94d609922134ba2b2980558fec4ed542f",
+    "archivos": [
+      {
+        "nombre": "explorar.py",
+        "huella": "0c64214f385aba38c0a464815b2c929e95d30592e3cf7e9bc6b1ea00c831ec05"
+      },
+      {
+        "nombre": "ceder-el-paso.txt",
+        "huella": "253a834cdd91614ea8b49ec464724e89b3bad77ea9cfa91c9013e4e4d4713dbd"
+      },
+      {
+        "nombre": "cerrojo.txt",
+        "huella": "e44bdf9c1e704173fedb1e80c7e6fe5b888fed7019564e051dae3d7599101133"
+      },
+      {
+        "nombre": "dekker-con-valla.txt",
+        "huella": "7cff14a8d07ba2cc6e497163e180a49121cdca34df3b6bac101c49311558c680"
+      },
+      {
+        "nombre": "dekker.txt",
+        "huella": "911e169bfb29e7f87b0fd1fc83365aad2e728cdef64651b606e49fc7f710e1ef"
+      },
+      {
+        "nombre": "levantar-y-mirar.txt",
+        "huella": "f4c8aa04fc12e2c952d2c4da26e05572792afad65fd06c1dc7e24e9a11a76203"
+      },
+      {
+        "nombre": "mirar-y-levantar.txt",
+        "huella": "17d7511831d1a8f248b86f5a3b7e5e7852587cb70645f91f282ab6ac5640aacc"
+      },
+      {
+        "nombre": "panaderia-de-dos-bits.txt",
+        "huella": "742f3daa23d95f79c91b32734ecccd4a81bce6097dc79e08260c1c31ef2aa287"
+      },
+      {
+        "nombre": "panaderia-sin-eligiendo.txt",
+        "huella": "1e0e1aa473269bac0b56a69872eb7cc97d16e058018a539cf353d4c1b6bd0b7c"
+      },
+      {
+        "nombre": "panaderia.txt",
+        "huella": "3f5daa42af633ed9c0da73a3ad56d75117c0c77021186b8783c86610ddf8562b"
+      },
+      {
+        "nombre": "peterson-al-reves.txt",
+        "huella": "3ea5f4637f755e42877ba1271eeafe18404a1c29f3d966148920d3f93caf62a7"
+      },
+      {
+        "nombre": "peterson-con-valla.txt",
+        "huella": "fc03dc8a47e166ad306c7cca75e9ced7d23481e558ec5433374584bb616fbee2"
+      },
+      {
+        "nombre": "peterson-valla-antes.txt",
+        "huella": "ebcaa8eedf5bba1a19cb953a59d638bd37aefd218f50914c98a6d514fe6dac46"
+      },
+      {
+        "nombre": "peterson.txt",
+        "huella": "87c00aa4105992ad22fa9ccd486c683a0d53113a76faf8b30d852502c5d66940"
+      },
+      {
+        "nombre": "rapida.txt",
+        "huella": "cda44502b9aa1338f97c7ca574b6675b582235917a60606ee84bbb9c899d677e"
+      },
+      {
+        "nombre": "turno.txt",
+        "huella": "3debd0d351170664aadf334e4a8bf01dfcc4923e469e0bdf0bbc200885aeeeac"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:20:39.557Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "turno",
+      "orden": "python3 explorar.py turno.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "turno.txt: 16 situaciones\n  los dos dentro                       nunca\n  los dos esperando para siempre       nunca\n  uno que no quiere entrar estorba     puede pasar\n  vueltas sin que entre nadie          nunca\n  uno pide y no entra jamás            nunca\n  veces que se puede colar el otro     1\n",
+      "errores": ""
+    },
+    {
+      "id": "mirar-y-levantar",
+      "orden": "python3 explorar.py mirar-y-levantar.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "mirar-y-levantar.txt: 25 situaciones\n  los dos dentro                       puede pasar\n  A  lee bandera[B] y vale 0\n  B  lee bandera[A] y vale 0\n  A  bandera[A] = 1\n  B  bandera[B] = 1\n",
+      "errores": ""
+    },
+    {
+      "id": "levantar-y-mirar",
+      "orden": "python3 explorar.py levantar-y-mirar.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "levantar-y-mirar.txt: 21 situaciones\n  los dos dentro                       nunca\n  los dos esperando para siempre       puede pasar\n  A  bandera[A] = 1\n  B  bandera[B] = 1\n",
+      "errores": ""
+    },
+    {
+      "id": "ceder-el-paso",
+      "orden": "python3 explorar.py ceder-el-paso.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "ceder-el-paso.txt: 45 situaciones\n  los dos dentro                       nunca\n  los dos esperando para siempre       nunca\n  uno que no quiere entrar estorba     nunca\n  vueltas sin que entre nadie          puede pasar\n  uno pide y no entra jamás            puede pasar\n  veces que se puede colar el otro     sin tope\n",
+      "errores": ""
+    },
+    {
+      "id": "dekker",
+      "orden": "python3 explorar.py dekker.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "dekker.txt: 140 situaciones\n  los dos dentro                       nunca\n  los dos esperando para siempre       nunca\n  uno que no quiere entrar estorba     nunca\n  vueltas sin que entre nadie          nunca\n  uno pide y no entra jamás            nunca\n  veces que se puede colar el otro     sin tope\n",
+      "errores": ""
+    },
+    {
+      "id": "peterson",
+      "orden": "python3 explorar.py peterson.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "peterson.txt: 58 situaciones\n  los dos dentro                       nunca\n  los dos esperando para siempre       nunca\n  uno que no quiere entrar estorba     nunca\n  vueltas sin que entre nadie          nunca\n  uno pide y no entra jamás            nunca\n  veces que se puede colar el otro     1\n",
+      "errores": ""
+    },
+    {
+      "id": "al-reves",
+      "orden": "python3 explorar.py peterson-al-reves.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "peterson-al-reves.txt: 96 situaciones\n  los dos dentro                       puede pasar\n  A  turno = B\n  B  turno = A\n  B  bandera[B] = 1\n  B  lee bandera[A] y vale 0\n  A  bandera[A] = 1\n  A  lee bandera[B] y vale 1\n  A  lee turno y vale A\n",
+      "errores": ""
+    },
+    {
+      "id": "panaderia",
+      "orden": "python3 explorar.py panaderia.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "panaderia.txt: 744 situaciones, con números hasta 4\n  los dos dentro                       nunca\n",
+      "errores": ""
+    },
+    {
+      "id": "sin-eligiendo",
+      "orden": "python3 explorar.py panaderia-sin-eligiendo.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "panaderia-sin-eligiendo.txt: 459 situaciones, con números hasta 4\n  los dos dentro                       puede pasar\n  A  visto[A] = 0, porque numero[B] vale 0\n  B  visto[B] = 0, porque numero[A] vale 0\n  B  numero[B] = 1\n  B  lee numero[A] y vale 0\n  A  numero[A] = 1\n  A  lee numero[B] y vale 1\n  A  lee numero[B] y vale 1\n",
+      "errores": ""
+    },
+    {
+      "id": "a-medias",
+      "orden": "python3 explorar.py panaderia.txt --a-medias",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "panaderia.txt: 2913 situaciones, con números hasta 4\n  los dos dentro                       nunca\n",
+      "errores": ""
+    },
+    {
+      "id": "dos-bits",
+      "orden": "python3 explorar.py panaderia-de-dos-bits.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "panaderia-de-dos-bits.txt: 796 situaciones\n  los dos dentro                       puede pasar\n  A  eligiendo[A] = 1\n  A  visto[A] = 0, porque numero[B] vale 0\n  A  numero[A] = 1\n  A  eligiendo[A] = 0\n  A  lee eligiendo[B] y vale 0\n  A  lee numero[B] y vale 0\n  A  DENTRO\n  B  eligiendo[B] = 1\n  B  visto[B] = 1, porque numero[A] vale 1\n  A  numero[A] = 0\n  B  numero[B] = 2\n  B  eligiendo[B] = 0\n  B  lee eligiendo[A] y vale 0\n  A  eligiendo[A] = 1\n  A  visto[A] = 2, porque numero[B] vale 2\n  B  lee numero[A] y vale 0\n  A  numero[A] = 3\n  A  eligiendo[A] = 0\n  A  lee eligiendo[B] y vale 0\n  B  DENTRO\n  B  numero[B] = 0\n  A  lee numero[B] y vale 0\n  B  eligiendo[B] = 1\n  B  visto[B] = 3, porque numero[A] vale 3\n  B  numero[B] = 0\n  B  eligiendo[B] = 0\n  B  lee eligiendo[A] y vale 0\n  B  lee numero[A] y vale 3\n  B  lee numero[A] y vale 3\n",
+      "errores": ""
+    },
+    {
+      "id": "rapida",
+      "orden": "python3 explorar.py rapida.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "rapida.txt: 441 situaciones\n  los dos dentro                       nunca\n  los dos esperando para siempre       nunca\n  uno que no quiere entrar estorba     nunca\n  vueltas sin que entre nadie          nunca\n  uno pide y no entra jamás            puede pasar\n  veces que se puede colar el otro     sin tope\n",
+      "errores": ""
+    },
+    {
+      "id": "con-cola",
+      "orden": "python3 explorar.py peterson.txt --con-cola",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "peterson.txt: 2342 situaciones\n  los dos dentro                       puede pasar\n  A  bandera[A] = 1, en su cola\n  A  turno = B, en su cola\n  A  lee bandera[B] y vale 0\n  B  bandera[B] = 1, en su cola\n  B  turno = A, en su cola\n  B  lee bandera[A] y vale 0\n",
+      "errores": ""
+    },
+    {
+      "id": "con-valla",
+      "orden": "python3 explorar.py peterson-con-valla.txt --con-cola",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "peterson-con-valla.txt: 234 situaciones\n  los dos dentro                       nunca\n",
+      "errores": ""
+    },
+    {
+      "id": "valla-antes",
+      "orden": "python3 explorar.py peterson-valla-antes.txt --con-cola",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "peterson-valla-antes.txt: 552 situaciones\n  los dos dentro                       puede pasar\n  A  bandera[A] = 1, en su cola\n  A  llega a la memoria bandera[A] = 1\n  A  VALLA\n  A  turno = B, en su cola\n  A  lee bandera[B] y vale 0\n  B  bandera[B] = 1, en su cola\n  B  llega a la memoria bandera[B] = 1\n  B  VALLA\n  B  turno = A, en su cola\n  B  llega a la memoria turno = A\n  A  llega a la memoria turno = B\n  B  lee bandera[A] y vale 1\n  B  lee turno y vale B\n",
+      "errores": ""
+    },
+    {
+      "id": "cerrojo",
+      "orden": "python3 explorar.py cerrojo.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "cerrojo.txt: 12 situaciones\n  los dos dentro                       nunca\n  los dos esperando para siempre       nunca\n  uno que no quiere entrar estorba     nunca\n  vueltas sin que entre nadie          nunca\n  uno pide y no entra jamás            puede pasar\n  veces que se puede colar el otro     sin tope\n",
+      "errores": ""
+    },
+    {
+      "id": "dekker-con-valla",
+      "orden": "python3 explorar.py dekker.txt --con-cola && echo && python3 explorar.py dekker-con-valla.txt --con-cola",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "dekker.txt: 5272 situaciones\n  los dos dentro                       puede pasar\n  A  bandera[A] = 1, en su cola\n  A  lee bandera[B] y vale 0\n  B  bandera[B] = 1, en su cola\n  B  lee bandera[A] y vale 0\n\ndekker-con-valla.txt: 534 situaciones\n  los dos dentro                       nunca\n",
+      "errores": ""
+    }
+  ]
+}

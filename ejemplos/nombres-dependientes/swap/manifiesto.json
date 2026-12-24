@@ -1,0 +1,50 @@
+{
+  "id": "nombres-dependientes/swap",
+  "titulo": "Tres maneras de intercambiar",
+  "determinista": true,
+  "archivos": [
+    "swap.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "swap",
+      "titulo": "Lo que cuesta cada una, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra swap.cpp -o swap && ./swap",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "mudanza mudanza mudanza \ngeo::swap\ngeo::swap\n9 7"
+        }
+      }
+    },
+    {
+      "id": "swap-clang",
+      "titulo": "Lo que cuesta cada una, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra swap.cpp -o swap && ./swap",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "mudanza mudanza mudanza \ngeo::swap\ngeo::swap\n9 7"
+        }
+      }
+    },
+    {
+      "id": "solo-adl",
+      "titulo": "Dos enteros y nadie que los conozca, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DSOLO_ADL swap.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "‘swap’ was not declared in this scope"
+      }
+    },
+    {
+      "id": "solo-adl-clang",
+      "titulo": "Dos enteros y nadie que los conozca, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DSOLO_ADL swap.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "use of undeclared identifier 'swap'"
+      }
+    }
+  ]
+}

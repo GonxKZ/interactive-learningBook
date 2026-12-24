@@ -1,0 +1,39 @@
+{
+  "id": "rx-mem2reg-crea-phi",
+  "titulo": "De los `alloca` a los φ",
+  "archivo": "suma.c",
+  "capas": [
+    {
+      "id": "ir-o0",
+      "genera": "llvm-ir",
+      "compilador": "clang",
+      "opciones": "-O0"
+    },
+    {
+      "id": "ir-o1-corto",
+      "genera": "llvm-ir",
+      "compilador": "clang",
+      "opciones": "-O1 -mllvm=-opt-bisect-limit=7"
+    },
+    {
+      "id": "ir-o1",
+      "genera": "llvm-ir",
+      "compilador": "clang",
+      "opciones": "-O1"
+    }
+  ],
+  "notas": [
+    {
+      "capa": "ir-o0",
+      "de": "long total = 0;",
+      "contiene": "store i64 0, ptr %total",
+      "texto": "`total` está en la memoria, en el sitio que ha reservado su `alloca`. En esta capa, cada vez que se lee hay un `load`."
+    },
+    {
+      "capa": "ir-o1-corto",
+      "de": "total = total + i * i;",
+      "contiene": "add nsw",
+      "texto": "Las lecturas y la escritura se han ido. Los dos sumandos son registros, y uno de ellos es la φ de `total`."
+    }
+  ]
+}

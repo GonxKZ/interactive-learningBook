@@ -1,0 +1,72 @@
+{
+  "id": "modelos-de-memoria-reales/litmus",
+  "titulo": "Cuatro pruebas de tornasol en este procesador",
+  "archivos": [
+    "pruebas.hpp",
+    "pruebas.cpp",
+    "corre.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "aviso",
+      "titulo": "El aviso",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra pruebas.cpp corre.cpp -o corre && ./corre aviso",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "1  0 +0  <-"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 4096
+      }
+    },
+    {
+      "id": "del-futuro",
+      "titulo": "Leer lo que aún no se ha escrito",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra pruebas.cpp corre.cpp -o corre && ./corre del-futuro",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "1  1 +0  <-"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 4096
+      }
+    },
+    {
+      "id": "testigos",
+      "titulo": "Los dos testigos",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra pruebas.cpp corre.cpp -o corre && ./corre testigos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "1  0  1  0 +0  <-"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 4096
+      }
+    },
+    {
+      "id": "n6",
+      "titulo": "La prueba n6",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra pruebas.cpp corre.cpp -o corre && ./corre n6",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "1  0  1 +[1-9]\\d*  <-"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 4096
+      }
+    }
+  ],
+  "determinista": false
+}

@@ -1,0 +1,39 @@
+{
+  "id": "rx-tamano-de-un-futuro",
+  "titulo": "Una función `async`, por dentro",
+  "archivo": "espera.rs",
+  "capas": [
+    {
+      "id": "ensamblador",
+      "genera": "ensamblador",
+      "opciones": "--edition 2024 --crate-type=lib -C opt-level=2"
+    }
+  ],
+  "notas": [
+    {
+      "capa": "ensamblador",
+      "contiene": "movzbl\t117(%rdi), %eax",
+      "texto": "Lo primero que hace `poll` es mirar en qué estado se quedó. Está en el byte 117."
+    },
+    {
+      "capa": "ensamblador",
+      "contiene": "leaq\t26(%rbx), %rax",
+      "texto": "La dirección de su propio byte 26, que es el décimo de los datos."
+    },
+    {
+      "capa": "ensamblador",
+      "contiene": "movq\t%rax, (%rbx)",
+      "texto": "Y la guarda en su byte 0. A partir de aquí, el futuro se apunta a sí mismo."
+    },
+    {
+      "capa": "ensamblador",
+      "contiene": "movb\t$3, 117(%rbx)",
+      "texto": "Apunta que se ha quedado en la espera y vuelve."
+    },
+    {
+      "capa": "ensamblador",
+      "contiene": "movq\t(%rbx), %rax",
+      "texto": "La vez siguiente lee la dirección que guardó, y va a ella sin comprobar nada."
+    }
+  ]
+}

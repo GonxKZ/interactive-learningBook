@@ -1,0 +1,48 @@
+{
+  "id": "cpp-en-la-gpu/lambdas",
+  "titulo": "Un kernel que recibe lo que tiene que hacer",
+  "archivos": ["para-cada.cu", "referencia.cu", "miembro.cu"],
+  "determinista": true,
+  "pasos": [
+    {
+      "id": "sin-opcion",
+      "titulo": "Sin la opción",
+      "orden": "nvcc -std=c++20 -arch=sm_89 -c para-cada.cu",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "requires --extended-lambda"
+      }
+    },
+    {
+      "id": "con-opcion",
+      "titulo": "Con ella",
+      "orden": "nvcc -std=c++20 -arch=sm_89 --extended-lambda para-cada.cu -o para-cada\n./para-cada",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "-5 -4 -3 -2"
+        }
+      }
+    },
+    {
+      "id": "referencia",
+      "titulo": "Capturando por referencia",
+      "orden": "nvcc -std=c++20 -arch=sm_89 --extended-lambda -c referencia.cu",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "cannot capture variables by reference"
+      }
+    },
+    {
+      "id": "miembro",
+      "titulo": "Con `this` y con `*this`",
+      "orden": "nvcc -std=c++20 -arch=sm_89 --extended-lambda miembro.cu -o miembro\n./miembro",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "con *this: una copia"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "id": "deduccion-con-auto/comprobar",
+  "titulo": "Preguntar al compilador qué ha deducido",
+  "determinista": true,
+  "archivos": [
+    "afirmar.cpp",
+    "muestra.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "afirmar",
+      "titulo": "Una afirmación falsa, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c afirmar.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "static assertion failed"
+      }
+    },
+    {
+      "id": "afirmar-clang",
+      "titulo": "Una afirmación falsa, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c afirmar.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "static assertion failed"
+      }
+    },
+    {
+      "id": "muestra",
+      "titulo": "Una plantilla sin definir, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c muestra.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "has incomplete type"
+      }
+    },
+    {
+      "id": "muestra-clang",
+      "titulo": "Una plantilla sin definir, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c muestra.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "implicit instantiation of undefined template"
+      }
+    }
+  ]
+}

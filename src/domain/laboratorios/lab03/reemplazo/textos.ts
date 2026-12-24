@@ -91,7 +91,7 @@ export function describir(accion: AccionDeReemplazo, estado: EstadoDeReemplazo):
     case 'reanudar':
       return `Reanuda el proceso ${accion.proceso}`;
     case 'cambiar-ventana':
-      return `Mide el conjunto de trabajo de cada proceso en ${susUltimas(accion.ventana)}`;
+      return `Mide el conjunto de trabajo en ${susUltimas(accion.ventana)}`;
   }
 }
 

@@ -1,0 +1,42 @@
+{
+  "id": "herencia-y-despacho/nadie-mas",
+  "huella": "e4ddd976a718fecca1684abc5654e261bc02ae69a66b6a1bec1d401245ca2ae8",
+  "huellas": {
+    "manifiesto": "d247b37cbe911e90f3a591be8fca8f281a0621f967203a1b5d83bf340eda2ab9",
+    "archivos": [
+      {
+        "nombre": "abierto.cpp",
+        "huella": "16f05e601b81ee024b10487f6015e9fc0ae8f88b904740b017bb0889579eae83"
+      },
+      {
+        "nombre": "cerrado.cpp",
+        "huella": "aa98fd9897e4e66e67281597e1f1b6577af4e39980cde79c7a1411648dc04c0b"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T09:01:25.220Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "objdump": "GNU objdump (GNU Binutils for Ubuntu) 2.46"
+  },
+  "pasos": [
+    {
+      "id": "abierto",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 -c abierto.cpp && objdump -d -M intel --no-show-raw-insn -r -C abierto.o | sed -n '/<uno_mas.*>:/,/ret/p'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0000000000000000 <uno_mas(Nodo const&)>:\n   0:\tendbr64\n   4:\tmov    rax,QWORD PTR [rdi]\n   7:\tlea    rdx,[rip+0x0]        # e <uno_mas(Nodo const&)+0xe>\n\t\t\ta: R_X86_64_PC32\tNumero::valor() const-0x4\n   e:\tmov    rax,QWORD PTR [rax]\n  11:\tcmp    rax,rdx\n  14:\tjne    28 <uno_mas(Nodo const&)+0x28>\n  16:\tmovsd  xmm0,QWORD PTR [rdi+0x8]\n  1b:\taddsd  xmm0,QWORD PTR [rip+0x0]        # 23 <uno_mas(Nodo const&)+0x23>\n\t\t\t1f: R_X86_64_PC32\t.LC0-0x4\n  23:\tret\n",
+      "errores": ""
+    },
+    {
+      "id": "cerrado",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 -c cerrado.cpp && objdump -d -M intel --no-show-raw-insn -r -C cerrado.o | sed -n '/<uno_mas.*>:/,/ret/p'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0000000000000000 <uno_mas((anonymous namespace)::Nodo const&)>:\n   0:\tmovsd  xmm0,QWORD PTR [rip+0x0]        # 8 <uno_mas((anonymous namespace)::Nodo const&)+0x8>\n\t\t\t4: R_X86_64_PC32\t.LC0-0x4\n   8:\taddsd  xmm0,QWORD PTR [rdi+0x8]\n   d:\tret\n",
+      "errores": ""
+    }
+  ]
+}

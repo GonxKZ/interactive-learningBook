@@ -4,11 +4,29 @@
  * micra.
  */
 import type { Guion, Parada, Trazado } from '#dominio/libro/recorrido.ts';
-import type { Montaje } from '#dominio/montaje/montaje.ts';
+import { suma } from '#dominio/montaje/algebra.ts';
+import type { Montaje, V3 } from '#dominio/montaje/montaje.ts';
 import { estadoEn } from './casos.ts';
 import type { Caso } from './casos.ts';
-import { banco, dram, enReposo } from './montaje.ts';
-import type { EstadoDeDram } from './montaje.ts';
+import { banco, dram, enReposo } from './solidos.ts';
+import type { EstadoDeDram } from './solidos.ts';
+
+const estado = enReposo();
+const cerrada = dram(estado);
+const abierta = dram({ ...estado, abre: 1, bit: 1 });
+
+/** Un chip solo, con la tapa levantada y los de al lado asomando. Se mira más desde arriba, para leerlo. */
+function elChip(ejemplar: string): Pick<Parada, 'pose' | 'poseEstrecha' | 'ancla'> {
+  const tapa = cerrada.solidos.find(({ id }) => id === `capsula-${ejemplar}`);
+  if (tapa === undefined) throw new RangeError(`No hay ningún chip «${ejemplar}»`);
+  const [x, y, z] = suma(tapa.en, tapa.aparte ?? [0, 0, 0]);
+  const mira: V3 = [x, y, z - 0.6];
+  return {
+    pose: { mira, distancia: 48, grados: -14, altura: 58 },
+    poseEstrecha: { mira, distancia: 31, grados: -14, altura: 60 },
+    ancla: [x - 1.6, y + 0.68, z + 1.8],
+  };
+}
 
 const PARADAS = [
   {
@@ -37,6 +55,8 @@ const PARADAS = [
     pieza: 'spd',
     nivel: 0,
     pose: { mira: [0, 0, 4], distancia: 40, grados: -20, altura: 46 },
+    // En una página estrecha, desde más lejos no se lee lo que lleva escrito.
+    poseEstrecha: { mira: [0.4, 0, 3.4], distancia: 23, grados: -20, altura: 50 },
     ancla: [0, 2.2, 3.6],
     suelta: {},
     enLaEstampa: 'a-lo-ancho',
@@ -50,6 +70,8 @@ const PARADAS = [
     suelta: { banco: 0.9, 'patas-de-datos': 0.95 },
     ancla: [14.4, 27.5, -3.4],
     enLaEstampa: 'siempre',
+    // De los ocho a la vez se ve cómo se abren. De uno, lo que lleva escrito.
+    deUna: { primera: '4', mirada: elChip },
   },
   {
     pieza: 'patas-de-datos',
@@ -192,10 +214,6 @@ const RECORRIDOS: Readonly<Record<Caso, readonly string[]>> = {
   ],
   martillear: ['linea-de-palabra', 'fila', 'fila-vecina', 'condensador', 'amplificador'],
 };
-
-const estado = enReposo();
-const cerrada = dram(estado);
-const abierta = dram({ ...estado, abre: 1, bit: 1 });
 
 /** El chip no cambia de un paso a otro: solo se rehacen los niveles de dentro. */
 function conEstado(suyo: EstadoDeDram): Montaje {

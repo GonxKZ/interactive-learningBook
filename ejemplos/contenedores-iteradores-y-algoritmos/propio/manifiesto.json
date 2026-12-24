@@ -1,0 +1,32 @@
+{
+  "id": "contenedores-iteradores-y-algoritmos/propio",
+  "titulo": "Un iterador que calcula",
+  "determinista": true,
+  "archivos": [
+    "cuadrados.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "cuadrados",
+      "titulo": "Con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra cuadrados.cpp -o cuadrados && ./cuadrados",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[1, 4, 9, 16, 25, 36, 49]\n140\n5"
+        }
+      }
+    },
+    {
+      "id": "cuadrados-clang",
+      "titulo": "Con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra cuadrados.cpp -o cuadrados && ./cuadrados",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[1, 4, 9, 16, 25, 36, 49]\n140\n5"
+        }
+      }
+    }
+  ]
+}

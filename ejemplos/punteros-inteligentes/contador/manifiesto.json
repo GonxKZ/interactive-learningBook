@@ -1,0 +1,32 @@
+{
+  "id": "punteros-inteligentes/contador",
+  "titulo": "Pasar un shared_ptr a otra función",
+  "archivos": [
+    "copiar.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "contar",
+      "titulo": "Instrucciones de cada función",
+      "orden": "g++ -std=c++23 -O2 -fno-stack-protector -S copiar.cpp && for f in con_copia sin_copia; do echo \"$f: $(sed -n \"/^_Z9$f.*:/,/\\.size/p\" copiar.s | grep -cE '^\\s+[a-z]')\"; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "sin_copia: 3"
+        }
+      }
+    },
+    {
+      "id": "atomicas",
+      "titulo": "Las que tocan el contador",
+      "orden": "g++ -std=c++23 -O2 -fno-stack-protector -S copiar.cpp && sed -n '/^_Z9con_copia.*:/,/\\.size/p' copiar.s | grep -E 'single_threaded|lock|addl|call'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "lock addl"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

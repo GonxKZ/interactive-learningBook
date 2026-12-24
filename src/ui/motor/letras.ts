@@ -1,112 +1,192 @@
 /** La letra impresa sobre las piezas: una lámina con todos los textos y un cuadro por cada uno. */
+import { LETRAS, LINEA_BASE, PARTE_DE_LETRA } from '#dominio/grabado/letra.ts';
 import { limitar, por, resta, suma } from '#dominio/montaje/algebra.ts';
 import { anchoDeLetra } from '#dominio/montaje/camara.ts';
 import type { Corta } from '#dominio/montaje/montaje.ts';
 import { crearTextura } from './gpu.ts';
 import type { Gl } from './gpu.ts';
-import type { Impresa, NivelVivo } from './nivel.ts';
-import { DEBAJO, HOLGURA_DE_LETRA } from './sombreadores.ts';
+import { LUZ } from './nivel.ts';
+import type { Impresa, NivelVivo, Vivo } from './nivel.ts';
+import { DEBAJO, HOLGURA_DE_LETRA, LADO_DE_LAS_TINTAS } from './sombreadores.ts';
+import { Tintas } from './tintas.ts';
 
 const LADO = 2048;
 /** Unidad de textura en la que se lee la lámina de letras. */
 export const SITIO_DEL_ATLAS = 8;
+/** Píxeles del alto de un renglón en la lámina, y los menos que puede medir para que quepan todos los que se ven. */
 const ALTO = 64;
-/** Sitio, letra, apartado, pieza, tinta y de quién es, lo que hay desde el centro del texto, ese centro, y su derecha y su alto. */
-const REPARTO = [3, 2, 4, 3, 4, 3, 3, 3] as const;
+const ALTO_MINIMO = 8;
+/**
+ * Lo que se deja en blanco alrededor de cada renglón. Ahí asoman la tilde de una mayúscula y el rabo de una cedilla, y se
+ * difumina la letra donde le hace falta un halo.
+ */
+const HUECO = 12;
+/** Sitio, letra, apartado, pieza, tinta y de quién es, lo que hay desde el centro del texto, ese centro, su derecha y su alto, y dónde se guarda su tinta. */
+const REPARTO = [3, 2, 4, 4, 4, 3, 3, 3, 1] as const;
 const POR_VERTICE = REPARTO.reduce((total, cuantos) => total + cuantos, 0);
-const LETRAS = {
-  interfaz: [600, '"Estratos Interfaz", "Helvetica Neue", Arial, sans-serif'],
-  codigo: [500, '"Estratos Código", ui-monospace, Menlo, Consolas, monospace'],
-} as const;
-const SIN_SITIO = [0, 0, 0] as const;
+const VERTICES = [0, 1, 2, 0, 2, 3] as const;
+/** Dónde está un renglón en la lámina, lo que se le guarda a lo ancho y lo que ocupa de verdad. */
+type Sitio = readonly [x: number, y: number, ancho: number, medido: number];
+const SIN_SITIO: Sitio = [0, 0, 0, 0];
 const TINTAS = { tinta: 0, acento: 1, claro: 2 } as const;
 
 type Cuadro = readonly [readonly number[], readonly number[], readonly number[], readonly number[]];
 
-interface Tramo {
+interface Impresos {
+  readonly tramos: readonly Tramo[];
+  readonly buffer: WebGLBuffer;
+  readonly vao: WebGLVertexArrayObject;
+}
+
+export interface Tramo {
   readonly vao: WebGLVertexArrayObject;
   readonly desde: number;
   readonly cuantos: number;
   readonly corta: Corta | null;
+  /** Dónde empiezan los textos: antes van los huecos que dejan en el rayado. */
+  readonly textos: number;
 }
+
+const claveDe = (texto: string, letra: 'interfaz' | 'codigo'): string => `${letra}/${texto}`;
+const luzDe = ({ solido, ahora }: Vivo): number => (solido.material === 'dato' ? 1 : (ahora[LUZ] ?? 0));
 
 export class Letras {
   readonly textura: WebGLTexture;
+  readonly tintas: Tintas;
+  /** Con el que se borra la lámina. */
+  private readonly borrador: WebGLFramebuffer;
   private readonly gl: Gl;
-  private readonly lamina: HTMLCanvasElement;
-  private readonly sitios = new Map<string, readonly [number, number, number]>();
-  private tramos = new WeakMap<
-    NivelVivo,
-    { tramos: Tramo[]; buffer: WebGLBuffer; vao: WebGLVertexArrayObject }
-  >();
-  private x = 2;
-  private y = 2;
+  /** Dónde guarda su tinta cada texto de un sólido: siempre en el mismo sitio, aunque pase a decir otra cosa. */
+  private readonly memorias = new WeakMap<Vivo, number[]>();
+  private siguiente = 0;
+  private readonly sitios = new Map<string, Sitio>();
+  private readonly impresos = new Map<NivelVivo, Impresos>();
+  private alto = ALTO;
+  private x = HUECO;
+  private y = HUECO;
+  /** Escribe en una tira en la que cabe un renglón. La lámina entera serían 16 MB, y solo hace falta en la tarjeta. */
   private readonly pincel: CanvasRenderingContext2D | null;
-  /** Lo que se ha escrito en la lámina y todavía no está en la tarjeta. */
-  private recientes: (readonly [x: number, y: number, ancho: number])[] = [];
-  private enBlanco = true;
+  /** Si hay textos nuevos de los que la tarjeta aún no tiene la versión reducida, que es la que se ve de lejos. */
+  private porReducir = false;
   private llena = false;
 
   constructor(gl: Gl) {
     this.gl = gl;
-    this.lamina = document.createElement('canvas');
-    this.lamina.width = LADO;
-    this.lamina.height = LADO;
-    this.pincel = this.lamina.getContext('2d', { willReadFrequently: true });
+    const tira = document.createElement('canvas');
+    tira.width = LADO;
+    tira.height = ALTO + HUECO * 2;
+    this.pincel = tira.getContext('2d', { willReadFrequently: true });
     this.textura = crearTextura(gl, gl.LINEAR);
-    // Si la letra del libro llega después, se vuelve a imprimir todo.
-    void document.fonts.ready.then(() => this.olvidar());
+    gl.texStorage2D(gl.TEXTURE_2D, Math.log2(LADO) + 1, gl.RGBA8, LADO, LADO);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+    // Un texto tumbado se encoge más de alto que de ancho: sin esto se emborrona por igual en los dos sentidos. Se pide
+    // ahora porque la primera vez se espera a la tarjeta, y en mitad de una imagen es medio segundo.
+    const alSesgo = gl.getExtension('EXT_texture_filter_anisotropic');
+    if (alSesgo !== null) gl.texParameterf(gl.TEXTURE_2D, alSesgo.TEXTURE_MAX_ANISOTROPY_EXT, 8);
+    this.borrador = gl.createFramebuffer();
+    gl.bindFramebuffer(gl.FRAMEBUFFER, this.borrador);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, this.textura, 0);
+    this.tintas = new Tintas(gl);
   }
 
+  /** Empieza una lámina en blanco, con la letra a su tamaño. */
   olvidar(): void {
+    this.alto = ALTO;
+    this.vaciar();
+    this.tintas.olvidar();
+  }
+
+  private vaciar(): void {
+    const { gl } = this;
+    // Lo que quede de la anterior asomaría por el borde de los textos nuevos.
+    gl.bindFramebuffer(gl.FRAMEBUFFER, this.borrador);
+    gl.clearBufferfv(gl.COLOR, 0, [0, 0, 0, 0]);
+    for (const { buffer, vao } of this.impresos.values()) {
+      gl.deleteBuffer(buffer);
+      gl.deleteVertexArray(vao);
+    }
+    this.impresos.clear();
     this.sitios.clear();
-    this.x = 2;
-    this.y = 2;
-    this.pincel?.clearRect(0, 0, LADO, LADO);
-    this.recientes = [];
-    this.enBlanco = true;
-    this.tramos = new WeakMap();
+    this.x = HUECO;
+    this.y = HUECO;
+    this.llena = false;
+  }
+
+  /**
+   * Un trozo de lo que falta para poder dibujar los textos de estos niveles: imprimir uno, preparar los de un nivel o
+   * reducir la lámina. Devuelve si faltaba algo.
+   */
+  adelantar(niveles: readonly NivelVivo[]): boolean {
+    if (this.llena) {
+      if (this.alto <= ALTO_MINIMO) return false;
+      this.alto /= 2;
+      this.vaciar();
+    }
+    const nivel = niveles.find((uno) => uno.letrasSucias || !this.impresos.has(uno));
+    if (nivel === undefined) return this.reducir();
+    for (const { texto, letra = 'interfaz' } of nivel.textos()) {
+      if (this.sitios.has(claveDe(texto, letra))) continue;
+      this.imprimir(texto, letra);
+      return true;
+    }
+    this.de(nivel);
+    return true;
   }
 
   /**
    * Los textos de cada nivel, listos para dibujar. Un contador que cambia sin parar acaba llenando la lámina: entonces
-   * se empieza una nueva con los que se ven ahora.
+   * se empieza otra con los que se ven ahora. Si ni así caben, la letra se imprime a la mitad, y así se queda.
    */
   deTodos(niveles: readonly NivelVivo[]): readonly (readonly Tramo[])[] {
-    const tramos = niveles.map((nivel) => this.de(nivel));
-    if (!this.llena) return tramos;
-    this.olvidar();
-    this.llena = false;
-    return niveles.map((nivel) => this.de(nivel));
+    let tramos = niveles.map((nivel) => this.de(nivel));
+    for (let otra = false; this.llena && this.alto >= ALTO_MINIMO; otra = true) {
+      if (otra) this.alto /= 2;
+      this.vaciar();
+      tramos = niveles.map((nivel) => this.de(nivel));
+    }
+    this.reducir();
+    return tramos;
   }
 
   private de(nivel: NivelVivo): readonly Tramo[] {
-    const ya = this.tramos.get(nivel);
+    const ya = this.impresos.get(nivel);
     if (ya !== undefined && !nivel.letrasSucias) return ya.tramos;
     nivel.letrasSucias = false;
     const { gl } = this;
     const letreros = nivel.letreros();
     const cortes = [...new Set(letreros.map(({ vivo }) => vivo.solido.corta ?? null))];
     const datos: number[] = [];
-    const trozos: Omit<Tramo, 'vao'>[] = [];
+    const buffer = ya?.buffer ?? gl.createBuffer();
+    const vao = ya?.vao ?? gl.createVertexArray();
+    const tramos: Tramo[] = [];
+    const vistos = new Map<Vivo, number>();
+    const memorias = new Map(
+      letreros.map((suyo) => {
+        const cual = vistos.get(suyo.vivo) ?? 0;
+        vistos.set(suyo.vivo, cual + 1);
+        return [suyo, this.memoriaDe(suyo.vivo, cual)];
+      }),
+    );
     for (const corta of cortes) {
       const desde = datos.length / POR_VERTICE;
       const suyos = letreros.filter(({ vivo }) => (vivo.solido.corta ?? null) === corta);
-      // Primero los huecos que deja la serigrafía en el rayado, para no tapar la tinta del de al lado.
-      for (const debajo of [true, false]) {
-        for (const suyo of suyos) {
-          if (debajo && suyo.letrero.impreso.tinta !== 'claro') continue;
-          const vertices = this.cuadroDe(suyo, debajo);
-          for (const i of [0, 1, 2, 0, 2, 3] as const) datos.push(...vertices[i]);
+      // Primero, los huecos que dejan en el rayado, para no tapar la tinta del de al lado. Los de la serigrafía clara, que
+      // son de papel, van encima de los otros, que son del color de su cara. Si el tema no los necesita, no se pintan.
+      const claras = suyos.filter(({ letrero }) => letrero.impreso.tinta === 'claro');
+      const lasDemas = suyos.filter((suyo) => !claras.includes(suyo));
+      const capas = [lasDemas, claras, suyos] as const;
+      for (const [k, capa] of capas.entries())
+        for (const suyo of capa) {
+          const vertices = this.cuadroDe(suyo, k < 2, memorias.get(suyo) ?? 0);
+          for (const i of VERTICES) datos.push(...vertices[i]);
         }
-      }
-      trozos.push({ desde, cuantos: datos.length / POR_VERTICE - desde, corta });
+      const hasta = datos.length / POR_VERTICE;
+      const textos = hasta - suyos.length * VERTICES.length;
+      tramos.push({ vao, desde, cuantos: hasta - desde, corta, textos });
     }
-    const buffer = ya?.buffer ?? gl.createBuffer();
-    const vao = ya?.vao ?? gl.createVertexArray();
-    gl.bindVertexArray(vao);
     gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(datos), gl.DYNAMIC_DRAW);
+    gl.bindVertexArray(vao);
     let inicio = 0;
     for (const [sitio, cuantos] of REPARTO.entries()) {
       gl.enableVertexAttribArray(sitio);
@@ -114,26 +194,36 @@ export class Letras {
       inicio += cuantos;
     }
     gl.bindVertexArray(null);
-    if (this.recientes.length > 0) this.subir();
-    const tramos = trozos.map((trozo) => ({ ...trozo, vao }));
-    this.tramos.set(nivel, { tramos, buffer, vao });
+    this.impresos.set(nivel, { tramos, buffer, vao });
     return tramos;
   }
 
+  private memoriaDe(vivo: Vivo, cual: number): number {
+    let suyas = this.memorias.get(vivo);
+    if (suyas === undefined) this.memorias.set(vivo, (suyas = []));
+    // Si no caben más, dos textos comparten sitio y van con la misma tinta. Se leen igual, por el halo.
+    return (suyas[cual] ??= this.siguiente++ % LADO_DE_LAS_TINTAS ** 2);
+  }
+
   /** Las cuatro esquinas de un texto. `debajo` es su hueco en el rayado: algo mayor, sin salirse de la cara. */
-  private cuadroDe({ vivo, letrero }: Impresa, debajo: boolean): Cuadro {
+  private cuadroDe({ vivo, letrero }: Impresa, debajo: boolean, memoria: number): Cuadro {
     const { texto, cuerpo, tinta = 'tinta', letra = 'interfaz' } = letrero.impreso;
-    const [x, y, ancho] = this.imprimir(texto, letra);
+    const [x, y, ancho, medido] = this.imprimir(texto, letra);
     const medio = anchoDeLetra(texto, cuerpo) / cuerpo / 2;
+    // El hueco se ajusta a las letras, que casi siempre ocupan menos que el sitio que se les guarda.
+    const mitad = debajo ? Math.min(medio, medido / this.alto / 2) : medio;
     const [izquierda, derecha, abajo, arriba] = letrero.sobra ?? [0, 0, 0, 0];
-    const holgura = (sobra: number): number => (debajo ? limitar(sobra / cuerpo, 0, HOLGURA_DE_LETRA) : 0);
+    const asoma = HUECO / this.alto;
+    const holgura = (sobra: number): number =>
+      debajo ? limitar(sobra / cuerpo + medio - mitad, 0, HOLGURA_DE_LETRA) : asoma;
     const [origen, alLado, enfrente, encima] = letrero.esquinas;
     const comunes = [
       ...(vivo.solido.aparte ?? [0, 0, 0]),
       vivo.puesto,
       vivo.pieza,
       TINTAS[tinta] + (debajo ? DEBAJO : 0),
-      vivo.quien,
+      vivo.orden,
+      luzDe(vivo),
     ];
     const entero = [
       ...por(suma(origen, enfrente), 0.5),
@@ -145,74 +235,77 @@ export class Letras {
       return [
         ...suma(origen, suma(por(resta(alLado, origen), s), por(resta(encima, origen), t))),
         (x + ancho * s) / LADO,
-        (y + ALTO * (1 - t)) / LADO,
+        (y + this.alto * (1 - t)) / LADO,
         ...comunes,
         a,
         b,
-        medio,
+        mitad,
         0.5,
         ...entero,
+        memoria,
       ];
     };
-    const [x0, x1] = [-medio - holgura(izquierda), medio + holgura(derecha)];
-    const [y0, y1] = [-0.5 - holgura(abajo), 0.5 + holgura(arriba)];
+    const [x0, x1] = [-mitad - holgura(izquierda), mitad + holgura(derecha)];
+    const alto = (sobra: number): number => (debajo ? limitar(sobra / cuerpo, 0, HOLGURA_DE_LETRA) : asoma);
+    const [y0, y1] = [-0.5 - alto(abajo), 0.5 + alto(arriba)];
     return [esquina(x0, y0), esquina(x1, y0), esquina(x1, y1), esquina(x0, y1)];
   }
 
-  private imprimir(texto: string, letra: 'interfaz' | 'codigo'): readonly [number, number, number] {
-    const clave = `${letra}/${texto}`;
+  private imprimir(texto: string, letra: 'interfaz' | 'codigo'): Sitio {
+    const clave = claveDe(texto, letra);
     const ya = this.sitios.get(clave);
     if (ya !== undefined) return ya;
-    const ancho = Math.ceil(anchoDeLetra(texto, ALTO));
-    if (this.x + ancho + 2 > LADO) {
-      this.x = 2;
-      this.y += ALTO + 6;
+    const { pincel, alto } = this;
+    const ancho = Math.ceil(anchoDeLetra(texto, alto));
+    if (this.x + ancho + HUECO > LADO) {
+      this.x = HUECO;
+      this.y += alto + HUECO * 2;
     }
-    if (this.y + ALTO > LADO) {
+    if (this.y + alto + HUECO > LADO || ancho + HUECO * 2 > LADO) {
       this.llena = true;
       return SIN_SITIO;
     }
-    const sitio = [this.x, this.y, ancho] as const;
-    this.x += ancho + 6;
+    const { token, peso } = LETRAS[letra];
+    const familia = getComputedStyle(document.documentElement).getPropertyValue(token) || 'sans-serif';
+    if (pincel !== null) pincel.font = `${String(peso)} ${String(alto * PARTE_DE_LETRA)}px ${familia}`;
+    const medido = Math.min(ancho, pincel?.measureText(texto).width ?? ancho);
+    const sitio: Sitio = [this.x, this.y, ancho, medido];
+    this.x += ancho + HUECO * 2;
     this.sitios.set(clave, sitio);
-    this.recientes.push(sitio);
-    const { pincel } = this;
-    if (pincel !== null) {
-      pincel.font = `${LETRAS[letra][0]} ${ALTO * 0.86}px ${LETRAS[letra][1]}`;
-      pincel.textAlign = 'center';
-      pincel.textBaseline = 'alphabetic';
-      pincel.fillStyle = '#fff';
-      pincel.fillText(texto, sitio[0] + ancho / 2, sitio[1] + ALTO * 0.79, ancho);
-    }
+    if (pincel === null) return sitio;
+    const [w, h] = [ancho + HUECO * 2, alto + HUECO * 2];
+    pincel.clearRect(0, 0, w, h);
+    pincel.textAlign = 'center';
+    pincel.textBaseline = 'alphabetic';
+    pincel.fillStyle = '#fff';
+    pincel.fillText(texto, HUECO + ancho / 2, HUECO + alto * (0.5 + LINEA_BASE), ancho);
+    const escrito = pincel.getImageData(0, 0, w, h);
+    const { gl } = this;
+    this.enSuSitio();
+    gl.texSubImage2D(
+      gl.TEXTURE_2D,
+      0,
+      sitio[0] - HUECO,
+      sitio[1] - HUECO,
+      gl.RGBA,
+      gl.UNSIGNED_BYTE,
+      escrito,
+    );
+    this.porReducir = true;
     return sitio;
   }
 
-  private subir(): void {
-    const { gl } = this;
-    // En su sitio, y no en el que esté puesto: ahí hay otra textura que se va a leer a continuación.
-    gl.activeTexture(gl.TEXTURE0 + SITIO_DEL_ATLAS);
-    gl.bindTexture(gl.TEXTURE_2D, this.textura);
-    const { pincel, recientes } = this;
-    // La lámina entera solo la primera vez: después, cada texto nuevo por su cuenta, que es mil veces menos.
-    if (this.enBlanco || pincel === null)
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, this.lamina);
-    else
-      for (const [x, y, ancho] of recientes)
-        gl.texSubImage2D(
-          gl.TEXTURE_2D,
-          0,
-          x,
-          y,
-          gl.RGBA,
-          gl.UNSIGNED_BYTE,
-          pincel.getImageData(x, y, Math.min(ancho, LADO - x), ALTO),
-        );
-    this.enBlanco = false;
-    this.recientes = [];
-    gl.generateMipmap(gl.TEXTURE_2D);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
-    // Un texto tumbado se encoge más de alto que de ancho: sin esto se emborrona por igual en los dos sentidos.
-    const alSesgo = gl.getExtension('EXT_texture_filter_anisotropic');
-    if (alSesgo !== null) gl.texParameterf(gl.TEXTURE_2D, alSesgo.TEXTURE_MAX_ANISOTROPY_EXT, 8);
+  private reducir(): boolean {
+    if (!this.porReducir) return false;
+    this.porReducir = false;
+    this.enSuSitio();
+    this.gl.generateMipmap(this.gl.TEXTURE_2D);
+    return true;
+  }
+
+  /** En su unidad, y no en la que esté puesta: ahí hay otra textura que se va a leer a continuación. */
+  private enSuSitio(): void {
+    this.gl.activeTexture(this.gl.TEXTURE0 + SITIO_DEL_ATLAS);
+    this.gl.bindTexture(this.gl.TEXTURE_2D, this.textura);
   }
 }

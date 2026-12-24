@@ -1,0 +1,25 @@
+{
+  "id": "memoria-global-de-gpu/persistencia",
+  "titulo": "Apartar un trozo de la L2 para una tabla",
+  "archivos": [
+    "ventana.cu"
+  ],
+  "pasos": [
+    {
+      "id": "medir",
+      "titulo": "Releer una tabla cuando entre medias se leen otros 64 MiB",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 ventana.cu -o ventana && ./ventana",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^20 MiB +\\d+ +\\d+"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 4096
+      }
+    }
+  ],
+  "determinista": false
+}

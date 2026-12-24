@@ -1,0 +1,163 @@
+import type { Secuencia } from '#dominio/explicaciones/secuencia.ts';
+
+const secuencia: Secuencia = {
+  id: 'sec-fallo-mayor',
+  titulo: 'Un fallo mayor, y quién usa el procesador mientras tanto',
+  unidadDeTiempo: null,
+  participantes: [
+    {
+      id: 'lector',
+      nombre: 'El proceso que falla',
+      queEs: 'Lee un byte de un archivo que tiene proyectado. Esa parte del archivo no está en la RAM.',
+      termino: 'proceso',
+    },
+    {
+      id: 'sistema',
+      nombre: 'El sistema operativo',
+      queEs: 'Su núcleo atiende el fallo, habla con el disco y reparte el procesador.',
+      termino: 'nucleo-del-sistema-operativo',
+    },
+    {
+      id: 'disco',
+      nombre: 'El disco',
+      queEs: 'Trabaja por su cuenta. Mientras busca los datos, el procesador puede hacer otra cosa.',
+    },
+    {
+      id: 'otro',
+      nombre: 'Otro proceso',
+      queEs: 'Uno cualquiera que estaba listo y esperando su turno.',
+      termino: 'proceso',
+    },
+  ],
+  intercambios: [
+    {
+      id: 'falla',
+      de: 'lector',
+      a: 'sistema',
+      sale: 1,
+      llega: 2,
+      texto: 'Fallo de página',
+      explicacion: 'La entrada está vacía. La instrucción se queda sin hacer, como en cualquier fallo.',
+    },
+    {
+      id: 'pide',
+      de: 'sistema',
+      a: 'disco',
+      sale: 4,
+      llega: 5,
+      texto: 'Lee esta parte del archivo',
+      explicacion: 'Le dice qué bloques quiere y en qué marco tiene que dejarlos.',
+    },
+    {
+      id: 'cede',
+      de: 'sistema',
+      a: 'otro',
+      sale: 6,
+      llega: 7,
+      texto: 'Cambio de contexto',
+      explicacion:
+        'El que ha fallado no puede seguir y no tiene sentido darle el turno. Se lo lleva el siguiente de la cola.',
+    },
+    {
+      id: 'avisa',
+      de: 'disco',
+      a: 'sistema',
+      sale: 14,
+      llega: 15,
+      texto: 'Interrupción',
+      explicacion: 'Los datos ya están en el marco. El aviso para a quien estuviera usando el procesador.',
+    },
+    {
+      id: 'vuelve-el-otro',
+      de: 'sistema',
+      a: 'otro',
+      sale: 17,
+      llega: 18,
+      texto: 'Sigue',
+      explicacion:
+        'Que el disco haya terminado no quiere decir que le toque al que esperaba. Solo ha vuelto a la cola.',
+    },
+    {
+      id: 'repite',
+      de: 'sistema',
+      a: 'lector',
+      sale: 21,
+      llega: 22,
+      texto: 'Repite la instrucción',
+      explicacion: 'La entrada ya lleva al marco, y el byte se lee como si hubiera estado siempre.',
+    },
+  ],
+  actividades: [
+    {
+      id: 'busca',
+      de: 'sistema',
+      desde: 2,
+      hasta: 6,
+      texto: 'Mira la región',
+      explicacion:
+        'Es de un archivo. Busca esa parte en la caché de páginas, no la encuentra y coge un marco libre para traerla.',
+      espera: false,
+    },
+    {
+      id: 'bloqueado',
+      de: 'lector',
+      desde: 1,
+      hasta: 15,
+      texto: 'Bloqueado',
+      explicacion: 'No gasta procesador. Desde dentro, el programa no tiene manera de notarlo.',
+      espera: true,
+    },
+    {
+      id: 'lee',
+      de: 'disco',
+      desde: 5,
+      hasta: 14,
+      texto: 'Trae los datos',
+      explicacion:
+        'Es la parte larga. En la máquina del libro, unos 20 microsegundos. En un disco de platos serían milisegundos.',
+      espera: false,
+    },
+    {
+      id: 'aprovecha',
+      de: 'otro',
+      desde: 7,
+      hasta: 15,
+      texto: 'Usa el procesador',
+      explicacion: 'Hace su trabajo durante la lectura. Por eso un fallo mayor no para la máquina.',
+      espera: false,
+    },
+    {
+      id: 'apunta',
+      de: 'sistema',
+      desde: 15,
+      hasta: 17,
+      texto: 'Pone la entrada',
+      explicacion: 'Escribe el número de marco en la tabla del que falló y lo pasa a la cola de listos.',
+      espera: false,
+    },
+    {
+      id: 'listo',
+      de: 'lector',
+      desde: 15,
+      hasta: 22,
+      texto: 'Listo, sin turno',
+      explicacion: 'Ya podría seguir. Le falta que le den el procesador.',
+      espera: true,
+    },
+    {
+      id: 'acaba-turno',
+      de: 'otro',
+      desde: 18,
+      hasta: 20,
+      texto: 'Acaba su turno',
+      explicacion: 'Cuando se le termina el tiempo o se bloquea él, le toca a otro.',
+      espera: false,
+    },
+  ],
+  citas: [
+    { recurso: '03-libro-2023-ostep-21-vm-beyondphys', lugar: '§21.3 a §21.5' },
+    { recurso: '03-especificacion-2025-man-man2_getrusage', lugar: 'ru_majflt' },
+  ],
+};
+
+export default secuencia;

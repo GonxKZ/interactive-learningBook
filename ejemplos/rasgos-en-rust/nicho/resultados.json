@@ -1,0 +1,29 @@
+{
+  "id": "rasgos-en-rust/nicho",
+  "huella": "433ac607a0a3519eee327c4cd3588403d8e762cbdf07041bb90d0963b122dcf0",
+  "huellas": {
+    "manifiesto": "1797845951ef23be88821d5305c1a73740e336deb7a7dbd6f8adefc51588d7fb",
+    "archivos": [
+      {
+        "nombre": "nicho.rs",
+        "huella": "ab75409b5e7451532f68d1de1eeb1511132640dece08ef500d107ee8ec0d9e9a"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:42:28.945Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "nicho",
+      "orden": "rustc --edition 2024 nicho.rs && ./nicho",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "&u8          8  8\nBox<u64>     8  8\nString      24 24\nbool         1  1\nchar         4  4\nNonZeroU32   4  4\nu32          4  8\nu64          8 16\nSome(false) es el byte 0\nSome(true) es el byte 1\nNone es el byte 2\n",
+      "errores": ""
+    }
+  ]
+}

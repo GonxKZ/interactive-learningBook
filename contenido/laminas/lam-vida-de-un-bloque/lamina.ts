@@ -383,11 +383,13 @@ const lamina: Lamina = {
         { pieza: 'biblioteca/free', texto: 'Se libera.' },
         {
           pieza: 'biblioteca/libres',
-          texto: 'No va al núcleo. Espera aquí, con lo que tenía escrito casi intacto.',
+          texto:
+            'No va al núcleo. Espera aquí. glibc usa los dieciséis primeros bytes para sus apuntes y no toca los demás.',
         },
         {
           pieza: 'biblioteca/malloc',
-          texto: 'La próxima petición de ese tamaño se lo lleva. Por eso aparecía la contraseña de antes.',
+          texto:
+            'La próxima petición de ese tamaño se lo lleva como esté. La contraseña de antes pasaba de dieciséis bytes, y por eso aparecía el final.',
         },
       ],
     },

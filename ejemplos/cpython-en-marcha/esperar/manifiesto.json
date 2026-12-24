@@ -1,0 +1,21 @@
+{
+  "id": "cpython-en-marcha/esperar",
+  "titulo": "Diez hilos que esperan",
+  "archivos": [
+    "diez.py"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Esperar a la vez",
+      "orden": "python3 diez.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "True"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

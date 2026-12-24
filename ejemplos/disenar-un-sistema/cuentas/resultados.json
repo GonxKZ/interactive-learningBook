@@ -1,0 +1,61 @@
+{
+  "id": "disenar-un-sistema/cuentas",
+  "huella": "0cd9d0fad59ebccaf30ca9719d16f37edd7b3d09f122ac4ca72dcebf225d92e4",
+  "huellas": {
+    "manifiesto": "8877b5297ae626e7fb8082f15ee0a920b2ecfe0d29b90cd6d2efe616badccafa",
+    "archivos": [
+      {
+        "nombre": "servicio.py",
+        "huella": "c58b23f88dbb38e3fe5519fcf0d773002483c0782b6fd1646999eb248d1cdfdd"
+      },
+      {
+        "nombre": "pagina.py",
+        "huella": "61058ae33372a2f98c7afc7af61839e7a390b65ca5efeb6355fcab3e4a7b11c6"
+      },
+      {
+        "nombre": "disponibilidad.py",
+        "huella": "59843a49f546f99e9c8987609185af63124fce5c1a756209f24b8042935dd2df"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T12:51:42.919Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "servicio",
+      "orden": "python3 servicio.py servicio",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "se suben por segundo           23.1 fotos\nse ven por segundo           11 574 fotos\nse ven en la hora punta      34 722 fotos/s\nentra por la red                0.4 Gb/s\nsale en la hora punta          27.8 Gb/s\nse guarda al año                4.6 PB\n",
+      "errores": ""
+    },
+    {
+      "id": "maquinas",
+      "orden": "python3 servicio.py maquinas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "discos, por lo que ocupan, el primer año        229.9\ndiscos, por las lecturas                        347.2\ny si 95 de cada 100 están en memoria             17.4\nenlaces de 10 Gb/s                                2.8\nGB para apuntar dónde está cada foto del año     11.7\n",
+      "errores": ""
+    },
+    {
+      "id": "pagina",
+      "orden": "python3 pagina.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "de un disco que gira                1300.0 ms\nde un SSD                             25.0 ms\nde la memoria                          2.5 ms\npor la línea de casa, a 100 Mb/s     800.0 ms\n\n2^10 frente a un KB,  2.4 % más\n2^20 frente a un MB,  4.9 % más\n2^30 frente a un GB,  7.4 % más\n2^40 frente a un TB, 10.0 % más\n2^50 frente a un PB, 12.6 % más\n",
+      "errores": ""
+    },
+    {
+      "id": "disponibilidad",
+      "orden": "python3 disponibilidad.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "una pieza                            99.9000 %    525.6 min al año\ndos, y hacen falta las dos           99.8001 %   1050.7 min al año\ndos, y basta con una                 99.9999 %      0.5 min al año\ndiez, y hacen falta las diez         99.0045 %   5232.4 min al año\n\ndos, y   1% de las veces a la vez    99.9989 %      5.8 min al año\ndos, y  10% de las veces a la vez    99.9899 %     53.0 min al año\ndos, y  50% de las veces a la vez    99.9500 %    262.9 min al año\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "id": "cpython-en-marcha/ej-contador",
+  "huella": "5ddd39d54e916b125a2da549b089f33e9760bba7fd920b11d6fb47f864b76622",
+  "huellas": {
+    "manifiesto": "6d44dc4b56274367e208f4b0b49987e2250ffaaa769627c281ae4da4d2c9f20d",
+    "archivos": [
+      {
+        "nombre": "contador.py",
+        "huella": "d9bef45d8bb7874d648ebb8da5e23aaee0e0cc0d01b73cd857d0a4d47e816c95"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:18:58.206Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "python3 contador.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "faltan 0\n",
+      "errores": ""
+    }
+  ]
+}

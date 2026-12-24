@@ -1,0 +1,22 @@
+{
+  "id": "leyes-del-rendimiento/huecos",
+  "titulo": "Cadenas que llenan las unidades de cálculo",
+  "archivos": ["huecos.cpp", "tandas.hpp"],
+  "pasos": [
+    {
+      "id": "uno",
+      "titulo": "Un hilo, con más y menos cadenas",
+      "orden": "g++ -std=c++23 -O3 -march=native -Wall -Wextra -pthread huecos.cpp -o huecos && ./huecos",
+      "espera": { "clase": "exito", "salida": { "contiene": "por ciclo" } },
+      "limites": { "segundos": 300, "memoriaMiB": 1024 }
+    },
+    {
+      "id": "dos",
+      "titulo": "Dos hilos en el mismo núcleo",
+      "orden": "./huecos dos",
+      "espera": { "clase": "exito", "salida": { "contiene": "veces lo de uno" } },
+      "limites": { "segundos": 300, "memoriaMiB": 1024 }
+    }
+  ],
+  "determinista": false
+}

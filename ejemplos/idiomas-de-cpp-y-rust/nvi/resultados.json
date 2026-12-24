@@ -1,0 +1,62 @@
+{
+  "id": "idiomas-de-cpp-y-rust/nvi",
+  "huella": "47836abc027760b83eba875ada18e645e7a439771f712d7625b6616f0c599aa0",
+  "huellas": {
+    "manifiesto": "41c0a10b99f9f1f373d274aebdf67d4bcc5948a0a6e18f50eb45170737b74363",
+    "archivos": [
+      {
+        "nombre": "fuerzas.hpp",
+        "huella": "7be7404f86f1c72aceaefae9865951491a0bdd67c3daca7f4fb31387b9f87834"
+      },
+      {
+        "nombre": "llama.cpp",
+        "huella": "133b4e24bfa6190ea329bb32b05227bc355827e3fd7eccfe5dd9e46a3258d281"
+      },
+      {
+        "nombre": "iguales.sh",
+        "huella": "c1bdd9eb8cea9f828cf9b22673ec7401ef938548acf6dbe6a8caaea6f1016c63"
+      },
+      {
+        "nombre": "masa.cpp",
+        "huella": "667ef7a78d77485c87df75e43a30fc6281100a5457de3631928964492295551f"
+      },
+      {
+        "nombre": "protegido.cpp",
+        "huella": "b1c9b11cb7e34894f036d6d1aafea851d2d2e37b28a09c0249b1b75ee17ee3b2"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T09:08:50.148Z",
+  "herramientas": {
+    "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "iguales",
+      "orden": "bash iguales.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "con_publica\n    mov    rax,QWORD PTR [rdi]\n    jmp    QWORD PTR [rax+0x10]\ncon_nvi: las mismas dos instrucciones\n",
+      "errores": ""
+    },
+    {
+      "id": "masa",
+      "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror masa.cpp -o masa && ./masa",
+      "codigoDeSalida": null,
+      "senal": "SIGABRT",
+      "salida": "",
+      "errores": "masa: fuerzas.hpp:21: Vector2 Fuerza::en(Vector2, float) const: Assertion `masa > 0' failed.\n"
+    },
+    {
+      "id": "protegido",
+      "orden": "g++ -std=c++23 -c protegido.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "protegido.cpp: In function ‘void suelta(Observador*)’:\nprotegido.cpp:15:37: error: ‘constexpr Observador::~Observador()’ is protected within this context\n   15 | void suelta(Observador* o) { delete o; }\n      |                                     ^\nprotegido.cpp:9:5: note: declared protected here\n    9 |     ~Observador() = default;\n      |     ^\n"
+    }
+  ]
+}

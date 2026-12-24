@@ -9,9 +9,9 @@ import type { IdPieza } from '../compartido/identificadores.ts';
 import { cuerposDe } from '../grabado/cuerpos.ts';
 import { area, dentroDe, envolvente, estaDentro, recortar } from '../grabado/geometria.ts';
 import type { Camara, Punto } from '../grabado/geometria.ts';
-import { alReves, cuaternion, girar, por, resta, suma } from '../montaje/algebra.ts';
+import { alReves, cuaternion, girar, mezcla, por, resta, suma } from '../montaje/algebra.ts';
 import type { Cuaternion } from '../montaje/algebra.ts';
-import { proyectar } from '../montaje/camara.ts';
+import { anchoDeLetra, proyectar } from '../montaje/camara.ts';
 import { apartado, turnosDe } from '../montaje/despiece.ts';
 import type { Solido, V3 } from '../montaje/montaje.ts';
 
@@ -32,6 +32,8 @@ export interface Bulto {
 export interface Ancla {
   readonly quien: string;
   readonly en: Punto;
+  /** El mismo punto, en el montaje. */
+  readonly lugar?: V3;
   /** Cuánto peor es que las demás: con 1, se prefiere una línea tres renglones más larga. */
   readonly peor?: number;
 }
@@ -78,6 +80,12 @@ const quienEs = ({ pieza = '', ejemplar }: Solido): string =>
 const esquinas = (a: V3, b: V3): readonly V3[] =>
   [a[0], b[0]].flatMap((x) => [a[1], b[1]].flatMap((y) => [a[2], b[2]].map((z): V3 => [x, y, z])));
 
+const TRAMOS = 10;
+
+/** Un punto de un hilo, de 0 a 1, desde donde empieza: la curva que le da el motor. */
+const enElHilo = ({ en, hasta, arco = 0 }: Extract<Solido, { forma: 'hilo' }>, t: number): V3 =>
+  suma(por(resta(hasta, en), t), [0, 4 * arco * t * (1 - t), 0]);
+
 /** Lo que ocupa un sólido alrededor de su sitio, antes de girarlo y sin contar las copias. */
 function huecoDe(solido: Solido): readonly V3[] {
   if ('mide' in solido) {
@@ -85,12 +93,7 @@ function huecoDe(solido: Solido): readonly V3[] {
     return esquinas([-x / 2, 0, -z / 2], [x / 2, y, z / 2]);
   }
   if (solido.forma === 'hilo') {
-    const [x, y, z] = resta(solido.hasta, solido.en);
-    const alza = solido.arco ?? 0;
-    return esquinas(
-      [Math.min(0, x), Math.min(0, y), Math.min(0, z)],
-      [Math.max(0, x), Math.max(0, y) + alza, Math.max(0, z)],
-    );
+    return Array.from({ length: TRAMOS + 1 }, (_, k) => enElHilo(solido, k / TRAMOS));
   }
   if (solido.forma === 'nube') return [];
   const { hoja, grosor = 0 } = solido;
@@ -102,6 +105,19 @@ function huecoDe(solido: Solido): readonly V3[] {
     [x, 0, z],
     [x, grosor, z],
   ]);
+}
+
+/** Lo que ocupan juntas todas las copias de un sólido: las filas y las columnas llegan hasta las cuatro esquinas. */
+function conCopias(suyo: readonly V3[], solido: Solido): readonly V3[] {
+  const { copias } = solido;
+  if (copias === undefined) return suyo;
+  const hastaLaUltima = (k: 0 | 1 | 2): readonly number[] => [
+    ...new Set([0, (copias.cuantas[k] - 1) * copias.paso[k]]),
+  ];
+  const todos = hastaLaUltima(0).flatMap((x) =>
+    hastaLaUltima(1).flatMap((y) => hastaLaUltima(2).flatMap((z) => suyo.map((p) => suma(p, [x, y, z])))),
+  );
+  return 'mide' in solido ? esquinas(extremo(todos, Math.min), extremo(todos, Math.max)) : todos;
 }
 
 /** Un sólido en su sitio, con lo que se haya apartado. */
@@ -123,12 +139,10 @@ function ponerlos(solidos: readonly Solido[], despiece: number): readonly Puesto
   return solidos.flatMap((solido) => {
     const suyo = huecoDe(solido);
     if (suyo.length === 0) return [];
-    const { copias, aparte, giro } = solido;
-    const ultima = [0, 1, 2].map((k) => ((copias?.cuantas[k] ?? 1) - 1) * (copias?.paso[k] ?? 0));
-    const [x = 0, y = 0, z = 0] = ultima;
+    const { aparte, giro } = solido;
     const cuanto =
       aparte === undefined ? 0 : apartado(despiece, turnos.indexOf(solido.turno ?? 0), turnos.length);
-    const hueco = copias === undefined ? suyo : [...suyo, ...suyo.map((p) => suma(p, [x, y, z]))];
+    const hueco = conCopias(suyo, solido);
     return [
       {
         solido,
@@ -143,6 +157,16 @@ function ponerlos(solidos: readonly Solido[], despiece: number): readonly Puesto
 }
 
 const enElMontaje = ({ en, giro }: Puesto, p: V3): V3 => suma(en, giro === null ? p : girar(p, giro));
+
+/** Las esquinas de lo que ocupa cada sólido, donde haya quedado al apartarse. Una nube de puntos no tiene. */
+export const esquinasDe = (
+  solidos: readonly Solido[],
+  despiece: number,
+): readonly { readonly solido: Solido; readonly puntos: readonly V3[] }[] =>
+  ponerlos(solidos, despiece).map((puesto) => ({
+    solido: puesto.solido,
+    puntos: puesto.hueco.map((p) => enElMontaje(puesto, p)),
+  }));
 
 /** Dónde cae un punto del montaje en la lámina, y a cuánto está del ojo. */
 export type Proyector = (p: V3) => { readonly x: number; readonly y: number; readonly fondo: number };
@@ -167,19 +191,24 @@ const cajaDe = (puntos: readonly Punto[]): Rectangulo => {
   return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
 };
 
-function bultoDe(puesto: Puesto, { ojo, proyector }: Mirada): Bulto | null {
-  const { solido, hueco } = puesto;
-  if (solido.pieza === undefined) return null;
-  const enSuSitio = hueco.map((p) => enElMontaje(puesto, p));
-  const vistos = enSuSitio.map(proyector);
-  // Lo que llega hasta detrás del ojo ocupa la lámina entera: es el suelo de todo lo demás.
+/** Lo que ocupa en la lámina, o `null` si llega hasta detrás del ojo: entonces es el suelo de todo lo demás. */
+function contornoDe(puesto: Puesto, { proyector }: Mirada): Suelto | null {
+  const vistos = puesto.hueco.map((p) => proyector(enElMontaje(puesto, p)));
   if (vistos.some(({ fondo }) => fondo <= 0)) return null;
   const contorno = envolvente(vistos.map(({ x, y }): Punto => [x, y]));
+  return { contorno, caja: cajaDe(contorno) };
+}
+
+function bultoDe(puesto: Puesto, mirada: Mirada): Bulto | null {
+  const { solido, hueco } = puesto;
+  const suyo = solido.pieza === undefined ? null : contornoDe(puesto, mirada);
+  if (solido.pieza === undefined || suyo === null) return null;
+  const enSuSitio = hueco.map((p) => enElMontaje(puesto, p));
+  const { ojo } = mirada;
   return {
     quien: quienEs(solido),
     pieza: solido.pieza,
-    contorno,
-    caja: cajaDe(contorno),
+    ...suyo,
     sitio: [resta(extremo(enSuSitio, Math.min), ojo), resta(extremo(enSuSitio, Math.max), ojo)],
   };
 }
@@ -187,6 +216,49 @@ function bultoDe(puesto: Puesto, { ojo, proyector }: Mirada): Bulto | null {
 /** Lo que ocupan en la lámina las piezas con nombre. */
 export const bultosDe = (solidos: readonly Solido[], despiece: number, mirada: Mirada): readonly Bulto[] =>
   ponerlos(solidos, despiece).flatMap((puesto) => bultoDe(puesto, mirada) ?? []);
+
+/** Lo que se dibuja sin ser de ninguna pieza: una peana, una placa. No se nombra, pero un nombre encima no se leería. */
+export interface Suelto {
+  readonly contorno: readonly Punto[];
+  readonly caja: Rectangulo;
+}
+
+export const sueltosDe = (solidos: readonly Solido[], despiece: number, mirada: Mirada): readonly Suelto[] =>
+  ponerlos(solidos, despiece).flatMap((puesto) =>
+    puesto.solido.pieza === undefined ? (contornoDe(puesto, mirada) ?? []) : [],
+  );
+
+/** Lo que se sale un dibujo del papel que tiene, por el lado que más. Con 0, cabe entero. */
+export function loQueSeSale(
+  solidos: readonly Solido[],
+  despiece: number,
+  { proyector }: Mirada,
+  { ancho, alto }: Pick<Pagina, 'ancho' | 'alto'>,
+): number {
+  let mas = 0;
+  for (const puesto of ponerlos(solidos, despiece))
+    for (const p of puesto.hueco) {
+      const { x, y, fondo } = proyector(enElMontaje(puesto, p));
+      if (fondo <= 0) return Infinity;
+      mas = Math.max(mas, -x, -y, x - ancho, y - alto);
+    }
+  return mas;
+}
+
+/** La pieza que se ve en un punto o, si ahí solo hay papel, la más cercana. Entre dos igual de cerca, la más pequeña. */
+export function masCerca<Una extends { readonly caja: Rectangulo }>(
+  cajas: readonly Una[],
+  [x, y]: Punto,
+): Una | null {
+  const lejos = ({ caja: [x0, y0, x1, y1] }: Una): number =>
+    Math.hypot(Math.max(x0 - x, 0, x - x1), Math.max(y0 - y, 0, y - y1));
+  const mide = ({ caja: [x0, y0, x1, y1] }: Una): number => (x1 - x0) * (y1 - y0);
+  return cajas.reduce<Una | null>((mejor, una) => {
+    if (mejor === null) return una;
+    const cuanto = lejos(una) - lejos(mejor);
+    return cuanto < 0 || (cuanto === 0 && mide(una) < mide(mejor)) ? una : mejor;
+  }, null);
+}
 
 /** Si entre el ojo y un punto se cruza un sólido. */
 function tapado(ojo: V3, p: V3, puesto: Puesto): boolean {
@@ -226,8 +298,34 @@ const REJILLA: readonly (readonly [number, number])[] = [
   [0.88, 0.12],
 ];
 
+/** Cuando de esos no se ve ninguno: la cara de arriba entera, mirada más de cerca, y las de los lados. */
+const APURANDO = [0.5, 0.35, 0.65, 0.2, 0.8, 0.05, 0.95] as const;
+
+/** Los puntos de las caras de los lados que miran hacia el ojo. Solo de una caja suelta: lo demás no tiene lados. */
+function puntosDeLado(puesto: Puesto, ojo: V3): readonly V3[] {
+  const { solido, desde, hasta, giro, en } = puesto;
+  if (solido.forma !== 'caja' || solido.copias !== undefined) return [];
+  const local = giro === null ? resta(ojo, en) : girar(resta(ojo, en), alReves(giro));
+  return ([0, 2] as const).flatMap((k) => {
+    const borde = local[k] > hasta[k] ? hasta[k] : local[k] < desde[k] ? desde[k] : null;
+    if (borde === null) return [];
+    const otro = k === 0 ? 2 : 0;
+    return APURANDO.flatMap((f) =>
+      [0.5, 0.15, 0.85].map((alto): V3 => {
+        const p: [number, number, number] = [0, 0, 0];
+        p[k] = borde;
+        p[otro] = mezcla(desde[otro], hasta[otro], f);
+        p[1] = mezcla(desde[1], hasta[1], alto);
+        return p;
+      }),
+    );
+  });
+}
+
 /** Un punto de la cara de arriba, repartido de 0 a 1. Si hay copias, el centro de la que caiga más cerca. */
-function puntoDeArriba({ solido: { copias }, desde, hasta }: Puesto, fx: number, fz: number): V3 {
+function puntoDeArriba({ solido, desde, hasta }: Puesto, fx: number, fz: number): V3 {
+  if (solido.forma === 'hilo') return suma(enElHilo(solido, fx), [0, solido.radio, 0]);
+  const { copias } = solido;
   const enEje = (k: 0 | 2, f: number): number => {
     const [minimo, maximo] = [desde[k], hasta[k]];
     const cuantas = copias?.cuantas[k] ?? 1;
@@ -245,6 +343,16 @@ function cabeEn(solido: Solido, [x, , z]: V3): boolean {
   const { contorno, huecos = [] } = solido.hoja;
   return estaDentro(contorno, [x, z]) && !huecos.some((hueco) => estaDentro(hueco, [x, z]));
 }
+
+/** Lo que cuesta poner un ancla encima de una letra impresa: se prefiere otro sitio si lo hay. */
+const SOBRE_LETRA = 0.6;
+
+const tapaLetra = ({ impresos = [] }: Solido, [x, , z]: V3): boolean =>
+  impresos.some(
+    ({ texto, en, cuerpo }) =>
+      Math.abs(x - en[0]) < anchoDeLetra(texto, cuerpo) / 2 + cuerpo * 0.3 &&
+      Math.abs(z - en[1]) < cuerpo * 0.8,
+  );
 
 /** Los puntos de una pieza que se ven y a los que puede llegar una línea, por la cara de arriba. */
 export function anclasDe(
@@ -266,16 +374,28 @@ export function anclasDe(
   const elegidos = suyos.filter(({ mide }) => mide >= mayor * 0.25);
   const salto = Math.max(1, elegidos.length / CUANTOS);
   const repartidos = elegidos.filter((_, i) => Math.floor(i / salto) !== Math.floor((i - 1) / salto));
-  return repartidos.flatMap(({ puesto, mide }) =>
-    REJILLA.flatMap(([fx, fz], i): Ancla[] => {
-      const local = puntoDeArriba(puesto, fx, fz);
-      if (!cabeEn(puesto.solido, local)) return [];
-      const p = enElMontaje(puesto, local);
-      if (puestos.some((otro) => otro !== puesto && tapado(ojo, p, otro))) return [];
-      const { x, y } = proyector(p);
-      return [{ quien: quienEs(puesto.solido), en: [x, y], peor: i / 20 + (1 - mide / mayor) / 2 }];
-    }),
+  // Un hilo es tan fino que no esconde nada, y a través del vidrio se ve lo que hay detrás.
+  const tapan = puestos.filter(({ solido }) => solido.forma !== 'hilo' && solido.material !== 'vidrio');
+  const anclaEn = (puesto: Puesto, local: V3, peor: number): readonly Ancla[] => {
+    if (!cabeEn(puesto.solido, local)) return [];
+    const p = enElMontaje(puesto, local);
+    if (tapan.some((otro) => otro !== puesto && tapado(ojo, p, otro))) return [];
+    const { x, y } = proyector(p);
+    const enLetra = tapaLetra(puesto.solido, local) ? SOBRE_LETRA : 0;
+    return [{ quien: quienEs(puesto.solido), en: [x, y], lugar: p, peor: peor + enLetra }];
+  };
+  const aLaPrimera = repartidos.flatMap(({ puesto, mide }) =>
+    REJILLA.flatMap(([fx, fz], i) =>
+      anclaEn(puesto, puntoDeArriba(puesto, fx, fz), i / 20 + (1 - mide / mayor) / 2),
+    ),
   );
+  if (aLaPrimera.length > 0) return aLaPrimera;
+  return repartidos.flatMap(({ puesto }) => {
+    const deArriba = APURANDO.flatMap((fx) => APURANDO.map((fz) => puntoDeArriba(puesto, fx, fz)));
+    return [...deArriba, ...puntosDeLado(puesto, ojo)].flatMap((local, i) =>
+      anclaEn(puesto, local, 0.5 + i / 100),
+    );
+  });
 }
 
 /** Hacia dónde puede salir una línea, y a cuántas letras de distancia. */
@@ -289,6 +409,12 @@ const ROZAR = 4;
 const QUEDARSE = 3;
 /** Sitios que se miran, del mejor al peor, antes de conformarse con uno que tape algo. */
 const TANTEOS = 1000;
+
+/** Todo lo que hay dibujado en la lámina. Una línea puede cruzar lo que no tiene nombre, y un nombre no lo tapa. */
+interface Dibujado {
+  readonly bultos: readonly Bulto[];
+  readonly sueltos: readonly Suelto[];
+}
 
 interface Propuesta extends Omit<Llamada, 'pisa' | 'tapa'> {
   readonly ancla: Ancla;
@@ -421,14 +547,15 @@ function roza({ desde, hasta }: Propuesta, terreno: Terreno, aire: number): bool
   });
 }
 
+const cubre = (caja: Rectangulo, otro: Suelto): boolean =>
+  sePisan(caja, otro.caja) && Math.abs(area(recortar(enPuntos(caja), otro.contorno))) > 0.5;
+
 /** Las que tapa el nombre. La suya cuenta por tres: es la que hay que ver. */
-function tapadas({ caja, ancla }: Propuesta, bultos: readonly Bulto[]): number {
+function tapadas({ caja, ancla }: Propuesta, { bultos, sueltos }: Dibujado): number {
   const tapa = new Set<string>();
-  for (const bulto of bultos) {
-    if (tapa.has(bulto.quien) || !sePisan(caja, bulto.caja)) continue;
-    if (Math.abs(area(recortar(enPuntos(caja), bulto.contorno))) > 0.5) tapa.add(bulto.quien);
-  }
-  return tapa.size + (tapa.has(ancla.quien) ? 2 : 0);
+  for (const bulto of bultos) if (!tapa.has(bulto.quien) && cubre(caja, bulto)) tapa.add(bulto.quien);
+  const encima = sueltos.filter((suelto) => cubre(caja, suelto)).length;
+  return tapa.size + encima + (tapa.has(ancla.quien) ? 2 : 0);
 }
 
 /** Lo que hay de un punto al contorno de una pieza, si está fuera. */
@@ -478,10 +605,11 @@ const cerrar = (una: Propuesta, pisa: number, tapa: number): Llamada => {
 /** El mejor sitio para un nombre: uno que no pise ni tape nada o, si no lo hay, el que menos. */
 function colocarUna(
   pedido: Pedido,
-  bultos: readonly Bulto[],
+  dibujado: Dibujado,
   pagina: Pagina,
   puestas: readonly Llamada[],
 ): Llamada | null {
+  const { bultos } = dibujado;
   const aire = pedido.alto * 0.35;
   const vale = (una: Propuesta): boolean =>
     cabe(una, pagina) && puestas.every((otra) => convive(una, otra, aire));
@@ -490,7 +618,7 @@ function colocarUna(
     for (const ancla of anclas) {
       const misma = proponer(pedido, ancla, antes);
       const libre = vale(misma) && pisadas(misma.desde, misma.hasta, terrenoDe(ancla, bultos)) === 0;
-      if (libre && tapadas(misma, bultos) === 0) return cerrar(misma, 0, 0);
+      if (libre && tapadas(misma, dibujado) === 0) return cerrar(misma, 0, 0);
     }
   }
   const propuestas = (anclas.length > 1 ? despejadas(pedido, bultos, puestas) : anclas)
@@ -517,7 +645,7 @@ function colocarUna(
     // Pisar es peor que tapar, y cualquiera de las dos, peor que quedar feo.
     const pisa = pisadas(una.desde, una.hasta, bajo(una.ancla));
     if (mejor !== null && pisa * 1e4 + una.fea >= mejor.nota) continue;
-    const tapa = tapadas(una, bultos);
+    const tapa = tapadas(una, dibujado);
     const roce = pisa === 0 && roza(una, bajo(una.ancla), pedido.alto * 0.25) ? ROZAR : 0;
     if (pisa + tapa + roce === 0) return cerrar(una, 0, 0);
     const nota = pisa * 1e4 + tapa * 1e2 + roce + una.fea;
@@ -537,6 +665,7 @@ export function colocar(
   pedidos: readonly Pedido[],
   bultos: readonly Bulto[],
   pagina: Pagina,
+  sueltos: readonly Suelto[] = [],
 ): readonly Llamada[] {
   let orden = [...pedidos];
   let mejor: readonly Llamada[] = [];
@@ -546,7 +675,7 @@ export function colocar(
     const sinSitio: Pedido[] = [];
     let nota = 0;
     for (const pedido of orden) {
-      const llamada = colocarUna(pedido, bultos, pagina, puestas);
+      const llamada = colocarUna(pedido, { bultos, sueltos }, pagina, puestas);
       if (llamada !== null) puestas.push(llamada);
       if (llamada === null || llamada.pisa + llamada.tapa > 0) sinSitio.push(pedido);
       nota += llamada === null ? 1e6 : llamada.pisa * 1e3 + llamada.tapa;

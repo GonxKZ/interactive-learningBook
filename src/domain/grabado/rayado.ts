@@ -68,7 +68,7 @@ export interface Lineas {
   readonly separacion: number;
 }
 
-/** Qué líneas tocan cuando una unidad de la cara ocupa `puntos` puntos de la estampa. */
+/** Qué líneas tocan cuando una unidad de la cara ocupa `puntos` puntos de la estampa, que tienen que ser más de cero. */
 export function lineasPara(puntos: number): Lineas {
   const nivel = Math.floor(Math.log2(puntos / PASO_MINIMO));
   const paso = 2 ** -nivel;

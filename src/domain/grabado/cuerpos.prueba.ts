@@ -126,10 +126,17 @@ describe('lo redondo', () => {
     lleno: 0.6,
   };
 
-  it('guarda su base, su eje, su radio y lo lleno que está', () => {
-    const { cilindro, caras, vertices } = uno(vaso);
-    expect(cilindro).toEqual({ base: [1, 2, 3], eje: [0, 1, 0], radio: 2, alto: 10, lleno: 0.6 });
-    expect(caras).toHaveLength(1);
+  it('guarda su base, lo que mide y lo lleno que está, y tiene dos tapas', () => {
+    const { redondo, caras, vertices } = uno(vaso);
+    expect(redondo).toEqual({
+      base: [1, 2, 3],
+      giro: undefined,
+      semi: [2, 2],
+      alto: 10,
+      lleno: 0.6,
+      esfera: false,
+    });
+    expect(caras.map(({ normal }) => normal[1])).toEqual([1, -1]);
     expect(caras[0]?.normal).toEqual([0, 1, 0]);
     expect(caras[0]?.origen).toEqual([-1, 12, 5]);
     expect([caras[0]?.mideU, caras[0]?.mideV]).toEqual([4, 4]);
@@ -140,21 +147,74 @@ describe('lo redondo', () => {
 
   it('si cada copia lleva su dato, el dato es lo lleno que está', () => {
     const copias = { cuantas: [2, 1, 1], paso: [6, 1, 1], luces: Uint8Array.of(255, 0) } as const;
-    expect(cuerposDe({ ...vaso, copias }).map(({ cilindro }) => cilindro?.lleno)).toEqual([1, 0]);
+    expect(cuerposDe({ ...vaso, copias }).map(({ redondo }) => redondo?.lleno)).toEqual([1, 0]);
+  });
+
+  it('un vaso vacío está abierto: es su fondo y una pared en trozos, sin nada en medio', () => {
     const { lleno: _, ...vacio } = vaso;
-    expect(uno(vacio).cilindro?.lleno).toBe(0);
+    const [fondo, ...pared] = cuerposDe({ ...vacio, giro: [0, 0, 40] });
+    expect(fondo?.redondo).toMatchObject({ semi: [1.8, 1.8], alto: 0.2, lleno: 0 });
+    expect(pared).toHaveLength(24);
+    // La base de cada uno es un polígono de 24 lados: sen(15°) · 12 por el cuadrado de su radio.
+    const base = (radio: number): number => 12 * Math.sin(Math.PI / 12) * radio ** 2;
+    const suyo = pared.reduce((v, { caras, convexos }) => {
+      comprobarCaras(caras);
+      // Los dos costados por los que se tocan no se graban, pero cierran el trozo.
+      const cerrado = convexos.flatMap(({ caras: todas, planos }) =>
+        todas.map((esquinas, i) => poligono(esquinas, planos[i]?.normal ?? [0, 0, 0])),
+      );
+      return v + volumen(cerrado);
+    }, 0);
+    expect(suyo).toBeCloseTo((base(2) - base(1.8)) * 10, 6);
+  });
+
+  it('entre dos trozos de la pared no hay ninguna arista', () => {
+    const { lleno: _, ...vacio } = vaso;
+    const [, ...pared] = cuerposDe(vacio);
+    const lados = pared.flatMap(({ caras }) => caras.flatMap(({ bordes = [] }) => bordes));
+    // La vuelta de abajo por fuera, y las dos de arriba. Ninguna sube de una a otra.
+    expect(lados).toHaveLength(24 * 3);
+    for (const [[, a], [, b]] of lados) expect(a).toBeCloseTo(b, 9);
+    expect(pared.every(({ tramo }) => tramo === true)).toBe(true);
   });
 
   it('un cilindro tumbado tiene el eje tumbado', () => {
-    const { cilindro } = uno({
+    const { redondo, caras } = uno({
       ...comun,
       forma: 'cilindro',
       en: [0, 0, 0],
       mide: [2, 6, 2],
       giro: [0, 0, 90],
     });
-    expect(cilindro?.eje).toEqual([-1, 0, 0].map((n) => casi(n, 12)));
-    expect(cilindro?.lleno).toBe(0);
+    expect(caras[0]?.normal).toEqual([-1, 0, 0].map((n) => casi(n, 12)));
+    expect(caras[1]?.normal).toEqual([1, 0, 0].map((n) => casi(n, 12)));
+    expect(redondo?.lleno).toBe(0);
+  });
+
+  it('si no mide lo mismo a lo ancho que a lo hondo, es ovalado', () => {
+    const { redondo, vertices } = uno({ ...comun, forma: 'cilindro', en: [0, 0, 0], mide: [2, 6, 8] });
+    expect(redondo?.semi).toEqual([1, 4]);
+    for (const p of vertices) expect(Math.hypot(p[0], p[2] / 4)).toBeCloseTo(1, 9);
+  });
+
+  it('una esfera se apoya en su sitio y no tiene caras: es toda costado', () => {
+    const { redondo, caras, vertices, convexos } = uno({
+      ...comun,
+      forma: 'esfera',
+      en: [1, 2, 3],
+      mide: [4, 6, 4],
+    });
+    expect(caras).toEqual([]);
+    expect(redondo).toMatchObject({ esfera: true, semi: [2, 2], alto: 6 });
+    for (const [x, y, z] of vertices)
+      expect(Math.hypot((x - 1) / 2, (y - 5) / 3, (z - 3) / 2)).toBeCloseTo(1, 9);
+    // Y su cuerpo está dentro de ella, sin comerse más que un poco.
+    expect(convexos).toHaveLength(1);
+    for (const { normal, lejos } of convexos[0]?.planos ?? []) {
+      const hastaElCentro = lejos - punto(normal, [1, 5, 3]);
+      expect(hastaElCentro).toBeGreaterThan(1.9);
+      expect(hastaElCentro).toBeLessThanOrEqual(3);
+    }
   });
 });
 
@@ -179,6 +239,35 @@ describe('un hilo', () => {
   });
 });
 
+describe('un hilo con arco', () => {
+  const hilo = { ...comun, forma: 'hilo', en: [-6, 1, 0], hasta: [6, 3, 0], radio: 0.1 } as const;
+
+  it('va en tramos seguidos por la curva que le da el motor', () => {
+    const tramos = cuerposDe({ ...hilo, arco: 4 });
+    expect(tramos).toHaveLength(16);
+    const ejes = tramos.map(({ vertices }) => {
+      const medio = (cuales: readonly V3[]): V3 =>
+        cuales.reduce<V3>((t, p) => mas(t, p, 1 / cuales.length), [0, 0, 0]);
+      return [
+        medio(vertices.filter((_, i) => i % 2 === 0)),
+        medio(vertices.filter((_, i) => i % 2 === 1)),
+      ] as const;
+    });
+    ejes.forEach(([de, a], k) => {
+      for (const [p, t] of [
+        [de, k / 16],
+        [a, (k + 1) / 16],
+      ] as const)
+        expect(p).toEqual([-6 + 12 * t, 1 + 2 * t + 16 * t * (1 - t), 0].map((n) => casi(n, 9)));
+    });
+  });
+
+  it('sin él, va derecho en uno solo', () => {
+    expect(cuerposDe(hilo)).toHaveLength(1);
+    expect(cuerposDe({ ...hilo, arco: 0 })).toHaveLength(1);
+  });
+});
+
 describe('una hoja', () => {
   const contorno = [
     [0, 0],
@@ -189,7 +278,7 @@ describe('una hoja', () => {
 
   it('lisa, son sus dos caras enteras y su canto, y encierra su grosor', () => {
     const cuerpo = uno({ ...comun, forma: 'hoja', en: [0, 0, 0], grosor: 0.5, hoja: { contorno } });
-    expect(cuerpo.hueca).toBe(true);
+    expect(cuerpo.recorte).toBe(true);
     expect(cuerpo.caras).toHaveLength(6);
     expect(cuerpo.caras.slice(0, 2).map(({ normal }) => normal)).toEqual([
       [0, 1, 0],
@@ -217,6 +306,101 @@ describe('una hoja', () => {
     expect(arriba.reduce((t, cara) => t + largo(vectorDe(cara)), 0)).toBeCloseTo(11, 6);
     expect(volumen(caras)).toBeCloseTo(5.5, 6);
   });
+});
+
+describe('un recorte doblado', () => {
+  const doblado: Solido = {
+    ...comun,
+    forma: 'hoja',
+    en: [0, 0, 0],
+    grosor: 0.1,
+    hoja: {
+      contorno: [
+        [-4, 0],
+        [4, 0],
+        [4, 6],
+        [-4, 6],
+      ],
+      pliegues: [{ de: [-4, 3], a: [4, 3], grados: 90 }],
+      impresos: [
+        { texto: 'A', en: [0, 1], cuerpo: 1 },
+        { texto: 'B', en: [0, 5], cuerpo: 1 },
+      ],
+    },
+  };
+
+  /** El haz puede venir en varios trozos, todos en el mismo plano. */
+  const hazDe = ({ caras }: Cuerpo): { readonly normal: V3; readonly mide: number } => {
+    const [{ normal } = { normal: undefined }] = caras;
+    if (normal === undefined) throw new Error('Una pared sin haz');
+    const suyas = caras.filter((cara) => punto(cara.normal, normal) > 1 - 1e-9);
+    return { normal, mide: suyas.reduce((total, cara) => total + largo(vectorDe(cara)), 0) };
+  };
+
+  it('es un cuerpo por cada pared y por cada franja del doblez, y juntos hacen el papel entero', () => {
+    const cuerpos = cuerposDe(doblado).map(hazDe);
+    // El doblez va por dentro de la esquina, y ahorra un poco de papel: menos de un 2 %.
+    const papel = cuerpos.reduce((total, { mide }) => total + mide, 0);
+    expect(papel).toBeLessThanOrEqual(48);
+    expect(papel).toBeGreaterThan(48 * 0.98);
+    // Lo que gira se reparte por la franja: las dos paredes quedan a escuadra.
+    const paredes = cuerpos.filter(({ mide }) => mide > 10);
+    const [una, otra] = paredes;
+    if (una === undefined || otra === undefined) throw new Error('El recorte doblado no tiene dos paredes');
+    expect(paredes).toHaveLength(2);
+    expect(punto(una.normal, otra.normal)).toBeCloseTo(0, 6);
+  });
+
+  it('cada pared lleva su letra, y mira hacia donde mira ella', () => {
+    const paredes = cuerposDe(doblado).filter(({ letras }) => letras.length > 0);
+    expect(paredes.map(({ letras }) => letras.map(({ impreso }) => impreso.texto)).toSorted()).toEqual([
+      ['A'],
+      ['B'],
+    ]);
+    for (const { letras, caras } of paredes)
+      for (const { normal, derecha, abajo } of letras) {
+        expect(punto(normal, caras[0]?.normal ?? [0, 0, 0])).toBeCloseTo(1, 6);
+        expect([largo(derecha), largo(abajo)]).toEqual([casi(1, 6), casi(1, 6)]);
+        expect(punto(derecha, normal)).toBeCloseTo(0, 6);
+      }
+  });
+});
+
+describe('la letra impresa', () => {
+  const chip: Solido = {
+    ...comun,
+    forma: 'caja',
+    en: [1, 2, 3],
+    mide: [6, 1, 4],
+    impresos: [{ texto: 'A', en: [2, -1], cuerpo: 0.5 }],
+  };
+
+  it('está en la cara de arriba, donde se pidió, y gira con ella', () => {
+    expect(uno(chip).letras).toEqual([
+      {
+        impreso: { texto: 'A', en: [2, -1], cuerpo: 0.5 },
+        centro: [3, 3, 2],
+        derecha: [0.5, 0, 0],
+        abajo: [0, 0, 0.5],
+        normal: [0, 1, 0],
+      },
+    ]);
+    const [girada] = uno({ ...chip, giro: [0, 90, 0] }).letras;
+    expect(girada?.centro).toEqual([0, 3, 1].map((n) => casi(n, 9)));
+    expect(girada?.derecha).toEqual([0, 0, -0.5].map((n) => casi(n, 9)));
+  });
+
+  it('cada copia lleva la suya', () => {
+    const copias = { cuantas: [3, 1, 1], paso: [7, 1, 1] } as const;
+    expect(cuerposDe({ ...chip, copias }).map(({ letras }) => letras[0]?.centro[0])).toEqual([3, 10, 17]);
+  });
+});
+
+it('no se graban más copias de las que caben en una página', () => {
+  const copias = (n: number) => ({ cuantas: [n, 100, 1], paso: [1, 1, 1] }) as const;
+  const punto_ = { ...comun, id: 'bits', forma: 'caja', en: [0, 0, 0], mide: [1, 1, 1] } as const;
+  expect(cuerposDe({ ...punto_, copias: copias(200) })).toHaveLength(20_000);
+  expect(() => cuerposDe({ ...punto_, copias: copias(201) })).toThrow('«bits» tiene 20100 copias');
 });
 
 it('los puntos sueltos no se graban: son lo que se mueve', () => {

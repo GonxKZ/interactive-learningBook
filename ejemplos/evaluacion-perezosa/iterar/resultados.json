@@ -1,0 +1,43 @@
+{
+  "id": "evaluacion-perezosa/iterar",
+  "huella": "1afbddc10ef81f698883a87d9b24d405c5e41480155f05229713677061b28b44",
+  "huellas": {
+    "manifiesto": "d9a6c82e729515d42c36f1668b8d33151c4ab498ac9b7f3a0fa291e4feceabe2",
+    "archivos": [
+      {
+        "nombre": "iterador.py",
+        "huella": "c55ed0afcbd13a015990b0ae4c25038842a6bcd16dbc8af9ff6d580c0697c875"
+      },
+      {
+        "nombre": "Recorre.java",
+        "huella": "3a7deb852195240b50658448753425cd725178fda25734e8d0aa36f98b677cb9"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:03:10.815Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "javac": "javac 21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "python",
+      "orden": "python3 iterador.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "3\n-1\n4\n[3, 2, 1]\n",
+      "errores": ""
+    },
+    {
+      "id": "java",
+      "orden": "javac Recorre.java && java Recorre",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "recorrer 10 elementos pide 32 bytes\nrecorrer 1000000 elementos pide 32 bytes\n",
+      "errores": ""
+    }
+  ]
+}

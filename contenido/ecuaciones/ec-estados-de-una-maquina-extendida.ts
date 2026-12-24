@@ -52,6 +52,7 @@ const ecuacion: Ecuacion = {
     seLee: 'e',
     unidad: null,
     queEs: 'Cuántas combinaciones hay de una burbuja y un valor para cada variable.',
+    escala: 'logaritmica',
   },
   calcular: ({ n = 0, m = 0, p = 0 }) => n * p ** m,
   ejemplo: {

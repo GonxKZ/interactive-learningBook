@@ -1,0 +1,73 @@
+{
+  "id": "crdt/carrito",
+  "titulo": "El carrito de la compra, de cuatro maneras",
+  "archivos": [
+    "dynamo.py",
+    "poda.py",
+    "gana.py",
+    "cesta.py"
+  ],
+  "pasos": [
+    {
+      "id": "dynamo",
+      "titulo": "Un libro que vuelve al carrito",
+      "orden": "python3 dynamo.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[A3 B1 C1]   libro, lámpara, taza"
+        }
+      },
+      "limites": {
+        "segundos": 120,
+        "memoriaMiB": 1024
+      }
+    },
+    {
+      "id": "poda",
+      "titulo": "Un reloj al que se le quitan casillas",
+      "orden": "python3 poda.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "71.3"
+        }
+      },
+      "limites": {
+        "segundos": 120,
+        "memoriaMiB": 1024
+      }
+    },
+    {
+      "id": "gana",
+      "titulo": "Los cambios que tapa el de la última hora",
+      "orden": "python3 gana.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "a 2 min"
+        }
+      },
+      "limites": {
+        "segundos": 120,
+        "memoriaMiB": 1024
+      }
+    },
+    {
+      "id": "cesta",
+      "titulo": "El carrito rehecho con etiquetas",
+      "orden": "python3 cesta.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "5 Quijote"
+        }
+      },
+      "limites": {
+        "segundos": 120,
+        "memoriaMiB": 1024
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,44 @@
+{
+  "id": "operadores/flecha",
+  "titulo": "Dos flechas seguidas",
+  "archivos": [
+    "cadena.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Llegar a la partícula",
+      "orden": "g++ -std=c++23 -Wall -Wextra cadena.cpp -o cadena && ./cadena",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "la flecha de Ficha"
+        }
+      }
+    }
+  ],
+  "determinista": true,
+  "ejecucion": {
+    "lenguaje": "cpp",
+    "preparar": "g++ -std=c++23 -g -O0 cadena.cpp -o cadena",
+    "programa": "./cadena",
+    "comentarios": [
+      {
+        "en": "const double con_a = a->altura;",
+        "texto": "`a` es un objeto de una clase. La flecha tiene que preguntarle adónde hay que ir."
+      },
+      {
+        "en": "const double con_f = f->altura;",
+        "texto": "Ahora hay una flecha en el programa y se van a ejecutar dos funciones, una detrás de otra."
+      },
+      {
+        "en": "return dentro;",
+        "texto": "Lo que devuelve la primera es otro objeto con flecha. Todavía no se sabe dónde está la partícula."
+      },
+      {
+        "en": "return p;",
+        "texto": "Esta devuelve un puntero de verdad, y ahí se acaba la búsqueda."
+      }
+    ]
+  }
+}

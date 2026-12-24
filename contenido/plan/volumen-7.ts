@@ -135,7 +135,6 @@ const c01 = planificar({
     'desgarro',
     'doble-bufer',
     'rectangulos-sucios',
-    'punto-fijo',
   ],
   fuentes: [
     '15_lib_1997_abrash_graphics_programming_black_book_complete',
@@ -206,7 +205,7 @@ const c02 = planificar({
     {
       id: 'spans-ordenados',
       compromiso:
-        'Cómo la lista de aristas y la ordenación de spans por 1/z dibujan el mundo de Quake escribiendo cada píxel una sola vez.',
+        'Cómo la lista de aristas y el reparto de cada línea en spans, por el orden del BSP y solo a veces por 1/z, dibujan el mundo de Quake escribiendo cada píxel una sola vez.',
     },
     {
       id: 'rellenar-profundidad',
@@ -607,7 +606,7 @@ const c05 = planificar({
   ],
   hitos: ['ms-2006-game-loop-physics-bvh'],
   laminas: ['lam-linea-de-tiempo-del-bucle'],
-  instrumentos: ['ins-paso-de-tiempo', 'ins-lockstep-y-prediccion'],
+  instrumentos: ['ins-lockstep-y-prediccion'],
   terminos: [
     'bucle-de-juego',
     'paso-de-tiempo-fijo',
@@ -2106,7 +2105,6 @@ const c18 = planificar({
     'patrones-de-juegos',
   ],
   hitos: ['ms-1995-gof-posa2-design-patterns'],
-  laboratorios: ['lab11'],
   laminas: ['lam-strategy-en-cinco-formas'],
   instrumentos: ['ins-maquina-de-estados', 'ins-historial-de-ordenes'],
   terminos: ['strategy', 'state', 'observer', 'command', 'requisito-de-subtipo', 'oyente-olvidado'],
@@ -2427,7 +2425,7 @@ const c21 = planificar({
   laminas: ['lam-idiomas-en-memoria'],
   instrumentos: ['ins-cortafuegos-de-compilacion', 'ins-arbol-de-una-expresion'],
   rayosx: ['rx-tipos-de-tamano-cero'],
-  terminos: ['guardia-de-ambito', 'tipo-nuevo', 'guardia-raii'],
+  terminos: ['tipo-nuevo', 'guardia-raii'],
   fuentes: [
     '07-book-2016-wikibooks-more-cpp-idioms',
     '07-paper-2021-azman-revzin-p0847r7-deducing-this',
@@ -2871,7 +2869,7 @@ const c25 = planificar({
   hitos: ['ms-2006-plpp-berkeley-parallel-patterns'],
   laminas: ['lam-espacios-de-plpp'],
   instrumentos: ['ins-patron-y-dependencias', 'ins-enanos-y-limites'],
-  terminos: ['enano-de-berkeley', 'descomposicion-geometrica', 'maestro-y-trabajadores'],
+  terminos: ['enano-de-berkeley', 'descomposicion-geometrica', 'zona-halo', 'spmd', 'maestro-y-trabajadores'],
   fuentes: [
     '16_pap_2005_massingill_mattson_sanders_parallel_pattern_language_plpp',
     '16_pap_2006_asanovic_keutzer_patterson_view_from_berkeley_parallel_patterns',
@@ -4031,8 +4029,6 @@ const c34 = planificar({
   hitos: ['ms-1996-lsm-tree-write-optimized-storage'],
   laboratorios: ['lab11'],
   laminas: ['lam-mezcla-rodante'],
-  instrumentos: ['ins-borrado-que-viaja'],
-  rayosx: ['rx-sstable-del-laboratorio'],
   terminos: [
     'arbol-lsm',
     'memtable',
@@ -4047,6 +4043,9 @@ const c34 = planificar({
     '16_pap_1996_oneil_cheng_gawlick_oneil_lsm_tree',
     '16_pap_2006_chang_dean_ghemawat_bigtable_osdi',
     '16_gui_2024_cmu_15445_09_indexes2',
+    'arxiv-2019-luo-carey-lsm-survey',
+    'cassandra-2022-compaction-4-1',
+    'vldb-1997-jagadish-incremental-organization',
   ],
   lecturas: [
     '16_com_2019_petrov_database_internals',

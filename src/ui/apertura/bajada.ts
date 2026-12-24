@@ -1,5 +1,5 @@
 /** `dram()` del equipo Motor, con lo que la película le añade: una tapa que se aparta, letras en los chips y el canal. */
-import { dram, enReposo, LADO, LETRA } from '#contenido/laminas/lam-organizacion-de-la-dram/montaje.ts';
+import { dram, enReposo, LADO, LETRA } from '#contenido/laminas/lam-organizacion-de-la-dram/solidos.ts';
 import type { Montaje, Solido, V3 } from '#dominio/montaje/montaje.ts';
 import { cristal } from './montajes/cristal.ts';
 

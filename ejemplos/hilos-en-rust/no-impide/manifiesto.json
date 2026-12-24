@@ -1,0 +1,45 @@
+{
+  "id": "hilos-en-rust/no-impide",
+  "titulo": "Lo que compila y está mal",
+  "archivos": [
+    "interbloqueo.rs",
+    "saldo.rs",
+    "saldo-bien.rs"
+  ],
+  "pasos": [
+    {
+      "id": "interbloqueo",
+      "titulo": "Dos traspasos cruzados",
+      "orden": "rustc --edition 2024 interbloqueo.rs && timeout 2 ./interbloqueo; echo \"ha terminado con $?\"",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "ha terminado con 124"
+        }
+      }
+    },
+    {
+      "id": "saldo",
+      "titulo": "Mirar y después sacar",
+      "orden": "rustc --edition 2024 saldo.rs && ./saldo",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "quedan -60"
+        }
+      }
+    },
+    {
+      "id": "saldo-bien",
+      "titulo": "Mirar y sacar sin soltar",
+      "orden": "rustc --edition 2024 saldo-bien.rs && ./saldo-bien",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "quedan 20"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

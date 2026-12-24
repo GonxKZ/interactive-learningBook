@@ -1,0 +1,29 @@
+{
+  "id": "sin-cerrojos/garantias",
+  "huella": "0d6a92dab75543c23ef13b0e451739f1a37f08f2f682335126b73c97f1f4b688",
+  "huellas": {
+    "manifiesto": "1febe39fabd69c16022f2a44c58dfd6486c87131ca5b89cd765c041d2d8ca71e",
+    "archivos": [
+      {
+        "nombre": "garantias.py",
+        "huella": "cd112ded6511f6f7439ac0718f58e87db12119eb3a25d4a6636d3454207161c4"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T16:32:38.772Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "tabla",
+      "orden": "python3 -B garantias.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "3 hilos        situaciones    uno solo      alguno       todos\ncon cerrojo              7          no          no          no\ndos pasos              133          sí          no          no\ncon CAS                 26          sí          sí          no\nde una vez               1          sí          sí          sí\n",
+      "errores": ""
+    }
+  ]
+}

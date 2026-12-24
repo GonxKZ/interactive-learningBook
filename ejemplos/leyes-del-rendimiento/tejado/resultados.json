@@ -1,0 +1,76 @@
+{
+  "id": "leyes-del-rendimiento/tejado",
+  "huella": "37c7f37882ba3f2d4a0b1eebe59610ce2c5ccb4acf4c05a7be42632ab837c650",
+  "huellas": {
+    "manifiesto": "8162c7d55aeffb69537706866e5668f4f27ca2640cc01a8c3621ae018209cad0",
+    "archivos": [
+      {
+        "nombre": "bucle.hpp",
+        "huella": "c93772ea115ff8ba5aebd28ece929f084fd29eb956bdbf5feefcbd482082cdce"
+      },
+      {
+        "nombre": "tejado.cpp",
+        "huella": "be41bf81839838ef8e11b0f4de0411df820a257075153e49af8be6da62eadb3d"
+      },
+      {
+        "nombre": "techos.cpp",
+        "huella": "13002e8932fc3312ee0840fac1d804c33ef4bcd59d649d14383cc97e70107920"
+      },
+      {
+        "nombre": "colocar.cpp",
+        "huella": "b6e9c1637e4f9ae557c24ba46325691a650a0f09e02e3f3280c3b7dc917e6426"
+      },
+      {
+        "nombre": "medir.hpp",
+        "huella": "1b57d6f14927f08aec0d876981d3b07015e6e8d7dd743789d0008d3e7b2b9c11"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T14:41:32.532Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1399,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 30.76
+  },
+  "pasos": [
+    {
+      "id": "tejado",
+      "orden": "g++ -std=c++23 -O3 -march=native -Wall -Wextra tejado.cpp -o tejado && ./tejado",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "cuentas por byte     L1     L2     L3   DRAM\n             0.5   23.5   15.5   13.5    6.2\n             1.0   27.2   23.7   26.7   12.6\n             2.0   29.5   31.8   31.7   24.1\n             4.0   30.7   31.9   31.8   31.6\n             8.0   31.3   31.8   31.8   31.8\n",
+      "errores": ""
+    },
+    {
+      "id": "techos",
+      "orden": "g++ -std=c++23 -O3 -march=native -fno-tree-vectorize -Wall -Wextra techos.cpp -o techos && ./techos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "de uno en uno   4.0\nde 4 en 4      15.8\nde 8 en 8      31.4\nde 16 en 16    31.3\n",
+      "errores": ""
+    },
+    {
+      "id": "sin-juntar",
+      "orden": "g++ -std=c++23 -O3 -march=native -fno-tree-vectorize -ffp-contract=off techos.cpp -o techos && ./techos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "de uno en uno   3.6\nde 4 en 4      14.7\nde 8 en 8      29.2\nde 16 en 16    26.9\n",
+      "errores": ""
+    },
+    {
+      "id": "colocar",
+      "orden": "g++ -std=c++23 -O3 -march=native -Wall -Wextra colocar.cpp -o colocar && ./colocar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "un núcleo lee 13.7 bytes por ciclo\n\n                  cuentas   lee  techo  medido\nproducto escalar        2     8    3.4     3.3\ntriada                  2    12    2.3     2.2\ntriada directa          2     8    3.4     3.3\ngrado 16               32     4   32.0    31.9\n",
+      "errores": ""
+    }
+  ]
+}

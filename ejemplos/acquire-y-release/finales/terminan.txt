@@ -1,0 +1,17 @@
+uno = 0, normal
+dos = 0, normal
+hechos = 0, atómica
+
+hilo 1:
+    uno = 10
+    hechos += 1, release
+
+hilo 2:
+    dos = 20
+    hechos += 1, release
+
+hilo 3:
+    r1 = hechos, acquire
+    si r1 == 2:
+        r2 = uno
+        r3 = dos

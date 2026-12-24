@@ -1,0 +1,15 @@
+{
+  "id": "recoleccion-concurrente/freno",
+  "titulo": "Lo que evita que Shenandoah se quede sin sitio",
+  "archivos": ["Cache.java", "freno.sh"],
+  "pasos": [
+    {
+      "id": "freno",
+      "titulo": "Con el freno y sin él",
+      "orden": "javac Cache.java && bash freno.sh",
+      "espera": { "clase": "exito", "salida": { "contiene": "Sin freno" } },
+      "limites": { "segundos": 300, "memoriaMiB": 4096 }
+    }
+  ],
+  "determinista": false
+}

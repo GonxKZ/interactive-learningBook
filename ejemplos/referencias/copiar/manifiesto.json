@@ -1,0 +1,32 @@
+{
+  "id": "referencias/copiar",
+  "titulo": "Copiar desde una referencia",
+  "determinista": true,
+  "archivos": [
+    "copiar.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Tres variables, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra copiar.cpp -o copiar && ./copiar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "30 10 10"
+        }
+      }
+    },
+    {
+      "id": "ejecutar-clang",
+      "titulo": "Tres variables, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra copiar.cpp -o copiar && ./copiar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "30 10 10"
+        }
+      }
+    }
+  ]
+}

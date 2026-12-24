@@ -35,7 +35,7 @@ const HAY: Readonly<Record<Manera, string>> = {
   'en-orden': 'Un solo total',
   carriles: 'Un total por carril',
   trozos: 'Un total por trozo',
-  parejas: 'Grupos, en millones de números',
+  parejas: 'Grupos, en millones',
 };
 /** Con dieciséis, cada columna es más estrecha que un dedo: se tocan todas a la vez. */
 const SE_TOCA_CADA_UNA: Readonly<Record<Manera, boolean>> = {

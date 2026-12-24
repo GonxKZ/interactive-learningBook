@@ -146,7 +146,7 @@ Hay otra manera de no guardar las claves. De cada una se saca una **huella**, un
 
 Lo que faltaba era una tabla que se pudiera llenar casi del todo y en la que se mirasen pocos sitios. En <C id="tablas-hash" /> salió una así, la del <T id="hashing-cuco">hashing cuco</T>. Cada clave tiene dos casillas posibles, y si no queda sitio en ninguna echa a la que está, que se va a su otra casilla. Aquí en cada casilla caben varias huellas, y se le llama cubo.
 
-Con huellas aparece un problema. Para mandar a la expulsada a su otro cubo hay que saber cuál es, y eso se calculaba con la clave, que ya no está. Bin Fan, David Andersen, Michael Kaminsky y Mitzenmacher lo resolvieron en 2014 con un o exclusivo <F id="fan-2014-cuckoo-filter" en="§3.1, p. 4" />. El segundo cubo es el primero ^ el hash de la huella. Y como hacer dos veces el mismo o exclusivo deja todo como estaba, el primero es también el segundo ^ el hash de la huella. Desde cualquiera de los dos se llega al otro sin saber de quién es:
+Con huellas aparece un problema. Para mandar a la expulsada a su otro cubo hay que saber cuál es, y eso se calculaba con la clave, que ya no está. Bin Fan, David Andersen, Michael Kaminsky y Mitzenmacher lo resolvieron en 2014 con un o exclusivo <F id="fan-2014-cuckoo-filter" en="§3.1, p. 4" />. El segundo cubo es `primero ^ hash(huella)`. Y como hacer dos veces el mismo o exclusivo deja todo como estaba, el primero es también `segundo ^ hash(huella)`. Desde cualquiera de los dos se llega al otro sin saber de quién es:
 
 <Codigo ejemplo="estructuras-aproximadas/cuco" archivo="cuco.py" region="filtro" />
 

@@ -7,20 +7,27 @@
  *   pnpm contenido:comprobar --dependencias       qué hay que haber leído antes de cada capítulo, en JSON
  *   pnpm contenido:comprobar --raiz ../otro-arbol  el libro que hay en otra carpeta
  *
+ * Recuerda lo que ya sabe de cada capítulo en `.cache/contenido` (ver `memoria.ts`). Borrar la carpeta no pierde nada.
+ *
  * Lo que otros no han escrito todavía es un aviso. Los mensajes, uno a uno y con ejemplos, están en
  * docs/guias/comprobar-el-contenido.md
  */
 import { globSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { enableCompileCache } from 'node:module';
+import { join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import type { Biblioteca } from '#aplicacion/libro/libro.ts';
 import { capitulosDe } from '#dominio/curriculo/capitulo.ts';
 import { cargarBiblioteca } from '#infra/biblioteca/biblioteca.ts';
 import { leerContenido } from '#infra/contenido/contenido.ts';
+import { leerCapitulo } from '#infra/contenido/lector.ts';
 import { mapaDeDependencias, porSitio, revisarContenido } from '#infra/contenido/revision.ts';
 import { abrirEvidencia } from '#infra/evidencia/evidencia.ts';
+import { RAIZ_DEL_PROGRAMA } from '#infra/recuerdo/programa.ts';
 import { abrirAnalizadores, cuantosHilos } from './analizadores.ts';
+import { abrirArbolador } from './arbol.ts';
 import { informar } from './informe.ts';
+import { abrirMemoria, carpetaDeLaMemoria } from './memoria.ts';
 import { revisarPaginas } from './pagina.ts';
 import { seleccionar } from './seleccion.ts';
 
@@ -45,13 +52,17 @@ async function abrir(): Promise<Biblioteca | null> {
   }
 }
 
+const carpeta = carpetaDeLaMemoria(RAIZ_DEL_PROGRAMA);
+// Los datos del libro son casi dos mil módulos: quitarles los tipos y compilarlos cuesta más que leer los capítulos.
+enableCompileCache(join(carpeta, 'compilado'));
 const biblioteca = await abrir();
 if (biblioteca === null) process.exit(1);
 const hilos = cuantosHilos(globSync('contenido/v*/*.mdx', { cwd: raiz }).length);
 const analizadores = hilos === 0 ? null : abrirAnalizadores(hilos);
+const memoria = await abrirMemoria(carpeta);
 const lectura = await leerContenido(biblioteca, {
   raiz,
-  ...(analizadores === null ? {} : { analizar: analizadores.analizar }),
+  analizar: memoria.lectura(analizadores?.analizar ?? leerCapitulo),
 });
 await analizadores?.cerrar();
 
@@ -72,13 +83,14 @@ if (values.dependencias) {
   const mapa = mapaDeDependencias(lectura).filter(({ capitulo }) => elegidos?.has(capitulo) ?? true);
   console.log(JSON.stringify(mapa, null, 2));
 } else {
-  const revision = revisarContenido(lectura, biblioteca);
+  const revision = revisarContenido(lectura, biblioteca, { elegidos });
   const deLasPaginas = await revisarPaginas({
     lectura,
     biblioteca,
     evidencia: abrirEvidencia({ raiz }),
     elegidos,
     yaDicho: revision.hallazgos,
+    arbolar: memoria.arbol(await abrirArbolador()),
   });
   const { texto, errores } = informar(
     { ...revision, hallazgos: [...revision.hallazgos, ...deLasPaginas].sort(porSitio) },

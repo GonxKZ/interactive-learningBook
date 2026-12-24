@@ -11,6 +11,7 @@ const lamina: Lamina = {
     'Todos los fotogramas duran lo mismo. En un ordenador de verdad bailan un poco, y el acumulador baila con ellos.',
     'Calcular un tic y dibujar no cuestan tiempo aquí. Cuando cuestan demasiado empieza la espiral de la muerte.',
     'La imagen tarda además en salir por la pantalla. Ese retraso se suma al que se ve en el dibujo.',
+    'El programa no guarda ninguna cinta. Del tiempo que sobra solo guarda cuánto es.',
   ],
   fuentes: [
     fiedler('«Free the physics» y «The final touch»'),
@@ -97,7 +98,8 @@ const lamina: Lamina = {
       nombre: 'El acumulador',
       ingles: 'accumulator',
       categoria: 'ilustracion',
-      queEs: 'Guarda el tiempo que ha pasado y que el mundo aún no ha vivido.',
+      queEs:
+        'Guarda el tiempo que ha pasado y que el mundo aún no ha vivido. Aquí es cinta: cada imagen trae 35 y un tic cuesta 60.',
       porQue:
         '35 no cabe un número entero de veces en 60, ni al revés. Lo que sobra tiene que esperar en algún sitio.',
       sinElla: 'Se perdería el resto de cada imagen, y el mundo no llegaría a 35 tics por segundo.',
@@ -167,7 +169,8 @@ const lamina: Lamina = {
       padre: null,
       nombre: 'Lo que se ve',
       categoria: 'ilustracion',
-      queEs: 'El momento del juego que enseña cada imagen. Va siempre un tic por detrás del reloj.',
+      queEs:
+        'El momento del juego que enseña cada imagen. Va siempre un tic por detrás del reloj: la bola cae 60 a la izquierda del borde de su monitor.',
       porQue: 'Con un tic de retraso, el momento que toca cae entre dos estados que ya se han calculado.',
       sinElla: 'Se vería el último tic, y la bola tropezaría.',
       cifras: [
@@ -271,14 +274,20 @@ const lamina: Lamina = {
       id: 'imagen-sin-tic',
       titulo: 'Una imagen que no estrena tic',
       pasos: [
-        { pieza: 'imagen-2', texto: 'En la imagen 2 se dio el tic 1 y sobraron 10.' },
+        {
+          pieza: 'acumulador',
+          texto: 'En la imagen 2 se juntaron 70. Con 60 se pagó el tic 1, y sobraron 10.',
+        },
         { pieza: 'imagen-3', texto: 'La imagen 3 trae otros 35.' },
-        { pieza: 'acumulador', texto: 'Hay 45. No llega para el tic 2.' },
-        { pieza: 'tic-1', texto: 'Los últimos estados siguen siendo el inicial y el tic 1.' },
+        { pieza: 'acumulador', texto: 'Hay 45. No llegan a los 60 que cuesta el tic 2.' },
+        {
+          pieza: 'tic-1',
+          texto: 'Los dos últimos estados siguen siendo el del principio y el del tic 1.',
+        },
         {
           pieza: 'lo-que-se-ve',
           texto:
-            'La fracción ha pasado de 0,167 a 0,75, así que la bola avanza de 1,67 a 7,5 aunque el mundo no haya cambiado.',
+            'Los 45 se copian desde el estado previo, y la bola se dibuja donde acaban. Ha pasado de 1,67 a 7,5 sin que el mundo haya cambiado.',
         },
       ],
     },
@@ -287,13 +296,13 @@ const lamina: Lamina = {
       titulo: 'Una imagen que estrena tic',
       pasos: [
         { pieza: 'imagen-4', texto: 'La imagen 4 encuentra 45 guardados y trae 35.' },
-        { pieza: 'acumulador', texto: 'Con 80 se paga un tic y sobran 20.' },
-        { pieza: 'tic-1', texto: 'El tic 1 se guarda como estado previo.' },
-        { pieza: 'tic-2', texto: 'Se calcula el tic 2 a partir de él.' },
+        { pieza: 'acumulador', texto: 'Son 80. Se cortan 60 para pagar el tic 2 y sobran 20.' },
+        { pieza: 'tic-1', texto: 'Antes de calcularlo, el estado del tic 1 se guarda como previo.' },
+        { pieza: 'tic-2', texto: 'A partir de él se calcula el tic 2.' },
         {
           pieza: 'lo-que-se-ve',
           texto:
-            'Se dibuja a un tercio del camino entre los dos, en el 13,33. Son 5,83 más que en la imagen 3, como siempre.',
+            'Con 20 de 60, la bola queda a un tercio del camino entre los dos, en el 13,33. Son 5,83 más que en la imagen 3, como siempre.',
         },
       ],
     },

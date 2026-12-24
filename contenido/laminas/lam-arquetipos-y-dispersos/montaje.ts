@@ -57,11 +57,14 @@ export const estadoDelPaso = pasosDe<Estado>({
 }) satisfies EstadoDelPaso<Estado>;
 
 type Componente = 'pos' | 'vel' | 'vida' | 'dib';
-/** Cada componente es siempre del mismo material: así se le sigue de una tabla a otra. */
+/**
+ * Cada componente es siempre del mismo material: así se le sigue de una tabla a otra. Ninguno es metal, porque un metal
+ * cambia de color con lo que tiene alrededor.
+ */
 const DE: Readonly<Record<Componente, { material: Material; tono: number; bytes: number }>> = {
-  pos: { material: 'cobre', tono: 0, bytes: 8 },
-  vel: { material: 'oro', tono: 0, bytes: 8 },
-  vida: { material: 'laca', tono: 0.3, bytes: 4 },
+  pos: { material: 'carton', tono: -0.72, bytes: 8 },
+  vel: { material: 'oxido', tono: -0.85, bytes: 8 },
+  vida: { material: 'laca', tono: 0.9, bytes: 4 },
   dib: { material: 'papel', tono: -0.05, bytes: 16 },
 };
 const altoDe = (componente: Componente): number => DE[componente].bytes * 0.056;
@@ -71,7 +74,7 @@ const PASO = LADO + 0.12;
 const FONDO = 1.8;
 const PASO_Z = FONDO + 0.12;
 const SUELO = 0.35;
-const encima = { aparte: [0, 1.6, 0] } as const;
+const encima = { aparte: [0, 0.9, 0] } as const;
 
 const dado = (
   id: string,

@@ -1,0 +1,197 @@
+@layer componentes {
+  /*
+   * a × b = c, con las tres matrices a la misma escala. Lo gris está ahora en la caché, de ocho en ocho números. El
+   * recuadro es lo que se acaba de tocar de cada una, y el número de debajo, las líneas que ha tenido que mandar.
+   */
+  .cid {
+    display: grid;
+    gap: var(--e2);
+    grid-template-columns: minmax(0, 1fr);
+    align-content: space-between;
+    /* Un número entero de píxeles, para que ningún renglón empiece a medio píxel. */
+    font: 0.75rem / 0.9375rem var(--letra-interfaz);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .cid.banco__desliza {
+    /* Con menos, en un teléfono dos historias llenan justo una página y la tira se queda partida. */
+    min-block-size: min(17.5rem, var(--alto-de-dibujo) + 2 * var(--contorno));
+    max-block-size: calc(var(--alto-de-dibujo) + 2 * var(--contorno));
+  }
+
+  .cid b {
+    font-weight: var(--peso-fuerte);
+  }
+
+  .cid [data-pieza]:is([data-senalada], [data-elegida], [data-vecina]) {
+    outline-offset: -1.5px;
+  }
+
+  .cid-como {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0 var(--e2);
+    margin: 0;
+    max-inline-size: none;
+  }
+
+  /* Qué es lo gris y qué es el recuadro, dibujados como en las matrices. */
+  .cid-leyenda {
+    display: flex;
+    gap: var(--e2);
+  }
+
+  .cid-leyenda > span {
+    display: flex;
+    gap: 0.25rem;
+    align-items: center;
+  }
+
+  .cid-leyenda i {
+    inline-size: 0.75rem;
+    block-size: 0.5rem;
+    background: var(--tinta-secundaria);
+  }
+
+  .cid-leyenda i[data-tocado] {
+    background: none;
+    box-shadow: inset 0 0 0 2px var(--acento);
+  }
+
+  /* — Las matrices ——————————————————————————————————————————————————————————— */
+
+  .cid-producto {
+    display: grid;
+    gap: var(--e1);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .cid-matriz {
+    display: grid;
+    justify-items: center;
+    padding-block-end: 0.125rem;
+  }
+
+  .cid-matriz > svg {
+    inline-size: 100%;
+    max-inline-size: 8rem;
+    block-size: auto;
+    aspect-ratio: 1;
+  }
+
+  .cid-nombre > code {
+    font-size: 0.8125rem;
+  }
+
+  .cid-nombre > :first-child {
+    color: var(--tinta-secundaria);
+  }
+
+  .cid-matriz > b {
+    font-size: 0.8125rem;
+  }
+
+  .cid-hoja {
+    fill: var(--papel);
+    stroke: var(--tinta-secundaria);
+    stroke-width: 1px;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .cid-dentro {
+    fill: var(--tinta-secundaria);
+  }
+
+  .cid-rayas {
+    fill: none;
+    stroke: var(--linea-firme);
+    stroke-width: 1px;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .cid-tocado {
+    fill: none;
+    stroke: var(--acento);
+    stroke-width: 2px;
+    vector-effect: non-scaling-stroke;
+  }
+
+  /* — La caché ——————————————————————————————————————————————————————————————— */
+
+  .cid-cache {
+    display: grid;
+    gap: var(--e1);
+  }
+
+  .cid :is(.cid-rotulo, .cid-cuenta) {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0 var(--e2);
+  }
+
+  .cid-huecos {
+    display: grid;
+    gap: 1px;
+    grid-template-columns: repeat(16, minmax(0, 1fr));
+  }
+
+  .cid-huecos > i {
+    display: grid;
+    place-items: center;
+    block-size: 1.125rem;
+    font-family: var(--letra-codigo);
+    font-size: 0.6875rem;
+    font-style: normal;
+    box-shadow: inset 0 0 0 1px var(--linea);
+  }
+
+  .cid-huecos > i[data-de] {
+    box-shadow: inset 0 0 0 1px var(--linea-firme);
+  }
+
+  .cid-huecos > i[data-de='b'] {
+    background: var(--papel-hundido);
+    font-weight: var(--peso-fuerte);
+  }
+
+  .cid-cuenta {
+    min-block-size: 1.75rem;
+    border-block-start: var(--trazo) solid var(--linea-firme);
+  }
+
+  .cid-cuenta b {
+    font-size: 0.9375rem;
+  }
+
+  .cid-cuenta > :last-child {
+    color: var(--tinta-secundaria);
+  }
+
+  /* — Según el sitio ————————————————————————————————————————————————————————— */
+
+  /* Los dos números no caben seguidos en cuanto crecen. Van en dos renglones desde el principio, para no dar saltos. */
+  @container vista (inline-size < 17rem) {
+    .cid .cid-cuenta {
+      min-block-size: 2.125rem;
+    }
+
+    .cid .cid-cuenta > * {
+      flex: 1 0 100%;
+    }
+  }
+
+  @container vista (inline-size <= 13rem) {
+    .cid .cid-huecos {
+      grid-template-columns: repeat(8, minmax(0, 1fr));
+    }
+
+    /* Tres renglones, aunque con pocas multiplicaciones sobren. */
+    .cid .cid-cuenta {
+      align-content: start;
+      min-block-size: 3.25rem;
+    }
+  }
+}

@@ -15,7 +15,8 @@ function malEscrito(texto: string): boolean {
   return (
     texto.trim() === '' ||
     errores.length > 0 ||
-    /undefined|NaN|Infinity|\[object|(?:^|\s)(?:a|de) el\s/iu.test(enProsa)
+    /undefined|NaN|Infinity|\[object/u.test(enProsa) ||
+    /(?:^|\s)(?:a|de) el\s/iu.test(enProsa)
   );
 }
 

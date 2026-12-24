@@ -391,7 +391,7 @@ const ordenarCuatro: Escena = {
   id: 'ordenar-cuatro',
   titulo: 'Ordenar cuatro números entre dos',
   invitacion:
-    'Cada cuadro con número es una tarea, y se hace en un turno. Las líneas dicen a cuáles espera. Mira en qué turnos trabajan los dos y en cuáles sobra uno. Los huecos pintados son los que todavía se pueden quedar sin llenar, uno por cada tarea de la cadena.',
+    'Cada cuadro con número es una tarea, y se hace en un turno. Las líneas dicen a cuáles espera. Mira en qué turnos trabajan los dos y en cuáles sobra uno. Los huecos pintados son los turnos que todavía pueden salir sin llenar, uno por cada tarea de la cadena.',
   configuracion: { grafo: 'ordenar-cuatro', trabajadores: 2 },
   horizonte: 12,
   fotogramas: [0, 4, 8, 12],

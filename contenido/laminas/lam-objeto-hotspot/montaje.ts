@@ -281,8 +281,9 @@ function deCerca({ conHash, edad, cerrada, mira }: Estado): readonly Solido[] {
     radio: 0.05,
     material: 'electrodo',
   });
-  const candado = { x: -total / 2 + 1.3, z: LUPA.z - 0.45 } as const;
-  const [alto, encima] = cerrada ? [0.7, LUPA.y + 0.5] : [0.02, LUPA.y + 0.3];
+  // Abierto no se ve: está dentro de la peana.
+  const candado = { x: -total / 2 + 1.3, z: cerrada ? LUPA.z - 1.05 : LUPA.z } as const;
+  const [alto, encima] = cerrada ? [0.7, LUPA.y + 0.5] : [0.02, LUPA.y - 0.3];
   return [
     caja('lupa', 'objeto/marca', [0, 0, LUPA.z], [total + 0.6, LUPA.y, 2.5], 'carton', { tono: -0.12 }),
     ...fichas,
@@ -292,7 +293,7 @@ function deCerca({ conHash, edad, cerrada, mira }: Estado): readonly Solido[] {
     caja(
       'cerrojo',
       'objeto/marca/etiqueta',
-      [candado.x, encima, candado.z - 0.6],
+      [candado.x, encima, candado.z],
       cerrada ? [1.3, alto, 0.6] : [0.6, alto, 0.4],
       'oro',
     ),
@@ -300,8 +301,8 @@ function deCerca({ conHash, edad, cerrada, mira }: Estado): readonly Solido[] {
       id: 'cerrojo-arco',
       pieza: 'objeto/marca/etiqueta',
       forma: 'hilo',
-      en: [candado.x - 0.4, encima + alto * 0.9, candado.z - 0.6],
-      hasta: [candado.x + 0.4, encima + alto * 0.9, candado.z - 0.6],
+      en: [candado.x - 0.4, encima + alto * 0.9, candado.z],
+      hasta: [candado.x + 0.4, encima + alto * 0.9, candado.z],
       radio: cerrada ? 0.13 : 0.01,
       arco: cerrada ? 0.9 : 0,
       material: 'aluminio',
@@ -385,7 +386,8 @@ const TEXTO = { antes: [11.7, SUELO, 3.6], despues: [13.6, SUELO, 6.4] } as cons
 function losDeFuera(estado: Estado, [dx, , dz]: V3): readonly Solido[] {
   const { maquina, mudado, mira } = estado;
   const { clase, nombre, mide } = MAQUINAS[maquina];
-  const [xClase, yClase, zClase] = sitioDe(clase === 'en-la-marca' ? 6 : clase[0]);
+  const dentro = clase === 'en-la-marca';
+  const [xClase, yClase, zClase] = sitioDe(dentro ? 6 : clase[0]);
   const [xNombre, yNombre, zNombre] = sitioDe(nombre[0] + nombre[1] - 1);
   const arriba = BLOQUE.alto + TAPA.alto;
   const [x, y, z] = DESCRIPCION;
@@ -414,9 +416,10 @@ function losDeFuera(estado: Estado, [dx, , dz]: V3): readonly Solido[] {
     ...flecha(
       'clase-cordel',
       'objeto/clase',
-      [xClase + dx + 0.35, yClase + arriba, zClase + dz - 0.8],
-      [x + 3.2, y + 0.5, z - 2.55],
-      { arco: clase === 'en-la-marca' ? 2.4 : 1.1, radio: 0.13 },
+      // Con la clase dentro de la marca viene de más lejos: sale por delante de las letras y salta los números.
+      [xClase + dx + 0.35, yClase + arriba, zClase + dz + (dentro ? 0.9 : -0.8)],
+      dentro ? [x, y + 0.5, z - 2.7] : [x + 3.2, y + 0.5, z - 2.55],
+      { arco: 1.1, radio: 0.13 },
       { luz: luzDeClase },
     ),
     // Donde estaba el texto, si el recolector se lo ha llevado.

@@ -10,7 +10,13 @@ import type {
   Protocolo,
   Puesto as PuestoDelCuadro,
 } from '#dominio/instrumentos/ins-medicos-de-guardia/motor.ts';
-import { COMO, MEDICOS, otro, pasoDe } from '#dominio/instrumentos/ins-medicos-de-guardia/motor.ts';
+import {
+  COMO,
+  haAbortado,
+  MEDICOS,
+  otro,
+  pasoDe,
+} from '#dominio/instrumentos/ins-medicos-de-guardia/motor.ts';
 import { examinar } from '#dominio/instrumentos/ins-medicos-de-guardia/piezas.ts';
 import { registrarVista } from '../../laboratorio/vista.ts';
 import type { PropsDeVista } from '../../laboratorio/vista.ts';
@@ -48,6 +54,7 @@ function Flechas({ estado, relacion }: Props) {
           key={quien}
           d={quien === 'alba' ? DE_ALBA_A_BRUNO : DE_BRUNO_A_ALBA}
           data-las-dos={estado.noVieron.length === 2 ? '' : undefined}
+          data-cae={haAbortado(estado, quien) ? '' : undefined}
           {...relacion(quien, otro(quien))}
         />
       ))}

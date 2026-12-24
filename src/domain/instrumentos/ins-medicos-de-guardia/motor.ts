@@ -37,7 +37,10 @@ export interface Estado extends Configuracion {
   /** Cuántas han confirmado. */
   readonly reloj: number;
   readonly transacciones: Readonly<Record<Medico, Transaccion>>;
-  /** Quien no ha visto lo que escribía el otro. Tendría que ir antes que él. */
+  /**
+   * Quien no ha visto lo que escribía el otro. Tendría que ir antes que él. Si alguien aborta por ellas, las dos siguen
+   * aquí hasta el paso siguiente, para que se vea por qué ha sido.
+   */
   readonly noVieron: readonly Medico[];
 }
 
@@ -58,7 +61,7 @@ export type Suceso =
       readonly flecha: boolean;
     }
   | { readonly tipo: 'escribe'; readonly quien: Medico; readonly flecha: boolean }
-  | { readonly tipo: 'aborta'; readonly quien: Medico; readonly al: 'leer' | 'escribir' }
+  | { readonly tipo: 'aborta'; readonly quien: Medico }
   | {
       readonly tipo: 'confirma';
       readonly quien: Medico;
@@ -105,35 +108,36 @@ const apuntar = (estado: Estado, lector: Medico): Estado =>
 const hayQueAbortar = ({ protocolo, noVieron }: Estado): boolean =>
   protocolo === 'flechas' && noVieron.length === MEDICOS.length;
 
-/** Lo que ha hecho deja de contar, y las flechas en las que estaba, también. */
-const abortar = (estado: Estado, quien: Medico): Estado => ({
-  ...cambiar(estado, quien, { escribe: false, acaba: { como: 'aborta' } }),
-  noVieron: [],
-});
+export const haAbortado = ({ transacciones }: Estado, quien: Medico): boolean =>
+  transacciones[quien].acaba?.como === 'aborta';
+
+/** Las flechas de una transacción abortada ya no cuentan. */
+const olvidar = (estado: Estado): Estado =>
+  MEDICOS.some((quien) => haAbortado(estado, quien)) ? { ...estado, noVieron: [] } : estado;
 
 interface Vuelta {
   readonly estado: Estado;
   readonly sucesos: readonly Suceso[];
 }
 
-const vigilar = (estado: Estado, quien: Medico, al: 'leer' | 'escribir', hecho: Suceso): Vuelta =>
-  hayQueAbortar(estado)
-    ? { estado: abortar(estado, quien), sucesos: [hecho, { tipo: 'aborta', quien, al }] }
-    : { estado, sucesos: [hecho] };
-
 function leer(estado: Estado, quien: Medico, fila: Medico): Vuelta {
   const antes = estado.transacciones[quien];
   const foto = antes.foto ?? { cuadro: estado.cuadro, momento: estado.reloj };
   const leido = cambiar(estado, quien, { foto, leidas: [...antes.leidas, fila] });
   const ahora = fila !== quien && estado.transacciones[fila].escribe ? apuntar(leido, quien) : leido;
-  return vigilar(ahora, quien, 'leer', {
-    tipo: 'lee',
-    quien,
-    fila,
-    ve: foto.cuadro[fila],
-    hay: estado.cuadro[fila],
-    flecha: ahora !== leido,
-  });
+  return {
+    estado: ahora,
+    sucesos: [
+      {
+        tipo: 'lee',
+        quien,
+        fila,
+        ve: foto.cuadro[fila],
+        hay: estado.cuadro[fila],
+        flecha: ahora !== leido,
+      },
+    ],
+  };
 }
 
 function escribir(estado: Estado, quien: Medico): Vuelta {
@@ -141,7 +145,14 @@ function escribir(estado: Estado, quien: Medico): Vuelta {
   const ahora = estado.transacciones[otro(quien)].leidas.includes(quien)
     ? apuntar(escrito, otro(quien))
     : escrito;
-  return vigilar(ahora, quien, 'escribir', { tipo: 'escribe', quien, flecha: ahora !== escrito });
+  const hecho: Suceso = { tipo: 'escribe', quien, flecha: ahora !== escrito };
+  // Los dos leen las dos filas antes de escribir, así que la segunda flecha sale siempre aquí.
+  return hayQueAbortar(ahora)
+    ? {
+        estado: cambiar(ahora, quien, { escribe: false, acaba: { como: 'aborta' } }),
+        sucesos: [hecho, { tipo: 'aborta', quien }],
+      }
+    : { estado: ahora, sucesos: [hecho] };
 }
 
 function confirmar(estado: Estado, quien: Medico): Vuelta {
@@ -182,7 +193,8 @@ export const motor: Motor<Configuracion, Estado, Accion, Suceso> = {
       noVieron: [],
     };
   },
-  reducir: (estado, { quien }) => {
+  reducir: (antes, { quien }) => {
+    const estado = olvidar(antes);
     switch (pasoDe(estado, quien)) {
       case 'leer-la-suya':
         return leer(estado, quien, quien);
@@ -193,7 +205,7 @@ export const motor: Motor<Configuracion, Estado, Accion, Suceso> = {
       case 'confirmar':
         return confirmar(estado, quien);
       case null:
-        return { estado, sucesos: [{ tipo: 'ya-esta', quien }] };
+        return { estado: antes, sucesos: [{ tipo: 'ya-esta', quien }] };
     }
   },
   siguiente: (estado) => {
@@ -242,7 +254,7 @@ export const motor: Motor<Configuracion, Estado, Accion, Suceso> = {
         };
       case 'aborta':
         return {
-          texto: `Hay una flecha en cada sentido. Se aborta a ${suyo} al ${suceso.al}, y nada de lo suyo llega al cuadro.`,
+          texto: `Hay una flecha en cada sentido. Se aborta a ${suyo}, y nada de lo suyo llega al cuadro.`,
           piezas: [quien, otro(quien)],
         };
       case 'confirma':

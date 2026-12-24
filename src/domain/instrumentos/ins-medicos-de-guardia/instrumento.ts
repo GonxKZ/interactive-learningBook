@@ -52,7 +52,8 @@ export const mesaDeLosMedicos: Mesa<Configuracion, Estado, Accion, Suceso> = {
     {
       id: 'solo-la-foto',
       titulo: 'Sin nadie que vigile',
-      invitacion: 'Los mismos médicos cuando la base de datos solo compara lo que ha escrito cada uno.',
+      invitacion:
+        'Alba y Bruno quieren librar la misma noche, y la base de datos solo compara lo que ha escrito cada uno. Elige tú quién da cada paso.',
       configuracion: {
         protocolo: 'foto',
         orden: ['alba', 'alba', 'bruno', 'bruno', 'alba', 'bruno', 'alba', 'bruno'],

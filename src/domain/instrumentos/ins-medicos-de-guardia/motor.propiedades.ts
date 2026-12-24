@@ -34,4 +34,17 @@ describe('todas las mezclas de los médicos', () => {
       expect(caen.length).toBeLessThanOrEqual(1);
     }
   });
+  it('cuando cae uno se ven las dos flechas, y en el paso siguiente ya no cuentan', () => {
+    const cae = ({ transacciones }: Estado): boolean =>
+      MEDICOS.some((quien) => transacciones[quien].acaba?.como === 'aborta');
+    const seguir = (estado: Estado): void => {
+      for (const quien of MEDICOS.filter((cual) => pasoDe(estado, cual) !== null)) {
+        const despues = motor.reducir(estado, { tipo: 'seguir', quien }).estado;
+        if (cae(despues)) expect(despues.noVieron).toHaveLength(cae(estado) ? 0 : 2);
+        seguir(despues);
+      }
+    };
+    expect.hasAssertions();
+    seguir(motor.iniciar({ protocolo: 'flechas', orden: [] }));
+  });
 });

@@ -74,6 +74,11 @@
     stroke-width: 3;
   }
 
+  /* La de quien se ha abortado, a rayas, como el borde de su hoja. En el paso siguiente ya no está. */
+  .guardia__flechas [data-cae] {
+    stroke-dasharray: 5 6;
+  }
+
   .guardia__hoja {
     display: grid;
     gap: 0.25rem;

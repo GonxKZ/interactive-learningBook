@@ -355,7 +355,7 @@ const TITULOS: Readonly<Record<Etapa['etapa'], string>> = {
   separar: 'separados los campos',
   regla: 'resuelta con una regla',
   alinear: 'alineados los significandos',
-  operar: 'hecha la operación con enteros',
+  operar: 'operado con enteros',
   normalizar: 'con un 1 delante de la coma',
   redondear: 'redondeado',
   juntar: 'terminado',

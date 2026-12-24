@@ -1,0 +1,44 @@
+{
+  "id": "grafos/rejilla",
+  "huella": "2a6261daba8c6549c293a1ed67ee092fa5fa9f853d9b9ebe1062d1298173bdce",
+  "huellas": {
+    "manifiesto": "44eaed385106cf554cbcf95ee9a7a0ed134662d669de6fa81e09f2b3261613ac",
+    "archivos": [
+      {
+        "nombre": "grafo.hpp",
+        "huella": "b6c5ffdafd999b412d67aac553fd75c8159bb377e7617f6f534dd134e3b9bb34"
+      },
+      {
+        "nombre": "ciudad.hpp",
+        "huella": "c9c57dddf69889304f55d050f88496dfcb6d429a018480e22de5665982548b71"
+      },
+      {
+        "nombre": "tiempos.cpp",
+        "huella": "f063477b8ffa53161863e303fbd418b275eecd912f6e0b0c4385cefe1468b215"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T14:25:27.381Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1398,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 35.89
+  },
+  "pasos": [
+    {
+      "id": "tiempos",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 tiempos.cpp -o tiempos && ./tiempos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "4194304 esquinas y 16769024 aristas, contando las dos direcciones\nnumeradas        milisegundos  ciclos por arista  suma de distancias\npor filas                 264               23.0          8585740288\nal azar                   883               77.1          8585740288\npor niveles                58                4.9          8585740288\n",
+      "errores": ""
+    }
+  ]
+}

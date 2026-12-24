@@ -1,0 +1,76 @@
+{
+  "id": "recoleccion-generacional/edades",
+  "titulo": "Tres millones de arrays y la edad de cada uno",
+  "archivos": [
+    "Edades.java"
+  ],
+  "pasos": [
+    {
+      "id": "pausas",
+      "titulo": "Cada recogida, en una línea",
+      "orden": "javac Edades.java\njava -XX:+UseSerialGC -Xmn16m -Xms256m -Xmx256m -Xlog:gc Edades | sed -E 's/^(\\[[^]]*\\])+ *//' | sed -n '2,5p;$p'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "3000 siguen"
+        }
+      }
+    },
+    {
+      "id": "cuantas",
+      "titulo": "Cuántas veces ha recogido",
+      "orden": "java -XX:+UseSerialGC -Xmn16m -Xms256m -Xmx256m -Xlog:gc Edades | grep -c Pause",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "14"
+        }
+      }
+    },
+    {
+      "id": "mapa",
+      "titulo": "Dónde está cada zona",
+      "orden": "java -XX:+UseSerialGC -Xmn16m -Xms256m -Xmx256m -Xlog:gc+heap=debug Edades | sed -E 's/^(\\[[^]]*\\])+ *//' | sed -n '/GC(0).*invocations=0/,/tenured/p' | sed 's/GC(0) //'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "eden space 13184K, 100% used"
+        }
+      }
+    },
+    {
+      "id": "cambio",
+      "titulo": "Lo que cambia en la primera recogida",
+      "orden": "java -XX:+UseSerialGC -Xmn16m -Xms256m -Xmx256m -Xlog:gc+heap Edades | sed -E 's/^(\\[[^]]*\\])+ *//' | grep 'GC(0) DefNew'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Eden: 13184K(13184K)->0K(13184K)"
+        }
+      }
+    },
+    {
+      "id": "tabla",
+      "titulo": "Las cinco primeras tablas de edades",
+      "orden": "java -XX:+UseSerialGC -Xmn16m -Xms256m -Xmx256m -Xlog:gc+age=trace Edades | sed -E 's/^(\\[[^]]*\\])+ *//' | grep -E 'GC\\([0-4]\\)' | sed -E 's/ +/ /g; s/ \\(max threshold 15\\)//; /Age table/d'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "new threshold 4"
+        }
+      }
+    },
+    {
+      "id": "doble",
+      "titulo": "Con el doble de sitio para lo nuevo",
+      "orden": "java -XX:+UseSerialGC -Xmn32m -Xms256m -Xmx256m -Xlog:gc+age=trace Edades | sed -E 's/^(\\[[^]]*\\])+ *//' | grep 'GC(3)' | sed -E 's/ +/ /g; s/ \\(max threshold 15\\)//; /Age table/d'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "new threshold 4"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

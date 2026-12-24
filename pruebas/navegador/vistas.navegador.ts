@@ -11,7 +11,7 @@ import type { ClaseDeDefecto } from '../../herramientas/auditoria/nucleo/defecto
 import type { IdMotor } from '../../src/domain/compartido/identificadores.ts';
 import { elegirRepresentativos } from '../../src/ui/laboratorio/revision/elegir.ts';
 import { fallosDeAccesibilidad } from '../laboratorio/accesibilidad.ts';
-import { repartirDibujos } from '../laboratorio/dibujos-que-se-miran.ts';
+import { alternados, repartirDibujos } from '../laboratorio/dibujos-que-se-miran.ts';
 import { abrirElLibro, laminasQueNoCaben } from '../laboratorio/en-el-libro.ts';
 import type { Ventana } from '../laboratorio/en-el-libro.ts';
 import { abrirHojas, dibujadas } from '../laboratorio/hojas.ts';
@@ -415,7 +415,7 @@ for (const mesa of sinMirar) {
   test.skip(`${mesa}: esta vez no se mira`, () => undefined);
 }
 
-for (const mesa of mirados) {
+for (const mesa of alternados(mirados)) {
   // Una prueba por condición: en una mesa con muchas piezas, las cinco seguidas son varios minutos.
   for (const condicion of CONDICIONES) {
     test(`${mesa}: nada se pisa, se corta ni se sale (${condicion.nombre})`, async ({ browser }) => {

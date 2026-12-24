@@ -1,0 +1,49 @@
+{
+  "id": "limites-del-recolector/ej-oyentes",
+  "huella": "c174201cb7b1db8de3e61be6dc289f70fe707f7a03f65dc4ae9fab43ef7ec6a1",
+  "huellas": {
+    "manifiesto": "848597635b85d82c864a320a846519f55ddcc981718d4d72249ea306ed8d2918",
+    "archivos": [
+      {
+        "nombre": "Oyentes.java",
+        "huella": "f2f44743f566050a0314ba0235078f5442a9480a956d130883ad5566dd557e51"
+      },
+      {
+        "nombre": "ConBaja.java",
+        "huella": "e4dad39b749e955f2c2ebf2593d29ca9da0f226d17e6c8f2de77700858d9a24a"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T15:19:00.713Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "javac": "javac 21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1398,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 33.33
+  },
+  "pasos": [
+    {
+      "id": "fuga",
+      "orden": "javac Oyentes.java && java -Xmx64m Oyentes",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "abiertas y cerradas 61, y no hay sitio para otra\n",
+      "errores": ""
+    },
+    {
+      "id": "baja",
+      "orden": "javac ConBaja.java && java -Xmx64m ConBaja",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "abiertas y cerradas las 1000, y quedan 0 oyentes\n",
+      "errores": ""
+    }
+  ]
+}

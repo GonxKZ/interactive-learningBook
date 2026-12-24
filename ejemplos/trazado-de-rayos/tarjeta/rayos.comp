@@ -1,0 +1,26 @@
+#version 460
+#extension GL_EXT_ray_query : require
+
+layout(local_size_x = 64) in;
+layout(constant_id = 0) const uint BANDERAS = gl_RayFlagsOpaqueEXT;
+layout(binding = 0) uniform accelerationStructureEXT arbol;
+layout(std430, binding = 1) readonly buffer Rayos { vec4 rayo[]; };
+layout(std430, binding = 2) writeonly buffer Sale { vec2 sale[]; };
+
+// region: consulta
+void main() {
+    uint i = gl_GlobalInvocationID.x;
+    rayQueryEXT q;
+    rayQueryInitializeEXT(q, arbol, BANDERAS, 0xFF,
+                          rayo[2 * i].xyz, 0.0, rayo[2 * i + 1].xyz, 1e30);
+    uint preguntas = 0;
+    while (rayQueryProceedEXT(q)) {  // el núcleo ha dado con algo y pregunta
+        ++preguntas;
+        rayQueryConfirmIntersectionEXT(q);  // aquí se miraría si hay agujero
+    }
+    bool da = rayQueryGetIntersectionTypeEXT(q, true) !=
+              gl_RayQueryCommittedIntersectionNoneEXT;
+    float t = da ? rayQueryGetIntersectionTEXT(q, true) : 1e30;
+    sale[i] = vec2(t, preguntas);
+}
+// endregion

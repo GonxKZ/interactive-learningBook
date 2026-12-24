@@ -1,0 +1,43 @@
+{
+  "id": "programacion-dinamica/viajante",
+  "titulo": "El viaje que pasa por todas las ciudades",
+  "archivos": [
+    "mapa.h",
+    "conjuntos.h",
+    "exacto.c",
+    "atajos.c"
+  ],
+  "pasos": [
+    {
+      "id": "exacto",
+      "titulo": "Probarlo todo o apuntar conjuntos",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 exacto.c -lm -o exacto && ./exacto",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "      12        108505111           56331"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "atajos",
+      "titulo": "Podar, y conformarse con menos",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 atajos.c -lm -o atajos && ./atajos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "descruzando"
+        }
+      },
+      "limites": {
+        "segundos": 600,
+        "memoriaMiB": 2048
+      }
+    }
+  ],
+  "determinista": true
+}

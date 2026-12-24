@@ -1,0 +1,29 @@
+{
+  "id": "algoritmos-de-cadenas/orilla",
+  "huella": "9b17e7fd99b19a1508599346675bf9b157d9bf3f6a50fb5c80fb114c2fb93b95",
+  "huellas": {
+    "manifiesto": "69911c3b53cb839d2d82f4c10814acd25bd2129adf96c35fd4ba1780d639304c",
+    "archivos": [
+      {
+        "nombre": "orilla.cpp",
+        "huella": "53453b852cc5aff046bd639ad7fff5a0b26214e9b245bbd6f4194abccdd49c60"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T15:00:43.429Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "orilla",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 -mavx2 orilla.cpp -o orilla && ./orilla",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "cien letras al principio de una página: no está\ncien letras al final de una página: Segmentation fault\n",
+      "errores": ""
+    }
+  ]
+}

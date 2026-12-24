@@ -1,0 +1,24 @@
+{
+  "id": "patrones-paralelos/areas",
+  "titulo": "Sumar un rectángulo con cuatro lecturas",
+  "archivos": [
+    "areas.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "areas",
+      "titulo": "Una foto de cinco por cinco y su tabla",
+      "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror -O2 areas.cpp -o areas && ./areas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "los nueve del centro"
+        }
+      },
+      "limites": {
+        "segundos": 300
+      }
+    }
+  ],
+  "determinista": true
+}

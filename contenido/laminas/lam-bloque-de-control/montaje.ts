@@ -204,7 +204,7 @@ function conMakeShared(estado: Estado): readonly Solido[] {
       ? puntero('shared-2', 'puntero', 'shared_ptr q', [IZQUIERDA + 6, SUELO, Z_PUNTEROS], estado)
       : []),
     ...(mira
-      ? puntero('weak', 'junto/observadores', 'weak_ptr w', [IZQUIERDA - 6, SUELO, Z_DELANTE], estado)
+      ? puntero('weak', 'junto/observadores', 'weak_ptr w', [IZQUIERDA - 6.8, SUELO, Z_DELANTE + 0.1], estado)
       : []),
   ];
   const quienes = [
@@ -218,7 +218,7 @@ function conMakeShared(estado: Estado): readonly Solido[] {
       id === 'weak' ? 'junto/observadores' : `puntero/${cual}`,
       encimaDe(punteros, `${id}/${cual}`, 0, id === 'weak' ? -1 : 1),
       a,
-      { arco: 1.6 },
+      { arco: id === 'weak' ? 0.7 : 1.6 },
       { ...(id === 'weak' ? MIRON : DUENO), luz: Math.max(0.15, hayLuz(estado, id)) },
     );
     // La punta es del puntero entero, y así al mirarlo se ve también adónde llega.
@@ -239,7 +239,7 @@ function conMakeShared(estado: Estado): readonly Solido[] {
         impresos: [
           devuelto
             ? letra('32 bytes libres', 1.8, [0, 0], { letra: 'interfaz' })
-            : letra('32 bytes de una vez', 1.5, [4.2, 2.3], { letra: 'interfaz' }),
+            : letra('32 bytes de una vez', 1.45, [4.7, 2.25], { letra: 'interfaz' }),
         ],
       },
     ),
@@ -319,7 +319,7 @@ function conNew(estado: Estado): readonly Solido[] {
             'aparte/bloque',
             encimaDe(bloque, 'aparte/direccion'),
             [izquierda + 16 * BYTE - 0.7, SUELO + 1.9, enObjeto[2] - 0.8],
-            { arco: 1.4 },
+            { arco: 0.5 },
             { ...SUBE, luz: Math.max(0.15, hayLuz(estado, 'aparte/bloque')) },
           ),
         ]

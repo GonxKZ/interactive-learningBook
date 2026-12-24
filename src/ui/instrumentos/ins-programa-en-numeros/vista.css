@@ -1,0 +1,307 @@
+@import '../formas/formas.css';
+
+@layer componentes {
+  /*
+   * Dos columnas de ocho celdas, cada una con su margen a la izquierda, y por los márgenes bajan las flechas. El contador
+   * cae encima del primero, y la dirección de la orden, encima del segundo.
+   */
+  .numeros {
+    --renglon: clamp(1.5rem, (var(--alto-de-dibujo, 30rem) - 9rem) / 8, 1.875rem);
+    --margen: 1rem;
+
+    display: grid;
+    grid-template-rows: auto 0.75rem repeat(8, var(--renglon)) auto;
+    grid-template-columns: var(--margen) minmax(0, 1fr) var(--margen) minmax(0, 1fr);
+    font-size: var(--letra-chica);
+  }
+
+  .numeros b {
+    font-family: var(--letra-codigo);
+    font-weight: inherit;
+  }
+
+  /* — Los registros ————————————————————————————————————————————————————————————— */
+
+  .numeros__registro {
+    display: grid;
+    grid-row: 1;
+    gap: 0.125rem;
+    justify-items: start;
+    color: var(--tinta-secundaria);
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+
+  .numeros__registro[data-cual='contador'] {
+    grid-column: 1 / 3;
+    justify-self: start;
+  }
+
+  .numeros__registro[data-cual='orden'] {
+    grid-column: 1 / 4;
+    justify-items: end;
+    justify-self: end;
+  }
+
+  .numeros__registro[data-cual='acumulador'] {
+    grid-column: 4;
+    justify-items: end;
+    justify-self: end;
+  }
+
+  .numeros__registro .formas-caja {
+    min-inline-size: max(1.5rem, calc(2ch + 0.5rem));
+    padding-inline: 0.1875rem;
+    font-size: var(--letra-de-dato);
+    line-height: 1.375rem;
+    text-align: center;
+  }
+
+  .numeros__registro[data-cual='acumulador'] .formas-caja {
+    min-inline-size: calc(3ch + 0.5rem);
+  }
+
+  .numeros__mitades {
+    display: flex;
+  }
+
+  .numeros__mitades > .formas-caja:first-child {
+    font-size: var(--letra-chica);
+  }
+
+  .numeros__mitades > .formas-caja + .formas-caja {
+    border-inline-start: 0;
+  }
+
+  /* — La memoria ———————————————————————————————————————————————————————————————— */
+
+  .numeros__memoria,
+  .numeros__flecha {
+    display: grid;
+    grid-row: 2 / -1;
+    grid-column: 1 / -1;
+    grid-template-rows: subgrid;
+    grid-template-columns: subgrid;
+    pointer-events: none;
+  }
+
+  .numeros__memoria > * {
+    pointer-events: auto;
+  }
+
+  .numeros__celda {
+    display: grid;
+    grid-row: calc(var(--fila) + 2);
+    grid-column: calc(var(--columna) * 2 + 2);
+    grid-template-columns: 2ch calc(3ch + 0.5rem) minmax(0, 1fr);
+    column-gap: 0.1875rem;
+    align-items: center;
+    font-family: var(--letra-codigo);
+  }
+
+  .numeros__celda > small {
+    color: var(--tinta-secundaria);
+    font-size: inherit;
+    text-align: end;
+  }
+
+  .numeros__celda > .formas-caja {
+    font-size: var(--letra-de-dato);
+    line-height: calc(var(--renglon) - 0.25rem);
+    text-align: center;
+  }
+
+  .numeros__celda > span {
+    color: var(--tinta-secundaria);
+    white-space: nowrap;
+  }
+
+  .numeros__pie {
+    grid-row: 10;
+    grid-column: 1 / -1;
+    padding-block-start: 0.25rem;
+    color: var(--tinta-secundaria);
+    font-size: var(--cuerpo-rotulo);
+  }
+
+  /* — Las flechas: bajan por el margen, y si cambian de columna corren antes por arriba ————————— */
+
+  .numeros__flecha {
+    --tinta-de-flecha: var(--tinta-secundaria);
+    --carril: 0.25rem;
+    --alto-del-tramo: 0.25rem;
+  }
+
+  .numeros__flecha[data-de='instruccion/direccion'] {
+    --tinta-de-flecha: var(--acento);
+    --carril: 0.5625rem;
+    --alto-del-tramo: 0.5rem;
+  }
+
+  .numeros__flecha[data-encendida] {
+    --tinta-de-flecha: var(--tinta);
+  }
+
+  .numeros__flecha > i {
+    box-sizing: border-box;
+    margin-inline-start: var(--carril);
+    border: 0 solid var(--tinta-de-flecha);
+  }
+
+  /* De debajo del registro al otro margen. */
+  .numeros__flecha > i:first-child {
+    display: none;
+    grid-row: 1;
+    grid-column: 1 / 4;
+    block-size: var(--alto-del-tramo);
+    margin-inline-end: calc(var(--margen) - var(--carril) - 1.5px);
+    border-block-end-width: 1.5px;
+  }
+
+  .numeros__flecha[data-cruza] > i:first-child {
+    display: block;
+  }
+
+  .numeros__flecha[data-de='contador'] > i:first-child {
+    border-inline-start-width: 1.5px;
+  }
+
+  .numeros__flecha[data-de='instruccion/direccion'] > i:first-child {
+    border-inline-end-width: 1.5px;
+  }
+
+  /* Y por el margen hasta la celda. */
+  .numeros__flecha > i:last-child {
+    position: relative;
+    grid-row: 1 / calc(var(--fila) + 3);
+    grid-column: calc(var(--columna) * 2 + 1);
+    margin-block-end: calc(var(--renglon) / 2 - 0.75px);
+    border-block-end-width: 1.5px;
+    border-inline-start-width: 1.5px;
+  }
+
+  .numeros__flecha[data-cruza] > i:last-child {
+    margin-block-start: calc(var(--alto-del-tramo) - 1.5px);
+  }
+
+  .numeros__flecha > i:last-child::after {
+    position: absolute;
+    inset-block-end: calc(-0.1875rem - 0.75px);
+    inset-inline-end: -1px;
+    border-block: 0.1875rem solid transparent;
+    border-inline-start: 0.3125rem solid var(--tinta-de-flecha);
+    content: '';
+  }
+
+  /* — Poner un número ——————————————————————————————————————————————————————————— */
+
+  .numeros__corregir {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--e2);
+    align-items: center;
+    font-size: var(--cuerpo-rotulo);
+  }
+
+  .numeros__corregir > input {
+    flex: 1 1 3.5rem;
+    min-inline-size: 44px;
+    max-inline-size: 6rem;
+  }
+
+  .numeros__corregir :is(input, select, button) {
+    min-block-size: max(44px, 1.75rem);
+    padding-inline: var(--e2);
+    border: var(--trazo) solid var(--linea-firme);
+    border-radius: 2px;
+    background: var(--papel-elevado);
+    color: var(--tinta);
+    font: inherit;
+  }
+
+  .numeros__corregir :is(input, select) {
+    font-family: var(--letra-codigo);
+  }
+
+  .numeros__corregir button {
+    cursor: pointer;
+  }
+
+  .numeros__corregir :disabled {
+    color: var(--tinta-secundaria);
+    cursor: default;
+  }
+
+  /*
+   * Con la letra al doble en un teléfono no caben dos columnas. Las celdas van en una, la orden baja a su propio renglón
+   * y las dos flechas van por el único margen que queda.
+   */
+  @container vista (max-width: 13rem) {
+    .numeros {
+      grid-template-rows: auto auto 0.75rem repeat(16, var(--renglon)) auto;
+      grid-template-columns: var(--margen) minmax(0, 1fr);
+    }
+
+    .numeros__registro {
+      font-size: min(1em, 9cqi);
+    }
+
+    .numeros__registro:is([data-cual='contador'], [data-cual='acumulador']) {
+      grid-column: 1 / -1;
+    }
+
+    .numeros__registro[data-cual='orden'] {
+      grid-row: 2;
+      grid-column: 1 / -1;
+      justify-items: start;
+      justify-self: start;
+      margin-inline-start: var(--margen);
+    }
+
+    .numeros__memoria,
+    .numeros__flecha {
+      grid-row: 3 / -1;
+    }
+
+    .numeros__flecha[data-de='contador'] {
+      grid-row: 2 / -1;
+    }
+
+    .numeros__celda {
+      grid-row: calc(var(--celda) + 2);
+      grid-column: 2;
+    }
+
+    .numeros__pie {
+      grid-row: 18;
+    }
+
+    .numeros__flecha[data-cruza] > i:first-child {
+      display: none;
+    }
+
+    .numeros__flecha > i:last-child {
+      grid-row: 1 / calc(var(--celda) + 3);
+      grid-column: 1;
+    }
+
+    .numeros__flecha[data-de='contador'] > i:last-child {
+      grid-row: 1 / calc(var(--celda) + 4);
+    }
+
+    .numeros__flecha[data-cruza] > i:last-child {
+      margin-block-start: 0;
+    }
+  }
+
+  /* — Al elegir la memoria se señala su pie, y no la rejilla entera ——————————————————————— */
+
+  .numeros__memoria:is([data-elegida], [data-senalada], [data-vecina], :focus-visible) {
+    outline: none;
+  }
+
+  .numeros__memoria:is([data-elegida], [data-senalada], :focus-visible) > .numeros__pie {
+    outline: 1.5px solid var(--tinta);
+    outline-offset: 1px;
+  }
+}

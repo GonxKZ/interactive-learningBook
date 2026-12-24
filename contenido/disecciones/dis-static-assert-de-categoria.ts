@@ -56,7 +56,7 @@ const diseccion: Diseccion = {
       padre: null,
       nombre: '`static_assert`',
       categoria: 'norma',
-      queEs: 'Para la compilación si lo de dentro es falso.',
+      queEs: 'Detiene la compilación si lo de dentro es falso.',
       porQue: 'Al ejecutar no queda nada de ella.',
       sinElla: 'La hipótesis se quedaría en un comentario.',
       cita: { recurso: NORMA, lugar: '§9.1, párr. 10' },

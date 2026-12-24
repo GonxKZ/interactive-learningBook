@@ -6,7 +6,7 @@ export default definirTermino({
   ingles: 'five analyses of a line',
   variantes: ['los cinco análisis', 'cinco análisis'],
   necesidad:
-    'Una línea se entiende mal casi siempre porque se contesta a una pregunta con la respuesta de otra. Se ve un `&&`, que es de los tipos, y se da por hecho que algo se mueve, que es de las operaciones.',
+    'Muchas veces una línea se entiende mal porque se contesta a una pregunta con la respuesta de otra. Se ve un `&&`, que es de los tipos, y se da por hecho que algo se mueve, que es de las operaciones.',
   definicion:
     'Las cinco preguntas con las que este libro lee una línea. Qué va con qué, quién es cada nombre, qué tipo tiene cada cosa, qué operación se elige y qué ocurre al ejecutarla.',
   frontera:

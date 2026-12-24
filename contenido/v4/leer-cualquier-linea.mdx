@@ -34,7 +34,7 @@ Mirarlo todo a la vez no funciona. Se lee <Define id="lectura-en-varias-pasadas"
 5. Qué devuelve. Un vector de `range_value_t<R>`, que es el tipo de lo que hay en el rango. Si entran textos, salen textos.
 6. Qué hace. No lo dice.
 
-La última pasada es corta, y es donde más se inventa. En el programa hay dos funciones con esa misma declaración, letra por letra.
+La última pasada es corta, y en ella es fácil inventarse algo. En el programa hay dos funciones con esa misma declaración, letra por letra.
 
 <Predice id="dos-cuerpos" pregunta="Se llama primero a una y luego a la otra con el mismo vector, que lleva «do», «re» y «mi». ¿Cómo queda ese vector?">
   <Opcion>Con las tres notas después de cada llamada</Opcion>
@@ -81,7 +81,7 @@ En los tipos hay que buscar quién los ha puesto. `Callable` lo escribe el const
 
 De la operación, la línea no dice nada. Cuando lo que se llama es un objeto de una clase, el compilador busca en ella un `operator()` <F id="07-spec-2023-wg21-cpp23-n4950" en="§12.2.2.2.3, párr. 1" />. Si al crear `f` se le pasa una función corriente, entonces `Callable` es el tipo de esa función, y la misma línea 17, sin cambiar una letra, la llama directamente sin buscar ningún operador.
 
-La quinta es la que más se olvida, porque la respuesta está en otra parte del programa. `function_ref` se queda solo con la dirección de la lambda, así que alguien tiene que encargarse de que la lambda siga existiendo mientras se use. Encima de la clase, en LLVM, hay un comentario que dice que «en general no es seguro guardar una `function_ref`» <Epi c="implementacion">(`STLFunctionalExtras.h`, líneas 35 y 36, en la versión 21.1.8)</Epi>. En la línea 35 la lambda está escrita en el mismo sitio en el que se crea `f`. Compilada así:
+La quinta se olvida con facilidad, porque la respuesta está en otra parte del programa. `function_ref` se queda solo con la dirección de la lambda, así que alguien tiene que encargarse de que la lambda siga existiendo mientras se use. Encima de la clase, en LLVM, hay un comentario que dice que «en general no es seguro guardar una `function_ref`» <Epi c="implementacion">(`STLFunctionalExtras.h`, líneas 35 y 36, en la versión 21.1.8)</Epi>. En la línea 35 la lambda está escrita en el mismo sitio en el que se crea `f`. Compilada así:
 
 <Salida ejemplo="leer-cualquier-linea/llvm" paso="temporal" />
 
@@ -160,7 +160,7 @@ Para esto hay que tener una hipótesis. Si no se te ocurre ninguna, declara una 
 
 Quitando lo que es de la biblioteca, `copia` es un vector de iteradores de un `std::vector<int>`.
 
-Una `static_assert` sirve para los tipos, y a través de ellos para saber a quién se refiere un nombre o qué operación se ha elegido. Lo que ocurre al ejecutar no lo ve. Si la lambda sigue viva lo dice AddressSanitizer, como en el caso de antes.
+Una `static_assert` sirve para los tipos y para lo que se puede calcular al compilar, y con eso se sabe también a quién se refiere un nombre o qué operación se ha elegido. Lo que ocurre al ejecutar no lo ve. Si la lambda sigue viva lo dice AddressSanitizer, como en el caso de antes.
 
 En esta mesa se puede cambiar lo que hay entre los paréntesis de `decltype` y ver qué sale:
 
@@ -360,7 +360,7 @@ Los cuatro programas escriben lo mismo. Cada uno lleva doce líneas que se han c
 
 <Desarrolla tema="mapa-del-volumen" />
 
-Cuando una línea se resiste, casi siempre es por una de las cinco preguntas. Busca la tuya:
+Cuando una línea se resiste, es por alguna de las cinco preguntas. Busca la tuya:
 
 <Comparativa titulo="El volumen, ordenado por lo que se pregunta">
 

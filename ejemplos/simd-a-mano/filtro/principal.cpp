@@ -8,7 +8,7 @@ using Filtro = int(int*, const int*, int, int);
 Filtro con_salto, sin_salto, comprimiendo, comprimiendo_a_memoria;
 int main() {
     fijar();
-    constexpr int n = 65536;
+    constexpr int n = 262144;  // con menos, el procesador se aprende qué números pasan
     std::vector<int> v(n), sale(n + 16), bien(n + 16);
     std::mt19937 azar(1);
     for (int& x : v) x = azar() % 100;

@@ -1,6 +1,6 @@
 {
   "id": "simd-a-mano/filtro",
-  "huella": "8ef0ebb84e968f51a94de6ec99fa3254c66a4c9e65a46a0149c7f0d96f32dbf4",
+  "huella": "18151a6236c1cf16ba2c38a7d2f0b8519cc7c06edb3fc2ab0afc3262b79518af",
   "huellas": {
     "manifiesto": "957243ee077528670010f92038567c8149d58257857d9e607696ffcfd4009b4c",
     "archivos": [
@@ -10,15 +10,15 @@
       },
       {
         "nombre": "principal.cpp",
-        "huella": "c8253cac966cad5dfa672ad79e45c1b80537b170b95b0996d791c2f65bc01453"
+        "huella": "678c8ef2a1093b1763d479950ae52757cb259f790d1841ffb148d9f92a4b6370"
       },
       {
         "nombre": "medir.hpp",
-        "huella": "2ecb9f7a057fd2ad735e340064fdee1a7b23a91cf5ff228cee28a06e013c8771"
+        "huella": "ac431fa150a99fe9a6efaa7cee0128063a40c686c8d695927c46187b2eb5c500"
       }
     ]
   },
-  "ejecutado": "2026-12-23T15:14:39.645Z",
+  "ejecutado": "2026-12-24T19:35:47.906Z",
   "herramientas": {
     "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
@@ -26,10 +26,10 @@
   },
   "estado": {
     "perfil": "low-power",
-    "megahercios": 1397,
+    "megahercios": 1399,
     "megaherciosPermitidos": 4001,
     "turbo": true,
-    "carga": 37.2
+    "carga": 30.66
   },
   "pasos": [
     {
@@ -37,7 +37,7 @@
       "orden": "g++ -std=c++23 -Wall -Wextra -O2 -march=x86-64-v4 filtro.cpp principal.cpp -o filtro && ./filtro",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "ciclos por número         0 %   10 %   50 %   90 %  100 %\ncon salto                2.00   3.00   5.79   1.58   1.34\nsin salto                2.49   2.43   2.41   2.22   2.01\ncomprimiendo             0.48   0.51   0.38   0.49   0.37\ndirecto a la memoria     4.13   4.99   5.20   5.22   5.24\n",
+      "salida": "ciclos por número         0 %   10 %   50 %   90 %  100 %\ncon salto                2.00   3.72  12.30   3.37   1.34\nsin salto                2.43   2.42   2.40   2.29   2.03\ncomprimiendo             0.37   0.42   0.43   0.41   0.37\ndirecto a la memoria     4.13   5.06   5.29   5.36   5.27\n",
       "errores": ""
     }
   ]

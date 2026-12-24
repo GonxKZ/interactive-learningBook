@@ -3,10 +3,13 @@
 #include <chrono>
 #include <cstdint>
 #include <sched.h>
+#include <sys/prctl.h>
 
 // region: fijar
-// Deja el programa en el procesador en el que está ahora.
+// Deja el programa en el procesador en el que está ahora, y le pide a Linux que no ponga a nadie en el otro hilo del
+// núcleo.
 inline void fijar() {
+    prctl(PR_SCHED_CORE, PR_SCHED_CORE_CREATE, 0, PR_SCHED_CORE_SCOPE_THREAD_GROUP, 0);
     cpu_set_t uno;
     CPU_ZERO(&uno);
     CPU_SET(sched_getcpu(), &uno);

@@ -110,7 +110,6 @@ describe('el árbol', () => {
 
   it('la nota de cada suma dice el paso que la hizo, aunque después la use otra', () => {
     const [escenario] = mesaDelOrden.escenarios;
-    if (escenario === undefined) throw new Error('Falta la escena');
     const partida = empezar(motor, escenario, { ...BASE, manera: 'parejas' });
     const pista = alargar(motor, partida, escenario.horizonte, 100);
     const sumas = pista.pasos.map((_, indice) => indice + 1);

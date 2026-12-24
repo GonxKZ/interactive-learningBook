@@ -168,7 +168,7 @@ function Pie({ estado, pieza }: Pick<Props, 'estado' | 'pieza'>) {
       <span className="maquina__salida" {...pieza('salida')}>
         <span>Salida</span>{' '}
         {lineas.length === 0 ? (
-          <small>nada todavía</small>
+          <small>vacía</small>
         ) : (
           lineas.map((linea, lugar) => (
             <code key={lugar} {...pieza(`salida-${lugar + 1}`)}>

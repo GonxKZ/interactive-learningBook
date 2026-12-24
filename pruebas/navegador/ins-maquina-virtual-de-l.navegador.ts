@@ -59,10 +59,13 @@ test('al devolver, la `i` pasa de la pila a su celda', async ({ page }) => {
 test('el lector escribe su programa, y si está mal se le dice en qué línea', async ({ page }) => {
   const mesa = await abrir(page, 'dos-que-comparten', 390, 844);
   const programa = mesa.getByRole('textbox', { name: 'El programa' });
+  const empezar = mesa.getByRole('button', { name: 'Empezar con esto' });
   await programa.fill('fn principal() {\n    escribe(texto(6 * 7));\n}\n');
+  await empezar.click();
   await tira(mesa).press('End');
   await expect(pieza(mesa, 'salida-1')).toHaveText('42');
   await programa.fill('fn principal() {\n    escribe(6);\n}\n');
+  await empezar.click();
   await expect(mesa).toContainText('Línea 2.');
 });
 

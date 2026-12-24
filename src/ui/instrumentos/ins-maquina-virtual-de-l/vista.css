@@ -227,6 +227,13 @@
     block-size: 21rem;
   }
 
+  /* Deja sitio encima del título para el renglón con el que acaba el párrafo de antes. */
+  @media screen and (min-width: 40rem) {
+    .maquina {
+      block-size: min(var(--alto-de-dibujo) - 1rem, 26rem);
+    }
+  }
+
   /* En un teléfono van una debajo de otra, y del código quedan la que toca y sus vecinas. */
   @container vista (max-width: 25.99rem) {
     .maquina {

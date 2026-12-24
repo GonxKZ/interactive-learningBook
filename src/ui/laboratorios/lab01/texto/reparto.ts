@@ -76,7 +76,8 @@ export function puntoQueToca({ lineas, linea, hechos, texto, parada }: EstadoDeT
 export function byteALaVista(estado: EstadoDeTexto): number {
   const ultimo = Math.max(0, estado.bytes.length - 1);
   const { lineas, linea, parada } = estado;
-  const escribe = lineas[linea]?.clase === 'escribe';
+  // Cuando ya no queda ninguna línea, cuenta la última.
+  const escribe = lineas[Math.min(linea, lineas.length - 1)]?.clase === 'escribe';
   if (parada === null && escribe) return ultimo;
   return estado.leyendo === null ? 0 : Math.min(ultimo, byteQueToca(estado) ?? estado.hechos);
 }

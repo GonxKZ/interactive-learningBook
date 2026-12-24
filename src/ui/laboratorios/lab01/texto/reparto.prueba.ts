@@ -61,6 +61,14 @@ describe('por dónde va', () => {
     expect(todos.map((estado) => byteALaVista(estado))).toEqual([0, 0, 0, 1, 2, 0]);
   });
 
+  it('al acabar de escribir, el último byte se queda a la vista', () => {
+    const [escribir] = enieEnUtf8.lineas;
+    if (escribir === undefined) throw new Error('El programa no tiene líneas');
+    const todos = estados({ ...enieEnUtf8, lineas: [escribir] });
+    expect(todos.map(({ bytes }) => bytes.length)).toEqual([0, 1, 3]);
+    expect(todos.map((estado) => byteALaVista(estado))).toEqual([0, 0, 2]);
+  });
+
   it('una línea está hecha, le toca, falta o se ha parado', () => {
     const roto = estados({
       entrada: { clase: 'bytes', bytes: [0xff] },

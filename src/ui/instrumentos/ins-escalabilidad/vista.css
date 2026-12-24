@@ -107,7 +107,17 @@
   }
 
   .hilos-tiempo__caja > span:first-child {
+    position: relative;
     inline-size: calc(var(--serie) * 100%);
+  }
+
+  /* Por poco que sea lo que hace uno solo, se acierta con el dedo. */
+  .hilos-tiempo__caja > span:first-child::after {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    inline-size: max(100%, var(--dedo));
+    content: '';
   }
 
   .hilos-tiempo__caja > span + span {
@@ -156,16 +166,11 @@
     font-weight: inherit;
   }
 
-  .hilos-mandos input {
+  .hilos-mandos input,
+  .hilos-mandos button {
     inline-size: 100%;
-    min-block-size: var(--dedo);
+    min-block-size: 45px;
     margin: 0;
     accent-color: var(--acento);
-  }
-
-  @media (pointer: coarse) {
-    .hilos-mandos input {
-      min-block-size: 45px;
-    }
   }
 }

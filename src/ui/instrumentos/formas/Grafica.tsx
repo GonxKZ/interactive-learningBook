@@ -33,6 +33,7 @@ export interface EjeEscrito extends Eje {
 export interface PuntoMirado {
   readonly id?: IdPieza;
   readonly x: number;
+  /** Si pasa del final del eje, el punto se queda en el borde y señala hacia arriba. */
   readonly y: number;
   /** Lo que se lee a su lado: «8 núcleos: 4,7». Hasta unas 25 letras, que es lo que cabe en un teléfono. */
   readonly texto: string;
@@ -43,7 +44,7 @@ export function Grafica({
   series,
   ejeX,
   ejeY,
-  rayas = [],
+  rayas,
   punto,
   letrasDeY,
   pieza,
@@ -55,6 +56,7 @@ export function Grafica({
   readonly series: readonly Serie[];
   readonly ejeX: EjeEscrito;
   readonly ejeY: EjeEscrito;
+  /** Si las hay en algún momento, se pasa siempre, aunque sea vacía: así se les guarda el sitio y nada se mueve. */
   readonly rayas?: readonly Raya[];
   readonly punto?: PuntoMirado;
   /** Las letras del número más largo del eje de la izquierda. */
@@ -75,7 +77,7 @@ export function Grafica({
       })
       .join(' ');
   const enX = (x: number): Medidas => ({ '--x': lugarEn(ejeX, x) });
-  const enY = (y: number): Medidas => ({ '--y': 1 - lugarEn(ejeY, y) });
+  const enY = (y: number): Medidas => ({ '--y': 1 - Math.min(1, lugarEn(ejeY, y)) });
   return (
     <div className="formas-grafica" style={medidas}>
       {/* Una sola curva no se confunde con otra: ya la nombran los ejes. */}
@@ -97,7 +99,7 @@ export function Grafica({
       <span className="formas-grafica__nombre-y">{ejeY.nombre}</span>
       <div
         className="formas-grafica__caja"
-        data-rayas={rayas.length === 0 ? undefined : ''}
+        data-rayas={rayas === undefined ? undefined : ''}
         {...siSeToca(pieza, id)}
       >
         {(ejeY.numeros ?? numerosDe(ejeY, 4, ejeY.base)).map((y) => (
@@ -110,7 +112,7 @@ export function Grafica({
             <b>{ejeX.escribir(x)}</b>
           </i>
         ))}
-        {rayas.map(({ x, nombre }) => (
+        {rayas?.map(({ x, nombre }) => (
           <i key={nombre} className="formas-grafica__raya" style={enX(x)}>
             <b>{nombre}</b>
           </i>
@@ -126,6 +128,7 @@ export function Grafica({
             className="formas-grafica__punto"
             data-lado={lugarEn(ejeX, punto.x) > 0.5 ? 'izquierda' : 'derecha'}
             data-alto={lugarEn(ejeY, punto.y) > 0.8 ? '' : undefined}
+            data-fuera={punto.y > ejeY.hasta ? '' : undefined}
             style={{ ...enX(punto.x), ...enY(punto.y) }}
             {...siSeToca(pieza, punto.id)}
           >

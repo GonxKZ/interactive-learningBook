@@ -50,7 +50,7 @@ function Tira({ estado, caja, pieza }: DeEstado & { readonly caja: IdPieza }) {
   const lotes = lotesDe(configuracion);
   const seTocan = lotes <= SE_TOCAN;
   return (
-    <span className="transf-tira">
+    <span className="transf-tira" data-se-tocan={seTocan ? '' : undefined}>
       {Array.from({ length: lotes }, (_, i) => i + 1).map((lote) => {
         const aqui = dondeEsta(estado, lote) === caja;
         const suyo: Medidas = { '--bytes': bytesDe(configuracion, lote) };

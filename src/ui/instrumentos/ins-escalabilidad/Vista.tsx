@@ -40,14 +40,15 @@ function Rendimiento({
       series={seriesDe(estado, { tope, entera: seMueve, medidas: 'medidas' })}
       ejeX={{
         nombre: 'Hilos',
-        desde: 1,
+        // Con cero, el punto de un hilo no cae encima de los números del otro eje.
+        desde: 0,
         hasta,
         numeros: hasta > 8 ? [1, 4, 8, 12, 16] : [1, 2, 4, 6, 8],
         escribir: String,
       }}
       ejeY={{ nombre: 'Rinden como tantos hilos', desde: 0, hasta: tope, escribir: cifra }}
       rayas={mejor < hilos ? [{ x: mejor, nombre: 'el máximo' }] : []}
-      punto={{ id: 'rinden', x: hilos, y: Math.min(tope, ahora), texto: cifra(ahora) }}
+      punto={{ id: 'rinden', x: hilos, y: ahora, texto: cifra(ahora) }}
       letrasDeY={2}
       pieza={pieza}
       debajo={

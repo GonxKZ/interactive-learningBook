@@ -73,7 +73,7 @@
     position: relative;
     display: grid;
     place-items: center;
-    block-size: clamp(3rem, var(--alto-de-dibujo) - 20rem, 7rem);
+    block-size: clamp(3rem, var(--alto-de-dibujo, 25rem) - 20rem, 7rem);
   }
 
   .transf-hilos > [data-generacion] {
@@ -170,17 +170,25 @@
     align-items: center;
   }
 
-  /* En media página, cada trozo de la tira tiene que medir lo que un dedo. */
-  @container vista (max-width: 15rem) {
+  /* En media página o en un teléfono, cada trozo de la tira tiene que medir lo que un dedo. */
+  @container vista (max-width: 18rem) {
     .transf-acabados {
       grid-template-columns: minmax(0, 1fr);
     }
   }
 
-  /* Con la letra al doble, el nombre del cable y el lote no caben a la vez. */
+  /* Con la letra al doble, el nombre del cable y el lote no caben a la vez, y en un renglón no hay dedo para ocho. */
   @container vista (max-width: 12rem) {
     .transf-cable {
       grid-template-columns: minmax(0, 1fr);
+    }
+
+    .transf-tira[data-se-tocan] {
+      flex-wrap: wrap;
+    }
+
+    .transf-tira[data-se-tocan] > i {
+      flex: 1 0 22%;
     }
   }
 

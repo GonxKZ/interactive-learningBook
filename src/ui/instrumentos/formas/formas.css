@@ -910,6 +910,13 @@
     translate: -50%;
   }
 
+  /* Con la letra al doble no caben todos los números, y se escribe uno sí y otro no. */
+  @container vista (max-width: 12rem) {
+    .formas-grafica__x:nth-child(even of .formas-grafica__x) > b {
+      display: none;
+    }
+  }
+
   .formas-grafica i {
     font-style: normal;
   }
@@ -967,6 +974,12 @@
     border: 2px solid var(--papel-elevado);
     border-radius: 50%;
     background: var(--tinta);
+  }
+
+  .formas-grafica__punto[data-fuera] > i {
+    border: 0;
+    border-radius: 0;
+    clip-path: polygon(50% 0, 100% 100%, 0 100%);
   }
 
   .formas-grafica__punto > b {

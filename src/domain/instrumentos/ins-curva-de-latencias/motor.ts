@@ -254,7 +254,7 @@ function siguiente({ medidas }: Estado): Accion | null {
   return kib === undefined ? null : { tipo: 'medir', kib };
 }
 
-const conUnDecimal = escritor({ maximumFractionDigits: 1 });
+export const conUnDecimal = escritor({ maximumFractionDigits: 1 });
 
 export const nombreDe = (nivel: number): string => `L${nivel + 1}`;
 

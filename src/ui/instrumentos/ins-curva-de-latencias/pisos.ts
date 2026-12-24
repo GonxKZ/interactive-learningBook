@@ -35,7 +35,7 @@ export function pisosDe(estado: Estado): readonly Piso[] {
     ...estado.caches.map(({ kib, ciclos }, nivel) => ({
       id: `cache/${nivel}`,
       nombre: nombreDe(nivel),
-      datos: [tamano(kib), enCiclos(ciclos)],
+      datos: [`caben ${tamano(kib)}`, enCiclos(ciclos)],
       hasta: kib,
       sirve: sirve(nivel),
     })),

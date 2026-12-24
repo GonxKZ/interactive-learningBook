@@ -2,75 +2,79 @@
 @import '../formas/formas.css';
 
 @layer componentes {
-  /* — La ficha que corre por el eje ————————————————————————————————————————————— */
+  /* — La lista, que se estira con el dedo ——————————————————————————————————————— */
 
-  .curva-tira {
-    --ficha: 14px;
+  .curva-lista > p {
+    display: flex;
+    justify-content: space-between;
+    color: var(--tinta-secundaria);
+  }
 
+  .curva-lista__barra {
+    --asa: 0.625rem;
+
+    position: relative;
+    display: block;
+    /* Lo que mide un dedo, con la barra en medio. */
+    block-size: 45px;
+  }
+
+  .curva-lista__barra::before {
     position: absolute;
-    z-index: 1;
-    inset-block-start: 100%;
-    inset-inline: calc(-0.5 * var(--ficha));
-    inline-size: calc(100% + var(--ficha));
-    block-size: var(--dedo);
+    inset-block: calc(50% - 4px);
+    inset-inline: 0;
+    border-block-end: var(--trazo) solid var(--linea);
+    background: linear-gradient(var(--acento) 0 0) no-repeat 0 / calc(var(--x) * 100%) 100%;
+    content: '';
+  }
+
+  .curva-lista__barra > i {
+    position: absolute;
+    inset-block: calc(50% - 0.625rem);
+    inset-inline-start: calc(var(--x) * 100%);
+    box-sizing: border-box;
+    inline-size: var(--asa);
+    border: var(--trazo-firme) solid var(--acento);
+    border-radius: 3px;
+    background: var(--papel-elevado);
+    translate: -50%;
+  }
+
+  /* La de verdad no se ve: encima de la barra, y con el asa del mismo ancho, para que caiga donde el dibujo. */
+  .curva-lista input {
+    position: absolute;
+    inset-block: 0;
+    inset-inline: calc(-0.5 * var(--asa));
+    inline-size: calc(100% + var(--asa));
     margin: 0;
     background: none;
     appearance: none;
     cursor: ew-resize;
   }
 
-  .curva-tira:disabled {
+  .curva-lista input:disabled {
     cursor: default;
   }
 
-  .curva-tira::-webkit-slider-thumb {
-    inline-size: var(--ficha);
-    block-size: var(--dedo);
+  .curva-lista input::-webkit-slider-thumb {
+    inline-size: var(--asa);
+    block-size: 45px;
     appearance: none;
     background: none;
   }
 
-  .curva-tira::-moz-range-thumb {
-    inline-size: var(--ficha);
-    block-size: var(--dedo);
+  .curva-lista input::-moz-range-thumb {
+    inline-size: var(--asa);
+    block-size: 45px;
     border: 0;
     background: none;
   }
 
-  .curva-ficha {
-    position: absolute;
-    inset-block-start: calc(100% + 1px);
-    inset-inline-start: calc(var(--x) * 100%);
-    inline-size: 14px;
-    block-size: 9px;
-    background: var(--acento);
-    clip-path: polygon(50% 0, 100% 100%, 0 100%);
-    translate: -50%;
-  }
-
-  .curva-tira:focus-visible {
+  .curva-lista input:focus-visible {
     outline-offset: -2px;
   }
 
-  @media (pointer: coarse) {
-    .curva-tira {
-      block-size: 45px;
-    }
-  }
-
   /* — Lo que cabe en cada sitio ————————————————————————————————————————————————— */
-
-  .curva-pisos {
-    display: grid;
-    row-gap: 2px;
-    margin-block-start: var(--e2);
-  }
-
-  .curva-pisos > p {
-    display: flex;
-    justify-content: space-between;
-    color: var(--tinta-secundaria);
-  }
 
   .curva-piso {
     position: relative;

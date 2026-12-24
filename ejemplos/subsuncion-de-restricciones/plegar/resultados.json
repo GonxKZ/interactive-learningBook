@@ -1,0 +1,54 @@
+{
+  "id": "subsuncion-de-restricciones/plegar",
+  "huella": "be4bb00cd0ddf260925a8975daf58b320e7cffab7e81f8d8633b48447c845730",
+  "huellas": {
+    "manifiesto": "8263a9cbb3e9d52fe9a6d6760d7ac2a8349075501fc237f24d6e1c5a6ebd4a7b",
+    "archivos": [
+      {
+        "nombre": "plegar.cpp",
+        "huella": "1a0c52cc5c3ba3426d22844babecf95c1255268c7402b6b09b3e6bfa318fd1bf"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T15:42:59.936Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "plegar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c plegar.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "plegar.cpp: In function ‘int main()’:\nplegar.cpp:12:17: error: call of overloaded ‘ver(int, int)’ is ambiguous\n   12 | int main() { ver(1, 2); }\n      |              ~~~^~~~~~\nplegar.cpp:12:17: note: there are 2 candidates\nplegar.cpp:6:6: note: candidate 1: ‘void ver(Ts ...) [with Ts = {int, int}]’\n    6 | void ver(Ts...) { std::println(\"enteros\"); }\n      |      ^~~\nplegar.cpp:10:6: note: candidate 2: ‘void ver(Ts ...) [with Ts = {int, int}]’\n   10 | void ver(Ts...) { std::println(\"enteros con signo\"); }\n      |      ^~~\n"
+    },
+    {
+      "id": "plegar-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c plegar.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "plegar.cpp:12:14: error: call to 'ver' is ambiguous\n   12 | int main() { ver(1, 2); }\n      |              ^~~\nplegar.cpp:6:6: note: candidate function [with Ts = <int, int>]\n    6 | void ver(Ts...) { std::println(\"enteros\"); }\n      |      ^\nplegar.cpp:10:6: note: candidate function [with Ts = <int, int>]\n   10 | void ver(Ts...) { std::println(\"enteros con signo\"); }\n      |      ^\n1 error generated.\n"
+    },
+    {
+      "id": "plegar-26",
+      "orden": "g++ -std=c++26 -Wall -Wextra -c plegar.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "plegar.cpp: In function ‘int main()’:\nplegar.cpp:12:17: error: call of overloaded ‘ver(int, int)’ is ambiguous\n   12 | int main() { ver(1, 2); }\n      |              ~~~^~~~~~\nplegar.cpp:12:17: note: there are 2 candidates\nplegar.cpp:6:6: note: candidate 1: ‘void ver(Ts ...) [with Ts = {int, int}]’\n    6 | void ver(Ts...) { std::println(\"enteros\"); }\n      |      ^~~\nplegar.cpp:10:6: note: candidate 2: ‘void ver(Ts ...) [with Ts = {int, int}]’\n   10 | void ver(Ts...) { std::println(\"enteros con signo\"); }\n      |      ^~~\n"
+    },
+    {
+      "id": "plegar-26-clang",
+      "orden": "clang++ -std=c++26 -Wall -Wextra plegar.cpp -o plegar && ./plegar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "enteros con signo\n",
+      "errores": ""
+    }
+  ]
+}

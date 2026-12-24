@@ -44,6 +44,9 @@ const VENTANAS: readonly Ventana[] = [
   { ancho: 390, alto: 844, letra: 100 },
   { ancho: 1366, alto: 768, letra: 100 },
   { ancho: 390, alto: 844, letra: 200 },
+  // Un teléfono con las barras del navegador, y otro tumbado.
+  { ancho: 390, alto: 664, letra: 200 },
+  { ancho: 844, alto: 390, letra: 100 },
 ];
 
 test.use({ launchOptions: { args: [...ARGUMENTOS_DE_CHROME] } });

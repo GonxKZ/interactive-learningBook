@@ -1,0 +1,138 @@
+/*
+ * Una hoja de cuadrícula con dieciséis columnas, una por número. Cada estructura va debajo de la anterior, con las mismas
+ * columnas. Lo que se lee se tiñe, lo que se quita lleva su signo y el borde a rayas, y lo que se corrige, un subrayado.
+ */
+@layer componentes {
+  .tramos {
+    --regla: 1.5rem;
+    --titulo: 1.375rem;
+    /* Lo que deja la página después de decir qué se ha pedido. */
+    --tope: calc(var(--alto-de-dibujo, 100rem) - 2rem);
+    display: grid;
+    gap: var(--e1);
+    grid-template-columns: minmax(0, 1fr);
+    max-block-size: var(--alto-de-dibujo);
+    line-height: 1.4;
+  }
+
+  .tramos p {
+    margin: 0;
+  }
+
+  .tramos p > span {
+    color: var(--tinta-secundaria);
+  }
+
+  .tramos__tarea {
+    justify-self: start;
+  }
+
+  .tramos__hoja {
+    --lado: clamp(1.125rem, (100cqi - 4px) / 16, 2rem);
+    /* Si no cabe todo, los renglones encogen, y si ni así, la hoja se desliza. */
+    --renglon-de-tramo: clamp(
+      1rem,
+      (var(--tope) - var(--regla) - var(--estructuras) * (var(--titulo) + 0.25rem) - 10px) / var(--renglones),
+      1.625rem
+    );
+    display: grid;
+    gap: 0.25rem;
+    justify-content: start;
+    grid-template-columns: max-content;
+    max-block-size: var(--tope);
+  }
+
+  .tramos__regla {
+    position: sticky;
+    z-index: 2;
+    inset-block-start: 0;
+    display: grid;
+    grid-template-columns: repeat(16, var(--lado));
+    block-size: var(--regla);
+    background: var(--papel-elevado);
+  }
+
+  .tramos__regla > * {
+    padding: 0;
+    border: 0;
+    border-block-end: 2px solid var(--linea);
+    background: none;
+    color: var(--tinta-secundaria);
+    font-family: var(--letra-codigo);
+    font-size: 0.6875rem;
+    text-align: center;
+  }
+
+  .tramos__regla > button:enabled {
+    cursor: pointer;
+  }
+
+  .tramos__regla > button:enabled:hover {
+    color: var(--tinta);
+    background: var(--acento-tenue);
+  }
+
+  .tramos__regla > [data-marca] {
+    border-color: var(--acento);
+    color: var(--tinta);
+    font-weight: var(--peso-fuerte);
+  }
+
+  .tramos__regla > [data-marca='cambia'] {
+    border-block-end-style: double;
+    border-block-end-width: 4px;
+  }
+
+  .tramos__una > p {
+    block-size: var(--titulo);
+    font-size: 0.875rem;
+    white-space: nowrap;
+  }
+
+  .tramos__casillas {
+    display: grid;
+    grid-auto-rows: var(--renglon-de-tramo);
+    grid-template-columns: repeat(16, var(--lado));
+  }
+
+  .tramos__casilla {
+    display: grid;
+    margin: 0 -0.5px -1px;
+    border: 1px solid var(--linea);
+    place-items: center;
+    color: var(--tinta);
+    font-family: var(--letra-codigo);
+    font-size: 0.6875rem;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+  }
+
+  /* Cada una se guarda en la casilla en la que acaba su tramo. */
+  .tramos__una[data-cual='fenwick'] .tramos__casilla {
+    justify-items: end;
+    padding-inline-end: calc(var(--lado) / 2 - 1ch);
+  }
+
+  .tramos__casilla[data-toque] {
+    z-index: 1;
+    border-color: var(--acento);
+    font-weight: var(--peso-fuerte);
+  }
+
+  .tramos__casilla[data-toque='leida'] {
+    background: var(--acento-suave);
+  }
+
+  .tramos__casilla[data-toque='quitada'] {
+    letter-spacing: -0.06em;
+    border-style: dashed;
+    background: var(--papel-elevado);
+  }
+
+  .tramos__casilla[data-toque='escrita'] {
+    background: var(--acento-tenue);
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 2px;
+  }
+}

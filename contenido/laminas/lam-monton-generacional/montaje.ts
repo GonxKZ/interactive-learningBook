@@ -7,7 +7,7 @@
  * que sale en ese programa. El lector recorre las tarjetas de izquierda a derecha y solo se para en la marcada.
  */
 import type { EstadoDelPaso } from '#dominio/montaje/contrato.ts';
-import { caja, conCamara, flecha, letra, pasosDe } from '#dominio/montaje/formas.ts';
+import { caja, conCamara, flecha, letra, type Mas, pasosDe } from '#dominio/montaje/formas.ts';
 import type { Material, Montaje, Solido, V3 } from '#dominio/montaje/montaje.ts';
 
 type Sitio = 'eden' | 'from' | 'to' | 'vieja';
@@ -190,7 +190,7 @@ const DONDE: Readonly<Record<Sitio, V3>> = {
 function elNuevo({ nuevo, edad, mira }: Estado): readonly Solido[] {
   const [x, y, z] = DONDE[nuevo];
   const luz = mira === 'quedan' || mira === 'marcada' || mira === 'limpias' || mira === undefined ? 0 : 1;
-  const mas = { luz, aparte: [0, 0.5, 0] as V3, turno: 0.5 };
+  const mas: Mas = { luz, aparte: [0, 0.5, 0], turno: 0.5 };
   return [
     caja('nuevo', 'joven/eden/nuevo', [x, y, z], [GRANDE.ancho, 0.95, GRANDE.fondo], 'papel', {
       ...mas,

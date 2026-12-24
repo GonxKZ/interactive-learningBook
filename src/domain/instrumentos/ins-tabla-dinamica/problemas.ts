@@ -195,6 +195,9 @@ export function tablaDe(problema: Problema): Tabla {
   }
 }
 
+const ganadora = ({ gana, llegadas }: Casilla): Llegada | undefined =>
+  gana === null ? undefined : llegadas[gana];
+
 /** De la respuesta hacia atrás, por la llegada que ganó en cada casilla. En el orden en que se anda. */
 export function caminoDe({ casillas, respuesta }: Tabla): readonly number[] {
   const camino: number[] = [];
@@ -202,7 +205,7 @@ export function caminoDe({ casillas, respuesta }: Tabla): readonly number[] {
   while (aqui !== undefined) {
     camino.unshift(aqui);
     const casilla: Casilla | undefined = casillas[aqui];
-    aqui = casilla?.gana == null ? undefined : casilla.llegadas[casilla.gana]?.desde;
+    aqui = casilla === undefined ? undefined : ganadora(casilla)?.desde;
   }
   return camino;
 }
@@ -213,7 +216,7 @@ export function solucionDe(problema: Problema, tabla: Tabla): string {
   const vale = tabla.casillas[tabla.respuesta]?.valor ?? 0;
   const pasos = camino.flatMap((lugar) => {
     const casilla = tabla.casillas[lugar];
-    const llegada = casilla?.gana == null ? undefined : casilla.llegadas[casilla.gana];
+    const llegada = casilla === undefined ? undefined : ganadora(casilla);
     return llegada !== undefined && llegada.suma > 0 ? [llegada.como] : [];
   });
   switch (problema.tipo) {

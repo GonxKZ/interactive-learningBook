@@ -50,6 +50,10 @@ function Trazos({ estado, relacion }: Pick<Props, 'estado' | 'relacion'>) {
   );
 }
 
+/** Lo que se le perdona a la mochila en la revisión visual, y por qué. */
+const UNA_POR_KILO =
+  'permite-blanco-pequeno: son once columnas, una por kilo, y en un teléfono no caben más anchas; permite-blancos-juntos: van pegadas, como en una hoja de cuadrícula';
+
 function Rejilla(props: Props) {
   const { estado, pieza } = props;
   const { tabla, vuelta } = estado;
@@ -58,7 +62,11 @@ function Rejilla(props: Props) {
   const camino = new Set(vuelta ? caminoDe(tabla) : []);
   return (
     <div className="rellenar__hoja banco__desliza">
-      <div className="rellenar__rejilla" {...pieza('tabla')}>
+      <div
+        className="rellenar__rejilla"
+        data-auditoria={estado.problema.tipo === 'mochila' ? UNA_POR_KILO : undefined}
+        {...pieza('tabla')}
+      >
         {tabla.columnas.map((rotulo, columna) => (
           <span
             key={columna}
@@ -74,8 +82,7 @@ function Rejilla(props: Props) {
             key={fila}
             className="rellenar__rotulo"
             data-de="fila"
-            // El de la primera, que no lleva nada escrito, tapa también la esquina.
-            style={{ gridArea: fila === 0 ? '1 / 1 / 3 / 2' : `${fila + 2} / 1` }}
+            style={{ gridArea: `${fila + 2} / 1` }}
             aria-hidden="true"
           >
             {rotulo === 'nada' ? '' : rotulo}
@@ -108,17 +115,14 @@ function Vista(props: Props) {
   return (
     <div className="rellenar" data-problema={problema.tipo} style={medidas}>
       <Rejilla {...props} />
-      <p className="rellenar__pie">
-        <b data-valor {...pieza('cuenta')}>
-          {examinar(estado, 'cuenta')?.valor}
-        </b>
-        <span data-vuelta={estado.vuelta ? '' : undefined}>
-          Solución,{' '}
-          <b data-valor {...pieza('solucion')}>
-            {examinar(estado, 'solucion')?.valor}
-          </b>
-        </span>
-      </p>
+      <div className="rellenar__pie">
+        <p {...pieza('cuenta')}>
+          <b data-valor>{examinar(estado, 'cuenta')?.valor}</b>
+        </p>
+        <p {...pieza('solucion')} data-vuelta={estado.vuelta ? '' : undefined}>
+          Solución, <b data-valor>{examinar(estado, 'solucion')?.valor}</b>
+        </p>
+      </div>
     </div>
   );
 }

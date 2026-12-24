@@ -21,7 +21,7 @@ export const mesaDeLosGenericos: Mesa<Configuracion, Estado, Accion, Suceso> = {
     resumen:
       'La misma pila genérica en siete lenguajes, desde que se escribe hasta que está en marcha. Sigue el tipo y mira en qué momento lo pierde cada uno.',
     representa: [
-      'Quién comprueba la pila antes de usarla, cuántas funciones salen de ella y qué se sabe de su tipo con el programa en marcha. En C, C++, Rust, Java, TypeScript y Python se ha comparado con programas de verdad, con cada pareja de tipos.',
+      'Quién comprueba la pila antes de usarla, cuántas funciones salen de ella y qué se sabe de su tipo con el programa en marcha. Menos en C#, se ha comparado con programas de verdad y con cada pareja de tipos, en GCC 15.2, rustc 1.98.1, Java 21, TypeScript 6.0.3 y Python 3.14.4.',
       'Lo que ocurre al meter un texto en una pila de números y sumarle 1 después.',
     ],
     omite: [
@@ -29,11 +29,12 @@ export const mesaDeLosGenericos: Mesa<Configuracion, Estado, Accion, Suceso> = {
       'Cada compilador puede juntar después dos funciones que le hayan salido iguales, o copiarlas dentro de quien las llama.',
       'Los conceptos de C++, con los que se puede exigir algo al tipo desde la primera línea.',
       'Los moldes. Con uno se puede engañar a casi todos.',
+      'Qué promete Python de su nota, `__orig_class__`. El modelo de datos no la nombra, y lo que se cuenta es lo que se ha visto al ejecutarlo.',
     ],
     fuentes: [
-      { recurso: '08-paper-2001-kennedy-syme-clr-generics', lugar: '§1.3, §2.2 y §4.1' },
+      { recurso: '08-paper-2001-kennedy-syme-clr-generics', lugar: '§1.3, §2.2, §4.1 y §4.6' },
       { recurso: '08-spec-2025-oracle-jls25-ch4', lugar: '§4.6' },
-      { recurso: '08-guide-2026-python-datamodel', lugar: '§3.1 y §3.3.5.1' },
+      { recurso: '08-guide-2026-python-datamodel', lugar: '§3.1, §3.2 y §3.3.5.1' },
     ],
   },
   motor,

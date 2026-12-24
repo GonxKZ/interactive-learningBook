@@ -1,6 +1,6 @@
 /** Qué es y cuánto vale cada cosa que se puede señalar. */
 import type { PiezaViva } from '../../laboratorios/nucleo/motor.ts';
-import { DE, LENGUAJES, funcionesPara, llevaElTipo } from './lenguajes.ts';
+import { DE, LENGUAJES, esNumero, funcionesPara, laDeClase } from './lenguajes.ts';
 import type { Aduana, Lenguaje, Mirada, Pareja, Rastro } from './lenguajes.ts';
 import { AL_USARLO, nombreDeLaPareja } from './relato.ts';
 
@@ -52,13 +52,24 @@ function fuente(estado: Estado, lenguaje: Lenguaje): SinId {
   };
 }
 
+/** Donde no espera a que alguien la use. */
+const LA_ESCRIBE: Readonly<Partial<Record<Lenguaje, string>>> = {
+  c: 'El preprocesador la deja escrita donde se pone la macro, aunque luego no la llame nadie.',
+};
+
 function explicarElCodigo(lenguaje: Lenguaje, pareja: Pareja): string {
   const { reparto, enSuLugar } = DE[lenguaje];
   if (reparto === 'uno') {
-    return 'Cada tipo tiene su función, con el tamaño y las instrucciones que le van. El compilador la escribe la primera vez que se usa.';
+    return `Cada tipo tiene su función, con el tamaño y las instrucciones que le van. ${LA_ESCRIBE[lenguaje] ?? 'El compilador la escribe la primera vez que se usa.'}`;
   }
   if (reparto === 'los-de-clase') {
-    return llevaElTipo(lenguaje, pareja)
+    const clase = laDeClase(pareja);
+    if (clase !== null) {
+      const { tipos } = DE[lenguaje];
+      const numero = pareja[0] === clase ? pareja[1] : pareja[0];
+      return `La máquina virtual hace una función para \`${tipos[numero]}\`, que se guarda entero. La de \`${tipos[clase]}\` vale para cualquier clase, porque de todas se guarda una dirección.`;
+    }
+    return esNumero(pareja[0])
       ? 'La máquina virtual hace una función para cada tipo que se guarda entero, como un número, y solo cuando hace falta.'
       : 'De una clase, la pila guarda siempre una dirección. La misma función sirve para todas.';
   }
@@ -104,7 +115,7 @@ const EN_MARCHA: Readonly<Record<Rastro, readonly [valor: string, explicacion: s
   ],
   'en-ningun-sitio': [
     'solo los datos',
-    'Las dos pilas son de la misma clase, `Pila`. De qué era cada una ya no se puede saber.',
+    'Las dos pilas son de la misma clase, `Pila`. Mirándolas ya no se puede saber de qué era cada una.',
   ],
 };
 

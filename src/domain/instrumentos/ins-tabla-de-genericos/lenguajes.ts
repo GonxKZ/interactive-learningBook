@@ -110,10 +110,16 @@ export function funcionesPara(lenguaje: Lenguaje, [primero, segundo]: Pareja): 1
   return reparto === 'los-de-clase' && esDeClase(primero) && esDeClase(segundo) ? 1 : 2;
 }
 
-/** Si la función lleva escrito el tipo para el que se hizo. */
-export function llevaElTipo(lenguaje: Lenguaje, tipos: Pareja): boolean {
+/** Si la función que se hace para ese tipo es solo suya, y lo lleva escrito. */
+export function llevaElTipo(lenguaje: Lenguaje, tipo: Tipo): boolean {
   const { reparto } = DE[lenguaje];
-  return reparto === 'uno' || (reparto === 'los-de-clase' && !tipos.every(esDeClase));
+  return reparto === 'uno' || (reparto === 'los-de-clase' && !esDeClase(tipo));
+}
+
+/** El tipo de la pareja que es de clase, si el otro es un número. */
+export function laDeClase([primero, segundo]: Pareja): Tipo | null {
+  if (esDeClase(primero) === esDeClase(segundo)) return null;
+  return esDeClase(primero) ? primero : segundo;
 }
 
 export const cuales = (cumple: (datos: Datos) => boolean): readonly Lenguaje[] =>

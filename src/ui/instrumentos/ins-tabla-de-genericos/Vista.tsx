@@ -77,14 +77,16 @@ const Renglones = () => <span className="tipos__renglones" aria-hidden="true" />
 function Codigo({ estado, lenguaje, pieza, sucesos }: DeUnLenguaje) {
   const { pareja } = estado;
   const cuantas = funcionesPara(lenguaje, pareja);
-  const conTipo = llevaElTipo(lenguaje, pareja);
+  const conTipo = (puesto: Puesto): boolean => llevaElTipo(lenguaje, pareja[puesto]);
   const { enSuLugar } = DE[lenguaje];
-  const cayendo = !conTipo && sucesos.some(({ tipo }) => tipo === 'codigo');
+  const caen = sucesos.some(({ tipo }) => tipo === 'codigo')
+    ? PUESTOS.filter((puesto) => !conTipo(puesto))
+    : [];
   return (
     <span className="tipos__parada" data-parada="codigo" {...pieza(`${lenguaje}/codigo`)}>
       {PUESTOS.slice(0, cuantas).map((puesto) => (
         <span key={puesto} className="tipos__hoja" data-codigo="">
-          {conTipo ? (
+          {conTipo(puesto) ? (
             <Etiqueta lenguaje={lenguaje} pareja={pareja} puesto={puesto} />
           ) : (
             enSuLugar !== null && <small>{enSuLugar}</small>
@@ -92,9 +94,9 @@ function Codigo({ estado, lenguaje, pieza, sucesos }: DeUnLenguaje) {
           <Renglones />
         </span>
       ))}
-      {cayendo && (
+      {caen.length > 0 && (
         <span className="tipos__caidas" aria-hidden="true">
-          {PUESTOS.map((puesto) => (
+          {caen.map((puesto) => (
             <Etiqueta key={puesto} lenguaje={lenguaje} pareja={pareja} puesto={puesto} />
           ))}
         </span>

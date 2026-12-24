@@ -6,7 +6,7 @@ Siete renglones, uno por lenguaje, y tres paradas. Los dos tipos son dos etiquet
 
 1. **El nombre** del lenguaje. Debajo se dice si alguien comprueba la pila antes de usarla.
 2. **Se escribe.** Las dos etiquetas, con el nombre que tiene cada tipo en ese lenguaje. La primera va a tinta llena y la segunda, en hueco, para distinguirlas sin leerlas.
-3. **El código.** Cada función es una hoja con renglones. Si hay dos, cada una lleva su etiqueta. Si hay una, ocupa el sitio de las dos.
+3. **El código.** Cada función es una hoja con renglones. Si hay dos, cada una lleva su etiqueta. En C#, la de una clase pone «clase», porque vale para todas. Si hay una, ocupa el sitio de las dos.
 4. **En marcha.** Las dos pilas, con sus datos. La etiqueta solo sigue en las que saben de qué son. En Python cuelga torcida y con el borde a trazos, porque es una nota que nadie comprueba.
 
 ## Qué se mueve

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { LENGUAJES, funcionesPara, llevaElTipo, nombrar } from './lenguajes.ts';
-import type { Pareja } from './lenguajes.ts';
+import type { Pareja, Tipo } from './lenguajes.ts';
 import { motor } from './motor.ts';
 import type { Accion, Estado } from './motor.ts';
 import { examinar, haLlegadoA, todasLasPiezas } from './piezas.ts';
@@ -28,15 +28,21 @@ function historia(pareja: Pareja, intruso = false) {
 describe('lo que se cuenta', () => {
   it('con un número y un texto', () => {
     expect(historia(NUMERO_Y_TEXTO).textos).toEqual([
-      'Antes de usar la pila, Rust, C#, Java y TypeScript comprueban todo lo que hay dentro. C++ deja para luego lo que depende del tipo, y C y Python no miran nada.',
-      'C, C++, Rust y C# hacen dos funciones `meter`, una para cada tipo. Java, TypeScript y Python, una para las dos pilas.',
-      'Con el programa en marcha, las pilas de C, C++ y Rust solo tienen sus datos, y el tipo está en el código que las usa. La de C# sabe de qué es. La de Python lleva una nota que nadie lee, y las de Java y TypeScript, nada.',
+      'Antes de usar la pila, Rust, C#, Java y TypeScript comprueban todo lo que hay dentro. C++ deja para luego lo que depende del tipo, y C y Python no miran los tipos.',
+      'C, C++, Rust y C# hacen dos funciones `meter`, una para cada tipo. Java, TypeScript y Python, una para las dos pilas. En C#, la de `string` vale para cualquier clase.',
+      'Con el programa en marcha, las pilas de C, C++ y Rust solo tienen sus datos, y el tipo está en el código que las usa. Las de C# saben de qué son. Las de Python llevan una nota que nadie lee, y las de Java y TypeScript, nada.',
     ]);
   });
 
   it('con dos clases, C# se apaña con una función', () => {
     expect(historia(DOS_CLASES).textos[1]).toBe(
       'C, C++ y Rust hacen dos funciones `meter`, una para cada tipo. C#, Java, TypeScript y Python, una para las dos pilas. En C#, los dos tipos son clases y la misma función sirve para las dos pilas.',
+    );
+  });
+
+  it('con dos números, de C# no hay nada que añadir', () => {
+    expect(historia(['entero', 'decimal']).textos[1]).toBe(
+      'C, C++, Rust y C# hacen dos funciones `meter`, una para cada tipo. Java, TypeScript y Python, una para las dos pilas.',
     );
   });
 
@@ -66,9 +72,12 @@ describe('cuántas funciones hace cada uno', () => {
   });
 
   it('y si llevan escrito para quién son', () => {
-    const conTipo = (pareja: Pareja) => LENGUAJES.filter((lenguaje) => llevaElTipo(lenguaje, pareja));
-    expect(conTipo(NUMERO_Y_TEXTO)).toEqual(['c', 'cpp', 'rust', 'csharp']);
-    expect(conTipo(DOS_CLASES)).toEqual(['c', 'cpp', 'rust']);
+    const conTipo = (tipo: Tipo) => LENGUAJES.filter((lenguaje) => llevaElTipo(lenguaje, tipo));
+    expect(conTipo('entero')).toEqual(['c', 'cpp', 'rust', 'csharp']);
+    expect(conTipo('decimal')).toEqual(conTipo('entero'));
+    // En C#, la de una clase es la de todas.
+    expect(conTipo('texto')).toEqual(['c', 'cpp', 'rust']);
+    expect(conTipo('persona')).toEqual(conTipo('texto'));
   });
 
   it('los nombres se juntan como se dicen', () => {
@@ -163,6 +172,10 @@ describe('las piezas', () => {
     expect(examinar(usado, 'python/intruso')?.valor).toBe('al sumarle 1, `TypeError`');
     expect(examinar(usado, 'c/intruso')?.valor).toBe('no compila');
     expect(examinar(usado, 'python/pilas')?.valor).toBe('los datos y una nota, y un texto en la primera');
+    // Cada dato sí sabe su clase, y por eso Java se para al sacarlo.
+    expect(examinar(usado, 'java/pilas')?.explicacion).toBe(
+      'Las dos pilas son de la misma clase, `Pila`. Mirándolas ya no se puede saber de qué era cada una.',
+    );
   });
 
   it('dicen lo que se sabe de cada lenguaje', () => {
@@ -185,8 +198,22 @@ describe('las piezas', () => {
     const conClases = historia(DOS_CLASES).final;
     const explicar = (estado: Estado, lenguaje: string) =>
       examinar(estado, `${lenguaje}/codigo`)?.explicacion;
-    expect(explicar(colado, 'rust')).toMatch(/^Cada tipo tiene su función/u);
-    expect(explicar(colado, 'csharp')).toMatch(/^La máquina virtual hace una función para cada tipo/u);
+    expect(explicar(colado, 'rust')).toBe(
+      'Cada tipo tiene su función, con el tamaño y las instrucciones que le van. El compilador la escribe la primera vez que se usa.',
+    );
+    expect(explicar(colado, 'cpp')).toBe(explicar(colado, 'rust'));
+    expect(explicar(colado, 'c')).toBe(
+      'Cada tipo tiene su función, con el tamaño y las instrucciones que le van. El preprocesador la deja escrita donde se pone la macro, aunque luego no la llame nadie.',
+    );
+    expect(explicar(colado, 'csharp')).toBe(
+      'La máquina virtual hace una función para `int`, que se guarda entero. La de `string` vale para cualquier clase, porque de todas se guarda una dirección.',
+    );
+    expect(explicar(historia(['persona', 'decimal']).final, 'csharp')).toBe(
+      'La máquina virtual hace una función para `double`, que se guarda entero. La de `Persona` vale para cualquier clase, porque de todas se guarda una dirección.',
+    );
+    expect(explicar(historia(['entero', 'decimal']).final, 'csharp')).toMatch(
+      /^La máquina virtual hace una función para cada tipo/u,
+    );
     expect(explicar(conClases, 'csharp')).toMatch(/^De una clase, la pila guarda siempre una dirección/u);
     expect(explicar(colado, 'java')).toContain('`Object`');
     expect(explicar(colado, 'typescript')).toMatch(/^Es JavaScript/u);

@@ -231,7 +231,7 @@ const lamina: Lamina = {
       titulo: 'Si Madrid no esperara',
       pasos: [
         {
-          pieza: 'primera/marca',
+          pieza: 'primera',
           texto: 'Contesta en el 0, y su marca es del 5, que aún no ha llegado.',
         },
         {
@@ -246,7 +246,10 @@ const lamina: Lamina = {
       id: 'leer',
       titulo: 'Leer lo que había a la hora 10',
       pasos: [
-        { pieza: 'lectura', texto: 'Alguien pide las dos cuentas tal como estaban a la hora 10.' },
+        {
+          pieza: 'lectura',
+          texto: 'Un rato después, alguien pide las dos cuentas tal como estaban a la hora 10.',
+        },
         { pieza: 'primera/marca', texto: 'El 5 cae antes. La transferencia se ve.' },
         { pieza: 'segunda/marca', texto: 'El 14 cae después. La retirada no se ve, aunque ya esté hecha.' },
       ],

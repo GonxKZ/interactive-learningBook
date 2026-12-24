@@ -60,7 +60,8 @@ const SIN_ESPERAR: Estado = { ...MARCADA, espera: null, contestado: true, ahora:
 const DEMASIADO_PRONTO: Estado = { ...SIN_ESPERAR, hora: 1, bogota: pregunta(1, -1), ahora: null };
 const AL_REVES: Estado = { ...DEMASIADO_PRONTO, marcas: { primera: 5, segunda: 4 } };
 
-const PIDE: Estado = { ...REPOSO, lee: {} };
+/** Con la regla de Madrid, la segunda se contesta en el 17. Quien lee llega después, y ya no cabe en la regla. */
+const PIDE: Estado = { ...REPOSO, hora: 17.5, lee: {} };
 
 export const estadoDelPaso = pasosDe({
   'el-orden': [ANTES, MARCADA, ESPERADO, CONTESTADO, LLAMAN, EN_BOGOTA, HECHAS],
@@ -81,11 +82,11 @@ const BORDE = LARGO / 2;
 const ENCIMA = 1.2;
 const signo = (ms: number): string => String(ms).replace('-', '−');
 
-function regla({ hora, marcas }: Estado): readonly Solido[] {
+function regla({ hora, marcas, lee }: Estado): readonly Solido[] {
   const ms = Array.from({ length: ULTIMO - PRIMERO + 1 }, (_, i) => PRIMERO + i);
   // Debajo de una clavija no se escribe: el número lo lleva ella.
   const escritos = ms.filter((uno) => uno !== marcas.primera && uno !== marcas.segunda);
-  const ventana: Mas = { luz: 1 };
+  const ventana: Mas = { luz: lee === null ? 1 : 0 };
   return [
     caja('regla', 'hora', [0, 0, 0], [LARGO, ENCIMA, 4.4], 'papel', {
       impresos: escritos.map((uno) => letra(signo(uno), 1.3, [enX(uno), 0], { letra: 'interfaz' })),

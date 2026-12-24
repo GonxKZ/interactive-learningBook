@@ -1,0 +1,60 @@
+{
+  "id": "algoritmos-de-cadenas/varios",
+  "huella": "9f96edd8f628cffa8fbd49a4eb439318cd506894d3e6c6bba82c14458e757f96",
+  "huellas": {
+    "manifiesto": "b6f95e3bb93dce8742820d23f4a0b40d9f965b1bc8e8763d950f587c63712572",
+    "archivos": [
+      {
+        "nombre": "aho_corasick.hpp",
+        "huella": "63e138252477c34b90e7472510bc27712d2377f07cd7957fc7ec756112a517d0"
+      },
+      {
+        "nombre": "articulo.cpp",
+        "huella": "6befdcf0142b54bb2e8a73d975ad77b0ae2bc4207b74dc5b1dade4874fe1a367"
+      },
+      {
+        "nombre": "medir.cpp",
+        "huella": "a739caf0e41813ae50f67e2a915e2567aa79897521539b92688f6ea5e1c9565a"
+      },
+      {
+        "nombre": "reloj.hpp",
+        "huella": "4a477b4b7c8e05644ec265395426a7e26faeb32cb8962380714d0ffb8a7fb02a"
+      },
+      {
+        "nombre": "libro.txt",
+        "huella": "240874cb558fd5307f79596fbc7dc12dd77e92ca75ed34a8edb4f308d9e9b478"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T15:01:34.806Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 45.59
+  },
+  "pasos": [
+    {
+      "id": "articulo",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 articulo.cpp -o articulo && ./articulo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "14 nodos sin contar la raíz\n  de ab     se cae a b\n  de abc    se cae a bc\n  de abca   se cae a bca\n  de abcab  se cae a ab\n  de aba    se cae a a\n  de abab   se cae a ab\n  de ababc  se cae a abc\n  de bca    se cae a a\n  de bb     se cae a b\n  de bbc    se cae a bc\nababcacbbcab\nababc\nababcacbbcab\n   bcac\nababcacbbcab\n       bbc\n",
+      "errores": ""
+    },
+    {
+      "id": "medir",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 medir.cpp -o medir && ./medir",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "ciclos por cada letra del texto\npalabras  aparecen  una a una  juntas     nodos\n       1         1        0.6     7.2        10\n      10        15        9.1    11.7        82\n      30       149       26.4    12.2       201\n     100       354       84.8    11.9       614\n    1000      3845      774.7    16.8      4460\n",
+      "errores": ""
+    }
+  ]
+}

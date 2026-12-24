@@ -1,0 +1,29 @@
+{
+  "id": "indices-de-texto/dc3",
+  "huella": "3712a8068bcc4781c8a7edac4a65c70234d5d2ee73ec66f30253776e07df9f0c",
+  "huellas": {
+    "manifiesto": "7b294be8d57c6ee101debf182c153a99c4555941e31930d96f61cf6325d84d56",
+    "archivos": [
+      {
+        "nombre": "dc3.py",
+        "huella": "49fb7b20fce4b6394de8aed8d248d6f793addf002a2ac8c9fff45e0ee7322e23"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T16:39:57.651Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "dc3",
+      "orden": "python3 dc3.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "patata  [5, 3, 1, 0, 4, 2]\nde 20000 textos al azar, bien 20000\n",
+      "errores": ""
+    }
+  ]
+}

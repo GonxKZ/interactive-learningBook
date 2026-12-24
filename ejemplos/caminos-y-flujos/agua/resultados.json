@@ -1,0 +1,45 @@
+{
+  "id": "caminos-y-flujos/agua",
+  "huella": "d4dd2f4983794e62c84190d1f34dc09694edd7c5512b0e54d1b6357a33394314",
+  "huellas": {
+    "manifiesto": "18d982dd7b08af903c72c3fd860af366dc3806f0b1c6bd1124cc84fb274ac6c8",
+    "archivos": [
+      {
+        "nombre": "red.hpp",
+        "huella": "15b8f093f092cab32c920e8e6703fc261720d646be0010215d6806b6d5e9cc24"
+      },
+      {
+        "nombre": "agua.cpp",
+        "huella": "7cf2825fb77415cd932ce8ae839ee3f792037faaff7f4260dbc751555d9a4fcf"
+      },
+      {
+        "nombre": "vueltas.cpp",
+        "huella": "d6db332792840af8fb4ab9a9a98e74ba896cebb58eff76903aee904943f30b29"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T15:19:55.277Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "agua",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 agua.cpp -o agua && ./agua",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "3 por Presa -> Arco -> Dique -> Villa\n1 por Presa -> Arco -> Balsa -> Villa\n2 por Presa -> Canal -> Dique <- Arco -> Balsa -> Villa\nen total, 6\n\nPresa  -> Arco    lleva 4 de 4\nPresa  -> Canal   lleva 2 de 3\nArco   -> Dique   lleva 1 de 4\nArco   -> Balsa   lleva 3 de 3  cruza, y va lleno\nCanal  -> Dique   lleva 2 de 3\nBalsa  -> Dique   lleva 0 de 2  vuelve, y va vacío\nDique  -> Villa   lleva 3 de 3  cruza, y va lleno\nBalsa  -> Villa   lleva 3 de 4\ndesde la presa aún se llega a: Arco Canal Dique\npor los que cruzan caben 6\n",
+      "errores": ""
+    },
+    {
+      "id": "vueltas",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 vueltas.cpp -o vueltas && ./vueltas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "caben      caminos, el más largo   caminos, el más corto\n    10                      20                       2\n  1000                    2000                       2\n100000                  200000                       2\n",
+      "errores": ""
+    }
+  ]
+}

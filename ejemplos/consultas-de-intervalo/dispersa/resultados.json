@@ -1,0 +1,29 @@
+{
+  "id": "consultas-de-intervalo/dispersa",
+  "huella": "d3c4915b72e6a0518cadbcef746169f88afaec599306857b06b9bb24e130f5ff",
+  "huellas": {
+    "manifiesto": "f6b33066fdfc1dee31452174d66a52a6b8bf097a53768ccae3e09c12c15adafa",
+    "archivos": [
+      {
+        "nombre": "dispersa.py",
+        "huella": "d14040c311b50b12142d611582d1324b4e2ad4da9de3ca0db8fdb592104c36af"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T16:01:22.906Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "dispersa",
+      "orden": "python3 dispersa.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "mínimo   45150 de 45150 intervalos bien\nmáximo   45150 de 45150 intervalos bien\nsuma         0 de 45150 intervalos bien\ncasillas guardadas para 300: 2198\n\npaseo: / ana fotos verano mar.jpg verano faro.jpg verano fotos boda.jpg fotos ana notas.txt ana / luis tesis.pdf luis /\nhondo: 0 1 2 3 4 3 4 3 2 3 2 1 2 1 0 1 2 1 0\nmar.jpg y boda.jpg comparten fotos\nfaro.jpg y notas.txt comparten ana\nnotas.txt y tesis.pdf comparten /\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,58 @@
+{
+  "id": "reflexion/hoy",
+  "huella": "5dc595fe9c955a69dc5b6bbf41390a35f86673bfc481c39d91e01e4451483a30",
+  "huellas": {
+    "manifiesto": "97d801635ebb5627064ad8dea1002ac9998e08fa66599a775aa9a703e10e32eb",
+    "archivos": [
+      {
+        "nombre": "operador.cpp",
+        "huella": "ac0beeadfc44641d6543d1c7e258c3d7bc9071e228704394745024fb9cd0ae8e"
+      },
+      {
+        "nombre": "bucle.cpp",
+        "huella": "e2704fbc01ba40d681d81461764c2f781c5bb8ed6925d7f71d745815803d0898"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T16:41:10.449Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "gcc-operador",
+      "orden": "g++ -std=c++26 -fno-diagnostics-show-caret -c operador.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "operador.cpp:1:26: error: expected primary-expression before ‘^’ token\noperador.cpp:1:27: error: expected primary-expression before ‘^’ token\noperador.cpp:1:28: error: expected primary-expression before ‘int’\n"
+    },
+    {
+      "id": "clang-operador",
+      "orden": "clang++ -std=c++26 -fno-caret-diagnostics -c operador.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "operador.cpp:1:27: error: type name requires a specifier or qualifier\noperador.cpp:1:27: error: blocks support disabled - compile with -fblocks or pick a deployment target that supports them\noperador.cpp:1:28: error: block pointer to non-function type is invalid\noperador.cpp:1:28: error: expected expression\n"
+    },
+    {
+      "id": "gcc-bucle",
+      "orden": "g++ -std=c++26 -fno-diagnostics-show-caret -c bucle.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "bucle.cpp: In function ‘int main()’:\nbucle.cpp:2:5: error: expected primary-expression before ‘template’\nbucle.cpp:2:39: error: expected primary-expression before ‘)’ token\n"
+    },
+    {
+      "id": "clang-bucle",
+      "orden": "clang++ -std=c++26 -fno-caret-diagnostics -c bucle.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "bucle.cpp:2:14: error: expected '<' after 'template'\n"
+    }
+  ]
+}

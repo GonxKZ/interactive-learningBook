@@ -1,0 +1,24 @@
+{
+  "id": "patrones-paralelos/saltos",
+  "titulo": "Cuántas fotos quedan detrás de cada una",
+  "archivos": [
+    "saltos.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "saltos",
+      "titulo": "Tres saltos para ocho fotos",
+      "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror -O2 saltos.cpp -o saltos && ./saltos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "salto 3"
+        }
+      },
+      "limites": {
+        "segundos": 300
+      }
+    }
+  ],
+  "determinista": true
+}

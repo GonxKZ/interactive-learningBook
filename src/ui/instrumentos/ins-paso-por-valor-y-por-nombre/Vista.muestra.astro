@@ -1,0 +1,12 @@
+---
+/** Las cuatro escenas del paso por valor y por nombre, como salen en el capítulo. */
+import { mesaDelPaso } from '#dominio/instrumentos/ins-paso-por-valor-y-por-nombre/instrumento.ts';
+import Mesa from '../../laboratorio/Mesa.astro';
+---
+
+<section aria-labelledby="muestra-paso">
+  <h2 id="muestra-paso">Paso por valor y por nombre</h2>
+  {mesaDelPaso.escenarios.map(({ id }) => (
+    <Mesa mesa={mesaDelPaso.ficha.id} escena={id} />
+  ))}
+</section>

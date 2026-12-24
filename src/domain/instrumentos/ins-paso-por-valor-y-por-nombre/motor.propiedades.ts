@@ -2,7 +2,7 @@ import { fc, test } from '@fast-check/vitest';
 import { expect } from 'vitest';
 import { escribir, leer, numero, opera, seLee, variable } from './expresion.ts';
 import type { Expresion, Signo } from './expresion.ts';
-import { motor } from './motor.ts';
+import { delArgumento, motor } from './motor.ts';
 import { ARGUMENTOS, FUERA } from './procedimientos.ts';
 
 const SIGNOS: readonly Signo[] = ['+', '-', '×', '/'];
@@ -42,6 +42,6 @@ test.prop([fc.integer({ min: 0, max: 9 }), fc.boolean()])(
     const x = conT ? `t + ${cual}` : String(cual);
     const [nombre, valor] = [alFinal(x, ['n']), alFinal(x, ['n', 'x'])];
     expect(nombre.memoria.dentro['suma']).toBe(valor.memoria.dentro['suma']);
-    expect([nombre.veces['x'], valor.veces['x']]).toEqual([4, 1]);
+    expect([nombre, valor].map((estado) => delArgumento(estado, 'x').length)).toEqual([4, 1]);
   },
 );

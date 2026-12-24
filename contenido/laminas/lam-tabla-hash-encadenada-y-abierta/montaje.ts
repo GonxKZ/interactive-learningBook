@@ -162,6 +162,7 @@ function cubos(estado: Estado): readonly Solido[] {
     ...celdas,
     ...celdas.map((_, i) =>
       caja(`numero-${String(i)}`, 'casillas', [enCubo(i), 0, Z.delante + 2.2], [1.7, 0.15, 1.6], 'papel', {
+        ...mas,
         impresos: [letra(String(i), 1.4)],
         tono: -0.1,
       }),
@@ -274,10 +275,10 @@ function cuentas(estado: Estado): readonly Solido[] {
           ...flecha(
             'al-cubo',
             'eleccion',
-            [enCubo(cuboDe(clave)), 0.5, Z.cuentas - 2.2],
-            [enCubo(cuboDe(clave)), 0.3, Z.delante + 3.3],
+            [enCubo(cuboDe(clave)), 0.4, Z.cuentas - 2.2],
+            [enCubo(cuboDe(clave)), 0.1, Z.delante + 3.3],
             { arco: 0.15, radio: 0.12 },
-            { ...mas, luz: Math.max(0.3, luz), aparte: [0, 0, 0] },
+            { ...mas, luz: Math.max(0.3, luz), aparte: [0, 1, 0] },
           ),
         ]),
     ...(en === 'listas'
@@ -293,7 +294,7 @@ function cuentas(estado: Estado): readonly Solido[] {
             'a-la-casilla',
             'eleccion',
             [enAbierta(casillaDe(clave)) - 0.6, 0.5, Z.cuentas + 2.2],
-            [enAbierta(casillaDe(clave)) - 0.6, SUELO + CELDA[1] + 0.2, Z.abierta - 0.8],
+            [enAbierta(casillaDe(clave)) - 0.6, SUELO + CELDA[1] + 0.1, Z.abierta - 1],
             { arco: 0.6, radio: 0.14 },
             { ...mas, luz: Math.max(0.3, luz) },
           ),

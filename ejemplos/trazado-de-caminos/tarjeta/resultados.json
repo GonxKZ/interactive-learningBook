@@ -1,0 +1,37 @@
+{
+  "id": "trazado-de-caminos/tarjeta",
+  "huella": "48aab8d10575f7f9898ddb0faad56d2da5b25646a094268bceee314c84afa5e4",
+  "huellas": {
+    "manifiesto": "2baaf29c7da7682350631ec7c4521428c4e70ec5c4f9baea56da51a36f0df64d",
+    "archivos": [
+      {
+        "nombre": "ondas.cu",
+        "huella": "1ba190200fdac1d0f684efe26bebbb98027f9231c26c951f2f98427c56b3c034"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T17:09:00.303Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1398,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 45.87
+  },
+  "pasos": [
+    {
+      "id": "ondas",
+      "orden": "nvcc -std=c++20 -O2 -fmad=false -arch=sm_89 ondas.cu -o ondas && ./ondas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "dieciséis millones de caminos, un millón a la vez, 76 bytes por camino\n\n                       millones de caminos por segundo\ncapas de ruido   de cada 32   en un programa   por colas   oleadas   luz distinta\n       0              3.1             408            84        96            0\n       4              3.0             237            92        96            0\n      16              2.9              96            87       104            0\n      64              2.9              30            82       104            0\n",
+      "errores": ""
+    }
+  ]
+}

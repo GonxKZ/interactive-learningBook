@@ -218,16 +218,22 @@ function calibre(una: Orilla, intervalo: Intervalo | null): readonly Solido[] {
   ];
 }
 
+/** Si alguien lee, solo queda encendida la que ve, y a media luz la que aún no ha mirado. */
+function luzDeLaMarca(ms: number | null, lee: Estado['lee'], pieza: Orilla['pieza']): number {
+  if (ms === null) return 0;
+  if (lee === null) return 1;
+  const seVe = lee[pieza];
+  return seVe === undefined ? 0.2 : Number(seVe);
+}
+
 /** Una clavija con su número en la cabeza. Hasta que hay marca espera en su orilla, sin nada escrito. */
 function marca({ marcas, lee }: Estado, { pieza, clavija }: Orilla): readonly Solido[] {
   const suya = `${pieza}/marca`;
   const ms = marcas[pieza];
-  const seVe = lee?.[pieza];
-  // La que no se ve se queda hundida y a oscuras.
-  const luz = ms === null || seVe === false ? 0 : lee === null || seVe === true ? 1 : 0.2;
   const [x, y, z] = ms === null ? clavija : [enX(ms), ENCIMA, 0];
-  const alto = seVe === false ? 0.05 : 0.35;
-  const mas: Mas = { luz, aparte: [0, 3.4, 0], turno: 0 };
+  // La que no se ve se queda hundida.
+  const alto = lee?.[pieza] === false ? 0.05 : 0.35;
+  const mas: Mas = { luz: luzDeLaMarca(ms, lee, pieza), aparte: [0, 3.4, 0], turno: 0 };
   return [
     {
       id: `clavija-${pieza}`,

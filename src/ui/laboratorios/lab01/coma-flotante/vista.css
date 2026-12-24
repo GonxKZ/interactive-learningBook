@@ -580,13 +580,10 @@
     .flotante[data-por-dentro] {
       --a-la-vista: 2;
 
+      grid-template-areas: 'programa formato' 'variables variables' 'camino camino' 'regla regla' 'avisos avisos';
+      grid-template-rows: max-content minmax(4.6875rem, 1fr) repeat(3, max-content);
+      grid-template-columns: minmax(0, 1fr) max-content;
       gap: 0.1875rem;
-      grid-template:
-        'programa formato' max-content 'variables variables' minmax(4.6875rem, 1fr)
-        'camino camino' max-content 'regla regla' max-content 'avisos avisos' max-content / minmax(
-          0,
-          1fr
-        ) max-content;
     }
 
     .flotante[data-por-dentro] > .flotante__formato {

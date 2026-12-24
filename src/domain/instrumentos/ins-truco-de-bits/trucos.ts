@@ -48,7 +48,8 @@ const RESTA_UN_UNO_A_CADA_BYTE: Operacion = {
   formula: 'x - unos',
   contra: 0,
   usa: [0],
-  queHace: 'Le resta 1 a cada byte. El que valía 0 le pide prestado al de su izquierda y se queda en `ff`.',
+  queHace:
+    'Le resta 1 a cada byte. Si alguno vale 0, le pide prestado al de su izquierda y se queda en `ff`.',
   porBytes: true,
   calcular: (v) => u32(de(v, 0) - UNOS),
 };

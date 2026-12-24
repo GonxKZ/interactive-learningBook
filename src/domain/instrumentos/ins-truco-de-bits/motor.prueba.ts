@@ -47,10 +47,39 @@ describe('lo que se cuenta', () => {
   it('la respuesta dice lo que ha salido con palabras', () => {
     expect(motor.examinar(hasta('potencia', 37, 2), 'respuesta')?.explicacion).toBe('Quedan 5 operaciones.');
     expect([loQueDice('quitar', 0xb40), loQueDice('aislar', 0xb40)]).toEqual(['3 unos', 'el 1 del bit 6']);
-    expect([loQueDice('potencia', 37), loQueDice('potencia', 0)]).toEqual(['64', 'no cabe']);
+    expect([loQueDice('potencia', 37), loQueDice('potencia', 0x80000001)]).toEqual(['64', 'no cabe']);
     expect(loQueDice('byte-a-cero', 0x00610100)).toBe('marcados: 0, 1 y 3');
     expect(loQueDice('byte-a-cero', 0x41414100)).toBe('marcados: el 0');
     expect(loQueDice('byte-a-cero', 0x41414141)).toBe('ningún byte marcado');
+  });
+
+  it('cuando solo hay uno, lo dice en singular', () => {
+    expect(motor.examinar(hasta('quitar', 0xb40, 1), 'respuesta')?.explicacion).toBe('Queda una operación.');
+    const tiene = (palabra: number): string | undefined =>
+      motor.examinar(hasta('potencia', palabra, 0), 'palabra')?.explicacion;
+    expect([0, 64, 37].map(tiene)).toEqual([
+      'En decimal es 0, y no tiene ningún 1.',
+      'En decimal es 64, y tiene un solo 1.',
+      'En decimal es 37, y tiene 3 unos.',
+    ]);
+    expect([loQueDice('quitar', 6), loQueDice('quitar', 4)]).toEqual(['un solo 1', 'ningún 1']);
+  });
+
+  it('con la palabra 0, dice por qué sale un 0', () => {
+    const contesta = (truco: Truco, palabra: number): unknown =>
+      motor.examinar(hasta(truco, palabra), 'respuesta');
+    expect(contesta('aislar', 0)).toMatchObject({
+      valor: 'ningún 1',
+      explicacion: 'La palabra es 0, y no hay ninguno con el que quedarse.',
+    });
+    expect(contesta('potencia', 0)).toMatchObject({
+      valor: '0',
+      explicacion: 'Con el 0 no vale. Al restarle 1 se llena todo de unos, y al sumarlo vuelve a 0.',
+    });
+    expect(contesta('potencia', 0x80000001)).toMatchObject({
+      valor: 'no cabe',
+      explicacion: 'Tendría que salir 2³², que ya no cabe en 32 bits, y sale un 0.',
+    });
   });
 
   it('un byte dice su valor en las dos maneras de escribirlo', () => {

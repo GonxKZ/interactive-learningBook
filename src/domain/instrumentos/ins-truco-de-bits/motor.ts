@@ -45,18 +45,25 @@ const lista = (cosas: readonly number[]): string =>
 const bytes = (cuales: readonly number[]): string =>
   cuales.length === 0 ? 'ninguno' : cuales.length === 1 ? `el ${lista(cuales)}` : lista(cuales);
 
+const unos = (valor: number): string => {
+  const cuantos = contarUnos(valor);
+  return cuantos === 0 ? 'ningún 1' : cuantos === 1 ? 'un solo 1' : `${cuantos} unos`;
+};
+
 function respuesta(estado: Estado): Pick<PiezaViva, 'valor' | 'explicacion'> {
   const { truco, palabra } = estado;
-  if (!acabado(estado))
+  if (!acabado(estado)) {
+    const quedan = operacionesDe(truco).length - estado.renglones.length;
     return {
       valor: 'falta acabar',
-      explicacion: `Quedan ${operacionesDe(truco).length - estado.renglones.length} operaciones.`,
+      explicacion: quedan === 1 ? 'Queda una operación.' : `Quedan ${quedan} operaciones.`,
     };
+  }
   const sale = estado.renglones.at(-1) ?? 0;
   switch (truco) {
     case 'quitar':
       return {
-        valor: `${contarUnos(sale)} unos`,
+        valor: unos(sale),
         explicacion:
           palabra === 0
             ? 'No había ningún 1 que quitar.'
@@ -65,16 +72,23 @@ function respuesta(estado: Estado): Pick<PiezaViva, 'valor' | 'explicacion'> {
               : `La palabra tenía ${contarUnos(palabra)}, y le falta el de más a la derecha.`,
       };
     case 'aislar':
+      if (palabra === 0)
+        return { valor: unos(0), explicacion: 'La palabra es 0, y no hay ninguno con el que quedarse.' };
       return {
-        valor: palabra === 0 ? 'ningún 1' : `el 1 del bit ${Math.log2(sale)}`,
+        valor: `el 1 del bit ${Math.log2(sale)}`,
         explicacion: 'Es el de más a la derecha. Los bits se cuentan desde el 0.',
       };
     case 'potencia':
+      if (palabra === 0)
+        return {
+          valor: '0',
+          explicacion: 'Con el 0 no vale. Al restarle 1 se llena todo de unos, y al sumarlo vuelve a 0.',
+        };
       return {
         valor: sale === 0 ? 'no cabe' : String(sale),
         explicacion:
           sale === 0
-            ? 'La respuesta no cabe en 32 bits, o no había ningún 1 en la palabra, y sale un 0.'
+            ? 'Tendría que salir 2³², que ya no cabe en 32 bits, y sale un 0.'
             : sale === palabra
               ? `${palabra} ya era una potencia de dos, y se queda como estaba.`
               : `Es la primera potencia de dos que no es menor que ${palabra}.`,
@@ -118,7 +132,8 @@ function examinar(estado: Estado, id: IdPieza): PiezaViva | null {
       padre: null,
       nombre,
       valor: `\`${enHexadecimal(valor)}\``,
-      explicacion: operacion?.queHace ?? `En decimal es ${valor}, y tiene ${contarUnos(valor)} unos.`,
+      explicacion:
+        operacion?.queHace ?? `En decimal es ${valor}, y ${valor === 0 ? 'no ' : ''}tiene ${unos(valor)}.`,
       partes: BYTES.map((cual) => idDeByte(lugar, cual)),
       relaciones: (operacion?.usa ?? []).map((otro): RelacionViva => ({
         tipo: 'necesita',

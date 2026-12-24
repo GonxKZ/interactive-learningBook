@@ -37,7 +37,11 @@ export const APARATOS = 4;
 
 /** Cuántos suelos hay ya puestos. En reposo, todos. */
 export const puestos = ({ recorrido, paso }: Estado): number =>
-  recorrido === 'lo-que-desaparece' && paso !== null ? Math.min(paso, NIVELES) : NIVELES;
+  recorrido === 'lo-que-desaparece' && paso !== null
+    ? Math.min(paso, NIVELES)
+    : recorrido === 'el-operador-teclea' && paso === 0
+      ? 2
+      : NIVELES;
 
 const TRAMO = 8;
 const FONDO = 8;
@@ -62,7 +66,7 @@ const cuadro = (ancho: number, fondo: number, x = 0): readonly (readonly [number
 
 /** Cómo se aparta y cuándo lo que es de un nivel. */
 const alDesmontar = (nivel: number, mas = 0): Pick<Solido, 'aparte' | 'turno'> => ({
-  aparte: [0, 0.7 * (nivel + 1) + mas, 0],
+  aparte: [0, 9 + 2.6 * nivel + mas, 0],
   turno: 0.2 + nivel * 0.1,
 });
 
@@ -79,7 +83,7 @@ function suelo(nivel: number, alza: number): Solido {
       {
         texto: String(nivel),
         en: [centroDe(nivel) - x - 2.4, 2.7],
-        cuerpo: 1.7,
+        cuerpo: 2.2,
         letra: 'interfaz',
         tinta: 'acento',
       },
@@ -346,10 +350,14 @@ const MAQUINA: readonly Solido[] = [
   parte(2, 'teclado', 'consola', [0, 0, 1], [2.8, 0.4, 1], 'plastico', 0.35),
   parte(2, 'papel-de-la-consola', 'consola', [0, 0.8, -0.5], [2.2, 0.6, 0.15], 'papel', 0.5),
   pedestal(3),
-  parte(3, 'cinta-0', 'perifericos', [-0.75, 0, -0.75], [1.4, 0.6, 1.4], 'carton', 0.1, 'cilindro'),
-  parte(3, 'cinta-1', 'perifericos', [0.75, 0, -0.75], [1.4, 0.9, 1.4], 'oro', 0.1, 'cilindro'),
-  parte(3, 'cinta-2', 'perifericos', [-0.75, 0, 0.75], [1.4, 1.2, 1.4], 'carton', 0.3, 'cilindro'),
-  parte(3, 'impresora', 'perifericos', [0.75, 0, 0.75], [1.3, 1.4, 1.3], 'aluminio'),
+  // Detrás, la impresora y el trazador con su pluma. Delante, las tres perforadoras y las tres lectoras.
+  parte(3, 'impresora', 'perifericos', [-0.75, 0, -1], [1.3, 1.4, 0.8], 'aluminio'),
+  parte(3, 'trazador', 'perifericos', [0.75, 0, -1], [1.3, 1, 0.8], 'papel', 0.3),
+  parte(3, 'pluma', 'perifericos', [0.95, 1, -1], [0.12, 0.15, 0.8], 'laca'),
+  ...[-1, 0, 1].flatMap((sitio) => [
+    parte(3, `perforadora-${sitio + 1}`, 'perifericos', [sitio, 0, 0], [0.8, 0.75, 0.7], 'plastico', 0.2),
+    parte(3, `cinta-${sitio + 1}`, 'perifericos', [sitio, 0, 1], [0.9, 0.3, 0.9], 'oro', 0.1, 'cilindro'),
+  ]),
 ];
 
 /** Por dónde va el aviso cuando el operador teclea, y lo que se enciende con él. */
@@ -357,7 +365,7 @@ const TECLEA: readonly { readonly en: V3; readonly luces: readonly string[] }[] 
   { en: [centroDe(2), pie(2) + 0.5, 1], luces: ['teclado'] },
   { en: [centroDe(2) - 2.6, alturaDe(2), -0.6], luces: ['papel-de-la-consola'] },
   { en: [centroDe(2) + 0.65, alturaDe(2) + 0.6, -2], luces: ['tapa-del-libro', 'hojas-del-libro'] },
-  { en: [centroDe(1) + 2.1, alturaDe(1) + 0.3, 1.5], luces: ['segmento-d', 'tambor'] },
+  { en: [centroDe(1) + 2.75, alturaDe(1) + 0.3, 0.15], luces: ['segmento-d', 'tambor'] },
   { en: [centroDe(0) + 1, alturaDe(0) + 1.3, -1.6], luces: ['proceso-1', 'procesador'] },
   { en: [centroDe(2) + 0.8, alturaDe(2) + 0.6, 1.1], luces: ['consola-1', 'papel-de-la-consola-1'] },
 ];

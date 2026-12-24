@@ -1,0 +1,522 @@
+Una ciudad tiene cuatro millones de esquinas, en 2048 filas de 2048. Desde la primera se quiere saber a cuántas calles está cada una de las demás. Cada esquina lleva un número, y con ellos se hace todo:
+
+<Codigo ejemplo="grafos/rejilla" archivo="grafo.hpp" region="bfs" />
+
+Los números se pueden repartir de muchas maneras. Aquí se han probado dos. En una, las esquinas más cercanas al origen llevan los números más bajos. En la otra se han barajado. Las calles son las mismas y las distancias también.
+
+<Predice id="barajar-los-numeros" pregunta="¿Cuánto más tarda con los números barajados?">
+  <Opcion>Lo mismo, porque hace las mismas operaciones</Opcion>
+  <Opcion>El doble</Opcion>
+  <Opcion correcta>Más de diez veces</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="grafos/rejilla" paso="tiempos" />
+
+Por en medio está lo que haría cualquiera, que es numerarlas por filas, como se lee.
+
+  </Respuesta>
+</Predice>
+
+Para entenderlo hay que saber cómo está guardada la ciudad en la memoria y en qué orden se va tocando. Luego ese mismo recorrido, y otro muy parecido, servirán para unas cuantas cosas más, como decidir en qué orden se compila un programa o unir siete pueblos con el menor cable posible.
+
+## Quién está unido con quién
+
+<Desarrolla tema="grafos-como-modelo" />
+
+Para recorrer la ciudad solo ha hecho falta saber qué esquinas están una al lado de otra. Lo que queda cuando se quita todo lo demás es un <Define id="grafo">grafo</Define>. Tiene *vértices*, que aquí son las esquinas, y *aristas*, que son los trozos de calle entre dos de ellas.
+
+Muchos problemas que no se parecen en nada tienen dentro uno. En unas páginas web los vértices son las páginas y las aristas, los enlaces. Un enlace va en un sentido y puede que nadie enlace de vuelta, así que ese grafo es *dirigido*. En un programa que se compila, los vértices son los archivos, y hay una arista de cada uno a los que se hacen con él. También es dirigido, y si está bien hecho no se puede dar una vuelta y acabar en el mismo archivo.
+
+En un plano de carreteras cada arista tiene además un *peso*, los kilómetros. En la ciudad del principio no hay pesos, porque todas las calles cuentan igual, y se puede ir por ellas en los dos sentidos. Eso se guarda como dos aristas, una de ida y otra de vuelta.
+
+Al pasar a un grafo se tira información. Ya no se sabe si dos calles se cruzan en ángulo recto o qué esquina queda al norte, y para contar calles no hacía falta. Si para lo que se busca importa algo de eso, el grafo tendrá que llevarlo apuntado en alguna parte.
+
+## Guardar solo las parejas que existen
+
+<Desarrolla tema="representar-un-grafo" />
+
+Con n vértices hay n² parejas, y se puede tener una tabla con un bit para cada una. Preguntar si dos están unidos cuesta una lectura. Lo malo es el tamaño, porque casi todos esos bits son ceros. Una esquina da a cuatro y las otras cuatro millones no le importan.
+
+Es mejor que cada vértice lleve apuntados solo sus vecinos, en una <Define id="lista-de-adyacencia">lista de adyacencia</Define>. Y esas listas pueden estar cada una en su trozo de memoria, o todas seguidas en un array. Con cuatro millones de vértices y cuatro aristas en cada uno, esto es lo que ocupan:
+
+<Salida ejemplo="grafos/construir" paso="memoria" />
+
+La tabla son 2 TiB. Un `std::vector` por vértice gasta <Epi c="implementacion">24 bytes</Epi> solo en decir dónde está y cuánto mide, y luego hay que sumar lo que reserva de más y lo que se guarda para sí `malloc` en cada trozo (<C id="arrays-vectores-y-listas">Arrays, vectores y listas</C>). Los dos arrays de la última fila gastan 4 bytes por vértice y otros 4 por arista:
+
+<Ecuacion id="ec-memoria-de-un-csr" />
+
+Cada una es buena en algo. La tabla de Shun compara lo que cuesta cada operación, con deg(v) para los vecinos que tiene v:
+
+<Comparativa titulo="Lo que cuesta cada cosa">
+
+| | Tabla de parejas | Un vector por vértice | Dos arrays |
+|---|---|---|---|
+| Recorrerlo entero <F id="mit-6172-2018-lec22" en="p. 16" /> | n² | n + m | n + m |
+| Ver los vecinos de v <F id="mit-6172-2018-lec22" en="p. 16" /> | n | deg(v) | deg(v) |
+| Saber si v y w están unidos <F id="mit-6172-2018-lec22" en="p. 16" /> | 1 | deg(v) | deg(v) |
+| Añadir una arista <F id="mit-6172-2018-lec22" en="p. 16" /> | 1 | 1 | n + m |
+
+</Comparativa>
+
+Para unos cientos de vértices muy unidos entre ellos, la tabla. Si las aristas van y vienen mientras el programa funciona, un vector por vértice. Y si el grafo se lee una vez y luego se recorre muchas, que es lo más corriente, los dos arrays.
+
+## Dos arrays y ningún puntero
+
+<Desarrolla tema="csr" />
+
+Esa última manera se llama <Define id="csr">CSR</Define>, de *compressed sparse row*. El nombre viene de las matrices en las que casi todo son ceros, y un grafo es una de ellas <F id="mit-6172-2018-lec22" en="p. 15" />.
+
+<Codigo ejemplo="grafos/rejilla" archivo="grafo.hpp" region="grafo" />
+
+<Lamina id="lam-grafo-en-csr" recorrido="los-del-tres" />
+
+Para saber cuántos vecinos tiene uno se restan dos casillas. Cuando no tiene ninguno las dos son iguales, y el bucle no da ninguna vuelta sin que haya que preguntar nada.
+
+Las aristas suelen llegar en cualquier orden, leídas de un archivo. Hay que ponerlas seguidas por el vértice del que salen, y eso ya se ha hecho en <C id="ordenar">Ordenar</C>. Es repartir en montones, con un montón por vértice:
+
+<Codigo ejemplo="grafos/construir" archivo="construir.hpp" region="construir" />
+
+Se cuentan las que salen de cada uno, se suman las cuentas para saber dónde empieza cada montón y se reparten. Con el grafo de la lámina, escrito en desorden:
+
+<Codigo ejemplo="grafos/construir" archivo="ver.cpp" region="aristas" />
+
+<Salida ejemplo="grafos/construir" paso="ver" />
+
+Son dos pasadas por las aristas y una por los vértices. En una GPU se hace igual, con cada uno de los tres pasos repartido entre muchos hilos (<C id="scan-e-histograma">Sumas de prefijos, histogramas y ordenar</C>).
+
+Para añadir la arista que va del 1 al 5 hay que abrir hueco en la casilla 5 del array de vecinos, mover los cuatro que hay detrás y sumar uno a las casillas 2 a 6 de `inicio`. En un grafo de cien millones de aristas, una sola cuesta mover la mitad de ellas de media. Quien tiene que cambiarlo de vez en cuando va guardando las nuevas aparte y lo reconstruye entero cuando se han juntado muchas.
+
+## Del más cercano al más lejano
+
+<Desarrolla tema="recorrido-en-anchura" />
+
+Hay que salir de este laberinto por la `M`:
+
+<Codigo ejemplo="grafos/niveles" archivo="niveles.cpp" region="laberinto" />
+
+Cada hueco es un vértice y está unido con los que tiene al lado. El origen está a cero pasos. Sus vecinos están a uno. Los vecinos de esos que no se hayan visto todavía están a dos. Así se va avanzando por todos los pasillos a la vez, un paso cada vez, hasta que no queda nada nuevo:
+
+<Salida ejemplo="grafos/niveles" paso="ejecutar" />
+
+A la salida se puede llegar por la izquierda o bajando por el lado derecho, y en ese lado se ve dónde se encuentran los dos frentes, en el 37. El camino marcado se ha sacado al final. Cada casilla ha apuntado desde cuál se llegó a ella, y basta con ir hacia atrás:
+
+<Codigo ejemplo="grafos/niveles" archivo="niveles.cpp" region="volver" />
+
+Es un <Define id="recorrido-en-anchura">recorrido en anchura</Define>, BFS en inglés. Para avanzar por todos los pasillos a la vez se usa una cola. Se saca una casilla, se meten por detrás sus vecinas nuevas, y se saca la siguiente:
+
+<Codigo ejemplo="grafos/niveles" archivo="niveles.cpp" region="recorrer" />
+
+Este es el mismo recorrido, línea a línea, sobre el grafo de seis vértices:
+
+<Ejecucion id="grafos/paso-a-paso" />
+
+¿Seguro que las distancias son las buenas? Menores de lo debido no pueden ser, porque a cada vértice se ha llegado por un camino que existe. Falta ver que tampoco son mayores. La cola está siempre en orden, primero las que están a d pasos y detrás las que están a d + 1, porque las segundas las meten las primeras. Supón ahora que a alguna le ha tocado una distancia mayor de la que tiene, y coge la más cercana de todas las que están mal. Si de verdad está a d pasos, en su mejor camino hay una anterior a d − 1, y esa está bien. Cuando salió de la cola miró a todas sus vecinas. O la nuestra no se había visto y le puso d, o ya la había visto otra que salió antes, que no podía estar más lejos, y tampoco le puso más. En los dos casos le ha tocado d, así que no hay ninguna mal.
+
+Cada vértice entra en la cola una vez y cada arista se mira una vez, y en total son del orden de n + m operaciones <F id="mit-6006-2020-lec10" en="p. 1" />.
+
+Hace falta que todas las aristas cuenten igual. En un mapa con kilómetros, dos tramos cortos pueden ser mejor camino que uno largo, y el primero que llega ya no es el que ha llegado por el sitio más corto. De eso trata <C id="caminos-y-flujos">Caminos mínimos y flujos</C>.
+
+## Hasta el fondo, y luego atrás
+
+<Desarrolla tema="recorrido-en-profundidad" />
+
+En estas ocho páginas unas enlazan con otras:
+
+<Codigo ejemplo="grafos/profundidad" archivo="wiki.hpp" region="wiki" />
+
+Quien se distrae leyendo suele hacer esto. Pulsa el primer enlace, y en la página nueva, el primero otra vez, y así hasta que llega a una en la que no hay nada que no haya visto. Entonces pulsa el botón de volver y prueba con el siguiente enlace de la anterior.
+
+Es el <Define id="recorrido-en-profundidad">recorrido en profundidad</Define>, o DFS. El botón de volver es una <T id="pila">pila</T>. De cada página abierta se guarda por qué enlace iba:
+
+<Codigo ejemplo="grafos/profundidad" archivo="profundidad.cpp" region="dfs" />
+
+No sirve para las distancias, porque a una página se puede llegar dando un rodeo. Lo que da es otra cosa. Un reloj avanza cada vez que se entra en un vértice o se sale de él, y se apuntan las dos horas (en inglés, *pre* y *post* <F id="dpv-2006-ch03" en="p. 98" />):
+
+<Salida ejemplo="grafos/profundidad" paso="ejecutar" />
+
+Dos rayas nunca se cruzan a medias. O una está entera dentro de la otra, o están separadas, porque el último en entrar en la pila es el primero en salir <F id="dpv-2006-ch03" en="p. 98" />. Las aristas por las que se llegó a cada página por primera vez forman un árbol, y las demás son de tres clases que se distinguen mirando las rayas <F id="dpv-2006-ch03" en="pp. 98 a 100" />.
+
+La de `molino` a `café` va hacia atrás. Cuando se mira, la raya de `café` está abierta y es más larga por los dos lados. La de `café` a `molino` va hacia delante. `molino` está dentro de `café`, pero ya se había llegado a él pasando por `grano`. La de `té` a `agua` va de lado, hacia una raya que ya se había cerrado.
+
+De las tres, la que más dice es la primera. Si hay una arista hacia atrás se puede dar una vuelta y acabar donde se empezó. Al revés también es verdad. En cualquier ciclo hay un vértice al que se llega el primero. Los demás del ciclo se alcanzan desde él, así que se visitan todos antes de cerrarlo, y el último tiene una arista hacia él, que sigue abierto <F id="dpv-2006-ch03" en="p. 100" />.
+
+### Un camino de un millón
+
+Este recorrido se suele escribir con una función que se llama a sí misma, y queda más corto. La pila es entonces la de las llamadas. En un grafo que es un solo camino, con un millón de vértices en fila, cada llamada hace la siguiente antes de acabar:
+
+<Predice id="un-millon-de-llamadas" pregunta="¿Qué pasa al recorrerlo así?">
+  <Opcion>Tarda mucho más que con una pila propia</Opcion>
+  <Opcion>Se deja vértices sin visitar</Opcion>
+  <Opcion correcta>El programa se muere</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="grafos/hondo" paso="llamadas" />
+
+<Epi c="observacion">En este sistema la pila del programa puede llegar a 8 MiB</Epi>, y con un millón de llamadas abiertas tocan a ocho bytes cada una. Solo la dirección de vuelta ya son ocho.
+
+  </Respuesta>
+</Predice>
+
+Con la pila en un `std::vector` se recorre sin problema. Con un grafo que no se sabe cómo viene, conviene escribirlo así.
+
+## Antes de empezar, lo que hace falta
+
+<Desarrolla tema="orden-topologico" />
+
+Un juego se compila a partir de unos cuantos archivos. De cada uno sale una arista hacia los que se hacen con él:
+
+<Codigo ejemplo="grafos/orden" archivo="orden.cpp" region="archivos" />
+
+Se busca una fila en la que todo lo que hace falta para algo vaya antes que ese algo. Es un <Define id="orden-topologico">orden topológico</Define>, y sale solo del recorrido en profundidad. Cada vez que se cierra un vértice se apunta, y al final se le da la vuelta a la lista:
+
+<Codigo ejemplo="grafos/orden" archivo="orden.cpp" region="orden" />
+
+<Salida ejemplo="grafos/orden" paso="ejecutar" />
+
+Toma una arista cualquiera, de u a v. Hay que ver que v se cierra antes que u. Si se entró primero en u, a v se llega antes de cerrarlo, porque es su vecino, y para poder cerrar u hay que haber cerrado v. Si se entró primero en v, desde él no se puede llegar a u, porque habría un ciclo, así que v se cierra sin que u se haya abierto. En los dos casos v sale antes, y al darle la vuelta a la lista queda detrás <F id="mit-6006-2020-lec10" en="p. 4" />.
+
+En la demostración se usa que no hay ciclos. Si los hay no existe ningún orden, y el mismo recorrido los encuentra. Al mirar una arista hacia un vértice que sigue abierto, el ciclo son todos los que se han abierto desde él. En el segundo intento el juego escribe un archivo que hace falta para compilar el juego, y la última línea es la vuelta completa.
+
+`make` recorre así las reglas de un proyecto, y si encuentra un ciclo <Epi c="implementacion">avisa y se salta una de las aristas</Epi>. El <T id="enlazador">enlazador</T>, en cambio, lee las bibliotecas en el orden en que se las dan, y cuando dos se necesitan la una a la otra hay que decírselo (<C id="enlazador">Enlazar</C>). También hay quien va empezando tareas en cuanto está hecho todo lo que necesitan, sin ponerlas antes en fila, y así puede hacer varias a la vez (<C id="robo-de-trabajo">Repartir tareas</C>).
+
+## Ir y poder volver
+
+<Desarrolla tema="componentes-fuertemente-conexas" />
+
+En las páginas de antes, de `café` se llega a `grano`, a `molino` y otra vez a `café`. Entre esas tres se puede ir y venir. A `taza` también se llega, pero desde allí no hay vuelta. Un grupo de vértices en el que desde cualquiera se llega a cualquier otro, sin que quepa ninguno más, es una <Define id="componente-fuertemente-conexa">componente fuertemente conexa</Define>.
+
+Si cada grupo se encoge hasta quedarse en un punto, lo que sale es un grafo sin ciclos. Un ciclo entre dos grupos los habría hecho uno solo <F id="dpv-2006-ch03" en="p. 102" />.
+
+Se encuentran con dos recorridos en profundidad. La idea sale de una pregunta. ¿Qué pasa si se empieza a recorrer por un grupo del que no sale nada, como `taza`? Se visita ese grupo entero y nada más. Quitándolo quedará otro del que no sale nada, y se puede repetir. Falta saber por dónde empezar cada vez.
+
+El que se cierra el último en un recorrido completo está siempre en un grupo al que no llega nada de fuera. Es lo contrario de lo que se busca. Pero si se recorre el grafo con todas las aristas dadas la vuelta, los grupos son los mismos, y uno al que no llega nada en el grafo dado la vuelta es uno del que no sale nada en el de verdad <F id="dpv-2006-ch03" en="pp. 103 y 104" />.
+
+<Codigo ejemplo="grafos/componentes" archivo="componentes.cpp" region="grupos" />
+
+El primer recorrido, sobre el grafo al revés, da el orden. El segundo, sobre el bueno, va sacando un grupo en cada arranque:
+
+<Salida ejemplo="grafos/componentes" paso="ejecutar" />
+
+Falta comprobar lo de que el último en cerrarse está en un grupo al que no llega nada. Si del grupo A se puede pasar al B, el último que se cierra de A se cierra después que todos los de B. Hay dos maneras de que ocurra. Si se entra antes en A, desde el primero que se pisa se alcanzan todos los de A y todos los de B, y ese no se cierra hasta que han acabado los demás. Si se entra antes en B, de allí no se vuelve a A, y B se cierra entero antes de empezar con A <F id="dpv-2006-ch03" en="p. 103" />.
+
+Los grupos salen además en orden topológico, del final al principio. En la salida ninguno lleva a otro de un número mayor.
+
+## La red más corta
+
+<Desarrolla tema="arbol-de-expansion-minima" />
+
+Siete pueblos quieren compartir una red de fibra. Se conocen los kilómetros de once tramos por los que se podría llevar el cable:
+
+<Codigo ejemplo="grafos/arbol" archivo="pueblos.cpp" region="carreteras" />
+
+Hay que elegir unos cuantos para que todos queden unidos y el total sea lo menor posible. Si en lo elegido hubiera un ciclo se podría quitar un tramo de él y seguirían unidos, así que será un árbol, con seis tramos. Es un <Define id="arbol-de-expansion-minima">árbol de expansión mínima</Define>.
+
+Hay muchísimos árboles posibles. No hace falta probarlos, porque de algunas aristas se puede saber que son buenas sin mirar el resto. Separa los pueblos en dos grupos como quieras, y fíjate en los tramos que van de un grupo al otro. El más corto de esos se puede coger sin miedo.
+
+Para verlo, supón que tienes el mejor árbol y que no lo lleva. Añádelo. Ahora hay un ciclo, porque sus dos pueblos ya estaban unidos por otro camino. Ese camino empieza en un grupo y acaba en el otro, así que en algún punto cruza, y lo hace por un tramo que mide lo mismo o más. Quita ese. Los pueblos siguen unidos y el total no ha subido. Es la *propiedad del corte* <F id="dpv-2006-ch05" en="p. 142" />, y vale también cuando ya se han elegido otras aristas, mientras ninguna de ellas cruce de un grupo al otro.
+
+De ahí salen los dos algoritmos más conocidos, que solo se distinguen en cómo hacen los grupos. El de Kruskal mira los tramos de menor a mayor y se queda con los que unen algo que no estaba unido:
+
+<Codigo ejemplo="grafos/arbol" archivo="pueblos.cpp" region="kruskal" />
+
+El de Prim empieza en un pueblo y va añadiendo el tramo más corto que sale de lo que ya tiene:
+
+<Codigo ejemplo="grafos/arbol" archivo="pueblos.cpp" region="prim" />
+
+<Salida ejemplo="grafos/arbol" paso="pueblos" />
+
+En el primero, los grupos son el trozo de red al que se añade el tramo y todo lo demás. En el segundo, los pueblos en los que ya hay red y los que faltan. Eligen en otro orden y llegan a los mismos 28 kilómetros.
+
+Lo que tardan depende de lo que usen para elegir:
+
+<Comparativa titulo="Lo que cuesta encontrar el árbol">
+
+| | Orden de crecimiento |
+|---|---|
+| Prim, buscando el menor en un array <F id="mit-6046j-2015-lec12" en="p. 4" /> | n² |
+| Prim, con un montículo binario <F id="mit-6046j-2015-lec12" en="p. 4" /> | m · log n |
+| Prim, con uno de Fibonacci <F id="mit-6046j-2015-lec12" en="p. 4" /> | m + n · log n |
+| Kruskal, contando lo que cuesta ordenar <F id="mit-6046j-2015-lec12" en="p. 5" /> | m · log m |
+
+</Comparativa>
+
+El primero parece el peor, y si están unidos todos con todos ninguno lo mejora, porque entonces m es casi n²/2. Es también el que publicó Edsger Dijkstra en 1959, en la misma nota de tres páginas de su algoritmo de los caminos. Dice que es mejor que el de Kruskal porque el otro necesita tener guardadas a la vez todas las aristas, y el suyo, como mucho n <F id="dijkstra-1959-graphs" en="pp. 269 y 270" />. Con ocho mil puntos en un plano, y pudiendo ir de cualquiera a cualquiera, la diferencia es esta:
+
+<Salida ejemplo="grafos/arbol" paso="puntos" />
+
+Medio gibibyte frente a 65 KiB, y el árbol mide lo mismo.
+
+## ¿Ya están unidos?
+
+<Desarrolla tema="union-find" />
+
+En el programa de Kruskal hay una función, `buscar`, que dice si dos pueblos ya están unidos. No recorre la red. Usa un <Define id="union-find">union-find</Define>, una estructura de datos que cabe en un array.
+
+Cada elemento apunta a otro de su grupo, y siguiendo los enlaces se llega siempre a uno que se apunta a sí mismo. Ese da nombre al grupo. Dos están juntos si llegan al mismo, y para juntar dos grupos basta con que el jefe de uno apunte al del otro.
+
+El problema es que los enlaces se pueden poner en fila. Si se junta el primero con cada uno de los demás, sin ningún cuidado, sale una cadena, y para ir de una punta a la otra hay que pasar por todos. Se arregla de dos maneras.
+
+Una es fijarse en quién se cuelga de quién. Cada jefe lleva un número, el *rango*, que dice lo alto que es su árbol. Se cuelga siempre el más bajo del más alto, y así la altura no cambia. Solo crece, y solo en uno, si eran iguales:
+
+<Codigo ejemplo="grafos/conjuntos" archivo="conjuntos.hpp" region="unir" />
+
+Para tener un árbol de rango 1 hacen falta dos elementos. Para uno de rango 2, juntar dos de rango 1, que son cuatro. En uno de rango k hay por lo menos 2ᵏ, y con n elementos ninguna altura pasa de log₂ n <F id="dpv-2006-ch05" en="pp. 145 y 146" />.
+
+La otra es aprovechar el paseo. Quien sube desde un elemento hasta el jefe vuelve a pasar por el camino y los deja a todos apuntando directamente a él. La próxima vez estarán a un paso. El rango no se toca, y desde entonces es solo un tope de la altura:
+
+<Codigo ejemplo="grafos/conjuntos" archivo="conjuntos.hpp" region="buscar" />
+
+<Salida ejemplo="grafos/conjuntos" paso="alturas" />
+
+Con las dos cosas, de media ni siquiera se sigue un enlace por búsqueda. Fíjate en la última tabla. Aplanando sin mirar el rango queda una cadena de casi diez mil, y aun así las búsquedas han costado un enlace cada una, porque solo se ha preguntado por el primero y su camino es el único que se ha aplanado. Quien pregunte después por el segundo tendrá que seguirla entera.
+
+<Instrumento id="ins-union-find" />
+
+Aplanar tiene una pega que no se ve en la tabla. Una pregunta como «¿están juntos?» escribe en la memoria. Si dos hilos preguntan a la vez, los dos están modificando, y hace falta el mismo cuidado que si los dos escribieran a propósito.
+
+## Una función que casi no crece
+
+<Desarrolla tema="inversa-de-ackermann" />
+
+Con las dos cosas, una búsqueda suelta todavía puede ser larga. Pero el paseo largo deja el camino aplanado y no se vuelve a pagar, así que lo que se mide es lo que sale a cada una después de muchas, un <T id="analisis-amortizado">coste amortizado</T>.
+
+Para decir cuánto es hace falta una función muy rara. Haz el logaritmo en base dos de un número, y al resultado otra vez, hasta llegar a 2, y cuenta cuántas veces han sido. A esa cuenta se la llama log\*, *logaritmo estrella*. Después se puede hacer lo mismo con ella, aplicarla una y otra vez hasta llegar a 2 y contar, y sale log\*\*:
+
+<Codigo ejemplo="grafos/logaritmos" archivo="logaritmos.cpp" region="veces" />
+
+<Salida ejemplo="grafos/logaritmos" paso="ejecutar" />
+
+Del millón a un 1 con ochenta ceros, log\* no se ha movido. Para log\*\* todas las filas son iguales.
+
+Con n elementos y m búsquedas, que sean por lo menos n, el total es del orden de m · log\* n, y eso se demuestra en dos páginas <F id="dpv-2006-ch05" en="pp. 147 a 149" />. También vale con log\*\*, y con tres estrellas, y con las que se quiera. Añadir estrellas hace más pequeña la función y a cambio suma un poco en otro sitio. La función α(n) dice cuántas compensa poner <F id="stanford-cs166-2014-uf" en="transparencias 58 a 61 y 78" />. Se la conoce como la *inversa de la función de Ackermann*, y la cota completa es que cada operación sale a α(n) de media.
+
+Su valor depende un poco de cómo la defina cada uno. Con la definición de las transparencias de Stanford no pasa de 3 en ningún n que se pueda escribir <F id="stanford-cs166-2014-uf" en="transparencia 81" />. La guía de cp-algorithms, con otra, dice que no llega a pasar de 4 mientras n tenga menos de seiscientas cifras <F id="cpalg-2026-disjoint_set_union_dsu" en="«Time complexity»" />. Aun así crece, y el coste no llega a ser constante. El artículo de Robert Tarjan que dio la cota, en 1975, lo dice en el título, «la eficacia de un algoritmo bueno pero no lineal» <F id="tarjan-1975-union-find-ref" en="título" />.
+
+## Contar las líneas
+
+<Desarrolla tema="fallos-de-un-bfs" />
+
+Volvamos a la ciudad. Los dos recorridos hacen las mismas operaciones con los mismos datos en otro orden, y tardan muy distinto. Lo que cambia es lo que hay que ir a buscar a la memoria.
+
+Julian Shun, que enseña esto en el MIT, lo cuenta línea a línea en su clase <F id="mit-6172-2018-lec22" en="p. 23" />. Supone que los números ocupan 4 bytes, que caben dieciséis en cada <T id="linea-de-cache">línea</T> de 64, y que la caché es mucho más pequeña que los arrays y está vacía:
+
+<Diseccion id="dis-lineas-de-un-recorrido" />
+
+Lo que se lee seguido apenas cuesta. Lo que se lee a saltos cuesta una línea cada vez, y hay hasta tres saltos por vértice y uno por arista. Con lo de borrar el array al principio, que es otro n/16, sale esto:
+
+<Ecuacion id="ec-lineas-de-un-recorrido" />
+
+Es un tope. Para ver cuánto se acerca, un programa ha recorrido un grafo hecho al azar, con cuatro millones de vértices, imitando una caché de 1 MiB como la de segundo nivel de este procesador:
+
+<Salida ejemplo="grafos/fallos" paso="contar" />
+
+En los vecinos salen bastantes menos de las que decía la cuenta, que ponía dos líneas de más por vértice por si la lista empezaba y acababa a medias. En `padre` casi se cumple. Son 33,6 millones de aristas y 29,6 millones de líneas. Casi siempre que se mira si un vecino está visto hay que ir a la memoria.
+
+La última columna es una idea de la misma clase. Para saber si un vértice se ha visto basta con un bit. Cuatro millones de bits son 512 KiB, y eso sí cabe. Se mira primero el bit, y solo se toca `padre` la vez que hay que escribir en él, una por vértice en lugar de una por arista <F id="mit-6172-2018-lec22" en="p. 24" />. Las líneas bajan a menos de la mitad. A cambio, cada vuelta tiene que sacar un bit de una palabra, y con un grafo pequeño, que cabe entero en la caché, se pierde tiempo.
+
+Así queda el bucle en el ensamblador:
+
+<RayosX id="rx-bfs-en-csr" />
+
+## Cambiar los números
+
+<Desarrolla tema="renumerar-vertices" />
+
+El salto por arista está ahí porque el número del vecino puede ser cualquiera. Si los vecinos de un vértice tuvieran números parecidos al suyo, la casilla estaría cerca y puede que en una línea que ya se tiene. Y los números los ponemos nosotros.
+
+<Codigo ejemplo="grafos/rejilla" archivo="ciudad.hpp" region="por-niveles" />
+
+Se recorre una vez, se mira a qué distancia ha quedado cada uno y se numeran de cerca a lejos. Después se hace el mismo grafo con esos números. Estas son las líneas que se traen con la ciudad del principio, a una caché de 32 KiB, como la de primer nivel, y a la de 1 MiB:
+
+<Salida ejemplo="grafos/renumerar" paso="ciudad" />
+
+Con los números barajados son cinco líneas de más allá del segundo nivel por cada seis aristas, y por niveles, una por cada nueve. Barajar no estropea solo el array de los que se han visto. Cada vértice que sale de la cola está también en otra parte de `inicio`, y sus vecinos, en otra parte de `vecinos`.
+
+La fila que sorprende es la primera. Numerando por filas, a la segunda caché llegan las mismas líneas que por niveles, y el recorrido tardaba cuatro o cinco veces más. Un recorrido en anchura avanza por la ciudad en diagonal. La esquina que sale de la cola después de otra está en la fila de al lado, y entre los dos números hay 2047. En una diagonal hay hasta 2048 esquinas, y cada una está en una línea distinta. Todas esas líneas caben en 1 MiB, y cuando llega la diagonal siguiente siguen allí. En 32 KiB no caben. Por cada arista hay que ir casi una vez al segundo nivel.
+
+Con los números por niveles, las esquinas que salen de la cola seguidas son seguidas también en los arrays. El BFS se convierte en ir leyendo hacia delante, y las líneas que faltan se piden antes de que hagan falta (<C id="cache">El muro de memoria</C>). Son tantas como numerando por filas y cuestan mucho menos.
+
+<Nota titulo="Cómo está medido">
+
+La tabla del principio da la tanda más rápida de siete, con GCC 15.2 y `-O2`. Los ciclos los cuenta el propio procesador. El ordenador tenía otros programas en marcha, y eso se nota sobre todo en la fila de los números barajados, porque es la que más pelea por la memoria.
+
+</Nota>
+
+Renumerar cuesta un recorrido entero y volver a escribir el grafo, así que solo compensa si se va a recorrer muchas veces. Y no siempre funciona tan bien. En la ciudad los vecinos de una esquina están todos por la misma zona. En un grafo hecho al azar, los vecinos de un vértice no tienen nada que ver entre ellos, y no hay números que los junten. En un ejercicio se ve cuánto se gana.
+
+Shun apunta también otras maneras de elegirlos, como el recorrido en profundidad o poner juntos los que tienen más vecinos, y otra ventaja. Si los números de los vecinos se parecen, en lugar de guardarlos enteros se pueden guardar las diferencias, que ocupan menos <F id="mit-6172-2018-lec22" en="pp. 55 y 62" />.
+
+## Que busquen los demás
+
+<Desarrolla tema="bfs-de-abajo-arriba" />
+
+Los vértices que se han visto en el último paso son la *frontera*. En la ciudad crece despacio, una esquina más en cada nivel. En muchos otros grafos crece de golpe, en unos pocos pasos está casi todo visto y luego se encoge <F id="mit-6172-2018-lec22" en="p. 38" />. Este está hecho al azar, con un millón de vértices:
+
+<Salida ejemplo="grafos/sentido" paso="contar" />
+
+En el nivel 6 la frontera es más de la mitad del grafo. Entre todos miran 8,7 millones de aristas para encontrar a los 672 que faltaban. Casi todos los vecinos a los que preguntan ya se habían visto.
+
+En esos niveles sale mejor preguntar al revés. Los que todavía no se han visto buscan entre sus vecinos a alguno de la frontera, y en cuanto encuentran uno, les vale y dejan de mirar:
+
+<Codigo ejemplo="grafos/sentido" archivo="sentido.cpp" region="arriba" />
+
+En el nivel 6 son 673 aristas. En los primeros niveles, en cambio, es malísimo, porque pregunta casi todo el grafo y en la frontera no hay nadie. Lo bueno es ir cambiando. La idea es de Scott Beamer, Krste Asanović y David Patterson, y en la práctica funciona bien pasar a buscar hacia arriba cuando la frontera tiene más de la vigésima parte de los vértices <F id="mit-6172-2018-lec22" en="p. 40" />. Aquí se miran dos millones de aristas en lugar de diecisiete.
+
+La biblioteca Ligra, de Shun y Guy Blelloch, convierte esa decisión en parte de una función, `edgeMap`. Quien la usa le da una frontera y lo que hay que hacer con cada arista, y ella suma los vértices de la frontera y las aristas que salen de ellos. Si pasan de m/20, va hacia arriba con la frontera en un array de sí o no. Si no, hacia abajo, con una lista <F id="shun-2013-ligra" en="p. 4" />. Así lo aprovechan otros algoritmos que también avanzan por fronteras.
+
+Para buscar hacia arriba hacen falta las aristas que llegan a cada vértice. Si el grafo es dirigido hay que tenerlo guardado dos veces, una en cada sentido.
+
+Y en la ciudad no sirve de nada. La frontera es una diagonal y nunca llega a la vigésima parte, así que siempre se va hacia abajo. En la pequeña, de 256 por 256, yendo siempre hacia arriba se miran 250 veces más aristas. Lo que funciona con un grafo al azar no funciona con un mapa <F id="mit-6172-2018-lec22" en="p. 42" />, y para saber qué clase de grafo se tiene hay que mirar cómo crece la frontera.
+
+## Ejercicios
+
+<Ejercicio id="el-tope-de-la-ciudad" titulo="El tope de la ciudad" tipo="lapiz">
+
+La ciudad tiene 2²² esquinas y unas 2²⁴ aristas. ¿Cuántas líneas como mucho dice la cuenta de Shun? Compáralas con las que se traen a 1 MiB en las tres filas de la tabla y explica la diferencia.
+
+<Pista>
+
+La tabla da líneas por cada mil aristas. Pásalo todo a lo mismo.
+
+</Pista>
+
+<Solucion>
+
+(51/16) · 2²² son 13,4 millones y (17/16) · 2²⁴, 17,8. En total, 31,2 millones, que son unas 1860 por cada mil aristas.
+
+Con los números barajados salen 844, menos de la mitad. Cada esquina tiene solo cuatro vecinas y se la mira cuatro veces en poco rato, porque sus vecinas están en la misma diagonal o en la de al lado. La primera trae su línea y las otras la encuentran puesta. En un grafo al azar, entre una vez y la siguiente pasa mucho más tiempo. Con las otras dos numeraciones son 110 y 109, diecisiete veces menos que el tope. La cuenta de Shun supone lo peor, que cada vecino está en una línea nueva, y ahí casi nunca lo está.
+
+</Solucion>
+</Ejercicio>
+
+<Ejercicio id="la-mas-cara-del-ciclo" titulo="La más cara del ciclo" tipo="lapiz">
+
+En un ciclo hay una arista que cuesta más que todas las demás del ciclo. Demuestra que no está en ningún árbol de expansión mínima. ¿Qué algoritmo sale de ahí?
+
+<Pista>
+
+Supón que está en uno y quítala. El árbol se parte en dos. ¿Qué hace el resto del ciclo?
+
+</Pista>
+
+<Solucion>
+
+Al quitarla quedan dos trozos, con un extremo de la arista en cada uno. El resto del ciclo va de un extremo al otro, así que en algún punto pasa de un trozo al otro por una arista más barata. Si se añade esa, todo vuelve a estar unido y cuesta menos. El árbol de antes no era mínimo.
+
+Sale un algoritmo al revés que el de Kruskal. Se empieza con todas las aristas y se van mirando de mayor a menor. Si al quitar una los vértices siguen unidos, estaba en un ciclo y era la más cara de las que quedaban en él, y se quita. Es correcto y más lento, porque saber si siguen unidos al quitar una es bastante más difícil que saber si ya lo estaban al poner otra. Un union-find no sabe separar.
+
+</Solucion>
+</Ejercicio>
+
+<Ejercicio id="lo-mas-alto-posible" titulo="Lo más alto posible" tipo="instrumento">
+
+Con el rango puesto y sin aplanar, busca una serie de uniones que deje el árbol más alto que puedas con dieciséis elementos. ¿Cuántos harían falta para que tuviera altura 5?
+
+<Instrumento id="ins-union-find" />
+
+<Pista>
+
+La altura solo sube cuando se juntan dos árboles iguales de altos.
+
+</Pista>
+
+<Solucion>
+
+Se juntan de dos en dos, luego las parejas de dos en dos, luego los grupos de cuatro y al final los dos de ocho. En cada vuelta los dos árboles tienen la misma altura y sube uno. Con dieciséis se llega a 4, que es log₂ 16, y para 5 hacen falta 32.
+
+</Solucion>
+</Ejercicio>
+
+<Ejercicio id="otro-orden-de-enlaces" titulo="Los mismos enlaces, en otro orden" tipo="instrumento">
+
+Dibuja las ocho páginas del capítulo y recórrelas en profundidad. Cambia el orden en que se miran los enlaces de `café` para que la arista de `café` a `molino` pase a ser del árbol. ¿Qué otra cambia de clase? ¿Puede desaparecer la que va hacia atrás?
+
+<Instrumento id="ins-recorridos" />
+
+<Pista>
+
+Mira qué pasa con `grano` si se entra antes en `molino`.
+
+</Pista>
+
+<Solucion>
+
+Hay que mirar `molino` antes que `grano`. Se entra en él, su enlace a `café` va hacia atrás igual que antes, y se cierra. Luego se entra en `grano` desde `café`, y su enlace a `molino` lleva ahora a una raya cerrada. Va de lado.
+
+La de atrás no puede desaparecer. `café` y `molino` están en un ciclo, y en cualquier recorrido hay una arista hacia atrás en cada ciclo. Lo que puede cambiar es cuál. Si se empezara por `grano`, sería la que va de `café` a `grano`.
+
+</Solucion>
+</Ejercicio>
+
+<Ejercicio id="dar-la-vuelta" titulo="Dar la vuelta a un grafo" tipo="codigo">
+
+Para las componentes fuertemente conexas hace falta el grafo con las aristas al revés. Escribe una función que reciba un CSR y devuelva el CSR del grafo dado la vuelta, sin hacer una lista de aristas por el camino. ¿En qué orden quedan los vecinos de cada vértice?
+
+<Pista>
+
+Es otra vez contar, sumar y repartir. Lo que se cuenta ahora es cuántas veces aparece cada vértice en `vecinos`.
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="grafos/al-reves" archivo="al-reves.cpp" region="al-reves" />
+
+Quedan de menor a mayor, vengan como vengan en el original, porque los vértices se recorren en orden y cada uno se pone detrás de los que ya había. Dar la vuelta dos veces a un grafo es una manera de dejar ordenadas todas las listas.
+
+Para probarla se comparan todas las aristas de los dos, y se mira que estén en orden:
+
+<Codigo ejemplo="grafos/al-reves" archivo="al-reves.cpp" region="comprobar" />
+
+<Salida ejemplo="grafos/al-reves" paso="probar" />
+
+Entre los grafos al azar hay vértices sin vecinos, aristas repetidas y otras que salen y llegan al mismo sitio, que es donde suelen fallar estas cosas.
+
+</Solucion>
+</Ejercicio>
+
+<Ejercicio id="renumerar-uno-al-azar" titulo="Renumerar uno hecho al azar" tipo="codigo">
+
+Haz un grafo con dos millones de vértices y ocho millones de parejas al azar, numéralo por niveles y cuenta las líneas que se traen antes y después. ¿Por qué se gana tan poco?
+
+<Pista>
+
+¿Cuántos vértices hay en los dos o tres niveles más grandes? ¿Y qué números tienen los vecinos de uno de ellos?
+
+</Pista>
+
+<Solucion>
+
+<Salida ejemplo="grafos/renumerar" paso="azar" />
+
+Tres de cada cien. Los vértices salen ahora de la cola seguidos, y lo que se lee de `cola` y de `inicio` va hacia delante. Eso son dos lecturas por vértice. Las que pesan son las de los vecinos, ocho por vértice, y ahí la numeración no ayuda. Casi todo el grafo está en dos o tres niveles, y los vecinos de un vértice caen en cualquier parte de ellos. Un nivel de un millón de vértices ocupa 4 MiB y no cabe en la caché.
+
+En la ciudad funcionaba porque dos esquinas seguidas en un nivel tienen las vecinas también seguidas en el siguiente. Hay un dibujo en el que lo que está cerca tiene números cercanos. En un grafo al azar no hay ningún dibujo.
+
+</Solucion>
+</Ejercicio>
+
+<Ejercicio id="como-guardar-cada-uno" titulo="Cómo guardar cada uno" tipo="diseno">
+
+Di cómo guardarías cada grafo y qué comprobarías antes de decidirte:
+
+1. Las carreteras de un país, para calcular rutas durante todo el día.
+2. Quién sigue a quién en una red social, con miles de cambios por segundo.
+3. Qué parejas de una empresa de doscientas personas han trabajado juntas alguna vez, para preguntarlo muchas veces.
+4. Los archivos de un proyecto, para saber qué hay que volver a compilar.
+
+<Pista>
+
+En cada uno, qué se hace más veces, leer los vecinos, añadir una arista o preguntar por una pareja.
+
+</Pista>
+
+<Solucion>
+
+1. Dos arrays, con los kilómetros en un tercero. Se construye por la noche y no cambia. Se puede renumerar para que los cruces cercanos tengan números cercanos, y compensa porque se va a recorrer todo el día.
+2. Un vector o un árbol por persona, en los dos sentidos, para saber también quién la sigue. Hay que mirar a los que tienen millones de seguidores, porque a esos cada cambio les cuesta mucho más. Para los cálculos sobre la red entera se saca de vez en cuando una copia en dos arrays.
+3. La tabla de parejas. Son 40 000 bits, 5 KB, y caben en la caché de primer nivel. Preguntar es leer un bit.
+4. Da casi igual. Son unos miles de vértices y se recorre una vez por compilación. Un vector por archivo es lo más fácil de escribir, y lo que tarda está en compilar y en mirar las fechas del disco.
+
+</Solucion>
+</Ejercicio>

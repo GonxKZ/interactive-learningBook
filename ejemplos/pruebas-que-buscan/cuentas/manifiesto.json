@@ -1,0 +1,143 @@
+{
+  "id": "pruebas-que-buscan/cuentas",
+  "titulo": "Las cuentas enteras de L, en C",
+  "archivos": [
+    "cuentas.h",
+    "cuentas.c",
+    "calcula.c",
+    "a-mano.txt",
+    "contesta.py",
+    "repasa.py",
+    "busca.py",
+    "reparto.py",
+    "resto.diff",
+    "suelo.diff",
+    "regla.py",
+    "coincide.py",
+    "mutantes.py"
+  ],
+  "pasos": [
+    {
+      "id": "a-mano",
+      "titulo": "Las catorce pruebas a mano",
+      "orden": "clang -std=c23 -O1 -Wall -Wextra cuentas.c calcula.c -o calcula && python3 repasa.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "14 de 14"
+        }
+      }
+    },
+    {
+      "id": "parejo",
+      "titulo": "Un millón de casos repartidos por igual",
+      "orden": "python3 busca.py parejo 1000000",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "coinciden en todos"
+        }
+      }
+    },
+    {
+      "id": "reparto",
+      "titulo": "Qué clase de cuentas salen así",
+      "orden": "python3 reparto.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "se desbordan 1000"
+        }
+      }
+    },
+    {
+      "id": "bordes",
+      "titulo": "Con los números de los bordes",
+      "orden": "python3 busca.py bordes 100000",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "muere con la señal 8"
+        }
+      }
+    },
+    {
+      "id": "buenas",
+      "titulo": "Con el resto arreglado",
+      "orden": "patch -s -o buenas.c cuentas.c resto.diff && clang -std=c23 -O1 -Wall -Wextra buenas.c calcula.c -o buenas &&\n  python3 busca.py bordes 100000 ./buenas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "coinciden en todos"
+        }
+      }
+    },
+    {
+      "id": "suelo",
+      "titulo": "Una división que redondea hacia abajo",
+      "orden": "patch -s -o suelo.c cuentas.c suelo.diff && clang -std=c23 -O1 -Wall -Wextra suelo.c calcula.c -o suelo &&\n  python3 busca.py bordes 10000 ./suelo",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "el más pequeño"
+        }
+      }
+    },
+    {
+      "id": "cuadra",
+      "titulo": "La regla de que todo cuadre",
+      "orden": "python3 regla.py cuadra ./suelo",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "se cumple en todas"
+        }
+      }
+    },
+    {
+      "id": "cuadra-con-signo",
+      "titulo": "La misma regla, con el signo del resto",
+      "orden": "python3 regla.py cuadra-con-signo ./suelo",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "no se cumple"
+        }
+      }
+    },
+    {
+      "id": "coincide",
+      "titulo": "La que redondea hacia abajo, contra Python",
+      "orden": "python3 coincide.py ./suelo",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "coinciden en"
+        }
+      }
+    },
+    {
+      "id": "escondido",
+      "titulo": "Un mutante hecho a propósito",
+      "orden": "sed 's/^static cuenta suma.*{$/&\\n    if (a == 123456789) return sale(0);/' buenas.c > escondido.c\ndiff buenas.c escondido.c\nclang -std=c23 -O1 escondido.c calcula.c -o escondido && python3 busca.py bordes 100000 ./escondido",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "coinciden en todos"
+        }
+      }
+    },
+    {
+      "id": "mutantes",
+      "titulo": "Los mutantes que sobreviven",
+      "orden": "python3 mutantes.py buenas.c",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "mutantes"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

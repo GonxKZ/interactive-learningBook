@@ -1,0 +1,50 @@
+{
+  "id": "latencia-o-caudal/esperar",
+  "huella": "99859871761ff385305446fc1ec4b473d5b8e22c664abe45c3e9b58a93efad1c",
+  "huellas": {
+    "manifiesto": "3f9d024751990be6b395ac8c7571cb0ed4e2c3a6748bf79449afe66d4f76f6ae",
+    "archivos": [
+      {
+        "nombre": "gpu.cu",
+        "huella": "0afccff5273f5ac00b6a395ee9e919725434994785187c0024758a15c1d6ab60"
+      },
+      {
+        "nombre": "cpu.cpp",
+        "huella": "b90be09828cb93940ab6415d769aace34a9f5c76d96043ee697d2078ee4a4ecc"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T16:19:19.536Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 64.11
+  },
+  "pasos": [
+    {
+      "id": "gpu",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 gpu.cu -o gpu && ./gpu",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "    16 KiB    16 ns\n  1024 KiB   110 ns\n262144 KiB   261 ns\n",
+      "errores": ""
+    },
+    {
+      "id": "cpu",
+      "orden": "g++ -std=c++20 -O2 -Wall -Wextra cpu.cpp -o cpu && ./cpu comprueba",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "    16 KiB      256 casillas, una detrás de otra\n  1024 KiB    16384 casillas, una detrás de otra\n262144 KiB  4194304 casillas, una detrás de otra\n",
+      "errores": ""
+    }
+  ]
+}

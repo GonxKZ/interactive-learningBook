@@ -1,0 +1,53 @@
+{
+  "id": "recoleccion-concurrente/color",
+  "huella": "a88735f21fcad4c397363a78fd1a9d8ca79e7fcee115c73a96219782c491f5d8",
+  "huellas": {
+    "manifiesto": "1f2d6a09e0a95fbc9d7d52bd5298353155eca25a057de137744b82801132f170",
+    "archivos": [
+      {
+        "nombre": "Color.java",
+        "huella": "33e9cc385a4afb73691247eb163d9093d3605d61e9b4868fd0b3b695b4cf7a7c"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T14:39:19.310Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "javac": "javac 21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1398,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 39.63
+  },
+  "pasos": [
+    {
+      "id": "g1",
+      "orden": "javac Color.java 2> n; java -XX:+UseG1GC -XX:-UseCompressedOops -Xmx256m Color",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "recién creado            0000 7d5e a052 71c0\ndespués de recolectar    0000 7d5e 9091 dfc8\ndespués de leerlo        0000 7d5e 9091 dfc8\ndespués de recolectar    0000 7d5e 9081 e398\ndespués de leerlo        0000 7d5e 9081 e398\ndespués de recolectar    0000 7d5e 9081 e398\ndespués de leerlo        0000 7d5e 9081 e398\n",
+      "errores": ""
+    },
+    {
+      "id": "zgc",
+      "orden": "javac Color.java 2> n; java -XX:+UseZGC -Xmx256m Color",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "recién creado            0000 1000 0021 5b00\ndespués de recolectar    0000 0800 0021 5b00\ndespués de leerlo        0000 1000 0041 0128\ndespués de recolectar    0000 0400 0041 0128\ndespués de leerlo        0000 1000 0021 0208\ndespués de recolectar    0000 0800 0021 0208\ndespués de leerlo        0000 1000 0061 0208\n",
+      "errores": ""
+    },
+    {
+      "id": "zgc-generacional",
+      "orden": "javac Color.java 2> n; java -XX:+UseZGC -XX:+ZGenerational -Xmx256m Color",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "recién creado            0080 0003 ab60 1510\ndespués de recolectar    0080 0009 62eb 1930\ndespués de leerlo        0200 0025 8bac 4930\ndespués de recolectar    0200 0025 8bac 4530\ndespués de leerlo        0080 0005 62e7 1530\ndespués de recolectar    0080 0005 62e7 1930\ndespués de leerlo        0200 0005 8bbc 4930\n",
+      "errores": ""
+    }
+  ]
+}

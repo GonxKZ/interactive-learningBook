@@ -6,7 +6,7 @@ import type { Accion, Configuracion, Estado, Suceso } from './motor.ts';
 
 const CON_UN_ENORME = '0,5; 0,031; 0,0042; 0,27; 9000; 0,12; 0,018; 0,66';
 /** Del tamaño de los gradientes de una red ya entrenada: todos caben en un `float` y ninguno en E4M3. */
-const DIMINUTOS = '0,0002; 0,00031; 0,00007; 0,00054';
+const DIMINUTOS = '0,0002; 0,00033; 0,00012; 0,0007';
 /** Los mismos que usa `formatos.c`, el programa del capítulo. */
 const DEL_PROGRAMA = '0,1; 1000,5; 70000; 0,00000001';
 

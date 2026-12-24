@@ -1,0 +1,58 @@
+{
+  "id": "de-dibujar-a-calcular/ficha",
+  "huella": "b8fd51fb248facfdde754a04bd6c2d28472c27bd598b148253e24d3769196708",
+  "huellas": {
+    "manifiesto": "1e80486294aecce157ac9c79daef774d7771b69cfd8b6a1f8fab2cfc8c79745f",
+    "archivos": [
+      {
+        "nombre": "consulta.cu",
+        "huella": "f33a1b4c684aabd1388aa3fcc0cef9da709b373a11bb19ec3824edd8af3198c9"
+      },
+      {
+        "nombre": "las-dos.sh",
+        "huella": "43dcab833aa330eb9ea71e0ec2462e7d56537840e773504d7c4068937de18450"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T16:50:16.604Z",
+  "herramientas": {
+    "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 43.18
+  },
+  "pasos": [
+    {
+      "id": "consulta",
+      "orden": "nvcc -std=c++20 -arch=sm_89 consulta.cu -o consulta && ./consulta",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "NVIDIA GeForce RTX 4070 Laptop GPU\ncapacidad de cómputo  8.9\nSM                    36\ncaché L2              32 MiB\nmemoria               7.6 GiB\ncables hasta ella     128\nintegrada             no\n",
+      "errores": ""
+    },
+    {
+      "id": "las-dos",
+      "orden": "bash las-dos.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "AMD\n  memoria apartada solo para ella:  512 MiB\n  de la memoria del ordenador:      15408 MiB\nNVIDIA, al otro lado de 8 carriles de PCIe a 16.0 GT/s\n",
+      "errores": ""
+    },
+    {
+      "id": "reloj",
+      "orden": "nvidia-smi --query-gpu=clocks.max.memory --format=csv,noheader",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "8001 MHz\n",
+      "errores": ""
+    }
+  ]
+}

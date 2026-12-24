@@ -1,0 +1,73 @@
+{
+  "id": "cpp-en-la-gpu/monton",
+  "huella": "49dfc7c4f7598fd4357db8a08ff76c0239c56578cb4b9cc770521106905f1d62",
+  "huellas": {
+    "manifiesto": "17412090f7116032faa86e045b482d2c9b20655b052a08a839d2d0a92d97191e",
+    "archivos": [
+      {
+        "nombre": "pide.cu",
+        "huella": "c7410c926856989265e0a8ee81bb33d6450c455b60080d01842accf791b3eee5"
+      },
+      {
+        "nombre": "nuevo.cu",
+        "huella": "f5fa1a29e9f0213ef0834d8ae6d72664afc106fb3345a9ec2e91d7c8eee482d1"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T13:48:58.617Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 44.98
+  },
+  "pasos": [
+    {
+      "id": "sin-soltar",
+      "orden": "nvcc -std=c++20 -arch=sm_89 pide.cu -o pide\n./pide 256 0 0",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "montón de 8388608 bytes, 16384 hilos piden 256\n  kernel 1:     0 hilos sin nada, no error\n  kernel 2: 10101 hilos sin nada, no error\n  kernel 3: 16384 hilos sin nada, no error\n",
+      "errores": ""
+    },
+    {
+      "id": "soltando",
+      "orden": "./pide 256 1 0",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "montón de 8388608 bytes, 16384 hilos piden 256\n  kernel 1:     0 hilos sin nada, no error\n  kernel 2:     0 hilos sin nada, no error\n  kernel 3:     0 hilos sin nada, no error\n",
+      "errores": ""
+    },
+    {
+      "id": "nuevo",
+      "orden": "nvcc -std=c++20 -arch=sm_89 nuevo.cu -o nuevo\n./nuevo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "un puntero nulo, no error\n",
+      "errores": ""
+    },
+    {
+      "id": "grande",
+      "orden": "./pide 256 0 67108864",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "montón de 67108864 bytes, 16384 hilos piden 256\n  kernel 1:     0 hilos sin nada, no error\n  kernel 2:     0 hilos sin nada, no error\n  kernel 3:     0 hilos sin nada, no error\n",
+      "errores": ""
+    },
+    {
+      "id": "de-uno",
+      "orden": "./pide 1024 0 67108864",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "montón de 67108864 bytes, 16384 hilos piden 1024\n  kernel 1:     0 hilos sin nada, no error\n  kernel 2:  2546 hilos sin nada, no error\n  kernel 3: 16384 hilos sin nada, no error\n",
+      "errores": ""
+    }
+  ]
+}

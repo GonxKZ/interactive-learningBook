@@ -1,0 +1,60 @@
+{
+  "id": "indices-de-texto/sufijos",
+  "titulo": "El array de sufijos",
+  "determinista": false,
+  "archivos": [
+    "comprobar.cpp",
+    "libro.txt",
+    "reloj.hpp",
+    "repetido.cpp",
+    "rondas.cpp",
+    "sufijos.hpp",
+    "tiempos.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "rondas",
+      "titulo": "Las rondas con «patata»",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 -march=x86-64-v3 rondas.cpp -o rondas && ./rondas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "4 +3 +2 +5 +1 +4 +0 +5 +3 +1 +0 +4 +2"
+        }
+      }
+    },
+    {
+      "id": "comprobar",
+      "titulo": "Las dos maneras dan el mismo orden",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 -march=x86-64-v3 comprobar.cpp -o comprobar && ./comprobar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "órdenes distintos entre las dos maneras: 0"
+        }
+      }
+    },
+    {
+      "id": "repetido",
+      "titulo": "El trozo más largo que se repite",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 -march=x86-64-v3 repetido.cpp -o repetido && ./repetido",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "41 bytes, en 85759 y en 111235"
+        }
+      }
+    },
+    {
+      "id": "tiempos",
+      "titulo": "Lo que tarda en prepararse",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 -march=x86-64-v3 tiempos.cpp -o tiempos && ./tiempos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "todo aes +\\d{4,5}\\.\\d ms +\\d+\\.\\d ms +17"
+        }
+      }
+    }
+  ]
+}

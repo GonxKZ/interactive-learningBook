@@ -1,0 +1,22 @@
+{
+  "id": "recoleccion-generacional/coste",
+  "titulo": "Cuánto tarda una escritura con cada recolector",
+  "archivos": [
+    "Escribe.java",
+    "compara.py"
+  ],
+  "pasos": [
+    {
+      "id": "compara",
+      "titulo": "Veces lo que tarda con Epsilon",
+      "orden": "javac Escribe.java && python3 compara.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Epsilon"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

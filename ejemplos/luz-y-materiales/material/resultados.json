@@ -1,0 +1,61 @@
+{
+  "id": "luz-y-materiales/material",
+  "huella": "5ff82f5f52ea4e2631c9c073c884c55db7af569e21c52d4899bb123169914c49",
+  "huellas": {
+    "manifiesto": "3c00008de90c2ae7c273fcf04074177efc1f890f687fb9950adeb690b657ab75",
+    "archivos": [
+      {
+        "nombre": "luz.hpp",
+        "huella": "0308ff90661478a671e04bcfa4981fdfeed4bf59db9d9d7d018272555309ead9"
+      },
+      {
+        "nombre": "bola.cpp",
+        "huella": "342b068d395ddb57e2859d3a560f115b3f208e21d9b1d7aacb85730402139774"
+      },
+      {
+        "nombre": "horno.cpp",
+        "huella": "079a3b4a179da45fe5a630ab9cc423b264b1adbe26656348b90b3a59fc927daf"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T15:57:44.981Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "terminos",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror bola.cpp -o bola && ./bola",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "solo el color           con el coseno           y con el brillo\n      ==========              ********++              ********++\n   ================        *######*****++=-        *######*****++=-\n  ==================      *######******+++=-      *#######*****+++=-\n ====================    ***#*********+++==-:    **####@@#****+++==-:\n======================  ************++++==-:..  ************++++==-:..\n======================  +********+++++===-:...  +********+++++===-:...\n======================  ++++++++++++===--:....  ++++++++++++===--:....\n ====================    =+++++=====---:.....    =+++++=====---:.....\n  ==================      -====----::.......      -====----::.......\n   ================        ................        ................\n      ==========              ..........              ..........\n",
+      "errores": ""
+    },
+    {
+      "id": "rugosidad",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror bola.cpp -o bola && ./bola rugosidad",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "rugosidad 0,2           rugosidad 0,4           rugosidad 0,8\n      ..........              ::::::::.:              =====-----\n   ................        :::-----::::...:        ==========-----:\n  ....:---:.........      ::-=+#%#+--:::....      ====+++====-----::\n ....:+@@*::.........    ::-=*@@@@*=-:::.....    =====+++====----:::.\n.....::--::...........  ::::-=*##+=-:::.......  --==========----::::..\n......................  .::::-----::::........  ----======-----::::...\n......................  ...:::::::::..........  -------------::::.....\n ....................    ....................    --------::::::......\n  ..................      ..................      ::::::::::........\n   ................        ................        ................\n      ..........              ..........              ..........\nen el centro, 56.09     en el centro, 3.49      en el centro, 0.21      \n",
+      "errores": ""
+    },
+    {
+      "id": "pared",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror horno.cpp -o horno && ./horno",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "una pared blanca, sin dividir entre pi   3.142\nla misma, dividiendo                     1.000\nplástico blanco, a 60 grados, difuso y brillo sin más   1.070\nquitando al difuso lo que ya es brillo                  1.000\n\ncien mil parejas de luz y ojos, cambiadas de sitio\nla mayor diferencia es menor que una billonésima\n",
+      "errores": ""
+    },
+    {
+      "id": "horno",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror horno.cpp -o horno && ./horno metal",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "un metal que no absorbe nada, en un horno que da 1\nrugosidad   de frente   a 60 grados   a 80 grados\n      0.1       1.000         1.000         0.998\n      0.3       0.991         0.975         0.901\n      0.5       0.916         0.855         0.835\n      0.7       0.698         0.692         0.751\n      0.8       0.555         0.601         0.684\n      0.9       0.420         0.504         0.606\n      1.0       0.307         0.409         0.523\n",
+      "errores": ""
+    }
+  ]
+}

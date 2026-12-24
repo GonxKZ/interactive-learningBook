@@ -1,0 +1,56 @@
+{
+  "id": "algoritmos-de-cadenas/un-byte",
+  "huella": "8209e91b628f4183a673458101858e9b26a6dae479025e1344c05146440edf78",
+  "huellas": {
+    "manifiesto": "fa70692af3e5ee872d640ac25009983f8bb517beb095a08acd0d97449008b023",
+    "archivos": [
+      {
+        "nombre": "palabra.hpp",
+        "huella": "1b0a251c77b6898f1b1f0fc9c2c0ea4d94798f98cb90d4de8047c78efb6716e2"
+      },
+      {
+        "nombre": "marcas.cpp",
+        "huella": "eb57708707182349eac35c1e8d32ca8dfc716ecb20d136dbd04ff356cf10be03"
+      },
+      {
+        "nombre": "medir.cpp",
+        "huella": "1b58a8ff8ccc9dfc01b5bd46539d1ae7a636bdb11312a8b67b2dc2e03d5e171d"
+      },
+      {
+        "nombre": "reloj.hpp",
+        "huella": "4a477b4b7c8e05644ec265395426a7e26faeb32cb8962380714d0ffb8a7fb02a"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T15:01:10.666Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 41.55
+  },
+  "pasos": [
+    {
+      "id": "marcas",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 marcas.cpp -o marcas && ./marcas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "bytes  63 61 74 6f 72 63 65 2e\nmarcas 00 00 00 00 00 00 00 00\n\nbytes  63 61 74 00 72 63 65 2e\nmarcas 00 00 00 80 00 00 00 00  el primero es el 3\n\nbytes  63 61 00 00 01 63 65 2e\nmarcas 00 00 80 80 80 00 00 00  el primero es el 2\n\n",
+      "errores": ""
+    },
+    {
+      "id": "medir",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 medir.cpp -o medir && ./medir",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "de una en una         0.95 ciclos por letra\nde ocho en ocho       0.19 ciclos por letra\nmemchr                0.02 ciclos por letra\n",
+      "errores": ""
+    }
+  ]
+}

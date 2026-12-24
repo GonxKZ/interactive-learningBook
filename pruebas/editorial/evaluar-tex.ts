@@ -126,6 +126,10 @@ class Cuenta {
       } else return base;
     }
   }
+  /** Los ángulos del libro se escriben en grados. */
+  #angulo(): number {
+    return (this.#potencia() * Math.PI) / 180;
+  }
   #pieza(): number {
     const ficha = this.#coge();
     if (/^\d/u.test(ficha)) return Number(ficha);
@@ -174,8 +178,14 @@ class Cuenta {
       }
       case '\\ln':
         return Math.log(this.#potencia());
+      case '\\cos':
+        return Math.cos(this.#angulo());
+      case '\\tan':
+        return Math.tan(this.#angulo());
       case 'e':
         return Math.E;
+      case '\\pi':
+        return Math.PI;
       case '\\vale': {
         this.#pide('{');
         const numero = this.#coge();

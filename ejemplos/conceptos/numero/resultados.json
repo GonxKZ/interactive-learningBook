@@ -1,0 +1,54 @@
+{
+  "id": "conceptos/numero",
+  "huella": "59bdeee8ce3edd7519d36202c3a17acf2638b2bf380e2d8fa14294e58725bd09",
+  "huellas": {
+    "manifiesto": "6262006828f5d51e70daf905c279dd3fe2e233234e4805c10d903720965727d4",
+    "archivos": [
+      {
+        "nombre": "numero.cpp",
+        "huella": "3ca9756f96f467422532fbfcee6d4ea5eb6a8630cffefb4c63ed29ceba34aca5"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T16:08:42.668Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "numero",
+      "orden": "g++ -std=c++23 -Wall -Wextra numero.cpp -o numero && ./numero",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "3.75\n",
+      "errores": ""
+    },
+    {
+      "id": "numero-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra numero.cpp -o numero && ./numero",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "3.75\n",
+      "errores": ""
+    },
+    {
+      "id": "textos",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DTEXTOS numero.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "numero.cpp: In function ‘int main()’:\nnumero.cpp:31:29: error: no matching function for call to ‘total(std::vector<std::__cxx11::basic_string<char> >&)’\n   31 |     std::println(\"{}\", total(nombres));\n      |                        ~~~~~^~~~~~~~~\nnumero.cpp:31:29: note: there is 1 candidate\nnumero.cpp:18:3: note: candidate 1: ‘template<class T>  requires  Numero<T> T total(const std::vector<T>&)’\n   18 | T total(std::vector<T> const& v) {\n      |   ^~~~~\nnumero.cpp:18:3: note: template argument deduction/substitution failed:\nnumero.cpp:18:3: note: constraints not satisfied\nnumero.cpp: In substitution of ‘template<class T>  requires  Numero<T> T total(const std::vector<T>&) [with T = std::__cxx11::basic_string<char>]’:\nnumero.cpp:31:29:   required from here\n   31 |     std::println(\"{}\", total(nombres));\n      |                        ~~~~~^~~~~~~~~\nnumero.cpp:7:9:   required for the satisfaction of ‘Numero<T>’ [with T = std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >]\nnumero.cpp:7:37:   in requirements with ‘T a’, ‘T b’ [with T = std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >]\nnumero.cpp:9:9: note: the required expression ‘(a - b)’ is invalid\n    9 |     { a - b } -> std::convertible_to<T>;\n      |       ~~^~~\nnumero.cpp:10:9: note: the required expression ‘(a * b)’ is invalid\n   10 |     { a * b } -> std::convertible_to<T>;\n      |       ~~^~~\nnumero.cpp:11:9: note: the required expression ‘(a / b)’ is invalid\n   11 |     { a / b } -> std::convertible_to<T>;\n      |       ~~^~~\nnumero.cpp:13:9: note: the required expression ‘a -= b’ is invalid\n   13 |     { a -= b } -> std::same_as<T&>;\n      |       ~~^~~~\ncc1plus: note: set ‘-fconcepts-diagnostics-depth=’ to at least 2 for more detail\n"
+    },
+    {
+      "id": "textos-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DTEXTOS numero.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "numero.cpp:31:24: error: no matching function for call to 'total'\n   31 |     std::println(\"{}\", total(nombres));\n      |                        ^~~~~\nnumero.cpp:18:3: note: candidate template ignored: constraints not satisfied [with T = std::basic_string<char>]\n   18 | T total(std::vector<T> const& v) {\n      |   ^\nnumero.cpp:17:11: note: because 'std::basic_string<char>' does not satisfy 'Numero'\n   17 | template <Numero T>\n      |           ^\nnumero.cpp:9:9: note: because 'a - b' would be invalid: invalid operands to binary expression ('std::basic_string<char>' and 'std::basic_string<char>')\n    9 |     { a - b } -> std::convertible_to<T>;\n      |         ^\n1 error generated.\n"
+    }
+  ]
+}

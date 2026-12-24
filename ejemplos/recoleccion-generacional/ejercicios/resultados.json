@@ -1,0 +1,29 @@
+{
+  "id": "recoleccion-generacional/ejercicios",
+  "huella": "c19bd4180bb74dd2ffe4488eef1f65888a5f1e55dbf04b7ce26c6c0a0424709a",
+  "huellas": {
+    "manifiesto": "535263b1eac5f37f4e27f69b5d72e7769bb7354b2539cb0e7949a44cdb93edd5",
+    "archivos": [
+      {
+        "nombre": "tres.py",
+        "huella": "77a168a534106f848e87658a0d72774ae17b7ba22dab5df0978db262a3f3f6f2"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T14:06:40.049Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "tres",
+      "orden": "python3 tres.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "a.0 = n:     ['a']\nn.0 = b:     ['a']\nb.0 = c:     ['a']\nc.1 = m:     ['a', 'c']\na.0 = None:  ['a', 'c']\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "id": "tres-dimensiones-sin-gpu/suelo",
+  "titulo": "El suelo, de columnas a filas",
+  "archivos": [
+    "suelo.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Un suelo con una columna en medio",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror suelo.cpp -o suelo && ./suelo",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "en 13 tramos"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,25 @@
+{
+  "id": "recoleccion-concurrente/leer",
+  "titulo": "Lo que cuesta leer una referencia",
+  "archivos": [
+    "Leer.java"
+  ],
+  "pasos": [
+    {
+      "id": "leer",
+      "titulo": "Dar vueltas a un anillo",
+      "orden": "javac Leer.java && for g in Parallel G1 Shenandoah Z; do java -XX:+Use\"$g\"GC -XX:+ZGenerational -XX:-UseCompressedOops -Xmx256m Leer $g; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "por lectura"
+        }
+      },
+      "limites": {
+        "segundos": 200,
+        "memoriaMiB": 4096
+      }
+    }
+  ],
+  "determinista": false
+}

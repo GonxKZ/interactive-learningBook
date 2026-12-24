@@ -1,0 +1,63 @@
+{
+  "id": "pruebas-que-buscan/diferencial",
+  "titulo": "GCC contra Clang",
+  "archivos": [
+    "diferencial.py"
+  ],
+  "pasos": [
+    {
+      "id": "a-medias",
+      "titulo": "Solo las variables son `unsigned`",
+      "orden": "python3 diferencial.py a-medias 150",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "150 programas, 0 con"
+        }
+      },
+      "limites": {
+        "segundos": 600
+      }
+    },
+    {
+      "id": "sin-signo",
+      "titulo": "También los números y las comparaciones",
+      "orden": "python3 diferencial.py sin-signo 150",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "UBSan se queja de 0"
+        }
+      },
+      "limites": {
+        "segundos": 600
+      }
+    },
+    {
+      "id": "con-signo",
+      "titulo": "Con números con signo",
+      "orden": "python3 diferencial.py con-signo 150",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "de los distintos"
+        }
+      },
+      "limites": {
+        "segundos": 600
+      }
+    },
+    {
+      "id": "primero",
+      "titulo": "El primero de los distintos",
+      "orden": "cat primero.c\nfor c in gcc clang; do for o in 0 2; do\n  $c -std=c23 -w -O$o primero.c -o primero && echo \"$c -O$o: $(./primero)\"\ndone; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "gcc -O2"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,35 @@
+{
+  "id": "caminos-y-flujos/todos",
+  "titulo": "De cada uno a cada uno",
+  "archivos": [
+    "montes.hpp",
+    "todos.hpp",
+    "tabla.cpp",
+    "probar.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "tabla",
+      "titulo": "Los seis pueblos",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 tabla.cpp -o tabla && ./tabla",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "potencial          8       0      11       4      11      22"
+        }
+      }
+    },
+    {
+      "id": "probar",
+      "titulo": "Contra el que no usa potenciales",
+      "orden": "g++ -std=c++23 -Wall -Wextra -g -O1 -fsanitize=address,undefined probar.cpp -o probar && ./probar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "todas las distancias coinciden"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

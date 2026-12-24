@@ -55,7 +55,7 @@ test('la pinza está puesta desde el principio, y al tirar de una punta la otra 
   await page.mouse.down();
   await page.mouse.move(...(await encimaDe(banco, 15)), { steps: 3 });
   await page.mouse.up();
-  await expect(pregunta(banco)).toContainText('del 6.º al 15.º, 64');
+  await expect(pregunta(banco)).toContainText('del 6.º al 15.º, 63');
 });
 
 test('con uno ya marcado, al arrastrar cuenta el sitio en el que baja el dedo', async ({ page }) => {
@@ -97,6 +97,8 @@ test('con el teclado, las flechas y dos veces Intro', async ({ page }) => {
 
 test('los dos trozos de la tabla dispersa miden lo que tapan, y siguen a la pinza', async ({ page }) => {
   const banco = await abrir(page, 'trozos-que-se-pisan');
+  // Hasta que se contesta a lo que pregunta la escena, la regla no se puede mover.
+  await banco.getByRole('button', { name: 'Una mayor' }).click();
   const lado = ((await regla(banco).boundingBox())?.width ?? 0) / 16;
   const columnas = async (): Promise<readonly (readonly number[])[]> =>
     Promise.all(

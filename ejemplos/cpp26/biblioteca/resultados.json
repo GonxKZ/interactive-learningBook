@@ -1,0 +1,54 @@
+{
+  "id": "cpp26/biblioteca",
+  "huella": "aef716d0b5ecd3add5573345ccdbafd575fe8d5bba9ad2757eb50a6c09f3f47d",
+  "huellas": {
+    "manifiesto": "950732e1905670cf3045c402affaaf5e1030f338b117447e064c03a1931cec5f",
+    "archivos": [
+      {
+        "nombre": "piezas.txt",
+        "huella": "50b7a90593c667b74d17bd81d187b4abf00bd1a7217168b43d24b776689ff67f"
+      },
+      {
+        "nombre": "tabla.sh",
+        "huella": "9cea0b9120ebba3a8a703338383d55c0114d0c30663869bffbafe8f2a925c218"
+      },
+      {
+        "nombre": "hay.cpp",
+        "huella": "95d592785c49eb9c4dd79f54c482410df974e1330e1ff04e23417bcd36834730"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T15:29:03.819Z",
+  "herramientas": {
+    "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "gcc",
+      "orden": "LC_ALL=C.UTF-8 bash tabla.sh g++",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "pieza                            documento  N5050         cabecera         ¿está?  macro: N5050   aquí\nto_string con las cifras justas  P2587R3    §27.4.5       string           sí      202306         202306\nviews::concat                    P2542R8    §25.7.18      ranges           sí      202403         202403\ntext_encoding                    P1885R12   §28.4         text_encoding    sí      202306         202306\nsumar sin pasarse del tope       P0543R3    §26.10.17     numeric          sí      202603         202311\ncopyable_function                P2548R6    §22.10.17.5   functional       sí      202306         no\nfunction_ref                     P0792R14   §22.10.17.6   functional       sí      202604         no\ninplace_vector                   P0843R14   §23.3.16      inplace_vector   no      202603         no\noptional<T&>                     P2988R12   §22.5.4       optional         sí      202506         202110\nindirect                         P3019R14   §20.4.1       memory           sí      202502         no\npolymorphic                      P3019R14   §20.4.2       memory           sí      202502         no\nhive                             P0447R28   §23.3.9       hive             no      202502         no\nsimd                             P1928R15   §29.10        simd             no      202603         no\nálgebra lineal                   P1673R13   §29.9         linalg           no      202511         no\nbreakpoint                       P2546R5    §19.7         debugging        no      202403         no\nhazard_pointer                   P2530R3    §32.11.3      hazard_pointer   no      202306         no\nrcu_domain                       P2545R4    §32.11.2      rcu              no      202306         no\nemisores y receptores            P2300R10   §33           execution        sí      202506         no\ncontract_violation               P2900R14   §17.10        contracts        no      202502         no\nlas funciones de la reflexión    P2996R13   §21.4         meta             no      202603         no\nvector endurecido                P3471R4    §23.3.13      vector           sí      202502         no\n",
+      "errores": ""
+    },
+    {
+      "id": "clang",
+      "orden": "LC_ALL=C.UTF-8 bash tabla.sh g++ > gcc.txt && LC_ALL=C.UTF-8 bash tabla.sh clang++ > clang.txt && cmp gcc.txt clang.txt && echo \"las dos tablas son iguales\"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "las dos tablas son iguales\n",
+      "errores": ""
+    },
+    {
+      "id": "hay",
+      "orden": "g++ -std=c++26 -Wall -Wextra hay.cpp -o hay -lstdc++exp && LC_ALL=C.UTF-8 ./hay && LC_ALL=C ./hay | tail -n 1",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "7 9 4 8 6 \nlos textos del programa están en UTF-8\nquien lo ejecuta usa UTF-8\nquien lo ejecuta usa ANSI_X3.4-1968\n",
+      "errores": ""
+    }
+  ]
+}

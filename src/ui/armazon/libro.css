@@ -236,12 +236,23 @@
     touch-action: auto;
   }
 
-  /* Sin esto, a un número impar de páginas le faltaría sitio para dejar la última a la izquierda. */
+  /*
+   * Hasta que no ha llegado el capítulo entero, solo se compone el principio, que es lo que se ve. Si no, el navegador
+   * volvería a componerlo todo con cada trozo que llega.
+   */
+  html[data-js] .hojas > .paginas:not([data-entera]) > :nth-child(n + 24) {
+    display: none;
+  }
+
+  /*
+   * Sin esto, a un número impar de páginas le faltaría sitio para dejar la última a la izquierda. Dónde va lo dice
+   * libro.ts.
+   */
   .paginas::after {
     content: '';
     position: absolute;
     inset-block-start: 0;
-    inset-inline-start: calc(var(--pliegos, 1) * 100% - 1px);
+    inset-inline-start: 0;
     inline-size: 1px;
     block-size: 1px;
   }

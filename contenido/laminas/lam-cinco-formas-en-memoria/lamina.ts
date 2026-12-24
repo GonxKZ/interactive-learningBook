@@ -9,6 +9,7 @@ const lamina: Lamina = {
     'De los tres primeros moldes se dibuja uno solo. El objeto siguiente puede estar en cualquier parte, y la fila siguiente va justo detrás.',
     'De cada array y de cada columna se ve un trozo, y faltan los que el movimiento no toca.',
     'El vector de punteros de los objetos, con 8 bytes por partícula, no se dibuja.',
+    'El bloque «color» son dos números de cuatro bytes, el color y la edad.',
   ],
   fuentes: [
     { recurso: '15_lib_2014_nystrom_gpp_component', lugar: '«Keep in Mind»' },

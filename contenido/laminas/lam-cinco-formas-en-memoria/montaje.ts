@@ -159,6 +159,8 @@ const CELDA = { alto: 0.3, fondo: 2.1 } as const;
 const PASO_DE_MOLDE = 3.15;
 const PASO_DE_BANDEJA = 2.42;
 const ENTRE_BANDEJAS = 0.35;
+/** La que es de otra tabla se aparta, para que no parezca otra columna del humo. */
+const ANTES_DE_LAS_CHISPAS = 2.4;
 const TOTAL = 28.1;
 const Z = (() => {
   const objeto = -TOTAL / 2 + 1.9;
@@ -369,8 +371,8 @@ const repartidas = (estado: Estado, molde: Repartido): readonly Solido[] =>
   BANDEJAS[molde].flatMap((fila, i) => {
     let x = X0;
     return fila.flatMap((una) => {
-      const x0 = x;
-      x += palabrasDe(una) * PALABRA + ENTRE_BANDEJAS;
+      const x0 = x + (una.deChispas === true ? ANTES_DE_LAS_CHISPAS : 0);
+      x = x0 + palabrasDe(una) * PALABRA + ENTRE_BANDEJAS;
       return repartida(estado, molde, una, [x0, Z[molde] + i * PASO_DE_BANDEJA]);
     });
   });

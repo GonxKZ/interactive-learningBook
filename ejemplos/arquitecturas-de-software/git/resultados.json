@@ -1,0 +1,36 @@
+{
+  "id": "arquitecturas-de-software/git",
+  "huella": "307cb1792c6fc6bbb4f6f70da735bd61dcf60de0e56849a78d1c2882d4e90f2d",
+  "huellas": {
+    "manifiesto": "2042bacb5959a2e3275a62c48a2f739bc94e15dff7028d4a9bc333cbbd1b2b5d",
+    "archivos": [
+      {
+        "nombre": "contar.sh",
+        "huella": "ea68b711ea2689c7c6d64fde9ae711ab696b49d9e626b4adba5814e4de33ecc2"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T16:01:13.676Z",
+  "herramientas": {
+    "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 55.53
+  },
+  "pasos": [
+    {
+      "id": "contar",
+      "orden": "bash contar.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "sale lo mismo de las dos maneras\ncada_uno     201 programas arrancados, y más de 49 miles de llamadas al sistema\nde_una_vez     3 programas arrancados, y más de 3 miles de llamadas al sistema\n",
+      "errores": ""
+    }
+  ]
+}

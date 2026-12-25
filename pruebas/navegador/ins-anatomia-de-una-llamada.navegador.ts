@@ -99,8 +99,11 @@ test('con `syscall` el chip pasa al otro lado del muro, y con `sysret` vuelve', 
 test('en la escena libre se estropea un dato, y se ve en cuál se para el núcleo', async ({ page }) => {
   const mesa = await abrir(page, 'libre');
   await mesa.getByRole('radio', { name: '7, cerrado', exact: true }).check();
-  await avanzar(mesa, 12);
+  // El número de la petición vale. Ahora mira el descriptor.
+  await avanzar(mesa, 8);
   await expect(pieza(mesa, 'registro-rax').locator('[data-marca="bien"]')).toHaveCount(1);
+  await expect(pieza(mesa, 'registro-rdi').locator('[data-marca]')).toHaveCount(0);
+  await avanzar(mesa, 4);
   await expect(pieza(mesa, 'registro-rdi').locator('[data-marca="mal"]')).toHaveCount(1);
   await expect(pieza(mesa, 'programa')).toContainText('−1, errno 9');
   await expect(pieza(mesa, 'pantalla')).not.toContainText('hola');

@@ -112,7 +112,7 @@
   }
 
   .reductor__quitada > code {
-    text-decoration: line-through 2px var(--acento);
+    text-decoration: line-through 1.5px;
   }
 
   .reductor__linea > em {

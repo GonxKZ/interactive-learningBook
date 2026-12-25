@@ -1,0 +1,358 @@
+/* Una regla con dos escalas y, encima, el camino que va del 1 que se suma al byte que se lee. */
+@import '../formas/formas.css';
+
+@layer componentes {
+  /* — Del 1 al byte ———————————————————————————————————————————————————————— */
+
+  .escalas-tren {
+    --linea: 2.375rem;
+    display: grid;
+    grid-template-columns: auto minmax(0.625rem, 1fr) auto minmax(3.125rem, 1.6fr) auto;
+    row-gap: 2px;
+    align-items: start;
+  }
+
+  /* En C la rueda va delante, y entre los dos números no hay nada. */
+  .escalas-tren[data-cuenta='bytes'] {
+    grid-template-columns: auto minmax(0.875rem, 1.6fr) auto minmax(0.875rem, 1fr) auto;
+  }
+
+  /* Con la letra al doble, lo que va del puntero al byte baja al renglón siguiente. */
+  @container vista (max-width: 12rem) {
+    .escalas-tren,
+    .escalas-tren[data-cuenta='bytes'] {
+      grid-template-columns: auto minmax(0.625rem, 1fr) auto;
+    }
+
+    .escalas-paso {
+      grid-column: 1 / 3;
+    }
+  }
+
+  .formas .escalas-declara {
+    grid-column: 1 / -1;
+    justify-self: start;
+    padding: 0;
+    background: none;
+    font-size: var(--letra-de-dato);
+  }
+
+  .escalas-suma {
+    display: grid;
+    grid-template: var(--linea) auto / auto auto;
+    column-gap: 0.25rem;
+    align-items: center;
+    min-inline-size: 2.5rem;
+  }
+
+  .escalas-suma > b {
+    font-family: var(--letra-codigo);
+    font-size: 1rem;
+    font-weight: var(--peso-fuerte);
+  }
+
+  .escalas-tren small {
+    grid-column: 1 / -1;
+    color: var(--tinta-secundaria);
+    font-size: var(--letra-chica);
+    line-height: 1.35;
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  .escalas-visor {
+    display: grid;
+    grid-template-rows: var(--linea) auto;
+    min-inline-size: 3.125rem;
+  }
+
+  .escalas-visor > b {
+    display: grid;
+    grid-auto-flow: column;
+    gap: 0.375rem;
+    place-content: center;
+    place-items: center;
+    align-self: center;
+    box-sizing: border-box;
+    block-size: 2rem;
+    padding-inline: 0.375rem;
+    border: var(--trazo-firme) solid var(--tinta);
+    border-radius: 3px;
+    background: var(--papel-elevado);
+    font-family: var(--letra-codigo);
+    font-size: 1.125rem;
+    font-weight: var(--peso-fuerte);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .escalas-visor > b > i {
+    font-size: var(--letra-de-dato);
+    font-style: normal;
+    font-weight: inherit;
+  }
+
+  .escalas-visor[data-activa] > b {
+    border-color: var(--acento);
+    background: var(--acento);
+    color: var(--sobre-acento);
+  }
+
+  .escalas-visor[data-activa] > b[data-valor] {
+    color: var(--sobre-acento);
+  }
+
+  /* Una varilla con su punta, a la altura de los números. */
+  .escalas-varilla {
+    position: relative;
+    display: block;
+    align-self: start;
+    margin-block-start: calc(var(--linea) / 2 - 1px);
+    border-block-end: 2px solid var(--tinta);
+  }
+
+  .escalas-varilla::after {
+    position: absolute;
+    inset-block-start: -3px;
+    inset-inline-end: 0;
+    border: 4px solid transparent;
+    border-inline: 6px solid var(--tinta);
+    border-inline-end-width: 0;
+    content: '';
+  }
+
+  .escalas-varilla[data-encendida] {
+    border-color: var(--acento);
+  }
+
+  .escalas-varilla[data-encendida]::after {
+    border-inline-start-color: var(--acento);
+  }
+
+  .escalas-paso {
+    display: grid;
+    grid-template: var(--linea) auto / minmax(0, 1fr);
+    min-inline-size: 0;
+  }
+
+  .escalas-paso > .escalas-varilla,
+  .escalas-paso > .escalas-rueda {
+    grid-area: 1 / 1;
+  }
+
+  .escalas-rueda {
+    position: relative;
+    display: grid;
+    place-items: center;
+    place-self: center;
+    inline-size: 2.375rem;
+    block-size: 2.375rem;
+  }
+
+  .escalas-rueda > * {
+    grid-area: 1 / 1;
+  }
+
+  .escalas-rueda path {
+    fill: var(--papel-elevado);
+    stroke: var(--tinta);
+    stroke-width: 1.5;
+    stroke-linejoin: round;
+    rotate: var(--giro);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .escalas-rueda path {
+      transition: rotate 0.35s ease-in-out;
+    }
+  }
+
+  .escalas-rueda > b {
+    font-family: var(--letra-codigo);
+    font-size: 0.75rem;
+    font-weight: var(--peso-fuerte);
+  }
+
+  .escalas-rueda[data-activa] path {
+    fill: var(--acento);
+    stroke: var(--acento);
+  }
+
+  .escalas-rueda[data-activa] > b {
+    color: var(--sobre-acento);
+  }
+
+  /* Con la letra al doble, los números se arriman para que siga cabiendo la varilla. */
+  @container vista (max-width: 12rem) {
+    .escalas-suma > .escalas-rueda {
+      inline-size: 1.875rem;
+      block-size: 1.875rem;
+    }
+
+    .escalas-visor {
+      min-inline-size: 2.5rem;
+    }
+  }
+
+  /* — La regla ————————————————————————————————————————————————————————————— */
+
+  .escalas-regla {
+    display: grid;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    row-gap: 0.1875rem;
+  }
+
+  @container vista (max-width: 25rem) {
+    .escalas-regla {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  @container vista (max-width: 12.5rem) {
+    .escalas-regla {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .escalas-regla .escalas-celda small {
+      font-size: 0.5625rem;
+    }
+  }
+
+  .escalas-celda {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  /* Cada marca está donde empieza la celda o el byte, y su número va al lado, como en una regla. */
+  .escalas-celda small {
+    display: flex;
+    gap: 3px;
+    align-items: center;
+    min-block-size: 0.875rem;
+    padding-inline-start: 3px;
+    border-inline-start: var(--trazo) solid var(--linea-firme);
+    color: var(--tinta-secundaria);
+    font-family: var(--letra-codigo);
+    font-size: var(--letra-chica);
+    line-height: 1;
+  }
+
+  .escalas-numero-de-celda {
+    grid-column: 1 / -1;
+  }
+
+  .escalas-regla[data-cuenta='celdas'] .escalas-numero-de-celda,
+  .escalas-regla[data-cuenta='bytes'] .escalas-byte > small {
+    border-inline-start: var(--trazo-firme) solid var(--tinta);
+    color: var(--tinta);
+    font-weight: var(--peso-fuerte);
+  }
+
+  .escalas-byte {
+    display: grid;
+    min-inline-size: 0;
+  }
+
+  .escalas-byte > .formas-caja {
+    display: grid;
+    place-items: center;
+    min-block-size: 1.375rem;
+    margin-inline-end: -1px;
+    border-radius: 0;
+    font-family: var(--letra-codigo);
+    font-size: var(--letra-de-dato);
+  }
+
+  /* Lo que no es una letra se escribe con su número, y no se tiene que confundir con un «0» o un «1». */
+  .escalas-byte > .formas-caja[data-es='numero'] {
+    font-size: var(--letra-chica);
+    font-style: italic;
+  }
+
+  .escalas-byte > .formas-caja[data-es='numero']:not([data-marca]) {
+    color: var(--tinta-secundaria);
+  }
+
+  .escalas-byte > .formas-caja:is([data-marca='activa'], [data-marca='usada']) {
+    position: relative;
+    z-index: 1;
+  }
+
+  /* La bandera, clavada en la marca de su escala. */
+  .escalas-bandera {
+    display: inline-grid;
+    place-items: center;
+    align-self: stretch;
+    min-inline-size: 0.8125rem;
+    margin-inline-start: -3px;
+    background: var(--acento);
+    color: var(--sobre-acento);
+    font-weight: var(--peso-fuerte);
+  }
+
+  /* — Lo que ha costado ———————————————————————————————————————————————————— */
+
+  .escalas-cuenta {
+    display: flex;
+    gap: 0.75rem;
+    align-items: start;
+  }
+
+  .escalas-hechas,
+  .escalas-leido {
+    display: grid;
+    grid-template-rows: 1.1875rem;
+    grid-auto-rows: 1.1875rem;
+    row-gap: 2px;
+    /* El sitio de todas, para que lo de debajo no se mueva. */
+    min-block-size: calc(1.1875rem + var(--cuantos) * (1.1875rem + 2px));
+    align-content: start;
+  }
+
+  .escalas-hechas {
+    flex: 0 1 calc(var(--pasos) * 2.5625rem);
+    grid-template-columns: repeat(var(--pasos), minmax(0, 1fr));
+    column-gap: 2px;
+    /* Lo que ocupa su título, que en C es más ancho que sus dos columnas. */
+    min-inline-size: 6rem;
+  }
+
+  .escalas-leido {
+    flex: none;
+    min-inline-size: 2.5rem;
+  }
+
+  .escalas-cuenta .formas__titulo {
+    grid-column: 1 / -1;
+    align-self: center;
+    white-space: nowrap;
+  }
+
+  @container vista (max-width: 12rem) {
+    .escalas-cuenta {
+      flex-direction: column;
+    }
+
+    .escalas-hechas {
+      flex: none;
+      grid-template-columns: repeat(auto-fill, minmax(2.625rem, 1fr));
+      inline-size: 100%;
+      min-block-size: 0;
+    }
+  }
+
+  .escalas-hechas > .formas-caja {
+    display: grid;
+    place-items: center;
+    font-size: var(--letra-chica);
+    line-height: 1;
+  }
+
+  .escalas-leido > b {
+    align-self: center;
+    font-family: var(--letra-codigo);
+    font-size: var(--letra-de-dato);
+    font-weight: inherit;
+    white-space: nowrap;
+  }
+}

@@ -212,8 +212,12 @@
       --cabeza: 18px;
       --alto-de-cuadro: 30px;
 
-      inline-size: 260px;
+      inline-size: 310px;
       font-size: 15px;
+    }
+
+    .familia__funcion {
+      font-size: 16px;
     }
   }
 }

@@ -108,7 +108,7 @@ const lamina: Lamina = {
       padre: 'particulas',
       nombre: '`struct particula`',
       categoria: 'norma',
-      queEs: 'Los seis campos y su orden.',
+      queEs: 'Los siete campos y su orden.',
       porQue: 'Al traducir se convierte en distancias desde el principio, y el nombre se pierde.',
       sinElla: '`p.x` no querría decir nada.',
       detalle: ['Si `fisica.o` se compiló con otro orden, aquí no hay manera de saberlo.'],
@@ -145,6 +145,9 @@ const lamina: Lamina = {
       queEs: 'Las instrucciones de `main` y una lista de nombres que faltan.',
       porQue: 'Todo lo demás de la unidad ha servido para llegar a estas instrucciones y ya no está.',
       sinElla: 'El enlazador no tendría qué juntar.',
+      detalle: [
+        'En la lámina hay un trozo de cada. Con `-O2`, `p.y` se lee en `0x8(%rsp)`, y de `avanza` solo está el nombre.',
+      ],
     },
     {
       id: 'fisica',

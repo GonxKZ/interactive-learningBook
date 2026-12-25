@@ -270,8 +270,8 @@
   .sintesis__plano > p:nth-child(3) {
     display: grid;
     grid-area: 2 / 2;
-    grid-template-columns: repeat(var(--cuantas), 1fr);
-    text-align: center;
+    grid-template-columns: repeat(var(--cuantas), minmax(0, 1fr));
+    justify-items: center;
   }
 
   .sintesis__plano > p:nth-child(4) {
@@ -348,7 +348,23 @@
   @container vista (max-width: 12rem) {
     .formas > .sintesis__plano {
       flex: none;
-      block-size: 12rem;
+      grid-template-rows: auto 10rem 1.25rem;
+    }
+
+    .sintesis__plano > div {
+      grid-area: 2 / 2;
+    }
+
+    .sintesis__plano > .sintesis__leyenda {
+      grid-area: 1 / 1 / auto / -1;
+    }
+
+    .sintesis__plano > p:nth-child(3) {
+      grid-area: 3 / 2;
+    }
+
+    .sintesis__plano > p:nth-child(4) {
+      grid-area: 2 / 1;
     }
 
     .sintesis__plano > p:nth-child(3) > small:nth-child(even) {

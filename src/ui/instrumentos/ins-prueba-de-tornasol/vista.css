@@ -1,0 +1,450 @@
+/* Dos hilos y la L2 en medio, con las líneas de las peticiones. */
+@import '../formas/formas.css';
+
+@layer componentes {
+  /* — Qué prueba y con qué valla ——————————————————————————————————————————————— */
+
+  .tornasol-pruebas {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.25rem;
+  }
+
+  .tornasol-pruebas > button,
+  .tornasol-casos button,
+  .tornasol-final > button {
+    box-sizing: border-box;
+    min-inline-size: 2.75rem;
+    min-block-size: 2.75rem;
+    padding: 0 0.125rem;
+    border: var(--trazo) solid var(--linea-firme);
+    border-radius: 3px;
+    background: var(--papel-elevado);
+    color: var(--tinta);
+    font-family: var(--letra-interfaz);
+    font-size: 0.75rem;
+    line-height: 1.1;
+  }
+
+  .tornasol-pruebas > button[aria-pressed='true'],
+  .tornasol-casos button[aria-pressed='true'] {
+    border-color: var(--acento);
+    background: var(--acento);
+    color: var(--sobre-acento);
+  }
+
+  .tornasol-pruebas > button:enabled,
+  .tornasol-casos button:enabled,
+  .tornasol-final > button:enabled,
+  .tornasol-sobre:enabled {
+    cursor: pointer;
+  }
+
+  .tornasol-casos {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    column-gap: 0.25rem;
+  }
+
+  .tornasol-casos > .formas__titulo {
+    grid-column: 1 / -1;
+    font-size: var(--letra-chica);
+  }
+
+  .tornasol-casos > div {
+    display: grid;
+    row-gap: 2px;
+  }
+
+  /* Con la letra al doble, de dos en dos. */
+  @container vista (max-width: 12rem) {
+    .tornasol-pruebas,
+    .tornasol-casos {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .tornasol-rotulo {
+    font-family: var(--letra-interfaz);
+    font-size: 0.75rem;
+    text-align: center;
+  }
+
+  .tornasol-casos > [data-elegida] > .tornasol-rotulo {
+    font-weight: var(--peso-fuerte);
+  }
+
+  .tornasol-caso {
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    min-block-size: 1.75rem;
+    line-height: 1.05;
+  }
+
+  .tornasol-caso > b {
+    font-family: var(--letra-codigo);
+    font-size: var(--letra-de-dato);
+    font-weight: var(--peso-fuerte);
+  }
+
+  .tornasol-caso > small {
+    padding-inline: 0.1875rem;
+    border: var(--trazo) solid var(--tinta);
+    border-radius: 2px;
+    font-family: var(--letra-interfaz);
+    font-size: var(--letra-chica);
+  }
+
+  .tornasol-caso > small[data-permitido] {
+    border-color: transparent;
+    color: var(--tinta-secundaria);
+  }
+
+  /* — Los hilos ————————————————————————————————————————————————————————————————— */
+
+  .tornasol-mesa {
+    --alto: 8rem;
+    display: grid;
+    grid-template-columns: 3.25rem minmax(0, 1fr) 3.25rem;
+  }
+
+  @container vista (width >= 17rem) {
+    .tornasol-mesa {
+      grid-template-columns: 3.75rem minmax(0, 1fr) 3.75rem;
+    }
+  }
+
+  @container vista (width >= 27rem) {
+    .tornasol-mesa {
+      --alto: 9rem;
+      grid-template-columns: 6.5rem minmax(0, 1fr) 6.5rem;
+    }
+  }
+
+  .tornasol-ancho {
+    flex: none;
+  }
+
+  /* No encoge más: con la letra al doble se desliza hacia los lados. */
+  @container vista (max-width: 12rem) {
+    .tornasol-mesa {
+      min-inline-size: 16rem;
+    }
+  }
+
+  .tornasol-hilo[data-hilo='otro'] {
+    grid-area: 1 / 3;
+  }
+
+  .tornasol-camino {
+    grid-area: 1 / 2;
+  }
+
+  /* El letrero de la L2 no se toca, y mide lo mismo que los otros dos: si no, su dibujo empezaría más arriba. */
+  .tornasol-mesa p {
+    display: grid;
+    place-items: center;
+    min-block-size: var(--dedo);
+    font-family: var(--letra-codigo);
+    font-size: 0.75rem;
+    font-weight: var(--peso-fuerte);
+  }
+
+  .tornasol-mesa p > [data-pieza] {
+    display: grid;
+    place-items: center;
+    min-inline-size: var(--dedo);
+    min-block-size: var(--dedo);
+  }
+
+  /* La caja es su bloque, y la valla de bloque se queda dentro. */
+  .tornasol-programa {
+    display: grid;
+    box-sizing: border-box;
+    grid-template-rows: minmax(0, 1fr) var(--dedo) minmax(0, 1fr);
+    gap: 0.125rem;
+    block-size: var(--alto);
+    padding: 0.1875rem;
+    border: var(--trazo) solid var(--linea-firme);
+    border-radius: 4px;
+    background: var(--papel-hundido);
+  }
+
+  .tornasol-programa > .tornasol-peticion:first-child {
+    grid-row: 1;
+  }
+
+  .tornasol-programa > .tornasol-peticion:nth-child(2) {
+    grid-row: 3;
+  }
+
+  .tornasol-peticion {
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    font-family: var(--letra-interfaz);
+    font-size: 0.75rem;
+    line-height: 1.2;
+  }
+
+  .tornasol-peticion > b {
+    font-family: var(--letra-codigo);
+    font-weight: var(--peso-fuerte);
+  }
+
+  .tornasol-peticion > small {
+    display: inline-flex;
+    gap: 0.1875rem;
+    align-items: center;
+    font-size: var(--letra-chica);
+    white-space: nowrap;
+  }
+
+  /* La misma muestra que en la L2: llena si es lo nuevo. */
+  .tornasol-peticion > small[data-visto]::after {
+    box-sizing: border-box;
+    inline-size: 0.5rem;
+    block-size: 0.5rem;
+    border: var(--trazo) solid var(--tinta);
+    background: var(--papel-elevado);
+    content: '';
+  }
+
+  .tornasol-peticion > small[data-visto='nuevo']::after {
+    background: var(--acento);
+  }
+
+  .tornasol-valla {
+    display: grid;
+    grid-area: 2 / 1;
+    place-items: center;
+    border: var(--trazo-firme) solid var(--tinta);
+    border-radius: 2px;
+    background: var(--papel-elevado);
+    font-family: var(--letra-interfaz);
+    font-size: var(--letra-chica);
+    line-height: 1;
+  }
+
+  /* La que llega hasta la L2 es del color de su línea. */
+  .tornasol-valla[data-valla='gpu'],
+  .tornasol-valla[data-valla='gpu-sc'] {
+    background: var(--tinta);
+    color: var(--papel-elevado);
+  }
+
+  .tornasol-hilo[data-hilo='uno'] .tornasol-valla:is([data-valla='gpu'], [data-valla='gpu-sc']) {
+    margin-inline-end: calc(-0.1875rem - var(--trazo));
+  }
+
+  .tornasol-hilo[data-hilo='otro'] .tornasol-valla:is([data-valla='gpu'], [data-valla='gpu-sc']) {
+    margin-inline-start: calc(-0.1875rem - var(--trazo));
+  }
+
+  /* — El camino hasta la L2 ————————————————————————————————————————————————————— */
+
+  .tornasol-llegadas {
+    /* La mitad de lo que mide de ancho la columna de una variable. */
+    --media: 0.75rem;
+    position: relative;
+    block-size: var(--alto);
+  }
+
+  @container vista (width >= 27rem) {
+    .tornasol-llegadas {
+      --media: 1.5rem;
+    }
+  }
+
+  /* Las dos columnas caen en el 39 % y en el 61 %, que es adonde van las líneas. */
+  .tornasol-l2 {
+    position: absolute;
+    inset-block: 0;
+    inset-inline: calc(39% - var(--media) - 3px);
+    display: flex;
+    box-sizing: border-box;
+    justify-content: space-between;
+    padding: 0 3px 3px;
+    border-radius: 4px;
+    background: var(--papel-hundido);
+  }
+
+  .tornasol-l2[data-cuantas='1'] {
+    justify-content: center;
+  }
+
+  /* La columna de una variable, con su nombre encima. Se llena desde que llega la escritura. */
+  .tornasol-linea {
+    display: grid;
+    grid-template-rows: 12% minmax(0, 1fr);
+    inline-size: calc(2 * var(--media));
+  }
+
+  .tornasol-linea > b {
+    justify-self: center;
+    font-family: var(--letra-codigo);
+    font-size: var(--letra-chica);
+    font-weight: inherit;
+    letter-spacing: -0.03em;
+    line-height: calc(var(--alto) * 0.12);
+  }
+
+  .tornasol-linea > i {
+    position: relative;
+    margin-block-end: -3px;
+    border: var(--trazo) solid var(--linea-firme);
+    border-radius: 3px;
+    background: var(--papel-elevado);
+  }
+
+  .tornasol-linea > i > i {
+    position: absolute;
+    inset: var(--desde) 0 0;
+    background: var(--acento);
+  }
+
+  .tornasol-lineas {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    overflow: visible;
+    pointer-events: none;
+  }
+
+  .tornasol-lineas > path {
+    fill: none;
+    stroke: var(--tinta);
+    stroke-width: 1.5;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .tornasol-lineas > path[data-ultima] {
+    stroke-width: 2.5;
+  }
+
+  .tornasol-lineas > .tornasol-barrera {
+    stroke-width: 4;
+    stroke-linejoin: round;
+  }
+
+  .tornasol-lineas > .tornasol-enlace {
+    stroke: var(--acento);
+    stroke-width: 4;
+  }
+
+  .tornasol-marca,
+  .tornasol-punta {
+    position: absolute;
+    inset-block-start: var(--y);
+    inset-inline-start: var(--x);
+    box-sizing: border-box;
+    translate: -50% -50%;
+    pointer-events: none;
+  }
+
+  .tornasol-marca {
+    inline-size: 0.625rem;
+    block-size: 0.625rem;
+    border: 2px solid var(--tinta);
+    background: var(--papel-elevado);
+  }
+
+  .tornasol-marca[data-clase='lee'] {
+    border-radius: 50%;
+  }
+
+  .tornasol-marca[data-clase='escribe'] {
+    background: var(--tinta);
+  }
+
+  .tornasol-punta {
+    border: 6px solid transparent;
+    border-block-start: 9px solid var(--acento);
+    border-block-end-width: 0;
+    translate: -50% -100%;
+  }
+
+  .tornasol-sobre {
+    position: absolute;
+    inset-block-start: var(--y);
+    inset-inline-start: 0;
+    display: grid;
+    place-items: center;
+    inline-size: 2.75rem;
+    block-size: 2.75rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    translate: 0 -50%;
+  }
+
+  .tornasol-sobre[data-hilo='otro'] {
+    inset-inline: auto 0;
+  }
+
+  .tornasol-sobre > svg {
+    inline-size: 1.5rem;
+    block-size: 1rem;
+  }
+
+  .tornasol-sobre path {
+    fill: var(--papel-elevado);
+    stroke: var(--tinta);
+    stroke-width: 1.25;
+    stroke-linejoin: round;
+  }
+
+  .tornasol-sobre [data-clase='escribe'] path:first-child {
+    fill: var(--acento);
+  }
+
+  .tornasol-sobre [data-clase='escribe'] path:last-child {
+    fill: none;
+    stroke: var(--sobre-acento);
+  }
+
+  .tornasol-sobre[data-retenida] {
+    opacity: 0.45;
+  }
+
+  /* — Lo que ha salido ——————————————————————————————————————————————————————————— */
+
+  .tornasol-final {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.5rem;
+    align-items: start;
+  }
+
+  .tornasol-final > p {
+    max-inline-size: 24rem;
+    min-block-size: 3lh;
+    font-size: var(--cuerpo-rotulo);
+    line-height: 1.25;
+  }
+
+  .tornasol-final > p > b {
+    font-weight: var(--peso-fuerte);
+  }
+
+  .tornasol-final code {
+    padding: 0;
+    background: none;
+    font-size: inherit;
+  }
+
+  .tornasol-final > button:disabled {
+    color: var(--tinta-secundaria);
+  }
+
+  @media (forced-colors: active) {
+    .tornasol-linea > i > i,
+    .tornasol-peticion > small[data-visto='nuevo']::after {
+      background: Highlight;
+      forced-color-adjust: none;
+    }
+  }
+}

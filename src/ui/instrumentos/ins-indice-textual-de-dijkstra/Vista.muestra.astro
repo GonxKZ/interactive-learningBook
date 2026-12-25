@@ -1,0 +1,12 @@
+---
+/** Las cuatro escenas del índice textual, como salen en el capítulo. */
+import { mesaDeLasCoordenadas } from '#dominio/instrumentos/ins-indice-textual-de-dijkstra/instrumento.ts';
+import Mesa from '../../laboratorio/Mesa.astro';
+---
+
+<section aria-labelledby="muestra-dijkstra">
+  <h2 id="muestra-dijkstra">El índice textual de Dijkstra</h2>
+  {mesaDeLasCoordenadas.escenarios.map(({ id }) => (
+    <Mesa mesa={mesaDeLasCoordenadas.ficha.id} escena={id} />
+  ))}
+</section>

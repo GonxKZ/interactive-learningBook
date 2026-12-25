@@ -51,7 +51,7 @@ import {
   TONO_DE_CRUCE,
   TONO_MAXIMO,
 } from './rayado.ts';
-import { sinLoTapado } from './visibles.ts';
+import { sinLoTapado, sinMotas } from './visibles.ts';
 
 export interface Estampa {
   readonly svg: string;
@@ -443,7 +443,7 @@ export function grabar(montaje: Montaje, { ancho, alto, titulo, desdeQueAncho }:
     const [a, b] = [proyectar(c, en), proyectar(c, mas(en, c.delMontaje.ejes.derecha))];
     return Math.hypot(b[0] - a[0], b[1] - a[1]);
   };
-  const cuerpos = sinLoTapado(montaje.solidos, puntosPorUnidad)
+  const cuerpos = sinLoTapado(sinMotas(montaje.solidos, puntosPorUnidad), puntosPorUnidad)
     .flatMap(cuerposDe)
     .flatMap((cuerpo) => porDelante(c, cuerpo) ?? []);
   const luz = haciaElMundo(c, LUZ);

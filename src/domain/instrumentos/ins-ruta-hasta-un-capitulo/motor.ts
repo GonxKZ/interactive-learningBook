@@ -54,14 +54,14 @@ const empezar = ({ destino, leidos }: Configuracion): Estado => ({
 const RAICES = ['destino', 'pendientes', 'ruta', 'leidos'] as const;
 const cuenta = (cuantos: number): string => `${cuantos} ${cuantos === 1 ? 'capítulo' : 'capítulos'}`;
 
-function piezaDeCapitulo(estado: Estado, { id, volumen, antes }: Capitulo): PiezaViva {
+function piezaDeCapitulo(estado: Estado, { id, volumen, numero, antes }: Capitulo): PiezaViva {
   const piden = estado.ruta.filter((otro) => antesDe(otro).includes(id));
   return {
     id: `ruta/${id}`,
     padre: 'ruta',
     nombre: titulo(id),
     valor: estado.pendientes.includes(id) ? 'sin mirar' : `pide ${antes.length}`,
-    explicacion: `Es del volumen ${volumen}. ${
+    explicacion: `Es el capítulo ${volumen}·${numero}. ${
       antes.length === 0
         ? 'No pide nada.'
         : `Antes conviene haber leído ${antes.map((otro) => `«${titulo(otro)}»`).join(' y ')}.`

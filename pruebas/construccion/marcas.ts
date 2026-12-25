@@ -9,6 +9,9 @@ const MARCA = /`|\[\[|(?<![\w*])\*\*|\*\*(?=\w)|(?<![\w*])\*(?=\S)[^*\n]{1,80}(?
 const ATRIBUTO =
   /\[\[(?:nodiscard|noreturn|deprecated|fallthrough|maybe_unused|likely|unlikely|no_unique_address|assume)\b[^\]<]*\]\]/gu;
 
+/** Uno que no toca ninguna palabra, como el de una multiplicación o los de una cabecera que lo acepta todo. */
+const ASTERISCO = /\*(?![\p{L}*])(?<![\p{L}*]\*)/gu;
+
 /**
  * Los trozos con una marca fuera del código, tal como se leen, como los dice un lector de pantalla o como los
  * copia después la página en una ficha. Lo que va en una plantilla también cuenta: es la ficha que se abrirá al
@@ -24,7 +27,10 @@ export function marcasSueltas(html: string): readonly string[] {
     // En la letra de un dibujo y en los nombres que lo rodean, `**p` es un puntero a un puntero. Con otros dos detrás
     // ya sería una negrita.
     .replace(/<svg\b.*?<\/svg>|<a\b[^>]*\sclass="nombre"[^>]*>[^<]*<\/a>/gsu, (dibujo) =>
-      dibujo.replace(/\*\*(?=[a-z_][^*<]*<)/gu, '').replace(ATRIBUTO, ''),
+      dibujo
+        .replace(/\*\*(?=[a-z_][^*<]*<)/gu, '')
+        .replace(ATRIBUTO, '')
+        .replace(ASTERISCO, ''),
     );
   const dichos = [...sinCodigo.matchAll(/\s(?:aria-label|title|alt|data-lugar)="([^"]*)"/gu)].map(
     ([, dicho = '']) => dicho,

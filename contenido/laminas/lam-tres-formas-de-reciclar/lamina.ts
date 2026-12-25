@@ -30,7 +30,7 @@ const lamina: Lamina = {
       padre: 'tiempo',
       nombre: 'Ana',
       categoria: 'ilustracion',
-      queEs: 'Lee los precios del lunes del 2 al 8, y los del martes del 15 al 20.',
+      queEs: 'Lee los precios del lunes del 2 al 8, y los del martes del 12 al 18.',
       porQue: 'Es la única que tiene los del lunes cuando se retiran. A ella hay que esperarla siempre.',
     },
     {
@@ -38,7 +38,7 @@ const lamina: Lamina = {
       padre: 'tiempo',
       nombre: 'Blas',
       categoria: 'ilustracion',
-      queEs: 'Lee los precios del lunes del 0 al 3, y los del martes del 9 al 12.',
+      queEs: 'Lee los precios del lunes del 0 al 4, y los del martes del 9 al 15.',
       porQue: 'Terminó con los del lunes antes de que se retiraran, así que no hay que esperarlo.',
     },
     {
@@ -55,7 +55,7 @@ const lamina: Lamina = {
       padre: 'tiempo',
       nombre: 'Diego',
       categoria: 'ilustracion',
-      queEs: 'Lee los precios del martes, del 10 al 15.',
+      queEs: 'Lee los precios del martes, del 10 al 16.',
       porQue: 'Cuando llega ya están puestos los del martes, y los del lunes no los puede encontrar.',
     },
     {
@@ -80,7 +80,7 @@ const lamina: Lamina = {
       padre: null,
       nombre: 'Contar cuántos los tienen',
       categoria: 'implementacion',
-      queEs: 'Un contador pegado a los precios del lunes. Lleva la cuenta de quién los tiene cogidos.',
+      queEs: 'Un contador pegado a los precios del lunes. Lleva la cuenta de cuántos los tienen cogidos.',
       porQue: 'Quien lo deja a cero sabe que no queda nadie, y los borra él.',
       termino: 'conteo-de-referencias',
       cita: P1121('p. 6'),
@@ -119,7 +119,7 @@ const lamina: Lamina = {
       padre: 'anunciar',
       nombre: 'El sitio de Ana',
       categoria: 'ilustracion',
-      queEs: 'Pone «lunes» del 2 al 8, y «martes» del 15 al 20.',
+      queEs: 'Pone «lunes» del 2 al 8, y «martes» del 12 al 18.',
       porQue: 'Mientras diga «lunes», no se pueden borrar.',
     },
     {
@@ -128,7 +128,7 @@ const lamina: Lamina = {
       nombre: 'El sitio de Blas',
       categoria: 'ilustracion',
       queEs: 'Está vacío cuando se retiran los del lunes.',
-      porQue: 'Lo que puso antes lo borró al terminar, en el 3.',
+      porQue: 'Lo que puso antes lo borró al terminar, en el 4.',
     },
     {
       id: 'anunciar/carla',
@@ -143,7 +143,7 @@ const lamina: Lamina = {
       padre: 'anunciar',
       nombre: 'El sitio de Diego',
       categoria: 'ilustracion',
-      queEs: 'Pone «martes» del 10 al 15.',
+      queEs: 'Pone «martes» del 10 al 16.',
       porQue: 'Protege los del martes, por si el dueño los cambiara también.',
     },
     {
@@ -220,7 +220,7 @@ const lamina: Lamina = {
       tipo: 'alimenta',
       desde: 'tiempo/blas',
       hacia: 'contar/numero',
-      explicacion: 'Suma uno en el 0 y lo quita en el 3.',
+      explicacion: 'Suma uno en el 0 y lo quita en el 4.',
     },
     {
       tipo: 'controla',
@@ -250,7 +250,7 @@ const lamina: Lamina = {
       tipo: 'controla',
       desde: 'tiempo/blas',
       hacia: 'anunciar/blas',
-      explicacion: 'Lo borró en el 3 y lo vuelve a escribir en el 9.',
+      explicacion: 'Lo borró en el 4 y lo vuelve a escribir en el 9.',
     },
     {
       tipo: 'controla',
@@ -341,7 +341,7 @@ const lamina: Lamina = {
             'En el 6, el dueño pone los del martes. El contador baja a 1. En los sitios pone «lunes» y «horario». Blas y Diego no estaban leyendo, y suben sus banderas.',
         },
         {
-          pieza: 'contar/final',
+          pieza: 'tiempo/ana',
           texto:
             'En el 8 termina Ana. El contador llega a cero y los precios del lunes se borran. En los sitios ya no pone «lunes», así que con los anuncios se pueden borrar también.',
         },
@@ -351,7 +351,7 @@ const lamina: Lamina = {
             'En el 11 leen Blas, Carla y Diego. Los precios de Blas y de Diego son los del martes. La tercera manera sigue esperando a Carla, y no sabe que lee el horario.',
         },
         {
-          pieza: 'esperar/final',
+          pieza: 'tiempo/carla',
           texto:
             'En el 17 termina Carla y sube la última bandera. El periodo de gracia ha pasado. Que Ana esté leyendo otra vez no importa.',
         },

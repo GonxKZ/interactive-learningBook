@@ -1,6 +1,6 @@
 /** Quién hace qué en cada momento: un carril por hilo, por núcleo o por tarea, y el tiempo hacia la derecha. */
 import type { IdPieza } from '#dominio/compartido/identificadores.ts';
-import { letrasDe } from './comun.ts';
+import { letrasDe, siSeToca } from './comun.ts';
 import type { Marca, Medidas, Reparte } from './comun.ts';
 import { numerosDe } from './ejes.ts';
 
@@ -13,7 +13,8 @@ export interface Tramo {
 }
 
 export interface Carril {
-  readonly id: IdPieza;
+  /** Sin él, el carril solo se mira: lo que cuenta ya se toca en otra parte del dibujo. */
+  readonly id?: IdPieza;
   readonly nombre: string;
   readonly tramos: readonly Tramo[];
 }
@@ -45,7 +46,12 @@ export function Carriles({
   return (
     <div className="formas-carriles" style={medidas}>
       {carriles.map(({ id, nombre, tramos }, fila) => (
-        <span key={id} className="formas-carril" style={{ gridRow: fila + 1 }} {...pieza(id)}>
+        <span
+          key={id ?? nombre}
+          className="formas-carril"
+          style={{ gridRow: fila + 1 }}
+          {...siSeToca(pieza, id)}
+        >
           <span className="formas-carril__nombre">{nombre}</span>
           <span className="formas-carril__via">
             {tramos.map((tramo) => (

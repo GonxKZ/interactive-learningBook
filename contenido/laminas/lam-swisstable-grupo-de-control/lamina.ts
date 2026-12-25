@@ -18,7 +18,8 @@ const lamina: Lamina = {
   omite: [
     'Es la tabla de los programas del capítulo, con los grupos alineados de dieciséis en dieciséis. La de Abseil y la de Rust tienen más detalles.',
     'Se dibuja un solo grupo. Una tabla de un millón de casillas tiene 65 536 iguales.',
-    'Las once claves son 1, 2, 3… hasta 11, y los bytes son los que les da la función del programa. Los demás tamaños están a escala.',
+    'Las once claves son 1, 2, 3… hasta 11, y los bytes son los que les da la función del programa.',
+    'Cada casilla ocupa lo que dieciséis bytes de control, y aquí está dibujada mucho más pequeña.',
   ],
   fuentes: [abseil('«Metadata Layout»'), abseil('«Metadata Information»'), abseil('«Metadata Lookup»')],
   piezas: [

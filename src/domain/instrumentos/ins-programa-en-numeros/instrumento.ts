@@ -1,15 +1,57 @@
-import { direccionDe, ordenDe } from '#dominio/instrumentos/ins-cpu-minima/maquina.ts';
+import type { IdPieza } from '#dominio/compartido/identificadores.ts';
+import { celdaDe, desensamblar, direccionDe, ordenDe } from '#dominio/instrumentos/ins-cpu-minima/maquina.ts';
 import { motor as deLaCpu } from '#dominio/instrumentos/ins-cpu-minima/motor.ts';
 import type { Accion, Configuracion, Estado, Suceso } from '#dominio/instrumentos/ins-cpu-minima/motor.ts';
 import { registrar } from '#dominio/laboratorios/nucleo/motor.ts';
 import type { Mesa, Motor } from '#dominio/laboratorios/nucleo/motor.ts';
 import { DOBLA_DOS_VECES, OTRA_CUENTA, RENUMERADO, SE_LLAMA, SIN_RENUMERAR } from './programas.ts';
 
+/** Lo que hay que mirar para seguir un programa. La ALU, los mandos y el dato que pasa por ellos ya se han visto. */
+const seEnsena = (id: IdPieza): boolean => /^(?:memoria|contador|instruccion|acumulador)(?:\/|$)/u.test(id);
+
+type Ciclo = Extract<Suceso, { readonly tipo: 'ciclo' }>;
+
+/** En estos ciclos la máquina solo mira qué orden ha cogido, y eso ya se ha dicho al cogerla. */
+const seVe = (suceso: Suceso): boolean =>
+  suceso.tipo !== 'ciclo' || suceso.antes.fase !== 'preparar' || suceso.mandos.memoria !== null;
+
+/** Un ciclo contado con lo que aquí se ve moverse. Si vale lo que dice la CPU, `null`. */
+function contar({ antes, despues, mandos }: Ciclo): string | null {
+  const celda = celdaDe(antes, mandos);
+  const { acumulador, instruccion } = despues;
+  if (mandos.instruccion) {
+    const seLee =
+      ordenDe(instruccion) === null ? 'no es ninguna orden' : `se lee «${desensamblar(instruccion)}»`;
+    return `En la celda ${celda} hay un ${instruccion}, que ${seLee}. El contador pasa a ${despues.contador}.`;
+  }
+  if (mandos.dato) return `En la celda ${celda} hay un ${despues.dato}.`;
+  if (mandos.alu === 'pasa') return `El acumulador pasa a valer ${acumulador}.`;
+  if (mandos.alu !== null)
+    return `${mandos.alu === 'suma' ? 'Suma' : 'Hace la Y de'} ${antes.acumulador} y ${antes.dato}, y el acumulador pasa a valer ${acumulador}.`;
+  return despues.fase === 'parada' ? 'La máquina se para.' : null;
+}
+
 /** La misma máquina, que aquí avanza de orden en orden. Los tres ciclos de cada una ya se han visto. */
 export const motor: Motor<Configuracion, Estado, Accion, Suceso> = {
   ...deLaCpu,
   id: 'ins-programa-en-numeros',
   siguiente: ({ maquina }) => (maquina.fase === 'parada' ? null : { tipo: 'orden' }),
+  piezas: (estado) => deLaCpu.piezas(estado).filter(seEnsena),
+  examinar: (estado, id) => {
+    const pieza = seEnsena(id) ? deLaCpu.examinar(estado, id) : null;
+    return pieza && { ...pieza, relaciones: pieza.relaciones.filter(({ hacia }) => seEnsena(hacia)) };
+  },
+  reducir: (estado, accion) => {
+    const { sucesos, ...paso } = deLaCpu.reducir(estado, accion);
+    return { ...paso, sucesos: sucesos.filter(seVe) };
+  },
+  narrar: (suceso) => {
+    const { piezas = [], texto } = deLaCpu.narrar(suceso);
+    return {
+      texto: (suceso.tipo === 'ciclo' ? contar(suceso) : null) ?? texto,
+      piezas: piezas.filter(seEnsena),
+    };
+  },
   describir: (accion, estado) => {
     if (accion.tipo !== 'orden') return deLaCpu.describir(accion, estado);
     const { fase, contador, memoria } = estado.maquina;
@@ -37,7 +79,7 @@ export const mesaDelProgramaEnNumeros: Mesa<Configuracion, Estado, Accion, Suces
     ],
     omite: [
       'Cómo se escribían los números en la memoria. Podía hacerse con interruptores, cinta o tarjetas, según la máquina.',
-      'Los tres ciclos de cada orden, que se dan juntos.',
+      'Los tres ciclos de cada orden, que se dan juntos, y lo que pasa en ellos por la ALU y los mandos.',
     ],
     fuentes: [
       { recurso: '05-1978-backus-hopl1-history-of-fortran', lugar: '§1.1, p. 165' },

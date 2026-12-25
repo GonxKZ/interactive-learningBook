@@ -1,6 +1,6 @@
 /**
  * El filtro, bit a bit, y lo lleno que está. Debajo, las mil preguntas, cada una un punto, con los falsos positivos en
- * grande. En la escena libre, además, lo que da cada número de sitios que se ha probado.
+ * grande. En la escena libre va delante lo que da cada número de sitios que se ha probado, que es lo que se busca.
  */
 import { mesaDelFiltro } from '#dominio/instrumentos/ins-falsos-positivos/instrumento.ts';
 import { PREGUNTAS, preguntaDe, sitiosDe } from '#dominio/instrumentos/ins-falsos-positivos/filtro.ts';
@@ -156,12 +156,12 @@ function Probados({ estado, pieza }: Pick<Props, 'estado' | 'pieza'>) {
 const Vista = ({ estado, anterior, pieza, paso }: Props) => (
   <Dibujo paso={paso}>
     <div className="llenar" data-libre={si(estado.configuracion.seGuardan)}>
+      {estado.configuracion.seGuardan && <Probados estado={estado} pieza={pieza} />}
       <div>
         <Filtro estado={estado} anterior={anterior} pieza={pieza} />
         <Lleno estado={estado} pieza={pieza} />
       </div>
       <Preguntas estado={estado} pieza={pieza} />
-      {estado.configuracion.seGuardan && <Probados estado={estado} pieza={pieza} />}
     </div>
   </Dibujo>
 );

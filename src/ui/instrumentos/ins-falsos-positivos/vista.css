@@ -10,6 +10,8 @@
     grid-template-columns: minmax(0, 1fr);
     gap: var(--e2) var(--e4);
     font-size: var(--letra-de-dato);
+    /* Lo que miden de ancho los dos dibujos. En un teléfono, lo justo para que quepan los datos debajo. */
+    --dibujo: 13rem;
   }
 
   .llenar > * {
@@ -19,7 +21,7 @@
   .llenar svg {
     display: block;
     inline-size: 100%;
-    max-inline-size: 16rem;
+    max-inline-size: var(--dibujo);
     overflow: visible;
   }
 
@@ -67,7 +69,7 @@
     grid-template-columns: minmax(0, 1fr) 5ch;
     gap: var(--e2);
     align-items: center;
-    max-inline-size: 16rem;
+    max-inline-size: var(--dibujo);
     min-block-size: var(--dedo);
     font-family: var(--letra-codigo);
   }
@@ -103,7 +105,6 @@
     gap: var(--e2);
     align-items: center;
     justify-content: space-between;
-    max-inline-size: 16rem;
     min-block-size: max(var(--dedo), 1.625rem);
     border-block-start: var(--trazo) solid var(--linea);
   }
@@ -180,6 +181,25 @@
 
   .llenar__prueba > small {
     font-size: inherit;
+  }
+
+  /* Con la letra al doble no caben el nombre y el número en un renglón. Van en dos en todos los pasos. */
+  @container vista (max-width: 12rem) {
+    .llenar__dato {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0;
+    }
+
+    .llenar__dato > b {
+      text-align: end;
+    }
+  }
+
+  @container vista (min-width: 20rem) {
+    .llenar {
+      --dibujo: 16rem;
+    }
   }
 
   @container vista (min-width: 25rem) {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { emitir, leer, margenDe } from './niveles.ts';
+import { emitir, leer, margenDe, zonasDe } from './niveles.ts';
 
 describe('con dos niveles, las cifras del TM4C123', () => {
   it('una salida garantiza 0,4 V para el 0 y 2,4 V para el 1', () => {
@@ -41,6 +41,25 @@ describe('con más niveles', () => {
         for (const ruido of [-margen, 0, margen])
           expect(leer(niveles, Math.max(0, Math.min(3300, emitir(niveles, simbolo) + ruido)))).toBe(simbolo);
       }
+    }
+  });
+});
+
+describe('las zonas de tensión en las que se lee cada símbolo', () => {
+  it('con dos niveles hay tres, y en la de en medio no se promete nada', () => {
+    expect(zonasDe(2)).toEqual([
+      { simbolo: 0, desde: 0, hasta: 1300 },
+      { simbolo: null, desde: 1301, hasta: 1999 },
+      { simbolo: 1, desde: 2000, hasta: 3300 },
+    ]);
+  });
+
+  it('entre todas ocupan la alimentación entera, y en cada una se lee lo que dice', () => {
+    for (let niveles = 2; niveles <= 10; niveles += 1) {
+      const leidos = zonasDe(niveles).flatMap(({ simbolo, desde, hasta }) =>
+        Array.from({ length: hasta - desde + 1 }, () => simbolo),
+      );
+      expect(leidos).toEqual(Array.from({ length: 3301 }, (_, mv) => leer(niveles, mv)));
     }
   });
 });

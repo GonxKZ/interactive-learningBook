@@ -232,6 +232,12 @@ function tramo(estado: Estado, numero: number): PiezaViva | null {
   };
 }
 
+function comoVaElCable(estado: Estado): string {
+  const van = `${cruzados(estado)} de ${estado.tramos} tramos cruzados`;
+  if (cruzados(estado) === estado.tramos) return van;
+  return `${van}, y los demás ${estado.puertas ? 'con una puerta al final' : 'sin puerta'}`;
+}
+
 function examinar(estado: Estado, id: string): PiezaViva | null {
   switch (id) {
     case 'emisor':
@@ -251,7 +257,7 @@ function examinar(estado: Estado, id: string): PiezaViva | null {
         id,
         padre: null,
         nombre: 'Cable',
-        valor: `${cruzados(estado)} de ${estado.tramos} tramos cruzados`,
+        valor: comoVaElCable(estado),
         explicacion: `En cada tramo, a cada cifra se le suman o se le quitan hasta ${voltios(estado.ruido)} al azar.`,
         partes: enOrden(estado.tramos).map((numero) => `tramo-${numero}`),
         relaciones: [],

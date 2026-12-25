@@ -349,7 +349,8 @@ function ojoEImagen(estado: Estado): readonly Solido[] {
  * queda al llegar. En la pared se apoyan en una repisa.
  */
 const JUNTO_A: readonly { readonly numero: V3; readonly barritas: V3 }[] = [
-  { numero: [-0.35, 0.3, -2.15], barritas: [-0.95, 0, -2.15] },
+  // El suyo va delante de las canicas, al lado del rayo: junto al choque lo taparía la de vidrio.
+  { numero: [-1.35, 0.3, 1.5], barritas: [-0.95, 0, -2.15] },
   { numero: [-3.35, 2.95, -0.35], barritas: [-3.42, 2.2, -0.95] },
   { numero: [-3.2, 4.15, -2.15], barritas: [-2.05, 4.1, -2.25] },
   { numero: [-1.25, 2.05, -0.35], barritas: [-2.2, 2, 0.05] },
@@ -366,7 +367,8 @@ function camino(estado: Estado): readonly Solido[] {
     const [sale, llega] = delReves ? [en, antes] : [antes, en];
     const luz = esta ? luzDe(estado, `rayo-${String(cual)}`) : 0;
     const alli = JUNTO_A[i]?.numero ?? en;
-    const conNumero = esta && !delReves;
+    // Mientras se mira la letra, el primero todavía va por la ventana, y el marco taparía su número.
+    const conNumero = esta && !delReves && !estado.luces.includes('letra');
     return [
       ...flecha(
         `rayo-${String(cual)}`,
@@ -484,8 +486,9 @@ const cuentas = (estado: Estado): readonly Solido[] => [
     tono: 0.35,
     turno: 0,
   }),
-  ...cuenta(estado, 'queda', 2),
-  ...cuenta(estado, 'llega', 9.6),
+  // Delante, la que cambia en cada paso.
+  ...cuenta(estado, 'queda', 9.6),
+  ...cuenta(estado, 'llega', 2),
 ];
 
 const solidosDe = (estado: Estado): readonly Solido[] => [

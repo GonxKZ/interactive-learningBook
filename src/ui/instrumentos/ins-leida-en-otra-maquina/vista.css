@@ -148,6 +148,8 @@
     display: grid;
     grid-row: calc(4 * var(--renglon) + var(--fila));
     grid-column: calc(var(--casilla) + var(--cede) + 2) / calc(var(--hasta) + 2);
+    /* Un nombre más ancho que su caja no la ensancha: sale por el lado contrario al que se arrima. */
+    grid-template-columns: minmax(0, 1fr);
     justify-items: center;
     min-inline-size: 0;
     outline: none;

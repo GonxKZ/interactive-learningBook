@@ -1,4 +1,3 @@
-import type { CSSProperties } from 'react';
 import { mesaDelArbol } from '#dominio/instrumentos/ins-arbol-de-procesos/instrumento.ts';
 import type { Accion } from '#dominio/instrumentos/ins-arbol-de-procesos/instrumento.ts';
 import {
@@ -21,8 +20,10 @@ import {
   escribirCarpeta,
   leerCarpeta,
 } from '#dominio/instrumentos/ins-arbol-de-procesos/carpeta-escrita.ts';
+import { sinMarcas } from '#ui/laboratorio/atributos.ts';
 import { registrarVista } from '#ui/laboratorio/vista.ts';
 import type { PropsDeVista } from '#ui/laboratorio/vista.ts';
+import type { Medidas } from '../formas/comun.ts';
 import {
   altoDeHoja,
   alturasDe,
@@ -45,9 +46,6 @@ import type { Hilo, Papel } from './geometria.ts';
 import { viajes } from './viajes.ts';
 
 type Props = PropsDeVista<typeof mesaDelArbol>;
-interface Medidas extends CSSProperties {
-  readonly [variable: `--${string}`]: number | string;
-}
 
 const papeles = new WeakMap<Configuracion, Papel>();
 function elPapel(configuracion: Configuracion): Papel {
@@ -439,7 +437,7 @@ export default registrarVista(mesaDelArbol, {
         if (orden.length > ORDEN_COMO_MUCHO)
           return { error: `Caben ${String(ORDEN_COMO_MUCHO)} letras como mucho.` };
         const leida = leerOrden(orden);
-        return leida.valida ? { ...configuracion, orden } : { error: leida.motivo };
+        return leida.valida ? { ...configuracion, orden } : { error: sinMarcas(leida.motivo) };
       },
     },
     {
@@ -451,7 +449,7 @@ export default registrarVista(mesaDelArbol, {
       leer: ({ archivos }) => escribirCarpeta(archivos),
       poner: (configuracion, escrita) => {
         const archivos = leerCarpeta(escrita);
-        return 'error' in archivos ? archivos : { ...configuracion, archivos };
+        return 'error' in archivos ? { error: sinMarcas(archivos.error) } : { ...configuracion, archivos };
       },
     },
     {

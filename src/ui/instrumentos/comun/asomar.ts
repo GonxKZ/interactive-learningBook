@@ -91,3 +91,38 @@ export function useCentrar<Elemento extends HTMLElement>(
   }, [cual, clave]);
   return tira;
 }
+
+/**
+ * Para un dibujo con trozos que se deslizan y que, si no cabe, se desliza también entero. Busca en cada uno lo que hay
+ * que ver y lo desliza lo justo. `clave` cambia cuando cambia lo que se mira.
+ */
+export function useSeguir<Elemento extends HTMLElement>(
+  cual: string,
+  clave: string | number | null,
+): RefObject<Elemento | null> {
+  const dibujo = useRef<Elemento>(null);
+  useEfectoDeDibujo(() => {
+    const entero = dibujo.current;
+    if (entero === null || clave === null) return;
+    const trozos = [entero, ...entero.querySelectorAll<HTMLElement>('.banco__desliza')];
+    // De dentro afuera: el sitio de una cosa en el dibujo depende de lo que se haya deslizado su trozo.
+    for (const caja of trozos.reverse()) {
+      const suyo = caja.querySelector<HTMLElement>(cual);
+      if (suyo === null) continue;
+      let { x, y } = sitioEn(caja, suyo);
+      for (let padre = suyo.parentElement; padre !== null && padre !== caja; padre = padre.parentElement) {
+        x -= padre.scrollLeft;
+        y -= padre.scrollTop;
+      }
+      caja.scrollTop = desplazamiento(caja.scrollTop, caja.clientHeight, {
+        desde: y,
+        hasta: y + suyo.offsetHeight,
+      });
+      caja.scrollLeft = desplazamiento(caja.scrollLeft, caja.clientWidth, {
+        desde: x,
+        hasta: x + suyo.offsetWidth,
+      });
+    }
+  }, [cual, clave]);
+  return dibujo;
+}

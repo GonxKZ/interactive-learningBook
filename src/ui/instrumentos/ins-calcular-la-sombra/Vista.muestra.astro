@@ -1,0 +1,10 @@
+---
+/** Las cinco escenas de la memoria sombra, cada una como sale en el capítulo. */
+import { mesaDeLaSombra } from '#dominio/instrumentos/ins-calcular-la-sombra/instrumento.ts';
+import Mesa from '../../laboratorio/Mesa.astro';
+---
+
+<section aria-labelledby="muestra-sombra">
+  <h2 id="muestra-sombra">Calcular la sombra de un acceso</h2>
+  {mesaDeLaSombra.escenarios.map(({ id }) => <Mesa mesa={mesaDeLaSombra.ficha.id} escena={id} />)}
+</section>

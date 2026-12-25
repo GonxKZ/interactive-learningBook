@@ -1,0 +1,364 @@
+/*
+ * Cada fila son ocho bytes, y a su derecha va el byte de sombra que los resume. Las dos columnas llevan las mismas
+ * filas del mismo alto, así que cada byte de sombra queda siempre enfrente de los suyos.
+ */
+@layer componentes {
+  .zona-roja {
+    --chica: 0.6875rem;
+    --entre: 0.5rem;
+    --puntos: 0.625rem;
+    --lo-demas: 11.5rem;
+    --fila: clamp(
+      24px,
+      (var(--alto-de-dibujo) - var(--lo-demas) - var(--saltos) * var(--puntos)) / var(--filas),
+      2.25rem
+    );
+    --ancho-sombra: clamp(2.25rem, 12cqi + 0.75rem, 4.5rem);
+
+    display: grid;
+    gap: var(--entre);
+    font-family: var(--letra-interfaz);
+    font-size: 0.75rem;
+    line-height: 1.2;
+    print-color-adjust: exact;
+  }
+
+  .zona-roja,
+  .zona-roja * {
+    box-sizing: border-box;
+  }
+
+  .zona-roja :is(p, i) {
+    margin: 0;
+    font-style: normal;
+  }
+
+  .zona-roja b {
+    font-weight: var(--peso-fuerte);
+  }
+
+  /* — El acceso ————————————————————————————————————————————————————————————————— */
+
+  .zona-roja__acceso {
+    display: flex;
+    gap: 0.375rem;
+    align-items: center;
+    justify-self: start;
+    min-block-size: 24px;
+    padding-inline: 0.5rem;
+    border-radius: 2px;
+    background: var(--acento);
+    color: var(--sobre-acento);
+    white-space: nowrap;
+  }
+
+  .zona-roja__acceso > b {
+    font-family: var(--letra-codigo);
+  }
+
+  /* — La memoria ———————————————————————————————————————————————————————————————— */
+
+  .zona-roja__mapa {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) var(--ancho-sombra);
+    column-gap: clamp(1rem, 8cqi, 3rem);
+  }
+
+  .zona-roja__mapa > div > p {
+    color: var(--tinta-secundaria);
+    font-size: var(--chica);
+    line-height: 1.125rem;
+  }
+
+  .zona-roja__memoria > p {
+    padding-inline-start: 2.25rem;
+  }
+
+  .zona-roja__fila {
+    display: grid;
+    grid-template-columns: 2.25rem minmax(0, 1fr);
+    align-items: center;
+    block-size: var(--fila);
+  }
+
+  .zona-roja__fila > i {
+    color: var(--tinta-secundaria);
+    font-family: var(--letra-codigo);
+    font-size: var(--chica);
+  }
+
+  .zona-roja__bytes {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    block-size: calc(100% - 3px);
+    min-inline-size: 0;
+  }
+
+  .zona-roja__bytes > span {
+    border: 0.75px solid var(--linea-firme);
+    border-inline-start-width: 0;
+    background: repeating-linear-gradient(135deg, var(--linea-firme) 0 0.75px, transparent 0.75px 4px);
+  }
+
+  .zona-roja__bytes > span:first-child {
+    border-inline-start-width: 0.75px;
+  }
+
+  .zona-roja__bytes > [data-de='a'] {
+    border-color: var(--acento);
+    background: var(--acento-suave);
+  }
+
+  .zona-roja__bytes > [data-de='a-liberado'] {
+    border-color: var(--acento);
+    background: repeating-linear-gradient(
+      45deg,
+      color-mix(in oklab, var(--acento) 55%, transparent) 0 0.75px,
+      transparent 0.75px 5px
+    );
+  }
+
+  .zona-roja__bytes > [data-de='otro'] {
+    border-color: var(--tinta-secundaria);
+    background: var(--papel);
+  }
+
+  /* Lo que toca el acceso, esté bien o esté mal. */
+  .zona-roja__bytes > [data-tocada] {
+    box-shadow: inset 0 -5px 0 var(--acento);
+  }
+
+  .zona-roja__bytes > b {
+    position: absolute;
+    z-index: 1;
+    inset-block-start: 50%;
+    inset-inline-start: 0.25rem;
+    padding: 0 0.1875rem;
+    border-radius: 1px;
+    background: var(--papel-elevado);
+    font-size: var(--chica);
+    font-weight: var(--peso-normal);
+    line-height: 1.15;
+    translate: 0 -50%;
+    white-space: nowrap;
+  }
+
+  .zona-roja__fila[data-plegada] .zona-roja__bytes {
+    border-block: 0.75px solid var(--linea-firme);
+    background: repeating-linear-gradient(135deg, var(--linea) 0 0.75px, transparent 0.75px 4px);
+  }
+
+  .zona-roja__fila[data-plegada] .zona-roja__bytes[data-de='a'] {
+    border-color: var(--acento);
+    background: var(--acento-tenue);
+  }
+
+  .zona-roja__fila[data-plegada] .zona-roja__bytes[data-de='otro'] {
+    background: var(--papel);
+  }
+
+  .zona-roja__sigue {
+    display: block;
+    block-size: var(--puntos);
+    margin-inline-start: 2.25rem;
+    background: radial-gradient(circle, var(--tinta-secundaria) 1px, transparent 1.5px) center / 6px 100%;
+  }
+
+  /* — La sombra ————————————————————————————————————————————————————————————————— */
+
+  .zona-roja__sombra > .zona-roja__sigue {
+    margin-inline-start: 0;
+  }
+
+  .zona-roja__byte {
+    position: relative;
+    display: grid;
+    place-items: center;
+    block-size: var(--fila);
+    font-family: var(--letra-codigo);
+    font-size: 0.8125rem;
+  }
+
+  .zona-roja__byte::before {
+    content: '';
+    position: absolute;
+    inset: 1.5px 0;
+    border: 1px solid var(--linea-firme);
+    background: var(--papel);
+  }
+
+  .zona-roja__byte > b {
+    position: relative;
+  }
+
+  .zona-roja__byte[data-plegada] {
+    color: var(--tinta-secundaria);
+    font-size: var(--chica);
+  }
+
+  .zona-roja__byte[data-plegada]::before {
+    border-style: dashed;
+    background: none;
+  }
+
+  .zona-roja__byte[data-prohibe]::before {
+    background: var(--papel-hundido);
+  }
+
+  .zona-roja__byte[data-encontrada]::before {
+    border: 2px solid var(--acento);
+  }
+
+  .zona-roja__byte[data-leida]::before {
+    background: var(--acento);
+  }
+
+  .zona-roja__byte[data-leida] > b {
+    color: var(--sobre-acento);
+  }
+
+  /* De ocho a uno. */
+  .zona-roja__byte > svg {
+    position: absolute;
+    inset-block: 3px;
+    inset-inline-end: 100%;
+    inline-size: clamp(1rem, 8cqi, 3rem);
+    block-size: calc(100% - 6px);
+    fill: var(--linea);
+    opacity: 0.6;
+  }
+
+  .zona-roja__byte > svg [data-encendida],
+  .zona-roja__byte[data-encontrada] > svg {
+    fill: var(--acento);
+  }
+
+  /* — La cuenta y el veredicto —————————————————————————————————————————————————— */
+
+  .zona-roja__cuenta {
+    display: grid;
+    border-block: 1px solid var(--linea-firme);
+  }
+
+  .zona-roja__cuenta > span {
+    display: flex;
+    gap: var(--e2);
+    align-items: center;
+    justify-content: space-between;
+    min-block-size: 24px;
+  }
+
+  .zona-roja__cuenta > span > span {
+    color: var(--tinta-secundaria);
+  }
+
+  .zona-roja__cuenta b,
+  .zona-roja__cuenta > :last-child > span {
+    font-family: var(--letra-codigo);
+  }
+
+  .zona-roja__cuenta > span + span {
+    border-block-start: 1px solid var(--linea);
+  }
+
+  /* A media página, el motivo va en un renglón y lo que se decide, en el siguiente. */
+  .zona-roja__veredicto {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.5rem;
+    align-items: center;
+    align-content: center;
+    min-block-size: calc(1.5rem + 4px);
+    white-space: nowrap;
+  }
+
+  .zona-roja__veredicto > b {
+    padding: 0.125rem 0.5rem;
+    border: 1.5px dashed var(--linea-firme);
+    border-radius: 2px;
+    font-size: 0.875rem;
+  }
+
+  .zona-roja__veredicto[data-dice='avisa'] > b {
+    border: 1.5px solid var(--acento);
+    background: var(--acento);
+    color: var(--sobre-acento);
+  }
+
+  .zona-roja__veredicto[data-dice='deja'] > b {
+    border: 1.5px solid var(--tinta);
+  }
+
+  .zona-roja__veredicto[data-falla] > i {
+    font-weight: var(--peso-fuerte);
+    text-decoration: underline wavy var(--acento) 1.5px;
+    text-underline-offset: 3px;
+  }
+
+  /* — Según el sitio ———————————————————————————————————————————————————————————— */
+
+  @container vista (min-width: 12.01rem) {
+    .zona-roja__hoja.banco__desliza {
+      margin: 0;
+      padding: 0;
+      overflow: visible;
+      background: none;
+    }
+  }
+
+  /* A lo estrecho, «sombra» va en el renglón del acceso, y «memoria» se sobreentiende. */
+  @container vista (max-width: 18rem) {
+    .zona-roja {
+      --entre: 0.25rem;
+      --puntos: 0.375rem;
+      --lo-demas: 8.75rem;
+    }
+
+    .zona-roja__acceso {
+      position: relative;
+      z-index: 1;
+    }
+
+    .zona-roja__mapa {
+      align-items: end;
+      margin-block-start: calc(-1.125rem - var(--entre));
+    }
+
+    .zona-roja__memoria > p {
+      display: none;
+    }
+
+    .zona-roja__veredicto {
+      column-gap: 0.375rem;
+    }
+
+    .zona-roja__veredicto > b {
+      padding-inline: 0.375rem;
+    }
+  }
+
+  /* A media página el motivo no cabe con el veredicto, y se le guarda su renglón desde el principio. */
+  @container vista (min-width: 12.01rem) and (max-width: 15rem) {
+    .zona-roja {
+      --entre: 0.5rem;
+      --lo-demas: 11rem;
+    }
+
+    .zona-roja__veredicto {
+      align-content: end;
+      min-block-size: calc(2.75rem + 4px);
+    }
+
+    .zona-roja__veredicto > span {
+      flex-basis: 100%;
+    }
+  }
+
+  /* Con la letra al doble, el dibujo conserva sus proporciones y se desliza hacia los lados. */
+  @container vista (max-width: 12rem) {
+    .zona-roja {
+      inline-size: 17rem;
+    }
+  }
+}

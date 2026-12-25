@@ -38,13 +38,13 @@ export function granosDe({ bytes, bloques }: Montaje): readonly number[] {
 }
 
 /** Granos seguidos que son del mismo bloque o de la misma zona roja. */
-interface Tramo {
+export interface Tramo {
   readonly id: string;
   readonly bloque: number | null;
   readonly granos: readonly number[];
 }
 
-function tramosDe(montaje: Montaje): readonly Tramo[] {
+export function tramosDe(montaje: Montaje): readonly Tramo[] {
   const tramos: Tramo[] = [];
   let zonas = 0;
   for (const grano of granosDe(montaje)) {
@@ -61,7 +61,7 @@ function tramosDe(montaje: Montaje): readonly Tramo[] {
 }
 
 const orden = (montaje: Montaje, grano: number): number => grano + zonaDelante(montaje.bytes) / GRANO;
-const idDeGrano = (montaje: Montaje, grano: number): string => `grano-${String(orden(montaje, grano))}`;
+export const idDeGrano = (montaje: Montaje, grano: number): string => `grano-${String(orden(montaje, grano))}`;
 export const idDeSombra = (montaje: Montaje, grano: number): string =>
   `sombra/${String(orden(montaje, grano))}`;
 

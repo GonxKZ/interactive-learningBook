@@ -32,15 +32,7 @@ import { Ficha } from './Ficha.tsx';
 import { Apilado, Invariantes, Recado, Relatos } from './Leyenda.tsx';
 import { esDelLector, Lienzos, useEfectoDeDibujo } from './Lienzos.tsx';
 import type { Arrastre } from './Lienzos.tsx';
-import {
-  lasOpcionesMasLargas,
-  losQueMasOcupan,
-  momentoMasLargo,
-  opcionesConOtroAjuste,
-  opcionesDeDespues,
-  posiblesEn,
-  relatosDe,
-} from './relato.ts';
+import { ajustesEn, losQueMasOcupan, momentoMasLargo, posiblesEn, relatosDe } from './relato.ts';
 import { vecinaEnOrden, vecinaHacia } from './rumbo.ts';
 import type { Rumbo } from './rumbo.ts';
 import { sitioDeLaNota } from './sitio-de-la-nota.ts';
@@ -80,6 +72,8 @@ interface PropsDeEscena<Configuracion, Estado, Accion, Suceso> {
   readonly dibujo: Dibujo<Configuracion, Estado, Accion, Suceso>;
   readonly escena: string;
   readonly respuesta: RespuestaDeEscena | null;
+  /** Las de cada historia a las que hay que guardar sitio. */
+  readonly opciones: readonly (readonly string[])[];
 }
 
 const dibujoEn = (lamina: HTMLElement | null, { pista }: Eleccion): HTMLElement | null =>
@@ -176,6 +170,7 @@ function Escena<Configuracion, Estado, Accion, Suceso>({
   dibujo,
   escena: idDeEscena,
   respuesta,
+  opciones,
 }: PropsDeEscena<Configuracion, Estado, Accion, Suceso>) {
   const { ficha } = mesa;
   const titulo = useId();
@@ -360,21 +355,14 @@ function Escena<Configuracion, Estado, Accion, Suceso>({
     dado === null || anterior === null
       ? SIN_EMPEZAR
       : sucesos.map((suceso) => motor.narrar(suceso).texto).join(' ');
-  const conAjustes = dibujo.ajustes !== undefined && (dibujo.ajustables ?? ['libre']).includes(escena.id);
+  const ajustes = ajustesEn(dibujo, escena.id);
   // Todo lo que se cuenta en la historia del libro: la leyenda guarda sitio para lo más largo. En la del lector no
   // cambia, porque la lámina no puede crecer mientras se la toca.
   const [guardado] = useState(() => ({
-    relatos: pistas.map((pista) => {
-      const suyos = relatosDe(motor, dibujo, pista);
-      return {
-        todos: losQueMasOcupan(suyos),
-        opciones: lasOpcionesMasLargas([
-          ...suyos.flatMap(({ posibles }) => posibles),
-          ...opcionesDeDespues(motor, dibujo, pista, suyos),
-          ...(conAjustes ? opcionesConOtroAjuste(motor, dibujo, pista.configuracion) : []),
-        ]),
-      };
-    }),
+    relatos: pistas.map((pista, cual) => ({
+      todos: losQueMasOcupan(relatosDe(motor, dibujo, pista)),
+      opciones: opciones[cual] ?? [],
+    })),
     paso: elRotuloMasLargo(duracion(reproduccion), momentoMasLargo(motor, pistas)),
   }));
   const relatos = vistas.map((instante, cual) => {
@@ -432,7 +420,9 @@ function Escena<Configuracion, Estado, Accion, Suceso>({
       aria-labelledby={titulo}
       data-dos={comparada ? '' : undefined}
       // Un título y una frase: el dibujo les deja sitio en su página.
-      data-breve={prediccion === undefined && !conAjustes && dibujo.altoFijo !== true ? '' : undefined}
+      data-breve={
+        prediccion === undefined && ajustes.length === 0 && dibujo.altoFijo !== true ? '' : undefined
+      }
       ref={lamina}
       onKeyDown={alTeclear}
       onPointerDown={(evento) => {
@@ -468,11 +458,11 @@ function Escena<Configuracion, Estado, Accion, Suceso>({
             }}
           />
         )}
-        {conAjustes && primera !== undefined && (
+        {ajustes.length > 0 && primera !== undefined && (
           <Ajustes
             // La pregunta es de la escena tal como está: hasta que se conteste no se toca nada.
             apagados={cerrada}
-            ajustes={dibujo.ajustes}
+            ajustes={ajustes}
             configuracion={primera.configuracion}
             alCambiar={(cambiar, moviendo) => {
               ordenar({
@@ -645,11 +635,13 @@ export interface PropsDeBanco {
   readonly escena: string;
   /** La respuesta de la pregunta de cada escena que la tiene, calculada al construir. */
   readonly respuestas: Readonly<Record<string, RespuestaDeEscena>>;
+  /** Las opciones a las que cada historia de cada escena guarda sitio, buscadas al construir. */
+  readonly opciones: Readonly<Record<string, readonly (readonly string[])[]>>;
   /** Escenas entre las que se puede cambiar. En un capítulo, solo la que se cita. */
   readonly escenas?: readonly string[];
 }
 
-export function Banco({ registrada, escena: inicial, respuestas, escenas = [] }: PropsDeBanco) {
+export function Banco({ registrada, escena: inicial, respuestas, opciones, escenas = [] }: PropsDeBanco) {
   const [escena, cambiar] = useState(inicial);
   return registrada.usar((mesa, dibujo) => (
     <>
@@ -685,6 +677,7 @@ export function Banco({ registrada, escena: inicial, respuestas, escenas = [] }:
         dibujo={dibujo}
         escena={escena}
         respuesta={respuestas[escena] ?? null}
+        opciones={opciones[escena] ?? []}
       />
     </>
   ));

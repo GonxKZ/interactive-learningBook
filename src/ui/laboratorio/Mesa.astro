@@ -14,7 +14,7 @@ import { Banco } from './Banco.tsx';
 import { hojaDe } from './estilos.ts';
 import { Fotogramas } from './Fotogramas.tsx';
 import { situar } from './pagina.ts';
-import { jsonIncrustado, respuestasDe } from './preparar.ts';
+import { jsonIncrustado, opcionesDe, respuestasDe } from './preparar.ts';
 import { cargarVista } from './vistas.ts';
 
 interface Props {
@@ -36,14 +36,17 @@ async function preparar(suya: NonNullable<typeof registrada>) {
   const { prefijo, hojaComun, hojaSuya } = situar(Astro.locals, id);
   const propia = hojaSuya ? await hojaDe(id) : null;
   const respuestas = respuestasDe(suya, escenas);
+  const opciones = opcionesDe(suya, escenas);
   return {
     id,
     prefijo,
     respuestas,
+    opciones,
     hojas: [...(hojaComun ? [papel, estilos] : []), ...(propia === null ? [] : [propia])],
-    pintado: renderToString(createElement(Banco, { registrada: suya, escena, escenas, respuestas }), {
-      identifierPrefix: prefijo,
-    }),
+    pintado: renderToString(
+      createElement(Banco, { registrada: suya, escena, escenas, respuestas, opciones }),
+      { identifierPrefix: prefijo },
+    ),
     fotogramas: renderToStaticMarkup(
       createElement(Fotogramas, { registrada: suya, escena, respuesta: respuestas[escena] ?? null }),
     ),
@@ -69,7 +72,7 @@ const lista = registrada === null ? null : await preparar(registrada);
           is:inline
           type="application/json"
           data-datos
-          set:html={jsonIncrustado({ escenas, respuestas: lista.respuestas })}
+          set:html={jsonIncrustado({ escenas, respuestas: lista.respuestas, opciones: lista.opciones })}
         />
       </estratos-banco>
       {/*

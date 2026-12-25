@@ -3,7 +3,7 @@ import { mesaDeCuenta } from '#aplicacion/laboratorio/_pruebas/cuenta.ts';
 import type { MesaDeCuenta } from '#aplicacion/laboratorio/_pruebas/cuenta.ts';
 import { leerDatos } from './cliente.ts';
 import { situar } from './pagina.ts';
-import { jsonIncrustado, respuestasDe } from './preparar.ts';
+import { jsonIncrustado, opcionesDe, respuestasDe } from './preparar.ts';
 import { registrarVista } from './vista.ts';
 
 const vistaDe = (mesa: MesaDeCuenta) => registrarVista(mesa, { Vista: () => null });
@@ -29,8 +29,21 @@ describe('lo que se decide al construir', () => {
     );
   });
 
+  it('busca las opciones de cada historia de las escenas citadas', () => {
+    const vista = vistaDe(mesaDeCuenta);
+    const escenas = mesaDeCuenta.escenarios.map(({ id }) => id);
+    const opciones = opcionesDe(vista, escenas);
+    expect(Object.keys(opciones)).toEqual(escenas);
+    expect(opciones['mas-hilos']).toHaveLength(2);
+    expect(Object.keys(opcionesDe(vista, ['mas-hilos']))).toEqual(['mas-hilos']);
+  });
+
   it('llega al navegador como se escribió, aunque un texto lleve una etiqueta', () => {
-    const datos = { escenas: ['una'], respuestas: { una: { opcion: 0, explicacion: 'Cierra </script>.' } } };
+    const datos = {
+      escenas: ['una'],
+      respuestas: { una: { opcion: 0, explicacion: 'Cierra </script>.' } },
+      opciones: { una: [['Escribe un <b>'], []] },
+    };
     const escrito = jsonIncrustado(datos);
     expect(escrito).not.toContain('</script>');
     expect(leerDatos(escrito)).toEqual(datos);
@@ -39,10 +52,12 @@ describe('lo que se decide al construir', () => {
   it('no acepta otra cosa', () => {
     expect(() => leerDatos('[]')).toThrow('no tienen la forma esperada');
     expect(() => leerDatos('null')).toThrow('no tienen la forma esperada');
-    expect(leerDatos('{"escenas":["a",3],"respuestas":{"a":{"opcion":"0"},"b":null}}')).toEqual({
-      escenas: ['a'],
-      respuestas: {},
-    });
+    expect(() => leerDatos('{"escenas":[],"respuestas":{}}')).toThrow('no tienen la forma esperada');
+    expect(
+      leerDatos(
+        '{"escenas":["a",3],"respuestas":{"a":{"opcion":"0"},"b":null},"opciones":{"a":[["x",1],2],"b":0}}',
+      ),
+    ).toEqual({ escenas: ['a'], respuestas: {}, opciones: { a: [['x'], []], b: [] } });
   });
 });
 

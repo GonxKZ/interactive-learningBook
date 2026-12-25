@@ -117,7 +117,7 @@ export function opcionesDeDespues<Configuracion, Estado, Accion, Suceso>(
 ): readonly string[] {
   const probadas = new Set<string>();
   return relatos.flatMap(({ posibles }, paso) => {
-    if (posibles.every((una) => probadas.has(una))) return [];
+    if (probadas.size >= MEDIDOS || posibles.every((una) => probadas.has(una))) return [];
     const estado = estadoEn(pista, paso);
     return posiblesEn(motor, dibujo, estado).flatMap((accion) => {
       const elegida = motor.describir(accion, estado);
@@ -127,6 +127,30 @@ export function opcionesDeDespues<Configuracion, Estado, Accion, Suceso>(
       return posiblesEn(motor, dibujo, otro).map((una) => motor.describir(una, otro));
     });
   });
+}
+
+/** Los ajustes que el lector puede cambiar en esa escena. */
+export const ajustesEn = <Configuracion, Estado, Accion, Suceso>(
+  {
+    ajustes = [],
+    ajustables = ['libre'],
+  }: Pick<Dibujo<Configuracion, Estado, Accion, Suceso>, 'ajustes' | 'ajustables'>,
+  escena: string,
+): readonly Ajuste<Configuracion>[] => (ajustables.includes(escena) ? ajustes : []);
+
+/** A las que la leyenda guarda sitio: las que ofrece el libro y las que salen al decidir otra cosa o al ajustar. */
+export function opcionesPorGuardar<Configuracion, Estado, Accion, Suceso>(
+  motor: Motor<Configuracion, Estado, Accion, Suceso>,
+  dibujo: Pick<Dibujo<Configuracion, Estado, Accion, Suceso>, 'acciones' | 'ajustes' | 'ajustables'>,
+  escena: string,
+  pista: Pista<Configuracion, Estado, Accion, Suceso>,
+): readonly string[] {
+  const relatos = relatosDe(motor, dibujo, pista);
+  return lasOpcionesMasLargas([
+    ...relatos.flatMap(({ posibles }) => posibles),
+    ...opcionesDeDespues(motor, dibujo, pista, relatos),
+    ...opcionesConOtroAjuste(motor, { ...dibujo, ajustes: ajustesEn(dibujo, escena) }, pista.configuracion),
+  ]);
 }
 
 /** El momento que más letras lleva de todos los de la historia, si el motor tiene reloj: «ciclo 1.200». */

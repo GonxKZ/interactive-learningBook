@@ -2,11 +2,13 @@ import { describe, expect, it } from 'vitest';
 import { crearReproductor } from '#aplicacion/laboratorio/reproductor.ts';
 import { mesaDeMuestra } from './_muestra/ins-muestra/mesa.ts';
 import {
+  ajustesEn,
   lasOpcionesMasLargas,
   losQueMasOcupan,
   momentoMasLargo,
   opcionesConOtroAjuste,
   opcionesDeDespues,
+  opcionesPorGuardar,
   relatosDe,
 } from './relato.ts';
 import type { Relato } from './relato.ts';
@@ -147,6 +149,61 @@ describe('lo que se puede elegir después de elegir', () => {
     };
     opcionesDeDespues(motor, dibujo, pista, relatos);
     expect(veces).toBe(new Set(delLibro).size);
+  });
+
+  it('deja de preguntar cuando ya ha probado veinticuatro', () => {
+    const muchas = Array.from({ length: 30 }, (_, cual) => cual);
+    const preguntados: number[] = [];
+    const motor: typeof mesaDeMuestra.motor = {
+      ...mesaDeMuestra.motor,
+      reducir: (estado, accion) => {
+        preguntados.push(accion);
+        return { estado, sucesos: [] };
+      },
+      describir: (accion) => `la ${accion}`,
+    };
+    const conMuchas = { acciones: () => muchas };
+    opcionesDeDespues(motor, conMuchas, pista, relatosDe(motor, conMuchas, pista));
+    expect(preguntados).toHaveLength(24);
+  });
+});
+
+describe('las opciones a las que se guarda sitio', () => {
+  const [pista] = reproductor.abrir('con-y-sin').pistas;
+  if (pista === undefined) throw new Error('Falta la historia');
+  const ajuste: Ajuste<(typeof pista)['configuracion']> = {
+    clase: 'activar',
+    id: 'cerrojo',
+    rotulo: 'Con cerrojo',
+    leer: ({ conCerrojo }) => conCerrojo,
+    poner: (configuracion, conCerrojo) => ({ ...configuracion, conCerrojo }),
+  };
+
+  it('son las del libro y las de después, y las de los ajustes solo en la escena que los tiene', () => {
+    const guardadas = (
+      dibujo: Parameters<
+        typeof opcionesPorGuardar<
+          (typeof pista)['configuracion'],
+          (typeof pista)['partida'],
+          number,
+          (typeof pista)['pasos'][number]['sucesos'][number]
+        >
+      >[1],
+    ) => opcionesPorGuardar(mesaDeMuestra.motor, dibujo, 'con-y-sin', pista);
+    const COGEN = ['El hilo 1 coge el cerrojo', 'El hilo 2 coge el cerrojo'];
+    expect(guardadas({ ajustes: [ajuste] })).toEqual(COGEN);
+    expect(guardadas({ ajustes: [ajuste], ajustables: ['con-y-sin'] })).toEqual([
+      ...COGEN,
+      'El hilo 1 lee la cuenta',
+      'El hilo 2 lee la cuenta',
+    ]);
+  });
+
+  it('si no se dice otra cosa, se ajusta la escena libre', () => {
+    expect(ajustesEn({ ajustes: [ajuste] }, 'libre')).toEqual([ajuste]);
+    expect(ajustesEn({ ajustes: [ajuste] }, 'con-y-sin')).toEqual([]);
+    expect(ajustesEn({ ajustes: [ajuste], ajustables: ['con-y-sin'] }, 'con-y-sin')).toEqual([ajuste]);
+    expect(ajustesEn({}, 'libre')).toEqual([]);
   });
 });
 

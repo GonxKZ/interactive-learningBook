@@ -1,23 +1,18 @@
 ---
-/** A la vuelta de la hoja: la película parada en sus seis sitios, grabada. Los dibujos los hace el motor, en tinta. */
+/** A la vuelta de la hoja: la película parada en sus seis sitios. Son imágenes suyas; al imprimir salen en tinta. */
 import type { ImageMetadata } from 'astro';
 import { PARADAS } from './paradas.ts';
 import { HORAS } from './pelicula.ts';
 
-const GRABADOS = import.meta.glob<ImageMetadata>('./grabados/*.avif', { eager: true, import: 'default' });
-const imagenDe = (cual: string): ImageMetadata => {
-  const imagen = GRABADOS[`./grabados/${cual}.avif`];
-  if (imagen === undefined) throw new Error(`Falta el grabado «${cual}»`);
+const IMAGENES = import.meta.glob<ImageMetadata>('./paradas/*.avif', { eager: true, import: 'default' });
+const imagenDe = (id: string, cual: 'ancha' | 'cuadrada' | 'tinta'): ImageMetadata => {
+  const imagen = IMAGENES[`./paradas/${id}-${cual}.avif`];
+  if (imagen === undefined) throw new Error(`Falta la imagen «${id}-${cual}»`);
   return imagen;
 };
-const grabado = (cual: string): string => `url('${imagenDe(cual).src}')`;
-/** El chico tiene menos rayas y más separadas, y va en dos tamaños: el justo y el de las pantallas finas. */
-const chico = (cual: string): string =>
-  `image-set(${grabado(`${cual}-chico`)} 1x,${grabado(`${cual}-chico-3x`)} 3x)`;
-const dibujos = (id: string): string =>
-  (['claro', 'oscuro'] as const)
-    .map((tema) => `--grande-${tema}:${grabado(`${id}-${tema}`)};--chico-${tema}:${chico(`${id}-${tema}`)}`)
-    .join(';');
+/** La que se ve depende de la forma del hueco: en una página estrecha la cámara se aparta para que quepa lo mismo. */
+const encuadres = (id: string): string =>
+  (['ancha', 'cuadrada'] as const).map((cual) => `--${cual}:url('${imagenDe(id, cual).src}')`).join(';');
 
 const POR_PAGINA = 3;
 const decimales = new Intl.NumberFormat('es', { maximumFractionDigits: 2 });
@@ -33,21 +28,21 @@ const tiempos = [
 ---
 
 <h2 id="descenso" data-descenso>
-  El descenso, en seis grabados
+  El descenso, en seis láminas
 </h2>
-{PARADAS.map(({ id, titulo, texto, ademas }, i) => (
+{PARADAS.map(({ id, titulo, seVe, texto, ademas }, i) => (
   <figure
     class="parada"
     data-lado={i < POR_PAGINA ? 'izquierda' : 'derecha'}
     data-acaba={i % POR_PAGINA === POR_PAGINA - 1 ? '' : undefined}
   >
-    <div class="parada__grabado" data-parada={id} role="img" aria-label={titulo} style={dibujos(id)} />
+    <div class="parada__imagen" data-parada={id} role="img" aria-label={seVe} style={encuadres(id)} />
     {/* La del papel. Al imprimir, el navegador espera a las imágenes perezosas y no a los fondos. */}
     <img
       class="parada__papel"
-      src={imagenDe(`${id}-claro`).src}
-      width={imagenDe(`${id}-claro`).width}
-      height={imagenDe(`${id}-claro`).height}
+      src={imagenDe(id, 'tinta').src}
+      width={imagenDe(id, 'tinta').width}
+      height={imagenDe(id, 'tinta').height}
       alt=""
       loading="lazy"
     />

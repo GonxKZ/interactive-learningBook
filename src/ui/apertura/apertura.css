@@ -112,7 +112,7 @@
     --dibujo: linear-gradient(#000 0 0);
   }
 
-  html[data-js]:not([data-abierto][data-cargada]) .paginas .parada > .parada__grabado {
+  html[data-js]:not([data-abierto][data-cargada]) .paginas .parada > .parada__imagen::before {
     background-image: none;
   }
 
@@ -439,8 +439,8 @@
     }
   }
 
-  /* — A la vuelta: los seis grabados —————————————————————————————————————— */
-  /* Uno por página, con el dibujo hasta los dos bordes y el texto debajo. El título va por su atributo y no por su
+  /* — A la vuelta: las seis láminas ———————————————————————————————————————— */
+  /* Una por página, con el dibujo hasta los dos bordes y el texto debajo. El título va por su atributo y no por su
      `id`, porque la hoja que gira es una copia y a las copias se les quita. */
   .paginas > [data-descenso] {
     margin: 0 0 calc(0.5 * var(--renglon));
@@ -465,14 +465,24 @@
     margin-block-start: 0;
   }
 
-  .parada__grabado {
-    --claro: var(--grande-claro);
-    --oscuro: var(--grande-oscuro);
-
+  .parada__imagen {
+    position: relative;
+    container: imagen / size;
     flex: 1 1 0;
     margin-inline: calc(-1 * var(--blanco));
-    background: var(--claro) 50% 50% / cover no-repeat;
-    print-color-adjust: exact;
+  }
+
+  .parada__imagen::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--cuadrada) 50% 50% / cover no-repeat;
+  }
+
+  @container imagen (min-aspect-ratio: 3/2) {
+    .parada__imagen::before {
+      background-image: var(--ancha);
+    }
   }
 
   .parada__papel {
@@ -501,7 +511,7 @@
     margin-block-start: 0.45em;
   }
 
-  /* Con altura de sobra se ven los seis a la vez, tres por página: el dibujo por fuera y el texto hacia el lomo. */
+  /* Con altura de sobra se ven las seis a la vez, tres por página: el dibujo por fuera y el texto hacia el lomo. */
   @media (min-width: 64rem) and (min-aspect-ratio: 6/5) and (min-height: 55rem) {
     .paginas > [data-descenso] {
       block-size: calc(1.5 * var(--renglon));
@@ -533,40 +543,18 @@
       break-after: column;
     }
 
-    .parada__grabado {
-      --claro: var(--chico-claro);
-      --oscuro: var(--chico-oscuro);
-
+    .parada__imagen {
       align-self: stretch;
       margin-inline: calc(-1 * var(--blanco)) 0;
     }
 
-    .parada[data-lado='derecha'] > .parada__grabado {
+    .parada[data-lado='derecha'] > .parada__imagen {
       order: 1;
       margin-inline: 0 calc(-1 * var(--blanco));
     }
 
     .parada > figcaption {
       font: min(0.78 * var(--cuerpo-prosa), 0.0208 * var(--caja-alto)) / 1.38 var(--letra-prosa);
-    }
-  }
-
-  /* A su tamaño exacto: al encogerlas, las rayas tan juntas harían aguas. */
-  @media (min-width: 64rem) and (min-aspect-ratio: 6/5) and (min-height: 55rem) and (max-height: 71rem) {
-    .parada__grabado {
-      background-size: 336px 252px;
-    }
-  }
-
-  @media screen and (prefers-color-scheme: dark) {
-    :root:not([data-tema='claro']) .parada__grabado {
-      background-image: var(--oscuro);
-    }
-  }
-
-  @media screen {
-    :root[data-tema='oscuro'] .parada__grabado {
-      background-image: var(--oscuro);
     }
   }
 
@@ -1014,7 +1002,7 @@
       break-after: auto;
     }
 
-    .parada > .parada__grabado {
+    .parada > .parada__imagen {
       display: none;
     }
 

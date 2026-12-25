@@ -684,10 +684,10 @@
       content: none;
     }
 
-    /* Cada historia va con su rótulo. Los 10 px son de los contornos. */
+    /* Cada historia va con su rótulo. Los 10 px son de los contornos, y otros 2, para los redondeos. */
     .banco__historias[data-dos] {
       --ancho-del-rotulo: 100cqi;
-      --alto-de-dibujo: calc(var(--caja-alto, 20rem) - 2.25rem - 10px - var(--otros-renglones));
+      --alto-de-dibujo: calc(var(--caja-alto, 20rem) - 2.25rem - 12px - var(--otros-renglones));
     }
 
     .banco__hoja .banco__historia {

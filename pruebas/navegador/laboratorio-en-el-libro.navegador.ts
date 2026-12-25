@@ -227,41 +227,38 @@ test('la marca de la rueda no asoma en la página de antes', async ({ page }) =>
   expect(asoma).toBeGreaterThanOrEqual(0);
 });
 
-/** Los renglones de la respuesta, según se vean o no, y en cuántas páginas caen. */
+/** Qué renglones de la respuesta se ven ahora, y en cuántas páginas cae la solapa. */
 const renglonesDe = (solapa: Locator) =>
   solapa.evaluate((suya) => {
-    const debajo = suya.querySelector('.solapa__debajo');
-    const texto = debajo?.querySelector(':scope > div:last-child');
+    const caras = suya.querySelector('.hueco__caras');
     const hoja = suya.querySelector('.solapa__hoja');
     const paginas = document.querySelector('.paginas');
-    if (!debajo || !texto || !hoja || !paginas) throw new Error('No es una solapa del libro');
-    const dentro = (renglon: DOMRect, caja: DOMRect): boolean =>
+    if (!caras || !hoja || !paginas) throw new Error('No es una solapa del libro');
+    const dentro = (renglon: DOMRect, caja: DOMRect | undefined): boolean =>
+      caja !== undefined &&
       renglon.left >= caja.left - 1 &&
       renglon.right <= caja.right + 1 &&
       renglon.top >= caja.top - 1 &&
       renglon.bottom <= caja.bottom + 1;
     const todo = document.createRange();
-    todo.selectNodeContents(texto);
+    todo.selectNodeContents(caras);
     const renglones = [...todo.getClientRects()].filter(({ width, height }) => width * height > 0);
     const pie = paginas.getBoundingClientRect().bottom - parseFloat(getComputedStyle(paginas).paddingBottom);
-    const papeles = [...debajo.getClientRects()];
+    const cara = caras.getBoundingClientRect();
     const [tapa] = hoja.getClientRects();
-    const aLaVista = renglones.filter(
-      (renglon) =>
-        papeles.some((papel) => dentro(renglon, papel)) && !(tapa !== undefined && dentro(renglon, tapa)),
-    );
     return {
-      todos: renglones.length,
-      aLaVista: aLaVista.length,
-      enSuPagina: aLaVista.filter(({ bottom }) => bottom <= pie + 1).length,
-      paginas: papeles.length,
+      todos: renglones.map((_, lugar) => lugar),
+      aLaVista: renglones.flatMap((renglon, lugar) =>
+        dentro(renglon, cara) && !dentro(renglon, tapa) && renglon.bottom <= pie + 1 ? [lugar] : [],
+      ),
+      paginas: suya.getClientRects().length,
     };
   });
 
-test('una respuesta de más de una página no asoma por debajo de la solapa, y al levantarla se lee entera', async ({
+test('una respuesta de más de una página sigue a la vuelta, y al levantar la solapa no se mueve la página', async ({
   page,
 }) => {
-  // Una ventana baja y la letra al doble: la explicación de la muestra ocupa así dos páginas.
+  // Una ventana baja y la letra al doble: la explicación de la muestra no cabe así en una página.
   await abrir(page, 390, 600, 200);
   const suya = lamina(page, CON_SOLAPA);
   await dibujo(page, CON_SOLAPA).first().focus();
@@ -270,24 +267,27 @@ test('una respuesta de más de una página no asoma por debajo de la solapa, y a
   const cuantasPaginas = () =>
     page.locator('.paginas').evaluate((libro) => Math.round(libro.scrollWidth / libro.clientWidth));
 
-  const cerrada = await renglonesDe(solapa);
-  expect(cerrada).toMatchObject({ aLaVista: 0, paginas: 1 });
+  expect(await renglonesDe(solapa)).toMatchObject({ aLaVista: [], paginas: 1 });
   expect(await page.evaluate(laminasQueNoCaben)).not.toContainEqual(expect.stringContaining('en blanco'));
   const antes = await cuantasPaginas();
 
   await suya.getByRole('button', { name: 'Prefiero mirar sin apostar' }).click();
   await suya.getByRole('button', { name: /levanta la solapa/u }).click();
   await expect(solapa).toHaveAttribute('data-levantada', '');
-  await expect
-    .poll(async () => {
-      const { todos, aLaVista, enSuPagina, paginas } = await renglonesDe(solapa);
-      return { sinVer: todos - aLaVista, fuera: aLaVista - enSuPagina, enVarias: paginas > 1 };
-    })
-    .toEqual({ sinVer: 0, fuera: 0, enVarias: true });
-  // El libro vuelve a contar sus páginas, que ahora son más.
-  const despues = await cuantasPaginas();
-  expect(despues).toBeGreaterThan(antes);
-  await expect(page.locator('[data-aviso]')).toHaveText(new RegExp(` de ${despues + 1}$`, 'u'));
+  const { todos } = await renglonesDe(solapa);
+  await expect.poll(async () => (await renglonesDe(solapa)).aLaVista.length).toBeGreaterThan(0);
+  // Se le da la vuelta hasta la última cara. Entre todas se lee entera.
+  const leidos = new Set((await renglonesDe(solapa)).aLaVista);
+  const sigue = solapa.getByRole('button', { name: 'Sigue a la vuelta' });
+  await expect(sigue).toBeVisible();
+  while ((await sigue.count()) > 0) {
+    const vistos = leidos.size;
+    await sigue.click();
+    for (const lugar of (await renglonesDe(solapa)).aLaVista) leidos.add(lugar);
+    expect(leidos.size).toBeGreaterThan(vistos);
+  }
+  expect([...leidos].toSorted((uno, otro) => uno - otro)).toEqual(todos);
+  expect(await cuantasPaginas()).toBe(antes);
   expect(await page.evaluate(laminasQueNoCaben)).not.toContainEqual(expect.stringContaining('en blanco'));
 });
 

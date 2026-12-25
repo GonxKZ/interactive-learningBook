@@ -1,8 +1,8 @@
 @import '../formas/formas.css';
 
 /*
- * El programa ocupa el sitio y lo demás son tres renglones. En una página ancha los trazos van a la derecha y juntos
- * hacen un tapiz. En una estrecha, cada uno va debajo de su línea.
+ * El programa ocupa el sitio y lo demás son tres renglones. La raya de cada línea va debajo de ella en una página
+ * estrecha, y a la derecha en una ancha. Encima de todas pone de qué prueba a qué prueba van.
  */
 @layer componentes {
   .reductor__programa,
@@ -23,8 +23,11 @@
 
   .reductor__programa {
     --fila: max(var(--dedo), 1.5rem);
-    /* Lo que queda de una línea que se ha ido. */
-    --hilo: 6px;
+    --numero: 1.375rem;
+    /* Lo que ocupa la raya, que es también lo que queda de una línea que se ha ido. */
+    --raya: 6px;
+    /* Los renglones de encima del listado. */
+    --cabeza: 2;
 
     display: flex;
     flex-direction: column;
@@ -32,8 +35,8 @@
 
   /* Si no cabe todo, lo que se encoge es el listado. Cuando el programa mengua no se mueve lo de debajo. */
   .formas > .reductor__programa {
-    flex: 0 1 calc((var(--lineas) + 1) * var(--fila));
-    min-block-size: calc(7 * var(--fila));
+    flex: 0 1 calc((var(--lineas) + var(--cabeza)) * var(--fila));
+    min-block-size: calc((6 + var(--cabeza)) * var(--fila));
   }
 
   .reductor__programa > .formas__cede {
@@ -52,12 +55,26 @@
     font-size: 0.75rem;
   }
 
+  /* El principio y el final de todas las rayas. */
+  .reductor__eje {
+    display: flex;
+    flex: 1 0 100%;
+    justify-content: space-between;
+    box-sizing: border-box;
+    padding-inline-start: calc(var(--numero) + 0.125rem);
+    color: var(--tinta-secundaria);
+  }
+
+  .reductor__eje > small {
+    font: var(--peso-normal) var(--letra-chica) / 1.5rem var(--letra-interfaz);
+  }
+
   /* — Cada línea ————————————————————————————————————————————————————————————————— */
 
   .reductor__linea,
   .reductor__quitada {
     display: grid;
-    grid-template: minmax(0, 1fr) 4px / 1.375rem minmax(0, 1fr) auto;
+    grid-template: minmax(0, 1fr) var(--raya) / var(--numero) minmax(0, 1fr) auto;
     column-gap: 0.125rem;
     align-items: center;
     font-size: var(--letra-chica);
@@ -69,7 +86,7 @@
   }
 
   .reductor__quitada {
-    min-block-size: var(--hilo);
+    min-block-size: calc(var(--raya) + 2px);
   }
 
   /* En la prueba en la que se va todavía ocupa lo suyo. */
@@ -131,22 +148,55 @@
     text-decoration-thickness: 2px;
   }
 
-  /* — Su trazo ————————————————————————————————————————————————————————————————— */
+  /* — Su raya —————————————————————————————————————————————————————————————————— */
 
-  .reductor__programa svg {
+  .reductor__raya {
+    position: relative;
     grid-area: 2 / 2 / auto / -1;
-    align-self: stretch;
+    block-size: var(--raya);
+  }
+
+  .reductor__raya > svg {
+    position: absolute;
     inline-size: 100%;
     block-size: 100%;
-    fill: var(--tinta-secundaria);
+    fill: none;
+    stroke: var(--linea-firme);
+    stroke-width: 1px;
   }
 
-  .reductor__programa path[data-vuelve] {
-    fill: var(--linea);
+  .reductor__raya path {
+    vector-effect: non-scaling-stroke;
   }
 
-  .reductor__linea[data-probada] > svg {
-    fill: var(--acento);
+  /* Las muescas. */
+  .reductor__raya path + path {
+    stroke: var(--tinta);
+    stroke-width: 2px;
+  }
+
+  .reductor__raya > s {
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-start: calc(var(--acaba) * 100%);
+    inline-size: calc(var(--raya) + 2px);
+    block-size: calc(var(--raya) + 2px);
+    background: var(--tinta);
+    clip-path: polygon(
+      20% 0,
+      50% 30%,
+      80% 0,
+      100% 20%,
+      70% 50%,
+      100% 80%,
+      80% 100%,
+      50% 70%,
+      20% 100%,
+      0 80%,
+      30% 50%,
+      0 20%
+    );
+    translate: -50% -50%;
   }
 
   /* — Qué se decide ————————————————————————————————————————————————————————————— */
@@ -221,9 +271,24 @@
   /* — A página entera ———————————————————————————————————————————————————————————— */
 
   @container vista (min-width: 25rem) {
+    .reductor__programa {
+      --raya: 8px;
+      --cabeza: 1;
+    }
+
+    .reductor__programa > p {
+      column-gap: var(--e3);
+    }
+
+    .reductor__eje {
+      flex: 0 0 42%;
+      margin-inline-start: auto;
+      padding-inline-start: var(--e2);
+    }
+
     .reductor__linea,
     .reductor__quitada {
-      grid-template: minmax(0, 1fr) / 1.375rem minmax(0, 1fr) auto 42%;
+      grid-template: minmax(0, 1fr) / var(--numero) minmax(0, 1fr) auto 42%;
       font-size: 0.75rem;
     }
 
@@ -231,9 +296,9 @@
       padding-inline-start: calc((2 * var(--sangria) + 1) * 1ch);
     }
 
-    .reductor__programa svg {
+    .reductor__raya {
       grid-area: 1 / 4;
-      block-size: calc(100% - 1px);
+      margin-inline-start: var(--e2);
     }
 
     .reductor__decide {
@@ -276,8 +341,8 @@
     }
   }
 
-  .reductor__linea > :is(em, svg),
-  .reductor__quitada > svg {
+  .reductor__linea > em,
+  .reductor__raya > s {
     print-color-adjust: exact;
   }
 }

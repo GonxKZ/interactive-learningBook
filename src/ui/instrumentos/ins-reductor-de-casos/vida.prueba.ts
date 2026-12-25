@@ -9,16 +9,16 @@ const pasos = [
 ];
 
 describe('la vida de una línea', () => {
-  it('se corta donde se probó sin ella, y sigue si vuelve', () => {
-    expect(vidaDe(1, pasos)).toEqual({ esta: 'M1 0H2V1H1zM3 0H4V1H3z', vuelve: 'M0 0H1V1H0zM2 0H3V1H2z' });
-    expect(vidaDe(2, pasos)).toEqual({ esta: 'M1 0H3V1H1z', vuelve: 'M0 0H1V1H0zM3 0H4V1H3z' });
+  it('se apuntan las pruebas en las que se fue y volvió', () => {
+    expect(vidaDe(1, pasos)).toEqual({ vuelve: [0, 2], seVa: null });
+    expect(vidaDe(2, pasos)).toEqual({ vuelve: [0, 3], seVa: null });
   });
 
-  it('se acaba cuando se va', () => {
-    expect(vidaDe(3, pasos)).toEqual({ esta: 'M0 0H1V1H0z', vuelve: '' });
+  it('se acaba en la prueba que se la lleva', () => {
+    expect(vidaDe(3, pasos)).toEqual({ vuelve: [], seVa: 1 });
   });
 
   it('antes de la primera prueba no hay nada', () => {
-    expect(vidaDe(1, [])).toEqual({ esta: '', vuelve: '' });
+    expect(vidaDe(1, [])).toEqual({ vuelve: [], seVa: null });
   });
 });

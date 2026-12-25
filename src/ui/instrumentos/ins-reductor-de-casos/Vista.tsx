@@ -1,7 +1,6 @@
 /**
- * El programa mengua a la vista: las líneas que se quitan se tachan y después se quedan en su trazo. El trazo tiene una
- * casilla por prueba, llena si la línea estaba en lo que se ejecutó, floja si se probó sin ella y volvió, y nada desde
- * que se fue.
+ * El programa mengua a la vista: las líneas que se quitan se tachan y después se quedan en su raya. La raya avanza una
+ * prueba en cada paso. Lleva una muesca donde se probó sin la línea y volvió, y un aspa donde se fue del todo.
  */
 import { useState } from 'react';
 import { mesaDelReductor } from '#dominio/instrumentos/ins-reductor-de-casos/instrumento.ts';
@@ -24,17 +23,22 @@ const sangriaDe = (linea: string): number => (linea.length - linea.trimStart().l
 /** «falla por desbordamiento»: sin artículo cabe en media página. */
 const porQue = (fallo: Props['estado']['fallo']): string => FALLA[fallo].replace(/^(?:una?|el) /u, '');
 
-function Trazo({
+function Raya({
   numero,
   pasos,
   largo,
 }: Record<'numero' | 'largo', number> & { readonly pasos: readonly Paso[] }) {
-  const { esta, vuelve } = vidaDe(numero, pasos);
+  const { vuelve, seVa } = vidaDe(numero, pasos);
+  const acaba = seVa === null ? pasos.length : seVa + 0.5;
+  const suya: Medidas = { '--acaba': acaba / largo };
   return (
-    <svg viewBox={`0 0 ${largo} 1`} preserveAspectRatio="none" aria-hidden="true">
-      <path data-vuelve="" d={vuelve} />
-      <path d={esta} />
-    </svg>
+    <span className="reductor__raya" style={suya} aria-hidden="true">
+      <svg viewBox={`0 0 ${largo} 1`} preserveAspectRatio="none">
+        <path d={`M0 .5H${acaba}`} />
+        <path d={vuelve.map((prueba) => `M${prueba + 0.5} 0V1`).join('')} />
+      </svg>
+      {seVa !== null && <s />}
+    </span>
   );
 }
 
@@ -64,12 +68,16 @@ function Programa({
         <span>
           falla por <ConCodigo>{porQue(fallo)}</ConCodigo>
         </span>
+        <span className="reductor__eje" aria-hidden="true">
+          <small>prueba 1</small>
+          <small>{largo}</small>
+        </span>
       </p>
       <Cede minimo={6}>
         {programa.map((linea, lugar) => {
           const numero = lugar + 1;
           const suya: Medidas = { '--sangria': sangriaDe(linea) };
-          const trazo = <Trazo numero={numero} pasos={hechos} largo={largo} />;
+          const raya = <Raya numero={numero} pasos={hechos} largo={largo} />;
           const probada = probadas.includes(numero);
           const actual = numero === primera ? '' : undefined;
           if (!quedan.includes(numero))
@@ -77,7 +85,7 @@ function Programa({
               <div key={numero} className="reductor__quitada" style={suya} data-actual={actual}>
                 {probada && <i>{numero}</i>}
                 {probada && <code>{linea.trim()}</code>}
-                {trazo}
+                {raya}
               </div>
             );
           return (
@@ -100,7 +108,7 @@ function Programa({
               <i>{numero}</i>
               <code>{linea.trim()}</code>
               {numero === fallaEn && <em>falla</em>}
-              {trazo}
+              {raya}
             </div>
           );
         })}
@@ -146,7 +154,7 @@ function LoQueSeDecide({ estado, pieza, relacion }: Pick<Props, 'estado' | 'piez
           <b data-valor>{pruebas.length}</b> {pruebas.length === 1 ? 'prueba' : 'pruebas'}
         </span>
         <span {...pieza('cuenta/largo')}>
-          <b data-valor>{acabado ? 'No sobra ninguna sola' : `La siguiente, sin ${valor('cuenta/largo')}`}</b>
+          <b data-valor>{acabado ? 'No sobra ninguna sola' : `Luego, sin ${valor('cuenta/largo')}`}</b>
         </span>
       </p>
     </div>

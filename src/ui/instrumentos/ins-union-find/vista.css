@@ -145,6 +145,14 @@
     print-color-adjust: exact;
   }
 
+  /* En zigzag, los de un mismo piso están a dos alturas. Un piso sí y otro no van en gris, y se ve cuáles son del mismo. */
+  .movil[data-zigzag] .movil__cuelgan {
+    background: repeating-linear-gradient(
+      transparent 0 var(--p),
+      color-mix(in oklab, var(--linea) 30%, transparent) var(--p) calc(2 * var(--p))
+    );
+  }
+
   .movil__hilos {
     position: absolute;
     inset: 0;
@@ -176,7 +184,7 @@
     stroke-width: 3.5;
   }
 
-  /* Por dónde se subió antes de recolgarlos. */
+  /* De dónde colgaban los que han cambiado de sitio. */
   .movil__antes {
     stroke: var(--acento);
     stroke-dasharray: 2 4;

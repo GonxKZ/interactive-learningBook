@@ -183,7 +183,7 @@ describe('lo que se lee al tocar cada pieza', () => {
       padre: null,
       nombre: 'Tabla de verdad',
       valor: '1 de 2 filas dan 1',
-      explicacion: 'Es lo único que se le pide al circuito. Tócala para cambiar la función.',
+      explicacion: 'Es lo único que se le pide al circuito. Toca una fila para cambiar lo que da.',
       partes: ['tabla/fila-0', 'tabla/fila-1'],
       relaciones: [],
     });

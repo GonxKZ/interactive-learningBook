@@ -60,7 +60,7 @@ export function decirProducto(entradas: readonly string[], producto: Producto): 
   return pedidas.length === 0 ? 'siempre 1' : pedidas.join(' Y ');
 }
 
-const idDe = (producto: Producto): string => `producto-${producto.replaceAll('-', 'x')}`;
+export const idDeProducto = (producto: Producto): string => `producto-${producto.replaceAll('-', 'x')}`;
 
 const cuantasPuertas = (entradas: readonly string[], productos: readonly Producto[]): number =>
   abrirHastaPuertas(enNand(entradas, productos), BIBLIOTECA).puertas.length;
@@ -221,7 +221,7 @@ const productosALaVista = ({ capa, nuevos, sueltos, elegidos, fase }: Estado): r
   fase === 'elegidos' || fase === 'montado' ? elegidos : [...sueltos, ...capa, ...nuevos];
 
 function producto(estado: Estado, id: string): PiezaViva | null {
-  const patron = productosALaVista(estado).find((otro) => idDe(otro) === id);
+  const patron = productosALaVista(estado).find((otro) => idDeProducto(otro) === id);
   if (patron === undefined) return null;
   const filas = estado.columna.flatMap((_, fila) => (contiene(patron, fila) ? [fila] : []));
   const juntado = estado.juntados.includes(patron);
@@ -267,7 +267,7 @@ function examinar(estado: Estado, id: string): PiezaViva | null {
       padre: null,
       nombre: 'Tabla de verdad',
       valor: `${unos} de ${estado.columna.length} filas dan 1`,
-      explicacion: 'Es lo único que se le pide al circuito. Tócala para cambiar la función.',
+      explicacion: 'Es lo único que se le pide al circuito. Toca una fila para cambiar lo que da.',
       partes: estado.columna.map((_, numero) => `tabla/fila-${numero}`),
       relaciones: [],
     };
@@ -294,7 +294,7 @@ function examinar(estado: Estado, id: string): PiezaViva | null {
 
 const piezasDe = (estado: Estado): readonly string[] => [
   'tabla',
-  ...productosALaVista(estado).map(idDe),
+  ...productosALaVista(estado).map(idDeProducto),
   ...(estado.fase === 'montado' ? ['circuito'] : []),
 ];
 

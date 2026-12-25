@@ -423,14 +423,14 @@ function elContador({ mira, creadas }: Estado): readonly Solido[] {
     tarjeta(
       'cuenta',
       'programa/creadas',
-      [-9.9, SUELO, z],
-      { ...comun, renglones: [String(creadas)], ancho: 4.2, grosor: 1.1, material: 'oro' },
+      [-10.05, SUELO, z],
+      { ...comun, renglones: [String(creadas)], ancho: 3.9, grosor: 1.1, material: 'oro' },
       { luz, ...DEL_PROGRAMA },
     ),
-    tarjeta('una-vez', 'programa', [-4.05, SUELO, z], {
+    tarjeta('una-vez', 'programa', [-4.2, SUELO, z], {
       ...comun,
       renglones: ['una sola', 'vez'],
-      ancho: 6.9,
+      ancho: 7.4,
       grosor: 0.12,
       letra: 'interfaz',
     }),

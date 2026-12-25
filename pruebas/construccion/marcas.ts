@@ -5,6 +5,10 @@
  */
 const MARCA = /`|\[\[|(?<![\w*])\*\*|\*\*(?=\w)|(?<![\w*])\*(?=\S)[^*\n]{1,80}(?<=\S)\*(?![\w*])/u;
 
+/** Los atributos de C++, que se escriben entre los mismos corchetes que un término. */
+const ATRIBUTO =
+  /\[\[(?:nodiscard|noreturn|deprecated|fallthrough|maybe_unused|likely|unlikely|no_unique_address|assume)\b[^\]<]*\]\]/gu;
+
 /**
  * Los trozos con una marca fuera del código, tal como se leen, como los dice un lector de pantalla o como los
  * copia después la página en una ficha. Lo que va en una plantilla también cuenta: es la ficha que se abrirá al
@@ -20,7 +24,7 @@ export function marcasSueltas(html: string): readonly string[] {
     // En la letra de un dibujo y en los nombres que lo rodean, `**p` es un puntero a un puntero. Con otros dos detrás
     // ya sería una negrita.
     .replace(/<svg\b.*?<\/svg>|<a\b[^>]*\sclass="nombre"[^>]*>[^<]*<\/a>/gsu, (dibujo) =>
-      dibujo.replace(/\*\*(?=[a-z_][^*<]*<)/gu, ''),
+      dibujo.replace(/\*\*(?=[a-z_][^*<]*<)/gu, '').replace(ATRIBUTO, ''),
     );
   const dichos = [...sinCodigo.matchAll(/\s(?:aria-label|title|alt|data-lugar)="([^"]*)"/gu)].map(
     ([, dicho = '']) => dicho,

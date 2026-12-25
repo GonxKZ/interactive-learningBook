@@ -8,6 +8,7 @@ import {
   cartela,
   celdas,
   conCamara,
+  dePie,
   enCuesta,
   enFila,
   flecha,
@@ -60,6 +61,49 @@ describe('caja y letra', () => {
       letra: 'interfaz',
       tinta: 'claro',
     });
+  });
+});
+
+describe('dePie', () => {
+  it('se apoya en su canto de abajo y crece hacia arriba, con el grueso hacia quien lee', () => {
+    const [de, a] = limites([dePie('p', null, [2, 1, -3], [8, 5, 0.5], 'papel')]);
+    [-2, 1, -3].forEach((borde, eje) => {
+      expect(de[eje]).toBeCloseTo(borde);
+    });
+    [6, 6, -2.5].forEach((borde, eje) => {
+      expect(a[eje]).toBeCloseTo(borde);
+    });
+  });
+
+  it('echada hacia atrás no se hunde en lo que la sostiene, y se queda donde se apoya', () => {
+    fc.assert(
+      fc.property(unidadV3, mide, fc.integer({ min: 0, max: 90 }), (en, [ancho, grueso, alto], echada) => {
+        const [de, a] = limites([dePie('p', null, en, [ancho, alto, grueso], 'papel', { echada })]);
+        expect(de[1]).toBeCloseTo(en[1]);
+        expect(a[2]).toBeGreaterThanOrEqual(en[2] - 1e-9);
+        expect(a[1]).toBeLessThanOrEqual(en[1] + alto + grueso + 1e-9);
+      }),
+    );
+  });
+
+  it('lleva los renglones de una tarjeta, y lo que se añade manda', () => {
+    const { impresos, luz, giro } = dePie('p', 'q', [0, 0, 0], [8, 5, 0.5], 'laca', {
+      renglones: ['uno', '', 'dos'],
+      cuerpo: 0.8,
+      letra: 'interfaz',
+      tinta: 'claro',
+      luz: 1,
+    });
+    expect(impresos).toEqual(
+      tarjeta('t', null, [0, 0, 0], {
+        renglones: ['uno', '', 'dos'],
+        cuerpo: 0.8,
+        letra: 'interfaz',
+        tinta: 'claro',
+      }).impresos,
+    );
+    expect(luz).toBe(1);
+    expect(giro).toEqual([90, 0, 0]);
   });
 });
 
@@ -210,6 +254,22 @@ describe('limites y bandeja', () => {
       [0, 0, -3],
       [5, 1, 0],
     ]);
+  });
+
+  it('lo que gira ocupa lo que ocupa girado, con sus copias', () => {
+    const [de, a] = limites([
+      {
+        ...caja('a', null, [10, 0, 0], [6, 1, 2], 'papel', { giro: [0, 90, 0] }),
+        copias: { cuantas: [2, 1, 1], paso: [8, 0, 0] },
+      },
+    ]);
+    // Girada un cuarto de vuelta, el largo y las copias van hacia el fondo.
+    [9, 0, -11].forEach((borde, eje) => {
+      expect(de[eje]).toBeCloseTo(borde);
+    });
+    [11, 1, 3].forEach((borde, eje) => {
+      expect(a[eje]).toBeCloseTo(borde);
+    });
   });
 
   it('la bandeja los rodea a todos y queda justo debajo', () => {

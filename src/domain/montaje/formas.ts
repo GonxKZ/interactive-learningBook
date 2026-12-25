@@ -3,6 +3,7 @@
  * medida de lo que llevan, flechas, árboles y la cámara desde la que se ve todo. Todo da sólidos corrientes, que se
  * pueden cambiar uno a uno con `{ ...solido, luz: 1 }`.
  */
+import { cuaternion, girar, suma } from './algebra.ts';
 import { anchoDeLetra, camaraDe, proyectar } from './camara.ts';
 import type { Impreso, Material, Montaje, Pose, Solido, V3 } from './montaje.ts';
 
@@ -31,6 +32,59 @@ export const letra = (
   mas: Partial<Pick<Impreso, 'tinta' | 'letra'>> = {},
 ): Impreso => ({ texto, en, cuerpo, letra: 'codigo', ...mas });
 
+/** El renglón, de alto, y el aire que queda alrededor de la letra, en veces su cuerpo. */
+const RENGLON = 1.25;
+const AIRE = 0.6;
+
+export interface Placa extends Omit<Mas, 'impresos' | 'giro'> {
+  /** De arriba abajo. Un renglón vacío deja su hueco. */
+  readonly renglones?: readonly string[];
+  readonly cuerpo?: number;
+  readonly letra?: Impreso['letra'];
+  readonly tinta?: Impreso['tinta'];
+  /** Los grados que se echa hacia atrás, como un atril. Con 0 está a plomo. */
+  readonly echada?: number;
+}
+
+/**
+ * Una placa de pie, con la letra de cara a quien lee. Se apoya en el canto de abajo de su espalda, que es `en`, y mide
+ * de ancho, de alto y de grueso.
+ */
+export function dePie(
+  id: string,
+  pieza: string | null,
+  [x, y, z]: V3,
+  [ancho, alto, grueso]: V3,
+  material: Material,
+  { renglones = [], cuerpo = 1, letra: cual = 'codigo', tinta, echada = 0, ...mas }: Placa = {},
+): Solido {
+  const atras = (echada * Math.PI) / 180;
+  const centro: V3 = [x, y + (alto / 2) * Math.cos(atras), z - (alto / 2) * Math.sin(atras)];
+  return caja(id, pieza, centro, [ancho, grueso, alto], material, {
+    ...mas,
+    giro: [90 - echada, 0, 0],
+    impresos: impresosDe(renglones, cuerpo, cual, tinta),
+  });
+}
+
+/** Unos renglones, uno debajo de otro y en medio de su cara. */
+const impresosDe = (
+  renglones: readonly string[],
+  cuerpo: number,
+  cual: Impreso['letra'],
+  tinta: Impreso['tinta'],
+): readonly Impreso[] =>
+  renglones.flatMap((texto, i) =>
+    texto === ''
+      ? []
+      : [
+          letra(texto, cuerpo, [0, (i - (renglones.length - 1) / 2) * RENGLON * cuerpo], {
+            ...(cual !== undefined && { letra: cual }),
+            ...(tinta !== undefined && { tinta }),
+          }),
+        ],
+  );
+
 export interface Tarjeta {
   /** De arriba abajo. Un renglón vacío deja su hueco. */
   readonly renglones: readonly string[];
@@ -43,10 +97,6 @@ export interface Tarjeta {
   readonly letra?: Impreso['letra'];
   readonly tinta?: Impreso['tinta'];
 }
-
-/** El renglón, de alto, y el aire que queda alrededor de la letra, en veces su cuerpo. */
-const RENGLON = 1.25;
-const AIRE = 0.6;
 
 /** Lo que mide una tarjeta con esos renglones, a lo ancho y a lo hondo. */
 export const medidaDe = ({
@@ -64,16 +114,7 @@ export function tarjeta(id: string, pieza: string | null, en: V3, que: Tarjeta, 
   const { renglones, cuerpo = 1, grosor = 0.4, material = 'papel', letra: cual = 'codigo', tinta } = que;
   const [ancho, fondo] = medidaDe(que);
   return caja(id, pieza, en, [ancho, grosor, fondo], material, {
-    impresos: renglones.flatMap((texto, i) =>
-      texto === ''
-        ? []
-        : [
-            letra(texto, cuerpo, [0, (i - (renglones.length - 1) / 2) * RENGLON * cuerpo], {
-              letra: cual,
-              ...(tinta !== undefined && { tinta }),
-            }),
-          ],
-    ),
+    impresos: impresosDe(renglones, cuerpo, cual, tinta),
     ...mas,
   });
 }
@@ -196,20 +237,26 @@ export function celdas(
   });
 }
 
-/** De dónde a dónde llegan unos sólidos. Lo que gira y los hilos cuentan por sus extremos. */
+/** De dónde a dónde llegan unos sólidos, ya girados y con sus copias. De un hilo cuentan sus dos puntas. */
 export function limites(solidos: readonly Solido[]): readonly [minimo: V3, maximo: V3] {
   const puntos = solidos.flatMap((solido): readonly V3[] => {
-    const [x, y, z] = solido.en;
-    if (solido.forma === 'hilo') return [solido.en, solido.hasta];
-    if (solido.forma === 'nube' || solido.forma === 'hoja') return [solido.en];
+    const { en, giro, copias } = solido;
+    if (solido.forma === 'hilo') return [en, solido.hasta];
+    if (solido.forma === 'nube' || solido.forma === 'hoja') return [en];
     const [ancho, alto, fondo] = solido.mide;
-    const [masX, masY, masZ] = (solido.copias?.cuantas ?? [1, 1, 1]).map(
-      (n, eje) => (n - 1) * (solido.copias?.paso[eje] ?? 0),
+    const gira = giro === undefined ? null : cuaternion(giro);
+    /** Los dos bordes de la primera copia y los de la última. */
+    const bordes = (eje: 0 | 1 | 2, de: number, a: number): readonly number[] => {
+      const ultima = ((copias?.cuantas[eje] ?? 1) - 1) * (copias?.paso[eje] ?? 0);
+      return ultima === 0 ? [de, a] : [de, a, de + ultima, a + ultima];
+    };
+    return bordes(0, -ancho / 2, ancho / 2).flatMap((x) =>
+      bordes(1, 0, alto).flatMap((y) =>
+        bordes(2, -fondo / 2, fondo / 2).map((z): V3 =>
+          suma(en, gira === null ? [x, y, z] : girar([x, y, z], gira)),
+        ),
+      ),
     );
-    return [
-      [x - ancho / 2, y, z - fondo / 2],
-      [x + ancho / 2 + (masX ?? 0), y + alto + (masY ?? 0), z + fondo / 2 + (masZ ?? 0)],
-    ];
   });
   const de = (eje: 0 | 1 | 2, cual: (...n: readonly number[]) => number): number =>
     cual(...puntos.map((p) => p[eje]));

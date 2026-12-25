@@ -1,5 +1,5 @@
 /** Abrir el libro: con un toque, con el teclado o llevándose la tapa con el dedo. */
-import { CERRADA, enLaMano, mover, reposa } from './tapa-peso.ts';
+import { CERRADA, enLaMano, laAcabaDeAbrir, llevar, mover, reposa, soltada } from './tapa-peso.ts';
 import type { Tapa } from './tapa-peso.ts';
 import { darRelieve } from './tapa-relieve.ts';
 
@@ -125,7 +125,8 @@ export function prepararTapa(alAbrir: () => void): void {
   );
 
   // — Con la mano ————————————————————————————————————————————————————————————————
-  let ultima = { grados: 0, cuando: 0 };
+  /** Cuándo llegó el último aviso de que el dedo se movía. */
+  let ultimo = 0;
   tabla.addEventListener('pointerdown', (evento) => {
     if (evento.button !== 0 || !evento.isPrimary) return;
     arrastrada = false;
@@ -138,21 +139,23 @@ export function prepararTapa(alAbrir: () => void): void {
       arrastrada = true;
       laAbren = false;
       tabla.setPointerCapture(evento.pointerId);
-      ultima = { grados: estado.grados, cuando: evento.timeStamp };
+      estado = { ...estado, velocidad: 0 };
+      ultimo = evento.timeStamp;
     }
     // Del lomo al dedo: 1 en el borde de la tapa cerrada y −1 en el de la abierta.
     const lomo = tapa.getBoundingClientRect().left + tabla.offsetLeft;
     const grados = enLaMano((evento.clientX - lomo) / tabla.offsetWidth);
-    const dt = (evento.timeStamp - ultima.cuando) / 1000;
-    const velocidad = dt > 0 ? (grados - ultima.grados) / dt : 0;
-    ultima = { grados, cuando: evento.timeStamp };
-    estado = { grados, velocidad: 0.6 * estado.velocidad + 0.4 * Math.max(-700, Math.min(700, velocidad)) };
+    estado = llevar(estado, grados, (evento.timeStamp - ultimo) / 1000);
+    ultimo = evento.timeStamp;
     pintar();
   });
-  const dejar = (): void => {
+  const dejar = ({ timeStamp }: PointerEvent): void => {
     if (cogida === null) return;
     cogida = null;
-    if (arrastrada) soltar();
+    if (!arrastrada) return;
+    estado = soltada(estado, (timeStamp - ultimo) / 1000);
+    laAbren = laAcabaDeAbrir(estado);
+    soltar();
   };
   tabla.addEventListener('pointerup', dejar);
   tabla.addEventListener('pointercancel', dejar);

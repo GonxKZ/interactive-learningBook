@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CERRADA, enLaMano, mover, reposa } from './tapa-peso.ts';
+import { CERRADA, enLaMano, laAcabaDeAbrir, llevar, mover, reposa, soltada } from './tapa-peso.ts';
 import type { Tapa } from './tapa-peso.ts';
 
 /** Todas las posturas por las que pasa, imagen a imagen. */
@@ -49,6 +49,35 @@ describe('la tapa', () => {
     const despacio = recorrido(CERRADA, true, 30, 30).at(-1)?.grados ?? 0;
     const deprisa = recorrido(CERRADA, true, 120, 120).at(-1)?.grados ?? 0;
     expect(despacio).toBeCloseTo(deprisa, 6);
+  });
+
+  it('en la mano coge la velocidad del dedo, lleguen los avisos como lleguen', () => {
+    // De 0 a 60 grados en un tercio de segundo: 180 por segundo.
+    const con = (avisos: number): number => {
+      let tapa = CERRADA;
+      for (let i = 1; i <= avisos; i += 1) tapa = llevar(tapa, (60 * i) / avisos, 1 / 3 / avisos);
+      return tapa.velocidad;
+    };
+    for (const avisos of [10, 20, 200]) expect(Math.abs(con(avisos) - 180)).toBeLessThan(6);
+    // Dos avisos a la vez no son una velocidad infinita.
+    expect(llevar({ grados: 10, velocidad: 50 }, 12, 0).velocidad).toBe(50);
+  });
+
+  it('si el dedo se para antes de soltarla, no sale lanzada', () => {
+    const lanzada = llevar(CERRADA, 53, 0.02);
+    expect(lanzada.velocidad).toBeGreaterThan(250);
+    expect(soltada(lanzada, 0)).toEqual(lanzada);
+    const parada = soltada(lanzada, 0.15);
+    expect(parada.velocidad).toBeLessThan(25);
+    expect(recorrido(parada, false, 240).at(-1)).toEqual(CERRADA);
+  });
+
+  it('si se suelta cerca del lomo, la mano la acaba de abrir, menos si ya la traía de vuelta', () => {
+    // Con el lomo en el borde de la pantalla, el dedo no llega más allá de la vertical.
+    const con = (x: number, velocidad = 0): boolean => laAcabaDeAbrir({ grados: enLaMano(x), velocidad });
+    expect([0.65, 0.4].map((x) => con(x))).toEqual([false, false]);
+    expect([0.3, 0.01, -0.3].map((x) => con(x))).toEqual([true, true, true]);
+    expect(con(0.3, -200)).toBe(false);
   });
 
   it('en la mano sigue al dedo de un borde al otro', () => {

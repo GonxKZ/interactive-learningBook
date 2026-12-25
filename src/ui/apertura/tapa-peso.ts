@@ -47,5 +47,35 @@ export function mover(tapa: Tapa, segundos: number, laAbren: boolean): Tapa {
 export const reposa = ({ grados, velocidad }: Tapa): boolean =>
   velocidad === 0 && (grados === 0 || grados === 180);
 
+/** Lo que tarda la mano en olvidar cómo iba, en segundos, y lo más deprisa que la puede lanzar. */
+const INERCIA = 0.04;
+const TOPE = 700;
+
+/** Cómo va después de que el dedo la haya llevado hasta ahí en `segundos`. */
+export function llevar({ grados: antes, velocidad }: Tapa, grados: number, segundos: number): Tapa {
+  if (segundos <= 0) return { grados, velocidad };
+  const ahora = Math.max(-TOPE, Math.min(TOPE, (grados - antes) / segundos));
+  // Cuenta el tiempo y no los avisos: el navegador puede dar muchos juntos o uno solo.
+  const recuerda = Math.exp(-segundos / INERCIA);
+  return { grados, velocidad: ahora + (velocidad - ahora) * recuerda };
+}
+
+/** Cómo sale de la mano si el dedo llevaba `segundos` sin moverse. */
+export const soltada = ({ grados, velocidad }: Tapa, segundos: number): Tapa => ({
+  grados,
+  velocidad: velocidad * Math.exp(-segundos / INERCIA),
+});
+
 /** Por dónde va la tapa si se la lleva cogida del borde: el dedo está en `x`, de 1 (cerrada) a −1 (abierta). */
 export const enLaMano = (x: number): number => Math.acos(Math.min(1, Math.max(-1, x))) / RADIAN;
+
+/** A qué parte de la página del lomo tiene que llegar el dedo, y los grados que baja por segundo quien la trae de vuelta. */
+const CERCA_DEL_LOMO = 1 / 3;
+const DE_VUELTA = 60;
+
+/**
+ * Si al soltarla ahí la mano la acaba de abrir. Por su peso no se abriría hasta pasar de la vertical, y en una sola
+ * página el dedo no llega más allá: el lomo está en el borde de la pantalla.
+ */
+export const laAcabaDeAbrir = ({ grados, velocidad }: Tapa): boolean =>
+  grados > enLaMano(CERCA_DEL_LOMO) && velocidad > -DE_VUELTA;

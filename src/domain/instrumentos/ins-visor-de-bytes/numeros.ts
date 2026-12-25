@@ -77,17 +77,44 @@ export function leerNumero(bytes: readonly number[], como: TipoDeNumero, orden: 
   };
 }
 
+/**
+ * Un número tal como lo escribe una persona, que es como lo escribe `enDecimal`: «1 634», «−97,5», «2,7 · 10²⁰». Vale
+ * también «2.7e20». `null` si no es un número. Un entero sale con todas sus cifras, aunque pase de 2⁵³.
+ */
+export function numeroEscrito(texto: string, como: TipoDeNumero): number | bigint | null {
+  const llano = texto
+    .replaceAll(/\s/gu, '')
+    .replaceAll('−', '-')
+    .replace(',', '.')
+    .replace(
+      /·10(⁻?)([⁰¹²³⁴⁵⁶⁷⁸⁹]+)$/u,
+      (_, signo: string, cifras: string) =>
+        `e${signo === '' ? '' : '-'}${Array.from(cifras, (cifra) => SUPERINDICES.indexOf(cifra)).join('')}`,
+    );
+  // El cero negativo solo existe en los números con decimales.
+  if (como !== 'f32' && como !== 'f64' && /^[+-]?\d+$/u.test(llano)) return BigInt(llano);
+  return /^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/iu.test(llano) ? Number(llano) : null;
+}
+
+/** «80», «9 007 199 254 740 993»: el número que se ha pedido guardar. */
+export const loPedido = (n: number | bigint): string =>
+  typeof n === 'bigint' ? enteroEscrito(n) : enDecimal(n, 17);
+
 /** Los bytes de un número, o `null` si no cabe en ese tipo. */
-export function bytesDeNumero(n: number, como: TipoDeNumero, orden: Orden): readonly number[] | null {
+export function bytesDeNumero(
+  n: number | bigint,
+  como: TipoDeNumero,
+  orden: Orden,
+): readonly number[] | null {
   const tamano = TAMANOS[como];
   if (como === 'f32' || como === 'f64') {
     const vista = new DataView(new ArrayBuffer(tamano));
-    if (como === 'f64') vista.setFloat64(0, n, true);
-    else vista.setFloat32(0, n, true);
+    if (como === 'f64') vista.setFloat64(0, Number(n), true);
+    else vista.setFloat32(0, Number(n), true);
     return deMenosAMas([...new Uint8Array(vista.buffer)], orden);
   }
   const casos = 256n ** BigInt(tamano);
-  if (!Number.isInteger(n)) return null;
+  if (typeof n === 'number' && !Number.isInteger(n)) return null;
   const entero = BigInt(n);
   if (entero >= casos || entero * 2n < -casos) return null;
   const patron = (entero + casos) % casos;

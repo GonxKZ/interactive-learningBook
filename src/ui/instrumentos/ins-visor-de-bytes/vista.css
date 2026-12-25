@@ -1,0 +1,241 @@
+@import '../formas/formas.css';
+
+@layer componentes {
+  /* — La tira ————————————————————————————————————————————————————————————————— */
+
+  .visor-tira {
+    display: grid;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    row-gap: var(--e1);
+    --en-renglon: var(--en-ocho, 1);
+  }
+
+  .visor-lugar {
+    display: flex;
+    flex-direction: column;
+    text-align: center;
+  }
+
+  /* Encima, lo que dice la lectura. Debajo, la memoria. */
+  .visor-byte {
+    --filo: 1.5px;
+
+    display: grid;
+    grid-template-rows: 1.5rem auto;
+    box-sizing: border-box;
+    padding: 0 0 0.1875rem;
+    border: var(--filo) solid transparent;
+    border-inline-width: 0;
+  }
+
+  .visor-byte > b {
+    display: grid;
+    place-items: center;
+    min-block-size: 1.75rem;
+    border-block: var(--trazo) solid var(--linea-firme);
+    border-inline-end: var(--trazo) solid var(--linea-firme);
+    background: var(--papel-elevado);
+    font-family: var(--letra-codigo);
+    font-size: 0.9375rem;
+    font-weight: inherit;
+  }
+
+  .visor-dice {
+    display: grid;
+    place-items: center;
+    grid-auto-flow: column;
+    justify-content: center;
+    color: var(--acento);
+    font-size: 0.75rem;
+    font-style: normal;
+    font-weight: var(--peso-fuerte);
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  .visor-byte[data-clase='letra'] > .visor-dice {
+    /* Una letra de dos bytes va en el centro de los dos. */
+    inline-size: calc(var(--en-renglon) * 100%);
+    font-family: var(--letra-prosa);
+    font-size: 1.1875rem;
+    font-weight: var(--peso-normal);
+  }
+
+  .visor-byte > .visor-dice[data-largo] {
+    font-family: var(--letra-codigo);
+    font-size: 0.6875rem;
+  }
+
+  .visor-byte[data-clase='fin'] > .visor-dice {
+    color: var(--tinta-secundaria);
+    font-style: italic;
+    font-weight: inherit;
+  }
+
+  /* El marco de la lectura. */
+  .visor-byte:is([data-clase='letra'], [data-clase='peso'], [data-clase='decimal']) {
+    border-color: var(--acento);
+    background: var(--acento-suave);
+  }
+
+  .visor-byte[data-empieza] {
+    border-inline-start-width: var(--filo);
+    border-start-start-radius: 4px;
+    border-end-start-radius: 4px;
+  }
+
+  .visor-byte[data-acaba] {
+    border-inline-end-width: var(--filo);
+    border-start-end-radius: 4px;
+    border-end-end-radius: 4px;
+  }
+
+  .visor-byte[data-clase='error'] {
+    border-color: var(--tinta);
+    border-inline-width: var(--filo);
+    border-radius: 4px;
+    background: repeating-linear-gradient(-45deg, var(--acento-suave) 0 4px, var(--papel-elevado) 4px 8px);
+  }
+
+  .visor-numero {
+    display: grid;
+    place-items: center;
+    min-block-size: var(--dedo);
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--tinta-secundaria);
+    font-family: var(--letra-codigo);
+    font-size: var(--letra-chica);
+  }
+
+  button.visor-numero {
+    cursor: pointer;
+  }
+
+  button.visor-numero:hover {
+    color: var(--acento);
+    text-decoration: underline;
+  }
+
+  .visor-lugar[data-cursor] > .visor-numero {
+    color: var(--acento);
+    font-weight: var(--peso-fuerte);
+  }
+
+  /* — Las ocho lecturas ———————————————————————————————————————————————————————— */
+
+  .visor-lecturas {
+    display: grid;
+    grid-template-columns: 0.75rem minmax(0, 1fr);
+  }
+
+  .visor-hilo {
+    grid-column: 1;
+    margin-block-end: 0.75rem;
+    border: solid var(--acento);
+    border-width: 0 0 1.5px 1.5px;
+    border-end-start-radius: 6px;
+  }
+
+  .visor-hilo[data-encendida] {
+    border-width: 0 0 3px 3px;
+  }
+
+  .visor-desde,
+  .visor-lectura {
+    grid-column: 2;
+    min-block-size: var(--dedo);
+    padding-inline: var(--e1);
+    line-height: 1.5rem;
+  }
+
+  .visor-desde {
+    color: var(--tinta-secundaria);
+  }
+
+  .visor-lectura {
+    display: flex;
+    gap: var(--e1);
+    align-items: baseline;
+  }
+
+  .visor-lectura[data-actual] {
+    background: var(--acento-suave);
+    box-shadow: inset 0 0 0 1.5px var(--acento);
+  }
+
+  .visor-tipo {
+    min-block-size: var(--dedo);
+    font-family: var(--letra-codigo);
+    font-size: 0.75rem;
+  }
+
+  .visor-lectura > i {
+    flex: 1;
+    min-inline-size: 0.5rem;
+    border-block-end: var(--trazo) dotted var(--linea-firme);
+  }
+
+  .visor-sale > b {
+    font-family: var(--letra-codigo);
+    font-size: var(--letra-de-dato);
+    font-weight: inherit;
+  }
+
+  /* — Lo que se escribe a mano ————————————————————————————————————————————————— */
+
+  .visor-escribe {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--e1) var(--e4);
+    align-items: center;
+  }
+
+  .visor-escribe > input {
+    flex: 1 1 8rem;
+    box-sizing: border-box;
+    min-inline-size: 0;
+    min-block-size: 1.875rem;
+    padding: 0 var(--e2);
+    border: 0;
+    border-block-end: 1.5px solid var(--tinta-secundaria);
+    background: var(--papel-hundido);
+    color: inherit;
+    font-family: var(--letra-codigo);
+    font-size: 1rem;
+  }
+
+  .visor-escribe .toque {
+    min-block-size: var(--dedo);
+  }
+
+  .visor-escribe .toque:disabled {
+    color: var(--tinta-secundaria);
+    text-decoration-line: none;
+    cursor: default;
+  }
+
+  .visor-cafe {
+    display: flex;
+    gap: var(--e4);
+  }
+
+  /* Con la letra al doble en un teléfono caben cuatro bytes por renglón. */
+  @container vista (max-width: 12rem) {
+    .visor-tira {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .visor-dice {
+      --en-renglon: var(--en-cuatro, 1);
+    }
+  }
+
+  /* A media página, el peso va sin su signo. */
+  @container vista (max-width: 15.5rem) {
+    .visor-por {
+      display: none;
+    }
+  }
+}

@@ -78,6 +78,36 @@ export function tarjeta(id: string, pieza: string | null, en: V3, que: Tarjeta, 
   });
 }
 
+/** Lo que se inclina una cartela hacia quien lee, en grados. Tumbada, su letra sale aplastada y no se lee de lejos. */
+const INCLINADA = 35;
+
+export interface Cartela extends Tarjeta {
+  /** Lo que se levanta del suelo por delante, para que no la tape lo que tiene delante. */
+  readonly alza?: number;
+}
+
+/** Un letrero inclinado, con su pie detrás. `en` es donde se apoya. */
+export function cartela(
+  id: string,
+  pieza: string | null,
+  [x, y, z]: V3,
+  { alza = 0, grosor = 0.18, ...que }: Cartela,
+  mas: Mas = {},
+): readonly Solido[] {
+  const { cuerpo = 1 } = que;
+  const [ancho, fondo] = medidaDe(que);
+  const alto = alza + (fondo / 2) * Math.sin((INCLINADA * Math.PI) / 180);
+  const grueso = 0.3 * cuerpo;
+  return [
+    tarjeta(id, pieza, [x, y + alto, z], { ...que, grosor }, { ...mas, giro: [INCLINADA, 0, 0] }),
+    caja(`${id}/pie`, pieza, [x, y, z - grueso / 2], [ancho * 0.6, alto, grueso], 'aluminio', {
+      ...mas,
+      luz: 0,
+      impresos: [],
+    }),
+  ];
+}
+
 /** Los sitios de `cuantos` puestos a la misma distancia, con el centro de la fila en `centro`. */
 export const enFila = (
   cuantos: number,

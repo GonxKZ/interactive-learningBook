@@ -3,6 +3,13 @@
 export const rotuloDePaso = (paso: number, pasos: number, momento: string | null): string =>
   `Paso ${paso} de ${pasos}${momento === null ? '' : ` · ${momento}`}`;
 
+/**
+ * El sitio que se le guarda. La historia del lector puede tener más pasos que la del libro y durar más: se cuentan
+ * tres cifras en los pasos y dos más en el reloj.
+ */
+export const elRotuloMasLargo = (pasos: number, momento: string | null): string =>
+  rotuloDePaso(Math.max(pasos, 999), Math.max(pasos, 999), momento === null ? null : `${momento}00`);
+
 export function avisoDeFuturo(decisiones: number): string {
   if (decisiones === 0) return 'Desde aquí la historia sigue de otra manera.';
   return decisiones === 1

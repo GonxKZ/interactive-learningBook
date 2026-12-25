@@ -1,6 +1,12 @@
 import type { CSSProperties } from 'react';
 import { mesaDelVectorizador } from '#dominio/instrumentos/ins-vectorizador/instrumento.ts';
-import { equivocado, equivocados, final, loQueLee } from '#dominio/instrumentos/ins-vectorizador/motor.ts';
+import {
+  ANCHOS,
+  equivocado,
+  equivocados,
+  final,
+  loQueLee,
+} from '#dominio/instrumentos/ins-vectorizador/motor.ts';
 import { registrarVista } from '#ui/laboratorio/vista.ts';
 import type { PropsDeVista } from '#ui/laboratorio/vista.ts';
 import { ajustes } from './ajustes.ts';
@@ -30,8 +36,10 @@ function Sitio({ estado, sitio, pieza }: { readonly sitio: number } & Pick<Props
   );
 }
 
-function Vista({ estado, pieza, paso, medio }: Props) {
+function Vista({ estado, escena, pieza, paso, medio }: Props) {
   const estePaso: Medidas = { '--este-paso': paso };
+  // Donde se elige cuántos hay, los que falten para el más ancho tienen su sitio: con ellos hay otra fila.
+  const guardados = escena === 'libre' && medio === 'pantalla' ? Math.max(...ANCHOS) - estado.carriles : 0;
   const mal = equivocados(estado).length;
   return (
     <div
@@ -67,6 +75,9 @@ function Vista({ estado, pieza, paso, medio }: Props) {
               </span>
             );
           })}
+          {Array.from({ length: guardados }, (_, sitio) => (
+            <span key={`guardado-${sitio}`} className="vector-carril" data-guardado aria-hidden />
+          ))}
         </div>
       </div>
       <p className="vector-mal" {...pieza('mal')}>

@@ -115,8 +115,9 @@ function Procesador({ estado, pieza }: Trozo) {
         {registrosQueLee(estado).map((registro) => {
           const valor = estado.copias[registro];
           return valor === undefined ? (
+            // El valor que falta ya tiene su sitio: con él, el registro se parte en dos renglones donde no caben juntos.
             <span key={registro} className="registro-hueco">
-              {registro}
+              {registro} <b>{loQueVale(registro, 0)}</b>
             </span>
           ) : (
             <span

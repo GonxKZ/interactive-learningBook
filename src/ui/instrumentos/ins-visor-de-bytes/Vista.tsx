@@ -5,7 +5,7 @@
  * que se escribe a mano se guarda en la tira.
  */
 import { useRef, useState } from 'react';
-import type { FormEvent, MouseEvent } from 'react';
+import type { MouseEvent } from 'react';
 import { casillas } from '#dominio/instrumentos/ins-visor-de-bytes/casillas.ts';
 import type { Casilla } from '#dominio/instrumentos/ins-visor-de-bytes/casillas.ts';
 import { guardar, loQuePone } from '#dominio/instrumentos/ins-visor-de-bytes/escrito.ts';
@@ -128,8 +128,7 @@ function Escribe({ estado, actuar }: { readonly estado: EstadoDelVisor; readonly
   const [borrador, escribir] = useState({ como, base, texto: base });
   const texto = borrador.como === como && borrador.base === base ? borrador.texto : base;
   const campo = useRef<HTMLInputElement>(null);
-  const alGuardar = (evento: FormEvent) => {
-    evento.preventDefault();
+  const alGuardar = () => {
     const accion = guardar(texto, como);
     const reparo =
       accion === null
@@ -143,7 +142,13 @@ function Escribe({ estado, actuar }: { readonly estado: EstadoDelVisor; readonly
     campo.current?.reportValidity();
   };
   return (
-    <form className="visor-escribe" onSubmit={alGuardar}>
+    <form
+      className="visor-escribe"
+      onSubmit={(evento) => {
+        evento.preventDefault();
+        alGuardar();
+      }}
+    >
       <input
         ref={campo}
         type="text"

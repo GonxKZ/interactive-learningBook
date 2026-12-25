@@ -4,7 +4,6 @@
  * campos sube con ella. Si uno de esos ha cambiado en la memoria mientras tanto, se ve en el registro que está viejo.
  */
 import { useRef, useState } from 'react';
-import type { FormEvent } from 'react';
 import {
   camposDeBits,
   enC,
@@ -257,8 +256,7 @@ function Pon({ estado, actuar }: { readonly estado: Estado; readonly actuar: Act
   const [nombre, elegir] = useState(estado.campos[0]?.nombre ?? '');
   const [texto, escribir] = useState('');
   const campo = useRef<HTMLInputElement>(null);
-  const alPoner = (evento: FormEvent) => {
-    evento.preventDefault();
+  const alPoner = () => {
     const accion = { tipo: 'poner', campo: nombre, valor: Number(texto.replaceAll(/\s/gu, '')) } as const;
     const { motor } = camposDeBits;
     const [suceso] = motor.reducir(estado, accion).sucesos;
@@ -271,7 +269,13 @@ function Pon({ estado, actuar }: { readonly estado: Estado; readonly actuar: Act
     escribir('');
   };
   return (
-    <form className="campos-pon" onSubmit={alPoner}>
+    <form
+      className="campos-pon"
+      onSubmit={(evento) => {
+        evento.preventDefault();
+        alPoner();
+      }}
+    >
       <span>d.</span>
       <select
         aria-label="Qué campo"

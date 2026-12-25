@@ -10,8 +10,7 @@ import { caja, conCamara, enCuesta, letra, pasosDe, tarjeta } from '#dominio/mon
 import type { Mas } from '#dominio/montaje/formas.ts';
 import type { Material, Montaje, Solido, V3 } from '#dominio/montaje/montaje.ts';
 
-const PASOS = ['fuerte', 'blanda', 'debil', 'fantasma', 'cola', 'cleaner'] as const;
-type Paso = (typeof PASOS)[number];
+type Paso = 'fuerte' | 'blanda' | 'debil' | 'fantasma' | 'cola' | 'cleaner';
 export interface Estado {
   /** Lo que sujeta todavía la foto. */
   readonly sujeta: 'el cable' | 'la goma' | 'nada';

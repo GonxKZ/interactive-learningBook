@@ -66,7 +66,7 @@ describe('en el papel', () => {
   it('la ficha dice las mismas ramas', () => {
     expect(queEs('primeros')).toContain(`«silla» es el ${String(ramaDe('silla'))}.`);
     expect(queEs('segundos')).toContain(`«silla», la ${String(ramaDe('silla', 1))}.`);
-    expect(lamina.omite?.join(' ')).toContain(`coincide con «mesa» en la ${String(ramaDe('mesa'))},`);
+    expect(lamina.omite.join(' ')).toContain(`coincide con «mesa» en la ${String(ramaDe('mesa'))},`);
   });
 });
 

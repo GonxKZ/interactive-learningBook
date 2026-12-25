@@ -9,6 +9,8 @@ const lamina: Lamina = {
   omite: [
     'Dos claves distintas pueden tener el mismo hash de 32 bits. CPython tiene una tercera clase de nodo para eso, y el programa de este capítulo no lo resuelve.',
     'Del hash solo se dibujan los tres primeros grupos de cinco bits.',
+    'Las cuatro palabras del texto van cada una por una rama. Se ha añadido «taza», que coincide con «mesa» en la 18, para que haya un segundo nivel.',
+    'El nodo de treinta y dos huecos lleva las mismas cuatro ramas, para poder compararlo con el otro.',
   ],
   fuentes: [CPYTHON],
   piezas: [

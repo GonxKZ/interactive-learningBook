@@ -31,7 +31,16 @@ export interface Papel {
   readonly archivos: number;
   /** Si alguien llega a abrir alguno. */
   readonly abiertos: boolean;
+  /** Las letras que llegan a verse a la vez en la terminal. */
+  readonly salida: number;
 }
+
+/** Lo que se ve de lo que ha salido por la terminal: el final, y unos puntos si hay más por encima. */
+export const loUltimo = (terminal: readonly string[]): readonly string[] =>
+  terminal.length > 2 ? ['…', ...terminal.slice(-1)] : terminal;
+
+/** Entre una línea y la siguiente hay el sitio de dos letras. */
+const letrasDe = (terminal: readonly string[]): number => loUltimo(terminal).join('  ').length;
 
 /** Los que no acaban nunca, como `yes`, ya han abierto para entonces todo lo que van a abrir. */
 const PASOS = 120;
@@ -43,12 +52,14 @@ export function papelPara(configuracion: Configuracion): Papel {
   let numeros = 3;
   let archivos = estado.archivos.length;
   let abiertos = false;
+  let salida = 0;
   for (let paso = 0; paso < PASOS; paso += 1) {
     const [pid] = puedenAvanzar(estado);
     if (pid === undefined) break;
     ({ estado } = avanzar(estado, pid));
     archivos = Math.max(archivos, estado.archivos.length);
     abiertos ||= estado.abiertos.some(({ clase }) => clase === 'archivo');
+    salida = Math.max(salida, letrasDe(estado.terminal));
     for (const { descriptores } of estado.procesos)
       numeros = Math.max(numeros, ...descriptores.map(({ numero }) => numero + 1));
   }
@@ -57,6 +68,7 @@ export function papelPara(configuracion: Configuracion): Papel {
     numeros,
     archivos,
     abiertos,
+    salida,
   };
 }
 

@@ -34,6 +34,7 @@ import {
   filaDeNumero,
   filasDe,
   hilosDe,
+  loUltimo,
   papelPara,
   PID_DE_BASH,
   ramaDe,
@@ -62,21 +63,17 @@ const comoAcabo = (fin: Fin): string => (fin.clase === 'codigo' ? `código ${Str
 
 /* — La terminal —————————————————————————————————————————————————————————————— */
 
-const EN_PANTALLA = 2;
-
 /** El papel continuo de una teletipo: la línea que se ha escrito y, debajo, lo último que ha salido. */
 function Terminal({ estado, pieza }: Pick<Props, 'estado' | 'pieza'>) {
   const { terminal, orden } = estado;
-  const visto = terminal.length > EN_PANTALLA ? terminal.slice(1 - EN_PANTALLA) : terminal;
   return (
     <div className="prc-terminal" {...pieza('terminal')}>
       <code className="prc-orden">
         <i>$</i> {orden}
       </code>
       <span className="prc-pantalla">
-        {terminal.length > EN_PANTALLA && <code>…</code>}
-        {visto.map((linea, lugar) => (
-          <code key={terminal.length - visto.length + lugar}>{linea}</code>
+        {loUltimo(terminal).map((linea, lugar) => (
+          <code key={lugar}>{linea}</code>
         ))}
       </span>
       <p>
@@ -367,8 +364,10 @@ const PRIMER_HIJO = PID_DE_BASH + 1;
 function anchoMinimo(papel: Papel): number {
   // Un descriptor, para que se acierte con el dedo; un nombre con su situación, y un archivo con el suyo.
   const [dedo, letrero, archivo] = [1.5, 6.5, 4.5];
+  // En la terminal, lo que sale y, a su lado, su nombre con las líneas que lleva.
+  const terminal = 0.35 * papel.salida + 8.75;
   const [bash, hijo] = [anchoDeHoja(papel, PID_DE_BASH) / 100, anchoDeHoja(papel, PRIMER_HIJO) / 100];
-  return Math.max((dedo * papel.numeros + 0.125) / bash, letrero / hijo, archivo * papel.archivos);
+  return Math.max((dedo * papel.numeros + 0.125) / bash, letrero / hijo, archivo * papel.archivos, terminal);
 }
 
 function Vista(props: Props) {

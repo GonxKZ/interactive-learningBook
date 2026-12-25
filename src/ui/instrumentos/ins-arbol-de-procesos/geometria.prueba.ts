@@ -12,6 +12,7 @@ import {
   centroDeProceso,
   filaDeNumero,
   hilosDe,
+  loUltimo,
   papelPara,
   ramaDe,
   sitioDeAbierto,
@@ -38,24 +39,49 @@ function historia(configuracion: Configuracion, pasos = 60): readonly Estado[] {
 
 describe('el papel que hace falta', () => {
   it('una hoja por orden, y tantos huecos como descriptores llegue a haber', () => {
-    expect(papelPara(con('ls'))).toEqual({ ordenes: ['ls'], numeros: 3, archivos: 0, abiertos: false });
+    expect(papelPara(con('ls'))).toEqual({
+      ordenes: ['ls'],
+      numeros: 3,
+      archivos: 0,
+      abiertos: false,
+      salida: 0,
+    });
     expect(papelPara(con('ls > lista.txt', [{ nombre: 'a', lineas: [] }]))).toEqual({
       ordenes: ['ls'],
       numeros: 4,
       archivos: 2,
       abiertos: true,
+      salida: 0,
     });
     expect(papelPara(con('ls | wc -l', [{ nombre: 'a', lineas: [] }]))).toEqual({
       ordenes: ['ls', 'wc -l'],
       numeros: 5,
       archivos: 1,
       abiertos: false,
+      salida: 1,
     });
     expect(papelPara(con('yes | head -2')).numeros).toBe(5);
   });
 
   it('una línea que no se entiende deja sitio para bash y nada más', () => {
-    expect(papelPara(con('ls |'))).toEqual({ ordenes: [], numeros: 3, archivos: 0, abiertos: false });
+    expect(papelPara(con('ls |'))).toEqual({
+      ordenes: [],
+      numeros: 3,
+      archivos: 0,
+      abiertos: false,
+      salida: 0,
+    });
+  });
+
+  it('en la terminal caben dos líneas, y de las demás se ve que las hay', () => {
+    expect([[], ['a'], ['a', 'b'], ['a', 'b', 'c']].map(loUltimo)).toEqual([
+      [],
+      ['a'],
+      ['a', 'b'],
+      ['…', 'c'],
+    ]);
+    const nombres = ['carta.txt', 'notas.txt'].map((nombre) => ({ nombre, lineas: [] }));
+    expect(papelPara(con('ls', nombres)).salida).toBe('carta.txt  notas.txt'.length);
   });
 
   it('en ninguna escena hace falta más sitio del que se ha guardado', () => {
@@ -72,7 +98,7 @@ describe('el papel que hace falta', () => {
 });
 
 describe('dónde va cada cosa', () => {
-  const papel = { ordenes: ['ls', 'wc'], numeros: 5, archivos: 2, abiertos: true };
+  const papel = { ordenes: ['ls', 'wc'], numeros: 5, archivos: 2, abiertos: true, salida: 1 };
   const NUMEROS = [0, 1, 2, 3, 4];
 
   it('bash en medio, y sus hijos repartidos', () => {

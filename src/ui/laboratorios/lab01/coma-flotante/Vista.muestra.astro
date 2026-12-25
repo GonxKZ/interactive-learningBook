@@ -1,0 +1,12 @@
+---
+/** Las escenas de la coma flotante, cada una como sale en el capítulo. */
+import { mesaDeFlotante } from '#dominio/laboratorios/lab01/coma-flotante/mesa.ts';
+import Mesa from '../../../laboratorio/Mesa.astro';
+---
+
+<section aria-labelledby="muestra-coma-flotante">
+  <h2 id="muestra-coma-flotante">En qué número cae cada resultado</h2>
+  {mesaDeFlotante.escenarios.map(({ id }) => (
+    <Mesa mesa={mesaDeFlotante.ficha.id} escena={id} />
+  ))}
+</section>

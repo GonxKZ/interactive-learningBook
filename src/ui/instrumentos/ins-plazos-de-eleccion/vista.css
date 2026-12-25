@@ -1,0 +1,348 @@
+/* Cuatro filas con su plazo, las peticiones que se cruzan y una torre de votos por mandato. */
+@import '../formas/formas.css';
+
+@layer componentes {
+  /* — De dónde sale el plazo ————————————————————————————————————————————————————— */
+
+  .plazos-margenes {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    column-gap: 2px;
+  }
+
+  .plazos-margenes > :is(.formas__titulo, .plazos-pie) {
+    grid-column: 1 / -1;
+    font-size: var(--letra-chica);
+  }
+
+  .plazos-pie {
+    color: var(--tinta-secundaria);
+    line-height: 1.2;
+  }
+
+  .plazos-margenes > div {
+    display: grid;
+    row-gap: 2px;
+  }
+
+  .plazos-margenes button,
+  .plazos-mandatos > button {
+    box-sizing: border-box;
+    min-inline-size: 2.75rem;
+    min-block-size: 2.75rem;
+    padding: 0 0.125rem;
+    border: var(--trazo) solid var(--linea-firme);
+    border-radius: 3px;
+    background: var(--papel-elevado);
+    color: var(--tinta);
+    font-family: var(--letra-interfaz);
+    font-size: 0.8125rem;
+    line-height: 1.1;
+  }
+
+  .plazos-margenes button[aria-pressed='true'] {
+    border-color: var(--acento);
+    background: var(--acento);
+    color: var(--sobre-acento);
+  }
+
+  .plazos-margenes button:enabled,
+  .plazos-mandatos > button:enabled {
+    cursor: pointer;
+  }
+
+  .plazos-rotulo {
+    font-family: var(--letra-interfaz);
+    font-size: 0.8125rem;
+    text-align: center;
+  }
+
+  .plazos-margenes > [data-elegido] > .plazos-rotulo {
+    font-weight: var(--peso-fuerte);
+  }
+
+  .plazos-medido {
+    display: grid;
+    place-items: center;
+    min-block-size: var(--dedo);
+    font-family: var(--letra-codigo);
+    font-size: 0.75rem;
+    white-space: nowrap;
+  }
+
+  /* Con la letra al doble, de dos en dos. */
+  @container vista (max-width: 12rem) {
+    .plazos-margenes {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  /* — Un mandato, máquina a máquina ——————————————————————————————————————————————— */
+
+  .plazos-eleccion {
+    --fila: 1.875rem;
+    --nombre: 3.25rem;
+    position: relative;
+    display: grid;
+    flex: none;
+  }
+
+  .plazos-fila {
+    display: grid;
+    grid-template-columns: var(--nombre) minmax(0, 1fr);
+    block-size: var(--fila);
+    border-block-end: var(--trazo) solid var(--linea);
+  }
+
+  .plazos-nombre {
+    display: grid;
+    align-content: center;
+    min-block-size: var(--dedo);
+    line-height: 1.05;
+  }
+
+  .plazos-nombre > b {
+    font-family: var(--letra-codigo);
+    font-size: 0.75rem;
+    font-weight: var(--peso-fuerte);
+  }
+
+  .plazos-nombre > small {
+    font-family: var(--letra-interfaz);
+    font-size: var(--letra-chica);
+    white-space: nowrap;
+  }
+
+  .plazos-fila[data-manda] > .plazos-nombre {
+    color: var(--acento);
+  }
+
+  .plazos-tiempo {
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* De aquí a aquí puede caer su plazo. */
+  .plazos-franja {
+    position: absolute;
+    inset-block: 0.3125rem;
+    inset-inline-start: var(--franja);
+    box-sizing: border-box;
+    inline-size: max(3px, var(--ancho));
+    border-radius: 2px;
+    background: var(--papel-hundido);
+    box-shadow: inset 0 0 0 var(--trazo) var(--linea-firme);
+  }
+
+  /* Y aquí ha caído. Si no ha llegado a presentarse, es un hueco. */
+  .plazos-aguja {
+    position: absolute;
+    inset-block: 0.125rem;
+    inset-inline-start: var(--aguja);
+    box-sizing: border-box;
+    inline-size: 5px;
+    border: 1px solid var(--tinta);
+    border-radius: 2px;
+    background: var(--papel-elevado);
+    translate: -50% 0;
+  }
+
+  .plazos-aguja[data-presentada] {
+    background: var(--tinta);
+  }
+
+  .plazos-encima {
+    position: absolute;
+    inset-block: 0 auto;
+    inset-inline: var(--nombre) 0;
+    block-size: calc(4 * var(--fila));
+    pointer-events: none;
+  }
+
+  .plazos-mensajes {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+  }
+
+  .plazos-mensajes > path {
+    fill: none;
+    stroke: var(--tinta-secundaria);
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .plazos-mensajes > path[data-vota] {
+    stroke: var(--tinta);
+    stroke-width: 1.5;
+  }
+
+  .plazos-mensajes > .plazos-voto {
+    stroke: var(--acento);
+    stroke-width: 2.5;
+  }
+
+  .plazos-llega,
+  .plazos-gana {
+    position: absolute;
+    inset-block-start: var(--y);
+    inset-inline-start: var(--x);
+    box-sizing: border-box;
+    translate: -50% -50%;
+  }
+
+  /* Un voto es un punto lleno. Una petición que llega tarde se queda en un aspa. */
+  .plazos-llega[data-vota] {
+    inline-size: 0.5625rem;
+    block-size: 0.5625rem;
+    border-radius: 50%;
+    background: var(--acento);
+    box-shadow: 0 0 0 1px var(--papel-elevado);
+  }
+
+  .plazos-llega:not([data-vota]) {
+    inline-size: 0.4375rem;
+    block-size: 0.4375rem;
+    background:
+      linear-gradient(45deg, transparent 43%, var(--tinta) 43% 57%, transparent 57%),
+      linear-gradient(-45deg, transparent 43%, var(--tinta) 43% 57%, transparent 57%);
+  }
+
+  .plazos-gana {
+    inline-size: 0.875rem;
+    block-size: 0.875rem;
+    border: 3px solid var(--acento);
+    border-radius: 50%;
+    background: var(--papel-elevado);
+  }
+
+  .plazos-regla {
+    display: flex;
+    gap: 0.25rem;
+    align-items: center;
+    margin-inline-start: var(--nombre);
+    padding-block-start: 0.1875rem;
+    font-family: var(--letra-interfaz);
+    font-size: var(--letra-chica);
+    line-height: 1;
+  }
+
+  .plazos-regla > i {
+    flex: none;
+    box-sizing: border-box;
+    inline-size: var(--ancho);
+    block-size: 0.5rem;
+    border: var(--trazo-firme) solid var(--tinta);
+    border-block-start: 0;
+  }
+
+  .plazos-regla > small {
+    font-size: inherit;
+  }
+
+  /* — Los mandatos y el líder ————————————————————————————————————————————————————— */
+
+  .plazos-lider {
+    align-content: center;
+    min-block-size: var(--dedo);
+    font-size: var(--cuerpo-rotulo);
+  }
+
+  .plazos-lider > b {
+    font-weight: var(--peso-fuerte);
+  }
+
+  .plazos-mandatos {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.5rem;
+    align-items: end;
+    /* Lo que se desliza se sale cinco píxeles por cada lado, y taparía el renglón de arriba. */
+    margin-block-start: 5px;
+  }
+
+  .plazos-mandatos > button {
+    inline-size: 3.25rem;
+    font-size: 0.75rem;
+  }
+
+  /* La raya está a la altura de los tres votos, y pasa por todas las torres. */
+  .plazos-torres {
+    --voto: 0.5rem;
+    --raya: calc(3 * (var(--voto) + 1px));
+    display: flex;
+    gap: 0.375rem;
+    align-items: end;
+    inline-size: max-content;
+    min-inline-size: 100%;
+    block-size: 2.75rem;
+    background: linear-gradient(var(--tinta) 0 0) 0 calc(100% - 0.875rem - var(--raya)) / 100% 1px no-repeat;
+  }
+
+  .plazos-raya {
+    flex: none;
+    align-self: end;
+    inline-size: 2.25rem;
+    margin-block-end: calc(0.875rem + var(--raya) - 1em);
+    font-family: var(--letra-interfaz);
+    font-size: var(--letra-chica);
+    line-height: 1;
+  }
+
+  .plazos-torre {
+    display: grid;
+    flex: none;
+    grid-template-rows: auto 0.875rem;
+    justify-items: center;
+    align-content: end;
+    min-inline-size: 1.75rem;
+    min-block-size: 2.5rem;
+  }
+
+  .plazos-torre > span {
+    display: flex;
+    gap: 1px;
+    align-items: end;
+  }
+
+  .plazos-torre > span > i {
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 1px;
+  }
+
+  .plazos-torre > span > i > i {
+    inline-size: 0.375rem;
+    block-size: var(--voto);
+    background: var(--tinta);
+  }
+
+  .plazos-torre > span > i[data-gana] > i {
+    background: var(--acento);
+  }
+
+  .plazos-torre > small {
+    font-family: var(--letra-codigo);
+    font-size: var(--letra-chica);
+    line-height: 0.875rem;
+  }
+
+  .plazos-torre[data-actual] > small {
+    font-weight: var(--peso-fuerte);
+  }
+
+  @media (forced-colors: active) {
+    .plazos-aguja[data-presentada],
+    .plazos-torre > span > i > i {
+      background: CanvasText;
+      forced-color-adjust: none;
+    }
+
+    .plazos-llega[data-vota],
+    .plazos-torre > span > i[data-gana] > i {
+      background: Highlight;
+      forced-color-adjust: none;
+    }
+  }
+}

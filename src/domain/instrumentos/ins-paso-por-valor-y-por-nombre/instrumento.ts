@@ -30,10 +30,11 @@ export const mesaDelPaso: Mesa<Configuracion, Estado, Accion, Suceso> = {
       'Que ningún compilador copia el texto. Pasa la dirección de un trozo de programa que calcula el argumento, y el resultado es el mismo.',
       'El informe pone entre paréntesis todos los argumentos que puede. Aquí, solo los que llevan operaciones.',
       'Aquí hay tres procedimientos, un array de cuatro elementos y dos variables. Lo que hay es siempre lo mismo al empezar.',
+      'Cuando un `for` agota su lista, el informe deja sin definir lo que vale su variable. Aquí se queda con el valor que lo ha parado.',
     ],
     fuentes: [
       informe('§4.7.3.1 a §4.7.3.3'),
-      informe('§4.6.4.2'),
+      informe('§4.6.4.2 y §4.6.5'),
       { recurso: '05-2005-wirth-good-ideas-through-the-looking-glass', lugar: '§4.6, p. 17' },
     ],
   },

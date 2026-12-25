@@ -1,0 +1,294 @@
+@import '../formas/formas.css';
+
+@layer componentes {
+  .calificacion__marca {
+    inline-size: 0.75rem;
+    block-size: 0.75rem;
+    fill: none;
+    stroke: currentcolor;
+    stroke-width: 1.75;
+  }
+
+  .calificacion__candado {
+    flex: none;
+    inline-size: 0.6875rem;
+    block-size: 0.8125rem;
+    fill: none;
+    stroke: var(--tinta-secundaria);
+    stroke-width: 1.25;
+  }
+
+  .calificacion__candado[data-cerrado] {
+    stroke: var(--tinta);
+  }
+
+  .calificacion__candado[data-cerrado] > rect {
+    fill: var(--tinta);
+  }
+
+  .calificacion__tipo {
+    display: inline-flex;
+    gap: 0.125rem;
+    align-items: center;
+  }
+
+  /* — La tabla ——————————————————————————————————————————————————————————————— */
+
+  .calificacion__tabla {
+    display: grid;
+    grid-template-columns: 2.25rem repeat(4, minmax(var(--dedo), 1fr));
+    grid-auto-rows: minmax(var(--dedo), 1.625rem);
+    gap: 3px;
+    place-items: center;
+    max-inline-size: 16rem;
+  }
+
+  .calificacion__fila {
+    display: contents;
+  }
+
+  /* «de» habla de las filas y «a», de las columnas. */
+  .calificacion__esquina {
+    position: relative;
+    place-self: stretch;
+    color: var(--tinta-secundaria);
+    font-size: var(--letra-chica);
+    line-height: 1;
+  }
+
+  .calificacion__esquina::before {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      to top right,
+      transparent calc(50% - 1px),
+      var(--linea-firme) calc(50% - 1px) 50%,
+      transparent 50%
+    );
+    print-color-adjust: exact;
+    content: '';
+  }
+
+  .calificacion__esquina > small {
+    position: absolute;
+    inset-block-end: 0.0625rem;
+    inset-inline-start: 0.125rem;
+    font-size: inherit;
+  }
+
+  .calificacion__esquina > small + small {
+    inset-block: 0.0625rem auto;
+    inset-inline: auto 0.125rem;
+  }
+
+  .calificacion__casilla {
+    display: grid;
+    place-items: center;
+    place-self: stretch;
+    border: var(--trazo) solid var(--linea-firme);
+    border-radius: 2px;
+    background: var(--papel-elevado);
+  }
+
+  .calificacion__casilla:not([data-veredicto='si']) {
+    border-color: var(--linea);
+    background: var(--papel-hundido);
+    color: var(--tinta-secundaria);
+  }
+
+  .calificacion__casilla[data-veredicto='deja-un-hueco'] {
+    background:
+      repeating-linear-gradient(-45deg, var(--linea) 0 1px, transparent 1px 5px), var(--papel-hundido);
+    print-color-adjust: exact;
+    color: var(--tinta);
+  }
+
+  /* La que cambia de un lenguaje a otro. */
+  .calificacion__casilla[data-veredicto='no-en-c'] {
+    border: var(--trazo) dashed var(--acento);
+    color: var(--acento);
+  }
+
+  .calificacion__casilla[data-probando] {
+    outline: var(--trazo-firme) solid var(--acento);
+    outline-offset: 0;
+  }
+
+  /* — El programa ———————————————————————————————————————————————————————————— */
+
+  .calificacion__prueba {
+    display: grid;
+    gap: var(--e3);
+    min-inline-size: 0;
+  }
+
+  .calificacion__programa {
+    display: grid;
+  }
+
+  .calificacion__linea {
+    display: grid;
+    grid-template-columns: 0.75rem minmax(0, 1fr) auto;
+    gap: 0.375rem;
+    align-items: center;
+    min-block-size: var(--dedo);
+    padding-inline: 0.25rem;
+    border-inline-start: 3px solid transparent;
+    line-height: 1.2;
+  }
+
+  .calificacion__linea > code,
+  .calificacion__objeto > code {
+    padding: 0;
+    background: none;
+    font-family: var(--letra-codigo);
+    font-size: 0.75rem;
+  }
+
+  .calificacion__linea > small {
+    color: var(--tinta-secundaria);
+    font-size: var(--letra-chica);
+  }
+
+  .calificacion__linea[data-como='puede'] > .calificacion__marca {
+    stroke: var(--acento);
+  }
+
+  .calificacion__linea:is([data-como='no'], [data-como='queda']) {
+    color: var(--tinta-secundaria);
+  }
+
+  .calificacion__linea[data-como='no'] > code {
+    text-decoration: line-through;
+  }
+
+  .calificacion__linea[data-ahora] {
+    border-color: var(--acento);
+    background: var(--acento-suave);
+  }
+
+  /* — La memoria ————————————————————————————————————————————————————————————— */
+
+  .calificacion__memoria {
+    display: grid;
+    grid-template-rows: 1fr 1fr;
+    grid-template-columns: minmax(0, 1fr) 1.25rem minmax(0, 1fr) 1.25rem minmax(0, 1fr);
+    row-gap: 0.375rem;
+    align-items: center;
+  }
+
+  .calificacion__objeto {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0 0.125rem;
+    align-items: center;
+    min-block-size: 2.625rem;
+    padding: 0.125rem 0.25rem;
+    border: var(--trazo) solid var(--tinta);
+    border-radius: 2px;
+    background: var(--papel-elevado);
+    line-height: 1.2;
+  }
+
+  .calificacion__objeto > b {
+    grid-column: 1 / -1;
+    font-family: var(--letra-codigo);
+    font-size: var(--letra-chica);
+    font-weight: inherit;
+    white-space: nowrap;
+  }
+
+  .calificacion__objeto:is([data-objeto='q'], [data-objeto='p']) {
+    grid-row: 1 / -1;
+  }
+
+  .calificacion__objeto[data-objeto='p'] {
+    grid-column: 3;
+  }
+
+  .calificacion__objeto:is([data-objeto='letra'], [data-objeto='otra']) {
+    grid-column: 5;
+  }
+
+  .calificacion__objeto:is([data-objeto='letra'], [data-objeto='otra']) > b {
+    font-size: var(--letra-de-dato);
+  }
+
+  .calificacion__objeto[data-falta] {
+    border-style: dashed;
+    color: var(--tinta-secundaria);
+  }
+
+  .calificacion__objeto[data-rota] {
+    background: repeating-linear-gradient(-45deg, var(--acento-suave) 0 4px, var(--papel-elevado) 4px 8px);
+    box-shadow: inset 0 0 0 var(--trazo) var(--tinta);
+    print-color-adjust: exact;
+  }
+
+  /* Cada valor sobre su propio papel, para que las rayas no crucen la letra. */
+  .calificacion__objeto[data-rota] > b {
+    justify-self: start;
+    padding-inline: 0.125rem;
+    background: var(--papel-elevado);
+  }
+
+  .calificacion__flecha {
+    position: relative;
+    grid-row: 1 / -1;
+    grid-column: 2;
+    block-size: 10px;
+  }
+
+  .calificacion__flecha::before,
+  .calificacion__flecha::after {
+    position: absolute;
+    background: var(--tinta);
+    print-color-adjust: exact;
+    content: '';
+  }
+
+  .calificacion__flecha::before {
+    inset-block: 4px;
+    inset-inline: 0 6px;
+  }
+
+  .calificacion__flecha::after {
+    inset-block: 0;
+    inset-inline-end: 1px;
+    inline-size: 8px;
+    clip-path: polygon(0 0, 100% 50%, 0 100%);
+  }
+
+  .calificacion__salto {
+    grid-row: 1 / -1;
+    grid-column: 4;
+    inline-size: 100%;
+    block-size: 100%;
+    overflow: visible;
+  }
+
+  .calificacion__salto > path {
+    fill: none;
+    stroke: var(--tinta);
+    stroke-width: 2px;
+    vector-effect: non-scaling-stroke;
+  }
+
+  /* La punta va pegada a la letra a la que se llega. */
+  .calificacion__objeto[data-llega]::before {
+    position: absolute;
+    inset-block-start: calc(50% - 5px);
+    inset-inline-end: 100%;
+    inline-size: 8px;
+    block-size: 10px;
+    background: var(--tinta);
+    print-color-adjust: exact;
+    clip-path: polygon(0 0, 100% 50%, 0 100%);
+    content: '';
+  }
+
+  :is(.calificacion__flecha, .calificacion__salto > path)[data-encendida] {
+    stroke: var(--acento);
+  }
+}

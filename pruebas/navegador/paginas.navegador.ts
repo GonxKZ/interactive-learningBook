@@ -25,6 +25,26 @@ const SIN_MONTAJE = readdirSync(CARPETA)
   .map((id, cual) => ({ id, frases: 1 + ((cual * 5) % 9) }))
   .filter(({ id }) => !existsSync(`${CARPETA}${id}/montaje.ts`));
 const PARRAFO = 'Un párrafo del capítulo, para que cada lámina empiece a una altura distinta de la hoja. ';
+/** Soluciones que empiezan por algo más largo que media página. */
+const LARGAS = [
+  ['```txt', ...Array.from({ length: 20 }, (_, i) => `renglón ${i + 1} de un programa`), '```'].join('\n'),
+  Array.from({ length: 4 }, (_, i) => `${i + 1}. ${PARRAFO.repeat(5)}`).join('\n'),
+  PARRAFO.repeat(10),
+  ['| Uno | Dos |', '|---|---|', ...Array.from({ length: 12 }, () => `| ${PARRAFO} | algo |`)].join('\n'),
+];
+/** Con ocho renglones de separación entre una altura y la siguiente, y sin repetir ninguna. */
+const CON_SOLUCIONES = Array.from({ length: 16 }, (_, i) =>
+  [
+    PARRAFO.repeat(1 + ((i * 5) % 16)),
+    `<Ejercicio id="uno-${i}" titulo="Uno largo" tipo="codigo">`,
+    'Escríbelo.',
+    '<Solucion>',
+    LARGAS[i % LARGAS.length],
+    'Y un renglón más.',
+    '</Solucion>',
+    '</Ejercicio>',
+  ].join('\n\n'),
+).join('\n\n');
 const VENTANAS = [
   { width: 1366, height: 768, abrir: true },
   { width: 390, height: 844, abrir: true },
@@ -47,6 +67,7 @@ test.beforeAll(async () => {
   const { bien, avisos } = await construir('paginas', {
     ...Object.fromEntries(textos),
     'v2/hilos.mdx': conTodas.join('\n'),
+    'v2/planificacion.mdx': CON_SOLUCIONES,
   });
   expect(bien, avisos).toBe(true);
   servidor = await servirCarpeta(fileURLToPath(new URL('.cache/construccion/paginas/dist/', RAIZ)));
@@ -147,6 +168,37 @@ test('el título de una lámina que aún no tiene dibujo va en la página de su 
     // Con el teléfono tumbado, lo que hay se queda con la página entera y el título va en la de antes.
     if (ventana.height > 512)
       expect((await medir(page, false)).solos, `a ${ventana.width} × ${ventana.height}`).toEqual([]);
+  }
+});
+
+test('una solución larga empieza donde caben su rótulo y cinco renglones, y al abrirla no se mueve', async ({
+  page,
+}) => {
+  test.setTimeout(240_000);
+  for (const { width, height } of VENTANAS) {
+    await page.setViewportSize({ width, height });
+    await page.goto(`${servidor.origen}/libro/planificacion/`);
+    await page.evaluate(() => document.fonts.ready);
+    await expect(page.locator('.ed-solapa[data-larga]')).toHaveCount(16);
+    /** Lo que se queda en blanco delante de cada una que pasa a la página siguiente, si ya cabía. */
+    const huecos = await page.evaluate(() => {
+      const paginas = document.querySelector('.hojas > .paginas');
+      if (paginas === null) throw new Error('No hay libro');
+      const { lineHeight, paddingBottom } = getComputedStyle(paginas);
+      const pie = paginas.getBoundingClientRect().bottom - parseFloat(paddingBottom);
+      return [...document.querySelectorAll('.ed-solapa[data-larga]')].flatMap((solapa) => {
+        const [suya] = solapa.getClientRects();
+        const antes = [...(solapa.previousElementSibling?.getClientRects() ?? [])].at(-1);
+        if (suya === undefined || antes === undefined) return ['no se ve'];
+        const margen = parseFloat(getComputedStyle(solapa).marginTop);
+        const pide = margen + 44 + 5 * parseFloat(lineHeight);
+        return Math.abs(suya.left - antes.left) < 60 || pie - antes.bottom <= pide + 1
+          ? []
+          : [`sobran ${Math.round(pie - antes.bottom - pide)} px`];
+      });
+    });
+    expect(huecos, `a ${width} × ${height}`).toEqual([]);
+    expect(await medir(page, true), `a ${width} × ${height}`).toMatchObject({ partidas: [], movidas: [] });
   }
 });
 

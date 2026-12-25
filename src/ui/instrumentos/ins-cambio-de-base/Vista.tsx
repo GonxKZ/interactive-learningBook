@@ -76,8 +76,22 @@ function UnBit({ estado, lugar, debajo, cambiar = null, pieza }: PropsDeBit) {
 
 /* Lo que se saca dividiendo ------------------------------------------------------------------------- */
 
+interface SinContestar {
+  /** Si está puesta la pregunta de por qué lado empiezan a salir las cifras, y no se ha contestado. */
+  readonly porContestar: boolean;
+}
+
 /** Los dos montones de cada división, encima del bit que sobra. El de la izquierda es el que se vuelve a partir. */
-function Montones({ estado, pieza }: Tocable) {
+function Montones({ estado, porContestar, pieza }: Tocable & SinContestar) {
+  if (porContestar && estado.filas.length === 0) {
+    const medidas: Medidas = { '--nivel': 1 };
+    return (
+      <span className="base-llega" data-entera="" style={medidas}>
+        <b>{enDecimal(estado.patron)}</b>
+        <i data-abierto="" />
+      </span>
+    );
+  }
   // El más alto de todos es el primero, y con él se mide lo demás.
   const mayor = Math.max(1, Math.floor(estado.patron / 2));
   const nivelDe = (numero: number): number => Math.min(1, numero / mayor);
@@ -163,19 +177,22 @@ function Escalones({ estado, pieza }: Tocable) {
 }
 
 /** La cuenta encima de los bits, cada paso en la columna del suyo. */
-function EnColumnas({ estado, pieza }: Tocable) {
+function EnColumnas({ estado, porContestar, pieza }: Tocable & SinContestar) {
   const { anchura, metodo, conSigno } = estado;
   const medidas: Medidas = { '--bits': anchura, '--suelo': metodo === 'pesos' && conSigno ? 0.5 : 0 };
   return (
     <>
       <div className="base-columnas base-grafica" data-metodo={metodo} style={medidas}>
         {metodo === 'restos' ? (
-          <Montones estado={estado} pieza={pieza} />
+          <Montones estado={estado} porContestar={porContestar} pieza={pieza} />
         ) : (
-          <Escalones estado={estado} pieza={pieza} />
+          <>
+            <small aria-hidden="true">0</small>
+            <Escalones estado={estado} pieza={pieza} />
+          </>
         )}
       </div>
-      <span className="base-columnas" style={medidas} {...pieza('patron')}>
+      <span className="base-columnas" data-metodo={metodo} style={medidas} {...pieza('patron')}>
         {lugaresDe(anchura).map((lugar) => (
           <UnBit
             key={lugar}
@@ -286,7 +303,7 @@ function Escrituras({ estado, pieza }: Tocable) {
   );
 }
 
-function Vista({ estado, paso, pieza, actuar }: Props) {
+function Vista({ estado, paso, medio, pieza, actuar }: Props) {
   const { metodo, anchura } = estado;
   const medidas: Medidas = {
     '--t': `clamp(0, calc(var(--paso, ${paso}) - ${Math.max(0, paso - 1)}), 1)`,
@@ -304,7 +321,7 @@ function Vista({ estado, paso, pieza, actuar }: Props) {
         {metodo === 'grupos' ? (
           <EnGrupos estado={estado} pieza={pieza} actuar={actuar} />
         ) : (
-          <EnColumnas estado={estado} pieza={pieza} />
+          <EnColumnas estado={estado} porContestar={actuar === null && medio === 'pantalla'} pieza={pieza} />
         )}
         <Escrituras estado={estado} pieza={pieza} />
       </div>

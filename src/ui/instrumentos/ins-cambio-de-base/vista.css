@@ -53,6 +53,20 @@
     min-inline-size: 0;
   }
 
+  /* A la izquierda de los escalones queda sitio para el 0 de su raya. */
+  .base-columnas[data-metodo='pesos'] {
+    box-sizing: border-box;
+    padding-inline-start: 0.5rem;
+  }
+
+  /* A la altura de su raya, o encima si es la de abajo. */
+  .base-grafica > small {
+    position: absolute;
+    inset-block-end: max(0px, calc(var(--mide) * var(--suelo) - 0.5 * var(--rotulo)));
+    inset-inline-start: 0;
+    font-size: inherit;
+  }
+
   /* La mitad que acaba de llegar, antes de partirse. */
   .base-llega > i {
     inset-block-end: 0;
@@ -64,6 +78,20 @@
 
   .base-llega > [data-abierto] {
     border-block-start: 0;
+  }
+
+  /* Antes de contestar no es de ninguna columna, y las ocupa todas. */
+  .base-grafica > [data-entera] {
+    grid-column: 1 / -1;
+  }
+
+  .base-llega[data-entera] > i {
+    inset-inline: 0;
+  }
+
+  .base-llega[data-entera] > b {
+    font-size: 0.9375rem;
+    font-weight: var(--peso-fuerte);
   }
 
   .base-grafica > span > :is(b, i) {
@@ -140,7 +168,7 @@
   .base-grafica[data-metodo='pesos']::before {
     position: absolute;
     inset-block-end: calc(var(--mide) * var(--suelo) - 1px);
-    inset-inline: 0;
+    inset-inline: 0.5rem 0;
     border-block-end: var(--trazo-firme) solid var(--tinta);
     content: '';
   }
@@ -159,7 +187,8 @@
 
   .base-escalon[data-baja] > b {
     background: var(--papel-elevado);
-    inset-inline: 8%;
+    inset-inline: 2%;
+    white-space: nowrap;
   }
 
   .base-escalon[data-hundido] > b {

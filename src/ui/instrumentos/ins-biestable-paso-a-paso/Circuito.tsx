@@ -6,6 +6,7 @@ import type { Bit, Bits } from '#dominio/circuitos/con-memoria.ts';
 import { porCambiar } from '#dominio/instrumentos/ins-biestable-paso-a-paso/lecturas.ts';
 import type { mesaDelBiestable } from '#dominio/instrumentos/ins-biestable-paso-a-paso/instrumento.ts';
 import type { PropsDeVista } from '../../laboratorio/vista.ts';
+import { sinRaya } from '../cronograma/negada.ts';
 import type { Medidas } from '../formas/comun.ts';
 import { enQueSeQueda } from './textos.ts';
 import { ANCHO, MANDO, planoDe, trazo } from './geometria.ts';
@@ -202,8 +203,13 @@ export function Circuito({ estado, anterior, paso, medio, pieza, relacion, actua
                   width={largo}
                   height={28}
                 />
-                <text className="biestable__nombre" x={rotulo.x} y={rotulo.y}>
-                  {mando.nombre}
+                <text
+                  className="biestable__nombre"
+                  data-negada={sinRaya(mando.nombre).negada}
+                  x={rotulo.x}
+                  y={rotulo.y}
+                >
+                  {sinRaya(mando.nombre).letra}
                 </text>
               </g>
             );
@@ -236,8 +242,14 @@ export function Circuito({ estado, anterior, paso, medio, pieza, relacion, actua
             />
           ))}
           {plano.rotulos.map(({ texto, en }) => (
-            <text key={texto} className="biestable__nombre" x={en[0]} y={en[1]}>
-              {texto}
+            <text
+              key={texto}
+              className="biestable__nombre"
+              data-negada={sinRaya(texto).negada}
+              x={en[0]}
+              y={en[1]}
+            >
+              {sinRaya(texto).letra}
             </text>
           ))}
         </svg>

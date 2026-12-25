@@ -143,6 +143,10 @@
     color: var(--tinta-secundaria);
   }
 
+  .biestable__nombre[data-negada] {
+    text-decoration: overline 1px;
+  }
+
   .biestable .biestable__hace {
     text-anchor: start;
   }

@@ -22,6 +22,10 @@
     font-size: 0.75rem;
   }
 
+  .cronograma__nombre[data-negada] {
+    text-decoration: overline 1px;
+  }
+
   .cronograma__via {
     position: relative;
     block-size: 0.875rem;

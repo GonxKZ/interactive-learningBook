@@ -4,6 +4,7 @@
  */
 import type { Medidas } from '../formas/comun.ts';
 import { numerosDe } from '../formas/ejes.ts';
+import { sinRaya } from './negada.ts';
 import { tramosLlenos } from './tramos.ts';
 import type { Tramo } from './tramos.ts';
 
@@ -50,7 +51,9 @@ export function Cronograma({
     <div className="cronograma" style={medidas} role="img" aria-label={dice}>
       {senales.map(({ nombre, llena, ventanas = [] }, fila) => (
         <span key={nombre} className="cronograma__senal" style={{ gridRow: fila + 1 }}>
-          <span className="cronograma__nombre">{nombre}</span>
+          <span className="cronograma__nombre" data-negada={sinRaya(nombre).negada}>
+            {sinRaya(nombre).letra}
+          </span>
           <span className="cronograma__via">
             <i className="cronograma__andado" style={entre({ desde: 0, hasta: llena.length })} />
             {tramosLlenos(llena).map((tramo) => (

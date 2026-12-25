@@ -24,13 +24,15 @@ import {
 import { registrarVista } from '#ui/laboratorio/vista.ts';
 import type { PropsDeVista } from '#ui/laboratorio/vista.ts';
 import {
-  ALTO_DE_HOJA,
+  altoDeHoja,
   alturasDe,
   anchoDeHoja,
   bocasDe,
   centroDe,
   centroDeArchivo,
   centroDeProceso,
+  filaDeNumero,
+  filasDe,
   hilosDe,
   papelPara,
   PID_DE_BASH,
@@ -62,24 +64,24 @@ const comoAcabo = (fin: Fin): string => (fin.clase === 'codigo' ? `código ${Str
 
 const EN_PANTALLA = 2;
 
-/** El papel continuo de una teletipo: la línea que se ha escrito y lo último que ha salido. */
+/** El papel continuo de una teletipo: la línea que se ha escrito y, debajo, lo último que ha salido. */
 function Terminal({ estado, pieza }: Pick<Props, 'estado' | 'pieza'>) {
   const { terminal, orden } = estado;
   const visto = terminal.length > EN_PANTALLA ? terminal.slice(1 - EN_PANTALLA) : terminal;
   return (
     <div className="prc-terminal" {...pieza('terminal')}>
-      <p>
-        <b>Terminal</b>{' '}
-        <span data-valor>{terminal.length === 0 ? 'sin salida' : lineas(terminal.length)}</span>
-      </p>
-      <p className="prc-pantalla">
-        <code>
-          <i>$</i> {orden}
-        </code>
+      <code className="prc-orden">
+        <i>$</i> {orden}
+      </code>
+      <span className="prc-pantalla">
         {terminal.length > EN_PANTALLA && <code>…</code>}
         {visto.map((linea, lugar) => (
           <code key={terminal.length - visto.length + lugar}>{linea}</code>
         ))}
+      </span>
+      <p>
+        <b>Terminal</b>{' '}
+        <span data-valor>{terminal.length === 0 ? 'sin salida' : lineas(terminal.length)}</span>
       </p>
     </div>
   );
@@ -93,7 +95,7 @@ function situacion(estado: Estado, proceso: Proceso): 'zombi' | 'espera' | 'libr
   return llamadaPendiente(proceso) === null ? 'libre' : 'listo';
 }
 
-const DICHO = { zombi: 'zombi', espera: 'espera', libre: 'en el indicador', listo: 'listo' } as const;
+const DICHO = { zombi: 'zombi', espera: 'espera', libre: 'libre', listo: 'listo' } as const;
 
 function Llamada({
   estado,
@@ -108,7 +110,11 @@ function Llamada({
     );
   const escrita = escribirLlamada(llamada);
   if (actuar === null || esperaDe(estado, proceso) !== null)
-    return <code className="prc-llamada">{escrita}</code>;
+    return (
+      <span className="prc-llamada">
+        <code>{escrita}</code>
+      </span>
+    );
   const { pid } = proceso;
   return (
     <button
@@ -132,6 +138,10 @@ function Hoja(props: Props & { readonly proceso: Proceso; readonly papel: Papel 
   const nace = anterior !== null && antes === undefined;
   const cambiaDePrograma = antes !== undefined && antes.nombre !== nombre;
   const estilo: Medidas = { '--x': centroDeProceso(papel, pid) };
+  const enSuSitio = (numero: number): Medidas => ({
+    '--x': sitioDeNumero(papel, pid, numero),
+    '--fila': filaDeNumero(papel, pid, numero),
+  });
   const como = situacion(estado, proceso);
   return (
     <div
@@ -151,22 +161,22 @@ function Hoja(props: Props & { readonly proceso: Proceso; readonly papel: Papel 
         <small data-valor>{DICHO[como]}</small>
       </p>
       <Llamada {...props} />
-      <span className="prc-numeros">
-        {descriptores.map(({ numero }) => {
-          const clase = abiertoDe(estado, proceso, numero)?.clase ?? 'terminal';
-          const sitio: Medidas = { '--x': sitioDeNumero(papel, numero) };
-          return (
-            <span
-              key={numero}
-              className="prc-numero"
-              data-lleva={clase}
-              style={sitio}
-              {...pieza(`${idDe(pid)}/descriptor-${String(numero)}`)}
-            >
-              {numero}
-            </span>
-          );
-        })}
+      <span className="prc-numeros" data-filas={filasDe(papel, pid)}>
+        {/* Los huecos libres también se ven: el siguiente se queda con el más pequeño. */}
+        {Array.from({ length: papel.numeros }, (_, numero) => (
+          <i key={numero} className="prc-libre" style={enSuSitio(numero)} aria-hidden />
+        ))}
+        {descriptores.map(({ numero }) => (
+          <span
+            key={numero}
+            className="prc-numero"
+            data-lleva={abiertoDe(estado, proceso, numero)?.clase ?? 'terminal'}
+            style={enSuSitio(numero)}
+            {...pieza(`${idDe(pid)}/descriptor-${String(numero)}`)}
+          >
+            {numero}
+          </span>
+        ))}
       </span>
     </div>
   );
@@ -244,6 +254,7 @@ function Tubo({
   );
 }
 
+/** Las que caben al lado del nombre. */
 const RAYAS_COMO_MUCHO = 5;
 const LETRAS_DE_UNA_LINEA = 8;
 
@@ -339,7 +350,7 @@ function Hilos({
           <path
             key={`espera-${String(proceso.pid)}`}
             className="prc-espera"
-            d={`M${String(x)} ${String(alto.hijos + ALTO_DE_HOJA)}V${String(alto.tubos)}`}
+            d={`M${String(x)} ${String(alto.hijos + altoDeHoja(papel, proceso.pid))}V${String(alto.tubos)}`}
             {...relacion(idDe(proceso.pid), espera.tuberia)}
           />,
         ];
@@ -350,23 +361,32 @@ function Hilos({
 
 /* — Todo junto ———————————————————————————————————————————————————————————————— */
 
-/** Lo que mide como poco un hueco de descriptor, para que se acierte con el dedo. */
-const HUECO = 1.5;
+const PRIMER_HIJO = PID_DE_BASH + 1;
+
+/** Lo más estrecho que puede ser el papel, en `rem`. Si no cabe, se desliza. */
+function anchoMinimo(papel: Papel): number {
+  // Un descriptor, para que se acierte con el dedo; un nombre con su situación, y un archivo con el suyo.
+  const [dedo, letrero, archivo] = [1.5, 6.5, 4.5];
+  const [bash, hijo] = [anchoDeHoja(papel, PID_DE_BASH) / 100, anchoDeHoja(papel, PRIMER_HIJO) / 100];
+  return Math.max((dedo * papel.numeros + 0.125) / bash, letrero / hijo, archivo * papel.archivos);
+}
 
 function Vista(props: Props) {
   const { estado, configuracion, paso, pieza } = props;
   const papel = elPapel(configuracion);
   const alto = alturasDe(papel);
-  const hoja = anchoDeHoja(papel);
   const medidas: Medidas = {
     '--este-paso': paso,
-    '--minimo': `${String(Number(((100 * HUECO * papel.numeros) / hoja).toFixed(2)))}rem`,
+    '--minimo': `${anchoMinimo(papel).toFixed(2)}rem`,
     '--alto': `${String(alto.entero)}rem`,
     '--y-bash': `${String(alto.bash)}rem`,
     '--y-hijos': `${String(alto.hijos)}rem`,
     '--y-tubos': `${String(alto.tubos)}rem`,
+    '--y-lenguetas': `${String(alto.lenguetas)}rem`,
     '--y-archivos': `${String(alto.archivos)}rem`,
-    '--hoja': enTanto(hoja),
+    '--bash': enTanto(anchoDeHoja(papel, PID_DE_BASH)),
+    '--hoja': enTanto(anchoDeHoja(papel, PRIMER_HIJO)),
+    '--alto-de-hijo': `${String(altoDeHoja(papel, PRIMER_HIJO))}rem`,
     '--numeros': papel.numeros,
     '--archivo': enTanto(100 / Math.max(1, papel.archivos) - 2),
   };

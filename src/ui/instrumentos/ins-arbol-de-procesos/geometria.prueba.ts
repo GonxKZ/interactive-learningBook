@@ -3,13 +3,14 @@ import { mesaDelArbol } from '#dominio/instrumentos/ins-arbol-de-procesos/instru
 import { avanzar, iniciar, puedenAvanzar } from '#dominio/instrumentos/ins-arbol-de-procesos/maquina.ts';
 import type { Configuracion, Estado } from '#dominio/instrumentos/ins-arbol-de-procesos/maquina.ts';
 import {
-  ALTO_DE_HOJA,
+  altoDeHoja,
   alturasDe,
   anchoDeHoja,
   bocasDe,
   centroDe,
   centroDeArchivo,
   centroDeProceso,
+  filaDeNumero,
   hilosDe,
   papelPara,
   ramaDe,
@@ -37,25 +38,32 @@ function historia(configuracion: Configuracion, pasos = 60): readonly Estado[] {
 
 describe('el papel que hace falta', () => {
   it('una hoja por orden, y tantos huecos como descriptores llegue a haber', () => {
-    expect(papelPara(con('ls'))).toEqual({ ordenes: ['ls'], numeros: 3, archivos: 0 });
+    expect(papelPara(con('ls'))).toEqual({ ordenes: ['ls'], numeros: 3, archivos: 0, abiertos: false });
     expect(papelPara(con('ls > lista.txt', [{ nombre: 'a', lineas: [] }]))).toEqual({
       ordenes: ['ls'],
       numeros: 4,
       archivos: 2,
+      abiertos: true,
     });
-    expect(papelPara(con('ls | wc -l'))).toEqual({ ordenes: ['ls', 'wc -l'], numeros: 5, archivos: 0 });
+    expect(papelPara(con('ls | wc -l', [{ nombre: 'a', lineas: [] }]))).toEqual({
+      ordenes: ['ls', 'wc -l'],
+      numeros: 5,
+      archivos: 1,
+      abiertos: false,
+    });
     expect(papelPara(con('yes | head -2')).numeros).toBe(5);
   });
 
   it('una línea que no se entiende deja sitio para bash y nada más', () => {
-    expect(papelPara(con('ls |'))).toEqual({ ordenes: [], numeros: 3, archivos: 0 });
+    expect(papelPara(con('ls |'))).toEqual({ ordenes: [], numeros: 3, archivos: 0, abiertos: false });
   });
 
   it('en ninguna escena hace falta más sitio del que se ha guardado', () => {
     for (const { configuracion } of mesaDelArbol.escenarios) {
       const papel = papelPara(configuracion);
-      for (const { procesos, archivos } of historia(configuracion)) {
+      for (const { procesos, archivos, abiertos } of historia(configuracion)) {
         expect(archivos.length).toBeLessThanOrEqual(papel.archivos);
+        if (!papel.abiertos) expect(abiertos.map(({ clase }) => clase)).not.toContain('archivo');
         for (const { descriptores } of procesos)
           for (const { numero } of descriptores) expect(numero).toBeLessThan(papel.numeros);
       }
@@ -64,15 +72,42 @@ describe('el papel que hace falta', () => {
 });
 
 describe('dónde va cada cosa', () => {
-  const papel = { ordenes: ['ls', 'wc'], numeros: 5, archivos: 2 };
+  const papel = { ordenes: ['ls', 'wc'], numeros: 5, archivos: 2, abiertos: true };
+  const NUMEROS = [0, 1, 2, 3, 4];
 
   it('bash en medio, y sus hijos repartidos', () => {
     expect([100, 101, 102].map((pid) => centroDeProceso(papel, pid))).toEqual([50, 25, 75]);
-    expect(anchoDeHoja(papel)).toBe(47);
-    expect(anchoDeHoja({ ...papel, ordenes: ['ls'] })).toBe(62);
+    expect([100, 101].map((pid) => anchoDeHoja(papel, pid))).toEqual([62, 47]);
+    expect(anchoDeHoja({ ...papel, ordenes: ['ls'] }, 101)).toBe(62);
     expect(centroDe({ ...papel, ordenes: [] }, 0)).toBe(50);
-    expect([0, 4].map((numero) => sitioDeNumero(papel, numero))).toEqual([10, 90]);
     expect([0, 1].map((lugar) => centroDeArchivo(papel, lugar))).toEqual([25, 75]);
+  });
+
+  it('los descriptores de bash van en fila, y los de sus hijos también si solo hay uno', () => {
+    const uno = { ...papel, ordenes: ['ls'] };
+    for (const [cual, pid] of [
+      [papel, 100],
+      [uno, 100],
+      [uno, 101],
+    ] as const) {
+      expect(NUMEROS.map((numero) => sitioDeNumero(cual, pid, numero))).toEqual([10, 30, 50, 70, 90]);
+      expect(NUMEROS.map((numero) => filaDeNumero(cual, pid, numero))).toEqual([0, 0, 0, 0, 0]);
+    }
+  });
+
+  it('con dos hijos van al tresbolillo, y los de arriba caen entre los de abajo', () => {
+    const sitios = NUMEROS.map((numero) => ({
+      x: sitioDeNumero(papel, 101, numero),
+      fila: filaDeNumero(papel, 101, numero),
+    }));
+    expect(sitios.map(({ fila }) => fila)).toEqual([0, 1, 0, 1, 0]);
+    const entre = (100 * 2) / (papel.numeros + 1);
+    for (const una of sitios)
+      for (const otra of sitios)
+        if (una !== otra)
+          expect(Math.abs(una.x - otra.x)).toBeGreaterThanOrEqual(
+            (una.fila === otra.fila ? entre : entre / 2) - 1e-9,
+          );
   });
 
   it('una tubería va de debajo de quien escribe a debajo de quien lee', () => {
@@ -82,10 +117,19 @@ describe('dónde va cada cosa', () => {
   });
 
   it('solo se guarda sitio para las tuberías y los archivos si va a haberlos', () => {
-    const { bash, hijos, tubos, archivos, entero } = alturasDe(papel);
-    expect([bash, hijos, tubos, archivos, entero]).toEqual([3.25, 9.5, 16, 19, 22.75]);
-    expect(alturasDe({ ...papel, archivos: 0 }).entero).toBe(18);
-    expect(alturasDe({ ...papel, ordenes: ['ls'] }).archivos).toBe(hijos + ALTO_DE_HOJA + 1);
+    const { bash, hijos, tubos, lenguetas, archivos, entero } = alturasDe(papel);
+    expect([bash, hijos, tubos, lenguetas, archivos, entero]).toEqual([
+      2, 8.125, 15.9375, 18.8125, 20.3125, 22.125,
+    ]);
+    expect(alturasDe({ ...papel, archivos: 0 }).entero).toBe(17.8125);
+    const uno = { ...papel, ordenes: ['ls'] };
+    expect(alturasDe(uno).lenguetas).toBe(hijos + altoDeHoja(uno, 101) + 1);
+  });
+
+  it('sin nadie que abra un archivo no se guarda sitio para su lengüeta, y cabe en un teléfono', () => {
+    const { archivos, entero } = alturasDe({ ...papel, abiertos: false });
+    expect(archivos).toBeCloseTo(18.1875);
+    expect(entero).toBe(20);
   });
 
   it('dos veces abierto, dos lengüetas en el mismo archivo', () => {
@@ -94,9 +138,18 @@ describe('dónde va cada cosa', () => {
   });
 
   it('la rama sale de la hoja de bash y llega a la del hijo', () => {
-    expect(ramaDe({ ...papel, ordenes: ['ls'] }, 0)).toBe('M50 8.63C50 9.06 50 9.06 50 9.5');
-    expect(ramaDe(papel, 0)).toMatch(/^M30\.5 8\.63C.* 30\.5 9\.5$/u);
-    expect(ramaDe(papel, 1)).toMatch(/^M69\.5 8\.63C.* 69\.5 9\.5$/u);
+    expect(ramaDe({ ...papel, ordenes: ['ls'] }, 0)).toBe('M50 7.38C50 7.75 50 7.75 50 8.13');
+    expect(ramaDe(papel, 0)).toMatch(/^M31\.4 7\.38C.* 31\.4 8\.13$/u);
+    expect(ramaDe(papel, 1)).toMatch(/^M68\.6 7\.38C.* 68\.6 8\.13$/u);
+  });
+
+  it('las ramas salen de entre dos descriptores de bash', () => {
+    const { numeros } = papel;
+    for (const orden of [0, 1]) {
+      const x = Number(/^M([\d.]+)/u.exec(ramaDe(papel, orden))?.[1]);
+      const dentro = ((x - 50) / anchoDeHoja(papel, 100)) * numeros + numeros / 2;
+      expect(dentro).toBeCloseTo(Math.round(dentro), 5);
+    }
   });
 });
 
@@ -113,10 +166,12 @@ describe('los hilos', () => {
         descriptores.filter(({ abierto }) => abierto !== 'terminal'),
       );
       expect(hilos.map(({ hacia }) => hacia)).toEqual(fuera.map(({ abierto }) => abierto));
-      for (const { camino, clase, pid } of hilos) {
+      for (const { camino, clase, pid, numero } of hilos) {
         const numeros = camino.match(/-?\d+(?:\.\d+)?/gu)?.map(Number) ?? [];
-        expect(numeros.at(-1)).toBe(clase === 'archivo' ? alto.archivos : alto.tubos);
-        expect(numeros[1]).toBeCloseTo((pid === 100 ? alto.bash : alto.hijos) + ALTO_DE_HOJA, 1);
+        expect(numeros.at(-1)).toBeCloseTo(clase === 'archivo' ? alto.lenguetas : alto.tubos, 1);
+        const pie = (pid === 100 ? alto.bash : alto.hijos) + altoDeHoja(papel, pid);
+        // En los hijos, los pares van en la fila de arriba, que está 1,5 más alta.
+        expect(numeros[1]).toBeCloseTo(pid === 100 || numero % 2 === 1 ? pie : pie - 1.5, 1);
       }
     }
   });
@@ -126,7 +181,7 @@ describe('los hilos', () => {
     if (conTuberia === undefined) throw new Error('Falta el paso del pipe');
     const [lectura, escritura] = hilosDe(conTuberia, papel);
     expect([lectura?.numero, escritura?.numero]).toEqual([3, 4]);
-    expect(lectura?.camino).toContain(' 50.8 9.5V');
-    expect(escritura?.camino).toContain(' 49.2 9.5V');
+    expect(lectura?.camino).toContain(' 50.8 8.13V');
+    expect(escritura?.camino).toContain(' 49.2 8.13V');
   });
 });

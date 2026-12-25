@@ -190,7 +190,9 @@ function seMira(quien: Quien, estado: Estado): boolean {
       return quien === 'E2';
     case 'cerca':
       return quien === 'E';
-    default:
+    // Los signos van encima de la recta. No son de ninguna pared.
+    case 'signos':
+    case null:
       return acabaDeSalir(quien, estado);
   }
 }
@@ -358,7 +360,7 @@ function nodo({ id, nodo: pieza }: Trozo, estado: Estado): Solido {
     luz: donde !== null && (seMira(id, estado) || (id === 'B' && estado.mira === 'nodo-b')) ? 1 : 0,
     aparte: [0, 1.5, 0],
     turno: 0.2,
-    impresos: donde === null ? [] : [letra(letraDe(id), 1.85, [0, 0], { letra: 'interfaz' })],
+    impresos: donde === null ? [] : [letra(letraDe(id), 1.74, [0, 0], { letra: 'interfaz' })],
   });
 }
 
@@ -416,8 +418,8 @@ function salida(estado: Estado): readonly Solido[] {
   return [
     caja('mesa-de-salida', 'ojo', [medio, 0, z], [derecha - izquierda, SUELO, hasta - desde], 'carton', {
       impresos: [
-        letra('más cerca', 1.8, [-7.8, 1.6], { letra: 'interfaz' }),
-        letra('más lejos', 1.8, [7.9, 1.6], { letra: 'interfaz' }),
+        letra('más cerca', 1.7, [-7.8, 1.6], { letra: 'interfaz' }),
+        letra('más lejos', 1.7, [7.9, 1.6], { letra: 'interfaz' }),
       ],
     }),
     ...ORDEN.flatMap((quien, i): readonly Solido[] => {
@@ -436,7 +438,7 @@ function salida(estado: Estado): readonly Solido[] {
             luz: acabaDeSalir(quien, estado) ? 1 : 0,
             aparte: [0, 1.5, 0],
             turno: 0.6,
-            impresos: esta ? [letra(letraDe(quien), 1.85, [0, 0], { letra: 'interfaz' })] : [],
+            impresos: esta ? [letra(letraDe(quien), 1.74, [0, 0], { letra: 'interfaz' })] : [],
           },
         ),
       ];

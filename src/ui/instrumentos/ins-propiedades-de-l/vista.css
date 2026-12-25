@@ -7,13 +7,13 @@
     --letra-chica: 0.6875rem;
     --letra-de-dato: 0.75rem;
     --dedo: 1.5rem;
-    /* Lo que ocupa el fallo: su nombre, cada número en su renglón y el que salió al azar. */
+    /* Lo que ocupa el fallo: su nombre, los números, que si son largos van cada uno en su renglón, y el del azar. */
     --fallo: calc((1 + var(--numeros)) * var(--dedo) + 1.875rem);
     --numeros: 2;
     --margen: 0.875rem;
 
     display: grid;
-    grid-template: repeat(3, max-content) minmax(8.5rem, 1fr) var(--fallo) / var(--margen) minmax(0, 1fr);
+    grid-template: repeat(3, max-content) minmax(9.25rem, 1fr) var(--fallo) / var(--margen) minmax(0, 1fr);
     block-size: calc(min(var(--alto-de-dibujo), 29rem) + 2 * var(--contorno));
     font-size: var(--letra-de-dato);
     line-height: 1.3;
@@ -82,7 +82,7 @@
   }
 
   .props__origen > span {
-    padding-block: 0.25rem;
+    padding-block: calc((var(--dedo) - 1lh) / 2);
   }
 
   /* — Las tres flechas ————————————————————————————————————————————————————————— */
@@ -112,7 +112,7 @@
   .props__regla > i {
     position: absolute;
     inset-block: -0.125rem 50%;
-    inset-inline-start: calc(0.25rem - var(--margen));
+    inset-inline-start: calc(1px - var(--margen));
     inline-size: calc(var(--margen) - 0.375rem);
     border-inline-start-width: var(--hilo);
     border-block-end-width: var(--hilo);
@@ -128,7 +128,7 @@
   .props > .props__manda {
     grid-area: 2 / 1 / 6 / 2;
     margin-block: 0.875rem calc(var(--fallo) - var(--dedo) / 2);
-    margin-inline: 0.25rem 0.125rem;
+    margin-inline: 1px 0.3125rem;
     border-inline-start-width: var(--hilo);
     border-block-end-width: var(--hilo);
   }
@@ -166,8 +166,20 @@
   /* — El mapa ——————————————————————————————————————————————————————————————————— */
 
   .props__mapa {
+    --pista: 1.5rem;
+
     display: grid;
-    grid-template: 0.625rem minmax(0, 1fr) 1.625rem / 2.25rem minmax(0, 1fr) 0.75rem;
+    grid-template: 0.625rem minmax(0, 1fr) 1.625rem var(--pista) / 2.25rem minmax(0, 1fr) 0.75rem;
+  }
+
+  .props__pista {
+    grid-area: 4 / 1 / auto / -1;
+    align-self: center;
+    color: var(--tinta-secundaria);
+  }
+
+  .props__pista > b {
+    color: var(--tinta);
   }
 
   .props__plano {
@@ -365,7 +377,7 @@
     translate: -50% -50%;
   }
 
-  .props__apuntar:not(:hover, :focus-visible) > :is([data-eje='x'], [data-eje='y']) {
+  .props__apuntar:not(:hover, :focus-visible) > i {
     display: none;
   }
 
@@ -505,7 +517,7 @@
   .props__fallo {
     display: grid;
     grid-row: 5;
-    grid-template-rows: calc(var(--dedo) + 1px) repeat(var(--numeros), var(--dedo)) minmax(0, 1fr);
+    grid-template-rows: calc(var(--dedo) + 1px) max-content minmax(0, 1fr);
   }
 
   .props__fallo > p {
@@ -528,7 +540,19 @@
     margin-inline-start: auto;
   }
 
-  .props__fallo > .props__numero {
+  .props__numeros {
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  .props__numero {
+    display: flex;
+    flex: 1 0 auto;
+    align-items: center;
+    column-gap: 0.5rem;
+    box-sizing: border-box;
+    min-inline-size: 40%;
+    min-block-size: var(--dedo);
     border-block-start: 1px solid var(--linea);
   }
 
@@ -539,6 +563,7 @@
   .props__numero > i {
     flex: 1;
     max-inline-size: 9rem;
+    margin-inline-end: 0.75rem;
     border-block-end: 1px dotted var(--linea-firme);
   }
 
@@ -585,7 +610,9 @@
     }
 
     .props__mapa {
-      grid-template-rows: 0.625rem minmax(0, 1fr) 2.75rem;
+      --pista: 2lh;
+
+      grid-template-rows: 0.625rem minmax(0, 1fr) 2.75rem var(--pista);
     }
 
     .props__trama small:nth-child(even),
@@ -605,7 +632,7 @@
     }
 
     .props__fallo {
-      grid-template-rows: calc(2 * var(--dedo)) repeat(var(--numeros), calc(2 * var(--dedo))) minmax(0, 1fr);
+      grid-template-rows: calc(2 * var(--dedo)) max-content minmax(0, 1fr);
     }
 
     .props__fallo > p:first-child {
@@ -617,6 +644,11 @@
     .props__cruz + span {
       display: block;
       margin-inline-start: 0;
+    }
+
+    .props__numero {
+      flex-shrink: 1;
+      min-block-size: calc(2 * var(--dedo));
     }
 
     .props__numero > b {
@@ -637,6 +669,10 @@
 
   .props[data-en-papel] > .props__tira {
     --boton: 0px;
+  }
+
+  .props[data-en-papel] > .props__mapa {
+    --pista: 0px;
   }
 
   .props[data-en-papel] :is(path, .props__trama, .props__ultimo) {

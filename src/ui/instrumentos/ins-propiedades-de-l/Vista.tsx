@@ -6,6 +6,7 @@ import { useState } from 'react';
 import type { KeyboardEvent, MouseEvent } from 'react';
 import { mesaDePropiedades } from '#dominio/instrumentos/ins-propiedades-de-l/instrumento.ts';
 import { sorteados } from '#dominio/instrumentos/ins-propiedades-de-l/motor.ts';
+import type { Hallazgo } from '#dominio/instrumentos/ins-propiedades-de-l/motor.ts';
 import type { Caso } from '#dominio/instrumentos/ins-propiedades-de-l/propiedad.ts';
 import { numeroEscrito } from '#dominio/texto/numeros.ts';
 import { registrarVista } from '../../laboratorio/vista.ts';
@@ -16,6 +17,8 @@ import type { Medidas } from '../formas/comun.ts';
 import { abreviar, conOtroBit, elMasCercano, enElEje, losUnos, vecino } from './numeros.ts';
 
 type Props = PropsDeVista<typeof mesaDePropiedades>;
+
+const comoSale = ({ veredicto }: Hallazgo): string => (veredicto === 'cumple' ? 'cumple' : 'falla');
 
 /** Las rayas del mapa. En una página estrecha no caben los rótulos de todas. */
 const EN_EL_EJE = [
@@ -98,6 +101,21 @@ function Apuntar({ estado, actuar }: Pick<Props, 'estado'> & Record<'actuar', No
   );
 }
 
+/** Qué se puede hacer con el mapa y, cuando ya se ha tocado, qué ha salido. */
+function Propuesto({ propuesto }: { readonly propuesto: Hallazgo | undefined }) {
+  return (
+    <p className="props__pista">
+      {propuesto === undefined ? (
+        'Toca el mapa y prueba ese caso'
+      ) : (
+        <>
+          <b>{propuesto.caso.map(abreviar).join(' y ')}</b>, {comoSale(propuesto)}
+        </>
+      )}
+    </p>
+  );
+}
+
 function Mapa({ estado, anterior, actuar }: Props) {
   const { nombres, ultimo, menor, camino, propuestos } = estado;
   const casos = sorteados(estado);
@@ -127,6 +145,7 @@ function Mapa({ estado, anterior, actuar }: Props) {
         {ultimo !== null && <i className="props__ultimo" style={sitioDe(ultimo.caso)} />}
         {actuar !== null && <Apuntar estado={estado} actuar={actuar} />}
       </div>
+      {actuar !== null && <Propuesto propuesto={propuestos.at(-1)} />}
       {[0, 1].map((eje) => (
         <span key={eje} className="props__eje" data-eje={eje === 0 ? 'x' : 'y'} aria-hidden="true">
           <code>{nombres[eje]}</code>
@@ -215,7 +234,7 @@ function Trama({ estado, pasos, actuar }: Props) {
           </button>
           {propuesto !== undefined && (
             <span>
-              <b>{propuesto.caso.join()}</b> {propuesto.veredicto === 'cumple' ? 'cumple' : 'falla'}
+              <b>{propuesto.caso.join()}</b> {comoSale(propuesto)}
             </span>
           )}
         </p>
@@ -236,24 +255,26 @@ function Fallo({ estado: { menor, primero, nombres, intentos }, pieza }: Pick<Pr
           </span>
         )}
       </p>
-      {nombres.map((nombre, lugar) => {
-        const numero = menor?.caso[lugar];
-        if (numero === undefined)
+      <div className="props__numeros">
+        {nombres.map((nombre, lugar) => {
+          const numero = menor?.caso[lugar];
+          if (numero === undefined)
+            return (
+              <p key={nombre} className="props__numero">
+                <code>{nombre}</code>
+                <i />
+              </p>
+            );
+          const corto = abreviar(numero);
           return (
-            <p key={nombre} className="props__numero">
+            <p key={nombre} className="props__numero" {...pieza(`fallo/${nombre}`)}>
               <code>{nombre}</code>
-              <i />
+              <b data-valor>{numero}</b>
+              {corto.replace('−', '-') !== numero && <small>{corto}</small>}
             </p>
           );
-        const corto = abreviar(numero);
-        return (
-          <p key={nombre} className="props__numero" {...pieza(`fallo/${nombre}`)}>
-            <code>{nombre}</code>
-            <b data-valor>{numero}</b>
-            {corto.replace('−', '-') !== numero && <small>{corto}</small>}
-          </p>
-        );
-      })}
+        })}
+      </div>
       {primero !== null && (
         <p className="props__primero" {...pieza('fallo/primero')}>
           Al azar salió <b data-valor>{primero.caso.join(' y ')}</b>

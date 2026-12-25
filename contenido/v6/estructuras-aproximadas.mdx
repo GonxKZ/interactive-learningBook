@@ -82,13 +82,15 @@ De ahí sale también lo que cuesta fallar menos. Cada bit que se añade por cla
 
 <Salida ejemplo="estructuras-aproximadas/bloom" paso="memoria" />
 
-<Instrumento id="ins-falsos-positivos" />
+<Instrumento id="ins-falsos-positivos" escena="siete-o-catorce" />
 
 Hay dos cosas que un filtro de Bloom hace mal. La primera es que nunca avisa de que está lleno. Este se preparó para cien mil claves, y siempre cabe otra:
 
 <Salida ejemplo="estructuras-aproximadas/bloom" paso="pasarse" />
 
 Con el doble de lo previsto falla una de cada siete veces, y con ocho veces más dice «quizá» a casi todo. El programa que lo usa sigue funcionando, cada vez más despacio.
+
+<Instrumento id="ins-falsos-positivos" escena="se-llena" />
 
 La segunda es que no se puede borrar, porque al poner a cero los bits de una clave se rompen todas las que compartían alguno con ella:
 
@@ -552,7 +554,7 @@ El fallo habitual es calcular el mejor filtro y no mirar cuánto se mueve la lis
 
 Pon el instrumento en ocho bits por clave. Antes de moverlo, calcula cuántos sitios convienen y qué tasa saldrá. Después busca el mejor probando, y mira cuánto empeora con uno más y con uno menos.
 
-<Instrumento id="ins-falsos-positivos" />
+<Instrumento id="ins-falsos-positivos" escena="libre" />
 
 <Pista>
 

@@ -137,7 +137,7 @@ function placa(estado: Estado): readonly Solido[] {
         }),
       ];
     }),
-    ...cartela('placa/nombre', 'placa', [PLACA - 4.4, 0, 8.2], {
+    ...cartela('placa/nombre', 'placa', [PLACA - 4.4, 0, 7.9], {
       renglones: ['GDDR'],
       cuerpo: 1.3,
       ancho: 5.4,
@@ -145,7 +145,7 @@ function placa(estado: Estado): readonly Solido[] {
     ...cartela(
       'placa/dice',
       cables,
-      [PLACA + 2.9, 0, 8.2],
+      [PLACA + 2.9, 0, 7.9],
       { renglones: ['384 × 21 Gbit/s'], cuerpo: 0.95, ancho: 9, fondo: 2.4 },
       { luz: luzDe(estado, cables, 0.8) },
     ),
@@ -220,7 +220,7 @@ function paquete(estado: Estado): readonly Solido[] {
         ),
       ]),
     ),
-    ...cartela('paquete/nombre', 'paquete', [PAQUETE - 4.4, 0, 8.2], {
+    ...cartela('paquete/nombre', 'paquete', [PAQUETE - 4.4, 0, 7.9], {
       renglones: ['HBM'],
       cuerpo: 1.3,
       ancho: 5.4,
@@ -228,7 +228,7 @@ function paquete(estado: Estado): readonly Solido[] {
     ...cartela(
       'paquete/dice',
       lamina,
-      [PAQUETE + 2.9, 0, 8.2],
+      [PAQUETE + 2.9, 0, 7.9],
       { renglones: ['4096 × 1,8 Gbit/s'], cuerpo: 0.95, ancho: 9, fondo: 2.4 },
       { luz: luzDe(estado, lamina, 0.8) },
     ),

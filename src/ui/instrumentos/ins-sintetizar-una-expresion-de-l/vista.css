@@ -92,7 +92,7 @@
   /* De los ejemplos a las probadas, y de ellas a la encontrada. Las dos flechas bajan por el margen. */
   .sintesis__probadas > i {
     position: absolute;
-    inset-inline-start: 0.25rem;
+    inset-inline-start: 1px;
     inline-size: 0.4375rem;
     border-inline-start: 1.5px solid var(--linea-firme);
     border-block-end: 1.5px solid var(--linea-firme);

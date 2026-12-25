@@ -151,7 +151,7 @@
   /* El programa da igualdades y las igualdades, letras. Las dos flechas bajan por el margen. */
   .algoritmo-w__iguala > i {
     position: absolute;
-    inset-inline-start: 0.25rem;
+    inset-inline-start: 1px;
     border-inline-start: 1.5px solid var(--linea-firme);
   }
 

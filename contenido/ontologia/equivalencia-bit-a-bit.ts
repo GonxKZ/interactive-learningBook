@@ -13,7 +13,7 @@ export default definirTermino({
     'Dos programas correctos pueden no tenerla, si suman en distinto orden. Entonces se comparan con una cota de error. Y tenerla no dice que sean correctos, solo que se equivocan igual.',
   falsosAmigos: [
     {
-      palabra: '`==`',
+      palabra: '==',
       idioma: 'es',
       aclaracion:
         'Entre números de coma flotante, +0 y −0 son iguales con `==` y tienen bits distintos. Con un NaN pasa al revés, que no es igual ni a sí mismo.',

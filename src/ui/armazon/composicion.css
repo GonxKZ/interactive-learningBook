@@ -1097,13 +1097,18 @@
   /* Las obras citadas cierran el capítulo, también en pantalla. */
   .paginas > .ed-obras-citadas {
     display: block;
-    break-before: column;
+    /* También en papel, donde fuera del libro empiezan hoja. */
+    break-before: auto;
+    margin-block-start: calc(2 * var(--renglon));
+    padding-block-start: var(--renglon);
+    border-block-start: var(--trazo) solid var(--linea);
     font-size: 0.84em;
     line-height: 1.5;
   }
 
   .paginas > .ed-obras-citadas h2 {
     margin-block: 0 var(--renglon);
+    break-after: avoid;
     font: 600 1.6em / 1.2 var(--letra-prosa);
   }
 }

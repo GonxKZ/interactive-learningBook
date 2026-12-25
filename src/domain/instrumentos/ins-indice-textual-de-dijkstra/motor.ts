@@ -2,7 +2,7 @@
 import type { IdPieza } from '#dominio/compartido/identificadores.ts';
 import { haCambiado } from '#dominio/laboratorios/nucleo/motor.ts';
 import type { Motor, PiezaViva, Transicion } from '#dominio/laboratorios/nucleo/motor.ts';
-import { PERSONAS_MAXIMAS, PROGRAMAS, comoTexto, recorrer, vaDespues } from './programas.ts';
+import { PERSONAS_MAXIMAS, PROGRAMAS, comoTexto, recorrer, sinContar, vaDespues } from './programas.ts';
 import type { IdPrograma, Instante } from './programas.ts';
 
 export interface Configuracion {
@@ -51,11 +51,11 @@ export function iguales({ vistos }: Estado): readonly Instante[] {
 export const lasMasRepetidas = ({ vistos }: Estado): number =>
   Math.max(...vistos.map((uno) => vistos.filter((otro) => claveDe(otro) === claveDe(uno)).length));
 
-const sinContar = ({ variables: { dentro, n } }: Instante): number => dentro - n;
-
 /** Cuántas personas había sin contar cada vez que se ha pasado por una línea. */
 export const sinContarEn = ({ vistos }: Estado, linea: number): readonly number[] =>
-  [...new Set(vistos.filter((uno) => uno.linea === linea).map(sinContar))].sort((a, b) => a - b);
+  [...new Set(vistos.filter((uno) => uno.linea === linea).map(({ variables }) => sinContar(variables)))].sort(
+    (a, b) => a - b,
+  );
 
 const ORDINALES: readonly string[] = ['', 'primera', 'segunda', 'tercera', 'cuarta', 'quinta', 'sexta'];
 
@@ -67,6 +67,7 @@ function examinar(estado: Estado, id: string): PiezaViva | null {
   const { lineas, titulo } = PROGRAMAS[estado.programa];
   const linea = (lineas[ahora.linea - 1] ?? '').trim();
   const { esperan, dentro, n } = ahora.variables;
+  const faltan = sinContar(ahora.variables);
   const parte = /^coordenadas\/(0|[1-9]\d*)$/u.exec(id)?.[1];
   if (parte !== undefined) {
     const una = ahora.coordenadas[Number(parte)];
@@ -137,11 +138,13 @@ function examinar(estado: Estado, id: string): PiezaViva | null {
         ...SUELTA,
         id,
         nombre: 'La habitación',
-        valor: `esperan ${esperan}, hay ${dentro} dentro y \`n\` vale ${n}`,
+        valor: `esperan ${esperan}, hay ${dentro} dentro y \`n\` ${n === null ? 'no vale nada' : `vale ${n}`}`,
         explicacion:
-          dentro === n
-            ? 'Ahora `n` es la gente que hay dentro.'
-            : `Hay ${dentro - n === 1 ? 'una persona' : `${dentro - n} personas`} dentro sin contar, así que \`n\` no dice la verdad.`,
+          n === null
+            ? 'Nadie le ha dado un valor a `n` todavía.'
+            : faltan === 0
+              ? 'Ahora `n` es la gente que hay dentro.'
+              : `Hay ${faltan === 1 ? 'una persona' : `${faltan} personas`} dentro sin contar, así que \`n\` no dice la verdad.`,
       };
     default:
       return null;
@@ -163,8 +166,8 @@ function seguir(estado: Estado): Transicion<Estado, Suceso> {
   if (fin) return { estado, sucesos: [{ tipo: 'ya-esta' }] };
   const instante = recorrer(programa, personas)[vistos.length];
   if (instante === undefined) {
-    const { dentro, n } = vistos.at(-1)?.variables ?? { dentro: 0, n: 0 };
-    return { estado: { ...estado, fin: true }, sucesos: [{ tipo: 'acaba', dentro, n, piezas: [] }] };
+    const { dentro, n } = vistos.at(-1)?.variables ?? { dentro: 0, n: null };
+    return { estado: { ...estado, fin: true }, sucesos: [{ tipo: 'acaba', dentro, n: n ?? 0, piezas: [] }] };
   }
   const siguiente: Estado = { ...estado, vistos: [...vistos, instante] };
   return {

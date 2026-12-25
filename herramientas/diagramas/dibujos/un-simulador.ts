@@ -43,8 +43,8 @@ const diagrama: Diagrama = {
       hoja.trazo({
         ...{ clase: 'rect', zona: { x: x - 17, y: alto - 17, ancho: 34, alto: 34 }, radio: 17, grosor: 1.6 },
         relleno: clase === 'aqui' ? 'acento' : 'elevado',
-        borde: clase === 'futuro' ? 'firme' : 'acento',
-        ...(clase === 'futuro' && { rayas: '4 3', opacidad: 0.6 }),
+        borde: clase === 'futuro' ? 'linea' : 'acento',
+        ...(clase === 'futuro' && { rayas: '4 3' }),
       });
       const renglon = [{ texto: String(numero), cara: 'firme' as const }];
       hoja.trazo({

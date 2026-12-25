@@ -21,7 +21,7 @@ const FILAS: readonly {
     cuales: [
       ['Contenido', '¿Está todo lo prometido y bien enlazado?'],
       ['Construcción', '¿Sale bien un libro, y se para uno con errores?'],
-      ['Navegador', '¿Se puede usar con el ratón, el dedo, el teclado o de oído?'],
+      ['Navegador', '¿Funciona con el ratón, el dedo, el teclado o un lector de pantalla?'],
     ],
   },
   {

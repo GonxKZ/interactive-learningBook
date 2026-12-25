@@ -4,7 +4,7 @@ Qué comprueba cada una, cómo lanzar solo la que te interesa y qué hace GitHub
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../diagramas/pruebas-oscuro.svg">
-  <img src="../diagramas/pruebas.svg" alt="Las comprobaciones, de la más frecuente a la menos. Al escribir: tipos (¿encajan las piezas entre sí?), ejemplos (¿hace lo que esperaba en este caso?), propiedades (¿qué es cierto siempre, con datos al azar?). Al entregar: contenido (¿está todo lo prometido y bien enlazado?), construcción (¿sale bien un libro, y se para uno con errores?), navegador (¿se puede usar con el ratón, el dedo, el teclado o de oído?). A mano: auditoría visual (¿algo se pisa, se corta o no se lee?), rendimiento (¿sigue siendo rápido?). Y aparte, la mutación: si se estropea el código, ¿alguna prueba lo nota?" width="838">
+  <img src="../diagramas/pruebas.svg" alt="Las comprobaciones, de la más frecuente a la menos. Al escribir: tipos (¿encajan las piezas entre sí?), ejemplos (¿hace lo que esperaba en este caso?), propiedades (¿qué es cierto siempre, con datos al azar?). Al entregar: contenido (¿está todo lo prometido y bien enlazado?), construcción (¿sale bien un libro, y se para uno con errores?), navegador (¿funciona con el ratón, el dedo, el teclado o un lector de pantalla?). A mano: auditoría visual (¿algo se pisa, se corta o no se lee?), rendimiento (¿sigue siendo rápido?). Y aparte, la mutación: si se estropea el código, ¿alguna prueba lo nota?" width="838">
 </picture>
 
 ## Mientras escribes
@@ -83,7 +83,7 @@ Es lenta, así que no se pasa mientras se escribe. El informe queda en `reports/
 
 ## Lo que hace GitHub
 
-Al abrir un Pull Request empiezan todas a la vez, en máquinas distintas. Los tiempos son de una ejecución de diciembre de 2026.
+Al abrir un Pull Request empiezan todas a la vez, en máquinas distintas. Un borrador no empieza nada hasta que lo marcas como listo. Los tiempos son de varias ejecuciones de diciembre de 2026.
 
 | Trabajo | Qué hace | Tarda |
 |---|---|---|
@@ -102,7 +102,9 @@ La mutación va aparte, porque ocupa hasta seis máquinas. En un PR suelto corre
 
 Hay dos cosas que GitHub no hace solo: la auditoría visual del libro entero, que se lanza con `pnpm visual`, y el rendimiento, que se mide con Lighthouse.
 
-Tres trabajos se lanzan a mano, sobre cualquier rama y sin abrir un PR. Hace falta permiso para escribir en el repositorio; desde una copia tuya, lánzalos allí:
+Tres trabajos se lanzan a mano, sobre cualquier rama y sin abrir un PR. Hace falta permiso para escribir en el repositorio. En una copia tuya también se pueden lanzar, pero GitHub los trae apagados: enciéndelos antes en su pestaña «Actions».
+
+Son estos:
 
 ```sh
 gh workflow run entrega.yml -f rama=feat/mi-capitulo          # lo que tiene que cumplir una rama para darla por acabada

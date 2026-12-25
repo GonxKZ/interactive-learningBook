@@ -21,7 +21,7 @@ const CAPAS: readonly {
     volumen: 8,
     plan: volumen8,
     nombre: 'GPU',
-    cuenta: 'Miles de hilos a la vez: CUDA desde C++ y los cálculos que mueven miles de datos a la vez',
+    cuenta: 'CUDA desde C++, y cómo se reparte un cálculo entre miles de hilos',
   },
   {
     volumen: 7,

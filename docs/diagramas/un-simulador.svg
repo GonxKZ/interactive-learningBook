@@ -52,11 +52,11 @@
 <text x="271.66" y="354.2" font-family="Texto, Georgia, serif" font-size="15" font-weight="600" fill="#20242b" textLength="8.69">2</text>
 <rect x="347" y="332" width="34" height="34" rx="17" fill="#3c5c86" stroke="#3c5c86" stroke-width="1.6"/>
 <text x="359.66" y="354.2" font-family="Texto, Georgia, serif" font-size="15" font-weight="600" fill="#fbfaf6" textLength="8.69">3</text>
-<rect x="435" y="332" width="34" height="34" rx="17" fill="#fefdfb" stroke="#83868e" stroke-width="1.6" stroke-dasharray="4 3" opacity="0.6"/>
+<rect x="435" y="332" width="34" height="34" rx="17" fill="#fefdfb" stroke="#d2d1cb" stroke-width="1.6" stroke-dasharray="4 3"/>
 <text x="447.66" y="354.2" font-family="Texto, Georgia, serif" font-size="15" font-weight="600" fill="#4c5058" textLength="8.69">4</text>
-<rect x="523" y="332" width="34" height="34" rx="17" fill="#fefdfb" stroke="#83868e" stroke-width="1.6" stroke-dasharray="4 3" opacity="0.6"/>
+<rect x="523" y="332" width="34" height="34" rx="17" fill="#fefdfb" stroke="#d2d1cb" stroke-width="1.6" stroke-dasharray="4 3"/>
 <text x="535.66" y="354.2" font-family="Texto, Georgia, serif" font-size="15" font-weight="600" fill="#4c5058" textLength="8.69">5</text>
-<rect x="611" y="332" width="34" height="34" rx="17" fill="#fefdfb" stroke="#83868e" stroke-width="1.6" stroke-dasharray="4 3" opacity="0.6"/>
+<rect x="611" y="332" width="34" height="34" rx="17" fill="#fefdfb" stroke="#d2d1cb" stroke-width="1.6" stroke-dasharray="4 3"/>
 <text x="623.66" y="354.2" font-family="Texto, Georgia, serif" font-size="15" font-weight="600" fill="#4c5058" textLength="8.69">6</text>
 <rect x="435" y="406" width="34" height="34" rx="17" fill="#fefdfb" stroke="#3c5c86" stroke-width="1.6"/>
 <text x="447.66" y="428.2" font-family="Texto, Georgia, serif" font-size="15" font-weight="600" fill="#20242b" textLength="8.69">4</text>

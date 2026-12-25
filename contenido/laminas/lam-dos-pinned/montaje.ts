@@ -115,7 +115,7 @@ const ALTO_VALOR = 1.8;
 const EN_SU_SITIO = 1;
 const MOVIDO = 5;
 
-/** El asa por la que se coge un valor, con su nombre. */
+/** El asa por la que se coge un valor. Lleva su nombre al pie mientras nadie la ha puesto. */
 function asa([x, y, z]: V3, luz: number, puesta: boolean): readonly Solido[] {
   const mas: Mas = { luz };
   return [
@@ -123,13 +123,17 @@ function asa([x, y, z]: V3, luz: number, puesta: boolean): readonly Solido[] {
       caja(`asa/pata-${String(i)}`, 'lo-que-no-da', [x + dx, y, z], [0.45, 1, 0.45], 'oro', mas),
     ),
     caja('asa/barra', 'lo-que-no-da', [x, y + 1, z], [2.65, 0.45, 0.45], 'oro', mas),
-    tarjeta(
-      'asa/nombre',
-      'lo-que-no-da',
-      puesta ? [x + 3.1, y, z + 1.2] : [x, SUELO, z + 1.9],
-      { renglones: ['&mut'], cuerpo: 1.2, grosor: 0.2 },
-      mas,
-    ),
+    ...(puesta
+      ? []
+      : [
+          tarjeta(
+            'asa/nombre',
+            'lo-que-no-da',
+            [x, SUELO, z + 1.9],
+            { renglones: ['&mut'], cuerpo: 1.2, grosor: 0.2 },
+            mas,
+          ),
+        ]),
   ];
 }
 
@@ -143,6 +147,26 @@ function rust({ movido, toca }: Estado): readonly Solido[] {
     FILA - 0.8,
   ];
   const rota = movido.valor ? 1 : 0;
+  // Lo que queda en las tres direcciones de las que ha salido el valor: su huella, con sus dos colores.
+  const huella = movido.valor
+    ? [
+        caja(
+          'huella/direccion',
+          'de-rust',
+          [enLaFila(EN_SU_SITIO - 1), SUELO + 0.2, FILA],
+          [PASO - 0.2, 0.06, 4.4],
+          'cobre',
+          { tono: -0.25 },
+        ),
+        caja(
+          'huella/datos',
+          'de-rust',
+          [enLaFila(EN_SU_SITIO + 0.5), SUELO + 0.2, FILA],
+          [2 * PASO - 0.2, 0.06, 4.4],
+          'papel',
+        ),
+      ]
+    : [];
   return [
     ...mesa('rust', 'de-rust', 'direcciones del programa'),
     {
@@ -154,6 +178,7 @@ function rust({ movido, toca }: Estado): readonly Solido[] {
       material: 'aluminio',
       copias: { cuantas: [HUECOS, 1, 1], paso: [PASO, 1, 1] },
     },
+    ...huella,
     caja(
       'valor/direccion',
       'direccion',
@@ -186,11 +211,16 @@ function rust({ movido, toca }: Estado): readonly Solido[] {
       { renglones: [movido.valor ? '&mut T' : 'Pin<&mut T>'], cuerpo: 1.35, ancho: 11, grosor: 0.45 },
       { luz: toca === 'lo-que-no-da' ? 0.5 : 0 },
     ),
+    // Una referencia es una dirección. Si el valor se va, se queda mirando a donde estaba, igual que la que lleva dentro.
     ...flecha(
       'del-puntero-al-valor',
       'de-rust',
       [enLaFila(2.1) - 3.8, SUELO + 0.45, 4.5],
-      [cabeza, SUELO + 1.2, FILA + 2.2],
+      [
+        enLaFila(EN_SU_SITIO - 1),
+        movido.valor ? SUELO + 0.26 : SUELO + 1.2,
+        FILA + (movido.valor ? 1.6 : 2.2),
+      ],
       { arco: 0.8, radio: 0.13 },
       { luz: 0 },
     ),

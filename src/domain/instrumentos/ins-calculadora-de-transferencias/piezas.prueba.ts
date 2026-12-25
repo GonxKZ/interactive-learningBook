@@ -61,6 +61,12 @@ describe('dónde está cada lote', () => {
     });
     for (const id of ['calculo', 'bufer-1', 'acabados']) expect(examinar(estado, id)).toBeNull();
   });
+
+  it('con todo en un lote, la tarjeta lo cuenta en singular', () => {
+    const { total } = BASE;
+    expect(valor(hacer({ ...BASE, calculo: null, lote: total }), 'tarjeta')).toBe('0 de 1 lote recibido');
+    expect(valor(hacer({ ...BASE, lote: total }), 'tarjeta')).toBe('0 de 1 lote calculado');
+  });
 });
 
 describe('lo que dice cada pieza', () => {

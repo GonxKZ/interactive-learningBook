@@ -38,7 +38,7 @@ export const PARTE = 160;
 export const PARTES = { y: 18, alto: 33.5 } as const;
 
 /** Los mandos, al pie. Cuando los mueve el lector cada uno es un botón, y necesita más sitio. */
-export const mandosDe = (aMano: boolean): Hueco => ({ x: 4, y: 321, ancho: 312, alto: aMano ? 108 : 70 });
+export const mandosDe = (aMano: boolean): Hueco => ({ x: 4, y: 321, ancho: 312, alto: aMano ? 112 : 70 });
 export function altoDeLaPlaca(aMano: boolean): number {
   const { y, alto } = mandosDe(aMano);
   return y + alto + 2;

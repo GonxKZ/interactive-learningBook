@@ -159,6 +159,9 @@ function Pruebas({ estado, pieza }: Pick<Props, 'estado' | 'pieza'>) {
   );
 }
 
+/** Del menor de los `Ent` al mayor. Van como texto, que con números de JavaScript se redondean. */
+const EL_ENT = { min: '-9223372036854775808', max: '9223372036854775807' } as const;
+
 function OtraPrueba({ cuantos, actuar }: { readonly cuantos: 1 | 2; readonly actuar: Props['actuar'] }) {
   const [escritos, escribir] = useState<readonly string[]>(() => Array.from({ length: cuantos }, () => ''));
   return (
@@ -175,6 +178,7 @@ function OtraPrueba({ cuantos, actuar }: { readonly cuantos: 1 | 2; readonly act
           <input
             key={lugar}
             type="number"
+            {...EL_ENT}
             aria-label={cuantos === 1 ? 'Prueba con este número' : `El número ${lugar + 1} de la prueba`}
             value={escrito}
             onChange={({ target }) => {

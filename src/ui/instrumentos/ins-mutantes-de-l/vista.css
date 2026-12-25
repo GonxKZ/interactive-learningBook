@@ -215,7 +215,7 @@
 
   .mutantes__pruebas > div {
     display: grid;
-    grid-auto-rows: minmax(var(--fila), auto);
+    grid-auto-rows: max-content;
     grid-template-columns: repeat(var(--columnas), minmax(0, 1fr));
     align-content: start;
     column-gap: 0.75rem;
@@ -223,13 +223,21 @@
     overflow-y: auto;
   }
 
+  /* Un número muy largo se parte al lado de su chapa. */
   .mutantes__prueba {
     display: flex;
-    flex-wrap: wrap;
     column-gap: 0.375rem;
     align-items: center;
-    min-block-size: var(--dedo);
+    min-block-size: var(--fila);
     overflow-wrap: anywhere;
+  }
+
+  .mutantes__prueba > :is(i, b) {
+    flex: none;
+  }
+
+  .mutantes__prueba > code {
+    min-inline-size: 0;
   }
 
   /* En una página estrecha no cabe. Lo dice también la ficha del mutante. */
@@ -305,6 +313,10 @@
 
     .mutantes__pruebas {
       --de-mas: 0.5;
+    }
+
+    .mutantes__prueba {
+      flex-wrap: wrap;
     }
 
     .mutantes__prueba > em {

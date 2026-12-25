@@ -14,7 +14,7 @@ Las fotos son para mirarlas. La geometría dice si algo se pisa o no cabe, pero 
 
 ## Alternativas descartadas
 
-- Medir menos en local y dejar el resto para el PR. El fallo aparece igual, veinte minutos después y con el trabajo de otros esperando.
+- Medir menos en local y dejar el resto para el PR. El fallo aparece igual, media hora después y con el trabajo de otros esperando.
 - Un servicio que compare capturas. Dice qué ha cambiado desde la última vez, y el [ADR 0014](0014-auditoria-visual.md) cuenta por qué eso no basta.
 
 ## Consecuencias

@@ -11,11 +11,11 @@ Qué camino sigue un cambio, cómo se escriben las ramas y los mensajes, y qué 
 
 Lo que hay en `main` se puede publicar siempre, y nadie escribe ahí directamente. Todo cambio, por pequeño que sea, hace el mismo recorrido:
 
-1. Sale de `main` en una rama corta, que empieza por el mismo tipo que llevarán sus commits.
+1. Sale de `main` en una rama corta, que empieza por el mismo tipo que llevarán sus commits. Si no puedes escribir en este repositorio, la rama va en [tu propia copia](#si-vienes-de-fuera).
 2. Se escribe la prueba, se la ve fallar y después se escribe el cambio. Cada commit se entiende, se prueba y se puede deshacer por sí solo.
 3. Se abre el Pull Request con la plantilla rellena: qué cambia, por qué y cómo se ha comprobado, con los resultados que han salido de verdad.
 4. Lo lee alguien que no lo ha escrito y que intenta demostrar que está mal. Qué mira está en [cómo se revisa](docs/guias/revisar.md).
-5. Con la lectura hecha y las comprobaciones en verde, se fusiona con un *merge commit*. No se juntan los commits en uno (*squash*), porque se perdería por qué se dio cada paso.
+5. Con la lectura hecha y las comprobaciones en verde, se fusiona con un *merge commit*. La única que puede faltar es la mutación, que en un lote se pasa después. No se juntan los commits en uno (*squash*), porque se perdería por qué se dio cada paso.
 
 Los nombres de las ramas son así:
 
@@ -27,6 +27,20 @@ docs/como-se-busca
 
 Si tu rama sale de otra que todavía no está en `main`, abre el PR contra esa otra, con `gh pr create --base <rama>`. Quien lo lea verá solo lo tuyo. Las comprobaciones empiezan solas cuando la otra rama se fusiona y GitHub cambia la base.
 
+### Si vienes de fuera
+
+Haz una copia del repositorio en tu cuenta, sube allí la rama y abre el PR desde ella:
+
+```sh
+gh repo fork GonxKZ/interactive-learningBook --clone
+cd interactive-learningBook
+git switch -c fix/errata-en-la-dram
+git push -u origin fix/errata-en-la-dram
+gh pr create
+```
+
+La primera vez, alguien de aquí tiene que dar permiso para que empiecen las comprobaciones. Si solo quieres avisar de un error, no hace falta tocar nada: [cuéntalo en este formulario](https://github.com/GonxKZ/interactive-learningBook/issues/new?template=errata.yml).
+
 ### Una carpeta para cada trabajo
 
 Cuando hay varios trabajos a la vez, cada uno tiene su propia copia del repositorio y no toca los archivos de los demás:
@@ -37,7 +51,7 @@ git worktree add .worktrees/lab03 -b feat/lab03-memoria-virtual origin/main
 
 ### Varios cambios juntos
 
-Comprobar un PR ocupa unas veinte máquinas de GitHub durante unos veinte minutos, y no hay más. Cuando hay varios acabados y leídos, se mezclan en una rama aparte, que se llama `test/lote-` y su número, y se comprueban todos de una vez. Al fusionarla, GitHub da por fusionado cada uno de ellos. Si uno falla, se saca y los demás siguen adelante ([ADR 0018](docs/adr/0018-comprobar-y-fusionar-por-lotes.md)).
+Comprobar un PR ocupa unas veinte máquinas de GitHub durante cerca de media hora, y no hay más. Cuando hay varios acabados y leídos, se mezclan en una rama aparte, que se llama `test/lote-` y su número, y se comprueban todos de una vez. Al fusionarla, GitHub da por fusionado cada uno de ellos. Si uno falla, se saca y los demás siguen adelante ([ADR 0018](docs/adr/0018-comprobar-y-fusionar-por-lotes.md)).
 
 ## Los mensajes
 

@@ -1,6 +1,6 @@
 # 0012. Cada ilustración está hecha de piezas
 
-**Estado:** aceptada · **Fecha:** 2026-12-16
+**Estado:** aceptada, y ampliada por el [ADR 0017](0017-laminas-que-se-levantan.md) · **Fecha:** 2026-12-16
 
 ## Contexto
 
@@ -42,7 +42,7 @@ A partir de ahí, un único componente ofrece lo mismo en todas las láminas:
 
 - Una biblioteca de diagramas con disposición automática. Coloca cajas, pero no explica un procesador. Un buen dibujo técnico se compone a mano.
 - Áreas sensibles sobre una imagen. Sin jerarquía, sin relaciones, sin teclado y sin lector de pantalla.
-- Una escena 3D. Vistosa, y peor para leer texto, para imprimir y para quien usa teclado.
+- Una escena 3D en lugar del dibujo. Vistosa, y peor para leer texto, para imprimir y para quien usa teclado. El ADR 0017 encontró después la manera de tener las dos cosas.
 - La jerarquía en el nombre (`nucleo/l1d/conjunto-3`). Fue la primera versión. En cuanto una pieza cambia de contenedor cambia también de nombre, y con él se pierde su historia.
 
 ## Consecuencias

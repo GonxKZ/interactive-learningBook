@@ -7,6 +7,12 @@ Lo que el libro enseña como salida de un programa lo ha escrito ese programa al
   <img src="../diagramas/la-evidencia.svg" alt="De dónde sale un resultado. Un programa y lo que se espera de él se ejecutan aparte, sin red y con límites. Lo que ocurre se guarda junto a la huella del programa. El capítulo enseña ese archivo. Si alguien cambia el programa y no lo vuelve a ejecutar, la huella no coincide y la comprobación lo dice." width="838">
 </picture>
 
+## Qué hace falta
+
+Los programas se ejecutan aislados del resto de la máquina, y eso pide Linux con [bubblewrap](https://github.com/containers/bubblewrap), `prlimit` y el systemd del usuario. Hacen falta además los compiladores de lo que vayas a ejecutar: GCC o Clang para C y C++, `rustc`, Java, Python o el de CUDA. Las versiones que se han usado están escritas en cada `resultados.json`.
+
+Para leer el libro, escribir texto o dibujar no hace falta nada de esto, porque los resultados ya están guardados en el repositorio.
+
 ## Un ejemplo en cinco minutos
 
 **1. Crea su carpeta.** `ejemplos/<capítulo>/<nombre>/`, con nombres en minúsculas, cifras y guiones: `ejemplos/fallos-de-pagina/copiar-al-escribir/`. El identificador del ejemplo es `fallos-de-pagina/copiar-al-escribir`.
@@ -43,7 +49,7 @@ Si todo va bien, aparece `resultados.json` en la carpeta. Léelo: es exactamente
 **5. Úsalo** en el capítulo y sube la carpeta entera, con `resultados.json`:
 
 ```mdx
-<Codigo ejemplo="fallos-de-pagina/copiar-al-escribir" archivo="copia.c" region="hijo" />
+<Codigo ejemplo="fallos-de-pagina/copiar-al-escribir" archivo="copia.c" region="fork" />
 <Salida ejemplo="fallos-de-pagina/copiar-al-escribir" paso="ejecutar" />
 ```
 
@@ -275,10 +281,10 @@ Los títulos no forman parte de la huella: corregir una frase no obliga a ejecut
 Para que el lector vea avanzar el programa línea a línea, con sus pilas, su memoria dinámica y sus punteros, añade al manifiesto del ejemplo la clave `ejecucion` y pide que se grabe:
 
 ```sh
-pnpm ejecuciones fallos-de-pagina/copiar-al-escribir
+pnpm ejecuciones ambito-y-vida/ocultar
 ```
 
-La orden sigue el programa, guarda `ejecucion.json` junto a `resultados.json` y tarda unos segundos. Funciona con C, C++, Rust, Python y Java. En el capítulo se enseña con `<Ejecucion id="fallos-de-pagina/copiar-al-escribir" />`.
+La orden sigue el programa, guarda `ejecucion.json` junto a `resultados.json` y tarda unos segundos. Funciona con C, C++, Rust, Python y Java. En el capítulo se enseña con `<Ejecucion id="ambito-y-vida/ocultar" />`.
 
 ```json
 "ejecucion": {

@@ -12,7 +12,7 @@ Un módulo de memoria, sin embargo, son cosas dentro de cosas, a tamaños que va
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../diagramas/una-lamina-oscuro.svg">
-  <img src="../diagramas/una-lamina.svg" alt="Cómo se hace una lámina. Los datos dicen qué piezas hay, cuánto miden y dónde van. Al construir el libro salen impresas como un grabado de líneas: aquí, un módulo de memoria. Cuando alguien toca una pieza, el mismo dibujo se levanta del papel y se separa en placa, chips y bancos. Al soltarlo, vuelve al papel." width="838">
+  <img src="../diagramas/una-lamina.svg" alt="Cómo se hace una lámina. Los datos dicen qué piezas hay, cuánto miden y dónde van. Al construir el libro salen impresas como un grabado de líneas: aquí, un módulo de memoria. Cuando alguien toca una pieza, el mismo dibujo se levanta del papel y se separa en placa, chips y bancos. Al tocar fuera de ella, vuelve al papel." width="838">
 </picture>
 
 **El dibujo es una estampa, y la estampa se levanta.** En reposo, la página lleva un grabado de líneas en SVG, como el de un libro impreso. Al tocar una pieza, el grabado se despega del papel, toma volumen y materia y va hasta ella. Al soltarlo vuelve a ser el mismo grabado.

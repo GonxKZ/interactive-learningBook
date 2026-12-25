@@ -9,7 +9,7 @@ Un capítulo es, sobre todo, texto. Debe aparecer al instante, funcionar sin Jav
 ## Decisión
 
 - Astro 7 genera todas las páginas como HTML estático. KaTeX y Shiki se ejecutan al construir: el navegador no recibe ningún analizador.
-- Los laboratorios son islas React 19 con `client:visible`. React se descarga cuando el primer laboratorio se acerca a la pantalla, no antes. Su estado inicial ya viene renderizado en el HTML.
+- Los simuladores se dibujan con React 19, dentro de un elemento propio, `<estratos-banco>`. React se descarga cuando el primero se acerca a la pantalla (`src/ui/laboratorio/cliente.ts`), no antes. Su estado inicial ya viene renderizado en el HTML.
 - El armazón de lectura no usa framework. Navegación, popovers, cajón de fuentes, paleta y cambio de modo son elementos personalizados pequeños sobre capacidades nativas: `popover`, `<dialog>`, posicionamiento por anclas, View Transitions entre documentos.
 - Navegación multipágina real, con `@view-transition { navigation: auto }`. Sin enrutador de cliente.
 

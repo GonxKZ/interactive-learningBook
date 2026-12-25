@@ -17,16 +17,16 @@ Cada cosa que usas al programar se apoya en otra más antigua, y esa en otra, ha
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/diagramas/ocho-volumenes-oscuro.svg">
-  <img src="docs/diagramas/ocho-volumenes.svg" alt="Los ocho volúmenes del libro, apilados como las capas de un terreno. De abajo arriba: 1, Silicio, 33 capítulos; 2, Sistema operativo y memoria, 35 capítulos; 3, Lenguajes, 31 capítulos; 4, C y C++, 50 capítulos; 5, Java, Python y Rust, 31 capítulos; 6, Datos, hilos y velocidad, 35 capítulos; 7, Sistemas, 51 capítulos; 8, GPU, 26 capítulos. En total, 292 capítulos. Hacia arriba se sigue la historia; hacia abajo, lo que hay dentro." width="838">
+  <img src="docs/diagramas/ocho-volumenes.svg" alt="Los ocho volúmenes del libro, apilados como las capas de un terreno. De abajo arriba: 1, Silicio, 33 capítulos; 2, Sistema operativo y memoria, 35 capítulos; 3, Lenguajes, 31 capítulos; 4, C y C++, 50 capítulos; 5, Java, Python y Rust, 31 capítulos; 6, Datos, hilos y velocidad, 35 capítulos; 7, Sistemas, 51 capítulos; 8, GPU, 26 capítulos. En total, 292 capítulos." width="838">
 </picture>
 
-Casi todos los programas están en C++. Cuando comparar explica algo, el mismo programa sale también en ensamblador, C, Java, Python, Rust, TypeScript o CUDA.
+Casi tres de cada cuatro programas están en C o en C++. Cuando comparar explica algo, el mismo sale también en ensamblador, Java, Python, Rust, TypeScript o CUDA.
 
 Se puede leer en los dos sentidos. Hacia arriba se siguen los problemas que obligaron a inventar cada cosa, desde 1936. Hacia abajo se abre una línea de código de hoy, por ejemplo un `shared_ptr`, hasta ver sus instrucciones y los bytes que mueve.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/diagramas/dos-sentidos-oscuro.svg">
-  <img src="docs/diagramas/dos-sentidos.svg" alt="Desde el apartado que se está leyendo se puede seguir en dos sentidos. Hacia arriba están los momentos históricos, los mitos y las obras. Hacia abajo, las láminas, los programas, los laboratorios y los rayos X." width="838">
+  <img src="docs/diagramas/dos-sentidos.svg" alt="Desde el apartado que se está leyendo se puede seguir en dos sentidos. Hacia arriba están los momentos históricos, los mitos y las obras. Hacia abajo, las láminas, los programas, los simuladores y los rayos X." width="838">
 </picture>
 
 ## Qué se puede tocar
@@ -37,7 +37,7 @@ Se puede leer en los dos sentidos. Hacia arriba se siguen los problemas que obli
 | Un simulador | Avanza y retrocede paso a paso. Puedes cambiar los datos, comparar dos maneras de hacerlo y apostar qué va a ocurrir antes de verlo |
 | Un programa | Cada trozo dice qué hace. Debajo está lo que escribió al ejecutarlo, con el compilador y las opciones que se usaron |
 | Una fórmula o una tabla | Cada símbolo y cada celda dicen de dónde salen |
-| Una palabra subrayada | Se abre su ficha al margen: qué es, qué problema resolvió y dónde deja de valer |
+| Una palabra subrayada | Se abre su ficha: qué es, qué problema resolvió y dónde deja de valer |
 | Una cita | La obra, la página exacta y si se puede leer gratis |
 
 ## Leerlo en tu ordenador
@@ -51,9 +51,9 @@ pnpm install
 pnpm dev
 ```
 
-El libro queda abierto en <http://127.0.0.1:4321/>. Así cada página se prepara cuando la pides, y la primera vez que entras en un capítulo tarda unos segundos.
+El libro queda abierto en <http://127.0.0.1:4321/>. Así cada página se prepara cuando la pides. La primera tarda un minuto o más, porque antes hay que leer el libro entero, y las siguientes, unos segundos.
 
-Para leerlo sin esas esperas hay que construirlo entero. Tarda alrededor de un cuarto de hora y conviene tener 8 GB de memoria libres:
+Para leerlo sin esas esperas hay que construirlo entero. Tarda entre cinco minutos y un cuarto de hora, según el ordenador, y conviene tener 8 GB de memoria libres:
 
 ```sh
 pnpm build
@@ -77,7 +77,9 @@ La biblioteca no está en este repositorio, porque la licencia de muchas obras d
 
 El texto está casi completo, con sus programas, sus citas y sus ejercicios. Faltan dibujos: la mayoría de las láminas todavía no se levantan del papel y la mayoría de los simuladores están por hacer. Donde falta uno, la página lo dice, y el texto se entiende sin él.
 
-La cuenta exacta, capítulo por capítulo, está en el [estado del proyecto](ESTADO_WEB.md).
+La cuenta exacta, volumen por volumen, está en el [estado del proyecto](ESTADO_WEB.md).
+
+Si encuentras algo mal, desde una errata hasta un dato que no cuadra, [cuéntalo aquí](https://github.com/GonxKZ/interactive-learningBook/issues/new?template=errata.yml). Basta con decir en qué página está y qué debería poner.
 
 ## Cómo está hecho
 

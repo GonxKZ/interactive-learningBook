@@ -4,7 +4,7 @@ Una lámina es una ilustración hecha de piezas con nombre. En la página se ve 
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../../diagramas/una-lamina-oscuro.svg">
-  <img src="../../diagramas/una-lamina.svg" alt="Cómo se hace una lámina. Los datos dicen qué piezas hay, cuánto miden y dónde van. Al construir el libro salen impresas como un grabado de líneas: aquí, un módulo de memoria. Cuando alguien toca una pieza, el mismo dibujo se levanta del papel y se separa en placa, chips y bancos. Al soltarlo, vuelve al papel." width="838">
+  <img src="../../diagramas/una-lamina.svg" alt="Cómo se hace una lámina. Los datos dicen qué piezas hay, cuánto miden y dónde van. Al construir el libro salen impresas como un grabado de líneas: aquí, un módulo de memoria. Cuando alguien toca una pieza, el mismo dibujo se levanta del papel y se separa en placa, chips y bancos. Al tocar fuera de ella, vuelve al papel." width="838">
 </picture>
 
 Se hace en dos partes. Los **datos** dicen qué piezas hay, qué es cada una y cómo se relacionan, y de eso trata esta guía. El **montaje** les da forma y tamaño, y tiene [la suya](../laminas-que-se-levantan.md). Puede llegar después, porque los datos no dependen de él. Por qué está hecho así lo cuentan el [ADR 0012](../../adr/0012-laminas-hechas-de-piezas.md) y el [0017](../../adr/0017-laminas-que-se-levantan.md).

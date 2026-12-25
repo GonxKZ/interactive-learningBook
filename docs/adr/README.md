@@ -15,7 +15,7 @@ Cada documento recoge **una** decisión: el problema que había, lo que se eligi
 | [0009](0009-sistema-visual-a-dos-tintas.md) | Un sistema visual a dos tintas | Aceptada |
 | [0010](0010-estrategia-de-pruebas.md) | Estrategia de pruebas | Aceptada |
 | [0011](0011-ramas-y-fusiones.md) | Ramas cortas, PR siempre y *merge commits* | Aceptada |
-| [0012](0012-laminas-hechas-de-piezas.md) | Cada ilustración está hecha de piezas | Aceptada |
+| [0012](0012-laminas-hechas-de-piezas.md) | Cada ilustración está hecha de piezas | Aceptada, ampliada por la 0017 |
 | [0013](0013-lectura-sin-huecos.md) | La lectura se comprueba como un programa | Aceptada |
 | [0014](0014-auditoria-visual.md) | Los defectos visuales se miden | Aceptada |
 | [0015](0015-dos-sentidos-de-lectura.md) | Dos sentidos de lectura y un solo lugar donde estás | Aceptada |

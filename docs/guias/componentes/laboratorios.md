@@ -8,7 +8,7 @@ El contrato está en `src/domain/laboratorios/nucleo/motor.ts`, las búsquedas e
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../../diagramas/un-simulador-oscuro.svg">
-  <img src="../../diagramas/un-simulador.svg" alt="Un simulador por dentro. Alguien elige una acción, o la elige el piloto automático. El motor la aplica al estado y da un estado nuevo y lo que ha pasado. El dibujo enseña ese estado. Todos los estados quedan en una historia por la que se avanza y se retrocede; actuar desde un paso anterior abre otra historia." width="838">
+  <img src="../../diagramas/un-simulador.svg" alt="Un simulador por dentro. Alguien elige una acción, o la elige el piloto automático. El motor la aplica al estado y da un estado nuevo y lo que ha pasado. El dibujo enseña ese estado. Todos los estados quedan en una historia por la que se avanza y se retrocede; actuar desde un paso anterior cambia lo que viene después." width="838">
 </picture>
 
 ## Las palabras

@@ -4,7 +4,7 @@ Qué comprueba cada una, cómo lanzar solo la que te interesa y qué hace GitHub
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../diagramas/pruebas-oscuro.svg">
-  <img src="../diagramas/pruebas.svg" alt="Las comprobaciones, de la más frecuente a la menos. Al escribir: tipos (¿encajan las piezas entre sí?), ejemplos (¿hace lo que esperaba en este caso?), propiedades (¿qué es cierto siempre, con datos al azar?). Al entregar: contenido (¿está todo lo prometido y bien enlazado?), construcción (¿sale bien un libro, y se para uno con errores?), navegador (¿funciona con el ratón, el dedo y el teclado?). Al juntarlo: auditoría visual (¿algo se pisa, se corta o no se lee?), accesibilidad (¿sirve para cualquier persona?), rendimiento (¿sigue siendo rápido?). Y aparte, la mutación: si se estropea el código, ¿alguna prueba lo nota?" width="838">
+  <img src="../diagramas/pruebas.svg" alt="Las comprobaciones, de la más frecuente a la menos. Al escribir: tipos (¿encajan las piezas entre sí?), ejemplos (¿hace lo que esperaba en este caso?), propiedades (¿qué es cierto siempre, con datos al azar?). Al entregar: contenido (¿está todo lo prometido y bien enlazado?), construcción (¿sale bien un libro, y se para uno con errores?), navegador (¿se puede usar con el ratón, el dedo, el teclado o de oído?). De vez en cuando: auditoría visual (¿algo se pisa, se corta o no se lee?), rendimiento (¿sigue siendo rápido?). Y aparte, la mutación: si se estropea el código, ¿alguna prueba lo nota?" width="838">
 </picture>
 
 ## Mientras escribes
@@ -62,7 +62,7 @@ Siempre que se pueda, compara con algo de fuera. Un motor puede ser coherente co
 | `pnpm contenido:comprobar` | El libro no tiene huecos ni nombres que no existan ([guía](comprobar-el-contenido.md)) |
 | `pnpm pruebas` | Los ejemplos y las propiedades. También que los enlaces, las órdenes y las rutas de esta documentación existan |
 | `pnpm pruebas:construccion` | Un libro pequeño se construye bien, y uno con errores se detiene |
-| `pnpm navegador` | Lo que solo se puede saber en Chrome: pasar páginas, tocar, arrastrar, imprimir, leer sin JavaScript |
+| `pnpm navegador` | Lo que solo se puede saber en Chrome: pasar páginas, tocar, arrastrar, imprimir, leer sin JavaScript, y que sirva también a quien no ve o no usa el ratón |
 | `pnpm visual` | Nada se pisa, se corta ni se sale en ninguna página ([guía](auditoria-visual.md)) |
 | `pnpm mutacion` | Las pruebas se dan cuenta si el código se estropea |
 
@@ -88,19 +88,21 @@ Al abrir un Pull Request empiezan todas a la vez, en máquinas distintas. Los ti
 | Trabajo | Qué hace | Tarda |
 |---|---|---|
 | Higiene del repositorio | Guardia, nombre de la rama, mensajes y formato | 1 min |
-| Tipos y arquitectura | Los tipos y las capas | 8 min |
+| Tipos y arquitectura | Los tipos y las capas | de 5 a 8 min |
 | Pruebas unitarias (4) | Ejemplos y propiedades, repartidos | de 2 a 11 min |
 | Cobertura | Que no quede código sin ejecutar en ninguna prueba | menos de 1 min |
 | Mil casos al azar | Las propiedades que cambian, con mil casos nuevos | 1 min |
-| Construcción | El contenido entero y el libro construido | 14 min |
-| Páginas en Chrome (6) | El libro, abierto y usado | de 10 a 20 min |
-| Dibujos en Chrome (6) | Cada simulador que tenga que ver con el cambio, medido en todos sus pasos | hasta 16 min |
+| Construcción | El contenido entero y el libro construido | de 14 a 18 min |
+| Páginas en Chrome (6) | El libro, abierto y usado, con sus comprobaciones de accesibilidad | de 10 a 20 min |
+| Dibujos en Chrome (6) | Cada simulador que tenga que ver con el cambio, medido en todos sus pasos | de 7 a 33 min |
 | Láminas en 3D (2) | Levantar una lámina, moverla y devolverla al papel | de 3 a 10 min |
 | Lista para fusionar | Reúne lo anterior y dice qué falta | unos segundos |
 
-La mutación va aparte, porque ocupa hasta seis máquinas. Corre cuando alguien ha leído el PR y le pone la etiqueta `revisado`. Hasta entonces, «Lista para fusionar» sale en rojo si el PR toca lógica.
+La mutación va aparte, porque ocupa hasta seis máquinas. En un PR suelto corre antes de fusionar, cuando alguien lo ha leído y le pone la etiqueta `revisado`. En un lote de varios corre después ([ADR 0018](../adr/0018-comprobar-y-fusionar-por-lotes.md)). Mientras no haya corrido, «Lista para fusionar» sale en rojo si se toca lógica.
 
-Tres trabajos se lanzan a mano, sobre cualquier rama y sin abrir un PR:
+Hay dos cosas que GitHub no hace solo: la auditoría visual del libro entero, que se lanza con `pnpm visual`, y el rendimiento, que se mide con Lighthouse.
+
+Tres trabajos se lanzan a mano, sobre cualquier rama y sin abrir un PR. Hace falta permiso para escribir en el repositorio; desde una copia tuya, lánzalos allí:
 
 ```sh
 gh workflow run entrega.yml -f rama=feat/mi-capitulo          # lo que tiene que cumplir una rama para darla por acabada

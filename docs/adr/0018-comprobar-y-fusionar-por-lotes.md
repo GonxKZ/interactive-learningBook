@@ -4,7 +4,7 @@
 
 ## Contexto
 
-Comprobar un Pull Request entero ocupa unas veinte máquinas de GitHub durante unos veinte minutos, y no hay más de veinte a la vez. Cuando en un día se acaban treinta cambios, comprobarlos de uno en uno son diez horas de espera. Además, cada fusión deja vieja la comprobación de todos los que siguen abiertos.
+Comprobar un Pull Request entero ocupa unas veinte máquinas de GitHub durante cerca de media hora, y no hay más de veinte a la vez. Cuando en un día se acaban treinta cambios, comprobarlos de uno en uno son quince horas de espera. Además, cada fusión deja vieja la comprobación de todos los que siguen abiertos.
 
 ## Decisión
 
@@ -14,7 +14,7 @@ Los que están listos se mezclan en una rama aparte, `test/lote-31` por ejemplo,
 
 Si algo falla, el nombre de la prueba suele decir de quién es. Un arreglo de dos líneas se hace en la misma rama. Si hace falta pensarlo, se saca ese cambio, entra en el lote siguiente y los demás no esperan.
 
-La mutación va después de fusionar. Ocupa hasta seis máquinas, y lo que descubre son pruebas que no se enteran de un error, que no estropean el libro que se publica. Lo que baja del 75 % se corrige en un PR propio. Por eso el trabajo «Lista para fusionar» puede estar en rojo cuando se fusiona un lote, y es el único que puede.
+En un PR suelto, la mutación se pasa antes de fusionar. En un lote va después. Ocupa hasta seis máquinas, y lo que descubre son pruebas que no se enteran de un error, que no estropean el libro que se publica. Lo que baja del 75 % se corrige en un PR propio. Por eso el trabajo «Lista para fusionar» puede estar en rojo cuando se fusiona un lote, y es el único que puede.
 
 ## Alternativas descartadas
 

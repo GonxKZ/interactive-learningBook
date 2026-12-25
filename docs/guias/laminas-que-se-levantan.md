@@ -4,7 +4,7 @@ En la página se ve un grabado. Al tocar una de sus piezas sale del papel, y deb
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../diagramas/una-lamina-oscuro.svg">
-  <img src="../diagramas/una-lamina.svg" alt="Cómo se hace una lámina. Los datos dicen qué piezas hay, cuánto miden y dónde van. Al construir el libro salen impresas como un grabado de líneas: aquí, un módulo de memoria. Cuando alguien toca una pieza, el mismo dibujo se levanta del papel y se separa en placa, chips y bancos. Al soltarlo, vuelve al papel." width="838">
+  <img src="../diagramas/una-lamina.svg" alt="Cómo se hace una lámina. Los datos dicen qué piezas hay, cuánto miden y dónde van. Al construir el libro salen impresas como un grabado de líneas: aquí, un módulo de memoria. Cuando alguien toca una pieza, el mismo dibujo se levanta del papel y se separa en placa, chips y bancos. Al tocar fuera de ella, vuelve al papel." width="838">
 </picture>
 
 ## Qué archivos lleva

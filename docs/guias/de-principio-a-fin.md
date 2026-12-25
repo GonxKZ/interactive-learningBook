@@ -48,7 +48,7 @@ En el archivo no están el título, el número ni los enlaces a otros capítulos
 
 A mitad del capítulo hay un programa que lee 800 000 veces de la memoria y busca un ritmo en las lecturas que tardan de más. Encuentra uno, cada 1,949 microsegundos: es el refresco, oído desde un programa corriente.
 
-Ese número no lo ha escrito nadie. El programa está en `ejemplos/dram/latido/`, junto a un `manifiesto.json` que dice cómo se compila y qué tiene que salir. Esta orden lo compila, lo ejecuta aislado del resto de la máquina y guarda lo que escribe en `resultados.json`, con la versión del compilador:
+Ese número no lo ha escrito nadie. El programa está en `ejemplos/dram/latido/`, junto a un `manifiesto.json` que dice cómo se compila y qué tiene que salir. Esta orden, que pide Linux y los compiladores ([qué hace falta](evidencia.md#qué-hace-falta)), lo compila, lo ejecuta aislado del resto de la máquina y guarda lo que escribe en `resultados.json`, con la versión del compilador:
 
 ```sh
 pnpm ejemplos dram/latido
@@ -73,7 +73,7 @@ De esos archivos salen las dos cosas que se ven: el grabado impreso en la págin
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../diagramas/una-lamina-oscuro.svg">
-  <img src="../diagramas/una-lamina.svg" alt="Cómo se hace una lámina. Los datos dicen qué piezas hay, cuánto miden y dónde van. Al construir el libro salen impresas como un grabado de líneas: aquí, un módulo de memoria. Cuando alguien toca una pieza, el mismo dibujo se levanta del papel y se separa en placa, chips y bancos. Al soltarlo, vuelve al papel." width="838">
+  <img src="../diagramas/una-lamina.svg" alt="Cómo se hace una lámina. Los datos dicen qué piezas hay, cuánto miden y dónde van. Al construir el libro salen impresas como un grabado de líneas: aquí, un módulo de memoria. Cuando alguien toca una pieza, el mismo dibujo se levanta del papel y se separa en placa, chips y bancos. Al tocar fuera de ella, vuelve al papel." width="838">
 </picture>
 
 ### Un simulador hace la cuenta de verdad
@@ -82,7 +82,7 @@ De esos archivos salen las dos cosas que se ven: el grabado impreso en la págin
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../diagramas/un-simulador-oscuro.svg">
-  <img src="../diagramas/un-simulador.svg" alt="Un simulador por dentro. Alguien elige una acción, o la elige el piloto automático. El motor la aplica al estado y da un estado nuevo y lo que ha pasado. El dibujo enseña ese estado. Todos los estados quedan en una historia por la que se avanza y se retrocede; actuar desde un paso anterior abre otra historia." width="838">
+  <img src="../diagramas/un-simulador.svg" alt="Un simulador por dentro. Alguien elige una acción, o la elige el piloto automático. El motor la aplica al estado y da un estado nuevo y lo que ha pasado. El dibujo enseña ese estado. Todos los estados quedan en una historia por la que se avanza y se retrocede; actuar desde un paso anterior cambia lo que viene después." width="838">
 </picture>
 
 Gracias a esa separación se puede volver atrás, repetir una partida exactamente igual y probar el motor con miles de casos al azar sin abrir un navegador. Cómo se hacen está en [las láminas](componentes/laminas.md), [las láminas que se levantan](laminas-que-se-levantan.md) y [los simuladores](componentes/laboratorios.md).

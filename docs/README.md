@@ -61,6 +61,6 @@ pnpm diagramas --comprobar     # solo dice si están al día
 Las capturas se hacen con el libro construido y servido en tu máquina. Se graban fotograma a fotograma, con el reloj de la página parado entre uno y otro, así que salen igual en una máquina rápida que en una lenta:
 
 ```sh
-pnpm build && pnpm servir --puerto 4321     # en una terminal
-pnpm capturas                               # en otra: rehace las de docs/imagenes/
+pnpm build && pnpm servir     # en una terminal
+pnpm capturas                 # en otra: rehace las de docs/imagenes/
 ```

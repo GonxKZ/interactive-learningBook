@@ -12,7 +12,7 @@ Además hay muchas cosas en pantalla que hablan de lo mismo: el texto, la column
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../diagramas/dos-sentidos-oscuro.svg">
-  <img src="../diagramas/dos-sentidos.svg" alt="Desde el apartado que se está leyendo se puede seguir en dos sentidos. Hacia arriba están los momentos históricos, los mitos y las obras. Hacia abajo, las láminas, los programas, los laboratorios y los rayos X." width="838">
+  <img src="../diagramas/dos-sentidos.svg" alt="Desde el apartado que se está leyendo se puede seguir en dos sentidos. Hacia arriba están los momentos históricos, los mitos y las obras. Hacia abajo, las láminas, los programas, los simuladores y los rayos X." width="838">
 </picture>
 
 **El sentido sale de las conexiones** (`src/domain/conexiones/sentidos.ts`). Cada clase de elemento lleva a un sitio: los hitos, los mitos y las obras, a la historia; las láminas, los ejemplos, los laboratorios y los rayos X, a la máquina. `salidasDe` da, para un apartado y un sentido, lo que enlaza el propio apartado, lo que enlaza el resto de su capítulo y lo que trata de los mismos términos en otros sitios, en ese orden. Nadie escribe esas listas a mano.

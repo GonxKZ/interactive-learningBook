@@ -12,7 +12,7 @@ import { GUIONES } from './guiones.ts';
 const CARPETA = new URL('../../docs/imagenes/', import.meta.url);
 const { values, positionals } = parseArgs({
   allowPositionals: true,
-  options: { servidor: { type: 'string', default: 'http://127.0.0.1:4321' }, tema: { type: 'string' } },
+  options: { servidor: { type: 'string', default: 'http://127.0.0.1:4322' }, tema: { type: 'string' } },
 });
 const desconocidos = positionals.filter((id) => !GUIONES.some((guion) => guion.id === id));
 if (desconocidos.length > 0) {

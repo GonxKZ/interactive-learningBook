@@ -61,7 +61,7 @@ export type Suceso =
   | { readonly tipo: 'otro-tipo'; readonly como: IdTipo; readonly a: string; readonly b: string }
   | { readonly tipo: 'mismo-tipo'; readonly como: IdTipo };
 
-const NOMBRE_DE_TIPO: Readonly<Record<IdTipo, string>> = {
+export const NOMBRE_DE_TIPO: Readonly<Record<IdTipo, string>> = {
   bool: '`bool`',
   'unsigned-char': '`unsigned char`',
   int: '`int`',
@@ -82,7 +82,7 @@ const PAPELES: Readonly<Record<PapelDeUnBit, string>> = {
   relleno: 'un bit de relleno',
 };
 
-const enHexadecimal = (byte: number): string => byte.toString(16).padStart(2, '0');
+export const enHexadecimal = (byte: number): string => byte.toString(16).padStart(2, '0');
 const byteDe = (sitio: readonly number[], lugar: number): number => sitio[lugar] ?? 0;
 const mideEl = ({ tipo }: Configuracion): number => TIPOS[tipo].mide;
 const valorDe = (estado: Configuracion, objeto: Objeto): string => comoTexto(estado.tipo, estado[objeto]);

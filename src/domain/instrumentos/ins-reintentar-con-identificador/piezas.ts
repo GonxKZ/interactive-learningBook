@@ -69,8 +69,7 @@ function delPaquete({ conIdentificador }: Estado, { paquete, dice }: EnCamino): 
 }
 
 export function paraAna(estado: Estado): string {
-  const vendidas = aSuNombre(estado);
-  return vendidas === 0 ? 'ninguna entrada para Ana' : `${entradas(vendidas)} para Ana`;
+  return `${entradas(aSuNombre(estado))} para Ana`;
 }
 
 function deLaTienda(estado: Estado): PiezaViva {

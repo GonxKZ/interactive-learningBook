@@ -21,7 +21,7 @@ Un simulador incorrecto es peor que ninguno: enseña un error con aspecto de dem
 | Navegador | Playwright | ¿Funciona para una persona? | 100 % en verde |
 | Auditoría visual | Geometría en Chrome | ¿Algo se solapa, se corta, desborda o no se lee? | 0 defectos ([ADR 0014](0014-auditoria-visual.md)) |
 | Accesibilidad | axe-core | ¿Funciona para cualquier persona? | 0 violaciones serias o críticas |
-| Rendimiento | Lighthouse y presupuestos | ¿Sigue siendo rápido? | LCP < 1 s, INP < 50 ms, CLS 0, JS inicial < 60 KB |
+| Rendimiento | Lighthouse, a mano | ¿Sigue siendo rápido? | LCP < 1 s, INP < 50 ms, CLS 0, JS inicial < 60 KB |
 
 **Contraste.** Un motor puede ser coherente consigo mismo y estar equivocado. Siempre que se puede se compara con algo de fuera: la disposición de un `struct` con la que da Clang, la representación de un `double` con la del propio procesador, la traducción de una dirección con un modelo escrito de otra forma.
 
@@ -43,8 +43,8 @@ Un simulador incorrecto es peor que ninguno: enseña un error con aspecto de dem
 
 **Construir de verdad.** Que el programa compile no dice cómo sale la página. `pnpm pruebas:construccion` construye libros de uno o dos capítulos y mira el HTML: que cada fórmula se vea una vez, que un `--` siga siendo un `--`, que los ejemplos de la guía de componentes se puedan copiar, y que un capítulo repetido o fuera de su carpeta detenga la construcción.
 
-**Por construir.** La comprobación del contenido, `pnpm prosa`, las pruebas en el navegador, la auditoría visual, axe y los presupuestos se están haciendo cada una en su rama, y bloquearán desde que entren en `main`.
+**Lo que todavía se mira a mano.** Los presupuestos de rendimiento se miden con Lighthouse sobre el libro construido y se apuntan, pero ninguna orden los hace cumplir. Hasta que exista, un cambio que afecte a la carga de una página se mide antes y después, y el PR dice las dos cifras.
 
 ## Consecuencias
 
-La mutación es lenta. En cada PR se aplica a los archivos de dominio y aplicación que han cambiado, y una vez por semana al conjunto.
+La mutación es lenta. En cada PR se aplica a los archivos de dominio y aplicación que han cambiado, y una vez por semana al conjunto. Cuando los PR se fusionan juntos, se pasa después de fusionar ([ADR 0018](0018-comprobar-y-fusionar-por-lotes.md)).

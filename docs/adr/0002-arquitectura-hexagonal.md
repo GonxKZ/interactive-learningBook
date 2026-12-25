@@ -10,20 +10,24 @@ El valor del proyecto está en doce simuladores que deben ser correctos, un graf
 
 Cuatro capas, con las dependencias siempre hacia dentro:
 
-```
-src/
-  domain/          entidades, reglas y motores de simulación     → no importa nada externo
-  application/     casos de uso, máquinas de estado, puertos     → dominio
-  infrastructure/  adaptadores: disco, IndexedDB, workers        → dominio, puertos
-  ui/              componentes Astro, islas React, movimiento    → dominio, aplicación
-  ui/composicion/  único lugar donde se conectan las piezas      → todo
-  pages/           rutas; solo componen                          → todo
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../diagramas/capas-oscuro.svg">
+  <img src="../diagramas/capas.svg" alt="Las capas del programa, de fuera adentro. Las páginas juntan todas las piezas. Debajo están lo que se ve y lo que lee y guarda datos. Más adentro, lo que se puede pedir. En el centro, lo que calcula, que no conoce a ninguna de las demás. Las flechas van siempre hacia dentro." width="838">
+</picture>
+
+| Carpeta | Qué hay | Qué puede usar |
+|---|---|---|
+| `src/domain/` | Entidades, reglas y motores de simulación | Nada de fuera |
+| `src/application/` | Casos de uso, máquinas de estados y puertos | El dominio |
+| `src/infrastructure/` | Lo que lee el disco y guarda en el navegador | El dominio y los puertos |
+| `src/ui/` | Componentes de Astro, islas de React y movimiento | El dominio y la aplicación |
+| `src/ui/composicion/` | El único sitio donde se conectan las piezas | Todo |
+| `src/pages/` | Las direcciones del sitio: solo componen | Todo |
 
 Dos herramientas independientes comprueban la regla:
 
-- **El compilador.** `tsconfig.dominio.json` compila `src/domain` y `src/application` sin biblioteca DOM ni tipos de Node. Escribir `window` o `process` en esas capas es un error de tipos.
-- **El linter.** `eslint-plugin-boundaries` rechaza cualquier importación que apunte hacia fuera, y cualquier paquete de npm desde el dominio o la aplicación.
+- El compilador. `tsconfig.dominio.json` compila `src/domain` y `src/application` sin biblioteca DOM ni tipos de Node. Escribir `window` o `process` en esas capas es un error de tipos.
+- El linter. `eslint-plugin-boundaries` rechaza cualquier importación que apunte hacia fuera, y cualquier paquete de npm desde el dominio o la aplicación.
 
 El dominio tampoco lee el reloj ni genera azar: los recibe. Por eso una simulación puede retroceder, repetirse y compararse.
 
@@ -47,8 +51,8 @@ Las máquinas de estados son reductores sobre uniones discriminadas, con comprob
 
 ## Alternativas descartadas
 
-- **Carpetas por funcionalidad con todo dentro.** Cómodo al principio, pero nada impide que un motor acabe leyendo `document`.
-- **Paquetes separados en un monorepo.** Daría la misma garantía con más ceremonia: versiones, compilaciones y configuración por paquete.
+- Carpetas por funcionalidad con todo dentro. Cómodo al principio, pero nada impide que un motor acabe leyendo `document`.
+- Paquetes separados en un monorepo. Daría la misma garantía con más ceremonia: versiones, compilaciones y configuración por paquete.
 
 ## Consecuencias
 

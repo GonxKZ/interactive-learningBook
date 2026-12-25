@@ -1,31 +1,38 @@
 # Cómo se hace una lámina
 
-Una lámina es una ilustración hecha de piezas con nombre. El lector señala una pieza para ver con qué se relaciona, lee lo que se sabe de ella, entra en sus partes, sigue un proceso paso a paso o la quita para ver qué deja de funcionar. Sin JavaScript y en papel se lee entera: el dibujo lleva números y debajo está la leyenda completa.
+Una lámina es una ilustración hecha de piezas con nombre. En la página se ve como un grabado. Al tocar una pieza, el dibujo se levanta del papel, y quien lee puede ver con qué se relaciona, entrar en sus partes, seguir un proceso paso a paso o quitarla para saber qué deja de funcionar. Sin JavaScript y en papel están el grabado y el texto de todas las piezas.
 
-Tú escribes los **datos**: qué piezas hay, qué es cada una y cómo se relacionan. El dibujo va aparte y puede llegar después, porque los datos no dependen de él. Por qué está hecho así lo cuenta el [ADR 0012](../../adr/0012-laminas-hechas-de-piezas.md).
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../../diagramas/una-lamina-oscuro.svg">
+  <img src="../../diagramas/una-lamina.svg" alt="Cómo se hace una lámina. Los datos dicen qué piezas hay, cuánto miden y dónde van. Al construir el libro salen impresas como un grabado de líneas: aquí, un módulo de memoria. Cuando alguien toca una pieza, el mismo dibujo se levanta del papel y se separa en placa, chips y bancos. Al tocar fuera de ella, vuelve al papel." width="838">
+</picture>
+
+Se hace en dos partes. Los **datos** dicen qué piezas hay, qué es cada una y cómo se relacionan, y de eso trata esta guía. El **montaje** les da forma y tamaño, y tiene [la suya](../laminas-que-se-levantan.md). Puede llegar después, porque los datos no dependen de él. Por qué está hecho así lo cuentan el [ADR 0012](../../adr/0012-laminas-hechas-de-piezas.md) y el [0017](../../adr/0017-laminas-que-se-levantan.md).
 
 ## Dónde va
 
 ```text
-contenido/laminas/lam-linea-de-cache/
-  lamina.ts     los datos
-  dibujo.tsx    el dibujo; puede faltar
+contenido/laminas/lam-organizacion-de-la-dram/
+  lamina.ts     los datos: piezas, relaciones, recorridos y fuentes
+  montaje.ts    la forma y el tamaño de cada pieza; puede faltar
 ```
+
+Algunas llevan además `guion.ts`, `relatos.ts` o `casos.ts`, que se explican en la guía del montaje. Si no están, el programa los saca de los otros dos.
 
 La carpeta se llama como la lámina y no hay que darla de alta en ningún sitio. En un capítulo se pone así:
 
 ```mdx
-<Lamina id="lam-linea-de-cache" pieza="indice" />
+<Lamina id="lam-organizacion-de-la-dram" pieza="banco" />
 ```
 
-`pieza` la abre con esa pieza elegida; `recorrido`, contando ese proceso. Cada pieza tiene su dirección: `/laminas/lam-linea-de-cache/#indice`.
+`pieza` la abre con esa pieza elegida; `recorrido`, contando ese proceso. Cada pieza tiene además su dirección, `/laminas/lam-organizacion-de-la-dram/#banco`.
 
 Un capítulo puede nombrar una lámina antes de que esté hecha:
 
 | Lo que hay | Lo que se ve en el capítulo |
 |---|---|
-| Datos y dibujo | La lámina |
-| Datos, sin dibujo | El título, la pregunta y sus piezas en texto. No sale en el atlas |
+| Datos y montaje | El grabado, que se levanta al tocarlo |
+| Datos, sin montaje | El título, la pregunta y sus piezas en texto |
 | Nada, pero está en `laminas` del plan de algún capítulo | Un aviso de que se está haciendo |
 | Nada, y tampoco está en el plan | La construcción se para y dice el archivo, la línea y el nombre más parecido |
 
@@ -33,7 +40,7 @@ Un capítulo puede nombrar una lámina antes de que esté hecha:
 
 Contesta a esto en un papel. Si algo no sale, falta leer.
 
-1. ¿Qué pregunta responde? Una sola y concreta: «¿Cómo encuentra un núcleo Zen 4 los bytes que pide una carga?». Va en `pregunta`.
+1. ¿Qué pregunta responde? Tiene que ser una sola y concreta, como «¿Cómo encuentra un núcleo Zen 4 los bytes que pide una carga?». Va en `pregunta`.
 2. ¿Qué piezas hay y cuál está dentro de cuál?
 3. ¿Qué viaja de una a otra?
 4. ¿Qué proceso contarías con el dedo sobre el dibujo?
@@ -170,9 +177,10 @@ Cada paso se lee solo, con su pieza delante. Entre un paso y el siguiente viaja 
 ## Cómo se comprueba
 
 ```sh
-pnpm vitest run src/ui/anatomia     # los datos y, si lo hay, el dibujo
-pnpm prosa contenido/laminas/<id>/lamina.ts
-pnpm dev                            # y se mira en /laminas/<id>/
+pnpm pruebas src/ui/anatomia                           # los datos
+pnpm pruebas pruebas/laminas -t lam-linea-de-cache     # el montaje: que se lea, que quepa y que nada se tape
+pnpm prosa contenido/laminas/lam-linea-de-cache/lamina.ts
+pnpm dev                                               # y se mira en su capítulo
 ```
 
 La construcción se para, y dice por qué, si:
@@ -186,7 +194,7 @@ La construcción se para, y dice por qué, si:
 - una unión lleva a una pieza que no es su madre ni su hermana, se cierra en círculo o usa papel para coger lo que no lo es;
 - `abre` lleva a una lámina que no existe, que es mayor o que acaba volviendo a esta.
 
-Con dibujo se comprueba además que estén todas las piezas, que cada una esté dentro de su madre y que ningún rótulo pise a otro. Luego `pruebas/navegador/laminas.navegador.ts` abre la lámina en Chrome, elige cada pieza, entra en cada una y da cada paso, en seis anchos y en los dos temas.
+Con montaje se comprueba además que estén todas las piezas, que cada parada se vea desde su cámara en el libro abierto y en un teléfono, que la letra no baje de su mínimo y que dos momentos de un recorrido no se vean iguales.
 
 ## Errores típicos
 
@@ -196,18 +204,8 @@ Mezclar modelos también engaña. «Un núcleo moderno» no tiene 320 entradas d
 
 Si una pieza no sale en ningún recorrido ni en ninguna relación, sobra o falta contar para qué está. Y si `queEs` suena a índice de manual, léelo en voz alta e imagina que se lo cuentas a alguien que no sabe del tema.
 
-## El dibujo
+## Las láminas planas
 
-El que se imprime y se ve sin JavaScript está en `dibujo.tsx` y se compone con `src/ui/dibujo/primitivas.tsx`:
+Las cinco primeras que se hicieron tienen también un `dibujo.tsx`, un dibujo plano compuesto con `src/ui/dibujo/primitivas.tsx`. Es el que enseñan en su propia página, `/laminas/lam-linea-de-cache/`, donde caben todas las piezas a la vez con sus vínculos. En el capítulo se ve el montaje, como en las demás.
 
-- `<Lienzo ancho alto titulo descripcion>` fija las medidas y lo que oye quien no ve el dibujo.
-- `<Bloque pieza x y ancho alto rotulo detalle>` es una caja. Lo que va dentro se coloca respecto a ella, y con `pieza` se une a su texto.
-- `<Celdas>`, `<Bus>`, `<Flecha>`, `<Cota>`, `<Rotulo>` y `<Capa>` son las rejillas, los caminos con su anchura, los trazos, las medidas y las notas.
-
-Los vínculos los traza el programa al construir, y rodea con ellos las piezas y los rótulos. Deja 20 unidades libres entre las que se unen. Los colores y los tamaños de letra salen de los tokens. Si un rótulo no cabe, ensancha su bloque o lleva el detalle a su texto.
-
-En el libro, el dibujo encoge hasta entrar entero en la página con su título, y no se desliza nunca. Un nombre que se quedaría en menos de 11 píxeles deja en su sitio el número de la pieza, que es el de su ficha. Si en la pieza no cabe ni el número, la representa la que la contiene: al tocarla se abre su ficha, con la lista de las de dentro. Tú no tienes que hacer nada para esto, salvo dejar sitio. En una página de 340 píxeles, una pieza de menos de 20 de ancho se queda sin número.
-
-El verbo de un vínculo no se escribe encima de otra línea que se vea a la vez. Si no encuentra sitio se queda sin escribir, y se lee al tocar la línea.
-
-Quien dibuje de otra manera, por ejemplo en un lienzo, tiene en `src/ui/anatomia/dibujante.ts` lo que el controlador le va a pedir, y en `src/ui/anatomia/_pruebas/lienzo.ts` el ejemplo más corto que lo cumple.
+No hace falta escribirlo para una lámina nueva. Si tocas una de esas cinco, los dos dibujos salen de los mismos datos: cambia `lamina.ts` y mira que ninguno se quede atrás. `pruebas/navegador/laminas.navegador.ts` abre los planos en Chrome, elige cada pieza y da cada paso, en seis anchos y en los dos temas.

@@ -1,7 +1,7 @@
 /**
  * Qué defectos sabe encontrar la auditoría visual. Cada clase tiene una explicación para quien escribe
  * el componente: qué ha visto la auditoría y cómo se arregla. La misma tabla alimenta el informe y la
- * guía (docs/guias/calidad.md).
+ * guía (docs/guias/auditoria-visual.md).
  */
 import type { Caja } from './caja.ts';
 

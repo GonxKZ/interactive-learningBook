@@ -4,6 +4,11 @@ L es el lenguaje pequeño que construye el volumen 3. Todo está en `#dominio/le
 
 Hay cuatro cosas que se pueden hacer con él: analizar un programa y enseñar lo que sale, enseñar un error, ejecutar el programa, y montar un instrumento que recorra una etapa paso a paso.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../../diagramas/lenguaje-l-oscuro.svg">
+  <img src="../../diagramas/lenguaje-l.svg" alt="El camino de un programa de L. El texto se parte en fichas, las fichas forman un árbol, se averigua a qué se refiere cada nombre y qué tipo tiene cada trozo. Si no hay errores, se puede ejecutar de cuatro maneras: recorriendo el árbol, en una máquina de pila, traducido a LLVM o llevado a x86-64. Las cuatro dan lo mismo." width="838">
+</picture>
+
 ## Analizar un programa
 
 `analizar` acepta cualquier texto. Devuelve lo que ha conseguido leer y todos los errores, en el orden del programa.
@@ -195,7 +200,7 @@ El ensamblador se ha compilado y ejecutado en Linux con mil programas al azar, s
 node pruebas/lenguaje-l/comparar-con-x86.ts 1000
 ```
 
-Para enseñar una misma función traducida de las dos maneras, `ejemplos/lenguaje-l/hasta-la-maquina/` tiene `reparte.l` y su ensamblador, en la región `reparte` de `reparte.s`. Lo que escribe `llc` a partir del mismo programa es la salida del paso `reparte-llc`. Se diferencian en la división entre 3: el generador del libro usa `idiv`, y `llc` multiplica por 6148914691236517206 y se queda con la parte alta.
+Para enseñar una misma función traducida de las dos maneras, `ejemplos/lenguaje-l/hasta-la-maquina/` tiene `reparte.l` y su ensamblador, en la región `reparte` de `reparte.s`. Lo que escribe `llc` a partir del mismo programa es la salida del paso `reparte-llc`. Se diferencian en la división entre 3: el generador del libro usa `idiv`, y `llc` multiplica por 6 148 914 691 236 517 206 y se queda con la parte alta.
 
 ### Sus instrumentos
 

@@ -12,6 +12,11 @@ Casi ningún laboratorio es una sola simulación. El de la CPU reúne la ejecuci
 
 ## Decisión
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../diagramas/un-simulador-oscuro.svg">
+  <img src="../diagramas/un-simulador.svg" alt="Un simulador por dentro. Alguien elige una acción, o la elige el piloto automático. El motor la aplica al estado y da un estado nuevo y lo que ha pasado. El dibujo enseña ese estado. Todos los estados quedan en una historia por la que se avanza y se retrocede; actuar desde un paso anterior cambia lo que viene después." width="838">
+</picture>
+
 Un laboratorio reúne una o varias **mesas**. Cada mesa es una simulación completa: su ficha (qué reproduce del sistema real, qué omite y en qué fuentes se apoya), sus escenas y un **motor** puro:
 
 ```ts
@@ -37,14 +42,14 @@ Un **instrumento**, la simulación pequeña que vive dentro de un capítulo, es 
 
 Todo lo demás se deduce de ahí y se escribe **una vez**:
 
-- **Reproducir** es aplicar `siguiente` a intervalos. **Decidir** es aplicar una acción del lector. Ambas cosas alimentan el mismo historial, y `describir` dice qué hace cada acción antes de aplicarla, para elegir entre alternativas y para leer la historia.
-- **Retroceder** es mover el cursor por el historial. Actuar desde un punto anterior abandona el futuro que había, como en un editor.
-- **Comparar** es tener dos historiales, con configuraciones distintas o bifurcados desde el mismo punto, y moverlos juntos o por separado. Dos historias se alinean por el momento de su `reloj`: el ciclo 40 de una con el ciclo 40 de la otra, aunque una haya dado más pasos.
-- **Predecir** congela la reproducción hasta que el lector se compromete con una respuesta. La respuesta correcta **la calcula el motor**, nunca se escribe a mano. Cada pregunta dice de qué finales sale (`segun`): `'esta-historia'` entrega `[final]`, `'las-dos-historias'` entrega `[primera, segunda]` y `'todas-las-historias'` entrega todos los finales que `historias.ts` recorre con `alternativas`. Cada final trae el camino que lleva hasta él, así que el libro puede enseñar paso a paso la historia que contesta la pregunta. Cuando un laboratorio necesita la historia más corta hasta una condición intermedia (por ejemplo, dos hilos dentro de una sección crítica o un invariante roto), usa `buscarCamino` o `caminoMasCorto` en `historias.ts`, sin esperar a un final ni repetir estados ya vistos.
-- **Configurar** es elegir algo antes de arrancar la máquina: el tamaño de la caché, cuántos hilos hay, el orden de memoria de una operación, el programa que se ejecuta. Cambiarlo llama a `iniciar` con la configuración nueva y empieza otra historia desde el paso 0, con sus búsquedas recalculadas. Lo que pasa con la máquina en marcha es una acción de `reducir`: que avance un hilo, que se pierda un paquete, que un bit cambie. En caso de duda, piensa en la máquina de verdad: si para cambiarlo habría que pararla, es configuración.
-- **Preguntar por qué** es buscar hacia atrás el último paso en el que cambió una pieza: su valor, su sitio, sus partes o aquello con lo que se relaciona (`haCambiado`). Funciona para cualquier elemento de cualquier laboratorio sin escribir nada específico (véase el [ADR 0012](0012-laminas-hechas-de-piezas.md)). Para eso, una pieza conserva su identificador toda la vida: cuando un objeto pasa de la generación joven a la vieja cambia su `padre`, no su nombre. Si un paso cambia varias piezas a la vez, cada suceso puede decir a cuáles afecta, y a cada una se le cuenta lo suyo.
-- **Imprimir** es renderizar unos pocos fotogramas elegidos. Como el motor es puro, ocurre al construir la página.
-- **Probar** es lanzar acciones al azar y exigir después de cada una los invariantes, una anatomía completa, narraciones bien escritas y estados que son datos planos. Un mismo arnés lo comprueba en todas las mesas. También recorre todos los estados a los que se puede llegar, hasta un límite, y dice si eran todos: un invariante que se cumple en todos se cumple siempre.
+- Reproducir es aplicar `siguiente` a intervalos. **Decidir** es aplicar una acción del lector. Ambas cosas alimentan el mismo historial, y `describir` dice qué hace cada acción antes de aplicarla, para elegir entre alternativas y para leer la historia.
+- Retroceder es mover el cursor por el historial. Actuar desde un punto anterior abandona el futuro que había, como en un editor.
+- Comparar es tener dos historiales, con configuraciones distintas o bifurcados desde el mismo punto, y moverlos juntos o por separado. Dos historias se alinean por el momento de su `reloj`: el ciclo 40 de una con el ciclo 40 de la otra, aunque una haya dado más pasos.
+- Predecir congela la reproducción hasta que el lector se compromete con una respuesta. La respuesta correcta **la calcula el motor**, nunca se escribe a mano. Cada pregunta dice de qué finales sale (`segun`): `'esta-historia'` entrega `[final]`, `'las-dos-historias'` entrega `[primera, segunda]` y `'todas-las-historias'` entrega todos los finales que `historias.ts` recorre con `alternativas`. Cada final trae el camino que lleva hasta él, así que el libro puede enseñar paso a paso la historia que contesta la pregunta. Cuando un laboratorio necesita la historia más corta hasta una condición intermedia (por ejemplo, dos hilos dentro de una sección crítica o un invariante roto), usa `buscarCamino` o `caminoMasCorto` en `historias.ts`, sin esperar a un final ni repetir estados ya vistos.
+- Configurar es elegir algo antes de arrancar la máquina: el tamaño de la caché, cuántos hilos hay, el orden de memoria de una operación, el programa que se ejecuta. Cambiarlo llama a `iniciar` con la configuración nueva y empieza otra historia desde el paso 0, con sus búsquedas recalculadas. Lo que pasa con la máquina en marcha es una acción de `reducir`: que avance un hilo, que se pierda un paquete, que un bit cambie. En caso de duda, piensa en la máquina de verdad: si para cambiarlo habría que pararla, es configuración.
+- Preguntar por qué es buscar hacia atrás el último paso en el que cambió una pieza: su valor, su sitio, sus partes o aquello con lo que se relaciona (`haCambiado`). Funciona para cualquier elemento de cualquier laboratorio sin escribir nada específico (véase el [ADR 0012](0012-laminas-hechas-de-piezas.md)). Para eso, una pieza conserva su identificador toda la vida: cuando un objeto pasa de la generación joven a la vieja cambia su `padre`, no su nombre. Si un paso cambia varias piezas a la vez, cada suceso puede decir a cuáles afecta, y a cada una se le cuenta lo suyo.
+- Imprimir es renderizar unos pocos fotogramas elegidos. Como el motor es puro, ocurre al construir la página.
+- Probar es lanzar acciones al azar y exigir después de cada una los invariantes, una anatomía completa, narraciones bien escritas y estados que son datos planos. Un mismo arnés lo comprueba en todas las mesas. También recorre todos los estados a los que se puede llegar, hasta un límite, y dice si eran todos: un invariante que se cumple en todos se cumple siempre.
 
 Cada escenario tiene un **horizonte**: los pasos que dura como mucho. Un consenso o un bucle de juego no terminan nunca, y sin ese límite no habría un momento en el que dar la respuesta.
 
@@ -58,10 +63,10 @@ Las mesas tienen estados distintos y no caben en una misma lista sin perder los 
 
 ## Alternativas descartadas
 
-- **Traza precalculada completa.** Sencilla, pero no admite decisiones del lector a mitad de la simulación.
-- **Motor con estado interno y método `undo`.** Retroceder exige escribir la inversa de cada operación, y equivocarse en alguna.
-- **Un motor por laboratorio.** Su estado sería la unión de cinco simulaciones que no se tocan: las pruebas tendrían que recorrerlas a la vez y el navegador las descargaría juntas aunque el capítulo use una.
-- **La unidad del momento como dato** (`unidad: 'ciclo'`). No distingue «ciclo 40» de «40 ms» ni sabe escribir tiempos con decimales; una función que lo lee, sí.
+- Traza precalculada completa. Sencilla, pero no admite decisiones del lector a mitad de la simulación.
+- Motor con estado interno y método `undo`. Retroceder exige escribir la inversa de cada operación, y equivocarse en alguna.
+- Un motor por laboratorio. Su estado sería la unión de cinco simulaciones que no se tocan: las pruebas tendrían que recorrerlas a la vez y el navegador las descargaría juntas aunque el capítulo use una.
+- La unidad del momento como dato (`unidad: 'ciclo'`). No distingue «ciclo 40» de «40 ms» ni sabe escribir tiempos con decimales; una función que lo lee, sí.
 
 ## Consecuencias
 

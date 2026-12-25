@@ -62,7 +62,7 @@ export function leerDeclaracion(valor: string): {
     const clase = clave.slice(PREFIJO.length);
     if (!esClaseDeDefecto(clase)) {
       errores.push(
-        `«${clave}»: no hay ninguna clase de defecto «${clase}» (la lista está en docs/guias/calidad.md)`,
+        `«${clave}»: no hay ninguna clase de defecto «${clase}» (la lista está en docs/guias/auditoria-visual.md)`,
       );
     } else if (clase === 'excepcion') {
       errores.push(`«${clave}»: las excepciones mal escritas no se pueden perdonar`);

@@ -10,7 +10,12 @@ Un módulo de memoria, sin embargo, son cosas dentro de cosas, a tamaños que va
 
 ## Decisión
 
-**El dibujo es una estampa, y la estampa se levanta.** En reposo, la página lleva un grabado de líneas en SVG, como el de un libro impreso. Al tocar una pieza, el grabado se despega del papel, toma volumen y materia y va hasta ella. Al soltarlo vuelve a ser el mismo grabado.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../diagramas/una-lamina-oscuro.svg">
+  <img src="../diagramas/una-lamina.svg" alt="Cómo se hace una lámina. Los datos dicen qué piezas hay, cuánto miden y dónde van. Al construir el libro salen impresas como un grabado de líneas: aquí, un módulo de memoria. Cuando alguien toca una pieza, el mismo dibujo se levanta del papel y se separa en placa, chips y bancos. Al tocar fuera de ella, vuelve al papel." width="838">
+</picture>
+
+**El dibujo es una estampa, y la estampa se levanta.** En reposo, la página lleva un grabado de líneas en SVG, como el de un libro impreso. Al tocar una pieza, el grabado se despega del papel, toma volumen y materia y va hasta ella. Al tocar fuera, o al pasar la página, vuelve a ser el mismo grabado.
 
 **Los dos salen del mismo dato.** Un `Montaje` (`#dominio/montaje/`) dice qué sólidos hay y dónde. `#dominio/grabado/` lo imprime al construir el sitio, y el motor lo pinta en el navegador con la misma cámara y las mismas líneas. Por eso, al levantarse, no hay salto.
 
@@ -24,9 +29,9 @@ Un módulo de memoria, sin embargo, son cosas dentro de cosas, a tamaños que va
 
 ## Alternativas descartadas
 
-- **Un vídeo.** No se puede tocar, pesa más que el motor y cuenta un solo camino.
-- **Una fotografía de la escena en lugar del grabado.** Al ampliarla se ve borrosa, hay que hacer una por tema y tamaño, y sus piezas no se pueden señalar.
-- **Una lámina plana por cada tamaño.** Sigue siendo lo adecuado cuando no hay nada dentro que ver: una tabla, un registro o una declaración de C no ganan nada con volumen.
+- Un vídeo. No se puede tocar, pesa más que el motor y cuenta un solo camino.
+- Una fotografía de la escena en lugar del grabado. Al ampliarla se ve borrosa, hay que hacer una por tema y tamaño, y sus piezas no se pueden señalar.
+- Una lámina plana por cada tamaño. Sigue siendo lo adecuado cuando no hay nada dentro que ver: una tabla, un registro o una declaración de C no ganan nada con volumen.
 
 ## Consecuencias
 

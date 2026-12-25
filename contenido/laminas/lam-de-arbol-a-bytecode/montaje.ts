@@ -4,7 +4,7 @@
  * bytes. Delante, la tabla de constantes, a la que apuntan los operandos, y la pila, que sube como una escalera.
  */
 import type { EstadoDelPaso } from '#dominio/montaje/contrato.ts';
-import { bandeja, caja, celdas, conCamara, enFila, flecha, letra, pasosDe } from '#dominio/montaje/formas.ts';
+import { bandeja, caja, conCamara, enFila, flecha, letra, pasosDe } from '#dominio/montaje/formas.ts';
 import type { Montaje, Solido, V3 } from '#dominio/montaje/montaje.ts';
 
 /** En el orden en que quedan en la lista. La columna es la de su primer byte. */
@@ -176,19 +176,29 @@ const TABLA_EN: V3 = [2.4, SUELO, DELANTE];
 const TABLA = enFila(CONSTANTES.length, 3.4, TABLA_EN);
 
 function constantes({ escritas, habla }: Estado): readonly Solido[] {
-  const suyas = celdas(
-    'constante',
-    'constantes',
-    {
-      celdas: CONSTANTES.map((texto) => ({ texto })),
-      centro: TABLA_EN,
-      mide: [3.3, 0.8, 2.6],
-      cuerpo: 1.7,
-      hueco: 0.1,
-      alPie: String,
-    },
-    SUBE,
-  );
+  // Cada `CONST` deja aquí su valor al escribirse. Hasta entonces, su sitio está vacío.
+  const suyas = CONSTANTES.flatMap((texto, i) => {
+    const [x, y, z] = TABLA[i] ?? TABLA_EN;
+    const esta = i < escritas;
+    return [
+      caja(
+        `constante/${String(i)}`,
+        'constantes',
+        [x, y, z],
+        [3.3, esta ? 0.8 : 0.08, 2.6],
+        esta ? 'papel' : 'carton',
+        {
+          ...SUBE,
+          tono: esta ? (i % 2 === 0 ? 0 : -0.12) : -0.2,
+          impresos: esta ? [letra(texto, 1.7)] : [],
+        },
+      ),
+      caja(`constante/${String(i)}/pie`, 'constantes', [x, y, z + 2.49], [3.3, 0.05, 1.7], 'papel', {
+        ...SUBE,
+        impresos: [letra(String(i), 1.36)],
+      }),
+    ];
+  });
   return [
     bandeja('mesa-de-las-constantes', 'constantes', suyas, { margen: 0.5, grosor: SUELO }),
     ...suyas,

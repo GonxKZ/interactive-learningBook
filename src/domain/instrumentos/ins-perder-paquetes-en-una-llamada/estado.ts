@@ -22,8 +22,8 @@ export interface Paquete extends Cual {
   readonly butaca: number | null;
 }
 
-/** Qué ha sido de un paquete. Con `nadie`, ha llegado a una máquina apagada. */
-export type Suerte = 'en-camino' | 'llega' | 'se-pierde' | 'dos-veces' | 'nadie';
+/** Qué ha sido de un paquete. Con `nadie`, ha llegado a una máquina apagada. Con `falta-otra`, su copia está al caer. */
+export type Suerte = 'en-camino' | 'llega' | 'se-pierde' | 'falta-otra' | 'dos-veces' | 'nadie';
 
 export interface Envio {
   readonly tipo: 'envio';
@@ -125,6 +125,7 @@ export interface Estado {
   readonly averias: Averias;
   readonly sePierden: readonly number[];
   readonly guion: readonly DeFuera[];
+  readonly compradores: readonly string[];
   /** Los que faltan por comprar, por orden. */
   readonly faltan: readonly string[];
   readonly ahora: number;
@@ -140,8 +141,8 @@ export interface Estado {
   readonly turno: number;
 }
 
-export type Suceso =
-  | { readonly tipo: 'compra'; readonly nombre: string; readonly cual: string }
+/** Lo que ocurre al llegar un paquete a una máquina encendida. */
+export type AlLlegar =
   | {
       readonly tipo: 'ejecuta';
       readonly cual: string;
@@ -159,28 +160,29 @@ export type Suceso =
     }
   | { readonly tipo: 'rechaza'; readonly trae: number; readonly tiene: number }
   | { readonly tipo: 'confirmado'; readonly cual: string }
-  | { readonly tipo: 'sin-fila'; readonly clase: Clase; readonly cual: string }
-  | { readonly tipo: 'contesta'; readonly cual: string; readonly butaca: number }
-  | { readonly tipo: 'recuerda'; readonly cual: string }
-  | { readonly tipo: 'olvida' }
+  | { readonly tipo: 'sin-fila'; readonly cual: string }
   | { readonly tipo: 'le-dicen'; readonly nombre: string; readonly butaca: number; readonly cual: string }
   | { readonly tipo: 'ya-lo-tenia'; readonly confirma: boolean }
   | { readonly tipo: 'esta-en-ello'; readonly espera: number }
+  | { readonly tipo: 'rechazada'; readonly nombre: string }
   | { readonly tipo: 'de-otra'; readonly cual: string }
-  | { readonly tipo: 'repite'; readonly cual: string; readonly nombre: string }
+  | { readonly tipo: 'se-pierde' | 'nadie'; readonly clase: Clase; readonly cual: string };
+
+export type Suceso =
+  | (AlLlegar & { readonly envio: number })
+  | { readonly tipo: 'compra'; readonly nombre: string; readonly cual: string }
+  | { readonly tipo: 'contesta'; readonly cual: string; readonly butaca: number }
+  | { readonly tipo: 'recuerda'; readonly cual: string }
+  | { readonly tipo: 'olvida' }
+  | { readonly tipo: 'repite'; readonly cual: string }
   | { readonly tipo: 'pregunta'; readonly cual: string }
-  | { readonly tipo: 'falla'; readonly nombre: string; readonly porque: 'no-contesta' | 'ya-no-es-el-mismo' }
-  | {
-      readonly tipo: 'se-pierde' | 'nadie';
-      readonly envio: number;
-      readonly clase: Clase;
-      readonly cual: string;
-    }
+  | { readonly tipo: 'se-rinde'; readonly nombre: string }
   | { readonly tipo: 'se-apaga'; readonly quien: Quien; readonly aMedias: string | null }
   | {
       readonly tipo: 'vuelve';
       readonly quien: Quien;
-      readonly conversacion: string | null;
+      /** `null` si no lleva identificador de conversación. */
+      readonly conversacion: number | null;
       readonly identificador: number;
     }
   | { readonly tipo: 'no-procede' };
@@ -218,6 +220,7 @@ export const iniciar = ({ reglas, compradores, averias, guion, sePierden }: Conf
   averias,
   sePierden,
   guion,
+  compradores,
   faltan: compradores,
   ahora: 0,
   cliente: { conversacion: 1, numero: 0, identificador: PRIMER_IDENTIFICADOR, llamada: null },

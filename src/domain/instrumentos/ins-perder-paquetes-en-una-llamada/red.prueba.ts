@@ -26,7 +26,7 @@ const con = (reglas: Partial<Reglas>, resto: Partial<Configuracion> = {}): Confi
   ...resto,
 });
 
-const FALLOS = { 'no-contesta': 'no contesta', 'ya-no-es-el-mismo': 'el servidor ya no es el de antes' };
+const FALLOS = { 'se-rinde': 'no contesta', rechazada: 'el servidor ya no es el de antes' };
 
 /** Lo escribe como `red.di`. */
 const escribir = (hora: number, que: string): string => `${String(hora).padStart(7)} ms  ${que}`;
@@ -50,8 +50,8 @@ function delRenglon(renglon: Renglon): string {
 function delSuceso(suceso: Suceso, hora: number): readonly string[] {
   if (suceso.tipo === 'le-dicen')
     return [escribir(hora, `${suceso.nombre} tiene la butaca ${suceso.butaca}`)];
-  return suceso.tipo === 'falla'
-    ? [escribir(hora, `${suceso.nombre} no sabe si tiene entrada: ${FALLOS[suceso.porque]}`)]
+  return suceso.tipo === 'se-rinde' || suceso.tipo === 'rechazada'
+    ? [escribir(hora, `${suceso.nombre} no sabe si tiene entrada: ${FALLOS[suceso.tipo]}`)]
     : [];
 }
 

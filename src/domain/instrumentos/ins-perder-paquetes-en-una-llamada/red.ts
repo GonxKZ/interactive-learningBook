@@ -23,9 +23,11 @@ const esLaMismaOrden = (una: DeFuera, otra: DeFuera): boolean => {
 /** Si es lo que tocaba, el guion sigue. Si no, se tira, porque la historia ya es otra. */
 function segunElGuion(estado: Estado, accion: DeFuera): Estado {
   const [tocaba, ...resto] = estado.guion;
+  // El tiempo no puede saltarse lo que está por llegar.
+  const tope = estado.cola[0]?.hora ?? Infinity;
   return {
     ...estado,
-    ahora: Math.max(estado.ahora, accion.hora),
+    ahora: Math.max(estado.ahora, Math.min(accion.hora, tope)),
     guion: tocaba !== undefined && esLaMismaOrden(accion, tocaba) ? resto : [],
   };
 }
@@ -71,9 +73,7 @@ function encender(antes: Estado, accion: DeFuera & { readonly quien: Quien }): P
       arranques,
       diario: [...estado.diario, { tipo: 'vuelve', quien, hora: estado.ahora }],
     },
-    sucesos: [
-      { tipo: 'vuelve', quien, conversacion: conConversacion ? String(conversacion) : null, identificador },
-    ],
+    sucesos: [{ tipo: 'vuelve', quien, conversacion: conConversacion ? conversacion : null, identificador }],
   };
 }
 
@@ -98,30 +98,23 @@ function ocurrir(antes: Estado, { tipo }: DeLaRed): Paso {
   }
   const envio = losEnvios(antes).find((uno) => uno.envio === que.envio);
   if (tipo === 'suena' || envio === undefined) return NO_PROCEDE(antes);
-  const { de, paquete, suerte } = envio;
-  const { clase } = paquete;
-  const cual = escrita(antes.reglas, paquete);
-  if (tipo === 'se-pierde')
-    return {
-      estado: conSuerte(estado, envio.envio, 'se-pierde'),
-      sucesos: [{ tipo: 'se-pierde', envio: envio.envio, clase, cual }],
-    };
+  const { de, paquete } = envio;
+  const con = (este: Estado, suerte: Suerte, suceso: 'se-pierde' | 'nadie'): Paso => ({
+    estado: conSuerte(este, envio.envio, suerte),
+    sucesos: [
+      { tipo: suceso, envio: envio.envio, clase: paquete.clase, cual: escrita(antes.reglas, paquete) },
+    ],
+  });
+  if (tipo === 'se-pierde') return con(estado, 'se-pierde', 'se-pierde');
   // La segunda llega justo detrás de la primera, antes que nada de lo que esta provoque.
-  const otraVez = { hora: estado.ahora, turno: primero.turno, que: { ...que, copia: true } } as const;
-  const conCopia: Estado =
-    tipo === 'dos-veces' ? { ...estado, cola: [otraVez, ...cola].toSorted(porOrden) } : estado;
+  const doble = tipo === 'dos-veces' && !que.copia;
+  const otra = { hora: estado.ahora, turno: primero.turno, que: { ...que, copia: true } } as const;
+  const conCopia = doble ? { ...estado, cola: [otra, ...cola].toSorted(porOrden) } : estado;
   const hacia = elOtro(de);
-  if (antes[hacia] === null)
-    return {
-      estado: conSuerte(conCopia, envio.envio, suerte === 'dos-veces' ? suerte : 'nadie'),
-      sucesos: [{ tipo: 'nadie', envio: envio.envio, clase, cual }],
-    };
-  const entregado = conSuerte(
-    conCopia,
-    envio.envio,
-    tipo === 'dos-veces' || suerte === 'dos-veces' ? 'dos-veces' : 'llega',
-  );
-  return hacia === 'cliente' ? recibeElCliente(entregado, paquete) : recibeElServidor(entregado, paquete);
+  if (antes[hacia] === null) return con(conCopia, doble ? 'falta-otra' : 'nadie', 'nadie');
+  const suerte = doble ? 'falta-otra' : que.copia ? 'dos-veces' : 'llega';
+  const entregado = conSuerte(conCopia, envio.envio, suerte);
+  return hacia === 'cliente' ? recibeElCliente(entregado, envio) : recibeElServidor(entregado, envio);
 }
 
 /** Acepta cualquier acción en cualquier estado. */

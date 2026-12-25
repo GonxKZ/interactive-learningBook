@@ -1,8 +1,10 @@
 /** Lo que hace cada máquina con lo que le llega y cuando le suena la alarma. Son `cliente.py` y `servidor.py`. */
 import { esAnterior, escrita, esLaMisma, losEnvios } from './estado.ts';
 import type {
+  AlLlegar,
   Cual,
   Dicho,
+  Envio,
   Estado,
   Fila,
   Llamada,
@@ -10,7 +12,6 @@ import type {
   Paso,
   Pendiente,
   Quien,
-  Suceso,
 } from './estado.ts';
 
 /** Lo que tarda un paquete en cruzar la red. */
@@ -48,6 +49,11 @@ export const sinAlarma = (estado: Estado, de: Quien): Estado => ({
 /** Cada máquina tiene una sola. Poner otra quita la que hubiera. */
 const conAlarma = (estado: Estado, de: Quien, cuanto: number): Estado =>
   dentroDe(sinAlarma(estado, de), cuanto, { tipo: 'alarma', de });
+
+/** Lo que ocurre al llegar `envio`, con lo que cambia. */
+const alLlegar =
+  ({ envio }: Envio) =>
+  (estado: Estado, suceso: AlLlegar): Paso => ({ estado, sucesos: [{ ...suceso, envio }] });
 
 function manda(estado: Estado, de: Quien, paquete: Paquete): Estado {
   const envio = losEnvios(estado).length + 1;
@@ -112,33 +118,29 @@ export function llamar(estado: Estado, nombre: string): Paso {
   };
 }
 
-export function recibeElCliente(estado: Estado, paquete: Paquete): Paso {
+export function recibeElCliente(estado: Estado, envio: Envio): Paso {
+  const { paquete } = envio;
+  const pasa = alLlegar(envio);
   const llamada = estado.cliente?.llamada ?? null;
   const cual = escrita(estado.reglas, paquete);
-  const nada = (suceso: Suceso): Paso => ({ estado, sucesos: [suceso] });
-  if (llamada === null || !esLaMisma(paquete, llamada)) return nada({ tipo: 'de-otra', cual });
+  if (llamada === null || !esLaMisma(paquete, llamada)) return pasa(estado, { tipo: 'de-otra', cual });
+  const { nombre } = llamada;
   if (paquete.clase === 'resultado') {
-    const confirmado = paquete.pideAcuse ? mandaElCliente(estado, llamada, 'acuse', false) : estado;
-    if (llamada.acabada)
-      return { estado: confirmado, sucesos: [{ tipo: 'ya-lo-tenia', confirma: paquete.pideAcuse }] };
+    const confirma = paquete.pideAcuse;
+    const confirmado = confirma ? mandaElCliente(estado, llamada, 'acuse', false) : estado;
+    if (llamada.acabada) return pasa(confirmado, { tipo: 'ya-lo-tenia', confirma });
     const butaca = paquete.butaca ?? 0;
-    return {
-      estado: acabaElCliente(confirmado, llamada, butaca),
-      sucesos: [{ tipo: 'le-dicen', nombre: llamada.nombre, butaca, cual }],
-    };
+    return pasa(acabaElCliente(confirmado, llamada, butaca), { tipo: 'le-dicen', nombre, butaca, cual });
   }
-  if (llamada.acabada) return nada({ tipo: 'de-otra', cual });
+  if (llamada.acabada) return pasa(estado, { tipo: 'de-otra', cual });
   if (paquete.clase === 'rechazo')
-    return {
-      estado: acabaElCliente(estado, llamada, null),
-      sucesos: [{ tipo: 'falla', nombre: llamada.nombre, porque: 'ya-no-es-el-mismo' }],
-    };
+    return pasa(acabaElCliente(estado, llamada, null), { tipo: 'rechazada', nombre });
   // Un acuse: la llamada ha llegado y el servidor está en ello.
-  const sondeo = llamada.sondeo === 0 ? PRIMER_SONDEO : Math.min(2 * llamada.sondeo, SONDEO_MAYOR);
-  return {
-    estado: conAlarma(conLlamada(estado, { ...llamada, intentos: 0, sondeo }), 'cliente', sondeo),
-    sucesos: [{ tipo: 'esta-en-ello', espera: sondeo }],
-  };
+  const espera = llamada.sondeo === 0 ? PRIMER_SONDEO : Math.min(2 * llamada.sondeo, SONDEO_MAYOR);
+  return pasa(conAlarma(conLlamada(estado, { ...llamada, intentos: 0, sondeo: espera }), 'cliente', espera), {
+    tipo: 'esta-en-ello',
+    espera,
+  });
 }
 
 /** Ha pasado el rato sin noticias. Si no sabe que la llamada llegó, la repite entera; si lo sabe, solo pregunta. */
@@ -148,7 +150,7 @@ export function venceElCliente(estado: Estado): Paso {
   if (llamada.intentos === INTENTOS)
     return {
       estado: acabaElCliente(estado, llamada, null),
-      sucesos: [{ tipo: 'falla', nombre: llamada.nombre, porque: 'no-contesta' }],
+      sucesos: [{ tipo: 'se-rinde', nombre: llamada.nombre }],
     };
   const otra = { ...llamada, intentos: llamada.intentos + 1 };
   const clase = llamada.sondeo === 0 ? 'llamada' : 'sondeo';
@@ -159,9 +161,7 @@ export function venceElCliente(estado: Estado): Paso {
       'cliente',
       REENVIO_DEL_CLIENTE,
     ),
-    sucesos: [
-      clase === 'llamada' ? { tipo: 'repite', cual, nombre: llamada.nombre } : { tipo: 'pregunta', cual },
-    ],
+    sucesos: [{ tipo: clase === 'llamada' ? 'repite' : 'pregunta', cual }],
   };
 }
 
@@ -178,73 +178,54 @@ const respuesta = (
 ): Paquete => ({ clase, pideAcuse, conversacion, numero, identificador, nombre: null, butaca });
 
 /** La última llamada de este cliente ha vuelto a llegar. No se ejecuta otra vez. */
-function repetida(estado: Estado, ultima: Fila): Paso {
+function repetida(estado: Estado, ultima: Fila, envio: Envio): Paso {
   const { resultado, butaca, veces } = ultima;
   const contesta =
     resultado === 'guardado' ? respuesta(ultima, 'resultado', butaca, veces > 0) : respuesta(ultima, 'acuse');
-  return {
-    estado: manda(estado, 'servidor', contesta),
-    sucesos: [{ tipo: 'repetida', cual: escrita(estado.reglas, ultima), resultado, butaca }],
-  };
+  const cual = escrita(estado.reglas, ultima);
+  return alLlegar(envio)(manda(estado, 'servidor', contesta), { tipo: 'repetida', cual, resultado, butaca });
 }
 
 /** Vende la butaca. Si trae el identificador de otro arranque, no hace nada y la rechaza. */
-function ejecuta(estado: Estado, identificador: number, ultima: Fila | null, paquete: Paquete): Paso {
+function ejecuta(estado: Estado, tiene: number, envio: Envio, otraVez: boolean): Paso {
   const { reglas, vendidas } = estado;
-  if (reglas.comprueba && paquete.identificador !== identificador)
-    return {
-      estado: manda(estado, 'servidor', respuesta(paquete, 'rechazo')),
-      sucesos: [{ tipo: 'rechaza', trae: paquete.identificador, tiene: identificador }],
-    };
-  const nombre = paquete.nombre ?? '';
+  const { conversacion, numero, identificador, pideAcuse, nombre: compra } = envio.paquete;
+  const pasa = alLlegar(envio);
+  if (reglas.comprueba && identificador !== tiene)
+    return pasa(manda(estado, 'servidor', respuesta(envio.paquete, 'rechazo')), {
+      tipo: 'rechaza',
+      trae: identificador,
+      tiene,
+    });
+  const nombre = compra ?? '';
   const butaca = vendidas.length + 1;
-  const { conversacion, numero } = paquete;
-  const fila: Fila = {
-    conversacion,
-    numero,
-    identificador: paquete.identificador,
-    butaca,
-    resultado: 'en-ello',
-    veces: 0,
-  };
+  const fila: Fila = { conversacion, numero, identificador, butaca, resultado: 'en-ello', veces: 0 };
   const apuntada = conFila({ ...estado, vendidas: [...vendidas, nombre] }, fila);
   const avisa =
-    paquete.pideAcuse && reglas.tarda > 0
-      ? manda(apuntada, 'servidor', respuesta(paquete, 'acuse'))
-      : apuntada;
-  return {
-    estado: conAlarma(avisa, 'servidor', reglas.tarda),
-    sucesos: [
-      {
-        tipo: 'ejecuta',
-        cual: escrita(reglas, paquete),
-        nombre,
-        butaca,
-        otraVez: ultima !== null && esLaMisma(paquete, ultima),
-      },
-    ],
-  };
+    pideAcuse && reglas.tarda > 0 ? manda(apuntada, 'servidor', respuesta(fila, 'acuse')) : apuntada;
+  const cual = escrita(reglas, fila);
+  return pasa(conAlarma(avisa, 'servidor', reglas.tarda), { tipo: 'ejecuta', cual, nombre, butaca, otraVez });
 }
 
-export function recibeElServidor(estado: Estado, paquete: Paquete): Paso {
+export function recibeElServidor(estado: Estado, envio: Envio): Paso {
   const { servidor, reglas } = estado;
   if (servidor === null) return { estado, sucesos: [{ tipo: 'no-procede' }] };
+  const { paquete } = envio;
   const { ultima, identificador } = servidor;
+  const pasa = alLlegar(envio);
   const cual = escrita(reglas, paquete);
   const suya = ultima !== null && esLaMisma(paquete, ultima) ? ultima : null;
-  if (paquete.clase === 'acuse')
-    return suya === null
-      ? { estado, sucesos: [{ tipo: 'sin-fila', clase: 'acuse', cual }] }
-      : {
-          estado: conAlarma(conFila(estado, { ...suya, resultado: 'tirado' }), 'servidor', OLVIDO),
-          sucesos: [{ tipo: 'confirmado', cual }],
-        };
+  if (paquete.clase === 'acuse' && suya !== null) {
+    const tirado = conFila(estado, { ...suya, resultado: 'tirado' });
+    return pasa(conAlarma(tirado, 'servidor', OLVIDO), { tipo: 'confirmado', cual });
+  }
+  if (paquete.clase === 'acuse') return pasa(estado, { tipo: 'sin-fila', cual });
   if (reglas.conTabla && ultima !== null && esAnterior(paquete, ultima))
-    return { estado, sucesos: [{ tipo: 'vieja', cual, ultima: escrita(reglas, ultima) }] };
-  if (reglas.conTabla && suya !== null) return repetida(estado, suya);
+    return pasa(estado, { tipo: 'vieja', cual, ultima: escrita(reglas, ultima) });
+  if (reglas.conTabla && suya !== null) return repetida(estado, suya, envio);
   return paquete.clase === 'llamada'
-    ? ejecuta(estado, identificador, ultima, paquete)
-    : { estado, sucesos: [{ tipo: 'sin-fila', clase: paquete.clase, cual }] };
+    ? ejecuta(estado, identificador, envio, suya !== null)
+    : pasa(estado, { tipo: 'sin-fila', cual });
 }
 
 /** Manda el resultado y se pone una alarma, por si nadie le dice que ha llegado. */

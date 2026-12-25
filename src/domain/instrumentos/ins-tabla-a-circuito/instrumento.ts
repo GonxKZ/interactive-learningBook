@@ -2,6 +2,9 @@
 import { registrar, type Mesa } from '../../laboratorios/nucleo/motor.ts';
 import { motor, puertasDe, type Accion, type Configuracion, type Estado, type Suceso } from './motor.ts';
 
+/** Con las dieciséis filas a 1 hacen falta 68 pasos. Así queda sitio para ir cambiando filas y volver a empezar. */
+const CON_FILAS_CAMBIADAS = 200;
+
 const tramoDe = ({ elegidos }: Estado): number => Math.min(elegidos.length, 4) - 1;
 
 export const mesaDeTablas: Mesa<Configuracion, Estado, Accion, Suceso> = {
@@ -32,9 +35,9 @@ export const mesaDeTablas: Mesa<Configuracion, Estado, Accion, Suceso> = {
       id: 'el-acarreo',
       titulo: 'El acarreo de una suma',
       invitacion:
-        'El acarreo vale 1 cuando al menos dos de las tres entradas valen 1. Mira cómo cuatro productos de tres entradas se quedan en menos.',
+        'El acarreo vale 1 cuando al menos dos de las tres entradas valen 1. En el cubo, cada esquina es una fila de la tabla, y se pueden juntar dos si las une una arista.',
       configuracion: { entradas: ['a', 'b', 'c'], columna: [0, 0, 0, 1, 0, 1, 1, 1] },
-      horizonte: 6,
+      horizonte: CON_FILAS_CAMBIADAS,
       fotogramas: [0, 1, 4, 6],
       prediccion: {
         pregunta: '¿Cuántos productos quedan después de juntar todo lo que se puede?',
@@ -48,20 +51,22 @@ export const mesaDeTablas: Mesa<Configuracion, Estado, Accion, Suceso> = {
     {
       id: 'la-cifra-de-la-suma',
       titulo: 'La cifra de la suma no se deja simplificar',
-      invitacion: 'También tiene cuatro filas con un 1. Busca dos que se diferencien en una sola entrada.',
+      invitacion:
+        'También tiene cuatro filas con un 1. Busca en el cubo dos que estén en la misma arista. Si no las hay, cambia una fila tocándola.',
       configuracion: { entradas: ['a', 'b', 'c'], columna: [0, 1, 1, 0, 1, 0, 0, 1] },
-      horizonte: 3,
+      horizonte: CON_FILAS_CAMBIADAS,
       fotogramas: [0, 1, 3],
     },
     {
       id: 'tu-tabla',
       titulo: 'Una tabla tuya',
-      invitacion: 'Cambia lo que da cada fila tocándola, y vuelve a montar el circuito.',
+      invitacion:
+        'Con cuatro entradas hacen falta dos cubos, y las esquinas que están en el mismo sitio de los dos también se pueden juntar. Toca una para cambiar lo que da su fila.',
       configuracion: {
         entradas: ['a', 'b', 'c', 'd'],
         columna: [1, 0, 1, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 1, 0, 1],
       },
-      horizonte: 20,
+      horizonte: CON_FILAS_CAMBIADAS,
       fotogramas: [0],
     },
   ],

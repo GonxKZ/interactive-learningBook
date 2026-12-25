@@ -21,14 +21,18 @@ describe('las escenas del cambio de base', () => {
     expect(instrumento.ficha.id).toBe(motor.id);
   });
 
-  it('acaban justo en su horizonte y se imprimen el principio y el final', () => {
+  it('acaban antes de su horizonte y se imprimen el principio y el final', () => {
     for (const { configuracion, horizonte, fotogramas } of instrumento.escenarios) {
       const [final, pasos] = correr(motor.iniciar(configuracion), horizonte);
       expect(motor.siguiente(final)).toBeNull();
-      expect(pasos).toBe(horizonte);
       expect(fotogramas[0]).toBe(0);
-      expect(fotogramas.at(-1)).toBe(horizonte);
+      expect(fotogramas.at(-1)).toBe(pasos);
     }
+  });
+
+  it('dividiendo, también acaba el número más grande que cabe en un byte', () => {
+    const [final] = correr(motor.iniciar({ ...porRestos.configuracion, patron: 255 }), porRestos.horizonte);
+    expect(motor.siguiente(final)).toBeNull();
   });
 
   it('parten de los números de los que habla el texto', () => {

@@ -13,7 +13,13 @@ export const loDicho = (mesa: Locator): Locator => mesa.locator('p.solo-lector[r
 /** La historia de una escena que enseña dos a la vez. */
 export const historia = (mesa: Locator, cual: number): Locator => mesa.locator('.banco__historia').nth(cual);
 
-export async function abrirEscena(
+/** Contesta la pregunta de la escena, si la tiene, para que se pueda mover el tiempo. */
+export async function sinApostar(mesa: Locator): Promise<void> {
+  const boton = mesa.getByRole('button', { name: 'Prefiero mirar sin apostar', exact: true });
+  if ((await boton.count()) > 0) await boton.click();
+}
+
+export async function abrirSinContestar(
   pagina: Page,
   url: string | undefined,
   escena: string,
@@ -24,8 +30,12 @@ export async function abrirEscena(
   const mesa = pagina.locator(`estratos-banco[data-escena="${escena}"]`);
   await mesa.scrollIntoViewIfNeeded();
   await expect(mesa).toHaveAttribute('data-viva', '', { timeout: 60_000 });
-  const sinApostar = mesa.getByRole('button', { name: 'Prefiero mirar sin apostar', exact: true });
-  if ((await sinApostar.count()) > 0) await sinApostar.click();
+  return mesa;
+}
+
+export async function abrirEscena(...que: Parameters<typeof abrirSinContestar>): Promise<Locator> {
+  const mesa = await abrirSinContestar(...que);
+  await sinApostar(mesa);
   return mesa;
 }
 

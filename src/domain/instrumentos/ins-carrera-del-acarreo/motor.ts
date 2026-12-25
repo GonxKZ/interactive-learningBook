@@ -13,7 +13,13 @@ import {
   type ClaseDePuerta,
   type RedDePuertas,
 } from '../../circuitos/puertas.ts';
-import { medidasDe, sumadorDe, type Diseno, type MedidasDeSumador } from '../../circuitos/sumadores.ts';
+import {
+  CIFRAS_POR_BLOQUE,
+  medidasDe,
+  sumadorDe,
+  type Diseno,
+  type MedidasDeSumador,
+} from '../../circuitos/sumadores.ts';
 import type { Motor, PiezaViva, Transicion } from '../../laboratorios/nucleo/motor.ts';
 
 export interface Configuracion {
@@ -97,6 +103,10 @@ function circuitoDe(diseno: Diseno, n: number): Circuito {
 }
 
 const circuito = ({ diseno, a }: Pick<Estado, 'diseno' | 'a'>): Circuito => circuitoDe(diseno, a.length);
+
+/** Lo que cuesta ese sumador y lo que tarda en el peor caso. */
+export const medidasDelSumador = (estado: Pick<Estado, 'diseno' | 'a'>): MedidasDeSumador =>
+  circuito(estado).medidas;
 
 const bitEn = (numero: string, cifra: number): Bit => (numero.at(-1 - cifra) === '1' ? 1 : 0);
 
@@ -255,6 +265,64 @@ const acarreoDe = (diseno: Diseno, cifra: number): string => {
   return diseno === 'cascada' ? `suma-${cifra}/c` : `remata-${cifra}/b`;
 };
 
+/** Una columna de la suma, tal como está ahora. Lo que hay en un hilo es `0`, `1` o `x` si aún no se sabe. */
+export interface Columna {
+  readonly cifra: number;
+  readonly a: Bit;
+  readonly b: Bit;
+  /** El acarreo que le está llegando. */
+  readonly llega: string;
+  /** El que sale de ella, que es el que le llega a la de su izquierda. */
+  readonly saca: string;
+  /** La cifra del resultado que da ahora, y si es la que va a quedarse. */
+  readonly sale: string;
+  readonly buena: boolean;
+}
+
+/** Las columnas de la suma, de la que más pesa a la que menos. */
+export function columnasDe(estado: Estado): readonly Columna[] {
+  const { nodoDe } = circuito(estado).red;
+  const [final = 'x', ...cifras] = salida(estado);
+  const buenas = sumaExacta(estado).slice(1);
+  const llegan = cifras.map((_, lugar) =>
+    enElHilo(estado, nodoDe[acarreoDe(estado.diseno, cifras.length - 1 - lugar)] ?? ''),
+  );
+  return cifras.map((sale, lugar) => {
+    const cifra = cifras.length - 1 - lugar;
+    return {
+      cifra,
+      a: bitEn(estado.a, cifra),
+      b: bitEn(estado.b, cifra),
+      llega: llegan[lugar] ?? 'x',
+      saca: llegan[lugar - 1] ?? final,
+      sale,
+      buena: sale === buenas[lugar],
+    };
+  });
+}
+
+/** El número que se leería ahora en la salida, y el que tendría que salir si cupiera entero. */
+export function lecturaDe(estado: Estado): { readonly ahora: number; readonly suma: number } {
+  const enDecimal = (cifras: string): number => Number.parseInt(cifras, 2);
+  return { ahora: enDecimal(salida(estado).slice(1)), suma: enDecimal(sumaExacta(estado)) };
+}
+
+/**
+ * En qué tanda sabe una cifra el acarreo que saca, contando desde la derecha. En cascada cada una tiene la suya. Las que
+ * anticipan lo averiguan juntas: por bloques, de cuatro en cuatro; en árbol, cada tanda es el doble que la anterior. La
+ * última cifra del árbol lleva una puerta para ella sola.
+ */
+export function tandaDe(diseno: Diseno, cifra: number, n: number): number {
+  switch (diseno) {
+    case 'cascada':
+      return cifra;
+    case 'bloques':
+      return Math.floor(cifra / CIFRAS_POR_BLOQUE);
+    case 'arbol':
+      return Math.floor(Math.log2(Math.min(cifra + 1, n - 1))) + (cifra === n - 1 ? 1 : 0);
+  }
+}
+
 const DISENOS_EN_PALABRAS: Readonly<Record<Diseno, readonly [nombre: string, como: string]>> = {
   cascada: ['Sumador en cascada', 'Cada cifra espera el acarreo que le pasa la de su derecha.'],
   bloques: [
@@ -269,20 +337,17 @@ const DISENOS_EN_PALABRAS: Readonly<Record<Diseno, readonly [nombre: string, com
 
 function cifra(estado: Estado, i: number): PiezaViva | null {
   const n = estado.a.length;
-  if (i >= n) return null;
-  const { nodoDe } = circuito(estado).red;
-  const llega = enElHilo(estado, nodoDe[acarreoDe(estado.diseno, i)] ?? '');
-  const sale = salida(estado).at(-1 - i) ?? 'x';
-  const buena = sumaExacta(estado).at(-1 - i);
+  const columna = i < n ? columnasDe(estado)[n - 1 - i] : undefined;
+  if (columna === undefined) return null;
+  const { a, b, llega, sale, buena } = columna;
   return {
     id: `cifra-${i}`,
     padre: null,
     nombre: `Cifra ${i}`,
-    valor: `${bitEn(estado.a, i)} + ${bitEn(estado.b, i)} + ${llega}, y sale ${sale}`,
-    explicacion:
-      sale === buena
-        ? 'Ya tiene la cifra que va a quedarse, aunque el circuito no lo sepa y pueda moverse todavía.'
-        : 'Lo que sale aún no es lo bueno. Le falta el acarreo que tiene que llegarle, o que sus propias puertas acaben de contestar.',
+    valor: `${a} + ${b} + ${llega}, y sale ${sale}`,
+    explicacion: buena
+      ? 'Ya tiene la cifra que va a quedarse, aunque el circuito no lo sepa y pueda moverse todavía.'
+      : 'Lo que sale aún no es lo bueno. Le falta el acarreo que tiene que llegarle, o que sus propias puertas acaben de contestar.',
     partes: [],
     relaciones:
       estado.diseno === 'cascada'

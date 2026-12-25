@@ -34,7 +34,8 @@
   }
 
   .algoritmo-w__programa mark {
-    padding-block: 2px;
+    padding: 2px 0;
+    border-radius: 0;
     background: var(--acento-suave);
     color: inherit;
     box-shadow: inset 0 -2px var(--acento);
@@ -64,15 +65,13 @@
 
   /* — La igualdad, y a dónde va a parar ————————————————————————————————————————— */
 
-  .algoritmo-w__cuerpo {
-    display: flex;
-    flex-direction: column;
+  /* En media página, lo de dentro va seguido, como si no hubiera caja: así lo que se encoge son las letras. */
+  .formas:has(> .algoritmo-w__programa) {
     gap: var(--e2);
   }
 
-  .formas > .algoritmo-w__cuerpo {
-    flex: 0 1 auto;
-    min-block-size: 0;
+  .algoritmo-w__cuerpo {
+    display: contents;
   }
 
   .algoritmo-w__cuerpo > * {
@@ -107,14 +106,17 @@
     display: grid;
     justify-items: center;
     min-inline-size: 2rem;
-    padding: 1px 0.375rem;
-    line-height: 1.125rem;
+    padding: 0 0.375rem;
+  }
+
+  .algoritmo-w__casados code {
+    line-height: 1.25rem;
   }
 
   .algoritmo-w__casados > .formas-caja > i {
     font-family: var(--letra-codigo);
     font-style: normal;
-    line-height: 0.875rem;
+    line-height: 0.75rem;
     /* Un igual de pie, entre el de arriba y el de abajo. */
     rotate: 90deg;
   }
@@ -222,7 +224,7 @@
 
   .algoritmo-w__nombres {
     column-gap: 0.75rem;
-    min-block-size: calc(max(1, var(--nombres) - 1) * (var(--dedo) + var(--e1)) - var(--e1));
+    min-block-size: calc(max(1, var(--nombres)) * (var(--dedo) + var(--e1)) - var(--e1));
   }
 
   .algoritmo-w__nombre > code::after {
@@ -305,6 +307,13 @@
     }
   }
 
+  /* En un teléfono siempre van dos en un renglón. */
+  @container vista (17.5rem <= width < 25rem) {
+    .algoritmo-w__nombres {
+      min-block-size: calc(max(1, var(--nombres) - 1) * (var(--dedo) + var(--e1)) - var(--e1));
+    }
+  }
+
   @container vista (min-width: 25rem) {
     .algoritmo-w__programa {
       font-size: 0.9375rem;
@@ -313,7 +322,15 @@
     .algoritmo-w__cuerpo {
       display: grid;
       grid-template: auto 1fr / 1fr 1fr;
-      column-gap: 2rem;
+      gap: var(--e2) 2rem;
+    }
+
+    .algoritmo-w__cuerpo > .algoritmo-w__letras {
+      min-block-size: calc(var(--renglones) * (var(--dedo) + var(--e1)) - var(--e1));
+    }
+
+    .algoritmo-w__nombres {
+      min-block-size: calc(round(up, var(--nombres) / 2, 1) * (var(--dedo) + var(--e1)) - var(--e1));
     }
 
     .algoritmo-w__iguala {
@@ -355,7 +372,6 @@
 
   /* Con la letra al doble en un teléfono se desliza todo a la vez. */
   @container vista (max-width: 12rem) {
-    .formas > .algoritmo-w__cuerpo,
     .algoritmo-w__cuerpo > .algoritmo-w__letras {
       flex: none;
       overflow-y: visible;

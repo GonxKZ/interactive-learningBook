@@ -7,6 +7,8 @@ import type { Pagina } from './wiki.ts';
 
 const LA_DEL_CAPITULO: Configuracion = { enlaces: WIKI, empieza: 'inicio' };
 
+const enLista = new Intl.ListFormat('es');
+
 const CANDIDATAS: readonly [Pagina, Pagina, Pagina, Pagina] = ['inicio', 'molino', 'taza', 'hoja'];
 
 /** La que tiene la hora de salida más baja. */
@@ -60,7 +62,7 @@ export const mesaDelRecorrido: Mesa<Configuracion, Estado, Accion, Suceso> = {
         explicacion: ([{ estado }]) => {
           const primera = primeraEnCerrarse(estado);
           const camino = elCaminoHasta(estado, primera).map((pagina) => NOMBRES[pagina]);
-          return `Se abren ${camino.join(', ')}, sin cerrar ninguna. El único enlace de ${NOMBRES[primera]} lleva a una página que sigue abierta, así que ahí no hay nada nuevo y se cierra en la hora ${estado.salida[primera] ?? 0}.`;
+          return `Se abren ${enLista.format(camino)} sin cerrar ninguna. El único enlace de ${NOMBRES[primera]} lleva a una página que sigue abierta, así que ahí no hay nada nuevo y se cierra en la hora ${estado.salida[primera] ?? 0}.`;
         },
       },
     },

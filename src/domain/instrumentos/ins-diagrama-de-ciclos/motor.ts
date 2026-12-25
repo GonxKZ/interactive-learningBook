@@ -55,8 +55,7 @@ export type Accion =
       readonly linea: string;
       readonly hueco: Hueco;
       readonly registro: string;
-    }
-  | { readonly tipo: 'volver-al-original' };
+    };
 
 export type Suceso =
   | {
@@ -211,15 +210,10 @@ function cambiarRegistro(
   return conPrograma(estado, programa, `${textoDe(linea)} pasa a ser ${textoDe(nueva)}.`);
 }
 
-const comoTexto = (lineas: readonly Linea[]): string => lineas.map(textoDe).join('\n');
-
 function reducir(estado: Estado, accion: Accion): Transicion<Estado, Suceso> {
   if (accion.tipo === 'avanzar') return avanzar(estado);
   if (accion.tipo === 'mover') return mover(estado, accion.linea, accion.a);
-  if (accion.tipo === 'cambiar-registro') return cambiarRegistro(estado, accion);
-  if (comoTexto(estado.programa) === comoTexto(estado.original))
-    return noProcede(estado, 'El programa ya es el del principio.');
-  return conPrograma(estado, estado.original, 'El programa vuelve a ser el del principio.');
+  return cambiarRegistro(estado, accion);
 }
 
 const CUANTOS = ['ninguno', 'uno', 'dos', 'tres', 'cuatro', 'cinco'];
@@ -262,8 +256,6 @@ function describir(accion: Accion, { programa, ciclo }: Estado): string {
       return `Mueve ${nombre(accion.linea)} a la línea ${String(accion.a + 1)}`;
     case 'cambiar-registro':
       return `Pone \`${accion.registro}\` en ${nombre(accion.linea)}`;
-    case 'volver-al-original':
-      return 'Vuelve al programa del principio';
   }
 }
 
@@ -372,7 +364,7 @@ function examinarCuentas({ programa, diagrama: { ciclos, burbujas } }: Estado): 
     padre: null,
     nombre: 'Ciclos y CPI',
     valor: `${String(ciclos)} ciclos, CPI ${enDecimal(ciclos / programa.length)}`,
-    explicacion: `${String(programa.length)} instrucciones en ${String(ciclos)} ciclos. ${reparto} la primera en llegar a WB. En un programa largo, esos cuatro no se notan.`,
+    explicacion: `${programa.length === 1 ? 'Una instrucción' : `${String(programa.length)} instrucciones`} en ${String(ciclos)} ciclos. ${reparto} la primera en llegar a WB. En un programa largo, esos cuatro no se notan.`,
     termino: 'cpi',
     partes: [],
     relaciones: [],

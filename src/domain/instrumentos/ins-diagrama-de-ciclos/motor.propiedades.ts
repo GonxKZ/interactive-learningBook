@@ -16,6 +16,5 @@ probarAccionesDelLector(
       hueco: fc.constantFrom('rd', 'rs1', 'rs2'),
       registro: fc.oneof(fc.constantFrom(...REGISTROS), fc.constant('x99')),
     }),
-    fc.record({ tipo: fc.constant('volver-al-original') }),
   ),
 );

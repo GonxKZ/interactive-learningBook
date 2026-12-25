@@ -8,6 +8,7 @@ import type { Expresion } from '#dominio/instrumentos/ins-sintetizar-una-expresi
 import {
   EQUIS,
   POR_LARGO,
+  TRAMOS,
   altoDe,
   alturaDe,
   anchuraDe,
@@ -49,8 +50,10 @@ describe('la regla', () => {
     ]);
   });
 
-  it('va de cero a uno', () => {
+  it('va de cero a uno, y los cuatro largos la llenan sin pisarse', () => {
     expect([enLaRegla(0), enLaRegla(CANDIDATAS.length)]).toEqual([0, 1]);
+    for (const [lugar, { desde, largo }] of TRAMOS.entries())
+      expect(desde + largo).toBeCloseTo(TRAMOS[lugar + 1]?.desde ?? 1, 10);
   });
 });
 

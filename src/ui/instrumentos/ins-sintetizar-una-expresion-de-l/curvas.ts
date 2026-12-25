@@ -54,3 +54,12 @@ export const POR_LARGO = [3, 27, 486, 10_935] as const;
 
 /** En la regla de las probadas. De un largo al siguiente hay unas veinte veces más, y así caben los cuatro. */
 export const enLaRegla = (cuantas: number): number => Math.log1p(cuantas) / Math.log1p(CANDIDATAS.length);
+
+/** Dónde empieza y cuánto ocupa en la regla cada largo. */
+export const TRAMOS: readonly { readonly desde: number; readonly largo: number }[] = POR_LARGO.map(
+  (cuantas, lugar) => {
+    const antes = POR_LARGO.slice(0, lugar).reduce((suma, otras) => suma + otras, 0);
+    const desde = enLaRegla(antes);
+    return { desde, largo: enLaRegla(antes + cuantas) - desde };
+  },
+);

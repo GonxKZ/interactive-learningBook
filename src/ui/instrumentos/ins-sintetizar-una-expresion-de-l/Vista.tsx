@@ -14,6 +14,7 @@ import type { Medidas } from '../formas/comun.ts';
 import {
   EQUIS,
   LADO,
+  TRAMOS,
   altoDe,
   alturaDe,
   anchuraDe,
@@ -21,7 +22,6 @@ import {
   enLaRegla,
   hazDe,
   marcasDe,
-  POR_LARGO,
 } from './curvas.ts';
 import type { Alto } from './curvas.ts';
 
@@ -44,7 +44,6 @@ function Ejemplos({ estado: { ejemplos }, pieza }: Pick<Props, 'estado' | 'pieza
 
 function Probadas({ estado: { probadas }, pieza, relacion }: Pick<Props, 'estado' | 'pieza' | 'relacion'>) {
   const medidas: Medidas = { '--van': enLaRegla(probadas) };
-  let hasta = 0;
   return (
     <div className="sintesis__probadas">
       <i {...relacion('ejemplos', 'candidatas')} />
@@ -53,14 +52,12 @@ function Probadas({ estado: { probadas }, pieza, relacion }: Pick<Props, 'estado
           <b data-valor>{entero(probadas)}</b> probadas de {entero(CANDIDATAS.length)}
         </p>
         <div className="sintesis__regla" style={medidas} aria-hidden="true">
-          {POR_LARGO.map((cuantas, lugar) => {
-            const desde = enLaRegla(hasta);
-            hasta += cuantas;
-            const suya: Medidas = { '--desde': desde, '--largo': enLaRegla(hasta) - desde };
+          {TRAMOS.map(({ desde, largo }, lugar) => {
+            const suya: Medidas = { '--desde': desde, '--largo': largo };
             return (
-              <span key={cuantas} style={suya}>
+              <span key={lugar} style={suya}>
                 {lugar + 1}
-                {lugar === POR_LARGO.length - 1 && <i> datos</i>}
+                {lugar === TRAMOS.length - 1 && <i> datos</i>}
               </span>
             );
           })}

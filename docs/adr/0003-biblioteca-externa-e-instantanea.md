@@ -4,11 +4,16 @@
 
 ## Contexto
 
-El libro se apoya en una biblioteca local de 1.840 registros y 2,3 GiB: 1.721 archivos verificados por SHA-256 y 119 referencias comerciales sin copia. Este repositorio es **público**. Muchas de esas obras pueden leerse gratis pero no redistribuirse, y dos archivos son documentos personales.
+El libro se apoya en una biblioteca local de 1840 registros y 2,3 GiB: 1721 archivos verificados por SHA-256 y 119 referencias comerciales sin copia. Este repositorio es **público**. Muchas de esas obras pueden leerse gratis pero no redistribuirse, y dos archivos son documentos personales.
 
 Al mismo tiempo, quien clone el repositorio y la integración continua deben poder construir el libro sin tener la biblioteca.
 
 ## Decisión
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../diagramas/datos-oscuro.svg">
+  <img src="../diagramas/datos.svg" alt="De la biblioteca al libro. Los dos archivos maestros solo se leen. De ellos sale una copia con las fichas, sellada para que nadie la cambie a mano. Encima se ponen las tablas que sí se escriben a mano: correcciones, tildes, resúmenes y obras añadidas. Todo junto se comprueba y se abre con una sola función." width="838">
+</picture>
 
 1. **La biblioteca no se copia, no se mueve y no se modifica.** Se localiza subiendo por el árbol de directorios hasta encontrar `CATALOGO_MAESTRO.json`, o con `BIBLIOTECA_RAIZ`. El acceso es siempre de lectura.
 2. **El repositorio contiene una instantánea derivada** en `datos/instantanea/`: solo metadatos, sin rutas absolutas, una entrada por línea para que los cambios se lean en un *diff*. La acompaña `sello.json`, con los SHA-256 de los archivos maestros y de la propia instantánea.
@@ -23,7 +28,7 @@ Al mismo tiempo, quien clone el repositorio y la integración continua deben pod
 Los archivos maestros se leen tal como son. Al traducirlos a los tipos del dominio hay cuatro cosas que no encajan a la primera:
 
 - **El acceso a cada obra.** El catálogo usa 43 expresiones distintas para decir en qué condiciones se puede leer. El libro usa ocho clases (`src/domain/catalogo/recurso.ts`) y las asigna con esta regla, en este orden: documento de origen; referencia comercial; gratuita en parte (las cuatro expresiones que lo dicen); borrador de norma y propuesta al comité, según una tabla escrita a mano y versionada en `datos/`; obra abierta, si la familia de su licencia es Creative Commons, MIT, Apache, BSD, GPL o dominio público; documentación oficial, si el catálogo la agrupa así; y copia autorizada todo lo demás. Una obra solo se llama abierta si tiene licencia para compartirla, aunque el catálogo la agrupe entre las abiertas.
-- **Los prerrequisitos.** De los 1.584 que hay escritos, 260 son identificadores de obras. El resto son carpetas, saberes («C++ básico») o identificadores que no existen. Una tabla de correcciones, también en `datos/`, dice qué es cada uno de los dudosos. Solo las obras y las carpetas se convierten en enlaces.
+- **Los prerrequisitos.** De los 1584 que hay escritos, 260 son identificadores de obras. El resto son carpetas, saberes («C++ básico») o identificadores que no existen. Una tabla de correcciones, también en `datos/`, dice qué es cada uno de los dudosos. Solo las obras y las carpetas se convierten en enlaces.
 - **Las copias.** 85 obras están archivadas dos veces porque interesan a dos carpetas. La ficha repetida apunta a la original con `copiaDe`, y los capítulos citan siempre la original.
 - **Los años de un hito.** `year_span` es el intervalo de publicación de las obras que lo documentan. Se llama `aniosDeSusFuentes` para que nadie lo confunda con la fecha de lo que ocurrió.
 

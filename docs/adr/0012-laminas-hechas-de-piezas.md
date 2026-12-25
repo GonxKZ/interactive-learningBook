@@ -49,4 +49,4 @@ A partir de ahí, un único componente ofrece lo mismo en todas las láminas:
 
 Cada lámina exige escribir mucho: una docena de piezas son una docena de explicaciones con sus fuentes. Es el objetivo.
 
-En ejecución el coste crece con el número de piezas y de relaciones. El índice se prepara una vez y después cada consulta toca solo lo que cambia: quitar una pieza de la que dependen otras 16.384 tarda menos de 50 ms, y una prueba lo vigila.
+En ejecución el coste crece con el número de piezas y de relaciones. El índice se prepara una vez y después cada consulta toca solo lo que cambia: quitar una pieza de la que dependen otras 16 384 tarda menos de 50 ms, y una prueba lo vigila.

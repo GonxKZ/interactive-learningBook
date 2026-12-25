@@ -10,6 +10,11 @@ Ninguna revisión a ojo detecta eso en más de doscientos capítulos.
 
 ## Decisión
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../diagramas/sin-huecos-oscuro.svg">
+  <img src="../diagramas/sin-huecos.svg" alt="Seis capítulos en fila, en el orden en que se leen. En el cuarto se explica qué es la TLB. Usarla en el segundo es un hueco y detiene la construcción. En el tercero se adelanta lo imprescindible en una frase, y vale para ese capítulo. En el quinto y en el sexto se usa sin más, porque ya está explicada." width="838">
+</picture>
+
 Un compilador rechaza un nombre usado antes de declararse. Aplicamos la misma regla a las ideas (`src/domain/curriculo/`). `comprobarLectura` recorre los textos en el orden del plan y lleva la cuenta de lo que ya se ha definido **de verdad**, en un texto escrito. Que el plan lo prometa no basta.
 
 | Hueco | Ejemplo | Cómo se detecta |

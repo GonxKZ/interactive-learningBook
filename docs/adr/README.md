@@ -21,3 +21,9 @@ Cada documento recoge **una** decisión: el problema que había, lo que se eligi
 | [0015](0015-dos-sentidos-de-lectura.md) | Dos sentidos de lectura y un solo lugar donde estás | Aceptada |
 | [0016](0016-un-libro-con-paginas.md) | Un libro con páginas | Aceptada |
 | [0017](0017-laminas-que-se-levantan.md) | Las láminas se levantan de la página | Aceptada |
+| [0018](0018-comprobar-y-fusionar-por-lotes.md) | Comprobar y fusionar por lotes | Aceptada |
+| [0019](0019-piezas-comunes-para-los-dibujos.md) | Piezas comunes para los dibujos | Aceptada |
+| [0020](0020-medir-los-dibujos-en-github.md) | Los dibujos se miden en las máquinas de GitHub | Aceptada |
+| [0021](0021-en-papel-varios-momentos.md) | En papel, un simulador enseña varios momentos | Aceptada |
+| [0022](0022-lo-que-no-cambia-no-se-vuelve-a-leer.md) | Lo que no ha cambiado no se vuelve a leer | Aceptada |
+| [0023](0023-la-documentacion-se-comprueba.md) | La documentación se dibuja y se comprueba con el código | Aceptada |

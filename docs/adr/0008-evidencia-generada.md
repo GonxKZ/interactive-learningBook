@@ -8,6 +8,11 @@ Un libro de sistemas está lleno de afirmaciones del tipo «esto imprime 8», «
 
 ## Decisión
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../diagramas/la-evidencia-oscuro.svg">
+  <img src="../diagramas/la-evidencia.svg" alt="De dónde sale un resultado. Un programa y lo que se espera de él se ejecutan aparte, sin red y con límites. Lo que ocurre se guarda junto a la huella del programa. El capítulo enseña ese archivo. Si alguien cambia el programa y no lo vuelve a ejecutar, la huella no coincide y la comprobación lo dice." width="838">
+</picture>
+
 Cuatro clases de evidencia, todas producidas por herramientas reales y guardadas junto a su origen:
 
 | Clase | Origen | Resultado versionado |

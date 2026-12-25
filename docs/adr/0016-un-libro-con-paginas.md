@@ -10,6 +10,11 @@ A la vez hay cosas que no se pueden perder: que se lea sin JavaScript, que un le
 
 ## Decisión
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../diagramas/paginas-oscuro.svg">
+  <img src="../diagramas/paginas.svg" alt="Cómo se convierte un capítulo en páginas. El capítulo es una sola tira de texto y dibujos, en orden. El navegador la corta en columnas del tamaño de la pantalla. En un portátil se ven dos páginas y la hoja se dobla al pasar. En un teléfono se ve una, y salen más. Un mismo párrafo, el 12, tiene la misma dirección en todas: almohadilla p12." width="838">
+</picture>
+
 **El navegador compone las páginas.** El capítulo es una sola tira de HTML en orden, dentro de un contenedor con columnas de CSS del tamaño de una página. Al ser maquetación del navegador, las páginas salen en el primer dibujo y nada se mueve al cargar. Sin JavaScript se pasan deslizando, con parada en cada una.
 
 **El JavaScript pasa las hojas.** `libro.ts` cuenta cuántas páginas han salido, lleva la tira a la que toca y pone lo que se repite en cada una: cabecera, número y notas al pie. Al pasar, copia las tres o cuatro páginas que se ven y dobla la hoja. La copia lleva solo los bloques de su página, en las mismas columnas, y una prueba comprueba que cada línea cae donde estaba.

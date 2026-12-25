@@ -10,6 +10,11 @@ Además, las animaciones no deben depender del hilo principal: si un laboratorio
 
 ## Decisión
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../diagramas/resorte-oscuro.svg">
+  <img src="../diagramas/resorte.svg" alt="Dos gráficas de un mismo gesto: algo se mueve y, a mitad de camino, se le pide que vuelva. Con una curva fija frena en seco en ese instante, y se nota un tirón. Con un resorte sigue un momento con la velocidad que llevaba, da la vuelta y llega sin ningún salto." width="838">
+</picture>
+
 1. **La física es dominio.** `src/domain/fisica/resorte.ts` resuelve de forma exacta la ecuación del oscilador amortiguado, `m·x″ + c·x′ + k·x = 0`, en sus tres regímenes (subamortiguado, crítico y sobreamortiguado). Dados masa, rigidez, amortiguamiento, posición y velocidad, devuelve posición y velocidad en cualquier instante. No integra paso a paso: no acumula error ni depende de los fotogramas por segundo.
 2. **El movimiento corre en el compositor.** El adaptador (`src/ui/movimiento/movil.ts`) muestrea esa solución y la entrega entera a la Web Animations API como fotogramas de `translate`, `scale` y `opacity`. Se usan fotogramas porque, al soltar un gesto, el desplazamiento horizontal y el vertical pueden llevar velocidades distintas, y una sola curva `linear()` no puede expresar las dos. Nunca se animan propiedades que obliguen a recalcular la disposición.
 3. **Interrumpir es volver a resolver.** Al cambiar de objetivo se lanza un resorte nuevo desde donde se ve el elemento y con la velocidad que lleva. La velocidad sale de la solución exacta. La posición, no: entre dos fotogramas el navegador dibuja una recta, y partir de la curva daría un salto de varios píxeles en una pantalla rápida.

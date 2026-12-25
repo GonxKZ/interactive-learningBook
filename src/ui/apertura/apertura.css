@@ -827,6 +827,11 @@
     background: light-dark(var(--tinta), var(--papel));
   }
 
+  /* En línea dejaría debajo el hueco de las letras que bajan del renglón, y el cristal saldría más alto. */
+  .escenario__pantalla svg {
+    display: block;
+  }
+
   .escenario__pantalla text {
     white-space: pre;
   }

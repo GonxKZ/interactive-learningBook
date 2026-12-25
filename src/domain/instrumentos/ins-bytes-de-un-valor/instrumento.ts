@@ -71,7 +71,8 @@ export const NOMBRE_DE_TIPO: Readonly<Record<IdTipo, string>> = {
 };
 
 const ORDINALES = ['primer', 'segundo', 'tercer', 'cuarto', 'quinto', 'sexto', 'séptimo', 'octavo'] as const;
-const ordinal = (byte: number): string => ORDINALES[byte] ?? String(byte + 1);
+/** «tercer»: los bytes se cuentan desde el primero, que es el 0. */
+export const ordinal = (byte: number): string => ORDINALES[byte] ?? String(byte + 1);
 const conMayuscula = (texto: string): string => texto.charAt(0).toUpperCase() + texto.slice(1);
 
 const PAPELES: Readonly<Record<PapelDeUnBit, string>> = {

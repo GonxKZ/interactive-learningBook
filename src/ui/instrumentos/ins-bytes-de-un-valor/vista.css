@@ -218,6 +218,17 @@
     outline-offset: -1px;
   }
 
+  /* Solo para quien no ve el dibujo. */
+  .valor-dicho {
+    position: absolute;
+    clip-path: inset(50%);
+    block-size: 1px;
+    inline-size: 1px;
+    margin: 0;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+
   /* — Las respuestas —————————————————————————————————————————————————————————— */
 
   .valor-respuestas {

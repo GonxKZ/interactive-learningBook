@@ -49,6 +49,10 @@ test('la lupa sigue a `memcmp`, y se abre donde se toca', async ({ page }) => {
   await pieza(mesa, 'b/7').click();
   await expect(mesa.locator('.nota')).toHaveCount(0);
   await expect(mesa.locator('.valor-papel')).toHaveText(['signo', 'exponente']);
+  // Quien no ve el dibujo lo oye.
+  await expect(mesa.locator('.valor-bytes').getByRole('status')).toHaveText(
+    'Abierto el octavo byte, bit a bit',
+  );
   // Al quitar el signo son el mismo cero, y se sigue viendo el bit que se ha tocado.
   await pieza(mesa, 'b/7/7').click();
   await expect(valor(mesa, 'b')).toHaveText('0');

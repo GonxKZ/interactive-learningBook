@@ -2,7 +2,7 @@
  * Una suma, como una fila de fichas de dominó. Cada columna es una ficha con sus dos cifras, una en cada mitad. La que
  * tiene dos unos lleva una cuña debajo y se cae sola. La que tiene un 1 y un 0 se cae si la empujan. La que tiene dos
  * ceros lleva un puntal y aguanta. Una ficha caída es un acarreo que ya ha pasado a la de su izquierda. En los sumadores
- * que lo averiguan por grupos, las de cada grupo van atadas y caen a la vez.
+ * que lo averiguan por grupos, las de cada grupo van atadas y caen a la vez, menos la que aguanta, que va suelta.
  *
  * Debajo de cada ficha está la cifra que se leería ahora mismo, rayada si no es la buena, y arriba, lo que ha pasado del
  * rato que tarda el peor caso.
@@ -51,8 +51,16 @@ const entre = (antes: number, ahora: number): string | number =>
 const doblaEn = (cifra: number, cuantas: number): number | undefined =>
   cifra === cuantas - 1 ? undefined : [16, 8, 4].find((fila) => (cifra + 1) % fila === 0);
 
-/** El tiempo: lo que se lleva esperado, y hasta dónde hay que esperar siempre, porque el circuito no avisa. */
-function Reloj({ estado, anterior, pieza }: Pick<Props, 'estado' | 'anterior' | 'pieza'>) {
+/**
+ * El tiempo: lo que se lleva esperado, y hasta dónde hay que esperar siempre, porque el circuito no avisa. Eso último es lo
+ * que se le pregunta al lector, y hasta que contesta está tapado.
+ */
+function Reloj({
+  estado,
+  anterior,
+  porContestar,
+  pieza,
+}: Pick<Props, 'estado' | 'anterior' | 'pieza'> & { readonly porContestar: boolean }) {
   const { puertas, camino } = medidasDelSumador(estado);
   const medidas: Medidas = {
     '--van': entre(anterior?.puertas ?? estado.puertas, estado.puertas),
@@ -65,13 +73,13 @@ function Reloj({ estado, anterior, pieza }: Pick<Props, 'estado' | 'anterior' | 
       <span>
         {NOMBRES[estado.diseno]}, {puertas} puertas
       </span>
-      <span className="carrera-regla" data-quieto={si(estado.quieto)}>
+      <span className="carrera-regla" data-quieto={si(estado.quieto)} data-tapada={si(porContestar)}>
         <i />
       </span>
       <span>
         Espera: <b data-valor>{estado.puertas}</b>
       </span>
-      <span>{`peor caso: ${camino}`}</span>
+      <span>peor caso: {porContestar ? '…' : camino}</span>
     </div>
   );
 }
@@ -186,11 +194,16 @@ function Lectura({ estado, pieza }: Pick<Props, 'estado' | 'pieza'>) {
 /** En estas dos se pueden cambiar las cifras. En las otras no cabe el dedo en media ficha. */
 const SE_CAMBIAN = ['peor-caso', 'segun-los-numeros'];
 
-function Vista({ estado, anterior, escena, paso, pieza, actuar }: Props) {
+function Vista({ estado, anterior, escena, paso, medio, pieza, actuar }: Props) {
   const columnas = columnasDe(estado);
   const antes = anterior === null ? columnas : columnasDe(anterior);
-  const tanda = (cifra: number): number | null =>
-    cifra < 0 || cifra >= columnas.length ? null : tandaDe(estado.diseno, cifra, columnas.length);
+  /** Si averiguan a la vez su acarreo y pueden caer las dos. */
+  const vanAtadas = (una: Columna, otra: Columna | undefined): boolean =>
+    otra !== undefined &&
+    claseDe(una) !== 'aguanta' &&
+    claseDe(otra) !== 'aguanta' &&
+    tandaDe(estado.diseno, una.cifra, columnas.length) ===
+      tandaDe(estado.diseno, otra.cifra, columnas.length);
   const ultima = columnas.find(({ saca }) => saca === '1')?.cifra ?? 0;
   const medidas: Medidas = {
     '--columnas': columnas.length,
@@ -199,7 +212,12 @@ function Vista({ estado, anterior, escena, paso, pieza, actuar }: Props) {
   return (
     <Dibujo paso={paso} mira="[data-ahora]">
       <div className="carrera" style={medidas}>
-        <Reloj estado={estado} anterior={anterior} pieza={pieza} />
+        <Reloj
+          estado={estado}
+          anterior={anterior}
+          porContestar={actuar === null && medio === 'pantalla'}
+          pieza={pieza}
+        />
         <div className="carrera-fichas" data-se-cambian={si(SE_CAMBIAN.includes(escena))}>
           {columnas.map((columna, lugar) => (
             <Ficha
@@ -208,8 +226,8 @@ function Vista({ estado, anterior, escena, paso, pieza, actuar }: Props) {
               antes={antes[lugar] ?? columna}
               cuantas={columnas.length}
               atada={{
-                izquierda: tanda(columna.cifra) === tanda(columna.cifra + 1),
-                derecha: tanda(columna.cifra) === tanda(columna.cifra - 1),
+                izquierda: vanAtadas(columna, columnas[lugar - 1]),
+                derecha: vanAtadas(columna, columnas[lugar + 1]),
               }}
               ahora={columna.cifra === ultima}
               cambiar={SE_CAMBIAN.includes(escena) ? actuar : null}

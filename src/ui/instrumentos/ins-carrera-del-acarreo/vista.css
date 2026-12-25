@@ -68,6 +68,15 @@
     background: var(--papel-hundido);
   }
 
+  /* Sin contestar no se ve hasta dónde llega, ni se puede contar en las rayas. */
+  .carrera-regla[data-tapada] {
+    background: none;
+  }
+
+  .carrera-regla[data-tapada]::before {
+    content: none;
+  }
+
   .carrera-regla[data-quieto]::before {
     background: repeating-linear-gradient(-45deg, var(--acento-suave) 0 3px, transparent 3px 6px);
   }

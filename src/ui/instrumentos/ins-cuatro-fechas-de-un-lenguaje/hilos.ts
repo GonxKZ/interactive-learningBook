@@ -23,8 +23,14 @@ export interface Cruce {
   readonly y: number;
 }
 
-export function hilosDe({ orden, por, antes }: Estado): readonly Hilo[] {
-  if (por === null || antes === null) return [];
+/** `venian` es el orden en el que estaban las fichas cuando se han ordenado por primera vez. */
+export function hilosDe({ orden, por, antes }: Estado, venian: readonly IdLenguaje[] = []): readonly Hilo[] {
+  if (por === null) return [];
+  if (antes === null)
+    return orden.flatMap((cual, hasta) => {
+      const desde = venian.indexOf(cual);
+      return desde === -1 ? [] : [{ cual, desde, hasta, vale: false }];
+    });
   // Quien empata se queda como está ahora: dos hilos con la misma fecha no se cruzan.
   const deAntes = ordenar(orden, antes);
   return orden.map((cual, hasta) => {

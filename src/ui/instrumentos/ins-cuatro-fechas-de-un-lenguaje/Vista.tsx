@@ -40,7 +40,7 @@ function Cabecera({ estado, pieza, actuar }: Pick<Props, 'estado' | 'pieza' | 'a
   return (
     <div className="trenza-cabecera" data-fijo="">
       <span className="trenza-nombre" {...pieza('pila')}>
-        {estado.orden.length} lenguajes
+        {estado.orden.length} fichas
       </span>
       {FECHAS.map((fecha) =>
         actuar === null ? (
@@ -67,14 +67,15 @@ function Cabecera({ estado, pieza, actuar }: Pick<Props, 'estado' | 'pieza' | 'a
   );
 }
 
-function Hilos({ estado, pieza }: Pick<Props, 'estado' | 'pieza'>) {
-  const hilos = hilosDe(estado);
+function Hilos({ estado, anterior, pieza }: Pick<Props, 'estado' | 'anterior' | 'pieza'>) {
+  const hilos = hilosDe(estado, anterior?.orden);
   const cruces = crucesDe(hilos);
   const alto = estado.orden.length * ALTO;
   return (
     <div className="trenza-hilos" {...pieza('cruces')}>
       <span className="trenza-cuenta">
-        <b data-valor>{estado.antes === null ? '—' : cruces.length}</b> ×
+        <b data-valor>{estado.antes === null ? '—' : cruces.length}</b>
+        {estado.antes !== null && (cruces.length === 1 ? 'cruce' : 'cruces')}
       </span>
       <svg viewBox={`0 0 ${ANCHO} ${alto}`} preserveAspectRatio="none" aria-hidden focusable="false">
         {hilos.map((hilo) => (
@@ -88,16 +89,10 @@ function Hilos({ estado, pieza }: Pick<Props, 'estado' | 'pieza'>) {
   );
 }
 
-function Ficha({
-  cual,
-  puesto,
-  estado,
-  pieza,
-}: Pick<Props, 'estado' | 'pieza'> & { readonly cual: IdLenguaje; readonly puesto: number }) {
+function Ficha({ cual, estado, pieza }: Pick<Props, 'estado' | 'pieza'> & { readonly cual: IdLenguaje }) {
   const { nombre, marcas } = LENGUAJES[cual];
   return (
     <div className="trenza-ficha" {...pieza(idDe(cual))}>
-      <b>{puesto}</b>
       <span className="trenza-nombre">{nombre}</span>
       {FECHAS.map((fecha) => {
         const marca = marcas[fecha];
@@ -117,7 +112,7 @@ function Ficha({
   );
 }
 
-function Vista({ estado, paso, pieza, actuar }: Props) {
+function Vista({ estado, anterior, paso, pieza, actuar }: Props) {
   const { orden } = estado;
   const faltan = orden.flatMap((cual) =>
     FECHAS.flatMap((fecha) => {
@@ -129,10 +124,10 @@ function Vista({ estado, paso, pieza, actuar }: Props) {
     <Dibujo paso={paso} mira=".trenza-cabecera">
       <div className="trenza" style={medidas({ '--fichas': orden.length })}>
         <Cabecera estado={estado} pieza={pieza} actuar={actuar} />
-        <Hilos estado={estado} pieza={pieza} />
+        <Hilos estado={estado} anterior={anterior} pieza={pieza} />
         <div className="trenza-fichas">
-          {orden.map((cual, lugar) => (
-            <Ficha key={cual} cual={cual} puesto={lugar + 1} estado={estado} pieza={pieza} />
+          {orden.map((cual) => (
+            <Ficha key={cual} cual={cual} estado={estado} pieza={pieza} />
           ))}
         </div>
       </div>
@@ -146,4 +141,5 @@ function Vista({ estado, paso, pieza, actuar }: Props) {
   );
 }
 
-export default registrarVista(mesaDeLasFechas, { Vista });
+// Son doce renglones que se tocan: en un teléfono se llevan la página, y el título va en la de delante.
+export default registrarVista(mesaDeLasFechas, { Vista, altoFijo: true });

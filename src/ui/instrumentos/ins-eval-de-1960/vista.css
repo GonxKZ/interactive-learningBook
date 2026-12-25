@@ -337,7 +337,7 @@
     }
 
     .sarta-pila {
-      --fila: 1.5rem;
+      --fila: 1.5625rem;
     }
 
     .formas .sarta-programa > code {

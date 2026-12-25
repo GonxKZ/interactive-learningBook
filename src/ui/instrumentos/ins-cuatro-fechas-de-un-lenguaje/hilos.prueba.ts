@@ -40,7 +40,11 @@ describe('los hilos entre dos ordenaciones', () => {
     expect(cruce?.y).toBeCloseTo(0.5, 5);
   });
 
-  it('sin una fecha anterior no hay nada que comparar', () => {
-    expect(hilosDe({ guion: [], orden: TODOS, por: 'norma', antes: null })).toEqual([]);
+  it('la primera vez que se ordenan solo dicen de dónde viene cada ficha', () => {
+    const orden = ordenar(TODOS, 'norma');
+    const hilos = hilosDe({ guion: [], orden, por: 'norma', antes: null }, TODOS);
+    expect(hilos.map(({ desde }) => TODOS[desde])).toEqual(orden);
+    expect(crucesDe(hilos)).toEqual([]);
+    expect(hilosDe({ guion: [], orden, por: 'norma', antes: null })).toEqual([]);
   });
 });

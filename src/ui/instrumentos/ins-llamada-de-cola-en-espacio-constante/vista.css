@@ -267,7 +267,7 @@
   /* En media página o en un teléfono va todo seguido: con los renglones más juntos cabe sin deslizarlo. */
   @container vista (max-width: 28.99rem) {
     .pincho {
-      --fila: 1.5rem;
+      --fila: 1.5625rem;
       --peana: 1.625rem;
     }
 

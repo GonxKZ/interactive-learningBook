@@ -159,11 +159,13 @@ Hace falta una que se pueda corregir. Las letras se toman como las cifras de un 
 
 `peso` es lo que vale la cifra de la izquierda, la base multiplicada por sí misma *m* − 1 veces. El divisor es 2⁶¹ − 1, que es primo y tiene una ventaja. El resto sale con una suma y un desplazamiento, porque 2⁶¹ y 1 dan el mismo, igual que en decimal el resto de dividir entre 9 sale sumando las cifras.
 
+<Instrumento id="ins-hash-rodante" escena="una-sale-y-otra-entra" />
+
 Cuando los dos números coinciden hay que comparar las letras. Dos trozos distintos pueden dar el mismo, y sin esa comprobación el programa diría que ha encontrado algo que no está. Quitarla es un error fácil de cometer, porque en las pruebas no se nota.
 
-Cuesta lo mismo con cualquier texto, siempre que haya pocas coincidencias. Donde gana es con muchos patrones de la misma longitud. Se meten sus números en una <C id="tablas-hash">tabla hash</C> y en cada sitio se hace una sola consulta, sean diez patrones o un millón.
+<Instrumento id="ins-hash-rodante" escena="entre-nueve" />
 
-<Instrumento id="ins-hash-rodante" />
+Cuesta lo mismo con cualquier texto, siempre que haya pocas coincidencias. Donde gana es con muchos patrones de la misma longitud. Se meten sus números en una <C id="tablas-hash">tabla hash</C> y en cada sitio se hace una sola consulta, sean diez patrones o un millón.
 
 ### Dos textos que siempre dan lo mismo
 
@@ -185,6 +187,8 @@ Dividir es caro, y hay un divisor que sale gratis. Si se usan enteros de 64 bits
 <Salida ejemplo="algoritmos-de-cadenas/colisiones" paso="morse" />
 
 Los dos textos se construyen doblando. Cada vez, uno se alarga con el otro, y si medían L letras y la base es B, la diferencia entre sus dos números queda multiplicada por Bᴸ − 1. Primero L vale 1, y B − 1 es par. Después vale 2, y B² − 1 es el producto de dos pares seguidos, múltiplo de 8. B⁴ − 1 lo es de 16, y cada vez hay un factor 2 más. En los diez primeros pasos se juntan 1 + 3 + 4 + 5 + 6 + 7 + 8 + 9 + 10 + 11, que son 64. La diferencia es múltiplo de 2⁶⁴, y su resto, cero. Con una base par es todavía más fácil. Las letras que tienen otras 64 detrás, o más, están multiplicadas por un múltiplo de 2⁶⁴ y no cuentan.
+
+<Instrumento id="ins-hash-rodante" escena="entre-ocho" />
 
 Por eso no se recomiendan como divisor ni 2³² ni 2⁶⁴ <F id="laaksonen-2018-cph" en="p. 257" />. Con un primo no hay factores que juntar. Para que dos textos de *m* letras coincidan, la base tiene que ser una de las soluciones de una ecuación de grado menor que *m*, y módulo un primo hay menos de *m* soluciones. Con mil letras son menos de mil bases malas entre más de dos trillones. Si la base se elige al azar cuando el programa arranca, quien prepara el texto no sabe a cuál apuntar. Y aunque acertara, se comparan las letras, y lo que se pierde es tiempo.
 
@@ -425,6 +429,30 @@ Una falla pronto si se equivoca en la primera letra del patrón. La otra, si se 
 Para lo primero, el principio del patrón tiene que ser malo y el final bueno, y el salto corto. Con «baaaaaaa» en un texto de aes, la ingenua hace una comparación por sitio y Horspool ocho, y avanza de uno en uno.
 
 Para lo segundo, al revés. Con «aaaaaaab», la ingenua hace ocho por sitio, KMP dos por letra, y Horspool falla en la b a la primera y avanza uno, con lo que se queda en una. Son ocho contra tres.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="coincidir-sin-estar" titulo="Coincidir en todos los sitios" tipo="instrumento">
+
+Con el divisor 11, busca un texto de ocho cifras por lo menos y un patrón de dos. El resto tiene que coincidir en todos los sitios, y el patrón no puede estar en ninguno. ¿Cuántas veces se comparan las cifras? ¿Y si con ese mismo texto divides entre 97?
+
+<Instrumento id="ins-hash-rodante" escena="libre" />
+
+<Pista>
+
+Al dividir entre 11, el 10 deja lo mismo que un −1. ¿Qué resto deja un número de dos cifras?
+
+</Pista>
+
+<Solucion>
+
+Deja la segunda cifra menos la primera. Hace falta un texto en el que esa resta salga siempre igual, y 123456789 vale. Todas sus parejas dejan 1, lo mismo que 01, que no está. Hay ocho sitios y se comparan las cifras ocho veces, para nada.
+
+Entre 97 cada pareja se queda como está, 12, 23, 34, y ninguna es 1. No se compara nunca.
+
+Con 2⁶¹ − 1 y una base conocida también se pueden fabricar coincidencias, aunque hay que calcularlas. Por eso la base se elige al azar.
 
 </Solucion>
 

@@ -31,15 +31,20 @@ export function sitioDe({ origen, cuantas }: Filas, direccion: number) {
   return { fila: cuantas - 1 - Math.floor(lugar / COLUMNAS), columna: lugar % COLUMNAS };
 }
 
+const rectangulo = (fila: number, empieza: number, acaba: number): string =>
+  `M${empieza} ${fila + 1}H${acaba}V${fila}H${empieza}Z`;
+
 /** El borde de un trozo de memoria seguido, que puede empezar y acabar a media fila. */
 export function contorno(filas: Filas, { desde, cuantos }: Tramo): string {
-  const primero = sitioDe(filas, desde);
-  const ultimo = sitioDe(filas, desde + cuantos - 1);
-  const [abajo, acaba] = [primero.fila, ultimo.columna + 1];
-  if (abajo === ultimo.fila) {
-    return `M${primero.columna} ${abajo + 1}H${acaba}V${abajo}H${primero.columna}Z`;
+  const { fila: abajo, columna: empieza } = sitioDe(filas, desde);
+  const { fila: arriba, columna: ultima } = sitioDe(filas, desde + cuantos - 1);
+  const acaba = ultima + 1;
+  if (abajo === arriba) return rectangulo(abajo, empieza, acaba);
+  // Si pasa de fila sin llegar a ponerse encima de sí mismo, son dos. Con uno solo, el borde iría y volvería entre ellos.
+  if (abajo === arriba + 1 && acaba <= empieza) {
+    return rectangulo(abajo, empieza, COLUMNAS) + rectangulo(arriba, 0, acaba);
   }
-  return `M${primero.columna} ${abajo + 1}H${COLUMNAS}V${ultimo.fila + 1}H${acaba}V${ultimo.fila}H0V${abajo}H${primero.columna}Z`;
+  return `M${empieza} ${abajo + 1}H${COLUMNAS}V${arriba + 1}H${acaba}V${arriba}H0V${abajo}H${empieza}Z`;
 }
 
 const DIRECCIONES: readonly number[] = Array.from({ length: BYTES_DE_SRAM }, (_, lugar) => SRAM + lugar);

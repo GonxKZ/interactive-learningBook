@@ -62,6 +62,51 @@ test('el contorno de un trozo de varias filas empieza y acaba a media fila', () 
   expect(contorno(filas, { desde: SRAM, cuantos: 2048 })).toBe('M72 87H96V65H8V64H0V86H72Z');
 });
 
+test('dos bytes seguidos que caen en filas distintas son dos casillas, sin raya entre ellas', () => {
+  const filas = filasDe(DEL_CAPITULO);
+  // El último punto de la fila 31 de la pantalla y el primero de la 32.
+  expect(contorno(filas, { desde: 0x200013f7, cuantos: 2 })).toBe('M95 34H96V33H95ZM0 33H1V32H0Z');
+});
+
+/** Cada lado de casilla por el que pasa un borde, y la superficie que encierra. */
+function recorrer(dibujo: string): { readonly lados: readonly string[]; readonly superficie: number } {
+  const lados: string[] = [];
+  let superficie = 0;
+  for (const [, x, y, resto = ''] of dibujo.matchAll(/M(\d+) (\d+)([^M]*)Z/gu)) {
+    const inicio = { x: Number(x), y: Number(y) };
+    let aqui = inicio;
+    const ir = (a: typeof inicio): void => {
+      superficie += aqui.x * a.y - a.x * aqui.y;
+      while (aqui.x !== a.x || aqui.y !== a.y) {
+        const alli = { x: aqui.x + Math.sign(a.x - aqui.x), y: aqui.y + Math.sign(a.y - aqui.y) };
+        lados.push(
+          [aqui, alli]
+            .map((punto) => `${punto.x} ${punto.y}`)
+            .toSorted()
+            .join(' - '),
+        );
+        aqui = alli;
+      }
+    };
+    for (const [, hacia, cuanto] of resto.matchAll(/([HV])(\d+)/gu)) {
+      ir(hacia === 'H' ? { ...aqui, x: Number(cuanto) } : { ...aqui, y: Number(cuanto) });
+    }
+    ir(inicio);
+  }
+  return { lados, superficie: Math.abs(superficie) / 2 };
+}
+
+propiedad.prop([unaPila, fc.nat(8191), fc.integer({ min: 1, max: 8192 })])(
+  'el borde encierra tantas casillas como bytes hay, y no pasa dos veces por el mismo sitio',
+  (pila, salto, cuantos) => {
+    const desde = SRAM + salto;
+    fc.pre(desde + cuantos <= FIN_DE_SRAM);
+    const { lados, superficie } = recorrer(contorno(filasDe(pila), { desde, cuantos }));
+    expect(superficie).toBe(cuantos);
+    expect(new Set(lados).size).toBe(lados.length);
+  },
+);
+
 test('solo se pintan los bytes que se saben, y con tinta, los que no son cero', () => {
   const filas = filasDe(DEL_CAPITULO);
   const sram = `01000000ffffffff${'··'.repeat(8184)}`;

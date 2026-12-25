@@ -103,7 +103,7 @@ const SIN: Readonly<Record<Capa, Perdida>> = {
   reenvio: {
     renglon: 'invocar(subir, nota)',
     baja: 'nota',
-    dentro: ['nota', '7'],
+    dentro: ['nota: 7'],
     enSuSitio: 'copia: 8',
     llega: 'reenvio',
   },
@@ -301,7 +301,7 @@ function ficha({
           letra: enQueLetra(texto),
         }),
       ],
-      ...seLevanta(gradaDe(capa)),
+      ...seLevanta(grada),
     },
   );
 }
@@ -381,6 +381,18 @@ function enSuSitio({ sin }: Estado): readonly Solido[] {
   ];
 }
 
+/**
+ * Lo que contesta el compilador, en la grada que venía después: la de debajo si la llamada iba bajando, y la de encima si
+ * ya volvía. Al lado de lo que ha fallado, el teléfono enseña las dos cosas a la vez.
+ */
+function loQueContesta({ sin }: Estado): readonly Solido[] {
+  if (sin === undefined) return [];
+  const { contesta: texto, llega } = SIN[sin];
+  if (texto === undefined) return [];
+  const [columna, grada] = llega === 'dentro' ? [SE_PARA, gradaDe(sin) - 1] : [HACE, gradaDe(sin) + 1];
+  return [ficha({ id: 'contesta', capa: sin, texto, luz: 1, columna, grada })];
+}
+
 /* Quien llama, y lo de dentro ---------------------------------------------------------------------- */
 
 const programaDe = ({ sin }: Estado): Programa => (sin === undefined ? LA_EDAD : SIN[sin]);
@@ -399,22 +411,6 @@ const quienLlama = (estado: Estado): readonly Solido[] =>
     { luz: estado.mira === 'llega' ? 1 : 0, aparte: [0, 1, 0], turno: 0 },
   );
 
-/** Lo que le contesta el compilador, en el mismo renglón. */
-function loQueContesta({ sin }: Estado): readonly Solido[] {
-  const texto = sin === undefined ? undefined : SIN[sin].contesta;
-  if (texto === undefined) return [];
-  return [
-    caja(
-      'contesta',
-      'llega',
-      [18.9, encimaDe(QUIEN_LLAMA), zDe(QUIEN_LLAMA)],
-      [8.8, FICHA, FONDO_DE_FICHA],
-      'papel',
-      { luz: 1, impresos: [letra(texto, 1.36, [0, 0], { letra: enQueLetra(texto) })] },
-    ),
-  ];
-}
-
 const CELDA = 0.9;
 function loDeDentro(estado: Estado): readonly Solido[] {
   const [que, vale] = programaDe(estado).dentro;
@@ -423,7 +419,7 @@ function loDeDentro(estado: Estado): readonly Solido[] {
   const celda = (id: string, izquierda: number, texto: string): Solido =>
     caja(id, 'dentro', [izquierda + HACE.ancho / 2, SUELO, CENTRO_EN_Z], [HACE.ancho, CELDA, 3], 'cobre', {
       // La nota de verdad no se ha movido, y eso es lo que hay que mirar.
-      luz: id === 'lo-que-vale' && estado.sin === 'reenvio' ? 1 : luz,
+      luz: estado.sin === 'reenvio' ? 1 : luz,
       impresos: [letra(texto, 1.22, [0, 0.35])],
     });
   return [
@@ -434,18 +430,19 @@ function loDeDentro(estado: Estado): readonly Solido[] {
   ];
 }
 
-const loQueQueda = ({ van, mira }: Estado): Solido =>
+/** Lo que queda de la llamada con `ana`. En los otros programas sería otra cosa, y su sitio se deja en blanco. */
+const loQueQueda = ({ van, sin, mira }: Estado): Solido =>
   tarjeta(
     'lo-que-queda',
     'queda',
     [NOMBRES + 5.9, SUELO, CENTRO_EN_Z],
     {
-      renglones: ['mov dword ptr', '[rdi + 32], 32'],
+      renglones: sin === undefined ? ['mov dword ptr', '[rdi + 32], 32'] : [],
       cuerpo: 1.2,
       ancho: 12,
       fondo: 3.6,
-      grosor: van >= QUEDA ? 1.4 : FICHA,
-      material: 'resina',
+      grosor: sin !== undefined ? HUELLA : van >= QUEDA ? 1.4 : FICHA,
+      material: sin === undefined ? 'resina' : 'carton',
     },
     { luz: mira === 'queda' ? 1 : 0 },
   );

@@ -44,8 +44,8 @@ const CELDAS: readonly Celda[] = [
 const ANCHO = 37;
 const BASE = 2.4;
 const FILAS = {
-  'un hilo': { y: BASE + 1.3, z: [-0.6, 4.1], pieza: 'un-hilo' },
-  'varios hilos': { y: BASE + 3.8, z: [-5.3, -0.6], pieza: 'varios-hilos' },
+  'un hilo': { y: BASE + 1.5, z: [-0.6, 4.1], pieza: 'un-hilo' },
+  'varios hilos': { y: BASE + 4, z: [-5.3, -0.6], pieza: 'varios-hilos' },
 } as const;
 /** En cada escalón los nombres van en una cornisa, y los cuadros, detrás y más arriba, para que no los tape nada. */
 const CORNISA = { fondo: 1.6, baja: 0.8 } as const;
@@ -127,9 +127,9 @@ const losEscalones: readonly Solido[] = (['un hilo', 'varios hilos'] as const).f
       `${pieza}/nombre`,
       pieza,
       [deUno ? x : 1.5 * PASO, (y + BASE) / 2 + (deUno ? 0 : 0.4), z[1] + 0.07],
-      [8, 0.1, 1.2],
+      [9.8, 0.1, 1.44],
       NEGRO,
-      { giro: [90, 0, 0], impresos: [letra(fila, 1.1, [0, 0], { letra: 'interfaz', tinta: 'claro' })] },
+      { giro: [90, 0, 0], impresos: [letra(fila, 1.3, [0, 0], { letra: 'interfaz', tinta: 'claro' })] },
     ),
   ];
 });

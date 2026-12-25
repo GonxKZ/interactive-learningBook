@@ -12,7 +12,7 @@ import type {
   PiezaViva,
   RelacionViva,
 } from '../../laboratorios/nucleo/motor.ts';
-import { bytesDe, cabenEn, colocar, leer, repartir, vaciar } from './palabra.ts';
+import { cabenEn, colocar, enHexadecimal, leer, repartir, vaciar } from './palabra.ts';
 import type { CampoDeclarado, CampoPuesto } from './palabra.ts';
 
 const ID = 'ins-campos-de-bits';
@@ -189,7 +189,8 @@ function siguiente(estado: Estado): Accion | null {
   return { tipo: 'avanzar', hilo };
 }
 
-const enC = ({ campo, que, cuanto }: Tarea): string =>
+/** Lo que ha escrito quien programa. */
+export const enC = ({ campo, que, cuanto }: Tarea): string =>
   que === 'pon' ? `d.${campo} = ${cuanto}` : `d.${campo} += ${cuanto}`;
 
 const QUE_HACE: Readonly<Record<Paso, (campo: string) => string>> = {
@@ -208,16 +209,11 @@ function describir(accion: Accion, estado: Estado): string {
   return paso === undefined ? `${quien} ya ha terminado` : `${quien} ${QUE_HACE[paso](hilo.tarea.campo)}`;
 }
 
-const enHexadecimal = (palabra: number): string =>
-  bytesDe([palabra])
-    .map((byte) => byte.toString(16).padStart(2, '0'))
-    .join(' ');
-
 const bitsDe = ({ ancho, desde }: CampoPuesto): string =>
   ancho === 1 ? `el bit ${desde}` : `los bits ${desde} a ${desde + ancho - 1}`;
 
-const idDePalabra = (palabra: number): IdPieza => `memoria/palabra-${palabra}`;
-const idDeCampo = ({ palabra, nombre }: CampoPuesto): IdPieza => `${idDePalabra(palabra)}/${nombre}`;
+export const idDePalabra = (palabra: number): IdPieza => `memoria/palabra-${palabra}`;
+export const idDeCampo = ({ palabra, nombre }: CampoPuesto): IdPieza => `${idDePalabra(palabra)}/${nombre}`;
 
 function contarPaso({
   paso,

@@ -53,3 +53,9 @@ export const colocar = (palabra: number, campo: CampoPuesto, valor: number): num
 /** Los bytes tal como quedan en la memoria de una máquina que guarda delante el de menos peso. */
 export const bytesDe = (palabras: readonly number[]): readonly number[] =>
   palabras.flatMap((palabra) => [0, 8, 16, 24].map((bits) => (palabra >>> bits) & 0xff));
+
+/** Los cuatro bytes de una palabra, tal como se ven al volcar la memoria: `8d 01 00 00`. */
+export const enHexadecimal = (palabra: number): string =>
+  bytesDe([palabra])
+    .map((byte) => byte.toString(16).padStart(2, '0'))
+    .join(' ');

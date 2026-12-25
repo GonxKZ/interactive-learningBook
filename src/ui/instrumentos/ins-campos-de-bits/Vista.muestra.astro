@@ -1,0 +1,12 @@
+---
+/** Las cinco escenas de los campos de bits, cada una como sale en el capítulo. */
+import { camposDeBits } from '#dominio/instrumentos/ins-campos-de-bits/instrumento.ts';
+import Mesa from '../../laboratorio/Mesa.astro';
+---
+
+<section aria-labelledby="muestra-ins-campos-de-bits">
+  <h2 id="muestra-ins-campos-de-bits">Cambiar unos pocos bits</h2>
+  {camposDeBits.escenarios.map(({ id }) => (
+    <Mesa mesa={camposDeBits.ficha.id} escena={id} />
+  ))}
+</section>

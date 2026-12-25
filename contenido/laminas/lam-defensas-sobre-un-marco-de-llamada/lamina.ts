@@ -11,7 +11,9 @@ const lamina: Lamina = {
     'El marco es el que GCC 15 hace para `apunta` con `-O2` y canario. Con otro compilador u otras opciones cambian los huecos.',
     'Dibuja las defensas todas juntas. Un programa corriente de Ubuntu lleva el canario, la comprobación de tamaño, la pila sin ejecutar y las direcciones al azar. La pila sombra y la lista de destinos van aparte.',
     'La lista de destinos no protege este marco. Está porque guarda la otra dirección que se puede estropear, la de un puntero a función.',
-    'Las direcciones crecen hacia arriba, que es hacia donde se llena un array.',
+    'Las direcciones crecen hacia la derecha, que es hacia donde se llena un array.',
+    'El canario es un número de 8 bytes. El pájaro está por el nombre, y detrás de él, el original con el que se compara.',
+    'El candado lleva las primeras cifras de la dirección de `puts`. En nuestro portátil, solo la primera es la misma en todas las ejecuciones.',
   ],
   fuentes: [SOK('pág. 3, figura 1, y págs. 6, 8 y 12'), INTEL('§18.1')],
   piezas: [
@@ -34,9 +36,7 @@ const lamina: Lamina = {
       categoria: 'observacion',
       queEs: 'Los puestos 0 a 3. Son lo único que la función puede escribir sin equivocarse.',
       porQue: 'Es el array del programa.',
-      detalle: [
-        'Nadie comprueba el índice. Con un 7, la escritura cae cuatro puestos por encima del último.',
-      ],
+      detalle: ['Nadie comprueba el índice. Con un 7, la escritura cae cuatro puestos más allá del último.'],
     },
     {
       id: 'marco/hueco-bajo',
@@ -242,7 +242,7 @@ const lamina: Lamina = {
       titulo: 'Un texto demasiado largo',
       pasos: [
         { pieza: 'tamano', texto: 'Si el compilador sabía lo que mide el array, la copia no se hace.' },
-        { pieza: 'marco/casillas', texto: 'Si no, el texto llena el array y sigue hacia arriba.' },
+        { pieza: 'marco/casillas', texto: 'Si no, el texto llena el array y sigue.' },
         { pieza: 'marco/canario', texto: 'Pasa por encima del canario y lo cambia.' },
         {
           pieza: 'marco/vuelta',

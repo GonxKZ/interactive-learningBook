@@ -629,7 +629,7 @@
   }
 
   .llamada-pata[data-de='rsi'][data-hacia='arriba'] {
-    inset-inline-start: calc(var(--hasta-la-memoria) + var(--vuelo) + 0.0625rem);
+    inset-inline-start: calc(var(--hasta-la-memoria) + var(--vuelo) - 0.0625rem);
   }
 
   .llamada-pata[data-de='rsi'][data-hacia='arriba']:not([data-suelta]) {

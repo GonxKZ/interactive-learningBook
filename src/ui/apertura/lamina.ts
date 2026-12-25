@@ -151,16 +151,18 @@ export function cristal(lamina: Lamina): readonly Punto[] {
   return ESQUINAS_DE_LA_PANTALLA.map((p) => papel(p));
 }
 
-/** Por dónde empieza una pieza en la lámina, por la izquierda y por arriba, en partes de ella. */
-export function empieza(lamina: Lamina, pieza: string): Punto {
+/** Lo que ocupa una pieza en la lámina, de su esquina de arriba a la izquierda a la contraria, en partes de ella. */
+export function ocupa(lamina: Lamina, pieza: string): readonly [desde: Punto, hasta: Punto] {
   const { pose, solidos } = montajeDeLamina(lamina);
   const camara = camaraDeEstampa(pose, lamina.ancho, lamina.alto);
   const puntos = solidos
     .filter((solido) => solido.pieza === pieza)
     .flatMap((solido) => esquinas(solido).map((p) => proyectar(camara, p)));
+  const xs = puntos.map(([x]) => x / lamina.ancho);
+  const ys = puntos.map(([, y]) => y / lamina.alto);
   return [
-    Math.min(...puntos.map(([x]) => x)) / lamina.ancho,
-    Math.min(...puntos.map(([, y]) => y)) / lamina.alto,
+    [Math.min(...xs), Math.min(...ys)],
+    [Math.max(...xs), Math.max(...ys)],
   ];
 }
 

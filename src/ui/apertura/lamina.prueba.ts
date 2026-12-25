@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { cristal, ESCRITO, LAMINAS, letrasDeLaPantalla, montajeDeLamina, teclaIntro } from './lamina.ts';
+import {
+  cristal,
+  ESCRITO,
+  LAMINAS,
+  letrasDeLaPantalla,
+  montajeDeLamina,
+  ocupa,
+  teclaIntro,
+} from './lamina.ts';
 import { FRASE } from './pelicula.ts';
 
 const CUALES = ['ancha', 'de-pie'] as const;
@@ -62,6 +70,14 @@ it('la pantalla cabe entera en las dos láminas, con sitio por arriba para lo qu
 it('con el título solo se graban la taza y lo que tiene al lado', () => {
   const piezas = new Set(montajeDeLamina(LAMINAS.taza).solidos.map(({ pieza }) => pieza));
   expect([...piezas].sort()).toEqual(['cuaderno', 'lapiz', 'taza']);
+});
+
+it('la taza, el cuaderno y el lápiz caben enteros en la lámina que va sola', () => {
+  for (const pieza of ['taza', 'cuaderno', 'lapiz'])
+    for (const uno of ocupa(LAMINAS.taza, pieza).flat()) {
+      expect(uno, pieza).toBeGreaterThan(0.06);
+      expect(uno, pieza).toBeLessThan(0.94);
+    }
 });
 
 it('en la doble página, la tecla y la pantalla caen a la derecha del lomo', () => {

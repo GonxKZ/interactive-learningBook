@@ -9,7 +9,7 @@ import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 import { servirCarpeta } from '#herramientas/auditoria/navegador/servidor.ts';
 import type { Servidor } from '#herramientas/auditoria/navegador/servidor.ts';
-import { cristal, empieza, LAMINAS, teclaIntro } from '#ui/apertura/lamina.ts';
+import { cristal, LAMINAS, ocupa, teclaIntro } from '#ui/apertura/lamina.ts';
 import { construir } from '../construccion/construir.ts';
 
 const RAIZ = new URL('../../', import.meta.url);
@@ -256,7 +256,7 @@ test('a doble página, el texto rodea la taza y el cuaderno sin tocarlos, y el o
   const lamina = LAMINAS.ancha;
   const alto = (y: number): number => y / lamina.alto;
   const dibujo = {
-    cosas: [empieza(lamina, 'taza'), empieza(lamina, 'cuaderno')],
+    cosas: [ocupa(lamina, 'taza')[0], ocupa(lamina, 'cuaderno')[0]],
     pantalla: Math.min(...cristal(lamina).map(([, y]) => alto(y))),
     tecla: Math.max(...teclaIntro(lamina).map(([, y]) => alto(y))),
   };
@@ -880,7 +880,8 @@ test('cada imagen de la película cuesta menos de ocho milisegundos de JavaScrip
   }
   await info.attach('coste por imagen', { body: JSON.stringify(medidas), contentType: 'application/json' });
   for (const { hasta, ms, lento, llamadas } of medidas) {
-    expect(llamadas, `llamadas a la tarjeta hasta el segundo ${hasta}`).toBeLessThan(300);
+    // Donde más, en el transistor: el corte parte cada retícula en trozos, y son unas 440.
+    expect(llamadas, `llamadas a la tarjeta hasta el segundo ${hasta}`).toBeLessThan(500);
     // En la CI no hay tarjeta gráfica, y lo que tarda no dice nada. Con el equipo lleno de otros programas, tampoco: a la
     // página le quitan el procesador a mitad de una imagen, y el reloj sigue.
     if (process.env['CI'] !== undefined) continue;

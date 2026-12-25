@@ -271,8 +271,8 @@ export const LAMINA_DE_PIE = {
 /** La esquina de la mesa con la taza y el cuaderno, que acompaña al título cuando va solo en su página. */
 export const LAMINA_DE_LA_TAZA = {
   nivel: NIVEL.ordenador,
-  mira: [-37.5, 3, 15.5],
-  distancia: 74,
+  mira: [-37.5, 0.2, 16],
+  distancia: 75,
   grados: -10,
   altura: 26,
 } as const;

@@ -202,6 +202,36 @@ test('una solución larga empieza donde caben su rótulo y cinco renglones, y al
   }
 });
 
+test('al cerrar una solución larga, lo que no cabe bajo el papel no se lee encima de lo siguiente', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await page.goto(`${servidor.origen}/libro/planificacion/#ejercicio-uno-0`);
+  await page.evaluate(() => document.fonts.ready);
+  const solapa = page.locator('.ed-solapa[data-larga]').first();
+  await expect(solapa.locator('summary')).toBeInViewport();
+  const asoman = await solapa.evaluate(async (suya) => {
+    const esperar = (ms: number): Promise<unknown> => new Promise((listo) => setTimeout(listo, ms));
+    const tramo = suya.querySelector('.ed-tramo');
+    if (tramo === null) throw new Error('No tapa nada');
+    suya.toggleAttribute('open', true);
+    await esperar(800);
+    suya.toggleAttribute('open', false);
+    const debajo: string[] = [];
+    // El papel tarda seis décimas en bajar, y mientras tanto el texto se sigue viendo.
+    for (let vez = 0; vez < 12; vez += 1) {
+      const { left, bottom } = tramo.getBoundingClientRect();
+      for (const cuanto of [16, 50, 90]) {
+        const cosa = document.elementFromPoint(left + 60, bottom + cuanto);
+        if (cosa !== null && tramo.contains(cosa)) debajo.push(`${cosa.localName} a ${cuanto} px`);
+      }
+      await esperar(40);
+    }
+    return debajo;
+  });
+  expect(asoman).toEqual([]);
+});
+
 test('en la página de una lámina, con el dedo, una línea dice qué une sin quitarle el sitio a una pieza', async ({
   browser,
 }) => {

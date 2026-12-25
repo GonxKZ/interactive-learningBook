@@ -870,10 +870,14 @@
       break-after: avoid;
     }
 
-    /* Con un tamaño puesto a mano, lo que se desborda por debajo del papel no pide otra página. */
+    /*
+     * Con un tamaño puesto a mano, lo que se desborda por debajo del papel no pide otra página. Al cerrarla, el texto se ve
+     * hasta que baja el papel, y sin el recorte se leería encima de lo que viene detrás. La sombra del papel sí asoma.
+     */
     .paginas .ed-solapa[data-larga]:not([open]) .ed-tramo:first-child {
       contain: size;
       block-size: var(--tapa);
+      clip-path: inset(-1rem -100vw -6px);
     }
 
     .paginas .ed-solapa[data-larga] .ed-tramo:first-child > .ed-hoja {
@@ -883,7 +887,7 @@
 
     /* El sitio de los primeros renglones ya está pedido. Un punto o una fila de seis pedirían más, y se llevarían el rótulo. */
     .paginas .ed-solapa[data-larga] .ed-tramo:first-child,
-    .paginas .ed-solapa[data-larga] .ed-tramo:first-child :is(li, tr, .codigo-marco, .salida-marco) {
+    .paginas .ed-solapa[data-larga] .ed-tramo:first-child :is(li, tr, pre, .codigo-marco, .salida-marco) {
       break-inside: auto;
     }
 

@@ -1,0 +1,296 @@
+/*
+ * Barras y una raya. A lo ancho se cuenta en casillas y a lo alto, en lo que vale cada número: `--v` es lo que sube uno. A la
+ * derecha queda un margen para el número del pivote y los nombres de los apuntes.
+ */
+@import '../formas/formas.css';
+
+@layer componentes {
+  .partir {
+    --margen: 2.5rem;
+    --letra: 0.6875rem;
+    --nombres: 0px;
+    --marca: 0.75rem;
+    /* Los apuntes, el adivino, las cuentas y el hueco para los dedos. */
+    --debajo: 6.5rem;
+    --u: calc((100cqi - var(--margen)) / var(--cuantos));
+    --sube: clamp(7rem, var(--alto-de-dibujo, 24rem) - var(--debajo) - var(--nombres), 14rem);
+    --v: calc(var(--sube) / var(--mayor));
+
+    display: grid;
+    gap: 3px;
+    grid-template-columns: minmax(0, 1fr);
+    font-size: 0.75rem;
+    line-height: 1.2;
+  }
+
+  .partir[data-con-numeros] {
+    --nombres: 0.875rem;
+  }
+
+  .partir,
+  .partir * {
+    box-sizing: border-box;
+  }
+
+  .partir :where(b, i, small, p) {
+    margin: 0;
+    font-size: inherit;
+    font-style: normal;
+    font-weight: inherit;
+  }
+
+  .partir__hoja {
+    position: relative;
+    padding-inline-end: var(--margen);
+  }
+
+  /* — Las barras ———————————————————————————————————————————————————————————————— */
+
+  .partir__lista {
+    position: relative;
+  }
+
+  .partir__barras {
+    position: relative;
+    block-size: calc(var(--sube) + var(--nombres));
+  }
+
+  .partir__barras > span {
+    position: absolute;
+    display: grid;
+    inset-block-end: 0;
+    inset-inline-start: calc(var(--c) * var(--u));
+    grid-template-rows: calc(var(--alto) * var(--v)) var(--nombres);
+    justify-items: center;
+    inline-size: var(--u);
+    transition: inset-inline-start 0.25s;
+  }
+
+  .partir__barras > span > i {
+    inline-size: calc(100% - 2px);
+    border: 1px solid var(--tinta-secundaria);
+    border-block-end-width: 2px;
+    background: var(--papel-elevado);
+    print-color-adjust: exact;
+  }
+
+  .partir__barras > span > b {
+    display: none;
+    font-family: var(--letra-codigo);
+    font-size: var(--letra);
+  }
+
+  .partir[data-con-numeros] .partir__barras > span > b {
+    display: block;
+  }
+
+  /* Lo que ya se ha mirado: en tinta los menores, y los mayores a rayas. */
+  .partir__barras > [data-como='menor'] > i {
+    border-color: var(--tinta);
+    background: var(--tinta);
+  }
+
+  .partir__barras > [data-como='mayor'] > i {
+    border-color: var(--tinta);
+    background: repeating-linear-gradient(-45deg, var(--linea-firme) 0 1px, transparent 1px 4px);
+  }
+
+  .partir__barras > [data-como='pivote'] > i {
+    border-color: var(--acento);
+    background: var(--acento);
+  }
+
+  .partir__barras > [data-cambiada] > b {
+    color: var(--acento);
+    font-weight: var(--peso-fuerte);
+  }
+
+  /* — La raya del pivote ————————————————————————————————————————————————————————————— */
+
+  .partir__raya {
+    position: absolute;
+    inset-block-start: calc(var(--sube) - var(--alto) * var(--v));
+    inset-inline: 0;
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    block-size: 0;
+    border-block-start: 2px dashed var(--acento);
+    pointer-events: none;
+  }
+
+  .partir__raya > span {
+    display: grid;
+    place-content: center;
+    min-inline-size: 26px;
+    block-size: 24px;
+    padding-inline: 3px;
+    background: var(--papel-elevado);
+    font-family: var(--letra-codigo);
+    font-weight: var(--peso-fuerte);
+    pointer-events: auto;
+    print-color-adjust: exact;
+  }
+
+  /* — Los dedos y el arco de los que se cambian ———————————————————————————————————————————— */
+
+  .partir__lista > svg {
+    display: block;
+    inline-size: 100%;
+    block-size: 0.875rem;
+    overflow: visible;
+    fill: none;
+    stroke: var(--acento);
+    stroke-width: 2;
+  }
+
+  .partir__lista path {
+    vector-effect: non-scaling-stroke;
+  }
+
+  .partir__dedo {
+    position: absolute;
+    inset-block-end: 2px;
+    inset-inline-start: calc((var(--c) + 0.5) * var(--u));
+    inline-size: 9px;
+    block-size: 8px;
+    background: var(--tinta-secundaria);
+    clip-path: polygon(50% 0, 100% 100%, 0 100%);
+    print-color-adjust: exact;
+    translate: -50%;
+  }
+
+  .partir__dedo[data-mira] {
+    background: var(--acento);
+  }
+
+  /* — Los apuntes de cada casilla ——————————————————————————————————————————————————————— */
+
+  /* Siempre dos renglones, para que las dos historias queden a la misma altura. */
+  .partir__apuntes {
+    min-block-size: 1.75rem;
+  }
+
+  .partir__apuntes > p {
+    display: grid;
+    grid-template-columns: repeat(calc(var(--cuantos) - 1), var(--u)) minmax(0, 1fr);
+    align-items: center;
+    block-size: 0.875rem;
+    border-block-start: 1px solid var(--linea);
+  }
+
+  .partir__apuntes small {
+    padding-inline-start: calc(var(--u) + 2px);
+    color: var(--tinta-secundaria);
+    font-size: var(--letra);
+    white-space: nowrap;
+  }
+
+  .partir__apuntes span {
+    display: block;
+    justify-self: center;
+    inline-size: 0.5rem;
+    block-size: 0.5rem;
+  }
+
+  .partir__apuntes [data-que='cambia'][data-hay] {
+    border-radius: 50%;
+    background: var(--tinta);
+    print-color-adjust: exact;
+  }
+
+  .partir__apuntes [data-que='falla'][data-hay] {
+    background:
+      linear-gradient(45deg, transparent 42%, var(--acento) 42% 58%, transparent 58%),
+      linear-gradient(-45deg, transparent 42%, var(--acento) 42% 58%, transparent 58%);
+    print-color-adjust: exact;
+  }
+
+  .partir__apuntes [data-visto]:not([data-hay]) {
+    block-size: 1px;
+    background: var(--linea-firme);
+    print-color-adjust: exact;
+  }
+
+  /* — Las cuentas ——————————————————————————————————————————————————————————————— */
+
+  .partir__adivino {
+    display: flex;
+    gap: 0.375rem;
+    align-items: center;
+    min-block-size: 24px;
+    white-space: nowrap;
+  }
+
+  .partir__adivino:not([data-pieza]) {
+    color: var(--tinta-secundaria);
+  }
+
+  .partir__adivino b,
+  .partir__cuentas b {
+    font-weight: var(--peso-fuerte);
+  }
+
+  /* El contador de dos bits, con una luz por cada subida. */
+  .partir__adivino > i {
+    display: flex;
+    gap: 2px;
+  }
+
+  .partir__adivino > i > i {
+    inline-size: 0.5rem;
+    block-size: 0.5rem;
+    border: 1px solid var(--tinta);
+    border-radius: 50%;
+    print-color-adjust: exact;
+  }
+
+  .partir__adivino [data-lleno] {
+    background: var(--tinta);
+  }
+
+  .partir__cuentas {
+    display: flex;
+    justify-content: space-between;
+    padding-inline-end: 0.25rem;
+  }
+
+  .partir__cuentas > span {
+    display: block;
+    align-content: center;
+    min-inline-size: 24px;
+    min-block-size: 24px;
+    white-space: nowrap;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .partir__barras > span {
+      transition: none;
+    }
+  }
+
+  /* Con la letra al doble en un teléfono, el dibujo crece menos que la letra y se desliza hacia los lados. */
+  @container vista (max-width: 12rem) {
+    .partir {
+      --margen: 60px;
+      --letra: 15px;
+      --nombres: 20px;
+      --u: max(20px, (100cqi - var(--margen)) / var(--cuantos));
+
+      inline-size: calc(var(--margen) + var(--cuantos) * var(--u));
+    }
+
+    .partir__apuntes {
+      min-block-size: 40px;
+    }
+
+    .partir__apuntes > p {
+      block-size: 20px;
+    }
+
+    .partir__adivino,
+    .partir__cuentas {
+      font-size: 16px;
+    }
+  }
+}

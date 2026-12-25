@@ -225,7 +225,7 @@ Un programa que imita al procesador y a su adivino ha contado esto al partir una
 
 Por cada mil números hace 2500 instrucciones más y se ahorra 500 fallos, y cada fallo tira a la basura lo que se había adelantado. Con la lista en orden no hay fallos que ahorrar, porque la respuesta es siempre la misma, y solo quedan las instrucciones de más. En una prueba parecida, Sergey Slotin pasa de unos 14 ciclos por número a unos 7, y calcula que el `if` solo gana si se acierta más de tres de cada cuatro veces <F id="slotin-2022-alg13-branchless_programming" en="«Predication» y «When Predication Is Beneficial»" />.
 
-<Instrumento id="ins-particion-sin-saltos" />
+<Instrumento id="ins-particion-sin-saltos" escena="con-y-sin-salto" />
 
 Falta ponerlo dentro de un quicksort entero. En esta tabla, las columnas «con salto» y «sin salto» son el mismo programa con una partición o con la otra. Los números son nanosegundos por elemento, y cada fila es un tamaño de lista:
 
@@ -314,7 +314,13 @@ En lugar de repartir por el número entero se puede repartir por una de sus cifr
 
 <Salida ejemplo="ordenar/radix" paso="cifras" />
 
+Aquí están los tres repartos paso a paso, y los mismos al revés.
+
+<Instrumento id="ins-radix-por-pasadas" escena="por-donde-se-empieza" />
+
 Se empieza por las unidades, que parece justo lo contrario de lo que habría que hacer. Al repartir por las decenas, los que tienen la misma quedan como estaban, y estaban por unidades, así que después de cada reparto la lista está en orden si solo se miran las cifras que ya han pasado. Funciona porque cada reparto es estable, y con uno que no lo fuera se perdería lo hecho <F id="mehlhorn-sanders-2007-toolbox" en="p. 117" />.
+
+<Instrumento id="ins-radix-por-pasadas" escena="los-empates" />
 
 Es un <Define id="radix-sort">radix sort</Define>. El que empieza por la cifra que menos pesa se llama LSD, *least significant digit*. Es más viejo que los ordenadores. Procesar el censo de Estados Unidos de 1880 había ocupado a 1500 personas durante siete años, y Herman Hollerith hizo para el de 1890 unas máquinas que contaban y clasificaban <F id="mehlhorn-sanders-2007-toolbox" en="p. 99" />. Cada vuelta de aquellas clasificadoras era uno de estos repartos <F id="mehlhorn-sanders-2007-toolbox" en="p. 117" />.
 
@@ -327,8 +333,6 @@ En cada reparto, el array que se lee tiene dos rayas, la de contar y la de repar
 Leer dos veces la lista y escribirla una son tres líneas por cada dieciséis números, y en los cuatro repartos, 0,75 por número. En la tabla de las líneas salen 0,95. No basta con que quepan, porque <T id="asociatividad-de-cache">cada línea tiene sus sitios contados</T>, ocho en esa caché. Si a los mismos ocho les tocan más de ocho montones, alguna se tira a medio llenar y hay que volver a traerla. En la de la última columna eso no puede pasar, y salen los 0,75.
 
 Con todo, radix trae más líneas que `std::sort`, que se queda en 0,64. La diferencia está en lo demás. Sin contar los contadores, toca la memoria doce veces por número, tres en cada reparto, y `std::sort`, sesenta. Y no hay ningún salto que dependa de los datos, así que no se falla ninguno. De ahí sale que ordene dieciséis millones en la cuarta parte de tiempo.
-
-<Instrumento id="ins-radix-por-pasadas" />
 
 En la primera fila de la tabla de tiempos, con dieciséis números, pasa lo contrario, y radix tarda varias veces más que cualquiera. Cada reparto pone a cero 256 contadores y luego los suma, aunque solo haya que repartir dieciséis números. Las claves largas también le hacen daño. Con 64 bits son ocho repartos, y si son cadenas de texto de distinto largo no hay una última letra por la que empezar.
 
@@ -480,7 +484,7 @@ Cuando lo caro es mover, conviene seguir por ahí. Con 32 trozos hay un solo pis
 
 Busca una lista y un pivote con los que la partición de Lomuto haga más o menos el doble de intercambios que la de Hoare. Después busca otra con la que la diferencia sea de diez veces.
 
-<Instrumento id="ins-particion-sin-saltos" />
+<Instrumento id="ins-particion-sin-saltos" escena="lomuto-y-hoare" />
 
 <Pista>
 

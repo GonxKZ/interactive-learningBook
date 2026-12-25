@@ -1,0 +1,12 @@
+---
+/** Las escenas del radix, cada una como sale en el capítulo. */
+import { mesaDelRadix } from '#dominio/instrumentos/ins-radix-por-pasadas/instrumento.ts';
+import Mesa from '../../laboratorio/Mesa.astro';
+---
+
+<section aria-labelledby="muestra-radix">
+  <h2 id="muestra-radix">Repartir por una cifra cada vez</h2>
+  {mesaDelRadix.escenarios.map(({ id }) => (
+    <Mesa mesa={mesaDelRadix.ficha.id} escena={id} />
+  ))}
+</section>

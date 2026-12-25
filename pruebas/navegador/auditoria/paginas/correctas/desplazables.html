@@ -119,6 +119,28 @@
       .marco p {
         max-width: 24ch;
       }
+      .ultimo {
+        height: 4rem;
+        margin-block: 1rem 12rem;
+        overflow-y: auto;
+      }
+      .asoma {
+        height: calc(4rem + 9px);
+        margin-block-end: 12rem;
+        overflow-y: auto;
+      }
+      .asoma p {
+        height: 4rem;
+        margin: 0;
+      }
+      input {
+        min-height: 3rem;
+        padding: 0 8px;
+        border: 1px solid var(--borde);
+        font: inherit;
+        color: var(--texto);
+        background: var(--panel);
+      }
       button {
         display: block;
         width: 100%;
@@ -223,6 +245,17 @@
           </p>
           <p>Después se mira si queda alguno por sumar. Si queda, se vuelve a empezar por el primer paso.</p>
         </div>
+      </div>
+      <!-- El campo no se ve hasta que se desliza, y en su sitio no hay nada: eso no es estar escondido. -->
+      <div class="ultimo" tabindex="0" role="group" aria-label="El último dato">
+        <p>El último dato lo escribes tú. Puede ser cualquier número de los que caben en un registro.</p>
+        <p>Si no cabe, se queda como estaba.</p>
+        <label>Tu dato <input type="text" value="80" /></label>
+      </div>
+      <!-- De este solo asoma el borde de arriba, que no llega a su letra. -->
+      <div class="asoma" tabindex="0" role="group" aria-label="Otro dato">
+        <p>Y otro más.</p>
+        <label>Otro dato <input type="text" value="81" /></label>
       </div>
     </main>
   </body>

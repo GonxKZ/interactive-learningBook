@@ -419,7 +419,7 @@ function elPuntero(estado: Estado): readonly Solido[] {
     return [
       caja(`direccion-${tramo}`, pieza, [x, SUELO, zDeFila(0)], [ancho, 0.3, 1.9], 'papel', {
         luz,
-        impresos: [letra(nadie ? 'nadie lo tiene' : '…c030', nadie ? 1.1 : CUERPO)],
+        impresos: [letra(nadie ? 'nadie la tiene' : '…c030', nadie ? 1.1 : CUERPO)],
       }),
       ...PUEDE[tramo].map((dice, i) => {
         // A lo que se ha construido en un sitio ajeno no se le pone un `delete`.

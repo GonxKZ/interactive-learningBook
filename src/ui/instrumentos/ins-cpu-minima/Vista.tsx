@@ -25,7 +25,7 @@ import { SIN_USO, usoDe, viajesDe } from './caminos.ts';
 import { Celda } from './Celda.tsx';
 import { Fichero, Memoria } from './Memoria.tsx';
 import { Panel } from './Panel.tsx';
-import { ALTO, ANCHO } from './placa.ts';
+import { altoDeLaPlaca, ANCHO } from './placa.ts';
 import { Registros } from './Registros.tsx';
 
 type Props = PropsDeVista<typeof mesaDeLaCpuMinima>;
@@ -178,9 +178,10 @@ function Vista({ estado, anterior, sucesos, paso, medio, pieza, relacion, actuar
     if (actuar !== null) poner({ ...puestos, direccion: puestos.direccion === celda ? null : celda });
   };
 
+  const alto = altoDeLaPlaca(aMano);
   const medidas: Medidas = {
     '--ancho': ANCHO,
-    '--alto': ALTO,
+    '--alto': alto,
     '--letra': LETRA,
     '--t': ciclos.length === 0 ? 1 : `clamp(0, calc(var(--paso, ${paso}) - ${Math.max(0, paso - 1)}), 1)`,
     ...(abierta !== null && { '--cabe': `${abierta.alto}px` }),
@@ -197,7 +198,7 @@ function Vista({ estado, anterior, sucesos, paso, medio, pieza, relacion, actuar
       <div className="puertas__campo banco__desliza">
         <div className="puertas__mesa">
           <div className="puertas__plano cpu__placa">
-            <svg className="puertas__dibujo" viewBox={`0 0 ${ANCHO} ${ALTO}`}>
+            <svg className="puertas__dibujo" viewBox={`0 0 ${ANCHO} ${alto}`}>
               <Fichero />
               <Cables antes={antes} ahora={ahora} relacion={relacion} />
               <Memoria

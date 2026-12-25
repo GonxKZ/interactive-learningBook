@@ -156,6 +156,10 @@
     font-size: calc(var(--letra) * 1.2px);
   }
 
+  .cpu .cpu__valor[data-grande] {
+    font-size: calc(var(--letra) * 1.6px);
+  }
+
   .cpu .cpu__entero {
     text-anchor: end;
   }

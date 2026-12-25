@@ -2,11 +2,12 @@
  * Los seis mandos de la máquina. Los mueve la unidad de control, que es este panel. Sin ella los mueve el lector: cada
  * toque pasa un mando a su posición siguiente, y el último hueco es el pulso del reloj.
  */
+import { Fragment } from 'react';
 import type { Fase, Mandos } from '#dominio/instrumentos/ins-cpu-minima/maquina.ts';
 import { MANDOS_SUELTOS } from '#dominio/instrumentos/ins-cpu-minima/maquina.ts';
 import type { AtributosDePieza } from '../../laboratorio/vista.ts';
 import type { Medidas } from '../ins-mesa-de-puertas/medidas.ts';
-import { MANDOS } from './placa.ts';
+import { mandosDe } from './placa.ts';
 
 interface Mando {
   readonly nombre: string;
@@ -87,15 +88,17 @@ function Hueco({ mando, mandos, mover }: { readonly mando: Mando } & Pick<Props,
   const { direccion } = actuales;
   const aDedo = nombre === 'dirección' && typeof direccion === 'number' ? `celda ${direccion}` : null;
   const medidas: Medidas = { '--largo': posiciones.map(({ rotulo }) => rotulo).join(' ').length };
+  // Los espacios no se ven: son para quien lo oiga, que si no oiría una sola palabra.
   const dibujo = (
     <>
-      <span className="cpu__mando-de">{nombre}</span>
+      <span className="cpu__mando-de">{nombre}</span>{' '}
       <span className="cpu__posiciones" style={aDedo === null ? medidas : undefined}>
         {aDedo === null ? (
           posiciones.map(({ rotulo }, lugar) => (
-            <span key={rotulo} data-puesta={lugar === puesta ? '' : undefined}>
-              {rotulo}
-            </span>
+            <Fragment key={rotulo}>
+              {lugar > 0 && ' '}
+              <span data-puesta={lugar === puesta ? '' : undefined}>{rotulo}</span>
+            </Fragment>
           ))
         ) : (
           <span data-puesta="">{aDedo}</span>
@@ -115,7 +118,11 @@ function Hueco({ mando, mandos, mover }: { readonly mando: Mando } & Pick<Props,
       type="button"
       className="cpu__mando"
       data-activo={activo}
-      aria-label={`${nombre}: ${aDedo ?? posiciones[puesta]?.rotulo ?? 'suelto'}`}
+      aria-label={
+        aDedo === null
+          ? `${[nombre, ...posiciones.map(({ rotulo }) => rotulo)].join(', ')}: está ${posiciones[puesta] === undefined ? 'suelto' : `en ${posiciones[puesta].rotulo}`}`
+          : `${nombre}, ${aDedo}`
+      }
       onClick={() => {
         mover({ ...actuales, ...((aDedo === null ? posiciones[puesta + 1]?.pone : undefined) ?? suelto) });
       }}
@@ -126,7 +133,8 @@ function Hueco({ mando, mandos, mover }: { readonly mando: Mando } & Pick<Props,
 }
 
 export function Panel({ mandos, fase, pieza, aMano, mover, alPulsar }: Props) {
-  const sitio: Medidas = { '--x': MANDOS.x, '--y': MANDOS.y, '--w': MANDOS.ancho, '--h': MANDOS.alto };
+  const { x, y, ancho, alto } = mandosDe(aMano);
+  const sitio: Medidas = { '--x': x, '--y': y, '--w': ancho, '--h': alto };
   const huecos = PANEL.map((mando) => (
     <Hueco key={mando.nombre} mando={mando} mandos={mandos} mover={mover} />
   ));

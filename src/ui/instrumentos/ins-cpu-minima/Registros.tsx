@@ -3,7 +3,7 @@ import { codigoDe, direccionDe, ordenDe } from '#dominio/instrumentos/ins-cpu-mi
 import type { Mandos, Maquina } from '#dominio/instrumentos/ins-cpu-minima/maquina.ts';
 import type { AtributosDePieza } from '../../laboratorio/vista.ts';
 import type { Medidas } from '../ins-mesa-de-puertas/medidas.ts';
-import { PARTE, REGISTROS, SILUETA_DE_LA_ALU } from './placa.ts';
+import { PARTE, PARTES, REGISTROS, SILUETA_DE_LA_ALU } from './placa.ts';
 import type { Hueco } from './placa.ts';
 
 interface Props {
@@ -47,7 +47,13 @@ function Registro({
       <text className="cpu__nombre" x={hueco.ancho / 2} y={11} {...largo(nombre)}>
         {nombre}
       </text>
-      <text className="cpu__valor" x={hueco.ancho / 2} y={hueco.alto - 11} data-valor>
+      <text
+        className="cpu__valor"
+        data-grande={hueco.alto > 45 ? '' : undefined}
+        x={hueco.ancho / 2}
+        y={(hueco.alto + 19) / 2}
+        data-valor
+      >
         {valor}
       </text>
     </g>
@@ -58,6 +64,7 @@ export function Registros({ maquina, mandos, pieza, alAbrir, abierta }: Props) {
   const { contador, instruccion, dato, acumulador } = maquina;
   const { instruccion: suya, alu } = REGISTROS;
   const partida = PARTE - suya.x;
+  const enMedio = PARTES.y + PARTES.alto / 2;
   const orden = ordenDe(instruccion);
   const operacion = mandos?.alu ?? null;
   return (
@@ -84,14 +91,14 @@ export function Registros({ maquina, mandos, pieza, alAbrir, abierta }: Props) {
           {instruccion}
         </text>
         <g className="cpu__parte" {...pieza('instruccion/codigo')}>
-          <rect x={3} y={18} width={partida - 4} height={16} rx={2} />
-          <text x={6} y={26}>
+          <rect x={3} y={PARTES.y} width={partida - 4} height={PARTES.alto} rx={2} />
+          <text x={6} y={enMedio}>
             <tspan data-valor>{codigoDe(instruccion)}</tspan> <tspan>{orden ?? 'nada'}</tspan>
           </text>
         </g>
         <g className="cpu__parte" {...pieza('instruccion/direccion')}>
-          <rect x={partida + 1} y={18} width={suya.ancho - partida - 4} height={16} rx={2} />
-          <text x={(partida + suya.ancho) / 2} y={26} data-lado="centro" data-valor>
+          <rect x={partida + 1} y={PARTES.y} width={suya.ancho - partida - 4} height={PARTES.alto} rx={2} />
+          <text x={(partida + suya.ancho) / 2} y={enMedio} data-lado="centro" data-valor>
             {direccionDe(instruccion)}
           </text>
         </g>

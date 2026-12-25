@@ -123,6 +123,9 @@ export function arbolDe(programa: IdPrograma): Rama {
   return { camino: '0', texto: '=', orden, hijos };
 }
 
+/** El nodo y todo lo que cuelga de él, cada uno delante de los suyos. */
+export const nodosDe = (rama: Rama): readonly Rama[] => [rama, ...rama.hijos.flatMap(nodosDe)];
+
 export type Paso =
   /** Se salta a un trozo de la lista y se hace lo que dice. */
   | { readonly tipo: 'trozo'; readonly orden: number }

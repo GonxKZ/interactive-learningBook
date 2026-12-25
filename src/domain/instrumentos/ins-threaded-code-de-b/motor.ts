@@ -2,7 +2,7 @@
 import type { IdPieza } from '#dominio/compartido/identificadores.ts';
 import { haCambiado } from '#dominio/laboratorios/nucleo/motor.ts';
 import type { Motor, PiezaViva, Transicion } from '#dominio/laboratorios/nucleo/motor.ts';
-import { PROGRAMAS, SALTOS, calcular, listaDe, pasosDe } from './programas.ts';
+import { PROGRAMAS, SALTOS, arbolDe, calcular, listaDe, nodosDe, pasosDe } from './programas.ts';
 import type { IdPrograma, Manera, Marco, Orden, Paso } from './programas.ts';
 
 export interface Configuracion {
@@ -106,6 +106,18 @@ const QUE_HACE: Readonly<Record<Orden['trozo'], string>> = {
   guarda: 'Guarda el de arriba en la dirección que hay debajo, y quita los dos.',
 };
 
+/** Los trozos de código, en el orden en que se dibujan, con el nombre que llevan como piezas. */
+export const TROZOS: Readonly<Record<Orden['trozo'], string>> = {
+  dirección: 'direccion',
+  valor: 'valor',
+  número: 'numero',
+  más: 'mas',
+  menos: 'menos',
+  por: 'por',
+  guarda: 'guarda',
+};
+export const idDelTrozo = ({ trozo }: Orden): IdPieza => `trozos/${TROZOS[trozo]}`;
+
 const comoTexto = ({ trozo, dato }: Orden): string => (dato === null ? trozo : `${trozo} ${dato}`);
 
 const SUELTA = { padre: null, partes: [], relaciones: [] };
@@ -127,11 +139,70 @@ const LO_QUE_HAY: Readonly<Record<Manera, { readonly nombre: string; readonly ex
   },
 };
 
+function examinarNodo({ programa, hechos }: Estado, camino: string): PiezaViva | null {
+  const nodo = nodosDe(arbolDe(programa)).find((uno) => uno.camino === camino);
+  const orden = nodo === undefined ? undefined : listaDe(programa)[nodo.orden];
+  if (nodo === undefined || orden === undefined) return null;
+  const dados = pasosDe(programa, 'arbol').slice(0, hechos);
+  const pasa = (tipo: 'entra' | 'sale'): boolean =>
+    dados.some((paso) => paso.tipo === tipo && paso.rama.camino === camino);
+  const comoEsta = pasa('sale')
+    ? `el ${nodo.orden + 1}.º en acabar`
+    : pasa('entra')
+      ? 'a medias'
+      : 'sin entrar';
+  return {
+    ...SUELTA,
+    id: `programa/${camino}`,
+    padre: 'programa',
+    nombre: 'Un nodo del árbol',
+    valor: `\`${nodo.texto}\`, ${comoEsta}`,
+    explicacion: `${QUE_HACE[orden.trozo]} En la lista es la orden ${nodo.orden + 1}.`,
+    relaciones: nodo.hijos.map((hijo) => ({
+      tipo: 'necesita',
+      hacia: `programa/${hijo.camino}`,
+      explicacion: 'Hay que entrar en él y acabarlo antes.',
+    })),
+  };
+}
+
+/** Los trozos ya hechos, y cada uno de ellos. Solo están si se ejecuta con una lista. */
+function examinarTrozos({ programa, hechos }: Estado, id: string): PiezaViva | null {
+  if (id === 'trozos')
+    return {
+      ...SUELTA,
+      id,
+      nombre: 'Los trozos de código',
+      valor: `${Object.keys(TROZOS).length}, ya hechos`,
+      explicacion:
+        'Se escriben una vez y valen para todos los programas. Cada uno acaba con un salto a la dirección que haya detrás en la lista.',
+      partes: Object.values(TROZOS).map((cual) => `trozos/${cual}`),
+    };
+  const orden = listaDe(programa).find((una) => idDelTrozo(una) === id);
+  const [trozo] = Object.entries(TROZOS).find(([, cual]) => id === `trozos/${cual}`) ?? [];
+  if (trozo === undefined) return null;
+  const veces = listaDe(programa).filter((una, lugar) => lugar < hechos && idDelTrozo(una) === id).length;
+  return {
+    ...SUELTA,
+    id,
+    padre: 'trozos',
+    nombre: 'Un trozo de código',
+    valor: veces === 0 ? 'sin usar' : `usado ${veces} ${veces === 1 ? 'vez' : 'veces'}`,
+    explicacion:
+      orden === undefined
+        ? 'A este programa no le hace falta.'
+        : `${QUE_HACE[orden.trozo]} Y salta al siguiente.`,
+  };
+}
+
 function examinar(estado: Estado, id: string): PiezaViva | null {
   const { programa, manera, hechos, saltos, marco, pila, registro } = estado;
   const pasos = pasosDe(programa, manera);
+  if (manera === 'lista' && id.startsWith('trozos')) return examinarTrozos(estado, id);
+  if (manera === 'arbol' && id.startsWith('programa/'))
+    return examinarNodo(estado, id.slice('programa/'.length));
   const cual = /^programa\/(0|[1-9]\d*)$/u.exec(id)?.[1];
-  if (cual !== undefined && manera !== 'arbol') {
+  if (cual !== undefined) {
     const lugar = Number(cual);
     const orden = manera === 'lista' ? listaDe(programa)[lugar] : undefined;
     const instruccion = manera === 'lista' ? undefined : PROGRAMAS[programa].instrucciones[lugar];
@@ -144,6 +215,10 @@ function examinar(estado: Estado, id: string): PiezaViva | null {
       nombre: orden === undefined ? 'Una instrucción' : 'Una orden de la lista',
       valor: `\`${texto}\`, ${lugar < hechos ? 'hecha' : lugar === hechos ? 'la que toca' : 'sin hacer'}`,
       explicacion: orden === undefined ? 'La ejecuta el procesador directamente.' : QUE_HACE[orden.trozo],
+      relaciones:
+        orden === undefined
+          ? []
+          : [{ tipo: 'apunta', hacia: idDelTrozo(orden), explicacion: 'Es la dirección de ese trozo.' }],
     };
   }
   switch (id) {
@@ -153,7 +228,10 @@ function examinar(estado: Estado, id: string): PiezaViva | null {
         id,
         ...LO_QUE_HAY[manera],
         valor: `\`${PROGRAMAS[programa].texto}\`, ${hechos} de ${pasos.length} pasos`,
-        partes: manera === 'arbol' ? [] : pasos.map((_, lugar) => `programa/${lugar}`),
+        partes:
+          manera === 'arbol'
+            ? nodosDe(arbolDe(programa)).map(({ camino }) => `programa/${camino}` as const)
+            : pasos.map((_, lugar) => `programa/${lugar}` as const),
         relaciones: [
           {
             tipo: 'controla',
@@ -214,6 +292,7 @@ function examinar(estado: Estado, id: string): PiezaViva | null {
 
 const raices = ({ manera }: Estado): readonly IdPieza[] => [
   'programa',
+  ...(manera === 'lista' ? ['trozos'] : []),
   manera === 'instrucciones' ? 'registro' : 'pila',
   'marco',
   'saltos',

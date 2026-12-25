@@ -62,6 +62,74 @@ describe('la lista', () => {
   });
 });
 
+describe('los trozos', () => {
+  const ver = (manera: Configuracion['manera'], id: string) =>
+    motor.examinar(historia({ programa: 'una-cuenta', manera, x: 7, y: 4 }).estado, id);
+
+  it('son los mismos siete para cualquier programa, y uno sirve varias veces', () => {
+    expect(ver('lista', 'trozos')?.partes).toHaveLength(7);
+    expect(ver('lista', 'trozos/valor')?.valor).toBe('usado 2 veces');
+    expect(ver('lista', 'trozos/menos')?.valor).toBe('usado 1 vez');
+    expect(
+      motor.examinar(motor.iniciar({ programa: 'una-suma', manera: 'lista', x: 7, y: 4 }), 'trozos/por')
+        ?.valor,
+    ).toBe('sin usar');
+  });
+
+  it('cada orden de la lista es la dirección de uno', () => {
+    expect(ver('lista', 'programa/3')?.relaciones).toMatchObject([
+      { tipo: 'apunta', hacia: 'trozos/numero' },
+    ]);
+  });
+
+  it('con el árbol y con instrucciones no hay', () => {
+    expect([ver('arbol', 'trozos'), ver('instrucciones', 'trozos/valor')]).toEqual([null, null]);
+  });
+});
+
+describe('el árbol', () => {
+  /** Cada nodo que dan las piezas, con cómo está tras unos pasos. */
+  const nodos = (pasos: number): readonly string[] => {
+    let estado = motor.iniciar({ programa: 'una-suma', manera: 'arbol', x: 7, y: 4 });
+    for (let paso = 0; paso < pasos; paso++) estado = motor.reducir(estado, { tipo: 'sigue' }).estado;
+    return (motor.examinar(estado, 'programa')?.partes ?? []).map((id) => {
+      const pieza = motor.examinar(estado, id);
+      return `${id.slice('programa/'.length)} ${pieza?.valor ?? 'no está'}`;
+    });
+  };
+
+  it('dice de cada nodo si se ha entrado y en qué puesto se ha acabado', () => {
+    expect(nodos(0)).toEqual([
+      '0 `=`, sin entrar',
+      '0-0 `a`, sin entrar',
+      '0-1 `+`, sin entrar',
+      '0-1-0 `x`, sin entrar',
+      '0-1-1 `100`, sin entrar',
+    ]);
+    expect(nodos(5)).toEqual([
+      '0 `=`, a medias',
+      '0-0 `a`, el 1.º en acabar',
+      '0-1 `+`, a medias',
+      '0-1-0 `x`, a medias',
+      '0-1-1 `100`, sin entrar',
+    ]);
+    expect(nodos(15).map((nodo) => nodo.split(', ')[1])).toEqual([
+      'el 5.º en acabar',
+      'el 1.º en acabar',
+      'el 4.º en acabar',
+      'el 2.º en acabar',
+      'el 3.º en acabar',
+    ]);
+  });
+
+  it('cada nodo necesita los que cuelgan de él', () => {
+    const estado = motor.iniciar({ programa: 'una-suma', manera: 'arbol', x: 7, y: 4 });
+    expect(
+      motor.examinar(estado, 'programa/0-1')?.relaciones.map(({ tipo, hacia }) => `${tipo} ${hacia}`),
+    ).toEqual(['necesita programa/0-1-0', 'necesita programa/0-1-1']);
+  });
+});
+
 it('se cuenta lo que hace cada paso', () => {
   expect(historia({ programa: 'una-suma', manera: 'instrucciones', x: 7, y: 4 }).textos).toEqual([
     'Ejecuta `mov x, r0` y sigue por la de detrás.',

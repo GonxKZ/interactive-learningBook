@@ -60,6 +60,8 @@
       0 2px 3px -1px oklch(from var(--sombra) l c h / 0.35);
     rotate: calc((mod(var(--lugar), 3) - 1) * 0.4deg);
     content: '';
+    /* Lo que se toca es el renglón entero, y no la esquina torcida del papel de al lado. */
+    pointer-events: none;
   }
 
   /* El agujero, y la aguja que sale de él y se mete detrás del papel siguiente. */

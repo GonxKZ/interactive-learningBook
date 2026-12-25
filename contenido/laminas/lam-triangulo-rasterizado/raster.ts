@@ -15,7 +15,8 @@ export const LADO = 16;
 const GIRO = 0.9;
 const LEJANIA = 3;
 const [CERCA, LEJOS, FOCO] = [1, 10, 2.4];
-const EN_EL_OBJETO: Readonly<Record<Vertice, readonly [x: number, y: number]>> = {
+/** Los tres vértices tal como están en el búfer. La z es cero en los tres. */
+export const EN_EL_OBJETO: Readonly<Record<Vertice, readonly [x: number, y: number]>> = {
   rojo: [0, 1],
   verde: [-1, -0.75],
   azul: [1, -0.75],

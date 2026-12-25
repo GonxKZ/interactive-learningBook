@@ -52,14 +52,9 @@ export const hazDe = (expresiones: readonly Expresion[], alto: Alto): string =>
 /** Cuántas hay de uno, de dos, de tres y de cuatro números. */
 export const POR_LARGO = [3, 27, 486, 10_935] as const;
 
-/** En la regla de las probadas. De un largo al siguiente hay unas veinte veces más, y así caben los cuatro. */
-export const enLaRegla = (cuantas: number): number => Math.log1p(cuantas) / Math.log1p(CANDIDATAS.length);
-
-/** Dónde empieza y cuánto ocupa en la regla cada largo. */
-export const TRAMOS: readonly { readonly desde: number; readonly largo: number }[] = POR_LARGO.map(
-  (cuantas, lugar) => {
+/** Qué parte de las de cada largo se ha probado, de 0 a 1. Se prueban de las más cortas a las más largas. */
+export const llenasCon = (probadas: number): readonly number[] =>
+  POR_LARGO.map((cuantas, lugar) => {
     const antes = POR_LARGO.slice(0, lugar).reduce((suma, otras) => suma + otras, 0);
-    const desde = enLaRegla(antes);
-    return { desde, largo: enLaRegla(antes + cuantas) - desde };
-  },
-);
+    return Math.min(1, Math.max(0, probadas - antes) / cuantas);
+  });

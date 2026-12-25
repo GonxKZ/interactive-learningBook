@@ -8,13 +8,12 @@ import type { Expresion } from '#dominio/instrumentos/ins-sintetizar-una-expresi
 import {
   EQUIS,
   POR_LARGO,
-  TRAMOS,
   altoDe,
   alturaDe,
   anchuraDe,
   curvaDe,
-  enLaRegla,
   hazDe,
+  llenasCon,
   marcasDe,
 } from './curvas.ts';
 
@@ -41,7 +40,7 @@ describe('el dibujo', () => {
   });
 });
 
-describe('la regla', () => {
+describe('las casillas de cada largo', () => {
   const largo = (una: Expresion): number => ('hoja' in una ? 1 : largo(una.izquierda) + largo(una.derecha));
 
   it('cuenta cuántas hay de cada largo', () => {
@@ -50,10 +49,11 @@ describe('la regla', () => {
     ]);
   });
 
-  it('va de cero a uno, y los cuatro largos la llenan sin pisarse', () => {
-    expect([enLaRegla(0), enLaRegla(CANDIDATAS.length)]).toEqual([0, 1]);
-    for (const [lugar, { desde, largo }] of TRAMOS.entries())
-      expect(desde + largo).toBeCloseTo(TRAMOS[lugar + 1]?.desde ?? 1, 10);
+  it('se llenan una detrás de otra, y todas a la vez no hay', () => {
+    expect(llenasCon(0)).toEqual([0, 0, 0, 0]);
+    expect(llenasCon(3)).toEqual([1, 0, 0, 0]);
+    expect(llenasCon(3 + 27 + 243)).toEqual([1, 1, 0.5, 0]);
+    expect(llenasCon(CANDIDATAS.length)).toEqual([1, 1, 1, 1]);
   });
 });
 

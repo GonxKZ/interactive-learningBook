@@ -14,13 +14,13 @@ import type { Medidas } from '../formas/comun.ts';
 import {
   EQUIS,
   LADO,
-  TRAMOS,
+  POR_LARGO,
   altoDe,
   alturaDe,
   anchuraDe,
   curvaDe,
-  enLaRegla,
   hazDe,
+  llenasCon,
   marcasDe,
 } from './curvas.ts';
 import type { Alto } from './curvas.ts';
@@ -42,25 +42,50 @@ function Ejemplos({ estado: { ejemplos }, pieza }: Pick<Props, 'estado' | 'pieza
   );
 }
 
-function Probadas({ estado: { probadas }, pieza, relacion }: Pick<Props, 'estado' | 'pieza' | 'relacion'>) {
-  const medidas: Medidas = { '--van': enLaRegla(probadas) };
+/** Las que se han probado en el paso que se ve, que son las que salen en gris. */
+const primeraDeEstas = ({ estado: { probadas }, anterior }: Pick<Props, 'estado' | 'anterior'>): number =>
+  anterior === null || anterior.probadas > probadas ? probadas : anterior.probadas;
+
+/** Cuántas van, y cuántas hay de cada largo. Con un dato más hay unas veinte veces más, y cada casilla va por su cuenta. */
+function Probadas({
+  estado,
+  anterior,
+  pieza,
+  relacion,
+}: Pick<Props, 'estado' | 'anterior' | 'pieza' | 'relacion'>) {
+  const { probadas } = estado;
+  const ultimas = probadas - primeraDeEstas({ estado, anterior });
+  const llenas = llenasCon(probadas);
   return (
     <div className="sintesis__probadas">
       <i {...relacion('ejemplos', 'candidatas')} />
       <div {...pieza('candidatas')}>
         <p>
-          <b data-valor>{entero(probadas)}</b> probadas de {entero(CANDIDATAS.length)}
+          <span>
+            <b data-valor>{entero(probadas)}</b> probadas de {entero(CANDIDATAS.length)}
+          </span>
+          {ultimas > 0 && (
+            <span className="sintesis__ultimas">
+              {ultimas === 1 ? 'la última' : `las ${entero(ultimas)} últimas`}
+            </span>
+          )}
         </p>
-        <div className="sintesis__regla" style={medidas} aria-hidden="true">
-          {TRAMOS.map(({ desde, largo }, lugar) => {
-            const suya: Medidas = { '--desde': desde, '--largo': largo };
-            return (
-              <span key={lugar} style={suya}>
-                {lugar + 1}
-                {lugar === TRAMOS.length - 1 && <i> datos</i>}
-              </span>
-            );
+        <div className="sintesis__largos" aria-hidden="true">
+          <small>Con</small>
+          {POR_LARGO.map((_, lugar) => (
+            <small key={lugar}>
+              {lugar + 1} {lugar === 0 && 'dato'}
+              {lugar === POR_LARGO.length - 1 && 'datos'}
+            </small>
+          ))}
+          {llenas.map((llena, lugar) => {
+            const suya: Medidas = { '--llena': llena };
+            return <i key={lugar} style={suya} />;
           })}
+          <small>hay</small>
+          {POR_LARGO.map((cuantas) => (
+            <small key={cuantas}>{entero(cuantas)}</small>
+          ))}
         </div>
       </div>
       <i {...relacion('candidatas', 'encontrada')} />
@@ -110,7 +135,7 @@ function Plano({
 }) {
   const { objetivo, ejemplos, encontrada, revision, probadas } = estado;
   const alto = altoDe(objetivo);
-  const antes = anterior === null || anterior.probadas > probadas ? probadas : anterior.probadas;
+  const antes = primeraDeEstas({ estado, anterior });
   const distinto = encontrada === null ? null : (revision?.distinto ?? null);
   const medidas: Medidas = { '--cuantas': EQUIS.length };
   const falla: Medidas | null =
@@ -162,7 +187,9 @@ function Plano({
       <p className="sintesis__leyenda">la que se quiere</p>
       <p aria-hidden="true">
         {EQUIS.map((x) => (
-          <small key={x}>{entero(x)}</small>
+          <small key={x} data-elegido={elegir !== null && x === elegido ? '' : undefined}>
+            {entero(x)}
+          </small>
         ))}
       </p>
       <p aria-hidden="true">
@@ -183,7 +210,7 @@ function Vista({ estado, anterior, medio, paso, pieza, relacion, actuar }: Props
   return (
     <Dibujo paso={paso}>
       <Ejemplos estado={estado} pieza={pieza} />
-      <Probadas estado={estado} pieza={pieza} relacion={relacion} />
+      <Probadas estado={estado} anterior={anterior} pieza={pieza} relacion={relacion} />
       <Encontrada
         estado={estado}
         pieza={pieza}

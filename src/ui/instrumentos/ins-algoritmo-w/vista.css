@@ -1,0 +1,414 @@
+@import '../formas/formas.css';
+
+/*
+ * De arriba abajo, como se hace a mano: el programa, la igualdad que sale de un trozo, las letras que resuelve y los
+ * nombres, que se van sabiendo. Al final, el tipo de todo y lo que pasa al ejecutarlo.
+ */
+@layer componentes {
+  .algoritmo-w__programa,
+  .algoritmo-w__iguala,
+  .algoritmo-w__grupo,
+  .algoritmo-w__final {
+    font-size: var(--letra-de-dato);
+    line-height: 1.25rem;
+  }
+
+  .formas > :is([class^='algoritmo-w__']) :is(code, b) {
+    padding-block: 0;
+    padding-inline-end: 0;
+    border-radius: 0;
+    background: none;
+    font-family: var(--letra-codigo);
+    font-size: inherit;
+    font-weight: var(--peso-normal);
+  }
+
+  /* — El programa —————————————————————————————————————————————————————————————— */
+
+  .formas > .algoritmo-w__programa {
+    min-block-size: var(--dedo);
+    padding-inline-start: 1.25rem;
+    line-height: 1.375rem;
+    text-indent: -1.25rem;
+    overflow-wrap: anywhere;
+  }
+
+  .algoritmo-w__programa mark {
+    padding: 2px 0;
+    border-radius: 0;
+    background: var(--acento-suave);
+    color: inherit;
+    box-shadow: inset 0 -2px var(--acento);
+    box-decoration-break: clone;
+    /* Con un filo de aire, el resaltado no pisa el paréntesis de al lado. */
+    margin-inline: 1px;
+  }
+
+  /* — Los grupos ——————————————————————————————————————————————————————————————— */
+
+  .algoritmo-w__grupo {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--e1) 0.375rem;
+    align-content: start;
+    align-items: center;
+  }
+
+  .algoritmo-w__grupo > * {
+    box-sizing: border-box;
+    min-block-size: var(--dedo);
+  }
+
+  .algoritmo-w__grupo > span:first-child {
+    display: inline-flex;
+    align-items: center;
+    color: var(--tinta-secundaria);
+  }
+
+  /* — La igualdad, y a dónde va a parar ————————————————————————————————————————— */
+
+  /* En media página, lo de dentro va seguido, como si no hubiera caja: así lo que se encoge son las letras. */
+  .formas:has(> .algoritmo-w__programa) {
+    gap: var(--e2);
+  }
+
+  .algoritmo-w__cuerpo {
+    display: contents;
+  }
+
+  .algoritmo-w__cuerpo > * {
+    flex: none;
+  }
+
+  .algoritmo-w__iguala {
+    position: relative;
+    padding-inline-start: 1rem;
+  }
+
+  .algoritmo-w__iguala .algoritmo-w__grupo > .formas-caja {
+    min-inline-size: var(--dedo);
+    font-family: var(--letra-interfaz);
+    text-align: center;
+  }
+
+  .algoritmo-w__ahora {
+    min-block-size: 6.375rem;
+    padding-block-start: var(--e1);
+    color: var(--tinta-secundaria);
+  }
+
+  .algoritmo-w__ahora :is(code, .formas-caja) {
+    color: var(--tinta);
+  }
+
+  .algoritmo-w__casados {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--e1) 0.375rem;
+    align-items: center;
+    min-block-size: 3.625rem;
+  }
+
+  .algoritmo-w__casados > .formas-caja {
+    display: grid;
+    justify-items: center;
+    min-inline-size: 2rem;
+    padding: 0 0.375rem;
+  }
+
+  .algoritmo-w__casados code {
+    line-height: 1.25rem;
+  }
+
+  .algoritmo-w__casados > .formas-caja > i {
+    font-family: var(--letra-codigo);
+    font-style: normal;
+    line-height: 0.75rem;
+    /* Un igual de pie, entre el de arriba y el de abajo. */
+    rotate: 90deg;
+  }
+
+  .algoritmo-w__casados > [data-como='resuelve'] {
+    border-color: var(--acento);
+    background: var(--acento-suave);
+  }
+
+  .algoritmo-w__casados > [data-como='choca'] {
+    border: var(--trazo-firme) solid var(--tinta);
+    background: repeating-linear-gradient(-45deg, var(--acento-suave) 0 4px, var(--papel-elevado) 4px 8px);
+  }
+
+  .algoritmo-w__casados > [data-como='choca'] > * {
+    padding-inline: 0.25rem;
+    background: var(--papel-elevado);
+  }
+
+  .algoritmo-w__casados > [data-como='choca'] > i {
+    font-weight: 700;
+    rotate: none;
+  }
+
+  .algoritmo-w__casados > [data-como='sin-mirar'] {
+    border-style: dashed;
+    color: var(--tinta-secundaria);
+  }
+
+  /* El programa da igualdades y las igualdades, letras. Las dos flechas bajan por el margen. */
+  .algoritmo-w__iguala > i {
+    position: absolute;
+    inset-inline-start: 3px;
+    border-inline-start: 1.5px solid var(--linea-firme);
+  }
+
+  .algoritmo-w__iguala > i:first-child {
+    inset-block: calc(-1 * var(--e3) + 2px) calc(100% - 0.75rem);
+    inline-size: 0.4375rem;
+    border-block-end: 1.5px solid var(--linea-firme);
+  }
+
+  .algoritmo-w__iguala > i:last-child {
+    inset-block: 1.25rem calc(-1 * var(--e2) + 1px);
+  }
+
+  .algoritmo-w__iguala > i::after {
+    position: absolute;
+    inline-size: 8px;
+    block-size: 6px;
+    background: var(--linea-firme);
+    clip-path: polygon(0 0, 50% 100%, 100% 0);
+    content: '';
+  }
+
+  .algoritmo-w__iguala > i:first-child::after {
+    inset-block-end: calc(-3px - 0.75px);
+    inset-inline-end: -3px;
+    rotate: -90deg;
+  }
+
+  .algoritmo-w__iguala > i:last-child::after {
+    inset-block-end: 0;
+    inset-inline-start: calc(-4px - 0.75px);
+  }
+
+  .algoritmo-w__iguala > i[data-encendida] {
+    border-color: var(--acento);
+  }
+
+  .algoritmo-w__iguala > i[data-encendida]::after {
+    background: var(--acento);
+  }
+
+  /* — Las letras y los nombres —————————————————————————————————————————————————— */
+
+  .algoritmo-w__cuerpo > .algoritmo-w__letras {
+    --renglones: round(up, var(--letras) / 2.5, 1);
+
+    flex: 0 1 calc(var(--renglones) * (var(--dedo) + var(--e1)));
+    min-block-size: calc(2 * (var(--dedo) + var(--e1)));
+    overflow-y: auto;
+  }
+
+  .algoritmo-w__letra,
+  .algoritmo-w__nombre {
+    display: inline-flex;
+    gap: 0.375rem;
+    align-items: center;
+  }
+
+  .algoritmo-w__letra {
+    padding-inline: 0.3125rem;
+    font-size: 0.75rem;
+  }
+
+  .algoritmo-w__letra > code {
+    color: var(--tinta-secundaria);
+  }
+
+  .algoritmo-w__letra > b::before {
+    color: var(--tinta-secundaria);
+    content: '= ';
+  }
+
+  .algoritmo-w__nombres {
+    column-gap: 0.75rem;
+    min-block-size: calc(max(1, var(--nombres)) * (var(--dedo) + var(--e1)) - var(--e1));
+  }
+
+  .algoritmo-w__nombre > code::after {
+    color: var(--tinta-secundaria);
+    content: ':';
+  }
+
+  .algoritmo-w__nombre > b {
+    font-size: 0.75rem;
+  }
+
+  .algoritmo-w__nombre > small {
+    white-space: nowrap;
+    padding-inline: 0.25rem;
+    border: 1px solid var(--linea-firme);
+    border-radius: 2px;
+    font-size: var(--letra-chica);
+    line-height: 1.125rem;
+  }
+
+  /* — Los trozos, cada uno con su tipo ——————————————————————————————————————————— */
+
+  .algoritmo-w__trozos {
+    display: none;
+    font-size: var(--letra-de-dato);
+    line-height: 1.375rem;
+  }
+
+  .algoritmo-w__trozos p {
+    display: grid;
+    grid-template-columns: 13rem minmax(0, 1fr);
+    border-block-start: 1px solid var(--linea);
+  }
+
+  .algoritmo-w__trozos p > code {
+    padding-inline-start: calc(var(--nivel) * 0.75rem);
+  }
+
+  .algoritmo-w__trozos p > b {
+    overflow-wrap: anywhere;
+  }
+
+  .algoritmo-w__trozos p > s {
+    align-self: center;
+    inline-size: 2rem;
+    border-block-end: 1px dotted var(--linea-firme);
+  }
+
+  .algoritmo-w__trozos [data-actual] {
+    background: var(--acento-suave);
+  }
+
+  /* — El final —————————————————————————————————————————————————————————————————— */
+
+  .algoritmo-w__final > p {
+    min-block-size: var(--dedo);
+    padding-block: 2px;
+  }
+
+  .algoritmo-w__final > p:last-child {
+    min-block-size: calc(2lh + 4px);
+  }
+
+  .algoritmo-w__final > p > b {
+    overflow-wrap: anywhere;
+  }
+
+  .algoritmo-w__final > p > b[data-valor] {
+    color: var(--tinta);
+  }
+
+  .algoritmo-w__ahora > p:not(.algoritmo-w__casados) > code {
+    font-size: 0.75rem;
+  }
+
+  .algoritmo-w__final > [data-falta] {
+    display: flex;
+    gap: var(--e2);
+    align-items: start;
+    color: var(--tinta-secundaria);
+    white-space: nowrap;
+  }
+
+  .algoritmo-w__final > [data-falta] > s {
+    flex: 0 1 6rem;
+    block-size: 0.875rem;
+    border-block-end: 1px dotted var(--linea-firme);
+  }
+
+  /* En media página, los números dicen solos qué son: debajo de ellos pone de dónde sale la que está encendida. */
+  @container vista (max-width: 25rem) {
+    .algoritmo-w__iguala .algoritmo-w__grupo > span:first-child {
+      display: none;
+    }
+  }
+
+  /* En media página de un portátil también caben las cinco piezas de `(int -> int) -> t9` en un renglón. */
+  @container vista (12rem < width < 17.5rem) {
+    .algoritmo-w__casados {
+      gap: 3px;
+      font-size: 0.75rem;
+    }
+
+    .algoritmo-w__casados > .formas-caja {
+      min-inline-size: 1.75rem;
+      padding-inline: 0.25rem;
+    }
+  }
+
+  /* En un teléfono siempre van dos en un renglón. */
+  @container vista (17.5rem <= width < 25rem) {
+    .algoritmo-w__nombres {
+      min-block-size: calc(max(1, var(--nombres) - 1) * (var(--dedo) + var(--e1)) - var(--e1));
+    }
+  }
+
+  @container vista (min-width: 25rem) {
+    .algoritmo-w__programa {
+      font-size: 0.9375rem;
+    }
+
+    .algoritmo-w__cuerpo {
+      display: grid;
+      grid-template: auto 1fr / 1fr 1fr;
+      gap: var(--e2) 2rem;
+    }
+
+    .algoritmo-w__cuerpo > .algoritmo-w__letras {
+      min-block-size: calc(var(--renglones) * (var(--dedo) + var(--e1)) - var(--e1));
+    }
+
+    .algoritmo-w__nombres {
+      min-block-size: calc(round(up, var(--nombres) / 2, 1) * (var(--dedo) + var(--e1)) - var(--e1));
+    }
+
+    .algoritmo-w__iguala {
+      grid-row: 1 / 3;
+    }
+
+    .algoritmo-w__trozos {
+      display: block;
+    }
+
+    .formas > .algoritmo-w__trozos {
+      flex: 0 1 auto;
+      min-block-size: 0;
+    }
+
+    /* Aquí las letras están al lado, y la flecha va de una columna a otra. */
+    .algoritmo-w__iguala > i:last-child {
+      inset-block: 0.75rem auto;
+      inset-inline: calc(100% + 0.5rem) auto;
+      inline-size: 1.25rem;
+      border-block-start: 1.5px solid var(--linea-firme);
+      border-inline-start: 0;
+    }
+
+    .algoritmo-w__iguala > i:last-child::after {
+      inset-block: calc(-3px - 0.75px) auto;
+      inset-inline: auto -3px;
+      rotate: -90deg;
+    }
+
+    .algoritmo-w__casados {
+      font-size: 0.9375rem;
+    }
+
+    .algoritmo-w__final > p:last-child {
+      min-block-size: calc(1lh + 4px);
+    }
+  }
+
+  /* Con la letra al doble en un teléfono se desliza todo a la vez. */
+  @container vista (max-width: 12rem) {
+    .algoritmo-w__cuerpo > .algoritmo-w__letras {
+      flex: none;
+      overflow-y: visible;
+    }
+  }
+}

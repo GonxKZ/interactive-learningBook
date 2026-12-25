@@ -1,0 +1,405 @@
+@import '../formas/formas.css';
+
+/*
+ * Los ejemplos mandan sobre las que se prueban, y de ellas sale la encontrada. Debajo, todo en un plano: los ejemplos
+ * son puntos, y cada expresión, una curva.
+ */
+@layer componentes {
+  .sintesis__ejemplos,
+  .sintesis__probadas,
+  .sintesis__encontrada,
+  .sintesis__manda {
+    font-size: var(--letra-de-dato);
+    line-height: 1.25rem;
+  }
+
+  .formas > :is([class^='sintesis__']) :is(code, b) {
+    padding: 0;
+    border-radius: 0;
+    background: none;
+    font-family: var(--letra-codigo);
+    font-size: inherit;
+    font-weight: var(--peso-normal);
+  }
+
+  /* — Los ejemplos ————————————————————————————————————————————————————————————— */
+
+  .sintesis__ejemplos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--e1) 0.375rem;
+    min-block-size: var(--dedo);
+  }
+
+  .sintesis__ejemplos > span {
+    min-block-size: max(var(--dedo), 1.375rem);
+    padding-inline: 0.375rem;
+  }
+
+  .sintesis__ejemplos > span:first-child {
+    padding-inline: 0;
+    color: var(--tinta-secundaria);
+  }
+
+  /* — Las probadas, y cuántas hay de cada largo —————————————————————————————————— */
+
+  .sintesis__probadas {
+    position: relative;
+    padding-inline-start: 1rem;
+  }
+
+  /* En media página van en dos renglones, y el segundo guarda su sitio. */
+  .sintesis__probadas p {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: var(--e3);
+    align-content: start;
+    justify-content: space-between;
+    min-block-size: calc(2 * var(--dedo));
+  }
+
+  .sintesis__probadas p > span {
+    padding-block: calc((var(--dedo) - 1lh) / 2);
+  }
+
+  /* La misma raya que en el dibujo. */
+  .sintesis__probadas p > .sintesis__ultimas {
+    display: flex;
+    gap: 0.375rem;
+    align-items: center;
+    color: var(--tinta-secundaria);
+  }
+
+  .sintesis__ultimas::before {
+    inline-size: 1.25rem;
+    border-block-end: 1px solid var(--tinta-secundaria);
+    content: '';
+  }
+
+  .sintesis__largos {
+    display: grid;
+    grid-template-columns: max-content repeat(4, minmax(0, 1fr));
+    column-gap: 0.25rem;
+    color: var(--tinta-secundaria);
+    font-size: var(--letra-chica);
+    line-height: 1rem;
+    text-align: center;
+  }
+
+  .sintesis__largos > small {
+    font-size: inherit;
+    white-space: nowrap;
+  }
+
+  .sintesis__largos > i {
+    block-size: 0.5rem;
+    border: 1px solid var(--linea-firme);
+    background: linear-gradient(var(--tinta-secundaria) 0 0) 0 / calc(var(--llena) * 100%) 100% no-repeat;
+    print-color-adjust: exact;
+  }
+
+  .sintesis__largos > small + i {
+    grid-column: 2;
+  }
+
+  /* De los ejemplos a las probadas, y de ellas a la encontrada. Las dos flechas bajan por el margen. */
+  .sintesis__probadas > i {
+    position: absolute;
+    inset-inline-start: 1px;
+    inline-size: 0.4375rem;
+    border-inline-start: 1.5px solid var(--linea-firme);
+    border-block-end: 1.5px solid var(--linea-firme);
+  }
+
+  .sintesis__probadas > i:first-child {
+    inset-block: calc(-1 * var(--e3) + 2px) calc(100% - 0.75rem);
+  }
+
+  .sintesis__probadas > i:last-child {
+    inset-block: 1.25rem calc(-1 * var(--e3) - 0.75rem);
+  }
+
+  .sintesis__probadas > i::after {
+    position: absolute;
+    inset-block-end: calc(-3px - 0.75px);
+    inset-inline-end: -4px;
+    inline-size: 8px;
+    block-size: 6px;
+    background: var(--linea-firme);
+    clip-path: polygon(0 0, 100% 50%, 0 100%);
+    content: '';
+  }
+
+  .sintesis__probadas > i[data-encendida] {
+    border-color: var(--acento);
+  }
+
+  .sintesis__probadas > i[data-encendida]::after {
+    background: var(--acento);
+  }
+
+  /* — La encontrada ———————————————————————————————————————————————————————————— */
+
+  .sintesis__encontrada {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: var(--e3);
+    align-content: start;
+    justify-content: space-between;
+    min-block-size: calc(2 * var(--dedo));
+    padding-inline-start: 1rem;
+  }
+
+  .sintesis__encontrada > p {
+    min-block-size: var(--dedo);
+  }
+
+  .sintesis__encontrada > p:first-child {
+    display: flex;
+    gap: 0.375rem;
+    align-items: center;
+  }
+
+  .sintesis__encontrada > [data-falta] {
+    color: var(--tinta-secundaria);
+  }
+
+  .sintesis__encontrada i {
+    inline-size: 1.25rem;
+    border-block-end: 2.5px solid var(--acento);
+  }
+
+  /* — El plano ————————————————————————————————————————————————————————————————— */
+
+  .sintesis__plano {
+    display: grid;
+    grid-template: minmax(0, 1fr) 1.25rem / 1.75rem minmax(0, 1fr);
+  }
+
+  .formas > .sintesis__plano {
+    flex: 0 1 18rem;
+    min-block-size: 8rem;
+  }
+
+  .sintesis__plano > div {
+    position: relative;
+    grid-area: 1 / 2;
+    border: 1px solid var(--linea);
+  }
+
+  .sintesis__plano svg {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    overflow: hidden;
+    fill: none;
+  }
+
+  .sintesis__plano path {
+    vector-effect: non-scaling-stroke;
+  }
+
+  .sintesis__raya {
+    stroke: var(--linea);
+    stroke-width: 1px;
+  }
+
+  .sintesis__raya[data-cero] {
+    stroke: var(--linea-firme);
+  }
+
+  .sintesis__haz {
+    stroke: var(--tinta-secundaria);
+    stroke-opacity: 0.45;
+    stroke-width: 1px;
+  }
+
+  .sintesis__objetivo {
+    stroke: var(--tinta);
+    stroke-dasharray: 5 4;
+    stroke-width: 1.5px;
+  }
+
+  .sintesis__suya {
+    stroke: var(--acento);
+    stroke-width: 2.5px;
+  }
+
+  .sintesis__punto,
+  .sintesis__falla {
+    position: absolute;
+    inset-block-end: calc(var(--y) * 100%);
+    inset-inline-start: calc(var(--x) * 100%);
+    pointer-events: none;
+  }
+
+  .sintesis__punto {
+    inline-size: 0.625rem;
+    block-size: 0.625rem;
+    border: 2px solid var(--papel-elevado);
+    border-radius: 50%;
+    background: var(--tinta);
+    print-color-adjust: exact;
+    translate: -50% 50%;
+  }
+
+  /* De lo que tenía que dar a lo que da. */
+  .sintesis__falla {
+    --abajo: min(var(--y), var(--suya));
+
+    inset-block-end: calc(var(--abajo) * 100%);
+    block-size: calc((max(var(--y), var(--suya)) - var(--abajo)) * 100%);
+    border-inline-start: 2.5px dotted var(--tinta);
+    translate: -50%;
+  }
+
+  .sintesis__plano > .sintesis__leyenda {
+    z-index: 1;
+    display: flex;
+    grid-area: 1 / 2;
+    gap: 0.375rem;
+    align-items: center;
+    align-self: start;
+    justify-self: start;
+    margin: 0.25rem;
+    padding-inline: 0.25rem;
+    background: var(--papel-elevado);
+    pointer-events: none;
+  }
+
+  .sintesis__leyenda::before {
+    inline-size: 1.25rem;
+    border-block-end: 1.5px dashed var(--tinta);
+    content: '';
+  }
+
+  .sintesis__plano > p {
+    color: var(--tinta-secundaria);
+    font-size: var(--letra-chica);
+    line-height: 1.25rem;
+  }
+
+  .sintesis__plano > p:nth-child(3) {
+    display: grid;
+    grid-area: 2 / 2;
+    grid-template-columns: repeat(var(--cuantas), minmax(0, 1fr));
+    padding-inline: 1px;
+    text-align: center;
+  }
+
+  /* La pinza baja hasta coger el número que se elige. */
+  .sintesis__plano small[data-elegido] {
+    box-shadow:
+      inset 1.5px 0 var(--tinta),
+      inset -1.5px -1.5px var(--tinta);
+    color: var(--tinta);
+  }
+
+  .sintesis__plano > p:nth-child(4) {
+    position: relative;
+    grid-area: 1 / 1;
+  }
+
+  .sintesis__plano small {
+    font-size: inherit;
+  }
+
+  .sintesis__plano > p:nth-child(4) > small {
+    position: absolute;
+    inset-block-end: calc(var(--y) * 100%);
+    inset-inline-end: 0.375rem;
+    translate: 0 50%;
+  }
+
+  /* La pinza es la columna de un número. */
+  .sintesis__plano input {
+    position: absolute;
+    /* Arriba queda sitio para decir qué es la discontinua. */
+    inset: 1.75rem 0 0;
+    appearance: none;
+    inline-size: 100%;
+    block-size: calc(100% - 1.75rem);
+    margin: 0;
+    background: none;
+    cursor: ew-resize;
+  }
+
+  .sintesis__plano input::-webkit-slider-runnable-track {
+    block-size: 100%;
+  }
+
+  .sintesis__plano input::-webkit-slider-thumb {
+    appearance: none;
+    box-sizing: border-box;
+    inline-size: calc(100% / var(--cuantas));
+    block-size: 100%;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    outline: 1.5px solid var(--tinta);
+    outline-offset: -1px;
+  }
+
+  .sintesis__plano input::-moz-range-thumb {
+    box-sizing: border-box;
+    inline-size: calc(100% / var(--cuantas));
+    block-size: 100%;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    outline: 1.5px solid var(--tinta);
+    outline-offset: -1px;
+  }
+
+  .sintesis__manda {
+    min-block-size: 2.75rem;
+  }
+
+  .sintesis__manda > button {
+    min-block-size: 2.75rem;
+  }
+
+  /* En un teléfono caben en un renglón. */
+  @container vista (min-width: 16.5rem) {
+    .sintesis__probadas p {
+      min-block-size: var(--dedo);
+    }
+  }
+
+  @container vista (min-width: 25rem) {
+    .sintesis__encontrada {
+      min-block-size: var(--dedo);
+    }
+  }
+
+  /* Con la letra al doble en un teléfono se desliza todo a la vez. */
+  @container vista (max-width: 12rem) {
+    .formas > .sintesis__plano {
+      flex: none;
+      grid-template-rows: auto 10rem 1.25rem;
+    }
+
+    .sintesis__plano > div {
+      grid-area: 2 / 2;
+    }
+
+    .sintesis__plano > .sintesis__leyenda {
+      grid-area: 1 / 1 / auto / -1;
+    }
+
+    .sintesis__plano > p:nth-child(3) {
+      grid-area: 3 / 2;
+    }
+
+    .sintesis__plano > p:nth-child(4) {
+      grid-area: 2 / 1;
+    }
+
+    .sintesis__plano > p:nth-child(3) > small:not(:nth-child(4n + 1), [data-elegido]),
+    .sintesis__plano small[data-elegido] + small,
+    .sintesis__plano small:has(+ [data-elegido]) {
+      visibility: hidden;
+    }
+  }
+}

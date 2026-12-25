@@ -181,7 +181,8 @@ function OtraPrueba({ cuantos, actuar }: { readonly cuantos: 1 | 2; readonly act
               escribir(escritos.with(lugar, target.value));
             }}
             onKeyDown={(evento) => {
-              if (/^(?:Arrow|Home|End|Page)/u.test(evento.key)) evento.stopPropagation();
+              // Lo que se escribe es del campo. Ni pasa la hoja ni mueve el tiempo.
+              if (evento.key !== 'Escape') evento.stopPropagation();
             }}
           />
         ))}

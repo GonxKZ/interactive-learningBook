@@ -17,6 +17,7 @@
   .mutantes__pruebas :is(code, b, em),
   .mutantes__cuantos b {
     padding: 0;
+    border-radius: 0;
     background: none;
     font-family: var(--letra-codigo);
     font-size: inherit;
@@ -243,7 +244,8 @@
   }
 
   .mutantes__prueba > s {
-    flex: 0 1 2.5rem;
+    flex: 1 1 0.5rem;
+    max-inline-size: 2.5rem;
     border-block-end: 1px dotted var(--linea-firme);
   }
 
@@ -272,6 +274,7 @@
   }
 
   .mutantes__otra button {
+    min-inline-size: 2.75rem;
     min-block-size: 2.75rem;
   }
 

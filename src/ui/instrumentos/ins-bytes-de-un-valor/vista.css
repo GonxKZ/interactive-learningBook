@@ -1,0 +1,300 @@
+@import '../formas/formas.css';
+
+@layer componentes {
+  .valor {
+    --columnas: 1rem repeat(8, minmax(0, 1fr));
+    --filo: 1.5px;
+
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--e2) var(--e5);
+  }
+
+  .valor-declaracion {
+    display: flex;
+    gap: var(--e2);
+    align-items: center;
+    min-block-size: 1.5rem;
+  }
+
+  .valor code {
+    padding: 0;
+    background: none;
+    font-size: var(--letra-de-dato);
+  }
+
+  /* Se dibuja más bajo de lo que responde al dedo. */
+  .valor-declaracion > select {
+    box-sizing: border-box;
+    min-block-size: 45px;
+    padding: 0 var(--e2);
+    border: solid transparent;
+    border-width: 7px 0;
+    background: var(--papel-hundido) padding-box;
+    box-shadow: inset 0 -1.5px 0 var(--tinta-secundaria);
+    color: inherit;
+    font-family: var(--letra-codigo);
+    font-size: 0.9375rem;
+  }
+
+  .valor-declaracion > select:disabled {
+    opacity: 1;
+  }
+
+  /* — Los dos objetos ————————————————————————————————————————————————————————— */
+
+  .valor-bytes {
+    max-inline-size: 24rem;
+    font-family: var(--letra-codigo);
+  }
+
+  .valor-objeto,
+  .valor-repaso,
+  .valor-lupa,
+  .valor-bits {
+    display: grid;
+    grid-template-columns: var(--columnas);
+  }
+
+  .valor-objeto > small {
+    color: var(--tinta-secundaria);
+    font-size: var(--letra-chica);
+    line-height: 0.9375rem;
+    text-align: center;
+  }
+
+  .valor-vale {
+    display: flex;
+    grid-column: 1 / -1;
+    gap: 0.75ch;
+    align-items: baseline;
+    min-block-size: var(--dedo);
+    font-family: var(--letra-interfaz);
+    line-height: 1.5rem;
+  }
+
+  .valor-vale > b {
+    font-family: var(--letra-codigo);
+    font-weight: var(--peso-fuerte);
+  }
+
+  /* `b` es el reflejo de `a`: sus bytes van arriba, junto a los del otro, y lo que vale, debajo. */
+  .valor-objeto[data-objeto='b'] > .valor-vale {
+    order: 1;
+  }
+
+  .valor-byte {
+    display: grid;
+    place-items: center;
+    box-sizing: border-box;
+    min-block-size: 1.75rem;
+    margin-inline-end: -1px;
+    border: var(--trazo) solid var(--linea-firme);
+    background: var(--papel-elevado);
+    font-size: 0.9375rem;
+  }
+
+  .valor-byte > b {
+    font-weight: inherit;
+  }
+
+  /* Los que no son de ningún miembro. */
+  .valor-byte[data-relleno] {
+    background: repeating-linear-gradient(-45deg, var(--papel-hundido) 0 3px, var(--papel-elevado) 3px 6px);
+  }
+
+  .valor-byte[data-fuera] {
+    border-style: dashed;
+    border-color: var(--linea);
+    background: none;
+    color: var(--tinta-secundaria);
+  }
+
+  .valor-byte[data-abierta] {
+    border-color: var(--acento);
+    background-color: var(--acento-suave);
+    box-shadow: inset 0 0 0 1px var(--acento);
+  }
+
+  .valor-byte[data-abierta][data-relleno] {
+    background: repeating-linear-gradient(-45deg, var(--acento-suave) 0 3px, var(--papel-elevado) 3px 6px);
+  }
+
+  /* — Lo que hace `memcmp` ———————————————————————————————————————————————————— */
+
+  .valor-repaso > span {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-block-size: 1.5rem;
+    color: var(--tinta-secundaria);
+    font-size: var(--letra-de-dato);
+    line-height: 1;
+  }
+
+  .valor-repaso > [data-se-mira] {
+    color: var(--acento);
+    font-weight: var(--peso-fuerte);
+  }
+
+  .valor-repaso i {
+    position: absolute;
+    inset-inline-start: calc(50% - 0.375rem);
+    border: 0.375rem solid transparent;
+    border-block-width: 0 0.3125rem;
+    border-block-end-color: var(--acento);
+  }
+
+  .valor-repaso .valor-sube {
+    inset-block-start: 1px;
+  }
+
+  .valor-repaso .valor-baja {
+    inset-block-end: 1px;
+    rotate: 180deg;
+  }
+
+  .valor-repaso i[data-encendida] {
+    border-block-end-color: var(--tinta);
+  }
+
+  /* — Una pareja, bit a bit ——————————————————————————————————————————————————— */
+
+  .valor-lupa > svg {
+    grid-column: 2 / -1;
+    inline-size: 100%;
+    block-size: 0.875rem;
+    fill: var(--acento-suave);
+  }
+
+  .valor-papel {
+    margin-inline: 1px;
+    border-block-end: var(--trazo) solid var(--linea-firme);
+    color: var(--tinta-secundaria);
+    font-size: var(--letra-chica);
+    line-height: 0.9375rem;
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  .valor-bits {
+    grid-column: 1 / -1;
+    align-items: center;
+    margin-block-start: 2px;
+  }
+
+  /* El 1 lleva tinta y el 0 es papel, como en el resto del libro. */
+  .valor-bit {
+    display: grid;
+    place-items: center;
+    box-sizing: border-box;
+    min-block-size: 1.625rem;
+    margin-inline-end: -1px;
+    border: var(--trazo) solid var(--linea-firme);
+    background: var(--papel-elevado);
+    color: var(--tinta-secundaria);
+    font-size: 0.9375rem;
+  }
+
+  .valor-bit > b {
+    font-weight: inherit;
+  }
+
+  .valor-bit[data-bit='1'] {
+    border-color: var(--tinta);
+    background: var(--tinta);
+    color: var(--papel-elevado);
+  }
+
+  .formas .valor-bit[data-cambiada] > [data-valor] {
+    color: inherit;
+  }
+
+  /* Donde no coinciden. */
+  .valor-bit[data-distinto] {
+    position: relative;
+    z-index: 1;
+    outline: 2px solid var(--acento);
+    outline-offset: -1px;
+  }
+
+  /* Solo para quien no ve el dibujo. */
+  .valor-dicho {
+    position: absolute;
+    clip-path: inset(50%);
+    block-size: 1px;
+    inline-size: 1px;
+    margin: 0;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+
+  /* — Las respuestas —————————————————————————————————————————————————————————— */
+
+  .valor-respuestas {
+    display: grid;
+    gap: var(--e1);
+    align-content: start;
+  }
+
+  .valor-respuesta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--e2);
+    align-items: baseline;
+    min-block-size: var(--dedo);
+    line-height: 1.5rem;
+  }
+
+  .valor-respuesta > span {
+    flex: 1 1 auto;
+  }
+
+  .valor-respuesta > b {
+    font-family: var(--letra-codigo);
+    font-size: var(--letra-de-dato);
+  }
+
+  /* En un teléfono no cabe en su renglón, y con lo que sale ya se sabe. */
+  .valor-respuesta > i {
+    display: none;
+    color: var(--tinta-secundaria);
+    font-size: 0.75rem;
+  }
+
+  /* Con sitio, las respuestas van al lado, a la altura de los objetos. */
+  @container vista (min-width: 26rem) {
+    .valor {
+      grid-template-columns: minmax(0, 1fr) 10.5rem;
+    }
+
+    .valor-declaracion {
+      grid-column: 1 / -1;
+    }
+
+    .valor-respuestas {
+      gap: var(--e4);
+      align-content: center;
+    }
+
+    .valor-respuesta {
+      padding: var(--e2);
+      border: var(--trazo) solid var(--linea-firme);
+    }
+
+    .valor-respuesta > span {
+      flex-basis: 100%;
+    }
+
+    .valor-respuesta > i {
+      display: inline;
+    }
+  }
+
+  /* Con la letra al doble en un teléfono no caben los ocho, y el dibujo se desliza hacia un lado. */
+  @container vista (max-width: 12rem) {
+    .valor-bytes {
+      min-inline-size: 16rem;
+    }
+  }
+}

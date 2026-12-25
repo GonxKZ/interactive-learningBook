@@ -1,0 +1,482 @@
+@import '../formas/formas.css';
+
+@layer componentes {
+  .campos {
+    --canal: 0.75rem;
+    --junta: 3px;
+    --filo: 1.5px;
+
+    display: grid;
+    grid-template-columns: var(--canal) minmax(0, 1fr);
+    row-gap: var(--e2);
+  }
+
+  .campos[data-hilos='2'] {
+    grid-template-columns: var(--canal) minmax(0, 1fr) var(--canal);
+  }
+
+  .campos > * {
+    grid-column: 2;
+    min-inline-size: 0;
+  }
+
+  .campos-titulo {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--e3);
+    justify-content: space-between;
+    color: var(--tinta-secundaria);
+    line-height: 1.5rem;
+  }
+
+  .campos-titulo b {
+    font-weight: inherit;
+  }
+
+  /* — Una palabra: sus cuatro bytes, en la memoria o en un registro ———————————————— */
+
+  .campos-tira {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 2px;
+    font-family: var(--letra-codigo);
+  }
+
+  .campos-bits {
+    grid-area: 1 / 1;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--junta);
+  }
+
+  /* Hasta que llega el dato se ve lo que había. */
+  .campos-bits[data-antes],
+  .campos-tira:has([data-en-camino]) > .campos-bits:not([data-antes]) {
+    visibility: hidden;
+  }
+
+  .campos-tira:has([data-en-camino]) > .campos-bits[data-antes] {
+    visibility: visible;
+  }
+
+  .campos-byte {
+    display: grid;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+  }
+
+  .campos-byte > i {
+    display: flex;
+    flex-direction: column;
+    color: var(--tinta-secundaria);
+    font-style: normal;
+    text-align: center;
+  }
+
+  /* Las rayas de los lados van por dentro: en un teléfono cada cifra tiene ocho píxeles, y un borde se los quitaría. */
+  .campos-byte b {
+    --raya: var(--linea);
+
+    border-block: var(--trazo) solid var(--raya);
+    background: var(--papel-elevado);
+    box-shadow:
+      inset var(--al-empezar, 0px) 0 0 var(--raya),
+      inset var(--al-acabar, 0px) 0 0 var(--raya),
+      inset 0 -3px 0 var(--subraya, transparent),
+      var(--por-fuera, 0px) 0 0 var(--raya);
+    font-size: var(--letra-de-dato);
+    font-weight: inherit;
+    line-height: 1.25rem;
+  }
+
+  .campos-byte > i:is(:first-child, [data-empieza]) > b {
+    --al-empezar: 1px;
+  }
+
+  .campos-byte > i:is(:last-child, [data-acaba]) > b {
+    --al-acabar: -1px;
+  }
+
+  .campos-byte small {
+    font-size: var(--letra-chica);
+    line-height: 0.8125rem;
+  }
+
+  /* Cada campo, con su papel. Al lado de uno siempre va el otro. */
+  .campos-byte > i[data-campo] {
+    color: var(--tinta);
+  }
+
+  .campos-byte > i[data-campo] > b {
+    --raya: var(--linea-firme);
+  }
+
+  .campos-byte > i[data-campo='0'] > b {
+    background: var(--papel-hundido);
+  }
+
+  /* El campo del hilo en su registro, y el que se acaba de guardar en la memoria. */
+  .campos-byte
+    > i:is([data-como='traido'], [data-como='vacio'], [data-como='puesto'], [data-como='nuevo'])
+    > b {
+    --raya: var(--acento);
+
+    background: var(--acento-suave);
+  }
+
+  .campos-byte > i[data-como='vacio'] > b {
+    border-block-style: dashed;
+    background: none;
+  }
+
+  /* La copia de algo que ya ha cambiado en la memoria, y lo que se pierde al guardarla. */
+  .campos-byte > i:is([data-como='viejo'], [data-como='pisado']) > b {
+    --raya: var(--tinta);
+
+    background: repeating-linear-gradient(-45deg, var(--acento-suave) 0 3px, var(--papel-elevado) 3px 6px);
+  }
+
+  /* De todos, los que acaban de cambiar. */
+  .campos-byte > i[data-cambia] > b {
+    --subraya: var(--acento);
+
+    color: var(--acento);
+    font-weight: var(--peso-fuerte);
+  }
+
+  .campos-byte > i[data-cambia][data-como='pisado'] > b {
+    --subraya: var(--tinta);
+
+    color: var(--tinta);
+  }
+
+  /*
+   * Los cuatro bytes en hexadecimal son un solo texto, que es lo que viaja. Al justificarlo, cada uno cae en el centro del
+   * suyo.
+   */
+  .campos-hexadecimal {
+    padding-inline: calc((100% - 3 * var(--junta)) / 8 - 1ch);
+    color: var(--tinta-secundaria);
+    font-size: var(--letra-de-dato);
+    font-weight: inherit;
+    line-height: 1rem;
+    text-align-last: justify;
+  }
+
+  .campos-tira[data-vacia] {
+    text-align: center;
+  }
+
+  .campos-tira[data-vacia] > .campos-hexadecimal {
+    text-align-last: center;
+  }
+
+  .campos-hueco {
+    box-sizing: border-box;
+    block-size: calc(1.25rem + 2 * var(--trazo));
+    border: var(--trazo) dashed var(--linea-firme);
+    color: var(--tinta-secundaria);
+    font-family: var(--letra-prosa);
+    font-style: italic;
+    line-height: 1.125rem;
+  }
+
+  /* — Los campos y quién los quiere cambiar ——————————————————————————————————————— */
+
+  .campos-lista {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--e4);
+  }
+
+  .campos-campo {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--e1);
+    align-items: center;
+    white-space: nowrap;
+    font-family: var(--letra-codigo);
+    font-size: var(--letra-de-dato);
+  }
+
+  .campos-campo > [data-pieza] {
+    display: flex;
+    gap: 0.5ch;
+    align-items: center;
+    justify-content: center;
+    min-inline-size: var(--dedo);
+    min-block-size: var(--dedo);
+  }
+
+  .campos-campo b {
+    font-weight: var(--peso-fuerte);
+  }
+
+  .campos-campo s {
+    color: var(--tinta-secundaria);
+  }
+
+  .campos-campo > [data-como='pisado'] {
+    padding-inline: var(--e1);
+    box-shadow: inset 0 -2px 0 var(--tinta);
+  }
+
+  .campos-campo > i {
+    color: var(--acento);
+    font-family: var(--letra-prosa);
+    font-size: 0.75rem;
+  }
+
+  .campos-campo > i[data-encendida] {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+  }
+
+  /* — Los hilos ——————————————————————————————————————————————————————————————— */
+
+  .campos-hilo {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: var(--e3);
+    align-items: center;
+    margin-block-start: var(--e1);
+  }
+
+  .campos-quien {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 0.75ch;
+    align-items: baseline;
+    min-block-size: var(--dedo);
+    line-height: 1.5rem;
+    white-space: nowrap;
+  }
+
+  .campos-vieja {
+    color: var(--tinta-secundaria);
+    font-size: 0.75rem;
+    font-style: italic;
+  }
+
+  .campos-quien > code {
+    padding: 0;
+    background: none;
+    font-size: var(--letra-de-dato);
+  }
+
+  .campos-pasos {
+    display: flex;
+    gap: var(--e3);
+    list-style: none;
+    color: var(--tinta-secundaria);
+    font-size: 0.75rem;
+    line-height: 1.25rem;
+  }
+
+  .campos-pasos > li {
+    display: flex;
+    gap: var(--e1);
+    align-items: center;
+  }
+
+  /* Una casilla por paso. Se llena al darlo. */
+  .campos-pasos > li::before {
+    content: '';
+    box-sizing: border-box;
+    inline-size: 0.5rem;
+    block-size: 0.5rem;
+    border: var(--trazo) solid var(--tinta-secundaria);
+    border-radius: 50%;
+  }
+
+  .campos-pasos > li[data-hecho]::before {
+    border-color: var(--acento);
+    background: var(--acento);
+  }
+
+  .campos-pasos > li[data-toca] {
+    color: var(--tinta);
+  }
+
+  .campos-hilo > button {
+    grid-area: 1 / 2 / 3 / 3;
+    min-inline-size: 45px;
+    min-block-size: 45px;
+    text-align: end;
+  }
+
+  .campos-hilo > button:disabled {
+    color: var(--tinta-secundaria);
+    text-decoration-line: none;
+    cursor: default;
+  }
+
+  .campos-cuenta {
+    color: var(--tinta-secundaria);
+    font-size: 0.75rem;
+    white-space: nowrap;
+  }
+
+  /* De dónde trajo su copia. La punta está en la memoria. */
+  .campos-hilo-de-copia {
+    position: relative;
+    margin-block: 0.625rem 1.625rem;
+    border: solid var(--acento);
+    border-width: var(--filo) 0 var(--filo) var(--filo);
+    border-start-start-radius: 5px;
+    border-end-start-radius: 5px;
+  }
+
+  .campos > .campos-hilo-de-copia[data-lado='izquierdo'] {
+    grid-column: 1;
+    margin-inline-end: 2px;
+  }
+
+  .campos > .campos-hilo-de-copia[data-lado='derecho'] {
+    grid-column: 3;
+    margin-inline-start: 2px;
+    transform: scaleX(-1);
+  }
+
+  .campos-hilo-de-copia::before {
+    content: '';
+    position: absolute;
+    inset-block-start: -0.25rem;
+    inset-inline-end: -2px;
+    border: 0.21875rem solid transparent;
+    border-inline: 0.375rem solid var(--acento);
+    border-inline-end: 0;
+  }
+
+  .campos-hilo-de-copia[data-vieja] {
+    border-style: dotted;
+  }
+
+  .campos-hilo-de-copia[data-devuelta] {
+    opacity: 0.45;
+  }
+
+  .campos-hilo-de-copia[data-encendida] {
+    --filo: 3px;
+
+    opacity: 1;
+  }
+
+  /* — Tus valores ————————————————————————————————————————————————————————————— */
+
+  .campos-pon {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--e2);
+    align-items: center;
+    font-family: var(--letra-codigo);
+  }
+
+  .campos-pon > :is(select, input) {
+    box-sizing: border-box;
+    min-block-size: 45px;
+    padding: 0 var(--e2);
+    border: solid transparent;
+    border-width: 6px 0;
+    background: var(--papel-hundido) padding-box;
+    box-shadow: inset 0 -1.5px 0 var(--tinta-secundaria);
+    color: inherit;
+    font: inherit;
+    font-size: 1rem;
+  }
+
+  .campos-pon > select {
+    min-inline-size: 45px;
+  }
+
+  .campos-pon > input {
+    flex: 1 1 4rem;
+    min-inline-size: 45px;
+    max-inline-size: 8rem;
+  }
+
+  .campos-pon > button {
+    min-inline-size: 45px;
+    min-block-size: 45px;
+    font-family: var(--letra-prosa);
+  }
+
+  .campos-pon > button:disabled {
+    color: var(--tinta-secundaria);
+    text-decoration-line: none;
+    cursor: default;
+  }
+
+  /* En un teléfono y a media página, los 32 caben con la letra menor. */
+  @container vista (max-width: 22rem) {
+    .campos {
+      --canal: 0.625rem;
+      --junta: 4px;
+    }
+
+    .campos-byte b {
+      font-size: var(--letra-chica);
+    }
+
+    /*
+     * Aquí una raya tocaría la cifra. Las de los lados del byte van por fuera, y entre dos campos basta con que cambie el
+     * papel.
+     */
+    .campos-byte > i:is(:first-child, [data-empieza]) > b {
+      --al-empezar: 0px;
+    }
+
+    .campos-byte > i:is(:last-child, [data-acaba]) > b {
+      --al-acabar: 0px;
+    }
+
+    .campos-byte > i:first-child > b {
+      --por-fuera: -1px;
+    }
+
+    .campos-byte > i:last-child > b {
+      --por-fuera: 1px;
+    }
+
+    .campos-pasos {
+      gap: var(--e2);
+    }
+
+    /* Así cabe al lado que la copia está vieja. */
+    .campos-quien > code {
+      font-size: 0.75rem;
+    }
+  }
+
+  /* A media página no cabe, y lo dicen la trama y el hilo de puntos. */
+  @container vista (max-width: 15.5rem) {
+    .campos-vieja {
+      display: none;
+    }
+  }
+
+  /* Con la letra al doble en un teléfono van dos bytes por renglón. */
+  @container vista (max-width: 12rem) {
+    .campos,
+    .campos[data-hilos='2'] {
+      grid-template-columns: 0 minmax(0, 1fr) 0;
+    }
+
+    .campos-hilo-de-copia {
+      display: none;
+    }
+
+    .campos-bits {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .campos-hexadecimal {
+      padding-inline: 0;
+      text-align-last: center;
+    }
+
+    .campos-pasos {
+      flex-wrap: wrap;
+      gap: 0 var(--e2);
+    }
+  }
+}

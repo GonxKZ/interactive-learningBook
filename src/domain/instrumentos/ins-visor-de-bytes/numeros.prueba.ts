@@ -61,6 +61,15 @@ describe('escribir un número', () => {
     expect(bytesDeNumero(1.5, 'u32', 'little')).toBeNull();
     expect(bytesDeNumero(Number.NaN, 'u32', 'little')).toBeNull();
   });
+
+  it('un entero de ocho bytes no pierde cifras, aunque un número de JavaScript las perdiera', () => {
+    const todos = Array.from({ length: 8 }, () => 0xff);
+    expect(bytesDeNumero(18_446_744_073_709_551_615n, 'u64', 'little')).toEqual(todos);
+    expect(bytesDeNumero(9_007_199_254_740_993n, 'u64', 'big')).toEqual([0, 0x20, 0, 0, 0, 0, 0, 1]);
+    expect(bytesDeNumero(18_446_744_073_709_551_616n, 'u64', 'little')).toBeNull();
+    expect(bytesDeNumero(80n, 'f64', 'big')).toEqual(bytesDeNumero(80, 'f64', 'big'));
+    expect(bytesDeNumero(80n, 'f32', 'big')).toEqual(bytesDeNumero(80, 'f32', 'big'));
+  });
 });
 
 describe('cómo se escriben', () => {

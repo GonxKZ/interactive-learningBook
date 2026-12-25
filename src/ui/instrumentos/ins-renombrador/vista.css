@@ -1,0 +1,404 @@
+@layer componentes {
+  /*
+   * Arriba, el programa, con una barra por cada instrucción que trabaja. Abajo, los nombres en medio y los registros a
+   * los dos lados, para que el hilo de cada nombre llegue a su cajón sin pasar por encima de otro.
+   */
+  .renombra {
+    --alto: var(--alto-de-dibujo, 28rem);
+    --rotulo: clamp(11px, 2.9cqi, var(--cuerpo-rotulo));
+    --codigo: clamp(11px, 2.9cqi, 0.8125rem);
+    --cabecera: 26px;
+    --renglon: calc(2.4 * var(--codigo) + 5px);
+    --cajon: calc(2.4 * var(--rotulo) + 5px);
+    --hueco: 16px;
+    --libres: max(24px, var(--renglones-de-libres) * 1.5 * var(--rotulo) + 4px);
+    --entre: 6px;
+    --armario: calc((var(--filas) + 1) * var(--cajon) + var(--filas) * var(--hueco));
+    --lo-demas: calc(var(--cabecera) + var(--armario) + var(--libres) + 3 * var(--entre));
+    /* Renglones enteros: uno a medias no se lee, y al seguir a la que va se quedaría siempre cortado. */
+    --lista: clamp(
+      min(4, var(--instrucciones)) * var(--renglon),
+      round(down, var(--alto) - var(--lo-demas), var(--renglon)),
+      var(--instrucciones) * var(--renglon)
+    );
+    /* El margen de los hilos, el número y el texto. Detrás empiezan los ciclos. */
+    --margen: 10px;
+    --numero: 16px;
+    --antes: calc(var(--margen) + var(--numero) + var(--letras) * 0.5 * var(--codigo) + 8px);
+
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--entre);
+    align-content: start;
+    max-block-size: calc(var(--alto) + 2 * var(--contorno, 0px));
+    margin-inline: max(-1 * var(--contorno, 0px), (100% - 42rem) / 2);
+    font-family: var(--letra-interfaz);
+    font-size: var(--rotulo);
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+    print-color-adjust: exact;
+  }
+
+  .renombra p {
+    margin: 0;
+    padding: 0;
+  }
+
+  .renombra b {
+    font-weight: var(--peso-fuerte);
+  }
+
+  .renombra code {
+    padding: 0;
+    background: none;
+    font-family: var(--letra-codigo);
+    font-size: var(--codigo);
+  }
+
+  /* — El programa ———————————————————————————————————————————————————————————————————————————— */
+
+  .renombra-cabecera {
+    display: flex;
+    block-size: var(--cabecera);
+    color: var(--tinta-secundaria);
+    white-space: nowrap;
+  }
+
+  .renombra-cabecera > [data-pieza] {
+    align-content: center;
+    inline-size: var(--antes);
+  }
+
+  .renombra-cabecera b {
+    color: var(--tinta);
+  }
+
+  .renombra-regla {
+    position: relative;
+    flex: 1;
+    border-block-end: var(--trazo) solid var(--linea-firme);
+  }
+
+  .renombra-regla > i {
+    position: absolute;
+    inset-block-end: 1px;
+    inset-inline-start: calc((var(--raya) + 0.5) * 100% / var(--a-la-vista));
+    translate: -50% 0;
+    font-size: 11px;
+    font-style: normal;
+  }
+
+  .renombra-lista {
+    max-block-size: var(--lista);
+    /* Con el margen de siempre asomaría la punta del renglón que sigue. */
+    margin-block: 0;
+    padding-block: 0;
+  }
+
+  .renombra[data-se-cambia] .renombra-lista {
+    block-size: var(--lista);
+  }
+
+  .renombra-renglones {
+    position: relative;
+    isolation: isolate;
+  }
+
+  /* El ciclo que se ve. */
+  .renombra-ahora {
+    position: absolute;
+    z-index: -1;
+    inset-block: 0;
+    inset-inline-start: calc(var(--antes) + (100% - var(--antes)) * var(--ahora) / var(--a-la-vista));
+    inline-size: calc((100% - var(--antes)) / var(--a-la-vista));
+    background: var(--papel-hundido);
+  }
+
+  .renombra-renglon {
+    display: grid;
+    grid-template:
+      'numero nombres ciclos' 1fr
+      'numero registros ciclos' 1fr / calc(var(--margen) + var(--numero)) calc(
+        var(--antes) - var(--margen) - var(--numero)
+      )
+      minmax(0, 1fr);
+    align-items: center;
+    box-sizing: border-box;
+    block-size: var(--renglon);
+    border-block-end: 1px solid var(--linea);
+    line-height: 1.1;
+    white-space: pre;
+  }
+
+  /* Por dentro: la lista corta por fuera. */
+  .renombra .renombra-lista .renombra-renglones > .renombra-renglon {
+    outline-offset: -2px;
+  }
+
+  .renombra-renglon > i {
+    grid-area: numero;
+    padding-inline-end: 5px;
+    color: var(--tinta-secundaria);
+    font-style: normal;
+    text-align: end;
+  }
+
+  .renombra-renglon > code {
+    grid-area: nombres;
+  }
+
+  .renombra-renglon > .renombra-sin-nombres {
+    grid-area: registros;
+    font-weight: var(--peso-fuerte);
+  }
+
+  /* Al entrar en el núcleo, lo que cuenta es lo de debajo. */
+  .renombra-renglon:not([data-fase='fuera']) > code:not(.renombra-sin-nombres),
+  .renombra-renglon[data-fase='retirada'] > .renombra-sin-nombres {
+    color: var(--tinta-secundaria);
+  }
+
+  .renombra-sin-nombres > [data-papel='escribe'] {
+    color: var(--acento);
+  }
+
+  .renombra-renglon[data-fase='retirada'] [data-papel='escribe'] {
+    color: inherit;
+  }
+
+  /* El operando que aún no ha calculado nadie. */
+  .renombra-sin-nombres > [data-falta] {
+    text-decoration: underline wavy;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 2px;
+  }
+
+  .renombra-ciclos {
+    grid-area: ciclos;
+    position: relative;
+    align-self: stretch;
+  }
+
+  .renombra-barra {
+    position: absolute;
+    inset-block: calc(50% - 0.45 * var(--rotulo));
+    inset-inline-start: calc(var(--desde) * 100% / var(--a-la-vista));
+    inline-size: calc((var(--hasta) - var(--desde)) * 100% / var(--a-la-vista));
+    box-sizing: border-box;
+    border: 1px solid var(--acento);
+    border-radius: 2px;
+    background: var(--acento-suave);
+  }
+
+  .renombra-renglon[data-fase='en-marcha'] .renombra-barra {
+    background: var(--acento);
+  }
+
+  .renombra-renglon[data-fase='retirada'] .renombra-barra {
+    border-color: var(--tinta-secundaria);
+    background: var(--papel-hundido);
+  }
+
+  .renombra-ciclos > small {
+    position: absolute;
+    inset-block: 0;
+    align-content: center;
+    padding-inline-start: 2px;
+    color: var(--tinta-secundaria);
+    font-size: inherit;
+    font-style: italic;
+    white-space: normal;
+  }
+
+  .renombra-ciclos > small[data-con-barra] {
+    inset-inline-start: calc(var(--hasta) * 100% / var(--a-la-vista) + 2px);
+    color: var(--tinta);
+    font-style: normal;
+    white-space: nowrap;
+  }
+
+  /* No puede entrar: no hay registro para su resultado. */
+  .renombra-renglon[data-puerta] {
+    background: var(--papel-hundido);
+  }
+
+  .renombra-renglon[data-puerta] small {
+    color: var(--tinta);
+    font-weight: var(--peso-fuerte);
+  }
+
+  /* A quién espera cada una. */
+  .renombra-esperas {
+    position: absolute;
+    inset: 0 auto 0 0;
+    inline-size: var(--margen);
+    block-size: 100%;
+    overflow: visible;
+    pointer-events: none;
+  }
+
+  .renombra :is(.renombra-esperas, .renombra-hilos) > path {
+    fill: none;
+    stroke: var(--tinta-secundaria);
+    stroke-width: 1.5;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .renombra .renombra-esperas > path[data-encendida] {
+    stroke: var(--acento);
+    stroke-width: 3;
+  }
+
+  /* — La tabla, con los registros a los dos lados ————————————————————————————————————————————— */
+
+  .renombra-armario {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .renombra-fila,
+  .renombra-tabla,
+  .renombra-hilos {
+    /* Con la letra al doble en un teléfono, cada cajón sigue midiendo lo que un dedo, y el armario se desliza. */
+    min-inline-size: calc(var(--columnas) * 26px);
+  }
+
+  .renombra-fila,
+  .renombra-tabla {
+    display: grid;
+    grid-template-columns: repeat(var(--columnas), minmax(0, 1fr));
+    block-size: var(--cajon);
+  }
+
+  .renombra-fila > *,
+  .renombra-nombre {
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    box-sizing: border-box;
+    min-inline-size: 0;
+    line-height: 1.15;
+  }
+
+  .renombra-cajon {
+    margin-inline: 1px;
+    border: 1px solid var(--tinta);
+    border-radius: 2px;
+    background: var(--papel-elevado);
+  }
+
+  .renombra-cajon > small {
+    color: var(--tinta-secundaria);
+    font-size: 11px;
+  }
+
+  .renombra-cajon > b {
+    font-family: var(--letra-codigo);
+    font-size: 11px;
+  }
+
+  .renombra-cajon[data-situacion='libre'] {
+    border: 1px dashed var(--linea-firme);
+    background: none;
+    color: var(--tinta-secundaria);
+  }
+
+  .renombra-cajon[data-falta] {
+    background: var(--papel-hundido);
+    box-shadow: inset 0 2px 3px var(--sombra-leve);
+  }
+
+  /* Sin nombre ya, pero sin poder soltarse. */
+  .renombra-cajon[data-situacion='por-soltar'] {
+    border-color: var(--tinta-secundaria);
+    background: repeating-linear-gradient(135deg, var(--linea-firme) 0 1px, var(--papel-elevado) 1px 5px);
+  }
+
+  .renombra-cajon[data-situacion='por-soltar'] > * {
+    padding-inline: 1px;
+    background: var(--papel-elevado);
+  }
+
+  .renombra-nombre {
+    margin-inline: 1px;
+    border-radius: 2px;
+    background: var(--tinta);
+    color: var(--papel-elevado);
+  }
+
+  .renombra-nombre > b {
+    font-family: var(--letra-codigo);
+    font-size: 11px;
+  }
+
+  .renombra .renombra-nombre[data-cambiada] > b {
+    color: inherit;
+    text-decoration: underline;
+  }
+
+  .renombra-titulo {
+    grid-row: 1;
+    align-content: center;
+    padding-inline-start: 6px;
+    color: var(--tinta-secundaria);
+  }
+
+  .renombra-titulo[data-pieza='tabla'] {
+    grid-column: 5 / span 2;
+  }
+
+  .renombra-titulo[data-pieza='registros'] {
+    grid-column: 7 / span 2;
+    text-align: end;
+  }
+
+  .renombra-hilos {
+    display: block;
+    inline-size: 100%;
+    block-size: var(--hueco);
+    overflow: visible;
+    pointer-events: none;
+  }
+
+  .renombra .renombra-hilos > path {
+    stroke: var(--tinta);
+    stroke-width: 2.5;
+  }
+
+  .renombra .renombra-hilos > path[data-encendida] {
+    stroke: var(--acento);
+    stroke-width: 4;
+  }
+
+  /* — Los que no usa nadie —————————————————————————————————————————————————————————————————————— */
+
+  .renombra .renombra-libres {
+    display: flex;
+    flex-wrap: wrap;
+    align-content: center;
+    align-items: baseline;
+    column-gap: 0.55em;
+    min-block-size: var(--libres);
+    line-height: 1.4;
+  }
+
+  .renombra-libres > :is(span, em) {
+    color: var(--tinta-secundaria);
+  }
+
+  .renombra-libres > b {
+    font-family: var(--letra-codigo);
+    font-size: 11px;
+  }
+
+  .renombra[data-medio='papel'],
+  .renombra[data-medio='papel'] .renombra-lista {
+    max-block-size: none;
+  }
+
+  @media (forced-colors: active) {
+    .renombra-renglon[data-fase='en-marcha'] .renombra-barra {
+      outline: 2px solid Highlight;
+    }
+  }
+}

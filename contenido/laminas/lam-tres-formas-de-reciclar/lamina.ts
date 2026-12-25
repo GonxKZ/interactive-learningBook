@@ -80,7 +80,7 @@ const lamina: Lamina = {
       padre: null,
       nombre: 'Contar cuántos los tienen',
       categoria: 'implementacion',
-      queEs: 'Un contador pegado a los precios del lunes. Lleva la cuenta de quién los tiene cogidos.',
+      queEs: 'Un contador pegado a los precios del lunes. Lleva la cuenta de cuántos los tienen cogidos.',
       porQue: 'Quien lo deja a cero sabe que no queda nadie, y los borra él.',
       termino: 'conteo-de-referencias',
       cita: P1121('p. 6'),

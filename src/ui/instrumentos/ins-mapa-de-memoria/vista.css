@@ -359,9 +359,10 @@
     color: inherit;
   }
 
-  /* Dónde ha llamado cada acceso. */
+  /* Dónde ha llamado cada acceso. Queda por encima del camino, y con papel alrededor, para que ninguno lo tache. */
   .direcciones__llamada {
     position: absolute;
+    z-index: 1;
     inset-block-end: 0;
     inset-inline-start: calc(var(--x) * 100%);
     display: grid;
@@ -371,6 +372,18 @@
     margin-inline-start: calc(var(--pasillo) / -2);
     color: var(--tinta-secundaria);
     pointer-events: none;
+  }
+
+  .direcciones__llamada:not([data-actual])::before {
+    position: absolute;
+    z-index: -1;
+    inset: 0 -0.0625rem;
+    background: var(--papel-elevado);
+    content: '';
+  }
+
+  .direcciones__region[data-va] .direcciones__llamada::before {
+    background: var(--acento-tenue);
   }
 
   .direcciones__llamada > .direcciones__senal {

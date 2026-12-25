@@ -1,0 +1,12 @@
+---
+/** Las tres escenas de la ruta, como salen en el capítulo. */
+import { mesaDeRutas } from '#dominio/instrumentos/ins-ruta-hasta-un-capitulo/instrumento.ts';
+import Mesa from '../../laboratorio/Mesa.astro';
+---
+
+<section aria-labelledby="muestra-ruta">
+  <h2 id="muestra-ruta">La ruta hasta un capítulo</h2>
+  {mesaDeRutas.escenarios.map(({ id }) => (
+    <Mesa mesa={mesaDeRutas.ficha.id} escena={id} />
+  ))}
+</section>

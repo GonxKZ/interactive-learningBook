@@ -38,7 +38,7 @@ export function bloquesDe(html: string): readonly string[] {
 /** Palabras que caben en una línea de la columna de lectura, de media. */
 const PALABRAS_POR_LINEA = 11;
 /** Lo que tapa una hoja como mucho: cuanto menos, mejor se llena el final de una página. */
-const LINEAS_POR_HOJA = 6;
+export const LINEAS_POR_HOJA = 6;
 
 /** Cuántas líneas ocupa un bloque, a ojo: basta para repartir el papel. */
 function lineasDe(bloque: string): number {
@@ -74,6 +74,27 @@ export function tramosDe(html: string): readonly Tramo[] {
   const [penultimo, ultimo] = tramos.slice(-2);
   if (penultimo === undefined || ultimo?.lineas !== 0) return tramos;
   return [...tramos.slice(0, -2), { html: penultimo.html + ultimo.html, lineas: penultimo.lineas }];
+}
+
+/** Bloques con renglones, puntos o filas entre los que cabe un salto de página. Un dibujo o un componente no los tienen. */
+const CON_RENGLONES = /^(?:p|ol|ul|dl|pre|table|blockquote)$/iu;
+const CON_LISTADO = /^\s*<(?:figure|div)\b[^>]*\sclass="(?:codigo|salida|tabla)\b/iu;
+
+function sePuedePartir(bloque: string): boolean {
+  const etiqueta = /^\s*<([a-z][\w-]*)/iu.exec(bloque)?.[1];
+  // Lo que no empieza por un bloque es texto suelto.
+  if (etiqueta === undefined || EN_LINEA.test(etiqueta)) return true;
+  return CON_RENGLONES.test(etiqueta) || CON_LISTADO.test(bloque);
+}
+
+/**
+ * Si lo primero que tapa la solapa no cabe bajo una hoja y se puede partir entre dos páginas. Entonces no hay que
+ * guardarle todo el sitio: la hoja tapa el principio, y el resto sigue donde haya página.
+ */
+export function empiezaLargo([primero]: readonly Tramo[]): boolean {
+  if (primero === undefined || primero.lineas <= LINEAS_POR_HOJA) return false;
+  const loQueSeLee = bloquesDe(primero.html).find((bloque) => lineasDe(bloque) > 0);
+  return loQueSeLee !== undefined && sePuedePartir(loQueSeLee);
 }
 
 /**

@@ -1,35 +1,107 @@
 # Estratos
 
-Un libro de teoría sobre sistemas de computación, del transistor a la GPU y a los sistemas distribuidos. Se lee en el navegador y casi todo lo que explica se puede tocar.
+Un libro sobre cómo funcionan los ordenadores, del transistor a la GPU y a las máquinas que trabajan juntas. Está en español, se lee en el navegador pasando páginas, y lo que lleva dibujado se toca.
 
-Cada cosa que usas al programar se apoya en otra más antigua, y esa en otra, hasta llegar a unos interruptores. El libro recorre esas capas en los dos sentidos. Hacia arriba sigue los problemas que obligaron a inventar cada mecanismo, desde 1936 hasta 2026. Hacia abajo abre una construcción moderna (una plantilla con conceptos, un `shared_ptr`, un *kernel* de CUDA) hasta ver sus instrucciones, sus bytes y sus líneas de caché.
+<picture>
+  <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="docs/imagenes/memoria-quieta-oscuro.webp">
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/imagenes/memoria-quieta.webp">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/imagenes/memoria-oscuro.webp">
+  <img src="docs/imagenes/memoria.webp" alt="El libro abierto por el capítulo de la memoria DRAM. Se pasa una hoja y aparece un módulo de memoria grabado en la página. Al tocar un chip, el módulo se levanta del papel y los chips se separan. Después se baja a uno de sus bancos y, dentro, hasta los condensadores: los verdes guardan un 1." width="838">
+</picture>
 
-- Son ocho volúmenes. El lenguaje principal es C++, y aparecen ensamblador, C, Java, Python, Rust, TypeScript y CUDA cuando una comparación explica algo.
-- Hay doce laboratorios en los que se avanza y se retrocede paso a paso, se comparan dos configuraciones y se apuesta antes de ver el resultado.
-- Los ejemplos se compilan y se ejecutan. El libro enseña la salida que dieron, con el compilador y las opciones.
-- Cada afirmación importante lleva su cita a una biblioteca de 1.840 obras, y se dice si es norma, implementación, ABI, observación medida o una simplificación.
+Esto es una página del capítulo sobre la memoria. El módulo está impreso hasta que alguien toca un chip. Entonces se levanta del papel, se abre, y desde ahí se puede bajar hasta el condensador que guarda un bit.
 
-## Arrancarlo
+## Qué cuenta
 
-Necesitas Node 24 o posterior y pnpm (`corepack enable`).
+Cada cosa que usas al programar se apoya en otra más antigua, y esa en otra, hasta llegar a unos interruptores. El libro recorre esas capas en ocho volúmenes y 292 capítulos. Empieza por qué es calcular y explica cada palabra la primera vez que la necesita, así que no hace falta saber nada de antes.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/diagramas/ocho-volumenes-oscuro.svg">
+  <img src="docs/diagramas/ocho-volumenes.svg" alt="Los ocho volúmenes del libro, apilados como las capas de un terreno. De abajo arriba: 1, Silicio, 33 capítulos; 2, Sistema operativo y memoria, 35 capítulos; 3, Lenguajes, 31 capítulos; 4, C y C++, 50 capítulos; 5, Java, Python y Rust, 31 capítulos; 6, Datos, hilos y velocidad, 35 capítulos; 7, Sistemas, 51 capítulos; 8, GPU, 26 capítulos. En total, 292 capítulos. Hacia arriba se sigue la historia; hacia abajo, lo que hay dentro." width="838">
+</picture>
+
+Casi todos los programas están en C++. Cuando comparar explica algo, el mismo programa sale también en ensamblador, C, Java, Python, Rust, TypeScript o CUDA.
+
+Se puede leer en los dos sentidos. Hacia arriba se siguen los problemas que obligaron a inventar cada cosa, desde 1936. Hacia abajo se abre una línea de código de hoy, por ejemplo un `shared_ptr`, hasta ver sus instrucciones y los bytes que mueve.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/diagramas/dos-sentidos-oscuro.svg">
+  <img src="docs/diagramas/dos-sentidos.svg" alt="Desde el apartado que se está leyendo se puede seguir en dos sentidos. Hacia arriba están los momentos históricos, los mitos y las obras. Hacia abajo, las láminas, los programas, los laboratorios y los rayos X." width="838">
+</picture>
+
+## Qué se puede tocar
+
+| En la página hay | Y al tocarlo |
+|---|---|
+| Una lámina | Se levanta del papel y se separa en sus piezas. Cada una cuenta qué es, para qué está, con qué se conecta y qué pasaría si faltara |
+| Un simulador | Avanza y retrocede paso a paso. Puedes cambiar los datos, comparar dos maneras de hacerlo y apostar qué va a ocurrir antes de verlo |
+| Un programa | Cada trozo dice qué hace. Debajo está lo que escribió al ejecutarlo, con el compilador y las opciones que se usaron |
+| Una fórmula o una tabla | Cada símbolo y cada celda dicen de dónde salen |
+| Una palabra subrayada | Se abre su ficha al margen: qué es, qué problema resolvió y dónde deja de valer |
+| Una cita | La obra, la página exacta y si se puede leer gratis |
+
+## Leerlo en tu ordenador
+
+Hacen falta [Node](https://nodejs.org/es) 24 y [pnpm](https://pnpm.io/es/), que se activa con `corepack enable`.
 
 ```sh
+git clone https://github.com/GonxKZ/interactive-learningBook.git estratos
+cd estratos
 pnpm install
-pnpm dev        # desarrollo
+pnpm dev
 ```
 
-El libro se construye y funciona completo desde este repositorio. Si además tienes en disco la biblioteca primaria, los documentos se abren directamente desde el lector: el proyecto la busca en los directorios superiores o en la variable `BIBLIOTECA_RAIZ`, siempre en modo solo lectura.
+El libro queda abierto en <http://127.0.0.1:4321/>. Así cada página se prepara cuando la pides, y la primera vez que entras en un capítulo tarda unos segundos.
 
-> La biblioteca **no** está en este repositorio. Contiene obras de terceros cuya licencia permite leerlas, no redistribuirlas. Aquí solo hay metadatos y enlaces a la ubicación oficial de cada una. Véase el [ADR 0003](docs/adr/0003-biblioteca-externa-e-instantanea.md).
+Para leerlo sin esas esperas hay que construirlo entero. Tarda alrededor de un cuarto de hora y conviene tener 8 GB de memoria libres:
 
-## Cómo está construido
+```sh
+pnpm build
+pnpm servir     # en http://127.0.0.1:4322/
+```
 
-| Documento | Para qué |
+## De dónde sale lo que dice
+
+De tres sitios: los programas, que se compilan y se ejecutan antes de enseñarlos; las cuentas que hace la propia página; y una biblioteca de 1840 obras, entre artículos, normas, libros y manuales.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/diagramas/la-evidencia-oscuro.svg">
+  <img src="docs/diagramas/la-evidencia.svg" alt="De dónde sale un resultado. Un programa y lo que se espera de él se ejecutan aparte, sin red y con límites. Lo que ocurre se guarda junto a la huella del programa. El capítulo enseña ese archivo. Si alguien cambia el programa y no lo vuelve a ejecutar, la huella no coincide y la comprobación lo dice." width="838">
+</picture>
+
+Las afirmaciones importantes llevan su cita, y cada una dice de qué clase es: si lo manda una norma, si es costumbre de un compilador, si se ha medido o si es una simplificación.
+
+La biblioteca no está en este repositorio, porque la licencia de muchas obras deja leerlas pero no repartirlas. Aquí están sus fichas y el enlace al sitio oficial de cada una. Si la tienes en tu disco, los documentos se abren desde el propio libro ([cómo funciona](docs/guias/servidor.md)).
+
+## En qué punto está
+
+El texto está casi completo, con sus programas, sus citas y sus ejercicios. Faltan dibujos: la mayoría de las láminas todavía no se levantan del papel y la mayoría de los simuladores están por hacer. Donde falta uno, la página lo dice, y el texto se entiende sin él.
+
+La cuenta exacta, capítulo por capítulo, está en el [estado del proyecto](ESTADO_WEB.md).
+
+## Cómo está hecho
+
+Cada capítulo es un archivo de texto. Al construir el libro se comprueba que no falte nada de lo que promete, se le añaden los dibujos, los programas y las citas, y sale una página que se lee aunque el navegador no ejecute ni una línea de JavaScript.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/diagramas/de-principio-a-fin-oscuro.svg">
+  <img src="docs/diagramas/de-principio-a-fin.svg" alt="El camino del libro, en siete pasos. Uno, la biblioteca, que no se publica. Dos, las fichas de sus obras. Tres, el plan. Con eso se escriben los textos, las láminas, los programas y los simuladores. Cuatro, los programas se ejecutan. Cinco, todo se comprueba. Seis, se construye. Siete, se lee en el navegador." width="838">
+</picture>
+
+[De principio a fin](docs/guias/de-principio-a-fin.md) sigue ese camino con un capítulo de verdad, desde que se planea hasta que alguien pasa la hoja. Es el mejor sitio para empezar si quieres entender el código o cambiar algo.
+
+| Si quieres | Lee |
 |---|---|
-| [Decisiones de arquitectura](docs/adr/README.md) | Qué se decidió, qué alternativas había y qué cuesta |
-| [Cómo contribuir](CONTRIBUTING.md) | Ramas, commits, PR, revisión y pruebas |
-| [Estado del proyecto](ESTADO_WEB.md) | Qué está terminado y comprobado, y qué no |
+| Entender el proyecto entero | [De principio a fin](docs/guias/de-principio-a-fin.md) |
+| Saber por qué algo es así | [Las decisiones de arquitectura](docs/adr/README.md) |
+| Proponer un cambio | [Cómo trabajamos](CONTRIBUTING.md) |
+| Escribir un capítulo | [Escribir un capítulo](docs/guias/escribir-un-capitulo.md) y [cómo tiene que sonar](docs/guias/escribir-con-naturalidad.md) |
+| Dibujar una lámina o un simulador | [Láminas](docs/guias/componentes/laminas.md), [las que se levantan](docs/guias/laminas-que-se-levantan.md) y [simuladores](docs/guias/componentes/laboratorios.md) |
+| Poner un programa, una medida o una cita | [La evidencia](docs/guias/evidencia.md) |
+| Probar o revisar | [Las pruebas](docs/guias/pruebas.md) y [cómo se revisa](docs/guias/revisar.md) |
+
+La [lista completa de guías](docs/README.md) dice en una línea de qué trata cada una.
 
 ## Licencia
 
-El código y los textos originales se publican bajo [licencia MIT](LICENSE). Las obras citadas conservan la suya, que el lector muestra junto a cada referencia.
+El código y los textos originales se publican con la [licencia MIT](LICENSE). Cada obra citada conserva la suya, que el libro enseña junto a la cita.

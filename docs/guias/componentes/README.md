@@ -287,7 +287,7 @@ Primero va el enunciado, después las pistas que hagan falta y al final una sola
 ```mdx
 <Ejercicio id="cuantas-copias" titulo="¿Cuántas copias hacen falta?" tipo="lapiz">
 
-Un proceso con 1.000 páginas llama a `fork`, y el hijo escribe en diez. ¿Cuántas páginas físicas hay al final?
+Un proceso con 1000 páginas llama a `fork`, y el hijo escribe en diez. ¿Cuántas páginas físicas hay al final?
 
 <Pista>
 

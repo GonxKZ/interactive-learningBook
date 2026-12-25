@@ -6,6 +6,11 @@ Si es tu primera mesa, empieza por el final: ahí hay una [entera](#un-instrumen
 
 El contrato está en `src/domain/laboratorios/nucleo/motor.ts`, las búsquedas en `src/domain/laboratorios/nucleo/historias.ts`, los identificadores y `Cita` en `src/domain/compartido/identificadores.ts`, `FichaDePieza` en `src/domain/anatomia/anatomia.ts`, los dieciséis verbos de relación en `src/domain/anatomia/relacion.ts` y el porqué de cada decisión en el ADR 0006. Hay otra mesa pequeña en `src/application/laboratorio/_pruebas/cuenta.ts`.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../../diagramas/un-simulador-oscuro.svg">
+  <img src="../../diagramas/un-simulador.svg" alt="Un simulador por dentro. Alguien elige una acción, o la elige el piloto automático. El motor la aplica al estado y da un estado nuevo y lo que ha pasado. El dibujo enseña ese estado. Todos los estados quedan en una historia por la que se avanza y se retrocede; actuar desde un paso anterior cambia lo que viene después." width="838">
+</picture>
+
 ## Las palabras
 
 - Una **mesa** es una simulación completa: su ficha, su motor y sus escenas.
@@ -22,7 +27,7 @@ El contrato está en `src/domain/laboratorios/nucleo/motor.ts`, las búsquedas e
 | Portada de un laboratorio | `src/domain/laboratorios/lab02/laboratorio.ts` | la portada, de tipo `Laboratorio` |
 | Una mesa | `src/domain/laboratorios/lab02/cache/mesa.ts` | `registrar(mesa)` |
 | Lo que comparten las mesas de un laboratorio | `src/domain/laboratorios/lab02/comun/` | nada: no es una mesa |
-| Un instrumento | `src/domain/instrumentos/ins-turno/instrumento.ts` | `registrar(mesa)` |
+| Un instrumento | `src/domain/instrumentos/<ins-nombre>/instrumento.ts` | `registrar(mesa)` |
 
 Nadie mantiene una lista. El registro encuentra los archivos por su nombre y su carpeta, y comprueba que todo dice lo mismo: la carpeta `lab02/cache` (o `ins-turno`), el `id` de la ficha y el del motor. Los identificadores siguen `labNN/<mesa>` para mesas e `ins-<nombre>` para instrumentos (`src/domain/compartido/identificadores.ts`). La portada nombra sus mesas en el orden en que se presentan. Si algo no encaja, las pruebas y la construcción se detienen y dicen qué carpeta mirar y qué cambiar.
 
@@ -211,7 +216,7 @@ La pregunta va entre «¿» y «?», tiene al menos dos opciones distintas e inc
 La respuesta nunca se escribe a mano: `correcta` la calcula a partir de los finales y `explicacion` cuenta por qué ha salido así y de dónde viene el error. El arnés pasa los finales envueltos en un `Proxy` y señala si `correcta` o `explicacion` no lee su argumento. Cada final es un estado y si la historia ha terminado o el horizonte la ha cortado. `segun` dice qué finales se miran:
 
 - `'esta-historia'`: el final de lo que ocurre si nadie interviene (`[final]`).
-- `'todas-las-historias'`: los finales de todas las historias posibles (`[primero, ...resto]`), recorriendo las `alternativas` y juntando las que llegan al mismo estado en el mismo paso. Se miran como mucho `MAXIMO_DE_ESTADOS` (10 000) estados, la misma cifra en el sitio y al construir (`src/application/laboratorio/limites.ts`). Aquí se cuentan parejas de estado y paso: dos hilos que giran esperando un cerrojo pasan por ocho estados distintos, y con un horizonte de 200 pasos se miran casi 1.400.
+- `'todas-las-historias'`: los finales de todas las historias posibles (`[primero, ...resto]`), recorriendo las `alternativas` y juntando las que llegan al mismo estado en el mismo paso. Se miran como mucho `MAXIMO_DE_ESTADOS` (10 000) estados, la misma cifra en el sitio y al construir (`src/application/laboratorio/limites.ts`). Aquí se cuentan parejas de estado y paso: dos hilos que giran esperando un cerrojo pasan por ocho estados distintos, y con un horizonte de 200 pasos se miran casi 1400.
 - `'las-dos-historias'`: los finales de las dos historias de `comparar`, primero el de la escena (`[primera, segunda]`).
 
 Una historia que llega al horizonte sin terminar está cortada, y no sirve para decir que algo no puede ocurrir. Si alguna lo está, la pregunta no tiene respuesta, salvo que declare `hastaElHorizonte: true`: entonces habla solo de los pasos que caben en el horizonte y el libro lo dice al lado de la pregunta («en los primeros doce pasos»). Si todas terminan, `hastaElHorizonte` sobra.
@@ -297,7 +302,7 @@ Tampoco hay que pedirlas: en cuanto una mesa tiene su `Vista.tsx`, se dibujan lo
 En Chrome se mira en todos los momentos que quepa, que no cambie de alto y que se vea y se pueda tocar cada pieza. Lo que más tarda (los rótulos, los colores, la accesibilidad y si dos momentos se distinguen) se mira en 16: los que más texto llevan, los que tienen algo donde no está en ningún otro, y otros repartidos. Cada fallo dice en qué momento está. Cada dibujo se mide en el sitio que le deja el banco: la hoja entera o, si la escena compara dos historias y hay ancho, la mitad.
 
 - **Cabe en su página.** En una página de 516 × 670 px y en la de un teléfono, de 310 × 480, el dibujo no pasa del ancho ni de `--alto-de-dibujo`. Tampoco cambia de alto de un paso a otro de la misma historia, porque movería lo que hay debajo.
-- **Cabe con su tira en el libro.** El dibujo y su tira van juntos y enteros en una página. El título, la pregunta y el pie son texto y pueden seguir en la siguiente. Nada se sale de lado, ningún renglón pisa al siguiente, y no queda ninguna página en blanco ni papel sin nada encima. Se mira en el paso 0, en un capítulo con la lámina de cada escena, a 320 × 568, 390 × 844 y 1366 × 768, y otra vez a 390 con la letra al doble.
+- **Cabe con su tira en el libro.** El dibujo y su tira van juntos y enteros en una página. En una ventana baja, como un teléfono tumbado, la tira puede ir en la siguiente. El título, la pregunta y el pie son texto y pueden seguir en la siguiente. Nada se sale de lado, ningún renglón pisa al siguiente, y no queda ninguna página en blanco ni papel sin nada encima. Se mira en el paso 0, en un capítulo con la lámina de cada escena, a 320 × 568, 390 × 844, 1366 × 768, 844 × 390 y 667 × 320, y otras dos veces a 390 con la letra al doble, con 844 y con 664 de alto.
 - **Se lee.** A 320, 768 y 1280 px, con la letra al doble y en papel, ningún rótulo pisa a otro, se corta ni se sale.
 - **Se toca.** Toda pieza se ve y responde al dedo, y axe no encuentra fallos de accesibilidad.
 - **No mueve la página.** La lámina mide lo mismo en la historia del libro y en la que empieza el lector. Lo mira `pruebas/navegador/sitio-de-tu-historia.navegador.ts`, a 320, 768 y 1024 px: cambia los ajustes, elige lo que se ofrece, toca los mandos del dibujo, sigue la historia nueva y vuelve a la del libro. Lo que no cabe en el sitio guardado se lee dándole la vuelta, y ninguna cara corta un renglón.
@@ -334,6 +339,18 @@ DIBUJOS=ins-turno,lab02/canal pnpm navegador vistas.navegador
 ```
 
 En un PR lo pone la CI. `herramientas/calidad/dibujos-afectados.ts` sigue las importaciones y elige los dibujos que usan algo de lo que cambia. Si cambia algo que usan todos, como el banco, el arnés o los estilos comunes, o algo que no se sabe a cuáles afecta, como `package.json`, los mira todos. En `main` se miran siempre todos. Entre los resultados hay una línea con cuántos se han mirado y por qué, y los demás salen como saltados.
+
+### Medirlas y verlas sin gastar tu máquina
+
+Chrome ocupa bastante, y medir varios simuladores a la vez puede dejar el ordenador parado. GitHub lo hace aparte, sobre una rama ya subida y sin abrir un PR ([ADR 0020](../../adr/0020-medir-los-dibujos-en-github.md)):
+
+```sh
+gh workflow run medir.yml -f rama=feat/mi-simulador -f cuales='(ins-turno|lab02/canal):' -f fotos=true
+gh run list --workflow medir.yml --limit 1      # el número de la ejecución
+gh run download 123456789 -n fotos              # cuando acabe, unos tres minutos después
+```
+
+De cada simulador vuelven cinco fotos: sus momentos en una hoja, el teléfono, la letra al doble, el tema oscuro y la página del libro. Míralas todas. Las medidas dicen si algo se pisa o no cabe, y ninguna sabe si se entiende.
 
 ### Cómo se lee un fallo
 

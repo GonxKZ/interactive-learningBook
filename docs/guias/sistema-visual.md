@@ -87,7 +87,7 @@ Los exponentes y los subíndices de la interfaz son los de la prosa. Archivo sol
 
 ### Para que la página no se mueva
 
-La letra se sirve con `font-display: swap`: el texto se lee desde el primer momento y toma la letra del libro en cuanto llega. Detrás de cada familia va un respaldo del sistema (Times New Roman, Arial y Courier New, o sus clones Liberation en Linux) con el tamaño y la altura de línea ajustados para que ocupe lo mismo, así que al cambiar de una a otra no se mueve nada (CLS 0 medido a 390, 1.024 y 1.440 px con una conexión lenta). `pruebas/navegador/letra.navegador.ts` lo comprueba en Chrome: el respaldo de cada cara se desvía menos de un 0,5 % en anchura y tiene la misma altura de línea y la misma línea base.
+La letra se sirve con `font-display: swap`: el texto se lee desde el primer momento y toma la letra del libro en cuanto llega. Detrás de cada familia va un respaldo del sistema (Times New Roman, Arial y Courier New, o sus clones Liberation en Linux) con el tamaño y la altura de línea ajustados para que ocupe lo mismo, así que al cambiar de una a otra no se mueve nada (CLS 0 medido a 390, 1024 y 1440 px con una conexión lenta). `pruebas/navegador/letra.navegador.ts` lo comprueba en Chrome: el respaldo de cada cara se desvía menos de un 0,5 % en anchura y tiene la misma altura de línea y la misma línea base.
 
 Para que llegue a tiempo, cada página pone en su `<head>`:
 

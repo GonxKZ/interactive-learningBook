@@ -29,11 +29,13 @@ export interface Estado extends Configuracion {
   readonly objetivo: ClaseDeFallo;
   /** Por qué falla lo que queda. */
   readonly fallo: ClaseDeFallo;
+  /** El número de la línea en la que falla. */
+  readonly fallaEn: number;
   /** En cuántos trozos se parte lo que queda, y cuál toca. */
   readonly trozos: number;
   readonly turno: number;
-  readonly pruebas: number;
-  readonly ultima: Prueba | null;
+  /** Todas las que se han hecho, en orden. */
+  readonly pruebas: readonly Prueba[];
   readonly acabado: boolean;
 }
 
@@ -54,7 +56,7 @@ export type Suceso = (
   | { readonly tipo: 'nada-que-quitar' }
 ) & { readonly piezas: readonly IdPieza[] };
 
-const FALLA: Readonly<Record<ClaseDeFallo, string>> = {
+export const FALLA: Readonly<Record<ClaseDeFallo, string>> = {
   desbordamiento: 'un desbordamiento',
   'division-por-cero': 'una división por cero',
   'conversion-invalida': 'una conversión que no se puede hacer',
@@ -70,6 +72,21 @@ const largoDe = ({ quedan, trozos }: Pick<Estado, 'quedan' | 'trozos'>): number 
 export function tocan(estado: Estado): readonly number[] {
   const largo = largoDe(estado);
   return estado.quedan.slice(estado.turno * largo, (estado.turno + 1) * largo);
+}
+
+/** Las líneas del programa que se ejecutó en cada prueba, y las que se quedaron después. */
+export interface Paso {
+  readonly probadas: readonly number[];
+  readonly quedan: readonly number[];
+}
+
+export function pasosDe({ programa, pruebas }: Pick<Estado, 'programa' | 'pruebas'>): readonly Paso[] {
+  let quedan: readonly number[] = programa.map((_, lugar) => lugar + 1);
+  return pruebas.map(({ sin, sirve: vale }) => {
+    const probadas = quedan.filter((numero) => !sin.includes(numero));
+    if (vale) quedan = probadas;
+    return { probadas, quedan };
+  });
 }
 
 const textoDe = (programa: readonly string[], numeros: readonly number[]): readonly string[] =>
@@ -100,14 +117,14 @@ function contar(veredicto: Veredicto): string {
 
 const RAICES = ['programa', 'criterio', 'prueba', 'cuenta'] as const;
 
-function piezaDePrograma({ programa, quedan, fallo }: Estado, id: IdPieza): PiezaViva | null {
+function piezaDePrograma({ programa, quedan, fallo, fallaEn }: Estado, id: IdPieza): PiezaViva | null {
   if (id === 'programa')
     return {
       id,
       padre: null,
       nombre: 'El programa',
       valor: `${quedan.length} de ${programa.length} líneas`,
-      explicacion: `Lo que queda falla por ${FALLA[fallo]}.`,
+      explicacion: `Lo que queda falla por ${FALLA[fallo]}, en la línea ${fallaEn}.`,
       partes: programa.map((_, lugar): IdPieza => `programa/${lugar + 1}`),
       relaciones: [],
     };
@@ -128,7 +145,8 @@ function piezaDePrograma({ programa, quedan, fallo }: Estado, id: IdPieza): Piez
   };
 }
 
-function piezaDePrueba({ ultima, criterio }: Estado, id: IdPieza): PiezaViva | null {
+function piezaDePrueba({ pruebas, criterio }: Estado, id: IdPieza): PiezaViva | null {
+  const ultima = pruebas.at(-1) ?? null;
   const base = { id, partes: [], relaciones: [] };
   switch (id) {
     case 'criterio':
@@ -194,7 +212,7 @@ function examinar(estado: Estado, id: IdPieza): PiezaViva | null {
       ...base,
       padre: null,
       nombre: 'Las pruebas',
-      valor: String(estado.pruebas),
+      valor: String(estado.pruebas.length),
       explicacion:
         'Las veces que se ha ejecutado un programa más corto. Con uno de C, cada una es compilar dos veces.',
       partes: ['cuenta/largo'],
@@ -239,15 +257,22 @@ function quitar(antes: Estado, sin: readonly number[], aMano: boolean): Transici
   const quedan = antes.quedan.filter((numero) => !sin.includes(numero));
   const veredicto = probar(textoDe(antes.programa, quedan));
   const vale = sirve(veredicto, antes.criterio, antes.objetivo);
-  const probado = { ...antes, pruebas: antes.pruebas + 1, ultima: { sin, veredicto, sirve: vale } };
-  if (vale && veredicto.clase === 'falla') {
-    const estado = trasQuitar({ ...probado, fallo: veredicto.fallo }, quedan, aMano ? 2 : antes.trozos - 1);
+  const probado = { ...antes, pruebas: [...antes.pruebas, { sin, veredicto, sirve: vale }] };
+  if (sirve(veredicto, antes.criterio, antes.objetivo)) {
+    const fallaEn = quedan[veredicto.linea - 1] ?? antes.fallaEn;
+    const menguado = { ...probado, fallo: veredicto.fallo, fallaEn };
+    const estado = trasQuitar(menguado, quedan, aMano ? 2 : antes.trozos - 1);
     const piezas = cambiadas(antes, estado);
     const sucesos: Suceso[] = [
       { tipo: 'quitadas', sin, fallo: veredicto.fallo, antes: antes.fallo, quedan: quedan.length, piezas },
     ];
     if (estado.acabado)
-      sucesos.push({ tipo: 'acaba', quedan: quedan.length, pruebas: estado.pruebas, piezas: ['programa'] });
+      sucesos.push({
+        tipo: 'acaba',
+        quedan: quedan.length,
+        pruebas: estado.pruebas.length,
+        piezas: ['programa'],
+      });
     return { estado, sucesos };
   }
   const estado = aMano ? probado : trasReponer(probado);
@@ -257,7 +282,7 @@ function quitar(antes: Estado, sin: readonly number[], aMano: boolean): Transici
     sucesos.push({
       tipo: 'acaba',
       quedan: quedan.length + sin.length,
-      pruebas: estado.pruebas,
+      pruebas: estado.pruebas.length,
       piezas: ['cuenta/largo'],
     });
   else if (largoDe(estado) < largoDe(antes))
@@ -320,10 +345,10 @@ export const motor: Motor<Configuracion, Estado, Accion, Suceso> = {
       quedan: programa.map((_, lugar) => lugar + 1),
       objetivo: fallo,
       fallo,
+      fallaEn: falla ? veredicto.linea : 0,
       trozos: Math.max(1, estrategia === 'de-una-en-una' ? programa.length : 2),
       turno: 0,
-      pruebas: 0,
-      ultima: null,
+      pruebas: [],
       acabado: !falla || programa.length < 2,
     };
   },
@@ -335,10 +360,11 @@ export const motor: Motor<Configuracion, Estado, Accion, Suceso> = {
   examinar,
   invariantes: [
     {
-      nombre: 'lo que queda falla, y por lo que dice la mesa',
-      seCumple: ({ programa, quedan, fallo }) => {
+      nombre: 'lo que queda falla, y por lo que dice la mesa y donde dice',
+      seCumple: ({ programa, quedan, fallo, fallaEn }) => {
         const veredicto = probar(textoDe(programa, quedan));
-        return veredicto.clase === 'falla' && veredicto.fallo === fallo;
+        if (veredicto.clase !== 'falla' || veredicto.fallo !== fallo) return false;
+        return quedan[veredicto.linea - 1] === fallaEn;
       },
     },
     {
@@ -352,6 +378,13 @@ export const motor: Motor<Configuracion, Estado, Accion, Suceso> = {
           (numero, lugar) =>
             numero >= 1 && numero <= programa.length && (lugar === 0 || numero > (quedan[lugar - 1] ?? 0)),
         ),
+    },
+    {
+      nombre: 'de las pruebas que se han hecho salen las líneas que quedan',
+      seCumple: (estado) =>
+        estado.pruebas.length === 0
+          ? estado.quedan.length === estado.programa.length
+          : pasosDe(estado).at(-1)?.quedan.join() === estado.quedan.join(),
     },
     {
       nombre: 'mientras no se acaba hay líneas que probar',

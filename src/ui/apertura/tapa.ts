@@ -1,6 +1,7 @@
 /** Abrir el libro: con un toque, con el teclado o llevándose la tapa con el dedo. */
 import { CERRADA, enLaMano, mover, reposa } from './tapa-peso.ts';
 import type { Tapa } from './tapa-peso.ts';
+import { darRelieve } from './tapa-relieve.ts';
 
 const pedir = <Clase extends Element>(donde: ParentNode, selector: string, clase: new () => Clase): Clase => {
   const hallado = donde.querySelector(selector);
@@ -26,8 +27,11 @@ export function prepararTapa(alAbrir: () => void): void {
   const boton = pedir(tapa, '[data-abrir]', HTMLButtonElement);
   const sombra = pedir(tapa, '[data-sombra]', HTMLElement);
   /** A doble página, el libro cerrado está en el centro y se aparta para hacer sitio a la tapa. Como en `apertura.css`. */
-  const aDoblePagina = window.matchMedia('(min-width: 64rem) and (min-aspect-ratio: 6/5)');
+  const aDoblePagina = window.matchMedia(
+    '((min-width: 64rem) and (min-aspect-ratio: 6/5)) or ((min-width: 40rem) and (max-height: 32rem))',
+  );
   libro.inert = true;
+  const quitarRelieve = darRelieve(tapa);
 
   let estado: Tapa = CERRADA;
   let laAbren = false;
@@ -56,6 +60,7 @@ export function prepararTapa(alAbrir: () => void): void {
   };
 
   const acabar = (): void => {
+    quitarRelieve();
     raiz.dataset['abierto'] = '';
     libro.inert = false;
     libro.style.translate = '';

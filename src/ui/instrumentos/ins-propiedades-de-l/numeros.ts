@@ -47,7 +47,8 @@ export function abreviar(texto: string): string {
   const [primero = 0, segundo] = unos;
   if (abs(n) < 1024n) return `${signo}${abs(n)}`;
   if (unos.length === 1) return `${signo}${elevado(primero)}`;
-  if (unos.length === 2 && segundo !== undefined && n > 0n) return `${elevado(primero)} + ${elevado(segundo)}`;
+  if (unos.length === 2 && segundo !== undefined && n > 0n)
+    return `${elevado(primero)} + ${elevado(segundo)}`;
   return n === MAYOR ? '2⁶³ − 1' : `${signo}${abs(n)}`;
 }
 

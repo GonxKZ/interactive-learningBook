@@ -116,7 +116,12 @@ function Mapa({ estado, anterior, actuar }: Props) {
           <path className="props__camino" d={caminoDe(camino)} />
         </svg>
         {propuestos.map(({ caso, veredicto }, lugar) => (
-          <i key={lugar} className="props__propuesto" data-falla={veredicto !== 'cumple'} style={sitioDe(caso)} />
+          <i
+            key={lugar}
+            className="props__propuesto"
+            data-falla={veredicto !== 'cumple'}
+            style={sitioDe(caso)}
+          />
         ))}
         {menor !== null && <i className="props__marca" style={sitioDe(menor.caso)} />}
         {ultimo !== null && <i className="props__ultimo" style={sitioDe(ultimo.caso)} />}
@@ -164,7 +169,13 @@ function Trama({ estado, pasos, actuar }: Props) {
       <div className="props__trama">
         <svg viewBox={`0 0 ${BITS} ${filas}`} preserveAspectRatio="none" aria-hidden="true">
           <path d={camino.slice(0, -1).map(tramaDe).join('')} />
-          <path data-nuevos="" d={camino.slice(-1).map((este) => tramaDe(este, camino.length - 1)).join('')} />
+          <path
+            data-nuevos=""
+            d={camino
+              .slice(-1)
+              .map((este) => tramaDe(este, camino.length - 1))
+              .join('')}
+          />
         </svg>
         {caso !== undefined && (
           <input
@@ -275,7 +286,9 @@ function Vista(props: Props) {
         </span>
       </p>
       <p className="props__origen">
-        <span {...pieza('generador')}>{generador === 'parejo' ? 'Al azar, por igual' : 'Al azar, con bordes'}</span>
+        <span {...pieza('generador')}>
+          {generador === 'parejo' ? 'Al azar, por igual' : 'Al azar, con bordes'}
+        </span>
         <i {...relacion('generador', 'casos')} />
         <span {...pieza('casos')}>
           <b data-valor>{numeroEscrito(probados)}</b> {probados === 1 ? 'caso' : 'casos'}

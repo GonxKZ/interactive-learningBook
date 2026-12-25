@@ -10,5 +10,8 @@ const numero = fc.oneof(
 
 probarAccionesDelLector(
   mesaDePropiedades,
-  fc.record({ tipo: fc.constant('propone' as const), caso: fc.array(numero, { minLength: 1, maxLength: 2 }) }),
+  fc.record({
+    tipo: fc.constant('propone' as const),
+    caso: fc.array(numero, { minLength: 1, maxLength: 2 }),
+  }),
 );

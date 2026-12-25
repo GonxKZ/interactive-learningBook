@@ -24,7 +24,11 @@ const sangriaDe = (linea: string): number => (linea.length - linea.trimStart().l
 /** «falla por desbordamiento»: sin artículo cabe en media página. */
 const porQue = (fallo: Props['estado']['fallo']): string => FALLA[fallo].replace(/^(?:una?|el) /u, '');
 
-function Trazo({ numero, pasos, largo }: Record<'numero' | 'largo', number> & { readonly pasos: readonly Paso[] }) {
+function Trazo({
+  numero,
+  pasos,
+  largo,
+}: Record<'numero' | 'largo', number> & { readonly pasos: readonly Paso[] }) {
   const { esta, vuelve } = vidaDe(numero, pasos);
   return (
     <svg viewBox={`0 0 ${largo} 1`} preserveAspectRatio="none" aria-hidden="true">
@@ -142,9 +146,7 @@ function LoQueSeDecide({ estado, pieza, relacion }: Pick<Props, 'estado' | 'piez
           <b data-valor>{pruebas.length}</b> {pruebas.length === 1 ? 'prueba' : 'pruebas'}
         </span>
         <span {...pieza('cuenta/largo')}>
-          <b data-valor>
-            {acabado ? 'No sobra ninguna sola' : `La siguiente, sin ${valor('cuenta/largo')}`}
-          </b>
+          <b data-valor>{acabado ? 'No sobra ninguna sola' : `La siguiente, sin ${valor('cuenta/largo')}`}</b>
         </span>
       </p>
     </div>

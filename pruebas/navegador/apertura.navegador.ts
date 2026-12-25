@@ -3,6 +3,7 @@
  * teclado, todo cabe en su página en cualquier ventana, y sin JavaScript o sin movimiento se lee lo mismo.
  */
 import { fileURLToPath } from 'node:url';
+import { gzipSync } from 'node:zlib';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
@@ -76,6 +77,43 @@ test('con la tapa puesta solo se pide lo que se ve: los dibujos esperan a que ha
   await tapa(page).click();
   await abierto(page);
   await expect.poll(() => dibujos(DE_LA_VUELTA).length).toBe(6);
+});
+
+test('al llegar se piden menos de 60 KB de JavaScript, y nada cambia de sitio', async ({ browser }, info) => {
+  for (const viewport of [
+    { width: 1920, height: 1080 },
+    { width: 390, height: 844 },
+  ])
+    for (const direccion of ['', '#p1']) {
+      const contexto = await browser.newContext({ viewport });
+      const pagina = await contexto.newPage();
+      const guiones: Promise<Buffer>[] = [];
+      pagina.on('response', (respuesta) => {
+        if (respuesta.url().endsWith('.js')) guiones.push(respuesta.body());
+      });
+      await pagina.addInitScript(() => {
+        window.saltos = [];
+        new PerformanceObserver((lista) => {
+          for (const salto of lista.getEntries()) window.saltos?.push(JSON.stringify(salto));
+        }).observe({ type: 'layout-shift', buffered: true });
+        new PerformanceObserver((lista) => {
+          const mayor = lista.getEntries().at(-1);
+          window.mayor = { cuando: mayor?.startTime ?? 0, que: JSON.stringify(mayor) };
+        }).observe({ type: 'largest-contentful-paint', buffered: true });
+      });
+      await pagina.goto(`${servidor.origen}${direccion}`, { waitUntil: 'load' });
+      const pesan = (await Promise.all(guiones)).reduce((suma, guion) => suma + gzipSync(guion).length, 0);
+      await pagina.waitForTimeout(3000);
+      const { saltos, mayor } = await pagina.evaluate(() => ({ saltos: window.saltos, mayor: window.mayor }));
+      const donde = `${viewport.width} × ${viewport.height}, /${direccion}`;
+      info.annotations.push({
+        type: 'medida',
+        description: `${donde}: ${(pesan / 1024).toFixed(1)} KB de JavaScript, y lo mayor se pinta a los ${(mayor?.cuando ?? 0).toFixed(0)} ms`,
+      });
+      expect(pesan, donde).toBeLessThan(60 * 1024);
+      expect(saltos, donde).toEqual([]);
+      await contexto.close();
+    }
 });
 
 test('se abre con un toque, y al volver sigue abierto', async ({ page }) => {
@@ -416,6 +454,7 @@ test('si se gira el teléfono con la película en marcha, queda el dibujo de la 
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(`${servidor.origen}#una-tecla`);
   await abierto(page);
+  await expect(page.locator('.paginas .plancha[data-cual="de-pie"] [data-intro]')).toBeInViewport();
   await page.keyboard.press('Enter');
   test.skip(!(await saleLaPelicula(page)), 'aquí no se puede pintar en 3D');
   await page.setViewportSize({ width: 844, height: 390 });
@@ -463,6 +502,37 @@ test('mientras el motor se prepara, la tecla se queda hundida y la película esp
   expect(Number(await page.locator('.paginas [data-perfil]').getAttribute('aria-valuenow'))).toBeLessThan(2);
 });
 
+test('si los avisos de que el lienzo se ve llegan tarde y juntos, la película sale igual', async ({
+  page,
+}) => {
+  test.setTimeout(120_000);
+  // Con el equipo ocupado, Chrome dice de una vez que el lienzo aún no estaba en la página y que ya se ve.
+  await page.addInitScript(() => {
+    const Vigia = window.IntersectionObserver;
+    window.IntersectionObserver = class extends Vigia {
+      constructor(avisar: IntersectionObserverCallback, opciones?: IntersectionObserverInit) {
+        const juntos: IntersectionObserverEntry[] = [];
+        super((avisos, vigia) => {
+          juntos.push(...avisos);
+          if (avisos.some(({ isIntersecting }) => isIntersecting)) avisar(juntos.splice(0), vigia);
+          else window.guardados = juntos.length;
+        }, opciones);
+      }
+    };
+  });
+  await page.goto(`${servidor.origen}#p1`);
+  await abierto(page);
+  const preparado = await page
+    .waitForFunction(() => (window.guardados ?? 0) > 0, null, { timeout: 20_000 })
+    .then(
+      () => true,
+      () => false,
+    );
+  test.skip(!preparado, 'aquí no se puede pintar en 3D');
+  await page.keyboard.press('Enter');
+  expect(await saleLaPelicula(page)).toBe(true);
+});
+
 test('si a mitad de la película se pierde la tarjeta, se queda el grabado', async ({ page }) => {
   test.setTimeout(120_000);
   await page.goto(`${servidor.origen}#p1`);
@@ -482,6 +552,12 @@ test('si a mitad de la película se pierde la tarjeta, se queda el grabado', asy
 
 declare global {
   interface Window {
+    /** Lo que ha cambiado de sitio desde que se empezó a cargar. */
+    saltos?: string[];
+    /** Lo mayor que se ha pintado, y a los cuántos milisegundos. */
+    mayor?: { cuando: number; que: string };
+    /** Los avisos de que algo no se ve que aún no se han entregado. */
+    guardados?: number;
     /** Si la tarjeta puede decir ya que ha acabado de compilar. */
     compilado?: boolean;
     /** Lo que ha costado cada imagen desde que se abrió la página. */
@@ -524,7 +600,7 @@ function apuntarImagenes(): void {
 
 /**
  * Lo que tarda esta máquina en lo que otra libre, a 4 GHz, hace en un milisegundo: un millón de multiplicaciones que
- * esperan cada una a la anterior. Con esto la cuenta vale igual con el equipo cargado o con el reloj bajo.
+ * esperan cada una a la anterior. Con esto la cuenta vale igual con el reloj bajo.
  */
 function unMilisegundo(): number {
   const veces = Array.from({ length: 9 }, () => {
@@ -535,6 +611,9 @@ function unMilisegundo(): number {
   });
   return veces.sort((a, b) => a - b)[4] ?? 1;
 }
+
+/** Con un milisegundo que cuesta más que esto, hay otros programas quitándole el procesador a la página. */
+const OCUPADO = 1.6;
 
 const mediana = (valores: readonly number[]): number =>
   valores.toSorted((a, b) => a - b)[Math.floor(valores.length / 2)] ?? 0;
@@ -645,9 +724,14 @@ test('la hoja que gira lleva las láminas en el mismo sitio que la página que s
   await page.setViewportSize({ width: 1920, height: 1080 });
   await page.goto(`${servidor.origen}#p1`);
   await abierto(page);
-  const alGirar = alturasDeLosGrabados(page, '[data-cara="reverso"]');
-  await page.keyboard.press('ArrowRight');
-  const enLaHoja = await alGirar;
+  // Se coge por la esquina y se queda a medias: por despacio que vaya el equipo, hay un reverso que medir.
+  const esquina = await page.locator('.agarre[data-paso="siguiente"]').boundingBox();
+  if (esquina === null) throw new Error('no hay por dónde coger la hoja');
+  await page.mouse.move(esquina.x + esquina.width / 2, esquina.y + esquina.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(600, 800, { steps: 8 });
+  const enLaHoja = await alturasDeLosGrabados(page, '[data-cara="reverso"]');
+  await page.mouse.up();
   await expect(page.locator('.franja')).toHaveCount(0);
   expect(enLaHoja).toHaveLength(4);
   expect(enLaHoja).toEqual(await alturasDeLosGrabados(page, 'main'));
@@ -766,7 +850,14 @@ test('cada imagen de la película cuesta menos de ocho milisegundos de JavaScrip
   const sale = await saleLaPelicula(page);
   test.skip(!sale, 'aquí no se puede pintar en 3D');
   const perfil = page.locator('.paginas [data-perfil]');
-  const medidas: { hasta: number; ms: number; llamadas: number; pintadas: number; pasadas: number }[] = [];
+  const medidas: {
+    hasta: number;
+    ms: number;
+    lento: number;
+    llamadas: number;
+    pintadas: number;
+    pasadas: number;
+  }[] = [];
   // De la sala a la placa, los chips, los vasos, el canal y la vuelta.
   for (const hasta of [3, 6, 9, 12, 18, 24, 29]) {
     await page.evaluate(() => window.imagenes?.splice(0));
@@ -781,15 +872,23 @@ test('cada imagen de la película cuesta menos de ocho milisegundos de JavaScrip
     medidas.push({
       hasta,
       ms: mediana(imagenes.map(({ ms }) => ms)) / Math.max(1, lento),
+      lento,
       llamadas: mediana(imagenes.map(({ llamadas }) => llamadas)),
       pintadas: imagenes.length,
       pasadas: pasadas.length,
     });
   }
   await info.attach('coste por imagen', { body: JSON.stringify(medidas), contentType: 'application/json' });
-  for (const { hasta, ms, llamadas } of medidas) {
+  for (const { hasta, ms, lento, llamadas } of medidas) {
     expect(llamadas, `llamadas a la tarjeta hasta el segundo ${hasta}`).toBeLessThan(300);
-    // En la CI no hay tarjeta gráfica, y lo que tarda no dice nada.
-    if (process.env['CI'] === undefined) expect(ms, `milisegundos hasta el segundo ${hasta}`).toBeLessThan(8);
+    // En la CI no hay tarjeta gráfica, y lo que tarda no dice nada. Con el equipo lleno de otros programas, tampoco: a la
+    // página le quitan el procesador a mitad de una imagen, y el reloj sigue.
+    if (process.env['CI'] !== undefined) continue;
+    if (lento < OCUPADO) expect(ms, `milisegundos hasta el segundo ${hasta}`).toBeLessThan(8);
+    else
+      info.annotations.push({
+        type: 'sin medir',
+        description: `hasta el segundo ${hasta}: el equipo está ocupado, y un milisegundo cuesta ${lento.toFixed(1)}`,
+      });
   }
 });

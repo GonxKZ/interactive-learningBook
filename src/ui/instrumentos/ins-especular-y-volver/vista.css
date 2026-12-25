@@ -1,0 +1,411 @@
+@import '../formas/formas.css';
+
+@layer componentes {
+  /* Las dos mesas comparten sus tres renglones, y lo que se ha visto queda a la altura de lo que se supone. */
+  .apuesta-mesas {
+    display: grid;
+    grid-template-rows: auto repeat(3, auto);
+    grid-template-columns: minmax(0, 1fr) 1.75rem minmax(0, 1fr);
+    row-gap: 2px;
+    font-size: 0.75rem;
+  }
+
+  .apuesta-mesa {
+    display: grid;
+    grid-row: 2 / span 3;
+    grid-column: 1;
+    grid-template-rows: subgrid;
+    box-sizing: border-box;
+    padding: 0 0.375rem;
+    border: var(--trazo) solid var(--linea-firme);
+    border-radius: 3px;
+    background: var(--papel-elevado);
+  }
+
+  .apuesta-codigo {
+    display: contents;
+  }
+
+  .apuesta-codigo > .apuesta-mesa {
+    grid-column: 3;
+  }
+
+  .apuesta-mesa[data-trabaja] {
+    border-color: var(--acento);
+    box-shadow: inset 0 0 0 var(--trazo) var(--acento);
+  }
+
+  .apuesta-codigo[data-hay='no'] > .apuesta-mesa {
+    border-style: dashed;
+    background: none;
+    color: var(--tinta-secundaria);
+  }
+
+  .apuesta-codigo[data-hay='tirado'] > .apuesta-mesa {
+    border: var(--trazo) dashed var(--tinta);
+    background: repeating-linear-gradient(-45deg, var(--papel-hundido) 0 4px, var(--papel-elevado) 4px 8px);
+  }
+
+  .apuesta-mesa > p {
+    display: flex;
+    gap: var(--e1);
+    justify-content: space-between;
+    align-items: center;
+    min-block-size: max(var(--dedo), 1.5rem);
+    line-height: 1.15;
+  }
+
+  .apuesta-mesa > p > b {
+    font-weight: var(--peso-fuerte);
+  }
+
+  /* Quién es y cómo está. Debajo, lo que gasta. */
+  .apuesta-mesa > .apuesta-quien {
+    flex-wrap: wrap;
+    align-content: start;
+    padding-block: 0.25rem;
+    gap: 0 var(--e1);
+  }
+
+  .apuesta-quien > small {
+    flex: 1 0 100%;
+    color: var(--tinta-secundaria);
+    font-size: var(--letra-chica);
+  }
+
+  /* — El dato y su forma ————————————————————————————————————————————————————————— */
+
+  .apuesta-forma {
+    display: inline-block;
+    flex: none;
+    box-sizing: border-box;
+    inline-size: 1rem;
+    aspect-ratio: 1;
+    border: 1.5px solid var(--tinta);
+    background: var(--papel-elevado);
+  }
+
+  .apuesta-forma[data-clase='decimal'] {
+    border-radius: 50%;
+  }
+
+  .apuesta-forma[data-clase='texto'] {
+    rotate: 45deg;
+    scale: 0.8;
+  }
+
+  .apuesta-placa {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    min-block-size: 2.625rem;
+    font-size: var(--letra-chica);
+  }
+
+  .apuesta-hueco {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    justify-content: center;
+    align-items: center;
+    color: var(--tinta-secundaria);
+    line-height: 1.1;
+  }
+
+  /* Un hueco cerrado está tapado con rayas. Uno abierto deja ver el fondo. */
+  .apuesta-hueco > .apuesta-forma {
+    border: var(--trazo) dashed var(--linea-firme);
+    background: repeating-linear-gradient(0deg, var(--linea-firme) 0 1px, transparent 1px 4px);
+  }
+
+  .apuesta-hueco[data-abierto] {
+    color: var(--tinta);
+  }
+
+  .apuesta-hueco[data-abierto] > .apuesta-forma {
+    border: 1.5px solid var(--tinta);
+    background: var(--papel-hundido);
+  }
+
+  .apuesta-hueco[data-llega='cabe'] > .apuesta-forma {
+    border-color: var(--acento);
+    background: var(--acento);
+  }
+
+  .apuesta-hueco[data-llega='choca'] {
+    color: var(--tinta);
+    text-decoration: line-through;
+  }
+
+  .apuesta-hueco[data-llega='choca'] > .apuesta-forma {
+    border: 2px solid var(--tinta);
+    background:
+      linear-gradient(45deg, transparent calc(50% - 1px), var(--tinta) 0 calc(50% + 1px), transparent 0),
+      linear-gradient(-45deg, transparent calc(50% - 1px), var(--tinta) 0 calc(50% + 1px), transparent 0),
+      var(--papel-elevado);
+  }
+
+  /* Ocupa lo mismo que los huecos y la salida, que son los que vendrán a su sitio. */
+  .apuesta-mesa > .apuesta-vacio {
+    grid-row: span 2;
+    min-block-size: calc(2.625rem + max(var(--dedo), 1.5rem));
+    text-wrap: balance;
+  }
+
+  .apuesta-contador > span {
+    display: flex;
+    flex: 1;
+    gap: 2px;
+  }
+
+  .apuesta-contador i {
+    flex: 0 1 0.5rem;
+    box-sizing: border-box;
+    block-size: 0.625rem;
+    border: var(--trazo) solid var(--linea-firme);
+    border-radius: 1px;
+  }
+
+  .apuesta-contador i[data-lleno] {
+    border-color: var(--acento);
+    background: var(--acento);
+  }
+
+  .apuesta-contador > b {
+    white-space: nowrap;
+  }
+
+  /* La llamada que viene espera encima de la mesa a la que va a ir. */
+  .apuesta-siguiente {
+    position: relative;
+    display: flex;
+    grid-row: 1;
+    grid-column: 1;
+    gap: 0.375rem;
+    justify-content: center;
+    align-items: center;
+    min-block-size: max(var(--dedo), 1.5rem);
+    margin-block-end: 0.375rem;
+    white-space: nowrap;
+  }
+
+  .apuesta-siguiente[data-va='codigo'] {
+    grid-column: 3;
+  }
+
+  .apuesta-siguiente::after {
+    position: absolute;
+    inset-block-start: 100%;
+    inline-size: 0.5rem;
+    block-size: 0.3125rem;
+    background: var(--tinta-secundaria);
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
+    content: '';
+  }
+
+  .apuesta-siguiente > code {
+    padding: 0;
+    background: none;
+    font-family: var(--letra-codigo);
+    font-size: var(--letra-de-dato);
+  }
+
+  .apuesta-siguiente > .apuesta-forma {
+    inline-size: 0.75rem;
+  }
+
+  /* — De una mesa a la otra ——————————————————————————————————————————————————————— */
+
+  .apuesta-flecha {
+    --hilo: 1.5px;
+    --color: var(--linea-firme);
+
+    position: relative;
+    display: block;
+    grid-row: 3;
+    grid-column: 2;
+    align-self: center;
+    block-size: 0.625rem;
+    margin-inline: 2px;
+    background: linear-gradient(var(--color) 0 0) center / 100% var(--hilo) no-repeat;
+  }
+
+  .apuesta-flecha::after {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: 0;
+    inline-size: 0.5rem;
+    background: var(--color);
+    clip-path: polygon(0 0, 100% 50%, 0 100%);
+    content: '';
+  }
+
+  .apuesta-flecha[data-va='izquierda'] {
+    scale: -1 1;
+  }
+
+  .apuesta-flecha:is([data-va='izquierda'], [data-de]) {
+    grid-row: 4;
+  }
+
+  .apuesta-flecha:is([data-ahora], [data-encendida]) {
+    --hilo: 2.5px;
+    --color: var(--acento);
+  }
+
+  /* — Lo que se gasta ————————————————————————————————————————————————————————————— */
+
+  .apuesta-cuentas {
+    display: grid;
+    grid-template-rows: auto 5.5rem auto;
+    grid-template-columns: 3.25rem minmax(0, 1fr);
+    row-gap: 2px;
+  }
+
+  .apuesta-leyenda {
+    display: flex;
+    flex-wrap: wrap;
+    grid-column: 1 / -1;
+    gap: 0 var(--e4);
+    font-size: 0.75rem;
+  }
+
+  .apuesta-leyenda > span {
+    display: inline-flex;
+    gap: 0.375rem;
+    align-items: center;
+    min-block-size: max(var(--dedo), 1.5rem);
+  }
+
+  .apuesta-leyenda i {
+    inline-size: 1.25rem;
+    border-block-start: 2.5px solid var(--acento);
+  }
+
+  .apuesta-leyenda [data-trazo='sin'] > i {
+    border-block-start: 1.5px dashed var(--tinta);
+  }
+
+  .apuesta-leyenda b {
+    font-weight: var(--peso-fuerte);
+  }
+
+  .apuesta-cuentas small {
+    color: var(--tinta-secundaria);
+    font-size: var(--letra-chica);
+    line-height: 1.1;
+  }
+
+  .apuesta-pasos {
+    position: relative;
+  }
+
+  .apuesta-pasos > small {
+    position: absolute;
+    inset-block-end: calc(var(--alto) * 100%);
+    inset-inline-end: 0.375rem;
+    /* El cero se apoya en el eje, y los demás van a la mitad de su raya. */
+    translate: 0 min(50%, var(--alto) * 1000%);
+  }
+
+  .apuesta-cuentas > svg {
+    inline-size: 100%;
+    block-size: 100%;
+    border-block-end: var(--trazo) solid var(--linea-firme);
+    border-inline-start: var(--trazo) solid var(--linea-firme);
+    overflow: visible;
+  }
+
+  .apuesta-cuentas path {
+    fill: none;
+    stroke: var(--acento);
+    stroke-width: 2.5px;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .apuesta-cuentas path[data-trazo='sin'] {
+    stroke: var(--tinta);
+    stroke-width: 1.5px;
+    stroke-dasharray: 5 4;
+  }
+
+  .apuesta-eje {
+    align-self: center;
+  }
+
+  .apuesta-cola {
+    display: grid;
+    grid-template-columns: repeat(var(--llamadas), minmax(0, 1fr));
+    justify-items: center;
+    align-items: center;
+    min-block-size: max(var(--dedo), 1.25rem);
+  }
+
+  .apuesta-cola > .apuesta-forma {
+    inline-size: min(0.75rem, 100% - 2px);
+  }
+
+  /* Hueca si la hizo el intérprete, y llena si la hizo el código. La general, a medias, porque también es más lenta. */
+  .apuesta-cola > [data-como='con-guardas'] {
+    border-color: var(--acento);
+    background: var(--acento);
+  }
+
+  .apuesta-cola > [data-como='general'] {
+    border-color: var(--acento);
+    background: linear-gradient(0deg, var(--acento) 50%, var(--papel-elevado) 0);
+  }
+
+  .apuesta-cola > [data-como='vuelve'] {
+    border: 2px solid var(--tinta);
+    background: repeating-linear-gradient(90deg, var(--tinta) 0 1px, var(--papel-elevado) 1px 3px);
+  }
+
+  .apuesta-cola > [data-como='espera'] {
+    border: var(--trazo) solid var(--linea-firme);
+    background: none;
+  }
+
+  @container vista (max-width: 22rem) {
+    .apuesta-mesas {
+      grid-template-columns: minmax(0, 1fr) 1.375rem minmax(0, 1fr);
+    }
+
+    .apuesta-mesa {
+      padding-inline: 0.25rem;
+    }
+  }
+
+  /* Con la letra al doble en un teléfono, una mesa debajo de otra. */
+  @container vista (max-width: 12rem) {
+    .apuesta-mesas {
+      grid-template-rows: none;
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .apuesta-mesa,
+    .apuesta-codigo > .apuesta-mesa {
+      grid-row: auto;
+      grid-column: 1;
+      grid-template-rows: auto;
+    }
+
+    .apuesta-siguiente[data-va='codigo'] {
+      grid-column: 1;
+    }
+
+    .apuesta-flecha,
+    .apuesta-flecha:is([data-va='izquierda'], [data-de]) {
+      grid-row: 3;
+      grid-column: 1;
+      justify-self: center;
+      inline-size: 1.25rem;
+      margin-block: 0.375rem;
+      rotate: 90deg;
+    }
+
+    .apuesta-flecha:is([data-va='izquierda'], [data-de]) {
+      translate: 2rem;
+    }
+  }
+}

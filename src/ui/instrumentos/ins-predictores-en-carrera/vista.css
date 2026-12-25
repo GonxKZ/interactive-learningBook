@@ -1,0 +1,397 @@
+@import '../formas/formas.css';
+
+@layer componentes {
+  .carrera-tira {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--e3);
+    align-items: center;
+    font-size: 0.75rem;
+  }
+
+  .carrera-tira > p {
+    display: flex;
+    gap: var(--e1);
+    align-items: center;
+    min-block-size: max(var(--dedo), 1.5rem);
+  }
+
+  .carrera-tira > p > b {
+    font-weight: var(--peso-fuerte);
+  }
+
+  /* Una cinta de papel con una letra por casilla. */
+  .carrera-cinta {
+    display: grid;
+    grid-auto-columns: minmax(0, 1.625rem);
+    grid-auto-flow: column;
+  }
+
+  .carrera-cinta > :is(i, button) {
+    display: grid;
+    position: relative;
+    place-items: center;
+    box-sizing: border-box;
+    block-size: max(var(--dedo), 1.625rem);
+    margin: 0;
+    margin-inline-end: -1px;
+    padding: 0;
+    border: var(--trazo) solid var(--linea-firme);
+    border-radius: 0;
+    background: var(--papel-elevado);
+    color: var(--tinta);
+    font-family: var(--letra-codigo);
+    font-size: var(--letra-de-dato);
+    font-style: normal;
+  }
+
+  .carrera-cinta > [data-viene] {
+    box-shadow: inset 0 -3px 0 var(--acento);
+  }
+
+  .carrera-tira[data-se-cambia] > .carrera-cinta {
+    --alto: 2rem;
+    --toque: max(0px, (44px - var(--alto)) / 2);
+
+    grid-auto-columns: minmax(0, 2.75rem);
+    inline-size: 100%;
+    padding-block: var(--toque);
+  }
+
+  .carrera-tira[data-se-cambia] > .carrera-cinta > * {
+    block-size: var(--alto);
+    border-color: var(--tinta);
+  }
+
+  /* Se aciertan aunque el dedo caiga un poco por encima o por debajo. */
+  .carrera-cinta > button::after {
+    position: absolute;
+    inset: calc(-1 * var(--toque) - 1px) 0;
+    content: '';
+  }
+
+  .carrera-cinta > button:hover {
+    background: var(--papel-hundido);
+  }
+
+  /* — La hoja de la carrera, con una columna por salto y otra para el que viene ———————————— */
+
+  .carrera-hoja {
+    display: grid;
+    /* Los cuatro últimos van un poco aparte, para que el borde que los rodea no toque ninguna letra. */
+    grid-template-columns:
+      max-content repeat(20, minmax(0, 1fr)) 3px repeat(4, minmax(0, 1fr)) 3px
+      1.125rem 1.25rem;
+    font-size: 0.75rem;
+  }
+
+  .carrera-fila {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    align-items: stretch;
+    min-block-size: max(var(--dedo), 1.5rem);
+    border-block-end: var(--trazo) solid var(--linea);
+  }
+
+  .carrera-fila[data-cual='sitios'] {
+    min-block-size: 0.875rem;
+    border: 0;
+    color: var(--tinta-secundaria);
+  }
+
+  .carrera-fila > span:first-child {
+    display: flex;
+    align-items: center;
+    padding-inline-end: 0.375rem;
+    white-space: nowrap;
+  }
+
+  .carrera-fila :is(i, b, em) {
+    display: grid;
+    place-items: center;
+    font-family: var(--letra-codigo);
+    font-size: var(--letra-chica);
+    font-style: normal;
+    font-weight: inherit;
+    line-height: 1;
+  }
+
+  .carrera-fila > i:nth-of-type(21) {
+    grid-column-start: 23;
+  }
+
+  .carrera-fila > b {
+    grid-column-start: 28;
+  }
+
+  /* El salto C es el que se puede acertar. Su columna va de arriba abajo para seguirlo con la vista. */
+  .carrera-fila i[data-sitio='C'] {
+    background: var(--papel-hundido);
+  }
+
+  .carrera-fila[data-cual] > i:not([data-falla])[data-sitio]:empty {
+    background-image: radial-gradient(circle, var(--linea-firme) 1px, transparent 1.5px);
+  }
+
+  .carrera-fila > i[data-falla]::before {
+    inline-size: calc(100% - 2px);
+    block-size: 0.75rem;
+    background: var(--tinta-secundaria);
+    content: '';
+  }
+
+  .carrera-fila > i[data-falla][data-nuevo]::before {
+    background: var(--acento);
+  }
+
+  /* A y B van al azar y no hay quien los acierte. Lo que se compara son los fallos de C. */
+  .carrera-hoja[data-con-sitios] i[data-falla]:not([data-sitio='C'])::before {
+    opacity: 0.4;
+  }
+
+  .carrera-fila i[data-nuevo]:not(:empty) {
+    color: var(--acento);
+  }
+
+  /* Los cuatro últimos, que son lo que miran gshare y el perceptrón. */
+  .carrera-historia {
+    display: grid;
+    grid-column: 23 / span 4;
+    grid-template-columns: subgrid;
+    position: relative;
+  }
+
+  .carrera-historia::before {
+    position: absolute;
+    inset: 1px -2.5px;
+    border: 1.5px solid var(--tinta);
+    border-radius: 3px;
+    content: '';
+    pointer-events: none;
+  }
+
+  .carrera-historia > i[data-de-partida] {
+    color: var(--tinta-secundaria);
+    text-decoration: underline dotted;
+  }
+
+  .carrera-fila > b {
+    margin: 3px 1px;
+    border: var(--trazo) dashed var(--linea-firme);
+    border-radius: 2px;
+  }
+
+  .carrera-fila > b:empty,
+  .carrera-fila[data-cual='sitios'] > b {
+    margin-block: 0;
+    border-color: transparent;
+  }
+
+  .carrera-fila > em {
+    justify-items: end;
+  }
+
+  /* — Lo que guarda cada uno ————————————————————————————————————————————————————— */
+
+  .carrera-memorias {
+    display: grid;
+    grid-template-columns: max-content max-content max-content minmax(0, 1fr) 6rem;
+    gap: 3px 0.5rem;
+    font-size: var(--letra-chica);
+  }
+
+  .carrera-memoria {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    align-items: center;
+    min-block-size: max(var(--dedo), 1.75rem);
+  }
+
+  .carrera-memoria[data-cual='nombres'] {
+    min-block-size: 0;
+    color: var(--tinta-secundaria);
+  }
+
+  /* Los nombres van arriba, una vez. Donde no caben en fila, cada cosa lleva el suyo. */
+  .carrera-memoria > small {
+    display: none;
+    color: var(--tinta-secundaria);
+    font-size: inherit;
+  }
+
+  .carrera-memoria b {
+    font-family: var(--letra-codigo);
+    font-size: var(--letra-de-dato);
+    font-weight: inherit;
+  }
+
+  .carrera-memoria[data-viene] > span:first-child {
+    color: var(--acento);
+    font-weight: var(--peso-fuerte);
+  }
+
+  .carrera-bit,
+  .carrera-dos {
+    display: flex;
+    gap: 4px;
+    justify-content: center;
+    align-items: center;
+    min-inline-size: max(var(--dedo), 1.5rem);
+    block-size: max(var(--dedo), 1.5rem);
+  }
+
+  .carrera-bit {
+    box-sizing: border-box;
+    border: var(--trazo) solid var(--linea-firme);
+    border-radius: 2px;
+  }
+
+  .carrera-vaso {
+    --relleno: var(--linea-firme);
+
+    box-sizing: border-box;
+    block-size: 1.375rem;
+    border: var(--trazo) solid var(--linea-firme);
+    border-block-start: 0;
+    background: linear-gradient(to top, var(--relleno) calc(var(--nivel) * 100%), transparent 0);
+  }
+
+  /* Con dos rayas o tres apuesta que sí. */
+  .carrera-vaso[data-apuesta='si'] {
+    --relleno: var(--acento);
+
+    border-color: var(--acento);
+  }
+
+  .carrera-vaso[data-sin-estrenar] {
+    border-color: transparent;
+    border-block-end: var(--trazo) dotted var(--linea-firme);
+  }
+
+  .carrera-vaso[data-toca] {
+    outline: 2px solid var(--tinta);
+    outline-offset: 1px;
+  }
+
+  .carrera-dos > .carrera-vaso {
+    inline-size: 0.625rem;
+  }
+
+  .carrera-vasos {
+    display: grid;
+    grid-template-columns: repeat(16, minmax(0, 1fr));
+    gap: 2px;
+    max-inline-size: 14rem;
+  }
+
+  /* Un peso a favor sube y uno en contra baja. */
+  .carrera-pesos {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    font-family: var(--letra-codigo);
+    line-height: 1.1;
+    text-align: center;
+  }
+
+  .carrera-pesos > span {
+    display: grid;
+    justify-items: center;
+  }
+
+  .carrera-pesos i {
+    position: relative;
+    inline-size: 0.625rem;
+    block-size: 1rem;
+    background: linear-gradient(var(--linea-firme) 0 0) center / 100% 1px no-repeat;
+  }
+
+  .carrera-pesos i::before {
+    position: absolute;
+    inset-inline: 0;
+    block-size: calc(var(--peso) * 50%);
+    content: '';
+  }
+
+  .carrera-pesos [data-signo='mas'] > i::before {
+    inset-block-end: 50%;
+    background: var(--acento);
+  }
+
+  .carrera-pesos [data-signo='menos'] > i::before {
+    inset-block-start: 50%;
+    background: var(--tinta-secundaria);
+  }
+
+  @container vista (max-width: 24rem) {
+    .carrera-hoja {
+      grid-template-columns:
+        max-content repeat(20, minmax(0, 1fr)) 3px repeat(4, minmax(0, 1fr)) 3px
+        1rem 1rem;
+      font-size: var(--letra-chica);
+    }
+
+    .carrera-memoria[data-cual='nombres'] > span > span {
+      display: none;
+    }
+  }
+
+  /* Con la letra al doble en un teléfono, los 24 saltos van en dos renglones de doce, con el nombre encima. */
+  @container vista (max-width: 12rem) {
+    .carrera-hoja {
+      grid-template-columns: repeat(12, minmax(0, 1fr)) 1.125rem 1.25rem;
+    }
+
+    .carrera-fila {
+      grid-auto-rows: max(var(--dedo), 1.25rem);
+      padding-block-end: 0.25rem;
+    }
+
+    .carrera-fila > span:first-child {
+      grid-column: 1 / -1;
+    }
+
+    .carrera-fila > i:nth-of-type(13) {
+      grid-column-start: 1;
+    }
+
+    .carrera-fila > i:nth-of-type(21) {
+      grid-column-start: auto;
+    }
+
+    .carrera-fila > .carrera-historia {
+      grid-column: 9 / span 4;
+    }
+
+    .carrera-historia::before {
+      inset-inline: 0;
+    }
+
+    .carrera-fila > b {
+      grid-column-start: 13;
+    }
+
+    .carrera-memorias {
+      grid-template-columns: max-content minmax(0, 1fr);
+      gap: 0.5rem;
+    }
+
+    .carrera-memoria[data-cual='nombres'] {
+      display: none;
+    }
+
+    .carrera-memoria > small {
+      display: block;
+    }
+
+    .carrera-memoria > span:first-child {
+      grid-column: 1 / -1;
+      border-block-end: var(--trazo) solid var(--linea);
+    }
+
+    .carrera-memoria > :is(.carrera-bit, .carrera-dos) {
+      justify-self: start;
+    }
+  }
+}

@@ -282,11 +282,13 @@
 
   /* — Las dos varas ——————————————————————————————————————————————————————————— */
 
+  /* Una marca cada 16 KiB, a la escala de lo demás: el dibujo entero son 400. Una vara más larga lleva más marcas. */
   .cima {
+    --marca: calc(var(--alto) / 25);
     --marcas: repeating-linear-gradient(
       to top,
-      var(--papel-elevado) 0 calc(12.5% - 1px),
-      var(--tinta) calc(12.5% - 1px) 12.5%
+      var(--papel-elevado) 0 calc(var(--marca) - 1px),
+      var(--tinta) calc(var(--marca) - 1px) var(--marca)
     );
   }
 

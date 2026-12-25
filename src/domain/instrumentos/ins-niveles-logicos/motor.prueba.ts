@@ -208,11 +208,18 @@ describe('lo que se lee al tocar cada pieza', () => {
       id: 'cable',
       padre: null,
       nombre: 'Cable',
-      valor: '1 de 3 tramos cruzados',
+      valor: '1 de 3 tramos cruzados, y los demás con una puerta al final',
       explicacion: 'En cada tramo, a cada cifra se le suman o se le quitan hasta 0,4 V al azar.',
       partes: ['tramo-1', 'tramo-2', 'tramo-3'],
       relaciones: [],
     });
+  });
+
+  it('el cable dice si a los tramos que quedan les falta la puerta, y al final no queda ninguno', () => {
+    const sin = hacer(motor.iniciar({ ...CON, tramos: 2 }), { tipo: 'puertas', hay: false });
+    expect(motor.examinar(sin, 'cable')?.valor).toBe('0 de 2 tramos cruzados, y los demás sin puerta');
+    const fin = hacer(sin, { tipo: 'tramo' }, { tipo: 'tramo' });
+    expect(motor.examinar(fin, 'cable')?.valor).toBe('2 de 2 tramos cruzados');
   });
 
   it('el receptor pone una x donde no se puede leer', () => {

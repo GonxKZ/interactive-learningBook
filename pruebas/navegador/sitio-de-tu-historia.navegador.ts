@@ -40,6 +40,8 @@ async function tocarla(figura: Element): Promise<Medida> {
         ? [uno]
         : [],
     );
+  const delDibujo = (): readonly HTMLElement[] =>
+    visibles('.banco__dibujo :is(button, input):not([data-pieza])', HTMLElement);
   const boton = (nombre: string): HTMLElement | undefined =>
     visibles('button', HTMLElement).find(
       (uno) => uno.textContent.trim().toLocaleLowerCase('es') === nombre.toLocaleLowerCase('es'),
@@ -169,9 +171,7 @@ async function tocarla(figura: Element): Promise<Medida> {
           },
         })),
       ),
-      visibles('.banco__dibujo :is(button, input):not([data-pieza])', HTMLElement).map((uno) =>
-        tocar(`al tocar «${uno.textContent}» en el dibujo`, uno),
-      ),
+      delDibujo().map((uno) => tocar(`al tocar «${uno.textContent}» en el dibujo`, uno)),
     ].flatMap((deUnaClase) => repartidas(deUnaClase, deCada));
 
   boton('Prefiero mirar sin apostar')?.click();
@@ -179,6 +179,31 @@ async function tocarla(figura: Element): Promise<Medida> {
   medir('al empezar a mirar');
 
   let cambios = 0;
+  /** Hace una cosa y, si con ella cambia la historia, recorre la nueva y vuelve a la del libro. */
+  const probar = async ({ cuando, hacer }: Cambio, pasos: number): Promise<boolean> => {
+    await hacer();
+    await dibujada();
+    medir(cuando);
+    if (boton('Borra lo último') === undefined) return false;
+    cambios += 1;
+    for (let dados = 0; dados < pasos; dados += 1) {
+      await enLaTira((tira) => Math.min(Number(tira.max), tira.valueAsNumber + 1));
+      medir(`${cuando} y seguir`);
+    }
+    await enLaTira((tira) => Number(tira.max));
+    medir(`${cuando} e ir al final`);
+    boton('Que siga')?.click();
+    await dibujada();
+    medir(`${cuando} y dejar que siga`);
+    boton('vuelve a la del libro')?.click();
+    await dibujada();
+    medir(`${cuando} y volver a la del libro`);
+    return true;
+  };
+
+  await enLaTira(() => 0);
+  /** Cómo sale cada botón del dibujo, para devolver a su sitio el que se ha movido. */
+  const deSalida = delDibujo().map(({ outerHTML }) => outerHTML);
   // Casi todo se cambia antes de empezar. Con la historia a medias, o acabada, basta con mirar que tampoco empuja.
   for (const { parte, deCada, pasos } of [
     { parte: 0, deCada: 6, pasos: 10 },
@@ -191,25 +216,33 @@ async function tocarla(figura: Element): Promise<Medida> {
     for (let cual = 0; ; cual += 1) {
       const una = posibles(deCada)[cual];
       if (una === undefined) break;
-      const { cuando, hacer } = una;
-      await hacer();
-      await dibujada();
-      medir(cuando);
-      if (boton('Borra lo último') === undefined) continue;
-      cambios += 1;
-      for (let dados = 0; dados < pasos; dados += 1) {
-        await enLaTira((tira) => Math.min(Number(tira.max), tira.valueAsNumber + 1));
-        medir(`${cuando} y seguir`);
+      if (await probar(una, pasos)) await situarse();
+    }
+  }
+
+  // Hay botones que solo preparan lo que hará otro: un mando se mueve y no pasa nada hasta que se pulsa el reloj. Si
+  // nada ha cambiado la historia, se mueve cada uno y se pulsa el último, con los demás como salieron.
+  if (cambios === 0) {
+    const soltar = async (): Promise<void> => {
+      for (const [cual, antes] of deSalida.entries()) {
+        // Con esos toques da la vuelta entera el que más posiciones tiene.
+        for (let toques = 0; toques < 4 && delDibujo()[cual]?.outerHTML !== antes; toques += 1) {
+          delDibujo()[cual]?.click();
+          await dibujada();
+        }
       }
-      await enLaTira((tira) => Number(tira.max));
-      medir(`${cuando} e ir al final`);
-      boton('Que siga')?.click();
-      await dibujada();
-      medir(`${cuando} y dejar que siga`);
-      boton('vuelve a la del libro')?.click();
-      await dibujada();
-      medir(`${cuando} y volver a la del libro`);
-      await situarse();
+    };
+    for (const cual of repartidas([...deSalida.keys()].slice(0, -1), 6)) {
+      await enLaTira(() => 0);
+      await soltar();
+      const [uno, ultimo] = [delDibujo()[cual], delDibujo().at(-1)];
+      if (uno === undefined || ultimo === undefined) continue;
+      const hacer = async (): Promise<void> => {
+        uno.click();
+        await dibujada();
+        ultimo.click();
+      };
+      await probar({ cuando: `al tocar «${uno.textContent}» y después «${ultimo.textContent}»`, hacer }, 10);
     }
   }
   return { cambios, saltos: [...saltos.values()] };

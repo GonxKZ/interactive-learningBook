@@ -1,0 +1,62 @@
+{
+  "id": "particulas-en-cpu/instrucciones",
+  "huella": "c6090d0876f809100925ca95a3a533be0be7936135ef7cd6960f9e7e474ef1b3",
+  "huellas": {
+    "manifiesto": "bf05b5fa11bf232ae8560d8df6f340fc2abcae848f26ea52dd5367427997b2da",
+    "archivos": [
+      {
+        "nombre": "comun.hpp",
+        "huella": "07f365cc3b7ad121cb4eeda9e4578eb3ddcde8db41c64b5f2e12310d27604ee1"
+      },
+      {
+        "nombre": "rejilla.hpp",
+        "huella": "a09299bea11ed984ef103470d2e2360ca60bf438ec41cc7581045652847e19e5"
+      },
+      {
+        "nombre": "columnas.hpp",
+        "huella": "210fc152c741ffcabb0da04feda6ea886cdda9867e31ea01761a9294d8be893f"
+      },
+      {
+        "nombre": "p4.cpp",
+        "huella": "9f943de2000689983ed33ecb73bce05263a17bbd55bd228ff3b68ccdcf6932e7"
+      },
+      {
+        "nombre": "p5.cpp",
+        "huella": "52ad4d1c23a1c0d1360b32d2d8e7be624dc817797e88f95d6f4f9ddb04ed15ec"
+      },
+      {
+        "nombre": "un-paso.cpp",
+        "huella": "ca86c6845781ceb587b7e77e39242200bab9bd43beb115d8d21f8ee3ee02c587"
+      },
+      {
+        "nombre": "contar.cpp",
+        "huella": "a120c3e52238448b90c00ba70c133d5c50ccf7d94eb13ef8ad1a48e8e55b027e"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-24T20:27:17.712Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "valgrind": "valgrind-3.26.0"
+  },
+  "pasos": [
+    {
+      "id": "cuenta",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra contar.cpp -o contar\ng++ -std=c++23 -O2 -fno-tree-vectorize -ffp-contract=off -DVERSION='\"p4.cpp\"' un-paso.cpp -o p4\ng++ -std=c++23 -O3 -march=znver4 -ffp-contract=off -DVERSION='\"p5.cpp\"' un-paso.cpp -o p5\n./contar ./p4 && ./contar ./p5",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "p4  1373 instrucciones por partícula y paso\np5   784 instrucciones por partícula y paso\n",
+      "errores": ""
+    },
+    {
+      "id": "saltos",
+      "orden": "g++ -std=c++23 -O2 -fno-tree-vectorize -ffp-contract=off p4.cpp -o suelta-p4\ng++ -std=c++23 -O3 -march=x86-64-v3 -ffp-contract=off p5.cpp -o suelta-p5\nfor v in p4 p5; do\n  valgrind --tool=cachegrind --cache-sim=no --branch-sim=yes --cachegrind-out-file=/dev/null ./suelta-$v 4096 20 2026 2>&1 >/dev/null |\n    awk -v v=$v '/Branches/ {b = $3} /Mispredicts/ {m = $3} END {printf \"%s  saltos %s  fallados %s\\n\", v, b, m}'\ndone",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "p4  saltos 7,299,812  fallados 893,450\np5  saltos 10,420,719  fallados 1,891,267\n",
+      "errores": ""
+    }
+  ]
+}

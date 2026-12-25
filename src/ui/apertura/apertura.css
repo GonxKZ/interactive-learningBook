@@ -801,9 +801,15 @@
     );
     mask:
       linear-gradient(rgb(0 0 0 / var(--suelta, 0)) 0 0) add,
-      radial-gradient(var(--radios) at var(--centro), #000 var(--firme, 46%), transparent 100%) intersect,
-      var(--junto-x, linear-gradient(#000 0 0)) add,
-      var(--junto-y, linear-gradient(#000 0 0));
+      radial-gradient(var(--radios) at var(--centro), #000 var(--firme, 46%), transparent) intersect,
+      linear-gradient(
+          #000 calc(100% - var(--hoja-abajo, 0px) - var(--funde)),
+          transparent calc(100% - var(--hoja-abajo, 0px) - 2px)
+        )
+        intersect,
+      var(--junto, linear-gradient(#000 0 0)) add,
+      linear-gradient(var(--bajo-el-texto, #000 0 0)) intersect,
+      var(--renglones, linear-gradient(#000 0 0));
   }
 
   .escenario[data-llena] {
@@ -812,6 +818,21 @@
 
   .escenario__lamina {
     position: absolute;
+  }
+
+  /* La pantalla del grabado, que se queda encima del lienzo hasta que la de verdad se enciende (`pantalla-impresa.ts`). */
+  .escenario__pantalla {
+    position: absolute;
+    transform-origin: 0 0;
+    background: light-dark(var(--tinta), var(--papel));
+  }
+
+  .escenario__pantalla text {
+    white-space: pre;
+  }
+
+  .escenario__pantalla text[data-respuesta] {
+    fill: var(--encendida);
   }
 
   /* El lomo se hunde también en la película: está en estas dos páginas, no encima de ellas. */
@@ -827,7 +848,7 @@
     pointer-events: none;
   }
 
-  @media (min-width: 64rem) and (min-aspect-ratio: 6/5) {
+  @media ((min-width: 64rem) and (min-aspect-ratio: 6/5)) or ((min-width: 40rem) and (max-height: 32rem)) {
     .escenario {
       --pliegue: linear-gradient(
         90deg,

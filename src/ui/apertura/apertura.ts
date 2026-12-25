@@ -21,8 +21,16 @@ const EN_EL_PERFIL: Readonly<Record<string, number>> = {
   End: Infinity,
 };
 
+/** Lo que se espera, en milisegundos, a que la hoja que lleva hasta la tecla acabe de pasar. */
+const PARA_LLEGAR = 4000;
 /** Donde no hay tarjeta gráfica que valga, la tecla pasa la página: el descenso está grabado a la vuelta. */
 const DESCENSO = '#descenso';
+
+/** Si la página del ordenador es una de las que se ven. */
+function seVeLaTecla(): boolean {
+  const pagina = document.querySelector('.paginas .pliego[data-lado="derecha"]')?.getBoundingClientRect();
+  return pagina !== undefined && pagina.left < innerWidth && pagina.right > 0;
+}
 
 function atenderIntro(pase: Pase): void {
   const empezar = async (): Promise<void> => {
@@ -35,9 +43,28 @@ function atenderIntro(pase: Pase): void {
     const enAlgo =
       evento.target instanceof Element && evento.target.closest('a, button, input, [role]') !== null;
     if (evento.key !== 'Enter' || evento.defaultPrevented || evento.repeat || enAlgo || pase.enMarcha) return;
-    const delante = document.querySelector('.paginas .pliego[data-lado="derecha"]')?.getBoundingClientRect();
-    if (delante === undefined || delante.left > innerWidth || delante.right < 0) return;
-    void empezar();
+    if (seVeLaTecla()) void empezar();
+  });
+  // Y la palabra del texto. Si el ordenador está en la página siguiente, el enlace lleva hasta allí y entonces se pulsa.
+  const libro = document.querySelector<HTMLElement>('[data-libro]');
+  document.querySelector('.paginas [data-a-la-tecla]')?.addEventListener('click', (evento) => {
+    if (seVeLaTecla()) {
+      evento.preventDefault();
+      void empezar();
+      return;
+    }
+    // Recién abierto, el libro también avisa de que está quieto sin haber pasado ninguna hoja: ese aviso no es.
+    const llegada = new AbortController();
+    const signal = AbortSignal.any([llegada.signal, AbortSignal.timeout(PARA_LLEGAR)]);
+    libro?.addEventListener(
+      'libro:pagina-quieta',
+      () => {
+        if (!seVeLaTecla()) return;
+        llegada.abort();
+        void empezar();
+      },
+      { signal },
+    );
   });
 }
 

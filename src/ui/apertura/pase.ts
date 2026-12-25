@@ -4,7 +4,7 @@
  */
 import { hondura, medida } from './escala.ts';
 import { PARADAS } from './paradas.ts';
-import type { Giro, Rodaje } from './rodaje.ts';
+import type { Arranque, Giro, Rodaje } from './rodaje.ts';
 import { Rotulo } from './rotulo.ts';
 
 const GRADOS_POR_PIXEL = 0.25;
@@ -26,15 +26,22 @@ interface Vuelta {
   /** En milisegundos, como el reloj: lo que tarda en llegar a su sitio y, después, en ser papel. */
   readonly dura: number;
   readonly funde: number;
-  readonly acabar: () => void;
+  readonly acabada: PromiseWithResolvers<void>;
 }
 
 export class Pase {
   private readonly aire: HTMLElement;
   private readonly perfil: HTMLElement;
   private readonly fin: number;
+  /** Entre qué segundos llena la página. Fuera de ahí se está fundiendo con el papel, y no se para. */
+  private readonly enElAire: readonly [number, number];
   private readonly quieto = window.matchMedia('(prefers-reduced-motion: reduce)');
   private rodaje: Rodaje | null = null;
+  /** El que se está preparando, y cómo acaba. */
+  private enCamino: Rodaje | null = null;
+  private llega: Promise<Arranque> | null = null;
+  /** Cuántas veces se ha recogido: lo que se pidió antes de la última ya no vale. */
+  private recogidas = 0;
   private t = 0;
   private corre = false;
   /** A dónde lleva el dedo en el perfil. */
@@ -57,10 +64,13 @@ export class Pase {
     this.aire = aire;
     this.perfil = perfil;
     this.fin = Number(perfil.getAttribute('aria-valuemax') ?? 0);
+    const [desde = 0, hasta = this.fin] = (perfil.dataset['enElAire'] ?? '').split(' ').map(Number);
+    this.enElAire = [desde, hasta];
   }
 
+  /** Desde que se pide hasta que vuelve a ser papel. */
   get enMarcha(): boolean {
-    return this.rodaje !== null;
+    return this.rodaje !== null || this.llega !== null;
   }
 
   get segundo(): number {
@@ -69,7 +79,8 @@ export class Pase {
 
   /** Empieza desde la tecla. Devuelve `false` si aquí no se puede pintar en 3D. */
   async empezar(): Promise<boolean> {
-    if (!(await this.levantar())) return false;
+    const como = await this.levantar();
+    if (como !== 'listo') return como === 'retirado';
     this.corre = !this.quieto.matches;
     if (!this.corre) this.t = PARADAS[0]?.t ?? 0;
     this.seguir();
@@ -103,14 +114,14 @@ export class Pase {
     this.seguir();
   }
 
-  async irA(segundo: number, enElPerfil: boolean): Promise<boolean> {
-    if (!(await this.levantar())) return false;
+  async irA(segundo: number, enElPerfil: boolean): Promise<void> {
     this.callar();
+    // Se apunta antes de esperar: mientras se prepara, el dedo puede haberse ido ya a otro sitio o haberse levantado.
     this.enElPerfil = enElPerfil;
-    this.hacia = limitar(segundo, 0, this.fin - 0.02);
+    this.hacia = limitar(segundo, ...this.enElAire);
+    if ((await this.levantar()) !== 'listo') return;
     if (this.quieto.matches) this.t = this.hacia;
     this.seguir();
-    return true;
   }
 
   dejarElPerfil(): void {
@@ -144,49 +155,82 @@ export class Pase {
 
   /** La deja caer en su página en esos segundos. Termina cuando ya es papel. */
   posar(segundos = VUELTA): Promise<void> {
-    const { rodaje } = this;
-    if (rodaje === null) return Promise.resolve();
+    const { rodaje, vuelta } = this;
+    if (rodaje === null) {
+      this.recoger();
+      return Promise.resolve();
+    }
     this.callar();
     if (this.quieto.matches) {
       this.recoger();
       return Promise.resolve();
     }
-    const pintar = rodaje.posar(this.t, this.giro);
-    const funde = Math.min(FUNDIDO, segundos * 0.4);
-    return new Promise((acabar) => {
-      this.vuelta = {
-        pintar,
-        desde: performance.now(),
-        dura: (segundos - funde) * 1000,
-        funde: funde * 1000,
-        acabar,
-      };
-      this.seguir();
-    });
+    const ahora = performance.now();
+    const funde = Math.min(FUNDIDO, segundos * 0.4) * 1000;
+    const dura = segundos * 1000 - funde;
+    const acabada = vuelta?.acabada ?? Promise.withResolvers();
+    if (vuelta === null) {
+      const pintar = rodaje.posar(this.t, this.giro);
+      this.vuelta = { pintar, desde: ahora, dura, funde, acabada };
+    } else if (dura < vuelta.dura) {
+      // Ya estaba volviendo, y ahora corre prisa: sigue desde donde va, más deprisa.
+      const hecho = limitar((ahora - vuelta.desde) / vuelta.dura, 0, 1);
+      this.vuelta = { ...vuelta, desde: ahora - hecho * dura, dura, funde };
+    }
+    this.seguir();
+    return acabada.promise;
   }
 
   medir(): void {
-    this.rodaje?.medir();
-    this.seguir();
+    // Al girar un teléfono cambia de lámina: aquella de la que salió la película ya no está, y no hay a dónde volver.
+    const seHaIdo = [this.enCamino, this.rodaje].some((uno) => uno?.medir() === false);
+    if (seHaIdo) this.recoger();
+    else this.seguir();
   }
 
-  private async levantar(): Promise<boolean> {
-    if (this.rodaje !== null) return true;
+  private levantar(): Promise<Arranque> {
+    if (this.rodaje !== null) return Promise.resolve('listo');
+    return (this.llega ??= this.preparar());
+  }
+
+  private async preparar(): Promise<Arranque> {
+    // La tecla se queda hundida mientras tanto. Casi siempre está ya todo a punto y no llega a verse.
+    document.documentElement.dataset['pulsada'] = '';
+    const { recogidas } = this;
     const { montarRodaje } = await pedirRodaje();
+    if (recogidas !== this.recogidas) return 'retirado';
     // A doble página o en una sola: la que se vea.
     const plancha = [...document.querySelectorAll<HTMLElement>('.paginas [data-plancha]')].find(
       ({ offsetWidth }) => offsetWidth > 0,
     );
-    this.rodaje = plancha === undefined ? null : montarRodaje(this.aire, plancha);
-    if (this.rodaje === null) return false;
-    delete document.documentElement.dataset['contada'];
-    this.apuntar(this.rodaje.poner(this.t, this.giro));
-    // El lienzo ya tiene el dibujo cuando empieza a verse: ni un parpadeo.
-    this.rodaje.pintarYa();
+    const alPerder = (): void => {
+      this.recoger();
+    };
+    const rodaje = plancha === undefined ? null : montarRodaje(this.aire, plancha, alPerder);
+    if (rodaje === null) {
+      this.recoger();
+      return 'perdido';
+    }
+    this.enCamino = rodaje;
+    const como = await rodaje.listo;
+    if (como === 'listo') this.estrenar(rodaje);
+    return como;
+  }
+
+  /** El motor ya puede: el lienzo toma el sitio del grabado, con el mismo dibujo. */
+  private estrenar(rodaje: Rodaje): void {
+    this.enCamino = null;
+    this.llega = null;
+    this.rodaje = rodaje;
+    const { dataset } = document.documentElement;
+    delete dataset['pulsada'];
+    delete dataset['contada'];
+    this.apuntar(rodaje.poner(this.t, this.giro));
+    // Ya pintado cuando empieza a verse: ni un parpadeo.
+    rodaje.pintarYa();
     this.impresas = [...document.querySelectorAll<HTMLElement>('.paginas .plancha')];
     this.relevar(this.quieto.matches ? 1 : 0);
-    document.documentElement.dataset['rodando'] = '';
-    return true;
+    dataset['rodando'] = '';
   }
 
   private seguir(): void {
@@ -233,7 +277,7 @@ export class Pase {
     }
   }
 
-  private volver({ pintar, desde, dura, funde, acabar }: Vuelta, ahora: number): void {
+  private volver({ pintar, desde, dura, funde, acabada }: Vuelta, ahora: number): void {
     const pasado = ahora - desde;
     pintar(suave(limitar(pasado / dura, 0, 1)));
     this.relevar(Math.min(this.relevo, 1 - (pasado - dura) / funde));
@@ -242,7 +286,7 @@ export class Pase {
       return;
     }
     this.recoger();
-    acabar();
+    acabada.resolve();
   }
 
   /** Reparte lo que se ve entre la película y el grabado que hay debajo. */
@@ -260,16 +304,22 @@ export class Pase {
     cancelAnimationFrame(this.pendiente);
     this.pendiente = 0;
     const { dataset } = document.documentElement;
+    delete dataset['pulsada'];
     delete dataset['rodando'];
     delete dataset['relevado'];
     this.aire.style.opacity = '';
     for (const impresa of this.impresas) impresa.style.opacity = '';
     this.impresas = [];
     this.relevo = 0;
-    this.rodaje?.retirar();
+    this.recogidas += 1;
+    this.llega = null;
+    const suyos = [this.rodaje, this.enCamino];
     this.rodaje = null;
+    this.enCamino = null;
+    for (const uno of suyos) uno?.retirar();
     this.vuelta = null;
     this.hacia = null;
+    this.enElPerfil = false;
     this.corre = false;
     this.t = 0;
     this.antes = 0;

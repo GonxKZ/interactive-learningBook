@@ -264,6 +264,15 @@ test('la respuesta está debajo de una solapa que no mueve la página', async ({
   expect((await uno.boundingBox())?.height).toBe(antes?.height);
 });
 
+test('por la solapa cerrada no se ve nada de lo que tapa', async ({ page }) => {
+  await abrir(page);
+  const solapa = banco(page, 0).locator('.solapa');
+  await solapa.scrollIntoViewIfNeeded();
+  const conRespuesta = await solapa.screenshot();
+  await page.addStyleTag({ content: '.solapa__debajo * { visibility: hidden !important }' });
+  expect((await solapa.screenshot()).equals(conRespuesta)).toBe(true);
+});
+
 for (const ancho of [320, 390, 516, 548, 1024, 1440]) {
   test(`a ${ancho} píxeles la lámina mide lo mismo en todos los pasos de cada escena`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });

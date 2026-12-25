@@ -499,6 +499,9 @@
   }
 
   .solapa__hoja {
+    /* Por encima de lo que tapa, que también puede tener su sitio puesto a mano. */
+    position: relative;
+    z-index: 1;
     display: grid;
     place-items: center;
     padding: var(--e2) var(--e4);

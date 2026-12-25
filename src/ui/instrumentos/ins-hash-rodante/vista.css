@@ -213,6 +213,13 @@
     border-block-end: 1px solid var(--linea);
   }
 
+  /* En lo estrecho, estos dos rótulos ocupan un renglón o dos según el número que lleven al lado: siempre hay sitio para dos. */
+  @container rodar (14rem <= width < 24rem) {
+    .rodar-cuentas > :is(:first-child, .rodar-buscado) {
+      min-block-size: 2.5em;
+    }
+  }
+
   .rodar-cuentas > p > span {
     color: var(--tinta-secundaria);
   }

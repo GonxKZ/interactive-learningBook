@@ -226,11 +226,22 @@ export interface Hilo {
 }
 
 export function hiloDe({ direccion, fase, fisica }: Acceso): Hilo {
+  const [pide, final] = [direccion / KIB, ESPACIO / KIB];
   return {
-    pide: direccion >= ESPACIO ? ESPACIO / KIB + FUERA : direccion / KIB,
+    pide: pide < final ? pide : Math.max(pide, final + FUERA),
     llega: fisica === null ? null : fisica / KIB,
     cortado: fase === 'excepcion',
   };
+}
+
+/** Lo que hay en la RAM donde está una dirección física: un trozo de alguien o, si no se miran los límites, un hueco. */
+export function enQueCae(zonas: readonly Zona[], fisica: number): string | null {
+  const dentro = ({ base, tamano }: Pick<Zona, 'base' | 'tamano'>): boolean =>
+    fisica >= base && fisica < base + tamano;
+  const zona = zonas.find(dentro);
+  if (zona !== undefined) return idDeZona(zona);
+  const hueco = huecos(zonas).find(dentro);
+  return hueco === undefined ? null : `hueco-${hueco.base / KIB}`;
 }
 
 // — La cuenta ——————————————————————————————————————————————————————————————————
@@ -300,7 +311,9 @@ function renglonDeLaBase({ esquema, acceso }: Estado, { base, limite, trozo }: T
   if (acceso === null || !haPasado(acceso, 'comprobar')) return renglon('base', rotulo);
   if (acceso.fallo === 'permiso') return renglon('base', `no deja ${acceso.operacion}`, { sale: 'no' });
   if (acceso.fallo === 'sin-pagina') return renglon('base', `línea ${String(trozo)} vacía`, { sale: 'no' });
-  if (acceso.fase === 'excepcion' || base === null) return renglon('base', rotulo);
+  // Si la suma se sale de la RAM es que se ha sumado.
+  const sinSumar = acceso.fase === 'excepcion' && acceso.fallo !== 'fuera-de-la-ram';
+  if (sinSumar || base === null) return renglon('base', rotulo);
   if (esquema === 'paginas') {
     return renglon('base', `marco ${base / PAGINA}`, { signo: '+', numero: numeroEscrito(base) });
   }
@@ -311,10 +324,11 @@ function renglonDeLaBase({ esquema, acceso }: Estado, { base, limite, trozo }: T
 }
 
 function renglonDelResultado(acceso: Acceso | null): Renglon {
-  if (acceso?.fase === 'excepcion') {
-    const numero = acceso.fallo === 'fuera-de-la-ram' ? 'nadie contesta' : 'excepción';
-    return renglon('fisica', '', { numero, sale: 'no' });
+  if (acceso?.fallo === 'fuera-de-la-ram') {
+    const numero = numeroEscrito((acceso.base ?? 0) + acceso.desplazamiento);
+    return renglon('fisica', 'nadie contesta', { numero, sale: 'no' });
   }
+  if (acceso?.fase === 'excepcion') return renglon('fisica', '', { numero: 'excepción', sale: 'no' });
   if (acceso?.fase !== 'hecho' || acceso.fisica === null) return renglon('fisica', 'física');
   const { cae, fisica, programa } = acceso;
   const ajena = cae !== null && cae !== programa;

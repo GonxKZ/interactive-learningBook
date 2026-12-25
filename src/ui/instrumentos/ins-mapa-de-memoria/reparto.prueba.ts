@@ -93,6 +93,17 @@ test('en el edificio quedan las señales de los accesos anteriores, y la del que
   expect(todas[4]?.x).toBeGreaterThan(todas[3]?.x ?? 1);
 });
 
+test('quien está llamando se queda a la izquierda de la señal que ya había en esa puerta', () => {
+  // El quinto va a ejecutar donde el cuarto ha escrito.
+  const estado = tras(LOS_CINCO, 9);
+  const anterior = senales(estado).find(({ region }) => region === 'perifericos');
+  const ahora = adondeVa(estado);
+  expect(ahora).toMatchObject({ region: 'perifericos', como: 'va' });
+  expect(ahora?.x).toBeLessThan(anterior?.x ?? 0);
+  // Si no había ninguna, llama justo donde cae.
+  expect(adondeVa(tras(LOS_CINCO, 7))?.x).toBe(anterior?.x);
+});
+
 test('dos accesos iguales dejan una sola señal', () => {
   expect(senales(tras([leer(0x20000100), leer(0x20000100), leer(0)]))).toHaveLength(1);
 });

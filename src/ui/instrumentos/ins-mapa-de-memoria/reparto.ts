@@ -63,7 +63,7 @@ export interface Senal {
   readonly como: Como;
 }
 
-/** Lo que se aparta la señal de un fallo de la que ha dejado, en la misma dirección, un acceso que sí ha valido. */
+/** Lo que se aparta una señal de otra que está en la misma dirección. */
 const AL_LADO = 0.07;
 
 /** Dónde deja su señal un acceso. Lo que falla en casa de alguien se pone al lado, para no tapar a lo que acertó. */
@@ -88,7 +88,12 @@ export function adondeVa(estado: Estado): Destino | null {
   const hecho = hechos.at(-1);
   const hacia = examinar(estado, 'acceso')?.relaciones[0]?.hacia;
   if (hacia === undefined) return null;
-  if (enCurso !== null) return { ...sitioDe(enCurso.pedido, 'va'), hacia, bit: enCurso.bit };
+  if (enCurso !== null) {
+    const llama = sitioDe(enCurso.pedido, 'va');
+    // Si en esa puerta ya hay una señal, se queda un poco antes, que es por donde llega.
+    const ocupada = senales(estado).some(({ region, x }) => region === llama.region && x === llama.x);
+    return { ...llama, x: ocupada ? Math.max(0, llama.x - AL_LADO) : llama.x, hacia, bit: enCurso.bit };
+  }
   return hecho === undefined ? null : { ...sitioDe(hecho.pedido, comoAcabo(hecho)), hacia, bit: hecho.bit };
 }
 

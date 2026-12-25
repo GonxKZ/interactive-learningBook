@@ -10,7 +10,7 @@ export const idDeEnvio = (envio: number): IdPieza => `red/paquete-${envio}`;
 export const piezas = (): readonly IdPieza[] => ['cliente', 'red', 'servidor'];
 
 /** Los renglones del diario que caben en el dibujo. */
-const VENTANA = 6;
+export const VENTANA = 6;
 export const losUltimos = ({ diario }: Pick<Estado, 'diario'>): readonly Renglon[] => diario.slice(-VENTANA);
 
 const cifra = (nombre: string, valor: string): Cifra => ({ nombre, valor, categoria: 'ilustracion' });

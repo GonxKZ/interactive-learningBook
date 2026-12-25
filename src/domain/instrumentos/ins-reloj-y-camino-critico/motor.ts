@@ -14,7 +14,7 @@ import {
   registro,
   sumador,
 } from '#dominio/circuitos/con-memoria.ts';
-import type { Bits, Nand } from '#dominio/circuitos/con-memoria.ts';
+import type { Bit, Bits, Nand } from '#dominio/circuitos/con-memoria.ts';
 import type { IdPieza } from '#dominio/compartido/identificadores.ts';
 import { haCambiado } from '#dominio/laboratorios/nucleo/motor.ts';
 import type { Motor, PiezaViva, Transicion } from '#dominio/laboratorios/nucleo/motor.ts';
@@ -27,6 +27,13 @@ export interface Configuracion {
   readonly lista: readonly number[];
 }
 
+/** Cómo estaba todo en un paso que ya ha pasado. */
+export interface Rastro {
+  readonly reloj: Bit;
+  /** A alguna puerta del sumador le quedaba por cambiar. */
+  readonly sumando: boolean;
+}
+
 export interface Estado extends Configuracion {
   readonly paso: number;
   readonly bits: Bits;
@@ -34,6 +41,8 @@ export interface Estado extends Configuracion {
   readonly guardados: readonly (number | null)[];
   /** El último paso en que cambió la salida del sumador. */
   readonly ultimoCambio: number;
+  /** Un renglón por cada paso que ha pasado. */
+  readonly historia: readonly Rastro[];
 }
 
 export type Accion = { readonly tipo: 'paso' } | { readonly tipo: 'hasta-el-flanco' };
@@ -102,6 +111,43 @@ function leerRegistro(cifras: number, bits: Bits): number | null {
   return estaQuieto(segundos, bits) ? guardadoEn({ cifras, bits }) : null;
 }
 
+/**
+ * De qué cifra es una puerta: `f3/5`, `suma3` y `acarreo3` son del sumador, y `r3/segundo/q`, del registro. Las demás del
+ * registro se mueven en cada flanco aunque el bit que guardan sea el mismo, y no cuentan.
+ */
+function piezaDe(salida: string): IdPieza | null {
+  const [, sumando] = /^(?:f|suma|acarreo)(\d+)/u.exec(salida) ?? [];
+  if (sumando !== undefined) return `sumador/cifra-${sumando}`;
+  const [, guardado] = /^r(\d+)\/segundo\/q(?:-barra)?$/u.exec(salida) ?? [];
+  return guardado === undefined ? null : `registro/cifra-${guardado}`;
+}
+
+/** Se pregunta en cada paso por todas las puertas, y son siempre las mismas. */
+const piezas = new Map<number, readonly (readonly [salida: string, pieza: IdPieza])[]>();
+
+function conPieza(cifras: number): readonly (readonly [salida: string, pieza: IdPieza])[] {
+  const hechas = piezas.get(cifras);
+  if (hechas !== undefined) return hechas;
+  const suyas = redDe(cifras).flatMap(({ salida }): readonly (readonly [string, IdPieza])[] => {
+    const pieza = piezaDe(salida);
+    return pieza === null ? [] : [[salida, pieza]];
+  });
+  piezas.set(cifras, suyas);
+  return suyas;
+}
+
+/** Las cifras del sumador a las que les queda alguna puerta por cambiar, y las del registro que van a enseñar otra cosa. */
+export function porCambiar({ cifras, bits }: Pick<Estado, 'cifras' | 'bits'>): ReadonlySet<IdPieza> {
+  const siguientes = pasoDeNand(redDe(cifras), bits);
+  return new Set(
+    conPieza(cifras).flatMap(([salida, pieza]) => (siguientes[salida] === bits[salida] ? [] : [pieza])),
+  );
+}
+
+/** Si a alguna cifra del sumador le queda por cambiar. Mientras tanto, lo que enseña puede no ser la suma. */
+export const estaSumando = (estado: Pick<Estado, 'cifras' | 'bits'>): boolean =>
+  [...porCambiar(estado)].some((id) => id.startsWith('sumador/'));
+
 /** Todo quieto, el registro a 0 y el primer dato todavía sin poner. */
 function bitsAlEmpezar(cifras: number): Bits {
   const red = redDe(cifras);
@@ -117,7 +163,7 @@ function bitsAlEmpezar(cifras: number): Bits {
 const sumaDe = ({ cifras, bits }: Pick<Estado, 'cifras' | 'bits'>): number => enNumero('suma', cifras, bits);
 
 /** Lo que tendría que haber en el registro después de guardar `cuantos` números. */
-const correctoTras = ({ lista, cifras }: Configuracion, cuantos: number): number =>
+export const correctoTras = ({ lista, cifras }: Configuracion, cuantos: number): number =>
   lista.slice(0, cuantos).reduce((suma, dato) => suma + dato, 0) % 2 ** cifras;
 
 /** Después del último flanco, el registro todavía necesita que pase un periodo para enseñar lo que guardó. */
@@ -139,7 +185,9 @@ function unPaso(estado: Estado): Estado {
     fase === 0
       ? { ...bits, reloj: 1, ...enBits('b', cifras, lista[flancos] ?? 0) }
       : { ...bits, reloj: fase === Math.floor(periodo / 2) ? 0 : (bits['reloj'] ?? 0) };
-  return { ...estado, paso: ahora, bits: siguientes, guardados, ultimoCambio };
+  const rastro: Rastro = { reloj: estado.bits['reloj'] ?? 0, sumando: estaSumando(estado) };
+  const historia = [...estado.historia, rastro];
+  return { ...estado, paso: ahora, bits: siguientes, guardados, ultimoCambio, historia };
 }
 
 function avanzar(estado: Estado, pasos: number): Transicion<Estado, Suceso> {
@@ -288,7 +336,7 @@ export const motor: Motor<Configuracion, Estado, Accion, Suceso> = {
   iniciar: (configuracion) => {
     const { cifras, lista } = configuracion;
     const bits = { ...bitsAlEmpezar(cifras), ...enBits('b', cifras, lista[0] ?? 0) };
-    return { ...configuracion, paso: 0, bits, guardados: [], ultimoCambio: 0 };
+    return { ...configuracion, paso: 0, bits, guardados: [], ultimoCambio: 0, historia: [] };
   },
   reducir: (estado, { tipo }) => avanzar(estado, tipo === 'paso' ? 1 : quedanHastaElFlanco(estado)),
   siguiente: (estado) => (haAcabado(estado) ? null : { tipo: 'paso' }),
@@ -330,6 +378,10 @@ export const motor: Motor<Configuracion, Estado, Accion, Suceso> = {
         !estaQuieto(redDe(estado.cifras), estado.bits) ||
         guardadoEn({ cifras: estado.cifras, bits: pasoDeNand(redDe(estado.cifras), estado.bits) }) ===
           guardadoEn(estado),
+    },
+    {
+      nombre: 'la historia tiene un renglón por cada paso que ha pasado',
+      seCumple: ({ historia, paso }) => historia.length === paso,
     },
   ],
 };

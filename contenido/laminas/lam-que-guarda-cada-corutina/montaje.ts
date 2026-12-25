@@ -65,7 +65,7 @@ function rejilla(id: string, pieza: string, { bytes, porFila, en, material, llen
 /** Un rótulo de pie delante de lo suyo. `en` es la mitad de su borde de abajo. */
 function rotulo(
   id: string,
-  pieza: string,
+  pieza: string | null,
   [x, y, z]: V3,
   renglones: readonly string[],
   { luz, inclinado = 38, tono = 0 }: { luz: number; inclinado?: number; tono?: number },

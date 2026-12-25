@@ -80,7 +80,10 @@ const MARCO: V3 = [4, 0.5, 2.1];
 const CAPA = 0.56;
 const MARCOS = 3;
 
-const monton: readonly Solido[] = [
+const estaMontado = (hilo: Hilo, { montado }: Estado): boolean =>
+  PORTADORES.some((cual) => montado[cual] === hilo);
+
+const monton = (estado: Estado): readonly Solido[] => [
   caja('monton', null, [0, SUELO, ESTANTE.z], [35.6, ESTANTE.y - SUELO, ESTANTE.fondo], 'carton'),
   tarjeta(
     'monton/nombre',
@@ -91,7 +94,8 @@ const monton: readonly Solido[] = [
   ),
   ...HILOS.map((hilo) =>
     caja(`caja-${String(hilo)}`, 'virtual', enSuCaja(hilo), [CAJA.ancho, CAJA.alto, 3], 'electrodo', {
-      impresos: [letra(String(hilo), 1.7, [CAJA.numero, 0.1])],
+      // Si sus marcos están dentro, ya llevan ellos el número.
+      impresos: estaMontado(hilo, estado) ? [letra(String(hilo), 1.7, [CAJA.numero, 0.1])] : [],
       aparte: [0, 0.8, -0.8],
     }),
   ),
@@ -99,13 +103,14 @@ const monton: readonly Solido[] = [
 
 /* ---- Los portadores ---- */
 
-const EN_X: Readonly<Record<Portador, number>> = { a: 5.6, b: 13.9 };
+const EN_X: Readonly<Record<Portador, number>> = { a: 5.2, b: 12.2 };
 const PLACA = { alto: 0.5, z: 0.5, fondo: 4.8 } as const;
 const PASTILLA = 0.3;
 const BASE = 0.4;
 /** Los marcos del planificador, que están debajo de los de cualquier hilo virtual. */
 const DEBAJO = 2;
-const TIRANTE = 4.3;
+/** Lo bastante altos para que la barra levantada se vea lejos de los marcos. */
+const TIRANTE = 5.8;
 /** Donde se apoya un portador. Dormido, el sistema lo ha quitado del procesador, y queda detrás de él. */
 const apoyo = (cual: Portador, { dormido }: Estado): V3 =>
   cual === 'a' && dormido
@@ -116,7 +121,7 @@ function procesador(cual: Portador, { dormido }: Estado): readonly Solido[] {
   const x = EN_X[cual];
   const libre = cual === 'a' && dormido;
   return [
-    caja(`placa-${cual}`, 'procesador', [x, SUELO, PLACA.z], [7.2, PLACA.alto, PLACA.fondo], 'laca'),
+    caja(`placa-${cual}`, 'procesador', [x, SUELO, PLACA.z], [6.8, PLACA.alto, PLACA.fondo], 'laca'),
     caja(
       `pastilla-${cual}`,
       'procesador',
@@ -129,7 +134,7 @@ function procesador(cual: Portador, { dormido }: Estado): readonly Solido[] {
       id: `patillas-${cual}-${String(lado)}`,
       pieza: 'procesador',
       forma: 'caja',
-      en: [x + lado * 3.35, SUELO + PLACA.alto, PLACA.z - 1.8],
+      en: [x + lado * 3.15, SUELO + PLACA.alto, PLACA.z - 1.8],
       mide: [0.3, 0.12, 0.42],
       material: 'oro',
       copias: { cuantas: [1, 1, 7], paso: [1, 1, 0.6] },
@@ -177,11 +182,11 @@ function portador(cual: Portador, estado: Estado): readonly Solido[] {
         },
       ),
     ),
-    // La barra corre por los tirantes, y al bajar sujeta los marcos.
+    // La barra corre por los tirantes, y al bajar sujeta los marcos. Levantada no sujeta nada, y no lleva nombre.
     caja(`ancla-${cual}`, 'portador/ancla', barra, [5.7, 0.5, 1.15], 'tungsteno', {
       luz: cerrada ? luz('portador/ancla') : 0,
       aparte: [0, 2.8, 0],
-      impresos: [letra('synchronized', 0.7)],
+      impresos: cerrada ? [letra('synchronized', 0.7)] : [],
     }),
   ];
 }
@@ -221,7 +226,7 @@ function marcosDe(hilo: Hilo, estado: Estado): readonly Solido[] {
         impresos: [
           letra(String(hilo), 0.85, [-1.6, 0.56], { letra: 'interfaz' }),
           // El 2 corre hasta que también se pone a leer.
-          letra(hilo === 2 && donde !== undefined ? 'calcula' : 'read', 0.75, [0.15, 0.56]),
+          letra(hilo === 2 && donde !== undefined ? 'calcula' : 'read', 0.82, [0.15, 0.54]),
         ],
         luz: suyo && (toca === 'portador' || luz > 0) ? 1 : 0,
         aparte: [0, aparte[1] + 1, 0],
@@ -235,7 +240,8 @@ function marcosDe(hilo: Hilo, estado: Estado): readonly Solido[] {
 const FILA = 4.1;
 const VIGIA = { x: -12.6, ancho: 10.4, alto: 0.9 } as const;
 const enElVigia = (hilo: Hilo): V3 => [VIGIA.x + (hilo - 3) * 2, SUELO + VIGIA.alto, FILA - 0.3];
-const enLaCola = (sitio: number): V3 => [0.4 - sitio * 2.2, SUELO + 0.35, FILA];
+const EN_LA_COLA = 3;
+const enLaCola = (sitio: number): V3 => [-2.7 - sitio * 1.85, SUELO + 0.35, FILA];
 const RED: V3 = [VIGIA.x, SUELO, -1];
 
 function vigia({ esperan, mensaje, toca, quienes }: Estado): readonly Solido[] {
@@ -307,23 +313,23 @@ function planificador({ cola, montado, toca }: Estado): readonly Solido[] {
   // La horquilla está delante del último que ha puesto a correr, o esperando al primero de la cola.
   const hasta =
     mira && montado.a === 3 ? EN_X.a : toca === 'portador/pila' && montado.b === 1 ? EN_X.b : enLaCola(0)[0];
-  const [van, vuelve] = [enLaCola(3)[0] - 1.3, 17.4];
+  const [van, vuelve] = [enLaCola(EN_LA_COLA - 1)[0] - 1, 15.6];
   const RAIL = FILA + 1.75;
   return [
     caja(
       'cola',
       'planificador/cola',
-      [(enLaCola(0)[0] + enLaCola(3)[0]) / 2, SUELO, FILA],
-      [4 * 2.2 + 0.3, 0.35, 2.2],
+      [enLaCola((EN_LA_COLA - 1) / 2)[0], SUELO, FILA],
+      [EN_LA_COLA * 1.85 + 0.2, 0.35, 2.2],
       'resina',
       { luz: mira ? 0.35 : 0, aparte: [0, 0.8, 0.6] },
     ),
-    ...[0, 1, 2, 3].map((sitio) =>
+    ...Array.from({ length: EN_LA_COLA }, (_, sitio) =>
       caja(
         `cola/sitio-${String(sitio)}`,
         'planificador/cola',
         [enLaCola(sitio)[0], SUELO + 0.3, FILA],
-        [1.85, 0.12, 1.85],
+        [1.65, 0.12, 1.85],
         'silicio',
         { luz: mira && cola.length === 0 ? 0.3 : 0, aparte: [0, 0.8, 0.6] },
       ),
@@ -348,7 +354,7 @@ function planificador({ cola, montado, toca }: Estado): readonly Solido[] {
     tarjeta(
       'planificador/nombre',
       'planificador',
-      [enLaCola(1.5)[0], SUELO + 0.45, FILA + 2.75],
+      [enLaCola((EN_LA_COLA - 1) / 2)[0], SUELO + 0.45, FILA + 2.75],
       { renglones: ['ForkJoinPool'], cuerpo: 1.22, grosor: 0.2 },
       { giro: [36, 0, 0], aparte: [0, 0.4, 1.4] },
     ),
@@ -377,7 +383,7 @@ function ficha(hilo: Hilo, { esperan, cola, montado, toca, quienes }: Estado): S
 
 const solidosDe = (estado: Estado): readonly Solido[] => [
   caja('mesa', null, [0, 0, -0.1], [37.4, SUELO, 15.2], 'papel', { canto: 0.12 }),
-  ...monton,
+  ...monton(estado),
   ...vigia(estado),
   ...planificador(estado),
   ...PORTADORES.flatMap((cual) => [...procesador(cual, estado), ...portador(cual, estado)]),

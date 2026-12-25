@@ -35,6 +35,7 @@ import {
   dondeEsta,
   elAbierto,
   elQueNoCabe,
+  enQueCae,
   estaDentro,
   franjaDe,
   hiloDe,
@@ -268,7 +269,7 @@ function Puente({
   const suyo = acceso?.programa === programa.id ? acceso : null;
   const hilo = suyo === null ? null : hiloDe(suyo);
   const fisica = suyo?.fisica ?? null;
-  const cae = zonas.find(({ base, tamano }) => fisica !== null && fisica >= base && fisica < base + tamano);
+  const cae = fisica === null ? null : enQueCae(zonas, fisica);
   const sinSitio = elQueNoCabe(estado, programa);
   return (
     <div className="tabiques__puente">
@@ -277,16 +278,16 @@ function Puente({
           <path
             key={cinta.zona}
             className="tabiques__cinta"
-            data-pedida={si(cae !== undefined && idDeZona(cae) === cinta.zona)}
+            data-pedida={si(cae === cinta.zona)}
             d={trazoDeCinta(cinta)}
             {...relacion(cinta.parte, cinta.zona)}
           />
         ))}
-        {hilo !== null && hilo.llega !== null && cae !== undefined && (
+        {hilo !== null && hilo.llega !== null && cae !== null && (
           <path
             className="tabiques__hilo"
             d={`M0 ${enLoQueVe(hilo.pide)}${curva(enLoQueVe(hilo.pide), enLaTira(hilo.llega))} ${LADO} ${enLaTira(hilo.llega)}`}
-            {...relacion('acceso', idDeZona(cae))}
+            {...relacion('acceso', cae)}
           />
         )}
         {hilo !== null && <path className="tabiques__punta" d={`M0 ${enLoQueVe(hilo.pide)}h.01`} />}

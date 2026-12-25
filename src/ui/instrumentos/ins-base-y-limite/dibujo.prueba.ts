@@ -17,13 +17,14 @@ import {
   dondeEsta,
   elAbierto,
   elQueNoCabe,
+  enQueCae,
   hiloDe,
   loQuePide,
   marcasDeLaRegla,
   rachas,
   sitioDelNombre,
 } from './dibujo.ts';
-import type { Franja } from './dibujo.ts';
+import type { Franja, Hilo } from './dibujo.ts';
 
 const { motor, escenarios } = mesaDeRepartos;
 type Escena = (typeof escenarios)[number];
@@ -78,6 +79,22 @@ const final = (una: Escena): Estado => {
 function pedir(id: string, programa: string, direccion: number, operacion: 'leer' | 'escribir'): Estado {
   let { estado } = motor.reducir(final(escena(id)), { tipo: 'acceder', programa, direccion, operacion });
   while (estado.tarea !== null) ({ estado } = motor.reducir(estado, { tipo: 'seguir' }));
+  return estado;
+}
+
+/** Un acceso con la comparación quitada y varios programas de 48 KiB, uno encima de otro desde el 64. */
+function pedirSinLimite(programas: readonly string[], direccion: number): Estado {
+  const { configuracion } = escena('libre');
+  let estado = motor.iniciar({ ...configuracion, esquema: 'entero', conLimite: false, guion: [] });
+  const programa = programas.at(-1) ?? '';
+  const ordenes = [
+    ...programas.map((id) => ({ tipo: 'cargar', programa: id }) as const),
+    { tipo: 'acceder', programa, direccion, operacion: 'leer' } as const,
+  ];
+  for (const orden of ordenes) {
+    ({ estado } = motor.reducir(estado, orden));
+    while (estado.tarea !== null) ({ estado } = motor.reducir(estado, { tipo: 'seguir' }));
+  }
   return estado;
 }
 
@@ -149,6 +166,11 @@ describe('la cuenta', () => {
       'base + 65536',
       'del reloj 114788 no',
     ]);
+  });
+
+  it('si la suma se sale de la RAM, se ve cuánto da', () => {
+    const estado = pedirSinLimite(['editor', 'reloj', 'correo', 'juego'], 50_000);
+    expect(escrita(estado)).toEqual(['sin límite', 'base + 212992', 'nadie contesta 262992 no']);
   });
 
   it('se va escribiendo en el orden en que la hace la MMU', () => {
@@ -235,11 +257,22 @@ describe('de lo que ve un programa a la RAM', () => {
     }
   });
 
-  it('el hilo sale de la dirección pedida, y si se pasa del final, de un poco más allá', () => {
-    const llega = pedir('una-suma-por-acceso', 'editor', 17 * KIB, 'leer').acceso;
-    const cortado = pedir('una-suma-por-acceso', 'editor', 60 * KIB, 'leer').acceso;
-    if (llega === null || cortado === null) throw new Error('falta el acceso');
-    expect(hiloDe(llega)).toEqual({ pide: 17, llega: 81, cortado: false });
-    expect(hiloDe(cortado)).toEqual({ pide: 50, llega: null, cortado: true });
+  it('el hilo sale de la dirección pedida, y si se pasa por poco del final, de un poco más allá', () => {
+    const hilo = (direccion: number): Hilo => {
+      const { acceso } = pedir('una-suma-por-acceso', 'editor', direccion, 'leer');
+      if (acceso === null) throw new Error('falta el acceso');
+      return hiloDe(acceso);
+    };
+    expect(hilo(17 * KIB)).toEqual({ pide: 17, llega: 81, cortado: false });
+    expect(hilo(ESPACIO + 100)).toEqual({ pide: 50, llega: null, cortado: true });
+    expect(hilo(60 * KIB)).toEqual({ pide: 60, llega: null, cortado: true });
+  });
+
+  it('una dirección física cae en el trozo de alguien o en un hueco', () => {
+    const { acceso, zonas } = pedirSinLimite(['editor'], 60 * KIB);
+    expect(acceso?.fisica).toBe(124 * KIB);
+    expect(enQueCae(zonas, 124 * KIB)).toBe('hueco-112');
+    expect(enQueCae(zonas, 112 * KIB - 1)).toBe('editor/espacio');
+    expect(enQueCae(zonas, MEMORIA)).toBeNull();
   });
 });

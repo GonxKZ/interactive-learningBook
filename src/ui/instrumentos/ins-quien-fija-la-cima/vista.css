@@ -1,0 +1,492 @@
+/*
+ * Una torre a escala. Todo lo que hay en el campo se coloca desde el suelo y su altura son sus bytes, así que la tapa, las
+ * varas y los trozos se pueden comparar a ojo. Dentro del campo se mide en `--r`, que es la letra de siempre salvo cuando
+ * con ella no cabría el dibujo.
+ */
+@import '../formas/formas.css';
+
+@layer componentes {
+  .cima {
+    --r: 1rem;
+    --pie: max(44px, 2.75rem);
+    --cuentas: 1.875rem;
+    --hueco: 3px;
+    --alto: clamp(
+      15rem,
+      var(--alto-de-dibujo, 24rem) - var(--pie) - var(--cuentas) - 2 * var(--hueco),
+      27rem
+    );
+    /* De izquierda a derecha: las páginas, la torre, la vara de recorte, los banderines y lo que va aparte. */
+    --paginas: 0.75rem;
+    --torre: 28%;
+    --vara: 24px;
+    --banderin: calc(3.75 * var(--r));
+    --junto-a-la-torre: calc(var(--paginas) + 3px + var(--torre));
+    --tras-la-vara: calc(var(--junto-a-la-torre) + var(--vara) + 4px);
+    /* Lo que ocupa a lo alto un letrero de dos renglones, y lo que hay de un banderín al siguiente. */
+    --rotulo: calc(1.75 * var(--r));
+    --piso: calc(1.875 * var(--r));
+
+    display: grid;
+    gap: var(--hueco);
+    grid-template-columns: minmax(0, 1fr);
+    font-size: 0.75rem;
+    line-height: 1.15;
+  }
+
+  .cima,
+  .cima * {
+    box-sizing: border-box;
+  }
+
+  .cima :is(i, p) {
+    margin: 0;
+    font-style: normal;
+  }
+
+  .cima :is(b, small) {
+    font-size: inherit;
+    font-weight: inherit;
+  }
+
+  .cima b {
+    font-family: var(--letra-codigo);
+  }
+
+  .cima strong {
+    font-family: var(--letra-codigo);
+    font-size: calc(0.9375 * var(--r));
+    font-weight: var(--peso-fuerte);
+    line-height: 1;
+  }
+
+  /* Todo se coloca desde el suelo y a la misma escala, esté dentro de lo que esté. */
+  .cima__campo {
+    position: relative;
+    block-size: var(--alto);
+    border-block-end: 2px solid var(--tinta);
+    font-size: calc(0.6875 * var(--r));
+  }
+
+  .cima__campo :where(div, i, .cima__pedido, .cima__umbrales) {
+    position: absolute;
+  }
+
+  :where(
+    .cima__torre,
+    .cima__trozo,
+    .cima__raya,
+    .cima__cima,
+    .cima__antes,
+    .cima__tope,
+    .cima__vara,
+    .cima__pedido,
+    .cima__aparte,
+    .cima__paginas,
+    .cima__paginas > i
+  ) {
+    inset-block-end: calc(var(--en) * var(--alto));
+    block-size: calc(var(--mide) * var(--alto));
+  }
+
+  .cima__rotulo {
+    display: grid;
+    justify-items: start;
+    white-space: nowrap;
+  }
+
+  /* — Las páginas con memoria detrás ————————————————————————————————————————————— */
+
+  .cima__paginas {
+    inset-inline-start: 0;
+    inline-size: var(--paginas);
+    border: 1px solid var(--linea);
+  }
+
+  .cima__paginas > i {
+    inset-inline: 0;
+    background: var(--acento);
+    print-color-adjust: exact;
+  }
+
+  /* — La torre ——————————————————————————————————————————————————————————————— */
+
+  /* Encima de la tapa va su rótulo, que también es del montón. */
+  .cima__torre,
+  .cima__cima {
+    block-size: calc(var(--mide) * var(--alto) + var(--rotulo));
+  }
+
+  .cima__torre {
+    inset-inline-start: calc(var(--paginas) + 3px);
+    inline-size: var(--torre);
+  }
+
+  .cima__trozo {
+    display: flex;
+    inset-inline: 0;
+    align-items: center;
+    padding-inline-start: 0.375rem;
+    border: 1px solid var(--linea-firme);
+    background: color-mix(in oklab, var(--tinta) 5%, var(--papel-elevado));
+    print-color-adjust: exact;
+  }
+
+  /* Como en la página de al lado: un hueco es un agujero, y por él se ve la mesa. */
+  .cima__trozo[data-uso='hueco'] {
+    background: var(--mesa-clara);
+    box-shadow: inset 0 3px 6px -2px var(--sombra-de-papel);
+    color: var(--tinta-secundaria);
+  }
+
+  /* A escala, lo que para la tapa es esto. */
+  .cima__raya {
+    inset-inline: 0;
+    min-block-size: 2px;
+    background: var(--tinta);
+    print-color-adjust: exact;
+  }
+
+  .cima__cima {
+    inset-inline: 0;
+  }
+
+  .cima__cima::after {
+    position: absolute;
+    inset-block: var(--rotulo) 0;
+    inset-inline: -2px;
+    border-block-start: 3px solid var(--acento);
+    background: radial-gradient(circle, var(--linea-firme) 0.7px, transparent 0.9px) 0 0 / 7px 7px;
+    content: '';
+  }
+
+  .cima__tapa {
+    position: absolute;
+    display: grid;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    align-content: center;
+    block-size: var(--rotulo);
+    padding-inline: 0.375rem;
+    border-radius: 0.375rem 0.375rem 0 0;
+    background: var(--acento);
+    color: var(--sobre-acento);
+    print-color-adjust: exact;
+    white-space: nowrap;
+  }
+
+  .cima .cima__tapa > [data-valor] {
+    color: inherit;
+  }
+
+  /* De dónde ha bajado la tapa. */
+  .cima__antes {
+    inset-inline: 0;
+    border-block-start: 2px dashed var(--acento);
+  }
+
+  /* Hasta dónde puede bajar. Asoma por la derecha, y ahí se apoya la vara. */
+  .cima__tope {
+    inset-inline-start: calc(var(--paginas) + 3px);
+    inline-size: calc(var(--torre) + var(--vara));
+    block-size: 3px;
+    background: var(--tinta);
+    print-color-adjust: exact;
+    translate: 0 50%;
+  }
+
+  .cima__tope[data-encendida] {
+    block-size: 5px;
+    background: var(--acento);
+  }
+
+  /* — Los banderines de lo que a escala es una raya ————————————————————————————————————— */
+
+  .cima__banderin {
+    --sube: calc(var(--puesto) * var(--piso));
+
+    display: flex;
+    gap: 0.25rem;
+    inset-block-end: calc(var(--en) * var(--alto) + var(--sube));
+    inset-inline-start: var(--tras-la-vara);
+    align-items: center;
+    inline-size: var(--banderin);
+    block-size: var(--rotulo);
+    padding-inline-start: 0.375rem;
+    border: 1px solid var(--tinta);
+    background: var(--papel-elevado);
+  }
+
+  .cima__banderin[data-uso='tablas'] {
+    background: var(--tinta);
+    color: var(--papel-elevado);
+    print-color-adjust: exact;
+  }
+
+  .cima .cima__banderin[data-uso='tablas'] [data-valor] {
+    color: inherit;
+  }
+
+  .cima__banderin[data-uso='guardado'] {
+    border-style: dashed;
+  }
+
+  /* El asta sale de la raya, pasa por debajo de la vara y sube hasta su banderín. */
+  .cima__banderin > i {
+    inset-block-end: calc(-1 * var(--sube) - 1px);
+    inset-inline-end: 100%;
+    inline-size: calc(var(--vara) + 4px);
+    block-size: calc(var(--sube) + var(--rotulo) / 2);
+    border-block-end: 1.5px solid var(--tinta);
+    border-inline-end: 1.5px solid var(--tinta);
+  }
+
+  .cima__apunta {
+    inset-block-end: calc(var(--en) * var(--alto) + (var(--puesto) + 0.5) * var(--piso));
+    inset-inline-start: calc(var(--tras-la-vara) + var(--banderin));
+    inline-size: 9px;
+    block-size: calc(var(--mide) * var(--alto) + var(--puestos) * var(--piso));
+    border: 1.5px solid var(--tinta-secundaria);
+    border-inline-start: 0;
+    border-start-end-radius: 0.5rem;
+    border-end-end-radius: 0.5rem;
+  }
+
+  .cima__apunta[data-encendida] {
+    border-color: var(--acento);
+    border-width: 2.5px;
+    border-inline-start: 0;
+  }
+
+  .cima__apunta::after {
+    position: absolute;
+    inset-inline-start: -3px;
+    inline-size: 7px;
+    block-size: 9px;
+    background: var(--tinta-secundaria);
+    clip-path: polygon(100% 0, 0 50%, 100% 100%);
+    content: '';
+  }
+
+  .cima__apunta:not([data-hacia-abajo])::after {
+    inset-block-start: -5px;
+  }
+
+  .cima__apunta[data-hacia-abajo]::after {
+    inset-block-end: -5px;
+  }
+
+  .cima__apunta[data-encendida]::after {
+    background: var(--acento);
+  }
+
+  /* — Las dos varas ——————————————————————————————————————————————————————————— */
+
+  .cima {
+    --marcas: repeating-linear-gradient(
+      to top,
+      var(--papel-elevado) 0 calc(12.5% - 1px),
+      var(--tinta) calc(12.5% - 1px) 12.5%
+    );
+  }
+
+  /* Un trozo de vara, para saber qué son las otras dos. */
+  .cima__umbrales {
+    display: flex;
+    gap: 0.25rem;
+    inset-block-start: 0;
+    inset-inline-end: 0;
+    align-items: center;
+    min-block-size: 24px;
+    color: var(--tinta-secundaria);
+  }
+
+  .cima__umbrales::before {
+    inline-size: 8px;
+    block-size: 16px;
+    border: 1px solid var(--tinta);
+    border-block-start-width: 3px;
+    background: linear-gradient(var(--tinta) 0 0) center / 100% 1px no-repeat;
+    print-color-adjust: exact;
+    content: '';
+  }
+
+  .cima__vara {
+    inline-size: var(--vara);
+  }
+
+  .cima__vara[data-cual='recorte'] {
+    inset-inline-start: var(--junto-a-la-torre);
+  }
+
+  .cima__vara[data-cual='mmap'] {
+    inset-inline-end: 0;
+  }
+
+  .cima__vara > i {
+    inset-block: 0;
+    inset-inline: 8px;
+    border: 1px solid var(--tinta);
+    border-block-start-width: 3px;
+    background: var(--marcas);
+    print-color-adjust: exact;
+  }
+
+  .cima__vara > i[data-encendida] {
+    border-color: var(--acento);
+  }
+
+  .cima__vara > .cima__rotulo {
+    position: absolute;
+    inset-block-end: calc(100% + 1px);
+    color: var(--tinta-secundaria);
+  }
+
+  .cima__vara[data-cual='recorte'] > .cima__rotulo {
+    inset-inline-start: 8px;
+  }
+
+  .cima__vara[data-muy-alta] > .cima__rotulo {
+    inset-block: 0 auto;
+    inset-inline-start: calc(100% - 4px);
+  }
+
+  .cima__vara[data-cual='mmap'] > .cima__rotulo {
+    inset-inline-end: 0;
+    justify-items: end;
+  }
+
+  /* — Lo que se pide y lo que va aparte ———————————————————————————————————————————— */
+
+  .cima__pedido,
+  .cima__aparte {
+    display: grid;
+    inset-inline: calc(var(--tras-la-vara) + var(--banderin) + 10px) var(--vara);
+    justify-items: center;
+    max-inline-size: 5rem;
+    margin-inline-start: auto;
+  }
+
+  /* La letra va encima: lo que se pide puede ser una raya. */
+  .cima__pedido {
+    block-size: auto;
+  }
+
+  .cima__pedido > i {
+    position: static;
+    inline-size: 100%;
+    block-size: calc(var(--mide) * var(--alto));
+    min-block-size: 3px;
+    border: 1.5px dashed var(--acento);
+    background: var(--acento-suave);
+    print-color-adjust: exact;
+  }
+
+  .cima__aparte {
+    align-content: center;
+    border: 1px solid var(--linea-firme);
+    background: color-mix(in oklab, var(--tinta) 5%, var(--papel-elevado));
+    print-color-adjust: exact;
+  }
+
+  /* — Las cuentas, lo que está a medias y el mando ————————————————————————————————————— */
+
+  .cima__cuentas {
+    display: grid;
+    grid-template-columns: repeat(4, auto);
+    justify-content: space-between;
+    min-block-size: var(--cuentas);
+  }
+
+  .cima__cuentas > span {
+    display: grid;
+    align-content: center;
+    min-inline-size: 24px;
+    white-space: nowrap;
+  }
+
+  .cima__cuentas small {
+    color: var(--tinta-secundaria);
+    font-size: 0.6875rem;
+  }
+
+  .cima__cuentas > [data-cual='presente'] > small::before {
+    display: inline-block;
+    inline-size: 0.5rem;
+    block-size: 0.5rem;
+    margin-inline-end: 0.25rem;
+    background: var(--acento);
+    print-color-adjust: exact;
+    content: '';
+  }
+
+  .cima__a-medias {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    justify-content: space-between;
+    min-block-size: var(--pie);
+  }
+
+  .cima__a-medias > span {
+    display: grid;
+    align-items: center;
+    min-block-size: 24px;
+  }
+
+  .cima .cima__a-medias b {
+    color: var(--acento);
+    font-family: inherit;
+    font-weight: var(--peso-fuerte);
+  }
+
+  .cima__a-medias > button {
+    flex: none;
+    min-inline-size: 5.5rem;
+    block-size: var(--pie);
+    margin-inline-start: auto;
+    padding: 0;
+    border: 1px solid var(--linea-firme);
+    border-radius: 2px;
+    background: var(--papel);
+    font-size: 0.75rem;
+  }
+
+  .cima__a-medias > button:disabled {
+    border-style: dashed;
+    color: var(--tinta-secundaria);
+  }
+
+  @container vista (min-width: 16rem) {
+    .cima {
+      --torre: 33%;
+    }
+  }
+
+  @container vista (min-width: 28rem) {
+    .cima {
+      --torre: 36%;
+      --vara: 28px;
+      --banderin: 6rem;
+    }
+  }
+
+  /* Con la letra al doble en un teléfono, el dibujo crece algo menos que la letra y se desliza hacia los lados. */
+  @container vista (max-width: 12rem) {
+    .cima {
+      --r: 18px;
+      --torre: 76px;
+
+      inline-size: max(100%, 270px);
+    }
+
+    .cima__cuentas {
+      grid-template-columns: auto auto;
+      gap: 0.25rem 0.75rem;
+    }
+
+    .cima__a-medias {
+      flex-wrap: wrap;
+    }
+  }
+}

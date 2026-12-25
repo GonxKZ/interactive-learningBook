@@ -6,16 +6,16 @@
 import { medida } from './escala.ts';
 import { MARCAS, perfil, xDe, yDe } from './perfil.ts';
 import { PARADAS } from './paradas.ts';
-import { T } from './pelicula.ts';
+import { EN_EL_AIRE, T } from './pelicula.ts';
 
 const ANCHO = 1000;
 const ALTO = 170;
 const uno = perfil(ANCHO, ALTO, 320);
 const linea = uno.puntos.map(([x, y], i) => `${i === 0 ? 'M' : 'L'}${x.toFixed(1)} ${y.toFixed(1)}`).join('');
 const parte = (n: number, de: number): string => `${((n / de) * 100).toFixed(2)}%`;
-const paradas = PARADAS.map(({ t, corto, tramo }) => {
+const paradas = PARADAS.map(({ t, id, corto, tramo }) => {
   const [, y] = uno.puntos[Math.round((t / T.fin) * (uno.puntos.length - 1))] ?? [0, 0];
-  return { nombre: corto, tramo, x: parte(xDe(uno, t), ANCHO), y: parte(y, ALTO) };
+  return { id, nombre: corto, tramo, x: parte(xDe(uno, t), ANCHO), y: parte(y, ALTO) };
 });
 ---
 
@@ -23,6 +23,7 @@ const paradas = PARADAS.map(({ t, corto, tramo }) => {
   <div
     class="perfil__corte"
     data-perfil
+    data-en-el-aire={EN_EL_AIRE.join(' ')}
     role="slider"
     tabindex="0"
     aria-label="El descenso"
@@ -56,8 +57,14 @@ const paradas = PARADAS.map(({ t, corto, tramo }) => {
         {medida(metros)}
       </span>
     ))}
-    {paradas.map(({ nombre, tramo, x, y }) => (
-      <span class="perfil__parada" data-tramo={tramo} style={`--x:${x};--y:${y}`} aria-hidden="true">
+    {paradas.map(({ id, nombre, tramo, x, y }) => (
+      <span
+        class="perfil__parada"
+        data-id={id}
+        data-tramo={tramo}
+        style={`--x:${x};--y:${y}`}
+        aria-hidden="true"
+      >
         {nombre}
       </span>
     ))}
@@ -65,8 +72,10 @@ const paradas = PARADAS.map(({ t, corto, tramo }) => {
     <span class="perfil__medida" data-solo-js aria-hidden="true"></span>
   </div>
   <p class="perfil__pie">
-    El descenso, segundo a segundo. La hondura es lo que mide el dibujo de lado a lado: cada raya, mil veces
-    menos que la de encima.
+    El descenso, segundo a segundo.
+    <span>
+      La hondura es lo que mide el dibujo de lado a lado: cada raya, mil veces menos que la de encima.
+    </span>
   </p>
 </div>
 <svg class="solo-lectores" aria-hidden="true" focusable="false">

@@ -1,5 +1,8 @@
 ---
 /** La página izquierda del primer pliego: el título, de qué va el libro y la letra pequeña. */
+import { direccionDeVolumen, ROMANOS } from '#aplicacion/lectura/volumenes.ts';
+import { VOLUMENES } from '#dominio/compartido/identificadores.ts';
+import { empieza, LAMINAS } from './lamina.ts';
 import Plancha from './Plancha.astro';
 
 interface Props {
@@ -8,29 +11,63 @@ interface Props {
 }
 const { copia = false } = Astro.props;
 const Titulo = copia ? 'p' : 'h1';
+/** La palabra pulsa la tecla del dibujo. En la copia no hay nada que pulsar, y solo se parece. */
+const tecla = copia
+  ? '<span class="a-la-tecla">una tecla</span>'
+  : '<a class="a-la-tecla" href="#una-tecla" data-a-la-tecla>una tecla</a>';
+const entrada = [
+  `Alguien ha escrito una línea de C y le falta ${tecla}.`,
+  'Debajo de esa tecla hay un cable, una placa, ocho chips y, en el fondo, un puñado de electrones que son la letra H.',
+  'Este libro baja hasta ellos y vuelve a subir, capa a capa.',
+].join(' ');
+/** A doble página, la taza y el cuaderno quedan al lado del texto o debajo: los renglones que llegan a ellos se acortan. */
+const [taza, cuaderno] = [empieza(LAMINAS.ancha, 'taza'), empieza(LAMINAS.ancha, 'cuaderno')];
+const estorban = `--taza-x:${taza[0].toFixed(4)};--taza-y:${taza[1].toFixed(4)};--cuaderno-x:${cuaderno[0].toFixed(4)};--cuaderno-y:${cuaderno[1].toFixed(4)}`;
 ---
 
 <section class="pliego" data-a-sangre data-lado="izquierda">
-  <div class="pliego__lamina" aria-hidden="true">
-    <Plancha lado="izquierda" />
+  <div class="pliego__columna">
+    <div class="pliego__lamina" aria-hidden="true">
+      <Plancha lado="izquierda" />
+    </div>
+    <header class="pliego__titulo" style={estorban}>
+      <Titulo class="pliego__nombre">Estratos</Titulo>
+      <p class="pliego__lema">Del silicio a la GPU</p>
+      <p class="pliego__entrada">
+        <span>
+          <span set:html={entrada} />
+        </span>
+      </p>
+    </header>
+    <div class="pliego__pie letra-pequena">
+      <p>
+        Los chips tardan 32,5 milmillonésimas de segundo en dar 64 letras. Para leerlas, 65&#8239;536
+        condensadores pierden lo que guardaban, y lo recuperan.
+      </p>
+      <p>
+        Los ocho bits de la H se han dibujado juntos, y la luz, más ancha de lo que es. A la vuelta de la hoja
+        está todo lo que se ha cambiado para poder verlo.
+      </p>
+    </div>
   </div>
-  <header class="pliego__titulo">
-    <Titulo class="pliego__nombre">Estratos</Titulo>
-    <p class="pliego__lema">Del silicio a la GPU</p>
-    <p class="pliego__entrada">
-      Alguien ha escrito una línea de C y le falta una tecla. Debajo de esa tecla hay un cable, una placa,
-      ocho chips y, en el fondo, un puñado de electrones que son la letra H. Este libro baja hasta ellos y
-      vuelve a subir, capa a capa.
-    </p>
-  </header>
-  <div class="pliego__pie letra-pequena">
-    <p>
-      Los chips tardan 32,5 milmillonésimas de segundo en dar 64 letras. Para leerlas, 65&#8239;536
-      condensadores pierden lo que guardaban, y lo recuperan.
-    </p>
-    <p>
-      Los ocho bits de la H se han dibujado juntos, y la luz, más ancha de lo que es. A la vuelta de la hoja
-      está todo lo que se ha cambiado para poder verlo.
-    </p>
-  </div>
+  {/* En un teléfono el canto no tiene uñas. Aquí salen del pie de la primera página, y sin JavaScript también llevan. */}
+  {copia ? (
+    <div class="pliego__volumenes">
+      {VOLUMENES.map((numero) => (
+        <span data-volumen={numero}>{ROMANOS[numero]}</span>
+      ))}
+    </div>
+  ) : (
+    <nav class="pliego__volumenes" aria-label="Volúmenes">
+      {VOLUMENES.map((numero) => (
+        <a
+          href={direccionDeVolumen(numero, import.meta.env.BASE_URL)}
+          data-volumen={numero}
+          aria-label={`Volumen ${ROMANOS[numero]}`}
+        >
+          {ROMANOS[numero]}
+        </a>
+      ))}
+    </nav>
+  )}
 </section>

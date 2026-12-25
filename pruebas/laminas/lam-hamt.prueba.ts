@@ -89,7 +89,7 @@ describe('al buscar «silla»', () => {
     const suyos = encendidos(4);
     expect(suyos.filter((id) => id.startsWith('mapa/'))).toEqual(['mapa/2', 'mapa/2/numero']);
     expect(suyos.filter((id) => id.startsWith('hueco/'))).toEqual(['hueco/1', 'hueco/1/numero']);
-    expect(textoDe('cuenta', estadoDelPaso(BUSCAR, 3))).toBe(`hay un ${textoDe('hueco/1/numero') ?? ''}`);
+    expect(textoDe('cuenta', estadoDelPaso(BUSCAR, 3))).toBe(`un ${textoDe('hueco/1/numero') ?? ''} debajo`);
   });
 
   it('la clave del hueco es la que se buscaba', () => {

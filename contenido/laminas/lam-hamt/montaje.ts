@@ -353,7 +353,7 @@ function laRaiz(estado: Estado): readonly Solido[] {
         luz: luzEn(estado, 'raiz'),
         // Al separar las piezas, las parejas suben, y sin esto la taparían.
         aparte: [0, 0.6, 0.1],
-        impresos: contado ? [letra('hay un 1', CUERPO)] : [],
+        impresos: contado ? [letra('un 1 debajo', 1.12)] : [],
       },
     ),
     ...RAIZ.huecos.flatMap((hueco, i): readonly Solido[] => {

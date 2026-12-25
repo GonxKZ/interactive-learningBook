@@ -20,7 +20,7 @@ const lamina: Lamina = {
       nombre: 'El hash de la clave',
       ingles: 'hash',
       categoria: 'ilustracion',
-      queEs: 'Un número de 32 bits que se calcula a partir del texto.',
+      queEs: 'Un número de 32 bits que se calcula a partir del texto. Aquí lo hace `crc32`.',
       porQue: 'Reparte las claves por las ramas aunque se parezcan mucho entre ellas.',
     },
     {

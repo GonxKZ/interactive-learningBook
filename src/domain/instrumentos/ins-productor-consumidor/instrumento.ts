@@ -60,7 +60,7 @@ export const mesaDelProductor: Mesa<Configuracion, Estado, Accion, Suceso> = {
         'El hilo 1 pide doce bloques y los libera todos. Después el 2 pide otros doce. Sigue los trozos que cambian de montón.',
       configuracion: { reparto: 'hoard', guion: DOS_FASES },
       comparar: {
-        rotulos: ['Con Hoard', 'Cada hilo guarda los suyos'],
+        rotulos: ['Con Hoard', 'Sin montón global'],
         configuracion: { reparto: 'a-su-dueno', guion: DOS_FASES },
       },
       horizonte: DOS_FASES.length,

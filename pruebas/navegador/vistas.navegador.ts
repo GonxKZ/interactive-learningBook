@@ -44,6 +44,10 @@ const VENTANAS: readonly Ventana[] = [
   { ancho: 390, alto: 844, letra: 100 },
   { ancho: 1366, alto: 768, letra: 100 },
   { ancho: 390, alto: 844, letra: 200 },
+  // Un teléfono con las barras del navegador, uno tumbado y otro más pequeño, también tumbado y con las barras.
+  { ancho: 390, alto: 664, letra: 200 },
+  { ancho: 844, alto: 390, letra: 100 },
+  { ancho: 667, alto: 320, letra: 100 },
 ];
 
 test.use({ launchOptions: { args: [...ARGUMENTOS_DE_CHROME] } });
@@ -308,6 +312,38 @@ for (const [que, alto, estilo, dice] of [
   });
 }
 
+test('en el libro, un dibujo y su tira solo van en páginas distintas si la ventana es baja', async ({
+  page,
+}) => {
+  await page.setContent(
+    enUnLibro(
+      390,
+      '.banco__hoja { break-inside: auto; box-shadow: none } .banco__dibujo { break-inside: avoid }',
+    ),
+  );
+  expect(await page.evaluate(laminasQueNoCaben)).toEqual([
+    'escena «una»: el dibujo y su tira están en páginas distintas',
+  ]);
+  await page.setViewportSize({ width: 800, height: 400 });
+  expect(await page.evaluate(laminasQueNoCaben)).toEqual([]);
+});
+
+test('en el libro, el rótulo de una historia va en la página de su dibujo', async ({ page }) => {
+  const historia = (alto: number): string =>
+    `<div class="banco__historia"><p class="banco__rotulo">Una</p><div class="banco__dibujo" style="break-inside: avoid; block-size: ${alto}px">a</div></div>`;
+  const conHistoria = (alto: number): string =>
+    enUnLibro(0, '.banco__hoja { box-shadow: none }').replace(
+      '<div class="banco__dibujo">a</div>',
+      historia(alto),
+    );
+  await page.setContent(conHistoria(300));
+  expect(await page.evaluate(laminasQueNoCaben)).toEqual([]);
+  await page.setContent(conHistoria(390));
+  expect(await page.evaluate(laminasQueNoCaben)).toContain(
+    'escena «una»: un dibujo y su rótulo están en páginas distintas',
+  );
+});
+
 for (const [que, dentro, dice] of [
   ['en otra cara de un hueco no se sale', '<p>uno</p><p style="break-before: column"><svg></svg></p>', []],
   [
@@ -353,11 +389,13 @@ test('en el libro, una respuesta de más de una página se tapa con una solapa q
 }) => {
   const { origen, pagina } = await abiertas().ponerEnElLibro('ins-muestra');
   await abrirElLibro(page, `${origen}${pagina}`, { ancho: 320, alto: 568, letra: 100 });
-  const solapas = await page.locator('.solapa__debajo > div').evaluateAll((respuestas) => {
-    for (const respuesta of respuestas) respuesta.textContent = 'Una respuesta larga. '.repeat(80);
-    return respuestas.length;
-  });
-  expect(solapas).toBeGreaterThan(0);
+  const respuestas = await page
+    .locator('.solapa :is(.apilado__moldes, .hueco__caras)')
+    .evaluateAll((escritas) => {
+      for (const escrita of escritas) escrita.textContent = 'Una respuesta larga. '.repeat(80);
+      return escritas.length;
+    });
+  expect(respuestas).toBeGreaterThan(0);
   expect(await page.evaluate(laminasQueNoCaben)).toEqual([]);
 });
 

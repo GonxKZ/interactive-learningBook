@@ -4,6 +4,14 @@
  *
  * Las reglas que entran en el dibujo no pesan nada (`:where`): dentro de él manda siempre la hoja de la vista.
  */
+
+/* Lo que ocupa el rótulo de una historia, sin contar su primer renglón. Con su tipo, el dibujo lo hereda ya medido. */
+@property --otros-renglones {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
+}
+
 @layer componentes {
   .banco-marco {
     margin: var(--e6) 0;
@@ -141,25 +149,15 @@
   }
 
   /*
-   * El sitio que guarda la solapa no pasa de una página. Una respuesta más larga, con la letra al doble en un teléfono,
-   * dejaba la segunda mitad de la solapa en la página siguiente, sin nada escrito. Al levantarla, la respuesta sale
-   * entera, y la hoja se queda como estaba: es un botón, y un botón no se reparte entre dos páginas.
+   * La solapa no pasa de una página: es un botón, y un botón no se reparte entre dos. Una respuesta más larga, con la
+   * letra al doble en un teléfono, sigue a la vuelta.
    */
   .banco-apuesta .solapa {
-    --una-pagina: calc(var(--caja-alto, 44rem) - 1px);
     break-inside: avoid;
   }
 
-  .banco-apuesta :is(.solapa__hoja, .solapa:not([data-levantada]) > .solapa__debajo) {
-    box-sizing: border-box;
-    max-block-size: var(--una-pagina);
-  }
-
-  .banco-apuesta .solapa__hueco {
-    max-block-size: calc(var(--una-pagina) - 2 * var(--e3));
-  }
-
-  .banco-apuesta :is(.solapa__hueco, .solapa:not([data-levantada]) > .solapa__debajo) {
+  .banco-apuesta .apilado__moldes {
+    max-block-size: calc(var(--caja-alto, 44rem) - 1px - 2 * var(--e3) - var(--aire));
     overflow: hidden;
   }
 
@@ -485,6 +483,19 @@
   }
 
   /*
+   * Un rótulo largo ocupa dos renglones o tres, y se los quita a su dibujo. `rotulo.ts` dice qué ancho hace falta para que
+   * quepa en uno, en dos y en tres, y aquí se añade un renglón por cada uno que no llega.
+   */
+  .banco__historias[data-dos] {
+    --ancho-del-rotulo: calc(100cqi - 2 * var(--e4));
+    --otros-renglones: calc(
+      clamp(0px, 999 * (var(--en-uno) - var(--ancho-del-rotulo)), 1lh) +
+        clamp(0px, 999 * (var(--en-dos) - var(--ancho-del-rotulo)), 1lh) +
+        clamp(0px, 999 * (var(--en-tres) - var(--ancho-del-rotulo)), 1lh)
+    );
+  }
+
+  /*
    * En un teléfono, el pie pasa a la página siguiente y el dibujo solo comparte la suya con la tira. Si hay dos
    * historias, cada una va entera en su página.
    */
@@ -498,12 +509,14 @@
      * página en la que la primera no cabe.
      */
     .banco__hoja:has(> .banco__historias[data-dos]) {
-      --alto-de-dibujo: calc(var(--caja-alto, 30rem) - 10rem);
-
       break-inside: auto;
       padding: 0;
       background: none;
       box-shadow: none;
+    }
+
+    .banco__historias[data-dos] {
+      --alto-de-dibujo: calc(var(--caja-alto, 30rem) - 10rem - var(--otros-renglones));
     }
 
     .banco__hoja:has(> .banco__historias[data-dos])::before,
@@ -539,40 +552,10 @@
     }
   }
 
-  /* Con la letra al doble, el rótulo que va encima de cada historia ocupa dos renglones. */
+  /* Con la letra al doble, los contornos y los botones, que van en píxeles, gastan la mitad de renglones. */
   @container banco (max-width: 14rem) {
-    .banco__hoja:has(> .banco__historias[data-dos]) {
-      --alto-de-dibujo: calc(var(--caja-alto, 30rem) - 10.75rem);
-    }
-  }
-
-  /*
-   * En un teléfono tumbado, o en uno pequeño con la letra al doble, el dibujo y la tira no caben juntos: el dibujo se
-   * lleva la página y la tira, la siguiente. Ninguno se parte.
-   */
-  @media (max-height: 26rem) {
-    .banco__hoja,
-    .banco__hoja:has(> .banco__historias[data-dos]) {
-      --alto-de-dibujo: calc(var(--caja-alto, 20rem) - 1rem);
-
-      break-inside: auto;
-      padding: 0;
-      background: none;
-      box-shadow: none;
-    }
-
-    /* Cada historia lleva además su rótulo y el margen de su papel, y va con ellos. */
-    .banco__hoja:has(> .banco__historias[data-dos]) {
-      --alto-de-dibujo: calc(var(--caja-alto, 20rem) - 4.5rem);
-    }
-
-    .banco__hoja::before,
-    .banco__hoja::after {
-      content: none;
-    }
-
-    .banco__hoja .banco__historia {
-      break-inside: avoid;
+    .banco__historias[data-dos] {
+      --alto-de-dibujo: calc(var(--caja-alto, 30rem) - 9.375rem - var(--otros-renglones));
     }
   }
 
@@ -596,7 +579,7 @@
         --alto-de-dibujo: calc(var(--caja-alto, 44rem) - 15.5rem);
       }
 
-      .banco[data-breve] .banco__hoja:has(> .banco__historias[data-dos]) {
+      .banco[data-breve] .banco__historias[data-dos] {
         --alto-de-dibujo: calc(var(--caja-alto, 44rem) - 18rem);
       }
 
@@ -608,12 +591,10 @@
 
   /* Dos historias se comparan de un vistazo: una en cada cara, y el pliegue las separa. */
   @container banco (min-width: 28rem) {
-    /* A media página, los renglones se parten más. La hoja se queda la página entera, y lo que se lee va enfrente. */
-    .banco__hoja:has(> .banco__historias[data-dos]) {
-      --alto-de-dibujo: calc(var(--caja-alto, 44rem) - 11rem);
-    }
-
     .banco__historias[data-dos] {
+      /* A media página, los renglones se parten más. La hoja se queda la página entera, y lo que se lee va enfrente. */
+      --alto-de-dibujo: calc(var(--caja-alto, 44rem) - 11rem);
+
       position: relative;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       column-gap: var(--pliegue);
@@ -677,6 +658,79 @@
     .banco[data-dos] .banco__relatos {
       grid-template-columns: minmax(0, 1fr) calc((100% + 6.25rem - var(--e7)) / 2);
       column-gap: var(--e7);
+    }
+  }
+
+  /*
+   * En un teléfono tumbado, o en uno pequeño con la letra al doble, el dibujo y la tira no caben juntos: el dibujo se
+   * lleva la página y la tira, la siguiente. Ninguno se parte. Va detrás de lo que depende del ancho, porque manda más.
+   */
+  @media (max-height: 26rem) {
+    .banco__hoja {
+      --alto-de-dibujo: calc(var(--caja-alto, 20rem) - 1rem);
+
+      break-inside: auto;
+    }
+
+    .banco__hoja,
+    .banco__historias[data-dos] > .banco__historia {
+      padding: 0;
+      background: none;
+      box-shadow: none;
+    }
+
+    .banco__hoja::before,
+    .banco__hoja::after {
+      content: none;
+    }
+
+    /* Cada historia va con su rótulo. Los 10 px son de los contornos, y otros 2, para los redondeos. */
+    .banco__historias[data-dos] {
+      --ancho-del-rotulo: 100cqi;
+      --alto-de-dibujo: calc(var(--caja-alto, 20rem) - 2.25rem - 12px - var(--otros-renglones));
+    }
+
+    .banco__hoja .banco__historia {
+      break-inside: avoid;
+    }
+
+    /*
+     * Lo que un dibujo no pueda encoger se desliza, porque partido entre dos páginas no se entendería. Se queda con toda
+     * la página, menos los 2 px de los redondeos. El margen y las sombras son los de `.banco__desliza`.
+     */
+    .banco__hoja .banco__dibujo {
+      --contorno: 5px;
+
+      max-block-size: calc(var(--alto-de-dibujo) + 1rem - 2px - 2 * var(--contorno));
+      margin: calc(-1 * var(--contorno));
+      padding: var(--contorno);
+      overflow: hidden auto;
+      overscroll-behavior: auto contain;
+      scrollbar-width: none;
+      touch-action: pan-x pan-y pinch-zoom;
+      background:
+        linear-gradient(to bottom, var(--papel) 40%, transparent) top / 100% var(--e6),
+        linear-gradient(to top, var(--papel) 40%, transparent) bottom / 100% var(--e6),
+        radial-gradient(farthest-side at 50% 0, var(--sombra-de-papel), transparent) top / 100% var(--e3),
+        radial-gradient(farthest-side at 50% 100%, var(--sombra-de-papel), transparent) bottom / 100%
+          var(--e3);
+      background-repeat: no-repeat;
+      background-attachment: local, local, scroll, scroll;
+    }
+
+    .banco__historias[data-dos] .banco__dibujo {
+      max-block-size: calc(var(--alto-de-dibujo) + var(--contorno));
+    }
+
+    /* La segunda historia llena su página, y la tira pasa entera a la siguiente. */
+    .banco__historias[data-dos] + .tira {
+      break-before: auto;
+    }
+
+    @container banco (min-width: 28rem) {
+      .banco__historias[data-dos] {
+        --ancho-del-rotulo: calc((100cqi - var(--pliegue)) / 2);
+      }
     }
   }
 

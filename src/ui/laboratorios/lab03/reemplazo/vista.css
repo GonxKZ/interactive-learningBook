@@ -560,7 +560,23 @@
     }
   }
 
-  /* — Con la letra muy grande, se corre la lámina entera ————————————————————— */
+  /* — Con la letra muy grande o en una página muy baja, se corre la lámina entera ———— */
+
+  @media (max-height: 26rem) {
+    .reem.banco__desliza {
+      overflow: auto;
+    }
+
+    .reem .reem-rollo {
+      flex: none;
+      overflow: visible;
+      background: none;
+    }
+
+    .reem.banco__desliza[data-se-pide] {
+      block-size: auto;
+    }
+  }
 
   @container vista (max-width: 13rem) {
     .reem.banco__desliza {

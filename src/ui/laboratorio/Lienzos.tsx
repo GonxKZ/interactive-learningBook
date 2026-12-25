@@ -11,6 +11,7 @@ import { repartir, sinMarcas } from './atributos.ts';
 import type { Atencion } from './atributos.ts';
 import { Pelicula } from './pelicula.ts';
 import type { Lienzo } from './pelicula.ts';
+import { sitioDelRotulo } from './rotulo.ts';
 import type { Dibujo } from './vista.ts';
 
 /** Al construir no hay página que medir, y React avisaría de que este efecto no hace nada. */
@@ -258,7 +259,12 @@ export function Lienzos<Configuracion, Estado, Accion, Suceso>({
       }}
       alCambiar={alCambiar}
     >
-      <div ref={historias} className="banco__historias" data-dos={pistas.length > 1 ? '' : undefined}>
+      <div
+        ref={historias}
+        className="banco__historias"
+        data-dos={pistas.length > 1 ? '' : undefined}
+        style={rotulos === undefined ? undefined : sitioDelRotulo(rotulos)}
+      >
         {vistas.map((instante, cual) => {
           const { pieza, relacion } = repartir(examinador, instante, atencion, 'pantalla');
           const rotulo = rotulos?.[cual];

@@ -1,6 +1,6 @@
 /**
  * Una solapa de papel con algo escrito debajo. Ocupa siempre lo mismo que lo que tapa, así que al levantarla no se
- * mueve nada de la página.
+ * mueve nada de la página. Si lo de debajo puede cambiar de largo, el sitio se lo guarda él, con un `Hueco`.
  */
 import { useEffect, useRef } from 'react';
 import type { ReactNode } from 'react';
@@ -12,12 +12,10 @@ interface Props {
   /** Todavía no se puede levantar. */
   readonly sellada?: boolean;
   readonly alLevantar: () => void;
-  /** Lo más largo que puede haber debajo, si aún no se sabe qué habrá: le guarda el sitio. */
-  readonly hueco?: ReactNode;
   readonly children: ReactNode;
 }
 
-export function Solapa({ rotulo, levantada, sellada = false, alLevantar, hueco, children }: Props) {
+export function Solapa({ rotulo, levantada, sellada = false, alLevantar, children }: Props) {
   const debajo = useRef<HTMLDivElement>(null);
   const tocada = useRef(false);
 
@@ -30,12 +28,7 @@ export function Solapa({ rotulo, levantada, sellada = false, alLevantar, hueco, 
   return (
     <div className="solapa" data-levantada={levantada ? '' : undefined}>
       <div className="solapa__debajo" role="status" tabIndex={-1} inert={!levantada} ref={debajo}>
-        {hueco !== undefined && (
-          <div className="solapa__hueco" aria-hidden="true">
-            {hueco}
-          </div>
-        )}
-        <div>{children}</div>
+        {children}
       </div>
       <button
         type="button"

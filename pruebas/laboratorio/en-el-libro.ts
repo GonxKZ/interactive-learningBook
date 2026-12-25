@@ -178,6 +178,13 @@ export function laminasQueNoCaben(): readonly string[] {
     const [suTira] = vistos.find((uno) => uno.matches('.tira'))?.getClientRects() ?? [];
     const separados = suTira !== undefined && suCaja !== undefined && paginaDe(suTira) !== paginaDe(suCaja);
     if (separados && !esBaja) defectos.push('el dibujo y su tira están en páginas distintas');
+    // De dos historias, cada dibujo lleva encima cuál es.
+    for (const historia of vistos.filter((uno) => uno.matches('.banco__historia'))) {
+      const [rotulo] = historia.querySelector('.banco__rotulo')?.getClientRects() ?? [];
+      const [dibujo] = historia.querySelector('.banco__dibujo')?.getClientRects() ?? [];
+      if (rotulo !== undefined && dibujo !== undefined && paginaDe(rotulo) !== paginaDe(dibujo))
+        defectos.push('un dibujo y su rótulo están en páginas distintas');
+    }
     // Un título y una frase no se quedan solos: el dibujo les deja sitio, salvo que la ventana sea baja.
     const cabeza = vistos.find((uno) => uno.matches('.banco[data-breve] > .banco__cabeza'));
     if (cabeza !== undefined && getComputedStyle(cabeza).breakAfter === 'avoid' && suCaja !== undefined) {

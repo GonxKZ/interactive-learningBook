@@ -327,6 +327,22 @@ test('en el libro, un dibujo y su tira solo van en páginas distintas si la vent
   expect(await page.evaluate(laminasQueNoCaben)).toEqual([]);
 });
 
+test('en el libro, el rótulo de una historia va en la página de su dibujo', async ({ page }) => {
+  const historia = (alto: number): string =>
+    `<div class="banco__historia"><p class="banco__rotulo">Una</p><div class="banco__dibujo" style="break-inside: avoid; block-size: ${alto}px">a</div></div>`;
+  const conHistoria = (alto: number): string =>
+    enUnLibro(0, '.banco__hoja { box-shadow: none }').replace(
+      '<div class="banco__dibujo">a</div>',
+      historia(alto),
+    );
+  await page.setContent(conHistoria(300));
+  expect(await page.evaluate(laminasQueNoCaben)).toEqual([]);
+  await page.setContent(conHistoria(390));
+  expect(await page.evaluate(laminasQueNoCaben)).toContain(
+    'escena «una»: un dibujo y su rótulo están en páginas distintas',
+  );
+});
+
 for (const [que, dentro, dice] of [
   ['en otra cara de un hueco no se sale', '<p>uno</p><p style="break-before: column"><svg></svg></p>', []],
   [

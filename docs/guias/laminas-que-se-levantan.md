@@ -26,6 +26,7 @@ En el capítulo se pone como cualquier otra: `<Lamina id="lam-celda-dram" />`. S
 | Forma | Para qué |
 |---|---|
 | `tarjeta` | Una ficha con letra. Mide lo que pide su letra, así que no se sale |
+| `cartela` | Un letrero inclinado hacia quien lee, con su pie. Para los nombres que se leen de lejos, que tumbados salen aplastados |
 | `celdas` | Bytes, registros, las casillas de una cola, con lo que se escriba al pie de cada una |
 | `bandeja` | El suelo de un grupo, a la medida de lo que lleva encima |
 | `flecha` | Quién apunta a quién. Recogida, se queda en su principio, y al tenderse se la ve salir |

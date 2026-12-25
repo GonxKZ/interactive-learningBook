@@ -1,0 +1,95 @@
+@import '../formas/formas.css';
+/*
+ * La escalera mide lo mismo en todos los pasos, y los peldaños se colocan por su altura, que es un logaritmo. El rótulo de
+ * cada uno va encima de su madera.
+ */
+@layer componentes {
+  .escaleras {
+    display: grid;
+    grid-template-columns: 3.75rem repeat(2, minmax(0, 1fr));
+    gap: 0 var(--e4);
+    font-family: var(--letra-codigo);
+    font-size: var(--letra-chica);
+    --alto: 11.5rem;
+  }
+
+  .escaleras__una {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    z-index: 1;
+  }
+
+  .escaleras__una > p {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    min-block-size: var(--dedo);
+    font-size: var(--letra-de-dato);
+  }
+
+  .escaleras__una > div {
+    position: relative;
+    block-size: var(--alto);
+    border-inline: 3px solid var(--linea-firme);
+  }
+
+  .escaleras__peldano {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: calc(var(--y) * 100%);
+    box-sizing: border-box;
+    block-size: var(--dedo);
+    align-content: end;
+    border-block-end: 3px solid var(--tinta-secundaria);
+    line-height: 1.4;
+    text-align: center;
+    print-color-adjust: exact;
+  }
+
+  .escaleras__peldano[data-cambiada] {
+    border-color: var(--acento);
+  }
+
+  /* Las rayas de la medida cruzan las dos escaleras por detrás. */
+  .escaleras__marcas {
+    position: relative;
+    grid-row: 1;
+    grid-column: 1 / -1;
+    align-self: end;
+    block-size: var(--alto);
+    color: var(--tinta-secundaria);
+  }
+
+  .escaleras__marcas > i {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: calc(var(--y) * 100%);
+    border-block-end: var(--trazo) dashed var(--linea);
+    font-style: normal;
+    line-height: 1.2;
+  }
+
+  .escaleras__marcas > u {
+    position: absolute;
+    inset-inline: 3.75rem 0;
+    inset-block-end: calc(var(--y) * 100%);
+    border-block-end: 2px dashed var(--acento);
+  }
+
+  .escaleras__una:nth-of-type(2) {
+    grid-row: 1;
+    grid-column: 2;
+  }
+
+  .escaleras__una:nth-of-type(3) {
+    grid-row: 1;
+    grid-column: 3;
+  }
+
+  @container vista (min-width: 25rem) {
+    .escaleras {
+      --alto: 14rem;
+      gap: 0 var(--e5);
+    }
+  }
+}

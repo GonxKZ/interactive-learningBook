@@ -2,8 +2,8 @@
 import type { Configuracion } from '#dominio/instrumentos/ins-hash-rodante/motor.ts';
 import type { Ajuste } from '#ui/laboratorio/vista.ts';
 
-/** Lo que cabe en un teléfono. */
-const LARGO_DEL_TEXTO = 12;
+/** Con más, en un teléfono cada cifra sería más estrecha que un dedo. */
+const LARGO_DEL_TEXTO = 10;
 const DIVISORES = [8, 9, 10, 11, 97, 9973] as const;
 
 type Vale = Configuracion | { readonly error: string };

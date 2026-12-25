@@ -5,8 +5,8 @@ import { cuantosSitios, falsos, idDeCifra, idDeSitio, motor, numeroDe, pesoDe } 
 import type { Configuracion, Estado } from './motor.ts';
 
 const ENTRE_97: Configuracion = { texto: '481571628', patron: '7162', divisor: 97 };
-const ENTRE_9: Configuracion = { texto: '124312431234', patron: '1234', divisor: 9 };
-const ENTRE_8: Configuracion = { texto: '723452341234', patron: '1234', divisor: 8 };
+const ENTRE_9: Configuracion = { texto: '4312431234', patron: '1234', divisor: 9 };
+const ENTRE_8: Configuracion = { texto: '723481234', patron: '1234', divisor: 8 };
 const NO_ESTA: Configuracion = { texto: '1111', patron: '12', divisor: 97 };
 
 function tras(configuracion: Configuracion, pasos = Infinity): Estado {
@@ -51,13 +51,13 @@ describe('de 4815 a 8157', () => {
 });
 
 describe('los divisores malos', () => {
-  it('con 9 coinciden siete que no son', () => {
-    expect(falsos(tras(ENTRE_9))).toBe(7);
+  it('con 9 coinciden cinco que no son', () => {
+    expect(falsos(tras(ENTRE_9))).toBe(5);
     expect(pesoDe(ENTRE_9)).toBe(1);
   });
 
   it('con 8 la primera cifra no pesa nada', () => {
-    expect(falsos(tras(ENTRE_8))).toBe(2);
+    expect(falsos(tras(ENTRE_8))).toBe(1);
     expect(pesoDe(ENTRE_8)).toBe(0);
   });
 
@@ -191,8 +191,8 @@ describe('lo que se lee en cada paso', () => {
 describe('las preguntas', () => {
   it.each([
     ['una-sale-y-otra-entra', 'Solo donde está', 'Solo en uno, el último.'],
-    ['entre-nueve', 'En siete', 'En siete. Al dividir entre 9'],
-    ['entre-ocho', 'La primera', 'Por eso coinciden 2 sitios en los que no está.'],
+    ['entre-nueve', 'En cinco', 'En cinco. Al dividir entre 9'],
+    ['entre-ocho', 'La primera', 'Por eso 7234 y 1234 dejan el mismo resto.'],
   ])('%s: %s', (id, esperada, dice) => {
     const escena = mesaDelHash.escenarios.find((escenario) => escenario.id === id);
     const respuesta = escena === undefined ? null : responderEscena(motor, escena);

@@ -4,7 +4,7 @@ import { falsos, motor, pesoDe } from './motor.ts';
 import type { Accion, Configuracion, Estado, Suceso } from './motor.ts';
 
 const COMPARA = ['En ninguno', 'Solo donde está', 'En los cinco'] as const;
-const COINCIDEN = ['En ninguno', 'En uno', 'En siete'] as const;
+const COINCIDEN = ['En ninguno', 'En uno', 'En cinco'] as const;
 const DA_IGUAL = ['La primera', 'La última', 'Ninguna, todas cuentan'] as const;
 
 export const mesaDelHash: Mesa<Configuracion, Estado, Accion, Suceso> = {
@@ -48,23 +48,23 @@ export const mesaDelHash: Mesa<Configuracion, Estado, Accion, Suceso> = {
       id: 'entre-nueve',
       titulo: 'Entre nueve, el orden da igual',
       invitacion: 'Se busca 1234, que solo está al final. Ahora el divisor es 9. Fíjate en la rueda.',
-      configuracion: { texto: '124312431234', patron: '1234', divisor: 9 },
+      configuracion: { texto: '4312431234', patron: '1234', divisor: 9 },
       horizonte: 60,
       prediccion: {
         segun: 'esta-historia',
-        pregunta: '¿En cuántos de los ocho primeros sitios coincide el resto?',
+        pregunta: '¿En cuántos de los seis primeros sitios coincide el resto?',
         opciones: COINCIDEN,
         correcta: ([{ estado }]) => (falsos(estado) === 0 ? 0 : falsos(estado) === 1 ? 1 : 2),
         explicacion: ([{ estado }]) =>
-          `En ${falsos(estado) === 7 ? 'siete' : String(falsos(estado))}. Al dividir entre 9, 10 y 1 dejan el mismo resto, así que todas las cifras valen lo mismo estén donde estén. 1234 y 4312 no se distinguen.`,
+          `En ${falsos(estado) === 5 ? 'cinco' : String(falsos(estado))}. Al dividir entre 9, 10 y 1 dejan el mismo resto, así que todas las cifras valen lo mismo estén donde estén. 1234 y 4312 no se distinguen.`,
       },
       fotogramas: [0, 2, 6],
     },
     {
       id: 'entre-ocho',
       titulo: 'Entre ocho, sobra una cifra',
-      invitacion: 'El patrón vuelve a ser 1234 y el divisor es 8. En el texto están también 7234 y 5234.',
-      configuracion: { texto: '723452341234', patron: '1234', divisor: 8 },
+      invitacion: 'El patrón vuelve a ser 1234 y el divisor es 8. En el texto está también 7234.',
+      configuracion: { texto: '723481234', patron: '1234', divisor: 8 },
       horizonte: 60,
       prediccion: {
         segun: 'esta-historia',
@@ -72,7 +72,7 @@ export const mesaDelHash: Mesa<Configuracion, Estado, Accion, Suceso> = {
         opciones: DA_IGUAL,
         correcta: ([{ estado }]) => (pesoDe(estado.configuracion) === 0 ? 0 : 2),
         explicacion: ([{ estado }]) =>
-          `La primera, que vale ${String(pesoDe(estado.configuracion))}. Mil es 8 × 125, y no deja nada. Por eso coinciden ${String(falsos(estado))} sitios en los que no está. Con 2⁶⁴ y una base par les pasa a todas las letras que tienen otras 64 detrás.`,
+          `La primera, que vale ${String(pesoDe(estado.configuracion))}. Mil es 8 × 125, y no deja nada. Por eso 7234 y 1234 dejan el mismo resto. Con 2⁶⁴ y una base par les pasa a todas las letras que tienen otras 64 detrás.`,
       },
       fotogramas: [0, 2, 6],
     },
@@ -80,7 +80,7 @@ export const mesaDelHash: Mesa<Configuracion, Estado, Accion, Suceso> = {
       id: 'libre',
       titulo: 'Con tus cifras y tu divisor',
       invitacion: 'Cambia el divisor y mira en cuántos sitios coincide el resto sin que esté el patrón.',
-      configuracion: { texto: '314159265358', patron: '6535', divisor: 11 },
+      configuracion: { texto: '3141592653', patron: '5926', divisor: 11 },
       horizonte: 60,
       fotogramas: [0, 2, 6],
     },

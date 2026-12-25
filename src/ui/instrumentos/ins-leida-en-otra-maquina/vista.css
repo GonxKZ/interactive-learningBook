@@ -354,6 +354,13 @@
     font-weight: var(--peso-fuerte);
   }
 
+  /* A media página, y con la letra al doble, el nombre de una casilla sola coge dos más. */
+  @container vista (max-width: 15rem) {
+    .leida__tramo[data-cede] {
+      --cede: 2;
+    }
+  }
+
   @container vista (min-width: 24rem) {
     .leida {
       --regla: 1.6875rem;

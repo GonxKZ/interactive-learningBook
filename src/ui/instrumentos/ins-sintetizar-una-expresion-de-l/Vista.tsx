@@ -60,7 +60,7 @@ function Probadas({ estado: { probadas }, pieza, relacion }: Pick<Props, 'estado
             return (
               <span key={cuantas} style={suya}>
                 {lugar + 1}
-                {lugar === POR_LARGO.length - 1 && ' datos'}
+                {lugar === POR_LARGO.length - 1 && <i> datos</i>}
               </span>
             );
           })}

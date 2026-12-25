@@ -70,6 +70,10 @@
     content: '';
   }
 
+  .sintesis__regla i {
+    font-style: normal;
+  }
+
   .sintesis__regla > span {
     position: absolute;
     inset-block-start: 0;
@@ -289,10 +293,11 @@
   /* La pinza es la columna de un número. */
   .sintesis__plano input {
     position: absolute;
-    inset: 0;
+    /* Arriba queda sitio para decir qué es la discontinua. */
+    inset: 1.75rem 0 0;
     appearance: none;
     inline-size: 100%;
-    block-size: 100%;
+    block-size: calc(100% - 1.75rem);
     margin: 0;
     background: none;
     cursor: ew-resize;
@@ -348,6 +353,10 @@
 
     .sintesis__plano > p:nth-child(3) > small:nth-child(even) {
       visibility: hidden;
+    }
+
+    .sintesis__regla > span > i {
+      display: none;
     }
   }
 }

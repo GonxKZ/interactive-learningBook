@@ -246,7 +246,7 @@ export function conSuPieza(estado: Estado): readonly RenglonConPieza[] {
   const deAbajoArriba: RenglonConPieza[] = [];
   for (const renglon of lupaDe(estado).toReversed()) {
     const suya = piezaDe(configuracion, renglon);
-    const repetida = suya !== null && usadas.has(suya) && suya !== anterior;
+    const repetida: boolean = suya !== null && usadas.has(suya) && suya !== anterior;
     if (suya !== null) usadas.add(suya);
     anterior = repetida ? null : suya;
     deAbajoArriba.push({

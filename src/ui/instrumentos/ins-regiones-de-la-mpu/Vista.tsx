@@ -8,7 +8,7 @@
 import { useState } from 'react';
 import type { IdPieza } from '#dominio/compartido/identificadores.ts';
 import { enHexadecimal, leerDireccion } from '#dominio/cortex-m/mapa.ts';
-import type { Accion, Colocable, Estado } from '#dominio/instrumentos/ins-regiones-de-la-mpu/estado.ts';
+import type { Colocable, Estado } from '#dominio/instrumentos/ins-regiones-de-la-mpu/estado.ts';
 import { mesaDeLaMpu } from '#dominio/instrumentos/ins-regiones-de-la-mpu/instrumento.ts';
 import {
   cuantasLlenas,
@@ -118,11 +118,20 @@ const loQueDiceLaCaja = (estado: Estado): string => {
 };
 
 function loQueDiceLaPantalla({ configuracion, fase }: Estado): string {
-  if (fase.tipo === 'llenar' || fase.tipo === 'guardar') return 'sin borrar';
-  if (fase.tipo === 'contar' || fase.tipo === 'fin') return 'pintada';
-  if (fase.tipo === 'dibujar') return fase.desde === 0 ? 'a cero' : 'a medias';
-  const borrados = fase.desde - principioDeLosPuntos(configuracion.pila);
-  return borrados === 0 ? 'sin borrar' : `${borrados} a cero`;
+  switch (fase.tipo) {
+    case 'llenar':
+    case 'guardar':
+      return 'sin borrar';
+    case 'borrar': {
+      const borrados = fase.desde - principioDeLosPuntos(configuracion.pila);
+      return borrados === 0 ? 'sin borrar' : `${borrados} a cero`;
+    }
+    case 'dibujar':
+      return fase.desde === 0 ? 'a cero' : 'a medias';
+    case 'contar':
+    case 'fin':
+      return 'pintada';
+  }
 }
 
 const haGuardado = ({ fase }: Estado): boolean => fase.tipo !== 'llenar' && fase.tipo !== 'guardar';
@@ -301,6 +310,11 @@ function Lupa({ estado, anterior, sucesos, pieza, relacion }: Props) {
     columna !== null && duenos.includes('caja') ? [lugar] : [],
   );
   const [primero, ultimo] = [comunes[0], comunes.at(-1)];
+  const deLosComunes: Medidas = {
+    '--lugar': primero ?? 0,
+    '--renglones-suyos': (ultimo ?? 0) - (primero ?? 0) + 1,
+  };
+  const deLaFila: Medidas = { '--renglones-suyos': enLaFila };
   // Los renglones seguidos de la misma pieza van dentro de un solo elemento.
   const grupos = Map.groupBy(renglones.entries(), ([lugar, { pieza: suya }]) => suya ?? `suelto-${lugar}`);
   return (
@@ -308,7 +322,9 @@ function Lupa({ estado, anterior, sucesos, pieza, relacion }: Props) {
       <p className="mpu__rotulo">Donde empieza la pantalla, byte a byte</p>
       <div className="mpu__renglones">
         {[...grupos].map(([clave, suyos]) => {
-          const [[lugar = 0, { pieza: suya = null } = {}] = []] = [suyos[0] ?? []];
+          const [primerRenglon] = suyos;
+          if (primerRenglon === undefined) return null;
+          const [lugar, { pieza: suya }] = primerRenglon;
           const medidas: Medidas = { '--lugar': lugar, '--renglones-suyos': suyos.length };
           return (
             <div key={clave} className="mpu__grupo" style={medidas} {...(suya === null ? {} : pieza(suya))}>
@@ -332,18 +348,10 @@ function Lupa({ estado, anterior, sucesos, pieza, relacion }: Props) {
             </div>
           );
         })}
-        {sePisan(caja, puntos) && primero !== undefined && ultimo !== undefined && (
-          <span
-            className="mpu__comun"
-            style={{ '--lugar': primero, '--renglones-suyos': ultimo - primero + 1 } satisfies Medidas}
-            {...relacion('caja', 'puntos')}
-          />
+        {sePisan(caja, puntos) && primero !== undefined && (
+          <span className="mpu__comun" style={deLosComunes} {...relacion('caja', 'puntos')} />
         )}
-        <span
-          className="mpu__fila"
-          style={{ '--renglones-suyos': enLaFila } satisfies Medidas}
-          {...pieza('fila-0')}
-        >
+        <span className="mpu__fila" style={deLaFila} {...pieza('fila-0')}>
           <span>
             pantalla<small>, fila 0</small>
           </span>

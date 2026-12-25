@@ -45,12 +45,12 @@ test('lo que se escribe en un alias enciende un bit, y la palabra queda a la vis
   const mesa = await abrir(page, 'regiones');
   await tira(mesa).press('End');
   await mesa.getByRole('textbox', { name: 'Pide tú' }).fill('0x22000004');
-  await mesa.getByRole('button', { name: 'escribir' }).click();
+  await mesa.getByRole('button', { name: 'escribir', exact: true }).click();
   await tira(mesa).press('End');
   // La palabra valía 42, que son los bits 1, 3 y 5. El alias es el del bit 1, que ya estaba encendido.
   await expect(pieza(mesa, 'palabra-20000000')).toContainText('0x0000002A');
   await mesa.getByRole('textbox', { name: 'Lo que se escribe' }).fill('0');
-  await mesa.getByRole('button', { name: 'escribir' }).click();
+  await mesa.getByRole('button', { name: 'escribir', exact: true }).click();
   await tira(mesa).press('End');
   await expect(pieza(mesa, 'palabra-20000000')).toContainText('0x00000028');
 });
@@ -69,6 +69,6 @@ test('al cambiar de bit cambian las dos historias, y una pierde el que ya estaba
   await tira(mesa).press('End');
   await expect(pieza(alias, 'acceso')).toContainText('0x22002024');
   await expect(pieza(alias, 'palabra-20000100')).toContainText('0x00000201');
-  await expect(pieza(entera, 'acceso')).toContainText('escribir 512 en 0x20000100');
+  await expect(pieza(entera, 'acceso')).toContainText(/escribir 512 en\s*0x20000100/u);
   await expect(pieza(entera, 'palabra-20000100')).toContainText('0x00000200');
 });

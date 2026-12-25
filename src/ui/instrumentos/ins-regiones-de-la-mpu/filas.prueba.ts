@@ -64,7 +64,7 @@ test('el contorno de un trozo de varias filas empieza y acaba a media fila', () 
 
 test('solo se pintan los bytes que se saben, y con tinta, los que no son cero', () => {
   const filas = filasDe(DEL_CAPITULO);
-  const sram = `${'01000000ffffffff'}${'··'.repeat(8184)}`;
+  const sram = `01000000ffffffff${'··'.repeat(8184)}`;
   expect(casillas(conocidos(filas, sram))).toEqual(
     new Set([72, 73, 74, 75, 76, 77, 78, 79].map((columna) => `${columna} 86`)),
   );

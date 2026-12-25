@@ -36,7 +36,7 @@ async function abrir(pagina: Page, width = 1100, height = 900): Promise<Locator>
 async function poner(mesa: Locator, cual: string, en: string): Promise<void> {
   await cosa(mesa).selectOption(cual);
   await sitioDe(mesa).fill(en);
-  await mesa.getByRole('button', { name: 'poner' }).click();
+  await mesa.getByRole('button', { name: 'poner', exact: true }).click();
 }
 
 test('con las variables arriba, la pantalla empieza donde no hay memoria y no se pierde nada', async ({
@@ -62,7 +62,7 @@ test('sin la región, el programa acaba y cuenta una partícula quieta', async (
   const mesa = await abrir(page);
   await cosa(mesa).selectOption('region');
   await tamanoDe(mesa).selectOption('nada');
-  await mesa.getByRole('button', { name: 'quitar' }).click();
+  await mesa.getByRole('button', { name: 'quitar', exact: true }).click();
   await expect(pieza(mesa, 'region-0')).toHaveCount(0);
   await tira(mesa).press('End');
   await expect(pieza(mesa, 'quietas')).toContainText('quietas: 1');
@@ -82,7 +82,7 @@ test('en un teléfono caben los mandos de la región, y al borrar lo último vue
   page,
 }) => {
   const mesa = await abrir(page, 320, 568);
-  const boton = mesa.getByRole('button', { name: 'poner' });
+  const boton = mesa.getByRole('button', { name: 'poner', exact: true });
   await cosa(mesa).selectOption('region');
   await tamanoDe(mesa).selectOption('64 B');
   await boton.click();

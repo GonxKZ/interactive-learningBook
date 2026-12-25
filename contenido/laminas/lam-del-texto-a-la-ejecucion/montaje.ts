@@ -143,7 +143,7 @@ function puente(pieza: string, x: number, hastaZ: number, hecho: boolean, luz: n
 
 /** Lo que avanza una letra de código, en cuerpos. */
 const AVANCE = 0.43;
-/** Vale igual en C y en JavaScript. Los renglones son cortos para que se lean en un teléfono. */
+/** Abreviado, para que sea el mismo en todas las mesas. Los renglones son cortos y se leen en un teléfono. */
 const PROGRAMA = [
   'suma(a, b) { return a + b; }',
   'for (; i < n; i++)',
@@ -180,7 +180,7 @@ function antes({ estado, luz }: Contexto): readonly Solido[] {
   const { ejecutable, solo = false } = estado;
   return [
     ...puente('antes/compilador', x, -2, ejecutable, luz('antes/compilador')),
-    // Unas cuantas hojas, y en la de arriba los cuatro bytes que deja GCC para `suma`.
+    // Unas cuantas hojas, y en la de arriba los cuatro bytes que deja Clang para `suma`.
     ...[0.3, 0.15, 0].map((corre, i) =>
       caja(
         `ejecutable-${String(i)}`,

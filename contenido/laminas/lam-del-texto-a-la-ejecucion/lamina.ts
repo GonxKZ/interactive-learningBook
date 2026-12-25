@@ -5,6 +5,7 @@ const lamina: Lamina = {
   titulo: 'Del texto del programa a su resultado',
   pregunta: '¿Qué hay entre el texto de un programa y lo que hace el procesador?',
   omite: [
+    'Lo que hay que escribir de más en cada lenguaje. A `suma` le faltan los tipos para ser C, y `function` para ser JavaScript.',
     'Que se mezclan. HotSpot interpreta, compila funciones y además puede cargar código compilado antes.',
     'Los niveles. Una máquina con JIT suele llevar dos o tres compiladores, de uno rápido a uno que optimiza más.',
     'El tamaño de cada cosa. Lo que acompaña al programa puede ser mayor que todo lo demás junto.',
@@ -144,7 +145,7 @@ const lamina: Lamina = {
       porQue: 'Se puede llevar a otro ordenador igual y borrar el compilador.',
       sinElla: 'Habría que compilar cada vez.',
       detalle: [
-        'Estos cuatro bytes son los que deja GCC para `suma`. Los tres primeros suman y el último vuelve.',
+        'Estos cuatro bytes son los que deja Clang para `suma`. Los tres primeros suman y el último vuelve.',
       ],
     },
     {

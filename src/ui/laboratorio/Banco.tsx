@@ -37,6 +37,7 @@ import {
   losQueMasOcupan,
   momentoMasLargo,
   opcionesConOtroAjuste,
+  opcionesDeDespues,
   posiblesEn,
   relatosDe,
 } from './relato.ts';
@@ -365,10 +366,13 @@ function Escena<Configuracion, Estado, Accion, Suceso>({
   const [guardado] = useState(() => ({
     relatos: pistas.map((pista) => {
       const suyos = relatosDe(motor, dibujo, pista);
-      const otras = conAjustes ? opcionesConOtroAjuste(motor, dibujo, pista.configuracion) : [];
       return {
         todos: losQueMasOcupan(suyos),
-        opciones: lasOpcionesMasLargas([...suyos.flatMap(({ posibles }) => posibles), ...otras]),
+        opciones: lasOpcionesMasLargas([
+          ...suyos.flatMap(({ posibles }) => posibles),
+          ...opcionesDeDespues(motor, dibujo, pista, suyos),
+          ...(conAjustes ? opcionesConOtroAjuste(motor, dibujo, pista.configuracion) : []),
+        ]),
       };
     }),
     paso: elRotuloMasLargo(duracion(reproduccion), momentoMasLargo(motor, pistas)),

@@ -1,4 +1,5 @@
 /** Lo que se lee al pie de la lámina en cada paso de una historia: qué ha ocurrido y qué puede decidir el lector. */
+import { estadoEn } from '#aplicacion/laboratorio/pista.ts';
 import type { Pista } from '#aplicacion/laboratorio/pista.ts';
 import { mismoDato } from '#dominio/laboratorios/nucleo/datos.ts';
 import type { Motor } from '#dominio/laboratorios/nucleo/motor.ts';
@@ -102,6 +103,30 @@ export function opcionesConOtroAjuste<Configuracion, Estado, Accion, Suceso>(
     .flatMap((ajuste) => conOtroValor(ajuste, configuracion))
     .map((otra) => motor.iniciar(otra))
     .flatMap((estado) => posiblesEn(motor, dibujo, estado).map((accion) => motor.describir(accion, estado)));
+}
+
+/**
+ * Lo que se podrá elegir después de elegir algo. Al decidir otra cosa salen opciones que la historia del libro no tiene,
+ * como volver a poner lo que se acaba de quitar. De cada una de las que ofrece el libro se prueba la primera vez que sale.
+ */
+export function opcionesDeDespues<Configuracion, Estado, Accion, Suceso>(
+  motor: Motor<Configuracion, Estado, Accion, Suceso>,
+  dibujo: Pick<Dibujo<Configuracion, Estado, Accion, Suceso>, 'acciones'>,
+  pista: Pista<Configuracion, Estado, Accion, Suceso>,
+  relatos: readonly Relato[],
+): readonly string[] {
+  const probadas = new Set<string>();
+  return relatos.flatMap(({ posibles }, paso) => {
+    if (posibles.every((una) => probadas.has(una))) return [];
+    const estado = estadoEn(pista, paso);
+    return posiblesEn(motor, dibujo, estado).flatMap((accion) => {
+      const elegida = motor.describir(accion, estado);
+      if (probadas.has(elegida) || probadas.size >= MEDIDOS) return [];
+      probadas.add(elegida);
+      const { estado: otro } = motor.reducir(estado, accion);
+      return posiblesEn(motor, dibujo, otro).map((una) => motor.describir(una, otro));
+    });
+  });
 }
 
 /** El momento que más letras lleva de todos los de la historia, si el motor tiene reloj: «ciclo 1.200». */

@@ -6,6 +6,7 @@ import {
   losQueMasOcupan,
   momentoMasLargo,
   opcionesConOtroAjuste,
+  opcionesDeDespues,
   relatosDe,
 } from './relato.ts';
 import type { Relato } from './relato.ts';
@@ -114,6 +115,38 @@ describe('lo que se puede elegir al cambiar un ajuste', () => {
   it('no cuenta el ajuste que no está disponible, ni hace falta tener ninguno', () => {
     expect(con([{ ...cerrojo, disponible: () => false }])).toEqual([]);
     expect(con([])).toEqual([]);
+  });
+});
+
+describe('lo que se puede elegir después de elegir', () => {
+  const [pista] = reproductor.abrir('con-y-sin', { apuesta: 'pasada' }).pistas;
+  if (pista === undefined) throw new Error('Falta la historia');
+  /** En la del libro, el cerrojo es primero del hilo 1. Solo si se lo queda antes el 2 se ofrece que lea. */
+  const dibujo = {
+    acciones: ({ dueno, hilos: [uno] }: (typeof pista)['partida']) =>
+      dueno === 1 && uno.hechas === 0 ? [1] : [],
+  };
+  const relatos = relatosDe(mesaDeMuestra.motor, dibujo, pista);
+  const delLibro = relatos.flatMap(({ posibles }) => posibles);
+
+  it('trae opciones que la historia del libro no tiene', () => {
+    expect(new Set(delLibro)).toEqual(new Set(['El hilo 1 coge el cerrojo', 'El hilo 2 coge el cerrojo']));
+    expect(opcionesDeDespues(mesaDeMuestra.motor, dibujo, pista, relatos)).toContain(
+      'El hilo 2 lee la cuenta',
+    );
+  });
+
+  it('prueba cada opción una sola vez, por muchos pasos en los que salga', () => {
+    let veces = 0;
+    const motor: typeof mesaDeMuestra.motor = {
+      ...mesaDeMuestra.motor,
+      reducir: (...orden) => {
+        veces += 1;
+        return mesaDeMuestra.motor.reducir(...orden);
+      },
+    };
+    opcionesDeDespues(motor, dibujo, pista, relatos);
+    expect(veces).toBe(new Set(delLibro).size);
   });
 });
 

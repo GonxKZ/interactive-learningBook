@@ -10,17 +10,21 @@ import type { Impresa, NivelVivo, Vivo } from './nivel.ts';
 import { DEBAJO, HOLGURA_DE_LETRA, LADO_DE_LAS_TINTAS } from './sombreadores.ts';
 import { Tintas } from './tintas.ts';
 
-const LADO = 2048;
+/** Lo que mide la lámina de letras. Solo guarda cuánta tinta hay en cada punto, y así ocupa 8 MB. */
+const LAMINA = { ancho: 4096, alto: 2048 } as const;
 /** Unidad de textura en la que se lee la lámina de letras. */
 export const SITIO_DEL_ATLAS = 8;
-/** Píxeles del alto de un renglón en la lámina, y los menos que puede medir para que quepan todos los que se ven. */
-const ALTO = 64;
+/**
+ * Píxeles del alto de un renglón en la lámina, y los menos que puede medir para que quepan todos los que se ven. Vista de
+ * cerca, en una pantalla de las que doblan los píxeles, una letra pasa de cien.
+ */
+const ALTO = 128;
 const ALTO_MINIMO = 8;
 /**
  * Lo que se deja en blanco alrededor de cada renglón. Ahí asoman la tilde de una mayúscula y el rabo de una cedilla, y se
  * difumina la letra donde le hace falta un halo.
  */
-const HUECO = 12;
+const HUECO = 24;
 /** Sitio, letra, apartado, pieza, tinta y de quién es, lo que hay desde el centro del texto, ese centro, su derecha y su alto, y dónde se guarda su tinta. */
 const REPARTO = [3, 2, 4, 4, 4, 3, 3, 3, 1] as const;
 const POR_VERTICE = REPARTO.reduce((total, cuantos) => total + cuantos, 0);
@@ -64,7 +68,7 @@ export class Letras {
   private alto = ALTO;
   private x = HUECO;
   private y = HUECO;
-  /** Escribe en una tira en la que cabe un renglón. La lámina entera serían 16 MB, y solo hace falta en la tarjeta. */
+  /** Escribe los textos de uno en uno, en un papel aparte. La lámina entera solo hace falta en la tarjeta. */
   private readonly pincel: CanvasRenderingContext2D | null;
   /** Si hay textos nuevos de los que la tarjeta aún no tiene la versión reducida, que es la que se ve de lejos. */
   private porReducir = false;
@@ -72,12 +76,9 @@ export class Letras {
 
   constructor(gl: Gl) {
     this.gl = gl;
-    const tira = document.createElement('canvas');
-    tira.width = LADO;
-    tira.height = ALTO + HUECO * 2;
-    this.pincel = tira.getContext('2d', { willReadFrequently: true });
+    this.pincel = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
     this.textura = crearTextura(gl, gl.LINEAR);
-    gl.texStorage2D(gl.TEXTURE_2D, Math.log2(LADO) + 1, gl.RGBA8, LADO, LADO);
+    gl.texStorage2D(gl.TEXTURE_2D, Math.log2(LAMINA.ancho) + 1, gl.R8, LAMINA.ancho, LAMINA.alto);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
     // Un texto tumbado se encoge más de alto que de ancho: sin esto se emborrona por igual en los dos sentidos. Se pide
     // ahora porque la primera vez se espera a la tarjeta, y en mitad de una imagen es medio segundo.
@@ -234,8 +235,8 @@ export class Letras {
       const [s, t] = [a / medio / 2 + 0.5, b + 0.5];
       return [
         ...suma(origen, suma(por(resta(alLado, origen), s), por(resta(encima, origen), t))),
-        (x + ancho * s) / LADO,
-        (y + this.alto * (1 - t)) / LADO,
+        (x + ancho * s) / LAMINA.ancho,
+        (y + this.alto * (1 - t)) / LAMINA.alto,
         ...comunes,
         a,
         b,
@@ -257,40 +258,39 @@ export class Letras {
     if (ya !== undefined) return ya;
     const { pincel, alto } = this;
     const ancho = Math.ceil(anchoDeLetra(texto, alto));
-    if (this.x + ancho + HUECO > LADO) {
+    if (this.x + ancho + HUECO > LAMINA.ancho) {
       this.x = HUECO;
       this.y += alto + HUECO * 2;
     }
-    if (this.y + alto + HUECO > LADO || ancho + HUECO * 2 > LADO) {
+    if (this.y + alto + HUECO > LAMINA.alto || ancho + HUECO * 2 > LAMINA.ancho) {
       this.llena = true;
       return SIN_SITIO;
     }
     const { token, peso } = LETRAS[letra];
     const familia = getComputedStyle(document.documentElement).getPropertyValue(token) || 'sans-serif';
-    if (pincel !== null) pincel.font = `${String(peso)} ${String(alto * PARTE_DE_LETRA)}px ${familia}`;
+    const [w, h] = [ancho + HUECO * 2, alto + HUECO * 2];
+    if (pincel !== null) {
+      // Al subir lo escrito se copia el papel entero: solo es tan grande como el texto más largo que ha habido.
+      if (pincel.canvas.width < w) pincel.canvas.width = w;
+      if (pincel.canvas.height < h) pincel.canvas.height = h;
+      pincel.font = `${String(peso)} ${String(alto * PARTE_DE_LETRA)}px ${familia}`;
+    }
     const medido = Math.min(ancho, pincel?.measureText(texto).width ?? ancho);
     const sitio: Sitio = [this.x, this.y, ancho, medido];
     this.x += ancho + HUECO * 2;
     this.sitios.set(clave, sitio);
     if (pincel === null) return sitio;
-    const [w, h] = [ancho + HUECO * 2, alto + HUECO * 2];
-    pincel.clearRect(0, 0, w, h);
+    // En blanco sobre negro, lo claro que es un punto es la tinta que tiene.
+    pincel.fillStyle = '#000';
+    pincel.fillRect(0, 0, w, h);
     pincel.textAlign = 'center';
     pincel.textBaseline = 'alphabetic';
     pincel.fillStyle = '#fff';
     pincel.fillText(texto, HUECO + ancho / 2, HUECO + alto * (0.5 + LINEA_BASE), ancho);
-    const escrito = pincel.getImageData(0, 0, w, h);
     const { gl } = this;
     this.enSuSitio();
-    gl.texSubImage2D(
-      gl.TEXTURE_2D,
-      0,
-      sitio[0] - HUECO,
-      sitio[1] - HUECO,
-      gl.RGBA,
-      gl.UNSIGNED_BYTE,
-      escrito,
-    );
+    const [desdeX, desdeY] = [sitio[0] - HUECO, sitio[1] - HUECO];
+    gl.texSubImage2D(gl.TEXTURE_2D, 0, desdeX, desdeY, w, h, gl.RED, gl.UNSIGNED_BYTE, pincel.canvas);
     this.porReducir = true;
     return sitio;
   }

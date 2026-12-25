@@ -13,6 +13,7 @@ import {
 import type { Estado, Hilo } from '#dominio/instrumentos/ins-campos-de-bits/instrumento.ts';
 import { enHexadecimal, leer } from '#dominio/instrumentos/ins-campos-de-bits/palabra.ts';
 import type { CampoPuesto } from '#dominio/instrumentos/ins-campos-de-bits/palabra.ts';
+import { enteroLeido } from '#dominio/texto/numeros.ts';
 import { sinMarcas } from '#ui/laboratorio/atributos.ts';
 import { registrarVista } from '#ui/laboratorio/vista.ts';
 import type { PropsDeVista, Viaje } from '#ui/laboratorio/vista.ts';
@@ -175,7 +176,7 @@ function UnHilo({
       <div className="campos-hilo" style={{ gridRow: fila }}>
         <span className="campos-quien" {...pieza(`hilo-${cual}`)}>
           hilo {cual + 1} <code>{enC(tarea)}</code>
-          {estaVieja && <span className="campos-vieja">su copia está vieja</span>}
+          {estaVieja && <span className="campos-vieja">copia vieja</span>}
         </span>
         {breve ? (
           <span className="campos-cuenta">
@@ -251,21 +252,19 @@ function UnHilo({
   );
 }
 
-/** Se escribe como en C: `d.x = 9`. Lo que no es un número lo dice el propio campo. */
+/** Se escribe como en C: `d.x = 9`. Si no es un entero, lo dice el propio campo. */
 function Pon({ estado, actuar }: { readonly estado: Estado; readonly actuar: Actuar }) {
   const [nombre, elegir] = useState(estado.campos[0]?.nombre ?? '');
   const [texto, escribir] = useState('');
   const campo = useRef<HTMLInputElement>(null);
   const alPoner = () => {
-    const accion = { tipo: 'poner', campo: nombre, valor: Number(texto.replaceAll(/\s/gu, '')) } as const;
-    const { motor } = camposDeBits;
-    const [suceso] = motor.reducir(estado, accion).sucesos;
-    if (suceso?.tipo !== 'puesto') {
-      campo.current?.setCustomValidity(suceso === undefined ? '' : sinMarcas(motor.narrar(suceso).texto));
+    const valor = enteroLeido(texto);
+    if (valor === null) {
+      campo.current?.setCustomValidity(sinMarcas(camposDeBits.motor.narrar({ tipo: 'no-es-entero' }).texto));
       campo.current?.reportValidity();
       return;
     }
-    actuar(accion);
+    actuar({ tipo: 'poner', campo: nombre, valor });
     escribir('');
   };
   return (
@@ -292,7 +291,6 @@ function Pon({ estado, actuar }: { readonly estado: Estado; readonly actuar: Act
       <input
         ref={campo}
         type="text"
-        inputMode="numeric"
         autoComplete="off"
         aria-label={`Lo que se pone en ${nombre}`}
         value={texto}

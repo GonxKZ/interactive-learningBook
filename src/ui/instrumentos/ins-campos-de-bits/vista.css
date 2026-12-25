@@ -441,7 +441,14 @@
       gap: var(--e2);
     }
 
-    /* Aquí no queda sitio, y lo dicen la trama y el hilo de puntos. */
+    /* Así cabe al lado que la copia está vieja. */
+    .campos-quien > code {
+      font-size: 0.75rem;
+    }
+  }
+
+  /* A media página no cabe, y lo dicen la trama y el hilo de puntos. */
+  @container vista (max-width: 15.5rem) {
     .campos-vieja {
       display: none;
     }

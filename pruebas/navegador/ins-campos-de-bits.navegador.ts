@@ -52,7 +52,7 @@ test('el lector elige quién avanza, y el último en guardar se lleva por delant
   await expect(avanza(mesa, 1)).toBeDisabled();
   await expect(valor(mesa, `${PALABRA}/par`)).toHaveText('1');
   // La copia del segundo es de antes, y se nota en el sitio de `par`.
-  await expect(pieza(mesa, 'hilo-1')).toContainText('su copia está vieja');
+  await expect(pieza(mesa, 'hilo-1')).toContainText('copia vieja');
   await expect(pieza(mesa, 'hilo-1/registro').locator('[data-como="viejo"]')).toHaveText('0');
   for (let paso = 0; paso < 3; paso += 1) await avanza(mesa, 2).click();
   await expect(valor(mesa, `${PALABRA}/vueltas`)).toHaveText('42');
@@ -69,24 +69,28 @@ test('de uno en uno no se pierde nada', async ({ page }) => {
   await expect(valor(mesa, `${PALABRA}/vueltas`)).toHaveText('42');
 });
 
-test('un 9 no cabe en tres bits, y lo que no es un número lo dice el campo', async ({ page }) => {
+test('ni un 9 ni un −1 caben en tres bits, y lo que no es un entero lo dice el campo', async ({ page }) => {
   const mesa = await abrir(page, 'libre');
   const campo = mesa.getByRole('textbox', { name: 'Lo que se pone en x' });
-  await campo.fill('-1');
+  const x = valor(mesa, `${PALABRA}/x`);
+  await campo.fill('dos');
   await campo.press('Enter');
   expect(
     await campo.evaluate((elemento) =>
       elemento instanceof HTMLInputElement ? elemento.validationMessage : '',
     ),
-  ).toContain('no sea negativo');
+  ).toBe('Aquí solo van números enteros.');
   await campo.fill('9');
   await campo.press('Enter');
-  await expect(valor(mesa, `${PALABRA}/x`)).toHaveText('1');
+  await expect(x).toHaveText('1');
+  await campo.fill('−1');
+  await campo.press('Enter');
+  await expect(x).toHaveText('7');
   await expect(valor(mesa, `${PALABRA}/y`)).toHaveText('17');
   await mesa.getByRole('combobox', { name: 'Qué campo' }).selectOption('y');
   await mesa.getByRole('textbox', { name: 'Lo que se pone en y' }).fill('31');
   await mesa.getByRole('button', { name: 'Ponlo' }).click();
-  await expect(valor(mesa, PALABRA)).toHaveText('f9 01 00 00');
+  await expect(valor(mesa, PALABRA)).toHaveText('ff 01 00 00');
 });
 
 test('mientras la palabra viaja al registro no se ven sus bits, y al volver se ven los de antes', async ({

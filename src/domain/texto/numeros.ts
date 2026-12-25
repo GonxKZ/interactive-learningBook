@@ -30,3 +30,12 @@ export function escritor(redondeo: Redondeo): (numero: number | bigint) => strin
 }
 
 export const numeroEscrito = escritor({ maximumFractionDigits: 20 });
+
+/**
+ * Lo contrario, para un entero que escribe una persona: con espacios entre los millares o sin ellos, y con el signo menos o
+ * con un guion. `null` si no es un entero.
+ */
+export function enteroLeido(texto: string): bigint | null {
+  const llano = texto.replaceAll(/\s/gu, '').replaceAll('−', '-');
+  return /^[+-]?\d+$/u.test(llano) ? BigInt(llano) : null;
+}

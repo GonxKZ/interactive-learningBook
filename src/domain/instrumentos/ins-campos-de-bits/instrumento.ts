@@ -12,6 +12,7 @@ import type {
   PiezaViva,
   RelacionViva,
 } from '../../laboratorios/nucleo/motor.ts';
+import { numeroEscrito } from '../../texto/numeros.ts';
 import { cabenEn, colocar, enHexadecimal, leer, repartir, vaciar } from './palabra.ts';
 import type { CampoDeclarado, CampoPuesto } from './palabra.ts';
 
@@ -53,7 +54,7 @@ export interface Estado {
 
 export type Accion =
   | { readonly tipo: 'avanzar'; readonly hilo: number }
-  | { readonly tipo: 'poner'; readonly campo: string; readonly valor: number };
+  | { readonly tipo: 'poner'; readonly campo: string; readonly valor: number | bigint };
 
 const PASOS = ['trae', 'vacia', 'coloca', 'guarda'] as const;
 type Paso = (typeof PASOS)[number];
@@ -75,7 +76,12 @@ export type Suceso =
       readonly nuevo: number;
       readonly pisados: readonly Pisado[];
     }
-  | { readonly tipo: 'puesto'; readonly campo: CampoPuesto; readonly pedido: number; readonly queda: number }
+  | {
+      readonly tipo: 'puesto';
+      readonly campo: CampoPuesto;
+      readonly pedido: number | bigint;
+      readonly queda: number;
+    }
   | { readonly tipo: 'terminado'; readonly hilo: number }
   | { readonly tipo: 'no-existe' | 'sin-campo' | 'no-es-entero' };
 
@@ -159,14 +165,12 @@ function avanzar(estado: Estado, cual: number): Hecho {
   };
 }
 
-const MAYOR_QUE_SE_PIDE = 0xffff_ffff;
-
-function poner(estado: Estado, nombre: string, pedido: number): Hecho {
+/** Como en C: de cualquier entero, también de uno negativo, se quedan los bits que caben. */
+function poner(estado: Estado, nombre: string, pedido: number | bigint): Hecho {
   const campo = campoDe(estado, nombre);
   if (campo === undefined) return nada(estado, { tipo: 'sin-campo' });
-  if (!Number.isInteger(pedido) || pedido < 0 || pedido > MAYOR_QUE_SE_PIDE)
-    return nada(estado, { tipo: 'no-es-entero' });
-  const queda = pedido % cabenEn(campo);
+  if (typeof pedido === 'number' && !Number.isInteger(pedido)) return nada(estado, { tipo: 'no-es-entero' });
+  const queda = Number(BigInt.asUintN(campo.ancho, BigInt(pedido)));
   const palabra = colocar(vaciar(estado.memoria[campo.palabra] ?? 0, campo), campo, queda);
   return {
     estado: { ...estado, memoria: conPalabra(estado, campo.palabra, palabra), aMano: true },
@@ -200,8 +204,11 @@ const QUE_HACE: Readonly<Record<Paso, (campo: string) => string>> = {
   guarda: () => 'guarda la palabra entera en la memoria',
 };
 
+const comoSeEscribe = (numero: number | bigint): string =>
+  typeof numero === 'number' && !Number.isFinite(numero) ? String(numero) : numeroEscrito(numero);
+
 function describir(accion: Accion, estado: Estado): string {
-  if (accion.tipo === 'poner') return `Poner \`${accion.campo}\` a ${accion.valor}`;
+  if (accion.tipo === 'poner') return `Poner \`${accion.campo}\` a ${comoSeEscribe(accion.valor)}`;
   const hilo = estado.hilos[accion.hilo];
   if (hilo === undefined) return 'No hay ningún hilo con ese número';
   const paso = PASOS[hilo.hechos];
@@ -257,9 +264,9 @@ function narrar(suceso: Suceso): Narracion {
       const { campo, pedido, queda } = suceso;
       return {
         texto:
-          pedido === queda
-            ? `\`${campo.nombre}\` pasa a valer ${queda}.`
-            : `El ${pedido} no cabe en ${campo.ancho === 1 ? 'un bit' : `${campo.ancho} bits`}, donde solo hay sitio del 0 al ${cabenEn(campo) - 1}. Se pierden los bits de más y queda un ${queda}.`,
+          BigInt(pedido) === BigInt(queda)
+            ? `\`${campo.nombre}\` pasa a valer ${numeroEscrito(queda)}.`
+            : `El ${numeroEscrito(pedido)} no cabe en ${campo.ancho === 1 ? 'un bit' : `${campo.ancho} bits`}, donde solo hay sitio del 0 al ${numeroEscrito(cabenEn(campo) - 1)}. Se pierden los bits de más y queda un ${numeroEscrito(queda)}.`,
         piezas: [idDeCampo(campo)],
       };
     }
@@ -270,7 +277,7 @@ function narrar(suceso: Suceso): Narracion {
     case 'sin-campo':
       return { texto: 'No hay ningún campo que se llame así.' };
     case 'no-es-entero':
-      return { texto: 'En un campo `unsigned` solo se puede poner un número entero que no sea negativo.' };
+      return { texto: 'Aquí solo van números enteros.' };
   }
 }
 

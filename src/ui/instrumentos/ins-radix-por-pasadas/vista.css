@@ -1,18 +1,18 @@
 /*
- * Dos listas y, entre ellas, los contadores. Las listas tienen una columna por número y los contadores, diez, así que cada
- * parte lleva sus propias cuentas.
+ * Una columna estrecha con las letras de las cifras y otra con todo lo demás, que mide lo mismo de arriba abajo: las listas
+ * la parten en tantas partes como números y los contadores, en diez. Los hilos cuentan de 0 a 1.
  */
 @import '../formas/formas.css';
 
 @layer componentes {
   .radix {
     --letra: 0.6875rem;
-    --ficha: 2.125rem;
-    --u: calc(100cqi / var(--cuantos));
+    --cifra: 1rem;
+    --margen: 0.75rem;
+    --u: calc((100cqi - var(--margen)) / var(--cuantos));
 
     display: grid;
-    gap: 0.75rem;
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: var(--margen) minmax(0, 1fr);
     font-size: 0.75rem;
     line-height: 1.2;
   }
@@ -34,8 +34,21 @@
     font-size: var(--letra);
   }
 
-  .radix__titulo > span {
+  .radix > :not(.radix__titulo, .radix__letras) {
+    grid-column: 2;
+  }
+
+  .radix__titulo {
+    grid-column: 1 / -1;
+    padding-block-end: 0.5rem;
+  }
+
+  .radix__titulo > span,
+  .radix__titulo > small {
     display: block;
+  }
+
+  .radix__titulo > span {
     align-content: center;
     min-block-size: 24px;
   }
@@ -44,15 +57,24 @@
     font-weight: var(--peso-fuerte);
   }
 
-  /* — Las listas ———————————————————————————————————————————————————————————————— */
+  /* — Las fichas ———————————————————————————————————————————————————————————————— */
+
+  .radix__letras {
+    display: grid;
+    grid-auto-rows: var(--cifra);
+    align-content: start;
+    align-items: center;
+    padding-block-start: 3px;
+    font-family: var(--letra-codigo);
+  }
 
   .radix__lista {
     position: relative;
     display: grid;
     grid-template-columns: repeat(var(--cuantos), minmax(0, 1fr));
-    align-items: center;
-    block-size: var(--ficha);
+    block-size: calc(3 * var(--cifra) + 8px);
     border-block-end: 2px solid var(--tinta);
+    font-family: var(--letra-codigo);
   }
 
   /* Debajo de la que se escribe van los trozos de cada montón. */
@@ -60,52 +82,68 @@
     margin-block-end: 1.25rem;
   }
 
-  .radix__lista > span {
+  .radix__ficha,
+  .radix__huella {
     display: grid;
-    place-content: center;
-    grid-auto-flow: column;
-    font-family: var(--letra-codigo);
+    grid-template-rows: repeat(3, var(--cifra));
+    align-content: center;
+    block-size: calc(3 * var(--cifra) + 6px);
+    text-align: center;
   }
 
-  /* Una ficha de cartón con la esquina cortada, como las de las clasificadoras. */
-  .radix__numero {
-    margin-inline: 1px;
-    block-size: calc(100% - 4px);
-    min-inline-size: 24px;
+  .radix__ficha > b,
+  .radix__huella > b {
+    line-height: var(--cifra);
+  }
+
+  /* De cartón y con la esquina cortada, como las de las clasificadoras. La raya de la esquina es un degradado. */
+  .radix__ficha {
     border: 1px solid var(--tinta-secundaria);
-    background: var(--papel-elevado);
-    clip-path: polygon(6px 0, 100% 0, 100% 100%, 0 100%, 0 6px);
-    color: var(--tinta-secundaria);
+    border-inline-start-width: 1px;
+    margin-inline-end: -1px;
+    background:
+      linear-gradient(135deg, transparent 5px, var(--tinta-secundaria) 5px 6.4px, transparent 6.4px) no-repeat,
+      var(--papel-elevado);
+    clip-path: polygon(8px 0, 100% 0, 100% 100%, 0 100%, 0 8px);
     print-color-adjust: exact;
   }
 
-  .radix__numero > [data-se-mira] {
+  .radix__ficha > [data-se-mira] {
     background: var(--tinta);
     color: var(--papel-elevado);
     font-weight: var(--peso-fuerte);
     print-color-adjust: exact;
   }
 
-  .radix__numero[data-toca] {
+  .radix__ficha[data-toca] {
     border: 2px solid var(--acento);
-    background: var(--acento-suave);
+    background:
+      linear-gradient(135deg, transparent 5px, var(--acento) 5px 7px, transparent 7px) no-repeat,
+      var(--acento-suave);
+  }
+
+  .radix__ficha[data-toca] > [data-se-mira] {
+    background: var(--acento);
   }
 
   .radix__huella {
+    margin-inline-end: -1px;
+    border: 1px dashed var(--linea-firme);
     color: var(--tinta-secundaria);
-    opacity: 0.45;
   }
 
   .radix__hueco {
-    align-self: stretch;
-    border-inline-end: 1px solid var(--linea);
+    align-content: center;
+    border-inline: 1px solid var(--linea);
+    margin-inline-end: -1px;
     color: var(--tinta-secundaria);
     font-size: var(--letra);
+    text-align: center;
   }
 
   .radix__trozo {
     position: absolute;
-    inset-block-start: calc(100% + 4px);
+    inset-block-start: calc(100% + 5px);
     inset-inline-start: calc(var(--desde) * var(--u) + 2px);
     inline-size: calc(var(--mide) * var(--u) - 4px);
     border: solid var(--tinta-secundaria);
@@ -115,73 +153,127 @@
     text-align: center;
   }
 
+  /* — Los hilos ————————————————————————————————————————————————————————————————— */
+
+  .radix__hilos {
+    position: relative;
+    block-size: 1.75rem;
+  }
+
+  .radix__hilos > svg {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: calc(100% - 5px);
+    overflow: visible;
+    fill: none;
+    stroke: var(--acento);
+    stroke-width: 2.25;
+  }
+
+  .radix__hilos path {
+    vector-effect: non-scaling-stroke;
+  }
+
+  .radix__hilos > i {
+    position: absolute;
+    inset-block-end: 0;
+    inset-inline-start: calc(var(--x) * 100%);
+    inline-size: 9px;
+    block-size: 8px;
+    background: var(--acento);
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
+    print-color-adjust: exact;
+    translate: -50%;
+  }
+
+  /* Al contar bajan todas a la vez, y van más finos. */
+  .radix__hilos[data-varios] > svg {
+    stroke: var(--tinta-secundaria);
+    stroke-width: 1.5;
+  }
+
+  .radix__hilos[data-varios] > i {
+    background: var(--tinta-secundaria);
+  }
+
   /* — Los contadores ————————————————————————————————————————————————————————————— */
 
-  .radix__montones {
-    display: grid;
-    gap: 2px;
-  }
-
-  .radix__montones > div {
+  .radix__contadores {
     display: grid;
     grid-template-columns: repeat(10, minmax(0, 1fr));
-    border: 1px solid var(--linea-firme);
-    border-radius: 3px;
-  }
-
-  .radix__montones span {
-    display: grid;
-    justify-items: center;
-    border-inline-end: 1px solid var(--linea);
     font-family: var(--letra-codigo);
   }
 
-  .radix__montones span:last-child {
-    border-inline-end: 0;
+  .radix__contadores > span {
+    display: grid;
+    justify-items: center;
   }
 
-  .radix__montones i {
-    inline-size: 100%;
-    border-block-end: 1px solid var(--linea);
-    background: color-mix(in oklab, var(--tinta) 8%, var(--papel-elevado));
-    color: var(--tinta-secundaria);
+  /* La cifra va en un embudo, y debajo, la caja del contador. */
+  .radix__contadores i {
+    inline-size: calc(100% - 2px);
+    padding-block-end: 1px;
+    background: color-mix(in oklab, var(--tinta) 14%, var(--papel-elevado));
+    clip-path: polygon(0 0, 100% 0, 84% 100%, 16% 100%);
     font-size: var(--letra);
     print-color-adjust: exact;
     text-align: center;
   }
 
-  .radix__montones b {
+  .radix__contadores b {
+    inline-size: 100%;
+    margin-inline-end: -1px;
+    border: 1px solid var(--linea-firme);
     padding-block: 3px;
+    background: var(--papel-elevado);
     font-size: 0.8125rem;
     font-weight: var(--peso-fuerte);
+    print-color-adjust: exact;
+    text-align: center;
   }
 
-  .radix__montones [data-vacio] > b {
+  .radix__contadores [data-vacio] > b {
     color: var(--tinta-secundaria);
     font-weight: inherit;
   }
 
-  .radix__montones [data-toca] {
+  .radix__contadores [data-toca] > i {
+    background: var(--acento);
+    color: var(--papel-elevado);
+    font-weight: var(--peso-fuerte);
+  }
+
+  .radix__contadores [data-toca] > b {
+    border-color: var(--acento);
     background: var(--acento-suave);
     color: var(--acento);
-    outline: 2px solid var(--acento);
-    outline-offset: -1px;
-    print-color-adjust: exact;
   }
 
   /* Con la letra al doble en un teléfono, el dibujo crece menos que la letra y se desliza hacia los lados. */
   @container vista (max-width: 12rem) {
     .radix {
       --letra: 15px;
-      --ficha: 40px;
-      --u: 40px;
+      --cifra: 22px;
+      --margen: 18px;
+      --u: 34px;
 
-      inline-size: calc(var(--cuantos) * var(--u));
+      inline-size: calc(var(--margen) + var(--cuantos) * var(--u));
       font-size: 16px;
     }
 
-    .radix__montones b {
+    .radix__titulo {
+      position: sticky;
+      inset-inline-start: 0;
+      inline-size: 100cqi;
+    }
+
+    .radix__contadores b {
       font-size: 16px;
+    }
+
+    .radix__hilos {
+      block-size: 32px;
     }
 
     .radix__lista[data-cual='escribe'] {

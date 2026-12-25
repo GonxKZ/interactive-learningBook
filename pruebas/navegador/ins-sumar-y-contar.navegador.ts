@@ -3,10 +3,17 @@
  * cubo y las cifras hexadecimales. Que cada uno enseñe lo que dice su motor ya lo mira `vistas.navegador.ts`.
  */
 import { expect, test } from '@playwright/test';
-import type { Locator } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 import { servirMesas } from '../laboratorio/sitio.ts';
 import type { Sitio } from '../laboratorio/sitio.ts';
-import { abrirEscena, avanzar, loDicho, pieza } from '../laboratorio/vista-viva.ts';
+import {
+  abrirEscena,
+  abrirSinContestar,
+  avanzar,
+  loDicho,
+  pieza,
+  sinApostar,
+} from '../laboratorio/vista-viva.ts';
 
 test.describe.configure({ mode: 'default', timeout: 120_000 });
 let sitio: Sitio | null = null;
@@ -18,9 +25,26 @@ test.afterAll(async () => {
   await sitio?.cerrar();
 });
 
-const abrir = (page: Parameters<typeof abrirEscena>[0], mesa: string, escena: string, ancho?: number) =>
-  abrirEscena(page, `${sitio?.url ?? ''}mesa/${mesa}`, escena, ancho);
+const donde = (mesa: string): string => `${sitio?.url ?? ''}mesa/${mesa}`;
+const abrir = (page: Page, mesa: string, escena: string, ancho?: number) =>
+  abrirEscena(page, donde(mesa), escena, ancho);
 const nota = (mesa: Locator): Locator => mesa.locator('.nota');
+
+test('hasta que se contesta la pregunta, el dibujo no da la respuesta', async ({ page }) => {
+  const carrera = await abrirSinContestar(page, donde('ins-carrera-del-acarreo'), 'peor-caso');
+  await expect(pieza(carrera, 'sumador')).toContainText('peor caso: …');
+  await expect(carrera.locator('.carrera-regla')).toHaveAttribute('data-tapada', '');
+  await sinApostar(carrera);
+  await expect(pieza(carrera, 'sumador')).toContainText('peor caso: 36');
+  await expect(carrera.locator('.carrera-regla')).not.toHaveAttribute('data-tapada');
+
+  // El 77 no está encima de ninguna columna hasta que se sabe por cuál se empieza.
+  const restos = await abrirSinContestar(page, donde('ins-cambio-de-base'), 'por-restos');
+  const columnas = restos.locator('.base-grafica > span');
+  await expect(columnas).toHaveText(['77']);
+  await sinApostar(restos);
+  await expect(columnas).toHaveText(['', '', '', '', '', '', '', '77']);
+});
 
 test('tocar media ficha cambia su cifra, y el reloj vuelve a cero sin que se abra ninguna nota', async ({
   page,
@@ -67,6 +91,14 @@ test('tocar una esquina del cubo cambia lo que da su fila, y sale otro circuito'
   await avanzar(mesa, 7, 13);
   await expect(pieza(mesa, 'producto-000')).toBeVisible();
   await expect(pieza(mesa, 'circuito')).toBeVisible();
+});
+
+test('en un teléfono se ven los dos productos que se juntan, aunque no quepan todos', async ({ page }) => {
+  const mesa = await abrir(page, 'ins-tabla-a-circuito', 'tu-tabla', 320);
+  await avanzar(mesa, 0, 6);
+  const juntados = mesa.locator('.tablas-tarjetas').first().locator('[data-marca="usada"]');
+  await expect(juntados).toHaveCount(2);
+  for (const uno of await juntados.all()) await expect(uno).toBeInViewport({ ratio: 0.99 });
 });
 
 test('al cambiar una cifra hexadecimal se mueven sus cuatro bits y ninguno más', async ({ page }) => {

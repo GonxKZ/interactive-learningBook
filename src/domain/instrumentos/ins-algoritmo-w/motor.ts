@@ -39,7 +39,8 @@ export type Suceso =
   | { readonly tipo: 'no-se-entiende'; readonly motivo: string }
   | { readonly tipo: 'ya-esta' };
 
-interface Vista {
+/** Lo que hay en la mesa en un momento. */
+export interface EnLaMesa {
   readonly restriccion: boolean;
   readonly arbol: Nodo;
   readonly pasos: readonly Paso[];
@@ -50,7 +51,7 @@ interface Vista {
 const VACIO: Nodo = { clase: 'constante', numero: 1, valor: 0 };
 
 /** Todo sale del programa y de cuántos pasos se han dado, así que no hace falta guardarlo. */
-function ver({ programa, restriccion, hechos }: Estado): Vista {
+export function ver({ programa, restriccion, hechos }: Estado): EnLaMesa {
   const lectura = leer(programa);
   const arbol = lectura.bien ? lectura.arbol : VACIO;
   const pasos = recorrer(arbol, restriccion);
@@ -168,7 +169,7 @@ function cuantos(cuantas: number, una: string, varias: string, ninguna: string):
   return cuantas === 1 ? una : `${cuantas} ${varias}`;
 }
 
-function mirar({ arbol, ultimo, ejecutado, restriccion }: Vista, id: IdPieza): PiezaViva | null {
+function mirar({ arbol, ultimo, ejecutado, restriccion }: EnLaMesa, id: IdPieza): PiezaViva | null {
   const conocidos = ultimo?.conocidos ?? [];
   const igualdades = ultimo?.igualdades ?? [];
   const sabido = ultimo?.sabido ?? [];
@@ -275,7 +276,7 @@ function mirar({ arbol, ultimo, ejecutado, restriccion }: Vista, id: IdPieza): P
   }
 }
 
-const raicesDe = (vista: Vista): readonly IdPieza[] =>
+const raicesDe = (vista: EnLaMesa): readonly IdPieza[] =>
   [...RAICES, 'tipo', 'ejecucion'].filter((id) => mirar(vista, id) !== null);
 
 function cambiadas(estado: Estado, siguiente: Estado): readonly IdPieza[] {

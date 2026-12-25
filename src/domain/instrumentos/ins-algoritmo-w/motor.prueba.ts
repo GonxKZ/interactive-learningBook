@@ -3,7 +3,9 @@ import { describe, expect, it } from 'vitest';
 import { ejecutar } from './ejecuta.ts';
 import { letrasDe, motor, resultadoDe, tipoDe } from './motor.ts';
 import type { Estado } from './motor.ts';
-import { PIEZAS_COMO_MUCHO, escribir, leer } from './programa.ts';
+import { PIEZAS_COMO_MUCHO, dentroDe, escribir, leer, partirPor } from './programa.ts';
+import type { Nodo } from './programa.ts';
+import { entero, escribirTipo } from './tipos.ts';
 import { recorrer } from './traza.ts';
 
 function historia(programa: string, restriccion = true) {
@@ -51,6 +53,56 @@ describe('el tipo que se encuentra', () => {
     expect(tipoDe(estado)).toBeNull();
     expect(letrasDe(estado)).toBeNull();
     expect(motor.examinar(estado, 'tipo')?.valor).toBe('no tiene');
+  });
+});
+
+const arbolDe = (programa: string): Nodo => {
+  const lectura = leer(programa);
+  if (!lectura.bien) throw new Error(lectura.motivo);
+  return lectura.arbol;
+};
+const todos = (nodo: Nodo): readonly Nodo[] => [nodo, ...dentroDe(nodo).flatMap(todos)];
+/** Un signo se escribe con la operación, y no por su cuenta. */
+const esSigno = (nodo: Nodo): boolean => nodo.clase === 'nombre' && ['+', ':=', '!'].includes(nodo.cual);
+
+describe('cada trozo del programa', () => {
+  it.each(['fn f => fn g => fn x => f (g x)', LA_CAJA, '1 + 2 + 3', 'fn c => c := !c + 1'])(
+    'se encuentra en %s, con lo de delante y lo de detrás',
+    (programa) => {
+      const arbol = arbolDe(programa);
+      for (const nodo of todos(arbol)) {
+        const [antes, suyo, detras] = partirPor(arbol, nodo.numero);
+        expect(suyo).toBe(esSigno(nodo) ? '' : escribir(nodo));
+        expect(antes + suyo + detras).toBe(escribir(arbol));
+      }
+    },
+  );
+
+  it('si no hay ninguno con ese número, el programa va entero delante', () => {
+    expect(partirPor(arbolDe('f 1'.replace('f', '(fn x => x)')), 99)).toEqual(['(fn x => x) 1', '', '']);
+  });
+
+  it('tiene su tipo desde que se pasa por él', () => {
+    const arbol = arbolDe('fn f => fn x => f (f x)');
+    const pasos = recorrer(arbol, true);
+    const tipos = (cual: number): readonly string[] => {
+      const { tipos: suyos, sabido } = pasos[cual] ?? { tipos: new Map(), sabido: [] };
+      return todos(arbol).map(({ numero }) => {
+        const suyo = suyos.get(numero);
+        return suyo === undefined ? '' : escribirTipo(entero(suyo, sabido));
+      });
+    };
+    // fn f, fn x, f (f x), f, f x, f, x
+    expect(tipos(2)).toEqual(['', '', '', 't2 -> t3', 't3', 't2 -> t3', 't2']);
+    expect(tipos(4)).toEqual([
+      '(t4 -> t4) -> t4 -> t4',
+      't4 -> t4',
+      't4',
+      't4 -> t4',
+      't4',
+      't4 -> t4',
+      't4',
+    ]);
   });
 });
 

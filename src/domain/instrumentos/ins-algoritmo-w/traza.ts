@@ -14,6 +14,8 @@ export interface Conocido {
 }
 
 export interface Igualdad {
+  /** La llamada de la que sale. */
+  readonly nodo: number;
   readonly trozo: string;
   readonly uno: Tipo;
   readonly otro: Tipo;
@@ -21,6 +23,8 @@ export interface Igualdad {
 }
 
 interface Comun {
+  /** El tipo de cada trozo por el que ya se ha pasado. */
+  readonly tipos: ReadonlyMap<number, Tipo>;
   readonly sabido: Sabido;
   readonly conocidos: readonly Conocido[];
   readonly igualdades: readonly Igualdad[];
@@ -36,7 +40,14 @@ export type Paso = Comun &
         readonly libres: readonly number[];
         readonly esValor: boolean;
       }
-    | { readonly tipo: 'copia'; readonly nombre: string; readonly suyo: Tipo }
+    | {
+        readonly tipo: 'copia';
+        readonly nombre: string;
+        /** Dónde se usa. */
+        readonly nodo: number;
+        readonly original: Tipo;
+        readonly suyo: Tipo;
+      }
     | { readonly tipo: 'iguala'; readonly igualdad: Igualdad; readonly nuevas: readonly Averiguada[] }
     | { readonly tipo: 'acaba'; readonly suyo: Tipo }
   );
@@ -63,23 +74,25 @@ function cambiar(tipo: Tipo, cambio: ReadonlyMap<number, Tipo>): Tipo {
 
 export function recorrer(arbol: Nodo, restriccion: boolean): readonly Paso[] {
   const pasos: Paso[] = [];
+  let tipos: ReadonlyMap<number, Tipo> = new Map();
   let sabido: Sabido = [];
   let conocidos: readonly Conocido[] = [];
   let igualdades: readonly Igualdad[] = [];
-  const comun = (): Comun => ({ sabido, conocidos, igualdades });
+  const comun = (): Comun => ({ tipos, sabido, conocidos, igualdades });
 
   const nueva = (): Tipo => {
     sabido = [...sabido, null];
     return letra(sabido.length);
   };
 
-  const usar = (cual: string, ambito: readonly Conocido[]): Tipo => {
+  const usar = (cual: string, nodo: number, ambito: readonly Conocido[]): Tipo => {
     const conocido = ambito.findLast(({ nombre }) => nombre === cual);
     if (conocido === undefined) return deFabrica(cual, nueva);
     if (conocido.libres.length === 0) return conocido.tipo;
     const cambio = new Map(conocido.libres.map((numero) => [numero, nueva()] as const));
-    const suyo = cambiar(entero(conocido.tipo, sabido), cambio);
-    pasos.push({ ...comun(), tipo: 'copia', nombre: cual, suyo });
+    const original = entero(conocido.tipo, sabido);
+    const suyo = cambiar(original, cambio);
+    pasos.push({ ...comun(), tipo: 'copia', nombre: cual, nodo, original, suyo });
     return suyo;
   };
 
@@ -87,12 +100,19 @@ export function recorrer(arbol: Nodo, restriccion: boolean): readonly Paso[] {
     conocidos = [...conocidos, conocido];
   };
 
-  const buscar = (nodo: Nodo, ambito: readonly Conocido[]): Tipo => {
+  const apuntar = ({ numero }: Nodo, suyo: Tipo): Tipo => {
+    tipos = new Map(tipos).set(numero, suyo);
+    return suyo;
+  };
+
+  const buscar = (nodo: Nodo, ambito: readonly Conocido[]): Tipo => apuntar(nodo, averiguar(nodo, ambito));
+
+  const averiguar = (nodo: Nodo, ambito: readonly Conocido[]): Tipo => {
     switch (nodo.clase) {
       case 'constante':
         return typeof nodo.valor === 'boolean' ? BOOLEANO : ENTERO;
       case 'nombre':
-        return usar(nodo.cual, ambito);
+        return usar(nodo.cual, nodo.numero, ambito);
       case 'funcion': {
         const entra = nueva();
         const suyo = { nombre: nodo.parametro, nodo: nodo.numero, tipo: entra, libres: [] };
@@ -107,9 +127,10 @@ export function recorrer(arbol: Nodo, restriccion: boolean): readonly Paso[] {
         const uno = entero(funcion, sabido);
         const otro = entero(flecha(dato, sale), sabido);
         const arreglo = unificar(uno, otro, sabido);
-        const igualdad = { trozo: escribir(nodo), uno, otro, choque: arreglo.choque };
+        const igualdad = { nodo: nodo.numero, trozo: escribir(nodo), uno, otro, choque: arreglo.choque };
         sabido = arreglo.sabido;
         igualdades = [...igualdades, igualdad];
+        apuntar(nodo, sale);
         pasos.push({ ...comun(), tipo: 'iguala', igualdad, nuevas: arreglo.nuevas });
         if (arreglo.choque !== null) throw new NoTieneTipo();
         return sale;

@@ -110,6 +110,23 @@ describe('la documentación', () => {
     expect(ordenes.filter((orden) => !DE_PNPM.has(orden) && !(orden in scripts))).toEqual([]);
   });
 
+  it.each(DOCUMENTOS)('%s: cada trabajo de GitHub que manda lanzar existe, con sus opciones', (archivo) => {
+    const lanzados = Array.from(
+      codigoDe(leer(archivo)).matchAll(/gh workflow run (\S+)([^\n`]*)/gu),
+      ([, trabajo = '', resto = '']) => ({
+        trabajo,
+        opciones: Array.from(resto.matchAll(/ -f ([a-z]+)=/gu), ([, opcion = '']) => opcion),
+      }),
+    );
+    const malos = lanzados.filter(({ trabajo, opciones }) => {
+      const donde = `.github/workflows/${trabajo}`;
+      if (!existsSync(join(PROYECTO, donde))) return true;
+      const entradas = /\n {4}inputs:\n((?: {6}.*\n)+)/u.exec(leer(donde))?.[1] ?? '';
+      return opciones.some((opcion) => !entradas.includes(`      ${opcion}:\n`));
+    });
+    expect(malos).toEqual([]);
+  });
+
   it.each(DOCUMENTOS)('%s: los números se escriben como en el libro', (archivo) => {
     const texto = sinCodigo(leer(archivo))
       .replaceAll(/\]\([^)]*\)|(?:src|srcset|href)="[^"]*"/gu, ']')

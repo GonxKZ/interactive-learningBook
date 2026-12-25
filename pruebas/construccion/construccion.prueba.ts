@@ -31,6 +31,11 @@ describe('un libro correcto', () => {
     expect(avisos).toBe('');
     expect(bien).toBe(true);
 
+    // Quien abre el libro por su dirección llega a los volúmenes que haya, y de ahí a cualquier página.
+    const volumenes = (html: string) => new Set(html.match(/href="[^"]*volumenes\/\d\/"/gu));
+    const indice = volumenes(await leer('volumenes/index.html'));
+    expect(indice.size).toBeGreaterThan(0);
+    expect(volumenes(await leer('index.html'))).toEqual(indice);
     const muestra = await leer('libro/muestra/index.html');
     expect(muestra.match(/class="katex"/gu)).toHaveLength(2);
     expect(muestra).toContain('con <span class="entero">--frozen-lockfile</span>.');

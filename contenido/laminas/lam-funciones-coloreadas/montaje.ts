@@ -272,7 +272,7 @@ function solidosDe({ cambiadas, toca, arregladas }: Estado): readonly Solido[] {
       'total-llama-a-iva',
       'iva',
       sube(escalon('total'), -3, 0, FONDO / 2),
-      sube(SITIO.iva, -0.6, ALTO, -0.8),
+      sube(SITIO.iva, -2.6, ALTO, -0.6),
       { arco: 0.6, radio: 0.12, material: 'estaño' },
       { luz: viva('iva') },
     ),

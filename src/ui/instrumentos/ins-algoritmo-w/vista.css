@@ -40,8 +40,8 @@
     color: inherit;
     box-shadow: inset 0 -2px var(--acento);
     box-decoration-break: clone;
-    /* El paréntesis de al lado se sigue pudiendo tocar. */
-    pointer-events: none;
+    /* Con un filo de aire, el resaltado no pisa el paréntesis de al lado. */
+    margin-inline: 1px;
   }
 
   /* — Los grupos ——————————————————————————————————————————————————————————————— */
@@ -234,7 +234,12 @@
     content: ':';
   }
 
+  .algoritmo-w__nombre > b {
+    font-size: 0.75rem;
+  }
+
   .algoritmo-w__nombre > small {
+    white-space: nowrap;
     padding-inline: 0.25rem;
     border: 1px solid var(--linea-firme);
     border-radius: 2px;

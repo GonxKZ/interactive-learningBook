@@ -13,7 +13,7 @@ import type { PropsDeVista, Viaje } from '../../laboratorio/vista.ts';
 import { useUltimosTocados } from '../comun/tocado.ts';
 import type { Medidas } from '../formas/comun.ts';
 import { Dibujo } from '../formas/Dibujo.tsx';
-import { enZigzag, hilo, loRecorrido, pisosDe, saltosDe, sitioDe } from './geometria.ts';
+import { enZigzag, gancho, hilo, loRecorrido, pisosDe, saltosDe, sitioDe } from './geometria.ts';
 import type { Recorrido } from './geometria.ts';
 
 type Props = PropsDeVista<typeof mesaDelBosque>;
@@ -78,7 +78,7 @@ function Hilos({
       ))}
       {padre.map((de, quien) => {
         const suyo = sitioDe(padre, quien);
-        if (de === quien) return <path key={quien} className="movil__gancho" d={`M${suyo.x} 0V${suyo.y}`} />;
+        if (de === quien) return <path key={quien} className="movil__gancho" d={gancho(suyo)} />;
         return (
           <path
             key={quien}

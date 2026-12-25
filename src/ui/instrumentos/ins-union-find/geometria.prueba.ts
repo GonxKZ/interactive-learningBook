@@ -59,11 +59,11 @@ test('al aplanar se ve por dónde se ha subido, con los hilos en el sitio en que
   ]);
 });
 
-test('al unir se recuelga un jefe, que no deja ningún hilo atrás', () => {
+test('al unir se recuelga un jefe, y se ve el gancho de la barra que ha dejado', () => {
   const { estado, anterior, sucesos } = alFinal(SUELTOS, { tipo: 'unir', uno: 0, otro: 1 });
   const { recolgados, antiguos } = loRecorrido(estado, anterior, sucesos);
   expect([...recolgados]).toEqual([0]);
-  expect(antiguos).toEqual([]);
+  expect(antiguos).toEqual(['M0.5 0V0.5']);
   expect(loRecorrido(estado, null, []).recolgados.size).toBe(0);
 });
 

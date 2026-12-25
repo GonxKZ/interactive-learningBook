@@ -31,12 +31,15 @@ export function hilo(abajo: Punto, arriba: Punto): string {
   return `M${abajo.x} ${abajo.y}C${abajo.x} ${raya} ${arriba.x} ${raya} ${arriba.x} ${arriba.y}`;
 }
 
+/** De la barra a un jefe. */
+export const gancho = ({ x, y }: Punto): string => `M${x} 0V${y}`;
+
 export interface Recorrido {
   /** Los elementos por los que se ha pasado en este paso. */
   readonly pisados: ReadonlySet<number>;
   /** Los que están ahora colgados de un sitio distinto. */
   readonly recolgados: ReadonlySet<number>;
-  /** Los hilos por los que se ha subido y que ya no están, donde estaban antes. */
+  /** De qué colgaban esos hasta ahora, en el sitio en que estaban: de otro o de la barra. */
   readonly antiguos: readonly string[];
 }
 
@@ -48,9 +51,10 @@ export function loRecorrido(
   const antes = anterior?.padre ?? padre;
   const pisados = new Set(sucesos.flatMap((suceso) => (suceso.tipo === 'sube' ? suceso.camino : [])));
   const recolgados = new Set(padre.flatMap((de, quien) => (antes[quien] === de ? [] : [quien])));
-  const antiguos = [...pisados]
-    .filter((quien) => recolgados.has(quien) && antes[quien] !== quien)
-    .map((quien) => hilo(sitioDe(antes, quien), sitioDe(antes, antes[quien] ?? quien)));
+  const antiguos = [...recolgados].map((quien) => {
+    const [de = quien, sitio] = [antes[quien], sitioDe(antes, quien)];
+    return de === quien ? gancho(sitio) : hilo(sitio, sitioDe(antes, de));
+  });
   return { pisados, recolgados, antiguos };
 }
 

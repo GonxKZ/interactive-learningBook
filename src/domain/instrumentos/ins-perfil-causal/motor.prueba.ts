@@ -52,6 +52,24 @@ describe('una ronda de dos hilos', () => {
   });
 });
 
+describe('lo que le queda a un hilo', () => {
+  it('se sabe desde el principio, y baja con cada trozo y con cada mejora', () => {
+    const inicio = partida({ hilos: [A, B], perdon: null });
+    const deA = (estado: Estado) => motor.examinar(estado, 'hilo-a')?.valor;
+    expect(deA(inicio)).toBe('0 ms de trabajo; le quedan 4 trozos de 4 ms');
+    const { estado: mejorada } = motor.reducir(inicio, { tipo: 'mejorar', hilo: 'A' });
+    expect(deA(mejorada)).toBe('0 ms de trabajo; le quedan 4 trozos de 3 ms');
+    expect(deA(motor.reducir(mejorada, { tipo: 'seguir' }).estado)).toBe(
+      '3 ms de trabajo; le quedan 3 trozos de 3 ms',
+    );
+  });
+
+  it('del último se habla en singular', () => {
+    const { estado } = motor.reducir(partida({ hilos: [B], perdon: null }), { tipo: 'seguir' });
+    expect(motor.examinar(estado, 'hilo-b')?.valor).toBe('4 ms de trabajo; le queda 1 trozo de 4 ms');
+  });
+});
+
 describe('perdonar tiempo', () => {
   it('para a B y no a A, y al descontar las pausas da lo que daría acelerarla', () => {
     const { estado, textos } = ronda({ hilos: [A, B], perdon: { a: 'A', ms: 1 } });

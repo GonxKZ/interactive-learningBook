@@ -1,0 +1,12 @@
+---
+/** Las seis escenas de una petición al núcleo, cada una como sale en el capítulo. */
+import { mesaDeLaLlamada } from '#dominio/instrumentos/ins-anatomia-de-una-llamada/instrumento.ts';
+import Mesa from '../../laboratorio/Mesa.astro';
+---
+
+<section aria-labelledby="muestra-llamada">
+  <h2 id="muestra-llamada">Una llamada al sistema, registro a registro</h2>
+  {mesaDeLaLlamada.escenarios.map(({ id }) => (
+    <Mesa mesa={mesaDeLaLlamada.ficha.id} escena={id} />
+  ))}
+</section>

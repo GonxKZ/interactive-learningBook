@@ -4,7 +4,7 @@ Qué comprueba cada una, cómo lanzar solo la que te interesa y qué hace GitHub
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../diagramas/pruebas-oscuro.svg">
-  <img src="../diagramas/pruebas.svg" alt="Las comprobaciones, de la más frecuente a la menos. Al escribir: tipos (¿encajan las piezas entre sí?), ejemplos (¿hace lo que esperaba en este caso?), propiedades (¿qué es cierto siempre, con datos al azar?). Al entregar: contenido (¿está todo lo prometido y bien enlazado?), construcción (¿sale bien un libro, y se para uno con errores?), navegador (¿se puede usar con el ratón, el dedo, el teclado o de oído?). De vez en cuando: auditoría visual (¿algo se pisa, se corta o no se lee?), rendimiento (¿sigue siendo rápido?). Y aparte, la mutación: si se estropea el código, ¿alguna prueba lo nota?" width="838">
+  <img src="../diagramas/pruebas.svg" alt="Las comprobaciones, de la más frecuente a la menos. Al escribir: tipos (¿encajan las piezas entre sí?), ejemplos (¿hace lo que esperaba en este caso?), propiedades (¿qué es cierto siempre, con datos al azar?). Al entregar: contenido (¿está todo lo prometido y bien enlazado?), construcción (¿sale bien un libro, y se para uno con errores?), navegador (¿se puede usar con el ratón, el dedo, el teclado o de oído?). A mano: auditoría visual (¿algo se pisa, se corta o no se lee?), rendimiento (¿sigue siendo rápido?). Y aparte, la mutación: si se estropea el código, ¿alguna prueba lo nota?" width="838">
 </picture>
 
 ## Mientras escribes

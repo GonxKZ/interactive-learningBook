@@ -25,8 +25,8 @@ const FILAS: readonly {
     ],
   },
   {
-    cuando: 'De vez en cuando',
-    detalle: 'A mano, el libro entero',
+    cuando: 'A mano',
+    detalle: 'El libro entero',
     cuales: [
       ['Auditoría visual', '¿Algo se pisa, se corta o no se lee?'],
       ['Rendimiento', '¿Sigue siendo rápido?'],

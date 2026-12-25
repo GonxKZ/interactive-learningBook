@@ -54,9 +54,9 @@
     inset-inline-start: calc(var(--x) * 1%);
     grid-template-rows: auto minmax(0, 1fr);
     gap: 1px;
-    inline-size: 20%;
-    block-size: 20%;
-    padding: 1px 3px 3px;
+    inline-size: 16%;
+    block-size: 16%;
+    padding: 1px 2px 2px;
     border: 1.5px solid var(--linea-firme);
     border-radius: 4px;
     background: var(--papel-elevado);
@@ -138,7 +138,11 @@
     fill: none;
     pointer-events: none;
     stroke: var(--tinta);
-    stroke-width: 0.8;
+    stroke-width: 1.5;
+  }
+
+  .corro__ruedo path {
+    vector-effect: non-scaling-stroke;
   }
 
   .corro__punta {
@@ -149,7 +153,7 @@
   .corro__ruedo [data-ultima],
   .corro__ruedo [data-encendida] {
     stroke: var(--acento);
-    stroke-width: 1.4;
+    stroke-width: 2.75;
   }
 
   :is([data-ultima], [data-encendida]) > .corro__punta {
@@ -213,7 +217,7 @@
   /* Con la letra al doble en un teléfono, el corro crece menos que la letra y se desliza hacia los lados. */
   @container vista (max-width: 12rem) {
     .corro {
-      --lado: max(100cqi, 290px);
+      --lado: max(100cqi, 320px);
       --letra: 15px;
 
       inline-size: var(--lado);

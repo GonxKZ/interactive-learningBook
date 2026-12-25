@@ -2,10 +2,12 @@
 import { GRUPOS } from '#dominio/instrumentos/ins-sonda-por-grupos/corro.ts';
 
 /** Lo que mide un grupo, y el radio que lo deja tocando el borde. */
-export const LADO = 20;
+export const LADO = 16;
 const RADIO = (100 - LADO) / 2;
-/** Lo que se aparta una flecha del centro del grupo, para salir de su esquina. */
-const FUERA = 13;
+/** El blanco que queda entre un grupo y las flechas que salen o llegan. */
+const BLANCO = 1.5;
+/** Por debajo de esto, una cuerda es tan corta que lo que lleva escrito la taparía. */
+const CORTA = 40;
 
 export interface Punto {
   readonly x: number;
@@ -26,6 +28,8 @@ export interface Cuerda {
   readonly punta: Punto;
   /** Hacia dónde mira la punta, desde la derecha y en el sentido de las agujas. */
   readonly grados: number;
+  /** Dónde va escrito cuántos se salta: en medio o, si es muy corta, a su lado y hacia dentro del corro. */
+  readonly letrero: Punto;
 }
 
 export function cuerda(de: number, a: number): Cuerda {
@@ -36,10 +40,17 @@ export function cuerda(de: number, a: number): Cuerda {
     x: redondo(desde.x + (dx * lejos) / largo),
     y: redondo(desde.y + (dy * lejos) / largo),
   });
-  const [sale, llega] = [en(FUERA), en(largo - FUERA)];
+  // Lo que hay del centro de un cuadrado a su borde, yendo en esa dirección.
+  const fuera = ((LADO / 2 + BLANCO) * largo) / Math.max(Math.abs(dx), Math.abs(dy));
+  const [sale, llega, medio] = [en(fuera), en(largo - fuera), en(largo / 2)];
+  const dentro = largo < CORTA ? 0.2 : 0;
   return {
     ...{ de, a, punta: llega, grados: redondo((Math.atan2(dy, dx) * 180) / Math.PI) },
     traza: `M${sale.x} ${sale.y}L${llega.x} ${llega.y}`,
+    letrero: {
+      x: redondo(medio.x + (50 - medio.x) * dentro),
+      y: redondo(medio.y + (50 - medio.y) * dentro),
+    },
   };
 }
 

@@ -89,15 +89,14 @@ function Saltos({ estado: { camino, paso }, relacion }: Pick<Props, 'estado' | '
             <path d={traza} />
             <path
               className="corro__punta"
-              d="M0 0L-4.5 -2.4V2.4Z"
+              d="M0 0L-4 -2.2V2.2Z"
               transform={`translate(${punta.x} ${punta.y}) rotate(${grados})`}
             />
           </g>
         ))}
       </svg>
-      {cuerdas.map(({ de, a }, lugar) => {
-        const [desde, hasta] = [sitioDe(de), sitioDe(a)];
-        const suSitio: Medidas = { '--x': (desde.x + hasta.x) / 2, '--y': (desde.y + hasta.y) / 2 };
+      {cuerdas.map(({ de, letrero: { x, y } }, lugar) => {
+        const suSitio: Medidas = { '--x': x, '--y': y };
         return (
           <small key={de} className="corro__salto" style={suSitio}>
             {paso === 'creciente' ? lugar + 1 : 1}

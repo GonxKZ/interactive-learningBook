@@ -54,6 +54,7 @@ const PREGUNTAS: Readonly<Record<string, Pregunta>> = {
   cortexm: { orden: 'cortexm --version' },
   miri: { orden: 'miri --version' },
   kani: { orden: 'kani --version' },
+  vectores: { orden: 'vectores --version' },
   perf: { orden: 'perf --version' },
 };
 

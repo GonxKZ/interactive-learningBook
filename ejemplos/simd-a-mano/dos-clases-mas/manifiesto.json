@@ -1,0 +1,25 @@
+{
+  "id": "simd-a-mano/dos-clases-mas",
+  "titulo": "Las comillas y la barra invertida",
+  "archivos": [
+    "clases.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "clases",
+      "titulo": "Los bytes que encuentra cada pareja de tablas",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 clases.cpp -o clases && ./clases",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[ \\ ] { | }"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 3072
+      }
+    }
+  ],
+  "determinista": true
+}

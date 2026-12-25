@@ -1,0 +1,251 @@
+/*
+ * Todas las columnas miden lo mismo, las del texto y las de la tira. Así la tira se mueve un tanto por ciento de su
+ * propio ancho, y cada letra del patrón cae justo debajo de la suya.
+ */
+@layer componentes {
+  .buscar {
+    --n: var(--alto-de-dibujo, 100rem);
+    --parte: clamp(0, var(--paso, var(--este-paso)) - var(--este-paso) + 1, 1);
+
+    /* Primero se desliza la tira y después cae la chapa. */
+    --desliza: clamp(0, var(--parte) * 1.7, 1);
+    --cae: clamp(0, var(--parte) * 2.4 - 1.4, 1);
+    --papel-puesto: 0 0 0 1px var(--linea-firme), 0 2px 4px -1px var(--sombra-de-papel);
+
+    container: buscar / inline-size;
+    box-sizing: border-box;
+    display: grid;
+    align-content: start;
+    gap: var(--entre);
+    inline-size: min(100%, calc(var(--letras) * 2.25rem));
+    max-block-size: var(--n);
+    margin-inline: auto;
+    padding-block-end: 3px;
+    font-family: var(--letra-interfaz);
+    font-size: max(11px, var(--cuerpo-rotulo));
+    line-height: 1.25;
+    font-variant-numeric: tabular-nums;
+    print-color-adjust: exact;
+
+    --entre: clamp(0.375rem, 2cqb, 0.875rem);
+  }
+
+  .buscar :is(p, i, em, small, b) {
+    margin: 0;
+    padding: 0;
+    font-size: inherit;
+    font-style: normal;
+    font-weight: normal;
+  }
+
+  /* Cada carril son su nombre, un montón, una letra del texto y una de la tira, y una de ellas lleva la tabla. */
+  .buscar-carril {
+    --columna: calc(100cqi / var(--letras));
+    --alto: clamp(
+      18px,
+      calc(
+        (var(--n) - 1.5rem - var(--carriles) * (1.25em + 0.25rem) - (var(--carriles) - 1) * 0.875rem) /
+          (var(--carriles) * 3)
+      ),
+      1.875rem
+    );
+    --cuerpo: max(11px, min(calc(var(--alto) * 0.72), calc(var(--columna) * 0.95)));
+
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* Siempre en un renglón, que es lo que cuenta `--alto`. Lo que más ocupa son doce emes. */
+  .buscar .buscar-nombre {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    column-gap: 0.45em;
+    margin-block-end: 0.25rem;
+    border-block-end: 1px solid var(--linea);
+    color: var(--tinta-secundaria);
+    font-size: max(11px, min(1em, 100cqi / 12.4));
+    white-space: nowrap;
+  }
+
+  .buscar-nombre > span {
+    color: var(--tinta);
+    font-weight: var(--peso-fuerte);
+  }
+
+  .buscar .buscar-nombre > em {
+    display: flex;
+    align-items: center;
+    gap: 0.3em;
+    font-style: italic;
+  }
+
+  .buscar-nombre svg {
+    flex: none;
+    inline-size: 0.8em;
+    block-size: 0.8em;
+    fill: none;
+    stroke: var(--tinta);
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  @container buscar (inline-size < 17em) {
+    .buscar-nombre > em > span {
+      position: absolute;
+      inline-size: 1px;
+      block-size: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+  }
+
+  .buscar-nombre > strong {
+    color: var(--tinta);
+    font-weight: normal;
+  }
+
+  /* — El texto y sus montones —————————————————————————————————————————————— */
+
+  .buscar-texto {
+    display: grid;
+    grid-template-columns: repeat(var(--letras), minmax(0, 1fr));
+    border-block-end: 1px solid var(--linea-firme);
+  }
+
+  .buscar-letra {
+    /* Ninguna letra se mira más veces de las que tiene el patrón. Con las chapas enteras no queda media sin pintar. */
+    --chapa: max(4px, round(down, calc(var(--alto) / max(var(--largo), 3)), 1px));
+
+    position: relative;
+    display: grid;
+    /* Entre el montón y la letra, 44 píxeles o más: es lo que se toca con el dedo. */
+    grid-template-rows: max(var(--alto), calc(var(--largo) * 4px), calc(44px - var(--alto))) var(--alto);
+    justify-items: center;
+    min-inline-size: 0;
+    color: var(--tinta);
+  }
+
+  /* El montón. Cada chapa es una franja, y la última baja desde arriba. */
+  .buscar-letra > i {
+    align-self: end;
+    inline-size: min(74%, 1.25rem);
+    block-size: calc(var(--veces) * var(--chapa));
+    background: repeating-linear-gradient(
+      to top,
+      var(--acento) 0 calc(var(--chapa) - 1px),
+      transparent calc(var(--chapa) - 1px) var(--chapa)
+    );
+  }
+
+  .buscar-letra[data-ahora] > i {
+    clip-path: inset(calc((1 - var(--cae)) * var(--chapa)) 0 0 0);
+  }
+
+  .buscar-letra > b,
+  .buscar-patron b {
+    display: grid;
+    place-items: center;
+    inline-size: 100%;
+    block-size: var(--alto);
+    font-family: var(--letra-codigo);
+    font-size: var(--cuerpo);
+    line-height: 1;
+  }
+
+  .buscar [data-espacio] {
+    background: linear-gradient(var(--tinta-tenue), var(--tinta-tenue)) center 78% / 45% 1px no-repeat;
+  }
+
+  .buscar-letra[data-ahora='casa'] > b {
+    background: var(--acento-suave);
+    font-weight: var(--peso-fuerte);
+  }
+
+  .buscar-letra[data-ahora='falla'] > b {
+    outline: 1.5px dashed var(--tinta);
+    outline-offset: -2px;
+    font-weight: var(--peso-fuerte);
+  }
+
+  /* — La tira ————————————————————————————————————————————————————————————— */
+
+  .buscar-patron {
+    display: grid;
+    grid-template-columns: repeat(var(--largo), minmax(0, 1fr));
+    inline-size: calc(var(--largo) * var(--columna));
+    margin-block-start: 2px;
+    border-radius: 1px;
+    background: linear-gradient(var(--brillo-de-papel), transparent 45%), var(--papel-elevado);
+    box-shadow: var(--papel-puesto);
+    translate: calc((var(--antes) + (var(--sitio) - var(--antes)) * var(--desliza)) * var(--columna)) 0;
+  }
+
+  .buscar-patron > span {
+    position: relative;
+    display: grid;
+    min-inline-size: 0;
+    color: var(--tinta-secundaria);
+  }
+
+  .buscar-patron > span + span {
+    box-shadow: inset 1px 0 0 var(--linea);
+  }
+
+  .buscar-patron > [data-como='casaba'] {
+    background: var(--acento-suave);
+    color: var(--tinta);
+  }
+
+  .buscar-patron > [data-como='casa'] {
+    background: var(--acento);
+    color: var(--sobre-acento);
+    font-weight: var(--peso-fuerte);
+  }
+
+  /* Casan sin haberlas mirado: lo dice la tabla. */
+  .buscar-patron > [data-como='sabida'] {
+    background: repeating-linear-gradient(135deg, var(--acento-suave) 0 3px, transparent 3px 6px);
+    color: var(--tinta);
+  }
+
+  .buscar-patron > [data-como='falla'] {
+    color: var(--tinta);
+    font-weight: var(--peso-fuerte);
+  }
+
+  .buscar-patron > [data-como='falla'] > b {
+    background: linear-gradient(
+      to top right,
+      transparent calc(50% - 1px),
+      var(--tinta) calc(50% - 1px) calc(50% + 1px),
+      transparent calc(50% + 1px)
+    );
+  }
+
+  .buscar-patron small {
+    display: grid;
+    place-items: center;
+    block-size: 1.25em;
+    border-block-start: 1px dotted var(--linea-firme);
+    font-family: var(--letra-codigo);
+    font-size: max(11px, min(0.6875rem, calc(var(--columna) * 0.75)));
+    line-height: 1;
+  }
+
+  /* Lo que dice la tabla de la que ha fallado es lo que hay que leer ahora. */
+  .buscar-patron > [data-como='falla'] > small {
+    background: var(--tinta);
+    color: var(--papel);
+    font-weight: var(--peso-fuerte);
+  }
+
+  .buscar-carril[data-fin='encontrado'] .buscar-patron {
+    outline: 2px solid var(--acento);
+    outline-offset: 1px;
+  }
+
+  .buscar-carril[data-fin='no-esta'] .buscar-patron {
+    box-shadow: 0 0 0 1px var(--linea);
+  }
+}

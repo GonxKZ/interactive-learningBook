@@ -1,0 +1,50 @@
+{
+  "id": "simd-a-mano/al-arrancar",
+  "huella": "13a538dd211fc90727ea25d586818dbf14bc4c4fc515727cdb3d6d0986f2754c",
+  "huellas": {
+    "manifiesto": "d3641e9ed22d45fdba53ed5649f50a9a69b1d67287b09142c4f2b2f12bc1b548",
+    "archivos": [
+      {
+        "nombre": "clones.cpp",
+        "huella": "8d3cb37dae1f76d505b8939507a1b3717fb191d8227196d8bc8a5f5fe9cad8cb"
+      },
+      {
+        "nombre": "medir.hpp",
+        "huella": "ac431fa150a99fe9a6efaa7cee0128063a40c686c8d695927c46187b2eb5c500"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-24T19:37:04.306Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "nm": "GNU nm (GNU Binutils for Ubuntu) 2.46",
+    "readelf": "GNU readelf (GNU Binutils for Ubuntu) 2.46"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 27.6
+  },
+  "pasos": [
+    {
+      "id": "ciclos",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O3 clones.cpp -o clones && ./clones",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "sin elegir                          0.30 ciclos por número\ntarget_clones                       0.16 ciclos por número\nelegida a mano                      0.16 ciclos por número\neligiendo en cada número          10.00 ciclos por número\ntarget_clones, de uno en uno       10.00 ciclos por número\n",
+      "errores": ""
+    },
+    {
+      "id": "simbolos",
+      "orden": "nm -C clones | grep 'suma_escalada' | cut -d' ' -f2- | sed 's/(float[^)]*)//'\nreadelf -rW clones | grep -o 'R_X86_64_IRELATIV'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "i suma_escalada\nt suma_escalada [clone .arch_x86_64_v3]\nt suma_escalada [clone .arch_x86_64_v4]\nt suma_escalada [clone .default]\nW suma_escalada [clone .resolver]\nR_X86_64_IRELATIV\n",
+      "errores": ""
+    }
+  ]
+}

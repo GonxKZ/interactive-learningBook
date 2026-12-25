@@ -1,0 +1,22 @@
+{
+  "id": "viaje-de-una-suma/nand",
+  "titulo": "La lista entera, sumada con puertas NAND",
+  "archivos": ["sumador.h", "suma.c", "cuenta.c"],
+  "pasos": [
+    {
+      "id": "sumar",
+      "titulo": "Sumar la lista con el sumador de puertas",
+      "orden": "gcc -std=c23 -O2 -Wall -Wextra suma.c -o suma && ./suma",
+      "espera": { "clase": "exito", "salida": { "contiene": "4b000ea6" } },
+      "limites": { "segundos": 600 }
+    },
+    {
+      "id": "contar",
+      "titulo": "Contar las puertas de cada parte, y las que cambian en una vuelta",
+      "orden": "gcc -std=c23 -O2 -mpopcnt -Wall -Wextra cuenta.c -o cuenta && ./cuenta",
+      "espera": { "clase": "exito", "salida": { "contiene": "2116" } },
+      "limites": { "segundos": 600 }
+    }
+  ],
+  "determinista": true
+}

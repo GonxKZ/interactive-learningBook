@@ -229,8 +229,8 @@ function Vista({ estado, sucesos, paso, medio, pieza, relacion, actuar }: Props)
   // Vale para el paso en el que se elige: al seguir, manda otra vez la que mira `memcmp`.
   const [elegida, elegir] = useState<{ readonly paso: number; readonly byte: number } | null>(null);
   const { mide } = TIPOS[estado.tipo];
-  const aMano = elegida !== null && elegida.paso === paso && elegida.byte < mide;
-  const abierta = aMano ? elegida.byte : porOmision;
+  const aMano = elegida?.paso === paso && elegida.byte < mide ? elegida.byte : null;
+  const abierta = aMano ?? porOmision;
   const objeto = (cual: Objeto) => (
     <ElObjeto
       estado={estado}
@@ -254,7 +254,7 @@ function Vista({ estado, sucesos, paso, medio, pieza, relacion, actuar }: Props)
           <BitABit estado={estado} pieza={pieza} actuar={actuar} abierta={abierta} />
           {/* Al pulsar Intro en un byte cambian los bits de debajo, y quien no los ve no se enteraría. */}
           <span className="valor-dicho" role="status">
-            {aMano ? `Abierto el ${ordinal(abierta)} byte, bit a bit` : ''}
+            {aMano === null ? '' : `Abierto el ${ordinal(aMano)} byte, bit a bit`}
           </span>
         </div>
         <Respuestas estado={estado} medio={medio} pieza={pieza} actuar={actuar} />

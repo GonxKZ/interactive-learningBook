@@ -1,6 +1,7 @@
 /**
- * Una cadena con tres puestos, y en cada uno la ficha de un fotograma distinto. Delante está la memoria del 8. Cada
- * bandeja llega desde el puesto que la llena hasta el último que la lee, así que su largo es lo que dura.
+ * Una cadena con tres puestos, y en cada uno la ficha de un fotograma distinto. Delante está la memoria. Cada bandeja
+ * llega desde el puesto que la llena hasta el último que la lee, así que su largo es lo que dura. En el papel lleva lo
+ * que hay de los tres fotogramas, debajo del puesto en el que está cada uno. En los recorridos, solo lo del 8.
  */
 import type { EstadoDelPaso } from '#dominio/montaje/contrato.ts';
 import { caja, conCamara, flecha, letra, pasosDe } from '#dominio/montaje/formas.ts';
@@ -19,6 +20,8 @@ export interface Estado {
   /** La ficha del primero está llegando, y todavía no se ha puesto. */
   readonly nace: boolean;
   readonly memoria: Readonly<Record<Bandeja, Como>>;
+  /** De quién son los bloques: solo del 8, que es al que se sigue, o de cada uno de los tres. */
+  readonly bloques: 'del-8' | 'de-los-tres';
   readonly valla: 'bajada' | 'levantada';
   /** Lo que está pasando, que es lo que se enciende. */
   readonly ahora: Puesto | Bandeja | 'ficha' | 'valla' | null;
@@ -34,18 +37,21 @@ const NACE: Estado = {
   primero: 8,
   nace: true,
   memoria: como('sin-usar', 'sin-usar', 'sin-usar', 'sin-usar'),
+  bloques: 'del-8',
   valla: 'bajada',
   ahora: 'ficha',
 };
-/** En el papel, todo lo que el 8 llega a guardar, para que se vea de dónde a dónde dura cada cosa. */
+/** En el papel, lo que hay guardado en un momento cualquiera: cada fotograma ha dejado algo para los que vienen detrás. */
 export const REPOSO: Estado = {
   ...NACE,
   nace: false,
   memoria: como('llena', 'llena', 'llena', 'llena'),
+  bloques: 'de-los-tres',
   ahora: null,
 };
 const SE_MUEVE: Estado = {
-  ...REPOSO,
+  ...NACE,
+  nace: false,
   memoria: como('llena', 'sin-usar', 'sin-usar', 'sin-usar'),
   ahora: 'juego',
 };
@@ -106,6 +112,8 @@ const SUELO = 0.4;
 const ANCHO = 13.9;
 const RENDIJA = 0.5;
 const enPuesto = (cual: number): number => (cual - 1) * (ANCHO + RENDIJA) - 1.2;
+/** Debajo de qué puesto cae algo. */
+const puestoDe = (x: number): number => Math.round((x - enPuesto(0)) / (ANCHO + RENDIJA));
 const LOS_PUESTOS = { medio: -7.4, fondo: 11.2 };
 /** De atrás adelante: la cosa de cada uno, la ficha y el nombre. */
 const COSA = -10.8;
@@ -118,7 +126,7 @@ function puesto(cual: Puesto, lugar: number): Solido {
   const { medio, fondo } = LOS_PUESTOS;
   return caja(`puesto-${cual}`, cual, [enPuesto(lugar), 0, medio], [ANCHO, SUELO, fondo], 'carton', {
     ...SE_APARTA,
-    impresos: [letra(SE_LLAMA[cual], 1.9, [0, NOMBRE - medio], { letra: 'interfaz' })],
+    impresos: [letra(SE_LLAMA[cual], 2.15, [0, NOMBRE - medio], { letra: 'interfaz' })],
   });
 }
 
@@ -247,8 +255,9 @@ function ficha(numero: number, { primero, nace, ahora }: Estado): Solido {
     [5.6, grosor, 3.3],
     'papel',
     {
-      aparte: [0, 2.6, 0],
-      turno: 0,
+      // Con su puesto: si se quedara, le taparía el nombre.
+      aparte: [0, 1.6, -3],
+      turno: 0.6,
       luz: numero === 8 && seVe ? (ahora === null ? 0 : 1) : 0,
       impresos: seVe ? [letra(String(numero), 2.6, [0, 0], { letra: 'interfaz' })] : [],
     },
@@ -288,7 +297,7 @@ function valla({ valla: esta, ahora }: Estado): readonly Solido[] {
   ];
 }
 
-/* — La memoria del 8 ———————————————————————————————————————————————————————————— */
+/* — La memoria ————————————————————————————————————————————————————————————————— */
 
 interface Tramo {
   readonly id: Bandeja;
@@ -311,10 +320,12 @@ const BLOQUE = 2.2;
 const PRIMERO = 2.8;
 const LETRERO = 5.4;
 const CUERPO = 1.9;
+const DEL_BLOQUE = 2.1;
 /** Lo que mide un letrero de verdad, que es menos de lo que se le reserva. */
 const anchoReal = (texto: string): number => texto.length * CUERPO * 0.42;
 
-function tramo({ id, nombre, de, a, fila }: Tramo, { memoria, ahora }: Estado): readonly Solido[] {
+function tramo({ id, nombre, de, a, fila }: Tramo, estado: Estado): readonly Solido[] {
+  const { memoria, bloques, primero, ahora } = estado;
   const pieza = `memoria/${id}`;
   const esta = memoria[id];
   const izquierda = enPuesto(de) - ANCHO / 2;
@@ -352,7 +363,11 @@ function tramo({ id, nombre, de, a, fila }: Tramo, { memoria, ahora }: Estado): 
         [x, seVe ? SUELO : 0.1, z],
         [BLOQUE, seVe ? 1.1 : 0.1, BLOQUE],
         'papel',
-        { ...mas, luz, impresos: seVe ? [letra('8', CUERPO)] : [] },
+        {
+          ...mas,
+          luz,
+          impresos: seVe ? [letra(String(bloques === 'del-8' ? 8 : primero - puestoDe(x)), DEL_BLOQUE)] : [],
+        },
       ),
     ),
   ];

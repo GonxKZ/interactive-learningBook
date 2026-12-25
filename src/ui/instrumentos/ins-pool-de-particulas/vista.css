@@ -77,6 +77,16 @@
       0 0 1.125rem color-mix(in oklch, var(--color) 55%, transparent);
   }
 
+  /* Tiene otra escrita encima. No se ve en el juego, y se dibuja porque el juego la cuenta. */
+  .pool__cielo b[data-tapada] {
+    box-sizing: border-box;
+    margin-inline-start: calc(0.7 * var(--chispa));
+    border: var(--trazo) dotted currentcolor;
+    background: none;
+    color: var(--letra-de-noche);
+    box-shadow: none;
+  }
+
   .pool__cielo i {
     inline-size: calc(0.125rem + 0.1875rem * var(--parte));
     block-size: calc(0.125rem + 0.1875rem * var(--parte));
@@ -87,16 +97,14 @@
   /* — La primera de la lista ———————————————————————————————————————————— */
 
   .pool__libre {
-    --lugar: calc(var(--centro) * 100% / var(--columnas));
-    position: relative;
     display: flex;
-    block-size: 2rem;
-    padding-inline-start: var(--lugar);
+    padding-inline-start: calc(var(--centro) * 100% / var(--columnas));
+    padding-block-end: 0.5rem;
   }
 
-  /* Se corre lo justo para no salirse por ningún lado. */
+  /* Se corre lo justo para no salirse por ningún lado. La punta va con él, y sigue cayendo en su casilla. */
   .pool__libre > span {
-    align-self: start;
+    position: relative;
     translate: calc(-100% * var(--centro) / var(--columnas)) 0;
     box-sizing: border-box;
     min-block-size: 24px;
@@ -112,10 +120,10 @@
     color: inherit;
   }
 
-  .pool__libre::after {
+  .pool__libre > span::after {
     position: absolute;
-    inset-block-end: 0.125rem;
-    inset-inline-start: var(--lugar);
+    inset-block-start: 100%;
+    inset-inline-start: calc(100% * var(--centro) / var(--columnas));
     translate: -50% 0;
     border: 0.3125rem solid transparent;
     border-block: 0.375rem solid var(--acento);
@@ -123,13 +131,13 @@
     content: '';
   }
 
-  .pool__libre[data-perdida]::after {
+  .pool__libre[data-perdida] > span::after {
     content: none;
   }
 
   .pool__libre[data-perdida] > span {
     outline: var(--trazo-firme) dashed var(--acento);
-    outline-offset: 2px;
+    outline-offset: calc(-1 * var(--trazo-firme));
     background: var(--papel-elevado);
     color: var(--tinta);
   }
@@ -203,6 +211,20 @@
     color: var(--tinta-secundaria);
     font-size: 0.6875rem;
     border-block-end: var(--trazo-firme) dashed var(--linea-firme);
+  }
+
+  /* La que se ha escrito fuera de la reserva. */
+  .pool__fin > i {
+    display: grid;
+    place-items: center;
+    align-self: center;
+    box-sizing: border-box;
+    inline-size: min(1.25rem, 100%);
+    aspect-ratio: 1;
+    border: var(--trazo-firme) dotted var(--acento);
+    border-radius: 50%;
+    color: var(--acento);
+    font-style: normal;
   }
 
   /* — La lista —————————————————————————————————————————————————————————— */
@@ -324,6 +346,10 @@
     background: none;
     color: var(--tinta);
     box-shadow: none;
+  }
+
+  .pool[data-medio='papel'] .pool__cielo b[data-tapada] {
+    border-style: dotted;
   }
 
   .pool[data-medio='papel'] .pool__cielo i {

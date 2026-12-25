@@ -6,7 +6,7 @@ export const HONDURA = 10;
 /** Una chispa sube y cae dentro de su columna. `lado` va de 0 a 1 de izquierda a derecha, y `sube`, de 0 a 1. */
 export function alturaDe(edad: number, vida: number): { readonly lado: number; readonly sube: number } {
   const parte = (edad + 0.6) / (vida + 0.2);
-  return { lado: parte, sube: 4 * parte * (1 - parte) };
+  return { lado: Math.min(1, parte), sube: Math.max(0, 4 * parte * (1 - parte)) };
 }
 
 /** Lo que ocupa la columna de detrás de la última. Es más estrecha, porque ahí no hay casilla. */

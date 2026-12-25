@@ -1,10 +1,21 @@
 /** Cómo se cuenta lo que le ocurre a la reserva. */
 import type { Narracion } from '#dominio/laboratorios/nucleo/motor.ts';
-import { aQuienSenala, casillas, conEspacios, fotogramas, lasCasillas } from './palabras.ts';
-import { CUENTAS, idDeCasilla } from './piezas.ts';
+import { aQuienSenala, conEspacios, fotogramas, lasCasillas } from './palabras.ts';
+import { BYTES, CUENTAS, idDeCasilla } from './piezas.ts';
 import type { Accion, Estado, Orden, Suceso } from './simulacion.ts';
 
 const LAS_CUENTAS = CUENTAS.map(({ id }) => id);
+
+function quienVaAhora(libre: number, caben: number): string {
+  if (libre > caben)
+    return `Donde ponía cuál era la siguiente hay ya una posición, y \`libre\` se queda con ${conEspacios(libre)}.`;
+  return libre === caben ? 'Ya no queda ninguna apagada.' : `Ahora la primera es la ${libre}.`;
+}
+
+const sinLaLista = (buscando: number): string =>
+  buscando === 1
+    ? 'Buscándola habría bastado con mirar una.'
+    : `Buscándola se habrían mirado ${buscando} casillas.`;
 
 function alNacer(suceso: Suceso & { tipo: 'nace' }): Narracion {
   const { casilla, chispa, encimaDe, cortada, buscando, libre, caben } = suceso;
@@ -18,14 +29,9 @@ function alNacer(suceso: Suceso & { tipo: 'nace' }): Narracion {
     encimaDe === null
       ? `Nace la chispa ${chispa} en la casilla ${casilla}, que era la primera de la lista.`
       : `La chispa ${chispa} nace también en la casilla ${casilla}, encima de la ${encimaDe}, que seguía encendida.`;
-  const sigue =
-    libre > caben
-      ? ` Donde ponía cuál era la siguiente hay ya una posición, y \`libre\` se queda con ${conEspacios(libre)}.`
-      : ` Ahora la primera es ${aQuienSenala(libre, caben)}.`;
-  const sinLista =
-    cortada === null && encimaDe === null ? ` Buscándola se habrían mirado ${casillas(buscando)}.` : '';
+  const sinLista = cortada === null && encimaDe === null ? ` ${sinLaLista(buscando)}` : '';
   return {
-    texto: `${primero}${nace}${sigue}${sinLista}`,
+    texto: `${primero}${nace} ${quienVaAhora(libre, caben)}${sinLista}`,
     piezas: [idDeCasilla(casilla), 'libre', 'reserva', 'cuentas', ...LAS_CUENTAS],
   };
 }
@@ -36,17 +42,21 @@ export function narrar(suceso: Suceso): Narracion {
       return alNacer(suceso);
     case 'no-cabe':
       return {
-        texto: `Las ${suceso.caben} están encendidas. La chispa no nace, y a nadie le hace falta saberlo.`,
-        piezas: ['cuentas'],
+        texto: `Las ${suceso.caben} están encendidas, y \`libre\` lo dice sin mirar ninguna. La chispa no nace, y entre tantas nadie la echa en falta.`,
+        piezas: ['cuentas', ...LAS_CUENTAS],
       };
     case 'fuera':
       return {
-        texto: `La lista dice que la siguiente es la ${conEspacios(suceso.libre)}, y solo hay ${suceso.caben}. En el juego de verdad se escribiría donde cayera.`,
-        piezas: ['libre'],
+        texto: `La chispa ${suceso.chispa} va a la casilla que dice \`libre\`, la ${conEspacios(suceso.libre)}, y solo hay ${suceso.caben}. En el juego de verdad se escribiría a más de ${Math.floor((suceso.libre * BYTES) / 1e9)} GB de aquí, haya lo que haya.`,
+        piezas: ['reserva', 'cuentas'],
       };
     case 'se-apaga':
       return {
-        texto: `Se apaga la chispa ${suceso.chispa}. La casilla ${suceso.casilla} guarda quién era la primera, ${aQuienSenala(suceso.siguiente, suceso.caben)}, y se pone ella.`,
+        texto: `Se apaga la chispa ${suceso.chispa}. La casilla ${suceso.casilla} guarda ${
+          suceso.siguiente === suceso.caben
+            ? `un ${suceso.caben}, que quiere decir que no había ninguna, y se pone la primera`
+            : `quién era la primera, ${aQuienSenala(suceso.siguiente, suceso.caben)}, y se pone ella`
+        }.`,
         piezas: [idDeCasilla(suceso.casilla), 'libre', 'reserva'],
       };
     case 'otra-vez':

@@ -1,14 +1,14 @@
 /** Lo que se puede señalar: la primera de la lista, la reserva con sus casillas y las dos cuentas. */
 import type { Cifra } from '#dominio/anatomia/anatomia.ts';
 import type { PiezaViva, RelacionViva } from '#dominio/laboratorios/nucleo/motor.ts';
-import { aQuienSenala, casillas as deCasillas, conEspacios, fotogramas } from './palabras.ts';
-import { encendidas, estaEncendida, laLista } from './simulacion.ts';
+import { aQuienSenala, casillas as deCasillas, conEspacios, cuantos, fotogramas } from './palabras.ts';
+import { encendidas, estaEncendida, laLista, lasQueCuentaElJuego } from './simulacion.ts';
 import type { Casilla, Estado } from './simulacion.ts';
 
 export const idDeCasilla = (cual: number): string => `casilla-${cual}`;
 
 /** Los de la chispa del capítulo: la vida, dos posiciones, dos velocidades y el color. */
-const BYTES = 24;
+export const BYTES = 24;
 
 export const CUENTAS = [
   {
@@ -23,7 +23,7 @@ export const CUENTAS = [
     clave: 'buscando',
     nombre: 'Buscando',
     explicacion:
-      'Se miran desde la primera del array hasta dar con una apagada. Cuantas más hay encendidas, más lejos cae.',
+      'Se miran desde la primera del array hasta dar con una apagada. Cuantas más hay encendidas, más lejos cae, y si lo están todas hay que mirarlas todas para saberlo.',
   },
 ] as const satisfies readonly {
   readonly id: string;
@@ -66,8 +66,22 @@ function laPrimera({ libre, casillas }: Estado): PiezaViva {
   };
 }
 
+/** Por qué el juego cuenta más de las que hay. */
+function porQueNoCuadra(estado: Estado): string {
+  const { tapadas, fuera } = estado;
+  const compartida =
+    tapadas.length === 0
+      ? ''
+      : ' Dos han compartido casilla, y lo que le ha pasado a una le ha pasado a la otra.';
+  const lejos =
+    fuera.length === 0
+      ? ''
+      : ` ${fuera.length === 1 ? 'Otra se ha escrito' : `Otras ${fuera.length} se han escrito`} fuera, encima de lo que hubiera.`;
+  return `El juego cree que hay ${lasQueCuentaElJuego(estado)}.${compartida}${lejos}`;
+}
+
 function laReserva(estado: Estado): PiezaViva {
-  const { casillas, deberian, fotograma } = estado;
+  const { casillas, fotograma, fuera } = estado;
   const vivas = encendidas(estado);
   return {
     id: 'reserva',
@@ -75,14 +89,15 @@ function laReserva(estado: Estado): PiezaViva {
     nombre: 'La reserva',
     valor: `${vivas} de ${casillas.length} encendidas`,
     explicacion:
-      deberian === vivas
+      lasQueCuentaElJuego(estado) === vivas
         ? 'Se pide de una vez al empezar y no se devuelve hasta el final. Ninguna chispa cambia de casilla mientras vive.'
-        : `El juego cree que hay ${deberian}. Dos chispas están en la misma casilla, y lo que se escriba en una se ve en la otra.`,
+        : porQueNoCuadra(estado),
     termino: 'pool',
     cifras: [
       cifra('Fotograma', String(fotograma)),
       cifra('En la lista', deCasillas(laLista(estado).length)),
       cifra('Memoria', `${casillas.length * BYTES} bytes`),
+      ...(fuera.length === 0 ? [] : [cifra('Fuera de ella', cuantos(fuera.length, 'chispa', 'chispas'))]),
     ],
     partes: casillas.map((_, cual) => idDeCasilla(cual)),
     relaciones: [],

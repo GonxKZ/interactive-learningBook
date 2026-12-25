@@ -3,7 +3,15 @@ import { registrar } from '#dominio/laboratorios/nucleo/motor.ts';
 import type { Mesa, Motor } from '#dominio/laboratorios/nucleo/motor.ts';
 import { describir, narrar } from './narracion.ts';
 import { examinar, piezas } from './piezas.ts';
-import { encendidas, estaEncendida, iniciar, laLista, reducir, siguiente } from './simulacion.ts';
+import {
+  encendidas,
+  estaEncendida,
+  iniciar,
+  laLista,
+  lasQueCuentaElJuego,
+  reducir,
+  siguiente,
+} from './simulacion.ts';
 import type { Accion, Configuracion, Estado, Orden, Suceso } from './simulacion.ts';
 
 const exigible = ({ comprueba }: Estado): boolean => comprueba;
@@ -33,7 +41,7 @@ const motor: Motor<Configuracion, Estado, Accion, Suceso> = {
     {
       nombre: 'cada chispa encendida tiene una casilla para ella sola',
       exigible,
-      seCumple: (estado) => estado.deberian === encendidas(estado),
+      seCumple: (estado) => lasQueCuentaElJuego(estado) === encendidas(estado),
     },
     {
       nombre: 'la primera de la lista es una casilla, o una más que la última si no queda ninguna',
@@ -47,10 +55,11 @@ const ENCENDER: Orden = { tipo: 'encender' };
 const AVANZAR: Orden = { tipo: 'avanzar' };
 const apagar = (casilla: number): Orden => ({ tipo: 'apagar', casilla });
 const nacen = (cuantas: number): readonly Orden[] => Array.from({ length: cuantas }, () => ENCENDER);
+const pasan = (cuantos: number): readonly Orden[] => Array.from({ length: cuantos }, () => AVANZAR);
 
 const NORMAL: Configuracion = { caben: 8, siNoCabe: 'no-nace', comprueba: true, guion: [] };
 /** Una explosión con la reserva ya llena. */
-const LLENA: Configuracion = { ...NORMAL, guion: [...nacen(3), AVANZAR, AVANZAR] };
+const LLENA: Configuracion = { ...NORMAL, guion: [...nacen(3), ...pasan(2)] };
 
 export const mesaDeLaReserva: Mesa<Configuracion, Estado, Accion, Suceso> = {
   ficha: {
@@ -85,7 +94,8 @@ export const mesaDeLaReserva: Mesa<Configuracion, Estado, Accion, Suceso> = {
       invitacion:
         'Hay cinco encendidas. Se apagan la 0, la 1 y la 3, en ese orden, y cada una guarda el número de la que era la primera.',
       configuracion: { ...NORMAL, guion: [apagar(0), apagar(1), apagar(3), ...nacen(3)] },
-      preparacion: nacen(5),
+      preparacion: [...nacen(5), AVANZAR],
+
       horizonte: 6,
       fotogramas: [0, 3, 4, 6],
       prediccion: {
@@ -115,7 +125,9 @@ export const mesaDeLaReserva: Mesa<Configuracion, Estado, Accion, Suceso> = {
         comprueba: false,
         guion: [apagar(0), apagar(0), ...nacen(3)],
       },
-      preparacion: nacen(1),
+      // A la primera chispa, que dura siete, le queda un fotograma.
+      preparacion: [ENCENDER, ...pasan(6)],
+
       horizonte: 5,
       fotogramas: [0, 2, 4, 5],
       prediccion: {
@@ -133,13 +145,13 @@ export const mesaDeLaReserva: Mesa<Configuracion, Estado, Accion, Suceso> = {
       invitacion:
         'Las ocho casillas están ocupadas y piden tres más. En una de las historias no nacen. En la otra se cortan las que estaban a punto de apagarse.',
       configuracion: LLENA,
-      preparacion: [...nacen(8), AVANZAR, AVANZAR],
+      preparacion: [...nacen(8), ...pasan(2)],
       horizonte: 5,
       fotogramas: [0, 3, 5],
       comparar: {
         rotulos: ['No nacen', 'Se cortan las viejas'],
         configuracion: { ...LLENA, siNoCabe: 'corta' },
-        preparacion: [...nacen(8), AVANZAR, AVANZAR],
+        preparacion: [...nacen(8), ...pasan(2)],
       },
       prediccion: {
         pregunta: '¿Dónde hay más chispas encendidas dos fotogramas después?',
@@ -161,17 +173,7 @@ export const mesaDeLaReserva: Mesa<Configuracion, Estado, Accion, Suceso> = {
         'Enciende, apaga la que toques y deja pasar fotogramas. Si quitas la comprobación, prueba a apagar dos veces la misma.',
       configuracion: {
         ...NORMAL,
-        guion: [
-          ...nacen(3),
-          AVANZAR,
-          ...nacen(2),
-          AVANZAR,
-          AVANZAR,
-          ...nacen(2),
-          AVANZAR,
-          ...nacen(2),
-          AVANZAR,
-        ],
+        guion: [...nacen(3), AVANZAR, ...nacen(2), ...pasan(2), ...nacen(2), AVANZAR, ...nacen(2), AVANZAR],
       },
       horizonte: 60,
       fotogramas: [0, 3, 14],

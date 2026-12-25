@@ -33,6 +33,12 @@ export interface Casilla {
   readonly siguiente: number;
 }
 
+/** Las que se han mirado para encontrar sitio, con la lista y buscando desde el principio. */
+export interface Miradas {
+  readonly conLista: number;
+  readonly buscando: number;
+}
+
 export interface Estado {
   readonly casillas: readonly Casilla[];
   /** La primera de la lista. Si vale tanto como casillas hay, no queda ninguna apagada. */
@@ -42,10 +48,11 @@ export interface Estado {
   readonly pendientes: readonly Orden[];
   readonly fotograma: number;
   readonly nacidas: number;
-  /** Las que alguien tiene por encendidas: las que han nacido menos las que se han apagado. */
-  readonly deberian: number;
-  /** Casillas que se han mirado para encontrar sitio, con la lista y buscando desde el principio. */
-  readonly miradas: { readonly conLista: number; readonly buscando: number };
+  /** Las que tienen otra escrita encima, en la misma casilla. El juego las sigue contando. */
+  readonly tapadas: readonly { readonly chispa: number; readonly casilla: number }[];
+  /** Las que se han escrito donde no hay ninguna casilla. El juego también las cuenta. */
+  readonly fuera: readonly number[];
+  readonly miradas: Miradas;
   readonly noNacidas: number;
   readonly cortadas: number;
 }
@@ -64,7 +71,7 @@ export type Suceso =
       readonly caben: number;
     }
   | { readonly tipo: 'no-cabe'; readonly caben: number }
-  | { readonly tipo: 'fuera'; readonly libre: number; readonly caben: number }
+  | { readonly tipo: 'fuera'; readonly chispa: number; readonly libre: number; readonly caben: number }
   | {
       readonly tipo: 'se-apaga';
       readonly casilla: number;
@@ -101,6 +108,10 @@ export const estaEncendida = ({ queda }: Casilla): boolean => queda > 0;
 export const encendidas = ({ casillas }: Pick<Estado, 'casillas'>): number =>
   casillas.filter(estaEncendida).length;
 
+/** Las que ha encendido y nadie le ha dicho que apagara. Si la lista se rompe, son más de las que hay. */
+export const lasQueCuentaElJuego = (estado: Estado): number =>
+  encendidas(estado) + estado.tapadas.length + estado.fuera.length;
+
 /** Al empezar, cada una lleva a la de al lado, y la última, a la que ya no existe. */
 export const iniciar = ({ caben, siNoCabe, comprueba, guion }: Configuracion): Estado => ({
   casillas: Array.from({ length: caben }, (_, casilla) => ({
@@ -115,7 +126,9 @@ export const iniciar = ({ caben, siNoCabe, comprueba, guion }: Configuracion): E
   pendientes: guion,
   fotograma: 1,
   nacidas: 0,
-  deberian: 0,
+  tapadas: [],
+  fuera: [],
+
   miradas: { conLista: 0, buscando: 0 },
   noNacidas: 0,
   cortadas: 0,
@@ -124,7 +137,7 @@ export const iniciar = ({ caben, siNoCabe, comprueba, guion }: Configuracion): E
 const con = (casillas: readonly Casilla[], cual: number, nueva: Partial<Casilla>): readonly Casilla[] =>
   casillas.map((casilla, lugar) => (lugar === cual ? { ...casilla, ...nueva } : casilla));
 
-/** Las que se miran yendo desde la primera hasta dar con una apagada. */
+/** Las que se miran yendo desde la primera hasta dar con una apagada. Si no hay ninguna, todas. */
 export function buscandoDesdeElPrincipio(casillas: readonly Casilla[]): number {
   const primera = casillas.findIndex((casilla) => !estaEncendida(casilla));
   return primera === -1 ? casillas.length : primera + 1;
@@ -146,7 +159,6 @@ const alPrincipio = (estado: Estado, cual: number): Estado => ({
   ...estado,
   casillas: con(estado.casillas, cual, { queda: 0, siguiente: estado.libre }),
   libre: cual,
-  deberian: Math.max(0, estado.deberian - 1),
 });
 
 function apagar(estado: Estado, cual: number): Paso {
@@ -159,9 +171,10 @@ function apagar(estado: Estado, cual: number): Paso {
       sucesos: [{ tipo: 'se-apaga', casilla: cual, chispa: casilla.chispa, siguiente: estado.libre, caben }],
     };
   if (estado.comprueba) return { estado, sucesos: [{ tipo: 'ya-lo-estaba', casilla: cual }] };
-  // Nadie se da cuenta: se mete otra vez en la lista. Las que se tienen por encendidas no cambian.
+  // Nadie se da cuenta: se mete otra vez en la lista. Si había una tapada, el juego cree que ha apagado esa.
+  const suya = estado.tapadas.find((tapada) => tapada.casilla === cual);
   return {
-    estado: { ...alPrincipio(estado, cual), deberian: estado.deberian },
+    estado: { ...alPrincipio(estado, cual), tapadas: estado.tapadas.filter((tapada) => tapada !== suya) },
     sucesos: [{ tipo: 'otra-vez', casilla: cual, siguiente: estado.libre }],
   };
 }
@@ -173,24 +186,35 @@ const laQueMenosQueda = (casillas: readonly Casilla[]): number =>
     0,
   );
 
-function nacer(estado: Estado, cortada: { chispa: number; quedaba: number } | null, miradas: number): Paso {
+const sumar = (unas: Miradas, otras: Miradas): Miradas => ({
+  conLista: unas.conLista + otras.conLista,
+  buscando: unas.buscando + otras.buscando,
+});
+
+function nacer(
+  estado: Estado,
+  cortada: { readonly chispa: number; readonly quedaba: number } | null,
+  miradas: Miradas,
+): Paso {
   const { casillas, libre, nacidas } = estado;
   const caben = casillas.length;
   const sitio = casillas[libre];
-  if (sitio === undefined) return { estado, sucesos: [{ tipo: 'fuera', libre, caben }] };
   const chispa = nacidas + 1;
+  if (sitio === undefined)
+    return {
+      estado: { ...estado, nacidas: chispa, fuera: [...estado.fuera, chispa] },
+      sucesos: [{ tipo: 'fuera', chispa, libre, caben }],
+    };
   const vida = vidaDe(chispa);
+  const debajo = estaEncendida(sitio) ? [{ chispa: sitio.chispa, casilla: libre }] : [];
   return {
     estado: {
       ...estado,
       casillas: con(casillas, libre, { queda: vida, vida, chispa, siguiente: UNA_POSICION }),
       libre: sitio.siguiente,
       nacidas: chispa,
-      deberian: estado.deberian + 1,
-      miradas: {
-        conLista: estado.miradas.conLista + miradas,
-        buscando: estado.miradas.buscando + buscandoDesdeElPrincipio(casillas),
-      },
+      tapadas: [...estado.tapadas, ...debajo],
+      miradas: sumar(estado.miradas, miradas),
     },
     sucesos: [
       {
@@ -199,7 +223,7 @@ function nacer(estado: Estado, cortada: { chispa: number; quedaba: number } | nu
         chispa,
         encimaDe: estaEncendida(sitio) ? sitio.chispa : null,
         cortada,
-        buscando: buscandoDesdeElPrincipio(casillas),
+        buscando: miradas.buscando,
         libre: sitio.siguiente,
         caben,
       },
@@ -210,15 +234,24 @@ function nacer(estado: Estado, cortada: { chispa: number; quedaba: number } | nu
 function encender(estado: Estado): Paso {
   const { casillas, libre, siNoCabe } = estado;
   const caben = casillas.length;
-  if (libre !== caben) return nacer(estado, null, 1);
+  const buscando = buscandoDesdeElPrincipio(casillas);
+  if (libre !== caben) return nacer(estado, null, { conLista: 1, buscando });
+  // Que no queda ninguna lo dice `libre` sin mirar ninguna casilla.
   if (siNoCabe === 'no-nace')
-    return { estado: { ...estado, noNacidas: estado.noNacidas + 1 }, sucesos: [{ tipo: 'no-cabe', caben }] };
+    return {
+      estado: {
+        ...estado,
+        noNacidas: estado.noNacidas + 1,
+        miradas: sumar(estado.miradas, { conLista: 0, buscando }),
+      },
+      sucesos: [{ tipo: 'no-cabe', caben }],
+    };
   const cual = laQueMenosQueda(casillas);
   const { chispa = 0, queda = 0 } = casillas[cual] ?? {};
   return nacer(
     { ...alPrincipio(estado, cual), cortadas: estado.cortadas + 1 },
     { chispa, quedaba: queda },
-    caben,
+    { conLista: caben, buscando },
   );
 }
 

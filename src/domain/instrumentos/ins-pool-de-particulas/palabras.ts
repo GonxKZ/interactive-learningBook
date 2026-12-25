@@ -15,8 +15,8 @@ export function lasCasillas(cuales: readonly number[]): string {
   return nombres.length === 0 ? ultima : `${nombres.join(', ')} y ${ultima}`;
 }
 
-/** Lo que dice un número de la lista: una casilla, que ya no hay más, o algo que no es ninguna. */
+/** Lo que dice un número de la lista: una casilla, que ya no queda ninguna, o algo que no lo es. */
 export function aQuienSenala(numero: number, caben: number): string {
   if (numero < caben) return `la ${numero}`;
-  return numero === caben ? 'ninguna más' : `la ${conEspacios(numero)}, que no existe`;
+  return numero === caben ? 'ninguna' : `la ${conEspacios(numero)}, que no existe`;
 }

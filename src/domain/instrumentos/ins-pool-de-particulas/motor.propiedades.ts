@@ -2,7 +2,7 @@ import { fc, test } from '@fast-check/vitest';
 import { expect } from 'vitest';
 import { probarAccionesDelLector } from '#aplicacion/laboratorio/_pruebas/arnes.ts';
 import { mesaDeLaReserva } from './instrumento.ts';
-import { CABEN, encendidas, iniciar, laLista, reducir } from './simulacion.ts';
+import { CABEN, encendidas, iniciar, laLista, lasQueCuentaElJuego, reducir } from './simulacion.ts';
 import type { Accion } from './simulacion.ts';
 
 const accion: fc.Arbitrary<Accion> = fc.oneof(
@@ -24,6 +24,7 @@ test.prop([
       iniciar({ caben, siNoCabe, comprueba: true, guion: [] }),
     );
     expect(laLista(estado).length + encendidas(estado)).toBe(caben);
-    expect(estado.nacidas).toBeGreaterThanOrEqual(estado.deberian);
+    expect(lasQueCuentaElJuego(estado)).toBe(encendidas(estado));
+    expect(estado.nacidas).toBeGreaterThanOrEqual(encendidas(estado));
   },
 );

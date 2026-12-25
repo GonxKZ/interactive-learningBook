@@ -11,6 +11,7 @@ import {
   encendidas,
   estaEncendida,
   laLista,
+  lasQueCuentaElJuego,
 } from '#dominio/instrumentos/ins-pool-de-particulas/simulacion.ts';
 import type { Casilla, Configuracion } from '#dominio/instrumentos/ins-pool-de-particulas/simulacion.ts';
 import { registrarVista } from '#ui/laboratorio/vista.ts';
@@ -50,15 +51,30 @@ function Chispa({
   );
 }
 
+const seVen = (vivas: number): string => {
+  if (vivas === 0) return 'No se ve ninguna chispa';
+  return vivas === 1 ? 'Se ve 1 chispa' : `Se ven ${vivas} chispas`;
+};
+
+/** Las tapadas van detrás de la que tienen encima, solo con el borde, mientras el juego las cuente. */
 function Cielo({ estado }: Pick<Props, 'estado'>) {
   const vivas = encendidas(estado);
+  const segunElJuego = lasQueCuentaElJuego(estado);
   return (
     <div className="pool__cielo">
       <p>
-        {vivas === 1 ? 'Se ve 1 chispa' : `Se ven ${vivas} chispas`}
-        {estado.deberian !== vivas && `, y el juego cuenta ${estado.deberian}`}
+        {seVen(vivas)}
+        {segunElJuego !== vivas && `, y el juego cuenta ${segunElJuego}`}
       </p>
       <div aria-hidden>
+        {estado.tapadas.map(({ chispa, casilla }) => {
+          const { vida = 1, queda = 0 } = estado.casillas[casilla] ?? {};
+          return (
+            <b key={chispa} data-tapada="" style={con({ casilla, ...alturaDe(vida - queda, vida) })}>
+              {chispa}
+            </b>
+          );
+        })}
         {estado.casillas.map((casilla, cual) =>
           estaEncendida(casilla) ? <Chispa key={casilla.chispa} cual={cual} casilla={casilla} /> : null,
         )}
@@ -140,6 +156,7 @@ function Arcos({ estado, relacion }: Pick<Props, 'estado' | 'relacion'>) {
 
 function Reserva({ estado, pieza, relacion }: Pick<Props, 'estado' | 'pieza' | 'relacion'>) {
   const caben = estado.casillas.length;
+  const ultimaFuera = estado.fuera.at(-1);
   return (
     <div className="pool__columnas" style={con({ caben, columnas: anchoDe(caben) })}>
       <Cielo estado={estado} />
@@ -148,7 +165,10 @@ function Reserva({ estado, pieza, relacion }: Pick<Props, 'estado' | 'pieza' | '
         {estado.casillas.map((casilla, cual) => (
           <UnaCasilla key={cual} cual={cual} casilla={casilla} caben={caben} pieza={pieza} />
         ))}
-        <span className="pool__fin">{caben}</span>
+        <span className="pool__fin">
+          {caben}
+          {ultimaFuera !== undefined && <i aria-hidden>{ultimaFuera}</i>}
+        </span>
       </div>
       <Arcos estado={estado} relacion={relacion} />
     </div>
@@ -159,7 +179,7 @@ function Reserva({ estado, pieza, relacion }: Pick<Props, 'estado' | 'pieza' | '
 
 /** Se apaga la última casilla que se ha tocado. Si no se ha tocado ninguna, la primera encendida. */
 function Mandos({ estado, pieza, actuar }: Pick<Props, 'estado' | 'pieza' | 'actuar'>) {
-  const { casillas, libre, siNoCabe, comprueba } = estado;
+  const { casillas, comprueba } = estado;
   const tocada = casillas.findIndex((_, cual) => pieza(idDeCasilla(cual))['data-elegida'] === '');
   const primera = Math.max(0, casillas.findIndex(estaEncendida));
   const cual = tocada === -1 ? primera : tocada;
@@ -171,7 +191,7 @@ function Mandos({ estado, pieza, actuar }: Pick<Props, 'estado' | 'pieza' | 'act
   );
   return (
     <div className="pool__mandos">
-      {mando('Encender', libre !== casillas.length || siNoCabe === 'corta', { tipo: 'encender' })}
+      {mando('Encender', true, { tipo: 'encender' })}
       {mando(`Apagar la ${cual}`, !comprueba || (suya !== undefined && estaEncendida(suya)), {
         tipo: 'apagar',
         casilla: cual,
@@ -183,14 +203,20 @@ function Mandos({ estado, pieza, actuar }: Pick<Props, 'estado' | 'pieza' | 'act
 
 /* — Las dos cuentas ——————————————————————————————————————————————————————————— */
 
-function Cuentas({ estado: { miradas, noNacidas, cortadas, siNoCabe }, pieza }: Con) {
+/** Las que no han tenido sitio, según lo que se haga con ellas. */
+function sinSitio({ fuera, noNacidas, cortadas, siNoCabe }: Props['estado']): string {
+  if (fuera.length > 0) return `Fuera, ${fuera.length}`;
+  return siNoCabe === 'corta' ? `Cortadas, ${cortadas}` : `Sin nacer, ${noNacidas}`;
+}
+
+function Cuentas({ estado, pieza }: Con) {
+  const { miradas } = estado;
   const mayor = Math.max(1, ...Object.values(miradas));
-  const aparte = siNoCabe === 'corta' ? `Cortadas, ${cortadas}` : `Sin nacer, ${noNacidas}`;
   return (
     <div className="pool__cuentas" {...pieza('cuentas')}>
       <p>
         <span>Casillas miradas para nacer</span>
-        <span>{aparte}</span>
+        <span>{sinSitio(estado)}</span>
       </p>
       {CUENTAS.map(({ id, clave, nombre }) => (
         <div key={id} className="pool__cuenta" data-clave={clave} {...pieza(id)}>
@@ -239,7 +265,7 @@ export default registrarVista(mesaDeLaReserva, {
       rotulo: 'Si no cabe otra',
       opciones: [
         { valor: 'no-nace', rotulo: 'No nace' },
-        { valor: 'corta', rotulo: 'Se corta la que menos dura' },
+        { valor: 'corta', rotulo: 'Se corta la que está a punto de apagarse' },
       ],
       leer: ({ siNoCabe }) => siNoCabe,
       poner: (configuracion, valor) =>

@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { encendidas, estaEncendida, iniciar, laLista, reducir, UNA_POSICION, vidaDe } from './simulacion.ts';
+import {
+  encendidas,
+  estaEncendida,
+  iniciar,
+  laLista,
+  lasQueCuentaElJuego,
+  reducir,
+  UNA_POSICION,
+  vidaDe,
+} from './simulacion.ts';
 import type { Accion, Configuracion, Estado } from './simulacion.ts';
 
 const encender: Accion = { tipo: 'encender' };
@@ -49,9 +58,17 @@ describe('apagar dos veces la misma', () => {
     const roja = tras(rota, encender);
     expect(suceso(roja, encender)).toMatchObject({ tipo: 'nace', casilla: 0, chispa: 3, encimaDe: 2 });
     const azul = tras(roja, encender);
-    expect(azul).toMatchObject({ libre: UNA_POSICION, deberian: 2 });
-    expect(encendidas(azul)).toBe(1);
-    expect(suceso(azul, encender)).toEqual({ tipo: 'fuera', libre: UNA_POSICION, caben: 5 });
+    expect(azul).toMatchObject({ libre: UNA_POSICION, tapadas: [{ chispa: 2, casilla: 0 }] });
+    expect(suceso(azul, encender)).toEqual({ tipo: 'fuera', chispa: 4, libre: UNA_POSICION, caben: 5 });
+    const verde = tras(azul, encender);
+    expect(verde.fuera).toEqual([4]);
+    expect([encendidas(verde), lasQueCuentaElJuego(verde)]).toEqual([1, 3]);
+  });
+
+  it('si se apaga la casilla que comparten, el juego sigue contando la otra hasta que también la apaga', () => {
+    const una = tras(rota, encender, encender, apagar(0));
+    expect([encendidas(una), lasQueCuentaElJuego(una)]).toEqual([0, 1]);
+    expect(lasQueCuentaElJuego(tras(una, apagar(0)))).toBe(0);
   });
 
   it('comprobándolo no pasa nada', () => {
@@ -64,13 +81,20 @@ describe('apagar dos veces la misma', () => {
 });
 
 describe('cuando no caben', () => {
+  it('con la lista se sabe sin mirar ninguna, y buscando hay que mirarlas todas', () => {
+    const llena = tras(con(), ...CINCO);
+    expect(tras(llena, encender).miradas).toEqual({ conLista: 5, buscando: 1 + 2 + 3 + 4 + 5 + 5 });
+  });
+
   it('se corta la que menos le queda, y se miran todas para elegirla', () => {
     const llena = tras(con({ siNoCabe: 'corta' }), ...CINCO);
     // De las cinco primeras, la que menos dura es la segunda.
     expect([1, 2, 3, 4, 5].map(vidaDe)).toEqual([7, 4, 8, 5, 9]);
     const nace = suceso(llena, encender);
     expect(nace).toMatchObject({ tipo: 'nace', casilla: 1, chispa: 6, cortada: { chispa: 2, quedaba: 4 } });
-    expect(tras(llena, encender)).toMatchObject({ cortadas: 1, deberian: 5, miradas: { conLista: 10 } });
+    const cortando = tras(llena, encender);
+    expect(cortando).toMatchObject({ cortadas: 1, miradas: { conLista: 10, buscando: 20 } });
+    expect(lasQueCuentaElJuego(cortando)).toBe(5);
   });
 });
 

@@ -1,12 +1,12 @@
 /** Lo que el lector escribe a mano: con la lectura que está puesta se sabe si es un texto o un número. */
 import type { AccionSuelta, EstadoDelVisor, Lectura } from './estado.ts';
 import { esTexto, leer } from './lecturas.ts';
-import { numeroEscrito } from './numeros.ts';
+import { numeroLeido } from './numeros.ts';
 
 /** Lo que hay que hacer para guardarlo, o `null` si tenía que ser un número y no lo es. */
 export function guardar(texto: string, como: Lectura): AccionSuelta | null {
   if (esTexto(como)) return { tipo: 'escribir-texto', texto };
-  const numero = numeroEscrito(texto, como);
+  const numero = numeroLeido(texto, como);
   return numero === null ? null : { tipo: 'escribir-numero', como, numero };
 }
 

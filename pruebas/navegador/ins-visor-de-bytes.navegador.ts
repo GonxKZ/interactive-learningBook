@@ -86,6 +86,11 @@ test('lo que no es un número, o no cabe, lo dice el campo, y la tira no cambia'
   expect(await reparo()).toBe('');
   await campo(mesa).press('Enter');
   expect(await reparo()).toBe('Ese número no cabe en un entero de 1 byte.');
+  // Con el punto de los millares se lee un número con decimales, y el aviso enseña cómo se ha leído.
+  await pieza(mesa, 'lecturas/u32').click();
+  await campo(mesa).fill('1.634');
+  await campo(mesa).press('Enter');
+  expect(await reparo()).toBe('Aquí va un entero, y 1,634 no lo es.');
   await expect.poll(() => losBytes(mesa, 4)).toBe('68 6f 6c 61');
 });
 

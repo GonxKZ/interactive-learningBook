@@ -142,6 +142,13 @@ describe('escribir', () => {
     expect(loQueSeCuenta(partida(), { tipo: 'escribir-numero', como: 'u8', numero: 300 })).toBe(
       'Ese número no cabe en un entero de 1 byte.',
     );
+    // Uno con decimales sí cabe. Lo que pasa es que no es un entero.
+    expect(loQueSeCuenta(partida(), { tipo: 'escribir-numero', como: 'u32', numero: 1.5 })).toBe(
+      'Aquí va un entero, y 1,5 no lo es.',
+    );
+    expect(loQueSeCuenta(partida(), { tipo: 'escribir-numero', como: 'u32', numero: Number.NaN })).toBe(
+      'Aquí va un entero.',
+    );
     expect(loQueSeCuenta(partida({ cursor: 14 }), accion)).toBe(
       'Son 4 bytes, y desde el cursor solo quedan 2.',
     );

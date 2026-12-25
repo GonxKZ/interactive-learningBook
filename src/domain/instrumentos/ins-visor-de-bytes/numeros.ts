@@ -1,4 +1,5 @@
 /** Unos bytes leídos como enteros y como números con decimales, en los dos órdenes. */
+import { enteroLeido } from '#dominio/texto/numeros.ts';
 
 export const ORDENES = ['little', 'big'] as const;
 export type Orden = (typeof ORDENES)[number];
@@ -81,7 +82,10 @@ export function leerNumero(bytes: readonly number[], como: TipoDeNumero, orden: 
  * Un número tal como lo escribe una persona, que es como lo escribe `enDecimal`: «1 634», «−97,5», «2,7 · 10²⁰». Vale
  * también «2.7e20». `null` si no es un número. Un entero sale con todas sus cifras, aunque pase de 2⁵³.
  */
-export function numeroEscrito(texto: string, como: TipoDeNumero): number | bigint | null {
+export function numeroLeido(texto: string, como: TipoDeNumero): number | bigint | null {
+  // El cero negativo solo existe en los números con decimales.
+  const entero = como === 'f32' || como === 'f64' ? null : enteroLeido(texto);
+  if (entero !== null) return entero;
   const llano = texto
     .replaceAll(/\s/gu, '')
     .replaceAll('−', '-')
@@ -91,8 +95,6 @@ export function numeroEscrito(texto: string, como: TipoDeNumero): number | bigin
       (_, signo: string, cifras: string) =>
         `e${signo === '' ? '' : '-'}${Array.from(cifras, (cifra) => SUPERINDICES.indexOf(cifra)).join('')}`,
     );
-  // El cero negativo solo existe en los números con decimales.
-  if (como !== 'f32' && como !== 'f64' && /^[+-]?\d+$/u.test(llano)) return BigInt(llano);
   return /^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/iu.test(llano) ? Number(llano) : null;
 }
 

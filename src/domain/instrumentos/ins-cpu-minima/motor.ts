@@ -527,7 +527,7 @@ function contarCiclo(suceso: HaPasado): string {
 }
 
 const POR_QUE_NO: Readonly<Record<Problema, string>> = {
-  nada: 'Con todos los mandos sueltos no pasa nada.',
+  nada: 'Así no cambia nada. No se usa la memoria, ni la ALU, ni el contador.',
   'sin-direccion': 'La memoria no sabe qué celda mirar, porque nadie le ha dado una dirección.',
   'no-hay-celda': 'No hay ninguna celda con ese número. Van de la 0 a la 15.',
   'sin-leer': 'Un registro no puede copiar de la memoria si la memoria no está leyendo.',

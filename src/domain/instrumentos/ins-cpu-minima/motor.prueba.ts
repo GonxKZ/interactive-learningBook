@@ -101,7 +101,15 @@ describe('lo que puede hacer el lector', () => {
     [{ tipo: 'escribe', celda: 16, valor: 1 }, 'No hay ninguna celda 16. Van de la 0 a la 15.'],
     [{ tipo: 'escribe', celda: 3, valor: 256 }, 'En una celda caben números de 0 a 255, y 256 no cabe.'],
     [{ tipo: 'escribe', celda: 10, valor: 5 }, 'La celda 10 ya valía 5.'],
-    [{ tipo: 'a-mano', mandos: MANDOS_SUELTOS }, 'Con todos los mandos sueltos no pasa nada.'],
+    [
+      { tipo: 'a-mano', mandos: MANDOS_SUELTOS },
+      'Así no cambia nada. No se usa la memoria, ni la ALU, ni el contador.',
+    ],
+    // La dirección ya está puesta, y sin que la memoria lea o escriba da lo mismo.
+    [
+      { tipo: 'a-mano', mandos: { ...MANDOS_SUELTOS, direccion: 'contador' } },
+      'Así no cambia nada. No se usa la memoria, ni la ALU, ni el contador.',
+    ],
   ] as const)('%j se rechaza y dice por qué', (accion, texto) => {
     const inicial = motor.iniciar(SUMA);
     const { estado, sucesos } = motor.reducir(inicial, accion);

@@ -143,7 +143,7 @@ const lamina: Lamina = {
           pieza: 'escalera/bidireccional',
           texto: 'El de una lista está un peldaño más abajo. No sabe restar.',
         },
-        { pieza: 'escalera', texto: 'El compilador se para en esa resta.' },
+        { pieza: 'escalera/bidireccional', texto: 'El compilador se para en esa resta.' },
       ],
     },
   ],

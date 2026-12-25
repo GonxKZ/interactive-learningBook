@@ -238,10 +238,13 @@ function Habitacion({
         {...relacion('programa', 'variables')}
       />
       <span className="donde__cartel">
-        <i>n</i> = <b data-valor>{n}</b>
+        <i>n</i> ={' '}
+        <b data-vacia={n === null ? '' : undefined} data-valor>
+          {n ?? '\u00a0'}
+        </b>
       </span>
       <span className="donde__dentro" data-cerrada={estado.fin ? '' : undefined}>
-        <Gente cuantas={dentro} contadas={n} />
+        <Gente cuantas={dentro} contadas={n ?? 0} />
       </span>
       <span className="donde__fuera">
         <Gente cuantas={esperan} />

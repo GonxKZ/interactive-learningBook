@@ -3,7 +3,7 @@
  * en la misma casilla. Con saltos no hay más que una columna, y se amontonan.
  */
 import type { Estado } from '#dominio/instrumentos/ins-indice-textual-de-dijkstra/motor.ts';
-import { recorrer } from '#dominio/instrumentos/ins-indice-textual-de-dijkstra/programas.ts';
+import { recorrer, sinContar } from '#dominio/instrumentos/ins-indice-textual-de-dijkstra/programas.ts';
 import type { Coordenada, Instante } from '#dominio/instrumentos/ins-indice-textual-de-dijkstra/programas.ts';
 
 export interface Columna {
@@ -61,7 +61,7 @@ export function tableroDe({ programa, personas, vistos }: Estado): Tablero {
   for (const [paso, uno] of vistos.entries()) {
     const sitio = { linea: uno.linea, columna: claves.indexOf(numeros(delante(uno))) };
     const clave = `${sitio.linea}.${sitio.columna}`;
-    const ficha = { paso, faltan: uno.variables.dentro - uno.variables.n };
+    const ficha = { paso, faltan: sinContar(uno.variables) };
     casillas.set(clave, { ...sitio, fichas: [...(casillas.get(clave)?.fichas ?? []), ficha] });
     ahora = sitio;
   }

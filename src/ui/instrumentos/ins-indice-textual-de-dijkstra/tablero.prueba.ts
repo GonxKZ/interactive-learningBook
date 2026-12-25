@@ -112,7 +112,7 @@ describe('lo que viaja', () => {
   it('solo se lleva a la habitación el valor de `n`, cuando cambia', () => {
     const configuracion = { programa: 'una-puerta', personas: 2 } as const;
     expect([1, 2, 3, 4].map((paso) => enElPaso(paso, configuracion))).toEqual([
-      [],
+      [{ desde: 'programa', hacia: 'variables', que: '0' }],
       [],
       [],
       [{ desde: 'programa', hacia: 'variables', que: '1' }],

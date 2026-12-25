@@ -274,6 +274,15 @@
     font-family: var(--letra-codigo);
   }
 
+  /* Nadie le ha dado un valor todavía. */
+  .donde__cartel > b[data-vacia] {
+    display: inline-block;
+    inline-size: 1ch;
+    line-height: 1;
+    outline: 1px dashed var(--tinta-secundaria);
+    outline-offset: 1px;
+  }
+
   /* Suelo, techo y pared. A la derecha queda el hueco de la puerta. */
   .donde__dentro,
   .donde__fuera {

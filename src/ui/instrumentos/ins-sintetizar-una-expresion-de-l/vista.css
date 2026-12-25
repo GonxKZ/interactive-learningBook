@@ -367,7 +367,7 @@
       grid-area: 2 / 1;
     }
 
-    .sintesis__plano > p:nth-child(3) > small:nth-child(even) {
+    .sintesis__plano > p:nth-child(3) > small:not(:nth-child(4n + 1)) {
       visibility: hidden;
     }
 

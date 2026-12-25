@@ -1,0 +1,294 @@
+/* Tres columnas con su puerta, y una fila por número. */
+@import '../formas/formas.css';
+
+@layer componentes {
+  .propone-fila {
+    --lado: 3.625rem;
+    /* Los dos valores son colores, y se ven como lo que son. También cambian de forma. */
+    --rojo: oklch(0.5 0.17 27);
+    --azul: oklch(0.45 0.13 255);
+    --sobre-color: oklch(0.985 0.005 95);
+    display: grid;
+    grid-template-columns: var(--lado) repeat(3, minmax(0, 1fr)) var(--lado);
+    min-block-size: 1.75rem;
+  }
+
+  @container vista (width >= 27rem) {
+    .propone-fila {
+      --lado: 5.5rem;
+    }
+  }
+
+  .propone-fila:has(.propone-sobre) {
+    min-block-size: 2.8125rem;
+  }
+
+  .propone-fila > [data-quien] {
+    grid-row: 1;
+    grid-column: 1;
+  }
+
+  .propone-fila > [data-quien='bea'] {
+    grid-column: 5;
+  }
+
+  .propone-fila > [data-maquina='a'] {
+    grid-row: 1;
+    grid-column: 2;
+  }
+
+  .propone-fila > [data-maquina='b'] {
+    grid-row: 1;
+    grid-column: 3;
+  }
+
+  .propone-fila > [data-maquina='c'] {
+    grid-row: 1;
+    grid-column: 4;
+  }
+
+  /* — Quiénes son ——————————————————————————————————————————————————————————————— */
+
+  .propone-cabeza {
+    position: sticky;
+    z-index: 1;
+    inset-block-start: -5px;
+    align-items: end;
+    background: var(--papel-elevado);
+  }
+
+  .propone-quien,
+  .propone-maquina {
+    display: grid;
+    gap: 0.125rem;
+    justify-items: center;
+    align-content: end;
+    min-block-size: var(--dedo);
+    padding-block-end: 0.1875rem;
+  }
+
+  .propone-quien > b {
+    font-size: var(--letra-de-dato);
+    font-weight: var(--peso-fuerte);
+  }
+
+  .propone-maquina > b {
+    font-family: var(--letra-codigo);
+    font-size: 1rem;
+    font-weight: var(--peso-fuerte);
+    line-height: 1.1;
+  }
+
+  .propone-maquina > small {
+    font-family: var(--letra-interfaz);
+    font-size: var(--letra-chica);
+    line-height: 1.2;
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  /* — Las filas ————————————————————————————————————————————————————————————————— */
+
+  /* El sitio de la cabeza y de cuatro filas con sobres. Si hay más, se desliza hasta la que se mueve. */
+  .formas > .formas__cede:has(> .propone-filas) {
+    flex-basis: 15.5rem;
+  }
+
+  /* Las filas se apoyan abajo, y las nuevas se ponen encima. */
+  .propone-filas {
+    display: flex;
+    flex-direction: column;
+    min-block-size: 100%;
+  }
+
+  /* Las tres columnas llegan hasta el nombre de su máquina, aunque no haya filas. */
+  .propone-hueco {
+    flex: 1;
+    min-block-size: 0.25rem;
+  }
+
+  .propone-hueco > i {
+    border-inline: var(--trazo) solid var(--linea-firme);
+  }
+
+  /* Con la letra al doble no encoge más, y se desliza hacia los lados. */
+  @container vista (max-width: 12rem) {
+    .propone-filas {
+      min-inline-size: 17rem;
+    }
+  }
+
+  .propone-intento {
+    display: grid;
+    box-sizing: border-box;
+    align-content: center;
+    justify-items: center;
+    min-block-size: 1.75rem;
+    line-height: 1.05;
+  }
+
+  .propone-intento > b {
+    font-family: var(--letra-codigo);
+    font-size: var(--letra-de-dato);
+    font-weight: var(--peso-fuerte);
+  }
+
+  .propone-intento > small {
+    font-family: var(--letra-interfaz);
+    font-size: var(--letra-chica);
+  }
+
+  .propone-intento[data-dejado] {
+    color: var(--tinta-secundaria);
+    text-decoration: line-through;
+  }
+
+  .propone-fila[data-elegido] > .propone-intento {
+    border-radius: 3px;
+    background: var(--tinta);
+    color: var(--papel-elevado);
+    text-decoration: none;
+  }
+
+  .propone-casilla {
+    display: grid;
+    box-sizing: border-box;
+    place-items: center;
+    border-inline: var(--trazo) solid var(--linea-firme);
+    border-block-start: var(--trazo) solid var(--linea);
+    background: var(--papel-elevado);
+  }
+
+  /* La puerta está debajo del número prometido, y de ahí para abajo está cerrado. */
+  .propone-casilla[data-puerta] {
+    border-block-end: 3px solid var(--tinta);
+  }
+
+  .propone-casilla[data-cerrada] {
+    background: repeating-linear-gradient(-45deg, var(--linea) 0 1px, var(--papel-hundido) 1px 6px);
+  }
+
+  .propone-casilla[data-reciente] {
+    background-color: var(--acento-suave);
+  }
+
+  .propone-voto {
+    box-sizing: border-box;
+    min-inline-size: 2.5rem;
+    padding: 0.0625rem 0.25rem;
+    border-radius: 2px;
+    background: var(--rojo);
+    color: var(--sobre-color);
+    font-family: var(--letra-interfaz);
+    font-size: var(--letra-chica);
+    font-weight: var(--peso-fuerte);
+    line-height: 1.3;
+    text-align: center;
+  }
+
+  .propone-voto[data-color='azul'] {
+    border-radius: 1rem;
+    background: var(--azul);
+  }
+
+  .propone-si,
+  .propone-no {
+    padding-inline: 0.1875rem;
+    background: var(--papel-elevado);
+    font-family: var(--letra-interfaz);
+    font-size: var(--letra-chica);
+    line-height: 1.3;
+  }
+
+  .propone-no {
+    border: var(--trazo) solid var(--tinta);
+    border-radius: 2px;
+  }
+
+  .propone-sobre {
+    display: grid;
+    place-items: center;
+    inline-size: 2.75rem;
+    block-size: 2.75rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+  }
+
+  .propone-sobre:enabled {
+    cursor: pointer;
+  }
+
+  .propone-sobre > svg {
+    inline-size: 1.75rem;
+    block-size: 1.25rem;
+    overflow: visible;
+  }
+
+  .propone-sobre path {
+    fill: var(--papel-elevado);
+    stroke: var(--tinta);
+    stroke-width: 1.25;
+    stroke-linejoin: round;
+  }
+
+  .propone-sobre path:nth-child(2) {
+    fill: none;
+  }
+
+  .propone-sobre text {
+    fill: var(--tinta);
+    font-family: var(--letra-codigo);
+    font-size: 11px;
+    font-weight: var(--peso-fuerte);
+    text-anchor: middle;
+  }
+
+  .propone-sobre[data-color] path {
+    stroke: var(--sobre-color);
+  }
+
+  .propone-sobre[data-color='rojo'] path:first-child {
+    fill: var(--rojo);
+  }
+
+  .propone-sobre[data-color='azul'] path:first-child {
+    fill: var(--azul);
+  }
+
+  /* Una pregunta que se quedó por el camino, detrás de la propuesta. */
+  .propone-sobre[data-dos] > svg {
+    filter: drop-shadow(3px -3px 0 var(--papel-elevado)) drop-shadow(0 0 0.5px var(--tinta));
+  }
+
+  /* — Lo que hay al final ————————————————————————————————————————————————————————— */
+
+  .propone-final {
+    display: grid;
+    gap: 0.125rem;
+    font-size: var(--cuerpo-rotulo);
+    line-height: 1.3;
+  }
+
+  .propone-final > p {
+    align-content: center;
+    min-block-size: var(--dedo);
+  }
+
+  .propone-final b {
+    font-weight: var(--peso-fuerte);
+  }
+
+  .propone-final > p[data-mal] > b {
+    padding-inline: 0.25rem;
+    outline: var(--trazo-firme) solid var(--tinta);
+  }
+
+  @media (forced-colors: active) {
+    .propone-voto,
+    .propone-sobre path {
+      forced-color-adjust: none;
+    }
+  }
+}

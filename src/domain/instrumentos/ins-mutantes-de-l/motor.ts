@@ -77,7 +77,16 @@ function piezaDePrueba({ funcion, pasadas, muertos }: Estado, id: IdPieza): Piez
   };
 }
 
-function piezaDeMutante({ mutantes, muertos }: Estado, id: IdPieza): PiezaViva | null {
+/** Lo que da el mutante con la prueba que lo mata, y lo que tenía que dar. */
+function porQueMuere({ funcion, pasadas }: Estado, { fuente }: Mutante, prueba: number | null): string {
+  const suya = prueba === null ? undefined : pasadas[prueba - 1];
+  if (suya === undefined) return 'Ninguna prueba lo distingue de la función buena.';
+  const { argumentos, esperado } = suya;
+  return `\`${escribir(funcion, argumentos)}\` tiene que dar ${esperado}, y con él da ${llamar(funcion, fuente, argumentos)}.`;
+}
+
+function piezaDeMutante(estado: Estado, id: IdPieza): PiezaViva | null {
+  const { mutantes, muertos } = estado;
   const numero = Number(id.split('/')[1]);
   const mutante = mutantes[numero - 1];
   if (mutante === undefined || id !== `mutantes/${numero}`) return null;
@@ -87,11 +96,7 @@ function piezaDeMutante({ mutantes, muertos }: Estado, id: IdPieza): PiezaViva |
     padre: 'mutantes',
     nombre: `Mutante ${numero}`,
     valor: prueba === null ? 'vivo' : `muerto por la prueba ${prueba}`,
-    explicacion: `Cambia ${decir(mutante)} en la línea ${mutante.linea}. ${
-      prueba === null
-        ? 'Ninguna prueba lo distingue de la función buena.'
-        : 'Esa prueba da un resultado distinto.'
-    }`,
+    explicacion: `Cambia ${decir(mutante)} en la línea ${mutante.linea}. ${porQueMuere(estado, mutante, prueba)}`,
     partes: [],
     relaciones: [
       { tipo: 'copia', hacia: 'funcion', explicacion: 'Es la misma función con una sola cosa cambiada.' },

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { IDA_Y_VUELTA, mesaDePropiedades, RECORTE, RECORTE_ESTRICTO, RESTO } from './instrumento.ts';
-import { motor } from './motor.ts';
+import { motor, sorteados } from './motor.ts';
 import type { Configuracion } from './motor.ts';
 import { casoAlAzar, comprobar, masPequenos, tamanoDe, veredictos } from './propiedad.ts';
 
@@ -68,6 +68,23 @@ describe('encoger', () => {
     expect(estado.primero?.caso).toEqual(['227482547932825992']);
     expect(estado.menor).toEqual({ caso: [String(2n ** 53n + 1n)], veredicto: 'no-cumple' });
     expect(pasos).toBeLessThan(60);
+    // El que salió, uno por cada paso en el que encoge, y ninguno en el último, que solo mira que no quede otro.
+    expect(estado.camino).toHaveLength(pasos - 1);
+    expect(estado.camino.at(-1)).toEqual(estado.menor?.caso);
+  });
+});
+
+describe('los que han salido', () => {
+  it('se vuelven a sacar con la semilla, sin los que propone el lector', () => {
+    let estado = motor.iniciar(RESTO);
+    expect(sorteados(estado)).toEqual([]);
+    ({ estado } = motor.reducir(estado, { tipo: 'prueba' }));
+    const cincuenta = sorteados(estado);
+    expect(cincuenta).toHaveLength(RESTO.lote);
+    expect(cincuenta.at(-1)).toEqual(estado.ultimo?.caso);
+    ({ estado } = motor.reducir(estado, { tipo: 'propone', caso: ['7', '2'] }));
+    expect(sorteados(estado)).toEqual(cincuenta);
+    expect(estado.propuestos).toEqual([{ caso: ['7', '2'], veredicto: 'cumple' }]);
   });
 });
 

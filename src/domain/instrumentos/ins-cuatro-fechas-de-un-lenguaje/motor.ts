@@ -70,7 +70,7 @@ export function cruces(lenguajes: readonly IdLenguaje[], una: Fecha, otra: Fecha
 }
 
 /** Los que no tienen esa fecha se quedan debajo, en el orden en que estaban. */
-function ordenar(orden: readonly IdLenguaje[], por: Fecha): readonly IdLenguaje[] {
+export function ordenar(orden: readonly IdLenguaje[], por: Fecha): readonly IdLenguaje[] {
   const clave = (cual: IdLenguaje): number => {
     const marca = marcaDe(cual, por);
     return esFechada(marca) ? marca.ano * 12 + (marca.mes ?? 0) : Number.MAX_SAFE_INTEGER;

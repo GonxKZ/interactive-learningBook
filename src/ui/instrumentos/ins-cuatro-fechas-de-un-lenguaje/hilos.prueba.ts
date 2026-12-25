@@ -1,0 +1,46 @@
+import { fc, test } from '@fast-check/vitest';
+import { describe, expect, it } from 'vitest';
+import { FECHAS } from '#dominio/instrumentos/ins-cuatro-fechas-de-un-lenguaje/lenguajes.ts';
+import { cruces, ordenar, TODOS } from '#dominio/instrumentos/ins-cuatro-fechas-de-un-lenguaje/motor.ts';
+import { crucesDe, hilosDe } from './hilos.ts';
+
+const fecha = fc.constantFrom(...FECHAS);
+const pila = fc.shuffledSubarray([...TODOS], { minLength: 2 });
+
+describe('los hilos entre dos ordenaciones', () => {
+  test.prop([pila, fecha, fecha])(
+    'se cruzan tantas veces como parejas se han dado la vuelta',
+    (unos, antes, por) => {
+      const orden = ordenar(ordenar(unos, antes), por);
+      const hilos = hilosDe({ guion: [], orden, por, antes });
+      expect(crucesDe(hilos)).toHaveLength(cruces(orden, antes, por).length);
+    },
+  );
+
+  test.prop([pila, fecha, fecha])(
+    'van de cada puesto de antes a cada puesto de ahora',
+    (unos, antes, por) => {
+      const orden = ordenar(ordenar(unos, antes), por);
+      const hilos = hilosDe({ guion: [], orden, por, antes });
+      const puestos = orden.map((_, puesto) => puesto);
+      expect(hilos.map(({ hasta }) => hasta)).toEqual(puestos);
+      expect(hilos.map(({ desde }) => desde).toSorted((a, b) => a - b)).toEqual(puestos);
+    },
+  );
+
+  it('el cruce está donde los dos hilos van a la misma altura', () => {
+    const hilos = [
+      { cual: 'c', desde: 0, hasta: 1, vale: true },
+      { cual: 'java', desde: 1, hasta: 0, vale: true },
+      { cual: 'go', desde: 2, hasta: 2, vale: false },
+    ] as const;
+    const [cruce, ...mas] = crucesDe(hilos);
+    expect(mas).toEqual([]);
+    expect(cruce?.x).toBeCloseTo(0.5, 5);
+    expect(cruce?.y).toBeCloseTo(0.5, 5);
+  });
+
+  it('sin una fecha anterior no hay nada que comparar', () => {
+    expect(hilosDe({ guion: [], orden: TODOS, por: 'norma', antes: null })).toEqual([]);
+  });
+});

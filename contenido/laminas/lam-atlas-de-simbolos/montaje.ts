@@ -130,7 +130,7 @@ const CAJONES: readonly Cajon[] = [
         ['lambda', '[](int a)', 2011],
       ],
       [
-        ['atributo', '[[nodiscard]]', 2011],
+        ['atributo', '[[noreturn]]', 2011],
         ['ligadura', 'auto [a, b]', 2017],
         ['new', 'new int[4]', 1998],
       ],
@@ -181,7 +181,7 @@ const CAJONES: readonly Cajon[] = [
         ['bits', 'movido : 1', C],
         ['etiqueta', 'case 1:', C],
         ['acceso', 'public:', 1998],
-        ['recorrer', 'for (x : v)', 2011],
+        ['recorrer', 'for (int x : v)', 2011],
         ['condicional', 'c ? a : b', C],
       ],
     ],
@@ -279,7 +279,7 @@ function cajon({ id, simbolo, filas }: Cajon, primera: number, { oficio, hasta }
       {
         tono: -0.1,
         luz: suyo ? 0.45 : 0,
-        impresos: [letra(simbolo, simbolo.length > 2 ? 1.6 : 2)],
+        impresos: [letra(simbolo, simbolo.length > 1 ? 1.6 : 2)],
         ...mas,
       },
     ),

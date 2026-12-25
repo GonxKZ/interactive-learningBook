@@ -2,7 +2,7 @@
  * De una tabla a un circuito. La tabla está dos veces, escrita y en un cubo: cada esquina es una fila, y por una arista
  * se va a otra en la que solo cambia una entrada. Juntar dos productos es quedarse con la arista, y juntar dos aristas,
  * con la cara. Con cuatro entradas hay dos cubos, uno por cada valor de la primera, y las esquinas que están en el mismo
- * sitio de los dos también son vecinas.
+ * sitio de los dos también son vecinas: un arco de puntos con el nombre de esa entrada une dos.
  *
  * Debajo van los productos, cada letra en su columna: con una raya encima si se quiere a 0 y un punto si no se mira. Al
  * final, de cada uno sale el hilo que lo une a su puerta.
@@ -13,6 +13,7 @@ import type { Producto } from '#dominio/circuitos/simplificar.ts';
 import { mesaDeTablas } from '#dominio/instrumentos/ins-tabla-a-circuito/instrumento.ts';
 import { idDeProducto, puertasDe } from '#dominio/instrumentos/ins-tabla-a-circuito/motor.ts';
 import type { Estado } from '#dominio/instrumentos/ins-tabla-a-circuito/motor.ts';
+import { useAsomar } from '#ui/instrumentos/comun/asomar.ts';
 import type { Marca, Medidas } from '#ui/instrumentos/formas/comun.ts';
 import { Dibujo } from '#ui/instrumentos/formas/Dibujo.tsx';
 import { registrarVista } from '#ui/laboratorio/vista.ts';
@@ -155,6 +156,11 @@ function Cubo({ delante, vista, estado, pieza, actuar }: PropsDeCubo) {
               )
             );
           })}
+        {delante === '0' && (
+          <i className="tablas-cuarta">
+            <b>{entradas[0]}</b>
+          </i>
+        )}
         {NOMBRES_EN.map(({ lado, arista }, lugar) => {
           const [x, y] = centroDe(arista);
           return (
@@ -211,18 +217,23 @@ function Tabla(props: Pick<Props, 'estado' | 'pieza' | 'actuar'> & { readonly vi
 
 /* Los productos y el circuito ----------------------------------------------------------------------- */
 
-function Tarjeta({
-  producto,
-  entradas,
-  vista,
-  pieza,
-}: { readonly producto: Producto; readonly entradas: readonly string[]; readonly vista: ALaVista } & Pick<
-  Props,
-  'pieza'
->) {
+interface PropsDeTarjeta extends Pick<Props, 'pieza'> {
+  readonly producto: Producto;
+  readonly entradas: readonly string[];
+  readonly vista: ALaVista;
+  /** Si es la que hay que ver, cuando no caben todas. */
+  readonly seMira?: boolean;
+}
+
+function Tarjeta({ producto, entradas, vista, seMira = false, pieza }: PropsDeTarjeta) {
   const marca = vista.marcaDe(producto);
   return (
-    <span className="formas-caja tablas-tarjeta" data-marca={marca} {...pieza(idDeProducto(producto))}>
+    <span
+      className="formas-caja tablas-tarjeta"
+      data-marca={marca}
+      data-se-mira={si(seMira)}
+      {...pieza(idDeProducto(producto))}
+    >
       {entradas.map((entrada, lugar) => {
         const pide = producto[lugar] ?? '-';
         // La letra que se va: el producto nuevo ya no la mira.
@@ -278,18 +289,35 @@ const TITULOS: Readonly<Record<Estado['fase'], string>> = {
   montado: 'Con estos basta',
 };
 
-function Productos({ estado, vista, pieza }: Pick<Props, 'estado' | 'pieza'> & { readonly vista: ALaVista }) {
+function Productos({
+  estado,
+  vista,
+  paso,
+  pieza,
+}: Pick<Props, 'estado' | 'paso' | 'pieza'> & { readonly vista: ALaVista }) {
   const { entradas, columna, fase, nuevos } = estado;
   const quedan = vista.productos.filter((producto) => yaElegidos(estado) || !nuevos.includes(producto));
+  // El que acaba de salir está en la otra lista, y ese ya lo sigue el dibujo. Aquí se siguen los dos que se han juntado.
+  const juntado = yaElegidos(estado)
+    ? quedan[0]
+    : quedan.findLast((producto) => vista.marcaDe(producto) === 'usada');
+  const deDonde = useAsomar<HTMLDivElement>('[data-se-mira]', paso);
   const lista = (cuales: readonly Producto[]) =>
     cuales.map((producto) => (
-      <Tarjeta key={producto} producto={producto} entradas={entradas} vista={vista} pieza={pieza} />
+      <Tarjeta
+        key={producto}
+        producto={producto}
+        entradas={entradas}
+        vista={vista}
+        seMira={producto === juntado}
+        pieza={pieza}
+      />
     ));
   return (
     <div className="tablas-productos" data-entradas={entradas.length}>
       <div className="tablas-lista">
         <p className="formas__titulo">{TITULOS[fase]}</p>
-        <div className="tablas-tarjetas banco__desliza">
+        <div ref={deDonde} className="tablas-tarjetas banco__desliza">
           {fase === 'tabla'
             ? columna.flatMap((bit, fila) =>
                 bit === 0
@@ -317,7 +345,7 @@ function Vista({ estado, anterior, paso, pieza, actuar }: Props) {
   return (
     <Dibujo paso={paso} mira="[data-marca='activa'].tablas-tarjeta, .tablas-circuito">
       <Tabla estado={estado} pieza={pieza} actuar={actuar} vista={vista} />
-      <Productos estado={estado} pieza={pieza} vista={vista} />
+      <Productos estado={estado} paso={paso} pieza={pieza} vista={vista} />
     </Dibujo>
   );
 }

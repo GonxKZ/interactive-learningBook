@@ -11,8 +11,10 @@
     justify-content: center;
   }
 
+  /* El arco ya separa los cubos de lo que hay encima. */
   .tablas-tabla[data-cubos='2'] {
     grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--e1);
     justify-items: center;
   }
 
@@ -72,6 +74,7 @@
 
   .tablas-tabla[data-cubos='2'] > .tablas-cubos {
     max-inline-size: 26rem;
+    --arco: 1.5rem;
   }
 
   .tablas-cubo {
@@ -82,7 +85,7 @@
   /* En el rincón que el cubo deja libre. */
   .tablas-valor {
     position: absolute;
-    inset-block-start: 0;
+    inset-block-start: calc(var(--arco) + 0.5rem - var(--bola) / 2);
     inset-inline-start: 0;
     font-size: var(--letra-chica);
     line-height: 1.2;
@@ -102,6 +105,11 @@
     inline-size: calc(100% - var(--bola));
     margin: calc(var(--bola) / 2);
     aspect-ratio: 1.2;
+  }
+
+  /* Lo que sube el arco, y media letra. */
+  .tablas-tabla[data-cubos='2'] .tablas-campo {
+    margin-block-start: calc(var(--arco) + 0.5rem);
   }
 
   .tablas-campo > svg {
@@ -155,6 +163,34 @@
 
   .tablas-puente[data-marca='apagada'] {
     border-color: var(--acento-suave);
+  }
+
+  /* La cuarta entrada, como las otras tres: su nombre al lado de lo que une dos esquinas en las que solo cambia ella. */
+  .tablas-cuarta {
+    position: absolute;
+    inset-block-end: 100%;
+    inset-inline-start: 100%;
+    display: grid;
+    justify-items: center;
+    box-sizing: border-box;
+    inline-size: calc(100% + var(--bola) + var(--separa));
+    block-size: var(--arco);
+    border: 2px dotted var(--tinta-secundaria);
+    border-block-end: 0;
+    border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+    color: var(--tinta-secundaria);
+    font-family: var(--letra-codigo);
+    font-size: var(--letra-de-dato);
+    font-style: normal;
+    line-height: 1;
+  }
+
+  .tablas-cuarta > b {
+    align-self: start;
+    padding-inline: 0.25rem;
+    background: var(--papel-elevado);
+    font-weight: inherit;
+    translate: 0 -50%;
   }
 
   .tablas-entrada {
@@ -337,6 +373,15 @@
       aspect-ratio: 1.3;
     }
 
+    /* Más bajos, por lo que sube el arco. */
+    .tablas-tabla[data-cubos='2'] > .tablas-cubos {
+      --arco: 1.25rem;
+    }
+
+    .tablas-tabla[data-cubos='2'] .tablas-campo {
+      aspect-ratio: 1.5;
+    }
+
     .tablas-productos {
       --renglon: 1.625rem;
     }
@@ -362,11 +407,23 @@
       grid-template-rows: repeat(10, auto);
     }
 
+    /* A la izquierda hace falta sitio para el nombre de su arista, y a la derecha, para el aro de una esquina. */
     .tablas-cubos {
       grid-auto-flow: row;
+      box-sizing: border-box;
+      padding-inline: 0.625rem 5px;
     }
 
-    .tablas-puente {
+    .tablas-tabla[data-cubos='2'] > .tablas-cubos {
+      --arco: calc(var(--bola) / 2 - 0.5rem);
+    }
+
+    .tablas-tabla[data-cubos='2'] .tablas-campo {
+      aspect-ratio: 1.3;
+    }
+
+    .tablas-puente,
+    .tablas-cuarta {
       display: none;
     }
 

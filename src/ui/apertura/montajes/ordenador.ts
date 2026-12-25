@@ -18,8 +18,6 @@ export interface EstadoDelOrdenador {
   readonly senal: number | null;
   /** De 0, cerrada, a 1, apartada. */
   readonly tapa: number;
-  /** Lo que la pantalla tiene de papel, de 0 a 1: ahí la letra va en tinta. */
-  readonly papel: number;
 }
 export interface Linea {
   readonly texto: string;
@@ -210,6 +208,13 @@ const enElCristal = (renglon: number, columna: number): readonly [x: number, z: 
   -PANTALLA.alto / 2 + 3.2 + renglon * LETRA.renglon,
 ];
 
+/** Lo que mide el cristal, y el pie de un carácter contado desde su esquina de arriba a la izquierda. */
+export const CRISTAL = { ancho: PANTALLA.ancho, alto: PANTALLA.alto } as const;
+export function pieEnElCristal(renglon: number, columna: number): readonly [x: number, y: number] {
+  const [x, z] = enElCristal(renglon, columna);
+  return [x + CRISTAL.ancho / 2, z + CRISTAL.alto / 2 + LETRA.pie];
+}
+
 /** Lo mismo, en el espacio: el punto de la pantalla en el que va el centro de ese carácter. */
 export function enLaPantalla(renglon: number, columna: number): V3 {
   const [x, z] = enElCristal(renglon, columna);
@@ -219,6 +224,20 @@ export function enLaPantalla(renglon: number, columna: number): V3 {
     PANTALLA.z + 1.18 + 0.12,
   ];
 }
+
+/** Las cuatro esquinas del cristal, desde la de arriba a la izquierda. */
+export const ESQUINAS_DE_LA_PANTALLA: readonly V3[] = (
+  [
+    [-1, 1],
+    [1, 1],
+    [1, 0],
+    [-1, 0],
+  ] as const
+).map(([x, y]) => [
+  PANTALLA.x + (x * PANTALLA.ancho) / 2,
+  PANTALLA.y + 1.2 + y * PANTALLA.alto,
+  PANTALLA.z + 1.24,
+]);
 
 /** El asa de la taza, en cinco tramos. */
 const ASA: readonly Solido[] = Array.from({ length: 5 }, (_, i): Solido => {
@@ -338,7 +357,7 @@ const FIJOS: readonly Solido[] = [
   }),
 ];
 
-function pantalla(lineas: readonly Linea[], papel: number): readonly Solido[] {
+function pantalla(lineas: readonly Linea[]): readonly Solido[] {
   const { x, y, z, ancho, alto } = PANTALLA;
   return [
     // Se apoya en la tapa de la caja y sube con ella.
@@ -350,7 +369,7 @@ function pantalla(lineas: readonly Linea[], papel: number): readonly Solido[] {
     // Tumbado y puesto de pie: así su cara de arriba, que es la que se imprime, mira a quien lee.
     caja('pantalla-cristal', [x, y + 1.2 + alto / 2, z + 1.18], [ancho, 0.12, alto], 'vidrio', {
       pieza: 'pantalla',
-      tono: papel - 1,
+      tono: -1,
       giro: [90, 0, 0],
       impresos: lineas
         .filter(({ texto }) => texto !== '')
@@ -361,7 +380,7 @@ function pantalla(lineas: readonly Linea[], papel: number): readonly Solido[] {
             en: [ex + (texto.length * LETRA.ancho) / 2, ez],
             cuerpo: LETRA.delMotor,
             letra: 'codigo',
-            tinta: encendida ? 'acento' : papel > 0.5 ? 'tinta' : 'claro',
+            tinta: encendida ? 'acento' : 'claro',
           };
         }),
     }),
@@ -435,7 +454,7 @@ export function ordenador(estado: EstadoDelOrdenador, placa?: Montaje): Montaje 
       'aluminio',
       { pieza: 'caja', tono: 0.1 },
     ),
-    ...pantalla(estado.pantalla, estado.papel),
+    ...pantalla(estado.pantalla),
   ];
   return {
     metros: 1e-2,

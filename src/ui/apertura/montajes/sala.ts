@@ -170,10 +170,13 @@ const SOLIDOS: readonly Solido[] = [
   }),
 ];
 
+/** En papel, tantos agujeros tan juntos y tan lejos no se distinguen: son una mancha. */
+const SIN_AGUJEROS = SOLIDOS.filter(({ id }) => !id.startsWith('perforadas'));
+
 /** Encima de la mesa está el ordenador, que es otro nivel, en centímetros. */
-export const sala = (ordenador: Montaje): Montaje => ({
+export const sala = (ordenador: Montaje, enPapel = false): Montaje => ({
   metros: 1,
   pose: { mira: [0, 0.7, -0.6], distancia: 11.5, grados: -24, altura: 27 },
-  solidos: SOLIDOS,
+  solidos: enPapel ? SIN_AGUJEROS : SOLIDOS,
   dentro: { pieza: 'mesa', en: [MESA.x, MESA.alto, MESA.z], montaje: ordenador },
 });

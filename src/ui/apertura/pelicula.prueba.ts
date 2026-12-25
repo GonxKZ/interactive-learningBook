@@ -3,7 +3,17 @@ import { niveles } from '#dominio/montaje/montaje.ts';
 import { desdeNivel } from './descenso.ts';
 import { LETRA } from './montajes/ordenador.ts';
 import { NOMBRES } from './nombres.ts';
-import { A_DOBLE_PAGINA, cuadro, ESCALERA, LAMINA, LAMINA_DE_PIE, NIVEL, rodar, T } from './pelicula.ts';
+import {
+  A_DOBLE_PAGINA,
+  cuadro,
+  EN_EL_AIRE,
+  ESCALERA,
+  LAMINA,
+  LAMINA_DE_PIE,
+  NIVEL,
+  rodar,
+  T,
+} from './pelicula.ts';
 
 const enLaMesa = (t: number): ReturnType<typeof desdeNivel> =>
   desdeNivel(ESCALERA, cuadro(t).camara, NIVEL.ordenador);
@@ -22,6 +32,17 @@ describe('la película', () => {
     expect(mirada.distancia).toBeCloseTo(LAMINA.distancia, 3);
     expect(mirada.grados).toBeCloseTo(LAMINA.grados, 3);
     expect(mirada.altura).toBeCloseTo(LAMINA.altura, 3);
+  });
+
+  it('donde se puede parar, llena la página y no deja ver lo que hay debajo', () => {
+    const [desde, hasta] = EN_EL_AIRE;
+    for (const t of [desde, (desde + hasta) / 2, hasta]) {
+      const { levanta, materia } = cuadro(t);
+      expect(levanta).toBe(1);
+      if (t < T.sube) expect(materia).toBe(1);
+    }
+    expect(cuadro(desde - 0.3).levanta).toBeLessThan(1);
+    expect(cuadro(hasta + 0.3).levanta).toBeLessThan(1);
   });
 
   it('se puede pedir cualquier instante en cualquier orden', () => {

@@ -1,9 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { ESCRITO, LAMINAS, letrasDeLaPantalla, montajeDeLamina, teclaIntro } from './lamina.ts';
-import type { CualLamina } from './lamina.ts';
+import { cristal, ESCRITO, LAMINAS, letrasDeLaPantalla, montajeDeLamina, teclaIntro } from './lamina.ts';
 import { FRASE } from './pelicula.ts';
 
-const CUALES: readonly CualLamina[] = ['ancha', 'de-pie'];
+const CUALES = ['ancha', 'de-pie'] as const;
 
 describe.each(CUALES)('la lámina %s', (cual) => {
   const lamina = LAMINAS[cual];
@@ -47,6 +46,22 @@ describe.each(CUALES)('la lámina %s', (cual) => {
     expect(solidos.find(({ id }) => id === 'mesa/pantalla-cristal')?.impresos).toEqual([]);
     expect([...nombres].some((id) => id.startsWith('perforadas'))).toBe(false);
   });
+});
+
+it('la pantalla cabe entera en las dos láminas, con sitio por arriba para lo que se recorta', () => {
+  for (const cual of CUALES) {
+    const { ancho, alto } = LAMINAS[cual];
+    for (const [x, y] of cristal(LAMINAS[cual])) {
+      expect(x).toBeGreaterThan(0.03 * ancho);
+      expect(x).toBeLessThan(0.97 * ancho);
+      expect(y).toBeGreaterThan(0.065 * alto);
+    }
+  }
+});
+
+it('con el título solo se graban la taza y lo que tiene al lado', () => {
+  const piezas = new Set(montajeDeLamina(LAMINAS.taza).solidos.map(({ pieza }) => pieza));
+  expect([...piezas].sort()).toEqual(['cuaderno', 'lapiz', 'taza']);
 });
 
 it('en la doble página, la tecla y la pantalla caen a la derecha del lomo', () => {

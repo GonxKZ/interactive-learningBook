@@ -3,7 +3,7 @@ import type { APIRoute, GetStaticPaths } from 'astro';
 import { archivoDeLamina } from '#ui/apertura/lamina.ts';
 import type { CualLamina, Tema } from '#ui/apertura/lamina.ts';
 
-const CUALES: readonly CualLamina[] = ['ancha', 'de-pie'];
+const CUALES: readonly CualLamina[] = ['ancha', 'de-pie', 'taza'];
 const TEMAS: readonly Tema[] = ['claro', 'oscuro'];
 
 interface Cual {

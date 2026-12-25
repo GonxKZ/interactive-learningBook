@@ -44,6 +44,12 @@ export const T = {
   fin: 32,
 } as const;
 
+/**
+ * Entre estos dos segundos la película llena la página. Antes y después se está fundiendo con el papel, y ahí no se para:
+ * se verían a la vez el dibujo y el texto que hay debajo.
+ */
+export const EN_EL_AIRE = [0.95, 29.9] as const;
+
 /** Las escalas, de fuera adentro. */
 export const NIVEL = {
   sala: 0,
@@ -126,27 +132,31 @@ export function pantalla(t: number): readonly Linea[] {
   ];
 }
 
+/** Los renglones que hay antes de pulsar la tecla. Los que vengan detrás son la respuesta. */
+export const SIN_RESPUESTA = pantalla(-0.01).length;
+
 /** Lo que llega a las patas de los ocho chips en los dos primeros datos de la ráfaga. */
 const RAFAGA = [
   ['01', '00', '02', '00', 'H', 'o', 'l', 'a'],
   [',', '␣', 'm', 'u', 'n', 'd', 'o', '00'],
 ] as const;
 
-/** Cuánta luz de fuera llega. Dentro de la caja, casi ninguna. */
+/** Cuánta luz de fuera llega. Dentro de la caja, poca: la justa para que lo que se enciende destaque. */
 const luzDeFuera = curva([
   [0.5, 1],
-  [2.4, 0.42],
-  [3.6, 0.16],
-  [5.7, 0.13],
-  [7.6, 0.3],
-  [8.6, 0.24],
-  [10.2, 0.2],
-  [12.5, 0.22],
+  [2.4, 0.5],
+  [3.6, 0.3],
+  [5.7, 0.4],
+  [7.6, 0.42],
+  [8.6, 0.28],
+  [10.2, 0.22],
+  [12.5, 0.24],
   [14, 0.5],
   [18.2, 0.5],
-  [19.6, 0.2],
-  [24, 0.16],
-  [26, 0.18],
+  [19.6, 0.22],
+  [22, 0.24],
+  [24, 0.4],
+  [26, 0.36],
   [28, 1],
 ]);
 
@@ -216,11 +226,11 @@ function montar(t: number, ancho: number): Montaje {
       rendija: (t > 0.02 && t < 1.5) || (t > 27.6 && t < T.sube + 0.1),
       senal: t > T.cable && t < 2.8 ? ((t - T.cable) / (T.dentro - T.cable)) * 1.06 : null,
       tapa: tramo(1, 2.4, t) * (1 - tramo(27, 28, t)),
-      papel: 1 - tramo(0.35, 0.65, t) + tramo(29.15, 29.5, t),
     },
     base,
   );
-  return sala(maquina);
+  // La sala se ve al salir, cuando todavía es un grabado, y al volver, mientras no lo es otra vez.
+  return sala(maquina, t < T.dentro || t > T.sube + 0.2);
 }
 
 /** Las escalas no dependen del instante: solo de lo que mide cada cosa. */
@@ -245,19 +255,45 @@ const EN_LA_MESA = {
 /** La lámina impresa, a lo ancho de las dos páginas: la pantalla y el teclado caen en la derecha. */
 export const LAMINA = {
   nivel: NIVEL.ordenador,
-  mira: [-30, 16, 6],
-  distancia: 138,
+  mira: [-30, 22, 6],
+  distancia: 178,
   grados: -10,
-  altura: 24,
+  altura: 22,
 } as const;
 /** Y en una sola página, más alta que ancha. */
 export const LAMINA_DE_PIE = {
   nivel: NIVEL.ordenador,
-  mira: [2, 17, 6],
-  distancia: 104,
+  mira: [5, 23, 4],
+  distancia: 124,
+  grados: -10,
+  altura: 22,
+} as const;
+/** La esquina de la mesa con la taza y el cuaderno, que acompaña al título cuando va solo en su página. */
+export const LAMINA_DE_LA_TAZA = {
+  nivel: NIVEL.ordenador,
+  mira: [-37.5, 3, 15.5],
+  distancia: 74,
   grados: -10,
   altura: 26,
 } as const;
+/** Hasta dónde llega un grabado antes de desvanecerse, que no tiene marco: una elipse, en partes de la lámina. */
+export interface Vineta {
+  readonly en: readonly [x: number, y: number];
+  readonly radios: readonly [x: number, y: number];
+  /** Hasta qué parte del radio se ve entero. */
+  readonly firme: number;
+}
+export const VINETAS = {
+  ancha: { en: [0.7, 0.5], radios: [0.46, 0.72], firme: 0.62 },
+  'de-pie': { en: [0.5, 0.5], radios: [0.96, 0.72], firme: 0.64 },
+  taza: { en: [0.5, 0.5], radios: [0.72, 0.72], firme: 0.8 },
+} as const satisfies Record<string, Vineta>;
+/**
+ * A doble página, por encima de esta altura el dibujo no llega al texto de entrada; por debajo, sí, porque ahí están la
+ * taza y el cuaderno. Entre una y otra se funde. En partes del alto de la lámina.
+ */
+export const BAJO_EL_TEXTO = [0.53, 0.575] as const;
+
 const enBanco = ESCALERA[NIVEL.banco]?.en ?? [0, 0, 0];
 const enTesela = ESCALERA[NIVEL.tesela]?.en ?? [0, 0, 0];
 
@@ -324,8 +360,11 @@ export function rodar({ lamina, aspecto }: Marco): (t: number) => Cuadro {
       tramo(4.8, 5.7, t) * (1 - tramo(6.6, 7.6, t)) + tramo(23, 24, t) * (1 - tramo(26, 27, t));
     // Al cristal no hay que apartarse: no tiene lados que se puedan cortar.
     const lejos = 1 + (aparta - 1) * tramo(0.2, 1.2, t) * (1 - tramo(29.6, 31.2, t)) * (1 - enElCristal);
+    const [x, y, z] = puesta.mira;
     const mirada = {
       ...puesta,
+      // A lo ancho cabe poco de alto: se baja la vista, que lo que se mueve está debajo del óxido.
+      mira: [x, y - 0.55 * enElCristal * (1 - limitar(PROPORCION - aspecto)), z] as const,
       distancia: puesta.distancia * lejos * (1 - 0.35 * enElCristal * limitar(PROPORCION - aspecto)),
       altura: puesta.altura + empina * (enLasCeldas + 0.6 * deFrente),
     };

@@ -57,6 +57,11 @@ const tallar = (sale: number): readonly Solido[] => [
       };
     }),
   ),
+  // Entre las filas de átomos se vería el plano de corte, que es claro: detrás del cristal hay más cristal, a oscuras.
+  caja('fondo-del-cristal', [-0.02, ORIGEN[1], 0], [0.04, CUBOS.y * A, CUBOS.z * A], 'silicio', {
+    pieza: 'cristal',
+    tono: -0.95 * sale,
+  }),
   caja('oxido-de-la-puerta', [-1.4 * sale, -OXIDO, 0], [2.8 * sale, OXIDO, 19], 'oxido', { pieza: 'oxido' }),
 ];
 

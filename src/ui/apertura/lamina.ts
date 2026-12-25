@@ -4,66 +4,87 @@
  * Se usa al construir la página. El grabado va en un archivo aparte y hace de máscara: la página lo tiñe con su propia
  * tinta, y así el mismo dibujo vale para las dos páginas del pliego.
  */
-import { camaraDeEstampa, proyectar } from '#dominio/grabado/geometria.ts';
+import { camaraDeEstampa, girar, mas, proyectar } from '#dominio/grabado/geometria.ts';
 import type { Punto } from '#dominio/grabado/geometria.ts';
 import { grabar } from '#dominio/grabado/grabar.ts';
 import type { Mirada } from '#dominio/montaje/camara.ts';
 import type { Montaje, Solido, V3 } from '#dominio/montaje/montaje.ts';
 import { aplanar } from './aplanar.ts';
 import { desdeNivel } from './descenso.ts';
-import { enLaPantalla, ESQUINAS_DE_INTRO, LETRA } from './montajes/ordenador.ts';
+import { enLaPantalla, ESQUINAS_DE_INTRO, ESQUINAS_DE_LA_PANTALLA, LETRA } from './montajes/ordenador.ts';
 import type { Linea } from './montajes/ordenador.ts';
-import { cuadro, ESCALERA, LAMINA, LAMINA_DE_PIE, pantalla, T, TECLEO } from './pelicula.ts';
+import {
+  cuadro,
+  ESCALERA,
+  LAMINA,
+  LAMINA_DE_LA_TAZA,
+  LAMINA_DE_PIE,
+  pantalla,
+  SIN_RESPUESTA,
+  T,
+  TECLEO,
+  VINETAS,
+} from './pelicula.ts';
+import type { Vineta } from './pelicula.ts';
 
 export interface Lamina {
   readonly mirada: Mirada;
   readonly ancho: number;
   readonly alto: number;
-  /** Fuera de esta elipse el dibujo se ha desvanecido: centro y radios, en partes del ancho y del alto. */
-  readonly vineta: { readonly en: Punto; readonly radios: Punto };
+  /** Fuera de ella el dibujo se ha desvanecido. */
+  readonly vineta: Vineta;
+  /** Lo único que se graba, si no es la mesa entera con la sala detrás. */
+  readonly solo?: readonly string[];
 }
 
-/** Los mismos números están en `apertura.css`, que es quien desvanece el dibujo. */
 export const LAMINAS = {
-  ancha: { mirada: LAMINA, ancho: 1720, alto: 800, vineta: { en: [0.72, 0.52], radios: [0.42, 0.6] } },
-  'de-pie': {
-    mirada: LAMINA_DE_PIE,
-    ancho: 500,
-    alto: 800,
-    vineta: { en: [0.5, 0.52], radios: [0.96, 0.56] },
+  ancha: { mirada: LAMINA, ancho: 1720, alto: 800, vineta: VINETAS.ancha },
+  'de-pie': { mirada: LAMINA_DE_PIE, ancho: 500, alto: 800, vineta: VINETAS['de-pie'] },
+  taza: {
+    mirada: LAMINA_DE_LA_TAZA,
+    ancho: 460,
+    alto: 380,
+    vineta: VINETAS.taza,
+    solo: ['taza', 'cuaderno', 'lapiz'],
   },
 } as const satisfies Record<string, Lamina>;
 export type CualLamina = keyof typeof LAMINAS;
 
 const enLaSala = (lamina: Lamina): Mirada => desdeNivel(ESCALERA, lamina.mirada, 0);
 
-/** Las esquinas de lo que ocupa un sólido con todas sus copias. No hace falta que sea exacto. */
+/** Las esquinas de lo que ocupa un sólido con todas sus copias. */
 function esquinas(solido: Solido): readonly V3[] {
-  const [x, y, z] = solido.en;
   if (solido.forma === 'hilo') return [solido.en, solido.hasta];
   if (solido.forma === 'nube' || solido.forma === 'hoja') return [solido.en];
-  const { mide, copias } = solido;
-  // Girado puede ocupar en cualquier dirección lo que mide su diagonal.
-  const girado = solido.giro?.some((grados) => grados !== 0) === true;
-  const radio = Math.hypot(...mide);
-  const [mx, my, mz] = girado ? [radio, radio, radio] : mide;
-  const lejos = (i: 0 | 1 | 2): number => ((copias?.cuantas[i] ?? 1) - 1) * (copias?.paso[i] ?? 0);
-  return [x - mx / 2, x + mx / 2 + lejos(0)].flatMap((ex) =>
-    [y - (girado ? my : 0), y + my + lejos(1)].flatMap((ey) =>
-      [z - mz / 2, z + mz / 2 + lejos(2)].map((ez): V3 => [ex, ey, ez]),
-    ),
+  const { en, mide, giro, copias } = solido;
+  const cadaEsquina = (de: (x: 0 | 1, y: 0 | 1, z: 0 | 1) => V3): readonly V3[] =>
+    ([0, 1] as const).flatMap((x) =>
+      ([0, 1] as const).flatMap((y) => ([0, 1] as const).map((z) => de(x, y, z))),
+    );
+  const suyas = cadaEsquina((x, y, z) =>
+    mas(en, girar([(x - 0.5) * mide[0], y * mide[1], (z - 0.5) * mide[2]], giro)),
   );
+  if (copias === undefined) return suyas;
+  const { cuantas, paso } = copias;
+  const ultimas = cadaEsquina((x, y, z) => [
+    x * (cuantas[0] - 1) * paso[0],
+    y * (cuantas[1] - 1) * paso[1],
+    z * (cuantas[2] - 1) * paso[2],
+  ]);
+  return ultimas.flatMap((lejos) => suyas.map((suya) => mas(suya, lejos)));
 }
 
-/** Lo que cuesta miles de trazos y en el papel no se distingue: los agujeros del suelo y lo que tapan los aparatos. */
-const SOBRA = /^perforadas|^armario-\d+-puerta$/u;
+/** Lo que cuesta miles de trazos y no se ve, porque lo tapan los aparatos. */
+const SOBRA = /^armario-\d+-puerta$/u;
 
 /** Quita lo que no llega a verse: lo que cae fuera del marco o donde el dibujo ya se ha desvanecido. */
 function soloLoQueSeVe(montaje: Montaje, lamina: Lamina): readonly Solido[] {
   const camara = camaraDeEstampa(montaje.pose, lamina.ancho, lamina.alto);
+  const { solo } = lamina;
   const { en, radios } = lamina.vineta;
   return montaje.solidos.filter((solido) => {
     if (SOBRA.test(solido.id)) return false;
+    if (solo !== undefined && !solo.includes(solido.pieza ?? '')) return false;
     const puntos = esquinas(solido).map((p) => proyectar(camara, p));
     const parte = (i: 0 | 1, mide: number): readonly [number, number] => {
       const valores = puntos.map((p) => p[i] / mide);
@@ -91,7 +112,8 @@ export function montajeDeLamina(lamina: Lamina): Montaje {
 }
 
 const TINTA =
-  'path{fill:none;stroke:none}.f{fill:#000}.t,.i{fill:#fff}.c,.a{stroke:#fff;stroke-linejoin:round}' +
+  'path{fill:none;stroke:none}.f{fill:#000}.t,.i{fill:#fff}' +
+  '.c,.a,.f[stroke-width]{stroke:#fff;stroke-linejoin:round}' +
   '.i{font-family:monospace}.i.claro{stroke:#000;stroke-width:420;stroke-linejoin:round;paint-order:stroke}';
 const RAYADO = {
   claro: '.r{stroke:#fff;stroke-width:calc(min(var(--t),.62)*var(--s)*10px)}.s{stroke:#fff}',
@@ -122,6 +144,25 @@ const enElPapel = (lamina: Lamina): ((p: V3) => Punto) => {
   return (p) => proyectar(camara, p);
 };
 const cifra = (n: number): number => Math.round(n * 1000) / 1000;
+
+/** El contorno del cristal de la pantalla en la lámina. */
+export function cristal(lamina: Lamina): readonly Punto[] {
+  const papel = enElPapel(lamina);
+  return ESQUINAS_DE_LA_PANTALLA.map((p) => papel(p));
+}
+
+/** Por dónde empieza una pieza en la lámina, por la izquierda y por arriba, en partes de ella. */
+export function empieza(lamina: Lamina, pieza: string): Punto {
+  const { pose, solidos } = montajeDeLamina(lamina);
+  const camara = camaraDeEstampa(pose, lamina.ancho, lamina.alto);
+  const puntos = solidos
+    .filter((solido) => solido.pieza === pieza)
+    .flatMap((solido) => esquinas(solido).map((p) => proyectar(camara, p)));
+  return [
+    Math.min(...puntos.map(([x]) => x)) / lamina.ancho,
+    Math.min(...puntos.map(([, y]) => y)) / lamina.alto,
+  ];
+}
 
 /** El contorno de la tecla Intro en la lámina. */
 export function teclaIntro(lamina: Lamina): readonly Punto[] {
@@ -175,11 +216,10 @@ function matrizEn(papel: (p: V3) => Punto, renglon: number, columna: number, baj
 
 /** Todas las letras de la pantalla, cada una con la perspectiva que le toca. */
 export function letrasDeLaPantalla(lamina: Lamina): readonly Letra[] {
-  const antes = pantalla(-0.01);
-  const despues = pantalla(T.sube + 1.7).slice(antes.length);
+  const respuesta = pantalla(T.sube + 1.7).slice(SIN_RESPUESTA);
   return [
-    ...antes.flatMap((linea) => sueltas(lamina, linea, false)),
-    ...despues.flatMap((linea) => sueltas(lamina, linea, true)),
+    ...pantalla(-0.01).flatMap((linea) => sueltas(lamina, linea, false)),
+    ...respuesta.flatMap((linea) => sueltas(lamina, linea, true)),
   ];
 }
 

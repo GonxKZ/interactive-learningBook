@@ -1,4 +1,8 @@
-/** Lo que no hace falta grabar: lo que está encerrado en otra cosa y las copias tan pequeñas que serían una mancha. */
+/**
+ * Lo que no hace falta grabar: lo que está encerrado en otra cosa, las copias tan pequeñas que serían una mancha y lo que
+ * dejaría una mota de tinta.
+ */
+import { largo, resta } from '../montaje/algebra.ts';
 import type { Solido, V3 } from '../montaje/montaje.ts';
 
 interface Caja {
@@ -79,3 +83,21 @@ export function sinLoTapado(
     return tapado ? [] : [juntar(solido, puntosPorUnidad)];
   });
 }
+
+/** En puntos. Una flecha recogida mide la décima parte. */
+const DEJA_UNA_MOTA = 0.5;
+
+/** Lo que ocupa hacia donde más ocupa. Lo que está hecho de muchas cosas pequeñas se ve aunque cada una no se vea. */
+function loQueMide(solido: Solido): number {
+  if (solido.copias !== undefined || solido.forma === 'nube' || solido.forma === 'hoja') return Infinity;
+  if (solido.forma !== 'hilo') return Math.max(...solido.mide);
+  const { en, hasta, radio, arco = 0 } = solido;
+  return Math.max(largo(resta(hasta, en)), Math.abs(arco), 2 * radio);
+}
+
+/** Sin lo que no llega a medio punto. Lo que un dibujo recoge o guarda lo encoge casi del todo, pero sigue estando. */
+export const sinMotas = (
+  solidos: readonly Solido[],
+  puntosPorUnidad: (en: V3) => number,
+): readonly Solido[] =>
+  solidos.filter((solido) => loQueMide(solido) * puntosPorUnidad(solido.en) >= DEJA_UNA_MOTA);

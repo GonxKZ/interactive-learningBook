@@ -396,6 +396,25 @@ for (const [que, estropear] of Object.entries({
     await expect(ayuda(page)).toContainText('Lo que escribas se queda en este navegador');
   });
 
+test('en un ordenador ocupado se espera al almacén, y lo de otros días aparece', async ({ page }) => {
+  await abrir(page);
+  await caja(page).fill('Lo de ayer');
+  await expect.poll(() => page.evaluate(() => Object.keys(localStorage))).toEqual([]);
+
+  // El almacén llega enseguida, y la página tarda más de lo que se le espera en poder atenderlo.
+  const almacen = `**/_astro/${await archivoDelAlmacen()}`;
+  await page.route(almacen, async (peticion) => {
+    void page.evaluate(() => {
+      const hasta = performance.now() + 7000;
+      while (performance.now() < hasta);
+    });
+    await peticion.continue();
+  });
+  await page.reload();
+  await expect(caja(page)).toHaveValue('Lo de ayer', { timeout: 20_000 });
+  await expect(ayuda(page)).toContainText('Lo que escribas se queda en este navegador');
+});
+
 const avisoDePerdida = (page: Page) => page.locator('.no-se-guarda');
 
 test('si no queda sitio en el disco, el libro sigue y lo dice una sola vez', async ({ page }) => {

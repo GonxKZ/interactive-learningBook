@@ -42,12 +42,14 @@ export const estadoDelPaso = ((nombre, paso) => {
 
 /* ---- La mesa ---- */
 
-const NOMBRES: Readonly<Record<Lenguaje, { readonly nombre: string; readonly ancho: number }>> = {
+const NOMBRES: Readonly<
+  Record<Lenguaje, { readonly nombre: string; readonly ancho: number; readonly cuerpo?: number }>
+> = {
   'en-c': { nombre: 'C', ancho: 10.2 },
   'en-java': { nombre: 'Java', ancho: 6.6 },
   'en-cpython': { nombre: 'CPython', ancho: 9.6 },
   'en-rust': { nombre: 'Rust', ancho: 9.6 },
-  'en-lua': { nombre: 'Lua, clox y L', ancho: 10.8 },
+  'en-lua': { nombre: 'Lua, clox y L', ancho: 10.8, cuerpo: 1.12 },
 };
 const HUECO = 1.3;
 const ANCHO = LENGUAJES.reduce((van, cual) => van + NOMBRES[cual].ancho, (LENGUAJES.length - 1) * HUECO);
@@ -108,13 +110,13 @@ const mesa: readonly Solido[] = [
   }),
   // Los nombres van al pie del código, encima de donde llegan los hilos: así se leen también de cerca.
   ...LENGUAJES.map((cual) => {
-    const { nombre, ancho } = NOMBRES[cual];
+    const { nombre, ancho, cuerpo = 1.4 } = NOMBRES[cual];
     const [x, y, z] = enElCodigo(CENTRO[cual], 0.75, 0.4);
     return tarjeta(
       `${cual}/nombre`,
       cual,
       [x, y, z],
-      { renglones: [nombre], cuerpo: 1.4, ancho: ancho - 0.4, letra: 'interfaz', grosor: 0.15 },
+      { renglones: [nombre], cuerpo, ancho: ancho - 0.4, fondo: 2.6, letra: 'interfaz', grosor: 0.15 },
       { giro: [INCLINADA, 0, 0] },
     );
   }),
@@ -235,14 +237,14 @@ function enJava({ x, listo, luz }: DeUno): readonly Solido[] {
     ...bandejaDe('en-java/funcion', 'en-java', [x, SUELO, FILA.dentro], [4, 3.2]),
     hueco('en-java/marco', 'en-java', [x, SUELO, FILA.fuera]),
     variable('en-java/original', 'en-java', original, { luz: viva * 0.35 }),
-    // La copia sale del original, y a partir de ahí hay dos.
+    // La copia sale del original, y a partir de ahí hay dos. El hilo solo está mientras se copia: después no las une nada.
     variable('en-java/copia', 'en-java/copia', listo ? dentro : original, { luz: viva }),
     ...flecha(
       'en-java/de-una-a-otra',
       'en-java/copia',
       [x + 0.6, SUELO + 1.2, FILA.fuera - 0.95],
       [x + 0.6, SUELO + 1.15, FILA.dentro + 0.95],
-      { arco: 1.3, ...FINO, tendida: listo },
+      { arco: 1.3, ...FINO, tendida: viva > 0 },
       { luz: viva },
     ),
     ...flecha(
@@ -380,8 +382,9 @@ function enLua({ x, listo, luz }: DeUno): readonly Solido[] {
     luz: encendida,
   });
   return [
-    ...bandejaDe('en-lua/funcion', 'en-lua', [x, SUELO, FILA.dentro - 1], [9.2, 2.4]),
+    // La misma función, con la variable todavía en la pila y cuando ya se ha mudado a su objeto.
     ...[abierto, cerrado].flatMap((cx, i) => [
+      ...bandejaDe(`en-lua/funcion-${String(i)}`, 'en-lua', [cx, SUELO, FILA.dentro - 1], [3.9, 2.4]),
       direccion(`en-lua/lleva-${String(i)}`, 'en-lua', [cx, SUELO + 0.25, FILA.dentro - 1], 2.6, ''),
       ...flecha(
         `en-lua/al-upvalue-${String(i)}`,
@@ -446,11 +449,11 @@ const DIBUJO: Readonly<Record<Lenguaje, (uno: DeUno) => readonly Solido[]>> = {
 };
 
 /**
- * Al despiezarla, lo de fuera se aparta hacia quien lee y la función se levanta. Los hilos que llegan al código se quedan
- * con él: si subieran, su punta taparía los nombres.
+ * Al despiezarla, lo que lleva cada función se levanta entero, y así los hilos siguen llegando a donde llegaban. Los que
+ * van al código se quedan con él: si subieran, su punta taparía los nombres.
  */
-const seAparta = ({ id, pieza, en }: Solido): V3 =>
-  pieza?.includes('/') === true && !id.includes('al-codigo') ? [0, 1.6, en[2] > 0 ? 1.6 : 0] : [0, 0.4, 0];
+const seAparta = ({ id, pieza }: Solido): V3 =>
+  pieza?.includes('/') === true && !id.includes('al-codigo') ? [0, 1.6, 0] : [0, 0.4, 0];
 
 const solidosDe = ({ listos, toca }: Estado): readonly Solido[] => [
   ...mesa,

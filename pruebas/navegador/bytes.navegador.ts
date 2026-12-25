@@ -94,7 +94,15 @@ test.describe('con el dedo', () => {
     await expect.poll(() => bits(tira)).toBe('00011110');
     await chrome.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
 
-    await tira.locator('[data-bit="0"]').tap();
+    // Con la máquina ahogada, Chrome pierde algún toque: dice que el dedo baja y sube, y no manda el `click`. Se toca
+    // hasta que llega uno, y ese tiene que valer.
+    await tira.evaluate((una) => {
+      una.addEventListener('click', () => una.toggleAttribute('data-tocada', true), { once: true });
+    });
+    await expect(async () => {
+      await tira.locator('[data-bit="0"]').tap();
+      await expect(tira).toHaveAttribute('data-tocada', '', { timeout: 2000 });
+    }).toPass();
     await expect.poll(() => bits(tira)).toBe('00011111');
   });
 });

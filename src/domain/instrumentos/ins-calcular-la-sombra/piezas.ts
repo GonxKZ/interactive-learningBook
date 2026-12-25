@@ -220,7 +220,7 @@ function piezaDelAcceso(montaje: Montaje, { desde, tamano }: Acceso): PiezaViva 
     id: 'acceso',
     padre: null,
     nombre: 'El acceso',
-    valor: `${cuantos(tamano)} desde \`a + ${String(desde)}\``,
+    valor: `${cuantos(tamano)} desde \`a ${desde < 0 ? '-' : '+'} ${String(Math.abs(desde))}\``,
     explicacion: 'Lo que el programa está a punto de leer o escribir. La comprobación va justo delante.',
     relaciones: [
       {

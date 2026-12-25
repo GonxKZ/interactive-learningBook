@@ -1,0 +1,295 @@
+/* Los bloques encima de la tabla, y debajo la cuenta de una casilla y su sitio en la memoria. */
+@import '../formas/formas.css';
+
+@layer componentes {
+  /* — La tabla ————————————————————————————————————————————————————————————————— */
+
+  .indices-tabla {
+    /* Lo que ocupa todo lo demás, para que en una página baja la tabla se quede con lo que sobre. */
+    --resto: 13.5rem;
+    /* Encima y a la izquierda van la columna y la fila de la casilla que se sigue. */
+    --borde: 1.5rem;
+    --hueco: max(7rem, var(--alto-de-dibujo, 34rem) - var(--resto));
+
+    position: relative;
+    aspect-ratio: var(--columnas) / var(--filas);
+    inline-size: min(
+      100cqi - 2 * var(--borde),
+      2.25rem * var(--columnas),
+      var(--hueco) * var(--columnas) / var(--filas)
+    );
+    margin-block-start: 1.125rem;
+    margin-inline: var(--borde) auto;
+  }
+
+  /* Una lista es una tira. */
+  .indices-tabla[data-lista] {
+    aspect-ratio: auto;
+    inline-size: auto;
+    block-size: 3rem;
+    margin: 0;
+  }
+
+  .indices-hoja {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    box-sizing: border-box;
+    inline-size: calc(var(--de-ancho) / var(--columnas) * 100%);
+    block-size: calc(var(--de-alto) / var(--filas) * 100%);
+    border: var(--trazo-firme) solid var(--linea-firme);
+    background: var(--papel-elevado);
+  }
+
+  .indices-hoja[data-cuadricula] {
+    background:
+      linear-gradient(to right, var(--linea) 1px, transparent 0) 0 0 / calc(100% / var(--de-ancho)) 100%,
+      linear-gradient(to bottom, var(--linea) 1px, transparent 0) 0 0 / 100% calc(100% / var(--de-alto)),
+      var(--papel-elevado);
+  }
+
+  /* — Los bloques —————————————————————————————————————————————————————————————— */
+
+  .indices-bloque {
+    position: absolute;
+    inset-block-start: calc(var(--y) * 100%);
+    inset-inline-start: calc(var(--x) * 100%);
+    box-sizing: border-box;
+    inline-size: calc(var(--ancho) * 100%);
+    block-size: calc(var(--alto) * 100%);
+    border: var(--trazo) dashed var(--linea-firme);
+  }
+
+  /* Los hilos que caen fuera de la tabla. */
+  .indices-bloque:not([data-marca='vacia']) {
+    border-style: solid;
+    background: repeating-linear-gradient(-45deg, var(--linea-firme) 0 1px, transparent 1px 5px);
+  }
+
+  .indices-bloque > .formas-caja {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    display: grid;
+    place-items: center;
+    inline-size: calc(var(--dentro-x) * 100%);
+    block-size: calc(var(--dentro-y) * 100%);
+    border-radius: 0;
+    white-space: nowrap;
+  }
+
+  .indices-bloque > [data-marca='vacia'] {
+    border-color: transparent;
+  }
+
+  .indices-bloque > [data-marca='usada'] {
+    background: color-mix(in oklab, var(--acento-suave) 80%, transparent);
+  }
+
+  .indices-bloque b {
+    font-family: var(--letra-codigo);
+    font-size: 0.875rem;
+    font-weight: var(--peso-fuerte);
+    line-height: 1;
+  }
+
+  /* En la imagen lo que se ve es lo que ha pintado cada bloque. */
+  .indices-tabla:has(.indices-imagen) .indices-bloque > .formas-caja {
+    border: 0;
+    background: var(--papel-elevado);
+    box-shadow: none;
+  }
+
+  .indices-tabla:has(.indices-imagen) .indices-bloque > [data-marca='vacia'] {
+    background: none;
+  }
+
+  .indices-tabla:has(.indices-imagen) .indices-bloque[data-marca='activa'] {
+    outline: 2px solid var(--acento);
+    z-index: 1;
+  }
+
+  .indices-imagen {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    fill: none;
+    stroke: color-mix(in oklab, var(--acento) 22%, var(--papel-elevado));
+    stroke-width: 1.04;
+    pointer-events: none;
+    shape-rendering: crispedges;
+  }
+
+  .indices-imagen [data-tono='1'] {
+    stroke: color-mix(in oklab, var(--acento) 55%, var(--papel-elevado));
+  }
+
+  .indices-imagen [data-tono='2'] {
+    stroke: var(--acento);
+  }
+
+  /* — La casilla que se sigue —————————————————————————————————————————————————— */
+
+  .indices-cruz {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    z-index: 2;
+    box-sizing: border-box;
+    inline-size: calc(var(--x) * 100%);
+    block-size: calc(var(--y) * 100%);
+    border: 0 dashed var(--tinta);
+    border-inline-end-width: 1px;
+    border-block-end-width: 1px;
+    pointer-events: none;
+  }
+
+  .indices-cruz > b {
+    position: absolute;
+    inset-block-end: calc(100% + 1px);
+    inset-inline-end: 0;
+    font-family: var(--letra-codigo);
+    font-size: 0.75rem;
+    font-weight: var(--peso-fuerte);
+    line-height: 1.2;
+    translate: 50%;
+  }
+
+  .indices-cruz > b + b {
+    inset-block: auto 0;
+    inset-inline: auto calc(100% + 0.25rem);
+    translate: 0 50%;
+  }
+
+  .indices-cruz > i {
+    position: absolute;
+    inset-block-end: 0;
+    inset-inline-end: 0;
+    box-sizing: border-box;
+    inline-size: 11px;
+    block-size: 11px;
+    border: 2px solid var(--tinta);
+    border-radius: 50%;
+    background: var(--papel-elevado);
+    translate: 50% 50%;
+  }
+
+  /* — La cuenta ————————————————————————————————————————————————————————————————— */
+
+  .indices-cuenta {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: var(--e4);
+    align-items: center;
+    font-family: var(--letra-codigo);
+    font-size: var(--letra-de-dato);
+  }
+
+  .indices-cuenta > p {
+    grid-column: 1;
+    white-space: nowrap;
+  }
+
+  .indices-cuenta > [data-valor] {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    font-family: var(--letra-interfaz);
+    white-space: normal;
+  }
+
+  .indices-cuenta > p > span {
+    display: inline-block;
+    min-inline-size: 4.25rem;
+    color: var(--tinta-secundaria);
+    font-family: var(--letra-interfaz);
+  }
+
+  /* En negrita, el bloque, y subrayado, el hilo: lo mismo en las cuentas que en el resultado. */
+  .indices-cuenta b {
+    font-weight: var(--peso-fuerte);
+  }
+
+  .indices-cuenta u {
+    text-decoration-thickness: 2px;
+    text-underline-offset: 3px;
+  }
+
+  .indices-formula {
+    font-family: var(--letra-codigo);
+    font-size: var(--letra-de-dato);
+  }
+
+  .indices-formula > span {
+    color: var(--tinta-secundaria);
+    font-family: var(--letra-interfaz);
+  }
+
+  .indices-cortes {
+    position: relative;
+    block-size: 1.25rem;
+    font-size: var(--letra-chica);
+  }
+
+  .indices-cortes > span {
+    position: absolute;
+    inset-block-start: 2px;
+    inset-inline-start: calc(var(--x) * 100%);
+    translate: -50%;
+  }
+
+  .indices-cortes > :first-child {
+    translate: 0;
+  }
+
+  .indices-cortes > :last-child {
+    inset-inline: auto 0;
+    translate: 0;
+  }
+
+  /* — La memoria ————————————————————————————————————————————————————————————————— */
+
+  .indices-memoria > p {
+    color: var(--tinta-secundaria);
+    font-size: 0.75rem;
+  }
+
+  .indices-tira {
+    position: relative;
+    display: block;
+    box-sizing: border-box;
+    block-size: 1rem;
+    margin-block-end: 0.375rem;
+    border: var(--trazo) solid var(--linea-firme);
+    background: var(--papel-elevado);
+  }
+
+  .indices-tira svg {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    fill: none;
+    stroke: var(--linea);
+    stroke-width: 1px;
+  }
+
+  .indices-tira path {
+    vector-effect: non-scaling-stroke;
+  }
+
+  .indices-tira [data-escrito] {
+    fill: var(--acento);
+    stroke: var(--acento);
+  }
+
+  /* Una punta desde abajo, en el sitio de la casilla. */
+  .indices-tira > i {
+    position: absolute;
+    inset-block-start: calc(100% - 2px);
+    inset-inline-start: calc(var(--x) * 100%);
+    border: 5px solid transparent;
+    border-block: 0 7px solid var(--tinta);
+    translate: -50%;
+  }
+}

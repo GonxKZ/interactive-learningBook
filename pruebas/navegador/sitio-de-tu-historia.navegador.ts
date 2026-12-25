@@ -22,6 +22,7 @@ test.afterAll(async () => {
 });
 
 interface Medida {
+  readonly encogidas: readonly string[];
   /** Lo que ha hecho el lector y ha cambiado la historia. */
   readonly cambios: number;
   /** Lo que ha cambiado de alto, y lo que no se puede leer entero. */
@@ -86,7 +87,15 @@ async function tocarla(figura: Element): Promise<Medida> {
   };
   /** De cada cosa que se hace, solo el primero: con él basta para encontrarlo. */
   const saltos = new Map<string, string>();
+  const encogidas: string[] = [];
   const medir = (cuando: string): void => {
+    for (const caras of visibles('.hueco__caras[data-encoge]', HTMLElement)) {
+      const [una] = [...caras.querySelectorAll('button')].toSorted((a, b) => b.offsetHeight - a.offsetHeight);
+      if (una !== undefined)
+        encogidas.push(
+          `${caras.style.getPropertyValue('--encoge')} ${getComputedStyle(una).fontSize} ${caras.scrollHeight > caras.clientHeight + 1 ? 'NO CABE' : 'cabe'} ${cuando} | ${una.textContent}`,
+        );
+    }
     // Lo que no cabe en su hueco tiene que poder leerse dándole la vuelta, y ninguna cara puede cortar un renglón.
     for (const caras of visibles('.hueco__caras', HTMLElement)) {
       const sigue = caras.scrollWidth > caras.clientWidth + 1;
@@ -212,7 +221,7 @@ async function tocarla(figura: Element): Promise<Medida> {
       await situarse();
     }
   }
-  return { cambios, saltos: [...saltos.values()] };
+  return { cambios, saltos: [...saltos.values()], encogidas };
 }
 
 /** Un teléfono, una página en la que todo va uno debajo de otro y otra en la que lo que se lee va al margen. */
@@ -261,6 +270,7 @@ for (const mesa of mirados) {
         }
         const medida = await figura.evaluate(tocarla);
         cambios += medida.cambios;
+        for (const una of new Set(medida.encogidas)) console.log(`ENCOGE ${mesa} ${escena} ${una}`);
         saltos.push(...medida.saltos.map((salto) => `${escena}: ${salto}`));
       }
       expect(saltos).toEqual([]);

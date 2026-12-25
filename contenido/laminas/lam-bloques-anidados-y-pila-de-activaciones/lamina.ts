@@ -13,6 +13,7 @@ const lamina: Lamina = {
   omite: [
     'El informe no habla de ninguna pila. Dice qué variable es cada nombre, y la pila es una manera de conseguirlo.',
     'Un marco de verdad guarda además la dirección de vuelta, los registros y las cuentas a medias.',
+    'Los otros marcos también tienen sus dos enlaces. Están dibujados los de `escribe`.',
     'Algunos compiladores no siguen los enlaces uno a uno. Tienen una tabla con la dirección del marco de cada nivel.',
   ],
   fuentes: [informe('§4.1.3, p. 306'), wirth('§5.3, pp. 21 y 22')],

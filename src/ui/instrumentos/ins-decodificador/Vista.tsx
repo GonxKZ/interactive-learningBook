@@ -34,7 +34,7 @@ const columnasDe = (celdas: readonly Celda[]): CSSProperties & Readonly<Record<'
 
 function Vista({ estado, pieza }: Props) {
   return (
-    <div className="deco" style={sitioPara(estado)}>
+    <div className="deco banco__desliza" style={sitioPara(estado)}>
       <p className="deco-reglamento" {...pieza('reglamento')}>
         {ISAS.find(({ valor }) => valor === estado.isa)?.rotulo}
       </p>

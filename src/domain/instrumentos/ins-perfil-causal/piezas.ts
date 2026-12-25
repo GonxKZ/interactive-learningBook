@@ -1,6 +1,6 @@
 import type { IdPieza } from '#dominio/compartido/identificadores.ts';
 import type { PiezaViva } from '#dominio/laboratorios/nucleo/motor.ts';
-import { acabada, libreEn, momento, parado, pausas, sinPausas, trabajado } from './estado.ts';
+import { acabada, libreEn, momento, parado, pausas, sinPausas, trabajado, tramosDe } from './estado.ts';
 import type { Estado, Hilo, Nombre } from './estado.ts';
 
 const ID = { A: 'hilo-a', B: 'hilo-b', C: 'hilo-c' } as const satisfies Record<Nombre, IdPieza>;
@@ -12,6 +12,14 @@ export const piezas = ({ hilos }: Estado): readonly IdPieza[] => [
   'perfil',
 ];
 
+/** Los trozos que aún no ha empezado, y lo que tardará cada uno. */
+function loQueLeQueda(hilo: Hilo): string {
+  const { trozos, dura } = hilo;
+  const quedan = trozos - tramosDe(hilo, 'trabaja').length;
+  if (quedan === 0) return '';
+  return quedan === 1 ? `; le queda 1 trozo de ${dura} ms` : `; le quedan ${quedan} trozos de ${dura} ms`;
+}
+
 function elHilo(estado: Estado, hilo: Hilo): PiezaViva {
   const { acabado, dura, nombre, trozos } = hilo;
   const quieto = parado(hilo);
@@ -21,7 +29,7 @@ function elHilo(estado: Estado, hilo: Hilo): PiezaViva {
     id: ID[nombre],
     padre: null,
     nombre: `El hilo ${nombre}`,
-    valor: acabado ? `${llevado}; ha acabado en el ms ${libreEn(hilo)}` : llevado,
+    valor: acabado ? `${llevado}; ha acabado en el ms ${libreEn(hilo)}` : `${llevado}${loQueLeQueda(hilo)}`,
     explicacion: `En cada ronda ejecuta ${trozos} ${trozos === 1 ? 'trozo' : 'trozos'} de ${dura} ms.${perdona}`,
     partes: [],
     relaciones: [

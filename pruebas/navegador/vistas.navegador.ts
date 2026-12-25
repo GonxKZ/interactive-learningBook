@@ -308,6 +308,22 @@ for (const [que, alto, estilo, dice] of [
   });
 }
 
+for (const [que, dentro, dice] of [
+  ['en otra cara de un hueco no se sale', '<p>uno</p><p style="break-before: column"><svg></svg></p>', []],
+  [
+    'en la cara que se ve, sí',
+    '<svg style="inline-size: 330px"></svg>',
+    ['escena «una»: algo se sale 30 px por la derecha'],
+  ],
+] as const) {
+  test(`en el libro, lo que está ${que}`, async ({ page }) => {
+    const caras = `<style>.hueco__caras { overflow: hidden; block-size: 20px; columns: 1; column-gap: 16px }
+      .hueco__caras svg { inline-size: 20px; block-size: 15px }</style><div class="hueco__caras">${dentro}</div>`;
+    await page.setContent(enUnLibro(20).replace('<p>Pie</p>', caras));
+    expect(await page.evaluate(laminasQueNoCaben)).toEqual(dice);
+  });
+}
+
 test('en el libro, dos renglones de código seguidos de un dibujo no se pisan', async ({ page }) => {
   const { origen, pagina } = await abiertas().ponerEnElLibro('ins-muestra');
   await abrirElLibro(page, `${origen}${pagina}`, { ancho: 320, alto: 568, letra: 100 });

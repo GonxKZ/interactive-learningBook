@@ -154,7 +154,7 @@ function Vista({ estado, anterior, sucesos, paso, medio, pieza, relacion, actuar
     else levantar(ruta);
   };
   const bajar = (): void => {
-    const padre = abierta === null || !abierta.ruta.startsWith('alu/') ? null : padreDe(abierta.ruta);
+    const padre = abierta?.ruta.startsWith('alu/') === true ? padreDe(abierta.ruta) : null;
     if (padre === null) cerrar();
     else levantar(padre);
   };

@@ -348,8 +348,14 @@
     font: var(--letra-chica) / 1.2 var(--letra-interfaz);
   }
 
+  /* Un taco, como el argumento que le toca. */
   .pornombre__via[data-modo='nombre'] {
     background: var(--de-fuera);
+    box-shadow:
+      2px 2px 0 -1px var(--de-fuera),
+      2px 2px 0 0 var(--linea-firme),
+      4px 4px 0 -1px var(--de-fuera),
+      4px 4px 0 0 var(--linea-firme);
   }
 
   button.pornombre__modo > .pornombre__via {

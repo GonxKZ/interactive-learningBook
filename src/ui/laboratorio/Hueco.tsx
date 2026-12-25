@@ -19,8 +19,17 @@ function salto(caras: HTMLElement): number {
   );
 }
 
-/** Hasta dónde encoge la letra de un botón, en tanto por uno de la suya. */
-const LETRA_MINIMA = 0.5;
+/** Lo que mide la letra de una página si el lector no la ha cambiado. */
+const DE_FABRICA = 16;
+
+/**
+ * Hasta dónde encoge la letra de un botón, en tanto por uno de la suya. Quien la ha subido la necesita: para él no baja
+ * de la que tendría sin subirla.
+ */
+function letraMinima(): number {
+  const suya = Number.parseFloat(getComputedStyle(document.documentElement).fontSize);
+  return suya > DE_FABRICA ? DE_FABRICA / suya : 0.75;
+}
 
 /**
  * Un botón no se parte, y uno más alto que la cara se cortaría. Los moldes son de las opciones que se saben de antemano:
@@ -28,10 +37,12 @@ const LETRA_MINIMA = 0.5;
  */
 function encogerLosBotones(caras: HTMLElement): void {
   caras.removeAttribute('data-encoge');
-  for (let letra = 0.9; letra >= LETRA_MINIMA; letra -= 0.1) {
-    if (caras.scrollHeight <= caras.clientHeight + 1) return;
+  const minima = letraMinima();
+  let letra = 1;
+  while (letra > minima && caras.scrollHeight > caras.clientHeight + 1) {
+    letra = Math.max(minima, letra - 0.05);
     caras.setAttribute('data-encoge', '');
-    caras.style.setProperty('--encoge', letra.toFixed(1));
+    caras.style.setProperty('--encoge', letra.toFixed(3));
   }
 }
 

@@ -673,31 +673,66 @@ test('sin JavaScript y en papel quedan los fotogramas, y nada que tocar', async 
   await expect(page.locator('.tira').first()).toBeHidden();
 });
 
-test('una opción más larga que todas las que se sabían encoge hasta caber en su cara, y nada se mueve', async ({
-  page,
-}) => {
-  await abrir(page, 390);
-  await page.addStyleTag({ content: 'html { font-size: 200% }' });
-  const uno = banco(page, 0);
-  await boton(uno, 'Prefiero mirar sin apostar').click();
-  const caras = uno.locator('.banco__relatos .hueco__caras').first();
-  const opcion = caras.locator('.banco__acciones button').first();
-  const alto = async () => (await uno.boundingBox())?.height;
-  const antes = await alto();
-  await expect(caras).not.toHaveAttribute('data-encoge');
-  await opcion.locator('span').evaluate((escrito) => {
-    const cara = escrito.closest('.hueco__caras');
-    const casilla = escrito.closest('button');
-    if (cara === null || casilla === null) throw new Error('La opción no está en un hueco');
-    escrito.textContent = 'Mete otra vez la primera orden';
-    while (casilla.offsetHeight < 1.2 * cara.clientHeight) escrito.append(', y otra más');
+test.describe('una opción más larga que todas las que se sabían', () => {
+  /** La primera casilla de la primera lámina, y lo que hace falta para alargarla y volver a medir su hueco. */
+  const prepararla = async (page: Page) => {
+    await abrir(page, 390);
+    const uno = banco(page, 0);
+    await boton(uno, 'Prefiero mirar sin apostar').click();
+    const caras = uno.locator('.banco__relatos .hueco__caras').first();
+    const opcion = caras.locator('.banco__acciones button').first();
+    return {
+      caras,
+      opcion,
+      letra: () => opcion.evaluate((una) => Number.parseFloat(getComputedStyle(una).fontSize)),
+      alto: async () => (await uno.boundingBox())?.height,
+      /** Hasta que mida tantas veces lo que su cara. */
+      alargar: (veces: number) =>
+        opcion.locator('span').evaluate((escrito, cuantas) => {
+          const cara = escrito.closest('.hueco__caras');
+          const casilla = escrito.closest('button');
+          if (cara === null || casilla === null) throw new Error('La opción no está en un hueco');
+          while (casilla.offsetHeight < cuantas * cara.clientHeight) escrito.append(', y otra más');
+        }, veces),
+      /** El hueco se vuelve a medir cuando cambia su ancho. */
+      medirOtraVez: async () => {
+        await page.setViewportSize({ width: 380, height: 900 });
+        await expect(caras).toHaveAttribute('data-encoge', '');
+        await page.setViewportSize({ width: 390, height: 900 });
+      },
+    };
+  };
+
+  test('con la letra al doble encoge hasta caber, sin bajar de la que tenía, y nada se mueve', async ({
+    page,
+  }) => {
+    const { caras, opcion, letra, alto, alargar, medirOtraVez } = await prepararla(page);
+    const sinSubir = await letra();
+    await page.addStyleTag({ content: 'html { font-size: 200% }' });
+    await expect.poll(letra).toBeGreaterThan(1.9 * sinSubir);
+    await expect(caras).not.toHaveAttribute('data-encoge');
+    const antes = await alto();
+
+    await alargar(1.2);
+    await medirOtraVez();
+    await expect.poll(alto).toBe(antes);
+    expect(await caras.evaluate((suyas) => suyas.scrollHeight - suyas.clientHeight)).toBeLessThan(2);
+    expect((await opcion.boundingBox())?.height).toBeGreaterThanOrEqual(44);
+    expect(await letra()).toBeGreaterThan(sinSubir);
+
+    // Por larga que sea. La medida sale también del ancho de la página, y de una a otra cambian unas décimas.
+    await alargar(9);
+    await medirOtraVez();
+    await expect.poll(alto).toBe(antes);
+    expect(Math.abs((await letra()) - sinSubir)).toBeLessThan(0.5);
   });
-  // El hueco se vuelve a medir cuando cambia su ancho.
-  await page.setViewportSize({ width: 380, height: 900 });
-  await expect(caras).toHaveAttribute('data-encoge', '');
-  await page.setViewportSize({ width: 390, height: 900 });
-  await expect.poll(alto).toBe(antes);
-  await expect(caras).toHaveAttribute('data-encoge', '');
-  expect(await caras.evaluate((suyas) => suyas.scrollHeight - suyas.clientHeight)).toBeLessThan(2);
-  expect((await opcion.boundingBox())?.height).toBeGreaterThanOrEqual(44);
+
+  test('con la letra de siempre no baja de los 11 píxeles', async ({ page }) => {
+    const { letra, alargar, medirOtraVez } = await prepararla(page);
+    const suya = await letra();
+    await alargar(9);
+    await medirOtraVez();
+    await expect.poll(letra).toBeLessThan(suya);
+    expect(await letra()).toBeGreaterThanOrEqual(11);
+  });
 });

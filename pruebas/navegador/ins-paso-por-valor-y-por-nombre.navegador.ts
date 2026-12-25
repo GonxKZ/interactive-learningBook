@@ -30,12 +30,15 @@ test('la pestaña cambia cómo pasa un argumento, y con ella el resultado', asyn
 test('se puede escribir otra llamada, y si no se entiende lo dice', async ({ page }) => {
   const banco = await abrirLamina(page, sitio?.url ?? '', 'cambiar-dos-cosas');
   const llamada = banco.getByRole('textbox', { name: 'La llamada' });
+  const empezar = banco.getByRole('button', { name: 'Empezar con esto' });
+  await llamada.fill('cuadrado(');
+  await empezar.click();
+  await expect(banco.getByRole('alert')).toBeVisible();
   await llamada.fill('cuadrado(t + 1)');
+  await empezar.click();
   await expect(pieza(banco, 'argumentos')).toContainText('t + 1');
   await pulsar(banco, 'End');
   await expect(pieza(banco, 'dentro/cuadrado')).toContainText('64');
-  await llamada.fill('cuadrado(');
-  await expect(banco.locator('.banco-ajuste__error')).toBeVisible();
 });
 
 for (const medida of PAGINAS) {

@@ -59,7 +59,7 @@ export const mesaDelPaso: Mesa<Configuracion, Estado, Accion, Suceso> = {
           renombra: true,
         },
       },
-      horizonte: 24,
+      horizonte: 38,
       prediccion: {
         segun: 'las-dos-historias',
         pregunta: '¿Cuánto da cada una?',
@@ -107,7 +107,7 @@ export const mesaDelPaso: Mesa<Configuracion, Estado, Accion, Suceso> = {
         porValor: [],
         renombra: true,
       },
-      horizonte: 6,
+      horizonte: 8,
       prediccion: {
         segun: 'esta-historia',
         pregunta: '¿Cómo queda todo, si al empezar `i` vale 3 y `v[3]` vale 1?',
@@ -130,7 +130,7 @@ export const mesaDelPaso: Mesa<Configuracion, Estado, Accion, Suceso> = {
         porValor: [],
         renombra: true,
       },
-      horizonte: 6,
+      horizonte: 8,
       fotogramas: [0, 3],
     },
   ],

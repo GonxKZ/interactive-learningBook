@@ -1,8 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import { escribir, leer, seLee } from './expresion.ts';
+import { mesaDelPaso } from './instrumento.ts';
 import { AL_EMPEZAR, delArgumento, dondeMira, motor } from './motor.ts';
 import type { Accion, Configuracion, Estado, Suceso } from './motor.ts';
-import { ARGUMENTOS, escribirLlamada, FUERA, leerLlamada, preparar } from './procedimientos.ts';
+import {
+  ARGUMENTOS,
+  escribirLlamada,
+  FUERA,
+  leerLlamada,
+  preparar,
+  PROCEDIMIENTOS,
+} from './procedimientos.ts';
 
 function historia(configuracion: Partial<Configuracion>) {
   const procedimiento = configuracion.procedimiento ?? 'suma';
@@ -332,4 +340,30 @@ describe('lo que se cuenta', () => {
       'Este procedimiento no tiene ningún parámetro `y`.',
     );
   });
+});
+
+describe('las escenas', () => {
+  /** Los pasos que hay hasta que no queda nada por ocurrir. */
+  const hastaElFinal = (desde: Estado): readonly [Estado, number] => {
+    let [estado, pasos] = [desde, 0];
+    for (let accion = motor.siguiente(estado); accion !== null; accion = motor.siguiente(estado)) {
+      estado = motor.reducir(estado, accion).estado;
+      pasos += 1;
+    }
+    return [estado, pasos];
+  };
+
+  it.each(mesaDelPaso.escenarios)(
+    'en «$id», tocar una pestaña al acabar da para llegar otra vez al final',
+    ({ configuracion, comparar, horizonte }) => {
+      const tocadas = [configuracion, comparar?.configuracion ?? configuracion].flatMap((una) => {
+        const [acabada, pasos] = hastaElFinal(motor.iniciar(una));
+        return PROCEDIMIENTOS[una.procedimiento].parametros.map((parametro) => {
+          const tocada = motor.reducir(acabada, { tipo: 'cambia-el-modo', parametro }).estado;
+          return pasos + 1 + hastaElFinal(tocada)[1];
+        });
+      });
+      expect(Math.max(...tocadas)).toBeLessThanOrEqual(horizonte);
+    },
+  );
 });

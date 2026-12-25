@@ -43,6 +43,9 @@ else
   vistas=$(printf '%s\n' "${cambian[@]}" | sed -nE 's#^src/ui/(instrumentos|laboratorios)/((lab[0-9]+/)?[^/]+)/.*#\2#p' | sort -u | une)
   [ -z "$vistas" ] || pasa 'lo que enseñan los dibujos' prueba pruebas/laboratorio/vistas.prueba.ts -t "($vistas) "
 
+  [ -z "$(de '^contenido/ontologia/([^/]+)\.ts$')" ] || pasa 'los términos del glosario' \
+    prueba pruebas/editorial/ontologia.prueba.ts
+
   # De las figuras, solo las que cambian, por su nombre.
   piezas=$(printf '%s\n' "${cambian[@]}" | sed -nE 's#^contenido/(disecciones|tablas)/([^/]+)\.ts$#\2#p' | sort -u | une)
   [ -z "$piezas" ] || pasa 'las disecciones y las tablas' \

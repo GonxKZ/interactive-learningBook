@@ -67,7 +67,7 @@ const X: Readonly<Record<Signo, number>> = { una: -5.6, dos: 0.6 };
 /** La fila más alta va detrás, y así no tapa a la otra. */
 const Z: Readonly<Record<Signo, number>> = { una: 3.5, dos: -0.4 };
 const DENTRO = { x: -13.8, ancho: 9.2 } as const;
-const FUERA = { z: -5 } as const;
+const FUERA = { z: -4.6 } as const;
 const DE_LOS_SITIOS = { x: 14.2, ancho: 13.4, fondo: 3.5, z: [-4.4, -0.2, 4] } as const;
 
 const DE_DENTRO: Mas = { aparte: [-2.4, 0, 0.4], turno: 0.2 };
@@ -107,9 +107,13 @@ const pila = (
 
 const enciende = ({ luz }: Estado, pieza: string): number => (luz.includes(pieza) ? 0.9 : 0);
 
-/** Los dos cordeles de una pareja se tensan cuando se habla de ella. */
+/**
+ * Cada cordel recorre el costado de lo suyo, a su altura, y pasa por encima de las casillas. Cuando se habla de una, los
+ * dos que la deciden se tensan y son parte de ella, para que en el papel se vean también los nombres de los que salen.
+ */
 function cordeles(estado: Estado): readonly Solido[] {
   const { pareja } = estado;
+  const casilla = pareja === null ? null : idDe(pareja);
   const hasta = X.dos + CASILLA.ancho / 2 + 0.9;
   const delante = Math.max(Z.una, Z.dos) + CASILLA.fondo / 2 + 0.9;
   return SIGNOS.flatMap((signo): readonly Solido[] => {
@@ -125,7 +129,7 @@ function cordeles(estado: Estado): readonly Solido[] {
     ): readonly Solido[] => [
       {
         id,
-        pieza,
+        pieza: tenso && casilla !== null ? casilla : pieza,
         forma: 'hilo',
         en,
         hasta: fin,
@@ -151,7 +155,7 @@ function cordeles(estado: Estado): readonly Solido[] {
         `dentro/${signo}/cordel`,
         `dentro/${signo}`,
         [
-          [DENTRO.x + DENTRO.ancho / 2, y, enFila],
+          [DENTRO.x - DENTRO.ancho / 2, y, enFila],
           [hasta, y, enFila],
         ],
         pareja?.[0] === signo,
@@ -161,7 +165,7 @@ function cordeles(estado: Estado): readonly Solido[] {
         `fuera/${signo}/cordel`,
         `fuera/${signo}`,
         [
-          [enColumna, y, FUERA.z + CASILLA.fondo / 2],
+          [enColumna, y, FUERA.z - CASILLA.fondo / 2],
           [enColumna, y, delante],
         ],
         pareja?.[1] === signo,

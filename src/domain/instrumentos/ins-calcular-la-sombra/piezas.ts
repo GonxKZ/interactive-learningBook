@@ -27,7 +27,7 @@ export const hexadecimal = (numero: number): string => `\`0x${numero.toString(16
 export const enByte = (valor: number): string => `\`${valor.toString(16).padStart(2, '0')}\``;
 const cuantos = (numero: number): string => (numero === 1 ? '1 byte' : `${String(numero)} bytes`);
 
-const NOMBRES = ['a', 'b', 'c', 'd'] as const;
+const NOMBRES = 'abcdefgh';
 export const nombreDeBloque = (bloque: number): string => NOMBRES[bloque] ?? String(bloque + 1);
 
 /** Los granos que se enseñan, de la zona roja del primer bloque a la que sigue al último. */
@@ -38,13 +38,13 @@ export function granosDe({ bytes, bloques }: Montaje): readonly number[] {
 }
 
 /** Granos seguidos que son del mismo bloque o de la misma zona roja. */
-interface Tramo {
+export interface Tramo {
   readonly id: string;
   readonly bloque: number | null;
   readonly granos: readonly number[];
 }
 
-function tramosDe(montaje: Montaje): readonly Tramo[] {
+export function tramosDe(montaje: Montaje): readonly Tramo[] {
   const tramos: Tramo[] = [];
   let zonas = 0;
   for (const grano of granosDe(montaje)) {
@@ -61,7 +61,8 @@ function tramosDe(montaje: Montaje): readonly Tramo[] {
 }
 
 const orden = (montaje: Montaje, grano: number): number => grano + zonaDelante(montaje.bytes) / GRANO;
-const idDeGrano = (montaje: Montaje, grano: number): string => `grano-${String(orden(montaje, grano))}`;
+export const idDeGrano = (montaje: Montaje, grano: number): string =>
+  `grano-${String(orden(montaje, grano))}`;
 export const idDeSombra = (montaje: Montaje, grano: number): string =>
   `sombra/${String(orden(montaje, grano))}`;
 

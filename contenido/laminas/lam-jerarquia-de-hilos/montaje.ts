@@ -225,7 +225,8 @@ function bloque(estado: Estado): readonly Solido[] {
   const medio = (ABIERTO.atras + ABIERTO.delante) / 2;
   const mas: Mas = { aparte: [-1.5, 0, 0], turno: 0.6 };
   const z = suFila(estado);
-  const delWarp: Mas = { aparte: [-1.5, 0, 1.6], turno: 0.2 };
+  // Sube, y no se adelanta: delante está el nombre del bloque.
+  const delWarp: Mas = { aparte: [-1.5, 1.6, 0], turno: 0.2 };
   const enMedio = (A_LA_IZQUIERDA + A_LA_DERECHA) / 2;
   return [
     mesa('mesa-del-bloque', 'rejilla/bloque', ABIERTO, {
@@ -349,7 +350,7 @@ function hilo(estado: Estado): readonly Solido[] {
       'cobre',
       {
         luz: Math.max(luzDe(estado, 'bloque'), luzDe(estado, 'warp')),
-        aparte: [-1.5, 1.5, 1.6],
+        aparte: [-1.5, 2.2, 0],
         turno: 0.2,
       },
     ),
@@ -360,7 +361,7 @@ function hilo(estado: Estado): readonly Solido[] {
         [x, SUELO + PIE.alto * 2.2, z],
         [grandeX - GRANDE[0] / 2 + 0.3, SUELO + GRANDE[1], grandeZ + 1],
       ],
-      { esta, radio: 0.09, arco: 2.4, luz },
+      { esta, radio: 0.09, arco: 1.1, luz },
     ),
     de('hilo-grande', EN_GRANDE, GRANDE, 'cobre', {
       luz,
@@ -423,7 +424,7 @@ function listas(estado: Estado): readonly Solido[] {
               PIES - medio,
             ]);
           }),
-          letra('999 999', DE_LISTA, [LADO - 4.7, PIES - medio]),
+          letra('999 999', DE_LISTA, [LADO - 4.7, PIES - medio]),
         ],
       },
     ),

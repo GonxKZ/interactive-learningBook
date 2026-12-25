@@ -55,8 +55,11 @@ const FLECHAS: Readonly<Record<string, readonly [lugar: 0 | 1, hacia: -1 | 1]>> 
   ArrowUp: [1, 1],
 };
 
+/** Donde espera la cruz, 2³² y 2³²: en medio de una casilla vacía, para que no parezca el origen de los ejes. */
+const ESPERA: Caso = ['4294967296', '4294967296'];
+
 function Apuntar({ estado, actuar }: Pick<Props, 'estado'> & Record<'actuar', NonNullable<Props['actuar']>>) {
-  const [caso, apuntar] = useState<Caso>(['0', '0']);
+  const [caso, apuntar] = useState(ESPERA);
   const { nombres } = estado;
   const alMover = (evento: MouseEvent<HTMLButtonElement>): Caso => {
     const caja = evento.currentTarget.getBoundingClientRect();
@@ -90,7 +93,7 @@ function Apuntar({ estado, actuar }: Pick<Props, 'estado'> & Record<'actuar', No
         actuar({ tipo: 'propone', caso: suyo });
       }}
     >
-      <i data-eje="mira" />
+      <i className="props__mira" />
       <i data-eje="x">
         <b>{abreviar(caso[0] ?? '0')}</b>
       </i>
@@ -106,10 +109,16 @@ function Propuesto({ propuesto }: { readonly propuesto: Hallazgo | undefined }) 
   return (
     <p className="props__pista">
       {propuesto === undefined ? (
-        'Toca el mapa y prueba ese caso'
+        <>
+          <i className="props__mira" />
+          <span>Toca el mapa y prueba ese caso</span>
+        </>
       ) : (
         <>
-          <b>{propuesto.caso.map(abreviar).join(' y ')}</b>, {comoSale(propuesto)}
+          <i className="props__propuesto" data-falla={propuesto.veredicto !== 'cumple'} />
+          <span>
+            <b>{propuesto.caso.map(abreviar).join(' y ')}</b>, {comoSale(propuesto)}
+          </span>
         </>
       )}
     </p>

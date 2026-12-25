@@ -9,10 +9,15 @@ export function alturaDe(edad: number, vida: number): { readonly lado: number; r
   return { lado: parte, sube: 4 * parte * (1 - parte) };
 }
 
+/** Lo que ocupa la columna de detrás de la última. Es más estrecha, porque ahí no hay casilla. */
+const FIN = 0.7;
+export const anchoDe = (caben: number): number => caben + FIN;
+export const centroDe = (cual: number, caben: number): number => cual + (cual < caben ? 0.5 : FIN / 2);
+
 /** Sale por el lado de la que va detrás y le llega por el centro. Cuanto más lejos está, más hondo. */
-export function arcoEntre(desde: number, hacia: number): string {
+export function arcoEntre(desde: number, hacia: number, caben: number): string {
   const sale = desde + 0.5 + 0.26 * Math.sign(hacia - desde);
-  const llega = hacia + 0.5;
+  const llega = centroDe(hacia, caben);
   // El punto más bajo de la curva queda a tres cuartos de los puntos de control.
   const fondo = Math.min(HONDURA - 0.6, 2.6 + Math.abs(hacia - desde) * 0.95) / 0.75;
   return `M${sale} 0C${sale} ${fondo} ${llega} ${fondo} ${llega} 0`;

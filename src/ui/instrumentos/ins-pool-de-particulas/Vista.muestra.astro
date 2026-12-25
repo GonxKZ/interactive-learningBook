@@ -1,9 +1,0 @@
----
-/** Todas las escenas de la reserva, una debajo de otra. */
-import { mesaDeLaReserva } from '#dominio/instrumentos/ins-pool-de-particulas/instrumento.ts';
-import Mesa from '#ui/laboratorio/Mesa.astro';
----
-
-{mesaDeLaReserva.escenarios.map(({ id }) => (
-  <Mesa mesa="ins-pool-de-particulas" escena={id} />
-))}

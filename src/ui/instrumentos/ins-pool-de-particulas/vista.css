@@ -1,9 +1,10 @@
+@import '../formas/formas.css';
+
 @layer componentes {
   .pool {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: var(--e2);
-    max-block-size: var(--alto-de-dibujo);
     font-size: 0.75rem;
     line-height: 1.25;
   }
@@ -77,17 +78,17 @@
   /* — La primera de la lista ———————————————————————————————————————————— */
 
   .pool__libre {
-    --centro: calc((var(--casilla) + 0.5) * 100% / var(--columnas));
+    --lugar: calc(var(--centro) * 100% / var(--columnas));
     position: relative;
     display: flex;
     block-size: 2rem;
-    padding-inline-start: var(--centro);
+    padding-inline-start: var(--lugar);
   }
 
   /* Se corre lo justo para no salirse por ningún lado. */
   .pool__libre > span {
     align-self: start;
-    translate: calc(-100% * (var(--casilla) + 0.5) / var(--columnas)) 0;
+    translate: calc(-100% * var(--centro) / var(--columnas)) 0;
     box-sizing: border-box;
     min-block-size: 24px;
     border-radius: var(--radio);
@@ -100,7 +101,7 @@
   .pool__libre::after {
     position: absolute;
     inset-block-end: 0.125rem;
-    inset-inline-start: var(--centro);
+    inset-inline-start: var(--lugar);
     translate: -50% 0;
     border: 0.3125rem solid transparent;
     border-block: 0.375rem solid var(--acento);
@@ -123,7 +124,7 @@
 
   .pool__reserva {
     display: grid;
-    grid-template-columns: repeat(var(--columnas), minmax(0, 1fr));
+    grid-template-columns: repeat(var(--caben), minmax(0, 1fr)) minmax(0, 0.7fr);
   }
 
   .pool__casilla,
@@ -217,7 +218,7 @@
   .pool__arcos > i {
     position: absolute;
     inset-block-start: 0;
-    inset-inline-start: calc((var(--casilla) + 0.5) * 100% / var(--columnas));
+    inset-inline-start: calc(var(--centro) * 100% / var(--columnas));
     translate: -50% 0;
     border: 0.25rem solid transparent;
     border-block: 0.375rem solid var(--acento);

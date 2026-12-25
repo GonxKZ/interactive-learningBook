@@ -13,17 +13,17 @@ import {
   laLista,
 } from '#dominio/instrumentos/ins-pool-de-particulas/simulacion.ts';
 import type { Casilla, Configuracion } from '#dominio/instrumentos/ins-pool-de-particulas/simulacion.ts';
-import type { CSSProperties } from 'react';
-import { registrarVista } from '../../laboratorio/vista.ts';
-import type { PropsDeVista } from '../../laboratorio/vista.ts';
-import { alturaDe, arcoEntre, enSiMisma, HONDURA } from './trazado.ts';
+import { registrarVista } from '#ui/laboratorio/vista.ts';
+import type { PropsDeVista } from '#ui/laboratorio/vista.ts';
+import type { Medidas } from '../formas/comun.ts';
+import { Dibujo } from '../formas/Dibujo.tsx';
+import { alturaDe, anchoDe, arcoEntre, centroDe, enSiMisma, HONDURA } from './trazado.ts';
 import { viajes } from './viajes.ts';
 
 type Props = PropsDeVista<typeof mesaDeLaReserva>;
 type Con = Pick<Props, 'estado' | 'pieza'>;
 
-type EnColumnas = CSSProperties & Readonly<Partial<Record<`--${string}`, number>>>;
-const con = (medidas: Readonly<Record<string, number>>): EnColumnas =>
+const con = (medidas: Readonly<Record<string, number>>): Medidas =>
   Object.fromEntries(Object.entries(medidas).map(([nombre, cuanto]) => [`--${nombre}`, cuanto]));
 
 /* — Lo que se ve en el juego —————————————————————————————————————————————————— */
@@ -76,7 +76,7 @@ function Libre({ estado: { libre, casillas }, pieza }: Con) {
     <div
       className="pool__libre"
       data-perdida={libre > caben ? '' : undefined}
-      style={con({ casilla: Math.min(libre, caben) })}
+      style={con({ centro: centroDe(Math.min(libre, caben), caben) })}
     >
       <span {...pieza('libre')}>
         libre <b data-valor>{conEspacios(libre)}</b>
@@ -119,11 +119,11 @@ function Arcos({ estado, relacion }: Pick<Props, 'estado' | 'relacion'>) {
   );
   return (
     <div className="pool__arcos">
-      <svg viewBox={`0 0 ${caben + 1} ${HONDURA}`} preserveAspectRatio="none" aria-hidden>
+      <svg viewBox={`0 0 ${anchoDe(caben)} ${HONDURA}`} preserveAspectRatio="none" aria-hidden>
         {arcos.map(({ cual, siguiente }) => (
           <path
             key={cual}
-            d={cual === siguiente ? enSiMisma(cual) : arcoEntre(cual, siguiente)}
+            d={cual === siguiente ? enSiMisma(cual) : arcoEntre(cual, siguiente, caben)}
             data-perdido={enLista.has(cual) ? undefined : ''}
             {...(siguiente < caben && siguiente !== cual
               ? relacion(idDeCasilla(cual), idDeCasilla(siguiente))
@@ -132,7 +132,7 @@ function Arcos({ estado, relacion }: Pick<Props, 'estado' | 'relacion'>) {
         ))}
       </svg>
       {[...new Set(arcos.map(({ siguiente }) => siguiente))].map((punta) => (
-        <i key={punta} style={con({ casilla: punta })} />
+        <i key={punta} style={con({ centro: centroDe(punta, caben) })} />
       ))}
     </div>
   );
@@ -141,7 +141,7 @@ function Arcos({ estado, relacion }: Pick<Props, 'estado' | 'relacion'>) {
 function Reserva({ estado, pieza, relacion }: Pick<Props, 'estado' | 'pieza' | 'relacion'>) {
   const caben = estado.casillas.length;
   return (
-    <div className="pool__columnas" style={con({ columnas: caben + 1 })}>
+    <div className="pool__columnas" style={con({ caben, columnas: anchoDe(caben) })}>
       <Cielo estado={estado} />
       <Libre estado={estado} pieza={pieza} />
       <div className="pool__reserva" {...pieza('reserva')}>
@@ -158,20 +158,25 @@ function Reserva({ estado, pieza, relacion }: Pick<Props, 'estado' | 'pieza' | '
 /* — Lo que se puede hacer ————————————————————————————————————————————————————— */
 
 /** Se apaga la última casilla que se ha tocado. Si no se ha tocado ninguna, la primera encendida. */
-function Mandos({ estado: { casillas }, pieza, actuar, medio }: Props) {
-  if (medio === 'papel') return null;
+function Mandos({ estado, pieza, actuar }: Pick<Props, 'estado' | 'pieza' | 'actuar'>) {
+  const { casillas, libre, siNoCabe, comprueba } = estado;
   const tocada = casillas.findIndex((_, cual) => pieza(idDeCasilla(cual))['data-elegida'] === '');
-  const cual = tocada === -1 ? Math.max(0, casillas.findIndex(estaEncendida)) : tocada;
-  const mando = (que: string, accion: Parameters<NonNullable<Props['actuar']>>[0]) => (
-    <button type="button" disabled={actuar === null} onClick={() => actuar?.(accion)}>
+  const primera = Math.max(0, casillas.findIndex(estaEncendida));
+  const cual = tocada === -1 ? primera : tocada;
+  const suya = casillas[cual];
+  const mando = (que: string, cambia: boolean, accion: Parameters<NonNullable<Props['actuar']>>[0]) => (
+    <button type="button" disabled={actuar === null || !cambia} onClick={() => actuar?.(accion)}>
       {que}
     </button>
   );
   return (
     <div className="pool__mandos">
-      {mando('Encender', { tipo: 'encender' })}
-      {mando(`Apagar la ${cual}`, { tipo: 'apagar', casilla: cual })}
-      {mando('Avanzar', { tipo: 'avanzar' })}
+      {mando('Encender', libre !== casillas.length || siNoCabe === 'corta', { tipo: 'encender' })}
+      {mando(`Apagar la ${cual}`, !comprueba || (suya !== undefined && estaEncendida(suya)), {
+        tipo: 'apagar',
+        casilla: cual,
+      })}
+      {mando('Avanzar', encendidas(estado) > 0, { tipo: 'avanzar' })}
     </div>
   );
 }
@@ -198,16 +203,15 @@ function Cuentas({ estado: { miradas, noNacidas, cortadas, siNoCabe }, pieza }: 
   );
 }
 
-function Vista(props: Props) {
-  const { estado, pieza, relacion, medio } = props;
-  return (
-    <div className="pool banco__desliza" data-medio={medio}>
+const Vista = ({ estado, escena, paso, medio, pieza, relacion, actuar }: Props) => (
+  <Dibujo paso={paso}>
+    <div className="pool" data-medio={medio}>
       <Reserva estado={estado} pieza={pieza} relacion={relacion} />
-      <Mandos {...props} />
+      {escena === 'libre' && medio === 'pantalla' && <Mandos estado={estado} pieza={pieza} actuar={actuar} />}
       <Cuentas estado={estado} pieza={pieza} />
     </div>
-  );
-}
+  </Dibujo>
+);
 
 /* — Antes de empezar —————————————————————————————————————————————————————————— */
 

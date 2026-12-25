@@ -2,7 +2,7 @@
 import type { mesaDeLaReserva } from '#dominio/instrumentos/ins-pool-de-particulas/instrumento.ts';
 import { idDeCasilla } from '#dominio/instrumentos/ins-pool-de-particulas/piezas.ts';
 import type { Suceso } from '#dominio/instrumentos/ins-pool-de-particulas/simulacion.ts';
-import type { Dibujo, PropsDeVista, Viaje } from '../../laboratorio/vista.ts';
+import type { Dibujo, PropsDeVista, Viaje } from '#ui/laboratorio/vista.ts';
 
 type Props = PropsDeVista<typeof mesaDeLaReserva>;
 type DeUnPaso = NonNullable<Dibujo<Props['configuracion'], Props['estado'], unknown, Suceso>['viajes']>;

@@ -88,7 +88,7 @@ export interface Paso {
   readonly sucesos: readonly Suceso[];
 }
 
-export const CABEN = { minimo: 4, maximo: 10 } as const;
+export const CABEN = { minimo: 4, maximo: 9 } as const;
 
 /** El 1,0 de una posición, leído como si fuera un número entero. Es el del programa `tercera.cpp`. */
 export const UNA_POSICION = 1_065_353_216;

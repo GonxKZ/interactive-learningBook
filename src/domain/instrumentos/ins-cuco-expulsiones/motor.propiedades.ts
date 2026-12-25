@@ -112,7 +112,7 @@ describe('las expulsiones', () => {
 });
 
 /** Un azar que siempre es el mismo: el de Lehmer, con el multiplicador de MINSTD. */
-function* unAzar(semilla: number): Generator<number> {
+function* unAzar(semilla: number): Generator<number, never> {
   for (let actual = semilla; ;) {
     actual = (actual * 48_271) % 2_147_483_647;
     yield actual;

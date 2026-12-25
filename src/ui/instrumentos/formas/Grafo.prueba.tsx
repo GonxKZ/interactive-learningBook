@@ -1,6 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { leerDibujo } from '../../laboratorio/revision/dibujado.ts';
+import type { AtributosDePieza } from '../../laboratorio/vista.ts';
 import { Grafo } from './Grafo.tsx';
 import type { Arista } from './Grafo.tsx';
 
@@ -9,10 +10,14 @@ const NODOS = [
   { id: 'abajo', texto: 'lleno', x: 1, y: 1 },
 ];
 
-const SIN_ESTADO = {
-  ...{ 'data-elegida': undefined, 'data-senalada': undefined, 'data-cambiada': undefined },
-  ...{ 'data-vecina': undefined, role: 'button', tabIndex: -1 },
-} as const;
+const SIN_ESTADO: Omit<AtributosDePieza, 'data-pieza' | 'aria-label'> = {
+  'data-elegida': undefined,
+  'data-senalada': undefined,
+  'data-cambiada': undefined,
+  'data-vecina': undefined,
+  role: 'button',
+  tabIndex: -1,
+};
 
 const elementosCon = (aristas: readonly Arista[]) =>
   leerDibujo(

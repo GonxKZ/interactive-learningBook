@@ -69,8 +69,8 @@ const DATOS = 16;
 const ESPERADO = 116;
 const ESTADO = 117;
 const RELLENO = 118;
-/** `trozo` empieza en el décimo de los cien, que está en el byte 26. */
-const EL_DECIMO = DATOS + 10;
+/** `trozo` empieza en `datos[10]`, que está en el byte 26. */
+const SENALADO = DATOS + 10;
 
 interface Tramo {
   readonly desde: number;
@@ -100,7 +100,7 @@ const barra = (
   );
 };
 
-/** Los cien sietes, en los tramos que dejan las filas. Falta el décimo, que va suelto porque a él llega la flecha. */
+/** Los cien sietes, en los tramos que dejan las filas. Falta el que señala la flecha, que va suelto. */
 const TRAMOS_DE_DATOS = [
   { desde: DATOS, cuantos: COLUMNAS - DATOS },
   { desde: COLUMNAS, cuantos: COLUMNAS },
@@ -112,7 +112,7 @@ function bytes({ numero, escrito, toca }: Estado): readonly Solido[] {
   const hayTrozo = escrito.includes('trozo');
   const alto = (hay: boolean): number => (hay ? ALTO.escrito : ALTO.vacio);
   const luz = (pieza: Pieza): number => (toca === pieza ? 1 : 0);
-  const [xDecimo, yDecimo, zDecimo] = enElByte(EL_DECIMO);
+  const [xSenalado, ySenalado, zSenalado] = enElByte(SENALADO);
   const [xDireccion, yDireccion, zDireccion] = enElByte(DIRECCION);
   return [
     barra(
@@ -148,13 +148,13 @@ function bytes({ numero, escrito, toca }: Estado): readonly Solido[] {
       copias: {
         cuantas: [cuantos, 1, 1],
         paso: [PASO, 1, 1],
-        ...(desde === DATOS && { menos: [EL_DECIMO - DATOS, 0, 0] as const }),
+        ...(desde === DATOS && { menos: [SENALADO - DATOS, 0, 0] as const }),
       },
     })),
     barra(
-      'el-decimo',
+      'el-senalado',
       'datos',
-      { desde: EL_DECIMO, cuantos: 1 },
+      { desde: SENALADO, cuantos: 1 },
       {
         alto: alto(hayDatos),
         material: hayDatos ? 'oro' : 'aluminio',
@@ -188,8 +188,9 @@ function bytes({ numero, escrito, toca }: Estado): readonly Solido[] {
       'trozo-apunta',
       'trozo',
       [xDireccion + 3.5 * PASO, yDireccion + ALTO.escrito, zDireccion - 0.42],
-      [xDecimo, yDecimo + ALTO.escrito, zDecimo - 0.42],
-      { arco: 4.4, radio: 0.17, tendida: hayTrozo },
+      // Llega al borde de atrás, para no taparle el número.
+      [xSenalado, ySenalado + ALTO.escrito * 0.7, zSenalado - LADO / 2 - 0.12],
+      { arco: 4.4, radio: 0.13, tendida: hayTrozo },
       { luz: luz('trozo') },
     ),
   ].map((solido): Solido => ({ aparte: [0, 1.2, 0], ...solido }));
@@ -248,10 +249,8 @@ const DEL_ESTADO = ventana({ desde: ESTADO, cuantos: 1 });
 const CUERPO = 1.85;
 /** Donde cae la flecha del byte del estado, que es quien elige la plantilla. El título acaba justo antes. */
 const ELEGIDA = enElByte(ESTADO)[0] + 2.4;
-const titulo = (texto: string, corrido = 0): Impreso =>
-  letra(texto, CUERPO, [ELEGIDA - 1 - corrido - anchoDeLetra(texto, CUERPO) / 2, Z0 + 1.2], {
-    letra: 'interfaz',
-  });
+const titulo = (texto: string): Impreso =>
+  letra(texto, CUERPO, [ELEGIDA - 1 - anchoDeLetra(texto, CUERPO) / 2, Z0 + 1.2], { letra: 'interfaz' });
 /** Se lee cuando la plantilla está puesta. De pie en el fichero, la caja lo taparía a medias. */
 const NADA = letra('no guarda nada', CUERPO, [0, 0.9], { letra: 'interfaz', tinta: 'acento' });
 const DIBUJOS: Readonly<
@@ -270,7 +269,7 @@ const DIBUJOS: Readonly<
   },
   1: {
     huecos: [DEL_ESTADO],
-    impresos: [titulo('1 · acabada'), titulo('2 · con pánico', anchoDeLetra('1 · acabada', CUERPO) + 2)],
+    impresos: [titulo('1 · acabada o 2 · con pánico')],
   },
 };
 

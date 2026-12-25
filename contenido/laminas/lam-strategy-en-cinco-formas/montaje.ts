@@ -334,6 +334,13 @@ function conFunction(estado: Estado): readonly Solido[] {
     copias: { cuantas: [RENGLON - desde, 1, 1], paso: [BYTE, 0, 0] },
   });
   return [
+    // De papel, como los renglones, igual que la de las tablas es de cartón.
+    caja('function-escala', 'function', [torre[0], 0, centro + 0.6], [4.3, 0.2, 4], 'papel', {
+      impresos: ['cada', 'renglón', '8 bytes'].map((dice, i) =>
+        letra(dice, 0.95, [0, (i - 1) * 1.2], { letra: 'interfaz' }),
+      ),
+      turno: 0,
+    }),
     plancha('function-base', 'function', [x, SUELO, centro], 4, 'plastico', 0.6),
     bytes('function-dato', 'function/bufer', [x, y, renglon(0)], { cuantos: 4, dice: '128' }, { luz }),
     hueco('function-hueco-0', 0, 4),

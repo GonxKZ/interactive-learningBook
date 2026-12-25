@@ -6,8 +6,10 @@ const lamina: Lamina = {
   pregunta: '¿Dónde está lo que hace falta para moverlo?',
   omite: [
     'Los tamaños son los de los programas de esta página con GCC 15 en una máquina de 64 bits.',
-    'Las otras partículas se dibujan sin detalle. El objeto podría estar lejos del siguiente, y las filas no.',
-    'El vector de punteros de los objetos, con 8 bytes por partícula, no se dibuja entero.',
+    'De los tres primeros moldes se dibuja uno solo. El objeto siguiente puede estar en cualquier parte, y la fila siguiente va justo detrás.',
+    'De cada array y de cada columna se ve un trozo, y faltan los que el movimiento no toca.',
+    'El vector de punteros de los objetos, con 8 bytes por partícula, no se dibuja.',
+    'El bloque «color» son dos números de cuatro bytes, el color y la edad.',
   ],
   fuentes: [
     { recurso: '15_lib_2014_nystrom_gpp_component', lugar: '«Keep in Mind»' },
@@ -368,7 +370,10 @@ const lamina: Lamina = {
       id: 'de-la-suelta-a-la-repartida',
       titulo: 'Lo que hace falta para mover un humo',
       pasos: [
-        { pieza: 'objeto/tabla', texto: 'En el objeto hay que empezar por aquí, para saber qué es.' },
+        {
+          pieza: 'objeto/tabla',
+          texto: 'En el objeto hay que empezar por aquí. La tabla lleva a la función del humo.',
+        },
         {
           pieza: 'objeto/movimiento',
           texto: 'Después están los siete números, y al lado, lo que no hace falta.',
@@ -385,12 +390,14 @@ const lamina: Lamina = {
         },
         {
           pieza: 'arrays/x/este',
-          texto: 'En el array por campo no se pregunta nada. Está con los humos, así que es humo.',
+          texto:
+            'Aquí cada número va a su array, y no se pregunta nada. Está con los humos, así que es humo.',
         },
         { pieza: 'arrays/x', texto: 'En la línea que se trae para él vienen otros quince.' },
         {
           pieza: 'ecs/freno',
-          texto: 'En el ECS tampoco se pregunta. Se frena porque su tabla tiene esta columna.',
+          texto:
+            'En el ECS tampoco se pregunta. Se frena porque su tabla tiene esta columna. La de las chispas está vacía.',
         },
       ],
     },

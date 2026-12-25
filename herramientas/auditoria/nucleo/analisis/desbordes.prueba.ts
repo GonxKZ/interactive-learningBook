@@ -83,6 +83,25 @@ describe('paneles fuera de la ventana', () => {
     ]);
   });
 
+  it('lo pegajoso solo va con la ventana mientras está pegado', () => {
+    const aMedias = (y: number, { desde, hasta }: { readonly desde: number; readonly hasta: number }) =>
+      desbordes(
+        instantanea({
+          documento: { ancho: 1000, alto: 3000 },
+          desplazamiento: { x: 0, y },
+          // Le quedan 20 px por debajo de la ventana.
+          elementos: [elemento('#cuenta', { caja: caja(0, y + 760, 300, 60) })],
+          fijos: [{ elemento: 0, zonas: [], desde, hasta }],
+        }),
+      ).map(({ mensaje }) => mensaje);
+    // Aún no ha llegado arriba, y después ya se ha acabado su contenedor: va con el texto, y se ve entero al bajar.
+    expect(aMedias(0, { desde: 760, hasta: 900 })).toEqual([]);
+    expect(aMedias(1000, { desde: 760, hasta: 900 })).toEqual([]);
+    expect(aMedias(800, { desde: 760, hasta: 900 })).toEqual([
+      '#cuenta se sale de la ventana: 20 px por abajo',
+    ]);
+  });
+
   it('lo fijo se mide en la ventana, aunque el documento esté desplazado', () => {
     const defectos = desbordes(
       instantanea({

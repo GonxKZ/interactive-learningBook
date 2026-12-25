@@ -170,23 +170,84 @@
 
   /* Una cosa y los moldes de lo que habrá en su sitio en otros pasos. Manda el más alto. */
   .apilado,
-  .apilado__moldes {
+  .apilado__moldes,
+  .hueco__enteros {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     align-items: start;
   }
 
   .apilado > *,
-  .apilado__moldes > * {
+  .apilado__moldes > *,
+  .hueco__enteros > *,
+  .hueco > :is(.apilado__moldes, .hueco__enteros) {
     grid-area: 1 / 1;
   }
 
-  .apilado__moldes {
+  .apilado__moldes,
+  .hueco__enteros {
     visibility: hidden;
   }
 
   [data-molde]::before {
     content: attr(data-molde);
+  }
+
+  /*
+   * Un sitio que no crece: solo cuentan los moldes. Lo que se lee va encima, en columnas del alto del hueco. Si no
+   * cabe en una, las demás quedan a la derecha, fuera de la vista, y se llega a ellas dándole la vuelta.
+   */
+  .hueco {
+    --aire: 0.25rem;
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    /* Uno para leer y otro para darle la vuelta, por lo menos. */
+    min-block-size: 2lh;
+    padding-block-start: var(--aire);
+    /* Partido entre dos páginas, lo que se lee se quedaría en la primera y la segunda, en blanco. */
+    break-inside: avoid;
+    /* Un número en binario o una ruta no tienen dónde partirse, y lo que se sale de la cara no se ve. */
+    overflow-wrap: anywhere;
+  }
+
+  /* Un botón no se parte entre dos caras. La suya lo lleva entero, encima del renglón de darle la vuelta. */
+  .hueco__enteros {
+    box-sizing: border-box;
+    max-block-size: calc(var(--caja-alto, 100rem) - var(--aire));
+    padding-block-end: 1lh;
+    overflow: hidden;
+  }
+
+  /*
+   * El aire deja ver entero el filo de lo que tiene el foco. El de arriba es del hueco: si se saliera de él, lo que se
+   * lee en el que abre una página empezaría al pie de la anterior.
+   */
+  .hueco__caras {
+    position: absolute;
+    inset: 0 calc(-1 * var(--aire)) calc(-1 * var(--aire));
+    overflow: hidden;
+    columns: 1;
+    column-gap: 1rem;
+    column-fill: auto;
+    padding: var(--aire);
+  }
+
+  .hueco__caras[data-sigue] {
+    inset-block-end: calc(1lh - var(--aire));
+  }
+
+  .hueco__caras li {
+    break-inside: avoid;
+  }
+
+  .hueco__vuelta {
+    position: absolute;
+    inset-block-end: 0;
+    inset-inline-end: 0;
+    line-height: inherit;
+    font-style: italic;
   }
 
   /* Uno debajo de otro van en bloque, como la lámina: así el libro puede seguir en la página siguiente. */
@@ -207,11 +268,18 @@
     }
   }
 
-  .banco-ajustes:disabled {
+  .banco-ajustes > fieldset {
+    min-inline-size: 0;
+  }
+
+  .banco-ajustes:disabled,
+  .banco-ajustes > :disabled,
+  .banco-ajustes > :disabled .banco-ajuste__ayuda {
     color: var(--tinta-tenue);
   }
 
-  .banco-ajustes:disabled :is(.lengueta, .casilla, input, textarea, button) {
+  .banco-ajustes:disabled :is(.lengueta, .casilla, input, textarea, button),
+  .banco-ajustes > :disabled :is(.lengueta, .casilla, input, textarea, button) {
     color: inherit;
     cursor: default;
   }
@@ -238,8 +306,28 @@
     flex: 1 1 min-content;
   }
 
+  /* El valor va encima del más largo, que no se ve: así ocupa siempre lo mismo, también si se parte en dos renglones. */
   .banco-ajuste--numero > output {
+    display: grid;
     margin-inline-start: auto;
+    text-align: end;
+  }
+
+  .banco-ajuste--numero > output > * {
+    grid-area: 1 / 1;
+  }
+
+  .banco-ajuste__molde {
+    visibility: hidden;
+  }
+
+  .banco-ajuste .lengueta > span {
+    grid-area: 1 / 1;
+  }
+
+  .banco-ajuste .banco-ajuste__en-negrita {
+    font-weight: var(--peso-fuerte);
+    visibility: hidden;
   }
 
   .banco-ajuste--numero > :is(input, p) {
@@ -297,6 +385,8 @@
   /* Un trozo de papel rayado en el que se escribe. */
   .banco-ajuste textarea {
     inline-size: 100%;
+    /* Renglones enteros, y los justos para que el rótulo, el botón y la ayuda vayan en su misma página. */
+    max-block-size: max(2lh, round(down, var(--caja-alto, 100svh) - 10.5rem, 1lh));
     padding: 0 var(--e3);
     border: 0;
     border-radius: 0;
@@ -689,10 +779,16 @@
     align-items: start;
   }
 
-  .banco__leyenda {
+  /* Los huecos traen su aire de arriba, y entre ellos no hace falta más. */
+  .banco__leyenda,
+  .banco__relatos {
     display: grid;
-    gap: var(--e1);
+    grid-template-columns: minmax(0, 1fr);
     align-content: start;
+  }
+
+  .banco__seguir {
+    margin-block-start: var(--e1);
   }
 
   .banco__leyenda .casilla {
@@ -704,12 +800,24 @@
   }
 
   /*
-   * El sitio que se guarda para lo más largo cabe en una página, con lo demás de la leyenda: si no, se vería en blanco.
-   * Si un paso cuenta más, la leyenda crece.
+   * El pie cabe entero en una página. Si no, el trozo que pasara a la siguiente sería el sitio del recado, que casi
+   * siempre está vacío, y se vería una página en blanco. El recado tiene sus renglones, y lo que cuentan las historias
+   * se reparte el resto: lo que quitan el paso, que puede ocupar dos, «Que siga» y lo que separa unos de otros.
    */
-  .banco__relatos .apilado__moldes {
-    max-block-size: calc((var(--caja-alto, 44rem) - 8rem) / var(--historias));
+  .banco__leyenda {
+    --del-recado: clamp(2lh, calc(0.22 * var(--caja-alto, 44rem)), 4lh);
+  }
+
+  .banco__leyenda .apilado__moldes {
     overflow: hidden;
+  }
+
+  .banco__leyenda > .hueco > .apilado__moldes {
+    max-block-size: var(--del-recado);
+  }
+
+  .banco__relatos > .hueco > .apilado__moldes {
+    max-block-size: calc((var(--caja-alto, 44rem) - 3lh - var(--del-recado) - 1.25rem) / var(--historias));
   }
 
   .banco__relatos {
@@ -724,26 +832,44 @@
   @container banco (max-width: 14rem) {
     .banco__pie {
       display: block;
+      break-inside: auto;
       /* El sitio de la marca de la rueda. Un margen no vale: al empezar página, el navegador lo quita. */
       padding-block-start: 0.25rem;
     }
 
     .banco__leyenda {
-      display: block;
-      margin-block-start: var(--e4);
+      margin-block-start: var(--e2);
     }
 
-    .banco__leyenda > * + * {
-      margin-block-start: var(--e1);
+    .banco__leyenda,
+    .banco__relatos {
+      display: block;
     }
 
     /*
-     * Con la rueda encima queda menos página, y la reparten los cuatro sitios que puede haber: el paso, lo que cuenta
-     * cada historia y el recado de abajo.
+     * Con la rueda encima y la letra al doble no cabe todo en una página. La rueda va con el paso, y el recado, con lo
+     * que no puede fallar, que se lee siempre: solo, dejaría una página en blanco. Lo que se cuenta puede pasar a otra.
      */
-    .banco__leyenda .apilado__moldes {
-      max-block-size: clamp(0rem, calc((var(--caja-alto, 44rem) - 10.5rem) / 4), 4rem);
-      overflow: hidden;
+    .banco__pie,
+    .banco__pie > :first-child,
+    .banco__leyenda > :is(.banco__seguir, .hueco) {
+      break-after: avoid;
+    }
+
+    .banco__pie > :first-child,
+    .banco__seguir {
+      break-inside: avoid;
+    }
+
+    .banco__relatos > .hueco > .apilado__moldes {
+      /*
+       * Entre la rueda y lo que separa unos de otros se van 6,5 rem, y 0,25 más si hay dos relatos. Los 2 px son para
+       * los redondeos: por uno, el segundo relato pasaría a la página siguiente.
+       */
+      max-block-size: max(
+        2lh,
+        (var(--caja-alto, 44rem) - 6.5rem - 2lh - 0.25rem * (var(--historias) - 1) - 2px) / var(--historias)
+      );
     }
   }
 
@@ -754,7 +880,6 @@
     font-style: italic;
   }
 
-  .banco__relatos,
   .banco__relato,
   .banco__molde {
     display: grid;
@@ -793,6 +918,27 @@
 
   .banco__invariantes > li + li {
     margin-block-start: var(--e1);
+  }
+
+  /*
+   * Con la letra al doble, cada una puede seguir en la página siguiente: así debajo del recado, que casi siempre está
+   * vacío, hay siempre algo escrito. Una rejilla pasaría entera, y por eso lo que se lee va aquí encima de su molde.
+   */
+  @container banco (max-width: 14rem) {
+    .banco__invariantes > li {
+      break-inside: auto;
+    }
+
+    .banco__invariantes :is(.apilado, .apilado__moldes) {
+      display: block;
+      position: relative;
+      break-inside: auto;
+    }
+
+    .banco__invariantes .apilado > :last-child {
+      position: absolute;
+      inset: 0;
+    }
   }
 
   .banco__sello::after {

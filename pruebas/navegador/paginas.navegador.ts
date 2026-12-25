@@ -333,6 +333,12 @@ test('las obras citadas siguen al texto, sin dejar una página a medias', async 
       expect(sobra, `${ruta} a ${width} × ${height}`).toBe(0);
     }
   }
+  await page.emulateMedia({ media: 'print' });
+  const salto = await page.evaluate(() => {
+    const lista = document.querySelector('.paginas > .ed-obras-citadas');
+    return lista === null ? null : getComputedStyle(lista).breakBefore;
+  });
+  expect(salto, 'al imprimir').toBe('auto');
 });
 
 for (const ruta of [...CAPITULOS, SIN_LAMINA]) {

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import { flecha } from '../montaje/formas.ts';
 import type { Solido } from '../montaje/montaje.ts';
-import { sinLoTapado } from './visibles.ts';
+import { sinLoTapado, sinMotas } from './visibles.ts';
 
 /** Igual, salvo el redondeo. */
 const casi = (n: number, decimales = 9): unknown => expect.closeTo(n, decimales);
@@ -129,5 +130,68 @@ describe('sinLoTapado', () => {
     const girada = caja('girada', [0, 0, 0], [1, 1, 1], { copias, giro: [0, 9, 0] });
     for (const solido of [conDato, redondas, una, girada])
       expect(sinLoTapado([solido], () => 1)[0]).toBe(solido);
+  });
+});
+
+describe('sinMotas', () => {
+  const quedan = (solido: Solido, puntos = 10): boolean => sinMotas([solido], () => puntos).length === 1;
+
+  it('una flecha recogida no deja nada en el papel, y tendida se graba entera', () => {
+    const [de, a] = [
+      [1, 2, 3],
+      [5, 2, 3],
+    ] as const;
+    expect(sinMotas(flecha('f', null, de, a, { tendida: false }), () => 40)).toEqual([]);
+    expect(ids(sinMotas(flecha('f', null, de, a), () => 40))).toEqual(['f', 'f/punta']);
+  });
+
+  it('lo que no llega a medio punto por ningún lado no se imprime', () => {
+    expect(quedan(caja('a', [0, 0, 0], [0.049, 0.049, 0.049]))).toBe(false);
+    expect(quedan(caja('a', [0, 0, 0], [0.05, 0.01, 0.01]))).toBe(true);
+    expect(quedan(caja('a', [0, 0, 0], [0.01, 0.05, 0.01]))).toBe(true);
+    expect(quedan(caja('a', [0, 0, 0], [0.01, 0.01, 0.05]))).toBe(true);
+    // Más cerca, la misma caja sí se ve.
+    expect(quedan(caja('a', [0, 0, 0], [0.049, 0.049, 0.049]), 11)).toBe(true);
+  });
+
+  it('mira los puntos que hay donde está cada uno', () => {
+    const [cerca, lejos] = [
+      caja('cerca', [0, 0, 5], [0.1, 0.1, 0.1]),
+      caja('lejos', [0, 0, -5], [0.1, 0.1, 0.1]),
+    ];
+    expect(ids(sinMotas([cerca, lejos], ([, , z]) => (z > 0 ? 5 : 4)))).toEqual(['cerca']);
+  });
+
+  it('de un hilo cuentan lo que corre, lo que sube y lo gordo que es', () => {
+    const hilo = (hasta: Solido['en'], radio: number, arco?: number): Solido => ({
+      id: 'h',
+      forma: 'hilo',
+      en: [1, 1, 1],
+      hasta,
+      radio,
+      material: 'cobre',
+      ...(arco !== undefined && { arco }),
+    });
+    expect(quedan(hilo([1, 1.01, 1], 0.001))).toBe(false);
+    expect(quedan(hilo([1.03, 1, 1.04], 0.001))).toBe(true);
+    expect(quedan(hilo([1, 1, 1], 0.024))).toBe(false);
+    expect(quedan(hilo([1, 1, 1], 0.025))).toBe(true);
+    expect(quedan(hilo([1, 1, 1], 0.001, 0.05))).toBe(true);
+  });
+
+  it('lo que está hecho de muchas cosas pequeñas se queda', () => {
+    const polvo = caja('polvo', [0, 0, 0], [0.01, 0.01, 0.01], {
+      copias: { cuantas: [9, 1, 9], paso: [0.02, 0, 0.02] },
+    });
+    const nube: Solido = {
+      id: 'n',
+      forma: 'nube',
+      en: [0, 0, 0],
+      puntos: Float32Array.of(0, 0, 0, 1),
+      diametro: 0.01,
+      material: 'oro',
+    };
+    expect(quedan(polvo)).toBe(true);
+    expect(quedan(nube)).toBe(true);
   });
 });

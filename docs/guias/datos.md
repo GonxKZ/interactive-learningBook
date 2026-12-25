@@ -1,6 +1,11 @@
 # Los datos de la biblioteca
 
-El libro cita una biblioteca de 1.840 obras que vive fuera de este repositorio, en la carpeta de encima. Sus dos maestros, `CATALOGO_MAESTRO.json` y `GRAFO_RELACIONAL_Y_CRONOLOGIA.json`, son de solo lectura y no se publican, igual que los documentos. Lo que el libro lee de ellos está aquí, en `datos/`, y lo abre una sola función: `abrirBiblioteca()`.
+El libro cita una biblioteca de 1840 obras que vive fuera de este repositorio, en la carpeta de encima. Sus dos maestros, `CATALOGO_MAESTRO.json` y `GRAFO_RELACIONAL_Y_CRONOLOGIA.json`, son de solo lectura y no se publican, igual que los documentos. Lo que el libro lee de ellos está aquí, en `datos/`, y lo abre una sola función: `abrirBiblioteca()`.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../diagramas/datos-oscuro.svg">
+  <img src="../diagramas/datos.svg" alt="De la biblioteca al libro. Los dos archivos maestros solo se leen. De ellos sale una copia con las fichas, sellada para que nadie la cambie a mano. Encima se ponen las tablas que sí se escriben a mano: correcciones, tildes, resúmenes y obras añadidas. Todo junto se comprueba y se abre con una sola función." width="838">
+</picture>
 
 ## Dónde está cada cosa
 
@@ -187,11 +192,11 @@ Las comprueba `pruebas/biblioteca/real.prueba.ts`, que corre siempre, también s
 
 | | |
 |---|---|
-| Obras | 1.840, de las que 1.721 traen archivo (1.636 distintos; cuatro son otro documento y no se enlazan) y 119 son referencias comerciales |
-| Páginas | 96.395 en PDF sueltos y 659 en PDF dentro de zip: 97.054 |
+| Obras | 1840, de las que 1721 traen archivo (1636 distintos; cuatro son otro documento y no se enlazan) y 119 son referencias comerciales |
+| Páginas | 96 395 en PDF sueltos y 659 en PDF dentro de zip: 97 054 |
 | Grafo | 187 hitos, 310 aristas, 15 hiperaristas, 10 rutas y 18 carpetas |
 | Acceso | copia autorizada 863, obra abierta 526, documentación oficial 152, referencia comercial 119, propuesta 67, borrador de norma 62, parcialmente gratuita 49, documento de origen 2 |
-| Prerrequisitos | 1.584: 499 obras, 29 carpetas y 1.056 saberes |
+| Prerrequisitos | 1584: 499 obras, 29 carpetas y 1056 saberes |
 
 ## Cuando no abre
 

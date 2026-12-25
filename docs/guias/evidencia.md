@@ -2,9 +2,14 @@
 
 Lo que el libro enseña como salida de un programa lo ha escrito ese programa al ejecutarse en esta máquina, nunca una persona ([ADR 0008](../adr/0008-evidencia-generada.md)). Esta guía cuenta cómo se escribe un ejemplo, cómo se pide que se siga paso a paso o que se vea por rayos X, qué hace la herramienta con todo ello y qué hacer cuando protesta.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../diagramas/la-evidencia-oscuro.svg">
+  <img src="../diagramas/la-evidencia.svg" alt="De dónde sale un resultado. Un programa y lo que se espera de él se ejecutan aparte, sin red y con límites. Lo que ocurre se guarda junto a la huella del programa. El capítulo enseña ese archivo. Si alguien cambia el programa y no lo vuelve a ejecutar, la huella no coincide y la comprobación lo dice." width="838">
+</picture>
+
 ## Un ejemplo en cinco minutos
 
-**1. Crea su carpeta.** `ejemplos/<capítulo>/<nombre>/`, con nombres en minúsculas, cifras y guiones: `ejemplos/memoria-virtual/copia-en-escritura/`. El identificador del ejemplo es `memoria-virtual/copia-en-escritura`.
+**1. Crea su carpeta.** `ejemplos/<capítulo>/<nombre>/`, con nombres en minúsculas, cifras y guiones: `ejemplos/fallos-de-pagina/copiar-al-escribir/`. El identificador del ejemplo es `fallos-de-pagina/copiar-al-escribir`.
 
 **2. Escribe el programa.** Quince líneas que enseñen una sola cosa valen más que cien que lo enseñen todo.
 
@@ -12,25 +17,25 @@ Lo que el libro enseña como salida de un programa lo ha escrito ese programa al
 
 ```json
 {
-  "id": "memoria-virtual/copia-en-escritura",
-  "titulo": "El hijo no copia la memoria hasta que escribe",
+  "id": "fallos-de-pagina/copiar-al-escribir",
+  "titulo": "Quién copia las páginas después de fork, y cuándo",
   "archivos": ["copia.c"],
   "pasos": [
     {
       "id": "ejecutar",
       "titulo": "Compilar y ejecutar",
-      "orden": "gcc -std=c23 -Wall -O0 copia.c -o copia && ./copia",
-      "espera": { "clase": "exito", "salida": { "contiene": "el padre sigue viendo 1" } }
+      "orden": "gcc -std=gnu23 -Wall -O2 copia.c -o copia && ./copia",
+      "espera": { "clase": "exito", "salida": { "contiene": "el hijo escribe" } }
     }
   ],
-  "determinista": true
+  "determinista": false
 }
 ```
 
 **4. Ejecútalo:**
 
 ```sh
-pnpm ejemplos memoria-virtual/copia-en-escritura
+pnpm ejemplos fallos-de-pagina/copiar-al-escribir
 ```
 
 Si todo va bien, aparece `resultados.json` en la carpeta. Léelo: es exactamente lo que verá el lector.
@@ -38,8 +43,8 @@ Si todo va bien, aparece `resultados.json` en la carpeta. Léelo: es exactamente
 **5. Úsalo** en el capítulo y sube la carpeta entera, con `resultados.json`:
 
 ```mdx
-<Codigo ejemplo="memoria-virtual/copia-en-escritura" archivo="copia.c" region="hijo" />
-<Salida ejemplo="memoria-virtual/copia-en-escritura" paso="ejecutar" />
+<Codigo ejemplo="fallos-de-pagina/copiar-al-escribir" archivo="copia.c" region="hijo" />
+<Salida ejemplo="fallos-de-pagina/copiar-al-escribir" paso="ejecutar" />
 ```
 
 Los catorce ejemplos de `ejemplos/_modelos/` sirven de plantilla: hay uno por lenguaje y por cada forma de fallar, y cinco que se siguen paso a paso.
@@ -57,7 +62,7 @@ Los catorce ejemplos de `ejemplos/_modelos/` sirven de plantilla: hay uno por le
 | Que lo descubre un detector | `-fsanitize=thread` en la orden y `{ "clase": "detectado-por", "herramienta": "thread", "aviso": "data race" }` | `<Salida … />` | `carrera-entre-hilos` |
 | Un trozo del código | `// region: nombre` y `// endregion` en el archivo | `<Codigo ejemplo="…" archivo="…" region="nombre" />` | |
 | El programa avanzando, con su memoria | la clave `ejecucion` ([paso a paso](#paso-a-paso)) | `<Ejecucion id="…" />` | `lista-enlazada`, `objeto-que-se-mueve`, `nombres-en-python`, `referencias-en-java` |
-| Cómo baja una construcción hasta la máquina | una carpeta `rayosx/rx-nombre/` ([rayos X](#rayos-x)) | `<RayosX id="rx-nombre" />` | |
+| Cómo baja una construcción hasta la máquina | una carpeta `rayosx/<rx-nombre>/` ([rayos X](#rayos-x)) | `<RayosX id="rx-nombre" />` | |
 
 Para las siete primeras filas, después basta con `pnpm ejemplos <capítulo>/<nombre>` y subir la carpeta con lo que haya generado. Para seguir el programa paso a paso, además, `pnpm ejecuciones <capítulo>/<nombre>`. Los rayos X van aparte, con `pnpm rayosx rx-<nombre>`.
 
@@ -67,7 +72,7 @@ Para las siete primeras filas, después basta con `pnpm ejemplos <capítulo>/<no
 |---|---|
 | `id` | `<capítulo>/<nombre>`, igual que la carpeta. |
 | `titulo` | Lo que enseña, como lo diría el capítulo. |
-| `archivos` | Todo lo que el ejemplo necesita, en el orden en que quieres mostrarlo. Puede haber subcarpetas: `src/main.rs`. Lo que no está aquí no se copia y no existe para el programa. |
+| `archivos` | Todo lo que el ejemplo necesita, en el orden en que quieres mostrarlo. Puede haber subcarpetas: `fuentes/main.rs`. Lo que no está aquí no se copia y no existe para el programa. |
 | `pasos` | Lo que se ejecuta, en orden. Al menos uno. |
 | `determinista` | `true` si dos ejecuciones escriben lo mismo. `false` si hay hilos que compiten, tiempos, números al azar o memoria sin inicializar. |
 
@@ -79,7 +84,7 @@ Cada paso:
 | `titulo` | Lo que hace, para el lector. |
 | `orden` | Se ejecuta con `bash -c` en la carpeta del ejemplo. Los pasos comparten la carpeta: lo que compila uno lo puede ejecutar el siguiente. |
 | `espera` | Qué tiene que ocurrir (ver abajo). |
-| `limites` | Opcional: `{ "segundos": 300, "memoriaMiB": 4096 }`. Por omisión, 120 s y 2.048 MiB. |
+| `limites` | Opcional: `{ "segundos": 300, "memoriaMiB": 4096 }`. Por omisión, 120 s y 2048 MiB. |
 
 ## Qué puede esperar un paso
 
@@ -115,7 +120,7 @@ Cada ejecución empieza en una copia nueva de los archivos declarados, montada e
 - no ve tu carpeta personal ni el repositorio, y no puede escribir fuera de su carpeta;
 - no tiene red;
 - ve las mismas herramientas del sistema que tú, en el mismo orden. Rust y Node, si los instalaste en tu carpeta personal, se montan aparte;
-- tiene como mucho 120 s de reloj, 2.048 MiB de memoria (contando lo que escriba en `/tmp`), 512 procesos, archivos de 256 MiB y 1 MiB de salida por canal. Lo que se pase se corta y el paso falla, sin guardar nada;
+- tiene como mucho 120 s de reloj, 2048 MiB de memoria (contando lo que escriba en `/tmp`), 512 procesos, archivos de 256 MiB y 1 MiB de salida por canal. Lo que se pase se corta y el paso falla, sin guardar nada;
 - si usa la tarjeta gráfica (un `.cu`, o `nvcc`, `compute-sanitizer` o `nvidia-smi` en una orden), espera su turno en `/tmp/estratos-gpu.lock`. La espera no cuenta en el límite;
 - si algún archivo suyo incluye `<linux/kvm.h>`, ve `/dev/kvm` y puede crear máquinas virtuales. Los demás ejemplos no lo ven. En un equipo sin `/dev/kvm`, o que no deje abrirlo, `pnpm ejemplos` lo salta, dice por qué y deja `resultados.json` como estaba. Con `pnpm ejecuciones` no se puede: el programa que se graba paso a paso no ve `/dev/kvm`.
 
@@ -253,10 +258,10 @@ Los títulos no forman parte de la huella: corregir una frase no obliga a ejecut
 Para que el lector vea avanzar el programa línea a línea, con sus pilas, su memoria dinámica y sus punteros, añade al manifiesto del ejemplo la clave `ejecucion` y pide que se grabe:
 
 ```sh
-pnpm ejecuciones memoria-virtual/copia-en-escritura
+pnpm ejecuciones fallos-de-pagina/copiar-al-escribir
 ```
 
-La orden sigue el programa, guarda `ejecucion.json` junto a `resultados.json` y tarda unos segundos. Funciona con C, C++, Rust, Python y Java. En el capítulo se enseña con `<Ejecucion id="memoria-virtual/copia-en-escritura" />`.
+La orden sigue el programa, guarda `ejecucion.json` junto a `resultados.json` y tarda unos segundos. Funciona con C, C++, Rust, Python y Java. En el capítulo se enseña con `<Ejecucion id="fallos-de-pagina/copiar-al-escribir" />`.
 
 ```json
 "ejecucion": {
@@ -276,7 +281,7 @@ La orden sigue el programa, guarda `ejecucion.json` junto a `resultados.json` y 
 | `programa` | La orden que lanza lo que se observa: `./ocultar` en C, C++ y Rust; `python3 nombres.py` en Python; `java Paso` en Java. |
 | `funciones` | Opcional. Solo se para dentro de estas funciones. Por omisión, en todas las de los archivos del ejemplo. |
 | `region` | Opcional. Solo se para en las líneas de esa región. |
-| `instantes` | Opcional. Cuántos instantes se guardan como mucho, entre 1 y 5.000. Por omisión, 500. |
+| `instantes` | Opcional. Cuántos instantes se guardan como mucho, entre 1 y 5000. Por omisión, 500. |
 | `comentarios` | Opcional. Lo que el libro dice mientras el programa está en una línea. |
 
 Un comentario no lleva número de línea, porque cambiaría en cuanto alguien añadiese otra por encima. `en` es un trozo del texto de su línea, copiado tal cual, que no puede estar en ninguna otra línea del ejemplo; si el ejemplo tiene varios archivos, `archivo` dice en cuál buscarla. El comentario aparece en todos los instantes en que el programa está en esa línea.

@@ -2,6 +2,11 @@
 
 El explorador es la página `/biblioteca/`: un mapa con todas las obras, que cuenta quién respondió a quién, y debajo la lista, con filtros que se combinan y búsqueda mientras se escribe. Esta guía explica tanto la parte lógica (cómo se prepara el catálogo, cómo se filtra y qué se guarda en la dirección) como las páginas construidas (`/biblioteca/`, `/biblioteca/<obra>/` y `/biblioteca/carpetas/<carpeta>/`). El código de aplicación está en `src/application/biblioteca/`, los componentes en `src/ui/biblioteca/`, las páginas en `src/pages/biblioteca/` y las medidas en `pruebas/explorador/` y `pruebas/navegador/explorador/`.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../diagramas/explorador-oscuro.svg">
+  <img src="../diagramas/explorador.svg" alt="Cómo filtra el explorador de la biblioteca, en tres momentos. Al construir, el catálogo se reduce a lo que hace falta para filtrar. Al llegar al navegador, cada opción se convierte en una fila de casillas, una por obra, encendida o apagada. Con cada cambio, se cruzan las filas: queda encendido lo que lo está en todas." width="838">
+</picture>
+
 ## Del catálogo a la lista
 
 El trabajo se reparte en tres momentos, para que el navegador haga lo mínimo:

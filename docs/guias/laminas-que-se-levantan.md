@@ -2,6 +2,11 @@
 
 En la página se ve un grabado. Al tocar una de sus piezas sale del papel, y debajo se lee todo lo que se sabe de ella. La razón de hacerlo así está en el [ADR 0017](../adr/0017-laminas-que-se-levantan.md). El ejemplo completo es `contenido/laminas/lam-organizacion-de-la-dram/`.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../diagramas/una-lamina-oscuro.svg">
+  <img src="../diagramas/una-lamina.svg" alt="Cómo se hace una lámina. Los datos dicen qué piezas hay, cuánto miden y dónde van. Al construir el libro salen impresas como un grabado de líneas: aquí, un módulo de memoria. Cuando alguien toca una pieza, el mismo dibujo se levanta del papel y se separa en placa, chips y bancos. Al soltarlo, vuelve al papel." width="838">
+</picture>
+
 ## Qué archivos lleva
 
 | Archivo | Qué dice | Hace falta |

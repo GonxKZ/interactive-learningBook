@@ -95,18 +95,19 @@ function linea({ cortados, cabeza }: Estado): readonly Solido[] {
 
 const COLUMNAS = 15;
 /**
- * Los estados por los que pasa esta línea van cerca de las letras que llevan a ellos. Los demás llenan lo que queda, por
- * su número: el sitio en el tablero no quiere decir nada.
+ * Los estados por los que pasa esta línea van cerca de las letras que llevan a ellos, y los últimos, en la fila de
+ * delante, que es la que se ve en todos los pasos. Los demás llenan lo que queda, por su número: el sitio en el tablero
+ * no quiere decir nada.
  */
 const ELEGIDOS = new Map([
-  [0, 3 * COLUMNAS + 4],
-  [1, 3 * COLUMNAS + 2],
+  [0, 3 * COLUMNAS + 3],
+  [1, 2 * COLUMNAS + 2],
   [20, 2 * COLUMNAS + 3],
-  [37, COLUMNAS + 2],
-  [12, 2 * COLUMNAS + 6],
-  [9, 3 * COLUMNAS + 7],
-  [24, 3 * COLUMNAS + 9],
-  [39, 2 * COLUMNAS + 10],
+  [37, 3 * COLUMNAS + 2],
+  [12, 3 * COLUMNAS + 4],
+  [9, 2 * COLUMNAS + 4],
+  [24, 2 * COLUMNAS + 6],
+  [39, 3 * COLUMNAS + 5],
   [5, 3 * COLUMNAS + 13],
 ]);
 const LIBRES = Array.from({ length: 4 * COLUMNAS }, (_, i) => i).filter(
@@ -149,12 +150,13 @@ function automata({ camino, cabeza, marcas }: Estado): readonly Solido[] {
   };
   const saltos = camino.slice(1).flatMap((estado, i) => {
     const antes = camino[i] ?? 0;
-    const lado = Math.sign(clavija(estado)[0] - clavija(antes)[0]) || 1;
+    const lado = Math.sign(clavija(estado)[0] - clavija(antes)[0]);
     return flecha(
       `salto-${String(i)}`,
       'automata',
-      enLaTapa(antes, lado * 1.2),
-      enLaTapa(estado, -lado * 1.2),
+      // En la misma columna va por la derecha, y no pasa por encima de ningún número.
+      enLaTapa(antes, lado === 0 ? 1.3 : lado * 1.2),
+      enLaTapa(estado, lado === 0 ? 1.3 : -lado * 1.2),
       { arco: 1.6 },
       sube,
     );
@@ -163,7 +165,7 @@ function automata({ camino, cabeza, marcas }: Estado): readonly Solido[] {
     ...sube,
     tono: -0.3,
   });
-  const cabezal = caja('cabezal', 'automata', [columna(cabeza), 0.7, -2.35], [1.5, 0.9, 0.9], 'papel', {
+  const cabezal = caja('cabezal', 'automata', [columna(cabeza), 0.7, -2.35], [1, 0.7, 0.9], 'papel', {
     ...sube,
     luz: camino.length > 0 ? 0.8 : 0,
   });

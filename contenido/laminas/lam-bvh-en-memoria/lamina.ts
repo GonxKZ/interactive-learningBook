@@ -183,11 +183,14 @@ const lamina: Lamina = {
         { pieza: 'nodo/eje', texto: 'Se partió por x y el rayo va hacia la derecha. Primero, el primero.' },
         { pieza: 'nodo/otro', texto: 'El lugar del segundo se deja en la pila.' },
         { pieza: 'arbol/primero', texto: 'El siguiente nodo está al lado, y venía en la misma línea.' },
-        { pieza: 'arbol/hoja', texto: 'Y a su lado hay una hoja. Se prueba su triángulo.' },
+        {
+          pieza: 'arbol/hoja',
+          texto: 'Se deja el 3 en la pila. Al lado hay una hoja, y se prueba su triángulo.',
+        },
         {
           pieza: 'arbol/segundo',
           texto:
-            'Cuando se acaba esta mitad, sale de la pila el lugar del segundo hijo y se salta al otro lado.',
+            'Luego sale el 3, que es la otra hoja. Acabada esta mitad sale el 4, y se salta al otro lado.',
         },
       ],
     },

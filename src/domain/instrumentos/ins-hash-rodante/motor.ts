@@ -314,7 +314,7 @@ export const motor: Motor<Configuracion, Estado, Accion, Suceso> = {
           ({ hallazgo }, i) =>
             hallazgo === 'coincide' || (hallazgo === 'esta') === texto.startsWith(patron, i),
         ) &&
-        (texto.indexOf(patron) < 0 || sitio <= texto.indexOf(patron)),
+        (!texto.includes(patron) || sitio <= texto.indexOf(patron)),
     },
   ],
 };

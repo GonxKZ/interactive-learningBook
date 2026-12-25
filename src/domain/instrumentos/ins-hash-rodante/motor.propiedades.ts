@@ -6,8 +6,9 @@ import { falsos, motor } from './motor.ts';
 
 probarAccionesDelLector(mesaDelHash, fc.constant({ tipo: 'seguir' }));
 
+const cifra = fc.integer({ min: 0, max: 9 }).map(String);
 const cifras = (minimo: number, maximo: number): fc.Arbitrary<string> =>
-  fc.string({ unit: fc.constantFrom(...'0123456789'), minLength: minimo, maxLength: maximo });
+  fc.string({ unit: cifra, minLength: minimo, maxLength: maximo });
 
 test.prop([cifras(4, 12), cifras(2, 4), fc.integer({ min: 2, max: 9999 })])(
   'para en la primera aparición, y solo compara donde coinciden los restos',

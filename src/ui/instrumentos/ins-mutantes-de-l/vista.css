@@ -261,9 +261,13 @@
     border: 0;
   }
 
+  .mutantes__otra span {
+    flex: none;
+  }
+
   .mutantes__otra input {
     box-sizing: border-box;
-    min-inline-size: 0;
+    min-inline-size: 3rem;
     inline-size: 6rem;
     block-size: 2.75rem;
     padding-inline: var(--e2);

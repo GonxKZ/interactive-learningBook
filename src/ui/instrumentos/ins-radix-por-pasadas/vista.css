@@ -38,9 +38,9 @@
     grid-column: 2;
   }
 
-  .radix__titulo {
+  .radix > .radix__titulo {
     grid-column: 1 / -1;
-    padding-block-end: 0.5rem;
+    padding-block-end: 0.625rem;
   }
 
   .radix__titulo > span,

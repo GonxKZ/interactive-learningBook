@@ -1,0 +1,268 @@
+/** Una partida contra el protocolo: quien reparte los mensajes elige a quién oye cada máquina, de una en una. */
+import { acaba, caben, desempateDe, MAQUINAS, maneras, propone, terna, trasLaRonda } from './ronda.ts';
+import type { Acaba, Bit, Foto, Maquina, Oye, Terna } from './ronda.ts';
+
+/** Lo que hace la red si nadie elige: buscar que siga la duda, como `adversario.py`, o entregarlo todo a tiempo. */
+export type Red = 'adversaria' | 'buena';
+
+export interface Configuracion {
+  readonly valores: Terna<Bit>;
+  readonly muerta: Maquina | null;
+  readonly red: Red;
+  readonly puedeMorir: boolean;
+}
+
+/** A quién oye cada una en media ronda. `null` si todavía no se ha elegido. */
+export type Reparto = Terna<Oye | null>;
+
+export interface Ronda {
+  /** Cómo estaban al empezar. */
+  readonly foto: Foto;
+  readonly primera: Reparto;
+  readonly segunda: Reparto;
+}
+
+export interface Estado extends Ronda {
+  readonly numero: number;
+  readonly pasadas: readonly Ronda[];
+  readonly red: Red;
+  readonly puedeMorir: boolean;
+}
+
+export type Accion =
+  | { readonly tipo: 'oye'; readonly maquina: Maquina; readonly a: Oye }
+  | { readonly tipo: 'muere'; readonly maquina: Maquina };
+
+export type Suceso =
+  | {
+      readonly tipo: 'propone';
+      readonly maquina: Maquina;
+      readonly a: Oye;
+      readonly oido: readonly Bit[];
+      readonly que: Bit | null;
+    }
+  | {
+      readonly tipo: 'acaba';
+      readonly maquina: Maquina;
+      readonly a: Oye;
+      readonly propuestas: number;
+      readonly valor: Bit;
+      readonly decide: boolean;
+    }
+  | { readonly tipo: 'muere'; readonly maquina: Maquina }
+  /** Hasta ahora se podía acabar decidiendo este, y ya no. */
+  | { readonly tipo: 'ya-no-cabe'; readonly bit: Bit }
+  | { readonly tipo: 'no-procede' };
+
+export interface Paso {
+  readonly estado: Estado;
+  readonly sucesos: readonly Suceso[];
+}
+
+const POR_ELEGIR: Reparto = [null, null, null];
+
+export const iniciar = ({ valores, muerta, red, puedeMorir }: Configuracion): Estado => ({
+  foto: { valores, decidido: [null, null, null], desempate: desempateDe(1), muerta },
+  primera: POR_ELEGIR,
+  segunda: POR_ELEGIR,
+  numero: 1,
+  pasadas: [],
+  red,
+  puedeMorir,
+});
+
+/* — Lo que se sabe de la ronda ————————————————————————————————————————————————————— */
+
+export const estaViva = ({ foto }: Pick<Estado, 'foto'>, maquina: Maquina): boolean =>
+  maquina !== foto.muerta;
+const lasVivas = (estado: Pick<Estado, 'foto'>): readonly Maquina[] =>
+  MAQUINAS.filter((maquina) => estaViva(estado, maquina));
+
+/** Lo que propone una máquina, o `undefined` si no ha oído a nadie todavía. */
+export function loQuePropone({ foto, primera }: Ronda, maquina: Maquina): Bit | null | undefined {
+  const oye = primera[maquina];
+  return oye === null ? undefined : propone(oye.map((otra) => foto.valores[otra]));
+}
+
+/** Cómo acaba la ronda una máquina, o `undefined` si le falta la segunda mitad. */
+export function comoAcaba(ronda: Ronda, maquina: Maquina): Acaba | undefined {
+  const oye = ronda.segunda[maquina];
+  if (oye === null) return undefined;
+  return acaba(
+    oye.map((otra) => loQuePropone(ronda, otra) ?? null),
+    ronda.foto.desempate,
+  );
+}
+
+/** Lo que ha decidido, en esta ronda o en otra. */
+export const loDecidido = (ronda: Ronda, maquina: Maquina): Bit | null => {
+  const ahora = comoAcaba(ronda, maquina);
+  return ronda.foto.decidido[maquina] ?? (ahora?.decide === true ? ahora.valor : null);
+};
+
+type Mitad = 'primera' | 'segunda';
+/** La media ronda en la que están, y a quién le falta elegir. `null` si la ronda ya está entera. */
+function loQueFalta(estado: Estado): { readonly mitad: Mitad; readonly maquina: Maquina } | null {
+  for (const mitad of ['primera', 'segunda'] as const)
+    for (const maquina of lasVivas(estado)) if (estado[mitad][maquina] === null) return { mitad, maquina };
+  return null;
+}
+
+const completa = (reparto: Reparto): Terna<Oye> => terna((maquina) => reparto[maquina] ?? []);
+const fotoFinal = (ronda: Ronda): Foto =>
+  trasLaRonda(ronda.foto, completa(ronda.primera), completa(ronda.segunda));
+
+/** Cuando la ronda está entera, empieza la siguiente. */
+function alDia(estado: Estado): Estado {
+  if (loQueFalta(estado) !== null) return estado;
+  const { foto, primera, segunda, pasadas, numero } = estado;
+  return {
+    ...estado,
+    foto: fotoFinal(estado),
+    primera: POR_ELEGIR,
+    segunda: POR_ELEGIR,
+    numero: numero + 1,
+    pasadas: [...pasadas, { foto, primera, segunda }],
+  };
+}
+
+const sinEmpezar = ({ primera, segunda }: Ronda): boolean =>
+  [...primera, ...segunda].every((oye) => oye === null);
+
+/* — Lo que todavía cabe ————————————————————————————————————————————————————————————— */
+
+const conOido = (estado: Estado, mitad: Mitad, maquina: Maquina, a: Oye): Estado => ({
+  ...estado,
+  [mitad]: terna((otra) => (otra === maquina ? a : estado[mitad][otra])),
+});
+
+/** Todas las maneras de acabar la ronda en la que están. */
+function* finales(estado: Estado): Generator<Foto> {
+  const falta = loQueFalta(estado);
+  if (falta === null) yield fotoFinal(estado);
+  else
+    for (const a of maneras(falta.maquina, estado.foto.muerta))
+      yield* finales(conOido(estado, falta.mitad, falta.maquina, a));
+}
+
+/** Las decisiones a las que se puede llegar desde aquí, con cualquier retraso y aunque se muera una. */
+export function loQueCabe(estado: Estado): readonly Bit[] {
+  if (sinEmpezar(estado)) return caben(estado.foto);
+  const juntas = new Set<Bit>();
+  for (const foto of finales(estado)) {
+    for (const bit of caben(foto)) juntas.add(bit);
+    if (juntas.size === 2) break;
+  }
+  return [...juntas].toSorted((uno, otro) => uno - otro);
+}
+
+/** Si queda alguna manera de acabar la ronda sin que decida nadie y con las dos decisiones posibles. */
+function puedeSeguirLaDuda(estado: Estado): boolean {
+  for (const foto of finales(estado))
+    if (foto.decidido.every((uno) => uno === null) && caben(foto).length === 2) return true;
+  return false;
+}
+
+/* — Lo que puede ocurrir ———————————————————————————————————————————————————————————— */
+
+const hanAcabado = (estado: Estado): boolean =>
+  loQueFalta(estado) === null && lasVivas(estado).every((maquina) => loDecidido(estado, maquina) !== null);
+
+export function alternativas(estado: Estado): readonly Accion[] {
+  if (hanAcabado(estado)) return [];
+  const siguiente = alDia(estado);
+  const falta = loQueFalta(siguiente);
+  if (falta === null) return [];
+  const { maquina } = falta;
+  const { muerta } = siguiente.foto;
+  const mueren = siguiente.puedeMorir && muerta === null && sinEmpezar(siguiente) ? MAQUINAS : [];
+  return [
+    ...maneras(maquina, muerta).map((a): Accion => ({ tipo: 'oye', maquina, a })),
+    ...mueren.map((una): Accion => ({ tipo: 'muere', maquina: una })),
+  ];
+}
+
+const mismas = (unas: Oye, otras: Oye): boolean => unas.join() === otras.join();
+
+/**
+ * La adversaria coge lo primero que deja la puerta abierta a las dos decisiones. La buena entrega todo a tiempo, y desde
+ * la tercera ronda repite lo que haya pasado dos antes, para que quien lea no tenga que elegir lo mismo cada vez.
+ */
+export function siguiente(estado: Estado): Accion | null {
+  if (hanAcabado(estado)) return null;
+  const actual = alDia(estado);
+  const falta = loQueFalta(actual);
+  if (falta === null) return null;
+  const { mitad, maquina } = falta;
+  const pueden = maneras(maquina, actual.foto.muerta);
+  const todas = pueden.at(-1) ?? [];
+  if (actual.red === 'adversaria') {
+    const mala = pueden.find((a) => puedeSeguirLaDuda(conOido(actual, mitad, maquina, a)));
+    return { tipo: 'oye', maquina, a: mala ?? todas };
+  }
+  const entonces = actual.pasadas.at(-2)?.[mitad][maquina] ?? null;
+  const sigue = entonces === null ? undefined : pueden.find((a) => mismas(a, entonces));
+  return { tipo: 'oye', maquina, a: sigue ?? todas };
+}
+
+function oir(estado: Estado, mitad: Mitad, maquina: Maquina, a: Oye): Paso {
+  const nuevo = conOido(estado, mitad, maquina, a);
+  if (mitad === 'primera')
+    return {
+      estado: nuevo,
+      sucesos: [
+        {
+          tipo: 'propone',
+          maquina,
+          a,
+          oido: a.map((otra) => estado.foto.valores[otra]),
+          que: loQuePropone(nuevo, maquina) ?? null,
+        },
+      ],
+    };
+  const { valor, decide } = comoAcaba(nuevo, maquina) ?? { valor: estado.foto.desempate, decide: false };
+  const propuestas = a.filter((otra) => (loQuePropone(nuevo, otra) ?? null) !== null).length;
+  return { estado: nuevo, sucesos: [{ tipo: 'acaba', maquina, a, propuestas, valor, decide }] };
+}
+
+/** Acepta cualquier acción en cualquier estado. */
+export function reducir(antes: Estado, accion: Accion): Paso {
+  const noProcede: Paso = { estado: antes, sucesos: [{ tipo: 'no-procede' }] };
+  if (hanAcabado(antes)) return noProcede;
+  const estado = alDia(antes);
+  const { maquina } = accion;
+  if (!estaViva(estado, maquina)) return noProcede;
+  const cabian = loQueCabe(antes);
+  const contar = (paso: Paso): Paso => {
+    const quedan = loQueCabe(paso.estado);
+    const fuera = cabian.filter((bit) => !quedan.includes(bit));
+    return {
+      estado: paso.estado,
+      sucesos: [...paso.sucesos, ...fuera.map((bit): Suceso => ({ tipo: 'ya-no-cabe', bit }))],
+    };
+  };
+  if (accion.tipo === 'muere') {
+    if (!estado.puedeMorir || estado.foto.muerta !== null || !sinEmpezar(estado)) return noProcede;
+    return contar({
+      estado: { ...estado, foto: { ...estado.foto, muerta: maquina } },
+      sucesos: [{ tipo: 'muere', maquina }],
+    });
+  }
+  const falta = loQueFalta(estado);
+  const a = maneras(maquina, estado.foto.muerta).find((una) => mismas(una, accion.a));
+  if (falta === null || a === undefined || estado[falta.mitad][maquina] !== null) return noProcede;
+  return contar(oir(estado, falta.mitad, maquina, a));
+}
+
+/** Medias rondas enteras que han pasado. */
+export function mitadesHechas(estado: Estado): number {
+  const falta = loQueFalta(estado);
+  const deEsta = falta === null ? 2 : falta.mitad === 'segunda' ? 1 : 0;
+  return 2 * (estado.numero - 1) + deEsta;
+}
+
+/** Lo que cabía al empezar cada ronda, y lo que cabe ahora. */
+export const elCamino = (estado: Estado): readonly (readonly Bit[])[] => [
+  ...[...estado.pasadas, estado].map(({ foto }) => caben(foto)),
+  loQueCabe(estado),
+];

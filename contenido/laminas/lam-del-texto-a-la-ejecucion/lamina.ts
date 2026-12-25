@@ -7,7 +7,8 @@ const lamina: Lamina = {
   omite: [
     'Que se mezclan. HotSpot interpreta, compila funciones y además puede cargar código compilado antes.',
     'Los niveles. Una máquina con JIT suele llevar dos o tres compiladores, de uno rápido a uno que optimiza más.',
-    'El tamaño de cada cosa. Todas las cajas parecen iguales, y lo que acompaña al programa puede ser mayor que todo lo demás junto.',
+    'El tamaño de cada cosa. Lo que acompaña al programa puede ser mayor que todo lo demás junto.',
+    'Cuánto se tarda en compilar algo. Aquí basta con llamar cinco veces a `suma`, para que quepan en el dibujo.',
   ],
   fuentes: [
     {
@@ -102,6 +103,9 @@ const lamina: Lamina = {
       queEs: 'Una lista de instrucciones. Python la guarda en un `.pyc` y Java en un `.class`.',
       porQue: 'Es más corta que el código de un procesador de verdad, y no es de ninguno.',
       sinElla: 'La máquina no tendría nada que ejecutar.',
+      detalle: [
+        'Las tres instrucciones de la lámina son las que hace V8 con `suma`, cada una con su posición.',
+      ],
     },
     {
       id: 'maquina/bucle',
@@ -139,6 +143,9 @@ const lamina: Lamina = {
       queEs: 'Código máquina en un archivo, para un procesador y un sistema.',
       porQue: 'Se puede llevar a otro ordenador igual y borrar el compilador.',
       sinElla: 'Habría que compilar cada vez.',
+      detalle: [
+        'Estos cuatro bytes son los que deja GCC para `suma`. Los tres primeros suman y el último vuelve.',
+      ],
     },
     {
       id: 'funciones',
@@ -221,6 +228,7 @@ const lamina: Lamina = {
         'Las operaciones de una vuelta, en fila y sin ramas. Lo que hay dentro de las funciones llamadas también va.',
       porQue: 'Una fila así se optimiza con facilidad.',
       sinElla: 'No habría nada que compilar.',
+      detalle: ['En el programa pone `suma(s, i)`, y aquí queda `s + i`.'],
     },
     {
       id: 'trazas/codigo',

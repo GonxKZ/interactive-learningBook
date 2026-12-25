@@ -33,6 +33,8 @@ const COMO: Readonly<Record<Orden, Como>> = {
 export interface Estado {
   /** Hasta qué orden se ha llegado. En los demás aún no se ha movido nada ni hay nada puesto. */
   readonly llega: number;
+  /** En cuáles se habla de lo de después. Si no se dice, en las cinco. */
+  readonly despuesEn?: readonly Orden[];
   /** Lo que se enciende, por el `id` del sólido. */
   readonly luces: readonly string[];
 }
@@ -52,7 +54,11 @@ const PASOS: Readonly<Record<string, readonly Estado[]>> = {
   'lo-que-se-escapa': [
     { ...REPOSO, luces: ['despues-release', 'sube-release'] },
     { ...REPOSO, luces: ['antes-acquire', 'baja-acquire'] },
-    { ...REPOSO, luces: ['operacion-release', 'despues-release', 'sube-release'] },
+    {
+      ...REPOSO,
+      despuesEn: ['release', 'acquire'],
+      luces: ['operacion-release', 'despues-release', 'sube-release', 'operacion-acquire'],
+    },
     { ...REPOSO, luces: ['estante-seq-cst', 'tapa-seq-cst', 'poste', 'en-el-poste-x'] },
   ],
 };
@@ -84,24 +90,22 @@ const luzDe = ({ luces }: Estado, id: string): number => (luces.includes(id) ? 1
 /** Todo se cuelga de la cara de su tabla. */
 const EN_LA_CARA = TABLA.grueso;
 
-interface Colgado {
-  readonly id: string;
-  readonly pieza: string;
-  readonly dice: string;
-  readonly x: number;
-  readonly y: number;
-}
+type Que = 'antes' | 'despues';
+/** De qué pieza es lo de antes o lo de después de una tabla. Donde no se habla de ello, de la propia tabla. */
+const piezaDe = ({ despuesEn = ORDENES }: Estado, cual: Orden, que: Que): string =>
+  que === 'antes' || despuesEn.includes(cual) ? que : cual;
 
-function bloque(estado: Estado, { id, pieza, dice, x, y }: Colgado): Solido {
-  const lado = pieza === 'antes' ? -1 : 1;
+function bloque(estado: Estado, cual: Orden, que: Que, y: number): Solido {
+  const lado = que === 'antes' ? -1 : 1;
+  const id = `${que}-${cual}`;
   return dePie(
     id,
-    pieza,
-    [x + lado * ARRIMO, y, EN_LA_CARA],
+    piezaDe(estado, cual, que),
+    [xDe(cual) + lado * ARRIMO, y, EN_LA_CARA],
     [BLOQUE.ancho, BLOQUE.alto, BLOQUE.grueso],
-    pieza === 'antes' ? 'papel' : 'estaño',
+    que === 'antes' ? 'papel' : 'estaño',
     {
-      renglones: [dice],
+      renglones: [que === 'antes' ? 'antes' : 'después'],
       cuerpo: 1.5,
       letra: 'interfaz',
       luz: luzDe(estado, id),
@@ -112,13 +116,9 @@ function bloque(estado: Estado, { id, pieza, dice, x, y }: Colgado): Solido {
 }
 
 /** El sitio que ha dejado un bloque al irse, y la flecha por donde ha pasado. */
-function loQueSeVa(
-  estado: Estado,
-  cual: Orden,
-  que: 'antes' | 'despues',
-  seHaIdo: boolean,
-): readonly Solido[] {
+function loQueSeVa(estado: Estado, cual: Orden, que: Que, seHaIdo: boolean): readonly Solido[] {
   const lado = que === 'antes' ? -1 : 1;
+  const pieza = piezaDe(estado, cual, que);
   const x = xDe(cual);
   const id = `${que === 'antes' ? 'baja' : 'sube'}-${cual}`;
   const de: V3 = [x + lado * PASO, Y[que] + BLOQUE.alto / 2, EN_LA_CARA + 0.3];
@@ -129,13 +129,13 @@ function loQueSeVa(
   return [
     dePie(
       `sitio-de-${que}-${cual}`,
-      que,
+      pieza,
       [x + lado * ARRIMO, Y[que], EN_LA_CARA],
       [BLOQUE.ancho, BLOQUE.alto, 0.04],
       'carton',
       { tono: -0.35 },
     ),
-    ...flecha(id, que, de, a, { tendida: seHaIdo, arco: 0, radio: 0.15 }, { luz: luzDe(estado, id) }),
+    ...flecha(id, pieza, de, a, { tendida: seHaIdo, arco: 0, radio: 0.15 }, { luz: luzDe(estado, id) }),
   ];
 }
 
@@ -188,14 +188,8 @@ function tabla(estado: Estado, cual: Orden): readonly Solido[] {
     ),
     ...loQueSeVa(estado, cual, 'antes', baja),
     ...loQueSeVa(estado, cual, 'despues', sube),
-    bloque(estado, {
-      ...{ id: `antes-${cual}`, pieza: 'antes', dice: 'antes', x },
-      y: baja ? Y.abajoDelTodo : Y.antes,
-    }),
-    bloque(estado, {
-      ...{ id: `despues-${cual}`, pieza: 'despues', dice: 'después', x },
-      y: sube ? Y.arribaDelTodo : Y.despues,
-    }),
+    bloque(estado, cual, 'antes', baja ? Y.abajoDelTodo : Y.antes),
+    bloque(estado, cual, 'despues', sube ? Y.arribaDelTodo : Y.despues),
     ...cierre(estado, cual, 'estante'),
     ...cierre(estado, cual, 'tapa'),
   ];
@@ -206,7 +200,9 @@ function tabla(estado: Estado, cual: Orden): readonly Solido[] {
 const A_SU_ALTURA = Y.operacion + OPERACION.alto / 2;
 const POSTE = xDe('seq-cst') + 7.4;
 /** Lo que mide la placa redonda de un valor. */
-const VALOR = 1.65;
+const VALOR = 1.95;
+/** Entre dos tablas, un poco más cerca de la que lo escribe, para no meterse debajo del estante de la otra. */
+const A_SU_DERECHA = ENTRE / 2 - 0.25;
 /** Por dónde va la varilla: atraviesa las operaciones, y pasa por delante de las flechas. */
 const Z_VARILLA = 1.05;
 
@@ -218,16 +214,14 @@ const valor = (estado: Estado, cual: Orden): readonly Solido[] => {
     ? []
     : [
         {
-          ...caja(
-            id,
-            'operacion/fila',
-            [xDe(cual) + ENTRE / 2, A_SU_ALTURA, Z_VARILLA - 0.2],
-            [VALOR, 0.45, VALOR],
-            'cobre',
-          ),
+          id,
+          pieza: 'operacion/fila',
           forma: 'cilindro',
+          en: [xDe(cual) + A_SU_DERECHA, A_SU_ALTURA, Z_VARILLA - 0.2],
+          mide: [VALOR, 0.45, VALOR],
+          material: 'cobre',
           giro: [90, 0, 0],
-          impresos: [{ texto: String(deja), en: [0, 0], cuerpo: 1.3, letra: 'codigo' }],
+          impresos: [{ texto: String(deja), en: [0, 0], cuerpo: 1.65, letra: 'codigo' }],
           luz: luzDe(estado, id),
         },
       ];
@@ -248,7 +242,7 @@ function filas(estado: Estado): readonly Solido[] {
     const llega =
       siguiente !== undefined ? xDe(siguiente) - OPERACION.ancho / 2 : llegado ? POSTE - 1.25 : null;
     if (COMO[cual].deja === undefined) return llega === null ? [] : [[sale, llega]];
-    const [antes, despues] = [xDe(cual) + ENTRE / 2 - VALOR / 2, xDe(cual) + ENTRE / 2 + VALOR / 2];
+    const [antes, despues] = [xDe(cual) + A_SU_DERECHA - VALOR / 2, xDe(cual) + A_SU_DERECHA + VALOR / 2];
     return [[sale, antes], ...(llega === null ? [] : [[despues, llega] as const])];
   });
   const mas: Mas = { aparte: [0, 0, 0.8], turno: 0.4 };

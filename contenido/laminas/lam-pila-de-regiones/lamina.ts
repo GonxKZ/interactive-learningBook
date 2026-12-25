@@ -88,10 +88,11 @@ const lamina: Lamina = {
   titulo: 'Regiones que guardan y regiones que comparan',
   pregunta: 'Las dos se llaman regiones. ¿Cuál decide dónde está un valor?',
   omite: [
+    'De `elimpair.sml`, el programa del manual, solo está el par. Faltan el `if` que elige entre dos y lo que se hace después con él.',
     'En el ML Kit, lo que cabe en una palabra de la máquina, como un entero, no va a ninguna región.',
     'El ML Kit puede llevar además un recolector de basura, que viene encendido si no se le dice otra cosa.',
   ],
-  fuentes: [kit('§1.2 y §2.3'), nomicon],
+  fuentes: [kit('§1.2, §2.3 y §3.4, figura 3.1'), nomicon],
   piezas: [...elKit, ...rust],
   relaciones: [
     {

@@ -6,6 +6,10 @@ const lamina: Lamina = {
   pregunta: '¿Cuánto quita cada capa, y quién lo decide?',
   omite: [
     'La ciudad está inventada, y sus números salen de contarlos con dos cámaras.',
+    'La maqueta es un barrio de nueve manzanas por cuatro. Los números son de la ciudad entera, que tiene 50 por 50.',
+    'El helicóptero está a casi dos kilómetros del barrio. Aquí solo dice desde qué lado mira.',
+    'La imagen solo está pintada para la cámara de la acera. Desde el aire, la pantalla se queda apagada.',
+    'En el programa, los árboles, las farolas y las papeleras comparten malla. Con una distinta para cada uno habría más llamadas.',
     'Un motor puede poner las capas en otro orden, o saltarse alguna.',
     'Las sombras vuelven a hacer todo el camino, con la luz en el sitio de la cámara.',
   ],
@@ -186,14 +190,38 @@ const lamina: Lamina = {
       id: 'desde-la-acera',
       titulo: 'Desde la acera',
       pasos: [
-        { pieza: 'ciudad', texto: 'Hay 40 000 objetos.' },
-        { pieza: 'arbol', texto: 'La CPU baja por el árbol desde la caja de toda la ciudad.' },
-        { pieza: 'frustum', texto: 'Ha probado 1836 planos y quedan 8423 objetos.' },
-        { pieza: 'profundidad', texto: 'Las fachadas de los lados llenan la pantalla.' },
-        { pieza: 'oclusion', texto: 'Solo 126 cajas dejan algún píxel delante.' },
-        { pieza: 'detalle', texto: 'Casi todos llevan la versión basta. Son 12 540 triángulos.' },
-        { pieza: 'instancias', texto: 'Hay dos mallas con dos versiones, cuatro llamadas.' },
-        { pieza: 'gpu', texto: 'En la imagen salen 103 objetos.' },
+        { pieza: 'ciudad', texto: 'Hay 40 000 objetos. En la maqueta se ve un barrio.' },
+        {
+          pieza: 'arbol',
+          texto:
+            'La CPU baja por el árbol desde la caja de toda la ciudad. Las oscuras quedan fuera y las doradas, dentro. Ninguna de las dos se abre.',
+        },
+        {
+          pieza: 'frustum',
+          texto: 'Ha probado 1836 planos y quedan 8423 objetos. Los que sobran se hunden en la mesa.',
+        },
+        {
+          pieza: 'profundidad',
+          texto:
+            'Las fachadas de los lados llenan la pantalla. De cada píxel se apunta lo lejos que está, aquí más oscuro cuanto más cerca.',
+        },
+        {
+          pieza: 'oclusion',
+          texto: 'Solo 126 cajas dejan algún píxel delante. Las que hay en el barrio están en color.',
+        },
+        {
+          pieza: 'detalle',
+          texto:
+            'Once edificios llevan la versión buena, con sus ventanas, y los demás, la basta. De 40 800 triángulos se pasa a 12 540.',
+        },
+        {
+          pieza: 'instancias',
+          texto: 'Un edificio y un árbol, cada uno en dos versiones, son cuatro llamadas.',
+        },
+        {
+          pieza: 'gpu',
+          texto: 'En la imagen salen 103 objetos. Cada fachada lleva el color que tiene en la maqueta.',
+        },
       ],
     },
     {

@@ -215,6 +215,22 @@ const pagina = (tokens: string): string => `
         return { quien: material + ' ' + tono + ', en ' + tinta, caras, impresas, alrededor: alrededor.length, peor: parte(alrededor, 0.05) };
       }));
     };
+    // Si cada letra es clara, con todo encendido y al apagarlo en la misma escena.
+    globalThis.alApagar = () => {
+      puntosDe(montaje('███', { tapado: false, giro: 0 }), {}, []);
+      const { gl } = motor;
+      const escala = gl.drawingBufferWidth / gl.canvas.getBoundingClientRect().width;
+      return [0, 0.35].map((foco) => {
+        escena.fijar({ foco }); escena.avanzar(1); escena.pintar({ muestras: 4 });
+        gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+        return piezas.flatMap(({ id, x, z }) => tintas.map((tinta, i) => {
+          const p = enLaCara(x, z, 0)([0, sitio(i)]);
+          const punto = new Uint8Array(4);
+          gl.readPixels(Math.round(p.x * escala), Math.round(gl.drawingBufferHeight - 1 - p.y * escala), 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, punto);
+          return { quien: id + ', en ' + tinta, clara: claridadEn({ datos: punto }, 0) > 0.2 };
+        }));
+      });
+    };
     // Con qué claridad cambia de tinta un texto, al ir aclarando la escena y al volver a oscurecerla.
     globalThis.cambios = () => {
       puntosDe(enDos('█'.repeat(11), false), {}, [], 1);
@@ -270,6 +286,7 @@ declare global {
       materia: number,
     ) => { readonly encima: number; readonly cerrado: number; readonly abierto: number };
     partidas: () => readonly Partida[];
+    alApagar: () => readonly (readonly { readonly quien: string; readonly clara: boolean }[])[];
     cambios: () => readonly {
       readonly material: string;
       readonly sube: readonly number[];
@@ -280,9 +297,11 @@ declare global {
 }
 
 const ESTADOS = [
-  { nombre: 'en reposo', tapado: false, mandos: {}, resaltada: false },
-  { nombre: 'resaltada', tapado: false, mandos: { foco: 1 }, resaltada: true },
-  { nombre: 'en sombra', tapado: true, mandos: {}, resaltada: false },
+  { nombre: 'en reposo', tapado: false, mandos: {}, resaltada: false, pide: CONTRASTE },
+  { nombre: 'resaltada', tapado: false, mandos: { foco: 1 }, resaltada: true, pide: CONTRASTE },
+  { nombre: 'en sombra', tapado: true, mandos: {}, resaltada: false, pide: CONTRASTE },
+  // Al señalar una pieza, el libro retira las demás hacia el papel, y su letra con ellas.
+  { nombre: 'apagada', tapado: false, mandos: { foco: 0.35 }, resaltada: false, pide: 3 },
 ];
 
 /** `escala` es cuánto mide el dibujo respecto a la ventana entera. Con el procesador, uno a la mitad tarda cuatro veces menos. */
@@ -318,7 +337,7 @@ for (const tema of ['light', 'dark'] as const)
     });
 
 for (const tema of ['light', 'dark'] as const)
-  for (const { nombre, tapado, mandos, resaltada } of ESTADOS)
+  for (const { nombre, tapado, mandos, resaltada, pide } of ESTADOS)
     test(`se lee en todos los materiales, ${nombre}, en ${tema === 'light' ? 'claro' : 'oscuro'}`, async ({
       page,
     }) => {
@@ -332,13 +351,28 @@ for (const tema of ['light', 'dark'] as const)
       if (carpeta !== undefined) await page.screenshot({ path: `${carpeta}/${tema}-${nombre}.png` });
       const cifra = (x: number): string => x.toFixed(3);
       const mal = medidas
-        .filter(({ contraste }) => contraste < CONTRASTE)
+        .filter(({ contraste }) => contraste < pide)
         .map(
           (m) => `${m.quien}: ${cifra(m.contraste)} (letra ${cifra(m.impresa)}, pieza ${cifra(m.debajo)})`,
         );
       expect(medidas).toHaveLength(PIEZAS.length * TINTAS.length);
       expect(mal).toEqual([]);
     });
+
+for (const tema of ['light', 'dark'] as const)
+  test(`al apagarse una pieza, su letra no pasa de blanca a negra ni al revés, en ${tema === 'light' ? 'claro' : 'oscuro'}`, async ({
+    page,
+  }) => {
+    await abrir(page, tema, 0.5);
+    const [encendidas = [], apagadas = []] = await page.evaluate(() => window.alApagar());
+    // Tiene que haber de las dos: si no, la prueba no diría nada.
+    expect(new Set(encendidas.map(({ clara }) => clara)).size).toBe(2);
+    expect(apagadas).toHaveLength(encendidas.length);
+    const cambian = apagadas
+      .filter(({ clara }, i) => clara !== encendidas[i]?.clara)
+      .map(({ quien }) => quien);
+    expect(cambian).toEqual([]);
+  });
 
 for (const tema of ['light', 'dark'] as const)
   test(`una sombra no parte un texto en dos tintas, y se lee a los dos lados, en ${tema === 'light' ? 'claro' : 'oscuro'}`, async ({

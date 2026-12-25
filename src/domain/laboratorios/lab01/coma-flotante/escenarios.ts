@@ -332,7 +332,7 @@ const sumarEnOtroOrden: EscenarioDeFlotante = {
     ),
   },
   comparar: {
-    rotulos: ['En dos órdenes', 'Con la corrección de Kahan'],
+    rotulos: ['En dos órdenes', 'Con corrección'],
     configuracion: {
       ...EN_FLOAT,
       porDentro: false,

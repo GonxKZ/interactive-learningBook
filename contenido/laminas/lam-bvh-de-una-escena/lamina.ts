@@ -10,6 +10,7 @@ const lamina: Lamina = {
     'La plaza se ve desde arriba. Todo mide un metro de alto, y las áreas son las de las cajas enteras, con sus seis caras.',
     'Las cosas están quietas. Si se movieran, cada caja del árbol sería un poco más grande que la suya.',
     'Con once cosas no hace falta un árbol. Comparándolas de una en una se miran once cajas, y con el árbol, trece.',
+    'En las hojas del árbol, cada cosa se ve a un tamaño distinto para que se reconozca.',
   ],
   fuentes: [{ recurso: F, lugar: 'pp. 16–20 y 70–77' }],
   piezas: [
@@ -29,7 +30,7 @@ const lamina: Lamina = {
       nombre: 'La fuente',
       categoria: 'ilustracion',
       queEs: 'La cosa más grande, en el centro. El rayo pasa por ella.',
-      porQue: 'Está dentro de la caja de los bancos aunque no se agrupe con ellos hasta el final.',
+      porQue: 'Queda entre los dos bancos, y por eso el árbol la agrupa con ellos.',
       sinElla: 'El rayo seguiría hasta el banco.',
     },
     {
@@ -120,7 +121,8 @@ const lamina: Lamina = {
       nombre: 'La fuente con los bancos',
       categoria: 'ilustracion',
       queEs: 'Los dos bancos van juntos, y la fuente queda entre ellos.',
-      porQue: 'Al unirla con el grupo de los bancos, el nodo solo crece a lo ancho.',
+      porQue:
+        'Al meter la fuente en la caja de los bancos, el fondo pasa de dos metros a cuatro y el largo no cambia.',
       cifras: [{ nombre: 'Área', valor: '118 m²', categoria: 'ilustracion', matiz: 'nodo 2' }],
     },
     {
@@ -274,26 +276,49 @@ const lamina: Lamina = {
           pieza: 'rayo',
           texto: 'Sale de la esquina de arriba a la izquierda, hacia el banco de la derecha.',
         },
-        { pieza: 'raiz', texto: 'Toca la plaza. Hay que mirar los dos hijos.' },
-        { pieza: 'rama-de-abajo', texto: 'No la toca. Con esta prueba se descartan cuatro cosas.' },
-        { pieza: 'rama-de-arriba', texto: 'La toca, y se sigue bajando.' },
-        { pieza: 'farolas-lejanas', texto: 'No toca la tira. Dos farolas menos.' },
-        { pieza: 'fuente-y-bancos', texto: 'La toca.' },
-        { pieza: 'banco-lejano', texto: 'Una de las dos cosas que se tocan.' },
-        { pieza: 'fuente', texto: 'La otra. Está más cerca, y aquí choca el disparo.' },
+        {
+          pieza: 'raiz',
+          texto: 'Entra en la caja del 14, que es la plaza entera. Hay que mirar sus dos hijos.',
+        },
+        { pieza: 'rama-de-abajo', texto: 'La del 18 no la toca. Con esta prueba se descartan cuatro cosas.' },
+        { pieza: 'rama-de-arriba', texto: 'La del 6 sí, y se sigue bajando.' },
+        {
+          pieza: 'farolas-lejanas',
+          texto:
+            'En la del 8 entra, y falla sus dos farolas. La tira del 12 no la toca, y son otras dos farolas con una sola prueba.',
+        },
+        { pieza: 'fuente-y-bancos', texto: 'La del 2 la toca.' },
+        {
+          pieza: 'banco-lejano',
+          texto: 'Por el 4 se llega al banco de la derecha, que es una de las dos cosas que toca.',
+        },
+        {
+          pieza: 'fuente',
+          texto:
+            'La otra es la fuente. Está más cerca, y aquí choca el disparo. Se han mirado 13 cajas de las 21.',
+        },
       ],
     },
     {
       id: 'un-nodo',
       titulo: 'De qué está hecho un nodo',
       pasos: [
-        { pieza: 'array', texto: 'Todos los nodos están seguidos.' },
-        { pieza: 'nodo', texto: 'Cada uno ocupa 44 bytes.' },
-        { pieza: 'nodo/caja', texto: 'Más de la mitad es la caja.' },
-        { pieza: 'nodo/objeto', texto: 'Después va el número de la cosa.' },
-        { pieza: 'nodo/padre', texto: 'Un número para subir.' },
-        { pieza: 'nodo/hijos', texto: 'Y dos para bajar.' },
-        { pieza: 'nodo/hoja', texto: 'El último dice si es una hoja.' },
+        { pieza: 'array', texto: 'Todos los nodos están seguidos, cada uno en su número.' },
+        { pieza: 'nodo', texto: 'El 18 es la rama de los coches. Ocupa 44 bytes, como los demás.' },
+        {
+          pieza: 'nodo/caja',
+          texto: 'Más de la mitad es la caja. Son dos esquinas, una en (0, 0, 14) y la otra en (19, 1, 18).',
+        },
+        {
+          pieza: 'nodo/objeto',
+          texto: 'Después va el número de la cosa. El 18 es un grupo, y tiene un −1.',
+        },
+        { pieza: 'nodo/padre', texto: 'Con este número se sube a su padre, el 14.' },
+        { pieza: 'nodo/hijos', texto: 'Con estos dos se baja, al 16 y al 20.' },
+        {
+          pieza: 'nodo/hoja',
+          texto: 'El último dice si es una hoja. Hay un cero, y los tres bytes que quedan son relleno.',
+        },
       ],
     },
   ],

@@ -12,6 +12,7 @@ import type {
 } from '#dominio/instrumentos/ins-anatomia-de-una-llamada/maquina.ts';
 import { examinar } from '#dominio/instrumentos/ins-anatomia-de-una-llamada/piezas.ts';
 import {
+  aDondeMirar,
   bytesALaVista,
   comoVaElPrograma,
   comprobacionesDe,
@@ -248,5 +249,29 @@ describe('el programa', () => {
       const cruzado = alFinal({ peticion });
       expect(cruzado.registros.rcx).toBe(vueltaDe({ ...SALUDO, peticion }));
     }
+  });
+});
+
+describe('lo que hay que ver cuando no cabe todo', () => {
+  const donde = (cambios: Partial<Configuracion>) =>
+    historia(cambios).map((estado, paso, todos) =>
+      aDondeMirar(estado, estado.pantalla !== (todos[paso - 1]?.pantalla ?? '')),
+    );
+
+  it('se va con quien trabaja, y a la pantalla cuando se escribe y al final', () => {
+    const sitios = donde({ direccion: 'nucleo', desconfia: false, cuantos: 22 });
+    expect(sitios.filter((sitio, paso) => sitio !== sitios[paso - 1])).toEqual([
+      'programa',
+      'nucleo',
+      'pantalla',
+      'nucleo',
+      'programa',
+      'pantalla',
+    ]);
+  });
+
+  it('si no ha salido nada, acaba en el programa, que es donde se ve la respuesta', () => {
+    expect(donde({ descriptor: 7 }).at(-1)).toBe('programa');
+    expect(donde({ direccion: 'ocho', desconfia: false }).at(-1)).toBe('nucleo');
   });
 });

@@ -203,3 +203,13 @@ export function loQueHaceElNucleo({ estrellado, tarea }: Estado): string {
   if (estrellado) return 'estrellado';
   return tarea === null ? 'parado' : HACE[tarea];
 }
+
+/** Lo que tiene que quedar a la vista si no cabe todo: quien trabaja o, si se acaba de escribir algo, la pantalla. */
+export function aDondeMirar(
+  { nivel, pantalla, resultado }: Estado,
+  acabaDeEscribir: boolean,
+): 'programa' | 'nucleo' | 'pantalla' {
+  // Al final también: lo que ha salido es la respuesta a lo que se preguntaba.
+  if (acabaDeEscribir || (resultado !== null && pantalla !== '')) return 'pantalla';
+  return nivel === 0 ? 'nucleo' : 'programa';
+}

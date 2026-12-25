@@ -25,6 +25,7 @@ import type { PropsDeVista, Viaje } from '../../laboratorio/vista.ts';
 import { useSeguir } from '../comun/asomar.ts';
 import type { Medidas } from '../formas/comun.ts';
 import {
+  aDondeMirar,
   comoVaElPrograma,
   comprobacionesDe,
   direccion,
@@ -400,7 +401,7 @@ const CRUCES: Readonly<Partial<Record<Suceso['que']['tipo'], 'ida' | 'vuelta'>>>
   vuelve: 'vuelta',
 };
 
-/** Lo que tiene que quedar a la vista cuando no cabe todo: quien está trabajando o, si acaba de escribir, la pantalla. */
+/** Lo marca `aDondeMirar`. */
 const LO_QUE_SE_MIRA = '[data-se-mira]';
 
 /** Los renglones del programa más largo. Los demás dejan sitio debajo, y al cambiar de petición no se mueve nada. */
@@ -417,7 +418,7 @@ function Vista({ estado, pieza, relacion, sucesos, paso }: Props) {
     '--lineas': LINEAS,
     '--sobran': LINEAS - RENGLONES_DE_LA_VUELTA - escritas(configuracion).length,
   };
-  const seMira = tipo === 'escribe' ? 'pantalla' : nivel === 0 ? 'nucleo' : 'programa';
+  const seMira = aDondeMirar(estado, tipo === 'escribe');
   return (
     <div ref={entero} className="llamada banco__desliza">
       <div

@@ -123,21 +123,21 @@ const cartel = (
   caja(id, pieza, en, mide, material, { impresos: [letra(texto, cuerpo, [0, 0], { letra: cual })], ...mas });
 
 const nombre = (quien: string, pieza: string, texto: string, z: number, mas: Mas = {}): Solido =>
-  cartel(`nombre-${quien}`, pieza, [enX(0) - 3.1, 0, z], [4.8, SUELO, 2], [texto, 1.5], mas);
+  cartel(`nombre-${quien}`, pieza, [enX(0) - 3.7, 0, z], [4.8, SUELO, 2], [texto, 1.5], mas);
 
 /** Dónde va la palabra de un trozo de tiempo, sin que la pisen la raya de la retirada ni la hoja en ningún paso. */
 const DONDE_SE_LEE = { antes: 3.6, despues: 13.3 } as const;
 /** Los instantes que ocupa media palabra, con su margen. */
 const MEDIA_PALABRA = 1.6;
 
-/** Un trozo de tiempo. */
+/** Un trozo de tiempo. Si de cuándo acaba depende una de las esperas, lo lleva escrito al final. */
 function tramo(
   id: string,
   pieza: string,
   [de, a]: readonly [number, number],
   z: number,
   que: Que,
-  mas: Mas,
+  { decide = false, ...mas }: Mas & { readonly decide?: boolean },
 ): Solido {
   const centro = (de + a) / 2;
   const lee =
@@ -145,7 +145,10 @@ function tramo(
       ? Math.min(DONDE_SE_LEE.antes, centro)
       : limitar(DONDE_SE_LEE.despues, de + MEDIA_PALABRA, a - MEDIA_PALABRA);
   return caja(id, pieza, [enX(centro), SUELO, z], [(a - de) * PASO - 0.12, 0.7, 1.9], DE[que], {
-    impresos: [letra(que, 1.5, [(lee - centro) * PASO, 0], { letra: 'interfaz' })],
+    impresos: [
+      letra(que, 1.5, [(lee - centro) * PASO, 0], { letra: 'interfaz' }),
+      ...(decide ? [letra(String(a), 1.5, [(a - centro) * PASO - 0.25 - 0.47 * String(a).length, 0])] : []),
+    ],
     ...mas,
   });
 }
@@ -153,7 +156,7 @@ function tramo(
 /** Los que ha puesto el dueño en la cafetería: los del lunes hasta la retirada, y los del martes después. */
 function puestos({ enciende }: Estado): readonly Solido[] {
   const luz = enciende === 'tiempo/retirada' ? 1 : 0;
-  const mas: Mas = { aparte: [0, 1.4, 0], turno: 0.4 };
+  const mas: Mas = { aparte: [0, 0.7, 0], turno: 0.4 };
   return [
     nombre('dueno', 'tiempo', 'dueño', Z.dueno),
     tramo('puestos-lunes', 'tiempo', [0, RETIRADA], Z.dueno, 'lunes', mas),
@@ -165,7 +168,7 @@ function puestos({ enciende }: Estado): readonly Solido[] {
       [enX(RETIRADA), SUELO, (Z.dueno + Z.hilos.diego) / 2],
       [0.24, 1.15, Z.hilos.diego - Z.dueno + 2.2],
       'oro',
-      { luz, aparte: [0, 2.6, 0], turno: 0.4 },
+      { luz, aparte: [0, 1.7, 0], turno: 0.4 },
     ),
     cartel(
       'instante-de-la-retirada',
@@ -189,7 +192,8 @@ const lecturas = ({ enciende }: Estado): readonly Solido[] =>
       ...LECTURAS[quien].map(({ de, a, que }, i) =>
         tramo(`lee-${quien}-${String(i + 1)}`, pieza, [de, a], z, que, {
           luz,
-          aparte: [0, 1.4, 0],
+          decide: a === FINAL[que === 'lunes' ? 'contar' : 'esperar'] && de < RETIRADA,
+          aparte: [0, 0.7, 0],
           turno: 0.4,
         }),
       ),
@@ -201,7 +205,7 @@ const lecturas = ({ enciende }: Estado): readonly Solido[] =>
  * los números, y el suyo va de pie al fondo.
  */
 function regla({ ahora }: Estado): readonly Solido[] {
-  const [x0, x1] = [enX(0) - 0.6, enX(HASTA) + 0.6];
+  const [x0, x1] = [enX(0) - 1.25, enX(HASTA) + 0.6];
   const cortes = [
     ['lecturas', Z.dueno - 1.1, Z.hilos.diego + 1.1],
     ['esperas', Z.esperas.contar - 1.05, Z.esperas.esperar + 1.05],
@@ -230,7 +234,7 @@ function regla({ ahora }: Estado): readonly Solido[] {
         [enX(ahora), SUELO, (fondo + delante) / 2],
         [0.14, 0.95, delante - fondo],
         'vidrio',
-        { luz: 0.4, aparte: [0, 2.6, 0], turno: 0.6 },
+        { luz: 0.4, aparte: [0, 1.7, 0], turno: 0.6 },
       ),
     ),
     cartel(
@@ -239,7 +243,7 @@ function regla({ ahora }: Estado): readonly Solido[] {
       [enX(ahora), SUELO + 2.2, Z.dueno - 1.3],
       [3.6, 0.3, 2.5],
       [String(ahora), 2.1, 'codigo'],
-      { luz: 0.4, giro: [90, 0, 0], aparte: [0, 2.6, 0], turno: 0.6 },
+      { luz: 0.4, giro: [90, 0, 0], aparte: [0, 1.7, 0], turno: 0.6 },
       'dato',
     ),
   ];
@@ -248,7 +252,7 @@ function regla({ ahora }: Estado): readonly Solido[] {
 /** Lo que mide de fondo la columna de una manera: las cuatro filas de los hilos. */
 const CENTRO = (Z.hilos.ana + Z.hilos.diego) / 2;
 const LARGO = Z.hilos.diego - Z.hilos.ana + FILA;
-const alzada: Mas = { aparte: [0, 1.4, 0], turno: 0 };
+const alzada: Mas = { aparte: [0, 0.8, 0], turno: 0 };
 
 const columna = (manera: Manera): readonly Solido[] => {
   const { x, ancho } = COLUMNA[manera];
@@ -352,7 +356,7 @@ const esperas = ({ ahora, enteras = false, enciende }: Estado): readonly Solido[
     const final = FINAL[manera];
     const hasta = enteras ? final : Math.min(ahora, final);
     const luz = enciende === pieza || (enciende === 'sin-lunes' && final === sinLunes) ? 1 : 0;
-    const mas: Mas = { luz, aparte: [0, 0.8, 0], turno: 0.2 };
+    const mas: Mas = { luz, aparte: [0, 0.5, 0], turno: 0.2 };
     return [
       // Entre el cero y la retirada no hay nada que esperar, y ahí cabe el nombre.
       cartel(

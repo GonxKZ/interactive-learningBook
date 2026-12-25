@@ -4,21 +4,27 @@ import { analizarMarcado } from '#dominio/texto/marcado.ts';
 
 /** Lo que miden las letras de la prosa en negrita, en veces su cuerpo. Va por grupos, con lo que mide la más ancha. */
 const GRUPOS: readonly (readonly [letras: RegExp, ancho: number])[] = [
-  [/[\s.,:;'’|!ijlftIí]/u, 0.36],
-  [/[-rs()[\]{}«»/]/u, 0.46],
-  [/[aácegkvxyzéJ]/u, 0.55],
-  [/[\dbdhnopquñóúüEFLPSTZ]/u, 0.6],
+  [/[.,:;'’|!ijlftIí]/u, 0.39],
+  [/[-rs()[\]{}«»/]/u, 0.54],
+  [/[aácegkvxyzéJ]/u, 0.58],
+  [/[\dbdhnopquñóúüEFLPSTZ]/u, 0.61],
   [/[mwM]/u, 0.9],
   [/[W…−+=<>×]/u, 1],
 ];
 /** La de las demás, que son las otras mayúsculas. */
-const MAYUSCULA = 0.74;
-/** Las del código miden todas lo mismo. */
+const MAYUSCULA = 0.76;
+const ESPACIO = 0.3;
+/** Un espacio de los que no dejan partir el renglón, como el de «8 192», va con su palabra. */
+const SEPARA = /[^\S\u00a0\u202f]/u;
+/** Las del código miden todas lo mismo, y los signos que no son letras, como «…» o «→», el doble. */
 const DE_CODIGO = 0.45;
-const ESPACIO = 0.36;
+const PRIMER_SIGNO = 0x2000;
 
 const anchoDeLetra = (letra: string): number =>
   GRUPOS.find(([letras]) => letras.test(letra))?.[1] ?? MAYUSCULA;
+
+const anchoEnCodigo = (letra: string): number =>
+  (letra.codePointAt(0) ?? 0) < PRIMER_SIGNO ? DE_CODIGO : 2 * DE_CODIGO;
 
 /** Lo que mide cada palabra. Una puede llevar un trozo de código pegado a otro de prosa. */
 function palabrasDe(texto: string): readonly number[] {
@@ -26,8 +32,11 @@ function palabrasDe(texto: string): readonly number[] {
   for (const uno of analizarMarcado(texto).fragmentos) {
     const escrito = uno.clase === 'termino' ? (uno.texto ?? uno.id) : uno.texto;
     for (const letra of escrito) {
-      if (/\s/u.test(letra)) palabras.push(0);
-      else palabras.push((palabras.pop() ?? 0) + (uno.clase === 'codigo' ? DE_CODIGO : anchoDeLetra(letra)));
+      if (SEPARA.test(letra)) palabras.push(0);
+      else
+        palabras.push(
+          (palabras.pop() ?? 0) + (uno.clase === 'codigo' ? anchoEnCodigo(letra) : anchoDeLetra(letra)),
+        );
     }
   }
   return palabras.filter((mide) => mide > 0);

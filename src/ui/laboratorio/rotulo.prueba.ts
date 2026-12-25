@@ -3,8 +3,8 @@ import { anchoPara, sitioDelRotulo } from './rotulo.ts';
 
 describe('anchoPara', () => {
   it('en un renglón hace falta sitio para todas las letras', () => {
-    // «nada»: 0,6 + 0,55 + 0,6 + 0,55.
-    expect(anchoPara('nada', 1)).toBeCloseTo(2.3, 1);
+    // «nada»: 0,61 + 0,58 + 0,61 + 0,58.
+    expect(anchoPara('nada', 1)).toBeCloseTo(2.38, 1);
   });
 
   it('en dos o en tres, para el más ancho de los trozos en los que se parte', () => {
@@ -20,6 +20,14 @@ describe('anchoPara', () => {
 
   it('el código es más estrecho que la prosa, y sus marcas no ocupan', () => {
     expect(anchoPara('`caja`', 1)).toBeCloseTo(4 * 0.45, 1);
+  });
+
+  it('en el código, unos puntos suspensivos miden lo que dos letras', () => {
+    expect(anchoPara('`new …`', 1)).toBeCloseTo(anchoPara('`new ab`', 1), 5);
+  });
+
+  it('por un espacio que no deja partir el renglón no se pasa al siguiente', () => {
+    expect(anchoPara('uno 8\u202f192', 2)).toBeGreaterThan(anchoPara('uno 8 192', 2));
   });
 
   it('sin texto no hace falta sitio', () => {

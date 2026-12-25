@@ -1,0 +1,244 @@
+@import '../formas/formas.css';
+
+/*
+ * A la izquierda, la vía: arriba la maleta que se pasa, abajo la de `facturar` y entre las dos un punto por parada. A la
+ * derecha, lo que pasa en cada una.
+ */
+@layer componentes {
+  .colapso {
+    --via: min(2.75rem, 22cqi);
+    --hueco: min(0.5rem, 3cqi);
+    --ladrillo: 0.9375rem;
+    --ancho: 1.5rem;
+    --junta: 2px;
+
+    position: relative;
+    display: grid;
+    grid-template-columns: var(--via) minmax(0, 1fr);
+    gap: 0.5rem var(--hueco);
+    align-items: center;
+  }
+
+  /* La vía va por detrás de todo, y las maletas la tapan. */
+  .colapso::before {
+    position: absolute;
+    inset-block: 1.5rem;
+    inset-inline-start: calc(var(--via) / 2 - 1px);
+    border-inline-start: 2px solid var(--linea-firme);
+    content: '';
+  }
+
+  .colapso__equipaje {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    background: var(--papel-elevado);
+    font-size: var(--letra-chica);
+    line-height: 1rem;
+  }
+
+  .colapso__equipaje > small {
+    font-size: inherit;
+  }
+
+  .colapso__maleta {
+    display: block;
+    inline-size: calc(0.9 * var(--via));
+    aspect-ratio: 4 / 3;
+    fill: var(--papel-elevado);
+    stroke: var(--tinta);
+    stroke-width: 1.5px;
+  }
+
+  .colapso__maleta[data-como='llena'] > rect {
+    fill: var(--acento-suave);
+  }
+
+  .colapso__maleta:is([data-como='vacia'], [data-como='por-hacer']) {
+    stroke: var(--tinta-secundaria);
+    stroke-dasharray: 3 2.5;
+  }
+
+  .colapso__maleta path {
+    fill: none;
+  }
+
+  /* — Las paradas ———————————————————————————————————————————————————————————— */
+
+  .colapso__parada {
+    position: relative;
+    display: grid;
+    grid-column: 2;
+    align-content: center;
+    min-block-size: 2.25rem;
+    padding-inline: 0.25rem;
+    border-inline-start: 2px solid transparent;
+  }
+
+  .colapso__parada[data-ahora] {
+    border-color: var(--acento);
+    background: var(--acento-tenue);
+  }
+
+  .colapso__parada::before {
+    position: absolute;
+    inset-block-start: calc(50% - 5px);
+    inset-inline-start: calc(-1 * var(--hueco) - 2px - var(--via) / 2 - 5px);
+    box-sizing: border-box;
+    inline-size: 10px;
+    block-size: 10px;
+    border: 2px solid var(--linea-firme);
+    border-radius: 50%;
+    background: var(--papel-elevado);
+    print-color-adjust: exact;
+    content: '';
+  }
+
+  .colapso__parada[data-llegada]::before {
+    border-color: var(--acento);
+    background: var(--acento);
+  }
+
+  /* La primera sale de la maleta y la última llega a la suya. */
+  .colapso__equipaje + .colapso__parada::before,
+  .colapso__parada[data-llega]::before {
+    content: none;
+  }
+
+  .colapso__parada[data-llega] {
+    grid-column: 1 / -1;
+    grid-template-columns: var(--via) minmax(0, 1fr);
+    gap: 0 calc(var(--hueco) + 0.25rem + 2px);
+    padding-inline: 0 0.25rem;
+    border-inline-start: 0;
+  }
+
+  .colapso__parada[data-llega] > .colapso__maleta {
+    grid-row: 1 / span 2;
+    place-self: center;
+  }
+
+  .colapso code {
+    padding: 0;
+    background: none;
+    font-family: var(--letra-codigo);
+    font-size: inherit;
+  }
+
+  .colapso .colapso__codigo {
+    font-size: 0.75rem;
+    overflow-wrap: anywhere;
+  }
+
+  .colapso__rotulo {
+    color: var(--tinta-secundaria);
+    font-size: var(--letra-chica);
+    line-height: 1rem;
+  }
+
+  .colapso__dice {
+    min-block-size: 1.25rem;
+    font-size: var(--letra-de-dato);
+    line-height: 1.25rem;
+  }
+
+  .colapso [data-callado] {
+    visibility: hidden;
+  }
+
+  .colapso__dice[data-mal] {
+    font-weight: var(--peso-fuerte);
+    text-decoration: underline wavy var(--acento);
+    text-decoration-skip-ink: none;
+    text-underline-offset: 0.2em;
+  }
+
+  /* — Los ladrillos —————————————————————————————————————————————————————————— */
+
+  .colapso__muro {
+    position: relative;
+    display: flex;
+    gap: 0.25rem;
+    align-items: end;
+    justify-self: start;
+    min-block-size: calc(2 * var(--ladrillo) + var(--junta));
+    font-size: var(--letra-de-dato);
+    line-height: var(--ladrillo);
+    white-space: nowrap;
+  }
+
+  /* Todo lo que sale de `T` lleva el mismo tinte. */
+  .colapso b[data-de-t],
+  .colapso__valor[data-de-t],
+  .colapso__pila[data-de-t] > i:not([data-sobra]) {
+    background: var(--acento-suave);
+    print-color-adjust: exact;
+    color: var(--acento);
+  }
+
+  .colapso b[data-de-t] {
+    padding-inline: 0.125rem;
+    font-weight: inherit;
+  }
+
+  .colapso .colapso__valor[data-de-t] {
+    padding-inline: 0.125rem;
+  }
+
+  .colapso__pila {
+    display: flex;
+    flex-direction: column-reverse;
+    gap: var(--junta);
+  }
+
+  .colapso__pila > i {
+    display: grid;
+    box-sizing: border-box;
+    place-items: center;
+    inline-size: var(--ancho);
+    block-size: var(--ladrillo);
+    border: var(--trazo) solid var(--tinta);
+    background: var(--papel-elevado);
+    font-family: var(--letra-codigo);
+    font-size: var(--letra-chica);
+    font-style: normal;
+    line-height: 1;
+  }
+
+  .colapso__pila[data-de-t] > i {
+    border-color: var(--acento);
+  }
+
+  .colapso__pila > [data-sobra] {
+    border-style: dashed;
+    border-color: var(--linea-firme);
+    background: none;
+    color: var(--tinta-secundaria);
+    text-decoration: line-through;
+  }
+
+  /* A la altura de la pila más baja, por delante de las dos. */
+  .colapso__cordel {
+    position: absolute;
+    inset-block-end: calc(var(--quedan) * (var(--ladrillo) + var(--junta)) - 2px);
+    inset-inline-end: -4px;
+    inline-size: calc(2 * var(--ancho) + 0.25rem + 8px);
+    border-block-end: 2px solid var(--acento);
+  }
+
+  /* Con sitio, lo que queda va al lado de los ladrillos. */
+  @container vista (min-width: 20rem) {
+    .colapso__parada:has(> .colapso__muro + .colapso__dice) {
+      grid-template-columns: 13rem minmax(0, 1fr);
+      column-gap: 0.75rem;
+    }
+
+    .colapso__parada > .colapso__rotulo {
+      grid-column: 1 / -1;
+    }
+
+    .colapso__muro + .colapso__dice {
+      align-self: end;
+    }
+  }
+}

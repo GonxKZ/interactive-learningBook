@@ -108,6 +108,22 @@ export function cartela(
   ];
 }
 
+/**
+ * La misma pieza en cuesta, de cara a quien lee: tumbada, su letra se vería a la mitad de alto. Lo que era el centro de
+ * su base pasa a ser el de su borde de delante, y desde ahí sube hacia atrás.
+ */
+export function enCuesta(solido: Solido, grados = 35): Solido {
+  if (!('mide' in solido)) throw new RangeError(`«${solido.id}» no tiene una cara que inclinar`);
+  const [x, y, z] = solido.en;
+  const angulo = (grados * Math.PI) / 180;
+  const medio = solido.mide[2] / 2;
+  return {
+    ...solido,
+    en: [x, y + medio * Math.sin(angulo), z - medio * Math.cos(angulo)],
+    giro: [grados, 0, 0],
+  };
+}
+
 /** Los sitios de `cuantos` puestos a la misma distancia, con el centro de la fila en `centro`. */
 export const enFila = (
   cuantos: number,

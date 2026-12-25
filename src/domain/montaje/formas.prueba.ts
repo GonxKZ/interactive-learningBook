@@ -1,6 +1,6 @@
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
-import { cuaternion, girar } from './algebra.ts';
+import { cuaternion, girar, suma } from './algebra.ts';
 import { anchoDeLetra, camaraDe, proyectar } from './camara.ts';
 import {
   bandeja,
@@ -8,6 +8,7 @@ import {
   cartela,
   celdas,
   conCamara,
+  enCuesta,
   enFila,
   flecha,
   letra,
@@ -234,6 +235,35 @@ describe('flecha', () => {
     expect(suelto).toMatchObject({ hasta: [0, 1.01, 0], arco: 0, luz: 0, radio: 0.001 });
     expect(suelto).not.toHaveProperty('pieza');
     expect(sinPunta).toMatchObject({ mide: [0.002, 0.002, 0.002] });
+  });
+});
+
+describe('enCuesta', () => {
+  const grados = fc.integer({ min: 1, max: 89 });
+
+  it('apoya su borde de delante donde se pide, y desde ahí sube hacia atrás', () => {
+    fc.assert(
+      fc.property(unidadV3, mide, grados, (en, medida, cuanto) => {
+        const puesta = enCuesta(caja('a', 'p', en, medida, 'papel'), cuanto);
+        const borde = (lado: number): V3 =>
+          suma(puesta.en, girar([0, 0, (lado * medida[2]) / 2], cuaternion(puesta.giro ?? [0, 0, 0])));
+        borde(1).forEach((donde, eje) => {
+          expect(donde).toBeCloseTo(en[eje] ?? NaN, 6);
+        });
+        expect(borde(-1)[1]).toBeGreaterThan(en[1]);
+        expect(borde(-1)[2]).toBeLessThan(en[2]);
+      }),
+    );
+  });
+
+  it('lo demás se queda como estaba, y si no se dice cuánto, se inclina 35 grados', () => {
+    const suya = tarjeta('a', 'p', [0, 0, 0], { renglones: ['hola'] }, { luz: 1 });
+    expect(enCuesta(suya)).toEqual({ ...suya, en: enCuesta(suya).en, giro: [35, 0, 0] });
+  });
+
+  it('un hilo no tiene cara que inclinar', () => {
+    const [hilo] = flecha('a', 'p', [0, 0, 0], [1, 0, 0]);
+    expect(() => enCuesta(hilo ?? caja('b', 'p', [0, 0, 0], [1, 1, 1], 'papel'))).toThrow(RangeError);
   });
 });
 

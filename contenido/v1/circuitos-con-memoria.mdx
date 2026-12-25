@@ -57,7 +57,7 @@ En <C id="transistores-y-puertas">Del interruptor a la puerta</C> viste que un c
 
 Un inversor amplifica. Si su entrada se aparta un poco del centro, su salida se aparta más, hacia el otro lado. Al dar la vuelta, lo que era una diferencia pequeña vuelve más grande, vuelve a entrar y crece otra vez, hasta chocar con la alimentación o con tierra. El centro exacto es un tercer punto de equilibrio, como el de una canica en lo alto de una loma. Se puede quedar ahí, y basta un soplo para que caiga a un lado.
 
-Vamos a contar vueltas. Supón una alimentación de 3,3 V, así que del centro a cualquiera de los extremos hay 1 650 000 microvoltios. Y supón que cada inversor multiplica por tres la distancia al centro, un número redondo que nos inventamos para poder hacer la cuenta. Una vuelta la multiplica por nueve.
+Vamos a contar vueltas. Supón una alimentación de 3,3 V, así que del centro a cualquiera de los extremos hay 1 650 000 microvoltios. Y supón que cada inversor multiplica por tres la distancia al centro, un número redondo que nos inventamos para poder hacer la cuenta. Una vuelta la multiplica por nueve.
 
 <Codigo ejemplo="circuitos-con-memoria/empate" archivo="empate.c" />
 
@@ -259,7 +259,7 @@ Del tiempo de mantenimiento no hay que preocuparse en este circuito, porque la s
 
 <Ecuacion id="ec-periodo-minimo" />
 
-El instrumento lleva dentro el registro y el sumador enteros, 69 NAND con cuatro cifras. Tú eliges cada cuántos pasos sube el reloj.
+El instrumento lleva dentro el registro y el sumador enteros, 69 NAND con cuatro cifras.
 
 <Instrumento id="ins-reloj-y-camino-critico" escena="cinco-numeros" />
 
@@ -267,7 +267,7 @@ El segundo término es el que crece. De todos los caminos que puede seguir una s
 
 <Instrumento id="ins-reloj-y-camino-critico" escena="ocho-cifras" />
 
-Prueba con otra lista y el mismo reloj que falló con la primera.
+Prueba con otra lista y el mismo reloj que falló con la primera. En esta escena y en la siguiente eliges tú cada cuántos pasos sube.
 
 <Instrumento id="ins-reloj-y-camino-critico" escena="sin-acarreos" />
 
@@ -357,7 +357,7 @@ Una suma como `a + b` lee dos y escribe uno. Para leer se pone un <T id="multipl
 
 Ese permiso resuelve algo que hemos pasado por alto. Un biestable copia en todos los flancos, quiera uno o no. Para que un registro se quede como está hay que ponerle a la entrada un multiplexor de dos caminos, uno con el dato nuevo y otro con su propia salida. Sin permiso se copia a sí mismo, que es otra manera de no cambiar.
 
-Haz la cuenta con dieciséis registros de 64 cifras, los que se pueden nombrar en un programa corriente de x86-64. Son 1024 biestables. Los nuestros gastan ocho NAND cada uno, 32 transistores, y solo en guardar se van 32 768. Los multiplexores de leer y de escribir, con los de cuatro puertas y 14 transistores que ya conoces, añaden otros 41 216. Para dieciséis números que se usan en casi todas las instrucciones merece la pena. Para millones, no.
+Haz la cuenta con dieciséis registros de 64 cifras, los que se pueden nombrar en un programa corriente de x86-64. Son 1024 biestables. Los nuestros gastan ocho NAND cada uno, 32 transistores, y solo en guardar se van 32 768. Los multiplexores de leer y de escribir, con los de cuatro puertas y 14 transistores que ya conoces, añaden otros 41 216. Para dieciséis números que se usan en casi todas las instrucciones merece la pena. Para millones, no.
 
 ## Un bit en seis transistores
 
@@ -380,7 +380,7 @@ Escribir aquí es ganarles un pulso a dos inversores, algo que con puertas suelt
   <Opcion>Unos 16 millones</Opcion>
   <Opcion>Unos 130 millones</Opcion>
   <Opcion correcta>Unos 800 millones</Opcion>
-  <Opcion>Unos 13 000 millones</Opcion>
+  <Opcion>Unos 13 000 millones</Opcion>
   <Respuesta>
 
 <Salida ejemplo="circuitos-con-memoria/cuantos-transistores" paso="ejecutar" />

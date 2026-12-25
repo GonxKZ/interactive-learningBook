@@ -1,0 +1,236 @@
+@import '../formas/formas.css';
+@import '../cronograma/cronograma.css';
+
+/*
+ * Una suma en columnas que vuelve a empezar cada vez que sube el reloj. El color del volumen es de lo que vale 1 y, en la
+ * esfera y en el cronograma, del rato en el que se está sumando.
+ */
+@layer componentes {
+  .reloj {
+    --dedo: 24px;
+
+    font-family: var(--letra-interfaz);
+  }
+
+  /* — El reloj ——————————————————————————————————————————————————————————— */
+
+  .reloj__cabeza {
+    display: grid;
+    grid-template-columns: 4rem minmax(0, 1fr);
+    gap: var(--e3);
+    align-items: center;
+  }
+
+  .reloj__esfera {
+    display: block;
+    border-radius: 50%;
+  }
+
+  .reloj__esfera > svg {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+    overflow: visible;
+  }
+
+  .reloj__fondo {
+    fill: var(--papel-elevado);
+  }
+
+  .reloj__esfera[data-arriba] .reloj__fondo {
+    fill: var(--acento-suave);
+  }
+
+  .reloj__pista {
+    fill: none;
+    stroke: var(--papel-hundido);
+    stroke-width: 10;
+  }
+
+  .reloj__lleno {
+    fill: none;
+    stroke: var(--acento);
+    stroke-width: 10;
+  }
+
+  .reloj__borde {
+    fill: none;
+    stroke: var(--tinta-secundaria);
+    stroke-width: 1;
+  }
+
+  /* Lo que se cruza con lo lleno tiene que verse encima. */
+  .reloj__rayas {
+    stroke: var(--tinta);
+    stroke-width: 0.9;
+  }
+
+  .reloj__aguja {
+    fill: var(--tinta);
+    rotate: calc(var(--va) * 1turn);
+  }
+
+  .reloj__quedan {
+    fill: var(--tinta);
+    font: var(--peso-fuerte) 14px / 1 var(--letra-codigo);
+    text-anchor: middle;
+    dominant-baseline: central;
+  }
+
+  .reloj .reloj__dice {
+    display: grid;
+    min-block-size: 3lh;
+    align-content: center;
+    font-size: 0.8125rem;
+    line-height: 1.25rem;
+  }
+
+  /* — La cuenta —————————————————————————————————————————————————————————— */
+
+  .reloj__cuenta {
+    display: grid;
+    gap: 0.375rem 0;
+    /* Las cifras, y a su derecha el cable por el que lo que sale vuelve al registro. */
+    grid-template-columns:
+      minmax(calc(var(--cifras) * var(--dedo)), calc(var(--cifras) * 2rem + 8rem))
+      0.75rem;
+    /* A la izquierda se cae el último acarreo. */
+    padding-inline-start: calc(var(--contorno) + 0.375rem);
+  }
+
+  .reloj__renglon {
+    display: grid;
+    grid-column: 1;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: baseline;
+    line-height: 1rem;
+  }
+
+  .reloj__suma {
+    padding-block-start: 0.25rem;
+    border-block-start: 1.5px solid var(--tinta-secundaria);
+  }
+
+  .reloj__nombre {
+    color: var(--tinta-secundaria);
+    font-size: 0.75rem;
+  }
+
+  .reloj__valor {
+    font: var(--peso-fuerte) 0.9375rem / 1rem var(--letra-codigo);
+  }
+
+  .reloj__lista {
+    display: flex;
+    gap: 0.125rem;
+    font: 0.75rem / 1rem var(--letra-codigo);
+  }
+
+  .reloj__lista > i {
+    padding-inline: 0.1875rem;
+    border-radius: 2px;
+    font-style: normal;
+  }
+
+  .reloj__lista > i[data-pasado] {
+    color: var(--tinta-secundaria);
+    text-decoration: line-through;
+  }
+
+  .reloj__lista > i[data-actual] {
+    box-shadow: 0 0 0 1px var(--tinta);
+    font-weight: var(--peso-fuerte);
+  }
+
+  .reloj__cifras {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: repeat(var(--cifras), minmax(0, 1fr));
+  }
+
+  .reloj__cifra {
+    position: relative;
+    display: grid;
+    place-items: center;
+    box-sizing: border-box;
+    block-size: max(var(--dedo), 1.5rem);
+    margin-inline-start: -1px;
+    border: 1px solid var(--tinta-secundaria);
+    background: var(--papel-elevado);
+    font: var(--peso-fuerte) 0.875rem / 1 var(--letra-codigo);
+  }
+
+  .reloj__cifra[data-lleno] {
+    background: var(--acento-suave);
+  }
+
+  /* Le queda por cambiar. */
+  .reloj__cifra[data-pendiente] {
+    border: 2px dashed var(--tinta);
+  }
+
+  /* Lo que se lleva, que pasa a la cifra de su izquierda. */
+  .reloj__acarreo {
+    position: absolute;
+    z-index: 1;
+    /* Se monta en la cifra de al lado, y ese trozo sigue siendo de ella. */
+    pointer-events: none;
+    inset-block-start: calc(50% - 0.375rem);
+    inset-inline-start: -0.375rem;
+    inline-size: 0.625rem;
+    block-size: 0.75rem;
+    fill: var(--papel-elevado);
+    stroke: var(--tinta-secundaria);
+    stroke-width: 1.4;
+    stroke-linejoin: round;
+  }
+
+  .reloj__acarreo[data-lleno] {
+    fill: var(--acento);
+    stroke: var(--tinta);
+  }
+
+  /* Sale del medio de las cifras de abajo y llega al medio de las de arriba. */
+  .reloj__vuelta {
+    position: relative;
+    grid-row: 1 / span 3;
+    grid-column: 2;
+    box-sizing: border-box;
+    margin-block: 1.75rem 0.75rem;
+    margin-inline-start: 0.25rem;
+    pointer-events: none;
+    border: 2px solid var(--linea-firme);
+    border-inline-start: 0;
+    border-radius: 0 0.375rem 0.375rem 0;
+  }
+
+  .reloj__vuelta::before {
+    content: '';
+    position: absolute;
+    inset-block-start: calc(-0.3125rem - 1px);
+    inset-inline-start: -0.25rem;
+    border: 0.3125rem solid transparent;
+    border-inline-start: 0;
+    border-inline-end-color: var(--linea-firme);
+  }
+
+  .reloj__vuelta[data-copia] {
+    border-color: var(--acento);
+  }
+
+  .reloj__vuelta[data-copia]::before {
+    border-inline-end-color: var(--acento);
+  }
+
+  /* Con la letra al doble en un teléfono, lo que iba al lado va debajo. */
+  @container vista (max-width: 12rem) {
+    .reloj__cabeza,
+    .reloj__renglon {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .reloj__esfera {
+      inline-size: 4rem;
+    }
+  }
+}

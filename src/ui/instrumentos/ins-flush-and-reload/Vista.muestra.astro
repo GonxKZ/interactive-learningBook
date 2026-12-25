@@ -1,0 +1,11 @@
+---
+/** Una ronda, la misma sin vaciar antes y tres con otro programa en marcha. */
+import Mesa from '#ui/laboratorio/Mesa.astro';
+---
+
+<section aria-labelledby="muestra-huella">
+  <h2 id="muestra-huella">Averiguar qué ha leído otro con un reloj</h2>
+  <Mesa mesa="ins-flush-and-reload" escena="una-ronda" />
+  <Mesa mesa="ins-flush-and-reload" escena="sin-vaciar" />
+  <Mesa mesa="ins-flush-and-reload" escena="con-gente-alrededor" />
+</section>

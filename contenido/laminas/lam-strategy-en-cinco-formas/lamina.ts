@@ -11,7 +11,7 @@ const lamina: Lamina = {
   omite: [
     'Los bytes son los de GCC 15 y su biblioteca en x86-64. Otra biblioteca puede dar a `std::function` otro tamaño y otro sitio para lo pequeño.',
     'Cada petición ocupa en el montículo algo más de lo que se pide, porque `malloc` añade su propia cabecera.',
-    'Las instrucciones por color son de una fila de un millón con `-O3`. Con otra mezcla o con otro compilador salen otras.',
+    'Cada tabla de un camino es una instrucción por color, y van contadas también las de mezclar. Son las de una fila de un millón con `-O3`. Con otra mezcla o con otro compilador salen otras.',
   ],
   fuentes: [
     { recurso: NORVIG, lugar: 'pp. 15 y 16' },

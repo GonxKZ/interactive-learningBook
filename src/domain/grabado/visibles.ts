@@ -92,7 +92,7 @@ function loQueMide(solido: Solido): number {
   if (solido.copias !== undefined || solido.forma === 'nube' || solido.forma === 'hoja') return Infinity;
   if (solido.forma !== 'hilo') return Math.max(...solido.mide);
   const { en, hasta, radio, arco = 0 } = solido;
-  return Math.max(largo(resta(hasta, en)), arco, 2 * radio);
+  return Math.max(largo(resta(hasta, en)), Math.abs(arco), 2 * radio);
 }
 
 /** Sin lo que no llega a medio punto. Lo que un dibujo recoge o guarda lo encoge casi del todo, pero sigue estando. */

@@ -162,7 +162,7 @@ describe('sinMotas', () => {
     expect(ids(sinMotas([cerca, lejos], ([, , z]) => (z > 0 ? 5 : 4)))).toEqual(['cerca']);
   });
 
-  it('de un hilo cuentan lo que corre, lo que sube y lo gordo que es', () => {
+  it('de un hilo cuentan lo que corre, lo que sube o baja y lo gordo que es', () => {
     const hilo = (hasta: Solido['en'], radio: number, arco?: number): Solido => ({
       id: 'h',
       forma: 'hilo',
@@ -177,6 +177,8 @@ describe('sinMotas', () => {
     expect(quedan(hilo([1, 1, 1], 0.024))).toBe(false);
     expect(quedan(hilo([1, 1, 1], 0.025))).toBe(true);
     expect(quedan(hilo([1, 1, 1], 0.001, 0.05))).toBe(true);
+    // Los hay que cuelgan en vez de subir.
+    expect(quedan(hilo([1, 1, 1], 0.001, -0.05))).toBe(true);
   });
 
   it('lo que está hecho de muchas cosas pequeñas se queda', () => {

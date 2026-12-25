@@ -97,7 +97,7 @@ function UnaCasilla({
     <div className="pool__casilla" data-encendida={encendida ? '' : undefined} {...pieza(idDeCasilla(cual))}>
       <span>{cual}</span>
       {encendida ? (
-        <span className="pool__vida" style={con({ calor: queda / vida })} data-valor aria-hidden>
+        <span className="pool__vida" style={con({ calor: queda / vida })} aria-hidden>
           {Array.from({ length: vida }, (_, fotograma) => (
             <i key={fotograma} data-queda={fotograma < queda ? '' : undefined} />
           ))}

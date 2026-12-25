@@ -142,7 +142,7 @@ export const mesaDeLaReserva: Mesa<Configuracion, Estado, Accion, Suceso> = {
         preparacion: [...nacen(8), AVANZAR, AVANZAR],
       },
       prediccion: {
-        pregunta: 'Dos fotogramas después, ¿dónde hay más chispas encendidas?',
+        pregunta: '¿Dónde hay más chispas encendidas dos fotogramas después?',
         opciones: ['Donde no han nacido', 'Donde se cortan las viejas', 'Hay las mismas'],
         segun: 'las-dos-historias',
         correcta: ([{ estado: sinNacer }, { estado: cortando }]) => {

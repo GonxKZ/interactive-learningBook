@@ -72,9 +72,12 @@ const Raya = ({ estado: { pivote }, pieza }: Pick<Props, 'estado' | 'pieza'>) =>
 
 // — Lo que costó cada casilla ———————————————————————————————————————————————————————————————————————
 
+/** Sin salto no se adivina nada, así que solo se apuntan los cambios. */
+const QUE_SE_APUNTA = { 'con-salto': ['cambia', 'falla'], otras: ['cambia'] } as const;
+
 const Apuntes = ({ estado: { numeros, mirados, manera } }: Pick<Props, 'estado'>) => (
   <div className="partir__apuntes" aria-hidden>
-    {(['cambia', 'falla'] as const).map((que) => (
+    {QUE_SE_APUNTA[manera === 'con-salto' ? manera : 'otras'].map((que) => (
       <p key={que}>
         {numeros.slice(0, -1).map((_, lugar) => {
           const mirado = mirados[lugar];
@@ -88,7 +91,7 @@ const Apuntes = ({ estado: { numeros, mirados, manera } }: Pick<Props, 'estado'>
             />
           );
         })}
-        <small>{que === 'cambia' ? 'cambia' : manera === 'con-salto' ? 'falla' : ''}</small>
+        <small>{que}</small>
       </p>
     ))}
   </div>

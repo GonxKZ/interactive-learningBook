@@ -6,7 +6,7 @@
 
 @layer componentes {
   .partir {
-    --margen: 2.25rem;
+    --margen: 2.5rem;
     --letra: 0.6875rem;
     --nombres: 0px;
     --marca: 0.75rem;
@@ -166,6 +166,11 @@
 
   /* — Los apuntes de cada casilla ——————————————————————————————————————————————————————— */
 
+  /* Siempre dos renglones, para que las dos historias queden a la misma altura. */
+  .partir__apuntes {
+    min-block-size: 1.75rem;
+  }
+
   .partir__apuntes > p {
     display: grid;
     grid-template-columns: repeat(calc(var(--cuantos) - 1), var(--u)) minmax(0, 1fr);
@@ -273,6 +278,10 @@
       --u: max(20px, (100cqi - var(--margen)) / var(--cuantos));
 
       inline-size: calc(var(--margen) + var(--cuantos) * var(--u));
+    }
+
+    .partir__apuntes {
+      min-block-size: 40px;
     }
 
     .partir__apuntes > p {

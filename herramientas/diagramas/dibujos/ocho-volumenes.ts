@@ -140,7 +140,6 @@ const diagrama: Diagrama = {
         tinta: 'secundaria',
       });
     });
-    const abajo = ARRIBA + ALTO * CAPAS.length;
     hoja.trazo({
       clase: 'rect',
       zona: { x: IZQUIERDA, y: ARRIBA, ancho: DERECHA - IZQUIERDA, alto: ALTO * CAPAS.length },

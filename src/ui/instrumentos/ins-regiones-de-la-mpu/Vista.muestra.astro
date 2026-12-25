@@ -1,0 +1,12 @@
+---
+/** Las dos escenas de la MPU, cada una como sale en el capítulo. */
+import { mesaDeLaMpu } from '#dominio/instrumentos/ins-regiones-de-la-mpu/instrumento.ts';
+import Mesa from '../../laboratorio/Mesa.astro';
+---
+
+<section aria-labelledby="muestra-regiones-de-la-mpu">
+  <h2 id="muestra-regiones-de-la-mpu">Una pila que llega a las variables</h2>
+  {mesaDeLaMpu.escenarios.map(({ id }) => (
+    <Mesa mesa={mesaDeLaMpu.ficha.id} escena={id} />
+  ))}
+</section>

@@ -1,5 +1,5 @@
 /** Tres procedimientos en ALGOL 60 y la regla para llamarlos, que es la del §4.7.3 del informe. */
-import { escribir, leer, nombresDe, numero, opera, seLee, trozos, variable } from './expresion.ts';
+import { escribir, leer, limpiar, nombresDe, numero, opera, seLee, trozos, variable } from './expresion.ts';
 import type { Expresion, NoSeLee, Trozo } from './expresion.ts';
 
 export type IdProcedimiento = 'suma' | 'cuadrado' | 'cambia';
@@ -80,6 +80,42 @@ export const ARGUMENTOS: Readonly<Record<IdProcedimiento, Readonly<Record<string
   cuadrado: { x: 'v[i] + 1' },
   cambia: { x: 'i', y: 'v[i]' },
 };
+
+/** Las letras que caben en un argumento. */
+export const ANCHO = 24;
+
+const esProcedimiento = (nombre: string): nombre is IdProcedimiento => Object.hasOwn(PROCEDIMIENTOS, nombre);
+
+/** Una llamada entera, como se escribe en el programa: `suma(i, v[i], 4)`. */
+export function leerLlamada(texto: string): Pick<Llamada, 'procedimiento' | 'argumentos'> | NoSeLee {
+  const noSeLee = (porque: string): NoSeLee => ({ tipo: 'no-se-lee', porque });
+  const [, nombre = '', dentro = ''] = /^\s*(\w+)\s*\((.*)\)\s*$/su.exec(texto.toLowerCase()) ?? [];
+  if (nombre === '')
+    return noSeLee(
+      'Se escribe el procedimiento y, entre paréntesis, los argumentos, como en `suma(i, v[i], 4)`',
+    );
+  if (!esProcedimiento(nombre))
+    return noSeLee(
+      `No hay ningún procedimiento que se llame \`${nombre}\`. Están \`suma\`, \`cuadrado\` y \`cambia\``,
+    );
+  const { parametros } = PROCEDIMIENTOS[nombre];
+  const escritos = dentro.split(',').map(limpiar);
+  if (escritos.length !== parametros.length)
+    return noSeLee(
+      `\`${nombre}\` lleva ${parametros.length} ${parametros.length === 1 ? 'argumento' : 'argumentos'}, y aquí hay ${escritos.length}`,
+    );
+  if (escritos.some((uno) => uno.length > ANCHO)) return noSeLee(`En un argumento caben ${ANCHO} letras`);
+  return {
+    procedimiento: nombre,
+    argumentos: Object.fromEntries(parametros.map((cual, lugar) => [cual, escritos[lugar] ?? ''])),
+  };
+}
+
+export const escribirLlamada = ({
+  procedimiento,
+  argumentos,
+}: Pick<Llamada, 'procedimiento' | 'argumentos'>): string =>
+  `${procedimiento}(${PROCEDIMIENTOS[procedimiento].parametros.map((cual) => argumentos[cual] ?? '').join(', ')})`;
 
 /** Lo que tiene quien llama. */
 export const FUERA = { variables: ['i', 't'], arrays: ['v'] } as const;

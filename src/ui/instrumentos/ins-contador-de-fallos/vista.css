@@ -239,6 +239,11 @@
     stroke-width: 1.4px;
   }
 
+  /* En la cuenta de un proceso caben dos renglones. Si son muchos, se escriben más pequeños. */
+  .dos-tablas__cuenta > .dos-tablas__palotes > svg {
+    inline-size: min(1.25rem, 100% / var(--por-renglon) - 4px);
+  }
+
   .dos-tablas__palotes [data-nuevo] {
     stroke: var(--acento);
     stroke-width: 2.6px;

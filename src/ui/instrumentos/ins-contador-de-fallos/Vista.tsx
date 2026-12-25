@@ -48,7 +48,11 @@ const Lapiz = ({ puede }: { readonly puede: boolean }) => (
 function Palotes({ cuantos, nuevo = false }: { readonly cuantos: number; readonly nuevo?: boolean }) {
   const grupos = palotes(cuantos);
   return (
-    <span className="dos-tablas__palotes" aria-hidden="true">
+    <span
+      className="dos-tablas__palotes"
+      style={con({ '--por-renglon': Math.max(1, Math.ceil(grupos.length / 2)) })}
+      aria-hidden="true"
+    >
       {grupos.map((cuantosHay, grupo) => (
         <svg key={grupo} viewBox="0 0 24 16">
           {Array.from({ length: cuantosHay }, (_, palote) => (

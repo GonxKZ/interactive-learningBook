@@ -15,9 +15,24 @@ export interface Configuracion {
   readonly umbral: number;
 }
 
+/** Una llamada que ya se ha hecho. */
+export interface Hecha {
+  readonly clase: Clase;
+  /** Quién la hizo. La que `vuelve` entró en el código compilado, no cabía y la terminó el intérprete. */
+  readonly como: 'interpreta' | 'con-guardas' | 'general' | 'vuelve';
+  /** Lo que suponía el código compilado al llegar ella, si lo había. */
+  readonly suponia: Supuesto | null;
+  /** Si con ella se llegó al número de llamadas y se compiló. */
+  readonly compila: boolean;
+  /** Los pasos que se llevaban gastados al acabarla. */
+  readonly gastado: number;
+}
+
 export interface Estado extends Configuracion {
   /** Las llamadas ya hechas, también las que ha añadido el lector. */
   readonly hechas: number;
+  /** Una por llamada, en orden. */
+  readonly historia: readonly Hecha[];
   /** Cuántas quedan por hacer de la cola. */
   readonly lugar: number;
   readonly contador: number;
@@ -249,6 +264,21 @@ function quizaCompila(estado: Estado): Transicion<Estado, Suceso> {
   };
 }
 
+/** Apunta en la historia la llamada que ha llevado de un estado a otro. */
+const recordar = (antes: Estado, ahora: Estado, clase: Clase, como: Hecha['como']): Estado => ({
+  ...ahora,
+  historia: [
+    ...antes.historia,
+    {
+      clase,
+      como,
+      suponia: antes.codigo,
+      compila: ahora.compilaciones > antes.compilaciones,
+      gastado: gastado(ahora),
+    },
+  ],
+});
+
 function llamar(antes: Estado, clase: Clase, lugar: number): Transicion<Estado, Suceso> {
   const hechas = antes.hechas + 1;
   const llamada = escribir(clase, hechas);
@@ -259,7 +289,7 @@ function llamar(antes: Estado, clase: Clase, lugar: number): Transicion<Estado, 
         ? { ...antes, hechas, lugar, generales: antes.generales + 1 }
         : { ...antes, hechas, lugar, conGuardas: antes.conGuardas + 1 };
     return {
-      estado,
+      estado: recordar(antes, estado, clase, codigo === 'cualquiera' ? 'general' : 'con-guardas'),
       sucesos: [{ tipo: 'corre', llamada, supone: codigo, piezas: ['codigo', ...cambiadas(antes, estado)] }],
     };
   }
@@ -285,7 +315,10 @@ function llamar(antes: Estado, clase: Clase, lugar: number): Transicion<Estado, 
           piezas: ['interprete', ...piezas],
         }
       : { tipo: 'vuelve', llamada, supone: codigo, ahora: apunte, piezas };
-  return { estado: compilado.estado, sucesos: [suceso, ...compilado.sucesos] };
+  return {
+    estado: recordar(antes, compilado.estado, clase, codigo === null ? 'interpreta' : 'vuelve'),
+    sucesos: [suceso, ...compilado.sucesos],
+  };
 }
 
 function reducir(estado: Estado, accion: Accion): Transicion<Estado, Suceso> {
@@ -326,6 +359,7 @@ export const motor: Motor<Configuracion, Estado, Accion, Suceso> = {
     cola,
     umbral: Math.max(1, Math.trunc(umbral)),
     hechas: 0,
+    historia: [],
     lugar: 0,
     contador: 0,
     apunte: 'nada',
@@ -359,6 +393,12 @@ export const motor: Motor<Configuracion, Estado, Accion, Suceso> = {
     {
       nombre: 'el intérprete no pasa del umbral sin que se compile',
       seCumple: ({ contador, umbral }) => contador < umbral,
+    },
+    {
+      nombre: 'la historia tiene una línea por llamada, y acaba en lo que se ha gastado',
+      seCumple: (estado) =>
+        estado.historia.length === estado.hechas &&
+        (estado.historia.at(-1)?.gastado ?? 0) === gastado(estado),
     },
   ],
 };

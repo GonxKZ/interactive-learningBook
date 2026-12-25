@@ -5,7 +5,6 @@ const lamina: Lamina = {
   titulo: 'A mitad de una copia',
   pregunta: '¿Qué hay en cada lado cuando ya se han copiado cinco objetos y falta uno?',
   omite: [
-    'Las direcciones y los nombres son los del programa `siete.py`, justo antes de repasar la copia de `d`.',
     'Que la memoria es una sola fila. Aquí está doblada por la mitad, y por eso en el sitio viejo los números crecen hacia la izquierda.',
     'El tamaño de las cabeceras. Aquí la primera celda guarda un nombre, y en un recolector de verdad, la clase.',
     'Que hoy casi nadie parte el montón por la mitad. Se copia de una zona grande a otra pequeña, porque casi nada sobrevive.',
@@ -20,7 +19,7 @@ const lamina: Lamina = {
       nombre: 'El sitio viejo',
       ingles: 'fromspace',
       categoria: 'ilustracion',
-      queEs: 'La mitad en la que se han ido creando los objetos. Está llena.',
+      queEs: 'La mitad en la que `siete.py` ha ido creando sus objetos. Está llena.',
       porQue: 'Todo lo que haga falta se va a sacar de aquí, y después no quedará nada que mirar.',
     },
     {

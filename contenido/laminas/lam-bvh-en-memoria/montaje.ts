@@ -14,12 +14,12 @@ export interface Estado {
   /** El nodo que se está mirando, o `null` si no se está bajando. */
   readonly nodo: number | null;
   readonly campo: Campo | null;
-  /** El lugar del segundo hijo, esperando en la pila a que se acabe con el primero. */
-  readonly enLaPila: boolean;
+  /** Los lugares de los segundos hijos, esperando a que se acabe con los primeros. El último que ha entrado, encima. */
+  readonly enLaPila: readonly number[];
   /** El último salto que se ha dado: al de al lado, o al que decía la pila. */
   readonly salto: 'al-lado' | 'al-segundo' | null;
 }
-export const REPOSO: Estado = { nodo: null, campo: null, enLaPila: false, salto: null };
+export const REPOSO: Estado = { nodo: null, campo: null, enLaPila: [], salto: null };
 const EN_LA_RAIZ: Estado = { ...REPOSO, nodo: 0 };
 
 export const estadoDelPaso = pasosDe({
@@ -27,9 +27,10 @@ export const estadoDelPaso = pasosDe({
     { ...EN_LA_RAIZ, campo: 'caja' },
     { ...EN_LA_RAIZ, campo: 'cuantas' },
     { ...EN_LA_RAIZ, campo: 'eje' },
-    { ...EN_LA_RAIZ, campo: 'otro', enLaPila: true },
-    { ...REPOSO, nodo: 1, enLaPila: true, salto: 'al-lado' },
-    { ...REPOSO, nodo: 2, enLaPila: true, salto: 'al-lado' },
+    { ...EN_LA_RAIZ, campo: 'otro', enLaPila: [4] },
+    { ...REPOSO, nodo: 1, enLaPila: [4], salto: 'al-lado' },
+    // En el 1 también había que elegir, y se ha apuntado su segundo hijo.
+    { ...REPOSO, nodo: 2, enLaPila: [4, 3], salto: 'al-lado' },
     { ...REPOSO, nodo: 4, salto: 'al-segundo' },
   ],
 }) satisfies EstadoDelPaso<Estado>;
@@ -59,6 +60,7 @@ export const NODOS: readonly Nodo[] = [
 ];
 
 const SUELO = 0.4;
+const DENTRO = 0.1;
 const FICHA = [4.6, 0.8, 2.3] as const;
 
 /** El triángulo de una hoja, al lado de su número. */
@@ -112,27 +114,40 @@ function arbol({ nodo }: Estado): readonly Solido[] {
 
 /* — La pila ——————————————————————————————————————————————————————————————————— */
 
-/** El número baja del nodo abierto y espera aquí. Sin nada, la ficha está dentro de la bandeja. */
+const HUECO = { x: 18.4, z: -7.9, ficha: [5.4, 0.5, 2.8] as const };
+/** Lo que se levanta por detrás la segunda ficha, que se apoya en la primera. */
+const APOYADA = 11;
+
+/** Aquí esperan los números. Lo que no ha entrado todavía está dentro de la bandeja, donde no se ve. */
 function pila({ enLaPila, campo }: Estado): readonly Solido[] {
-  const [x, z] = [18.4, -7.9];
+  const { x, z, ficha } = HUECO;
+  const [ancho, grosor, fondo] = ficha;
   const mas: Mas = { aparte: [3, 0, -3], turno: 0.4 };
   return [
     caja('bandeja-de-la-pila', 'nodo/otro', [x, 0, z], [8.4, SUELO, 10], 'carton', {
       ...mas,
-      impresos: [letra('pila', 1.7, [0, 3.6], { letra: 'interfaz' })],
+      impresos: [letra('pila', 1.7, [0, 3.7], { letra: 'interfaz' })],
     }),
-    caja(
-      'en-la-pila',
-      'nodo/otro',
-      [x, enLaPila ? SUELO : 0.1, z - 0.6],
-      [5.2, enLaPila ? 0.9 : 0.1, 3.4],
-      'papel',
-      {
-        ...mas,
-        luz: campo === 'otro' ? 1 : 0,
-        impresos: enLaPila ? [letra('4', 2.6, [0, 0], { letra: 'interfaz' })] : [],
-      },
-    ),
+    ...[0, 1].map((altura): Solido => {
+      const lugar = enLaPila[altura];
+      const esta = lugar !== undefined;
+      const sube = altura === 0 ? 0 : (Math.sin((APOYADA * Math.PI) / 180) * fondo) / 2;
+      return caja(
+        `en-la-pila-${String(altura)}`,
+        'nodo/otro',
+        [x, esta ? SUELO + sube : DENTRO, z - 3.4 + altura * 2.6],
+        [ancho, esta ? grosor : 0.1, fondo],
+        'papel',
+        {
+          ...mas,
+          giro: [altura === 0 || !esta ? 0 : APOYADA, 0, 0],
+          luz: campo === 'otro' ? 1 : 0,
+          impresos: esta
+            ? [letra(String(lugar), 2, [0, altura === 0 ? -0.55 : 0], { letra: 'interfaz' })]
+            : [],
+        },
+      );
+    }),
   ];
 }
 
@@ -209,7 +224,7 @@ function fila({ nodo, salto }: Estado): readonly Solido[] {
 
 /* — La raíz por dentro ————————————————————————————————————————————————————————— */
 
-const BYTE = 1.84;
+const BYTE = 1.8;
 const PRIMER_BYTE = -22.1;
 interface Parte {
   readonly id: string;
@@ -239,7 +254,7 @@ const POR_DENTRO: readonly (readonly Parte[])[] = [
 function raiz({ campo }: Estado): readonly Solido[] {
   const mas: Mas = { aparte: [0, 0, 3], turno: 0.2 };
   const [medio, fondo] = [8.45, 9.9];
-  const ancho = 24 * BYTE + 1;
+  const ancho = 45.2;
   const filas = [medio - 3.1, medio + 0.3];
   return [
     caja('mesa-de-la-raiz', 'nodo', [0, 0, medio], [ancho, SUELO, fondo], 'carton', {

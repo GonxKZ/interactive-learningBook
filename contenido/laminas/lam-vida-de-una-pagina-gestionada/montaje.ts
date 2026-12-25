@@ -52,13 +52,13 @@ export const estadoDelPaso = pasosDe<Estado>({
   vuelve: [
     EN_LA_GPU,
     { ...EN_LA_GPU, cables: ['mira-cpu'] },
-    { ...EN_LA_GPU, cables: ['falla-cpu'] },
+    { ...EN_LA_GPU, apuntada: null, cables: ['falla-cpu', 'corrige-gpu'] },
     { ...EN_LA_GPU, apuntada: null, pagina: 'bus' },
     { ...EN_LA_GPU, apuntada: 'cpu', pagina: 'cpu', cables: ['corrige-cpu'] },
   ],
   'con-prefetch': [
     JUNTAS,
-    { ...JUNTAS, cables: ['pide'] },
+    { ...JUNTAS, apuntada: null, cables: ['pide', 'corrige-cpu'] },
     { ...JUNTAS, apuntada: null, pagina: 'bus' },
     { ...JUNTAS, apuntada: 'gpu', pagina: 'gpu', warp: 'corre', cables: ['mira-gpu'] },
   ],

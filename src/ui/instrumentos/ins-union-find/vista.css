@@ -1,0 +1,373 @@
+/*
+ * Un móvil: una barra de la que cuelgan los jefes, y de cada uno, los suyos. A lo ancho se cuenta en `--u`, que es la
+ * columna de un elemento, y a lo alto en `--p`, que es un piso. El array va al pie, con las mismas columnas.
+ */
+@import '../formas/formas.css';
+
+@layer componentes {
+  .movil {
+    --margen: 2.25rem;
+    --barra: 1.5rem;
+    --array: 2.125rem;
+    --pie: 1.75rem;
+    --hueco: 4px;
+    /* Lo que quepa, sin que dos elementos lleguen a tocarse. */
+    --piso-minimo: 28px;
+    --piso-maximo: 3.25rem;
+    --queda: calc(var(--alto-de-dibujo, 26rem) - var(--barra) - var(--array) - var(--pie) - 3 * var(--hueco));
+    --p: clamp(var(--piso-minimo), var(--queda) / var(--pisos), var(--piso-maximo));
+    --u: calc((100cqi - var(--margen)) / var(--columnas));
+    --bola: clamp(24px, 0.78 * var(--u), 1.875rem);
+    --letra-de-rotulo: 0.6875rem;
+
+    display: grid;
+    gap: var(--hueco);
+    grid-template-columns: minmax(0, 1fr);
+    inline-size: calc(var(--margen) + var(--columnas) * var(--u));
+    font-size: 0.75rem;
+    line-height: 1.1;
+  }
+
+  .movil[data-zigzag] {
+    --margen: 2.5rem;
+    --piso-minimo: 48px;
+    --piso-maximo: 4.5rem;
+  }
+
+  .movil:has(button) {
+    --pie: max(44px, 2.75rem);
+  }
+
+  .movil,
+  .movil * {
+    box-sizing: border-box;
+  }
+
+  .movil :is(b, i, small) {
+    font-size: inherit;
+    font-style: normal;
+    font-weight: inherit;
+  }
+
+  .movil small {
+    color: var(--tinta-secundaria);
+    font-size: var(--letra-de-rotulo);
+  }
+
+  /* — La barra ———————————————————————————————————————————————————————————————— */
+
+  .movil__barra {
+    position: relative;
+    display: grid;
+    align-items: center;
+    block-size: var(--barra);
+  }
+
+  .movil__barra::after {
+    position: absolute;
+    inset-block-end: 0;
+    inset-inline: var(--margen) 0;
+    block-size: 4px;
+    border-radius: 2px;
+    background: var(--tinta);
+    print-color-adjust: exact;
+    content: '';
+  }
+
+  /* El rango de cada jefe, encima de donde cuelga. */
+  .movil__barra > span {
+    position: absolute;
+    inset-block-end: 4px;
+    inset-inline-start: calc(var(--margen) + (var(--c) + 0.5) * var(--u));
+    font-family: var(--letra-codigo);
+    font-weight: var(--peso-fuerte);
+    line-height: 1.25;
+    translate: -50%;
+  }
+
+  /* — El bosque ———————————————————————————————————————————————————————————————— */
+
+  /* Empieza donde acaba la barra, para que los ganchos salgan de ella. */
+  .movil__bosque {
+    display: grid;
+    grid-template-columns: var(--margen) minmax(0, 1fr);
+    block-size: calc(var(--pisos) * var(--p));
+    margin-block-start: calc(-1 * var(--hueco));
+  }
+
+  /* Una cinta de medir: baja desde los jefes hasta el que está más abajo, con una marca por piso. */
+  .movil__cinta {
+    --etiqueta: 1.625rem;
+
+    position: relative;
+    display: grid;
+    align-items: end;
+    inline-size: calc(var(--margen) - 4px);
+    block-size: calc(var(--altura) * var(--p) + var(--etiqueta));
+    margin-block-start: calc(0.5 * var(--p) - 0.5 * var(--etiqueta));
+  }
+
+  .movil__cinta::before {
+    position: absolute;
+    inset-block: calc(0.5 * var(--etiqueta)) var(--etiqueta);
+    inset-inline: 50% 4px;
+    border-block-start: 1.5px solid var(--tinta);
+    border-inline-start: 1.5px solid var(--tinta);
+    background: repeating-linear-gradient(
+      transparent 0 calc(var(--p) - 1.5px),
+      var(--tinta) calc(var(--p) - 1.5px) var(--p)
+    );
+    print-color-adjust: exact;
+    content: '';
+  }
+
+  .movil__cinta > span {
+    position: relative;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    block-size: var(--etiqueta);
+    background: var(--papel-elevado);
+  }
+
+  .movil__cinta b {
+    font-family: var(--letra-codigo);
+    font-weight: var(--peso-fuerte);
+  }
+
+  /* Una raya entre piso y piso, para contar cuántos hay hasta el jefe. */
+  .movil__cuelgan {
+    position: relative;
+    background: repeating-linear-gradient(
+      transparent 0 calc(var(--p) - 1px),
+      color-mix(in oklab, var(--linea) 55%, transparent) calc(var(--p) - 1px) var(--p)
+    );
+    print-color-adjust: exact;
+  }
+
+  /* En zigzag, los de un mismo piso están a dos alturas. Un piso sí y otro no van en gris, y se ve cuáles son del mismo. */
+  .movil[data-zigzag] .movil__cuelgan {
+    background: repeating-linear-gradient(
+      transparent 0 var(--p),
+      color-mix(in oklab, var(--linea) 30%, transparent) var(--p) calc(2 * var(--p))
+    );
+  }
+
+  .movil__hilos {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    overflow: visible;
+    fill: none;
+    pointer-events: none;
+    stroke: var(--tinta-secundaria);
+    stroke-width: 1.5;
+  }
+
+  .movil__hilos > path {
+    vector-effect: non-scaling-stroke;
+  }
+
+  .movil__gancho {
+    stroke: var(--tinta);
+    stroke-width: 2;
+  }
+
+  .movil__hilos > :is([data-pisado], [data-nuevo]) {
+    stroke: var(--acento);
+    stroke-width: 2.5;
+  }
+
+  .movil__hilos > [data-encendida] {
+    stroke: var(--acento);
+    stroke-width: 3.5;
+  }
+
+  /* De dónde colgaban los que han cambiado de sitio. */
+  .movil__antes {
+    stroke: var(--acento);
+    stroke-dasharray: 2 4;
+  }
+
+  .movil__elemento {
+    position: absolute;
+    display: grid;
+    inset-block-start: calc(var(--y) * var(--p));
+    inset-inline-start: calc(var(--x) * var(--u));
+    place-items: center;
+    inline-size: var(--bola);
+    block-size: var(--bola);
+    translate: -50% -50%;
+  }
+
+  .movil__elemento > b {
+    display: grid;
+    place-items: center;
+    inline-size: calc(var(--bola) - 4px);
+    block-size: calc(var(--bola) - 4px);
+    border: 1.5px solid var(--tinta-secundaria);
+    border-radius: 50%;
+    background: var(--papel-elevado);
+    font-family: var(--letra-codigo);
+    font-size: min(0.75rem, 0.54 * var(--bola));
+    print-color-adjust: exact;
+  }
+
+  .movil__elemento[data-pisado] > b {
+    border-color: var(--acento);
+    background: var(--acento-suave);
+  }
+
+  /* Los jefes van en negro, como la barra de la que cuelgan. */
+  .movil__elemento[data-jefe] > b {
+    border-color: var(--tinta);
+    background: var(--tinta);
+    color: var(--papel-elevado);
+    font-weight: var(--peso-fuerte);
+  }
+
+  .movil__elemento[data-jefe][data-pisado] > b {
+    border-color: var(--acento);
+    background: var(--acento);
+    color: var(--sobre-acento);
+  }
+
+  /* Los dos que se unirían ahora. */
+  .movil__elemento[data-elegible] > b {
+    outline: 2px dotted var(--acento);
+    outline-offset: 1px;
+  }
+
+  /* — El array ————————————————————————————————————————————————————————————————— */
+
+  .movil__padre {
+    position: relative;
+    display: grid;
+    align-items: end;
+    block-size: var(--array);
+  }
+
+  .movil__padre > small {
+    line-height: 1.25rem;
+  }
+
+  .movil__padre > span {
+    position: absolute;
+    display: grid;
+    inset-block: 0;
+    inset-inline-start: calc(var(--margen) + var(--c) * var(--u));
+    grid-template-rows: minmax(0, 1fr) 1.25rem;
+    justify-items: center;
+    inline-size: calc(var(--u) + 1px);
+    font-family: var(--letra-codigo);
+  }
+
+  .movil__padre i {
+    align-self: end;
+    color: var(--tinta-secundaria);
+    font-size: var(--letra-de-rotulo);
+  }
+
+  .movil__padre b {
+    display: grid;
+    place-items: center;
+    inline-size: 100%;
+    border: 1px solid var(--linea-firme);
+    print-color-adjust: exact;
+  }
+
+  .movil__padre [data-propio] > b {
+    background: color-mix(in oklab, var(--tinta) 14%, var(--papel-elevado));
+    font-weight: var(--peso-fuerte);
+  }
+
+  .movil__padre [data-cambia] > b {
+    background: var(--acento-suave);
+    color: var(--acento);
+    font-weight: var(--peso-fuerte);
+  }
+
+  .movil__padre [data-mirada] > b {
+    outline: 2px solid var(--acento);
+    outline-offset: -1px;
+  }
+
+  /* — Lo que ha costado y los mandos ——————————————————————————————————————————————————— */
+
+  .movil__pie {
+    display: flex;
+    gap: 0.375rem;
+    align-items: center;
+    min-block-size: var(--pie);
+  }
+
+  .movil__pie > span {
+    display: block;
+    flex: 1;
+    align-content: center;
+    min-block-size: 24px;
+    line-height: 1.25;
+  }
+
+  .movil__pie b {
+    font-weight: var(--peso-fuerte);
+  }
+
+  .movil__pie > button {
+    flex: none;
+    min-inline-size: 5.25rem;
+    block-size: var(--pie);
+    padding: 0;
+    border: 1px solid var(--linea-firme);
+    border-radius: 2px;
+    background: var(--papel);
+    font-size: 0.75rem;
+    white-space: nowrap;
+  }
+
+  .movil__pie > button:disabled {
+    border-style: dashed;
+    color: var(--tinta-secundaria);
+  }
+
+  /* Con la letra al doble en un teléfono, el dibujo crece menos que la letra y se desliza hacia los lados. */
+  @container vista (max-width: 12rem) {
+    .movil {
+      --margen: 44px;
+      --barra: 30px;
+      --array: 48px;
+      --letra-de-rotulo: 15px;
+      --u: max(25px, (100cqi - var(--margen)) / var(--columnas));
+    }
+
+    .movil[data-zigzag] {
+      --margen: 48px;
+      --u: max(18px, (100cqi - var(--margen)) / var(--columnas));
+    }
+
+    .movil :is(.movil__barra, .movil__padre) :is(span, b) {
+      font-size: 15px;
+    }
+
+    .movil__cinta {
+      --etiqueta: 40px;
+    }
+
+    .movil__padre > span {
+      grid-template-rows: minmax(0, 1fr) 26px;
+    }
+
+    .movil__pie {
+      flex-wrap: wrap;
+    }
+
+    .movil__pie > span {
+      flex: 1 0 100%;
+    }
+
+    .movil__pie > button {
+      flex: 1;
+    }
+  }
+}

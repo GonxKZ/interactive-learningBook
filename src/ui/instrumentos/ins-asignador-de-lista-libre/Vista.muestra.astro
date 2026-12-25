@@ -1,0 +1,12 @@
+---
+/** Las escenas del asignador de lista libre, cada una como sale en el capítulo. */
+import { mesaDelAsignador } from '#dominio/instrumentos/ins-asignador-de-lista-libre/instrumento.ts';
+import Mesa from '../../laboratorio/Mesa.astro';
+---
+
+<section aria-labelledby="muestra-asignador">
+  <h2 id="muestra-asignador">Un asignador que se deja mirar</h2>
+  {mesaDelAsignador.escenarios.map(({ id }) => (
+    <Mesa mesa={mesaDelAsignador.ficha.id} escena={id} />
+  ))}
+</section>

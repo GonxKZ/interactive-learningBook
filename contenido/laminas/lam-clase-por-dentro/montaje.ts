@@ -259,7 +259,7 @@ function unaRacion({ nacidos, servida = false, mira }: Estado): readonly Solido[
           },
         ),
         caja(`cota-${String(i)}`, pieza, [x, base, Z_DEL_OBJETO.cotas], [BYTE.ancho, 0.05, 1.4], 'carton', {
-          impresos: [letra(String(i), 1.18, [0, 0], { letra: 'interfaz' })],
+          impresos: [letra(String(i), i > 9 ? 1.32 : 1.18, [0, 0], { letra: 'interfaz' })],
         }),
       ];
     }),
@@ -424,7 +424,7 @@ function elContador({ mira, creadas }: Estado): readonly Solido[] {
       'cuenta',
       'programa/creadas',
       [-9.9, SUELO, z],
-      { ...comun, renglones: [String(creadas)], cuerpo: 1.9, ancho: 4.2, grosor: 1.1, material: 'oro' },
+      { ...comun, renglones: [String(creadas)], ancho: 4.2, grosor: 1.1, material: 'oro' },
       { luz, ...DEL_PROGRAMA },
     ),
     tarjeta('una-vez', 'programa', [-4.05, SUELO, z], {

@@ -59,6 +59,11 @@ describe('paso a paso', () => {
     expect(textos(enElPaso('region'), 'r9')).toEqual(['r9', '7', '9']);
   });
 
+  it('en la cartela la región se abre y se cierra como en el capítulo', () => {
+    const programa = solidosDe(REPOSO).find(({ id }) => id === 'programa')?.impresos ?? [];
+    expect(programa.map(({ texto }) => texto).join(' ')).toMatch(/^let region r9 in .* end$/u);
+  });
+
   it('la región de arriba se va entera, y las otras no se mueven', () => {
     const [antes, despues] = [enElPaso('region'), enElPaso('cima')];
     const suyos = solidosDe(antes).filter(({ id }) => id.startsWith('r9'));

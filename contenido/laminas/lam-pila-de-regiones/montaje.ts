@@ -99,7 +99,7 @@ const CUERPO = 1.07;
 /** Lo que ocupa media letra de código. Con ella se ponen los renglones a la izquierda, con su sangría. */
 const AVANZA = 0.215 * CUERPO;
 const PROGRAMA: readonly (readonly [sangria: number, texto: string])[] = [
-  [0, 'let region r9'],
+  [0, 'let region r9 in'],
   [2, '(3 + 4, 4 + 5) at r9'],
   [0, 'end'],
 ];

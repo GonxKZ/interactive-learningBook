@@ -1,0 +1,287 @@
+@layer componentes {
+  /*
+   * El programa puesto sobre la mesa, una ficha por instrucción, y la ventana como un marco que se desliza sobre él. Lo
+   * de fuera del marco está en sombra: el núcleo todavía no lo ve, o ya lo ha dado por definitivo.
+   */
+  .juguete {
+    --alto: var(--alto-de-dibujo, 22rem);
+    --rotulo: clamp(11px, 3cqi, var(--cuerpo-rotulo));
+    --cabecera: 26px;
+    --cuentas: calc(3 * var(--rotulo));
+    --unidades: calc(1.4 * var(--rotulo) + 26px);
+    --entre: 6px;
+    --lo-demas: calc(var(--cabecera) + var(--cuentas) + var(--unidades) + 4 * var(--entre) + 6px);
+    --casilla: clamp(27px, (var(--alto) - var(--lo-demas)) / var(--filas), 52px);
+
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--entre);
+    align-content: start;
+    max-block-size: calc(var(--alto) + 2 * var(--contorno, 0px));
+    margin-inline: max(-1 * var(--contorno, 0px), (100% - 42rem) / 2);
+    font-family: var(--letra-interfaz);
+    font-size: var(--rotulo);
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+    print-color-adjust: exact;
+  }
+
+  .juguete p {
+    margin: 0;
+    padding: 0;
+  }
+
+  .juguete b {
+    font-weight: var(--peso-fuerte);
+  }
+
+  .juguete code {
+    padding: 0;
+    background: none;
+    font-family: var(--letra-codigo);
+    font-size: 11px;
+  }
+
+  .juguete-cabecera {
+    display: flex;
+    justify-content: space-between;
+    color: var(--tinta-secundaria);
+    white-space: nowrap;
+  }
+
+  .juguete-cabecera > span {
+    align-content: center;
+    min-block-size: var(--cabecera);
+  }
+
+  .juguete-cabecera b {
+    color: var(--tinta);
+  }
+
+  .juguete-cabecera [data-cambiada] b {
+    color: var(--acento);
+  }
+
+  /* — El programa ———————————————————————————————————————————————————————————————————————————— */
+
+  .juguete-programa {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-template: repeat(var(--filas), var(--casilla)) / repeat(var(--columnas), minmax(0, 1fr));
+    outline: 3px solid var(--papel-hundido);
+    background: var(--papel-hundido);
+  }
+
+  .juguete-programa > svg {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    overflow: visible;
+    pointer-events: none;
+  }
+
+  .juguete-programa path {
+    vector-effect: non-scaling-stroke;
+  }
+
+  /* La ventana. */
+  .juguete-marco > path {
+    fill: var(--papel-elevado);
+    stroke: var(--tinta);
+    stroke-width: 3;
+    stroke-linejoin: round;
+  }
+
+  .juguete-ficha {
+    grid-area: var(--fila) / var(--columna);
+    position: relative;
+    z-index: 1;
+    display: grid;
+    container-type: size;
+  }
+
+  .juguete-ficha > span,
+  .juguete-cuentas i {
+    box-sizing: border-box;
+    border: 1px solid var(--tinta-secundaria);
+    border-radius: 2px;
+    background: var(--papel-elevado);
+    color: var(--tinta);
+  }
+
+  .juguete-ficha > span {
+    position: absolute;
+    inset: 4px 12%;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    line-height: 1.1;
+  }
+
+  .juguete-ficha code {
+    display: none;
+  }
+
+  @container (min-width: 32px) and (min-height: 38px) {
+    .juguete-ficha code {
+      display: block;
+    }
+  }
+
+  .juguete-ficha[data-aspecto='fuera'] > span {
+    border: 1px dashed var(--linea-firme);
+    background: none;
+    color: var(--tinta-secundaria);
+  }
+
+  /* La que tiene sus datos y se queda sin unidad. */
+  .juguete-ficha[data-aspecto='sin-unidad'] > span,
+  .juguete-cuentas i[data-aspecto='sin-unidad'] {
+    border: 2px solid var(--tinta);
+    background: repeating-linear-gradient(135deg, var(--linea-firme) 0 1px, var(--papel-elevado) 1px 5px);
+  }
+
+  .juguete-ficha[data-aspecto='sin-unidad'] :is(b, code) {
+    background: var(--papel-elevado);
+  }
+
+  .juguete-ficha[data-aspecto='en-marcha'] > span,
+  .juguete-cuentas i[data-aspecto='en-marcha'] {
+    border-color: var(--acento);
+    background: var(--acento);
+    color: var(--sobre-acento);
+  }
+
+  /* Lo que lleva hecho. En las que tardan un ciclo, toda la raya. */
+  .juguete-ficha[data-aspecto='en-marcha'] > span::after {
+    content: '';
+    position: absolute;
+    inset: auto 2px 2px;
+    block-size: 2px;
+    background: linear-gradient(var(--sobre-acento) 0 0) left / calc(var(--hecho) * 100%) 100% no-repeat;
+  }
+
+  .juguete-ficha[data-aspecto='hecha'] > span,
+  .juguete-cuentas i[data-aspecto='hecha'] {
+    border-color: var(--acento);
+    background: var(--acento-suave);
+  }
+
+  .juguete-ficha[data-aspecto='retirada'] > span {
+    border-color: transparent;
+    background: none;
+    color: var(--tinta-secundaria);
+  }
+
+  /* — Las cadenas ———————————————————————————————————————————————————————————————————————————— */
+
+  .juguete-cadenas {
+    z-index: 2;
+  }
+
+  .juguete-cadenas > path {
+    fill: none;
+    stroke: var(--linea-firme);
+    stroke-width: 1.5;
+  }
+
+  /* La de la izquierda aún no le ha dado el dato. */
+  .juguete-cadenas > path[data-relacion] {
+    stroke: var(--tinta);
+    stroke-width: 2;
+    stroke-dasharray: 2 1.5;
+  }
+
+  .juguete-cadenas > path[data-encendida] {
+    stroke: var(--acento);
+    stroke-width: 4;
+    stroke-dasharray: none;
+  }
+
+  /* — Las cuentas ———————————————————————————————————————————————————————————————————————————— */
+
+  .juguete .juguete-cuentas {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(8.4em, 1fr));
+    column-gap: 6px;
+    align-content: start;
+    min-block-size: var(--cuentas);
+    color: var(--tinta-secundaria);
+    line-height: 1.45;
+    white-space: nowrap;
+  }
+
+  .juguete-cuentas > [data-hay] {
+    color: var(--tinta);
+  }
+
+  .juguete-cuentas i {
+    display: inline-block;
+    inline-size: 0.95em;
+    block-size: 0.95em;
+    vertical-align: -0.12em;
+  }
+
+  /* — Las unidades ——————————————————————————————————————————————————————————————————————————— */
+
+  .juguete-unidades {
+    display: flex;
+    gap: 14px;
+  }
+
+  .juguete-unidad {
+    flex: 0 1 calc(var(--cuantas) * 31px);
+    display: grid;
+    align-content: start;
+    min-inline-size: min-content;
+    line-height: 1.4;
+  }
+
+  .juguete-entradas {
+    display: grid;
+    grid-template-columns: repeat(var(--cuantas), minmax(0, 28px));
+    gap: 3px;
+  }
+
+  /* Un hueco del tamaño de una ficha. */
+  .juguete-entradas > i {
+    display: grid;
+    place-content: center;
+    box-sizing: border-box;
+    block-size: 26px;
+    border: 1px solid var(--linea-firme);
+    border-radius: 2px;
+    background: var(--papel-hundido);
+    box-shadow: inset 0 2px 3px var(--sombra-leve);
+    font-style: normal;
+    font-weight: var(--peso-fuerte);
+  }
+
+  .juguete-entradas > i[data-ocupada] {
+    border-color: var(--acento);
+    background: var(--acento);
+    box-shadow: none;
+    color: var(--sobre-acento);
+  }
+
+  /* Con la letra al doble en un teléfono, cada ficha sigue midiendo lo que un dedo, y el programa se desliza. */
+  @container vista (max-width: 205px) {
+    .juguete-programa {
+      min-inline-size: calc(var(--columnas) * 24px);
+    }
+  }
+
+  .juguete[data-medio='papel'] {
+    --casilla: 30px;
+
+    max-block-size: none;
+  }
+
+  @media (forced-colors: active) {
+    .juguete-ficha[data-aspecto='en-marcha'] > span {
+      outline: 2px solid Highlight;
+    }
+  }
+}

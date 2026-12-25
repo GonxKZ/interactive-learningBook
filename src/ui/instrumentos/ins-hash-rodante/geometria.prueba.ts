@@ -2,10 +2,10 @@ import { describe, expect, it } from 'vitest';
 import { motor } from '#dominio/instrumentos/ins-hash-rodante/motor.ts';
 import type { Configuracion, Estado } from '#dominio/instrumentos/ins-hash-rodante/motor.ts';
 import { ajustes } from './ajustes.ts';
-import { LADO, cunaDe, cuentasDe, giroDe, marcasDe, puntosDe } from './geometria.ts';
+import { LADO, RADIO, agujaDe, cunaDe, cuentasDe, ejeDe, giroDe, marcasDe, puntosDe } from './geometria.ts';
 
 const ENTRE_97: Configuracion = { texto: '481571628', patron: '7162', divisor: 97 };
-const ENTRE_9: Configuracion = { texto: '124312431234', patron: '1234', divisor: 9 };
+const ENTRE_9: Configuracion = { texto: '4312431234', patron: '1234', divisor: 9 };
 
 function tras(configuracion: Configuracion, pasos: number): Estado {
   let estado = motor.iniciar(configuracion);
@@ -21,7 +21,10 @@ const vueltas = (pasos: number): readonly number[] =>
 describe('la rueda', () => {
   it('tiene tantas marcas como el divisor, con el cero arriba', () => {
     expect(marcasDe(97)).toHaveLength(97);
-    expect(marcasDe(9)[0]).toMatchObject({ fuera: { x: LADO / 2, y: 48 }, numero: { x: LADO / 2 } });
+    expect(marcasDe(9)[0]).toMatchObject({
+      fuera: { x: LADO / 2, y: LADO / 2 - RADIO },
+      numero: { x: LADO / 2 },
+    });
     expect(marcasDe(9).every(({ numero }) => numero !== null)).toBe(true);
     expect(marcasDe(97).filter(({ numero }) => numero !== null)).toHaveLength(1);
     expect(marcasDe(9973)).toHaveLength(1);
@@ -42,9 +45,48 @@ describe('la rueda', () => {
     expect(puntosDe(tras(ENTRE_97, 1)).map(({ hallazgo }) => hallazgo)).toEqual(['distinto']);
   });
 
+  it('por muchos que coincidan, ninguno se sale del dibujo', () => {
+    // Entre 11, el 00 y el 11 dejan lo mismo.
+    const puntos = puntosDe(tras({ texto: '0000000000', patron: '11', divisor: 11 }, 60));
+    expect(puntos).toHaveLength(9);
+    for (const { x, y } of puntos) {
+      expect(Math.min(x, y)).toBeGreaterThanOrEqual(3);
+      expect(Math.max(x, y)).toBeLessThanOrEqual(LADO - 3);
+    }
+    expect(new Set(puntos.map(({ y }) => y)).size).toBe(9);
+  });
+
   it('la cuña tiene la punta en el borde, donde está el resto que se busca', () => {
     const [punta = ''] = cunaDe(tras({ ...ENTRE_9, patron: '0009' }, 0)).split(' ');
-    expect(punta).toBe('120,48');
+    expect(punta).toBe(`${String(LADO / 2)},${String(LADO / 2 - RADIO)}`);
+  });
+
+  it('la aguja sale de debajo del eje y, apunte a donde apunte, no llega a los números', () => {
+    const lejosDelCentro = (x: number, y: number): number => Math.hypot(x - LADO / 2, y - LADO / 2);
+    for (const divisor of [8, 9, 10, 11, 97, 9973]) {
+      const [punta = 0, izquierda = 0, derecha = 0] = agujaDe(divisor)
+        .split(' ')
+        .map((punto) => {
+          const [x = 0, y = 0] = punto.split(',').map(Number);
+          return lejosDelCentro(x, y);
+        });
+      expect(Math.max(izquierda, derecha)).toBeLessThan(ejeDe(divisor));
+      expect(punta).toBeGreaterThan(ejeDe(divisor) + 12);
+      expect(punta).toBeLessThan(RADIO);
+      if (divisor > 12) continue;
+      for (const { numero, resto } of marcasDe(divisor)) {
+        if (numero === null) throw new Error('faltan números');
+        // La caja de las cifras, con la letra más grande que puede llevar la rueda.
+        const [ancho, alto] = [String(resto).length * 6.3, 7.6];
+        const [dx, dy] = [Math.abs(numero.x - LADO / 2), Math.abs(numero.y - LADO / 2)];
+        const cerca = Math.hypot(Math.max(0, dx - ancho), Math.max(0, dy - alto));
+        expect(punta, `entre ${String(divisor)}, el ${String(resto)}`).toBeLessThan(cerca);
+      }
+    }
+  });
+
+  it('en el eje caben todas las cifras del resto', () => {
+    expect(ejeDe(97)).toBeLessThan(ejeDe(9973));
   });
 });
 
@@ -76,7 +118,7 @@ describe('lo que se escribe', () => {
 
   it.each([
     ['texto', '12a4', 'Escribe solo cifras.'],
-    ['texto', '1234567890123', 'Caben 12 cifras, y hay 13.'],
+    ['texto', '12345678901', 'Caben 10 cifras, y hay 11.'],
     ['texto', '123', 'El texto tiene que medir al menos lo que el patrón.'],
     ['patron', 'uno', 'Escribe solo cifras.'],
     ['patron', '1', 'Tiene que medir entre 2 y 4 cifras.'],

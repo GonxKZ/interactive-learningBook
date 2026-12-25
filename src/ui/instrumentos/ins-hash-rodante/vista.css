@@ -151,10 +151,6 @@
 
   .rodar-rueda text {
     fill: var(--tinta-secundaria);
-    /* La aguja pasa por debajo del número, y el cerco de papel la aparta. */
-    stroke: var(--papel-elevado);
-    stroke-width: 7px;
-    paint-order: stroke;
     font: 19px / 1 var(--letra-codigo);
     text-anchor: middle;
     dominant-baseline: central;
@@ -177,9 +173,14 @@
     transform-origin: center;
   }
 
-  .rodar-aguja > line {
-    stroke: var(--tinta);
-    stroke-width: 2.5;
+  .rodar-aguja > polygon {
+    fill: var(--tinta);
+  }
+
+  .rodar-eje {
+    fill: var(--papel-elevado);
+    stroke: var(--tinta-secundaria);
+    stroke-width: 1.25;
   }
 
   .rodar-aguja > circle {
@@ -190,14 +191,10 @@
     fill: var(--acento);
   }
 
-  .rodar-rueda > p {
+  .rodar-rueda > b {
     position: relative;
-    display: grid;
-    place-items: center;
-    min-inline-size: 2.25rem;
-    min-block-size: 2rem;
     font-family: var(--letra-codigo);
-    font-size: clamp(1.0625rem, calc(var(--lado) * 0.115), 1.5rem);
+    font-size: max(12px, calc(var(--lado) * 0.11));
   }
 
   /* — Las cuentas ————————————————————————————————————————————————————————— */
@@ -255,5 +252,47 @@
     margin-block-end: 0.25rem;
     text-align: center;
     color: var(--tinta-secundaria);
+  }
+
+  /*
+   * Con la letra al doble en un teléfono no caben los nombres de las cuentas al lado de sus números. Se quedan los
+   * números, que llevan su signo, y los nombres los sigue leyendo el lector de pantalla.
+   */
+  @container rodar (inline-size < 14rem) {
+    .rodar-rueda {
+      --lado: 46cqi;
+    }
+
+    .rodar-rueda text {
+      font-size: 21px;
+    }
+
+    .rodar-cuentas > p {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .rodar-cuentas > p > span {
+      position: absolute;
+      inline-size: 1px;
+      block-size: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    .rodar-cuentas > p > b {
+      font-size: min(0.875rem, 9cqi);
+      text-align: end;
+    }
+
+    .rodar-buscado > b::before {
+      content: '';
+      display: inline-block;
+      inline-size: 0.6em;
+      block-size: 0.6em;
+      margin-inline-end: 0.375em;
+      background: var(--acento);
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+    }
   }
 }

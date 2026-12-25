@@ -15,7 +15,7 @@ import {
 import { registrarVista } from '#ui/laboratorio/vista.ts';
 import type { PropsDeVista } from '#ui/laboratorio/vista.ts';
 import { ajustes } from './ajustes.ts';
-import { LADO, RADIO, cunaDe, cuentasDe, giroDe, marcasDe, puntosDe } from './geometria.ts';
+import { LADO, RADIO, agujaDe, cunaDe, cuentasDe, ejeDe, giroDe, marcasDe, puntosDe } from './geometria.ts';
 
 type Props = PropsDeVista<typeof mesaDelHash>;
 type Medidas = CSSProperties & Readonly<Record<`--${string}`, number>>;
@@ -74,13 +74,18 @@ function Rueda({ estado, anterior, pieza }: Pick<Props, 'estado' | 'anterior' | 
   const { divisor } = estado.configuracion;
   const [desde, hasta] = giroDe(estado, anterior);
   return (
-    <div className="rodar-rueda" data-coincide={si(estado.resto === buscadoDe(estado.configuracion))}>
+    <div
+      className="rodar-rueda"
+      data-coincide={si(estado.resto === buscadoDe(estado.configuracion))}
+      {...pieza('resto')}
+    >
       <svg viewBox={`0 0 ${String(LADO)} ${String(LADO)}`} aria-hidden focusable="false">
         <circle className="rodar-borde" cx={LADO / 2} cy={LADO / 2} r={RADIO} />
         <g className="rodar-aguja" style={medidas({ '--desde': desde, '--hasta': hasta })}>
-          <line x1={LADO / 2} y1={LADO / 2 - 30} x2={LADO / 2} y2={LADO / 2 - RADIO + 2} />
+          <polygon points={agujaDe(divisor)} />
           <circle cx={LADO / 2} cy={LADO / 2 - RADIO} r={4.5} />
         </g>
+        <circle className="rodar-eje" cx={LADO / 2} cy={LADO / 2} r={ejeDe(divisor)} />
         {marcasDe(divisor).map(({ resto, dentro, fuera, numero }) => (
           <g key={resto}>
             <line x1={dentro.x} y1={dentro.y} x2={fuera.x} y2={fuera.y} />
@@ -96,9 +101,7 @@ function Rueda({ estado, anterior, pieza }: Pick<Props, 'estado' | 'anterior' | 
           <circle key={i} className="rodar-punto" data-hallazgo={hallazgo} cx={x} cy={y} r={2.6} />
         ))}
       </svg>
-      <p {...pieza('resto')}>
-        <b data-valor>{estado.resto}</b>
-      </p>
+      <b data-valor>{estado.resto}</b>
     </div>
   );
 }

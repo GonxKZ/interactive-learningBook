@@ -3,10 +3,11 @@ import { BASE, buscadoDe, pesoDe } from '#dominio/instrumentos/ins-hash-rodante/
 import type { Estado, Hallazgo } from '#dominio/instrumentos/ins-hash-rodante/motor.ts';
 
 /** El lado del dibujo de la rueda, en sus propias unidades, y sus radios. */
-export const LADO = 240;
+export const LADO = 200;
 const CENTRO = LADO / 2;
 export const RADIO = 72;
 const PRIMER_PUNTO = 80;
+const ULTIMO_PUNTO = CENTRO - 3;
 const ENTRE_PUNTOS = 4.6;
 /** Con más, las marcas no se distinguen. */
 const MARCAS_QUE_SE_VEN = 100;
@@ -19,6 +20,20 @@ const redondo = (numero: number): number => Math.round(numero * 100) / 100;
 function enLaRueda(parte: number, radio: number): { readonly x: number; readonly y: number } {
   const angulo = parte * 2 * Math.PI;
   return { x: redondo(CENTRO + radio * Math.sin(angulo)), y: redondo(CENTRO - radio * Math.cos(angulo)) };
+}
+
+/** El disco del centro, donde se escribe el resto. Con cuatro cifras hace falta más sitio. */
+export const ejeDe = (divisor: number): number => (divisor > MARCAS_QUE_SE_VEN ? 34 : 21);
+
+/** Hasta dónde llega la aguja. Si hay números alrededor se para antes, y el 10 y el 11 son más anchos. */
+const puntaDe = (divisor: number): number =>
+  divisor > NUMEROS_QUE_CABEN ? RADIO - 9 : divisor > BASE ? 37 : 41;
+
+/** La aguja apuntando al cero. Sale de debajo del disco. */
+export function agujaDe(divisor: number): string {
+  const punta = puntaDe(divisor);
+  const base = ejeDe(divisor) - 4;
+  return `${String(CENTRO)},${String(CENTRO - punta)} ${String(CENTRO - 6)},${String(CENTRO - base)} ${String(CENTRO + 6)},${String(CENTRO - base)}`;
 }
 
 export interface Marca {
@@ -55,13 +70,15 @@ export interface Punto {
   readonly hallazgo: Hallazgo;
 }
 
-/** Los restos que ya han salido, cada uno en su sitio de la rueda. Si caen en el mismo, uno encima de otro. */
+/** Los restos que ya han salido, cada uno en su sitio de la rueda. Los iguales se amontonan hacia fuera, hasta donde cabe. */
 export const puntosDe = ({ configuracion: { divisor }, sitios }: Estado): readonly Punto[] =>
   sitios.map(({ resto, hallazgo }, i) => {
+    const suyos = sitios.filter((otro) => otro.resto === resto).length;
     const debajo = sitios.slice(0, i).filter((otro) => otro.resto === resto).length;
     // La cuña ocupa el principio de su montón.
     const desde = PRIMER_PUNTO + (hallazgo === 'distinto' ? 0 : 9);
-    return { ...enLaRueda(resto / divisor, desde + debajo * ENTRE_PUNTOS), hallazgo };
+    const entre = Math.min(ENTRE_PUNTOS, (ULTIMO_PUNTO - desde) / Math.max(1, suyos - 1));
+    return { ...enLaRueda(resto / divisor, desde + debajo * entre), hallazgo };
   });
 
 /**

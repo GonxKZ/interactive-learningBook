@@ -4,8 +4,7 @@ import { motor } from '#dominio/instrumentos/ins-niveles-logicos/motor.ts';
 import type { Estado } from '#dominio/instrumentos/ins-niveles-logicos/motor.ts';
 import { alcanceDe, comoLlega, EN_CADA_VUELTA, lugarDe, trazaDe } from './recorrido.ts';
 
-const cable = mesaDeNiveles.escenarios[0]?.configuracion;
-if (cable === undefined) throw new Error('La mesa se ha quedado sin escenas');
+const { configuracion: cable } = mesaDeNiveles.escenarios[0];
 
 const cruzar = (estado: Estado, tramos: number): Estado =>
   Array.from({ length: tramos }).reduce<Estado>(

@@ -82,6 +82,11 @@ const diagrama: Diagrama = {
         tamano: 14,
         cara: 'cursiva',
       });
+      hoja.texto({ x: izquierda - 6, y: abajo - alto - 28, ancho: 120 }, 'dónde está', {
+        tamano: 13.5,
+        cara: 'cursiva',
+        tinta: 'secundaria',
+      });
       hoja.texto({ x: izquierda + ancho, y: abajo + 8, ancho: 100 }, 'tiempo', {
         tamano: 13.5,
         cara: 'cursiva',

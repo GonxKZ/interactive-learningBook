@@ -40,7 +40,7 @@ const diagrama: Diagrama = {
       },
       {
         titulo: 'Tildes',
-        texto: 'Al quitarlas, tiene que quedar el texto de antes.',
+        texto: 'Solo pueden cambiar las tildes, y nada más.',
         pie: 'datos/ortografia/',
       },
     ]);

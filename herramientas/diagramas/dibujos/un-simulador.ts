@@ -4,7 +4,7 @@ import type { Diagrama } from '../diagrama.ts';
 const diagrama: Diagrama = {
   id: 'un-simulador',
   cuenta:
-    'Un simulador por dentro. Alguien elige una acción, o la elige el piloto automático. El motor la aplica al estado y da un estado nuevo y lo que ha pasado. El dibujo enseña ese estado. Todos los estados quedan en una historia por la que se avanza y se retrocede; actuar desde un paso anterior abre otra historia.',
+    'Un simulador por dentro. Alguien elige una acción, o la elige el piloto automático. El motor la aplica al estado y da un estado nuevo y lo que ha pasado. El dibujo enseña ese estado. Todos los estados quedan en una historia por la que se avanza y se retrocede; actuar desde un paso anterior cambia lo que viene después.',
   ancho: 920,
   alto: 520,
   dibujar: (hoja) => {
@@ -44,7 +44,7 @@ const diagrama: Diagrama = {
         ...{ clase: 'rect', zona: { x: x - 17, y: alto - 17, ancho: 34, alto: 34 }, radio: 17, grosor: 1.6 },
         relleno: clase === 'aqui' ? 'acento' : 'elevado',
         borde: clase === 'futuro' ? 'firme' : 'acento',
-        ...(clase === 'futuro' && { rayas: '4 3' }),
+        ...(clase === 'futuro' && { rayas: '4 3', opacidad: 0.6 }),
       });
       const renglon = [{ texto: String(numero), cara: 'firme' as const }];
       hoja.trazo({
@@ -52,7 +52,7 @@ const diagrama: Diagrama = {
         x,
         y: alto + 5.2,
         tamano: 15,
-        tinta: clase === 'aqui' ? 'sobre' : 'tinta',
+        tinta: clase === 'aqui' ? 'sobre' : clase === 'futuro' ? 'secundaria' : 'tinta',
         ancla: 'middle',
         renglon,
       });
@@ -100,7 +100,7 @@ const diagrama: Diagrama = {
     });
     hoja.texto(
       { x: 584, y: abajo - 28, ancho: 288 },
-      'Si vuelves al 3 y haces otra cosa, empieza otra historia. Las dos se pueden ver a la vez y comparar.',
+      'Si vuelves al 3 y haces otra cosa, la historia sigue por ahí. Siempre puedes volver a la del libro.',
       { tamano: 14, cara: 'cursiva' },
     );
   },

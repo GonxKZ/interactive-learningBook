@@ -8,7 +8,7 @@ const FILAS: readonly {
 }[] = [
   {
     cuando: 'Al escribir',
-    detalle: 'En segundos',
+    detalle: 'Solo lo que tocas',
     cuales: [
       ['Tipos', '¿Encajan las piezas entre sí?'],
       ['Ejemplos', '¿Hace lo que esperaba en este caso?'],
@@ -17,19 +17,18 @@ const FILAS: readonly {
   },
   {
     cuando: 'Al entregar',
-    detalle: 'En minutos',
+    detalle: 'En cada cambio',
     cuales: [
       ['Contenido', '¿Está todo lo prometido y bien enlazado?'],
       ['Construcción', '¿Sale bien un libro, y se para uno con errores?'],
-      ['Navegador', '¿Funciona con el ratón, el dedo y el teclado?'],
+      ['Navegador', '¿Se puede usar con el ratón, el dedo, el teclado o de oído?'],
     ],
   },
   {
-    cuando: 'Al juntarlo',
-    detalle: 'El libro entero',
+    cuando: 'De vez en cuando',
+    detalle: 'A mano, el libro entero',
     cuales: [
       ['Auditoría visual', '¿Algo se pisa, se corta o no se lee?'],
-      ['Accesibilidad', '¿Sirve para cualquier persona?'],
       ['Rendimiento', '¿Sigue siendo rápido?'],
     ],
   },

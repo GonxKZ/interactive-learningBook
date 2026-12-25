@@ -82,7 +82,9 @@ async function principal(argumentos: readonly string[]): Promise<number> {
     if (guardado !== contenido) viejos.push(nombre);
   }
   for (const nombre of viejos) console.error(`${CARPETA}/${nombre} no está al día: pnpm diagramas`);
-  return viejos.length === 0 ? 0 : 1;
+  if (viejos.length > 0) return 1;
+  console.log(`Los ${archivos.size} archivos de ${CARPETA}/ están al día`);
+  return 0;
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

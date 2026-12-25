@@ -78,7 +78,7 @@ function modulo(
 const diagrama: Diagrama = {
   id: 'una-lamina',
   cuenta:
-    'Cómo se hace una lámina. Los datos dicen qué piezas hay, cuánto miden y dónde van. Al construir el libro salen impresas como un grabado de líneas: aquí, un módulo de memoria. Cuando alguien toca una pieza, el mismo dibujo se levanta del papel y se separa en placa, chips y bancos. Al soltarlo, vuelve al papel.',
+    'Cómo se hace una lámina. Los datos dicen qué piezas hay, cuánto miden y dónde van. Al construir el libro salen impresas como un grabado de líneas: aquí, un módulo de memoria. Cuando alguien toca una pieza, el mismo dibujo se levanta del papel y se separa en placa, chips y bancos. Al tocar fuera de ella, vuelve al papel.',
   ancho: 920,
   dibujar: (hoja) => {
     const datos = hoja.caja(
@@ -105,7 +105,7 @@ const diagrama: Diagrama = {
       texto: 'en el navegador, y solo\ncuando alguien lo toca',
     });
     hoja.flecha([papel, 'abajo', 0.32], [alto, 'arriba', 0.32], { texto: 'lo tocas' });
-    hoja.flecha([alto, 'arriba', 0.62], [papel, 'abajo', 0.62], { texto: 'lo sueltas' });
+    hoja.flecha([alto, 'arriba', 0.62], [papel, 'abajo', 0.62], { texto: 'tocas fuera' });
 
     const linea: Vestido = {
       encima: 'elevado',

@@ -34,7 +34,13 @@ const diagrama: Diagrama = {
     hoja.flecha([biblioteca, 'derecha'], [fichas, 'izquierda'], { texto: 'solo\nse lee' });
 
     const escrito = hoja.marco({ x: 40, y: 224, ancho: 840, alto: 202 }, 'Lo que se escribe');
-    const [, , programas] = hoja.fila({ x: 56, y: 262, ancho: 808, hueco: 14 }, [
+    const [programas] = hoja.fila({ x: 56, y: 262, ancho: 808, hueco: 14 }, [
+      {
+        titulo: 'Los programas',
+        icono: 'terminal',
+        texto: 'Cortos, y cada uno con lo que se espera que haga.',
+        pie: 'ejemplos/ rayosx/',
+      },
       {
         titulo: 'Los textos',
         icono: 'pluma',
@@ -46,12 +52,6 @@ const diagrama: Diagrama = {
         icono: 'cubo',
         texto: 'Cada dibujo, hecho de piezas con nombre que se pueden abrir.',
         pie: 'contenido/laminas/',
-      },
-      {
-        titulo: 'Los programas',
-        icono: 'terminal',
-        texto: 'Cortos, y cada uno con lo que se espera que haga.',
-        pie: 'ejemplos/ rayosx/',
       },
       {
         titulo: 'Los simuladores',

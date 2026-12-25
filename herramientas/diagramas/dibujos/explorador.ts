@@ -41,7 +41,7 @@ const diagrama: Diagrama = {
     const arriba = construir.y + construir.alto + 40;
     const marco = hoja.marco(
       { x: 40, y: arriba, ancho: 840, alto: 180 },
-      'Una casilla por obra: aquí, las veinticuatro primeras',
+      'Una casilla por obra: aquí, veinticuatro de ejemplo',
     );
     const fila = (y: number, nombre: string, bits: string, tinta: Tinta, cuantas: string): void => {
       hoja.texto({ x: 60, y: y + 2, ancho: 170 }, nombre, { tamano: 15 });

@@ -56,7 +56,7 @@ const diagrama: Diagrama = {
     );
     hoja.flecha([paso, 'abajo'], [lector, 'arriba']);
     const cambia = hoja.caja(
-      { x: 40, y: 364, ancho: 520, alto: 76 },
+      { x: 40, y: 364, ancho: 580, alto: 76 },
       {
         icono: 'lupa',
         titulo: '¿Y si alguien cambia el programa y no lo ejecuta?',
@@ -64,7 +64,7 @@ const diagrama: Diagrama = {
         tono: 'fuera',
       },
     );
-    hoja.flecha([aparte, 'abajo'], [cambia, 'arriba', (460 - 40) / 520], { rayas: true });
+    hoja.flecha([paso, 'izquierda', 0.85], [cambia, 'arriba', (607 - 40) / 580], { rayas: true });
   },
 };
 export default diagrama;

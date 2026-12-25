@@ -21,7 +21,7 @@ const CAPAS: readonly {
     volumen: 8,
     plan: volumen8,
     nombre: 'GPU',
-    cuenta: 'Miles de hilos a la vez: CUDA desde C++ y los grandes cálculos, medidos versión a versión',
+    cuenta: 'Miles de hilos a la vez: CUDA desde C++ y los cálculos que mueven miles de datos a la vez',
   },
   {
     volumen: 7,
@@ -67,8 +67,8 @@ const CAPAS: readonly {
   },
 ];
 
-const [IZQUIERDA, DERECHA] = [62, 858];
-const ARRIBA = 62;
+const [IZQUIERDA, DERECHA] = [40, 880];
+const ARRIBA = 40;
 const ALTO = 66;
 
 /** La línea ondulada que separa dos capas. Cada una se dobla a su manera, y siempre igual. */
@@ -94,11 +94,9 @@ const diagrama: Diagrama = {
   id: 'ocho-volumenes',
   cuenta: `Los ocho volúmenes del libro, apilados como las capas de un terreno. De abajo arriba: ${CAPAS.toReversed()
     .map(({ volumen, nombre, plan }) => `${volumen}, ${nombre}, ${plan.capitulos.length} capítulos`)
-    .join(
-      '; ',
-    )}. En total, ${total} capítulos. Hacia arriba se sigue la historia; hacia abajo, lo que hay dentro.`,
+    .join('; ')}. En total, ${total} capítulos.`,
   ancho: 920,
-  alto: ARRIBA + ALTO * CAPAS.length + 62,
+  alto: ARRIBA + ALTO * CAPAS.length + 40,
   dibujar: (hoja) => {
     CAPAS.forEach(({ volumen, plan, nombre, cuenta }, i) => {
       const [techo, suelo] = [borde(i), borde(i + 1)];
@@ -128,13 +126,13 @@ const diagrama: Diagrama = {
         grosor: 1.5,
       });
       const y = ARRIBA + ALTO * i;
-      hoja.texto({ x: 122, y: y + 15, ancho: 40 }, String(volumen), {
+      hoja.texto({ x: 100, y: y + 15, ancho: 40 }, String(volumen), {
         tamano: 27,
         cara: 'firme',
         tinta: `v${volumen}`,
       });
-      hoja.texto({ x: 152, y: y + 10, ancho: 560 }, nombre, { tamano: 18, cara: 'firme', renglones: 1 });
-      hoja.texto({ x: 152, y: y + 35, ancho: 600 }, cuenta, { tamano: 14.5, renglones: 1 });
+      hoja.texto({ x: 130, y: y + 10, ancho: 560 }, nombre, { tamano: 18, cara: 'firme', renglones: 1 });
+      hoja.texto({ x: 130, y: y + 35, ancho: 600 }, cuenta, { tamano: 14.5, renglones: 1 });
       hoja.texto({ x: DERECHA - 16, y: y + 11, ancho: 120 }, `${plan.capitulos.length} capítulos`, {
         tamano: 14.5,
         ancla: 'end',
@@ -151,35 +149,6 @@ const diagrama: Diagrama = {
       borde: 'firme',
       grosor: 1.5,
     });
-    const flecha = (x: number, desde: number, hasta: number): void => {
-      const signo = Math.sign(hasta - desde);
-      hoja.trazo({
-        clase: 'camino',
-        d: `M${x} ${desde}V${hasta - 7 * signo}`,
-        relleno: null,
-        borde: 'acento',
-        grosor: 2.4,
-      });
-      hoja.trazo({
-        clase: 'camino',
-        d: `M${x} ${hasta}l-6 ${-11 * signo}l6 ${2.4 * signo}l6 ${-2.4 * signo}Z`,
-        relleno: 'acento',
-        borde: null,
-        grosor: 0,
-      });
-    };
-    flecha(36, abajo - 8, ARRIBA + 6);
-    flecha(884, ARRIBA + 8, abajo - 6);
-    hoja.texto(
-      { x: 26, y: 24, ancho: 860 },
-      'Hacia arriba, la historia: qué no se podía hacer, quién lo resolvió y qué problema dejó',
-      { tamano: 15.5, cara: 'cursiva' },
-    );
-    hoja.texto(
-      { x: 894, y: abajo + 18, ancho: 860 },
-      'Hacia abajo, la máquina: de qué está hecha cada cosa, hasta sus instrucciones y sus bytes',
-      { tamano: 15.5, cara: 'cursiva', ancla: 'end' },
-    );
   },
 };
 export default diagrama;

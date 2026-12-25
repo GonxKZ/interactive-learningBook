@@ -4,7 +4,7 @@ import type { Diagrama } from '../diagrama.ts';
 const diagrama: Diagrama = {
   id: 'dos-sentidos',
   cuenta:
-    'Desde el apartado que se está leyendo se puede seguir en dos sentidos. Hacia arriba están los momentos históricos, los mitos y las obras. Hacia abajo, las láminas, los programas, los laboratorios y los rayos X.',
+    'Desde el apartado que se está leyendo se puede seguir en dos sentidos. Hacia arriba están los momentos históricos, los mitos y las obras. Hacia abajo, las láminas, los programas, los simuladores y los rayos X.',
   ancho: 920,
   dibujar: (hoja) => {
     const arriba = hoja.fila({ x: 210, y: 40, ancho: 670, hueco: 20 }, [
@@ -19,7 +19,7 @@ const diagrama: Diagrama = {
     const abajo = hoja.fila({ x: 210, y: 300, ancho: 670, hueco: 12, anchos: [146, 162, 182, 144] }, [
       { titulo: 'Láminas', icono: 'cubo', texto: 'Qué piezas tiene.' },
       { titulo: 'Programas', icono: 'terminal', texto: 'Qué hace al ejecutarse.' },
-      { titulo: 'Laboratorios', icono: 'chip', texto: 'Qué pasa si lo cambias.' },
+      { titulo: 'Simuladores', icono: 'chip', texto: 'Qué pasa si lo cambias.' },
       { titulo: 'Rayos X', icono: 'capas', texto: 'Qué bytes salen de ahí.' },
     ]);
     for (const una of arriba)

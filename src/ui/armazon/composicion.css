@@ -1097,6 +1097,8 @@
   /* Las obras citadas cierran el capítulo, también en pantalla. */
   .paginas > .ed-obras-citadas {
     display: block;
+    /* También en papel, donde fuera del libro empiezan hoja. */
+    break-before: auto;
     margin-block-start: calc(2 * var(--renglon));
     padding-block-start: var(--renglon);
     border-block-start: var(--trazo) solid var(--linea);

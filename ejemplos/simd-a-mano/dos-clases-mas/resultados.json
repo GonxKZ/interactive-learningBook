@@ -1,0 +1,29 @@
+{
+  "id": "simd-a-mano/dos-clases-mas",
+  "huella": "4656e4e8d9a21bc1e56e3f2ad71b15e528edeecf63bc32b9bbefbee511af5a95",
+  "huellas": {
+    "manifiesto": "ac1f9566765a14e66559b6741e3f8e32e93684f3110778b7fcef15b487420a93",
+    "archivos": [
+      {
+        "nombre": "clases.cpp",
+        "huella": "2bb9159213797b445295c11ee3866f33154b9c1b7d081bfb1af173f2722625d0"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T15:47:24.429Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "clases",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 clases.cpp -o clases && ./clases",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "como estaba                      , : [ ] { }\ncada una en su clase             \" , : [ \\ ] { }\nla barra con los corchetes       \" , : [ \\ ] { | }\n",
+      "errores": ""
+    }
+  ]
+}

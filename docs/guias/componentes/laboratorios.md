@@ -74,6 +74,51 @@ export default registrar(mesaDeCache);
 10. **Las acciones del lector**, en `motor.propiedades.ts`, con `probarAccionesDelLector`.
 11. **El capítulo** la cita: `<Instrumento id="ins-turno" escena="con-y-sin-cerrojo" />`.
 
+## El dibujo, con las piezas que ya hay
+
+Lo caro de un dibujo es que quepa: en media página, en un teléfono, con la letra al doble y en papel, sin cambiar de alto de un paso a otro. Casi todos los simuladores enseñan las mismas pocas cosas, y esas ya están hechas en `src/ui/instrumentos/formas`. Se ajustan solas al ancho que les dejes y cumplen las reglas de más abajo.
+
+| Pieza | Para qué | Lo que hay que decirle |
+|---|---|---|
+| `Dibujo`, `Cede`, `Zonas`, `Zona`, `Frase` | Repartir la página | `Dibujo` lleva todo y sigue lo que se está tocando. Lo que va en `Cede` se encoge y se desliza si no cabe. `Zonas` pone una cosa al lado de otra cuando hay ancho. |
+| `Celdas` | Un array, unos registros, una línea de caché, unos bits | Las letras que caben en cada casilla y cuántas van por fila. Si no caben todas, parte por la mitad y luego por la cuarta parte. Lleva señales debajo: `i`, `medio`, `fin`. |
+| `Listado` | Un programa y el renglón por el que va | El renglón actual, contando desde cero. |
+| `Valores` | Variables y cuentas, cada nombre con su valor | Las letras del nombre y del valor más largos. |
+| `Pila` | Marcos, colas, lo que se va amontonando | Cuántos llega a haber: se les guarda el sitio. |
+| `Arbol` | Cualquier árbol, con texto en las ramas | Las letras de cada nodo. Va de pie, y si no cabe a lo ancho se tumba, como el índice de un libro. |
+| `Carriles` | Qué hace cada hilo en cada momento | Lo que mide el eje. Si hay que llevarlo atrás con el dedo, usa `linea-de-tiempo/Rollo.tsx`. |
+| `Barras` | Comparar cantidades | La barra más larga de toda la historia. |
+| `Grafo` | Nodos sueltos y lo que los une | El sitio de cada nodo, de 0 a 1. Ninguno se sale. |
+| `Grafica` | Curvas con sus ejes y el punto que se mira | Los dos ejes, con su unidad, y si multiplican en vez de sumar. |
+
+A cada cosa se le dice cómo está con `marca`: `activa` es lo que se toca en este paso; `usada`, lo que entra en juego; `apagada`, lo que ya no cuenta; `vacia`, un hueco; `mal`, algo que se incumple. Cada una cambia la tinta y también el borde o la trama, así que se distinguen sin color.
+
+La hoja de la vista empieza por `@import '../formas/formas.css';` y añade solo lo suyo. Hay un ejemplo con todas en `src/ui/laboratorio/_muestra/ins-formas`.
+
+```tsx
+function Vista({ estado, paso, pieza }: PropsDeVista<typeof mesa>) {
+  return (
+    <Dibujo paso={paso}>
+      <Celdas
+        celdas={estado.lista.map((numero, lugar) => ({
+          id: `lista/${lugar}`,
+          texto: String(numero),
+          marca: lugar === estado.mira ? 'activa' : undefined,
+        }))}
+        cifras={2}
+        senales={[{ id: 'desde', texto: 'desde', en: estado.desde }]}
+        pieza={pieza}
+      />
+      <Cede>
+        <Listado renglones={RENGLONES} actual={estado.renglon} pieza={pieza} />
+      </Cede>
+    </Dibujo>
+  );
+}
+```
+
+Son el andamio, y el dibujo lo pones tú. Si la idea tiene una figura propia (una balanza, un reloj, un cable con ruido, una mesa de puertas), dibújala, y deja las piezas comunes para lo que la rodea. Un simulador hecho solo de casillas y letreros se entiende, y no se recuerda.
+
 ## Forma de los tipos principales
 
 Resumen de campos obligatorios y opcionales del contrato (`motor.ts`, `anatomia.ts`, `relacion.ts` e `identificadores.ts`):
@@ -292,6 +337,18 @@ DIBUJOS=ins-turno,lab02/canal pnpm navegador vistas.navegador
 ```
 
 En un PR lo pone la CI. `herramientas/calidad/dibujos-afectados.ts` sigue las importaciones y elige los dibujos que usan algo de lo que cambia. Si cambia algo que usan todos, como el banco, el arnés o los estilos comunes, o algo que no se sabe a cuáles afecta, como `package.json`, los mira todos. En `main` se miran siempre todos. Entre los resultados hay una línea con cuántos se han mirado y por qué, y los demás salen como saltados.
+
+### Medirlas y verlas sin gastar tu máquina
+
+Chrome ocupa bastante, y medir varios simuladores a la vez puede dejar el ordenador parado. GitHub lo hace aparte, sobre una rama ya subida y sin abrir un PR ([ADR 0020](../../adr/0020-medir-los-dibujos-en-github.md)):
+
+```sh
+gh workflow run medir.yml -f rama=feat/mi-simulador -f cuales='(ins-turno|lab02/canal):' -f fotos=true
+gh run list --workflow medir.yml --limit 1      # el número de la ejecución
+gh run download 123456789 -n fotos              # cuando acabe, unos tres minutos después
+```
+
+De cada simulador vuelven cinco fotos: sus momentos en una hoja, el teléfono, la letra al doble, el tema oscuro y la página del libro. Míralas todas. Las medidas dicen si algo se pisa o no cabe, y ninguna sabe si se entiende.
 
 ### Cómo se lee un fallo
 

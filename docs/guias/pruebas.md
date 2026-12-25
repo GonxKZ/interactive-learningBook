@@ -100,12 +100,15 @@ Al abrir un Pull Request empiezan todas a la vez, en máquinas distintas. Los ti
 
 La mutación va aparte, porque ocupa hasta seis máquinas. Corre cuando alguien ha leído el PR y le pone la etiqueta `revisado`. Hasta entonces, «Lista para fusionar» sale en rojo si el PR toca lógica.
 
-Dos trabajos se lanzan a mano, sobre cualquier rama y sin abrir un PR:
+Tres trabajos se lanzan a mano, sobre cualquier rama y sin abrir un PR:
 
 ```sh
 gh workflow run entrega.yml -f rama=feat/mi-capitulo          # lo que tiene que cumplir una rama para darla por acabada
 gh workflow run medir.yml -f rama=feat/mi-dibujo -f cuales='ins-banco-de-dram:'   # un solo dibujo, medido en Chrome
+gh workflow run construir.yml -f rama=main                    # el libro entero, construido y listo para bajar
 ```
+
+A `medir.yml` se le pueden pedir también las fotos, con `-f fotos=true`: devuelve cinco de cada simulador. El libro que deja `construir.yml` se baja con `gh run download` y se abre con cualquier servidor de archivos.
 
 ## Cuando algo sale en rojo
 

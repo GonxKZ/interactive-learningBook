@@ -9,6 +9,8 @@ pnpm contenido:comprobar v2                       # un volumen
 pnpm contenido:comprobar                          # el libro entero
 ```
 
+Guarda en `.cache/contenido` lo que ha leído de cada capítulo, y la próxima vez solo vuelve a leer los que han cambiado. Borrar esa carpeta no pierde nada. Si tienes varias copias del proyecto a la vez, pueden compartirla: dile cuál es en `ESTRATOS_CACHE`.
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../diagramas/sin-huecos-oscuro.svg">
   <img src="../diagramas/sin-huecos.svg" alt="Seis capítulos en fila, en el orden en que se leen. En el cuarto se explica qué es la TLB. Usarla en el segundo es un hueco y detiene la construcción. En el tercero se adelanta lo imprescindible en una frase, y vale para ese capítulo. En el quinto y en el sexto se usa sin más, porque ya está explicada." width="838">

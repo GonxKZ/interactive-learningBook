@@ -358,7 +358,7 @@ function losFilos({ van, caso, mira, nacidas = 0, muertas = 0 }: Estado): readon
 /* El puntero --------------------------------------------------------------------------------------- */
 
 const FILAS = [
-  { id: 'direccion', rotulo: 'p' },
+  { id: 'direccion', rotulo: 'dirección' },
   { id: 'construir', rotulo: 'construir' },
   { id: 'preguntar', rotulo: 'p->x()' },
   { id: 'borrar', rotulo: 'delete p' },

@@ -34,6 +34,13 @@ function loQueLleva({ paquete, dice }: EnCamino, conIdentificador: boolean): str
   return paquete.clase === 'peticion' && conIdentificador ? IDENTIFICADOR : 'una entrada';
 }
 
+/** La cabeza y los hombros de Ana. */
+const Persona = () => (
+  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+    <path d="M12 3a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9zM3 22q0-8 9-8t9 8z" />
+  </svg>
+);
+
 /* — La red ———————————————————————————————————————————————————————————————————————— */
 
 const Sobre = ({
@@ -130,16 +137,16 @@ function Tienda({ estado, pieza, relacion }: Con) {
         </svg>
       )}
       {conIdentificador ? (
-        <p className="reintento__libreta" {...pieza('tienda/libreta')}>
-          libreta{' '}
+        <div className="reintento__libreta" {...pieza('tienda/libreta')}>
+          Libreta{' '}
           <b data-valor>
             {apuntada !== null ? `${IDENTIFICADOR}, butaca ${apuntada}` : olvidada ? 'se ha tirado' : 'vacía'}
           </b>
-        </p>
+        </div>
       ) : (
-        <p className="reintento__libreta" data-no-hay="">
-          no apunta nada
-        </p>
+        <div className="reintento__libreta" data-no-hay="">
+          No apunta nada
+        </div>
       )}
     </div>
   );
@@ -151,6 +158,7 @@ const Vista = ({ estado, paso, pieza, relacion }: Props) => {
     <Dibujo paso={paso}>
       <div className="reintento" style={medidas}>
         <div className="reintento__ana" {...pieza('ana')}>
+          <Persona />
           <p>
             <strong>Ana</strong> <span data-valor>{comoEstaAna(estado)}</span>
           </p>

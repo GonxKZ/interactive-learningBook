@@ -21,8 +21,8 @@ export function comoEstaAna(estado: Estado): string {
   const suya = laDeAna(estado);
   const devuelta = sabe.find((una) => una.estado === 'devuelta');
   if (suya !== undefined)
-    return devuelta === undefined ? `tiene la butaca ${suya.butaca}` : `le dicen que tiene la ${suya.butaca}`;
-  if (devuelta !== undefined) return `ha devuelto la butaca ${devuelta.butaca}`;
+    return devuelta === undefined ? `tiene la butaca ${suya.butaca}` : `tiene ahora la ${suya.butaca}`;
+  if (devuelta !== undefined) return `ha devuelto la ${devuelta.butaca}`;
   return pedidas === 0 ? 'quiere una entrada' : 'espera respuesta';
 }
 

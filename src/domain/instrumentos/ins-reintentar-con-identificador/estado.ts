@@ -49,6 +49,7 @@ export interface EnCamino {
 export interface Estado extends Reglas {
   readonly guion: readonly Accion[];
   readonly pedidas: number;
+  /** Por orden de intento, que es como se ven. En qué orden salieron no cambia nada. */
   readonly enCamino: readonly EnCamino[];
   /** Las que ha vendido la tienda, en el orden en que las vendió. */
   readonly entradas: readonly Entrada[];
@@ -120,7 +121,7 @@ const esLaMisma = (una: Accion, otra: Accion): boolean =>
   una.tipo === otra.tipo &&
   (!('paquete' in una) || !('paquete' in otra) || esElMismo(una.paquete, otra.paquete));
 
-/** Lo que diga el guion. Cuando se acaba, van llegando los paquetes por orden, y luego lo demás. */
+/** Lo que diga el guion. Cuando se acaba, van llegando los paquetes y luego ocurre lo demás. */
 export function siguiente(estado: Estado): Accion | null {
   const posibles = alternativas(estado);
   const [prevista] = estado.guion;
@@ -131,10 +132,12 @@ const quitar = (estado: Estado, paquete: Paquete): Estado => ({
   ...estado,
   enCamino: estado.enCamino.filter((uno) => !esElMismo(uno.paquete, paquete)),
 });
-const contestar = (estado: Estado, intento: number, dice: Entrada): Estado => ({
+const poner = (estado: Estado, nuevo: EnCamino): Estado => ({
   ...estado,
-  enCamino: [...estado.enCamino, { paquete: { clase: 'respuesta', intento }, dice }],
+  enCamino: [...estado.enCamino, nuevo].toSorted((uno, otro) => uno.paquete.intento - otro.paquete.intento),
 });
+const contestar = (estado: Estado, intento: number, dice: Entrada): Estado =>
+  poner(estado, { paquete: { clase: 'respuesta', intento }, dice });
 const cambiar = (entradas: readonly Entrada[], nueva: Entrada): readonly Entrada[] =>
   entradas.some(({ butaca }) => butaca === nueva.butaca)
     ? entradas.map((una) => (una.butaca === nueva.butaca ? nueva : una))
@@ -197,11 +200,10 @@ function aplicar(estado: Estado, accion: Accion): Paso {
     case 'pide': {
       const intento = estado.pedidas + 1;
       return {
-        estado: {
-          ...estado,
-          pedidas: intento,
-          enCamino: [...estado.enCamino, { paquete: { clase: 'peticion', intento }, dice: null }],
-        },
+        estado: poner(
+          { ...estado, pedidas: intento },
+          { paquete: { clase: 'peticion', intento }, dice: null },
+        ),
         sucesos: [{ tipo: 'sale', intento, conIdentificador: estado.conIdentificador }],
       };
     }

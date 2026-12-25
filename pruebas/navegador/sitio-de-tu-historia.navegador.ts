@@ -51,11 +51,17 @@ async function tocarla(figura: Element): Promise<Medida> {
     new Promise((lista) => {
       setTimeout(lista);
     });
-  const escribir = (campo: HTMLInputElement | HTMLTextAreaElement, valor: string): void => {
+  const escribir = (
+    campo: HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement,
+    valor: string,
+  ): void => {
     // React recuerda el último valor que puso él. Para que note el cambio hay que ponerlo como lo pone el navegador.
-    const clase = campo instanceof HTMLInputElement ? HTMLInputElement : HTMLTextAreaElement;
+    const clase = [HTMLInputElement, HTMLTextAreaElement, HTMLSelectElement].find(
+      (una) => campo instanceof una,
+    );
+    if (clase === undefined) return;
     Reflect.getOwnPropertyDescriptor(clase.prototype, 'value')?.set?.call(campo, valor);
-    campo.dispatchEvent(new Event('input', { bubbles: true }));
+    for (const suceso of ['input', 'change']) campo.dispatchEvent(new Event(suceso, { bubbles: true }));
   };
   const enLaTira = async (donde: (tira: HTMLInputElement) => number): Promise<void> => {
     const [tira] = visibles('.tira input', HTMLInputElement);
@@ -134,13 +140,25 @@ async function tocarla(figura: Element): Promise<Medida> {
         '.banco-ajustes input:is([type="radio"]:not(:checked), [type="checkbox"])',
         HTMLInputElement,
       ).map((uno) => tocar(`al elegir «${uno.closest('label')?.textContent ?? ''}»`, uno)),
-      visibles('.banco-ajustes input[type="range"]', HTMLInputElement).flatMap((uno) =>
+      visibles(':is(.banco-ajustes, .banco__dibujo) input[type="range"]', HTMLInputElement).flatMap((uno) =>
         [uno.min, uno.max].map((valor) => ({
-          cuando: `al llevar «${uno.labels?.[0]?.textContent ?? ''}» a ${valor}`,
+          cuando: `al llevar «${uno.labels?.[0]?.textContent ?? uno.ariaLabel ?? ''}» a ${valor}`,
           hacer: () => {
             escribir(uno, valor);
           },
         })),
+      ),
+      visibles('.banco__dibujo select', HTMLSelectElement).flatMap((uno) =>
+        [uno.options[0], uno.options[uno.options.length - 1]].flatMap((opcion) =>
+          opcion === undefined || opcion.value === uno.value
+            ? []
+            : {
+                cuando: `al poner «${opcion.text}» en «${uno.ariaLabel ?? ''}»`,
+                hacer: () => {
+                  escribir(uno, opcion.value);
+                },
+              },
+        ),
       ),
       visibles('.banco-ajustes textarea', HTMLTextAreaElement).flatMap((uno) => {
         const suyo = escrito.get(uno) ?? uno.value;
@@ -169,8 +187,8 @@ async function tocarla(figura: Element): Promise<Medida> {
           },
         })),
       ),
-      visibles('.banco__dibujo :is(button, input):not([data-pieza])', HTMLElement).map((uno) =>
-        tocar(`al tocar «${uno.textContent}» en el dibujo`, uno),
+      visibles('.banco__dibujo :is(button, input:not([type="range"])):not([data-pieza])', HTMLElement).map(
+        (uno) => tocar(`al tocar «${uno.textContent}» en el dibujo`, uno),
       ),
     ].flatMap((deUnaClase) => repartidas(deUnaClase, deCada));
 
@@ -230,7 +248,7 @@ const PAGINAS = [
 ];
 
 /** Los del dibujo. Tocar una pieza solo cuenta qué es. */
-const MANDOS = '.banco__dibujo :is(button, input):not([data-pieza])';
+const MANDOS = '.banco__dibujo :is(button, input, select):not([data-pieza])';
 
 const { mirados, sinMirar, resumen } = repartirDibujos(dibujadas, process.env);
 test(resumen, () => {

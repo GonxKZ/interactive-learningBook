@@ -1,0 +1,453 @@
+@layer componentes {
+  /*
+   * La escalera de un cauce, hecha con tiras de papel. Cada fila tiene arriba las casillas de su instrucción, puestas en
+   * los ciclos que ocupan, y debajo su texto. Los cables bajan de una a otra por la raya que separa dos ciclos.
+   */
+  .ciclos {
+    --alto: var(--alto-de-dibujo, 24rem);
+    --rotulo: clamp(11px, 2.6cqi, var(--cuerpo-rotulo));
+    --codigo: clamp(11px, 2.7cqi, 0.875rem);
+    --cabecera: 26px;
+    --regla: 16px;
+    --resultado: max(28px, 2.6 * var(--rotulo));
+    --mandos: 44px;
+    --entre: 3px;
+    --lo-demas: calc(var(--cabecera) + var(--resultado) + var(--mandos) + 3 * var(--entre));
+    /* Lo que piden una casilla y el texto de debajo. */
+    --fila-minima: max(30px, 2.7 * var(--codigo));
+    --alto-de-fila: clamp(
+      var(--fila-minima),
+      (var(--alto) - var(--lo-demas) - var(--regla)) / var(--filas),
+      46px
+    );
+    /* Con menos, WB no cabe en su casilla. */
+    --ciclo-minimo: 17.5px;
+
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--entre);
+    align-content: start;
+    max-block-size: calc(var(--alto) + 2 * var(--contorno, 0px));
+    margin-inline: max(-1 * var(--contorno, 0px), (100% - 46rem) / 2);
+    font-family: var(--letra-interfaz);
+    font-size: var(--rotulo);
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+    print-color-adjust: exact;
+  }
+
+  .ciclos :is(p, ol) {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .ciclos code {
+    padding: 0;
+    background: none;
+    font-family: var(--letra-codigo);
+    font-size: var(--codigo);
+  }
+
+  .ciclos b {
+    font-weight: var(--peso-fuerte);
+  }
+
+  .ciclos-cabecera {
+    display: flex;
+    justify-content: space-between;
+    block-size: var(--cabecera);
+    color: var(--tinta-secundaria);
+    white-space: nowrap;
+  }
+
+  .ciclos-cabecera > span {
+    display: flex;
+    align-items: center;
+    white-space: pre;
+  }
+
+  .ciclos-cuentas > b {
+    color: var(--tinta);
+  }
+
+  /* — La escalera ———————————————————————————————————————————————————————————————————————————— */
+
+  .ciclos-ventana {
+    /* Con ocho instrucciones en un teléfono pequeño no caben todas, y se ven la mitad por lo menos. */
+    max-block-size: max(var(--regla) + 4 * var(--alto-de-fila), var(--alto) - var(--lo-demas));
+  }
+
+  .ciclos-escalera {
+    /* Cada letra del código mide algo menos de la mitad de su cuerpo. */
+    --sangria: max(
+      0px,
+      var(--letras-de-la-primera) * 0.5 * var(--codigo) + 6px - var(--libres-de-la-primera) *
+        var(--ciclo-minimo)
+    );
+
+    position: relative;
+    isolation: isolate;
+    min-inline-size: calc(var(--columnas) * var(--ciclo-minimo));
+    block-size: calc(var(--regla) + var(--filas) * var(--alto-de-fila));
+    margin-inline-start: var(--sangria);
+  }
+
+  .ciclos-regla {
+    position: absolute;
+    z-index: 1;
+    inset: 0 0 auto;
+    display: grid;
+    grid-template-columns: repeat(var(--columnas), minmax(0, 1fr));
+    block-size: var(--regla);
+    box-sizing: border-box;
+    border-block-end: var(--trazo) solid var(--linea-firme);
+    color: var(--tinta-secundaria);
+    font-size: 11px;
+    line-height: calc(var(--regla) - 2px);
+    text-align: center;
+  }
+
+  .ciclos-regla > [data-ahora] {
+    color: var(--tinta);
+    font-weight: var(--peso-fuerte);
+  }
+
+  /* Los ciclos que este programa no gasta, y el del principio sí. */
+  .ciclos-sobran {
+    position: absolute;
+    inset-block: var(--regla) 0;
+    inset-inline-end: 0;
+    inline-size: calc(var(--sobran) * 100% / var(--columnas));
+    background: repeating-linear-gradient(135deg, var(--linea) 0 1px, transparent 1px 6px);
+  }
+
+  /* El ciclo que se ve, de arriba abajo. Corre con la tira del tiempo. */
+  .ciclos-ahora {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: calc(
+      (var(--ciclo) - 1 + clamp(-1, var(--paso, 9999) - var(--este-paso), 0)) * 100% / var(--columnas)
+    );
+    inline-size: calc(100% / var(--columnas));
+    background: var(--papel-hundido);
+    box-shadow:
+      inset 1px 0 var(--linea-firme),
+      inset -1px 0 var(--linea-firme);
+  }
+
+  /* — Una tira ———————————————————————————————————————————————————————————————————————————————— */
+
+  .ciclos-tira {
+    position: absolute;
+    inset-block-start: calc(var(--regla) + var(--lugar) * var(--alto-de-fila));
+    inset-inline-start: calc(var(--entra) * 100% / var(--columnas));
+    inline-size: calc(var(--dura) * 100% / var(--columnas));
+    block-size: var(--alto-de-fila);
+  }
+
+  .ciclos-casillas {
+    position: absolute;
+    z-index: 1;
+    inset: 2px 1px auto;
+    display: flex;
+    block-size: calc(var(--casilla) * 100% - 2px);
+    border-radius: 2px;
+    background: var(--papel-elevado);
+    box-shadow:
+      0 0 0 1px var(--linea-firme),
+      0 1px 2px 1px var(--sombra-leve);
+  }
+
+  .ciclos-casilla {
+    position: relative;
+    container-type: inline-size;
+    flex: var(--ciclos) 1 0;
+    display: flex;
+    align-items: center;
+    min-inline-size: 0;
+    line-height: 1;
+  }
+
+  .ciclos-casilla + .ciclos-casilla {
+    border-inline-start: 1px solid var(--linea-firme);
+  }
+
+  .ciclos-casilla > b {
+    flex: 0 0 calc(100% / var(--ciclos));
+    text-align: center;
+  }
+
+  .ciclos-casilla > [data-corta] {
+    display: none;
+  }
+
+  @container (max-width: 25px) {
+    .ciclos-casilla > [data-larga] {
+      display: none;
+    }
+
+    .ciclos-casilla > [data-corta] {
+      display: block;
+    }
+  }
+
+  .ciclos-casilla[data-cuando='luego'] {
+    color: var(--tinta-secundaria);
+  }
+
+  .ciclos-casilla[data-cuando='hecha'] {
+    background: var(--acento-suave);
+  }
+
+  .ciclos-casilla[data-cuando='ahora'] {
+    background: var(--acento);
+    color: var(--sobre-acento);
+  }
+
+  /* Los ciclos de más van rayados, y en ID se escribe el registro que falta. */
+  .ciclos-casilla[data-espera]::after {
+    content: '';
+    position: absolute;
+    inset: 0 0 0 calc(100% / var(--ciclos));
+    border-inline-start: 1px dashed var(--linea-firme);
+    background: repeating-linear-gradient(
+      135deg,
+      var(--tinta-secundaria) 0 1px,
+      var(--papel-elevado) 1px 5px
+    );
+  }
+
+  .ciclos-casilla > small {
+    position: relative;
+    z-index: 1;
+    margin-inline: auto;
+    padding: 0 2px;
+    background: var(--papel-elevado);
+    color: var(--tinta);
+    font-family: var(--letra-codigo);
+    font-size: 11px;
+    line-height: 1.1;
+  }
+
+  /* La punta del cable, donde entra. Por un atajo, al empezar el ciclo; por el banco, en su segunda mitad. */
+  .ciclos-casilla[data-llega]::before {
+    content: '';
+    position: absolute;
+    z-index: 1;
+    inset-block-start: -2px;
+    inset-inline-start: calc(12% - 4px);
+    inline-size: 8px;
+    block-size: 5px;
+    background: var(--tinta-secundaria);
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
+  }
+
+  .ciclos-casilla[data-llega='banco']::before {
+    inset-inline: auto calc(12% / var(--ciclos) - 4px);
+  }
+
+  .ciclos-casilla[data-llega]:is([data-cuando='ahora'], [data-cuando='hecha'])::before {
+    background: var(--tinta);
+  }
+
+  /*
+   * El texto acaba antes de que salga el primer cable de la tira. Si no cabe, empieza un poco antes que ella, sin salirse
+   * de la escalera. Va por encima de los cables que pasan de largo.
+   */
+  .ciclos-tira > .ciclos-texto {
+    position: absolute;
+    z-index: 3;
+    inset-block-start: calc(var(--casilla) * 100% + 0.5px);
+    inset-inline-start: max(
+      -100% * var(--entra) / var(--dura) - var(--sangria),
+      min(0px, 100% * var(--libres) / var(--dura) - var(--letras) * 1ch - 6px)
+    );
+    padding-inline: 1px 3px;
+    /* El fondo empieza por debajo del borde de la tira, que si no se borraría. */
+    background: linear-gradient(var(--papel-elevado) 0 0) 0 2px no-repeat;
+    line-height: 1.3;
+    white-space: pre;
+  }
+
+  /* La que está en la mano se despega del papel. */
+  .ciclos-tira[data-en-la-mano] > .ciclos-casillas {
+    box-shadow:
+      0 0 0 2px var(--tinta),
+      0 3px 5px 1px var(--sombra-de-papel);
+  }
+
+  .ciclos-tira[data-en-la-mano] > .ciclos-texto {
+    font-weight: var(--peso-fuerte);
+  }
+
+  /* — Los cables —————————————————————————————————————————————————————————————————————————————— */
+
+  .ciclos-cables {
+    position: absolute;
+    z-index: 2;
+    inset: var(--regla) 0 0;
+    inline-size: 100%;
+    block-size: calc(100% - var(--regla));
+    overflow: visible;
+    pointer-events: none;
+  }
+
+  .ciclos-cables > path {
+    fill: none;
+    stroke: var(--tinta-secundaria);
+    stroke-width: 1.5;
+    stroke-dasharray: 3 2;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .ciclos-cables > path[data-usado] {
+    stroke: var(--tinta);
+    stroke-width: 2;
+    stroke-dasharray: none;
+  }
+
+  .ciclos-cables > path[data-encendida] {
+    stroke: var(--acento);
+    stroke-width: 3;
+  }
+
+  /* — Lo que calcula ————————————————————————————————————————————————————————————————————————— */
+
+  .ciclos .ciclos-resultado {
+    box-sizing: border-box;
+    min-block-size: var(--resultado);
+    padding-inline-start: 6px;
+    border-inline-start: 3px solid var(--acento);
+    text-wrap: pretty;
+  }
+
+  /* Cada cuenta, entera en su renglón si cabe. */
+  .ciclos-resultado > code {
+    display: inline-block;
+    max-inline-size: 100%;
+    margin-inline-end: 1em;
+  }
+
+  .ciclos-resultado[data-otro] {
+    border-inline-start: 3px double var(--tinta);
+  }
+
+  .ciclos-resultado[data-otro] > b {
+    text-decoration: underline wavy;
+    text-underline-offset: 2px;
+  }
+
+  /* — Los mandos de la que está en la mano ————————————————————————————————————————————————————— */
+
+  .ciclos-mandos {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: 6px;
+    min-block-size: var(--mandos);
+  }
+
+  .ciclos-mover {
+    display: flex;
+  }
+
+  .ciclos-mandos > code {
+    display: flex;
+    align-items: center;
+    column-gap: 2px;
+    font-size: max(12px, var(--codigo));
+    font-weight: var(--peso-fuerte);
+  }
+
+  .ciclos-mandos :is(button, select) {
+    box-sizing: border-box;
+    inline-size: 44px;
+    block-size: 44px;
+    margin: 0;
+    padding: 0;
+    border: 4px solid transparent;
+    border-radius: 6px;
+    background: var(--papel-elevado) padding-box;
+    box-shadow:
+      inset 0 0 0 1px var(--linea-firme),
+      inset 0 -2px 0 1px var(--sombra-leve);
+    color: var(--acento);
+    font: inherit;
+    cursor: pointer;
+  }
+
+  /* Una punta hacia abajo: es un menú. */
+  .ciclos-mandos select {
+    appearance: none;
+    padding-block-end: 6px;
+    background:
+      conic-gradient(from -45deg at 50% 100%, var(--acento) 90deg, transparent 0) 50% calc(100% - 5px) / 8px
+        4px no-repeat padding-box,
+      var(--papel-elevado) padding-box;
+    text-align: center;
+    text-align-last: center;
+  }
+
+  .ciclos-mandos > small {
+    margin-inline-start: auto;
+    color: var(--tinta-secundaria);
+    font-size: inherit;
+    font-style: italic;
+  }
+
+  .ciclos-mandos :is(button, select):disabled {
+    color: var(--tinta-secundaria);
+    cursor: default;
+  }
+
+  .ciclos-mandos button:disabled {
+    opacity: 0.45;
+  }
+
+  .ciclos-mandos button:active:not(:disabled) {
+    translate: 0 1px;
+  }
+
+  .ciclos-mandos svg {
+    display: block;
+    inline-size: 18px;
+    margin: auto;
+    fill: none;
+    stroke: currentcolor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  @container vista (max-width: 26rem) {
+    .ciclos-mandos > small {
+      display: none;
+    }
+  }
+
+  /* Con la letra al doble en un teléfono, los mandos van en dos renglones. */
+  @container vista (max-width: 248px) {
+    .ciclos {
+      --mandos: 88px;
+    }
+
+    .ciclos-mandos {
+      align-content: start;
+    }
+  }
+
+  .ciclos[data-medio='papel'],
+  .ciclos[data-medio='papel'] > .ciclos-ventana {
+    --alto-de-fila: var(--fila-minima);
+
+    max-block-size: none;
+  }
+
+  @media (forced-colors: active) {
+    .ciclos-casilla[data-cuando='ahora'] {
+      outline: 2px solid Highlight;
+    }
+  }
+}

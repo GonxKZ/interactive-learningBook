@@ -1,0 +1,306 @@
+@import '../formas/formas.css';
+
+/*
+ * El programa ocupa el sitio y lo demás son tres renglones. En una página ancha los trazos van a la derecha y juntos
+ * hacen un tapiz. En una estrecha van detrás del texto, que se lee encima.
+ */
+@layer componentes {
+  .reductor,
+  .reductor__decide,
+  .reductor__manda {
+    font-size: var(--letra-de-dato);
+    line-height: 1.5rem;
+  }
+
+  .reductor {
+    --fila: max(var(--dedo), 1.5rem);
+
+    position: relative;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Si no cabe todo, lo que se encoge es el listado. */
+  .formas > .reductor {
+    flex: 0 1 auto;
+    min-block-size: 0;
+  }
+
+  .reductor__programa {
+    display: flex;
+    flex-direction: column;
+    min-block-size: 0;
+  }
+
+  .reductor :is(code, b),
+  .reductor__decide :is(code, b) {
+    padding: 0;
+    border-radius: 0;
+    background: none;
+    font-size: inherit;
+    font-weight: inherit;
+  }
+
+  .reductor__programa > p,
+  .reductor__cuenta {
+    display: flex;
+    flex: none;
+    flex-wrap: wrap;
+    column-gap: var(--e2);
+    justify-content: space-between;
+    font-size: 0.75rem;
+  }
+
+  /* — Cada línea ————————————————————————————————————————————————————————————————— */
+
+  .reductor .formas__cede {
+    min-block-size: calc(var(--minimo) * var(--fila));
+    overflow-y: auto;
+  }
+
+  .reductor__linea {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1.25rem minmax(0, 1fr) auto;
+    column-gap: 0.25rem;
+    align-items: center;
+    min-block-size: var(--fila);
+    font-size: var(--letra-chica);
+    line-height: 1.125rem;
+  }
+
+  .reductor__linea > :is(i, code, em) {
+    z-index: 1;
+  }
+
+  .reductor__linea > i {
+    border-inline-end: 3px solid transparent;
+    padding-inline-end: 2px;
+    color: var(--tinta-secundaria);
+    font-family: var(--letra-interfaz);
+    font-style: normal;
+    text-align: end;
+  }
+
+  .reductor__linea > code {
+    padding-inline-start: calc((var(--sangria) + 1) * 1ch);
+    font-family: var(--letra-codigo);
+    letter-spacing: -0.025em;
+    text-indent: -1ch;
+    overflow-wrap: anywhere;
+  }
+
+  .reductor__linea > em {
+    padding-inline: 4px;
+    background: var(--tinta);
+    color: var(--papel-elevado);
+    font-family: var(--letra-interfaz);
+    font-style: normal;
+    line-height: 1rem;
+  }
+
+  .reductor__linea[data-quitada] > code {
+    color: var(--tinta-secundaria);
+    text-decoration: line-through;
+  }
+
+  /* Las que tocan en la siguiente llevan una raya al margen. */
+  .reductor__linea[data-toca] > i {
+    border-color: var(--tinta);
+  }
+
+  /* Las de la última prueba. */
+  .reductor__linea[data-probada] > code {
+    color: var(--acento);
+  }
+
+  .reductor__linea[data-se-elige] {
+    cursor: pointer;
+  }
+
+  .reductor__linea[data-marcada] > i {
+    background: var(--tinta);
+    color: var(--papel-elevado);
+  }
+
+  .reductor__linea[data-marcada] > code {
+    text-decoration: line-through;
+    text-decoration-thickness: 2px;
+  }
+
+  /* — Su trazo ————————————————————————————————————————————————————————————————— */
+
+  .reductor__linea > svg {
+    position: absolute;
+    inset: 0 0 1px 1.5rem;
+    inline-size: calc(100% - 1.5rem);
+    block-size: calc(100% - 1px);
+    fill: color-mix(in oklab, var(--tinta) 14%, transparent);
+  }
+
+  .reductor__linea path[data-vuelve] {
+    fill: color-mix(in oklab, var(--tinta) 4%, transparent);
+  }
+
+  .reductor__linea[data-probada] > svg {
+    fill: color-mix(in oklab, var(--acento) 24%, transparent);
+  }
+
+  .reductor__linea[data-probada] path[data-vuelve] {
+    fill: color-mix(in oklab, var(--acento) 9%, transparent);
+  }
+
+  /* — Qué se decide ————————————————————————————————————————————————————————————— */
+
+  .reductor__decide {
+    position: relative;
+    padding-inline-start: 1.125rem;
+  }
+
+  .reductor__prueba {
+    min-block-size: calc(2 * 1lh);
+  }
+
+  /* Van seguidos, como en una frase, y aun así cada trozo mide lo que un dedo. */
+  .reductor__prueba > span {
+    padding-block: 0.25rem;
+  }
+
+  .reductor__prueba > strong {
+    font-weight: 600;
+  }
+
+  .reductor__criterio {
+    color: var(--tinta-secundaria);
+  }
+
+  /* El criterio decide si vuelven: la flecha sube de él a la prueba. */
+  .reductor__decide > i {
+    position: absolute;
+    inset-block: 0.75rem;
+    inset-inline-start: 0.25rem;
+    inline-size: 0.4375rem;
+    border: 0 solid var(--linea-firme);
+    border-block-width: 1.5px;
+    border-inline-start-width: 1.5px;
+  }
+
+  .reductor__decide > i::after {
+    position: absolute;
+    inset-block-start: calc(-3px - 0.75px);
+    inset-inline-end: -4px;
+    inline-size: 8px;
+    block-size: 6px;
+    background: var(--linea-firme);
+    clip-path: polygon(0 0, 100% 50%, 0 100%);
+    content: '';
+  }
+
+  .reductor__decide > i[data-encendida] {
+    border-color: var(--acento);
+  }
+
+  .reductor__decide > i[data-encendida]::after {
+    background: var(--acento);
+  }
+
+  .reductor__manda {
+    display: flex;
+    align-items: center;
+    min-block-size: 2.75rem;
+  }
+
+  .reductor__manda > button {
+    min-block-size: 2.75rem;
+  }
+
+  /* — A página entera ———————————————————————————————————————————————————————————— */
+
+  @container vista (min-width: 30rem) {
+    .reductor {
+      --tapiz: 14rem;
+    }
+
+    .reductor__programa > p {
+      justify-content: start;
+    }
+
+    .reductor__programa > p > span + span::before {
+      content: '· ';
+    }
+
+    /* El tapiz es la cuenta de las pruebas, y su nombre va encima. */
+    .reductor__cuenta {
+      position: absolute;
+      inset-block-start: 0;
+      inset-inline-end: 0;
+      inline-size: var(--tapiz);
+    }
+
+    .reductor__linea {
+      grid-template-columns: 1.25rem minmax(0, 1fr) auto var(--tapiz);
+      font-size: 0.75rem;
+    }
+
+    .reductor__linea > code {
+      padding-inline-start: calc((2 * var(--sangria) + 1) * 1ch);
+    }
+
+    .reductor__linea > svg {
+      position: static;
+      grid-column: 4;
+      inline-size: 100%;
+      block-size: calc(100% - 1px);
+      fill: var(--tinta-secundaria);
+    }
+
+    .reductor__linea path[data-vuelve] {
+      fill: var(--linea);
+    }
+
+    .reductor__linea[data-probada] {
+      background: var(--acento-suave);
+    }
+
+    .reductor__linea[data-probada] > svg {
+      fill: var(--acento);
+    }
+
+    .reductor__linea[data-probada] path[data-vuelve] {
+      fill: var(--linea);
+    }
+
+    .reductor__prueba {
+      min-block-size: 1lh;
+    }
+  }
+
+  /* Con la letra al doble en un teléfono se desliza todo a la vez. */
+  @container vista (max-width: 12rem) {
+    .formas > .reductor {
+      flex: none;
+    }
+
+    .reductor .formas__cede {
+      min-block-size: auto;
+      overflow-y: visible;
+    }
+
+    .reductor__prueba {
+      min-block-size: calc(4 * 1lh);
+    }
+  }
+
+  /* En papel no hay dedo, y tiene que salir entero. */
+  .reductor[data-en-papel] {
+    --fila: 1.125rem;
+  }
+
+  .reductor[data-en-papel] .formas__cede {
+    overflow-y: visible;
+  }
+
+  .reductor__linea > :is(em, svg) {
+    print-color-adjust: exact;
+  }
+}

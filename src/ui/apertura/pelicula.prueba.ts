@@ -53,6 +53,24 @@ describe('la película', () => {
     expect(cuadro(11).ancho).toBe(antes.ancho);
   });
 
+  it('lo que está quieto es la misma lista en cada imagen, y así el motor no la repasa', () => {
+    const quietas = [NIVEL.sala, NIVEL.ordenador, NIVEL.placa];
+    const listas = (t: number): readonly unknown[] =>
+      niveles(cuadro(t).montaje)
+        .filter((_, cual) => quietas.some((quieta) => quieta === cual))
+        .map(({ solidos }) => solidos);
+    // Dentro del chip se mueve la memoria, y la placa y el ordenador esperan.
+    for (const t of [9.5, 13, 20, 24]) {
+      const antes = listas(t);
+      expect(antes).toHaveLength(3);
+      for (const [cual, lista] of listas(t + 1 / 60).entries())
+        expect(lista, `nivel ${cual}`).toBe(antes[cual]);
+    }
+    // Y cuando algo cambia, la lista es otra.
+    expect(listas(0.5)[1]).not.toBe(listas(0.6)[1]);
+    expect(listas(5)[2]).not.toBe(listas(5.1)[2]);
+  });
+
   it('en ningún instante hay dos sólidos con el mismo nombre en un nivel', () => {
     for (let t = 0; t <= T.fin; t += 0.5)
       for (const { solidos } of niveles(cuadro(t).montaje))

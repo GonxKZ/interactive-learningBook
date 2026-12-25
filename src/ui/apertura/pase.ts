@@ -242,7 +242,7 @@ export class Pase {
     const { rodaje } = this;
     if (rodaje === null) return;
     if (this.vuelta !== null) {
-      this.volver(this.vuelta, ahora);
+      this.volver(rodaje, this.vuelta, ahora);
       return;
     }
     const dt = this.antes === 0 ? 1 / 60 : Math.min(0.05, (ahora - this.antes) / 1000);
@@ -256,9 +256,11 @@ export class Pase {
       this.recoger();
       return;
     }
-    this.apuntar(rodaje.poner(Math.min(this.t, this.fin), this.giro));
+    // Con la tarjeta ocupada no se compone otra imagen, que no llegaría a verse: se pone la que toque cuando acabe.
+    const tarde = rodaje.vaTarde();
+    if (!tarde) this.apuntar(rodaje.poner(Math.min(this.t, this.fin), this.giro));
     // Parada y sin que nadie la toque no gasta nada: el motor afina la imagen y se calla.
-    if (this.corre || this.hacia !== null || this.relevo < 1) this.seguir();
+    if (this.corre || this.hacia !== null || this.relevo < 1 || tarde) this.seguir();
     else this.antes = 0;
   };
 
@@ -277,9 +279,9 @@ export class Pase {
     }
   }
 
-  private volver({ pintar, desde, dura, funde, acabada }: Vuelta, ahora: number): void {
+  private volver(rodaje: Rodaje, { pintar, desde, dura, funde, acabada }: Vuelta, ahora: number): void {
     const pasado = ahora - desde;
-    pintar(suave(limitar(pasado / dura, 0, 1)));
+    if (!rodaje.vaTarde()) pintar(suave(limitar(pasado / dura, 0, 1)));
     this.relevar(Math.min(this.relevo, 1 - (pasado - dura) / funde));
     if (this.relevo > 0) {
       this.seguir();

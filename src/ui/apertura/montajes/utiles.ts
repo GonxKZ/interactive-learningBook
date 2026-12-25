@@ -35,6 +35,21 @@ export const tramo = (a: number, b: number, t: number): number => {
   const u = limitar((t - a) / (b - a));
   return u * u * (3 - 2 * u);
 };
+/**
+ * Repite lo último que ha dado mientras se le pregunte lo mismo. Si le llega la lista de la imagen anterior, el motor sabe
+ * sin mirarla que nada ha cambiado.
+ */
+export function recordando<Estado, Respuesta>(
+  clave: (estado: Estado) => string,
+  hacer: (estado: Estado) => Respuesta,
+): (estado: Estado) => Respuesta {
+  let ultima: { readonly clave: string; readonly dada: Respuesta } | null = null;
+  return (estado) => {
+    const suya = clave(estado);
+    if (ultima?.clave !== suya) ultima = { clave: suya, dada: hacer(estado) };
+    return ultima.dada;
+  };
+}
 /** Ruido repetible entre 0 y 1: el mismo armario lleva siempre los mismos servidores. */
 export const azar = (n: number): number => {
   let x = Math.imul(n + 0x9e37, 0x85ebca6b) >>> 0;

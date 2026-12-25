@@ -5,7 +5,7 @@
  * placa de 244 × 244 mm.
  */
 import type { Montaje, Solido, V3 } from '#dominio/montaje/montaje.ts';
-import { caja, cilindro, enFila, esfera, limitar } from './utiles.ts';
+import { caja, cilindro, enFila, esfera, limitar, recordando } from './utiles.ts';
 
 export interface EstadoDelOrdenador {
   /** Las líneas que hay en la pantalla, de arriba abajo. */
@@ -429,7 +429,7 @@ function subir(solidos: readonly Solido[], cuanto: number): readonly Solido[] {
     : solidos.map((s): Solido => ({ ...s, en: [s.en[0], s.en[1] + cuanto, s.en[2]] }));
 }
 
-export function ordenador(estado: EstadoDelOrdenador, placa?: Montaje): Montaje {
+function armar(estado: EstadoDelOrdenador): readonly Solido[] {
   const tramos = CABLE.slice(1).map((b, i): Solido => {
     const a = CABLE[i] ?? b;
     const f = i / (CABLE.length - 1);
@@ -456,23 +456,30 @@ export function ordenador(estado: EstadoDelOrdenador, placa?: Montaje): Montaje 
     ),
     ...pantalla(estado.pantalla),
   ];
-  return {
-    metros: 1e-2,
-    pose: { mira: [0, 18, 4], distancia: 120, grados: -20, altura: 20 },
-    solidos: [
-      // La luz sale por debajo de Intro, por la rendija que queda. Lo que es de dato alumbra aunque esté tapado, así
-      // que solo se pone mientras se mira el teclado.
-      ...(estado.rendija
-        ? [caja('luz-de-intro', [INTRO[0], 1.56, INTRO[2]], [2.75, 0.2, 4.0], 'dato', { pieza: 'intro' })]
-        : []),
-      ...FIJOS,
-      ...teclas(estado.teclas),
-      ...tramos,
-      esfera('piloto', [CAJA.x + 14.6, 7.4, CAJA.z + CAJA.fondo / 2 + 0.75], [0.5, 0.5, 0.5], 'vidrio', {
-        pieza: 'caja',
-      }),
-      ...subir(tapa, estado.tapa * 62),
-    ],
-    ...(placa !== undefined && { dentro: { pieza: 'caja', en: ASIENTO, montaje: placa } }),
-  };
+  return [
+    // La luz sale por debajo de Intro, por la rendija que queda. Lo que es de dato alumbra aunque esté tapado, así
+    // que solo se pone mientras se mira el teclado.
+    ...(estado.rendija
+      ? [caja('luz-de-intro', [INTRO[0], 1.56, INTRO[2]], [2.75, 0.2, 4.0], 'dato', { pieza: 'intro' })]
+      : []),
+    ...FIJOS,
+    ...teclas(estado.teclas),
+    ...tramos,
+    esfera('piloto', [CAJA.x + 14.6, 7.4, CAJA.z + CAJA.fondo / 2 + 0.75], [0.5, 0.5, 0.5], 'vidrio', {
+      pieza: 'caja',
+    }),
+    ...subir(tapa, estado.tapa * 62),
+  ];
 }
+
+const solidosDe = recordando(
+  ({ teclas: hundidas, ...estado }: EstadoDelOrdenador) => JSON.stringify([estado, [...hundidas]]),
+  armar,
+);
+
+export const ordenador = (estado: EstadoDelOrdenador, placa?: Montaje): Montaje => ({
+  metros: 1e-2,
+  pose: { mira: [0, 18, 4], distancia: 120, grados: -20, altura: 20 },
+  solidos: solidosDe(estado),
+  ...(placa !== undefined && { dentro: { pieza: 'caja', en: ASIENTO, montaje: placa } }),
+});

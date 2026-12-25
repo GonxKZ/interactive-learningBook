@@ -5,7 +5,7 @@
  * suelen estar; el dibujo no copia ninguna placa concreta.
  */
 import type { Montaje, Solido, V3 } from '#dominio/montaje/montaje.ts';
-import { azar, caja, cilindro, enFila, limitar } from './utiles.ts';
+import { azar, caja, cilindro, enFila, limitar, recordando } from './utiles.ts';
 
 export interface EstadoDeLaPlaca {
   /** Del conector al procesador, de 0 a 1. `null` si no va nada. */
@@ -191,15 +191,14 @@ const FIJOS: readonly Solido[] = [
   }),
 ];
 
-export function placa({ entrada, procesador, bus, disipador }: EstadoDeLaPlaca, memoria?: Montaje): Montaje {
-  const lejos = disipador * 420;
-  return {
-    metros: 1e-3,
-    pose: { mira: [0, 4, 0], distancia: 420, grados: -24, altura: 44 },
-    ...(memoria !== undefined && {
-      dentro: { pieza: 'modulo', en: MODULO_EN, giro: [90, 0, 0], montaje: memoria },
-    }),
-    solidos: [
+/** Lo larga que es la estela de cada luz, en partes de su pista. */
+const ESTELA = { entrada: 0.55, bus: 0.6 } as const;
+
+const solidosDe = recordando(
+  (estado: EstadoDeLaPlaca) => JSON.stringify(estado),
+  ({ entrada, procesador, bus, disipador }): readonly Solido[] => {
+    const lejos = disipador * 420;
+    return [
       ...FIJOS,
       // Encendido, la luz se le escapa por los lados.
       caja('sustrato-cpu', [0, 3.2, 24], [46, 1.2, 46], 'resina', {
@@ -212,9 +211,9 @@ export function placa({ entrada, procesador, bus, disipador }: EstadoDeLaPlaca, 
         tono: 0.1,
         impresos: [{ texto: 'procesador', en: [0, 0], cuerpo: 4 }],
       }),
-      ...ENTRADAS.flatMap((trozos) => recorrer(trozos, entrada, 0.55)),
+      ...ENTRADAS.flatMap((trozos) => recorrer(trozos, entrada, ESTELA.entrada)),
       ...BUS.flatMap((trozos, i) =>
-        recorrer(trozos, bus !== null && (bus.lineas === 'datos' || esOrden(i)) ? bus.por : null, 0.6),
+        recorrer(trozos, bus !== null && (bus.lineas === 'datos' || esOrden(i)) ? bus.por : null, ESTELA.bus),
       ),
       ...(disipador < 1
         ? [
@@ -232,6 +231,20 @@ export function placa({ entrada, procesador, bus, disipador }: EstadoDeLaPlaca, 
             }),
           ]
         : []),
-    ],
+    ];
+  },
+);
+
+export function placa(estado: EstadoDeLaPlaca, memoria?: Montaje): Montaje {
+  const { bus } = estado;
+  // Cuando la luz ya ha salido de la pista da igual por dónde vaya.
+  const enLaPista = bus !== null && bus.por > 0 && bus.por < 1 + ESTELA.bus;
+  return {
+    metros: 1e-3,
+    pose: { mira: [0, 4, 0], distancia: 420, grados: -24, altura: 44 },
+    ...(memoria !== undefined && {
+      dentro: { pieza: 'modulo', en: MODULO_EN, giro: [90, 0, 0], montaje: memoria },
+    }),
+    solidos: solidosDe({ ...estado, bus: enLaPista ? bus : null }),
   };
 }

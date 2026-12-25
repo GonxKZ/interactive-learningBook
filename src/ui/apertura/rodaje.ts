@@ -33,6 +33,8 @@ export interface Rodaje {
    * se quedaría quieta y luego daría un salto.
    */
   readonly listo: Promise<Arranque>;
+  /** Si lo último que se ha puesto está todavía sin pintar, porque la tarjeta va con retraso. Lo siguiente puede esperar. */
+  readonly vaTarde: () => boolean;
   /** Pinta ese instante, girado lo que diga la mano. Devuelve lo que mide el cuadro de lado a lado, en metros. */
   readonly poner: (t: number, giro: Giro) => number;
   /** Prepara la vuelta al papel desde `t`: devuelve lo que hay que pintar de 0 a 1. */
@@ -162,7 +164,9 @@ export function montarRodaje(
     escenario.toggleAttribute('data-llena', cuanto >= 1);
   };
 
+  let sinPintar = false;
   const pintar = (cuadro: Cuadro, { gira, sube }: Giro, escrito: readonly Linea[]): void => {
+    sinPintar = true;
     escena.poner(cuadro.montaje, 'de-golpe');
     const camara = {
       ...cuadro.camara,
@@ -188,7 +192,7 @@ export function montarRodaje(
   // con el grabado delante, y no a mitad de la bajada.
   pintar({ ...cuadroEn(0), corte: 0.5 }, { gira: 0, sube: 0 }, pantalla(0));
   escena.alPintar = () => {
-    escena.alPintar = null;
+    sinPintar = false;
     espera.resolve('listo');
   };
   escena.alPerder = () => {
@@ -198,6 +202,7 @@ export function montarRodaje(
 
   return {
     listo: espera.promise,
+    vaTarde: () => sinPintar,
     poner: (t, giro) => {
       const cuadro = cuadroEn(t);
       pintar(cuadro, giro, pantalla(t));

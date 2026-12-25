@@ -26,8 +26,8 @@ Cuatro capas, con las dependencias siempre hacia dentro:
 
 Dos herramientas independientes comprueban la regla:
 
-- **El compilador.** `tsconfig.dominio.json` compila `src/domain` y `src/application` sin biblioteca DOM ni tipos de Node. Escribir `window` o `process` en esas capas es un error de tipos.
-- **El linter.** `eslint-plugin-boundaries` rechaza cualquier importación que apunte hacia fuera, y cualquier paquete de npm desde el dominio o la aplicación.
+- El compilador. `tsconfig.dominio.json` compila `src/domain` y `src/application` sin biblioteca DOM ni tipos de Node. Escribir `window` o `process` en esas capas es un error de tipos.
+- El linter. `eslint-plugin-boundaries` rechaza cualquier importación que apunte hacia fuera, y cualquier paquete de npm desde el dominio o la aplicación.
 
 El dominio tampoco lee el reloj ni genera azar: los recibe. Por eso una simulación puede retroceder, repetirse y compararse.
 
@@ -51,8 +51,8 @@ Las máquinas de estados son reductores sobre uniones discriminadas, con comprob
 
 ## Alternativas descartadas
 
-- **Carpetas por funcionalidad con todo dentro.** Cómodo al principio, pero nada impide que un motor acabe leyendo `document`.
-- **Paquetes separados en un monorepo.** Daría la misma garantía con más ceremonia: versiones, compilaciones y configuración por paquete.
+- Carpetas por funcionalidad con todo dentro. Cómodo al principio, pero nada impide que un motor acabe leyendo `document`.
+- Paquetes separados en un monorepo. Daría la misma garantía con más ceremonia: versiones, compilaciones y configuración por paquete.
 
 ## Consecuencias
 

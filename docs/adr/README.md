@@ -1,6 +1,6 @@
 # Decisiones de arquitectura
 
-Cada documento recoge **una** decisión: el problema que había, lo que se eligió, lo que se descartó y lo que cuesta. Una decisión no se borra cuando cambia: se marca como sustituida y se enlaza la nueva.
+Cada documento recoge **una** decisión: el problema que había, lo que se eligió, lo que se descartó y lo que cuesta. Cuando una decisión cambia, se queda aquí, marcada como sustituida y con un enlace a la nueva.
 
 | N.º | Decisión | Estado |
 |---|---|---|

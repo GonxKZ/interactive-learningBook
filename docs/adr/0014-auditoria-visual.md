@@ -50,8 +50,8 @@ Un solapamiento intencionado se declara en el propio elemento con `data-auditori
 
 ## Alternativas descartadas
 
-- **Comparar capturas.** Detecta que algo ha cambiado, no que esté mal, y en páginas nuevas no hay con qué comparar. Al principio se pensó hacerlo con los componentes comunes, y no hizo falta: las medidas encuentran lo mismo y dicen qué falla.
-- **Solo revisar a ojo.** Hace falta para lo que no se puede medir, como que algo sea feo, confuso o torpe. Pero a ojo no se revisan decenas de miles de combinaciones.
+- Comparar capturas. Detecta que algo ha cambiado, no que esté mal, y en páginas nuevas no hay con qué comparar. Al principio se pensó hacerlo con los componentes comunes, y no hizo falta: las medidas encuentran lo mismo y dicen qué falla.
+- Solo revisar a ojo. Hace falta para lo que no se puede medir, como que algo sea feo, confuso o torpe. Pero a ojo no se revisan decenas de miles de combinaciones.
 
 ## Consecuencias
 

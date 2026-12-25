@@ -40,7 +40,7 @@ Un capítulo puede nombrar una lámina antes de que esté hecha:
 
 Contesta a esto en un papel. Si algo no sale, falta leer.
 
-1. ¿Qué pregunta responde? Una sola y concreta: «¿Cómo encuentra un núcleo Zen 4 los bytes que pide una carga?». Va en `pregunta`.
+1. ¿Qué pregunta responde? Tiene que ser una sola y concreta, como «¿Cómo encuentra un núcleo Zen 4 los bytes que pide una carga?». Va en `pregunta`.
 2. ¿Qué piezas hay y cuál está dentro de cuál?
 3. ¿Qué viaja de una a otra?
 4. ¿Qué proceso contarías con el dedo sobre el dibujo?

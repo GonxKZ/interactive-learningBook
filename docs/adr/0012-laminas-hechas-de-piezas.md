@@ -12,10 +12,10 @@ Un SVG normal no sabe qué dibuja. Para el navegador, una caché L1 es un rectá
 
 **Todo dibujo tiene una anatomía**, que es un dato del dominio (`src/domain/anatomia/`):
 
-- **Piezas.** Cada una dice qué es, qué problema obligó a inventarla, qué pasa sin ella y cuáles son sus números, con su categoría de verdad y su fuente. Tiene un nombre estable y declara cuál es su `padre`: una vía está dentro de un conjunto, que está dentro de una caché, que está dentro de un núcleo. El nombre no dice dónde está la pieza, así que puede cambiar de sitio y seguir siendo la misma.
-- **Familias.** Una caché tiene 64 conjuntos iguales. Escribir 64 fichas no enseña nada, y dibujar uno solo engaña. Una pieza puede representar a una familia: se escribe una ficha y se dice cuántas hay y en qué se distinguen.
-- **Relaciones.** Un vocabulario cerrado de dieciséis verbos (*entrega datos a*, *necesita a*, *apunta a*, *es dueño de*, *invalida a*…) que se leen desde los dos extremos. Cada relación explica qué viaja por ella. Cuando una disciplina tiene un nombre más preciso, como *synchronizes-with* en un modelo de memoria, se añade como **matiz** de uno de los dieciséis. Una relación puede terminar en una pieza de otra lámina.
-- **Recorridos.** Caminos narrados por las piezas: «qué le ocurre a una lectura que no encuentra su dato en la L1».
+- Piezas. Cada una dice qué es, qué problema obligó a inventarla, qué pasa sin ella y cuáles son sus números, con su categoría de verdad y su fuente. Tiene un nombre estable y declara cuál es su `padre`: una vía está dentro de un conjunto, que está dentro de una caché, que está dentro de un núcleo. El nombre no dice dónde está la pieza, así que puede cambiar de sitio y seguir siendo la misma.
+- Familias. Una caché tiene 64 conjuntos iguales. Escribir 64 fichas no enseña nada, y dibujar uno solo engaña. Una pieza puede representar a una familia: se escribe una ficha y se dice cuántas hay y en qué se distinguen.
+- Relaciones. Un vocabulario cerrado de dieciséis verbos (*entrega datos a*, *necesita a*, *apunta a*, *es dueño de*, *invalida a*…) que se leen desde los dos extremos. Cada relación explica qué viaja por ella. Cuando una disciplina tiene un nombre más preciso, como *synchronizes-with* en un modelo de memoria, se añade como **matiz** de uno de los dieciséis. Una relación puede terminar en una pieza de otra lámina.
+- Recorridos. Caminos narrados por las piezas: «qué le ocurre a una lectura que no encuentra su dato en la L1».
 
 El dibujo es libre. Puede ser un corte de un procesador en SVG, una declaración de C++, una tabla o un volcado hexadecimal: solo tiene que marcar cada elemento con `data-pieza="…"`. Al construir se comprueba que **no hay pieza declarada sin dibujar ni dibujada sin declarar**, y `defectosDeAnatomia` rechaza las láminas a medias: piezas sin explicar, piezas sueltas, relaciones que no dicen nada o dibujos sin un solo recorrido.
 
@@ -40,10 +40,10 @@ A partir de ahí, un único componente ofrece lo mismo en todas las láminas:
 
 ## Alternativas descartadas
 
-- **Una biblioteca de diagramas con disposición automática.** Coloca cajas, pero no explica un procesador. Un buen dibujo técnico se compone a mano.
-- **Áreas sensibles sobre una imagen.** Sin jerarquía, sin relaciones, sin teclado y sin lector de pantalla.
-- **Una escena 3D.** Vistosa, y peor para leer texto, para imprimir y para quien usa teclado.
-- **La jerarquía en el nombre** (`nucleo/l1d/conjunto-3`). Fue la primera versión. En cuanto una pieza cambia de contenedor cambia también de nombre, y con él se pierde su historia.
+- Una biblioteca de diagramas con disposición automática. Coloca cajas, pero no explica un procesador. Un buen dibujo técnico se compone a mano.
+- Áreas sensibles sobre una imagen. Sin jerarquía, sin relaciones, sin teclado y sin lector de pantalla.
+- Una escena 3D. Vistosa, y peor para leer texto, para imprimir y para quien usa teclado.
+- La jerarquía en el nombre (`nucleo/l1d/conjunto-3`). Fue la primera versión. En cuanto una pieza cambia de contenedor cambia también de nombre, y con él se pierde su historia.
 
 ## Consecuencias
 

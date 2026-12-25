@@ -21,8 +21,8 @@ Decenas de paquetes de trabajo avanzan a la vez. El historial debe explicar por 
 
 ## Alternativas descartadas
 
-- ***Squash and merge*.** Historial más corto, pero convierte un mes de decisiones en una línea.
-- **Una rama de integración de larga vida.** Retrasa los conflictos hasta que son caros. La rama de un lote dura unas horas y desaparece al fusionarse.
+- *Squash and merge*. Historial más corto, pero convierte un mes de decisiones en una línea.
+- Una rama de integración de larga vida. Retrasa los conflictos hasta que son caros. La rama de un lote dura unas horas y desaparece al fusionarse.
 
 ## Consecuencias
 

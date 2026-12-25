@@ -37,9 +37,9 @@ Hay un hueco que ningún programa detecta: **el de razonamiento**, un paso que f
 
 ## Alternativas descartadas
 
-- **Un glosario.** Ayuda a quien ya sabe que no sabe. No evita que el texto dé por sabido lo que no ha explicado.
-- **Avisos en lugar de errores.** Con cientos de avisos, nadie los lee.
-- **Fiarse del plan.** La primera versión daba por construido un término si el capítulo que lo prometía iba antes. Un capítulo sin escribir, o uno que olvidase definirlo, pasaba sin que nadie lo notara.
+- Un glosario. Ayuda a quien ya sabe que no sabe. No evita que el texto dé por sabido lo que no ha explicado.
+- Avisos en lugar de errores. Con cientos de avisos, nadie los lee.
+- Fiarse del plan. La primera versión daba por construido un término si el capítulo que lo prometía iba antes. Un capítulo sin escribir, o uno que olvidase definirlo, pasaba sin que nadie lo notara.
 
 ## Consecuencias
 

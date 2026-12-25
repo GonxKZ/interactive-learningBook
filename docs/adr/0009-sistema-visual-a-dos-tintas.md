@@ -37,8 +37,8 @@ Es un libro de lectura larga y, a la vez, un conjunto de instrumentos. Necesita 
 
 ## Alternativas descartadas
 
-- **Un color por concepto.** Con ocho volúmenes, cinco categorías y doce laboratorios acaba siendo un muestrario.
-- **Tarjetas con sombra para agrupar.** La separación la dan el espacio, las líneas y la trama.
+- Un color por concepto. Con ocho volúmenes, cinco categorías y doce laboratorios acaba siendo un muestrario.
+- Tarjetas con sombra para agrupar. La separación la dan el espacio, las líneas y la trama.
 
 ## Consecuencias
 

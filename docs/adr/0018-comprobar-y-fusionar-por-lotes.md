@@ -18,9 +18,9 @@ La mutación va después de fusionar. Ocupa hasta seis máquinas, y lo que descu
 
 ## Alternativas descartadas
 
-- **La cola de fusión de GitHub.** Hace algo parecido sin ayuda de nadie, pero solo existe para repositorios de una organización.
-- **Fusionar con la comprobación corta.** `main` dejaría de ser publicable en cuanto dos cambios correctos por separado se estorbaran juntos. Ocurre a menudo: una prueba nueva y un dibujo de otra rama, los dos en verde, y al juntarlos la prueba encuentra en el dibujo un fallo que nadie había mirado.
-- **Mirar solo lo que ha cambiado.** Se hace para los dibujos y las láminas. Para el libro entero no sirve, porque un cambio en una hoja de estilos puede mover la página de cualquier capítulo.
+- La cola de fusión de GitHub. Hace algo parecido sin ayuda de nadie, pero solo existe para repositorios de una organización.
+- Fusionar con la comprobación corta. `main` dejaría de ser publicable en cuanto dos cambios correctos por separado se estorbaran juntos. Ocurre a menudo: una prueba nueva y un dibujo de otra rama, los dos en verde, y al juntarlos la prueba encuentra en el dibujo un fallo que nadie había mirado.
+- Mirar solo lo que ha cambiado. Se hace para los dibujos y las láminas. Para el libro entero no sirve, porque un cambio en una hoja de estilos puede mover la página de cualquier capítulo.
 
 ## Consecuencias
 

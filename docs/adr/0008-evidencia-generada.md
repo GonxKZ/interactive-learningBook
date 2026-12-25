@@ -26,14 +26,14 @@ Cuatro clases de evidencia, todas producidas por herramientas reales y guardadas
 - Cada resultado guarda el SHA-256 de su fuente. Si alguien cambia el código sin volver a ejecutarlo, la integración continua lo detecta aunque no tenga el compilador.
 - Los rayos X conservan la correspondencia entre capas que emite el compilador: al señalar un símbolo de la fuente se iluminan su nodo, sus instrucciones y sus bytes.
 - Cada paso declara qué se espera de él: que termine bien y escriba cierto texto, que el compilador avise, que no compile, que muera por una señal o que lo detecte un *sanitizer*. Si un programa hecho para fallar deja de hacerlo, también es un error.
-- **La respuesta correcta de cada mito sale de la ejecución.** Cada opción dice qué tendría que haber ocurrido para que fuese la buena, y acierta la que coincide con el resultado guardado. Si un compilador nuevo cambia el resultado, la construcción lo dice en lugar de seguir enseñando una respuesta vieja.
+- La respuesta correcta de cada mito sale de la ejecución. Cada opción dice qué tendría que haber ocurrido para que fuese la buena, y acierta la que coincide con el resultado guardado. Si un compilador nuevo cambia el resultado, la construcción lo dice en lugar de seguir enseñando una respuesta vieja.
 - Cada capa de unos rayos X declara de dónde sale. Las **generadas** guardan la orden que las produjo. La gramática, el significado según la norma y lo que hace el procesador no los escribe ninguna herramienta: son capas **explicadas**, con su categoría y su cita.
 - Toda medición lleva la etiqueta **Observación medida** y describe su entorno. Nunca se presenta como una ley.
 
 ## Alternativas descartadas
 
-- **Ejecutar todo en CI.** No dispone de GPU, ni de las mismas versiones, ni de un entorno estable para medir.
-- **Incrustar Compiler Explorer.** Depende de la red y de un servicio ajeno; los enlaces son un buen complemento.
+- Ejecutar todo en CI. No dispone de GPU, ni de las mismas versiones, ni de un entorno estable para medir.
+- Incrustar Compiler Explorer. Depende de la red y de un servicio ajeno; los enlaces son un buen complemento.
 
 ## Consecuencias
 

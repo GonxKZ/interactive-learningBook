@@ -114,6 +114,6 @@ gh run list --branch feat/mi-rama       # las últimas ejecuciones, con su núme
 gh run view 123456789 --log-failed      # solo lo que ha fallado
 ```
 
-- **Falla algo que no has tocado.** Mira si `main` lo tiene también en rojo. Si no, tu cambio lo ha movido aunque no lo parezca.
-- **Falla en GitHub y en tu máquina no.** Suele ser el tiempo o la letra: allí van más despacio, y algunas fuentes son otras. Repite con `CASOS=1000`, y si es un dibujo, mídelo con `medir.yml`.
-- **Falla una de cada muchas veces.** Es un fallo de verdad, del código o de la prueba. No la repitas hasta que salga bien: busca el dato que la rompe, que la propiedad lo escribe al fallar.
+- Falla algo que no has tocado. Mira si `main` lo tiene también en rojo. Si no, tu cambio lo ha movido aunque no lo parezca.
+- Falla en GitHub y en tu máquina no. Suele ser el tiempo o la letra: allí van más despacio, y algunas fuentes son otras. Repite con `CASOS=1000`, y si es un dibujo, mídelo con `medir.yml`.
+- Falla una de cada muchas veces. Es un fallo de verdad, del código o de la prueba. No la repitas hasta que salga bien: busca el dato que la rompe, que la propiedad lo escribe al fallar.

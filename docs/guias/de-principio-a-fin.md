@@ -46,7 +46,7 @@ En el archivo no están el título, el número ni los enlaces a otros capítulos
 
 ## Los programas se ejecutan
 
-A mitad del capítulo hay un programa que lee 800 000 veces de la memoria y busca un ritmo en las lecturas que tardan de más. Encuentra uno, cada 1,949 microsegundos: es el refresco, oído desde un programa corriente.
+A mitad del capítulo hay un programa que lee 800 000 veces de la memoria y busca un ritmo en las lecturas que tardan de más. Encuentra uno, cada 1,949 microsegundos: es el refresco, oído desde un programa corriente.
 
 Ese número no lo ha escrito nadie. El programa está en `ejemplos/dram/latido/`, junto a un `manifiesto.json` que dice cómo se compila y qué tiene que salir. Esta orden lo compila, lo ejecuta aislado del resto de la máquina y guarda lo que escribe en `resultados.json`, con la versión del compilador:
 

@@ -20,8 +20,8 @@ Lo que tiene forma propia se dibuja con ella. Un anillo es un anillo y una escal
 
 ## Alternativas descartadas
 
-- **Una biblioteca de gráficos.** Hacen curvas y barras muy bien, y es lo que menos falta hace. Lo que el libro necesita son piezas con nombre, que se señalan y dicen con qué se relacionan.
-- **Generar la vista entera a partir de los datos.** Saldrían todas iguales y ninguna enseñaría lo que tiene de particular lo que cuenta.
+- Una biblioteca de gráficos. Hacen curvas y barras muy bien, y es lo que menos falta hace. Lo que el libro necesita son piezas con nombre, que se señalan y dicen con qué se relacionan.
+- Generar la vista entera a partir de los datos. Saldrían todas iguales y ninguna enseñaría lo que tiene de particular lo que cuenta.
 
 ## Consecuencias
 

@@ -12,9 +12,9 @@ Los momentos para el papel van dentro de un `<noscript>`. Si no hay JavaScript, 
 
 ## Alternativas descartadas
 
-- **Dibujarlos en el momento de imprimir.** Hay que descargar entonces el motor y la vista de cada simulador del capítulo, y el navegador no espera: imprime lo que tenga.
-- **Quitarlos.** Quien lee en papel se quedaría con el primer paso, que casi nunca enseña nada.
-- **Esconderlos con CSS.** No se ven, pero siguen siendo elementos que hay que crear y a los que hay que aplicar los estilos.
+- Dibujarlos en el momento de imprimir. Hay que descargar entonces el motor y la vista de cada simulador del capítulo, y el navegador no espera: imprime lo que tenga.
+- Quitarlos. Quien lee en papel se quedaría con el primer paso, que casi nunca enseña nada.
+- Esconderlos con CSS. No se ven, pero siguen siendo elementos que hay que crear y a los que hay que aplicar los estilos.
 
 ## Consecuencias
 

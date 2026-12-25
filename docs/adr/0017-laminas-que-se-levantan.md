@@ -29,9 +29,9 @@ Un módulo de memoria, sin embargo, son cosas dentro de cosas, a tamaños que va
 
 ## Alternativas descartadas
 
-- **Un vídeo.** No se puede tocar, pesa más que el motor y cuenta un solo camino.
-- **Una fotografía de la escena en lugar del grabado.** Al ampliarla se ve borrosa, hay que hacer una por tema y tamaño, y sus piezas no se pueden señalar.
-- **Una lámina plana por cada tamaño.** Sigue siendo lo adecuado cuando no hay nada dentro que ver: una tabla, un registro o una declaración de C no ganan nada con volumen.
+- Un vídeo. No se puede tocar, pesa más que el motor y cuenta un solo camino.
+- Una fotografía de la escena en lugar del grabado. Al ampliarla se ve borrosa, hay que hacer una por tema y tamaño, y sus piezas no se pueden señalar.
+- Una lámina plana por cada tamaño. Sigue siendo lo adecuado cuando no hay nada dentro que ver: una tabla, un registro o una declaración de C no ganan nada con volumen.
 
 ## Consecuencias
 

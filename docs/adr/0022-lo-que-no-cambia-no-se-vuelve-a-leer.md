@@ -14,8 +14,8 @@ Varias copias del proyecto pueden compartir la carpeta si se dice cuál es en `E
 
 ## Alternativas descartadas
 
-- **Mirar la fecha de los archivos.** Cambiar de rama las cambia todas, y un archivo antiguo puede llegar con fecha nueva.
-- **Guardar también el resultado de las comprobaciones.** Lo que se dice de un capítulo depende de los demás: si uno deja de explicar una palabra, el fallo aparece en otro que no se ha tocado.
+- Mirar la fecha de los archivos. Cambiar de rama las cambia todas, y un archivo antiguo puede llegar con fecha nueva.
+- Guardar también el resultado de las comprobaciones. Lo que se dice de un capítulo depende de los demás: si uno deja de explicar una palabra, el fallo aparece en otro que no se ha tocado.
 
 ## Consecuencias
 

@@ -16,9 +16,9 @@ Las animaciones de la portada las graba otro programa (`herramientas/capturas/`)
 
 ## Alternativas descartadas
 
-- **Mermaid.** GitHub lo dibuja solo, pero coloca las cajas donde le parece, con otra letra y otros colores. Sirve para un esquema rápido, y aquí se quería que cada dibujo contara una cosa bien.
-- **Un programa de dibujo.** Los diagramas salen como uno quiera, hasta que hay que cambiarlos y no aparece el original.
-- **Capturas hechas a mano.** Enseñan el libro del día en que se hicieron.
+- Mermaid. GitHub lo dibuja solo, pero coloca las cajas donde le parece, con otra letra y otros colores. Sirve para un esquema rápido, y aquí se quería que cada dibujo contara una cosa bien.
+- Un programa de dibujo. Los diagramas salen como uno quiera, hasta que hay que cambiarlos y no aparece el original.
+- Capturas hechas a mano. Enseñan el libro del día en que se hicieron.
 
 ## Consecuencias
 

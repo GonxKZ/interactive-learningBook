@@ -8,10 +8,10 @@ Un capítulo es, sobre todo, texto. Debe aparecer al instante, funcionar sin Jav
 
 ## Decisión
 
-- **Astro 7** genera todas las páginas como HTML estático. KaTeX y Shiki se ejecutan al construir: el navegador no recibe ningún analizador.
-- **Los laboratorios son islas React 19** con `client:visible`. React se descarga cuando el primer laboratorio se acerca a la pantalla, no antes. Su estado inicial ya viene renderizado en el HTML.
-- **El armazón de lectura no usa framework.** Navegación, popovers, cajón de fuentes, paleta y cambio de modo son elementos personalizados pequeños sobre capacidades nativas: `popover`, `<dialog>`, posicionamiento por anclas, View Transitions entre documentos.
-- **Navegación multipágina real**, con `@view-transition { navigation: auto }`. Sin enrutador de cliente.
+- Astro 7 genera todas las páginas como HTML estático. KaTeX y Shiki se ejecutan al construir: el navegador no recibe ningún analizador.
+- Los laboratorios son islas React 19 con `client:visible`. React se descarga cuando el primer laboratorio se acerca a la pantalla, no antes. Su estado inicial ya viene renderizado en el HTML.
+- El armazón de lectura no usa framework. Navegación, popovers, cajón de fuentes, paleta y cambio de modo son elementos personalizados pequeños sobre capacidades nativas: `popover`, `<dialog>`, posicionamiento por anclas, View Transitions entre documentos.
+- Navegación multipágina real, con `@view-transition { navigation: auto }`. Sin enrutador de cliente.
 
 El encargo original mencionaba Astro 5 y TypeScript 5. Al empezar (diciembre de 2026) las versiones estables son Astro 7 y TypeScript 7. Adoptamos **Astro 7.5.1**, y **TypeScript 6.0.3** porque TypeScript 7 todavía no ofrece la API que necesitan `typescript-eslint` y `@astrojs/check`. Todas las opciones de rigor pedidas existen en ambas.
 
@@ -19,9 +19,9 @@ Astro 7 usa por defecto el procesador Sätteri; nosotros activamos `unified()` d
 
 ## Alternativas descartadas
 
-- **Aplicación de una sola página** (Vite con un enrutador y prerenderizado). Obliga a hidratar el texto, que no lo necesita.
-- **Preact o Solid para las islas.** Ahorrarían unas decenas de KB que no están en la carga inicial, a cambio de un ecosistema de pruebas y tipos menor.
-- **Todo en elementos personalizados.** Razonable para el armazón; penoso para un simulador de Raft.
+- Aplicación de una sola página (Vite con un enrutador y prerenderizado). Obliga a hidratar el texto, que no lo necesita.
+- Preact o Solid para las islas. Ahorrarían unas decenas de KB que no están en la carga inicial, a cambio de un ecosistema de pruebas y tipos menor.
+- Todo en elementos personalizados. Razonable para el armazón; penoso para un simulador de Raft.
 
 ## Consecuencias
 

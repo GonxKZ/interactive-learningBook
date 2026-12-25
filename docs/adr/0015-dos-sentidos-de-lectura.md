@@ -25,9 +25,9 @@ Además hay muchas cosas en pantalla que hablan de lo mismo: el texto, la column
 
 ## Alternativas descartadas
 
-- **Una página distinta para cada sentido.** Obliga a escribir dos veces lo mismo, o a que una de las dos se quede corta.
-- **XState.** Para una máquina de siete sucesos sin estados anidados ni temporizadores, una función con un `switch` exhaustivo hace lo mismo, pesa cero y se prueba igual.
-- **Estado global de React.** La página de lectura no lleva React.
+- Una página distinta para cada sentido. Obliga a escribir dos veces lo mismo, o a que una de las dos se quede corta.
+- XState. Para una máquina de siete sucesos sin estados anidados ni temporizadores, una función con un `switch` exhaustivo hace lo mismo, pesa cero y se prueba igual.
+- Estado global de React. La página de lectura no lleva React.
 
 ## Consecuencias
 

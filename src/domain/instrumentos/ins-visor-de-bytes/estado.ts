@@ -14,7 +14,7 @@ export type AccionSuelta =
   | { readonly tipo: 'ir-a'; readonly lugar: number }
   | { readonly tipo: 'escribir-byte'; readonly lugar: number; readonly valor: number }
   | { readonly tipo: 'escribir-texto'; readonly texto: string }
-  | { readonly tipo: 'escribir-numero'; readonly como: TipoDeNumero; readonly numero: number }
+  | { readonly tipo: 'escribir-numero'; readonly como: TipoDeNumero; readonly numero: number | bigint }
   /** Leer el texto como Latin-1 y guardar en UTF-8 lo que se ha leído. */
   | { readonly tipo: 'romper' }
   /** Lo contrario: escribir en Latin-1 lo que se lee en UTF-8. */

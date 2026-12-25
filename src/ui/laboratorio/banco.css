@@ -694,6 +694,34 @@
       break-inside: avoid;
     }
 
+    /*
+     * Lo que un dibujo no pueda encoger se desliza, porque partido entre dos páginas no se entendería. Se queda con toda
+     * la página, menos los 2 px de los redondeos. El margen y las sombras son los de `.banco__desliza`.
+     */
+    .banco__hoja .banco__dibujo {
+      --contorno: 5px;
+
+      max-block-size: calc(var(--alto-de-dibujo) + 1rem - 2px - 2 * var(--contorno));
+      margin: calc(-1 * var(--contorno));
+      padding: var(--contorno);
+      overflow: hidden auto;
+      overscroll-behavior: auto contain;
+      scrollbar-width: none;
+      touch-action: pan-x pan-y pinch-zoom;
+      background:
+        linear-gradient(to bottom, var(--papel) 40%, transparent) top / 100% var(--e6),
+        linear-gradient(to top, var(--papel) 40%, transparent) bottom / 100% var(--e6),
+        radial-gradient(farthest-side at 50% 0, var(--sombra-de-papel), transparent) top / 100% var(--e3),
+        radial-gradient(farthest-side at 50% 100%, var(--sombra-de-papel), transparent) bottom / 100%
+          var(--e3);
+      background-repeat: no-repeat;
+      background-attachment: local, local, scroll, scroll;
+    }
+
+    .banco__historias[data-dos] .banco__dibujo {
+      max-block-size: calc(var(--alto-de-dibujo) + var(--contorno));
+    }
+
     /* La segunda historia llena su página, y la tira pasa entera a la siguiente. */
     .banco__historias[data-dos] + .tira {
       break-before: auto;

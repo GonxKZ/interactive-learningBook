@@ -218,7 +218,7 @@ function Cuentas({ estado, pieza }: Parte) {
         <p {...pieza('registro')}>
           <span>Registro</span>
           <b className="formas-caja" data-marca={registro === null ? 'vacia' : undefined} data-valor>
-            {registro === null ? '\u00a0' : registro}
+            {registro ?? '\u00a0'}
           </b>
         </p>
       ) : (
@@ -284,7 +284,9 @@ function viajesDe(suceso: Suceso, { hechos, marco }: Estado): readonly Viaje[] {
         return [{ desde, hacia: 'pila', que: String(orden.dato) }];
       case 'guarda':
         return [{ desde: 'pila', hacia: 'marco', que: String(marco.a) }];
-      default:
+      case 'más':
+      case 'menos':
+      case 'por':
         return [];
     }
   }

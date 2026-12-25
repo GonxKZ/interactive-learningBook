@@ -35,7 +35,10 @@ function loHecho({ estado, sucesos: [suceso] }: Pick<Props, 'estado' | 'sucesos'
       return { fase: 'carga', linea: suceso.celda - suceso.base };
     case 'falla':
       return { fase: estado.fase, linea: suceso.linea };
-    default:
+    case 'cambia-el-texto':
+    case 'no-hay-linea':
+    case 'ya-esta':
+    case undefined:
       return null;
   }
 }
@@ -334,7 +337,11 @@ function viajesDe(suceso: Suceso, { lineas }: Estado): readonly Viaje[] {
       const que = traducida.marca ? `${traducida.numero} + ${base}` : String(traducida.numero);
       return [{ desde: `salida/numero-${celda - base}`, hacia: `memoria/celda-${celda}`, que }];
     }
-    default:
+    case 'pasa':
+    case 'falla':
+    case 'cambia-el-texto':
+    case 'no-hay-linea':
+    case 'ya-esta':
       return [];
   }
 }

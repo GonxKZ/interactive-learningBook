@@ -187,7 +187,7 @@ function pila(luz: number): readonly Solido[] {
       aparte: [0, 1.4, 0],
     },
     // La escala, debajo de los cuadros que se usan.
-    rotulo('un-cuadro', null, [TORRE.x - 3.6, ARRIBA - 1.5, TORRE.fondo / 2 + 0.9], ['un cuadro, 8 bytes'], {
+    rotulo('un-cuadro', null, [TORRE.x - 3.1, ARRIBA - 1.5, TORRE.fondo / 2 + 0.9], ['un cuadro, 8 bytes'], {
       luz: 0,
       inclinado: 66,
     }),
@@ -336,7 +336,7 @@ function maquina(contadas: number, toca: Pieza | null): readonly Solido[] {
     rotulo(
       'maquina/nombre',
       'maquina',
-      [MAQUINA[0] + 1.5, SUELO, MAQUINA[2] + 2.9],
+      [MAQUINA[0] + 0.7, SUELO, MAQUINA[2] + 2.9],
       ['C, a mano: 16 bytes', 'una función'],
       { luz: toca === 'maquina' ? 1 : 0 },
     ),

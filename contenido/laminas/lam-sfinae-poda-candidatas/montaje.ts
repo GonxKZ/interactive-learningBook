@@ -42,31 +42,53 @@ const QUEDA_OTRA = 6;
 /** Tres columnas: la llamada, la declaración y lo que pasa. */
 const X = { llamada: -14.8, declaracion: -2.4, pasa: 12 } as const;
 const ANCHO = { llamada: 8.2, declaracion: 14.9, pasa: 12.4 } as const;
-const Z: Readonly<Record<Llamada, number>> = { medir: -5.4, envolver: 4.4 };
-const RENGLON = 2;
-const TABLILLA = 1.8;
+const Z: Readonly<Record<Llamada, number>> = { medir: -5.2, envolver: 4.1 };
+const RENGLON = 1.8;
+const TABLILLA = 1.6;
 
-/** La declaración está en un tablero que mira un poco hacia quien lee. `i` es la tablilla, de atrás adelante. */
-const TABLERO = { grados: 24, fondo: 3 * RENGLON + 0.4 } as const;
-const PENDIENTE = (TABLERO.grados * Math.PI) / 180;
-const enElTablero = (z: number, i: number, [corre, separado]: readonly [number, number] = [0, 0]): V3 => {
-  const baja = (i - 1) * RENGLON;
+interface Tablilla {
+  readonly pieza: string;
+  /** Lo que pone. Si tiene un hueco para el tipo, lo que va antes y lo que va detrás. */
+  readonly dice: string | readonly [antes: string, despues: string];
+}
+const DECLARACION: Readonly<Record<Llamada, readonly Tablilla[]>> = {
+  medir: [
+    { pieza: 'sustituye/plantilla', dice: 'template <typename T>' },
+    { pieza: 'sustituye/fuera', dice: 'void' },
+    { pieza: 'sustituye/parametros', dice: ['', ' const&'] },
+    { pieza: 'sustituye/parametros', dice: ['', '::value_type const*'] },
+  ],
+  envolver: [
+    { pieza: 'sustituye/plantilla', dice: 'template <typename T>' },
+    { pieza: 'sustituye/fuera', dice: ['Envoltorio<', '>::tipo'] },
+    { pieza: 'sustituye/parametros', dice: ['', ' x'] },
+  ],
+};
+
+/** La declaración está en un tablero que mira un poco hacia quien lee. */
+const GRADOS = 24;
+const PENDIENTE = (GRADOS * Math.PI) / 180;
+const fondoDe = (llamada: Llamada): number => DECLARACION[llamada].length * RENGLON + 0.4;
+/** Un sitio del tablero. `i` es la tablilla, de atrás adelante, y no tiene que ser entera. */
+const enElTablero = (
+  llamada: Llamada,
+  z: number,
+  i: number,
+  [corre, separado]: readonly [number, number] = [0, 0],
+): V3 => {
+  const baja = (i - (DECLARACION[llamada].length - 1) / 2) * RENGLON;
   return [
     X.declaracion + corre,
-    (TABLERO.fondo / 2 - baja) * Math.sin(PENDIENTE) + separado * Math.cos(PENDIENTE),
+    (fondoDe(llamada) / 2 - baja) * Math.sin(PENDIENTE) + separado * Math.cos(PENDIENTE),
     z + baja * Math.cos(PENDIENTE) + separado * Math.sin(PENDIENTE),
   ];
 };
-const INCLINADO: V3 = [TABLERO.grados, 0, 0];
+const INCLINADO: V3 = [GRADOS, 0, 0];
 
-const TABLILLAS = ['sustituye/plantilla', 'sustituye/fuera', 'sustituye/parametros'] as const;
-/** Lo que dice cada tablilla. Si tiene un hueco para el tipo, lo que va antes y lo que va detrás. */
-const DECLARACION: Readonly<Record<Llamada, readonly (string | readonly [string, string])[]>> = {
-  medir: ['template <typename T>', 'void', ['', '::value_type const*']],
-  envolver: ['template <typename T>', ['Envoltorio<', '>::tipo'], ['', ' x']],
-};
 const CUERPO = 1;
 const TACO = { ancho: 2.5, alto: 0.42, fondo: 1.45 } as const;
+/** De la llamada a lo que se deduce de ella. Con menos, la pila de tacos taparía la llamada. */
+const ENTRE_LAS_DOS = 3;
 
 /** Dónde cae el centro de cada trozo de una tablilla con hueco, contado desde el de la tablilla. */
 function alRepartir([antes, despues]: readonly [string, string]): Readonly<
@@ -111,9 +133,12 @@ function hastaSustituir(llamada: Llamada, estado: Estado): readonly Solido[] {
   const z = Z[llamada];
   const lejos = DE_LADO[llamada];
   const suya = (pieza: string): number => enciende(estado, llamada, pieza);
-  const alFrente = z + RENGLON / 2 + 0.3;
+  const alFrente = z + ENTRE_LAS_DOS / 2;
   const retirada = llamada === 'medir' && parada >= ACABA;
-  const huecos = DECLARACION[llamada].filter((una) => typeof una !== 'string').length;
+  const suyas = DECLARACION[llamada];
+  const huecosHasta = (i: number): number =>
+    suyas.slice(0, i).filter(({ dice }) => typeof dice !== 'string').length;
+  const huecos = huecosHasta(suyas.length);
   const deLaDeclaracion = retirada ? z - APARTADA : z;
   const LADO: Mas = { aparte: [-2, 0, lejos], turno: 0.2 };
   const EN_MEDIO: Mas = { aparte: [0, 0.6, lejos], turno: 0.35 };
@@ -124,7 +149,7 @@ function hastaSustituir(llamada: Llamada, estado: Estado): readonly Solido[] {
     ficha(
       `${llamada}/llamada`,
       'llamada',
-      [X.llamada, 0, z - RENGLON / 2 - 0.3],
+      [X.llamada, 0, z - ENTRE_LAS_DOS / 2],
       [ANCHO.llamada, `${llamada}(7)`, 1.17],
       { luz: suya('llamada'), ...LADO },
     ),
@@ -147,27 +172,26 @@ function hastaSustituir(llamada: Llamada, estado: Estado): readonly Solido[] {
     caja(
       `${llamada}/declaracion`,
       'sustituye',
-      enElTablero(deLaDeclaracion, 1),
-      [ANCHO.declaracion + 0.8, 0.3, TABLERO.fondo],
+      enElTablero(llamada, deLaDeclaracion, (suyas.length - 1) / 2),
+      [ANCHO.declaracion + 0.8, 0.3, fondoDe(llamada)],
       'carton',
       { giro: INCLINADO, tono: retirada ? -0.6 : -0.15, ...EN_MEDIO },
     ),
-    ...TABLILLAS.flatMap((pieza, i): readonly Solido[] => {
-      const dice = DECLARACION[llamada][i] ?? '';
-      const id = `${llamada}/${pieza}`;
+    ...suyas.flatMap(({ pieza, dice }, i): readonly Solido[] => {
+      const id = `${llamada}/tablilla-${String(i)}`;
       const luz = suya(pieza);
       const mas: Mas = { giro: INCLINADO, luz, tono: retirada ? -0.45 : 0, ...EN_MEDIO };
       const sitio = (corre: number, separado: number): V3 =>
-        enElTablero(deLaDeclaracion, i, [corre, separado]);
+        enElTablero(llamada, deLaDeclaracion, i, [corre, separado]);
       const tablilla = (impresos: readonly Impreso[]): Solido =>
         caja(id, pieza, sitio(0, 0.3), [ANCHO.declaracion, 0.35, TABLILLA], 'papel', { ...mas, impresos });
       if (typeof dice === 'string') return [tablilla([letra(dice, CUERPO)])];
       const [antes, despues] = dice;
       const x = alRepartir(dice);
       const puesto = parada >= SUSTITUYE;
-      const seSuelta = llamada === 'medir' && parada >= FALLA;
-      /** Los huecos de las tablillas de antes: en la pila, sus tacos van debajo. */
-      const debajo = DECLARACION[llamada].slice(0, i).filter((una) => typeof una !== 'string').length;
+      const seSuelta = llamada === 'medir' && i === suyas.length - 1 && parada >= FALLA;
+      // En la pila, los tacos de las tablillas de antes van debajo.
+      const debajo = huecosHasta(i);
       return [
         tablilla(antes === '' ? [] : [letra(antes, CUERPO, [x.antes, 0])]),
         caja(`${id}/hueco`, pieza, sitio(x.hueco, 0.65), [TACO.ancho, 0.1, TACO.fondo], 'carton', {
@@ -195,7 +219,7 @@ function hastaSustituir(llamada: Llamada, estado: Estado): readonly Solido[] {
           'papel',
           {
             ...mas,
-            ...(seSuelta ? { giro: [TABLERO.grados, -5, 0], luz: suya('vista') } : {}),
+            ...(seSuelta ? { giro: [GRADOS, -5, 0], luz: suya('vista') } : {}),
             impresos: [letra(despues, CUERPO)],
           },
         ),
@@ -290,7 +314,7 @@ function noSePerdona(estado: Estado): readonly Solido[] {
           ...flecha(
             'dentro/hilo',
             'dentro',
-            [X.declaracion + ANCHO.declaracion / 2, enElTablero(z, 1)[1] + 0.5, z],
+            [X.declaracion + ANCHO.declaracion / 2, enElTablero('envolver', z, 1)[1] + 0.5, z],
             [X.pasa - ANCHO.pasa / 2, 0.9, z],
             { arco: 0.3 },
             { luz: Math.max(0.2, suya('dentro')), ...A_LA_DERECHA },

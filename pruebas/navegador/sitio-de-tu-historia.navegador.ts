@@ -159,6 +159,16 @@ async function tocarla(figura: Element): Promise<Medida> {
       visibles('.banco__acciones button', HTMLElement).map((uno) =>
         tocar(`al elegir «${uno.textContent}»`, uno),
       ),
+      // Un número que se escribe en el dibujo trae puesto el que ya hay, y mandarlo así no cambia nada.
+      visibles('.banco__dibujo form input[type="number"]', HTMLInputElement).flatMap((uno) =>
+        [uno.min, uno.max].map((valor) => ({
+          cuando: `al poner un ${valor} en el dibujo`,
+          hacer: () => {
+            escribir(uno, valor);
+            uno.form?.requestSubmit();
+          },
+        })),
+      ),
       visibles('.banco__dibujo :is(button, input):not([data-pieza])', HTMLElement).map((uno) =>
         tocar(`al tocar «${uno.textContent}» en el dibujo`, uno),
       ),

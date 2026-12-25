@@ -211,7 +211,7 @@ function sinSitio({ fuera, noNacidas, cortadas, siNoCabe }: Props['estado']): st
 
 function Cuentas({ estado, pieza }: Con) {
   const { miradas } = estado;
-  const mayor = Math.max(1, ...Object.values(miradas));
+  const mayor = Math.max(1, miradas.conLista, miradas.buscando);
   return (
     <div className="pool__cuentas" {...pieza('cuentas')}>
       <p>

@@ -1,6 +1,7 @@
 /**
- * Qué dibujos mira en Chrome `pruebas/navegador/vistas.navegador.ts`. En un PR, la CI le pasa los que usan algo de lo
- * que cambia (`herramientas/calidad/dibujos-afectados.ts`). En `main`, y si nadie dice nada, los mira todos.
+ * Qué dibujos miran en Chrome `vistas.navegador.ts` y `sitio-de-tu-historia.navegador.ts`. En un PR, la CI les pasa los
+ * que usan algo de lo que cambia (`herramientas/calidad/dibujos-afectados.ts`). En `main`, y si nadie dice nada, los
+ * miran todos.
  *
  *   DIBUJOS=ins-turno,lab02/cache pnpm navegador vistas.navegador
  */

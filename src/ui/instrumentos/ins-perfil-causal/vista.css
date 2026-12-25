@@ -1,0 +1,243 @@
+@import '../formas/formas.css';
+
+@layer componentes {
+  .causal__carrera {
+    display: grid;
+    grid-template-rows: repeat(var(--filas), 2.125rem) 1rem;
+    grid-template-columns: max-content minmax(0, 1fr);
+    column-gap: var(--e2);
+  }
+
+  .causal__fila {
+    display: grid;
+    grid-row: calc(var(--fila) + 1);
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    align-items: center;
+  }
+
+  .causal__quien {
+    display: grid;
+    min-inline-size: 7ch;
+    font-size: var(--cuerpo-rotulo);
+    line-height: 1.15;
+  }
+
+  .causal__quien > small {
+    color: var(--tinta-secundaria);
+    font-family: var(--letra-codigo);
+    font-size: var(--letra-chica);
+    white-space: nowrap;
+  }
+
+  .causal__via {
+    position: relative;
+    display: block;
+    block-size: 1.5rem;
+    border-block-end: var(--trazo) solid var(--linea);
+  }
+
+  .causal__rato {
+    position: absolute;
+    display: grid;
+    place-items: center;
+    box-sizing: border-box;
+    inset-block: 0;
+    inset-inline-start: calc(var(--desde) * 100%);
+    overflow: clip;
+    inline-size: calc(var(--dura) * 100%);
+    border: var(--trazo) solid var(--acento);
+    font-style: normal;
+    print-color-adjust: exact;
+    container: tramo / inline-size;
+  }
+
+  .causal__rato > b {
+    display: none;
+    font-family: var(--letra-codigo);
+    font-size: var(--letra-chica);
+    font-weight: inherit;
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  /* El número cabe desde aquí. En un trozo de 1 ms no se escribe: ya lo dice su nombre. */
+  @container tramo (min-width: 1.125rem) {
+    .causal__rato > b {
+      display: block;
+    }
+  }
+
+  /* — Cada hilo con su tinta, la misma en su carril y en el perfil ————————————————————— */
+
+  [data-hilo='A'] > .causal__via > [data-rato='trabaja'],
+  .causal__reparto > [data-hilo='A'] {
+    border-color: var(--papel-elevado);
+    background: var(--acento);
+    color: var(--sobre-acento);
+  }
+
+  [data-hilo='B'] > .causal__via > [data-rato='trabaja'],
+  .causal__reparto > [data-hilo='B'] {
+    background: var(--acento-suave);
+    color: var(--tinta);
+  }
+
+  [data-hilo='C'] > .causal__via > [data-rato='trabaja'],
+  .causal__reparto > [data-hilo='C'] {
+    background: var(--papel-elevado);
+    color: var(--tinta);
+  }
+
+  .causal__rato[data-rato='pendiente'] {
+    border: var(--trazo) dashed var(--linea-firme);
+  }
+
+  .causal__rato[data-rato='parado'] {
+    border-color: var(--tinta);
+    background: repeating-linear-gradient(
+      -45deg,
+      var(--tinta-secundaria) 0 1.5px,
+      var(--papel-elevado) 1.5px 4px
+    );
+  }
+
+  .causal__rato[data-rato='ronda'] {
+    border-color: var(--tinta);
+    background: var(--papel-hundido);
+    color: var(--tinta);
+  }
+
+  [data-fin] > .causal__via > [data-rato='ronda'] {
+    background: var(--tinta);
+    color: var(--papel-elevado);
+  }
+
+  .causal__rato[data-ultimo] {
+    box-shadow: 0 0 0 1.5px var(--tinta);
+    z-index: 1;
+  }
+
+  /* Ha acabado: un tope al final de su último trozo. */
+  .causal__llegada {
+    position: absolute;
+    inset-block: -0.125rem;
+    inset-inline-start: calc(var(--desde) * 100% - 1.5px);
+    inline-size: 3px;
+    background: var(--tinta);
+    print-color-adjust: exact;
+  }
+
+  /* — Las rayas ————————————————————————————————————————————————————————————————— */
+
+  .causal__rayas {
+    grid-row: 1 / calc(var(--filas) + 1);
+    grid-column: 2;
+    inline-size: 100%;
+    block-size: 100%;
+    overflow: visible;
+    pointer-events: none;
+  }
+
+  .causal__rayas > path {
+    fill: none;
+    stroke: var(--tinta-secundaria);
+    stroke-dasharray: 2 3;
+    stroke-width: 1.25;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .causal__rayas > .causal__reparte {
+    stroke: var(--linea-firme);
+  }
+
+  /* El último en llegar es el que cierra la ronda. */
+  .causal__rayas > path[data-ultimo] {
+    stroke: var(--tinta);
+    stroke-dasharray: none;
+    stroke-width: 2.5;
+  }
+
+  .causal__rayas > path[data-encendida] {
+    stroke: var(--acento);
+    stroke-width: 2.5;
+  }
+
+  .causal__eje {
+    position: relative;
+    display: block;
+    grid-row: -2;
+    grid-column: 2;
+    color: var(--tinta-secundaria);
+    font-family: var(--letra-codigo);
+    font-size: var(--letra-chica);
+    line-height: 1rem;
+  }
+
+  .causal__eje > i {
+    position: absolute;
+    inset-inline-start: calc(var(--desde) * 100%);
+    font-style: normal;
+    translate: -50% 0;
+  }
+
+  /* Con la letra al doble en un teléfono no caben los cinco. */
+  @container vista (max-width: 13rem) {
+    .causal__eje > i:nth-child(even) {
+      display: none;
+    }
+  }
+
+  .causal__eje > i:first-child {
+    translate: 0 0;
+  }
+
+  .causal__eje > i:last-child {
+    translate: -100% 0;
+  }
+
+  /* — El perfil —————————————————————————————————————————————————————————————————— */
+
+  .causal__perfil {
+    display: grid;
+    gap: var(--e1);
+  }
+
+  .causal__reparto {
+    display: flex;
+    block-size: 1.75rem;
+    border: var(--trazo) solid var(--linea-firme);
+  }
+
+  .causal__reparto[data-vacio] {
+    border-style: dashed;
+  }
+
+  .causal__reparto > i {
+    box-sizing: border-box;
+    flex: 0 0 auto;
+    overflow: clip;
+    inline-size: calc(var(--parte-de) * 100%);
+    padding-inline: 0.25rem;
+    border-inline-end: var(--trazo) solid var(--acento);
+    font-size: var(--cuerpo-rotulo);
+    font-style: normal;
+    line-height: 1.625rem;
+    white-space: nowrap;
+    print-color-adjust: exact;
+    container: parte / inline-size;
+  }
+
+  .causal__reparto b {
+    font-family: var(--letra-codigo);
+    font-size: var(--letra-chica);
+    font-weight: inherit;
+  }
+
+  /* En un trozo estrecho cabe la letra del hilo. Lo que mide está en la ficha. */
+  @container parte (max-width: 2.7rem) {
+    .causal__reparto b {
+      display: none;
+    }
+  }
+}

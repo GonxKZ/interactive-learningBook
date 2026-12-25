@@ -67,12 +67,12 @@ function Numero({
 
 const SIGNOS: Readonly<Record<Operacion, string>> = { suma: '+', producto: '×', division: '÷' };
 
-function Vista({ estado, pieza, medio }: Props) {
+function Vista({ estado, escena, pieza, medio }: Props) {
   const comun = { estado, pieza };
   const { operacion, guardados, resultado, ancho } = estado;
   const [arriba, abajo] = casillasDelMedio(estado);
   return (
-    <div className="fijo" data-medio={medio}>
+    <div className="fijo" data-medio={medio} data-escena={escena}>
       <Numero {...comun} id="a" rotulo="a" casillas={casillasDe('a', guardados[0])} />
       <Numero {...comun} id="b" rotulo={`${SIGNOS[operacion]} b`} casillas={casillasDe('b', guardados[1])} />
       <div className="fijo-numero" data-cual="medio" {...pieza('medio')}>

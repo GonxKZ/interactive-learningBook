@@ -78,13 +78,22 @@ export function empiezaA({ paradas, peticiones }: Estado, llega: number): number
   );
 }
 
+/** Las peticiones que tocan en toda la prueba. Cada una tiene su hueco. */
+export const huecosDe = ({ dura, cada }: Configuracion): number => Math.ceil(dura / cada);
+
 export const momento = ({ peticiones }: Estado): number => peticiones.at(-1)?.sale ?? 0;
 
+/** Cuántas han tocado ya. Al acabar son todas, también las que el que espera ya no va a hacer. */
+export function hanTocado(estado: Estado): number {
+  const { configuracion, peticiones } = estado;
+  const todas = huecosDe(configuracion);
+  if (peticiones.length === 0) return 0;
+  if (siguienteSalida(estado) === null) return todas;
+  return Math.min(todas, Math.floor(momento(estado) / configuracion.cada) + 1);
+}
+
 /** Las que tocaban hasta ahora y no han salido. */
-export const sinSalir = (estado: Estado): number =>
-  estado.peticiones.length === 0
-    ? 0
-    : Math.floor(momento(estado) / estado.configuracion.cada) + 1 - estado.peticiones.length;
+export const sinSalir = (estado: Estado): number => hanTocado(estado) - estado.peticiones.length;
 
 /** La menor de las medidas que tiene, contándose a ella, al menos ese tanto por ciento por debajo. */
 export function percentil(medidas: readonly number[], p: number): number | null {

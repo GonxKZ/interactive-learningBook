@@ -1,6 +1,6 @@
 /**
- * El programa, con el trozo que se está mirando subrayado, y debajo la igualdad que sale de él: los dos tipos uno
- * encima del otro, abiertos en parejas. De cada pareja sale lo que es una letra.
+ * El programa, con el trozo que se está mirando subrayado, y debajo la igualdad que sale de él. Arriba, el tipo de lo que
+ * se llama, y abajo, cómo se usa, abiertos en parejas. De cada pareja sale lo que es una letra.
  */
 import { mesaDelAlgoritmo } from '#dominio/instrumentos/ins-algoritmo-w/instrumento.ts';
 import { motor, ver } from '#dominio/instrumentos/ins-algoritmo-w/motor.ts';
@@ -89,22 +89,37 @@ function Trozos({
   );
 }
 
-/** Los dos tipos de una igualdad, o el original y su copia. */
-function Casados({ uno, otro }: Record<'uno' | 'otro', Tipo>) {
+/** Los dos tipos de una igualdad, o el original y su copia. Encima pone qué es el de arriba, y debajo, el de abajo. */
+function Casados({
+  de,
+  uno,
+  otro,
+  abajo,
+}: Record<'uno' | 'otro', Tipo> & {
+  readonly de: string;
+  /** Qué es el de abajo. */
+  readonly abajo: string;
+}) {
   return (
-    <p className="algoritmo-w__casados">
-      {casar(uno, otro).map((trozo, lugar) =>
-        typeof trozo === 'string' ? (
-          <code key={lugar}>{trozo.trim()}</code>
-        ) : (
-          <span key={lugar} className="formas-caja" data-como={trozo.como}>
-            <code>{trozo.uno}</code>
-            <i>{trozo.como === 'choca' ? '≠' : '='}</i>
-            <code>{trozo.otro}</code>
-          </span>
-        ),
-      )}
-    </p>
+    <>
+      <p>
+        Lo que es <code>{de}</code>
+      </p>
+      <p className="algoritmo-w__casados">
+        {casar(uno, otro).map((trozo, lugar) =>
+          typeof trozo === 'string' ? (
+            <code key={lugar}>{trozo.trim()}</code>
+          ) : (
+            <span key={lugar} className="formas-caja" data-como={trozo.como}>
+              <code>{trozo.uno}</code>
+              <i>{trozo.como === 'choca' ? '≠' : '='}</i>
+              <code>{trozo.otro}</code>
+            </span>
+          ),
+        )}
+      </p>
+      <p>{abajo}</p>
+    </>
   );
 }
 
@@ -121,14 +136,7 @@ function Suelto({ tipo }: { readonly tipo: string }) {
 /** Lo que se está haciendo, en grande. Al señalar una igualdad de antes, esa. */
 function LoDeAhora({ paso, mirada }: { readonly paso: Paso | null; readonly mirada: Igualdad | undefined }) {
   if (mirada !== undefined)
-    return (
-      <>
-        <p>
-          Por <code>{mirada.trozo}</code>
-        </p>
-        <Casados uno={mirada.uno} otro={mirada.otro} />
-      </>
-    );
+    return <Casados de={mirada.llamado} uno={mirada.uno} otro={mirada.otro} abajo="Cómo se usa aquí" />;
   switch (paso?.tipo) {
     case undefined:
       return <p>Todavía no se sabe nada.</p>;
@@ -152,12 +160,7 @@ function LoDeAhora({ paso, mirada }: { readonly paso: Paso | null; readonly mira
       );
     case 'copia':
       return (
-        <>
-          <p>
-            <code>{paso.nombre}</code>, copiado con letras nuevas
-          </p>
-          <Casados uno={paso.original} otro={paso.suyo} />
-        </>
+        <Casados de={paso.nombre} uno={paso.original} otro={paso.suyo} abajo="Copiado, con letras nuevas" />
       );
     case 'iguala':
       return null;
@@ -193,7 +196,7 @@ function Vista({ estado, paso, pieza, relacion }: Props) {
   const valor = (id: string): string | null => motor.examinar(estado, id)?.valor ?? null;
   const [tipo, ejecucion] = [valor('tipo'), valor('ejecucion')];
   return (
-    <Dibujo paso={paso}>
+    <Dibujo paso={paso} {...(tipo !== null && { mira: '.algoritmo-w__final' })}>
       <Programa mesa={mesa} nodo={nodo} pieza={pieza} />
       <div className="algoritmo-w__cuerpo" style={medidas}>
         <div className="algoritmo-w__iguala">

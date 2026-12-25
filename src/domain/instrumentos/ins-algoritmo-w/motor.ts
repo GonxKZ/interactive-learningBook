@@ -128,7 +128,7 @@ function piezaDeNombre(conocido: Conocido, ultimo: Paso, id: IdPieza): PiezaViva
   };
 }
 
-function piezaDeIgualdad({ trozo, uno, otro, choque }: Igualdad, id: IdPieza): PiezaViva {
+function piezaDeIgualdad({ trozo, llamado, uno, otro, choque }: Igualdad, id: IdPieza): PiezaViva {
   return {
     id,
     padre: 'igualdades',
@@ -136,7 +136,7 @@ function piezaDeIgualdad({ trozo, uno, otro, choque }: Igualdad, id: IdPieza): P
     valor: `\`${escribirTipo(uno)}\` = \`${escribirTipo(otro)}\``,
     explicacion:
       choque === null
-        ? 'A la izquierda, lo que se sabe de lo que se llama. A la derecha, cómo se está usando.'
+        ? `El primero es lo que se sabe de \`${llamado}\`, y el segundo, cómo se usa aquí. Tienen que ser el mismo.`
         : `No se puede cumplir. ${contarChoque(choque)}.`,
     partes: [],
     relaciones: [],

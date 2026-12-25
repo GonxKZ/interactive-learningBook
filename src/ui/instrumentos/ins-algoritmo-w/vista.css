@@ -92,8 +92,13 @@
   }
 
   .algoritmo-w__ahora {
-    min-block-size: 5.25rem;
+    min-block-size: 6.375rem;
     padding-block-start: var(--e1);
+    color: var(--tinta-secundaria);
+  }
+
+  .algoritmo-w__ahora :is(code, .formas-caja) {
+    color: var(--tinta);
   }
 
   .algoritmo-w__casados {
@@ -151,13 +156,13 @@
   /* El programa da igualdades y las igualdades, letras. Las dos flechas bajan por el margen. */
   .algoritmo-w__iguala > i {
     position: absolute;
-    inset-inline-start: 1px;
+    inset-inline-start: 3px;
     border-inline-start: 1.5px solid var(--linea-firme);
   }
 
   .algoritmo-w__iguala > i:first-child {
     inset-block: calc(-1 * var(--e3) + 2px) calc(100% - 0.75rem);
-    inline-size: 0.5rem;
+    inline-size: 0.4375rem;
     border-block-end: 1.5px solid var(--linea-firme);
   }
 
@@ -298,7 +303,7 @@
     color: var(--tinta);
   }
 
-  .algoritmo-w__ahora > p:first-child > code {
+  .algoritmo-w__ahora > p:not(.algoritmo-w__casados) > code {
     font-size: 0.75rem;
   }
 
@@ -307,6 +312,7 @@
     gap: var(--e2);
     align-items: start;
     color: var(--tinta-secundaria);
+    white-space: nowrap;
   }
 
   .algoritmo-w__final > [data-falta] > s {

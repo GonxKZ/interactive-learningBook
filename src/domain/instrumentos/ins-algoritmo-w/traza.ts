@@ -17,6 +17,8 @@ export interface Igualdad {
   /** La llamada de la que sale. */
   readonly nodo: number;
   readonly trozo: string;
+  /** Lo que se llama en ese trozo. */
+  readonly llamado: string;
   readonly uno: Tipo;
   readonly otro: Tipo;
   readonly choque: Choque | null;
@@ -129,7 +131,14 @@ export function recorrer(arbol: Nodo, restriccion: boolean): readonly Paso[] {
         const uno = entero(funcion, sabido);
         const otro = entero(flecha(dato, sale), sabido);
         const arreglo = unificar(uno, otro, sabido);
-        const igualdad = { nodo: nodo.numero, trozo: escribir(nodo), uno, otro, choque: arreglo.choque };
+        const igualdad = {
+          nodo: nodo.numero,
+          trozo: escribir(nodo),
+          llamado: escribir(nodo.funcion),
+          uno,
+          otro,
+          choque: arreglo.choque,
+        };
         sabido = arreglo.sabido;
         igualdades = [...igualdades, igualdad];
         apuntar(nodo, sale);

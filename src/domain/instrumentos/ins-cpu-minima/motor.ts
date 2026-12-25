@@ -4,6 +4,7 @@ import { haCambiado } from '#dominio/laboratorios/nucleo/motor.ts';
 import type { Motor, PiezaViva, RelacionViva, Transicion } from '#dominio/laboratorios/nucleo/motor.ts';
 import { calcular, CIFRAS, NAND_DE_UNA_CIFRA } from './alu.ts';
 import type { IdDeNand } from './alu.ts';
+import { circuitoDe, examinarDentro } from './circuito.ts';
 import {
   arrancar,
   celdaDe,
@@ -39,7 +40,7 @@ export type Accion =
   | { readonly tipo: 'a-mano'; readonly mandos: Mandos }
   | { readonly tipo: 'escribe'; readonly celda: number; readonly valor: number };
 
-interface HaPasado {
+export interface HaPasado {
   readonly tipo: 'ciclo';
   readonly antes: Maquina;
   readonly despues: Maquina;
@@ -110,14 +111,15 @@ const NOMBRE_DE_NAND: Readonly<Record<IdDeNand, string>> = {
   y: 'NAND que da la vuelta',
 };
 
-const NOMBRE_DE_FASE: Readonly<Record<Fase, string>> = {
+export const NOMBRE_DE_FASE: Readonly<Record<Fase, string>> = {
   buscar: 'busca la orden',
   preparar: 'mira qué pide y trae el dato',
   ejecutar: 'la ejecuta',
   parada: 'parada',
 };
 
-const mandosAhora = ({ maquina, aMano, guion }: Estado): Mandos | null => {
+/** Los mandos que están puestos ahora, y que harán algo cuando suba el reloj. */
+export const mandosAhora = ({ maquina, aMano, guion }: Estado): Mandos | null => {
   if (!aMano) return maquina.fase === 'parada' ? null : mandosDe(maquina);
   return guion[0] ?? null;
 };
@@ -171,7 +173,7 @@ function examinarCelda({ maquina }: Estado, id: IdPieza): PiezaViva | null {
 }
 
 /** Lo que hace ahora la ALU. Si nadie mira su salida sigue sumando, porque un circuito no se apaga. */
-const calculoDeAhora = (estado: Estado) => {
+export const calculoDeAhora = (estado: Estado) => {
   const operacion = mandosAhora(estado)?.alu ?? 'suma';
   return { operacion, ...calcular(operacion, estado.maquina.acumulador, estado.maquina.dato) };
 };
@@ -206,7 +208,8 @@ const quienesMiran = (id: IdDeNand): readonly IdDeNand[] =>
 
 /** Una cifra de la ALU, o una de sus puertas. */
 function examinarPorDentro(estado: Estado, id: IdPieza): PiezaViva | null {
-  const [, nombreDeCifra = '', pieza] = id.split('/');
+  const [, nombreDeCifra = '', ...ruta] = id.split('/');
+  const [pieza] = ruta;
   const lugar = Number(nombreDeCifra.slice('cifra-'.length));
   const { operacion, cifras } = calculoDeAhora(estado);
   const cifra = cifras[lugar];
@@ -217,6 +220,9 @@ function examinarPorDentro(estado: Estado, id: IdPieza): PiezaViva | null {
     lugar + 1 < CIFRAS
       ? [{ tipo: 'alimenta', hacia: `alu/cifra-${lugar + 1}`, explicacion: 'Le pasa el acarreo.' }]
       : [];
+  // Más adentro están los hilos y los transistores, que ya sabe contar la mesa de puertas.
+  const dentro = (): PiezaViva | null =>
+    examinarDentro(circuitoDe(entran, operacion), cifraId, ruta.join('/'));
   if (pieza === undefined) {
     return {
       id,
@@ -229,6 +235,7 @@ function examinarPorDentro(estado: Estado, id: IdPieza): PiezaViva | null {
       relaciones: aLaSiguiente,
     };
   }
+  if (ruta.length > 1) return dentro();
   if (pieza === 'elige') {
     return {
       id,
@@ -244,7 +251,7 @@ function examinarPorDentro(estado: Estado, id: IdPieza): PiezaViva | null {
     };
   }
   const puerta = NAND_DE_UNA_CIFRA.find((nand) => nand.id === pieza);
-  if (puerta === undefined) return null;
+  if (puerta === undefined) return dentro();
   const alElegir = puerta.id === 'suma' || puerta.id === 'y';
   return {
     id,
@@ -295,6 +302,10 @@ function examinar(estado: Estado, id: IdPieza): PiezaViva | null {
           'Una fila de celdas numeradas, con un número de 0 a 255 en cada una. Las órdenes y los datos están mezclados.',
         termino: 'memoria',
         partes: PARTES.filter((parte) => parte.startsWith('memoria/')),
+        relaciones: [
+          { tipo: 'alimenta', hacia: 'instruccion', explicacion: 'Por aquí llegan las órdenes.' },
+          { tipo: 'alimenta', hacia: 'dato', explicacion: 'Por aquí llegan los datos.' },
+        ],
       });
     case 'contador':
       return simple({
@@ -305,6 +316,11 @@ function examinar(estado: Estado, id: IdPieza): PiezaViva | null {
         termino: 'contador-de-programa',
         relaciones: [
           { tipo: 'apunta', hacia: idDeCelda(contador), explicacion: 'De ahí saldrá la próxima orden.' },
+          {
+            tipo: 'alimenta',
+            hacia: 'memoria',
+            explicacion: 'Al buscar una orden, le dice a la memoria qué celda tiene que enseñar.',
+          },
         ],
       });
     case 'instruccion':
@@ -341,6 +357,16 @@ function examinar(estado: Estado, id: IdPieza): PiezaViva | null {
             hacia: idDeCelda(direccionDe(instruccion)),
             explicacion: 'Es la celda que nombra la orden.',
           },
+          {
+            tipo: 'alimenta',
+            hacia: 'memoria',
+            explicacion: 'Si la orden trata de una celda, le dice a la memoria cuál es.',
+          },
+          {
+            tipo: 'alimenta',
+            hacia: 'contador',
+            explicacion: 'En un salto, el contador copia esta dirección.',
+          },
         ],
       });
     case 'control':
@@ -373,6 +399,7 @@ function examinar(estado: Estado, id: IdPieza): PiezaViva | null {
         relaciones: [
           { tipo: 'alimenta', hacia: 'alu', explicacion: 'Es el otro operando.' },
           { tipo: 'alimenta', hacia: 'cero', explicacion: 'Sus ocho cifras entran en el detector de cero.' },
+          { tipo: 'alimenta', hacia: 'memoria', explicacion: 'Es lo que guarda un STORE.' },
         ],
       });
     case 'cero':
@@ -500,7 +527,7 @@ function contarCiclo(suceso: HaPasado): string {
 }
 
 const POR_QUE_NO: Readonly<Record<Problema, string>> = {
-  nada: 'Con todos los mandos sueltos no pasa nada.',
+  nada: 'Así no cambia nada. No se usa la memoria, ni la ALU, ni el contador.',
   'sin-direccion': 'La memoria no sabe qué celda mirar, porque nadie le ha dado una dirección.',
   'no-hay-celda': 'No hay ninguna celda con ese número. Van de la 0 a la 15.',
   'sin-leer': 'Un registro no puede copiar de la memoria si la memoria no está leyendo.',

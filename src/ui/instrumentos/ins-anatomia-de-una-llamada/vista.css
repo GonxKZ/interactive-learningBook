@@ -1,0 +1,943 @@
+/*
+ * Un muro con el programa encima y el núcleo debajo, y entre los dos va y viene el chip de los registros. Todo cae en
+ * cuatro columnas, así que cada pata baja o sube derecha hasta lo que señala.
+ */
+@layer componentes {
+  .llamada {
+    max-block-size: calc(var(--alto-de-dibujo, 36rem) + 2 * var(--contorno));
+  }
+
+  .llamada-plano {
+    --letra: 0.6875rem;
+    --renglon: 0.9375rem;
+    --titulo: 1.0625rem;
+    --muro: 1.0625rem;
+    --entre: 0.1875rem;
+    /* Lo que sobresale el chip a los lados. */
+    --vuelo: 0.1875rem;
+
+    /* Las columnas. La primera se queda con lo que sobra. */
+    --b: 3.8125rem;
+    --c: 1.625rem;
+    --d: 3.6875rem;
+    --codigo: 8.375rem;
+    --hasta-la-memoria: max(
+      var(--codigo),
+      100% - var(--b) - var(--c) - var(--d) - 3 * var(--entre) + var(--entre)
+    );
+
+    /* El chip. */
+    --casilla: 1.75rem;
+    --filas: 2;
+    --rotulo: 0.8125rem;
+    --borde: 0.25rem;
+    --chip: calc(
+      var(--rotulo) + var(--filas) * var(--casilla) + (var(--filas) - 1) * var(--entre) + 2 * var(--borde)
+    );
+
+    /* Las dos orillas. */
+    --cuerpo: 4.125rem;
+    --suyos: 0rem;
+    --cable: 0.4375rem;
+    --cristal: 1.8125rem;
+    --pagina: calc(var(--lineas) * var(--renglon));
+    --programa: calc(var(--titulo) + var(--lineas) * var(--renglon));
+    --nucleo: calc(var(--cuerpo) + var(--suyos) + var(--titulo));
+
+    /* Con lo que sobra se separa el chip de lo que toca, y después se guarda el sitio que deja vacío al irse. Si el sitio
+       no cabe, el que se mueve es el muro. */
+    --sobra: calc(
+      var(--alto-de-dibujo, 36rem) - var(--programa) - var(--chip) - var(--muro) - var(--nucleo) -
+        var(--cable) - var(--cristal)
+    );
+    --aire: clamp(0.375rem, var(--sobra) / 2, 0.625rem);
+    --vacio: clamp(0rem, var(--sobra) - 2 * var(--aire), var(--chip));
+
+    /* Lo que falta para que el chip acabe de cruzar: de uno a cero, al compás de la película. */
+    --cruzando: 0;
+    --falta: calc(var(--cruzando) * clamp(0, var(--este-paso) - var(--paso, var(--este-paso)), 1));
+    --otro-lado: calc(var(--vacio) + var(--muro));
+
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) var(--b) var(--c) var(--d);
+    column-gap: var(--entre);
+    min-inline-size: 14rem;
+    padding-inline: var(--vuelo);
+    font: var(--letra) / var(--renglon) var(--letra-codigo);
+  }
+
+  .llamada-plano[data-nivel='3'] {
+    --sube: calc(var(--falta) * var(--otro-lado));
+    --baja: calc((1 - var(--falta)) * var(--otro-lado));
+    --corre: calc(var(--falta) * (var(--vacio) - var(--chip)));
+    grid-template-rows:
+      [programa] var(--programa) var(--aire) [arriba] var(--chip) [muro] var(--muro) [abajo] var(--vacio)
+      var(--aire) [nucleo] var(--nucleo) [cable] var(--cable) [pantalla] var(--cristal);
+  }
+
+  .llamada-plano[data-nivel='0'] {
+    --sube: calc((1 - var(--falta)) * var(--otro-lado));
+    --baja: calc(var(--falta) * var(--otro-lado));
+    --corre: calc(var(--falta) * (var(--chip) - var(--vacio)));
+    grid-template-rows:
+      [programa] var(--programa) var(--aire) [arriba] var(--vacio) [muro] var(--muro) [abajo] var(--chip)
+      var(--aire) [nucleo] var(--nucleo) [cable] var(--cable) [pantalla] var(--cristal);
+  }
+
+  .llamada-plano[data-cruza] {
+    --cruzando: 1;
+  }
+
+  .llamada-plano[data-del-nucleo] {
+    --codigo: 9rem;
+    --suyos: 1.1875rem;
+  }
+
+  @container vista (min-width: 25rem) {
+    .llamada-plano {
+      --letra: 0.8125rem;
+      --renglon: 1.1875rem;
+      --titulo: 1.25rem;
+      --muro: 1.375rem;
+      --b: 27%;
+      --c: 11%;
+      --d: 26%;
+      --codigo: 10.25rem;
+      --casilla: 2rem;
+      --rotulo: 1rem;
+      --borde: 0.375rem;
+      --cuerpo: 5rem;
+      --cable: 0.5rem;
+      --cristal: 2.125rem;
+    }
+
+    .llamada-plano[data-del-nucleo] {
+      --codigo: 10.75rem;
+      --suyos: 1.5rem;
+    }
+  }
+
+  @container vista (max-width: 16.4rem) {
+    .llamada-plano {
+      --filas: 4;
+      --d: 3.6875rem;
+    }
+  }
+
+  .llamada-plano > * {
+    z-index: 1;
+    min-inline-size: 0;
+  }
+
+  :where(.llamada-plano) :is(p, ol, li, small, i, b, strong, mark) {
+    margin: 0;
+    padding: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    list-style: none;
+  }
+
+  :where(.llamada-plano) :is(i, small, strong) {
+    font-family: var(--letra-prosa);
+  }
+
+  :where(.llamada-plano) i {
+    color: var(--tinta-secundaria);
+    font-style: italic;
+  }
+
+  :where(.llamada-plano) :is(strong, b) {
+    font-weight: var(--peso-fuerte);
+  }
+
+  .llamada-titulo {
+    block-size: var(--titulo);
+    line-height: var(--titulo);
+    white-space: nowrap;
+  }
+
+  .llamada-titulo > strong {
+    font-size: 1.15em;
+  }
+
+  /* — El suelo de cada uno ————————————————————————————————————————————————————— */
+
+  /* El del núcleo empieza en el muro, y se mueve con él. */
+  .llamada-suelo {
+    z-index: 0;
+    grid-area: abajo / 1 / cable / -1;
+    margin: var(--corre) calc(-1 * var(--vuelo)) 0;
+    border-end-start-radius: 3px;
+    border-end-end-radius: 3px;
+    background: var(--papel-hundido);
+    print-color-adjust: exact;
+  }
+
+  /* De dónde ha salido el chip, o a dónde va a ir. */
+  .llamada-sitio {
+    z-index: 0;
+    grid-column: 1 / -1;
+    margin: 3px 0;
+    border-radius: 3px;
+    background:
+      linear-gradient(90deg, var(--linea-firme) 60%, transparent 0) top / 8px 1px repeat-x,
+      linear-gradient(90deg, var(--linea-firme) 60%, transparent 0) bottom / 8px 1px repeat-x,
+      linear-gradient(var(--linea-firme) 60%, transparent 0) left / 1px 8px repeat-y,
+      linear-gradient(var(--linea-firme) 60%, transparent 0) right / 1px 8px repeat-y;
+    overflow: hidden;
+  }
+
+  [data-nivel='3'] > .llamada-sitio {
+    grid-row: abajo;
+  }
+
+  [data-nivel='0'] > .llamada-sitio {
+    grid-row: arriba;
+  }
+
+  /* Un muro cortado, como en un plano: rayado, con dos puertas. */
+  .llamada-muro {
+    grid-area: muro / 1 / auto / -1;
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding-inline-start: 0.75rem;
+    translate: 0 var(--corre);
+    margin-inline: calc(-1 * var(--vuelo));
+    border-block: 1.5px solid var(--tinta);
+    background: repeating-linear-gradient(-45deg, var(--linea-firme) 0 1px, var(--papel-elevado) 1px 5px);
+    print-color-adjust: exact;
+  }
+
+  .llamada-muro > span {
+    display: inline-flex;
+    align-items: center;
+    align-self: stretch;
+    gap: 0.1875rem;
+    padding-inline: 0.1875rem;
+    border-inline: 1.5px solid var(--tinta);
+    background: var(--papel-elevado);
+    color: var(--tinta-secundaria);
+  }
+
+  .llamada-muro svg {
+    inline-size: 0.625rem;
+    block-size: 0.625rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  [data-cruza='ida'] > .llamada-muro > [data-por='ida'],
+  [data-cruza='vuelta'] > .llamada-muro > [data-por='vuelta'] {
+    background: var(--acento);
+    color: var(--sobre-acento);
+    print-color-adjust: exact;
+  }
+
+  /* — El lado del programa ————————————————————————————————————————————————————— */
+
+  .llamada-programa {
+    grid-area: programa / 1 / auto / -1;
+    position: relative;
+  }
+
+  .llamada-programa li {
+    position: relative;
+    inline-size: calc(var(--hasta-la-memoria) - 0.125rem);
+    padding-inline-start: 0.5rem;
+    white-space: nowrap;
+  }
+
+  .llamada-programa li[data-actual] {
+    font-weight: var(--peso-fuerte);
+  }
+
+  .llamada-programa li[data-actual]::before {
+    content: '';
+    position: absolute;
+    inset-block: 25%;
+    inset-inline-start: 0;
+    inline-size: 0.375rem;
+    clip-path: polygon(0 0, 100% 50%, 0 100%);
+    background: var(--acento);
+    print-color-adjust: exact;
+  }
+
+  .llamada-programa :is(.llamada-vuelta, .llamada-devuelve) {
+    color: var(--tinta-secundaria);
+  }
+
+  /* Aquí ya llega la pata de `rcx`. */
+  .llamada-programa > ol > .llamada-vuelta::before {
+    content: none;
+  }
+
+  .llamada-programa > ol > .llamada-devuelve > b {
+    color: var(--tinta);
+  }
+
+  /* Donde se escribirá el resultado. */
+  .llamada-devuelve > b:empty {
+    display: inline-block;
+    inline-size: 1.5rem;
+    border-block-end: 1px dotted var(--linea-firme);
+  }
+
+  .llamada-programa[data-como='espera'] li {
+    color: var(--tinta-secundaria);
+  }
+
+  .llamada-programa:is([data-como='acaba'], [data-como='nadie']) li {
+    color: var(--tinta-secundaria);
+    text-decoration: line-through;
+  }
+
+  .llamada-su-pila {
+    position: absolute;
+    inset-block-end: 0;
+    inset-inline-end: 0;
+    inline-size: var(--d);
+    text-align: center;
+  }
+
+  .llamada-plano .llamada-montoncito {
+    display: block;
+    block-size: 0.5rem;
+    margin-inline: 12%;
+    border-block-end: 1.5px solid var(--linea-firme);
+    background: repeating-linear-gradient(var(--linea-firme) 0 1px, var(--papel-elevado) 1px 3px);
+    print-color-adjust: exact;
+  }
+
+  .llamada-memoria {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline: var(--hasta-la-memoria) calc(var(--d) + var(--entre));
+  }
+
+  /* Una hoja con los bytes seguidos. El margen es para la pata que sube hasta el primero. */
+  .llamada-pagina {
+    box-sizing: border-box;
+    block-size: var(--pagina);
+    border: 1px solid var(--linea-firme);
+    background: var(--papel-elevado);
+    box-shadow: 0 2px 3px -1px var(--sombra-de-papel);
+    line-height: calc(var(--renglon) - 0.5px);
+  }
+
+  .llamada-plano .llamada-pagina {
+    padding: 1px 0 0 0.6875rem;
+    overflow-wrap: anywhere;
+  }
+
+  .llamada-pagina > small {
+    display: block;
+    color: var(--tinta-secundaria);
+    font-family: inherit;
+  }
+
+  .llamada-pagina > span {
+    color: var(--tinta-tenue);
+  }
+
+  .llamada-pagina > i {
+    display: block;
+  }
+
+  /* Lo que hay que coger, según `rdx`. */
+  .llamada-plano mark {
+    background: var(--acento-suave);
+    box-shadow: 0 1.5px var(--acento);
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+    print-color-adjust: exact;
+  }
+
+  .llamada-plano mark[data-encendida] {
+    background: var(--acento);
+    color: var(--sobre-acento);
+  }
+
+  /* — El chip ———————————————————————————————————————————————————————————————— */
+
+  .llamada-chip {
+    z-index: 2;
+    position: relative;
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template:
+      'rotulo rotulo rotulo rotulo rotulo' var(--rotulo)
+      'rcx r11 rsi rdx rsp' var(--casilla)
+      'rax nivel rsi rdi rsp' var(--casilla)
+      / minmax(0, 1.35fr) minmax(0, 1fr) var(--b) var(--c) var(--d);
+    column-gap: var(--entre);
+    row-gap: var(--entre);
+    margin-inline: calc(-1 * var(--vuelo));
+    padding: calc(var(--borde) - var(--entre) - 1px) calc(var(--vuelo) - 1px) calc(var(--borde) - 1px);
+    border: 1px solid var(--tinta);
+    border-radius: 4px;
+    background: var(--linea);
+    color: var(--tinta);
+    box-shadow: 0 2px 4px -1px var(--sombra-de-papel);
+    print-color-adjust: exact;
+  }
+
+  [data-nivel='3'] > .llamada-chip {
+    grid-row: arriba;
+  }
+
+  /* En el nivel 0 puede tocarlo todo. */
+  [data-nivel='0'] > .llamada-chip {
+    grid-row: abajo;
+    background: var(--tinta);
+    color: var(--papel);
+  }
+
+  @container vista (max-width: 16.4rem) {
+    .llamada-chip {
+      grid-template:
+        'rotulo rotulo rotulo rotulo' var(--rotulo)
+        'rcx rsi rdx rsp' var(--casilla)
+        'r11 rsi rdx rsp' var(--casilla)
+        'nivel rsi rdi rsp' var(--casilla)
+        'rax rsi rdi rsp' var(--casilla)
+        / minmax(0, 1fr) var(--b) var(--c) var(--d);
+    }
+  }
+
+  /* Las patillas que no se usan. */
+  .llamada-chip::before,
+  .llamada-chip::after {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset-inline: 0.5rem;
+    block-size: 3px;
+    background: repeating-linear-gradient(90deg, var(--linea-firme) 0 3px, transparent 3px 9px);
+    print-color-adjust: exact;
+  }
+
+  .llamada-chip::before {
+    inset-block-end: 100%;
+  }
+
+  .llamada-chip::after {
+    inset-block-start: 100%;
+  }
+
+  .llamada-chip > .llamada-rotulo {
+    grid-area: rotulo;
+    padding-inline-start: 0.75rem;
+    font: var(--letra) / var(--rotulo) var(--letra-prosa);
+  }
+
+  .llamada-casilla {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-content: center;
+    box-sizing: border-box;
+    padding-inline: 0.1875rem;
+    border-radius: 2px;
+    background: var(--papel-elevado);
+    color: var(--tinta);
+    line-height: 1.15;
+    print-color-adjust: exact;
+  }
+
+  .llamada-casilla > small {
+    color: var(--tinta-secundaria);
+    font-family: inherit;
+  }
+
+  .llamada-casilla > b {
+    grid-column: 1 / -1;
+    overflow-wrap: anywhere;
+  }
+
+  /* En una columna tan estrecha tienen que caber cuatro cifras. */
+  @container vista (max-width: 25rem) {
+    .llamada-casilla:is([data-de='rdx'], [data-de='rdi']) {
+      padding-inline: 0.125rem 0;
+    }
+  }
+
+  /* Al lado del nombre no cabe la marca. Al lado del número, que es de una cifra, sí. */
+  .llamada-casilla[data-de='rdi'] > :is(.llamada-visto, .llamada-visto + b) {
+    grid-row: 2;
+  }
+
+  .llamada-casilla[data-de='rdi'] > small {
+    grid-column: 1 / -1;
+  }
+
+  .llamada-casilla[data-de='rdi'] > .llamada-visto {
+    grid-column: 2;
+    margin-inline-end: 0.125rem;
+  }
+
+  .llamada-casilla[data-de='rdi'] > .llamada-visto + b {
+    grid-column: 1;
+  }
+
+  .llamada-casilla[data-en-blanco] > b {
+    color: var(--tinta-secundaria);
+    font-weight: inherit;
+  }
+
+  .llamada-casilla[data-de='rcx'] {
+    grid-area: rcx;
+  }
+  .llamada-casilla[data-de='r11'] {
+    grid-area: r11;
+  }
+  .llamada-casilla[data-de='rsi'] {
+    grid-area: rsi;
+  }
+  .llamada-casilla[data-de='rdx'] {
+    grid-area: rdx;
+  }
+  .llamada-casilla[data-de='rsp'] {
+    grid-area: rsp;
+  }
+  .llamada-casilla[data-de='rax'] {
+    grid-area: rax;
+  }
+  .llamada-casilla[data-de='rdi'] {
+    grid-area: rdi;
+  }
+
+  .llamada-casilla[data-de='nivel'] {
+    grid-area: nivel;
+    font-family: var(--letra-prosa);
+  }
+
+  .llamada-chip[data-parado] > .llamada-casilla > b {
+    color: var(--tinta-tenue);
+  }
+
+  .llamada-visto {
+    inline-size: 0.625rem;
+    block-size: 0.625rem;
+    align-self: center;
+    fill: none;
+    stroke: var(--acento);
+    stroke-width: 2.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .llamada-visto[data-marca='mal'] {
+    stroke: var(--tinta);
+  }
+
+  /* — Las patas —————————————————————————————————————————————————————————————— */
+
+  .llamada-pata {
+    --entra: 0rem;
+    --tinta-de-la-pata: light-dark(oklch(0.52 0.02 265), oklch(0.72 0.012 265));
+
+    position: absolute;
+    inline-size: 0.625rem;
+    pointer-events: none;
+  }
+
+  .llamada-pata[data-hacia='arriba'] {
+    inset-block-end: calc(var(--chip) - var(--borde) - var(--rotulo));
+    block-size: calc(var(--borde) + var(--rotulo) + var(--sube) + var(--aire) + var(--entra));
+  }
+
+  .llamada-pata[data-hacia='abajo'] {
+    inset-block-start: calc(var(--chip) - var(--borde));
+    block-size: calc(var(--borde) + var(--baja) + var(--aire) + var(--entra));
+  }
+
+  .llamada-pata > svg {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    overflow: visible;
+    fill: none;
+    stroke: var(--tinta-de-la-pata);
+    stroke-width: 2px;
+  }
+
+  .llamada-plano svg path {
+    vector-effect: non-scaling-stroke;
+  }
+
+  /* La gota de soldadura del final. */
+  .llamada-pata::after {
+    content: '';
+    position: absolute;
+    inset-inline-start: calc(50% - 0.1875rem);
+    inline-size: 0.375rem;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--tinta-de-la-pata);
+    print-color-adjust: exact;
+  }
+
+  .llamada-pata[data-hacia='arriba']::after {
+    inset-block-start: -0.1875rem;
+  }
+
+  .llamada-pata[data-hacia='abajo']::after {
+    inset-block-end: -0.1875rem;
+  }
+
+  .llamada-pata:has([data-encendida]) {
+    --tinta-de-la-pata: var(--acento);
+  }
+
+  .llamada-pata [data-encendida] {
+    stroke-width: 3px;
+  }
+
+  /* No lleva a ninguna parte: se queda a medio camino, con un aro abierto. */
+  .llamada-pata[data-suelta] {
+    --entra: calc(-0.375rem);
+  }
+
+  .llamada-pata[data-suelta] path {
+    stroke-dasharray: 3 3;
+  }
+
+  .llamada-pata[data-suelta]::after {
+    box-sizing: border-box;
+    inset-inline-start: calc(50% - 0.25rem);
+    inline-size: 0.5rem;
+    border: 2px solid var(--tinta-de-la-pata);
+    background: var(--papel-elevado);
+  }
+
+  .llamada-pata:is([data-de='rcx'], [data-de='rax']) {
+    inset-inline-start: calc(var(--vuelo) - 0.125rem);
+  }
+
+  /* Hasta la dirección a la que hay que volver, que es el penúltimo renglón. */
+  .llamada-pata[data-de='rcx'] {
+    --entra: calc((1.5 + var(--sobran)) * var(--renglon));
+  }
+
+  .llamada-pata[data-de='rax']:not([data-suelta]) {
+    --entra: calc(0.1875rem + (var(--por) + 0.5) * 1.1 * var(--renglon));
+  }
+
+  .llamada-pata[data-de='rsi'][data-hacia='arriba'] {
+    inset-inline-start: calc(var(--hasta-la-memoria) + var(--vuelo) - 0.0625rem);
+  }
+
+  .llamada-pata[data-de='rsi'][data-hacia='arriba']:not([data-suelta]) {
+    --entra: calc(var(--pagina) - 1.5 * var(--renglon) - 2px);
+  }
+
+  .llamada-pata[data-de='rsi'][data-hacia='abajo'] {
+    --entra: calc(var(--cuerpo) + 0.125rem);
+    inset-inline-end: calc(var(--vuelo) + var(--d) + var(--c) + var(--b) + 2 * var(--entre) - 0.625rem);
+  }
+
+  .llamada-pata[data-de='rdx'] {
+    inset-inline-end: calc(var(--vuelo) + var(--d) + var(--entre) + var(--c) / 2 - 0.3125rem);
+  }
+
+  .llamada-pata[data-de='rdi'] {
+    inset-inline-end: calc(var(--vuelo) + var(--d) + var(--entre) + 0.76 * var(--c) - 0.3125rem);
+  }
+
+  .llamada-pata[data-de='rdi'][data-segundo] {
+    inset-inline-end: calc(var(--vuelo) + var(--d) + var(--entre) + 0.24 * var(--c) - 0.3125rem);
+  }
+
+  .llamada-pata[data-de='rsp'] {
+    inset-inline-end: calc(var(--vuelo) + 0.24 * var(--d) - 0.3125rem);
+  }
+
+  /* — El lado del núcleo ————————————————————————————————————————————————————— */
+
+  .llamada-nucleo {
+    grid-area: nucleo / 1 / auto / -1;
+    position: relative;
+    display: grid;
+    grid-template: var(--cuerpo) var(--suyos) var(--titulo) / minmax(0, 1fr) var(--b) var(--c) var(--d);
+    column-gap: var(--entre);
+  }
+
+  .llamada-nucleo > .llamada-titulo {
+    grid-area: 3 / 1 / auto / 3;
+  }
+
+  .llamada-tabla {
+    position: relative;
+    align-self: start;
+    display: grid;
+    border: 1px solid var(--linea-firme);
+    background: var(--papel-elevado);
+  }
+
+  .llamada-plano .llamada-tabla {
+    margin-inline-end: 0.25rem;
+    padding: 0.125rem 0.1875rem 0.125rem 0.625rem;
+  }
+
+  .llamada-tabla > span {
+    block-size: calc(1.1 * var(--renglon));
+    padding-inline: 0.1875rem;
+    line-height: calc(1.1 * var(--renglon));
+    white-space: nowrap;
+  }
+
+  .llamada-plano [data-es] {
+    background: var(--acento-suave);
+    box-shadow: inset 0 0 0 1px var(--acento);
+    print-color-adjust: exact;
+  }
+
+  .llamada-datos {
+    align-self: stretch;
+    display: grid;
+  }
+
+  .llamada-copia {
+    box-sizing: border-box;
+    block-size: calc(var(--cuerpo) - 0.25rem);
+    border: 1px solid var(--linea-firme);
+    background: var(--papel-elevado);
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+  }
+
+  .llamada-plano .llamada-copia {
+    padding: 0.1875rem 0.25rem;
+  }
+
+  /* Por aquí baja la pata de `rsi`. */
+  [data-del-nucleo] .llamada-datos {
+    padding-inline-start: 0.6875rem;
+  }
+
+  .llamada-plano :is(.llamada-copia, .llamada-guardados, .llamada-hueco)[data-vacia] {
+    border-style: dashed;
+    background: none;
+    text-align: center;
+  }
+
+  .llamada-suyos {
+    grid-area: 2 / 1 / auto / 3;
+    align-self: center;
+    border: 1px solid var(--linea-firme);
+    background: var(--papel-elevado);
+    white-space: nowrap;
+  }
+
+  .llamada-plano .llamada-suyos {
+    padding-inline: 0.25rem;
+  }
+
+  .llamada-suyos > small {
+    display: none;
+    color: var(--tinta-secundaria);
+    font-family: inherit;
+  }
+
+  .llamada-descriptores {
+    position: relative;
+    display: flex;
+    justify-content: space-between;
+    align-items: start;
+  }
+
+  .llamada-descriptores > span {
+    box-sizing: border-box;
+    display: grid;
+    place-items: center;
+    inline-size: 48%;
+    block-size: 1.25rem;
+    border: 1.5px solid var(--tinta);
+    border-radius: 0 0 0.375rem 0.375rem;
+    background: var(--papel-elevado);
+  }
+
+  /* El cable que va a la pantalla. */
+  .llamada-descriptores > svg {
+    position: absolute;
+    inset-block: 1.25rem calc(-1 * (var(--suyos) + var(--titulo) + var(--cable)));
+    inset-inline: 0;
+    inline-size: 100%;
+    block-size: calc(var(--cuerpo) - 1.25rem + var(--suyos) + var(--titulo) + var(--cable));
+    overflow: visible;
+    fill: none;
+    stroke: var(--tinta);
+    stroke-width: 1.5px;
+    pointer-events: none;
+  }
+
+  .llamada-plano [data-encendida]:not(mark) {
+    stroke: var(--acento);
+    stroke-width: 3px;
+  }
+
+  .llamada-pila {
+    position: relative;
+    display: grid;
+    align-content: space-between;
+    block-size: calc(var(--cuerpo) - 0.125rem);
+  }
+
+  .llamada-plano .llamada-pila > .llamada-montoncito {
+    margin-inline: 0 0.625rem;
+    margin-block-start: -0.1875rem;
+  }
+
+  .llamada-plano .llamada-guardados:not([data-vacia]) + .llamada-montoncito {
+    margin-inline-end: 0;
+  }
+
+  .llamada-guardados {
+    box-sizing: border-box;
+    border: 1px solid var(--linea-firme);
+    background: var(--papel-elevado);
+    line-height: 1.2;
+  }
+
+  .llamada-plano .llamada-guardados {
+    padding: 0.0625rem 0.125rem;
+    white-space: nowrap;
+  }
+
+  /* Por el canto sube la pata del hueco. */
+  .llamada-plano .llamada-guardados[data-vacia] {
+    margin-inline-end: 0.625rem;
+  }
+
+  .llamada-guardados > i {
+    display: block;
+  }
+
+  .llamada-guardados[data-vacia] {
+    block-size: calc(2.4 * var(--letra) + 0.25rem);
+  }
+
+  .llamada-guardados[data-contestada] > b {
+    background: var(--acento-suave);
+    box-shadow: 0 0 0 1px var(--acento);
+  }
+
+  .llamada-hueco {
+    position: relative;
+    box-sizing: border-box;
+    min-block-size: 1.875rem;
+    align-content: center;
+    border: 1px solid var(--linea-firme);
+    border-radius: 0.25rem;
+    background: var(--papel-elevado);
+    line-height: 1.15;
+    overflow-wrap: anywhere;
+  }
+
+  .llamada-plano .llamada-hueco {
+    padding: 0.0625rem 0.1875rem;
+  }
+
+  /* Sube por el canto, pasa por detrás del chip y llega a la pila del programa. */
+  .llamada-hueco > svg {
+    position: absolute;
+    inset-block-end: 100%;
+    inset-inline-end: 0;
+    inline-size: 0.375rem;
+    block-size: calc(var(--cuerpo) - 1.875rem + 2 * var(--aire) + var(--chip) + var(--otro-lado));
+    overflow: visible;
+    fill: none;
+    stroke: var(--linea-firme);
+    stroke-width: 2px;
+    stroke-dasharray: 5 3;
+    pointer-events: none;
+  }
+
+  .llamada-grieta {
+    position: absolute;
+    inset: calc(-1 * var(--aire)) 0 0;
+    inline-size: 100%;
+    block-size: calc(100% + var(--aire));
+    fill: none;
+    stroke: var(--tinta);
+    stroke-width: 2.5px;
+    stroke-linejoin: bevel;
+    pointer-events: none;
+  }
+
+  .llamada-pantalla {
+    grid-area: pantalla / 1 / auto / -1;
+    display: flex;
+    align-items: stretch;
+    gap: 0.375rem;
+  }
+
+  .llamada-pantalla > i {
+    align-self: center;
+  }
+
+  .llamada-cristal {
+    flex: 1;
+    align-content: center;
+    min-inline-size: 0;
+    padding-inline: 0.375rem;
+    border: 2px solid var(--linea-firme);
+    border-radius: 0.375rem;
+    background: light-dark(oklch(0.27 0.012 265), oklch(0.15 0.008 265));
+    color: oklch(0.95 0.01 95);
+    line-height: 1.1;
+    overflow-wrap: anywhere;
+    print-color-adjust: exact;
+  }
+
+  .llamada-plano .llamada-cristal > i {
+    color: oklch(0.82 0.01 95);
+  }
+
+  /* Donde se escribirá lo siguiente. */
+  .llamada-plano .llamada-cristal > b {
+    display: inline-block;
+    inline-size: 0.4375rem;
+    block-size: 0.875rem;
+    margin-inline-start: 0.125rem;
+    background: oklch(0.82 0.01 95);
+    vertical-align: middle;
+    print-color-adjust: exact;
+  }
+
+  @container vista (min-width: 25rem) {
+    .llamada-suyos > small {
+      display: inline;
+      margin-inline-end: 0.5rem;
+    }
+
+    .llamada-plano .llamada-pagina {
+      padding-inline-end: 0.125rem;
+    }
+  }
+
+  @container vista (max-width: 16.4rem) {
+    /* La pila, debajo de la hoja. */
+    .llamada-memoria {
+      inset-inline-end: 0;
+    }
+
+    .llamada-plano .llamada-tabla {
+      margin-inline-end: 0;
+      padding-inline-end: 0;
+    }
+
+    .llamada-tabla > span {
+      padding-inline: 0.125rem 0;
+    }
+
+    .llamada-pagina {
+      block-size: calc(var(--pagina) - 1.625rem);
+    }
+  }
+}

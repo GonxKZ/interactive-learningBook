@@ -8,6 +8,7 @@ import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 import { servirCarpeta } from '#herramientas/auditoria/navegador/servidor.ts';
 import type { Servidor } from '#herramientas/auditoria/navegador/servidor.ts';
+import { cristal, empieza, LAMINAS, teclaIntro } from '#ui/apertura/lamina.ts';
 import { construir } from '../construccion/construir.ts';
 
 const RAIZ = new URL('../../', import.meta.url);
@@ -15,6 +16,7 @@ const VENTANAS = [
   { width: 320, height: 568 },
   { width: 390, height: 844 },
   { width: 820, height: 1180 },
+  { width: 844, height: 390 },
   { width: 1024, height: 768 },
   { width: 1280, height: 720 },
   { width: 1920, height: 1080 },
@@ -53,7 +55,7 @@ test('el libro empieza cerrado, y debajo de la tapa no se puede tocar nada', asy
   await cerrado(page);
 });
 
-test('con la tapa puesta solo se pide lo que se ve: los grabados esperan a que haga falta', async ({
+test('con la tapa puesta solo se pide lo que se ve: los dibujos esperan a que haga falta', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1920, height: 1080 });
@@ -127,7 +129,7 @@ test('sin movimiento, la tapa se quita de golpe y la línea ya está escrita', a
   await contexto.close();
 });
 
-test('sin JavaScript no hay tapa: están el título, los seis grabados y lo que se ha cambiado', async ({
+test('sin JavaScript no hay tapa: están el título, las seis láminas y lo que se ha cambiado', async ({
   browser,
 }) => {
   const contexto = await browser.newContext({ javaScriptEnabled: false });
@@ -138,6 +140,28 @@ test('sin JavaScript no hay tapa: están el título, los seis grabados y lo que 
   await expect(pagina.locator('.parada figcaption')).toHaveCount(6);
   await expect(pagina.locator('[data-intro]').first()).toBeHidden();
   await contexto.close();
+});
+
+test('sin pasar la hoja se llega a los ocho volúmenes, en cualquier ventana y también sin JavaScript', async ({
+  browser,
+}) => {
+  for (const javaScriptEnabled of [true, false])
+    for (const viewport of VENTANAS) {
+      const contexto = await browser.newContext({ javaScriptEnabled, viewport });
+      const pagina = await contexto.newPage();
+      await pagina.goto(`${servidor.origen}#p1`);
+      const unas = pagina.getByRole('link', { name: /^Volumen [IV]+$/u });
+      const donde = `a ${viewport.width} × ${viewport.height}, ${javaScriptEnabled ? 'con' : 'sin'} JavaScript`;
+      await expect(unas, donde).toHaveCount(8);
+      for (const [i, una] of (await unas.all()).entries()) {
+        await expect(una, donde).toBeInViewport({ ratio: 0.9 });
+        await expect(una, donde).toHaveAttribute('href', `/volumenes/${i + 1}/`);
+        const caja = await una.boundingBox();
+        // La del canto mide 21 píxeles de ancho, y alrededor tiene otros 24 en los que también vale el toque.
+        expect(Math.min(caja?.width ?? 0, caja?.height ?? 0), donde).toBeGreaterThanOrEqual(21);
+      }
+      await contexto.close();
+    }
 });
 
 for (const ventana of VENTANAS)
@@ -165,10 +189,165 @@ for (const ventana of VENTANAS)
       });
     });
     expect(fuera).toEqual([]);
+    // Ni el texto ni los nombres del perfil se pisan unos a otros.
+    const pisados = await page.evaluate(() => {
+      const textos = [
+        ...document.querySelectorAll<HTMLElement>(
+          '.paginas .pliego :is(h1, p:not(.solo-lectores), .perfil__parada, .perfil__marca)',
+        ),
+      ]
+        .map((texto) => ({ que: texto.textContent.trim().slice(0, 30), caja: texto.getBoundingClientRect() }))
+        .filter(({ caja }) => caja.width > 0);
+      return textos.flatMap((uno, i) =>
+        textos.slice(i + 1).flatMap((otro) => {
+          const ancho = Math.min(uno.caja.right, otro.caja.right) - Math.max(uno.caja.left, otro.caja.left);
+          const alto = Math.min(uno.caja.bottom, otro.caja.bottom) - Math.max(uno.caja.top, otro.caja.top);
+          return ancho > 1 && alto > 1 ? [`${uno.que} y ${otro.que}`] : [];
+        }),
+      );
+    });
+    expect(pisados).toEqual([]);
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth),
     ).toBe(true);
   });
+
+test('a doble página, el texto rodea la taza y el cuaderno sin tocarlos, y el ordenador se ve entero', async ({
+  page,
+}) => {
+  const lamina = LAMINAS.ancha;
+  const alto = (y: number): number => y / lamina.alto;
+  const dibujo = {
+    cosas: [empieza(lamina, 'taza'), empieza(lamina, 'cuaderno')],
+    pantalla: Math.min(...cristal(lamina).map(([, y]) => alto(y))),
+    tecla: Math.max(...teclaIntro(lamina).map(([, y]) => alto(y))),
+  };
+  for (const ventana of [
+    { width: 1024, height: 640 },
+    { width: 1024, height: 768 },
+    { width: 1100, height: 700 },
+    { width: 1180, height: 820 },
+    { width: 1280, height: 600 },
+    { width: 1280, height: 720 },
+    { width: 1366, height: 625 },
+    { width: 1366, height: 768 },
+    { width: 1536, height: 730 },
+    { width: 1920, height: 1080 },
+    { width: 2560, height: 1080 },
+  ]) {
+    await page.setViewportSize(ventana);
+    await page.goto(`${servidor.origen}#p1`);
+    await abierto(page);
+    const { huecos, recortada } = await page.evaluate(({ cosas, pantalla, tecla }) => {
+      const [plancha, marco] = ['.plancha[data-cual="ancha"][data-lado="izquierda"]', '.pliego__lamina'].map(
+        (cual) => document.querySelector(`.paginas ${cual}`)?.getBoundingClientRect(),
+      );
+      const entrada = document.querySelector('.paginas .pliego__entrada > span');
+      if (plancha === undefined || marco === undefined || entrada === null)
+        return { huecos: [], recortada: Number.NaN };
+      const enLaPagina = (y: number): number => plancha.top + y * plancha.height;
+      return {
+        // De cada renglón, lo que falta hasta cada cosa por la derecha o por abajo: con uno de los dos basta.
+        huecos: cosas.map(([x, y]) =>
+          Math.min(
+            ...[...entrada.getClientRects()].map(({ right, bottom }) =>
+              Math.max(plancha.left + x * plancha.width - right, enLaPagina(y) - bottom),
+            ),
+          ),
+        ),
+        recortada: Math.min(enLaPagina(pantalla) - marco.top, marco.bottom - enLaPagina(tecla)),
+      };
+    }, dibujo);
+    const donde = `a ${ventana.width} × ${ventana.height}`;
+    expect(huecos, donde).toHaveLength(2);
+    expect(Math.min(...huecos), donde).toBeGreaterThan(4);
+    expect(recortada, donde).toBeGreaterThan(-1);
+  }
+});
+
+test('en una sola página, la taza cabe entre el texto y la letra pequeña, y si no cabe no sale', async ({
+  page,
+}) => {
+  const seVe: string[] = [];
+  for (const [width, height] of [
+    [320, 568],
+    [360, 640],
+    [360, 740],
+    [375, 667],
+    [390, 844],
+    [412, 915],
+    [600, 960],
+    [820, 1180],
+    [1024, 1366],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await page.goto(`${servidor.origen}#p1`);
+    await abierto(page);
+    const sobra = await page.evaluate(() => {
+      const [taza, entrada, pie] = [
+        '.plancha[data-cual="taza"]',
+        '.pliego__entrada > span',
+        '.letra-pequena',
+      ].map((cual) => document.querySelector(`.paginas ${cual}`)?.getBoundingClientRect());
+      if (taza === undefined || entrada === undefined || pie === undefined) return null;
+      return taza.height === 0
+        ? { taza: 0, texto: pie.top - entrada.bottom }
+        : { taza: taza.height, texto: Math.min(taza.top - entrada.bottom, pie.top - taza.bottom) };
+    });
+    const donde = `a ${width} × ${height}`;
+    expect(sobra?.texto, donde).toBeGreaterThan(4);
+    if ((sobra?.taza ?? 0) > 0) {
+      expect(sobra?.taza, donde).toBeGreaterThan(130);
+      seVe.push(donde);
+    }
+  }
+  expect(seVe).toEqual(
+    expect.arrayContaining(['a 390 × 844', 'a 412 × 915', 'a 820 × 1180', 'a 1024 × 1366']),
+  );
+});
+
+test('las capas de la tapa siguen al ratón, y a quien no quiere movimiento no se le mueven', async ({
+  browser,
+}) => {
+  /** Lo que se ha corrido cada capa, de atrás adelante, con el ratón en ese sitio. */
+  const corridas = async (pagina: Page, x: number): Promise<readonly number[]> => {
+    await pagina.mouse.move(x, 380, { steps: 3 });
+    await pagina.waitForTimeout(1200);
+    return pagina
+      .locator('.bloque[data-lado="izquierda"] .capa')
+      .evaluateAll((capas) => capas.map((capa) => new DOMMatrix(getComputedStyle(capa).transform).m41));
+  };
+  for (const reducedMotion of ['no-preference', 'reduce'] as const) {
+    const contexto = await browser.newContext({ reducedMotion, viewport: { width: 1366, height: 768 } });
+    const pagina = await contexto.newPage();
+    await pagina.goto(servidor.origen);
+    await expect(tapa(pagina)).toBeVisible();
+    const [aUnLado, alOtro] = [await corridas(pagina, 120), await corridas(pagina, 1250)];
+    const pasos = aUnLado.map((x, i) => Math.abs(x - (alOtro[i] ?? 0)));
+    expect(pasos).toHaveLength(8);
+    if (reducedMotion === 'reduce') expect(Math.max(...pasos)).toBe(0);
+    else {
+      // La de delante se corre más que la de atrás: eso es lo que da el fondo.
+      expect(pasos.at(-1)).toBeGreaterThan(6);
+      expect(pasos.toSorted((a, b) => a - b)).toEqual(pasos);
+    }
+    await contexto.close();
+  }
+});
+
+test('nada se mueve sin parar: ni la tapa al llegar ni la tecla y el cursor al abrir', async ({ page }) => {
+  await page.goto(servidor.origen);
+  const loQueDuran = () =>
+    page.evaluate(() =>
+      document.getAnimations().map((una) => Number(una.effect?.getComputedTiming().endTime ?? 0)),
+    );
+  const alLlegar = await loQueDuran();
+  expect(alLlegar.length).toBeGreaterThan(20);
+  expect(Math.max(...alLlegar)).toBeLessThan(10_000);
+  await tapa(page).click();
+  await abierto(page);
+  expect(Math.max(...(await loQueDuran()))).toBeLessThan(15_000);
+});
 
 test('la tecla del dibujo se puede pulsar con el dedo', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
@@ -193,7 +372,7 @@ async function saleLaPelicula(pagina: Page): Promise<boolean> {
   return (await pagina.locator('html[data-rodando]').count()) > 0;
 }
 
-test('al pulsar Intro sale la película o, si aquí no se puede pintar, se llega a los grabados', async ({
+test('al pulsar Intro sale la película o, si aquí no se puede pintar, se llega a las seis láminas', async ({
   page,
 }) => {
   test.setTimeout(90_000);
@@ -207,8 +386,104 @@ test('al pulsar Intro sale la película o, si aquí no se puede pintar, se llega
   await expect(page.locator('.escenario canvas')).toHaveCount(0);
 });
 
+test('«una tecla», en el texto, pulsa la del dibujo; en una sola página, primero lleva hasta ella', async ({
+  browser,
+}) => {
+  test.setTimeout(150_000);
+  for (const viewport of [
+    { width: 1280, height: 720 },
+    { width: 390, height: 844 },
+  ]) {
+    const contexto = await browser.newContext({ viewport });
+    const pagina = await contexto.newPage();
+    await pagina.goto(`${servidor.origen}#p1`);
+    await abierto(pagina);
+    await pagina.getByRole('link', { name: 'una tecla' }).click();
+    if (await saleLaPelicula(pagina)) {
+      const lamina = await pagina.locator('.paginas .plancha[data-plancha]:visible').boundingBox();
+      expect(lamina?.x).toBeLessThan(viewport.width / 2);
+    }
+    await contexto.close();
+  }
+});
+
+test('si se gira el teléfono con la película en marcha, queda el dibujo de la página nueva', async ({
+  page,
+}) => {
+  test.setTimeout(120_000);
+  const errores: string[] = [];
+  page.on('pageerror', ({ message }) => errores.push(message));
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(`${servidor.origen}#una-tecla`);
+  await abierto(page);
+  await page.keyboard.press('Enter');
+  test.skip(!(await saleLaPelicula(page)), 'aquí no se puede pintar en 3D');
+  await page.setViewportSize({ width: 844, height: 390 });
+  await expect(page.locator('html')).not.toHaveAttribute('data-rodando');
+  await expect(page.locator('.escenario > *')).toHaveCount(0);
+  await expect(page.locator('.paginas .plancha[data-plancha="ancha"]')).toBeInViewport();
+  expect(errores).toEqual([]);
+});
+
+test('mientras el motor se prepara, la tecla se queda hundida y la película espera', async ({ page }) => {
+  test.setTimeout(120_000);
+  // La tarjeta dice que no ha acabado de compilar hasta que la prueba quiere.
+  await page.addInitScript(() => {
+    const COMPLETION_STATUS_KHR = 0x91_b1;
+    const tarjeta = WebGL2RenderingContext.prototype;
+    const pregunta: unknown = Reflect.get(tarjeta, 'getProgramParameter');
+    if (typeof pregunta !== 'function') return;
+    const contesta = new Proxy(pregunta, {
+      apply(orden, quien, datos: readonly unknown[]) {
+        if (datos[1] === COMPLETION_STATUS_KHR && window.compilado !== true) return false;
+        const valor: unknown = Reflect.apply(orden, quien, datos);
+        return valor;
+      },
+    });
+    Object.defineProperty(tarjeta, 'getProgramParameter', { value: contesta });
+  });
+  await page.goto(`${servidor.origen}#p1`);
+  await abierto(page);
+  await page.keyboard.press('Enter');
+  const raiz = page.locator('html');
+  const hay3D = await page.evaluate(() => {
+    const tarjeta = document.createElement('canvas').getContext('webgl2');
+    return (tarjeta?.getExtension('KHR_parallel_shader_compile') ?? null) !== null;
+  });
+  test.skip(!hay3D, 'aquí no se puede pintar en 3D o no se sabe cuándo ha compilado');
+  await expect(raiz).toHaveAttribute('data-pulsada', '');
+  await page.waitForTimeout(800);
+  await expect(raiz).not.toHaveAttribute('data-rodando');
+  await page.evaluate(() => {
+    window.compilado = true;
+  });
+  await expect(raiz).toHaveAttribute('data-rodando', '', { timeout: 60_000 });
+  await expect(raiz).not.toHaveAttribute('data-pulsada');
+  // Y no ha corrido mientras tanto.
+  expect(Number(await page.locator('.paginas [data-perfil]').getAttribute('aria-valuenow'))).toBeLessThan(2);
+});
+
+test('si a mitad de la película se pierde la tarjeta, se queda el grabado', async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.goto(`${servidor.origen}#p1`);
+  await abierto(page);
+  await page.keyboard.press('Enter');
+  test.skip(!(await saleLaPelicula(page)), 'aquí no se puede pintar en 3D');
+  await page.waitForTimeout(700);
+  await page.locator('.escenario canvas').evaluate((lienzo) => {
+    if (!(lienzo instanceof HTMLCanvasElement)) return;
+    lienzo.getContext('webgl2')?.getExtension('WEBGL_lose_context')?.loseContext();
+  });
+  await expect(page.locator('html')).not.toHaveAttribute('data-rodando');
+  await expect(page.locator('.escenario > *')).toHaveCount(0);
+  await expect(page.locator('.paginas .plancha[data-plancha="ancha"]')).toBeVisible();
+  await expect(page.locator('.paginas .plancha[data-plancha="ancha"]')).toHaveCSS('opacity', '1');
+});
+
 declare global {
   interface Window {
+    /** Si la tarjeta puede decir ya que ha acabado de compilar. */
+    compilado?: boolean;
     /** Lo que ha costado cada imagen desde que se abrió la página. */
     imagenes?: { ahora: number; ms: number; llamadas: number }[];
   }
@@ -263,6 +538,38 @@ function unMilisegundo(): number {
 
 const mediana = (valores: readonly number[]): number =>
   valores.toSorted((a, b) => a - b)[Math.floor(valores.length / 2)] ?? 0;
+
+test('la pantalla de la película empieza justo encima de la del grabado', async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await page.goto(`${servidor.origen}#p1`);
+  await abierto(page);
+  const alEmpezar = page.evaluate(
+    () =>
+      new Promise<number[]>((listo) => {
+        const mirar = (): void => {
+          const [impresa, grabada] = [
+            document.querySelector<HTMLElement>('.escenario__pantalla'),
+            document.querySelector('.paginas .plancha[data-plancha="ancha"] .cristal'),
+          ].map((una) => una?.getBoundingClientRect());
+          if (impresa === undefined || grabada === undefined || impresa.width === 0) {
+            requestAnimationFrame(mirar);
+            return;
+          }
+          listo([
+            impresa.left - grabada.left,
+            impresa.top - grabada.top,
+            impresa.right - grabada.right,
+            impresa.bottom - grabada.bottom,
+          ]);
+        };
+        mirar();
+      }),
+  );
+  await page.keyboard.press('Enter');
+  test.skip(!(await saleLaPelicula(page)), 'aquí no se puede pintar en 3D');
+  for (const resto of await alEmpezar) expect(Math.abs(resto)).toBeLessThan(1);
+});
 
 test('la película sale del grabado y vuelve a él fundiéndose, sin cambiar un dibujo por otro de golpe', async ({
   page,
@@ -334,7 +641,7 @@ const alturasDeLosGrabados = (pagina: Page, donde: string): Promise<readonly (re
     donde,
   );
 
-test('la hoja que gira lleva los grabados en el mismo sitio que la página que se queda', async ({ page }) => {
+test('la hoja que gira lleva las láminas en el mismo sitio que la página que se queda', async ({ page }) => {
   await page.setViewportSize({ width: 1920, height: 1080 });
   await page.goto(`${servidor.origen}#p1`);
   await abierto(page);

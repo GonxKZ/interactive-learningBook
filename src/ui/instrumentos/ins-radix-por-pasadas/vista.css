@@ -1,0 +1,191 @@
+/*
+ * Dos listas y, entre ellas, los contadores. Las listas tienen una columna por número y los contadores, diez, así que cada
+ * parte lleva sus propias cuentas.
+ */
+@import '../formas/formas.css';
+
+@layer componentes {
+  .radix {
+    --letra: 0.6875rem;
+    --ficha: 2.125rem;
+    --u: calc(100cqi / var(--cuantos));
+
+    display: grid;
+    gap: 0.75rem;
+    grid-template-columns: minmax(0, 1fr);
+    font-size: 0.75rem;
+    line-height: 1.2;
+  }
+
+  .radix,
+  .radix * {
+    box-sizing: border-box;
+  }
+
+  .radix :where(b, i, small, p) {
+    margin: 0;
+    font-size: inherit;
+    font-style: normal;
+    font-weight: inherit;
+  }
+
+  .radix :where(small) {
+    color: var(--tinta-secundaria);
+    font-size: var(--letra);
+  }
+
+  .radix__titulo > span {
+    display: block;
+    align-content: center;
+    min-block-size: 24px;
+  }
+
+  .radix__titulo b {
+    font-weight: var(--peso-fuerte);
+  }
+
+  /* — Las listas ———————————————————————————————————————————————————————————————— */
+
+  .radix__lista {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(var(--cuantos), minmax(0, 1fr));
+    align-items: center;
+    block-size: var(--ficha);
+    border-block-end: 2px solid var(--tinta);
+  }
+
+  /* Debajo de la que se escribe van los trozos de cada montón. */
+  .radix__lista[data-cual='escribe'] {
+    margin-block-end: 1.25rem;
+  }
+
+  .radix__lista > span {
+    display: grid;
+    place-content: center;
+    grid-auto-flow: column;
+    font-family: var(--letra-codigo);
+  }
+
+  /* Una ficha de cartón con la esquina cortada, como las de las clasificadoras. */
+  .radix__numero {
+    margin-inline: 1px;
+    block-size: calc(100% - 4px);
+    min-inline-size: 24px;
+    border: 1px solid var(--tinta-secundaria);
+    background: var(--papel-elevado);
+    clip-path: polygon(6px 0, 100% 0, 100% 100%, 0 100%, 0 6px);
+    color: var(--tinta-secundaria);
+    print-color-adjust: exact;
+  }
+
+  .radix__numero > [data-se-mira] {
+    background: var(--tinta);
+    color: var(--papel-elevado);
+    font-weight: var(--peso-fuerte);
+    print-color-adjust: exact;
+  }
+
+  .radix__numero[data-toca] {
+    border: 2px solid var(--acento);
+    background: var(--acento-suave);
+  }
+
+  .radix__huella {
+    color: var(--tinta-secundaria);
+    opacity: 0.45;
+  }
+
+  .radix__hueco {
+    align-self: stretch;
+    border-inline-end: 1px solid var(--linea);
+    color: var(--tinta-secundaria);
+    font-size: var(--letra);
+  }
+
+  .radix__trozo {
+    position: absolute;
+    inset-block-start: calc(100% + 4px);
+    inset-inline-start: calc(var(--desde) * var(--u) + 2px);
+    inline-size: calc(var(--mide) * var(--u) - 4px);
+    border: solid var(--tinta-secundaria);
+    border-width: 0 1.5px 1.5px;
+    border-radius: 0 0 4px 4px;
+    font-family: var(--letra-codigo);
+    text-align: center;
+  }
+
+  /* — Los contadores ————————————————————————————————————————————————————————————— */
+
+  .radix__montones {
+    display: grid;
+    gap: 2px;
+  }
+
+  .radix__montones > div {
+    display: grid;
+    grid-template-columns: repeat(10, minmax(0, 1fr));
+    border: 1px solid var(--linea-firme);
+    border-radius: 3px;
+  }
+
+  .radix__montones span {
+    display: grid;
+    justify-items: center;
+    border-inline-end: 1px solid var(--linea);
+    font-family: var(--letra-codigo);
+  }
+
+  .radix__montones span:last-child {
+    border-inline-end: 0;
+  }
+
+  .radix__montones i {
+    inline-size: 100%;
+    border-block-end: 1px solid var(--linea);
+    background: color-mix(in oklab, var(--tinta) 8%, var(--papel-elevado));
+    color: var(--tinta-secundaria);
+    font-size: var(--letra);
+    print-color-adjust: exact;
+    text-align: center;
+  }
+
+  .radix__montones b {
+    padding-block: 3px;
+    font-size: 0.8125rem;
+    font-weight: var(--peso-fuerte);
+  }
+
+  .radix__montones [data-vacio] > b {
+    color: var(--tinta-secundaria);
+    font-weight: inherit;
+  }
+
+  .radix__montones [data-toca] {
+    background: var(--acento-suave);
+    color: var(--acento);
+    outline: 2px solid var(--acento);
+    outline-offset: -1px;
+    print-color-adjust: exact;
+  }
+
+  /* Con la letra al doble en un teléfono, el dibujo crece menos que la letra y se desliza hacia los lados. */
+  @container vista (max-width: 12rem) {
+    .radix {
+      --letra: 15px;
+      --ficha: 40px;
+      --u: 40px;
+
+      inline-size: calc(var(--cuantos) * var(--u));
+      font-size: 16px;
+    }
+
+    .radix__montones b {
+      font-size: 16px;
+    }
+
+    .radix__lista[data-cual='escribe'] {
+      margin-block-end: 28px;
+    }
+  }
+}

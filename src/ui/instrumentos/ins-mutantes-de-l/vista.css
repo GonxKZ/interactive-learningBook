@@ -137,10 +137,6 @@
 
   /* — Cuántos han muerto ——————————————————————————————————————————————————————— */
 
-  .mutantes__cuantos {
-    position: relative;
-  }
-
   .mutantes__cuantos > p {
     display: flex;
     gap: var(--e2);
@@ -153,6 +149,7 @@
   }
 
   .mutantes__cuantos > p > span[aria-hidden] {
+    position: relative;
     display: flex;
     flex: 0 1 14rem;
     gap: 2px;
@@ -168,16 +165,17 @@
     background: var(--tinta);
   }
 
-  /* Mide las pruebas, y a ellas va la flecha. */
-  .mutantes__cuantos > i {
+  /* Mide todas las pruebas: la flecha sale de en medio y va a la lista entera. */
+  .mutantes__cuantos s {
     position: absolute;
-    inset-block-start: calc(100% - 1px);
-    inset-inline-start: 1rem;
-    block-size: calc(var(--e3) - 1px);
+    z-index: 1;
+    inset-block-start: calc(100% + 3px);
+    inset-inline-start: 50%;
+    block-size: calc((var(--dedo) - 0.75rem) / 2 + var(--e3) - 3px);
     border-inline-start: 1.5px solid var(--linea-firme);
   }
 
-  .mutantes__cuantos > i::after {
+  .mutantes__cuantos s::after {
     position: absolute;
     inset-block-end: 0;
     inset-inline-start: calc(-4px - 0.75px);
@@ -188,8 +186,8 @@
     content: '';
   }
 
-  .mutantes__cuantos > i[data-encendida],
-  .mutantes__cuantos > i[data-encendida]::after {
+  .mutantes__cuantos s[data-encendida],
+  .mutantes__cuantos s[data-encendida]::after {
     border-color: var(--acento);
     background: var(--acento);
   }
@@ -201,6 +199,17 @@
     --columnas: 2;
     --de-mas: 0;
     --fila: max(var(--dedo), var(--renglon));
+
+    position: relative;
+  }
+
+  /* Encima de la lista, que se desliza sobre un fondo suyo y taparía un borde. */
+  .mutantes__pruebas::before {
+    position: absolute;
+    z-index: 1;
+    inset: 0 0 auto;
+    border-block-start: 1px solid var(--linea);
+    content: '';
   }
 
   .mutantes__pruebas > div {

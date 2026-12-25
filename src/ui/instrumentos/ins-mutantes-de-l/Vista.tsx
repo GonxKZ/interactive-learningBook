@@ -206,10 +206,10 @@ function Vista({ estado, medio, paso, pieza, relacion, actuar }: Props) {
             {muertos.map((prueba, lugar) => (
               <i key={lugar} data-muerto={prueba !== null} />
             ))}
+            <s {...relacion('proporcion', 'pruebas')} />
           </span>
           <b data-valor>{proporcion(estado)} %</b>
         </p>
-        <i {...relacion('proporcion', 'pruebas')} />
       </div>
       <Pruebas estado={estado} pieza={pieza} />
       {medio === 'pantalla' && <OtraPrueba cuantos={funcion.parametros} actuar={actuar} />}

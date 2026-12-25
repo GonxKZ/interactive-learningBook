@@ -317,7 +317,7 @@ function laDireccion({ direccion, mira }: Estado): readonly Solido[] {
       [X_DEL_NOMBRE + 3.1, SUELO + 0.9, detras],
       [primero, alto, detras],
       { arco: 0.7, radio: 0.11, tendida: direccion !== undefined },
-      DEL_OBJETO,
+      { ...DEL_OBJETO, luz: mira === 'programa/rdi' ? 1 : 0 },
     ),
     ...flecha(
       'mas-doce',
@@ -325,7 +325,7 @@ function laDireccion({ direccion, mira }: Estado): readonly Solido[] {
       [primero, alto, detras],
       [doce, alto - 0.25, detras],
       { arco: 1.1, radio: 0.11, tendida: direccion === 'suma' },
-      DEL_OBJETO,
+      { ...DEL_OBJETO, luz: mira === 'programa/servir' ? 1 : 0 },
     ),
   ];
 }
@@ -446,7 +446,7 @@ function laDeC({ mira, enC = false }: Estado): readonly Solido[] {
       [x, SUELO + 1.1, SERVIR.z + 0.1],
       [x, SUELO + 1.1, LA_DE_C.z - 1.6],
       { arco: 0.8, radio: 0.11, tendida: enC },
-      DE_C,
+      { ...DE_C, luz: mira === 'en-c' ? 1 : 0 },
     );
   return [
     ...funcion(LA_DE_C, { mira, escrita: enC, mas: DE_C }),

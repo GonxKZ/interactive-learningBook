@@ -464,7 +464,7 @@ function elPuntero(estado: Estado): readonly Solido[] {
             [hilo, SUELO + 0.3, zDeFila(0) - 0.5],
             [hilo, alto, caso === 'lanza' ? CARRILES[0].z + 1 : 0.1],
             { arco: 0.6, radio: 0.11 },
-            { luz: Math.max(luz, 0.3) },
+            { luz },
           )),
     ];
   });

@@ -238,7 +238,8 @@ const elCuerpo = ({ van }: Estado): readonly Solido[] =>
 
 /* Los hilos ---------------------------------------------------------------------------------------- */
 
-function losHilos({ van }: Estado): readonly Solido[] {
+/** Cada uno sale en su paso, y solo entonces brilla. */
+function losHilos({ van, mira }: Estado): readonly Solido[] {
   const [, finDeLaPila] = bordes(PILA);
   const [marco, finDelMarco] = bordes(MARCO);
   const [codigo, finDelCodigo] = bordes(CODIGO);
@@ -248,7 +249,7 @@ function losHilos({ van }: Estado): readonly Solido[] {
     pieza: string,
     desde: readonly [x: number, fila: number],
     hasta: readonly [x: number, fila: number],
-    tendida: boolean,
+    cuando: number,
     arco = 0.7,
   ): readonly Solido[] =>
     flecha(
@@ -256,19 +257,19 @@ function losHilos({ van }: Estado): readonly Solido[] {
       pieza,
       [desde[0], y, zDe(desde[1])],
       [hasta[0], y - 0.15, zDe(hasta[1])],
-      { tendida, arco, radio: 0.12 },
-      SUBE,
+      { tendida: van >= cuando, arco, radio: 0.12 },
+      { ...SUBE, luz: mira !== undefined && van === cuando ? 1 : 0 },
     );
   return [
-    ...hilo('mango', 'mango', [finDeLaPila - 0.7, 1], [marco + 0.6, 0.1], van >= LLEGA),
-    ...hilo('promesa', 'marco/promesa', [marco + 0.6, 2], [finDeLaPila - 0.8, 2], van >= LEE),
-    ...hilo('seguir', 'marco/seguir', [finDelMarco - 0.7, 0], [codigo + 0.6, 0], van >= ENTRA),
-    ...hilo('desde', 'marco/parametros', [finDelMarco - 0.7, 3], [codigo + 0.6, 3], van >= DEJA),
-    ...hilo('hasta', 'marco/parametros', [finDelMarco - 0.7, 4], [codigo + 0.6, 4], van >= DEJA),
-    ...hilo('n', 'marco/variables', [finDelMarco - 0.7, 5], [codigo + 0.6, 5.75], van >= SUMA),
-    ...hilo('parada', 'marco/parada', [finDelMarco - 0.7, 6], [codigo + 0.6, 6.2], van >= MIRA_LA_PARADA),
+    ...hilo('mango', 'mango', [finDeLaPila - 0.7, 1], [marco + 0.6, 0.1], LLEGA),
+    ...hilo('promesa', 'marco/promesa', [marco + 0.6, 2], [finDeLaPila - 0.8, 2], LEE),
+    ...hilo('seguir', 'marco/seguir', [finDelMarco - 0.7, 0], [codigo + 0.6, 0], ENTRA),
+    ...hilo('desde', 'marco/parametros', [finDelMarco - 0.7, 3], [codigo + 0.6, 3], DEJA),
+    ...hilo('hasta', 'marco/parametros', [finDelMarco - 0.7, 4], [codigo + 0.6, 4], DEJA),
+    ...hilo('n', 'marco/variables', [finDelMarco - 0.7, 5], [codigo + 0.6, 5.75], SUMA),
+    ...hilo('parada', 'marco/parada', [finDelMarco - 0.7, 6], [codigo + 0.6, 6.2], MIRA_LA_PARADA),
     // Por fuera de las líneas que no se ejecutan.
-    ...hilo('salto', 'codigo', [finDelCodigo - 0.6, 0.2], [finDelCodigo - 0.6, 5.8], van >= SALTA, 2),
+    ...hilo('salto', 'codigo', [finDelCodigo - 0.6, 0.2], [finDelCodigo - 0.6, 5.8], SALTA, 2),
   ];
 }
 

@@ -469,8 +469,7 @@ const HASTA_DONDE: Readonly<Record<number, Capa | 'dentro'>> = {
 };
 
 /** El que baja, desde lo que se pasa hasta la última capa a la que llega. */
-function elQueBaja(estado: Estado): readonly Solido[] {
-  const { van, sin } = estado;
+function elQueBaja({ van, sin, mira }: Estado): readonly Solido[] {
   if (van >= QUEDA) return [];
   const llega = sin === undefined ? (HASTA_DONDE[van] ?? 'dentro') : SIN[sin].llega;
   return flecha(
@@ -479,21 +478,26 @@ function elQueBaja(estado: Estado): readonly Solido[] {
     [BAJA_EN, ...DESDE_QUIEN_LLAMA],
     parada(BAJA_EN, llega, llega === sin),
     { tendida: van > LLEGA, arco: 0.7, radio: RADIO },
+    // En el papel no brilla ninguno, y cuando la llamada ya vuelve, brilla el otro.
+    { luz: mira === undefined || (sin === undefined && van >= VUELVE) ? 0 : 1 },
   );
 }
 
 /** El que sube, desde lo de dentro. Si falta una de las capas por las que sale, no pasa de ahí. */
-function elQueSube({ van, sin }: Estado): readonly Solido[] {
+function elQueSube({ van, sin, mira }: Estado): readonly Solido[] {
   if (van >= QUEDA || (sin !== undefined && SIN[sin].llega !== 'dentro')) return [];
   const hasta: V3 =
     sin === undefined
       ? [SUBE_EN, ...DESDE_QUIEN_LLAMA]
       : [SUBE_EN, encimaDe(gradaDe(sin), true) + FICHA / 2, zDe(gradaDe(sin)) + FONDO_DE_FICHA / 2 + RADIO];
-  return flecha('sube', `capas/${sin ?? 'vuelta'}`, parada(SUBE_EN, 'dentro'), hasta, {
-    tendida: van >= VUELVE,
-    arco: sin === 'vuelta' ? 0.3 : 0.7,
-    radio: RADIO,
-  });
+  return flecha(
+    'sube',
+    `capas/${sin ?? 'vuelta'}`,
+    parada(SUBE_EN, 'dentro'),
+    hasta,
+    { tendida: van >= VUELVE, arco: sin === 'vuelta' ? 0.3 : 0.7, radio: RADIO },
+    { luz: van >= VUELVE && mira !== undefined ? 1 : 0 },
+  );
 }
 
 /** Optimizada, va de quien llama a la instrucción sin pasar por nadie. */

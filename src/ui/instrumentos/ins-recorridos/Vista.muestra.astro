@@ -1,0 +1,12 @@
+---
+/** Las escenas del recorrido en profundidad, cada una como sale en el capítulo. */
+import { mesaDelRecorrido } from '#dominio/instrumentos/ins-recorridos/instrumento.ts';
+import Mesa from '../../laboratorio/Mesa.astro';
+---
+
+<section aria-labelledby="muestra-wiki">
+  <h2 id="muestra-wiki">Hasta el fondo, y luego atrás</h2>
+  {mesaDelRecorrido.escenarios.map(({ id }) => (
+    <Mesa mesa={mesaDelRecorrido.ficha.id} escena={id} />
+  ))}
+</section>

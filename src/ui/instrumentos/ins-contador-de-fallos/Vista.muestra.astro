@@ -1,0 +1,10 @@
+---
+/** Las cinco escenas del padre y el hijo, cada una como sale en el capítulo. */
+import { mesaDeFallos } from '#dominio/instrumentos/ins-contador-de-fallos/instrumento.ts';
+import Mesa from '../../laboratorio/Mesa.astro';
+---
+
+<section aria-labelledby="muestra-fallos">
+  <h2 id="muestra-fallos">Contar los fallos de página</h2>
+  {mesaDeFallos.escenarios.map(({ id }) => <Mesa mesa={mesaDeFallos.ficha.id} escena={id} />)}
+</section>

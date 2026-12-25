@@ -2,18 +2,14 @@
  * Abre lo que las páginas enseñan: la biblioteca, el contenido y la evidencia. Solo lo importan las
  * páginas, que se lo pasan a la interfaz.
  */
-import { historiaPublica } from '#aplicacion/historia/publica.ts';
 import type { Biblioteca, Contenido, Evidencia, Libro } from '#aplicacion/libro/libro.ts';
-import comparaciones from '#datos/textos/comparaciones.json' with { type: 'json' };
-import recorridos from '#datos/textos/recorridos.json' with { type: 'json' };
-import respuestas from '#datos/textos/respuestas.json' with { type: 'json' };
-import titulos from '#datos/textos/titulos.json' with { type: 'json' };
 import { crearRed } from '#dominio/ontologia/red.ts';
 import type { Red } from '#dominio/ontologia/red.ts';
 import { abrirBiblioteca } from '#infra/biblioteca/biblioteca.ts';
 import { abrirContenido } from '#infra/contenido/contenido.ts';
 import { abrirEvidencia } from '#infra/evidencia/evidencia.ts';
 import { entregarEvidencia } from '#ui/evidencia/almacen.ts';
+import { conHistoriaPublica } from './biblioteca-publica.ts';
 
 /** Lee el disco en cada petición: al regenerar un resultado, el servidor de desarrollo ya ve el nuevo. */
 export const evidencia: Evidencia = abrirEvidencia();
@@ -28,8 +24,7 @@ export async function abrirLibro(): Promise<Libro> {
   const contenido = await abrirContenido(biblioteca);
   const conocida = conSuHistoria.get(biblioteca);
   if (conocida !== undefined) return { biblioteca: conocida, contenido };
-  const textos = { ...titulos, ...respuestas, ...comparaciones, ...recorridos };
-  const nueva = { ...biblioteca, hipergrafo: historiaPublica(biblioteca, textos) };
+  const nueva = conHistoriaPublica(biblioteca);
   conSuHistoria.set(biblioteca, nueva);
   return { biblioteca: nueva, contenido };
 }

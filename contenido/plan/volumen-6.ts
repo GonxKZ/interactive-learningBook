@@ -3590,13 +3590,7 @@ export const volumen6: PlanDeVolumen = {
       laminas: ['lam-indice-estructural'],
       instrumentos: ['ins-truco-de-bits'],
       rayosx: ['rx-cuenta-de-bits-vectorizada'],
-      terminos: [
-        'intrinseco',
-        'despacho-por-procesador',
-        'cuenta-de-bits',
-        'indice-estructural',
-        'empaquetado-de-bits',
-      ],
+      terminos: ['despacho-por-procesador', 'cuenta-de-bits', 'indice-estructural', 'empaquetado-de-bits'],
       fuentes: [
         'langdale-lemire-2019-simdjson',
         'lemire-boytsov-2015-simd-int',
@@ -3608,6 +3602,10 @@ export const volumen6: PlanDeVolumen = {
         '07-spec-2026-wg21-cpp26-n5050',
         'seander-2005-bithacks',
         'mit-6172-2018-lec03',
+        'agner-fog-2025-instruction-tables',
+        '06-2026-gcc-using-gnu-compiler-collection',
+        'intel-2025-sdm-vol2a',
+        'amd-2023-sog-zen4-57647',
       ],
       lecturas: ['warren-2012-hackers-delight-ref'],
     }),
@@ -3617,7 +3615,7 @@ export const volumen6: PlanDeVolumen = {
       pregunta:
         '¿Cuánto más rápido puede ir la simulación de partículas en este procesador si se le aplican la disposición en memoria, los hilos y el SIMD, y cómo se sabe que cada versión sigue calculando lo mismo?',
       promesa:
-        'Sabrás llevar la simulación de partículas de la versión ingenua a una paralela y vectorizada pasando por las versiones intermedias del hilo, medir lo que aporta cada paso en ciclos, en escalado y en energía, y demostrar que todas las versiones desde la rejilla dan exactamente los mismos bits, salvo la que usa la tercera ley de Newton, que, como la ingenua, se queda dentro de una cota de error calculada.',
+        'Sabrás llevar la simulación de partículas de la versión ingenua a una paralela y vectorizada pasando por las versiones intermedias del hilo, medir lo que aporta cada paso en ciclos, en escalado y en energía, y demostrar que todas las versiones desde la rejilla dan exactamente los mismos bits, y que la ingenua, que suma en otro orden, se queda dentro de una cota de error calculada.',
       bloques: ['O'],
       temas: [
         {
@@ -3648,7 +3646,7 @@ export const volumen6: PlanDeVolumen = {
         {
           id: 'quitar-los-saltos',
           compromiso:
-            'Quita los saltos de la prueba de corte y de las paredes seleccionando el acumulador, y muestra por qué multiplicar por la máscara cambia los bits.',
+            'Quita los saltos de la prueba de corte y de las paredes multiplicando por uno o por cero, y muestra con qué fuerzas y con qué acumulador eso cambiaría los bits.',
         },
         {
           id: 'lo-que-vectoriza-el-compilador',
@@ -3668,22 +3666,22 @@ export const volumen6: PlanDeVolumen = {
         {
           id: 'ocho-hilos-deterministas',
           compromiso:
-            'Reparte la simulación en ocho hilos con histogramas por hilo y un reparto estable que no dependa del planificador, sin líneas de caché compartidas entre franjas.',
+            'Reparte la simulación en ocho hilos con histogramas por hilo y un reparto estable que no dependa del planificador, y dice qué líneas de caché comparten dos franjas.',
         },
         {
           id: 'todo-junto',
           compromiso:
-            'Combina hilos y SIMD, mide el escalado de 1 a 16 hilos y compáralo con la ley de Amdahl usando la fracción en serie medida.',
+            'Combina hilos y SIMD, mide el escalado de 1 a 8 hilos fase a fase y compáralo con la ley de Amdahl usando la fracción en serie medida.',
         },
         {
           id: 'la-tercera-ley',
           compromiso:
-            'Calcula cada par una sola vez sumando la fuerza a las dos partículas, mide si compensa y explica por qué rompe la igualdad de bits y complica el paralelismo.',
+            'Calcula cada par una sola vez sumando la fuerza a las dos partículas, mide si compensa y explica por qué conserva los bits con un hilo y los perdería al repartirla.',
         },
         {
           id: 'energia-por-paso',
           compromiso:
-            'Mide los julios por paso de la versión de un hilo y de la versión final con el sensor de potencia del encapsulado.',
+            'Lee el sensor de potencia del encapsulado con la versión de un hilo y con la final, y estima con él y con el tiempo los julios de un paso.',
         },
         {
           id: 'que-version-te-quedas',
@@ -3694,7 +3692,6 @@ export const volumen6: PlanDeVolumen = {
       prerrequisitos: ['datos-y-cache', 'patologias-concurrentes', 'simd-a-mano'],
       dialogaCon: ['medir', 'leyes-del-rendimiento', 'particulas-en-gpu'],
       hiperaristas: ['he-performance-microarch-simd-and-roofline'],
-      laboratorios: ['lab08'],
       laminas: ['lam-diez-versiones'],
       instrumentos: ['ins-particulas-versiones'],
       rayosx: ['rx-fuerza-con-mascara'],

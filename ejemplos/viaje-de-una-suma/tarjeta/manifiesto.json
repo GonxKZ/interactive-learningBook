@@ -1,0 +1,15 @@
+{
+  "id": "viaje-de-una-suma/tarjeta",
+  "titulo": "El número diez millones, en la GPU",
+  "archivos": ["tarjeta.cu"],
+  "pasos": [
+    {
+      "id": "seguir",
+      "titulo": "Sumar doscientas veces y mirar por dónde pasa un número",
+      "orden": "nvcc -std=c++20 -arch=sm_89 tarjeta.cu -o tarjeta && ./tarjeta",
+      "espera": { "clase": "exito", "salida": { "patron": "^resultados distintos con el árbol entero: 1, 8391134\\.0$" } },
+      "limites": { "segundos": 300, "memoriaMiB": 4096 }
+    }
+  ],
+  "determinista": false
+}

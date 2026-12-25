@@ -461,7 +461,7 @@ const lamina: Lamina = {
           texto: 'Por este podría volver algo, y no vuelve nada.',
         },
         {
-          pieza: 'red/villa',
+          pieza: 'corte',
           texto: 'Seis en total. Quien quiera mandar siete tendría que cruzar el corte por algún sitio.',
         },
       ],

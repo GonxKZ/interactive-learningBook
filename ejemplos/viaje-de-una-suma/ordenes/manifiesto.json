@@ -1,0 +1,21 @@
+{
+  "id": "viaje-de-una-suma/ordenes",
+  "titulo": "La misma lista, sumada en varios órdenes",
+  "archivos": ["ordenes.c", "hilos.c"],
+  "pasos": [
+    {
+      "id": "ordenes",
+      "titulo": "La misma lista, sumada en otros órdenes",
+      "orden": "gcc -std=c23 -O2 -Wall ordenes.c -o ordenes && ./ordenes",
+      "espera": { "clase": "exito", "salida": { "patron": "^en orden +8392358\\.0" } }
+    },
+    {
+      "id": "hilos",
+      "titulo": "Ocho hilos, doscientas veces",
+      "orden": "gcc -std=c23 -O3 -march=native -fopenmp -Wall hilos.c -o hilos && ./hilos",
+      "espera": { "clase": "exito", "salida": { "patron": "^ocho hilos, 200 veces, [2-9][0-9]* resultados" } },
+      "limites": { "segundos": 300 }
+    }
+  ],
+  "determinista": false
+}

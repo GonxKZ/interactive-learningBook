@@ -1,0 +1,127 @@
+{
+  "id": "particulas-en-cpu/bits",
+  "titulo": "Qué cambia los bits",
+  "archivos": [
+    "comun.hpp",
+    "rejilla.hpp",
+    "columnas.hpp",
+    "avx512.hpp",
+    "p0.cpp",
+    "p1.cpp",
+    "p4.cpp",
+    "p6.cpp",
+    "p10.cpp",
+    "comparar.cpp",
+    "al-reves.cpp",
+    "ceros.cpp",
+    "carriles.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "parejas",
+      "titulo": "Las comparaciones y los empujes",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -ffp-contract=off comparar.cpp -o comparar && ./comparar parejas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "4096 +16773120 +(\\d+) +\\d+ +\\1\\n"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 3072
+      }
+    },
+    {
+      "id": "cota",
+      "titulo": "Un paso sin rejilla y con ella",
+      "orden": "./comparar cota",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "se pasan 0\\n(.|\\n)*se pasan 0\\n"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 3072
+      }
+    },
+    {
+      "id": "muchos-pasos",
+      "titulo": "Mil pasos",
+      "orden": "./comparar pasos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "1000 pasos +1024 "
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 3072
+      }
+    },
+    {
+      "id": "al-reves",
+      "titulo": "Un reparto que no conserva el orden",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -ffp-contract=off p1.cpp -o p1 && g++ -std=c++23 -O2 -Wall -Wextra -ffp-contract=off al-reves.cpp -o al-reves\nfor pasos in 0 1 100; do\n  echo \"$pasos pasos: $(./p1 4096 $pasos 2026 | sha256sum | cut -c1-16) $(./al-reves 4096 $pasos 2026 | sha256sum | cut -c1-16)\"\ndone",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "100 pasos: a9045e7c602e5402 "
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 3072
+      }
+    },
+    {
+      "id": "fundidas",
+      "titulo": "Lo que pasa si el compilador puede juntar el producto y la suma",
+      "orden": "for v in p1 p4 p6 p10; do\n  for junta in fast off; do\n    g++ -std=c++23 -O2 -march=znver4 -ffp-contract=$junta $v.cpp -o suelta\n    echo \"$v $junta $(./suelta 4096 100 2026 | sha256sum | cut -c1-16)\"\n  done\ndone",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "p1 fast 0d29c14e7972b9c9"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 3072
+      }
+    },
+    {
+      "id": "ceros",
+      "titulo": "Elegir y multiplicar por cero",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -ffp-contract=off ceros.cpp -o ceros && ./ceros",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "del modelo +0 distintas"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 3072
+      }
+    },
+    {
+      "id": "carriles",
+      "titulo": "Los carriles que trabajan",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -ffp-contract=off carriles.cpp -o carriles && ./carriles",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "P6 4\\.\\d, P7 3\\.\\d"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 3072
+      }
+    }
+  ],
+  "determinista": true
+}

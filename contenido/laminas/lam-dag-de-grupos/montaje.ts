@@ -28,7 +28,16 @@ export interface Estado {
   readonly porDentro: 'estan' | 'fuera';
   /** Lo que se está contando, que es lo que se enciende. */
   readonly cuenta:
-    'todo' | 'cuatro' | 'por-fuera' | 'por-dentro' | 'dos' | 'medida' | 'otros-cuatro' | 'raiz' | 'corte';
+    | 'todo'
+    | 'cuatro'
+    | 'por-fuera'
+    | 'por-dentro'
+    | 'dos'
+    | 'medida'
+    | 'otros-cuatro'
+    | 'siguiente'
+    | 'raiz'
+    | 'corte';
 }
 export const REPOSO: Estado = { cuatro: 'puestos', porDentro: 'estan', cuenta: 'todo' };
 export const estadoDelPaso = pasosDe<Estado>({
@@ -39,6 +48,7 @@ export const estadoDelPaso = pasosDe<Estado>({
     { cuatro: 'puestos', porDentro: 'fuera', cuenta: 'dos' },
     { cuatro: 'puestos', porDentro: 'estan', cuenta: 'medida' },
     { cuatro: 'puestos', porDentro: 'estan', cuenta: 'otros-cuatro' },
+    { cuatro: 'puestos', porDentro: 'estan', cuenta: 'siguiente' },
     { cuatro: 'puestos', porDentro: 'estan', cuenta: 'raiz' },
     { cuatro: 'guardados', porDentro: 'fuera', cuenta: 'corte' },
   ],
@@ -51,11 +61,14 @@ const HONDO = 0.53;
 /** El vértice que cae en medio de la mesa. */
 const MEDIO: Vertice = [11, 13.5];
 type Piso = 0 | 1 | 2;
-/** Cada piso está más alto y más atrás que el de abajo, para que no lo tape. */
+/**
+ * Los pisos suben en escalera, hacia el fondo y a la izquierda. La luz también viene de la izquierda y corre las sombras
+ * hacia el otro lado. Con tan poca altura, la de cada piso cae en el rincón vacío del de abajo.
+ */
 const PISOS: readonly (readonly [x: number, y: number, z: number])[] = [
-  [0, 0.6, 6],
-  [2.5, 9.2, 0],
-  [5, 16.8, -6],
+  [10, 0, 8],
+  [1, 3, 0],
+  [-8, 6, -8],
 ];
 const FICHA = 0.5;
 const enElPiso = (piso: Piso, [vuelta, tubo]: Vertice, y = 0): V3 => {
@@ -165,35 +178,49 @@ const alambre = (
       hasta: enElPiso(piso, linea[(i + 1) % linea.length] ?? punto, FICHA + y),
       radio,
       material,
+      aparte: [0, 1.6, 0],
       ...mas,
     })),
   );
 
 /* — Lo que se escribe ————————————————————————————————————————————————————————————— */
 
-const CUERPO = 1.5;
-const anchoDe = (texto: string): number => (texto.length * 0.6 + 0.8) * CUERPO;
+const [CIFRA, LETRA] = [2.7, 1.9];
+/** Lo que se levanta un cartel para mirar a quien lee. */
+const DE_CARA: V3 = [32, 0, 0];
+/** Dos renglones. El que empieza por un número va más grande. */
 const cartel = (
   id: string,
-  pieza: string | null,
+  pieza: string,
   en: V3,
-  renglones: readonly string[],
+  [arriba, abajo]: readonly [arriba: string, abajo: string],
   mas: Mas = {},
-): Solido =>
-  caja(
+): Solido => {
+  const cuerpoDe = (texto: string): number => (/^\d/.test(texto) ? CIFRA : LETRA);
+  const largo = (texto: string): number => texto.length * 0.6 * cuerpoDe(texto);
+  return caja(
     id,
     pieza,
     en,
-    [Math.max(...renglones.map(anchoDe)), 0.3, (renglones.length * 1.25 + 0.5) * CUERPO],
+    [Math.max(largo(arriba), largo(abajo)) + 1.8, 0.3, (CIFRA + LETRA) * 1.25 + 0.8],
     'papel',
     {
       tono: 0.3,
-      impresos: renglones.map((texto, i) =>
-        letra(texto, CUERPO, [0, (i - (renglones.length - 1) / 2) * 1.25 * CUERPO]),
-      ),
+      impresos: [
+        letra(arriba, cuerpoDe(arriba), [0, -cuerpoDe(abajo) * 0.62]),
+        letra(abajo, cuerpoDe(abajo), [0, cuerpoDe(arriba) * 0.62]),
+      ],
+      giro: DE_CARA,
       ...mas,
     },
   );
+};
+const A_UN_LADO: Mas = { aparte: [-2.4, 0, 1] };
+/** Donde va el cartel de un piso: en el rincón de delante, a la izquierda, que las fichas dejan libre. */
+const enElRincon = (piso: Piso): V3 => {
+  const [x = 0, y = 0, z = 0] = PISOS[piso] ?? [];
+  return [x - 19.4, y + 0.6, z + 9.4];
+};
 
 /** Lo que hay entre lo que se junta y lo que sale: cada uno de los de arriba viene de todos los de abajo. */
 const tirantes = (
@@ -226,8 +253,8 @@ function enLaRosquilla([vuelta, tubo]: Vertice): V3 {
   const r = 0.35 + bulto;
   return [(1 + r * Math.cos(b)) * Math.cos(a), r * Math.sin(b), (1 + r * Math.cos(b)) * Math.sin(a)];
 }
-const ESCALA_DE_LA_RAIZ = 4.9;
-const SITIO_DE_LA_RAIZ: V3 = [-20.5, 14.6, -4];
+const ESCALA_DE_LA_RAIZ = 5.4;
+const SITIO_DE_LA_RAIZ: V3 = [10.5, 8.5, -15.5];
 const rosquilla = (mas: Mas): readonly Solido[] => {
   const puntos = RAIZ.vertices.map((uno): V3 => {
     const [x, y, z] = enLaRosquilla(uno);
@@ -277,26 +304,29 @@ const esfera = (piso: 0 | 1, mas: Mas): readonly Solido[] => {
   }));
 };
 
-const OJO: V3 = [-19.5, 1.9, 15.4];
+const OJO: V3 = [30, 1.4, 7];
+const DESDE_AQUI: V3 = [0, -8, 0];
 /** Una cámara que mira a las fichas, y por dónde las ve. */
 const camara = (mirando: boolean): readonly Solido[] => [
-  caja('camara', 'corte', [OJO[0] - 1.6, 0.6, OJO[2]], [3, 2.2, 2.2], 'resina', { giro: [0, 24, 0] }),
+  caja('camara', 'corte', [OJO[0] + 2.6, 0, OJO[2]], [2.8, 2.4, 2.2], 'resina', { giro: DESDE_AQUI }),
+  caja('camara/visor', 'corte', [OJO[0] + 3, 2.4, OJO[2]], [1.3, 0.6, 1.1], 'resina', { giro: DESDE_AQUI }),
   {
     id: 'camara/lente',
     pieza: 'corte',
     forma: 'cilindro',
-    en: [OJO[0] + 0.3, 1.7, OJO[2] - 0.7],
-    mide: [1.5, 1.2, 1.5],
+    en: [OJO[0] + 1.25, OJO[1] - 0.15, OJO[2] - 0.05],
+    mide: [1.7, 1.5, 1.7],
     material: 'aluminio',
-    giro: [0, 24, -90],
+    giro: [0, DESDE_AQUI[1], 90],
   },
+  // Una visual a los que se dibujan simplificados y otra a los que se dibujan enteros.
   ...(mirando
-    ? [...LOS_DOS, ...SUS_VECINOS].map((grupo): Solido => ({
-        id: `camara/ve-${String(grupo.numero)}`,
+    ? [LOS_DOS, SUS_VECINOS].map((grupos, cual): Solido => ({
+        id: `camara/ve-${String(cual)}`,
         pieza: 'corte',
         forma: 'hilo',
         en: OJO,
-        hasta: enElPiso(0, centroDe(grupo.contorno), FICHA),
+        hasta: enElPiso(0, centroDe(grupos.map(({ contorno }) => centroDe(contorno))), FICHA),
         radio: 0.07,
         material: 'oro',
         luz: 0.7,
@@ -313,13 +343,15 @@ const DE_TODOS = { material: 'papel', tonos: [0, -0.3] } as const;
 export function montaje(estado: Estado): Montaje {
   const { cuatro, porDentro, cuenta } = estado;
   const se = (...cuales: readonly Estado['cuenta'][]): number => (cuales.includes(cuenta) ? 0.7 : 0);
+  /** Una ficha entera encendida tiñe la mesa y a sus vecinas. Con esto basta para saber cuál es. */
+  const tenue = (...cuales: readonly Estado['cuenta'][]): number => se(...cuales) * 0.3;
   const guardados = cuatro === 'guardados';
   /** Lo que se levantan los cuatro cuando se cogen. */
   const alza = cuatro === 'levantados' ? 1.6 : 0;
-  /** Cada ficha se aparta de las demás de su piso, y cada piso, del de abajo. */
-  const aparta = (piso: Piso, grupo: Grupo): V3 => {
+  /** En su piso, cada ficha se aparta de las demás. */
+  const aparta = (grupo: Grupo): V3 => {
     const [vuelta, tubo] = centroDe(grupo.contorno);
-    return [(vuelta - MEDIO[0]) * 0.18, piso * 5, -(tubo - MEDIO[1]) * HONDO * 0.18 - piso * 2];
+    return [(vuelta - MEDIO[0]) * 0.18, 0, -(tubo - MEDIO[1]) * HONDO * 0.18];
   };
   const fichas = (
     pieza: string,
@@ -331,15 +363,16 @@ export function montaje(estado: Estado): Montaje {
       ficha(`grupo-${String(grupo.numero)}`, pieza, grupo, {
         material,
         tono: tonos[i % tonos.length] ?? 0,
-        aparte: aparta(como.piso, grupo),
+        aparte: aparta(grupo),
         ...como,
       }),
     );
   const solidos: readonly Solido[] = [
-    caja('mesa', null, [0, 0, 6], [36, 0.6, 24], 'carton', { tono: 0.25 }),
     // Abajo, la malla original. Si se dibujan sus padres, los cuatro no están.
-    ...(guardados ? [] : fichas('hojas/cuatro', CUATRO, DE_ESTOS, { piso: 0, y: alza, luz: se('cuatro') })),
-    ...fichas('hojas', SUS_VECINOS, DE_LOS_OTROS, { piso: 0, luz: se('corte') }),
+    ...(guardados
+      ? []
+      : fichas('hojas/cuatro', CUATRO, DE_ESTOS, { piso: 0, y: alza, luz: tenue('cuatro') })),
+    ...fichas('hojas', SUS_VECINOS, DE_LOS_OTROS, { piso: 0 }),
     ...alambre(
       'por-fuera',
       'hojas/por-fuera',
@@ -358,13 +391,13 @@ export function montaje(estado: Estado): Montaje {
           { piso: 0, y: porDentro === 'fuera' ? 2.6 : alza, material: 'plastico', radio: 0.13 },
           { luz: se('por-dentro') },
         )),
-    cartel('cartel-0', 'hojas', [9.4, 0.6, 14.4], ['512 grupos', '65 536 triángulos']),
+    cartel('cartel-0', 'hojas', enElRincon(0), ['65 536', 'triángulos'], A_UN_LADO),
     // En medio, la mitad de triángulos.
     ...fichas('arriba/dos', LOS_DOS, DE_ESTOS, {
       piso: guardados ? 0 : 1,
-      luz: se('dos', 'otros-cuatro', 'corte'),
+      luz: tenue('dos', 'otros-cuatro', 'corte'),
     }),
-    ...fichas('arriba', LOS_OTROS_DOS, DE_LOS_OTROS, { piso: 1, luz: se('otros-cuatro') }),
+    ...fichas('arriba', LOS_OTROS_DOS, DE_LOS_OTROS, { piso: 1, luz: tenue('otros-cuatro') }),
     ...alambre(
       'por-fuera-arriba',
       'arriba/otros-cuatro',
@@ -381,23 +414,23 @@ export function montaje(estado: Estado): Montaje {
     }),
     ...(guardados ? [] : tirantes('de-cuatro-a-dos', 'arriba/dos', CUATRO, LOS_DOS, 0, { luz: se('dos') })),
     ...tirantes('de-los-otros', 'arriba', SUS_VECINOS, LOS_OTROS_DOS, 0),
-    cartel('cartel-1', 'arriba', [11.9, 9.2, 8.2], ['258 grupos', '32 768 triángulos']),
+    cartel('cartel-1', 'arriba', enElRincon(1), ['32 768', 'triángulos'], A_UN_LADO),
     // Arriba, otra vez la mitad.
-    ...fichas('raiz', NIVEL_DOS, DE_TODOS, { piso: 2, luz: 0 }),
+    ...fichas('siguiente', NIVEL_DOS, DE_TODOS, { piso: 2, luz: tenue('siguiente') }),
     ...tirantes(
       'de-los-cuatro-de-arriba',
-      'raiz',
+      'siguiente',
       [...(guardados ? [] : LOS_DOS), ...LOS_OTROS_DOS],
       NIVEL_DOS,
       1,
     ),
-    cartel('cartel-2', 'raiz', [14.4, 16.8, 2.2], ['132 grupos', '16 392 triángulos']),
+    cartel('cartel-2', 'siguiente', enElRincon(2), ['16 392', 'triángulos'], A_UN_LADO),
     ...rosquilla({ luz: se('raiz') }),
-    cartel('cartel-3', 'raiz', [-20.5, 10.4, 3.4], ['1 grupo', '74 triángulos'], { luz: se('raiz') * 0.4 }),
-    cartel('medida', 'medida', [-20.5, 5.6, 9.2], ['se aparta', '0,0029'], { luz: se('medida') * 0.4 }),
+    cartel('cartel-3', 'raiz', [24.5, 6, -12.5], ['74', 'triángulos'], { luz: se('raiz') * 0.4 }),
+    cartel('medida', 'medida', [24.5, 3, -5], ['se aparta', '0,0029'], { luz: se('medida') * 0.4 }),
     ...(cuenta === 'medida' ? [...esfera(0, { luz: 0.7 }), ...esfera(1, { luz: 0.7 })] : []),
     ...camara(cuenta === 'corte'),
-    cartel('corte', 'corte', [-20.5, 0.6, 20.6], ['desde a 4', '304 grupos'], { luz: se('corte') * 0.4 }),
+    cartel('corte', 'corte', [21.5, 0.6, 14], ['38 656', 'triángulos'], { luz: se('corte') * 0.4 }),
   ];
   return conCamara(solidos, { grados: -14, altura: 40 });
 }

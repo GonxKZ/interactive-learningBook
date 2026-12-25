@@ -108,6 +108,8 @@ interface Etiqueta {
   readonly id: IdPieza;
   readonly nombre: string;
   readonly dice: string;
+  /** Si ahí ya no está lo que se guardó. */
+  readonly mal?: boolean;
   readonly tramo: Tramo;
 }
 
@@ -145,12 +147,19 @@ function etiquetasDe(estado: Estado): readonly Etiqueta[] {
   const valor = palabraEn(sram, configuracion.quietas);
   const rotos = fallo?.clase === 'vuelta';
   const todas: readonly Etiqueta[] = [
-    { id: 'caja', nombre: 'caja', dice: loQueDiceLaCaja(estado), tramo: caja },
+    {
+      id: 'caja',
+      nombre: 'caja',
+      dice: loQueDiceLaCaja(estado),
+      mal: estropeadas(estado).length > 0,
+      tramo: caja,
+    },
     { id: 'quietas', nombre: 'quietas', dice: valor === null ? 'ruido' : String(valor), tramo: quietas },
     {
       id: 'registros',
       nombre: 'R7 y LR',
       dice: rotos ? 'estropeados' : haGuardado(estado) ? 'guardados' : 'sin guardar',
+      mal: rotos,
       tramo: registros,
     },
     { id: 'puntos', nombre: 'pantalla', dice: loQueDiceLaPantalla(estado), tramo: puntos },
@@ -244,12 +253,12 @@ function Sram(props: Props) {
           })}
         </svg>
         <div className="mpu__etiquetas">
-          {etiquetas.map(({ id, nombre, dice, tramo }) => (
+          {etiquetas.map(({ id, nombre, dice, mal = false, tramo }) => (
             <span
               key={id}
               className="mpu__etiqueta"
               data-id={id}
-              data-mal={/cambiada|estropeados/u.test(dice) ? '' : undefined}
+              data-mal={mal ? '' : undefined}
               style={banda(filas, tramo)}
               {...pieza(id)}
             >
@@ -527,7 +536,7 @@ function viajes({
         return [{ desde: 'programa', hacia: dondeCae(estado, suceso.direccion), que: '01' }];
       case 'cuenta':
         return [
-          { desde: 'caja', hacia: 'programa', que: '256', tramo: [0, 0.5] },
+          { desde: 'caja', hacia: 'programa', que: String(PARTICULAS), tramo: [0, 0.5] },
           { desde: 'programa', hacia: 'quietas', que: String(suceso.quietas), tramo: [0.5, 1] },
         ];
       case 'falla': {

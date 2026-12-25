@@ -296,13 +296,17 @@ function viajes({ sucesos }: { readonly sucesos: Props['sucesos'] }): readonly V
       const que = miembro === null ? 'relleno' : sinComillas(decir(PUNTO[miembro]));
       return [{ desde: idDeTramo('escribe', suceso.tramo), hacia: `archivo/byte-${desde}`, que }];
     }
-    if (suceso.tipo !== 'lee' || suceso.lectura.valor === null) return [];
-    const { tramo, lectura } = suceso;
+    if (suceso.tipo !== 'lee') return [];
+    const {
+      tramo,
+      lectura: { valor },
+    } = suceso;
+    if (valor === null) return [];
     return [
       {
         desde: `archivo/byte-${tramo.desde}`,
         hacia: idDeTramo('lee', tramo),
-        que: sinComillas(decir(lectura.valor ?? PUNTO[lectura.miembro])),
+        que: sinComillas(decir(valor)),
       },
     ];
   });

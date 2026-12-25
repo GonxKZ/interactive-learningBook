@@ -1,0 +1,519 @@
+@import '../formas/formas.css';
+
+/*
+ * Lo que es de quien llama va en papel teñido y escrito a máquina, y lo del procedimiento, en papel blanco e impreso. Al
+ * pegar un recorte de la primera hoja en la segunda se ve de dónde viene.
+ */
+@layer componentes {
+  .pornombre {
+    --de-fuera: color-mix(in oklab, var(--acento-suave) 62%, var(--papel-elevado));
+    --caja: 1.5rem;
+    --margen: 0.875rem;
+    /* Lo que ocupa «suma(» a máquina. Debajo, impreso, mide menos y las columnas siguen a la misma altura. */
+    --quien: calc((var(--letras) + 1) * 0.4875rem + 0.125rem);
+
+    gap: 0.25rem;
+  }
+
+  .pornombre__hoja {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.25rem;
+    padding-block: 0.3125rem;
+    padding-inline: var(--margen) 0.25rem;
+    border: var(--trazo) solid var(--linea-firme);
+    border-radius: 2px;
+    background: var(--papel-elevado);
+    box-shadow: 0 1px 2px -1px var(--sombra-de-papel);
+  }
+
+  .pornombre__hoja[data-de='quien-llama'] {
+    margin-block-start: 0.4375rem;
+    background: var(--de-fuera);
+    font-family: var(--letra-codigo);
+  }
+
+  /* Las pestañas cuelgan del borde de arriba, que es por donde entran los argumentos. */
+  .pornombre__hoja[data-de='procedimiento'] {
+    padding-block-start: 0;
+  }
+
+  /* El programa es lo que encoge cuando no cabe todo. */
+  .formas > .pornombre__hoja[data-de='procedimiento'] {
+    flex: 0 1 auto;
+    grid-template-rows: auto minmax(5.5rem, max-content) auto;
+    min-block-size: 0;
+  }
+
+  /* — Las variables ———————————————————————————————————————————————————————————— */
+
+  .pornombre__memoria {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.5rem;
+    align-items: start;
+    min-block-size: var(--dedo);
+  }
+
+  .pornombre__array {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: start;
+  }
+
+  .pornombre__variable {
+    display: grid;
+    grid-template-columns: auto auto;
+  }
+
+  .pornombre__nombre {
+    margin-inline-end: 0.1875rem;
+    line-height: var(--caja);
+  }
+
+  [data-de='procedimiento'] .pornombre__nombre {
+    font-family: var(--letra-prosa);
+    font-style: italic;
+  }
+
+  .pornombre__caja {
+    display: grid;
+    grid-column: 2;
+    place-items: center;
+    box-sizing: border-box;
+    min-inline-size: var(--caja);
+    block-size: var(--caja);
+    padding-inline: 0.125rem;
+    border: var(--trazo) solid var(--linea-firme);
+    background: var(--papel-elevado);
+    font-family: var(--letra-codigo);
+    font-size: var(--letra-de-dato);
+    font-weight: inherit;
+  }
+
+  .pornombre__caja[data-vacia] {
+    border-style: dashed;
+  }
+
+  /* Las casillas de un array comparten la raya, y aun así cada una se queda con lo que se acierta con el dedo. */
+  .pornombre__array .pornombre__caja {
+    min-inline-size: calc(var(--caja) + var(--trazo));
+  }
+
+  .pornombre__variable + .pornombre__variable > .pornombre__caja:first-child {
+    margin-inline-start: calc(-1 * var(--trazo));
+  }
+
+  .pornombre__variable[data-cambiada] > .pornombre__caja {
+    box-shadow: inset 0 0 0 2px var(--acento);
+  }
+
+  .pornombre__debajo {
+    display: flex;
+    grid-column: 2;
+    gap: 2px;
+    justify-content: center;
+    block-size: 1.0625rem;
+    color: var(--tinta-secundaria);
+    font-size: var(--letra-chica);
+    line-height: 1rem;
+  }
+
+  [data-de='procedimiento'] .pornombre__debajo:empty {
+    display: none;
+  }
+
+  /* Una bandera clavada en la variable que mira ese parámetro. */
+  .pornombre__bandera {
+    --color: var(--acento);
+
+    position: relative;
+    box-sizing: border-box;
+    min-inline-size: 0.9375rem;
+    block-size: 0.875rem;
+    margin-block-start: 0.1875rem;
+    background: var(--color);
+    print-color-adjust: exact;
+    color: var(--sobre-acento);
+    font-family: var(--letra-prosa);
+    font-size: 0.75rem;
+    font-style: italic;
+    line-height: 0.71875rem;
+    text-align: center;
+  }
+
+  .pornombre__bandera::before {
+    position: absolute;
+    inset-block-end: calc(100% - 0.5px);
+    inset-inline: 0;
+    block-size: calc(0.1875rem + 0.5px);
+    background: var(--color);
+    clip-path: polygon(50% 0, 100% 100%, 0 100%);
+    content: '';
+  }
+
+  .pornombre__bandera[data-encendida] {
+    --color: var(--tinta);
+  }
+
+  .pornombre__rotulo {
+    color: var(--tinta-secundaria);
+    font-family: var(--letra-interfaz);
+    font-size: var(--letra-chica);
+    line-height: 1;
+  }
+
+  /* El nombre de la hoja, en una pestaña. */
+  [data-de='quien-llama'] .pornombre__rotulo {
+    position: absolute;
+    inset-block-start: -0.5rem;
+    inset-inline-end: 0.375rem;
+    padding: 0.0625rem 0.3125rem;
+    border: var(--trazo) solid var(--linea-firme);
+    border-radius: 2px;
+    background: var(--papel-elevado);
+  }
+
+  /* — La llamada y, justo debajo, los parámetros que la reciben ———————————————————— */
+
+  .pornombre__llamada,
+  .pornombre__cabecera {
+    display: grid;
+    grid-template-columns: var(--quien) repeat(var(--cuantos), minmax(0, 7rem));
+    column-gap: 0.125rem;
+    font-family: var(--letra-codigo);
+    font-size: var(--letra-de-dato);
+    white-space: nowrap;
+  }
+
+  .pornombre__quien {
+    line-height: 1.5rem;
+  }
+
+  .pornombre__cabecera {
+    font-family: var(--letra-prosa);
+    font-size: var(--cuerpo-interfaz);
+  }
+
+  .pornombre__cabecera .pornombre__quien {
+    align-self: end;
+  }
+
+  .pornombre__argumento {
+    display: grid;
+    align-content: start;
+    line-height: 1.5rem;
+  }
+
+  /* Un trozo de la hoja de quien llama, cortado con tijera. */
+  .pornombre__recorte {
+    display: inline-block;
+    padding-inline: 0.3125rem;
+    border: var(--trazo) solid var(--linea-firme);
+    background: var(--de-fuera);
+    box-shadow:
+      0 1px 0 var(--linea-firme),
+      1px 2px 3px -1px var(--sombra-de-papel);
+    font-family: var(--letra-codigo);
+    font-size: var(--letra-de-dato);
+    line-height: 1.125rem;
+    text-indent: 0;
+    rotate: -1deg;
+  }
+
+  .pornombre__argumento:nth-child(odd) .pornombre__recorte {
+    rotate: 0.8deg;
+  }
+
+  /* Por nombre no es un papel, es un taco: se arranca uno cada vez que hace falta. */
+  .pornombre__recorte[data-taco] {
+    margin-inline-end: 0.3125rem;
+    box-shadow:
+      2px 2px 0 -1px var(--de-fuera),
+      2px 2px 0 0 var(--linea-firme),
+      4px 4px 0 -1px var(--de-fuera),
+      4px 4px 0 0 var(--linea-firme),
+      5px 6px 4px -1px var(--sombra-de-papel);
+  }
+
+  .pornombre__renglon > .pornombre__recorte {
+    margin-inline: 1px 2px;
+  }
+
+  .pornombre__recorte[data-recien] {
+    background: var(--acento);
+    color: var(--sobre-acento);
+  }
+
+  .pornombre__recorte[data-encendida] {
+    outline: 2px solid var(--acento);
+  }
+
+  /* Lo que ha dado cada uno, una papeleta por cada vez que se ha calculado. */
+  .pornombre__quien > small {
+    display: block;
+    color: var(--tinta-secundaria);
+    font-family: var(--letra-interfaz);
+    font-size: var(--letra-chica);
+    line-height: 1.0625rem;
+  }
+
+  .pornombre__fajo {
+    display: flex;
+    align-items: center;
+    min-block-size: 1.0625rem;
+  }
+
+  .pornombre__fajo > i {
+    flex: none;
+    box-sizing: border-box;
+    inline-size: 3px;
+    block-size: 1rem;
+    border: var(--trazo) solid var(--linea-firme);
+    border-inline-end: 0;
+    background: var(--papel-elevado);
+  }
+
+  .pornombre__papeleta {
+    flex: none;
+    box-sizing: border-box;
+    min-inline-size: 0.8125rem;
+    padding-inline: 0.1875rem;
+    border: var(--trazo) solid var(--linea-firme);
+    background: var(--papel-elevado);
+    font-size: var(--letra-chica);
+    font-weight: inherit;
+    line-height: 0.9375rem;
+    text-align: center;
+  }
+
+  .pornombre__papeleta + .pornombre__papeleta {
+    margin-inline-start: 1px;
+  }
+
+  .pornombre__papeleta[data-vacia] {
+    border-style: dashed;
+    background: none;
+    color: var(--tinta-secundaria);
+  }
+
+  .pornombre .pornombre__papeleta[data-nueva] {
+    border-color: var(--acento);
+    background: var(--acento);
+    color: var(--sobre-acento);
+  }
+
+  .pornombre__papeleta[data-en-camino] {
+    visibility: hidden;
+  }
+
+  .pornombre__modo {
+    display: grid;
+    align-content: space-between;
+    justify-items: center;
+    justify-self: start;
+    box-sizing: border-box;
+    min-inline-size: 2.75rem;
+    min-block-size: 2.75rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    line-height: 1.5rem;
+  }
+
+  button.pornombre__modo {
+    position: relative;
+    cursor: pointer;
+  }
+
+  /* Lo oye quien no ve la pestaña. */
+  .pornombre__que-hace {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* Por nombre pasa el papel tal como está. Por valor, no. */
+  .pornombre__via {
+    padding: 0.125rem 0.3125rem 0.1875rem;
+    border: var(--trazo) solid var(--linea-firme);
+    border-block-start: 0;
+    border-radius: 0 0 4px 4px;
+    font: var(--letra-chica) / 1.2 var(--letra-interfaz);
+  }
+
+  .pornombre__via[data-modo='nombre'] {
+    background: var(--de-fuera);
+  }
+
+  button.pornombre__modo > .pornombre__via {
+    border-color: var(--acento);
+    color: var(--acento);
+  }
+
+  /* — El programa —————————————————————————————————————————————————————————————— */
+
+  .pornombre__programa.banco__desliza {
+    /* Lo que deja la hoja a la derecha: con más taparía su borde. */
+    --contorno: 3px;
+  }
+
+  .pornombre__programa {
+    font-family: var(--letra-prosa);
+    font-size: clamp(0.8125rem, 0.45rem + 2.4cqi, 1rem);
+    line-height: 1.3;
+  }
+
+  .pornombre__renglon {
+    display: block;
+    /* Lo que no cabe sigue más adentro. */
+    padding-inline-start: calc(var(--nivel) * 0.75rem + 1.75rem);
+    text-indent: -1.5rem;
+  }
+
+  .pornombre__renglon[data-actual] {
+    background: var(--acento-tenue);
+    box-shadow: inset 3px 0 0 var(--acento);
+  }
+
+  .pornombre__renglon[data-mal] {
+    background: repeating-linear-gradient(-45deg, var(--acento-suave) 0 4px, transparent 4px 8px);
+  }
+
+  /* Lo que pone la regla alrededor del cuerpo. */
+  .pornombre__renglon[data-anadido] {
+    color: var(--tinta-secundaria);
+  }
+
+  .pornombre__renglon s {
+    color: var(--tinta-secundaria);
+    font-style: italic;
+  }
+
+  /* — De una hoja a la otra ———————————————————————————————————————————————————— */
+
+  /* El procedimiento llega hasta las variables de quien llama. Se enciende cuando escribe en ellas. */
+  .pornombre__alcance {
+    position: absolute;
+    z-index: 1;
+    inset-block: 1rem -0.75rem;
+    inset-inline-start: 0.25rem;
+    inline-size: 0.375rem;
+    border: 1.5px solid var(--linea-firme);
+    border-block-end: 0;
+    border-inline-end: 0;
+    border-start-start-radius: 3px;
+  }
+
+  .pornombre__alcance::after {
+    position: absolute;
+    inset-block-start: calc(-0.25rem - 1px);
+    inset-inline-end: -0.1875rem;
+    inline-size: 0.3125rem;
+    block-size: 0.5rem;
+    background: var(--linea-firme);
+    clip-path: polygon(0 0, 100% 50%, 0 100%);
+    content: '';
+  }
+
+  .pornombre__alcance:is([data-escribe], [data-encendida]) {
+    border-color: var(--acento);
+    border-width: 2.5px;
+    border-block-end: 0;
+    border-inline-end: 0;
+  }
+
+  .pornombre__alcance:is([data-escribe], [data-encendida])::after {
+    background: var(--acento);
+  }
+
+  /* Con la letra al doble no hay columnas que valgan: todo sigue en el renglón de abajo y se desliza a la vez. */
+  @container vista (max-width: 12.99rem) {
+    .pornombre__llamada,
+    .pornombre__cabecera {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.25rem 0.5rem;
+    }
+
+    .formas > .pornombre__hoja[data-de='procedimiento'] {
+      display: flex;
+      flex: none;
+      flex-direction: column;
+    }
+  }
+
+  /* En media hoja no caben las papeletas viejas, y se quedan en el canto. */
+  @container vista (max-width: 16.99rem) {
+    .pornombre__papeleta:not(:last-child) {
+      min-inline-size: 0;
+      inline-size: 4px;
+      padding: 0;
+      block-size: 1rem;
+    }
+
+    .pornombre__papeleta:not(:last-child) > span {
+      display: none;
+    }
+
+    .pornombre__papeleta + .pornombre__papeleta {
+      margin-inline-start: -1px;
+    }
+  }
+
+  /* Ni hace falta decir de quién son las variables que están en su hoja. */
+  @container vista (max-width: 25.99rem) {
+    .pornombre__via > span,
+    [data-de='procedimiento'] .pornombre__rotulo {
+      display: none;
+    }
+  }
+
+  @container vista (min-width: 26rem) {
+    .pornombre {
+      --caja: 2rem;
+      --margen: 1.5rem;
+
+      gap: 0.5rem;
+    }
+
+    .pornombre__hoja {
+      gap: 0.5rem;
+      padding-block: 0.625rem;
+      padding-inline-end: 0.75rem;
+    }
+
+    .pornombre__alcance {
+      inset-block-start: 1.625rem;
+      inset-inline-start: 0.5rem;
+      inline-size: 0.6875rem;
+    }
+
+    .pornombre__hoja[data-de='procedimiento'] {
+      grid-template-areas: 'cabecera cabecera' 'programa memoria';
+      grid-template-rows: auto minmax(5.5rem, max-content);
+      grid-template-columns: minmax(0, 1fr) auto;
+      column-gap: 1rem;
+    }
+
+    .pornombre__cabecera {
+      grid-area: cabecera;
+    }
+
+    .pornombre__programa {
+      grid-area: programa;
+    }
+
+    [data-de='procedimiento'] > .pornombre__memoria {
+      grid-area: memoria;
+      flex-direction: column;
+      align-items: end;
+    }
+  }
+}

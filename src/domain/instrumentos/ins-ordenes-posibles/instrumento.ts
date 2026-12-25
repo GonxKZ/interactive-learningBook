@@ -101,8 +101,8 @@ export const mesaDeOrdenes: Mesa<Configuracion, Estado, Accion, Suceso> = {
           if (enMedio) return 3;
           return antes && despues ? 2 : antes ? 0 : 1;
         },
-        explicacion: () =>
-          'El primer argumento va entero, así que `g` se llama antes de empezarlo o después de acabarlo. En C++14 también se podía en medio, con el `new` hecho y el `unique_ptr` sin hacer, y ese `A` no lo liberaba nadie.',
+        explicacion: (finales) =>
+          `El primer argumento va entero, así que quedan ${finales.length === 2 ? 'dos momentos' : `${finales.length} momentos`}, antes de empezarlo y después de acabarlo. En C++14 también se podía en medio, con el \`new\` hecho y el \`unique_ptr\` sin hacer, y ese \`A\` no lo liberaba nadie.`,
       },
       fotogramas: [0, 1, 2, 3],
     },

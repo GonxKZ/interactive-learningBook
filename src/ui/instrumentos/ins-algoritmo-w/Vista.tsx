@@ -75,12 +75,12 @@ function Trozos({
     <div className="algoritmo-w__trozos">
       <Cede minimo={6}>
         {enRenglones(arbol).map(({ nodo: uno, nivel }) => {
-          const suyo = ultimo?.tipos.get(uno.numero);
+          const suyo = ultimo?.tipos[uno.numero - 1] ?? null;
           const sangria: Medidas = { '--nivel': nivel };
           return (
             <p key={uno.numero} style={sangria} data-actual={uno.numero === nodo ? '' : undefined}>
               <code>{nombreDe(uno)}</code>
-              {suyo === undefined ? <s /> : <b>{escribirTipo(entero(suyo, ultimo?.sabido ?? []))}</b>}
+              {suyo === null ? <s /> : <b>{escribirTipo(entero(suyo, ultimo?.sabido ?? []))}</b>}
             </p>
           );
         })}
@@ -119,20 +119,12 @@ function Suelto({ tipo }: { readonly tipo: string }) {
 }
 
 /** Lo que se está haciendo, en grande. Al señalar una igualdad de antes, esa. */
-function LoDeAhora({
-  paso,
-  mirada,
-  numero,
-}: {
-  readonly paso: Paso | null;
-  readonly mirada: Igualdad | undefined;
-  readonly numero: number;
-}) {
+function LoDeAhora({ paso, mirada }: { readonly paso: Paso | null; readonly mirada: Igualdad | undefined }) {
   if (mirada !== undefined)
     return (
       <>
         <p>
-          La {numero}, por <code>{mirada.trozo}</code>
+          Por <code>{mirada.trozo}</code>
         </p>
         <Casados uno={mirada.uno} otro={mirada.otro} />
       </>
@@ -224,7 +216,7 @@ function Vista({ estado, paso, pieza, relacion }: Props) {
             )}
           </div>
           <div className="algoritmo-w__ahora">
-            <LoDeAhora paso={ultimo} mirada={enLaMesa} numero={cual + 1} />
+            <LoDeAhora paso={ultimo} mirada={enLaMesa} />
           </div>
           <i {...relacion('igualdades', 'letras')} />
         </div>

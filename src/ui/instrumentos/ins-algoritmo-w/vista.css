@@ -315,10 +315,23 @@
     border-block-end: 1px dotted var(--linea-firme);
   }
 
-  /* En media página, los números dicen solos qué son: debajo pone «La 3, por…». */
+  /* En media página, los números dicen solos qué son: debajo de ellos pone de dónde sale la que está encendida. */
   @container vista (max-width: 25rem) {
     .algoritmo-w__iguala .algoritmo-w__grupo > span:first-child {
       display: none;
+    }
+  }
+
+  /* En media página de un portátil también caben las cinco piezas de `(int -> int) -> t9` en un renglón. */
+  @container vista (12rem < width < 17.5rem) {
+    .algoritmo-w__casados {
+      gap: 3px;
+      font-size: 0.75rem;
+    }
+
+    .algoritmo-w__casados > .formas-caja {
+      min-inline-size: 1.75rem;
+      padding-inline: 0.25rem;
     }
   }
 

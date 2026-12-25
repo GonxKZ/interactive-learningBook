@@ -86,10 +86,10 @@ describe('cada trozo del programa', () => {
     const arbol = arbolDe('fn f => fn x => f (f x)');
     const pasos = recorrer(arbol, true);
     const tipos = (cual: number): readonly string[] => {
-      const { tipos: suyos, sabido } = pasos[cual] ?? { tipos: new Map(), sabido: [] };
+      const paso = pasos[cual];
       return todos(arbol).map(({ numero }) => {
-        const suyo = suyos.get(numero);
-        return suyo === undefined ? '' : escribirTipo(entero(suyo, sabido));
+        const suyo = paso?.tipos[numero - 1] ?? null;
+        return suyo === null ? '' : escribirTipo(entero(suyo, paso?.sabido ?? []));
       });
     };
     // fn f, fn x, f (f x), f, f x, f, x

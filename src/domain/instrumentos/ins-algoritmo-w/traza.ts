@@ -23,8 +23,8 @@ export interface Igualdad {
 }
 
 interface Comun {
-  /** El tipo de cada trozo por el que ya se ha pasado. */
-  readonly tipos: ReadonlyMap<number, Tipo>;
+  /** El tipo de cada trozo por el que ya se ha pasado. El del número 1 está en la primera casilla. */
+  readonly tipos: readonly (Tipo | null)[];
   readonly sabido: Sabido;
   readonly conocidos: readonly Conocido[];
   readonly igualdades: readonly Igualdad[];
@@ -74,7 +74,7 @@ function cambiar(tipo: Tipo, cambio: ReadonlyMap<number, Tipo>): Tipo {
 
 export function recorrer(arbol: Nodo, restriccion: boolean): readonly Paso[] {
   const pasos: Paso[] = [];
-  let tipos: ReadonlyMap<number, Tipo> = new Map();
+  let tipos: readonly (Tipo | null)[] = [];
   let sabido: Sabido = [];
   let conocidos: readonly Conocido[] = [];
   let igualdades: readonly Igualdad[] = [];
@@ -101,7 +101,9 @@ export function recorrer(arbol: Nodo, restriccion: boolean): readonly Paso[] {
   };
 
   const apuntar = ({ numero }: Nodo, suyo: Tipo): Tipo => {
-    tipos = new Map(tipos).set(numero, suyo);
+    tipos = Array.from({ length: Math.max(tipos.length, numero) }, (_, lugar) =>
+      lugar === numero - 1 ? suyo : (tipos[lugar] ?? null),
+    );
     return suyo;
   };
 

@@ -1,0 +1,229 @@
+/*
+ * El cuaderno, el tablero y el reparto de una función. El tablero tiene un cuadro por función, con un margen a la
+ * izquierda para el número de cada fila.
+ */
+@import '../formas/formas.css';
+
+@layer componentes {
+  .familia {
+    --margen: 13px;
+    --hueco: 4px;
+    --cuaderno: 2.75rem;
+    --reparto: 2.875rem;
+    --cabeza: 0.875rem;
+    --letra: 0.6875rem;
+    /* Cuadros de verdad mientras quepan, y nunca más bajos de lo que se acierta con el dedo. */
+    --ancho-de-cuadro: calc((100cqi - var(--margen)) / var(--columnas));
+    --alto-de-cuadro: clamp(
+      24px,
+      (var(--alto-de-dibujo, 30rem) - var(--cuaderno) - var(--reparto) - var(--cabeza) - 2 * var(--hueco)) /
+        var(--filas),
+      var(--ancho-de-cuadro)
+    );
+
+    display: grid;
+    gap: var(--hueco);
+    grid-template-columns: minmax(0, 1fr);
+    font-size: 0.75rem;
+    line-height: 1.2;
+  }
+
+  .familia,
+  .familia * {
+    box-sizing: border-box;
+  }
+
+  .familia :where(b, i, small, p) {
+    margin: 0;
+    font-size: inherit;
+    font-style: normal;
+    font-weight: inherit;
+  }
+
+  .familia :where(small) {
+    color: var(--tinta-secundaria);
+    font-size: var(--letra);
+  }
+
+  /* — El cuaderno ——————————————————————————————————————————————————————————————— */
+
+  .familia__cuaderno {
+    display: grid;
+    grid-template-columns: auto repeat(var(--apuntadas), minmax(24px, 1fr));
+    block-size: var(--cuaderno);
+    border-block-end: 1px solid var(--linea-firme);
+  }
+
+  .familia__cuaderno > span {
+    display: grid;
+    grid-template-rows: repeat(3, minmax(0, 1fr));
+    align-items: center;
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  .familia__renglones {
+    padding-inline-end: 0.375rem;
+  }
+
+  .familia__pareja {
+    justify-items: center;
+    border-inline-start: 1px solid var(--linea);
+    font-family: var(--letra-codigo);
+    font-size: var(--letra);
+  }
+
+  .familia__pareja > [data-valor] {
+    font-weight: var(--peso-fuerte);
+  }
+
+  .familia__pareja[data-ahora] {
+    background: var(--acento-suave);
+    print-color-adjust: exact;
+  }
+
+  /* — El tablero ————————————————————————————————————————————————————————————————— */
+
+  .familia__cabecera,
+  .familia__fila {
+    display: grid;
+    grid-template-columns: var(--margen) repeat(var(--columnas), minmax(0, 1fr));
+    align-items: center;
+  }
+
+  .familia__cabecera {
+    block-size: var(--cabeza);
+    font-family: var(--letra-codigo);
+    text-align: center;
+  }
+
+  .familia__fila {
+    block-size: var(--alto-de-cuadro);
+  }
+
+  .familia__fila > small {
+    font-family: var(--letra-codigo);
+    white-space: nowrap;
+  }
+
+  /* En un teléfono solo cabe el número. */
+  .familia__fila > small > span {
+    display: none;
+  }
+
+  /* La de las que solo suman va separada de las demás. */
+  .familia__fila[data-a='1'] {
+    border-block-end: 2px solid var(--tinta);
+  }
+
+  .familia__funcion {
+    display: grid;
+    place-items: center;
+    block-size: 100%;
+    border: solid var(--linea);
+    border-width: 0 1px 1px 0;
+    color: var(--tinta-secundaria);
+    font-family: var(--letra-codigo);
+    font-size: 0.8125rem;
+    letter-spacing: 0.15em;
+  }
+
+  .familia__funcion[data-chocan] {
+    background: var(--tinta);
+    font-weight: var(--peso-fuerte);
+    print-color-adjust: exact;
+  }
+
+  .familia .familia__funcion[data-chocan] > b {
+    color: var(--papel-elevado);
+  }
+
+  .familia__funcion[data-marcada] {
+    outline: 2px solid var(--acento);
+    outline-offset: -2px;
+  }
+
+  /* — El reparto de una función —————————————————————————————————————————————————————— */
+
+  .familia__reparto {
+    display: grid;
+    gap: 2px;
+    block-size: var(--reparto);
+  }
+
+  .familia__reparto > p {
+    font-family: var(--letra-codigo);
+    font-size: var(--letra);
+  }
+
+  .familia__reparto > div {
+    display: grid;
+    grid-template-columns: repeat(var(--columnas), minmax(0, 1fr));
+    padding-inline-start: var(--margen);
+  }
+
+  .familia__reparto span {
+    display: grid;
+    justify-items: center;
+    border-inline-end: 1px solid var(--linea);
+    font-family: var(--letra-codigo);
+    font-size: var(--letra);
+    line-height: 1.15;
+  }
+
+  .familia__reparto i {
+    color: var(--tinta-secundaria);
+  }
+
+  .familia__reparto b {
+    inline-size: 100%;
+    border-block-start: 1px solid var(--linea-firme);
+    font-weight: var(--peso-fuerte);
+    text-align: center;
+  }
+
+  .familia__reparto [data-suya] {
+    background: var(--acento-suave);
+    print-color-adjust: exact;
+  }
+
+  .familia__reparto [data-suya] > i {
+    color: var(--tinta);
+    font-weight: var(--peso-fuerte);
+  }
+
+  @container vista (min-width: 24rem) {
+    .familia {
+      --margen: 2.75rem;
+    }
+
+    .familia__fila > small > span {
+      display: inline;
+    }
+  }
+
+  /* Con la letra al doble en un teléfono, el dibujo crece menos que la letra y se desliza hacia los lados. */
+  @container vista (max-width: 12rem) {
+    .familia {
+      --margen: 20px;
+      --letra: 15px;
+      --cuaderno: 60px;
+      --reparto: 60px;
+      --cabeza: 18px;
+      --alto-de-cuadro: 30px;
+
+      inline-size: 310px;
+      font-size: 15px;
+    }
+
+    .familia__funcion {
+      font-size: 16px;
+    }
+
+    /* Con los huecos enteros, una pareja llega hasta la siguiente. */
+    .familia__pareja {
+      font-size: 14px;
+      word-spacing: -4px;
+    }
+  }
+}

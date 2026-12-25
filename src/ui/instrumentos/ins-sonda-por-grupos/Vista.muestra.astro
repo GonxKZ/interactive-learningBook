@@ -1,0 +1,12 @@
+---
+/** Las escenas de la sonda por grupos, cada una como sale en el capítulo. */
+import { mesaDelCorro } from '#dominio/instrumentos/ins-sonda-por-grupos/instrumento.ts';
+import Mesa from '../../laboratorio/Mesa.astro';
+---
+
+<section aria-labelledby="muestra-corro">
+  <h2 id="muestra-corro">A qué grupo se salta</h2>
+  {mesaDelCorro.escenarios.map(({ id }) => (
+    <Mesa mesa={mesaDelCorro.ficha.id} escena={id} />
+  ))}
+</section>

@@ -1,0 +1,235 @@
+/*
+ * Un corro en un cuadrado. Los grupos y las cuerdas se colocan en tantos por ciento de su lado, y así todo crece a la vez.
+ */
+@import '../formas/formas.css';
+
+@layer componentes {
+  .corro {
+    --cuentas: 3.125rem;
+    --mandos: 0px;
+    --hueco: 4px;
+    --letra: 0.6875rem;
+    --lado: min(
+      100cqi,
+      var(--alto-de-dibujo, 28rem) - var(--cuentas) - var(--mandos) - 2 * var(--hueco),
+      26rem
+    );
+
+    display: grid;
+    gap: var(--hueco);
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    font-size: 0.75rem;
+    line-height: 1.2;
+  }
+
+  .corro:has(button) {
+    --mandos: max(44px, 2.75rem);
+  }
+
+  .corro,
+  .corro * {
+    box-sizing: border-box;
+  }
+
+  .corro :where(b, i, small, p) {
+    margin: 0;
+    font-size: inherit;
+    font-style: normal;
+    font-weight: inherit;
+  }
+
+  .corro__ruedo {
+    position: relative;
+    inline-size: var(--lado);
+    block-size: var(--lado);
+  }
+
+  /* — Los grupos ——————————————————————————————————————————————————————————————— */
+
+  .corro__grupo {
+    position: absolute;
+    display: grid;
+    inset-block-start: calc(var(--y) * 1%);
+    inset-inline-start: calc(var(--x) * 1%);
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: 1px;
+    inline-size: 16%;
+    block-size: 16%;
+    padding: 1px 2px 2px;
+    border: 1.5px solid var(--linea-firme);
+    border-radius: 4px;
+    background: var(--papel-elevado);
+    print-color-adjust: exact;
+    translate: -50% -50%;
+  }
+
+  .corro__grupo[data-visto] {
+    border-color: var(--acento);
+    background: var(--acento-suave);
+  }
+
+  .corro__grupo[data-ahora] {
+    outline: 2.5px solid var(--acento);
+  }
+
+  .corro__grupo[data-fin='mal'] {
+    outline-style: dashed;
+  }
+
+  .corro__grupo[data-elegido]:not([data-ahora]) {
+    outline: 2px dotted var(--acento);
+    outline-offset: 1px;
+  }
+
+  .corro__rotulo {
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--letra-codigo);
+    font-size: var(--letra);
+    line-height: 1.1;
+  }
+
+  .corro__rotulo > b {
+    color: var(--acento);
+    font-weight: var(--peso-fuerte);
+  }
+
+  /* Dieciséis casillas: en tinta las llenas, un aro las vacías y una cruz las borradas. */
+  .corro__casillas {
+    display: grid;
+    grid-template: repeat(4, minmax(0, 1fr)) / repeat(4, minmax(0, 1fr));
+    gap: 1px;
+  }
+
+  .corro__casillas > i {
+    border: 1px solid var(--tinta-secundaria);
+    border-radius: 1px;
+    print-color-adjust: exact;
+  }
+
+  .corro__casillas > [data-esta='llena'] {
+    background: var(--tinta-secundaria);
+  }
+
+  .corro__casillas > [data-esta='seguida'] {
+    border-color: var(--acento);
+    background: var(--acento);
+  }
+
+  .corro__casillas > [data-esta='vacia'] {
+    background: var(--papel-elevado);
+  }
+
+  .corro__casillas > [data-esta='borrada'] {
+    border-color: var(--tinta);
+    background:
+      linear-gradient(45deg, transparent 43%, var(--tinta) 43% 57%, transparent 57%),
+      linear-gradient(-45deg, transparent 43%, var(--tinta) 43% 57%, transparent 57%), var(--papel-elevado);
+  }
+
+  /* — Los saltos ———————————————————————————————————————————————————————————————— */
+
+  .corro__ruedo > svg {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    fill: none;
+    pointer-events: none;
+    stroke: var(--tinta);
+    stroke-width: 1.5;
+  }
+
+  .corro__ruedo path {
+    vector-effect: non-scaling-stroke;
+  }
+
+  .corro__punta {
+    fill: var(--tinta);
+    stroke: none;
+  }
+
+  .corro__ruedo [data-ultima],
+  .corro__ruedo [data-encendida] {
+    stroke: var(--acento);
+    stroke-width: 2.75;
+  }
+
+  :is([data-ultima], [data-encendida]) > .corro__punta {
+    fill: var(--acento);
+  }
+
+  .corro__salto {
+    position: absolute;
+    display: grid;
+    inset-block-start: calc(var(--y) * 1%);
+    inset-inline-start: calc(var(--x) * 1%);
+    place-items: center;
+    inline-size: 1.125rem;
+    block-size: 1.125rem;
+    border-radius: 50%;
+    background: var(--papel-elevado);
+    font-family: var(--letra-codigo);
+    font-size: var(--letra);
+    print-color-adjust: exact;
+    translate: -50% -50%;
+  }
+
+  /* — Al pie ——————————————————————————————————————————————————————————————————— */
+
+  .corro__cuentas {
+    justify-self: stretch;
+    block-size: var(--cuentas);
+  }
+
+  .corro__cuentas > span {
+    display: block;
+    align-content: center;
+    min-block-size: 24px;
+  }
+
+  .corro__cuentas b {
+    font-weight: var(--peso-fuerte);
+  }
+
+  .corro__mandos {
+    display: flex;
+    justify-self: stretch;
+    gap: var(--hueco);
+  }
+
+  .corro__mandos > button {
+    flex: 1;
+    block-size: var(--mandos);
+    padding: 0;
+    border: 1px solid var(--linea-firme);
+    border-radius: 2px;
+    background: var(--papel);
+    font-size: 0.75rem;
+  }
+
+  .corro__mandos > button:disabled {
+    border-style: dashed;
+    color: var(--tinta-secundaria);
+  }
+
+  /* Con la letra al doble en un teléfono, el corro crece menos que la letra y se desliza hacia los lados. */
+  @container vista (max-width: 12rem) {
+    .corro {
+      --lado: max(100cqi, 320px);
+      --letra: 15px;
+
+      inline-size: var(--lado);
+    }
+
+    .corro__cuentas {
+      block-size: auto;
+    }
+
+    .corro__salto {
+      inline-size: 22px;
+      block-size: 22px;
+    }
+  }
+}

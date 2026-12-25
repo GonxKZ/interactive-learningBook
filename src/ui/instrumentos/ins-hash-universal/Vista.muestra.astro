@@ -1,0 +1,12 @@
+---
+/** Las escenas de la familia de funciones, cada una como sale en el capítulo. */
+import { mesaDeLaFamilia } from '#dominio/instrumentos/ins-hash-universal/instrumento.ts';
+import Mesa from '../../laboratorio/Mesa.astro';
+---
+
+<section aria-labelledby="muestra-familia">
+  <h2 id="muestra-familia">Todas las funciones a la vez</h2>
+  {mesaDeLaFamilia.escenarios.map(({ id }) => (
+    <Mesa mesa={mesaDeLaFamilia.ficha.id} escena={id} />
+  ))}
+</section>

@@ -172,7 +172,7 @@ function LoDeAhora({
     case 'acaba':
       return (
         <>
-          <p>No quedan llamadas. El tipo de todo es</p>
+          <p>El tipo de todo es</p>
           <Suelto tipo={escribirTipo(paso.suyo, comoEnMl(sueltas(paso.suyo, [])))} />
         </>
       );

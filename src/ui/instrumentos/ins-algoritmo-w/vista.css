@@ -40,6 +40,8 @@
     color: inherit;
     box-shadow: inset 0 -2px var(--acento);
     box-decoration-break: clone;
+    /* El paréntesis de al lado se sigue pudiendo tocar. */
+    pointer-events: none;
   }
 
   /* — Los grupos ——————————————————————————————————————————————————————————————— */
@@ -285,6 +287,14 @@
 
   .algoritmo-w__final > p > b {
     overflow-wrap: anywhere;
+  }
+
+  .algoritmo-w__final > p > b[data-valor] {
+    color: var(--tinta);
+  }
+
+  .algoritmo-w__ahora > p:first-child > code {
+    font-size: 0.75rem;
   }
 
   .algoritmo-w__final > [data-falta] {

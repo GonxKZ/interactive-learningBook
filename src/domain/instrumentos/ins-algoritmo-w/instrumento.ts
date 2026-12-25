@@ -48,7 +48,7 @@ export const mesaDelAlgoritmo: Mesa<Configuracion, Estado, Accion, Suceso> = {
         opciones: CUANTAS,
         correcta: ([{ estado }]) => letrasDe(estado) ?? 0,
         explicacion: ([{ estado }]) =>
-          `El tipo es ${tipoDe(estado) ?? 'ninguno'}. Las dos igualdades han resuelto una letra cada una, la de \`g\` y la de \`f\`, y las demás pueden ser cualquier cosa.`,
+          `Quedan ${letrasDe(estado) ?? 0}. Las dos igualdades han resuelto una letra cada una, la de \`g\` y la de \`f\`, y las demás pueden ser cualquier cosa. En el tipo se llaman \`'a\`, \`'b\` y \`'c\`.`,
       },
       fotogramas: [0, 3, 4, 5, 6],
     },

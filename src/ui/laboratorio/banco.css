@@ -242,6 +242,12 @@
     break-inside: avoid;
   }
 
+  /* Un botón más largo que todos los que se sabían encoge hasta caber. El dedo sigue teniendo su sitio. */
+  .hueco__caras[data-encoge] .casilla {
+    min-block-size: 44px;
+    font-size: calc(var(--encoge) * 1em);
+  }
+
   .hueco__vuelta {
     position: absolute;
     inset-block-end: 0;

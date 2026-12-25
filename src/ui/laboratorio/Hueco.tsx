@@ -19,6 +19,22 @@ function salto(caras: HTMLElement): number {
   );
 }
 
+/** Hasta dónde encoge la letra de un botón, en tanto por uno de la suya. */
+const LETRA_MINIMA = 0.5;
+
+/**
+ * Un botón no se parte, y uno más alto que la cara se cortaría. Los moldes son de las opciones que se saben de antemano:
+ * si el lector llega a otra más larga, la letra de los botones encoge lo justo para que quepa. La página no se mueve.
+ */
+function encogerLosBotones(caras: HTMLElement): void {
+  caras.removeAttribute('data-encoge');
+  for (let letra = 0.9; letra >= LETRA_MINIMA; letra -= 0.1) {
+    if (caras.scrollHeight <= caras.clientHeight + 1) return;
+    caras.setAttribute('data-encoge', '');
+    caras.style.setProperty('--encoge', letra.toFixed(1));
+  }
+}
+
 export function Hueco({
   moldes,
   enteros,
@@ -47,6 +63,7 @@ export function Hueco({
       // Con todo el sitio. Si no cabe, el último renglón es para darle la vuelta.
       suyas.removeAttribute('data-sigue');
       suyas.toggleAttribute('data-sigue', son() > 1);
+      encogerLosBotones(suyas);
       const cuantasSon = son();
       suyas.scrollLeft = cara * salto(suyas);
       contar(cuantasSon);

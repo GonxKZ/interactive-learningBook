@@ -672,3 +672,32 @@ test('sin JavaScript y en papel quedan los fotogramas, y nada que tocar', async 
   await expect(page.locator('.banco-fotograma').first()).toBeVisible();
   await expect(page.locator('.tira').first()).toBeHidden();
 });
+
+test('una opción más larga que todas las que se sabían encoge hasta caber en su cara, y nada se mueve', async ({
+  page,
+}) => {
+  await abrir(page, 390);
+  await page.addStyleTag({ content: 'html { font-size: 200% }' });
+  const uno = banco(page, 0);
+  await boton(uno, 'Prefiero mirar sin apostar').click();
+  const caras = uno.locator('.banco__relatos .hueco__caras').first();
+  const opcion = caras.locator('.banco__acciones button').first();
+  const alto = async () => (await uno.boundingBox())?.height;
+  const antes = await alto();
+  await expect(caras).not.toHaveAttribute('data-encoge');
+  await opcion.locator('span').evaluate((escrito) => {
+    const cara = escrito.closest('.hueco__caras');
+    const casilla = escrito.closest('button');
+    if (cara === null || casilla === null) throw new Error('La opción no está en un hueco');
+    escrito.textContent = 'Mete otra vez la primera orden';
+    while (casilla.offsetHeight < 1.2 * cara.clientHeight) escrito.append(', y otra más');
+  });
+  // El hueco se vuelve a medir cuando cambia su ancho.
+  await page.setViewportSize({ width: 380, height: 900 });
+  await expect(caras).toHaveAttribute('data-encoge', '');
+  await page.setViewportSize({ width: 390, height: 900 });
+  await expect.poll(alto).toBe(antes);
+  await expect(caras).toHaveAttribute('data-encoge', '');
+  expect(await caras.evaluate((suyas) => suyas.scrollHeight - suyas.clientHeight)).toBeLessThan(2);
+  expect((await opcion.boundingBox())?.height).toBeGreaterThanOrEqual(44);
+});

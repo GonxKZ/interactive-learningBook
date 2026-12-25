@@ -82,6 +82,7 @@ function UnaTira({
       className="ciclos-tira"
       style={medidas}
       data-en-la-mano={si(enLaMano)}
+      aria-current={enLaMano ? 'true' : undefined}
       {...pieza(linea.id)}
       onClick={(evento) => {
         // El primer toque la coge. Con ella en la mano, se abre su ficha.
@@ -267,11 +268,16 @@ function Resultado({ estado, pieza }: Pick<Props, 'estado' | 'pieza'>) {
     lineas.map(({ instruccion }) => instruccion),
   );
   const igual = calculaLoMismo(antes, ahora, estado.salidas);
-  const trozos = (motor.examinar(estado, 'resultado')?.valor ?? '').split('`');
+  // Las cuentas van entre acentos graves, y lo que las une, fuera.
+  const cuentas = (motor.examinar(estado, 'resultado')?.valor ?? '')
+    .split('`')
+    .filter((_, lugar) => lugar % 2 === 1);
   return (
     <p className="ciclos-resultado" data-otro={si(!igual)} {...pieza('resultado')}>
       <b>{igual ? 'Calcula lo mismo:' : 'Ya no calcula lo mismo:'}</b>{' '}
-      {trozos.map((trozo, lugar) => (lugar % 2 === 1 ? <code key={lugar}>{trozo}</code> : trozo))}
+      {cuentas.map((cuenta) => (
+        <code key={cuenta}>{cuenta}</code>
+      ))}
     </p>
   );
 }

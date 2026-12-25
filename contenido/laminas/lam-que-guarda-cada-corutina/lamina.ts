@@ -55,7 +55,8 @@ const lamina: Lamina = {
       padre: 'pila-propia',
       nombre: 'Lo que sobra',
       categoria: 'ilustracion',
-      queEs: 'El resto de la pila reservada.',
+      queEs:
+        'El resto de la pila reservada. Los quince pisos vacíos son páginas que nadie ha tocado, y todavía no tienen memoria.',
       porQue: 'Nadie sabe de antemano cuánto van a llamar las funciones de dentro.',
     },
     {

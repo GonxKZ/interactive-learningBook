@@ -67,10 +67,10 @@ function rotulo(
   id: string,
   pieza: string,
   [x, y, z]: V3,
-  texto: string,
+  renglones: readonly string[],
   { luz, inclinado = 38, tono = 0 }: { luz: number; inclinado?: number; tono?: number },
 ): Solido {
-  const que = { renglones: [texto], cuerpo: 0.92, letra: 'interfaz', grosor: 0.2 } as const;
+  const que = { renglones, cuerpo: 0.92, letra: 'interfaz', grosor: 0.2 } as const;
   const medio = medidaDe(que)[1] / 2;
   const g = (inclinado * Math.PI) / 180;
   return tarjeta(id, pieza, [x, y + medio * Math.sin(g), z - medio * Math.cos(g)], que, {
@@ -186,19 +186,24 @@ function pila(luz: number): readonly Solido[] {
       }),
       aparte: [0, 1.4, 0],
     },
+    // La escala, debajo de los cuadros que se usan.
+    rotulo('un-cuadro', null, [TORRE.x - 3.6, ARRIBA - 1.5, TORRE.fondo / 2 + 0.9], ['un cuadro, 8 bytes'], {
+      luz: 0,
+      inclinado: 66,
+    }),
     // La única que tiene memoria de verdad.
     rotulo(
       'pila-propia/con-memoria',
       'pila-propia',
-      [TORRE.x + 4.4, ARRIBA - 1.5, TORRE.fondo / 2 + 0.9],
-      '4096 bytes',
+      [TORRE.x + 5.2, ARRIBA - 1.5, TORRE.fondo / 2 + 0.9],
+      ['4096 bytes'],
       { luz, inclinado: 66 },
     ),
     rotulo(
       'pila-propia/reservado',
       'pila-propia',
-      [TORRE.x, SUELO, TORRE.fondo / 2 + 2.4],
-      'C, con pila: 64 KiB',
+      [TORRE.x, SUELO, TORRE.fondo / 2 + 2.6],
+      ['C, con pila: 64 KiB', 'tres llamadas'],
       { luz },
     ),
   ];
@@ -206,16 +211,18 @@ function pila(luz: number): readonly Solido[] {
 
 /* ---- Los tres que caben en la mano ---- */
 
-const EN_MEDIO = 2.9;
-/** Lo que se levantan de la mesa, para que su rótulo no los tape. */
-const PEANA = 0.8;
+const EN_MEDIO = 2.6;
+/** Lo que se levantan de donde se apoyan, para que su rótulo no los tape. */
+const PEANA = 1.9;
+/** El de detrás está en un escalón: así el de delante no le tapa el suyo. */
+const ESCALON = 1.9;
 const montones = (contadas: number, toca: Pieza | null): readonly Solido[] =>
   (
     [
-      { pieza: 'trozo', bytes: 416, z: -3.4, nombre: 'Java: 416 bytes', material: 'cobre' },
-      { pieza: 'generador', bytes: 208, z: 2.3, nombre: 'Python: 208 bytes', material: 'cobre' },
+      { pieza: 'trozo', bytes: 416, z: -3.8, y: SUELO + ESCALON, dice: ['Java: 416 bytes', 'diez llamadas'] },
+      { pieza: 'generador', bytes: 208, z: 2, y: SUELO, dice: ['Python: 208 bytes', 'una función'] },
     ] as const
-  ).flatMap(({ pieza, bytes, z, nombre, material }) => {
+  ).flatMap(({ pieza, bytes, z, y, dice }) => {
     const luz = toca === pieza ? 1 : 0;
     const porFila = 13;
     const filas = bytes / BYTES / porFila;
@@ -223,7 +230,7 @@ const montones = (contadas: number, toca: Pieza | null): readonly Solido[] =>
       caja(
         `${pieza}/fondo`,
         pieza,
-        [EN_MEDIO, SUELO, z],
+        [EN_MEDIO, y, z],
         [porFila * CUADRO + 0.4, PEANA, filas * CUADRO + 0.4],
         'silicio',
         { luz: luz * 0.35 },
@@ -231,13 +238,13 @@ const montones = (contadas: number, toca: Pieza | null): readonly Solido[] =>
       rejilla(pieza, pieza, {
         bytes,
         porFila,
-        en: [EN_MEDIO, SUELO + PEANA, z],
-        material,
+        en: [EN_MEDIO, y + PEANA, z],
+        material: 'cobre',
         lleno: contadas > ORDEN.indexOf(pieza),
         luz,
       }),
       // A los dos les da la sombra de la torre, y más al de detrás: su papel es más claro para que se lea igual.
-      rotulo(`${pieza}/nombre`, pieza, [EN_MEDIO, SUELO, z + (filas * CUADRO) / 2 + 1.8], nombre, {
+      rotulo(`${pieza}/nombre`, pieza, [EN_MEDIO, y, z + (filas * CUADRO) / 2 + 2.7], dice, {
         luz,
         tono: pieza === 'trozo' ? 0.5 : 0.15,
       }),
@@ -326,15 +333,20 @@ function maquina(contadas: number, toca: Pieza | null): readonly Solido[] {
         },
       );
     }),
-    rotulo('maquina/nombre', 'maquina', [MAQUINA[0], SUELO, MAQUINA[2] + 2.3], 'C, a mano: 16 bytes', {
-      luz: toca === 'maquina' ? 1 : 0,
-    }),
+    rotulo(
+      'maquina/nombre',
+      'maquina',
+      [MAQUINA[0] + 1.5, SUELO, MAQUINA[2] + 2.9],
+      ['C, a mano: 16 bytes', 'una función'],
+      { luz: toca === 'maquina' ? 1 : 0 },
+    ),
   ];
 }
 
 const solidosDe = ({ contadas, toca }: Estado): readonly Solido[] => [
   caja('mesa', null, [0.6, 0, 0.6], [40, SUELO, 12.8], 'carton', { canto: 0.12 }),
   ...pila(toca === 'pila-propia' ? 1 : 0),
+  caja('escalon', null, [EN_MEDIO, SUELO, -2.8], [9, ESCALON, 5.6], 'carton', { canto: 0.12 }),
   ...montones(contadas, toca),
   ...maquina(contadas, toca),
 ];

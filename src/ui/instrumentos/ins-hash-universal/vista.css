@@ -219,5 +219,11 @@
     .familia__funcion {
       font-size: 16px;
     }
+
+    /* Con los huecos enteros, una pareja llega hasta la siguiente. */
+    .familia__pareja {
+      font-size: 14px;
+      word-spacing: -4px;
+    }
   }
 }

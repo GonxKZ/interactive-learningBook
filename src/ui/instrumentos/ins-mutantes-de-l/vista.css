@@ -171,7 +171,7 @@
     z-index: 1;
     inset-block-start: calc(100% + 3px);
     inset-inline-start: 50%;
-    block-size: calc((var(--dedo) - 0.75rem) / 2 + var(--e3) - 3px);
+    block-size: calc((var(--dedo) - 0.75rem) / 2 + var(--e3) - 6px);
     border-inline-start: 1.5px solid var(--linea-firme);
   }
 
@@ -207,8 +207,9 @@
   .mutantes__pruebas::before {
     position: absolute;
     z-index: 1;
-    inset: 0 0 auto;
+    inset: -3px 0 auto;
     border-block-start: 1px solid var(--linea);
+    pointer-events: none;
     content: '';
   }
 

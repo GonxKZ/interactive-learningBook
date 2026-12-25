@@ -13,6 +13,11 @@
     margin: 0;
   }
 
+  /* Con la letra al doble en un teléfono no caben ocho casillas. Se desliza todo junto, el cielo también. */
+  .pool__columnas {
+    min-inline-size: calc(var(--columnas) * 1.5rem);
+  }
+
   .pool b {
     font-variant-numeric: tabular-nums;
   }
@@ -49,7 +54,11 @@
     );
     position: absolute;
     inset-block-end: calc(var(--sube) * var(--alto-del-vuelo));
-    inset-inline-start: calc((var(--casilla) + 0.22 + 0.56 * var(--lado)) * 100% / var(--columnas));
+    /* La primera casilla está en el borde, y su chispa no se puede salir. */
+    inset-inline-start: max(
+      calc(var(--chispa) / 2 + 1px),
+      calc((var(--casilla) + 0.22 + 0.56 * var(--lado)) * 100% / var(--columnas))
+    );
     translate: -50% 0;
     border-radius: 50%;
     background: var(--color);
@@ -98,6 +107,11 @@
     white-space: nowrap;
   }
 
+  /* El banco pinta de acento lo que acaba de cambiar, y aquí el acento es el fondo. */
+  .pool__libre:not([data-perdida]) > [data-pieza] > b[data-valor] {
+    color: inherit;
+  }
+
   .pool__libre::after {
     position: absolute;
     inset-block-end: 0.125rem;
@@ -140,9 +154,12 @@
   }
 
   .pool__casilla {
-    margin-inline-end: calc(-1 * var(--trazo-firme));
     border: var(--trazo-firme) solid var(--linea-firme);
     background: var(--papel-elevado);
+  }
+
+  .pool__casilla + .pool__casilla {
+    border-inline-start: 0;
   }
 
   .pool__casilla > span:first-child {
@@ -185,7 +202,6 @@
     align-content: end;
     color: var(--tinta-secundaria);
     font-size: 0.6875rem;
-    margin-inline-start: var(--trazo-firme);
     border-block-end: var(--trazo-firme) dashed var(--linea-firme);
   }
 

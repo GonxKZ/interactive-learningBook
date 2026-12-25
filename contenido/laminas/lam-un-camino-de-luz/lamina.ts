@@ -49,7 +49,8 @@ const piezas: readonly Pieza[] = [
     nombre: 'El camino',
     ingles: 'path',
     categoria: 'implementacion',
-    queEs: 'Cinco rayos seguidos, 20,5 metros en total. Cada uno sale de donde ha dado el anterior.',
+    queEs:
+      'Cinco rayos seguidos, unos veinte metros y medio en total. Cada uno sale de donde ha dado el anterior.',
     porQue: 'En cada choque sigue uno solo. Si siguieran dos, en veinte choques habría un millón.',
     termino: 'trazado-de-caminos',
     cita: KAJIYA,
@@ -314,6 +315,7 @@ const lamina: Lamina = {
   ],
   omite: [
     'Los demás caminos. Por esa misma letra pasan otros, y casi todos dan con otra cosa.',
+    'Dos paredes y casi todo el techo, que se han quitado para ver lo de dentro. El ojo está pegado a una de ellas.',
     'La canica de vidrio y la de metal, que no toca ninguno de estos cinco rayos.',
     'El dado de la ruleta rusa, que aquí no se ha tirado.',
   ],

@@ -117,7 +117,8 @@ const lamina: Lamina = {
       padre: null,
       nombre: 'Lo que queda al optimizar',
       categoria: 'observacion',
-      queEs: 'Las mismas instrucciones que sin envoltorio.',
+      queEs:
+        'Las mismas instrucciones que sin envoltorio. Para esta llamada es una sola. Guarda un 32 en `ana.edad`, que está 32 bytes después de donde empieza `ana`.',
       porQue: 'Todo lo que hacen las capas se decide al compilar.',
     },
   ],

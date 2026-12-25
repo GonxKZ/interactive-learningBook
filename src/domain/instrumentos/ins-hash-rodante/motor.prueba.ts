@@ -191,7 +191,7 @@ describe('lo que se lee en cada paso', () => {
 describe('las preguntas', () => {
   it.each([
     ['una-sale-y-otra-entra', 'Solo donde está', 'Solo en uno, el último.'],
-    ['entre-nueve', 'En cinco', 'En cinco. Al dividir entre 9'],
+    ['entre-nueve', 'En cinco', 'En cinco. Entre 9, el 10 deja lo mismo que el 1'],
     ['entre-ocho', 'La primera', 'Por eso 7234 y 1234 dejan el mismo resto.'],
   ])('%s: %s', (id, esperada, dice) => {
     const escena = mesaDelHash.escenarios.find((escenario) => escenario.id === id);

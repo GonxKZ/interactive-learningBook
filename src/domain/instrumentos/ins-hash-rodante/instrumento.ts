@@ -56,7 +56,7 @@ export const mesaDelHash: Mesa<Configuracion, Estado, Accion, Suceso> = {
         opciones: COINCIDEN,
         correcta: ([{ estado }]) => (falsos(estado) === 0 ? 0 : falsos(estado) === 1 ? 1 : 2),
         explicacion: ([{ estado }]) =>
-          `En ${falsos(estado) === 5 ? 'cinco' : String(falsos(estado))}. Al dividir entre 9, 10 y 1 dejan el mismo resto, así que todas las cifras valen lo mismo estén donde estén. 1234 y 4312 no se distinguen.`,
+          `En ${falsos(estado) === 5 ? 'cinco' : String(falsos(estado))}. Entre 9, el 10 deja lo mismo que el 1, así que todas las cifras valen lo mismo estén donde estén. 1234 y 4312 no se distinguen.`,
       },
       fotogramas: [0, 2, 6],
     },
@@ -68,7 +68,7 @@ export const mesaDelHash: Mesa<Configuracion, Estado, Accion, Suceso> = {
       horizonte: 60,
       prediccion: {
         segun: 'esta-historia',
-        pregunta: '¿Qué cifra de la ventana se puede cambiar sin que cambie el resto?',
+        pregunta: '¿Qué cifra de la ventana se puede cambiar por cualquier otra sin que cambie el resto?',
         opciones: DA_IGUAL,
         correcta: ([{ estado }]) => (pesoDe(estado.configuracion) === 0 ? 0 : 2),
         explicacion: ([{ estado }]) =>

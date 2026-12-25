@@ -136,7 +136,8 @@ function elNombre(estado: Estado): readonly Solido[] {
     enCuesta(
       caja('nombre', 'nombre', [x, BALDA.y, DELANTE - 0.9], [9.3, 0.25, 1.9], 'papel', {
         luz,
-        impresos: [letra('final puntos', 1.2)],
+        // Corrido medio espacio, para que el clavo caiga entre las dos palabras.
+        impresos: [letra('final puntos', 1.2, [0.26, -0.12])],
       }),
     ),
     ...flecha('flecha-del-nombre', 'nombre', sale, alPrincipio(x), { radio: 0.14, arco: 0.5 }, { luz }),

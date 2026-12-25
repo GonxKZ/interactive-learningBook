@@ -20,9 +20,11 @@ const SETENTA_Y_SIETE: ConfiguracionDeBase = {
 export const porRestos = {
   id: 'por-restos',
   titulo: 'Sacar las cifras dividiendo entre dos',
-  invitacion: 'Divide 77 entre 2 y apunta lo que sobra. Haz lo mismo con el cociente hasta que quede cero.',
+  invitacion:
+    'Reparte 77 en dos montones iguales y apunta lo que sobra. Haz lo mismo con uno de los montones hasta que no quede nada.',
   configuracion: SETENTA_Y_SIETE,
-  horizonte: 7,
+  // Un número que llegue a 128 necesita una división más.
+  horizonte: 8,
   fotogramas: [0, 1, 7],
   prediccion: {
     pregunta: '¿Por qué lado del número empiezan a salir las cifras?',
@@ -38,9 +40,10 @@ export const deCuatroEnCuatro = {
   id: 'de-cuatro-en-cuatro',
   titulo: 'Cada cuatro bits, una cifra',
   invitacion:
-    'Son los siete primeros caracteres de la huella de un commit, en 32 bits. Cambia una cifra y mira qué bits se mueven.',
+    'La huella del programa de las partículas, `3bd5f`, en 32 bits. Toca una cifra o un bit para cambiarlo, y mira qué se mueve con él.',
   configuracion: { anchura: 32, patron: 0x3_bd5f, conSigno: false, metodo: 'grupos' } as const,
-  horizonte: 8,
+  // Después de cada cambio, la cuenta de los ocho grupos vuelve a empezar.
+  horizonte: 200,
   fotogramas: [0, 1, 5, 8],
 };
 
@@ -50,7 +53,7 @@ export const elMismoByte = {
   id: 'el-mismo-byte',
   titulo: 'El mismo byte, leído de dos maneras',
   invitacion:
-    'Suma lo que pesa cada bit que está a 1. Con signo, el de la izquierda pesa −128 en vez de 128, y los demás igual.',
+    'Cada bit que está a 1 es un escalón tan alto como lo que pesa. Con signo, el de la izquierda pesa −128 en vez de 128 y cava un hoyo. Los demás pesan lo mismo.',
   configuracion: UN_BYTE,
   comparar: {
     rotulos: ['Sin signo', 'Con signo'] as const,

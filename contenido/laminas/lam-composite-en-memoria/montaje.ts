@@ -339,7 +339,7 @@ function enArray(estado: Estado): readonly Solido[] {
           `${id}-cae`,
           pieza,
           [xDe(sitio) + 0.55, PLANCHA + 0.1, FILA.dibujo + 0.4],
-          [xDe(sitio) + 0.55, PLANCHA + GRUESO, FILA.enX - 0.35],
+          [xDe(sitio) + 0.55, PLANCHA + 0.1, FILA.enX - 0.62],
           { arco: 0.5, radio: 0.07, tendida: sitio < estado.colocadas },
           { luz: suya, turno: 0.4 },
         ),

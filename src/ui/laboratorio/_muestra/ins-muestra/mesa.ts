@@ -37,7 +37,8 @@ export type Suceso =
   | { readonly tipo: 'hace'; readonly hilo: number; readonly que: Instruccion; readonly valor: number | null }
   | { readonly tipo: 'no-puede'; readonly hilo: number };
 
-const CON: readonly Instruccion[] = ['coge', 'lee', 'suma', 'escribe', 'suelta'];
+/** Las que lleva el programa más largo. El dibujo guarda sitio para todas. */
+export const CON: readonly Instruccion[] = ['coge', 'lee', 'suma', 'escribe', 'suelta'];
 const SIN: readonly Instruccion[] = ['lee', 'suma', 'escribe'];
 
 export const conCerrojoDe = ({ programa }: Estado): boolean => programa.includes('coge');

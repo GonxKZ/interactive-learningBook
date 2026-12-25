@@ -8,6 +8,11 @@ const RADIO = (100 - LADO) / 2;
 const BLANCO = 1.5;
 /** Por debajo de esto, una cuerda es tan corta que lo que lleva escrito la taparía. */
 const CORTA = 40;
+/**
+ * A qué altura de lo que se ve de una cuerda va su número. En medio no puede ir: cuando los saltos crecen, el cuarto llega
+ * a su grupo cruzando el segundo justo por la mitad, y el número le taparía la punta.
+ */
+const ALTURA = 0.75;
 
 export interface Punto {
   readonly x: number;
@@ -28,7 +33,7 @@ export interface Cuerda {
   readonly punta: Punto;
   /** Hacia dónde mira la punta, desde la derecha y en el sentido de las agujas. */
   readonly grados: number;
-  /** Dónde va escrito cuántos se salta: en medio o, si es muy corta, a su lado y hacia dentro del corro. */
+  /** Dónde va escrito cuántos se salta: sobre ella o, si es muy corta, a su lado y hacia dentro del corro. */
   readonly letrero: Punto;
 }
 
@@ -42,14 +47,16 @@ export function cuerda(de: number, a: number): Cuerda {
   });
   // Lo que hay del centro de un cuadrado a su borde, yendo en esa dirección.
   const fuera = ((LADO / 2 + BLANCO) * largo) / Math.max(Math.abs(dx), Math.abs(dy));
-  const [sale, llega, medio] = [en(fuera), en(largo - fuera), en(largo / 2)];
-  const dentro = largo < CORTA ? 0.2 : 0;
+  const [sale, llega] = [en(fuera), en(largo - fuera)];
+  const corta = largo < CORTA;
+  const encima = en(corta ? largo / 2 : fuera + (largo - 2 * fuera) * ALTURA);
+  const dentro = corta ? 0.2 : 0;
   return {
     ...{ de, a, punta: llega, grados: redondo((Math.atan2(dy, dx) * 180) / Math.PI) },
     traza: `M${sale.x} ${sale.y}L${llega.x} ${llega.y}`,
     letrero: {
-      x: redondo(medio.x + (50 - medio.x) * dentro),
-      y: redondo(medio.y + (50 - medio.y) * dentro),
+      x: redondo(encima.x + (50 - encima.x) * dentro),
+      y: redondo(encima.y + (50 - encima.y) * dentro),
     },
   };
 }

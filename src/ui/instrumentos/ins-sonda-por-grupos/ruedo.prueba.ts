@@ -24,7 +24,7 @@ test('una cuerda sale de fuera de un grupo y llega a las puertas del otro', () =
   expect(traza).toBe('M50 17.5L50 82.5');
   expect(punta).toEqual({ x: 50, y: 82.5 });
   expect(grados).toBe(90);
-  expect(letrero).toEqual({ x: 50, y: 50 });
+  expect(letrero).toEqual({ x: 50, y: 66.25 });
   expect(cuerda(2, 6).grados).toBe(180);
 });
 
@@ -34,6 +34,21 @@ test('entre dos vecinos queda flecha, y el número va hacia dentro para no tapar
   expect(Math.hypot(x2 - x, y2 - y)).toBeGreaterThan(10);
   const lejos = ({ x: a, y: b }: { x: number; y: number }): number => Math.hypot(a - 50, b - 50);
   expect(lejos(letrero)).toBeLessThan(lejos({ x: (x + x2) / 2, y: (y + y2) / 2 }) - 6);
+});
+
+test('ningún número tapa la punta de otra flecha, se empiece donde se empiece', () => {
+  const caminos = [0, 1, 2, 3, 4, 5, 6, 7].flatMap((desde) => [
+    [0, 1, 3, 6, 10, 15, 21, 28].map((lejos) => (desde + lejos) % 8),
+    [0, 1, 2, 3, 4, 5, 6, 7].map((lejos) => (desde + lejos) % 8),
+  ]);
+  for (const camino of caminos) {
+    const cuerdas = cuerdasDe(camino);
+    for (const { de, letrero } of cuerdas) {
+      for (const { punta } of cuerdas.filter((otra) => otra.de !== de)) {
+        expect(Math.hypot(letrero.x - punta.x, letrero.y - punta.y)).toBeGreaterThan(5);
+      }
+    }
+  }
 });
 
 test('ninguna cuerda pasa por encima de un grupo que no es suyo', () => {

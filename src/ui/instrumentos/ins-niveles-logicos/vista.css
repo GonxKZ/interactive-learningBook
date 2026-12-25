@@ -149,7 +149,8 @@
   .niveles__alcance {
     position: absolute;
     inset-block-end: calc(var(--desde) * 100%);
-    inset-inline-start: calc(var(--x) * 100%);
+    /* Con poco cable por delante se queda dentro de su columna. */
+    inset-inline-start: min(var(--x) * 100%, 100% - 6px);
     box-sizing: border-box;
     inline-size: 6px;
     block-size: calc(var(--alto) * 100%);

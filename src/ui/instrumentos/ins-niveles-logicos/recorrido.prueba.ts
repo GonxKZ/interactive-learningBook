@@ -53,9 +53,9 @@ describe('la traza de una cifra', () => {
 });
 
 describe('lo que se dice del mensaje', () => {
-  it('cuenta las cifras que se leen bien', () => {
+  it('dice qué es la raya, y después cuenta las cifras que se leen bien', () => {
     const estado = motor.iniciar(cable);
-    expect(comoLlega(estado)).toBe('Recién escrito, las 8 bien.');
+    expect(comoLlega(estado)).toBe('Cada cifra sale en su raya de puntos.');
     expect(comoLlega(cruzar(estado, 1))).toBe('Tras 1 tramo, las 8 bien.');
     const sinPuertas = cruzar(motor.iniciar({ ...cable, puertas: false }), 24);
     expect(comoLlega(sinPuertas)).toBe('Tras 24 tramos, 6 de 8 bien.');

@@ -57,6 +57,8 @@ export function alcanceDe(
 
 export function comoLlega(estado: Estado): string {
   const [total, bien, tramos] = [estado.mensaje.length, cuantasBien(estado), cruzados(estado)];
-  const donde = tramos === 0 ? 'Recién escrito' : `Tras ${tramos} ${tramos === 1 ? 'tramo' : 'tramos'}`;
+  // Al principio aún no hay nada que contar, y es cuando se pregunta qué son las rayas.
+  if (tramos === 0) return 'Cada cifra sale en su raya de puntos.';
+  const donde = `Tras ${tramos} ${tramos === 1 ? 'tramo' : 'tramos'}`;
   return `${donde}, ${bien === total ? `las ${total}` : `${bien} de ${total}`} bien.`;
 }

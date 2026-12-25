@@ -117,7 +117,7 @@ const EFAULT = 14;
 const ENOSYS = 38;
 
 export const BYTES_DEL_PROGRAMA = 'hola\nclave=tortilla\n';
-const MEMORIA_DEL_NUCLEO = 'datos de otro usuario\n';
+export const MEMORIA_DEL_NUCLEO = 'datos de otro usuario\n';
 
 /** Lee bytes de una página que empieza por `texto` y sigue con ceros. */
 const leer = (texto: string, cuantos: number): string => texto.slice(0, cuantos).padEnd(cuantos, '\0');
@@ -163,6 +163,10 @@ export function codigoDe({
   return [poner('rdi', 'edi', descriptor), apuntar(direccion), poner('rdx', 'edx', cuantos), numero, CRUZAR];
 }
 
+/** Dónde sigue el programa cuando vuelve: la instrucción que va detrás de `syscall`. */
+export const vueltaDe = (configuracion: Configuracion): number =>
+  codigoDe(configuracion).reduce((direccion, { bytes }) => direccion + bytes, DEL_CODIGO);
+
 export function iniciar(configuracion: Configuracion): Estado {
   return {
     configuracion,
@@ -202,7 +206,7 @@ function ejecutar(estado: Estado): Paso {
       hecho: { tipo: 'carga', registro, valor },
     };
   }
-  const vuelta = codigo.reduce((direccion, { bytes }) => direccion + bytes, DEL_CODIGO);
+  const vuelta = vueltaDe(estado.configuracion);
   return {
     estado: {
       ...siguiente,

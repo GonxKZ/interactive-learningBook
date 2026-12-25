@@ -25,6 +25,26 @@ const SIN_MONTAJE = readdirSync(CARPETA)
   .map((id, cual) => ({ id, frases: 1 + ((cual * 5) % 9) }))
   .filter(({ id }) => !existsSync(`${CARPETA}${id}/montaje.ts`));
 const PARRAFO = 'Un párrafo del capítulo, para que cada lámina empiece a una altura distinta de la hoja. ';
+/** Soluciones que empiezan por algo más largo que media página. */
+const LARGAS = [
+  ['```txt', ...Array.from({ length: 20 }, (_, i) => `renglón ${i + 1} de un programa`), '```'].join('\n'),
+  Array.from({ length: 4 }, (_, i) => `${i + 1}. ${PARRAFO.repeat(5)}`).join('\n'),
+  PARRAFO.repeat(10),
+  ['| Uno | Dos |', '|---|---|', ...Array.from({ length: 12 }, () => `| ${PARRAFO} | algo |`)].join('\n'),
+];
+/** Con ocho renglones de separación entre una altura y la siguiente, y sin repetir ninguna. */
+const CON_SOLUCIONES = Array.from({ length: 16 }, (_, i) =>
+  [
+    PARRAFO.repeat(1 + ((i * 5) % 16)),
+    `<Ejercicio id="uno-${i}" titulo="Uno largo" tipo="codigo">`,
+    'Escríbelo.',
+    '<Solucion>',
+    LARGAS[i % LARGAS.length],
+    'Y un renglón más.',
+    '</Solucion>',
+    '</Ejercicio>',
+  ].join('\n\n'),
+).join('\n\n');
 const VENTANAS = [
   { width: 1366, height: 768, abrir: true },
   { width: 390, height: 844, abrir: true },
@@ -47,6 +67,7 @@ test.beforeAll(async () => {
   const { bien, avisos } = await construir('paginas', {
     ...Object.fromEntries(textos),
     'v2/hilos.mdx': conTodas.join('\n'),
+    'v2/planificacion.mdx': CON_SOLUCIONES,
   });
   expect(bien, avisos).toBe(true);
   servidor = await servirCarpeta(fileURLToPath(new URL('.cache/construccion/paginas/dist/', RAIZ)));
@@ -148,6 +169,67 @@ test('el título de una lámina que aún no tiene dibujo va en la página de su 
     if (ventana.height > 512)
       expect((await medir(page, false)).solos, `a ${ventana.width} × ${ventana.height}`).toEqual([]);
   }
+});
+
+test('una solución larga empieza donde caben su rótulo y cinco renglones, y al abrirla no se mueve', async ({
+  page,
+}) => {
+  test.setTimeout(240_000);
+  for (const { width, height } of VENTANAS) {
+    await page.setViewportSize({ width, height });
+    await page.goto(`${servidor.origen}/libro/planificacion/`);
+    await page.evaluate(() => document.fonts.ready);
+    await expect(page.locator('.ed-solapa[data-larga]')).toHaveCount(16);
+    /** Lo que se queda en blanco delante de cada una que pasa a la página siguiente, si ya cabía. */
+    const huecos = await page.evaluate(() => {
+      const paginas = document.querySelector('.hojas > .paginas');
+      if (paginas === null) throw new Error('No hay libro');
+      const { lineHeight, paddingBottom } = getComputedStyle(paginas);
+      const pie = paginas.getBoundingClientRect().bottom - parseFloat(paddingBottom);
+      return [...document.querySelectorAll('.ed-solapa[data-larga]')].flatMap((solapa) => {
+        const [suya] = solapa.getClientRects();
+        const antes = [...(solapa.previousElementSibling?.getClientRects() ?? [])].at(-1);
+        if (suya === undefined || antes === undefined) return ['no se ve'];
+        const margen = parseFloat(getComputedStyle(solapa).marginTop);
+        const pide = margen + 44 + 5 * parseFloat(lineHeight);
+        return Math.abs(suya.left - antes.left) < 60 || pie - antes.bottom <= pide + 1
+          ? []
+          : [`sobran ${Math.round(pie - antes.bottom - pide)} px`];
+      });
+    });
+    expect(huecos, `a ${width} × ${height}`).toEqual([]);
+    expect(await medir(page, true), `a ${width} × ${height}`).toMatchObject({ partidas: [], movidas: [] });
+  }
+});
+
+test('al cerrar una solución larga, lo que no cabe bajo el papel no se lee encima de lo siguiente', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await page.goto(`${servidor.origen}/libro/planificacion/#ejercicio-uno-0`);
+  await page.evaluate(() => document.fonts.ready);
+  const solapa = page.locator('.ed-solapa[data-larga]').first();
+  await expect(solapa.locator('summary')).toBeInViewport();
+  const asoman = await solapa.evaluate(async (suya) => {
+    const esperar = (ms: number): Promise<unknown> => new Promise((listo) => setTimeout(listo, ms));
+    const tramo = suya.querySelector('.ed-tramo');
+    if (tramo === null) throw new Error('No tapa nada');
+    suya.toggleAttribute('open', true);
+    await esperar(800);
+    suya.toggleAttribute('open', false);
+    const debajo: string[] = [];
+    // El papel tarda seis décimas en bajar, y mientras tanto el texto se sigue viendo.
+    for (let vez = 0; vez < 12; vez += 1) {
+      const { left, bottom } = tramo.getBoundingClientRect();
+      for (const cuanto of [16, 50, 90]) {
+        const cosa = document.elementFromPoint(left + 60, bottom + cuanto);
+        if (cosa !== null && tramo.contains(cosa)) debajo.push(`${cosa.localName} a ${cuanto} px`);
+      }
+      await esperar(40);
+    }
+    return debajo;
+  });
+  expect(asoman).toEqual([]);
 });
 
 test('en la página de una lámina, con el dedo, una línea dice qué une sin quitarle el sitio a una pieza', async ({

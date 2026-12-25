@@ -270,15 +270,16 @@
     line-height: var(--alto);
   }
 
+  /* Mide lo mismo vacía que con su número. */
   .donde__cartel > b {
+    display: inline-block;
+    min-inline-size: 1ch;
     font-family: var(--letra-codigo);
+    line-height: 1;
   }
 
   /* Nadie le ha dado un valor todavía. */
   .donde__cartel > b[data-vacia] {
-    display: inline-block;
-    inline-size: 1ch;
-    line-height: 1;
     outline: 1px dashed var(--tinta-secundaria);
     outline-offset: 1px;
   }

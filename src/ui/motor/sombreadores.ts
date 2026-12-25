@@ -653,7 +653,7 @@ vec3 enElGrabado(float luz){
 float alrededor(vec2 porPixel){
   vec2 lado = vec2(textureSize(u_atlas, 0)), r = clamp(porPixel * 2., 3., 18.) / lado, g = max(porPixel, 1.5) / lado; float suma = 0.;
   for(int i = 0; i < 8; i++){ float t = float(i) * .7854; suma += textureGrad(u_atlas, v_uv + vec2(cos(t), sin(t)) * r, vec2(g.x, 0.), vec2(0., g.y)).r; }
-  return smoothstep(.015, .1, suma / 8.);
+  return smoothstep(.015, .07, suma / 8.);
 }
 void main(){
   float z = gl_FragCoord.z; vec2 cae = vec2(dFdx(z), dFdy(z)); float roce = (abs(cae.x) + abs(cae.y)) * 1.5 + 2e-6; float a = texture(u_atlas, v_uv, -.6).r;

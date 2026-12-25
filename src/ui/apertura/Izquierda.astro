@@ -2,7 +2,7 @@
 /** La página izquierda del primer pliego: el título, de qué va el libro y la letra pequeña. */
 import { direccionDeVolumen, ROMANOS } from '#aplicacion/lectura/volumenes.ts';
 import { VOLUMENES } from '#dominio/compartido/identificadores.ts';
-import { empieza, LAMINAS } from './lamina.ts';
+import { LAMINAS, ocupa } from './lamina.ts';
 import Plancha from './Plancha.astro';
 
 interface Props {
@@ -21,7 +21,7 @@ const entrada = [
   'Este libro baja hasta ellos y vuelve a subir, capa a capa.',
 ].join(' ');
 /** A doble página, la taza y el cuaderno quedan al lado del texto o debajo: los renglones que llegan a ellos se acortan. */
-const [taza, cuaderno] = [empieza(LAMINAS.ancha, 'taza'), empieza(LAMINAS.ancha, 'cuaderno')];
+const [[taza], [cuaderno]] = [ocupa(LAMINAS.ancha, 'taza'), ocupa(LAMINAS.ancha, 'cuaderno')];
 const estorban = `--taza-x:${taza[0].toFixed(4)};--taza-y:${taza[1].toFixed(4)};--cuaderno-x:${cuaderno[0].toFixed(4)};--cuaderno-y:${cuaderno[1].toFixed(4)}`;
 ---
 

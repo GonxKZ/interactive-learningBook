@@ -1,6 +1,6 @@
 /**
  * Una condición que se abre. Los conceptos son cajas de cartón, y lo que lleva cada una sale en el escalón de más abajo.
- * Cuando ya no se puede abrir más queda un taco, que es un átomo. Cada uno es de un color: cobre, oro y verde.
+ * Cuando ya no se puede abrir más queda un taco, que es un átomo. Cada uno es de un color: cobre, gris claro y verde.
  *
  * Delante están las dos maneras de cumplir `Corto`, cada una en su bandeja y con los mismos tacos. En medio, la plantilla de
  * `Entero`, que tiene un solo hueco y es para el de cobre. En una de las bandejas no hay ninguno.
@@ -77,7 +77,7 @@ interface Taco {
 }
 const TACOS: Readonly<Record<Atomo, Taco>> = {
   entero: { texto: 'is_integral_v<T>', cuerpo: 1.5, material: 'cobre' },
-  coma: { texto: 'is_floating_point_v<T>', cuerpo: 1.42, material: 'oro' },
+  coma: { texto: 'is_floating_point_v<T>', cuerpo: 1.42, material: 'oxido' },
   tamano: { texto: 'sizeof(T) <= 4', cuerpo: 1.5, material: 'laca' },
 };
 const anchoDe = (cual: Atomo): number => loQueOcupa(TACOS[cual].texto, TACOS[cual].cuerpo);
@@ -298,15 +298,15 @@ function plantilla({ mira, maneras: hechas, lleno = false, respuestas }: Estado)
       esta,
       'plantilla',
       'rival',
-      [x, SUELO, DELANTE.tamano + 0.15],
-      { renglones: ['Entero<T>'], cuerpo: 1.55, mide: [ancho, 2.5], grosor: 1.2, material: 'carton' },
+      [x, SUELO, DELANTE.tamano + 0.45],
+      { renglones: ['Entero<T>'], cuerpo: 1.55, mide: [ancho, 2.4], grosor: 0.7, material: 'carton' },
       luz * 0.4,
     ),
     caja(
       'marco',
       'rival',
       [x, SUELO, DELANTE.atomo],
-      [ancho, esta ? BANDEJA : HUELLA, 2.9],
+      [ancho, esta ? BANDEJA : HUELLA, 3.5],
       esta ? 'cobre' : 'carton',
       { ...APARTE, tono: esta ? 0 : -0.1 },
     ),
@@ -321,7 +321,7 @@ function plantilla({ mira, maneras: hechas, lleno = false, respuestas }: Estado)
                 {
                   renglones: [TACOS.entero.texto],
                   cuerpo: 1.5,
-                  mide: [hueco, 2.3],
+                  mide: [hueco, 2.1],
                   grosor: 0.1,
                   material: 'resina',
                 },

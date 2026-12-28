@@ -4,8 +4,8 @@
   "archivo": "carril.cu",
   "region": "carril",
   "capas": [
-    { "id": "ptx", "genera": "ptx" },
-    { "id": "sass", "genera": "sass" }
+    { "id": "ptx", "genera": "ptx", "arquitectura": "sm_89", "opciones": "-std=c++20" },
+    { "id": "sass", "genera": "sass", "arquitectura": "sm_89", "opciones": "-std=c++20" }
   ],
   "notas": [
     {

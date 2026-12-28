@@ -33,6 +33,9 @@ export const enTiempo = (ms: number): string => {
   return ms >= 0.9995 ? `${conTresCifras(ms)} ms` : `${conTresCifras(ms * 1000)} µs`;
 };
 
+/** Lo que se va en algo, que puede ser nada. */
+export const enTiempoONada = (ms: number): string => (ms === 0 ? 'nada' : enTiempo(ms));
+
 export const ratosDe = (estado: Estado): readonly (readonly Rato[])[] =>
   Array.from({ length: estado.dadas }, (_, cual) => vuelta(estado, cual));
 /** Lo que se ha ido en cada cosa entre todas las vueltas dadas. */
@@ -81,7 +84,7 @@ function decir(estado: Estado, id: IdPieza): Pick<PiezaViva, 'nombre' | 'valor' 
     case 'copiar':
     case 'fallos':
     case 'calcular':
-      return { ...DICE[id], valor: nada ? 'nada todavía' : enTiempo(seVaEn(estado, id)) };
+      return { ...DICE[id], valor: nada ? 'nada todavía' : enTiempoONada(seVaEn(estado, id)) };
     case 'total':
       return {
         nombre: 'Todo el bucle',
@@ -122,7 +125,7 @@ function narrar(suceso: Suceso): string {
     return `La CPU ha cambiado ${que} en su copia, y se ${cambia === 'una' ? 'sube solo esa' : 'suben todas'}. ${tarda}`;
   return `La CPU cambia ${que}, que ${cambia === 'una' ? 'estaba' : 'estaban'} en la GPU. ${
     cambia === 'una'
-      ? 'Se la traen, y el kernel falla en ella y se la vuelven a llevar.'
+      ? 'Se la traen, y cuando el kernel la necesita falla, y sube otra vez.'
       : 'Vuelven todas, y después van todas otra vez.'
   } ${tarda}`;
 }

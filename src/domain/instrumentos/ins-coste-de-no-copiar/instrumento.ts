@@ -30,31 +30,10 @@ export const mesaDeNoCopiar: Mesa<Configuracion, Estado, Accion, Suceso> = {
   motor,
   escenarios: [
     {
-      id: 'cambia-todo',
-      titulo: 'La CPU las toca todas',
-      invitacion:
-        'Son 256 MiB, y en cada vuelta la CPU escribe un número en cada página. En la primera historia hay una copia escrita en el programa. En la segunda no hay ninguna.',
-      configuracion: TODO,
-      comparar: { rotulos: ['Copiando', 'Sin copias'], configuracion: { ...TODO, manera: 'fallos' } },
-      horizonte: VUELTAS + 1,
-      prediccion: {
-        segun: 'las-dos-historias',
-        pregunta: '¿Cuánto más tarda el que no copia?',
-        opciones: ['Lo mismo, porque viajan los mismos datos', 'El doble', 'Más de diez veces más'],
-        correcta: ([copia, falla]) => {
-          const veces = total(falla.estado) / total(copia.estado);
-          return veces < 1.5 ? 0 : veces < 10 ? 1 : 2;
-        },
-        explicacion: ([{ estado: copia }, { estado: falla }]) =>
-          `Unas ${entero(total(falla) / total(copia))} veces más, ${enTiempo(total(falla))} contra ${enTiempo(total(copia))}. En cada vuelta las páginas vuelven a la CPU y después suben otra vez, y todas a base de fallos. Las cuentas son las mismas y tardan lo mismo en los dos.`,
-      },
-      fotogramas: [1, 2, VUELTAS],
-    },
-    {
       id: 'cambia-una',
       titulo: 'La CPU solo toca una',
       invitacion:
-        'El mismo bucle, y ahora la CPU cambia un número en cada vuelta, como quien mira si el error ya es pequeño.',
+        'Son 256 MiB, y en cada vuelta la CPU cambia un número, como quien mira si el error ya es pequeño. En la primera historia hay una copia escrita en el programa. En la segunda no hay ninguna.',
       configuracion: { ...TODO, cambia: 'una' },
       comparar: {
         rotulos: ['Copiando', 'Sin copias'],
@@ -70,7 +49,27 @@ export const mesaDeNoCopiar: Mesa<Configuracion, Estado, Accion, Suceso> = {
           return deMas < 5 ? 0 : deMas < 60 ? 1 : 2;
         },
         explicacion: ([{ estado: copia }, { estado: falla }]) =>
-          `${enTiempo(laUltima(falla))} contra ${enTiempo(laUltima(copia))}. Los datos se quedan donde están y solo se mueve una página. Lo que se paga es la primera vuelta, y en un bucle largo deja de notarse.`,
+          `Alrededor de uno, ${enTiempo(laUltima(falla))} contra ${enTiempo(laUltima(copia))}. Los datos se quedan donde están y solo se mueve una página. Lo que se paga es la primera vuelta, y en un bucle largo deja de notarse.`,
+      },
+      fotogramas: [1, 2, VUELTAS],
+    },
+    {
+      id: 'cambia-todo',
+      titulo: 'La CPU las toca todas',
+      invitacion: 'El mismo bucle, y ahora la CPU escribe en cada vuelta un número en cada página.',
+      configuracion: TODO,
+      comparar: { rotulos: ['Copiando', 'Sin copias'], configuracion: { ...TODO, manera: 'fallos' } },
+      horizonte: VUELTAS + 1,
+      prediccion: {
+        segun: 'las-dos-historias',
+        pregunta: '¿Cuánto más tarda el que no copia?',
+        opciones: ['Lo mismo, porque viajan los mismos datos', 'El doble', 'Más de diez veces más'],
+        correcta: ([copia, falla]) => {
+          const veces = total(falla.estado) / total(copia.estado);
+          return veces < 1.5 ? 0 : veces < 10 ? 1 : 2;
+        },
+        explicacion: ([{ estado: copia }, { estado: falla }]) =>
+          `Unas ${entero(total(falla) / total(copia))} veces más, ${enTiempo(total(falla))} contra ${enTiempo(total(copia))}. En cada vuelta las páginas vuelven a la CPU y después suben otra vez, y todas a base de fallos. Las cuentas son las mismas y tardan lo mismo en los dos.`,
       },
       fotogramas: [1, 2, VUELTAS],
     },

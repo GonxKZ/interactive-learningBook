@@ -491,13 +491,19 @@ for (const mesa of alternados(mirados)) {
     });
   }
 
-  test(`${mesa}: toda pieza se ve, se puede tocar y se distingue si cambia`, async ({ browser, page }) => {
+  test(`${mesa}: toda pieza se ve y se puede tocar`, async ({ page }) => {
     const todos = await dibujar(mesa);
     for (const caja of PAGINAS) {
       await abrirComoPagina(page, `${todos.origen}${todos.pagina}`, caja);
       const noSeVen = await page.evaluate(piezasQueNoSeVen);
       expect(sinRepetir(noSeVen.map((mensaje) => ({ donde: `a ${caja.ancho} px`, mensaje })))).toEqual([]);
     }
+  });
+
+  test(`${mesa}: lo puede usar cualquiera, y dos momentos distintos no se ven iguales`, async ({
+    browser,
+    page,
+  }) => {
     const { origen, pagina } = await dibujarAlgunos(browser, mesa);
     await abrirComoPagina(page, `${origen}${pagina}`, { ancho: 310, alto: 480 });
     expect(await fallosDeAccesibilidad(page)).toEqual([]);

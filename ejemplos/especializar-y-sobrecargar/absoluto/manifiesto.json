@@ -1,0 +1,67 @@
+{
+  "id": "especializar-y-sobrecargar/absoluto",
+  "titulo": "El valor absoluto en C y en C++",
+  "determinista": true,
+  "archivos": [
+    "absoluto.c",
+    "absoluto.cpp",
+    "sin-std.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "c",
+      "titulo": "En C, con GCC",
+      "orden": "gcc -std=c23 -Wall -Wextra absoluto.c -o absoluto -lm && ./absoluto",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "abs:  2"
+        }
+      }
+    },
+    {
+      "id": "cpp",
+      "titulo": "En C++, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra absoluto.cpp -o absoluto && ./absoluto",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "2 y 2.7"
+        }
+      }
+    },
+    {
+      "id": "cpp-clang",
+      "titulo": "En C++, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra absoluto.cpp -o absoluto && ./absoluto",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "2 y 2.7"
+        }
+      }
+    },
+    {
+      "id": "sin-std",
+      "titulo": "Sin poner `std::` delante, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra sin-std.cpp -o sin-std && ./sin-std",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "2"
+        }
+      }
+    },
+    {
+      "id": "sin-std-clang",
+      "titulo": "Sin poner `std::` delante, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra sin-std.cpp -o sin-std && ./sin-std",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "2"
+        }
+      }
+    }
+  ]
+}

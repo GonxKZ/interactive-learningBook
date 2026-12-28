@@ -1,0 +1,38 @@
+{
+  "id": "nombres-dependientes/base-virtual",
+  "huella": "d5906b7396cb05c274eb07a31a5838f36e141169b18bad99f3a43810d08a3a87",
+  "huellas": {
+    "manifiesto": "e95dff78805f35e9336be3f62e8d80f928335384623d880b96b8f81d86fa6ec5",
+    "archivos": [
+      {
+        "nombre": "nieta.cpp",
+        "huella": "f80c2587e094c4e3855a6e75c75cffa2444c74005285742aef4824ecbd10f867"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-28T10:12:26.837Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "nieta",
+      "orden": "g++ -std=c++23 -Wall -Wextra nieta.cpp -o nieta && ./nieta",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "el de la nieta\nel de la base\n",
+      "errores": ""
+    },
+    {
+      "id": "nieta-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra nieta.cpp -o nieta && ./nieta",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "el de la nieta\nel de la base\n",
+      "errores": ""
+    }
+  ]
+}

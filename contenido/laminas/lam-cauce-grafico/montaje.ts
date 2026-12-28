@@ -6,9 +6,10 @@
  * El triángulo es el de la lámina que lo rasteriza, y sus cuentas salen del mismo sitio.
  */
 import type { EstadoDelPaso } from '#dominio/montaje/contrato.ts';
-import { caja, conCamara, flecha, letra, medidaDe, pasosDe } from '#dominio/montaje/formas.ts';
+import { caja, conCamara, flecha, pasosDe } from '#dominio/montaje/formas.ts';
 import type { Mas } from '#dominio/montaje/formas.ts';
 import type { Material, Montaje, Solido, V3 } from '#dominio/montaje/montaje.ts';
+import { cartel, conComa } from './cartel.ts';
 import {
   EN_EL_OBJETO,
   ENFRENTE,
@@ -59,11 +60,6 @@ export const estadoDelPaso = pasosDe<Estado>({
   ),
 }) satisfies EstadoDelPaso<Estado>;
 
-const conComa = (numero: number, decimales = 2): string =>
-  String(Number(numero.toFixed(decimales)))
-    .replace('.', ',')
-    .replace('-', '−');
-
 // — Medidas ——————————————————————————————————————————————————————————————————————————————————
 
 const PASO = 4;
@@ -89,38 +85,6 @@ const quienManda = ({ corregidos }: Fragmento): Vertice =>
 /** Lo cerca que está, de alto: lo de delante tapa a lo de detrás porque está encima. */
 const cerca = (z: number): number => (1 - z) * 1.8;
 const Z_DE_LO_DE_DELANTE = 0.3;
-
-/** Un letrero recostado que mira a quien lee. `en` es donde se apoya, que es su borde de abajo. */
-const RECOSTADO = 56;
-const EN_RADIANES = (RECOSTADO * Math.PI) / 180;
-function cartel(
-  id: string,
-  pieza: string,
-  [x, y, z]: V3,
-  impresos: readonly (readonly [texto: string, cuerpo: number])[],
-  { ancho: comoPoco = 0, ...mas }: Mas & { readonly ancho?: number } = {},
-): Solido {
-  const altos = impresos.map(([, cuerpo]) => cuerpo * 1.25);
-  const fondo = altos.reduce((suma, alto) => suma + alto, 0.3);
-  const ancho = Math.max(
-    comoPoco,
-    ...impresos.map(([texto, cuerpo]) => medidaDe({ renglones: [texto], cuerpo })[0] - 0.7 * cuerpo),
-  );
-  let va = -fondo / 2 + 0.15;
-  const letras = impresos.flatMap(([texto, cuerpo], i) => {
-    const alto = altos[i] ?? 0;
-    va += alto;
-    return texto === '' ? [] : [letra(texto, cuerpo, [0, va - alto / 2])];
-  });
-  return caja(
-    id,
-    pieza,
-    [x, y + (Math.sin(EN_RADIANES) * fondo) / 2, z - (Math.cos(EN_RADIANES) * fondo) / 2],
-    [ancho, 0.1, fondo],
-    'papel',
-    { giro: [RECOSTADO, 0, 0], impresos: letras, ...mas },
-  );
-}
 
 const SUBE: Mas = { aparte: [0, 0.5, 0] };
 const bola = (id: string, pieza: string, [x, y, z]: V3, mide: number, cual: Vertice): Solido => ({

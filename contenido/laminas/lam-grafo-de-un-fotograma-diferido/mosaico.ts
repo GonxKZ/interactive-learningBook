@@ -6,7 +6,7 @@ import type { Material, Solido, V3 } from '#dominio/montaje/montaje.ts';
 import { leer, leerTres } from './fotograma.ts';
 import type { Textura } from './fotograma.ts';
 
-interface Cuenta {
+export interface Cuenta {
   readonly material: Material;
   readonly tono: number;
   /** De qué color se ve, de 0 a 1. */
@@ -51,7 +51,8 @@ function laMasParecida(cuentas: readonly Cuenta[], [r, g, b]: V3): Cuenta {
 /** Qué cuenta le toca a cada píxel. */
 export type Colorea = (textura: Textura, x: number, y: number) => Cuenta;
 
-const gris = (v: number): Cuenta => laMasParecida(GRISES, [v, v, v]);
+export const gris = (v: number): Cuenta => laMasParecida(GRISES, [v, v, v]);
+export const deColor = (color: V3): Cuenta => laMasParecida(CUENTAS, color);
 /** Un número por píxel, de lo que se pinta en negro a lo que se pinta en blanco. */
 export const enGrises =
   (negro: number, blanco: number): Colorea =>

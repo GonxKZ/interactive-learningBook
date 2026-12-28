@@ -1,6 +1,8 @@
 /**
  * Las normas de C en la misma cinta de años que las de C++. Delante están los borradores y lo que se publicó aparte. El último
  * par de años no cabe a esa escala, así que el viaje de `_Countof` va más cerca y diez veces más grande, con sus propios años.
+ *
+ * En la esquina hay un programa. En los casos va de edición en edición y lleva escrito lo que cada una dice de él.
  */
 import type { EstadoDelPaso } from '#dominio/montaje/contrato.ts';
 import { caja, conCamara, flecha, letra, pasosDe } from '#dominio/montaje/formas.ts';
@@ -12,19 +14,36 @@ import {
   ENTRE_RENGLONES,
   ficha,
   hilo,
+  lengueta,
   luzDe,
   monton,
+  programa,
+  sitioDelTomo,
   SUBE,
   TABLA,
   tomo,
   xDe,
 } from '../lam-linea-de-las-normas-de-cpp/cinta.ts';
-import type { Momento } from '../lam-linea-de-las-normas-de-cpp/cinta.ts';
+import type { Lengueta, Momento, Programa } from '../lam-linea-de-las-normas-de-cpp/cinta.ts';
 
 /** El último borrador es de octubre de 2026. */
 const HOY = 2026.9;
-export type Estado = Momento;
+export interface Estado extends Momento {
+  /** Si no se dice, está en su esquina. */
+  readonly programa?: Programa;
+  /** De cada edición asoma el número con el que contesta un compilador que la sigue. */
+  readonly numeros?: boolean;
+  /** Las tres correcciones de C99 ya están dentro de N1256. */
+  readonly corregida?: boolean;
+}
 export const REPOSO: Estado = { hasta: HOY };
+
+/** Detrás de la mesa, y en los huecos entre los tomos, una ficha no tapa ningún año ni ningún nombre. */
+const detras = (x: number): Programa['en'] => [x, 0, -12.9];
+const entreTomos = (x: number): Programa['en'] => [x, TABLA.alto, -3.35];
+const AREA = ['area(3, 4)'] as const;
+const GETS = ['gets(v)'] as const;
+const DIVIDE = ['a = 12 //*entre*/ 4', '    + 1;'] as const;
 export const estadoDelPaso = pasosDe<Estado>({
   'de-una-edicion-a-otra': [
     { hasta: 1979, mira: 'normas/kr' },
@@ -34,12 +53,82 @@ export const estadoDelPaso = pasosDe<Estado>({
     { hasta: 2019, mira: 'normas/c17' },
     { hasta: 2024.9, mira: 'normas/c23' },
   ],
+  'dos-argumentos-de-mas': [
+    {
+      hasta: 1979,
+      mira: 'normas/kr',
+      programa: { codigo: AREA, dice: 'sin comparar', cuerpo: 1.4, en: detras(-19.6) },
+    },
+    {
+      hasta: 1990,
+      mira: 'normas/c89',
+      programa: { codigo: AREA, dice: 'sin comparar', cuerpo: 1.4, en: detras(0.5) },
+    },
+    {
+      hasta: 2019,
+      mira: 'normas/c17',
+      programa: { codigo: AREA, dice: 'sin comparar', cuerpo: 1.05, en: entreTomos(1.9) },
+    },
+    {
+      hasta: 2024.9,
+      mira: 'normas/c23',
+      programa: { codigo: AREA, dice: 'sobran dos', cuerpo: 1.05, en: entreTomos(13.9) },
+    },
+  ],
+  'una-linea-y-dos-cuentas': [
+    {
+      hasta: 1990,
+      mira: 'normas/c89',
+      programa: { codigo: DIVIDE, dice: 'a vale 4', en: detras(0.5) },
+    },
+    {
+      hasta: 2000,
+      mira: 'normas/c99',
+      programa: { codigo: DIVIDE, dice: 'a vale 13', en: detras(17.2) },
+    },
+  ],
+  'el-final-de-gets': [
+    {
+      hasta: 2000,
+      mira: 'normas/c99',
+      programa: { codigo: GETS, dice: 'en la biblioteca', cuerpo: 1.4, en: detras(19.5) },
+    },
+    {
+      hasta: 2008,
+      corregida: true,
+      mira: 'borradores/n1256',
+      // En el sitio de N1570, que todavía no existe.
+      programa: { codigo: GETS, dice: 'obsoleta', cuerpo: 1.4, en: [-7, TABLA.alto, 0.2] },
+    },
+    {
+      hasta: 2012,
+      corregida: true,
+      mira: 'normas/c11',
+      programa: { codigo: GETS, dice: 'ya no está', cuerpo: 1.3, en: [1.3, TABLA.alto, -2.75] },
+    },
+  ],
+  'que-numero-contesta': [
+    { hasta: 1990, numeros: true, mira: 'normas/c89' },
+    { hasta: 1996, numeros: true, mira: 'normas/c95' },
+    { hasta: 2000, numeros: true, mira: 'normas/c99' },
+    { hasta: 2012, numeros: true, mira: 'normas/c11' },
+    { hasta: 2019, numeros: true, mira: 'normas/c17' },
+    { hasta: 2024.9, numeros: true, mira: 'normas/c23' },
+    { hasta: HOY, numeros: true, mira: 'borradores/n3998' },
+  ],
+  'tres-correcciones': [
+    { hasta: 2000, mira: 'normas/c99' },
+    { hasta: 2002, mira: 'normas/correcciones' },
+    { hasta: 2005, mira: 'normas/correcciones' },
+    { hasta: 2007.6, mira: 'normas/correcciones' },
+    { hasta: 2008, corregida: true, mira: 'borradores/n1256' },
+  ],
   'un-operador': [
     { hasta: 2024.8, mira: 'countof/n3369' },
     { hasta: 2025.2, mira: 'countof/n3469' },
+    { hasta: 2025.7, mira: 'countof/clang21' },
+    { hasta: 2026.4, mira: 'countof/gcc16' },
     { hasta: HOY, mira: 'borradores/n3998' },
-    { hasta: HOY, mira: 'countof/clang21' },
-    { hasta: HOY, mira: 'countof/gcc16' },
   ],
   'por-fuera': [
     { hasta: 2008, mira: 'aparte/tr24731' },
@@ -47,17 +136,21 @@ export const estadoDelPaso = pasosDe<Estado>({
     { hasta: 2017, mira: 'aparte/ts18661' },
     { hasta: 2024.9, mira: 'normas/c23' },
   ],
+  'los-que-esperan': [
+    { hasta: 2025.5, mira: 'aparte/ts6010' },
+    { hasta: 2026.6, mira: 'aparte/ts25755' },
+  ],
 }) satisfies EstadoDelPaso<Estado>;
 
-/** De las que solo se sabe el año, a mitad de él. */
+/** De las que solo se sabe el año, a mitad de él. `numero` es lo que vale en ella `__STDC_VERSION__`, sin la L. */
 const NORMAS = [
-  { id: 'normas/kr', ano: 1978.5, nombre: 'K&R', ancho: 3.3, esNorma: false },
-  { id: 'normas/c89', ano: 1989.9, nombre: 'C89', ancho: 3.3 },
-  { id: 'normas/c95', ano: 1995.5, nombre: 'C95', ancho: 3.3, grueso: 0.1 },
-  { id: 'normas/c99', ano: 1999.9, nombre: 'C99', ancho: 3.3 },
-  { id: 'normas/c11', ano: 2011.9, nombre: 'C11', ancho: 3 },
-  { id: 'normas/c17', ano: 2018.5, nombre: 'C17', ancho: 3 },
-  { id: 'normas/c23', ano: 2024.8, nombre: 'C23', ancho: 3 },
+  { id: 'normas/kr', ano: 1978.5, nombre: 'K&R', ancho: 3.3, esNorma: false, numero: null },
+  { id: 'normas/c89', ano: 1989.9, nombre: 'C89', ancho: 3.3, numero: 'no existe' },
+  { id: 'normas/c95', ano: 1995.5, nombre: 'C95', ancho: 3.3, grueso: 0.1, numero: '199409' },
+  { id: 'normas/c99', ano: 1999.9, nombre: 'C99', ancho: 3.3, numero: '199901' },
+  { id: 'normas/c11', ano: 2011.9, nombre: 'C11', ancho: 3, numero: '201112' },
+  { id: 'normas/c17', ano: 2018.5, nombre: 'C17', ancho: 3, numero: '201710' },
+  { id: 'normas/c23', ano: 2024.8, nombre: 'C23', ancho: 3, numero: '202311' },
 ] as const;
 
 const Z = { borradores: -1.4, aparte: 1.9, laUltima: 4.4, deCerca: 6.5 } as const;
@@ -69,6 +162,54 @@ const BORRADORES = [
   { id: 'borradores/n3220', ano: 2024.15, nombre: 'N3220', paginas: 759 },
   { id: 'borradores/n3998', ano: 2026.8, nombre: 'N3998', paginas: 793 },
 ] as const;
+
+/** Los números van dentro de los tomos y del último borrador hasta que se pregunta por ellos. */
+function losNumeros({ numeros = false, hasta, mira }: Estado): readonly Solido[] {
+  const tira = (de: Omit<Lengueta, 'asoma' | 'luz'>, ano: number, lado: -1 | 1): Solido => {
+    const asoma = numeros && ano <= hasta ? lado : 0;
+    return lengueta({ ...de, asoma, luz: asoma === 0 ? 0 : luzDe(mira, de.pieza) });
+  };
+  const c2y = { id: 'borradores/n3998', ano: 2026.8 } as const;
+  return [
+    ...NORMAS.flatMap(({ id, ano, ancho, numero }) => {
+      if (numero === null) return [];
+      const [x, y, z] = sitioDelTomo(ano);
+      return [tira({ pieza: id, dice: numero, ancho, en: [x, y + (ano <= hasta ? 0.13 : 0), z] }, ano, -1)];
+    }),
+    tira(
+      {
+        pieza: c2y.id,
+        dice: '202ymm',
+        ancho: 4.2,
+        en: [xDe(c2y.ano), TABLA.alto + (c2y.ano <= hasta ? 0.25 : 0), Z.borradores],
+      },
+      c2y.ano,
+      1,
+    ),
+  ];
+}
+
+/** Las tres correcciones de C99, cada una en su año. La de 2007 deja pasar el hilo que sale de N1256. */
+const CORRECCIONES = [
+  { ano: 2001.5, x: 22.55 },
+  { ano: 2004.5, x: -19.25 },
+  { ano: 2007.5, x: -14.1 },
+] as const;
+function lasCorrecciones({ corregida = false, hasta, mira }: Estado): readonly Solido[] {
+  const id = 'normas/correcciones';
+  return CORRECCIONES.map(({ ano, x }, i) => {
+    const esta = ano <= hasta;
+    const [, , z] = sitioDelTomo(ano);
+    const en: Solido['en'] = corregida
+      ? [xDe(2007.7), TABLA.alto + 0.1 + i * 0.06, Z.borradores]
+      : [x, TABLA.alto, z];
+    return caja(`${id}/${String(i)}`, id, en, [1.3, esta ? (corregida ? 0.04 : 0.16) : 0.02, 2.1], 'papel', {
+      ...SUBE,
+      luz: esta && !corregida ? luzDe(mira, id) : 0,
+      impresos: esta && !corregida ? [letra(String(i + 1), 1.9)] : [],
+    });
+  });
+}
 
 const APARTE = [
   { id: 'aparte/tr24731', ano: 2007.5, nombre: 'TR 24731-1', ancho: 8, z: Z.aparte },
@@ -154,7 +295,8 @@ function elOperador({ hasta, mira }: Momento): readonly Solido[] {
         ...SUBE,
         impresos: [
           ...[2025, 2026].map((ano) => letra(String(ano), 1.3, [deCerca(ano) - CENTRO_DE_CERCA, -1.85])),
-          letra('2025 y 2026 de cerca', 1.2, [-4.9 - CENTRO_DE_CERCA, -1.85], { letra: 'interfaz' }),
+          // Detrás de «2025». Más a la derecha lo taparía el hilo que va al borrador.
+          letra('de cerca', 1.3, [-10.1 - CENTRO_DE_CERCA, -1.85], { letra: 'interfaz' }),
         ],
       },
     ),
@@ -227,9 +369,14 @@ function elOperador({ hasta, mira }: Momento): readonly Solido[] {
   ];
 }
 
+/** El programa con el que empieza el capítulo. */
+const EN_SU_ESQUINA: Programa = { codigo: ['int area();', ...AREA], en: [20.4, 0, 9.2] };
+
 const solidos = (estado: Estado): readonly Solido[] => [
   ...cinta('normas', estado),
   ...NORMAS.flatMap((una) => tomo(una, estado)),
+  ...losNumeros(estado),
+  ...lasCorrecciones(estado),
   carril('borradores', { z: Z.borradores, fondo: 3.4, rotulo: 'borradores', en: 0.8 }),
   ...BORRADORES.flatMap((uno) => monton({ ...uno, z: Z.borradores }, estado)),
   carril('aparte', { z: Z.aparte, fondo: 2.6, rotulo: 'aparte', en: -6.4 }),
@@ -243,6 +390,7 @@ const solidos = (estado: Estado): readonly Solido[] => [
   ...HILOS.flatMap(({ ano, alAno, ...cual }) =>
     hilo(cual, Math.max(ano, alAno) <= estado.hasta, luzDe(estado.mira, cual.id)),
   ),
+  programa('programa', estado.programa ?? EN_SU_ESQUINA),
 ];
 
 /** La misma en todos los pasos: si se calculara en cada uno, la lámina daría saltos. */

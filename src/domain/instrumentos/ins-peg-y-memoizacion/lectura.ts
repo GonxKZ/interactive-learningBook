@@ -15,6 +15,8 @@ export interface Llamada {
 export interface Vuelta extends Llamada {
   /** En qué letra se queda la lectura, o `null` si no encaja. */
   readonly fin: number | null;
+  /** Esa letra ya no existe: la lectura ha llegado al final del texto. */
+  readonly alFinal: boolean;
   readonly apuntada: boolean;
   /** Las que han empezado desde la vuelta de antes, de fuera adentro. Si acaba, ella es la última. */
   readonly empiezan: readonly Llamada[];
@@ -48,7 +50,8 @@ export function leer(texto: string, conApuntes: boolean, tope = Infinity): Lectu
   let llamadas = 0;
 
   const vuelve = (llamada: Llamada, fin: number | null, apuntada: boolean): void => {
-    vueltas.push({ ...llamada, fin, apuntada, empiezan, esperan: [...pila], seTira: null });
+    const alFinal = fin === texto.length;
+    vueltas.push({ ...llamada, fin, alFinal, apuntada, empiezan, esperan: [...pila], seTira: null });
     empiezan = [];
   };
 

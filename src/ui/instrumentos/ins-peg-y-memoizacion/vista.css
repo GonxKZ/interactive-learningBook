@@ -175,6 +175,7 @@
     column-gap: var(--e4);
     justify-content: space-between;
     align-items: baseline;
+    max-inline-size: 100cqi;
     min-block-size: var(--dedo);
     border-block-start: 1px solid var(--linea);
     padding-block-start: var(--e1) !important;

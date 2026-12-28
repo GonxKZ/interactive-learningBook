@@ -33,6 +33,7 @@ export interface Casilla extends Llamada {
   readonly mirada: number;
   /** Lo que ha dado: la letra en la que se queda, `null` si no encaja, y `undefined` si aún no ha acabado. */
   readonly fin: number | null | undefined;
+  readonly alFinal: boolean;
   readonly espera: boolean;
 }
 
@@ -65,6 +66,7 @@ export function ver(estado: Estado): EnLaMesa {
           hecha,
           mirada: suyas.filter(({ apuntada }) => apuntada).length,
           fin: suyas.at(-1)?.fin,
+          alFinal: suyas.at(-1)?.alFinal ?? false,
           espera: esperan.some((llamada) => misma(llamada, esta)),
         },
       ];
@@ -81,8 +83,8 @@ export function ver(estado: Estado): EnLaMesa {
 
 export const idDe = ({ regla, letra }: Llamada): IdPieza => `casilla-${regla}-${letra}`;
 
-const seQueda = (fin: number | null): string =>
-  fin === null ? 'no encaja' : `deja la lectura en la letra ${fin}`;
+const seQueda = ({ fin, alFinal }: Pick<Vuelta, 'fin' | 'alFinal'>): string =>
+  fin === null ? 'no encaja' : `deja la lectura en la letra ${fin}${alFinal ? ', que es el final' : ''}`;
 
 /** Lo que pide cada regla, dicho en una frase. */
 const QUE_LEE: Readonly<Record<Regla, string>> = {
@@ -93,13 +95,14 @@ const QUE_LEE: Readonly<Record<Regla, string>> = {
   atomo: 'Lee un número, o lo que haya entre dos paréntesis',
 };
 
-function contar({ regla, letra, fin, apuntada, empiezan, seTira }: Vuelta): string {
+function contar(vuelta: Vuelta): string {
+  const { regla, letra, fin, apuntada, empiezan, seTira } = vuelta;
   const quien = `\`${regla}\``;
   const acaba = apuntada
-    ? `${quien} ya está apuntada en la letra ${letra}: ${seQueda(fin)}. No se vuelve a hacer.`
+    ? `${quien} ya está apuntada en la letra ${letra}: ${seQueda(vuelta)}. No se vuelve a hacer.`
     : empiezan.length > 1
-      ? `Empiezan ${empiezan.length} reglas, una dentro de otra. La última, ${quien}, lee desde la letra ${letra} y ${seQueda(fin)}.`
-      : `${quien} lee desde la letra ${letra} y ${seQueda(fin)}.`;
+      ? `Empiezan ${empiezan.length} reglas, una dentro de otra. La última, ${quien}, lee desde la letra ${letra} y ${seQueda(vuelta)}.`
+      : `${quien} lee desde la letra ${letra} y ${seQueda(vuelta)}.`;
   if (seTira === null) return acaba;
   return fin === null
     ? `${acaba} \`${seTira.quien}\` prueba con su segunda forma, que empieza igual.`
@@ -122,7 +125,7 @@ const cifra = (nombre: string, valor: number | string) =>
 const veces = (cuantas: number): string => (cuantas === 1 ? 'una vez' : `${cuantas} veces`);
 
 function examinarCasilla(mesa: EnLaMesa, casilla: Casilla, conApuntes: boolean): PiezaViva {
-  const { regla, letra, hecha, mirada, fin, espera } = casilla;
+  const { regla, letra, hecha, mirada, fin, alFinal, espera } = casilla;
   const lugar = mesa.esperan.findIndex((llamada) => misma(llamada, casilla));
   const dentro = lugar === -1 ? undefined : mesa.esperan[lugar + 1];
   const espera2: readonly RelacionViva[] =
@@ -141,8 +144,8 @@ function examinarCasilla(mesa: EnLaMesa, casilla: Casilla, conApuntes: boolean):
       fin === undefined
         ? 'Todavía no ha acabado.'
         : espera && !conApuntes
-          ? `La vez anterior, ${seQueda(fin)}. Se está haciendo otra vez.`
-          : `Aquí ${seQueda(fin)}${conApuntes ? ', y queda apuntado' : ''}.`
+          ? `La vez anterior, ${seQueda({ fin, alFinal })}. Se está haciendo otra vez.`
+          : `Aquí ${seQueda({ fin, alFinal })}${conApuntes ? ', y queda apuntado' : ''}.`
     }`,
     cifras: conApuntes ? [cifra('mirada en los apuntes', veces(mirada))] : [],
     partes: [],

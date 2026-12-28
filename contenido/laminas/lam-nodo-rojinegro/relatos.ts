@@ -22,13 +22,13 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Por qué cada clave tiene su trozo',
         parrafos: [
-          'En un vector, meter una clave en medio empuja a todas las de detrás, y quien tuviera la dirección de una se encuentra con otra. A `std::map` la norma no se lo permite. Insertar no puede estropear ninguna referencia ni ningún iterador, y quitar, solo los de lo que se quita.{norma §23.2.7.1, párr. 175} Con un nodo por clave no hay que hacer nada especial. El árbol cambia de forma [escribiendo punteros](caso:meter-la-5), y ningún nodo se mueve de donde está.',
+          'En un vector, meter una clave en medio empuja a todas las de detrás, y quien tuviera la dirección de una se encuentra con otra. A `std::map` la norma no se lo permite, porque insertar no puede estropear ninguna referencia ni ningún iterador, y quitar, solo los de lo que se quita.{norma §23.2.7.1, párr. 175} Con un nodo por clave no hay que hacer nada especial. El árbol cambia de forma [escribiendo punteros](caso:meter-la-5), y ningún nodo se mueve de donde está.',
         ],
       },
       {
-        titulo: 'Lo que cuesta',
+        titulo: 'Una línea de caché por clave',
         parrafos: [
-          'De cada 48 bytes, 16 son datos. `malloc` pone además los suyos y redondea, así que cada clave gasta 64, que es lo que mide una línea de la caché. Y buscar una entre un millón es leer unos veinte nodos repartidos por la memoria, uno detrás de otro, porque la dirección de cada uno está escrita en el anterior. En el programa del capítulo son más de tres mil ciclos.',
+          'De los 48 bytes, 16 son datos. `malloc` les añade los suyos y redondea, así que cada clave acaba gastando 64, lo que mide una línea de la caché. Y buscar una entre un millón es leer unos veinte nodos repartidos por la memoria, uno detrás de otro, porque la dirección de cada uno está escrita en el anterior. En el programa del capítulo son más de tres mil ciclos.',
         ],
       },
     ],
@@ -38,7 +38,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Un 0 si el nodo es rojo y un 1 si es negro. Dice con quién va. Una clave roja forma parte del mismo nodo ancho que su padre, y una negra empieza otro. [Júntalas](caso:mismo-arbol) y sale [el árbol de abajo](ancho).',
+          'Un 0 si el nodo es rojo y un 1 si es negro. Dice con quién va, porque una clave roja forma parte del mismo nodo ancho que su padre y una negra empieza otro. [Júntalas](caso:mismo-arbol) y sale [el árbol de abajo](ancho).',
           'Leo Guibas y Robert Sedgewick querían hacer nodos de dos y de tres claves usando solo nodos de una. Les bastaba con marcar los que van juntos, y la marca que eligieron fue el color.{guibas p. 8}',
         ],
       },
@@ -51,13 +51,13 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Ocho bytes para un bit',
         parrafos: [
-          'Con un bit sería bastante. Se guarda en 4 bytes, y los 4 siguientes van vacíos para que el puntero que hay detrás empiece en un múltiplo de 8.',
+          'Con un bit sería bastante, pero se guarda en 4 bytes, y los 4 siguientes van vacíos para que el puntero que hay detrás empiece en un múltiplo de 8.',
         ],
       },
       {
-        titulo: 'Si faltara',
+        titulo: 'Sin color se busca igual',
         parrafos: [
-          'Se podría seguir buscando, porque el orden no depende de él. Lo que no se sabría es cuándo corregir el árbol, y con las claves entrando de menor a mayor acabaría siendo una lista.',
+          'El orden no depende de él. Lo que no se sabría es cuándo corregir el árbol, y con las claves entrando de menor a mayor acabaría siendo una lista.',
         ],
       },
     ],
@@ -71,17 +71,17 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Para qué hace falta subir',
         parrafos: [
-          'Buscar es bajar siempre, y para eso no se usa. Se usa para [pasar a la clave siguiente](caso:la-siguiente). Un iterador solo guarda la dirección de un nodo, y desde la 7 no hay más camino hasta la 8 que subir. Sin este puntero tendría que llevar apuntados todos los nodos por los que ha bajado.',
+          'Buscar es bajar siempre, y para eso no se usa. Se usa para [pasar a la clave siguiente](caso:la-siguiente). Un iterador solo guarda la dirección de un nodo, y como desde la 7 no hay más camino hasta la 8 que subir, sin este puntero tendría que llevar apuntados todos los nodos por los que ha bajado.',
         ],
       },
       {
         titulo: 'El de la raíz',
         parrafos: [
-          '[La raíz](arbol/raiz) no cuelga de ninguna clave. Su puntero lleva a un nodo especial, sin clave, que está dentro del propio `std::map`. A él señala también `end()`, y en él está apuntada la clave mayor. Por eso restarle uno a `end()` lleva a la última.',
+          '[La raíz](arbol/raiz) no cuelga de ninguna clave. Su puntero lleva a un nodo especial, sin clave, que está dentro del propio `std::map` y al que señala también `end()`. En él está apuntada la clave mayor, y por eso restarle uno a `end()` lleva a la última.',
         ],
       },
       {
-        titulo: 'Lo que cuesta tenerlo',
+        titulo: 'Lo que se paga por poder subir',
         parrafos: [
           'Ocho bytes en cada nodo, y una cosa más que escribir en [cada giro](caso:meter-la-5). También impide que dos árboles compartan una rama, porque aquí solo cabe un padre.',
         ],
@@ -99,7 +99,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'La regla habla de la rama entera',
         parrafos: [
-          'A la izquierda de la 8 están la 6, la 5 y la 7, y las tres tienen que ser menores que 8. Mirar solo al hijo no basta. Pon una 10 a la derecha de la 6, donde está la 7. Es mayor que la 6 y parece bien puesta. Pero [quien la busque](caso:buscar-una-que-no-esta) se irá en la 8 hacia la derecha, y no la encontrará nunca.',
+          'A la izquierda de la 8 están la 6, la 5 y la 7, y las tres tienen que ser menores que 8, así que no basta con mirar al hijo. Pon una 10 a la derecha de la 6, donde está la 7. Es mayor que la 6 y parece bien puesta, pero [quien la busque](caso:buscar-una-que-no-esta) se irá en la 8 hacia la derecha y no la encontrará nunca.',
         ],
       },
       {
@@ -121,13 +121,13 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Un puntero nulo también dice algo',
         parrafos: [
-          'Que ya no hay nada más que mirar. A cada clave que falta le corresponde un hueco, y solo uno. Si buscándola se llega a él, [no está en el árbol](caso:buscar-una-que-no-esta). Y ahí mismo es donde [se cuelga al meterla](caso:meter-la-10).',
+          'Que ya no hay nada más que mirar. A cada clave que falta le corresponde un hueco, y solo uno, de modo que si buscándola se llega a él, [no está en el árbol](caso:buscar-una-que-no-esta). Y ahí mismo es donde [se cuelga al meterla](caso:meter-la-10).',
         ],
       },
       {
-        titulo: 'Cuántos hay',
+        titulo: 'Más de la mitad están vacíos',
         parrafos: [
-          'Nueve claves tienen dieciocho punteros a hijos. Ocho llevan a un nodo, porque todos menos la raíz cuelgan de alguien. Los otros diez son nulos. En un árbol binario, con las claves que sea, siempre están vacíos más de la mitad.',
+          'Nueve claves tienen dieciocho punteros a hijos. Ocho llevan a un nodo, porque todos menos la raíz cuelgan de alguien, y los otros diez son nulos. En un árbol binario pasa siempre, con las claves que sea.',
         ],
       },
     ],
@@ -143,13 +143,13 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'La clave no se puede cambiar',
         parrafos: [
-          'En la pareja va declarada `const`.{norma §23.4.3.1} Si alguien pudiera escribir un 50 donde pone 6, el nodo seguiría colgado a la izquierda de la 8 y no habría manera de encontrarlo. Hay que sacar el nodo del árbol, cambiarle la clave y volver a meterlo. El valor sí se puede cambiar cuando se quiera.',
+          'En la pareja va declarada `const`.{norma §23.4.3.1} Si alguien pudiera escribir un 50 donde pone 6, el nodo seguiría colgado a la izquierda de la 8 y no habría manera de encontrarlo. Lo que hay que hacer es sacar el nodo del árbol, cambiarle la clave y volver a meterlo. El valor sí se puede cambiar cuando se quiera.',
         ],
       },
       {
         titulo: 'Lo que se lee de más',
         parrafos: [
-          'A [una búsqueda](caso:buscar) le hacen falta, en cada nodo, la clave y uno de los dos hijos. Son 16 bytes. Pero de la memoria llega la línea entera, con [el padre](nodo/padre), el color, el otro hijo y un valor que no interesa. Un árbol con muchas claves en cada nodo aprovecha mejor cada viaje.',
+          'A [una búsqueda](caso:buscar) le hacen falta, en cada nodo, la clave y uno de los dos hijos, que son 16 bytes. Pero de la memoria llega la línea entera, con [el padre](nodo/padre), el color, el otro hijo y un valor que no interesa. Un árbol con muchas claves en cada nodo aprovecha mejor cada viaje.',
         ],
       },
     ],
@@ -159,20 +159,20 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Las nueve claves, colgadas unas de otras. Hay cinco negras, la 1, la 3, la 4, la 6 y la 9, y cuatro rojas, la 2, la 5, la 7 y la 8.',
+          'Las nueve claves, colgadas unas de otras. Hay cinco negras, la 1, la 3, la 4, la 6 y la 9, y cuatro rojas, la 2, la 5, la 7 y la 8. El alambre que sube desde una roja es más grueso, porque la une a una clave que en [el otro árbol](ancho) va en su mismo nodo.',
         ],
       },
       {
         titulo: 'Las dos reglas',
         parrafos: [
-          'De [una roja](nodo/color) no cuelga nunca otra roja. Y desde la raíz hasta un hueco se pasa siempre por el mismo número de negras, [vayas por donde vayas](caso:contar-negras). Aquí son dos.',
-          'Con las dos juntas, ningún camino puede medir más del doble que otro. El más corto que puede haber son todo negras, y el más largo va alternando una negra y una roja. Con un millón de claves salen 39 pisos como mucho.{sedgewick p. 3}',
+          'De [una roja](nodo/color) no cuelga nunca otra roja, y desde la raíz hasta un hueco se pasa siempre por el mismo número de negras, [vayas por donde vayas](caso:contar-negras). Aquí son dos.',
+          'Con las dos juntas, ningún camino puede medir más del doble que otro, porque el más corto que puede haber son todo negras y el más largo va alternando una negra y una roja. Con un millón de claves salen 39 pisos como mucho.{sedgewick p. 3}',
         ],
       },
       {
         titulo: 'Cómo ha llegado a esta forma',
         parrafos: [
-          'Metiendo la 1, la 9, la 2, la 8, la 3, la 7, la 4, la 6 y la 5, en ese orden. Mira lo que pasó con las dos últimas. [La 6 no cabía](caso:meter-la-6) y hubo que partir un nodo. [La 5 sí](caso:meter-la-5), pero girando.',
+          'Metiendo la 1, la 9, la 2, la 8, la 3, la 7, la 4, la 6 y la 5, en ese orden. Mira lo que pasó con las dos últimas. [La 6 no cabía](caso:meter-la-6) y hubo que partir un nodo, y [la 5 sí](caso:meter-la-5), pero girando.',
         ],
       },
       {
@@ -188,13 +188,13 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'La 4 es negra, y la 2 y la 8, que cuelgan de ella, son rojas. Van las tres juntas. Son [el nodo de arriba](ancho/arriba) del otro árbol.',
+          'La 4 es negra, y la 2 y la 8, que cuelgan de ella, son rojas, así que van las tres juntas. Son [el nodo de arriba](ancho/arriba) del otro árbol.',
         ],
       },
       {
         titulo: 'Por aquí pasa todo el mundo',
         parrafos: [
-          'Cualquier búsqueda empieza por la 4 y [casi todas siguen](caso:buscar) por la 2 o por la 8. En un árbol grande, los nodos de los primeros pisos se leen tan a menudo que no llegan a salir de la caché. Los que cuestan son los de abajo.',
+          'Cualquier búsqueda empieza por la 4 y [casi todas siguen](caso:buscar) por la 2 o por la 8. En un árbol grande, los nodos de los primeros pisos se leen tan a menudo que no llegan a salir de la caché, y los que cuestan son los de abajo.',
         ],
       },
       {
@@ -216,19 +216,19 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'La 1, y también la 3 y la 9. Son negras y no les cuelga ninguna roja. Cada una es [un nodo ancho](ancho/hojas) de una sola clave, y tiene sitio para dos más.',
+          'La 1, y también la 3 y la 9. Son negras y no les cuelga ninguna roja, de modo que cada una es [un nodo ancho](ancho/hojas) de una sola clave, con sitio para dos más.',
         ],
       },
       {
         titulo: 'Lo que entra aquí, cabe',
         parrafos: [
-          '[La 10](caso:meter-la-10) se cuelga de la 9, de roja, y ya está. Una roja no cambia las negras que hay en ningún camino, y su padre no es rojo. Las dos reglas se siguen cumpliendo sin tocar nada.',
+          '[La 10](caso:meter-la-10) se cuelga de la 9, de roja, y ya está. Las dos reglas se siguen cumpliendo sin tocar nada, porque una roja no cambia las negras que hay en ningún camino y su padre no es rojo.',
         ],
       },
       {
         titulo: 'Lo que sale de aquí se nota',
         parrafos: [
-          'Al [quitar la 1](caso:quitar-la-1), por ese lado se pasa por una negra menos. Es el caso difícil de los árboles rojinegros. Si el nodo ancho de al lado tuviera dos claves o tres, podría pasarle una. El de la 3 no tiene ninguna de sobra, y tiene que bajar la 2.',
+          'Al [quitar la 1](caso:quitar-la-1), por ese lado se pasa por una negra menos. Es el caso difícil de los árboles rojinegros. Si el nodo ancho de al lado tuviera dos claves o tres, podría pasarle una, pero el de la 3 no tiene ninguna de sobra, y tiene que bajar la 2.',
         ],
       },
     ],
@@ -244,13 +244,13 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'La de en medio va arriba',
         parrafos: [
-          'Tres claves se pueden colgar de cinco maneras, y solo vale esta. Si las dos rojas fueran una detrás de otra, se rompería la primera regla. Le pasó [a la 5 al llegar](caso:meter-la-5). Estaban en fila la 7, la 6 y la 5, y con un giro quedó la 6 en medio.',
+          'Tres claves se pueden colgar de cinco maneras, y solo vale esta, porque en las otras cuatro las dos rojas van una detrás de otra y se rompe la primera regla. Le pasó [a la 5 al llegar](caso:meter-la-5). Estaban en fila la 7, la 6 y la 5, y con un giro quedó la 6 en medio.',
         ],
       },
       {
         titulo: 'La próxima lo parte',
         parrafos: [
-          'Es lo que hizo [la 6](caso:meter-la-6) cuando en este sitio estaban la 3, la 4 y la 7. Las dos rojas se pintan de negro y la negra, de rojo. Con tres colores cambiados hay dos nodos donde había uno, y la de en medio pasa a ir con las de arriba.',
+          'Así entró [la 6](caso:meter-la-6), cuando en este sitio estaban la 3, la 4 y la 7. Las dos rojas se pintan de negro y la negra, de rojo. Con esos tres cambios de color hay dos nodos donde había uno, y la de en medio pasa a ir con las de arriba.',
         ],
       },
     ],
@@ -260,19 +260,19 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'El árbol que hay escondido dentro del rojinegro. En cada nodo hay una, dos o tres claves, ordenadas, y de cada hueco cuelga un hijo. Con una clave son dos hijos, con dos, tres, y con tres, cuatro. De ahí le viene el nombre, 2-3-4.{sedgewick p. 1}',
+          'El árbol que hay escondido dentro del rojinegro. En cada nodo hay una, dos o tres claves, ordenadas, y de cada hueco cuelga un hijo, así que los hijos son dos, tres o cuatro. De ahí le viene el nombre, 2-3-4.{sedgewick p. 1}',
         ],
       },
       {
         titulo: 'Por qué no se guarda así',
         parrafos: [
-          'Se podría, y es fastidioso de programar. Hay nodos de tres tamaños, y cuando a uno le entra una clave hay que cambiarlo por otro. El rojinegro consigue lo mismo con nodos todos iguales. Lo que aquí es estar en la misma bandeja, allí es [ser roja](nodo/color).',
+          'Se podría, pero es fastidioso de programar, porque hay nodos de tres tamaños y cuando a uno le entra una clave hay que cambiarlo por otro. El rojinegro consigue lo mismo con nodos todos iguales. Lo que aquí es estar en la misma bandeja, allí es [ser roja](nodo/color).',
         ],
       },
       {
         titulo: 'Cómo crece',
         parrafos: [
-          'Las claves entran siempre por una hoja. Si [no caben](caso:meter-la-6), la hoja se parte y la de en medio sube. El árbol solo gana un piso cuando se parte el nodo de arriba, y lo ganan todas las hojas a la vez.',
+          'Las claves entran siempre por una hoja, y si [no caben](caso:meter-la-6), la hoja se parte y la de en medio sube. El árbol solo gana un piso cuando se parte el nodo de arriba, y lo ganan todas las hojas a la vez.',
         ],
       },
       {
@@ -294,7 +294,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Está lleno',
         parrafos: [
-          'La 4 fue la última en llegar, cuando [se partió la hoja](caso:meter-la-6) en la que estaba. Si ahora se partiera otra, la clave que subiera no cabría y se partiría también este. Su clave de en medio se quedaría sola encima de todas, y el árbol pasaría a tener tres pisos.',
+          'La 4 fue la última en llegar, cuando [se partió la hoja](caso:meter-la-6) en la que estaba. Si ahora se partiera otra, la clave que subiera no cabría y se partiría también este, y como su clave de en medio se quedaría sola encima de todas, el árbol pasaría a tener tres pisos.',
         ],
       },
       {
@@ -316,13 +316,13 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'De aquí sale el equilibrio',
         parrafos: [
-          'Nadie ha medido ninguna altura. Una hoja que se llena [se parte](caso:meter-la-6) en dos que se quedan en el piso en el que estaba, así que ninguna puede acabar más abajo que las demás. En el rojinegro se ve [contando las negras](caso:contar-negras). Hay una por cada piso de este árbol.',
+          'Nadie ha medido ninguna altura. Una hoja que se llena [se parte](caso:meter-la-6) en dos que se quedan en el piso en el que estaba, así que ninguna puede acabar más abajo que las demás. En el rojinegro se ve [contando las negras](caso:contar-negras), porque hay una por cada piso de este árbol.',
         ],
       },
       {
         titulo: 'Cuando una se queda vacía',
         parrafos: [
-          'Pasa [al quitar la 1](caso:quitar-la-1). Tres claves arriba piden cuatro hojas y solo quedan tres. Baja la 2 a juntarse con la 3, y vuelve a cuadrar: arriba hay dos claves, y debajo, tres hojas.',
+          'Pasa [al quitar la 1](caso:quitar-la-1). Tres claves arriba piden cuatro hojas y solo quedan tres. Baja la 2 a juntarse con la 3 y vuelve a cuadrar, con dos claves arriba y tres hojas debajo.',
         ],
       },
     ],

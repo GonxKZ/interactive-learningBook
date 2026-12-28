@@ -406,7 +406,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Un hilo para todas',
         parrafos: [
-          'Las acciones van de una en una. [Con una que tarda dos segundos](caso:el-hilo-esta-con-otra), en una prueba, el objeto siguiente sobraba ya a los 0,7 y no se hizo nada con él hasta los 2,1.',
+          'Las acciones van de una en una. [Con una que tarda dos segundos](caso:el-hilo-esta-con-otra), en una prueba, el objeto siguiente sobraba ya cuando no había pasado ni uno, y no se hizo nada con él hasta los 2,1.',
         ],
       },
       {

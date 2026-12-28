@@ -1,0 +1,90 @@
+{
+  "id": "traits-y-sfinae/al-sustituir",
+  "huella": "26ece78710cf0a9fe9b8c17ed7e31c688fb9ad521e1a09fa5ccb09a84f2b91fa",
+  "huellas": {
+    "manifiesto": "74f9c68c0668d6cf1a785b4da4e139a512105ede3e231ad2743226b79fdca2e0",
+    "archivos": [
+      {
+        "nombre": "al-sustituir.cpp",
+        "huella": "4a681372b846090283221b1021dbe2fd2615130f3f31acea05e7592878f77d3f"
+      },
+      {
+        "nombre": "tres.cpp",
+        "huella": "11fe7aacc27f445b55a4a6f43d65cc38d5559f2e02d0e5ee8c8501602ed641ab"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-28T14:04:29.406Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "todas",
+      "orden": "g++ -std=c++23 -Wall -Wextra al-sustituir.cpp -o al-sustituir && ./al-sustituir",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "medir: la otra\nmedir: la plantilla\ncontar: la plantilla\nmultiplicar: 20\nguardar: la otra\nguardar: la plantilla\nmirar: la otra\nmirar: la plantilla\nabrir: la otra\n",
+      "errores": ""
+    },
+    {
+      "id": "todas-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra al-sustituir.cpp -o al-sustituir && ./al-sustituir",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "medir: la otra\nmedir: la plantilla\ncontar: la plantilla\nmultiplicar: 20\nguardar: la otra\nguardar: la plantilla\nmirar: la otra\nmirar: la plantilla\nabrir: la otra\n",
+      "errores": ""
+    },
+    {
+      "id": "noexcept",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DNOEXCEPT al-sustituir.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "al-sustituir.cpp: In instantiation of ‘void cerrar(T) [with T = int]’:\nal-sustituir.cpp:57:11:   required from here\n   57 |     cerrar(7);\n      |     ~~~~~~^~~\nal-sustituir.cpp:37:28: error: ‘seguro’ is not a member of ‘int’\n   37 | void cerrar(T) noexcept(T::seguro) {}\n      |                            ^~~~~~\n"
+    },
+    {
+      "id": "noexcept-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DNOEXCEPT al-sustituir.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "al-sustituir.cpp:37:25: error: type 'int' cannot be used prior to '::' because it has no members\n   37 | void cerrar(T) noexcept(T::seguro) {}\n      |                         ^\nal-sustituir.cpp:57:5: note: in instantiation of exception specification for 'cerrar<int>' requested here\n   57 |     cerrar(7);\n      |     ^\n1 error generated.\n"
+    },
+    {
+      "id": "con-texto",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DCON_TEXTO al-sustituir.cpp -o al-sustituir && ./al-sustituir",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "medir: la otra\nmedir: la plantilla\ncontar: la plantilla\nmultiplicar: 20\nguardar: la otra\nguardar: la plantilla\nmirar: la otra\nmirar: la plantilla\nabrir: la otra\nacoger: vale\n",
+      "errores": ""
+    },
+    {
+      "id": "con-texto-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DCON_TEXTO al-sustituir.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "al-sustituir.cpp:60:12: error: cannot pass object of non-trivial type 'Nota' through variadic function; call will abort at runtime [-Wnon-pod-varargs]\n   60 |     acoger(Nota{\"hola\"});\n      |            ^\n1 error generated.\n"
+    },
+    {
+      "id": "tres",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c tres.cpp 2>&1 | grep -c 'static assertion failed'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1\n",
+      "errores": ""
+    },
+    {
+      "id": "tres-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c tres.cpp 2>&1 | grep -c 'static assertion failed'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1\n",
+      "errores": ""
+    }
+  ]
+}

@@ -5,17 +5,20 @@ import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import lamina from '#contenido/laminas/lam-composite-en-memoria/lamina.ts';
 import {
-  enPantalla,
+  CASA,
+  coloca,
+  CORRE,
   estadoDelPaso,
-  montaje,
-  PIEZAS,
+  hijosDe,
   REPOSO,
-} from '#contenido/laminas/lam-composite-en-memoria/montaje.ts';
-import type { Estado } from '#contenido/laminas/lam-composite-en-memoria/montaje.ts';
+  seVe,
+  TROZOS,
+} from '#contenido/laminas/lam-composite-en-memoria/casos.ts';
+import type { Estado, Punto, Quien } from '#contenido/laminas/lam-composite-en-memoria/casos.ts';
+import { montaje } from '#contenido/laminas/lam-composite-en-memoria/montaje.ts';
 import type { Solido } from '#dominio/montaje/montaje.ts';
 
 const { solidos } = montaje(REPOSO);
-const SITIOS = [0, 1, 2, 3, 4, 5, 6] as const;
 const buscar = (cual: string, entre: readonly Solido[] = solidos): Solido => {
   const solido = entre.find(({ id }) => id === cual);
   if (solido === undefined) throw new Error(`no hay ningún «${cual}»`);
@@ -28,6 +31,23 @@ const ancho = (solido: Solido): number => {
   if (!('mide' in solido)) throw new Error(`«${solido.id}» no tiene medidas`);
   return solido.mide[0];
 };
+/** Los estados de un recorrido, uno por paso. */
+const pasosDe = (cual: string): readonly Estado[] =>
+  (lamina.recorridos.find(({ id }) => id === cual)?.pasos ?? []).map((_, paso) => estadoDelPaso(cual, paso));
+const pasoDe = (cual: string, paso: number): Estado => {
+  const estado = pasosDe(cual)[paso];
+  if (estado === undefined) throw new Error(`«${cual}» no tiene paso ${String(paso)}`);
+  return estado;
+};
+/** Lo que hay escrito en la tira de la pantalla, por piezas. */
+const escrito = ({ filas, pantalla }: Estado): ReadonlyMap<Quien, Punto> =>
+  new Map(
+    filas.flatMap(({ quien }, i) => {
+      const punto = pantalla[i];
+      return punto === undefined ? [] : [[quien, punto] as const];
+    }),
+  );
+const EN_SU_SITIO = escrito(REPOSO);
 
 /** Lo que imprimió `siete.cpp`: lo que ocupa cada cosa y las posiciones, que coinciden. */
 const salida = (() => {
@@ -77,60 +97,142 @@ describe('lo que ocupa cada casa', () => {
     expect(bytes(/^pantalla-\d-[xy]$/u)).toBe(enLaSalida(/para la pantalla, (\d+) bytes/u));
     expect(bytes(/^sitio-[0-3]-(?:padre|x|y|dibujo|relleno)$/u)).toBe(64);
     const [x] = buscar('linea-0').en;
-    for (const sitio of SITIOS)
-      expect([sitio, Math.abs(buscar(`sitio-${sitio}-x`).en[0] - x) < ancho(buscar('linea-0')) / 2]).toEqual([
-        sitio,
-        sitio < 4,
-      ]);
+    expect(
+      CASA.filter(
+        ({ quien }) => Math.abs(buscar(`sitio-${String(quien)}-x`).en[0] - x) < ancho(buscar('linea-0')) / 2,
+      ),
+    ).toEqual(CASA.slice(0, 4));
+  });
+
+  it('los trozos que hay que ir a buscar están numerados, y son los que se pidieron y siguen ahí', () => {
+    const contados = montaje(pasoDe('cuantas-lineas', 0)).solidos;
+    expect(TROZOS.map((trozo) => dice(`${trozo}-cual`, contados))).toEqual(
+      TROZOS.map((_, i) => String(i + 1)),
+    );
+    // Los tres arrays de un solo hijo se devolvieron.
+    expect(TROZOS.length).toBe(enLaSalida(/con objetos\s+(\d+)/u) - 3);
   });
 });
 
 describe('la casa', () => {
-  it('cada padre va antes que sus hijos, y el dibujo dice lo mismo que el array', () => {
-    PIEZAS.forEach(({ padre, x, y }, sitio) => {
+  it('cada padre va antes que sus hijos, y en los objetos y en el array pone lo mismo', () => {
+    CASA.forEach(({ quien, padre, x, y, dibujo }, sitio) => {
       expect(padre).toBeLessThan(sitio);
-      expect([dice(`sitio-${sitio}-x`), dice(`sitio-${sitio}-y`)]).toEqual([String(x), String(y)]);
+      const objeto = quien === 0 ? 'casa' : `${dibujo ? 'dibujo' : 'ventana'}-${String(quien)}`;
+      const suyo = [String(x), String(y)];
+      expect([dice(`${objeto}-1-0`), dice(`${objeto}-1-1`)]).toEqual(suyo);
+      expect([dice(`sitio-${String(quien)}-x`), dice(`sitio-${String(quien)}-y`)]).toEqual(suyo);
     });
-    for (const [bloque, sitio] of [
-      ['casa', 0],
-      ['ventana-1', 1],
-      ['dibujo-3', 3],
-      ['ventana-4', 4],
-      ['dibujo-6', 6],
-    ] as const)
-      expect([bloque, dice(`${bloque}-1-0`), dice(`${bloque}-1-1`)]).toEqual([
-        bloque,
-        String(PIEZAS[sitio].x),
-        String(PIEZAS[sitio].y),
-      ]);
   });
 
   it('los cuatro dibujos caen dentro de su ventana', () => {
-    expect(SITIOS.filter((sitio) => PIEZAS[sitio].dibujo).map(enPantalla)).toEqual([
+    const caen = coloca(CASA).filter((_, i) => CASA[i]?.dibujo);
+    expect(caen).toEqual([
       { x: 100, y: 60 },
       { x: 102, y: 62 },
       { x: 120, y: 60 },
       { x: 122, y: 62 },
     ]);
-    for (const [cosa, marco] of [
-      [2, 1],
-      [3, 1],
-      [5, 4],
-      [6, 4],
-    ] as const) {
-      const [una, otra] = [buscar(`vista-${cosa}`), buscar(`vista-${marco}`)];
+    for (const { quien, padre } of CASA.filter(({ dibujo }) => dibujo)) {
+      const [una, otra] = [buscar(`vista-${String(quien)}`), buscar(`vista-${String(padre)}`)];
       expect(Math.abs(una.en[0] - otra.en[0]) + ancho(una) / 2).toBeLessThan(ancho(otra) / 2);
     }
   });
 });
 
-it('de principio a fin, en la otra tira solo está escrito lo que ya se ha colocado', () => {
-  const pasos = lamina.recorridos.find(({ id }) => id === 'de-principio-a-fin')?.pasos ?? [];
-  pasos.forEach((_, paso) => {
-    const ahora: Estado = estadoDelPaso('de-principio-a-fin', paso);
-    const suyos = montaje(ahora).solidos;
-    expect(SITIOS.map((sitio) => dice(`pantalla-${sitio}-x`, suyos) !== '')).toEqual(
-      SITIOS.map((sitio) => sitio <= paso),
-    );
+describe('colocarla', () => {
+  it('a cada objeto le llega lo que, sumado a lo suyo, da el punto en el que se pinta', () => {
+    for (const estado of [...pasosDe('de-puntero-en-puntero'), pasoDe('otro-hijo', 1)]) {
+      const { arbol, llamada } = estado;
+      const [quien, lleva] = [llamada?.a, llamada?.lleva];
+      const suya = arbol.find((una) => una.quien === quien);
+      const cae = coloca(arbol)[arbol.findIndex((una) => una.quien === quien)];
+      // En el segundo paso la casa ya ha sumado, y lo que lleva es lo que les va a pasar a los suyos.
+      const yaSumado = estado.luces.includes('hijos') && quien === 0;
+      expect(cae).toEqual(
+        yaSumado ? lleva : { x: (lleva?.x ?? 0) + (suya?.x ?? 0), y: (lleva?.y ?? 0) + (suya?.y ?? 0) },
+      );
+      expect(dice('llamada', montaje(estado).solidos)).toBe(
+        `${String(lleva?.x ?? '')}, ${String(lleva?.y ?? '')}`,
+      );
+    }
+  });
+
+  it('de principio a fin, en la otra tira solo está escrito lo que ya se ha colocado', () => {
+    pasosDe('de-principio-a-fin').forEach((ahora, paso) => {
+      const suyos = montaje(ahora).solidos;
+      expect(CASA.map(({ quien }) => dice(`pantalla-${String(quien)}-x`, suyos) !== '')).toEqual(
+        CASA.map((_, sitio) => sitio <= paso),
+      );
+    });
+  });
+
+  it('al mover la casa se cambia un número y las siete caen a la misma distancia', () => {
+    const fin = pasoDe('se-mueve-la-casa', 2);
+    expect(fin.filas.filter(({ x, y }, i) => x !== CASA[i]?.x || y !== CASA[i]?.y)).toHaveLength(1);
+    expect(fin.pantalla).toEqual(coloca(CASA).map(({ x, y }) => ({ x: x + CORRE, y })));
+  });
+});
+
+describe('cambiarla', () => {
+  it('el ojo de buey ocupa la casilla de la ventana, y la casa no cambia', () => {
+    const { arbol } = pasoDe('otro-hijo', 1);
+    expect(hijosDe(arbol, 0).map(({ quien, dibujo }) => [quien, dibujo])).toEqual([
+      [1, false],
+      [8, true],
+    ]);
+    const suyos = montaje(pasoDe('otro-hijo', 1)).solidos;
+    for (const casilla of ['casa-1-0', 'casa-1-1', 'casa-2-0'])
+      expect(buscar(casilla, suyos).en).toEqual(buscar(casilla).en);
+  });
+
+  it('la maceta no está enlazada hasta que cabe, y cae dentro de su ventana', () => {
+    const [suelta, enlazada, puesta] = pasosDe('una-maceta').map((estado) => montaje(estado).solidos);
+    const hay = (id: string, entre: readonly Solido[] = []): boolean =>
+      entre.some((solido) => solido.id.startsWith(id));
+    expect([hay('suyos-7', suelta), hay('suyos-7', enlazada)]).toEqual([false, true]);
+    const casillas = (entre: readonly Solido[] = []): readonly string[] =>
+      entre.filter(({ id }) => /^suyos-1-\d-0$/u.test(id)).map(({ id }) => dice(id, entre));
+    expect([casillas(suelta), casillas(enlazada)]).toEqual([
+      ['•', '•'],
+      ['•', '•', '•', ''],
+    ]);
+    const [maceta, ventana] = [buscar('vista-7', puesta), buscar('vista-1', puesta)];
+    expect(Math.abs(maceta.en[0] - ventana.en[0]) + ancho(maceta) / 2).toBeLessThan(ancho(ventana) / 2);
+  });
+
+  it('al quitar una ventana quedan números que no son de nadie, hasta que se corrigen', () => {
+    const [, mal, bien] = pasosDe('se-quita-una-ventana');
+    const perdidos = (estado: Estado | undefined): number =>
+      estado?.filas.filter(({ padre }) => padre >= estado.filas.length).length ?? Number.NaN;
+    expect([perdidos(mal), perdidos(bien)]).toEqual([2, 0]);
+    const quedan = escrito(pasoDe('se-quita-una-ventana', 2));
+    for (const [quien, punto] of quedan) expect([quien, punto]).toEqual([quien, EN_SU_SITIO.get(quien)]);
+    expect(quedan.size).toBe(4);
+  });
+});
+
+describe('lo que sale mal', () => {
+  it('con el hijo antes que el padre se falla, luego parece arreglado y luego llega tarde', () => {
+    const [primero, segundo, tercero] = pasosDe('hijo-antes-que-padre').map(escrito);
+    expect([primero?.get(2), primero?.get(3)]).toEqual([
+      { x: 0, y: 0 },
+      { x: 2, y: 2 },
+    ]);
+    expect(segundo).toEqual(EN_SU_SITIO);
+    const corridas = [...(tercero ?? [])].filter(([quien, { x }]) => x !== EN_SU_SITIO.get(quien)?.x);
+    expect(corridas.map(([quien]) => quien).toSorted()).toEqual([0, 1, 4, 5, 6]);
+  });
+
+  it('escribiendo encima, el primer fotograma sale bien y el segundo no', () => {
+    const [primero, segundo] = pasosDe('escribir-encima');
+    expect(primero?.filas.map(({ x, y }) => ({ x, y }))).toEqual(coloca(CASA));
+    const enElSegundo = new Map(segundo?.filas.map(({ quien, x, y }) => [quien, { x, y }] as const));
+    expect([enElSegundo.get(1), enElSegundo.get(2)]).toEqual([
+      { x: 200, y: 110 },
+      { x: 300, y: 170 },
+    ]);
+    // De la casa solo queda la fachada, que no tiene a quién sumar.
+    expect([...seVe(pasoDe('escribir-encima', 1)).keys()]).toEqual([0]);
   });
 });

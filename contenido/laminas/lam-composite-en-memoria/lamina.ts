@@ -1,6 +1,10 @@
 import type { Lamina } from '#dominio/anatomia/lamina.ts';
 
 const GAMMA = '16_pap_1993_gamma_helm_johnson_vlissides_design_patterns_ecoop';
+const FABIAN = '15_lib_2018_fabian_dodbook_08_optimisations';
+const DREPPER = 'drepper-2007-memory';
+const ABI = '06-2026-itanium-cxx-abi';
+const CPP = '07-spec-2023-wg21-cpp23-n4950';
 
 const lamina: Lamina = {
   id: 'lam-composite-en-memoria',
@@ -11,7 +15,14 @@ const lamina: Lamina = {
     'En el dibujo los objetos salen uno al lado del otro. Donde caen de verdad depende de cuándo se crearon.',
     'Una escena real guarda además el giro, el tamaño y la imagen de cada pieza.',
   ],
-  fuentes: [{ recurso: GAMMA, lugar: '§3.3, p. 7' }],
+  fuentes: [
+    { recurso: GAMMA, lugar: '§3.3, p. 7' },
+    { recurso: ABI, lugar: '§2.5.2' },
+    { recurso: CPP, lugar: '§7.6.2.9, párr. 3' },
+    { recurso: CPP, lugar: '§24.3.11.5, párr. 2' },
+    { recurso: FABIAN, lugar: '«Lazy evaluation for the masses»' },
+    { recurso: DREPPER, lugar: '§3.2, p. 16' },
+  ],
   piezas: [
     {
       id: 'objetos',
@@ -233,16 +244,29 @@ const lamina: Lamina = {
   recorridos: [
     {
       id: 'de-puntero-en-puntero',
-      titulo: 'Colocar un dibujo, con objetos',
+      titulo: 'Colocar los dos primeros dibujos, con objetos',
       pasos: [
-        { pieza: 'objetos/casa', texto: 'Se empieza por la casa, que está en 100, 50.' },
-        { pieza: 'objetos/hijos', texto: 'Se va a su array a por la dirección del primer hijo.' },
+        {
+          pieza: 'objetos/casa',
+          texto: 'Se llama a la casa con 0, 0. Le suma lo suyo y se queda en 100, 50.',
+        },
+        {
+          pieza: 'objetos/hijos',
+          texto: 'Con ese 100, 50 va a su array, a por la dirección del primer hijo.',
+        },
         {
           pieza: 'objetos/ventana',
-          texto: 'La ventana está 10 por debajo de la casa. Ella también tiene un array.',
+          texto: 'Le ha tocado una ventana, que le suma su 0, 10. Para la casa es un hijo como otro.',
         },
-        { pieza: 'objetos/dibujo', texto: 'Se llega al dibujo, que cae en 100, 60.' },
-        { pieza: 'objetos/tabla', texto: 'Para saber que hay que dibujar se ha mirado su tabla.' },
+        { pieza: 'objetos/dibujo', texto: 'Al cristal le llega 100, 60. No tiene hijos, así que se dibuja.' },
+        {
+          pieza: 'objetos/tabla',
+          texto: 'Que era un dibujo se ha sabido aquí, al mirar qué `coloca` le toca.',
+        },
+        {
+          pieza: 'objetos/dibujo',
+          texto: 'A la cortina le llega el mismo 100, 60. Con su 2, 2 cae en 102, 62.',
+        },
       ],
     },
     {
@@ -253,6 +277,97 @@ const lamina: Lamina = {
         { pieza: 'array/ventana', texto: 'El 1. Su padre es el 0, y se suma lo suyo a lo de la casa.' },
         { pieza: 'array/dibujo', texto: 'El 2. Su padre es el 1, que se acaba de colocar.' },
         { pieza: 'linea', texto: 'Los cuatro primeros han venido en una sola línea.' },
+      ],
+    },
+    {
+      id: 'cuantas-lineas',
+      titulo: 'Lo que hay que traer de la memoria',
+      pasos: [
+        {
+          pieza: 'objetos',
+          texto: 'Diez trozos sueltos, y para saber dónde está uno hay que haber leído el anterior.',
+        },
+        { pieza: 'linea', texto: 'Los mismos siete, en dos líneas. En la segunda sobra un sitio.' },
+      ],
+    },
+    {
+      id: 'se-mueve-la-casa',
+      titulo: 'Alguien arrastra la casa',
+      pasos: [
+        { pieza: 'objetos/casa', texto: 'Con objetos cambia un número, el 100, que ahora es 106.' },
+        { pieza: 'array/casa', texto: 'En el array también se escribe uno solo.' },
+        { pieza: 'array/pantalla', texto: 'En el fotograma siguiente las siete caen 6 más a la derecha.' },
+      ],
+    },
+    {
+      id: 'otro-hijo',
+      titulo: 'Un dibujo donde había un grupo',
+      pasos: [
+        {
+          pieza: 'objetos/dibujo',
+          texto: 'En vez de la segunda ventana, un ojo de buey. Es un dibujo suelto, sin nada dentro.',
+        },
+        {
+          pieza: 'objetos/hijos',
+          texto: 'La casa hace la misma llamada con el mismo 100, 50. No sabe que ha cambiado nada.',
+        },
+        { pieza: 'array/pantalla', texto: 'En el array son dos piezas menos, y el recorrido es el mismo.' },
+      ],
+    },
+    {
+      id: 'una-maceta',
+      titulo: 'Una maceta en la primera ventana',
+      pasos: [
+        { pieza: 'objetos/dibujo', texto: 'Se pide su objeto. De momento no lo señala nadie.' },
+        {
+          pieza: 'objetos/ventana',
+          texto: 'En el array de la ventana no cabía otro puntero. Se ha pedido uno de cuatro.',
+        },
+        {
+          pieza: 'array/pantalla',
+          texto: 'En el array va al final, en el sitio 7. Su padre es el 1, que está bastante antes.',
+        },
+      ],
+    },
+    {
+      id: 'se-quita-una-ventana',
+      titulo: 'Se quita la primera ventana',
+      pasos: [
+        {
+          pieza: 'objetos/hijos',
+          texto: 'Al borrarla del array se destruye ella, y ella destruye su cristal y su cortina.',
+        },
+        {
+          pieza: 'array/padre',
+          texto: 'Aquí se han corrido tres sitios las de detrás, y dos dicen que su padre es el 4. No hay 4.',
+        },
+        { pieza: 'array/padre', texto: 'A esos números hay que restarles 3, que es lo que se han corrido.' },
+      ],
+    },
+    {
+      id: 'hijo-antes-que-padre',
+      titulo: 'El cristal y la cortina, antes que su ventana',
+      pasos: [
+        {
+          pieza: 'array/padre',
+          texto: 'Cuando les toca, su padre no está colocado. Leen un 0, 0 y caen fuera de la casa.',
+        },
+        {
+          pieza: 'array/pantalla',
+          texto: 'En el segundo fotograma leen lo que quedó escrito en el primero, y parece arreglado.',
+        },
+        { pieza: 'array/pantalla', texto: 'Se mueve la casa, y el cristal y la cortina llegan tarde.' },
+      ],
+    },
+    {
+      id: 'escribir-encima',
+      titulo: 'Sin la otra tira, escribiendo encima',
+      pasos: [
+        { pieza: 'array/pantalla', texto: 'El primer fotograma sale bien. Pero se ha perdido el 0, 10.' },
+        {
+          pieza: 'array/pantalla',
+          texto: 'En el segundo, a cada pieza se le suma otra vez lo de su padre. La casa se queda vacía.',
+        },
       ],
     },
   ],

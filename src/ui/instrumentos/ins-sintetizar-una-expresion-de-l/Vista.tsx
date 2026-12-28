@@ -78,6 +78,7 @@ function Probadas({
               {lugar === POR_LARGO.length - 1 && 'datos'}
             </small>
           ))}
+          <small />
           {llenas.map((llena, lugar) => {
             const suya: Medidas = { '--llena': llena };
             return <i key={lugar} style={suya} />;

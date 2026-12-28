@@ -370,7 +370,7 @@ const lamina: Lamina = {
         {
           pieza: 'en-c/contexto',
           texto:
-            'Alguien pide memoria, le toca ese bloque y guarda un 900. La copia lo tomaría por su cuenta, y daría 901.',
+            'Alguien pide memoria, le toca ese bloque y guarda un 900. La copia creería que es su `n`, y daría 901.',
         },
       ],
     },

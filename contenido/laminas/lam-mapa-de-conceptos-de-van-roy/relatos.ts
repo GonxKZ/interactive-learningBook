@@ -117,7 +117,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'Lo que queda fuera de su alcance',
+        titulo: 'Nada de fuera cambia',
         parrafos: [
           '`cuadrado` da un resultado y no toca nada más. Que un procedimiento pueda además cambiar algo que está fuera de él depende de otro libro, el de [las variables](variables), que en esta balda no lo tiene nadie.',
         ],
@@ -183,7 +183,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'Lo que se queda por el camino',
+        titulo: 'Dos listas que no quería nadie',
         parrafos: [
           'Si cada paso hace su lista entera, entre el principio y el final ha habido dos listas de cuatro números que ya no le sirven a nadie, y con un millón de velocidades, la mitad hacia la derecha, serían dos de medio millón.',
           'También se hace trabajo que luego no se usa. Si solo querías el primer cuadrado que pase de 10, [se han hecho los ocho](caso:solo-lo-que-se-pide). [La casilla de al lado](perezosa) se ahorra las dos cosas.',
@@ -275,7 +275,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'Lo que puede ir mal',
+        titulo: 'Parados para siempre',
         parrafos: [
           'Si `a` espera a `b` y `b` espera a `a`, los dos hilos se quedan parados para siempre, sin un error y sin un resultado equivocado que haga sospechar.',
           'Y hay un programa que aquí no se puede escribir, el que atiende al primer cliente que llame, sea cual sea. Eso es dejar que el resultado dependa del orden de llegada, y para hacerlo hay que bajar a la otra balda y coger [un canal](canal) o [variables compartidas](compartido).',
@@ -335,7 +335,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'Lo que cuesta probar',
+        titulo: 'Cada pregunta dobla los caminos',
         parrafos: [
           'Las elecciones se multiplican. Con veinte preguntas de sí o no hay más de un millón de combinaciones, 1 048 576, y si la buena es la última habrá que pasar por todas, aunque leyendo el programa no se note, porque solo dice qué se busca.',
           'En Prolog cuenta además el orden en que has escrito las reglas, porque las prueba de arriba abajo. Una pregunta que contestaba en el acto puede no acabar nunca con las mismas reglas puestas en otro orden. Una base de datos lo hace de otra manera, y antes de empezar mira qué índices hay y se busca un camino corto.',
@@ -640,7 +640,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'Lo que cuesta no compartir',
+        titulo: 'Cada envío es una copia',
         parrafos: [
           'Todo lo que se manda se copia.{armstrong §2.4.3, p. 23} Un millón de velocidades de 4 bytes son 4 millones de bytes en cada envío, cuando con [memoria compartida](compartido) el otro las leería donde están.',
           'A cambio, el fallo de uno no estropea los datos de los demás, porque no los puede tocar. Armstrong pide programarlos como si cada uno estuviera en una máquina distinta.{armstrong §2.4.3, pp. 22 y 23}',

@@ -180,7 +180,7 @@ const PASOS: Readonly<Record<string, readonly Estado[]>> = {
   ),
   'c-otro-contexto': seguir(
     { c: { ...VUELTA, bloque: ['hola'] }, luce: ['en-c/n'] },
-    { c: { bloque: ['iola'], dice: 'suma suma 1' }, luce: ['en-c/n'] },
+    { c: { bloque: ['iola'], dice: 'suma escribe' }, luce: ['en-c/n'] },
   ),
   'java-la-copia': seguir(
     { java: { campos: null } },
@@ -398,7 +398,7 @@ function funcion(
   const falla = dice === 'no compila' || dice === 'NameError';
   const cuerpo = queQuepa(dice, 0.85, hilo === 0 ? ancho : ancho - PASO_DEL_HILO);
   return [
-    ...abierta(id, pieza, [x, FUNCION.y, FUNCION.z], [ancho, 1, 2.6], 'silicio'),
+    ...abierta(id, pieza, [x, FUNCION.y, FUNCION.z], [ancho, 1, 2.6], 'tungsteno'),
     {
       ...dePie(
         `${id}/cartel`,
@@ -422,6 +422,8 @@ const valor = (id: string, pieza: string, en: V3, dice: string, luz: number): So
     impresos: [letra(dice, cuerpo)],
   });
 };
+/** Adonde llega un hilo a la ficha de un valor: a una esquina de atrás, para no tapar lo que lleva escrito. */
+const aSuEsquina = ([x, y, z]: V3, lado: -1 | 1 = 1): V3 => [x + lado * 0.68, y + 0.8, z - 0.68];
 const direccion = (id: string, pieza: string, en: V3, ancho: number, dice: string, luz: number): Solido =>
   caja(id, pieza, en, [ancho, 0.5, 1.7], 'cobre', {
     luz,
@@ -478,11 +480,11 @@ function enC(
   const x = centroDe('c');
   const cx = x + 1.9;
   const deContexto = 'en-c/contexto';
-  const llega: V3 =
-    contexto === 'pila'
-      ? [cx + 0.62, EN_HOJA + 0.8, PILA.z - 0.5]
-      : [cx + 0.62, EN_BLOQUE + 0.8, MONTON.z - 0.4];
-  const [medio, ancho] = suyo !== null && suyo.length > 1 ? [cx - 0.55, 4.7] : [cx, 2.6];
+  const conDos = suyo !== null && suyo.length > 1;
+  const [medio, ancho] = conDos ? [cx - 0.55, 4.7] : [cx, 2.6];
+  const llega = aSuEsquina(
+    contexto === 'pila' ? [cx, EN_HOJA, PILA.z] : [conDos ? medio + 1.1 : cx, EN_BLOQUE, MONTON.z],
+  );
   return [
     ...hojaDe('c', hoja, copia ? -2 : -1.9),
     ...(dice === null
@@ -592,7 +594,7 @@ function enJava({ hoja, dice, fuera, campos, array, sello }: EnJava, luz: Luz): 
             'en-java/al-array',
             suya,
             [salePor(x + AL_LADO, 1, 1.9), DENTRO + 0.5, FUNCION.z + 0.5],
-            [x + 0.62, EN_BLOQUE + 0.8, MONTON.z - 0.4],
+            aSuEsquina([x, EN_BLOQUE, MONTON.z]),
             { radio: GRUESO, arco: 0.8 },
             { luz: luz('en-java/al-array') },
           ),
@@ -836,7 +838,7 @@ function enLua({ hoja, ranuras, funciones, enlaces }: EnLua, luz: Luz): readonly
           `en-lua/mira-${cual}`,
           deEnlace,
           [en[0] + 0.95, en[1] + 0.7, en[2] + 0.5],
-          [ranura(suyo.mira) + (en[0] < ranura(suyo.mira) ? -0.62 : 0.62), EN_HOJA + 0.8, PILA.z - 0.5],
+          aSuEsquina([ranura(suyo.mira), EN_HOJA, PILA.z], en[0] < ranura(suyo.mira) ? -1 : 1),
           { radio: GRUESO, arco: 0.9 },
           { luz: luz(`en-lua/mira-${cual}`) },
         ),
@@ -867,7 +869,9 @@ function enRust({ hoja, fuera, prestada, llevada, campos, vector }: EnRust, luz:
             'en-rust/a-la-variable',
             dePrestado,
             [salePor(presta, 1, 2.9), DENTRO + 0.5, FUNCION.z + 0.5],
-            [presta + 0.62, fuera.length === 0 ? PILA.y + 0.2 : EN_HOJA + 0.8, PILA.z - 0.5],
+            fuera.length === 0
+              ? [presta + 0.62, PILA.y + 0.2, PILA.z - 0.5]
+              : aSuEsquina([presta, EN_HOJA, PILA.z]),
             { radio: GRUESO, arco: 1.6 },
             { luz: luz('en-rust/a-la-variable') },
           ),

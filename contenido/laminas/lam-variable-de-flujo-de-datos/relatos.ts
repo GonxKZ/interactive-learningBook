@@ -289,7 +289,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Tres hilos para una suma',
         parrafos: [
-          'Para sumar 200 y 42 no salía a cuenta. Crear un hilo costaba unos cien microsegundos en las medidas del capítulo de los hilos, que a 3 GHz son 300 000 ciclos, y una suma es uno. Se gana cuando cada parte tarda por su cuenta. Si `base` y un descuento vinieran de dos servidores que tardan 80 ms cada uno, pedidos a la vez llegarían en 80 y no en 160.',
+          'Para sumar 200 y 42 no salía a cuenta. En el capítulo de los hilos, crear uno costaba unos cien microsegundos con el portátil a 1,4 GHz, que son 140 000 ciclos, y una suma es uno. Se gana cuando cada parte tarda por su cuenta. Si `base` y un descuento vinieran de dos servidores que tardan 80 ms cada uno, pedidos a la vez llegarían en 80 y no en 160.',
         ],
       },
       {

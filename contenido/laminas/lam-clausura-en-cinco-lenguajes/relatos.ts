@@ -71,7 +71,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         titulo: 'Dos lenguajes que lo prohibieron',
         parrafos: [
           'Pascal deja escribir una función dentro de otra, pero no guardarla para después, y C ni siquiera deja escribirla.{lua §5, p. 9} Con cualquiera de las dos prohibiciones no hay función que dure más que las variables que usa, y con la pila basta.',
-          'Los de aquí querían las dos cosas. Java [copia el valor](en-java/copia), CPython lo tiene [fuera de la pila](en-cpython/celda) desde el principio y Lua [lo saca](en-lua/enlace) en el último momento. Rust comprueba que [no haga falta](en-rust/prestado) o [se lo lleva](en-rust/llevado). En la hoja de C no hay ninguna `n`, y es porque ahí lo arregla quien programa, que la ha pedido aparte.',
+          'Los otros cuatro querían las dos cosas. Java [copia el valor](en-java/copia), CPython lo tiene [fuera de la pila](en-cpython/celda) desde el principio y Lua [lo saca](en-lua/enlace) en el último momento. Rust comprueba que [no haga falta](en-rust/prestado) o [se lo lleva](en-rust/llevado). En la hoja de C no hay ninguna `n`, y es porque ahí lo arregla quien programa, que la ha pedido aparte.',
         ],
       },
     ],
@@ -346,7 +346,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         titulo: 'La lista de los abiertos',
         parrafos: [
           'La máquina virtual los tiene apuntados en el orden de sus ranuras. Al volver una función cierra los que miran a su trozo de pila, y en cuanto encuentra uno que mira más abajo puede parar.{nystrom §25.4.3 y §25.4.4}',
-          'Esa lista salió de un malentendido. Los autores de Lua apuntaban las funciones que tenían algo abierto, y un lector, Edgar Toering, entendió mal su explicación. Lo que él había entendido era mejor, porque suele haber menos variables capturadas que funciones que las usan.{historia §6.6, p. 15}',
+          'Esa lista salió de un malentendido. Los autores de Lua apuntaban las funciones que tenían algo abierto, y Edgar Toering, un miembro muy activo de su comunidad, entendió mal la explicación. Lo que él había entendido era mejor, porque suele haber menos variables capturadas que funciones que las usan.{historia §6.6, p. 15}',
         ],
       },
       {
@@ -432,7 +432,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Lo que pide un hilo',
         parrafos: [
-          'Un hilo nuevo puede durar más que la función que lo arranca, y si llevara una dirección de su pila le pasaría lo del 71. Por eso el compilador exige que la clausura se lo lleve todo, y casi siempre se ve escrito `thread::spawn(move || …)`.{rust cap. 13, «Capturing References or Moving Ownership»}',
+          'Un hilo nuevo puede durar más que la función que lo arranca, y si llevara una dirección de su pila le pasaría lo del 71. Por eso el compilador exige que la clausura no lleve ninguna, y casi siempre se ve escrito `thread::spawn(move || …)`.{rust cap. 13, «Capturing References or Moving Ownership»} Con `thread::scope` sí puede llevarla, porque la función no sigue hasta que todos sus hilos han acabado.',
         ],
       },
     ],

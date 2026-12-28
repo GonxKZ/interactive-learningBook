@@ -75,7 +75,8 @@ const PASOS: Readonly<Record<string, readonly Estado[]>> = {
 export const estadoDelPaso = pasosDe(PASOS) satisfies EstadoDelPaso<Estado>;
 
 const CLARO = 0.35;
-const CUERPO = 1.5;
+const CUERPO = 1.6;
+const DE_ROTULO = 1.7;
 const RENGLON = 2.1;
 const ROTULO = 1.9;
 const MARGEN = 0.4;
@@ -104,14 +105,15 @@ interface Mesa {
   readonly tarjetas?: readonly Tarjeta[];
 }
 
-const IZQUIERDA = -31.5;
+const IZQUIERDA = -31.9;
 const DETRAS = -17;
 /** Lo que no son fórmulas va por delante, de las tablas a los bucles. */
 const TABLAS_Z = DETRAS + fondoDe(3) + 1;
 const DELANTE = TABLAS_Z + fondoDe(2) + 2.4;
 
 const TARJETAS = { x: IZQUIERDA, ancho: 13 } as const;
-const UNO_X = TARJETAS.x + TARJETAS.ancho + ENTRE;
+/** Más lejos de las tarjetas, que está más alta y las taparía. */
+const UNO_X = TARJETAS.x + TARJETAS.ancho + 2.2;
 const COMPAIL_X = UNO_X + 8.6 + ENTRE;
 const DOS_X = COMPAIL_X + 10.5 + ENTRE;
 const COMPDO_X = DOS_X + 8.8 + ENTRE;
@@ -259,7 +261,7 @@ function mesa(una: Mesa, estado: Estado): readonly Solido[] {
       [x + ancho / 2, alto, z + MARGEN + ROTULO / 2 - 0.1],
       [ancho - 2 * MARGEN, 0.1, ROTULO - 0.2],
       'carton',
-      { ...apartado(id), tono: CLARO, luz, impresos: [letra(rotulo, CUERPO)] },
+      { ...apartado(id), tono: CLARO, luz, impresos: [letra(rotulo, DE_ROTULO, [0, -0.18])] },
     ),
     ...(estado.hechas.includes(id)
       ? tarjetas.map(({ pieza = id, texto }, i) =>
@@ -297,8 +299,8 @@ const mazo = (estado: Estado): readonly Solido[] =>
         aparte: [0, 0.5 + i * 0.6, 0],
         turno: 0,
         luz: luzDe(estado, `tarjetas/${String(i)}`, 'tarjetas') * (i === 0 ? 0 : 1),
-        // Por detrás la tapa la siguiente.
-        impresos: [letra(texto, CUERPO, [0, i === LINEAS.length - 1 ? 0 : -0.45])],
+        // Por detrás la tapa la siguiente, y de la última sale un hilo.
+        impresos: [letra(texto, CUERPO, i === LINEAS.length - 1 ? [-0.2, -0.1] : [0, -0.45])],
       },
     ),
   );
@@ -437,7 +439,7 @@ const RENGLON_DE_VUELTA = DELANTE - 1.2;
 const PASILLO = DELANTE + fondoDe(2) + 1;
 
 const RUTAS: Readonly<Record<Hilo, readonly V3[]>> = {
-  'tarjetas-uno': [[TARJETAS.x + TARJETAS.ancho - 0.3, 0.95, MAZO_Z + 4.2], borde('uno', 'izquierda', 1)],
+  'tarjetas-uno': [[TARJETAS.x + TARJETAS.ancho - 0.2, 0.9, MAZO_Z + 5.2], borde('uno', 'izquierda', 1)],
   'uno-compail': [borde('uno', 'derecha', 0), borde('compail', 'izquierda', 1)],
   'uno-tablas': [borde('uno', 'derecha', 1), borde('tablas', 'izquierda', 0)],
   'tablas-dos': [borde('tablas', 'derecha', 0, 0.6), borde('dos', 'izquierda', 0)],

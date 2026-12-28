@@ -210,9 +210,13 @@ En la práctica no hay que tocar los costes. Una esquina a la que se tarda d des
 
 <Diseccion id="dis-buscar-con-una-pista" />
 
-<Instrumento id="ins-dijkstra-y-a-estrella" />
+<Instrumento id="ins-dijkstra-y-a-estrella" escena="con-y-sin-pista" />
 
-Si la cota fuera exacta, los tramos del mejor camino tendrían coste reducido cero y el programa iría derecho sin mirar a los lados <F id="mehlhorn-sanders-2007-toolbox" en="p. 209" />. Da ganas de ayudarla un poco. En esta ciudad el mejor camino sale a unos 12 segundos por calle, y con un 10 se queda corta. Esto es lo que pasa si se sube:
+Si la cota fuera exacta, los tramos del mejor camino tendrían coste reducido cero y el programa iría derecho sin mirar a los lados <F id="mehlhorn-sanders-2007-toolbox" en="p. 209" />. Da ganas de ayudarla un poco. En la ciudad grande el mejor camino sale a unos 12 segundos por calle, y con un 10 se queda corta. Antes de subirla allí, mira lo que pasa en la pequeña:
+
+<Instrumento id="ins-dijkstra-y-a-estrella" escena="una-pista-que-se-pasa" />
+
+Y esto es lo que sale en la grande:
 
 <Salida ejemplo="caminos-y-flujos/cuentas" paso="exagerar" />
 
@@ -270,6 +274,8 @@ En el tercer camino, la flecha al revés es la que arregla el error. Llegan 2 li
 
 El programa se ha parado porque no encuentra más caminos. Eso no demuestra todavía que siete litros sean imposibles, porque quizá con otros tres primeros habría llegado más lejos.
 
+<Instrumento id="ins-flujo-y-corte" escena="otros-caminos" />
+
 Parte los nudos en dos grupos, con la presa en uno y la villa en otro. Toda el agua que llega tiene que pasar en algún momento de un grupo al otro, así que no puede llegar más de lo que cabe por los tubos que cruzan en ese sentido. Eso vale para cualquier flujo y para cualquier manera de partir. Si se encuentra un flujo y una partición con el mismo número, el flujo es el mayor posible y la partición la más estrecha <F id="mit-6046j-2015-lec13" en="transparencias 10 a 13" />.
 
 Y siempre se encuentra. Cuando ya no quedan caminos, pon a un lado los nudos a los que todavía se llega desde la presa por la red residual:
@@ -288,6 +294,8 @@ Buscar un camino, llenarlo y volver a empezar es el método de Ford y Fulkerson.
 
 <Codigo ejemplo="caminos-y-flujos/agua" archivo="vueltas.cpp" region="red-mala" />
 
+<Instrumento id="ins-flujo-y-corte" escena="mala-suerte" />
+
 Con dos caminos está hecho, uno por `ALTO` y otro por `BAJO`. Quien tenga mala suerte irá primero de `ALTO` a `BAJO` por el tubo de en medio, en el que cabe un litro. El siguiente camino puede ir de `BAJO` a `ALTO`, devolviendo ese litro, y con eso avanza otro. Y así hasta llenar:
 
 <Salida ejemplo="caminos-y-flujos/agua" paso="vueltas" />
@@ -299,8 +307,6 @@ El arreglo es coger siempre el camino con menos tubos, con un recorrido en anchu
 <Codigo ejemplo="caminos-y-flujos/agua" archivo="red.hpp" region="camino" />
 
 Es el algoritmo de Edmonds y Karp, y el número de caminos ya no tiene que ver con las capacidades. Cada camino llena por lo menos un tubo. Para que ese mismo tubo se vuelva a llenar, antes tiene que haberse vaciado, y eso ocurre cuando un camino lo recorre al revés. Como los caminos son los más cortos y las distancias desde la presa nunca bajan, entre una vez y la siguiente el nudo del que sale se ha alejado por lo menos dos pasos. Lo más lejos que puede estar es n − 1, de modo que cada tubo se llena como mucho n/2 veces. Son del orden de n · m caminos, y encontrar cada uno cuesta m <F id="erickson-algorithms-2019" en="pp. 341 y 342" />.
-
-<Instrumento id="ins-flujo-y-corte" />
 
 ## Todos los que miden lo mismo, de una vez
 
@@ -452,7 +458,7 @@ Ya casi no sale del rectángulo que tiene la salida y la llegada en dos esquinas
 
 En la rejilla, pon un muro entre el origen y el destino, de manera que haya que rodearlo. ¿Qué esquinas cierra A\* antes de encontrar la salida? ¿Se puede hacer que cierre más que Dijkstra?
 
-<Instrumento id="ins-dijkstra-y-a-estrella" />
+<Instrumento id="ins-dijkstra-y-a-estrella" escena="libre" />
 
 <Pista>
 
@@ -473,7 +479,7 @@ Dijkstra cierra siempre por lo menos las mismas, salvo en los empates. Los dos s
 
 Construye una red de cuatro nudos en la que haya que hacer cien caminos si se eligen mal y dos si se eligen los más cortos. ¿Cuál es el corte mínimo? ¿Cambia algo si el tubo de en medio se hace más ancho?
 
-<Instrumento id="ins-flujo-y-corte" />
+<Instrumento id="ins-flujo-y-corte" escena="libre" />
 
 <Pista>
 

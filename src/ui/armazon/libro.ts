@@ -41,7 +41,8 @@ const PARADA = 90;
 /** Lo que hay que llevar el dedo para salir del capítulo, en anchos de página. */
 const SALIR = 0.2;
 /** Lo que se mueve con el dedo por su cuenta. Un enlace no: deslizar desde él también pasa la página. */
-const AJENOS = '[data-pieza], .tira, input, select, textarea, [role="slider"], [popover], [contenteditable]';
+const AJENOS =
+  '[data-pieza]:not(.relato), .tira, input, select, textarea, [role="slider"], [popover], [contenteditable]';
 
 /**
  * El enlace, el botón o la lengüeta que se ve debajo de una esquina. En un teléfono la esquina pisa el final del texto, y

@@ -15,7 +15,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         parrafos: [
           'Los tres nombres que van delante de las flechas `=>` son todo lo que recibe la función. En C o en Java habría que escribir al lado de cada uno de qué tipo es. En ML no lo pone en ningún sitio, y aun así el compilador va a saberlo antes de ejecutar nada.',
-          'Empieza como se empieza un problema de matemáticas, poniéndole una letra a lo que no se sabe. A [f](parametros/f) le toca `t1`, a [g](parametros/g) `t2` y a [x](parametros/x) `t3`, y será el resto del programa el que vaya diciendo qué hay que poner en cada una. Se puede seguir [de principio a fin](caso:del-programa-al-tipo).{milner §4.1, p. 366}',
+          'Empieza como se empieza un problema de matemáticas, poniéndole una letra a lo que no se sabe. A [`f`](parametros/f) le toca `t1`, a [`g`](parametros/g) `t2` y a [`x`](parametros/x) `t3`, y será el resto del programa el que vaya diciendo qué hay que poner en cada una. Se puede seguir [de principio a fin](caso:del-programa-al-tipo).{milner §4.1, p. 366}',
         ],
       },
       {
@@ -44,25 +44,25 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         parrafos: [
           "Que `f` es una función no se sabe todavía. Se descubre en [la llamada de fuera](llamadas/fuera), porque allí el programa la usa como se usan las funciones, con un dato detrás. Si nadie la usara, como en `fn f => fn g => fn x => g`, no habría de dónde sacarlo y su tipo se quedaría en una letra suelta, `'a`.",
-          'Se escribe la primera y se llama la última, con lo que haya dado [g](parametros/g).',
+          'Se escribe la primera y se llama la última, con lo que haya dado [`g`](parametros/g).',
         ],
       },
       {
-        titulo: 'Las que caben en este sitio',
+        titulo: 'La que hace parejas y la que suma 1',
         parrafos: [
-          'Le vale cualquiera que acepte lo que dé `g`. [La que hace una pareja](caso:usarla), `fn n => (n, n)`, acepta lo que sea y por eso puede ir detrás de todas, mientras que [la que suma 1](caso:al-reves-no-encajan) solo acepta enteros y obliga a `g` a darlos.',
+          'En el sitio de `f` vale cualquier función que acepte lo que dé `g`. [La que hace una pareja](caso:usarla), `fn n => (n, n)`, acepta lo que sea y por eso puede ir detrás de todas, mientras que [la que suma 1](caso:al-reves-no-encajan) solo acepta enteros y obliga a `g` a darlos.',
         ],
       },
       {
         titulo: '`t1` no llega al final',
         parrafos: [
-          "Se queda por el camino, porque [su igualdad](igualdades/otra) dice que es `t4 -> t5` y al escribir el tipo se pone eso en su lugar. De ahí sale el primer trozo, [`('a -> 'b)`](tipo/f).",
+          "Esa letra se queda por el camino, porque [su igualdad](igualdades/otra) dice que es `t4 -> t5` y al escribir el tipo se pone eso en su lugar. De ahí sale el primer trozo, [`('a -> 'b)`](tipo/f).",
         ],
       },
       {
-        titulo: 'Lo que queda al quitarla',
+        titulo: 'Ya no se compone nada',
         parrafos: [
-          "Quedaría `fn g => fn x => g x`, que llama a `g` y devuelve lo que salga. Su tipo es `('a -> 'b) -> 'a -> 'b`, y de componer dos funciones ya no queda nada.",
+          "Sin `f` el programa sería `fn g => fn x => g x`, que llama a `g` y devuelve lo que salga. Su tipo es `('a -> 'b) -> 'a -> 'b`, y de componer dos funciones ya no queda nada.",
         ],
       },
     ],
@@ -73,7 +73,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         parrafos: [
           "Se escribe detrás de `f` y se llama delante, y ese cambio de orden es la confusión de siempre con la composición. Viene de las matemáticas, donde en «el seno del logaritmo de x» lo que se calcula primero es lo que se dice después. Si el cuerpo fuera `g (f x)` la primera sería `f`, y el tipo lo contaría, porque pasaría a ser `('a -> 'b) -> ('b -> 'c) -> 'a -> 'c`.",
-          'Está en medio de los otros dos. Tiene que aceptar lo que sea [x](parametros/x) y tiene que dar lo que pida [f](parametros/f).',
+          'Está en medio de los otros dos. Tiene que aceptar lo que sea [`x`](parametros/x) y tiene que dar lo que pida [`f`](parametros/f).',
         ],
       },
       {
@@ -84,9 +84,9 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'Con `f` y `x` solamente',
+        titulo: 'Hacen falta dos para componer',
         parrafos: [
-          'El dato iría derecho a `f`, que es llamar a una función como se ha hecho siempre. Componer empieza cuando hay dos y lo que da una le tiene que servir a la otra.',
+          'Sin `g` el dato iría derecho a `f`, que es llamar a una función como se ha hecho siempre. La dificultad empieza cuando lo que da una le tiene que servir a la otra.',
         ],
       },
     ],
@@ -96,7 +96,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'El programa no mira este dato, ni lo suma, ni lo compara con nada. Lo único que hace con él es [dárselo a `g`](llamadas/dentro), y por eso su letra, `t3`, baja sola hasta [el final](tipo/x) sin pasar por ninguna igualdad. En el dibujo es el hilo que va derecho del programa al tipo.',
+          'El programa no mira este dato, ni lo suma, ni lo compara con nada. Lo único que hace con él es [dárselo a `g`](llamadas/dentro), y por eso su letra, `t3`, llega [al final](tipo/x) tal como salió. Está escrita en la primera igualdad, pero ninguna de las dos dice qué es. En el dibujo es el hilo que va derecho del programa al tipo.',
         ],
       },
       {
@@ -131,7 +131,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'El `+` también es una llamada',
         parrafos: [
-          'En `x + 1` hay una función, la suma, que recibe primero `x` y después el 1. Deja dos igualdades como todas, solo que en ellas ya pone `int`, y por ahí es por donde entran los enteros en el tipo [cuando se suma algo](caso:sumar-al-resultado) a lo que sale.',
+          'En `x + 1` la función es la suma, y aquí recibe los datos de uno en uno, como las demás. Primero `x` y después el 1, así que son dos llamadas y dejan dos igualdades. En las dos pone ya `int`, y por ahí entran los enteros en el tipo [cuando se suma algo](caso:sumar-al-resultado) a lo que sale. En el ML de verdad el `+` recibe los dos números a la vez, en una pareja, y el tipo acaba siendo el mismo.',
         ],
       },
       {
@@ -147,7 +147,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Le da [x](parametros/x) a [g](parametros/g). En C se escribiría `g(x)`, y el compilador miraría en la declaración de `g` qué es lo que devuelve. Aquí no hay ninguna declaración que mirar, así que a lo que salga se le pone otra letra, `t4`.',
+          'Le da [`x`](parametros/x) a [`g`](parametros/g). En C se escribiría `g(x)`, y el compilador miraría en la declaración de `g` qué es lo que devuelve. Aquí no hay ninguna declaración que mirar, así que a lo que salga se le pone otra letra, `t4`.',
           'Es fácil confundirla con las que ya había. `t2` es la función, `t3` es lo que entra y `t4`, lo que sale.',
         ],
       },
@@ -176,13 +176,13 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'A [f](parametros/f) le llega lo que ha salido de [la de dentro](llamadas/dentro). Como esta llamada es el cuerpo entero de la función, lo que salga de aquí, `t5`, es también [lo que devuelve el programa](tipo/sale).',
+          'A [`f`](parametros/f) le llega lo que ha salido de [la de dentro](llamadas/dentro). Como esta llamada es el cuerpo entero de la función, lo que salga de aquí, `t5`, es también [lo que devuelve el programa](tipo/sale).',
         ],
       },
       {
         titulo: 'Sin los paréntesis es otro programa',
         parrafos: [
-          "En ML las llamadas se agrupan empezando por la izquierda, así que `f g x` le da a `f` la función `g` y a lo que salga, `x`. No es ningún error. Tiene su tipo, `('a -> 'b -> 'c) -> 'a -> 'b -> 'c`, y es una función que recibe dos datos seguidos y no compone nada.",
+          "En ML las llamadas se agrupan empezando por la izquierda, así que `f g x` le da a `f` la función `g` y a lo que salga, `x`. No es ningún error y tiene su tipo, `('a -> 'b -> 'c) -> 'a -> 'b -> 'c`. En él es `f` la que recibe dos datos, uno detrás de otro, y ya no se compone nada.",
         ],
       },
       {
@@ -226,9 +226,9 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'Cómo era en Lisp',
+        titulo: 'Sin nadie que mire los tipos',
         parrafos: [
-          'Le pides el resto de la lista a algo que no es una lista, nadie se queja, y más tarde te encuentras sumando cosas que no tienen nada que ver. Lo caro, cuenta Milner, es encontrar dónde empezó.{milner §1, p. 348}',
+          'En Lisp le pides el resto de la lista a algo que no es una lista, nadie se queja, y más tarde te encuentras sumando cosas que no tienen nada que ver. Lo caro, cuenta Milner, es encontrar dónde empezó.{milner §1, p. 348}',
         ],
       },
     ],
@@ -272,9 +272,9 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'Con esta se acaban',
+        titulo: 'Las tres letras que sobreviven',
         parrafos: [
-          'Se resuelve igual que la otra, y al poner `t4 -> t5` donde estaba `t1` el programa es `(t4 -> t5) -> (t3 -> t4) -> t3 -> t5`. Ya no quedan igualdades y quedan tres letras de las que nadie ha dicho nada, que son las que pasan [al tipo](tipo).',
+          'Esta se resuelve igual que la otra, y al poner `t4 -> t5` donde estaba `t1` el programa es `(t4 -> t5) -> (t3 -> t4) -> t3 -> t5`. Ya no quedan igualdades y quedan tres letras de las que nadie ha dicho nada, que son las que pasan [al tipo](tipo).',
         ],
       },
       {
@@ -284,9 +284,9 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'Cada una por su lado',
+        titulo: 'Un entero donde se esperaba una pareja',
         parrafos: [
-          'Es lo que habría sin ella. `f` podría estar esperando una pareja mientras `g` le da un entero, y el compilador no tendría nada que objetar.',
+          'Sin esta igualdad cada función iría por su lado. `f` podría estar esperando una pareja mientras `g` le da un entero, y el compilador no tendría nada que objetar.',
         ],
       },
     ],
@@ -296,7 +296,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          "Cuando ya no queda nada por averiguar se escribe el resultado, `('a -> 'b) -> ('c -> 'a) -> 'c -> 'b`. Tiene un trozo por cada dato y uno más por lo que sale, que son [f](tipo/f), [g](tipo/g), [x](tipo/x) y [el resultado](tipo/sale).",
+          "Cuando ya no queda nada por averiguar se escribe el resultado, `('a -> 'b) -> ('c -> 'a) -> 'c -> 'b`. Tiene un trozo por cada dato y uno más por lo que sale, que son [`f`](tipo/f), [`g`](tipo/g), [`x`](tipo/x) y [el resultado](tipo/sale).",
         ],
       },
       {
@@ -318,9 +318,9 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'Para quien solo quiere usarla',
+        titulo: 'Usarla sin haberla leído',
         parrafos: [
-          'Con el tipo delante sabe qué tiene que darle. Si no lo hubiera tendría que leer la función por dentro, y quien se equivocara no se enteraría hasta [llegar a esa línea](caso:al-reves-no-encajan) con el programa en marcha.',
+          'Quien solo quiere llamar a la función mira su tipo y ya sabe qué tiene que darle. Si no lo hubiera tendría que leerla por dentro, y si se equivocara no se enteraría hasta [llegar a esa línea](caso:al-reves-no-encajan) con el programa en marcha.',
         ],
       },
     ],
@@ -347,9 +347,9 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'Todo lo que hace falta saber de `f`',
+        titulo: 'Lo que este trozo no cuenta',
         parrafos: [
-          'Que es una función, y qué funciones le valen. Quien lea solo este trozo no se entera de para qué la va a usar el programa, y no lo necesita.',
+          'Aquí pone que `f` es una función, qué recibe y qué da. Para qué la va a usar el programa no lo pone, y quien tenga que darle una no necesita saberlo.',
         ],
       },
     ],
@@ -359,7 +359,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          "El segundo dato es una función de `'c` en `'a`, y esa `'a` es la que recibe [f](tipo/f). El hilo que las une es [el `t4` de antes](caso:seguir-a-t4) con otro nombre.",
+          "El segundo dato es una función de `'c` en `'a`, y esa `'a` es la que recibe [`f`](tipo/f). El hilo que las une es [el `t4` de antes](caso:seguir-a-t4) con otro nombre.",
         ],
       },
       {
@@ -388,7 +388,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Lo que promete esa letra',
         parrafos: [
-          "Que la función no mira lo que le han dado. No podría sumarlo ni compararlo, porque no sabe qué es, y quien va a usarla se entera de eso leyendo dos caracteres, `'c`, sin ver el código.",
+          "Una letra aquí quiere decir que la función no mira lo que le han dado. No podría sumarlo ni compararlo, porque no sabe qué es, y quien va a usarla se entera de eso leyendo dos caracteres, `'c`, sin ver el código.",
         ],
       },
       {
@@ -400,7 +400,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Una función para cada tipo',
         parrafos: [
-          'Es lo que habría que escribir si aquí no pudiera ir una letra. Una para los enteros, otra para los booleanos, otra para las parejas de enteros, y así con cada tipo que se le ocurra a alguien, todas iguales por dentro.',
+          'Si aquí no pudiera ir una letra habría que escribir la función muchas veces, una para los enteros, otra para los booleanos, otra para las parejas de enteros, y así con cada tipo que se le ocurra a alguien, todas iguales por dentro.',
         ],
       },
     ],
@@ -410,7 +410,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'La función devuelve lo que haya dado [f](tipo/f), tal como ha salido. El programa no lo toca, y por eso `t5` llega hasta aquí sin que nadie haya dicho nada de ella.',
+          'La función devuelve lo que haya dado [`f`](tipo/f), tal como ha salido. El programa no lo toca, y por eso `t5` llega hasta aquí sin que nadie haya dicho nada de ella.',
         ],
       },
       {

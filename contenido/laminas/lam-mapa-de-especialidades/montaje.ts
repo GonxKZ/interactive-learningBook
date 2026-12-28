@@ -227,7 +227,7 @@ function libro(
   luz: number,
   turno: number,
 ): readonly Solido[] {
-  const mas: Mas = { aparte: [0, 1.1, 1.1], turno, luz };
+  const mas: Mas = { aparte: [0, 0.7, 1.1], turno, luz };
   const pieza = `capitulos/${cual}`;
   return [
     caja(id, pieza, [x + 0.15, y, z], [ancho - 0.3, 0.42, RENGLON - 0.22], 'papel', {
@@ -244,7 +244,7 @@ function libro(
 /** Más gorda que los libros: una tapa, las hojas y la otra tapa. */
 function obra(oficio: Oficio, dice: string, [x, y, z]: V3, ancho: number, luz: number): readonly Solido[] {
   const pieza = `${oficio}/obra`;
-  const mas: Mas = { aparte: [0, 0.6, 2.2], turno: 0.5, luz };
+  const mas: Mas = { aparte: [0, 0.5, 1.6], turno: 0.5, luz };
   return [
     caja(`obra-${oficio}/hojas`, pieza, [x + 0.05, y, z], [ancho - 0.3, 0.5, RENGLON - 0.36], 'papel', {
       ...mas,
@@ -261,7 +261,7 @@ function obra(oficio: Oficio, dice: string, [x, y, z]: V3, ancho: number, luz: n
 /** La placa de lo que se hace con L. Las puntas la distinguen de un libro. */
 function placa(oficio: Oficio, dice: string, [x, y, z]: V3, ancho: number, luz: number): readonly Solido[] {
   const pieza = `${oficio}/con-l`;
-  const mas: Mas = { aparte: [0, 0.6, 2.2], turno: 0.7, luz };
+  const mas: Mas = { aparte: [0, 0.4, 1.5], turno: 0.7, luz };
   const [m, f] = [ancho / 2, (RENGLON - 0.2) / 2];
   const suya: Solido = {
     id: `con-l-${oficio}`,
@@ -361,7 +361,7 @@ const DEL_ESTANTE = 1;
 const PIE = { ancho: 0.78, paso: 0.95, fondo: 1.5 } as const;
 const enElEstante = (cual: Capitulo): V3 => {
   const i = ESTANTE.indexOf(cual);
-  return [xDe(DEL_ESTANTE) + ((i % 8) - 3.5) * PIE.paso, SUELO, renglonZ(1, i < 8 ? 1.35 : 2.85)];
+  return [xDe(DEL_ESTANTE) + ((i % 8) - 3.5) * PIE.paso, SUELO, renglonZ(1, i < 8 ? 1.5 : 3)];
 };
 function estante({ libro: deQuien }: Estado): readonly Solido[] {
   return [
@@ -380,7 +380,7 @@ function estante({ libro: deQuien }: Estado): readonly Solido[] {
         {
           tono: -0.1 * ((i * 3) % 4),
           luz: cual === deQuien ? 1 : 0,
-          aparte: [0, 1.2, 0],
+          aparte: [0, 0.5, 1],
           turno: 0.4,
         },
       );

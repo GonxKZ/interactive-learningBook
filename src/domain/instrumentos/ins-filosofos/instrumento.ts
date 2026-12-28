@@ -46,7 +46,7 @@ export const mesaDeLosFilosofos: Mesa<Configuracion, Estado, Accion, Suceso> = {
       id: 'todos-a-la-vez',
       titulo: 'Se sientan los cinco y empiezan a coger',
       invitacion:
-        'Los turnos son los mismos en las dos historias. Cada uno se sienta y coge un palillo. Mira adónde van las flechas de los que esperan.',
+        'Los turnos son los mismos en las dos historias. Cada uno se sienta y va a por su primer palillo. Mira adónde van las flechas de los que esperan.',
       configuracion: { plan: 'izquierdo', turnos: UNO_DETRAS_DE_OTRO },
       comparar: {
         rotulos: [COMO_SE_LLAMA.izquierdo, COMO_SE_LLAMA.numerados],

@@ -123,12 +123,15 @@ export function quienesSiguen(estado: Estado): string {
 export function examinar(estado: Estado, id: string): PiezaViva | null {
   if (id === 'sillas') return examinarSillas(estado);
   if (id === 'siguen') {
+    const cuantos = puedenSeguir(estado, estado.plan).length;
     return {
       ...{ id, padre: null, nombre: 'Quién puede seguir', valor: quienesSiguen(estado) },
       explicacion:
-        puedenSeguir(estado, estado.plan).length === 0
+        cuantos === 0
           ? 'Todos esperan a otro, y las esperas dan la vuelta a la mesa.'
-          : 'Los demás tendrían que esperar si les tocara ahora.',
+          : cuantos === CUANTOS
+            ? 'Le toque a quien le toque, podrá hacer algo.'
+            : 'Los demás tendrían que esperar si les tocara ahora.',
       ...{ partes: [], relaciones: [] },
     };
   }

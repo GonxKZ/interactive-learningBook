@@ -183,6 +183,11 @@ describe('las piezas', () => {
     expect(valor(mover('izquierdo'))).toBe('los cinco');
     expect(valor(mover('izquierdo', 0, 0, 1, 1, 2, 2, 3, 3, 4, 4))).toBe('nadie');
     expect(valor(mover('numerados', 0, 0, 1, 1, 2, 2, 3, 3, 4, 4))).toBe('el 3');
+    const porque = (estado: Estado): string | undefined => motor.examinar(estado, 'siguen')?.explicacion;
+    expect(porque(mover('izquierdo'))).toBe('Le toque a quien le toque, podrá hacer algo.');
+    expect(porque(mover('numerados', 0, 0, 1, 1, 2, 2, 3, 3, 4, 4))).toBe(
+      'Los demás tendrían que esperar si les tocara ahora.',
+    );
     expect(['filosofo-5', 'palillo-7', 'nada'].map((id) => motor.examinar(mover('izquierdo'), id))).toEqual([
       ...[null, null, null],
     ]);

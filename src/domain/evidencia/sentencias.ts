@@ -22,11 +22,13 @@ export interface Sentencias {
 /** De dónde a dónde va algo, en posiciones del código. El final no se incluye. */
 type Franja = readonly [desde: number, hasta: number];
 
-const NO_ES_CODIGO =
-  /\/\/[^\n]*|\/\*[\s\S]*?\*\/|"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)+'|^[ \t]*#(?:[^\n\\]|\\[\s\S])*/gmu;
+/** Lo que hay que leer de una vez para no confundirlo. En un número, una comilla puede separar los miles. */
+const DE_UNA_VEZ =
+  /\/\/[^\n]*|\/\*[\s\S]*?\*\/|"(?:[^"\\\n]|\\.)*"|\b\d(?:'?[\w.])*|'(?:[^'\\\n]|\\.)+'|^[ \t]*#(?:[^\n\\]|\\[\s\S])*/gmu;
 /** El mismo código con espacios donde hay comentarios, directivas y lo que va entre comillas. */
 const soloCodigo = (codigo: string): string =>
-  codigo.replaceAll(NO_ES_CODIGO, (trozo) => {
+  codigo.replaceAll(DE_UNA_VEZ, (trozo) => {
+    if (/^\d/u.test(trozo)) return trozo;
     const tapado = trozo.replaceAll(/[^\n]/gu, ' ');
     // Las comillas se quedan: son código, aunque lo de dentro no lo sea.
     return /^["']/u.test(trozo) ? `${trozo.charAt(0)}${tapado.slice(2)}${trozo.charAt(0)}` : tapado;

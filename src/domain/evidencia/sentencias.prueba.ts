@@ -139,6 +139,18 @@ describe('lo que nombra un punto', () => {
   });
 });
 
+it('la comilla que separa los miles no es la de un carácter', () => {
+  const codigo = `if (n < 20'000) y[i] = 1; else y[i] = 'b';
+if (n < 0xFF'FF) y[i] = u8'}';
+y[i] = 1'000'000;`;
+  const { delPunto: suyo } = sentenciasDe(codigo);
+  const enteras = [1, 2, 3].map((linea) => {
+    const tramo = suyo({ linea, columna: 1 });
+    return tramo === null ? 'nada' : textoDeTramo(codigo, tramo);
+  });
+  expect(enteras).toEqual(codigo.split('\n').map((linea) => linea.slice(0, -1)));
+});
+
 describe('dónde se declara un símbolo', () => {
   it('una variable global, con su valor', () => {
     expect(nombra('cuenta')).toBe('__device__ int cuenta = 3');

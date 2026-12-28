@@ -68,20 +68,17 @@
     gap: 0.25rem;
   }
 
-  .historial__lista > ol {
+  .historial__lista > div {
     display: grid;
     grid-template-columns: repeat(6, minmax(0, 1fr));
-    /* El sitio de la lista está desde el principio, aunque esté vacía. */
-    min-block-size: 2.875rem;
     align-items: start;
-    list-style: none;
   }
 
-  .historial__lista li {
+  .historial__orden {
     display: grid;
+    grid-template-rows: auto 0.875rem;
     gap: 0.125rem;
     justify-items: center;
-    margin: 0;
     padding-inline: 2px;
     white-space: nowrap;
   }
@@ -97,12 +94,20 @@
     background: var(--linea-firme);
   }
 
-  .historial__lista li[data-deshecha] > svg {
+  .historial__orden[data-hueco] > i {
+    box-sizing: border-box;
+    inline-size: 100%;
+    max-inline-size: 4rem;
+    aspect-ratio: 2;
+    border: var(--trazo) dashed var(--linea);
+  }
+
+  .historial__orden[data-deshecha] > svg {
     border-style: dashed;
     opacity: 0.55;
   }
 
-  .historial__lista li[data-deshecha] > span {
+  .historial__orden[data-deshecha] > span {
     color: var(--tinta-secundaria);
   }
 

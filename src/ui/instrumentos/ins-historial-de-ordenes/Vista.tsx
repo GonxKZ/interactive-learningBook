@@ -66,10 +66,14 @@ const Miniatura = ({
   hecha,
   pieza,
 }: Pick<Props, 'pieza'> & { readonly orden: Hecha; readonly hecha: boolean }) => (
-  <li data-deshecha={hecha ? undefined : ''} {...pieza(idDeOrden(orden.numero))}>
+  <span
+    className="historial__orden"
+    data-deshecha={hecha ? undefined : ''}
+    {...pieza(idDeOrden(orden.numero))}
+  >
     <Pixeles {...orden.guardado} />
     <span data-valor>{orden.bytes} B</span>
-  </li>
+  </span>
 );
 
 function Historial({ estado, pieza }: Con) {
@@ -87,11 +91,16 @@ function Historial({ estado, pieza }: Con) {
           {tiradas > 0 ? cuantos(tiradas, 'tirada', 'tiradas') : fuera > 0 ? `y ${fuera} antes` : ''}
         </span>
       </p>
-      <ol>
+      <div>
         {ordenes.slice(desde).map((orden, i) => (
           <Miniatura key={orden.numero} orden={orden} hecha={desde + i < hechas} pieza={pieza} />
         ))}
-      </ol>
+        {Array.from({ length: Math.max(0, CABEN - ordenes.length) }, (_, i) => (
+          <span key={`hueco-${i}`} className="historial__orden" data-hueco="" aria-hidden>
+            <i />
+          </span>
+        ))}
+      </div>
       <i aria-hidden />
     </div>
   );

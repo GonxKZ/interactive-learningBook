@@ -29,10 +29,21 @@ export function laVariable(estado: Estado, nombre: string | null): IdPieza | nul
 
 const lineasEscritas = ({ codigo }: Estado): readonly number[] =>
   codigo.split('\n').flatMap((linea, cual) => (linea.trim() === '' ? [] : [cual + 1]));
-const deFuera = (valores: readonly Localizado[]): readonly Localizado[] =>
-  valores.filter(({ situacion, id }) => situacion.clase !== 'dentro' && dondeVa(valores, id) === null);
-/** Un valor destruido que estaba dentro de otro se enseña dentro de él. */
-function dondeVa(valores: readonly Localizado[], id: number): number | null {
+/** Los destruidos, por su orden. Los que estaban dentro de otro van con él. */
+export const destruidosDe = (valores: readonly Localizado[]): readonly Localizado[] =>
+  valores
+    .flatMap((uno) =>
+      uno.situacion.clase === 'destruido' && dentroDe(valores, uno.id) === null
+        ? [{ uno, orden: uno.situacion.orden }]
+        : [],
+    )
+    .toSorted((este, otro) => este.orden - otro.orden)
+    .map(({ uno }) => uno);
+/** Los que han salido de una función y todavía no son de nadie. */
+export const enCaminoDe = (valores: readonly Localizado[]): readonly Localizado[] =>
+  valores.filter(({ situacion }) => situacion.clase === 'en-camino');
+/** El valor que lo tiene dentro. A un destruido lo sigue teniendo el que se destruyó con él. */
+function dentroDe(valores: readonly Localizado[], id: number): number | null {
   const suyo = valores.find((uno) => uno.id === id);
   if (suyo === undefined) return null;
   if (suyo.situacion.clase === 'dentro') return suyo.situacion.de;
@@ -51,12 +62,16 @@ function dondeVa(valores: readonly Localizado[], id: number): number | null {
 export const idsDe = (estado: Estado): readonly IdPieza[] => [
   'programa',
   ...variablesDe(estado).map(({ id }) => id),
-  'valores',
+  ...enCaminoDe(valoresDe(estado)).map(({ id }) => `valor-${id}`),
+  'destruidos',
 ];
+
 export const idsDeTodo = (estado: Estado): readonly IdPieza[] => [
-  ...idsDe(estado),
-  ...lineasEscritas(estado).map(idDeLinea),
-  ...valoresDe(estado).map(({ id }) => `valor-${id}`),
+  ...new Set([
+    ...idsDe(estado),
+    ...lineasEscritas(estado).map(idDeLinea),
+    ...valoresDe(estado).map(({ id }) => `valor-${id}`),
+  ]),
 ];
 
 function examinarLinea(estado: Estado, linea: number): PiezaViva {
@@ -98,13 +113,7 @@ function examinarVariable({ id, nombre, linea, tiene, estrenada }: Variable): Pi
           : tiene.dice.startsWith('&')
             ? 'Solo sabe dónde está el valor. No es suyo, y no lo destruye.'
             : 'Un valor así se copia al asignarlo o al entregarlo, y no hay que hacer nada cuando deja de existir.',
-    relaciones: conDueno
-      ? idDeValor(tiene).map((hacia) => ({
-          tipo: 'posee' as const,
-          hacia,
-          explicacion: 'Es suyo, y de nadie más. Quien lo tenga al final lo destruye.',
-        }))
-      : [],
+    partes: conDueno ? idDeValor(tiene) : [],
   };
 }
 
@@ -138,15 +147,23 @@ function dondeEsta({ situacion }: Localizado): { readonly valor: string; readonl
 }
 
 function examinarValor(valores: readonly Localizado[], localizado: Localizado): PiezaViva {
-  const { id, visto } = localizado;
-  const padre = dondeVa(valores, id);
+  const { id, visto, situacion } = localizado;
+  const otro = dentroDe(valores, id);
   return {
     ...SUELTA,
     id: `valor-${id}`,
-    padre: padre === null ? 'valores' : `valor-${padre}`,
+    // Quien lo contiene es su dueña, así que al moverse cambia de padre.
+    padre:
+      otro !== null
+        ? `valor-${otro}`
+        : situacion.clase === 'de'
+          ? situacion.variable.id
+          : situacion.clase === 'destruido'
+            ? 'destruidos'
+            : null,
     nombre: `\`${visto.dice}\``,
     ...dondeEsta(localizado),
-    partes: valores.filter((uno) => dondeVa(valores, uno.id) === id).map((uno) => `valor-${uno.id}`),
+    partes: valores.filter((uno) => dentroDe(valores, uno.id) === id).map((uno) => `valor-${uno.id}`),
   };
 }
 
@@ -168,18 +185,20 @@ export function examinar(estado: Estado, id: IdPieza): PiezaViva | null {
   const variable = variablesDe(estado).find((una) => una.id === id);
   if (variable !== undefined) return examinarVariable(variable);
   const valores = valoresDe(estado);
-  if (id === 'valores') {
-    const vivos = valores.filter(({ situacion }) => situacion.clase !== 'destruido').length;
+  if (id === 'destruidos') {
+    const suyos = destruidosDe(valores);
     return {
       ...SUELTA,
       id,
-      nombre: 'Los valores',
-      valor: `${vivos === 1 ? 'uno vivo' : `${vivos} vivos`} de ${valores.length}`,
+      nombre: 'Los destruidos',
+      valor:
+        suyos.length === 0 ? 'ninguno todavía' : suyos.map(({ visto }) => `\`${visto.dice}\``).join(', '),
       explicacion:
-        'Los que hay que destruir alguna vez, por el orden en que han salido. Los números y las referencias no están, porque de ellos no hay que devolver nada.',
-      partes: deFuera(valores).map((uno) => `valor-${uno.id}`),
+        'Por el orden en que se han destruido. Los números y las referencias no salen, porque de ellos no hay que devolver nada.',
+      partes: suyos.map((uno) => `valor-${uno.id}`),
     };
   }
+
   const suyo = valores.find((uno) => `valor-${uno.id}` === id);
   return suyo === undefined ? null : examinarValor(valores, suyo);
 }

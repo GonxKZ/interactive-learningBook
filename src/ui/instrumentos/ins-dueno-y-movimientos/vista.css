@@ -1,0 +1,305 @@
+/* Un listado con un carril por variable a la derecha. Los trozos de carril de dos líneas seguidas se tocan. */
+@import '../formas/formas.css';
+
+@layer componentes {
+  .duenos {
+    --alto-de-fila: 1.875rem;
+    /* Los carriles se reparten algo más de un tercio, y nunca son más anchos de lo que hace falta. */
+    --ancho-de-via: min(2.5rem, 36cqi / var(--vias));
+
+    display: grid;
+    align-content: start;
+    min-block-size: calc(var(--renglones) * var(--alto-de-fila));
+    font-family: var(--letra-codigo);
+    font-size: var(--letra-de-dato);
+  }
+
+  .duenos__fila {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) calc(var(--vias) * var(--ancho-de-via));
+    min-block-size: var(--alto-de-fila);
+  }
+
+  .duenos__linea {
+    display: grid;
+    grid-template-columns: 2ch minmax(0, 1fr);
+    column-gap: var(--e2);
+    align-items: center;
+    min-block-size: var(--dedo);
+    padding-inline-end: var(--e1);
+    border-inline-start: 3px solid transparent;
+  }
+
+  .duenos__linea > i {
+    color: var(--tinta-secundaria);
+    font-size: var(--letra-chica);
+    font-style: normal;
+    text-align: end;
+  }
+
+  .duenos__linea > code {
+    padding: 0 0 0 2ch;
+    border-radius: 0;
+    background: none;
+    font: inherit;
+    text-indent: -2ch;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+  }
+
+  .duenos__linea[data-actual] {
+    border-color: var(--acento);
+    background: var(--acento-suave);
+  }
+
+  .duenos__linea[data-marca='mal'] {
+    border-color: var(--tinta);
+    outline: var(--trazo-firme) solid var(--tinta);
+    outline-offset: -2px;
+  }
+
+  /* — Los carriles —————————————————————————————————————————————————————————————— */
+
+  .duenos__vias {
+    position: relative;
+  }
+
+  .duenos__carril {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: calc(var(--via) * var(--ancho-de-via));
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    inline-size: var(--ancho-de-via);
+    font-size: var(--letra-chica);
+    line-height: 1.15;
+  }
+
+  /* La mitad de arriba, que viene de la línea anterior, y la de abajo, que sigue en la siguiente. */
+  .duenos__carril::before,
+  .duenos__carril::after {
+    position: absolute;
+    inset-block: 0 50%;
+    inline-size: 0;
+    border-inline-start: 0 solid var(--acento);
+    content: '';
+    print-color-adjust: exact;
+  }
+
+  .duenos__carril::after {
+    inset-block: 50% 0;
+  }
+
+  .duenos__carril[data-viene='suya']::before,
+  .duenos__carril[data-sigue='suya']::after {
+    border-inline-start-width: 6px;
+  }
+
+  .duenos__carril[data-viene='copia']::before,
+  .duenos__carril[data-sigue='copia']::after {
+    border-inline-start: 2px solid var(--tinta-secundaria);
+  }
+
+  .duenos__carril[data-viene='vacia']::before,
+  .duenos__carril[data-sigue='vacia']::after {
+    border-inline-start: 2px dashed var(--tinta-secundaria);
+  }
+
+  .duenos__carril[data-viene='sin-estrenar']::before,
+  .duenos__carril[data-sigue='sin-estrenar']::after {
+    border-inline-start: 2px dotted var(--tinta-secundaria);
+  }
+
+  .duenos__carril > * {
+    position: relative;
+    z-index: 1;
+    max-inline-size: 100%;
+    background: var(--papel);
+    print-color-adjust: exact;
+  }
+
+  .duenos__carril > b {
+    padding-inline: 1px;
+    font-weight: var(--peso-fuerte);
+    overflow: clip;
+  }
+
+  .duenos__carril > i,
+  .duenos__de-nadie {
+    padding-inline: 2px;
+    background: var(--tinta);
+    color: var(--papel);
+    font-style: normal;
+    font-weight: var(--peso-fuerte);
+  }
+
+  .duenos__llega {
+    padding-inline: 2px;
+    border: var(--trazo) solid var(--acento);
+    overflow: clip;
+  }
+
+  .duenos__llega[data-copia] {
+    border-color: var(--tinta-secundaria);
+  }
+
+  /* Se va a otra función: una punta que sale hacia la derecha. */
+  .duenos__carril > u {
+    inline-size: 0.875rem;
+    block-size: 0.625rem;
+    background: var(--acento);
+    clip-path: polygon(0 30%, 55% 30%, 55% 0, 100% 50%, 55% 100%, 55% 70%, 0 70%);
+  }
+
+  /* De un carril a otro, con la punta en el que recibe. */
+  .duenos__pasa {
+    position: absolute;
+    inset-block-start: calc(50% - 3px);
+    inset-inline-start: calc((var(--de) + 0.5) * var(--ancho-de-via) - 3px);
+    inline-size: calc((var(--a) - var(--de)) * var(--ancho-de-via));
+    block-size: 6px;
+    background: var(--acento);
+    print-color-adjust: exact;
+  }
+
+  .duenos__pasa[data-copia] {
+    inset-block-start: calc(50% - 1px);
+    block-size: 2px;
+    background: var(--tinta-secundaria);
+  }
+
+  .duenos__de-nadie {
+    position: absolute;
+    inset-block-start: 25%;
+    inset-inline-end: 0;
+    font-size: var(--letra-chica);
+    line-height: 1.15;
+  }
+
+  /* Lo de la vuelta anterior de un bucle se queda en hueco. */
+  .duenos__fila[data-antes] .duenos__carril::before,
+  .duenos__fila[data-antes] .duenos__carril::after {
+    border-color: var(--linea-firme);
+  }
+
+  .duenos__fila[data-antes] .duenos__pasa {
+    background: var(--linea-firme);
+  }
+
+  .duenos__fila[data-antes] :is(.duenos__carril > i, .duenos__de-nadie) {
+    background: var(--papel);
+    color: var(--tinta-secundaria);
+    outline: var(--trazo) solid var(--linea-firme);
+  }
+
+  .duenos__fila[data-antes] :is(.duenos__llega, .duenos__carril > b) {
+    border-color: var(--linea-firme);
+    color: var(--tinta-secundaria);
+  }
+
+  /* — Tocar una línea ——————————————————————————————————————————————————————————— */
+
+  .duenos__cambios {
+    display: grid;
+    gap: var(--e1);
+    align-content: center;
+    /* Dos filas de botones, haya una línea elegida o no. */
+    min-block-size: calc(88px + var(--e1));
+    font-size: var(--letra-de-dato);
+  }
+
+  .duenos__cambios > div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--e1);
+    min-block-size: 44px;
+  }
+
+  .duenos__cambio {
+    display: inline-grid;
+    flex: 1 1 auto;
+    place-items: center;
+    min-inline-size: 44px;
+    min-block-size: 44px;
+    margin: 0;
+    padding: 0 0.25rem;
+    font-family: var(--letra-codigo);
+    font-size: var(--letra-chica);
+  }
+
+  button.duenos__cambio {
+    cursor: pointer;
+  }
+
+  button.duenos__cambio:hover {
+    border-color: var(--acento);
+  }
+
+  /* — Lo que hay ahora —————————————————————————————————————————————————————————— */
+
+  .duenos__ahora,
+  .duenos__destruidos {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 9rem), 1fr));
+    gap: var(--e1) var(--e2);
+    font-family: var(--letra-codigo);
+    font-size: var(--letra-de-dato);
+  }
+
+  .duenos__destruidos {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 5.5rem), 1fr));
+    padding-block-start: var(--e1);
+    border-block-start: var(--trazo) solid var(--linea);
+  }
+
+  .duenos__destruidos > small {
+    align-self: center;
+    font-family: var(--letra-interfaz);
+    font-size: var(--letra-chica);
+  }
+
+  .duenos__duena,
+  .duenos__destruido {
+    display: flex;
+    gap: 0.375rem;
+    align-items: center;
+    min-inline-size: 0;
+    min-block-size: 1.75rem;
+  }
+
+  .duenos__duena > b {
+    font-weight: var(--peso-fuerte);
+  }
+
+  .duenos__duena > small {
+    margin-inline-start: auto;
+    color: var(--tinta-secundaria);
+    font-size: var(--letra-chica);
+  }
+
+  .duenos__duena[data-vacia] > [data-valor] {
+    color: var(--tinta-secundaria);
+    font-style: italic;
+  }
+
+  .duenos__destruido > i {
+    font-size: var(--letra-chica);
+    font-style: normal;
+  }
+
+  .duenos__valor {
+    display: inline-flex;
+    align-items: center;
+    min-inline-size: var(--dedo);
+    min-block-size: var(--dedo);
+    padding: 0 0.25rem;
+    overflow: clip;
+    white-space: pre;
+  }
+
+  .duenos__destruido .duenos__valor {
+    border-style: dashed;
+    color: var(--tinta-secundaria);
+  }
+}

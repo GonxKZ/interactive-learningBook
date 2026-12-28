@@ -209,13 +209,7 @@ export const motor: Motor<Configuracion, Estado, Accion, Suceso> = {
     {
       nombre: 'cada valor tiene un solo dueño',
       seCumple: (estado) => {
-        const duenos = idsDeTodo(estado).filter((id) => id.startsWith('variable-'));
-        const suyos = duenos.flatMap(
-          (id) =>
-            examinar(estado, id)?.relaciones.flatMap(({ tipo, hacia }) =>
-              tipo === 'posee' ? [hacia] : [],
-            ) ?? [],
-        );
+        const suyos = variablesDe(estado).flatMap(({ tiene }) => (tiene?.id == null ? [] : [tiene.id]));
         return new Set(suyos).size === suyos.length;
       },
     },

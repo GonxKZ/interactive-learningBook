@@ -108,7 +108,9 @@ export function porQue(rasgo: Rasgo, tipo: Tipo): string {
       return tipo.base === 'unique_ptr<int>'
         ? '`unique_ptr<int>` es una clase, aunque lleve un puntero dentro'
         : `\`${tipo.base}\` no es un puntero`;
-    default:
+    case 'is_class':
+    case 'is_integral':
+    case 'is_arithmetic':
       return capa === undefined
         ? DE_LA_BASE[rasgo][tipo.base]
         : `Es ${UNA[capa]}, y no se mira a qué ${capa === 'puntero' ? 'apunta' : 'se liga'}`;

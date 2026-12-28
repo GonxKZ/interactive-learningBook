@@ -59,7 +59,7 @@ export const motor: Motor<Configuracion, Estado, Accion, Suceso> = {
       seCumple: ({ hechas, cambian }) =>
         hechas >= 0 &&
         hechas <= RASGOS.length &&
-        cambian.every((rasgo) => RASGOS.indexOf(rasgo) >= 0 && RASGOS.indexOf(rasgo) < hechas),
+        cambian.every((rasgo) => RASGOS.slice(0, hechas).includes(rasgo)),
     },
   ],
 };

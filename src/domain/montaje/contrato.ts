@@ -13,8 +13,9 @@
  * todas las láminas en `pruebas/laminas/contrato.prueba.ts`.
  *
  * Señalar otra pieza tampoco es que ocurra algo. En las láminas que tienen `relatos.ts` cada paso cambia algo más que la
- * luz, o lo explica `SIN_CAMBIO` con el recorrido y el paso: `'un-fallo/3'`. Si en una lámina la luz es el dato, porque lo
- * encendido conduce o guarda un 1, lo dice en `LA_LUZ_ES` y entonces cuenta. Todo eso lo mira `relatos.prueba.ts`.
+ * luz, o lo explica `SIN_CAMBIO` con el recorrido y el paso: `'un-fallo/3'`. Hay piezas en las que la luz es el dato, porque
+ * encendidas conducen o guardan un 1. `LA_LUZ_ES` dice cuáles y qué quiere decir, y en esas cuenta. Todo eso lo mira
+ * `relatos.prueba.ts`.
  */
 import type { PasoDeRecorrido, Recorrido } from '../anatomia/anatomia.ts';
 import { dicenLoMismo } from './igual.ts';
@@ -25,6 +26,9 @@ export type EstadoDelPaso<Estado> = (recorrido: string, paso: number) => Estado;
 
 /** Por qué no cambia nada en un recorrido, por su nombre, o en uno de sus pasos: `leer/3`. */
 export type SinCambio = Readonly<Record<string, string>>;
+
+/** Las piezas en las que la luz es el dato, y qué quiere decir que se enciendan. */
+export type LaLuzEs = Readonly<Record<string, string>>;
 
 /** Lo que exporta un módulo cualquiera, sin saber todavía si cumple. */
 export type Exportado = Readonly<Record<string, unknown>>;
@@ -78,27 +82,55 @@ export function leerMontaje(modulo: Exportado): MontajeLeido {
 
 const elError = (error: unknown): string => (error instanceof Error ? error.message : String(error));
 
-/** Lo que se ve, sin la cámara. */
-const loQueSeVe = ({ pose: _, dentro, ...resto }: Montaje): unknown => ({
-  ...resto,
-  dentro: dentro === undefined ? undefined : { ...dentro, montaje: loQueSeVe(dentro.montaje) },
-});
+const esMotivo = (algo: unknown): boolean => typeof algo === 'string' && algo.trim() !== '';
 
-/** Un sólido sin lo que lo señala: su luz y, en un hilo, lo gordo que es. Con el hilo engorda la bola de su punta. */
-function sinSenalar(solido: Solido): Exportado {
-  const { luz: _, ...resto } = solido;
-  if (solido.forma === 'hilo') return { ...resto, radio: 0 };
-  return solido.forma === 'esfera' && /\/(?:punta|codo-\d+)$/u.test(solido.id)
-    ? { ...resto, en: 0, mide: 0 }
-    : resto;
+/**
+ * Un sólido sin lo que no se ve: de qué pieza es y el número de edición de sus listas. Las listas se escriben enteras,
+ * porque es en ellas donde se ve si algo ha cambiado.
+ */
+function loQueSeVeDe(solido: Solido): Exportado {
+  const { copias } = solido;
+  return {
+    ...solido,
+    luz: solido.luz ?? 0,
+    pieza: '',
+    ejemplar: '',
+    ...(solido.forma === 'nube' && { puntos: solido.puntos.join(), edicion: 0 }),
+    ...(copias !== undefined && { copias: { ...copias, luces: copias.luces?.join(), edicion: 0 } }),
+  };
 }
 
-const loQueHay = ({ solidos, dentro }: Montaje, laLuzEsDato: boolean): unknown => ({
-  solidos: solidos.map((solido) => ({ ...sinSenalar(solido), luz: laLuzEsDato ? solido.luz : 0 })),
-  dentro: dentro === undefined ? undefined : { ...dentro, montaje: loQueHay(dentro.montaje, laLuzEsDato) },
+/**
+ * Y sin lo que solo lo señala: su luz y, en un hilo, lo gordo que es. Con el hilo engorda la bola de su punta. Las luces de
+ * muchos iguales también señalan, menos en un vaso, donde dicen lo lleno que está cada uno.
+ */
+function sinSenalar(solido: Solido): Exportado {
+  const { copias } = solido;
+  const apagado: Exportado = {
+    ...loQueSeVeDe(solido),
+    luz: 0,
+    ...(copias !== undefined && solido.forma !== 'vaso' && { copias: { ...copias, luces: '', edicion: 0 } }),
+  };
+  if (solido.forma === 'hilo') return { ...apagado, radio: 0 };
+  return solido.forma === 'esfera' && /\/(?:punta|codo-\d+)$/u.test(solido.id)
+    ? { ...apagado, en: 0, mide: 0 }
+    : apagado;
+}
+
+/** Lo que hay en un montaje, sin la cámara, con cada sólido como lo escriba `decir`. */
+const loQueHay = (
+  { pose: _, solidos, dentro, ...resto }: Montaje,
+  decir: (uno: Solido) => Exportado,
+): unknown => ({
+  ...resto,
+  solidos: solidos.map(decir),
+  dentro: dentro === undefined ? undefined : { ...dentro, montaje: loQueHay(dentro.montaje, decir) },
 });
 
-const esMotivo = (algo: unknown): boolean => typeof algo === 'string' && algo.trim() !== '';
+const tablaDe = (modulo: Exportado, nombre: 'SIN_CAMBIO' | 'LA_LUZ_ES'): Exportado => {
+  const tabla = modulo[nombre];
+  return esObjeto(tabla) ? tabla : {};
+};
 
 /** Los pasos en los que todo está como en el anterior y solo se señala otra cosa. Se cuentan desde 1. */
 function pasosQuietos(
@@ -107,30 +139,24 @@ function pasosQuietos(
   recorrido: Recorrido,
 ): readonly number[] {
   const { id, pasos } = recorrido;
-  const laLuzEsDato = esMotivo(modulo['LA_LUZ_ES']);
-  const dibujos = pasos.map((_, paso) => loQueHay(enElPaso(id, paso), laLuzEsDato));
+  const luces = tablaDe(modulo, 'LA_LUZ_ES');
+  const decir = (uno: Solido): Exportado =>
+    esMotivo(luces[uno.pieza ?? '']) ? loQueSeVeDe(uno) : sinSenalar(uno);
+  const dibujos = pasos.map((_, paso) => loQueHay(enElPaso(id, paso), decir));
   return dibujos.flatMap((dibujo, paso) =>
     paso > 0 && dicenLoMismo(dibujos[paso - 1], dibujo) ? [paso + 1] : [],
   );
 }
 
-const motivosDe = (modulo: Exportado): Exportado =>
-  esObjeto(modulo['SIN_CAMBIO']) ? modulo['SIN_CAMBIO'] : {};
-
-/** Los pasos en los que no ocurre nada y nadie dice por qué, en frases que dicen qué hacer. */
+/** Los pasos en los que no ocurre nada y nadie dice por qué, con el nombre que llevarían en `SIN_CAMBIO`: `leer/3`. */
 export function pasosSinMotivo(modulo: Exportado, recorridos: readonly Recorrido[]): readonly string[] {
-  const [leido, motivos] = [leerMontaje(modulo), motivosDe(modulo)];
+  const [leido, motivos] = [leerMontaje(modulo), tablaDe(modulo, 'SIN_CAMBIO')];
   return recorridos
     .filter(({ id }) => !esMotivo(motivos[id]))
     .flatMap((recorrido) =>
-      pasosQuietos(modulo, leido, recorrido)
-        .map((paso) => ({ paso, cual: `${recorrido.id}/${String(paso)}` }))
-        .filter(({ cual }) => !esMotivo(motivos[cual]))
-        .map(
-          ({ paso, cual }) =>
-            `En «${recorrido.id}», el paso ${String(paso)} es igual que el anterior y solo se señala otra cosa. Haz que ocurra algo, o di por qué no en \`SIN_CAMBIO\`, en «${cual}»`,
-        ),
-    );
+      pasosQuietos(modulo, leido, recorrido).map((paso) => `${recorrido.id}/${String(paso)}`),
+    )
+    .filter((cual) => !esMotivo(motivos[cual]));
 }
 
 /** Los nombres que llevan dos sólidos de un mismo nivel. Con uno solo, el motor no abre la lámina. */
@@ -160,11 +186,14 @@ export function defectosDelMontaje(modulo: Exportado, recorridos: readonly Recor
   } catch (error) {
     return [elError(error)];
   }
-  const motivos = motivosDe(modulo);
+  const motivos = tablaDe(modulo, 'SIN_CAMBIO');
   const defectos = Object.keys(motivos)
     .filter((nombre) => !recorridos.some(({ id }) => nombre === id || nombre.startsWith(`${id}/`)))
     .map((nombre) => `\`SIN_CAMBIO\` explica «${nombre}», que no es ningún recorrido`);
   const conDosIguales = new Set(repetidos(leido.enReposo));
+  const dibujadas = new Set(
+    niveles(leido.enReposo).flatMap(({ solidos }) => solidos.map(({ pieza }) => pieza)),
+  );
   const cambiaDeEstado = modulo['estadoDelPaso'] !== undefined;
   if (cambiaDeEstado && dibuja(leido, NINGUNO, 0))
     defectos.push('`estadoDelPaso` contesta a un recorrido que no existe: pásalo por `suRecorrido`');
@@ -175,7 +204,8 @@ export function defectosDelMontaje(modulo: Exportado, recorridos: readonly Recor
       for (const paso of pasos.keys()) {
         const dibujo = leido.enElPaso(id, paso);
         for (const nombre of repetidos(dibujo)) conDosIguales.add(nombre);
-        dibujos.push(JSON.stringify(loQueSeVe(dibujo)));
+        for (const { solidos } of niveles(dibujo)) for (const { pieza } of solidos) dibujadas.add(pieza);
+        dibujos.push(JSON.stringify(loQueHay(dibujo, loQueSeVeDe)));
       }
     } catch (error) {
       defectos.push(elError(error));
@@ -196,6 +226,14 @@ export function defectosDelMontaje(modulo: Exportado, recorridos: readonly Recor
       if (!quietos.some((paso) => nombre === `${id}/${String(paso)}`))
         defectos.push(`En «${nombre}» sí cambia algo, o no hay tal paso: quítalo de \`SIN_CAMBIO\``);
     }
+  }
+  if (typeof modulo['LA_LUZ_ES'] === 'string')
+    defectos.push(
+      '`LA_LUZ_ES` es una tabla: en qué piezas la luz es el dato, y qué quiere decir en cada una',
+    );
+  for (const [pieza, motivo] of Object.entries(tablaDe(modulo, 'LA_LUZ_ES'))) {
+    if (!dibujadas.has(pieza)) defectos.push(`\`LA_LUZ_ES\` habla de «${pieza}», que no está en el dibujo`);
+    if (!esMotivo(motivo)) defectos.push(`\`LA_LUZ_ES\` no dice qué es la luz de «${pieza}»`);
   }
   return [...defectos, ...[...conDosIguales].map((nombre) => `Hay dos sólidos que se llaman «${nombre}»`)];
 }

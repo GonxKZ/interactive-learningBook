@@ -96,15 +96,20 @@ La idea es de Ken Thompson, que la publicó en 1968 <Hito id="ms-1968-thompson-r
 
 Queda ejecutar algo que en cada letra puede ir a varios sitios. Thompson lo resolvió con una lista de todos los estados en los que se podría estar, de la que sale la siguiente mirando adónde lleva desde cada uno la letra que se acaba de leer. En su artículo se llaman `CLIST` y `NLIST`, la de ahora y la que viene <F id="05-1968-thompson-regular-expression-search-algorithm" en="pág. 420" />.
 
-<Codigo ejemplo="gramaticas/de-l" archivo="automata.ts" region="a-la-vez" />
+Aquí se monta el autómata de los enteros, un trozo cada vez, y después se lee `12_3` con él. Cuando esté montado, antes de leer el `1`, prueba a contar en cuántos estados se podrá estar con esa sola letra.
 
-Aquí está leyendo `12_3` con la expresión de los enteros. La última columna es la lista. Las otras dos son los autómatas deterministas del apartado que viene.
+<Instrumento id="ins-thompson-nfa-dfa" escena="de-la-expresion-al-automata" />
+
+En diez. Leyendo solo se da un paso, el del 5 al 6, y los otros nueve estados se alcanzan desde el 6 por pasos libres. Uno es el 2, que es el final, y por eso `1` ya vale. El 11 espera un `_` y el 15 espera otra cifra, por si el número sigue. Los que quedan son de paso.
+
+Este es el programa que lo hace, y debajo está lo que escribe con el mismo texto. La última columna es la lista, con los números del dibujo. Las otras dos son de los autómatas deterministas que se construyen en [Un estado que son muchos](#un-estado-que-son-muchos).
+
+<Codigo ejemplo="gramaticas/de-l" archivo="automata.ts" region="a-la-vez" />
 
 <Salida ejemplo="gramaticas/de-l" paso="pasea-entero" />
 
-El texto se recorre una sola vez y no se vuelve atrás. La lista tampoco puede hacerse más larga que el número de estados, si se tiene cuidado de no apuntar el mismo dos veces. Thompson lo avisa y dice cómo evitarlo <F id="05-1968-thompson-regular-expression-search-algorithm" en="pág. 422" />, y nosotros usamos un `Set`.
+El texto se recorre una sola vez y no se vuelve atrás. La lista tampoco puede hacerse más larga que el número de estados, que aquí son 17, si se tiene cuidado de no apuntar el mismo dos veces. Thompson lo avisa y dice cómo evitarlo <F id="05-1968-thompson-regular-expression-search-algorithm" en="pág. 422" />, y nosotros usamos un `Set`.
 
-<Instrumento id="ins-thompson-nfa-dfa" escena="de-la-expresion-al-automata" />
 
 ## Volver atrás puede salir muy caro
 
@@ -160,11 +165,20 @@ Si las listas distintas son pocas, se pueden calcular antes de leer ningún text
 
 <Codigo ejemplo="gramaticas/de-l" archivo="automata.ts" region="subconjuntos" />
 
-La expresión de los enteros tiene 17 estados en la construcción de Thompson y 5 en el determinista. Todavía sobra uno. En el recorrido, después del `1` el determinista está en el estado 2, y después del `2`, en el 3. Desde los dos se puede seguir exactamente de las mismas maneras, así que pueden ser uno solo. En la columna del mínimo ya lo son.
+Con los enteros se puede seguir a mano. Debajo del autómata va saliendo una fila por cada lista, y si tocas una fila se encienden sus estados.
+
+<Instrumento id="ins-thompson-nfa-dfa" escena="cada-lista-una-fila" />
+
+Los 17 estados de Thompson se han quedado en 5 filas, y con la tabla llena ya no hacen falta las listas. Cada letra cuesta mirar una casilla.
+
+Todavía sobra una fila. La B y la C son listas distintas, porque en la B están el 6 y el 7 y en la C está el 16. Pero sus tres casillas dicen lo mismo y las dos valen, así que lo que se lea después va a acabar igual desde la una que desde la otra, y pueden ser un solo estado. En lo que ha escrito el programa, la B es el 2 del determinista y la C es el 3, y en la columna del mínimo ya tienen el mismo número.
 
 Para encontrar esas parejas se empieza por el lado contrario. Se supone que son iguales todos los estados que aceptan la misma clase de ficha, y se separan los que se puedan distinguir con una letra. Se repite hasta que ninguna separe a nadie.
 
 <Codigo ejemplo="gramaticas/de-l" archivo="automata.ts" region="minimiza" />
+
+En esta tabla se empieza con dos grupos. B, C y E valen, y A y D no. Con un `0`, desde B y desde C se sigue y desde E no, así que la E se separa. Eso separa también a la A de la D, porque con un `0` una va a la E y la otra a la C. A la B y a la C no las distingue ninguna letra. Quedan cuatro estados, los cuatro de la tabla con la que empezamos a comprobar enteros a mano.
+
 
 Lo que queda es el autómata determinista más pequeño que hace ese trabajo, y solo hay uno <F id="06-2010-mogensen-basics-of-compiler-design" en="§2.8, pág. 30" />. Por eso, para saber si dos expresiones distintas describen los mismos textos, basta con sacar el mínimo de cada una y compararlos.
 
@@ -186,11 +200,18 @@ Hay 2³⁴³ subconjuntos, y casi ninguno aparece. Al leer un programa de L se e
   </Respuesta>
 </Predice>
 
-También se puede escribir una expresión pensada para que salgan muchos. Aquí se busca una `a` que tenga detrás una letra, dos, tres o cuatro.
+También se puede escribir una expresión pensada para que salgan muchos. Con `(a|b)*a(a|b)` valen los textos que tienen una `a` en el penúltimo sitio.
+
+<Instrumento id="ins-thompson-nfa-dfa" escena="una-a-y-una-letra-detras" />
+
+El autómata no sabe cuándo se va a acabar el texto. En cada momento tiene que recordar cómo eran las dos últimas letras, por si no hay más, y no puede apuntarlo en ningún sitio que no sea el estado. En la fila E eran `aa`, en la C eran `ab`, en la B eran `ba` y en la D eran `bb`. La A, que es la del principio, tiene las mismas casillas que la D, porque sin haber leído nada tampoco hay ninguna `a` que recordar.
+
+Si detrás de la `a` tienen que ir dos letras, hay que acordarse de las tres últimas, y son ocho maneras. Escribe `(a|b)*a(a|b)(a|b)` en el dibujo y saldrán nueve filas, que son esas ocho y el principio. Con tres y con cuatro letras detrás ya no caben en la página.
 
 <Salida ejemplo="gramaticas/de-l" paso="cuenta-doble" />
 
-Los estados se doblan con cada letra. El autómata no sabe cuándo se va a acabar el texto, así que tiene que recordar cuáles de las últimas letras eran una `a`, y no puede apuntarlo en ningún sitio que no sea el estado. Con las palabras de un lenguaje de programación esto pasa pocas veces <F id="06-2010-mogensen-basics-of-compiler-design" en="§2.7, pág. 30" />.
+En la columna del mínimo se doblan con cada letra. Con las palabras de un lenguaje de programación esto pasa pocas veces <F id="06-2010-mogensen-basics-of-compiler-design" en="§2.7, pág. 30" />.
+
 
 Hay herramientas que hacen todo este camino y entregan la tabla. También hay compiladores que prefieren escribir el analizador léxico a mano. GCC lo hace así para C <F id="06-2012-stanford-cs143-04-lexical-analysis" en="pág. 4" />, y el de L en este libro también.
 
@@ -280,6 +301,13 @@ Con esas siete reglas y la función que corta ya hay un analizador léxico.
 
 <Codigo ejemplo="gramaticas/de-l" archivo="fichas.ts" region="fichas" />
 
+El que lleva este libro para ejecutar L también prueba siete reglas en cada sitio. Los espacios y los comentarios se los salta aparte, y a cambio las palabras blandas tienen la suya. Aquí está cortando la regla `suelo`. Cuando llegue a `p.y`, párate en la `y`. ¿Qué dos reglas encajan ahí, y cuál gana?
+
+<Instrumento id="ins-lexer-de-l" escena="la-regla-suelo" />
+
+Encajan la de las blandas y la de los nombres. Las dos cubren una letra, así que gana la que lleva el número más bajo, la de las blandas. Tres fichas después hay otra `y`, la que une las dos condiciones, y con ella pasa exactamente lo mismo. El analizador léxico entrega las dos iguales. Quien las separa es la etapa siguiente, que ve lo que hay delante de cada una, un punto o una expresión completa.
+
+
 Los nombres pueden llevar tildes y eñes, para poder escribir `año` sin que se lea otra cosa. Eso trae un problema que se ve mejor en Java.
 
 <Codigo ejemplo="gramaticas/tildes" archivo="Arboles.java" />
@@ -321,9 +349,8 @@ Falta lo que está mal. Aquí hay tres descuidos corrientes.
 
 El `&` no empieza ninguna ficha y se dice en el momento. Los otros dos pasan sin que nadie se queje. `007` se ha cortado en tres enteros y `1_` en un entero y un nombre, que es lo que mandan las reglas. El error lo dará la etapa siguiente, y como lo único que verá es un número donde esperaba un punto y coma, hablará del punto y coma y no del cero.
 
-El analizador léxico de L que lleva este libro acepta a propósito más de lo que permiten las reglas. Coge `007` entero, ve que empieza por cero, y puede decir «el entero `007` empieza por cero» y proponer `7`. En el tutorial de LLVM se ve el descuido contrario. Su analizador léxico lee `1.23.45.67` como si pusiera `1.23` y sigue adelante, y el propio tutorial lo avisa <F id="06-2026-llvm-kaleidoscope-01-lexer" en="§1.2" />.
+El analizador léxico de L que lleva este libro acepta a propósito más de lo que permiten las reglas. Coge `007` entero, ve que empieza por cero, y puede decir «el entero `007` empieza por cero» y proponer `7`. Para verlo, escribe cualquiera de estos descuidos en el dibujo del ejercicio de los espacios, al final del capítulo. En el tutorial de LLVM se ve el descuido contrario. Su analizador léxico lee `1.23.45.67` como si pusiera `1.23` y sigue adelante, y el propio tutorial lo avisa <F id="06-2026-llvm-kaleidoscope-01-lexer" en="§1.2" />.
 
-<Instrumento id="ins-lexer-de-l" escena="la-regla-suelo" />
 
 ## Frases con otras frases dentro
 

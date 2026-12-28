@@ -1,0 +1,48 @@
+{
+  "id": "limites-del-recolector/blandas",
+  "huella": "618f6043f645afa09cee10ab70ab73a4740b4d9aceedcbadbc9fc13970c20d2c",
+  "huellas": {
+    "manifiesto": "1af8ad4faa544f3e0d538ee281bb529b9a6986eedfd36ffc186d2b068ce5f86b",
+    "archivos": [
+      {
+        "nombre": "Reloj.java",
+        "huella": "922ddf23064ab942387ca7e7bcd7b2049c9f69848b1bee05431376f79f1321f8"
+      },
+      {
+        "nombre": "Blandas.java",
+        "huella": "c0850eba55fa27bdbae5b320a346d6f855405f1660a471dd49e1d7463b40f976"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-28T12:55:26.838Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
+    "javac": "javac 21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "balanced",
+    "megahercios": 1398,
+    "megaherciosPermitidos": 5263,
+    "turbo": true,
+    "carga": 59.26
+  },
+  "pasos": [
+    {
+      "id": "reloj",
+      "orden": "javac Reloj.java && for ocupa in 150 100 10; do java -XX:+UseSerialGC -Xms256m -Xmx256m -XX:SoftRefLRUPolicyMSPerMB=20 Reloj $ocupa; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "con  94 MiB libres, la olvidada aguanta 2.1 s y la usada sigue\ncon 143 MiB libres, la olvidada aguanta 3.1 s y la usada sigue\ncon 233 MiB libres, la olvidada aguanta 4.9 s y la usada sigue\n",
+      "errores": ""
+    },
+    {
+      "id": "cache",
+      "orden": "javac Blandas.java && for g in UseParallelGC UseG1GC; do echo $g; for c in 3000 blandas; do java -XX:+$g -Xmx64m Blandas $c; done; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "UseParallelGC\ntope 3000:   acierta el 50 %, tarda  4.0 s, y  3.0 ha estado parado, en 121 recogidas\ncon blandas: acierta el 47 %, tarda 12.9 s, y 11.6 ha estado parado, en 427 recogidas\nUseG1GC\ntope 3000:   acierta el 50 %, tarda  8.5 s, y  5.6 ha estado parado, en 728 recogidas\ncon blandas: acierta el 50 %, tarda 12.0 s, y  6.7 ha estado parado, en 871 recogidas\n",
+      "errores": ""
+    }
+  ]
+}

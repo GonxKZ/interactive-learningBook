@@ -1,0 +1,50 @@
+{
+  "id": "nombres-dependientes/un-piso-adentro",
+  "titulo": "El tipo, un espacio más adentro que la función",
+  "determinista": true,
+  "archivos": [
+    "esquina.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "aparte",
+      "titulo": "Un espacio corriente, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c esquina.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "‘avisar’ was not declared in this scope; did you mean ‘geo::avisar’?"
+      }
+    },
+    {
+      "id": "en-linea",
+      "titulo": "Con `inline`, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DEN_LINEA esquina.cpp -o esquina && ./esquina",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "geo::avisar(Esquina)"
+        }
+      }
+    },
+    {
+      "id": "aparte-clang",
+      "titulo": "Un espacio corriente, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c esquina.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "use of undeclared identifier 'avisar'"
+      }
+    },
+    {
+      "id": "en-linea-clang",
+      "titulo": "Con `inline`, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -DEN_LINEA esquina.cpp -o esquina && ./esquina",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "geo::avisar(Esquina)"
+        }
+      }
+    }
+  ]
+}

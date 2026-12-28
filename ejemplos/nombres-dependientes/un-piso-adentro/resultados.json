@@ -1,0 +1,54 @@
+{
+  "id": "nombres-dependientes/un-piso-adentro",
+  "huella": "a93b2d85685773f01b8d1c0ad3227b634d8ee664ec504ea39d61065e9cfb14b6",
+  "huellas": {
+    "manifiesto": "29a26b4ef00eef0aae59eb4102aea0720ac0e81ee64bfeda437c62f71324e368",
+    "archivos": [
+      {
+        "nombre": "esquina.cpp",
+        "huella": "03ba1ffb55fd1ac5df2ad5439ea101c2295807af881a7efa816816101ed2d188"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-28T10:45:37.002Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "aparte",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c esquina.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "esquina.cpp: In function ‘int main()’:\nesquina.cpp:16:14: error: ‘avisar’ was not declared in this scope; did you mean ‘geo::avisar’?\n   16 | int main() { avisar(geo::detalle::Esquina{}); }\n      |              ^~~~~~\n      |              geo::avisar\nesquina.cpp:13:6: note: ‘geo::avisar’ declared here\n   13 | void avisar(detalle::Esquina) { std::puts(\"geo::avisar(Esquina)\"); }\n      |      ^~~~~~\n"
+    },
+    {
+      "id": "en-linea",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DEN_LINEA esquina.cpp -o esquina && ./esquina",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "geo::avisar(Esquina)\n",
+      "errores": ""
+    },
+    {
+      "id": "aparte-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c esquina.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "esquina.cpp:16:14: error: use of undeclared identifier 'avisar'; did you mean 'geo::avisar'?\n   16 | int main() { avisar(geo::detalle::Esquina{}); }\n      |              ^~~~~~\n      |              geo::avisar\nesquina.cpp:13:6: note: 'geo::avisar' declared here\n   13 | void avisar(detalle::Esquina) { std::puts(\"geo::avisar(Esquina)\"); }\n      |      ^\n1 error generated.\n"
+    },
+    {
+      "id": "en-linea-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -DEN_LINEA esquina.cpp -o esquina && ./esquina",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "geo::avisar(Esquina)\n",
+      "errores": ""
+    }
+  ]
+}

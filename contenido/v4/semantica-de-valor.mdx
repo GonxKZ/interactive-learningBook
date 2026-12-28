@@ -178,7 +178,11 @@ El mensaje es largo, y la explicación está en la tercera línea y en la quinta
 
 <Desarrolla tema="tabla-de-hinnant" />
 
-Escribir una de las seis cambia lo que hace el compilador con las otras. En lugar de aprenderlo de memoria se le puede preguntar. `Dentro` es un miembro que al copiarse podría lanzar una excepción y al moverse promete que no, con `noexcept`:
+Escribir una de las seis cambia lo que hace el compilador con las otras:
+
+<Instrumento id="ins-miembros-especiales-implicitos" escena="un-destructor" />
+
+En lugar de aprenderlo de memoria se le puede preguntar. `Dentro` es un miembro que al copiarse podría lanzar una excepción y al moverse promete que no, con `noexcept`:
 
 <Codigo ejemplo="semantica-de-valor/tabla" archivo="tabla.cpp" region="dentro" />
 
@@ -197,7 +201,7 @@ Un constructor cualquiera solo quita el constructor por defecto. Las tres filas 
 
 La diferencia entre las dos viene de cuándo llegó cada cosa. Las copias son de siempre y quitarlas habría roto programas que funcionaban. El movimiento llegó con C++11, cuando ya se sabía que una clase con destructor propio suele necesitar también una copia propia, y se pudo ser estricto.
 
-<Instrumento id="ins-miembros-especiales-implicitos" />
+<Instrumento id="ins-miembros-especiales-implicitos" escena="declara-tu" />
 
 Lo que se hace copiando en vez de moviendo da el mismo resultado, y por eso nadie se entera. Estas dos notas son iguales, y a la segunda alguien le ha puesto un destructor vacío:
 
@@ -224,6 +228,12 @@ Cada vez que el vector crece se lleva sus notas a un sitio mayor. Las primeras s
 </Predice>
 
 No escribas un destructor vacío por si acaso. Con `~Nota() = default;` pasa lo mismo, porque también es declararlo.
+
+A veces el destructor hace falta de verdad y se quiere que la clase se siga moviendo. Lo primero que se ocurre es declarar también el movimiento:
+
+<Instrumento id="ins-miembros-especiales-implicitos" escena="recuperar-el-movimiento" />
+
+Vuelve el constructor de movimiento y se va casi todo lo demás. Para tener las seis con un destructor escrito hay que declarar las otras cinco, aunque sea con `= default`.
 
 ## No escribir ninguna
 

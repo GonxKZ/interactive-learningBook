@@ -1,0 +1,38 @@
+{
+  "id": "tipos-con-significado/conversiones-del-instrumento",
+  "huella": "3c4a8d8ed3c1acaeacc70d1e2692cf562732bfc28b94f36bff6a3d9e7f14db54",
+  "huellas": {
+    "manifiesto": "0265eb2a4d9d9b33f21027f569afceb18c03614c5dcb1f0156ffd9c0a8e7d2c2",
+    "archivos": [
+      {
+        "nombre": "conversiones.cpp",
+        "huella": "b93835fa1c1f452f596f934ba10b6ef58a50d5a136933362203451a07b2fa948"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-28T06:47:55.526Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "gcc",
+      "orden": "g++ -std=c++23 -Wall -Wextra conversiones.cpp -o p && ./p",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "entera<ms> a entera<ms>: sola\nentera<ms> a entera<s>: no compila\nentera<ms> a entera<min>: no compila\nentera<ms> a entera<h>: no compila\nentera<ms> a decimal<ms>: sola\nentera<ms> a decimal<s>: sola\nentera<ms> a decimal<min>: sola\nentera<ms> a decimal<h>: sola\nentera<s> a entera<ms>: sola\nentera<s> a entera<s>: sola\nentera<s> a entera<min>: no compila\nentera<s> a entera<h>: no compila\nentera<s> a decimal<ms>: sola\nentera<s> a decimal<s>: sola\nentera<s> a decimal<min>: sola\nentera<s> a decimal<h>: sola\nentera<min> a entera<ms>: sola\nentera<min> a entera<s>: sola\nentera<min> a entera<min>: sola\nentera<min> a entera<h>: no compila\nentera<min> a decimal<ms>: sola\nentera<min> a decimal<s>: sola\nentera<min> a decimal<min>: sola\nentera<min> a decimal<h>: sola\nentera<h> a entera<ms>: sola\nentera<h> a entera<s>: sola\nentera<h> a entera<min>: sola\nentera<h> a entera<h>: sola\nentera<h> a decimal<ms>: sola\nentera<h> a decimal<s>: sola\nentera<h> a decimal<min>: sola\nentera<h> a decimal<h>: sola\ndecimal<ms> a entera<ms>: no compila\ndecimal<ms> a entera<s>: no compila\ndecimal<ms> a entera<min>: no compila\ndecimal<ms> a entera<h>: no compila\ndecimal<ms> a decimal<ms>: sola\ndecimal<ms> a decimal<s>: sola\ndecimal<ms> a decimal<min>: sola\ndecimal<ms> a decimal<h>: sola\ndecimal<s> a entera<ms>: no compila\ndecimal<s> a entera<s>: no compila\ndecimal<s> a entera<min>: no compila\ndecimal<s> a entera<h>: no compila\ndecimal<s> a decimal<ms>: sola\ndecimal<s> a decimal<s>: sola\ndecimal<s> a decimal<min>: sola\ndecimal<s> a decimal<h>: sola\ndecimal<min> a entera<ms>: no compila\ndecimal<min> a entera<s>: no compila\ndecimal<min> a entera<min>: no compila\ndecimal<min> a entera<h>: no compila\ndecimal<min> a decimal<ms>: sola\ndecimal<min> a decimal<s>: sola\ndecimal<min> a decimal<min>: sola\ndecimal<min> a decimal<h>: sola\ndecimal<h> a entera<ms>: no compila\ndecimal<h> a entera<s>: no compila\ndecimal<h> a entera<min>: no compila\ndecimal<h> a entera<h>: no compila\ndecimal<h> a decimal<ms>: sola\ndecimal<h> a decimal<s>: sola\ndecimal<h> a decimal<min>: sola\ndecimal<h> a decimal<h>: sola\n-2500 ms a s: -2 -3 -2 -2\n-1500 ms a s: -1 -2 -2 -1\n-1400 ms a s: -1 -2 -1 -1\n-500 ms a s: 0 -1 0 0\n0 ms a s: 0 0 0 0\n400 ms a s: 0 0 0 1\n500 ms a s: 0 0 0 1\n1500 ms a s: 1 1 2 2\n1600 ms a s: 1 1 2 2\n2000 ms a s: 2 2 2 2\n2500 ms a s: 2 2 2 3\n3500 ms a s: 3 3 4 4\n-90 s a min: -1 -2 -2 -1\n-30 s a min: 0 -1 0 0\n29 s a min: 0 0 0 1\n30 s a min: 0 0 0 1\n90 s a min: 1 1 2 2\n150 s a min: 2 2 2 3\n-3 h a min: -180 -180 -180 -180\n2 h a min: 120 120 120 120\n",
+      "errores": ""
+    },
+    {
+      "id": "clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra conversiones.cpp -o p && ./p",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "entera<ms> a entera<ms>: sola\nentera<ms> a entera<s>: no compila\nentera<ms> a entera<min>: no compila\nentera<ms> a entera<h>: no compila\nentera<ms> a decimal<ms>: sola\nentera<ms> a decimal<s>: sola\nentera<ms> a decimal<min>: sola\nentera<ms> a decimal<h>: sola\nentera<s> a entera<ms>: sola\nentera<s> a entera<s>: sola\nentera<s> a entera<min>: no compila\nentera<s> a entera<h>: no compila\nentera<s> a decimal<ms>: sola\nentera<s> a decimal<s>: sola\nentera<s> a decimal<min>: sola\nentera<s> a decimal<h>: sola\nentera<min> a entera<ms>: sola\nentera<min> a entera<s>: sola\nentera<min> a entera<min>: sola\nentera<min> a entera<h>: no compila\nentera<min> a decimal<ms>: sola\nentera<min> a decimal<s>: sola\nentera<min> a decimal<min>: sola\nentera<min> a decimal<h>: sola\nentera<h> a entera<ms>: sola\nentera<h> a entera<s>: sola\nentera<h> a entera<min>: sola\nentera<h> a entera<h>: sola\nentera<h> a decimal<ms>: sola\nentera<h> a decimal<s>: sola\nentera<h> a decimal<min>: sola\nentera<h> a decimal<h>: sola\ndecimal<ms> a entera<ms>: no compila\ndecimal<ms> a entera<s>: no compila\ndecimal<ms> a entera<min>: no compila\ndecimal<ms> a entera<h>: no compila\ndecimal<ms> a decimal<ms>: sola\ndecimal<ms> a decimal<s>: sola\ndecimal<ms> a decimal<min>: sola\ndecimal<ms> a decimal<h>: sola\ndecimal<s> a entera<ms>: no compila\ndecimal<s> a entera<s>: no compila\ndecimal<s> a entera<min>: no compila\ndecimal<s> a entera<h>: no compila\ndecimal<s> a decimal<ms>: sola\ndecimal<s> a decimal<s>: sola\ndecimal<s> a decimal<min>: sola\ndecimal<s> a decimal<h>: sola\ndecimal<min> a entera<ms>: no compila\ndecimal<min> a entera<s>: no compila\ndecimal<min> a entera<min>: no compila\ndecimal<min> a entera<h>: no compila\ndecimal<min> a decimal<ms>: sola\ndecimal<min> a decimal<s>: sola\ndecimal<min> a decimal<min>: sola\ndecimal<min> a decimal<h>: sola\ndecimal<h> a entera<ms>: no compila\ndecimal<h> a entera<s>: no compila\ndecimal<h> a entera<min>: no compila\ndecimal<h> a entera<h>: no compila\ndecimal<h> a decimal<ms>: sola\ndecimal<h> a decimal<s>: sola\ndecimal<h> a decimal<min>: sola\ndecimal<h> a decimal<h>: sola\n-2500 ms a s: -2 -3 -2 -2\n-1500 ms a s: -1 -2 -2 -1\n-1400 ms a s: -1 -2 -1 -1\n-500 ms a s: 0 -1 0 0\n0 ms a s: 0 0 0 0\n400 ms a s: 0 0 0 1\n500 ms a s: 0 0 0 1\n1500 ms a s: 1 1 2 2\n1600 ms a s: 1 1 2 2\n2000 ms a s: 2 2 2 2\n2500 ms a s: 2 2 2 3\n3500 ms a s: 3 3 4 4\n-90 s a min: -1 -2 -2 -1\n-30 s a min: 0 -1 0 0\n29 s a min: 0 0 0 1\n30 s a min: 0 0 0 1\n90 s a min: 1 1 2 2\n150 s a min: 2 2 2 3\n-3 h a min: -180 -180 -180 -180\n2 h a min: 120 120 120 120\n",
+      "errores": ""
+    }
+  ]
+}

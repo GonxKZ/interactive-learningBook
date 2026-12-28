@@ -64,7 +64,7 @@ describe('lo que se cuenta de cada pieza', () => {
 
   it('«El niño pequeño» son quince caracteres y diecisiete bytes', () => {
     const texto = 'El niño pequeño';
-    expect([[...texto].length, codificar(texto).length]).toEqual([15, 17]);
+    expect([Array.from(texto).length, codificar(texto).length]).toEqual([15, 17]);
   });
 
   it('la «A» no lleva ceros delante, la «ñ» tres, el «€» dos y la cara cuatro', () => {
@@ -183,7 +183,7 @@ describe('lo que ocurre en cada caso', () => {
     expect(alAcabar('caben-y-no-valen').letra).toBe(leerlos([0xf4, 0x90, 0x80, 0x80]));
     // «año» en Latin-1, donde el byte de cada letra es su número.
     expect(alAcabar('anio-en-latin-1').letra).toBe(
-      leerlos([...'año'].map((letra) => deCaracter(letra).codigo)),
+      leerlos(Array.from('año', (letra) => deCaracter(letra).codigo)),
     );
   });
 

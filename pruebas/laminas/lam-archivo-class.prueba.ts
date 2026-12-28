@@ -121,3 +121,42 @@ describe('de la llamada al método', () => {
       });
   });
 });
+
+describe('los rótulos', () => {
+  /** Los bytes que quedan detrás de un rótulo en cuesta, desde la cámara de la lámina. */
+  const tapados = (id: string): readonly number[] => {
+    const { pose, solidos } = montaje(REPOSO);
+    const rotulo = solidos.find((uno) => uno.id === id);
+    if (rotulo === undefined || !('mide' in rotulo)) throw new RangeError(`No hay «${id}»`);
+    const [ancho, , alto] = rotulo.mide;
+    const rad = (grados: number): number => (grados * Math.PI) / 180;
+    const [sube, entra] = [Math.sin(rad(35)), Math.cos(rad(35))];
+    const [g, h] = [rad(pose.grados), rad(pose.altura)];
+    const [dx, dy, dz] = [Math.sin(g) * Math.cos(h), Math.sin(h), Math.cos(g) * Math.cos(h)];
+    // La esquina de delante, que es de donde sale la cuesta.
+    const [x, y, z] = [
+      rotulo.en[0],
+      rotulo.en[1] - (alto / 2) * sube + 0.25,
+      rotulo.en[2] + (alto / 2) * entra,
+    ];
+    return solidos.flatMap((uno) => {
+      const cual = /^byte\/(\d+)$/u.exec(uno.id)?.[1];
+      if (cual === undefined || !('mide' in uno)) return [];
+      const [haciaY, haciaZ] = [y - uno.en[1] - uno.mide[1], z - uno.en[2]];
+      const det = dy * entra + dz * sube;
+      const lejos = (haciaY * entra + haciaZ * sube) / det;
+      const cuesta = (dy * haciaZ - dz * haciaY) / det;
+      const donde = uno.en[0] + lejos * dx;
+      return lejos > 0 && cuesta > 0 && cuesta < alto && Math.abs(donde - x) < ancho / 2
+        ? [Number(cual)]
+        : [];
+    });
+  };
+
+  it.each(['constantes', 'metodos'])('el de %s no tapa ningún byte de los que se abren', (cual) => {
+    const suyos = tapados(`rotulo/${cual}`);
+    expect(suyos.length).toBeGreaterThan(10);
+    const sinNombre = new Set(['constantes', 'metodos']);
+    expect(suyos.filter((i) => !sinNombre.has(PIEZA_DEL_BYTE[i] ?? ''))).toEqual([]);
+  });
+});

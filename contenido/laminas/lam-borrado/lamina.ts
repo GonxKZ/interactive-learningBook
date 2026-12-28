@@ -23,6 +23,7 @@ const lamina: Lamina = {
       categoria: 'norma',
       queEs: 'La clase con su parámetro de tipo, como la lee el compilador.',
       porQue: 'Aquí se comprueban los tipos. Lo que está mal no pasa de este punto.',
+      detalle: ['En verde va lo que hay entre ángulos, y cada `T`.'],
       cita: BORRADO,
     },
     {
@@ -79,6 +80,7 @@ const lamina: Lamina = {
       queEs: 'Un solo archivo, que sirve para todas las cajas.',
       porQue: 'Con uno basta, porque dentro ya no hay ninguna `T`.',
       sinElla: 'Habría que compilar una clase para cada tipo, como en C++.',
+      detalle: ['En negro va lo que ha puesto el compilador, aquí y en la línea que usa la caja.'],
       cita: CLASE,
     },
     {

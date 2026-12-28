@@ -6,5 +6,7 @@ import Mesa from '../../laboratorio/Mesa.astro';
 
 <section aria-labelledby="muestra-ins-bucle-de-eventos">
   <h2 id="muestra-ins-bucle-de-eventos">En qué orden pasan las cosas en Node</h2>
-  {mesaDelBucle.escenarios.map(({ id }) => <Mesa mesa={mesaDelBucle.ficha.id} escena={id} />)}
+  {mesaDelBucle.escenarios.map(({ id }) => (
+    <Mesa mesa={mesaDelBucle.ficha.id} escena={id} />
+  ))}
 </section>

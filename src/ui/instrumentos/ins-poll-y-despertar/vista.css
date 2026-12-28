@@ -1,0 +1,336 @@
+/*
+ * El ejecutor y los temporizadores. La ficha de cada tarea da la vuelta: cola, `poll`, temporizador y cola. Todo mide lo
+ * mismo en cada paso, porque lo que cambia es dónde está cada ficha.
+ */
+@layer componentes {
+  .despertar {
+    --alta: 1.625rem;
+    display: grid;
+    gap: var(--e3);
+    max-block-size: calc(var(--alto-de-dibujo, 30rem) + 2 * var(--contorno));
+    font-size: 0.75rem;
+    line-height: 1.3;
+    font-variant-numeric: tabular-nums;
+    print-color-adjust: exact;
+  }
+
+  .despertar p {
+    margin: 0;
+    padding: 0;
+  }
+
+  .despertar :is(code, samp, b, i, small) {
+    padding: 0;
+    background: none;
+    font: inherit;
+  }
+
+  .despertar :is(code, samp) {
+    font-family: var(--letra-codigo);
+  }
+
+  /* — Los futuros ————————————————————————————————————————————————————————— */
+
+  .despertar__futuros {
+    display: grid;
+    gap: 2px 3px;
+    grid-template-columns: max-content repeat(3, minmax(0, 1fr)) 2ch;
+  }
+
+  .despertar__cabecera,
+  .despertar__futuro {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    align-items: center;
+  }
+
+  .despertar__cabecera {
+    color: var(--tinta-secundaria);
+    font-size: 0.6875rem;
+    text-align: center;
+  }
+
+  .despertar__futuro {
+    min-block-size: 1.5rem;
+  }
+
+  .despertar__futuro > span {
+    padding-inline-end: var(--e2);
+  }
+
+  .despertar__futuro > small {
+    text-align: end;
+  }
+
+  /* Cada trozo de la función: hueco si falta, lleno si está hecho, y rayado el sitio en el que se ha parado. */
+  .despertar__futuro > i {
+    block-size: 0.875rem;
+    border: var(--trazo) solid var(--linea-firme);
+    background: var(--papel-elevado);
+  }
+
+  .despertar__futuro > i[data-como='hecho'] {
+    border-color: var(--tinta-secundaria);
+    background: var(--tinta-secundaria);
+  }
+
+  .despertar__futuro > i[data-como='corre'] {
+    border-color: var(--acento);
+    background: var(--acento);
+  }
+
+  .despertar__futuro > i[data-como='parado'] {
+    border: var(--trazo-firme) solid var(--acento);
+    background: repeating-linear-gradient(-45deg, var(--acento-suave) 0 4px, var(--papel-elevado) 4px 8px);
+  }
+
+  .despertar__futuro > i[data-como='roto'] {
+    border: var(--trazo-firme) dashed var(--tinta);
+    background:
+      linear-gradient(to top right, transparent 46%, var(--tinta) 46% 54%, transparent 54%),
+      linear-gradient(to bottom right, transparent 46%, var(--tinta) 46% 54%, transparent 54%);
+  }
+
+  /* — La vuelta ———————————————————————————————————————————————————————————— */
+
+  .despertar__vuelta {
+    display: grid;
+    grid-template:
+      'cola va ejecutor' auto
+      'sube . baja' 1.375rem
+      'tiempo tiempo tiempo' auto
+      / minmax(0, 1fr) 1.25rem minmax(0, 1fr);
+    align-items: stretch;
+  }
+
+  .despertar__cola,
+  .despertar__ejecutor {
+    display: grid;
+    gap: 2px;
+    align-content: start;
+    box-sizing: border-box;
+    min-inline-size: 0;
+    min-block-size: calc(1rem + 2 * var(--alta) + 0.875rem);
+    padding: 0.25rem 0.375rem 0.375rem;
+    border: var(--trazo) solid var(--linea-firme);
+    border-radius: 4px;
+  }
+
+  .despertar__cola {
+    grid-area: cola;
+  }
+
+  .despertar__cola > span:first-child,
+  .despertar__ejecutor > code {
+    color: var(--tinta-secundaria);
+    line-height: 1rem;
+  }
+
+  .despertar__turnos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px;
+  }
+
+  .despertar__ejecutor {
+    grid-area: ejecutor;
+    justify-items: start;
+    border: var(--trazo-firme) solid var(--tinta);
+  }
+
+  .despertar__quieto {
+    color: var(--tinta-secundaria);
+    line-height: var(--alta);
+  }
+
+  /* Una ficha con su muesca, como las de pedir turno. */
+  .despertar__ficha {
+    display: inline-grid;
+    place-items: center;
+    box-sizing: border-box;
+    block-size: var(--alta);
+    padding-inline: 0.5rem 0.375rem;
+    border-radius: 3px;
+    background:
+      radial-gradient(circle at 0 50%, var(--papel-elevado) 0 0.1875rem, transparent 0.21875rem),
+      var(--acento-suave);
+    box-shadow: inset 0 0 0 var(--trazo) var(--acento);
+    white-space: nowrap;
+  }
+
+  .despertar__flecha {
+    position: relative;
+    display: flex;
+    align-items: center;
+    color: var(--tinta-secundaria);
+    font-size: 0.6875rem;
+  }
+
+  .despertar__flecha::before {
+    flex: none;
+    background: currentcolor;
+    content: '';
+  }
+
+  .despertar__flecha[data-hacia='derecha'] {
+    grid-area: va;
+    justify-content: center;
+  }
+
+  .despertar__flecha[data-hacia='derecha']::before {
+    inline-size: 1rem;
+    block-size: 0.625rem;
+    clip-path: polygon(0 40%, 55% 40%, 55% 0, 100% 50%, 55% 100%, 55% 60%, 0 60%);
+  }
+
+  .despertar__flecha:is([data-hacia='arriba'], [data-hacia='abajo']) {
+    gap: var(--e1);
+    padding-inline-start: 0.75rem;
+  }
+
+  .despertar__flecha:is([data-hacia='arriba'], [data-hacia='abajo'])::before {
+    inline-size: 0.625rem;
+    block-size: 1.125rem;
+    clip-path: polygon(40% 0, 60% 0, 60% 55%, 100% 55%, 50% 100%, 0 55%, 40% 55%);
+  }
+
+  .despertar__flecha[data-hacia='arriba'] {
+    grid-area: sube;
+  }
+
+  .despertar__flecha[data-hacia='arriba']::before {
+    scale: 1 -1;
+  }
+
+  .despertar__flecha[data-hacia='abajo'] {
+    grid-area: baja;
+  }
+
+  .despertar__flecha[data-usada] {
+    color: var(--acento);
+    font-weight: var(--peso-fuerte);
+  }
+
+  .despertar__flecha[data-cortada]::before {
+    background: repeating-linear-gradient(to bottom, currentcolor 0 3px, transparent 3px 6px);
+  }
+
+  /* — El tiempo ——————————————————————————————————————————————————————————— */
+
+  .despertar__tiempo {
+    grid-area: tiempo;
+    padding: 0.25rem 0.375rem 0.375rem;
+    border: var(--trazo) solid var(--linea-firme);
+    border-radius: 4px;
+    background: var(--papel-hundido);
+  }
+
+  .despertar__vias {
+    position: relative;
+    display: grid;
+    gap: 2px;
+  }
+
+  .despertar__via {
+    display: grid;
+    align-items: center;
+    block-size: calc(var(--alta) + 2px);
+    border-block-end: var(--trazo) dotted var(--linea-firme);
+  }
+
+  /* El hilo que duerme va de cero a cuando suena, y allí lleva colgada la ficha. */
+  .despertar__temporizador {
+    display: flex;
+    align-items: center;
+    justify-content: end;
+    box-sizing: border-box;
+    inline-size: max(calc(var(--suena) * 100%), 4.25rem);
+    block-size: var(--alta);
+    background: linear-gradient(var(--tinta-secundaria), var(--tinta-secundaria)) 0 50% / 100% 2px no-repeat;
+  }
+
+  .despertar__temporizador > small {
+    padding-inline: 0.25rem;
+    background: var(--papel-hundido);
+    color: var(--tinta-secundaria);
+    font-size: 0.6875rem;
+  }
+
+  .despertar__temporizador[data-hecho] {
+    background-image: linear-gradient(var(--linea-firme), var(--linea-firme));
+  }
+
+  .despertar__temporizador[data-mudo] {
+    background-image: repeating-linear-gradient(to right, var(--tinta-secundaria) 0 4px, transparent 4px 8px);
+  }
+
+  .despertar__ahora {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: calc(var(--ahora) * 100%);
+    border-inline-start: var(--trazo-firme) solid var(--acento);
+    pointer-events: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .despertar__ahora {
+      transition: inset-inline-start 260ms ease-in-out;
+    }
+  }
+
+  .despertar__eje {
+    display: flex;
+    justify-content: space-between;
+    color: var(--tinta-secundaria);
+    font-size: 0.6875rem;
+    line-height: 1rem;
+  }
+
+  .despertar__reloj {
+    display: flex;
+    gap: var(--e1);
+    justify-content: end;
+    color: var(--tinta-secundaria);
+  }
+
+  .despertar__reloj > b {
+    min-inline-size: 6ch;
+    color: var(--tinta);
+    font-weight: var(--peso-fuerte);
+    text-align: end;
+  }
+
+  /* — Lo escrito ——————————————————————————————————————————————————————————— */
+
+  .despertar__salida {
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    block-size: calc(var(--lineas) * 1.5rem + 2 * var(--contorno));
+    background: var(--papel-hundido);
+  }
+
+  .despertar__salida > samp {
+    flex: none;
+    padding-inline: 0.375rem;
+    line-height: 1.5rem;
+    white-space: nowrap;
+  }
+
+  /* En una hoja ancha, lo escrito va al lado. */
+  @container vista (min-width: 28rem) {
+    .despertar {
+      grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+      grid-template-rows: auto auto;
+      column-gap: var(--e4);
+      font-size: 0.8125rem;
+    }
+
+    .despertar__salida {
+      grid-row: 1 / -1;
+      grid-column: 2;
+      block-size: auto;
+    }
+  }
+}

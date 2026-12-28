@@ -42,8 +42,10 @@ import {
   JUNTO,
   letra,
   mancha,
+  NOMBRE,
   ORO,
   pagina,
+  paginaDe,
   paredes,
   peticion,
   pieDe,
@@ -152,10 +154,10 @@ const suelo = (
   caja(
     `nombre-del-oro-${cual}`,
     pieza,
-    [ISLA_X[cual] + lado, EN_EL_ORO, hasta - 1.05],
+    [ISLA_X[cual] + lado, EN_EL_ORO, hasta - 0.88],
     [4.4, 0.02, 1.5],
     'oro',
-    { aparte: [0, 0, -seCorre], turno: 0.5, impresos: [letra('núcleo', 1.3, [0, 0])] },
+    { aparte: [0, 0, -seCorre], turno: 0.5, impresos: [letra('núcleo', 1.42, [0, 0])] },
   ),
 ];
 
@@ -355,8 +357,8 @@ interface Carta {
 }
 export const CARTAS: Readonly<Record<Mensaje, Carta>> = {
   'mensaje-1': { texto: '1', de: 'programa', a: 'archivos', borde: -2.6, cae: [-2.6, -0.4, 0] },
-  'mensaje-2': { texto: '2', de: 'archivos', a: 'controlador', borde: -2.55, cae: [-2.55, 0.3, 0] },
-  aviso: { texto: 'aviso', de: 'disco', a: 'controlador', borde: 2.35, cae: [2.35, 0.3, 0] },
+  'mensaje-2': { texto: '2', de: 'archivos', a: 'controlador', borde: -2.55, cae: [-2.55, 0.1, 0] },
+  aviso: { texto: 'aviso', de: 'disco', a: 'controlador', borde: 2.35, cae: [2.35, 0.1, 0] },
   'mensaje-3': { texto: '3', de: 'controlador', a: 'archivos', borde: 2.6, cae: [2.6, -0.4, 0] },
   'mensaje-4': { texto: '4', de: 'archivos', a: 'programa', borde: 2.6, cae: [-0.1, -2, 0.25] },
 };
@@ -366,7 +368,7 @@ const ASOMA: Readonly<Record<Mensaje, readonly [dx: number, dz: number, dy: numb
   'mensaje-1': [-0.1, -2, 0.8],
   'mensaje-2': [-2.6, -0.4, 0.05],
   aviso: [3.4, -1.5, 0.05],
-  'mensaje-3': [-2.55, 0.3, 0.05],
+  'mensaje-3': [-2.55, 0.1, 0.05],
   'mensaje-4': [2.6, -0.4, 0.05],
 };
 /** El nombre de los que están detrás del núcleo se aparta del borde por el que les llegan los hilos. */
@@ -377,7 +379,7 @@ const enElBorde = (donde: Sitio, dx: number): V3 =>
 /** Un mensaje que ya ha llegado. */
 const PASADO = { radio: 0.07, luz: 0.3 } as const;
 /** Por dónde pasa cada mensaje dentro del núcleo. */
-const buzon = (i: number): V3 => sobre(MICRO.mensajes, -2.2 + i * 1.1, 0.25);
+const buzon = (i: number): V3 => sobre(MICRO.mensajes, -2.2 + i * 1.1, -0.3);
 const SOBRE = { corto: [2.1, 0.3, 1.7], largo: [2.4, 0.3, 1.7] } as const;
 
 function sobres({ sobres: mandados, controlador }: Micro): readonly Solido[] {
@@ -588,17 +590,16 @@ function servicioQueSeCae(
   corre: boolean,
 ): readonly Solido[] {
   const cual = id === 'micro-archivos' ? 'archivos' : 'controlador';
-  const cuerpo = cual === 'archivos' ? 1.25 : 1.2;
   const resto = cual === 'archivos' ? LEJOS_DEL_BORDE : {};
   const puesto = estado === 'bien' || estado === 'roto';
   const hayOtro = estado === 'nuevo' || (cual === 'archivos' && estado === 'fuera');
   const uno = [
-    ...servicio(id, estado === 'nuevo' ? undefined : id, donde, cual, cual, cuerpo, resto),
+    ...servicio(id, estado === 'nuevo' ? undefined : id, donde, cual, cual, NOMBRE, resto),
     ...bandera(id, estado === 'nuevo' ? undefined : id, enElMastil(donde), corre && puesto),
   ];
   const nuevo: Sitio = hayOtro ? donde : { ...donde, base: -3.2 };
   const otro = [
-    ...servicio(`${id}-nuevo`, estado === 'nuevo' ? id : undefined, nuevo, cual, cual, cuerpo, resto),
+    ...servicio(`${id}-nuevo`, estado === 'nuevo' ? id : undefined, nuevo, cual, cual, NOMBRE, resto),
     ...bandera(`${id}-nuevo`, estado === 'nuevo' ? id : undefined, enElMastil(nuevo), corre && hayOtro),
   ];
   return [
@@ -608,7 +609,8 @@ function servicioQueSeCae(
         ? tumbar(uno, pieDe(donde), [0, 0, 9])
         : uno
       : tumbar(uno, pieDe(donde), [-16, 0, 10], [0.4, -0.4, -12.6])),
-    ...(hayOtro ? otro : otro.map((suyo) => ({ ...suyo, aparte: EN_SU_SITIO }))),
+    // Mientras no hace falta está debajo de la mesa, sin letrero.
+    ...(hayOtro ? otro : otro.map((suyo) => ({ ...suyo, impresos: [], aparte: EN_SU_SITIO }))),
   ];
 }
 
@@ -679,9 +681,9 @@ function micronucleo({ micro }: Estado): readonly Solido[] {
       micro.archivos === 'roto' ? ENCIMA : EN_SU_SITIO,
     ),
     ...paginasDelMicro(micro),
-    tarjeta('tarjeta-mensajes', 'micro-mensajes', MICRO.mensajes, 'mensajes', 0.95, { dz: 1.2 }),
-    tarjeta('tarjeta-turnos', 'micro-hilos', MICRO.hilos, 'turnos', 0.95, { dz: 1.1 }),
-    tarjeta('tarjeta-separacion', 'micro-espacios', MICRO.espacios, 'separación', 0.78, { dz: 1.1 }),
+    tarjeta('tarjeta-mensajes', 'micro-mensajes', MICRO.mensajes, 'mensajes', 1.45, { dz: 0.95 }),
+    tarjeta('tarjeta-turnos', 'micro-hilos', MICRO.hilos, 'turnos', 1.45, { dz: 1 }),
+    tarjeta('tarjeta-separacion', 'micro-espacios', MICRO.espacios, 'separación', 1, { dz: 1.1 }),
     ...turnos(micro),
     // El servidor de archivos, en pequeño, cuando espera dentro del núcleo.
     ...[0, 1, 2].map((i) => {
@@ -756,20 +758,24 @@ const enLaLista = (i: number, dx = 0, dy = 0, dz = 0): V3 => {
   return sobre(EXO.duenos, suyo + dx, RENGLONES.bloques[fila === 0 ? 0 : 1] + dz, dy);
 };
 
-function laLista({ bloque, hilos, numeros, permiso, septimo, quinta, segunda }: Exo): readonly Solido[] {
-  const reparto = septimo ? conDueno(7, 't') : REPARTO;
-  const dePaginas = [
+/** De quién es cada una de las cinco páginas: tuya, del otro o de nadie. */
+const duenosDeLasPaginas = ({ segunda, quinta }: Exo) =>
+  [
     't',
     { tuya: 't', elegida: 't', libre: '-', 'del-otro': 'o' }[segunda],
     't',
     'o',
     quinta === 'libre' ? '-' : 't',
-  ];
+  ] as const;
+
+function laLista(exo: Exo): readonly Solido[] {
+  const { bloque, hilos, numeros, permiso, septimo } = exo;
+  const reparto = septimo ? conDueno(7, 't') : REPARTO;
   // Lo que no es de nadie está hundido. La casilla que se mira sobresale de las demás.
   const deAlto = (dueno: string): number => (dueno === '-' ? 0.1 : 0.3);
   const mirada = (i: number): boolean => i === bloque && hilos.includes('mira');
   return [
-    tarjeta('tarjeta-duenos', 'exo-duenos', EXO.duenos, 'dueños', 1.25),
+    tarjeta('tarjeta-duenos', 'exo-duenos', EXO.duenos, 'dueños', NOMBRE, { dx: 0.8 }),
     ...Array.from(reparto, (dueno, i): Solido =>
       caja(
         `dueno-${String(i)}`,
@@ -801,13 +807,10 @@ function laLista({ bloque, hilos, numeros, permiso, septimo, quinta, segunda }: 
       'exo-duenos',
       sobre(EXO.duenos, -1.62, RENGLONES.paginas),
       [5.7, 0.1, 1.3],
-      'silicio',
-      {
-        tono: 0.15,
-        ...SUELTO,
-      },
+      'carton',
+      { tono: -0.25, ...SUELTO },
     ),
-    ...dePaginas.map((dueno, i): Solido =>
+    ...duenosDeLasPaginas(exo).map((dueno, i): Solido =>
       caja(
         `dueno-de-la-pagina-${String(i + 1)}`,
         'exo-duenos',
@@ -822,7 +825,10 @@ function laLista({ bloque, hilos, numeros, permiso, septimo, quinta, segunda }: 
 const conDueno = (cual: number, dueno: string): string =>
   REPARTO.slice(0, cual) + dueno + REPARTO.slice(cual + 1);
 
-function paginasDelExo({ segunda, quinta, guardada }: Exo): readonly Solido[] {
+/** Aquí también el color dice de quién es cada página, para encontrarla en la lista del núcleo de un vistazo. */
+function paginasDelExo(exo: Exo): readonly Solido[] {
+  const { segunda, quinta, guardada } = exo;
+  const [primera, deLaSegunda, tercera, cuarta, deLaQuinta] = duenosDeLasPaginas(exo);
   const laSegunda: Readonly<Record<Exo['segunda'], readonly [Pieza, V3]>> = {
     tuya: ['exo-programa', enLaCasilla(FILAS.exo, 1)],
     elegida: ['exo-memoria', enLaCasilla(FILAS.exo, 1, 0.9)],
@@ -833,21 +839,22 @@ function paginasDelExo({ segunda, quinta, guardada }: Exo): readonly Solido[] {
   return [
     casillas('casillas-exo', 'exo-programa', FILAS.exo),
     casillas('casillas-del-otro-exo', undefined, FILAS['el-otro-del-exo']),
-    pagina('exo-pagina-1', 'exo-programa', enLaCasilla(FILAS.exo, 0), '1'),
-    pagina('exo-pagina-2', suya, en, '2'),
+    paginaDe(primera, 'exo-pagina-1', 'exo-programa', enLaCasilla(FILAS.exo, 0), '1'),
+    paginaDe(deLaSegunda, 'exo-pagina-2', suya, en, '2'),
     caja(
       'exo-guardada',
       guardada ? 'exo-aparato' : suya,
       guardada ? enElDisco('exo', DONDE_SE_GUARDA, 0.34) : [en[0], en[1] + 0.03, en[2]],
       guardada ? [0.86, 0.18, 0.86] : [0.6, 0.18, 0.6],
-      'silicio',
+      'papel',
       guardada
         ? { luz: 0.6, ...SUELTO, impresos: [letra(String(DONDE_SE_GUARDA), 0.7, [0, 0])] }
         : { aparte: JUNTO, turno: 0.5 },
     ),
-    pagina('exo-pagina-3', 'exo-programa', enLaCasilla(FILAS.exo, 2), '3'),
-    pagina('exo-pagina-4', undefined, enLaCasilla(FILAS['el-otro-del-exo'], 0), '4'),
-    pagina(
+    paginaDe(tercera, 'exo-pagina-3', 'exo-programa', enLaCasilla(FILAS.exo, 2), '3'),
+    paginaDe(cuarta, 'exo-pagina-4', undefined, enLaCasilla(FILAS['el-otro-del-exo'], 0), '4'),
+    paginaDe(
+      deLaQuinta,
       'exo-pagina-5',
       quinta === 'puesta' ? 'exo-programa' : 'exo-nucleo',
       quinta === 'puesta' ? enLaCasilla(FILAS.exo, 3) : enElSuelo('exo', -1.9, 1.95),
@@ -890,7 +897,7 @@ function bibliotecas({ averia }: Exo): readonly Solido[] {
           tono: -0.1,
           aparte: JUNTO,
           turno: 0.55,
-          impresos: texto === '' ? [] : [letra(texto, 1.05, [0, 1.85])],
+          impresos: texto === '' ? [] : [letra(texto, 1.4, [0, 1.8])],
         },
       ),
     ]),
@@ -916,8 +923,8 @@ const BAJA = { aparte: [0, 3.3, 0.6], turno: 0.25 } as const;
 function vigilancia(exo: Exo): readonly Solido[] {
   const { comprobar, retirar } = EXO;
   return [
-    tarjeta('tarjeta-comprobar', 'exo-comprobar', comprobar, 'comprobar', 1.05, { dz: 0.85 }),
-    tarjeta('tarjeta-retirar', 'exo-retirar', retirar, 'retirar', 1.05, { dz: 0.85 }),
+    tarjeta('tarjeta-comprobar', 'exo-comprobar', comprobar, 'comprobar', 1.45, { dz: 0.8 }),
+    tarjeta('tarjeta-retirar', 'exo-retirar', retirar, 'retirar', 1.5, { dz: 0.45 }),
     // La barrera se levanta si quien pide tiene derecho.
     cilindro(
       'poste-de-la-barrera',
@@ -939,8 +946,8 @@ function vigilancia(exo: Exo): readonly Solido[] {
       { en: sobre(comprobar, -0.2, -0.15, 1.22), guardado: dentroDe(comprobar), ancho: 1.9 },
       'no',
     ),
-    caja('gancho', 'exo-retirar', sobre(retirar, -1.55, -0.7), [2.4, 0.3, 0.5], 'cobre', SUELTO),
-    caja('punta-del-gancho', 'exo-retirar', sobre(retirar, -0.2, -0.45), [0.5, 0.3, 1], 'cobre', SUELTO),
+    caja('gancho', 'exo-retirar', sobre(retirar, -1.55, -1), [2.4, 0.3, 0.5], 'cobre', SUELTO),
+    caja('punta-del-gancho', 'exo-retirar', sobre(retirar, -0.2, -0.75), [0.5, 0.3, 1], 'cobre', SUELTO),
     cartel(
       'exo-plazo',
       'exo-retirar',
@@ -1055,7 +1062,7 @@ function exonucleo({ exo }: Estado): readonly Solido[] {
     ...paredes('paredes-del-programa-exo', 'exo-programa', programa, ISLA.alto, 1.3, { delante: 0.6 }),
     ...paredes('paredes-del-otro-exo', undefined, otro, ISLA.alto, 1.3, { delante: 0.6 }),
     tarjeta('tarjeta-exo-programa', 'exo-programa', programa, 'Tu programa', 1.2, { dz: 3.45 }),
-    tarjeta('tarjeta-exo-otro', undefined, otro, 'otro', 1.15, { dz: 3.45 }),
+    tarjeta('tarjeta-exo-otro', undefined, otro, 'otro', 1.2, { dz: 3.45 }),
     ...bandera('exo-programa', 'exo-programa', sobre(programa, -5.1, 2.1), corre === 'tuyo'),
     ...bandera('exo-otro', undefined, sobre(otro, -1.95, 2.1), corre === 'otro'),
     ...[1.7, 1.2, 1.5].map((largo, i) =>
@@ -1105,9 +1112,9 @@ function luces({ recorrido, paso }: Estado): ReadonlyMap<string, number> {
 
 /**
  * Lo que no se enciende aunque se hable de su pieza: lo que se ha roto o se ha cerrado, los huecos vacíos y las casillas
- * que dicen con su color de quién es cada cosa.
+ * y las páginas que dicen con su color de quién es cada cosa.
  */
-const APAGADOS = /^(?:mancha|parado|cerrado|casillas|dueno-|exo-bloque-)/;
+const APAGADOS = /^(?:mancha|parado|cerrado|casillas|dueno-|exo-bloque-|exo-pagina-)/;
 /** Los hilos por los que se pide algo. Se encienden cuando se pide, y no por hablar de quien los usa. */
 const DE_PEDIR =
   /^(?:mono-(?:entra|mira|llama|ordena)|micro-ordena|exo-(?:pide|mira|lee|pide-que-devuelva))$/;

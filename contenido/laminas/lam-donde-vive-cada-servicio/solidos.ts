@@ -178,6 +178,9 @@ export const tarjeta = (
 
 /* ---- El dibujo de cada servicio ---- */
 
+/** El cuerpo de los nombres que hay que poder leer con la lámina entera a la vista. */
+export const NOMBRE = 1.5;
+
 type Dibujo = 'archivos' | 'memoria' | 'red' | 'controlador' | 'programa';
 
 /** Lo que lleva encima la tarjeta de cada servicio. El mismo en las tres islas. */
@@ -281,7 +284,7 @@ export const servicio = (
   donde: Sitio,
   cual: Dibujo,
   texto: string,
-  cuerpo = 1.25,
+  cuerpo = NOMBRE,
   resto: Parameters<typeof tarjeta>[5] = {},
 ): readonly Solido[] => [
   tarjeta(`tarjeta-${id}`, pieza, donde, texto, cuerpo, resto),
@@ -430,6 +433,13 @@ export const colorDe = (dueno: string | undefined): Material =>
   dueno === 't' ? 'papel' : dueno === 'o' ? 'cobre' : 'plastico';
 export const tintaSobre = (dueno: string | undefined): Impreso['tinta'] =>
   colorDe(dueno) === 'plastico' ? 'claro' : 'tinta';
+/** Una página con el color de su dueño y su número encima. */
+export const paginaDe = (dueno: string, id: string, pieza: Pieza, en: V3, texto: string): Solido => ({
+  ...pagina(id, pieza, en),
+  material: colorDe(dueno),
+  tono: 0.2,
+  impresos: [letra(texto, 0.85, [0, 0], tintaSobre(dueno))],
+});
 
 /** Los dieciséis bloques van en dos filas de ocho: a qué distancia del centro cae cada uno. */
 export const enLaCuadricula = (i: number): readonly [dx: number, fila: number] => [
@@ -492,7 +502,7 @@ export function disco(isla: Diseno, { bloque, leyendo, numeros, reparto }: Lectu
       aparte: [0, 4.6, 0],
       turno: 0.2,
     }),
-    tarjeta(`${isla}-placa-del-disco`, pieza, placaDelDisco(isla), 'disco', 1.35, { tono: 0, dz: -1.5 }),
+    tarjeta(`${isla}-placa-del-disco`, pieza, placaDelDisco(isla), 'disco', 1.78, { tono: 0, dz: -1.5 }),
     ...Array.from({ length: REPARTO.length }, (_, i): Solido => {
       const suyo = i === bloque && leyendo;
       return caja(

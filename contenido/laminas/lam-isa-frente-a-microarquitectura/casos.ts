@@ -39,6 +39,7 @@ export const PASOS = {
   'en-cadena': con('cadena', [0, 1, 3, 6, 10]),
   'muchas-casillas': [...con('ocho', [0]), ...conNombres('ocho', 0, 2, 4, 6)],
   'cuatro-veces-rax': [...con('parejas', [0]), ...conNombres('parejas', 1, 2, 3, 5), ...con('parejas', [10])],
+  copias: [...con('copias', [0]), ...conNombres('copias', 1, 2, 3), ...con('copias', [10])],
   'tres-lecturas': con('lecturas', [0, 2, 4, 6, 7, 15]),
   'segunda-vuelta': con('ocho', [0, 1, 2, 6], { yaDescifradas: true }),
   'no-se-puede': [...con('nulo', [0, 2, 3]), ...conNombres('nulo', 5, 7)],

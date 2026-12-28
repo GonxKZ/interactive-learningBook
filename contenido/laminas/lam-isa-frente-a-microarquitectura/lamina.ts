@@ -18,10 +18,10 @@ const lamina: Lamina = {
     'Tampoco las listas donde cada operación espera a su unidad. Aquí esperan todas encima de la cola.',
   ],
   fuentes: [
-    amd('§2.2, §2.8, §2.9, §2.9.1, §2.9.8, §2.10.2, §2.10.3 y §2.12'),
+    amd('§2.2, §2.8, §2.9, §2.9.1, §2.9.6, §2.9.8, §2.10.2, §2.10.3 y §2.12'),
     intel('§2.1, tabla 5-2, §5.1.6, §6.5, §7.2 y §12.12'),
     { recurso: 'intel-2025-sdm-vol2a', lugar: '§2.3.11, p. 2-20' },
-    { recurso: 'agner-fog-2026-microarchitecture', lugar: '§24.1 a §24.5 y §24.15, pp. 248 a 252' },
+    { recurso: 'agner-fog-2026-microarchitecture', lugar: '§24.1 a §24.5, §24.13 y §24.15, pp. 248 a 252' },
     { recurso: 'agner-fog-2025-instruction-tables', lugar: 'Zen 4, pp. 126 y 128' },
     { recurso: 'patterson-ditzel-1980-case-for-risc', lugar: '«Upward Compatibility», p. 26' },
     { recurso: 'mutlu-eth-2021-lec15b-ooo', lugar: 'diapositiva 15' },
@@ -536,6 +536,37 @@ const lamina: Lamina = {
           pieza: 'registros-visibles',
           texto:
             'El sencillo termina en el 10. Tiene una sola casilla para `rax` y ha tenido que usarla cuatro veces seguidas. Los valores son los mismos.',
+        },
+      ],
+    },
+    {
+      id: 'copias',
+      titulo: 'Copiar sin mover nada',
+      pasos: [
+        {
+          pieza: 'instrucciones',
+          texto:
+            'La primera pone un 7 en `rax`. Las otras siete lo copian, cada una en un registro distinto.',
+        },
+        {
+          pieza: 'z-registros',
+          texto:
+            'Ciclo 1. Entran cuatro y solo se ha pedido una casilla, la del 7. Las tres copias no piden nada, porque `rcx`, `rdx` y `rbx` se apuntan en la misma.',
+        },
+        {
+          pieza: 'z-alus',
+          texto:
+            'Ciclo 2. Una ALU pone el 7, y no hay otra cuenta que hacer. Las otras tres están paradas mientras siguen entrando copias.',
+        },
+        {
+          pieza: 'z-registros',
+          texto:
+            'Zen 4 ha terminado en el ciclo 3. Ocho registros valen 7 y los ocho están en una sola casilla.',
+        },
+        {
+          pieza: 'ciclos',
+          texto:
+            'El sencillo tarda 10. En él cada registro tiene su casilla fija, así que el 7 ha tenido que pasar por la ALU una vez por cada copia.',
         },
       ],
     },

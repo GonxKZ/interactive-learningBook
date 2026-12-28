@@ -56,7 +56,8 @@ interface Ida {
   readonly calcula: number;
   /** El ciclo en el que sale su resultado. El de una suma es el mismo en el que se calcula. */
   readonly lista: number;
-  readonly unidad: Unidad;
+  /** `null` si no la hace ninguna: es una copia, y al entrar se ha apuntado dónde está ya el número. */
+  readonly unidad: Unidad | null;
   /** Cuál de las de su clase. */
   readonly puesto: number;
 }
@@ -108,11 +109,14 @@ function sitio(
   idas: readonly Ida[],
 ): Ida {
   const { lee = [], usa = 'alu' } = instrucciones[cual] ?? {};
-  const unidad = nucleo.unidades[usa] === 0 ? 'alu' : usa;
+  const conSusDatos = Math.max(0, ...lee.map((registro) => dan.get(registro)?.lista ?? 0));
+  if (usa === 'copia' && nucleo.casillas > 16)
+    return { cual, entra, calcula: entra, lista: Math.max(entra, conSusDatos), unidad: null, puesto: 0 };
+  const unidad = usa === 'copia' || nucleo.unidades[usa] === 0 ? 'alu' : usa;
   const ocupadas = (en: number): number =>
     idas.filter((otra) => otra.unidad === unidad && otra.calcula === en).length;
   const anterior = nucleo.enOrden ? (idas.at(-1)?.lista ?? 0) : 0;
-  let calcula = Math.max(entra, anterior, ...lee.map((registro) => dan.get(registro)?.lista ?? 0)) + 1;
+  let calcula = Math.max(entra, anterior, conSusDatos) + 1;
   while (ocupadas(calcula) >= nucleo.unidades[unidad]) calcula += 1;
   const lista = calcula + (usa === 'agu' ? TRAER : 1) - 1;
   return { cual, entra, calcula, lista, unidad, puesto: ocupadas(calcula) };
@@ -200,14 +204,18 @@ export interface Casillas {
   readonly enUso: ReadonlySet<number>;
   /** Dónde está el valor de cada registro del programa. */
   readonly deCadaRegistro: ReadonlyMap<number, number>;
-  /** Las que han pedido los viajes que no se han tirado, y todavía hacen falta. */
+  /**
+   * Las que han pedido los viajes que no se han tirado, y todavía hacen falta. Una copia no pide ninguna, y va con la
+   * del registro que copia.
+   */
   readonly pedidas: readonly { readonly viaje: Viaje; readonly registro: number; readonly casilla: number }[];
 }
 /** La primera que se pide, y cuánto hay de una a otra. Van separadas para que quepa delante lo que guardan. */
 const LIBRES = { primera: 31, cada: 3 } as const;
 /**
- * Al entrar, cada instrucción pide una casilla para su resultado. Al contar, suelta la que tenía el valor anterior del
- * mismo registro, que ya no puede pedir nadie. Si se tira, suelta la suya.
+ * Al entrar, cada instrucción pide una casilla para su resultado, salvo las copias, que se apuntan en la que ya tiene el
+ * número. Al contar, suelta la que tenía el valor anterior del mismo registro, si no queda ningún otro apuntado en ella.
+ * Si se tira, suelta la suya.
  */
 export function casillasDe(
   { instrucciones }: Programa,
@@ -216,18 +224,24 @@ export function casillasDe(
 ): Casillas {
   const deCadaRegistro = new Map(Array.from({ length: 16 }, (_, registro) => [registro, registro]));
   if (nucleo.casillas === 16) return { enUso: new Set(deCadaRegistro.values()), deCadaRegistro, pedidas: [] };
+  /** Dónde tiene que mirar la siguiente que entre, aunque lo de delante no cuente todavía. */
+  const dondeMirar = new Map(deCadaRegistro);
   const pedidas = viajes.flatMap((viaje, i) => {
-    const registro = instrucciones[viaje.cual]?.escribe ?? null;
+    const { escribe: registro = null, lee = [] } = instrucciones[viaje.cual] ?? {};
     const dentro = viaje.entra <= ciclo && (viaje.seTira === null || viaje.seTira > ciclo);
     // Las banderas tienen sus propias casillas, que no son estas.
     if (!dentro || registro === null || registro === BANDERAS) return [];
-    return [{ viaje, registro, casilla: LIBRES.primera + LIBRES.cada * i }];
+    const suya = LIBRES.primera + LIBRES.cada * i;
+    const casilla = viaje.unidad === null ? (dondeMirar.get(lee[0] ?? registro) ?? suya) : suya;
+    dondeMirar.set(registro, casilla);
+    return [{ viaje, registro, casilla }];
   });
   for (const { viaje, registro, casilla } of pedidas)
     if (viaje.acaba !== null && viaje.acaba <= ciclo) deCadaRegistro.set(registro, casilla);
   const valen = new Set(deCadaRegistro.values());
   const vigentes = pedidas.filter(
-    ({ viaje: { acaba }, casilla }) => acaba === null || acaba > ciclo || valen.has(casilla),
+    ({ viaje: { acaba }, registro, casilla }) =>
+      acaba === null || acaba > ciclo || deCadaRegistro.get(registro) === casilla,
   );
   return {
     enUso: new Set([...valen, ...vigentes.map(({ casilla }) => casilla)]),

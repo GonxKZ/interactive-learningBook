@@ -554,29 +554,48 @@ function deZen4(momento: Momento): readonly Solido[] {
 
 interface Guardado {
   readonly casilla: number;
-  readonly registro: number;
+  /** Los nombres que hay apuntados a ella. Casi siempre uno, y más si se ha copiado un registro en otro. */
+  readonly registros: readonly number[];
   readonly valor: string;
-  /** Es el valor que ve ahora el programa en ese registro. */
+  /** Es el valor que ve ahora el programa en alguno de esos registros. */
   readonly seVe: boolean;
 }
+const NOMBRES_POR_RENGLON = 4;
+/** Lo que se levantan los papeles sobre las casillas: más pegados, los huecos que hay entre ellas les marcan rayas. */
+const HOLGURA = 0.3;
 /** Un papel con lo que guarda una casilla, justo delante de ella. */
-function papelDeCasilla({ x }: Sitio, { casilla, registro, valor, seVe }: Guardado): Solido {
+function papelDeCasilla({ x }: Sitio, { casilla, registros, valor, seVe }: Guardado): Solido {
   const columna = casilla % CUANTO.casillas[0];
   const fila = Math.floor(casilla / CUANTO.casillas[0]);
+  const nombres = registros.map(registro64);
+  const renglones = Array.from({ length: Math.ceil(nombres.length / NOMBRES_POR_RENGLON) }, (_, i) =>
+    nombres.slice(i * NOMBRES_POR_RENGLON, (i + 1) * NOMBRES_POR_RENGLON).join(' '),
+  );
+  // Lo que le falte de ancho y de fondo lo coge hacia la derecha y hacia delante.
+  const [ancho, fondo] = [nombres.length === 1 ? 1.5 : 6.5, 0.9 + 0.8 * renglones.length];
   // El de la primera se mete un poco, que si no se sale del núcleo.
   const suX = x + empieza('casillas', 0) + columna * PASO.casillas[0] + (columna === 0 ? 0.15 : 0);
   return {
     id: `z-papel-${casilla}`,
     pieza: 'z-registros',
     forma: 'caja',
-    en: [suX, SUELO + 0.4, Z.casillas + empieza('casillas', 1) + fila * PASO.casillas[1] + 1.15],
-    mide: [1.5, 0.08, 1.7],
+    en: [
+      suX + (ancho - 1.5) / 2,
+      SUELO + 0.4 + HOLGURA,
+      Z.casillas + empieza('casillas', 1) + fila * PASO.casillas[1] + 0.3 + fondo / 2,
+    ],
+    mide: [ancho, 0.08, fondo],
     material: 'papel',
     luz: seVe ? 1 : 0,
     ...DE_LAS_CASILLAS,
     impresos: [
-      { texto: registro64(registro), en: [0, -0.4], cuerpo: 0.68, letra: 'codigo' },
-      { texto: valor, en: [0, 0.4], cuerpo: 0.72, letra: 'codigo' },
+      ...renglones.map((texto, i): Impreso => ({
+        texto,
+        en: [0, 0.45 + 0.8 * i - fondo / 2],
+        cuerpo: 0.68,
+        letra: 'codigo',
+      })),
+      { texto: valor, en: [0, fondo / 2 - 0.45], cuerpo: 0.72, letra: 'codigo' },
     ],
   };
 }
@@ -587,11 +606,19 @@ function papelesDeCasillas(momento: Momento, salen: ReadonlyMap<number, bigint>)
   const { programa, corrida, ciclo } = momento;
   const { pedidas, deCadaRegistro } = casillasDe(programa, corrida, ciclo);
   const alEmpezar: readonly Guardado[] =
-    deCadaRegistro.get(RAX) === RAX ? [{ casilla: RAX, registro: RAX, valor: '0', seVe: true }] : [];
-  const lasPedidas = pedidas.map(({ viaje: { cual, lista, falla }, registro, casilla }): Guardado => {
-    const suyo = falla || ciclo < lista ? undefined : salen.get(cual);
-    const valor = suyo === undefined ? '··' : String(suyo);
-    return { casilla, registro, valor, seVe: deCadaRegistro.get(registro) === casilla };
+    deCadaRegistro.get(RAX) === RAX ? [{ casilla: RAX, registros: [RAX], valor: '0', seVe: true }] : [];
+  const lasPedidas = [...new Set(pedidas.map(({ casilla }) => casilla))].map((casilla): Guardado => {
+    const suyas = pedidas.filter((una) => una.casilla === casilla);
+    const [valor = '··'] = suyas.flatMap(({ viaje: { cual, lista, falla } }) =>
+      falla || ciclo < lista ? [] : [String(salen.get(cual))],
+    );
+    const registros = [...new Set(suyas.map(({ registro }) => registro))];
+    return {
+      casilla,
+      registros,
+      valor,
+      seVe: registros.some((registro) => deCadaRegistro.get(registro) === casilla),
+    };
   });
   return [...alEmpezar, ...lasPedidas].map((uno) => papelDeCasilla(momento, uno));
 }

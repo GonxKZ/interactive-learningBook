@@ -10,6 +10,7 @@ import {
   CON_CACHE,
   correr,
   registrosEn,
+  resultados,
   SENCILLO,
   ZEN_4,
 } from '#contenido/laminas/lam-isa-frente-a-microarquitectura/nucleos.ts';
@@ -35,6 +36,7 @@ describe('los programas', () => {
     ['nulo', { [RAX]: 0, [RCX]: 0, [RDX]: 0 }],
     ['salto', { [RAX]: 12, [RDI]: 9, [RCX]: 0, [RDX]: 0, [RSI]: 0 }],
     ['nueva', { [RAX]: 7, [RCX]: 10, [RDX]: 1 }],
+    ['copias', { [RAX]: 7, [RCX]: 7, [RDX]: 7, [RBX]: 7, [RSI]: 7, [RDI]: 7, [R8]: 7, [R9]: 7 }],
   ] as const)('«%s» deja lo que dice la ISA', (programa, quedan) => {
     const alFinal = segunLaIsa(PROGRAMAS[programa]).registros.at(-1) ?? [];
     expect(
@@ -77,6 +79,7 @@ describe('los dos núcleos', () => {
       nulo: -7,
       salto: 8,
       nueva: -3,
+      copias: 10,
     });
     expect(tardan(ZEN_4)).toEqual({
       ocho: 6,
@@ -87,6 +90,7 @@ describe('los dos núcleos', () => {
       nulo: -7,
       salto: 5,
       nueva: 5,
+      copias: 3,
     });
     // Con lo ya descifrado entran antes, pero la cadena de sumas mide lo mismo.
     expect(correr(PROGRAMAS.ocho, CON_CACHE).final).toBe(6);
@@ -131,6 +135,19 @@ describe('las cuentas de los relatos', () => {
     expect(ocupadas(PROGRAMAS.sueltas)).toEqual([4, 4, 0, 0]);
     expect(ocupadas(PROGRAMAS.cadena)).toEqual([1, 1, 1, 1]);
   });
+  it('con ochocientas, las sueltas salen casi a cuatro por ciclo y las que van en cadena, a una', () => {
+    const repetidas = (instrucciones: readonly Instruccion[], veces: number): Programa => ({
+      instrucciones: Array.from({ length: veces }, () => instrucciones).flat(),
+      lista: [],
+    });
+    const porCiclo = (programa: Programa): number =>
+      programa.instrucciones.length / correr(programa, ZEN_4).final;
+    const { ocho, sueltas, cadena } = PROGRAMAS;
+    expect([sueltas, ocho, cadena].map(porCiclo)).toEqual([2, 8 / 6, 0.8]);
+    expect(porCiclo(repetidas(sueltas.instrucciones, 100))).toBeCloseTo(3.96, 2);
+    // Sin la primera, que pone un 1 en `rax` y cortaría la cadena en cada vuelta.
+    expect(porCiclo(repetidas(cadena.instrucciones.slice(1), 114))).toBeCloseTo(1, 2);
+  });
   it('en el ciclo 2 de las sueltas, Zen 4 tiene ocho en marcha y el sencillo dos', () => {
     const enMarcha = (nucleo: Nucleo): number =>
       correr(PROGRAMAS.sueltas, nucleo).viajes.filter(({ entra, acaba }) => entra <= 2 && (acaba ?? 99) > 2)
@@ -166,16 +183,19 @@ describe('las cuentas de los relatos', () => {
 /** Un programa cualquiera de hasta doce sumas y copias, como los de la lámina. */
 const instruccion: fc.Arbitrary<Instruccion> = fc
   .record({
-    que: fc.constantFrom('pon', 'suma'),
+    que: fc.constantFrom('pon', 'suma', 'copia'),
     de: fc.constantFrom(RAX, RCX, RDX, RSI),
     a: fc.constantFrom(RAX, RCX, RDX, RSI),
     valor: fc.integer({ min: 0, max: 99 }),
   })
   .map(({ que, de, a, valor }): Instruccion => {
     const nombre = (cual: number): string => `%${['rax', 'rcx', 'rdx', '', '', '', 'rsi'][cual] ?? ''}`;
-    return que === 'pon'
-      ? { texto: `movq $${String(valor)}, ${nombre(a)}`, lee: [], escribe: a, usa: 'alu' }
-      : { texto: `addq ${nombre(de)}, ${nombre(a)}`, lee: [de, a], escribe: a, usa: 'alu' };
+    if (que === 'suma')
+      return { texto: `addq ${nombre(de)}, ${nombre(a)}`, lee: [de, a], escribe: a, usa: 'alu' };
+    // Copiar un registro en él mismo no lo hace ningún programa.
+    return que === 'copia' && de !== a
+      ? { texto: `movq ${nombre(de)}, ${nombre(a)}`, lee: [de], escribe: a, usa: 'copia' }
+      : { texto: `movq $${String(valor)}, ${nombre(a)}`, lee: [], escribe: a, usa: 'alu' };
   });
 const programa: fc.Arbitrary<Programa> = fc
   .array(instruccion, { minLength: 1, maxLength: 12 })
@@ -203,32 +223,47 @@ describe('con cualquier programa', () => {
         const { viajes } = correr(uno, nucleo);
         for (const [i, viaje] of viajes.entries()) {
           const { lee = [] } = uno.instrucciones[viaje.cual] ?? {};
-          expect(viaje.calcula).toBeGreaterThan(viaje.entra);
-          for (const registro of lee) {
-            const quien = viajes
-              .slice(0, i)
-              .findLast(({ cual }) => uno.instrucciones[cual]?.escribe === registro);
-            expect(viaje.calcula).toBeGreaterThan(quien?.lista ?? 0);
+          const hechas = lee.map(
+            (registro) =>
+              viajes.slice(0, i).findLast(({ cual }) => uno.instrucciones[cual]?.escribe === registro)
+                ?.lista ?? 0,
+          );
+          if (viaje.unidad === null) {
+            // Una copia está lista cuando lo está lo que copia, y nunca antes de entrar.
+            expect(viaje.lista).toBe(Math.max(viaje.entra, ...hechas));
+          } else {
+            expect(viaje.calcula).toBeGreaterThan(viaje.entra);
+            for (const lista of hechas) expect(viaje.calcula).toBeGreaterThan(lista);
           }
         }
-        const sitios = viajes.map(
-          ({ unidad, puesto, calcula }) => `${unidad} ${String(puesto)} ${String(calcula)}`,
-        );
-        expect(new Set(sitios).size).toBe(viajes.length);
-        expect(Math.max(...viajes.map(({ puesto }) => puesto))).toBeLessThan(nucleo.unidades.alu);
+        const calculan = viajes.filter(({ unidad }) => unidad !== null);
+        const sitios = calculan.map(({ puesto, calcula }) => `${String(puesto)} ${String(calcula)}`);
+        expect(new Set(sitios).size).toBe(calculan.length);
+        for (const { puesto } of calculan) expect(puesto).toBeLessThan(nucleo.unidades.alu);
       }),
     );
   });
-  it('cada registro está en una casilla distinta, y al acabar vuelven a ser dieciséis', () => {
+  it('en la casilla de cada registro está su valor, y al acabar no sobra ninguna', () => {
     fc.assert(
       fc.property(programa, (uno) => {
         const corrida = correr(uno, ZEN_4);
+        const salen = resultados(uno);
+        const guarda = new Map(registrosEn(corrida, 0).map((valor, casilla) => [casilla, valor]));
         for (let ciclo = 0; ciclo <= corrida.final; ciclo += 1) {
-          const { deCadaRegistro, enUso } = casillasDe(uno, corrida, ciclo);
-          expect(new Set(deCadaRegistro.values()).size).toBe(16);
-          expect(enUso.size).toBeGreaterThanOrEqual(16);
+          const { deCadaRegistro, enUso, pedidas } = casillasDe(uno, corrida, ciclo);
+          for (const { viaje, casilla } of pedidas) {
+            const sale = salen.get(viaje.cual) ?? 0n;
+            // Las copias se apuntan donde ya está el número, así que no pueden cambiarlo.
+            expect(guarda.get(casilla) ?? sale).toBe(sale);
+            guarda.set(casilla, sale);
+          }
+          const valores = registrosEn(corrida, ciclo);
+          for (const [registro, casilla] of deCadaRegistro)
+            expect(guarda.get(casilla)).toBe(valores[registro]);
+          for (const casilla of deCadaRegistro.values()) expect(enUso).toContain(casilla);
         }
-        expect(casillasDe(uno, corrida, corrida.final).enUso.size).toBe(16);
+        const { deCadaRegistro, enUso } = casillasDe(uno, corrida, corrida.final);
+        expect(enUso).toEqual(new Set(deCadaRegistro.values()));
       }),
     );
   });
@@ -254,6 +289,36 @@ describe('las casillas de Zen 4', () => {
     const { deCadaRegistro } = casillasDe(PROGRAMAS.ocho, corrida, corrida.final);
     const otras = [...deCadaRegistro].filter(([registro, casilla]) => registro !== casilla);
     expect(otras.map(([registro]) => registro)).toEqual([RAX, RCX, RDX, RSI]);
+  });
+});
+
+describe('copiar un registro en otro', () => {
+  const zen = correr(PROGRAMAS.copias, ZEN_4);
+  it('en Zen 4 no pasa por ninguna unidad, y por eso las ocho acaban en el ciclo 3', () => {
+    expect(zen.viajes.map(({ unidad }) => unidad)).toEqual(['alu', ...Array.from({ length: 7 }, () => null)]);
+    expect(zen.final).toBe(3);
+    expect(correr(PROGRAMAS.copias, CON_CACHE).final).toBe(3);
+  });
+  it('en el sencillo cada copia pasa por la ALU, y son los diez ciclos de siempre', () => {
+    const { viajes, final } = correr(PROGRAMAS.copias, SENCILLO);
+    expect(viajes.every(({ unidad }) => unidad === 'alu')).toBe(true);
+    expect(final).toBe(10);
+  });
+  it('los ocho nombres van a la misma casilla, y al acabar quedan nueve ocupadas', () => {
+    const enUso = [0, 1, 2, 3].map((ciclo) => casillasDe(PROGRAMAS.copias, zen, ciclo).enUso.size);
+    expect(enUso).toEqual([16, 17, 17, 9]);
+    const { deCadaRegistro } = casillasDe(PROGRAMAS.copias, zen, zen.final);
+    expect(new Set([RAX, RCX, RDX, RBX, RSI, RDI, R8, R9].map((uno) => deCadaRegistro.get(uno))).size).toBe(
+      1,
+    );
+  });
+  it('en el dibujo hay un solo papel con los nombres que se le han apuntado', () => {
+    const papeles = (ciclo: number): readonly (readonly string[])[] =>
+      solidos({ programa: 'copias', ciclo, conNombres: true })
+        .filter(({ id }) => id.startsWith('z-papel-') && id !== 'z-papel-0')
+        .map(({ impresos = [] }) => impresos.map(({ texto }) => texto));
+    expect(papeles(1)).toEqual([['rax rcx rdx rbx', '··']]);
+    expect(papeles(3)).toEqual([['rax rcx rdx rbx', 'rsi rdi r8 r9', '7']]);
   });
 });
 

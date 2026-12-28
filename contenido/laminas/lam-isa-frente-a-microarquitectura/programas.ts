@@ -15,8 +15,11 @@ export interface Instruccion {
   /** Números de registro, de 0 (rax) a 15 (r15). */
   readonly lee: readonly number[];
   readonly escribe: number | null;
-  /** Quién la hace: una ALU, una de las que calculan direcciones o la que comprueba los saltos. */
-  readonly usa: 'alu' | 'agu' | 'saltos';
+  /**
+   * Quién la hace: una ALU, una de las que calculan direcciones o la que comprueba los saltos. Copiar un registro en otro
+   * va aparte, porque hay núcleos en los que no lo hace nadie.
+   */
+  readonly usa: 'alu' | 'agu' | 'saltos' | 'copia';
   /** El nombre del sitio al que se puede saltar para llegar a ella. */
   readonly etiqueta?: string;
   /** Una instrucción que se añadió después a la ISA, y otra de las de siempre que deja lo mismo. */
@@ -52,6 +55,12 @@ const suma = (que: number, en: number): Instruccion => ({
   escribe: en,
   usa: 'alu',
 });
+const copia = (de: number, en: number): Instruccion => ({
+  texto: `movq ${nombre(de)}, ${nombre(en)}`,
+  lee: [de],
+  escribe: en,
+  usa: 'copia',
+});
 const trae = (desde: number, base: number, en: number): Instruccion => ({
   texto: `movq ${desde === 0 ? '' : desde}(${nombre(base)}), ${nombre(en)}`,
   lee: [base],
@@ -77,6 +86,8 @@ export const PROGRAMAS = {
   cadena: con(pon(1, RAX), ...Array.from({ length: 7 }, () => suma(RAX, RAX))),
   /** Cuatro parejas que usan el mismo registro de paso y no se piden nada unas a otras. */
   parejas: con(...[RCX, RDX, RSI, RDI].flatMap((donde, i) => [pon(3 + 2 * i, RAX), suma(RAX, donde)])),
+  /** Un número y siete copias. */
+  copias: con(pon(7, RAX), ...[RCX, RDX, 3, RSI, RDI, 8, 9].map((donde) => copia(RAX, donde))),
   lecturas: {
     instrucciones: [trae(0, RDI, RAX), trae(8, RDI, RCX), trae(16, RDI, RDX), suma(RCX, RAX)],
     lista: [5, 7, 9],

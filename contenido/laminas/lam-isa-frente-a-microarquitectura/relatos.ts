@@ -127,7 +127,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'La flecha de `rsp`',
         parrafos: [
-          'Quiere decir que ahí hay una dirección de memoria, que es un número demasiado largo para el papel. `rsp` siempre tiene una, la de la pila, donde las funciones guardan sus cosas. En [el programa que lee de la memoria](caso:tres-lecturas) hay otra en `rdi`, y lleva al primer número de una lista.',
+          'Las direcciones de la memoria son números demasiado largos para estos papeles, y en su lugar hay una flecha. `rsp` siempre tiene una, la de la pila, donde las funciones guardan sus cosas. En [el programa que lee de la memoria](caso:tres-lecturas) hay otra en `rdi`, y lleva al primer número de una lista.',
         ],
       },
     ],
@@ -175,13 +175,13 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         titulo: 'De dónde salen el 10 y el 4',
         parrafos: [
           'Aquí una instrucción pasa por tres etapas, una por ciclo. Primero se descifra, que es averiguar qué pide, después se calcula y por último se apunta el resultado. El [sencillo](sencillo) mete una en cada ciclo, de modo que la primera sale en el 3 y las otras siete van saliendo detrás, de una en una, hasta el 10. [Zen 4](zen4) mete cuatro, y [si ninguna tiene que esperar a otra](caso:sueltas) las ocho están dentro en dos ciclos y fuera en el 4.',
-          'En un procesador de verdad hay bastantes más etapas, pero en un programa de millones de instrucciones lo que tarda en salir la primera no se nota. Se nota cuántas salen después en cada ciclo.',
+          'Un Ryzen de verdad no tardaría 4, porque tiene bastantes más etapas y la primera sale más tarde. En un programa largo eso se nota poco. Unas instrucciones van entrando mientras otras salen, y lo que importa es cuántas acaban en cada ciclo.',
         ],
       },
       {
-        titulo: 'Casi todos se van esperando',
+        titulo: 'En qué se gastan',
         parrafos: [
-          'A [un dato de la memoria](caso:tres-lecturas), al [resultado de otra instrucción](caso:en-cadena) o a saber [si hay que saltar](caso:salto-acertado). Y cuando se ha seguido [por donde no era](caso:salto-fallado) se pierde además lo que ya estaba hecho.',
+          'Una suma necesita uno. El resto son esperas, a [un dato de la memoria](caso:tres-lecturas), al [resultado de otra instrucción](caso:en-cadena) o a saber [si hay que saltar](caso:salto-acertado), y cuando se ha seguido [por donde no era](caso:salto-fallado) se pierde además lo que ya estaba hecho.',
         ],
       },
       {
@@ -209,7 +209,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'La que espera para a todas',
         parrafos: [
-          'Como van en fila, si una se queda quieta las de detrás también. La que [pide un dato a la memoria](caso:tres-lecturas) se pasa 4 ciclos con él, y con tres que lo pidan son tres esperas seguidas. Detrás de [un salto](caso:salto-acertado) no mete nada hasta saber por dónde se sigue, y si le llega [una instrucción que no conoce](caso:no-la-conoce) se para del todo y avisa.',
+          'Como van en fila, si una se queda quieta las de detrás también. La que [pide un dato a la memoria](caso:tres-lecturas) se pasa 4 ciclos esperándolo, y con tres que lo pidan son tres esperas seguidas. Detrás de [un salto](caso:salto-acertado) no mete nada hasta saber por dónde se sigue, y si le llega [una instrucción que no conoce](caso:no-la-conoce) se para del todo y avisa.',
         ],
       },
       {
@@ -267,7 +267,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Por qué no se dejan en la memoria',
         parrafos: [
-          'Está lejos. Aunque el número estuviera en la caché más cercana, cada viaje serían [4 ciclos](caso:tres-lecturas), y para una suma hacen falta dos números.',
+          'La memoria está demasiado lejos para eso. Aunque el número estuviera en la caché más cercana, cada viaje serían [4 ciclos](caso:tres-lecturas), y para una suma hacen falta dos números.',
         ],
       },
     ],
@@ -277,7 +277,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Le llegan dos números y la orden de qué hacer con ellos, y saca otro. Suma, resta y compara, y también copia, que es dejar salir lo mismo que entra. El nombre son las siglas de *arithmetic logic unit*.',
+          'Le llegan dos números y la orden de qué hacer con ellos, y saca otro. Suma, resta y compara, y también [copia](caso:copias), que es dejar salir lo mismo que entra. El nombre son las siglas de *arithmetic logic unit*.',
         ],
       },
       {
@@ -310,9 +310,10 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'Según lo que le den',
+        titulo: 'Cuántas por ciclo',
         parrafos: [
-          'Con [ocho que no se necesitan](caso:sueltas) tarda 4 ciclos, y el sencillo, 10. Con [las del principio](caso:dos-ritmos) son 6. Con [ocho en cadena](caso:en-cadena) tarda los mismos 10 que el otro, porque las piezas están ahí pero no hay nada que darles.',
+          'A un procesador se le suele medir por las instrucciones que acaba en cada ciclo. Con [ocho que no se necesitan](caso:sueltas), 8 entre 4 ciclos son 2. Con [las del principio](caso:dos-ritmos) sale 1,3, y con [ocho en cadena](caso:en-cadena) se queda en 0,8, lo mismo que el sencillo.',
+          'Ocho son muy pocas, y en la cuenta pesa demasiado lo que tarda en salir la primera. Con ochocientas sueltas serían casi 4 por ciclo, y con ochocientas en cadena, 1.',
         ],
       },
       {
@@ -388,13 +389,13 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Si el bucle no cabe',
         parrafos: [
-          'Va borrando sus propias operaciones antes de volver a usarlas, y hay que descifrarlo entero en cada vuelta. Más adelante en este capítulo está medido. Mientras cabe salen casi seis instrucciones por ciclo, y en cuanto deja de caber, cuatro.',
+          'Uno demasiado largo va borrando sus propias operaciones antes de volver a usarlas, y hay que descifrarlo entero en cada vuelta. Más adelante en este capítulo está medido, con un bucle que solo [copia unos registros en otros](caso:copias), que es algo que ni siquiera pasa por las ALU. Mientras cabe salen casi seis copias por ciclo, y en cuanto deja de caber, cuatro, que son las que dan los decodificadores.',
         ],
       },
       {
-        titulo: 'Los datos van a otra caché',
+        titulo: 'No es la caché de los datos',
         parrafos: [
-          'Y los bytes de las instrucciones, a otra más. Ninguna de las dos está dibujada, y esta solo guarda operaciones.',
+          'Aquí solo hay operaciones. Los números del programa van a otra, los bytes de las instrucciones a una tercera, y ninguna de las dos está dibujada.',
         ],
       },
     ],
@@ -411,7 +412,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Una que falla cuando ya se ha seguido',
         parrafos: [
-          'En [este programa](caso:no-se-puede), la segunda instrucción pide lo que hay en la dirección 0, donde no hay nada suyo. Mientras llega la respuesta se hacen la tercera y la cuarta, que dejan un 9 y un 18 para `rdx`. En el ciclo 7 le toca el turno a la segunda y se ve que no se puede. Las dos de detrás se tiran, y el programa se para con un 0 en `rdx`, igual que en un procesador que no adelante nada.',
+          'En [este programa](caso:no-se-puede), la segunda instrucción pide lo que hay en la dirección 0, donde no hay nada suyo. Mientras llega la respuesta se hacen la tercera y la cuarta, que dejan un 9 y un 18 para `rdx`. En el ciclo 7 le toca el turno a la segunda y se ve que no se puede. Las dos de detrás se tiran, y el programa se para con un 0 en `rdx`, igual que en un procesador que no adelante nada. Si alguna de ellas escribiera en la memoria tampoco habría nada que deshacer, porque las escrituras aguardan en una lista aparte, de 64 puestos, hasta que se pueden llevar a la caché.{amd §2.12, p. 39}',
           'El IBM 360/91, de los años sesenta, ya calculaba fuera de orden sus números con coma, pero no llevaba esta cuenta, y si algo fallaba no se podía dejar todo como estaba justo antes. Es la mayor diferencia que tiene con los de hoy.{eth diapositiva 15}',
         ],
       },
@@ -460,6 +461,13 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         titulo: 'Cuatro valores con el mismo nombre',
         parrafos: [
           '[Estas parejas](caso:cuatro-veces-rax) usan `rax` de paso, cada una para lo suyo. Con [un solo sitio](s-registros) van por turnos y tardan 10 ciclos. Aquí, en el ciclo 3, hay un 3, un 5, un 7 y un 9, los cuatro son `rax`, y no se mezclan porque a cada suma se le dijo al entrar en qué casilla estaba el suyo. Acaban en el 5.',
+        ],
+      },
+      {
+        titulo: 'Ocho nombres para el mismo valor',
+        parrafos: [
+          '`movq %rax, %rcx` pide que `rcx` valga lo mismo que `rax`, y para eso no hace falta calcular nada ni estrenar casilla. Basta con apuntar que `rcx` está donde está `rax`. En [este programa](caso:copias) la primera instrucción pone un 7 y las otras siete lo copian. Acaban todas en el ciclo 3 con una sola ALU ocupada, y al final hay ocho nombres en una casilla. El [sencillo](sencillo), que tiene un sitio fijo para cada uno, pasa el 7 por su ALU una vez por copia y tarda 10.',
+          'Ninguno de los ocho puede estropearle el 7 a los demás, porque el que se escriba después estrenará casilla. Zen 4 apunta hasta seis copias de estas en cada ciclo,{fog §24.13, p. 251} más de las cuentas que caben en sus cuatro ALU, y la guía de AMD las llama copias de cero ciclos.{amd §2.9.6, p. 30}',
         ],
       },
       {
@@ -524,7 +532,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Cuatro ciclos, si el número está cerca',
         parrafos: [
-          'Se van en calcular la dirección, ir a la caché de datos y volver. La más cercana, que se llama L1, contesta en 4 si la dirección es sencilla, como estas, y en 5 si lleva más cuentas, como multiplicar un registro por 8.{amd §2.12, p. 40} Cuando el número no está ahí hay que buscarlo más lejos y se tarda bastante más, y en «Cachés de verdad» se mide cuánto.',
+          'Hay que calcular la dirección, ir a la caché de datos y volver. La más cercana, que se llama L1, contesta en 4 ciclos si la dirección es sencilla, como estas, y en 5 si lleva más cuentas, como multiplicar un registro por 8.{amd §2.12, p. 40} Cuando el número no está ahí hay que buscarlo más lejos y se tarda bastante más, y en «Cachés de verdad» se mide cuánto.',
         ],
       },
       {
@@ -565,7 +573,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Suponer sale a cuenta',
         parrafos: [
-          'Esperar costaría en cada salto más o menos lo mismo que equivocarse, porque hasta que no se comprueba no se sabe por dónde entrar. En cien saltos serían 1300 ciclos. Suponiendo, si se falla en cinco, son 65.',
+          'Esperar costaría en cada salto más o menos lo mismo que equivocarse, porque hasta que no se comprueba no se sabe por dónde entrar. En cien saltos serían 1300 ciclos. Suponiendo, si se falla en cinco de los cien, son 65.',
           'Quien hace la suposición es otra parte del procesador, que recuerda lo que hizo cada salto las veces anteriores. Se llama predictor, y es de lo que trata «Adivinar el camino».',
         ],
       },

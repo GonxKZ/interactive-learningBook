@@ -128,15 +128,17 @@ Con tres de ellas se calcula lo que cuesta algo con sus impuestos. Hay un hilo p
 
 Los seis órdenes dan 242. Dos hilos que escriben en una variable corriente pueden pisarse, y el resultado depende de cuál llegue antes. Con estas no puede pasar, porque solo se escribe una vez y nadie lee antes de tiempo. Todos los órdenes dan lo mismo, y Van Roy llama a esa propiedad confluencia <F id="09-2009-van-roy-programming-paradigms-for-dummies" en="p. 37" />. Si dos hilos intentan darle valor a la misma, el segundo recibe un error, que es la última línea. De eso se ocupa el `Lock` de `da`. Mirar si ya hay valor y ponerlo son dos pasos, y sin el cerrojo podrían colarse dos hilos entre uno y otro.
 
+¿Qué imprimiría entonces el programa? ¿Y qué imprimiría si nadie esperara y en cada variable hubiera un 0, como en una corriente? Echa las dos cuentas con lápiz antes de provocarlo en la lámina, donde el programa está parado cuando `base` todavía no ha dado su 200.
+
 <Lamina id="lam-variable-de-flujo-de-datos" />
 
-Esperar sigue siendo posible, y esperar para siempre también. Aquí `a` necesita a `b` y `b` necesita a `a`:
+Sin el cerrojo salen 342, que no es lo que costaría con ninguno de los dos valores. Con los ceros sale 0. En ninguno de los dos casos hay un error que avise. Se arreglan haciendo esperar a alguien, y esperar también puede salir mal. Aquí `a` necesita a `b` y `b` necesita a `a`:
 
 <Codigo ejemplo="logica-flujos-y-actores/variables-que-esperan" archivo="esperan.py" />
 
 <Salida ejemplo="logica-flujos-y-actores/variables-que-esperan" paso="esperan" />
 
-Los dos hilos están parados y ninguno puede avisar al otro. No hay carrera, y tampoco hay resultado. Y mientras alguien pueda leerla, una de estas variables conserva su valor, aunque ya la hayan leído todos los que tenían que leerla.
+Los dos hilos están parados y ninguno puede avisar al otro. No hay carrera, y tampoco hay resultado. Lo mismo les pasa a los que esperan a un hilo que ha fallado antes de dar su valor, y se evita dando también los errores, como en las promesas de <C id="asincronia" />. Y mientras alguien pueda leerla, una de estas variables conserva su valor, aunque ya la hayan leído todos los que tenían que leerla.
 
 ## El orden lo ponen los datos que faltan
 

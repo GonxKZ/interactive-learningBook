@@ -9,9 +9,20 @@ const lamina: Lamina = {
   pregunta: '¿Qué concepto hay que añadir para pasar de un estilo de programar a otro?',
   omite: [
     'Van Roy dibuja 27 casillas y aquí hay catorce. Faltan casi todas las que mezclan flujo de datos con otra cosa, las de restricciones, las dos de tipos abstractos y la de continuaciones.',
+    'De la programación funcional salen siete flechas en su figura y cinco en esta lámina. Las otras dos van a los tipos abstractos y a las continuaciones.',
     'Los lenguajes son los que él pone. Que uno esté en una casilla quiere decir que sus autores quisieron que sirviera para ese estilo, y casi todos sirven también para otros.',
   ],
-  fuentes: [{ recurso: VAN_ROY, lugar: '§2.1 y fig. 2, pp. 13 y 14' }],
+  fuentes: [
+    { recurso: VAN_ROY, lugar: '§2.1 y fig. 2, pp. 13 y 14' },
+    { recurso: '05-1978-backus-liberated-from-von-neumann-style', lugar: 'p. 615' },
+    { recurso: 'hoare-1978-csp', lugar: '§2.4, p. 669' },
+    { recurso: '09-1989-hughes-why-functional-programming-matters', lugar: 'p. 9' },
+    { recurso: '05-2007-hudak-et-al-hopl3-history-of-haskell', lugar: '§7.4, pp. 26 y 27' },
+    {
+      recurso: '09-2003-armstrong-making-reliable-distributed-systems-erlang-thesis',
+      lugar: 'pp. 22 a 25',
+    },
+  ],
   piezas: [
     {
       id: 'sin-nombre',
@@ -19,20 +30,21 @@ const lamina: Lamina = {
       nombre: 'Sin estado con nombre',
       ingles: 'unnamed state',
       categoria: 'ilustracion',
-      queEs: 'Los estilos en los que ninguna variable cambia a la vista de otras partes del programa.',
+      queEs: 'Los siete estilos en los que nada cambia a la vista de otras partes del programa.',
       porQue: 'Lo que hay que recordar viaja en los argumentos y en los resultados.',
       cita: { recurso: VAN_ROY, lugar: 'fig. 2 y 3, pp. 13 y 15' },
     },
     {
-      id: 'con-nombre',
+      id: 'registros',
       padre: null,
-      nombre: 'Con estado con nombre',
-      ingles: 'named state',
+      nombre: 'Registros',
+      ingles: 'record',
       categoria: 'ilustracion',
-      queEs: 'Los estilos en los que una variable, o un canal, se puede usar desde varias partes y recuerda.',
-      porQue: 'Permite que dos trozos de programa se comuniquen sin pasar por los que hay entre ellos.',
-      termino: 'estado-con-nombre',
-      cita: { recurso: VAN_ROY, lugar: 'fig. 2 y 3, pp. 13 y 15' },
+      queEs: 'Unos cuantos datos juntos, cada uno con su nombre. Es un `struct`.',
+      porQue: 'De ellos salen las listas, los árboles y las tablas, y por eso están en las catorce columnas.',
+      termino: 'struct',
+      capitulo: 'structs-por-dentro',
+      cita: { recurso: VAN_ROY, lugar: '§4.1, p. 23' },
     },
     {
       id: 'datos',
@@ -42,7 +54,17 @@ const lamina: Lamina = {
       categoria: 'ilustracion',
       queEs: 'Registros, unos dentro de otros. Sus ejemplos son XML y las expresiones S de Lisp.',
       porQue: 'Describe cómo es algo. No calcula nada, y es el único que no llega a hacerlo.',
-      termino: 'registro',
+      cita: figura,
+    },
+    {
+      id: 'procedimientos',
+      padre: null,
+      nombre: 'Procedimientos',
+      ingles: 'procedure',
+      categoria: 'ilustracion',
+      queEs: 'Un trozo de programa con nombre, que recibe unos valores y puede llamar a otros o a sí mismo.',
+      porQue: 'Es lo primero que hace falta para que un dato sirva de algo.',
+      capitulo: 'llamadas-y-pila',
       cita: figura,
     },
     {
@@ -52,8 +74,20 @@ const lamina: Lamina = {
       ingles: 'first-order functional programming',
       categoria: 'ilustracion',
       queEs: 'Procedimientos que se llaman entre sí, y ninguno se puede guardar ni pasar como argumento.',
-      porQue: 'Con llamadas recursivas ya se puede calcular cualquier cosa calculable.',
+      porQue: 'Con llamadas a sí mismo ya se puede calcular cualquier cosa que se pueda calcular.',
       cita: figura,
+    },
+    {
+      id: 'clausuras',
+      padre: null,
+      nombre: 'Clausuras',
+      ingles: 'closure',
+      categoria: 'ilustracion',
+      queEs: 'Una función que se lleva consigo las variables que veía donde se creó.',
+      porQue: 'Se puede guardar, pasar a otra función y llamar más tarde.',
+      termino: 'clausura',
+      capitulo: 'clausuras',
+      cita: { recurso: VAN_ROY, lugar: '§4.2, pp. 23 y 24' },
     },
     {
       id: 'funcional',
@@ -62,9 +96,8 @@ const lamina: Lamina = {
       ingles: 'functional programming',
       categoria: 'ilustracion',
       queEs: 'Las funciones son valores. Se pasan, se devuelven y se crean con el programa en marcha.',
-      porQue: 'De aquí salen seis flechas. Es la casilla con más caminos.',
+      porQue: 'En la figura de Van Roy es la casilla de la que salen más flechas.',
       detalle: ['Van Roy pone de ejemplo Scheme y ML.'],
-      capitulo: 'clausuras',
       cita: figura,
     },
     {
@@ -74,15 +107,27 @@ const lamina: Lamina = {
       ingles: 'lazy functional programming',
       categoria: 'ilustracion',
       queEs: 'Un valor se calcula cuando alguien lo necesita, y no antes. El ejemplo es Haskell.',
-      porQue: 'Es el segundo pegamento de Hughes.',
+      porQue: 'Deja separar quien produce los valores de quien decide cuántos hacen falta.',
       termino: 'evaluacion-perezosa',
       capitulo: 'evaluacion-perezosa',
       cita: figura,
     },
     {
+      id: 'hilos',
+      padre: null,
+      nombre: 'Hilos',
+      ingles: 'thread',
+      categoria: 'ilustracion',
+      queEs: 'Varias partes de un programa que avanzan cada una por su cuenta.',
+      porQue: 'El orden entre las líneas de dos hilos lo decide el sistema, y puede ser otro cada vez.',
+      termino: 'hilo',
+      capitulo: 'hilos',
+      cita: { recurso: VAN_ROY, lugar: '§4.3, pp. 25 y 26' },
+    },
+    {
       id: 'flujo',
       padre: 'sin-nombre',
-      nombre: 'Concurrente declarativa',
+      nombre: 'Concurrente por flujo de datos',
       ingles: 'declarative concurrent programming',
       categoria: 'ilustracion',
       queEs: 'Varios hilos que se comunican con variables a las que solo se les da valor una vez.',
@@ -93,14 +138,25 @@ const lamina: Lamina = {
       cita: figura,
     },
     {
+      id: 'unificacion',
+      padre: null,
+      nombre: 'Unificación',
+      ingles: 'unification',
+      categoria: 'ilustracion',
+      queEs: 'Se escribe que dos expresiones son iguales y el sistema averigua cuánto valen sus incógnitas.',
+      porQue: 'Una igualdad se puede leer hacia los dos lados, y una asignación no.',
+      termino: 'unificacion',
+      capitulo: 'logica-flujos-y-actores',
+      cita: figura,
+    },
+    {
       id: 'logica-sin-busqueda',
       padre: 'sin-nombre',
-      nombre: 'Lógica determinista',
+      nombre: 'Lógica sin búsqueda',
       ingles: 'deterministic logic programming',
       categoria: 'ilustracion',
-      queEs: 'Igualdades entre expresiones con incógnitas, que el sistema resuelve.',
+      queEs: 'Relaciones escritas con igualdades, cuando cada pregunta tiene una sola respuesta.',
       porQue: 'La misma relación sirve para preguntar por cualquiera de sus partes.',
-      termino: 'unificacion',
       cita: figura,
     },
     {
@@ -114,6 +170,28 @@ const lamina: Lamina = {
       porQue: 'Si un camino falla, se vuelve atrás y se prueba otro.',
       capitulo: 'logica-flujos-y-actores',
       cita: figura,
+    },
+    {
+      id: 'con-nombre',
+      padre: null,
+      nombre: 'Con estado con nombre',
+      ingles: 'named state',
+      categoria: 'ilustracion',
+      queEs:
+        'Los siete estilos en los que una variable, o un canal, se puede usar desde varias partes y recuerda.',
+      porQue: 'Permite que dos trozos de programa se comuniquen sin pasar por los que hay entre ellos.',
+      termino: 'estado-con-nombre',
+      cita: { recurso: VAN_ROY, lugar: 'fig. 2 y 3, pp. 13 y 15' },
+    },
+    {
+      id: 'variables',
+      padre: null,
+      nombre: 'Variables que cambian',
+      ingles: 'cell',
+      categoria: 'ilustracion',
+      queEs: 'Un sitio con nombre donde hay un valor, que se puede leer y cambiar por otro.',
+      porQue: 'Guarda lo que tiene que durar más que una llamada.',
+      cita: { recurso: VAN_ROY, lugar: '§4.4, pp. 26 a 29' },
     },
     {
       id: 'imperativa',
@@ -136,6 +214,16 @@ const lamina: Lamina = {
       cita: { recurso: VAN_ROY, lugar: 'fig. 2, p. 13, y p. 15' },
     },
     {
+      id: 'no-determinismo',
+      padre: null,
+      nombre: 'Puede salir otra cosa',
+      ingles: 'observable nondeterminism',
+      categoria: 'ilustracion',
+      queEs: 'Con los mismos datos, dos ejecuciones pueden dar resultados distintos.',
+      porQue: 'En algún momento quien elige qué va antes es el sistema, y no el programa.',
+      cita: { recurso: VAN_ROY, lugar: 'p. 14' },
+    },
+    {
       id: 'objetos',
       padre: 'con-nombre',
       nombre: 'Con objetos',
@@ -156,6 +244,7 @@ const lamina: Lamina = {
       porQue: 'El resultado puede depender de qué hilo llegue antes, y dos ejecuciones pueden no coincidir.',
       sinElla: 'Un hilo solo podría enterarse de lo que hacen los demás por mensajes.',
       termino: 'carrera-de-datos',
+      capitulo: 'exclusion-mutua',
       cita: { recurso: VAN_ROY, lugar: 'fig. 2, p. 13, y p. 14' },
     },
     {
@@ -165,8 +254,19 @@ const lamina: Lamina = {
       ingles: 'software transactional memory',
       categoria: 'ilustracion',
       queEs: 'Los cambios de un hilo se apuntan aparte y se hacen todos de golpe, o ninguno.',
-      porQue: 'Si dos hilos han tocado lo mismo, uno de los dos repite.',
+      porQue: 'Si otro hilo ha cambiado lo que este leyó, este repite.',
+      termino: 'transaccion',
       cita: figura,
+    },
+    {
+      id: 'canal',
+      padre: null,
+      nombre: 'Canal',
+      ingles: 'port',
+      categoria: 'ilustracion',
+      queEs: 'Un buzón con nombre. Cualquiera que lo conozca deja mensajes, y uno solo los va sacando.',
+      porQue: 'Junta en una fila lo que llega de varios sitios.',
+      cita: { recurso: VAN_ROY, lugar: 'fig. 2, p. 13, y p. 26' },
     },
     {
       id: 'eventos',
@@ -175,7 +275,7 @@ const lamina: Lamina = {
       ingles: 'event-loop programming',
       categoria: 'ilustracion',
       queEs: 'Un canal al que llegan avisos, y un solo hilo que los atiende de uno en uno.',
-      porQue: 'Desde fuera pueden llegar en cualquier orden, así que el resultado no siempre es el mismo.',
+      porQue: 'Entre el principio y el final de un aviso no se cuela nadie.',
       termino: 'bucle-de-eventos',
       capitulo: 'asincronia',
       cita: figura,
@@ -254,15 +354,23 @@ const lamina: Lamina = {
       id: 'hasta-los-objetos',
       titulo: 'De un `struct` a los objetos de Java',
       pasos: [
-        { pieza: 'datos', texto: 'Una partícula escrita en un archivo. Está descrita y no hace nada.' },
-        { pieza: 'primer-orden', texto: 'Con procedimientos, ya se puede calcular su energía.' },
+        {
+          pieza: 'datos',
+          texto: 'Las ocho velocidades, escritas en un archivo. Están descritas y nadie las suma.',
+        },
+        {
+          pieza: 'primer-orden',
+          texto:
+            'Con procedimientos ya se pueden sumar los cuadrados. Uno mira la primera velocidad y se llama a sí mismo con las demás.',
+        },
         {
           pieza: 'imperativa',
-          texto: 'Con variables que cambian, se puede llevar la suma. Aquí está el bucle en C.',
+          texto: 'Con una variable que cambia basta un bucle. La suma va pasando por 9, 25, 50 y 54.',
         },
         {
           pieza: 'objetos',
-          texto: 'Con clausuras, la suma se guarda junto a las funciones que la conocen. Es el medidor.',
+          texto:
+            'Con clausuras, la suma sigue ahí cuando el bucle acaba. Llega otra partícula, de velocidad 2, y pasa de 54 a 58.',
         },
         {
           pieza: 'compartido',
@@ -272,14 +380,189 @@ const lamina: Lamina = {
       ],
     },
     {
+      id: 'dos-caminos',
+      titulo: 'Dos caminos que llegan a los objetos',
+      pasos: [
+        { pieza: 'funcional', texto: 'Esta columna es la de Scheme, y ya tiene clausuras.' },
+        { pieza: 'objetos', texto: 'Encima caen las variables que cambian, y está completo.' },
+        { pieza: 'imperativa', texto: 'Ahora sal de C, que ya tiene variables que cambian.' },
+        {
+          pieza: 'objetos',
+          texto: 'Lo que cae son las clausuras. Son los mismos cuatro libros, puestos en otro orden.',
+        },
+      ],
+    },
+    {
+      id: 'sin-variables',
+      titulo: 'Quitarle a C las variables que cambian',
+      pasos: [
+        {
+          pieza: 'imperativa',
+          texto: 'El bucle de siempre, con `suma` e `i` cambiando en cada vuelta. Da 54.',
+        },
+        {
+          pieza: 'imperativa',
+          texto: 'Sin variables que cambien ya no se puede escribir `suma = suma + 9`.',
+        },
+        {
+          pieza: 'primer-orden',
+          texto:
+            'Queda la llamada. Cada una pasa a la siguiente lo que lleva sumado, y tras nueve llamadas sale 54.',
+        },
+      ],
+    },
+    {
+      id: 'quien-lo-tiene',
+      titulo: 'En cuántas columnas está cada concepto',
+      pasos: [
+        { pieza: 'datos', texto: 'Los registros están en los catorce.' },
+        {
+          pieza: 'primer-orden',
+          texto: 'Los procedimientos, en todos menos en el que solo tiene datos.',
+        },
+        { pieza: 'funcional', texto: 'Las clausuras están en diez. A Pascal y a C no les han llegado.' },
+        {
+          pieza: 'imperativa',
+          texto: 'Las variables que cambian, en cinco, y los cinco están en la balda de abajo.',
+        },
+        { pieza: 'compartido', texto: 'Los hilos, en cuatro, repartidos entre las dos baldas.' },
+        { pieza: 'eventos', texto: 'El canal está en dos, el bucle de eventos y los mensajes.' },
+        { pieza: 'logica-sin-busqueda', texto: 'La unificación, en los dos de la lógica.' },
+        {
+          pieza: 'guardas',
+          texto: 'Y hay dado encima de cuatro. Son los que pueden dar otro resultado al repetirlos.',
+        },
+      ],
+    },
+    {
+      id: 'solo-lo-que-se-pide',
+      titulo: 'El primer cuadrado mayor que 10',
+      pasos: [
+        {
+          pieza: 'funcional',
+          texto:
+            'Primero se elevan al cuadrado las ocho velocidades, y después se busca. Son ocho cuadrados.',
+        },
+        {
+          pieza: 'perezosa',
+          texto: 'Con pereza se pide uno, y sale 9. No es mayor que 10, así que se pide otro.',
+        },
+        {
+          pieza: 'perezosa',
+          texto: 'Salen 1 y 16. Con 16 basta, y los otros cinco no los calcula nadie.',
+        },
+      ],
+    },
+    {
+      id: 'hilos-que-esperan',
+      titulo: 'Dos hilos que esperan a que haya valor',
+      pasos: [
+        { pieza: 'funcional', texto: 'La cuenta entera en un solo hilo. Da 54.' },
+        {
+          pieza: 'flujo',
+          texto:
+            'Se parte en dos. Un hilo hará `a`, con las cuatro primeras velocidades, y otro `b`, con las demás.',
+        },
+        {
+          pieza: 'flujo',
+          texto:
+            'El primero acaba y `a` vale 25. Quien suma quiere leer `b`, que aún no tiene valor, y espera.',
+        },
+        {
+          pieza: 'flujo',
+          texto: 'Llega `b`, que vale 29, y sale 54. Si hubiera llegado antes `b`, también.',
+        },
+      ],
+    },
+    {
+      id: 'hasta-prolog',
+      titulo: 'Una función que se puede preguntar al revés',
+      pasos: [
+        {
+          pieza: 'funcional',
+          texto: 'Una función junta dos listas. Con `[1]` y `[2]` da `[1, 2]`, y nada más.',
+        },
+        {
+          pieza: 'logica-sin-busqueda',
+          texto:
+            'Con incógnitas se pregunta qué lista hay que poner detrás de `[1]` para que salga `[1, 2]`.',
+        },
+        {
+          pieza: 'logica',
+          texto:
+            'Y si no se sabe ninguna de las dos, hay que probar. La primera respuesta es la lista vacía y `[1, 2]`.',
+        },
+        { pieza: 'logica', texto: 'Se vuelve atrás y sale la segunda, `[1]` y `[2]`.' },
+        { pieza: 'logica', texto: 'La tercera es `[1, 2]` y la lista vacía. Ya no hay más.' },
+      ],
+    },
+    {
+      id: 'da-igual-cual',
+      titulo: 'El mayor de 4 y 4',
+      pasos: [
+        {
+          pieza: 'imperativa',
+          texto: 'En C, si `x` es mayor o igual que `y`, el mayor es `x`. Con 4 y 4 siempre se va por ahí.',
+        },
+        {
+          pieza: 'guardas',
+          texto:
+            'Con guardas se cumplen las dos condiciones y se hace una cualquiera. El mayor es 4 por las dos.',
+        },
+        {
+          pieza: 'guardas',
+          texto: 'Si además se apunta de quién era el mayor, unas veces saldrá `x` y otras `y`.',
+        },
+      ],
+    },
+    {
+      id: 'hilos-que-se-pisan',
+      titulo: 'Dos hilos que se pisan',
+      pasos: [
+        { pieza: 'objetos', texto: 'Un medidor con el total a 0. Lo usa un solo hilo.' },
+        {
+          pieza: 'compartido',
+          texto: 'Ahora son dos. Uno trae 25 y otro 29, y los dos leen el total cuando todavía es 0.',
+        },
+        { pieza: 'compartido', texto: 'El primero escribe 0 + 25. El total es 25.' },
+        {
+          pieza: 'compartido',
+          texto: 'El segundo escribe 0 + 29 y se lleva por delante los 25. Tenían que ser 54.',
+        },
+      ],
+    },
+    {
+      id: 'el-segundo-repite',
+      titulo: 'El segundo repite',
+      pasos: [
+        { pieza: 'compartido', texto: 'Los mismos dos hilos. Al total le faltan 25.' },
+        {
+          pieza: 'transacciones',
+          texto: 'Con transacciones, el primero comprueba que el total sigue a 0, y entonces escribe 25.',
+        },
+        {
+          pieza: 'transacciones',
+          texto: 'El segundo leyó 0 y ahora hay 25. Tira lo que llevaba apuntado y empieza otra vez.',
+        },
+        {
+          pieza: 'transacciones',
+          texto: 'Lee 25, le suma 29 y nadie se ha metido en medio. El total es 54.',
+        },
+      ],
+    },
+    {
       id: 'hasta-erlang',
       titulo: 'De una función a Erlang',
       pasos: [
-        { pieza: 'funcional', texto: 'Funciones que se pasan como argumento, sin nada que cambie.' },
-        { pieza: 'eventos', texto: 'Con un canal, el programa puede atender lo que llega de fuera.' },
+        { pieza: 'funcional', texto: 'Una función que da 54, sin nada que cambie.' },
+        {
+          pieza: 'eventos',
+          texto: 'Con un canal llegan dos avisos a una velocidad que vale 3. Uno la dobla y otro le quita 1.',
+        },
         {
           pieza: 'mensajes',
-          texto: 'Con hilos, hay muchos programas así, y cada uno manda mensajes a los demás.',
+          texto:
+            'Con hilos hay varios programas así. Dos mandan 25 y 29 a un tercero, que es el único que suma.',
         },
       ],
     },

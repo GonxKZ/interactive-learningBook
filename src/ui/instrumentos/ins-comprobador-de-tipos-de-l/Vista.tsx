@@ -11,7 +11,7 @@ import { partirEnFichas, REGLAS_DE_TIPO } from '#dominio/lenguaje-l/index.ts';
 import type { AccionDeGuion, JuicioEscrito } from '#dominio/lenguaje-l/index.ts';
 import { registrarVista } from '../../laboratorio/vista.ts';
 import type { Ajuste, PropsDeVista } from '../../laboratorio/vista.ts';
-import { useAsomar } from '../comun/asomar.ts';
+import { useAsomar, useCentrar } from '../comun/asomar.ts';
 import type { Medidas } from '../formas/comun.ts';
 import { formaDe, levantar } from './muro.ts';
 import type { Hilera } from './muro.ts';
@@ -33,22 +33,45 @@ function Tipo({ tipo, corto = false }: { readonly tipo: string; readonly corto?:
 /** Una sentencia no tiene tipo: está bien o está mal. */
 const loQueSale = ({ tipo, seSostiene }: JuicioEscrito): string => tipo ?? (seSostiene ? 'bien' : 'mal');
 
+/** Lo que se desliza por dentro se puede recorrer también con el teclado. */
+const seDesliza = (medio: Props['medio'], nombre: string) =>
+  medio === 'pantalla' ? { role: 'group', tabIndex: 0, 'aria-label': nombre } : {};
+
 /** Los nombres de los que se sabe el tipo. Los de L solo se cuentan, hasta que se toca la lista. */
-function Conocidos({ estado: { vista, guion }, pieza }: Pick<Props, 'estado' | 'pieza'>) {
+function Conocidos({
+  estado: { vista, guion, hechos },
+  pieza,
+  medio,
+}: Pick<Props, 'estado' | 'pieza' | 'medio'>) {
   const suya = pieza('conocidos');
   const abierta = suya['data-elegida'] !== undefined;
   const cuantos = vista.conocidos.length;
   const deL = Math.min(cuantosTraeL(guion), cuantos);
+  const tira = useCentrar<HTMLDivElement>('[data-recien]', hechos);
   return (
     <div className="tipos__conocidos" {...suya}>
       <p>
         Se sabe el tipo de <b data-valor>{cuantos}</b> {cuantos === 1 ? 'nombre' : 'nombres'}
-        {!abierta && deL > 0 && (deL === cuantos ? ', los que ya trae L' : `, y ${deL} venían con L`)}.
+        {!abierta && deL > 0 && (
+          <span className="tipos__de-l">
+            {deL === cuantos ? ', los que ya trae L' : `, y ${deL} venían con L`}
+          </span>
+        )}
+        .
       </p>
-      <div className="tipos__nombres">
+      <div
+        ref={tira}
+        className="tipos__nombres banco__desliza"
+        {...seDesliza(medio, 'Los nombres y su tipo')}
+      >
         {vista.conocidos.map(({ simbolo, nombre, tipo }, i) =>
           i < deL && !abierta ? null : (
-            <span key={simbolo} className="tipos__conocido" {...pieza(`conocido-${simbolo}`)}>
+            <span
+              key={simbolo}
+              className="tipos__conocido"
+              data-recien={i === cuantos - 1 ? '' : undefined}
+              {...pieza(`conocido-${simbolo}`)}
+            >
               <code>{nombre}</code>
               <Tipo tipo={tipo} />
             </span>
@@ -64,6 +87,8 @@ interface Obra extends Pick<Props, 'pieza'> {
   readonly hechos: ReadonlySet<number>;
   readonly esperan: ReadonlySet<number>;
   readonly ultimo: number | null;
+  /** El último que se ha hecho, aunque después se haya apuntado un nombre o un error. */
+  readonly aLaVista: number | null;
 }
 
 /** Cómo está un ladrillo, y lo que hace que se pueda tocar. Sin empezar, solo guarda su sitio. */
@@ -78,8 +103,8 @@ const comoEsta = ({ hechos, esperan, ultimo, pieza }: Obra, { nodo, seSostiene }
 };
 
 /** Lo que tiene que quedar a la vista. Un muro se ve entero, con la línea que lleva debajo. */
-const siEsElUltimo = ({ ultimo }: Obra, juicios: readonly JuicioEscrito[]) =>
-  juicios.some(({ nodo }) => nodo === ultimo) ? '' : undefined;
+const siEsElUltimo = ({ aLaVista }: Obra, juicios: readonly JuicioEscrito[]) =>
+  juicios.some(({ nodo }) => nodo === aLaVista) ? '' : undefined;
 
 function Techo({ juicio, ...obra }: Obra & { readonly juicio: JuicioEscrito }) {
   return (
@@ -149,24 +174,22 @@ function Regla({ juicio }: { readonly juicio: JuicioEscrito | undefined }) {
   );
 }
 
-/** Lo que se desliza por dentro se puede recorrer también con el teclado. */
-const seDesliza = (medio: Props['medio'], nombre: string) =>
-  medio === 'pantalla' ? { role: 'group', tabIndex: 0, 'aria-label': nombre } : {};
-
 function Vista({ estado, pieza, paso, medio }: Props) {
   const { guion, vista, hechos } = estado;
   const { texto, esperan, juicios, errores } = vista;
   const programa = useAsomar<HTMLDivElement>('[data-actual]', paso);
   const todos = guion.flatMap((suceso) => (suceso.tipo === 'juicio' ? [suceso.juicio] : []));
+  const aLaVista = juicios.at(-1)?.nodo ?? null;
   const obra: Obra = {
     pieza,
     hechos: new Set(juicios.map(({ nodo }) => nodo)),
     esperan: new Set(esperan.map(({ nodo }) => nodo)),
-    ultimo: guion[hechos - 1]?.tipo === 'juicio' ? (juicios.at(-1)?.nodo ?? null) : null,
+    ultimo: guion[hechos - 1]?.tipo === 'juicio' ? aLaVista : null,
+    aLaVista,
   };
   return (
     <div className="tipos" data-en-papel={medio === 'papel' ? '' : undefined}>
-      <Conocidos estado={estado} pieza={pieza} />
+      <Conocidos estado={estado} pieza={pieza} medio={medio} />
       <div
         ref={programa}
         className="tipos__obra banco__desliza"

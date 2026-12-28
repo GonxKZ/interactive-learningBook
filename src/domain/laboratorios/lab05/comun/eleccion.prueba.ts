@@ -191,7 +191,7 @@ describe('con `nullptr` y con los textos de la biblioteca', () => {
   });
 
   it('`nullptr` no pasa a `bool` en una llamada, y se dice qué lo distingue de un puntero', () => {
-    const deUnPuntero = 'Un puntero sí lo haría, pero `nullptr` tiene un tipo propio.';
+    const deUnPuntero = 'Un puntero sí lo haría, pero `std::nullptr_t` es un tipo aparte.';
     expect(porQueNo(conEl('bool'), 'f(i, nullptr);')).toBe(
       `ligadura: \`nullptr\` es un prvalue de tipo \`std::nullptr_t\`, y no se convierte en \`bool\`. ${deUnPuntero}`,
     );
@@ -218,15 +218,26 @@ describe('con `nullptr` y con los textos de la biblioteca', () => {
     expect(suyo.endsWith(porque), suyo).toBe(true);
   });
 
-  it('hacer un texto con un puntero nulo depende de la edición, y no se contesta', () => {
-    for (const dado of ['nullptr', '0'])
-      expect(porQueNo(conEl('std::string'), `f(i, ${dado});`)).toBe(
-        `limite: \`${dado}\` vale aquí como puntero nulo, y hacer con él un \`std::string\` compila en C++20 y deja de compilar en C++23. Prueba con otro valor.`,
-      );
-    expect(porQueNo(conEl('const std::string_view &'), 'f(i, nullptr);')).toMatch(
-      /^limite: .*`std::string_view`/u,
+  /** Lo que se dice de la elegida, si no se puede usar. */
+  function alUsarla(cabecera: string, linea: string): string | null {
+    const estudiada = estudiarLinea(`${TEXTOS} extern std::nullptr_t nada; ${cabecera}`, linea);
+    if (estudiada.clase !== 'deduccion') return estudiada.clase;
+    return estudiada.eleccion.clase === 'una' ? (estudiada.uso?.mensaje ?? null) : estudiada.eleccion.clase;
+  }
+
+  it.each(['nullptr', '0', 'nada'])('un texto se elige para `%s`, y en C++23 no se puede hacer', (dado) => {
+    expect(alUsarla(una('T x, std::string y', 'T x, ...'), `f(i, ${dado});`)).toBe(
+      'Con un puntero nulo se podía hacer un `std::string` hasta C++20. En C++23 hay para eso un constructor borrado, así que la línea no compila.',
     );
-    // Si hay que ligarse a uno que ya exista, da igual cómo se haga: no vale en ninguna.
+    expect(alUsarla(una('T x, const std::string_view &y', 'T x, ...'), `f(i, ${dado});`)).toContain(
+      'un `std::string_view` hasta C++20',
+    );
+    // Si gana otra, da igual cómo se haga el texto.
+    expect(alUsarla(una('T x, int *y', 'T x, std::string y'), `f(i, ${dado});`)).toBeNull();
+    expect(alUsarla(una('T x, std::string y', 'T x, std::string_view y'), `f(i, ${dado});`)).toBe('ambigua');
+  });
+
+  it('a una referencia sin `const` a un texto no se llega con `nullptr` en ninguna edición', () => {
     expect(porQueNo(conEl('std::string &'), 'f(i, nullptr);')).toMatch(/^ligadura: /u);
   });
 
@@ -234,7 +245,9 @@ describe('con `nullptr` y con los textos de la biblioteca', () => {
     const lista = conEl('std::initializer_list<std::string_view>');
     expect(porQueNo(lista, 'f(i, {"a", cad, vis});')).toBe('vale');
     expect(porQueNo(lista, 'f(i, {"a", 7});')).toBe('ligadura: `7` no se convierte en `std::string_view`.');
-    expect(porQueNo(lista, 'f(i, {"a", nullptr});')).toMatch(/^limite: `nullptr` vale aquí/u);
+    expect(alUsarla(conEl('std::initializer_list<std::string>'), 'f(i, {"a", nullptr});')).toContain(
+      'constructor borrado',
+    );
   });
 
   it('de las demás clases de la biblioteca sigue sin saberse', () => {

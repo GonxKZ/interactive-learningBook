@@ -1,5 +1,141 @@
 extern int i;
-extern std::string cad; extern std::string_view vis; template <class T> int f(T x, const std::string_view & y); template <class T> long f(T x, std::string_view y);
+extern std::string cad; extern std::string_view vis; extern std::nullptr_t nada; template <class T> int f(T x, std::string y); template <class T> long f(T x, std::string_view y);
+f(i, 0);
+  => error: Empatan.
+  [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
+  [Mirar la pareja `std::string y` sobre `0`] En `std::string y` no queda ningún hueco, así que de `0` no se deduce nada. Ya se verá si llega.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `int`.
+  [Escribir la función que sale] Con `T = int`, los parámetros quedan así: `f(int, std::string)`.
+  [Pasar `i`] `i` llega a `int` tal como es.
+  [Pasar `0`] `0` se convierte en `std::string`.
+  [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
+  [Mirar la pareja `std::string_view y` sobre `0`] En `std::string_view y` no queda ningún hueco, así que de `0` no se deduce nada. Ya se verá si llega.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `int`.
+  [Escribir la función que sale] Con `T = int`, los parámetros quedan así: `f(int, std::string_view)`.
+  [Pasar `i`] `i` llega a `int` tal como es.
+  [Pasar `0`] `0` se convierte en `std::string_view`.
+  [Elegir entre las que valen] `template <class T> int f(T x, std::string y)` y `template <class T> long f(T x, std::string_view y)` empatan. Reciben los argumentos igual de bien, y ninguna es más concreta: el patrón de una no encaja sobre el de la otra, ni al revés. El compilador no elige por ti, y la línea no compila. Lo dice `[over.match.best.general]` ¶3.
+
+extern int i;
+extern std::string cad; extern std::string_view vis; extern std::nullptr_t nada; template <class T> int f(T x, const std::string & y); template <class T> long f(T x, std::string_view y);
+f(i, "hola");
+  => error: Empatan.
+  [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
+  [Preparar la pareja `const std::string &y` sobre `"hola"`] Se pide una referencia. Se compara `const std::string`, sin el `&`, y al argumento no se le quita nada. Lo dice `[temp.deduct.call]` ¶3.
+  [Mirar la pareja `const std::string &y` sobre `"hola"`] En `const std::string &y` no queda ningún hueco, así que de `"hola"` no se deduce nada. Ya se verá si llega.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `int`.
+  [Escribir la función que sale] Con `T = int`, los parámetros quedan así: `f(int, const std::string &)`.
+  [Pasar `i`] `i` llega a `int` tal como es.
+  [Pasar `"hola"`] `const std::string &` se liga a un temporal hecho con `"hola"`.
+  [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
+  [Preparar la pareja `std::string_view y` sobre `"hola"`] Se pide un valor, y un array no se copia entero: llega un puntero a su primer elemento, `const char *`. Lo dice `[temp.deduct.call]` ¶2.1.
+  [Mirar la pareja `std::string_view y` sobre `"hola"`] En `std::string_view y` no queda ningún hueco, así que de `"hola"` no se deduce nada. Ya se verá si llega.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `int`.
+  [Escribir la función que sale] Con `T = int`, los parámetros quedan así: `f(int, std::string_view)`.
+  [Pasar `i`] `i` llega a `int` tal como es.
+  [Pasar `"hola"`] `"hola"` se convierte en `std::string_view`.
+  [Elegir entre las que valen] `template <class T> int f(T x, const std::string &y)` y `template <class T> long f(T x, std::string_view y)` empatan. Reciben los argumentos igual de bien, y ninguna es más concreta: el patrón de una no encaja sobre el de la otra, ni al revés. El compilador no elige por ti, y la línea no compila. Lo dice `[over.match.best.general]` ¶3.
+
+extern int i;
+extern std::string cad; extern std::string_view vis; extern std::nullptr_t nada; template <class T> int f(T x, const std::string & y); template <class T> long f(T x, std::string_view y);
+f(i, cad);
+  => sale: int
+  [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
+  [Preparar la pareja `const std::string &y` sobre `cad`] Se pide una referencia. Se compara `const std::string`, sin el `&`, y al argumento no se le quita nada. Lo dice `[temp.deduct.call]` ¶3.
+  [Mirar la pareja `const std::string &y` sobre `cad`] En `const std::string &y` no queda ningún hueco, así que de `cad` no se deduce nada. Ya se verá si llega.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `int`.
+  [Escribir la función que sale] Con `T = int`, los parámetros quedan así: `f(int, const std::string &)`.
+  [Pasar `i`] `i` llega a `int` tal como es.
+  [Pasar `cad`] `const std::string &` se liga a `cad`, sin copiar nada.
+  [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
+  [Mirar la pareja `std::string_view y` sobre `cad`] En `std::string_view y` no queda ningún hueco, así que de `cad` no se deduce nada. Ya se verá si llega.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `int`.
+  [Escribir la función que sale] Con `T = int`, los parámetros quedan así: `f(int, std::string_view)`.
+  [Pasar `i`] `i` llega a `int` tal como es.
+  [Pasar `cad`] `cad` se convierte en `std::string_view`.
+  [Elegir entre las que valen] Se queda con la llamada `template <class T> int f(T x, const std::string &y)`. Recibe mejor `cad`: aquí llega sin cambiar de tipo, y en la otra sirve para construir un `std::string_view`. Lo dice `[over.match.best.general]` ¶2.1.
+
+extern int i;
+extern std::string cad; extern std::string_view vis; extern std::nullptr_t nada; template <class T> int f(T x, const std::string & y); template <class T> long f(T x, std::string_view y);
+f(i, vis);
+  => sale: long
+  [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
+  [Preparar la pareja `const std::string &y` sobre `vis`] Se pide una referencia. Se compara `const std::string`, sin el `&`, y al argumento no se le quita nada. Lo dice `[temp.deduct.call]` ¶3.
+  [Mirar la pareja `const std::string &y` sobre `vis`] En `const std::string &y` no queda ningún hueco, así que de `vis` no se deduce nada. Ya se verá si llega.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `int`.
+  [Escribir la función que sale] Con `T = int`, los parámetros quedan así: `f(int, const std::string &)`.
+  [Pasar `i`] `i` llega a `int` tal como es.
+  [Pasar `vis`] El parámetro queda en `const std::string &`, y `vis`, que es un lvalue de tipo `std::string_view`, no se convierte en `std::string`. Lo dice `[dcl.init.ref]` ¶5.
+  [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
+  [Mirar la pareja `std::string_view y` sobre `vis`] En `std::string_view y` no queda ningún hueco, así que de `vis` no se deduce nada. Ya se verá si llega.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `int`.
+  [Escribir la función que sale] Con `T = int`, los parámetros quedan así: `f(int, std::string_view)`.
+  [Pasar `i`] `i` llega a `int` tal como es.
+  [Pasar `vis`] `vis` llega a `std::string_view` tal como es.
+  [Elegir entre las que valen] Se queda con la llamada `template <class T> long f(T x, std::string_view y)`. Es la única que se puede llamar. Lo dice `[over.match.viable]` ¶1.
+
+extern int i;
+extern std::string cad; extern std::string_view vis; extern std::nullptr_t nada; template <class T> int f(T x, std::string && y); template <class T> long f(T x, const std::string & y);
+f(i, "hola");
+  => sale: int
+  [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
+  [Preparar la pareja `std::string &&y` sobre `"hola"`] Se pide una referencia. Se compara `std::string`, sin el `&&`, y al argumento no se le quita nada. Lo dice `[temp.deduct.call]` ¶3.
+  [Mirar la pareja `std::string &&y` sobre `"hola"`] En `std::string &&y` no queda ningún hueco, así que de `"hola"` no se deduce nada. Ya se verá si llega.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `int`.
+  [Escribir la función que sale] Con `T = int`, los parámetros quedan así: `f(int, std::string &&)`.
+  [Pasar `i`] `i` llega a `int` tal como es.
+  [Pasar `"hola"`] `std::string &&` se liga a un temporal hecho con `"hola"`.
+  [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
+  [Preparar la pareja `const std::string &y` sobre `"hola"`] Se pide una referencia. Se compara `const std::string`, sin el `&`, y al argumento no se le quita nada. Lo dice `[temp.deduct.call]` ¶3.
+  [Mirar la pareja `const std::string &y` sobre `"hola"`] En `const std::string &y` no queda ningún hueco, así que de `"hola"` no se deduce nada. Ya se verá si llega.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `int`.
+  [Escribir la función que sale] Con `T = int`, los parámetros quedan así: `f(int, const std::string &)`.
+  [Pasar `i`] `i` llega a `int` tal como es.
+  [Pasar `"hola"`] `const std::string &` se liga a un temporal hecho con `"hola"`.
+  [Elegir entre las que valen] Se queda con la llamada `template <class T> int f(T x, std::string &&y)`. Recibe mejor `"hola"`: es un rvalue, y para eso están las referencias con `&&`. Lo dice `[over.match.best.general]` ¶2.1.
+
+extern int i;
+extern std::string cad; extern std::string_view vis; extern std::nullptr_t nada; template <class T> int f(T x, std::string && y); template <class T> long f(T x, const std::string & y);
+f(i, cad);
+  => sale: long
+  [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
+  [Preparar la pareja `std::string &&y` sobre `cad`] Se pide una referencia. Se compara `std::string`, sin el `&&`, y al argumento no se le quita nada. Lo dice `[temp.deduct.call]` ¶3.
+  [Mirar la pareja `std::string &&y` sobre `cad`] En `std::string &&y` no queda ningún hueco, así que de `cad` no se deduce nada. Ya se verá si llega.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `int`.
+  [Escribir la función que sale] Con `T = int`, los parámetros quedan así: `f(int, std::string &&)`.
+  [Pasar `i`] `i` llega a `int` tal como es.
+  [Pasar `cad`] El parámetro queda en `std::string &&`, y `cad` es un lvalue de tipo `std::string`. Un `&&` no se liga a un lvalue. Lo dice `[dcl.init.ref]` ¶5.
+  [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
+  [Preparar la pareja `const std::string &y` sobre `cad`] Se pide una referencia. Se compara `const std::string`, sin el `&`, y al argumento no se le quita nada. Lo dice `[temp.deduct.call]` ¶3.
+  [Mirar la pareja `const std::string &y` sobre `cad`] En `const std::string &y` no queda ningún hueco, así que de `cad` no se deduce nada. Ya se verá si llega.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `int`.
+  [Escribir la función que sale] Con `T = int`, los parámetros quedan así: `f(int, const std::string &)`.
+  [Pasar `i`] `i` llega a `int` tal como es.
+  [Pasar `cad`] `const std::string &` se liga a `cad`, sin copiar nada.
+  [Elegir entre las que valen] Se queda con la llamada `template <class T> long f(T x, const std::string &y)`. Es la única que se puede llamar. Lo dice `[over.match.viable]` ¶1.
+
+extern int i;
+extern std::string cad; extern std::string_view vis; extern std::nullptr_t nada; template <class T> int f(T x, std::string && y); template <class T> long f(T x, const std::string & y);
+f(i, std::move(cad));
+  => sale: int
+  [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
+  [Preparar la pareja `std::string &&y` sobre `std::move(cad)`] Se pide una referencia. Se compara `std::string`, sin el `&&`, y al argumento no se le quita nada. Lo dice `[temp.deduct.call]` ¶3.
+  [Mirar la pareja `std::string &&y` sobre `std::move(cad)`] En `std::string &&y` no queda ningún hueco, así que de `std::move(cad)` no se deduce nada. Ya se verá si llega.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `int`.
+  [Escribir la función que sale] Con `T = int`, los parámetros quedan así: `f(int, std::string &&)`.
+  [Pasar `i`] `i` llega a `int` tal como es.
+  [Pasar `std::move(cad)`] `std::string &&` se liga a `std::move(cad)`, sin copiar nada.
+  [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
+  [Preparar la pareja `const std::string &y` sobre `std::move(cad)`] Se pide una referencia. Se compara `const std::string`, sin el `&`, y al argumento no se le quita nada. Lo dice `[temp.deduct.call]` ¶3.
+  [Mirar la pareja `const std::string &y` sobre `std::move(cad)`] En `const std::string &y` no queda ningún hueco, así que de `std::move(cad)` no se deduce nada. Ya se verá si llega.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `int`.
+  [Escribir la función que sale] Con `T = int`, los parámetros quedan así: `f(int, const std::string &)`.
+  [Pasar `i`] `i` llega a `int` tal como es.
+  [Pasar `std::move(cad)`] `const std::string &` se liga a `std::move(cad)`, sin copiar nada.
+  [Elegir entre las que valen] Se queda con la llamada `template <class T> int f(T x, std::string &&y)`. Recibe mejor `std::move(cad)`: es un rvalue, y para eso están las referencias con `&&`. Lo dice `[over.match.best.general]` ¶2.1.
+
+extern int i;
+extern std::string cad; extern std::string_view vis; extern std::nullptr_t nada; template <class T> int f(T x, const std::string_view & y); template <class T> long f(T x, std::string_view y);
 f(i, "hola");
   => error: Empatan.
   [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
@@ -19,7 +155,7 @@ f(i, "hola");
   [Elegir entre las que valen] `template <class T> int f(T x, const std::string_view &y)` y `template <class T> long f(T x, std::string_view y)` empatan. Reciben los argumentos igual de bien, y ninguna es más concreta: el patrón de cada una encaja sobre el de la otra. El compilador no elige por ti, y la línea no compila. Lo dice `[over.match.best.general]` ¶3.
 
 extern int i;
-extern std::string cad; extern std::string_view vis; template <class T> int f(T x, const std::string_view & y); template <class T> long f(T x, std::string_view y);
+extern std::string cad; extern std::string_view vis; extern std::nullptr_t nada; template <class T> int f(T x, const std::string_view & y); template <class T> long f(T x, std::string_view y);
 f(i, cad);
   => error: Empatan.
   [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
@@ -38,7 +174,7 @@ f(i, cad);
   [Elegir entre las que valen] `template <class T> int f(T x, const std::string_view &y)` y `template <class T> long f(T x, std::string_view y)` empatan. Reciben los argumentos igual de bien, y ninguna es más concreta: el patrón de cada una encaja sobre el de la otra. El compilador no elige por ti, y la línea no compila. Lo dice `[over.match.best.general]` ¶3.
 
 extern int i;
-extern std::string cad; extern std::string_view vis; template <class T> int f(T x, std::string y); template <class T> long f(T x, ...);
+extern std::string cad; extern std::string_view vis; extern std::nullptr_t nada; template <class T> int f(T x, std::string y); template <class T> long f(T x, ...);
 f(i, vis);
   => sale: long
   [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
@@ -55,7 +191,7 @@ f(i, vis);
   [Elegir entre las que valen] Se queda con la llamada `template <class T> long f(T x, ...)`. Es la única que se puede llamar. Lo dice `[over.match.viable]` ¶1.
 
 extern int i;
-extern std::string cad; extern std::string_view vis; template <class T> int f(T x, std::string y); template <class T> long f(T x, ...);
+extern std::string cad; extern std::string_view vis; extern std::nullptr_t nada; template <class T> int f(T x, std::string y); template <class T> long f(T x, ...);
 f(i, 7);
   => sale: long
   [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
@@ -72,7 +208,7 @@ f(i, 7);
   [Elegir entre las que valen] Se queda con la llamada `template <class T> long f(T x, ...)`. Es la única que se puede llamar. Lo dice `[over.match.viable]` ¶1.
 
 extern int i;
-extern std::string cad; extern std::string_view vis; template <class T> int f(T x, std::string y); template <class T> long f(T x, ...);
+extern std::string cad; extern std::string_view vis; extern std::nullptr_t nada; template <class T> int f(T x, std::string y); template <class T> long f(T x, ...);
 f(i, 'a');
   => sale: long
   [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
@@ -89,29 +225,79 @@ f(i, 'a');
   [Elegir entre las que valen] Se queda con la llamada `template <class T> long f(T x, ...)`. Es la única que se puede llamar. Lo dice `[over.match.viable]` ¶1.
 
 extern int i;
-extern std::string cad; extern std::string_view vis; template <class T> void f(T x, std::string y);
-f(i, nullptr);
-  => limite: `nullptr` vale aquí como puntero nulo, y hacer con él un `std::string` compila en C++20 y deja de compilar en C++23. Prueba con otro valor.
+extern std::string cad; extern std::string_view vis; extern std::nullptr_t nada; template <class T> int f(T x, std::string y); template <class T> long f(T x, ...);
+f(i, nada);
+  => error: Con un puntero nulo se podía hacer un `std::string` hasta C++20. En C++23 hay para eso un constructor borrado, así que la línea no compila.
   [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
-  [Mirar la pareja `std::string y` sobre `nullptr`] En `std::string y` no queda ningún hueco, así que de `nullptr` no se deduce nada. Ya se verá si llega.
+  [Mirar la pareja `std::string y` sobre `nada`] En `std::string y` no queda ningún hueco, así que de `nada` no se deduce nada. Ya se verá si llega.
   [Decidir `T`] De `T` solo habla una pareja, y dice `int`.
   [Escribir la función que sale] Con `T = int`, los parámetros quedan así: `f(int, std::string)`.
   [Pasar `i`] `i` llega a `int` tal como es.
-  [Pasar `nullptr`] `nullptr` vale aquí como puntero nulo, y hacer con él un `std::string` compila en C++20 y deja de compilar en C++23. Prueba con otro valor.
+  [Pasar `nada`] `nada` se convierte en `std::string`.
+  [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `int`.
+  [Escribir la función que sale] Con `T = int`, los parámetros quedan así: `f(int, ...)`.
+  [Pasar `i`] `i` llega a `int` tal como es.
+  [Pasar `nada`] `nada` cae en los `...`, que aceptan cualquier cosa.
+  [Elegir entre las que valen] Se queda con la llamada `template <class T> int f(T x, std::string y)`. Recibe mejor `nada`: aquí sirve para construir un `std::string`, y en la otra cae en los `...`. Lo dice `[over.match.best.general]` ¶2.1.
+  [Usar la que se ha elegido] Con un puntero nulo se podía hacer un `std::string` hasta C++20. En C++23 hay para eso un constructor borrado, así que la línea no compila. Lo dice `[dcl.fct.def.delete]` ¶2.
 
 extern int i;
-extern std::string cad; extern std::string_view vis; template <class T> void f(T x, std::string y);
+extern std::string cad; extern std::string_view vis; extern std::nullptr_t nada; template <class T> int f(T x, std::string y); template <class T> long f(T x, ...);
 f(i, 0);
-  => limite: `0` vale aquí como puntero nulo, y hacer con él un `std::string` compila en C++20 y deja de compilar en C++23. Prueba con otro valor.
+  => error: Con un puntero nulo se podía hacer un `std::string` hasta C++20. En C++23 hay para eso un constructor borrado, así que la línea no compila.
   [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
   [Mirar la pareja `std::string y` sobre `0`] En `std::string y` no queda ningún hueco, así que de `0` no se deduce nada. Ya se verá si llega.
   [Decidir `T`] De `T` solo habla una pareja, y dice `int`.
   [Escribir la función que sale] Con `T = int`, los parámetros quedan así: `f(int, std::string)`.
   [Pasar `i`] `i` llega a `int` tal como es.
-  [Pasar `0`] `0` vale aquí como puntero nulo, y hacer con él un `std::string` compila en C++20 y deja de compilar en C++23. Prueba con otro valor.
+  [Pasar `0`] `0` se convierte en `std::string`.
+  [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `int`.
+  [Escribir la función que sale] Con `T = int`, los parámetros quedan así: `f(int, ...)`.
+  [Pasar `i`] `i` llega a `int` tal como es.
+  [Pasar `0`] `0` cae en los `...`, que aceptan cualquier cosa.
+  [Elegir entre las que valen] Se queda con la llamada `template <class T> int f(T x, std::string y)`. Recibe mejor `0`: aquí sirve para construir un `std::string`, y en la otra cae en los `...`. Lo dice `[over.match.best.general]` ¶2.1.
+  [Usar la que se ha elegido] Con un puntero nulo se podía hacer un `std::string` hasta C++20. En C++23 hay para eso un constructor borrado, así que la línea no compila. Lo dice `[dcl.fct.def.delete]` ¶2.
 
 extern int i;
-extern std::string cad; extern std::string_view vis; template <class T> void f(T x, std::string y);
+extern std::string cad; extern std::string_view vis; extern std::nullptr_t nada; template <class T> void f(T x, std::string y);
+f(i, nullptr);
+  => error: Con un puntero nulo se podía hacer un `std::string` hasta C++20. En C++23 hay para eso un constructor borrado, así que la línea no compila.
+  [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
+  [Mirar la pareja `std::string y` sobre `nullptr`] En `std::string y` no queda ningún hueco, así que de `nullptr` no se deduce nada. Ya se verá si llega.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `int`.
+  [Escribir la función que sale] Con `T = int`, los parámetros quedan así: `f(int, std::string)`.
+  [Pasar `i`] `i` llega a `int` tal como es.
+  [Pasar `nullptr`] `nullptr` se convierte en `std::string`.
+  [Usar la que se ha elegido] Con un puntero nulo se podía hacer un `std::string` hasta C++20. En C++23 hay para eso un constructor borrado, así que la línea no compila. Lo dice `[dcl.fct.def.delete]` ¶2.
+
+extern int i;
+extern std::string cad; extern std::string_view vis; extern std::nullptr_t nada; template <class T> void f(T x, std::string y);
+f(i, nada);
+  => error: Con un puntero nulo se podía hacer un `std::string` hasta C++20. En C++23 hay para eso un constructor borrado, así que la línea no compila.
+  [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
+  [Mirar la pareja `std::string y` sobre `nada`] En `std::string y` no queda ningún hueco, así que de `nada` no se deduce nada. Ya se verá si llega.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `int`.
+  [Escribir la función que sale] Con `T = int`, los parámetros quedan así: `f(int, std::string)`.
+  [Pasar `i`] `i` llega a `int` tal como es.
+  [Pasar `nada`] `nada` se convierte en `std::string`.
+  [Usar la que se ha elegido] Con un puntero nulo se podía hacer un `std::string` hasta C++20. En C++23 hay para eso un constructor borrado, así que la línea no compila. Lo dice `[dcl.fct.def.delete]` ¶2.
+
+extern int i;
+extern std::string cad; extern std::string_view vis; extern std::nullptr_t nada; template <class T> void f(T x, std::string y);
+f(i, 0);
+  => error: Con un puntero nulo se podía hacer un `std::string` hasta C++20. En C++23 hay para eso un constructor borrado, así que la línea no compila.
+  [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
+  [Mirar la pareja `std::string y` sobre `0`] En `std::string y` no queda ningún hueco, así que de `0` no se deduce nada. Ya se verá si llega.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `int`.
+  [Escribir la función que sale] Con `T = int`, los parámetros quedan así: `f(int, std::string)`.
+  [Pasar `i`] `i` llega a `int` tal como es.
+  [Pasar `0`] `0` se convierte en `std::string`.
+  [Usar la que se ha elegido] Con un puntero nulo se podía hacer un `std::string` hasta C++20. En C++23 hay para eso un constructor borrado, así que la línea no compila. Lo dice `[dcl.fct.def.delete]` ¶2.
+
+extern int i;
+extern std::string cad; extern std::string_view vis; extern std::nullptr_t nada; template <class T> void f(T x, std::string y);
 f(i, i);
   => error: `i` es un lvalue de tipo `int`, y no se convierte en `std::string`.
   [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
@@ -123,7 +309,7 @@ f(i, i);
 
 extern int i;
 extern double d;
-extern std::string cad; extern std::string_view vis; template <class T> void f(T x, std::string y);
+extern std::string cad; extern std::string_view vis; extern std::nullptr_t nada; template <class T> void f(T x, std::string y);
 f(i, d);
   => error: `d` es un lvalue de tipo `double`, y no se convierte en `std::string`.
   [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
@@ -134,29 +320,31 @@ f(i, d);
   [Pasar `d`] `d` es un lvalue de tipo `double`, y no se convierte en `std::string`. Lo dice `[over.match.viable]` ¶4.
 
 extern int i;
-extern std::string cad; extern std::string_view vis; template <class T> void f(T x, std::string_view y);
+extern std::string cad; extern std::string_view vis; extern std::nullptr_t nada; template <class T> void f(T x, std::string_view y);
 f(i, nullptr);
-  => limite: `nullptr` vale aquí como puntero nulo, y hacer con él un `std::string_view` compila en C++20 y deja de compilar en C++23. Prueba con otro valor.
+  => error: Con un puntero nulo se podía hacer un `std::string_view` hasta C++20. En C++23 hay para eso un constructor borrado, así que la línea no compila.
   [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
   [Mirar la pareja `std::string_view y` sobre `nullptr`] En `std::string_view y` no queda ningún hueco, así que de `nullptr` no se deduce nada. Ya se verá si llega.
   [Decidir `T`] De `T` solo habla una pareja, y dice `int`.
   [Escribir la función que sale] Con `T = int`, los parámetros quedan así: `f(int, std::string_view)`.
   [Pasar `i`] `i` llega a `int` tal como es.
-  [Pasar `nullptr`] `nullptr` vale aquí como puntero nulo, y hacer con él un `std::string_view` compila en C++20 y deja de compilar en C++23. Prueba con otro valor.
+  [Pasar `nullptr`] `nullptr` se convierte en `std::string_view`.
+  [Usar la que se ha elegido] Con un puntero nulo se podía hacer un `std::string_view` hasta C++20. En C++23 hay para eso un constructor borrado, así que la línea no compila. Lo dice `[dcl.fct.def.delete]` ¶2.
 
 extern int i;
-extern std::string cad; extern std::string_view vis; template <class T> void f(T x, std::string_view y);
+extern std::string cad; extern std::string_view vis; extern std::nullptr_t nada; template <class T> void f(T x, std::string_view y);
 f(i, 0);
-  => limite: `0` vale aquí como puntero nulo, y hacer con él un `std::string_view` compila en C++20 y deja de compilar en C++23. Prueba con otro valor.
+  => error: Con un puntero nulo se podía hacer un `std::string_view` hasta C++20. En C++23 hay para eso un constructor borrado, así que la línea no compila.
   [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
   [Mirar la pareja `std::string_view y` sobre `0`] En `std::string_view y` no queda ningún hueco, así que de `0` no se deduce nada. Ya se verá si llega.
   [Decidir `T`] De `T` solo habla una pareja, y dice `int`.
   [Escribir la función que sale] Con `T = int`, los parámetros quedan así: `f(int, std::string_view)`.
   [Pasar `i`] `i` llega a `int` tal como es.
-  [Pasar `0`] `0` vale aquí como puntero nulo, y hacer con él un `std::string_view` compila en C++20 y deja de compilar en C++23. Prueba con otro valor.
+  [Pasar `0`] `0` se convierte en `std::string_view`.
+  [Usar la que se ha elegido] Con un puntero nulo se podía hacer un `std::string_view` hasta C++20. En C++23 hay para eso un constructor borrado, así que la línea no compila. Lo dice `[dcl.fct.def.delete]` ¶2.
 
 extern int i;
-extern std::string cad; extern std::string_view vis; template <class T> void f(T x, std::string_view y);
+extern std::string cad; extern std::string_view vis; extern std::nullptr_t nada; template <class T> void f(T x, std::string_view y);
 f(i, i);
   => error: `i` es un lvalue de tipo `int`, y no se convierte en `std::string_view`.
   [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
@@ -169,7 +357,7 @@ f(i, i);
 struct S { int n; S &yo() &; };
 extern int i;
 extern S s;
-extern std::string cad; extern std::string_view vis; template <class T> void f(T x, std::string_view y);
+extern std::string cad; extern std::string_view vis; extern std::nullptr_t nada; template <class T> void f(T x, std::string_view y);
 f(i, s);
   => error: `s` es un lvalue de tipo `S`, y no se convierte en `std::string_view`.
   [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
@@ -180,7 +368,7 @@ f(i, s);
   [Pasar `s`] `s` es un lvalue de tipo `S`, y no se convierte en `std::string_view`. Lo dice `[over.match.viable]` ¶4.
 
 extern int i;
-extern std::string cad; extern std::string_view vis; template <class T> void f(T x, std::string &y);
+extern std::string cad; extern std::string_view vis; extern std::nullptr_t nada; template <class T> void f(T x, std::string &y);
 f(i, nullptr);
   => error: El parámetro queda en `std::string &`, y `nullptr` es un prvalue de tipo `std::nullptr_t`. Un `&` sin `const` pide un lvalue de su mismo tipo.
   [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
@@ -192,7 +380,7 @@ f(i, nullptr);
   [Pasar `nullptr`] El parámetro queda en `std::string &`, y `nullptr` es un prvalue de tipo `std::nullptr_t`. Un `&` sin `const` pide un lvalue de su mismo tipo. Lo dice `[dcl.init.ref]` ¶5.
 
 extern int i;
-extern std::string cad; extern std::string_view vis; template <class T> void f(T x, std::string &y);
+extern std::string cad; extern std::string_view vis; extern std::nullptr_t nada; template <class T> void f(T x, std::string &y);
 f(i, "hola");
   => error: El parámetro queda en `std::string &`, y `"hola"` es un lvalue de tipo `const char[5]`. Un `&` sin `const` pide un lvalue de su mismo tipo.
   [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
@@ -204,7 +392,7 @@ f(i, "hola");
   [Pasar `"hola"`] El parámetro queda en `std::string &`, y `"hola"` es un lvalue de tipo `const char[5]`. Un `&` sin `const` pide un lvalue de su mismo tipo. Lo dice `[dcl.init.ref]` ¶5.
 
 extern int i;
-extern std::string cad; extern std::string_view vis; template <class T> void f(T x, std::string &y);
+extern std::string cad; extern std::string_view vis; extern std::nullptr_t nada; template <class T> void f(T x, std::string &y);
 f(i, cad);
   => sale: void
   [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
@@ -216,7 +404,7 @@ f(i, cad);
   [Pasar `cad`] `std::string &` se liga a `cad`, sin copiar nada.
 
 extern int i;
-extern std::string cad; extern std::string_view vis; template <class T> void f(T x, std::string &y);
+extern std::string cad; extern std::string_view vis; extern std::nullptr_t nada; template <class T> void f(T x, std::string &y);
 f(i, vis);
   => error: El parámetro queda en `std::string &`, y `vis` es un lvalue de tipo `std::string_view`. Un `&` sin `const` pide un lvalue de su mismo tipo.
   [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
@@ -228,7 +416,7 @@ f(i, vis);
   [Pasar `vis`] El parámetro queda en `std::string &`, y `vis` es un lvalue de tipo `std::string_view`. Un `&` sin `const` pide un lvalue de su mismo tipo. Lo dice `[dcl.init.ref]` ¶5.
 
 extern int i;
-extern std::string cad; extern std::string_view vis; template <class T> void f(T x, std::string_view &y);
+extern std::string cad; extern std::string_view vis; extern std::nullptr_t nada; template <class T> void f(T x, std::string_view &y);
 f(i, cad);
   => error: El parámetro queda en `std::string_view &`, y `cad` es un lvalue de tipo `std::string`. Un `&` sin `const` pide un lvalue de su mismo tipo.
   [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
@@ -240,7 +428,7 @@ f(i, cad);
   [Pasar `cad`] El parámetro queda en `std::string_view &`, y `cad` es un lvalue de tipo `std::string`. Un `&` sin `const` pide un lvalue de su mismo tipo. Lo dice `[dcl.init.ref]` ¶5.
 
 extern int i;
-extern std::string cad; extern std::string_view vis; template <class T> void f(T x, std::string_view &y);
+extern std::string cad; extern std::string_view vis; extern std::nullptr_t nada; template <class T> void f(T x, std::string_view &y);
 f(i, vis);
   => sale: void
   [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
@@ -252,7 +440,7 @@ f(i, vis);
   [Pasar `vis`] `std::string_view &` se liga a `vis`, sin copiar nada.
 
 extern int i;
-extern std::string cad; extern std::string_view vis; template <class T> void f(T x, std::string_view &&y);
+extern std::string cad; extern std::string_view vis; extern std::nullptr_t nada; template <class T> void f(T x, std::string_view &&y);
 f(i, cad);
   => sale: void
   [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
@@ -264,7 +452,7 @@ f(i, cad);
   [Pasar `cad`] `std::string_view &&` se liga a un temporal hecho con `cad`.
 
 extern int i;
-extern std::string cad; extern std::string_view vis; template <class T> void f(T x, std::string_view &&y);
+extern std::string cad; extern std::string_view vis; extern std::nullptr_t nada; template <class T> void f(T x, std::string_view &&y);
 f(i, vis);
   => error: El parámetro queda en `std::string_view &&`, y `vis` es un lvalue de tipo `std::string_view`. Un `&&` no se liga a un lvalue.
   [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
@@ -276,7 +464,7 @@ f(i, vis);
   [Pasar `vis`] El parámetro queda en `std::string_view &&`, y `vis` es un lvalue de tipo `std::string_view`. Un `&&` no se liga a un lvalue. Lo dice `[dcl.init.ref]` ¶5.
 
 extern int i;
-extern std::string cad; extern std::string_view vis; template <class T> void f(T x, std::string_view &&y);
+extern std::string cad; extern std::string_view vis; extern std::nullptr_t nada; template <class T> void f(T x, std::string_view &&y);
 f(i, std::move(vis));
   => sale: void
   [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
@@ -288,7 +476,7 @@ f(i, std::move(vis));
   [Pasar `std::move(vis)`] `std::string_view &&` se liga a `std::move(vis)`, sin copiar nada.
 
 extern int i;
-extern std::string cad; extern std::string_view vis; template <class T> void f(T x, const char *y);
+extern std::string cad; extern std::string_view vis; extern std::nullptr_t nada; template <class T> void f(T x, const char *y);
 f(i, cad);
   => error: `cad` es un lvalue de tipo `std::string`, y no se convierte en `const char *`.
   [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
@@ -299,7 +487,7 @@ f(i, cad);
   [Pasar `cad`] `cad` es un lvalue de tipo `std::string`, y no se convierte en `const char *`. Lo dice `[over.match.viable]` ¶4.
 
 extern int i;
-extern std::string cad; extern std::string_view vis; template <class T> void f(T x, const char *y);
+extern std::string cad; extern std::string_view vis; extern std::nullptr_t nada; template <class T> void f(T x, const char *y);
 f(i, vis);
   => error: `vis` es un lvalue de tipo `std::string_view`, y no se convierte en `const char *`.
   [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
@@ -310,7 +498,7 @@ f(i, vis);
   [Pasar `vis`] `vis` es un lvalue de tipo `std::string_view`, y no se convierte en `const char *`. Lo dice `[over.match.viable]` ¶4.
 
 extern int i;
-extern std::string cad; extern std::string_view vis; template <class T> void f(T x, const char *y);
+extern std::string cad; extern std::string_view vis; extern std::nullptr_t nada; template <class T> void f(T x, const char *y);
 f(i, nullptr);
   => sale: void
   [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
@@ -321,7 +509,7 @@ f(i, nullptr);
   [Pasar `nullptr`] `nullptr` se convierte en `const char *`.
 
 extern int i;
-extern std::string cad; extern std::string_view vis; struct P { P(std::string_view); }; template <class T> void f(T x, P y);
+extern std::string cad; extern std::string_view vis; extern std::nullptr_t nada; struct P { P(std::string_view); }; template <class T> void f(T x, P y);
 f(i, vis);
   => sale: void
   [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
@@ -332,7 +520,7 @@ f(i, vis);
   [Pasar `vis`] `vis` se convierte en `P`.
 
 extern int i;
-extern std::string cad; extern std::string_view vis; struct P { P(std::string_view); }; template <class T> void f(T x, P y);
+extern std::string cad; extern std::string_view vis; extern std::nullptr_t nada; struct P { P(std::string_view); }; template <class T> void f(T x, P y);
 f(i, cad);
   => error: `cad` es un lvalue de tipo `std::string`, y no se convierte en `P`.
   [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
@@ -343,7 +531,7 @@ f(i, cad);
   [Pasar `cad`] `cad` es un lvalue de tipo `std::string`, y no se convierte en `P`. Lo dice `[over.match.viable]` ¶4.
 
 extern int i;
-extern std::string cad; extern std::string_view vis; struct P { P(std::string_view); }; template <class T> void f(T x, P y);
+extern std::string cad; extern std::string_view vis; extern std::nullptr_t nada; struct P { P(std::string_view); }; template <class T> void f(T x, P y);
 f(i, "hola");
   => error: `"hola"` es un lvalue de tipo `const char[5]`, y no se convierte en `P`.
   [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
@@ -355,7 +543,7 @@ f(i, "hola");
   [Pasar `"hola"`] `"hola"` es un lvalue de tipo `const char[5]`, y no se convierte en `P`. Lo dice `[over.match.viable]` ¶4.
 
 extern int i;
-extern std::string cad; extern std::string_view vis; template <class T> void f(std::initializer_list<std::string_view> x, T y);
+extern std::string cad; extern std::string_view vis; extern std::nullptr_t nada; template <class T> void f(std::initializer_list<std::string_view> x, T y);
 f({"a", "b"}, i);
   => sale: void
   [Preparar la pareja `std::initializer_list<std::string_view> x` sobre `"a"`] Se pide un valor, y un array no se copia entero: llega un puntero a su primer elemento, `const char *`. Lo dice `[temp.deduct.call]` ¶2.1.
@@ -369,7 +557,7 @@ f({"a", "b"}, i);
   [Pasar `i`] `i` llega a `int` tal como es.
 
 extern int i;
-extern std::string cad; extern std::string_view vis; template <class T> void f(std::initializer_list<std::string_view> x, T y);
+extern std::string cad; extern std::string_view vis; extern std::nullptr_t nada; template <class T> void f(std::initializer_list<std::string_view> x, T y);
 f({"a", cad, vis}, i);
   => sale: void
   [Preparar la pareja `std::initializer_list<std::string_view> x` sobre `"a"`] Se pide un valor, y un array no se copia entero: llega un puntero a su primer elemento, `const char *`. Lo dice `[temp.deduct.call]` ¶2.1.
@@ -381,115 +569,3 @@ f({"a", cad, vis}, i);
   [Escribir la función que sale] Con `T = int`, los parámetros quedan así: `f(std::initializer_list<std::string_view>, int)`.
   [Pasar `{"a", cad, vis}`] `{"a", cad, vis}` llena `std::initializer_list<std::string_view>` elemento a elemento.
   [Pasar `i`] `i` llega a `int` tal como es.
-
-extern int i;
-extern std::string cad; extern std::string_view vis; template <class T> void f(std::initializer_list<std::string_view> x, T y);
-f({"a", 7}, i);
-  => error: `7` no se convierte en `std::string_view`.
-  [Preparar la pareja `std::initializer_list<std::string_view> x` sobre `"a"`] Se pide un valor, y un array no se copia entero: llega un puntero a su primer elemento, `const char *`. Lo dice `[temp.deduct.call]` ¶2.1.
-  [Mirar la pareja `std::initializer_list<std::string_view> x` sobre `"a"`] En `std::initializer_list<std::string_view> x` no queda ningún hueco, así que de `"a"` no se deduce nada. Ya se verá si llega.
-  [Mirar la pareja `std::initializer_list<std::string_view> x` sobre `7`] En `std::initializer_list<std::string_view> x` no queda ningún hueco, así que de `7` no se deduce nada. Ya se verá si llega.
-  [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
-  [Decidir `T`] De `T` solo habla una pareja, y dice `int`.
-  [Escribir la función que sale] Con `T = int`, los parámetros quedan así: `f(std::initializer_list<std::string_view>, int)`.
-  [Pasar `{"a", 7}`] `7` no se convierte en `std::string_view`. Lo dice `[dcl.init.list]` ¶3.
-
-extern int i;
-extern std::string cad; extern std::string_view vis; template <class T> void f(std::initializer_list<std::string_view> x, T y);
-f({"a", nullptr}, i);
-  => limite: `nullptr` vale aquí como puntero nulo, y hacer con él un `std::string_view` compila en C++20 y deja de compilar en C++23. Prueba con otro valor.
-  [Preparar la pareja `std::initializer_list<std::string_view> x` sobre `"a"`] Se pide un valor, y un array no se copia entero: llega un puntero a su primer elemento, `const char *`. Lo dice `[temp.deduct.call]` ¶2.1.
-  [Mirar la pareja `std::initializer_list<std::string_view> x` sobre `"a"`] En `std::initializer_list<std::string_view> x` no queda ningún hueco, así que de `"a"` no se deduce nada. Ya se verá si llega.
-  [Mirar la pareja `std::initializer_list<std::string_view> x` sobre `nullptr`] En `std::initializer_list<std::string_view> x` no queda ningún hueco, así que de `nullptr` no se deduce nada. Ya se verá si llega.
-  [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
-  [Decidir `T`] De `T` solo habla una pareja, y dice `int`.
-  [Escribir la función que sale] Con `T = int`, los parámetros quedan así: `f(std::initializer_list<std::string_view>, int)`.
-  [Pasar `{"a", nullptr}`] `nullptr` vale aquí como puntero nulo, y hacer con él un `std::string_view` compila en C++20 y deja de compilar en C++23. Prueba con otro valor.
-
-extern int i;
-extern std::string cad; extern std::string_view vis; template <class T> void f(std::initializer_list<std::string> x, T y);
-f({"a", "b"}, i);
-  => sale: void
-  [Preparar la pareja `std::initializer_list<std::string> x` sobre `"a"`] Se pide un valor, y un array no se copia entero: llega un puntero a su primer elemento, `const char *`. Lo dice `[temp.deduct.call]` ¶2.1.
-  [Mirar la pareja `std::initializer_list<std::string> x` sobre `"a"`] En `std::initializer_list<std::string> x` no queda ningún hueco, así que de `"a"` no se deduce nada. Ya se verá si llega.
-  [Preparar la pareja `std::initializer_list<std::string> x` sobre `"b"`] Se pide un valor, y un array no se copia entero: llega un puntero a su primer elemento, `const char *`. Lo dice `[temp.deduct.call]` ¶2.1.
-  [Mirar la pareja `std::initializer_list<std::string> x` sobre `"b"`] En `std::initializer_list<std::string> x` no queda ningún hueco, así que de `"b"` no se deduce nada. Ya se verá si llega.
-  [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
-  [Decidir `T`] De `T` solo habla una pareja, y dice `int`.
-  [Escribir la función que sale] Con `T = int`, los parámetros quedan así: `f(std::initializer_list<std::string>, int)`.
-  [Pasar `{"a", "b"}`] `{"a", "b"}` llena `std::initializer_list<std::string>` elemento a elemento.
-  [Pasar `i`] `i` llega a `int` tal como es.
-
-extern int i;
-extern std::string cad; extern std::string_view vis; template <class T> void f(std::initializer_list<std::string> x, T y);
-f({"a", vis}, i);
-  => error: `vis` no se convierte en `std::string`.
-  [Preparar la pareja `std::initializer_list<std::string> x` sobre `"a"`] Se pide un valor, y un array no se copia entero: llega un puntero a su primer elemento, `const char *`. Lo dice `[temp.deduct.call]` ¶2.1.
-  [Mirar la pareja `std::initializer_list<std::string> x` sobre `"a"`] En `std::initializer_list<std::string> x` no queda ningún hueco, así que de `"a"` no se deduce nada. Ya se verá si llega.
-  [Mirar la pareja `std::initializer_list<std::string> x` sobre `vis`] En `std::initializer_list<std::string> x` no queda ningún hueco, así que de `vis` no se deduce nada. Ya se verá si llega.
-  [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
-  [Decidir `T`] De `T` solo habla una pareja, y dice `int`.
-  [Escribir la función que sale] Con `T = int`, los parámetros quedan así: `f(std::initializer_list<std::string>, int)`.
-  [Pasar `{"a", vis}`] `vis` no se convierte en `std::string`. Lo dice `[dcl.init.list]` ¶3.
-
-extern int i;
-extern std::string cad; extern std::string_view vis; template <class T> void f(std::initializer_list<std::string> x, T y);
-f({"a", 0}, i);
-  => limite: `0` vale aquí como puntero nulo, y hacer con él un `std::string` compila en C++20 y deja de compilar en C++23. Prueba con otro valor.
-  [Preparar la pareja `std::initializer_list<std::string> x` sobre `"a"`] Se pide un valor, y un array no se copia entero: llega un puntero a su primer elemento, `const char *`. Lo dice `[temp.deduct.call]` ¶2.1.
-  [Mirar la pareja `std::initializer_list<std::string> x` sobre `"a"`] En `std::initializer_list<std::string> x` no queda ningún hueco, así que de `"a"` no se deduce nada. Ya se verá si llega.
-  [Mirar la pareja `std::initializer_list<std::string> x` sobre `0`] En `std::initializer_list<std::string> x` no queda ningún hueco, así que de `0` no se deduce nada. Ya se verá si llega.
-  [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
-  [Decidir `T`] De `T` solo habla una pareja, y dice `int`.
-  [Escribir la función que sale] Con `T = int`, los parámetros quedan así: `f(std::initializer_list<std::string>, int)`.
-  [Pasar `{"a", 0}`] `0` vale aquí como puntero nulo, y hacer con él un `std::string` compila en C++20 y deja de compilar en C++23. Prueba con otro valor.
-
-extern int i;
-template <class T> void f(T x, const volatile int &y);
-f(i, i);
-  => sale: void
-  [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
-  [Preparar la pareja `const volatile int &y` sobre `i`] Se pide una referencia. Se compara `const volatile int`, sin el `&`, y al argumento no se le quita nada. Lo dice `[temp.deduct.call]` ¶3.
-  [Mirar la pareja `const volatile int &y` sobre `i`] En `const volatile int &y` no queda ningún hueco, así que de `i` no se deduce nada. Ya se verá si llega.
-  [Decidir `T`] De `T` solo habla una pareja, y dice `int`.
-  [Escribir la función que sale] Con `T = int`, los parámetros quedan así: `f(int, const volatile int &)`.
-  [Pasar `i`] `i` llega a `int` tal como es.
-  [Pasar `i`] `const volatile int &` se liga a `i`, sin copiar nada.
-
-extern int i;
-template <class T> void f(T x, const volatile int &y);
-f(i, 3);
-  => error: El parámetro queda en `const volatile int &`, y `3` es un prvalue de tipo `int`. Un `&` con `volatile` pide un lvalue de su mismo tipo.
-  [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
-  [Preparar la pareja `const volatile int &y` sobre `3`] Se pide una referencia. Se compara `const volatile int`, sin el `&`, y al argumento no se le quita nada. Lo dice `[temp.deduct.call]` ¶3.
-  [Mirar la pareja `const volatile int &y` sobre `3`] En `const volatile int &y` no queda ningún hueco, así que de `3` no se deduce nada. Ya se verá si llega.
-  [Decidir `T`] De `T` solo habla una pareja, y dice `int`.
-  [Escribir la función que sale] Con `T = int`, los parámetros quedan así: `f(int, const volatile int &)`.
-  [Pasar `i`] `i` llega a `int` tal como es.
-  [Pasar `3`] El parámetro queda en `const volatile int &`, y `3` es un prvalue de tipo `int`. Un `&` con `volatile` pide un lvalue de su mismo tipo. Lo dice `[dcl.init.ref]` ¶5.
-
-extern int i;
-extern int *p;
-template <class T> void f(T x, int *const &y);
-f(i, p);
-  => sale: void
-  [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
-  [Preparar la pareja `int *const &y` sobre `p`] Se pide una referencia. Se compara `int *const`, sin el `&`, y al argumento no se le quita nada. Lo dice `[temp.deduct.call]` ¶3.
-  [Mirar la pareja `int *const &y` sobre `p`] En `int *const &y` no queda ningún hueco, así que de `p` no se deduce nada. Ya se verá si llega.
-  [Decidir `T`] De `T` solo habla una pareja, y dice `int`.
-  [Escribir la función que sale] Con `T = int`, los parámetros quedan así: `f(int, int *const &)`.
-  [Pasar `i`] `i` llega a `int` tal como es.
-  [Pasar `p`] `int *const &` se liga a `p`, sin copiar nada.
-
-extern int i;
-extern const int *pc;
-template <class T> void f(T x, int *const &y);
-f(i, pc);
-  => error: El parámetro queda en `int *const &`, y `pc`, que es un lvalue de tipo `const int *`, no se convierte en `int *`.
-  [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
-  [Preparar la pareja `int *const &y` sobre `pc`] Se pide una referencia. Se compara `int *const`, sin el `&`, y al argumento no se le quita nada. Lo dice `[temp.deduct.call]` ¶3.
-  [Mirar la pareja `int *const &y` sobre `pc`] En `int *const &y` no queda ningún hueco, así que de `pc` no se deduce nada. Ya se verá si llega.
-  [Decidir `T`] De `T` solo habla una pareja, y dice `int`.
-  [Escribir la función que sale] Con `T = int`, los parámetros quedan así: `f(int, int *const &)`.
-  [Pasar `i`] `i` llega a `int` tal como es.
-  [Pasar `pc`] El parámetro queda en `int *const &`, y `pc`, que es un lvalue de tipo `const int *`, no se convierte en `int *`. Lo dice `[dcl.init.ref]` ¶5.

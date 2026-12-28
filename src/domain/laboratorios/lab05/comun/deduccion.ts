@@ -993,33 +993,24 @@ const esLaListaDeOtro = (hacia: Tipo, desde: Tipo): boolean =>
   hacia.nombre.startsWith('std::initializer_list<') &&
   (desde.clase !== 'nombrado' || !esClase(desde));
 
-/** Por qué no se puede contestar si un valor llega a un tipo, o `null` si se puede. */
-function sinContestar(
-  texto: string,
-  operando: Operando,
-  hacia: Tipo,
-  suya: Conversion | null,
-  taller: Taller,
-): string | null {
+/** Si de un valor que no llega no se puede decir ni siquiera eso: falta saber algo de uno de los dos tipos. */
+function noSeSabeSiLlega({ tipo }: Operando, hacia: Tipo, taller: Taller): boolean {
   const directo = sinCv(hacia.clase === 'referencia' ? hacia.a : hacia);
-  const a = escribirTipo(directo);
-  // El constructor que recibe un puntero nulo está borrado desde C++23 ([basic.string.general]).
-  if (suya !== null)
-    return operando.nulo && suya.rango === 'constructor' && DE_LA_BIBLIOTECA.has(a)
-      ? `\`${texto}\` vale aquí como puntero nulo, y hacer con él un \`${a}\` compila en C++20 y deja de compilar en C++23. Prueba con otro valor.`
-      : null;
-  const seSabe = mismoTipo(directo, sinCv(operando.tipo))
-    ? hacia.clase === 'referencia' || !seCopiaASuManera(directo, taller)
-    : esLaListaDeOtro(directo, operando.tipo) ||
-      !(
-        esOpaca(directo, taller) ||
-        esOpaca(operando.tipo, taller) ||
-        taller.hereda(loApuntado(operando.tipo))
-      );
-  return seSabe
-    ? null
-    : `Esta mesa no sabe si un \`${escribirTipo(operando.tipo)}\` se convierte en \`${a}\`.`;
+  if (mismoTipo(directo, sinCv(tipo)))
+    return hacia.clase !== 'referencia' && seCopiaASuManera(directo, taller);
+  return (
+    !esLaListaDeOtro(directo, tipo) &&
+    (esOpaca(directo, taller) || esOpaca(tipo, taller) || taller.hereda(loApuntado(tipo)))
+  );
 }
+
+const sinSaber = ({ tipo }: Operando, hacia: Tipo, parejas: readonly number[]): FalloDeDeduccion =>
+  fallo(
+    'limite',
+    `Esta mesa no sabe si un \`${escribirTipo(tipo)}\` se convierte en \`${escribirTipo(sinCv(hacia.clase === 'referencia' ? hacia.a : hacia))}\`.`,
+    null,
+    parejas,
+  );
 
 function ligar(
   deduccion: Deduccion,
@@ -1056,23 +1047,21 @@ function ligar(
     }
     if (operando === null) continue;
     const suya = convertir(operando, parametro, constructoresDe(taller));
-    const limite = sinContestar(texto, operando, parametro, suya, taller);
-    if (suya !== null && limite === null) {
+    if (suya !== null) {
       llegadas.push(suya);
       continue;
     }
     return {
       ...deduccion,
       llegadas,
-      fallo:
-        limite === null
-          ? fallo(
-              'ligadura',
-              noLlega(texto, operando, parametro),
-              parametro.clase === 'referencia' ? '[dcl.init.ref] ¶5' : '[over.match.viable] ¶4',
-              parejas,
-            )
-          : fallo('limite', limite, null, parejas),
+      fallo: noSeSabeSiLlega(operando, parametro, taller)
+        ? sinSaber(operando, parametro, parejas)
+        : fallo(
+            'ligadura',
+            noLlega(texto, operando, parametro),
+            parametro.clase === 'referencia' ? '[dcl.init.ref] ¶5' : '[over.match.viable] ¶4',
+            parejas,
+          ),
     };
   }
   return { ...deduccion, llegadas };
@@ -1083,7 +1072,7 @@ function noLlega(texto: string, { tipo, categoria }: Operando, parametro: Tipo):
   // Es lo primero que extraña: un puntero sí pasa a `bool`.
   const porSerNulo = (hacia: Tipo): string =>
     esNulo(tipo) && escribirTipo(hacia) === 'bool'
-      ? ' Un puntero sí lo haría, pero `nullptr` tiene un tipo propio.'
+      ? ' Un puntero sí lo haría, pero `std::nullptr_t` es un tipo aparte.'
       : '';
   if (parametro.clase !== 'referencia')
     return `\`${texto}\` ${loQueEs}, y no se convierte en ${comoSeEscribe(parametro)}.${porSerNulo(parametro)}`;
@@ -1159,15 +1148,15 @@ function elElemento(
   if (lista !== null) return ligarLista(hacia, lista, texto, taller, parejas);
   if (operando === null || mismoTipo(sinCv(operando.tipo), hacia)) return null;
   const suya = convertir(operando, hacia, constructoresDe(taller));
-  const limite = sinContestar(texto, operando, hacia, suya, taller);
-  if (limite !== null) return fallo('limite', limite, null, parejas);
   if (suya === null)
-    return fallo(
-      'ligadura',
-      `\`${texto}\` no se convierte en ${comoSeEscribe(hacia)}.`,
-      '[dcl.init.list] ¶3',
-      parejas,
-    );
+    return noSeSabeSiLlega(operando, hacia, taller)
+      ? sinSaber(operando, hacia, parejas)
+      : fallo(
+          'ligadura',
+          `\`${texto}\` no se convierte en ${comoSeEscribe(hacia)}.`,
+          '[dcl.init.list] ¶3',
+          parejas,
+        );
   return suya.rango === 'conversion'
     ? siSeEstrecha({ texto, operando, nodo }, hacia, taller, parejas, regla)
     : null;

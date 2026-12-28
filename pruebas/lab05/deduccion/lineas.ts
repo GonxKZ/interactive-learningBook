@@ -1423,13 +1423,14 @@ const DE_ACCESO: readonly (readonly [string, readonly string[]])[] = [
   ],
 ];
 
-const TEXTOS = 'extern std::string cad; extern std::string_view vis;';
+const TEXTOS = 'extern std::string cad; extern std::string_view vis; extern std::nullptr_t nada;';
 const DOS = (una: string, otra: string): string =>
   `${TEXTOS} template <class T> int f(T x, ${una} y); template <class T> long f(T x, ${otra} y);`;
 
 /** `nullptr` y los textos de la biblioteca: qué se convierte solo, qué no, y a quién se prefiere. */
 const DE_NULLPTR_Y_LOS_TEXTOS: readonly (readonly [string, readonly string[]])[] = [
-  [DOS('bool', 'int *'), ['f(i, nullptr);', 'f(i, p);', 'f(i, true);', 'f(i, 0);']],
+  [DOS('int *', 'std::string'), ['f(i, nullptr);', 'f(i, nada);', 'f(i, 0);', 'f(i, "hola");']],
+  [DOS('bool', 'int *'), ['f(i, nada);', 'f(i, nullptr);', 'f(i, p);', 'f(i, true);', 'f(i, 0);']],
   ['template <class T> void f(T x, bool y);', ['f(i, nullptr);', 'f(i, p);']],
   ['template <class T> void f(T x, const bool &y);', ['f(i, nullptr);', 'f(i, p);']],
   ['template <class T> void f(T x, int y);', ['f(i, nullptr);']],
@@ -1447,17 +1448,20 @@ const DE_NULLPTR_Y_LOS_TEXTOS: readonly (readonly [string, readonly string[]])[]
     DOS('std::string_view', 'bool'),
     ['f(i, "hola");', 'f(i, cad);', 'f(i, vis);', 'f(i, pc);', 'f(i, true);'],
   ],
-  [DOS('std::string', 'std::string_view'), ['f(i, "hola");', 'f(i, cad);', 'f(i, vis);', 'f(i, pc);']],
+  [
+    DOS('std::string', 'std::string_view'),
+    ['f(i, "hola");', 'f(i, cad);', 'f(i, vis);', 'f(i, pc);', 'f(i, nullptr);', 'f(i, 0);'],
+  ],
   [DOS('const std::string &', 'std::string_view'), ['f(i, "hola");', 'f(i, cad);', 'f(i, vis);']],
   [DOS('std::string &&', 'const std::string &'), ['f(i, "hola");', 'f(i, cad);', 'f(i, std::move(cad));']],
   [DOS('const std::string_view &', 'std::string_view'), ['f(i, "hola");', 'f(i, cad);']],
   [
     `${TEXTOS} template <class T> int f(T x, std::string y); template <class T> long f(T x, ...);`,
-    ['f(i, vis);', 'f(i, 7);', "f(i, 'a');"],
+    ['f(i, vis);', 'f(i, 7);', "f(i, 'a');", 'f(i, nada);', 'f(i, 0);'],
   ],
   [
     `${TEXTOS} template <class T> void f(T x, std::string y);`,
-    ['f(i, nullptr);', 'f(i, 0);', 'f(i, i);', 'f(i, d);'],
+    ['f(i, nullptr);', 'f(i, nada);', 'f(i, 0);', 'f(i, i);', 'f(i, d);'],
   ],
   [
     `${TEXTOS} template <class T> void f(T x, std::string_view y);`,
@@ -1488,7 +1492,8 @@ const DE_NULLPTR_Y_LOS_TEXTOS: readonly (readonly [string, readonly string[]])[]
     `${TEXTOS} template <class T> void f(std::initializer_list<std::string> x, T y);`,
     ['f({"a", "b"}, i);', 'f({"a", vis}, i);', 'f({"a", 0}, i);'],
   ],
-  ['template <class T> void f(T x, const volatile int &y);', ['f(i, i);', 'f(i, 3);']],
+  ['template <class T> void f(T x, const volatile int &y);', ['f(i, i);', 'f(i, vi);', 'f(i, 3);']],
+  ['template <class T> void f(T x, const int &y);', ['f(i, vi);', 'f(i, ci);']],
   ['template <class T> void f(T x, int *const &y);', ['f(i, p);', 'f(i, pc);']],
 ];
 

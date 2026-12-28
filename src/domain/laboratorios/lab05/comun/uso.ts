@@ -58,6 +58,8 @@ export function alLlegar(
     return null;
   }
   if (operando === null) return null;
+  const sinTexto = deUnPunteroNulo(operando, hacia);
+  if (sinTexto !== null) return sinTexto;
   const imposible = noPuedeHaber(hacia, taller, esVariable ? 'variable' : 'parametro');
   if (imposible !== null) return imposible;
   const deBits = typeof operando.bits === 'number';
@@ -70,6 +72,22 @@ export function alLlegar(
   if (donde?.regla !== 'expresion') return null;
   const suyo = alCopiar(operando, hacia, taller);
   return suyo !== null || !(deBits || seConoce) ? suyo : segunSuClase(operando, hacia, donde, taller);
+}
+
+const TEXTOS = new Set(['std::string', 'std::string_view']);
+
+/**
+ * Al elegir cuenta como cualquier otro constructor, y por eso no se busca otra función. Lo tienen borrado los dos
+ * desde C++23 ([basic.string.general], [string.view.template.general]).
+ */
+function deUnPunteroNulo({ tipo, nulo }: Operando, hacia: Tipo): Impide | null {
+  const texto = escribirTipo(sinCv(hacia.clase === 'referencia' ? hacia.a : hacia));
+  return (nulo || esNulo(tipo)) && TEXTOS.has(texto)
+    ? no(
+        `Con un puntero nulo se podía hacer un \`${texto}\` hasta C++20. En C++23 hay para eso un constructor borrado, así que la línea no compila.`,
+        '[dcl.fct.def.delete] ¶2',
+      )
+    : null;
 }
 
 /** De qué son los elementos que recibe una lista entre llaves. */

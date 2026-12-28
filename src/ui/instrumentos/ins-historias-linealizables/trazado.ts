@@ -4,7 +4,7 @@
 export const HUECO = 0.9;
 
 interface Hilo {
-  /** Dónde está su instante. */
+  /** Dónde está su instante. Sale del borde de abajo de su barra. */
   readonly desde: number;
   readonly fila: number;
   readonly filas: number;
@@ -16,6 +16,6 @@ interface Hilo {
 
 export function hilo({ desde, fila, filas, hacia, baja }: Hilo): string {
   const alto = filas + HUECO;
-  const sale = (100 * (fila + 0.5)) / alto;
+  const sale = (100 * (fila + 1)) / alto;
   return `M${desde} ${sale}${baja ? `V${(100 * filas) / alto}` : ''}L${hacia} 100`;
 }

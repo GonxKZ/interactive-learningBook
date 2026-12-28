@@ -55,45 +55,46 @@ function Barra({
   );
 }
 
-function Hilos({ estado, personas }: Pick<Props, 'estado'> & { readonly personas: readonly string[] }) {
+/** Los hilos van por detrás de las barras, y cada uno sale de un punto que sí se ve. */
+function losHilos(estado: Props['estado'], personas: readonly string[]) {
   const { historia, puestas } = estado;
   const instantes = losInstantes(estado);
   const largo = largoDe(historia);
-  return (
-    <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-      {puestas.map((cual, i) => {
-        const operacion = historia[cual];
-        if (operacion === undefined) return null;
-        const instante = instantes[i];
-        return (
-          <path
-            key={cual}
-            data-sin-reloj={instante === undefined ? '' : undefined}
-            d={hilo({
-              desde: (100 * (instante ?? (operacion.pide + operacion.recibe + 1) / 2)) / largo,
-              fila: personas.indexOf(operacion.quien),
-              filas: personas.length,
-              hacia: (100 * (i + 0.5)) / historia.length,
-              baja: instante !== undefined,
-            })}
-          />
-        );
-      })}
-    </svg>
-  );
+  return puestas.flatMap((cual, i) => {
+    const operacion = historia[cual];
+    if (operacion === undefined) return [];
+    const instante = instantes[i];
+    return [
+      {
+        cual,
+        desde: (100 * (instante ?? (operacion.pide + operacion.recibe + 1) / 2)) / largo,
+        fila: personas.indexOf(operacion.quien),
+        filas: personas.length,
+        hacia: (100 * (i + 0.5)) / historia.length,
+        baja: instante !== undefined,
+      },
+    ];
+  });
 }
 
 function Gente({ estado, pieza }: Con) {
-  const { historia } = estado;
+  const { historia, conReloj } = estado;
   const personas = [...new Set(historia.map(({ quien }) => quien))];
+  const hilos = losHilos(estado, personas);
   return (
     <div className="historia__gente" {...pieza('historia')}>
       <ul>
         {personas.map((quien) => (
           <li key={quien}>{quien}</li>
         ))}
+        <li>{conReloj ? 'con reloj' : 'sin reloj'}</li>
       </ul>
       <div>
+        <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+          {hilos.map((uno) => (
+            <path key={uno.cual} data-sin-reloj={uno.baja ? undefined : ''} d={hilo(uno)} />
+          ))}
+        </svg>
         {personas.map((quien) => (
           <p key={quien}>
             {historia.map((operacion, cual) =>
@@ -103,7 +104,10 @@ function Gente({ estado, pieza }: Con) {
             )}
           </p>
         ))}
-        <Hilos estado={estado} personas={personas} />
+        {hilos.map(({ cual, desde, fila }) => {
+          const sitio: Medidas = { '--x': desde / 100, '--fila-de': fila + 1 };
+          return <i key={cual} style={sitio} aria-hidden />;
+        })}
       </div>
     </div>
   );

@@ -1,0 +1,305 @@
+@import '../formas/formas.css';
+
+@layer componentes {
+  .calles {
+    --bola: 0.8125rem;
+    /* Lo que baja quien pasa de largo. */
+    --rodeo: 0.75rem;
+    /* Lo que queda a cada lado de la primera estación y de la última. */
+    --orilla: 0.5rem;
+    /* Lo que ocupa a la izquierda el nombre de cada una, si hay sitio. */
+    --nombre: 0px;
+
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--e1);
+  }
+
+  /* — Lo que se llama ———————————————————————————————————————————————————————————— */
+
+  .calles-cabecera {
+    display: flex;
+    gap: var(--e4);
+    align-items: center;
+    font-family: var(--letra-codigo);
+    font-size: var(--letra-de-dato);
+  }
+
+  /* Aunque ahora no se pueda escribir, el sitio es el mismo. */
+  .calles-cabecera[data-se-escribe] {
+    min-block-size: 45px;
+  }
+
+  .calles-cabecera > [data-pieza] {
+    min-block-size: var(--dedo);
+    line-height: 1.5rem;
+    white-space: nowrap;
+  }
+
+  .calles b {
+    font-weight: var(--peso-fuerte);
+  }
+
+  .calles-cabecera form {
+    display: flex;
+    gap: var(--e3);
+    align-items: center;
+  }
+
+  /* Se dibuja más bajo de lo que responde al dedo. */
+  .calles-cabecera input {
+    box-sizing: border-box;
+    min-inline-size: 45px;
+    min-block-size: 45px;
+    padding: 0 var(--e2);
+    border: solid transparent;
+    border-width: 7px 0;
+    background: var(--papel-hundido) padding-box;
+    box-shadow: inset 0 -1.5px 0 var(--tinta-secundaria);
+    color: inherit;
+    font: inherit;
+  }
+
+  .calles-cabecera button {
+    min-inline-size: 45px;
+    min-block-size: 45px;
+    font-family: var(--letra-prosa);
+    font-size: var(--cuerpo-interfaz);
+  }
+
+  /* — Las estaciones ———————————————————————————————————————————————————————————— */
+
+  .calles-rotulos {
+    position: relative;
+    block-size: 1.875rem;
+    margin-inline-start: var(--nombre);
+    font-family: var(--letra-codigo);
+    font-size: var(--letra-chica);
+    line-height: 0.875rem;
+  }
+
+  .calles-rotulos > * {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: calc(var(--orilla) + (100% - 2 * var(--orilla)) * var(--en, 0));
+    translate: -50%;
+    white-space: nowrap;
+  }
+
+  .calles-rotulos > small:first-child {
+    inset-inline-start: 0;
+    translate: 0;
+  }
+
+  .calles-rotulos > small:last-child {
+    inset-inline: auto 0;
+    translate: 0;
+  }
+
+  .calles-rotulos small {
+    color: var(--tinta-secundaria);
+    font-size: inherit;
+  }
+
+  .calles-rotulos > [data-pieza] {
+    display: grid;
+    justify-items: center;
+    min-inline-size: var(--dedo);
+  }
+
+  .calles-rotulos > [data-se-toca] > b {
+    text-decoration: underline 1px;
+    text-underline-offset: 2px;
+  }
+
+  /* — Cada calle —————————————————————————————————————————————————————————————————— */
+
+  .calle {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    padding-block-end: var(--e1);
+    border-block-start: var(--trazo) solid var(--linea);
+  }
+
+  .calle-nombre {
+    line-height: 1.375rem;
+    white-space: nowrap;
+  }
+
+  .calle-via {
+    position: relative;
+    block-size: calc(var(--bola) + var(--rodeo));
+    margin-inline: var(--orilla);
+  }
+
+  /* La calle entera, y encima el rastro, que se ve hasta donde ha llegado el corredor. */
+  .calle-via::before {
+    position: absolute;
+    inset-block-start: calc(var(--bola) / 2 - 0.75px);
+    inset-inline: 0;
+    border-block-start: 1.5px solid var(--linea);
+    content: '';
+  }
+
+  .calle-via > svg {
+    position: absolute;
+    inset: calc(var(--bola) / 2) 0;
+    inline-size: 100%;
+    block-size: var(--rodeo);
+    overflow: visible;
+    clip-path: inset(-200% calc(100% * (1 - var(--x) / 4)) -200% -10%);
+  }
+
+  .calle-via polyline {
+    fill: none;
+    stroke: var(--acento);
+    stroke-linejoin: round;
+    stroke-width: 3px;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .calle-via > i {
+    position: absolute;
+    inset-block-start: calc(var(--bola) / 2);
+    inset-inline-start: calc(100% * var(--en));
+    box-sizing: border-box;
+    inline-size: 0.5rem;
+    block-size: 0.5rem;
+    border: var(--trazo-firme) solid var(--linea-firme);
+    border-radius: 50%;
+    background: var(--papel-elevado);
+    translate: -50% -50%;
+  }
+
+  .calle-via > i[data-pasada] {
+    border-color: var(--acento);
+    background: var(--acento);
+  }
+
+  .calle-corredor {
+    /* Cuánto lleva bajado: sube y baja en las rampas del rodeo, que miden 0,4. */
+    --hondo: calc(
+      var(--baja) *
+        clamp(
+          0,
+          min(
+            max(var(--sale-de-abajo), (var(--x) - var(--de)) / 0.4),
+            max(var(--se-queda-abajo), (var(--a) - var(--x)) / 0.4)
+          ),
+          1
+        )
+    );
+
+    position: absolute;
+    inset-block-start: calc(var(--rodeo) * var(--hondo));
+    inset-inline-start: calc(100% * var(--x) / 4);
+    box-sizing: border-box;
+    inline-size: var(--bola);
+    block-size: var(--bola);
+    border: 2px solid var(--papel-elevado);
+    border-radius: 50%;
+    outline: 1.5px solid var(--acento);
+    background: var(--acento);
+    translate: -50%;
+  }
+
+  /* Contra el tope, y sin tinta: ese programa ya no existe. */
+  .calle-corredor[data-parado] {
+    outline-color: var(--tinta);
+    background: var(--papel-elevado);
+  }
+
+  .calle-tope {
+    position: absolute;
+    inset-block: -2px auto;
+    inset-inline-start: calc(100% * var(--a) / 4 + var(--bola) / 2 + 2px);
+    inline-size: 4px;
+    block-size: calc(var(--bola) + 4px);
+    background: var(--tinta);
+  }
+
+  /* Lo que sale por la terminal. Cada renglón es una tira, y con todos no pasa de dos filas. */
+  .calle-salida {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px var(--e1);
+    align-content: start;
+    box-sizing: border-box;
+    min-block-size: calc(2rem + 2px);
+    font-family: var(--letra-codigo);
+    font-size: var(--letra-chica);
+    line-height: 1rem;
+  }
+
+  .calle-salida > span {
+    padding-inline: var(--e1);
+    background: var(--papel-hundido);
+  }
+
+  .calle-salida > small {
+    color: var(--tinta-secundaria);
+    font-size: inherit;
+  }
+
+  @container vista (min-width: 17rem) {
+    .calles {
+      --nombre: 5.75rem;
+    }
+
+    .calle {
+      grid-template-columns: var(--nombre) minmax(0, 1fr);
+    }
+
+    .calle-nombre {
+      /* A la altura de la vía. */
+      line-height: var(--bola);
+      padding-block-start: 1px;
+    }
+
+    .calle {
+      padding-block-start: var(--e1);
+    }
+
+    .calle-salida {
+      grid-column: 1 / -1;
+    }
+  }
+
+  /* En la hoja entera cabe en una fila, debajo de su calle. */
+  @container vista (min-width: 27.5rem) {
+    .calle-salida {
+      grid-column: 2;
+      min-block-size: var(--dedo);
+      align-content: center;
+    }
+  }
+
+  @container vista (max-width: 12rem) {
+    .calles-cabecera {
+      flex-wrap: wrap;
+    }
+
+    .calles-cabecera > [data-pieza] {
+      white-space: normal;
+    }
+
+    .calles-rotulos {
+      block-size: auto;
+    }
+
+    /* No caben en fila, y se leen uno debajo de otro. */
+    .calles-rotulos > small {
+      display: none;
+    }
+
+    .calles-rotulos > [data-pieza] {
+      position: static;
+      display: flex;
+      gap: var(--e2);
+      line-height: var(--dedo);
+      translate: none;
+      white-space: normal;
+    }
+  }
+}

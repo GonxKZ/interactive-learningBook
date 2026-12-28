@@ -21,7 +21,7 @@ export const DONDE_SE_PARTE: Punto = [11, 6];
 /** Lo que levantan los letreros, y lo que miden. */
 export const LETRERO = 0.3;
 export const LETRA: Punto = [1.3, 1.25];
-export const medidaDelRotulo = (texto: string): Punto => [texto.length * 0.59 + 0.35, 1.3];
+export const medidaDelRotulo = (texto: string): Punto => [texto.length * 0.62 + 0.25, 1.3];
 /** Lo ancho que es el ojo. */
 export const OJO = 1.35;
 /** Lo inclinada que se mira la lámina, en grados. */

@@ -192,7 +192,7 @@ function pared(quien: Quien, estado: Estado, { letras }: Letreros): readonly Sol
     letrero !== undefined
       ? caja(`letra-${quien}`, pieza, [lx, MESA + 0.06, lz], [LETRA[0], 0.24, LETRA[1]], 'papel', {
           luz,
-          impresos: [letra(letraDe(quien), 1.2)],
+          impresos: [letra(letraDe(quien), 1.38)],
           aparte: [0, 2.2, 0],
           turno: 0.2,
         })
@@ -302,7 +302,7 @@ function ojo(estado: Estado, { rotulo }: Letreros): readonly Solido[] {
     vista('vista-derecha', porLaDerecha),
     caja('ojo-donde', pieza, [rx, MESA + 0.06, rz], [ancho, 0.24, fondo], 'papel', {
       luz,
-      impresos: [letra(donde, 0.98)],
+      impresos: [letra(donde, 1.1)],
       ...junto,
     }),
     elRayo(),
@@ -514,7 +514,8 @@ function imagen(estado: Estado): readonly Solido[] {
 
 /* — El árbol —————————————————————————————————————————————————————————————————————————————————————————————————— */
 
-const ARBOL = { x: 11.1, z: -2.4, ancho: 21, fondo: 17.2, primero: -9.55, nivel: 2.3, paso: 2 } as const;
+/** La mesa llega hasta debajo de la cuenta, para que al mirar el árbol se vea también la que se está haciendo. */
+const ARBOL = { x: 11.1, z: -0.3, ancho: 21, fondo: 21.4, primero: -9.55, nivel: 2.3, paso: 2 } as const;
 
 /**
  * Dónde va cada nodo: su nivel, y en qué columna. Las columnas siguen el árbol de izquierda a derecha, con lo de delante de
@@ -540,7 +541,7 @@ function enElArbol(sitios: readonly Sitio[]): ReadonlyMap<Quien, Planta> {
   );
 }
 
-const NODO = { ancho: 1.8, fondo: 1.55 } as const;
+const NODO = { ancho: 1.9, fondo: 1.6 } as const;
 const [SIN_MIRAR, ESPERA, YA_ESTA] = [0.55, 1.5, 0.24];
 /** Las ramas pasan por debajo de la cara de los nodos, también de los que ya están hundidos. */
 const RAMA = 0.11;
@@ -569,8 +570,8 @@ function nodo(quien: Quien, donde: Planta | undefined, estado: Estado): Solido {
       luz: 0.5 * luzDe(estado, quien, pieza),
       impresos:
         signo === ''
-          ? [letra(letraDe(quien), 1.25, [0, 0], tinta)]
-          : [letra(letraDe(quien), 1.25, [-0.38, 0], tinta), letra(signo, 1.25, [0.44, 0], tinta)],
+          ? [letra(letraDe(quien), 1.4, [0, 0], tinta)]
+          : [letra(letraDe(quien), 1.4, [-0.42, 0], tinta), letra(signo, 1.4, [0.46, 0], tinta)],
       aparte: [0, 1.2, 0],
       turno: 0.3,
     },
@@ -588,7 +589,7 @@ function ramas({ nodo: suyo }: Sitio, donde: ReadonlyMap<Quien, Planta>, estado:
     const signo = que === 'delante' ? -1 : 1;
     const hijo = suyo[que];
     const [hx, hz] =
-      hijo === null ? [x + 0.72 * signo, z + 1.6] : (donde.get(hijo.pared.id) ?? [x, z + ARBOL.nivel]);
+      hijo === null ? [x + 0.72 * signo, z + 1.5] : (donde.get(hijo.pared.id) ?? [x, z + ARBOL.nivel]);
     const suelta = hijo === null && puesto;
     const baldosa = `vacio-${quien}-${que}`;
     const encontrada = estado.hueco?.de === quien && estado.hueco.lado === que;
@@ -629,14 +630,14 @@ function arbol(estado: Estado): readonly Solido[] {
   const [bx, bz] = donde.get('B') ?? [x, z];
   // Los dos letreros van a los lados de B, y solo en el árbol en el que caben.
   const caben = donde.has('E2') && estado.puestos.includes('B');
-  const letrero = (que: Lado, texto: string, corre: number): Solido => {
+  const letrero = (que: Lado, texto: string, [corre, baja]: Planta): Solido => {
     const { material, tinta } = FONDO[que];
     if (!caben) return guardada(`letrero-${que}`, que, [x, z], material);
-    const mide: V3 = [texto.length * 0.66 + 0.3, 0.12, 1.25];
-    return caja(`letrero-${que}`, que, [bx + corre, MESA, bz - 0.1], mide, material, {
+    const mide: V3 = [texto.length * 0.8 + 0.05, 0.12, 1.3];
+    return caja(`letrero-${que}`, que, [bx + corre, MESA, bz + baja], mide, material, {
       luz: 0.5 * luzDe(estado, que),
-      impresos: [letra(texto, 1.1, [0, 0], { tinta })],
-      aparte: [0, 0.6, 0],
+      impresos: [letra(texto, 1.33, [0, 0], { tinta })],
+      aparte: [0, 1.5, 0],
       turno: 0.3,
     });
   };
@@ -669,8 +670,8 @@ function arbol(estado: Estado): readonly Solido[] {
       luz: POCA * luzDe(estado, 'arbol'),
       turno: 0,
     }),
-    letrero('delante', 'delante', -3.7),
-    letrero('detras', 'detrás', 4.3),
+    letrero('delante', 'delante', [-4.1, 0.25]),
+    letrero('detras', 'detrás', [4.4, 0.1]),
     ...LADOS.map(monton),
     ...QUIENES.flatMap((quien): readonly Solido[] => {
       const sitio = sitios.find(({ nodo: { pared: suya } }) => suya.id === quien);
@@ -690,14 +691,14 @@ function arbol(estado: Estado): readonly Solido[] {
 
 const cuenta = (estado: Estado): Solido => {
   const { tira } = estado;
-  return caja('cuenta', 'cuenta', [ARBOL.x, 0, 8.6], [ARBOL.ancho, MESA, 3.6], 'papel', {
+  return caja('cuenta', 'cuenta', [ARBOL.x, MESA, 8.45], [ARBOL.ancho - 0.7, 0.14, 3.2], 'papel', {
     luz: 0.35 * luzDe(estado, 'cuenta'),
     impresos: tira.map((texto, i) => letra(texto, 1.05, [0, tira.length === 1 ? 0 : 1.5 * (i - 0.5)])),
     turno: 0,
   });
 };
 
-const SALIDA = { x: 23.95, z: -0.3, ancho: 3.5, fondo: 21.4, primero: -8.15, paso: 1.93 } as const;
+const SALIDA = { x: 24.1, z: -0.3, ancho: 3.8, fondo: 21.4, primero: -8.15, paso: 1.93 } as const;
 
 function salida(estado: Estado): readonly Solido[] {
   const pieza = 'salida';
@@ -706,11 +707,11 @@ function salida(estado: Estado): readonly Solido[] {
     caja('mesa-de-salida', pieza, [x, 0, z], [ancho, MESA, fondo], 'plastico', {
       tono: 0.3,
       luz: POCA * luzDe(estado, pieza),
-      impresos: [letra('sale', 1.15, [0, -9.9], { tinta: 'claro' })],
+      impresos: [letra('sale', 1.5, [0, -9.75], { tinta: 'claro' })],
       turno: 0,
     }),
     {
-      ...caja('huecos', pieza, [x, MESA, primero], [2.9, 0.04, 1.68], 'resina', { turno: 0 }),
+      ...caja('huecos', pieza, [x, MESA, primero], [3.1, 0.04, 1.68], 'resina', { turno: 0 }),
       copias: { cuantas: [1, 1, QUIENES.length], paso: [0, 0, paso] },
     },
     ...QUIENES.map((_, i): Solido => {
@@ -722,10 +723,10 @@ function salida(estado: Estado): readonly Solido[] {
       // Entre paréntesis, como en el programa, las que dan la espalda al ojo.
       const deEspaldas = suya !== undefined && lado(suya, estado.ojo) <= 0;
       const [material, tono] = COLOR[quien];
-      return caja(id, pieza, [en[0], MESA + 0.04, en[1]], [2.75, 0.5, 1.55], material, {
+      return caja(id, pieza, [en[0], MESA + 0.04, en[1]], [2.95, 0.5, 1.55], material, {
         tono,
         luz: 0.5 * luzDe(estado, quien),
-        impresos: [letra(deEspaldas ? `(${letraDe(quien)})` : letraDe(quien), 1.25, [0, 0], tintaDe(quien))],
+        impresos: [letra(deEspaldas ? `(${letraDe(quien)})` : letraDe(quien), 1.45, [0, 0], tintaDe(quien))],
         aparte: [0, 1.1, 0],
         turno: 0.4,
       });

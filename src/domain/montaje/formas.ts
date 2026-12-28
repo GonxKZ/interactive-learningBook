@@ -165,6 +165,30 @@ export function enCuesta(solido: Solido, grados = 35): Solido {
   };
 }
 
+export interface Atril {
+  /** Lo que se gira lo que se apoya en él. */
+  readonly giro: V3;
+  /** El punto que está a `x` del centro, a `sube` del borde de delante, cuesta arriba, y a `encima` del tablero. */
+  readonly punto: (x: number, sube: number, encima?: number) => V3;
+}
+
+/**
+ * Un plano en cuesta, de cara a quien lee, para apoyar en él filas de casillas y de fichas. `en` es el centro de su borde de
+ * delante. Se pone cada cosa en su `punto`, que es el centro de su base, y con su `giro`.
+ */
+export function atril([x0, y0, z0]: V3, grados = 35): Atril {
+  const angulo = (grados * Math.PI) / 180;
+  const [seno, coseno] = [Math.sin(angulo), Math.cos(angulo)];
+  return {
+    giro: [grados, 0, 0],
+    punto: (x, sube, encima = 0) => [
+      x0 + x,
+      y0 + sube * seno + encima * coseno,
+      z0 - sube * coseno + encima * seno,
+    ],
+  };
+}
+
 /** Los sitios de `cuantos` puestos a la misma distancia, con el centro de la fila en `centro`. */
 export const enFila = (
   cuantos: number,

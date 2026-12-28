@@ -158,9 +158,11 @@ Calcular es ir del primero al último y dejar cada resultado en otro array:
 
 Cuando le toca a un signo, sus dos lados ya están hechos. Ya no hay unas llamadas dentro de otras, y por eso la suma de medio millón de unos salió bien. Hay una petición de memoria en lugar de siete. Y como un sitio del array sigue valiendo aunque el array se mude, el árbol se puede escribir en un archivo tal como está y volver a leerlo de una vez.
 
+Aquí están los mismos siete nodos de las tres maneras. En la primera se puede seguir la pregunta de objeto en objeto y ver quién se queda esperando. Haz luego la misma cuenta en el array y busca qué se ha perdido por el camino, porque algo se ha perdido. Una pista es que el `1 + 2` da siempre 3 y alguien querrá dejarlo hecho.
+
 <Lamina id="lam-tres-arboles-de-l" recorrido="de-llamada-en-llamada" />
 
-Lo que se pierde es la facilidad para cambiarlo. Si alguien sustituye el `3 - 4` por una cuenta más larga, hay que correr todo lo que va detrás y corregir los sitios que se han movido, cuando con objetos bastaba con cambiar una dirección. Un editor de reglas, donde se cambia a cada momento y se calcula una vez, prefiere los objetos. El juego en marcha, donde no cambia nada y se calcula sesenta veces por segundo, prefiere el array.
+Para dejar hecha la suma, con objetos bastó con crear uno y cambiar una dirección. En el array se corrieron cuatro nodos y hubo que corregir dos números. Lo que se pierde es la facilidad para cambiarlo, y cuanto más largo es el array, más se nota. Un editor de reglas, donde se cambia a cada momento y se calcula una vez, prefiere los objetos. El juego en marcha, donde no cambia nada y se calcula sesenta veces por segundo, prefiere el array.
 
 ## Con un orden fijo tampoco hacen falta los sitios
 

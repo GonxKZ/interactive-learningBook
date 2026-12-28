@@ -142,7 +142,6 @@ const SIN_CONTAR = [
   'lam-dos-arboles-de-prefijos',
   'lam-dos-escenarios-indistinguibles',
   'lam-dos-espacios-una-memoria',
-  'lam-dos-fases-de-paxos',
   'lam-dos-fases-del-desenrollado',
   'lam-dos-invariantes',
   'lam-dos-maneras-de-esperar',

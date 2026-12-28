@@ -125,6 +125,13 @@ const lamina: Lamina = {
       ['16', '10006'],
     ),
     cambio(
+      'mitad',
+      'bucles',
+      'La división, fuera',
+      '`mitad.1 = div_e fuerza.1, 2`, en el bloque de antes del bucle.',
+      'Se hace una vez, y vale para todos los golpes.',
+    ),
+    cambio(
       'producto',
       'bucles',
       'El producto se queda',
@@ -178,7 +185,7 @@ const lamina: Lamina = {
     {
       tipo: 'necesita',
       desde: 'bucles/producto',
-      hacia: 'bucles',
+      hacia: 'bucles/mitad',
       explicacion: 'Multiplica la mitad que se ha calculado fuera.',
     },
     {
@@ -200,6 +207,24 @@ const lamina: Lamina = {
         },
         { pieza: 'constantes/cero', texto: 'Queda una suma que no hace nada, una vez por golpe.' },
         { pieza: 'valores', texto: 'Y este pase la quita. De ahí salen mil instrucciones menos.' },
+      ],
+    },
+    {
+      id: 'la-division-repetida',
+      titulo: 'Qué pasa con las dos mitades',
+      pasos: [
+        { pieza: 'antes/mitades', texto: 'La misma división, dos veces en cada golpe.' },
+        { pieza: 'valores', texto: 'La segunda da lo mismo que la primera, y se quita.' },
+        {
+          pieza: 'bucles/mitad',
+          texto:
+            'La que queda tampoco cambia de un golpe a otro. Se hace una vez, antes de entrar en el bucle.',
+        },
+        {
+          pieza: 'bucles/producto',
+          texto:
+            'El producto se queda dentro. Si no cabe, el programa falla, y sin golpes no tiene que fallar.',
+        },
       ],
     },
   ],

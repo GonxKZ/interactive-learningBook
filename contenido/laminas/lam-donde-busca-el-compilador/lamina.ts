@@ -254,9 +254,12 @@ const lamina: Lamina = {
           pieza: 'llamada/argumento',
           texto: '`p` es un `geo::Punto`, y su tipo dice en qué otro sitio se puede mirar.',
         },
-        { pieza: 'freno', texto: 'La primera ha dado con una función corriente. La barrera se levanta.' },
-        { pieza: 'tipos/suyo', texto: '`Punto` está declarado en `geo`. Allí hay un `avisar`.' },
-        { pieza: 'tipos/bases', texto: '`Punto` no hereda de nadie. Aquí no hay dónde mirar.' },
+        {
+          pieza: 'freno',
+          texto: 'La primera ha dado con una función corriente, así que la barrera se levanta.',
+        },
+        { pieza: 'tipos/suyo', texto: '`Punto` está declarado en `geo`, y allí hay un `avisar`.' },
+        { pieza: 'tipos/bases', texto: '`Punto` no hereda de nadie, así que aquí no hay dónde mirar.' },
         { pieza: 'tipos/huecos', texto: 'Tampoco lleva nada entre ángulos.' },
         { pieza: 'tipos/amigas', texto: 'Dentro de `Punto` hay una más, declarada con `friend`.' },
         { pieza: 'reunidas', texto: 'Las dos nuevas se juntan con la de `app`. Son tres.' },
@@ -271,7 +274,7 @@ const lamina: Lamina = {
       id: 'un-metodo-en-medio',
       titulo: 'Un método en medio',
       pasos: [
-        { pieza: 'fuera/bloque', texto: 'Se empieza igual. En el bloque no está.' },
+        { pieza: 'fuera/bloque', texto: 'Se empieza igual, y en el bloque no está.' },
         {
           pieza: 'fuera/clase',
           texto: '`Alarma` tiene ahora un método `avisar(int)`. La búsqueda se para aquí y no llega a `app`.',
@@ -279,7 +282,7 @@ const lamina: Lamina = {
         { pieza: 'freno', texto: 'Lo que ha dado es un método, y la barrera se queda bajada.' },
         {
           pieza: 'reunidas',
-          texto: 'Hay una sola. Pide un `int`, y un punto no se convierte en `int`: no compila.',
+          texto: 'Hay una sola y pide un `int`. Un punto no se convierte en `int`, así que no compila.',
         },
       ],
     },
@@ -289,13 +292,13 @@ const lamina: Lamina = {
       pasos: [
         {
           pieza: 'fuera/bloque',
-          texto: 'La función tiene dentro la línea `void avisar(int);`. No se busca más allá.',
+          texto: 'La función tiene dentro la línea `void avisar(int);`, y no se busca más allá.',
         },
         {
           pieza: 'freno',
-          texto: 'Es una función, pero está declarada en el propio bloque. La barrera no se levanta.',
+          texto: 'Es una función, pero está declarada en el propio bloque, y la barrera no se levanta.',
         },
-        { pieza: 'reunidas', texto: 'Se queda sola, y no acepta un punto. No compila.' },
+        { pieza: 'reunidas', texto: 'Se queda sola y no acepta un punto, así que no compila.' },
       ],
     },
     {
@@ -306,10 +309,10 @@ const lamina: Lamina = {
           pieza: 'fuera/bloque',
           texto: 'Aquí hay un `bool avisar = true;`. Se busca el nombre, y este nombre está.',
         },
-        { pieza: 'freno', texto: 'No es una función. La segunda búsqueda no se hace.' },
+        { pieza: 'freno', texto: 'No es una función, así que la segunda búsqueda no se hace.' },
         {
           pieza: 'reunidas',
-          texto: 'No hay ninguna función. GCC contesta que `avisar` no se puede usar como una. No compila.',
+          texto: 'No hay ninguna función, y GCC contesta que `avisar` no se puede usar como una.',
         },
       ],
     },
@@ -321,10 +324,10 @@ const lamina: Lamina = {
           pieza: 'fuera/bloque',
           texto: 'La línea `using lib::avisar;` pone aquí el nombre de una función de otra biblioteca.',
         },
-        { pieza: 'fuera/espacio', texto: 'A `app` ya no se llega. La suya ha quedado tapada.' },
+        { pieza: 'fuera/espacio', texto: 'A `app` ya no se llega, y la suya ha quedado tapada.' },
         {
           pieza: 'freno',
-          texto: 'La función sigue siendo de `lib`, y no del bloque. La barrera se levanta.',
+          texto: 'La función sigue siendo de `lib` y no del bloque, así que la barrera se levanta.',
         },
         {
           pieza: 'tipos/suyo',
@@ -342,7 +345,7 @@ const lamina: Lamina = {
       pasos: [
         { pieza: 'fuera/espacio', texto: 'En este programa `app` no tiene ningún `avisar`.' },
         { pieza: 'fuera/global', texto: 'Fuera tampoco lo hay, y no quedan más sitios.' },
-        { pieza: 'freno', texto: 'No dar con nada no es un impedimento. La barrera se levanta.' },
+        { pieza: 'freno', texto: 'No dar con nada no es un impedimento, y la barrera se levanta.' },
         { pieza: 'tipos/suyo', texto: 'El tipo de `p` lleva a `geo`, y allí están las dos.' },
         { pieza: 'reunidas', texto: 'Se llama a la de `geo`, sin haberla nombrado en ninguna parte.' },
       ],
@@ -357,7 +360,7 @@ const lamina: Lamina = {
         },
         { pieza: 'fuera/global', texto: 'Se miran los cuatro sitios, y no está en ninguno.' },
         { pieza: 'tipos', texto: 'La barrera se levanta, pero un `int` no lleva a ninguna parte.' },
-        { pieza: 'reunidas', texto: 'No hay ninguna. GCC dice que `avisar` no está declarado.' },
+        { pieza: 'reunidas', texto: 'No hay ninguna, y GCC dice que `avisar` no está declarado.' },
       ],
     },
     {
@@ -405,7 +408,7 @@ const lamina: Lamina = {
         { pieza: 'fuera/global', texto: 'La de fuera pide justo un `int`, y no se la mira.' },
         {
           pieza: 'tipos/suyo',
-          texto: 'Un `int` no se ha declarado en ningún espacio de nombres. No hay dónde ir.',
+          texto: 'Un `int` no se ha declarado en ningún espacio de nombres, así que no hay dónde ir.',
         },
         { pieza: 'reunidas', texto: 'Se llama a la de `app`, y el 7 se convierte en 7.0.' },
       ],
@@ -416,7 +419,7 @@ const lamina: Lamina = {
       pasos: [
         { pieza: 'llamada/argumento', texto: 'Se llama con un 7.' },
         { pieza: 'fuera/espacio', texto: 'En `app` hay ahora dos, una para `double` y otra para `int`.' },
-        { pieza: 'reunidas', texto: 'Van las dos a la bandeja. La global sigue sin mirarse.' },
+        { pieza: 'reunidas', texto: 'Van las dos a la bandeja, y la global sigue sin mirarse.' },
         { pieza: 'reunidas', texto: 'Se llama a la del `int`, que no tiene que convertir nada.' },
       ],
     },
@@ -427,7 +430,7 @@ const lamina: Lamina = {
         { pieza: 'llamada/nombre', texto: 'Se escribe `(avisar)(p)`.' },
         { pieza: 'fuera/espacio', texto: 'La primera búsqueda hace lo mismo de antes y se para en `app`.' },
         { pieza: 'freno', texto: 'Con los paréntesis, la segunda no se hace.' },
-        { pieza: 'reunidas', texto: 'Queda la de `app`, que pide un número. No compila.' },
+        { pieza: 'reunidas', texto: 'Queda la de `app`, que pide un número, así que no compila.' },
       ],
     },
     {
@@ -436,10 +439,10 @@ const lamina: Lamina = {
       pasos: [
         { pieza: 'llamada/argumento', texto: '`Punto` hereda ahora de `mapa::Marca`.' },
         { pieza: 'tipos/suyo', texto: 'En `geo` han quitado la suya.' },
-        { pieza: 'tipos/bases', texto: '`Marca` está en `mapa`, así que allí también se mira. Hay una.' },
+        { pieza: 'tipos/bases', texto: '`Marca` está en `mapa`, así que allí también se mira, y hay una.' },
         {
           pieza: 'reunidas',
-          texto: 'Se llama a la de `mapa`. Pide una `Marca`, y todo `Punto` lleva una dentro.',
+          texto: 'Se llama a la de `mapa`, que pide una `Marca`, porque todo `Punto` lleva una dentro.',
         },
       ],
     },
@@ -457,11 +460,17 @@ const lamina: Lamina = {
       id: 'con-el-apellido',
       titulo: 'Con `geo::` delante',
       pasos: [
-        { pieza: 'llamada/nombre', texto: 'Se escribe `geo::avisar(p)`. Ya se ha dicho dónde está.' },
+        {
+          pieza: 'llamada/nombre',
+          texto: 'Se escribe `geo::avisar(p)`, y con eso ya se ha dicho dónde está.',
+        },
         { pieza: 'fuera', texto: 'Alrededor de la llamada no se mira en ningún sitio.' },
         { pieza: 'tipos/suyo', texto: 'Se va derecho a `geo`, y se encuentra la suya.' },
-        { pieza: 'tipos/amigas', texto: 'La amiga no aparece así. En `geo` nadie ha escrito su nombre.' },
-        { pieza: 'reunidas', texto: 'Hay una sola y acepta un punto. Se la llama.' },
+        {
+          pieza: 'tipos/amigas',
+          texto: 'La amiga no aparece así, porque en `geo` nadie ha escrito su nombre.',
+        },
+        { pieza: 'reunidas', texto: 'Hay una sola y acepta un punto, así que se la llama.' },
       ],
     },
     {

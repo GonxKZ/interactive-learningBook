@@ -36,6 +36,10 @@ const lineasDe = (preparado: ProgramaPreparado, valor: Valor): readonly number[]
 
 /* — El programa ————————————————————————————————————————————————————————— */
 
+/** Un renglón que no cabe se parte, pero nunca por la mitad de una flecha. */
+const codigo = (texto: string) =>
+  texto.split(/(->)/u).map((trozo, lugar) => (trozo === '->' ? <span key={lugar}>{trozo}</span> : trozo));
+
 function Programa({ estado, pieza, preparado }: ConPrograma) {
   const filas = filasDe(estado);
   const vivas = new Set(filas.flatMap(({ valor }) => lineasDe(preparado, valor)));
@@ -63,7 +67,7 @@ function Programa({ estado, pieza, preparado }: ConPrograma) {
               data-mirada={si(miradas.has(lugar + 1))}
             >
               <i>{lugar + 1}</i>
-              <code>{texto}</code>
+              <code>{codigo(texto)}</code>
             </span>
           ))}
       </div>

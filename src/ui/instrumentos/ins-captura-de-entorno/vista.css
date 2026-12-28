@@ -67,6 +67,10 @@
     white-space: pre-wrap;
   }
 
+  .captura__linea > code > span {
+    white-space: nowrap;
+  }
+
   .captura__linea > i {
     justify-self: end;
     box-sizing: border-box;
@@ -133,6 +137,7 @@
 
   .captura__marco {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     border-inline: var(--trazo) solid var(--linea-firme);
     box-shadow: inset 0 var(--trazo) 0 var(--linea-firme);
     background: var(--papel-elevado);
@@ -182,8 +187,10 @@
     white-space: nowrap;
   }
 
+  /* Un campo no tiene número de ranura, y aprovecha su hueco. */
   .captura__ranura > .captura__campo {
-    grid-column: 2;
+    grid-column: 1 / 3;
+    padding-inline-start: var(--e2);
     color: var(--tinta-secundaria);
   }
 
@@ -198,6 +205,7 @@
 
   .captura :is(.captura__ranura, .captura__ventana) b {
     overflow: hidden;
+    max-inline-size: 12ch;
     font-weight: var(--peso-fuerte);
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -333,15 +341,17 @@
   @container vista (min-width: 28rem) {
     .captura {
       block-size: calc(min(var(--alto-de-dibujo, 19rem), 19rem) + 2 * var(--contorno));
-      grid-template: minmax(0, 1fr) auto / minmax(0, 1.1fr) minmax(0, 1fr);
+      grid-template: minmax(0, 1fr) auto / minmax(0, 1fr) 14.5rem;
       column-gap: var(--e3);
-      font-size: 0.8125rem;
     }
 
     .captura__programa {
       --renglon: 1.25rem;
       grid-row: 1 / -1;
-      font-size: 0.75rem;
+    }
+
+    .captura__memoria {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 4.75rem);
     }
   }
 
@@ -367,6 +377,11 @@
 
     .captura__programa {
       font-size: 0.5625rem;
+    }
+
+    /* Sitio para el espacio que queda al final de un renglón partido. */
+    .captura__linea > code {
+      padding-inline-end: 1ch;
     }
 
     .captura__memoria {

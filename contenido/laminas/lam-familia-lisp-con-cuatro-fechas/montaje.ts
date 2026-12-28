@@ -30,8 +30,8 @@ type Que = 'piensa' | 'hace' | 'escribe' | 'usa';
 interface Fecha {
   readonly que: Que;
   readonly en: number;
-  /** Si dura, hasta cuándo. */
-  readonly hasta?: number;
+  /** Si dura, desde cuándo y hasta cuándo. La ficha va encima, donde quepa. */
+  readonly dura?: readonly [desde: number, hasta: number];
   /** Lo que pone. Sin ella, las fuentes no dan el año justo. */
   readonly pone?: string;
   /** Todavía no ha salido. */
@@ -54,10 +54,10 @@ const TIRAS: Readonly<Record<Cual, Tira>> = {
     desde: 1955.4,
     hasta: 1965,
     fechas: [
-      { que: 'piensa', en: 1956.2, hasta: 1958, pone: '56' },
+      { que: 'piensa', en: 1956.4, dura: [1956, 1958], pone: '56' },
       { que: 'hace', en: 1958.8, pone: '58' },
       { que: 'escribe', en: 1960.3, pone: '60' },
-      { que: 'usa', en: 1962.2, hasta: 1965, pone: '60' },
+      { que: 'usa', en: 1962.2, dura: [1960, 1965], pone: '60' },
     ],
   },
   maclisp: {
@@ -66,7 +66,7 @@ const TIRAS: Readonly<Record<Cual, Tira>> = {
     desde: 1967.6,
     hasta: 1982,
     fechas: [
-      { que: 'usa', en: 1968.4, hasta: 1982 },
+      { que: 'usa', en: 1968.4, dura: [1968.4, 1982] },
       { que: 'escribe', en: 1974.3, pone: '74' },
     ],
   },
@@ -95,12 +95,12 @@ const TIRAS: Readonly<Record<Cual, Tira>> = {
   scheme: {
     nombre: 'Scheme',
     fila: 5,
-    desde: 1974.6,
+    desde: 1974.1,
     hasta: 1991.8,
     fechas: [
-      { que: 'piensa', en: 1975.6 },
-      { que: 'hace', en: 1975.6, pone: '75' },
-      { que: 'escribe', en: 1977.3, pone: '75' },
+      { que: 'piensa', en: 1975 },
+      { que: 'hace', en: 1975, pone: '75' },
+      { que: 'escribe', en: 1976.45, pone: '75' },
       { que: 'escribe', en: 1991, pone: '90' },
     ],
   },
@@ -171,19 +171,19 @@ function tira(cual: Cual, luz: number): readonly Solido[] {
       luz: luz * 0.4,
       impresos: [letra(nombre, DE_NOMBRE, [0, 0], { letra: 'interfaz' })],
     }),
-    ...fechas.flatMap(({ que, en, hasta: acaba, pone = '', falta = false }, i): readonly Solido[] => {
+    ...fechas.flatMap(({ que, en, dura, pone = '', falta = false }, i): readonly Solido[] => {
       const x = xDe(en);
       // La que se piensa y se hace a la vez: la cuadrada, encima de la redonda.
       const debajo = fechas.some((otra, j) => j < i && otra.en === en);
       return [
-        ...(acaba === undefined
+        ...(dura === undefined
           ? []
           : [
               caja(
                 `dura-${cual}-${que}`,
                 cual,
-                [(x + xDe(acaba)) / 2, arriba, z],
-                [xDe(acaba) - x, 0.14, 0.5],
+                [(xDe(dura[0]) + xDe(dura[1])) / 2, arriba, z],
+                [xDe(dura[1]) - xDe(dura[0]), 0.14, 0.5],
                 'papel',
                 { tono: -0.35, luz: luz * 0.4 },
               ),
@@ -216,7 +216,7 @@ const SALEN: readonly Salida[] = [
   { de: 'lisp', a: 'maclisp', cuando: 1964.7, llega: 1967.7 },
   { de: 'lisp', a: 'interlisp', cuando: 1964.7, llega: 1973.1 },
   { de: 'maclisp', a: 'maquinas-lisp', cuando: 1972, llega: 1973.4 },
-  { de: 'maclisp', a: 'scheme', cuando: 1969.1, llega: 1974.5 },
+  { de: 'maclisp', a: 'scheme', cuando: 1969.1, llega: 1974.2 },
   { de: 'maclisp', a: 'common-lisp', cuando: 1979.6, llega: 1980.5 },
   // Por el final de la tira: encima lleva su nombre.
   { de: 'maquinas-lisp', a: 'common-lisp', cuando: 1981.95, llega: 1983.1, sale: 0.2 },

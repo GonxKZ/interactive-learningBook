@@ -46,7 +46,7 @@ export const mesaDeMiembros: Mesa<Configuracion, Estado, Accion, Suceso> = {
       horizonte: 6,
       prediccion: {
         segun: 'las-dos-historias',
-        pregunta: '¿Qué hace `b = mover(a);` en la que tiene el destructor?',
+        pregunta: '¿Qué hace `b = std::move(a);` en la que tiene el destructor?',
         opciones: ['Mueve', 'Copia', 'No compila'],
         correcta: ([, conDestructor]) =>
           (['mueve', 'copia', 'no-compila'] as const).findIndex(
@@ -58,23 +58,23 @@ export const mesaDeMiembros: Mesa<Configuracion, Estado, Accion, Suceso> = {
       fotogramas: [0, 2, 4, 5, 6],
     },
     {
-      id: 'un-movimiento',
-      titulo: 'Copiar o mover',
+      id: 'recuperar-el-movimiento',
+      titulo: 'Recuperar el movimiento',
       invitacion:
-        'En una se ha declarado el constructor de copia y en la otra, el de movimiento. Mira cuántas de las otras funciones se lleva cada una por delante.',
-      configuracion: { declaradas: ['mueve'] },
+        'Las dos clases tienen un destructor que hace falta. En la segunda, para que se vuelva a mover, alguien ha escrito `Estela(Estela&&) = default;`. Prueba las seis líneas en las dos.',
+      configuracion: { declaradas: ['destructor'] },
       comparar: {
-        rotulos: ['El de movimiento', 'El de copia'],
-        configuracion: { declaradas: ['copia'] },
+        rotulos: ['Con el destructor', 'Y con el movimiento'],
+        configuracion: { declaradas: ['destructor', 'mueve'] },
       },
       horizonte: 6,
       prediccion: {
         segun: 'las-dos-historias',
-        pregunta: '¿Cuántas de las seis líneas no compilan con el de movimiento declarado?',
-        opciones: ['Una', 'Dos', 'Tres', 'Cuatro'],
-        correcta: ([mueve]) => noCompilan(mueve) - 1,
-        explicacion: ([mueve, copia]) =>
-          `Son ${noCompilan(mueve)}. Se queda sin las dos copias, sin el otro movimiento y sin el constructor por defecto, porque el de movimiento es también un constructor. Con el de copia declarado no compila ${noCompilan(copia)}, y los movimientos se hacen copiando.`,
+        pregunta: '¿Cuántas de las seis líneas dejan de compilar al añadirlo?',
+        opciones: ['Ninguna', 'Una', 'Dos', 'Cuatro'],
+        correcta: ([antes, despues]) => [0, 1, 2, 4].indexOf(noCompilan(despues) - noCompilan(antes)),
+        explicacion: ([antes, despues]) =>
+          `Antes no fallaba ${noCompilan(antes) === 0 ? 'ninguna' : noCompilan(antes)} y ahora fallan ${noCompilan(despues)}. Con un movimiento declarado se eliminan las dos copias, y la asignación de movimiento, que tampoco está, no tiene con qué hacerse. Falta además el constructor por defecto, porque el de movimiento ya es un constructor.`,
       },
       fotogramas: [0, 2, 4, 5, 6],
     },

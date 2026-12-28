@@ -1,0 +1,146 @@
+@import '../formas/formas.css';
+
+@layer componentes {
+  .miembros {
+    display: grid;
+    gap: 0.5rem 1rem;
+    align-items: start;
+  }
+
+  @container vista (min-width: 27rem) {
+    .miembros {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+  }
+
+  .formas .miembros__clase {
+    padding: 0.25rem 0.5rem;
+    border: var(--trazo) solid var(--linea-firme);
+    border-radius: 2px;
+    background: var(--papel-hundido);
+    font-family: var(--letra-codigo);
+    font-size: 0.75rem;
+    line-height: 1.125rem;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+  }
+
+  .miembros__lineas {
+    --via-ancha: 0.625rem;
+
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) calc(2 * var(--via-ancha) + 2px);
+  }
+
+  .miembros__fila {
+    display: grid;
+    grid-column: 1;
+    grid-template-columns: 1rem minmax(0, 1fr) auto;
+    gap: 0 0.375rem;
+    align-content: center;
+    align-items: center;
+    min-block-size: 2.125rem;
+    padding: 0.125rem 0.25rem;
+    border-block-end: var(--trazo) solid var(--linea);
+    border-inline-start: 3px solid transparent;
+    font-size: var(--letra-de-dato);
+    line-height: 1.2;
+  }
+
+  .miembros__fila > code {
+    padding: 0;
+    background: none;
+    font-family: var(--letra-codigo);
+    font-size: 0.75rem;
+    overflow-wrap: anywhere;
+  }
+
+  .miembros__fila > b {
+    font-weight: inherit;
+  }
+
+  .miembros__fila > small {
+    grid-column: 2 / -1;
+    color: var(--tinta-secundaria);
+    font-size: var(--letra-chica);
+    line-height: 1rem;
+  }
+
+  .miembros__marca {
+    grid-row: 1 / span 2;
+    inline-size: 1rem;
+    block-size: 1rem;
+    fill: none;
+    stroke: var(--tinta);
+    stroke-width: 1.25;
+    stroke-linejoin: round;
+  }
+
+  .miembros__marca[data-quien='tu'] {
+    stroke: var(--acento);
+  }
+
+  .miembros__marca[data-quien='no-esta'] {
+    stroke: var(--tinta-secundaria);
+    stroke-dasharray: 2 2;
+  }
+
+  .miembros__fila[data-ahora] {
+    border-inline-start-color: var(--acento);
+    background: var(--acento-suave);
+  }
+
+  .miembros__fila[data-pasa='no-compila'] > b {
+    text-decoration: underline wavy var(--acento);
+    text-underline-offset: 0.2em;
+  }
+
+  .miembros__fila[data-pasa='no-compila'] > code {
+    color: var(--tinta-secundaria);
+    text-decoration: line-through;
+  }
+
+  /* De la que no está a la que se usa. Cada una por su vía, que se cruzan. */
+  .miembros__flecha {
+    position: relative;
+    grid-column: 2;
+    inline-size: calc((var(--via) + 1) * var(--via-ancha));
+    margin-block: 1rem;
+    border: 1.5px solid var(--tinta);
+    border-inline-start: 0;
+    border-start-end-radius: 0.375rem;
+    border-end-end-radius: 0.375rem;
+  }
+
+  .miembros__flecha::before {
+    position: absolute;
+    inset-block-start: -6px;
+    inset-inline-start: -3px;
+    inline-size: 7px;
+    block-size: 10px;
+    background: var(--tinta);
+    print-color-adjust: exact;
+    clip-path: polygon(100% 0, 0 50%, 100% 100%);
+    content: '';
+  }
+
+  .miembros__flecha[data-encendida] {
+    border-color: var(--acento);
+  }
+
+  .miembros__flecha[data-encendida]::before {
+    background: var(--acento);
+  }
+
+  @container vista (max-width: 12rem) {
+    .formas .miembros__clase,
+    .miembros__fila,
+    .miembros__fila > code {
+      font-size: 0.5rem;
+    }
+
+    .miembros__fila > small {
+      font-size: 0.4375rem;
+    }
+  }
+}

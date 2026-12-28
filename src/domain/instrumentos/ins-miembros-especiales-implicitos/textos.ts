@@ -19,8 +19,8 @@ export const DECLARACION: Readonly<Record<Funcion, string>> = {
   defecto: 'Estela();',
   otro: 'Estela(int);',
   destructor: '~Estela();',
-  copia: 'Estela(Estela const&);',
-  'asigna-copia': 'Estela& operator=(Estela const&);',
+  copia: 'Estela(const Estela&);',
+  'asigna-copia': 'Estela& operator=(const Estela&);',
   mueve: 'Estela(Estela&&);',
   'asigna-mueve': 'Estela& operator=(Estela&&);',
 };
@@ -30,8 +30,8 @@ export const LINEA: Readonly<Record<Especial, string>> = {
   defecto: 'Estela a;',
   copia: 'Estela b = a;',
   'asigna-copia': 'b = a;',
-  mueve: 'Estela c = mover(a);',
-  'asigna-mueve': 'b = mover(a);',
+  mueve: 'Estela c = std::move(a);',
+  'asigna-mueve': 'b = std::move(a);',
   destructor: '}',
 };
 

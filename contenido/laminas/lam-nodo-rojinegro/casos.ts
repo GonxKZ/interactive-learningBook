@@ -74,6 +74,8 @@ export interface Marca {
 
 export interface Estado {
   readonly arbol: Rama;
+  /** El árbol de antes, mientras lo que cambia no se ha escrito todavía en el nodo que está abierto. */
+  readonly sinEscribir: Rama | null;
   /** Las que no están en el armazón. */
   readonly movidas: Readonly<Record<number, Donde>>;
   readonly marca: Marca | null;
@@ -88,6 +90,8 @@ const conLa8 = (izquierda: Rama, nueve = negra(9)): Rama => negra(4, DOS, roja(8
 const NUEVE_CLAVES = conLa8(negra(6, roja(5), roja(7)));
 /** Con ocho: todas menos la 5. */
 const OCHO_CLAVES = conLa8(negra(7, roja(6)));
+/** Con la 5 recién colgada: dos rojas seguidas. */
+const CON_DOS_ROJAS = conLa8(negra(7, roja(6, roja(5))));
 /** Con siete: antes de la 6. La hoja de en medio está llena. */
 const conSiete = (cuatro: Rama): Rama => negra(2, negra(1), roja(8, cuatro, negra(9)));
 
@@ -99,7 +103,9 @@ const filas = (...cuales: readonly string[]): readonly string[] => cuales.map((c
 const en = (donde: Donde, ...claves: readonly number[]): Estado['movidas'] =>
   Object.fromEntries(claves.map((clave) => [clave, donde]));
 
-export const REPOSO: Estado = { arbol: NUEVE_CLAVES, movidas: {}, marca: null, luces: [] };
+export const REPOSO: Estado = {
+  ...{ arbol: NUEVE_CLAVES, sinEscribir: null, movidas: {}, marca: null, luces: [] },
+};
 const conMarca = (marca: Marca | null, ...luces: readonly string[]): Estado => ({
   ...{ ...REPOSO, marca, luces },
 });
@@ -151,8 +157,8 @@ const PASOS: Readonly<Record<string, readonly Estado[]>> = {
   ],
   'meter-la-5': [
     { ...con(OCHO_CLAVES, 'bandeja-7'), marca: { dice: '5', clave: 5, piso: 4 } },
-    con(conLa8(negra(7, roja(6, roja(5)))), ...fichas(6, 5), ...alambres(6, 5), 'casilla-5'),
-    con(NUEVE_CLAVES, ...fichas(6), ...alambres(5, 6, 7)),
+    con(CON_DOS_ROJAS, ...fichas(6, 5), ...alambres(6, 5), 'casilla-5'),
+    { ...con(NUEVE_CLAVES, ...fichas(6), ...alambres(5, 6, 7)), sinEscribir: CON_DOS_ROJAS },
     con(NUEVE_CLAVES, 'fila-color', ...filas('padre', 'derecho')),
   ],
   'meter-la-6': [

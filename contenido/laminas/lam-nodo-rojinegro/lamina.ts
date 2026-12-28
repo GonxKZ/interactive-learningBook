@@ -316,12 +316,13 @@ const lamina: Lamina = {
         },
         {
           pieza: 'arbol/llena',
-          texto: 'Un giro lo arregla. La 6 sube, la 7 baja a su derecha, y se cambian los colores.',
+          texto:
+            'Un giro lo arregla. La 6 sube, la 7 baja a su derecha, y se cambian los colores. En la memoria ningún nodo se mueve de sitio.',
         },
         {
           pieza: 'nodo',
           texto:
-            'En el nodo de la 6 se han escrito el color, el padre y el hijo derecho. En el dibujo de los nodos anchos no se ha movido nada.',
+            'Solo se escribe en ellos. En el de la 6 cambian el color, el padre y el hijo derecho. En los nodos anchos de delante todo sigue igual.',
         },
       ],
     },

@@ -271,7 +271,7 @@ const LARGO = subeDe(0) + FILA.fondo / 2 + 0.25;
 function elNodo(estado: Estado): readonly Solido[] {
   const rotulo = (texto: string, x: number) => letra(texto, 1.1, [x, 0], { letra: 'interfaz' });
   const media = FILA.ancho / 2;
-  const suyo = nodosDe(estado.arbol).find(({ clave }) => clave === ABIERTO);
+  const suyo = nodosDe(estado.sinEscribir ?? estado.arbol).find(({ clave }) => clave === ABIERTO);
   const filas = filasDe(suyo);
   const color = suyo?.color === 'negra' ? 1 : 0;
   /** Al despiezarlo, la pareja se separa de lo que hace falta para el árbol. */

@@ -21,7 +21,6 @@ import {
 } from '#dominio/instrumentos/ins-unidades-de-codigo/piezas.ts';
 import type { Estado, Respuesta } from '#dominio/instrumentos/ins-unidades-de-codigo/piezas.ts';
 import {
-  conMiles,
   enHexadecimal,
   escribir,
   leer,
@@ -29,6 +28,7 @@ import {
   MAXIMO_DE_LETRAS,
   NOMBRES,
 } from '#dominio/instrumentos/ins-unidades-de-codigo/textos.ts';
+import { numeroEscrito } from '#dominio/texto/numeros.ts';
 import { registrarVista } from '../../laboratorio/vista.ts';
 import type { PropsDeVista, Viaje } from '../../laboratorio/vista.ts';
 import { useSeguir } from '../comun/asomar.ts';
@@ -179,7 +179,7 @@ function valorDe(estado: Estado, lenguaje: Lenguaje, cual: Respuesta): string {
   const puntos = llegadas(estado);
   const { longitud, bytes, total } = guardar(lenguaje, puntos);
   if (cual === 'longitud') return `${longitud}`;
-  if (cual !== 'corte') return `${conMiles(cual === 'bytes' ? bytes : total)} bytes`;
+  if (cual !== 'corte') return `${numeroEscrito(cual === 'bytes' ? bytes : total)} bytes`;
   return loQueDa(lenguaje, puntos, estado.corte ?? 0) ?? 'se para';
 }
 

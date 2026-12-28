@@ -256,6 +256,12 @@
       gap: var(--e1);
     }
 
+    /* El margen de la lista, donde se dibuja el contorno de lo tocado, no le quita sitio al rótulo. */
+    .unidades__cabeza {
+      position: relative;
+      z-index: 1;
+    }
+
     .unidades__respuestas > .unidades__fila[data-cual='corte'] {
       min-block-size: 2rem;
       line-height: 1rem;

@@ -1,4 +1,5 @@
 /** Lo que se lee: cómo se llama cada letra, qué pasa cuando llega y qué queda al cortar. */
+import { numeroEscrito } from '../../texto/numeros.ts';
 import { cortar, guardar, LENGUAJES, puntosDe } from './guardar.ts';
 import type { Lenguaje } from './guardar.ts';
 
@@ -9,8 +10,6 @@ export const CUANTOS = ['ninguno', 'uno', 'dos', 'tres', 'cuatro'] as const;
 
 export const escribir = (puntos: readonly number[]): string => String.fromCodePoint(...puntos);
 export const enHexadecimal = (numero: number): string => numero.toString(16).padStart(2, '0');
-export const conMiles = (numero: number): string =>
-  numero < 10_000 ? `${numero}` : `${numero}`.replace(/\B(?=(?:\d{3})+$)/gu, '\u202f');
 /** Entre acentos graves. Si el lector escribe uno, se cambia por otro igual que no los cierre. */
 export const enCodigo = (texto: string): string => `\`${texto.replaceAll('`', 'ˋ')}\``;
 
@@ -58,7 +57,7 @@ function siNoCabeEnUno(antes: readonly number[], punto: number): string {
 
 export function contarLetra(antes: readonly number[], punto: number): string {
   const ahora = [...antes, punto];
-  const quien = `${alEmpezar(nombrar(punto))} es el ${conMiles(punto)}`;
+  const quien = `${alEmpezar(nombrar(punto))} es el ${numeroEscrito(punto)}`;
   const { bytes } = guardar('rust', [punto]);
   if (guardar('java', ahora).ancho === 1)
     return bytes === 1

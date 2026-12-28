@@ -1,11 +1,11 @@
 /** Las piezas: el texto con sus letras y, en cada lenguaje, los bytes de cada una y lo que contesta. */
 import type { IdPieza } from '../../compartido/identificadores.ts';
 import type { PiezaViva } from '../../laboratorios/nucleo/motor.ts';
+import { numeroEscrito } from '../../texto/numeros.ts';
 import { cortar, esAscii, guardar, LENGUAJES, traeSuUtf8 } from './guardar.ts';
 import type { Guardado, Lenguaje, Letra } from './guardar.ts';
 import {
   alEmpezar,
-  conMiles,
   CUANTOS,
   enCodigo,
   enHexadecimal,
@@ -138,7 +138,7 @@ function respuesta(estado: Estado, lenguaje: Lenguaje, cual: Respuesta): PiezaVi
     return {
       ...comun,
       nombre: `Lo que ocupan las letras en ${quien}`,
-      valor: `${conMiles(bytes)} bytes`,
+      valor: `${numeroEscrito(bytes)} bytes`,
       explicacion:
         lenguaje === 'rust'
           ? 'Son los que cuenta `len()`.'
@@ -148,7 +148,7 @@ function respuesta(estado: Estado, lenguaje: Lenguaje, cual: Respuesta): PiezaVi
     return {
       ...comun,
       nombre: `Lo que ocupa todo en ${quien}`,
-      valor: `${conMiles(total)} bytes`,
+      valor: `${numeroEscrito(total)} bytes`,
       explicacion: DE_DONDE_SALE[lenguaje](guardado, puntos),
     };
   const { corte } = estado;
@@ -219,7 +219,7 @@ export function examinar(estado: Estado, id: IdPieza): PiezaViva | null {
     id,
     padre: 'texto',
     nombre: `La letra ${lugar + 1}, ${nombrar(punto)}`,
-    valor: `\`${enHexadecimal(punto)}\`, el ${conMiles(punto)}`,
+    valor: `\`${enHexadecimal(punto)}\`, el ${numeroEscrito(punto)}`,
     explicacion:
       'Es el número que le da Unicode, su punto de código. Con él no se sabe todavía qué bytes tendrá.',
     partes: [],

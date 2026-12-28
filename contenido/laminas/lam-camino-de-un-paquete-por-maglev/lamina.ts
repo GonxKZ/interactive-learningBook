@@ -279,6 +279,7 @@ const lamina: Lamina = {
   omite: [
     'Los aparatos que en los centros grandes hay entre el router y Maglev, que también meten un paquete dentro de otro.',
     'Las cabeceras de Ethernet, que cambian en cada salto.',
+    'Las otras 65\u202f510 casillas de la tabla. Las 27 que se ven son las primeras, con lo que les toca si hay cuatro servidores.',
     'Los demás servidores y las demás máquinas Maglev, que son iguales que estas.',
   ],
   fuentes: [CAMINO, REENVIO, ELEGIR, SOBRE],

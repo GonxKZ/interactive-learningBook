@@ -1,12 +1,14 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { z } from 'zod';
 import { estaEsperando, iniciar, losEnvios } from './estado.ts';
 import type { Configuracion, DeFuera, Estado, Reglas, Renglon, Suceso } from './estado.ts';
 import { alternativas, reducir, siguiente } from './red.ts';
 
 /** Lo que imprime el programa del capítulo en cada caso. */
-const { pasos }: { readonly pasos: readonly { readonly id: string; readonly salida: string }[] } = JSON.parse(
-  readFileSync('ejemplos/llamadas-remotas/protocolo/resultados.json', 'utf8'),
+const guardado = z.object({ pasos: z.array(z.object({ id: z.string(), salida: z.string() })) });
+const { pasos } = guardado.parse(
+  JSON.parse(readFileSync('ejemplos/llamadas-remotas/protocolo/resultados.json', 'utf8')),
 );
 const impreso = (id: string): readonly string[] =>
   pasos

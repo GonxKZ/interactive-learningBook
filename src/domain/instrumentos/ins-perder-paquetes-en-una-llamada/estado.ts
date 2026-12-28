@@ -91,7 +91,9 @@ export type DeFuera =
   | { readonly tipo: 'compra'; readonly nombre: string; readonly hora: number }
   | { readonly tipo: 'se-apaga' | 'vuelve'; readonly quien: Quien; readonly hora: number };
 /** Lo primero de la cola: un paquete que llega o se pierde, o una alarma que suena. */
-export type DeLaRed = { readonly tipo: 'llega' | 'se-pierde' | 'dos-veces' | 'suena' };
+export interface DeLaRed {
+  readonly tipo: 'llega' | 'se-pierde' | 'dos-veces' | 'suena';
+}
 export type Accion = DeFuera | DeLaRed;
 
 /** Lo que el lector puede estropear, y cuántas veces. */

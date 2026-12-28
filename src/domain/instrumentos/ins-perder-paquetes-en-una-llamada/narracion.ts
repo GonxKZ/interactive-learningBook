@@ -170,7 +170,9 @@ export function describir(accion: Accion, estado: Estado): string {
       return `Se enciende el ${accion.quien}`;
     case 'suena':
       return alSonar(estado);
-    default:
+    case 'llega':
+    case 'se-pierde':
+    case 'dos-veces':
       return alPaquete(accion.tipo, estado);
   }
 }

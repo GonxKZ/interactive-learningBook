@@ -151,10 +151,9 @@ const QUE_HA_SIDO: Readonly<Record<Suerte, string>> = {
 };
 
 const CABECERA = 24;
-const bytes = new TextEncoder();
-/** Un nombre va con su longitud delante, en cuatro bytes. Una butaca ocupa otros cuatro. */
+/** Un nombre va con su longitud delante, en cuatro bytes, y aquí ninguno lleva tildes. Una butaca ocupa otros cuatro. */
 const loQueMide = ({ nombre, butaca }: Paquete): number =>
-  CABECERA + (nombre === null ? 0 : 4 + bytes.encode(nombre).length) + (butaca === null ? 0 : 4);
+  CABECERA + (nombre === null ? 0 : 4 + nombre.length) + (butaca === null ? 0 : 4);
 
 function delEnvio({ reglas }: Estado, { envio, de, hora, paquete, suerte }: Envio): PiezaViva {
   const { clase, pideAcuse, conversacion, numero, identificador, nombre, butaca } = paquete;

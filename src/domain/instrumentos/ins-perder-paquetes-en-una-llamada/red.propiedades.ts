@@ -1,12 +1,14 @@
 /** Todo lo que les puede pasar a los siete primeros paquetes de dos compras, como en `todas.py`. */
 import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
+import { z } from 'zod';
 import { estaEsperando, iniciar } from './estado.ts';
 import type { Accion, DeFuera, DeLaRed, Estado, Reglas } from './estado.ts';
 import { reducir } from './red.ts';
 
-const { pasos }: { readonly pasos: readonly { readonly id: string; readonly salida: string }[] } = JSON.parse(
-  readFileSync('ejemplos/llamadas-remotas/protocolo/resultados.json', 'utf8'),
+const guardado = z.object({ pasos: z.array(z.object({ id: z.string(), salida: z.string() })) });
+const { pasos } = guardado.parse(
+  JSON.parse(readFileSync('ejemplos/llamadas-remotas/protocolo/resultados.json', 'utf8')),
 );
 const impreso =
   pasos

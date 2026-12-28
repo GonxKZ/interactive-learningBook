@@ -126,7 +126,10 @@ export function reducir(estado: Estado, accion: Accion): Paso {
       return apagar(estado, accion);
     case 'vuelve':
       return encender(estado, accion);
-    default:
+    case 'llega':
+    case 'se-pierde':
+    case 'dos-veces':
+    case 'suena':
       return ocurrir(estado, accion);
   }
 }

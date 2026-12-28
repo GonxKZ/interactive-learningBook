@@ -1,6 +1,7 @@
 /**
- * La tabla entera, con un candado por cada sitio que puede ser constante, y debajo la casilla que se está probando: sus
- * cuatro líneas y lo que hay en la memoria.
+ * La tabla entera, con un candado por cada sitio que puede ser constante, y debajo la casilla que se está probando: lo que
+ * hay en la memoria y sus cuatro líneas. En ese orden, para que en un teléfono se vean a la vez la línea que se ejecuta y
+ * lo que cambia.
  *
  * Un tipo son dos candados, el de la letra y el del puntero de en medio. En la memoria hay otros dos, que son de verdad:
  * los de los objetos que nacieron constantes. El hueco está en que `q` puede creer una cosa y ser otra.
@@ -193,8 +194,8 @@ function Vista({ estado, pieza, relacion, paso }: Props) {
           </p>
         </div>
         <div className="calificacion__prueba">
-          <Programa estado={estado} pieza={pieza} />
           <Memoria estado={estado} pieza={pieza} relacion={relacion} />
+          <Programa estado={estado} pieza={pieza} />
         </div>
       </Zonas>
     </Dibujo>

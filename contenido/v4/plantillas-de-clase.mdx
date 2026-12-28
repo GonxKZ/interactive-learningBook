@@ -288,6 +288,8 @@ Un <T id="tipo-producto">tipo producto</T> lleva todas sus partes a la vez. C++ 
 
 El tamaño puede cambiar con el orden, por los huecos de <T id="relleno">relleno</T> que se vieron en <C id="structs-por-dentro">Una struct por dentro</C>.
 
+<Instrumento id="ins-tamanos-de-sumas-y-productos" escena="el-orden-cuenta" />
+
 En una `struct` cada parte tiene nombre, y en las otras dos se piden por su sitio, con `first` y `second` o con `std::get<2>(trio)`. Dentro de un mes, `fila.precio` se seguirá entendiendo. `std::pair` y `std::tuple` valen para lo que aún no se sabe qué es, y por eso las usa la propia biblioteca, que tiene que devolver parejas de cosas que no conoce. Para lo demás, una `struct`.
 
 ## Un valor o nada
@@ -336,9 +338,11 @@ La tercera línea enseña que nadie barre. Se ha guardado un 9 en los cuatro pri
 
 <Lamina id="lam-variant-en-memoria" recorrido="tres-asignaciones" />
 
+<Instrumento id="ins-tamanos-de-sumas-y-productos" escena="suma-o-producto" />
+
 Igual que `optional`, tiene prohibido pedir memoria aparte <F id="07-spec-2023-wg21-cpp23-n4950" en="§22.6.3.1, párr. 1" />. El tamaño lo pone la alternativa más grande, y todas las demás ocupan lo mismo que ella. Una `variant<char, std::string>` mide 40 bytes aunque guarde una letra.
 
-<Instrumento id="ins-tamanos-de-sumas-y-productos" />
+<Instrumento id="ins-tamanos-de-sumas-y-productos" escena="elige-las-partes" />
 
 ### Una función para cada caso
 

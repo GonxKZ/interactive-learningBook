@@ -27,9 +27,12 @@ En el capítulo se pone como cualquier otra: `<Lamina id="lam-celda-dram" />`. S
 |---|---|
 | `tarjeta` | Una ficha con letra. Mide lo que pide su letra, así que no se sale |
 | `cartela` | Un letrero inclinado hacia quien lee, con su pie. Para los nombres que se leen de lejos, que tumbados salen aplastados |
+| `enCuesta` | Cualquier pieza ya hecha, apoyada en su borde de delante y vuelta hacia quien lee |
+| `dePie` | Una placa a plomo, con la letra de frente, o echada un poco hacia atrás como un atril |
 | `celdas` | Bytes, registros, las casillas de una cola, con lo que se escriba al pie de cada una |
 | `bandeja` | El suelo de un grupo, a la medida de lo que lleva encima |
 | `flecha` | Quién apunta a quién. Recogida, se queda en su principio, y al tenderse se la ve salir |
+| `flechaConCodos` | Lo mismo, dando un rodeo: dobla en los puntos que se le digan, para no cruzar por encima de una letra |
 | `sitiosDelArbol` | Dónde va cada nodo de un árbol sin que se pisen |
 | `enFila`, `limites`, `caja`, `letra` | Lo de debajo, para lo que no encaje en lo anterior |
 | `verTodo`, `conCamara` | La cámara más cercana desde la que se ve todo, en el teléfono y en el libro abierto |

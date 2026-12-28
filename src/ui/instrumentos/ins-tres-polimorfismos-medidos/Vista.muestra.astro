@@ -1,0 +1,12 @@
+---
+/** Las tres escenas de las tres maneras de guardar figuras, cada una como sale en el capítulo. */
+import { tresPolimorfismos } from '#dominio/instrumentos/ins-tres-polimorfismos-medidos/instrumento.ts';
+import Mesa from '../../laboratorio/Mesa.astro';
+---
+
+<section aria-labelledby="muestra-ins-tres-polimorfismos-medidos">
+  <h2 id="muestra-ins-tres-polimorfismos-medidos">Tres maneras de guardar lo mismo</h2>
+  {tresPolimorfismos.escenarios.map(({ id }) => (
+    <Mesa mesa={tresPolimorfismos.ficha.id} escena={id} />
+  ))}
+</section>

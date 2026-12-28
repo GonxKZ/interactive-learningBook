@@ -188,7 +188,7 @@ class Levantable {
     this.dicho = pedir(raiz, '.dicho', HTMLElement);
     this.relatos = [...raiz.querySelectorAll<HTMLElement>('.relato')];
     this.texto = raiz.querySelector<HTMLElement>('.texto');
-    this.vuelta = ponerVuelta(raiz, pedir(raiz, '.vuelta', HTMLButtonElement), () => this.leyendo);
+    this.vuelta = ponerVuelta(raiz, pedir(raiz, '.relatos', HTMLElement), () => this.leyendo);
     this.entera = pedir(raiz, '.entera', HTMLButtonElement);
     this.entera.addEventListener('click', () => {
       // Al papel, si está levantada; si no, a verla entera.

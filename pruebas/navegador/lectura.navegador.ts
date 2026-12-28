@@ -16,13 +16,19 @@ const RAIZ = new URL('../../', import.meta.url);
 const CAPITULO = '/libro/procesos/';
 const CON_NOMBRES = 'Un procesador x86-64 lee UTF-8, igual que uno RISC-V o un Cortex-M4. '.repeat(8).trim();
 const ANCHOS = [320, 390, 768, 1024, 1440, 1920] as const;
+/** Un solo bloque que sigue durante muchas páginas, y que lleva la cuenta. */
+const LISTA_LARGA = Array.from(
+  { length: 90 },
+  (_, i) =>
+    `${i + 1}. Con el **hilo** número ${i + 1} van ${'muchos, '.repeat(i % 9)}más de los que _hacen falta_.`,
+).join('\n');
 
 let servidor: Servidor;
 test.beforeAll(async () => {
   test.setTimeout(600_000);
   const { bien, avisos } = await construir('lectura', {
     'v2/procesos.mdx': await readFile(new URL('pruebas/pagina/v2/procesos.mdx', RAIZ), 'utf8'),
-    'v2/hilos.mdx': `Un proceso puede tener varios hilos.\n\n${CON_NOMBRES}\n\n| Con guion |\n|---|\n| ${CON_NOMBRES} |`,
+    'v2/hilos.mdx': `Un proceso puede tener varios hilos.\n\n${CON_NOMBRES}\n\n| Con guion |\n|---|\n| ${CON_NOMBRES} |\n\n${LISTA_LARGA}\n\nY ya está.`,
   });
   expect(bien, avisos).toBe(true);
   servidor = await servirCarpeta(fileURLToPath(new URL('.cache/construccion/lectura/dist/', RAIZ)));
@@ -211,6 +217,69 @@ test('nada de lo que se pone y se quita al pasar la hoja obliga a componer el ca
   }));
   expect(conContadoresAparte).toEqual([]);
   expect(escondidas).toEqual([]);
+});
+
+test('la esquina se levanta en el acto, y la hoja se monta cuando eso ya se ha visto', async ({ page }) => {
+  await abrir(page);
+  const { quieta, pedida } = await page.evaluate(() => {
+    const comoVa = () => {
+      const esquina = document.querySelector('.agarre[data-paso="siguiente"]');
+      if (esquina === null) throw new Error('No hay por dónde coger la hoja');
+      return {
+        esquina: Number.parseFloat(getComputedStyle(esquina, '::after').inlineSize),
+        montada: document.querySelector('.vuelo .hoja') !== null,
+      };
+    };
+    const quieta = comoVa();
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+    return { quieta, pedida: comoVa() };
+  });
+  expect(pedida.esquina).toBeGreaterThan(2 * quieta.esquina);
+  expect(pedida.montada).toBe(false);
+  await expect(hojaEnElAire(page).locator('.hoja')).toHaveCount(1);
+  await expect(hojaEnElAire(page)).toHaveCount(0);
+  await expect(lugar(page)).toHaveText(/^Página 4 de/u);
+});
+
+test('si se pide otra hoja antes de que salga la primera, se pasan las dos', async ({ page }) => {
+  await abrir(page);
+  await page.evaluate(() => {
+    for (let i = 0; i < 2; i += 1)
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+  });
+  await expect(hojaEnElAire(page)).toHaveCount(1);
+  await expect(hojaEnElAire(page)).toHaveCount(0);
+  await expect(lugar(page)).toHaveText(/^Página 6 de/u);
+  await expect(libro(page)).not.toHaveAttribute('data-pasando');
+});
+
+test('la segunda hoja, pedida con la primera cayendo, también enseña su esquina y cae igual de despacio', async ({
+  page,
+}) => {
+  await abrir(page);
+  const { montadaEnseguida, sola, segunda } = await page.evaluate(async () => {
+    const espera = (ms: number) => new Promise((listo) => setTimeout(listo, ms));
+    const enElAire = () => document.querySelector('.vuelo') !== null;
+    const pedir = () =>
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+    const loQueTarda = async (): Promise<number> => {
+      const desde = performance.now();
+      while (enElAire()) await new Promise(requestAnimationFrame);
+      return performance.now() - desde;
+    };
+    pedir();
+    const sola = await loQueTarda();
+    pedir();
+    while (document.querySelector('.vuelo .hoja') === null) await espera(1);
+    await espera(100);
+    pedir();
+    const caida = loQueTarda();
+    await new Promise(requestAnimationFrame);
+    const montadaEnseguida = document.querySelector('.vuelo .hoja') !== null;
+    return { montadaEnseguida, sola, segunda: await caida };
+  });
+  expect(montadaEnseguida).toBe(false);
+  expect(segunda).toBeGreaterThan(0.75 * sola);
 });
 
 test('con un diálogo encima, las teclas no pasan las hojas ni cambian el tema de lo que hay debajo', async ({
@@ -499,15 +568,27 @@ test('con movimiento reducido la página cambia sin doblarse', async ({ page }) 
 });
 
 // Lo difícil es una página que empieza a mitad de algo: cada ventana dice qué tiene que quedar partido en ella.
-for (const [nombre, ventana, partido] of [
-  ['abierto por dos páginas', EN_PAPEL, 'tabla'],
-  ['en un teléfono', EN_TELEFONO, 'P'],
-  ['en un teléfono pequeño', { width: 320, height: 640 }, 'astro-code'],
-] as const) {
+for (const { nombre, ventana, partido, ruta = CAPITULO, hojear = null } of [
+  { nombre: 'abierto por dos páginas', ventana: EN_PAPEL, partido: 'tabla' },
+  { nombre: 'en un teléfono', ventana: EN_TELEFONO, partido: 'P' },
+  { nombre: 'en un teléfono pequeño', ventana: { width: 320, height: 640 }, partido: 'astro-code' },
+  // De un bloque que sigue en otras páginas se copia solo lo de esta.
+  { nombre: 'en una lista muy larga', ventana: EN_PAPEL, partido: 'OL', ruta: '/libro/hilos/' },
+  { nombre: 'en una lista, en un teléfono', ventana: EN_TELEFONO, partido: 'OL', ruta: '/libro/hilos/' },
+  { nombre: 'en un temario', ventana: EN_PAPEL, partido: 'temario', ruta: '/volumenes/2/' },
+  { nombre: 'en el glosario', ventana: EN_PAPEL, partido: 'GLO-ESTRATOS', ruta: '/glosario/', hojear: 9 },
+] satisfies readonly {
+  readonly nombre: string;
+  readonly ventana: { readonly width: number; readonly height: number };
+  readonly partido: string;
+  readonly ruta?: string;
+  /** Cuántas hojas se pasan, si no son todas. */
+  readonly hojear?: number;
+}[]) {
   test(`la hoja que se dobla lleva las mismas líneas que la página, ${nombre}`, async ({ page }) => {
-    test.setTimeout(90_000);
-    await abrir(page, ventana);
-    const { miradas, distintas, total, partidos } = await page.evaluate(async () => {
+    test.setTimeout(120_000);
+    await abrir(page, ventana, ruta);
+    const { miradas, distintas, total, partidos, llevan } = await page.evaluate(async (hojear) => {
       const paginas = document.querySelector('.hojas > .paginas');
       const caja = document.querySelector('[data-libro]');
       if (paginas === null || caja === null) throw new Error('No hay libro');
@@ -519,6 +600,18 @@ for (const [nombre, ventana, partido] of [
         '.vuelo, .vuelo .franja, .vuelo .cara { transform: none !important; clip-path: none !important; inset-inline-start: 0 !important }';
       document.head.append(planas);
 
+      /** El número que lleva delante lo que está en una lista: también tiene que ser el mismo. */
+      const numero = (nodo: Node): string => {
+        const punto = nodo.parentElement?.closest('ol > li') ?? null;
+        if (punto === null) return '';
+        let va = 0;
+        for (const uno of punto.parentElement?.children ?? []) {
+          if (!(uno instanceof HTMLLIElement) || getComputedStyle(uno).display !== 'list-item') continue;
+          va = uno.hasAttribute('value') ? uno.value : va + 1;
+          if (uno === punto) break;
+        }
+        return `${String(va)}. `;
+      };
       type Linea = readonly [texto: string, x: number, y: number];
       const lineasDe = (raiz: Element, x: number, y: number): Linea[] => {
         const lineas: Linea[] = [];
@@ -530,7 +623,8 @@ for (const [nombre, ventana, partido] of [
           if (texto === '' || textos.currentNode.parentElement?.closest('.katex-mathml') !== null) continue;
           tramo.selectNodeContents(textos.currentNode);
           for (const { left, top, width, height } of tramo.getClientRects())
-            if (width > 1 && height > 1) lineas.push([texto.slice(0, 30), left - x, top - y]);
+            if (width > 1 && height > 1)
+              lineas.push([numero(textos.currentNode) + texto.slice(0, 30), left - x, top - y]);
         }
         return lineas;
       };
@@ -549,10 +643,13 @@ for (const [nombre, ventana, partido] of [
         .map(({ className, tagName }) => (className === '' ? tagName : (className.split(' ')[0] ?? '')));
       const distintas: string[] = [];
       const miradas = new Set<number>();
-      for (let i = 1; i < Math.ceil(total / hojas); i += 1) {
+      /** Los elementos de la copia que más lleva. */
+      let llevan = 0;
+      for (let i = 1; i < Math.ceil(total / hojas) && i <= (hojear ?? Infinity); i += 1) {
         document.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
         const vuelo = document.querySelector('.vuelo');
         if (vuelo === null) throw new Error(`No se ha levantado la hoja ${i}`);
+        while (vuelo.querySelector('.hoja') === null) await new Promise(requestAnimationFrame);
         const copias = ['.cara[data-quieta]', '.cara[data-cara="anverso"]', '.cara[data-cara="reverso"]'].map(
           (cual) => vuelo.querySelector<HTMLElement>(cual),
         );
@@ -567,6 +664,7 @@ for (const [nombre, ventana, partido] of [
             .filter(([, x]) => Math.floor(x / ancho) === cual)
             .map(([texto, x, y]): Linea => [texto, x - cual * ancho, y]);
           miradas.add(cual + 1);
+          llevan = Math.max(llevan, copia.querySelectorAll('*').length);
           for (const [de, lineas] of [
             ['en la página', faltan(buenas, suyas)],
             ['en la copia', faltan(suyas, buenas)],
@@ -577,13 +675,15 @@ for (const [nombre, ventana, partido] of [
         while (document.querySelector('.vuelo') !== null)
           await new Promise((listo) => requestAnimationFrame(listo));
       }
-      return { miradas: miradas.size, distintas, total, partidos };
-    });
+      return { miradas: miradas.size, distintas, total, partidos, llevan };
+    }, hojear);
     expect(distintas).toEqual([]);
     // La que queda debajo de la última hoja no se copia: la última, salvo si el libro acaba a la izquierda.
     const debajo = ventana.width < 640 || total % 2 === 0 ? 1 : 0;
-    expect(miradas, 'todas las que se copian').toBe(total - debajo);
+    expect(miradas, 'todas las que se copian').toBe(hojear === null ? total - debajo : 2 * hojear + 1);
     expect(partidos).toContain(partido);
+    // Más de las que caben en una página, y se habría copiado un bloque entero.
+    expect(llevan).toBeLessThan(500);
   });
 }
 

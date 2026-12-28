@@ -7,8 +7,8 @@ import type { Relato } from '#dominio/anatomia/relato.ts';
 /** Las obras, por el nombre corto con el que se citan aquí. */
 export const OBRAS: Readonly<Record<string, string>> = {
   vanroy: '09-2009-van-roy-programming-paradigms-for-dummies',
-  avisar: 'ostep-2023-ch30',
-  bloqueos: 'ostep-2023-ch32',
+  avisar: '03-libro-2023-ostep-30-threads-cv',
+  bloqueos: '03-libro-2023-ostep-32-threads-bugs',
 };
 
 export const RELATOS: Readonly<Record<string, Relato>> = {

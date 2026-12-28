@@ -11,7 +11,7 @@ const goetz = {
   lugar: '«Desugaring example -- lambdas capturing immutable values»',
 };
 const jls = { recurso: '09-2026-jls27', lugar: '§15.27.2, p. 734' };
-const python = { recurso: '09-2026-python-datamodel', lugar: '«function.__closure__»' };
+const python = { recurso: '08-guide-2026-python-datamodel', lugar: '«function.__closure__»' };
 const nombres = { recurso: '09-2026-python-executionmodel', lugar: '§4.2.1' };
 const rust = {
   recurso: '10-2026-the-rust-programming-language-print',
@@ -21,7 +21,7 @@ const referencia = { recurso: '10-2026-the-rust-reference-print', lugar: '«Clos
 const malloc = { recurso: '04-especificacion-2025-man3-malloc', lugar: '«free()»' };
 const nystrom = { recurso: '06-2021-nystrom-crafting-interpreters-25-closures', lugar: '§25.2 a §25.4' };
 const gcc = { recurso: '06-2026-gcc-using-gnu-compiler-collection', lugar: '§6.12.4, p. 797' };
-const hilos = { recurso: 'ostep-2023-ch27', lugar: 'pp. 2 y 10' };
+const hilos = { recurso: '03-libro-2023-ostep-27-threads-api', lugar: 'pp. 2 y 10' };
 
 const lamina: Lamina = {
   id: 'lam-clausura-en-cinco-lenguajes',
@@ -234,6 +234,12 @@ const lamina: Lamina = {
       desde: 'en-rust/prestado',
       hacia: 'en-c/contexto',
       explicacion: 'Las dos son una dirección. En C nadie mira si sigue valiendo.',
+    },
+    {
+      tipo: 'equivale',
+      desde: 'en-rust/llevado',
+      hacia: 'en-java/copia',
+      explicacion: 'Con un entero son lo mismo, una copia dentro de la propia función.',
     },
   ],
   recorridos: [

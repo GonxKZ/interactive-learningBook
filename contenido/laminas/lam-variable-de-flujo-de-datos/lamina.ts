@@ -2,8 +2,8 @@ import type { Lamina } from '#dominio/anatomia/lamina.ts';
 
 const VAN_ROY = '09-2009-van-roy-programming-paradigms-for-dummies';
 const primitivas = { recurso: VAN_ROY, lugar: '§6.2, pp. 37 y 38' };
-const AVISAR = 'ostep-2023-ch30';
-const BLOQUEOS = 'ostep-2023-ch32';
+const AVISAR = '03-libro-2023-ostep-30-threads-cv';
+const BLOQUEOS = '03-libro-2023-ostep-32-threads-bugs';
 
 const lamina: Lamina = {
   id: 'lam-variable-de-flujo-de-datos',
@@ -139,6 +139,12 @@ const lamina: Lamina = {
       explicacion: 'Se queda parado hasta que suba.',
     },
     { tipo: 'espera', desde: 'hilo-impuesto', hacia: 'aviso', explicacion: 'Igual que `suma`.' },
+    {
+      tipo: 'describe',
+      desde: 'espera',
+      hacia: 'hilo-suma',
+      explicacion: 'Dice qué bandera tiene que subir para que siga.',
+    },
     { tipo: 'protege', desde: 'aviso', hacia: 'hueco', explicacion: 'Nadie lee antes de tiempo.' },
     { tipo: 'protege', desde: 'turno', hacia: 'hueco', explicacion: 'Solo escribe uno.' },
     { tipo: 'alimenta', desde: 'hilo-impuesto', hacia: 'variable-impuesto', explicacion: 'El 42.' },

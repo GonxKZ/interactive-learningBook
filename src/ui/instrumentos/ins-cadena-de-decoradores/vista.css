@@ -1,0 +1,110 @@
+@import '../formas/formas.css';
+
+@layer componentes {
+  .capas {
+    display: grid;
+    gap: 0.5rem;
+    grid-template-columns: minmax(0, 1fr);
+    /* Con la letra al doble en un teléfono no caben tres capas una dentro de otra, y se desliza todo junto. */
+    min-inline-size: 13.25rem;
+    font-size: var(--letra-chica);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.2;
+  }
+
+  .capas p {
+    display: flex;
+    gap: 0 0.5rem;
+    justify-content: space-between;
+    white-space: nowrap;
+  }
+
+  .capas code {
+    font-family: var(--letra-codigo);
+    font-size: var(--cuerpo-rotulo);
+  }
+
+  .capas p > span {
+    color: var(--tinta-secundaria);
+  }
+
+  /* — Los bytes ————————————————————————————————————————————————————————————————— */
+
+  /* Tiene su sitio aunque no haya pasado ninguno. */
+  .capas__bytes {
+    display: flex;
+    gap: 1px;
+    block-size: 0.875rem;
+  }
+
+  .capas__bytes > i {
+    box-sizing: border-box;
+    flex: 0 1 1rem;
+    min-inline-size: 2px;
+    border: var(--trazo) solid oklch(calc(var(--claro) - 0.22) 0.09 var(--tono));
+    background: oklch(var(--claro) 0.11 var(--tono));
+  }
+
+  .capas__bytes > [data-como='mandado'] {
+    opacity: 0.3;
+  }
+
+  .capas__bytes > [data-como='toca'] {
+    outline: var(--trazo-firme) solid var(--tinta);
+    outline-offset: -1px;
+  }
+
+  /* — Una capa dentro de otra ——————————————————————————————————————————————————— */
+
+  .capas__capa,
+  .capas__disco {
+    display: grid;
+    gap: 0.25rem;
+    grid-template-columns: minmax(0, 1fr);
+    border: var(--trazo-firme) solid var(--tinta-secundaria);
+    border-radius: 0.5rem;
+    padding: 0.25rem 0.4375rem 0.4375rem;
+    background: var(--papel-elevado);
+  }
+
+  .capas__disco {
+    border-radius: 2px;
+    background: var(--papel-hundido);
+  }
+
+  .capas__disco > .capas__bytes {
+    flex-wrap: wrap;
+    block-size: 1.8125rem;
+    align-content: start;
+  }
+
+  .capas__disco > .capas__bytes > i {
+    flex: 0 0 calc(100% / 24 - 1px);
+    block-size: 0.875rem;
+  }
+
+  .capas [data-ahora] {
+    border-color: var(--acento);
+  }
+
+  .capas [data-ahora] > p > :first-child {
+    color: var(--acento);
+    font-weight: 700;
+  }
+
+  .capas__llamadas {
+    min-block-size: var(--dedo);
+    align-items: center;
+  }
+
+  .capas__llamadas > b {
+    font-size: var(--cuerpo-rotulo);
+    font-weight: inherit;
+  }
+
+  @media (forced-colors: active) {
+    .capas__bytes > i {
+      forced-color-adjust: none;
+    }
+  }
+}

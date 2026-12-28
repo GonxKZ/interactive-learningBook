@@ -6,7 +6,7 @@ El programa, con los cortes que ya se han hecho, las siete reglas puestas en fil
 
 | Qué | Pieza | Cómo se dibuja |
 |---|---|---|
-| Una ficha | `ficha-…` | En la bandeja, y en el programa con el mismo contorno. Las palabras de L van subrayadas, los nombres acaban en redondo y los símbolos llevan puntos |
+| Una ficha | `ficha-…` | En la bandeja, cada clase con su forma. Las palabras de L tienen el filo grueso, los nombres son redondos y los símbolos van a puntos. En el programa queda una raya debajo de sus letras |
 | El cursor | `cursor` | Una cuchilla entre lo leído y lo que falta, que está en gris |
 | Lo que ha cubierto una regla | `candidata-…` | Un trazo grueso debajo de sus letras. Detrás, en gris, el texto donde se ha parado |
 | La que gana | | El trazo y el fondo de color. En un empate, la de más arriba |

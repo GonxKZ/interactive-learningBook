@@ -32,39 +32,21 @@
     color: var(--tinta-secundaria);
   }
 
-  /* Cada clase de ficha tiene su contorno. Va por fuera de la letra, así que cortar no mueve el texto. */
-  .corte-ficha {
-    border-radius: 2px;
-    background: var(--papel-elevado);
-    outline: var(--trazo) solid var(--linea-firme);
-    outline-offset: 0;
+  /* Cortar no mueve el texto: cada ficha se queda en su sitio con una raya debajo, que no llega a la de al lado. */
+  .corte-programa .corte-ficha {
+    background: linear-gradient(var(--tinta-secundaria) 0 0) center bottom / calc(100% - 3px) 2px no-repeat;
+    pointer-events: none;
   }
 
-  .corte-ficha[data-regla='palabra-reservada'],
-  .corte-ficha[data-regla='palabra-blanda'] {
-    background: var(--papel-hundido);
-    outline: 1px solid var(--tinta);
-    text-decoration: underline;
-    text-decoration-thickness: 2px;
-    text-underline-offset: 3px;
+  .corte-programa .corte-ficha[data-regla='palabra-reservada'],
+  .corte-programa .corte-ficha[data-regla='palabra-blanda'] {
+    font-weight: var(--peso-fuerte);
   }
 
-  .corte-ficha[data-regla='palabra-blanda'] {
-    text-decoration-style: dotted;
-  }
-
-  .corte-ficha[data-regla='nombre'] {
-    border-radius: 0.625em;
-  }
-
-  .corte-ficha[data-regla='simbolo'] {
-    background: none;
-    outline-style: dotted;
-  }
-
-  .corte-ficha[data-ultima] {
-    background: var(--acento-tenue);
-    outline: 2px solid var(--acento);
+  .corte-programa .corte-ficha[data-ultima] {
+    background:
+      linear-gradient(var(--acento) 0 0) center bottom / calc(100% - 3px) 3px no-repeat,
+      var(--acento-tenue);
   }
 
   /* La cuchilla no ocupa sitio en el renglón. */
@@ -124,12 +106,39 @@
     min-inline-size: var(--dedo);
     min-block-size: var(--dedo);
     padding-inline: 0.375rem;
+    border: var(--trazo) solid var(--linea-firme);
+    border-radius: 2px;
     background: var(--papel-elevado);
     font: var(--letra-de-dato) / 1.2 var(--letra-codigo);
     white-space: pre;
   }
 
+  /* Cada clase tiene su forma: las palabras de L, con filo grueso; los nombres, redondos, y los símbolos, a puntos. */
+  .corte-bandeja .corte-ficha[data-regla='palabra-reservada'],
+  .corte-bandeja .corte-ficha[data-regla='palabra-blanda'] {
+    border: 2px solid var(--tinta);
+    font-weight: var(--peso-fuerte);
+  }
+
+  .corte-bandeja .corte-ficha[data-regla='palabra-blanda'] {
+    border-style: dashed;
+  }
+
+  .corte-bandeja .corte-ficha[data-regla='nombre'] {
+    border-radius: 0.75rem;
+  }
+
+  .corte-bandeja .corte-ficha[data-regla='simbolo'] {
+    border-style: dotted;
+  }
+
+  .corte-bandeja .corte-ficha[data-regla='fin'] {
+    border-style: dashed;
+    font-family: var(--letra-interfaz);
+  }
+
   .corte-bandeja .corte-ficha[data-ultima] {
+    border-color: var(--acento);
     background: var(--acento-tenue);
   }
 

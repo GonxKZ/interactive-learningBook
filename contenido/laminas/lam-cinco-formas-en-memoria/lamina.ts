@@ -431,7 +431,7 @@ const lamina: Lamina = {
     },
     {
       id: 'un-tres-en-la-tabla',
-      titulo: 'Un número que no es de ninguna clase',
+      titulo: 'El número de la clase, mal escrito',
       pasos: [
         {
           pieza: 'fila/clase',
@@ -441,6 +441,11 @@ const lamina: Lamina = {
           pieza: 'fila/clase',
           texto:
             'Alguien escribe un 3. La tabla se ha acabado, y el programa toma por una dirección lo que haya detrás y salta a ella.',
+        },
+        {
+          pieza: 'fila/clase',
+          texto:
+            'Un 2 sí está en la tabla, y es la metralla. Los datos siguen siendo los de un humo, pero desde ahora cae y rebota como ella, y nada avisa.',
         },
         {
           pieza: 'variant/indice',
@@ -525,6 +530,27 @@ const lamina: Lamina = {
           pieza: 'ecs/entidad',
           texto:
             'El último se muda al hueco, columna por columna. La 12 está ahora en la primera fila, y la tabla tiene una menos.',
+        },
+      ],
+    },
+    {
+      id: 'olvidar-un-array',
+      titulo: 'Se apaga un humo y se olvida un array',
+      pasos: [
+        {
+          pieza: 'arrays/x/este',
+          texto:
+            'Quedan siete humos, del 0 al 6. Se apaga el 5, y para que no haya huecos el último tiene que ocupar su puesto en todos los arrays.',
+        },
+        {
+          pieza: 'arrays/otros',
+          texto:
+            'Se ha mudado en todos menos en el de las alturas. El humo que hay en el puesto 5 tiene las velocidades del 6 y la altura del que se ha apagado.',
+        },
+        {
+          pieza: 'arrays/otros',
+          texto:
+            'Nace el 7. En los demás arrays le toca el puesto 6, pero en el de las alturas ya hay siete, y la suya cae en el siguiente. Se pinta a la altura del 6, y cada uno que nazca, a la del anterior.',
         },
       ],
     },

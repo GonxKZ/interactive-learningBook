@@ -6,7 +6,7 @@
  * lo que lo dice a la clase que toca. En los otros está a la entrada, porque dentro no hay nada más que humo.
  */
 import type { EstadoDelPaso } from '#dominio/montaje/contrato.ts';
-import { caja, cartela, conCamara, flecha, letra, pasosDe } from '#dominio/montaje/formas.ts';
+import { caja, conCamara, flecha, flechaConCodos, letra, pasosDe } from '#dominio/montaje/formas.ts';
 import type { Mas } from '#dominio/montaje/formas.ts';
 import type { Material, Montaje, Solido, V3 } from '#dominio/montaje/montaje.ts';
 
@@ -23,8 +23,8 @@ export interface Estado {
   readonly habla: string | null;
   /** Lo que hay en la fila y en el variant. Si no se dice, un humo. */
   readonly clase?: Clase;
-  /** Un número escrito a mano en la fila que no es de ninguna clase. */
-  readonly escrito?: 3;
+  /** Un número mal escrito en la fila: el de la metralla o uno que no es de ninguna clase. */
+  readonly escrito?: 2 | 3;
   /** Lo que hay que leer para moverlo sube, y lo demás se queda abajo. */
   readonly seLee?: true;
   /** La línea de la `x` sube entera, porque de la memoria llega entera. */
@@ -32,6 +32,8 @@ export interface Estado {
   readonly sistema?: Sistema;
   /** Se quita del ECS: todavía está, ha dejado su hueco o lo ha tapado el último. */
   readonly seApaga?: 'esta' | 'hueco' | 'tapado';
+  /** Se quita de los arrays olvidándose del de las `y`: todavía está, el último lo ha tapado o ya ha nacido otro. */
+  readonly olvido?: 'esta' | 'tapado' | 'nace';
 }
 export const REPOSO: Estado = { en: 'todos', habla: null };
 export const estadoDelPaso = pasosDe<Estado>({
@@ -54,6 +56,7 @@ export const estadoDelPaso = pasosDe<Estado>({
   'un-tres-en-la-tabla': [
     { en: 'fila', habla: 'fila/clase' },
     { en: 'fila', habla: 'fila/clase', escrito: 3 },
+    { en: 'fila', habla: 'fila/clase', escrito: 2 },
     { en: 'variant', habla: 'variant/indice' },
     { en: 'objeto', habla: 'objeto/tabla' },
   ],
@@ -74,6 +77,11 @@ export const estadoDelPaso = pasosDe<Estado>({
     { en: 'ecs', habla: 'ecs/entidad', seApaga: 'esta' },
     { en: 'ecs', habla: null, seApaga: 'hueco' },
     { en: 'ecs', habla: 'ecs/entidad', seApaga: 'tapado' },
+  ],
+  'olvidar-un-array': [
+    { en: 'arrays', habla: 'arrays/x/este', olvido: 'esta' },
+    { en: 'arrays', habla: 'arrays/otros', olvido: 'tapado' },
+    { en: 'arrays', habla: 'arrays/otros', olvido: 'nace' },
   ],
 }) satisfies EstadoDelPaso<Estado>;
 
@@ -221,6 +229,23 @@ const [ESTE, EL_ULTIMO] = ['7', '12'];
 /** Qué sitio ocupa este humo en lo que se ve de cada bandeja. */
 const EL_NUESTRO = { arrays: 5, ecs: 0 } as const satisfies Record<Repartido, number>;
 const palabrasDe = ({ datos, humos }: Bandeja): number => Math.max(1, datos.length) * humos;
+/**
+ * Cuando se olvida un array hay siete humos, del 0 al 6. Se apaga el 5, que es el nuestro, el último tapa su puesto y
+ * después nace el 7. Aquí está quién hay desde el puesto 5: en el array olvidado nadie se ha movido.
+ */
+const DESDE_EL_5 = {
+  esta: { bien: [5, 6], olvidado: [5, 6] },
+  tapado: { bien: [6], olvidado: [5, 6] },
+  nace: { bien: [6, 7], olvidado: [5, 6, 7] },
+} as const satisfies Record<NonNullable<Estado['olvido']>, Record<'bien' | 'olvidado', readonly number[]>>;
+export const quienesHay = (olvido: NonNullable<Estado['olvido']>, dato: string): readonly number[] =>
+  DESDE_EL_5[olvido][dato === 'y' ? 'olvidado' : 'bien'];
+/** Cómo se ve cada uno de los tres. El 5 es el nuestro, y va de cobre como siempre. */
+const DE_QUIEN: Readonly<Record<number, { readonly material: Material; readonly tono: number }>> = {
+  5: { material: 'cobre', tono: 0.1 },
+  6: { material: 'aluminio', tono: 0.2 },
+  7: { material: 'oxido', tono: 0.25 },
+};
 
 // — Dónde va cada cosa, en centímetros ——————————————————————————————————————————————————————————————————————————
 
@@ -391,6 +416,8 @@ function repartida(
   const { pieza, laSuya = pieza, nombre, datos, humos, deChispas = false } = una;
   const { seLee = false } = estado;
   const seApaga = molde === 'ecs' && !deChispas ? estado.seApaga : undefined;
+  const olvido = molde === 'arrays' ? estado.olvido : undefined;
+  const cuenta = molde === 'ecs' && !deChispas ? loQueVale(estado, nombre) : undefined;
   const cada = Math.max(1, datos.length);
   const id = `${molde}-${nombre}${deChispas ? '-de-las-chispas' : ''}`;
   const y = SUELO + FONDO_BANDEJA;
@@ -398,7 +425,7 @@ function repartida(
   const sitio = EL_NUESTRO[molde] * cada;
   const iguales = datos.length === 0;
   const enSuPalabra = (cual: number, alza: number): V3 => [x0 + (cual + 0.5) * PALABRA, y + 0.01 + alza, z];
-  const luz = encendida(estado, pieza, 0.35);
+  const luz = olvido === undefined ? encendida(estado, pieza, 0.35) : { luz: nombre === 'y' ? 0.5 : 0 };
   const enLinea = estado.linea === true && laSuya !== pieza;
   const sube = (seLee && !datos.includes('id')) || enLinea ? AL_LEERLO : 0;
   /** Para quitarlo hay que ver también al último, que es quien ocupa su sitio. */
@@ -408,8 +435,14 @@ function repartida(
     seApaga === undefined
       ? CUERPO
       : Math.min(CUERPO, (((humos - 2) * cada * PALABRA - 0.4) * CUERPO) / anchoDe(nombre));
-  /** En los arrays, el nombre va al principio. En el ECS, detrás del nuestro, que es el primero que se ve. */
-  const xNombre = x0 + (molde === 'ecs' ? cada * PALABRA + 0.2 : 0.12) + anchoDe(nombre, cuerpo) / 2;
+  /**
+   * En los arrays, el nombre va al principio, y si se ha olvidado uno, pegado al puesto 5, que es lo que hay que mirar.
+   * En el ECS, detrás del nuestro o de la tarjeta que lleva encima.
+   */
+  const loPrimero = Math.max(cada * PALABRA, cuenta === undefined ? 0 : anchoDe(cuenta.texto));
+  const mitad = anchoDe(nombre, cuerpo) / 2;
+  const desde = molde === 'ecs' ? loPrimero + 0.2 + mitad : 0.12 + mitad;
+  const xNombre = x0 + (olvido === undefined ? desde : sitio * PALABRA - 0.2 - mitad);
   return [
     caja(
       `bandeja-${id}`,
@@ -455,7 +488,10 @@ function repartida(
               iguales ? PROPIO.material : 'papel',
               { tono: iguales ? 0.6 : -0.12, ...luz },
             ),
-            copias: { cuantas: [humos - (seApaga === 'tapado' ? 1 : 0), 1, 1], paso: [cada * PALABRA, 0, 0] },
+            copias: {
+              cuantas: [olvido === undefined ? humos - (seApaga === 'tapado' ? 1 : 0) : 5, 1, 1],
+              paso: [cada * PALABRA, 0, 0],
+            },
           } as const,
         ]),
     ...(seApaga === undefined
@@ -472,7 +508,19 @@ function repartida(
           [BLOQUE.alto - 0.25, CELDA.fondo],
           luz,
         )),
-    ...(!lleno(estado, molde) || deChispas || (seApaga ?? 'esta') !== 'esta'
+    ...(olvido === undefined
+      ? []
+      : quienesHay(olvido, nombre).flatMap((quien, i) =>
+          bloque(
+            quien === 5 ? nombre : `el-${String(quien)}-${id}`,
+            laSuya,
+            enSuPalabra(5 + i, 0),
+            { texto: String(quien), palabras: 1, ...(DE_QUIEN[quien] ?? PROPIO) },
+            [BLOQUE.alto - 0.1, CELDA.fondo],
+            luz,
+          ),
+        )),
+    ...(!lleno(estado, molde) || deChispas || olvido !== undefined || (seApaga ?? 'esta') !== 'esta'
       ? []
       : iguales
         ? bloque(
@@ -488,11 +536,27 @@ function repartida(
               nombreDe(estado, molde, dato),
               laSuya,
               enSuPalabra(sitio + i, sube),
-              dato === 'id' && seApaga !== undefined ? { ...delDato(dato), texto: ESTE } : delDato(dato),
+              // Debajo de una tarjeta con lo que vale no hace falta el nombre.
+              cuenta !== undefined
+                ? { ...delDato(dato), texto: '' }
+                : dato === 'id' && seApaga !== undefined
+                  ? { ...delDato(dato), texto: ESTE }
+                  : delDato(dato),
               [BLOQUE.alto - 0.1, CELDA.fondo],
               { ...luz, ...encendida(estado, laSuya) },
             ),
           )),
+    ...(cuenta === undefined
+      ? []
+      : [
+          letrero(
+            `vale-${nombre}`,
+            pieza,
+            [x0 + anchoDe(cuenta.texto) / 2, y + 0.01 + BLOQUE.alto - 0.1, z],
+            cuenta.texto,
+            { luz: cuenta.escribe ? 0.45 : 0 },
+          ),
+        ]),
     letrero(
       `nombre-${id}`,
       // Los de un molde entero no caben a la vez en un teléfono: el molde ya lleva su título.
@@ -535,49 +599,55 @@ export const SISTEMAS: Readonly<
   avanzar: { vy: FRENADA, y: 2 + FRENADA * DT, brillo: 1, lee: ['velocidad'], escribe: 'posición' },
   rebotar: { vy: FRENADA, y: 2 + FRENADA * DT, brillo: 127 / 128, lee: ['posición'], escribe: 'brillo' },
 };
-/** Un letrero con lo que vale ahora lo que usa cada sistema, y un hilo desde lo que lee hasta lo que escribe. */
+/** Lo que se escribe encima de este humo en una columna, si el sistema la toca. De lo que tiene x e y, lo de hacia arriba. */
+function loQueVale(
+  { sistema }: Estado,
+  nombre: string,
+): { readonly texto: string; readonly escribe: boolean } | undefined {
+  if (sistema === undefined) return undefined;
+  const { lee, escribe, vy, y, brillo } = SISTEMAS[sistema];
+  if (nombre !== escribe && !lee.includes(nombre)) return undefined;
+  const textos: Readonly<Record<string, string>> = {
+    velocidad: `vy ${enCifras(vy)}`,
+    posición: `y ${enCifras(y)}`,
+    brillo: enCifras(brillo),
+    empuje: 'fy 0',
+    peso: '−0,5',
+    freno: '127/128',
+  };
+  return { texto: textos[nombre] ?? '', escribe: nombre === escribe };
+}
+/**
+ * Un hilo desde cada columna que lee un sistema hasta la que escribe. Pasan por la junta entre dos bloques y por el paso
+ * que queda detrás del ECS, para no tachar ninguna letra.
+ */
 function porSistemas({ sistema }: Estado): readonly Solido[] {
   if (sistema === undefined) return [];
-  const { lee, escribe, ...valen } = SISTEMAS[sistema];
-  const encima = SUELO + FONDO_BANDEJA + BLOQUE.alto;
-  /** Encima de lo de este humo en una columna. De la posición y la velocidad se cuenta lo que va hacia arriba. */
-  const sobre = (nombre: string): V3 => {
-    const { una, en } = puestas('ecs').find(({ una: { nombre: suyo } }) => suyo === nombre) ?? {};
-    const [x0, z] = en ?? [0, 0];
-    return [x0 + (Math.max(1, una?.datos.length ?? 1) - 0.5) * PALABRA, encima, z];
-  };
-  const letreros = [
-    { nombre: 'velocidad', pieza: 'ecs/velocidad', texto: `vy ${enCifras(valen.vy)}` },
-    { nombre: 'posición', pieza: 'ecs/posicion', texto: `y ${enCifras(valen.y)}` },
-    { nombre: 'brillo', pieza: 'ecs', texto: enCifras(valen.brillo) },
-  ].filter(({ nombre }) => nombre === escribe || lee.includes(nombre));
-  const [a, b, c] = escribe === null ? [0, 0, 0] : sobre(escribe);
-  const adonde: V3 = [a + 0.9, b + 0.1, c + 0.9];
-  return [
-    ...letreros.flatMap(({ nombre, pieza, texto }) => {
-      const [x, y, z] = sobre(nombre);
-      const ancho = texto.startsWith('0') ? 5 : 6.4;
-      return cartela(
-        `vale-${nombre}`,
-        pieza,
-        // Se para donde empieza el nombre de la columna, para no taparlo.
-        [x + (PALABRA - ancho) / 2 + 0.1, y, z - 0.3],
-        { renglones: [texto], cuerpo: 1.7, ancho, alza: 0.2 },
-        { luz: nombre === escribe ? 0.45 : 0 },
-      );
-    }),
-    ...(escribe === null ? [] : lee).flatMap((nombre) => {
-      const [x, y, z] = sobre(nombre);
-      return flecha(
-        `lee-${nombre}`,
-        'ecs',
-        [x, y, z + 0.4],
-        adonde,
-        { arco: 0.35, radio: 0.13 },
-        { luz: 0.6 },
-      );
-    }),
-  ];
+  const { lee, escribe } = SISTEMAS[sistema];
+  if (escribe === null) return [];
+  const donde = (nombre: string): readonly [number, number] =>
+    puestas('ecs').find(({ una }) => una.nombre === nombre && una.deChispas !== true)?.en ?? [0, 0];
+  const y = SUELO + FONDO_BANDEJA + BLOQUE.alto + 0.12;
+  const detras = Z.ecs - 1.52;
+  const [hastaX, hastaZ] = donde(escribe);
+  return lee.flatMap((nombre, i) => {
+    const [x0, z] = donde(nombre);
+    // El segundo de los que leen a la vez va pegado al borde, y así no se juntan.
+    const [x, hasta] = [x0 + (i === 0 ? PALABRA : 0.15), hastaX + (i === 0 ? PALABRA : 2 * PALABRA - 0.15)];
+    const deFrente = z > hastaZ && x0 === hastaX;
+    const puntos: readonly V3[] = deFrente
+      ? [
+          [x, y, z - 0.75],
+          [x, y, hastaZ + 0.95],
+        ]
+      : [
+          [x, y, z - 0.75],
+          [x, y, detras - 0.3 * i],
+          [hasta, y, detras - 0.3 * i],
+          [hasta, y, hastaZ - 0.95],
+        ];
+    return flechaConCodos(`lee-${nombre}`, 'ecs', puntos, { radio: 0.11 }, { luz: 0.6 });
+  });
 }
 
 // — Las tres clases, y dónde se sabe cuál es ——————————————————————————————————————————————————————————————————————
@@ -706,8 +776,11 @@ function clases(estado: Estado, molde: Seguido): readonly Solido[] {
 }
 
 /** Lo que hay a la izquierda: cómo se llama cada molde y, en los dos últimos, de qué son todas sus bandejas. */
-const titulo = (molde: Molde, texto: string): Solido =>
-  letrero(`titulo-${molde}`, molde, [IZQUIERDA + 0.3 + anchoDe(texto) / 2, SUELO, Z[molde]], texto, PAPEL);
+const titulo = (molde: Molde, texto: string): Solido => {
+  const cuerpo = 1.8;
+  const x = IZQUIERDA + 0.3 + anchoDe(texto, cuerpo) / 2;
+  return letrero(`titulo-${molde}`, molde, [x, SUELO, Z[molde]], texto, PAPEL, cuerpo);
+};
 function aLaEntrada(estado: Estado, molde: Repartido, veces: number, baja: number): readonly Solido[] {
   const [x, z] = [IZQUIERDA + 3.6, Z[molde] + baja];
   return [

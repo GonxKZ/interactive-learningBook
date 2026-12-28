@@ -14,6 +14,7 @@ import {
   estadoDelPaso,
   moldeDe,
   montaje,
+  quienesHay,
 } from '#contenido/laminas/lam-cinco-formas-en-memoria/montaje.ts';
 import type { Estado } from '#contenido/laminas/lam-cinco-formas-en-memoria/montaje.ts';
 import type { V3 } from '#dominio/montaje/montaje.ts';
@@ -221,16 +222,66 @@ describe('lo que ocurre en los casos', () => {
     for (const [i, n] of [alCaer, frenada, y, 127 / 128].entries()) expect(textos[i + 1]).toContain(cifra(n));
   });
 
-  it('un letrero no tapa a otro', () => {
+  it('las tarjetas de un fotograma están encima de lo suyo, y ninguna tapa el nombre de una columna', () => {
     for (const { estado } of caso('un-fotograma-del-ecs')) {
-      const puestos = montaje(estado).solidos.flatMap((uno) =>
-        uno.forma === 'caja' && uno.id.startsWith('vale-') && uno.mide[0] > 3 ? [uno] : [],
-      );
-      for (const [i, uno] of puestos.entries())
-        for (const otro of puestos.slice(i + 1).filter(({ id }) => id.split('/')[0] !== uno.id.split('/')[0]))
-          expect(Math.abs(uno.en[0] - otro.en[0]), `${uno.id} y ${otro.id}`).toBeGreaterThan(
-            (uno.mide[0] + otro.mide[0]) / 2,
+      const cajas = montaje(estado).solidos.flatMap((uno) => (uno.forma === 'caja' ? [uno] : []));
+      const nombres = cajas.filter(({ id }) => id.startsWith('nombre-ecs-'));
+      const tarjetas = cajas.filter(({ id }) => id.startsWith('vale-'));
+      expect(tarjetas.length).toBeGreaterThan(1);
+      for (const una of tarjetas) {
+        const suya = caja(estado, una.id.replace('vale-', 'bandeja-ecs-'));
+        expect(bordes(una)[0], una.id).toBeCloseTo(bordes(suya)[0] + 0.1, 9);
+        for (const otra of [...nombres, ...tarjetas].filter((uno) => uno !== una)) {
+          const seCruzan = ([0, 2] as const).every(
+            (eje) => Math.abs(una.en[eje] - otra.en[eje]) < (una.mide[eje] + otra.mide[eje]) / 2,
           );
+          expect(seCruzan, `${una.id} y ${otra.id}`).toBe(false);
+        }
+      }
+    }
+  });
+
+  it('con un 2, el hilo de la fila va a la metralla y los datos siguen siendo los del humo', () => {
+    const { estado = REPOSO } = caso('un-tres-en-la-tabla')[2] ?? {};
+    expect(moldeDe('fila', 'humo', estado.escrito).map(({ texto }) => texto)).toEqual(
+      expect.arrayContaining(['2', 'bulto', 'sobra']),
+    );
+    const punta = montaje(estado).solidos.find(({ id }) => id === 'elige-fila/punta');
+    const [desde, hasta] = bordes(caja(estado, 'clase-fila-2'));
+    expect(punta?.en[0]).toBeGreaterThan(desde);
+    expect(punta?.en[0]).toBeLessThan(hasta);
+    expect(ids(estado)).not.toContain('mas-alla-fila');
+  });
+
+  it('al olvidar un array, los puestos dejan de casar en ese y solo en ese', () => {
+    /** Quién hay en cada array desde el puesto 5, y quién habría si nadie se hubiera olvidado. */
+    const arrays = new Map(MUEVEN.map((dato) => [dato, [0, 1, 2, 3, 4, 5, 6]]));
+    const escrito = (olvido: NonNullable<Estado['olvido']>): readonly (readonly number[])[] =>
+      MUEVEN.map((dato) => quienesHay(olvido, dato));
+    const deVerdad = (): readonly (readonly number[])[] => [...arrays.values()].map((uno) => uno.slice(5));
+    expect(escrito('esta')).toEqual(deVerdad());
+    for (const [dato, quienes] of arrays) if (dato !== 'y') quienes[5] = quienes.pop() ?? -1;
+    expect(escrito('tapado')).toEqual(deVerdad());
+    for (const quienes of arrays.values()) quienes.push(7);
+    expect(escrito('nace')).toEqual(deVerdad());
+    // En el puesto 6 está el humo nuevo, y la altura que hay ahí es la del 6.
+    expect([arrays.get('x')?.[6], arrays.get('y')?.[6]]).toEqual([7, 6]);
+    const dibujado = caso('olvidar-un-array').map(({ estado }) =>
+      montaje(estado).solidos.flatMap(({ id, impresos: [uno] = [] }) =>
+        /^(?:y|el-\d-arrays-y)\/nombre$/u.test(id) && uno !== undefined && 'texto' in uno ? [uno.texto] : [],
+      ),
+    );
+    expect(dibujado).toEqual([
+      ['5', '6'],
+      ['5', '6'],
+      ['5', '6', '7'],
+    ]);
+    // El nombre se arrima al puesto 5 en los siete, para que en un teléfono se lea de qué array es cada fila.
+    const { estado: olvidado = REPOSO } = caso('olvidar-un-array')[1] ?? {};
+    for (const { nombre, datos } of BANDEJAS.arrays.flat().filter(({ datos }) => datos.length > 0)) {
+      const [, acaba] = bordes(caja(olvidado, `nombre-arrays-${nombre}`));
+      const quien = datos.includes('y') ? 'y' : `el-6-arrays-${nombre}`;
+      expect(bordes(caja(olvidado, quien))[0] - acaba, nombre).toBeCloseTo(0.25, 1);
     }
   });
 

@@ -25,10 +25,10 @@ export const estadoDelPaso = pasosDe<Estado>({
 
 /** Cada archivo tiene su color en las tres vistas. */
 const COLOR = {
-  mundo: ['ceramica', -0.1],
+  mundo: ['oro', 0],
   fuerzas: ['laca', 0.35],
-  guardar: ['oxido', -0.3],
-  dibujo: ['carton', -0.3],
+  guardar: ['cobre', 0.35],
+  dibujo: ['carton', -0.45],
 } as const satisfies Readonly<Record<string, readonly [Material, number]>>;
 type Archivo = keyof typeof COLOR;
 
@@ -62,7 +62,7 @@ export const CODIGO: Readonly<Record<Archivo, readonly string[]>> = {
   ],
 };
 const HOJA = { ancho: 6.6, alto: 7.8, grados: 20 } as const;
-const LETRA = 0.38;
+const LETRA = 0.36;
 /** Lo que avanza una letra de esas. */
 const PASO = LETRA * 0.62;
 const FICHAS: Readonly<Record<Archivo, Cuadro>> = {
@@ -93,7 +93,7 @@ function archivo(cual: Archivo, luz: number): readonly Solido[] {
     ...CODIGO[cual].flatMap((linea, i) => {
       const texto = linea.trim();
       if (texto === '') return [];
-      const [sangria, ancho] = [(linea.length - linea.trimStart().length) * PASO * 0.6, texto.length * PASO];
+      const [sangria, ancho] = [(linea.length - linea.trimStart().length) * PASO * 0.4, texto.length * PASO];
       return [
         caja(
           `linea/${cual}/${String(i)}`,
@@ -117,7 +117,7 @@ const incluye = (de: Archivo, a: Archivo, luz: number): readonly Solido[] => {
     `codigo/${de}`,
     enElCuadro(FICHAS[de], -HOJA.ancho / 2 + 0.3 + largo, renglonDe(cual), 0.3),
     enElCuadro(FICHAS[a], -HOJA.ancho / 2 - 0.1, (PESTANA.alto - HOJA.alto) / 2, 0.4),
-    { radio: 0.1, arco: 0.7 },
+    { radio: 0.1, arco: 0.7, material: 'resina' },
     { luz },
   );
 };
@@ -180,7 +180,7 @@ function particulas(dentro: boolean, luz: number): readonly Solido[] {
     en: [EN_MARCHA - 7.7, 0.8, z],
     hasta: [EN_MARCHA + 7.7, 0.8, z],
     radio: 0.14,
-    material: 'cobre',
+    material: 'aluminio',
     luz,
   });
   const enMemoria = (cual: 'copia' | 'p'): readonly Solido[] => [
@@ -242,15 +242,17 @@ function tuberia(abierta: boolean, luz: number): readonly Solido[] {
   const z = centro(FONDO.nucleo);
   const [derecha, largo] = [4.4, delante - atras + 0.9];
   const lado = (id: string, x: number): Solido =>
-    caja(`canal/${id}`, pieza, [EN_MARCHA + derecha + x, NUCLEO + 0.15, z], [0.25, 0.4, largo], 'cobre');
+    caja(`canal/${id}`, pieza, [EN_MARCHA + derecha + x, NUCLEO + 0.15, z], [0.25, 0.4, largo], 'aluminio');
   return [
-    caja('nucleo', 'marcha', [EN_MARCHA, 0, z], [ANCHO, NUCLEO, delante - atras], 'plastico', {
+    caja('nucleo', 'marcha', [EN_MARCHA, 0, z], [ANCHO, NUCLEO, delante - atras], 'resina', {
       tono: -0.1,
       impresos: [letra('núcleo', 1.9, [-3.8, 0], { tinta: 'claro' })],
     }),
     ...(abierta
       ? [
-          caja('canal', pieza, [EN_MARCHA + derecha, NUCLEO, z], [6.4, 0.15, largo], 'cobre', { tono: 0.1 }),
+          caja('canal', pieza, [EN_MARCHA + derecha, NUCLEO, z], [6.4, 0.15, largo], 'aluminio', {
+            tono: 0.1,
+          }),
           lado('izquierda', -3.1),
           lado('derecha', 3.1),
           ...POSICIONES.p.map((texto, i) =>
@@ -371,7 +373,7 @@ function cable(tendido: boolean, luz: number): readonly Solido[] {
     en,
     hasta,
     radio: 0.25,
-    material: 'cobre',
+    material: 'aluminio',
     luz,
   });
   const clavija = (id: string, en: V3, mide: V3): Solido =>
@@ -402,13 +404,13 @@ export function montaje({ va }: Estado): Montaje {
       arco: ya(cuando) ? arco : 0,
       material,
       tono,
-      luz: luz(cuando, 0.7),
+      luz: luz(cuando, 0.5),
     };
   };
   const pestanaDe = (cual: Archivo): V3 =>
     enElCuadro(FICHAS[cual], HOJA.ancho / 2 - 0.3, -HOJA.alto / 2 + 0.3, 0.5);
   const tablero = (pieza: string, x: number, ancho: number, titulo: string): readonly Solido[] => [
-    caja(`tablero/${pieza}`, pieza, [x, -0.3, -1.7], [ancho, 0.3, 18.4], 'carton', { tono: 0.35 }),
+    caja(`tablero/${pieza}`, pieza, [x, -0.3, -1.7], [ancho, 0.3, 18.4], 'oxido', { tono: -0.25 }),
     cartel(`titulo/${pieza}`, pieza, [x, -0.3, 10.6], { renglones: [titulo], cuerpo: 1.95 }),
   ];
   const solidos: readonly Solido[] = [

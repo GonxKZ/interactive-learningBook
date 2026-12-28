@@ -115,9 +115,11 @@ Construir el árbol es repetirlo:
 
 <Codigo ejemplo="tres-dimensiones-sin-gpu/paredes" archivo="bsp.hpp" region="construir" />
 
+En todo ese código no hay un sitio en el que ponga qué pared va delante de cuál, que es lo que se buscaba, y el ojo no aparece ni una vez. Aquí está hecho el árbol de ocho paredes. Muévele el ojo, lánzale un rayo, empieza por otra pared o cambia una de sitio, y fíjate en cuándo cambia el árbol y cuándo cambia solo el orden en que salen:
+
 <Lamina id="lam-arbol-bsp-de-un-mapa" />
 
-Queda por decidir con qué pared se corta, que en el código es la función `elegir`. Con una sale un árbol y con otra, otro distinto. Hay dos cosas razonables que pedir, que se partan pocas y que los dos montones se parezcan:
+Con las mismas ocho paredes, empezar por A da diez nodos en siete niveles, y empezar por E, ocho en cinco. Así que falta decidir con cuál se corta, que en el código es la función `elegir`. Hay dos cosas razonables que pedir, que se partan pocas y que los dos montones se parezcan:
 
 <Codigo ejemplo="tres-dimensiones-sin-gpu/paredes" archivo="elegir.cpp" region="precios" />
 
@@ -149,7 +151,7 @@ Los trozos importan más. Para ordenar las paredes hay que pasar por todos los n
 
 <Desarrolla tema="orden-de-visibilidad" />
 
-El árbol no sabe desde dónde se le va a mirar, y aun así tiene el orden guardado. Sale con seis líneas:
+El árbol no sabe desde dónde se le va a mirar. Lo que tiene guardado son separaciones, y para sacar de ellas el orden de un ojo cualquiera bastan seis líneas:
 
 <Diseccion id="dis-recorrer-el-arbol" />
 
@@ -164,15 +166,15 @@ Para fiarse, este programa lanza cien mil rayos desde sitios al azar de una plaz
 Lo de arriba es el árbol de la lámina, y debajo, el orden desde dos sitios. Entre paréntesis van las paredes que dan la espalda al ojo. Se sabe por el mismo signo, y no hace falta pintarlas. La E y la F salen dos veces porque la recta de B las partió.
 
 <Predice
-  id="girar-la-cabeza"
-  pregunta="El jugador se queda en su sitio y se gira para mirar a su espalda. ¿Cómo cambia el orden en que salen las paredes?"
+  id="hasta-cuando-vale-un-orden"
+  pregunta="Alguien propone guardar el orden de una imagen y aprovecharlo en las siguientes. ¿Hasta cuándo vale?"
 >
-  <Opcion>Se da la vuelta, y la primera pasa a ser la última</Opcion>
-  <Opcion>Cambia solo en las que ahora le dan la espalda</Opcion>
-  <Opcion correcta>No cambia</Opcion>
+  <Opcion>Hasta que el jugador gire o dé un paso</Opcion>
+  <Opcion>Hasta que dé un paso, aunque gire</Opcion>
+  <Opcion correcta>Hasta que cruce la recta de alguna pared</Opcion>
   <Respuesta>
 
-`recorrer` recibe dónde está el ojo y nadie le dice hacia dónde mira. La pared más cercana lo sigue siendo cuando queda detrás de la cabeza. Al girar cambian las que caen dentro de la pantalla, y eso se mira aparte.
+`recorrer` recibe dónde está el ojo y nadie le dice hacia dónde mira, así que al girar hace las mismas cuentas y da el mismo orden. Andando, un signo solo cambia al pasar de un lado a otro de una recta. Lo malo es que para saber si se ha cruzado alguna hay que volver a hacer las 1613 cuentas, que era lo que se quería ahorrar. Por eso nadie guarda el orden, y el árbol se recorre en todas las imágenes.
 
   </Respuesta>
 </Predice>
@@ -185,7 +187,7 @@ Las dos llamadas de la función se pueden cambiar de sitio, y entonces salen de 
 
 <Desarrolla tema="limites-del-bsp" />
 
-Si una pared cambia de sitio, su recta pasa por otra parte, y todo lo que cuelga de su nodo está mal repartido. Habría que construir el árbol otra vez, y con un mundo grande eso son minutos o incluso horas <F id="15_lib_1997_abrash_gpbb_ch59_quake_bsp_trees" en="§ Limitations of BSP Trees" />. El mundo tiene que estarse quieto.
+Si una pared cambia de sitio, su recta pasa por otra parte, y todo lo que cuelga de su nodo está mal repartido. En el mapa de los dos pilares basta con correr A seis unidades para que el árbol la siga sacando la primera cuando ya tiene a D delante. Habría que construir el árbol otra vez, y con un mundo grande eso son minutos o incluso horas <F id="15_lib_1997_abrash_gpbb_ch59_quake_bsp_trees" en="§ Limitations of BSP Trees" />. El mundo tiene que estarse quieto.
 
 Fíjate en las puertas de DOOM. Se abren hacia arriba. El árbol está hecho con el plano del nivel, visto desde el techo, y al subir una puerta en ese plano no se mueve ninguna línea. Lo que cambia es la altura del techo en un trozo de suelo <F id="id-software-1997-linuxdoom-1-10" en="p_doors.c, T_VerticalDoor" />.
 

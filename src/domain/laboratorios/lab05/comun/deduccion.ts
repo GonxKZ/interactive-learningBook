@@ -13,8 +13,8 @@ import { decltypeDe, juzgar } from './categorias.ts';
 import type { Juicio } from './categorias.ts';
 import { comprobar, exigir, laQueFalla, losArgumentos, sinTodosSusArgumentos } from './condiciones.ts';
 import type { Condicion } from './condiciones.ts';
-import { convertir, EN_LOS_PUNTOS, esClase } from './conversiones.ts';
-import type { Conversion, Operando } from './conversiones.ts';
+import { convertir, EN_LOS_PUNTOS, esClase, similares } from './conversiones.ts';
+import type { Categoria, Conversion, Operando } from './conversiones.ts';
 import { estrecha } from './estrechar.ts';
 import { desglosar, escribirValor, huecosDe, mismoValor, rellenar } from './huecos.ts';
 import type { Biblioteca, Hueco, Valor, Valores } from './huecos.ts';
@@ -25,7 +25,7 @@ import type { CapaPuesta, Respuesta } from './superponer.ts';
 import { loQueNoSeSabe } from './taller.ts';
 import type { Pedido, Taller } from './taller.ts';
 import { calificar, cvDe, escribirTipo, esVoid, mismoTipo, sinCv } from './tipos.ts';
-import type { Tipo, TipoFuncion } from './tipos.ts';
+import type { Referencia, Tipo, TipoFuncion } from './tipos.ts';
 
 // ─── Los argumentos ─────────────────────────────────────────────────────────────────────────────
 
@@ -1058,15 +1058,26 @@ function ligar(
 }
 
 function noLlega(texto: string, { tipo, categoria }: Operando, parametro: Tipo): string {
-  const loDado = `\`${texto}\` es un ${categoria} de tipo ${comoSeEscribe(tipo)}`;
-  if (parametro.clase !== 'referencia') return `${loDado}, y no se convierte en ${comoSeEscribe(parametro)}.`;
-  const motivo =
-    parametro.valor === 'rvalue' && categoria === 'lvalue'
-      ? 'Un `&&` no se liga a un lvalue.'
-      : cvDe(tipo).some((uno) => !cvDe(parametro.a).includes(uno))
-        ? 'Por la referencia se podría cambiar lo que no se puede.'
-        : 'Un `&` sin `const` pide un lvalue de su mismo tipo.';
-  return `El parámetro queda en ${comoSeEscribe(parametro)}, y ${loDado}. ${motivo}`;
+  const loQueEs = `es un ${categoria} de tipo ${comoSeEscribe(tipo)}`;
+  if (parametro.clase !== 'referencia')
+    return `\`${texto}\` ${loQueEs}, y no se convierte en ${comoSeEscribe(parametro)}.`;
+  const queda = `El parámetro queda en ${comoSeEscribe(parametro)}, y \`${texto}\``;
+  const motivo = noSeLiga(parametro, tipo, categoria);
+  return motivo === null
+    ? `${queda}, que ${loQueEs}, no se convierte en ${comoSeEscribe(sinCv(parametro.a))}.`
+    : `${queda} ${loQueEs}. ${motivo}`;
+}
+
+/** Por qué una referencia no se liga a un valor, o `null` si se ligaría a un temporal y no se puede hacer ([dcl.init.ref] ¶5). */
+function noSeLiga({ valor, a }: Referencia, tipo: Tipo, categoria: Categoria): string | null {
+  if (similares(a, tipo)) {
+    if (valor === 'rvalue' && categoria === 'lvalue') return 'Un `&&` no se liga a un lvalue.';
+    if (cvDe(tipo).some((uno) => !cvDe(a).includes(uno)))
+      return 'Por la referencia se podría cambiar lo que no se puede.';
+  }
+  if (valor === 'rvalue') return null;
+  if (cvDe(a).includes('volatile')) return 'Un `&` con `volatile` pide un lvalue de su mismo tipo.';
+  return cvDe(a).includes('const') ? null : 'Un `&` sin `const` pide un lvalue de su mismo tipo.';
 }
 
 function ligarLista(

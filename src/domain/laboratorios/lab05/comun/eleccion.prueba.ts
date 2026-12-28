@@ -132,6 +132,42 @@ describe('después, la que no es una plantilla y la más concreta', () => {
   });
 });
 
+/** Por qué no vale la primera que hay. */
+function porQueNo(cabecera: string, linea: string): string {
+  const estudiada = estudiarLinea(cabecera, linea);
+  if (estudiada.clase !== 'deduccion') return estudiada.clase;
+  const fallo = estudiada.candidatas[0]?.fallo ?? null;
+  return fallo === null ? 'vale' : `${fallo.clase}: ${fallo.mensaje}`;
+}
+
+describe('por qué un valor no llega a una referencia', () => {
+  it.each([
+    ['int &', 'd', 'es un lvalue de tipo `double`. Un `&` sin `const` pide un lvalue de su mismo tipo.'],
+    [
+      'int &',
+      'ci',
+      'es un lvalue de tipo `const int`. Por la referencia se podría cambiar lo que no se puede.',
+    ],
+    ['int &&', 'i', 'es un lvalue de tipo `int`. Un `&&` no se liga a un lvalue.'],
+    [
+      'const volatile int &',
+      '3',
+      'es un prvalue de tipo `int`. Un `&` con `volatile` pide un lvalue de su mismo tipo.',
+    ],
+    // Estas se ligarían a un temporal, y lo que falla es hacerlo.
+    ['const int &', 'p', 'que es un lvalue de tipo `int *`, no se convierte en `int`.'],
+    ['int &&', 'p', 'que es un lvalue de tipo `int *`, no se convierte en `int`.'],
+    ['const S &', '3', 'que es un prvalue de tipo `int`, no se convierte en `S`.'],
+  ])('a `%s` no se llega con `%s`', (parametro, dado, porque) => {
+    const suyo = porQueNo(
+      `${V} struct S { }; template <class T> void f(T x, ${parametro} y);`,
+      `f(i, ${dado});`,
+    );
+    expect(suyo).toMatch(/^ligadura: El parámetro queda en /u);
+    expect(suyo.endsWith(porque), suyo).toBe(true);
+  });
+});
+
 describe('entre las guías de una clase', () => {
   it.each([
     [

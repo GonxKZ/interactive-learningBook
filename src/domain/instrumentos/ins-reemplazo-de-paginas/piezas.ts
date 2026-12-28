@@ -4,7 +4,7 @@ import type { IdPieza } from '#dominio/compartido/identificadores.ts';
 import type { PiezaViva } from '#dominio/laboratorios/nucleo/motor.ts';
 import { PAGINAS } from './peticiones.ts';
 import type { Peticion } from './peticiones.ts';
-import { aguanta, dondeEsta, esLru2, laCola, lecturasDe } from './reserva.ts';
+import { aguanta, dondeEsta, esLru2, laCola, lecturasDe, lecturasDeLa } from './reserva.ts';
 import type { Estado, Pagina, Politica } from './reserva.ts';
 
 export const idDePagina = (pagina: number): IdPieza => `marcos/pagina-${pagina}`;
@@ -139,6 +139,7 @@ const enElDisco = (estado: Estado, pagina: number): PiezaViva => ({
   nombre: `La página ${pagina}, en el disco`,
   valor: `está aquí, ${ADEMAS[dondeEsta(estado, pagina)]}`,
   explicacion: SI_SE_PIDE[dondeEsta(estado, pagina)],
+  cifras: [cifra('Se ha leído', cuantas(lecturasDeLa(estado, pagina), 'vez', 'veces'))],
   partes: [],
   relaciones: [],
 });
@@ -154,7 +155,7 @@ function lasCuentas(estado: Estado): PiezaViva {
     id: 'cuentas',
     padre: null,
     nombre: 'Lo que se ha leído del disco',
-    valor: `las listas ${listas.leidas} de ${listas.pedidas}, y el informe ${informe.leidas} de ${informe.pedidas}`,
+    valor: `las listas ${listas.leidas} de ${listas.pedidas}${informe.pedidas > 0 ? `, y el informe ${informe.leidas} de ${informe.pedidas}` : ''}`,
     explicacion:
       'El informe va a leer todas las suyas del disco, haga lo que haga la política. Lo que cambia es cuántas tienen que volver a leer las listas.',
     partes: [],

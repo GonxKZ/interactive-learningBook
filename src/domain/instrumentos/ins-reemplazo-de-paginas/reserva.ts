@@ -282,6 +282,10 @@ export function reducir(antes: Estado, accion: Accion): Paso<Suceso> {
 export const siguiente = ({ pendientes }: Estado): Accion | null =>
   pendientes.length === 0 ? null : { tipo: 'seguir' };
 
+/** Las veces que se ha leído una página del disco. */
+export const lecturasDeLa = ({ atendidas }: Pick<Estado, 'atendidas'>, pagina: number): number =>
+  atendidas.filter((una) => una.leida && una.pagina === pagina).length;
+
 /** Las páginas que ha leído cada uno del disco, y las que ha pedido. */
 export function lecturasDe({ atendidas }: Pick<Estado, 'atendidas'>, de: Peticion['de']) {
   const suyas = atendidas.filter((una) => una.de === de);

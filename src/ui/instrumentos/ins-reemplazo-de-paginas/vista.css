@@ -97,13 +97,13 @@
       repeating-linear-gradient(-45deg, var(--papel-hundido) 0 3px, var(--papel-elevado) 3px 6px);
   }
 
-  .marcos__hoja > span {
+  .marcos__puntos {
     display: flex;
     gap: 1px;
     block-size: 0.1875rem;
   }
 
-  .marcos__hoja > span > i {
+  .marcos__puntos > i {
     inline-size: 0.1875rem;
     border-radius: 50%;
     background: var(--tinta);
@@ -152,6 +152,13 @@
     grid-column: 1;
   }
 
+  .marcos__todos svg {
+    inline-size: 0.875rem;
+    fill: none;
+    stroke: var(--tinta);
+    stroke-width: 1.5;
+  }
+
   .marcos__todos > .marcos__politica {
     grid-column: 1 / -1;
     font-size: var(--cuerpo-rotulo);
@@ -191,7 +198,8 @@
     display: grid;
     box-sizing: border-box;
     min-block-size: var(--dedo);
-    place-items: center;
+    place-content: center;
+    justify-items: center;
     border: var(--trazo) solid var(--linea);
     border-radius: 2px;
     padding: 0;
@@ -277,7 +285,7 @@
   }
 
   @media (forced-colors: active) {
-    .marcos__hoja > span > i,
+    .marcos__puntos > i,
     .marcos__cuentas i[data-leida] {
       background: CanvasText;
     }

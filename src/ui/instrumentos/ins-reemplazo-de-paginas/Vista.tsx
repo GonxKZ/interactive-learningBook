@@ -1,7 +1,7 @@
 /**
  * Las páginas de la memoria, en fila: la de la izquierda es la primera que se va. Cada política las ordena a su manera, y
- * al pedir una se ve cuáles corren sitio. Los puntos son las veces que se ha usado. Debajo está el archivo entero, y al
- * final, una barra por petición, alta si hubo que ir al disco.
+ * al pedir una se ve cuáles corren sitio. Los puntos son las veces que se ha usado. Debajo está el archivo entero, con un
+ * punto en cada página por cada vez que se ha leído, y al final, una barra por petición, alta si hubo que ir al disco.
  */
 import { mesaDelReemplazo } from '#dominio/instrumentos/ins-reemplazo-de-paginas/instrumento.ts';
 import { leerPeticiones, PAGINAS } from '#dominio/instrumentos/ins-reemplazo-de-paginas/peticiones.ts';
@@ -17,6 +17,7 @@ import {
   dondeEsta,
   laCola,
   lecturasDe,
+  lecturasDeLa,
   POLITICAS,
 } from '#dominio/instrumentos/ins-reemplazo-de-paginas/reserva.ts';
 import type { Pagina, Politica } from '#dominio/instrumentos/ins-reemplazo-de-paginas/reserva.ts';
@@ -50,8 +51,14 @@ function LaPeticion({ estado: { atendidas }, pieza }: Con) {
 
 /* — Los marcos —————————————————————————————————————————————————————————————————————— */
 
-/** Más puntos no caben, y con estos ya se ve que se usa mucho. */
-const PUNTOS = 5;
+/** Uno por vez. Más de cinco no caben, y con esos ya se ve que son muchas. */
+const Puntos = ({ veces }: { readonly veces: number }) => (
+  <span className="marcos__puntos" aria-hidden>
+    {cuenta(Math.min(5, veces)).map((i) => (
+      <i key={i} />
+    ))}
+  </span>
+);
 
 const Hoja = ({
   pagina,
@@ -74,17 +81,20 @@ const Hoja = ({
     {...pieza(idDePagina(pagina.pagina))}
   >
     <b>{pagina.pagina}</b>
-    <span aria-hidden>
-      {cuenta(Math.min(PUNTOS, pagina.veces)).map((i) => (
-        <i key={i} />
-      ))}
-    </span>
+    <Puntos veces={pagina.veces} />
   </span>
+);
+
+/** Por ahí se van. */
+const Salida = () => (
+  <svg viewBox="0 0 14 8" aria-hidden="true" focusable="false">
+    <path d="M13 4H1.5M4.75.75 1.5 4l3.25 3.25" />
+  </svg>
 );
 
 /** Lo que hay a cada lado de la fila. Menos en LRU, que solo tiene una, entre las dos partes hay una raya. */
 const LADOS: Readonly<Record<Politica, readonly [string, string]>> = {
-  lru: ['hace más que no se usa', 'recién usada'],
+  lru: ['usada hace más', 'recién usada'],
   clock: ['sin marca', 'con marca'],
   lru2: ['usadas una vez', 'dos o más'],
   'lru2-recuerda': ['usadas una vez', 'dos o más'],
@@ -134,7 +144,10 @@ function Marcos({ estado, pieza }: Con) {
         </div>
       )}
       <p>
-        <span>{antes}</span> <span>{despues}</span>
+        <span>
+          <Salida /> {antes}
+        </span>{' '}
+        <span>{despues}</span>
       </p>
     </div>
   );
@@ -147,7 +160,7 @@ function Disco({ estado, pieza }: Con) {
   const ultima = estado.atendidas.at(-1);
   return (
     <div className="marcos__disco" {...pieza('disco')}>
-      <p>el archivo, en el disco</p>
+      <p>el archivo, y un punto por lectura</p>
       {cuenta(PAGINAS).map((i) => {
         const pagina = i + 1;
         return (
@@ -158,6 +171,7 @@ function Disco({ estado, pieza }: Con) {
             {...pieza(idEnElDisco(pagina))}
           >
             {pagina}
+            <Puntos veces={lecturasDeLa(estado, pagina)} />
           </span>
         );
       })}
@@ -184,6 +198,7 @@ function Mando({ pieza, actuar }: Pick<Props, 'pieza' | 'actuar'>) {
 
 function Cuentas({ estado, pieza }: Con) {
   const { atendidas, pendientes } = estado;
+  const hayInforme = [...atendidas, ...pendientes].some(({ de }) => de === 'informe');
   const suyas = (de: Peticion['de']): string => {
     const { leidas, pedidas } = lecturasDe(estado, de);
     return `${leidas} de ${pedidas}`;
@@ -201,11 +216,13 @@ function Cuentas({ estado, pieza }: Con) {
       </div>
       <p>
         <span>
-          del disco, las listas <b>{suyas('listas')}</b>
+          del disco, listas <b>{suyas('listas')}</b>
         </span>
-        <span>
-          el informe <b>{suyas('informe')}</b>
-        </span>
+        {hayInforme && (
+          <span>
+            informe <b>{suyas('informe')}</b>
+          </span>
+        )}
       </p>
     </div>
   );

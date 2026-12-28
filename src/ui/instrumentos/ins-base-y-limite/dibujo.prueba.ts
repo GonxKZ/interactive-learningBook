@@ -185,7 +185,14 @@ describe('la cuenta', () => {
 
   it('si la suma se sale de la RAM, se ve cuánto da', () => {
     const estado = pedirSinLimite(['editor', 'reloj', 'correo', 'juego'], 50_000);
-    expect(escrita(estado)).toEqual(['sin límite', 'base + 212992', 'nadie contesta 262992 no']);
+    expect(escrita(estado)).toEqual(['sin límite', 'base + 212992', 'no existe 262992 no']);
+  });
+
+  it('sin límite no queda nada por escribir en su renglón, y con él, sí', () => {
+    const [sinLimite] = cuentaDe(pedirSinLimite(['editor'], 100));
+    expect(sinLimite).toMatchObject({ rotulo: 'sin límite', numero: '' });
+    const [conLimite] = cuentaDe(partidaDe(motor, escena('una-suma-por-acceso')));
+    expect(conLimite).toMatchObject({ numero: null });
   });
 
   it('se va escribiendo en el orden en que la hace la MMU', () => {

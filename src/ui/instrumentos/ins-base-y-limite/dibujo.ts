@@ -264,7 +264,7 @@ export interface Renglon {
   readonly clave: 'trozo' | 'limite' | 'base' | 'fisica';
   readonly rotulo: string;
   readonly signo: '' | '+' | '−' | '<' | '≤';
-  /** `null` mientras no se sepa. */
+  /** `null` mientras no se sepa, y vacío si no hay ninguno que saber. */
   readonly numero: string | null;
   /** Cómo ha salido la pregunta, si el renglón es una. */
   readonly sale: 'si' | 'no' | null;
@@ -300,7 +300,7 @@ function renglonDelTrozo({ esquema, acceso }: Estado): readonly Renglon[] {
 function renglonDelLimite(estado: Estado, { limite, trozo }: Traduccion): readonly Renglon[] {
   const { esquema, conLimite, acceso } = estado;
   if (esquema === 'paginas') return [];
-  if (esquema === 'entero' && !conLimite) return [renglon('limite', 'sin límite')];
+  if (esquema === 'entero' && !conLimite) return [renglon('limite', 'sin límite', { numero: '' })];
   const seSabe = acceso !== null && (esquema === 'entero' || haPasado(acceso, 'elegir'));
   if (!seSabe || limite === null) return [renglon('limite', 'límite')];
   const sale = acceso.fallo === 'limite' ? 'no' : haPasado(acceso, 'comprobar') ? 'si' : null;
@@ -328,7 +328,7 @@ function renglonDeLaBase({ esquema, acceso }: Estado, { base, limite, trozo }: T
 function renglonDelResultado(acceso: Acceso | null): Renglon {
   if (acceso?.fallo === 'fuera-de-la-ram') {
     const numero = numeroEscrito((acceso.base ?? 0) + acceso.desplazamiento);
-    return renglon('fisica', 'nadie contesta', { numero, sale: 'no' });
+    return renglon('fisica', 'no existe', { numero, sale: 'no' });
   }
   if (acceso?.fase === 'excepcion') return renglon('fisica', '', { numero: 'excepción', sale: 'no' });
   if (acceso?.fase !== 'hecho' || acceso.fisica === null) return renglon('fisica', 'física');

@@ -175,8 +175,11 @@ function primeras(luz: (pieza: (typeof LOS_DATOS)[number]) => number): readonly 
       impresos: [letra('64', 0.75)],
     }),
     // La caché pequeña encima de la grande, y una fila de bits con el que vigila a los otros.
-    caja('fermi/l2', 'fermi/cache', en('fermi', 1.2, -1.2), [2.5, 0.4, 2.2], 'laca', cache),
-    caja('fermi/l1', 'fermi/cache', en('fermi', 1.2, -1.2, SUELO + 0.4), [1.5, 0.4, 1.3], 'papel', {
+    caja('fermi/l2', 'fermi/cache', en('fermi', 1.2, -1.2), [2.5, 0.4, 2.2], 'laca', {
+      ...cache,
+      impresos: [letra('L2', 0.75, [0.55, 0.62], { tinta: 'claro' })],
+    }),
+    caja('fermi/l1', 'fermi/cache', en('fermi', 0.72, -1.6, SUELO + 0.4), [1.3, 0.4, 1.15], 'papel', {
       ...cache,
       impresos: [letra('L1', 0.75)],
     }),

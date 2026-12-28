@@ -22,9 +22,9 @@ const lamina: Lamina = {
   ],
   fuentes: [
     { recurso: HOARE, lugar: 'pp. 3 a 9' },
-    { recurso: KERNIGHAN, lugar: '§2.1 y §2.6' },
+    { recurso: KERNIGHAN, lugar: '§1, §2.1, §2.6 y §6' },
     { recurso: GABRIEL, lugar: '§2.1' },
-    { recurso: STEELE, lugar: 'pp. 5 a 7' },
+    { recurso: STEELE, lugar: 'pp. 3 a 7' },
     { recurso: WIRTH, lugar: '§4.1 y §4.8' },
     { recurso: PIKE, lugar: '§4' },
     { recurso: JAVA, lugar: '§2.2.7' },

@@ -18,7 +18,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'La placa que se pincha en el ordenador. Esta guarda 2 GiB, un bit en cada una de sus 17 179 869 184 [celdas](celda), y lleva sus ocho [chips](chip) en la misma cara.{rowhammer §2.1 y figura 2, p. 2}',
+          'La placa que se pincha en el ordenador. Esta guarda 2 GiB, un bit en cada una de sus 17 179 869 184 [celdas](celda), y lleva sus ocho [chips](chip) en la misma cara.{rowhammer §2.1 y figura 2, p. 2}',
           'Un chip suelto guarda poco y solo tiene ocho patas de datos. El procesador quiere 64 bits en cada viaje, así que la placa pone ocho chips a trabajar como si fueran uno. A ese grupo se le llama [rango](rango).',
         ],
       },
@@ -128,7 +128,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Una pastilla de silicio con 2 147 483 648 [celdas](celda), una por bit, y ocho [patas de datos](patas-de-datos). En la lámina, la resina negra se ha separado y deja ver el silicio.',
+          'Una pastilla de silicio con 2 147 483 648 [celdas](celda), una por bit, y ocho [patas de datos](patas-de-datos). En la lámina, la resina negra se ha separado y deja ver el silicio.',
           'Con pocas patas sale barato. Y conviene que lleve muchas celdas, porque el silicio se paga por superficie: un chip de 2 Gbit fabricado en 55 nm ocupa 73 mm².{salp §6.1, p. 8}',
         ],
       },
@@ -185,7 +185,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Una matriz de 32 768 filas por 8192 columnas de [celdas](celda) que trabaja por su cuenta.{rowhammer figura 2, p. 2} Cada chip tiene ocho, y [tres bits de la dirección](direccion/banco) dicen cuál.',
+          'Una matriz de 32 768 filas por 8192 columnas de [celdas](celda) que trabaja por su cuenta.{rowhammer figura 2, p. 2} Cada chip tiene ocho, y [tres bits de la dirección](direccion/banco) dicen cuál.',
         ],
       },
       {
@@ -218,13 +218,13 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Recibe 15 bits y sube la tensión de una sola [línea de palabra](linea-de-palabra) entre 32 768.{drepper §2.1.3 y figura 2.7, p. 7} Hacen falta 32 768 señales y solo llegan 15 cables. Salen las cuentas: dos elevado a quince son 32 768.',
+          'Recibe 15 bits y sube la tensión de una sola [línea de palabra](linea-de-palabra) entre 32 768.{drepper §2.1.3 y figura 2.7, p. 7} Hacen falta 32 768 señales y solo llegan 15 cables. Salen las cuentas: dos elevado a quince son 32 768.',
         ],
       },
       {
         titulo: 'Cómo se reparten los bits',
         parrafos: [
-          'Los seis altos eligen uno de los 64 [subarrays](subarray) y los nueve bajos, una de sus 512 filas. Contando desde cero, la fila 12 345 es la 57 del subarray 24, porque 24 × 512 + 57 = 12 345.',
+          'Los seis altos eligen uno de los 64 [subarrays](subarray) y los nueve bajos, una de sus 512 filas. Contando desde cero, la fila 12 345 es la 57 del subarray 24, porque 24 × 512 + 57 = 12 345.',
         ],
       },
       {
@@ -250,7 +250,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Por qué se corta en cuadros',
         parrafos: [
-          'Por la longitud de los cables. Una [línea de bit](linea-de-bit) que cruzase las 32 768 filas sería tan larga que la carga de una celda apenas la movería, así que se corta cada 512.',
+          'Por la longitud de los cables. Una [línea de bit](linea-de-bit) que cruzase las 32 768 filas sería tan larga que la carga de una celda apenas la movería, así que se corta cada 512.',
           'Con la [línea de palabra](linea-de-palabra) pasa algo parecido. Al entrar en cada tesela, unos transistores refuerzan su señal.{salp §2.3 y figura 5, p. 4}',
         ],
       },
@@ -267,13 +267,13 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Las celdas que se abren juntas: 8192 en cada chip y 65 536 entre los ocho.{rowhammer §2.2, p. 2} Todas cuelgan de la misma [línea de palabra](linea-de-palabra), así que para leer una hay que vaciar la fila entera.',
+          'Las celdas que se abren juntas: 8192 en cada chip y 65 536 entre los ocho.{rowhammer §2.2, p. 2} Todas cuelgan de la misma [línea de palabra](linea-de-palabra), así que para leer una hay que vaciar la fila entera.',
         ],
       },
       {
         titulo: 'Qué pasa al abrirla',
         parrafos: [
-          'Todos sus [condensadores](condensador) se descargan a la vez en las líneas de bit, y los [amplificadores](bufer-de-fila) se quedan con lo que había. De esos 65 536 bits, una lectura se lleva 512.',
+          'Todos sus [condensadores](condensador) se descargan a la vez en las líneas de bit, y los [amplificadores](bufer-de-fila) se quedan con lo que había. De esos 65 536 bits, una lectura se lleva 512.',
           'Después hay que dejarla abierta hasta que se cumplan 35 ns. Es lo que tardan los condensadores en [volver a estar llenos](caso:leer-con-el-banco-cerrado).',
         ],
       },
@@ -433,7 +433,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Quién lo sube y quién lo baja',
         parrafos: [
-          'Lo sube el [descodificador](descodificador-de-filas) al llegar la orden de abrir. Los otros 32 767 del banco se quedan a cero. La orden de cerrar lo baja.',
+          'Lo sube el [descodificador](descodificador-de-filas) al llegar la orden de abrir. Los otros 32 767 del banco se quedan a cero. La orden de cerrar lo baja.',
           'Para abrir pasa de los 1,5 V de la alimentación. Así el transistor deja pasar la carga entera.',
         ],
       },
@@ -542,7 +542,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         parrafos: [
           'Una franja de 512 filas del [banco](banco) con sus propios [amplificadores](bufer-de-fila). Hay 64, y los eligen los seis bits altos de la dirección de fila.{salp figura 1, p. 2}',
-          'Si las líneas de bit cruzasen las 32 768 filas, la carga de una celda apenas las movería. Se cortan en tramos de 512, y cada tramo necesita quien lo lea.',
+          'Si las líneas de bit cruzasen las 32 768 filas, la carga de una celda apenas las movería. Se cortan en tramos de 512, y cada tramo necesita quien lo lea.',
         ],
       },
       {
@@ -590,7 +590,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         parrafos: [
           'El número de la siguiente fila que toca refrescar. No está dibujado. El [controlador](controlador) solo dice «refresca»; es el chip el que lleva la cuenta y avanza solo.{drepper §2.2.3, p. 10}',
-          'Le llega [una orden cada 7,8 µs](caso:refrescar), que son 8192 en 64 ms. Como el rango tiene 262 144 filas, a cada orden le tocan 32 de media, cuatro por banco.',
+          'Le llega [una orden cada 7,8 µs](caso:refrescar), que son 8192 en 64 ms. Como el rango tiene 262 144 filas, a cada orden le tocan 32 de media, cuatro por banco.',
         ],
       },
     ],
@@ -625,7 +625,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Cuántas veces hacen falta',
         parrafos: [
-          'En los tres módulos que se estudiaron a fondo, el primer error llegó con 139 000, 155 000 y 284 000 aperturas entre dos refrescos.{rowhammer §6.2, p. 7} De los 129 módulos probados fallaron 110.{rowhammer resumen, p. 1}',
+          'En los tres módulos que se estudiaron a fondo, el primer error llegó con 139 000, 155 000 y 284 000 aperturas entre dos refrescos.{rowhammer §6.2, p. 7} De los 129 módulos probados fallaron 110.{rowhammer resumen, p. 1}',
           'Solo cambia una celda que estuviera cargada: [pasa de 1 a 0](caso:martillear), y el refresco siguiente deja escrito el error.{rowhammer §6.4, p. 9}',
         ],
       },
@@ -698,7 +698,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Quince bits que eligen una de las 32 768 filas de un banco. Viajan primero, con la orden de abrir, y se quedan en el [registro de fila](registro-de-fila).',
+          'Quince bits que eligen una de las 32 768 filas de un banco. Viajan primero, con la orden de abrir, y se quedan en el [registro de fila](registro-de-fila).',
         ],
       },
     ],

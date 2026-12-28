@@ -231,7 +231,7 @@ function memorias(estado: Estado): readonly Solido[] {
     ...[VIAJA, USA].map((z, i) =>
       caja(`monton/${String(i)}`, 'dram', [MONTON, 0, z], [4.2, 0.15, 2.7], 'carton'),
     ),
-    ...Array.from({ length: viajan }, (_, piso) =>
+    ...Array.from({ length: contado ? viajan : 0 }, (_, piso) =>
       piso4(`viaja/${String(piso)}`, [MONTON, 0.15 + piso * 0.4, VIAJA], 'papel', {
         luz: enCuenta ? 0.6 : 0,
         turno: 0.1 * piso,

@@ -153,3 +153,18 @@ export function nombresDe(e: Expresion): readonly string[] {
       return nombresDe(e.expresion);
   }
 }
+
+/** Las variables y los elementos que hay que leer para calcularla. Los que solo dicen qué elemento es, no. */
+export function sueltasDe(e: Expresion): readonly Expresion[] {
+  switch (e.tipo) {
+    case 'numero':
+      return [];
+    case 'variable':
+    case 'elemento':
+      return [e];
+    case 'opera':
+      return [...sueltasDe(e.a), ...sueltasDe(e.b)];
+    case 'argumento':
+      return sueltasDe(e.expresion);
+  }
+}

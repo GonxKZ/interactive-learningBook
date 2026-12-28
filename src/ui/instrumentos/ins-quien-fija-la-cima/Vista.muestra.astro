@@ -1,0 +1,12 @@
+---
+/** Las escenas del montón de glibc, cada una como sale en el capítulo. */
+import { mesaDeLaCima } from '#dominio/instrumentos/ins-quien-fija-la-cima/instrumento.ts';
+import Mesa from '../../laboratorio/Mesa.astro';
+---
+
+<section aria-labelledby="muestra-cima">
+  <h2 id="muestra-cima">Quién sujeta la cima del montón</h2>
+  {mesaDeLaCima.escenarios.map(({ id }) => (
+    <Mesa mesa={mesaDeLaCima.ficha.id} escena={id} />
+  ))}
+</section>

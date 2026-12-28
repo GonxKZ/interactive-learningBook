@@ -674,13 +674,16 @@ test('sin JavaScript y en papel quedan los fotogramas, y nada que tocar', async 
 });
 
 test.describe('una opción más larga que todas las que se sabían', () => {
-  /** La primera casilla de la primera lámina, y lo que hace falta para alargarla y volver a medir su hueco. */
-  const prepararla = async (page: Page) => {
+  /** Un botón de la primera lámina, y lo que hace falta para alargarlo y volver a medir su hueco. */
+  const prepararla = async (page: Page, cual: 'para decidir' | 'para volver' = 'para decidir') => {
     await abrir(page, 390);
     const uno = banco(page, 0);
     await boton(uno, 'Prefiero mirar sin apostar').click();
-    const caras = uno.locator('.banco__relatos .hueco__caras').first();
-    const opcion = caras.locator('.banco__acciones button').first();
+    const deDecidir = uno.locator('.banco__acciones button');
+    // En la del libro no hay a qué volver.
+    if (cual === 'para volver') await deDecidir.last().click();
+    const opcion = cual === 'para volver' ? uno.locator('.banco__cierre .toque').first() : deDecidir.first();
+    const caras = opcion.locator('xpath=ancestor::*[contains(@class, "hueco__caras")]');
     return {
       caras,
       opcion,
@@ -688,11 +691,11 @@ test.describe('una opción más larga que todas las que se sabían', () => {
       alto: async () => (await uno.boundingBox())?.height,
       /** Hasta que mida tantas veces lo que su cara. */
       alargar: (veces: number) =>
-        opcion.locator('span').evaluate((escrito, cuantas) => {
-          const cara = escrito.closest('.hueco__caras');
-          const casilla = escrito.closest('button');
-          if (cara === null || casilla === null) throw new Error('La opción no está en un hueco');
-          while (casilla.offsetHeight < cuantas * cara.clientHeight) escrito.append(', y otra más');
+        opcion.evaluate((suya: HTMLElement, cuantas) => {
+          const cara = suya.closest('.hueco__caras');
+          if (cara === null) throw new Error('El botón no está en un hueco');
+          const escrito = suya.querySelector('span') ?? suya;
+          while (suya.offsetHeight < cuantas * cara.clientHeight) escrito.append(', y otra más');
         }, veces),
       /** El hueco se vuelve a medir cuando cambia su ancho. */
       medirOtraVez: async () => {
@@ -725,6 +728,14 @@ test.describe('una opción más larga que todas las que se sabían', () => {
     await medirOtraVez();
     await expect.poll(alto).toBe(antes);
     expect(Math.abs((await letra()) - sinSubir)).toBeLessThan(0.5);
+  });
+
+  test('los botones con los que se vuelve a la historia del libro también encogen', async ({ page }) => {
+    const { letra, alargar, medirOtraVez } = await prepararla(page, 'para volver');
+    const suya = await letra();
+    await alargar(9);
+    await medirOtraVez();
+    await expect.poll(letra).toBeLessThan(suya);
   });
 
   test('con la letra de siempre no baja de los 11 píxeles', async ({ page }) => {

@@ -15,12 +15,13 @@ import { Dibujo } from '#ui/instrumentos/formas/Dibujo.tsx';
 import type { Medidas } from '#ui/instrumentos/formas/comun.ts';
 import { registrarVista } from '#ui/laboratorio/vista.ts';
 import type { Ajuste, PropsDeVista } from '#ui/laboratorio/vista.ts';
-import { planoDe, PUNTO } from './plano.ts';
+import { FICHA, planoDe, PUNTO } from './plano.ts';
+import type { Camino } from './plano.ts';
 
 type Props = PropsDeVista<typeof mesaDeThompson>;
 
 /** Las filas que caben, y lo que puede medir el autómata para que en un teléfono se lea. */
-const TOPE = { filas: 8, ancho: 300, alto: 120 } as const;
+const TOPE = { filas: 8, ancho: 300, alto: 140 } as const;
 
 /** La expresión, y el texto con la cuchilla por donde va la lectura. */
 function Tira({ estado, pieza }: Pick<Props, 'estado' | 'pieza'>) {
@@ -38,10 +39,24 @@ function Tira({ estado, pieza }: Pick<Props, 'estado' | 'pieza'>) {
   );
 }
 
+/** La ficha de un paso que se da leyendo. Alrededor responde un cuadro en el que cabe el dedo. */
+const Letras = ({ x, y, ancho, escrita }: NonNullable<Camino['ficha']>) => {
+  const dedo = Math.max(ancho, 27);
+  return (
+    <>
+      <rect className="thompson-dedo" x={x + (ancho - dedo) / 2} y={y - 4} width={dedo} height={FICHA + 8} />
+      <rect className="thompson-letra" x={x} y={y} width={ancho} height={FICHA} rx={2} />
+      <text x={x + ancho / 2} y={y + FICHA / 2 + 4.5}>
+        {escrita}
+      </text>
+    </>
+  );
+};
+
 /** El autómata. Lo que aún no se ha montado está a lápiz, en el sitio que le toca. */
 function ElAutomata({ estado, anterior, pieza }: Pick<Props, 'estado' | 'anterior' | 'pieza'>) {
   const { automata, montados, filas, en, leidas } = estado;
-  const { ancho, alto, estados, deQuien, caminos, cajas } = planoDe(automata);
+  const { ancho, alto, estados, deQuien, caminos } = planoDe(automata);
   const lista = en === null ? [] : (filas[en]?.lista ?? []);
   // Los que han llegado leyendo la última letra. A los demás se ha ido después, por pasos libres.
   const letra = Array.from(leidas).at(-1);
@@ -60,43 +75,24 @@ function ElAutomata({ estado, anterior, pieza }: Pick<Props, 'estado' | 'anterio
   const montado = (trozo: number | null): boolean => trozo === null || trozo < montados;
   return (
     <svg className="thompson-automata" viewBox={`-1 -1 ${ancho + 2} ${alto + 2}`} aria-label="El autómata">
-      {cajas.map(({ x, y, ancho: suyo, alto: hondo }, i) => {
-        // Uno detrás de otro no pone nada suyo, y su caja taparía las de dentro.
-        const lugar = cajas.length - 1 - i;
-        const caja = cajas[lugar] ?? { x, y, ancho: suyo, alto: hondo };
-        return (
-          <g
-            key={lugar}
-            className="thompson-trozo"
-            data-montado={montado(lugar) ? '' : undefined}
-            {...(montado(lugar) ? pieza(deTrozo(lugar)) : {})}
-          >
-            <rect x={caja.x} y={caja.y} width={caja.ancho} height={caja.alto} rx={3} />
-            {caminos
-              .filter(({ trozo }) => trozo === lugar)
-              .map(({ paso, d, ficha }) => (
-                <g key={paso} data-clase={ficha === undefined ? 'libre' : 'letra'}>
-                  <path d={d} />
-                  {ficha !== undefined && (
-                    <>
-                      <rect
-                        className="thompson-letra"
-                        x={ficha.x}
-                        y={ficha.y}
-                        width={ficha.ancho}
-                        height={16}
-                        rx={2}
-                      />
-                      <text x={ficha.x + ficha.ancho / 2} y={ficha.y + 11.5}>
-                        {ficha.escrita}
-                      </text>
-                    </>
-                  )}
-                </g>
-              ))}
-          </g>
-        );
-      })}
+      {automata.trozos.map(({ expresion }, lugar) => (
+        <g
+          key={lugar}
+          className="thompson-trozo"
+          data-montado={montado(lugar) ? '' : undefined}
+          data-recien={filas.length === 0 && lugar === montados - 1 ? '' : undefined}
+          {...(expresion.clase === 'letra' && montado(lugar) ? pieza(deTrozo(lugar)) : {})}
+        >
+          {caminos
+            .filter(({ trozo }) => trozo === lugar)
+            .map(({ paso, d, ficha }) => (
+              <g key={paso} data-clase={ficha === undefined ? 'libre' : 'letra'}>
+                <path d={d} />
+                {ficha !== undefined && <Letras {...ficha} />}
+              </g>
+            ))}
+        </g>
+      ))}
       {estados.map(({ x, y }, cual) => (
         <g
           key={cual}
@@ -112,11 +108,11 @@ function ElAutomata({ estado, anterior, pieza }: Pick<Props, 'estado' | 'anterio
   );
 }
 
-/** Una fila por lista distinta. Las que faltan tienen ya su sitio. */
+/** Una fila por lista distinta. Las que faltan dejan su sitio rayado, sin decir cuántas son. */
 function Tabla({ estado, pieza, relacion }: Pick<Props, 'estado' | 'pieza' | 'relacion'>) {
   const { automata, clases, filas, en } = estado;
   const total = filasDe(automata, TOPE.filas) ?? TOPE.filas;
-  const medidas: Medidas = { '--clases': clases.length };
+  const medidas: Medidas = { '--clases': clases.length, '--faltan': total - filas.length };
   return (
     <div className="thompson-tabla" style={medidas}>
       <p {...pieza('tabla')}>
@@ -126,9 +122,7 @@ function Tabla({ estado, pieza, relacion }: Pick<Props, 'estado' | 'pieza' | 're
         ))}
         <small>¿vale?</small>
       </p>
-      {Array.from({ length: total }, (_, fila) => {
-        const suya = filas[fila];
-        if (suya === undefined) return <p key={fila} data-falta="" />;
+      {filas.map((suya, fila) => {
         const vale = valeLaFila(estado, fila);
         return (
           <p key={fila} data-actual={en === fila ? '' : undefined}>
@@ -150,6 +144,7 @@ function Tabla({ estado, pieza, relacion }: Pick<Props, 'estado' | 'pieza' | 're
           </p>
         );
       })}
+      {filas.length < total && <div className="thompson-por-salir" aria-hidden />}
     </div>
   );
 }
@@ -182,7 +177,7 @@ const ajustes: readonly Ajuste<Configuracion>[] = [
     clase: 'texto',
     id: 'expresion',
     rotulo: 'La expresión',
-    ayuda: 'Con letras, corchetes, paréntesis, |, *, + y ?.',
+    ayuda: 'Con letras, corchetes, paréntesis, `|`, `*`, `+` y `?`.',
     renglones: 1,
     leer: ({ expresion }) => escribirExpresion(expresion),
     poner: (con, valor) => {

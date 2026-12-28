@@ -6,13 +6,16 @@
 import type { Automata, Paso } from '#dominio/instrumentos/ins-thompson-nfa-dfa/automata.ts';
 
 /** Lo que mide un estado de ancho. */
-export const PUNTO = 8;
-const ENTRE = 7;
-const CURVA = 10;
-const FILA = 22;
+export const PUNTO = 7;
+const ENTRE = 6;
+const CURVA = 9;
+/** Con esto, dos letras de dos caminos quedan a más de un dedo una de otra. */
+const FILA = 28;
+/** Lo que mide de alto la ficha de unas letras. */
+export const FICHA = 19;
 /** Lo que se aparta de lo de dentro el camino que vuelve, por arriba, y el que se lo salta, por abajo. */
 const VUELTA = 11;
-const LETRA = 6.6;
+const LETRA = 7.7;
 
 export interface Punto {
   readonly x: number;
@@ -51,7 +54,7 @@ interface Medida {
   readonly eje: number;
 }
 
-const anchoDeFicha = (escrita: string): number => Math.max(15, Array.from(escrita).length * LETRA + 8);
+const anchoDeFicha = (escrita: string): number => Math.max(17, Array.from(escrita).length * LETRA + 7);
 const recto = (de: Punto, a: Punto): string => `M${de.x} ${de.y}H${a.x}`;
 /** Sale en horizontal, cambia de altura y llega en horizontal. */
 const suave = (de: Punto, a: Punto): string => {
@@ -146,7 +149,7 @@ function repartir({ trozos, pasos, estados: cuantos, principio }: Automata): Pla
         paso: deA(entra, sale),
         trozo: lugar,
         d: recto({ x: x + PUNTO / 2, y }, { x: x + ancho - PUNTO / 2, y }),
-        ficha: { x: x + (ancho - suyo) / 2, y: y - FILA / 2 + 3, ancho: suyo, escrita: expresion.escrita },
+        ficha: { x: x + (ancho - suyo) / 2, y: y - FICHA / 2, ancho: suyo, escrita: expresion.escrita },
       });
     }
     if (expresion.clase === 'una-u-otra' && deA_ !== undefined && deB !== undefined) {

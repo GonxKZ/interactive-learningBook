@@ -96,23 +96,6 @@ const plural = (cuantos: number, uno: string, varios: string): string =>
 
 const base = { padre: null, partes: [], relaciones: [] } as const;
 
-const QUE_ES: Readonly<Record<Expresion['clase'], readonly [nombre: string, explicacion: string]>> = {
-  vacia: ['Nada', 'Un paso libre de un estado al otro. Es lo que hay cuando algo se puede saltar.'],
-  letra: ['Una letra', 'Dos estados y un paso que solo se da leyendo una de esas letras.'],
-  seguidas: [
-    'Una cosa detrás de otra',
-    'No pone ningún estado. Une la salida de la primera con la entrada de la segunda.',
-  ],
-  'una-u-otra': [
-    'Una u otra',
-    'De su entrada salen dos pasos libres, uno a cada parte, y las dos acaban en su salida.',
-  ],
-  repetida: [
-    'Las veces que haga falta',
-    'Con cuatro pasos libres se puede saltar lo de dentro, entrar, dar otra vuelta o salir.',
-  ],
-};
-
 function delAutomata({ automata, montados, filas, en }: Estado, id: IdPieza): PiezaViva | null {
   const hechos = automata.trozos.slice(0, montados);
   if (id === 'automata') {
@@ -129,25 +112,20 @@ function delAutomata({ automata, montados, filas, en }: Estado, id: IdPieza): Pi
         filas.length === 0
           ? 'Un trozo por cada operación de la expresión, y los de dentro primero.'
           : 'Los encendidos son aquellos en los que se podría estar con lo que se ha leído.',
-      partes: hechos.map((_, i) => deTrozo(i)),
+      partes: hechos.flatMap(({ expresion }, i) => (expresion.clase === 'letra' ? [deTrozo(i)] : [])),
     };
   }
   const lugar = hechos.findIndex((_, i) => deTrozo(i) === id);
   const suyo = hechos[lugar];
-  if (suyo === undefined) return null;
-  const [nombre, explicacion] = QUE_ES[suyo.expresion.clase];
+  // Las demás operaciones solo ponen pasos libres entre estos, y no hay nada suyo que señalar.
+  if (suyo?.expresion.clase !== 'letra') return null;
   return {
     ...base,
     id,
     padre: 'automata',
-    nombre,
-    valor: suyo.expresion.clase === 'vacia' ? 'nada' : `\`${escribirExpresion(suyo.expresion)}\``,
-    explicacion: `${explicacion} Se entra por el estado ${String(suyo.entra)} y se sale por el ${String(suyo.sale)}.`,
-    relaciones: suyo.dentro.map((otro) => ({
-      tipo: 'necesita' as const,
-      hacia: deTrozo(otro),
-      explicacion: 'Lo lleva dentro, y no le importa qué hay en él.',
-    })),
+    nombre: 'Un paso con letra',
+    valor: `\`${escribirExpresion(suyo.expresion)}\``,
+    explicacion: `Va del estado ${String(suyo.entra)} al ${String(suyo.sale)}, y solo se da leyendo una de esas letras.`,
   };
 }
 

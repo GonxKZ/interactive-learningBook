@@ -2,7 +2,7 @@ import { fc, test } from '@fast-check/vitest';
 import { expect, it } from 'vitest';
 import { thompson } from '#dominio/instrumentos/ins-thompson-nfa-dfa/automata.ts';
 import { leerExpresion } from '#dominio/instrumentos/ins-thompson-nfa-dfa/expresion.ts';
-import { planoDe, PUNTO } from './plano.ts';
+import { FICHA, planoDe, PUNTO } from './plano.ts';
 
 const automataDe = (texto: string) => {
   const leida = leerExpresion(texto);
@@ -41,11 +41,11 @@ test.prop([expresion])(
         expect(
           x + PUNTO / 2 <= una.x + 0.01 ||
             x - PUNTO / 2 >= una.x + una.ancho - 0.01 ||
-            Math.abs(y - una.y - 8) > 12,
+            Math.abs(y - una.y - FICHA / 2) >= FICHA / 2 + PUNTO / 2,
         ).toBe(true);
       fichas.slice(i + 1).forEach((otra) => {
         const separadas =
-          una.x + una.ancho <= otra.x || otra.x + otra.ancho <= una.x || Math.abs(una.y - otra.y) >= 16;
+          una.x + una.ancho <= otra.x || otra.x + otra.ancho <= una.x || Math.abs(una.y - otra.y) >= 24;
         expect(separadas).toBe(true);
       });
     });
@@ -66,5 +66,5 @@ test.prop([expresion])(
 it('el de los enteros cabe en un teléfono', () => {
   const { ancho, alto } = planoDe(automataDe('0|[1-9](_?[0-9])*'));
   expect(ancho).toBeLessThanOrEqual(300);
-  expect(alto).toBeLessThan(110);
+  expect(alto).toBeLessThanOrEqual(110);
 });

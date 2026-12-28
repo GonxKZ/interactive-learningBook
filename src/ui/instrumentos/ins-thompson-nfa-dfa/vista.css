@@ -71,9 +71,8 @@
     overflow: visible;
   }
 
-  .thompson-trozo > rect {
+  .thompson-dedo {
     fill: transparent;
-    stroke: none;
   }
 
   .thompson-trozo path {
@@ -109,7 +108,7 @@
 
   .thompson-trozo text {
     fill: var(--tinta-secundaria);
-    font: 10.5px var(--letra-codigo);
+    font: 13px var(--letra-codigo);
     text-anchor: middle;
   }
 
@@ -117,10 +116,16 @@
     fill: var(--tinta);
   }
 
-  .thompson-trozo[data-cambiada] > rect,
-  .thompson-trozo[data-senalada] > rect,
-  .thompson-trozo[data-elegida] > rect {
+  /* Lo último que se ha puesto. */
+  .thompson-trozo[data-recien] path,
+  .thompson-trozo[data-recien] [data-clase='letra'] > path {
+    stroke: var(--acento);
+    stroke-width: 2;
+  }
+
+  .thompson-trozo:is([data-recien], [data-senalada], [data-elegida]) .thompson-letra {
     fill: var(--acento-tenue);
+    stroke: var(--acento);
   }
 
   .thompson-estado circle {
@@ -154,7 +159,7 @@
     display: grid;
     grid-template-columns: 3rem repeat(var(--clases), minmax(0, 1fr)) 3rem;
     align-items: center;
-    min-block-size: var(--dedo);
+    min-block-size: max(var(--dedo), 1.75rem);
     border-block-end: var(--trazo) solid var(--linea);
     font: var(--letra-de-dato) / 1.2 var(--letra-codigo);
     text-align: center;
@@ -180,23 +185,28 @@
     box-shadow: inset 3px 0 0 var(--acento);
   }
 
+  .thompson-por-salir {
+    block-size: calc(var(--faltan) * (max(var(--dedo), 1.75rem) + var(--trazo)));
+    background: repeating-linear-gradient(-45deg, transparent 0 3px, var(--papel-hundido) 3px 6px);
+  }
+
   /* El que vale lleva dos anillos, igual que el final del autómata. */
   .thompson-tabla b {
     justify-self: center;
     display: grid;
     place-content: center;
     box-sizing: border-box;
-    inline-size: 1.25rem;
-    block-size: 1.25rem;
+    inline-size: 1.5rem;
+    block-size: 1.5rem;
     border: 1px solid var(--tinta);
     border-radius: 50%;
     background: var(--papel-elevado);
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
   }
 
   .thompson-tabla b[data-vale] {
     outline: 1px solid var(--tinta);
-    outline-offset: 1px;
+    outline-offset: -4px;
   }
 
   .thompson-tabla [data-casilla] {

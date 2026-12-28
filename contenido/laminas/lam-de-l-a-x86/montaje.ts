@@ -337,9 +337,22 @@ const palabraX = (i: number): number =>
 const ANCHO_DE_LINEA = PALABRAS.reduce((suma, { ancho }) => suma + ancho, 0);
 const DONDE_X = NODO_X + 9.4;
 
+const arbol: Mas = { aparte: [0, 1.1, 0], turno: 0.1 };
+/** Une el nodo con lo que cuelga de él. */
+const vara = (id: string, en: V3, hasta: V3): Solido => ({
+  id,
+  pieza: 'nodo-producto',
+  forma: 'hilo',
+  material: 'cobre',
+  en,
+  hasta,
+  radio: 0.1,
+  arco: 0,
+  ...arbol,
+});
+
 function arriba({ hechas, mira = [] }: Estado): readonly Solido[] {
   const linea: Mas = { aparte: [0, 1.1, 0], turno: 0 };
-  const arbol: Mas = { aparte: [0, 1.1, 0], turno: 0.1 };
   const luz = (id: string, pieza: Pieza): number => (mira.includes(id) || mira.includes(pieza) ? 1 : 0);
   return [
     caja(
@@ -378,34 +391,18 @@ function arriba({ hechas, mira = [] }: Estado): readonly Solido[] {
             luz: luz('donde', 'nodo-producto'),
             impresos: [letra('línea 2', CUERPO, [0, -0.9]), letra('columna 16', CUERPO, [0, 0.9])],
           }),
-          {
-            id: 'apuntado',
-            pieza: 'nodo-producto',
-            forma: 'hilo',
-            material: 'cobre',
-            en: [NODO_X + 1.4, 0.8, NODO_Z - 0.4],
-            hasta: [DONDE_X - 3.9, 0.45, NODO_Z - 0.4],
-            radio: 0.1,
-            arco: 0,
-            ...arbol,
-          },
+          vara('apuntado', [NODO_X + 1.4, 0.8, NODO_Z - 0.4], [DONDE_X - 3.9, 0.45, NODO_Z - 0.4]),
           ...HOJAS.flatMap((x, i): readonly Solido[] => [
             caja(`hoja-${String(i)}`, 'nodo-producto', [x, 0, HOJA_Z], [2.6, 0.8, 2.2], 'papel', {
               ...arbol,
               luz: luz(`hoja-${String(i)}`, 'nodo-producto'),
               impresos: [letra('n', CUERPO)],
             }),
-            {
-              id: `rama-${String(i)}`,
-              pieza: 'nodo-producto',
-              forma: 'hilo',
-              material: 'cobre',
-              en: [NODO_X + (i === 0 ? -1.2 : 1.2), 0.8, NODO_Z + 1],
-              hasta: [x + (i === 0 ? 1 : -1), 0.6, HOJA_Z - 1],
-              radio: 0.1,
-              arco: 0,
-              ...arbol,
-            },
+            vara(
+              `rama-${String(i)}`,
+              [NODO_X + (i === 0 ? -1.2 : 1.2), 0.8, NODO_Z + 1],
+              [x + (i === 0 ? 1 : -1), 0.6, HOJA_Z - 1],
+            ),
           ]),
         ]
       : []),

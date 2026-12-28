@@ -1,0 +1,123 @@
+{
+  "id": "que-es-calcular/euclides-cambiado",
+  "huella": "7e8de7d097b5c050d985a9867c87335468077dd34cf83aa8b35df9138143491b",
+  "huellas": {
+    "manifiesto": "8095c42f4e4b395c8957e7814c8d1635dfbf7ac7f314336849f441d35de00611",
+    "archivos": [
+      {
+        "nombre": "cambios.c",
+        "huella": "ff17cce30d904bf1a8689829e04c1e92ccf46ed926e9ce8fd1a573488add6519"
+      },
+      {
+        "nombre": "un-solo-igual.c",
+        "huella": "47a1610af22e5577f99edd91ed05eee9ff3bf88412c03bd48f78316e8076385a"
+      },
+      {
+        "nombre": "sin-return.c",
+        "huella": "224726e019b1d289bace75a49e74c9c59d576ab8f0140721e9bd38498087ffd6"
+      },
+      {
+        "nombre": "sin-mirar.c",
+        "huella": "be77d5ad139a3ea9eaacdb92f5a152527962f4b9660463675e895420eafddff9"
+      },
+      {
+        "nombre": "no-cabe.c",
+        "huella": "7eac53ca69de5b72cf868f031d966bab379f67860278e0cfc3d4ba46d88b8905"
+      },
+      {
+        "nombre": "euclides.py",
+        "huella": "5672c7dd3385f7df140eae4067db42f3e01105b567d13603ec0ec339554cfa02"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-28T13:29:22.276Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "cambios",
+      "orden": "gcc -std=c23 -Wall -Wextra cambios.c -o cambios && ./cambios",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "sin guardar el resto: 462\nal cambiar de orden: 0 y 0\ncon return en el bucle: 462\nmirando si es mayor: 21 y 12\n",
+      "errores": ""
+    },
+    {
+      "id": "un-solo-igual",
+      "orden": "gcc -std=c23 un-solo-igual.c -o un-solo-igual && ./un-solo-igual",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1071\n",
+      "errores": ""
+    },
+    {
+      "id": "un-solo-igual-con-wall",
+      "orden": "gcc -std=c23 -Wall un-solo-igual.c -o un-solo-igual",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "un-solo-igual.c: In function ‘mcd’:\nun-solo-igual.c:4:10: warning: suggest parentheses around assignment used as truth value [-Wparentheses]\n    4 |   while (b = 0) {\n      |          ^\n"
+    },
+    {
+      "id": "un-solo-igual-con-clang",
+      "orden": "clang -std=c23 un-solo-igual.c -o un-solo-igual && ./un-solo-igual",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1071\n",
+      "errores": "un-solo-igual.c:4:12: warning: using the result of an assignment as a condition without parentheses [-Wparentheses]\n    4 |   while (b = 0) {\n      |          ~~^~~\nun-solo-igual.c:4:12: note: place parentheses around the assignment to silence this warning\n    4 |   while (b = 0) {\n      |            ^  \n      |          (    )\nun-solo-igual.c:4:12: note: use '==' to turn this assignment into an equality comparison\n    4 |   while (b = 0) {\n      |            ^\n      |            ==\n1 warning generated.\n"
+    },
+    {
+      "id": "sin-return",
+      "orden": "gcc -std=c23 sin-return.c -o sin-return && ./sin-return",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "sin-return-con-wall",
+      "orden": "gcc -std=c23 -Wall sin-return.c -o sin-return",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "sin-return.c: In function ‘mcd’:\nsin-return.c:7:1: warning: control reaches end of non-void function [-Wreturn-type]\n    7 | }\n      | ^\n"
+    },
+    {
+      "id": "sin-mirar",
+      "orden": "gcc -std=c23 sin-mirar.c -o sin-mirar && ./sin-mirar",
+      "codigoDeSalida": null,
+      "senal": "SIGFPE",
+      "salida": "",
+      "errores": "a = 1071, b = 462\na = 462, b = 147\na = 147, b = 21\na = 21, b = 0\n"
+    },
+    {
+      "id": "no-cabe",
+      "orden": "gcc -std=c23 -Wall -Wextra no-cabe.c -o no-cabe && ./no-cabe",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "a = 5, b = 3\na = 3, b = 2\na = 2, b = 1\nmcd: 1\n",
+      "errores": ""
+    },
+    {
+      "id": "no-cabe-con-wconversion",
+      "orden": "gcc -std=c23 -Wconversion no-cabe.c -o no-cabe",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "no-cabe.c: In function ‘main’:\nno-cabe.c:15:27: warning: conversion from ‘long int’ to ‘int’ may change value [-Wconversion]\n   15 |   printf(\"mcd: %d\\n\", mcd(grande, 3));\n      |                           ^~~~~~\n"
+    },
+    {
+      "id": "python",
+      "orden": "python3 euclides.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "21 3\n",
+      "errores": ""
+    }
+  ]
+}

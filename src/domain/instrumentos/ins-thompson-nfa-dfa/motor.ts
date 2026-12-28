@@ -494,7 +494,7 @@ function narrar(suceso: Suceso): string {
       const { texto, final, vale } = suceso;
       return `Se ha acabado ${enCodigo(texto)}. ${
         vale
-                    ? `Entre los encendidos está el ${String(final)}, que es el final, así que vale.`
+          ? `Entre los encendidos está el ${String(final)}, que es el final, así que vale.`
           : `El final es el ${String(final)} y no está encendido, así que no vale.`
       }`;
     }

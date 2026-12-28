@@ -742,7 +742,7 @@ const SUELTOS = pregunta(
  * el nombre en `char* argv[]`.
  *
  * Si dos respuestas pueden parecer buenas, va antes la menos evidente. En `T(x);` se ve un valor dentro de los paréntesis, y
- * hay que fijarse en que la línea acaba ahí.
+ * hay que fijarse en que la línea acaba ahí. En `nombre() const&` se ve un `const`, y es el de la función.
  */
 export const CLAVE: Readonly<Record<Simbolo, Pregunta>> = {
   asterisco: pregunta(
@@ -770,9 +770,9 @@ export const CLAVE: Readonly<Record<Simbolo, Pregunta>> = {
   ),
   ampersand: pregunta(
     IZQUIERDA,
+    [UNA_FUNCION, 'ampersand_calificador'],
     [UN_TIPO, 'ampersand_referencia'],
     ['Un valor', 'ampersand_bits'],
-    [UNA_FUNCION, 'ampersand_calificador'],
     [OPERATOR, FUERA],
     [
       'Nada de eso',
@@ -786,6 +786,7 @@ export const CLAVE: Readonly<Record<Simbolo, Pregunta>> = {
   ),
   dobles: pregunta(
     IZQUIERDA,
+    [UNA_FUNCION, 'dobles_calificador'],
     ['Un valor, o un concepto', 'dobles_logico'],
     [
       UN_TIPO,
@@ -795,7 +796,6 @@ export const CLAVE: Readonly<Record<Simbolo, Pregunta>> = {
         ['Cualquier otro', 'dobles_rvalue'],
       ),
     ],
-    [UNA_FUNCION, 'dobles_calificador'],
     ['Nada de eso', FUERA],
   ),
   angulos: pregunta(
@@ -859,7 +859,7 @@ export const CLAVE: Readonly<Record<Simbolo, Pregunta>> = {
     ['Un nombre que se presenta', DE_UN_NOMBRE],
     ['Un constructor, o uno de sus miembros', DE_UN_NOMBRE],
     [
-      'Un tipo, como `int`',
+      'Un tipo, como `int`, o su `const`',
       pregunta(
         DENTRO,
         ['Solo un nombre, y la línea acaba ahí', 'parentesis_de_mas'],
@@ -873,7 +873,7 @@ export const CLAVE: Readonly<Record<Simbolo, Pregunta>> = {
       'Otra palabra del lenguaje',
       pregunta(
         '¿Cuál?',
-        ['`if`, `for`, `while` o `switch`', 'parentesis_sentencia'],
+        ['`if`, `for`, `while`, `switch` o `constexpr`', 'parentesis_sentencia'],
         ['`static_cast`, o una parecida', 'parentesis_cast'],
         ['`sizeof`, `decltype` o parecida', 'parentesis_medir'],
         ['`static_assert` o `noexcept`', 'parentesis_al_compilar'],
@@ -933,7 +933,7 @@ export const CLAVE: Readonly<Record<Simbolo, Pregunta>> = {
         ['Por el nombre de una plantilla', 'flecha_guia'],
       ),
     ],
-    ['Una llave que se cierra, dentro de `requires`', 'flecha_requisito'],
+    ['Una llave que se cierra en un `requires`, o su `noexcept`', 'flecha_requisito'],
     ['Nada de eso', FUERA],
   ),
   suspensivos: pregunta(

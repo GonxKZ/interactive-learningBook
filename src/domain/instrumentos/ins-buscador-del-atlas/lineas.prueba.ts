@@ -16,8 +16,10 @@ const NADA = 'Nada de eso';
 const TIPO = 'Un tipo, `auto` o `const`';
 const FUNCION = 'Una función que se declara, o su `const`';
 const PALABRA = 'Otra palabra del lenguaje';
-const UN_TIPO = 'Un tipo, como `int`';
+const UN_TIPO = 'Un tipo, como `int`, o su `const`';
+const SENTENCIA = '`if`, `for`, `while`, `switch` o `constexpr`';
 const POR_DONDE = ['Un valor', 'Dos iguales'];
+const REQUISITO = 'Una llave que se cierra en un `requires`, o su `noexcept`';
 const VARIOS = 'Un tipo o `auto`, con `&` o sin él';
 
 const CASOS: Readonly<Record<Simbolo, readonly Caso[]>> = {
@@ -146,7 +148,9 @@ const CASOS: Readonly<Record<Simbolo, readonly Caso[]>> = {
     ['int (*f)«(»int&&);', [NADA, 'Tipos, y justo delante `(*f)`'], 'parentesis_en_un_tipo'],
     ['int «(»*f)(int&&);', [UN_TIPO, 'Un `*` o un `&`, con nombre o sin él'], 'parentesis_atar'],
     ['float «(»&x)[16]', [UN_TIPO, 'Un `*` o un `&`, con nombre o sin él'], 'parentesis_atar'],
-    ['while «(»quedan > 0)', [PALABRA, '`if`, `for`, `while` o `switch`'], 'parentesis_sentencia'],
+    ['int const «(»&x)[3]', [UN_TIPO, 'Un `*` o un `&`, con nombre o sin él'], 'parentesis_atar'],
+    ['while «(»quedan > 0)', [PALABRA, SENTENCIA], 'parentesis_sentencia'],
+    ['if constexpr «(»sizeof(T) == 1)', [PALABRA, SENTENCIA], 'parentesis_sentencia'],
     ['static_cast<int>«(»3.9)', [PALABRA, '`static_cast`, o una parecida'], 'parentesis_cast'],
     ['sizeof«(»int)', [PALABRA, '`sizeof`, `decltype` o parecida'], 'parentesis_medir'],
     ['decltype«(»a) otra;', [PALABRA, '`sizeof`, `decltype` o parecida'], 'parentesis_medir'],
@@ -238,11 +242,8 @@ const CASOS: Readonly<Record<Simbolo, readonly Caso[]>> = {
       [FUNCION, 'Por el nombre de una plantilla'],
       'flecha_guia',
     ],
-    [
-      '{ t.size() } «->» std::convertible_to<…>',
-      ['Una llave que se cierra, dentro de `requires`'],
-      'flecha_requisito',
-    ],
+    ['{ t.size() } «->» std::convertible_to<…>', [REQUISITO], 'flecha_requisito'],
+    ['{ t.size() } noexcept «->» std::convertible_to<…>', [REQUISITO], 'flecha_requisito'],
     ['Punto* operator«->»()', [NADA], FUERA],
   ],
   suspensivos: [
@@ -303,6 +304,13 @@ const respuestasDe = (nodo: Destino): Pregunta['respuestas'] =>
   typeof nodo === 'string' ? [] : nodo.respuestas.flatMap((una) => [una, ...respuestasDe(una.sigue)]);
 
 const sinMarca = (linea: string): string => linea.replace(/[«»]/gu, '');
+
+it('pregunta por la función antes que por el tipo, que también puede acabar en `const`', () => {
+  for (const simbolo of ['ampersand', 'dobles'] as const) {
+    const dichas = CLAVE[simbolo].respuestas.map(({ dice }) => dice);
+    expect([simbolo, dichas.indexOf(FUNCION) < dichas.indexOf(TIPO)]).toEqual([simbolo, true]);
+  }
+});
 
 describe.each(SIMBOLOS)('la clave de %s', (simbolo) => {
   it('lleva cada línea a su oficio, o la saca del atlas', () => {

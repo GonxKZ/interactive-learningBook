@@ -27,6 +27,8 @@ export interface Ficha extends T {
   readonly otra?: true;
   /** Lo que pone en la etiqueta que le cuelga del pie. */
   readonly cuelga?: string;
+  /** Cuál de las dos versiones es, si hay dos. */
+  readonly version?: 1 | 2;
   /** Está de paso, y no es ninguna pieza de la lámina. */
   readonly ajena?: true;
 }
@@ -113,6 +115,8 @@ interface Resto extends Omit<Estado, 'historia' | 'mira' | 'hay' | 'compila'> {
   readonly con?: string;
 }
 const CARGA = { carga: true } as const;
+const V1 = { version: 1 } as const;
+const V2 = { version: 2 } as const;
 
 const paso =
   (historia: Historia) =>
@@ -299,6 +303,24 @@ export const PASOS: Readonly<Record<string, readonly Estado[]>> = {
       ],
       { con: 'dudoso', nota: { dice: 'iguales', en: [4.2, 3.6] } },
     ),
+  ],
+  'lo-hizo-el-de-antes': [
+    caminos('dudoso', [['dudoso', V2]]),
+    caminos(
+      'dudoso',
+      [
+        ['dudoso', { lugar: [2.6, 2.6], ...V2 }],
+        ['fuente', V2],
+        ['dudoso', { lugar: [4.1, 1.6], ...V2, ...OTRA_VEZ }],
+      ],
+      { con: 'dudoso', nota: { dice: 'distintos', en: [4.2, 3.6] } },
+    ),
+    caminos('aparte', [['dudoso', V2], ['fuente', V1], 'otro', ['aparte', V1]], { con: 'otro' }),
+    caminos('comprobado', [['dudoso', V2], ['fuente', V2], 'otro', ['aparte', V1], ['comprobado', V2]], {
+      con: 'aparte',
+      vez: 1,
+      nota: { dice: 'iguales', ...CON_EL_DUDOSO },
+    }),
   ],
   'la-misma-trampa': [
     caminos('otro', [['dudoso', CARGA], 'fuente', ['otro', CARGA]]),

@@ -45,6 +45,8 @@ describe('cada compilación', () => {
     const fuente = ficha(estado, 'fuente');
     expect(con.de).toBe(fuente.en);
     expect(enPython(sale)).toBe(enPython({ ...fuente, en: con.a }));
+    // La versión también es la de la fuente.
+    expect(sale.version).toBe(fuente.version);
     // Un error o una trampa llega por la fuente o por el que compila.
     expect(sale.carga ?? false).toBe((fuente.carga ?? false) || (con.carga ?? false));
     // En la mudanza, además, el que compila corre en la máquina que dice el rótulo.
@@ -112,6 +114,17 @@ describe('las comparaciones, con los compiladores de arroba', () => {
     expect(nota('consigo-mismo', 2)).toBe('iguales');
     expect(loQueDijo(arroba, 'a-la-vista')).toContain('comprobado2 y dudoso son iguales');
     expect(nota('escrita-en-la-fuente', 3)).toBe('iguales');
+  });
+  it('si lo compiló la versión de antes, se empieza por la fuente de esa', () => {
+    const [primera, ...comparados] = loQueDijo(arroba, 'version-de-antes').trim().split('\n');
+    // La segunda versión escribe algo que la primera no escribía.
+    expect(primera).toBe('char version[] = "arroba 2";');
+    expect(comparados).toEqual([
+      'nuevo y el-mismo son distintos',
+      'nuevo y por-fuera son iguales, byte a byte',
+    ]);
+    expect(nota('lo-hizo-el-de-antes', 2)).toBe('distintos');
+    expect(nota('lo-hizo-el-de-antes', 4)).toBe('iguales');
   });
   it('si los dos llevan la misma trampa, coinciden', () => {
     const estante = mesaDelCompiladorQueAprende.escenarios.find(({ id }) => id === 'dos-caminos')

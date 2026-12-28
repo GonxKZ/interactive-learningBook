@@ -587,6 +587,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         titulo: 'Pedirle que se compile a sí mismo',
         parrafos: [
           'Es lo primero que se hace, y sirve para una cosa. Si le das la fuente y [sale otro idéntico](caso:consigo-mismo), tienes la fuente completa y las mismas opciones con las que se hizo. De la trampa no dice nada, porque un compilador con trampa pasa esta prueba igual que uno limpio.{wheeler §4.2, pp. 34 y 35}',
+          'Si no sale idéntico, tampoco tiene por qué haber una trampa. A menudo al dudoso lo compiló [la versión anterior](caso:lo-hizo-el-de-antes), que no escribe las mismas instrucciones, y entonces hace falta también la fuente de esa versión, a la que Wheeler llama el padre. El de confianza compila la del padre, y lo que salga, la del dudoso.{wheeler §4.2, pp. 33 y 34}',
         ],
       },
       {

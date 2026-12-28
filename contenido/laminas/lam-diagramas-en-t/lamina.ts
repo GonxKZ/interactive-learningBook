@@ -572,6 +572,26 @@ const lamina: Lamina = {
       ],
     },
     {
+      id: 'lo-hizo-el-de-antes',
+      titulo: 'Lo compiló la versión de antes',
+      pasos: [
+        { pieza: 'caminos/dudoso', texto: 'Este compilador es la versión 2, y lo compiló la versión 1.' },
+        {
+          pieza: 'caminos/dudoso',
+          texto:
+            'Compila su propia fuente y sale otro distinto. No hay trampa. La 1 y la 2 no escriben igual.',
+        },
+        {
+          pieza: 'caminos/aparte',
+          texto: 'Entonces se empieza por la fuente de la versión 1, y la compila el de confianza.',
+        },
+        {
+          pieza: 'caminos/comprobado',
+          texto: 'Lo que sale compila la fuente de la versión 2, y ahora sí es igual que el dudoso.',
+        },
+      ],
+    },
+    {
       id: 'la-misma-trampa',
       titulo: 'Si los dos llevan la misma',
       pasos: [

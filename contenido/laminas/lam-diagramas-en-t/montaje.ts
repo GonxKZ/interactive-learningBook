@@ -86,10 +86,21 @@ const enLaMesa = (historia: Historia, [columna, renglon]: Lugar): EnLaMesa => {
 };
 
 const LO_QUE_CUELGA = 1.5;
-function ficha(historia: Historia, { id, lugar, ...dice }: Ficha, mas: Mas): readonly Solido[] {
+/**
+ * La chapa con la versión va en la punta del brazo izquierdo, y la letra del brazo se aparta. Todas son de la pieza de la
+ * que se habla, para que en un teléfono quepan las dos que hay que comparar.
+ */
+const CHAPA = { ancho: 1.75, fondo: 1.5, letra: 1.35 } as const;
+function ficha(
+  historia: Historia,
+  { id, lugar, ...dice }: Ficha,
+  { mira }: Estado,
+  mas: Mas,
+): readonly Solido[] {
   const [x, z] = enLaMesa(historia, lugar);
   const pieza = dice.ajena === true ? null : `${historia}/${id}`;
   const suyo = `${historia}/${id}${dice.otra === true ? '-otra' : ''}`;
+  const seAparta = { de: dice.version === undefined ? 0 : 0.8, a: dice.carga === true ? -0.6 : 0, en: 0 };
   return [
     ...TROZOS.map(([cual]) => {
       const { en, mide } = trozoDe(cual, ANCHO);
@@ -101,10 +112,8 @@ function ficha(historia: Historia, { id, lugar, ...dice }: Ficha, mas: Mas): rea
         DE_MAQUINA.has(dice[cual]) ? 'carton' : 'papel',
         {
           ...mas,
-          // Con el cubo encima, la letra se aparta.
-          impresos: [
-            letra(dice[cual], cuerpoDe(dice[cual]), [cual === 'a' && dice.carga === true ? -0.6 : 0, 0]),
-          ],
+          // Con el cubo o la chapa encima, la letra se aparta.
+          impresos: [letra(dice[cual], cuerpoDe(dice[cual]), [seAparta[cual], 0])],
         },
       );
     }),
@@ -116,6 +125,18 @@ function ficha(historia: Historia, { id, lugar, ...dice }: Ficha, mas: Mas): rea
           }),
         ]
       : []),
+    ...(dice.version === undefined
+      ? []
+      : [
+          caja(
+            `${suyo}/version`,
+            `${historia}/${mira ?? id}`,
+            [x - ANCHO + AIRE + CHAPA.ancho / 2, SUELO + GRUESO, z],
+            [CHAPA.ancho, 0.15, CHAPA.fondo],
+            'papel',
+            { ...mas, luz: 0.45, impresos: [letra(`v${String(dice.version)}`, CHAPA.letra)] },
+          ),
+        ]),
     ...(dice.cuelga === undefined
       ? []
       : [
@@ -215,7 +236,7 @@ function bandeja(historia: Historia, turno: number, estado: Estado): readonly So
         ),
       );
     }),
-    ...hay.flatMap((una) => ficha(historia, una, { ...mas, luz: luzDe(una, suyo) })),
+    ...hay.flatMap((una) => ficha(historia, una, suyo, { ...mas, luz: luzDe(una, suyo) })),
     ...(suyo.nota === undefined ? [] : nota(historia, suyo, suyo.nota)),
   ];
 }

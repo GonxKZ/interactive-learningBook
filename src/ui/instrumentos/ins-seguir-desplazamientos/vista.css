@@ -1,0 +1,160 @@
+/* Un mensaje de cuatro en cuatro bytes, y el camino que se hace por él. */
+@import '../formas/formas.css';
+
+@layer componentes {
+  /* Todo justo: en media página de teléfono, los trece renglones caben sin que sobre nada. */
+  .camino {
+    display: grid;
+    margin-block-start: -2px;
+  }
+
+  .camino-sale {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    column-gap: var(--e3);
+    box-sizing: border-box;
+    min-block-size: var(--dedo);
+    border-block-end: var(--trazo) dotted var(--linea);
+  }
+
+  .camino-sale > b {
+    font-family: var(--letra-codigo);
+    font-weight: var(--peso-fuerte);
+  }
+
+  /* El sitio, los cuatro bytes, un carril por salto y lo que mide el último. */
+  .camino-mensaje {
+    --carril: 0.4375rem;
+
+    display: grid;
+    grid-template-columns:
+      calc(2ch + 3px) repeat(4, minmax(0, 4.25rem)) repeat(var(--saltos), var(--carril))
+      minmax(3.5ch, 1fr);
+    grid-auto-rows: minmax(var(--dedo), auto);
+    font-family: var(--letra-codigo);
+    font-size: 0.75rem;
+  }
+
+  .camino-sitio {
+    grid-column: 1;
+    align-self: center;
+    padding-inline-end: 3px;
+    color: var(--tinta-secundaria);
+    font-size: var(--letra-chica);
+    text-align: end;
+    white-space: nowrap;
+  }
+
+  .camino-trozo {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    column-gap: 3px;
+    margin: 0 -1px -1px 0;
+    padding-inline: 4px;
+    border-radius: 0;
+  }
+
+  .camino-trozo[data-ultimo] {
+    margin-block-end: 0;
+  }
+
+  /* Donde acaba la lista y empieza la tabla, o donde empieza la estructura. */
+  .camino-trozo[data-empieza] {
+    border-block-start-width: 3px;
+  }
+
+  .camino-trozo > small {
+    font-family: var(--letra-interfaz);
+    font-size: var(--letra-chica);
+  }
+
+  .camino-trozo > b {
+    margin-inline-start: auto;
+    font-weight: inherit;
+    white-space: nowrap;
+  }
+
+  /* — El camino ——————————————————————————————————————————————————————————————————— */
+
+  .camino-salto {
+    position: relative;
+    margin-block: calc(var(--dedo) / 2);
+    margin-inline-start: 2px;
+    border: 1.5px solid var(--linea-firme);
+    border-inline-start: 0;
+    border-radius: 0 6px 6px 0;
+    font-style: normal;
+  }
+
+  .camino-salto[data-segun='esquema'] {
+    border-style: dotted;
+  }
+
+  .camino-salto[data-ultimo] {
+    border-color: var(--acento);
+  }
+
+  /* La punta, donde acaba. */
+  .camino-salto::after {
+    position: absolute;
+    inset-inline-start: -1px;
+    inline-size: 0.375rem;
+    block-size: 0.5rem;
+    background: var(--linea-firme);
+    clip-path: polygon(0 50%, 100% 0, 100% 100%);
+    content: '';
+  }
+
+  .camino-salto[data-ultimo]::after {
+    background: var(--acento);
+  }
+
+  .camino-salto[data-rumbo='abajo']::after {
+    inset-block-end: calc(-0.25rem - 0.75px);
+  }
+
+  .camino-salto[data-rumbo='arriba']::after {
+    inset-block-start: calc(-0.25rem - 0.75px);
+  }
+
+  .camino-salto > span {
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-start: calc(100% + 4px);
+    color: var(--acento);
+    line-height: 1.2;
+    translate: 0 -50%;
+    white-space: nowrap;
+  }
+
+  .camino-salto b {
+    font-weight: var(--peso-fuerte);
+  }
+
+  .camino-salto small {
+    font-family: var(--letra-interfaz);
+    font-size: var(--letra-chica);
+  }
+
+  /* A media hoja solo cabe el número. */
+  @container vista (max-width: 24rem) {
+    .camino-salto small {
+      display: none;
+    }
+  }
+
+  /* Con la letra al doble los bytes ocupan todo el ancho, y el camino se sigue por lo que está marcado. */
+  @container vista (max-width: 12rem) {
+    .camino-mensaje {
+      grid-template-columns: calc(2ch + 3px) repeat(4, minmax(0, 1fr));
+    }
+
+    .camino-salto {
+      display: none;
+    }
+  }
+}

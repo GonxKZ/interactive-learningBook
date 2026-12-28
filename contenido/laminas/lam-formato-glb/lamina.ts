@@ -6,7 +6,7 @@ const lamina: Lamina = {
   pregunta: '¿En qué byte está la x del vértice de arriba?',
   omite: [
     'La fachada no lleva textura ni material. Con ellos habría más listas en el JSON y la imagen iría también en el trozo binario.',
-    'Del JSON se enseñan solo las listas que llevan hasta un vértice.',
+    'En el archivo el texto va seguido. Aquí está cortado en tiras, y solo se leen las listas que llevan hasta el vértice. Lo demás está en su sitio, pequeño y en blanco.',
     'Un archivo de un juego lleva además animaciones, huesos y varias mallas.',
   ],
   fuentes: [
@@ -197,6 +197,15 @@ const lamina: Lamina = {
         { nombre: 'Su x', valor: '00 00 80 3e, que es 0,25', categoria: 'ilustracion' },
       ],
     },
+    {
+      id: 'fachada',
+      padre: null,
+      nombre: 'La fachada',
+      categoria: 'ilustracion',
+      queEs: 'Tres triángulos, dos de pared y uno de tejado, con el cero de la x en medio.',
+      porQue: 'Es lo que dibuja la GPU con los 120 bytes del trozo binario.',
+      sinElla: 'Los números serían correctos y nadie sabría de qué.',
+    },
   ],
   relaciones: [
     {
@@ -256,6 +265,18 @@ const lamina: Lamina = {
       desde: 'bin/vertices',
       hacia: 'bin/relleno',
       explicacion: 'Cada número tiene que caer en un múltiplo de 4.',
+    },
+    {
+      tipo: 'describe',
+      desde: 'bin/indices',
+      hacia: 'fachada',
+      explicacion: 'Cada tres índices son un triángulo. Los dados y el papel son del mismo color.',
+    },
+    {
+      tipo: 'describe',
+      desde: 'bin/arriba',
+      hacia: 'fachada',
+      explicacion: 'Es la punta del tejado, un poco a la derecha del centro.',
     },
   ],
   recorridos: [

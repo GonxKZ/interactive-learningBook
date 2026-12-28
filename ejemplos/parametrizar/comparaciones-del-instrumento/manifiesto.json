@@ -1,0 +1,32 @@
+{
+  "id": "parametrizar/comparaciones-del-instrumento",
+  "titulo": "Qué compara cada una, cuántas veces y qué queda de la comparación al compilar",
+  "archivos": ["trazar.cpp", "contar.cpp", "quedan.cpp"],
+  "pasos": [
+    {
+      "id": "trazar",
+      "titulo": "Pareja a pareja, con ocho notas",
+      "orden": "g++ -std=c++23 -Wall -Wextra trazar.cpp -o p && ./p",
+      "espera": { "clase": "exito", "salida": { "contiene": "| 72951348" } }
+    },
+    {
+      "id": "contar",
+      "titulo": "Con cinco millones de números",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra contar.cpp -o p && ./p",
+      "espera": { "clase": "exito", "salida": { "contiene": "qsort" } }
+    },
+    {
+      "id": "quedan",
+      "titulo": "Las comparaciones que siguen siendo una función",
+      "orden": "g++ -std=c++23 -O2 -c quedan.cpp -o p.o && nm -C p.o | grep -iE 'por_entero|menor' | cut -c18-",
+      "espera": { "clase": "exito", "salida": { "contiene": "por_entero" } }
+    },
+    {
+      "id": "quedan-clang",
+      "titulo": "Lo mismo con Clang",
+      "orden": "clang++ -std=c++23 -O2 -c quedan.cpp -o p.o && nm -C p.o | grep -iE 'por_entero|menor' | cut -c18-",
+      "espera": { "clase": "exito", "salida": { "contiene": "por_entero" } }
+    }
+  ],
+  "determinista": true
+}

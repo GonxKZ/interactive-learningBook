@@ -3,6 +3,7 @@ import type { Motor } from '#dominio/laboratorios/nucleo/motor.ts';
 import { COMPILADORES, VERSIONES } from './estado.ts';
 import type { Accion, Compilador, Configuracion, Estado, Suceso } from './estado.ts';
 import { comoEsta, lasDeLosDos, lasQueTiene, NOVEDADES } from './novedades.ts';
+import type { Como } from './novedades.ts';
 import { examinar, losQueSeMiran, primerNivel } from './piezas.ts';
 import { describirAccion, narrar, NOMBRE } from './textos.ts';
 
@@ -16,6 +17,9 @@ function siguiente(estado: Estado): Accion | null {
   const cuantas = (cual: Compilador): number => lasQueTiene(cual, estado[cual]).length;
   return opciones(estado).toSorted((una, otra) => cuantas(una.cual) - cuantas(otra.cual))[0] ?? null;
 }
+
+const estaAsi = (cual: Compilador, version: number, id: string, como: Como): boolean =>
+  NOVEDADES.some((uno) => uno.id === id && comoEsta(cual, version, uno) === como);
 
 export const motor: Motor<Configuracion, Estado, Accion, Suceso> = {
   id: 'ins-estado-de-cpp-en-compiladores',
@@ -42,6 +46,8 @@ export const motor: Motor<Configuracion, Estado, Accion, Suceso> = {
           cual,
           version,
           llegan,
+          aMedias: llegan.filter((id) => estaAsi(cual, version, id, 'a medias')),
+          completan: llegan.filter((id) => estaAsi(cual, version - 1, id, 'a medias')),
           tiene: lasQueTiene(cual, version).length,
           comunes: estado.sube === 'los-dos' ? { cuantas: ahora, mas: ahora !== antes } : null,
         },

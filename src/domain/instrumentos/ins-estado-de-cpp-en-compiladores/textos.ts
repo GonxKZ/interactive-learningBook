@@ -38,8 +38,11 @@ export function describirAccion({ cual }: Accion, estado: Estado): string {
 
 export function narrar(suceso: Suceso): Narracion {
   if (suceso.tipo === 'no-procede') return { texto: suceso.motivo };
-  const { cual, version, llegan, tiene, comunes } = suceso;
-  const nombres = NOVEDADES.filter(({ id }) => llegan.includes(id)).map(({ nombre }) => nombre);
+  const { cual, version, llegan, aMedias, completan, tiene, comunes } = suceso;
+  const nombres = NOVEDADES.filter(({ id }) => llegan.includes(id)).map(
+    ({ id, nombre }) =>
+      `${nombre}${aMedias.includes(id) ? ' (a medias)' : completan.includes(id) ? ' (ya del todo)' : ''}`,
+  );
   const con = `Con ${NOMBRE[cual]} ${version}`;
   const trae =
     nombres.length === 0

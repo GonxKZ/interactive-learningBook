@@ -33,6 +33,9 @@ export type Suceso =
       readonly cual: Compilador;
       readonly version: number;
       readonly llegan: readonly string[];
+      /** De esas, las que llegan a medias y las que estaban a medias y ya no. */
+      readonly aMedias: readonly string[];
+      readonly completan: readonly string[];
       /** Las que tiene ya. */
       readonly tiene: number;
       /** Las que tienen los dos, y si han aumentado. `null` si solo se mira uno. */

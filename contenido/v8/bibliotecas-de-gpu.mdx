@@ -106,7 +106,11 @@ Para saber por dónde anda la tuya hay que medirla, y FFTW es una buena manera d
 
 La cuenta cambia si antes y después de la transformada hay otros kernels. Entonces los datos no salen de la GPU, y se paga la primera columna de la tabla en lugar de la segunda.
 
+<Instrumento id="ins-cuando-compensa-la-gpu" escena="el-viaje-se-paga-una-vez" />
+
 Con 256 puntos pasa otra cosa. La transformada son unas diez mil operaciones y tarda 11 microsegundos, casi lo mismo que la de 4096 puntos, que hace veinticuatro veces más. Ahí no se ve ni la cuenta ni la memoria. Es lo que cuesta lanzar un kernel y esperar a que acabe.
+
+<Instrumento id="ins-cuando-compensa-la-gpu" escena="una-corta" />
 
 Eso no quiere decir que la GPU no sirva para transformadas cortas. Sirve si le das muchas de una vez. El último argumento de `cufftPlan1d` es la cantidad:
 
@@ -415,7 +419,7 @@ Antes de escribir nada, mira también dónde se va el tiempo de verdad. En la no
 
 Con este instrumento puedes cambiar el tamaño del problema, las veces que se repite y dónde están los datos, y ver cuándo compensa llevarlo a la GPU:
 
-<Instrumento id="ins-cuando-compensa-la-gpu" />
+<Instrumento id="ins-cuando-compensa-la-gpu" escena="libre" />
 
 Queda un caso en el que la biblioteca no llega y escribir CUDA a mano es demasiado. Es cuando el kernel se parece a uno conocido, pero cambia un poco cada semana. Para eso hay lenguajes en los que se trabaja con teselas enteras y el compilador pone los hilos, y a ellos se dedica <C id="programar-por-teselas">el capítulo siguiente</C>.
 

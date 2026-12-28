@@ -3,7 +3,7 @@ import { expect } from 'vitest';
 import { probarAccionesDelLector } from '#aplicacion/laboratorio/_pruebas/arnes.ts';
 import { camposDeBits } from './instrumento.ts';
 import type { Accion } from './instrumento.ts';
-import { leer } from './palabra.ts';
+import { cabenEn, leer } from './palabra.ts';
 
 const { motor, escenarios } = camposDeBits;
 
@@ -33,5 +33,22 @@ test.prop([fc.array(fc.boolean(), { minLength: 8, maxLength: 8 })])(
     for (const { hechos } of estado.hilos) expect(hechos).toBe(4);
     const finales = estado.campos.map((campo) => leer(estado.memoria[campo.palabra] ?? 0, campo));
     expect(finales.join() === '1,42').toBe(!juntos);
+  },
+);
+
+const libre = escenarios.find(({ id }) => id === 'libre');
+
+test.prop([fc.oneof(fc.integer(), fc.bigInt()), fc.constantFrom('x', 'y', 'z')])(
+  'poner un entero deja en el campo sus bits de menos peso, y los otros dos como estaban',
+  (valor, nombre) => {
+    if (libre === undefined) throw new Error('falta la escena');
+    const antes = motor.iniciar(libre.configuracion);
+    const { estado } = motor.reducir(antes, { tipo: 'poner', campo: nombre, valor });
+    for (const campo of estado.campos) {
+      const era = leer(antes.memoria[campo.palabra] ?? 0, campo);
+      const esperado =
+        campo.nombre === nombre ? Number(BigInt.asUintN(Math.log2(cabenEn(campo)), BigInt(valor))) : era;
+      expect(leer(estado.memoria[campo.palabra] ?? 0, campo)).toBe(esperado);
+    }
   },
 );

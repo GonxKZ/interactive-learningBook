@@ -146,7 +146,7 @@ Insertar es traducir lo que hacía el otro. La clave nueva entra en una hoja que
 
 Cuando el tío es rojo, el nodo ancho tenía ya tres claves y hay que partirlo. Se hace sin mover nada, pintando de negro al padre y al tío, que pasan a ser dos nodos, y de rojo al abuelo, que se ha ido con el de encima. Puede que allí tampoco quepa, y se repite más arriba. Cuando el tío es negro había sitio, y solo están mal colocados. Un giro, o dos si el nuevo está por dentro, dejan la clave de en medio arriba. Después de eso no hay que seguir subiendo.
 
-Las dos últimas claves del programa son un caso de cada. La 6 llega a un nodo lleno y hay que partirlo.
+Las dos últimas claves del programa son un caso de cada. La 6 llega a un nodo lleno, y hay que partirlo.
 
 <Lamina id="lam-nodo-rojinegro" recorrido="meter-la-6" />
 
@@ -154,7 +154,7 @@ La 5 llega a uno en el que hay sitio, y basta con un giro.
 
 <Lamina id="lam-nodo-rojinegro" recorrido="meter-la-5" />
 
-Al quitar una clave, el árbol solo se descuadra si el nodo que deja su sitio era negro, porque por ese lado se pasa por uno menos. En el 2-3-4 es una hoja que se ha quedado sin claves. Si la de al lado tiene dos o tres, la clave que las separa baja a rellenar el hueco y su sitio lo ocupa una de la otra hoja. Si solo tiene una, la que las separa baja y se junta con ella. Entonces falta una clave en el nodo de arriba, y si era la única que tenía hay que repetirlo un piso más allá.
+Al quitar una clave, el árbol solo se descuadra si el nodo que deja su sitio era negro, porque por ese lado se pasa por uno menos. En el 2-3-4 es una hoja que se ha quedado sin claves. Si la de al lado tiene dos o tres, la clave que las separa baja a rellenar el hueco y su sitio lo ocupa una de la otra hoja. Si solo tiene una, la que las separa baja y se junta con ella, con lo que falta una clave en el nodo de arriba, y si era la única que tenía hay que repetirlo un piso más arriba.
 
 <Lamina id="lam-nodo-rojinegro" recorrido="quitar-la-1" />
 

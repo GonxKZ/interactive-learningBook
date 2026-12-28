@@ -170,7 +170,7 @@ En el dibujo hay uno de esos nodos, partido en sus cuatro líneas, y al lado los
 
 <Lamina id="lam-nodo-arbol-b-en-lineas" recorrido="en-el-nodo" />
 
-Del nodo ancho han venido tres líneas, y de sus 192 bytes se usan 88, las veinte claves y una dirección. De los cuatro sueltos han venido 256 y se usan 48. Esa es la primera razón. La segunda es que las líneas de un nodo no se esperan una detrás de otra. En cuanto se sabe dónde empieza, se sabe dónde están todas, y no hace falta que llegue una para pedir la siguiente. Ir a buscar cuatro cuesta poco más que ir a buscar una.
+Del nodo ancho han venido tres líneas, y de sus 192 bytes se usan 88, las veinte claves y una dirección. De los cuatro sueltos han venido 256 y se usan 48. Esa es la primera razón. La segunda es que las líneas de un nodo no se esperan una detrás de otra, porque en cuanto se sabe dónde empieza se sabe dónde están todas, y no hace falta que llegue una para pedir la siguiente. Ir a buscar cuatro cuesta poco más que ir a buscar una.
 
 Lo que no se puede adelantar es el nodo siguiente, porque su dirección está escrita en este. En los sueltos pasa cuatro veces.
 
@@ -298,7 +298,7 @@ Las filas `eytzinger-pide-1` a `eytzinger-pide-6` son la misma función con dist
 
 Con mil claves todo está en la caché y pedir no sirve de nada, ni tampoco molesta. Y nada de esto es gratis para los demás. Una petición sin usar ocupa la memoria lo mismo que una buena, y si hay otro núcleo leyendo a la vez, lo nota <F id="slotin-2022-alg-10_binary_search_eytzinger" en="«Prefetching»" />. La última petición de cada búsqueda cae incluso fuera del array. Es solo una sugerencia al procesador, y una dirección que no existe la descarta sin protestar.
 
-Lo que sí hay que vigilar es dónde empieza el array. Un `std::vector` no promete que sea en un múltiplo de 64, y si no lo es, parte de los dieciséis cae en la línea de al lado y nadie la pide. La búsqueda contesta bien y tarda más.
+Lo que sí hay que vigilar es dónde empieza el array. Un `std::vector` no promete que sea en un múltiplo de 64, y si no lo es, parte de los dieciséis cae en la línea de al lado y nadie la pide. La búsqueda contesta bien, pero tarda más.
 
 <Lamina id="lam-eytzinger" recorrido="mal-alineado" />
 

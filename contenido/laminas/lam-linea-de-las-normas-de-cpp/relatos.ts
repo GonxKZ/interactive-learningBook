@@ -1,0 +1,919 @@
+/**
+ * Lo que se lee de cada cosa de la cinta. Las fechas y los números salen de las obras citadas. Lo que hace un compilador con cada
+ * programa pequeño se ha probado con GCC 15.2 y Clang 21.1.
+ */
+import type { Relato } from '#dominio/anatomia/relato.ts';
+
+/** Las obras, por el nombre corto con el que se citan aquí. */
+export const OBRAS: Readonly<Record<string, string>> = {
+  hopl2: '05-1993-stroustrup-hopl2-history-of-cpp-1979-1991',
+  hopl3: '05-2007-stroustrup-hopl3-evolving-cpp-1991-2006',
+  hopl4: '05-2020-stroustrup-hopl4-thriving-cpp-2006-2020',
+  n1905: '07-spec-2005-wg21-cpp03-n1905',
+  n3337: '07-spec-2012-wg21-cpp11-n3337',
+  n4296: '07-spec-2014-wg21-cpp14-n4296',
+  n4659: '07-spec-2017-wg21-cpp17-n4659',
+  n4861: '07-spec-2020-wg21-cpp20-n4861',
+  n4950: '07-spec-2023-wg21-cpp23-n4950',
+  n5050: '07-spec-2026-wg21-cpp26-n5050',
+  n5054: '07-spec-2026-wg21-cpp29-n5054',
+  n4775: 'wg21-2018-n4775-coroutines',
+  n5051: '07-spec-2026-wg21-n5051-editors-report',
+  n5055: '07-spec-2026-wg21-n5055-editors-report',
+  gcc: '07-spec-2026-gcc-cxx-status',
+  clang: '07-spec-2026-clang-cxx-status',
+};
+
+export const RELATOS: Readonly<Record<string, Relato>> = {
+  ediciones: {
+    apartados: [
+      {
+        parrafos: [
+          'Cada tomo es lo que era C++ en ese año. Los tres grises son de cuando no había norma: [un programa](ediciones/con-clases), [un compilador](ediciones/cfront) y [un libro](ediciones/arm). Los oscuros son ediciones de la norma, el documento que dice qué programas son C++ y qué tiene que hacer con ellos un compilador.{n4950 §1, párr. 1}',
+        ],
+      },
+      {
+        titulo: 'Primero una cada mucho, y luego una cada tres años',
+        parrafos: [
+          'De la de 1998 a la de 2011 pasaron trece años, con una corrección en medio. Cuando algo importante no llegaba a tiempo, alguien pedía retrasar la edición entera. Desde entonces sale una cada tres años con lo que esté listo, y lo demás espera a la siguiente.{hopl4 p. 21} [Se ven una detrás de otra](caso:de-una-edicion-a-otra).',
+        ],
+      },
+      {
+        titulo: 'Tu compilador las lleva todas dentro',
+        parrafos: [
+          'Con `g++ -std=c++11` sigue la de 2011, y con `-std=c++23`, la de 2023. Si no le dices ninguna, elige él. Un programa de 1998 compila hoy sin tocarlo, y [uno de 2011 no compila como C++98](caso:adelante-y-atras).',
+        ],
+      },
+      {
+        titulo: 'Qué puede pasarle a un programa al cambiar',
+        parrafos: [
+          'Casi siempre, nada. Hay cosas que primero [se desaconsejan y años después se quitan](caso:lo-retirado), y el compilador lo dice. Otras líneas compilan con las dos ediciones y [no hacen lo mismo](caso:cambio-callado). Hay hasta un bucle que [con la nueva no termina nunca](caso:un-bucle-que-no-acaba). Un programa puede [preguntar con cuál lo están compilando](caso:que-numero-contesta) y hacer una cosa u otra.',
+        ],
+      },
+    ],
+  },
+
+  'ediciones/con-clases': {
+    apartados: [
+      {
+        parrafos: [
+          'C con clases, *C with Classes*, es como se llamó C++ en sus primeros años. Una clase junta unos datos con las funciones que trabajan con ellos, y permite esconder esos datos para que el resto del programa no los toque por su cuenta.',
+          'Bjarne Stroustrup llegó a ella en 1979, haciendo otro trabajo. Quería averiguar si el núcleo de Unix se podía repartir entre varios ordenadores, y le hacía falta escribir de qué partes se componía y cómo se hablaban entre ellas. En C no encontró con qué.{hopl2 p. 4}',
+        ],
+      },
+      {
+        titulo: 'Un programa que escribía C',
+        parrafos: [
+          'Lo que hizo fue un preprocesador, un programa que pasa antes que el compilador y cambia el texto. Donde habías escrito `c.sumar(3)` dejaba una llamada de C, [con la dirección de `c` como un dato más](caso:una-clase-en-c). El compilador de C hacía el resto y no se enteraba de que allí había habido una clase.',
+        ],
+      },
+      {
+        titulo: 'Tenía que costar lo mismo que C',
+        parrafos: [
+          'En velocidad y en tamaño. Una clase con tres `int` ocupa 12 bytes, los mismos que una `struct`, porque en el objeto no se guarda ningún dato de más.{hopl2 p. 5} En marzo de 1980 ya se usaba en 16 máquinas.{hopl2 p. 4}',
+        ],
+      },
+      {
+        titulo: 'Qué no se podía hacer todavía',
+        parrafos: [
+          'Dos funciones [no podían llamarse igual](caso:dos-con-el-mismo-nombre), aunque una escribiera números y la otra textos. Y todas se elegían al compilar, así que un programa de dibujo tenía que mirar en cada operación si la figura era un círculo o un cuadrado.{hopl2 p. 22} Las dos cosas llegaron con [Cfront](ediciones/cfront).',
+        ],
+      },
+    ],
+  },
+
+  'ediciones/cfront': {
+    apartados: [
+      {
+        parrafos: [
+          'El compilador con el que el lenguaje pasó a llamarse C++. Stroustrup lo escribió entre la primavera de 1982 y el verano de 1983{hopl2 p. 18}, y salió a la venta en octubre de 1985.{hopl2 p. 1}',
+          '[C con clases](ediciones/con-clases) había tenido un éxito mediano. Añadía poco a C, y con un preprocesador no se podía ir mucho más lejos.{hopl2 p. 17} Así que empezó de nuevo, con un lenguaje más grande y un compilador de verdad.',
+        ],
+      },
+      {
+        titulo: 'Un compilador que acaba en C',
+        parrafos: [
+          'Cfront lee el programa, comprueba la sintaxis y los tipos, y si hay un error lo da él. Lo que no escribe son las instrucciones de la máquina. Escribe C, y el compilador de C de cada ordenador termina el trabajo.{hopl2 p. 19} De este modo servía en sistemas de los que Stroustrup ni había oído hablar.{hopl2 p. 18}',
+          'Pasar por C añadía entre un 25 % y un 100 % al tiempo de compilar.{hopl2 p. 19} Lo que se habría hecho en 10 segundos tardaba entre 12,5 y 20.',
+        ],
+      },
+      {
+        titulo: 'Cómo distingue dos funciones que se llaman igual',
+        parrafos: [
+          'Por lo que les das. Con un número llama a una `print`, y con un texto, [a la otra](caso:dos-con-el-mismo-nombre). Programarlo le llevó dos horas y 18 líneas.{hopl2 p. 24}',
+          'Quedaba el enlazador, el programa que junta los trozos ya compilados y solo entiende de nombres. Cfront metía los tipos dentro del nombre, y muchos enlazadores de entonces cortaban en la octava letra.{hopl2 p. 20}',
+        ],
+      },
+      {
+        titulo: 'Cuando C++ era lo que aceptara Cfront',
+        parrafos: [
+          'Las versiones del lenguaje se llamaban por las de Cfront. La 2.0, de 1989, trajo la herencia múltiple, y la 3.0, de 1991, [las plantillas](caso:solo-en-el-manual).{hopl2 p. 20} En 1988 ya había otros compiladores, y hacía falta [un texto que no dependiera de ninguno](ediciones/arm).{hopl2 p. 42}',
+        ],
+      },
+    ],
+  },
+
+  'ediciones/arm': {
+    apartados: [
+      {
+        parrafos: [
+          'Un libro de 1990, *The Annotated C++ Reference Manual*, de Margaret Ellis y Stroustrup. Por las iniciales se le llama ARM.',
+          'Un manual de referencia da las reglas y nada más. Este intercala notas que cuentan por qué se decidió cada una, qué se quedó fuera y cómo se podría programar.{hopl2 p. 42}',
+        ],
+      },
+      {
+        titulo: 'Escribir lo que aún no hacía nadie',
+        parrafos: [
+          'Una plantilla es una función o una clase con un hueco en el sitio del tipo. `template<class T> T mayor(T a, T b)` vale para enteros y para decimales, y el compilador saca una copia con cada tipo que uses.',
+          'En 1990 eso solo estaba escrito. Quienes vendían [Cfront](ediciones/cfront) habrían preferido un manual de lo que Cfront hacía, y al final se contó el lenguaje entero, con las plantillas y las excepciones.{hopl2 p. 42} Las primeras [tardaron hasta septiembre de 1991 en poder usarse](caso:solo-en-el-manual).{hopl2 p. 20}',
+        ],
+      },
+      {
+        titulo: 'De libro a punto de partida',
+        parrafos: [
+          'Lo revisaron unas cien personas de dos docenas de organizaciones. En marzo de 1990, el comité que iba a escribir [la norma](ediciones/cpp98) lo tomó como base.{hopl2 p. 42}',
+        ],
+      },
+      {
+        titulo: 'Dos cosas suyas que han dado que hablar',
+        parrafos: [
+          'Aquí se pueden escribir por primera vez por separado el `++` de delante y el de detrás{hopl2 p. 43}, y en 2026 [todavía se retocan](caso:que-documento-abro). También está `throw(int)`, para prometer qué excepciones salen de una función.{hopl2 p. 45} Esa idea salió peor y [acabó quitándose](caso:lo-retirado).',
+        ],
+      },
+    ],
+  },
+
+  'ediciones/cpp98': {
+    apartados: [
+      {
+        parrafos: [
+          'La primera norma. Se votó en 1997 y se publicó en 1998.{hopl3 p. 8} Desde ese día, si dos compiladores no se ponen de acuerdo, hay un texto que dice cuál de los dos se equivoca.',
+        ],
+      },
+      {
+        titulo: 'De una página de biblioteca a 366',
+        parrafos: [
+          'El manual del que se partió dedicaba 154 páginas al lenguaje y una a la biblioteca. La norma tiene 310 y 366.{hopl3 p. 9} Ahí están `vector`, `map`, `string` y `sort`, que antes traía cada biblioteca a su manera.',
+        ],
+      },
+      {
+        titulo: 'Guardar un número sin pedirle nada',
+        parrafos: [
+          'En aquellas bibliotecas, para entrar en una lista había que derivar de una clase hecha para eso. Un `int` no deriva de nadie, así que no cabía.{hopl3 p. 9} La de 1998 está hecha con plantillas. En un `vector<int>` los números van uno detrás de otro, a 4 bytes cada uno, y a `sort` le bastan dos posiciones y una manera de comparar.',
+        ],
+      },
+      {
+        titulo: 'Un programa de entonces, hoy',
+        parrafos: [
+          'Compila [como C++26 y sin avisos](caso:adelante-y-atras). Si compilas como C++98 algo que has escrito hoy, tropiezas con reglas olvidadas. Un conjunto de conjuntos, `set<set<int>>`, [no valía si se juntaban los dos ángulos](caso:dos-angulos).',
+        ],
+      },
+      {
+        titulo: 'Lo que se quedó fuera',
+        parrafos: [
+          'Las tablas hash, porque no dio tiempo a escribirlas bien.{hopl3 p. 32} [Se publicaron aparte en 2004](caso:probar-antes). De hilos no dice nada, y eso tuvo que esperar a [C++11](ediciones/cpp11).',
+        ],
+      },
+    ],
+  },
+
+  'ediciones/cpp03': {
+    apartados: [
+      {
+        parrafos: [
+          'La segunda edición, y no trae nada que aprender. Es [C++98](ediciones/cpp98) con el texto corregido. Las correcciones se publicaron juntas en 2003, con el título de *Technical Corrigendum 1*.{hopl3 p. 29}',
+        ],
+      },
+      {
+        titulo: 'Qué puede tener mal un texto de 718 páginas',
+        parrafos: [
+          'Dos párrafos que se contradicen, o algo que todo el mundo sabe y nadie ha escrito.{hopl3 p. 29} De esa clase es que los elementos de un `vector` van seguidos en la memoria. Parece evidente, pero si no lo pone en ningún sitio, darle un `vector` a una función de C que espera un array es confiar en la suerte. En el texto corregido está, con una igualdad: `&v[n]` es `&v[0] + n`.{n1905 §23.2.4, párr. 1}',
+        ],
+      },
+      {
+        titulo: 'Preguntas sin fin',
+        parrafos: [
+          'Entre 1998 y 2006 llegaron unas 600 consultas sobre el lenguaje y otras tantas sobre la biblioteca. Muchas resultaron no ser un fallo, y para saberlo hubo que mirarlas igual.{hopl3 p. 29} Quien más las necesita es quien hace un compilador, que tiene que decidir algo con cada frase.',
+        ],
+      },
+      {
+        titulo: 'Por qué casi nadie la nombra',
+        parrafos: [
+          'Contesta [el mismo número que la de 1998](caso:que-numero-contesta), y GCC no las separa, porque con `-std=c++98` sigue ya el texto corregido.{gcc «C++98 Support in GCC»} Lo que no valía [siguió sin valer](caso:dos-angulos).',
+        ],
+      },
+    ],
+  },
+
+  'ediciones/cpp11': {
+    apartados: [
+      {
+        parrafos: [
+          'Trece años de ideas en una sola edición. Casi todas caben en tres montones: copiar menos, hacer varias cosas a la vez y escribir menos.',
+        ],
+      },
+      {
+        titulo: 'Entregar en vez de copiar',
+        parrafos: [
+          'Un `vector` con un millón de `int` es una ficha de 24 bytes, que dice dónde están los números y cuántos hay, y 4 000 000 de bytes en otra parte. Copiarlo es copiar las dos cosas. Si el original ya no hace falta, `std::move` deja pasar solo la ficha. El vector nuevo se queda con los números donde estaban, y el viejo, vacío.',
+        ],
+      },
+      {
+        titulo: 'Dos hilos y la misma variable',
+        parrafos: [
+          'Un hilo es una parte del programa que avanza a la vez que las demás. Hasta 2011, la norma no decía qué pasa si dos tocan la misma variable. Ahora lo dice. Si uno de los dos escribe y nadie los ha puesto en orden, el programa pierde todas las garantías.{n3337 §1.10, párr. 21} Para ordenarlos trae `std::mutex`, que deja pasar a uno solo, y `std::atomic`.',
+        ],
+      },
+      {
+        titulo: 'Escribir menos',
+        parrafos: [
+          'Con `auto`, el tipo lo pone el compilador. Una lambda es una función sin nombre que se escribe donde se usa. Y `set<set<int>>` se puede poner [sin separar los ángulos](caso:dos-angulos). El programa que use algo de esto [ya no compila como C++98](caso:adelante-y-atras).',
+        ],
+      },
+      {
+        titulo: 'Lo que ya venía rodado y lo que empezó a irse',
+        parrafos: [
+          'Las tablas hash y los punteros que se liberan solos [llevaban siete años probándose](caso:probar-antes) en [un documento aparte](aparte/tr1). En la otra dirección, `throw(int)` queda desaconsejado{n3337 §D.4, párr. 1} y [GCC empieza a avisar](caso:lo-retirado).',
+          'Con tanto que hacer, hasta 2013 [no hubo quien la tuviera entera](caso:cuanto-se-espera).{hopl4 p. 31} El primero fue [GCC](compiladores/gcc481).',
+        ],
+      },
+    ],
+  },
+
+  'ediciones/cpp14': {
+    apartados: [
+      {
+        parrafos: [
+          'Salió tres años después de [C++11](ediciones/cpp11) y es pequeña a propósito. Recoge lo que no había llegado a tiempo y arregla lo que molestaba al usarla.{hopl4 p. 64}',
+        ],
+      },
+      {
+        titulo: 'Una lambda para cualquier tipo',
+        parrafos: [
+          'En C++11 se escribía `[](int a, int b) { return a < b; }`, y para comparar decimales hacía falta otra. Ahora basta con `[](auto a, auto b) { return a < b; }`.{hopl4 p. 66} Con 4 y 7 dice que sí, y con 2,5 y 1,5, que no.',
+        ],
+      },
+      {
+        titulo: 'Cuántos ceros tiene 100000000',
+        parrafos: [
+          "Cuesta contarlos. En C++14 se escribe `100'000'000` y [el compilador se salta los apóstrofos](caso:un-apostrofo). Muchos querían el guion bajo, como en otros lenguajes, pero chocaba con los sufijos que cada programa puede inventarse, del estilo de `5_km`. El apóstrofo lo propuso David Vandevoorde, porque así se escriben las cuentas en Suiza.{hopl4 pp. 64 y 65}",
+          "Alguna línea cambió de sentido. En `1'2,3'4`, C++11 toma lo que hay entre los apóstrofos por una letra, y una macro que lo reciba cuenta un solo argumento. C++14 ve dos números, 12 y 34, y cuenta dos. El programa compila con las dos ediciones y da otro resultado.{n4296 §C.3.1}",
+        ],
+      },
+      {
+        titulo: 'Los compiladores llegaron a la vez',
+        parrafos: [
+          'Antes de acabar 2014 la tenían GCC, Clang y Microsoft.{hopl4 p. 64} Con C++11 [habían hecho falta dos años](caso:cuanto-se-espera).',
+        ],
+      },
+      {
+        titulo: 'Un problema que deja como estaba',
+        parrafos: [
+          'Si un objeto no se deja copiar, una función [no puede devolverlo](caso:sin-copiar). Lo arregla [la edición siguiente](ediciones/cpp17).',
+        ],
+      },
+    ],
+  },
+
+  'ediciones/cpp17': {
+    apartados: [
+      {
+        parrafos: [
+          'Si compilas con GCC 15 o con Clang 21 y no eliges ninguna, estás usando esta.{gcc «C++17 Support in GCC»}{clang «C++17 implementation status»}',
+        ],
+      },
+      {
+        titulo: 'Devolver lo que no se puede copiar',
+        parrafos: [
+          'Un `Cerrojo` representa una puerta cerrada, y como no tiene sentido que haya dos iguales, copiarlo está prohibido. Hasta aquí, devolver un objeto era copiarlo, de modo que tampoco se podía devolver. C++17 lee `Cerrojo(3)` como las instrucciones para hacer uno, y [lo hace en la variable que lo está esperando](caso:sin-copiar).{n4659 §11.6, párr. 17.6.1}',
+        ],
+      },
+      {
+        titulo: 'Decir «no está» sin inventarse un número',
+        parrafos: [
+          'Una función que buscaba algo y no lo encontraba devolvía un −1, y quien la llamaba tenía que acordarse de mirarlo. Un `std::optional<int>` lleva el número y, al lado, si lo hay o no. Ocupa 8 bytes: 4 del número, 1 para el sí o el no y 3 de relleno.',
+        ],
+      },
+      {
+        titulo: 'Lo que quitó',
+        parrafos: [
+          '`throw(int)` llevaba seis años desaconsejado y [aquí deja de compilar](caso:lo-retirado).{n4659 §C.4.7} Tampoco vale ya `++` con un `bool`.{n4659 §C.4.2}',
+        ],
+      },
+      {
+        titulo: 'Muchas cosas y ninguna grande',
+        parrafos: [
+          'Son unas 21 novedades en el lenguaje y 13 en la biblioteca.{hopl4 p. 96} La que más se esperaba, los conceptos, perdió la votación de 2016 por 31 a 25{hopl4 p. 87} y se quedó para [C++20](ediciones/cpp20). Antes de pasarte a esa conviene saber que alguna línea [cambia de sentido](caso:cambio-callado).',
+        ],
+      },
+    ],
+  },
+
+  'ediciones/cpp20': {
+    apartados: [
+      {
+        parrafos: [
+          'Se votó en Praga en febrero de 2020, con 79 votos a favor, ninguno en contra y una abstención.{hopl4 p. 112} Trae a la vez cuatro cosas grandes: conceptos, rangos, módulos y corutinas.',
+        ],
+      },
+      {
+        titulo: 'Un error que se entiende',
+        parrafos: [
+          'A `std::sort` no le sirve una lista, porque necesita saltar de un elemento a cualquier otro. Si se la das, GCC 15.2 protesta por una resta que hay en la línea 1907 de un archivo suyo. La condición existía y no estaba escrita en ninguna parte. Un concepto es esa condición con un nombre. A `std::ranges::sort` le das la misma lista, y Clang contesta que no cumple `random_access_range`.',
+        ],
+      },
+      {
+        titulo: 'Dejar de leer un millón de letras',
+        parrafos: [
+          '`#include <iostream>` mete en tu programa un archivo entero, que a su vez mete otros. Un saludo de 63 caracteres le llega a GCC 15.2 convertido en más de un millón, y lo mismo pasa en cada archivo que lo pida. Un módulo se lee una vez y se guarda ya entendido. En las pruebas de Gabriel Dos Reis, compilar iba unas diez veces más rápido.{hopl4 p. 114}',
+        ],
+      },
+      {
+        titulo: 'Funciones que se paran a medias',
+        parrafos: [
+          'Eso es una corutina. Antes de entrar en la norma tuvo [su propio documento](aparte/corutinas), y al entrar [cambió de nombre](caso:probar-antes).',
+        ],
+      },
+      {
+        titulo: 'Qué vigilar al pasarse',
+        parrafos: [
+          '`concept` y `requires` son desde aquí palabras del lenguaje, y una variable no puede llamarse así.{n4861 §C.1.1, párr. 3} De eso avisa el compilador. De que una línea [llame a otra función](caso:cambio-callado), no.',
+          '[GCC 16](compiladores/gcc16), de 2026, es el primero que la usa [sin que se la pidas](caso:cuanto-se-espera).{gcc «C++20 Support in GCC»}',
+        ],
+      },
+    ],
+  },
+
+  'ediciones/cpp23': {
+    apartados: [
+      {
+        parrafos: [
+          'Se cerró en 2023 y ISO la publicó al año siguiente. Por eso su nombre oficial es ISO/IEC 14882:2024, aunque todo el mundo diga C++23.',
+        ],
+      },
+      {
+        titulo: 'Un resultado, o por qué no lo hay',
+        parrafos: [
+          '`std::expected<int, std::string>` lleva dentro una de las dos cosas, un número o un texto. Si `dividir(7, 2)` devuelve un 3, `dividir(7, 0)` puede devolver «entre cero». Con [el `optional` de C++17](ediciones/cpp17) solo sabrías que falta.',
+        ],
+      },
+      {
+        titulo: 'Una función donde había dos',
+        parrafos: [
+          'Mirar una nota y cambiarla pedía dos funciones con el mismo cuerpo, una para objetos `const` y otra para los demás. Si el objeto es un parámetro con nombre, el compilador deduce cómo es y [basta con una](caso:nombrar-el-objeto).{n4950 §9.3.4.6, párr. 6}',
+        ],
+      },
+      {
+        titulo: 'Un arreglo que deja colgado a algún programa',
+        parrafos: [
+          'En la cabecera de un `for` se crean a veces objetos sin nombre. Antes se destruían antes de la primera vuelta, y si el bucle los necesitaba, recorría algo que ya no existía. Desde C++23 duran hasta la última.{n4950 §6.7.7, párr. 7}',
+          'Pon que ese objeto es un candado y que dentro del bucle se cierra la misma puerta. Con C++20 el programa escribe sus tres notas, y con C++23 [se queda esperando para siempre](caso:un-bucle-que-no-acaba). El anexo de los cambios lo avisa con un ejemplo casi igual.{n4950 §C.1.4, párr. 1}',
+        ],
+      },
+      {
+        titulo: 'La última en la que se comparan dos arrays',
+        parrafos: [
+          '`a == b` con dos arrays todavía compila, y [no compara lo que llevan dentro](caso:dos-arrays).',
+        ],
+      },
+    ],
+  },
+
+  'ediciones/cpp26': {
+    apartados: [
+      {
+        parrafos: [
+          'La última. [Su texto](borradores/n5050) es del 1 de junio de 2026 y va camino de que lo voten los países.{n5051 «New papers»}',
+        ],
+      },
+      {
+        titulo: 'Leer una variable a la que nadie ha dado un valor',
+        parrafos: [
+          'Con `int x;` y un `printf` que la escriba, un programa de C++23 perdía todas las garantías. En C++26, `x` nace con un valor que pone el compilador, el que quiera.{n5050 §6.8.5, párr. 1} Leerlo sigue siendo un error tuyo, y te puede avisar o parar el programa{n5050 §4.1.2, párr. 6}, pero lo demás hace lo que está escrito.',
+        ],
+      },
+      {
+        titulo: 'Una comparación que ya no compila',
+        parrafos: [
+          'Dos arrays con los mismos números salían distintos, porque se comparaban sus direcciones y no lo que llevan dentro. [Ahora es un error](caso:dos-arrays).{n5050 §C.1.3, párr. 2}',
+        ],
+      },
+      {
+        titulo: 'Un programa que se pregunta por sí mismo',
+        parrafos: [
+          'Lo más grande que trae es la reflexión. Mientras se compila, el programa puede pedir la lista de los miembros de una clase, con sus nombres, y escribir código con ella. GCC la tiene desde la versión 16, con una opción aparte, y Clang todavía no.{gcc «Reflection»}{clang «Reflection»}',
+        ],
+      },
+      {
+        titulo: 'Los compiladores van detrás',
+        parrafos: [
+          'El número que le toca es 202603{n5050 §15.12, párr. 1}, y GCC 15.2 y Clang 21 contestan [otro más bajo](caso:que-numero-contesta), porque la tienen a medias. Un programa de 1998, eso sí, [compila ya con ella](caso:adelante-y-atras).',
+          'Si lees que algo se votó en junio de 2026, no quiere decir que sea de aquí. [Mira en qué documento está](caso:que-documento-abro).',
+        ],
+      },
+    ],
+  },
+
+  borradores: {
+    apartados: [
+      {
+        parrafos: [
+          'Cada montón es un documento, y cada paquete, quinientas páginas. Un borrador es el texto completo de la norma con todo lo que el comité ha votado hasta un día.',
+          '[La norma](ediciones) la vende ISO. Antes de 2003, en papel, costaba unos 200 dólares.{hopl3 p. 29} Los borradores los deja el comité en su web, gratis.{hopl4 p. 21}',
+        ],
+      },
+      {
+        titulo: 'Cuál abrir',
+        parrafos: [
+          'Para C++11, [N3337](borradores/n3337). Para C++14, [N4296](borradores/n4296), y para C++17, [N4659](borradores/n4659). Para C++20, [N4861](borradores/n4861). Para C++23, [N4950](borradores/n4950), y para C++26, [N5050](borradores/n5050). Si buscas una novedad en uno y en el siguiente, [sabes de qué edición es](caso:que-documento-abro).',
+        ],
+      },
+      {
+        titulo: 'Se parecen a la edición sin ser iguales',
+        parrafos: [
+          'Unos se escribieron un poco antes y otros, un poco después. En dos de ellos [hay cosas de la edición siguiente](caso:lo-que-trae-de-mas), y quien no lo sabe se las atribuye a la que está leyendo.',
+        ],
+      },
+      {
+        titulo: 'Qué ha engordado en veintiún años',
+        parrafos: [
+          'En [N1905](borradores/n1905), el lenguaje ocupa 370 páginas y la biblioteca, 410.{n1905 índice} En [N5054](borradores/n5054) son 546 y 1839.{n5054 índice} El lenguaje ha crecido en 176 y la biblioteca en 1429, así que de cada diez páginas nuevas casi nueve son de biblioteca.',
+        ],
+      },
+    ],
+  },
+
+  'borradores/n1905': {
+    apartados: [
+      {
+        parrafos: [
+          'Es del 19 de octubre de 2005{n1905 portada}, dos años posterior a [C++03](ediciones/cpp03). El texto exacto de esa edición no está abierto, y este es el que más se le acerca.',
+        ],
+      },
+      {
+        titulo: 'Dos años de votaciones de más',
+        parrafos: [
+          'Cuando se escribió, el comité ya había aprobado cosas para la edición siguiente, y están mezcladas con lo demás. Una es `static_assert`{n1905 §7, párr. 4}, que comprueba algo mientras se compila. `static_assert(sizeof(int) == 4, "…")` no deja compilar en una máquina donde un `int` no mida 4 bytes. Lo lees aquí, lo escribes, y [con `-std=c++03` no compila](caso:lo-que-trae-de-mas).',
+        ],
+      },
+      {
+        titulo: 'Cómo salir de dudas',
+        parrafos: [
+          'Con el anexo C de [N3337](borradores/n3337), que repasa lo que cambió de C++03 a C++11.{n3337 §C.2} Ahí está `static_assert` entre las palabras nuevas, y también la regla de [los dos ángulos](caso:dos-angulos), que en N1905 todavía no ha entrado.',
+        ],
+      },
+    ],
+  },
+
+  'borradores/n3337': {
+    apartados: [
+      {
+        parrafos: [
+          'Del 16 de enero de 2012{n3337 portada}, a los pocos meses de publicarse [C++11](ediciones/cpp11). Con él se lee esa edición sin pagar.',
+        ],
+      },
+      {
+        titulo: 'La frase que cierra dos listas de una vez',
+        parrafos: [
+          'Está en el §14.2. Cuando hay una lista de argumentos de plantilla abierta, un `>>` se toma por dos `>` seguidos, y el primero la cierra.{n3337 §14.2, párr. 3} Con eso basta para que [`set<set<int>>` compile](caso:dos-angulos).',
+          'A alguien le rompió un programa. `Y<1 >> 2>` era `Y<0>`, porque ahí el `>>` desplazaba bits. Ahora la lista se cierra antes de llegar al 2, y hay que poner paréntesis, `Y<(1 >> 2)>`.{n3337 §C.2.6}',
+        ],
+      },
+      {
+        titulo: 'Un sitio donde mirar antes de cambiar de edición',
+        parrafos: [
+          'El anexo C apunta todo lo que valía en C++03 y en C++11 no, o vale otra cosa. Uno de sus renglones habla de dividir enteros. −7 / 2 son −3,5, y C++03 dejaba redondear a −3 o a −4, según el compilador. Desde C++11 siempre es −3.{n3337 §C.2.2}',
+        ],
+      },
+    ],
+  },
+
+  'borradores/n4296': {
+    apartados: [
+      {
+        parrafos: [
+          'Del 19 de noviembre de 2014.{n4296 portada} Es el que se usa para leer [C++14](ediciones/cpp14), con una precaución.',
+        ],
+      },
+      {
+        titulo: 'Tiene algo dentro que es de 2017',
+        parrafos: [
+          'En el §5.1.3 cuenta qué hace `(n + ...)`.{n4296 §5.1.3} Con 7, 4 y 9 escribe las dos sumas que faltan y da 20. Antes había que hacerlo con una función que sumara el primero al resultado de llamarse a sí misma con los demás.',
+          '[Eso es de C++17](caso:lo-que-trae-de-mas). GCC lo compila con `-std=c++14`, y avisa.',
+        ],
+      },
+      {
+        titulo: 'Por qué se cuelan estas cosas',
+        parrafos: [
+          'Cuando una edición se cierra, el comité sigue votando sobre el mismo texto. Al borrador siguiente ya le ha caído algo de la que viene. Este contesta 201402 a `__cplusplus`{n4296 §16.8}, el número de C++14, así que [mirar el número](caso:que-numero-contesta) no te saca de dudas.',
+        ],
+      },
+    ],
+  },
+
+  'borradores/n4659': {
+    apartados: [
+      {
+        parrafos: [
+          'Del 21 de marzo de 2017{n4659 portada}, y con el número de [C++17](ediciones/cpp17) ya puesto, 201703.{n4659 §19.8}',
+        ],
+      },
+      {
+        titulo: 'La frase que quitó las copias',
+        parrafos: [
+          'Dice qué pasa si creas un objeto a partir de otro del mismo tipo recién hecho, y trae un ejemplo exagerado, `T x = T(T(T()));`.{n4659 §11.6, párr. 17.6.1}',
+          'Con la regla vieja hay tres objetos de paso y el definitivo, y `T` se tiene que poder copiar aunque el compilador se ahorre las copias. Con esta hay uno, `x`. Por el mismo camino, [el cerrojo que no se copia](caso:sin-copiar) se puede devolver.',
+        ],
+      },
+      {
+        titulo: 'Lo que no vas a encontrar',
+        parrafos: [
+          'Si buscas `throw(int)` en el capítulo de las excepciones, no sale. Se quitó, y donde se cuenta es en el anexo C, con el motivo.{n4659 §C.4.7} [Así fue su final](caso:lo-retirado). Que algo no esté en un borrador puede querer decir que todavía no ha llegado o que ya se ha ido.',
+        ],
+      },
+    ],
+  },
+
+  'borradores/n4861': {
+    apartados: [
+      {
+        parrafos: [
+          'Del 1 de abril de 2020{n4861 portada}, a los dos meses de votarse [C++20](ediciones/cpp20).',
+        ],
+      },
+      {
+        titulo: 'Donde avisa del cambio que no se nota',
+        parrafos: [
+          'Al principio del anexo C cuenta que los textos con `u8` pasan de `char` a `char8_t`, y que un programa que contara con lo de antes «no es válido».{n4861 §C.1.1, párr. 5} Lo normal es que el compilador lo rechace. [El de `apuntar` tenía otra función a la que agarrarse](caso:cambio-callado), sigue siendo válido y hace otra cosa.',
+        ],
+      },
+      {
+        titulo: 'Palabras que dejan de estar libres',
+        parrafos: [
+          'Cada edición se queda con alguna. Esta, con ocho, entre ellas `concept`, `requires` y las tres de [las corutinas](aparte/corutinas).{n4861 §C.1.1, párr. 3} Si un programa tenía una variable llamada `requires`, ya no compila. Cuanto más corriente es una palabra, a más gente estropea.',
+        ],
+      },
+      {
+        titulo: 'Sus números no son para siempre',
+        parrafos: [
+          'Las funciones se explican aquí en el §9.3.3.5, y tres años después, en [N4950](borradores/n4950), en el §9.3.4.6. Al lado del número va siempre un nombre entre corchetes, `[dcl.fct]`, que en los dos es el mismo. Para volver a encontrar una regla, apunta el nombre.',
+        ],
+      },
+    ],
+  },
+
+  'borradores/n4950': {
+    apartados: [
+      {
+        parrafos: ['Del 10 de mayo de 2023{n4950 portada}, el que se usa para [C++23](ediciones/cpp23).'],
+      },
+      {
+        titulo: 'Por dónde entrar en 2134 páginas',
+        parrafos: [
+          'Nadie lo lee seguido. El lenguaje va hasta la 477 y la biblioteca, de la 478 a la 1880.{n4950 índice} Detrás hay un índice de palabras, y un anexo C con lo que ha cambiado de una edición a otra.',
+          'Ese anexo merece media hora antes de pasar un proyecto a C++23. Ahí está el aviso de [un bucle que deja de terminar](caso:un-bucle-que-no-acaba).{n4950 §C.1.4, párr. 1}',
+        ],
+      },
+      {
+        titulo: 'No encontrar algo también contesta',
+        parrafos: [
+          'Si buscas `cosas...[0]`, [no está](caso:que-documento-abro). El programa puede compilar igual con `-std=c++23`, porque los dos compiladores lo aceptan como añadido suyo, pero de C++23 no es.',
+        ],
+      },
+      {
+        titulo: 'Una palabra nueva en un sitio viejo',
+        parrafos: [
+          'El §9.3.4.6 explica cómo son los parámetros de una función. Desde esta edición, el primero puede llevar delante `this`, y entonces [es el objeto](caso:nombrar-el-objeto).{n4950 §9.3.4.6, párr. 6} Trae también lo que no se puede hacer con él. La función no puede ser `static`, ni virtual, ni llevar un `const` detrás.',
+        ],
+      },
+    ],
+  },
+
+  'borradores/n5050': {
+    apartados: [
+      {
+        parrafos: [
+          'Del 1 de junio de 2026. Es dos cosas a la vez, el último borrador de [C++26](ediciones/cpp26) y el primero de C++29.{n5051 «New papers»}',
+        ],
+      },
+      {
+        titulo: 'Lo que se hizo en él',
+        parrafos: [
+          'Desde el borrador anterior no se había votado nada. Solo se corrigieron las erratas que habían señalado quienes lo repasaban antes de mandarlo a votar, y se puso el número definitivo, [202603](caso:que-numero-contesta).{n5051 «Editorial changes»} Lo que se apruebe después va al [siguiente](borradores/n5054).',
+        ],
+      },
+      {
+        titulo: 'Una noticia que era verdad',
+        parrafos: [
+          'En el verano de 2026 podías leer en un blog que `cosas...[0]`, el primero de una lista de argumentos, «ya está en C++26». [Está, en el §7.5.5.4](caso:que-documento-abro).{n5050 §7.5.5.4} Lo que hay entre los corchetes tiene que ser una constante, porque el compilador necesita saber cuál es para saber de qué tipo es.',
+        ],
+      },
+      {
+        titulo: 'Qué rompe',
+        parrafos: [
+          'Lo pone en el anexo C. [Comparar dos arrays](caso:dos-arrays) deja de valer.{n5050 §C.1.3, párr. 2} También liberar con `delete` un objeto de una clase que en ese punto del programa solo está anunciada, porque no hay manera de saber qué hay que limpiar.{n5050 §C.1.3, párr. 3}',
+        ],
+      },
+    ],
+  },
+
+  'borradores/n5054': {
+    apartados: [
+      {
+        parrafos: [
+          'Del 16 de julio de 2026.{n5054 portada} Es el primero que lleva algo de C++29, lo que se votó en la reunión de junio.{n5055 «Motions incorporated into working draft»}',
+        ],
+      },
+      {
+        titulo: 'Lo que escribe el compilador en `turno++`',
+        parrafos: [
+          'El `++` de detrás se escribe casi siempre igual. Se guarda una copia, se suma uno con el de delante y se devuelve la copia. Con `= default` lo escribe el compilador, y hace eso mismo.{n5054 §12.4.7.2, párr. 3} Si `turno` vale 7, `turno++` da 7 y lo deja en 8.',
+        ],
+      },
+      {
+        titulo: 'Estar aquí no quiere decir ser de C++29',
+        parrafos: [
+          'El documento lleva la norma entera, y lo de 1998 también está. Para saber si algo es nuevo hay que buscarlo en [N5050](borradores/n5050) y [no encontrarlo](caso:que-documento-abro).',
+        ],
+      },
+      {
+        titulo: 'Una lista que no existía',
+        parrafos: [
+          'Uno de sus anexos nuevos, el F, reúne todo lo que deja a un programa sin garantías, cada caso con su ejemplo.{n5054 §F.1} Antes había que irlo encontrando por dos mil páginas.',
+        ],
+      },
+      {
+        titulo: 'Nada de lo que trae es seguro',
+        parrafos: [
+          'Los conceptos estaban en el borrador en 2006 y casi todo el mundo los daba por hechos. En 2009 el comité votó quitarlos, y no volvieron hasta [C++20](ediciones/cpp20).{hopl4 p. 70}',
+        ],
+      },
+    ],
+  },
+
+  aparte: {
+    apartados: [
+      {
+        parrafos: [
+          'Documentos que también publica ISO y que no son ediciones de C++. Cada uno cuenta una cosa entera, tan en serio como la norma, y la programa quien quiere.',
+        ],
+      },
+      {
+        titulo: 'Por qué no se mete directamente en la norma',
+        parrafos: [
+          'Porque de la norma cuesta mucho salir. `throw(int)` entró en 1998 y [no se quitó hasta 2017](caso:lo-retirado). Aparte se puede probar una idea en compiladores de verdad, y cambiarla o dejarla si sale mal. A cambio, nadie promete que vaya a durar.{hopl4 p. 20}',
+        ],
+      },
+      {
+        titulo: 'Un nombre provisional',
+        parrafos: [
+          'Lo que está a prueba no usa todavía el nombre bueno. Las cabeceras del informe de 2004 empiezan por `tr1/`, y la de las corutinas, por `experimental/`. Cuando entran en la norma [lo pierden](caso:probar-antes), y hay que cambiar esa línea en cada programa que las usara.',
+        ],
+      },
+      {
+        titulo: 'No todo lo que se prueba entra',
+        parrafos: [
+          'Los conceptos y los módulos tuvieron también su documento, y llegaron a [C++20](ediciones/cpp20).{hopl4 pp. 87 y 113} La biblioteca para trabajar en red tiene el suyo desde 2018 y se quedó fuera.{hopl4 p. 112}',
+        ],
+      },
+      {
+        titulo: 'Las letras de delante',
+        parrafos: [
+          'TR viene de *technical report*, informe técnico, y TS, de *technical specification*, especificación técnica. En C hay documentos con las mismas siglas.',
+        ],
+      },
+    ],
+  },
+
+  'aparte/tr1': {
+    apartados: [
+      {
+        parrafos: [
+          'Un informe con las piezas que más se habían echado en falta en la biblioteca de [C++98](ediciones/cpp98). Se aprobó por unanimidad en 2004.{hopl3 p. 32}',
+        ],
+      },
+      {
+        titulo: 'Encontrar un nombre entre un millón',
+        parrafos: [
+          'Un `std::map` tiene sus claves en orden. Para buscar una entre un millón hace unas 20 comparaciones, porque con cada una descarta la mitad, y 2 multiplicado por sí mismo 20 veces pasa del millón. Una tabla hash hace una cuenta con la clave y le sale la casilla en la que tiene que estar. Casi siempre la encuentra a la primera.',
+          'El nombre natural era `hash_map`. Como ya había media docena distintos, que no se entendían entre sí, se quedó en `unordered_map`.{hopl3 p. 32}',
+        ],
+      },
+      {
+        titulo: 'Un puntero que cuenta sus dueños',
+        parrafos: [
+          '`shared_ptr` lleva la cuenta de cuántos punteros comparten un objeto, y cuando se va el último lo libera. Su antecesor no entró en C++98 por miedo a que saliera caro y se usara de más. En 2007, Stroustrup seguía avisando de que llevar esa cuenta con varios hilos cuesta tiempo.{hopl3 p. 32}',
+        ],
+      },
+      {
+        titulo: 'Adónde fue a parar',
+        parrafos: [
+          'Las tablas hash, las expresiones regulares y estos punteros [pasaron a C++11](caso:probar-antes). Las funciones matemáticas, como los polinomios de Legendre, esperaron a [C++17](ediciones/cpp17).{hopl4 p. 96} Las cabeceras viejas no han desaparecido. GCC 15.2 compila `#include <tr1/memory>` hasta con `-std=c++26`.',
+        ],
+      },
+    ],
+  },
+
+  'aparte/corutinas': {
+    apartados: [
+      {
+        parrafos: [
+          'Cuando llamas a una función corriente, no te devuelve el control hasta que acaba. Una corutina puede pararse a la mitad, dejarte seguir con lo tuyo y continuar después donde estaba, con sus variables como las dejó.',
+          'Este documento propuso una manera de tenerlas en C++. El borrador que hay en el dibujo, N4775, es de octubre de 2018.{n4775 portada}',
+        ],
+      },
+      {
+        titulo: 'A quién le hacía falta',
+        parrafos: [
+          'A un servidor con miles de clientes que casi siempre están esperando. Si pone un hilo para cada uno, tiene miles de pilas ocupando memoria. Una corutina de estas solo se para en su propio cuerpo, así que al pararse guarda sus variables y nada más.{hopl4 p. 116}',
+        ],
+      },
+      {
+        titulo: 'Por qué se probó por separado',
+        parrafos: [
+          'La primera propuesta es de 2012, y al año siguiente había otra que lo hacía de otra forma. Se intentó sacar una con lo mejor de las dos, y después de años no salió nada claro. En 2017 se publicó la que en las pruebas iba más deprisa.{hopl4 p. 116}',
+        ],
+      },
+      {
+        titulo: 'Tres palabras feas',
+        parrafos: [
+          '`co_await`, `co_yield` y `co_return`. Lo natural habría sido `yield`, pero en inglés es también lo que rinde una cosecha o una inversión, y mucha gente tenía ya una variable con ese nombre.{hopl4 p. 117}',
+        ],
+      },
+      {
+        titulo: 'En la norma',
+        parrafos: [
+          'Entraron en [C++20](ediciones/cpp20), y `<experimental/coroutine>`{n4775 §21.11} [pasó a ser `<coroutine>`](caso:probar-antes). Esa edición no traía nada en la biblioteca que las usara{hopl4 p. 112}, y quien quería un generador, que va dando valores de uno en uno, se lo tenía que hacer. [C++23](ediciones/cpp23) trae uno, en `<generator>`.{n4950 §C.1.7, párr. 1}',
+        ],
+      },
+    ],
+  },
+
+  compiladores: {
+    apartados: [
+      {
+        parrafos: [
+          'Una edición es papel hasta que alguien la programa. Cada ficha es la versión en la que un compilador terminó una, o empezó a usarla sin que se la pidieran. El hilo lleva a la edición.',
+        ],
+      },
+      {
+        titulo: 'Cuánto hay que esperar',
+        parrafos: [
+          'Con C++11 [hicieron falta dos años](caso:cuanto-se-espera). Con C++14 y C++17, ni uno. De C++20, GCC dice en 2026 que la tiene «casi» entera{gcc «C++20 Support in GCC»}, y Clang, que «parcial».{clang tabla del principio}',
+        ],
+      },
+      {
+        titulo: 'Tenerla y usarla son dos cosas',
+        parrafos: [
+          'Un compilador puede saber hacer una edición y seguir con la de antes mientras no se la pidas. Le pasó a [Clang 5](compiladores/clang5) durante años. Por eso la edición se escribe siempre en la orden, con `-std=`.',
+        ],
+      },
+      {
+        titulo: 'Cómo saber si el tuyo tiene una novedad',
+        parrafos: [
+          'Los dos proyectos publican una tabla con todas, una por renglón, y la versión desde la que están.{gcc «C++26 Language Features»}{clang «C++2c implementation status»} Muchas llegan sueltas, años antes de que la edición esté completa.',
+        ],
+      },
+      {
+        titulo: 'Quién falta en esta tira',
+        parrafos: [
+          'Por lo menos dos más, el compilador de Microsoft y el de EDG.{hopl4 p. 18} Un programa que tenga que valer para todos solo puede usar lo que ya esté en los cuatro.',
+        ],
+      },
+    ],
+  },
+
+  'compiladores/gcc481': {
+    apartados: [
+      {
+        parrafos: [
+          'El primer compilador con todo el lenguaje de [C++11](ediciones/cpp11), según su propio equipo.{gcc «C++11 Support in GCC»} [Eso fue en 2013](caso:cuanto-se-espera).{hopl4 p. 31}',
+        ],
+      },
+      {
+        titulo: 'Por qué hay que decir las tres cifras',
+        parrafos: [
+          'Porque a la 4.8 le faltaban dos detalles. Uno es poder escribir una función que solo valga para un objeto que está a punto de desaparecer.{gcc «Rvalue references for *this»}',
+        ],
+      },
+      {
+        titulo: 'Llegó a trozos',
+        parrafos: [
+          'Lo que permite [entregar en vez de copiar](ediciones/cpp11) estaba desde la 4.3. Darle un valor a un miembro en el mismo sitio en que se declara, desde la 4.7.{gcc «C++11 Support in GCC»} Cada versión tenía su lista de lo que faltaba, y un programa que tuviera que compilar con varias solo podía usar lo que estuviera en todas.',
+        ],
+      },
+      {
+        titulo: 'La edición que GCC se saltó',
+        parrafos: [
+          'Hasta la versión 6.1, si no le decías nada compilaba como C++98.{gcc «C++98 Support in GCC»} Desde ella, como C++14.{gcc «C++14 Support in GCC»} C++11 no ha sido nunca la que usa por su cuenta, y quien la quería tenía que pedirla.',
+        ],
+      },
+    ],
+  },
+
+  'compiladores/clang34': {
+    apartados: [
+      {
+        parrafos: [
+          'La versión desde la que Clang tiene todo [C++14](ediciones/cpp14).{clang «C++14 implementation status»}',
+        ],
+      },
+      {
+        titulo: 'Meses donde antes hubo años',
+        parrafos: [
+          'La edición era corta, y el comité y quienes hacen los compiladores trabajaban ya casi a la vez.{hopl4 p. 64} Con C++11, [la espera había sido de dos años](caso:cuanto-se-espera).',
+        ],
+      },
+      {
+        titulo: 'Un nombre con una letra dentro',
+        parrafos: [
+          'En Clang 3.4 no se podía escribir `-std=c++14`. Era `-std=c++1y`, un nombre de cuando no se sabía aún en qué año saldría.{clang «C++14 implementation status»} Con todas pasa lo mismo. La que viene detrás de C++26 se pide hoy con `-std=c++2d`.{clang «C++2d implementation status»}',
+        ],
+      },
+      {
+        titulo: 'El lenguaje es la mitad',
+        parrafos: [
+          'La tabla habla del lenguaje. `vector`, `string` y todo lo demás los pone una biblioteca, y Clang puede usar la suya o la de GCC.{clang «C++11 implementation status»} En Ubuntu usa la de GCC, así que lo que falte en ella les falta a los dos.',
+        ],
+      },
+    ],
+  },
+
+  'compiladores/clang5': {
+    apartados: [
+      {
+        parrafos: [
+          'Desde la 5, Clang tiene todo [C++17](ediciones/cpp17).{clang «C++17 implementation status»} Salió [el mismo año que la edición](caso:cuanto-se-espera).',
+        ],
+      },
+      {
+        titulo: 'Once versiones sabiéndola y sin usarla',
+        parrafos: [
+          'Siguió compilando con otra más vieja hasta la 16.{clang «C++17 implementation status»} Entretanto, una función que devolviera [un objeto que no se copia](caso:sin-copiar) daba error en un compilador que sabía hacerlo. Lo que faltaba era `-std=c++17` en la orden.',
+        ],
+      },
+      {
+        titulo: 'Completa y casi completa',
+        parrafos: [
+          'GCC dice de la suya que es «casi completa».{gcc «C++17 Support in GCC»} Cada proyecto decide cuándo se da por satisfecho, así que esas palabras no sirven para comparar dos compiladores. Si te importa una novedad, busca su renglón en las dos tablas.',
+        ],
+      },
+    ],
+  },
+
+  'compiladores/gcc16': {
+    apartados: [
+      {
+        parrafos: [
+          'El primer GCC que compila como [C++20](ediciones/cpp20) si no le dices nada.{gcc «C++20 Support in GCC»} Hasta la 15 usaba C++17.{gcc «C++17 Support in GCC»}',
+        ],
+      },
+      {
+        titulo: 'Qué puede notar un programa al actualizar',
+        parrafos: [
+          'El archivo es el mismo y la orden también, `g++ apuntar.cpp`. Con la 15 se compila como C++17 y escribe «un texto: año». Con la 16 pasa a ser C++20 y [llama a la otra función](caso:cambio-callado). Con la edición escrita en la orden no habría cambiado nada.',
+        ],
+      },
+      {
+        titulo: 'Por qué no antes',
+        parrafos: [
+          'Tenía partes de C++20 desde la versión 8, a prueba. Mientras lo están, GCC puede cambiar cómo se colocan las cosas en la memoria, y dos trozos de un programa compilados con versiones distintas pueden no entenderse. Hasta la 16 no lo dio por fijo.{gcc «C++20 Support in GCC»}',
+        ],
+      },
+      {
+        titulo: 'Lo que todavía hay que pedir',
+        parrafos: [
+          'Los módulos, con `-fmodules`.{gcc «C++20 Support in GCC»} [Seis años después](caso:cuanto-se-espera) de votarse la edición, siguen siendo experimentales.',
+        ],
+      },
+    ],
+  },
+
+  programa: {
+    apartados: [
+      {
+        parrafos: [
+          'La ficha oscura es un trozo de programa, como se vería en una pantalla. En los casos se pone al lado de una edición o de un borrador, y debajo del código dice qué pasa con él ahí.',
+        ],
+      },
+      {
+        titulo: 'Qué pone ahora',
+        parrafos: [
+          'Dos novedades de las que se hablaba en el verano de 2026. `cosas...[0]` pide el primero de una lista de argumentos que puede ser de cualquier largo. `turno++` es el `++` de detrás, cuando se le pide al compilador que lo escriba él. Suenan igual de nuevas y [no son de la misma edición](caso:que-documento-abro).',
+        ],
+      },
+      {
+        titulo: 'Lo que le puede pasar',
+        parrafos: [
+          'Que con una [edición](ediciones) nueva empiece a compilar, como [un número con apóstrofos](caso:un-apostrofo) en 2014. Que deje de hacerlo, como [`throw(int)`](caso:lo-retirado) en 2017. O que compile en las dos y [haga otra cosa](caso:cambio-callado). A ese hay que ir a buscarlo, porque no da la cara.',
+        ],
+      },
+      {
+        titulo: 'Cómo repetirlo en tu ordenador',
+        parrafos: [
+          'Se deja el archivo quieto y se cambia la edición: `g++ -std=c++14 cerrojo.cpp`, y luego `-std=c++17`. [El cerrojo](caso:sin-copiar) da dos errores con la primera y ninguno con la segunda.',
+        ],
+      },
+    ],
+  },
+};

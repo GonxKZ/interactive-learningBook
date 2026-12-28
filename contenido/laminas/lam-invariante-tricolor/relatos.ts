@@ -177,7 +177,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'Si volviera, no acabaría nunca',
+        titulo: 'Cómo se sabe que se acaba',
         parrafos: [
           'Durante una búsqueda los objetos solo se oscurecen, de blanco a gris y de gris a negro.{dijkstra EWD520-4} Con tres objetos hay seis cambios como mucho y con un millón hay dos millones, y como cada mirada gasta uno, tarde o temprano se termina, haga lo que haga el programa mientras tanto.',
         ],
@@ -277,7 +277,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Los avisos los pone el compilador',
         parrafos: [
-          'A cada escritura de una referencia le añade unas instrucciones que en el código de Java no se ven.{wilson §3.2.1, p. 20} Donde pone `a.siguiente = null` se ejecuta eso y un poco más, que es de lo que tratan [las barreras](avisos). Escribir un número, una letra o un verdadero no lleva nada, porque con ellos no se llega a ningún objeto. Tampoco avisan los cambios de [las variables locales](variable), y con esos sí que hay un problema.',
+          'A cada escritura de una referencia le añade unas instrucciones que en el código de Java no se ven.{wilson §3.2.1, p. 20} Donde pone `a.siguiente = null` se ejecuta eso y un poco más, que es de lo que tratan [las barreras](avisos). Escribir un número, una letra o un `true` no lleva nada, porque con ellos no se llega a ningún objeto. Tampoco avisan los cambios de [las variables locales](variable), y con esos sí que hay un problema.',
         ],
       },
       {

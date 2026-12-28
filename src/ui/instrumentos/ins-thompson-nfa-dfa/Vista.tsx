@@ -126,7 +126,6 @@ function ElAutomata({ estado, pieza, luz }: ConPiezas & { readonly luz: Luces })
     <svg
       className="thompson-automata"
       data-solo={sinTabla ? '' : undefined}
-
       style={medidas}
       viewBox={`0 0 ${String(ancho)} ${String(alto)}`}
       aria-label="El autómata"

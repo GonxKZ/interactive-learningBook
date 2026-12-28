@@ -157,11 +157,13 @@
   }
 
   .thompson-estado {
+    --relleno: var(--papel-elevado);
+
     pointer-events: none;
   }
 
   .thompson-estado circle {
-    fill: var(--papel-elevado);
+    fill: var(--relleno);
     stroke: var(--linea-firme);
     stroke-width: 1.2;
   }
@@ -175,11 +177,15 @@
     stroke-width: 1;
   }
 
+  /* Dos cifras rozan el anillo. Alrededor llevan el color de su círculo, y ninguna cae encima de la raya. */
   .thompson-estado text {
     fill: var(--tinta);
     font: 500 11px var(--letra-interfaz);
     letter-spacing: -0.01em;
     text-anchor: middle;
+    paint-order: stroke;
+    stroke: var(--relleno);
+    stroke-width: 1.2;
   }
 
   /* Los que dice la frase al montar, y los dos de un paso que se toca. */
@@ -201,12 +207,12 @@
     stroke: var(--acento);
   }
 
-  .thompson-estado[data-esta='encendido'] > circle:not(.thompson-final) {
-    fill: var(--acento-suave);
+  .thompson-estado[data-esta='encendido'] {
+    --relleno: var(--acento-suave);
   }
 
-  .thompson-estado[data-esta='llega'] > circle:not(.thompson-final) {
-    fill: var(--acento);
+  .thompson-estado[data-esta='llega'] {
+    --relleno: var(--acento);
   }
 
   .thompson-estado[data-esta='llega'] text {

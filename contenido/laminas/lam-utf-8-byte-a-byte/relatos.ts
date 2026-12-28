@@ -53,7 +53,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         titulo: 'No dice cuánto ocupa',
         parrafos: [
           'El 65 de la «A» [cabe en un byte](caso:una-a) y el 128 512 de la cara [necesita cuatro](caso:una-cara), pero eso se decide después, [mirando lo grande que es](tamano).',
-          'Quien lee U+00F1 y se va al archivo a buscar los bytes `00 f1` no los encuentra, porque en UTF-8 lo que hay es `c3 b1`. El `f1` no aparece por ningún lado, porque sus cifras se han repartido entre los dos.',
+          'Quien lee U+00F1 y se va al archivo a buscar los bytes `00 f1` no los encuentra. En UTF-8 lo que hay es `c3 b1`, y el `f1` no aparece por ningún lado porque sus cifras se han repartido entre los dos.',
         ],
       },
       {
@@ -115,7 +115,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         titulo: 'Al leer se va llenando',
         parrafos: [
           'Quien lee [empieza con la tira vacía](caso:de-vuelta) y pone los bits según van llegando los bytes. Cada vez que añade seis cifras por la derecha, lo que ya tenía pasa a valer 64 veces más. En el «€» llegan primero `0010`, que son 2. Luego llegan `000010`, que son otros 2, y 2 × 64 + 2 son 130. Con los últimos, `101100`, que son 44, sale 130 × 64 + 44, y eso es 8364, el número del euro.',
-          'Si [el último byte no llega](caso:falta-el-ultimo), la tira se queda con diez cifras de dieciséis, y como hay 64 números que empiezan por esas diez, no hay manera de saber cuál era.',
+          'Si [el último byte no llega](caso:falta-el-ultimo), la tira se queda con diez cifras de dieciséis. Hay 64 números que empiezan por esas diez, y no se puede saber cuál de ellos era.',
         ],
       },
     ],
@@ -138,7 +138,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Con cinco, el carácter es demasiado largo',
         parrafos: [
-          'Cinco son los que lleva [el punto metido en dos bytes](caso:demasiado-largo), y ocupan enteros los huecos del primero, que se queda sin nada del número.',
+          '[El punto metido en dos bytes](caso:demasiado-largo) los lleva, y ocupan enteros los huecos del primero, que se queda sin nada del número.',
           'En dos bytes puede haber tres como mucho, porque con cuatro las cifras de verdad serían siete, y siete caben en un byte. Por eso `c0` y `c1`, que son los que tendría delante un carácter de dos bytes que cabía en uno, no salen nunca en un texto bien escrito.{rfc §1, p. 3}',
         ],
       },
@@ -173,7 +173,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         parrafos: [
           'Al separar los [grupos de seis](grupo-de-seis) queda algo a la izquierda, y eso es lo que va al [primer byte](primer-byte). En la «ñ» son cinco bits, `00011`, pero tres son los [ceros que se han puesto](ceros-de-delante), y del número solo vienen los dos unos.',
-          'Son pocos y son los que más pesan. `00011` es 3, y como detrás lleva seis cifras hay que multiplicarlo por 64. Salen 192, que con los 49 del otro grupo son los 241.',
+          'Son pocos y son los que más pesan. `00011` es 3, pero con seis cifras detrás vale 64 veces más, que son 192, y sumándole los 49 del otro grupo salen los 241.',
         ],
       },
       {
@@ -185,7 +185,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'De dónde sale tanta «Ã»',
         parrafos: [
-          'Hay 64 caracteres que empiezan por `00011`, del 192 al 255. Entre ellos están todas las letras con acento del español, la «ñ» y casi todas las del francés y el alemán, y todas llevan un `c3` delante. Como en Latin-1 el `c3` es una «Ã», un texto en español que se abre [con la tabla equivocada](caso:enie-en-latin-1) sale lleno de ellas.',
+          'Hay 64 caracteres que empiezan por `00011`, del 192 al 255. Entre ellos están todas las letras con acento del español, la «ñ» y casi todas las del francés y el alemán, y todas llevan un `c3` delante. En Latin-1 el `c3` es una «Ã», y por eso un texto en español que se abre [con la tabla equivocada](caso:enie-en-latin-1) sale lleno de ellas.',
           'Si nadie lo guarda así, basta con abrirlo otra vez con la buena. Si alguien lo guarda, cada eñe pasa a ocupar cuatro bytes, y aun entonces se puede deshacer, porque los dos que había siguen ahí, uno en cada letra equivocada. Con «�» no hay manera, porque se pone el mismo signo por todos los bytes que no se han podido leer y ya no se sabe cuál había.',
         ],
       },
@@ -231,7 +231,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Para qué está el cero',
         parrafos: [
-          'Sin él no se sabría dónde acaba la cuenta. La marca de la «ñ» sería `11` y detrás iría el número, y si el número empezara por uno se leerían tres unos seguidos y ese carácter parecería de tres bytes.',
+          'Sin él no se sabría dónde acaba la cuenta. La marca de la «ñ» sería `11`, y si el número que va detrás empezara por uno se leerían tres unos seguidos, como en un carácter de tres bytes.',
         ],
       },
       {
@@ -243,7 +243,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Hubo marcas de cinco y de seis',
         parrafos: [
-          'Con ellas se llegaba a números de 26 y de 31 bits, y la primera versión las tenía.{pike correo de Ken Thompson del 8 de septiembre de 1992} En 2003 la norma se quedó en cuatro, porque la lista de Unicode acaba antes. Avisa también de lo que puede pasar con los caracteres de antes, y es que un programa que ha apartado sitio para cuatro bytes y recibe seis escribe los dos que sobran encima de otra cosa.{rfc §10, p. 10}',
+          'Llegaban a números de 26 y de 31 bits, y están en lo que Ken Thompson propuso en 1992.{pike correo de Ken Thompson del 8 de septiembre de 1992} En 2003 la norma se quedó en cuatro, porque la lista de Unicode acaba antes. Avisa también de lo que pasa si llega uno de los largos, porque un programa que ha apartado sitio para cuatro bytes y recibe seis escribe los dos que sobran encima de otra cosa.{rfc §10, p. 10}',
         ],
       },
     ],
@@ -265,7 +265,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Ordenar los bytes es ordenar los números',
         parrafos: [
-          'Como aquí van los bits que más pesan, al comparar dos textos byte a byte quedan en el mismo orden que sus números. «ñ» es `c3 b1` y «€» es `e2 82 ac`, y `c3` es menor que `e2` igual que 241 es menor que 8364. Entre dos caracteres que ocupan distinto va detrás el largo, porque su marca tiene más unos.{rfc §1, p. 3}',
+          '«ñ» es `c3 b1` y «€» es `e2 82 ac`, y `c3` es menor que `e2` igual que 241 es menor que 8364. Pasa siempre, porque los bits que más pesan van en el primer byte, que es el primero que se compara. Entre dos caracteres que ocupan distinto va detrás el largo, porque su marca tiene más unos.{rfc §1, p. 3}',
           'Eso sí, no es el orden del diccionario. La «z» es el 122, y la «ñ» le queda detrás.',
         ],
       },
@@ -283,7 +283,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         titulo: 'Una letra partida entre dos lecturas',
         parrafos: [
           'Cuando falta uno, quien lee [se queda esperando](caso:falta-el-ultimo), y si el archivo se ha acabado pone «�» en lugar de lo que tenía.',
-          'Muchas veces no se ha perdido nada, y es que todavía no ha llegado. Un programa que lee un archivo de 4096 en 4096 bytes no sabe por dónde corta, y puede [partir una «ñ»](caso:partida-en-dos), con el `c3` al final de un trozo y el `b1` al principio del siguiente. Tiene que guardar lo que le sobra y juntarlo con lo que venga. Si no lo hace se rompe una letra de vez en cuando, y como solo pasa en textos largos, es fácil no verlo al probarlo con uno corto.',
+          'Muchas veces no se ha perdido, solo que todavía no ha llegado. Un programa que lee un archivo de 4096 en 4096 bytes no sabe por dónde corta, y puede [partir una «ñ»](caso:partida-en-dos), con el `c3` al final de un trozo y el `b1` al principio del siguiente. Tiene que guardar lo que le sobra y juntarlo con lo que venga. Si no lo hace se rompe una letra de vez en cuando, y solo en textos largos, así que es fácil no verlo al probarlo con uno corto.',
         ],
       },
       {
@@ -318,7 +318,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Lo que cuesta',
         parrafos: [
-          'Son dos bits de cada ocho. En un carácter de tres bytes las marcas ocupan 4 + 2 + 2, que son ocho bits de veinticuatro, y como los caracteres chinos corrientes son de tres bytes, un texto en chino gasta en marcas la tercera parte de lo que ocupa.',
+          'Son dos bits de cada ocho. En un carácter de tres bytes las marcas ocupan 4 + 2 + 2, que son ocho bits de veinticuatro. Los caracteres chinos corrientes tienen ese largo, así que un texto en chino gasta en marcas la tercera parte de lo que ocupa.',
         ],
       },
       {
@@ -352,7 +352,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'No hay que decidir el orden',
         parrafos: [
-          'Los bytes van como los grupos en la tira, primero el que más pesa. En UTF-16 van por parejas, y como en cada pareja se puede empezar por cualquiera de los dos, hay que decir por cuál se ha empezado. Aquí [solo hay una manera](caso:una-enie), y `c3 b1` es una «ñ» en todos los ordenadores.',
+          'Los bytes van como los grupos en la tira, primero el que más pesa. En UTF-16 van por parejas, y hay que decir por cuál de los dos se empieza, porque hay máquinas que lo hacen de una manera y máquinas que lo hacen de la otra. Aquí [solo hay una manera](caso:una-enie), y `c3 b1` es una «ñ» en todos los ordenadores.',
         ],
       },
     ],

@@ -5,6 +5,14 @@
  * El texto se compone en columnas del tamaño de una página (.paginas). Eso lo hace el navegador al
  * maquetar, sin JavaScript, y por eso nada se mueve al cargar. Sin JavaScript se pasa de página deslizando.
  */
+
+/* Dónde acaba el último pliego. No la hereda nadie: si no, al cambiar habría que repasar los estilos del capítulo entero. */
+@property --tope-del-libro {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
 @layer armazon {
   html,
   body {
@@ -249,12 +257,15 @@
    * libro.ts.
    */
   .paginas::after {
+    --tope-del-libro: inherit;
+
     content: '';
     position: absolute;
     inset-block-start: 0;
     inset-inline-start: 0;
     inline-size: 1px;
     block-size: 1px;
+    translate: var(--tope-del-libro);
   }
 
   /* — Cabecera, número y notas al pie: una por página ————————————————————— */

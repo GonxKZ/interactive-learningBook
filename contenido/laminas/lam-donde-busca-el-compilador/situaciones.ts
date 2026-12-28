@@ -31,8 +31,10 @@ export interface Situacion {
   readonly deja: boolean;
   readonly tipo: string;
   readonly cajones: Readonly<Record<Cajon, EnElCajon>>;
+  /** La segunda que hay en la terraza en la que se para la primera búsqueda. Se recogen las dos. */
+  readonly junto?: Funcion;
   /** De dónde salen las que valen para esta llamada. Si no hay ninguna, o hay dos iguales, el programa no compila. */
-  readonly valen: readonly (Cajon | 'primera')[];
+  readonly valen: readonly (Cajon | 'primera' | 'junto')[];
 }
 
 const DE_APP: Funcion = { nombre: 'app::avisar', pide: '(double)' };
@@ -98,12 +100,18 @@ export const SITUACIONES = {
     terrazas: { ...EL_DEL_PAPEL.terrazas, bloque: { nombre: 'lib::avisar', pide: '(char const*)' } },
   },
   'nadie-alrededor': { ...EL_DEL_PAPEL, terrazas: {}, da: ['no hay', 'nada'] },
+  'nada-por-ningun-lado': { ...CON_UN_SIETE, terrazas: {}, da: ['no hay', 'nada'], valen: [] },
   'escrita-mas-abajo': { ...CON_UN_SIETE, terrazas: { global: DE_FUERA } },
   'la-base-que-depende-de-t': {
     ...CON_UN_SIETE,
     terrazas: { ...EL_DEL_PAPEL.terrazas, clase: 'se salta' },
   },
   'con-un-siete': CON_UN_SIETE,
+  'dos-en-el-mismo-sitio': {
+    ...CON_UN_SIETE,
+    junto: { nombre: 'app::avisar', pide: '(int)' },
+    valen: ['junto'],
+  },
   'entre-parentesis': { ...NO_VALE, llamada: ['(avisar)', '(p)'], da: ['lleva', '( )'] },
   'la-de-su-base': {
     ...EL_DEL_PAPEL,

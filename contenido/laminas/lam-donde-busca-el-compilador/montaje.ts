@@ -104,6 +104,13 @@ export const estadoDelPaso = pasosDe<Estado>({
     ['tipos/suyo', { ...CUATRO, vista: true, segunda: 4 }],
     ['reunidas', { ...FIN, primera: 4 }],
   ),
+  'nada-por-ningun-lado': pasos(
+    'nada-por-ningun-lado',
+    ['llamada/argumento', NADA],
+    ['fuera/global', CUATRO],
+    ['tipos', { ...CUATRO, vista: true, segunda: 4 }],
+    ['reunidas', { ...FIN, primera: 4 }],
+  ),
   'escrita-mas-abajo': pasos(
     'escrita-mas-abajo',
     ['fuera/espacio', TRES],
@@ -122,6 +129,13 @@ export const estadoDelPaso = pasosDe<Estado>({
     ['fuera/espacio', TRES],
     ['fuera/global', { ...TRES, tapadas: true }],
     ['tipos/suyo', { ...TRES, tapadas: true, vista: true, segunda: 4 }],
+    ['reunidas', FIN],
+  ),
+  'dos-en-el-mismo-sitio': pasos(
+    'dos-en-el-mismo-sitio',
+    ['llamada/argumento', NADA],
+    ['fuera/espacio', { ...TRES, tapadas: true }],
+    ['reunidas', { ...FIN, elegida: false }],
     ['reunidas', FIN],
   ),
   'entre-parentesis': pasos(
@@ -175,7 +189,7 @@ function sitio(
   dice: string,
   { luz, deVerdad = true }: { readonly luz: number; readonly deVerdad?: boolean },
 ): Solido {
-  const hallada = dice === 'avisar';
+  const hallada = dice.endsWith('avisar');
   return caja(
     id,
     pieza,
@@ -232,11 +246,12 @@ const SITIO: Readonly<Record<Terraza, V3>> = {
 };
 
 /** Lo que se ve en el sitio de cada terraza según lo que ya se ha mirado. */
-function loQueDice(id: Terraza, { primera, tapadas, terrazas }: Estado): string {
+function loQueDice(id: Terraza, { primera, tapadas, terrazas, junto }: Estado): string {
   if (DE_DENTRO_AFUERA.indexOf(id) >= primera) return tapadas ? 'sin mirar' : '';
   const hay = terrazas[id];
   if (hay === undefined) return 'no está';
-  return hay === 'se salta' ? hay : 'avisar';
+  if (hay === 'se salta') return hay;
+  return junto !== undefined && primera === DE_DENTRO_AFUERA.indexOf(id) + 1 ? '2 avisar' : 'avisar';
 }
 
 function lasTerrazas(estado: Estado): readonly Solido[] {
@@ -335,12 +350,12 @@ function laBarrera({ vista, deja, da, mira }: Estado): readonly Solido[] {
       'plastico',
       { ...SUBE, giro: [vista && deja ? 14 : 90, 0, 0], luz },
     ),
-    caja('freno-pregunta', 'freno', [PASO.x - 0.05, 0, -3.2], [4.3, 0.2, 3.2], 'papel', {
+    caja('freno-pregunta', 'freno', [PASO.x - 0.05, 0, -3.2], [4.3, 0.2, 3.5], 'papel', {
       ...SUBE,
       luz,
       impresos: [
-        letra(uno, 1.2, [0, -0.7], { letra: 'interfaz' }),
-        letra(otro, 1.17, [0, 0.7], { letra: 'interfaz' }),
+        letra(uno, 1.37, [0, -0.78], { letra: 'interfaz' }),
+        letra(otro, 1.33, [0, 0.78], { letra: 'interfaz' }),
       ],
     }),
   ];
@@ -356,7 +371,7 @@ function porElTipo({ segunda, tipo, cajones, mira }: Estado): readonly Solido[] 
   return [
     caja('suelo-tipos', 'tipos', [TIPOS.x, 0, -2.6], [TIPOS.ancho, 0.4, 14], 'carton', {
       tono: -0.1,
-      impresos: [letra(tipo, 1.4, [0, -6])],
+      impresos: [letra(tipo, 1.5, [0, -5.95])],
     }),
     ...CAJONES.flatMap((id, i) => {
       const pieza = `tipos/${id}`;
@@ -368,7 +383,7 @@ function porElTipo({ segunda, tipo, cajones, mira }: Estado): readonly Solido[] 
           ...SUBE,
           luz: luz * 0.6,
           impresos: [
-            letra(rotulo, 1.2, [0, 0], {
+            letra(rotulo, i === 0 ? 1.38 : 1.3, [0, 0], {
               letra: rotulo === 'geo' || rotulo === 'std' ? 'codigo' : 'interfaz',
             }),
           ],
@@ -423,14 +438,14 @@ const BANDEJA = { x: 8.2, z: 8.1, mide: 30.8, fondo: 4.9, cada: 9.8 } as const;
 const HUECOS = [-2, 8.2, 18.4] as const;
 
 interface EnLaBandeja {
-  readonly id: Cajon | 'primera';
+  readonly id: Situacion['valen'][number];
   readonly suya: Funcion;
   readonly sale: V3;
 }
 
 /** Lo que ha dado cada búsqueda: lo de la primera a la izquierda, la amiga en medio y la del tipo a la derecha. */
 function encontradas(estado: Estado): readonly (EnLaBandeja | null)[] {
-  const { primera, segunda, reunidas, terrazas, cajones } = estado;
+  const { primera, segunda, reunidas, terrazas, cajones, junto } = estado;
   if (!reunidas) return [null, null, null];
   const donde = DE_DENTRO_AFUERA.slice(0, primera).findLast((id) => typeof terrazas[id] === 'object');
   const enLaTerraza = donde === undefined ? undefined : terrazas[donde];
@@ -440,15 +455,13 @@ function encontradas(estado: Estado): readonly (EnLaBandeja | null)[] {
     const [x, y, z] = [HALLA.x, 0.8, zDelCajon(id)];
     return { id, suya: halla, sale: id === 'amigas' ? [x - 1.8, y, z + 1.05] : [x + HALLA.ancho / 2, y, z] };
   };
-  return [
-    donde === undefined || typeof enLaTerraza !== 'object'
+  const deLaTerraza = (id: 'primera' | 'junto', suya: Funcion, corre: number): EnLaBandeja | null =>
+    donde === undefined
       ? null
-      : {
-          id: 'primera',
-          suya: enLaTerraza,
-          sale: [SITIO[donde][0], SITIO[donde][1], SITIO[donde][2] + 1.05],
-        },
-    delCajon('amigas'),
+      : { id, suya, sale: [SITIO[donde][0] + corre, SITIO[donde][1], SITIO[donde][2] + 1.05] };
+  return [
+    typeof enLaTerraza === 'object' ? deLaTerraza('primera', enLaTerraza, 0) : null,
+    junto === undefined ? delCajon('amigas') : deLaTerraza('junto', junto, 1.5),
     delCajon('suyo') ?? delCajon('bases') ?? delCajon('huecos'),
   ];
 }

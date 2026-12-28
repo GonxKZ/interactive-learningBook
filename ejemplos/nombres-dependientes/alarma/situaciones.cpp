@@ -36,8 +36,11 @@ void avisar(Punto) DICE("geo::avisar(Punto)")
 }
 
 namespace app {
-#if !defined NADIE && !defined MAS_ABAJO
+#if !defined NADIE && !defined MAS_ABAJO && !defined DOS_IGUALES
 void avisar(double) DICE("app::avisar(double)")
+#endif
+#ifdef DOS_JUNTAS
+void avisar(int) DICE("app::avisar(int)")
 #endif
 #ifdef DOS_IGUALES
 void avisar(geo::Punto) DICE("app::avisar(Punto)")
@@ -71,7 +74,7 @@ struct Alarma {
 #elif defined VARIABLE
         bool avisar = true;
         avisar(p);
-#elif defined SIETE
+#elif defined SIETE || defined DOS_JUNTAS
         avisar(7);
 #elif defined PARENTESIS
         (avisar)(p);

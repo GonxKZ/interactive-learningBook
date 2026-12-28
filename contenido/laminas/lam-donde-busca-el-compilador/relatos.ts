@@ -66,7 +66,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'La variable `p`, un `geo::Punto` con un 3 y un 4 dentro. Para saber a qué función se llama importa su tipo. Los números dan igual, porque esto se decide al compilar y entonces todavía no están.',
+          'La variable `p`, un `geo::Punto` con un 3 y un 4 dentro. Para saber a qué función se llama solo se mira su tipo. Los números dan igual, también cuando el compilador los sabe, como aquí, que están escritos en el programa.',
         ],
       },
       {
@@ -151,7 +151,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'La clase del método en el que está la llamada, con todos sus miembros. Cuenta también lo que está escrito más abajo, porque los cuerpos de los métodos se miran cuando ya se conoce la clase entera.{norma §6.5.1, párr. 2} Gracias a eso, un método puede llamar a otro sin poner nada delante, y da igual en qué orden estén.',
+          'La clase del método en el que está la llamada, con todos sus miembros. Cuenta también lo que está escrito más abajo, porque los cuerpos de los métodos se miran cuando ya se conoce la clase entera.{norma §11.4.1, párrs. 7 y 8} Gracias a eso, un método puede llamar a otro sin poner nada delante, y da igual en qué orden estén.',
         ],
       },
       {
@@ -187,7 +187,8 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Si hay varias',
         parrafos: [
-          'Se recogen todas las que se llamen así y van juntas a la [bandeja](reunidas). Un espacio de nombres se puede repartir en varios archivos, y cuentan todos los que se hayan leído hasta esa línea. Si `app` estuviera dentro de otro, `taller::app`, y no tuviera ninguna, después de `app` se miraría en `taller`.',
+          'Se recogen todas las que se llamen así y van juntas a la [bandeja](reunidas). [Con dos en `app`](caso:dos-en-el-mismo-sitio), una para `double` y otra para `int`, un 7 va a la del `int`. La búsqueda se para en el primer sitio que tenga alguna, y de ese sitio se las lleva todas.',
+          'Un espacio de nombres se puede repartir en varios archivos, y cuentan todos los que se hayan leído hasta esa línea. Si `app` estuviera dentro de otro, `taller::app`, y no tuviera ninguna, después de `app` se miraría en `taller`.',
         ],
       },
       {
@@ -221,7 +222,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Si tampoco está aquí',
         parrafos: [
-          '[Empieza el otro camino](caso:nadie-alrededor), el del [argumento](tipos). Si por ninguno de los dos se da con nada, GCC contesta `‘avisar’ was not declared in this scope`, que quiere decir que no está declarado en ninguno de los sitios que tocaba mirar. Muchas veces la función existe y falta escribir de dónde es.',
+          'Queda el otro camino, el del [argumento](tipos), y puede que [por ahí salga alguna](caso:nadie-alrededor). Si [no la hay por ninguno de los dos](caso:nada-por-ningun-lado), GCC contesta `‘avisar’ was not declared in this scope`, que quiere decir que no está declarado en ninguno de los sitios que tocaba mirar. Muchas veces la función existe y falta escribir de dónde es. Por eso, debajo del error, enseña las que se llaman igual en otros sitios.',
         ],
       },
     ],
@@ -373,7 +374,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Las funciones que una clase nombra con `friend`. `Punto` tiene una escrita entre sus llaves, `friend void avisar(Punto, int)`. No es un método, y recibe el punto como un dato más.',
+          'Una amiga es una función de fuera a la que una clase deja tocar lo que tiene privado. El permiso se da con la palabra `friend`, y la función entera se puede escribir allí mismo, entre las llaves de la clase. `Punto` tiene una así, `friend void avisar(Punto, int)`. Aunque esté ahí dentro es una función corriente, y el punto le llega como un dato más.',
           'Es de `geo`, pero en `geo` no queda escrito su nombre.{norma §6.4.1, nota 1} Para dar con ella hay que mirar dentro de la clase, y solo lo hace esta búsqueda.{norma §6.5.4, párr. 4.2}',
         ],
       },
@@ -414,7 +415,8 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Cuando no se queda con ninguna',
         parrafos: [
-          '[Si no vale ninguna](caso:un-metodo-en-medio), el compilador se queja de las que ha encontrado. Aquí dice que no puede convertir un `geo::Punto` en `int`, y de la función de `geo` no dice nada, porque no la ha visto. Cuando un error no nombra la función que esperabas, lo que ha fallado es la búsqueda, y por ahí hay que empezar a mirar.',
+          '[Si no vale ninguna](caso:un-metodo-en-medio), el compilador se queja de las que ha encontrado. Aquí dice que no puede convertir un `geo::Punto` en `int`, y de la función de `geo` no dice nada, porque no la ha visto.',
+          '[Si no ha llegado ninguna](caso:nada-por-ningun-lado), dice que el nombre no está declarado.',
           '[Si valen dos por igual](caso:dos-iguales), dice que la llamada es ambigua. Haber aparecido antes no desempata.',
         ],
       },

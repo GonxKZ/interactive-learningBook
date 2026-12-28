@@ -150,6 +150,24 @@
       }
     },
     {
+      "id": "nada",
+      "titulo": "Con un 7 y sin ninguna por ningún lado, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DNADIE -DSIETE situaciones.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "‘avisar’ was not declared in this scope"
+      }
+    },
+    {
+      "id": "nada-clang",
+      "titulo": "Con un 7 y sin ninguna por ningún lado, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DNADIE -DSIETE situaciones.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "use of undeclared identifier 'avisar'"
+      }
+    },
+    {
       "id": "mas-abajo",
       "titulo": "Con la de `app` más abajo y un 7, con GCC",
       "orden": "g++ -std=c++23 -Wall -Wextra -DMAS_ABAJO -DSIETE situaciones.cpp -o caso && ./caso",
@@ -190,6 +208,28 @@
         "clase": "exito",
         "salida": {
           "contiene": "app::avisar(double)"
+        }
+      }
+    },
+    {
+      "id": "dos-juntas",
+      "titulo": "Con un 7 y dos en `app`, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DDOS_JUNTAS situaciones.cpp -o situaciones && ./situaciones",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "app::avisar(int)"
+        }
+      }
+    },
+    {
+      "id": "dos-juntas-clang",
+      "titulo": "Con un 7 y dos en `app`, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -DDOS_JUNTAS situaciones.cpp -o situaciones && ./situaciones",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "app::avisar(int)"
         }
       }
     },

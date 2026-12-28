@@ -348,6 +348,19 @@ const lamina: Lamina = {
       ],
     },
     {
+      id: 'nada-por-ningun-lado',
+      titulo: 'Nada por ningún lado',
+      pasos: [
+        {
+          pieza: 'llamada/argumento',
+          texto: 'El mismo programa, sin las dos de fuera, y se llama con un 7.',
+        },
+        { pieza: 'fuera/global', texto: 'Se miran los cuatro sitios, y no está en ninguno.' },
+        { pieza: 'tipos', texto: 'La barrera se levanta, pero un `int` no lleva a ninguna parte.' },
+        { pieza: 'reunidas', texto: 'No hay ninguna. GCC dice que `avisar` no está declarado.' },
+      ],
+    },
+    {
       id: 'escrita-mas-abajo',
       titulo: 'Escrita más abajo',
       pasos: [
@@ -395,6 +408,16 @@ const lamina: Lamina = {
           texto: 'Un `int` no se ha declarado en ningún espacio de nombres. No hay dónde ir.',
         },
         { pieza: 'reunidas', texto: 'Se llama a la de `app`, y el 7 se convierte en 7.0.' },
+      ],
+    },
+    {
+      id: 'dos-en-el-mismo-sitio',
+      titulo: 'Dos en el mismo sitio',
+      pasos: [
+        { pieza: 'llamada/argumento', texto: 'Se llama con un 7.' },
+        { pieza: 'fuera/espacio', texto: 'En `app` hay ahora dos, una para `double` y otra para `int`.' },
+        { pieza: 'reunidas', texto: 'Van las dos a la bandeja. La global sigue sin mirarse.' },
+        { pieza: 'reunidas', texto: 'Se llama a la del `int`, que no tiene que convertir nada.' },
       ],
     },
     {

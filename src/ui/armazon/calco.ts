@@ -257,7 +257,9 @@ function copiaDe(elemento: Element): Element {
 /** El mismo elemento sin nada dentro. Conserva su etiqueta y sus clases, que es lo que miran las reglas. */
 function vacioDe(elemento: Element | null): HTMLElement {
   const vacio = elemento?.cloneNode(false);
-  return vacio instanceof HTMLElement ? sinNombres(vacio) : document.createElement('div');
+  if (!(vacio instanceof HTMLElement)) return document.createElement('div');
+  sinEstilos(vacio);
+  return sinNombres(vacio);
 }
 
 /** Ocupa el sitio de todo lo que había antes de lo primero que se copia. */
@@ -393,10 +395,14 @@ interface Copiado {
   readonly principio: Principio | null;
 }
 
-/** Unos hermanos, desde uno de ellos hasta lo último que se ve en la página. El que sigue en otra va recortado. */
+/**
+ * Unos hermanos, desde uno de ellos hasta lo último que se ve en la página. El que sigue en otra va recortado: por detrás
+ * siempre, y por delante solo si es el primero y no hay que copiar también lo que tiene antes.
+ */
 function copiarDesde(
   bloques: readonly Bloque[],
   primero: number,
+  conSuPrincipio: boolean,
   pagina: number,
   paginas: HTMLElement,
   anchoDeHoja: number,
@@ -412,7 +418,7 @@ function copiarDesde(
     if (!(nodo instanceof Element)) return nodo.cloneNode();
     const suyo = [abre, cierra].find((uno) => uno.elemento === nodo && uno !== entero);
     if (suyo === undefined) return copiaDe(nodo);
-    const recorte = recortar(suyo, pagina, paginas, anchoDeHoja);
+    const recorte = recortar(suyo, conSuPrincipio || suyo !== abre, pagina, paginas, anchoDeHoja);
     if (suyo === abre) ({ principio } = recorte);
     return recorte.copia;
   });
@@ -425,19 +431,28 @@ function copiarDesde(
 /** De un bloque, lo que se ve en una página, dentro de las mismas cajas. */
 function recortar(
   bloque: Bloque,
+  conSuPrincipio: boolean,
   pagina: number,
   paginas: HTMLElement,
   anchoDeHoja: number,
 ): { readonly copia: Element; readonly principio: Principio | null } {
   const dentro = loDeDentro(bloque, paginas, anchoDeHoja);
-  const primero = dentro.findIndex(seVeEn(pagina));
+  const visto = dentro.findIndex(seVeEn(pagina));
+  const primero = conSuPrincipio ? Math.min(visto, 0) : visto;
   const abre = dentro[primero];
   if (abre === undefined) return { copia: copiaDe(bloque.elemento), principio: null };
 
   const caja = vacioDe(bloque.elemento);
   // Está en más de una página, lo pidieran o no sus reglas: aquí tampoco puede irse entera a la siguiente.
   marcar(caja, 'dentro');
-  const { copias, principio: masAdentro } = copiarDesde(dentro, primero, pagina, paginas, anchoDeHoja);
+  const { copias, principio: masAdentro } = copiarDesde(
+    dentro,
+    primero,
+    conSuPrincipio,
+    pagina,
+    paginas,
+    anchoDeHoja,
+  );
   const [copia] = copias;
   let principio = masAdentro;
   if (primero > 0 && copia instanceof Element) {
@@ -477,7 +492,14 @@ export function calcar(
   cara.ariaHidden = 'true';
   const lugar = principioDe(bloques, pagina, loQueOcupa);
   const primero = bloques[lugar];
-  const recorte = copiarDesde(bloques, lugar, pagina, paginas, anchoDeHoja);
+  const recorte = copiarDesde(
+    bloques,
+    lugar,
+    lugar < bloques.findIndex(seVeEn(pagina)),
+    pagina,
+    paginas,
+    anchoDeHoja,
+  );
   const [copiado] = recorte.copias;
   if (primero === undefined || !(copiado instanceof Element)) {
     donde.append(cara);

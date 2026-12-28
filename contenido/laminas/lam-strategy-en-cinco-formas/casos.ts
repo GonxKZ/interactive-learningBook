@@ -22,19 +22,20 @@ const POR_FILAS = 1.4;
 
 export type Mezcla = 'opacidad' | 'multiplicar' | 'sumar' | 'curva' | 'ninguna';
 
-/** La cuenta de cada mezcla, tal como está en el programa. La `c` es la opacidad. */
-export const CUENTA: Readonly<Record<Mezcla, readonly string[]>> = {
-  opacidad: ['f*(255-c)', '+t*c'],
-  multiplicar: ['f*t'],
-  sumar: ['f+t'],
-  curva: ['curva[t]'],
-  ninguna: [],
-};
-
 /** El color de los casos: un fondo de 200, una tinta de 100, y la opacidad a 128 de 255. */
 export const FONDO = 200;
 export const TINTA = 100;
 export const OPACIDAD = 128;
+
+/** La cuenta de cada mezcla, con la opacidad ya puesta. En el programa es `fondo * (255 - cuanta) + tinta * cuanta`. */
+export const CUENTA: Readonly<Record<Mezcla, readonly string[]>> = {
+  opacidad: [`f*${String(255 - OPACIDAD)}`, `+t*${String(OPACIDAD)}`],
+  multiplicar: ['f*t'],
+  sumar: ['f+t'],
+  curva: ['curva', '[t]'],
+  ninguna: [],
+};
+
 /** Lo que sale al mezclarlos. La división entre 255 tira los decimales, como la de C++. */
 export const resultado = (mezcla: Exclude<Mezcla, 'ninguna'>): number => {
   switch (mezcla) {
@@ -61,6 +62,8 @@ export interface Estado {
   readonly copiada: boolean;
   /** A la mezcla virtual se le pide la fila entera. */
   readonly porFilas: boolean;
+  /** Lo que hay donde estaba la mezcla virtual, si la han destruido y la capa la sigue señalando. */
+  readonly enSuSitio?: 'otra cosa' | 'otra mezcla';
   /** Las instrucciones que lleva cada forma, cuando se las compara. */
   readonly van?: number;
   /** El camino que se levanta para mirarlo. */
@@ -102,6 +105,9 @@ const CURVA: Estado = {
   puesta: { ...REPOSO.puesta, function: 'curva' },
 };
 
+/** El objeto virtual se ha destruido, y en su sitio `malloc` ha apuntado cosas suyas. */
+const DESTRUIDA: Estado = { ...REPOSO, sigue: 'virtual', llega: 1, enSuSitio: 'otra cosa' };
+
 export const estadoDelPaso = pasosDe<Estado>({
   'dos-lecturas': [
     { ...REPOSO, sigue: 'virtual', llega: 1, luces: ['virtual-puntero'] },
@@ -129,6 +135,17 @@ export const estadoDelPaso = pasosDe<Estado>({
     ['plantilla', 'multiplicar'],
   ]),
   'sin-mezcla': deUnaEnUna(FORMAS.map((forma) => [forma, 'ninguna'] as const)),
+  'se-destruye': [
+    { ...DESTRUIDA, luces: ['virtual-de-quien', 'virtual-dato'] },
+    { ...DESTRUIDA, llega: 2, luces: ['virtual-de-quien'] },
+    {
+      ...REPOSO,
+      sigue: 'virtual',
+      enSuSitio: 'otra mezcla',
+      puesta: { ...REPOSO.puesta, virtual: 'sumar' },
+      luces: ['codigo-virtual', 'virtual-de-quien'],
+    },
+  ],
   'la-misma-fila': [21, 152, 304, 368].map((van): Estado => ({ ...REPOSO, van })),
   'por-filas': [
     { ...REPOSO, porFilas: true, sigue: 'virtual', llega: 3, luces: ['virtual'] },
@@ -138,7 +155,7 @@ export const estadoDelPaso = pasosDe<Estado>({
 }) satisfies EstadoDelPaso<Estado>;
 
 /** Las instrucciones que cuesta un color en esa forma. Es lo que mide su camino. */
-export const tablasDe = ({ porFilas }: Estado, forma: Forma): number =>
+export const listonesDe = ({ porFilas }: Estado, forma: Forma): number =>
   porFilas && forma === 'virtual' ? POR_FILAS : POR_COLOR[forma];
 
 /** Los colores que se ven de la fila en cada camino. */
@@ -147,7 +164,7 @@ export const COLORES = 16;
 const EN_CURSO = 7;
 
 /** Si el bucle mezcla de uno en uno. Las otras, de dieciséis en dieciséis. */
-export const deUnoEnUno = (estado: Estado, forma: Forma): boolean => tablasDe(estado, forma) > 2;
+export const deUnoEnUno = (estado: Estado, forma: Forma): boolean => listonesDe(estado, forma) > 2;
 
 /** Los que ya están mezclados en ese camino, y los que se están mezclando. */
 export function porDondeVa(
@@ -158,7 +175,7 @@ export function porDondeVa(
   if (puesta[forma] === 'ninguna') return { hechos: 0, ahora: 0 };
   const deUna = deUnoEnUno(estado, forma) ? 1 : COLORES;
   if (van !== undefined) {
-    const tandas = Math.floor(van / (tablasDe(estado, forma) * deUna) + 1e-9);
+    const tandas = Math.floor(van / (listonesDe(estado, forma) * deUna) + 1e-9);
     const hechos = Math.min(COLORES, tandas * deUna);
     return { hechos, ahora: hechos < COLORES ? deUna : 0 };
   }

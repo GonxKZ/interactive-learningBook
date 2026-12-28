@@ -1,6 +1,7 @@
 /**
- * Cinco caminos que salen de la misma fila de colores y llegan a la misma multiplicación. Cada tabla del camino es una de
- * las instrucciones que se ejecutan por color, contando las de mezclar, así que de un vistazo se ve cuál queda más lejos.
+ * Cinco caminos que salen de la misma fila de colores y llegan a la misma multiplicación. Cada listón del camino es una
+ * de las instrucciones que se ejecutan por color, contando las de mezclar, así que de un vistazo se ve cuál queda más
+ * lejos.
  *
  * Encima de cada camino está lo que hay en la memoria, en renglones de ocho bytes. Lo que se pide aparte va sobre una
  * plancha verde. A la derecha la multiplicación está pegada a la fila, y mezcla dieciséis colores a la vez.
@@ -8,10 +9,20 @@
  * Una unidad es un centímetro de papel.
  */
 import type { IdPieza } from '#dominio/compartido/identificadores.ts';
-import { caja, cartela, conCamara, flecha, letra, medidaDe, tarjeta } from '#dominio/montaje/formas.ts';
+import {
+  caja,
+  cartela,
+  conCamara,
+  enCuesta,
+  flecha,
+  flechaConCodos,
+  letra,
+  medidaDe,
+  tarjeta,
+} from '#dominio/montaje/formas.ts';
 import type { Mas } from '#dominio/montaje/formas.ts';
 import type { Material, Montaje, Solido, V3 } from '#dominio/montaje/montaje.ts';
-import { CUENTA, deUnoEnUno, FORMAS, porDondeVa, REPOSO, resultado, tablasDe } from './casos.ts';
+import { CUENTA, deUnoEnUno, FORMAS, listonesDe, porDondeVa, REPOSO, resultado } from './casos.ts';
 import type { Estado, Forma, Mezcla } from './casos.ts';
 
 export { estadoDelPaso, REPOSO } from './casos.ts';
@@ -29,11 +40,11 @@ const CAMINOS = {
 // — Las medidas ———————————————————————————————————————————————————————————————————————————————————————————————————
 
 /** Lo que mide un byte a lo ancho. Un renglón son ocho, y en uno caben dos filas de la fila de colores. */
-const BYTE = 0.47;
+const BYTE = 0.51;
 const RENGLON = 8;
 const HONDO = 1.55;
 /** Lo que mide de fondo una instrucción. */
-const TABLA = 0.7;
+const LISTON = 0.66;
 
 const BANDEJA = { z: 1.95, fondo: 5.8, alto: 0.3 } as const;
 const EMPIEZA = -1.1;
@@ -41,11 +52,16 @@ const CODIGO = { ancho: 4.2, alto: 0.7, fondo: 4 } as const;
 /** Lo que mide de alto un bucle al que no le toca. */
 const ALTO_SIN_TOCAR = 0.4;
 const codigoEn = (estado: Estado, forma: Forma): number =>
-  EMPIEZA - tablasDe(estado, forma) * TABLA - 0.1 - CODIGO.fondo / 2;
+  EMPIEZA - listonesDe(estado, forma) * LISTON - 0.1 - CODIGO.fondo / 2;
 /** El `enum` lleva a la derecha la palanca con la que se elige, y por eso va corrido. */
 const xDelCodigo = (forma: Forma): number => CAMINOS[forma].x - (forma === 'enum' ? 0.55 : 0);
 
-const CUERPO = 0.97;
+/**
+ * Lo que mide la letra según lo lejos que esté. Con la misma en todas las filas, las del fondo se verían más pequeñas y
+ * en algunas pantallas se leerían unas sí y otras no. Con esta, o se leen todas o no se lee ninguna hasta que uno se
+ * acerca.
+ */
+const cuerpoEn = (z: number): number => 1.11 - 0.026 * (z + 2.65);
 const SUELO = 0.12;
 const GRUESO = 0.5;
 const luzDe = ({ luces }: Estado, ...nombres: readonly string[]): number =>
@@ -63,7 +79,7 @@ function rotulo(
   pieza: IdPieza,
   en: V3,
   texto: string,
-  { cuerpo = 0.85, material = 'papel', ...mas }: Mas & { cuerpo?: number; material?: Material } = {},
+  { cuerpo = 1, material = 'papel', ...mas }: Mas & { cuerpo?: number; material?: Material } = {},
 ): Solido {
   const [ancho] = medidaDe({ renglones: [texto], cuerpo });
   return caja(id, pieza, en, [ancho - 0.7 * cuerpo, 0.15, 1.45 * cuerpo], material, {
@@ -88,7 +104,9 @@ const bytes = (
     [cuantos * BYTE - 0.06, alto, HONDO - 0.1],
     material,
     {
-      impresos: dice === '' ? [] : [letra(dice, dice.length < 4 && cuantos === RENGLON ? 1.25 : CUERPO)],
+      // En medio renglón caben tres letras, y no más grandes.
+      impresos:
+        dice === '' ? [] : [letra(dice, cuantos < RENGLON ? Math.min(1.2, cuerpoEn(z)) : cuerpoEn(z))],
       ...ALZA,
       ...mas,
     },
@@ -158,16 +176,15 @@ function fila(estado: Estado): readonly Solido[] {
         );
       });
     }),
+    ...marcador(estado),
+    // No es de ninguna pieza: habla de los cinco caminos.
     tarjeta(
       'fila-leyenda',
-      pieza,
-      [9.9, 0, -17],
+      null,
+      [10.2, 0, -16.45],
       {
-        renglones:
-          estado.van === undefined
-            ? ['cada tabla', 'es una', 'instrucción', 'por color']
-            : ['cada una', 'lleva', String(estado.van), 'instrucciones'],
-        cuerpo: 1.35,
+        renglones: ['cada listón', 'es una', 'instrucción', 'por color'],
+        cuerpo: 1.6,
         letra: 'interfaz',
         grosor: 0.2,
         material: 'carton',
@@ -177,35 +194,48 @@ function fila(estado: Estado): readonly Solido[] {
   ];
 }
 
+/** Cuando se las compara: cuántos colores lleva hechos cada una, y debajo con cuántas instrucciones. */
+function marcador(estado: Estado): readonly Solido[] {
+  if (estado.van === undefined) return [];
+  const suyo = (id: string, x: number, z: number, texto: string): Solido =>
+    rotulo(`fila-${id}`, 'fila', [x, 0, z], texto, { cuerpo: 1.7, aparte: [0, 0.4, 0], turno: 0.1 });
+  return [
+    ...FORMAS.map((forma) =>
+      suyo(`hechos-${forma}`, CAMINOS[forma].x, 6.3, String(porDondeVa(estado, forma).hechos)),
+    ),
+    suyo('van', 0.8, 9, `hechos con ${String(estado.van)} instrucciones`),
+  ];
+}
+
 // — Los caminos y la multiplicación ———————————————————————————————————————————————————————————————————————————————
 
-/** Lo que es igual en los cinco: el nombre, las tablas y cuántas son. */
+/** Lo que es igual en los cinco: el nombre, los listones y cuántos son. */
 function camino(estado: Estado, forma: Forma): readonly Solido[] {
   const { x, ancho, nombre } = CAMINOS[forma];
-  const tablas = tablasDe(estado, forma);
+  const listones = listonesDe(estado, forma);
   const luz = luzDe(estado, forma);
-  const enteras = Math.floor(tablas);
-  const resto = tablas - enteras;
-  const tabla = (id: string, desde: number, cuanto: number): Solido =>
+  const enteros = Math.floor(listones);
+  const resto = listones - enteros;
+  const liston = (id: string, desde: number, cuanto: number): Solido =>
     caja(
       id,
       forma,
-      [x, 0, EMPIEZA - (desde + cuanto / 2) * TABLA],
-      [ancho - 0.3, SUELO, cuanto * TABLA - 0.1],
+      [x, 0, EMPIEZA - (desde + cuanto / 2) * LISTON],
+      [ancho - 0.3, SUELO, cuanto * LISTON - 0.1],
       'carton',
       { tono: 0.15, luz: 0.5 * luz, turno: 0 },
     );
   return [
-    rotulo(`${forma}-nombre`, forma, [x - (forma === 'function' ? 1.5 : 0), BANDEJA.alto, 2.05], nombre, {
+    rotulo(`${forma}-nombre`, forma, [x - (forma === 'function' ? 2.05 : 0), BANDEJA.alto, 2.05], nombre, {
       luz,
       aparte: [0, 0.4, 0],
       turno: 0.1,
     }),
-    { ...tabla(`${forma}-tablas`, 0, 1), copias: { cuantas: [1, 1, enteras], paso: [0, 0, -TABLA] } },
-    ...(resto === 0 ? [] : [tabla(`${forma}-trozo`, enteras, resto)]),
-    // Es de lo mismo que las tablas, porque es lo que cuenta.
-    rotulo(`${forma}-cuantas`, forma, [x, BANDEJA.alto, 3.8], String(tablas).replace('.', ','), {
-      cuerpo: 1.25,
+    { ...liston(`${forma}-listones`, 0, 1), copias: { cuantas: [1, 1, enteros], paso: [0, 0, -LISTON] } },
+    ...(resto === 0 ? [] : [liston(`${forma}-trozo`, enteros, resto)]),
+    // Es de lo mismo que los listones, porque es lo que cuenta.
+    rotulo(`${forma}-cuantas`, forma, [x, BANDEJA.alto, 3.8], String(listones).replace('.', ','), {
+      cuerpo: 1.04,
       material: 'carton',
       tono: 0.15,
       luz,
@@ -248,20 +278,25 @@ function dice(estado: Estado, forma: Forma): readonly string[] {
     ? [String(resultado(mezcla))]
     : CUENTA[mezcla];
 }
+/** Si lleva escrita su cuenta. Mientras se sigue una llamada, solo la lleva la del camino que se sigue. */
+const llevaCuenta = ({ sigue }: Estado, forma: Forma): boolean => sigue === undefined || sigue === forma;
 
-/** La cuenta escrita en su tarjeta, más pequeña si tiene dos renglones. */
-const cuenta = (id: string, pieza: IdPieza, en: V3, renglones: readonly string[], mas: Mas): Solido =>
-  tarjeta(
-    id,
-    pieza,
-    en,
-    {
-      renglones,
-      cuerpo: renglones.length > 1 ? 0.62 : (renglones[0]?.length ?? 0) > 5 ? 0.75 : 1.3,
-      grosor: 0.15,
-    },
-    mas,
-  );
+/**
+ * La cuenta escrita encima de su bucle, que tiene el centro en `en`. La de dos renglones va inclinada hacia quien mira,
+ * porque tumbada y tan al fondo no se leería.
+ */
+function cuenta(id: string, pieza: IdPieza, [x, y, z]: V3, renglones: readonly string[], mas: Mas): Solido {
+  const inclinada = renglones.length > 1;
+  const cuerpo = (inclinada ? 0.9 : 1.2) * (z < -10 ? 1.18 : 1);
+  const hondo = (renglones.length * 1.25 + 0.35) * cuerpo;
+  const plana = caja(id, pieza, [x, y, z], [CODIGO.ancho - 0.3, 0.15, hondo], 'papel', {
+    impresos: renglones.map((uno, i) =>
+      letra(uno, cuerpo, [0, (i - (renglones.length - 1) / 2) * 1.25 * cuerpo]),
+    ),
+    ...mas,
+  });
+  return inclinada ? enCuesta({ ...plana, en: [x, y, z + 1.3] }) : plana;
+}
 
 /** La misma cuenta, una vez por camino. En las que mezclan de dieciséis en dieciséis, un peine que llega a todos. */
 function multiplicacion(estado: Estado, forma: Forma): readonly Solido[] {
@@ -288,12 +323,13 @@ function multiplicacion(estado: Estado, forma: Forma): readonly Solido[] {
       toca ? 'cobre' : 'ceramica',
       { ...mas, ...(toca ? {} : { tono: -0.1 }) },
     ),
-    ...(toca || !conPeine
+    ...((toca || !conPeine) && llevaCuenta(estado, forma)
       ? [
           cuenta(
             `codigo-${forma}-dice`,
             pieza,
-            [x, alto, z + (forma === 'plantilla' ? 0.85 : 0)],
+            // En la plantilla, delante está el dato que ha capturado.
+            [x, alto, z - (forma === 'plantilla' && puesta === 'opacidad' ? 1.5 : 0)],
             forma === 'enum' ? CUENTA.multiplicar : dice(estado, forma),
             mas,
           ),
@@ -361,13 +397,35 @@ function salta(
   );
 }
 
+/** De un sitio a otro del mismo camino por fuera, a la derecha o a la izquierda, para no pasar por encima de nada. */
+function rodea(
+  id: string,
+  pieza: IdPieza,
+  [x0, y0, z0]: V3,
+  [, y1, z1]: V3,
+  lado: 1 | -1,
+  luz: number,
+): readonly Solido[] {
+  const { x } = CAMINOS.virtual;
+  const alto = 0.35;
+  const [borde, fuera] = [x + lado * 2, x + lado * 2.45];
+  const sale: V3 = [lado > 0 ? x0 + BYTE / 2 : borde, y0 + alto, z0];
+  return flechaConCodos(
+    id,
+    pieza,
+    [sale, [fuera, y0 + alto, z0], [fuera, y1 + alto, z1], [borde + lado * 0.05, y1 + alto, z1]],
+    { radio: 0.09 },
+    { luz, turno: 0.2 },
+  );
+}
+
 /** Un letrero de pie en mitad de un camino que no lleva a ninguna parte. */
 const letrero = (forma: Forma, z: number, texto: string, corrido = 0): readonly Solido[] =>
   cartela(
     `${forma}-letrero`,
     forma,
     [CAMINOS[forma].x + corrido, SUELO, z],
-    { renglones: [texto], cuerpo: 0.82, alza: 0.4 },
+    { renglones: [texto], cuerpo: 0.95, alza: 0.4 },
     { luz: 0.5 },
   );
 
@@ -391,7 +449,7 @@ function conFunction(estado: Estado): readonly Solido[] {
   const luz = (cual: string): number => luzDe(estado, forma, cual);
   const { x } = CAMINOS.function;
   // Fuera del camino, porque solo hace falta a veces, y más atrás, para no dar sombra a lo que dicen los renglones.
-  const torre = [x - 4.3, -10.2] as const;
+  const torre = [x - 4.5, -10.2] as const;
   const y = SUELO + 0.15;
   const renglon = (i: number): number => -2.7 - i * HONDO;
   const centro = renglon(1.5);
@@ -436,9 +494,9 @@ function conFunction(estado: Estado): readonly Solido[] {
   const encima = y + 2.4;
   return [
     // De papel, como los renglones, igual que la de las tablas es de cartón.
-    caja('function-escala', forma, [torre[0], 0, centro + 0.6], [4.3, 0.2, 4], 'papel', {
+    caja('function-escala', forma, [torre[0] - 0.3, 0, centro + 0.6], [4.8, 0.2, 4.6], 'papel', {
       impresos: ['cada', 'renglón', '8 bytes'].map((dice, i) =>
-        letra(dice, 0.95, [0, (i - 1) * 1.2], { letra: 'interfaz' }),
+        letra(dice, 1.2, [0, (i - 1) * 1.45], { letra: 'interfaz' }),
       ),
       turno: 0,
     }),
@@ -491,15 +549,15 @@ function conFunction(estado: Estado): readonly Solido[] {
       { arco: 0, radio: 0.09, tendida: estado.sigue === forma && estado.llega >= 3 },
       { turno: 0.6 },
     ),
-    ...(vacio ? letrero(forma, renglon(3) - 2.6, 'excepción', -0.4) : []),
+    ...(vacio ? letrero(forma, renglon(3) - 2.6, 'excepción', -0.7) : []),
     // Lo que no cabe.
     ...(seVeFuera
       ? [
           ...pisos('function-piso', torre[1], luz('function-piso')),
-          caja('function-si-no', 'function/fuera', [torre[0], encima, torre[1]], [3.7, 0.15, 3.2], 'papel', {
+          caja('function-si-no', 'function/fuera', [torre[0], encima, torre[1]], [3.8, 0.15, 3.6], 'papel', {
             impresos: estado.lasDos
-              ? [letra('si no', 1.12, [0, -0.72]), letra('cabe', 1.12, [0, 0.72])]
-              : [letra('256', 1.3)],
+              ? [letra('si no', 1.32, [0, -0.82]), letra('cabe', 1.32, [0, 0.82])]
+              : [letra('256', 1.4)],
             luz: toda,
             aparte: [0, 2.6, 0],
             turno: 0.5,
@@ -530,8 +588,11 @@ function conFunction(estado: Estado): readonly Solido[] {
   ];
 }
 
+/** Lo que ya no es de nadie: el color de lo que hay donde estaba un objeto que se ha destruido. */
+const LIBRE = { material: 'estaño', tono: 0.3 } as const;
+
 /** Lo que se van hacia atrás el puntero, el objeto y la tabla cuando la cuenta se pone delante. */
-const DETRAS = -6.2;
+const DETRAS = -5;
 
 function conVirtual(estado: Estado): readonly Solido[] {
   const forma = 'virtual';
@@ -546,8 +607,11 @@ function conVirtual(estado: Estado): readonly Solido[] {
   const tabla = [mas - 9.1, mas - 9.1 - HONDO, mas - 9.1 - 2 * HONDO] as const;
   // Por la derecha, encima del relleno, que no dice nada.
   const lado = x + (RENGLON / 2 - 1) * BYTE;
-  const conDato = mezcla === 'opacidad';
-  const renglones = conDato ? 2 : 1;
+  const { enSuSitio } = estado;
+  const libre = enSuSitio === 'otra cosa';
+  const conDato = mezcla === 'opacidad' && !libre;
+  // El hueco del que se ha destruido sigue siendo de dos renglones, aunque lo que haya ahora gaste uno.
+  const renglones = conDato || enSuSitio !== undefined ? 2 : 1;
   return [
     bytes(
       'virtual-puntero',
@@ -556,13 +620,9 @@ function conVirtual(estado: Estado): readonly Solido[] {
       { dice: vacio ? '0' : 'objeto' },
       { luz: luz('virtual-puntero') },
     ),
-    ...pregunta(
-      estado,
-      forma,
-      [x + 1.2, SUELO + GRUESO, delante(puntero)],
-      estado.porFilas ? 1.9 : 0.3,
-      'virtual-puntero',
-    ),
+    ...(estado.porFilas
+      ? rodea('virtual-pregunta', forma, colorEn(forma, 7), [x, SUELO, puntero], 1, luz('virtual-puntero'))
+      : pregunta(estado, forma, [x + 1.2, SUELO + GRUESO, delante(puntero)], 0.3, 'virtual-puntero')),
     ...(vacio
       ? letrero(forma, objeto[0], 'se para')
       : [
@@ -579,16 +639,27 @@ function conVirtual(estado: Estado): readonly Solido[] {
             'virtual/objeto',
             [x, SUELO, objeto[0] - ((renglones - 1) * HONDO) / 2],
             renglones,
-            'laca',
+            libre ? 'plastico' : 'laca',
             0.3,
           ),
           bytes(
             'virtual-de-quien',
             'virtual/objeto/tabla',
             [x, y, objeto[0]],
-            { dice: 'tabla' },
-            { luz: luz('virtual-de-quien') },
+            { dice: libre ? 'cosa' : 'tabla' },
+            { luz: luz('virtual-de-quien'), ...(libre && LIBRE) },
           ),
+          ...(libre
+            ? [
+                bytes(
+                  'virtual-dato',
+                  'virtual/objeto/dato',
+                  [x, y, objeto[1]],
+                  { dice: 'otra' },
+                  { luz: luz('virtual-dato'), ...LIBRE },
+                ),
+              ]
+            : []),
           ...(conDato
             ? [
                 bytes(
@@ -614,10 +685,12 @@ function conVirtual(estado: Estado): readonly Solido[] {
             'virtual-a-la-tabla',
             'virtual/objeto/tabla',
             [lado, y + GRUESO, atras(objeto[0]) + 0.1],
-            [lado, y + GRUESO, delante(tabla[0])],
-            { arco: 0.5, radio: 0.09, tendida: haLlegado(estado, forma, 2) },
+            // Lo que se lee donde había un objeto no lleva a ninguna tabla: cae entre dos caminos.
+            libre ? [x + 2.58, 0.05, tabla[0]] : [lado, y + GRUESO, delante(tabla[0])],
+            { arco: libre ? 1.2 : 0.5, radio: 0.09, tendida: haLlegado(estado, forma, 2) },
             { luz: haLlegado(estado, forma, 2) ? luz('virtual-de-quien') : 0, turno: 0.5 },
           ),
+          ...(libre && haLlegado(estado, forma, 2) ? letrero(forma, tabla[0] + 0.3, 'se para', -0.6) : []),
           plancha('virtual-lomo', 'virtual/tabla', [x, SUELO, tabla[1]], 3, 'oxido', -0.5),
           ...tabla
             .slice(0, 2)
@@ -637,14 +710,23 @@ function conVirtual(estado: Estado): readonly Solido[] {
             { dice: 'con' },
             { luz: luz('virtual-con') },
           ),
-          ...salta(
-            estado,
-            'virtual/tabla/con',
-            [estado.porFilas ? x - 1.75 : x, y + GRUESO, atras(tabla[2])],
-            forma,
-            luz('virtual-con', 'codigo-virtual'),
-            { tendida: haLlegado(estado, forma, 3), arco: estado.porFilas ? 2.2 : 0.6 },
-          ),
+          ...(estado.porFilas
+            ? rodea(
+                'virtual-salta',
+                'virtual/tabla/con',
+                [x, y, tabla[2]],
+                [x, 0, suBucle(estado, forma).z],
+                -1,
+                luz('virtual-con', 'codigo-virtual'),
+              )
+            : salta(
+                estado,
+                'virtual/tabla/con',
+                [x, y + GRUESO, atras(tabla[2])],
+                forma,
+                luz('virtual-con', 'codigo-virtual'),
+                { tendida: haLlegado(estado, forma, 3) },
+              )),
         ]),
   ];
 }
@@ -672,8 +754,8 @@ function conEnum(estado: Estado): readonly Solido[] {
   const [cerca, , lejos] = DEL_SWITCH.map((_, i) => bucleDelSwitch(estado, i).z);
   if (cerca === undefined || lejos === undefined) throw new RangeError('faltan bucles en el switch');
   const carril = x + CODIGO.ancho / 2 + 0.6;
-  // Con un número que no es de ninguno, la palanca se sale del carril.
-  const palanca = cual < 0 ? lejos - 2 : bucleDelSwitch(estado, cual).z;
+  // Con un número que no es de ninguno, la palanca se sale del carril y cae al lado.
+  const palanca: V3 = cual < 0 ? [carril + 1.3, 0, lejos] : [carril, 0.2, bucleDelSwitch(estado, cual).z];
   return [
     ...DEL_SWITCH.slice(1).flatMap((una, i) => {
       const { z, fondo } = bucleDelSwitch(estado, i + 1);
@@ -689,13 +771,17 @@ function conEnum(estado: Estado): readonly Solido[] {
           toca ? 'cobre' : 'ceramica',
           { ...(toca ? { luz } : { tono: -0.1 }), ...mas },
         ),
-        cuenta(
-          `enum-otro-${String(i)}-dice`,
-          pieza,
-          [x, alto, z],
-          una === 'sumar' ? CUENTA.sumar : ['f-t'],
-          mas,
-        ),
+        ...(llevaCuenta(estado, pieza)
+          ? [
+              cuenta(
+                `enum-otro-${String(i)}-dice`,
+                pieza,
+                [x, alto, z],
+                una === 'sumar' ? CUENTA.sumar : ['f-t'],
+                mas,
+              ),
+            ]
+          : []),
       ];
     }),
     caja(
@@ -709,17 +795,25 @@ function conEnum(estado: Estado): readonly Solido[] {
         turno: 0.2,
       },
     ),
-    caja('enum-palanca', pieza, [carril - 0.2, 0.2, palanca], [1.1, 0.5, 1.1], 'cobre', {
+    caja('enum-palanca', pieza, [palanca[0] - 0.2, palanca[1], palanca[2]], [1.1, 0.5, HONDO], 'cobre', {
       luz,
       aparte: [0, 0.5, 0],
       turno: 0.4,
     }),
-    caja('enum-byte', pieza, [carril, 0.7, palanca], [BYTE, 0.9, BYTE], 'papel', {
-      luz,
-      impresos: [letra(String(cual < 0 ? 7 : cual), 0.55)],
-      aparte: [0, 0.5, 0],
-      turno: 0.4,
-    }),
+    // Tan ancho y tan hondo como un byte de los renglones. En él cabe una cifra.
+    caja(
+      'enum-byte',
+      pieza,
+      [palanca[0], palanca[1] + 0.5, palanca[2]],
+      [BYTE, GRUESO, HONDO - 0.1],
+      'papel',
+      {
+        luz,
+        impresos: [letra(String(cual < 0 ? 7 : cual), 1.15)],
+        aparte: [0, 0.5, 0],
+        turno: 0.4,
+      },
+    ),
     ...(cual < 0 ? letrero(pieza, EMPIEZA + 0.1, 'sin tocar') : []),
   ];
 }
@@ -740,7 +834,7 @@ function conPlantilla(estado: Estado): readonly Solido[] {
           bytes(
             'plantilla-dato',
             'plantilla/dato',
-            [x, CODIGO.alto, z - 1.2],
+            [x, CODIGO.alto, z + 0.75],
             { desde: 2, cuantos: 4, dice: '128' },
             { alto: 0.3, luz, aparte: [0, 2.2, 0], turno: 0.8 },
           ),

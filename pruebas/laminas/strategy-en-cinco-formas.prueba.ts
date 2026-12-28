@@ -11,11 +11,11 @@ import {
   estadoDelPaso,
   FONDO,
   FORMAS,
+  listonesDe,
   OPACIDAD,
   porDondeVa,
   REPOSO,
   resultado,
-  tablasDe,
   TINTA,
 } from '#contenido/laminas/lam-strategy-en-cinco-formas/casos.ts';
 import type { Estado, Forma } from '#contenido/laminas/lam-strategy-en-cinco-formas/casos.ts';
@@ -60,20 +60,20 @@ const enLaSalida = (paso: string, empieza: string, columna = 0): number => {
 };
 
 describe('los caminos', () => {
-  /** Las tablas enteras y el trozo que sobra, que se mide contra una entera. */
-  const tablas = (forma: Forma): number => {
-    const entera = buscar(`${forma}-tablas`);
+  /** Los listones enteros y el trozo que sobra, que se mide contra uno entero. */
+  const listones = (forma: Forma): number => {
+    const entero = buscar(`${forma}-listones`);
     const trozo = solidos.find(({ id }) => id === `${forma}-trozo`);
     const conJunta = (solido: Solido): number => mide(solido)[2] + 0.1;
-    return (entera.copias?.cuantas[2] ?? 1) + (trozo === undefined ? 0 : conJunta(trozo) / conJunta(entera));
+    return (entero.copias?.cuantas[2] ?? 1) + (trozo === undefined ? 0 : conJunta(trozo) / conJunta(entero));
   };
 
-  it('tienen una tabla por instrucción de las que contó el programa', () => {
+  it('tienen un listón por instrucción de las que contó el programa', () => {
     for (const forma of FORMAS)
-      expect([forma, Number(tablas(forma).toFixed(1))]).toEqual([forma, enLaSalida('llamadas', forma)]);
+      expect([forma, Number(listones(forma).toFixed(1))]).toEqual([forma, enLaSalida('llamadas', forma)]);
   });
 
-  it('cuantas más tablas, más lejos queda la multiplicación', () => {
+  it('cuantos más listones, más lejos queda la multiplicación', () => {
     const fondos = FORMAS.map((forma) => buscar(`codigo-${forma}`).en[2]);
     expect(fondos).toEqual(fondos.toSorted((una, otra) => una - otra));
     expect(buscar('codigo-enum').en[2]).toBe(buscar('codigo-plantilla').en[2]);
@@ -167,6 +167,49 @@ describe('al seguir una llamada', () => {
       ).toEqual(['149']);
     expect(loQueDice('codigo-function-dice', estadoDelPaso('no-cabe', 2))).toEqual(['39']);
   });
+
+  it('solo lleva escrita su cuenta el camino que se sigue', () => {
+    const conCuenta = (estado: Estado): readonly Forma[] =>
+      FORMAS.filter((forma) => hay(`codigo-${forma}-dice`, estado));
+    expect(conCuenta(REPOSO)).toEqual(FORMAS);
+    for (const { estado } of pasosDe('dos-lecturas')) expect(conCuenta(estado)).toEqual(['virtual']);
+    for (const { estado } of pasosDe('no-cabe')) expect(conCuenta(estado)).toEqual(['function']);
+  });
+});
+
+describe('cuando la mezcla se destruye y la capa la sigue señalando', () => {
+  const [borrada = REPOSO, leida = REPOSO, conOtra = REPOSO] = pasosDe('se-destruye').map(
+    ({ estado }) => estado,
+  );
+
+  it('el puntero no cambia, y en los 16 bytes hay otra cosa', () => {
+    expect(loQueDice('virtual-puntero', borrada)).toEqual(loQueDice('virtual-puntero', REPOSO));
+    expect(tendido('virtual-al-objeto', borrada)).toBe(true);
+    // De arriba abajo, que en el dibujo es del segundo renglón al primero.
+    expect(['virtual-dato', 'virtual-de-quien'].flatMap((uno) => loQueDice(uno, borrada))).toEqual([
+      'otra',
+      'cosa',
+    ]);
+  });
+
+  it('lo que se lee ahí no lleva a la tabla, y no se llega a la cuenta', () => {
+    const hilo = buscar('virtual-a-la-tabla', montaje(leida).solidos);
+    if (hilo.forma !== 'hilo') throw new Error('la dirección de la tabla tiene que ser un hilo');
+    expect(hilo.hasta[1]).toBeLessThan(buscar('virtual-destruye-0', montaje(leida).solidos).en[1]);
+    expect([hay('virtual-letrero', borrada), hay('virtual-letrero', leida)]).toEqual([false, true]);
+    expect(tendido('virtual-salta', leida)).toBe(false);
+  });
+
+  it('si en el hueco ha caído otra mezcla, se pinta con ella', () => {
+    expect(loQueDice('codigo-virtual-dice', conOtra)).toEqual([String(resultado('sumar'))]);
+    expect(loQueDice('virtual-de-quien', conOtra)).toEqual(['tabla']);
+    // Es más pequeña que la de antes, y el hueco, el mismo.
+    expect(hay('virtual-dato', conOtra)).toBe(false);
+    const [antes, ahora] = [REPOSO, conOtra].map((estado) =>
+      buscar('virtual-plancha', montaje(estado).solidos),
+    );
+    expect([ahora?.en, ahora && mide(ahora)]).toEqual([antes?.en, antes && mide(antes)]);
+  });
 });
 
 describe('al poner otra mezcla', () => {
@@ -219,27 +262,33 @@ it('sin ninguna mezcla no se cambia ningún color, y cada forma dice lo que pasa
 
 describe('con las mismas instrucciones', () => {
   it('cada forma ha mezclado los colores que le da tiempo', () => {
-    const llevan = pasosDe('la-misma-fila').map(({ estado }) =>
-      FORMAS.map((forma) => porDondeVa(estado, forma).hechos),
-    );
+    const pasos = pasosDe('la-misma-fila').map(({ estado }) => estado);
+    const llevan = pasos.map((estado) => FORMAS.map((forma) => porDondeVa(estado, forma).hechos));
     expect(llevan).toEqual([
       [0, 1, 1, 16, 16],
       [6, 8, 8, 16, 16],
       [13, 16, 16, 16, 16],
       [16, 16, 16, 16, 16],
     ]);
+    // Y delante de cada camino está escrito.
+    expect(
+      pasos.map((estado) => FORMAS.map((forma) => Number(loQueDice(`fila-hechos-${forma}`, estado)[0]))),
+    ).toEqual(llevan);
+    expect(pasos.map((estado) => loQueDice('fila-van', estado)[0])).toEqual(
+      [21, 152, 304, 368].map((van) => `hechos con ${String(van)} instrucciones`),
+    );
   });
 
   it('las de la derecha acaban la primera tanda con las que gasta la virtual en un color', () => {
-    const van = Math.ceil(COLORES * tablasDe(REPOSO, 'plantilla'));
+    const van = Math.ceil(COLORES * listonesDe(REPOSO, 'plantilla'));
     expect(van).toBe(21);
-    expect(Math.floor(van / tablasDe(REPOSO, 'virtual'))).toBe(1);
+    expect(Math.floor(van / listonesDe(REPOSO, 'virtual'))).toBe(1);
   });
 
   it('pidiendo la fila entera, la virtual cuesta lo que dijo el programa y mezcla dieciséis a la vez', () => {
     const [antes, despues] = pasosDe('por-filas').map(({ estado }) => estado);
     if (antes === undefined || despues === undefined) throw new Error('faltan pasos');
-    expect(tablasDe(despues, 'virtual')).toBe(enLaSalida('llamadas', 'virtual-por-filas'));
+    expect(listonesDe(despues, 'virtual')).toBe(enLaSalida('llamadas', 'virtual-por-filas'));
     expect(porDondeVa(antes, 'virtual')).toEqual({ hechos: 0, ahora: 0 });
     expect(porDondeVa(despues, 'virtual')).toEqual({ hechos: 0, ahora: COLORES });
     // Lo que se mira una vez por fila queda detrás de la cuenta.
@@ -248,7 +297,12 @@ describe('con las mismas instrucciones', () => {
   });
 });
 
-it('la cuenta escrita es la del programa, sin la división', () => {
-  expect(CUENTA.opacidad.join('')).toBe('f*(255-c)+t*c');
+it('la cuenta escrita es la del programa, sin la división y con la opacidad puesta', () => {
+  const enElPrograma = readFileSync(
+    resolve(import.meta.dirname, '../../ejemplos/patrones-clasicos-de-comportamiento/estrategia/formas.hpp'),
+    'utf8',
+  );
+  expect(enElPrograma).toContain('fondo * (255 - cuanta) + tinta * cuanta');
+  expect(CUENTA.opacidad.join('')).toBe(`f*${String(255 - OPACIDAD)}+t*${String(OPACIDAD)}`);
   expect(CUENTA.multiplicar).toEqual(['f*t']);
 });

@@ -12,7 +12,7 @@ const lamina: Lamina = {
   omite: [
     'Los bytes son los de GCC 15 y su biblioteca en x86-64. Otra biblioteca puede dar a `std::function` otro tamaño y otro sitio para lo pequeño.',
     'Cada petición ocupa en el montículo algo más de lo que se pide, porque `malloc` añade su propia cabecera.',
-    'Cada tabla de un camino es una instrucción por color, y van contadas también las de mezclar. Son las de multiplicar una fila de un millón con `-O3`. Con la opacidad o con otro compilador salen otras.',
+    'Cada listón de un camino es una instrucción por color, y van contadas también las de mezclar. Son las de multiplicar una fila de un millón con `-O3`. Con la opacidad o con otro compilador salen otras.',
     'En las cuentas no se escribe la división entre 255, que la llevan todas menos la curva y la suma.',
   ],
   fuentes: [
@@ -320,20 +320,23 @@ const lamina: Lamina = {
       pasos: [
         {
           pieza: 'virtual/puntero',
-          texto: 'Le toca a un color. El fondo es 200 y la tinta, 100. La fila recibió dónde está el objeto.',
+          texto:
+            'Le toca a un color, con un fondo de 200 y una tinta de 100. De la mezcla, la fila solo tiene esto, la dirección del objeto.',
         },
         {
           pieza: 'virtual/objeto/tabla',
-          texto: 'Primera lectura. Los 8 bytes de delante dicen dónde está la tabla de su clase.',
+          texto:
+            'Va al objeto y lee los 8 primeros bytes, que dicen dónde está la tabla de su clase. Es la primera lectura.',
         },
         {
           pieza: 'virtual/tabla/con',
-          texto: 'Segunda lectura. En la tercera casilla está la dirección del código, y se salta a ella.',
+          texto:
+            'En la tercera casilla de la tabla está la dirección del código. Con esta segunda lectura ya se sabe adónde saltar.',
         },
         {
           pieza: 'codigo',
           texto:
-            'La función lee del objeto que la opacidad es 128 y hace la cuenta. Salen 149. La fila pasa al color siguiente y empieza otra vez.',
+            'La función vuelve al objeto a por la opacidad, que es 128, hace la cuenta y salen 149. Con el color siguiente hay que repetir el viaje desde el principio.',
         },
       ],
     },
@@ -343,18 +346,18 @@ const lamina: Lamina = {
       pasos: [
         {
           pieza: 'function/gestor',
-          texto: 'Antes de llamar mira que aquí no haya un 0. Un 0 quiere decir que no se ha guardado nada.',
+          texto: 'Antes de llamar mira que aquí no haya un 0, que querría decir que no se ha guardado nada.',
         },
         {
           pieza: 'function/invocador',
-          texto: 'Hay algo. Lee la dirección de quien sabe llamarlo y salta a ella.',
+          texto: 'Como hay algo, lee la dirección de quien sabe llamarlo y salta a ella.',
         },
         {
           pieza: 'function/bufer',
           texto:
-            'Esa función pequeña sabe que lo guardado es un número de 4 bytes. Va al hueco y lo lee, 128.',
+            'Esa función pequeña sabe que lo guardado es un número de 4 bytes, así que va al hueco y lee 128.',
         },
-        { pieza: 'codigo', texto: 'Con el 128 hace la cuenta. Salen 149, igual que con el objeto.' },
+        { pieza: 'codigo', texto: 'Con el 128 hace la cuenta y salen 149, igual que con el objeto.' },
       ],
     },
     {
@@ -364,17 +367,18 @@ const lamina: Lamina = {
         {
           pieza: 'function/fuera',
           texto:
-            'La mezcla es ahora una curva de tonos, una tabla de 256 bytes. El hueco es de 16, así que se pide memoria.',
+            'La mezcla es ahora una curva de tonos, una lista de 256 bytes. En el hueco caben 16, así que se pide memoria aparte.',
         },
-        { pieza: 'function/bufer', texto: 'En el hueco se queda la dirección, que son 8.' },
+        { pieza: 'function/bufer', texto: 'En el hueco se queda su dirección, que son 8 bytes.' },
         {
           pieza: 'codigo',
           texto:
-            'Hay un viaje más que antes, del hueco a la curva. Con una tinta de 100 se mira la casilla 100, y ahí pone 39.',
+            'Para mezclar hay un viaje más que antes, del hueco a la curva. Con una tinta de 100 se mira la casilla 100, y ahí pone 39.',
         },
         {
           pieza: 'function/gestor',
-          texto: 'Alguien copia el `std::function`. Se piden otros 256 bytes y se copia la curva entera.',
+          texto:
+            'Cuando alguien copia el `std::function`, se piden otros 256 bytes y se copia la curva entera.',
         },
       ],
     },
@@ -385,17 +389,17 @@ const lamina: Lamina = {
         {
           pieza: 'virtual',
           texto:
-            'Se crea un objeto que multiplica y se cambia el puntero. No tiene datos y mide 8 bytes. Con otra tabla se llega a otra cuenta, y la fila no se ha tocado.',
+            'Se crea un objeto que multiplica, que no tiene datos y mide 8 bytes, y se cambia el puntero. Por otra tabla se llega a otra cuenta, y la fila no se ha tocado.',
         },
         {
           pieza: 'puntero',
           texto:
-            'Se cambian los 8 bytes por la dirección de la función que suma. No hay nada más que cambiar.',
+            'Se cambian los 8 bytes por la dirección de la función que suma, y no hay nada más que cambiar.',
         },
         {
           pieza: 'function',
           texto:
-            'Se guarda una lambda que multiplica y no captura nada. El hueco se queda vacío, y las dos direcciones son otras.',
+            'Se guarda una lambda que multiplica. Como no se trae ningún dato, el hueco se queda vacío, y las dos direcciones son otras.',
         },
         {
           pieza: 'enum',
@@ -405,7 +409,7 @@ const lamina: Lamina = {
         {
           pieza: 'plantilla',
           texto:
-            'Aquí no se cambia nada con el programa en marcha. Se usa la fila con otra mezcla en otra línea, y el compilador hace otro bucle.',
+            'Con el programa en marcha ya no se puede cambiar. Se usa la fila con otra mezcla en otra línea del código, y el compilador escribe otro bucle.',
         },
       ],
     },
@@ -415,26 +419,48 @@ const lamina: Lamina = {
       pasos: [
         {
           pieza: 'function',
-          texto: 'Está vacío. Lo ve antes de llamar y lanza una excepción, `std::bad_function_call`.',
+          texto: 'Está vacío, y como lo mira antes de llamar, lanza una excepción, `std::bad_function_call`.',
         },
         {
           pieza: 'virtual',
           texto:
-            'El puntero es 0. Se intenta leer la tabla en la dirección 0, y el sistema para el programa.',
+            'El puntero es 0. Al ir a leer en la dirección 0 dónde está la tabla, el sistema para el programa.',
         },
         {
           pieza: 'puntero',
-          texto: 'También es 0. Se salta a la dirección 0, donde no hay código, y se para igual.',
+          texto:
+            'También es 0, y como aquí se salta directamente a esa dirección, donde no hay código, se para igual.',
         },
         {
           pieza: 'enum',
           texto:
-            'El byte trae un 7, de un archivo estropeado. No es ninguno de los tres, y la fila acaba sin haber cambiado ningún color.',
+            'El byte trae un 7 de un archivo estropeado. Como no es ninguno de los tres, la fila acaba sin haber cambiado ningún color, y el programa sigue como si nada.',
         },
         {
           pieza: 'plantilla',
           texto:
-            'Sin mezcla no se sabe qué bucle hay que escribir. No compila, así que no llega a ejecutarse.',
+            'Sin mezcla no se sabe qué bucle hay que escribir, así que no compila y no llega a ejecutarse.',
+        },
+      ],
+    },
+    {
+      id: 'se-destruye',
+      titulo: 'La mezcla se destruye y la capa la sigue señalando',
+      pasos: [
+        {
+          pieza: 'virtual/objeto',
+          texto:
+            'Alguien destruye la mezcla y no se lo dice a la capa, que sigue señalando al mismo sitio. En esos dos renglones hay ya otra cosa.',
+        },
+        {
+          pieza: 'virtual/objeto/tabla',
+          texto:
+            'Al pintar, la fila lee los 8 primeros bytes como si dijeran dónde está la tabla. No son la dirección de ninguna, y el sistema para el programa.',
+        },
+        {
+          pieza: 'codigo',
+          texto:
+            'También puede no pararse. Antes de pintar, otra capa ha creado una mezcla que suma, y ha caído en el hueco que quedó libre. La capa vieja pinta con ella, y sale 255 donde tenía que salir 149.',
         },
       ],
     },
@@ -445,11 +471,17 @@ const lamina: Lamina = {
         {
           pieza: 'fila',
           texto:
-            'Con 21 instrucciones cada una, las dos de la derecha han acabado los 16 colores. La virtual y el puntero llevan uno, y el `std::function`, ninguno.',
+            'Con 21 instrucciones cada una, el `enum` y la plantilla, a la derecha, han acabado los 16 colores. El puntero y la virtual, en medio, llevan uno, y el `std::function`, a la izquierda, no ha terminado ni el primero.',
         },
-        { pieza: 'fila', texto: 'Con 152, la virtual y el puntero van por la mitad.' },
-        { pieza: 'fila', texto: 'Con 304 acaban. Es catorce veces lo que gastó la plantilla.' },
-        { pieza: 'fila', texto: 'El `std::function` necesita 368.' },
+        {
+          pieza: 'fila',
+          texto: 'Con 152, la virtual y el puntero van por la mitad, y el `std::function` lleva seis.',
+        },
+        {
+          pieza: 'fila',
+          texto: 'Con 304 acaban esas dos, después de gastar catorce veces lo que la plantilla.',
+        },
+        { pieza: 'fila', texto: 'El `std::function` es el último, y para los 16 colores necesita 368.' },
       ],
     },
     {
@@ -457,14 +489,14 @@ const lamina: Lamina = {
       titulo: 'A la mezcla se le pide la fila entera',
       pasos: [
         {
-          pieza: 'virtual',
+          pieza: 'virtual/objeto',
           texto:
-            'Sigue siendo un objeto con funciones virtuales, pero el bucle lo lleva él dentro. Las dos lecturas y el salto se hacen una vez.',
+            'Sigue siendo un objeto con funciones virtuales, pero el bucle lo lleva él dentro. Las dos lecturas y el salto se hacen una vez, antes de empezar la fila.',
         },
         {
           pieza: 'virtual',
           texto:
-            'Dentro del bucle el compilador ve la cuenta y mezcla dieciséis colores a la vez. Con filas de mil salen 1,4 instrucciones por color.',
+            'Con el bucle dentro, el compilador tiene la cuenta a la vista y mezcla dieciséis colores a la vez. En filas de mil salen 1,4 instrucciones por color.',
         },
       ],
     },
@@ -472,11 +504,15 @@ const lamina: Lamina = {
       id: 'cada-vez-mas-cerca',
       titulo: 'Las cinco formas, de la más lejana a la más próxima',
       pasos: [
-        { pieza: 'function', texto: 'Lo más general. 32 bytes, y a veces una petición de memoria.' },
+        {
+          pieza: 'function',
+          texto:
+            'Guarda cualquier cosa que se pueda llamar. Son 32 bytes y, a veces, una petición de memoria.',
+        },
         { pieza: 'virtual', texto: 'Dos lecturas y un salto por color.' },
         { pieza: 'puntero', texto: 'Un salto por color.' },
         { pieza: 'enum', texto: 'Una pregunta por fila.' },
-        { pieza: 'plantilla', texto: 'Ninguna pregunta. Se decidió al compilar.' },
+        { pieza: 'plantilla', texto: 'Ninguna pregunta, porque se decidió al compilar.' },
       ],
     },
   ],

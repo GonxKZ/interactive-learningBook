@@ -237,7 +237,6 @@ const SIN_CONTAR = [
   'lam-matriz-de-burrows-wheeler',
   'lam-matriz-de-tres-por-cuatro',
   'lam-memoria-como-cache-de-paginas',
-  'lam-memoria-de-video-vga',
   'lam-memoria-sombra-de-asan',
   'lam-memorias-pequenas-del-sm',
   'lam-mesh-dos-paginas-en-una',

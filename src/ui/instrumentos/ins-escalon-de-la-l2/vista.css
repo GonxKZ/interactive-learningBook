@@ -1,6 +1,6 @@
 @import '../formas/formas.css';
 /*
- * Las partes de lo que se lee, de ocho en ocho. Una que está en la L2 tiene fondo, y una que no, el borde de rayas. Si se ha
+ * Las partes de lo que se lee, de ocho en ocho si caben. Una que está en la L2 tiene fondo, y una que no, el borde de rayas. Si se ha
  * partido, los trozos quedan separados.
  */
 @layer componentes {
@@ -56,5 +56,12 @@
   .escalon__parte > small {
     font-size: inherit;
     color: var(--tinta-secundaria);
+  }
+
+  /* Con la letra al doble en un teléfono no caben ocho que se puedan tocar. Van de cuatro en cuatro, como las de la L2. */
+  @container vista (max-width: 12rem) {
+    .escalon__trozo {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
   }
 }

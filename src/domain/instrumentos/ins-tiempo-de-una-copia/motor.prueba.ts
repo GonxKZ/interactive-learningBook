@@ -43,9 +43,9 @@ describe('repartir los mismos datos', () => {
     expect(valorDe(estado, 'llegado')).toBe('64 KiB de 64 KiB');
     expect(dicho).toHaveLength(16);
     expect(dicho[0]).toBe(
-      'La primera copia lleva 4 KiB y tarda 10,3 µs. De ellos, 10 microsegundos son de dar la orden.',
+      'La primera copia lleva 4 KiB y tarda 10,3 µs. De ellos, 10 µs son de dar la orden.',
     );
-    expect(dicho.at(-1)).toMatch(/Ya ha llegado todo\.$/u);
+    expect(dicho.at(-1)).toBe('Con la copia 16 han llegado 64 KiB y han pasado 165 µs. Ya ha llegado todo.');
     expect(valorDe(dar({ bytes: 65_536, copias: 1 }).estado, 'tarda')).toBe('14,9 µs');
   });
 

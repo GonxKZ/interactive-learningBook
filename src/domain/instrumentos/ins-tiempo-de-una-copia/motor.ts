@@ -125,8 +125,12 @@ export const motor: Motor<Configuracion, Estado, Accion, Suceso> = {
   narrar: (suceso) => {
     if (suceso.tipo === 'acabado') return { texto: 'Ya ha llegado todo.' };
     const { cual, bytes, tarda, acaba } = suceso;
+    const fin = acaba ? ' Ya ha llegado todo.' : '';
     return {
-      texto: `${cual === 1 ? 'La primera copia' : `La copia ${String(cual)}`} lleva ${enBytes(bytes)} y tarda ${enTiempo(tarda)}. De ellos, ${String(FIJO)} microsegundos son de dar la orden.${acaba ? ' Ya ha llegado todo.' : ''}`,
+      texto:
+        cual === 1
+          ? `La primera copia lleva ${enBytes(bytes)} y tarda ${enTiempo(tarda)}. De ellos, ${enTiempo(FIJO)} son de dar la orden.${fin}`
+          : `Con la copia ${String(cual)} han llegado ${enBytes(cual * bytes)} y han pasado ${enTiempo(cual * tarda)}.${fin}`,
       piezas: suceso.piezas,
     };
   },

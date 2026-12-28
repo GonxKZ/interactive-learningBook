@@ -303,30 +303,34 @@
     }
   }
 
-  /* Con la letra al doble en un teléfono se desliza todo a la vez. */
+  /* Con la letra al doble en un teléfono va todo uno debajo de otro y se desliza a la vez. */
   @container vista (max-width: 12rem) {
     .bucle {
       --cola: auto;
       --salida: auto;
-      grid-template: 'programa' 'marcha' 'micro' 'tiempo' 'fila' 'escrito' / minmax(0, 1fr);
+      display: flex;
+      flex-direction: column;
       block-size: calc(var(--alto-de-dibujo, 24rem) + 2 * var(--contorno));
+    }
+
+    .bucle > * {
+      flex: none;
     }
 
     .bucle :is(.bucle__fila, .bucle__sitio, .bucle__escrito, .bucle__fichas) {
       flex-wrap: wrap;
     }
 
-    .bucle > * {
-      min-block-size: max-content;
-    }
-
     .bucle .banco__desliza {
       max-block-size: none;
-      min-block-size: max-content;
       margin: 0;
       padding: 0;
       overflow: visible;
       background: none;
+    }
+
+    .bucle .bucle__fichas {
+      flex: 1 1 max-content;
     }
 
     .bucle__programa {

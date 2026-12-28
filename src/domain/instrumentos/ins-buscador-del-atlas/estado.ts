@@ -45,7 +45,8 @@ export type Suceso =
       readonly quedan: number;
       /** El que sale, si ya no hay más preguntas. */
       readonly sale: string | null;
-      /** Si es el de la línea que se ha dado. `null` si no se ha dado ninguna. */
+      /** La línea que se ha dado, si la hay, y si es su oficio el que ha salido. */
+      readonly problema: Problema | null;
       readonly acierta: boolean | null;
     }
   | { readonly tipo: 'no-procede'; readonly motivo: string };

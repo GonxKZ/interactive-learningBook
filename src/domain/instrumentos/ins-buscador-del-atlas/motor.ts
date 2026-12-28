@@ -49,6 +49,7 @@ export const motor: Motor<Configuracion, Estado, Accion, Suceso> = {
           fuera: oficiosDesde(nodo).filter((uno) => !quedan.includes(uno)),
           quedan: quedan.length,
           sale,
+          problema,
           acierta: sale === null || problema === null ? null : sale === LINEAS[problema].es,
         },
       ],

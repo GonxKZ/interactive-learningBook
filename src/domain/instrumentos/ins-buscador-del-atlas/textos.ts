@@ -1,8 +1,8 @@
 /** Lo que se lee al contestar. */
 import type { IdPieza } from '#dominio/compartido/identificadores.ts';
 import type { Narracion } from '#dominio/laboratorios/nucleo/motor.ts';
-import type { Suceso } from './estado.ts';
-import { FUERA, OFICIOS } from './oficios.ts';
+import type { Problema, Suceso } from './estado.ts';
+import { FUERA, LINEAS, OFICIOS } from './oficios.ts';
 import type { IdOficio } from './oficios.ts';
 
 /** En un identificador no caben los guiones bajos. */
@@ -14,16 +14,20 @@ export const NO_ESTA = 'Este no está en el atlas.';
 export const HAZ_LA_FICHA = 'Haz tú su ficha, con un programa corto en el que salga.';
 
 export const loQueHace = (oficio: IdOficio): string => `${OFICIOS[oficio].hace}.`;
-export const comoSeLee = (oficio: IdOficio): string => `Se lee «${OFICIOS[oficio].seLee}».`;
+/** Si ha salido el de la línea que se ha dado, cómo se lee ella. Si no, cómo se lee la de ejemplo. */
+export const comoSeLee = (oficio: IdOficio, problema: Problema | null = null): string =>
+  problema !== null && LINEAS[problema].es === oficio
+    ? `La línea se lee «${LINEAS[problema].seLee}».`
+    : `Por ejemplo, \`${OFICIOS[oficio].codigo}\` se lee «${OFICIOS[oficio].seLee}».`;
 
 export function narrar(suceso: Suceso): Narracion {
   if (suceso.tipo === 'no-procede') return { texto: suceso.motivo };
-  const { pregunta, dice, fuera, quedan, sale, acierta } = suceso;
+  const { pregunta, dice, fuera, quedan, sale, problema, acierta } = suceso;
   const queda =
     sale === FUERA
       ? `${NO_ESTA} ${HAZ_LA_FICHA}`
       : sale !== null && esOficio(sale)
-        ? `Queda uno. ${loQueHace(sale)} ${comoSeLee(sale)}`
+        ? `Queda uno. ${loQueHace(sale)} ${comoSeLee(sale, problema)}`
         : `Quedan ${quedan}.`;
   return {
     texto: `${pregunta} ${dice}. ${queda}${acierta === false ? ' En la línea de arriba no hace eso, así que alguna respuesta no era.' : ''}`,

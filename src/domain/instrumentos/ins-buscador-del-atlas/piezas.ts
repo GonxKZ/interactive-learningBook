@@ -5,7 +5,7 @@ import { contestadas, nodoEn, oficiosDe, oficiosDesde } from './clave.ts';
 import type { Estado } from './estado.ts';
 import { FUERA, LINEAS, OFICIOS, SE_ESCRIBE } from './oficios.ts';
 import type { Destino, IdOficio } from './oficios.ts';
-import { comoSeLee, HAZ_LA_FICHA, idDeOficio, loQueHace, NO_ESTA } from './textos.ts';
+import { HAZ_LA_FICHA, idDeOficio, loQueHace, NO_ESTA } from './textos.ts';
 
 export const primerNivel = ({ simbolo, problema }: Estado): readonly IdPieza[] => [
   ...(problema === null ? [] : ['linea']),
@@ -22,14 +22,14 @@ export function comoVa(estado: Estado, oficio: IdOficio): ComoVa {
 }
 
 function oficioVivo(estado: Estado, oficio: IdOficio): PiezaViva {
-  const { codigo, nodo } = OFICIOS[oficio];
+  const { codigo, nodo, seLee } = OFICIOS[oficio];
   return {
     id: idDeOficio(oficio),
     padre: null,
     nombre: `\`${codigo}\``,
     categoria: 'norma',
     valor: comoVa(estado, oficio),
-    explicacion: `${loQueHace(oficio)} ${comoSeLee(oficio)}`,
+    explicacion: `${loQueHace(oficio)} Se lee «${seLee}».`,
     cifras: [{ nombre: 'En el árbol de Clang', valor: `\`${nodo}\``, categoria: 'implementacion' }],
     partes: [],
     relaciones: [],

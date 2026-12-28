@@ -752,26 +752,35 @@ export const SE_ESCRIBE: Readonly<Record<Simbolo, string>> = {
   suspensivos: '...',
 };
 
-/** Las líneas que hay que identificar, con el oficio que tiene en ellas el símbolo señalado. */
-export const LINEAS: Readonly<Record<Problema, Linea & { readonly es: IdOficio }>> = {
-  'primer-asterisco': { codigo: 'n * *p', simbolo: ['*'], pistas: ['n', '*p'], es: 'asterisco_producto' },
+/** Las líneas que hay que identificar, con el oficio que tiene en ellas el símbolo señalado y cómo se leen enteras. */
+export const LINEAS: Readonly<Record<Problema, Linea & { readonly es: IdOficio; readonly seLee: string }>> = {
+  'primer-asterisco': {
+    codigo: 'n * *p',
+    simbolo: ['*'],
+    pistas: ['n', '*p'],
+    es: 'asterisco_producto',
+    seLee: 'n por lo que hay donde señala p',
+  },
   'segundo-asterisco': {
     codigo: 'n * *p',
     simbolo: ['*'],
     detrasDe: 'n * ',
     pistas: ['*', 'p'],
     es: 'asterisco_indireccion',
+    seLee: 'n por lo que hay donde señala p',
   },
   vacia: {
     codigo: 'std::string vacia();',
     simbolo: PARENTESIS,
     pistas: ['vacia', '()'],
     es: 'parentesis_declarar',
+    seLee: 'vacia no recibe nada y devuelve un string',
   },
   tres: {
     codigo: "std::string tres(3, 'a');",
     simbolo: PARENTESIS,
     pistas: ['tres', "3, 'a'"],
     es: 'parentesis_inicializar',
+    seLee: 'tres empieza con tres letras a',
   },
 };

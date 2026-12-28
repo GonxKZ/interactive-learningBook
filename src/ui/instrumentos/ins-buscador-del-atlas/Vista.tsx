@@ -58,7 +58,7 @@ function Renglones({
   estado,
   esCopia = false,
 }: {
-  readonly estado: Pick<Estado, 'simbolo' | 'camino'>;
+  readonly estado: Pick<Estado, 'simbolo' | 'problema' | 'camino'>;
   readonly esCopia?: boolean;
 }) {
   const nodo = nodoEn(estado);
@@ -82,7 +82,7 @@ function Renglones({
           <b {...dato}>
             <Marcado texto={loQueHace(nodo)} />
           </b>{' '}
-          {comoSeLee(nodo)}
+          <Marcado texto={comoSeLee(nodo, estado.problema)} />
         </p>
       ) : (
         <p className="clave__pregunta">
@@ -104,7 +104,7 @@ const Clave = ({ estado, pieza }: Pick<Props, 'estado' | 'pieza'>) => (
   <div className="clave__preguntas" {...pieza('clave')}>
     {finales(CLAVE[estado.simbolo]).map((camino) => (
       <div key={camino.join()} data-callado aria-hidden>
-        <Renglones estado={{ simbolo: estado.simbolo, camino }} esCopia />
+        <Renglones estado={{ ...estado, camino }} esCopia />
       </div>
     ))}
     <div>

@@ -179,7 +179,7 @@ const vivas = ({ id, x, z, luz }: Pieza, cuales: readonly number[]): readonly So
       `${id}/viva-${String(cual)}`,
       id,
       MUTANTES[cual] ?? 0,
-      [x + (i - (cuales.length - 1) / 2) * 1.5, SUELO + 0.05, z],
+      [x + (i - (cuales.length - 1) / 2) * 1.42, SUELO + 0.05, z],
       { luz },
     ),
   );
@@ -374,8 +374,8 @@ const LLEVA: Readonly<Record<Manera, Readonly<Record<Que, (pieza: Pieza) => read
     // Los tres piden lo mismo: una prueba con un -1.
     ve: (pieza) => [
       fondo(pieza, 've'),
-      ...vivas({ ...pieza, x: pieza.x - 1.9 }, SIN_MIRAR),
-      tarjeta({ ...pieza, x: pieza.x + 2.15 }, ['con -1'], {}, 4.1),
+      ...vivas({ ...pieza, x: pieza.x - 2.15 }, SIN_MIRAR),
+      tarjeta({ ...pieza, x: pieza.x + 2.2 }, ['con -1'], {}, 3.9),
     ],
     calla: (pieza) => [
       fondo(pieza, 'calla'),

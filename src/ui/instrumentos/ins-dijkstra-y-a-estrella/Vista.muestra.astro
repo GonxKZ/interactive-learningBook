@@ -1,0 +1,12 @@
+---
+/** Las escenas de la búsqueda, cada una como sale en el capítulo. */
+import { mesaDeLaCiudad } from '#dominio/instrumentos/ins-dijkstra-y-a-estrella/instrumento.ts';
+import Mesa from '../../laboratorio/Mesa.astro';
+---
+
+<section aria-labelledby="muestra-ciudad">
+  <h2 id="muestra-ciudad">La mancha que busca el camino</h2>
+  {mesaDeLaCiudad.escenarios.map(({ id }) => (
+    <Mesa mesa={mesaDeLaCiudad.ficha.id} escena={id} />
+  ))}
+</section>

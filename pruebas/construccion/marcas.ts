@@ -7,7 +7,7 @@ const MARCA = /`|\[\[|(?<![\w*])\*\*|\*\*(?=\w)|(?<![\w*])\*(?=\S)[^*\n]{1,80}(?
 
 /** Los atributos de C++, que se escriben entre los mismos corchetes que un término. */
 const ATRIBUTO =
-  /\[\[(?:nodiscard|noreturn|deprecated|fallthrough|maybe_unused|likely|unlikely|no_unique_address|assume)\b[^\]<]*\]\]/gu;
+  /\[\[(?:nodiscard|noreturn|deprecated|fallthrough|maybe_unused|likely|unlikely|no_unique_address|assume|indeterminate)\b[^\]<]*\]\]/gu;
 
 /**
  * Una negrita entera, que se abre y se cierra en el mismo texto, o dos asteriscos que no lo son: un puntero a un puntero en

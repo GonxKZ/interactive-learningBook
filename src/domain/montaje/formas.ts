@@ -165,6 +165,48 @@ export function enCuesta(solido: Solido, grados = 35): Solido {
   };
 }
 
+export interface Carrete {
+  readonly ancho?: number;
+  readonly alto?: number;
+  readonly cuerpo?: number;
+  /** Echado, con la letra de cara a quien lee. */
+  readonly tumbado?: boolean;
+}
+
+/** Un hilo de ejecución: un carrete con su letra. Si está parado o dormido, está tumbado. `en` es donde se apoya. */
+export function carrete(
+  id: string,
+  pieza: string | null,
+  dice: string,
+  [x, y, z]: V3,
+  { ancho = 2.2, alto = 1.6, cuerpo = 1.6, tumbado = false }: Carrete = {},
+  mas: Mas = {},
+): readonly Solido[] {
+  const tapa = 0.24;
+  const vuelta = (alto - 2 * tapa) / 4;
+  const disco = (cual: string, sube: number, mide: V3): Solido => ({
+    ...{ id: `${id}/${cual}`, forma: 'cilindro', material: 'carton', tono: 0.1, mide },
+    ...(pieza !== null && { pieza }),
+    en: tumbado ? [x, y + ancho / 2, z - alto / 2 + sube] : [x, y + sube, z],
+    ...(tumbado && { giro: [90, 0, 0] }),
+    ...mas,
+  });
+  return [
+    disco('abajo', 0, [ancho, tapa, ancho]),
+    {
+      ...disco('vueltas', tapa + 0.02, [ancho - 0.7, vuelta - 0.03, ancho - 0.7]),
+      material: 'cobre',
+      copias: tumbado
+        ? { cuantas: [1, 1, 4], paso: [0, 0, vuelta] }
+        : { cuantas: [1, 4, 1], paso: [0, vuelta, 0] },
+    },
+    {
+      ...disco('arriba', alto - tapa, [ancho, tapa, ancho]),
+      impresos: [letra(dice, cuerpo, [0, 0], { letra: 'interfaz' })],
+    },
+  ];
+}
+
 export interface Atril {
   /** Lo que se gira lo que se apoya en él. */
   readonly giro: V3;

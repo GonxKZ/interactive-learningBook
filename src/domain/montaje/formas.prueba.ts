@@ -6,6 +6,7 @@ import {
   atril,
   bandeja,
   caja,
+  carrete,
   cartela,
   celdas,
   conCamara,
@@ -491,6 +492,30 @@ describe('un atril', () => {
         const alPlano = (y - 2) * Math.cos(Math.PI / 6) + (z - 3) * Math.sin(Math.PI / 6);
         expect(alPlano).toBeCloseTo(encima);
       }
+    }
+  });
+});
+
+describe('un carrete', () => {
+  it('de pie y tumbado ocupa lo que mide, y se apoya en el suelo', () => {
+    const de = (tumbado: boolean) =>
+      limites(carrete('a', null, 'A', [5, 1, 2], { ancho: 3, alto: 2, tumbado })).flat();
+    [3.5, 1, 0.5, 6.5, 3, 3.5].forEach((borde, i) => {
+      expect(de(false)[i]).toBeCloseTo(borde);
+    });
+    [3.5, 1, 1, 6.5, 4, 3].forEach((borde, i) => {
+      expect(de(true)[i]).toBeCloseTo(borde);
+    });
+  });
+
+  it('las vueltas caben entre las dos tapas', () => {
+    for (const tumbado of [false, true]) {
+      const [abajo, vueltas, arriba] = carrete('a', 'hilo', 'A', [0, 0, 0], { tumbado }).map((uno) =>
+        limites([uno]),
+      );
+      const eje = tumbado ? 2 : 1;
+      expect(vueltas?.[0][eje]).toBeGreaterThan(abajo?.[1][eje] ?? 9);
+      expect(vueltas?.[1][eje]).toBeLessThan(arriba?.[0][eje] ?? 0);
     }
   });
 });

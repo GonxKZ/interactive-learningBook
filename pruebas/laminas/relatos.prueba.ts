@@ -197,7 +197,6 @@ const SIN_CONTAR = [
   'lam-indice-estructural',
   'lam-integrada-frente-a-discreta',
   'lam-intentos-de-exclusion',
-  'lam-invariante-tricolor',
   'lam-inversion-de-prioridades',
   'lam-inversor-cmos',
   'lam-isa-frente-a-microarquitectura',

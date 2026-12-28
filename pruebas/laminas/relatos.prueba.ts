@@ -131,7 +131,6 @@ const SIN_CONTAR = [
   'lam-dentro-de-un-objeto',
   'lam-desenrollado-de-pila',
   'lam-diagrama-espacio-tiempo',
-  'lam-diagramas-en-t',
   'lam-diamante-en-memoria',
   'lam-diez-versiones',
   'lam-direccion-y-procedencia',

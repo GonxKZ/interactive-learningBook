@@ -1,8 +1,8 @@
 {
   "id": "compiladores-que-se-compilan/arroba",
-  "huella": "a8580c9287920b91cfbac44ea003d0966a6c9b539dfdd3dc9286e884e9420011",
+  "huella": "6bc7d5b6c6bbefeccd370dd8badd5882c05a028dde8755f6d14e806ff515dc45",
   "huellas": {
-    "manifiesto": "a3662ebfd609e7b43eb22db1be83c8ced3106aa2e5e9d6589010a18519c8ff6d",
+    "manifiesto": "61a031bea25d53af45b323b547dbe42e0043d49c46d817af9d82adf2b073d316",
     "archivos": [
       {
         "nombre": "cero.c",
@@ -46,7 +46,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-28T10:42:15.476Z",
+  "ejecutado": "2026-12-28T11:13:32.124Z",
   "herramientas": {
     "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
@@ -149,6 +149,14 @@
       "codigoDeSalida": 0,
       "senal": null,
       "salida": "n2 y n3 son distintos\n",
+      "errores": ""
+    },
+    {
+      "id": "a-la-vista",
+      "orden": "sed 's/putchar(\\*t);/putchar(*t == 107 ? 120 : *t);/' arroba.arr > a-la-vista.arr && sh compila.sh tres a-la-vista.arr w1 && sh compila.sh w1 a-la-vista.arr dudoso && python3 otro.py < a-la-vista.arr > salida.c && clang salida.c -o aparte2 && sh compila.sh aparte2 a-la-vista.arr comprobado2 && sh compara.sh comprobado2 dudoso && echo 'char k;' | ./dudoso",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "comprobado2 y dudoso son iguales, byte a byte\nchar x;\n",
       "errores": ""
     }
   ]

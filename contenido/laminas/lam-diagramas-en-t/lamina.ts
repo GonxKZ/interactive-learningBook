@@ -5,6 +5,9 @@ const BCPL = { recurso: '05-2023-richards-bcpl-cintsys-manual', lugar: '§8, p. 
 const GCC = { recurso: '06-2026-gcc-internals-manual-gccint', lugar: 'p. 69' };
 const COMPARAR = { recurso: '06-2026-gcc-internals-manual-gccint', lugar: 'p. 70' };
 const WIRTH = { recurso: '05-2005-wirth-good-ideas-through-the-looking-glass', lugar: '§5.5, p. 24' };
+const CRUZADOS = { recurso: '06-2005-wirth-compiler-construction-part1', lugar: 'p. 8' };
+const RITCHIE = { recurso: '05-1993-ritchie-hopl2-development-of-c-language-pdf', lugar: 'p. 5' };
+const THOMPSON = { recurso: '05-1984-thompson-reflections-on-trusting-trust', lugar: 'pp. 762 y 763' };
 
 const lamina: Lamina = {
   id: 'lam-diagramas-en-t',
@@ -15,7 +18,7 @@ const lamina: Lamina = {
     'La máquina en la que se ejecuta cada compilación. En la mudanza, las dos se hacen en la vieja.',
     'El lenguaje auxiliar al que se tradujo a mano el primer compilador de Pascal, del que Wirth no da el nombre.',
   ],
-  fuentes: [wheeler('§4.1 y §4.2, pp. 31 a 34'), BCPL, GCC, COMPARAR, WIRTH],
+  fuentes: [wheeler('§4.1 y §4.2, pp. 31 a 34'), BCPL, GCC, COMPARAR, WIRTH, CRUZADOS, RITCHIE, THOMPSON],
   piezas: [
     {
       id: 't',

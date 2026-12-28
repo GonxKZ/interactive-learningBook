@@ -45,6 +45,8 @@ Que haya una `T` cerca no convierte todo en dependiente. Dentro de una plantilla
 
 </Comparativa>
 
+Los que engañan son los que llevan la `T` un paso más atrás. Con `auto y = x + 1;`, `y` también depende, porque su tipo sale de `x` <F id="07-spec-2023-wg21-cpp23-n4950" en="§13.8.3.3, párr. 3.3" />. En las líneas que la usen no se verá ninguna `T`, y habrá que tratarla igual. Para saber si algo depende se tira del hilo hacia atrás hasta dar con un parámetro de la plantilla o con algo que ya se conoce.
+
 Este capítulo va primero de los dos casos en que hay que ayudar al compilador, que son decirle que algo es un tipo y decirle que algo es una plantilla. Después va de cómo se busca un nombre, que es donde se decide qué función se llama.
 
 ## Decir que es un tipo
@@ -113,7 +115,7 @@ La culpa es de los paréntesis. Fuera de una clase, `int contar(…)` puede ser 
 
 </Comparativa>
 
-No hace falta aprenderse la tabla. Si se pone donde sobra, no pasa nada, y si falta donde hace falta, el compilador lo dice.
+No hace falta aprenderse la tabla. Si se pone donde sobra, no pasa nada, y si falta donde hace falta, el compilador lo dice. Cuando un mismo tipo sale varias veces, lo cómodo es ponerle un nombre en la primera línea de la función, `using Valor = Lista::value_type;`, y escribir `Valor` en las demás. Así no hay que poner ningún `typename`, ni en esa línea ni en las siguientes.
 
 ## Un menor que o una lista
 
@@ -130,6 +132,16 @@ En `main` se llama con `ana.campo<1>()`. Dentro de `escribir`, la misma llamada 
 En `main` el compilador sabe que `ana` es una `Ficha` y que `campo` es una plantilla, así que el `<` abre la lista de sus argumentos. En `escribir` no sabe qué es `ficha`, y lee `ficha.campo < 0`, una comparación. Lo que sigue, `> ()`, sería otra, con unos paréntesis vacíos en el lado derecho. GCC 15 cuenta las dos cosas. Primero avisa de que falta la palabra, y después da los errores que salen de haberlo leído como una comparación:
 
 <Salida ejemplo="nombres-dependientes/menor-que" paso="sin" />
+
+Ha habido error porque unos paréntesis vacíos no son ninguna cuenta. Con algo dentro, la línea se puede leer entera como una comparación, y a veces es lo que es:
+
+<Codigo ejemplo="nombres-dependientes/comparar" archivo="termometro.cpp" resalta="4,8" />
+
+El `campo` de un termómetro es un número. `cosa.campo<0>(1)` pregunta si 20 es menor que 0, que es `false`, y después si ese `false` es mayor que 1. GCC avisa de que quizá falte la palabra, sigue adelante y el programa contesta eso:
+
+<Salida ejemplo="nombres-dependientes/comparar" paso="gcc" />
+
+Clang 21 no lo deja pasar, porque una comparación con tres partes casi nunca es lo que se quería. Ninguno de los dos puede saber qué tenía en la cabeza quien la escribió. La norma tampoco lo deja a su criterio, y en ese sitio un `<` sin la palabra es siempre un menor que <F id="07-spec-2023-wg21-cpp23-n4950" en="§13.3, ejemplo 1" />.
 
 Con `template` delante del nombre se dice que es una plantilla <F id="08-spec-2026-eel-temp-names" en="párr. 3" />. Va detrás de un punto, de una flecha o de `::`, y las tres están en este programa:
 
@@ -172,7 +184,15 @@ Quien escribe `Hija` no puede saber si alguien ha hecho, o hará, una `Base<void
 
 <Salida ejemplo="nombres-dependientes/base" paso="vacia-clang" />
 
-Hay otras dos maneras, y las dos están en el primer programa. `Base<T>::avisar()` dice de qué clase es, y tiene un efecto que puede no quererse. Si `avisar` es `virtual`, se llama al de la base aunque el objeto tenga uno propio <F id="07-spec-2023-wg21-cpp23-n4950" en="§11.7.3, párr. 16" />. La otra es `using Base<T>::veces;`, que declara el nombre en `Hija` y permite usarlo sin nada delante en todos los métodos.
+Hay otras dos maneras, y las dos están en el primer programa. Una es `using Base<T>::veces;`, que declara el nombre en `Hija` y permite usarlo sin nada delante en todos los métodos.
+
+La otra es decir de qué clase es, con `Base<T>::avisar()`, y tiene un efecto que puede no quererse. Aquí `avisar` es `virtual`, y una tercera clase tiene el suyo:
+
+<Codigo ejemplo="nombres-dependientes/base-virtual" archivo="nieta.cpp" resalta="6,11-12,16,21-22" />
+
+<Salida ejemplo="nombres-dependientes/base-virtual" paso="nieta" />
+
+Con `this->` se llama al método que tenga el objeto, que es una `Nieta`. Con el nombre de la clase delante se llama al de esa clase, tenga el objeto lo que tenga <F id="07-spec-2023-wg21-cpp23-n4950" en="§11.7.3, párr. 16" />. Quien solo quería que el compilador encontrara el nombre ha apagado de paso el `virtual`, y por eso lo normal es escribir `this->`.
 
 Cuando fuera no hay nada que se llame igual, el error es de los que se arreglan en un momento. Lo malo es que sí lo haya, como en `sin_nada`, porque entonces compila y llama a otro.
 
@@ -204,6 +224,14 @@ Se detiene en el primero en el que aparezca el nombre, y los demás quedan tapad
 Buscar va antes que elegir. El de fuera encaja mejor y no ha llegado a presentarse. Dentro de `Alarma` es peor todavía, porque su método tapa a los otros dos y no acepta un número:
 
 <Salida ejemplo="nombres-dependientes/ambitos" paso="clase-clang" />
+
+Lo que tapa ni siquiera tiene que ser una función. Esta línea guarda en una variable lo que devuelve la función, y les pone a las dos el mismo nombre:
+
+<Codigo ejemplo="nombres-dependientes/mismo-nombre" archivo="contar.cpp" resalta="5,15" />
+
+<Salida ejemplo="nombres-dependientes/mismo-nombre" paso="igual" />
+
+Una variable existe desde que se ha escrito su nombre, antes de llegar al `=` <F id="07-spec-2023-wg21-cpp23-n4950" en="§6.4.2, párr. 1" />. Cuando el compilador lee `contar(lista)`, el `contar` que tiene más cerca es la variable que está creando, y un `long` no se puede llamar. Se arregla cambiándole el nombre a la variable, o con `::contar(lista)`.
 
 Un `using namespace` cambia lo que se ve, y no donde uno esperaría. `app` trae aquí todo lo de `lib`:
 
@@ -246,15 +274,45 @@ Con los operadores no hay más remedio. `std::cout << p` es una llamada a una fu
 
 Lo que cuenta es dónde se declaró el tipo, y no los otros nombres que se le hayan puesto con `using`. Se encuentran también las funciones que una clase declara como <T id="amigo-oculto">amigas</T> y que no están escritas en ningún otro sitio.
 
+Con las dos búsquedas a la vez ya no es tan fácil decir a quién se llama. En este programa hay cuatro funciones `avisar`, y la llamada está en un método, dentro de una clase, dentro de un espacio de nombres:
+
+<Codigo ejemplo="nombres-dependientes/alarma" archivo="alarma.cpp" resalta="3,8,10,14,17" />
+
+¿Cuáles de las cuatro encuentra la línea 17, y con cuál se queda? En el dibujo está cada una en su sitio.
+
 <Lamina id="lam-donde-busca-el-compilador" recorrido="la-del-argumento" />
 
-La segunda búsqueda no se hace siempre. Si la primera ha encontrado un método, una función declarada dentro del bloque o algo que no sea una función, se queda con eso. Y se puede impedir poniendo el nombre entre paréntesis, que es lo que hace la línea 19 del programa:
+Se ha llamado a la de `geo`:
+
+<Salida ejemplo="nombres-dependientes/alarma" paso="alarma" />
+
+La de `app` estaba más cerca, y solo le ha servido para tapar a la del espacio global. A la hora de elegir da igual por qué camino ha llegado cada una, y un punto no se convierte en `double`.
+
+De ahí sale una manera de leer los errores de este capítulo. Si `Alarma` tuviera un método `avisar(int)`, la línea 17 no compilaría, y GCC diría que no puede convertir un `geo::Punto` en `int`. De la función de `geo`, que es la que se quería, no diría una palabra. Cuando el mensaje no nombra la función que esperabas, no hay que mirar si encaja, porque no se ha llegado a verla. Lo que ha fallado es la búsqueda.
+
+Con ese método en medio, la segunda búsqueda no se hace. Tampoco si la primera ha encontrado una función declarada dentro del bloque o algo que no sea una función. Y se puede impedir a propósito poniendo el nombre entre paréntesis, que es lo que hace la línea 19 del programa del punto:
 
 <Salida ejemplo="nombres-dependientes/adl" paso="parentesis-clang" />
 
 <Instrumento id="ins-conjunto-de-busqueda" />
 
 Los espacios de nombres se aprobaron en 1993, y esta regla llegó tres años después. Stroustrup cuenta que a veces hacen más de lo que a algunos les gustaría, y señala justo esta búsqueda cuando ocurre al rellenar una plantilla <F id="05-2007-stroustrup-hopl3-evolving-cpp-1991-2006" en="§5.1.1, pág. 21" />.
+
+### La que solo sale por el argumento
+
+Una función amiga de `Punto` es de `geo`, y con `geo::` delante no se la encuentra. Esta se llama `repetir`:
+
+<Codigo ejemplo="nombres-dependientes/amiga" archivo="repetir.cpp" resalta="6-8,11,17,19,22" />
+
+<Salida ejemplo="nombres-dependientes/amiga" paso="apellido" />
+
+`friend` dice que la función existe y que puede tocar lo privado de la clase. No pone su nombre a la vista en `geo` <F id="07-spec-2023-wg21-cpp23-n4950" en="§6.4.1, nota 1" />. Solo da con ella la búsqueda que mira dentro de la clase del argumento, y para eso tiene que haber un argumento de esa clase. En la línea 22 hay unas llaves con dos números, y tampoco compila:
+
+<Salida ejemplo="nombres-dependientes/amiga" paso="llaves" />
+
+Con cualquier otra función, `{3, 4}` valdría para crear el `Punto` que se le pide. Pero antes hay que haberla encontrado, y unas llaves no tienen tipo que diga dónde buscar.
+
+Se hace así a propósito. Una función que no está a la vista no se presenta en las llamadas de los demás, y en <C id="operadores">Operadores</C> se cuenta cuántas líneas de error ahorra eso. Si además hay que poder llamarla por su nombre completo, se declara otra vez fuera de la clase, como en la línea 11.
 
 ## Quien contesta sin que lo llamen
 
@@ -317,6 +375,20 @@ Se llama como una función y es un objeto con `operator()`. La norma llama a los
 
 Con `std::begin`, que son varias funciones con el mismo nombre, la línea 14 no compila, porque no hay de dónde sacar `F`.
 
+Cada uno lleva dentro una lista de sitios en los que probar, y se queda con el primero que sirva. La de `std::ranges::begin` tiene tres <F id="07-spec-2023-wg21-cpp23-n4950" en="§26.3.2, párr. 2" />:
+
+1. Si es un array, da la dirección de su primer elemento.
+2. Si tiene un método `begin()` que devuelva un iterador, lo llama.
+3. Si no, busca una función `begin` por el argumento, y solo por el argumento.
+
+Aquí hay uno de cada. La clase `Rollo` no tiene ningún método, y su `begin` está escrito al lado:
+
+<Codigo ejemplo="nombres-dependientes/comienzo" archivo="comienzo.cpp" resalta="7,14-16,18,21" />
+
+<Salida ejemplo="nombres-dependientes/comienzo" paso="comienzo" />
+
+Además comprueba una cosa que `std::begin` no mira. El vector de la línea 18 se destruye al acabar esa línea, y `primera` señalaría a una memoria que ya no es de nadie. `std::ranges::begin` no lo acepta. `std::begin`, en la 21, sí. <Epi c="observacion">Con `-Wall -Wextra`, GCC 15 compila la línea 21 sin decir nada, y Clang 21 avisa.</Epi>
+
 Que sea un objeto tiene otra consecuencia. La búsqueda por los argumentos solo se hace si la primera ha encontrado funciones, o nada. Si ha encontrado un objeto, se llama a ese objeto, y nadie más puede contestar en su lugar. Lo que hay dentro sí busca, y se ve mejor haciendo uno:
 
 <Codigo ejemplo="nombres-dependientes/objetos" archivo="pintar.cpp" resalta="5,7-14,16,23,27-31" />
@@ -348,6 +420,18 @@ Aquí hay tres funciones `medir`, y la plantilla está en medio:
 `probar(2.5)` y `medir(2.5)` no llaman a lo mismo. `medir(x)` depende de `T`, y se busca dos veces. La búsqueda de siempre se hace con lo que había al escribir la plantilla, y allí solo estaba la de `int`. La que va por los argumentos se repite al rellenarla, y ve también lo que se ha declarado después <F id="07-spec-2023-wg21-cpp23-n4950" en="§6.5.4, párr. 4" />. Un `double` no tiene espacio de nombres, así que esa segunda búsqueda no le añade nada. `geo::Punto` sí, y su `medir` aparece aunque esté escrito más abajo.
 
 Si la línea 12 se pusiera antes de la 9, `probar(2.5)` llamaría a la de `double`. Es un programa que cambia de resultado al mover una línea. <Epi c="observacion">Con `-Wall -Wextra`, ni GCC ni Clang avisan de nada.</Epi>
+
+### Escrita después de usarla
+
+En ese programa, `geo::medir` está detrás de la plantilla y delante de `main`. También funciona si está detrás de los dos:
+
+<Codigo ejemplo="nombres-dependientes/despues" archivo="despues.cpp" resalta="8,10,13" />
+
+<Salida ejemplo="nombres-dependientes/despues" paso="despues" />
+
+GCC y Clang dejan el cuerpo de `probar` para el final del archivo, y para entonces `medir` ya está. Pero una función se puede rellenar en dos sitios, como se contó en <C id="instanciacion">Qué ocurre al usar una plantilla</C>. Uno es ese, y el otro, justo detrás de la declaración que la usa, que aquí es `main`. Allí no hay todavía ningún `medir`. Si no da lo mismo hacerlo en un sitio que en otro, el programa está mal y nadie tiene la obligación de decirlo <F id="07-spec-2023-wg21-cpp23-n4950" en="§13.8.4.1, párr. 7" />.
+
+Que lo acepten los dos compiladores no lo arregla, y otro puede hacer lo contrario. Con `medir` escrita antes de `main`, los dos sitios ven lo mismo.
 
 ### Un operador que `std` no ve
 
@@ -385,6 +469,14 @@ Los errores de este capítulo son pocos y se repiten:
 </Comparativa>
 
 Las filas segunda y cuarta dicen lo mismo y se arreglan de maneras distintas. Mira el nombre del que se quejan. Si es el que la línea quería declarar, falta un `typename`, y si es algo que tendría que estar en la clase base, falta un `this->`.
+
+El más raro es el de GCC cuando se llama sin nada delante a un método de la base:
+
+<Codigo ejemplo="nombres-dependientes/sin-argumentos" archivo="hija.cpp" resalta="3,8" />
+
+<Salida ejemplo="nombres-dependientes/sin-argumentos" paso="gcc" />
+
+Leído despacio, dice lo que pasa. Ningún argumento de `avisar()` depende de `T`, así que hay que saber ya a quién se llama, y para eso tendría que haber un `avisar` a la vista. El de la base no lo está, porque la base depende de `T`. Con `this->avisar()` la llamada sí depende, y se deja para después.
 
 GCC 15 pone `[-Wtemplate-body]` al final de los errores que encuentra al leer una plantilla, aunque nadie la use. Con la opción `-fpermissive` los deja en avisos y sigue compilando, lo que solo retrasa el problema. En cuanto alguien usa la plantilla, se niega a rellenarla. Los demás salen al rellenarla, y entonces junto al error hay una lista de quién la ha pedido (<C id="instanciacion">Qué ocurre al usar una plantilla</C>).
 

@@ -362,27 +362,26 @@ function sala(pintada: boolean, luz: number): readonly Solido[] {
   ];
 }
 
-/** De una máquina a otra, la misma tubería. */
+/** De una máquina a otra, la misma tubería que en marcha: la bandeja, sus dos lados y las tres tarjetas. */
 function cable(tendido: boolean, luz: number): readonly Solido[] {
   if (!tendido) return [];
-  const [x, z] = [EN_LAS_MAQUINAS + 6, -6];
-  const tramo = (id: string, en: V3, hasta: V3): Solido => ({
-    id: `cable/${id}`,
-    pieza: 'maquinas/sala',
-    forma: 'hilo',
-    en,
-    hasta,
-    radio: 0.25,
-    material: 'aluminio',
-    luz,
-  });
-  const clavija = (id: string, en: V3, mide: V3): Solido =>
-    caja(`cable/${id}`, 'maquinas/sala', en, mide, 'plastico', { tono: 0.6, luz });
+  const pieza = 'maquinas/sala';
+  // Del costado del portátil al ordenador de la sala.
+  const [atras, delante] = [-8.4, 2.6];
+  const [x, z, largo] = [EN_LAS_MAQUINAS + 6.05, (atras + delante) / 2, delante - atras];
+  const lado = (id: string, corre: number): Solido =>
+    caja(`cable/${id}`, pieza, [x + corre, 0.15, z], [0.2, 0.4, largo], 'aluminio');
   return [
-    clavija('clavija', [EN_LAS_MAQUINAS + 4.6, 0, z], [0.7, 0.6, 1]),
-    tramo('sale', [EN_LAS_MAQUINAS + 4.9, 0.3, z], [x, 0.3, z]),
-    tramo('cruza', [x, 0.3, z], [x, 0.3, 2.2]),
-    clavija('enchufe', [x, 0, 2.3], [1, 0.6, 0.7]),
+    caja('cable', pieza, [x, 0, z], [3.5, 0.15, largo], 'aluminio', { tono: 0.1 }),
+    lado('izquierda', -1.65),
+    lado('derecha', 1.65),
+    // Lo que dicen se lee en la tubería. Aquí, más estrecha, no cabría la letra.
+    ...POSICIONES.p.map((_, i) =>
+      caja(`cable/${String(i)}`, pieza, [x, 0.15, z + 2.9 - i * 2.9], [2.95, 0.3, 1.2], 'papel', {
+        tono: 0.3,
+        luz,
+      }),
+    ),
   ];
 }
 

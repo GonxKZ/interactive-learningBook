@@ -117,27 +117,32 @@ function via(estado: Estado, regla: Regla): readonly Solido[] {
   ];
 }
 
-/** El milisegundo que B no llegó a hacer, caído de la vía, y el listón de su plazo. */
+/** El milisegundo que B no llega a hacer: espera desde que A lo interrumpe y se cae de la vía en su plazo. */
 function fallo(estado: Estado): readonly Solido[] {
   const cae = estado.rm >= 7;
+  const interrumpido = estado.rm > 5;
   const z = VIA.rm;
   return [
     caja('fallo/liston', 'rm-fallo', [xDe(7), SUELO, z], [0.12, cae ? 1.5 : 0.1, 2.9], 'oxido', {
       luz: luzDe(estado, 'rm-fallo'),
     }),
-    caja(
-      'fallo/resto',
-      'rm-fallo',
-      cae ? [xDe(7.6), 0, z - 2.3] : [xDe(6), SUELO + 0.16, z + DETRAS],
-      [MS - 0.07, 0.8, 0.9],
-      'laca',
-      {
-        impresos: [letra('B', 0.62, [0, 0], { tinta: 'claro' })],
-        tono: -0.35,
-        giro: cae ? [0, 32, 0] : [0, 0, 0],
-        luz: luzDe(estado, 'rm-fallo', 0.8),
-      },
-    ),
+    ...(interrumpido
+      ? [
+          caja(
+            'fallo/resto',
+            'rm-fallo',
+            cae ? [xDe(7.6), 0, z - 2.3] : [xDe(6), SUELO + 0.16, z + DETRAS],
+            [MS - 0.07, 0.8, 0.9],
+            'laca',
+            {
+              impresos: [letra('B', 0.62, [0, 0], { tinta: 'claro' })],
+              tono: -0.35,
+              giro: cae ? [0, 32, 0] : [0, 0, 0],
+              luz: luzDe(estado, 'rm-fallo', 0.8),
+            },
+          ),
+        ]
+      : []),
   ];
 }
 

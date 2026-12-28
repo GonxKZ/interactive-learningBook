@@ -11,10 +11,12 @@ import {
   estadoDelPaso,
   hijosDe,
   REPOSO,
+  SE_DIBUJAN,
   seVe,
+  sinFin,
   TROZOS,
 } from '#contenido/laminas/lam-composite-en-memoria/casos.ts';
-import type { Estado, Punto, Quien } from '#contenido/laminas/lam-composite-en-memoria/casos.ts';
+import type { Escena, Estado, Punto, Quien } from '#contenido/laminas/lam-composite-en-memoria/casos.ts';
 import { montaje } from '#contenido/laminas/lam-composite-en-memoria/montaje.ts';
 import type { Solido } from '#dominio/montaje/montaje.ts';
 
@@ -31,6 +33,12 @@ const ancho = (solido: Solido): number => {
   if (!('mide' in solido)) throw new Error(`«${solido.id}» no tiene medidas`);
   return solido.mide[0];
 };
+/** Las piezas que no son como la que está en su mismo sitio de la otra escena. */
+const distintasDe = (una: Escena, otra: Escena): Escena =>
+  otra.filter((pieza, i) => JSON.stringify(pieza) !== JSON.stringify(una[i]));
+/** Lo que hay en el array de la primera ventana. Una dirección es un punto, y lo que sobra está en blanco. */
+const casillas = (entre: readonly Solido[] = []): readonly string[] =>
+  entre.filter(({ id }) => /^suyos-1-\d-0$/u.test(id)).map(({ id }) => dice(id, entre));
 /** Los estados de un recorrido, uno por paso. */
 const pasosDe = (cual: string): readonly Estado[] =>
   (lamina.recorridos.find(({ id }) => id === cual)?.pasos ?? []).map((_, paso) => estadoDelPaso(cual, paso));
@@ -169,7 +177,7 @@ describe('colocarla', () => {
 
   it('al mover la casa se cambia un número y las siete caen a la misma distancia', () => {
     const fin = pasoDe('se-mueve-la-casa', 2);
-    expect(fin.filas.filter(({ x, y }, i) => x !== CASA[i]?.x || y !== CASA[i]?.y)).toHaveLength(1);
+    expect(distintasDe(CASA, fin.filas)).toHaveLength(1);
     expect(fin.pantalla).toEqual(coloca(CASA).map(({ x, y }) => ({ x: x + CORRE, y })));
   });
 });
@@ -191,8 +199,6 @@ describe('cambiarla', () => {
     const hay = (id: string, entre: readonly Solido[] = []): boolean =>
       entre.some((solido) => solido.id.startsWith(id));
     expect([hay('suyos-7', suelta), hay('suyos-7', enlazada)]).toEqual([false, true]);
-    const casillas = (entre: readonly Solido[] = []): readonly string[] =>
-      entre.filter(({ id }) => /^suyos-1-\d-0$/u.test(id)).map(({ id }) => dice(id, entre));
     expect([casillas(suelta), casillas(enlazada)]).toEqual([
       ['•', '•'],
       ['•', '•', '•', ''],
@@ -209,6 +215,42 @@ describe('cambiarla', () => {
     const quedan = escrito(pasoDe('se-quita-una-ventana', 2));
     for (const [quien, punto] of quedan) expect([quien, punto]).toEqual([quien, EN_SU_SITIO.get(quien)]);
     expect(quedan.size).toBe(4);
+  });
+});
+
+describe('la casa dentro de su ventana', () => {
+  it('con objetos, cada vuelta llega con 100, 60 más que la anterior y ninguna llamada termina', () => {
+    const reciben = sinFin(SE_DIBUJAN);
+    expect(reciben.slice(0, 4)).toEqual([
+      { x: 0, y: 0 },
+      { x: 100, y: 50 },
+      { x: 100, y: 60 },
+      { x: 200, y: 110 },
+    ]);
+    reciben.slice(0, -2).forEach(({ x, y }, i) => {
+      expect(reciben[i + 2]).toEqual({ x: x + 100, y: y + 60 });
+    });
+    const [puesta = [], dosVueltas = [], llena = []] = pasosDe('dentro-de-si-misma').map(
+      (estado) => montaje(estado).solidos,
+    );
+    // Con un tercer puntero, el vector dobla su array.
+    expect(casillas(puesta)).toEqual(['•', '•', '•', '']);
+    const cuantas = (entre: readonly Solido[]): number =>
+      entre.filter(({ id }) => /^pila-\d-lleva$/u.test(id)).length;
+    expect([cuantas(puesta), cuantas(dosVueltas), cuantas(llena)]).toEqual([0, 4, SE_DIBUJAN]);
+    expect(dice('pila-3-quien', dosVueltas)).toBe('ventana');
+  });
+
+  it('en el array la pasada acaba, y la casa se va de la hoja', () => {
+    const estado = pasoDe('dentro-de-si-misma', 3);
+    expect(distintasDe(CASA, estado.filas).map(({ quien, padre }) => [quien, padre])).toEqual([[0, 1]]);
+    expect(estado.pantalla[0]).toEqual({ x: 200, y: 110 });
+    const despues = coloca(
+      estado.filas,
+      estado.pantalla.flatMap((punto) => (punto === undefined ? [] : [punto])),
+    );
+    expect(despues[0]).toEqual({ x: 300, y: 170 });
+    expect([...seVe(estado).keys()]).toEqual([]);
   });
 });
 

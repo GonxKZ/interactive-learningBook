@@ -349,7 +349,7 @@ const lamina: Lamina = {
       titulo: 'El cristal y la cortina, antes que su ventana',
       pasos: [
         {
-          pieza: 'array/padre',
+          pieza: 'array/pantalla',
           texto: 'Cuando les toca, su padre no está colocado. Leen un 0, 0 y caen fuera de la casa.',
         },
         {
@@ -357,6 +357,32 @@ const lamina: Lamina = {
           texto: 'En el segundo fotograma leen lo que quedó escrito en el primero, y parece arreglado.',
         },
         { pieza: 'array/pantalla', texto: 'Se mueve la casa, y el cristal y la cortina llegan tarde.' },
+      ],
+    },
+    {
+      id: 'dentro-de-si-misma',
+      titulo: 'La casa, metida en su ventana',
+      pasos: [
+        {
+          pieza: 'objetos/ventana',
+          texto:
+            'En el array de la ventana hay ahora un puntero más, y es el de la casa en la que está. El compilador lo da por bueno.',
+        },
+        {
+          pieza: 'objetos/casa',
+          texto:
+            'La ventana llama a la casa con 100, 60, y la casa vuelve a llamar a su ventana, ahora con 200, 110. Ninguna de las cuatro llamadas ha terminado.',
+        },
+        {
+          pieza: 'objetos/casa',
+          texto:
+            'Cada una que espera gasta 64 bytes de la pila. Tras unas 65 000 vueltas no queda sitio, y el sistema para el programa.',
+        },
+        {
+          pieza: 'array/pantalla',
+          texto:
+            'En el array basta con poner un 1 en el padre de la casa. El bucle termina como siempre, pero en cada fotograma ella cae 100 más a la derecha y 60 más abajo, y ya no está en la hoja.',
+        },
       ],
     },
     {

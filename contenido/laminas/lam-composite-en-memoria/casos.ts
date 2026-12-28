@@ -69,6 +69,11 @@ export interface Estado {
   readonly llamada?: { readonly a: Quien; readonly porLaTabla?: true; readonly lleva: Punto };
   /** Los objetos a los que todavía no señala nadie. */
   readonly sueltos: readonly Quien[];
+  /**
+   * La casa está metida en su primera ventana, y aquí va lo que lleva cada llamada que espera, de la primera a la última.
+   * Si no hay ninguna, es que todavía no se la ha llamado.
+   */
+  readonly dentroDeSi?: readonly Punto[];
   /** Lo que se está contando: los trozos que hay que ir a buscar, en orden, o las líneas del array. */
   readonly cuentan?: 'trozos' | 'lineas';
   readonly luces: readonly string[];
@@ -118,6 +123,24 @@ const DOS_FOTOGRAMAS = coloca(MAL_ORDENADA, UN_FOTOGRAMA);
 const MAL_Y_CORRIDA: Escena = MAL_ORDENADA.map((una) =>
   una.quien === 0 ? { ...una, x: una.x + CORRE } : una,
 );
+
+/**
+ * Con la casa dentro de su ventana, lo que recibe cada una: la casa, la ventana, otra vez la casa… Todas suman lo suyo y
+ * llaman con lo que sale, y ninguna termina.
+ */
+export function sinFin(cuantas: number): readonly Punto[] {
+  const reciben: Punto[] = [];
+  let lleva = CERO;
+  for (let i = 0; i < cuantas; i++) {
+    reciben.push(lleva);
+    const { x, y } = suya(CASA, i % 2);
+    lleva = { x: lleva.x + x, y: lleva.y + y };
+  }
+  return reciben;
+}
+/** Las llamadas que se dibujan antes de los puntos suspensivos. */
+export const SE_DIBUJAN = 8;
+const EN_SI_MISMA: Escena = CASA.map((una) => (una.quien === 0 ? { ...una, padre: 1 } : una));
 
 export const estadoDelPaso = pasosDe<Estado>({
   'de-puntero-en-puntero': [
@@ -181,6 +204,18 @@ export const estadoDelPaso = pasosDe<Estado>({
       arbol: CORRIDA,
       pantalla: coloca(MAL_Y_CORRIDA, DOS_FOTOGRAMAS),
       luces: ['sitio-2', 'sitio-3', 'vista-2', 'vista-3'],
+    }),
+  ],
+  'dentro-de-si-misma': [
+    { ...REPOSO, dentroDeSi: [], luces: ['suyos-1', 'vuelve'] },
+    { ...REPOSO, dentroDeSi: sinFin(4), luces: ['casa', 'vuelve'] },
+    { ...REPOSO, dentroDeSi: sinFin(SE_DIBUJAN), luces: ['pila'] },
+    con(EN_SI_MISMA, {
+      arbol: CASA,
+      dentroDeSi: [],
+      pantalla: coloca(EN_SI_MISMA, coloca(CASA)),
+      vistas: [],
+      luces: ['sitio-0', 'padre-0', 'sale-0', 'pantalla'],
     }),
   ],
   'escribir-encima': [

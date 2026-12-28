@@ -12,7 +12,7 @@ import type { IdPieza } from '#dominio/compartido/identificadores.ts';
 import { caja, conCamara, flecha, flechaConCodos, letra } from '#dominio/montaje/formas.ts';
 import type { Mas } from '#dominio/montaje/formas.ts';
 import type { Material, Montaje, Solido, V3 } from '#dominio/montaje/montaje.ts';
-import { CORRE, hijosDe, REPOSO, seVe, TROZOS } from './casos.ts';
+import { CORRE, hijosDe, REPOSO, SE_DIBUJAN, seVe, TROZOS } from './casos.ts';
 import type { Estado, Pieza, Punto, Quien } from './casos.ts';
 
 export { estadoDelPaso, REPOSO } from './casos.ts';
@@ -27,9 +27,13 @@ const CASILLA = 4 * BYTE;
 const HONDO = 1.15;
 const GRUESO = 0.4;
 const SUELO = 0.15;
-const CUERPO = 1.05;
 /** Lo alto que queda lo de arriba de un renglón. */
 const encima = SUELO + GRUESO;
+/**
+ * Lo que mide la letra según lo lejos que esté. Con la misma en todas las filas, las del fondo se verían más pequeñas y
+ * en algunas pantallas se leerían unas sí y otras no. Con esta, en un teléfono no se lee ninguna hasta que uno se acerca.
+ */
+const cuerpoEn = (z: number): number => 1.07 - (z < -1.3 ? 0.01 : 0.0145) * (z + 1.3);
 
 const luzDe = ({ luces }: Estado, ...nombres: readonly string[]): number =>
   nombres.some((uno) => luces.includes(uno)) ? 1 : 0;
@@ -49,7 +53,7 @@ const casilla = (
     [x, y, z],
     [ancho - 0.07, dice === '' && material === 'carton' ? 0.15 : GRUESO, HONDO - 0.08],
     material,
-    { impresos: dice === '' ? [] : [letra(dice, dice.length === 5 ? 1.13 : CUERPO)], ...mas },
+    { impresos: dice === '' ? [] : [letra(dice, cuerpoEn(z))], ...mas },
   );
 
 // — Con objetos ———————————————————————————————————————————————————————————————————————————————————————————————————
@@ -93,13 +97,13 @@ function bloque(
 /** Una ficha del color de los datos. Si no se dice, tapa un renglón entero. */
 const ficha = (
   id: string,
-  pieza: IdPieza | null,
+  pieza: IdPieza,
   [x, z]: readonly [number, number],
   dice: string,
   ancho = RENGLON,
 ): Solido =>
   caja(id, pieza, [x, encima, z], [ancho - 0.07, 0.3, HONDO - 0.08], 'dato', {
-    impresos: [letra(dice, CUERPO)],
+    impresos: [letra(dice, cuerpoEn(z))],
     luz: 0.5,
     turno: 0.3,
   });
@@ -118,16 +122,19 @@ const grupo = ({ x, y }: Punto): readonly (readonly string[])[] => [
 ];
 const EL_VECTOR = 2;
 
-/** Dónde ha caído cada objeto en la mesa. Los que se crean después van al fondo, donde había sitio. */
+/**
+ * Dónde ha caído cada objeto en la mesa. Los que se crean después van al fondo, donde había sitio. Entre los dos primeros
+ * dibujos queda hueco para la tarjeta de la llamada, que se pone detrás de quien la recibe.
+ */
 const EN_LA_MESA: Readonly<Record<Quien, readonly [x: number, z: number]>> = {
   0: [X_CASA, -9.7],
   1: [X_VENTANA, -10.6],
-  2: [X_DIBUJO, -12.15],
+  2: [X_DIBUJO, -13.2],
   3: [X_DIBUJO, -9.05],
   4: [X_VENTANA, -4],
   5: [X_DIBUJO, -5.55],
   6: [X_DIBUJO, -2.45],
-  7: [X_DIBUJO, -15.25],
+  7: [X_DIBUJO, -16.3],
   8: [X_VENTANA, -4],
 };
 const SUS_HIJOS = -4;
@@ -192,6 +199,27 @@ function objetoDibujo(estado: Estado, { quien, x, y }: Pieza): readonly Solido[]
   ];
 }
 
+/** El puntero que cierra el círculo: de la ventana a la casa que la contiene, por detrás de las dos. */
+const vuelveALaCasa = ([x, z]: readonly [number, number], luz: number): readonly Solido[] => {
+  const [porElPasillo, porDetras, porFuera] = [-2.75, -15.4, -13.9];
+  const [xCasa, laCasa] = EN_LA_MESA[0];
+  const llega = renglonEn(laCasa, RENGLONES_DEL_GRUPO, 0);
+  return flechaConCodos(
+    'suyos-0',
+    'objetos/ventana',
+    [
+      [x, encima, z],
+      [porElPasillo, 0.2, z],
+      [porElPasillo, 0.2, porDetras],
+      [porFuera, 0.2, porDetras],
+      [porFuera, 0.2, llega],
+      [xCasa + IZQUIERDA, encima, llega],
+    ],
+    { radio: 0.11 },
+    { luz, turno: 0.4 },
+  );
+};
+
 /** Una ventana con su array y sus dibujos. */
 function objetoVentana(estado: Estado, ventana: Pieza): readonly Solido[] {
   const pieza = 'objetos/ventana';
@@ -201,7 +229,9 @@ function objetoVentana(estado: Estado, ventana: Pieza): readonly Solido[] {
   const luz = luzDe(estado, `ventana-${id}`);
   const hijos = hijosDe(estado.arbol, quien);
   const enlazados = hijos.filter((uno) => !estado.sueltos.includes(uno.quien));
-  const casillas = caben(enlazados.length);
+  // Con la casa metida dentro hay un puntero más, que es el último que se ha añadido.
+  const suyos = enlazados.length + (quien === 1 && estado.dentroDeSi !== undefined ? 1 : 0);
+  const casillas = caben(suyos);
   return [
     ...bloque(estado, `ventana-${id}`, pieza, [x, z], grupo(ventana), luz),
     ...hilo(
@@ -216,9 +246,12 @@ function objetoVentana(estado: Estado, ventana: Pieza): readonly Solido[] {
       `suyos-${id}`,
       pieza,
       [X_SUYOS, z],
-      enlazados.length,
+      suyos,
       luzDe(estado, `ventana-${id}`, `suyos-${id}`),
     ),
+    ...(suyos > enlazados.length
+      ? vuelveALaCasa([X_SUYOS + IZQUIERDA, renglonEn(z, casillas, suyos - 1)], luzDe(estado, 'vuelve'))
+      : []),
     ...enlazados.flatMap((uno, j) => {
       const [alli, suZ] = EN_LA_MESA[uno.quien];
       return hilo(
@@ -233,18 +266,91 @@ function objetoVentana(estado: Estado, ventana: Pieza): readonly Solido[] {
   ];
 }
 
-/** La llamada que se sigue: una ficha con la posición que lleva, encima de aquel a quien le ha llegado. */
-function llamadaDe({ arbol, llamada }: Estado): readonly Solido[] {
+/** La llamada que se sigue: una tarjeta con la posición que lleva, detrás de aquel a quien le ha llegado. */
+function llamadaDe({ arbol, llamada, luces }: Estado): readonly Solido[] {
   if (llamada === undefined) return [];
   const { a, porLaTabla = false, lleva } = llamada;
-  const dice = `${String(lleva.x)}, ${String(lleva.y)}`;
-  // En la tabla se pone encima del nombre de la función a la que va.
-  if (porLaTabla) return [ficha('llamada', null, [X_TABLA, renglonEn(LA_TABLA, 3, 1)], dice)];
-  const [x, z] = EN_LA_MESA[a];
   const dibujo = arbol.some((una) => una.quien === a && una.dibujo);
-  // Tapa el renglón de la tabla, y deja a la vista lo que hay que sumarle.
-  const suyo = renglonEn(z, dibujo ? 2 : RENGLONES_DEL_GRUPO, 0);
-  return [ficha('llamada', null, [x, suyo], dice)];
+  const [x, z] = porLaTabla ? [X_TABLA + 0.4, LA_TABLA] : EN_LA_MESA[a];
+  const renglones = porLaTabla ? 3 : dibujo ? 2 : RENGLONES_DEL_GRUPO;
+  // Es de la pieza de la que se habla, para que el libro la meta en el encuadre.
+  const pieza = porLaTabla
+    ? 'objetos/tabla'
+    : luces.includes('hijos')
+      ? 'objetos/hijos'
+      : dibujo
+        ? 'objetos/dibujo'
+        : a === 0
+          ? 'objetos/casa'
+          : 'objetos/ventana';
+  const detras = z - (renglones / 2) * HONDO - 0.95;
+  return [
+    caja('llamada', pieza, [x, 0, detras], [4.7, encima, 1.05], 'dato', {
+      impresos: [letra(enDos(lleva), cuerpoEn(detras))],
+      luz: 0.5,
+      turno: 0.3,
+    }),
+  ];
+}
+
+/** Una posición, como la escribe el texto. */
+const enDos = ({ x, y }: Punto): string => `${String(x)}, ${String(y)}`;
+
+/**
+ * Las llamadas que esperan cuando la casa está dentro de su ventana, una debajo de otra: a quién se llamó y con qué. La
+ * bandeja es toda la pila que hay, y abajo pone lo que mide.
+ */
+function esperan(estado: Estado): readonly Solido[] {
+  const { dentroDeSi: reciben = [] } = estado;
+  if (reciben.length === 0) return [];
+  const pieza = 'objetos/casa';
+  const llena = reciben.length >= SE_DIBUJAN;
+  const luz = luzDe(estado, 'pila');
+  const [quien, lleva] = [4.4, 5];
+  const [izquierda, fondo] = [-14.7 - quien - lleva, -13.9];
+  const en = (i: number): number => fondo + (i + 0.5) * HONDO;
+  const centro = izquierda + (quien + lleva) / 2;
+  const rotulo = fondo - 0.75;
+  return [
+    caja(
+      'pila',
+      pieza,
+      [centro, 0, (en(0) + en(SE_DIBUJAN + 1)) / 2],
+      [quien + lleva + 0.3, SUELO, (SE_DIBUJAN + 2) * HONDO + 0.3],
+      'plastico',
+      { tono: 0.4, turno: 0 },
+    ),
+    caja('pila-nombre', pieza, [centro, 0, rotulo], [quien + lleva, 0.12, HONDO - 0.12], 'papel', {
+      impresos: [letra('están esperando', cuerpoEn(rotulo))],
+      turno: 0,
+    }),
+    ...reciben.flatMap((punto, i) => [
+      casilla(
+        `pila-${String(i)}-quien`,
+        pieza,
+        [izquierda + quien / 2, SUELO, en(i)],
+        quien,
+        i % 2 === 0 ? 'casa' : 'ventana',
+        { luz, turno: 0.3 },
+      ),
+      casilla(
+        `pila-${String(i)}-lleva`,
+        pieza,
+        [izquierda + quien + lleva / 2, SUELO, en(i)],
+        lleva,
+        enDos(punto),
+        { material: 'dato', luz, turno: 0.3 },
+      ),
+    ]),
+    ...(llena
+      ? [casilla('pila-sigue', pieza, [centro, SUELO, en(SE_DIBUJAN)], quien + lleva, '…', { luz, turno: 0.4 })]
+      : []),
+    casilla('pila-fin', pieza, [centro, SUELO, en(SE_DIBUJAN + 1)], quien + lleva, '8 MiB', {
+      material: 'oxido',
+      tono: -0.5,
+      luz,
+    }),
+  ];
 }
 
 function objetos(estado: Estado): readonly Solido[] {
@@ -289,6 +395,7 @@ function objetos(estado: Estado): readonly Solido[] {
       { material: 'oxido', tono: -0.5 },
     ),
     ...llamadaDe(estado),
+    ...esperan(estado),
   ];
 }
 
@@ -318,7 +425,7 @@ const nombre = (
   pieza: IdPieza,
   z: number,
   renglones: readonly string[],
-  { cuerpo = 0.95, hondo = HONDO }: { cuerpo?: number; hondo?: number } = {},
+  { cuerpo = cuerpoEn(z), hondo = HONDO }: { cuerpo?: number; hondo?: number } = {},
 ): Solido =>
   caja(id, pieza, [X0 - CASILLA / 2 - 2.05, 0, z], [3.8, 0.12, hondo - 0.12], 'papel', {
     impresos: renglones.map((dice, i) => letra(dice, cuerpo, [0, (i - (renglones.length - 1) / 2) * HONDO])),
@@ -334,7 +441,7 @@ function enArray(estado: Estado): readonly Solido[] {
     nombre('nombre-x', 'array', FILA.x, ['x']),
     nombre('nombre-y', 'array', FILA.y, ['y']),
     nombre('nombre-dibujo', 'array', FILA.dibujo, ['dibujo']),
-    nombre('nombre-linea', 'linea', FILA.linea, ['64 bytes'], { cuerpo: 0.72 }),
+    nombre('nombre-linea', 'linea', FILA.linea, ['64 bytes'], { cuerpo: 0.9 }),
     ...([0, 1] as const).map((cual) =>
       caja(
         `linea-${String(cual)}`,
@@ -372,7 +479,7 @@ function enArray(estado: Estado): readonly Solido[] {
       return [
         // El número es del sitio, así que se queda donde está.
         caja(`numero-${String(sitio)}`, pieza, [xDe(sitio), 0, FILA.sitio], [1.3, 0.2, 1], 'carton', {
-          impresos: [letra(String(sitio), CUERPO)],
+          impresos: [letra(String(sitio), cuerpoEn(FILA.sitio))],
           ...mas,
         }),
         casilla(`${id}-padre`, 'array/padre', alli(FILA.padre), CASILLA, String(padre).replace('-', '−'), {
@@ -397,7 +504,7 @@ function enArray(estado: Estado): readonly Solido[] {
             [xDe(sitio) - 0.5 * BYTE, PLANCHA, FILA.dibujo],
             [BYTE - 0.07, 0.1, HONDO - 0.08],
             'carton',
-            { tono: -0.25, ...mas },
+            { tono: -0.55, ...mas },
           ),
           copias: { cuantas: [3, 1, 1] as const, paso: [BYTE, 0, 0] as const },
         },
@@ -417,7 +524,8 @@ function enArray(estado: Estado): readonly Solido[] {
               'array/padre',
               [xDe(sitio) - 0.2, 0.1, FILA.sitio - 0.7],
               [xDe(padre) + 0.2, 0.1, FILA.sitio - 0.7],
-              { arco: 0.4 + 0.16 * Math.abs(sitio - padre), radio: 0.08 },
+              // Los que señalan hacia delante van por encima, para no pisar al que vuelve.
+              { arco: 0.4 + 0.16 * Math.abs(sitio - padre) + (padre > sitio ? 0.35 : 0), radio: 0.08 },
               { luz: luzDe(estado, `sale-${String(quien)}`), turno: 0.2 },
             )),
       ];
@@ -431,7 +539,7 @@ function pantalla(estado: Estado): readonly Solido[] {
   const cuantas = estado.filas.length;
   return [
     nombre('nombre-en-pantalla', pieza, (FILA.enX + FILA.enY) / 2, ['en la', 'pantalla'], {
-      cuerpo: 0.72,
+      cuerpo: 0.88,
       hondo: 2 * HONDO,
     }),
     caja(
@@ -500,6 +608,8 @@ function casaDibujada(estado: Estado): readonly Solido[] {
   const pared = alto + 0.18;
   const donde = seVe(estado);
   const corrida = ((donde.get(0)?.x ?? ESQUINA.de.x) - ESQUINA.de.x) * DIBUJO.punto;
+  // Si la casa ha caído muy lejos, la hoja se queda vacía.
+  const seFue = !donde.has(0);
   return [
     // La hoja es más ancha que la casa, para que se la pueda correr.
     caja(
@@ -514,7 +624,7 @@ function casaDibujada(estado: Estado): readonly Solido[] {
       id: 'casa-fachada',
       pieza,
       forma: 'hoja',
-      en: [DIBUJO.x + corrida, alto + 0.02, DIBUJO.z],
+      en: [DIBUJO.x + corrida, seFue ? 0.02 : alto + 0.02, DIBUJO.z],
       grosor: 0.16,
       material: 'ceramica',
       tono: 0.35,
@@ -530,9 +640,14 @@ function casaDibujada(estado: Estado): readonly Solido[] {
         ],
       },
     },
-    caja('casa-puerta', pieza, [DIBUJO.x + corrida, pared, DIBUJO.z + 3.4], [1.1, 0.12, 1.7], 'cobre', {
-      tono: -0.4,
-    }),
+    caja(
+      'casa-puerta',
+      pieza,
+      [DIBUJO.x + corrida, seFue ? 0.02 : pared, DIBUJO.z + 3.4],
+      [1.1, 0.12, 1.7],
+      'cobre',
+      { tono: -0.4 },
+    ),
     ...estado.arbol.flatMap(({ quien }): readonly Solido[] => {
       const suyo = ASPECTO[quien];
       if (suyo === undefined) return [];

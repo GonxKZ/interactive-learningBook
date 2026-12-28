@@ -259,20 +259,18 @@ function Cambios({
   };
   return (
     <div className="duenos__cambios" role="group" aria-label={`Cambiar la línea ${String(linea)}`}>
-      <div>{DE_LA_LINEA.map((que) => boton(que, que, decirElCambio({ que, linea }, codigo)))}</div>
-      <div>
-        {DE_DEBAJO.map((que) => {
-          const puesto = loQueSePone(codigo, { que, linea });
-          if (puesto === null) return null;
-          return que === 'asigna'
-            ? boton(
-                que,
-                'otro valor',
-                `Escribe otro valor para la misma variable debajo de la línea ${String(linea)}`,
-              )
-            : boton(que, puesto.join(' '), decirElCambio({ que, linea }, codigo));
-        })}
-      </div>
+      {DE_LA_LINEA.map((que) => boton(que, que, decirElCambio({ que, linea }, codigo)))}
+      {DE_DEBAJO.map((que) => {
+        const puesto = loQueSePone(codigo, { que, linea });
+        if (puesto === null) return null;
+        return que === 'asigna'
+          ? boton(
+              que,
+              'otro valor',
+              `Escribe otro valor para la misma variable debajo de la línea ${String(linea)}`,
+            )
+          : boton(que, puesto.join(' '), decirElCambio({ que, linea }, codigo));
+      })}
     </div>
   );
 }

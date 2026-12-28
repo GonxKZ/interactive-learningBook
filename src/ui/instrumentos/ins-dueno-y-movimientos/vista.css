@@ -4,8 +4,8 @@
 @layer componentes {
   .duenos {
     --alto-de-fila: 1.875rem;
-    /* Los carriles se reparten algo más de un tercio, y nunca son más anchos de lo que hace falta. */
-    --ancho-de-via: min(2.5rem, 36cqi / var(--vias));
+    /* Primero cabe el código, y los carriles se reparten lo que queda. */
+    --ancho-de-via: clamp(1.625rem, (100cqi - 10.5rem) / var(--vias), 2.5rem);
 
     display: grid;
     align-content: start;
@@ -14,8 +14,18 @@
     font-size: var(--letra-de-dato);
   }
 
+  /* Con la letra al doble en un teléfono no caben el código y los carriles, y se desliza también a lo ancho. */
+  @container vista (max-width: 12rem) {
+    .duenos {
+      --ancho-de-via: 2.5rem;
+
+      min-inline-size: 20rem;
+    }
+  }
+
   .duenos__fila {
     display: grid;
+
     grid-template-columns: minmax(0, 1fr) calc(var(--vias) * var(--ancho-de-via));
     min-block-size: var(--alto-de-fila);
   }
@@ -69,9 +79,11 @@
     inset-block: 0;
     inset-inline-start: calc(var(--via) * var(--ancho-de-via));
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     align-content: center;
     justify-items: center;
     inline-size: var(--ancho-de-via);
+
     font-size: var(--letra-chica);
     line-height: 1.15;
   }
@@ -116,13 +128,15 @@
     z-index: 1;
     max-inline-size: 100%;
     background: var(--papel);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
     print-color-adjust: exact;
   }
 
   .duenos__carril > b {
     padding-inline: 1px;
     font-weight: var(--peso-fuerte);
-    overflow: clip;
   }
 
   .duenos__carril > i,
@@ -137,7 +151,6 @@
   .duenos__llega {
     padding-inline: 2px;
     border: var(--trazo) solid var(--acento);
-    overflow: clip;
   }
 
   .duenos__llega[data-copia] {
@@ -209,16 +222,18 @@
     font-size: var(--letra-de-dato);
   }
 
-  .duenos__cambios > div {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--e1);
-    min-block-size: 44px;
+  div.duenos__cambios {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  @container vista (max-width: 12rem) {
+    div.duenos__cambios {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
   }
 
   .duenos__cambio {
-    display: inline-grid;
-    flex: 1 1 auto;
+    display: grid;
     place-items: center;
     min-inline-size: 44px;
     min-block-size: 44px;
@@ -226,6 +241,9 @@
     padding: 0 0.25rem;
     font-family: var(--letra-codigo);
     font-size: var(--letra-chica);
+    line-height: 1.2;
+    text-align: center;
+    overflow-wrap: anywhere;
   }
 
   button.duenos__cambio {
@@ -241,15 +259,18 @@
   .duenos__ahora,
   .duenos__destruidos {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 9rem), 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 8rem), 1fr));
     gap: var(--e1) var(--e2);
+
     font-family: var(--letra-codigo);
     font-size: var(--letra-de-dato);
   }
 
   .duenos__destruidos {
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 5.5rem), 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 4rem), 1fr));
+    column-gap: var(--e1);
     padding-block-start: var(--e1);
+
     border-block-start: var(--trazo) solid var(--linea);
   }
 
@@ -266,6 +287,11 @@
     align-items: center;
     min-inline-size: 0;
     min-block-size: 1.75rem;
+  }
+
+  /* Un valor con otros dentro no cabe en una casilla. */
+  :is(.duenos__duena, .duenos__destruido):has(.duenos__valor .duenos__valor) {
+    grid-column: 1 / -1;
   }
 
   .duenos__duena > b {

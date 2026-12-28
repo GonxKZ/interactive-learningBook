@@ -7,6 +7,7 @@
  *
  * El cuarto número de `signo` marca los vértices de dentro de un vaso.
  */
+import type { Alcance } from '#dominio/grabado/renglones.ts';
 import type { Impreso, V3 } from '#dominio/montaje/montaje.ts';
 
 /** Dónde ha quedado un texto impreso después de doblar la hoja. Esquinas: abajo izquierda, abajo derecha, arriba derecha, arriba izquierda. */
@@ -14,6 +15,8 @@ export interface Letrero {
   readonly impreso: Impreso;
   readonly esquinas: readonly [V3, V3, V3, V3];
   readonly normal: V3;
+  /** Hasta dónde llegan los renglones que se leen con él. */
+  readonly alcance: Alcance;
   /** Lo que sigue la cara más allá del texto: a la izquierda, a la derecha, abajo y arriba. */
   readonly sobra?: readonly [number, number, number, number];
 }

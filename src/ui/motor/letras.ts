@@ -25,8 +25,8 @@ const ALTO_MINIMO = 8;
  * difumina la letra donde le hace falta un halo.
  */
 const HUECO = 24;
-/** Sitio, letra, apartado, pieza, tinta y de quién es, lo que hay desde el centro del texto, ese centro, su derecha y su alto, y dónde se guarda su tinta. */
-const REPARTO = [3, 2, 4, 4, 4, 3, 3, 3, 1] as const;
+/** Sitio, letra, apartado, pieza, tinta y de quién es, lo que hay desde el centro del texto, ese centro, su derecha y su alto, dónde se guarda su tinta y con qué renglones se lee. */
+const REPARTO = [3, 2, 4, 4, 4, 3, 3, 3, 1, 4] as const;
 const POR_VERTICE = REPARTO.reduce((total, cuantos) => total + cuantos, 0);
 const VERTICES = [0, 1, 2, 0, 2, 3] as const;
 /** Dónde está un renglón en la lámina, lo que se le guarda a lo ancho y lo que ocupa de verdad. */
@@ -218,6 +218,9 @@ export class Letras {
     const holgura = (sobra: number): number =>
       debajo ? limitar(sobra / cuerpo + medio - mitad, 0, HOLGURA_DE_LETRA) : asoma;
     const [origen, alLado, enfrente, encima] = letrero.esquinas;
+    const { alcance } = letrero;
+    const [aLoAncho, aLoAlto] = [cuerpo * medio, -cuerpo / 2];
+    const renglones = alcance.map((cuanto, i) => cuanto / (i < 2 ? aLoAncho : aLoAlto));
     const comunes = [
       ...(vivo.solido.aparte ?? [0, 0, 0]),
       vivo.puesto,
@@ -244,6 +247,7 @@ export class Letras {
         0.5,
         ...entero,
         memoria,
+        ...renglones,
       ];
     };
     const [x0, x1] = [-mitad - holgura(izquierda), mitad + holgura(derecha)];

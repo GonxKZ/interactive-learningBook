@@ -55,7 +55,7 @@ test.use({ launchOptions: { args: [...ARGUMENTOS_DE_CHROME] } });
  * Con la máquina ocupada, una mesa grande pasa de dos minutos. El plazo solo está para que algo colgado acabe:
  * agotarlo no dice nada de la vista.
  */
-const PLAZO = 600_000;
+const PLAZO = 1_200_000;
 test.describe.configure({ timeout: PLAZO });
 
 /** Las hojas ya elegidas: las usan varias pruebas, y elegir obliga a dibujar la mesa entera. */

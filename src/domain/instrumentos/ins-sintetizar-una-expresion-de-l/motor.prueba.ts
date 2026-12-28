@@ -88,3 +88,21 @@ describe('añadir un ejemplo', () => {
       expect(motor.reducir(antes, { tipo: 'ejemplo', x }).estado).toBe(antes);
   });
 });
+
+describe('quitar un ejemplo', () => {
+  it('vuelve a empezar, porque ahora puede valer una que se había descartado', () => {
+    const { estado, sucesos } = motor.reducir(buscar({ ejemplos: [1, 2] }), { tipo: 'quita', x: 2 });
+    expect(sucesos[0]).toMatchObject({ tipo: 'ejemplo-menos', x: 2 });
+    expect([estado.probadas, estado.encontrada, estado.acabado]).toEqual([0, null, false]);
+    expect(sale(hastaElFinal(estado).estado)).toBe('2');
+  });
+
+  it('no deja sin ninguno, ni quita uno que no está', () => {
+    const antes = buscar({ ejemplos: [2] });
+    expect(motor.reducir(antes, { tipo: 'quita', x: 2 })).toMatchObject({
+      estado: antes,
+      sucesos: [{ tipo: 'no-sirve', motivo: 'es-el-unico' }],
+    });
+    expect(motor.reducir(antes, { tipo: 'quita', x: 5 }).sucesos[0]).toMatchObject({ motivo: 'no-esta' });
+  });
+});

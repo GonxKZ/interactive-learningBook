@@ -10,7 +10,8 @@ import type {
 import { LARGO } from './estado.ts';
 import type { Leido } from './lecturas.ts';
 import { bytesDelTexto, enBytes, esTexto, leer, nombreDe, valorDe } from './lecturas.ts';
-import { bytesDeNumero, enDecimal, enHexadecimal, TAMANOS } from './numeros.ts';
+import { bytesDeNumero, enHexadecimal, loPedido, TAMANOS } from './numeros.ts';
+import type { TipoDeNumero } from './numeros.ts';
 import { examinar, PIEZAS_PRINCIPALES } from './piezas.ts';
 import { codificar, deLatin1, descodificar, enLatin1, visible } from './texto.ts';
 
@@ -142,6 +143,16 @@ function arreglar(estado: EstadoDelVisor): Paso {
   );
 }
 
+/** Un número con decimales cabe de sobra. Lo que pasa es que no es un entero, y se dice cómo se ha leído. */
+function porQueNo(numero: number | bigint, como: TipoDeNumero): string {
+  if (typeof numero === 'bigint' || Number.isInteger(numero)) {
+    return `Ese número no cabe en un ${nombreDe(como)}.`;
+  }
+  return Number.isFinite(numero)
+    ? `Aquí va un entero, y ${loPedido(numero)} no lo es.`
+    : 'Aquí va un entero.';
+}
+
 function hacer(estado: EstadoDelVisor, accion: AccionSuelta): Paso {
   switch (accion.tipo) {
     case 'leer-como': {
@@ -170,7 +181,7 @@ function hacer(estado: EstadoDelVisor, accion: AccionSuelta): Paso {
       const { como, numero } = accion;
       const nuevos = bytesDeNumero(numero, como, estado.orden);
       return nuevos === null
-        ? rechazar(estado, `Ese número no cabe en un ${nombreDe(como)}.`)
+        ? rechazar(estado, porQueNo(numero, como))
         : poner(estado, nuevos, 'escribir-numero', `Se han escrito los bytes ${enHilera(nuevos)}.`, { como });
     }
     case 'romper':
@@ -188,6 +199,10 @@ function reducir(estado: EstadoDelVisor, accion: AccionDelVisor): Paso {
   return { estado: { ...nuevo, dados: estado.dados + 1 }, sucesos };
 }
 
+/** Si con esa acción quedan otros bytes. Un botón que no va a cambiar nada no se puede pulsar. */
+export const cambiaLosBytes = (estado: EstadoDelVisor, accion: AccionDelVisor): boolean =>
+  reducir(estado, accion).estado.bytes.some((byte, lugar) => byte !== estado.bytes[lugar]);
+
 function describir(accion: AccionDelVisor, estado: EstadoDelVisor): string {
   switch (accion.tipo) {
     case 'leer-como':
@@ -204,7 +219,7 @@ function describir(accion: AccionDelVisor, estado: EstadoDelVisor): string {
     case 'escribir-texto':
       return `Escribe «${visible(accion.texto)}»`;
     case 'escribir-numero':
-      return `Escribe ${enDecimal(accion.numero, 17)} como ${nombreDe(accion.como)}`;
+      return `Escribe ${loPedido(accion.numero)} como ${nombreDe(accion.como)}`;
     case 'romper':
       return 'Lee el texto como Latin-1 y guárdalo en UTF-8';
     case 'arreglar':

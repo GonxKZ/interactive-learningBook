@@ -45,10 +45,11 @@ function examinarLinea({ lineas, tabla, traducidas }: Estado, lugar: number): Pi
   });
 }
 
-function examinarSimbolo({ tabla, lineas }: Estado, cual: string): PiezaViva | null {
+function examinarSimbolo({ tabla, lineas, traducidas }: Estado, cual: string): PiezaViva | null {
   const simbolo = tabla.find(({ nombre }) => nombre === cual);
   if (simbolo === undefined) return null;
-  const veces = lineas.filter((texto) => nombreQueUsa(texto) === cual).length;
+  const usos = lineas.flatMap((texto, lugar) => (nombreQueUsa(texto) === cual ? [lugar] : []));
+  const veces = usos.length;
   return suelta({
     id: `tabla/${cual}`,
     padre: 'tabla',
@@ -61,6 +62,13 @@ function examinarSimbolo({ tabla, lineas }: Estado, cual: string): PiezaViva | n
         hacia: `texto/linea-${simbolo.celda}`,
         explicacion: 'Dice en qué celda va a quedar esa línea.',
       },
+      ...usos
+        .filter((lugar) => traducidas[lugar] !== undefined)
+        .map((lugar): RelacionViva => ({
+          tipo: 'alimenta',
+          hacia: `salida/numero-${lugar}`,
+          explicacion: 'Su celda va dentro de ese número.',
+        })),
     ],
   });
 }

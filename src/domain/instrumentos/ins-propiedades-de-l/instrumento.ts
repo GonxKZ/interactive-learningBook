@@ -88,7 +88,7 @@ export const mesaDePropiedades: Mesa<Configuracion, Estado, Accion, Suceso> = {
       id: 'parejo-o-bordes',
       titulo: 'De dónde salen los números',
       invitacion:
-        'Alguien ha escrito el resto de una división sin usar `%`. La regla dice que tiene que dar lo mismo. A un lado, cualquier número de 64 bits tiene las mismas posibilidades. Al otro salen a menudo los de los bordes.',
+        'Alguien ha escrito el resto de una división sin usar `%`. La regla dice que tiene que dar lo mismo. A un lado, cualquier número de 64 bits tiene las mismas posibilidades. Al otro salen a menudo los de los bordes. Si tocas un sitio del mapa, se prueba con ese caso.',
       configuracion: { ...RESTO, generador: 'parejo' },
       comparar: { rotulos: ['Todos por igual', 'Con los bordes'], configuracion: RESTO },
       horizonte: 60,
@@ -107,7 +107,7 @@ export const mesaDePropiedades: Mesa<Configuracion, Estado, Accion, Suceso> = {
       id: 'encoger',
       titulo: 'Encoger un caso',
       invitacion:
-        'Un entero se convierte en `Num` y se vuelve a convertir en entero. La regla dice que tiene que salir el mismo. Cuando aparezca uno que no vuelve igual, mira en qué número acaba.',
+        'Un entero se convierte en `Num` y se vuelve a convertir en entero. La regla dice que tiene que salir el mismo. Cuando aparezca uno que no vuelve igual, mira en qué número acaba. Luego puedes cambiarle un bit y ver si también falla.',
       configuracion: IDA_Y_VUELTA,
       horizonte: 60,
       prediccion: {
@@ -134,7 +134,7 @@ export const mesaDePropiedades: Mesa<Configuracion, Estado, Accion, Suceso> = {
       id: 'regla-floja',
       titulo: 'Una regla que se queda corta',
       invitacion:
-        '`recorta` tendría que dejar un número entre 0 y un tope. Está mal, y se ve si la lees despacio. Las dos reglas prueban la misma función con los mismos casos.',
+        '`recorta` tendría que dejar un número entre 0 y un tope. Está mal, y se ve si la lees despacio. Las dos reglas prueban la misma función con los mismos casos, y tocando el mapa pruebas con el que quieras.',
       configuracion: RECORTE,
       comparar: {
         rotulos: ['Que salga entre 0 y el tope', 'Y si se pasa, el tope'],

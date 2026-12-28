@@ -19,22 +19,22 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'Por qué hay cuatro con el mismo nombre',
+        titulo: 'Con un solo nombre no hay que recordar cuatro',
         parrafos: [
-          'Porque para quien escribe el programa las cuatro hacen lo mismo, que es enviar algo. Si cada una necesitara un nombre distinto habría que recordar cuál va con cada tipo, `enviar_carta`, `enviar_texto` y `enviar_numero`, y dentro de una plantilla no se podría escribir ninguno, porque allí el tipo todavía no se sabe. Con uno solo, el trabajo de recordar pasa al compilador. A tener varias funciones con el mismo nombre se le llama sobrecargarlo.',
+          'Para quien escribe el programa, las cuatro hacen lo mismo, que es enviar algo. Si cada una necesitara un nombre distinto habría que saberse cuál va con cada tipo, `enviar_carta`, `enviar_texto` y `enviar_numero`, y dentro de una plantilla no se podría escribir ninguno, porque allí el tipo todavía no se sabe. Llamándose igual, de escoger se encarga el compilador. A tener varias funciones con el mismo nombre se le llama sobrecargarlo.',
         ],
       },
       {
-        titulo: 'Lo que mira de lo que se le da',
+        titulo: 'Solo cuentan cuántos argumentos hay y de qué tipo son',
         parrafos: [
-          'Cuántos argumentos hay y de qué tipo es cada uno. Que la carta tenga tres páginas o trescientas no cambia nada, y tampoco lo que se vaya a hacer después con lo que devuelva la función.',
-          'Con [un 7](caso:con-un-siete), con [un texto entre comillas](caso:con-un-texto) o con [la carta y un 3](caso:con-copias), la línea se escribe casi igual y se llama a otra.',
+          'Que la carta tenga tres páginas o trescientas no cambia nada, y tampoco lo que se vaya a hacer después con lo que devuelva la función.',
+          'En cambio, con [un 7](caso:con-un-siete), con [un texto entre comillas](caso:con-un-texto) o con [la carta y un 3](caso:con-copias), la línea se escribe casi igual y se llama a otra.',
         ],
       },
       {
-        titulo: 'Lo que cuesta',
+        titulo: 'Al ejecutar no cuesta nada',
         parrafos: [
-          'Al programa en marcha, nada. La elección se hace al compilar, y en el ejecutable queda una llamada a la función elegida, la misma que si las cuatro se llamaran distinto y se hubiera escrito el nombre de esa. Quien lo paga es el compilador, que tiene que mirarlas todas en cada llamada.',
+          'La elección se hace al compilar, y en el ejecutable queda una llamada a la función elegida, la misma que si las cuatro se llamaran distinto y se hubiera escrito el nombre de esa. Quien lo paga es el compilador, que tiene que mirarlas todas en cada llamada.',
         ],
       },
     ],
@@ -48,9 +48,9 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'De dónde salen',
+        titulo: 'Se buscan en dos sitios',
         parrafos: [
-          'De dos búsquedas. Una mira alrededor de la línea, que está en el espacio global, y encuentra [la de números](candidatas/numero) y [la de textos](candidatas/texto). La otra va a donde se declaró el tipo de la carta, que es `correo`, y trae [las dos que hay allí](candidatas/carta). El capítulo «Nombres que dependen» las sigue sitio por sitio.',
+          'Una búsqueda mira alrededor de la línea, que está en el espacio global, y encuentra [la de números](candidatas/numero) y [la de textos](candidatas/texto). La otra va a donde se declaró el tipo de la carta, que es `correo`, y trae [las dos que hay allí](candidatas/carta). El capítulo «Nombres que dependen» las sigue sitio por sitio.',
         ],
       },
       {
@@ -114,9 +114,9 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'Por qué se escribe junto al tipo',
+        titulo: 'Junto al tipo se la encuentra desde cualquier parte',
         parrafos: [
-          'Quien hace `Carta` sabe cómo se envía una, así que deja la función a su lado, en el mismo espacio de nombres, y quien la usa escribe `enviar(carta)` en cualquier parte y le llega la buena.',
+          'Quien hace `Carta` sabe cómo se envía una, así que deja la función a su lado, en el mismo espacio de nombres. Después, a quien escriba `enviar(carta)` en otro archivo y en otro espacio de nombres le llega la buena sin tener que decir de dónde es.',
         ],
       },
       {
@@ -160,19 +160,19 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Los argumentos tienen que cuadrar',
         parrafos: [
-          'Uno para cada parámetro. Puede faltar alguno si la función trae un valor por defecto para él, y pueden sobrar si acaba en puntos suspensivos.{norma §12.2.3, párr. 2} [A la de las copias](viables/copias) le falta uno.',
+          'Hace falta uno para cada parámetro. Puede faltar alguno si la función trae un valor por defecto para él, y pueden sobrar si acaba en puntos suspensivos.{norma §12.2.3, párr. 2} [A la de las copias](viables/copias) le falta uno.',
         ],
       },
       {
         titulo: 'Si lleva una condición, se tiene que cumplir',
         parrafos: [
-          'A una función que pida, por ejemplo, que `T` sea un entero se la aparta cuando no lo es.{norma §12.2.3, párr. 3} En una plantilla se nota antes, porque [no llega ni a la lista](caso:la-que-no-cumple).',
+          'Un método de una plantilla de clase puede pedir, por ejemplo, que la `T` de su clase sea un entero, y cuando no lo es se le aparta aquí.{norma §12.2.3, párr. 3} En una función que sale de una plantilla se nota antes, porque si no la cumple [no llega ni a la lista](caso:la-que-no-cumple).',
         ],
       },
       {
         titulo: 'Hace falta un camino para cada uno',
         parrafos: [
-          'De la carta a lo que pide la función, sea porque ya lo es o porque hay una conversión que se hace sola.{norma §12.2.3, párr. 4} [Hacia un número](viables/numero) hay camino, y [hacia un texto](viables/texto) no.',
+          'De lo que se da hay que poder llegar a lo que pide la función, sea porque ya es eso o porque hay una conversión que se hace sola.{norma §12.2.3, párr. 4} De una carta [a un número](viables/numero) se puede ir, y [a un texto](viables/texto) no.',
         ],
       },
       {
@@ -195,13 +195,13 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Una, y no más',
         parrafos: [
-          'Para llevar un argumento hasta su parámetro se admite una sola conversión escrita por alguien, aunque la pueden acompañar las del lenguaje.{norma §11.4.8.1, párr. 4} A una función que pide un `double` se le puede dar la carta, que pasa a `int` y de ahí a `double`. A una que pida un `Folio`, una clase que se hace a partir de un `int`, no se le puede dar, porque harían falta dos, de carta a número y de número a folio. Sin ese límite, el compilador podría encadenar clases que nadie ha pensado juntas y llegar desde cualquier cosa a cualquier otra.',
+          'Para llevar un argumento hasta su parámetro se admite una sola conversión escrita por alguien, que puede llevar una del lenguaje delante y otra detrás.{norma §11.4.8.1, párr. 4, y §12.2.4.2.3, párr. 1} A una función que pide un `double` se le puede dar la carta, que pasa a `int` y de ahí a `double`. A una que pida un `Folio`, una clase que se hace a partir de un `int`, no se le puede dar, porque harían falta dos, de carta a número y de número a folio. Sin ese límite, el compilador podría encadenar clases que nadie ha pensado juntas y llegar desde cualquier cosa a cualquier otra.',
         ],
       },
       {
         titulo: 'Que no se haga sola',
         parrafos: [
-          'Con `explicit` delante de `operator int`, la conversión solo se hace cuando alguien la escribe, `int(carta)`. [Entonces esta función ya no puede](caso:con-explicit), y lo que antes enviaba un 3 sin decir nada pasa a ser un error que se ve al compilar. Es lo que conviene poner casi siempre.',
+          'Con `explicit` delante de `operator int`, la conversión solo se hace cuando alguien la escribe, `int(carta)`. En `enviar(carta)` no se nota, porque ya ganaba la de `correo`, pero [`::enviar(carta)`](caso:con-explicit), que enviaba un 3 sin decir nada, pasa a ser un error que se ve al compilar. Es lo que conviene poner casi siempre.',
         ],
       },
       {
@@ -211,7 +211,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'Por qué un `bool` se queda con los textos',
+        titulo: 'Una función para `bool` se queda con los textos',
         parrafos: [
           'Si en lugar de un `int` pidiera un `bool`, [le llegaría `"hola"`](caso:con-un-bool). El texto se convierte en un puntero a su primera letra, y todo puntero se puede convertir en un `bool`, que vale verdadero si apunta a algo. Como esas dos conversiones son del lenguaje, pesan menos que hacer un `std::string`, y la función pensada para textos se queda sin ellos. Se arregla escribiendo una más que pida `char const*`.',
         ],
@@ -280,7 +280,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Con un 2.5 se pierde media copia',
         parrafos: [
-          'También podría recibirlo, porque de `double` a `int` hay una conversión del lenguaje, pero se pedirían 2 copias. Que una función pueda recibir algo solo quiere decir que hay un camino, y [en este](caso:cada-una-gana-en-uno) se queda algo.',
+          'También [podría recibirlo](caso:cada-una-gana-en-uno), porque de `double` a `int` hay una conversión del lenguaje, pero se pedirían 2 copias.',
         ],
       },
     ],
@@ -296,12 +296,12 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'De arriba abajo hay cinco alturas',
         parrafos: [
-          'Con cinco placas no hay que hacer nada, o casi nada, como con [la carta](viables/carta) en la función que pide una carta. Con cuatro hay una promoción, que es pasar a un tipo más grande en el que cabe todo. [Una letra](caso:una-letra), que ocupa un byte, pasa así a un `int`.',
-          'Tres llevan las demás conversiones que trae el lenguaje, la de 2.5 a un `int`, por ejemplo, o la de [una postal](caso:una-postal) a su clase base.{norma §12.2.4.2.2, tabla 19} Si la conversión [la ha escrito alguien](viables/numero), se queda en dos. Y una sola es para los [puntos suspensivos](caso:con-puntos-suspensivos), porque la función acepta lo que sea y no sabe ni de qué tipo es.{norma §12.2.4.3, párr. 2}',
+          'Con cinco placas no hay que hacer nada, o casi nada, como con [la carta](viables/carta) en la función que pide una carta. Con cuatro hay una promoción, que lleva los enteros más pequeños que un `int` a `int` y un `float` a `double`, y así llega [una letra](caso:una-letra), que ocupa un byte.{norma §7.3.7 y §7.3.8} De un `int` a un `long` también cabe todo, y sin embargo eso ya es una conversión.',
+          'Las conversiones que trae el lenguaje llevan tres, y con esa van la de 2.5 a un `int` y la de [una postal](caso:una-postal) a su clase base.{norma §12.2.4.2.2, tabla 19} Si la conversión [la ha escrito alguien](viables/numero), se queda en dos. Y una sola es para los [puntos suspensivos](caso:con-puntos-suspensivos), porque la función acepta lo que sea y no sabe ni de qué tipo es.{norma §12.2.4.3, párr. 2}',
         ],
       },
       {
-        titulo: 'Por qué en ese orden',
+        titulo: 'Cuanto más abajo, más se puede perder',
         parrafos: [
           'Arriba no se puede estropear nada, y al bajar se sabe cada vez menos de lo que va a pasar. Una promoción no pierde, pero una conversión puede perder, como el 2.5 que acaba en 2, y lo que haga una escrita por alguien depende de quien la escribiera. De lo que entra por unos puntos suspensivos se ha perdido hasta el tipo.',
         ],
@@ -309,7 +309,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'No hay nada entre una altura y otra',
         parrafos: [
-          '[Un `long`](caso:un-long) se puede convertir en un `int` o en un `double`. Parece que el `double` sería mejor, porque llega a números mucho mayores, pero para el compilador son dos conversiones de la misma altura y no elige. Tampoco está tan claro. Un `double` guarda 53 cifras binarias y un `long` puede tener 63, así que el 9 007 199 254 740 993, que es 2⁵³ + 1, acabaría en 9 007 199 254 740 992.',
+          '[Un `long`](caso:un-long) se puede convertir en un `int` o en un `double`. Parece que el `double` sería mejor, porque llega a números mucho mayores, pero para el compilador son dos conversiones de la misma altura y no elige. Tampoco está tan claro. Un `double` guarda 53 cifras binarias y un `long` puede tener 63, así que el 9 007 199 254 740 993, que es 2⁵³ + 1, acabaría en 9 007 199 254 740 992, aunque el `int` se queda corto mucho antes, a partir del 2 147 483 647.',
         ],
       },
       {
@@ -336,21 +336,21 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'Por qué no se cede en nada',
+        titulo: 'La elegida no es peor en ningún argumento',
         parrafos: [
           'Si el compilador eligiera una que convierte peor uno de los argumentos, habría que saberse la cuenta para adivinar a cuál llama. Con esta regla, cuando elige, la elegida es la que mejor recibe cada cosa, y en los casos dudosos no compila y te deja la decisión a ti.',
         ],
       },
       {
-        titulo: 'Cómo se encuentra sin compararlas todas con todas',
+        titulo: 'Un torneo la encuentra en dos pasadas',
         parrafos: [
-          'Con un torneo. Se comparan las dos primeras, la que gana se compara con la tercera, y así hasta el final. Después se hace otra pasada para comprobar que la que ha quedado es mejor que todas, porque con algunas no se ha cruzado.{norma §12.2.4.1, nota 113} Con diez funciones son 9 comparaciones y otras 9 como mucho, cuando de todas con todas serían 45.',
+          'Se comparan las dos primeras, la que gana se compara con la tercera, y así hasta el final. Después se hace otra pasada para comprobar que la que ha quedado es mejor que todas, porque con algunas no se ha cruzado.{norma §12.2.4.1, nota 113} Con diez funciones son 9 comparaciones y otras 9 como mucho, cuando de todas con todas serían 45.',
         ],
       },
       {
-        titulo: 'Lo que no entra en la cuenta',
+        titulo: 'El orden en que están escritas no cuenta',
         parrafos: [
-          'En qué orden están escritas, cuál está más cerca o qué devuelve cada una. Si [los argumentos no la deciden](caso:un-valor-por-defecto), quedan [tres preguntas](empate), y después de ellas, un error.',
+          'Tampoco cuenta lo que devuelve cada una, y la cercanía ha contado ya al [reunirlas](candidatas), porque una `enviar` escrita en un espacio de nombres de dentro habría tapado las de fuera.{norma §6.5.3, párr. 2} Si [los argumentos no la deciden](caso:un-valor-por-defecto), quedan [tres preguntas](empate), y después de ellas, un error.',
         ],
       },
     ],
@@ -366,19 +366,19 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Las tres prefieren lo mismo',
         parrafos: [
-          'La que vale para menos cosas. Una función corriente vale para los tipos que tiene escritos, una plantilla para punteros vale para todos los punteros, y una con una condición, para lo que la cumpla. Quien se ha molestado en escribir la estrecha teniendo la ancha al lado quería que se usara.',
+          'Se quedan con la que vale para menos cosas. Una función corriente vale para los tipos que tiene escritos, una plantilla para punteros vale para todos los punteros, y una con una condición, para lo que la cumpla. Quien se ha molestado en escribir la estrecha teniendo la ancha al lado quería que se usara.',
         ],
       },
       {
         titulo: 'Que la corriente gana no siempre es verdad',
         parrafos: [
-          'Mucha gente se queda con que una función corriente le gana a una plantilla. Eso es la primera de estas preguntas, y a ella solo se llega cuando los argumentos no han decidido. Con [una postal](caso:una-postal) hay una función corriente que puede recibirla, y aun así gana la plantilla, porque la recibe mejor.',
+          'Es fácil quedarse con que una función corriente le gana a una plantilla. Eso es la primera de estas preguntas, y a ella solo se llega cuando los argumentos no han decidido. Con [una postal](caso:una-postal) hay una función corriente que puede recibirla, y aun así gana la plantilla, porque la recibe mejor.',
         ],
       },
       {
-        titulo: 'Cuando ninguna decide',
+        titulo: 'Si ninguna decide, no compila',
         parrafos: [
-          'La llamada no compila, como pasa con [dos corrientes que reciben lo mismo](caso:un-valor-por-defecto) y con [un `long`](caso:un-long) entre un `int` y un `double`. GCC dice que la llamada `is ambiguous` y enseña las que ha estado considerando. Se sale escribiendo el argumento con el tipo exacto o añadiendo la función que falta.',
+          'Es lo que pasa con [dos corrientes que reciben lo mismo](caso:un-valor-por-defecto) y con [un `long`](caso:un-long) entre un `int` y un `double`. GCC dice que la llamada `is ambiguous` y enseña las que ha estado considerando. Se sale escribiendo el argumento con el tipo exacto o añadiendo la función que falta.',
         ],
       },
     ],
@@ -414,9 +414,9 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'Cómo se sabe cuál es',
+        titulo: 'A cada una se le da lo que pide la otra',
         parrafos: [
-          'Se prueba a darle a cada una lo que pide la otra. La de `T*` pide un puntero, y a la de `T` un puntero le vale, porque acepta cualquier cosa. Al revés no, porque cualquier cosa puede no ser un puntero. La que no puede con lo de la otra es la más particular.{norma §13.7.7.3, párrs. 2 y 3}',
+          'La de `T*` pide un puntero, y a la de `T` un puntero le vale, porque acepta cualquier cosa. Al revés no, porque cualquier cosa puede no ser un puntero. La que no puede con lo de la otra es la más particular.{norma §13.7.7.3, párrs. 2 y 3}',
         ],
       },
       {
@@ -432,7 +432,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Dos plantillas piden [exactamente el mismo parámetro](caso:la-que-exige-mas), `enviar(T)`, y una añade que `T` tiene que ser un entero. Con un 7 las dos valen, y gana la que pone la condición.{norma §12.2.4.1, párr. 2.6, y §13.7.7.3, párr. 2}',
+          'Dos plantillas piden [exactamente el mismo parámetro](caso:la-que-exige-mas), `enviar(T)`, y una añade que `T` tiene que ser un entero. Con un 7 las dos valen, y gana la que pone la condición.{norma §12.2.4.1, párr. 2.5, y §13.7.7.3, párr. 2}',
         ],
       },
       {
@@ -442,9 +442,9 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'Qué es exigir más',
+        titulo: 'Exige más la condición que lleva dentro a la otra',
         parrafos: [
-          'Que una condición lleve dentro a la otra. «Entero» exige más que no pedir nada, y «entero y con signo» exige más que «entero», pero entre «entero» y «que ocupe cuatro bytes» no hay más ni menos, y la llamada sería ambigua. Cómo lo averigua el compilador se cuenta en el capítulo «Qué restricción es más específica».',
+          '«Entero» exige más que no pedir nada, y «entero y con signo» exige más que «entero», pero entre «entero» y «que ocupe cuatro bytes» no hay más ni menos, y la llamada sería ambigua. Cómo lo averigua el compilador se cuenta en el capítulo «Qué restricción es más específica».',
         ],
       },
     ],
@@ -464,9 +464,9 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'Por qué se deja para el final',
+        titulo: 'Quitarla antes haría que se llamara a otra',
         parrafos: [
-          'Si las prohibidas se quitaran al principio, borrar una función haría que se llamara a otra. `enviar(carta)` iría a la de números y enviaría un 3, que es justo lo que quien la borró no quería. Como sigue en la lista, atrapa la llamada y la convierte en un error. Con un método privado pasa igual, y hacerlo público o privado nunca cambia a cuál se llama, solo si se puede.',
+          'Sin la de cartas en la lista, `enviar(carta)` iría a la de números y enviaría un 3, que es justo lo que quien la borró no quería. Como sigue en la lista, atrapa la llamada y la convierte en un error. Con un método privado pasa igual, y hacerlo público o privado nunca cambia a cuál se llama, solo si se puede.',
         ],
       },
       {

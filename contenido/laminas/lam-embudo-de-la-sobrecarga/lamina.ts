@@ -303,7 +303,7 @@ const lamina: Lamina = {
           texto: 'Un `int` no es de `correo`, así que allí no se mira y esas dos no entran en la lista.',
         },
         { pieza: 'viables/numero', texto: 'La de números lo recibe tal cual, y la de textos no puede.' },
-        { pieza: 'mejor', texto: 'Se llama a la de números.' },
+        { pieza: 'mejor', texto: 'Gana la de números, que es la única que puede.' },
       ],
     },
     {
@@ -358,7 +358,7 @@ const lamina: Lamina = {
       pasos: [
         {
           pieza: 'llamada',
-          texto: 'La misma llamada, después de escribir `explicit` delante de `operator int`.',
+          texto: 'Otra vez `::enviar(carta)`, después de escribir `explicit` delante de `operator int`.',
         },
         {
           pieza: 'viables/numero',
@@ -399,7 +399,8 @@ const lamina: Lamina = {
         },
         {
           pieza: 'mejor',
-          texto: 'Cada una gana en un argumento y pierde en el otro, así que ninguna es mejor.',
+          texto:
+            'Cada una gana en un argumento y pierde en el otro. La llamada es ambigua, aunque GCC la deja pasar con un aviso.',
         },
       ],
     },
@@ -501,7 +502,7 @@ const lamina: Lamina = {
           pieza: 'empate/particular',
           texto: 'La de `T*` vale para menos cosas, y la segunda pregunta sí decide.',
         },
-        { pieza: 'mejor', texto: 'Gana la de los punteros.' },
+        { pieza: 'mejor', texto: 'Gana la de los punteros, y la otra se queda con todo lo demás.' },
       ],
     },
     {
@@ -518,8 +519,11 @@ const lamina: Lamina = {
           pieza: 'empate/particular',
           texto: 'Las dos salen de una plantilla, y ninguna es más particular que la otra.',
         },
-        { pieza: 'empate/exigente', texto: 'Una pide algo que la otra no pide.' },
-        { pieza: 'mejor', texto: 'Gana la que lo pide.' },
+        {
+          pieza: 'empate/exigente',
+          texto: 'Una pide que `T` sea un entero y la otra no pide nada, así que la tercera pregunta decide.',
+        },
+        { pieza: 'mejor', texto: 'Gana la de los enteros, que se escribió para números como el 7.' },
       ],
     },
     {
@@ -562,7 +566,10 @@ const lamina: Lamina = {
           pieza: 'viables/texto',
           texto: 'A `double` se pasa con una conversión corriente, que queda una placa más abajo.',
         },
-        { pieza: 'mejor', texto: 'Gana la del `int`.' },
+        {
+          pieza: 'mejor',
+          texto: 'Gana la del `int`, porque una promoción queda por encima de cualquier conversión.',
+        },
       ],
     },
     {
@@ -590,7 +597,10 @@ const lamina: Lamina = {
           texto:
             'Con una sola placa queda por debajo de todas, también de la que convierte la carta en un número.',
         },
-        { pieza: 'mejor', texto: 'Gana la de cartas.' },
+        {
+          pieza: 'mejor',
+          texto: 'Gana la de cartas. La de los tres puntos solo ganaría si no pudiera ninguna otra.',
+        },
       ],
     },
   ],

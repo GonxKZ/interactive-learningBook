@@ -6,7 +6,7 @@
 import type { EstadoDelPaso } from '#dominio/montaje/contrato.ts';
 import { conCamara, pasosDe } from '#dominio/montaje/formas.ts';
 import type { Montaje, Solido } from '#dominio/montaje/montaje.ts';
-import { carril, cinta, DELANTE_DEL_MONTON, ficha, hilo, luzDe, monton, tomo, xDe } from './cinta.ts';
+import { carril, cinta, DELANTE_DEL_MONTON, ficha, hilo, luzDe, monton, tomo } from './cinta.ts';
 import type { Momento } from './cinta.ts';
 
 /** Se vota en junio de 2026, y el borrador siguiente es de julio. */

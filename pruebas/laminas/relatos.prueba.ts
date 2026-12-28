@@ -151,7 +151,6 @@ const SIN_CONTAR = [
   'lam-ecuaciones-de-flujo',
   'lam-el-contrato-de-c',
   'lam-el-mismo-kernel-tres-veces',
-  'lam-embudo-de-la-sobrecarga',
   'lam-entornos-y-celdas',
   'lam-entrada-de-tabla-de-paginas',
   'lam-envoltorio-fuerte',

@@ -2,6 +2,7 @@
  * El programa, con un carril para cada variable. El valor baja por el carril de su dueña, salta a otro cuando se mueve y
  * se acaba donde se destruye. Debajo está lo que tiene ahora cada una, y lo que ya se ha destruido, en su orden.
  */
+import { useState } from 'react';
 import type { IdPieza } from '#dominio/compartido/identificadores.ts';
 import { carrilesDe, cuantosCarriles } from '#dominio/instrumentos/ins-dueno-y-movimientos/carriles.ts';
 import type { Celda, Renglon } from '#dominio/instrumentos/ins-dueno-y-movimientos/carriles.ts';
@@ -69,6 +70,7 @@ function Fila({
   renglon,
   marca,
   actual,
+  tocada,
   pieza,
 }: Pick<Props, 'pieza'> & {
   readonly texto: string;
@@ -76,12 +78,15 @@ function Fila({
   readonly renglon: Renglon | undefined;
   readonly marca: 'mal' | undefined;
   readonly actual: boolean;
+  /** Es la que se puede cambiar con los botones de abajo. */
+  readonly tocada: boolean;
 }) {
   return (
     <div className="duenos__fila" data-antes={renglon?.deAntes === true ? '' : undefined}>
       <span
         className="duenos__linea"
         data-actual={actual ? '' : undefined}
+        data-tocada={tocada ? '' : undefined}
         data-marca={marca}
         {...(texto.trim() === '' ? {} : pieza(idDeLinea(linea)))}
       >
@@ -258,7 +263,12 @@ function Cambios({
     );
   };
   return (
-    <div className="duenos__cambios" role="group" aria-label={`Cambiar la línea ${String(linea)}`}>
+    <div
+      className="duenos__cambios"
+      role="group"
+      aria-label={`Cambiar la línea ${String(linea)}`}
+      data-mandos=""
+    >
       {DE_LA_LINEA.map((que) => boton(que, que, decirElCambio({ que, linea }, codigo)))}
       {DE_DEBAJO.map((que) => {
         const puesto = loQueSePone(codigo, { que, linea });
@@ -286,7 +296,11 @@ function Vista({ estado, configuracion, paso, escena, medio, pieza, actuar }: Pr
   const lineas = codigo.split('\n');
   const actual = pasoActual(estado);
   const parada = dados > ejecucion.pasos.length ? porQueSePara(estado).linea : null;
+  // Al quitar la nota de una línea se quedan sus cambios: en un teléfono es cuando mejor se ven.
+  const [ultima, recordar] = useState(0);
   const elegida = lineas.findIndex((_, cual) => pieza(idDeLinea(cual + 1))['data-elegida'] === '') + 1;
+  if (elegida !== 0 && elegida !== ultima) recordar(elegida);
+  const tocada = elegida === 0 && ultima <= lineas.length ? ultima : elegida;
   const casillas = casillasDe(configuracion);
   const medidas: Medidas = {
     '--vias': cuantosCarriles(ejecucion),
@@ -303,6 +317,7 @@ function Vista({ estado, configuracion, paso, escena, medio, pieza, actuar }: Pr
               linea={cual + 1}
               renglon={renglones.get(cual + 1)}
               actual={(parada ?? actual?.linea) === cual + 1}
+              tocada={tocada === cual + 1}
               marca={parada === cual + 1 || estado.noSeLee?.linea === cual + 1 ? 'mal' : undefined}
               pieza={pieza}
             />
@@ -311,7 +326,7 @@ function Vista({ estado, configuracion, paso, escena, medio, pieza, actuar }: Pr
       </Cede>
       {/* Con dos historias a la vez se compara el mismo programa, y en papel no hay nada que tocar. */}
       {medio === 'pantalla' && escena !== 'tapar-y-asignar' && (
-        <Cambios estado={estado} linea={elegida === 0 ? null : elegida} actuar={actuar} />
+        <Cambios estado={estado} linea={tocada === 0 ? null : tocada} actuar={actuar} />
       )}
       <Ahora estado={estado} cuantas={casillas.ahora} pieza={pieza} />
       <Destruidos estado={estado} cuantos={casillas.destruidos} pieza={pieza} />

@@ -632,8 +632,8 @@ function tramos(estado: Estado): readonly Solido[] {
         {
           luz: 0.35 * (copiado ? luzDe(estado, 'tramos') : 0),
           impresos: [
-            letra(String(renglon.search(/[^.]/u)), 0.42, [-PIXEL / 2, 0]),
-            letra(String(renglon.replaceAll('.', '').length), 0.42, [PIXEL / 2, 0]),
+            letra(String(renglon.search(/[^.]/u)), 0.45, [-0.3, 0]),
+            letra(String(renglon.replaceAll('.', '').length), 0.45, [0.235, 0]),
           ],
           // Los dos números suben con su tramo. Si se quedaran abajo, los píxeles los taparían.
           ...CON_SU_TRAMO,

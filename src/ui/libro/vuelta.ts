@@ -50,24 +50,46 @@ function hojaDe(texto: HTMLElement, algo: HTMLElement | Range): number | null {
   return Math.floor((desdeElPrincipio + 1) / medidasDe(texto).paso);
 }
 
-/** La primera letra que se ve. */
-function primeraLetraDe(texto: HTMLElement): Range | null {
+/** Por dónde se va en una hoja, para encontrarlo cuando el texto se reparta de otra manera. */
+interface Lugar {
+  /** La primera letra que se ve. */
+  readonly primera: Range;
+  /** Otra que está a un cuarto de la hoja, o la última si no llega tan abajo. */
+  readonly masAbajo: Range;
+  /** Lo que medía de ancho el texto. */
+  readonly ancho: number;
+}
+
+/** Las letras que se ven, en el orden en que se leen, y a qué altura está cada una. Los espacios pueden no ocupar nada. */
+function* letrasALaVista(texto: HTMLElement): Generator<{ readonly letra: Range; readonly arriba: number }> {
   const { left, right } = texto.getBoundingClientRect();
-  const tramo = document.createRange();
-  const seVe = (): boolean =>
-    [...tramo.getClientRects()].some((una) => una.width > 0 && una.right > left + 1 && una.left < right - 1);
+  const seVe = (tramo: Range): DOMRect | undefined =>
+    [...tramo.getClientRects()].find((una) => una.right > left + 1 && una.left < right - 1);
   const textos = document.createTreeWalker(texto, NodeFilter.SHOW_TEXT);
   while (textos.nextNode() !== null) {
     const { currentNode: nodo } = textos;
+    const tramo = document.createRange();
     tramo.selectNodeContents(nodo);
-    if (!seVe()) continue;
-    for (let lugar = 0; lugar < (nodo.textContent?.length ?? 0); lugar += 1) {
-      tramo.setStart(nodo, lugar);
-      tramo.setEnd(nodo, lugar + 1);
-      if (seVe()) return tramo;
+    if (seVe(tramo) === undefined) continue;
+    for (const { index } of (nodo.textContent ?? '').matchAll(/[\p{L}\p{N}]/gu)) {
+      const letra = document.createRange();
+      letra.setStart(nodo, index);
+      letra.setEnd(nodo, index + 1);
+      const caja = seVe(letra);
+      if (caja !== undefined) yield { letra, arriba: caja.top };
     }
   }
-  return null;
+}
+
+function lugarDe(texto: HTMLElement): Lugar | null {
+  const { top, height } = texto.getBoundingClientRect();
+  const ancho = texto.clientWidth;
+  let lugar: Lugar | null = null;
+  for (const { letra, arriba } of letrasALaVista(texto)) {
+    lugar = { primera: lugar?.primera ?? letra, masAbajo: letra, ancho };
+    if (arriba > top + height / 4) break;
+  }
+  return lugar;
 }
 
 function boton(clase: string, dice: string): HTMLButtonElement {
@@ -104,8 +126,8 @@ export function ponerVuelta(
   let medido: HTMLElement | undefined;
   let hojas = 1;
   let hoja = 0;
-  /** Lo primero que se lee en la hoja a la que se ha pasado. En la primera no hace falta. */
-  let desde: Range | null = null;
+  /** Por dónde se va. En la primera hoja no hace falta. */
+  let lugar: Lugar | null = null;
 
   const ir = (texto: HTMLElement, cual: number): void => {
     hoja = Math.min(Math.max(cual, 0), hojas - 1);
@@ -120,11 +142,21 @@ export function ponerVuelta(
     escribir(sigue, hoja === hojas - 1 ? 'al principio' : 'sigue');
   };
 
+  /**
+   * En qué hoja se sigue leyendo. Al girar el teléfono cambia el ancho, y se va a la que tenga la primera letra, para no
+   * saltarse nada. Con el mismo ancho caben unas líneas más o menos. Entonces esa letra puede haberse quedado al final de
+   * la hoja anterior, casi todo lo demás sigue en la que se estaba leyendo, y se busca la de más abajo.
+   */
+  const dondeSigue = (texto: HTMLElement): number => {
+    if (lugar === null) return 0;
+    return hojaDe(texto, texto.clientWidth === lugar.ancho ? lugar.masAbajo : lugar.primera) ?? 0;
+  };
+
   const medir = (): void => {
     const texto = leyendo();
     if (texto === undefined) return;
     // Otro texto se empieza por el principio. El mismo con otro tamaño tiene otras hojas, y se sigue por donde se iba.
-    if (texto !== medido) desde = null;
+    if (texto !== medido) lugar = null;
     medido = texto;
     texto.style.removeProperty('--fin');
     // La línea de abajo también ocupa. Primero se mira si cabe todo sin ella. Al quitarla puede haber una columna menos,
@@ -134,13 +166,13 @@ export function ponerVuelta(
     raiz.toggleAttribute('data-sigue', hojas > 1);
     linea.style.display = hojas > 1 ? '' : 'none';
     if (hojas > 1) hojas = hojasDe(texto);
-    ir(texto, desde === null ? 0 : (hojaDe(texto, desde) ?? 0));
+    ir(texto, dondeSigue(texto));
   };
 
   /** Quien lee pasa a otra hoja, y por ahí seguirá aunque cambie el tamaño. */
   const pasarA = (texto: HTMLElement, cual: number): void => {
     ir(texto, cual);
-    desde = hoja === 0 ? null : primeraLetraDe(texto);
+    lugar = hoja === 0 ? null : lugarDe(texto);
   };
 
   /** Se mide otra vez antes de pasar: la letra puede haber llegado después que el texto. */
@@ -165,7 +197,7 @@ export function ponerVuelta(
   };
 
   const olvidar = (): void => {
-    desde = null;
+    lugar = null;
     if (medido !== undefined) medido.scrollLeft = 0;
   };
 

@@ -239,6 +239,19 @@ test('al girar el teléfono se sigue por donde se iba, en una hoja entera', asyn
   await expect.poll(() => leer(page)).toEqual(antes);
 });
 
+test('al esconderse la barra del navegador caben más líneas, y no se vuelve a la hoja anterior', async ({
+  page,
+}) => {
+  await abrir(page, [390, 790], 100);
+  await tocar(page, sigue(page));
+  const antes = await leer(page);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect.poll(async () => (await leer(page)).vistas).not.toEqual(antes.vistas);
+  await expect(cuenta(page)).toHaveText(/^2 de /u);
+  await page.setViewportSize({ width: 390, height: 790 });
+  await expect.poll(() => leer(page)).toEqual(antes);
+});
+
 test.describe('con el dedo', () => {
   test.use({ hasTouch: true, isMobile: true });
 

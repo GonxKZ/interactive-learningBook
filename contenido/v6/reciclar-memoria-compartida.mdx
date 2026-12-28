@@ -137,6 +137,8 @@ Si retiran todos los hilos, cada uno tiene su lista, y ya se puede poner un tope
 
 Con ocho hilos y un anuncio cada uno son 128, y con sesenta y cuatro, 8192. Da igual cuántas veces se cambien los precios y da igual que alguien se quede parado. Quienes propusieron llevarlos a C++ ponen ese tope como la primera de sus ventajas <F id="wg21-2021-p1121r3" en="p. 6" />.
 
+Cuando un hilo se acaba, su lista se va con él, y lo que tuviera apuntado ya no lo borraría nadie. Por eso, en el programa de la pila que viene más abajo, cada hilo repasa la suya hasta vaciarla antes de irse.
+
 Para recorrer una lista enlazada hace falta más de un anuncio. Al ir de un nodo al siguiente hay que tener protegidos los dos, y si mientras tanto alguien ha quitado el segundo hay que volver a empezar <F id="wg21-2021-p1121r3" en="pp. 7 y 8" />. Además se anuncia y se espera en cada nodo. Keir Fraser probó a poner solo esas vallas en su árbol de búsqueda, sin nada más, y el programa tardaba más de un 20 % más <F id="fraser-2004-epoch" en="p. 81" />.
 
 ## Decir solo cuándo se ha entrado

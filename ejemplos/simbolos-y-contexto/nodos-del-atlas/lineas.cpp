@@ -2,8 +2,10 @@
 // clave es la que va detrás de la flecha.
 #include <concepts>
 #include <cstddef>
+#include <iostream>
 #include <memory>
 #include <string>
+#include <tuple>
 #include <utility>
 #include <vector>
 
@@ -100,6 +102,11 @@ int f(int a) {
     return /* → */ a >> 2;
 }
 }
+namespace angulos_sobrecargado {
+void f(int n) {
+    /* → */ std::cout << n;
+}
+}
 namespace angulos_argumentos {
 /* → */ std::vector<int> v;
 }
@@ -169,6 +176,15 @@ namespace parentesis_inicializar {
 namespace parentesis_molde {
 int n = /* → */ (int)3.9;
 }
+namespace parentesis_sentencia {
+void usar(int);
+void f(bool toca) {
+    /* → */ if (toca) usar(2);
+}
+}
+namespace parentesis_sin_nombre {
+int n = /* → */ int(3.9);
+}
 namespace parentesis_decltype {
 int a;
 /* → */ decltype((a)) alias = a;
@@ -191,6 +207,9 @@ namespace llaves_inicializar {
 namespace llaves_clase {
 /* → */ struct Pieza { int fila; };
 }
+namespace llaves_enumeracion {
+/* → */ enum class Palo { oros, copas };
+}
 namespace llaves_funcion {
 /* → */ int doble(int n) { return 2 * n; }
 }
@@ -206,6 +225,9 @@ constexpr bool tiene_nombre = /* → */ requires(T t) { t.nombre; };
 namespace puntos_herencia {
 struct Pieza {};
 /* → */ struct Peon : Pieza {};
+}
+namespace puntos_subyacente {
+/* → */ enum class Palo : char {};
 }
 namespace puntos_miembros {
 struct Pieza {
@@ -321,6 +343,12 @@ namespace suspensivos_plegar {
 template <typename... Ts>
 auto f(Ts... valores) {
     return /* → */ (valores + ...);
+}
+}
+namespace suspensivos_tipos {
+template <typename... Ts>
+void f() {
+    /* → */ std::tuple<Ts...> todos;
 }
 }
 namespace suspensivos_indexar {

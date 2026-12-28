@@ -2,7 +2,7 @@
 import type { Motor } from '#dominio/laboratorios/nucleo/motor.ts';
 import { caminoHasta, nodoEn, oficiosDe, oficiosDesde } from './clave.ts';
 import type { Accion, Configuracion, Estado, Suceso } from './estado.ts';
-import { CLAVE, LINEAS } from './oficios.ts';
+import { CLAVE, FUERA, LINEAS } from './oficios.ts';
 import { examinar, primerNivel } from './piezas.ts';
 import { narrar } from './textos.ts';
 
@@ -75,11 +75,12 @@ export const motor: Motor<Configuracion, Estado, Accion, Suceso> = {
         }),
     },
     {
-      nombre: 'siempre queda alguno, y es de este símbolo',
+      nombre: 'queda alguno de este símbolo, o se ha salido del atlas',
       seCumple: (estado) => {
-        const quedan = oficiosDesde(nodoEn(estado));
+        const nodo = nodoEn(estado);
+        const quedan = oficiosDesde(nodo);
         const suyos = oficiosDe(estado.simbolo);
-        return quedan.length > 0 && quedan.every((uno) => suyos.includes(uno));
+        return (nodo === FUERA) === (quedan.length === 0) && quedan.every((uno) => suyos.includes(uno));
       },
     },
   ],

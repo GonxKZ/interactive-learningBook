@@ -13,10 +13,22 @@ import {
 import { SIMBOLOS } from '#dominio/instrumentos/ins-buscador-del-atlas/estado.ts';
 import type { Configuracion, Estado, Simbolo } from '#dominio/instrumentos/ins-buscador-del-atlas/estado.ts';
 import { mesaDelAtlas } from '#dominio/instrumentos/ins-buscador-del-atlas/instrumento.ts';
-import { CLAVE, LINEAS, OFICIOS, SE_ESCRIBE } from '#dominio/instrumentos/ins-buscador-del-atlas/oficios.ts';
-import type { Linea, Pregunta } from '#dominio/instrumentos/ins-buscador-del-atlas/oficios.ts';
+import {
+  CLAVE,
+  FUERA,
+  LINEAS,
+  OFICIOS,
+  SE_ESCRIBE,
+} from '#dominio/instrumentos/ins-buscador-del-atlas/oficios.ts';
+import type { Destino, Linea } from '#dominio/instrumentos/ins-buscador-del-atlas/oficios.ts';
 import { comoVa } from '#dominio/instrumentos/ins-buscador-del-atlas/piezas.ts';
-import { comoSeLee, idDeOficio, loQueHace } from '#dominio/instrumentos/ins-buscador-del-atlas/textos.ts';
+import {
+  comoSeLee,
+  HAZ_LA_FICHA,
+  idDeOficio,
+  loQueHace,
+  NO_ESTA,
+} from '#dominio/instrumentos/ins-buscador-del-atlas/textos.ts';
 import { registrarVista } from '../../laboratorio/vista.ts';
 import type { Ajuste, PropsDeVista } from '../../laboratorio/vista.ts';
 import { Marcado } from '../../texto/Marcado.tsx';
@@ -61,7 +73,11 @@ function Renglones({
           </b>
         </p>
       ))}
-      {typeof nodo === 'string' ? (
+      {nodo === FUERA ? (
+        <p className="clave__sale">
+          <b {...dato}>{NO_ESTA}</b> {HAZ_LA_FICHA}
+        </p>
+      ) : typeof nodo === 'string' ? (
         <p className="clave__sale">
           <b {...dato}>
             <Marcado texto={loQueHace(nodo)} />
@@ -78,7 +94,7 @@ function Renglones({
 }
 
 /** Todas las maneras de llegar hasta el final. */
-const finales = (nodo: Pregunta | string, hechas: readonly number[] = []): readonly (readonly number[])[] =>
+const finales = (nodo: Destino, hechas: readonly number[] = []): readonly (readonly number[])[] =>
   typeof nodo === 'string'
     ? [hechas]
     : nodo.respuestas.flatMap(({ sigue }, cual) => finales(sigue, [...hechas, cual]));

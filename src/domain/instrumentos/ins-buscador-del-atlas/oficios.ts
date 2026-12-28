@@ -149,10 +149,18 @@ export const OFICIOS = {
   angulos_desplazar: oficio(
     'a >> 2',
     '>>',
-    ['a', '>>'],
+    ['a', '>>', 'a'],
     'Mueve los bits de un entero',
     'a, dos sitios a la derecha',
     'BinaryOperator',
+  ),
+  angulos_sobrecargado: oficio(
+    'std::cout << n;',
+    '<<',
+    ['std::cout', '<<', 'std::cout'],
+    'Llama a la función `operator<<` de esa clase',
+    'n, a std::cout',
+    'CXXOperatorCallExpr',
   ),
   angulos_argumentos: oficio(
     'std::vector<int> v;',
@@ -276,6 +284,22 @@ export const OFICIOS = {
     'a empieza en 2',
     'VarDecl',
   ),
+  parentesis_sentencia: oficio(
+    'if (toca) usar(2);',
+    PARENTESIS,
+    ['if'],
+    'Encierra lo que decide si se hace algo, o cuántas veces',
+    'si toca',
+    'IfStmt',
+  ),
+  parentesis_sin_nombre: oficio(
+    'int(3.9)',
+    PARENTESIS,
+    ['int'],
+    'Convierte, o crea un objeto sin nombre',
+    'un int hecho con 3,9',
+    'CXXFunctionalCastExpr',
+  ),
   parentesis_decltype: oficio(
     'decltype((a)) alias = a;',
     PARENTESIS,
@@ -318,6 +342,14 @@ export const OFICIOS = {
     'una pieza tiene una fila',
     'CXXRecordDecl',
   ),
+  llaves_enumeracion: oficio(
+    'enum class Palo { oros, copas };',
+    LLAVES,
+    ['enum class Palo'],
+    'Encierra los nombres de una enumeración',
+    'un palo es oros o copas',
+    'EnumDecl',
+  ),
   llaves_funcion: oficio(
     'int doble(int n) { return 2 * n; }',
     LLAVES,
@@ -350,6 +382,14 @@ export const OFICIOS = {
     'Dice de qué clase se parte',
     'Peon parte de Pieza',
     'CXXRecordDecl',
+  ),
+  puntos_subyacente: oficio(
+    'enum class Palo : char {};',
+    ':',
+    ['enum class Palo'],
+    'Dice con qué tipo se guarda la enumeración',
+    'Palo, guardado en un char',
+    'EnumDecl',
   ),
   puntos_miembros: oficio(
     'Pieza(int f) : fila{f} {}',
@@ -482,6 +522,14 @@ export const OFICIOS = {
     'un valor de cada tipo',
     'ParmVarDecl',
   ),
+  suspensivos_tipos: oficio(
+    'std::tuple<Ts...> todos;',
+    '...',
+    ['Ts', '>'],
+    'Repite el tipo para cada uno',
+    'una tupla con todos esos tipos',
+    'VarDecl',
+  ),
   suspensivos_indexar: oficio(
     'Ts...[0] primero(Ts... valores);',
     '...',
@@ -517,21 +565,25 @@ export const OFICIOS = {
 } as const satisfies Readonly<Record<string, Oficio>>;
 export type IdOficio = keyof typeof OFICIOS;
 
-/** Una pregunta de la clave. Cada respuesta lleva a otra pregunta o a un oficio. */
+/** A donde se llega si no cuadra ninguno. */
+export const FUERA = 'fuera';
+
+export type Destino = Pregunta | IdOficio | typeof FUERA;
+
+/** Una pregunta de la clave. Cada respuesta lleva a otra pregunta, a un oficio o fuera del atlas. */
 export interface Pregunta {
   readonly pregunta: string;
-  readonly respuestas: readonly { readonly dice: string; readonly sigue: Pregunta | IdOficio }[];
+  readonly respuestas: readonly { readonly dice: string; readonly sigue: Destino }[];
 }
 
-const pregunta = (
-  texto: string,
-  ...respuestas: readonly (readonly [string, Pregunta | IdOficio])[]
-): Pregunta => ({
+const pregunta = (texto: string, ...respuestas: readonly (readonly [string, Destino])[]): Pregunta => ({
   pregunta: texto,
   respuestas: respuestas.map(([dice, sigue]) => ({ dice, sigue })),
 });
 
 const IZQUIERDA = '¿Qué tiene justo a la izquierda?';
+const DERECHA = '¿Y a la derecha?';
+const DENTRO = '¿Qué hay dentro?';
 
 export const CLAVE: Readonly<Record<Simbolo, Pregunta>> = {
   asterisco: pregunta(
@@ -546,21 +598,17 @@ export const CLAVE: Readonly<Record<Simbolo, Pregunta>> = {
       ),
     ],
     [
-      'Un operador, o nada',
-      pregunta(
-        '¿Y a la derecha?',
-        ['Un puntero', 'asterisco_indireccion'],
-        ['La palabra `this`', 'asterisco_this'],
-      ),
+      'Nada de eso',
+      pregunta(DERECHA, ['La palabra `this`', 'asterisco_this'], ['Otro puntero', 'asterisco_indireccion']),
     ],
   ),
   ampersand: pregunta(
     IZQUIERDA,
     ['Un tipo', 'ampersand_referencia'],
     ['Un valor', 'ampersand_bits'],
-    ['Un operador, o nada', 'ampersand_direccion'],
     ['Un corchete que se abre', 'ampersand_captura'],
     ['Los paréntesis de una función', 'ampersand_calificador'],
+    ['Nada de eso', 'ampersand_direccion'],
   ),
   dobles: pregunta(
     IZQUIERDA,
@@ -570,75 +618,83 @@ export const CLAVE: Readonly<Record<Simbolo, Pregunta>> = {
       pregunta(
         '¿Qué tipo es?',
         ['Uno que ya se conoce', 'dobles_rvalue'],
-        ['La `T` de esa plantilla', 'dobles_reenvio'],
+        ['La `T` de esa plantilla, o `auto`', 'dobles_reenvio'],
       ),
     ],
     ['Los paréntesis de una función', 'dobles_calificador'],
+    ['Nada de eso', FUERA],
   ),
   angulos: pregunta(
     IZQUIERDA,
     [
       'Un valor',
-      pregunta('¿Cuántos van juntos?', ['Uno', 'angulos_comparar'], ['Dos iguales', 'angulos_desplazar']),
+      pregunta(
+        '¿Cuántos van juntos?',
+        ['Uno', 'angulos_comparar'],
+        [
+          'Dos iguales',
+          pregunta(
+            '¿Qué es ese valor?',
+            ['Un entero', 'angulos_desplazar'],
+            ['Un objeto, como `std::cout`', 'angulos_sobrecargado'],
+          ),
+        ],
+      ),
     ],
     ['El nombre de una plantilla', 'angulos_argumentos'],
     ['La palabra `template`', 'angulos_parametros'],
     ['Un nombre con `template` delante', 'angulos_con_template'],
+    ['Nada de eso', FUERA],
   ),
   corchetes: pregunta(
     IZQUIERDA,
     ['Un nombre que se presenta', 'corchetes_array'],
     [
       'Un valor',
-      pregunta(
-        '¿Qué hay dentro?',
-        ['Un índice', 'corchetes_indice'],
-        ['Varios, con comas', 'corchetes_varios_indices'],
-      ),
-    ],
-    [
-      'Un operador, o nada',
-      pregunta('¿Cuántos se abren?', ['Uno', 'corchetes_lambda'], ['Dos seguidos', 'corchetes_atributo']),
+      pregunta(DENTRO, ['Un índice', 'corchetes_indice'], ['Varios, con comas', 'corchetes_varios_indices']),
     ],
     ['La palabra `auto`', 'corchetes_ligadura'],
     ['`new` y un tipo', 'corchetes_new'],
+    [
+      'Nada de eso',
+      pregunta('¿Cuántos se abren?', ['Uno', 'corchetes_lambda'], ['Dos seguidos', 'corchetes_atributo']),
+    ],
   ),
   parentesis: pregunta(
     IZQUIERDA,
     ['Algo que se puede llamar', 'parentesis_llamar'],
     [
       'Un nombre que se presenta',
-      pregunta(
-        '¿Qué hay dentro?',
-        ['Tipos, o nada', 'parentesis_declarar'],
-        ['Valores', 'parentesis_inicializar'],
-      ),
+      pregunta(DENTRO, ['Tipos, o nada', 'parentesis_declarar'], ['Valores', 'parentesis_inicializar']),
     ],
-    [
-      'Un operador, o nada',
-      pregunta('¿Qué hay dentro?', ['Una cuenta', 'parentesis_agrupar'], ['Un tipo', 'parentesis_molde']),
-    ],
+    ['`if`, `while`, `for` o `switch`', 'parentesis_sentencia'],
+    ['Un tipo', 'parentesis_sin_nombre'],
     ['El otro paréntesis de `decltype`', 'parentesis_decltype'],
     ['La palabra `requires`', 'parentesis_requires'],
+    ['Nada de eso', pregunta(DENTRO, ['Una cuenta', 'parentesis_agrupar'], ['Un tipo', 'parentesis_molde'])],
   ),
   llaves: pregunta(
     IZQUIERDA,
-    ['Un `if`, un `for`, o nada', 'llaves_bloque'],
-    ['Un tipo, o un nombre que se presenta', 'llaves_inicializar'],
+    ['`if (…)`, `for (…)`, `else`, o nada', 'llaves_bloque'],
+    ['Un tipo, un nombre nuevo, un `=` o un `return`', 'llaves_inicializar'],
     ['`struct` o `class`, y un nombre', 'llaves_clase'],
+    ['`enum`, y un nombre', 'llaves_enumeracion'],
     ['Los paréntesis de una función', 'llaves_funcion'],
-    ['`namespace` y un nombre', 'llaves_espacio'],
+    ['`namespace`, y un nombre', 'llaves_espacio'],
     ['`requires` y sus paréntesis', 'llaves_requisitos'],
+    ['Nada de eso', FUERA],
   ),
   puntos: pregunta(
     IZQUIERDA,
     ['Un `?` y un valor', 'puntos_condicional'],
-    ['`case` y un valor', 'puntos_etiqueta'],
+    ['`case`, `default` o un nombre suelto', 'puntos_etiqueta'],
     ['`public`, `protected` o `private`', 'puntos_acceso'],
     ['`struct` o `class`, y un nombre', 'puntos_herencia'],
+    ['`enum`, y un nombre', 'puntos_subyacente'],
     ['Los paréntesis de un constructor', 'puntos_miembros'],
     ['`for (` y una variable', 'puntos_recorrer'],
-    ['Un miembro de una clase', 'puntos_bits'],
+    ['Un miembro, con su tipo', 'puntos_bits'],
+    ['Nada de eso', FUERA],
   ),
   apellido: pregunta(IZQUIERDA, ['Un nombre', 'apellido_calificar'], ['Nada', 'apellido_global']),
   flecha: pregunta(
@@ -654,28 +710,31 @@ export const CLAVE: Readonly<Record<Simbolo, Pregunta>> = {
     [
       'Los paréntesis de una función',
       pregunta(
-        '¿Cómo empieza la línea?',
-        ['Por `auto`', 'flecha_retorno'],
+        '¿Cómo empieza?',
+        ['Por `auto`, o por unos corchetes', 'flecha_retorno'],
         ['Por el nombre de una plantilla', 'flecha_guia'],
       ),
     ],
     ['Una llave que se cierra', 'flecha_requisito'],
+    ['Nada de eso', FUERA],
   ),
   suspensivos: pregunta(
     IZQUIERDA,
-    ['Una coma', 'suspensivos_como_en_c'],
+    ['Una coma, entre los parámetros', 'suspensivos_como_en_c'],
     ['`catch (`', 'suspensivos_catch'],
     [
-      'Un tipo',
+      'Un tipo, o `typename`',
       pregunta(
-        '¿Y a la derecha?',
+        DERECHA,
         ['Un nombre', 'suspensivos_paquete'],
         ['Un corchete que se abre', 'suspensivos_indexar'],
+        ['`>`, `)` o una coma', 'suspensivos_tipos'],
       ),
     ],
     ['La palabra `sizeof`', 'suspensivos_contar'],
-    ['Un operador', 'suspensivos_plegar'],
+    ['Un operador, o solo un paréntesis', 'suspensivos_plegar'],
     ['Un valor de un paquete', 'suspensivos_expandir'],
+    ['Nada de eso', FUERA],
   ),
 };
 

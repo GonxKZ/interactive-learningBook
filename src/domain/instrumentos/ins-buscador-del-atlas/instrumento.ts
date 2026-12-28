@@ -3,14 +3,14 @@ import type { Final, Mesa } from '#dominio/laboratorios/nucleo/motor.ts';
 import { nodoEn } from './clave.ts';
 import type { Accion, Configuracion, Estado, Suceso } from './estado.ts';
 import { motor } from './motor.ts';
-import { OFICIOS } from './oficios.ts';
+import { FUERA, OFICIOS } from './oficios.ts';
 
 const NORMA = '07-spec-2023-wg21-cpp23-n4950';
 
 const sale = ({ estado }: Final<Estado>, oficio: string): boolean => nodoEn(estado) === oficio;
 const loQueHace = ({ estado }: Final<Estado>): string => {
   const nodo = nodoEn(estado);
-  return typeof nodo === 'string' ? OFICIOS[nodo].hace.toLowerCase() : '';
+  return typeof nodo === 'string' && nodo !== FUERA ? OFICIOS[nodo].hace.toLowerCase() : '';
 };
 
 /** Cuál de los cuatro es verdad: el primero, el segundo, los dos o ninguno. */
@@ -26,14 +26,14 @@ export const mesaDelAtlas: Mesa<Configuracion, Estado, Accion, Suceso> = {
     resumen:
       'Una clave como las de las plantas, para los símbolos de C++. Tienes uno delante, contestas a lo que pregunta mirando lo que hay a los lados, y van quedando menos oficios hasta que sale el suyo.',
     representa: [
-      'Los oficios de los once símbolos del capítulo, con una línea que compila en cada uno.',
+      'Los oficios de los once símbolos del capítulo y unos cuantos más, con una línea que compila en cada uno.',
       'Que casi siempre basta con mirar lo que hay justo a la izquierda.',
       'El nodo con el que Clang guarda cada línea en su árbol.',
     ],
     omite: [
       'Los símbolos con un solo oficio, como `;` o `%`.',
       'Los nombres que dependen de una plantilla, que no se sabe qué son hasta que se rellena.',
-      'Las formas menos corrientes, como un puntero a miembro.',
+      'Las formas menos corrientes. Si ninguna cuadra, la clave dice que ese no está.',
     ],
     fuentes: [{ recurso: NORMA, lugar: '§7.5 a §9.12 y §13' }],
   },

@@ -3,9 +3,9 @@ import type { IdPieza } from '#dominio/compartido/identificadores.ts';
 import type { PiezaViva } from '#dominio/laboratorios/nucleo/motor.ts';
 import { contestadas, nodoEn, oficiosDe, oficiosDesde } from './clave.ts';
 import type { Estado } from './estado.ts';
-import { LINEAS, OFICIOS, SE_ESCRIBE } from './oficios.ts';
-import type { IdOficio } from './oficios.ts';
-import { comoSeLee, idDeOficio, loQueHace } from './textos.ts';
+import { FUERA, LINEAS, OFICIOS, SE_ESCRIBE } from './oficios.ts';
+import type { Destino, IdOficio } from './oficios.ts';
+import { comoSeLee, HAZ_LA_FICHA, idDeOficio, loQueHace, NO_ESTA } from './textos.ts';
 
 export const primerNivel = ({ simbolo, problema }: Estado): readonly IdPieza[] => [
   ...(problema === null ? [] : ['linea']),
@@ -36,6 +36,13 @@ function oficioVivo(estado: Estado, oficio: IdOficio): PiezaViva {
   };
 }
 
+function loQueDice(nodo: Destino): Pick<PiezaViva, 'valor' | 'explicacion'> {
+  if (nodo === FUERA) return { valor: NO_ESTA.slice(0, -1), explicacion: HAZ_LA_FICHA };
+  return typeof nodo === 'string'
+    ? { valor: OFICIOS[nodo].hace, explicacion: 'Es el único oficio que cuadra con todas las respuestas.' }
+    : { valor: nodo.pregunta, explicacion: 'Cada respuesta descarta unos cuantos, y al final queda uno.' };
+}
+
 export function examinar(estado: Estado, id: IdPieza): PiezaViva | null {
   const { simbolo, problema } = estado;
   if (id === 'linea' && problema !== null) {
@@ -55,11 +62,7 @@ export function examinar(estado: Estado, id: IdPieza): PiezaViva | null {
       id,
       padre: null,
       nombre: `La clave de \`${SE_ESCRIBE[simbolo]}\``,
-      valor: typeof nodo === 'string' ? OFICIOS[nodo].hace : nodo.pregunta,
-      explicacion:
-        typeof nodo === 'string'
-          ? 'Es el único oficio que cuadra con todas las respuestas.'
-          : 'Cada respuesta descarta unos cuantos, y al final queda uno.',
+      ...loQueDice(nodo),
       cifras: contestadas(estado).map(({ pregunta, dice }) => ({
         nombre: pregunta,
         valor: dice,

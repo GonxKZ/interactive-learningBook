@@ -114,7 +114,7 @@ describe('los trozos de una línea', () => {
       for (const oficio of oficiosDe(simbolo)) {
         const escrito = OFICIOS[oficio].simbolo.join('');
         // El de desplazar son dos `>`, y el de los atributos, dos corchetes.
-        expect([...escrito].every((letra) => letras.includes(letra))).toBe(true);
+        expect(Array.from(escrito).every((letra) => letras.includes(letra))).toBe(true);
         expect(esOficio(oficio)).toBe(true);
       }
     }

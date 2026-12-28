@@ -1,25 +1,25 @@
 /** Moverse por la clave, y partir una línea en lo que hay que señalar. */
 import type { Estado, Simbolo } from './estado.ts';
-import { CLAVE } from './oficios.ts';
-import type { IdOficio, Linea, Pregunta } from './oficios.ts';
+import { CLAVE, FUERA } from './oficios.ts';
+import type { Destino, IdOficio, Linea } from './oficios.ts';
 
-type Nodo = Pregunta | IdOficio;
-
-/** Dónde se está: una pregunta, o el oficio que ha salido. */
-export const nodoEn = ({ simbolo, camino }: Pick<Estado, 'simbolo' | 'camino'>): Nodo =>
-  camino.reduce<Nodo>(
+/** Dónde se está: una pregunta, el oficio que ha salido o fuera del atlas. */
+export const nodoEn = ({ simbolo, camino }: Pick<Estado, 'simbolo' | 'camino'>): Destino =>
+  camino.reduce<Destino>(
     (nodo, cual) => (typeof nodo === 'string' ? nodo : (nodo.respuestas[cual]?.sigue ?? nodo)),
     CLAVE[simbolo],
   );
 
 /** Los oficios a los que todavía se puede llegar. */
-export const oficiosDesde = (nodo: Nodo): readonly IdOficio[] =>
-  typeof nodo === 'string' ? [nodo] : nodo.respuestas.flatMap(({ sigue }) => oficiosDesde(sigue));
+export function oficiosDesde(nodo: Destino): readonly IdOficio[] {
+  if (nodo === FUERA) return [];
+  return typeof nodo === 'string' ? [nodo] : nodo.respuestas.flatMap(({ sigue }) => oficiosDesde(sigue));
+}
 
 export const oficiosDe = (simbolo: Simbolo): readonly IdOficio[] => oficiosDesde(CLAVE[simbolo]);
 
 /** Las respuestas que llevan a un oficio, o `null` si por ahí no se llega. */
-export function caminoHasta(oficio: IdOficio, nodo: Nodo): readonly number[] | null {
+export function caminoHasta(oficio: IdOficio, nodo: Destino): readonly number[] | null {
   if (typeof nodo === 'string') return nodo === oficio ? [] : null;
   for (const [cual, { sigue }] of nodo.respuestas.entries()) {
     const resto = caminoHasta(oficio, sigue);
@@ -43,7 +43,7 @@ export function contestadas({
 }
 
 /** Lo más hondo que llega la clave de un símbolo. */
-export const preguntasDe = (nodo: Nodo): number =>
+export const preguntasDe = (nodo: Destino): number =>
   typeof nodo === 'string' ? 0 : 1 + Math.max(...nodo.respuestas.map(({ sigue }) => preguntasDe(sigue)));
 
 export interface Trozo {
@@ -92,7 +92,7 @@ export function enTrozos(linea: Linea): readonly Trozo[] {
     return cual < 0 || esDelSimbolo(letra) ? null : cual;
   };
   const trozos: Trozo[] = [];
-  for (const [i, letra] of [...linea.codigo].entries()) {
+  for (const [i, letra] of Array.from(linea.codigo).entries()) {
     const suyo = { esSimbolo: esDelSimbolo(i), pista: deCual(i) };
     const ultimo = trozos.at(-1);
     if (ultimo?.esSimbolo === suyo.esSimbolo && ultimo.pista === suyo.pista) {

@@ -19,6 +19,7 @@
   }
 
   .clave mark {
+    margin-inline: 1px;
     padding: 0 1px;
     border-radius: 2px;
     background: var(--acento-suave);
@@ -73,6 +74,7 @@
 
   .clave__preguntas {
     display: grid;
+    max-inline-size: 26rem;
   }
 
   .clave__preguntas > div {

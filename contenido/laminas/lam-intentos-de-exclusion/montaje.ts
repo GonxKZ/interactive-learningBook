@@ -137,16 +137,24 @@ const LADO = { a: -1, b: 1 } as const;
  * Las banderas y el turno son la misma pieza en todas las mesas y en la memoria. Al mirar una se ve en cuáles se usa.
  */
 
-function elCarrete(id: string, pieza: string, dice: string, [x, y, z]: V3, luz: number): readonly Solido[] {
+/** Un hilo con su letra. El que está a otra cosa está tumbado, y ni mira ni espera. */
+function elCarrete(
+  id: string,
+  pieza: string,
+  dice: string,
+  [x, y, z]: V3,
+  { tumbado, luz }: { readonly tumbado: boolean; readonly luz: number },
+): readonly Solido[] {
   const { ancho, alto } = CARRETE;
   const disco = (cual: string, sube: number, mide: V3, mas: Mas = {}): Solido => ({
     id: `${id}/${cual}`,
     pieza,
     forma: 'cilindro',
-    en: [x, y + sube, z],
+    en: tumbado ? [x, y + ancho / 2, z - alto / 2 + sube] : [x, y + sube, z],
     mide,
+    giro: tumbado ? [90, 0, 0] : [0, 0, 0],
     material: 'carton',
-    tono: 0.1,
+    tono: tumbado ? -0.25 : 0.1,
     luz,
     ...mas,
   });
@@ -155,7 +163,9 @@ function elCarrete(id: string, pieza: string, dice: string, [x, y, z]: V3, luz: 
     {
       ...disco('vueltas', 0.22, [ancho - 0.55, 0.2, ancho - 0.55]),
       material: 'cobre',
-      copias: { cuantas: [1, 4, 1], paso: [0, 0.24, 0] },
+      copias: tumbado
+        ? { cuantas: [1, 1, 4], paso: [0, 0, 0.24] }
+        : { cuantas: [1, 4, 1], paso: [0, 0.24, 0] },
     },
     disco('arriba', alto - 0.2, [ancho, 0.2, ancho], {
       impresos: [letra(dice, 1.25, [0, 0], { letra: 'interfaz' })],
@@ -233,7 +243,7 @@ function laMesa(estado: Estado, intento: Intento, titulo: string, pasa: string):
           y + (hilos[hilo] === 'dentro' ? TARIMA.alto : 0),
           z + Z.hilos,
         ],
-        luzDe(estado, `${hilo}-${intento}`),
+        { tumbado: hilos[hilo] === 'a-otra-cosa', luz: luzDe(estado, `${hilo}-${intento}`) },
       ),
     ),
     ...(banderas === undefined

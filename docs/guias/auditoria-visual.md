@@ -4,6 +4,11 @@
 
 Si encuentra algo, termina con código 1 y deja un informe con la imagen de cada defecto. Un aviso es un defecto hasta que se demuestre lo contrario: se arregla o se declara con su motivo, como se explica más abajo.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../diagramas/auditoria-oscuro.svg">
+  <img src="../diagramas/auditoria.svg" alt="Cómo se buscan los defectos visuales. Una página de ejemplo con cinco: dos textos que se pisan, uno cortado, uno que casi no se ve, un botón demasiado pequeño para el dedo y una tabla que se sale por la derecha. La auditoría abre cada página en 27 condiciones, la recorre entera, la mide y deja un informe con la imagen de cada defecto." width="838">
+</picture>
+
 ## Cómo se lanza
 
 Primero hay que construir el sitio, porque se audita lo mismo que se publica:

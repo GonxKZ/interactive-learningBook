@@ -92,7 +92,12 @@ export function Hueco({
           className="toque hueco__vuelta"
           onClick={() => {
             const suyas = caras.current;
-            if (suyas !== null) suyas.scrollLeft = ultima ? 0 : (visible + 1) * salto(suyas);
+            if (suyas === null) return;
+            // Sin esperar a que la página avise de que se ha deslizado, que puede tardar. Quien pulsa dos veces seguidas
+            // pasa dos caras, y el botón dice ya lo que hará la siguiente vez.
+            const cara = ultima ? 0 : visible + 1;
+            suyas.scrollLeft = cara * salto(suyas);
+            girar(cara);
           }}
         >
           {ultima ? 'Vuelve al principio' : 'Sigue a la vuelta'}

@@ -11,10 +11,25 @@ export interface Tocable {
   readonly piezas: readonly string[];
 }
 
-/** El último que se ha tocado y, si ninguno o ya no está, el primero. */
-export function useUltimoTocado(unos: readonly Tocable[], pieza: Reparte): string | undefined {
-  const [recordado, recordar] = useState<string | null>(null);
+/**
+ * Los últimos que se han tocado, el más reciente delante. Los que ya no están se olvidan, y si faltan se completa con los
+ * primeros de la lista.
+ */
+export function useUltimosTocados(
+  unos: readonly Tocable[],
+  pieza: Reparte,
+  cuantos: number,
+): readonly string[] {
+  const [recordados, recordar] = useState<readonly string[]>([]);
   const tocado = unos.find(({ piezas }) => piezas.some((id) => pieza(id)['data-elegida'] !== undefined));
-  if (tocado !== undefined && tocado.nombre !== recordado) recordar(tocado.nombre);
-  return (unos.find(({ nombre }) => nombre === recordado) ?? unos[0])?.nombre;
+  if (tocado !== undefined && tocado.nombre !== recordados[0]) {
+    recordar([tocado.nombre, ...recordados.filter((nombre) => nombre !== tocado.nombre)].slice(0, cuantos));
+  }
+  const nombres = unos.map(({ nombre }) => nombre);
+  const siguen = recordados.filter((nombre) => nombres.includes(nombre));
+  return [...siguen, ...nombres.filter((nombre) => !siguen.includes(nombre))].slice(0, cuantos);
 }
+
+/** El último que se ha tocado y, si ninguno o ya no está, el primero. */
+export const useUltimoTocado = (unos: readonly Tocable[], pieza: Reparte): string | undefined =>
+  useUltimosTocados(unos, pieza, 1)[0];

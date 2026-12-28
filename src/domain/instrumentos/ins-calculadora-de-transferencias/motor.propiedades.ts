@@ -46,6 +46,20 @@ test.prop([configuracion])('llegan todos los bytes, y se calcula con todos', (pa
   expect(Math.min(...bytes)).toBeGreaterThan(0);
 });
 
+test.prop([configuracion])('lo apuntado suma lo mismo que lo que se ha contado aparte', (partida) => {
+  const { envios, calculos, ocupado } = acabar(partida);
+  const suma = (tiempos: readonly number[]): number => tiempos.reduce((total, uno) => total + uno, 0);
+  expect({
+    arranque: suma(envios.map(({ empezo, viaja }) => viaja - empezo)),
+    viaje: suma(envios.map(({ viaja, acaba }) => acaba - viaja)),
+    calculo: suma(calculos.map(({ empezo, acaba }) => acaba - empezo)),
+  }).toEqual(ocupado);
+  // Por el cable va un envío detrás de otro, y en la tarjeta, un cálculo detrás de otro.
+  for (const tareas of [envios, calculos])
+    for (const [i, { empezo }] of tareas.entries())
+      expect(empezo).toBeGreaterThanOrEqual(tareas[i - 1]?.acaba ?? 0);
+});
+
 test.prop([configuracion])(
   'nunca se tarda menos que lo que necesita el cable, ni que el cálculo',
   (partida) => {

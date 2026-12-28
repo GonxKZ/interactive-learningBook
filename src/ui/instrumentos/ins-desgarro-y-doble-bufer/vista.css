@@ -224,8 +224,17 @@
     }
   }
 
-  /* En un teléfono pequeño, el dibujo comparte la hoja con el rótulo de su historia y con la tira, y va justo. */
-  @media (max-width: 22rem) {
+  /*
+   * En un teléfono pequeño, el dibujo comparte la hoja con el rótulo de su historia y con la tira, y en uno tumbado la
+   * página es muy baja. Va justo en los dos.
+   */
+  @media (max-height: 26rem) {
+    .haz {
+      --rotulo: 11px;
+    }
+  }
+
+  @media (max-width: 22rem), (max-height: 26rem) {
     .haz {
       --letrero: 1.1em;
       gap: 1px;

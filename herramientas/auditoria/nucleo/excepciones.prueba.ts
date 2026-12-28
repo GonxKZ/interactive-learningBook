@@ -30,7 +30,7 @@ describe('declaración en el atributo data-auditoria', () => {
 
   it('una clase que no existe, o algo que no es una excepción, se avisa', () => {
     expect(leerDeclaracion('permite-solapes: la flecha cruza el rótulo').errores).toEqual([
-      '«permite-solapes»: no hay ninguna clase de defecto «solapes» (la lista está en docs/guias/calidad.md)',
+      '«permite-solapes»: no hay ninguna clase de defecto «solapes» (la lista está en docs/guias/auditoria-visual.md)',
     ]);
     expect(leerDeclaracion('ignora-todo: porque sí, claro que sí').errores).toEqual([
       '«ignora-todo» no es una excepción: todas empiezan por «permite-»',
@@ -104,7 +104,7 @@ describe('perdonar defectos', () => {
     expect(quedan.map(({ clase, mensaje }) => [clase, mensaje])).toEqual([
       [
         'excepcion',
-        '#otro: «permite-cosa»: no hay ninguna clase de defecto «cosa» (la lista está en docs/guias/calidad.md)',
+        '#otro: «permite-cosa»: no hay ninguna clase de defecto «cosa» (la lista está en docs/guias/auditoria-visual.md)',
       ],
     ]);
   });

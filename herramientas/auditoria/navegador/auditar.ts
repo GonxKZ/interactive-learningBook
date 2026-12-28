@@ -33,6 +33,7 @@ import {
   quitarFondosDeImpresion,
   saltosAnotados,
 } from './en-pagina.ts';
+import { fotografiar } from './foto.ts';
 import type { Salto } from './en-pagina.ts';
 import { medir } from './medidor.ts';
 
@@ -257,13 +258,16 @@ function franjas(
 }
 
 async function capturar(pagina: Page, caja: Caja, estilo: string): Promise<Buffer> {
-  return pagina.screenshot({
-    clip: { x: caja.x, y: caja.y, width: caja.ancho, height: caja.alto },
-    fullPage: true,
-    animations: 'disabled',
-    caret: 'hide',
-    style: estilo,
-  });
+  return fotografiar(({ timeout }) =>
+    pagina.screenshot({
+      clip: { x: caja.x, y: caja.y, width: caja.ancho, height: caja.alto },
+      fullPage: true,
+      animations: 'disabled',
+      caret: 'hide',
+      style: estilo,
+      timeout,
+    }),
+  );
 }
 
 /**

@@ -233,6 +233,7 @@ const lamina: Lamina = {
   omite: [
     'Lo que pasa antes, desde que llega el texto en SQL hasta que se decide buscar por el número.',
     'La caché de archivos del sistema, que está entre los marcos y el disco y puede tener otra copia de la página.',
+    'Las 12 352 fichas del archivo. En el cajón hay una por cada 64 páginas, y los marcos de una base de datos son miles.',
   ],
   fuentes: [VIDA, MARCOS, FIJAR, ARBOL, PAGINA, FILA],
 };

@@ -69,7 +69,7 @@ export function comoQuedaEnLaMemoria(sucesos: readonly Suceso[], campo: CampoPue
       return { como: 'nuevo', valia: null };
     if (suceso.tipo !== 'paso' || suceso.paso !== 'guarda') continue;
     if (suceso.campo.nombre === campo.nombre) return { como: 'nuevo', valia: null };
-    const pisado = suceso.pisados.find((uno) => uno.campo.nombre === campo.nombre);
+    const pisado = suceso.cambiados.find((uno) => uno.campo.nombre === campo.nombre);
     if (pisado !== undefined) return { como: 'pisado', valia: pisado.antes };
   }
   return null;

@@ -175,6 +175,15 @@ describe('poner un valor a mano', () => {
     expect(contar(hecho)).not.toMatch(/otro hilo/u);
   });
 
+  test('si su campo ya valía lo que guarda, solo nombra el que se ha llevado por delante', () => {
+    const hecho = dar(inicial, poner('z', 0), ...hilos(0, 0), poner('x', -1), ...hilos(0, 0));
+    expect(contar(hecho)).toMatch(/`x` valía 7 y vuelve a valer 5/u);
+    expect(motor.narrar(hecho.sucesos[0] ?? { tipo: 'no-existe' }).piezas).toEqual([
+      'hilo-0',
+      'memoria/palabra-0/x',
+    ]);
+  });
+
   test('si cambias tú el campo del hilo, ya no se le exige que encuentre lo que escribió', () => {
     const despues = dar(inicial, ...hilos(0, 0, 0, 0)).estado;
     expect(exigidos(despues)).toHaveLength(2);

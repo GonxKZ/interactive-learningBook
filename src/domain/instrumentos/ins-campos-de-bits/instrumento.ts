@@ -59,8 +59,8 @@ export type Accion =
 const PASOS = ['trae', 'vacia', 'coloca', 'guarda'] as const;
 type Paso = (typeof PASOS)[number];
 
-/** Un campo ajeno que ha cambiado al guardar la palabra. */
-interface Pisado {
+/** Un campo que vale otra cosa después de guardar la palabra. */
+interface Cambiado {
   readonly campo: CampoPuesto;
   readonly antes: number;
   readonly despues: number;
@@ -74,7 +74,7 @@ export type Suceso =
       readonly campo: CampoPuesto;
       readonly registro: number;
       readonly nuevo: number;
-      readonly pisados: readonly Pisado[];
+      readonly cambiados: readonly Cambiado[];
     }
   | {
       readonly tipo: 'puesto';
@@ -145,11 +145,11 @@ function avanzar(estado: Estado, cual: number): Hecho {
   const enMemoria = estado.memoria[campo.palabra] ?? 0;
   const despues = darPaso(paso, hilo, campo, enMemoria);
   const registro = despues.registro ?? enMemoria;
-  const pisados =
+  const cambiados =
     paso === 'guarda'
       ? estado.campos
-          .filter(({ palabra, nombre }) => palabra === campo.palabra && nombre !== campo.nombre)
-          .map((otro) => ({ campo: otro, antes: leer(enMemoria, otro), despues: leer(registro, otro) }))
+          .filter(({ palabra }) => palabra === campo.palabra)
+          .map((uno) => ({ campo: uno, antes: leer(enMemoria, uno), despues: leer(registro, uno) }))
           .filter(({ antes, despues: queda }) => antes !== queda)
       : [];
   return {
@@ -161,7 +161,7 @@ function avanzar(estado: Estado, cual: number): Hecho {
       ),
       accesos: estado.accesos + (paso === 'trae' || paso === 'guarda' ? 1 : 0),
     },
-    sucesos: [{ tipo: 'paso', paso, hilo: cual, campo, registro, nuevo: despues.nuevo ?? 0, pisados }],
+    sucesos: [{ tipo: 'paso', paso, hilo: cual, campo, registro, nuevo: despues.nuevo ?? 0, cambiados }],
   };
 }
 
@@ -228,7 +228,7 @@ function contarPaso({
   campo,
   registro,
   nuevo,
-  pisados,
+  cambiados,
 }: Extract<Suceso, { tipo: 'paso' }>): string {
   const quien = `El hilo ${hilo + 1}`;
   switch (paso) {
@@ -239,9 +239,12 @@ function contarPaso({
     case 'coloca':
       return `${quien} desplaza el ${nuevo} hasta su sitio y lo mete con un \`or\`. El registro vale \`${enHexadecimal(registro)}\`.`;
     case 'guarda': {
-      const perdidos = pisados.map(
-        ({ campo: otro, antes, despues }) => `\`${otro.nombre}\` valía ${antes} y vuelve a valer ${despues}`,
-      );
+      const perdidos = cambiados
+        .filter(({ campo: otro }) => otro.nombre !== campo.nombre)
+        .map(
+          ({ campo: otro, antes, despues }) =>
+            `\`${otro.nombre}\` valía ${antes} y vuelve a valer ${despues}`,
+        );
       return perdidos.length === 0
         ? `${quien} guarda la palabra. \`${campo.nombre}\` vale ${nuevo} y el resto queda como estaba.`
         : `${quien} guarda la palabra, y con ella lo que había en los demás campos cuando la trajo. ${perdidos.join('; ')}. Se ha perdido lo que se había escrito ahí mientras tanto.`;
@@ -249,11 +252,9 @@ function contarPaso({
   }
 }
 
-const piezasDe = ({ paso, hilo, campo, pisados }: Extract<Suceso, { tipo: 'paso' }>): readonly IdPieza[] => [
+const piezasDe = ({ paso, hilo, cambiados }: Extract<Suceso, { tipo: 'paso' }>): readonly IdPieza[] => [
   `hilo-${hilo}`,
-  ...(paso === 'guarda'
-    ? [idDeCampo(campo), ...pisados.map((pisado) => idDeCampo(pisado.campo))]
-    : [`hilo-${hilo}/registro`]),
+  ...(paso === 'guarda' ? cambiados.map(({ campo }) => idDeCampo(campo)) : [`hilo-${hilo}/registro`]),
 ];
 
 function narrar(suceso: Suceso): Narracion {

@@ -1,6 +1,7 @@
 /**
- * La tapa y el primer pliego, construidos de verdad y abiertos en Chrome: se abre con el ratón, con el dedo y con el
- * teclado, todo cabe en su página en cualquier ventana, y sin JavaScript o sin movimiento se lee lo mismo.
+ * La tapa, los dos primeros pliegos y el viaje de la H, construidos de verdad y abiertos en Chrome: se abre con el ratón,
+ * con el dedo y con el teclado, todo cabe en su página en cualquier ventana, y sin JavaScript o sin movimiento se lee lo
+ * mismo.
  */
 import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
@@ -26,7 +27,7 @@ const VENTANAS = [
 type Punto = readonly [x: number, y: number];
 
 test.describe.configure({ mode: 'serial' });
-// Con la tarjeta gráfica del equipo. Donde no la hay, como en la CI, la tecla lleva a los grabados.
+// Con la tarjeta gráfica del equipo. Donde no la hay, como en la CI, la tecla lleva a las seis paradas.
 test.use({ launchOptions: { args: ['--use-angle=gl', '--enable-gpu', '--ignore-gpu-blocklist'] } });
 let servidor: Servidor;
 test.beforeAll(async () => {
@@ -76,7 +77,8 @@ test('con la tapa puesta solo se pide lo que se ve: los dibujos esperan a que ha
   expect(dibujos(DE_LA_VUELTA)).toEqual([]);
   await tapa(page).click();
   await abierto(page);
-  await expect.poll(() => dibujos(DE_LA_VUELTA).length).toBe(6);
+  // La del ordenador con la frase escrita y las de las seis paradas.
+  await expect.poll(() => dibujos(DE_LA_VUELTA).length).toBe(7);
 });
 
 test('al llegar se piden menos de 60 KB de JavaScript, y nada cambia de sitio', async ({ browser }, info) => {
@@ -181,7 +183,7 @@ test('sin movimiento, la tapa se quita de golpe y la línea ya está escrita', a
   await contexto.close();
 });
 
-test('sin JavaScript no hay tapa: están el título, las seis láminas y lo que se ha cambiado', async ({
+test('sin JavaScript no hay tapa: están el título y las seis paradas, y lo que cuentan se lee entero', async ({
   browser,
 }) => {
   const contexto = await browser.newContext({ javaScriptEnabled: false });
@@ -189,8 +191,16 @@ test('sin JavaScript no hay tapa: están el título, las seis láminas y lo que 
   await pagina.goto(servidor.origen);
   await expect(tapa(pagina)).toBeHidden();
   await expect(pagina.getByRole('heading', { level: 1, name: 'Estratos' })).toBeVisible();
-  await expect(pagina.locator('.parada figcaption')).toHaveCount(6);
   await expect(pagina.locator('[data-intro]').first()).toBeHidden();
+  const paradas = await pagina
+    .locator('.etapas a')
+    .evaluateAll((todas) => todas.map((una) => una.getAttribute('href')?.split('#')[1] ?? ''));
+  expect(paradas).toHaveLength(6);
+  await pagina.goto(`${servidor.origen}/descenso/`);
+  for (const parada of paradas) await expect(pagina.locator(`h2[id="${parada}"]`), parada).toHaveCount(1);
+  await expect(pagina.locator('.fotograma figcaption')).toHaveCount(8);
+  // Cada dibujo que se toca trae escrito lo que cuenta: sin guion se lee debajo de él.
+  await expect(pagina.locator('.levantable')).toHaveCount(6);
   await contexto.close();
 });
 
@@ -330,15 +340,135 @@ for (const letra of [125, 150, 200])
               return ancho > 1 && alto > 1 ? [`${una.que} y ${otra.que} se pisan`] : [];
             }),
           ),
-          ...[...document.querySelectorAll('.paginas .parada__imagen')].flatMap((lamina) => {
-            const { height } = lamina.getBoundingClientRect();
-            return height < 60 ? [`una lámina del descenso mide ${Math.round(height)} de alto`] : [];
+          ...[...document.querySelectorAll('.paginas .viaje__imagen')].flatMap((imagen) => {
+            const { height } = imagen.getBoundingClientRect();
+            return height < 60 ? [`la imagen del viaje mide ${Math.round(height)} de alto`] : [];
           }),
         ];
       });
       expect(malo, `a ${ventana.width} × ${ventana.height}`).toEqual([]);
     }
   });
+
+test('a la vuelta de la hoja, la pregunta y las seis paradas se leen enteras, también con la letra grande', async ({
+  page,
+}) => {
+  test.setTimeout(180_000);
+  await page.goto(`${servidor.origen}#descenso`);
+  await abierto(page);
+  for (const letra of [100, 150, 200])
+    for (const ventana of [...VENTANAS, { width: 360, height: 740 }, { width: 1366, height: 768 }]) {
+      await page.setViewportSize(ventana);
+      await page.evaluate((tanto) => {
+        document.documentElement.style.fontSize = `${tanto}%`;
+      }, letra);
+      // El libro se compone otra vez en cuanto ve que ha cambiado.
+      await page.waitForTimeout(400);
+      const malo = await page.evaluate(() => {
+        const paginas = document.querySelector('.paginas');
+        const hoja = document.querySelector('.hojas')?.getBoundingClientRect();
+        if (paginas === null || hoja === undefined) return ['no hay libro'];
+        const textos = [
+          ...paginas.querySelectorAll<HTMLElement>('.viaje > :is(h2, p), .etapas__titulo, .etapas__pregunta'),
+        ].map((uno) => ({ que: uno.textContent.trim().slice(0, 30), cajas: [...uno.getClientRects()] }));
+        const seSalen = textos.flatMap(({ que, cajas }) =>
+          cajas.length === 0 || cajas.some(({ top, bottom }) => top < hoja.top || bottom > hoja.bottom)
+            ? [`${que}: se sale`]
+            : [],
+        );
+        const sePisan = textos.flatMap(({ que, cajas }, i) =>
+          textos
+            .slice(i + 1)
+            .flatMap((otro) =>
+              cajas.some((una) =>
+                otro.cajas.some(
+                  (suya) =>
+                    Math.min(una.right, suya.right) - Math.max(una.left, suya.left) > 1 &&
+                    Math.min(una.bottom, suya.bottom) - Math.max(una.top, suya.top) > 1,
+                ),
+              )
+                ? [`${que} y ${otro.que}: se pisan`]
+                : [],
+            ),
+        );
+        return [...(textos.length < 12 ? ['faltan paradas'] : []), ...seSalen, ...sePisan];
+      });
+      expect(malo, `a ${ventana.width} × ${ventana.height} y al ${letra} %`).toEqual([]);
+    }
+});
+
+test('cada parada lleva a la página en la que empieza a contarse', async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await page.goto(`${servidor.origen}#descenso`);
+  await abierto(page);
+  const paradas = await page
+    .locator('.paginas .etapas a')
+    .evaluateAll((todas) => todas.map((una) => una.getAttribute('href') ?? ''));
+  expect(paradas).toHaveLength(6);
+  for (const parada of paradas) {
+    await page.goto(`${servidor.origen}${parada}`);
+    await expect(page.locator(`.paginas h2[id="${parada.split('#')[1]}"]`), parada).toBeInViewport({
+      ratio: 0.9,
+    });
+  }
+});
+
+test('en el viaje de la H ninguna página se queda a medias, y detrás de la última no hay otra en blanco', async ({
+  page,
+}) => {
+  test.setTimeout(240_000);
+  for (const ventana of [
+    { width: 1366, height: 768 },
+    { width: 1920, height: 1080 },
+    { width: 820, height: 1180 },
+    { width: 390, height: 844 },
+  ]) {
+    await page.setViewportSize(ventana);
+    await page.goto(`${servidor.origen}/descenso/`);
+    await page.evaluate(() => document.fonts.ready);
+    // Compuesto el libro, dice en qué página se está a quien no lo ve.
+    await expect(page.locator('[data-aviso]')).toHaveText(/^Página \d+ de \d+$/u);
+    await page.evaluate(
+      () =>
+        new Promise((listo) => {
+          requestAnimationFrame(() => requestAnimationFrame(listo));
+        }),
+    );
+    const { llenas, total, hojas } = await page.evaluate(() => {
+      const paginas = document.querySelector<HTMLElement>('.paginas');
+      const libro = document.querySelector('[data-libro]');
+      if (paginas === null || libro === null) throw new Error('no hay libro');
+      const { left, top } = paginas.getBoundingClientRect();
+      const { paddingTop, paddingBottom } = getComputedStyle(paginas);
+      const cabe = paginas.clientHeight - Number.parseFloat(paddingTop) - Number.parseFloat(paddingBottom);
+      const alAbrir = Number(getComputedStyle(libro).getPropertyValue('--hojas'));
+      const ancho = paginas.clientWidth / alAbrir;
+      const finales = new Map<number, number>();
+      for (const uno of paginas.children)
+        for (const trozo of uno.getClientRects()) {
+          if (trozo.width === 0 || trozo.height === 0) continue;
+          const pagina = Math.floor((trozo.left + trozo.width / 2 - left + paginas.scrollLeft) / ancho) + 1;
+          finales.set(pagina, Math.max(finales.get(pagina) ?? 0, trozo.bottom - top));
+        }
+      return {
+        llenas: [...finales]
+          .toSorted(([a], [b]) => a - b)
+          .map(([pagina, final]) => ({ pagina, llena: (final - Number.parseFloat(paddingTop)) / cabe })),
+        total: Math.round(paginas.scrollWidth / ancho),
+        hojas: alAbrir,
+      };
+    });
+    const donde = `a ${ventana.width} × ${ventana.height}`;
+    expect(llenas.length, donde).toBeGreaterThan(20);
+    expect(
+      llenas.slice(0, -1).filter(({ llena }) => llena < 0.5),
+      donde,
+    ).toEqual([]);
+    const ultima = llenas.at(-1)?.pagina ?? 0;
+    expect(total, donde).toBe(Math.ceil(ultima / hojas) * hojas);
+  }
+});
 
 test('en el perfil, lo que mide el dibujo no pisa ningún nombre, tampoco con la letra grande', async ({
   page,
@@ -524,14 +654,13 @@ test('la tecla del dibujo se puede pulsar con el dedo', async ({ page }) => {
   expect(caja?.height).toBeGreaterThanOrEqual(40);
 });
 
-/** Espera a que la tecla haga lo suyo. Devuelve si ha salido la película o si, sin 3D, se ha ido a los grabados. */
+/** Espera a que la tecla haga lo suyo. Devuelve si ha salido la película o si, sin 3D, se ha ido a las seis paradas. */
 async function saleLaPelicula(pagina: Page): Promise<boolean> {
   await pagina.waitForFunction(
     () => {
-      const grabados = document.querySelector('#descenso')?.getBoundingClientRect();
-      const seVen =
-        grabados !== undefined && grabados.width > 0 && grabados.left >= 0 && grabados.right <= innerWidth;
-      return document.documentElement.dataset['rodando'] !== undefined || seVen;
+      const viaje = document.querySelector('#descenso')?.getBoundingClientRect();
+      const seVe = viaje !== undefined && viaje.width > 0 && viaje.left >= 0 && viaje.right <= innerWidth;
+      return document.documentElement.dataset['rodando'] !== undefined || seVe;
     },
     null,
     { timeout: 60_000 },
@@ -539,7 +668,7 @@ async function saleLaPelicula(pagina: Page): Promise<boolean> {
   return (await pagina.locator('html[data-rodando]').count()) > 0;
 }
 
-test('al pulsar Intro sale la película o, si aquí no se puede pintar, se llega a las seis láminas', async ({
+test('al pulsar Intro sale la película o, si aquí no se puede pintar, se llega a las seis paradas', async ({
   page,
 }) => {
   test.setTimeout(90_000);
@@ -662,7 +791,7 @@ test('si los avisos de que el lienzo se ve llegan tarde y juntos, la película s
   expect(await saleLaPelicula(page)).toBe(true);
 });
 
-test('si el guion de la película no llega, la tecla lleva a las seis láminas', async ({ page }) => {
+test('si el guion de la película no llega, la tecla lleva a las seis paradas', async ({ page }) => {
   const errores: string[] = [];
   page.on('pageerror', ({ message }) => errores.push(message));
   // Le pasa a quien tiene la página abierta cuando se publica otra versión: el archivo ya no se llama igual.
@@ -870,25 +999,26 @@ test('la película sale del grabado y vuelve a él fundiéndose, sin cambiar un 
   await expect(page.locator('.paginas .plancha[data-plancha="ancha"]')).toHaveCSS('opacity', '1');
 });
 
-/** A qué altura están el título de los grabados y los tres de su página, en cuanto se ven dentro de `donde`. */
-const alturasDeLosGrabados = (pagina: Page, donde: string): Promise<readonly (readonly number[])[]> =>
+/** A qué altura está cada cosa de la página en la que empieza el viaje, en cuanto se ve dentro de `donde`. */
+const alturasDelViaje = (pagina: Page, donde: string): Promise<readonly (readonly number[])[]> =>
   pagina.evaluate(
     (selector) =>
       new Promise<number[][]>((listo) => {
         const mirar = (): void => {
           // Mientras la hoja sube, su reverso está oculto y todo mide cero.
-          const titulo = [...document.querySelectorAll<HTMLElement>(`${selector} h2:has(+ .parada)`)].find(
+          const viaje = [...document.querySelectorAll<HTMLElement>(`${selector} .viaje`)].find(
             ({ offsetHeight }) => offsetHeight > 0,
           );
-          const texto = titulo?.parentElement;
-          if (titulo === undefined || !(texto instanceof HTMLElement)) {
+          if (viaje === undefined) {
             requestAnimationFrame(mirar);
             return;
           }
-          const grabados = texto.querySelectorAll<HTMLElement>('.parada[data-lado="izquierda"]');
-          const encima = titulo.offsetParent === texto ? 0 : texto.offsetTop;
           listo(
-            [titulo, ...grabados].map(({ offsetTop, offsetHeight }) => [offsetTop - encima, offsetHeight]),
+            [...viaje.children].flatMap((cosa) => {
+              if (!(cosa instanceof HTMLElement) || cosa.offsetHeight === 0) return [];
+              const encima = cosa.offsetParent === viaje ? 0 : viaje.offsetTop;
+              return [[cosa.offsetTop - encima, cosa.offsetHeight]];
+            }),
           );
         };
         mirar();
@@ -896,7 +1026,7 @@ const alturasDeLosGrabados = (pagina: Page, donde: string): Promise<readonly (re
     donde,
   );
 
-test('la hoja que gira lleva las láminas en el mismo sitio que la página que se queda', async ({ page }) => {
+test('la hoja que gira lleva el viaje en el mismo sitio que la página que se queda', async ({ page }) => {
   await page.setViewportSize({ width: 1920, height: 1080 });
   await page.goto(`${servidor.origen}#p1`);
   await abierto(page);
@@ -906,11 +1036,12 @@ test('la hoja que gira lleva las láminas en el mismo sitio que la página que s
   await page.mouse.move(esquina.x + esquina.width / 2, esquina.y + esquina.height / 2);
   await page.mouse.down();
   await page.mouse.move(600, 800, { steps: 8 });
-  const enLaHoja = await alturasDeLosGrabados(page, '[data-cara="reverso"]');
+  const enLaHoja = await alturasDelViaje(page, '[data-cara="reverso"]');
   await page.mouse.up();
   await expect(page.locator('.franja')).toHaveCount(0);
-  expect(enLaHoja).toHaveLength(4);
-  expect(enLaHoja).toEqual(await alturasDeLosGrabados(page, 'main'));
+  // La imagen, el título, la pregunta, dos párrafos y el enlace.
+  expect(enLaHoja).toHaveLength(6);
+  expect(enLaHoja).toEqual(await alturasDelViaje(page, 'main'));
 });
 
 /** Lleva un dedo de un sitio a otro. Playwright solo sabe dar toques. */
@@ -931,7 +1062,7 @@ async function arrastrar(pagina: Page, [x0, y0]: Punto, [x1, y1]: Punto): Promis
 test.describe('con el dedo', () => {
   test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
 
-  /** Toca la tecla Intro del dibujo. Donde no se puede pintar en 3D lleva a los grabados, y no hay más que probar. */
+  /** Toca la tecla Intro del dibujo. Donde no se puede pintar en 3D lleva a las seis paradas, y no hay más que probar. */
   async function ponerLaPelicula(pagina: Page): Promise<void> {
     await pagina.goto(`${servidor.origen}#p1`);
     await abierto(pagina);
@@ -1008,11 +1139,16 @@ test.describe('con el dedo', () => {
   });
 });
 
-test('no hay faltas de accesibilidad, ni con el libro cerrado ni abierto', async ({ page }) => {
+test('no hay faltas de accesibilidad con el libro cerrado, abierto ni en el viaje de la H', async ({
+  page,
+}) => {
+  test.setTimeout(120_000);
   await page.goto(servidor.origen);
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   await tapa(page).click();
   await abierto(page);
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  await page.goto(`${servidor.origen}/descenso/`);
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 });
 

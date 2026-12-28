@@ -701,7 +701,7 @@ test('nada se sale de su página, tampoco con la letra al 200 %', async ({ page 
       return [document.documentElement.scrollWidth > innerWidth ? 'la ventana' : [], fuera].flat();
     });
   for (const width of ANCHOS) {
-    for (const ruta of [CAPITULO, '/volumenes/', '/volumenes/2/', '/glosario/ambito/']) {
+    for (const ruta of [CAPITULO, '/descenso/', '/volumenes/', '/volumenes/2/', '/glosario/ambito/']) {
       await abrir(page, { width, height: 900 }, ruta);
       expect(await seSalen(), `${ruta} a ${width} px`).toEqual([]);
       await page.addStyleTag({ content: 'html { font-size: 200% }' });

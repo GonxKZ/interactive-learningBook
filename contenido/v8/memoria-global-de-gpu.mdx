@@ -165,11 +165,15 @@ Es la columna del medio. Pasa de 1439 a 252 con solo 4 MiB más.
 
 Parece que con 36 MiB tendría que encontrarse ya en la caché la mayor parte. Pero cuando la L2 se llena tiene que echar algo, y si echa lo que hace más tiempo que no se usa, echa justo lo que se va a pedir a continuación. Al volver al principio, el principio ya no está. <Epi c="observacion">Aquí se ve ese comportamiento, aunque NVIDIA no publica con qué criterio elige la L2 a quién echar.</Epi> Es lo mismo que le pasa a una <C id="cache">caché de CPU</C> cuando se recorre un vector un poco más grande que ella.
 
+<Instrumento id="ins-escalon-de-la-l2" escena="un-poco-mas" />
+
 De ahí sale una manera de trabajar. Si un kernel tiene que dar varias pasadas a 200 MiB, le conviene dar todas las suyas a un trozo que quepa en la L2 antes de pasar al siguiente. En la CPU se llama <T id="teselado">teselado</T>, y es la misma idea.
+
+<Instrumento id="ins-escalon-de-la-l2" escena="partirlo" />
 
 En esta mesa puedes cambiar el tamaño del trozo y el número de pasadas:
 
-<Instrumento id="ins-escalon-de-la-l2" />
+<Instrumento id="ins-escalon-de-la-l2" escena="libre" />
 
 ## Guardar sitio en la L2
 

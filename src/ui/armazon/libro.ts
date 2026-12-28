@@ -132,7 +132,7 @@ export function abrirLibro(libro: HTMLElement): void {
    * una hoja de estilo: al cambiar cualquiera, Chrome da por nuevas todas las letras y compone el capítulo desde cero.
    */
   const ponerTope = (pixeles: number): void => {
-    paginas.style.setProperty('--tope-del-libro', `${String(pixeles)}px`);
+    paginas.style.setProperty('--tope-del-libro', '0px');
   };
 
   function componer(): void {

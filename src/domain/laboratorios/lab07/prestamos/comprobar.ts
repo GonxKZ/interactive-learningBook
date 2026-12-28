@@ -86,7 +86,7 @@ export interface Vacios {
  * dura hasta que se cierra el bloque de quien lo lleva, como antes.
  */
 export type Reglas = 'usos' | 'llaves';
-/** Con `polonius` se cuenta por caminos, que es lo que hace `rustc` con `-Zpolonius=next`. No se elige en la mesa. */
+/** Con `polonius` se cuenta por caminos, como en `polonius.ts`. No se elige en la mesa. */
 export type Cuenta = Reglas | 'polonius';
 
 /** Quién exige que una región dure, y en qué línea. */

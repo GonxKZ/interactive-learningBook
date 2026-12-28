@@ -3,7 +3,8 @@
  * ha podido salir. En un punto, un préstamo está en pie si lo tiene alguna de las que todavía se van a usar.
  *
  * Es la de Niko Matsakis de 2018, sin nada de lo que se hizo después para que fuera más deprisa. Con los programas de la
- * mesa sobra.
+ * mesa sobra. La que `rustc` guarda detrás de `-Zpolonius=next` sigue la misma idea y no es la misma, y por eso
+ * `contrastar.ts` le pregunta por cada programa.
  */
 import { ESTATICA, regionesDe } from './mir.ts';
 import type { Cuerpo, Region } from './mir.ts';

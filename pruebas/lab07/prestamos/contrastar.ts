@@ -3,9 +3,9 @@
  *
  *   node pruebas/lab07/prestamos/contrastar.ts [familia]
  *
-  * Con el nombre de una familia (`casos`, `sueltos`, `cuidadosos`, `firmas`, `anidados`, `caminos` o `negados`) repite esa
+ * Con el nombre de una familia (`casos`, `sueltos`, `cuidadosos`, `firmas`, `anidados`, `caminos` o `negados`) repite esa
  * y deja las demás como están. Los `casos` y los `caminos` se preguntan dos veces: la segunda, con Polonius.
-
+ *
  * El resultado queda en `realidad.json`, y `contraste.prueba.ts` comprueba el motor contra él sin necesitar Rust.
  */
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';

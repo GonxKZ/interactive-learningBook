@@ -170,13 +170,14 @@ function bandejaDe(cual: number, y: number, piso: number): readonly Solido[] {
     caja(
       `${String(cual)}/numero`,
       'particion',
-      [-ancho / 2 + 3.8, y - 0.12, z + fondo / 2 + 0.5],
-      [7.6, 0.12, 1.35],
+      [-ancho / 2 + 4.3, y - 0.12, z + fondo / 2 + 0.5],
+      [8.6, 0.12, 1.35],
       'papel',
       {
         ...mas,
         giro: [50, 0, 0],
-        impresos: [letra(`partición ${String(cual)}`, 1.1, [0, 0], { letra: 'interfaz' })],
+        // Deja sitio a la izquierda para el hilo que baja a la L1.
+        impresos: [letra(`partición ${String(cual)}`, 1.1, [0.75, 0], { letra: 'interfaz' })],
       },
     ),
   ];
@@ -414,8 +415,9 @@ function deTodas(estado: Estado): readonly Solido[] {
     ...flecha(
       'viaje/pide',
       'carga',
-      [-14.1, ALTO + 0.95, FILA.unidades + 0.4],
-      [-10.4, SUELO + 0.9, DELANTE - 1.15],
+      // Cae por el borde, donde no hay letra.
+      [-18.9, ALTO + 0.95, FILA.unidades + 0.4],
+      [-19.7, SUELO + 0.9, DELANTE - 0.6],
       {
         arco: 4.2,
         radio: 0.13,
@@ -439,17 +441,35 @@ function deTodas(estado: Estado): readonly Solido[] {
         SALE,
       ),
     ),
-    // Las direcciones van a las unidades de carga, ocho a cada una.
-    ...[0, 1, 2, 3].flatMap((cual) =>
-      flecha(
-        `viaje/direcciones/${String(cual)}`,
-        'carga',
-        [xDelCarril(8 * cual + 3.5), ALTO + 0.35, FILA.leidos + 0.2],
-        [-18.6 + 1.5 * cual, ALTO + 0.95, FILA.unidades],
-        { arco: 1.4 + 0.5 * cual, radio: 0.09, tendida: viaje === 'pide' },
-        SALE,
-      ),
+    ...(viaje === 'pide' ? direcciones() : []),
+  ];
+}
+
+/** Salen de `R5` por delante de su letrero, ocho para cada una de las cuatro unidades de carga. */
+function direcciones(): readonly Solido[] {
+  const [y, z] = [ALTO + 0.02, FILA.leidos + 1] as const;
+  const [primera, ultima] = [-18.6, xDelCarril(27.5)] as const;
+  const mas: Mas = { ...SALE, luz: 1 };
+  return [
+    caja(
+      'direcciones/pasan',
+      'carga',
+      [(primera + ultima) / 2, y, z],
+      [ultima - primera + 0.3, 0.2, 0.3],
+      'cobre',
+      mas,
     ),
+    varias(
+      'direcciones/salen',
+      'carga',
+      [xDelCarril(3.5), y, z - 0.42],
+      [0.3, 0.2, 0.55],
+      4,
+      8 * CARRIL,
+      'cobre',
+      mas,
+    ),
+    varias('direcciones/entran', 'carga', [primera, y, z + 0.32], [0.3, 0.2, 0.4], 4, 1.5, 'cobre', mas),
   ];
 }
 

@@ -348,7 +348,7 @@
   /* En una hoja ancha, lo escrito va al lado. */
   @container vista (min-width: 28rem) {
     .despertar {
-      grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+      grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
       grid-template-rows: auto auto;
       column-gap: var(--e4);
       font-size: 0.8125rem;

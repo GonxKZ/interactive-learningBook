@@ -13,7 +13,7 @@
       'quien suyo ajena .' var(--alta)
       'funciones propia ajena monton' var(--seis)
       'llega llega llega llega' auto
-      / minmax(0, 4.75rem) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr);
+      / minmax(0, 4.75rem) minmax(0, 1fr) minmax(0, 1.35fr) minmax(0, 1fr);
     column-gap: 0.375rem;
     max-block-size: calc(var(--alto-de-dibujo, 24rem) + 2 * var(--contorno));
     max-inline-size: 40rem;
@@ -56,8 +56,9 @@
     color: var(--tinta-secundaria);
     align-items: end;
     padding-block: 0.125rem;
-    font-size: 0.6875rem;
-    line-height: 0.75rem;
+    /* «consumidor» tiene que caber en su columna, que en un teléfono es estrecha. */
+    font-size: 0.625rem;
+    line-height: 0.6875rem;
     text-align: center;
   }
 
@@ -222,8 +223,9 @@
       line-height: 0.875rem;
     }
 
-    .corutinas__quien {
+    .corutinas :is(.corutinas__quien, .corutinas__sitios) {
       font-size: 0.75rem;
+      line-height: 0.875rem;
     }
 
     .corutinas__hace {
@@ -238,7 +240,7 @@
   /* Con la letra al doble en un teléfono, lo que cuesta cada valor va en otro renglón. */
   @container vista (max-width: 12rem) {
     .corutinas {
-      grid-template-columns: minmax(0, 1.5fr) repeat(3, minmax(0, 1fr));
+      grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1.5fr) minmax(0, 1fr);
       column-gap: 0.1875rem;
     }
 

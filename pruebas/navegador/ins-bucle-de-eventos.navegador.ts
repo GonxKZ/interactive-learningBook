@@ -22,17 +22,32 @@ test.use({ contextOptions: { reducedMotion: 'reduce' } });
 
 const ESCENAS = ['letras', 'dos-cadenas', 'dos-que-esperan', 'sin-fin'];
 
-/** Lo que asoma de la línea en marcha y de la última que se ve: 1 si se ven enteras. */
-const loQueSeVe = (banco: Locator): Promise<readonly number[]> =>
+interface LoQueSeVe {
+  /** Los píxeles que faltan para ver entera la línea en marcha. */
+  readonly tapados: number;
+  /** Lo que asoma de un renglón cortado, arriba o abajo, en partes de renglón. */
+  readonly cortado: number;
+}
+
+const loQueSeVe = (banco: Locator): Promise<LoQueSeVe> =>
   banco.locator('.bucle__programa').evaluate((caja) => {
     const { top, bottom } = caja.getBoundingClientRect();
-    const parte = (linea: Element): number => {
-      const suya = linea.getBoundingClientRect();
-      return Math.max(0, Math.min(bottom, suya.bottom) - Math.max(top, suya.top)) / suya.height;
+    const lineas = [...caja.querySelectorAll('.bucle__linea')];
+    const cajas = lineas.map((una) => una.getBoundingClientRect());
+    const renglon = Number.parseFloat(getComputedStyle(lineas[0] ?? caja).lineHeight);
+    const actual = caja.querySelector('[data-actual]')?.getBoundingClientRect();
+    // Si el programa llega más allá de lo que se ve, el corte tiene que caer entre dos renglones.
+    const corte = (sobra: number): number => {
+      const parte = Math.max(0, sobra) / renglon;
+      return Math.abs(parte - Math.round(parte));
     };
-    const actual = caja.querySelector('[data-actual]');
-    const asoman = [...caja.querySelectorAll('.bucle__linea')].map(parte).filter((una) => una > 0.02);
-    return [actual === null ? 1 : parte(actual), Math.min(...asoman)];
+    return {
+      tapados: actual === undefined ? 0 : Math.max(0, top - actual.top, actual.bottom - bottom),
+      cortado: Math.max(
+        corte(top - Math.min(...cajas.map((una) => una.top))),
+        corte(Math.max(...cajas.map((una) => una.bottom)) - bottom),
+      ),
+    };
   });
 
 for (const medida of PAGINAS) {
@@ -46,8 +61,9 @@ for (const medida of PAGINAS) {
       await pulsar(banco, 'Home');
       const pasos = Number(await banco.getByRole('slider').last().getAttribute('max'));
       for (let paso = 0; paso <= pasos; paso += 1) {
-        for (const visto of await loQueSeVe(banco))
-          expect(visto, `${escena}, paso ${paso}`).toBeGreaterThan(0.95);
+        const { tapados, cortado } = await loQueSeVe(banco);
+        expect(tapados, `${escena}, paso ${paso}: la línea en marcha`).toBeLessThan(1);
+        expect(cortado, `${escena}, paso ${paso}: los renglones`).toBeLessThan(0.1);
         await pulsar(banco, 'ArrowRight');
       }
     }

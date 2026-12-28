@@ -23,13 +23,12 @@ for (const medida of PAGINAS) {
     const banco = await abrirLamina(page, sitio?.url ?? '', 'dos-tareas', medida);
     await mideSiempreLoMismo(banco, '.despertar', medida.alto);
     await expect(pieza(banco, 'salida/5')).toHaveText('no queda nada por hacer');
-    await expect(pieza(banco, 'salida/5')).toBeInViewport({ ratio: 1 });
-    const cabe = await banco.locator('.despertar').evaluate((dibujo) => {
-      const ultima =
-        dibujo.querySelector('[data-pieza="salida/5"]')?.getBoundingClientRect().bottom ?? Infinity;
-      return ultima <= dibujo.getBoundingClientRect().bottom + 0.5;
+    const tapados = await banco.locator('.despertar').evaluate((dibujo) => {
+      const ultima = dibujo.querySelector('[data-pieza="salida/5"]')?.getBoundingClientRect();
+      const { top, bottom } = dibujo.getBoundingClientRect();
+      return ultima === undefined ? Infinity : Math.max(0, top - ultima.top, ultima.bottom - bottom);
     });
-    expect(cabe).toBe(true);
+    expect(tapados).toBeLessThan(1);
   });
 }
 

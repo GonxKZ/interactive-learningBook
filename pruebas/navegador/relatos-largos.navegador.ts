@@ -81,7 +81,12 @@ const leer = (page: Page): Promise<Hoja> =>
     const linea = suyo.parentElement?.querySelector('.linea-de-vuelta, .vuelta')?.getBoundingClientRect();
     const suelo =
       linea === undefined || linea.height === 0 ? marco.bottom : Math.min(marco.bottom, linea.top);
-    const textos = document.createTreeWalker(suyo, NodeFilter.SHOW_TEXT);
+    // Quien escucha la página oye también el nombre de cada obra citada, que no se ve y no cuenta aquí.
+    const textos = document.createTreeWalker(suyo, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, (nodo) => {
+      if (!(nodo instanceof Element)) return NodeFilter.FILTER_ACCEPT;
+      const { display, clipPath } = getComputedStyle(nodo);
+      return display === 'none' || clipPath !== 'none' ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_SKIP;
+    });
     const vistas: number[] = [];
     const cortadas: string[] = [];
     let todas = 0;

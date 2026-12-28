@@ -231,26 +231,9 @@ function caminos({ mira = [], caminos: abiertos = [] }: Estado): readonly Solido
   const x = nombreDe('mira').x;
   const baja = (id: string, pieza: Bloque, de: V3, a: V3): readonly Solido[] =>
     flecha(id, pieza, de, a, { arco: 0.7, radio: 0.1, tendida: programa }, { luz: 0 });
-  const sube = (
-    id: string,
-    camino: Camino,
-    pieza: string,
-    de: V3,
-    a: V3,
-    arco: number,
-  ): readonly Solido[] => {
-    const tendida = abiertos.includes(camino);
-    return flecha(id, pieza, de, a, { arco, radio: 0.12, tendida }, { luz: tendida ? 1 : 0 });
-  };
-  const deVuelta = (variable: Variable, hasta: number): readonly Solido[] =>
-    sube(
-      `vuelta-a-mira-${variable}`,
-      'vuelta-a-mira',
-      'vuelta/vivas',
-      [columnaX('vuelta', variable), SUELO + 0.7, renglonZ('vuelta', 'vivas') - 0.7],
-      [columnaX('mira', variable), SUELO + 0.1, hasta],
-      0.7,
-    );
+  /** Lo que hace falta detrás llega a la salida de `mira`, que es quien lo junta. */
+  const sube = (id: string, camino: Camino, de: V3, a: V3): readonly Solido[] =>
+    porElPasillo(id, 'mira/ecuacion', [de, a], { tendido: abiertos.includes(camino), radio: 0.12, luz: 1 });
   const enLaSalida = ARRIBA.mira + FONDO - 0.9;
   return [
     ...baja(
@@ -277,15 +260,19 @@ function caminos({ mira = [], caminos: abiertos = [] }: Estado): readonly Solido
       ],
       { tendido: programa, radio: 0.1 },
     ),
-    ...deVuelta('s', enLaSalida),
-    ...deVuelta('i.cuenta', enLaSalida),
+    ...(['s', 'i.cuenta'] as const).flatMap((variable) =>
+      sube(
+        `vuelta-a-mira-${variable}`,
+        'vuelta-a-mira',
+        [columnaX('vuelta', variable), SUELO + 0.7, renglonZ('vuelta', 'vivas') - 0.7],
+        [columnaX('mira', variable), SUELO + 0.2, enLaSalida],
+      ),
+    ),
     ...sube(
       'fin-a-mira-s',
       'fin-a-mira',
-      'fin/vivas',
       [columnaX('fin', 's') + 1.6, SUELO + 0.7, renglonZ('fin', 'vivas') - 0.7],
-      [columnaX('mira', 's') - 1.8, SUELO + 0.1, enLaSalida],
-      0.9,
+      [columnaX('mira', 's') - 1.8, SUELO + 0.2, enLaSalida],
     ),
     // Entra por la salida de la vuelta, y en su columna no hay ningún muro.
     ...porElPasillo(

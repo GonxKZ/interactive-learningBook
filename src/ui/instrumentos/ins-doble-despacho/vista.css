@@ -1,0 +1,247 @@
+/* Una rejilla de casillas, con los archivos a lo ancho o a lo alto. */
+@import '../formas/formas.css';
+
+@layer componentes {
+  /* Con las separaciones de siempre no cabría entero en un teléfono. */
+  .formas:has(> .despacho-ancho) {
+    gap: 0.5rem;
+  }
+
+  /* — Cómo está escrito ———————————————————————————————————————————————————————— */
+
+  .despacho-maneras {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: 0.25rem;
+  }
+
+  .despacho-maneras > div {
+    display: grid;
+    row-gap: 2px;
+  }
+
+  /* Con la letra al doble, una debajo de otra. */
+  @container vista (max-width: 12rem) {
+    .despacho-maneras {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .despacho-maneras button,
+  .despacho-final button {
+    box-sizing: border-box;
+    min-inline-size: 2.75rem;
+    min-block-size: 2.75rem;
+    padding: 0 0.25rem;
+    border: var(--trazo) solid var(--linea-firme);
+    border-radius: 3px;
+    background: var(--papel-elevado);
+    color: var(--tinta);
+    font-family: var(--letra-interfaz);
+    font-size: 0.75rem;
+    line-height: 1.1;
+  }
+
+  .despacho-maneras button[aria-pressed='true'],
+  .despacho-final button[aria-pressed='true'] {
+    border-color: var(--acento);
+    background: var(--acento);
+    color: var(--sobre-acento);
+  }
+
+  .despacho-maneras button:enabled,
+  .despacho-final button:enabled {
+    cursor: pointer;
+  }
+
+  .despacho-rotulo {
+    font-family: var(--letra-interfaz);
+    font-size: 0.75rem;
+    text-align: center;
+  }
+
+  .despacho-maneras > [data-elegida] > .despacho-rotulo {
+    font-weight: var(--peso-fuerte);
+  }
+
+  .despacho-medido {
+    display: grid;
+    place-items: center;
+    min-block-size: var(--dedo);
+    font-family: var(--letra-interfaz);
+    font-size: var(--letra-chica);
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+  }
+
+  .despacho-medido > b {
+    font-weight: inherit;
+  }
+
+  .despacho-maneras > [data-elegida] b {
+    font-weight: var(--peso-fuerte);
+  }
+
+  /* — La cuenta ————————————————————————————————————————————————————————————————— */
+
+  .despacho-cuenta {
+    display: flex;
+    gap: 0.1875rem;
+    align-items: start;
+    justify-content: center;
+    font-family: var(--letra-codigo);
+    font-size: 1rem;
+    line-height: 1.5rem;
+  }
+
+  .despacho-nodo {
+    display: grid;
+    justify-items: center;
+    min-inline-size: 1.5rem;
+    font-size: 1rem;
+    line-height: 1.375rem;
+  }
+
+  .despacho-nodo > b {
+    font-weight: var(--peso-fuerte);
+  }
+
+  .despacho-nodo > small {
+    font-size: var(--letra-chica);
+    line-height: 0.875rem;
+  }
+
+  /* — La rejilla ———————————————————————————————————————————————————————————————— */
+
+  .despacho-ancho {
+    flex: none;
+  }
+
+  .despacho-rejilla {
+    display: grid;
+    grid-template: 1.625rem repeat(4, 1.75rem) / 3.75rem repeat(var(--columnas), minmax(0, 1fr));
+    gap: 0.1875rem;
+  }
+
+  @container vista (width >= 27rem) {
+    .despacho-rejilla {
+      grid-template-columns: 5rem repeat(var(--columnas), minmax(0, 1fr));
+    }
+  }
+
+  @container vista (max-width: 12rem) {
+    .despacho-rejilla {
+      min-inline-size: 17rem;
+    }
+  }
+
+  .despacho-operacion,
+  .despacho-clase {
+    z-index: 1;
+    display: grid;
+    align-content: center;
+    font-family: var(--letra-codigo);
+    font-size: 0.75rem;
+    line-height: 1.1;
+  }
+
+  .despacho-operacion {
+    grid-row: 1;
+    justify-content: center;
+  }
+
+  .despacho-clase {
+    grid-column: 1;
+    padding-inline-start: 0.25rem;
+  }
+
+  /* Lo que ha elegido cada salto. */
+  .despacho-operacion[data-turno],
+  .despacho-clase[data-turno] {
+    color: var(--acento);
+    font-weight: var(--peso-fuerte);
+  }
+
+  /* El marco de un archivo. Con un trazo partido, si hay que abrirlo. */
+  .despacho-archivo {
+    box-sizing: border-box;
+    border: var(--trazo-firme) solid var(--tinta);
+    border-radius: 4px;
+    background: var(--papel-hundido);
+  }
+
+  .despacho-archivo[data-abrir] {
+    border-style: dashed;
+    border-color: var(--acento);
+  }
+
+  .despacho-casilla {
+    z-index: 1;
+    display: grid;
+    box-sizing: border-box;
+    place-items: center;
+    margin: 0.1875rem;
+    border: var(--trazo) solid var(--linea-firme);
+    border-radius: 2px;
+    background: var(--papel-elevado);
+    font-family: var(--letra-interfaz);
+    font-size: var(--letra-chica);
+    line-height: 1.05;
+    text-align: center;
+  }
+
+  .despacho-casilla[data-como='nueva'] {
+    background: var(--acento-suave);
+  }
+
+  .despacho-casilla[data-como='falta'] {
+    border: var(--trazo-firme) dashed var(--acento);
+    background: var(--papel-elevado);
+    font-weight: var(--peso-fuerte);
+  }
+
+  .despacho-casilla[data-ahora] {
+    border-color: var(--acento);
+    background: var(--acento);
+    color: var(--sobre-acento);
+  }
+
+  /* — Lo que se añade y lo que sale ———————————————————————————————————————————————— */
+
+  .despacho-final {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 0.75rem;
+    font-size: var(--cuerpo-rotulo);
+  }
+
+  .despacho-final > p {
+    align-content: center;
+    min-block-size: var(--dedo);
+  }
+
+  .despacho-final b {
+    font-weight: var(--peso-fuerte);
+  }
+
+  .despacho-final code {
+    padding: 0;
+    background: none;
+    font-size: inherit;
+  }
+
+  .despacho-final > div {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.25rem;
+  }
+
+  @media (forced-colors: active) {
+    .despacho-casilla[data-ahora] {
+      background: Highlight;
+      color: HighlightText;
+      forced-color-adjust: none;
+    }
+  }
+}

@@ -2,6 +2,7 @@ import { fc, test as propiedad } from '@fast-check/vitest';
 import { describe, expect, it } from 'vitest';
 import { mesaDelRadix } from './instrumento.ts';
 import type { Accion, Configuracion, Estado } from './motor.ts';
+import { comoQueda } from './palabras.ts';
 import { cifraDe, COMO_LLEGAN, contar, conTresCifras, enOrdenPor, sumar } from './reparto.ts';
 
 const { motor, escenarios } = mesaDelRadix;
@@ -49,6 +50,29 @@ describe('los repartos', () => {
   it('colocando desde el último, los empates se dan la vuelta y la lista no queda en orden', () => {
     const { estado } = entera(con({ desdeElPrimero: false }));
     expect(estado.de.map(conTresCifras).join(' ')).toBe('073 075 270 436 418 408 913 905');
+  });
+
+  it.each([
+    [
+      'las unidades primero',
+      con(),
+      ['En orden por las unidades', 'En orden por decenas y unidades', 'La lista está en orden'],
+    ],
+    [
+      'las centenas primero',
+      con({ cifras: [2, 1, 0] }),
+      ['En orden por las centenas', 'En orden solo por las decenas', 'En orden solo por las unidades'],
+    ],
+    [
+      'desde el último',
+      con({ desdeElPrimero: false }),
+      ['En orden por las unidades', 'En orden solo por las decenas', 'En orden solo por las centenas'],
+    ],
+  ])('se dice cómo queda la lista al acabar cada uno, con %s', (_, inicio, dice) => {
+    const alAcabar = [10, 20, 30].map((cuantos) => comoQueda(tras(inicio, cuantos)));
+    expect(alAcabar.map((queda) => queda?.dice)).toEqual(dice);
+    expect(alAcabar.map((queda) => queda?.seHaPerdido)).toEqual(dice.map((uno) => uno.includes('solo')));
+    expect(comoQueda(inicio)).toBeNull();
   });
 
   propiedad.prop([fc.uniqueArray(fc.nat(999), { minLength: 1, maxLength: 12 })])(

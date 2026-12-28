@@ -6,7 +6,7 @@
 import { mesaDelRadix } from '#dominio/instrumentos/ins-radix-por-pasadas/instrumento.ts';
 import { cifraDeAhora, elQueToca } from '#dominio/instrumentos/ins-radix-por-pasadas/motor.ts';
 import type { Estado } from '#dominio/instrumentos/ins-radix-por-pasadas/motor.ts';
-import { CIFRAS } from '#dominio/instrumentos/ins-radix-por-pasadas/palabras.ts';
+import { CIFRAS, comoQueda } from '#dominio/instrumentos/ins-radix-por-pasadas/palabras.ts';
 import { deNumero } from '#dominio/instrumentos/ins-radix-por-pasadas/piezas.ts';
 import {
   cifraDe,
@@ -145,6 +145,16 @@ const QUE_DICEN = {
   fin: 'Los contadores ya no hacen falta',
 } as const;
 
+/** Al acabar un reparto, cómo ha quedado la lista. Durante él, qué dicen los contadores. */
+function Renglon({ estado }: Pick<Props, 'estado'>) {
+  const queda = estado.fase === 'contar' || estado.fase === 'fin' ? comoQueda(estado) : null;
+  return (
+    <small data-se-ha-perdido={si(queda?.seHaPerdido === true)}>
+      {queda?.dice ?? QUE_DICEN[estado.fase]}
+    </small>
+  );
+}
+
 const ORDINALES = ['Primer', 'Segundo', 'Tercer'] as const;
 
 function Vista({ estado, paso, pieza }: Props) {
@@ -158,7 +168,7 @@ function Vista({ estado, paso, pieza }: Props) {
             {acabado ? 'Tres repartos, ' : `${ORDINALES[estado.reparto] ?? 'Otro'} reparto, por las `}
             <b data-valor>{acabado ? 'y ya está' : CIFRAS[cifraDeAhora(estado)]}</b>
           </span>
-          <small>{QUE_DICEN[estado.fase]}</small>
+          <Renglon estado={estado} />
         </p>
         <div className="radix__letras" aria-hidden>
           <small>c</small>

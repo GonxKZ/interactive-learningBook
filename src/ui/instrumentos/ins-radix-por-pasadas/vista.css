@@ -57,6 +57,12 @@
     font-weight: var(--peso-fuerte);
   }
 
+  /* Lo que habían ordenado los repartos de antes ya no está. */
+  .radix__titulo > [data-se-ha-perdido] {
+    text-decoration: underline wavy var(--acento) 1px;
+    text-underline-offset: 2px;
+  }
+
   /* — Las fichas ———————————————————————————————————————————————————————————————— */
 
   .radix__letras {

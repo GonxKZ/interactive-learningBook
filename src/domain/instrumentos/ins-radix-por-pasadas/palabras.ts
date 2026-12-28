@@ -1,10 +1,33 @@
 /** Cómo se cuenta cada paso de un reparto, antes de darlo y después. */
 import type { Narracion } from '#dominio/laboratorios/nucleo/motor.ts';
 import type { Accion, Estado, Hecho, Suceso } from './motor.ts';
-import { cifraDe, conTresCifras } from './reparto.ts';
+import { cifraDe, conTresCifras, enOrdenPor } from './reparto.ts';
 import type { Cifra } from './reparto.ts';
 
 export const CIFRAS: Readonly<Record<Cifra, string>> = { 0: 'unidades', 1: 'decenas', 2: 'centenas' };
+
+const FILA = new Intl.ListFormat('es');
+
+export interface ComoQueda {
+  readonly dice: string;
+  /** Si se ha perdido lo que habían ordenado los repartos de antes. */
+  readonly seHaPerdido: boolean;
+}
+
+/** Cómo está la lista con los repartos que lleva. Por la cifra del último siempre está en orden. */
+export function comoQueda({ de, cifras, reparto }: Estado): ComoQueda | null {
+  const pasadas = cifras.slice(0, reparto);
+  const ultima = pasadas.at(-1);
+  if (ultima === undefined) return null;
+  if (!enOrdenPor(de, pasadas)) return { dice: `En orden solo por las ${CIFRAS[ultima]}`, seHaPerdido: true };
+  const dice =
+    pasadas.length === 1
+      ? `En orden por las ${CIFRAS[ultima]}`
+      : pasadas.length === cifras.length
+        ? 'La lista está en orden'
+        : `En orden por ${FILA.format(pasadas.toSorted((una, otra) => otra - una).map((cifra) => CIFRAS[cifra]))}`;
+  return { dice, seHaPerdido: false };
+}
 
 export function describir(_: Accion, estado: Estado): string {
   const { fase, reparto, cifras, de, colocados, desdeElPrimero } = estado;

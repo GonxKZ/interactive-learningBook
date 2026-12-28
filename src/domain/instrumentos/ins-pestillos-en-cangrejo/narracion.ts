@@ -1,5 +1,6 @@
 /** Cómo se cuenta lo que hace cada hilo. */
 import type { Narracion } from '#dominio/laboratorios/nucleo/motor.ts';
+import { letraNueva } from './arbol.ts';
 import { quiere, quienEs } from './hilos.ts';
 import type { Accion, Estado, Suceso } from './hilos.ts';
 import { conMayuscula, idDeHilo, idDePagina, lasPaginas } from './piezas.ts';
@@ -71,7 +72,7 @@ export function describir({ hilo: cual }: Accion, estado: Estado): string {
     case 'mete':
       return `${quien} la pone en la ${hilo.pagina}`;
     case 'crea':
-      return `${quien} crea una página para la mitad de la ${hilo.pagina}`;
+      return `${quien} crea la ${letraNueva(estado.arbol)}`;
     case 'recorta':
       return `${quien} recorta la ${hilo.pagina}`;
     case 'avisa':

@@ -70,8 +70,7 @@ function decir(estado: Estado, id: IdPieza): Pick<PiezaViva, 'nombre' | 'valor' 
         explicacion:
           suyos === undefined
             ? 'Todavía no ha llegado.'
-            : suyos.map(({ clase, quien, ms }) => `${enTiempo(ms)} ${QUE_HACE[clase][quien]}`).join(', ') +
-              '.',
+            : `${suyos.map(({ clase, quien, ms }) => `${enTiempo(ms)} ${QUE_HACE[clase][quien]}`).join(', ')}.`,
       };
     }
   switch (id) {

@@ -1,0 +1,14 @@
+{
+  "id": "limites-del-recolector/agenda",
+  "titulo": "Una agenda que nadie cerró",
+  "archivos": ["Agenda.java"],
+  "pasos": [
+    {
+      "id": "agenda",
+      "titulo": "Dos agendas iguales, una sin cerrar",
+      "orden": "javac Agenda.java && java Agenda",
+      "espera": { "clase": "exito", "salida": { "contiene": "8192 bytes, y acaba en «ci». ¿Sigue abierta? No" } }
+    }
+  ],
+  "determinista": false
+}

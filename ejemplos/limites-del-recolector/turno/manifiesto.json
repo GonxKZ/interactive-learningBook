@@ -2,7 +2,8 @@
   "id": "limites-del-recolector/turno",
   "titulo": "Dos encargos para un solo hilo",
   "archivos": [
-    "Turno.java"
+    "Turno.java",
+    "Acaba.java"
   ],
   "pasos": [
     {
@@ -13,6 +14,17 @@
         "clase": "exito",
         "salida": {
           "contiene": "cerrada la rápida"
+        }
+      }
+    },
+    {
+      "id": "acaba",
+      "titulo": "El programa termina antes",
+      "orden": "javac Acaba.java && java Acaba",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "main ha terminado"
         }
       }
     }

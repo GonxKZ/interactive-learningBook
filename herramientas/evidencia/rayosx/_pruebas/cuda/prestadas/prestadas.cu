@@ -39,6 +39,33 @@ __global__ void anidadas(const int* a, int* b) {
     b[threadIdx.x] = s;
 }
 
+__global__ void dos_ramas(const int* a, int* b) {
+    int x = a[threadIdx.x], s = 0;
+    if (x > 10) {
+        s = a[x] / x;
+        b[x] = s;
+    } else {
+        #pragma unroll 1
+        while (s < x) s += a[s];
+        b[x + 3] = s;
+    }
+    b[threadIdx.x] = s;
+}
+
+__global__ void segun(const int* a, int* b) {
+    int x = a[threadIdx.x];
+    switch (x) {
+        case 0: b[0] = 1; break;
+        case 1: b[1] = a[x + 5] * 3; break;
+        case 2:
+            #pragma unroll 1
+            for (int i = 0; i < b[2]; ++i) b[i] += a[i];
+            break;
+        default: b[x] = 9;
+    }
+    b[threadIdx.x + 100] = x;
+}
+
 __global__ void hasta_cero(const int* a, int* b) {
     int x = threadIdx.x;
     do {

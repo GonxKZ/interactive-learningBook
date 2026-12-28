@@ -23,6 +23,8 @@ const operandosDe = ({ texto }: LineaDeSass): string => NOMBRE.exec(texto)?.[2] 
 /** El registro donde se apuntan los hilos que se tienen que esperar. */
 const citaDe = (una: LineaDeSass): string | undefined => /\bB\d+\b/u.exec(operandosDe(una))?.[0];
 const PREDICADO = /\bU?P\d\b/gu;
+/** Detrás de ella no se sigue por la de debajo. Con un predicado, delante o detrás, unos hilos la hacen y otros no. */
+const SE_VA = /^\/\*\w+\*\/\s+(?:(?:BRA|JMP) `\(|EXIT ;|(?:BRX|RET)\b)/u;
 
 /** Lo que lee o escribe la memoria que ven otros hilos. */
 const esAcceso = (una: LineaDeSass): boolean => /^(?:(?:LD|ST|ATOM)[GS]?|RED)$/u.test(nombreDe(una));
@@ -36,25 +38,74 @@ const RECOGE = /\.(?:acquire|acq_rel)\b/u;
 const NO_COMPARA =
   /^\s*(?:@!?%\w+\s+)?(?:mov|ld|st|cvta?|add|sub|mul|mad|fma|and|or|xor|not|shl|shr|bar|membar|fence)\b/u;
 
+/**
+ * A la que no trae línea le queda la de encima. Si entre las dos hay un salto que se hace siempre, la de encima es de otra
+ * rama. Entonces vale la de la primera de su bloque que la traiga.
+ */
+const sinLaDeOtraRama = (suyas: readonly LineaDeSass[]): readonly LineaDeSass[] =>
+  suyas.map((una, lugar) => {
+    if (una.clase !== 'instruccion' || una.propia) return una;
+    const quienLaTrae = Math.max(
+      suyas.slice(0, lugar).findLastIndex(({ propia }) => propia),
+      0,
+    );
+    if (!suyas.slice(quienLaTrae, lugar).some(({ texto }) => SE_VA.test(texto))) return una;
+    const desdeAqui = suyas.slice(lugar);
+    const final = desdeAqui.findIndex(({ texto }) => SE_VA.test(texto));
+    const bloque = desdeAqui.slice(0, final === -1 ? undefined : final + 1);
+    return { ...una, deLaLinea: bloque.find(({ propia }) => propia)?.deLaLinea ?? null };
+  });
+
 /** Las líneas de una función, cada una con la que le toca en el PTX. */
-function enUnaFuncion(suyas: readonly LineaDeSass[], ptx: readonly string[]): readonly LineaDeSass[] {
+function enUnaFuncion(leidas: readonly LineaDeSass[], ptx: readonly string[]): readonly LineaDeSass[] {
+  const suyas = sinLaDeOtraRama(leidas);
   const enElPtx = ({ deLaLinea }: LineaDeSass): string => ptx[(deLaLinea ?? 0) - 1] ?? '';
   const detrasDe = (una: LineaDeSass): readonly LineaDeSass[] => suyas.slice(suyas.indexOf(una) + 1);
   const delanteDe = (una: LineaDeSass): readonly LineaDeSass[] =>
     suyas.slice(0, suyas.indexOf(una)).toReversed();
 
+  const lugarDe = new Map(suyas.map(({ nombre }, lugar) => [nombre, lugar]));
+  /** Por dónde puede seguir un hilo: por la de debajo, por donde lleve el salto o por las dos. */
+  function sigue(lugar: number): readonly number[] {
+    const una = suyas[lugar];
+    if (una === undefined) return [];
+    const lleva = nombreDe(una) === 'BRA' ? /`\(([^)]+)\)/u.exec(una.texto)?.[1] : undefined;
+    const destino = lleva === undefined ? undefined : lugarDe.get(lleva);
+    return [...(destino === undefined ? [] : [destino]), ...(SE_VA.test(una.texto) ? [] : [lugar + 1])];
+  }
+
+  /** Todo lo que puede hacer un hilo desde un sitio hasta que llega adonde se esperan. */
+  function caminoDesde(principio: number, llegada: number, bsync: number): ReadonlySet<number> {
+    const hechas = new Set<number>();
+    const quedan = [principio];
+    for (const lugar of quedan) {
+      if (hechas.has(lugar) || (lugar >= llegada && lugar <= bsync)) continue;
+      hechas.add(lugar);
+      quedan.push(...sigue(lugar));
+    }
+    return hechas;
+  }
+
   /**
-   * El salto por el que se pueden separar los hilos: el que lleva hasta donde se esperan. Si no hay ninguno es un bucle
-   * que se hace siempre una vez, y entonces es el que lo repite, el último que hay delante.
+   * El salto por el que se separan los hilos: el primero cuyos dos caminos no se juntan hasta donde se esperan. Si no hay
+   * ninguno, porque de un bucle se sale por varios sitios, el último.
    */
   function saltoQueSepara(bssy: LineaDeSass): LineaDeSass | undefined {
-    const detras = detrasDe(bssy);
-    const espera = detras.findIndex((otra) => nombreDe(otra) === 'BSYNC' && citaDe(otra) === citaDe(bssy));
-    const dentro = detras.slice(0, Math.max(espera, 0));
-    const ultima = dentro.findLastIndex(({ clase }) => clase === 'instruccion');
-    const etiquetas = dentro.slice(ultima + 1).map(({ nombre }) => `(${nombre ?? ''})`);
-    const saltos = dentro.filter((otra) => nombreDe(otra) === 'BRA');
-    return saltos.find(({ texto }) => etiquetas.some((una) => texto.includes(una))) ?? saltos.at(-1);
+    const principio = suyas.indexOf(bssy);
+    const bsync = suyas.findIndex(
+      (otra, lugar) => lugar > principio && nombreDe(otra) === 'BSYNC' && citaDe(otra) === citaDe(bssy),
+    );
+    if (bsync === -1) return undefined;
+    // Se llega a la cita, o a una de las etiquetas que tiene justo encima.
+    const llegada = suyas.slice(0, bsync).findLastIndex(({ clase }) => clase !== 'etiqueta') + 1;
+    const saltos = suyas
+      .slice(principio, bsync)
+      .filter((otra) => nombreDe(otra) === 'BRA' && !SE_VA.test(otra.texto));
+    const separa = (salto: LineaDeSass): boolean => {
+      const [uno, otro] = sigue(suyas.indexOf(salto)).map((lugar) => caminoDesde(lugar, llegada, bsync));
+      return uno !== undefined && otro !== undefined && !uno.values().some((lugar) => otro.has(lugar));
+    };
+    return saltos.find(separa) ?? saltos.at(-1);
   }
 
   /** Quien usa el predicado que deja una comparación. */

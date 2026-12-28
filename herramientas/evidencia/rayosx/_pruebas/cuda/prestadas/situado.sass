@@ -9,33 +9,33 @@
 	.align	128
         .global         _Z4mirafPi
         .type           _Z4mirafPi,@function
-        .size           _Z4mirafPi,(.L_x_17 - _Z4mirafPi)
+        .size           _Z4mirafPi,(.L_x_31 - _Z4mirafPi)
         .other          _Z4mirafPi,@"STO_CUDA_ENTRY STV_DEFAULT"
 _Z4mirafPi:
 .text._Z4mirafPi:
-	//## File ".nv_debug_ptx_txt", line 299
+	//## File ".nv_debug_ptx_txt", line 462
         /*0000*/                   IMAD.MOV.U32 R1, RZ, RZ, c[0x0][0x28] ;
-	//## File ".nv_debug_ptx_txt", line 310
+	//## File ".nv_debug_ptx_txt", line 473
         /*0010*/                   S2R R2, SR_TID.X ;
-	//## File ".nv_debug_ptx_txt", line 299
+	//## File ".nv_debug_ptx_txt", line 462
         /*0020*/                   ULDC.64 UR4, c[0x0][0x118] ;
-	//## File ".nv_debug_ptx_txt", line 315
+	//## File ".nv_debug_ptx_txt", line 478
         /*0030*/                   S2R R5, SR_VIRTUALSMID ;
-	//## File ".nv_debug_ptx_txt", line 311
+	//## File ".nv_debug_ptx_txt", line 474
         /*0040*/                   I2FP.F32.U32 R0, R2 ;
-	//## File ".nv_debug_ptx_txt", line 319
+	//## File ".nv_debug_ptx_txt", line 482
         /*0050*/                   LOP3.LUT P0, RZ, R2, 0x1f, RZ, 0xc0, !PT ;
-	//## File ".nv_debug_ptx_txt", line 312
+	//## File ".nv_debug_ptx_txt", line 475
         /*0060*/                   FMUL R0, R0, c[0x0][0x160] ;
         /*0070*/                   FSETP.NEU.AND P1, PT, R0, 1.5, PT ;
-	//## File ".nv_debug_ptx_txt", line 322
+	//## File ".nv_debug_ptx_txt", line 485
         /*0080*/               @P0 EXIT P1 ;
-	//## File ".nv_debug_ptx_txt", line 328
+	//## File ".nv_debug_ptx_txt", line 491
         /*0090*/                   MOV R3, 0x4 ;
         /*00a0*/                   IMAD.WIDE.U32 R2, R2, R3, c[0x0][0x168] ;
-	//## File ".nv_debug_ptx_txt", line 329
+	//## File ".nv_debug_ptx_txt", line 492
         /*00b0*/                   STG.E [R2.64], R5 ;
-	//## File ".nv_debug_ptx_txt", line 333
+	//## File ".nv_debug_ptx_txt", line 496
         /*00c0*/                   EXIT ;
 .L_x_0:
         /*00d0*/                   BRA `(.L_x_0);
@@ -49,7 +49,7 @@ _Z4mirafPi:
         /*0150*/                   NOP;
         /*0160*/                   NOP;
         /*0170*/                   NOP;
-.L_x_17:
+.L_x_31:
 
 
 //--------------------- .text._Z10hasta_ceroPKiPi --------------------------
@@ -58,40 +58,40 @@ _Z4mirafPi:
 	.align	128
         .global         _Z10hasta_ceroPKiPi
         .type           _Z10hasta_ceroPKiPi,@function
-        .size           _Z10hasta_ceroPKiPi,(.L_x_18 - _Z10hasta_ceroPKiPi)
+        .size           _Z10hasta_ceroPKiPi,(.L_x_32 - _Z10hasta_ceroPKiPi)
         .other          _Z10hasta_ceroPKiPi,@"STO_CUDA_ENTRY STV_DEFAULT"
 _Z10hasta_ceroPKiPi:
 .text._Z10hasta_ceroPKiPi:
-	//## File ".nv_debug_ptx_txt", line 248
+	//## File ".nv_debug_ptx_txt", line 411
         /*0000*/                   IMAD.MOV.U32 R1, RZ, RZ, c[0x0][0x28] ;
-	//## File ".nv_debug_ptx_txt", line 260
+	//## File ".nv_debug_ptx_txt", line 423
         /*0010*/                   S2R R6, SR_TID.X ;
-	//## File ".nv_debug_ptx_txt", line 248
+	//## File ".nv_debug_ptx_txt", line 411
         /*0020*/                   BSSY B0, `(.L_x_1) ;
         /*0030*/                   ULDC.64 UR4, c[0x0][0x118] ;
-	//## File ".nv_debug_ptx_txt", line 261
+	//## File ".nv_debug_ptx_txt", line 424
         /*0040*/                   IMAD.MOV.U32 R7, RZ, RZ, R6 ;
 .L_x_4:
-	//## File ".nv_debug_ptx_txt", line 266
+	//## File ".nv_debug_ptx_txt", line 429
         /*0050*/                   IMAD.MOV.U32 R8, RZ, RZ, 0x4 ;
         /*0060*/                   IMAD.WIDE R2, R7, R8, c[0x0][0x160] ;
-	//## File ".nv_debug_ptx_txt", line 267
+	//## File ".nv_debug_ptx_txt", line 430
         /*0070*/                   LDG.E R7, [R2.64] ;
-	//## File ".nv_debug_ptx_txt", line 283
+	//## File ".nv_debug_ptx_txt", line 446
         /*0080*/                   BSSY B1, `(.L_x_2) ;
-	//## File ".nv_debug_ptx_txt", line 269
+	//## File ".nv_debug_ptx_txt", line 432
         /*0090*/                   ISETP.GE.AND P1, PT, R7.reuse, 0x65, PT ;
-	//## File ".nv_debug_ptx_txt", line 283
+	//## File ".nv_debug_ptx_txt", line 446
         /*00a0*/                   ISETP.GT.AND P0, PT, R7, RZ, PT ;
-	//## File ".nv_debug_ptx_txt", line 270
+	//## File ".nv_debug_ptx_txt", line 433
         /*00b0*/              @!P1 BRA `(.L_x_3) ;
-	//## File ".nv_debug_ptx_txt", line 272
+	//## File ".nv_debug_ptx_txt", line 435
         /*00c0*/                   IADD3 R2, R7, 0x1, RZ ;
-	//## File ".nv_debug_ptx_txt", line 274
+	//## File ".nv_debug_ptx_txt", line 437
         /*00d0*/                   IMAD.WIDE R2, R2, R8, c[0x0][0x160] ;
-	//## File ".nv_debug_ptx_txt", line 275
+	//## File ".nv_debug_ptx_txt", line 438
         /*00e0*/                   LDG.E R2, [R2.64] ;
-	//## File ".nv_debug_ptx_txt", line 276
+	//## File ".nv_debug_ptx_txt", line 439
         /*00f0*/                   IABS R9, R7.reuse ;
         /*0100*/                   IABS R12, R7 ;
         /*0110*/                   I2F.RP R0, R9 ;
@@ -108,9 +108,9 @@ _Z10hasta_ceroPKiPi:
         /*01c0*/                   IMAD.HI.U32 R5, R5, R0, RZ ;
         /*01d0*/                   ISETP.GE.AND P2, PT, R2, RZ, PT ;
         /*01e0*/                   IMAD R0, R5, R3, R0 ;
-	//## File ".nv_debug_ptx_txt", line 278
+	//## File ".nv_debug_ptx_txt", line 441
         /*01f0*/                   IMAD.WIDE R2, R7, R8, c[0x0][0x168] ;
-	//## File ".nv_debug_ptx_txt", line 276
+	//## File ".nv_debug_ptx_txt", line 439
         /*0200*/                   ISETP.GT.U32.AND P3, PT, R9, R0, PT ;
         /*0210*/              @!P3 IMAD.IADD R0, R0, 0x1, -R9 ;
         /*0220*/              @!P3 IADD3 R5, R5, 0x1, RZ ;
@@ -119,20 +119,20 @@ _Z10hasta_ceroPKiPi:
         /*0250*/               @P1 IADD3 R5, R5, 0x1, RZ ;
         /*0260*/              @!P2 IADD3 R5, -R5, RZ, RZ ;
         /*0270*/              @!P3 LOP3.LUT R5, RZ, R7, RZ, 0x33, !PT ;
-	//## File ".nv_debug_ptx_txt", line 279
+	//## File ".nv_debug_ptx_txt", line 442
         /*0280*/                   STG.E [R2.64], R5 ;
 .L_x_3:
         /*0290*/                   BSYNC B1 ;
 .L_x_2:
-	//## File ".nv_debug_ptx_txt", line 284
+	//## File ".nv_debug_ptx_txt", line 447
         /*02a0*/               @P0 BRA `(.L_x_4) ;
         /*02b0*/                   BSYNC B0 ;
 .L_x_1:
-	//## File ".nv_debug_ptx_txt", line 288
+	//## File ".nv_debug_ptx_txt", line 451
         /*02c0*/                   IMAD.WIDE.U32 R2, R6, R8, c[0x0][0x168] ;
-	//## File ".nv_debug_ptx_txt", line 289
+	//## File ".nv_debug_ptx_txt", line 452
         /*02d0*/                   STG.E [R2.64], R7 ;
-	//## File ".nv_debug_ptx_txt", line 291
+	//## File ".nv_debug_ptx_txt", line 454
         /*02e0*/                   EXIT ;
 .L_x_5:
         /*02f0*/                   BRA `(.L_x_5);
@@ -144,7 +144,272 @@ _Z10hasta_ceroPKiPi:
         /*0350*/                   NOP;
         /*0360*/                   NOP;
         /*0370*/                   NOP;
+.L_x_32:
+
+
+//--------------------- .text._Z5segunPKiPi       --------------------------
+	.section	.text._Z5segunPKiPi,"ax",@progbits
+	.sectioninfo	@"SHI_REGISTERS=18"
+	.align	128
+        .global         _Z5segunPKiPi
+        .type           _Z5segunPKiPi,@function
+        .size           _Z5segunPKiPi,(.L_x_33 - _Z5segunPKiPi)
+        .other          _Z5segunPKiPi,@"STO_CUDA_ENTRY STV_DEFAULT"
+_Z5segunPKiPi:
+.text._Z5segunPKiPi:
+	//## File ".nv_debug_ptx_txt", line 326
+        /*0000*/                   IMAD.MOV.U32 R1, RZ, RZ, c[0x0][0x28] ;
+	//## File ".nv_debug_ptx_txt", line 337
+        /*0010*/                   S2R R8, SR_TID.X ;
+	//## File ".nv_debug_ptx_txt", line 340
+        /*0020*/                   IMAD.MOV.U32 R15, RZ, RZ, 0x4 ;
+	//## File ".nv_debug_ptx_txt", line 326
+        /*0030*/                   ULDC.64 UR8, c[0x0][0x118] ;
+	//## File ".nv_debug_ptx_txt", line 340
+        /*0040*/                   IMAD.WIDE.U32 R2, R8, R15, c[0x0][0x160] ;
+	//## File ".nv_debug_ptx_txt", line 341
+        /*0050*/                   LDG.E R9, [R2.64] ;
+	//## File ".nv_debug_ptx_txt", line 343
+        /*0060*/                   BSSY B0, `(.L_x_6) ;
+        /*0070*/                   ISETP.NE.AND P0, PT, R9, RZ, PT ;
+	//## File ".nv_debug_ptx_txt", line 344
+        /*0080*/              @!P0 BRA `(.L_x_7) ;
+	//## File ".nv_debug_ptx_txt", line 346
+        /*0090*/                   ISETP.NE.AND P0, PT, R9, 0x1, PT ;
+	//## File ".nv_debug_ptx_txt", line 347
+        /*00a0*/              @!P0 BRA `(.L_x_8) ;
+	//## File ".nv_debug_ptx_txt", line 349
+        /*00b0*/                   ISETP.NE.AND P0, PT, R9, 0x2, PT ;
+	//## File ".nv_debug_ptx_txt", line 350
+        /*00c0*/               @P0 BRA `(.L_x_9) ;
+        /*00d0*/                   MOV R2, c[0x0][0x168] ;
+        /*00e0*/                   IMAD.MOV.U32 R3, RZ, RZ, c[0x0][0x16c] ;
+	//## File ".nv_debug_ptx_txt", line 353
+        /*00f0*/                   ULDC.64 UR6, c[0x0][0x168] ;
+        /*0100*/                   LDG.E R2, [R2.64+0x8] ;
+        /*0110*/                   UIADD3 UR5, UP0, UR6, 0x8, URZ ;
+        /*0120*/                   UIADD3.X UR6, URZ, UR7, URZ, UP0, !UPT ;
+	//## File ".nv_debug_ptx_txt", line 354
+        /*0130*/                   ISETP.GE.AND P0, PT, R2, 0x1, PT ;
+	//## File ".nv_debug_ptx_txt", line 355
+        /*0140*/              @!P0 BRA `(.L_x_10) ;
+	//## File ".nv_debug_ptx_txt", line 344
+        /*0150*/                   IMAD.MOV.U32 R4, RZ, RZ, c[0x0][0x160] ;
+        /*0160*/                   MOV R13, c[0x0][0x164] ;
+	//## File ".nv_debug_ptx_txt", line 359
+        /*0170*/                   IMAD.MOV.U32 R0, RZ, RZ, c[0x0][0x168] ;
+        /*0180*/                   MOV R5, c[0x0][0x16c] ;
+        /*0190*/                   UMOV UR4, URZ ;
+.L_x_11:
+        /*01a0*/                   MOV R3, R5 ;
+	//## File ".nv_debug_ptx_txt", line 365
+        /*01b0*/                   IMAD.MOV.U32 R5, RZ, RZ, R13 ;
+        /*01c0*/                   IMAD.MOV.U32 R2, RZ, RZ, R0 ;
+        /*01d0*/                   LDG.E R5, [R4.64] ;
+	//## File ".nv_debug_ptx_txt", line 364
+        /*01e0*/                   LDG.E R0, [R2.64] ;
+	//## File ".nv_debug_ptx_txt", line 370
+        /*01f0*/                   MOV R6, UR5 ;
+        /*0200*/                   IMAD.U32 R7, RZ, RZ, UR6 ;
+	//## File ".nv_debug_ptx_txt", line 366
+        /*0210*/                   IADD3 R11, R0, R5, RZ ;
+	//## File ".nv_debug_ptx_txt", line 367
+        /*0220*/                   STG.E [R2.64], R11 ;
+	//## File ".nv_debug_ptx_txt", line 370
+        /*0230*/                   LDG.E R6, [R6.64] ;
+	//## File ".nv_debug_ptx_txt", line 371
+        /*0240*/                   UIADD3 UR4, UR4, 0x1, URZ ;
+	//## File ".nv_debug_ptx_txt", line 368
+        /*0250*/                   IADD3 R0, P1, R2, 0x4, RZ ;
+	//## File ".nv_debug_ptx_txt", line 369
+        /*0260*/                   IADD3 R4, P2, R4, 0x4, RZ ;
+	//## File ".nv_debug_ptx_txt", line 368
+        /*0270*/                   IMAD.X R5, RZ, RZ, R3, P1 ;
+	//## File ".nv_debug_ptx_txt", line 369
+        /*0280*/                   IADD3.X R13, RZ, R13, RZ, P2, !PT ;
+	//## File ".nv_debug_ptx_txt", line 372
+        /*0290*/                   ISETP.LE.AND P0, PT, R6, UR4, PT ;
+	//## File ".nv_debug_ptx_txt", line 373
+        /*02a0*/              @!P0 BRA `(.L_x_11) ;
+	//## File ".nv_debug_ptx_txt", line 374
+        /*02b0*/                   BRA `(.L_x_10) ;
+.L_x_9:
+	//## File ".nv_debug_ptx_txt", line 394
+        /*02c0*/                   IMAD.MOV.U32 R5, RZ, RZ, 0x9 ;
+	//## File ".nv_debug_ptx_txt", line 392
+        /*02d0*/                   IMAD.WIDE R2, R9, R15, c[0x0][0x168] ;
+	//## File ".nv_debug_ptx_txt", line 394
+        /*02e0*/                   STG.E [R2.64], R5 ;
+        /*02f0*/                   BRA `(.L_x_10) ;
+.L_x_8:
+        /*0300*/                   MOV R2, c[0x0][0x160] ;
+        /*0310*/                   IMAD.MOV.U32 R3, RZ, RZ, c[0x0][0x164] ;
+	//## File ".nv_debug_ptx_txt", line 384
+        /*0320*/                   LDG.E R2, [R2.64+0x18] ;
+        /*0330*/                   MOV R4, c[0x0][0x168] ;
+        /*0340*/                   IMAD.MOV.U32 R5, RZ, RZ, c[0x0][0x16c] ;
+	//## File ".nv_debug_ptx_txt", line 385
+        /*0350*/                   IMAD R7, R2, 0x3, RZ ;
+	//## File ".nv_debug_ptx_txt", line 386
+        /*0360*/                   STG.E [R4.64+0x4], R7 ;
+	//## File ".nv_debug_ptx_txt", line 387
+        /*0370*/                   BRA `(.L_x_10) ;
+.L_x_7:
+	//## File ".nv_debug_ptx_txt", line 379
+        /*0380*/                   MOV R5, 0x1 ;
+        /*0390*/                   IMAD.MOV.U32 R2, RZ, RZ, c[0x0][0x168] ;
+        /*03a0*/                   MOV R3, c[0x0][0x16c] ;
+        /*03b0*/                   STG.E [R2.64], R5 ;
+.L_x_10:
+	//## File ".nv_debug_ptx_txt", line 394
+        /*03c0*/                   BSYNC B0 ;
+.L_x_6:
+	//## File ".nv_debug_ptx_txt", line 398
+        /*03d0*/                   IADD3 R2, R8, 0x64, RZ ;
+	//## File ".nv_debug_ptx_txt", line 400
+        /*03e0*/                   IMAD.WIDE.U32 R2, R2, R15, c[0x0][0x168] ;
+	//## File ".nv_debug_ptx_txt", line 401
+        /*03f0*/                   STG.E [R2.64], R9 ;
+	//## File ".nv_debug_ptx_txt", line 403
+        /*0400*/                   EXIT ;
+.L_x_12:
+        /*0410*/                   BRA `(.L_x_12);
+        /*0420*/                   NOP;
+        /*0430*/                   NOP;
+        /*0440*/                   NOP;
+        /*0450*/                   NOP;
+        /*0460*/                   NOP;
+        /*0470*/                   NOP;
+        /*0480*/                   NOP;
+        /*0490*/                   NOP;
+        /*04a0*/                   NOP;
+        /*04b0*/                   NOP;
+        /*04c0*/                   NOP;
+        /*04d0*/                   NOP;
+        /*04e0*/                   NOP;
+        /*04f0*/                   NOP;
+.L_x_33:
+
+
+//--------------------- .text._Z9dos_ramasPKiPi   --------------------------
+	.section	.text._Z9dos_ramasPKiPi,"ax",@progbits
+	.sectioninfo	@"SHI_REGISTERS=16"
+	.align	128
+        .global         _Z9dos_ramasPKiPi
+        .type           _Z9dos_ramasPKiPi,@function
+        .size           _Z9dos_ramasPKiPi,(.L_x_34 - _Z9dos_ramasPKiPi)
+        .other          _Z9dos_ramasPKiPi,@"STO_CUDA_ENTRY STV_DEFAULT"
+_Z9dos_ramasPKiPi:
+.text._Z9dos_ramasPKiPi:
+	//## File ".nv_debug_ptx_txt", line 248
+        /*0000*/                   IMAD.MOV.U32 R1, RZ, RZ, c[0x0][0x28] ;
+	//## File ".nv_debug_ptx_txt", line 259
+        /*0010*/                   S2R R10, SR_TID.X ;
+	//## File ".nv_debug_ptx_txt", line 263
+        /*0020*/                   IMAD.MOV.U32 R11, RZ, RZ, 0x4 ;
+	//## File ".nv_debug_ptx_txt", line 248
+        /*0030*/                   ULDC.64 UR4, c[0x0][0x118] ;
+	//## File ".nv_debug_ptx_txt", line 263
+        /*0040*/                   IMAD.WIDE.U32 R4, R10, R11, c[0x0][0x160] ;
+	//## File ".nv_debug_ptx_txt", line 264
+        /*0050*/                   LDG.E R0, [R4.64] ;
+	//## File ".nv_debug_ptx_txt", line 270
+        /*0060*/                   BSSY B0, `(.L_x_13) ;
+	//## File ".nv_debug_ptx_txt", line 267
+        /*0070*/                   ISETP.GT.AND P0, PT, R0.reuse, 0xa, PT ;
+	//## File ".nv_debug_ptx_txt", line 270
+        /*0080*/                   IMAD.WIDE R2, R0, R11, c[0x0][0x168] ;
+	//## File ".nv_debug_ptx_txt", line 265
+        /*0090*/                   SHF.R.S32.HI R7, RZ, 0x1f, R0 ;
+	//## File ".nv_debug_ptx_txt", line 272
+        /*00a0*/               @P0 BRA `(.L_x_14) ;
+	//## File ".nv_debug_ptx_txt", line 291
+        /*00b0*/                   ISETP.GE.AND P0, PT, R0, 0x1, PT ;
+	//## File ".nv_debug_ptx_txt", line 293
+        /*00c0*/                   BSSY B1, `(.L_x_15) ;
+        /*00d0*/                   IMAD.MOV.U32 R9, RZ, RZ, RZ ;
+        /*00e0*/              @!P0 BRA `(.L_x_16) ;
+	//## File ".nv_debug_ptx_txt", line 296
+        /*00f0*/                   IMAD.MOV.U32 R9, RZ, RZ, RZ ;
+.L_x_17:
+	//## File ".nv_debug_ptx_txt", line 302
+        /*0100*/                   IMAD.WIDE R4, R9, R11, c[0x0][0x160] ;
+	//## File ".nv_debug_ptx_txt", line 303
+        /*0110*/                   LDG.E R4, [R4.64] ;
+	//## File ".nv_debug_ptx_txt", line 304
+        /*0120*/                   IMAD.IADD R9, R4, 0x1, R9 ;
+	//## File ".nv_debug_ptx_txt", line 305
+        /*0130*/                   ISETP.GE.AND P0, PT, R9, R0, PT ;
+	//## File ".nv_debug_ptx_txt", line 306
+        /*0140*/              @!P0 BRA `(.L_x_17) ;
+.L_x_16:
+        /*0150*/                   BSYNC B1 ;
+.L_x_15:
+	//## File ".nv_debug_ptx_txt", line 310
+        /*0160*/                   STG.E [R2.64+0xc], R9 ;
+        /*0170*/                   BRA `(.L_x_18) ;
+.L_x_14:
+	//## File ".nv_debug_ptx_txt", line 280
+        /*0180*/                   LEA R4, P0, R0, c[0x0][0x160], 0x2 ;
+        /*0190*/                   LEA.HI.X R5, R0, c[0x0][0x164], R7, 0x2, P0 ;
+	//## File ".nv_debug_ptx_txt", line 281
+        /*01a0*/                   LDG.E R5, [R4.64] ;
+	//## File ".nv_debug_ptx_txt", line 282
+        /*01b0*/                   IABS R9, R0.reuse ;
+        /*01c0*/                   IABS R13, R0 ;
+        /*01d0*/                   I2F.U32.RP R8, R9 ;
+        /*01e0*/                   MUFU.RCP R8, R8 ;
+        /*01f0*/                   IADD3 R6, R8, 0xffffffe, RZ ;
+        /*0200*/                   IMAD.MOV R8, RZ, RZ, -R13 ;
+        /*0210*/                   F2I.FTZ.U32.TRUNC.NTZ R7, R6 ;
+        /*0220*/                   IMAD.MOV.U32 R6, RZ, RZ, RZ ;
+        /*0230*/                   IMAD.MOV R12, RZ, RZ, -R7 ;
+        /*0240*/                   IMAD R11, R12, R9, RZ ;
+        /*0250*/                   IMAD.HI.U32 R7, R7, R11, R6 ;
+        /*0260*/                   IABS R4, R5 ;
+        /*0270*/                   LOP3.LUT R5, R5, R0, RZ, 0x3c, !PT ;
+        /*0280*/                   IMAD.HI.U32 R7, R7, R4, RZ ;
+        /*0290*/                   ISETP.GE.AND P1, PT, R5, RZ, PT ;
+        /*02a0*/                   IMAD R4, R7, R8, R4 ;
+        /*02b0*/                   ISETP.GT.U32.AND P2, PT, R9, R4, PT ;
+        /*02c0*/              @!P2 IMAD.IADD R4, R4, 0x1, -R9 ;
+        /*02d0*/              @!P2 IADD3 R7, R7, 0x1, RZ ;
+        /*02e0*/                   ISETP.NE.AND P2, PT, R0, RZ, PT ;
+        /*02f0*/                   ISETP.GE.U32.AND P0, PT, R4, R9, PT ;
+        /*0300*/               @P0 IADD3 R7, R7, 0x1, RZ ;
+        /*0310*/              @!P1 IMAD.MOV R7, RZ, RZ, -R7 ;
+        /*0320*/              @!P2 LOP3.LUT R7, RZ, R0, RZ, 0x33, !PT ;
+	//## File ".nv_debug_ptx_txt", line 284
+        /*0330*/                   STG.E [R2.64], R7 ;
+	//## File ".nv_debug_ptx_txt", line 285
+        /*0340*/                   IMAD.MOV.U32 R9, RZ, RZ, R7 ;
 .L_x_18:
+	//## File ".nv_debug_ptx_txt", line 310
+        /*0350*/                   BSYNC B0 ;
+.L_x_13:
+	//## File ".nv_debug_ptx_txt", line 315
+        /*0360*/                   LEA R2, P0, R10, c[0x0][0x168], 0x2 ;
+        /*0370*/                   LEA.HI.X R3, R10, c[0x0][0x16c], RZ, 0x2, P0 ;
+	//## File ".nv_debug_ptx_txt", line 316
+        /*0380*/                   STG.E [R2.64], R9 ;
+	//## File ".nv_debug_ptx_txt", line 318
+        /*0390*/                   EXIT ;
+.L_x_19:
+        /*03a0*/                   BRA `(.L_x_19);
+        /*03b0*/                   NOP;
+        /*03c0*/                   NOP;
+        /*03d0*/                   NOP;
+        /*03e0*/                   NOP;
+        /*03f0*/                   NOP;
+        /*0400*/                   NOP;
+        /*0410*/                   NOP;
+        /*0420*/                   NOP;
+        /*0430*/                   NOP;
+        /*0440*/                   NOP;
+        /*0450*/                   NOP;
+        /*0460*/                   NOP;
+        /*0470*/                   NOP;
+.L_x_34:
 
 
 //--------------------- .text._Z8anidadasPKiPi    --------------------------
@@ -153,7 +418,7 @@ _Z10hasta_ceroPKiPi:
 	.align	128
         .global         _Z8anidadasPKiPi
         .type           _Z8anidadasPKiPi,@function
-        .size           _Z8anidadasPKiPi,(.L_x_19 - _Z8anidadasPKiPi)
+        .size           _Z8anidadasPKiPi,(.L_x_35 - _Z8anidadasPKiPi)
         .other          _Z8anidadasPKiPi,@"STO_CUDA_ENTRY STV_DEFAULT"
 _Z8anidadasPKiPi:
 .text._Z8anidadasPKiPi:
@@ -172,7 +437,7 @@ _Z8anidadasPKiPi:
 	//## File ".nv_debug_ptx_txt", line 237
         /*0060*/                   LEA R6, P1, R0.reuse, c[0x0][0x168], 0x2 ;
 	//## File ".nv_debug_ptx_txt", line 204
-        /*0070*/                   BSSY B0, `(.L_x_6) ;
+        /*0070*/                   BSSY B0, `(.L_x_20) ;
         /*0080*/                   IMAD.MOV.U32 R9, RZ, RZ, RZ ;
 	//## File ".nv_debug_ptx_txt", line 237
         /*0090*/                   LEA.HI.X R7, R0, c[0x0][0x16c], RZ, 0x2, P1 ;
@@ -183,7 +448,7 @@ _Z8anidadasPKiPi:
 	//## File ".nv_debug_ptx_txt", line 201
         /*00c0*/                   ISETP.GE.AND.EX P0, PT, R5, RZ, PT, P0 ;
 	//## File ".nv_debug_ptx_txt", line 204
-        /*00d0*/              @!P0 BRA `(.L_x_7) ;
+        /*00d0*/              @!P0 BRA `(.L_x_21) ;
 	//## File ".nv_debug_ptx_txt", line 207
         /*00e0*/                   IMAD.SHL.U32 R4, R2.reuse, 0x4, RZ ;
         /*00f0*/                   SHF.L.U64.HI R5, R2, 0x2, R5 ;
@@ -202,7 +467,7 @@ _Z8anidadasPKiPi:
         /*0160*/              @!P0 IADD3.X R5, R5, c[0x0][0x16c], RZ, P1, !PT ;
 	//## File ".nv_debug_ptx_txt", line 232
         /*0170*/              @!P0 STG.E [R4.64], R11 ;
-        /*0180*/              @!P0 BRA `(.L_x_7) ;
+        /*0180*/              @!P0 BRA `(.L_x_21) ;
 	//## File ".nv_debug_ptx_txt", line 218
         /*0190*/                   IMAD.WIDE R2, R9, R8, c[0x0][0x168] ;
 	//## File ".nv_debug_ptx_txt", line 219
@@ -215,16 +480,16 @@ _Z8anidadasPKiPi:
         /*01d0*/                   IMAD.IADD R9, R9, 0x1, R0 ;
 	//## File ".nv_debug_ptx_txt", line 225
         /*01e0*/                   STG.E [R4.64], R11 ;
-.L_x_7:
+.L_x_21:
 	//## File ".nv_debug_ptx_txt", line 232
         /*01f0*/                   BSYNC B0 ;
-.L_x_6:
+.L_x_20:
 	//## File ".nv_debug_ptx_txt", line 238
         /*0200*/                   STG.E [R6.64], R9 ;
 	//## File ".nv_debug_ptx_txt", line 240
         /*0210*/                   EXIT ;
-.L_x_8:
-        /*0220*/                   BRA `(.L_x_8);
+.L_x_22:
+        /*0220*/                   BRA `(.L_x_22);
         /*0230*/                   NOP;
         /*0240*/                   NOP;
         /*0250*/                   NOP;
@@ -238,7 +503,7 @@ _Z8anidadasPKiPi:
         /*02d0*/                   NOP;
         /*02e0*/                   NOP;
         /*02f0*/                   NOP;
-.L_x_19:
+.L_x_35:
 
 
 //--------------------- .text._Z8casillasPKhi     --------------------------
@@ -247,7 +512,7 @@ _Z8anidadasPKiPi:
 	.align	128
         .global         _Z8casillasPKhi
         .type           _Z8casillasPKhi,@function
-        .size           _Z8casillasPKhi,(.L_x_20 - _Z8casillasPKhi)
+        .size           _Z8casillasPKhi,(.L_x_36 - _Z8casillasPKhi)
         .other          _Z8casillasPKhi,@"STO_CUDA_ENTRY STV_DEFAULT"
 _Z8casillasPKhi:
 .text._Z8casillasPKhi:
@@ -256,7 +521,7 @@ _Z8casillasPKhi:
 	//## File ".nv_debug_ptx_txt", line 124
         /*0010*/                   S2R R0, SR_TID.X ;
 	//## File ".nv_debug_ptx_txt", line 149
-        /*0020*/                   BSSY B0, `(.L_x_9) ;
+        /*0020*/                   BSSY B0, `(.L_x_23) ;
 	//## File ".nv_debug_ptx_txt", line 148
         /*0030*/                   S2R R3, SR_CTAID.X ;
 	//## File ".nv_debug_ptx_txt", line 125
@@ -264,8 +529,8 @@ _Z8casillasPKhi:
 	//## File ".nv_debug_ptx_txt", line 149
         /*0050*/                   IMAD R2, R3, c[0x0][0x0], R0 ;
 	//## File ".nv_debug_ptx_txt", line 126
-        /*0060*/               @P0 BRA `(.L_x_10) ;
-.L_x_11:
+        /*0060*/               @P0 BRA `(.L_x_24) ;
+.L_x_25:
 	//## File ".nv_debug_ptx_txt", line 138
         /*0070*/                   STS [R0.X4], RZ ;
 	//## File ".nv_debug_ptx_txt", line 139
@@ -273,10 +538,10 @@ _Z8casillasPKhi:
 	//## File ".nv_debug_ptx_txt", line 140
         /*0090*/                   ISETP.GE.AND P0, PT, R0, 0x100, PT ;
 	//## File ".nv_debug_ptx_txt", line 141
-        /*00a0*/              @!P0 BRA `(.L_x_11) ;
-.L_x_10:
+        /*00a0*/              @!P0 BRA `(.L_x_25) ;
+.L_x_24:
         /*00b0*/                   BSYNC B0 ;
-.L_x_9:
+.L_x_23:
 	//## File ".nv_debug_ptx_txt", line 146
         /*00c0*/                   BAR.SYNC.DEFER_BLOCKING 0x0 ;
 	//## File ".nv_debug_ptx_txt", line 150
@@ -286,7 +551,7 @@ _Z8casillasPKhi:
         /*00f0*/                   IMAD.MOV.U32 R0, RZ, RZ, R2 ;
 	//## File ".nv_debug_ptx_txt", line 112
         /*0100*/                   ULDC.64 UR4, c[0x0][0x118] ;
-.L_x_12:
+.L_x_26:
 	//## File ".nv_debug_ptx_txt", line 159
         /*0110*/                   IADD3 R2, P0, R0, c[0x0][0x160], RZ ;
         /*0120*/                   LEA.HI.X.SX32 R3, R0, c[0x0][0x164], 0x1, P0 ;
@@ -301,11 +566,11 @@ _Z8casillasPKhi:
 	//## File ".nv_debug_ptx_txt", line 167
         /*0170*/                   ATOMS.POPC.INC.32 RZ, [R2.X4+URZ] ;
 	//## File ".nv_debug_ptx_txt", line 172
-        /*0180*/              @!P0 BRA `(.L_x_12) ;
+        /*0180*/              @!P0 BRA `(.L_x_26) ;
 	//## File ".nv_debug_ptx_txt", line 176
         /*0190*/                   EXIT ;
-.L_x_13:
-        /*01a0*/                   BRA `(.L_x_13);
+.L_x_27:
+        /*01a0*/                   BRA `(.L_x_27);
         /*01b0*/                   NOP;
         /*01c0*/                   NOP;
         /*01d0*/                   NOP;
@@ -319,7 +584,7 @@ _Z8casillasPKhi:
         /*0250*/                   NOP;
         /*0260*/                   NOP;
         /*0270*/                   NOP;
-.L_x_20:
+.L_x_36:
 
 
 //--------------------- .text._Z12dos_lecturasPiPKiS1_ --------------------------
@@ -328,7 +593,7 @@ _Z8casillasPKhi:
 	.align	128
         .global         _Z12dos_lecturasPiPKiS1_
         .type           _Z12dos_lecturasPiPKiS1_,@function
-        .size           _Z12dos_lecturasPiPKiS1_,(.L_x_21 - _Z12dos_lecturasPiPKiS1_)
+        .size           _Z12dos_lecturasPiPKiS1_,(.L_x_37 - _Z12dos_lecturasPiPKiS1_)
         .other          _Z12dos_lecturasPiPKiS1_,@"STO_CUDA_ENTRY STV_DEFAULT"
 _Z12dos_lecturasPiPKiS1_:
 .text._Z12dos_lecturasPiPKiS1_:
@@ -356,8 +621,8 @@ _Z12dos_lecturasPiPKiS1_:
         /*00d0*/                   STG.E [R6.64], R9 ;
 	//## File ".nv_debug_ptx_txt", line 104
         /*00e0*/                   EXIT ;
-.L_x_14:
-        /*00f0*/                   BRA `(.L_x_14);
+.L_x_28:
+        /*00f0*/                   BRA `(.L_x_28);
         /*0100*/                   NOP;
         /*0110*/                   NOP;
         /*0120*/                   NOP;
@@ -366,7 +631,7 @@ _Z12dos_lecturasPiPKiS1_:
         /*0150*/                   NOP;
         /*0160*/                   NOP;
         /*0170*/                   NOP;
-.L_x_21:
+.L_x_37:
 
 
 //--------------------- .text._Z13valla_y_avisoPiS_ --------------------------
@@ -375,7 +640,7 @@ _Z12dos_lecturasPiPKiS1_:
 	.align	128
         .global         _Z13valla_y_avisoPiS_
         .type           _Z13valla_y_avisoPiS_,@function
-        .size           _Z13valla_y_avisoPiS_,(.L_x_22 - _Z13valla_y_avisoPiS_)
+        .size           _Z13valla_y_avisoPiS_,(.L_x_38 - _Z13valla_y_avisoPiS_)
         .other          _Z13valla_y_avisoPiS_,@"STO_CUDA_ENTRY STV_DEFAULT"
 _Z13valla_y_avisoPiS_:
 .text._Z13valla_y_avisoPiS_:
@@ -403,8 +668,8 @@ _Z13valla_y_avisoPiS_:
         /*00e0*/                   ST.E.STRONG.GPU [R4.64], R9 ;
 	//## File ".nv_debug_ptx_txt", line 73
         /*00f0*/                   EXIT ;
-.L_x_15:
-        /*0100*/                   BRA `(.L_x_15);
+.L_x_29:
+        /*0100*/                   BRA `(.L_x_29);
         /*0110*/                   NOP;
         /*0120*/                   NOP;
         /*0130*/                   NOP;
@@ -420,7 +685,7 @@ _Z13valla_y_avisoPiS_:
         /*01d0*/                   NOP;
         /*01e0*/                   NOP;
         /*01f0*/                   NOP;
-.L_x_22:
+.L_x_38:
 
 
 //--------------------- .text._Z10dos_avisosPiS_S_ --------------------------
@@ -429,7 +694,7 @@ _Z13valla_y_avisoPiS_:
 	.align	128
         .global         _Z10dos_avisosPiS_S_
         .type           _Z10dos_avisosPiS_S_,@function
-        .size           _Z10dos_avisosPiS_S_,(.L_x_23 - _Z10dos_avisosPiS_S_)
+        .size           _Z10dos_avisosPiS_S_,(.L_x_39 - _Z10dos_avisosPiS_S_)
         .other          _Z10dos_avisosPiS_S_,@"STO_CUDA_ENTRY STV_DEFAULT"
 _Z10dos_avisosPiS_S_:
 .text._Z10dos_avisosPiS_S_:
@@ -464,8 +729,8 @@ _Z10dos_avisosPiS_S_:
         /*0110*/                   ST.E.STRONG.GPU [R6.64], R13 ;
 	//## File ".nv_debug_ptx_txt", line 45
         /*0120*/                   EXIT ;
-.L_x_16:
-        /*0130*/                   BRA `(.L_x_16);
+.L_x_30:
+        /*0130*/                   BRA `(.L_x_30);
         /*0140*/                   NOP;
         /*0150*/                   NOP;
         /*0160*/                   NOP;
@@ -478,4 +743,4 @@ _Z10dos_avisosPiS_S_:
         /*01d0*/                   NOP;
         /*01e0*/                   NOP;
         /*01f0*/                   NOP;
-.L_x_23:
+.L_x_39:

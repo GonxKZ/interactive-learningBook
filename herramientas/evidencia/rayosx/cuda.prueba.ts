@@ -298,6 +298,30 @@ describe('lo que ptxas pone por su cuenta, con la línea de otra instrucción', 
     expect(salenDe('anidadas', citas)).toEqual(['BSSY: if (x > 3)', 'BSYNC: if (x > 3)']);
   });
 
+  it('con dos ramas, no son del salto que cierra la primera, que se hace siempre', () => {
+    const bucle = 'while (s < x) s += a[s]';
+    expect(salenDe('dos_ramas', /^(?:BSSY|BSYNC)$/u)).toEqual([
+      'BSSY: if (x > 10)',
+      `BSSY: ${bucle}`,
+      `BSYNC: ${bucle}`,
+      'BSYNC: if (x > 10)',
+    ]);
+    expect(salenDe('segun', /^(?:BSSY|BSYNC)$/u)).toEqual(['BSSY: switch (x)', 'BSYNC: switch (x)']);
+  });
+
+  it('lo que hay detrás de un salto que se hace siempre no hereda la línea de la otra rama', () => {
+    const uno = 'case 1: b[1] = a[x + 5] * 3; break';
+    const deCadaUna = salenDe('segun', /^(?:STG|BRA|MOV|IMAD)$/u);
+    // Detrás de «default» van los dos MOV con la dirección de lo que lee «case 1».
+    const lugar = deCadaUna.indexOf('STG: default: b[x] = 9');
+    expect(deCadaUna.slice(lugar, lugar + 4)).toEqual([
+      'STG: default: b[x] = 9',
+      'BRA: default: b[x] = 9',
+      `MOV: ${uno}`,
+      `IMAD: ${uno}`,
+    ]);
+  });
+
   it('en un bucle con un «if» dentro, las de fuera son del bucle, aunque el primer salto sea el del «if»', () => {
     const si = 'if (x > 100) b[x] = a[x + 1] / x';
     expect(salenDe('hasta_cero', /^(?:BSSY|BSYNC)$/u)).toEqual([

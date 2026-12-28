@@ -173,7 +173,7 @@ function enLaLista(estado: Props['estado']): string {
   if (final?.clase === 'variable') return 'No compila. Es una variable.';
   if (final?.clase === 'varias')
     return `En la lista hay ${hay.length === 2 ? 'dos' : 'tres'}, y se elige una.`;
-  return `En la lista${final === null ? '' : ' solo'} está ${hay.join(' y ')}.`;
+  return `En la lista${final === null ? ',' : ' solo está'} ${hay.join(' y ')}.`;
 }
 
 const Vista = ({ estado, sucesos, paso, pieza, actuar }: Props) => (

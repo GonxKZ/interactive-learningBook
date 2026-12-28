@@ -173,8 +173,8 @@ const bloque = (
 
 function particulas(dentro: boolean, luz: number): readonly Solido[] {
   const pieza = 'marcha/particulas';
-  const hilo = (id: string, z: number): Solido => ({
-    id: `hilo/${id}`,
+  const hebra = (id: string, z: number): Solido => ({
+    id: `hebra/${id}`,
     pieza,
     forma: 'hilo',
     en: [EN_MARCHA - 7.7, 0.8, z],
@@ -200,8 +200,8 @@ function particulas(dentro: boolean, luz: number): readonly Solido[] {
     ...proceso('particulas'),
     ...(dentro
       ? [
-          hilo('guardar', FILA.guardar),
-          hilo('particulas', FILA.particulas),
+          hebra('guardar', FILA.guardar),
+          hebra('particulas', FILA.particulas),
           bloque('bloque/guardar', pieza, [-2.2, 0, FILA.guardar], [10.4, 1.1, 2.4], COLOR.guardar, [
             'guardar',
             1.95,
@@ -213,14 +213,14 @@ function particulas(dentro: boolean, luz: number): readonly Solido[] {
             [0, 0, FILA.particulas],
             [14.8, 1.1, 2.5],
             ['aluminio', 0.6],
-            ['particulas', 1.8, 1.5],
+            ['particulas', 1.8, 1.65],
           ),
           // Lo que queda de los dos archivos: su código, dentro del bucle del hilo principal. El nombre no.
-          bloque('resto/mundo', pieza, [-5.6, 1.1, FILA.particulas], [3.1, 0.12, 2.1], COLOR.mundo, ['', 1]),
+          bloque('resto/mundo', pieza, [-5.8, 1.1, FILA.particulas], [2.9, 0.12, 2.1], COLOR.mundo, ['', 1]),
           bloque(
             'resto/fuerzas',
             pieza,
-            [-6.1, 1.22, FILA.particulas],
+            [-6.3, 1.22, FILA.particulas],
             [1.6, 0.12, 1.3],
             COLOR.fuerzas,
             ['', 1],

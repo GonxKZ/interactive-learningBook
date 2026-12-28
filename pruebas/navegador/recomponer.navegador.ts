@@ -134,7 +134,8 @@ test('ni al abrir ni al cambiar la ventana se toca una hoja de estilo', async ({
       globalThis.enLosEstilos.push(que);
     };
     for (const cual of ['insertRule', 'deleteRule', 'replace', 'replaceSync'] as const) {
-      const suyo = CSSStyleSheet.prototype[cual];
+      const suyo: unknown = Reflect.get(CSSStyleSheet.prototype, cual);
+      if (typeof suyo !== 'function') throw new Error(`Chrome ya no tiene «${cual}» ahí`);
       Reflect.defineProperty(CSSStyleSheet.prototype, cual, {
         value(this: CSSStyleSheet, ...orden: unknown[]): unknown {
           apuntar(cual);

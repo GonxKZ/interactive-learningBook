@@ -70,7 +70,11 @@ function* letrasALaVista(texto: HTMLElement): Generator<{ readonly letra: Range;
   const { left, right } = texto.getBoundingClientRect();
   const seVe = (tramo: Range): DOMRect | undefined =>
     [...tramo.getClientRects()].find((una) => una.right > left + 1 && una.left < right - 1);
-  const textos = document.createTreeWalker(texto, NodeFilter.SHOW_TEXT);
+  // El nombre de cada obra citada se oye y no se ve. Va en un solo renglón, que llega hasta la hoja siguiente.
+  const textos = document.createTreeWalker(texto, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, (nodo) => {
+    if (!(nodo instanceof Element)) return NodeFilter.FILTER_ACCEPT;
+    return getComputedStyle(nodo).clipPath === 'none' ? NodeFilter.FILTER_SKIP : NodeFilter.FILTER_REJECT;
+  });
   while (textos.nextNode() !== null) {
     const { currentNode: nodo } = textos;
     const tramo = document.createRange();

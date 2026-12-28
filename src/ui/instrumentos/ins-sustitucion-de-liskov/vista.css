@@ -211,20 +211,11 @@
     background: repeating-linear-gradient(-45deg, var(--acento-suave) 0 4px, var(--papel-elevado) 4px 8px);
   }
 
-  .sustituye__caben {
-    display: grid;
+  /* De una punta a otra del tubo. */
+  .sustituye__cota {
     grid-row: 2;
     grid-column: 2 / span var(--tope);
-    justify-items: center;
-    font-size: var(--letra-chica);
-    line-height: 1.3;
-    white-space: nowrap;
-  }
-
-  /* La cota: de una punta a otra. */
-  .sustituye__caben > i {
     box-sizing: border-box;
-    inline-size: 100%;
     block-size: 0.3125rem;
     border: var(--trazo) solid var(--tinta-secundaria);
     border-block-start: 0;
@@ -311,7 +302,6 @@
   /* La hoja se rasga por aquí, y lo de debajo se corre. */
   .sustituye__promesa[data-rota] {
     background: repeating-linear-gradient(-45deg, var(--acento-suave) 0 4px, transparent 4px 8px);
-    font-weight: var(--peso-fuerte);
     print-color-adjust: exact;
   }
 
@@ -366,5 +356,13 @@
 
   .sustituye__promesa[data-rota] ~ .sustituye__promesa {
     translate: 3px 0;
+  }
+
+  /* Con la letra al doble, los encargos en dos filas. */
+  @container vista (max-width: 12rem) {
+    .sustituye__cinta {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      min-block-size: 5rem;
+    }
   }
 }

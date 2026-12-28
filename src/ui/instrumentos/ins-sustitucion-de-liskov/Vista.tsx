@@ -12,7 +12,7 @@ import type { PropsDeVista, Viaje } from '#ui/laboratorio/vista.ts';
 import { Elegir } from '../comun/Mando.tsx';
 import type { Medidas } from '../formas/comun.ts';
 import { Cede, Dibujo, Zonas } from '../formas/Dibujo.tsx';
-import { A_LA_VISTA, bocaDe, bolasDe, COLUMNAS, encargosDe } from './tubo.ts';
+import { A_LA_VISTA, bocaDe, bolasDe, columnasDe, encargosDe } from './tubo.ts';
 import './vista.css';
 
 type Props = PropsDeVista<typeof mesaDeLaSustitucion>;
@@ -39,15 +39,19 @@ function Programa({ estado, pieza, relacion }: Pick<Props, 'estado' | 'pieza' | 
 /* — El tubo —————————————————————————————————————————————————————————————————— */
 
 const COMO_ES: Readonly<Record<Candidato, string>> = {
-  pila: 'el fondo está cerrado',
-  cola: 'abierto por los dos lados',
-  conjunto: 'no deja entrar a una repetida',
-  creciente: 'se estira cuando se llena',
+  pila: 'cerrada por detrás',
+  cola: 'abierta por los dos lados',
+  conjunto: 'rechaza a las repetidas',
+  creciente: 'se estira al llenarse',
 };
 
 function Tubo({ estado, pieza }: Pick<Props, 'estado' | 'pieza'>) {
   const { candidato, objeto, rota } = estado;
-  const medidas: Medidas = { '--columnas': COLUMNAS, '--tope': objeto.tope, '--boca': bocaDe(estado) };
+  const medidas: Medidas = {
+    '--columnas': columnasDe(estado),
+    '--tope': objeto.tope,
+    '--boca': bocaDe(estado),
+  };
   return (
     <div className="sustituye__objeto" data-es={candidato} style={medidas} {...pieza('objeto')}>
       <span className="sustituye__tubo" data-marca={rota === 'mismo-tope' ? 'mal' : undefined} />
@@ -59,10 +63,10 @@ function Tubo({ estado, pieza }: Pick<Props, 'estado' | 'pieza'>) {
           </b>
         );
       })}
-      <span className="sustituye__caben">
-        <i /> caben {objeto.tope}
-      </span>
-      <small className="sustituye__como">{COMO_ES[candidato]}</small>
+      <i className="sustituye__cota" />
+      <small className="sustituye__como">
+        caben {objeto.tope} · {COMO_ES[candidato]}
+      </small>
     </div>
   );
 }
@@ -124,13 +128,14 @@ const CANDIDATOS: readonly { readonly valor: Candidato; readonly texto: string }
 ];
 
 const Vista = ({ estado, paso, pieza, relacion, actuar }: Props) => (
-  <Dibujo paso={paso}>
+  <Dibujo paso={paso} mira="[data-rota]">
     <Zonas ancho={14}>
       <div className="sustituye__uso">
         <Programa estado={estado} pieza={pieza} relacion={relacion} />
         <Tubo estado={estado} pieza={pieza} />
         <Elegir
-          rotulo="Le dan"
+          rotulo="Lo que le dan"
+          seVe={false}
           opciones={CANDIDATOS}
           puesta={estado.candidato}
           dice={(candidato) => `Se le da ${nombreDe(candidato)}`}

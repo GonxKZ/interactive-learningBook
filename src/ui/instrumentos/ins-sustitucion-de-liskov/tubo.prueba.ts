@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { Candidato, Operacion, Tipo } from '#dominio/instrumentos/ins-sustitucion-de-liskov/bolsas.ts';
 import { motor } from '#dominio/instrumentos/ins-sustitucion-de-liskov/motor.ts';
 import type { Estado } from '#dominio/instrumentos/ins-sustitucion-de-liskov/motor.ts';
-import { A_LA_VISTA, bolasDe, bocaDe, COLUMNAS, encargosDe } from './tubo.ts';
+import { A_LA_VISTA, bolasDe, bocaDe, columnasDe, encargosDe } from './tubo.ts';
 
 const mete = (numero: number): Operacion => ({ tipo: 'mete', numero });
 const SACA: Operacion = { tipo: 'saca' };
@@ -55,7 +55,8 @@ describe('las bolas de un tubo', () => {
     const antes = usar('bolsa', 'creciente', [mete(4), mete(7)]);
     const despues = usar('bolsa', 'creciente', [mete(4), mete(7), mete(1)]);
     expect(bocaDe(despues)).toBeGreaterThan(bocaDe(antes));
-    expect(bocaDe(despues)).toBeLessThan(COLUMNAS);
+    for (const uno of [antes, despues, usar('bolsa', 'pila', []), usar('pila', 'cola', [])])
+      expect(bocaDe(uno)).toBeLessThan(columnasDe(uno));
     expect(donde(despues).slice(0, 2)).toEqual([
       [4, 1, 'dentro'],
       [7, 2, 'dentro'],

@@ -2,10 +2,15 @@
  * Lo que se da es un tubo con bolas dentro. Se meten por la boca, a la derecha, y en eso todos son iguales. Se distinguen
  * en por dónde salen, en si dejan entrar a una repetida y en si se estiran al llenarse.
  */
+import { TOPE } from '#dominio/instrumentos/ins-sustitucion-de-liskov/bolsas.ts';
 import type { Estado } from '#dominio/instrumentos/ins-sustitucion-de-liskov/motor.ts';
 
-/** La columna 0 es la salida de detrás. Vienen luego los sitios del tubo, y la siguiente es su boca. */
-export const COLUMNAS = 8;
+/**
+ * La columna 0 es la salida de detrás. Vienen luego los sitios del tubo, y la siguiente es su boca. A la elástica se le
+ * guarda desde el principio lo que va a crecer.
+ */
+export const columnasDe = ({ candidato }: Pick<Estado, 'candidato'>): number =>
+  (candidato === 'creciente' ? 2 * TOPE : TOPE) + 2;
 
 export interface Bola {
   readonly numero: number;

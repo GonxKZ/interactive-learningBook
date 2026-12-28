@@ -1,6 +1,10 @@
 /**
- * La copia de una página, para doblarla mientras se pasa. Lleva solo los bloques que se ven en ella, y se
- * compone con las mismas columnas que la original: cada línea cae en el mismo sitio.
+ * La copia de una página, para doblarla mientras se pasa. Lleva solo lo que se ve en ella, y se compone con las
+ * mismas columnas que la original: cada línea cae en el mismo sitio.
+ *
+ * De un bloque que sigue en otras páginas, como una lista larga, van los trozos de esta, dentro de las mismas cajas. Lo
+ * que cuesta una copia es componerla, y en el glosario un solo bloque lleva más de tres mil elementos repartidos en casi
+ * cuarenta páginas: copiarlo entero, tres veces para medir y otras tantas por franja, tardaba más de medio segundo.
  */
 
 /** Un bloque del texto y las páginas que ocupa, contadas desde 1. */
@@ -13,12 +17,12 @@ export interface Bloque<Elemento = HTMLElement> {
   readonly abajo: number;
 }
 
-/** Dónde ha caído cada bloque. Los que no se ven no ocupan página. */
-export function medirBloques(paginas: HTMLElement, anchoDeHoja: number): readonly Bloque[] {
+/** Dónde han caído los hijos de algo. Los que no se ven no ocupan página. */
+function medirHijos(padre: Element, paginas: HTMLElement, anchoDeHoja: number): readonly Bloque[] {
   const marco = paginas.getBoundingClientRect();
   const relleno = Number.parseFloat(getComputedStyle(paginas).paddingBlockStart);
   const paginaDe = (x: number): number => Math.floor((x - marco.left + paginas.scrollLeft) / anchoDeHoja) + 1;
-  return [...paginas.children].flatMap((elemento) => {
+  return [...padre.children].flatMap((elemento) => {
     if (!(elemento instanceof HTMLElement)) return [];
     const trozos = [...elemento.getClientRects()].filter(({ width, height }) => width > 0 && height > 0);
     const primero = trozos[0];
@@ -40,6 +44,10 @@ export function medirBloques(paginas: HTMLElement, anchoDeHoja: number): readonl
     ];
   });
 }
+
+/** Dónde ha caído cada bloque del texto. */
+export const medirBloques = (paginas: HTMLElement, anchoDeHoja: number): readonly Bloque[] =>
+  medirHijos(paginas, paginas, anchoDeHoja);
 
 const seVeEn =
   (pagina: number) =>
@@ -70,8 +78,9 @@ export function principioDe<Elemento>(
 }
 
 /**
- * Hasta qué bloque hay que copiar, sin contarlo. Dónde acaba una página depende también de lo que viene
- * detrás: un título, o la frase que presenta un listado, se van con él a la siguiente.
+ * Hasta qué bloque hay que copiar, sin contarlo. Si lo último que se ve acaba en la página, hasta él: detrás se corta. Si
+ * sigue en la siguiente, dónde se parte puede depender de lo que viene detrás: la frase que presenta un listado se va con
+ * él, y entonces hay que copiarlo también.
  */
 export function finalDe<Elemento>(
   bloques: readonly Bloque<Elemento>[],
@@ -79,15 +88,26 @@ export function finalDe<Elemento>(
   seVaConElSiguiente: (elemento: Elemento) => boolean,
 ): number {
   const ultimo = bloques.findLastIndex(seVeEn(pagina));
+  const suyo = bloques[ultimo];
+  if (suyo === undefined || suyo.hasta === pagina || !seVaConElSiguiente(suyo.elemento)) return ultimo + 1;
   const detras = bloques.findIndex(({ elemento }, lugar) => lugar > ultimo && !seVaConElSiguiente(elemento));
   return detras === -1 ? bloques.length : detras + 1;
 }
 
-/** Desde un elemento hasta otro, también los que no se ven: de ellos depende qué párrafo sigue a cuál. */
-function hermanos(primero: Element, ultimo: Element): readonly Element[] {
-  const lista = [primero];
-  for (let uno = primero; uno !== ultimo && uno.nextElementSibling !== null;) {
-    uno = uno.nextElementSibling;
+/** Las reglas cuentan los hermanos de dos en dos, de tres en tres o hasta el octavo: módulo doce dicen lo mismo. */
+const VUELTA = 12;
+/** Cuántos hay que dejar delante de quien tenía tantos hermanos antes, para que siga cumpliendo las mismas reglas. */
+export const cuantosDelante = (antes: number): number =>
+  antes <= VUELTA ? antes : VUELTA + (antes % VUELTA);
+
+/**
+ * Desde un elemento hasta otro, también lo que no se ve. De los elementos depende qué párrafo sigue a cuál, y de los espacios
+ * que hay entre ellos, lo que se separan dos palabras.
+ */
+function hermanos(primero: Element, ultimo: Element): readonly ChildNode[] {
+  const lista: ChildNode[] = [primero];
+  for (let uno: ChildNode = primero; uno !== ultimo && uno.nextSibling !== null;) {
+    uno = uno.nextSibling;
     lista.push(uno);
   }
   return lista;
@@ -145,10 +165,27 @@ function copiaDe(elemento: Element): Element {
   return sinIdentificadores(mudo(copia));
 }
 
-/** El bloque de antes, vacío. Conserva su etiqueta y sus clases, que es lo que miran las reglas del siguiente. */
+/** El mismo elemento sin nada dentro. Conserva su etiqueta y sus clases, que es lo que miran las reglas. */
+function vacioDe(elemento: Element | null): HTMLElement {
+  const vacio = elemento?.cloneNode(false);
+  return vacio instanceof HTMLElement ? sinIdentificadores(vacio) : document.createElement('div');
+}
+
+/** Ocupa el sitio de todo lo que había antes de lo primero que se copia. */
 function huecoDe(previo: Element | null): HTMLElement {
-  const hueco = previo?.cloneNode(false);
-  return hueco instanceof HTMLElement ? sinIdentificadores(hueco) : document.createElement('div');
+  const hueco = vacioDe(previo);
+  hueco.style.cssText =
+    'all: revert; display: block; margin: 0; padding: 0; border: 0; float: none; break-before: auto; break-inside: auto; inline-size: 0; block-size: 0';
+  // Si el de antes no se ve, el hueco sí tiene que ocupar sitio.
+  hueco.style.setProperty('display', 'block', 'important');
+  return hueco;
+}
+
+/** Aquí acaba la página: lo que falta detrás ya no se copia. */
+function corte(): HTMLElement {
+  const aqui = document.createElement('div');
+  aqui.style.breakBefore = 'column';
+  return aqui;
 }
 
 /** Un título va con lo que titula, y un listado, con la frase que lo presenta: el corte no cae entre los dos. */
@@ -166,18 +203,157 @@ export function vaConElSiguiente(elemento: Element): boolean {
  * después se cambia, porque mirar tras cada cambio obliga a componerlo todo otra vez. Una lámina no se parte: por
  * dentro da igual.
  */
-function dejarCortarAntes(bloque: Element | undefined): void {
+function dejarCortarAntes(bloque: Element): void {
   const primeros: HTMLElement[] = [];
-  for (
-    let uno: Element | null | undefined = bloque;
-    uno instanceof HTMLElement;
-    uno = uno.firstElementChild
-  ) {
+  for (let uno: Element | null = bloque; uno instanceof HTMLElement; uno = uno.firstElementChild) {
     primeros.push(uno);
     if (uno.dataset['caja'] !== undefined) break;
   }
   const sueltos = primeros.filter((uno) => !FORZADO.test(getComputedStyle(uno).breakBefore));
   for (const uno of sueltos) uno.style.breakBefore = 'auto';
+}
+
+// — De un bloque largo, lo de esta página ——————————————————————————————————————————————————
+
+/** Con menos que esto dentro, no compensa buscar qué parte se ve. */
+const POCO = 40;
+/** Se copian enteros: una lámina no se parte, y las reglas de una tabla o de un listado miran todos sus renglones. */
+const DE_UNA_PIEZA = '[data-caja], .codigo, .salida, table, pre';
+
+/** Lo que lleva dentro algo que sigue en otras páginas, o nada si hay que copiarlo entero. */
+function loDeDentro(
+  { elemento, desde, hasta }: Bloque,
+  paginas: HTMLElement,
+  anchoDeHoja: number,
+): readonly Bloque[] {
+  if (desde === hasta || elemento.matches(DE_UNA_PIEZA)) return [];
+  if (elemento.getElementsByTagName('*').length < POCO) return [];
+  const { display, columnCount, columnWidth } = getComputedStyle(elemento);
+  if (!/^(?:block|flow-root|inline)$/u.test(display) || columnCount !== 'auto' || columnWidth !== 'auto')
+    return [];
+  // Un texto suelto no se puede separar de los elementos que lleva al lado.
+  if ([...elemento.childNodes].some((nodo) => nodo instanceof Text && nodo.data.trim() !== '')) return [];
+  const dentro = medirHijos(elemento, paginas, anchoDeHoja);
+  const enSuSitio = dentro.every(({ elemento: uno }) => {
+    const { float, position } = getComputedStyle(uno);
+    return float === 'none' && position !== 'absolute' && position !== 'fixed';
+  });
+  return enSuSitio ? dentro : [];
+}
+
+/** Lo primero que se copia, cuando no es el principio de un bloque del texto. */
+interface Principio {
+  readonly bloque: Bloque;
+  readonly copia: Element;
+  readonly hueco: HTMLElement;
+}
+
+/** El número que lleva un elemento de una lista. */
+function numeroDe(elemento: HTMLLIElement): number {
+  const lista = elemento.parentElement;
+  let numero = lista instanceof HTMLOListElement ? lista.start : 1;
+  for (const uno of lista?.children ?? []) {
+    if (!(uno instanceof HTMLLIElement)) continue;
+    if (uno.hasAttribute('value')) numero = uno.value;
+    if (uno === elemento) break;
+    numero += 1;
+  }
+  return numero;
+}
+
+/** Lo que se cuenta con `counter()` sigue por donde iba, aunque falten los de antes. */
+function seguirLaCuenta(caja: HTMLElement, primero: Element, antes: number): void {
+  const [contador, suma] = getComputedStyle(primero).counterIncrement.split(' ');
+  if (contador !== undefined && suma !== undefined)
+    caja.style.counterReset = `${contador} ${String(antes * Number(suma))}`;
+}
+
+/** Dónde empieza la caja queda en una página de antes: que no le quite sitio al hueco. */
+function quitarSuPrincipio(caja: HTMLElement, original: Element): void {
+  caja.style.marginBlockStart = '0';
+  // Con `clone`, el borde y el relleno se repiten en cada página.
+  if (getComputedStyle(original).boxDecorationBreak === 'clone') return;
+  caja.style.paddingBlockStart = '0';
+  caja.style.borderBlockStartWidth = '0';
+}
+
+/** Con sus mismos hermanos delante, aunque no se vean ni ocupen nada: hay reglas que los cuentan. */
+const escondidos = (cuantos: number, etiqueta: string): readonly HTMLElement[] =>
+  Array.from({ length: Math.max(0, cuantos) }, () => {
+    const uno = document.createElement(etiqueta);
+    uno.style.setProperty('display', 'none', 'important');
+    return uno;
+  });
+
+interface Copiado {
+  readonly copias: readonly Node[];
+  readonly principio: Principio | null;
+  /** Si detrás no queda nada por copiar. */
+  readonly completo: boolean;
+}
+
+/** Unos hermanos, desde uno de ellos hasta lo último que se ve en la página. El que sigue en otra va recortado. */
+function copiarDesde(
+  bloques: readonly Bloque[],
+  primero: number,
+  pagina: number,
+  paginas: HTMLElement,
+  anchoDeHoja: number,
+): Copiado {
+  const final = finalDe(bloques, pagina, vaConElSiguiente);
+  const [abre, cierra] = [bloques[primero], bloques[final - 1]];
+  if (abre === undefined || cierra === undefined) return { copias: [], principio: null, completo: true };
+  const visto = bloques.findLast(seVeEn(pagina));
+  // El que va pegado a los de detrás se copia entero: por dónde se parte depende de todo él.
+  const entero = visto === cierra ? null : visto;
+  let principio: Principio | null = null;
+  const copias = hermanos(abre.elemento, cierra.elemento).map((nodo): Node => {
+    if (!(nodo instanceof Element)) return nodo.cloneNode();
+    const suyo = [abre, cierra].find((uno) => uno.elemento === nodo && uno !== entero);
+    if (suyo === undefined) return copiaDe(nodo);
+    const recorte = recortar(suyo, pagina, paginas, anchoDeHoja);
+    if (suyo === abre) ({ principio } = recorte);
+    return recorte.copia;
+  });
+  return { copias, principio, completo: final === bloques.length };
+}
+
+/** De un bloque, lo que se ve en una página, dentro de las mismas cajas. */
+function recortar(
+  bloque: Bloque,
+  pagina: number,
+  paginas: HTMLElement,
+  anchoDeHoja: number,
+): { readonly copia: Element; readonly principio: Principio | null } {
+  const dentro = loDeDentro(bloque, paginas, anchoDeHoja);
+  const primero = dentro.findIndex(seVeEn(pagina));
+  const abre = dentro[primero];
+  if (abre === undefined) return { copia: copiaDe(bloque.elemento), principio: null };
+
+  const caja = vacioDe(bloque.elemento);
+  const {
+    copias,
+    principio: masAdentro,
+    completo,
+  } = copiarDesde(dentro, primero, pagina, paginas, anchoDeHoja);
+  const [copia] = copias;
+  let principio = masAdentro;
+  if (primero > 0 && copia instanceof Element) {
+    const antes = [...bloque.elemento.children].indexOf(abre.elemento);
+    const etiqueta = abre.elemento.localName;
+    if (copia instanceof HTMLLIElement && abre.elemento instanceof HTMLLIElement)
+      copia.value = numeroDe(abre.elemento);
+    seguirLaCuenta(caja, abre.elemento, antes);
+    if (masAdentro === null) {
+      const hueco = huecoDe(abre.elemento.previousElementSibling);
+      principio = { bloque: abre, copia, hueco };
+      caja.append(...escondidos(cuantosDelante(antes) - 1, etiqueta), hueco);
+    } else caja.append(...escondidos(cuantosDelante(antes), etiqueta));
+  }
+  if (principio !== null) quitarSuPrincipio(caja, bloque.elemento);
+  caja.append(...copias);
+  if (!completo) caja.append(corte());
+  return { copia: mudo(caja), principio };
 }
 
 /** La página copiada, puesta en `donde`: hay que tenerla en el documento para poder medirla. */
@@ -194,52 +370,58 @@ export function calcar(
   cara.ariaHidden = 'true';
   const lugar = principioDe(bloques, pagina, (elemento) => getComputedStyle(elemento).float !== 'none');
   const primero = bloques[lugar];
-  const ultimo = bloques[finalDe(bloques, pagina, vaConElSiguiente) - 1];
-  if (primero === undefined || ultimo === undefined) {
+  const recorte = copiarDesde(bloques, lugar, pagina, paginas, anchoDeHoja);
+  const [copiado] = recorte.copias;
+  if (primero === undefined || !(copiado instanceof Element)) {
     donde.append(cara);
     return cara;
   }
 
   const copia = document.createElement('div');
   copia.className = paginas.className;
-  const previo = primero.elemento.previousElementSibling;
-  const hueco = huecoDe(previo);
+  const alPrincipio = huecoDe(primero.elemento.previousElementSibling);
+  copia.append(alPrincipio, ...recorte.copias);
+  if (!recorte.completo) copia.append(corte());
+  const {
+    bloque,
+    copia: abre,
+    hueco,
+  } = recorte.principio ?? { bloque: primero, copia: copiado, hueco: alPrincipio };
+  const previo = bloque.elemento.previousElementSibling;
   const corteDeAntes = previo === null ? 'auto' : getComputedStyle(previo).breakAfter;
-  // Si el bloque abre página, el hueco llena la anterior entera: el corte vuelve a caer entre los dos y el
-  // navegador descarta los mismos márgenes que en el original. Si no, llena lo que había encima.
+  // Si abre página, el hueco llena la anterior entera: el corte vuelve a caer entre los dos y el navegador descarta los
+  // mismos márgenes que en el original. Si no, llena lo que había encima.
   const abrePagina =
-    primero.arriba < 1 ||
+    bloque.arriba < 1 ||
     FORZADO.test(corteDeAntes) ||
-    FORZADO.test(getComputedStyle(primero.elemento).breakBefore);
-  const sangria = getComputedStyle(primero.elemento).textIndent;
-  hueco.style.cssText =
-    'all: revert; display: block; margin: 0; padding: 0; border: 0; float: none; break-before: auto; break-inside: auto; inline-size: 0';
-  // Si el de antes no se ve, el hueco sí tiene que ocupar sitio.
-  hueco.style.setProperty('display', 'block', 'important');
+    FORZADO.test(getComputedStyle(bloque.elemento).breakBefore) ||
+    // Lo de antes, dentro del mismo bloque, se quedó en otra página.
+    (recorte.principio !== null && bloque.desde === pagina);
+  const sangria = getComputedStyle(bloque.elemento).textIndent;
   hueco.style.breakAfter = !abrePagina ? 'avoid' : FORZADO.test(corteDeAntes) ? corteDeAntes : 'auto';
   // Para medir, la mitad: con la altura entera, lo que baja un margen podría echar el bloque a otra página.
-  const paraMedir = primero.arriba / 2;
-  hueco.style.blockSize = abrePagina ? 'var(--caja-alto)' : `${paraMedir}px`;
-  const suyos = hermanos(primero.elemento, ultimo.elemento).map(copiaDe);
-  copia.append(hueco, ...suyos);
+  const paraMedir = bloque.arriba / 2;
+  hueco.style.blockSize = abrePagina ? 'var(--caja-alto)' : `${String(paraMedir)}px`;
   cara.append(copia);
   // Hasta aquí, todo lo que se ha mirado es del original: con la copia ya puesta, habría que componerla para nada.
   donde.append(cara);
-  if (abrePagina) dejarCortarAntes(suyos[0]);
+  if (abrePagina) dejarCortarAntes(abre);
   // La sangría depende de los dos bloques de antes, y aquí solo hay uno.
-  if (suyos[0] instanceof HTMLElement) suyos[0].style.textIndent = sangria;
+  if (abre instanceof HTMLElement) abre.style.textIndent = sangria;
 
-  const saltadas = pagina - primero.desde + (abrePagina ? 1 : 0);
-  copia.style.transform = `translateX(${-saltadas * anchoDeHoja}px)`;
-  const [abre] = suyos;
-  if (!abrePagina && abre !== undefined) {
+  const saltadas = pagina - bloque.desde + (abrePagina ? 1 : 0);
+  copia.style.transform = `translateX(${String(-saltadas * anchoDeHoja)}px)`;
+  if (abrePagina && recorte.principio !== null) {
+    // Las cajas en las que va le quitan sitio en la página de antes: si pasara de ella, bajaría lo de esta.
+    hueco.style.blockSize = `${String(hueco.getClientRects()[0]?.height ?? 0)}px`;
+  } else if (!abrePagina) {
     // Los márgenes del primero ya están contados en su altura: lo que se haya bajado de más, se sube.
     const { paddingBlockStart } = getComputedStyle(copia);
     const altura =
       (abre.getClientRects()[0]?.top ?? 0) -
       copia.getBoundingClientRect().top -
       Number.parseFloat(paddingBlockStart);
-    hueco.style.blockSize = `${Math.max(0, primero.arriba - (altura - paraMedir))}px`;
+    hueco.style.blockSize = `${String(Math.max(0, bloque.arriba - (altura - paraMedir)))}px`;
   }
   return cara;
 }

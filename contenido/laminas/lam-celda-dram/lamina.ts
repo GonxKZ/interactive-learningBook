@@ -10,7 +10,7 @@ const escala = (lugar: string) => ({ recurso: 'mutlu-2013-memory-scaling', lugar
 
 const lamina: Lamina = {
   id: 'lam-celda-dram',
-  titulo: 'Dos maneras de guardar un bit',
+  titulo: 'De seis transistores a uno',
   pregunta: '¿Qué se pierde al pasar de seis transistores por bit a uno, y quién hace el trabajo que falta?',
   metros: 1e-6,
   omite: [

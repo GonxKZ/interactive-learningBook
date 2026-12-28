@@ -58,6 +58,8 @@ describe('las marcas de los textos que van en un atributo', () => {
       '**dos palabras**',
     ]);
     expect(banco('<p aria-label="**así**">[[puntero]]</p>')).toEqual(['[[puntero]]', '**así**']);
+    // Lo que se imprime de él, también.
+    expect(pagina('<noscript><b>B</b><i>**</i><b>C</b><p>**así**</p></noscript>')).toEqual(['**así**']);
     // Fuera de ellos sigue contando también la que se ha quedado abierta.
     expect(pagina('<p>**así</p>')).toEqual(['**así']);
   });

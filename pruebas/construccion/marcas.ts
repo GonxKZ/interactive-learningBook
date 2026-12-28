@@ -30,9 +30,10 @@ export function marcasSueltas(html: string): readonly string[] {
     // El texto de un programa o de su salida, tal como se copia.
     .replace(/<template id="[^"]*-texto"[^>]*>.*?<\/template>/gsu, '')
     .replace(/<(script|style|pre|code|textarea|annotation)\b[^>]*>.*?<\/\1>|<!--.*?-->/gsu, '')
-    // En un dibujo, en los nombres que lo rodean y en un simulador se escribe código sin decir que lo es.
+    // En un dibujo, en los nombres que lo rodean y en un simulador se escribe código sin decir que lo es. Los momentos de un
+    // simulador que se imprimen van aparte, en un `<noscript>`.
     .replace(
-      /<estratos-banco\b.*?<\/estratos-banco>|<svg\b.*?<\/svg>|<a\b[^>]*\sclass="nombre"[^>]*>[^<]*<\/a>/gsu,
+      /<(estratos-banco|noscript|svg)\b.*?<\/\1>|<a\b[^>]*\sclass="nombre"[^>]*>[^<]*<\/a>/gsu,
       (dibujo) =>
         dibujo
           .replace(NEGRITA_O_ASTERISCOS, (trozo) => (trozo === '**' ? '' : trozo))

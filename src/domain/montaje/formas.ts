@@ -266,6 +266,37 @@ export function flecha(
   ];
 }
 
+/**
+ * Una flecha que va por donde se le dice y dobla en cada punto, para rodear lo que lleva letra. Al revés que `flecha`,
+ * recogida espera donde acaba.
+ */
+export function flechaConCodos(
+  id: string,
+  pieza: string | null,
+  puntos: readonly V3[],
+  { radio = 0.08, tendida = true, material = 'cobre' }: Omit<Flecha, 'arco'> = {},
+  mas: Mas = {},
+): readonly Solido[] {
+  const [x, y, z] = puntos.at(-1) ?? [0, 0, 0];
+  const comun = { ...(pieza !== null && { pieza }), material, luz: tendida ? 1 : 0, ...mas };
+  return puntos.slice(1).flatMap((punta, i): readonly Solido[] => {
+    const de: V3 = tendida ? (puntos[i] ?? punta) : [x, y - 0.1, z];
+    const a: V3 = tendida ? punta : [x, y - 0.09, z];
+    const ultima = i === puntos.length - 2;
+    const bola = tendida ? radio * (ultima ? 4 : 2) : 0.002;
+    return [
+      { ...comun, id: `${id}/${String(i)}`, forma: 'hilo', en: de, hasta: a, radio: tendida ? radio : 0.001 },
+      {
+        ...comun,
+        id: `${id}/${ultima ? 'punta' : `codo-${String(i)}`}`,
+        forma: 'esfera',
+        en: [a[0], a[1] - bola / 2, a[2]],
+        mide: [bola, bola, bola],
+      },
+    ];
+  });
+}
+
 export interface Rama {
   readonly id: string;
   readonly hijos?: readonly Rama[];

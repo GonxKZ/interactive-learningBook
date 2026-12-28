@@ -4,7 +4,7 @@
  * escribe. Por eso `i.limite`, que nadie escribe en el bucle, da la vuelta entera.
  */
 import type { EstadoDelPaso } from '#dominio/montaje/contrato.ts';
-import { caja, conCamara, flecha, letra, pasosDe } from '#dominio/montaje/formas.ts';
+import { caja, conCamara, flecha, flechaConCodos, letra, pasosDe } from '#dominio/montaje/formas.ts';
 import type { Mas } from '#dominio/montaje/formas.ts';
 import type { Montaje, Solido, V3 } from '#dominio/montaje/montaje.ts';
 
@@ -195,36 +195,9 @@ const cabecera: readonly Solido[] = VARIABLES.map((variable) =>
 
 /* — Por dónde se va, y por dónde llega lo que hace falta ——————————————————————————— */
 
-/** Un hilo con codos, tendido por la mesa y con la bola en la punta. Recogido, espera donde acaba. */
-function porElPasillo(
-  id: string,
-  pieza: string | null,
-  puntos: readonly V3[],
-  { tendido, radio, luz = 0 }: { readonly tendido: boolean; readonly radio: number; readonly luz?: number },
-): readonly Solido[] {
-  const [x, y, z] = puntos.at(-1) ?? [0, 0, 0];
-  const recogido: V3 = [x, y - 0.1, z];
-  const comun = { ...(pieza !== null && { pieza }), material: 'cobre', luz: tendido ? luz : 0 } as const;
-  return puntos.slice(1).flatMap((hasta, i): readonly Solido[] => {
-    const de = tendido ? (puntos[i] ?? recogido) : recogido;
-    const a: V3 = tendido ? hasta : [x, y - 0.09, z];
-    const bola = tendido ? radio * (i === puntos.length - 2 ? 4 : 2) : 0.002;
-    return [
-      { ...comun, id: `${id}-${String(i)}`, forma: 'hilo', en: de, hasta: a, radio: tendido ? radio : 0.001 },
-      {
-        ...comun,
-        id: `${id}-${String(i)}/codo`,
-        forma: 'esfera',
-        en: [a[0], a[1] - bola / 2, a[2]],
-        mide: [bola, bola, bola],
-      },
-    ];
-  });
-}
-
 const PASILLO = DERECHA + 1.5;
 
-function caminos({ mira = [], caminos: abiertos = [] }: Estado): readonly Solido[] {
+function caminos({ caminos: abiertos = [] }: Estado): readonly Solido[] {
   // Mientras sube lo que hace falta se quitan las flechas del programa, que van al revés.
   const programa = abiertos.length === 0;
   const alto = SUELO + 0.25;
@@ -233,7 +206,7 @@ function caminos({ mira = [], caminos: abiertos = [] }: Estado): readonly Solido
     flecha(id, pieza, de, a, { arco: 0.7, radio: 0.1, tendida: programa }, { luz: 0 });
   /** Lo que hace falta detrás llega a la salida de `mira`, que es quien lo junta. */
   const sube = (id: string, camino: Camino, de: V3, a: V3): readonly Solido[] =>
-    porElPasillo(id, 'mira/ecuacion', [de, a], { tendido: abiertos.includes(camino), radio: 0.12, luz: 1 });
+    flechaConCodos(id, 'mira/ecuacion', [de, a], { tendida: abiertos.includes(camino), radio: 0.12 });
   const enLaSalida = ARRIBA.mira + FONDO - 0.9;
   return [
     ...baja(
@@ -249,7 +222,7 @@ function caminos({ mira = [], caminos: abiertos = [] }: Estado): readonly Solido
       [IZQUIERDA + 1.2, alto, ARRIBA.mira + FONDO - 0.6],
       [nombreDe('fin').x, alto, ARRIBA.fin + 0.6],
     ),
-    ...porElPasillo(
+    ...flechaConCodos(
       'vuelta-a-mira-otra-vez',
       'vuelta',
       [
@@ -258,7 +231,8 @@ function caminos({ mira = [], caminos: abiertos = [] }: Estado): readonly Solido
         [PASILLO, 0.2, renglonZ('mira', 'lee')],
         [DERECHA - 0.2, SUELO, renglonZ('mira', 'lee')],
       ],
-      { tendido: programa, radio: 0.1 },
+      { tendida: programa, radio: 0.1 },
+      { luz: 0 },
     ),
     ...(['s', 'i.cuenta'] as const).flatMap((variable) =>
       sube(
@@ -275,7 +249,7 @@ function caminos({ mira = [], caminos: abiertos = [] }: Estado): readonly Solido
       [columnaX('mira', 's') - 1.8, SUELO + 0.2, enLaSalida],
     ),
     // Entra por la salida de la vuelta, y en su columna no hay ningún muro.
-    ...porElPasillo(
+    ...flechaConCodos(
       'el-limite-da-la-vuelta',
       'vuelta/ecuacion',
       [
@@ -285,7 +259,7 @@ function caminos({ mira = [], caminos: abiertos = [] }: Estado): readonly Solido
         [columnaX('vuelta', 'i.limite'), 0.2, ARRIBA.vuelta + FONDO + 1],
         [columnaX('vuelta', 'i.limite'), SUELO + 0.15, renglonZ('vuelta', 'vivas') + 1.2],
       ],
-      { tendido: abiertos.includes('da-la-vuelta'), radio: 0.14, luz: mira.length > 0 ? 1 : 0 },
+      { tendida: abiertos.includes('da-la-vuelta'), radio: 0.14 },
     ),
   ];
 }

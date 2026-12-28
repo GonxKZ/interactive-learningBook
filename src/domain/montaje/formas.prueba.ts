@@ -10,6 +10,7 @@ import {
   conCamara,
   enFila,
   flecha,
+  flechaConCodos,
   letra,
   limites,
   medidaDe,
@@ -234,6 +235,43 @@ describe('flecha', () => {
     expect(suelto).toMatchObject({ hasta: [0, 1.01, 0], arco: 0, luz: 0, radio: 0.001 });
     expect(suelto).not.toHaveProperty('pieza');
     expect(sinPunta).toMatchObject({ mide: [0.002, 0.002, 0.002] });
+  });
+});
+
+describe('flechaConCodos', () => {
+  const camino = fc.array(unidadV3, { minLength: 2, maxLength: 7 });
+
+  it('pasa por todos los puntos en orden, y la bola grande está en el último', () => {
+    fc.assert(
+      fc.property(camino, (puntos) => {
+        const solidos = flechaConCodos('f', 'p', puntos, { radio: 0.1 });
+        const tramos = solidos.flatMap((uno) => (uno.forma === 'hilo' ? [[uno.en, uno.hasta]] : []));
+        expect(tramos).toEqual(puntos.slice(1).map((a, i) => [puntos[i], a]));
+        const bolas = solidos.flatMap((uno) => (uno.forma === 'esfera' ? [[uno.id, uno.mide[0]]] : []));
+        expect(bolas.at(-1)).toEqual(['f/punta', 0.4]);
+        expect(bolas.slice(0, -1).every(([, ancha]) => ancha === 0.2)).toBe(true);
+      }),
+    );
+  });
+
+  it('recogida son los mismos sólidos, juntos donde acaba y casi sin verse', () => {
+    fc.assert(
+      fc.property(camino, (puntos) => {
+        const recogida = flechaConCodos('f', null, puntos, { tendida: false }, { turno: 1 });
+        expect(recogida.map(({ id }) => id)).toEqual(flechaConCodos('f', null, puntos).map(({ id }) => id));
+        const [desde, hasta] = limites(recogida);
+        const [x, y, z] = puntos.at(-1) ?? [0, 0, 0];
+        [
+          [x, desde[0], hasta[0]],
+          [y - 0.1, desde[1], hasta[1]],
+          [z, desde[2], hasta[2]],
+        ].forEach(([donde = 0, de, a]) => {
+          expect(de).toBeCloseTo(donde, 1);
+          expect(a).toBeCloseTo(donde, 1);
+        });
+        expect(recogida.every(({ luz, turno }) => luz === 0 && turno === 1)).toBe(true);
+      }),
+    );
   });
 });
 

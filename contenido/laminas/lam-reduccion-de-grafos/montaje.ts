@@ -14,8 +14,9 @@ import type { Impreso, Material, Montaje, Solido, V3 } from '#dominio/montaje/mo
 
 const [TRES, CUATRO] = [3, 4];
 const SIETE = TRES + CUATRO;
-/** Los del otro caso. */
-const [OCHO, CINCO] = [8, 5];
+/** Los del otro caso: los dos de la cuenta pendiente y el que no se usa. */
+const PENDIENTE = [2, 8] as const;
+const SOBRA = 5;
 
 const RECORRIDOS = {
   'tres-pasos': ['raiz', 'multiplicacion', 'suma', 'siete', 'raiz'],
@@ -62,7 +63,7 @@ interface Nodo {
 }
 const RAIZ: Nodo = { x: EN_X.grafo, borde: BORDE.detras, ancho: 12.4, escalones: 3 };
 const SUMA: Nodo = { x: EN_X.grafo, borde: BORDE.delante, ancho: 9.2, escalones: 2 };
-const MAYOR: Nodo = { x: EN_X.caso, borde: BORDE.detras, ancho: 13.4, escalones: 2 };
+const PRIMERO: Nodo = { x: EN_X.caso, borde: BORDE.detras, ancho: 13.4, escalones: 2 };
 
 /** La caja de un nodo, con sitio a los lados para los cables si le llega alguno. */
 const base = (id: string, pieza: string, { x, borde, ancho, escalones }: Nodo, asas = 0.5): Solido =>
@@ -167,7 +168,7 @@ function raiz(estado: Estado): readonly Solido[] {
       : []),
     ...(ya('multiplicada', estado)
       ? [
-          tapa('raiz/resultado', 'raiz', RAIZ, 2, [letra(String(SIETE * SIETE), CUERPO)], {
+          tapa('raiz/resultado', 'raiz', RAIZ, 2, [letra(String(SIETE * SIETE), 2.1)], {
             material: 'oro',
             luz: viva,
           }),
@@ -254,48 +255,64 @@ function llegados({ momento }: Estado): readonly Solido[] {
 
 /* ---- El otro caso ---- */
 
-/** El mayor de dos números es uno de ellos, y ya tiene su nodo. En la tapa solo se escribe dónde está. */
+/**
+ * `primero` da su primer argumento sin mirarlo, y ese ya tiene su nodo, con la cuenta sin hacer. En la tapa solo se
+ * escribe dónde está. Del segundo no se hace nada.
+ */
 function otroCaso(): readonly Solido[] {
-  const [x, y, z] = escalonDe(MAYOR, 1);
-  const delante = BORDE.delante - ESCALON;
-  const valor = (cual: number, lado: number): readonly Solido[] => {
-    const nodo: Nodo = { x: x + lado * 3.4, borde: delante + ESCALON / 2, ancho: 4.4, escalones: 1 };
-    return [
-      base(`caso/${String(cual)}/caja`, 'indireccion', nodo),
-      tapa(`caso/${String(cual)}`, 'indireccion', nodo, 0, [letra(String(cual), CUERPO)], {
-        material: 'oro',
-        tono: 0.4,
-        aparte: [0, 0.6, 0],
-      }),
-    ];
-  };
+  const [x, y, z] = escalonDe(PRIMERO, 1);
+  const borde = BORDE.delante - ESCALON / 2;
+  const cuenta: Nodo = { x: x - 2.7, borde, ancho: 8, escalones: 1 };
+  const sobra: Nodo = { x: x + 5, borde, ancho: 4, escalones: 1 };
+  const [, arriba, medio] = escalonDe(cuenta, 0);
   return [
-    base('caso/caja', 'indireccion', MAYOR),
-    tapa('caso/llamada', 'indireccion', MAYOR, 0, [
-      letra(`max(${String(OCHO)}, ${String(CINCO)})`, CUERPO, [0.9, 0]),
-    ]),
-    tapa('caso/indireccion', 'indireccion', MAYOR, 1, [letra('está allí', CUERPO, [0.9, 0])], {
+    base('caso/caja', 'indireccion', PRIMERO),
+    tapa('caso/llamada', 'indireccion', PRIMERO, 0, [letra('primero', CUERPO)]),
+    tapa('caso/indireccion', 'indireccion', PRIMERO, 1, [letra('está allí', CUERPO, [0.9, 0])], {
       material: 'cobre',
     }),
     ...flecha(
       'caso/alli',
       'indireccion',
       [x - 6, y, z + 0.6],
-      [x - 3.4 - 1.3, SUELO + BASE + TAPA + 0.45, delante - 0.6],
+      [cuenta.x - 3.6, arriba + 0.4, medio - 0.7],
       { radio: 0.2, arco: 1.6 },
       { luz: 0, aparte: [0, SUBE, 0] },
     ),
-    ...valor(OCHO, -1),
-    ...valor(CINCO, 1),
+    base('caso/cuenta/caja', 'indireccion', cuenta),
+    tapa('caso/cuenta', 'indireccion', cuenta, 0, [letra('*', 2.5, [0.2, 0.3])], { aparte: [0, 0.6, 0] }),
+    ...PENDIENTE.map((cual, i) =>
+      caja(
+        `caso/cuenta/${String(cual)}`,
+        'indireccion',
+        [cuenta.x + (i === 0 ? -2.2 : 2.2), arriba, medio],
+        [2.1, 0.7, 2.1],
+        'oro',
+        { aparte: [0, 1, 0], impresos: [letra(String(cual), CUERPO)] },
+      ),
+    ),
+    base('caso/sobra/caja', 'indireccion', sobra),
+    tapa('caso/sobra', 'indireccion', sobra, 0, [letra(String(SOBRA), CUERPO)], {
+      material: 'oro',
+      tono: 0.4,
+      aparte: [0, 0.6, 0],
+    }),
   ];
 }
 
-const mesa: readonly Solido[] = [
-  caja('mesa/grafo', null, [EN_X.grafo, 0, 0.2], [16.4, SUELO, 19.6], 'carton', { canto: 0.2 }),
-  caja('mesa/caso', null, [EN_X.caso, 0, 0.2], [16.4, SUELO, 19.6], 'carton', {
+/** Cada mesa lleva en el canto de delante lo que se está calculando en ella. */
+const MESA = { ancho: 16.4, hondo: 22, z: 1.4, rotulo: 9.7 } as const;
+const mesaDe = (id: string, x: number, expresion: string, mas: Mas = {}): Solido =>
+  caja(id, null, [x, 0, MESA.z], [MESA.ancho, SUELO, MESA.hondo], 'carton', {
     canto: 0.2,
+    ...mas,
+    impresos: [letra(expresion, 1.5, [0, MESA.rotulo]), ...(mas.impresos ?? [])],
+  });
+const mesa: readonly Solido[] = [
+  mesaDe('mesa/grafo', EN_X.grafo, `cuadrado(${String(TRES)} + ${String(CUATRO)})`),
+  mesaDe('mesa/caso', EN_X.caso, `primero(${PENDIENTE.join(' * ')}, ${String(SOBRA)})`, {
     tono: -0.1,
-    impresos: [letra('ya existía', 1.75, [1.1, 2.1], { letra: 'interfaz' })],
+    impresos: [letra('ya existía', 1.75, [2.7, 0.3], { letra: 'interfaz' })],
   }),
 ];
 

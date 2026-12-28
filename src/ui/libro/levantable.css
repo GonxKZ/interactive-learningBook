@@ -478,9 +478,9 @@
   .relato [data-paso] {
     position: relative;
     display: block;
-    inline-size: 100%;
     padding: 0 0 0.45em 1.5em;
-    hyphens: auto;
+    color: inherit;
+    text-decoration: none;
   }
 
   .relato [data-paso]::before {

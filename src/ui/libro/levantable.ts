@@ -1369,7 +1369,8 @@ function atender(lamina: Levantable, raiz: HTMLElement, palabra: HTMLElement): v
   }
   const relato = palabra.closest<HTMLElement>('[data-caso-de]');
   const puesto = [...(relato?.querySelectorAll('[data-paso]') ?? [])].indexOf(palabra);
-  palabra.addEventListener('click', () => {
+  palabra.addEventListener('click', (suceso) => {
+    suceso.preventDefault();
     lamina.callar();
     void lamina.irAlPaso(relato?.dataset['casoDe'] ?? '', puesto);
   });

@@ -219,6 +219,8 @@ const CUERPO = 1.22;
 const HONDO = 3.3;
 /** Las de la lista quedan más lejos, y con la letra del mismo tamaño no se leerían en un teléfono. */
 const CANDIDATA = { cuerpo: 1.38, hondo: 3.6 } as const;
+/** Al tocar la fila entera se ven las cuatro a la vez, y con esta letra se leen en un teléfono de 390 píxeles. */
+const VIABLE = { cuerpo: 1.4, hondo: 3.65 } as const;
 /** Lo que baja de un renglón al siguiente, por cada unidad de cuerpo. */
 const RENGLON = 1.19;
 /** Un renglón de más atrás se ve más pequeño. Con esto los dos miden lo mismo, y el libro los enseña a la vez. */
@@ -359,7 +361,7 @@ function monton(
         `placa-${id}-${String(i)}`,
         'placas',
         [x, SUELO + i * PLACA, Z.viables],
-        [ancho, i === cuantas - 1 && conAlgoMas === true ? PLACA / 2 : PLACA, HONDO],
+        [ancho, i === cuantas - 1 && conAlgoMas === true ? PLACA / 2 : PLACA, VIABLE.hondo],
         'carton',
         { ...SUBE, tono: i % 2 === 0 ? 0.35 : -0.35, luz: luzDe(mira, 'placas') },
       ),
@@ -373,6 +375,7 @@ function monton(
         ancho,
         alto: ENCIMA,
         letra: 'interfaz',
+        ...VIABLE,
       },
       { luz: luzDe(mira, `viables/${columna}`, 'viables') },
     ),
@@ -392,7 +395,7 @@ function lasViables({ candidatas, reunidas: buscadas, juzgadas: cuantas, mira }:
       `suelo-viable-${id}`,
       'viables',
       [x, 0, Z.viables],
-      [ANCHO[id], puede ? SUELO : 0.06, HONDO + 0.6],
+      [ANCHO[id], puede ? SUELO : 0.06, VIABLE.hondo + 0.5],
       'carton',
       { tono: 0.15, luz: luzDe(mira, 'viables') * 0.5 },
     );
@@ -401,7 +404,7 @@ function lasViables({ candidatas, reunidas: buscadas, juzgadas: cuantas, mira }:
       `pasa-${id}`,
       pieza,
       [x, SUELO + 0.6, Z.candidatas + CANDIDATA.hondo / 2 - 0.1],
-      [x, SUELO + alto + ENCIMA, Z.viables - HONDO / 2 + 0.1],
+      [x, SUELO + alto + ENCIMA, Z.viables - VIABLE.hondo / 2 + 0.1],
       { tendida: puede, arco: 0.6 },
       { ...SUBE, luz: luzDe(mira, pieza) },
     );
@@ -419,6 +422,7 @@ function lasViables({ candidatas, reunidas: buscadas, juzgadas: cuantas, mira }:
             alto: 0.3,
             material: 'carton',
             letra: 'interfaz',
+            ...VIABLE,
           },
           {
             ...(entra && { giro: [0, x < 0 ? 6 : -6, 0] }),
@@ -496,7 +500,7 @@ function losDesempates({ preguntados, decide, elegida: ya, mira }: Estado): read
 }
 
 /** Del pie de un montón. Desde lo alto, el hilo taparía lo que dicen las fichas de al lado. */
-const salidaDe = (id: Columna): V3 => [X[id], SUELO + 0.25, Z.viables + HONDO / 2];
+const salidaDe = (id: Columna): V3 => [X[id], SUELO + 0.25, Z.viables + VIABLE.hondo / 2];
 /** Adónde llega cada una, para que dos a la vez no se crucen. */
 const LLEGADA: Readonly<Record<Columna, number>> = { texto: -4, numero: -2, carta: 0, copias: 3.5 };
 

@@ -261,7 +261,7 @@ export const SITUACIONES = {
   },
   'una-plantilla-que-no-entra': {
     ...LA_DEL_PAPEL,
-    candidatas: conOtra(una(['enviar(vector<T>)', 'plantilla'], ['no sale', 'ninguna T'], false)),
+    candidatas: conOtra(una(['enviar', '(vector<T>)'], ['no sale', 'ninguna T'], false)),
   },
   'una-letra': {
     ...LA_DEL_PAPEL,

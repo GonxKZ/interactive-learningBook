@@ -183,6 +183,7 @@ const lamina: Lamina = {
     'De los 78 pasos solo se ve lo que vale `r` después de cada uno. Con todo lo que dicen están el primer estado y el último.',
     'Las reglas de cada semántica. La lámina enseña lo que sale al aplicarlas a este programa.',
     'Los programas que no acaban. En L no hay ninguno.',
+    'La parte `r >= 0` del invariante, que en el texto sí está. Para llegar a este final no hace falta.',
   ],
   fuentes: [NIELSON, HOARE],
   piezas: [...programa, ...operacional, ...denotacional, ...axiomatica],

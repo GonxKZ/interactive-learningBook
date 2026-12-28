@@ -30,7 +30,7 @@ const PASOS_DE: Readonly<Record<string, readonly Estado[]>> = {
   'una-vuelta': [
     { luces: ['cuerpo'] },
     { luces: ['vuelta-0'], salen: ['a-los-pasos'] },
-    { luces: ['funcion-0'], salen: ['a-la-funcion', 'erre'] },
+    { luces: ['entra/r', 'funcion-0', 'erre-0'], salen: ['a-la-funcion'] },
     { luces: ['invariante'], salen: ['al-invariante', 'cuentas'] },
   ],
 };
@@ -280,6 +280,18 @@ function denotacional(luz: Luz): readonly Solido[] {
         },
       ),
     ),
+    // Lo que vale `r` en el almacén que sale de cada una.
+    ...Array.from({ length: VUELTAS }, (_, i) => {
+      const vale = erreTras(pasosDeLaVuelta(i).at(-1) ?? 0) ?? 0;
+      return caja(
+        `erre-${String(i)}`,
+        'denotacional/cuerpo',
+        [DESDE + (i + 0.5) * VUELTA, SUELO, delante('denotacional')],
+        [1.8, 0.3, 1.15],
+        'papel',
+        { ...SUBE, luz: luz(`erre-${String(i)}`), impresos: [letra(`r ${String(vale)}`, 1)] },
+      );
+    }),
     // El almacén pasa por todas. Entre dos se ve el hilo.
     ...flecha(
       'hilo-de-la-funcion',
@@ -375,12 +387,7 @@ function deUnPaso({ salen = [] }: Estado, luz: Luz): readonly Solido[] {
     ...hilo('a-los-pasos', [DESDE + 0.6, SUELO + 2.4, enMedio('operacional') - 0.8], 1.2),
     ...hilo('a-la-funcion', [DESDE + 0.5, SUELO + 1, enMedio('denotacional') - 0.8], 2.6),
     ...hilo('al-invariante', [DESDE + 0.6, SUELO + 0.45, enMedio('axiomatica') - 1.1], 2.8),
-    ...(salen.includes('erre')
-      ? [
-          ficha('entra-erre', 'denotacional/cuerpo', 'r 7', DESDE + 0.8, 'denotacional', 1.5),
-          ficha('sale-erre', 'denotacional/cuerpo', 'r 4', DESDE + 2.4, 'denotacional', 1.5),
-        ]
-      : []),
+
     ...(salen.includes('cuentas')
       ? [
           ficha('al-empezar', 'axiomatica/invariante', '7 == 7 + 3 * 0', DESDE + 3.4, 'axiomatica', 6.6),

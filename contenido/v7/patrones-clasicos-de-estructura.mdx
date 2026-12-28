@@ -218,7 +218,11 @@ Cada objeto está donde haya caído al pedirlo, y entre ellos hay punteros. El m
 
 Hay que cumplir una sola regla, que cada padre vaya antes que sus hijos. Entonces, cuando le toca a una pieza, su padre ya está colocado, y con una pasada de principio a fin se colocan todas. Las posiciones de la pantalla van a otro array, porque si se escribieran encima de las suyas, en el fotograma siguiente se sumarían dos veces.
 
+Con las dos se pinta la misma casa. Cambia el camino que hay que hacer en la memoria para llegar desde la casa a cada cortina, y también lo que hay que tocar cuando alguien la mueve o le quita una ventana. Aquí están una detrás de la otra, con la casa en 100, 50:
+
 <Lamina id="lam-composite-en-memoria" recorrido="de-puntero-en-puntero" />
+
+Con objetos, en cada sitio de la memoria está escrito dónde queda el siguiente, y para colocar siete piezas se pasa por diez. En el array caben en dos líneas de caché. Con una sola casa no se nota, porque después del primer fotograma ya está todo en la caché. Hay que probar con algo que no quepa.
 
 <Predice
   id="objetos-o-array"

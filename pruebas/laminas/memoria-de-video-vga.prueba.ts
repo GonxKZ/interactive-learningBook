@@ -193,6 +193,24 @@ describe('los casos', () => {
     expect(corrida).toEqual([0, 0, 0, 0, 0, 4, 4, 4, 4, 4]);
   });
 
+  it('lo que se dibuja en la página que no se enseña no sale hasta que la lectura copia el inicio', () => {
+    const [antes, dibujada, pedida, copiada, ultima] = pasos('cambiar-de-pagina');
+    expect(antes?.tarjeta.memoria).toEqual(COMETA);
+    expect(cambian(COMETA, dibujada?.tarjeta.memoria ?? [])).not.toEqual([]);
+    for (const estado of [antes, dibujada, pedida, copiada]) {
+      expect(estado?.pantalla.primera).toEqual(antes?.pantalla.primera);
+      expect(new Set(estado?.pantalla.corrida)).toEqual(new Set([2]));
+    }
+    expect([pedida?.copia, copiada?.copia]).toEqual(['4b00', '0000']);
+    // Solo cambia el byte de arriba, y por eso no puede quedar a medias.
+    expect([antes?.inicio, pedida?.inicio]).toEqual([
+      ['4b', '00'],
+      ['00', '00'],
+    ]);
+    expect(ultima?.pantalla.primera).toEqual(ultima?.tarjeta.memoria);
+    expect(new Set(ultima?.pantalla.corrida)).toEqual(new Set([4]));
+  });
+
   it('el byte que espera entra después de la lectura, y por eso no sale en esa imagen', () => {
     const [leyendo, dentro] = [paso('esperar-turno', 2), paso('esperar-turno', 3)];
     expect(leyendo.sale).toEqual([NUBE, NUBE, NUBE, NUBE]);

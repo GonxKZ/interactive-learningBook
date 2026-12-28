@@ -249,6 +249,11 @@ const lamina: Lamina = {
       ingles: 'start address',
       casos: [
         {
+          cuando: 'La imagen nueva está dibujada en otra parte de la memoria',
+          pasa: 'Se cambia el número y sale entera, de una vez.',
+          recorrido: 'cambiar-de-pagina',
+        },
+        {
           cuando: 'Cambia a media imagen',
           pasa: 'No pasa nada hasta la siguiente. La tarjeta la copia una vez por imagen.',
           recorrido: 'cambiar-el-inicio',
@@ -641,6 +646,34 @@ const lamina: Lamina = {
       ],
     },
     {
+      id: 'cambiar-de-pagina',
+      titulo: 'Dibujar donde no se ve, y cambiar',
+      pasos: [
+        {
+          pieza: 'lector',
+          texto:
+            'La lectura va por la imagen que empieza en la 4b00, que no cabe en el dibujo. En la que empieza en la 0 queda una cometa de antes, y no la ve nadie.',
+        },
+        {
+          pieza: 'planos',
+          texto: 'El programa la borra y la dibuja en la memoria cuatro columnas más a la derecha.',
+        },
+        {
+          pieza: 'inicio',
+          texto:
+            'En el monitor no ha cambiado nada. Al terminar, el programa pone un 00 en el byte de arriba. El de abajo ya era 00, así que basta un `OUT`.',
+        },
+        {
+          pieza: 'lector',
+          texto: 'El haz acaba la imagen de siempre. La lectura copia el 0000 y se viene a leer aquí.',
+        },
+        {
+          pieza: 'monitor',
+          texto: 'La cometa sale entera en su sitio nuevo. No se ha visto a medio borrar ni a medio dibujar.',
+        },
+      ],
+    },
+    {
       id: 'cambiar-el-inicio',
       titulo: 'Mover la imagen entera con un número',
       pasos: [
@@ -710,10 +743,10 @@ const lamina: Lamina = {
       id: 'cambiar-la-casilla',
       titulo: 'Cambiar un color sin tocar los píxeles',
       pasos: [
-        { pieza: 'procesador', texto: 'Un `OUT` a 3C8H dice qué casilla va a cambiar, la 4.' },
+        { pieza: 'procesador', texto: 'Un `OUT` al puerto 3C8 dice qué casilla va a cambiar, la 4.' },
         {
           pieza: 'casilla',
-          texto: 'Tres `OUT` a 3C9H dejan en ella 0 de rojo, 63 de verde y 0 de azul.',
+          texto: 'Tres `OUT` al 3C9 dejan en ella 0 de rojo, 63 de verde y 0 de azul.',
         },
         {
           pieza: 'monitor',

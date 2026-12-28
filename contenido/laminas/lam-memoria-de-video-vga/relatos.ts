@@ -20,7 +20,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'La cuenta que hace antes de escribir',
         parrafos: [
-          'Supón que toca pintar la columna 6 de la primera línea. Los píxeles van de cuatro en cuatro en cada dirección, así que se divide: 6 entre 4 son 1 y sobran 2. El 1 es la [dirección](direccion), y el 2, el [plano](plano). [Píntalo](caso:un-pixel) y busca el número que cambia.',
+          'Cada dirección de la tarjeta guarda cuatro píxeles seguidos. En la 0 están las columnas de la 0 a la 3, y en la 1, de la 4 a la 7. Supón que toca pintar la columna 6 de la primera línea. Se divide entre cuatro, que son 1 y sobran 2. El 1 es la [dirección](direccion). El 2 dice cuál de los cuatro es, contando desde el 0, y también en qué [plano](plano) está guardado. [Píntalo](caso:un-pixel) y busca el número que cambia.',
           'Para otra línea se suman 80 direcciones por cada una que tenga encima, porque en 320 columnas caben 80 grupos de cuatro. La columna 6 de la línea 10 está en la dirección 801, que es 80 por 10 más 1, y también en el plano 2.{abrash cap. 47, listado 47.3}',
         ],
       },
@@ -50,7 +50,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Un trozo de las direcciones del PC, de la A0000 a la AFFFF, que no llevan a su memoria corriente. Llevan a la tarjeta. Escribir en la A0001 es escribir en la dirección 1 de la tarjeta, que es la que está marcada con un 1 en el dibujo.{abrash cap. 23, «Linear Planes and True VGA Modes»}',
+          'Un trozo de las direcciones del PC, de la A0000 a la AFFFF en hexadecimal, que no llevan a su memoria corriente. Llevan a la tarjeta. Escribir en la A0001 es escribir en la dirección 1 de la tarjeta, que es la que está marcada con un 1 en el dibujo.{abrash cap. 23, «Linear Planes and True VGA Modes»}',
           'Así el programa no necesita ninguna orden para dibujar. Le bastan las instrucciones de guardar y leer bytes, y el [procesador](procesador) no sabe que esas direcciones son distintas.',
         ],
       },
@@ -71,7 +71,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         titulo: 'Hasta dónde llega',
         parrafos: [
           'La última dirección es la ffff, la 65 535. Una pantalla de 320 por 240 ocupa 19 200, así que caben tres enteras y sobran 7936 direcciones. Son 31 744 píxeles de sitio para guardar dibujos que no se ven, y de ahí se [copian a la pantalla](caso:copiar-cuatro) cuando hacen falta.{abrash cap. 48, «Allocating Memory in Mode X»}',
-          'Es fácil creer que lo que se escribe en la ventana sale en el monitor. Sale si la dirección está en la parte que se está enseñando, y esa parte la elige la [dirección de inicio](inicio).',
+          'Es fácil creer que lo que se escribe en la ventana sale en el monitor. Sale si la dirección está en la parte que se está enseñando, y esa parte la elige la [dirección de inicio](inicio). [Dibuja en la otra](caso:cambiar-de-pagina) y el monitor se queda como estaba.',
         ],
       },
       {
@@ -199,8 +199,8 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Bytes con los que se dan órdenes a la tarjeta: en qué planos se guarda lo que escribes, desde dónde se lee la imagen, de qué color es cada número. No están en [la ventana](ventana). Se llega a ellos con otra instrucción, `OUT`, que manda un byte a un puerto, y los puertos tienen sus propios números.',
-          'Hay muchos registros y pocos puertos, así que van por parejas. En el primero se dice qué registro se quiere y en el segundo, qué se le pone. Para que el [Map Mask](map-mask) valga 0100 son un 2 al puerto 3C4H y un 4 al 3C5H.{abrash cap. 23, «At the Core»}',
+          'Bytes con los que se dan órdenes a la tarjeta: en qué planos se guarda lo que escribes, desde dónde se lee la imagen, de qué color es cada número. No están en [la ventana](ventana). Se llega a ellos con otra instrucción, `OUT`, que manda un byte a un puerto, y los puertos tienen sus propios números, también en hexadecimal.',
+          'Hay muchos registros y pocos puertos, así que van por parejas. En el primero se dice qué registro se quiere y en el segundo, qué se le pone. Para que el [Map Mask](map-mask) valga 0100 son un 2 al puerto 3C4 y un 4 al 3C5.{abrash cap. 23, «At the Core»}',
         ],
       },
       {
@@ -391,7 +391,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         titulo: 'Se lleva lo que encuentre',
         parrafos: [
           'No sabe si el programa ha terminado de dibujar. Si la cometa [cambia de sitio con la imagen a medias](caso:dibujar-donde-se-ve), arriba ya ha mandado la vieja y abajo encuentra la nueva. A ese corte se le llama desgarro.',
-          'Se evita dibujando en la parte de la memoria que ella no está leyendo. Cuando el dibujo está listo se le dice que lea de allí, y para eso está la [dirección de inicio](inicio). Ella la copia una sola vez, al empezar cada imagen. El número pequeño que tiene al lado es esa copia.',
+          'Se evita [dibujando en la parte de la memoria que ella no está leyendo](caso:cambiar-de-pagina). Cuando el dibujo está listo se le dice que lea de allí, y para eso está la [dirección de inicio](inicio). Ella la copia una sola vez, al empezar cada imagen. El número pequeño que tiene al lado es esa copia.',
         ],
       },
       {
@@ -418,7 +418,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Cambiar una imagen por otra',
         parrafos: [
-          'Es para lo que más se usa. En la memoria caben tres pantallas. Mientras se enseña la que empieza en la 0000, el programa dibuja en la que empieza en la 4b00, que es el 19 200 escrito en hexadecimal. Cuando acaba, cambia este número y el monitor pasa de una a otra de golpe. Nadie ve [el dibujo a medias](caso:dibujar-donde-se-ve).{abrash cap. 23, «Page Flipping»}',
+          'Es para lo que más se usa. En la memoria caben tres pantallas. La primera empieza en la 0000, y la segunda en la 4b00, que es el 19 200 escrito en hexadecimal. Mientras se enseña una, el programa dibuja en la otra. Cuando acaba, [cambia este número](caso:cambiar-de-pagina) y el monitor pasa de una a otra de golpe. Nadie ve [el dibujo a medias](caso:dibujar-donde-se-ve).{abrash cap. 23, «Page Flipping»}',
         ],
       },
       {
@@ -492,7 +492,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Cómo se cambia',
         parrafos: [
-          'Primero se dice cuál, con un `OUT` al puerto 3C8H. Después van tres al 3C9H, con el rojo, el verde y el azul, en ese orden. [Hazlo con la 4](caso:cambiar-la-casilla).',
+          'Primero se dice cuál, con un `OUT` al puerto 3C8. Después van tres al 3C9, con el rojo, el verde y el azul, en ese orden. [Hazlo con la 4](caso:cambiar-la-casilla).',
           'Al llegar el tercero, [el DAC](dac) pasa solo a la casilla siguiente. Para cambiar la 4 y la 5 no hace falta volver a decir cuál: basta con seguir mandando.{abrash cap. 34, «Loading the DAC Directly»} Si otra parte del programa se cuela en medio y dice otro número, lo que falta va a parar a otra casilla.',
         ],
       },

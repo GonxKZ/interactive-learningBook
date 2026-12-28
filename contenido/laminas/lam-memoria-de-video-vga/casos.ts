@@ -310,7 +310,7 @@ const restosDistintos = (): readonly Estado[] => {
     { ...alEmpezar, luces: ['procesador'] },
     { ...leido, luces: ['latches', 'pide'] },
     { ...torcido, nuevas: [8, 9, 10, 11], luces: ['latches', 'pide'] },
-    { ...elPrimero, dice: ['lee del 0', 'al 1'], luces: ['read-map', 'map-mask'] },
+    { ...elPrimero, dice: ['del 0', 'al 1'], luces: ['read-map', 'map-mask'] },
     { ...todos, dice: ['y así', 'los 4'], nuevas: [9, 10, 11, 12], luces: ['read-map', 'map-mask'] },
   ];
 };
@@ -453,6 +453,47 @@ const medioInicio = (): readonly Estado[] => {
   ];
 };
 
+/**
+ * La cometa se mueve dos columnas en cada imagen. El monitor enseña la página que empieza en 4b00, y el programa prepara la
+ * siguiente en la que empieza en 0, donde todavía está la cometa de hace dos imágenes.
+ */
+const cambiarDePagina = (): readonly Estado[] => {
+  const [seVe, sigue] = [corrida(COMETA, 2), corrida(COMETA, 4)];
+  const alEmpezar: Estado = {
+    ...REPOSO,
+    inicio: ['4b', '00'],
+    copia: '4b00',
+    lee: 'otras',
+    sale: enLaDireccion(seVe, 1),
+    pantalla: pantallaCon(seVe, { corrida: enTodas(2), haz: 2 }),
+    dice: ['dibuja', 'en la 0'],
+  };
+  const dibujada: Estado = {
+    ...conTarjeta(alEmpezar, { memoria: sigue }),
+    pantalla: { ...alEmpezar.pantalla, haz: 5 },
+  };
+  const pedida: Estado = {
+    ...dibujada,
+    inicio: ['00', '00'],
+    pantalla: { ...alEmpezar.pantalla, haz: 8 },
+    dice: ['pone', '00'],
+  };
+  const copiada: Estado = {
+    ...pedida,
+    copia: '0000',
+    lee: 1,
+    sale: enLaDireccion(sigue, 1),
+    pantalla: { ...alEmpezar.pantalla, haz: null },
+  };
+  return [
+    { ...alEmpezar, luces: ['copia', 'lector'] },
+    { ...dibujada, nuevas: [3, 4, 5, 6, 7, 8, 9, 10, 11], luces: ['procesador'] },
+    { ...pedida, luces: ['inicio'] },
+    { ...copiada, luces: ['copia', 'lector'] },
+    { ...copiada, pantalla: pantallaCon(sigue, { corrida: enTodas(4) }), luces: ['punto'] },
+  ];
+};
+
 const dibujarDondeSeVe = (): readonly Estado[] => {
   const [corte, mueve] = [5, 4];
   const aMedias: Estado = {
@@ -515,6 +556,7 @@ export const CASOS: Readonly<Record<string, readonly Estado[]>> = {
   'olvidar-el-bit-mask': olvidarElBitMask(),
   'esperar-turno': esperarTurno(),
   'dibujar-donde-se-ve': dibujarDondeSeVe(),
+  'cambiar-de-pagina': cambiarDePagina(),
   'cambiar-el-inicio': cambiarElInicio(),
   'medio-inicio': medioInicio(),
   'hasta-el-color': hastaElColor(),

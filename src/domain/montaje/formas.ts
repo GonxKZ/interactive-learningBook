@@ -237,6 +237,9 @@ export function celdas(
   });
 }
 
+const combinar = (xs: readonly number[], ys: readonly number[], zs: readonly number[]): readonly V3[] =>
+  xs.flatMap((x) => ys.flatMap((y) => zs.map((z): V3 => [x, y, z])));
+
 /** De dónde a dónde llegan unos sólidos, ya girados y con sus copias. De un hilo cuentan sus dos puntas. */
 export function limites(solidos: readonly Solido[]): readonly [minimo: V3, maximo: V3] {
   const puntos = solidos.flatMap((solido): readonly V3[] => {
@@ -245,17 +248,16 @@ export function limites(solidos: readonly Solido[]): readonly [minimo: V3, maxim
     if (solido.forma === 'nube' || solido.forma === 'hoja') return [en];
     const [ancho, alto, fondo] = solido.mide;
     const gira = giro === undefined ? null : cuaternion(giro);
-    /** Los dos bordes de la primera copia y los de la última. */
-    const bordes = (eje: 0 | 1 | 2, de: number, a: number): readonly number[] => {
+    const esquinas = combinar([-ancho / 2, ancho / 2], [0, alto], [-fondo / 2, fondo / 2]).map((esquina) =>
+      gira === null ? esquina : girar(esquina, gira),
+    );
+    /** Lo que se aparta la última copia de la primera. Cada una gira en su sitio, y la fila no gira con ellas. */
+    const hastaLaUltima = (eje: 0 | 1 | 2): readonly number[] => {
       const ultima = ((copias?.cuantas[eje] ?? 1) - 1) * (copias?.paso[eje] ?? 0);
-      return ultima === 0 ? [de, a] : [de, a, de + ultima, a + ultima];
+      return ultima === 0 ? [0] : [0, ultima];
     };
-    return bordes(0, -ancho / 2, ancho / 2).flatMap((x) =>
-      bordes(1, 0, alto).flatMap((y) =>
-        bordes(2, -fondo / 2, fondo / 2).map((z): V3 =>
-          suma(en, gira === null ? [x, y, z] : girar([x, y, z], gira)),
-        ),
-      ),
+    return combinar(hastaLaUltima(0), hastaLaUltima(1), hastaLaUltima(2)).flatMap((aparte) =>
+      esquinas.map((esquina) => suma(suma(en, aparte), esquina)),
     );
   });
   const de = (eje: 0 | 1 | 2, cual: (...n: readonly number[]) => number): number =>

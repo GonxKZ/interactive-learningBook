@@ -256,18 +256,18 @@ describe('limites y bandeja', () => {
     ]);
   });
 
-  it('lo que gira ocupa lo que ocupa girado, con sus copias', () => {
+  it('lo que gira ocupa lo que ocupa girado, y sus copias se apartan sin girar', () => {
     const [de, a] = limites([
       {
         ...caja('a', null, [10, 0, 0], [6, 1, 2], 'papel', { giro: [0, 90, 0] }),
         copias: { cuantas: [2, 1, 1], paso: [8, 0, 0] },
       },
     ]);
-    // Girada un cuarto de vuelta, el largo y las copias van hacia el fondo.
-    [9, 0, -11].forEach((borde, eje) => {
+    // Cada una gira un cuarto de vuelta en su sitio y su largo va hacia el fondo. La fila sigue yendo hacia la derecha.
+    [9, 0, -3].forEach((borde, eje) => {
       expect(de[eje]).toBeCloseTo(borde);
     });
-    [11, 1, 3].forEach((borde, eje) => {
+    [19, 1, 3].forEach((borde, eje) => {
       expect(a[eje]).toBeCloseTo(borde);
     });
   });

@@ -1,0 +1,38 @@
+{
+  "id": "paquetes-y-lambdas/expansiones-del-instrumento",
+  "huella": "655d604d09c03d5511971c51384335dd1e21fdaeefe01e512f647cf3e2265616",
+  "huellas": {
+    "manifiesto": "d53128d5d990d1796b79c6fe5a52d3afb81ff17a1d2b743d17acb847fa9892e5",
+    "archivos": [
+      {
+        "nombre": "expansiones.cpp",
+        "huella": "1ae3b40c029a4f712cc130ab806336cdbf679864c652f653004c7af61bb31aee"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-28T06:28:37.627Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "gcc",
+      "orden": "g++ -std=c++23 -w expansiones.cpp -o p && ./p",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[]\n  f(n...): f()\n  f(g(n)...): f()\n  f(g(n...)): f(g())\n  f(n + g(n...)...): f()\n  f(g(n, x)..., x): f(x)\n  f(g(h(n)...)): f(g())\n  (... - n): no compila\n  (n - ...): no compila\n  (x - ... - n): x\n  (n - ... - x): x\n  (... + (n * x)): no compila\n  f((... + n), n...): no compila\n[a]\n  f(n...): f(a)\n  f(g(n)...): f(g(a))\n  f(g(n...)): f(g(a))\n  f(n + g(n...)...): f((a + g(a)))\n  f(g(n, x)..., x): f(g(a, x), x)\n  f(g(h(n)...)): f(g(h(a)))\n  (... - n): a\n  (n - ...): a\n  (x - ... - n): (x - a)\n  (n - ... - x): (a - x)\n  (... + (n * x)): (a * x)\n  f((... + n), n...): f(a, a)\n[a b]\n  f(n...): f(a, b)\n  f(g(n)...): f(g(a), g(b))\n  f(g(n...)): f(g(a, b))\n  f(n + g(n...)...): f((a + g(a, b)), (b + g(a, b)))\n  f(g(n, x)..., x): f(g(a, x), g(b, x), x)\n  f(g(h(n)...)): f(g(h(a), h(b)))\n  (... - n): (a - b)\n  (n - ...): (a - b)\n  (x - ... - n): ((x - a) - b)\n  (n - ... - x): (a - (b - x))\n  (... + (n * x)): ((a * x) + (b * x))\n  f((... + n), n...): f((a + b), a, b)\n[a b c]\n  f(n...): f(a, b, c)\n  f(g(n)...): f(g(a), g(b), g(c))\n  f(g(n...)): f(g(a, b, c))\n  f(n + g(n...)...): f((a + g(a, b, c)), (b + g(a, b, c)), (c + g(a, b, c)))\n  f(g(n, x)..., x): f(g(a, x), g(b, x), g(c, x), x)\n  f(g(h(n)...)): f(g(h(a), h(b), h(c)))\n  (... - n): ((a - b) - c)\n  (n - ...): (a - (b - c))\n  (x - ... - n): (((x - a) - b) - c)\n  (n - ... - x): (a - (b - (c - x)))\n  (... + (n * x)): (((a * x) + (b * x)) + (c * x))\n  f((... + n), n...): f(((a + b) + c), a, b, c)\n[a b c d]\n  f(n...): f(a, b, c, d)\n  f(g(n)...): f(g(a), g(b), g(c), g(d))\n  f(g(n...)): f(g(a, b, c, d))\n  f(n + g(n...)...): f((a + g(a, b, c, d)), (b + g(a, b, c, d)), (c + g(a, b, c, d)), (d + g(a, b, c, d)))\n  f(g(n, x)..., x): f(g(a, x), g(b, x), g(c, x), g(d, x), x)\n  f(g(h(n)...)): f(g(h(a), h(b), h(c), h(d)))\n  (... - n): (((a - b) - c) - d)\n  (n - ...): (a - (b - (c - d)))\n  (x - ... - n): ((((x - a) - b) - c) - d)\n  (n - ... - x): (a - (b - (c - (d - x))))\n  (... + (n * x)): ((((a * x) + (b * x)) + (c * x)) + (d * x))\n  f((... + n), n...): f((((a + b) + c) + d), a, b, c, d)\n",
+      "errores": ""
+    },
+    {
+      "id": "clang",
+      "orden": "clang++ -std=c++23 -w expansiones.cpp -o p && ./p",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[]\n  f(n...): f()\n  f(g(n)...): f()\n  f(g(n...)): f(g())\n  f(n + g(n...)...): f()\n  f(g(n, x)..., x): f(x)\n  f(g(h(n)...)): f(g())\n  (... - n): no compila\n  (n - ...): no compila\n  (x - ... - n): x\n  (n - ... - x): x\n  (... + (n * x)): no compila\n  f((... + n), n...): no compila\n[a]\n  f(n...): f(a)\n  f(g(n)...): f(g(a))\n  f(g(n...)): f(g(a))\n  f(n + g(n...)...): f((a + g(a)))\n  f(g(n, x)..., x): f(g(a, x), x)\n  f(g(h(n)...)): f(g(h(a)))\n  (... - n): a\n  (n - ...): a\n  (x - ... - n): (x - a)\n  (n - ... - x): (a - x)\n  (... + (n * x)): (a * x)\n  f((... + n), n...): f(a, a)\n[a b]\n  f(n...): f(a, b)\n  f(g(n)...): f(g(a), g(b))\n  f(g(n...)): f(g(a, b))\n  f(n + g(n...)...): f((a + g(a, b)), (b + g(a, b)))\n  f(g(n, x)..., x): f(g(a, x), g(b, x), x)\n  f(g(h(n)...)): f(g(h(a), h(b)))\n  (... - n): (a - b)\n  (n - ...): (a - b)\n  (x - ... - n): ((x - a) - b)\n  (n - ... - x): (a - (b - x))\n  (... + (n * x)): ((a * x) + (b * x))\n  f((... + n), n...): f((a + b), a, b)\n[a b c]\n  f(n...): f(a, b, c)\n  f(g(n)...): f(g(a), g(b), g(c))\n  f(g(n...)): f(g(a, b, c))\n  f(n + g(n...)...): f((a + g(a, b, c)), (b + g(a, b, c)), (c + g(a, b, c)))\n  f(g(n, x)..., x): f(g(a, x), g(b, x), g(c, x), x)\n  f(g(h(n)...)): f(g(h(a), h(b), h(c)))\n  (... - n): ((a - b) - c)\n  (n - ...): (a - (b - c))\n  (x - ... - n): (((x - a) - b) - c)\n  (n - ... - x): (a - (b - (c - x)))\n  (... + (n * x)): (((a * x) + (b * x)) + (c * x))\n  f((... + n), n...): f(((a + b) + c), a, b, c)\n[a b c d]\n  f(n...): f(a, b, c, d)\n  f(g(n)...): f(g(a), g(b), g(c), g(d))\n  f(g(n...)): f(g(a, b, c, d))\n  f(n + g(n...)...): f((a + g(a, b, c, d)), (b + g(a, b, c, d)), (c + g(a, b, c, d)), (d + g(a, b, c, d)))\n  f(g(n, x)..., x): f(g(a, x), g(b, x), g(c, x), g(d, x), x)\n  f(g(h(n)...)): f(g(h(a), h(b), h(c), h(d)))\n  (... - n): (((a - b) - c) - d)\n  (n - ...): (a - (b - (c - d)))\n  (x - ... - n): ((((x - a) - b) - c) - d)\n  (n - ... - x): (a - (b - (c - (d - x))))\n  (... + (n * x)): ((((a * x) + (b * x)) + (c * x)) + (d * x))\n  f((... + n), n...): f((((a + b) + c) + d), a, b, c, d)\n",
+      "errores": ""
+    }
+  ]
+}

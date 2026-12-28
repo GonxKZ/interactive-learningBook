@@ -1,0 +1,20 @@
+{
+  "id": "paquetes-y-lambdas/expansiones-del-instrumento",
+  "titulo": "Lo que queda de doce patrones con cinco paquetes",
+  "archivos": ["expansiones.cpp"],
+  "pasos": [
+    {
+      "id": "gcc",
+      "titulo": "Con GCC",
+      "orden": "g++ -std=c++23 -w expansiones.cpp -o p && ./p",
+      "espera": { "clase": "exito", "salida": { "contiene": "(n - ...): (a - (b - c))" } }
+    },
+    {
+      "id": "clang",
+      "titulo": "Con Clang",
+      "orden": "clang++ -std=c++23 -w expansiones.cpp -o p && ./p",
+      "espera": { "clase": "exito", "salida": { "contiene": "(n - ...): (a - (b - c))" } }
+    }
+  ],
+  "determinista": true
+}

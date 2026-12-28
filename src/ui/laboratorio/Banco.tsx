@@ -474,117 +474,122 @@ function Escena<Configuracion, Estado, Accion, Suceso>({
           />
         )}
       </div>
-      <div className="banco__hoja">
-        <Lienzos
-          dibujo={dibujo}
-          examinador={examinador}
-          reproduccion={reproduccion}
-          cerrada={cerrada}
-          atencion={{ elegida: eleccion?.id ?? null, senalada }}
-          gestos={{
-            alTocar,
-            alPasar,
-            alSalir: () => {
-              senalar(null);
-            },
-            alTeclear: recorrer,
-          }}
-          alActuar={actuar}
-          alIr={(cual, paso) => {
-            const destino = marcas.findIndex((lugares) => (lugares[cual] ?? 0) >= paso);
-            ordenar({ tipo: 'ir', marca: destino === -1 ? marcas.length - 1 : destino });
-          }}
-          ref={arrastre}
-          alMover={(posicion) => {
-            rueda.current?.style.setProperty('--posicion', String(posicion));
-            tira.current?.style.setProperty('--avance', String(total === 0 ? 0 : posicion / total));
-            // Ya está todo quieto en la marca elegida: la pieza de la nota puede haber cambiado de sitio.
-            if (posicion === marca && eleccion !== null) colocarNota(lamina.current, nota.current, eleccion);
-          }}
-        />
-        <Tira
-          ref={tira}
-          reproduccion={reproduccion}
-          cerrada={cerrada}
-          rotulo={rotulo}
-          narracion={sinMarcas(narracion)}
-          mirada={mirada}
-          ordenar={(orden) => {
-            dejarAnunciar(true);
-            ordenar(orden);
-          }}
-          alArrastrar={(posicion) => {
-            arrastre.current?.mover(Math.min(posicion, marcas.length - 1));
-            ordenar({ tipo: 'ir', marca: Math.round(posicion) });
-          }}
-          alSoltar={() => {
-            dejarAnunciar(true);
-            arrastre.current?.soltar();
-          }}
-        />
-      </div>
-      <div className="banco__pie">
-        <Rueda
-          ref={rueda}
-          enMarcha={sentido !== 0}
-          alFinal={alFinal && total > 0}
-          velocidad={velocidad}
-          apagada={cerrada || total === 0}
-          alGirar={() => {
-            dejarAnunciar(true);
-            ordenar(sentido === 0 ? { tipo: 'reproducir', sentido: 1 } : { tipo: 'pausar' });
-          }}
-          alCambiar={(otra) => {
-            ordenar({ tipo: 'velocidad', velocidad: otra });
-          }}
-        />
-        <div className="banco__leyenda">
-          <Apilado moldes={<p className="banco__molde-aparte" data-molde={guardado.paso} />}>
-            <p className="banco__paso">{rotulo}</p>
-          </Apilado>
-          <Relatos
-            relatos={relatos}
+      <div className="banco__trozo banco__trozo--hoja">
+        <div className="banco__hoja">
+          <Lienzos
+            dibujo={dibujo}
+            examinador={examinador}
+            reproduccion={reproduccion}
             cerrada={cerrada}
-            alElegir={(cual, lugar) => {
-              const suyo = vistas[cual];
-              const accion = suyo === undefined ? undefined : posiblesEn(motor, dibujo, suyo.estado)[lugar];
-              if (accion === undefined) return;
-              llevarElFoco(`.banco__relatos > :nth-child(${cual + 1}) .banco__acciones button`);
-              actuar(cual, accion);
+            atencion={{ elegida: eleccion?.id ?? null, senalada }}
+            gestos={{
+              alTocar,
+              alPasar,
+              alSalir: () => {
+                senalar(null);
+              },
+              alTeclear: recorrer,
+            }}
+            alActuar={actuar}
+            alIr={(cual, paso) => {
+              const destino = marcas.findIndex((lugares) => (lugares[cual] ?? 0) >= paso);
+              ordenar({ tipo: 'ir', marca: destino === -1 ? marcas.length - 1 : destino });
+            }}
+            ref={arrastre}
+            alMover={(posicion) => {
+              rueda.current?.style.setProperty('--posicion', String(posicion));
+              tira.current?.style.setProperty('--avance', String(total === 0 ? 0 : posicion / total));
+              // Ya está todo quieto en la marca elegida: la pieza de la nota puede haber cambiado de sitio.
+              if (posicion === marca && eleccion !== null)
+                colocarNota(lamina.current, nota.current, eleccion);
             }}
           />
-          {/* La del lector puede cortarse aunque la del libro acabe: el renglón está siempre. */}
-          <p className="banco__seguir" data-guardado={seCorta && alFinal && !cerrada ? undefined : ''}>
-            <button
-              type="button"
-              className="toque"
-              onClick={() => {
-                llevarElFoco(null);
-                ordenar({ tipo: 'seguir' });
-              }}
-            >
-              Que siga
-            </button>
-          </p>
-          <Recado
-            texto={recado}
-            alDeshacer={
-              reproduccion.anteriores.length === 0
-                ? null
-                : () => {
-                    llevarElFoco(null);
-                    ordenar({ tipo: 'deshacer' });
-                  }
-            }
-            alReiniciar={
-              cambiada
-                ? () => {
-                    llevarElFoco(null);
-                    ordenar({ tipo: 'reiniciar' });
-                  }
-                : null
-            }
+          <Tira
+            ref={tira}
+            reproduccion={reproduccion}
+            cerrada={cerrada}
+            rotulo={rotulo}
+            narracion={sinMarcas(narracion)}
+            mirada={mirada}
+            ordenar={(orden) => {
+              dejarAnunciar(true);
+              ordenar(orden);
+            }}
+            alArrastrar={(posicion) => {
+              arrastre.current?.mover(Math.min(posicion, marcas.length - 1));
+              ordenar({ tipo: 'ir', marca: Math.round(posicion) });
+            }}
+            alSoltar={() => {
+              dejarAnunciar(true);
+              arrastre.current?.soltar();
+            }}
           />
+        </div>
+      </div>
+      <div className="banco__trozo banco__trozo--pie">
+        <div className="banco__pie">
+          <Rueda
+            ref={rueda}
+            enMarcha={sentido !== 0}
+            alFinal={alFinal && total > 0}
+            velocidad={velocidad}
+            apagada={cerrada || total === 0}
+            alGirar={() => {
+              dejarAnunciar(true);
+              ordenar(sentido === 0 ? { tipo: 'reproducir', sentido: 1 } : { tipo: 'pausar' });
+            }}
+            alCambiar={(otra) => {
+              ordenar({ tipo: 'velocidad', velocidad: otra });
+            }}
+          />
+          <div className="banco__leyenda">
+            <Apilado moldes={<p className="banco__molde-aparte" data-molde={guardado.paso} />}>
+              <p className="banco__paso">{rotulo}</p>
+            </Apilado>
+            <Relatos
+              relatos={relatos}
+              cerrada={cerrada}
+              alElegir={(cual, lugar) => {
+                const suyo = vistas[cual];
+                const accion = suyo === undefined ? undefined : posiblesEn(motor, dibujo, suyo.estado)[lugar];
+                if (accion === undefined) return;
+                llevarElFoco(`.banco__relatos > :nth-child(${cual + 1}) .banco__acciones button`);
+                actuar(cual, accion);
+              }}
+            />
+            {/* La del lector puede cortarse aunque la del libro acabe: el renglón está siempre. */}
+            <p className="banco__seguir" data-guardado={seCorta && alFinal && !cerrada ? undefined : ''}>
+              <button
+                type="button"
+                className="toque"
+                onClick={() => {
+                  llevarElFoco(null);
+                  ordenar({ tipo: 'seguir' });
+                }}
+              >
+                Que siga
+              </button>
+            </p>
+            <Recado
+              texto={recado}
+              alDeshacer={
+                reproduccion.anteriores.length === 0
+                  ? null
+                  : () => {
+                      llevarElFoco(null);
+                      ordenar({ tipo: 'deshacer' });
+                    }
+              }
+              alReiniciar={
+                cambiada
+                  ? () => {
+                      llevarElFoco(null);
+                      ordenar({ tipo: 'reiniciar' });
+                    }
+                  : null
+              }
+            />
+          </div>
         </div>
       </div>
       {eleccion !== null && elegida !== null && pistaElegida !== undefined && (

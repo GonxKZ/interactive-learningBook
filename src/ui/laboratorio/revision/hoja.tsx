@@ -140,9 +140,11 @@ function Hoja({
           <div className="prosa">
             <div className="banco-marco" data-medio="pantalla">
               <div className="banco" data-dos={momento.comparada ? '' : undefined}>
-                <div className="banco__hoja">
-                  <span className="mide-el-alto" />
-                  <EnSuSitio momento={momento} dibujo={momento.pantalla} />
+                <div className="banco__trozo banco__trozo--hoja">
+                  <div className="banco__hoja">
+                    <span className="mide-el-alto" />
+                    <EnSuSitio momento={momento} dibujo={momento.pantalla} />
+                  </div>
                 </div>
               </div>
             </div>

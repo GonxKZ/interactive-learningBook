@@ -45,7 +45,7 @@
     isolation: isolate;
   }
 
-  .banco > :is(.banco__hoja, .banco__pie, .banco__invariantes) {
+  .banco > :is(.banco__trozo, .banco__invariantes) {
     margin-block-start: var(--e4);
   }
 
@@ -54,14 +54,30 @@
     break-inside: avoid;
   }
 
-  .banco__hoja {
-    grid-area: hoja;
-    break-inside: avoid;
+  .banco__trozo {
+    min-inline-size: 0;
   }
 
-  .banco__pie {
+  .banco__trozo--hoja {
+    grid-area: hoja;
+    align-self: start;
+  }
+
+  .banco__trozo--pie {
     grid-area: pie;
-    break-inside: avoid;
+  }
+
+  /*
+   * La hoja y el pie ocupan cada uno un renglón entero, y un renglón no se parte entre dos páginas. Con
+   * `break-inside: avoid` tampoco, pero Chrome los pone en lo que queda de página, ve que no caben y compone otra vez
+   * todas sus rejillas, y así cada vez que algo cambia en cualquier sitio del capítulo. De un renglón guarda lo que mide.
+   */
+  .banco__hoja,
+  .banco__pie {
+    box-sizing: border-box;
+    display: inline-grid;
+    inline-size: 100%;
+    vertical-align: top;
   }
 
   .banco__invariantes {
@@ -424,12 +440,9 @@
 
   .banco__hoja {
     position: relative;
-    display: grid;
     gap: var(--e4);
     grid-template-columns: minmax(0, 1fr);
     align-content: start;
-    align-self: start;
-    min-inline-size: 0;
     padding: var(--hueco);
     --hueco: var(--e4);
     /* Lo que puede medir el dibujo para caber en una página con su tira. El título y el pie pueden ir en otra. */
@@ -518,7 +531,6 @@
      * página en la que la primera no cabe.
      */
     .banco__hoja:has(> .banco__historias[data-dos]) {
-      break-inside: auto;
       padding: 0;
       background: none;
       box-shadow: none;
@@ -646,7 +658,7 @@
       grid-template: 'cabeza hoja' auto 'pie hoja' 1fr 'suelo hoja' auto / 17rem minmax(0, 1fr);
     }
 
-    .banco:not([data-dos]) > :is(.banco__hoja, .banco__pie, .banco__invariantes) {
+    .banco:not([data-dos]) > :is(.banco__trozo, .banco__invariantes) {
       margin-block-start: 0;
     }
 
@@ -678,7 +690,8 @@
     .banco__hoja {
       --alto-de-dibujo: calc(var(--caja-alto, 20rem) - 1rem);
 
-      break-inside: auto;
+      /* Y ya no en un renglón: entre el dibujo y la tira sí se parte. */
+      display: grid;
     }
 
     .banco__hoja,
@@ -842,7 +855,6 @@
   /* — El pie de la lámina ————————————————————————————————————————————————— */
 
   .banco__pie {
-    display: grid;
     gap: var(--e4);
     grid-template-columns: auto minmax(0, 1fr);
     align-items: start;
@@ -901,7 +913,6 @@
   @container banco (max-width: 14rem) {
     .banco__pie {
       display: block;
-      break-inside: auto;
       /* El sitio de la marca de la rueda. Un margen no vale: al empezar página, el navegador lo quita. */
       padding-block-start: 0.25rem;
     }
@@ -919,7 +930,7 @@
      * Con la rueda encima y la letra al doble no cabe todo en una página. La rueda va con el paso, y el recado, con lo
      * que no puede fallar, que se lee siempre: solo, dejaría una página en blanco. Lo que se cuenta puede pasar a otra.
      */
-    .banco__pie,
+    .banco__trozo--pie,
     .banco__pie > :first-child,
     .banco__leyenda > :is(.banco__seguir, .hueco) {
       break-after: avoid;

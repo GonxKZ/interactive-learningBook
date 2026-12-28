@@ -98,9 +98,7 @@ const Peticion = ({
 }) => (
   <div className="cuenta__peticion" data-devuelta={sigue ? undefined : ''}>
     {children}
-    <small>
-      {bytes} bytes{sigue ? '' : ', devueltos'}
-    </small>
+    <small>{sigue ? `${bytes} bytes` : `devueltos ${bytes}`}</small>
   </div>
 );
 
@@ -135,7 +133,7 @@ function Objeto({ estado, nodo, pieza }: Pick<Props, 'estado' | 'pieza'> & { rea
       {...pieza(idDeObjeto(nodo.id))}
     >
       <span className="cuenta__rotulo">
-        {nodo.id === 'textura' ? 'textura' : <code>{nodo.id}</code>}
+        {nodo.id === 'textura' ? <span>textura</span> : <code>{nodo.id}</code>}
         <b data-valor>
           {nodo.vive
             ? miembro === undefined

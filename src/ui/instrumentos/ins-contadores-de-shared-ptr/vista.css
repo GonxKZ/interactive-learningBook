@@ -302,5 +302,13 @@
     .cuenta__puntero {
       grid-template-columns: minmax(0, 1fr);
     }
+
+    .cuenta__objeto {
+      padding-inline: 0.125rem;
+    }
+
+    .cuenta__objeto > .cuenta__rotulo {
+      gap: 0.125rem;
+    }
   }
 }

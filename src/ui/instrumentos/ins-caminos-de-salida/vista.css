@@ -183,9 +183,13 @@
   /* Con la letra al doble en un teléfono, el salto va debajo de su línea y la letra crece menos. */
   @container vista (max-width: 12rem) {
     .salida__linea > code,
-    .salida__linea > small,
-    .salida__cosas {
+    .salida__linea > small {
       font-size: 0.5rem;
+    }
+
+    .salida__cosas {
+      gap: 0.125rem;
+      font-size: 0.4375rem;
     }
 
     .salida__linea > small {

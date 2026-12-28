@@ -41,7 +41,7 @@ export const mesaDeLaCopia: Mesa<Configuracion, Estado, Accion, Suceso> = {
         opciones: ['Casi todo el tiempo', 'La mitad', 'Un 3 %'],
         correcta: ([{ estado }]) => (lleno(estado) > 75 ? 0 : lleno(estado) > 25 ? 1 : 2),
         explicacion: ([{ estado: sueltas }, { estado: junta }]) =>
-          `Un ${llenoEscrito(sueltas)}. Cada trozo cruza en menos de un tercio de microsegundo y detrás de cada uno se espera ${String(FIJO)}. En total son ${enTiempo(pasado(sueltas))}, y todos juntos, ${enTiempo(pasado(junta))}.`,
+          `Un ${llenoEscrito(sueltas)}. Cada trozo cruza en menos de un tercio de microsegundo, y por cada uno se esperan ${String(FIJO)}. En total son ${enTiempo(pasado(sueltas))}, y todos juntos, ${enTiempo(pasado(junta))}.`,
       },
       fotogramas: [1, 8, MAS_COPIAS],
     },

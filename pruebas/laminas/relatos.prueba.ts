@@ -252,7 +252,6 @@ const SIN_CONTAR = [
   'lam-ordenes-de-memoria',
   'lam-organos-del-edvac',
   'lam-p-encaja-con-a',
-  'lam-particion-en-dos-grupos',
   'lam-pila-de-contactos',
   'lam-pila-de-regiones',
   'lam-pila-de-un-analizador-lr',

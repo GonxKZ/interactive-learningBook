@@ -3,7 +3,8 @@
  *
  * En cada isla hay unas cuantas máquinas que se oyen entre ellas y una copia del dato, un tambor con su valor encima. Ana
  * está en la orilla de una y Bea en la de la otra. Lo que se dicen y lo que les contestan son tarjetas, y los avisos de
- * copia a copia son sobres, que acaban en el agua. El reloj de cada una dice cuál de las dos va antes.
+ * copia a copia son sobres, que con el cable partido acaban en el agua y con el cable entero van por encima de él. El reloj
+ * de cada una dice cuál de las dos va antes.
  *
  * Una unidad es un centímetro de papel.
  */
@@ -11,40 +12,142 @@ import type { IdPieza } from '#dominio/compartido/identificadores.ts';
 import type { EstadoDelPaso } from '#dominio/montaje/contrato.ts';
 import { caja, conCamara, letra, pasosDe, tarjeta } from '#dominio/montaje/formas.ts';
 import type { Mas } from '#dominio/montaje/formas.ts';
-import type { Hoja, Material, Montaje, Solido, V3 } from '#dominio/montaje/montaje.ts';
+import type { Hoja, Impreso, Material, Montaje, Solido, V3 } from '#dominio/montaje/montaje.ts';
 
 type Lado = 'norte' | 'sur';
+/** Lo que guarda una copia. Con dos valores, uno por cada escritura de la que nadie sabe cuál va detrás. */
+type Guarda = '0' | '1' | '2' | '1 y 2' | 'parada';
+
+/** Lo que pide una persona y lo que le contestan. Con `null`, todavía nada. */
+interface Charla {
+  readonly pide: string | null;
+  readonly contesta: string | null;
+}
+/** Los sobres que ha mandado un lado: los que se han perdido, y si hay uno que va por el cable. */
+interface Avisos {
+  readonly perdidos: number;
+  readonly enCamino?: boolean;
+}
 
 export interface Estado {
-  /** Lo que guarda la copia del norte. La del sur no cambia nunca. */
-  readonly norte: 0 | 1;
-  /** Ana ha escrito, y le han contestado. */
-  readonly escrita: boolean;
-  readonly bea: 'nada' | 'pregunta' | 'contestada';
-  /** Los sobres que ha mandado cada lado y se han perdido en el corte. */
-  readonly perdidos: Readonly<Record<Lado, number>>;
+  readonly red: 'cortada' | 'entera';
+  readonly copias: Readonly<Record<Lado, Guarda>>;
+  readonly ana: Charla;
+  readonly bea: Charla;
+  readonly avisos: Readonly<Record<Lado, Avisos>>;
   /** De lo que se habla en este paso. */
   readonly luz?: 'red' | 'ana' | 'norte' | 'sur' | 'bea';
 }
 
-const SIN_NADIE = { norte: 0, escrita: false, bea: 'nada', perdidos: { norte: 0, sur: 0 } } as const;
-const YA_ESCRITA = { ...SIN_NADIE, norte: 1, escrita: true, perdidos: { norte: 1, sur: 0 } } as const;
+const NADA: Charla = { pide: null, contesta: null };
+const ESCRIBE: Charla = { pide: 'x=1', contesta: null };
+const ESCRITA: Charla = { pide: 'x=1', contesta: 'hecho' };
+const PREGUNTA: Charla = { pide: 'x?', contesta: null };
+const leido = (contesta: string): Charla => ({ pide: 'x?', contesta });
+const avisos = (norte: number, sur = 0): Estado['avisos'] => ({
+  norte: { perdidos: norte },
+  sur: { perdidos: sur },
+});
+
+const SIN_NADIE: Estado = {
+  red: 'cortada',
+  copias: { norte: '0', sur: '0' },
+  ana: NADA,
+  bea: NADA,
+  avisos: avisos(0),
+};
+const YA_ESCRITA: Estado = {
+  ...SIN_NADIE,
+  copias: { norte: '1', sur: '0' },
+  ana: ESCRITA,
+  avisos: avisos(1),
+};
+/** Con el cable entero, y lo que va por él en este momento. */
+const entera = (estado: Estado, ...deCamino: readonly Lado[]): Estado => ({
+  ...estado,
+  red: 'entera',
+  avisos: {
+    norte: { perdidos: 0, enCamino: deCamino.includes('norte') },
+    sur: { perdidos: 0, enCamino: deCamino.includes('sur') },
+  },
+});
+const LAS_DOS_A_UNO: Estado['copias'] = { norte: '1', sur: '1' };
 
 /** En el papel ha pasado ya todo: Ana ha escrito y Bea ha leído lo de antes. */
-export const REPOSO: Estado = { ...YA_ESCRITA, bea: 'contestada' };
+export const REPOSO: Estado = { ...YA_ESCRITA, bea: leido('0') };
 
 const PASOS: Readonly<Record<string, readonly Estado[]>> = {
   contestar: [
-    { ...SIN_NADIE, perdidos: { norte: 1, sur: 1 }, luz: 'red' },
-    { ...YA_ESCRITA, perdidos: { norte: 0, sur: 0 }, luz: 'ana' },
+    { ...SIN_NADIE, avisos: avisos(1, 1), luz: 'red' },
+    { ...YA_ESCRITA, avisos: avisos(0), luz: 'ana' },
     { ...YA_ESCRITA, luz: 'norte' },
-    { ...YA_ESCRITA, luz: 'sur' },
-    { ...YA_ESCRITA, bea: 'contestada', luz: 'bea' },
+    { ...YA_ESCRITA, bea: PREGUNTA, luz: 'sur' },
+    { ...YA_ESCRITA, bea: leido('0'), luz: 'bea' },
+  ],
+  'nadie-escribe': [
+    { ...SIN_NADIE, bea: PREGUNTA, luz: 'bea' },
+    { ...SIN_NADIE, bea: leido('0'), luz: 'sur' },
+    { ...YA_ESCRITA, bea: leido('0'), luz: 'norte' },
   ],
   callarse: [
-    { ...YA_ESCRITA, bea: 'pregunta', luz: 'bea' },
-    { ...YA_ESCRITA, bea: 'pregunta', perdidos: { norte: 1, sur: 1 }, luz: 'sur' },
-    { ...YA_ESCRITA, bea: 'pregunta', perdidos: { norte: 1, sur: 3 }, luz: 'red' },
+    { ...YA_ESCRITA, bea: PREGUNTA, luz: 'bea' },
+    { ...YA_ESCRITA, bea: PREGUNTA, avisos: avisos(1, 1), luz: 'sur' },
+    { ...YA_ESCRITA, bea: PREGUNTA, avisos: avisos(1, 3), luz: 'red' },
+  ],
+  'espera-el-norte': [
+    { ...SIN_NADIE, ana: ESCRIBE, avisos: avisos(1), luz: 'ana' },
+    { ...SIN_NADIE, ana: ESCRIBE, avisos: avisos(3), luz: 'red' },
+    { ...SIN_NADIE, ana: ESCRIBE, avisos: avisos(3), bea: leido('0'), luz: 'bea' },
+  ],
+  'con-la-red-entera': [
+    { ...entera(SIN_NADIE), luz: 'red' },
+    {
+      ...entera({ ...SIN_NADIE, copias: { norte: '1', sur: '0' }, ana: ESCRIBE }, 'norte'),
+      luz: 'ana',
+    },
+    { ...entera({ ...SIN_NADIE, copias: LAS_DOS_A_UNO, ana: ESCRIBE }, 'sur'), luz: 'sur' },
+    { ...entera({ ...SIN_NADIE, copias: LAS_DOS_A_UNO, ana: ESCRITA, bea: leido('1') }), luz: 'bea' },
+  ],
+  'solo-tarda': [
+    { ...entera(YA_ESCRITA, 'norte'), luz: 'red' },
+    { ...entera({ ...YA_ESCRITA, bea: leido('0') }, 'norte'), luz: 'bea' },
+    { ...entera({ ...YA_ESCRITA, copias: LAS_DOS_A_UNO, bea: leido('0') }), luz: 'sur' },
+  ],
+  'se-para-la-copia': [
+    { ...entera({ ...YA_ESCRITA, copias: { norte: '1', sur: 'parada' }, bea: PREGUNTA }), luz: 'sur' },
+    { ...entera({ ...YA_ESCRITA, bea: PREGUNTA }, 'norte'), luz: 'red' },
+    { ...entera({ ...YA_ESCRITA, copias: LAS_DOS_A_UNO, bea: leido('1') }), luz: 'bea' },
+  ],
+  'vuelve-la-red': [
+    { ...entera({ ...YA_ESCRITA, bea: leido('0') }, 'norte'), luz: 'red' },
+    { ...entera({ ...YA_ESCRITA, copias: LAS_DOS_A_UNO, bea: leido('0') }), luz: 'sur' },
+    { ...entera({ ...YA_ESCRITA, copias: LAS_DOS_A_UNO, bea: leido('1') }), luz: 'bea' },
+  ],
+  'escriben-las-dos': [
+    { ...YA_ESCRITA, luz: 'ana' },
+    {
+      ...YA_ESCRITA,
+      copias: { norte: '1', sur: '2' },
+      bea: { pide: 'x=2', contesta: 'hecho' },
+      avisos: avisos(1, 1),
+      luz: 'bea',
+    },
+    {
+      ...entera({
+        ...YA_ESCRITA,
+        copias: { norte: '1 y 2', sur: '1 y 2' },
+        bea: { pide: 'x=2', contesta: 'hecho' },
+      }),
+      luz: 'red',
+    },
+    {
+      ...entera({
+        ...YA_ESCRITA,
+        copias: { norte: '2', sur: '2' },
+        bea: { pide: 'x=2', contesta: 'hecho' },
+      }),
+      luz: 'norte',
+    },
   ],
 };
 export const estadoDelPaso = pasosDe(PASOS) satisfies EstadoDelPaso<Estado>;
@@ -144,13 +247,26 @@ const vecinas = (lado: Lado): readonly Solido[] =>
     },
   ]);
 
+/** Lo que pone en la ficha de una copia: el nombre del dato en la esquina y lo que vale, o que está parada. */
+const rotulo = (guarda: Guarda): readonly Impreso[] =>
+  guarda === 'parada'
+    ? [letra(guarda, 1.1, [0, 0], { letra: 'interfaz' })]
+    : [
+        letra('x', 1.2, [guarda.length > 1 ? -1.35 : -1, -0.75]),
+        letra(guarda, guarda.length > 1 ? 1.35 : 2.4, [
+          guarda.length > 1 ? 0.25 : 0.35,
+          guarda.length > 1 ? 0.35 : 0,
+        ]),
+      ];
+
 /** El dato: tres discos, como se dibuja siempre lo que guarda datos, y encima lo que vale. En el norte, debajo está lo de antes. */
-function copia(lado: Lado, vale: number, luz: number): readonly Solido[] {
+function copia(lado: Lado, guarda: Guarda, luz: number): readonly Solido[] {
   const { x, z, ancho, disco, hueco } = LA_COPIA;
   const pieza = `${lado}/copia`;
+  const parada = guarda === 'parada';
   const ficha = (
     cual: string,
-    valor: number,
+    valor: Guarda,
     y: number,
     { material = 'papel', ...mas }: Mas & { material?: Material },
   ) =>
@@ -158,13 +274,9 @@ function copia(lado: Lado, vale: number, luz: number): readonly Solido[] {
       `${lado}-${cual}`,
       pieza,
       enLaIsla(lado, x, ALTO_DE_LA_COPIA - hueco + y, z),
-      [3.4, cual === 'antes' ? 0.12 : 0.3, 2.9],
+      [valor.length > 1 ? 4 : 3.4, cual === 'antes' ? 0.12 : 0.3, 2.9],
       material,
-      {
-        ...mas,
-        turno: 0.5,
-        impresos: [letra('x', 1.2, [-1, -0.75]), letra(String(valor), 2.4, [0.35, 0])],
-      },
+      { ...mas, turno: 0.5, impresos: rotulo(valor) },
     );
   return [
     ...[0, 1, 2].map((i) =>
@@ -173,7 +285,8 @@ function copia(lado: Lado, vale: number, luz: number): readonly Solido[] {
         pieza,
         enLaIsla(lado, x, i * (disco + hueco), z),
         [ancho, disco],
-        'laca',
+        // Parada, los tres discos se quedan sin color.
+        parada ? 'carton' : 'laca',
         { tono: 0.1 * i, aparte: [0, 0.4 * i, 0], turno: 0.5 },
       ),
     ),
@@ -187,8 +300,12 @@ function copia(lado: Lado, vale: number, luz: number): readonly Solido[] {
         { tono: -0.5, aparte: [0, 0.4 * i, 0], turno: 0.5 },
       ),
     ),
-    ...(lado === 'norte' ? [ficha('antes', 0, 0, { material: 'carton', aparte: [0, 0.8, 0] })] : []),
-    ficha('valor', vale, 0.12, { luz, aparte: [0, 3.4, 0] }),
+    ...(lado === 'norte' ? [ficha('antes', '0', 0, { material: 'carton', aparte: [0, 0.8, 0] })] : []),
+    ficha('valor', guarda, 0.12, {
+      luz: parada ? 0 : luz,
+      aparte: [0, 3.4, 0],
+      ...(parada && { material: 'carton' as const }),
+    }),
   ];
 }
 
@@ -260,7 +377,8 @@ function persona(lado: Lado, nombre: 'Ana' | 'Bea', horario: number): readonly S
 function charla(
   lado: Lado,
   pieza: 'ana' | 'bea',
-  { pide, contesta, luz }: { pide: string | null; contesta: string | null; luz: number },
+  { pide, contesta }: Charla,
+  luz: number,
 ): readonly Solido[] {
   const alLado: V3 = enLaIsla(lado, -0.7, 0, 2.4);
   const enLaCopia: V3 = enLaIsla(lado, 3.55, 0, 2.4);
@@ -282,10 +400,14 @@ function charla(
   return [una('pide', pide, enLaCopia), una('contesta', contesta, alLado)];
 }
 
-/** Un cabo del cable, desde la copia hasta donde se partió, con los hilos de dentro abiertos. */
-function cabo(lado: Lado, luz: number): readonly Solido[] {
+/** Donde se juntan los dos cabos si el cable está entero. */
+const EN_MEDIO: V3 = [0, MAR + 1, 0.1];
+
+/** Un cabo del cable, desde la copia hasta donde se partió, con los hilos de dentro abiertos. Entero, los dos se juntan. */
+function cabo(lado: Lado, red: Estado['red'], luz: number): readonly Solido[] {
   const { mar } = ISLA[lado];
-  const punta: V3 = [-mar * 2.1, MAR + 0.5, lado === 'norte' ? 0.7 : -0.5];
+  const roto = red === 'cortada';
+  const punta: V3 = roto ? [-mar * 2.1, MAR + 0.5, lado === 'norte' ? 0.7 : -0.5] : EN_MEDIO;
   const abre = [
     [1.5, 0.5, 0.1],
     [1.3, 0.9, -0.7],
@@ -310,14 +432,26 @@ function cabo(lado: Lado, luz: number): readonly Solido[] {
       pieza: 'red',
       forma: 'hilo',
       en: punta,
-      hasta: [punta[0] + mar * x, Math.max(MAR + 0.1, punta[1] + y - 0.1), punta[2] + z],
+      hasta: roto
+        ? [punta[0] + mar * x, Math.max(MAR + 0.1, punta[1] + y - 0.1), punta[2] + z]
+        : [punta[0] + mar * 0.05, punta[1], punta[2]],
       radio: 0.09,
-      arco: 0.15,
+      arco: roto ? 0.15 : 0,
       material: 'cobre',
       luz,
     })),
   ];
 }
+
+/** La funda que cubre la junta cuando el cable está entero. */
+const empalme = (red: Estado['red'], luz: number): readonly Solido[] =>
+  red === 'cortada'
+    ? []
+    : [
+        caja('empalme', 'red', [EN_MEDIO[0], EN_MEDIO[1] - 0.65, EN_MEDIO[2]], [2.4, 1.3, 1.3], 'cobre', {
+          luz,
+        }),
+      ];
 
 /** Dónde cae cada sobre que se pierde: delante de su cabo, y no todos encima. */
 const EN_EL_AGUA = [
@@ -326,30 +460,35 @@ const EN_EL_AGUA = [
   [0.4, 6, 20],
 ] as const;
 
-function sobres(lado: Lado, cuantos: number, luz: number): readonly Solido[] {
+/** Los sobres de un lado. El que no se ha mandado, o ya ha llegado, está dentro de una copia, donde no se ve. */
+function sobres(lado: Lado, { perdidos, enCamino = false }: Avisos, luz: number): readonly Solido[] {
   const { mar } = ISLA[lado];
   return EN_EL_AGUA.flatMap(([x, z, giro], i): readonly Solido[] => {
-    const flota = i < cuantos;
-    // El que no se ha mandado está guardado en su copia, que no enseña nada.
-    const en: V3 = flota ? [-mar * x, MAR, z] : enLaIsla(lado, LA_COPIA.x, 0.2, LA_COPIA.z);
-    const [ancho, fondo] = flota ? [2, 1.3] : [0.2, 0.13];
+    const vuela = enCamino && i === 0;
+    const flota = i < perdidos;
+    const seVe = vuela || flota;
+    const en: V3 = vuela
+      ? [-mar * 1.6, EN_MEDIO[1] + 1.15, EN_MEDIO[2]]
+      : flota
+        ? [-mar * x, MAR, z]
+        : enLaIsla(lado, LA_COPIA.x, 0.2, LA_COPIA.z);
+    const [ancho, fondo] = vuela ? [2.6, 1.7] : flota ? [2, 1.3] : [0.2, 0.13];
+    const gira: V3 = [vuela ? 20 : 0, vuela ? 0 : giro, 0];
     return [
-      {
-        ...caja(`sobre-${lado}-${String(i)}`, 'red', en, [ancho, 0.16, fondo], 'papel', {
-          luz: flota ? luz : 0,
-        }),
-        giro: [0, giro, 0],
-      },
+      caja(`sobre-${lado}-${String(i)}`, 'red/aviso', en, [ancho, 0.16, fondo], 'papel', {
+        luz: seVe ? luz : 0,
+        giro: gira,
+      }),
       {
         id: `solapa-${lado}-${String(i)}`,
-        pieza: 'red',
+        pieza: 'red/aviso',
         forma: 'hoja',
         en: [en[0], en[1] + 0.16, en[2]],
-        giro: [0, giro, 0],
+        giro: gira,
         grosor: 0.06,
         material: 'carton',
         tono: 0.2,
-        luz: flota ? luz : 0,
+        luz: seVe ? luz : 0,
         hoja: {
           contorno: [
             [-ancho / 2, -fondo / 2],
@@ -362,32 +501,26 @@ function sobres(lado: Lado, cuantos: number, luz: number): readonly Solido[] {
   });
 }
 
-function solidosDe({ norte, escrita, bea, perdidos, luz }: Estado): readonly Solido[] {
+function solidosDe({ red, copias, ana, bea, avisos: mandados, luz }: Estado): readonly Solido[] {
   const si = (cual: Estado['luz']): number => (luz === cual ? 1 : 0);
+  const leyendo = bea.contesta === null ? 0 : si('bea');
   return [
     caja('mar', null, [0, 0, 0], [41, MAR, 16.4], 'laca', { tono: 0.8, turno: 0 }),
     ...isla('norte'),
     ...isla('sur'),
     ...vecinas('norte'),
     ...vecinas('sur'),
-    ...copia('norte', norte, Math.max(si('norte'), si('ana'))),
-    ...copia('sur', 0, Math.max(si('sur'), bea === 'contestada' ? si('bea') : 0)),
+    ...copia('norte', copias.norte, Math.max(si('norte'), si('ana'))),
+    ...copia('sur', copias.sur, Math.max(si('sur'), leyendo)),
     ...persona('norte', 'Ana', 3),
     ...persona('sur', 'Bea', 4),
-    ...charla('norte', 'ana', {
-      pide: escrita ? 'x=1' : null,
-      contesta: escrita ? 'hecho' : null,
-      luz: si('ana'),
-    }),
-    ...charla('sur', 'bea', {
-      pide: bea === 'nada' ? null : 'x?',
-      contesta: bea === 'contestada' ? '0' : null,
-      luz: si('bea'),
-    }),
-    ...cabo('norte', si('red')),
-    ...cabo('sur', si('red')),
-    ...sobres('norte', perdidos.norte, Math.max(si('norte'), si('red'))),
-    ...sobres('sur', perdidos.sur, luz === 'sur' || luz === 'red' ? 1 : 0),
+    ...charla('norte', 'ana', ana, si('ana')),
+    ...charla('sur', 'bea', bea, si('bea')),
+    ...cabo('norte', red, si('red')),
+    ...cabo('sur', red, si('red')),
+    ...empalme(red, si('red')),
+    ...sobres('norte', mandados.norte, Math.max(si('norte'), si('red'), si('ana'))),
+    ...sobres('sur', mandados.sur, Math.max(si('sur'), si('red'))),
   ];
 }
 

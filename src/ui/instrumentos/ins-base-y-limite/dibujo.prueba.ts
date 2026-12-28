@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Estado, Suceso } from '#dominio/instrumentos/ins-base-y-limite/estado.ts';
+import { enQueCae } from '#dominio/instrumentos/ins-base-y-limite/identificadores.ts';
 import { mesaDeRepartos } from '#dominio/instrumentos/ins-base-y-limite/instrumento.ts';
 import {
   ESPACIO,
@@ -17,7 +18,6 @@ import {
   dondeEsta,
   elAbierto,
   elQueNoCabe,
-  enQueCae,
   hiloDe,
   loQuePide,
   marcasDeLaRegla,
@@ -269,8 +269,13 @@ describe('de lo que ve un programa a la RAM', () => {
   });
 
   it('una dirección física cae en el trozo de alguien o en un hueco', () => {
-    const { acceso, zonas } = pedirSinLimite(['editor'], 60 * KIB);
+    const estado = pedirSinLimite(['editor'], 60 * KIB);
+    const { acceso, zonas } = estado;
     expect(acceso?.fisica).toBe(124 * KIB);
+    expect(motor.examinar(estado, 'acceso')?.relaciones).toMatchObject([
+      { hacia: 'mmu' },
+      { hacia: 'hueco-112', explicacion: 'La suma ha caído donde no hay nada de nadie.' },
+    ]);
     expect(enQueCae(zonas, 124 * KIB)).toBe('hueco-112');
     expect(enQueCae(zonas, 112 * KIB - 1)).toBe('editor/espacio');
     expect(enQueCae(zonas, MEMORIA)).toBeNull();

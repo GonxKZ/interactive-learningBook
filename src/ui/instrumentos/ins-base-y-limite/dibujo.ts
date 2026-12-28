@@ -234,16 +234,6 @@ export function hiloDe({ direccion, fase, fisica }: Acceso): Hilo {
   };
 }
 
-/** Lo que hay en la RAM donde está una dirección física: un trozo de alguien o, si no se miran los límites, un hueco. */
-export function enQueCae(zonas: readonly Zona[], fisica: number): string | null {
-  const dentro = ({ base, tamano }: Pick<Zona, 'base' | 'tamano'>): boolean =>
-    fisica >= base && fisica < base + tamano;
-  const zona = zonas.find(dentro);
-  if (zona !== undefined) return idDeZona(zona);
-  const hueco = huecos(zonas).find(dentro);
-  return hueco === undefined ? null : `hueco-${hueco.base / KIB}`;
-}
-
 // — La cuenta ——————————————————————————————————————————————————————————————————
 
 export const HACE: Readonly<Record<Operacion, string>> = {

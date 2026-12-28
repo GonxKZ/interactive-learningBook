@@ -7,7 +7,13 @@ import { useState } from 'react';
 import type { CSSProperties, KeyboardEvent } from 'react';
 import { mesaDeRepartos } from '#dominio/instrumentos/ins-base-y-limite/instrumento.ts';
 import type { Accion, Configuracion, Estado } from '#dominio/instrumentos/ins-base-y-limite/estado.ts';
-import { idDeTabla, idDeZona, idEnLaTabla } from '#dominio/instrumentos/ins-base-y-limite/identificadores.ts';
+import {
+  enQueCae,
+  idDeHueco,
+  idDeTabla,
+  idDeZona,
+  idEnLaTabla,
+} from '#dominio/instrumentos/ins-base-y-limite/identificadores.ts';
 import {
   DIRECCIONES,
   ESPACIO,
@@ -35,7 +41,6 @@ import {
   dondeEsta,
   elAbierto,
   elQueNoCabe,
-  enQueCae,
   estaDentro,
   franjaDe,
   hiloDe,
@@ -408,7 +413,7 @@ function Ram({ estado, pieza, programa }: ConPrograma) {
             key={hueco.base}
             className="tabiques__hueco"
             style={enLaRam(franjaDe(hueco))}
-            {...pieza(`hueco-${hueco.base / KIB}`)}
+            {...pieza(idDeHueco(hueco))}
           >
             {hueco.tamano >= CON_LETRERO * KIB && <b>{kib(hueco.tamano)}</b>}
           </span>

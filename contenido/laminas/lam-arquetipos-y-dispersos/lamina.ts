@@ -410,6 +410,74 @@ const lamina: Lamina = {
           pieza: 'sitio',
           texto: 'Su casilla queda libre para lo próximo que nazca, y la del tonel dice B 0.',
         },
+        {
+          pieza: 'tablas/barriles',
+          texto:
+            'Si después rompen el tonel, la B se queda sin filas. Sigue en la lista, y quien la recorra dará cero vueltas.',
+        },
+      ],
+    },
+    {
+      id: 'sin-corregir',
+      titulo: 'A la mudanza se le olvida una casilla',
+      pasos: [
+        {
+          pieza: 'sitio',
+          texto:
+            'Con la patada, el programa ha corregido la casilla del barril y se ha dejado la del tonel. Ahí sigue poniendo B 1, donde solo quedan datos viejos.',
+        },
+        {
+          pieza: 'tablas/barriles',
+          texto:
+            'Le dan al tonel un golpe de 3 puntos. Por su casilla se llega a la fila 1, y es ahí donde el 7 pasa a ser un 4. En la fila del tonel siguen los 7.',
+        },
+        {
+          pieza: 'tablas/barriles',
+          texto:
+            'El barril se para, vuelve a la B y se pone detrás del último. Ahora hay dos casillas en las que pone B 1.',
+        },
+        {
+          pieza: 'tablas/barriles',
+          texto:
+            'Le dan otro golpe al tonel, y los 3 puntos los pierde el barril. Esa fila existe y tiene dueño, así que el programa no se queja.',
+        },
+      ],
+    },
+    {
+      id: 'dibujar',
+      titulo: 'Para dibujar valen todas las tablas',
+      pasos: [
+        {
+          pieza: 'tablas',
+          texto:
+            'Hacen falta la posición y el dibujo, y las cuatro tablas tienen las dos columnas. Lo que lleven además no estorba.',
+        },
+        {
+          pieza: 'almacenes/posicion',
+          texto:
+            'En los almacenes, los dibujos van en el mismo orden que las posiciones, porque las seis nacieron con las dos cosas. Esta vez los hilos salen rectos.',
+        },
+      ],
+    },
+    {
+      id: 'con-un-grupo',
+      titulo: 'Las posiciones, en el orden de las velocidades',
+      pasos: [
+        {
+          pieza: 'almacenes/posicion',
+          texto:
+            'Se puede pedir que las que se mueven vayan las primeras en los dos almacenes y en el mismo orden. Antes de la patada son la 1, la 3 y la 5.',
+        },
+        {
+          pieza: 'almacenes/velocidad/nueva',
+          texto:
+            'La velocidad del barril cae en el cuarto lugar. Su posición está en el último, y en el cuarto está la del árbol.',
+        },
+        {
+          pieza: 'almacenes/posicion',
+          texto:
+            'Se cambian una por otra, que son 16 bytes. Sin el grupo no se movía ninguno, pero ahora quien mueve las cosas baja por los dos a la vez.',
+        },
       ],
     },
   ],

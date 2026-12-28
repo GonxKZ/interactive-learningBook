@@ -40,12 +40,18 @@ export interface Estado {
   readonly casillas?: { readonly de: 'sitio' | 'lugar'; readonly quienes: readonly number[] };
   /** Las tablas que le valen a quien pregunta. */
   readonly valen?: readonly Letra[];
-  /** La tabla o el almacén que se está recorriendo. */
-  readonly lee?: Letra | 'velocidades' | 'posiciones';
+  /** Lo que se está recorriendo. Al mover, una tabla o un almacén. Al dibujar, todas las tablas o los dibujos. */
+  readonly lee?: Letra | 'todas' | 'velocidades' | 'posiciones' | 'dibujos';
   /** El barril, cuando se da con él. */
   readonly hallado?: 'fila' | 'velocidad';
   /** La velocidad que se acaba de escribir y no viene de ningún sitio. */
   readonly nueva?: 'fila' | 'velocidad' | 'las-dos';
+  /** Los puntos de vida, cuando se cuentan. */
+  readonly vidas?: Readonly<Record<number, number>>;
+  /** Los que siguen escritos en la fila 1 de la B después de irse quien estaba. */
+  readonly sobran?: number;
+  /** Quién acaba de perder los suyos. Si es nadie, se han quitado de los que sobran. */
+  readonly golpe?: number | 'nadie';
 }
 
 /** Antes de la patada. */
@@ -151,6 +157,8 @@ const SE_ROMPE = ((): readonly Estado[] => {
     vida: [1, TONEL, 3],
     dib: [0, 1, FLECHA, 3, TONEL],
   });
+  const sitio = QUIETO.sitio.with(BARRIL, '–');
+  const cuatro = [0, 1, FLECHA, 3];
   return [
     borrado,
     { ...tapado, copia: { quien: TONEL, datos: SIN_VELOCIDAD } },
@@ -163,8 +171,54 @@ const SE_ROMPE = ((): readonly Estado[] => {
     },
     {
       ...sinEl,
-      sitio: QUIETO.sitio.with(BARRIL, '–').with(TONEL, 'B 0'),
+      sitio: sitio.with(TONEL, 'B 0'),
       casillas: { de: 'sitio', quienes: [BARRIL, TONEL] },
+    },
+    {
+      ...conA(conAlmacenes(sinEl, { pos: cuatro, vida: [1, 3], dib: cuatro }), { B: [] }),
+      sitio: sitio.with(TONEL, '–'),
+      tapan: [{ quien: 3, datos: ['vida'] }],
+    },
+  ];
+})();
+
+/** La mudanza de la patada, sin la línea que corrige la casilla de quien tapa el hueco. Los puntos son los de la prueba. */
+const SIN_CORREGIR = ((): readonly Estado[] => {
+  const vidas = { 1: 10, [BARRIL]: 5, 3: 10, [TONEL]: 7 };
+  const rueda: Estado = { ...RODANDO, sitio: RODANDO.sitio.with(TONEL, 'B 1'), vidas, sobran: 7 };
+  const vuelve: Estado = {
+    ...QUIETO,
+    tablas: { ...QUIETO.tablas, B: [TONEL, BARRIL] },
+    sitio: QUIETO.sitio.with(BARRIL, 'B 1'),
+    vidas,
+  };
+  return [
+    { ...rueda, casillas: { de: 'sitio', quienes: [BARRIL, TONEL] } },
+    { ...rueda, sobran: 4, golpe: 'nadie', casillas: { de: 'sitio', quienes: [TONEL] } },
+    { ...vuelve, casillas: { de: 'sitio', quienes: [BARRIL, TONEL] } },
+    {
+      ...vuelve,
+      vidas: { ...vidas, [BARRIL]: 2 },
+      golpe: BARRIL,
+      casillas: { de: 'sitio', quienes: [TONEL] },
+    },
+  ];
+})();
+
+/** Con un grupo, las que tienen posición y velocidad van delante en los dos almacenes, y en el mismo orden. */
+const CON_UN_GRUPO = ((): readonly Estado[] => {
+  const antes = conAlmacenes(QUIETO, { pos: [1, 3, FLECHA, 0, TONEL, BARRIL] });
+  const conLaSuya = conAlmacenes(RODANDO, { pos: antes.almacenes.pos });
+  return [
+    { ...antes, lee: 'posiciones' },
+    { ...conLaSuya, lee: 'posiciones', nueva: 'velocidad' },
+    {
+      ...conAlmacenes(conLaSuya, { pos: [1, 3, FLECHA, BARRIL, TONEL, 0] }),
+      lee: 'posiciones',
+      tapan: [
+        { quien: BARRIL, datos: ['pos'] },
+        { quien: 0, datos: ['pos'] },
+      ],
     },
   ];
 })();
@@ -208,4 +262,10 @@ export const estadoDelPaso = pasosDe<Estado>({
   ],
   'una-flecha-nueva': UNA_FLECHA,
   'se-rompe-el-barril': SE_ROMPE,
+  'sin-corregir': SIN_CORREGIR,
+  dibujar: [
+    { ...RODANDO, valen: ['A', 'B', 'C', 'D'], lee: 'todas' },
+    { ...RODANDO, lee: 'dibujos' },
+  ],
+  'con-un-grupo': CON_UN_GRUPO,
 });

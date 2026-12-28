@@ -194,9 +194,13 @@ Y a veces compensa rendirse. Una persona delante de una pantalla prefiere un «p
 
 Si las últimas veinte llamadas a pagos han fallado, la número veintiuno va a fallar también, casi seguro, y antes tendrá un hilo medio segundo esperando. El <Define id="disyuntor">disyuntor</Define> es un objeto que se pone delante de la llamada y lleva la cuenta. Tras unos cuantos fallos deja de llamar, y a quien le pide algo le contesta un error en el acto. Martin Fowler lo explicó en 2014 y dice que lo hizo popular Michael Nygard en un libro, *Release It* <F id="16_gui_2014_fowler_circuit_breaker" en="«Circuit Breaker»" />. El nombre es el del interruptor que salta en el cuadro de la luz.
 
-El de casa se queda abierto hasta que va alguien y lo sube. El de un programa puede probar él solo. Pasado un tiempo deja pasar una llamada, y según salga se cierra o espera otra vez:
+El de casa se queda abierto hasta que va alguien y lo sube. El de un programa puede probar él solo. Pasado un tiempo deja pasar una llamada, y según salga se cierra o espera otra vez.
+
+En la lámina, la tienda cobra veinte compras por segundo y pagos se puede apagar, se le puede cortar el cable o mandarle cinco tarjetas caducadas seguidas. El disyuntor salta al quinto fallo. Antes de verlo, piensa cuántas llamadas se habrán perdido para entonces:
 
 <Lamina id="lam-estados-del-disyuntor" />
+
+Se pierden quince, las cinco que cuenta y otras diez que ya habían salido cuando vence la quinta. Ese primer golpe no lo evita ningún disyuntor. Lo que más lo reduce es acortar el plazo.
 
 Medio abierto pasan pocas a propósito. Un servicio que acaba de volver tiene las cachés vacías y puede que gente en la cola, y si le cae todo de golpe se va otra vez al suelo <F id="16_gui_2026_microsoft_cloud_pattern_circuit_breaker" en="«Solution»" />.
 
@@ -204,7 +208,7 @@ Medio abierto pasan pocas a propósito. Un servicio que acaba de volver tiene la
 
 En el laboratorio se cobran menos compras con el disyuntor que sin él. Un disyuntor hace justo eso, renunciar a lo que probablemente iba a fallar para que lo demás siga. A quien lo usa le queda decidir qué le contesta al cliente. Según el caso será un error, un dato de hace un rato o un «te avisaremos cuando esté cobrado».
 
-No todos los errores tienen que contar. Que un cliente mande una tarjeta caducada no quiere decir que pagos esté mal. Tampoco conviene un solo disyuntor para un servicio partido en trozos, porque con un trozo caído y nueve sanos o se abre para todos o no se abre para nadie <F id="16_gui_2026_microsoft_cloud_pattern_circuit_breaker" en="«Problems and considerations»" />.
+El de la lámina se abre con cinco tarjetas caducadas porque suma cualquier error que vuelva, y uno de verdad tiene que mirar antes cuál es. Tampoco conviene un solo disyuntor para un servicio partido en trozos, porque con un trozo caído y nueve sanos o se abre para todos o no se abre para nadie <F id="16_gui_2026_microsoft_cloud_pattern_circuit_breaker" en="«Problems and considerations»" />.
 
 El artículo de Amazon les pone una pega. Con un disyuntor el sistema tiene dos maneras de funcionar, y la segunda solo aparece los días malos, así que es difícil probarla y puede alargar la vuelta. Ellos han arreglado buena parte del problema con la cubeta de fichas, que limita los reintentos y nunca deja de llamar <F id="16_gui_2019_aws_builders_library_timeouts_retries_backoff_jitter" en="p. 4" />.
 

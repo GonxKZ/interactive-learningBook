@@ -15,8 +15,8 @@
     --lineas: 3;
     --renglon: calc(1.25 * var(--letra));
     --dedo: 1.5rem;
-    /* El nombre de la ficha va de lado, y así mide lo que sus dos renglones. */
-    --titulo: 0px;
+    /* El nombre de la ficha va de lado, y pide un poco más que sus dos renglones. */
+    --titulo: 0.25rem;
     --ficha: calc(var(--titulo) + 2 * var(--dedo));
     --pliego: var(--dedo);
     --bloque: calc(var(--ficha) + var(--pliego));
@@ -121,6 +121,12 @@
         transparent 0
       ),
       var(--papel-hundido);
+    print-color-adjust: exact;
+  }
+
+  /* El tachón pasa por detrás de lo escrito. */
+  .tres .tres__hoja[data-como='cerrado'] :is(strong, b, em, [data-valor]) {
+    background: var(--papel-hundido);
     print-color-adjust: exact;
   }
 
@@ -263,8 +269,8 @@
     z-index: 2;
     display: grid;
     grid-template:
-      'nombre nivel hilos reloj' var(--dedo)
-      'nombre nivel hilos avisos' var(--dedo)
+      'nombre nivel hilos reloj' minmax(0, 1fr)
+      'nombre nivel hilos avisos' minmax(0, 1fr)
       / 1.35em auto 0.5rem minmax(0, 1fr);
     block-size: var(--ficha);
     margin-block-end: var(--pliego);
@@ -532,7 +538,7 @@
   @container vista (max-width: 16rem) {
     .tres {
       --lineas: 4;
-      --titulo: 0.8125rem;
+      --titulo: 0.875rem;
       --canal: 0.5625rem;
     }
 
@@ -545,7 +551,7 @@
     }
 
     .tres__procesador > small {
-      place-self: end start;
+      place-self: center start;
       padding-inline-start: 4px;
       rotate: none;
       writing-mode: horizontal-tb;

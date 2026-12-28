@@ -41,17 +41,17 @@ Es la peor situación posible para quien lo quiera aprender probando. Se escribe
 
 ### Por qué no se decidió
 
-Que haya seis órdenes trae problemas, y acabas de ver uno. El manual de C de 1975 dice qué se ganaba a cambio: el compilador se considera libre de calcular las partes de una expresión en el orden que le parezca más eficiente, aunque esas partes cambien cosas <F id="05-1975-ritchie-c-reference-manual" en="§7, p. 4" />.
+Que haya seis órdenes trae problemas, y acabas de ver uno. También se ganaba algo a cambio, y el manual de C de 1975 dice qué era: el compilador se considera libre de calcular las partes de una expresión en el orden que le parezca más eficiente, aunque esas partes cambien cosas <F id="05-1975-ritchie-c-reference-manual" en="§7, p. 4" />.
 
-Aquí la eficiencia es cuestión de sitio. Las tres funciones devuelven su número en el mismo registro, `rax` <F id="system-v-2025-amd64-psabi" en="figura 3.4, p. 27" />, así que cada llamada borra lo que dejó la anterior. Un número que ya está calculado y todavía no se ha usado hay que copiarlo antes a otra casilla.
+Aquí la eficiencia es cuestión de sitio. Las tres funciones devuelven su número en el mismo registro, `rax` <F id="system-v-2025-amd64-psabi" en="figura 3.4, p. 27" />, y como cada llamada borra lo que dejó la anterior, un número que ya está calculado y todavía no se ha usado hay que copiarlo antes a otra casilla.
 
 Recorre en la lámina los seis órdenes y cuenta cuántos números están esperando a la vez. ¿En cuáles basta con una casilla?
 
 <Lamina id="lam-arbol-frente-a-orden" recorrido="el-producto-antes" />
 
-En los dos en que `a()` va la última. El producto se termina antes de llamarla, y del 3 y el 4 solo queda un 12. En los otros cuatro hay un momento con dos números esperando.
+En los dos en que `a()` va la última, porque el producto se termina antes de llamarla y del 3 y el 4 solo queda un 12. En los otros cuatro hay un momento con dos números esperando.
 
-La segunda casilla se paga, y se puede contar cuánto. Estas dos funciones hacen la misma cuenta, y la de abajo obliga a empezar por el producto:
+La segunda casilla se paga, y para contar cuánto bastan dos funciones que hagan la misma cuenta. La de abajo obliga a empezar por el producto:
 
 <Codigo ejemplo="orden-de-evaluacion/registros" archivo="registros.cpp" resalta="6,10-11" />
 
@@ -59,17 +59,17 @@ Así queda la primera con GCC:
 
 <Salida ejemplo="orden-de-evaluacion/registros" paso="de-un-tiron" />
 
-El 2 de `a()` espera en `ebp` y el 3 de `b()`, en `ebx`, que son las mitades bajas de `rbp` y de `rbx`. Una función tiene que devolver esos dos registros como los encontró <F id="system-v-2025-amd64-psabi" en="§3.2.1, p. 21" />. Por eso guarda lo que tenían, con un `push`, y lo repone al acabar, con un `pop`. El `lea` del final es la suma.
+El 2 de `a()` espera en `ebp` y el 3 de `b()`, en `ebx`, que son las mitades bajas de `rbp` y de `rbx`. Como una función tiene que devolver esos dos registros tal como los encontró <F id="system-v-2025-amd64-psabi" en="§3.2.1, p. 21" />, al empezar guarda lo que tenían con un `push` y al acabar lo repone con un `pop`. El `lea` del final es la suma.
 
 Y así, la segunda:
 
 <Salida ejemplo="orden-de-evaluacion/registros" paso="antes" />
 
-Se ha ahorrado `rbp`, y con él un `push`, un `pop` y el `mov` que lo llenaba. También el `sub` y el `add`, que solo estaban para que la pila quedase en un múltiplo de 16 bytes antes de cada `call` <F id="system-v-2025-amd64-psabi" en="§3.2.2, p. 22" />. De 14 instrucciones pasa a 9.
+Al no usar `rbp` se ahorra un `push`, un `pop` y el `mov` que lo llenaba, y también el `sub` y el `add`, que solo estaban para que la pila quedase en un múltiplo de 16 bytes antes de cada `call` <F id="system-v-2025-amd64-psabi" en="§3.2.2, p. 22" />. De 14 instrucciones pasa a 9.
 
 <Salida ejemplo="orden-de-evaluacion/registros" paso="cuantas" />
 
-La norma dejaba elegir ese orden también en la primera función, y ni GCC ni Clang lo han elegido. El permiso está escrito desde 1975, y en una cuenta tan corta no lo aprovecha nadie. Con los argumentos de una llamada GCC sí empieza por el final, y es lo que estropea el reparto de cartas de más abajo.
+La norma dejaba elegir ese orden también en la primera función, y ni GCC ni Clang lo han elegido, aunque el permiso esté escrito desde 1975. Con los argumentos de una llamada GCC sí empieza por el final, y eso es lo que estropea el reparto de cartas de más abajo.
 
 ## La tabla que la norma no trae
 
@@ -99,25 +99,25 @@ Faltan `throw` y `co_yield`, que van en el nivel 15, y `co_await`, en el 2.
 
 ### El árbol, con un lápiz
 
-Con la tabla se puede dibujar el árbol de cualquier línea. Se busca el operador que menos se agarra, que es el de número más alto, y se pone arriba. La línea queda partida en dos, y con cada trozo se hace lo mismo. Si hay un empate y agrupan por la izquierda, arriba va el de más a la derecha. En `10 - 4 - 3` es el segundo menos, y el `10 - 4` queda debajo de él.
+Con la tabla se puede dibujar el árbol de cualquier línea. Se busca el operador que menos se agarra, que es el de número más alto, y se pone arriba, con lo que la línea queda partida en dos y con cada trozo se hace lo mismo. Si empatan varios que agrupan por la izquierda, arriba va el de más a la derecha: en `10 - 4 - 3` es el segundo menos, y el `10 - 4` queda debajo de él.
 
 Esta función dice si se aprueba, y parece más difícil de lo que es:
 
 <Codigo ejemplo="orden-de-evaluacion/arbol-a-mano" archivo="nota.cpp" resalta="2" />
 
-El de número más alto es el `&&`, con un 13. A su derecha queda `!repite`, que ya no tiene nada que partir. A su izquierda queda `nota + 5 * extra > 50`, y ahí manda el `>`, que tiene un 8. El 50 se va a un lado, y al otro queda `nota + 5 * extra`, un `+` con un `*` colgando, como el del principio.
+El de número más alto es el `&&`, con un 13. A su derecha queda `!repite`, que ya no tiene nada que partir, y a su izquierda, `nota + 5 * extra > 50`, donde manda el `>`, que tiene un 8. El 50 se va a un lado y al otro queda `nota + 5 * extra`, que es un `+` con un `*` colgando, como el del principio.
 
-Para calcular se sube desde las hojas. Con `nota` a 40, `extra` a 3 y sin repetir, 5 × 3 son 15, 40 + 15 son 55, y 55 es mayor que 50. `!repite` también es verdad, así que aprueba.
+Para calcular se sube desde las hojas. Con `nota` a 40, `extra` a 3 y sin repetir, 5 × 3 son 15, 40 + 15 son 55 y 55 es mayor que 50, y como `!repite` también es verdad, aprueba.
 
-Clang enseña el árbol que ha construido si se le pide. Cada renglón cuelga del que tiene encima y más a la izquierda:
+Clang enseña el árbol que ha construido si se le pide, con cada renglón colgado del que tiene encima y más a la izquierda:
 
 <Salida ejemplo="orden-de-evaluacion/arbol-a-mano" paso="clang" />
 
-`BinaryOperator` es una operación con dos lados y `UnaryOperator`, una con uno solo. `DeclRefExpr` es el nombre de una variable. Sale el mismo árbol que en el papel, y es una buena manera de salir de dudas con una línea que ha escrito otro.
+`BinaryOperator` es una operación con dos lados, `UnaryOperator`, una con uno solo, y `DeclRefExpr`, el nombre de una variable. Sale el mismo árbol que en el papel, así que sirve para salir de dudas con una línea que ha escrito otro.
 
 ### Cinco líneas que engañan
 
-No hace falta saberse la tabla. Basta con haber visto las cinco líneas en las que más gente se equivoca:
+No hace falta saberse la tabla si se han visto alguna vez las cinco líneas en las que más gente se equivoca:
 
 <Codigo ejemplo="orden-de-evaluacion/trampas" archivo="trampas.cpp" resalta="10-13,16" />
 
@@ -163,7 +163,7 @@ Si `a`, `b` y `c` solo calcularan un número, daría igual a cuál se llama prim
 
 Clang lee `puntos` y después llama. GCC llama y después lee. Tampoco aquí avisa ninguno, ni cambia nada con `-O2`. Un error así puede vivir años en un programa que siempre se ha compilado con el mismo compilador, y aparecer el día que se prueba con otro.
 
-Con más llamadas hay más órdenes, y no todos se distinguen. Las tres funciones del principio suman ahora 1 a la misma variable y devuelven lo que queda en ella:
+Con más llamadas hay más órdenes, aunque no todos se distinguen. Las tres funciones del principio suman ahora 1 a la misma variable y devuelven lo que queda en ella:
 
 <Codigo ejemplo="orden-de-evaluacion/contador" archivo="contador.cpp" resalta="8,10-12,15" />
 
@@ -189,11 +189,11 @@ A la primera que se llama le toca un 2, a la segunda un 3 y a la tercera un 4:
   </Respuesta>
 </Predice>
 
-`b()` y `c()` se multiplican, y da igual cuál de las dos lleve el 2. El único puesto que cuenta es el de `a()`. En `i` queda siempre un 4, porque las tres han sumado su 1 antes o después. Este es el camino que sigue GCC:
+Como `b()` y `c()` se multiplican, da igual cuál de las dos lleve el 2, y el único puesto que cuenta es el de `a()`. En `i` queda siempre un 4, porque las tres han sumado su 1 antes o después. Este es el camino que sigue GCC:
 
 <Lamina id="lam-arbol-frente-a-orden" recorrido="cada-una-suma-uno-al-reves" />
 
-Los dos han compilado con `-Wall -Wextra` y no han dicho nada. Tampoco había de qué avisar, porque los seis órdenes están permitidos y cada uno da su número. El fallo está en quien probó una vez, vio un 14 y contó con él.
+Los dos han compilado con `-Wall -Wextra` sin decir nada, y es que no había de qué avisar, porque los seis órdenes están permitidos y cada uno da su número. El fallo es de quien probó una vez, vio un 14 y contó con él.
 
 ## Antes, después o sin decidir
 
@@ -219,13 +219,13 @@ La protección de las llamadas se ve escribiendo el mismo incremento de dos mane
 
 <Salida ejemplo="orden-de-evaluacion/llamadas" paso="ejecutar" />
 
-Una de las dos llamadas va entera antes que la otra. Deja `i` en 2 y devuelve un 2, y la que va después se encuentra ese 2 y devuelve un 3. No se sabe cuál es cuál, y no importa, porque 2 + 3 y 3 + 2 son 5.
+Una de las dos llamadas va entera antes que la otra. Deja `i` en 2 y devuelve un 2, y la que va después se encuentra ese 2 y devuelve un 3. No se sabe cuál es cuál, pero tampoco importa, porque 2 + 3 y 3 + 2 son 5.
 
 Para que saliera otra cosa tendrían que mezclarse. Un `++i` son tres pasos, leer, sumar y guardar, y entre el primero y el último cabría la otra función:
 
 <Lamina id="lam-arbol-frente-a-orden" recorrido="si-se-mezclaran" />
 
-Con dos funciones eso no puede pasar. Si se quitan y se escribe `++i + ++i`, no hay nada que lo impida.
+Con dos funciones eso no puede pasar, pero si se quitan y se escribe `++i + ++i` ya no hay nada que lo impida.
 
 ### Donde todo queda terminado
 
@@ -289,14 +289,14 @@ Con un 1 no se nota cuál de los dos cambios va el último, porque los dos escri
   <Opcion>6, sea cual sea</Opcion>
   <Respuesta>
 
-`i++` vale 1, que es lo que había antes. Al `=` le toca escribir 1 + 5 y al `++`, 1 + 1. Lo que escribe uno borra lo que haya escrito el otro.
+`i++` vale 1, que es lo que había antes, así que al `=` le toca escribir 1 + 5 y al `++`, 1 + 1. El que escriba el último borra lo que haya escrito el otro.
 
   </Respuesta>
 </Predice>
 
 <Lamina id="lam-arbol-frente-a-orden" recorrido="el-cinco-al-reves" />
 
-C++14 no prohibía ese camino. Ni GCC ni Clang lo toman, aunque se les pida C++11:
+C++14 no prohibía ese camino, pero ni GCC ni Clang lo toman, aunque se les pida C++11:
 
 <Salida ejemplo="orden-de-evaluacion/cinco" paso="ejecutar" />
 
@@ -449,15 +449,15 @@ La coma se usa sobre todo en los `for` que mueven dos cosas en cada vuelta:
 for (int i = 0, j = n - 1; i < j; ++i, --j)
 ```
 
-Solo la segunda es el operador. La de `int i = 0, j = n - 1` separa dos variables que se declaran juntas. La que separa los argumentos de una función tampoco lo es. En `f(a(), b())` no hay ninguna operación, solo una lista.
+Solo la segunda es el operador. La de `int i = 0, j = n - 1` separa dos variables que se declaran juntas, y la que separa los argumentos de una función tampoco lo es, porque en `f(a(), b())` no hay ninguna operación, solo una lista.
 
-Entre corchetes ha engañado durante años. En muchos lenguajes, `notas[fila, columna]` busca en una tabla:
+Entre corchetes ha engañado durante años, porque en muchos lenguajes `notas[fila, columna]` busca en una tabla:
 
 <Codigo ejemplo="orden-de-evaluacion/coma" archivo="coma.cpp" resalta="5-7" />
 
 <Salida ejemplo="orden-de-evaluacion/coma" paso="ediciones" />
 
-Hasta C++20 esa coma era el operador. Evaluaba `fila`, la tiraba y se quedaba con `columna`, así que la línea quería decir `notas[2]`. C++20 lo desaconsejó <F id="07-spec-2020-wg21-cpp20-n4861" en="§D.3" />, y C++23 cambió el significado para que los dos números lleguen al `[]`. El de un `std::vector` solo admite uno, y la línea deja de valer <F id="07-spec-2023-wg21-cpp23-n4950" en="§C.1.3, párr. 2" />. Clang ya no la compila. GCC 15.2 todavía la acepta y se queda con la columna.
+Hasta C++20 esa coma era el operador, que evaluaba `fila`, la tiraba y se quedaba con `columna`, así que la línea quería decir `notas[2]`. C++20 lo desaconsejó <F id="07-spec-2020-wg21-cpp20-n4861" en="§D.3" />, y C++23 cambió el significado para que los dos números lleguen al `[]`. Como el de un `std::vector` solo admite uno, la línea deja de valer <F id="07-spec-2023-wg21-cpp23-n4950" en="§C.1.3, párr. 2" />. Clang ya no la compila, mientras que GCC 15.2 todavía la acepta y se queda con la columna.
 
 ## `*p++`, despacio
 
@@ -484,15 +484,15 @@ Cada línea escribe lo que ha dado la expresión, cómo ha quedado el array y en
 
 ### Una cadena que se copia sola
 
-La primera forma es la de una línea que se ve en cualquier programa de C, `while (*destino++ = *origen++);`. Copia una cadena entera y el `while` ni siquiera tiene cuerpo.
+La primera forma es la de una línea que se ve en cualquier programa de C, `while (*destino++ = *origen++);`, que copia una cadena entera sin que el `while` tenga siquiera un cuerpo.
 
-Se puede leer con la tabla. `*origen++` da la letra a la que apunta `origen` y lo avanza. `*destino++ = …` la guarda donde apunta `destino` y lo avanza también. Una asignación vale lo que ha guardado, así que el `while` pregunta por la letra que acaba de copiar, y sigue mientras no sea el cero que hay al final de todas las cadenas de C. Aquí está con «Ada», y con un aviso en cada vuelta:
+Se puede leer con la tabla. `*origen++` da la letra a la que apunta `origen` y lo avanza, y `*destino++ = …` la guarda donde apunta `destino` y lo avanza también. Una asignación vale lo que ha guardado, así que el `while` pregunta por la letra que acaba de copiar, y sigue mientras no sea el cero que hay al final de todas las cadenas de C. Aquí está con «Ada», y con un aviso en cada vuelta:
 
 <Codigo ejemplo="orden-de-evaluacion/cadena" archivo="cadena.cpp" resalta="8-10" />
 
 <Salida ejemplo="orden-de-evaluacion/cadena" paso="ejecutar" />
 
-El cero se copia antes de preguntar por él, y por eso `copia` acaba siendo una cadena completa. Son cuatro vueltas para tres letras. Si a `copia` se le hubieran dado solo tres sitios, el cero habría caído fuera, y el compilador no lo habría impedido.
+El cero se copia antes de preguntar por él, así que se dan cuatro vueltas para tres letras y `copia` acaba siendo una cadena completa. Si se le hubieran dado solo tres sitios, el cero habría caído fuera y el compilador no lo habría impedido.
 
 La línea funciona porque se mueven dos punteros diferentes. En `*p++ = *p` habría un cambio y una lectura del mismo puntero, y antes de C++17 no había ningún orden entre los dos.
 
@@ -542,27 +542,27 @@ GCC ha guardado `puntos` primero. Puede hacerlo porque el resultado es el mismo 
 
 ### Tres bucles
 
-Cambiar de sitio dos instrucciones es de lo menos que puede hacer. Aquí hay tres bucles, y a los tres les pasa algo distinto:
+Cambiar de sitio dos instrucciones es de lo menos que puede hacer. A cada uno de estos tres bucles le pasa algo distinto:
 
 <Codigo ejemplo="orden-de-evaluacion/bucles" archivo="bucles.cpp" resalta="3,9,13-14" />
 
-El primero suma los números del 1 al `n`. En lo que ha escrito Clang no hay ningún salto hacia atrás, así que no hay vueltas:
+El primero suma los números del 1 al `n`, pero en lo que ha escrito Clang no hay ningún salto hacia atrás, así que no hay vueltas:
 
 <Salida ejemplo="orden-de-evaluacion/bucles" paso="suma" />
 
-Haz la cuenta con `n` a 100, que llega en `edi`. Los dos `lea` preparan 99 y 98. El `imul` los multiplica y salen 9702, y el `shr` se queda con la mitad, 4851. Se le suman dos veces 100 y se le resta 1, y quedan 5050, que es lo que suman los cien primeros números. Clang ha encontrado la fórmula y ha tirado el bucle. Con `n` a un millón tarda lo mismo que con 100, y tardar menos no cuenta como algo que se note.
+Haz la cuenta con `n` a 100, que llega en `edi`. Los dos `lea` preparan 99 y 98, el `imul` los multiplica y salen 9702, y el `shr` se queda con la mitad, 4851. Se le suman dos veces 100 y se le resta 1, y quedan 5050, que es lo que suman los cien primeros números. Clang ha encontrado la fórmula y ha tirado el bucle, así que con `n` a un millón tarda lo mismo que con 100. Está en su derecho, porque tardar menos no cuenta como algo que se note.
 
-El segundo no deja nada escrito en ninguna parte. GCC lo ha quitado entero, y quien lo escribió para perder un rato se ha quedado sin rato:
+El segundo no deja nada escrito en ninguna parte, y por eso GCC lo ha quitado entero. Quien lo escribió para perder un rato se ha quedado sin rato:
 
 <Salida ejemplo="orden-de-evaluacion/bucles" paso="espera" />
 
-En el tercero, `i` es `volatile`, y cada lectura y cada escritura suya son de las que sí cuentan. Están todas, y también el salto hacia atrás, el `jl` del final:
+En el tercero, `i` es `volatile`, y cada lectura y cada escritura suya son de las que sí cuentan, así que están todas, y también el salto hacia atrás, el `jl` del final:
 
 <Salida ejemplo="orden-de-evaluacion/bucles" paso="volatil" />
 
 ### Qué asegura entonces el orden
 
-La secuenciación no obliga a que las instrucciones salgan en ese orden. Dice qué resultado tiene que parecer que ha salido. Cuando dos cosas están ordenadas, el compilador tiene que respetar lo que se vería desde el mismo hilo. Cuando no lo están, puede elegir lo que se ve.
+La secuenciación no obliga a que las instrucciones salgan en ese orden, solo dice qué resultado tiene que parecer que ha salido. Si dos cosas están ordenadas, el compilador tiene que respetar lo que se vería desde el mismo hilo, y si no lo están, puede elegir lo que se ve.
 
 ## Desde otro hilo se nota
 
@@ -575,7 +575,7 @@ Vuelve a `perder`, con `vidas` a 3 y `puntos` a 7. Estos son los valores por los
 | Como está escrito | 3 y 7 | 8 y 7 | 8 y 0 |
 | Como lo hace GCC | 3 y 7 | 3 y 0 | 8 y 0 |
 
-El hilo que ejecuta `perder` solo ve el principio y el final, que son iguales en las dos filas. Otro que mire a la mitad puede encontrarse 3 vidas y 0 puntos, y por ahí el código escrito no pasa nunca. La regla «como si» solo promete que no se note desde dentro, y todo lo de este capítulo habla de un hilo.
+El hilo que ejecuta `perder` solo ve el principio y el final, que son iguales en las dos filas. Otro que mire a la mitad puede encontrarse 3 vidas y 0 puntos, aunque el código escrito no pase nunca por ahí. La regla «como si» solo promete que no se note desde dentro, y todo lo de este capítulo habla de un hilo.
 
 Para que un hilo pueda contar con el orden de otro hace falta otra relación, que se llama *ocurre antes* y se construye con cerrojos y con variables atómicas. Si dos hilos tocan la misma variable, uno de ellos la cambia y no hay nada de eso entre los dos, el programa tiene una carrera y vuelve a ser indefinido, por una regla que se parece mucho a la de `++i + ++i`. Está en <C id="ocurre-antes">El modelo de memoria I: ocurre antes</C>.
 
@@ -639,11 +639,11 @@ Mira qué está calculado y sin usar en el momento de llamar a la última funci�
 
 <Solucion>
 
-Ninguno. Pon que la última es `d()`. Las otras tres ya han devuelto su número. `a()` y `b()` son del mismo producto, así que están multiplicadas y de ellas queda un número. `c()` está esperando a `d()`, y es otro. Son dos, y con cualquier otra función en el último puesto pasa lo mismo.
+Ninguno. Pon que la última es `d()`, cuando las otras tres ya han devuelto su número. `a()` y `b()` son del mismo producto, así que están multiplicadas y de ellas queda un número, y `c()` está esperando a `d()`, que hace otro. Son dos, y con cualquier otra función en el último puesto pasa lo mismo.
 
-Tampoco hacen falta más de dos en ningún orden. Al llamar a la tercera hay dos funciones hechas, y como mucho esperan sus dos números.
+Tampoco hacen falta más de dos en ningún orden, porque al llamar a la tercera solo hay dos funciones hechas y como mucho esperan sus dos números.
 
-En `a() + b() * c()` se gana porque los dos lados son desiguales. El producto necesita una casilla mientras se hace y `a()` no necesita ninguna. Si `a()` va delante, su número espera durante todo el producto y hacen falta 1 + 1. Conviene empezar por el lado que más casillas pide, y aquí los dos piden una.
+En `a() + b() * c()` se gana porque los dos lados son desiguales, ya que el producto necesita una casilla mientras se hace y `a()` no necesita ninguna. Si `a()` va delante, su número espera durante todo el producto y hacen falta 1 + 1. Conviene empezar por el lado que más casillas pide, pero aquí los dos piden una.
 
 </Solucion>
 

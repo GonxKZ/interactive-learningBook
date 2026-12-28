@@ -38,7 +38,7 @@ export const mesaDelDiagrama: Mesa<Configuracion, Estado, Accion, Suceso> = {
       id: 'hacer-de-compilador',
       titulo: 'Haz de compilador',
       invitacion:
-        'Este programa pierde un ciclo. Mueve sus líneas, y cambia sus registros si hace falta, hasta que no pierda ninguno y `a0` acabe valiendo lo mismo.',
+        'Este programa pierde un ciclo. Toca una tira para cogerla, y muévela o cámbiale un registro hasta que no se pierda ninguno y `a0` acabe valiendo lo mismo.',
       configuracion: {
         programa: ['lw a0, 0(a0)', 'add a0, a0, a1', 'addi a1, a1, 9', 'xor a0, a0, a1'],
         atajos: true,

@@ -1,0 +1,264 @@
+@import '../formas/formas.css';
+
+/*
+ * Un mensaje que cruza un cable con ruido. Arriba, las cifras que salen; en medio, una columna por cifra con su tensión
+ * tramo a tramo; debajo, lo que se lee, y al final el cable. Las tres primeras comparten columnas.
+ */
+@layer componentes {
+  .niveles {
+    --eje: 1.5rem;
+    --dedo: 24px;
+    /* Dos filas de cifras, la frase, el título del cable y sus vueltas. */
+    --alto-de-lo-demas: calc(
+      2 * max(var(--dedo), 1.375rem) + 2.75rem + var(--vueltas) * max(var(--dedo), 1.5rem) + 2 * var(--e3) +
+        1rem
+    );
+
+    font-family: var(--letra-interfaz);
+  }
+
+  /* En media hoja cada columna mide un píxel menos que un dedo, y así cabe entera. */
+  .niveles__columnas {
+    display: grid;
+    grid-template-columns: var(--eje) repeat(var(--cifras), minmax(calc(var(--dedo) - 1px), 1fr));
+  }
+
+  /* Con la letra al doble en un teléfono no caben ocho dedos en fila, y se desliza de lado. */
+  @container vista (max-width: 12rem) {
+    .niveles__columnas {
+      grid-template-columns: var(--eje) repeat(var(--cifras), minmax(var(--dedo), 1fr));
+    }
+  }
+
+  .niveles .niveles__fila {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    align-items: center;
+    justify-items: center;
+    min-block-size: max(var(--dedo), 1.375rem);
+  }
+
+  .niveles__fila > span {
+    justify-self: start;
+    color: var(--tinta-secundaria);
+    font-size: var(--letra-chica);
+  }
+
+  .niveles__fila > b {
+    /* Sin pasar de su columna, que con la letra al doble es más estrecha que esto. */
+    min-inline-size: min(1.125rem, 100%);
+    font: var(--peso-fuerte) 0.875rem / 1.125rem var(--letra-codigo);
+    text-align: center;
+  }
+
+  .niveles__fila > .formas-caja:not([data-marca]) {
+    border-color: transparent;
+    background: none;
+  }
+
+  /* — Las tensiones ——————————————————————————————————————————————————————— */
+
+  .niveles__tensiones {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    margin-block: 0.375rem;
+    /* Con diez niveles, cada uno necesita el alto de su número. */
+    block-size: clamp(8.25rem, var(--alto-de-dibujo, 34rem) - var(--alto-de-lo-demas), 15rem);
+  }
+
+  .niveles__zona {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: calc(var(--desde) * 100%);
+    block-size: calc(var(--alto) * 100%);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: start;
+    color: var(--tinta-secundaria);
+    font-size: var(--letra-chica);
+    line-height: 1;
+  }
+
+  /* El fondo de la zona empieza donde acaban los números. */
+  .niveles__zona::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset-block: 0;
+    inset-inline: var(--eje) 0;
+    border-block-start: 1px solid var(--linea-firme);
+    background: var(--papel);
+  }
+
+  .niveles__zona[data-prohibida] {
+    justify-content: space-between;
+    padding-block: 2px;
+  }
+
+  .niveles__zona[data-prohibida]::before {
+    background:
+      repeating-linear-gradient(-45deg, var(--linea) 0 1px, transparent 1px 5px), var(--papel-elevado);
+  }
+
+  .niveles__zona > b {
+    inline-size: calc(var(--eje) - 0.375rem);
+    font: var(--peso-fuerte) var(--letra-chica) / 1 var(--letra-codigo);
+    text-align: end;
+  }
+
+  .niveles__zona > small {
+    font-size: inherit;
+    white-space: nowrap;
+  }
+
+  .niveles__cifra {
+    position: relative;
+    grid-row: 1;
+    border-inline-start: 1px solid var(--linea);
+  }
+
+  .niveles__cifra > svg {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    overflow: visible;
+  }
+
+  .niveles__cifra path {
+    fill: none;
+    stroke: var(--acento);
+    stroke-width: 1.5px;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+  }
+
+  /* La tensión con la que se escribió. */
+  .niveles__escrita {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: calc(var(--y) * 100%);
+    border-block-start: 1px dashed var(--tinta-secundaria);
+  }
+
+  .niveles__alcance {
+    position: absolute;
+    inset-block-end: calc(var(--desde) * 100%);
+    /* Con poco cable por delante se queda dentro de su columna. */
+    inset-inline-start: min(var(--x) * 100%, 100% - 6px);
+    box-sizing: border-box;
+    inline-size: 6px;
+    block-size: calc(var(--alto) * 100%);
+    border: 1px solid var(--acento);
+    border-inline-start: 0;
+    background: var(--acento-suave);
+  }
+
+  .niveles__ahora {
+    position: absolute;
+    inset-block-end: calc(var(--y) * 100%);
+    inset-inline-start: calc(var(--x) * 100%);
+    box-sizing: border-box;
+    inline-size: 7px;
+    block-size: 7px;
+    translate: -50% 50%;
+    border: 1px solid var(--papel-elevado);
+    border-radius: 50%;
+    background: var(--acento);
+  }
+
+  .niveles__ahora[data-mal] {
+    inline-size: 10px;
+    block-size: 10px;
+    border: 2px solid var(--tinta);
+    background: var(--papel-elevado);
+  }
+
+  /* — El cable ———————————————————————————————————————————————————————————— */
+
+  .niveles__cable {
+    display: grid;
+    gap: 0.125rem;
+  }
+
+  /* Los bordes son para los codos, que se salen de los tramos. */
+  .niveles__tramos {
+    display: grid;
+    grid-template-columns: repeat(8, minmax(var(--dedo), 1fr));
+    grid-auto-rows: max(var(--dedo), 1.5rem);
+    padding-inline: calc(0.5rem + var(--contorno));
+  }
+
+  .niveles__tramo {
+    --tubo: 4px;
+    --color: var(--linea-firme);
+
+    position: relative;
+  }
+
+  .niveles__tramo[data-cruzado] {
+    --color: var(--acento);
+  }
+
+  .niveles__tramo::before {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    inset-block-start: calc(50% - var(--tubo) / 2);
+    block-size: var(--tubo);
+    background: var(--color);
+  }
+
+  .niveles__tramo[data-dobla]::after {
+    content: '';
+    position: absolute;
+    inset-block-start: calc(50% - var(--tubo) / 2);
+    inset-inline-end: -0.5rem;
+    box-sizing: border-box;
+    inline-size: 0.5rem;
+    block-size: calc(100% + var(--tubo));
+    border: var(--tubo) solid var(--color);
+    border-inline-start: 0;
+    border-start-end-radius: 0.5rem;
+    border-end-end-radius: 0.5rem;
+  }
+
+  .niveles__tramo[data-dobla][data-atras]::after {
+    inset-inline: -0.5rem auto;
+    border-inline: var(--tubo) solid var(--color);
+    border-inline-end: 0;
+    border-radius: 0.5rem 0 0 0.5rem;
+  }
+
+  .niveles__tramo > svg {
+    position: absolute;
+    inset-block-start: calc(50% - 0.5rem);
+    inset-inline-end: 0;
+    inline-size: 0.875rem;
+    block-size: 1rem;
+    /* Si se monta en el tramo de al lado, ese trozo sigue siendo de él. */
+    pointer-events: none;
+  }
+
+  .niveles__tramo[data-atras] > svg {
+    inset-inline: 0 auto;
+    scale: -1 1;
+  }
+
+  .niveles__tramo path {
+    fill: var(--papel-elevado);
+    stroke: var(--tinta-secundaria);
+    stroke-width: 1.5;
+    stroke-linejoin: round;
+  }
+
+  .niveles__tramo[data-cruzado] path {
+    fill: var(--acento-suave);
+    stroke: var(--tinta);
+  }
+}

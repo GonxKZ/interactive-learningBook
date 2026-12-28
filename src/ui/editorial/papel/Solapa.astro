@@ -6,7 +6,7 @@
  * entre dos páginas. Cada hoja son pliegues metidos unos en otros: así se recogen como un acordeón.
  */
 import Pliegues from './Pliegues.astro';
-import { plieguesDe, tramosDe } from './tramos.ts';
+import { empiezaLargo, LINEAS_POR_HOJA, plieguesDe, tramosDe } from './tramos.ts';
 
 interface Props extends astroHTML.JSX.DetailsHTMLAttributes {
   /** Lo que se lee en la lengüeta. */
@@ -17,16 +17,26 @@ interface Props extends astroHTML.JSX.DetailsHTMLAttributes {
 }
 const { rotulo, corta = false, class: clase, ...resto } = Astro.props;
 const tramos = tramosDe(Astro.slots.has('default') ? await Astro.slots.render('default') : '');
+/** En el libro, su primera hoja no la tapa entera, y se puede partir entre dos páginas (`armazon/composicion.css`). */
+const larga = !corta && empiezaLargo(tramos);
+const pliegues = tramos.map(({ lineas }, lugar) =>
+  plieguesDe(larga && lugar === 0 ? LINEAS_POR_HOJA : lineas),
+);
 ---
 
-<details class:list={['ed-solapa', clase]} data-corta={corta ? '' : undefined} {...resto}>
+<details
+  class:list={['ed-solapa', clase]}
+  data-corta={corta ? '' : undefined}
+  data-larga={larga ? '' : undefined}
+  {...resto}
+>
   <summary class="ed-solapa-lengueta">{rotulo}</summary>
   <div class="ed-solapa-dentro">
-    {tramos.map(({ html, lineas }, lugar) => (
+    {tramos.map(({ html }, lugar) => (
       <div class="ed-tramo">
         <Fragment set:html={html} />
-        <span class="ed-hoja" data-pliegues={plieguesDe(lineas)} aria-hidden="true">
-          <Pliegues cuantos={plieguesDe(lineas)} esquina={lugar === tramos.length - 1} />
+        <span class="ed-hoja" data-pliegues={pliegues[lugar]} aria-hidden="true">
+          <Pliegues cuantos={pliegues[lugar] ?? 2} esquina={lugar === tramos.length - 1} />
         </span>
       </div>
     ))}

@@ -1,72 +1,84 @@
 # Cómo trabajamos
 
-## Ramas y Pull Requests
+Qué camino sigue un cambio, cómo se escriben las ramas y los mensajes, y qué tiene que cumplir antes de entrar en `main`. Si acabas de llegar, lee antes [de principio a fin](docs/guias/de-principio-a-fin.md), que enseña cómo encajan las piezas.
 
-`main` está siempre en estado publicable y nadie escribe en ella directamente. Todo cambio, por pequeño que sea, sigue el mismo camino:
+## El camino de un cambio
 
-1. **Rama corta** desde `main`, con el mismo tipo que sus commits por delante: `feat/lab03-memoria-virtual`, `feat/v4-tipos`, `fix/foco-cajon`, `docs/adr-busqueda`.
-2. **Commits atómicos.** Un commit es un cambio lógico que se entiende, se prueba y se revierte por sí solo.
-3. **Pull Request** con la plantilla rellena: qué cambia, por qué y cómo se ha comprobado, con resultados reales. Si tu rama sale de otra que aún no está en `main`, ábrelo contra esa otra (`gh pr create --base <rama>`): la revisión mira entonces solo lo tuyo. La CI no lo comprueba hasta que su base es `main`, y empieza sola cuando GitHub la cambia al fusionar y borrar la otra rama.
-4. **Revisión** de alguien distinto de quien lo escribió, contra el encargo y contra la calidad.
-5. **Fusión con *merge commit*** cuando la CI está en verde. No aplastamos (*squash*): se perderían los commits atómicos.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/diagramas/un-cambio-oscuro.svg">
+  <img src="docs/diagramas/un-cambio.svg" alt="El camino de un cambio en siete pasos. Una rama con su propia carpeta, el trabajo y sus pruebas, el Pull Request, la lectura de otra persona, las comprobaciones de GitHub, la fusión en main y, al final, la prueba de las pruebas. Si alguien encuentra un fallo, se vuelve al segundo paso." width="838">
+</picture>
 
-Cuando varias personas trabajan a la vez, cada paquete de trabajo tiene su propio árbol de trabajo y sus propios directorios:
+Lo que hay en `main` se puede publicar siempre, y nadie escribe ahí directamente. Todo cambio, por pequeño que sea, hace el mismo recorrido:
+
+1. Sale de `main` en una rama corta, que empieza por el mismo tipo que llevarán sus commits. Si no puedes escribir en este repositorio, la rama va en [tu propia copia](#si-vienes-de-fuera).
+2. Se escribe la prueba, se la ve fallar y después se escribe el cambio. Cada commit se entiende, se prueba y se puede deshacer por sí solo.
+3. Se abre el Pull Request con la plantilla rellena: qué cambia, por qué y cómo se ha comprobado, con los resultados que han salido de verdad.
+4. Lo lee alguien que no lo ha escrito y que intenta demostrar que está mal. Qué mira está en [cómo se revisa](docs/guias/revisar.md).
+5. Con la lectura hecha y las comprobaciones en verde, se fusiona con un *merge commit*. La única que puede faltar es la mutación, que en un lote se pasa después. No se juntan los commits en uno (*squash*), porque se perdería por qué se dio cada paso.
+
+Los nombres de las ramas son así:
+
+```text
+feat/lab03-memoria-virtual
+fix/foco-del-cajon
+docs/como-se-busca
+```
+
+Si tu rama sale de otra que todavía no está en `main`, abre el PR contra esa otra, con `gh pr create --base <rama>`. Quien lo lea verá solo lo tuyo. Las comprobaciones empiezan solas cuando la otra rama se fusiona y GitHub cambia la base.
+
+### Si vienes de fuera
+
+Haz una copia del repositorio en tu cuenta, sube allí la rama y abre el PR desde ella:
+
+```sh
+gh repo fork GonxKZ/interactive-learningBook --clone
+cd interactive-learningBook
+git switch -c fix/errata-en-la-dram
+git push -u origin fix/errata-en-la-dram
+gh pr create
+```
+
+La primera vez, alguien de aquí tiene que dar permiso para que empiecen las comprobaciones. Si solo quieres avisar de un error, no hace falta tocar nada: [cuéntalo en este formulario](https://github.com/GonxKZ/interactive-learningBook/issues/new?template=errata.yml).
+
+### Una carpeta para cada trabajo
+
+Cuando hay varios trabajos a la vez, cada uno tiene su propia copia del repositorio y no toca los archivos de los demás:
 
 ```sh
 git worktree add .worktrees/lab03 -b feat/lab03-memoria-virtual origin/main
 ```
 
-## Mensajes de commit
+### Varios cambios juntos
 
-[Conventional Commits](https://www.conventionalcommits.org/es/) en español llano, en presente y sin punto final. Quien lea el historial dentro de un año debe entender cada línea sin conocer los nombres internos del proyecto:
+Comprobar un PR ocupa unas veinte máquinas de GitHub durante cerca de media hora, y no hay más. Cuando hay varios acabados y leídos, se mezclan en una rama aparte, que se llama `test/lote-` y su número, y se comprueban todos de una vez. Al fusionarla, GitHub da por fusionado cada uno de ellos. Si uno falla, se saca y los demás siguen adelante ([ADR 0018](docs/adr/0018-comprobar-y-fusionar-por-lotes.md)).
 
-```
+## Los mensajes
+
+Seguimos [Conventional Commits](https://www.conventionalcommits.org/es/), en español llano, en presente y sin punto final. Quien lea el historial dentro de un año tiene que entender cada línea sin conocer los nombres internos del proyecto:
+
+```text
 feat(lab03): simula fallos de página por copia en escritura
 
-El lector podía provocar un fallo menor por demanda cero, pero no ver por qué
-`fork` es barato. Ahora la escritura en una página compartida duplica el marco.
+El lector podía provocar un fallo menor al tocar una página por primera vez,
+pero no ver por qué `fork` es barato. Ahora la escritura en una página
+compartida duplica el marco.
 ```
 
-Tipos admitidos, los habituales y ninguno más: `feat`, `fix`, `docs`, `test`, `refactor`, `perf`, `style`, `build`, `ci`, `chore`, `revert`.
+Los tipos son los de siempre: `feat`, `fix`, `docs`, `test`, `refactor`, `perf`, `style`, `build`, `ci`, `chore` y `revert`.
 
-La autoría es única: no se admiten tráileres `Co-Authored-By` ni firmas de herramientas. Los mensajes los comprueban el gancho `commit-msg` y la CI; los nombres de rama, el gancho `pre-push` y la CI.
+La única autoría que aparece es la de quien hace el commit. No se admiten líneas `Co-Authored-By` ni firmas de herramientas. Al confirmar y al subir, el repositorio comprueba los mensajes, los nombres de las ramas y que no se escape ningún documento de la biblioteca ni ningún dato personal.
 
-## Qué se exige a cada cambio
+## Lo que se pide a cada cambio
 
-| Comprobación | Orden | Qué garantiza |
-|---|---|---|
-| Publicación | `pnpm guardia` | Ningún archivo de la biblioteca, dato personal o credencial llega al repositorio |
-| Formato | `pnpm formato:comprobar` | Un único estilo |
-| Tipos | `pnpm tipos` | Modo estricto; el dominio compila sin DOM ni Node |
-| Arquitectura | `pnpm lint` | Las dependencias entre capas apuntan hacia dentro |
-| Pruebas | `pnpm pruebas` | Ejemplos concretos y propiedades generales |
-| Construcción | `pnpm pruebas:construccion` | Un libro pequeño se publica bien y uno con errores no se publica |
-| Navegador | `pnpm navegador` | Lo que depende de Chrome, probado en Chrome |
-| Mutación | `pnpm mutacion --desde origin/main` | Las pruebas detectan al menos el 75 % de los errores que se introducen a propósito en cada archivo |
+`pnpm verificar` pasa seguidas todas las comprobaciones que hacen falta antes de pedir una lectura. Tarda un buen rato, así que lo normal es lanzar las de tu parte y dejar el resto a GitHub. Cuáles son, qué garantiza cada una y cómo se lanza solo la que te interesa está en [las pruebas](docs/guias/pruebas.md).
 
-`pnpm verificar` ejecuta todo eso menos la mutación, que tarda más y se pasa aparte. En un PR la pasa la CI cuando alguien lo ha revisado y le pone la etiqueta `revisado`. Hasta entonces, «Lista para fusionar» sale en rojo si el PR toca lógica. Las pruebas de navegador usan el Chrome instalado en la máquina.
+Si cambias cómo funciona algo, cambia también su guía. Si lo que cambia es una decisión, escribe [un ADR](docs/adr/README.md): el problema que había, lo que se eligió, lo que se descartó y lo que cuesta.
 
-### Órdenes que todavía no funcionan
+## Rigor
 
-Varias partes del proyecto se escriben a la vez en ramas distintas. Para que no choquen al tocar `package.json`, sus órdenes y sus dependencias se declararon al principio. Hasta que se fusione la rama de cada una, estas terminan con un error porque su archivo no existe: `servir`, `visual`, `rendimiento`, `instantanea`, `ejemplos`, `ejecuciones`, `rayosx`, `mediciones`, `evidencia:comprobar` y `fuentes`.
-
-### Dos clases de prueba
-
-- `*.prueba.ts` fija **ejemplos**: para esta entrada, esta salida.
-- `*.propiedades.ts` fija **leyes** que deben cumplirse para cualquier entrada que genere fast-check: «liberar todo lo reservado deja el montículo como estaba», «dos traducciones de la misma página dan el mismo marco».
-
-Un motor de simulación sin propiedades está a medio probar. Los ejemplos comprueban lo que se nos ocurrió y las propiedades encuentran lo que no.
-
-En un PR, las propiedades de todo el proyecto usan la misma semilla que en los demás, para que un fallo antiguo no frene un cambio que no lo toca. En `main` los casos son nuevos en cada pasada. Las que el PR añade o cambia se prueban además con mil casos nuevos. Antes de subir una, haz lo mismo: `CASOS=1000 pnpm pruebas ruta/del/archivo.propiedades.ts`. Si una necesita más o menos de cien, `numRuns: casos(400)` (`#dominio/compartido/_pruebas/casos.ts`): con el número a secas, `CASOS` no la cambia.
-
-## Rigor del contenido
-
-- Cada afirmación normativa, histórica o cuantitativa cita una entrada real del catálogo. Los identificadores se validan al construir.
-- Los resultados de compiladores y mediciones se **generan ejecutando**.
-- Si algo es una simplificación, lo dice y marca dónde deja de ser cierta.
+Cada afirmación sobre una norma, una fecha o una cantidad cita una obra del catálogo, con su página. Los resultados de los compiladores y las medidas salen de ejecutar los programas. Y cuando algo es una simplificación, el texto lo dice y cuenta dónde deja de ser cierta.
 
 ## Cómo suena el libro
 
-Todo lo que lee el lector está escrito en español natural, sin jerga y sin los rasgos que delatan un texto generado por una máquina. Vale también para los botones, los mensajes de error y las fichas de las piezas. Las reglas, con ejemplos, están en [escribir con naturalidad](docs/guias/escribir-con-naturalidad.md).
-
-Cómo tiene que ser lo que se dibuja y lo que se toca está en la [dirección visual](docs/guias/direccion-visual.md).
+Lo que lee el lector está escrito en español natural, sin jerga y sin los rasgos que delatan un texto generado por una máquina. Vale también para los botones, los mensajes de error, las fichas de las piezas y esta documentación. Las reglas, con ejemplos, están en [escribir con naturalidad](docs/guias/escribir-con-naturalidad.md), y cómo tiene que ser lo que se dibuja y lo que se toca, en la [dirección visual](docs/guias/direccion-visual.md).

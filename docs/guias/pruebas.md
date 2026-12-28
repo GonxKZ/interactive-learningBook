@@ -64,6 +64,7 @@ Siempre que se pueda, compara con algo de fuera. Un motor puede ser coherente co
 | `pnpm pruebas:construccion` | Un libro pequeño se construye bien, y uno con errores se detiene |
 | `pnpm navegador` | Lo que solo se puede saber en Chrome: pasar páginas, tocar, arrastrar, imprimir, leer sin JavaScript, y que sirva también a quien no ve o no usa el ratón |
 | `pnpm visual` | Nada se pisa, se corta ni se sale en ninguna página ([guía](auditoria-visual.md)) |
+| `pnpm rendimiento` | El libro se abre en menos de un segundo, contesta a un toque en menos de 50 ms y lleva menos de 60 kB de código |
 | `pnpm mutacion` | Las pruebas se dan cuenta si el código se estropea |
 
 `pnpm verificar` lanza seguidas las que hacen falta antes de pedir una revisión. Tarda un buen rato. Si tu cambio es pequeño, basta con las de tu parte y con lo que haga GitHub.
@@ -100,9 +101,9 @@ Al abrir un Pull Request empiezan todas a la vez, en máquinas distintas. Un bor
 
 La mutación va aparte, porque ocupa hasta seis máquinas. En un PR suelto corre antes de fusionar, cuando alguien lo ha leído y le pone la etiqueta `revisado`. En un lote de varios corre después ([ADR 0018](../adr/0018-comprobar-y-fusionar-por-lotes.md)). Mientras no haya corrido, «Lista para fusionar» sale en rojo si se toca lógica.
 
-Hay dos cosas que GitHub no hace solo: la auditoría visual del libro entero, que se lanza con `pnpm visual`, y el rendimiento, que se mide con Lighthouse.
+Hay dos cosas que GitHub no hace solo: la auditoría visual del libro entero, que se lanza con `pnpm visual`, y el rendimiento, con `pnpm rendimiento`.
 
-Tres trabajos se lanzan a mano, sobre cualquier rama y sin abrir un PR. Hace falta permiso para escribir en el repositorio. En una copia tuya también se pueden lanzar, pero GitHub los trae apagados: enciéndelos antes en su pestaña «Actions».
+Cuatro trabajos se lanzan a mano, sobre cualquier rama y sin abrir un PR. Hace falta permiso para escribir en el repositorio. En una copia tuya también se pueden lanzar, pero GitHub los trae apagados: enciéndelos antes en su pestaña «Actions».
 
 Son estos:
 
@@ -110,6 +111,7 @@ Son estos:
 gh workflow run entrega.yml -f rama=feat/mi-capitulo          # lo que tiene que cumplir una rama para darla por acabada
 gh workflow run medir.yml -f rama=feat/mi-dibujo -f cuales='ins-banco-de-dram:'   # un solo dibujo, medido en Chrome
 gh workflow run construir.yml -f rama=main                    # el libro entero, construido y listo para bajar
+gh workflow run rendimiento.yml -f rama=feat/mi-cambio        # cuánto tarda y pesa, comparado con sus límites
 ```
 
 A `medir.yml` se le pueden pedir también las fotos, con `-f fotos=true`: devuelve cinco de cada simulador. El libro que deja `construir.yml` se baja con `gh run download` y se abre con cualquier servidor de archivos.

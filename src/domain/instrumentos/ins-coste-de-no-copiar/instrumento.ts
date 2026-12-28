@@ -25,6 +25,7 @@ export const mesaDeNoCopiar: Mesa<Configuracion, Estado, Accion, Suceso> = {
       'Los tiempos son los medidos en el capítulo con 256 MiB, cada uno en su programa. Con otros tamaños se han estirado en proporción.',
       'Lo que tarda la CPU en hacer sus cambios. En cada página escribe un solo número.',
       'Que atender fallos es trabajo de la CPU, y si está ocupada se tarda más.',
+      'Lo que costaría volver a avisar cuando solo ha cambiado una página, que no está medido. Aquí sube fallando también con «Avisando antes».',
     ],
     fuentes: [{ recurso: '17-2026-nvidia-cuda-programming-guide-13-5', lugar: '§4.1.1.2.1.2 y §4.1.4.1' }],
   },

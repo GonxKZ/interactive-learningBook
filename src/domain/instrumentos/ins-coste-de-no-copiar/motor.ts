@@ -116,11 +116,13 @@ function narrar(suceso: Suceso): string {
   const que = cambia === 'una' ? 'una página' : 'todas las páginas';
   if (manera === 'copiar')
     return `La CPU ha cambiado ${que} en su copia, y se ${cambia === 'una' ? 'sube solo esa' : 'suben todas'}. ${tarda}`;
-  return `La CPU cambia ${que}, que ${cambia === 'una' ? 'estaba' : 'estaban'} en la GPU. ${
-    cambia === 'una'
-      ? 'Se la traen, y cuando el kernel la necesita falla, y sube otra vez.'
-      : 'Vuelven todas, y después van todas otra vez.'
-  } ${tarda}`;
+  if (cambia === 'todo')
+    return `La CPU cambia ${que}, que estaban en la GPU. Vuelven todas, y después van todas otra vez. ${tarda}`;
+  const sube =
+    manera === 'prefetch'
+      ? 'Por una sola no se vuelve a avisar, así que el kernel falla cuando la necesita, y sube otra vez.'
+      : 'Cuando el kernel la necesita falla, y sube otra vez.';
+  return `La CPU cambia ${que}, que estaba en la GPU, y se la traen. ${sube} ${tarda}`;
 }
 
 export const motor: Motor<Configuracion, Estado, Accion, Suceso> = {

@@ -58,6 +58,17 @@ describe('el bucle', () => {
     expect(falla.dicho).toHaveLength(VUELTAS);
   });
 
+  it('quien ha elegido avisar se entera de que por una sola página no se vuelve a avisar', () => {
+    const [avisando, sinCopias] = [
+      dar({ manera: 'prefetch', cambia: 'una', mib: 256 }),
+      dar({ manera: 'fallos', cambia: 'una', mib: 256 }),
+    ];
+    expect(avisando.dicho[1]).toContain('Por una sola no se vuelve a avisar, así que el kernel falla');
+    expect(sinCopias.dicho[1]).toContain('Cuando el kernel la necesita falla');
+    expect(sinCopias.dicho.join(' ')).not.toContain('avisar');
+    expect(dar({ manera: 'prefetch', cambia: 'todo', mib: 256 }).dicho[1]).toContain('Vuelven todas');
+  });
+
   it('ninguna vuelta es más larga que la escala del dibujo', () => {
     for (const manera of MANERAS)
       for (const cambia of CAMBIOS)

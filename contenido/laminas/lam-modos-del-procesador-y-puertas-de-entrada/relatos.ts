@@ -650,7 +650,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Cuándo se abren',
         parrafos: [
-          '[En cuanto llega el aviso](caso:interrumpir), si la bandera `IF` está encendida. Si no, [cuando se encienda](caso:esperar). Al pasar, el procesador la apaga, para que otro aviso no interrumpa al que se está atendiendo. Eso también lo dice la puerta, y las hay que no la apagan.{intel §7.12.1.3, pág. 7-18}',
+          '[En cuanto llega el aviso](caso:interrumpir), si [la bandera `IF`](fmask) está encendida. Si no, [cuando se encienda](caso:esperar). Al pasar, el procesador la apaga, para que otro aviso no interrumpa al que se está atendiendo. Eso también lo dice la puerta, y las hay que no la apagan.{intel §7.12.1.3, pág. 7-18}',
         ],
       },
       {
@@ -697,7 +697,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Dónde empieza la rutina. Es lo que quien llama no puede elegir.',
+          'Dónde empieza la [rutina](rutinas). Es lo que quien llama no puede elegir.',
           'Son 64 bits y están en tres trozos. [El procesador los junta](caso:colarse) antes de saltar. Si la rutina empieza en `ffffffff81a00b90`, en el trozo que va del bit 0 al 15 pone `0b90`; en el del 16 al 31, `81a0`; y en el último, `ffffffff`.',
         ],
       },
@@ -710,7 +710,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Cambia en cada encendido',
         parrafos: [
-          'Linux se coloca cada vez en un sitio distinto de la memoria, así que estas direcciones no pueden venir escritas en el disco. Las calcula [el arranque](caso:preparar) al rellenar la tabla.',
+          'Linux se coloca cada vez en un sitio distinto de la memoria, así que estas direcciones no pueden venir escritas en el disco. Las calcula el [arranque](arranque) al [rellenar la tabla](caso:preparar).',
         ],
       },
       {

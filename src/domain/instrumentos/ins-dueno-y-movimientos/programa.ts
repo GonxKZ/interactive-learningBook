@@ -82,7 +82,7 @@ const seCopiaSolo = (valor: string): boolean => /^(?:[\d&-]|true\b|false\b)/u.te
 /** El primer nombre de una letra que no esté puesto. */
 function nombreLibre(codigo: string): string {
   const puestos = new Set(codigo.match(/\b[a-z_]\w*\b/gu));
-  return [...'cdefghijklm'].find((letra) => !puestos.has(letra)) ?? 'otra';
+  return 'c d e f g h i j k l m'.split(' ').find((letra) => !puestos.has(letra)) ?? 'otra';
 }
 /** Un texto corto que no esté en el programa, para que se distinga del que había. */
 function textoLibre(codigo: string): string {
@@ -106,7 +106,10 @@ export function loQueSePone(codigo: string, { que, linea }: Cambio): readonly st
       return valor.startsWith('String::from(')
         ? [`${nombre} = String::from("${textoLibre(codigo)}");`]
         : null;
-    default:
+    case 'sube':
+    case 'baja':
+    case 'quita':
+    case 'mut':
       return null;
   }
 }

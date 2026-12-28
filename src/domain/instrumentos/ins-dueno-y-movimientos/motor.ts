@@ -209,7 +209,7 @@ export const motor: Motor<Configuracion, Estado, Accion, Suceso> = {
     {
       nombre: 'cada valor tiene un solo dueño',
       seCumple: (estado) => {
-        const suyos = variablesDe(estado).flatMap(({ tiene }) => (tiene?.id == null ? [] : [tiene.id]));
+        const suyos = variablesDe(estado).flatMap(({ tiene }) => tiene?.id ?? []);
         return new Set(suyos).size === suyos.length;
       },
     },
@@ -229,7 +229,7 @@ export const motor: Motor<Configuracion, Estado, Accion, Suceso> = {
         estado.fallos.length === 0 && estado.noSeLee === null && estado.dados === cuantosPasos(estado),
       seCumple: (estado) =>
         estado.ejecucion.final === 'sin-acabar' ||
-        variablesDe(estado).every(({ tiene }) => tiene?.id == null),
+        variablesDe(estado).every(({ tiene }) => (tiene?.id ?? null) === null),
     },
   ],
 };

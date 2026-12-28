@@ -348,20 +348,13 @@ function viajes({
   return sucesos.flatMap((suceso): readonly Viaje[] => {
     if (suceso.tipo !== 'hecho') return [];
     const { hecho } = suceso;
-    switch (hecho.que) {
-      case 'mueve':
-      case 'copia':
-      case 'clona':
-        return deUna(laVariable(anterior, hecho.de), laVariable(estado, hecho.a), hecho.valor);
-      case 'entra':
-        return hecho.lleva.flatMap(({ valor, de, a }) =>
-          deUna(laVariable(anterior, de), laVariable(estado, a), valor),
-        );
-      case 'destruye':
-        return deUna(laVariable(anterior, hecho.de), 'destruidos', hecho.valor);
-      default:
-        return [];
-    }
+    if (hecho.que === 'mueve' || hecho.que === 'copia' || hecho.que === 'clona')
+      return deUna(laVariable(anterior, hecho.de), laVariable(estado, hecho.a), hecho.valor);
+    if (hecho.que === 'entra')
+      return hecho.lleva.flatMap(({ valor, de, a }) =>
+        deUna(laVariable(anterior, de), laVariable(estado, a), valor),
+      );
+    return hecho.que === 'destruye' ? deUna(laVariable(anterior, hecho.de), 'destruidos', hecho.valor) : [];
   });
 }
 

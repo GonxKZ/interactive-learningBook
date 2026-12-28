@@ -173,18 +173,10 @@ class Dibujante {
 
 /** ¿Le ha llegado algo nuevo a la propia variable, y no a algo que tiene dentro? */
 function leLlega(hecho: Hecho, { id, nombre }: Variable, ahora: readonly Variable[]): boolean {
-  switch (hecho.que) {
-    case 'tiene':
-      return hecho.variable === nombre && laDe(ahora, nombre)?.id === id;
-    case 'mueve':
-    case 'copia':
-    case 'clona':
-      return hecho.a === nombre && laDe(ahora, nombre)?.id === id;
-    case 'entra':
-      return hecho.lleva.some(({ a }) => a === nombre);
-    default:
-      return false;
-  }
+  const esElla = (cual: string | null): boolean => cual === nombre && laDe(ahora, nombre)?.id === id;
+  if (hecho.que === 'entra') return hecho.lleva.some(({ a }) => a === nombre);
+  if (hecho.que === 'tiene') return esElla(hecho.variable);
+  return (hecho.que === 'mueve' || hecho.que === 'copia' || hecho.que === 'clona') && esElla(hecho.a);
 }
 
 /** Lo que hay que dibujar en cada línea después de los primeros `dados` pasos. */

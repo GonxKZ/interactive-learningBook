@@ -59,8 +59,8 @@ export function seguirCaminos(
 
   /** Lo que se tiene y lo que se ha pasado cuando el paso ya ha hecho lo suyo. */
   const hacer = (paso: number): { readonly tienen: DeQuien; readonly pasan: Pasos } => {
-    const tienen = copia(alLlegar[paso] ?? new Map());
-    const pasan = copia(pasadas[paso] ?? new Map());
+    const tienen = copia(alLlegar[paso] ?? new Map<Region, Set<number>>());
+    const pasan = copia(pasadas[paso] ?? new Map<Region, Set<Region>>());
     for (const { mayor, menor } of [...siempre, ...(seExige.get(paso) ?? [])]) anadir(pasan, mayor, [menor]);
     for (const cual of nacen.get(paso) ?? []) anadir(tienen, prestamos[cual]?.region ?? ESTATICA, [cual]);
     // Lo que tiene una lo tiene aquella a la que se lo pasa, y así de mano en mano.
@@ -114,8 +114,7 @@ export function seguirCaminos(
   const puntos = prestamos.map(() => new Set<number>());
   const seEscapa = prestamos.map(() => new Set<number>());
   for (const paso of llegado) {
-    for (const cuales of (alLlegar[paso] ?? new Map()).values())
-      for (const cual of cuales) puntos[cual]?.add(paso);
+    for (const cuales of alLlegar[paso]?.values() ?? []) for (const cual of cuales) puntos[cual]?.add(paso);
     const { tienen } = hacer(paso);
     for (const region of deFuera) for (const cual of tienen.get(region) ?? []) seEscapa[cual]?.add(paso);
   }

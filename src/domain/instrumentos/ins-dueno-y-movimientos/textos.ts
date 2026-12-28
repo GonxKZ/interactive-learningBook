@@ -95,7 +95,8 @@ export function decirLoQueHay(estado: Estado): string {
   if (noSeLee !== null) return `Así no se entiende la línea ${noSeLee.linea}: ${noSeLee.porque}.`;
   if (fallos.length > 0) {
     const { linea, fallo } = porQueSePara(estado);
-    const error = fallo?.codigo == null ? 'un error' : codigo(`error[${fallo.codigo}]`);
+    const cual = fallo?.codigo ?? null;
+    const error = cual === null ? 'un error' : codigo(`error[${cual}]`);
     return `No compila. En la línea ${linea} hay ${error}. ${fallo?.porque ?? ''}`.trim();
   }
   if (ejecucion.final === 'sin-acabar')

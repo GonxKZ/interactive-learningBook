@@ -12,6 +12,7 @@ import type {
   Programa,
   Sentencia,
 } from '#dominio/laboratorios/lab07/prestamos/lenguaje.ts';
+import { bytesDeTexto } from '#dominio/lenguaje-l/posicion.ts';
 
 /* — Los valores ————————————————————————————————————————————————————————————————— */
 
@@ -210,32 +211,20 @@ type Salida = { readonly como: 'break' | 'continue' } | { readonly como: 'return
 
 /** Lo que se escribe para nombrar un sitio: `p.nombre`, `v[…]`, `*caja`. */
 function escribir(expresion: Expresion): string {
-  switch (expresion.clase) {
-    case 'variable':
-      return expresion.nombre;
-    case 'campo':
-      return `${escribir(expresion.de)}.${expresion.campo}`;
-    case 'indice':
-      return `${escribir(expresion.de)}[…]`;
-    case 'seguir':
-      return `*${escribir(expresion.de)}`;
-    default:
-      return '…';
-  }
+  if (expresion.clase === 'variable') return expresion.nombre;
+  if (expresion.clase === 'campo') return `${escribir(expresion.de)}.${expresion.campo}`;
+  if (expresion.clase === 'indice') return `${escribir(expresion.de)}[…]`;
+  return expresion.clase === 'seguir' ? `*${escribir(expresion.de)}` : '…';
 }
 /** La variable de la que cuelga un sitio, si cuelga de alguna. */
 function raizDe(expresion: Expresion): string | null {
-  switch (expresion.clase) {
-    case 'variable':
-      return expresion.nombre;
-    case 'campo':
-    case 'indice':
-    case 'seguir':
-    case 'prestar':
-      return raizDe(expresion.de);
-    default:
-      return null;
-  }
+  if (expresion.clase === 'variable') return expresion.nombre;
+  const cuelga =
+    expresion.clase === 'campo' ||
+    expresion.clase === 'indice' ||
+    expresion.clase === 'seguir' ||
+    expresion.clase === 'prestar';
+  return cuelga ? raizDe(expresion.de) : null;
 }
 const esLugar = ({ clase }: Expresion): boolean =>
   clase === 'variable' || clase === 'campo' || clase === 'indice' || clase === 'seguir';
@@ -403,41 +392,33 @@ class Ejecutor {
   }
   /** `delLet` es un sitio del que presta un `let`. Si es un valor sin nombre, dura lo que el bloque. */
   private lugar(expresion: Expresion, delLet = false): Hueco {
-    switch (expresion.clase) {
-      case 'variable':
-        return this.buscar(expresion.nombre).hueco;
-      case 'campo': {
-        const base = this.lugar(expresion.de, delLet);
-        const suyo = this.dentroDe('estructura', base)?.campos.get(expresion.campo);
-
-        if (suyo === undefined) throw new RangeError(`No hay ningún campo \`${expresion.campo}\``);
-        return suyo;
-      }
-      case 'seguir': {
-        const valor = this.lleno(this.lugar(expresion.de, delLet));
-        if (esPropio(valor) && valor.dentro.clase === 'box') return valor.dentro.dentro;
-
-        if (!esPropio(valor) && valor.clase === 'referencia') return valor.a;
-        throw new RangeError('Eso no se puede seguir');
-      }
-      case 'indice': {
-        const vector = this.dentroDe('vec', this.lugar(expresion.de, delLet));
-
-        const cual = this.contar(expresion.indice);
-        const casilla = vector?.elementos[cual];
-        if (casilla === undefined)
-          throw new Fin('panico', `\`${escribir(expresion.de)}\` no tiene ninguna casilla ${String(cual)}`);
-        return casilla;
-      }
-      default: {
-        // Un valor recién calculado al que hay que buscarle un sitio.
-        const valor = this.valor(expresion);
-        if (delLet) return this.declarar('', expresion.linea, valor).hueco;
-        const suelto: Hueco = { valor };
-        this.marco.sueltos.push(suelto);
-        return suelto;
-      }
+    if (expresion.clase === 'variable') return this.buscar(expresion.nombre).hueco;
+    if (expresion.clase === 'campo') {
+      const base = this.lugar(expresion.de, delLet);
+      const suyo = this.dentroDe('estructura', base)?.campos.get(expresion.campo);
+      if (suyo === undefined) throw new RangeError(`No hay ningún campo \`${expresion.campo}\``);
+      return suyo;
     }
+    if (expresion.clase === 'seguir') {
+      const valor = this.lleno(this.lugar(expresion.de, delLet));
+      if (esPropio(valor) && valor.dentro.clase === 'box') return valor.dentro.dentro;
+      if (!esPropio(valor) && valor.clase === 'referencia') return valor.a;
+      throw new RangeError('Eso no se puede seguir');
+    }
+    if (expresion.clase === 'indice') {
+      const vector = this.dentroDe('vec', this.lugar(expresion.de, delLet));
+      const cual = this.contar(expresion.indice);
+      const casilla = vector?.elementos[cual];
+      if (casilla === undefined)
+        throw new Fin('panico', `\`${escribir(expresion.de)}\` no tiene ninguna casilla ${String(cual)}`);
+      return casilla;
+    }
+    // Un valor recién calculado al que hay que buscarle un sitio.
+    const valor = this.valor(expresion);
+    if (delLet) return this.declarar('', expresion.linea, valor).hueco;
+    const suelto: Hueco = { valor };
+    this.marco.sueltos.push(suelto);
+    return suelto;
   }
 
   /* — Valores — */
@@ -505,7 +486,11 @@ class Ejecutor {
         return this.deFuncion(expresion, a);
       case 'metodo':
         return this.deMetodo(expresion, a);
-      default:
+      // De las que nombran un sitio ya se ha ocupado el principio.
+      case 'variable':
+      case 'campo':
+      case 'indice':
+      case 'seguir':
         return NADA;
     }
   }
@@ -619,7 +604,7 @@ class Ejecutor {
     if (!esPropio(valor)) {
       // Un `&str` solo se mide y se copia.
       const texto = valor.clase === 'trozo' ? valor.texto : '';
-      if (metodo === 'len') return numero(BigInt(new TextEncoder().encode(texto).length));
+      if (metodo === 'len') return numero(BigInt(bytesDeTexto(texto)));
       if (metodo === 'is_empty') return logico(texto === '');
       return this.nuevo({ clase: 'string', texto });
     }
@@ -635,7 +620,7 @@ class Ejecutor {
     }
     if (dentro.clase === 'string') {
       const { texto } = dentro;
-      if (metodo === 'len') return numero(BigInt(new TextEncoder().encode(texto).length));
+      if (metodo === 'len') return numero(BigInt(bytesDeTexto(texto)));
       if (metodo === 'is_empty') return logico(texto === '');
       valor.dentro = {
         clase: 'string',
@@ -868,7 +853,7 @@ const enElSitio = (a: string | null, trozo: string): string | null =>
 const esDeClase = <C extends Dentro['clase']>(
   dentro: Dentro | null,
   clase: C,
-): dentro is Extract<Dentro, { clase: C }> => dentro !== null && dentro.clase === clase;
+): dentro is Extract<Dentro, { clase: C }> => dentro?.clase === clase;
 
 /** Ejecuta un programa. Se para antes de las líneas de `noPasar`, que son las que no compilan. */
 export const ejecutar = (programa: Programa, noPasar: ReadonlySet<number> = new Set()): Ejecucion =>

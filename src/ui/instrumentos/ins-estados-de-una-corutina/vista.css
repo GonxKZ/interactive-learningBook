@@ -108,6 +108,8 @@
     inset-inline-start: calc(100% * var(--en));
     /* Justo el número. En un teléfono, un paso mide poco más. */
     inline-size: 0.4375rem;
+    /* Si llegan dos seguidos, que no se lean como un solo número. */
+    outline: 1px solid var(--papel-elevado);
     background: var(--tinta);
     color: var(--papel-elevado);
     line-height: 0.75rem;

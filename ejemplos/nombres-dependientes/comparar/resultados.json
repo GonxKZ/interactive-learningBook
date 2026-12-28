@@ -1,0 +1,38 @@
+{
+  "id": "nombres-dependientes/comparar",
+  "huella": "3b6edc4e1807d731d6f0370fab06af8946b21b597929466ca66fbd19aec2048a",
+  "huellas": {
+    "manifiesto": "591c9b19d9a4f8efb8e15316162c87121c6112cc711d12dc18c4e7cb4c0daacf",
+    "archivos": [
+      {
+        "nombre": "termometro.cpp",
+        "huella": "22060c75a4fedce0f2a513c9d7269c6e9363a105cc56d6491849c4b63fc84f5c"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-28T10:12:25.305Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "gcc",
+      "orden": "g++ -std=c++23 -Wall -Wextra termometro.cpp -o termometro && ./termometro",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "false\n",
+      "errores": "termometro.cpp: In function ‘bool pasa(const T&)’:\ntermometro.cpp:8:40: warning: expected ‘template’ keyword before dependent template name [-Wmissing-template-keyword]\n    8 | bool pasa(T const& cosa) { return cosa.campo<0>(1); }\n      |                                        ^~~~~\n      |                                        template\ntermometro.cpp: In instantiation of ‘bool pasa(const T&) [with T = Termometro]’:\ntermometro.cpp:10:37:   required from here\n   10 | int main() { std::println(\"{}\", pasa(Termometro{})); }\n      |                                 ~~~~^~~~~~~~~~~~~~\ntermometro.cpp:8:47: warning: comparison of constant ‘1’ with boolean expression is always false [-Wbool-compare]\n    8 | bool pasa(T const& cosa) { return cosa.campo<0>(1); }\n      |                                   ~~~~~~~~~~~~^~~~\ntermometro.cpp:8:45: warning: comparisons like ‘X<=Y<=Z’ do not have their mathematical meaning [-Wparentheses]\n    8 | bool pasa(T const& cosa) { return cosa.campo<0>(1); }\n      |                                   ~~~~~~~~~~^~\n"
+    },
+    {
+      "id": "clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c termometro.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "termometro.cpp:8:47: error: chained comparison 'X < Y > Z' does not behave the same as a mathematical expression [-Wparentheses]\n    8 | bool pasa(T const& cosa) { return cosa.campo<0>(1); }\n      |                                               ^\ntermometro.cpp:10:33: note: in instantiation of function template specialization 'pasa<Termometro>' requested here\n   10 | int main() { std::println(\"{}\", pasa(Termometro{})); }\n      |                                 ^\n1 error generated.\n"
+    }
+  ]
+}

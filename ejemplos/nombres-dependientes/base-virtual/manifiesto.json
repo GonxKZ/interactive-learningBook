@@ -1,0 +1,32 @@
+{
+  "id": "nombres-dependientes/base-virtual",
+  "titulo": "Decir de qué clase es un método virtual",
+  "determinista": true,
+  "archivos": [
+    "nieta.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "nieta",
+      "titulo": "Compilarlo y ejecutarlo con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra nieta.cpp -o nieta && ./nieta",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "el de la nieta\nel de la base"
+        }
+      }
+    },
+    {
+      "id": "nieta-clang",
+      "titulo": "Compilarlo y ejecutarlo con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra nieta.cpp -o nieta && ./nieta",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "el de la nieta\nel de la base"
+        }
+      }
+    }
+  ]
+}

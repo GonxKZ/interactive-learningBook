@@ -1,0 +1,38 @@
+{
+  "id": "nombres-dependientes/despues",
+  "huella": "26dc2c01bebf52610bb38135da0026f3d67d9c8d00c6d0da5807cda3302eeef7",
+  "huellas": {
+    "manifiesto": "c3ab19aafdfb518f7320175dc50d087eb100a38c5753919fb9999ead45dd9401",
+    "archivos": [
+      {
+        "nombre": "despues.cpp",
+        "huella": "eb83cb2a9e5933fd2af3c00c19b928ad18ebe4c8fc2d76c3f7d068775af872b6"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-28T10:14:15.534Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "despues",
+      "orden": "g++ -std=c++23 -Wall -Wextra despues.cpp -o despues && ./despues",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "geo::medir(Punto)\n",
+      "errores": ""
+    },
+    {
+      "id": "despues-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra despues.cpp -o despues && ./despues",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "geo::medir(Punto)\n",
+      "errores": ""
+    }
+  ]
+}

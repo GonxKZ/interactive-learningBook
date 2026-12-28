@@ -57,7 +57,9 @@ function comoVa(estado: Estado, fila: number, etapa: Etapa, memoria: Memoria | u
       return `${han}${memoria?.quedan === 0 ? ', y no quiere más' : ` de ${etapa.cuantos}`}`;
     case 'takeWhile':
       return `${han}${memoria?.cerrada === true ? ', y no quiere más' : ''}`;
-    default:
+    case 'filter':
+    case 'distinct':
+    case 'skip':
       return `${han} de ${llegan}`;
   }
 }

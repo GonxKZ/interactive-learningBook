@@ -193,7 +193,8 @@ function bajar(estado: Estado, { etapas, final }: Tuberia, elemento: Elemento): 
       };
     case 'falla':
       return fallo(estado, id, fila);
-    default: {
+    case 'guarda':
+    case 'descarta': {
       const como = destino.tipo === 'guarda' ? 'guardado' : 'fuera';
       return {
         estado: { ...estado, memorias, va: null, elementos: mover(estado, id, { en: fila, como }) },

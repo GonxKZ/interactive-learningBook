@@ -36,7 +36,10 @@ function contarQuePasa(
       return `${quien} deja pasar ${nombrar(valor)} y lo apunta.`;
     case 'sorted':
       return `${quien} deja pasar ${nombrar(valor)}, porque ya vienen ordenados.`;
-    default:
+    case 'filter':
+    case 'skip':
+    case 'takeWhile':
+    case undefined:
       return `${quien} deja pasar ${nombrar(valor)}.`;
   }
 }
@@ -50,7 +53,11 @@ function contarQueDescarta(tuberia: Tuberia, fila: number, { valor }: Elemento):
       return `${descarta}, que ya había pasado.`;
     case 'takeWhile':
       return `${descarta}, y desde ahora no deja pasar a nadie.`;
-    default:
+    case 'filter':
+    case 'map':
+    case 'limit':
+    case 'sorted':
+    case undefined:
       return `${descarta}. Lo que hay detrás no se entera.`;
   }
 }

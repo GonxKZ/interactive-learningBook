@@ -65,7 +65,7 @@ export type Suceso = (
 /** A, B, C… No llegan a la Z: con más de diez filas la expresión no se admite. */
 export const nombreDeFila = (fila: number): string => String.fromCodePoint(65 + fila);
 export const deTrozo = (lugar: number): IdPieza => `automata/trozo-${String(lugar)}`;
-export const deFila = (fila: number): IdPieza => `tabla/${nombreDeFila(fila)}`;
+export const deFila = (fila: number): IdPieza => `tabla/${nombreDeFila(fila).toLowerCase()}`;
 export const deCasilla = (fila: number, clase: number): IdPieza => `${deFila(fila)}/${String(clase)}`;
 
 export const valeLaFila = ({ filas, automata }: Estado, fila: number): boolean =>

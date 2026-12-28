@@ -12,8 +12,8 @@ De arriba abajo, la expresión y el texto, el autómata de Thompson y la tabla d
 | Lo que falta por montar | | A rayas, en el sitio que le toca. Lo último que se ha montado va en color |
 | Un estado en el que se podría estar | | Un punto de color. Lleno del todo si ha llegado leyendo la última letra, y más claro si ha llegado después por pasos libres |
 | El final | | Un punto con dos anillos |
-| Una fila de la tabla | `tabla/A` | Su letra en un redondel, con dos anillos si vale. La fila en la que se está lleva fondo |
-| Una casilla | `tabla/A/0` | La fila a la que se va, una raya si no se sigue y un rayado si no se ha mirado |
+| Una fila de la tabla | `tabla/a` | Su letra en un redondel, con dos anillos si vale. La fila en la que se está lleva fondo |
+| Una casilla | `tabla/a/0` | La fila a la que se va, una raya si no se sigue y un rayado si no se ha mirado |
 
 ## Lo que se puede tocar
 

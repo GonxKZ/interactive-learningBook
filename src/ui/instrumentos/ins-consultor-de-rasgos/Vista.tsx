@@ -4,6 +4,7 @@
  *
  * Al quitar lo de fuera desaparece esa caja, y se marcan las respuestas que han cambiado.
  */
+import { Fragment } from 'react';
 import type { ReactNode } from 'react';
 import { BASES, RASGOS } from '#dominio/instrumentos/ins-consultor-de-rasgos/estado.ts';
 import type { Capa, Configuracion, Tipo } from '#dominio/instrumentos/ins-consultor-de-rasgos/estado.ts';
@@ -60,7 +61,14 @@ function Cajas({
         <svg viewBox="0 0 16 16" aria-hidden>
           <path d={TRAZOS[mira === i ? 'ojo' : que]} />
         </svg>
-        <span className="rasgos__nombre">{nombre}</span>
+        <span className="rasgos__nombre">
+          {nombre.split(/(?=<)/u).map((trozo, k) => (
+            <Fragment key={k}>
+              {k > 0 && <wbr />}
+              {trozo}
+            </Fragment>
+          ))}
+        </span>
         {dentro}
       </span>
     ),

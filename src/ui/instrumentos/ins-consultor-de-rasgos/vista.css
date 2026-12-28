@@ -88,14 +88,15 @@
     stroke-width: 1.5;
   }
 
+  /* Un tipo largo se parte antes de un ángulo, y nunca letra a letra. */
   .rasgos__nombre {
-    min-inline-size: 0;
+    min-inline-size: min-content;
     font-size: var(--letra-chica);
     line-height: 1rem;
-    overflow-wrap: anywhere;
+    overflow-wrap: normal;
   }
 
-  .rasgos__caja:is([data-base]) > .rasgos__nombre {
+  .rasgos__caja[data-base] > .rasgos__nombre {
     font-family: var(--letra-codigo);
   }
 
@@ -149,6 +150,24 @@
 
     .rasgos__nombre {
       font-size: 0.4375rem;
+      line-height: 0.625rem;
+    }
+
+    /* Cada caja, debajo del nombre de la que la envuelve. */
+    .rasgos__caja {
+      flex-wrap: wrap;
+    }
+
+    .rasgos__caja > .rasgos__caja {
+      flex: 1 1 100%;
+    }
+
+    .rasgos__sitio {
+      inline-size: 100%;
+    }
+
+    .rasgos__sitio > span {
+      justify-items: stretch;
     }
 
     .rasgos__caja > svg {

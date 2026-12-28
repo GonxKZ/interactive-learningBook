@@ -5,7 +5,7 @@
 @layer componentes {
   .enteros {
     /* A media página caben justos el nombre de cada fila y ocho casillas de un dedo. */
-    --nombre: 1.3125rem;
+    --nombre: 1.1875rem;
     --casilla-de-cinta: 1.5rem;
     /* Un byte de la cinta, y con su nombre delante. */
     --byte: calc(8 * var(--casilla-de-cinta) + 4px);
@@ -431,11 +431,12 @@
 
   .enteros__nombres small {
     font: var(--peso-fuerte) 0.6875rem / 1.3 var(--letra-interfaz);
+    letter-spacing: -0.06em;
   }
 
   /* «lleva», y el papelito cuando ha salido, empiezan un poco antes, en el margen. */
   .enteros__nombres > :first-child > * {
-    margin-inline-start: -4px;
+    margin-inline-start: -5px;
   }
 
   .enteros__nombres > :first-child > small {
@@ -450,7 +451,7 @@
 
   .enteros__nombres > [data-pieza]::before {
     position: absolute;
-    inset: 0 0 0 -4px;
+    inset: 0 0 0 -5px;
     content: '';
   }
 

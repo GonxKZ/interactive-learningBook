@@ -133,6 +133,20 @@ test('la flecha abre la tapa y no pasa ninguna página', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1, name: 'Estratos' })).toBeInViewport();
 });
 
+test('con la tapa puesta, Intro abre el libro y no saca la película', async ({ page }) => {
+  const raiz = page.locator('html');
+  await page.goto(servidor.origen);
+  await page.keyboard.press('Enter');
+  // A medio abrir tampoco: saldría descolocada.
+  await page.waitForTimeout(400);
+  await page.keyboard.press('Enter');
+  await abierto(page);
+  await expect(raiz).not.toHaveAttribute('data-pulsada');
+  await expect(raiz).not.toHaveAttribute('data-rodando');
+  await expect(page.locator('.escenario > *')).toHaveCount(0);
+  await expect(page.getByRole('heading', { level: 1, name: 'Estratos' })).toBeInViewport();
+});
+
 test('si se suelta la tapa a medio levantar, se cierra; pasada la mitad, se abre', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(servidor.origen);
@@ -178,6 +192,26 @@ test('sin JavaScript no hay tapa: están el título, las seis láminas y lo que 
   await expect(pagina.locator('.parada figcaption')).toHaveCount(6);
   await expect(pagina.locator('[data-intro]').first()).toBeHidden();
   await contexto.close();
+});
+
+test('al imprimir salen el texto de entrada y el ordenador, también desde un teléfono', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(`${servidor.origen}#p1`);
+  await abierto(page);
+  await page.emulateMedia({ media: 'print' });
+  const entrada = page.locator('main .pliego__entrada');
+  expect((await entrada.boundingBox())?.height).toBeGreaterThan(40);
+  await expect
+    .poll(() =>
+      page
+        .locator('main .grabado-de-papel')
+        .evaluate((lamina) =>
+          lamina instanceof HTMLImageElement && lamina.checkVisibility() ? lamina.naturalWidth : 0,
+        ),
+    )
+    .toBe(LAMINAS.ancha.ancho);
+  // De alto fijo sería una sola pieza, y el papel la cortaría por la mitad de un renglón.
+  await expect(page.locator('.hojas')).toHaveCSS('container-type', 'inline-size');
 });
 
 test('sin pasar la hoja se llega a los ocho volúmenes, en cualquier ventana y también sin JavaScript', async ({
@@ -248,6 +282,62 @@ for (const ventana of VENTANAS)
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth),
     ).toBe(true);
+  });
+
+for (const letra of [125, 150, 200])
+  test(`con la letra al ${letra} % el primer pliego se lee entero y no se pisa nada`, async ({ page }) => {
+    test.setTimeout(120_000);
+    await page.goto(`${servidor.origen}#p1`);
+    await abierto(page);
+    await page.evaluate((tanto) => {
+      document.documentElement.style.fontSize = `${tanto}%`;
+    }, letra);
+    for (const ventana of [...VENTANAS, { width: 360, height: 740 }, { width: 1366, height: 768 }]) {
+      await page.setViewportSize(ventana);
+      // El libro se compone otra vez en cuanto ve que ha cambiado.
+      await page.waitForTimeout(400);
+      const malo = await page.evaluate(() => {
+        const hoja = document.querySelector('.hojas')?.getBoundingClientRect();
+        const texto = document.querySelector('.paginas .pliego__entrada > span > span');
+        if (hoja === undefined || texto === null) return ['no hay libro'];
+        const seVe = (cual: string): readonly { readonly que: string; readonly caja: DOMRect }[] =>
+          [...document.querySelectorAll(`.paginas .pliego ${cual}`)]
+            .filter((uno) => uno.checkVisibility())
+            .map((uno) => ({ que: uno.textContent.trim().slice(0, 24), caja: uno.getBoundingClientRect() }))
+            // La letra pequeña que no cabe se va fuera de la hoja.
+            .filter(({ caja }) => caja.width > 0 && caja.left < hoja.right + hoja.width - 1);
+        const renglones = document.createRange();
+        renglones.selectNodeContents(texto);
+        const entrada = renglones.getBoundingClientRect();
+        const cuerpo = Number.parseFloat(getComputedStyle(texto).fontSize);
+        const [unas] = seVe('.pliego__volumenes');
+        const suelo = unas?.caja.top ?? hoja.bottom - 4;
+        const cosas = [
+          { que: 'la entrada', caja: entrada },
+          ...seVe(':is(.pliego__nombre, .pliego__lema, .perfil__parada, .perfil__marca, .perfil__pie)'),
+          ...seVe('.letra-pequena').filter(({ caja }) => caja.left < hoja.right - 1),
+        ];
+        return [
+          ...(entrada.bottom > suelo ? [`la entrada se sale ${Math.round(entrada.bottom - suelo)}`] : []),
+          ...(entrada.width < 7 * cuerpo ? [`la entrada mide ${Math.round(entrada.width)} de ancho`] : []),
+          ...cosas.flatMap(({ que, caja }) => (caja.bottom > hoja.bottom ? [`${que} se sale`] : [])),
+          ...cosas.flatMap((una, i) =>
+            cosas.slice(i + 1).flatMap((otra) => {
+              const ancho =
+                Math.min(una.caja.right, otra.caja.right) - Math.max(una.caja.left, otra.caja.left);
+              const alto =
+                Math.min(una.caja.bottom, otra.caja.bottom) - Math.max(una.caja.top, otra.caja.top);
+              return ancho > 1 && alto > 1 ? [`${una.que} y ${otra.que} se pisan`] : [];
+            }),
+          ),
+          ...[...document.querySelectorAll('.paginas .parada__imagen')].flatMap((lamina) => {
+            const { height } = lamina.getBoundingClientRect();
+            return height < 60 ? [`una lámina del descenso mide ${Math.round(height)} de alto`] : [];
+          }),
+        ];
+      });
+      expect(malo, `a ${ventana.width} × ${ventana.height}`).toEqual([]);
+    }
   });
 
 test('a doble página, el texto rodea la taza y el cuaderno sin tocarlos, y el ordenador se ve entero', async ({
@@ -533,6 +623,26 @@ test('si los avisos de que el lienzo se ve llegan tarde y juntos, la película s
   expect(await saleLaPelicula(page)).toBe(true);
 });
 
+test('si el guion de la película no llega, la tecla lleva a las seis láminas', async ({ page }) => {
+  const errores: string[] = [];
+  page.on('pageerror', ({ message }) => errores.push(message));
+  // Le pasa a quien tiene la página abierta cuando se publica otra versión: el archivo ya no se llama igual.
+  await page.route(/\/rodaje\.[^/]*\.js$/u, (ruta) => ruta.abort());
+  await page.goto(`${servidor.origen}#p1`);
+  await abierto(page);
+  await page.keyboard.press('Enter');
+  expect(await saleLaPelicula(page)).toBe(false);
+  await expect(page.locator('html')).not.toHaveAttribute('data-pulsada');
+  expect(errores).toEqual([]);
+});
+
+test('si el guion de la portada no llega, el libro está abierto', async ({ page }) => {
+  await page.route(/\/index\.astro_astro_type_script_index_0[^/]*\.js$/u, (ruta) => ruta.abort());
+  await page.goto(servidor.origen);
+  await abierto(page);
+  await expect(page.getByRole('heading', { level: 1, name: 'Estratos' })).toBeInViewport();
+});
+
 test('si a mitad de la película se pierde la tarjeta, se queda el grabado', async ({ page }) => {
   test.setTimeout(120_000);
   await page.goto(`${servidor.origen}#p1`);
@@ -624,13 +734,10 @@ function midiendo<Medida>(medida: Promise<Medida>): Promise<Medida> {
   return medida;
 }
 
-test('la pantalla de la película empieza justo encima de la del grabado', async ({ page }) => {
-  test.setTimeout(120_000);
-  await page.setViewportSize({ width: 1366, height: 768 });
-  await page.goto(`${servidor.origen}#p1`);
-  await abierto(page);
-  const alEmpezar = midiendo(
-    page.evaluate(
+/** Lo que se aparta la pantalla de la película de la del grabado, lado a lado, en la primera imagen que se ve de ella. */
+const loQueSeAparta = (pagina: Page): Promise<readonly number[]> =>
+  midiendo(
+    pagina.evaluate(
       () =>
         new Promise<number[]>((listo) => {
           const mirar = (): void => {
@@ -638,7 +745,8 @@ test('la pantalla de la película empieza justo encima de la del grabado', async
               document.querySelector<HTMLElement>('.escenario__pantalla'),
               document.querySelector('.paginas .plancha[data-plancha="ancha"] .cristal'),
             ].map((una) => una?.getBoundingClientRect());
-            if (impresa === undefined || grabada === undefined || impresa.width === 0) {
+            const { rodando } = document.documentElement.dataset;
+            if (rodando === undefined || impresa === undefined || grabada === undefined) {
               requestAnimationFrame(mirar);
               return;
             }
@@ -653,9 +761,30 @@ test('la pantalla de la película empieza justo encima de la del grabado', async
         }),
     ),
   );
+
+test('la pantalla de la película empieza justo encima de la del grabado', async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await page.goto(`${servidor.origen}#p1`);
+  await abierto(page);
+  const primera = loQueSeAparta(page);
   await page.keyboard.press('Enter');
   test.skip(!(await saleLaPelicula(page)), 'aquí no se puede pintar en 3D');
-  for (const resto of await alEmpezar) expect(Math.abs(resto)).toBeLessThan(1);
+  for (const resto of await primera) expect(Math.abs(resto)).toBeLessThan(1);
+  // Quien la deja sin soltarla y sigue moviendo la mano ya no mueve nada, y la siguiente empieza de frente.
+  await expect(page.locator('html')).toHaveAttribute('data-relevado', '');
+  await page.mouse.move(700, 300);
+  await page.mouse.down();
+  await page.mouse.move(850, 330, { steps: 5 });
+  await page.keyboard.press('Escape');
+  await page.mouse.move(900, 340, { steps: 3 });
+  await expect(page.locator('html')).not.toHaveAttribute('data-rodando');
+  await page.mouse.move(1000, 360, { steps: 5 });
+  const segunda = loQueSeAparta(page);
+  await page.keyboard.press('Enter');
+  await saleLaPelicula(page);
+  for (const resto of await segunda) expect(Math.abs(resto)).toBeLessThan(1);
+  await page.mouse.up();
 });
 
 test('la película sale del grabado y vuelve a él fundiéndose, sin cambiar un dibujo por otro de golpe', async ({

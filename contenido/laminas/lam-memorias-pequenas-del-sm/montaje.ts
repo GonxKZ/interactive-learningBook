@@ -4,11 +4,11 @@
  * se va a la L1. Cada valor de un warp es una regla de 32 casillas, y se la ve ir de un sitio a otro.
  */
 import type { EstadoDelPaso } from '#dominio/montaje/contrato.ts';
-import { caja, conCamara, letra, pasosDe } from '#dominio/montaje/formas.ts';
+import { caja, conCamara, flecha, letra, pasosDe } from '#dominio/montaje/formas.ts';
 import type { Mas } from '#dominio/montaje/formas.ts';
 import type { Material, Montaje, Solido, V3 } from '#dominio/montaje/montaje.ts';
 
-type Sitio = 'cajon' | 'fuera' | 'puerta' | 'l1' | 'carril';
+type Sitio = 'cajon' | 'fuera' | 'se-va' | 'l1' | 'vuelve' | 'carril';
 
 export interface Estado {
   /** El registro que se multiplica: en su cajón o ya en el primer carril. */
@@ -40,9 +40,9 @@ export const estadoDelPaso = pasosDe<Estado>({
   ],
   'un-derrame': [
     { ...REPOSO, derrame: 'fuera', luces: ['registros'] },
-    { ...REPOSO, derrame: 'puerta', luces: ['carga'] },
+    { ...REPOSO, derrame: 'se-va', luces: ['carga'] },
     { ...REPOSO, derrame: 'l1', luces: ['l1'] },
-    { ...REPOSO, derrame: 'puerta', luces: ['carga'] },
+    { ...REPOSO, derrame: 'vuelve', luces: ['carga'] },
     { ...REPOSO, derrame: 'carril', luces: ['cuentas'] },
   ],
 }) satisfies EstadoDelPaso<Estado>;
@@ -226,15 +226,17 @@ function enCamino(estado: Estado): readonly Solido[] {
   const sitios: Readonly<Record<Sitio, V3>> = {
     cajon: r7,
     fuera: [r7[0], r7[1] + 1.3, r7[2] + 0.5],
-    puerta: [PUERTA.x, 1.9, PUERTA.z],
+    'se-va': [PUERTA.x - 1.6, 1.9, PUERTA.z - 1.5],
     l1: [L1.x, L1.alto + 0.1, L1.z - 0.7],
+    vuelve: [PUERTA.x + 2.6, 1.9, PUERTA.z],
     carril: [0, suelo, OPERANDO[0]],
   };
   const suPieza: Readonly<Record<Sitio, string>> = {
     cajon: 'registros',
     fuera: 'registros',
-    puerta: 'carga',
+    'se-va': 'carga',
     l1: 'l1',
+    vuelve: 'carga',
     carril: 'cuentas',
   };
   return [
@@ -266,6 +268,23 @@ function enCamino(estado: Estado): readonly Solido[] {
     ...(derrame === 'cajon'
       ? []
       : [regla('viaja/derrame', suPieza[derrame], sitios[derrame], 'papel', { luz: 1 })]),
+    // De ida, sale de los registros; de vuelta, de la L1.
+    ...flecha(
+      'viaja/ida',
+      'carga',
+      [r7[0] + 3, r7[1] + 0.5, r7[2]],
+      [r7[0] + 3, 2.3, PUERTA.z - 2.1],
+      { arco: 1.6, radio: 0.14, tendida: derrame === 'se-va' },
+      { luz: 1 },
+    ),
+    ...flecha(
+      'viaja/vuelta',
+      'carga',
+      [L1.x + 3, L1.alto + 0.4, L1.z - 0.7],
+      [PUERTA.x + 7.4, 2.3, PUERTA.z],
+      { arco: 2, radio: 0.14, tendida: derrame === 'vuelve' },
+      { luz: 1 },
+    ),
   ];
 }
 

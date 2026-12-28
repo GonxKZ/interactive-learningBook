@@ -355,7 +355,6 @@ const SIN_CONTAR = [
   'lam-una-unidad-de-traduccion',
   'lam-unidades-de-ejecucion',
   'lam-unificacion-paso-a-paso',
-  'lam-utf-8-byte-a-byte',
   'lam-variable-de-flujo-de-datos',
   'lam-variant-en-memoria',
   'lam-varianza',

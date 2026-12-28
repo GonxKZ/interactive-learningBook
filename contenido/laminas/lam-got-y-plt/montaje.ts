@@ -68,7 +68,7 @@ export const estadoDelPaso = pasosDe(PASOS) satisfies EstadoDelPaso<Estado>;
 
 const CLARO = 0.35;
 const SUELO = 0.4;
-const CUERPO = 1.3;
+const CUERPO = 1.45;
 const FILA = 1.95;
 const alumbra = (mira: readonly string[] | undefined, id: string): number =>
   mira?.includes(id) === true ? 1 : 0;
@@ -200,23 +200,31 @@ function fuera({ mira }: Estado): readonly Solido[] {
 
 /** La pila, delante de quien la lee. La parada deja el número de la nota, y la cabecera, el archivo que pregunta. */
 const PILA_Z = 10.7;
+const PILA_X = FUERA_X - 1;
 const EN_LA_PILA = ['1', 'perezoso'] as const;
 const pilaZ = (puesto: number): number => PILA_Z - 0.1 + puesto * 1.75;
 
 const pila = ({ pila: cuantas = 0 }: Estado): readonly Solido[] => [
-  caja('mesa-de-la-pila', null, [FUERA_X, 0, PILA_Z], [9.4, SUELO, 5.6], 'carton'),
-  caja('rotulo-de-la-pila', null, [FUERA_X, SUELO, PILA_Z - 1.85], [8.8, 0.12, 1.6], 'carton', {
+  caja('mesa-de-la-pila', null, [PILA_X, 0, PILA_Z], [7.4, SUELO, 5.6], 'carton'),
+  caja('rotulo-de-la-pila', null, [PILA_X, SUELO, PILA_Z - 1.85], [6.8, 0.12, 1.7], 'carton', {
     tono: CLARO,
     impresos: [letra('la pila', CUERPO)],
   }),
   ...EN_LA_PILA.map((_, i) =>
-    caja(`puesto-${String(i)}`, null, [FUERA_X, SUELO, pilaZ(i)], [8, 0.05, 1.6], 'carton', { tono: -0.25 }),
+    caja(`puesto-${String(i)}`, null, [PILA_X, SUELO, pilaZ(i)], [6.6, 0.05, 1.6], 'carton', { tono: -0.25 }),
   ),
   ...EN_LA_PILA.slice(0, cuantas).map((texto, i) =>
-    caja(`pila-${String(i)}`, 'ejecutable/plt/cabecera', [FUERA_X, SUELO, pilaZ(i)], [8, 0.5, 1.6], 'papel', {
-      luz: 0.6,
-      impresos: [letra(texto, CUERPO)],
-    }),
+    caja(
+      `pila-${String(i)}`,
+      'ejecutable/plt/cabecera',
+      [PILA_X, SUELO, pilaZ(i)],
+      [6.6, 0.5, 1.6],
+      'papel',
+      {
+        luz: 0.6,
+        impresos: [letra(texto, CUERPO)],
+      },
+    ),
   ),
 ];
 
@@ -268,7 +276,8 @@ const TRAMOS: readonly Tramo[] = [
     pieza: 'ejecutable/plt/hypotf',
     de: [PLT_D - 0.3, ALTO_PLT, pltZ('104b')],
     a: [PLT_D - 0.3, ALTO_PLT, pltZ('1020')],
-    arco: 2.6,
+    // Más alto, su sombra se iría al hueco de al lado.
+    arco: 0.7,
   },
   ...(['3ff0', '3ff8'] as const).map((cual, i): Tramo => ({
     id: `lee-${cual}`,
@@ -284,7 +293,7 @@ const TRAMOS: readonly Tramo[] = [
     camino: 'lee-las-reservadas',
     pieza: 'ejecutable/got/reservadas',
     de: [GOT_D - 0.4, ALTO_GOT, casillaZ('3ff0')],
-    a: [FUERA_X - 3.8, SUELO + 0.5, pilaZ(1)],
+    a: [PILA_X - 3.1, SUELO + 0.5, pilaZ(1)],
     arco: 0.8,
   },
   {

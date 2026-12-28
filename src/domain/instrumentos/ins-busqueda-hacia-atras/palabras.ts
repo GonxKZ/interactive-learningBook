@@ -15,7 +15,8 @@ function contar(hecho: Hecho): string {
     case 'lee': {
       const { letra, trozo, desde, hasta, saltos, acaba } = hecho;
       if (saltos.length === 0) {
-        return `En esas filas no hay ninguna ${letra} en L, así que «${trozo}» no está en el texto. No hace falta seguir leyendo.`;
+        const nada = `En esas filas no hay ninguna ${letra} en L, así que «${trozo}» no está en el texto.`;
+        return acaba ? nada : `${nada} No hace falta seguir leyendo.`;
       }
       const quedan = `Las filas que empiezan por «${trozo}» van de la ${desde} a la ${hasta - 1}.`;
       const una = `La fila que empieza por «${trozo}» es la ${desde}.`;

@@ -115,6 +115,10 @@ describe('cómo se cuenta', () => {
     expect(dichos('tapa').at(-1)).toBe(
       'En esas filas no hay ninguna a en L, así que «apa» no está en el texto. No hace falta seguir leyendo.',
     );
+    // Aquí se vacía con la última que quedaba por leer.
+    expect(dichos('aata').at(-1)).toBe(
+      'En esas filas no hay ninguna a en L, así que «aata» no está en el texto.',
+    );
     expect(dichos('mata')).toHaveLength(4);
     expect(dichos('mata').at(-1)).toBe('En el texto no hay ninguna m, y no hay nada que buscar.');
   });

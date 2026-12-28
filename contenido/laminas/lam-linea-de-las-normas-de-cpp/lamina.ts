@@ -544,12 +544,32 @@ const lamina: Lamina = {
       id: 'de-una-edicion-a-otra',
       titulo: 'De un preprocesador a una edición cada tres años',
       pasos: [
-        { pieza: 'ediciones/con-clases', texto: 'En 1979, C++ era un programa que añadía clases a C.' },
-        { pieza: 'ediciones/cfront', texto: 'En 1985 ya era un compilador que se podía comprar.' },
-        { pieza: 'ediciones/arm', texto: 'En 1990 un manual lo separó de ese compilador.' },
-        { pieza: 'ediciones/cpp98', texto: 'En 1998 llegó la primera norma, con biblioteca.' },
-        { pieza: 'ediciones/cpp11', texto: 'La siguiente de verdad tardó trece años.' },
-        { pieza: 'ediciones/cpp14', texto: 'Desde aquí sale una cada tres.' },
+        {
+          pieza: 'ediciones/con-clases',
+          texto:
+            'En 1979, C++ era un programa que añadía clases a C y le dejaba el resto al compilador de C.',
+        },
+        {
+          pieza: 'ediciones/cfront',
+          texto: 'En 1985 tiene ya su nombre de ahora y un compilador que se puede comprar.',
+        },
+        {
+          pieza: 'ediciones/arm',
+          texto:
+            'En 1990, un manual cuenta el lenguaje entero, también lo que ese compilador no sabe hacer todavía.',
+        },
+        {
+          pieza: 'ediciones/cpp98',
+          texto: 'En 1998 llega la primera norma, con más páginas de biblioteca que de lenguaje.',
+        },
+        {
+          pieza: 'ediciones/cpp11',
+          texto: 'La siguiente de verdad tarda trece años, porque la de 2003 solo corrige.',
+        },
+        {
+          pieza: 'ediciones/cpp14',
+          texto: 'Desde aquí sale una cada tres, con lo que esté listo, y lo demás espera a la próxima.',
+        },
         {
           pieza: 'ediciones/cpp26',
           texto: 'La de 2026 está cerrada, y los compiladores la tienen a medias.',
@@ -562,12 +582,12 @@ const lamina: Lamina = {
       pasos: [
         {
           pieza: 'ediciones/con-clases',
-          texto: '`c` es un objeto de una clase que lleva una cuenta. Le pides que sume 3.',
+          texto: '`c` es un objeto de una clase que lleva una cuenta, y le pides que sume 3.',
         },
         {
           pieza: 'ediciones/con-clases',
           texto:
-            'El preprocesador deja una llamada de C. La función recibe un dato más, la dirección de `c`, y así sabe en qué cuenta tiene que sumar.',
+            'El preprocesador lo cambia por una llamada de C con un dato más, la dirección de `c`, para que la función sepa en qué cuenta tiene que sumar.',
         },
       ],
     },
@@ -577,7 +597,7 @@ const lamina: Lamina = {
       pasos: [
         {
           pieza: 'ediciones/con-clases',
-          texto: 'Una escribe números y la otra, textos. En C con clases no pueden llamarse igual.',
+          texto: 'Una escribe números y la otra, textos, pero en C con clases no pueden llamarse igual.',
         },
         {
           pieza: 'ediciones/cfront',
@@ -586,7 +606,7 @@ const lamina: Lamina = {
         },
         {
           pieza: 'ediciones/cfront',
-          texto: 'Desde la versión 2.0, de junio de 1989, no hace falta avisar. Pones las dos y ya está.',
+          texto: 'Desde la versión 2.0, de junio de 1989, no hace falta avisar y basta con escribir las dos.',
         },
       ],
     },
@@ -596,7 +616,8 @@ const lamina: Lamina = {
       pasos: [
         {
           pieza: 'ediciones/arm',
-          texto: 'En 1990, el manual explica las plantillas. Cfront va por la versión 2.1 y no las conoce.',
+          texto:
+            'En 1990, el manual explica las plantillas, pero Cfront va por la versión 2.1 y no las conoce.',
         },
         {
           pieza: 'ediciones/cfront',
@@ -613,10 +634,13 @@ const lamina: Lamina = {
           texto:
             '`throw(int)`, detrás de una función, promete que de ella no saldrá más excepción que un `int`. Está en el manual de 1990.',
         },
-        { pieza: 'ediciones/cpp98', texto: 'En 1998 entra en la norma.' },
+        {
+          pieza: 'ediciones/cpp98',
+          texto: 'En 1998 entra en la norma, así que tiene que valer en todos los compiladores.',
+        },
         {
           pieza: 'ediciones/cpp11',
-          texto: 'En 2011 se desaconseja. El programa compila, y GCC avisa.',
+          texto: 'En 2011 se desaconseja. El programa compila todavía, pero GCC avisa.',
         },
         { pieza: 'ediciones/cpp17', texto: 'En 2017 se quita, y ya no compila.' },
       ],
@@ -625,12 +649,15 @@ const lamina: Lamina = {
       id: 'adelante-y-atras',
       titulo: 'Un programa viejo en una edición nueva, y al revés',
       pasos: [
-        { pieza: 'ediciones/cpp98', texto: 'Una línea de un programa de 1998, compilado como C++98.' },
+        { pieza: 'ediciones/cpp98', texto: 'Una línea de un programa de 1998, que se compila como C++98.' },
         {
           pieza: 'ediciones/cpp26',
-          texto: 'El mismo archivo con `-std=c++26`. Compila sin un solo aviso.',
+          texto: 'Con `-std=c++26`, el mismo archivo compila sin un solo aviso.',
         },
-        { pieza: 'ediciones/cpp11', texto: 'Ahora una de 2011, de un bucle que no existía antes.' },
+        {
+          pieza: 'ediciones/cpp11',
+          texto: 'Al revés va peor. Esta línea es de 2011 y usa un bucle que antes no existía.',
+        },
         {
           pieza: 'ediciones/cpp98',
           texto: 'Si le pides al compilador que lo lea como C++98, no entiende el bucle ni `auto`.',
@@ -644,15 +671,15 @@ const lamina: Lamina = {
         {
           pieza: 'ediciones/cpp98',
           texto:
-            'Un conjunto de conjuntos de enteros. En C++98, `>>` siempre es el operador que desplaza bits, y hay que escribir `> >`.',
+            'Esto es un conjunto de conjuntos de enteros. En C++98, `>>` siempre es el operador que desplaza bits, así que hay que separarlos y escribir `> >`.',
         },
         {
           pieza: 'ediciones/cpp03',
-          texto: 'C++03 corrige el texto y deja las reglas como estaban. Sigue sin compilar.',
+          texto: 'C++03 corrige el texto y deja las reglas como estaban, así que sigue sin compilar.',
         },
         {
           pieza: 'ediciones/cpp11',
-          texto: 'C++11 mira si queda alguna lista por cerrar. Quedan dos, y cierra las dos.',
+          texto: 'C++11 mira si queda alguna lista por cerrar, y como quedan dos, cierra las dos.',
         },
       ],
     },
@@ -662,11 +689,11 @@ const lamina: Lamina = {
       pasos: [
         {
           pieza: 'ediciones/cpp11',
-          texto: "Para C++11, un apóstrofo abre una letra, como en `'a'`. Esto no es un número.",
+          texto: "Para C++11, un apóstrofo abre una letra, como en `'a'`, y por eso esto no es un número.",
         },
         {
           pieza: 'ediciones/cpp14',
-          texto: 'Desde C++14 también separa cifras. El compilador se lo salta y lee 1234567.',
+          texto: 'Desde C++14 también separa cifras, y el compilador se lo salta y lee 1 234 567.',
         },
       ],
     },
@@ -677,11 +704,11 @@ const lamina: Lamina = {
         {
           pieza: 'ediciones/cpp14',
           texto:
-            '`cerrar` hace un cerrojo y lo devuelve. En C++14, devolverlo es copiarlo, y copiar un cerrojo está prohibido.',
+            '`cerrar` hace un cerrojo y lo devuelve, pero en C++14 devolverlo es copiarlo, y copiar un cerrojo está prohibido.',
         },
         {
           pieza: 'ediciones/cpp17',
-          texto: 'En C++17 se hace directamente en `mio`. No hay nada que copiar.',
+          texto: 'En C++17 se hace directamente en `mio`, y no hay nada que copiar.',
         },
       ],
     },
@@ -697,7 +724,7 @@ const lamina: Lamina = {
         {
           pieza: 'ediciones/cpp20',
           texto:
-            'En C++20 está hecho de `char8_t` y no encaja en la primera. Un puntero se puede convertir en `bool`, así que el compilador elige la segunda, y no avisa.',
+            'En C++20 está hecho de `char8_t` y no encaja en la primera, pero un puntero se puede convertir en `bool`, así que el compilador elige la segunda y no avisa.',
         },
       ],
     },
@@ -708,12 +735,12 @@ const lamina: Lamina = {
         {
           pieza: 'ediciones/cpp20',
           texto:
-            '`Candado(p)` cierra una puerta mientras se piden las notas. En C++20 se abre antes de la primera vuelta. Dentro del bucle se cierra otra vez, y salen las tres.',
+            '`Candado(p)` cierra una puerta mientras se piden las notas. En C++20 se abre antes de la primera vuelta, así que dentro del bucle se puede cerrar otra vez, y salen las tres.',
         },
         {
           pieza: 'ediciones/cpp23',
           texto:
-            'En C++23 la puerta sigue cerrada hasta que acabe el bucle. La primera vuelta quiere cerrarla y espera a que se abra, y no se va a abrir.',
+            'En C++23 la puerta sigue cerrada hasta que acabe el bucle. La primera vuelta quiere cerrarla y espera a que se abra, pero no se va a abrir mientras esa vuelta no termine.',
         },
       ],
     },
@@ -729,7 +756,7 @@ const lamina: Lamina = {
         {
           pieza: 'ediciones/cpp23',
           texto:
-            'En C++23 el objeto puede ser un parámetro con nombre. El compilador mira si es `const` y basta con una.',
+            'En C++23 el objeto puede ser un parámetro con nombre, y como el compilador mira si es `const`, basta con una.',
         },
       ],
     },
@@ -740,12 +767,12 @@ const lamina: Lamina = {
         {
           pieza: 'ediciones/cpp23',
           texto:
-            '`a` y `b` llevan los mismos tres números, y la comparación da falso. Lo que se compara es en qué dirección empieza cada uno.',
+            '`a` y `b` llevan los mismos tres números y la comparación da falso, porque lo que se compara es en qué dirección empieza cada uno.',
         },
         {
           pieza: 'ediciones/cpp26',
           texto:
-            'C++26 no la deja escribir. Si lo que quieres es comparar direcciones, tienes que decirlo, con `a == +b`.',
+            'C++26 no la deja escribir, y si lo que quieres es comparar direcciones, tienes que decirlo, con `a == +b`.',
         },
       ],
     },
@@ -753,11 +780,14 @@ const lamina: Lamina = {
       id: 'que-documento-abro',
       titulo: 'De qué edición es cada una',
       pasos: [
-        { pieza: 'borradores/n4950', texto: 'Buscas `cosas...[0]` en el texto de C++23. No está.' },
-        { pieza: 'borradores/n5050', texto: 'En el de C++26 sí, en el §7.5.5.4.' },
+        { pieza: 'borradores/n4950', texto: 'Buscas `cosas...[0]` en el texto de C++23 y no está.' },
         {
           pieza: 'borradores/n5050',
-          texto: 'Buscas ahora el `turno++` que escribe el compilador. En N5050 no sale.',
+          texto: 'En el de C++26 sí sale, en el §7.5.5.4, así que es de esa edición.',
+        },
+        {
+          pieza: 'borradores/n5050',
+          texto: 'Buscas ahora el `turno++` que escribe el compilador, y en N5050 no sale.',
         },
         {
           pieza: 'borradores/n5054',
@@ -772,40 +802,40 @@ const lamina: Lamina = {
       pasos: [
         {
           pieza: 'borradores/n1905',
-          texto: 'Abres N1905 para leer C++03 y encuentras `static_assert`. Con `-std=c++03` no compila.',
+          texto: 'Abres N1905 para leer C++03 y encuentras `static_assert`, que con `-std=c++03` no compila.',
         },
         {
           pieza: 'ediciones/cpp11',
-          texto: 'Es de la edición siguiente. Ya se había votado cuando se escribió el borrador.',
+          texto: 'Es de la edición siguiente, pero ya se había votado cuando se escribió el borrador.',
         },
         {
           pieza: 'borradores/n4296',
-          texto: 'Con C++14 pasa igual. N4296 explica `(n + ...)`, que suma todos los argumentos.',
+          texto: 'Con C++14 pasa igual, porque N4296 explica `(n + ...)`, que suma todos los argumentos.',
         },
-        { pieza: 'ediciones/cpp17', texto: 'Y es de C++17.' },
+        { pieza: 'ediciones/cpp17', texto: 'Y eso es de C++17.' },
       ],
     },
     {
       id: 'que-numero-contesta',
       titulo: 'Qué contesta cada una a `__cplusplus`',
       pasos: [
-        { pieza: 'ediciones/cpp98', texto: 'En C++98, 199711, noviembre de 1997. Es cuando se votó.' },
+        { pieza: 'ediciones/cpp98', texto: 'En C++98, 199711, que es noviembre de 1997, cuando se votó.' },
         {
           pieza: 'ediciones/cpp03',
-          texto: 'En C++03, el mismo. Un programa no puede saber en cuál de las dos está.',
+          texto: 'En C++03, el mismo, y por eso un programa no puede saber en cuál de las dos está.',
         },
         { pieza: 'ediciones/cpp11', texto: 'En C++11, 201103.' },
         { pieza: 'ediciones/cpp14', texto: 'En C++14, 201402.' },
         {
           pieza: 'ediciones/cpp17',
-          texto: 'En C++17, 201703. Es lo que contestan hoy GCC 15.2 y Clang 21 si no les pides otra.',
+          texto: 'En C++17, 201703, que es lo que contestan hoy GCC 15.2 y Clang 21 si no les pides otra.',
         },
         { pieza: 'ediciones/cpp20', texto: 'En C++20, 202002.' },
         { pieza: 'ediciones/cpp23', texto: 'En C++23, 202302.' },
         {
           pieza: 'ediciones/cpp26',
           texto:
-            'En C++26 tiene que ser 202603. Los dos compiladores contestan 202400, porque todavía les faltan cosas.',
+            'En C++26 tiene que ser 202603, pero los dos compiladores contestan 202400, porque todavía les faltan cosas.',
         },
       ],
     },
@@ -815,10 +845,13 @@ const lamina: Lamina = {
       pasos: [
         {
           pieza: 'aparte/tr1',
-          texto: 'En 2004 se aprueba aparte un trozo de biblioteca. Sus cabeceras empiezan por `tr1/`.',
+          texto: 'En 2004 se aprueba aparte un trozo de biblioteca, y sus cabeceras empiezan por `tr1/`.',
         },
         { pieza: 'ediciones/cpp11', texto: 'Siete años después está en la norma, y pierde el `tr1/`.' },
-        { pieza: 'aparte/corutinas', texto: 'En 2018 las corutinas están también a prueba.' },
+        {
+          pieza: 'aparte/corutinas',
+          texto: 'En 2018 las corutinas están también a prueba, y su cabecera empieza por `experimental/`.',
+        },
         { pieza: 'ediciones/cpp20', texto: 'Entran en 2020, con su nombre definitivo.' },
       ],
     },
@@ -827,10 +860,16 @@ const lamina: Lamina = {
       titulo: 'Cuánto se tarda en poder usarla',
       pasos: [
         { pieza: 'ediciones/cpp11', texto: 'C++11 sale en 2011, y ningún compilador la tiene entera.' },
-        { pieza: 'compiladores/gcc481', texto: 'GCC 4.8.1 es el primero, en 2013. Han sido dos años.' },
-        { pieza: 'compiladores/clang34', texto: 'A C++14, Clang llega en meses.' },
-        { pieza: 'compiladores/clang5', texto: 'A C++17, también.' },
-        { pieza: 'ediciones/cpp20', texto: 'C++20 es mucho más grande.' },
+        {
+          pieza: 'compiladores/gcc481',
+          texto: 'GCC 4.8.1 es el primero, en 2013, así que han sido dos años.',
+        },
+        { pieza: 'compiladores/clang34', texto: 'A C++14, Clang llega en unos meses.' },
+        { pieza: 'compiladores/clang5', texto: 'A C++17, dentro del mismo año.' },
+        {
+          pieza: 'ediciones/cpp20',
+          texto: 'C++20 es mucho más grande, con módulos, corutinas, conceptos y rangos en la misma edición.',
+        },
         {
           pieza: 'compiladores/gcc16',
           texto: 'Seis años después, GCC 16 la usa sin pedírsela, y los módulos siguen aparte.',

@@ -46,9 +46,9 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'Qué puede pasarle a un programa al cambiar',
+        titulo: 'Alguno cambia sin que nadie avise',
         parrafos: [
-          'Casi siempre, nada. Hay cosas que primero [se desaconsejan y años después se quitan](caso:lo-retirado), y eso el compilador lo dice, pero otras líneas compilan con las dos ediciones y [no hacen lo mismo](caso:cambio-callado), y hay hasta un bucle que [con la nueva no termina nunca](caso:un-bucle-que-no-acaba). Un programa puede [preguntar con cuál lo están compilando](caso:que-numero-contesta) y hacer una cosa u otra.',
+          'Al pasar un programa a otra edición casi nunca ocurre nada. Hay cosas que primero [se desaconsejan y años después se quitan](caso:lo-retirado), y eso el compilador lo dice, pero otras líneas compilan con las dos y [no hacen lo mismo](caso:cambio-callado), y hay hasta un bucle que [con la nueva no termina nunca](caso:un-bucle-que-no-acaba). Un programa puede [preguntar con cuál lo están compilando](caso:que-numero-contesta) y hacer una cosa u otra.',
         ],
       },
     ],
@@ -75,9 +75,9 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'Qué no se podía hacer todavía',
+        titulo: 'Cada función necesitaba su nombre',
         parrafos: [
-          'Dos funciones [no podían llamarse igual](caso:dos-con-el-mismo-nombre), aunque una escribiera números y la otra textos. Y todas se elegían al compilar, así que un programa de dibujo tenía que mirar en cada operación si la figura era un círculo o un cuadrado.{hopl2 p. 22} Las dos cosas llegaron con [Cfront](ediciones/cfront).',
+          'Dos [no podían llamarse igual](caso:dos-con-el-mismo-nombre), aunque una escribiera números y la otra textos. Además, todas se elegían al compilar, así que un programa de dibujo tenía que mirar en cada operación si la figura era un círculo o un cuadrado.{hopl2 p. 22} Las dos cosas se arreglaron en [Cfront](ediciones/cfront).',
         ],
       },
     ],
@@ -99,9 +99,9 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'Cómo distingue dos funciones que se llaman igual',
+        titulo: 'Dos `print`, según lo que les des',
         parrafos: [
-          'Por lo que les das. Con un número llama a una `print`, y con un texto, [a la otra](caso:dos-con-el-mismo-nombre). Programarlo le llevó dos horas y 18 líneas.{hopl2 p. 24}',
+          'Con un número llama a una, y con un texto, [a la otra](caso:dos-con-el-mismo-nombre). Programarlo le llevó dos horas y 18 líneas.{hopl2 p. 24}',
           'Quedaba el enlazador, el programa que junta los trozos ya compilados y que solo entiende de nombres. Por eso Cfront metía los tipos dentro del nombre, aunque muchos enlazadores de entonces cortaban en la octava letra.{hopl2 p. 20}',
         ],
       },
@@ -170,9 +170,9 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'Lo que se quedó fuera',
+        titulo: 'Sin tablas hash y sin hilos',
         parrafos: [
-          'Las tablas hash, porque no dio tiempo a escribirlas bien.{hopl3 p. 32} [Se publicaron aparte en 2004](caso:probar-antes). Tampoco dice nada de hilos, que tuvieron que esperar a [C++11](ediciones/cpp11).',
+          'Las tablas hash no entraron porque no dio tiempo a escribirlas bien{hopl3 p. 32}, y [se publicaron aparte en 2004](caso:probar-antes). De los hilos no dice ni una palabra, y tuvieron que esperar a [C++11](ediciones/cpp11).',
         ],
       },
     ],
@@ -186,9 +186,9 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'Qué puede tener mal un texto de 718 páginas',
+        titulo: 'Faltaba decir que un `vector` va seguido',
         parrafos: [
-          'Dos párrafos que se contradicen, o algo que todo el mundo sabe y nadie ha escrito{hopl3 p. 29}, como que los elementos de un `vector` van seguidos en la memoria. Parece evidente, pero si no lo pone en ningún sitio, darle un `vector` a una función de C que espera un array es confiar en la suerte. El texto corregido ya lo dice, y con una igualdad: `&v[n]` es `&v[0] + n`.{n1905 §23.2.4, párr. 1}',
+          'Un texto de 718 páginas tiene párrafos que se contradicen, y también cosas que todo el mundo sabe y nadie ha escrito.{hopl3 p. 29} Que los elementos de un `vector` van seguidos en la memoria parece evidente, pero si no lo pone en ningún sitio, dárselo a una función de C que espera un array es confiar en la suerte. El texto corregido ya lo dice, y con una igualdad: `&v[n]` es `&v[0] + n`.{n1905 §23.2.4, párr. 1}',
         ],
       },
       {
@@ -198,9 +198,9 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'Por qué casi nadie la nombra',
+        titulo: 'Un programa no la distingue de C++98',
         parrafos: [
-          'Contesta [el mismo número que la de 1998](caso:que-numero-contesta), y GCC no las separa, porque con `-std=c++98` sigue ya el texto corregido.{gcc «C++98 Support in GCC»} Lo que no valía [siguió sin valer](caso:dos-angulos).',
+          'Las dos contestan [el mismo número](caso:que-numero-contesta), y GCC no las separa, porque con `-std=c++98` sigue ya el texto corregido.{gcc «C++98 Support in GCC»} Lo que no valía [siguió sin valer](caso:dos-angulos).',
         ],
       },
     ],
@@ -251,7 +251,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Una lambda para cualquier tipo',
         parrafos: [
-          'En C++11 se escribía `[](int a, int b) { return a < b; }`, y como esa a los decimales les quita lo que llevan detrás de la coma, para compararlos hacía falta otra. Ahora basta con `[](auto a, auto b) { return a < b; }`{hopl4 p. 66}, que con 4 y 7 dice que sí y con 2,5 y 1,5, que no.',
+          'En C++11 se escribía `[](int a, int b) { return a < b; }`, y como esa trabaja con enteros, un 2,5 le llega hecho un 2, así que para los decimales hacía falta otra. Ahora basta con `[](auto a, auto b) { return a < b; }`{hopl4 p. 66}, que con 4 y 7 dice que sí y con 2,5 y 1,5, que no.',
         ],
       },
       {
@@ -296,7 +296,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'Lo que quitó',
+        titulo: 'Dos cosas que dejan de compilar',
         parrafos: [
           '`throw(int)` llevaba seis años desaconsejado y [aquí deja de compilar](caso:lo-retirado){n4659 §C.4.7}, y tampoco vale ya `++` con un `bool`.{n4659 §C.4.2}',
         ],
@@ -336,7 +336,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'Qué vigilar al pasarse',
+        titulo: 'Dos palabras menos para tus variables',
         parrafos: [
           '`concept` y `requires` son desde aquí palabras del lenguaje, y una variable no puede llamarse así.{n4861 §C.1.1, párr. 3} De eso avisa el compilador, pero de que una línea [llame a otra función](caso:cambio-callado), no.',
           '[GCC 16](compiladores/gcc16), de 2026, es el primero que la usa [sin que se la pidas](caso:cuanto-se-espera).{gcc «C++20 Support in GCC»}',
@@ -424,7 +424,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'Cuál abrir',
+        titulo: 'Cada edición tiene el suyo',
         parrafos: [
           'C++11 se lee en [N3337](borradores/n3337), C++14 en [N4296](borradores/n4296) y C++17 en [N4659](borradores/n4659), y las tres siguientes, C++20, C++23 y C++26, en [N4861](borradores/n4861), [N4950](borradores/n4950) y [N5050](borradores/n5050). Si buscas una novedad en uno y en el siguiente, [sabes de qué edición es](caso:que-documento-abro).',
         ],
@@ -436,7 +436,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'Qué ha engordado en veintiún años',
+        titulo: 'En veintiún años ha engordado la biblioteca',
         parrafos: [
           'En [N1905](borradores/n1905), el lenguaje ocupa 370 páginas y la biblioteca, 410{n1905 índice}, y en [N5054](borradores/n5054) son 546 y 1839.{n5054 índice} Como el lenguaje ha crecido en 176 y la biblioteca en 1429, de cada diez páginas nuevas casi nueve son de biblioteca.',
         ],
@@ -448,7 +448,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Es del 19 de octubre de 2005{n1905 portada}, dos años posterior a [C++03](ediciones/cpp03). El texto exacto de esa edición no está abierto, así que esto es lo más cerca que se puede llegar.',
+          'El texto exacto de [C++03](ediciones/cpp03) no está abierto en ninguna parte. Lo más cerca que se puede llegar es a este borrador, del 19 de octubre de 2005{n1905 portada}, que es dos años posterior.',
         ],
       },
       {
@@ -458,9 +458,9 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'Cómo salir de dudas',
+        titulo: 'Hay una lista de lo que es de C++11',
         parrafos: [
-          'Con el anexo C de [N3337](borradores/n3337), que repasa lo que cambió de C++03 a C++11.{n3337 §C.2} Ahí está `static_assert` entre las palabras nuevas, y también la regla de [los dos ángulos](caso:dos-angulos), que en N1905 todavía no ha entrado.',
+          'El anexo C de [N3337](borradores/n3337) repasa lo que cambió de C++03 a C++11.{n3337 §C.2} Ahí está `static_assert` entre las palabras nuevas, y también la regla de [los dos ángulos](caso:dos-angulos), que en N1905 todavía no ha entrado.',
         ],
       },
     ],
@@ -493,20 +493,20 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Es del 19 de noviembre de 2014{n4296 portada} y se usa para leer [C++14](ediciones/cpp14), aunque con una precaución.',
+          'Con este se lee [C++14](ediciones/cpp14), aunque lleva dentro una cosa que es de 2017. La fecha de la portada es el 19 de noviembre de 2014.{n4296 portada}',
         ],
       },
       {
-        titulo: 'Tiene algo dentro que es de 2017',
+        titulo: '`(n + ...)` todavía no valía en C++14',
         parrafos: [
           'En el §5.1.3 cuenta qué hace `(n + ...)`.{n4296 §5.1.3} Con 7, 4 y 9 escribe las dos sumas que faltan y da 20, cuando antes había que hacerlo con una función que sumara el primero al resultado de llamarse a sí misma con los demás.',
-          '[Eso es de C++17](caso:lo-que-trae-de-mas), aunque GCC lo compila con `-std=c++14`, y avisa.',
+          '[No llegó hasta C++17](caso:lo-que-trae-de-mas), aunque GCC lo compila con `-std=c++14`, y avisa.',
         ],
       },
       {
-        titulo: 'Por qué se cuelan estas cosas',
+        titulo: 'Cerrada una edición, se sigue votando',
         parrafos: [
-          'Cuando una edición se cierra, el comité sigue votando sobre el mismo texto, y al borrador siguiente ya le ha caído algo de la que viene. Este contesta 201402 a `__cplusplus`{n4296 §16.8}, el número de C++14, así que [mirar el número](caso:que-numero-contesta) no te saca de dudas.',
+          'El comité trabaja siempre sobre el mismo texto, y al borrador que sale después de cerrar una edición ya le ha caído algo de la que viene. Este contesta 201402 a `__cplusplus`{n4296 §16.8}, el número de C++14, así que [mirar el número](caso:que-numero-contesta) no te saca de dudas.',
         ],
       },
     ],
@@ -527,9 +527,9 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'Lo que no vas a encontrar',
+        titulo: '`throw(int)` ya no sale',
         parrafos: [
-          'Si buscas `throw(int)` en el capítulo de las excepciones no sale, porque [se quitó](caso:lo-retirado), y donde se cuenta es en el anexo C, con el motivo.{n4659 §C.4.7} Que algo no esté en un borrador puede querer decir que todavía no ha llegado o que ya se ha ido.',
+          'En el capítulo de las excepciones no está, porque [se quitó](caso:lo-retirado), y donde se cuenta es en el anexo C, con el motivo.{n4659 §C.4.7} Que algo no aparezca en un borrador puede querer decir que todavía no ha llegado o que ya se ha ido.',
         ],
       },
     ],
@@ -569,10 +569,10 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         parrafos: ['Para leer [C++23](ediciones/cpp23) se usa este, del 10 de mayo de 2023.{n4950 portada}'],
       },
       {
-        titulo: 'Por dónde entrar en 2134 páginas',
+        titulo: 'Se entra por el anexo C',
         parrafos: [
-          'Nadie lo lee seguido. El lenguaje va hasta la 477 y la biblioteca, de la 478 a la 1880{n4950 índice}, y detrás hay un índice de palabras y un anexo C con lo que ha cambiado de una edición a otra.',
-          'Ese anexo merece media hora antes de pasar un proyecto a C++23, porque ahí está el aviso de [un bucle que deja de terminar](caso:un-bucle-que-no-acaba).{n4950 §C.1.4, párr. 1}',
+          'Sus 2134 páginas no las lee nadie seguidas. El lenguaje va hasta la 477 y la biblioteca, de la 478 a la 1880{n4950 índice}, y detrás hay un índice de palabras y un anexo con lo que ha cambiado de una edición a otra.',
+          'Ese anexo, el C, merece media hora antes de pasar un proyecto a C++23, porque ahí está el aviso de [un bucle que deja de terminar](caso:un-bucle-que-no-acaba).{n4950 §C.1.4, párr. 1}',
         ],
       },
       {
@@ -594,13 +594,13 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Es del 1 de junio de 2026 y hace de dos cosas a la vez, de último borrador de [C++26](ediciones/cpp26) y de primero de C++29.{n5051 «New papers»}',
+          'Hace de dos cosas a la vez, de último borrador de [C++26](ediciones/cpp26) y de primero de C++29.{n5051 «New papers»} Es del 1 de junio de 2026.',
         ],
       },
       {
-        titulo: 'Lo que se hizo en él',
+        titulo: 'Se corrigió sin votar nada',
         parrafos: [
-          'Desde el borrador anterior no se había votado nada, así que solo se corrigieron las erratas que habían señalado quienes lo repasaban antes de mandarlo a votar, y se puso el número definitivo, [202603](caso:que-numero-contesta).{n5051 «Editorial changes»} Lo que se apruebe después va al [siguiente](borradores/n5054).',
+          'Entre el borrador anterior y este no hubo ninguna reunión. Se corrigieron las erratas que habían señalado quienes lo repasaban antes de mandarlo a los países, y se puso el número definitivo, [202603](caso:que-numero-contesta).{n5051 «Editorial changes»} Lo que se apruebe después va al [siguiente](borradores/n5054).',
         ],
       },
       {
@@ -610,9 +610,9 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'Qué rompe',
+        titulo: 'Dos arrays ya no se pueden comparar',
         parrafos: [
-          'Lo pone en el anexo C. Deja de valer [comparar dos arrays](caso:dos-arrays){n5050 §C.1.3, párr. 2}, y también liberar con `delete` un objeto de una clase que en ese punto del programa solo está anunciada, porque no hay manera de saber qué hay que limpiar.{n5050 §C.1.3, párr. 3}',
+          '[Compararlos](caso:dos-arrays) es uno de los cambios que apunta el anexo C.{n5050 §C.1.3, párr. 2} Otro es liberar con `delete` un objeto de una clase que en ese punto del programa solo está anunciada, que deja de valer porque no hay manera de saber qué hay que limpiar.{n5050 §C.1.3, párr. 3}',
         ],
       },
     ],
@@ -660,9 +660,9 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'Por qué no se mete directamente en la norma',
+        titulo: 'De la norma cuesta mucho salir',
         parrafos: [
-          'De la norma cuesta mucho salir, y `throw(int)`, que entró en 1998, [no se quitó hasta 2017](caso:lo-retirado). Aparte se puede probar una idea en compiladores de verdad, y cambiarla o dejarla si sale mal, aunque a cambio nadie promete que vaya a durar.{hopl4 p. 20}',
+          '`throw(int)` entró en 1998 y [no se quitó hasta 2017](caso:lo-retirado). Aparte se puede probar una idea en compiladores de verdad, y cambiarla o dejarla si sale mal, aunque a cambio nadie promete que vaya a durar.{hopl4 p. 20}',
         ],
       },
       {
@@ -678,9 +678,9 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'Las letras de delante',
+        titulo: 'TR y TS los hay también en C',
         parrafos: [
-          'TR viene de *technical report*, informe técnico, y TS, de *technical specification*, especificación técnica. En C hay documentos con las mismas siglas.',
+          'TR viene de *technical report*, informe técnico, y TS, de *technical specification*, especificación técnica. Los dos comités usan las mismas siglas, así que al buscar uno hay que fijarse en de qué lenguaje es.',
         ],
       },
     ],
@@ -707,7 +707,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'Adónde fue a parar',
+        titulo: 'Unas piezas entraron en 2011 y otras en 2017',
         parrafos: [
           'Las tablas hash, las expresiones regulares y estos punteros [pasaron a C++11](caso:probar-antes), mientras que las funciones matemáticas, como los polinomios de Legendre, esperaron a [C++17](ediciones/cpp17).{hopl4 p. 96} Las cabeceras viejas no han desaparecido, y GCC 15.2 compila `#include <tr1/memory>` hasta con `-std=c++26`.',
         ],
@@ -724,13 +724,13 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'A quién le hacía falta',
+        titulo: 'Un hilo por cliente ocupa demasiado',
         parrafos: [
-          'A un servidor con miles de clientes que casi siempre están esperando. Si pone un hilo para cada uno, tiene miles de pilas ocupando memoria, y a una corutina de estas, como solo se para en su propio cuerpo, le basta con guardar sus variables.{hopl4 p. 116}',
+          'Un servidor con miles de clientes que pone un hilo para cada uno tiene miles de pilas ocupando memoria, aunque casi siempre estén esperando. A una corutina de estas, como solo se para en su propio cuerpo, le basta con guardar sus variables.{hopl4 p. 116}',
         ],
       },
       {
-        titulo: 'Por qué se probó por separado',
+        titulo: 'Dos propuestas que no se pudieron juntar',
         parrafos: [
           'La primera propuesta es de 2012, y al año siguiente había otra que lo hacía de otra forma. Se intentó sacar una con lo mejor de las dos, pero después de años no salió nada claro, y en 2017 se publicó la que en las pruebas iba más deprisa.{hopl4 p. 116}',
         ],
@@ -742,9 +742,9 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'En la norma',
+        titulo: 'A C++20 llegaron sin biblioteca',
         parrafos: [
-          'Entraron en [C++20](ediciones/cpp20), y `<experimental/coroutine>`{n4775 §21.11} [pasó a ser `<coroutine>`](caso:probar-antes). Como esa edición no traía nada en la biblioteca que las usara{hopl4 p. 112}, quien quería un generador, que va dando valores de uno en uno, se lo tenía que hacer, hasta que [C++23](ediciones/cpp23) trajo uno en `<generator>`.{n4950 §C.1.7, párr. 1}',
+          'Al entrar en [C++20](ediciones/cpp20), `<experimental/coroutine>`{n4775 §21.11} [pasó a ser `<coroutine>`](caso:probar-antes). Como esa edición no traía nada en la biblioteca que las usara{hopl4 p. 112}, quien quería un generador, que va dando valores de uno en uno, se lo tenía que hacer, hasta que [C++23](ediciones/cpp23) trajo uno en `<generator>`.{n4950 §C.1.7, párr. 1}',
         ],
       },
     ],
@@ -754,13 +754,13 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Una edición es papel hasta que alguien la programa. Cada ficha es la versión en la que un compilador terminó una, o empezó a usarla sin que se la pidieran, y el hilo que sale de ella lleva a la edición.',
+          'Cada ficha es la versión en la que un compilador terminó una edición, o empezó a usarla sin que se la pidieran. El hilo que sale de ella lleva hasta esa edición, y cuanto más se estira hacia la izquierda, más hubo que esperar.',
         ],
       },
       {
-        titulo: 'Cuánto hay que esperar',
+        titulo: 'C++20 va más despacio que las dos anteriores',
         parrafos: [
-          'Con C++11 [hicieron falta dos años](caso:cuanto-se-espera), y con C++14 y C++17, ni uno. C++20 va más despacio. En 2026, GCC dice que la tiene «casi» entera{gcc «C++20 Support in GCC»}, y Clang la da por «parcial».{clang tabla del principio}',
+          'Con C++11 [hicieron falta dos años](caso:cuanto-se-espera), y con C++14 y C++17, ni uno. De C++20, que es mucho más grande, GCC decía todavía en 2026 que la tenía «casi» entera{gcc «C++20 Support in GCC»}, y Clang la daba por «parcial».{clang tabla del principio}',
         ],
       },
       {
@@ -770,15 +770,15 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'Cómo saber si el tuyo tiene una novedad',
+        titulo: 'Cada novedad tiene su renglón en una tabla',
         parrafos: [
-          'Los dos proyectos publican una tabla con todas, una por renglón, y la versión desde la que están.{gcc «C++26 Language Features»}{clang «C++2c implementation status»} Conviene mirarla, porque muchas llegan sueltas, años antes de que la edición esté completa.',
+          'Los dos proyectos publican una con todas, y al lado, la versión desde la que están.{gcc «C++26 Language Features»}{clang «C++2c implementation status»} Conviene mirarla, porque muchas llegan sueltas, años antes de que la edición esté completa.',
         ],
       },
       {
-        titulo: 'Quién falta en esta tira',
+        titulo: 'Aquí solo hay dos de los cuatro',
         parrafos: [
-          'Por lo menos dos más, el compilador de Microsoft y el de EDG{hopl4 p. 18}, así que un programa que tenga que valer para todos solo puede usar lo que ya esté en los cuatro.',
+          'Faltan el compilador de Microsoft y el de EDG{hopl4 p. 18}, y un programa que tenga que valer para todos solo puede usar lo que ya esté en los cuatro.',
         ],
       },
     ],
@@ -792,7 +792,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'Por qué hay que decir las tres cifras',
+        titulo: 'Con la 4.8 a secas no basta',
         parrafos: [
           'A la 4.8 le faltaban dos detalles, y uno era poder escribir una función que solo valga para un objeto que está a punto de desaparecer.{gcc «Rvalue references for *this»}',
         ],
@@ -870,7 +870,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'Qué puede notar un programa al actualizar',
+        titulo: 'Con la misma orden, el programa hace otra cosa',
         parrafos: [
           'El archivo es el mismo y la orden también, `g++ apuntar.cpp`, pero con la 15 se compila como C++17 y escribe «un texto: año», y con la 16 pasa a ser C++20 y [llama a la otra función](caso:cambio-callado). Con la edición escrita en la orden no habría cambiado nada.',
         ],
@@ -882,9 +882,9 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'Por qué no antes',
+        titulo: 'Hasta la 16 podía cambiar',
         parrafos: [
-          'Tenía partes de C++20 desde la versión 8, pero a prueba, y mientras lo están GCC puede cambiar cómo se colocan las cosas en la memoria, de modo que dos trozos de un programa compilados con versiones distintas pueden no entenderse. Hasta la 16 no lo dio por fijo.{gcc «C++20 Support in GCC»}',
+          'Tenía partes de C++20 desde la versión 8, pero a prueba, y mientras lo están GCC puede cambiar cómo se colocan las cosas en la memoria, de modo que dos trozos de un programa compilados con versiones distintas pueden no entenderse. Con la 16 lo dio por fijo.{gcc «C++20 Support in GCC»}',
         ],
       },
       {
@@ -904,19 +904,19 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'Qué pone ahora',
+        titulo: 'Dos novedades de dos ediciones',
         parrafos: [
-          'Dos novedades de las que se hablaba en el verano de 2026. `cosas...[0]` pide el primero de una lista de argumentos que puede ser de cualquier largo, y `turno++` es el `++` de detrás cuando se le pide al compilador que lo escriba él. Suenan igual de nuevas, pero [no son de la misma edición](caso:que-documento-abro).',
+          'De las dos se hablaba en el verano de 2026. `cosas...[0]` pide el primero de una lista de argumentos que puede ser de cualquier largo, y `turno++` es el `++` de detrás cuando se le pide al compilador que lo escriba él. [Una es de C++26 y la otra, de C++29](caso:que-documento-abro).',
         ],
       },
       {
-        titulo: 'Lo que le puede pasar',
+        titulo: 'El peor es el que sigue compilando',
         parrafos: [
-          'Que con una [edición](ediciones) nueva empiece a compilar, como [un número con apóstrofos](caso:un-apostrofo) en 2014, o que deje de hacerlo, como [`throw(int)`](caso:lo-retirado) en 2017. También puede compilar en las dos y [hacer otra cosa](caso:cambio-callado), y a ese hay que ir a buscarlo, porque no da la cara.',
+          'Con una [edición](ediciones) nueva, un programa puede empezar a compilar, como [un número con apóstrofos](caso:un-apostrofo) en 2014, o dejar de hacerlo, como [`throw(int)`](caso:lo-retirado) en 2017. También puede compilar en las dos y [hacer otra cosa](caso:cambio-callado), y a ese hay que ir a buscarlo, porque no da la cara.',
         ],
       },
       {
-        titulo: 'Cómo repetirlo en tu ordenador',
+        titulo: 'Pruébalo con dos órdenes',
         parrafos: [
           'Deja el archivo quieto y cambia la edición, primero `g++ -std=c++14 cerrojo.cpp` y luego `-std=c++17`. [El cerrojo](caso:sin-copiar) da dos errores con la primera y ninguno con la segunda.',
         ],

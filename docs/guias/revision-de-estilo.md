@@ -361,6 +361,8 @@ Un texto de cien frases o más en el que menos de una de cada treinta pasa de 30
 
 > Solo 7 de las 423 frases de este texto pasan de 30 palabras: faltan las que llevan su porqué dentro.
 
+En una lámina cuentan los párrafos de sus relatos, sin el destino de los enlaces ni las obras que se citan.
+
 La cifra sale de medir. En los 17 textos de personas que tienen sesenta frases o más, las largas nunca bajan del 9,9 %. En los 34 primeros capítulos del libro va del 1,7 al 9 %. Pedir lo de los primeros marcaría el libro entero, y el límite está donde se quedan los cuatro más bajos.
 
 El arreglo no es contar palabras. Busca dos o tres frases seguidas que sean causa y efecto y júntalas con su «porque», su «así que» o su «aunque».

@@ -223,7 +223,7 @@ function nodos(cual: Cual, estado: Estado): readonly Solido[] {
 
 /* ---- Lo que rodea a los nodos ---- */
 
-const PISO = 0.16;
+const PISO = 0.18;
 /** Doce veces 128 MiB, y el pico que falta no llega a un nodo de los dibujados. */
 const PISOS = Math.floor(SIN_RECUPERAR / 128);
 
@@ -236,7 +236,10 @@ function bandeja(cual: Cual, estado: Estado): readonly Solido[] {
   const columnas = monton === undefined ? 1 : Math.min(4, huecosDe(monton) / POR_COLUMNA);
   const z = CARRIL[sale] + 0.9 + (filas * FILA) / 2;
   const [ancho, hondo] = [columnas * hueco + 0.35, filas * FILA + 0.3];
-  const fondo = caja(`${cual}/bandeja`, cual, [x, SUELO, z], [ancho, 0.3, hondo], 'silicio', { luz });
+  const fondo = caja(`${cual}/bandeja`, cual, [x, SUELO, z], [ancho, 0.3, hondo], 'plastico', {
+    luz,
+    tono: -0.35,
+  });
   if (cual === 'arena') return [fondo];
   if (cual !== 'con-epsilon')
     return [
@@ -264,7 +267,7 @@ function bandeja(cual: Cual, estado: Estado): readonly Solido[] {
         seVe ? [x, SUELO + 0.3 + i * PISO, z] : [SISTEMA.x, 0.1, SISTEMA.z],
         seVe ? [ancho - 0.3, PISO - 0.04, hondo - 0.25] : [1, 0.1, 1],
         'papel',
-        { tono: i % 2 === 0 ? 0 : -0.2, luz: seVe ? luz : 0 },
+        { tono: i % 2 === 0 ? 0 : -0.45, luz: seVe ? luz : 0 },
       ),
     ),
   ];

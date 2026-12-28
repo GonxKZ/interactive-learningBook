@@ -146,8 +146,8 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Solo la suelta el programa',
         parrafos: [
-          '[Con el cable puesto y el montón lleno](caso:llena-con-el-cable), el recolector no puede llevarse la foto por mucha falta que haga el sitio, y el programa acaba parándose con un `OutOfMemoryError`. Quitarle algo que todavía puede leer sería peor, porque seguiría en marcha con un agujero donde había una foto.',
-          'La goma y el hilo tampoco se sueltan. Mientras haya cable, borrarlos no dejaría libre ni un byte.',
+          '[Con el cable puesto y el montón lleno](caso:llena-con-el-cable), [el recolector](recolector) no puede llevarse la foto por mucha falta que haga el sitio, y el programa acaba parándose con un `OutOfMemoryError`. Quitarle algo que todavía puede leer sería peor, porque seguiría en marcha con un agujero donde había una foto.',
+          '[La goma](blanda) y [el hilo](debil) tampoco se sueltan. Mientras haya cable, borrarlos no dejaría libre ni un byte.',
         ],
       },
       {
@@ -262,7 +262,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          '`new WeakReference<>(foto)` sabe cuál es la foto y no hace nada por conservarla. Cuando el recolector la mira y no ve cable ni goma, borra esta referencia y se lleva la foto, quede la memoria que quede.',
+          '`new WeakReference<>(foto)` sabe cuál es la foto y no hace nada por conservarla. Cuando [el recolector](recolector) la mira y no ve [cable](fuerte) ni [goma](blanda), borra esta referencia y se lleva la foto, quede la memoria que quede.',
         ],
       },
       {

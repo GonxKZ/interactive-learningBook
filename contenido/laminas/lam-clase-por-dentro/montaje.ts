@@ -135,7 +135,7 @@ const seMira = ({ mira }: Estado, pieza: string): boolean =>
   mira.some((una) => una === pieza || pieza.startsWith(`${una}/`));
 
 const SUELO = 0.4;
-const CUERPO = 1.27;
+const CUERPO = 1.29;
 /** Lo que queda en la mesa de lo que todavía no está. */
 const HUELLA = 0.08;
 const ALTO = 0.7;
@@ -379,7 +379,7 @@ function unaRacion(estado: Estado): readonly Solido[] {
           },
         ),
         caja(`cota-${String(i)}`, pieza, [x, base, Z_DEL_OBJETO.cotas], [BYTE.ancho, 0.05, 1.4], 'carton', {
-          impresos: [letra(String(i), i > 9 ? 1.32 : 1.27, [0, 0], { letra: 'interfaz' })],
+          impresos: [letra(String(i), 1.29, [0, 0], { letra: 'interfaz' })],
         }),
       ];
     }),
@@ -397,8 +397,10 @@ function unaRacion(estado: Estado): readonly Solido[] {
       'objeto/servida',
       [izquierda - 1, derecha + 1],
       nacidos < 3 ? '…' : servida ? 'true' : 'false',
+      { cuerpo: 1.22 },
     ),
     letrero('relleno', 'objeto/relleno', [derecha + 1.15, tramoDe('relleno')[1]], 'relleno', {
+      cuerpo: 1.22,
       letra: 'interfaz',
     }),
     laSiguiente(siguiente),

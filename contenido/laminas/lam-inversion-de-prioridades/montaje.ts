@@ -77,8 +77,9 @@ export const estadoDelPaso = pasosDe<Estado>({
     en('sin', 4, 'duena'),
     en('sin', 5, 'planificador'),
     en('sin', 12, 'parte-anadida'),
-    en('sin', 12, 'comprobacion', { decide: PLAZO, comprobado: 'no' }),
-    en('sin', TICS, 'reinicio', { decide: PLAZO, comprobado: 'no' }),
+    en('sin', 12, 'comprobacion', { comprobado: 'no' }),
+    // El último al que eligió el planificador sigue siendo el del 11.
+    en('sin', TICS, 'reinicio', { decide: PLAZO - 1, comprobado: 'no' }),
   ],
   'con-herencia': [
     en('herencia', 4, 'bc-dist'),
@@ -291,11 +292,12 @@ function plazo(estado: Estado): readonly Solido[] {
         },
       ),
     ),
+    // En dos renglones cabe entre el plazo y el botón.
     ...cartela(
       'comprobacion',
       'comprobacion',
-      [xDe(PLAZO) + 3.6, alto, zDe(4) - 0.6],
-      { renglones: [`¿acabó? ${comprobado ?? '…'}`], cuerpo: 0.95, ancho: 7, alza: 0.7 },
+      [xDe(PLAZO) + 2.45, alto, zDe(4) - 0.6],
+      { renglones: ['¿acabó?', comprobado ?? '…'], cuerpo: 0.95, ancho: 4.6 },
       { luz: luzDe(estado, 'comprobacion') },
     ),
     // El botón de volver a empezar, hundido o sin pulsar.

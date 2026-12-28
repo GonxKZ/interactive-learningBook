@@ -61,7 +61,7 @@ describe('las ranuras', () => {
 });
 
 it('en cada paso se enciende su pieza, y a medias la barra de su grupo', () => {
-  for (const { id, pasos } of lamina.recorridos ?? [])
+  for (const { id, pasos } of lamina.recorridos)
     for (const [i, { pieza }] of pasos.entries()) {
       const paso = montaje(estadoDelPaso(id, i)).solidos;
       expect(paso.find((uno) => uno.id === pieza)?.luz, pieza).toBe(1);

@@ -9,8 +9,11 @@ const pedir = <Clase extends Element>(donde: ParentNode, selector: string, clase
   throw new Error(`Falta «${selector}» en la tapa`);
 };
 
-/** Las teclas que en el libro pasan páginas. Cerrado, las de ir hacia delante lo abren y las demás no hacen nada. */
-const ADELANTE = new Set(['ArrowRight', 'PageDown', ' ', 'End']);
+/**
+ * Las teclas que en el libro pasan páginas. Cerrado, las de ir hacia delante lo abren y las demás no hacen nada. Intro
+ * también lo abre, porque es la que cualquiera prueba delante de un libro cerrado.
+ */
+const ADELANTE = new Set(['ArrowRight', 'PageDown', ' ', 'End', 'Enter']);
 const ATRAS = new Set(['ArrowLeft', 'PageUp', 'Home']);
 /** Lo que hay que mover el dedo para que sea llevarse la tapa y no tocarla. */
 const UMBRAL = 6;

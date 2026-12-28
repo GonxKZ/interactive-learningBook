@@ -26,8 +26,9 @@ const PARA_LLEGAR = 4000;
 /** Donde no hay tarjeta gráfica que valga, la tecla pasa la página: el descenso está grabado a la vuelta. */
 const DESCENSO = '#descenso';
 
-/** Si la página del ordenador es una de las que se ven. */
+/** Si la página del ordenador es una de las que se ven. Con la tapa puesta, o a medio abrir, no hay nada que pulsar. */
 function seVeLaTecla(): boolean {
+  if (document.documentElement.dataset['abierto'] === undefined) return false;
   const pagina = document.querySelector('.paginas .pliego[data-lado="derecha"]')?.getBoundingClientRect();
   return pagina !== undefined && pagina.left < innerWidth && pagina.right > 0;
 }

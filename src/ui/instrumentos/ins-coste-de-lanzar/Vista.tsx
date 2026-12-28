@@ -136,5 +136,5 @@ export default registrarVista(costeDeLanzar, {
   Vista,
   ajustes,
   // La que toca falla sola. Con esto falla la que quiera el lector.
-  acciones: () => [{ tipo: 'fallar' }],
+  acciones: () => [{ tipo: 'fallar' } as const],
 });

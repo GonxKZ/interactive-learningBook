@@ -16,8 +16,8 @@ const EN_EL_PERFIL: Readonly<Record<string, number>> = {
   ArrowUp: SEGUNDOS_POR_TECLA,
   ArrowLeft: -SEGUNDOS_POR_TECLA,
   ArrowDown: -SEGUNDOS_POR_TECLA,
-  PageDown: 4,
-  PageUp: -4,
+  PageUp: 4,
+  PageDown: -4,
   Home: -Infinity,
   End: Infinity,
 };
@@ -26,6 +26,8 @@ const EN_EL_PERFIL: Readonly<Record<string, number>> = {
 const PARA_LLEGAR = 4000;
 /** Donde no hay tarjeta gráfica que valga, la tecla pasa la página: el descenso está grabado a la vuelta. */
 const DESCENSO = '#descenso';
+/** Lo que ya tiene su tecla: con el foco en un enlace o en un botón, el espacio es suyo. */
+const CON_SU_TECLA = 'a:not([data-a-la-tecla]), button:not([data-intro])';
 
 /** Si la página del ordenador es una de las que se ven. Con la tapa puesta, o a medio abrir, no hay nada que pulsar. */
 function seVeLaTecla(): boolean {
@@ -109,6 +111,8 @@ function atenderAire(aire: HTMLElement, pase: Pase): void {
     'keydown',
     (evento) => {
       if (!pase.enMarcha || (evento.key !== ' ' && evento.key !== 'Escape')) return;
+      const enLoSuyo = evento.target instanceof Element && evento.target.closest(CON_SU_TECLA) !== null;
+      if (evento.key === ' ' && enLoSuyo) return;
       evento.preventDefault();
       if (evento.key === ' ') pase.alternar();
       else void pase.posar();

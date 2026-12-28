@@ -228,17 +228,17 @@ function enElArchivo(i: number): V3 {
 
 const COMO_ES: Readonly<Record<Que, { readonly material: Material; readonly tono: number }>> = {
   firma: { material: 'cobre', tono: 0 },
-  version: { material: 'oro', tono: 0 },
+  version: { material: 'cobre', tono: 0.4 },
   numeros: { material: 'carton', tono: -0.15 },
   letras: { material: 'papel', tono: 0 },
   abierta: { material: 'laca', tono: 0 },
   identidad: { material: 'oro', tono: 0 },
-  campos: { material: 'cobre', tono: 0 },
+  campos: { material: 'tungsteno', tono: 0 },
   metodo: { material: 'aluminio', tono: 0 },
   instrucciones: { material: 'resina', tono: 0 },
-  notas: { material: 'oro', tono: 0 },
+  notas: { material: 'ceramica', tono: 0 },
   lineas: { material: 'electrodo', tono: 0 },
-  atributos: { material: 'cobre', tono: 0 },
+  atributos: { material: 'oxido', tono: 0 },
 };
 /** Al separar las piezas, cada parte sube a su altura. */
 const ALZA: readonly (readonly [pieza: string, cuanto: number])[] = [
@@ -305,17 +305,17 @@ const ficha = (
     }),
   );
 
-/** Los rótulos del archivo: los de la cabecera, detrás, y los otros dos, encima de bytes que no hacen falta. */
+/** Los rótulos del archivo: los de la cabecera, detrás, y los otros dos, donde no tapan nada de lo que se abre. */
 function losRotulos(estado: Estado): readonly Solido[] {
   const izquierda = -ANCHO / 2 + 0.1;
   const ancho = (dice: string): number => paraLeer(dice, DEL_FONDO);
   const arriba = alturaDe(0) + 0.35;
   const [firma, version, titulo] = ['CAFEBABE', '65.0', 'Suma.class'];
-  const encima = (dice: string, pieza: string, fila: number): Solido =>
+  const encima = (dice: string, pieza: string, fila: number, x: number): Solido =>
     ficha(
       `rotulo/${pieza}`,
       pieza,
-      [izquierda + ancho(dice) / 2, alturaDe(fila - 1) + 0.3, DETRAS + (fila + 1) * LADO.z],
+      [x, alturaDe(fila - 1) + 0.3, DETRAS + (fila + 1) * LADO.z],
       // Sube más que los bytes que tiene delante, que si no lo tapan.
       { dice, veces: DEL_FONDO, luz: luzDe(pieza, estado), aparte: [0, 1.6, 0] },
     );
@@ -345,8 +345,8 @@ function losRotulos(estado: Estado): readonly Solido[] {
       veces: DEL_FONDO,
       material: 'resina',
     }),
-    encima('constantes', 'constantes', 6),
-    encima('métodos', 'metodos', 11),
+    encima('constantes', 'constantes', 8, ANCHO / 2 - 0.1 - ancho('constantes') / 2),
+    encima('métodos', 'metodos', 11, izquierda + ancho('métodos') / 2),
   ];
 }
 

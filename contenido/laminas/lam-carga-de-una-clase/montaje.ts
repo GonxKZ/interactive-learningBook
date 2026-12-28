@@ -93,10 +93,10 @@ const pasado = (paso: Paso, { hasta }: Estado): boolean => CAMINO.indexOf(hasta)
 /* ---- La escalera ---- */
 
 const ANCHO = 26;
-const ESCALON = { fondo: 2.5, baja: 0.62 } as const;
+const ESCALON = { fondo: 2.8, baja: 0.62 } as const;
 const PIE = 5.4;
 /** Donde acaban los cargadores y empieza el primer escalón. */
-const DELANTE = -7.2;
+const DELANTE = -8.2;
 const DE_LOS_CARGADORES = 3.1;
 const ESCALONES = ['nombre', 'clase', 'verificar', 'preparar', 'inicializar', 'lista', 'resolver'] as const;
 type Escalon = (typeof ESCALONES)[number];
@@ -174,7 +174,7 @@ const guardada = (id: string, pieza: string | null, [x, y, z]: V3, material: Mat
 const SUBE: Mas = { aparte: [0, 1.4, 0] };
 
 /** Lo de atrás queda más lejos y va más grande, para que en un móvil se lea igual. */
-const [DEL_FONDO, DE_ARRIBA] = [1.18, 1.1] as const;
+const [DEL_FONDO, DE_ARRIBA, DE_EN_MEDIO] = [1.22, 1.15, 1.05] as const;
 
 /* ---- Los cargadores ---- */
 
@@ -240,7 +240,7 @@ const elNombre = (estado: Estado): readonly Solido[] => {
 };
 
 const MEDIDA = `${String(PUNTO.length)} bytes`;
-const RELIEVE = { izquierda: 4.35, porFila: 17, x: 0.5, z: 0.3 } as const;
+const RELIEVE = { izquierda: 4.9, porFila: 16, x: 0.5, z: 0.3 } as const;
 const A_LO_LARGO = RELIEVE.porFila * RELIEVE.x;
 function losBytes(estado: Estado): readonly Solido[] {
   const luz = luzDe('bytes', estado);
@@ -327,8 +327,8 @@ function laClase(estado: Estado): readonly Solido[] {
   const [x, y, z] = enSuSitio(donde);
   const ancho = rota ? CORTA : CHAPA.ancho;
   const suelo = y + MOLDE + 0.25;
-  /** Por encima de los dientes de la tabla, que van delante. A la rota no le quedan. */
-  const [alza, atras] = rota ? [suelo, 0.3] : [suelo + 0.15, 0.72];
+  /** Detrás de los dientes de la tabla. A la rota no le quedan. */
+  const atras = rota ? 0.3 : 0.6;
   const conEstaticos = !rota && ETAPAS.indexOf(donde) >= ETAPAS.indexOf('preparar');
   const paso = (CHAPA.ancho - 0.3) / CONSTANTES;
   const nueva = donde === 'lista';
@@ -341,14 +341,14 @@ function laClase(estado: Estado): readonly Solido[] {
       'cobre',
       { luz, ...SUBE },
     ),
-    ficha('clase/nombre', 'clase', [x + 0.15, alza, z - atras], {
+    ficha('clase/nombre', 'clase', [x + 0.15, suelo, z - atras], {
       dice: NOMBRE,
       luz,
       material: rota ? 'resina' : 'papel',
       ...SUBE,
     }),
     conEstaticos
-      ? ficha('estaticos', 'clase/estaticos', [x + paraLeer(NOMBRE) + 0.25, alza, z - atras], {
+      ? ficha('estaticos', 'clase/estaticos', [x + paraLeer(NOMBRE) + 0.25, suelo, z - atras], {
           dice: dichoDe(nueva ? 1 : 0),
           luz: Math.max(luz, toca === 'preparar' || toca === 'inicializar' ? 1 : 0),
           ...SUBE,
@@ -382,13 +382,14 @@ function losRotulos(estado: Estado): readonly Solido[] {
     ficha(`rotulo/${pieza}`, pieza, enElEscalon(pieza, MARGEN), {
       dice: pieza,
       material,
-      veces: pieza === 'clase' ? DE_ARRIBA : 1,
+      veces: pieza === 'clase' ? DE_ARRIBA : pieza === 'verificar' ? DE_EN_MEDIO : 1,
       luz: luzDe(pieza, estado),
       ...SUBE,
     });
   const util = (pieza: Etapa, dice: string): Solido =>
     ficha(`util/${pieza}`, pieza, enElEscalon(pieza, UTIL), {
       dice,
+      veces: DE_EN_MEDIO,
       luz: luzDe(pieza, estado),
       ...SUBE,
     });

@@ -51,6 +51,8 @@ const SUELO = 0.4;
 const CUERPO = 1.3;
 /** El de los rótulos: tocando una sección se lee el suyo sin tener que acercarse más. */
 const DE_ROTULO = 1.65;
+/** Los nombres de las columnas, que en un teléfono son lo primero que se pierde. */
+const DE_COLUMNA = 1.4;
 
 /* — La tira, a escala ————————————————————————————————————————————————————————————— */
 
@@ -210,12 +212,16 @@ const renglonZ = (i: number): number => ROTULO_Z + 4.05 + i * RENGLON;
 const FRENTE = renglonZ(3) + 1.25;
 
 /** Lo que va escrito en cada columna, desde el centro de un renglón. */
-const enColumnas = (columnas: readonly Columna[], dice: readonly string[]): readonly Impreso[] =>
+const enColumnas = (
+  columnas: readonly Columna[],
+  dice: readonly string[],
+  cuerpo = CUERPO,
+): readonly Impreso[] =>
   columnas.flatMap(([, ancho], i) => {
     const antes = deColumnas(columnas.slice(0, i));
     return dice[i] === undefined
       ? []
-      : [letra(dice[i], CUERPO, [antes + ancho / 2 - deColumnas(columnas) / 2, 0])];
+      : [letra(dice[i], cuerpo, [antes + ancho / 2 - deColumnas(columnas) / 2, 0])];
   });
 
 const pliegoX = (cual: Seccion): number => {
@@ -258,8 +264,9 @@ function pliegos({ mira, lee = [], relleno = false }: Estado): readonly Solido[]
           ...enColumnas(
             columnas,
             columnas.map(([titulo]) => titulo),
+            DE_COLUMNA,
           ).map((uno) => ({ ...uno, en: [uno.en[0] + izquierda + mide / 2 - x, 0] as const })),
-          ...(conHueco ? [letra('hueco', CUERPO, [huecoX(pliego), 0])] : []),
+          ...(conHueco ? [letra('hueco', DE_COLUMNA, [huecoX(pliego), 0])] : []),
         ],
       }),
       ...suyos.flatMap(({ id, pieza: deQuien, dice }, i): readonly Solido[] => {

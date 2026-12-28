@@ -142,7 +142,12 @@ function Trozos({ estado, pieza }: Pick<Props, 'estado' | 'pieza'>) {
               {trozo.clase === 'parte' && LETRAS.charAt(trozo.cual)}
             </i>
             <span>{comoSeLlama(trozo)}</span>
-            <b data-valor>{puesto ? dondeEsta(trozo) : 'por poner'}</b>
+            <span className="tamano__sitio">
+              <b data-callado aria-hidden>
+                {dondeEsta(trozo)}
+              </b>
+              <b data-valor>{puesto ? dondeEsta(trozo) : 'por poner'}</b>
+            </span>
           </span>
         );
       })}
@@ -157,7 +162,11 @@ function Vista({ estado, pieza, paso }: Props) {
       <div className="tamano" {...pieza('memoria')}>
         <p className="tamano__titulo">
           <code>{escribir(estado)}</code>
-          <span data-callado={acabado ? undefined : ''}> mide {tamanoDe(estado)}</span>
+          <span data-callado={acabado ? undefined : ''}>
+            {' '}
+            mide{'\u00A0'}
+            {tamanoDe(estado)}
+          </span>
         </p>
         <Barra estado={estado} pieza={pieza} />
         <Trozos estado={estado} pieza={pieza} />

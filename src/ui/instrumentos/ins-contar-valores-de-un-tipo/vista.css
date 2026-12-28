@@ -66,6 +66,7 @@
 
   .contar__rejilla .contar__columna {
     align-self: end;
+    padding-inline: 0.1875rem;
     text-align: center;
   }
 
@@ -191,7 +192,12 @@
 
     .contar__rejilla,
     .contar__rejilla[data-suma] {
-      grid-template-columns: minmax(1.5rem, 1fr) repeat(var(--columnas), minmax(var(--dedo), 1fr));
+      inline-size: auto;
+      grid-template-columns: minmax(1.5rem, max-content) repeat(var(--columnas), minmax(var(--dedo), 1fr));
+    }
+
+    .contar__rejilla .contar__columna {
+      padding-inline: 0;
     }
   }
 }

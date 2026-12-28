@@ -124,13 +124,16 @@ const lamina: Lamina = {
       CLICK,
       ['16', '10006'],
     ),
-    cambio(
-      'mitad',
-      'bucles',
-      'La división, fuera',
-      '`mitad.1 = div_e fuerza.1, 2`, en el bloque de antes del bucle.',
-      'Se hace una vez, y vale para todos los golpes.',
-    ),
+    {
+      ...cambio(
+        'mitad',
+        'bucles',
+        'La división, fuera',
+        '`mitad.1 = div_e fuerza.1, 2`, en el bloque de antes del bucle.',
+        'Se hace una vez, y vale para todos los golpes.',
+      ),
+      sinElla: 'Con mil golpes, la misma división se haría mil veces.',
+    },
     cambio(
       'producto',
       'bucles',

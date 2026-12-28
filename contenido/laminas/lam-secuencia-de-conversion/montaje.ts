@@ -201,10 +201,10 @@ const PROPIAS = {
 
 /** El nombre de cada peldaño, un ejemplo y su cuerpo: los de detrás están más lejos y llevan la letra más grande. */
 const RANGOS = [
-  ['exacta', 'exacta', 'int a int', 1.45, 1.4],
-  ['promocion', 'promoción', 'char a int', 1.4, 1.34],
-  ['conversion', 'conversión', 'int a double', 1.35, 1.28],
-  ['usuario', 'usuario', 'texto a string', 1.3, 1.2],
+  ['exacta', 'exacta', 'int a int', 1.66, 1.42],
+  ['promocion', 'promoción', 'char a int', 1.53, 1.36],
+  ['conversion', 'conversión', 'int a double', 1.42, 1.3],
+  ['usuario', 'usuario', 'texto a string', 1.33, 1.22],
   ['puntos', 'f(...)', 'lo que sea', 1.3, 1.2],
 ] as const;
 export type Rango = (typeof RANGOS)[number][0];
@@ -309,9 +309,9 @@ export const PASOS: Readonly<Record<string, readonly Estado[]>> = {
 export const estadoDelPaso = pasosDe(PASOS) satisfies EstadoDelPaso<Estado>;
 
 const SUELO = 0.4;
-const CUERPO = 1.3;
+const CUERPO = 1.39;
 /** Las cabeceras están detrás, y al mirar la fila de más adelante tienen que leerse también en un teléfono. */
-const DE_CABECERA = 1.64;
+const DE_CABECERA = 1.72;
 /** En una ficha, la letra es tan grande como deje el renglón más largo. */
 const cuerpoQueCabe = (renglones: readonly string[], ancho: number): number =>
   Math.min(CUERPO, ancho / (0.6 * Math.max(1, ...renglones.map((texto) => texto.length))));

@@ -53,7 +53,7 @@ function enVuelo(estado: Estado): Suya {
   return {
     nombre: 'En vuelo',
     valor: vuelan.length === 0 ? 'ninguno' : vuelan.join(', '),
-    explicacion: `Los que están empezados y sin acabar. Se permite${tope === 1 ? ' uno' : `n ${String(tope)}`}, y cada uno usa siempre sus propios recursos.`,
+    explicacion: `Los que están empezados y sin acabar. Se permite${tope === 1 ? ' uno' : `n ${String(tope)}`}. Hay una copia de los datos por hueco, y el ${String(tope + 1)} usa la que dejó el 1.`,
   };
 }
 

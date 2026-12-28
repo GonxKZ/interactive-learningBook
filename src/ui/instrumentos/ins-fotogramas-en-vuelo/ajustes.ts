@@ -34,6 +34,7 @@ export const ajustes: readonly Ajuste<Configuracion>[] = [
     clase: 'activar',
     id: 'tropieza',
     rotulo: 'La CPU se atasca 24 ms con el quinto',
+    ayuda: 'Se nota al salir el quinto. Al final, las tres cuentas son ya las del octavo.',
     leer: ({ tropieza }) => tropieza,
     poner: (configuracion, tropieza) => ({ ...configuracion, tropieza }),
   },

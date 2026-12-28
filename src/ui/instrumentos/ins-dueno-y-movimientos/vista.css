@@ -5,7 +5,7 @@
   .duenos {
     --alto-de-fila: 1.875rem;
     /* Primero cabe el código, y los carriles se reparten lo que queda. */
-    --ancho-de-via: clamp(1.625rem, (100cqi - 10.5rem) / var(--vias), 2.5rem);
+    --ancho-de-via: clamp(1.625rem, (100cqi - 11rem) / var(--vias), 2.5rem);
 
     display: grid;
     align-content: start;
@@ -25,7 +25,6 @@
 
   .duenos__fila {
     display: grid;
-
     grid-template-columns: minmax(0, 1fr) calc(var(--vias) * var(--ancho-de-via));
     min-block-size: var(--alto-de-fila);
   }
@@ -100,7 +99,6 @@
     align-content: center;
     justify-items: center;
     inline-size: var(--ancho-de-via);
-
     font-size: var(--letra-chica);
     line-height: 1.15;
   }

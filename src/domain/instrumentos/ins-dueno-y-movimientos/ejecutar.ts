@@ -22,7 +22,8 @@ interface Hueco {
 }
 /** Los que se copian solos. */
 type Copia =
-  | { readonly clase: 'numero'; readonly n: bigint }
+  /** Una longitud no tiene signo. Lo que se calcula con ella, tampoco. */
+  | { readonly clase: 'numero'; readonly n: bigint; readonly sinSigno: boolean }
   | { readonly clase: 'logico'; readonly si: boolean }
   | { readonly clase: 'trozo'; readonly texto: string }
   | { readonly clase: 'referencia'; readonly a: Hueco; readonly de: string }
@@ -43,10 +44,11 @@ interface Propio {
   dentro: Dentro;
 }
 type Valor = Propio | Copia;
+type Numero = Extract<Copia, { clase: 'numero' }>;
 
 const NADA: Copia = { clase: 'nada' };
 const esPropio = (valor: Valor | null): valor is Propio => valor !== null && 'id' in valor;
-const numero = (n: bigint): Copia => ({ clase: 'numero', n });
+const numero = (n: bigint, sinSigno = false): Numero => ({ clase: 'numero', n, sinSigno });
 const logico = (si: boolean): Copia => ({ clase: 'logico', si });
 
 const huecosDe = (dentro: Dentro): readonly Hueco[] => {
@@ -105,7 +107,8 @@ export interface Variable {
   readonly id: string;
   /** Está vacío en el valor que presta un `let` sin que nadie le haya puesto nombre: `let r = &String::new();`. */
   readonly nombre: string;
-
+  /** La primera que se llama así, la segunda… Cada vuelta de un bucle estrena las suyas. */
+  readonly vez: number;
   /** La línea en la que se declara. */
   readonly linea: number;
   /** Cuántas variables vivas había delante de ella en su función. */
@@ -124,7 +127,9 @@ export interface Llamada {
   readonly variables: readonly Variable[];
 }
 
-export type Porque = 'llave' | 'asignar' | 'drop' | 'vaciar' | 'nadie' | 'panico';
+/** Cómo se sale de un bloque: por su llave, desde una línea de dentro o porque el programa se viene abajo. */
+export type Cierre = 'llave' | 'salir' | 'panico';
+export type Porque = Cierre | 'asignar' | 'drop' | 'vaciar' | 'nadie';
 export type Hecho =
   /** Un valor recién hecho, o que acaba de salir de una función, ya tiene dueño. */
   | { readonly que: 'tiene'; readonly variable: string; readonly valor: Visto }
@@ -150,11 +155,12 @@ export type Hecho =
       readonly orden: number;
     }
   | { readonly que: 'mira'; readonly nombres: readonly string[] }
-  | { readonly que: 'cambia'; readonly variable: string }
+  /** `por` es la referencia con la que se ha llegado, si no se ha escrito el nombre de la que cambia. */
+  | { readonly que: 'cambia'; readonly variable: string; readonly por: string | null }
   | { readonly que: 'declara'; readonly variable: string }
   | { readonly que: 'decide'; readonly si: boolean }
   /** Se cierra una llave. Las `vacias` ya no tenían nada. */
-  | { readonly que: 'cierra'; readonly vacias: readonly string[] }
+  | { readonly que: 'cierra'; readonly vacias: readonly string[]; readonly porque: Cierre }
   | { readonly que: 'se-para'; readonly porque: string };
 
 export interface Paso {
@@ -168,11 +174,18 @@ export interface Paso {
  * llevado: un programa que compila no llega nunca a eso.
  */
 export type Final = 'bien' | 'panico' | 'sin-acabar' | 'parado' | 'vacio';
+export interface Pisada {
+  readonly linea: number;
+  /** Los pasos que se habían dado al llegar a ella por primera vez. */
+  readonly antes: number;
+}
 export interface Ejecucion {
   readonly pasos: readonly Paso[];
   readonly final: Final;
   /** La línea en la que se ha quedado. */
   readonly linea: number;
+  /** Las líneas por las que se ha pasado, también las que no dan ningún paso. */
+  readonly pisadas: readonly Pisada[];
 }
 
 /* — Ejecutar ————————————————————————————————————————————————————————————————————— */
@@ -184,6 +197,7 @@ const LLAMADAS_COMO_MUCHO = 20;
 interface Declarada {
   readonly id: string;
   readonly nombre: string;
+  readonly vez: number;
   readonly linea: number;
   readonly puesto: number;
   readonly hueco: Hueco;
@@ -207,14 +221,19 @@ class Fin extends Error {
   }
 }
 /** Lo que hace que un bloque se quede a medias. */
-type Salida = { readonly como: 'break' | 'continue' } | { readonly como: 'return'; readonly valor: Valor };
+type Salida =
+  | { readonly como: 'break' | 'continue' }
+  /** `alFinal` es el valor que da un cuerpo sin escribir `return`, y entonces se sale por la llave. */
+  | { readonly como: 'return'; readonly valor: Valor; readonly alFinal: boolean };
 
+/** Lo que se pone en el sitio del nombre cuando lo prestado es un valor recién calculado. */
+export const SIN_NOMBRE = '…';
 /** Lo que se escribe para nombrar un sitio: `p.nombre`, `v[…]`, `*caja`. */
 function escribir(expresion: Expresion): string {
   if (expresion.clase === 'variable') return expresion.nombre;
   if (expresion.clase === 'campo') return `${escribir(expresion.de)}.${expresion.campo}`;
   if (expresion.clase === 'indice') return `${escribir(expresion.de)}[…]`;
-  return expresion.clase === 'seguir' ? `*${escribir(expresion.de)}` : '…';
+  return expresion.clase === 'seguir' ? `*${escribir(expresion.de)}` : SIN_NOMBRE;
 }
 /** La variable de la que cuelga un sitio, si cuelga de alguna. */
 function raizDe(expresion: Expresion): string | null {
@@ -236,9 +255,11 @@ class Ejecutor {
   private readonly campos: ReadonlyMap<string, readonly string[]>;
   private readonly noPasar: ReadonlySet<number>;
   private readonly marcos: Marco[] = [];
+  private readonly pisadas: Pisada[] = [];
   private hechos: Hecho[] = [];
   private valores = 0;
-  private variables = 0;
+  /** Cuántas se han declarado con cada nombre. */
+  private readonly variables = new Map<string, number>();
   private llamadas = 0;
   private destruidos = 0;
   private linea = 1;
@@ -253,13 +274,16 @@ class Ejecutor {
     const principal = this.funciones.get('main');
     let final: Final = 'bien';
     try {
-      if (principal !== undefined) this.entrar(principal, [], []);
+      if (principal !== undefined) {
+        this.pisar(principal.linea);
+        this.entrar(principal, [], []);
+      }
     } catch (error) {
       if (!(error instanceof Fin)) throw error;
       ({ final } = error);
       if (final === 'panico') this.deshacer(error.message);
     }
-    return { pasos: this.pasos, final, linea: this.linea };
+    return { pasos: this.pasos, final, linea: this.linea, pisadas: this.pisadas };
   }
 
   /* — Apuntar — */
@@ -271,6 +295,20 @@ class Ejecutor {
   }
   private apunta(hecho: Hecho): void {
     this.hechos.push(hecho);
+  }
+  private pisar(linea: number): void {
+    if (this.pisadas.some((una) => una.linea === linea)) return;
+    this.pisadas.push({ linea, antes: this.pasos.length });
+  }
+  /** Ha cambiado lo que hay en una variable o, si es una referencia, lo que hay donde ella dice. */
+  private cambiado(quien: string): void {
+    const { valor } = this.buscar(quien).hueco;
+    const deOtra = valor !== null && !esPropio(valor) && valor.clase === 'referencia';
+    this.apunta({
+      que: 'cambia',
+      variable: deOtra ? valor.de.replace(/^mut /u, '') : quien,
+      por: deOtra ? quien : null,
+    });
   }
   /** Cierra el paso con lo que se haya apuntado. Si no ha pasado nada que se vea, no hay paso. */
   private paso(linea: number): void {
@@ -311,7 +349,7 @@ class Ejecutor {
     this.apunta({ que: 'destruye', valor: this.ver(valor), de, porque, orden: this.destruidos });
   }
   /** Se va de un ámbito, de la última variable a la primera. Cada una que se destruye es un paso. */
-  private cerrar(linea: number, porque: 'llave' | 'panico' = 'llave'): void {
+  private cerrar(linea: number, porque: Cierre): void {
     const suyas = this.marco.ambitos.at(-1) ?? [];
     const vacias: string[] = [];
     const habia = suyas.length > 0;
@@ -326,9 +364,21 @@ class Ejecutor {
       this.destruir(valor, una.nombre === '' ? null : una.nombre, porque);
       destruidas += 1;
     }
-    if (habia && (destruidas === 0 || vacias.length > 0)) this.apunta({ que: 'cierra', vacias });
+    // Si en esta misma línea se acaba de cerrar otro bloque, no se repite que aquí no hay nada.
+    const seRepite = this.acabaDeCerrar(linea);
+    if (vacias.length > 0 || (habia && destruidas === 0 && !seRepite))
+      this.apunta({ que: 'cierra', vacias, porque });
     this.paso(linea);
     this.marco.ambitos.pop();
+  }
+  private acabaDeCerrar(linea: number): boolean {
+    const ultimo = this.pasos.at(-1);
+    return (
+      ultimo?.linea === linea &&
+      ultimo.hechos.some(
+        (hecho) => hecho.que === 'cierra' || (hecho.que === 'destruye' && hecho.porque === 'llave'),
+      )
+    );
   }
   /** Un pánico va cerrando las funciones de dentro afuera, y destruye lo que encuentra en ellas. */
   private deshacer(porque: string): void {
@@ -350,10 +400,13 @@ class Ejecutor {
 
   private declarar(nombre: string, linea: number, valor: Valor | null): Declarada {
     const { ambitos } = this.marco;
-    this.variables += 1;
+    const vez = (this.variables.get(nombre) ?? 0) + 1;
+    this.variables.set(nombre, vez);
     const suya: Declarada = {
-      id: `variable-${this.variables}`,
+      // Con el nombre y la vez, otra `a` no le quita su identificador a la que ya estaba.
+      id: `variable-${vez}${enUnIdentificador(nombre)}`,
       nombre,
+      vez,
       linea,
       puesto: ambitos.flat().length,
       hueco: { valor },
@@ -498,17 +551,24 @@ class Ejecutor {
     const valor = this.valor(expresion);
     return !esPropio(valor) && valor.clase === 'logico' && valor.si;
   }
+  private calcular(operador: '+' | '-' | '*', una: Numero, otra: Numero): Numero {
+    const [a, b] = [una.n, otra.n];
+    const da = operador === '+' ? a + b : operador === '-' ? a - b : a * b;
+    const sinSigno = una.sinSigno || otra.sinSigno;
+    if (sinSigno && da < 0n)
+      throw new Fin('panico', `\`${String(a)} - ${String(b)}\` baja de cero, y una longitud no puede`);
+    return numero(da, sinSigno);
+  }
   private operar({ operador, izquierda, derecha }: Expresion & { clase: 'operar' }): Valor {
     if (operador === '&&') return logico(this.siNo(izquierda) && this.siNo(derecha));
     if (operador === '||') return logico(this.siNo(izquierda) || this.siNo(derecha));
-    const [a, b] = [this.cifra(izquierda), this.cifra(derecha)];
+    const [una, otra] = [this.cifra(izquierda), this.cifra(derecha)];
+    const [a, b] = [una.n, otra.n];
     switch (operador) {
       case '+':
-        return numero(a + b);
       case '-':
-        return numero(a - b);
       case '*':
-        return numero(a * b);
+        return this.calcular(operador, una, otra);
       case '==':
         return logico(a === b);
       case '!=':
@@ -523,11 +583,12 @@ class Ejecutor {
         return logico(a >= b);
     }
   }
-  private cifra(expresion: Expresion): bigint {
+  /** Un `false` es menor que un `true`, y al compararlos se cuentan como 0 y 1. */
+  private cifra(expresion: Expresion): Numero {
     const suelto: Hueco = { valor: this.valor(expresion) };
     const valor = this.lleno(this.hasta(null, suelto));
-    if (esPropio(valor)) return 0n;
-    return valor.clase === 'numero' ? valor.n : valor.clase === 'logico' && valor.si ? 1n : 0n;
+    if (!esPropio(valor) && valor.clase === 'numero') return valor;
+    return numero(!esPropio(valor) && valor.clase === 'logico' && valor.si ? 1n : 0n);
   }
 
   /* — Funciones y métodos — */
@@ -589,7 +650,7 @@ class Ejecutor {
       });
     this.paso(linea);
     const salida = this.bloque(cuerpo, true);
-    this.cerrar(salida.linea);
+    this.cerrar(salida.linea, porDonde(salida.como));
     this.marcos.pop();
     this.linea = llama?.linea ?? this.linea;
     return salida.como?.como === 'return' ? salida.como.valor : NADA;
@@ -604,13 +665,13 @@ class Ejecutor {
     if (!esPropio(valor)) {
       // Un `&str` solo se mide y se copia.
       const texto = valor.clase === 'trozo' ? valor.texto : '';
-      if (metodo === 'len') return numero(BigInt(bytesDeTexto(texto)));
+      if (metodo === 'len') return numero(BigInt(bytesDeTexto(texto)), true);
       if (metodo === 'is_empty') return logico(texto === '');
       return this.nuevo({ clase: 'string', texto });
     }
     const { dentro } = valor;
     const cambia = (): void => {
-      if (quien !== null) this.apunta({ que: 'cambia', variable: quien });
+      if (quien !== null) this.cambiado(quien);
     };
     if (metodo === 'clone' || metodo === 'to_string') {
       const otro = this.clonar(valor);
@@ -620,7 +681,7 @@ class Ejecutor {
     }
     if (dentro.clase === 'string') {
       const { texto } = dentro;
-      if (metodo === 'len') return numero(BigInt(bytesDeTexto(texto)));
+      if (metodo === 'len') return numero(BigInt(bytesDeTexto(texto)), true);
       if (metodo === 'is_empty') return logico(texto === '');
       valor.dentro = {
         clase: 'string',
@@ -638,7 +699,7 @@ class Ejecutor {
     const enLaCasilla = (cual: number): string => `${escribir(de)}[${cual}]`;
     switch (metodo) {
       case 'len':
-        return numero(BigInt(elementos.length));
+        return numero(BigInt(elementos.length), true);
       case 'is_empty':
         return logico(elementos.length === 0);
       case 'push':
@@ -698,21 +759,20 @@ class Ejecutor {
   ): { readonly como: Salida | null; readonly linea: number } {
     this.marco.ambitos.push([]);
     let como: Salida | null = null;
-    let linea = cierra;
     for (const sentencia of sentencias) {
       como = this.sentencia(sentencia, conValor);
-      if (como === null) continue;
-      // De un `if` que da el valor de la función se sale por su llave.
-      linea = sentencia.clase === 'si' ? this.linea : sentencia.linea;
-      break;
+      if (como !== null) break;
     }
     if (como === null && valor !== null && conValor) {
       this.empezar(valor.linea);
-      como = { como: 'return', valor: this.devolver(valor) };
+      como = { como: 'return', valor: this.devolver(valor), alFinal: true };
     }
+    const porque = porDonde(como);
+    if (porque === 'llave') this.pisar(cierra);
     if (como === null) this.linea = cierra;
-    this.cerrar(como === null || valor !== null ? cierra : linea);
-    return { como, linea: como === null || valor !== null ? cierra : linea };
+    const linea = porque === 'llave' ? cierra : this.linea;
+    this.cerrar(linea, porque);
+    return { como, linea };
   }
   private empezar(linea: number): void {
     if (this.noPasar.has(linea)) {
@@ -721,6 +781,7 @@ class Ejecutor {
     }
     this.linea = linea;
     this.marco.linea = linea;
+    this.pisar(linea);
   }
   private devolver(expresion: Expresion): Valor {
     const valor = this.valor(expresion);
@@ -767,13 +828,9 @@ class Ejecutor {
       case 'operar-y-asignar': {
         const cuanto = this.cifra(sentencia.valor);
         const hueco = this.hasta(null, this.lugar(sentencia.lugar));
-        const valor = this.lleno(hueco);
-        const antes = !esPropio(valor) && valor.clase === 'numero' ? valor.n : 0n;
-        const { operador } = sentencia;
-        hueco.valor = numero(
-          operador === '+' ? antes + cuanto : operador === '-' ? antes - cuanto : antes * cuanto,
-        );
-        this.apunta({ que: 'cambia', variable: raizDe(sentencia.lugar) ?? escribir(sentencia.lugar) });
+        hueco.valor = this.calcular(sentencia.operador, this.cifra(sentencia.lugar), cuanto);
+        const quien = raizDe(sentencia.lugar);
+        if (quien !== null) this.cambiado(quien);
         break;
       }
       case 'expresion':
@@ -781,14 +838,17 @@ class Ejecutor {
         if (this.hechos.length === 0) this.mira([sentencia.valor]);
         break;
       case 'mostrar':
-        for (const uno of sentencia.valores) if (!esLugar(uno)) this.lugar(uno);
+        for (const uno of sentencia.valores) this.lugar(uno);
         this.mira(sentencia.valores);
         break;
       case 'si': {
         const si = this.siNo(sentencia.condicion);
         this.apunta({ que: 'decide', si });
         this.acabar(linea);
-        const rama = si ? sentencia.entonces : sentencia.siNo;
+        const { entonces, siNo } = sentencia;
+        // Al otro bloque se entra por la línea del `else`, que es la que cierra el primero.
+        if (!si && siNo !== null) this.pisar(entonces.cierra);
+        const rama = si ? entonces : siNo;
         return rama === null ? null : this.bloque(rama, conValor).como;
       }
       case 'mientras':
@@ -803,6 +863,7 @@ class Ejecutor {
         return {
           como: 'return',
           valor: sentencia.valor === null ? NADA : this.devolver(sentencia.valor),
+          alFinal: false,
         };
     }
     this.acabar(linea);
@@ -847,6 +908,14 @@ class Ejecutor {
   private vueltas = 0;
 }
 
+/** Los nombres llevan rayas bajas y a veces mayúsculas, que en un identificador de pieza no caben: va su número. */
+const enUnIdentificador = (nombre: string): string =>
+  nombre.replaceAll(/[a-z\d]+|[^a-z\d]/gu, (trozo) =>
+    /^[a-z\d]/u.test(trozo) ? `-${trozo}` : `/${trozo.codePointAt(0) ?? 0}`,
+  );
+/** Con un `return`, un `break` o un `continue` se sale desde su línea, sin llegar a la llave. */
+const porDonde = (como: Salida | null): Cierre =>
+  como === null || (como.como === 'return' && como.alFinal) ? 'llave' : 'salir';
 /** El nombre de algo que está dentro de lo que se va a guardar en `a`. */
 const enElSitio = (a: string | null, trozo: string): string | null =>
   a === null ? null : trozo === '' ? `*${a}` : `${a}${trozo}`;

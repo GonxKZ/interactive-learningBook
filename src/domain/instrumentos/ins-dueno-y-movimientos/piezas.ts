@@ -74,10 +74,32 @@ export const idsDeTodo = (estado: Estado): readonly IdPieza[] => [
   ]),
 ];
 
+/** Lo que se dice de una línea que no ha cambiado nada, o a la que no se ha llegado. */
+function decirSinCambio(
+  { funciones, noSeLee, ejecucion, dados }: Estado,
+  linea: number,
+  texto: string,
+): string {
+  if (noSeLee !== null) return 'El programa no se entiende, y así no se ejecuta ninguna línea.';
+  if (funciones.every((una) => linea < una.linea || linea > una.cuerpo.cierra))
+    return 'Dice cómo es una estructura. Aquí no se ejecuta nada.';
+  const acabado = dados >= ejecucion.pasos.length;
+  const pisada = ejecucion.pisadas.find((una) => una.linea === linea);
+  if (pisada === undefined && acabado) return 'No se ha pasado por aquí.';
+  if (pisada === undefined || (pisada.antes >= dados && !acabado)) return 'Todavía no se ha llegado aquí.';
+  if (texto === 'break;') return 'Por aquí se sale del bucle.';
+  if (texto === 'continue;') return 'Por aquí se vuelve al principio del bucle.';
+  return 'Al pasar por aquí no cambia nada.';
+}
+
 function examinarLinea(estado: Estado, linea: number): PiezaViva {
   const texto = estado.codigo.split('\n')[linea - 1]?.trim() ?? '';
   const { pasos } = estado.ejecucion;
-  const pasado = pasos.slice(0, estado.dados).findLast((uno) => uno.linea === linea);
+  // La última vez que se ha pasado por ella, que pueden ser varios pasos: en una llave, uno por cada destruido.
+  const dados = pasos.slice(0, estado.dados);
+  const ultimo = dados.findLastIndex((uno) => uno.linea === linea);
+  const primero = dados.findLastIndex((uno, cual) => cual < ultimo && uno.linea !== linea) + 1;
+  const pasado = dados.slice(primero, ultimo + 1);
   const fallo = estado.fallos.find((uno) => uno.linea === linea);
   const actual = pasoActual(estado)?.linea === linea;
   // Lo que no compila solo se cuenta cuando se ha llegado al final: antes está por descubrir.
@@ -90,18 +112,23 @@ function examinarLinea(estado: Estado, linea: number): PiezaViva {
     valor: `${texto}${seSabe ? ', y no compila' : actual ? ', la que se acaba de ejecutar' : ''}`,
     explicacion: seSabe
       ? fallo.porque
-      : pasado === undefined
-        ? 'Todavía no se ha llegado aquí.'
-        : pasado.hechos.map(decirElHecho).join(' '),
+      : pasado.length === 0
+        ? decirSinCambio(estado, linea, texto)
+        : pasado
+            .flatMap(({ hechos }) => hechos)
+            .map(decirElHecho)
+            .join(' '),
   };
 }
 
-function examinarVariable({ id, nombre, linea, tiene, estrenada }: Variable): PiezaViva {
+function examinarVariable({ id, nombre, vez, linea, tiene, estrenada }: Variable): PiezaViva {
   const conDueno = tiene !== null && tiene.id !== null;
+  const cual = nombre === '' ? 'valor sin nombre' : `variable \`${nombre}\``;
+  const articulo = nombre === '' ? (vez === 1 ? 'Un' : `El ${vez}.º`) : vez === 1 ? 'La' : `La ${vez}.ª`;
   return {
     ...SUELTA,
     id,
-    nombre: nombre === '' ? 'Un valor sin nombre' : `La variable \`${nombre}\``,
+    nombre: `${articulo} ${cual}`,
     valor: tiene === null ? (estrenada ? 'vacía' : 'sin ningún valor todavía') : `\`${tiene.dice}\``,
     explicacion:
       tiene === null
@@ -198,7 +225,6 @@ export function examinar(estado: Estado, id: IdPieza): PiezaViva | null {
       partes: suyos.map((uno) => `valor-${uno.id}`),
     };
   }
-
   const suyo = valores.find((uno) => `valor-${uno.id}` === id);
   return suyo === undefined ? null : examinarValor(valores, suyo);
 }

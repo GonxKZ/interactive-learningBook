@@ -10,7 +10,6 @@ import type { Ejecucion, Hecho } from './ejecutar.ts';
 import { cuantosPasos, pasoActual, porQueSePara } from './estado.ts';
 import type { Estado, Fallo } from './estado.ts';
 import { examinar, idDeValor, idsDe, idsDeTodo, laVariable, variablesDe } from './piezas.ts';
-
 import { cambiar } from './programa.ts';
 import type { Cambio } from './programa.ts';
 import { decirElCambio, decirElHecho, decirLoQueHay } from './textos.ts';
@@ -35,7 +34,7 @@ export type Suceso =
   | ({ readonly tipo: 'vuelve' } & ConPiezas)
   | { readonly tipo: 'no-se-puede'; readonly texto: string };
 
-const SIN_PASOS: Ejecucion = { pasos: [], final: 'bien', linea: 1 };
+const SIN_PASOS: Ejecucion = { pasos: [], final: 'bien', linea: 1, pisadas: [] };
 
 function leer(codigo: string): Omit<Estado, 'dados'> {
   const programa = leerPrograma(codigo);
@@ -87,7 +86,6 @@ function deQuienes(hecho: Hecho, antes: Estado, estado: Estado): readonly IdPiez
       const suya = laVariable(antes, hecho.de);
       return [...(suya === null ? [] : [suya]), ...idDeValor(hecho.valor)];
     }
-
     case 'mira':
       return hecho.nombres.flatMap(variable);
     case 'cambia':

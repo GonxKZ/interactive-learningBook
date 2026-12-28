@@ -1047,11 +1047,15 @@ function luces({ recorrido, paso }: Estado): ReadonlyMap<string, number> {
 
 /** Lo que no se enciende aunque se hable de su pieza: lo que se ha roto o se ha cerrado, y los huecos vacíos. */
 const APAGADOS = /^(?:mancha|parado|cerrado|casillas)/;
+/** Los hilos por los que se pide algo. Se encienden cuando se pide, y no por hablar de quien los usa. */
+const DE_PEDIR =
+  /^(?:mono-(?:entra|mira|llama|ordena)|micro-ordena|exo-(?:pide|mira|lee|pide-que-devuelva))$/;
 
 export function montaje(estado: Estado): Montaje {
   const luz = luces(estado);
   const conLuz = (uno: Solido): Solido => {
-    const suya = uno.pieza === undefined || APAGADOS.test(uno.id) ? undefined : luz.get(uno.pieza);
+    const siempreIgual = APAGADOS.test(uno.id) || DE_PEDIR.test(uno.id);
+    const suya = uno.pieza === undefined || siempreIgual ? undefined : luz.get(uno.pieza);
     return suya === undefined ? uno : { ...uno, luz: Math.max(suya, uno.luz ?? 0) };
   };
   return {

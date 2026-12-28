@@ -13,10 +13,19 @@ const lamina: Lamina = {
   omite: [
     'Cada dibujo es el diseño puro. Linux es monolítico y tiene servicios fuera, como el que dibuja las ventanas. Y hay sistemas con micronúcleo que meten dentro alguno de los suyos para ir más rápido.',
     'Los servicios dibujados son cinco. Un sistema de verdad tiene muchos más, y en Linux casi todos están dentro.',
-    'La lectura de un archivo en el exonúcleo es la que propone el artículo de 1995. En ese prototipo, el sistema de archivos se estaba haciendo todavía.',
+    'La lectura de un archivo en el exonúcleo es la que propone el artículo de 1995. Aquel prototipo no repartía todavía el disco, y su sistema de archivos se estaba haciendo.',
+    'Cada programa tiene aquí tres o cuatro páginas, y el disco, dieciséis bloques. En un ordenador son millones.',
     'El tamaño de cada caja no guarda proporción con las líneas de código.',
   ],
-  fuentes: [xv6('§2.3, págs. 23 y 24'), mit('«Microkernels» y «L4»'), engler('§1 a §3, págs. 1 a 6')],
+  fuentes: [
+    xv6('§2.3, págs. 23 y 24; §6.5, pág. 60, y §10.2, pág. 91'),
+    mit('De «Why the interest in microkernels?» a «What’s the current situation?»'),
+    engler('§1 a §5, págs. 1 a 8'),
+    { recurso: '03-paper-2009-klein-sel4-2009', lugar: 'pág. 1' },
+    { recurso: '03-libro-2023-ostep-37-file-disks', lugar: '§37.4, págs. 7 y 8' },
+    { recurso: '03-libro-2023-ostep-40-file-implementation', lugar: '§40.7, pág. 15' },
+    { recurso: 'linux-2026-dma-api-howto', lugar: '«CPU and DMA addresses»' },
+  ],
   piezas: [
     {
       id: 'monolitico',
@@ -232,7 +241,7 @@ const lamina: Lamina = {
       cifras: [
         {
           nombre: 'Código de un L4',
-          valor: '13 000 líneas',
+          valor: '13 000 líneas',
           categoria: 'implementacion',
           cita: mit('«L4»'),
         },
@@ -675,15 +684,30 @@ const lamina: Lamina = {
       id: 'leer-otra-vez',
       titulo: 'Leerlo otra vez',
       pasos: [
-        { pieza: 'mono-programa', texto: 'Pide los mismos 100 bytes un rato después.' },
+        {
+          pieza: 'mono-programa',
+          texto:
+            'Pide los mismos 100 bytes un rato después. En los tres ordenadores, el bloque sigue donde lo dejó la lectura de antes.',
+        },
         {
           pieza: 'mono-archivos',
           texto: 'Vuelve a mirar el permiso y a hacer la cuenta. Le sale otra vez el bloque 1.',
         },
-        { pieza: 'mono-memoria', texto: 'Ahora sí está, desde la lectura de antes.' },
+        { pieza: 'mono-memoria', texto: 'Ahora sí está, y no hay que ir al disco.' },
         {
           pieza: 'mono-programa',
-          texto: 'Ya los tiene. Al disco no se le ha pedido nada, y el otro programa no ha llegado a correr.',
+          texto: 'Ya los tiene. Ha bastado con entrar una vez en el núcleo.',
+        },
+        {
+          pieza: 'micro-archivos',
+          texto:
+            'En el micronúcleo lo tiene guardado el servidor. Esta vez no le hace falta escribir al controlador.',
+        },
+        { pieza: 'mensaje-4', texto: 'Contesta enseguida. Han sido dos mensajes, el primero y el cuarto.' },
+        {
+          pieza: 'exo-archivos',
+          texto:
+            'En el exonúcleo está en la memoria de este mismo programa. Saca los 100 bytes, y en el núcleo no se ha entrado.',
         },
       ],
     },
@@ -1081,10 +1105,14 @@ const lamina: Lamina = {
           pieza: 'exo-retirar',
           texto: 'Nadie ha devuelto nada. El núcleo repite la petición, ahora con un plazo de 50 µs.',
         },
-        { pieza: 'exo-nucleo', texto: 'El plazo se ha cumplido, y el núcleo coge la 2 él mismo.' },
+        {
+          pieza: 'exo-nucleo',
+          texto:
+            'El plazo se ha cumplido. El núcleo coge la 2 y guarda lo que tenía en el bloque 14, que la biblioteca había dejado dicho para esto.',
+        },
         {
           pieza: 'exo-memoria',
-          texto: 'Deja apuntado cuál se ha llevado. La biblioteca lo leerá cuando vuelva a correr.',
+          texto: 'Deja escrito cuál se ha llevado. La biblioteca lo leerá cuando vuelva a correr.',
         },
         {
           pieza: 'exo-programa',

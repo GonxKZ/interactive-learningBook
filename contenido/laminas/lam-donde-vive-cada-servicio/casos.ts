@@ -208,12 +208,29 @@ const CASOS = {
     },
     { va: 'programa', leyendo: false, trozo: true, corre: 'tuyo' },
   ),
-  'leer-otra-vez': enMono(
-    { copia: true, pedido: true },
-    { va: 'archivos', hilos: ['entra'] },
-    { va: 'memoria', hilos: ['entra', 'mira'] },
-    { va: 'programa', trozo: true },
-  ),
+  // El bloque sigue donde acabó la primera lectura: en el núcleo, en el servidor de archivos o en el propio programa.
+  'leer-otra-vez': [
+    {
+      mono: { copia: true, pedido: true },
+      micro: { copia: 'archivos', pedido: true },
+      exo: { copia: true, numeros: [1] },
+    },
+    ...enMono(
+      { va: 'archivos', hilos: ['entra'] },
+      { va: 'memoria', hilos: ['entra', 'mira'] },
+      { va: 'programa', trozo: true },
+    ),
+    ...enMicro(
+      { va: 'archivos', sobres: { 'mensaje-1': 'entregado' }, corre: 'archivos' },
+      {
+        va: 'programa',
+        sobres: { 'mensaje-1': 'entregado', 'mensaje-4': 'entregado' },
+        corre: 'programa',
+        trozo: true,
+      },
+    ),
+    ...enExo({ va: 'archivos', trozo: true }),
+  ],
   'tocar-el-disco': enMono(
     {},
     { va: 'archivos', hilos: ['entra'], negado: true },
@@ -351,7 +368,7 @@ const CASOS = {
   ),
   'retirar-a-la-fuerza': enExo(
     { ...SIN_LIBRES, va: 'memoria', hilos: ['reclama'], plazo: true },
-    { va: 'nucleo', segunda: 'libre' },
+    { va: 'nucleo', segunda: 'libre', guardada: true, numeros: [14] },
     { va: 'memoria', nota: true },
     { va: 'programa', segunda: 'del-otro' },
   ),

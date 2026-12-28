@@ -1,0 +1,110 @@
+@import '../formas/formas.css';
+/*
+ * Un rectángulo dentro de un marco que mide siempre lo mismo. Las capas se separan con una raya de papel, y la última que ha
+ * entrado lleva la tinta de lo que cambia.
+ */
+@layer componentes {
+  .caudal {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--e1);
+    font-size: var(--letra-de-dato);
+    --izquierda: 2rem;
+  }
+
+  .caudal > p {
+    color: var(--tinta-secundaria);
+  }
+
+  .caudal > p:last-child {
+    text-align: end;
+  }
+
+  .caudal__marco {
+    position: relative;
+    display: grid;
+    align-items: start;
+    justify-items: end;
+    block-size: 11rem;
+    margin-inline-start: var(--izquierda);
+    border-inline-start: var(--trazo) solid var(--linea-firme);
+    border-block-end: var(--trazo) solid var(--linea-firme);
+  }
+
+  .caudal__marco > b {
+    position: relative;
+    padding-inline-start: var(--e2);
+    background: var(--papel-elevado);
+    font-family: var(--letra-codigo);
+    font-weight: 600;
+  }
+
+  .caudal__raya {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: calc(var(--y) * 100%);
+    border-block-end: var(--trazo) dashed var(--linea);
+    font-family: var(--letra-codigo);
+    font-size: var(--letra-chica);
+    font-style: normal;
+    line-height: 0;
+    color: var(--tinta-secundaria);
+    text-indent: calc(-1 * var(--izquierda));
+  }
+
+  .caudal__hueco {
+    position: absolute;
+    inset: 0;
+  }
+
+  .caudal__hueco > u {
+    position: absolute;
+    inset-inline-start: calc(var(--x) * 100%);
+    inset-block-end: calc(var(--y) * 100%);
+    box-sizing: border-box;
+    inline-size: calc(var(--ancho) * 100%);
+    block-size: calc(var(--alto) * 100%);
+    min-inline-size: 2px;
+    background: var(--tinta-secundaria);
+    /* La raya que separa una capa de la siguiente, por arriba o por la derecha. */
+    border: 0 solid var(--papel-elevado);
+    border-block-start-width: 1px;
+    border-inline-end-width: 1px;
+    text-decoration: none;
+    print-color-adjust: exact;
+  }
+
+  .caudal__hueco > u[data-nueva] {
+    background: var(--acento);
+  }
+
+  .caudal__cables {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin-inline-start: var(--izquierda);
+    font-family: var(--letra-codigo);
+    font-size: var(--letra-chica);
+  }
+
+  .caudal__cables > i {
+    font-style: normal;
+    text-align: end;
+  }
+
+  @container vista (max-width: 12rem) {
+    .caudal {
+      --izquierda: 3rem;
+    }
+
+    .caudal__cables > i:nth-child(odd) {
+      visibility: hidden;
+    }
+  }
+
+  @container vista (min-width: 25rem) {
+    .caudal__marco {
+      block-size: 14rem;
+    }
+  }
+}

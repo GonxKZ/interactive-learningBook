@@ -215,9 +215,11 @@ De qué clase es la memoria no lo contesta ninguno de los dos. Es GDDR6 según l
 
 Por un cable de la V100 pasan nueve veces menos bits que por uno de este portátil. Cuando se dice que la HBM es más rápida, se está diciendo que es más ancha.
 
+<Instrumento id="ins-caudal-de-un-bus-de-memoria" escena="estrecha-o-ancha" />
+
 No la llevan todas porque cuesta mucho más. Hay que fabricar las pilas y la lámina que las une, y montarlo todo en un paquete, y la cantidad de memoria queda decidida ahí. Se paga cuando la memoria es lo que manda, y con los modelos de lenguaje manda muchas veces.
 
-<Instrumento id="ins-caudal-de-un-bus-de-memoria" />
+<Instrumento id="ins-caudal-de-un-bus-de-memoria" escena="mas-cables" />
 
 Todos esos cables van de la GPU a su memoria. De ahí a la CPU hay otros, muchos menos, y se habla de ellos en <C id="cruzar-el-bus" />.
 
@@ -346,6 +348,10 @@ Con las reglas de 2003, un punto lee donde quiera y escribe solo en el suyo. Di 
 2. ¿Cuántos cables harían falta para llegar a los 1792 GB/s de la RTX 5090 con la velocidad de la HBM2 de la V100, que son 1755 millones?
 3. Esta GPU tiene 7,6 GiB. ¿Cuánto tarda, como poco, en leer toda su memoria una vez? ¿Y la MI300X, que tiene 192 GB?
 4. Un modelo de lenguaje tiene que leer todos sus pesos para escribir cada palabra. Si ocupan 7 GB, ¿cuántas palabras por segundo puede escribir esta tarjeta para una sola persona?
+
+Las dos primeras las puedes comprobar aquí:
+
+<Instrumento id="ins-caudal-de-un-bus-de-memoria" escena="libre" />
 
 <Solucion>
 

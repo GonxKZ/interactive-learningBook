@@ -27,8 +27,8 @@ const PASO: readonly [x: number, z: number] = [10.5, 7];
 /** El 1 de la H por el que se baja: el quinto de sus ocho bits. */
 export const COLUMNA = LETRA.columna + 4;
 export const VASO_EN: V3 = [COLUMNA * PASO[0], 9, LETRA.fila * PASO[1]];
-/** El centro de los ocho vasos de la H. */
-export const LETRA_EN: V3 = [(LETRA.columna + 3.5) * PASO[0], 26, LETRA.fila * PASO[1]];
+/** El centro de los ocho vasos de la H con sus cifras al pie. */
+export const LETRA_EN: V3 = [(LETRA.columna + 3.5) * PASO[0], 21.5, LETRA.fila * PASO[1]];
 /**
  * El suelo que hay detrás del corte, entre las filas de vasos. Tan adentro no llega luz, y la sombra que calcula el
  * motor se acaba antes: sin esto, entre dos filas alineadas con la cámara se vería una raya clara.
@@ -44,6 +44,38 @@ const SUELO: Solido = {
   material: 'electrodo',
   tono: -0.9,
 };
+/** Lo que mide el cuadro mientras salen las cifras, al llegar a los vasos, y mientras se van, al entrar en uno. */
+const DE_LEJOS = [2e-6, 4e-6] as const;
+const AL_ENTRAR = [7e-7, 1.15e-6] as const;
+/**
+ * Una chapa al pie de cada vaso de la H, con lo que guarda. De frente se ven más de ocho vasos, y sin ellas no hay manera
+ * de saber cuáles son los suyos.
+ */
+function cifras(ancho: number): readonly Solido[] {
+  const cuanto = entre(AL_ENTRAR, ancho) * (1 - entre(DE_LEJOS, ancho));
+  if (cuanto < 0.01) return [];
+  return Array.from({ length: 8 }, (_, i): Solido => ({
+    id: `cifra-${i}`,
+    pieza: 'condensador',
+    forma: 'caja',
+    // Por delante del corte, encima de la línea de palabra, y de cara a quien mira.
+    en: [(LETRA.columna + i) * PASO[0], -3.9, LETRA.fila * PASO[1] + 0.06],
+    mide: [5.6 * cuanto, 0.3, 5.6 * cuanto],
+    giro: [90, 0, 0],
+    canto: 0.3,
+    material: 'resina',
+    tono: -0.9,
+    impresos: [
+      {
+        texto: String((LETRA.byte >> (7 - i)) & 1),
+        en: [0, 0],
+        cuerpo: 5 * cuanto,
+        letra: 'codigo',
+        tinta: 'claro',
+      },
+    ],
+  }));
+}
 /** La cara de abajo de la puerta, que está hundida en el silicio. */
 const CANAL_EN: V3 = [VASO_EN[0], -6.4, VASO_EN[2]];
 
@@ -97,7 +129,9 @@ function atenuarLaLinea(
     ...montaje,
     // Los niveles sin ella conservan sus sólidos: el motor ve que son los mismos sin mirarlos por dentro.
     solidos: esta
-      ? montaje.solidos.flatMap((solido) => (solido.id === LINEA ? [{ ...solido, luz }, SUELO] : [solido]))
+      ? montaje.solidos.flatMap((solido) =>
+          solido.id === LINEA ? [{ ...solido, luz }, SUELO, ...cifras(ancho)] : [solido],
+        )
       : montaje.solidos,
     ...(dentro !== undefined && {
       dentro: { ...dentro, montaje: atenuarLaLinea(dentro.montaje, estado) },

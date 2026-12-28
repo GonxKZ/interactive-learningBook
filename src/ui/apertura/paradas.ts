@@ -46,9 +46,9 @@ export const PARADAS: readonly Parada[] = [
     corto: 'ocho vasos',
     tramo: 'baja',
     titulo: 'Ocho condensadores',
-    seVe: 'Cientos de vasos altos y finos, puestos en filas. A los de delante se les ve el interior: unos están llenos de luz y otros, vacíos.',
+    seVe: 'Cientos de vasos altos y finos, puestos en filas. A los de delante se les ve el interior: unos están llenos de luz y otros, vacíos. Ocho seguidos llevan al pie su cifra: 0 1 0 0 1 0 0 0.',
     texto:
-      'Cada bit es un condensador, un vaso de carga con un transistor debajo. Aquí lleno es 1 y vacío es 0, y estos ocho dicen 0 1 0 0 1 0 0 0, la letra H. En uno lleno hay unas decenas de miles de electrones.',
+      'Cada bit es un condensador, un vaso de carga con un transistor debajo. Aquí lleno es 1 y vacío es 0, y los ocho que llevan su cifra al pie dicen 0 1 0 0 1 0 0 0, la letra H. En uno lleno hay unas decenas de miles de electrones.',
     ademas:
       'El vaso se vacía aunque nadie lo toque. Tiene que aguantar 64 milésimas de segundo, y antes de que pasen el chip lo rellena. Si no lo hiciera, lleno y vacío acabarían pareciéndose y la letra se perdería.',
   },

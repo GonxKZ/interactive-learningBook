@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import { enReposo, LADO, LETRA as LA_H } from '#contenido/laminas/lam-organizacion-de-la-dram/solidos.ts';
 import { niveles } from '#dominio/montaje/montaje.ts';
+import { VASO_EN } from './bajada.ts';
 import { desdeNivel } from './descenso.ts';
 import { LETRA } from './montajes/ordenador.ts';
 import { NOMBRES } from './nombres.ts';
@@ -69,6 +71,25 @@ describe('la película', () => {
     // Y cuando algo cambia, la lista es otra.
     expect(listas(0.5)[1]).not.toBe(listas(0.6)[1]);
     expect(listas(5)[2]).not.toBe(listas(5.1)[2]);
+  });
+
+  it('mientras se miran los vasos, cada uno de los ocho de la H lleva al pie su cifra', () => {
+    const chapas = (t: number) =>
+      niveles(cuadro(t).montaje)
+        .flatMap(({ solidos }) => solidos)
+        .filter(({ id }) => id.startsWith('cifra-'));
+    const { carga } = enReposo();
+    for (const t of [10.4, 11, 12, 19.9, 21.5]) {
+      const cifras = chapas(t).map(({ impresos }) => impresos?.[0]?.texto);
+      expect(Number.parseInt(cifras.join(''), 2), `segundo ${t}`).toBe('H'.codePointAt(0));
+      const llenos = cifras.map((_, i) => (carga[LA_H.fila * LADO + LA_H.columna + i] ?? 0) > 0);
+      expect(cifras.map((cifra) => cifra === '1')).toEqual(llenos);
+    }
+    expect(chapas(11).map(({ en: [x] }) => x)).toEqual(
+      Array.from({ length: 8 }, (_, i) => VASO_EN[0] + (i - 4) * 10.5),
+    );
+    // Ni desde lejos, que serían ocho puntos, ni dentro del transistor.
+    for (const t of [6, 9, 13.2, 16, 22.4, 25]) expect(chapas(t), `segundo ${t}`).toEqual([]);
   });
 
   it('en ningún instante hay dos sólidos con el mismo nombre en un nivel', () => {

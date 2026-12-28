@@ -1,0 +1,36 @@
+{
+  "id": "historia-de-c/dos-barras",
+  "huella": "da7aa96a74eeb0845b3932f753868bcea2570ecbdc4f7fc30ab3c9f7d4ad86d5",
+  "huellas": {
+    "manifiesto": "3f1449a18af1fbb5e8675edde94d10e018abe4cd917c93f24137b84ec1a78bf5",
+    "archivos": [
+      {
+        "nombre": "barras.c",
+        "huella": "10db50975ac76afd9eaba9a71cda69c822d29631d7cff404fc74dff74010a38c"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-28T10:09:06.310Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "gcc",
+      "orden": "for e in c90 iso9899:199409 c99 c11 c17 c23; do gcc -std=$e -Wall -Wextra barras.c -o barras && printf '%-16s' \"$e\" && ./barras; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "c90             4\niso9899:199409  4\nc99             13\nc11             13\nc17             13\nc23             13\n",
+      "errores": ""
+    },
+    {
+      "id": "clang",
+      "orden": "for e in c90 iso9899:199409 c99 c11 c17 c23; do clang -std=$e -Wall -Wextra barras.c -o barras && printf '%-16s' \"$e\" && ./barras; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "c90             4\niso9899:199409  4\nc99             13\nc11             13\nc17             13\nc23             13\n",
+      "errores": ""
+    }
+  ]
+}

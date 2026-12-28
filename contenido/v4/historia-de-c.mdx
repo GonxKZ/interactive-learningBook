@@ -122,7 +122,17 @@ El comité publicó también sus razones, en un documento aparte que se llama *R
 
 En 1994 añadieron otro que verás cumplirse cada vez que aparezca una novedad. Solo se aceptan ideas que ya se hayan probado en algún sitio.
 
-Con esas reglas se han hecho <Hito id="ms-2024-c99-c11-c23-evolution">todas las ediciones que siguieron</Hito>. Contando la primera son cinco, más una enmienda. Señala cualquiera para ver qué trajo y en qué documento se lee.
+Con esas reglas se han hecho <Hito id="ms-2024-c99-c11-c23-evolution">todas las ediciones que siguieron</Hito>. Contando la primera son cinco, más una enmienda.
+
+La segunda no siempre se ha podido cumplir. Cuando una novedad cambia lo que hace un programa y el programa sigue compilando, el *Rationale* lo avisa con un título en mayúsculas. «QUIET CHANGE IN C99», cambio callado en C99, sale más de una docena de veces. Este programa está hecho a partir de uno de esos avisos <F id="04-especificacion-2003-wg14-c99-rationale" en="§6.4.9, p. 58" />.
+
+<Codigo ejemplo="historia-de-c/dos-barras" archivo="barras.c" resalta="5-6" />
+
+Es correcto en todas las ediciones. Lo compilamos con cada una pidiendo avisos, y GCC no da ninguno.
+
+<Salida ejemplo="historia-de-c/dos-barras" paso="gcc" />
+
+Con Clang sale lo mismo. Aquí están las ediciones, cada una en su año. Toca la primera que da 13 y mira qué le ha pasado allí a la línea. En las demás se cuenta qué trajo cada una y en qué documento se lee.
 
 <Lamina id="lam-linea-de-las-normas-de-c" recorrido="de-una-edicion-a-otra" />
 
@@ -143,7 +153,7 @@ Hoy parece C corriente. Dáselo a un compilador que solo sepa C90 y protestará 
 De arriba abajo, estas son las novedades.
 
 - **`long long`** es un entero con 64 bits como mínimo <F id="07-spec-2007-wg14-c99-n1256" en="§5.2.4.2.1" />. Un `long` puede tener 32, y en Windows los tiene.
-- **`//`** empieza un comentario que acaba con la línea. En C90 esas dos barras son un error.
+- **`//`** empieza un comentario que acaba con la línea. En C90, dos barras son dos divisiones seguidas, y eso casi siempre es un error. La línea del 4 y el 13 se salvaba porque la segunda barra iba pegada a un asterisco y abría un comentario de los antiguos.
 - **`int cuadrados[cuantos]`** es un array cuyo tamaño se decide al ejecutar. Vive en la pila, y nadie te avisa si no cabe.
 - **`for (int i = 0; …)`** declara la variable dentro del bucle. En C90, todas las declaraciones de un bloque van al principio, y tres de los diez errores son por eso.
 - **`{ .y = 2, .x = 1 }`** da valores nombrando los miembros, en cualquier orden y sin contar posiciones.
@@ -453,9 +463,13 @@ Una idea sigue este camino.
 
 Todo eso lleva años. En la portada de N3998 hay reuniones en Estrasburgo, Minneapolis, Graz, Brno y Ottawa, además de tres por internet, en menos de tres años, y la edición sigue sin fecha. Entre C99 y C11 pasaron doce años. Entre C17 y C23, seis.
 
-La página del comité tiene una tabla con cada edición, el borrador que más se le parece y las especificaciones en marcha <F id="07-spec-2026-wg14-projects" en="«Revision of the C standard»" />. Es el sitio donde mirar cuándo salió algo. Con cuidado, porque se escribe a mano. Al leerla para este capítulo hemos visto que C99 aparece fechada en 1999 en una lista y en 2000 en otra. Las dos hablan de la misma edición. Se adoptó en 1999 <F id="04-especificacion-2003-wg14-c99-rationale" en="§0, p. 1" />, y la segunda lista pone la publicación un año después.
+Los compiladores no esperan tanto. ¿Cuánto tardó `_Countof` en poder usarse desde que lo aceptaron, y qué le falta todavía? En la tira de abajo están sus cuatro paradas.
 
 <Lamina id="lam-linea-de-las-normas-de-c" recorrido="un-operador" />
+
+Clang lo tuvo antes de un año, y GCC, antes de dos. Le falta lo que más tarda, una edición que lo lleve. Mientras no salga, un programa con `_Countof` depende de qué compilador tenga cada uno.
+
+La página del comité tiene una tabla con cada edición, el borrador que más se le parece y las especificaciones en marcha <F id="07-spec-2026-wg14-projects" en="«Revision of the C standard»" />. Es el sitio donde mirar cuándo salió algo. Con cuidado, porque se escribe a mano. Al leerla para este capítulo hemos visto que C99 aparece fechada en 1999 en una lista y en 2000 en otra. Las dos hablan de la misma edición. Se adoptó en 1999 <F id="04-especificacion-2003-wg14-c99-rationale" en="§0, p. 1" />, y la segunda lista pone la publicación un año después.
 
 ## Buscar un párrafo y leerlo entero
 

@@ -500,7 +500,8 @@ const lamina: Lamina = {
       id: 'arrancarlo-otra-vez',
       titulo: 'Arrancarlo por segunda vez',
       pasos: [
-        { pieza: 'maquina/compilador', texto: 'La primera vez traduce el texto, y lo que sale se guarda.' },
+        { pieza: 'maquina/bytecode', texto: 'La primera vez no hay nada guardado.' },
+        { pieza: 'maquina/compilador', texto: 'Se traduce el texto, y lo que sale se guarda en el disco.' },
         { pieza: 'maquina/bytecode', texto: 'La segunda no traduce nadie. Se trae lo guardado.' },
         { pieza: 'programa', texto: 'Alguien cambia el texto. Lo guardado es de antes y ya no vale.' },
         { pieza: 'maquina/compilador', texto: 'Se traduce de nuevo, y salen otras instrucciones.' },

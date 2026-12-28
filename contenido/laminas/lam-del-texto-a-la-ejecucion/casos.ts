@@ -153,10 +153,11 @@ export const PASOS: Readonly<Record<string, readonly Estado[]>> = {
     { ...REPOSO, ...de('3', '4'), habla: 'maquina/bucle', va: 2, da: { maquina: 'da 7' } },
   ],
   'arrancarlo-otra-vez': [
-    { ...REPOSO, habla: 'maquina/compilador', da: { maquina: 'se guarda' } },
+    { ...REPOSO, habla: 'maquina/bytecode', bytecode: false },
+    { ...REPOSO, habla: 'maquina/compilador' },
     { ...REPOSO, habla: 'maquina/bytecode', viene: 'guardado', da: { maquina: 'vale' } },
     { ...REPOSO, habla: 'programa', alReves: true, viene: 'guardado', da: { maquina: 'ya no vale' } },
-    { ...REPOSO, habla: 'maquina/compilador', alReves: true, da: { maquina: 'se guarda' } },
+    { ...REPOSO, habla: 'maquina/compilador', alReves: true },
   ],
 
   'llevarlo-a-un-arm': [

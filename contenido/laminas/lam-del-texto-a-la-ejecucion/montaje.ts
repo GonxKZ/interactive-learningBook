@@ -230,7 +230,8 @@ function arbol({ estado: { arbol: hecho, nodos = {}, visita }, luz }: Contexto):
   };
   const [visitaX, visitaZ] = NODOS[visita ?? '+'];
   return [
-    ...hilo('texto-a-arbol', 'arbol/nodos', [x, SUELO + 0.2, SALE_DEL_TEXTO], [x, SUELO + 0.3, -7.5], {
+    // Es de la mesa, para que el encuadre de los nodos no tenga que llegar hasta el texto.
+    ...hilo('texto-a-arbol', 'arbol', [x, SUELO + 0.2, SALE_DEL_TEXTO], [x, SUELO + 0.3, -7.5], {
       arco: 0,
       luz: deNodos,
       tendida: hecho,

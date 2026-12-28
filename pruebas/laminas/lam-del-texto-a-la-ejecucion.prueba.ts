@@ -97,7 +97,7 @@ describe('la máquina virtual', () => {
 
   it('hace las tres instrucciones de V8, y las del texto cambiado', () => {
     expect(seLee(REPOSO, 'bytecode-')).toEqual(instrucciones(loQueDijo(v8, 'bytecode')));
-    expect(seLee(paso('arrancarlo-otra-vez', 4), 'bytecode-')).toEqual(
+    expect(seLee(paso('arrancarlo-otra-vez', 5), 'bytecode-')).toEqual(
       instrucciones(loQueDijo(caminos, 'al-reves')),
     );
   });
@@ -106,7 +106,7 @@ describe('la máquina virtual', () => {
       .split('\n')
       .map((linea) => linea.endsWith('lo traduce y lo guarda'));
     expect(traduce).toEqual([true, false, true, false]);
-    const deLaLamina = [1, 2, 4].map((i) => paso('arrancarlo-otra-vez', i).viene === 'traducido');
+    const deLaLamina = [2, 3, 5].map((i) => paso('arrancarlo-otra-vez', i).viene === 'traducido');
     expect(deLaLamina).toEqual([true, false, true]);
   });
   it('el bytecode son seis bytes y el código de C, cuatro', () => {

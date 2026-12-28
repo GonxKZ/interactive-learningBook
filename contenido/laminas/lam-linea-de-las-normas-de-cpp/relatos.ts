@@ -598,9 +598,9 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'Se corrigió sin votar nada',
+        titulo: 'El número definitivo llegó con las erratas',
         parrafos: [
-          'Entre el borrador anterior y este no hubo ninguna reunión. Se corrigieron las erratas que habían señalado quienes lo repasaban antes de mandarlo a los países, y se puso el número definitivo, [202603](caso:que-numero-contesta).{n5051 «Editorial changes»} Lo que se apruebe después va al [siguiente](borradores/n5054).',
+          'Desde el borrador anterior no se había votado nada, así que los editores solo corrigieron las erratas que habían señalado quienes lo repasaban antes de mandarlo a los países, y pusieron el número definitivo, [202603](caso:que-numero-contesta).{n5051 «Editorial changes»} Lo que se apruebe después va al [siguiente](borradores/n5054).',
         ],
       },
       {

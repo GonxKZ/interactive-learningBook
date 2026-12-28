@@ -1,6 +1,7 @@
 # Cómo se ve `ins-thompson-nfa-dfa`
 
-De arriba abajo, la expresión y el texto, el autómata de Thompson y la tabla del determinista.
+De arriba abajo, la expresión y el texto, el autómata de Thompson y la tabla del determinista. En la primera escena solo está el autómata, porque el capítulo aún no ha contado para qué sirve la tabla.
+
 
 ## Qué es cada cosa
 
@@ -36,4 +37,4 @@ En «Una `a` y una letra detrás», la expresión y el texto. Si el autómata no
 
 ## Cuánto ocupa
 
-Una unidad del autómata no baja nunca de un píxel, para que los números midan 11. Los de las dos escenas caben enteros en un teléfono de 360 px, y en uno más estrecho se deslizan de lado. En una página del libro crecen hasta 1,6 píxeles por unidad. Todas las filas de la tabla miden lo mismo, lo que pida la lista más larga, y las que aún no han salido son un rayado seguido, que guarda su sitio sin decir cuántas van a ser. Si la tabla no cabe, se desliza por dentro y los rótulos se quedan.
+Una unidad del autómata no baja nunca de un píxel, para que los números midan 11. Los de las tres escenas caben enteros en un teléfono de 360 px, y en uno más estrecho se deslizan de lado. En una página del libro el que va solo crece hasta 1,6 píxeles por unidad, y los que llevan la tabla se quedan en siete renglones de alto para que se vean cinco filas a la vez. Todas las filas de la tabla miden lo mismo, lo que pida la lista más larga, y las que aún no han salido son un rayado seguido, que guarda su sitio sin decir cuántas van a ser. Si la tabla no cabe, se desliza por dentro y los rótulos se quedan.

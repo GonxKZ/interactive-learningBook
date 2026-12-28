@@ -40,6 +40,40 @@ const montado = (estado: Estado): Estado => {
   return va;
 };
 
+describe('sin la tabla', () => {
+  const leida = leerExpresion('0|[1-9](_?[0-9])*');
+  if ('error' in leida) throw new Error(leida.error);
+  const { cuenta, final } = entera(
+    motor.iniciar({ expresion: leida.expresion, texto: '12_3', sinTabla: true }),
+  );
+
+  it('se lee igual, y no se habla de ninguna fila', () => {
+    expect(cuenta.slice(final.automata.trozos.length)).toEqual([
+      'Sin leer nada se puede estar en 0, 1, 3 y 5.',
+      'Lee `1`. Del 5 se pasa al 6, y por pasos libres a otros 9.',
+      'Lee `2`. Del 15 se pasa al 16, y por pasos libres a otros 8.',
+      'Lee `_`. Del 11 se pasa al 12, y por pasos libres a otros 2.',
+      'Lee `3`. Del 15 se pasa al 16, y por pasos libres a otros 8.',
+      'Se ha acabado `12_3`. Entre los encendidos está el 2, que es el final, así que vale.',
+    ]);
+    expect(motor.piezas(final)).toEqual(['texto', 'automata']);
+    expect(motor.examinar(final, 'tabla')).toBeNull();
+    expect(motor.examinar(final, 'tabla/a')).toBeNull();
+  });
+
+  it('una letra que ya se había leído se vuelve a mirar entera', () => {
+    const otra = tras(final, { tipo: 'otra-vez' });
+    const lee = (letra: string): readonly string[] =>
+      motor.reducir(otra, { tipo: 'letra', letra }).sucesos.map((suceso) => motor.narrar(suceso).texto);
+    expect(lee('7')).toEqual(['Lee `7`. Del 5 se pasa al 6, y por pasos libres a otros 9.']);
+    expect(lee('_')).toEqual([
+      'Lee `_`. Ninguno de los estados encendidos tiene un paso con esa letra. No queda ninguno, y el texto no vale.',
+    ]);
+    const perdido = tras(otra, { tipo: 'letra', letra: '_' });
+    expect(luces(perdido)).toMatchObject({ lista: [], parte: [0, 1, 3, 5], fila: null });
+  });
+});
+
 describe('los enteros de L', () => {
   const { cuenta, estados, final } = entera(con('0|[1-9](_?[0-9])*', '12_3'));
 
@@ -76,7 +110,7 @@ describe('los enteros de L', () => {
       'Lee `2`. Del 15 se pasa al 16, y por pasos libres a otros 8. Es una lista nueva, la fila C.',
       'Lee `_`. Del 11 se pasa al 12, y por pasos libres a otros 2. Es una lista nueva, la fila D.',
       'Lee `3`. Del 15 se pasa al 16, y por pasos libres a otros 8. Esa lista ya estaba, y es la fila C.',
-      'Se ha acabado `12_3`. En la lista está el 2, que es el final, así que vale.',
+      'Se ha acabado `12_3`. Entre los encendidos está el 2, que es el final, así que vale.',
     ]);
   });
 

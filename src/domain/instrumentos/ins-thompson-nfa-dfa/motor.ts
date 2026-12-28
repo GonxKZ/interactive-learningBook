@@ -14,6 +14,8 @@ import type { Expresion } from './expresion.ts';
 export interface Configuracion {
   readonly expresion: Expresion;
   readonly texto: string;
+  /** Para mirar solo el autómata. Se lee igual, y las listas no se apuntan en ninguna parte. */
+  readonly sinTabla?: true;
 }
 
 /** Un estado del determinista: una lista que ya ha salido. */
@@ -51,11 +53,12 @@ export type Accion =
   | { readonly tipo: 'letra'; readonly letra: string }
   | { readonly tipo: 'otra-vez' };
 
-/** Lo que sale al mirar una casilla: a qué fila se va, y si esa fila ya estaba. */
+/** Lo que sale al mirar una casilla: a qué fila se va, y si esa fila ya estaba. Sin tabla no se dice nada de filas. */
 interface Mirada {
   readonly desde: number;
   readonly a: number | null;
-  readonly como: 'ya-se-sabia' | 'fila-nueva' | 'fila-de-antes';
+  readonly como: 'ya-se-sabia' | 'fila-nueva' | 'fila-de-antes' | 'sin-tabla';
+
   /** Los pasos con letra que se dan, de qué estado a cuál, y cuántos se añaden después por pasos libres. */
   readonly pasos: readonly (readonly [de: number, a: number])[];
   readonly otros: number;
@@ -68,7 +71,7 @@ export type Suceso = (
       /** Los trozos que se juntan, si los hay. */
       readonly dentro: readonly Trozo[];
     }
-  | { readonly tipo: 'empieza'; readonly lista: Lista }
+  | { readonly tipo: 'empieza'; readonly lista: Lista; readonly fila: string | null }
   | ({ readonly tipo: 'lee'; readonly letra: string } & Mirada)
   | { readonly tipo: 'acaba'; readonly texto: string; readonly final: number; readonly vale: boolean }
   | ({ readonly tipo: 'rellena'; readonly clase: string } & Mirada)
@@ -204,7 +207,8 @@ const adonde = (va: number | null | undefined): string =>
   va === undefined ? 'sin mirar' : va === null ? 'no se sigue' : nombreDeFila(va);
 
 function deLaTabla(estado: Estado, id: IdPieza): PiezaViva | null {
-  const { filas, clases, en } = estado;
+  const { filas, clases, en, sinTabla } = estado;
+  if (sinTabla) return null;
   if (id === 'tabla')
     return {
       ...base,
@@ -271,10 +275,11 @@ function delTexto(estado: Estado, id: IdPieza): PiezaViva | null {
 const examinar = (estado: Estado, id: IdPieza): PiezaViva | null =>
   delTexto(estado, id) ?? delAutomata(estado, id) ?? deLaTabla(estado, id);
 
-const RAICES = ['texto', 'automata', 'tabla'] as const;
+const raices = ({ sinTabla }: Estado): readonly IdPieza[] =>
+  sinTabla ? ['texto', 'automata'] : ['texto', 'automata', 'tabla'];
 const todas = (estado: Estado): readonly IdPieza[] => {
   const con = (id: IdPieza): readonly IdPieza[] => [id, ...(examinar(estado, id)?.partes ?? []).flatMap(con)];
-  return RAICES.flatMap(con);
+  return raices(estado).flatMap(con);
 };
 const conLoQueCambia = (
   antes: Estado,
@@ -305,13 +310,16 @@ function salidaDe(estado: Estado, casilla: Casilla): Pick<Mirada, 'pasos' | 'otr
 
 /** Mira una casilla: si ya se sabe, la lee; si no, sigue los pasos de todos los estados de la fila y apunta lo que sale. */
 function mirar(estado: Estado, casilla: Casilla): { readonly estado: Estado; readonly mirada: Mirada } {
-  const { filas } = estado;
+  const { filas, sinTabla } = estado;
   const { fila: desde, clase } = casilla;
   const despues = { ...estado, mirada: casilla };
   const contada = { desde, ...salidaDe(estado, casilla) };
   const sabida = filas[desde]?.va[clase];
   if (sabida !== undefined)
-    return { estado: despues, mirada: { ...contada, a: sabida, como: 'ya-se-sabia' } };
+    return {
+      estado: despues,
+      mirada: { ...contada, a: sabida, como: sinTabla ? 'sin-tabla' : 'ya-se-sabia' },
+    };
   const { lista } = saltoDe(estado, casilla);
   const deAntes = filas.findIndex((otra) => sonLaMisma(otra.lista, lista));
   const nueva = lista.length > 0 && deAntes === -1;
@@ -321,7 +329,7 @@ function mirar(estado: Estado, casilla: Casilla): { readonly estado: Estado; rea
   );
   return {
     estado: { ...despues, filas: nueva ? [...conLaCasilla, filaCon(estado, lista)] : conLaCasilla },
-    mirada: { ...contada, a, como: nueva ? 'fila-nueva' : 'fila-de-antes' },
+    mirada: { ...contada, a, como: sinTabla ? 'sin-tabla' : nueva ? 'fila-nueva' : 'fila-de-antes' },
   };
 }
 
@@ -335,7 +343,7 @@ function leer(estado: Estado, letra: string): Transicion<Estado, Suceso> {
   const leido = { ...mirado, leidas: leidas + letra, en: mirada.a };
   const { sucesos } = conLoQueCambia(estado, leido, { tipo: 'lee', letra, ...mirada });
   // Al acabar el texto de la escena se dice si vale. Con las letras del lector, lo dice la fila.
-  const { texto, automata } = estado;
+  const { texto, automata, sinTabla } = estado;
   const acaba: Suceso[] =
     mirada.a !== null && leido.leidas === texto
       ? [
@@ -344,7 +352,7 @@ function leer(estado: Estado, letra: string): Transicion<Estado, Suceso> {
             texto,
             final: automata.final,
             vale: valeLaFila(leido, mirada.a),
-            piezas: [deFila(mirada.a), 'texto'],
+            piezas: [sinTabla ? 'automata' : deFila(mirada.a), 'texto'],
           },
         ]
       : [];
@@ -357,18 +365,19 @@ const noSePuede = (estado: Estado, porque: string): Transicion<Estado, Suceso> =
 });
 
 function empezar(estado: Estado): Transicion<Estado, Suceso> {
-  const { automata, filas } = estado;
+  const { automata, filas, sinTabla } = estado;
   const lista = alcanza(automata, [automata.principio]);
   const conFila = filas.length === 0 ? [filaCon(estado, lista)] : filas;
   return conLoQueCambia(
     estado,
     { ...estado, filas: conFila, leidas: '', en: 0, mirada: null },
-    { tipo: 'empieza', lista },
+    { tipo: 'empieza', lista, fila: sinTabla ? null : nombreDeFila(0) },
   );
 }
 
 /** La primera casilla de la tabla que nadie ha mirado. */
-function porMirar({ filas }: Estado): Casilla | null {
+function porMirar({ filas, sinTabla }: Estado): Casilla | null {
+  if (sinTabla) return null;
   for (const [fila, { va }] of filas.entries()) {
     const clase = va.indexOf(undefined);
     if (clase !== -1) return { fila, clase };
@@ -391,7 +400,13 @@ function sigue(estado: Estado): Transicion<Estado, Suceso> {
   const letra = queToca(estado);
   if (letra !== null) return leer(estado, letra);
   const falta = porMirar(estado);
-  if (falta === null) return noSePuede(estado, 'La tabla está entera. Puedes leer otro texto con ella.');
+  if (falta === null)
+    return noSePuede(
+      estado,
+      estado.sinTabla
+        ? 'El texto está leído. Puedes empezar otro y leer las letras que quieras.'
+        : 'La tabla está entera. Puedes leer otro texto con ella.',
+    );
   const { estado: mirado, mirada } = mirar(estado, falta);
   return conLoQueCambia(estado, mirado, {
     tipo: 'rellena',
@@ -427,9 +442,8 @@ function describir(accion: Accion, estado: Estado): string {
   const letra = queToca(estado);
   if (letra !== null) return `Lee ${decir(letra)}`;
   const falta = porMirar(estado);
-  return falta === null
-    ? 'La tabla está entera'
-    : `Mira adónde se va desde ${nombreDeFila(falta.fila)} con ${decir(clases[falta.clase]?.escrita ?? '')}`;
+  if (falta === null) return estado.sinTabla ? 'El texto está leído' : 'La tabla está entera';
+  return `Mira adónde se va desde ${nombreDeFila(falta.fila)} con ${decir(clases[falta.clase]?.escrita ?? '')}`;
 }
 
 function alMontar({ expresion, entra, sale }: Trozo, [a, b]: readonly Trozo[]): string {
@@ -462,22 +476,26 @@ function narrar(suceso: Suceso): string {
     case 'monta':
       return alMontar(suceso.trozo, suceso.dentro);
     case 'empieza':
-      return `Sin leer nada se puede estar en ${enumerar(suceso.lista)}. Esa lista es la fila A.`;
+      return `Sin leer nada se puede estar en ${enumerar(suceso.lista)}.${suceso.fila === null ? '' : ` Esa lista es la fila ${suceso.fila}.`}`;
     case 'lee': {
       const { letra, desde, a, como } = suceso;
       const [lee, fila] = [`Lee ${decir(letra)}.`, nombreDeFila(desde)];
-      if (a === null) return `${lee} Desde ${fila} no se puede seguir. ${NADIE_SIGUE}, y el texto no vale.`;
+      if (a === null)
+        return como === 'sin-tabla'
+          ? `${lee} Ninguno de los estados encendidos tiene un paso con esa letra. No queda ninguno, y el texto no vale.`
+          : `${lee} Desde ${fila} no se puede seguir. ${NADIE_SIGUE}, y el texto no vale.`;
       if (como === 'ya-se-sabia')
         return `${lee} La tabla ya sabe que de ${fila} se va a ${nombreDeFila(a)}, y no hay que mirar los estados.`;
       const salto = decirElSalto(suceso);
-      return `${lee} ${salto.charAt(0).toUpperCase()}${salto.slice(1)}. ${queLista({ ...suceso, a })}`;
+      const contado = `${lee} ${salto.charAt(0).toUpperCase()}${salto.slice(1)}.`;
+      return como === 'sin-tabla' ? contado : `${contado} ${queLista({ ...suceso, a })}`;
     }
     case 'acaba': {
       const { texto, final, vale } = suceso;
       return `Se ha acabado ${enCodigo(texto)}. ${
         vale
-          ? `En la lista está el ${String(final)}, que es el final, así que vale.`
-          : `El final es el ${String(final)} y no está en la lista, así que no vale.`
+                    ? `Entre los encendidos está el ${String(final)}, que es el final, así que vale.`
+          : `El final es el ${String(final)} y no está encendido, así que no vale.`
       }`;
     }
     case 'rellena': {
@@ -493,11 +511,10 @@ function narrar(suceso: Suceso): string {
 
 export const motor: Motor<Configuracion, Estado, Accion, Suceso> = {
   id: 'ins-thompson-nfa-dfa',
-  iniciar: ({ expresion, texto }) => {
-    const automata = thompson(expresion);
+  iniciar: (configuracion) => {
+    const automata = thompson(configuracion.expresion);
     return {
-      expresion,
-      texto,
+      ...configuracion,
       automata,
       clases: clasesDe(automata),
       montados: 0,
@@ -514,7 +531,7 @@ export const motor: Motor<Configuracion, Estado, Accion, Suceso> = {
       : null,
   describir,
   narrar: (suceso) => ({ texto: narrar(suceso), piezas: suceso.piezas }),
-  piezas: () => RAICES,
+  piezas: raices,
   examinar,
   invariantes: [
     {

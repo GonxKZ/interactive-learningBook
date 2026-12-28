@@ -60,15 +60,24 @@
 
   /* — El autómata ———————————————————————————————————————————————————————————————— */
 
-  /* Un número de estado mide 11 unidades, así que una unidad no baja de un píxel. Donde no cabe entero, se desliza. */
+  /*
+   * Un número de estado mide 11 unidades, así que una unidad no baja de un píxel. Donde no cabe entero, se desliza. Con la
+   * tabla debajo crece menos, y así se ven cinco filas a la vez.
+   */
   .thompson-automata {
+    --unidad: min(0.1rem, calc(7rem / var(--alto)));
+
     display: block;
     inline-size: 100%;
     min-inline-size: calc(var(--ancho) * 1px);
-    max-inline-size: max(calc(var(--ancho) * 1px), calc(var(--ancho) * 0.1rem));
+    max-inline-size: max(calc(var(--ancho) * 1px), calc(var(--ancho) * var(--unidad)));
     block-size: auto;
     margin-inline: auto;
     overflow: visible;
+  }
+
+  .thompson-automata[data-solo] {
+    --unidad: 0.1rem;
   }
 
   .thompson-dedo {
@@ -211,7 +220,7 @@
     display: grid;
     grid-template-columns:
       minmax(0, calc(2.25rem + var(--cifras) * 0.36rem + var(--numeros) * 0.25rem))
-      repeat(var(--clases), minmax(var(--dedo), 1fr))
+      var(--columnas)
       minmax(2.125rem, 1fr);
     align-items: center;
     min-block-size: max(var(--dedo), 1.5rem);
@@ -238,6 +247,7 @@
     padding: 0;
     background: none;
     font: inherit;
+    white-space: nowrap;
   }
 
   .thompson-tabla small {

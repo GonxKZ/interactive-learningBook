@@ -26,6 +26,7 @@ import type {
   Luces,
 } from '#dominio/instrumentos/ins-thompson-nfa-dfa/motor.ts';
 import { Cede, Dibujo } from '#ui/instrumentos/formas/Dibujo.tsx';
+import { letrasDe } from '#ui/instrumentos/formas/comun.ts';
 import type { Medidas } from '#ui/instrumentos/formas/comun.ts';
 import { registrarVista } from '#ui/laboratorio/vista.ts';
 import type { Ajuste, PropsDeVista } from '#ui/laboratorio/vista.ts';
@@ -96,7 +97,7 @@ type Luz = 'llega' | 'encendido' | 'parte' | 'nombrado';
 
 /** El autómata. Lo que aún no se ha montado está a lápiz, en el sitio que le toca. */
 function ElAutomata({ estado, pieza, luz }: ConPiezas & { readonly luz: Luces }) {
-  const { automata, montados, filas } = estado;
+  const { automata, montados, filas, sinTabla } = estado;
   const { ancho, alto, estados, deQuien, caminos } = planoDe(automata);
   const montado = (trozo: number | null): boolean => trozo === null || trozo < montados;
   const { trozos } = automata;
@@ -120,10 +121,12 @@ function ElAutomata({ estado, pieza, luz }: ConPiezas & { readonly luz: Luces })
     const paso = automata.pasos[cual];
     return paso?.clase === 'libre' ? luz.lista.includes(paso.de) : luz.dados.includes(cual);
   };
-  const medidas: Medidas = { '--ancho': ancho };
+  const medidas: Medidas = { '--ancho': ancho, '--alto': alto };
   return (
     <svg
       className="thompson-automata"
+      data-solo={sinTabla ? '' : undefined}
+
       style={medidas}
       viewBox={`0 0 ${String(ancho)} ${String(alto)}`}
       aria-label="El autómata"
@@ -194,7 +197,9 @@ function Tabla({
   const listas = listasDe(automata, TOPE.filas) ?? filas.map(({ lista }) => lista);
   const larga = listas.reduce((una, otra) => (otra.join(' ').length > una.join(' ').length ? otra : una));
   const medidas: Medidas = {
-    '--clases': clases.length,
+    '--columnas': clases
+      .map(({ escrita }) => `minmax(max(var(--dedo), ${String(letrasDe(escrita) * 0.52)}em), 1fr)`)
+      .join(' '),
     '--cifras': larga.join('').length,
     '--numeros': larga.length,
   };
@@ -259,9 +264,11 @@ function Vista({ estado, paso, pieza, relacion }: Props) {
       <div className="thompson-arriba banco__desliza" {...pieza('automata')}>
         <ElAutomata estado={estado} pieza={pieza} luz={luz} />
       </div>
-      <Cede minimo={3}>
-        <Tabla estado={estado} pieza={pieza} relacion={relacion} luz={luz} />
-      </Cede>
+      {estado.sinTabla !== true && (
+        <Cede minimo={3}>
+          <Tabla estado={estado} pieza={pieza} relacion={relacion} luz={luz} />
+        </Cede>
+      )}
     </Dibujo>
   );
 }

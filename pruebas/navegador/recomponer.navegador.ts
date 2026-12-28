@@ -59,6 +59,8 @@ ${PARRAFO}
 declare global {
   /** Las veces que el libro se ha repartido en páginas. */
   var repartos: number;
+  /** Lo que se le ha hecho a las hojas de estilo con la página ya cargada. */
+  var enLosEstilos: string[];
 }
 
 let servidor: Servidor;
@@ -123,6 +125,51 @@ const paginas = (pagina: Page) =>
       return { dice: Number(cifra.textContent), cae: cae + 2 };
     });
   });
+
+test('ni al abrir ni al cambiar la ventana se toca una hoja de estilo', async ({ page }) => {
+  // Con cualquier cambio en una, aunque no le llegue a nadie, Chrome da por nuevas las letras y lo compone todo otra vez.
+  await page.addInitScript(() => {
+    globalThis.enLosEstilos = [];
+    const apuntar = (que: string): void => {
+      globalThis.enLosEstilos.push(que);
+    };
+    for (const cual of ['insertRule', 'deleteRule', 'replace', 'replaceSync'] as const) {
+      const suyo = CSSStyleSheet.prototype[cual];
+      Reflect.defineProperty(CSSStyleSheet.prototype, cual, {
+        value(this: CSSStyleSheet, ...orden: unknown[]): unknown {
+          apuntar(cual);
+          return Reflect.apply(suyo, this, orden);
+        },
+      });
+    }
+    for (const [de, cual] of [
+      [CSSStyleRule.prototype, 'style'],
+      [Document.prototype, 'adoptedStyleSheets'],
+    ] as const) {
+      const suyo = Reflect.getOwnPropertyDescriptor(de, cual);
+      if (suyo === undefined) throw new Error(`Chrome ya no tiene «${cual}» ahí`);
+      Reflect.defineProperty(de, cual, {
+        ...suyo,
+        get(this: unknown): unknown {
+          apuntar(cual);
+          return suyo.get?.call(this);
+        },
+      });
+    }
+    addEventListener('load', () => {
+      new MutationObserver((cambios) => {
+        for (const { addedNodes } of cambios)
+          for (const nodo of addedNodes)
+            if (nodo instanceof Element && nodo.matches('style, link[rel="stylesheet"]'))
+              apuntar(nodo.outerHTML.slice(0, 80));
+      }).observe(document, { subtree: true, childList: true });
+    });
+  });
+  await abrir(page);
+  await page.setViewportSize({ width: 1200, height: 800 });
+  await calma(page);
+  expect(await page.evaluate(() => globalThis.enLosEstilos)).toEqual([]);
+});
 
 for (const [ancho, alto] of [
   [1440, 900],

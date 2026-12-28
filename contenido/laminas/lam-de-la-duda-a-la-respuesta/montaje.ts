@@ -312,7 +312,7 @@ const MIRAN: Readonly<Record<Duda, EnSuSitio>> = {
           [derecha + (i === 1 ? 0.2 : -0.35), y + 0.16, z + corre],
           [i === 1 ? 2.6 : 2, i === 1 ? 0.26 : 0.06, i === 1 ? 0.34 : 0.13],
           'carton',
-          { ...mas, tono: -0.45, luz: i === 1 ? 1 : (mas.luz ?? 0) },
+          { ...mas, tono: i === 1 ? -0.7 : -0.45 },
         ),
       ),
       ...flecha(

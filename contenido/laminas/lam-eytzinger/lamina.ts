@@ -170,6 +170,10 @@ const lamina: Lamina = {
       id: 'buscar',
       titulo: 'Buscar el 13',
       pasos: [
+        {
+          pieza: 'pisos/uno',
+          texto: 'En el cartel va lo que se busca. Empieza en la casilla 1, donde está el 16.',
+        },
         { pieza: 'pisos/uno', texto: 'El 16 no es menor que 13. Se va a la izquierda, a la casilla 2.' },
         { pieza: 'pisos/dos', texto: 'El 8 sí es menor. A la derecha, a la 5, que es 2 · 2 + 1.' },
         { pieza: 'pisos/tres', texto: 'El 12 también. A la 11.' },
@@ -188,6 +192,7 @@ const lamina: Lamina = {
       id: 'buscar-el-12',
       titulo: 'Buscar el 12, que está a mitad de camino',
       pasos: [
+        { pieza: 'pisos/uno', texto: 'El 12 está en la casilla 5. Se empieza por la 1, como siempre.' },
         { pieza: 'pisos/uno', texto: 'El 16 no es menor que 12. A la izquierda.' },
         { pieza: 'pisos/dos', texto: 'El 8 sí. A la derecha.' },
         {
@@ -210,6 +215,7 @@ const lamina: Lamina = {
       id: 'buscar-el-31',
       titulo: 'Buscar el 31, que es mayor que todas',
       pasos: [
+        { pieza: 'pisos/uno', texto: 'La mayor de las quince es la 30. Se empieza por la casilla 1.' },
         { pieza: 'pisos/uno', texto: 'El 16 es menor que 31. A la derecha.' },
         { pieza: 'pisos/dos', texto: 'El 24 también.' },
         { pieza: 'pisos/tres', texto: 'Y el 28.' },
@@ -260,13 +266,12 @@ const lamina: Lamina = {
       pasos: [
         {
           pieza: 'pisos/cuatro',
-          texto:
-            'En los tres primeros pisos caben siete. Las otras tres van a la 8, a la 9 y a la 10, sin dejar huecos.',
+          texto: 'Con quince claves están llenos los cuatro pisos. En el último hay ocho.',
         },
         {
-          pieza: 'pisos/uno',
+          pieza: 'pisos',
           texto:
-            'En la casilla 1 ya no está la del centro. Es un 14, con seis claves menores y tres mayores.',
+            'Con diez, en el último quedan tres, sin huecos en medio. Y en la casilla 1 ya no está la del centro, porque el 14 tiene seis menores y tres mayores.',
         },
         {
           pieza: 'pisos/tres',

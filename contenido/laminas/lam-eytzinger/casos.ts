@@ -31,12 +31,19 @@ export function porPisos(cuantas: number): readonly (number | null)[] {
   return casillas;
 }
 
-/** Las casillas por las que pasa quien busca `x`. */
+/** Las casillas por las que pasa quien busca `x`. La última ya no existe, y por ella se sale. */
 function caminoDe(x: number, cuantas: number): readonly number[] {
   const casillas = porPisos(cuantas);
-  const pasa: number[] = [];
-  for (let k = 1; k <= cuantas; k = 2 * k + ((casillas[k] ?? 0) < x ? 1 : 0)) pasa.push(k);
+  const pasa = [1];
+  for (let k = 1; k <= cuantas; pasa.push(k)) k = 2 * k + ((casillas[k] ?? 0) < x ? 1 : 0);
   return pasa;
+}
+
+/** La ficha con lo que se busca: qué número lleva, en qué casilla está y de qué piso viene. */
+export interface Busca {
+  readonly x: number;
+  readonly en: number;
+  readonly piso: number;
 }
 
 export interface Estado {
@@ -44,7 +51,8 @@ export interface Estado {
   readonly cuantas: number;
   /** Las que siguen en el array ordenado porque todavía no se han colocado. */
   readonly porColocar: readonly number[];
-  /** Las casillas por las que ha pasado la búsqueda. */
+  readonly busca: Busca | null;
+  /** Las casillas por las que ha pasado la búsqueda, con la última a la que ha llegado. */
   readonly camino: readonly number[];
   /** Las claves que ha mirado la misma búsqueda en el array ordenado. */
   readonly saltos: readonly number[];
@@ -57,7 +65,7 @@ export interface Estado {
 }
 
 export const REPOSO: Estado = {
-  ...{ cuantas: QUINCE, porColocar: [], camino: [], saltos: [], calor: false, luces: [] },
+  ...{ cuantas: QUINCE, porColocar: [], busca: null, camino: [], saltos: [], calor: false, luces: [] },
   linea: { desde: POR_LINEA, pide: null },
 };
 
@@ -81,22 +89,23 @@ const conLasClaves = (turno: number, antes: number): Estado => ({
   ...{ ...REPOSO, porColocar: clavesHasta(QUINCE).slice(turno) },
   luces: fichas(...clavesHasta(QUINCE).slice(antes, turno)),
 });
-/** La búsqueda de `x` ha dado `pasos` pasos. */
+/** Quien busca `x` ha mirado `pasos` claves. Se enciende la última, y la ficha está ya donde toca ir después. */
 function buscando(x: number, pasos: number, cuantas = QUINCE): Estado {
-  const camino = caminoDe(x, cuantas).slice(0, pasos);
+  const camino = caminoDe(x, cuantas).slice(0, pasos + 1);
+  const mirada = camino[pasos - 1] ?? 1;
   return {
     ...{ ...REPOSO, cuantas, camino },
-    luces: [
-      ...enSusCasillas(camino.slice(-1), cuantas),
-      ...camino.slice(1).map((casilla) => `arco-${String(casilla)}`),
-    ],
+    busca: { x, en: camino.at(-1) ?? 1, piso: pisoDe(mirada) },
+    luces: ['busca', ...enSusCasillas([mirada], cuantas)],
   };
 }
-/** Ha salido por abajo y la respuesta es la casilla `en`. */
-const contesta = (x: number, en: number): Estado => ({
-  ...buscando(x, QUINCE),
-  luces: en === 0 ? ['casilla-0'] : enSusCasillas([en]),
-});
+/** Todos los pasos de una búsqueda, desde que se empieza hasta que se sale por abajo y contesta la casilla `en`. */
+const laBusqueda = (x: number, en: number): readonly Estado[] => {
+  const pasos = Array.from({ length: caminoDe(x, QUINCE).length }, (_, cuantos) => buscando(x, cuantos));
+  const sale = pasos.at(-1) ?? REPOSO;
+  const luces = ['busca', ...(en === 0 ? ['casilla-0'] : enSusCasillas([en]))];
+  return [...pasos, { ...sale, busca: { x, en, piso: pisoDe(en) }, luces }];
+};
 /** Lo mismo en el array ordenado: se miran las mismas claves, y están en otros sitios. */
 const enElOrdenado = (x: number, pasos: number): Estado => {
   const saltos = caminoDe(x, QUINCE)
@@ -104,7 +113,7 @@ const enElOrdenado = (x: number, pasos: number): Estado => {
     .map((casilla) => porPisos(QUINCE)[casilla] ?? 0);
   return { ...REPOSO, saltos, luces: saltos.map((clave) => `en-orden-${String(clave)}`) };
 };
-/** Estando en la última casilla del camino, se pide la línea de cuatro pisos más abajo. */
+/** Estando en la casilla a la que ha llegado, se pide la línea de cuatro pisos más abajo. */
 const pidiendo = (x: number, pasos: number): Estado => {
   const antes = buscando(x, pasos);
   const pide = antes.camino.at(-1) ?? 1;
@@ -128,17 +137,17 @@ const PASOS: Readonly<Record<string, readonly Estado[]>> = {
     conLasClaves(8, 7),
     conLasClaves(QUINCE, 8),
   ],
-  buscar: [...[1, 2, 3, 4].map((pasos) => buscando(13, pasos)), contesta(13, 11)],
-  'buscar-el-12': [...[1, 2, 3, 4].map((pasos) => buscando(12, pasos)), contesta(12, 5)],
-  'buscar-el-31': [...[1, 2, 3, 4].map((pasos) => buscando(31, pasos)), contesta(31, 0)],
+  buscar: laBusqueda(13, 11),
+  'buscar-el-12': laBusqueda(12, 5),
+  'buscar-el-31': laBusqueda(31, 0),
   'en-el-ordenado': [1, 2, 3, 4].map((pasos) => enElOrdenado(13, pasos)),
   'las-que-mas-se-miran': [
     { ...REPOSO, porColocar: clavesHasta(QUINCE), calor: true },
     { ...REPOSO, calor: true },
   ],
   'diez-claves': [
-    { ...REPOSO, cuantas: 10, luces: enSusCasillas([8, 9, 10], 10) },
-    { ...REPOSO, cuantas: 10, luces: enSusCasillas([1], 10) },
+    { ...REPOSO, luces: enSusCasillas(delPiso(3)) },
+    { ...REPOSO, cuantas: 10, luces: enSusCasillas([1, 8, 9, 10], 10) },
     buscando(17, 3, 10),
     buscando(9, 4, 10),
   ],
@@ -147,17 +156,17 @@ const PASOS: Readonly<Record<string, readonly Estado[]>> = {
     { ...REPOSO, cuantas: 11, luces: enSusCasillas([1, 3, 6, 7, 11], 11) },
   ],
   'pedir-la-linea': [
+    pidiendo(13, 0),
     pidiendo(13, 1),
     pidiendo(13, 2),
-    pidiendo(13, 3),
-    { ...buscando(13, 4), luces: ['linea', ...deLaLinea([22], POR_LINEA)] },
+    { ...buscando(13, 4), luces: ['busca', 'linea', ...deLaLinea([22], POR_LINEA)] },
   ],
   'mal-alineado': [
-    { ...pidiendo(13, 1), linea: { desde: CORRIDA, pide: 1 } },
+    { ...pidiendo(29, 0), linea: { desde: CORRIDA, pide: 1 } },
     {
       ...buscando(29, 4),
       linea: { desde: CORRIDA + POR_LINEA, pide: null },
-      luces: ['linea', ...deLaLinea([30], CORRIDA + POR_LINEA)],
+      luces: ['busca', 'linea', ...deLaLinea([30], CORRIDA + POR_LINEA)],
     },
   ],
 };

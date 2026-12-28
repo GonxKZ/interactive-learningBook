@@ -4,9 +4,9 @@
  * delante pasa lo contrario: las fichas suben entre los dos y se quedan en forma de árbol, cada una debajo de su sitio en
  * el array ordenado.
  */
-import { atril, caja, conCamara, flecha, letra } from '#dominio/montaje/formas.ts';
+import { atril, caja, conCamara, dePie, flecha, letra } from '#dominio/montaje/formas.ts';
 import type { Montaje, Solido, V3 } from '#dominio/montaje/montaje.ts';
-import { clavesHasta, pisoDe, POR_LINEA, porPisos, REPOSO } from './casos.ts';
+import { clavesHasta, pisoDe, POR_LINEA, porPisos, QUINCE, REPOSO } from './casos.ts';
 import type { Estado } from './casos.ts';
 
 export { estadoDelPaso, porPisos, REPOSO } from './casos.ts';
@@ -28,6 +28,8 @@ const PELDANO = 0.42;
 const DE_ATRAS = { fondo: 2.6, sube: 1.3 } as const;
 const DE_DELANTE = { fondo: 3.7, casillas: 2.45, numeros: 0.85 } as const;
 const DE_LA_LINEA = { fondo: 2.1, sube: 1.1 } as const;
+/** El de lo que se busca, por encima de los arcos. */
+const CARTEL = { ancho: 1.9, alto: 1.5, sube: 2.1, delante: 1.1 } as const;
 const atras = atril([0, 8.6, -5.2]);
 const delante = atril([0, 0.6, 4]);
 const abajo = atril([0, 0, 8.2]);
@@ -219,11 +221,39 @@ const laLinea = (estado: Estado): readonly Solido[] => {
   ];
 };
 
+/**
+ * Lo que se busca, en un cartel que va de casilla en casilla. Si la casilla no existe, el cartel cae donde estaría: en lo
+ * que sobra de la tabla o delante de la fila de abajo.
+ */
+function loQueSeBusca({ busca, cuantas, linea }: Estado): readonly Solido[] {
+  if (busca === null) return [];
+  const { x: numero, en, piso } = busca;
+  const pieza = `pisos/${PISOS[piso] ?? 'uno'}`;
+  const caido = en > cuantas;
+  const dondeEstaria =
+    en > QUINCE
+      ? abajo.punto(xDe(en - linea.desde), -CARTEL.delante)
+      : delante.punto(xDe(en), DE_DELANTE.numeros, TABLA);
+  const [x, y, z] = caido ? dondeEstaria : detrasDe(en);
+  const sube = caido ? 0.05 : CARTEL.sube;
+  const grueso = caido ? 0.05 : 0.2;
+  return [
+    {
+      ...{ id: 'busca/palo', pieza, forma: 'cilindro', material: 'aluminio' },
+      ...{ en: [x, y, z], mide: [grueso, sube, grueso] },
+    },
+    dePie('busca', pieza, [x, y + sube, z], [CARTEL.ancho, CARTEL.alto, 0.3], 'oro', {
+      ...{ renglones: [String(numero)], cuerpo: 1.35, echada: 35, luz: 1 },
+    }),
+  ];
+}
+
 const solidosDe = (estado: Estado): readonly Solido[] => [
   ...elOrdenado(estado),
   ...losPeldanos(estado),
   ...lasFichas(estado),
   ...losArcos(estado),
+  ...loQueSeBusca(estado),
   ...laLinea(estado),
 ];
 

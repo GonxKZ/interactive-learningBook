@@ -16,27 +16,27 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'La memoria de la IBM 704 es una fila de palabras. Cada una son 36 bits y tiene un número, que es su dirección.{historia p. 4} La de arriba es una de las ocho de abajo, ampliada, con un vaso por bit. Los llenos son los unos, y cada tres bits se leen como una cifra.',
-          'Una dirección mide 15 bits, así que en una palabra caben dos y sobran seis. Aquí sale todo de esa cuenta.',
+          'La memoria de la IBM 704 es una fila de palabras de 36 bits, y cada una tiene un número, que es su dirección.{historia p. 4} La de arriba es una de las ocho de abajo vista de cerca, con un vaso por bit. Los llenos son los unos, y cada tres bits se leen como una cifra.',
+          'Una dirección mide 15 bits, así que en una palabra caben dos y sobran seis, y todo lo que se ve aquí sale de esa cuenta.',
         ],
       },
       {
         titulo: 'Para qué se quieren dos direcciones',
         parrafos: [
-          'Un array de FORTRAN está en palabras seguidas, y su tamaño se decide al escribir el programa. Con frases o con fórmulas no se puede. No se sabe de antemano cuánto mide cada una, ni cuántas habrá.{articulo §4.a, p. 25}',
-          'La solución es no ponerlas seguidas. En una palabra se escribe dónde está [un elemento](direccion) y dónde está [lo que viene detrás](decremento), que puede caer en cualquier sitio de la memoria. A una palabra que se usa así se le llama celda.',
+          'Un array de FORTRAN está en palabras seguidas, y su tamaño se decide al escribir el programa. Con frases o con fórmulas no se puede hacer eso, porque no se sabe de antemano cuánto mide cada una ni cuántas habrá.{articulo §4.a, p. 25}',
+          'La solución es no ponerlas seguidas. En una palabra se escribe dónde está [un elemento](direccion) y dónde está [lo que viene detrás](decremento), que así puede caer en cualquier sitio de la memoria. A una palabra que se usa de esta manera se le llama celda.',
         ],
       },
       {
-        titulo: 'Qué cuesta',
+        titulo: 'Ir derecho a uno ya no se puede',
         parrafos: [
-          'Tres elementos son tres palabras, las mismas que en un array con uno en cada palabra. Lo que se pierde es ir derecho a uno. La C está en la última celda, y para saber cuál es hay que haber leído las dos de antes: [tres lecturas](caso:llegar-a-la-c). Para el elemento mil, mil.',
+          'Tres elementos son tres palabras, las mismas que en un array con uno en cada palabra. Pero la C está en la última celda, y como para saber cuál es hay que haber leído las dos de antes, sacarla cuesta [tres lecturas](caso:llegar-a-la-c). Para el elemento mil, mil.',
         ],
       },
       {
-        titulo: 'Si solo cupiera una',
+        titulo: 'Con una sola dirección en cada palabra',
         parrafos: [
-          'Cada celda serían dos palabras. Sacar el elemento y pasar al siguiente costaría dos lecturas, y así son una.',
+          'La celda ocuparía dos, una para el elemento y otra para lo que viene detrás. Sacar el elemento y pasar al siguiente costaría entonces dos lecturas, y así es una.',
         ],
       },
     ],
@@ -46,26 +46,28 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Los quince bits de la derecha. En ellos va el primer elemento de la lista, o mejor dicho, dónde está. En la palabra de arriba pone 01427, que es la [ficha](atomos) de la D.',
-          'Es lo que da `CAR`. El nombre son las siglas de «contenido de la parte de dirección del registro número tal», en inglés *Contents of the Address part of Register number*, y McCarthy llama registro a cualquier palabra de la memoria.{historia p. 4}',
+          'Los quince bits de la derecha dicen dónde está el primer elemento de la lista. En la palabra de arriba pone 01427, que es la [ficha](atomos) de la D.',
+          'Es lo que da `CAR`. El nombre son las siglas de «contenido de la parte de dirección del registro número tal», en inglés *Contents of the Address part of Register number*, porque McCarthy llama registro a cualquier palabra de la memoria.{historia p. 4}',
         ],
       },
       {
-        titulo: 'Cómo se saca',
+        titulo: 'Una instrucción lo deja en su sitio',
         parrafos: [
-          'Con una sola instrucción, `CLA 0,i`. En el registro índice `i` está la dirección de la celda. La palabra viene al acumulador, y el elemento queda en el trozo de la derecha, listo para usarlo.{articulo §4.d, p. 28}',
+          'Si la dirección de la celda está en el registro índice `i`, basta con `CLA 0,i`. La palabra entera viene al acumulador, y el elemento queda en el trozo de la derecha, que es donde lo va a buscar quien lo ha pedido.{articulo §4.d, p. 28}',
         ],
       },
       {
-        titulo: 'Un elemento puede ser otra lista',
+        titulo: 'Una lista dentro de otra',
         parrafos: [
-          'Aquí cabe la dirección de cualquier palabra, y también la de otra celda. [Con `(A B C)` de primer elemento](caso:una-lista-dentro) sale `((A B C))`, que solo tiene uno. Así se mete una frase en otra frase, tantas veces como haga falta.',
-          'Hay que poder distinguirlo. La primera palabra de la ficha de un átomo lleva en este mismo trozo una constante que no es la dirección de nada, y `ATOM` mira si está.{articulo §4.a y §4.d, pp. 23, 27 y 28}',
+          'Aquí cabe la dirección de cualquier palabra, y la de otra celda también vale. [Con `(A B C)` de primer elemento](caso:una-lista-dentro) sale `((A B C))`, que solo tiene uno, y así se mete una frase dentro de otra tantas veces como haga falta.',
+          'Para saber si lo que hay es un átomo o una lista se mira a dónde lleva. La primera palabra de la ficha de un átomo tiene en este mismo trozo una constante que no es la dirección de nada, y `ATOM` comprueba si está.{articulo §4.a y §4.d, pp. 23, 27 y 28}',
         ],
       },
       {
-        titulo: 'Sin ella',
-        parrafos: ['La lista tendría celdas y no tendría elementos. Solo se podría contar cuántas son.'],
+        titulo: 'Sin elementos, solo se puede contar',
+        parrafos: [
+          'Quita de las celdas este trozo y seguirán enganchadas una detrás de otra, pero ninguna dirá qué guarda. De `(A B C)` se sabría que son tres, y nada más.',
+        ],
       },
     ],
   },
@@ -74,27 +76,27 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Los otros quince bits que sirven para una dirección. Aquí va dónde está la celda siguiente. En la de arriba pone 77662, que es la [celda de B](celda-b).',
-          'Es lo que da `CDR`, la lista sin su primer elemento. El `CDR` de `(D B C)` es `(B C)`, y no hay que construirla. Ya estaba, y lo que se obtiene es la dirección de su primera celda.',
+          'La otra dirección que cabe en la palabra es la de la celda siguiente. En la de arriba pone 77662, que es la [celda de B](celda-b).',
+          'Es lo que da `CDR`, la lista sin su primer elemento. El `CDR` de `(D B C)` es `(B C)`, que no hay que construir porque ya estaba, y lo que se obtiene es la dirección de su primera celda.',
         ],
       },
       {
         titulo: 'Un nombre raro para el resto de una lista',
         parrafos: [
           'Es el que tenía este trozo en las instrucciones de la 704. Cuando una cambiaba un registro índice, para dar otra vuelta a un bucle, el decremento era cuánto lo cambiaba.{fortran p. 194} Por eso había órdenes que llevaban estos quince bits a un registro índice y los traían, y otras iguales para la [dirección](direccion).{historia p. 4}',
-          'Con esas órdenes, los dos trozos se leían sin tener que separarlos antes del resto. McCarthy reconoce que un hecho tan vulgar como ese animó a tener `CAR` y `CDR` como dos operaciones distintas.{historia p. 4}',
+          'Con esas órdenes los dos trozos se leían sin tener que separarlos antes del resto, y McCarthy reconoce que un hecho tan vulgar como ese animó a tener `CAR` y `CDR` como dos operaciones distintas.{historia p. 4}',
         ],
       },
       {
-        titulo: 'De una en una',
+        titulo: 'Al tercero se llega por el segundo',
         parrafos: [
           '`(CAR (CDR (CDR X)))` es el tercer elemento. [Cada `CDR` avanza una celda](caso:llegar-a-la-c), y no hay manera de saltarse ninguna, porque la dirección de la tercera solo está escrita en la segunda.',
         ],
       },
       {
-        titulo: 'Lo que puede haber',
+        titulo: 'Si detrás no hay otra celda',
         parrafos: [
-          'La dirección de otra celda, o `NIL` si [no hay más](celda-c). Y puede haber también un átomo cualquiera. Con la A en una mitad y la B en la otra no hay una lista, hay una pareja, y se escribe `(A . B)`.{articulo §3.a, p. 9}',
+          'Lo normal es que ponga `NIL`, y entonces [no hay más](celda-c). Pero puede haber también un átomo cualquiera. Una celda con la A en una mitad y la B en la otra es una pareja, y se escribe `(A . B)`, con un punto en medio.{articulo §3.a, p. 9}',
         ],
       },
     ],
@@ -104,21 +106,21 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'La primera de `(A B C)`. Está en la palabra 77660, y ese número es todo lo que hace falta para tener la lista. No hay otra cabecera, ni está apuntado en ninguna parte cuántos elementos tiene.',
-          'En la mitad derecha lleva la [ficha](atomos) de la A. En la izquierda, 77662, que es la [celda de B](celda-b). La que está justo al lado en la memoria es la de la C, y no importa. El orden de la lista es el de los hilos.',
+          '`(A B C)` empieza en la palabra 77660, y ese número es todo lo que hace falta para tener la lista. No hay otra cabecera, ni está apuntado en ninguna parte cuántos elementos son.',
+          'En la mitad derecha lleva la [ficha](atomos) de la A y en la izquierda 77662, que es la [celda de B](celda-b). La que está justo al lado en la memoria es la de la C, pero eso da igual, porque el orden de la lista es el de los hilos.',
         ],
       },
       {
-        titulo: 'Cuántas listas empiezan aquí',
+        titulo: 'Cada celda es el principio de una lista',
         parrafos: [
-          'Una, pero desde ella se ven tres. 77660 es `(A B C)`, 77662 es `(B C)` y 77661 es `(C)`. Quien tenga cualquiera de esos tres números tiene una lista completa, y para él no hay nada delante.',
-          'Si además quieres ponerla entera dentro de otra, [basta con ese número](caso:una-lista-dentro).',
+          '77660 es `(A B C)`, 77662 es `(B C)` y 77661 es `(C)`. Quien tenga cualquiera de esos tres números tiene una lista completa, y no puede saber si delante hay algo.',
+          'Para poner la lista entera dentro de otra [basta también con el número de esta](caso:una-lista-dentro).',
         ],
       },
       {
-        titulo: 'Cuándo sobra',
+        titulo: 'Una celda abandonada no cambia',
         parrafos: [
-          'Cuando no la señala nadie. Aquí solo la señala un [registro base](registros-base), así que sobra en cuanto [en ese registro se escribe otra cosa](caso:un-ciclo). La celda no se entera. Sigue como estaba, con su A y su 77662, hasta que alguien vuelva a por ella.',
+          'Sobra cuando no la señala nadie. A esta solo la señala un [registro base](registros-base), así que sobra en cuanto [en ese registro se escribe otra cosa](caso:un-ciclo), y ella no se entera. Sigue con su A y con su 77662 hasta que alguien vuelva a cogerla.',
         ],
       },
     ],
@@ -128,26 +130,26 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'La segunda de `(A B C)`, y también la segunda de `(D B C)`. Le llegan dos hilos, uno desde la [celda de A](celda-a) y otro desde la [de D](celda-d).',
+          'La B es la segunda de `(A B C)` y también la segunda de `(D B C)`, y por eso a su celda le llegan dos hilos, uno desde la [de A](celda-a) y otro desde la [de D](celda-d).',
         ],
       },
       {
         titulo: 'Compartir no se nota',
         parrafos: [
-          'Quien usa una de las dos listas no puede saber que la otra existe. Daría lo mismo que la B y la C estuvieran repetidas. El programa imprimiría lo mismo, y solo cambiarían el tiempo y el sitio.{articulo §4.a, p. 24} Aquí hay dos listas de tres elementos en cuatro celdas, y sin compartir serían seis.',
+          'Quien usa una de las dos listas no puede saber que la otra existe. Si la B y la C estuvieran repetidas, el programa imprimiría lo mismo, y solo cambiarían el tiempo y el sitio.{articulo §4.a, p. 24} Aquí hay dos listas de tres elementos en cuatro celdas, y sin compartir serían seis.',
         ],
       },
       {
         titulo: 'Hasta que alguien borra',
         parrafos: [
-          'Pon que el programa ya no quiere `(A B C)` y [devuelve sus tres celdas](caso:a-mano) para volver a usarlas. Esta era una de ellas. En cuanto se escriba algo encima, `(D B C)` será otra lista, y nadie habrá tocado la celda de D.',
+          'Pon que el programa ya no quiere `(A B C)` y [devuelve sus tres celdas](caso:a-mano) para volver a usarlas. Como esta era una de ellas, en cuanto se escriba algo encima `(D B C)` pasará a ser otra lista, y nadie habrá tocado la celda de D.',
           'Quien borra no puede evitarlo mirando la celda, porque en ella no pone cuántos la usan. En IPL y en la biblioteca de listas de IBM, los dos sistemas de entonces, borrar era cosa de quien programaba.{historia pp. 5 y 8}',
         ],
       },
       {
-        titulo: 'Las dos maneras de evitarlo',
+        titulo: 'Contar quién la usa, o no borrar nunca',
         parrafos: [
-          'Una es apuntar en la celda [cuántas la señalan](caso:llevar-la-cuenta), y no soltarla hasta que no quede ninguna. La otra es que nadie borre, y de vez en cuando [buscar a cuáles ya no se llega](caso:un-ciclo). Lisp se quedó con la segunda.',
+          'Se puede apuntar en cada celda [cuántas la señalan](caso:llevar-la-cuenta), y no soltarla hasta que no quede ninguna. También se puede prohibir que nadie borre, y de vez en cuando [buscar a cuáles ya no se llega](caso:un-ciclo). Lisp se quedó con esto último.',
         ],
       },
     ],
@@ -157,21 +159,21 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'La última. Su elemento es la C. En el [decremento](decremento), donde tendría que estar la celda siguiente, pone `NIL`, y eso quiere decir que no hay más.{articulo §4.a, p. 24}',
-          '`NIL` por sí solo es la lista vacía. No ocupa ninguna celda, y es lo que da el `CDR` de esta.',
+          'La lista acaba en esta. Su elemento es la C, y en el [decremento](decremento), donde tendría que estar la celda siguiente, pone `NIL`, que quiere decir que no hay más.{articulo §4.a, p. 24}',
+          '`NIL` por sí solo es la lista vacía, que no ocupa ninguna celda y es lo que da el `CDR` de esta.',
         ],
       },
       {
         titulo: 'Un cero con dos trabajos',
         parrafos: [
-          'En la 704, `NIL` era la dirección 0. Ese mismo cero servía además para decir «falso». McCarthy contó en 1979 que se decidió a la ligera, y que darle un significado especial a la dirección 0 trajo problemas en todas las versiones que siguieron.{historia p. 10}',
+          'En la 704, `NIL` era la dirección 0, y ese mismo cero servía además para decir «falso». McCarthy contó en 1979 que se decidió a la ligera, y que darle un significado especial a la dirección 0 trajo problemas en todas las versiones que siguieron.{historia p. 10}',
         ],
       },
       {
-        titulo: 'Si no acabara',
+        titulo: 'Morderse la cola',
         parrafos: [
-          'Pon aquí la dirección de la [celda de A](celda-a) y [la lista se muerde la cola](caso:la-ultima-a-la-primera). Imprimirla sería no parar nunca, y es una de las razones por las que el artículo lo prohíbe.{articulo §4.a, pp. 23 a 25}',
-          'Con `CONS` no hay peligro. Solo escribe en la celda que acaba de coger, y lo que escribe son direcciones de cosas que ya existían, así que ninguna puede llevar a la nueva. Para cerrar el círculo hay que cambiar una celda vieja. Lisp acabó teniendo una operación para eso, `RPLACD`.{historia p. 10}',
+          'Pon aquí la dirección de la [celda de A](celda-a) y [detrás de la C vendrá otra vez la A](caso:la-ultima-a-la-primera). Imprimir esa lista sería no parar nunca, y es una de las razones por las que el artículo la prohíbe.{articulo §4.a, pp. 23 a 25}',
+          'Con `CONS` no hay peligro, porque solo escribe en la celda que acaba de coger, y lo que escribe son direcciones de cosas que ya existían, así que ninguna puede llevar a la nueva. Para cerrar el círculo hay que cambiar una celda vieja, y Lisp acabó teniendo una operación que lo hace, `RPLACD`.{historia p. 10}',
         ],
       },
     ],
@@ -181,26 +183,26 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Lo que hay al final de los hilos de delante. Un átomo es una palabra del programa, como `A`, `PLUS` o `MANZANA`, y cada una tiene su ficha. Aquí la ficha es una placa con la letra y su dirección. En la máquina es otra lista, con una señal en la primera palabra para que se sepa que es un átomo.{articulo §4.a, p. 23}',
+          'Un átomo es una palabra del programa, como `A`, `PLUS` o `MANZANA`, y cada una tiene su ficha, que es a donde van los hilos de delante. Aquí la ficha es una placa con la letra y su dirección. En la máquina es otra lista, con una señal en la primera palabra para que se sepa que es un átomo.{articulo §4.a, p. 23}',
         ],
       },
       {
-        titulo: 'Qué pone en la ficha',
+        titulo: 'Qué se apunta en la ficha',
         parrafos: [
-          'Lo que se sepa de él. Está su nombre escrito letra a letra, y puede estar también el número que vale, o dónde empieza la rutina si es el nombre de una función.{articulo §4.b, p. 25} Cada letra son seis bits, así que en una palabra caben seis letras. `DIFFERENTIATE` tiene trece y gasta tres palabras: `DIFFER`, `ENTIAT` y `E`.{articulo §4.b, p. 26}',
+          'Está su nombre escrito letra a letra, y puede estar también el número que vale, o dónde empieza la rutina si es el nombre de una función.{articulo §4.b, p. 25} Como cada letra son seis bits, en una palabra de la memoria caben seis letras. `DIFFERENTIATE` tiene trece y gasta tres palabras: `DIFFER`, `ENTIAT` y `E`.{articulo §4.b, p. 26}',
         ],
       },
       {
-        titulo: 'Una y no más',
+        titulo: 'Dos veces la misma B',
         parrafos: [
-          'Cada palabra distinta tiene una sola ficha. Cuando el programa lee una B, busca si ya la tiene, y si la tiene usa esa. [En `(B B C)`](caso:otra-b-delante) hay dos celdas que llevan a la misma placa.',
-          'Eso ahorra sitio, y además hace muy barata una pregunta. Para saber si dos átomos son iguales, `EQ` compara dos direcciones, y tarda lo mismo con `B` que con `DIFFERENTIATE`.{articulo §4.d, p. 28}',
+          'Cuando el programa lee una B, busca si ya tiene su ficha, y si la tiene usa esa en lugar de hacer otra. [En `(B B C)`](caso:otra-b-delante) hay por eso dos celdas que llevan a la misma placa.',
+          'Con esto se ahorra sitio y sale muy barata una pregunta. Para saber si dos átomos son iguales, `EQ` compara dos direcciones, y tarda lo mismo con `B` que con `DIFFERENTIATE`.{articulo §4.d, p. 28}',
         ],
       },
       {
-        titulo: 'Con dos listas no vale',
+        titulo: 'Con las listas no vale',
         parrafos: [
-          'Dos listas pueden decir lo mismo y estar en celdas distintas. Si `(A B)` se construye dos veces, hay cuatro celdas y las direcciones no coinciden. En el artículo, `EQ` solo está definida para átomos.{articulo §3.c, p. 10} Para comparar dos listas hay que recorrer las dos.',
+          'Si `(A B)` se construye dos veces, hay cuatro celdas, y aunque las dos listas digan lo mismo sus direcciones no coinciden. Para compararlas hay que recorrerlas enteras. En el artículo, `EQ` solo está definida para átomos.{articulo §3.c, p. 10}',
         ],
       },
     ],
@@ -209,25 +211,25 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
   'celda-d': {
     apartados: [
       {
-        parrafos: ['La celda que pone la D delante de `(B C)`. Es la que está ampliada al fondo.'],
+        parrafos: ['Es la que está ampliada al fondo, y la que pone la D delante de `(B C)`.'],
       },
       {
-        titulo: 'Quién la ha hecho',
+        titulo: 'El número que devuelve `CONS` ya es la lista',
         parrafos: [
-          'Un `CONS`. [Coge una celda libre](caso:un-cons), escribe en la [dirección](direccion) la ficha de la D y en el [decremento](decremento), la [celda de B](celda-b). Lo que devuelve es dónde está la celda nueva, 77663, y eso ya es la lista `(D B C)`.{articulo §4.d, p. 28}',
-          'Al principio no devolvía nada. McCarthy lo pensó como una subrutina que rellenaba una palabra. En IBM, Gelernter y Gerberich vieron que tenía que dar la dirección, porque así se puede escribir un `CONS` dentro de otro.{historia pp. 4 y 5}',
+          '[Coge una celda libre](caso:un-cons), escribe en la [dirección](direccion) la ficha de la D y en el [decremento](decremento), la [celda de B](celda-b), y devuelve dónde está la celda nueva. Con ese número, 77663, ya se tiene `(D B C)`.{articulo §4.d, p. 28}',
+          'Al principio no devolvía nada, porque McCarthy lo pensó como una subrutina que rellenaba una palabra. En IBM, Gelernter y Gerberich vieron que tenía que dar la dirección, para poder escribir un `CONS` dentro de otro.{historia pp. 4 y 5}',
         ],
       },
       {
-        titulo: 'Qué ha costado',
+        titulo: 'Poner algo delante cuesta una celda',
         parrafos: [
-          'Una celda. Habría costado lo mismo si detrás hubiera tres mil elementos, porque `CONS` no lee ni copia nada de lo que señala. Tampoco mira si ya había una celda igual en algún sitio. Podría haberla, y buscarla llevaría mucho más que hacer otra.{articulo §4.d, p. 28}',
+          'Habría costado lo mismo si detrás hubiera tres mil elementos, porque `CONS` no lee ni copia nada de lo que señala. Tampoco mira si en algún sitio hay ya una celda igual. Podría haberla, pero buscarla llevaría mucho más que hacer otra.{articulo §4.d, p. 28}',
         ],
       },
       {
-        titulo: 'Por detrás sale más caro',
+        titulo: 'Ponerlo detrás, copiar la lista entera',
         parrafos: [
-          'Prueba a poner una E al final de `(A B C)`. Habría que cambiar el `NIL` de la [celda de C](celda-c), y esa celda es también de la lista de la D, que se encontraría con una E que nadie le ha puesto. Para no estropearla se copian las tres y se hace una más. Son cuatro celdas, y con tres mil elementos, tres mil una.',
+          'Prueba a poner una E al final de `(A B C)`. Habría que cambiar el `NIL` de la [celda de C](celda-c), y como esa celda es también de la lista de la D, en ella aparecería una E que nadie le ha puesto. Para no estropearla se copian las tres y se hace una más. Son cuatro celdas, y con tres mil elementos, tres mil una.',
         ],
       },
     ],
@@ -237,21 +239,21 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Un sitio fijo del programa en el que pone dónde está la primera celda que no usa nadie. En el dibujo, 77664.{articulo §4.c, p. 26}',
-          'De aquí ha salido la [celda de D](celda-d). [`CONS` lee FREE, se lleva esa celda](caso:un-cons) y escribe en FREE la que venía detrás, que está en el decremento de la que se ha llevado. No busca nada, y le cuesta lo mismo con ocho celdas que con quince mil.',
+          'En un sitio fijo del programa pone dónde está la primera celda que no usa nadie. En el dibujo es la 77664.{articulo §4.c, p. 26}',
+          'De aquí ha salido la [celda de D](celda-d). [`CONS` lee FREE, se lleva esa celda](caso:un-cons) y escribe en FREE la que venía detrás, que está en el decremento de la que se ha llevado. Como no busca nada, le cuesta lo mismo con ocho celdas que con quince mil.',
         ],
       },
       {
         titulo: 'Cuando hay un cero',
         parrafos: [
-          'No quedan. `CONS` no da un error. [Pone en marcha la recuperación](caso:un-ciclo), que busca celdas que ya no use nadie, y después sigue con lo suyo.{articulo §4.c y §4.d, pp. 27 y 28} Quien lo ha llamado solo nota la espera, que en 1960 era de varios segundos.{articulo §4.c, p. 27}',
+          'Quiere decir que no quedan. En vez de dar un error, `CONS` [pone en marcha la recuperación](caso:un-ciclo), que busca celdas que ya no use nadie, y después sigue con lo suyo.{articulo §4.c y §4.d, pp. 27 y 28} Quien lo ha llamado solo nota la espera, que en 1960 era de varios segundos.{articulo §4.c, p. 27}',
           'Si la recuperación [encuentra una sola](caso:casi-todo-en-uso), el `CONS` siguiente vuelve a encontrarse un cero. Si no encuentra ninguna, el programa no puede seguir.',
         ],
       },
       {
-        titulo: 'Sin él',
+        titulo: 'Una celda libre no se conoce a simple vista',
         parrafos: [
-          'Habría que buscar una celda libre en cada `CONS`, y con mirar la celda no se sabe si lo está. La de A tiene el mismo aspecto cuando la usan que cuando [la han abandonado](celda-a).',
+          'La de A tiene el mismo aspecto cuando la usan que cuando [la han abandonado](celda-a). Por eso hace falta tener apuntado en algún sitio dónde están las que sobran, o habría que averiguarlo en cada `CONS`.',
         ],
       },
     ],
@@ -261,26 +263,26 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Unos cuantos sitios fijos con las direcciones de las listas que el programa está usando.{articulo §4.c, p. 26} En el dibujo hay dos. En uno está `(A B C)` y en el otro, `(D B C)`.',
+          'El programa tiene en unos cuantos sitios fijos las direcciones de las listas que está usando.{articulo §4.c, p. 26} En el dibujo son dos, uno con `(A B C)` y otro con `(D B C)`.',
         ],
       },
       {
         titulo: 'Lo que no cuelga de aquí ya no existe',
         parrafos: [
-          'Un programa no puede leer una celda si no sabe dónde está. Las direcciones que conoce son estas, y las que vaya encontrando con `CAR` y `CDR` a partir de estas. Si a una celda no se llega por ningún camino, no la puede leer nadie, y da igual lo que tenga dentro.{articulo §4.c, pp. 26 y 27}',
-          'Esa es la idea de la recuperación. En vez de preguntar en cada momento si una celda sobra, espera a que [FREE](free) se quede a cero y [parte de aquí](caso:un-ciclo). Lo que encuentre se está usando. Lo demás se puede volver a dar.',
+          'Nadie puede leer una celda sin saber dónde está, y las direcciones que conoce un programa son estas y las que vaya encontrando con `CAR` y `CDR` a partir de ellas. Si a una celda no se llega por ningún camino, da igual lo que tenga dentro.{articulo §4.c, pp. 26 y 27}',
+          'Esa es la idea de la recuperación. En vez de preguntar en cada momento si una celda sobra, espera a que [FREE](free) se quede a cero y entonces [parte de aquí](caso:un-ciclo). Lo que encuentra se está usando, y todo lo demás se puede volver a dar.',
         ],
       },
       {
-        titulo: 'Al soltar una lista no pasa nada',
+        titulo: 'Soltar una lista es escribir otra cosa',
         parrafos: [
-          'Para soltar `(A B C)` basta con escribir otra cosa en el primero. No se devuelve ninguna celda ni se apunta que hay tres menos en uso. Y no son tres, porque a la de B y a la de C [se llega todavía desde la D](celda-b).',
+          'Para dejar `(A B C)` basta con cambiar el primero. No se devuelve ninguna celda ni se apunta que hay tres menos en uso, que además no serían tres, porque a la de B y a la de C [se llega todavía desde la D](celda-b).',
         ],
       },
       {
-        titulo: 'Si se olvidara uno',
+        titulo: 'Si la recuperación no sabe de uno',
         parrafos: [
-          'Pon que el programa guarda la dirección de una lista en un sitio que la recuperación no mira. Las celdas de esa lista no se encontrarían, volverían a darse y se escribiría encima de ellas mientras se están usando. Acabaría [igual que al borrar a mano](caso:a-mano).',
+          'Pon que el programa guarda la dirección de una lista en un sitio que la recuperación no mira. Las celdas de esa lista no se encontrarían, volverían a darse y se escribiría encima de ellas mientras se están usando, igual que [al borrar a mano](caso:a-mano).',
         ],
       },
     ],
@@ -290,20 +292,20 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Los tres primeros bits de la palabra. El de más a la izquierda es el signo. Para la lista no hacen falta, y Lisp dejó de contar con ellos. Hubo una operación `CPR` que los sacaba, y se abandonó.{historia pp. 4 y 8}',
-          'Uno sirvió para otra cosa. Cuando la recuperación llega a una celda desde los [registros base](registros-base), tiene que dejar dicho que esa se está usando, y [le cambia el signo](caso:un-ciclo).{articulo §4.c, p. 27} En las celdas pequeñas es el vaso redondo. En la grande se lee un 4, que es el signo a uno y los otros dos bits a cero.',
+          'De los tres primeros bits de la palabra, el de más a la izquierda es el signo. Para la lista no hacen falta, y Lisp dejó de contar con ellos. Hubo una operación `CPR` que los sacaba, y se abandonó.{historia pp. 4 y 8}',
+          'Uno de los tres sirvió para otra cosa. Cuando la recuperación llega a una celda desde los [registros base](registros-base) tiene que dejar dicho que esa se está usando, y para eso [le cambia el signo](caso:un-ciclo).{articulo §4.c, p. 27} En las celdas pequeñas es el vaso redondo. En la grande se lee un 4, que es el signo a uno y los otros dos bits a cero.',
         ],
       },
       {
         titulo: 'También dice por dónde se ha pasado ya',
         parrafos: [
-          'Si al seguir un camino se llega a una celda marcada, no se sigue, porque lo que hay detrás ya se ha visto desde otro sitio. Con dos listas que comparten el final se ahorra andarlo dos veces. Y con una que [se muerde la cola](caso:la-ultima-a-la-primera) es lo que hace que se acabe.',
+          'Si al seguir un camino se llega a una celda marcada, no se sigue, porque lo que hay detrás ya se ha visto desde otro sitio. Con dos listas que comparten el final se ahorra andarlo dos veces, y con una que [se muerde la cola](caso:la-ultima-a-la-primera) es lo que hace que se acabe.',
         ],
       },
       {
-        titulo: 'Qué cuesta',
+        titulo: 'Un bit que nadie usaba',
         parrafos: [
-          'Nada, porque el bit ya estaba y no lo usaba nadie. En una tabla aparte, con un bit para cada una de las 15 000 celdas que tenía el primer Lisp,{articulo §4.c, p. 26} habrían sido 417 palabras menos para listas.',
+          'Marcar aquí no gasta memoria. En una tabla aparte, con un bit para cada una de las 15 000 celdas que tenía el primer Lisp,{articulo §4.c, p. 26} habrían sido 417 palabras menos para listas.',
         ],
       },
     ],
@@ -313,26 +315,20 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Las celdas que sobran. Están enganchadas una a otra por el decremento, y la última lleva `NIL`, como en cualquier lista. No hace falta un sitio aparte para saber cuáles son, porque está escrito en ellas.',
+          'Las celdas que sobran están enganchadas una a otra por el decremento, y la última lleva `NIL`, como en cualquier lista. No hace falta un sitio aparte para saber cuáles son, porque está escrito en ellas.',
         ],
       },
       {
         titulo: 'Vale cualquiera',
         parrafos: [
-          'Todas miden una palabra, y `CONS` coge la primera sin pensar cuál le conviene. Si las listas se guardaran en palabras seguidas, al soltarlas quedarían huecos de todos los tamaños, y para la siguiente habría que buscar uno en el que cupiera.{articulo §4.a, p. 25}',
+          'Todas miden una palabra, así que `CONS` coge la primera sin pensar cuál le conviene. Si las listas se guardaran en palabras seguidas, al soltarlas quedarían huecos de todos los tamaños, y para la siguiente habría que buscar uno en el que cupiera.{articulo §4.a, p. 25}',
         ],
       },
       {
-        titulo: 'Cómo se vuelve a llenar',
+        titulo: 'De dónde salen cuando se acaban',
         parrafos: [
-          'Con lo que [no lleve la marca](prefijo). Después de marcar, [se recorre la memoria entera](caso:un-ciclo). A las celdas marcadas se les quita la marca, y las demás se enganchan aquí. Con tres en uso son 3 visitas para marcar y 8 para recorrer. Vuelven cinco, y cada una ha costado algo más de dos.',
-          '[Con siete en uso](caso:casi-todo-en-uso) son 7 y 8, y vuelve una. Ha costado quince. Lo caro de un ciclo es lo que está en uso, y con la memoria casi llena se trabaja mucho para no conseguir nada. El artículo avisa de que cada ciclo tiene que devolver varios miles de celdas, o la máquina se pasará casi todo el tiempo recuperando.{articulo §4.c, p. 27}',
-        ],
-      },
-      {
-        titulo: 'Sin ella',
-        parrafos: [
-          'Lo que se suelta no volvería nunca. Las 15 000 celdas del principio se gastarían una vez, y ahí acabaría el programa.',
+          'Las 15 000 del principio se gastarían una vez, y ahí acabaría el programa, si no volviera [lo que no lleva la marca](prefijo). Después de marcar [se recorre la memoria entera](caso:un-ciclo), y a las celdas marcadas se les quita la marca mientras las demás se van enganchando aquí. Con tres en uso son 3 visitas para marcar y 8 para recorrer. Vuelven cinco, y cada una ha costado algo más de dos.',
+          '[Con siete en uso](caso:casi-todo-en-uso) son 7 y 8, y la única que vuelve ha costado quince. Cuantas más hay en uso, más hay que marcar y menos vuelven, y por eso el artículo avisa de que cada ciclo tiene que devolver varios miles de celdas, o la máquina se pasará casi todo el tiempo recuperando.{articulo §4.c, p. 27}',
         ],
       },
     ],
@@ -342,25 +338,25 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Los tres bits que quedan entre las dos direcciones. En una instrucción decían qué registro índice había que usar.{fortran pp. 192 y 193} En una celda no dicen nada, y Lisp los dejó sin usar.',
+          'Quedan tres bits entre las dos direcciones. En una instrucción decían qué registro índice había que usar,{fortran pp. 192 y 193} pero en una celda no dicen nada, y Lisp los dejó sin usar.',
         ],
       },
       {
         titulo: 'Lo que pudo haber aquí',
         parrafos: [
-          'Marcar y recorrer no fue lo primero que se pensó. La otra idea es que cada celda lleve [la cuenta de cuántas la señalan](caso:llevar-la-cuenta). Al soltar `(A B C)`, la de A se queda a cero y vuelve en ese momento. La de B pasa de 2 a 1 y se queda. No hace falta esperar a que se acaben todas, ni parar varios segundos.',
+          'Marcar y recorrer no fue lo primero que se pensó. La otra idea es que cada celda lleve [la cuenta de cuántas la señalan](caso:llevar-la-cuenta). Al soltar `(A B C)`, la de A se queda a cero y vuelve en ese momento, mientras que la de B pasa de 2 a 1 y se queda. No hace falta esperar a que se acaben todas, ni parar varios segundos.',
         ],
       },
       {
-        titulo: 'Por qué no se hizo',
+        titulo: 'Con tres bits se cuenta hasta 7',
         parrafos: [
-          'Por sitio. Con tres bits se cuenta hasta 7. Con los del [prefijo](prefijo) serían seis y se llegaría a 63, pero están al otro lado del decremento y juntarlos en cada cuenta era demasiado trabajo.{historia pp. 4 y 8} Y a la ficha de una palabra corriente la pueden señalar muchas más de 63 celdas. En 1960, Collins publicó un sistema que sí contaba, para un ordenador de CDC con palabras de 48 bits.{historia p. 8}',
+          'Con los del [prefijo](prefijo) serían seis y se llegaría a 63, pero están al otro lado del decremento, y juntarlos en cada cuenta era demasiado trabajo.{historia pp. 4 y 8} Además, a la ficha de una palabra corriente la pueden señalar muchas más de 63 celdas. En 1960, Collins publicó un sistema que sí contaba, para un ordenador de CDC con palabras de 48 bits.{historia p. 8}',
         ],
       },
       {
-        titulo: 'Y lo que la cuenta no ve',
+        titulo: 'En un círculo, ninguna cuenta llega a cero',
         parrafos: [
-          'Si [la última celda señala a la primera](caso:la-ultima-a-la-primera), cada una tiene siempre a otra que la señala. Cuando el programa las suelta, ninguna cuenta baja de 1, y no volverían nunca. A quien parte de los [registros base](registros-base) le da igual, porque no llega a ninguna de las tres.',
+          'Si [la última celda señala a la primera](caso:la-ultima-a-la-primera), cada una tiene siempre a otra que la señala, así que cuando el programa las suelta ninguna baja de 1 y no volverían nunca. A quien parte de los [registros base](registros-base) le da igual, porque no llega a ninguna de las tres.',
         ],
       },
     ],

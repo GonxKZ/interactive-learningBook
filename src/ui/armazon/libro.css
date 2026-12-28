@@ -477,6 +477,14 @@
     --pliegue: 38px;
   }
 
+  /* Se ha pedido pasar y la hoja aún se está montando. De golpe: es lo primero que se ve. */
+  .libro[data-pasando='siguiente'] .agarre[data-paso='siguiente']::after,
+  .libro[data-pasando='anterior'] .agarre[data-paso='anterior']::after {
+    --pliegue: 38px;
+
+    transition: none;
+  }
+
   .agarre:focus-visible {
     outline: var(--trazo-firme) solid var(--foco);
     outline-offset: -4px;

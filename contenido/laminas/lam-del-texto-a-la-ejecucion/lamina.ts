@@ -18,7 +18,7 @@ const lamina: Lamina = {
     },
     {
       recurso: '05-1984-deutsch-schiffman-efficient-smalltalk80',
-      lugar: 'p. 298',
+      lugar: 'pp. 298 y 300',
     },
     {
       recurso: '05-2001-paleczny-vick-click-hotspot-server-compiler',
@@ -26,7 +26,19 @@ const lamina: Lamina = {
     },
     {
       recurso: '05-2012-bolz-meta-tracing-jit-rpython-thesis',
-      lugar: '§2.3, pp. 14 a 16',
+      lugar: '§2.3, pp. 14 a 18',
+    },
+    {
+      recurso: '05-1992-holzle-chambers-ungar-dynamic-deoptimization',
+      lugar: '§2.2.3 y §3.2, pp. 2 a 5',
+    },
+    {
+      recurso: '05-2003-aycock-brief-history-of-jit',
+      lugar: 'p. 99',
+    },
+    {
+      recurso: '08-guide-2026-python-datamodel',
+      lugar: '§3.1',
     },
   ],
   piezas: [
@@ -423,36 +435,90 @@ const lamina: Lamina = {
   ],
   recorridos: [
     {
-      id: 'una-funcion-que-se-usa-mucho',
-      titulo: 'Una función que se usa mucho',
+      id: 'los-cinco-dan-lo-mismo',
+      titulo: 'Los cinco dan lo mismo',
+      pasos: [
+        { pieza: 'arbol/interprete', texto: 'El que recorre el árbol acaba con `s` en 56.' },
+        {
+          pieza: 'maquina/bucle',
+          texto: 'La máquina virtual, también. Ha hecho diez veces las tres instrucciones.',
+        },
+        {
+          pieza: 'antes/ejecutable',
+          texto: 'El de C escribe 56 y ya no lleva el bucle. La cuenta la hizo el compilador.',
+        },
+        { pieza: 'funciones/codigo', texto: 'Compilando `suma` a mitad de camino sale 56.' },
+        { pieza: 'trazas/codigo', texto: 'Y grabando una vuelta del bucle, 56.' },
+      ],
+    },
+    {
+      id: 'tres-mas-cuatro-en-el-arbol',
+      titulo: '3 + 4, recorriendo el árbol',
       pasos: [
         {
+          pieza: 'arbol/interprete',
+          texto: 'Empieza por arriba. Es una suma, y necesita lo que haya en los dos lados.',
+        },
+        { pieza: 'arbol/interprete', texto: 'Baja a la `a`, que vale 3.' },
+        { pieza: 'arbol/interprete', texto: 'Baja a la `b`, que vale 4.' },
+        { pieza: 'arbol/interprete', texto: 'Con los dos ya puede sumar. Tres visitas para dar un 7.' },
+      ],
+    },
+    {
+      id: 'diez-llamadas-y-un-arbol',
+      titulo: 'Diez llamadas y un árbol',
+      pasos: [
+        { pieza: 'arbol/nodos', texto: 'La primera llamada suma 0 y 1. Son tres visitas.' },
+        {
+          pieza: 'arbol/nodos',
+          texto: 'La segunda suma 1 y 2. Los nodos son los mismos, y se visitan otra vez.',
+        },
+        { pieza: 'arbol/nodos', texto: 'Al acabar el bucle van treinta visitas para hacer diez sumas.' },
+      ],
+    },
+    {
+      id: 'cerrar-y-volver-a-abrir',
+      titulo: 'Cerrar el programa y volver a abrirlo',
+      pasos: [
+        { pieza: 'arbol/nodos', texto: 'Al cerrarlo se pierde el árbol. En el disco no había nada de él.' },
+        { pieza: 'arbol/nodos', texto: 'Al abrirlo se lee el texto otra vez y se hace entero.' },
+      ],
+    },
+    {
+      id: 'tres-mas-cuatro-en-la-maquina',
+      titulo: '3 + 4, instrucción a instrucción',
+      pasos: [
+        {
+          pieza: 'maquina/bucle',
+          texto: 'Toma la que hay en la 0. `Ldar a1` carga el segundo número, el 4.',
+        },
+        { pieza: 'maquina/bucle', texto: 'Pasa a la 2. `Add a0` le suma el primero, y ya lleva 7.' },
+        { pieza: 'maquina/bucle', texto: 'En la 5, `Return` entrega lo que lleva.' },
+      ],
+    },
+    {
+      id: 'arrancarlo-otra-vez',
+      titulo: 'Arrancarlo por segunda vez',
+      pasos: [
+        { pieza: 'maquina/compilador', texto: 'La primera vez traduce el texto, y lo que sale se guarda.' },
+        { pieza: 'maquina/bytecode', texto: 'La segunda no traduce nadie. Se trae lo guardado.' },
+        { pieza: 'programa', texto: 'Alguien cambia el texto. Lo guardado es de antes y ya no vale.' },
+        { pieza: 'maquina/compilador', texto: 'Se traduce de nuevo, y salen otras instrucciones.' },
+      ],
+    },
+    {
+      id: 'llevarlo-a-un-arm',
+      titulo: 'Llevarlo a un ordenador con un ARM',
+      pasos: [
+        {
+          pieza: 'antes/ejecutable',
+          texto: 'Estos cuatro bytes son instrucciones de un x86. En un ARM no arranca.',
+        },
+        { pieza: 'antes/compilador', texto: 'Hay que volver al texto y compilarlo para el otro.' },
+        { pieza: 'antes/ejecutable', texto: 'Para un ARM son ocho bytes, y no se parecen en nada.' },
+        {
           pieza: 'maquina/bytecode',
-          texto: 'Al principio solo hay bytecode.',
-        },
-        {
-          pieza: 'maquina/bucle',
-          texto: 'La máquina lo va haciendo, instrucción a instrucción.',
-        },
-        {
-          pieza: 'funciones/visto',
-          texto: 'De paso apunta qué datos llegan.',
-        },
-        {
-          pieza: 'funciones/contador',
-          texto: 'Y cuántas veces. Al llegar a un número, se compila.',
-        },
-        {
-          pieza: 'funciones/codigo',
-          texto: 'Las llamadas siguientes van por aquí.',
-        },
-        {
-          pieza: 'funciones/vuelta',
-          texto: 'Llega un dato que no se esperaba.',
-        },
-        {
-          pieza: 'maquina/bucle',
-          texto: 'Se sigue donde se estaba, en el intérprete.',
+          texto: 'El bytecode sirve igual. Lo que tiene que haber allí es una máquina que lo entienda.',
         },
       ],
     },
@@ -460,21 +526,77 @@ const lamina: Lamina = {
       id: 'un-programa-en-c',
       titulo: 'Un programa en C',
       pasos: [
+        { pieza: 'programa', texto: 'El texto, en el ordenador de quien lo escribe.' },
+        { pieza: 'antes/compilador', texto: 'Se traduce entero, una vez.' },
+        { pieza: 'antes/ejecutable', texto: 'Lo que se reparte es esto. El texto puede no salir de casa.' },
+        { pieza: 'runtime', texto: 'Al arrancarlo hay poco más que él.' },
+      ],
+    },
+    {
+      id: 'una-funcion-que-se-usa-mucho',
+      titulo: 'Una función que se usa mucho',
+      pasos: [
         {
-          pieza: 'programa',
-          texto: 'El texto, en el ordenador de quien lo escribe.',
+          pieza: 'maquina/bytecode',
+          texto: 'Al principio solo hay bytecode, y a `suma` no la ha llamado nadie.',
+        },
+        { pieza: 'maquina/bucle', texto: 'La primera llamada la hace la máquina. 0 y 1 dan 1.' },
+        {
+          pieza: 'funciones/visto',
+          texto: 'De paso apunta qué datos llegan. En dos llamadas, solo enteros.',
+        },
+        { pieza: 'funciones/contador', texto: 'Con la quinta llega a la marca, y `suma` se compila.' },
+        { pieza: 'funciones/codigo', texto: 'La sexta ya va por aquí. 15 y 6 dan 21.' },
+      ],
+    },
+    {
+      id: 'se-usa-una-vez',
+      titulo: 'Una función que se usa una vez',
+      pasos: [
+        { pieza: 'maquina/bucle', texto: 'La hace la máquina, y el programa acaba.' },
+        {
+          pieza: 'funciones/contador',
+          texto: 'El contador se queda en 1. Compilarla habría costado mucho más que hacerla.',
+        },
+      ],
+    },
+    {
+      id: 'llega-un-texto',
+      titulo: 'Llega un texto',
+      pasos: [
+        {
+          pieza: 'funciones/codigo',
+          texto: 'Le dan dos textos. La primera pregunta dice que no son enteros.',
+        },
+        { pieza: 'funciones/vuelta', texto: 'No sigue por ahí. Deja apuntado que iba por la instrucción 2.' },
+        { pieza: 'maquina/bucle', texto: 'La máquina hace la 2 con los textos. Su suma vale para todo.' },
+        {
+          pieza: 'funciones/visto',
+          texto: 'Queda apuntado que ahí llegan otras cosas, y el código compilado se tira.',
         },
         {
-          pieza: 'antes/compilador',
-          texto: 'Se traduce entero, una vez.',
+          pieza: 'funciones/codigo',
+          texto:
+            'Si se sigue usando mucho, se compila otra vez. Ahora no supone nada y llama a una suma general.',
+        },
+      ],
+    },
+    {
+      id: 'una-suma-que-no-cabe',
+      titulo: 'Una suma que no cabe',
+      pasos: [
+        {
+          pieza: 'funciones/codigo',
+          texto: 'Son dos enteros, y el resultado no cabe en los 32 bits. Falla la segunda pregunta.',
         },
         {
-          pieza: 'antes/ejecutable',
-          texto: 'Lo que se reparte es esto. El texto puede no salir de casa.',
+          pieza: 'funciones/vuelta',
+          texto: 'Se tira lo sumado y se vuelve a la instrucción 2, como si no se hubiera hecho.',
         },
+        { pieza: 'maquina/bucle', texto: 'La máquina la hace con decimales, y sale 2147483648.' },
         {
-          pieza: 'runtime',
-          texto: 'Al arrancarlo hay poco más que él.',
+          pieza: 'funciones/visto',
+          texto: 'Lo apuntado pasa de enteros a números. La próxima vez se compilará para decimales.',
         },
       ],
     },
@@ -484,23 +606,115 @@ const lamina: Lamina = {
       pasos: [
         {
           pieza: 'maquina/bucle',
-          texto: 'Un bucle ya ha dado unas cuantas vueltas.',
+          texto: 'Las tres primeras vueltas, las de la 0 a la 2, las da la máquina.',
         },
+        { pieza: 'trazas/traza', texto: 'La cuarta también, y va apuntando lo que hace.' },
+        { pieza: 'trazas/codigo', texto: 'Lo apuntado se compila, y la siguiente vuelta se da aquí.' },
+        { pieza: 'trazas/codigo', texto: 'Las de la 4 a la 9 se parecen todas. Son seis seguidas.' },
+      ],
+    },
+    {
+      id: 'la-vuelta-del-diez',
+      titulo: 'La vuelta del 10',
+      pasos: [
+        { pieza: 'trazas/guarda', texto: 'El resto de 10 entre 10 es 0. En la vuelta grabada no lo era.' },
         {
-          pieza: 'trazas/traza',
-          texto: 'En la siguiente se apunta todo lo que se hace.',
+          pieza: 'maquina/bucle',
+          texto: 'Lo que queda de vuelta lo hace la máquina, desde donde se ha dejado.',
         },
+        { pieza: 'trazas/codigo', texto: 'La del 11 entra aquí otra vez.' },
+      ],
+    },
+    {
+      id: 'el-final-del-bucle',
+      titulo: 'El final del bucle',
+      pasos: [
+        { pieza: 'trazas/guarda', texto: '`i` ha llegado a 12, y la última pregunta falla.' },
         {
-          pieza: 'trazas/codigo',
-          texto: 'Eso se compila, y las vueltas pasan a darse aquí.',
+          pieza: 'maquina/bucle',
+          texto: 'Aquí se sale para no volver. Lo que haya detrás del bucle lo hace la máquina.',
+        },
+      ],
+    },
+    {
+      id: 'una-guarda-que-falla-mucho',
+      titulo: 'Una guarda que falla mucho',
+      pasos: [
+        { pieza: 'trazas/guarda', texto: 'Con `n` en mil, esta guarda falla en el 10, en el 20 y en el 30.' },
+        {
+          pieza: 'trazas/guarda',
+          texto: 'A la tercera se graba lo que viene detrás, y queda enganchado aquí.',
         },
         {
           pieza: 'trazas/guarda',
-          texto: 'Una vuelta va por el otro lado de un `if`.',
+          texto:
+            'El 40 pasa de una a otra sin salir. En las mil vueltas se sale 4 veces, y sin la segunda serían 100.',
+        },
+      ],
+    },
+    {
+      id: 'pasa-el-recolector',
+      titulo: 'Pasa el recolector',
+      pasos: [
+        {
+          pieza: 'runtime/recolector',
+          texto: 'Hay cuatro objetos en la memoria. El programa ha creado los cuatro y ha soltado dos.',
+        },
+        {
+          pieza: 'runtime/recolector',
+          texto: 'Parte de lo que el programa tiene a mano y marca todo lo que alcanza.',
+        },
+        {
+          pieza: 'runtime/recolector',
+          texto: 'Los que se han quedado sin marcar no los puede usar nadie. Su sitio vuelve a estar libre.',
+        },
+      ],
+    },
+    {
+      id: 'cargar-al-usar',
+      titulo: 'Una clase que se carga al usarla',
+      pasos: [
+        {
+          pieza: 'runtime/cargador',
+          texto: 'El programa ya ha arrancado, y el bytecode de `suma` sigue en el disco, en `Suma.class`.',
+        },
+        { pieza: 'runtime/cargador', texto: 'La primera llamada lo hace traer.' },
+        {
+          pieza: 'maquina/bucle',
+          texto: 'Ya se puede ejecutar. En la siguiente llamada no habrá que ir al disco.',
+        },
+      ],
+    },
+    {
+      id: 'si-falta-el-archivo',
+      titulo: 'El archivo de la clase se ha perdido',
+      pasos: [
+        {
+          pieza: 'runtime/cargador',
+          texto:
+            'El programa arranca igual y escribe su primera línea. Nadie ha pedido todavía `Suma.class`.',
         },
         {
           pieza: 'maquina/bucle',
-          texto: 'La acaba el intérprete.',
+          texto: 'Al llegar a la llamada se pide, no está, y el programa se para con un error.',
+        },
+      ],
+    },
+    {
+      id: 'un-error-que-sube',
+      titulo: 'Un error que sube',
+      pasos: [
+        {
+          pieza: 'runtime/excepciones',
+          texto: '`suma` lanza un error porque el resultado no cabe. Están a medias las tres.',
+        },
+        {
+          pieza: 'runtime/excepciones',
+          texto: 'En `suma` no lo espera nadie. Se deja y se mira en quien la llamó, `bucle`.',
+        },
+        {
+          pieza: 'runtime/excepciones',
+          texto: '`bucle` tampoco. En `main` sí hay quien lo recoja, y el programa sigue ahí.',
         },
       ],
     },

@@ -42,6 +42,26 @@ for (const ancho of ANCHOS)
     await expect(suyos.getByRole('button')).toHaveCount(7);
   });
 
+test('en un teléfono se ve siempre la línea por la que va', async ({ page }) => {
+  const mesa = await abrir(page, 'entrar-y-salir', 390);
+  const tira = mesa.getByRole('slider', { name: 'La tira del tiempo' });
+  // El programa no cabe entero: se entra en la función de arriba, se vuelve a la de abajo y se llega a la última llave.
+  for (const linea of [5, 6, 1, 2, 3, 7, 8, 9]) {
+    await tira.press('ArrowRight');
+    const suya = mesa.locator(`[data-pieza="linea/${String(linea)}"][data-actual]`);
+    await expect(suya).toBeVisible();
+    await expect
+      .poll(() =>
+        suya.evaluate((una) => {
+          const ventana = una.closest('.formas__cede')?.getBoundingClientRect();
+          const { top, bottom } = una.getBoundingClientRect();
+          return ventana !== undefined && top >= ventana.top - 1 && bottom <= ventana.bottom + 1;
+        }),
+      )
+      .toBe(true);
+  }
+});
+
 test('bajar una línea cambia quién se destruye antes', async ({ page }) => {
   const mesa = await abrir(page, 'dos-variables', 1366);
   const tira = mesa.getByRole('slider', { name: 'La tira del tiempo' });

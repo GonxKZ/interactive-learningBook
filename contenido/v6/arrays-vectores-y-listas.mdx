@@ -92,9 +92,13 @@ El nodo mide 24 bytes, los 8 del número y los de dos punteros. Los otros 8 son 
 
 De cada 32 bytes, el número ocupa la cuarta parte. En una línea de caché caben dos nodos, y del vector cabían ocho números. Aunque los nodos estén perfectamente seguidos en la memoria, para recorrer la lista hay que traer el cuádruple.
 
+Aquí están los mismos nueve números guardados de las dos maneras, con todo a escala. Cada vez que el programa llega a uno que no está en la caché, espera a que venga su línea. Antes de tocar nada, cuenta cuántas esperas hay al sumar los del vector y cuántas al sumar los de la lista.
+
 <Lamina id="lam-vector-y-lista-en-memoria" />
 
-En el laboratorio, los mismos 1024 números están en un vector y en una lista. Dale a avanzar y compara cuántas líneas ha encendido cada uno.
+En el vector son dos y en la lista, cinco. Y las dos del vector se pueden pedir a la vez, porque la dirección del último número sale de una suma. La tercera línea de la lista no se puede pedir hasta que ha llegado la segunda, que es donde está escrita su dirección.
+
+En el laboratorio son 1024 números. Dale a avanzar y compara cuántas líneas ha encendido cada uno.
 
 <Laboratorio id="lab08" escena="secuencias/vector-frente-a-lista" />
 
@@ -103,6 +107,8 @@ En el laboratorio, los mismos 1024 números están en un vector y en una lista. 
 <Desarrolla tema="vector-dinamico" />
 
 La otra pega del array era que no crece. En <C id="pedir-y-devolver-memoria">Pedir y liberar memoria</C> ya saliste de esa. Cuando se queda corto se pide un trozo mayor, se copia lo que había y se libera el viejo. Un <Define id="vector-dinamico">vector dinámico</Define> es un array que lo hace él solo. Tiene más casillas de las que usa y lleva dos cuentas, cuántos elementos hay dentro (`n`, que en C++ es `size()`) y cuántos caben (`m`, `capacity()`). Mientras `n` sea menor que `m`, añadir uno al final es escribir en la casilla libre. Cuando son iguales toca mudarse.
+
+<Lamina id="lam-vector-y-lista-en-memoria" recorrido="el-noveno-no-cabe" />
 
 La mudanza solo pasa de vez en cuando, y en el código máquina se ve bien. Esto es todo lo que hace GCC con un `push_back`. El objeto guarda tres direcciones, la del principio, la de donde acaba lo usado y la de donde acaba lo reservado.
 
@@ -129,6 +135,8 @@ Multiplicando, las copias crecen al mismo paso que `n`. No llegan a tres por ele
 Un `push_back` que provoca una mudanza copia todos los elementos, así que en el peor caso cuesta Θ(n). Si `n` operaciones costaran cada una lo que la peor, el total sería Θ(n²). Es verdad que no pasa de ahí, pero la tabla dice que se queda muchísimo más abajo. La cuenta supone que todas son mudanzas, y después de una mudanza que dobla no puede venir otra hasta haber llenado la mitad vacía.
 
 Conviene sumar lo que cuestan todas juntas. Partiendo de una casilla y doblando, hay mudanza cuando dentro hay 1, 2, 4, 8 elementos y así hasta una potencia de dos que llamaremos 2ᵏ. Esas son las copias que se hacen en cada una.
+
+<Lamina id="lam-vector-y-lista-en-memoria" recorrido="desde-cero" />
 
 $$
 1 + 2 + 4 + 8 + \dots + 2^k = 2^{k+1} - 1
@@ -253,6 +261,8 @@ Una mudanza cambia de sitio todos los elementos, y puede haber alguien que tuvie
 Sin el vigilante, el programa imprime lo que haya en ese momento en la memoria liberada. Puede ser un 7, y entonces el error pasa meses escondido.
 
 Se llama <Define id="invalidacion-de-iteradores">invalidación</Define> a que una operación sobre un contenedor deje inservibles los iteradores, punteros y referencias que alguien había guardado. El compilador no avisa, así que la norma dice en cada operación a quién le afecta. En el vector, <Epi c="norma">una mudanza los invalida todos</Epi> <F id="07-spec-2026-wg21-cpp26-n5050" en="§23.3.13.3, párr. 7" />. Si no hay mudanza, caen los que estén en el punto donde se mete o detrás, incluido el que marca el final, porque esos elementos se han corrido una casilla.
+
+<Lamina id="lam-vector-y-lista-en-memoria" recorrido="meter-en-medio-del-vector" />
 
 <Comparativa titulo="Qué sigue valiendo después de cada operación">
 

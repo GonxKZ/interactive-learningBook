@@ -180,7 +180,7 @@ const lamina: Lamina = {
   titulo: 'Una división, contada de tres maneras',
   pregunta: '¿Qué dice cada semántica del mismo programa, y qué se calla?',
   omite: [
-    'De los 78 pasos solo están el primero y el último.',
+    'De los 78 pasos solo se ve lo que vale `r` después de cada uno. Con todo lo que dicen están el primer estado y el último.',
     'Las reglas de cada semántica. La lámina enseña lo que sale al aplicarlas a este programa.',
     'Los programas que no acaban. En L no hay ninguno.',
   ],
@@ -268,6 +268,20 @@ const lamina: Lamina = {
           pieza: 'axiomatica/despues',
           texto:
             'Esta no dice que sea 1. Dice que es menor que 3 y que con él salen las cuentas, y solo el 1 cumple las dos cosas.',
+        },
+      ],
+    },
+    {
+      id: 'una-vuelta',
+      titulo: 'La primera vuelta, según cada una',
+      pasos: [
+        { pieza: 'programa/cuerpo', texto: '`r` es 7 y `b` es 3, así que se resta.' },
+        { pieza: 'operacional/pasos', texto: 'Son 17 pasos. En uno de ellos `r` baja de 7 a 4.' },
+        { pieza: 'denotacional/cuerpo', texto: 'Entra un almacén con 7 en `r`, y sale otro con 4.' },
+        {
+          pieza: 'axiomatica/invariante',
+          texto:
+            'Al empezar la vuelta 7 es 7 + 3 · 0, y al acabarla, 4 + 3 · 1. La igualdad se cumple las dos veces.',
         },
       ],
     },

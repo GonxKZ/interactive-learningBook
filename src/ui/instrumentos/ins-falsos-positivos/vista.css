@@ -10,7 +10,7 @@
     grid-template-columns: minmax(0, 1fr);
     gap: var(--e2) var(--e4);
     font-size: var(--letra-de-dato);
-    /* Lo que miden de ancho los dos dibujos. En un teléfono, lo justo para que quepan los datos debajo. */
+    /* Lo que miden de ancho, como mucho, los dos dibujos. */
     --dibujo: 13rem;
   }
 
@@ -193,6 +193,13 @@
 
     .llenar__dato > b {
       text-align: end;
+    }
+  }
+
+  /* En un teléfono, con esto caben a la vez los dos dibujos y los dos datos. */
+  @container vista (min-width: 16rem) and (max-width: 19.99rem) {
+    .llenar {
+      --dibujo: 11.5rem;
     }
   }
 

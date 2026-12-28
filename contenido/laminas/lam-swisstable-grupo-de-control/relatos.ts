@@ -15,37 +15,37 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Un número de 64 bits que se calcula a partir de la clave. El de la 7 acaba en 1111011, y el de la 8, en 0101100. Las dos claves van seguidas y sus números no se parecen.',
+          'Un número de 64 bits que se calcula a partir de la clave. El de la 7 acaba en 1111011 y el de la 8 en 0101100, y aunque las dos claves van seguidas, sus números no se parecen.',
         ],
       },
       {
-        titulo: 'Para qué servía antes',
+        titulo: 'Antes se tiraban cuarenta y cuatro bits',
         parrafos: [
-          'Para elegir la casilla, y nada más. En una tabla de un millón bastan veinte bits, y los otros cuarenta y cuatro se tiraban. Después había que leer claves hasta dar con la buscada o con un hueco. En el programa del capítulo, con la tabla a siete octavos, saber que una clave no está costaba leer casi treinta y dos.',
+          'Con sondeo lineal el hash solo elige la casilla. En una tabla de un millón bastan veinte bits, y como los demás no se usan para nada, después hay que ir leyendo claves hasta dar con la buscada o con un hueco. En el programa del capítulo, con la tabla a siete octavos, saber que una clave no está costaba leer casi treinta y dos.',
         ],
       },
       {
         titulo: 'En dos trozos',
         parrafos: [
-          'Aquí se aprovechan los 64 bits.{abseil «Metadata Layout»} Los 57 de arriba son [H1](hash/h1), que elige [el grupo](grupos). Los 7 de abajo son [H2](hash/h2), que se guarda en la tabla y sirve para descartar. Con los dos [se encuentra la 7](caso:acierto) leyendo una sola clave de las once.',
+          'Aquí se aprovechan los 64 bits.{abseil «Metadata Layout»} Los 57 de arriba son [H1](hash/h1), que elige [el grupo](grupos), y los 7 de abajo son [H2](hash/h2), que se guarda en la tabla y sirve para descartar. Con los dos [se encuentra la 7](caso:acierto) leyendo una sola clave de las once.',
         ],
       },
       {
-        titulo: 'Qué se le pide a la cuenta',
+        titulo: 'Una cuenta que mezcle bien',
         parrafos: [
-          'Que un cambio pequeño en la clave se note en todos los bits del resultado.{abseil «Metadata Layout»} El hash de un entero, en la biblioteca de GCC, es el propio entero, y aquí no serviría. Con las claves 1, 2, 3…, cada 128 seguidas querrían el mismo grupo, donde caben dieciséis. Si van de 128 en 128, los siete bits de abajo son siempre cero, y entonces [no se descarta nada](caso:todos-iguales).',
+          'Un cambio pequeño en la clave se tiene que notar en todos los bits del resultado.{abseil «Metadata Layout»} En la biblioteca de GCC el hash de un entero es el propio entero, y aquí no serviría, porque con las claves 1, 2, 3 y siguientes, cada 128 seguidas querrían el mismo grupo, donde caben dieciséis. Si van de 128 en 128, los siete bits de abajo son siempre cero, y entonces [no se descarta nada](caso:todos-iguales).',
         ],
       },
       {
         titulo: 'Cuándo se calcula',
         parrafos: [
-          'Una vez en cada búsqueda. Cuando la tabla [crece](caso:crecer) se vuelve a calcular el de todas las claves, porque de cada uno solo se habían guardado siete bits.',
+          'Una vez en cada búsqueda. Cuando la tabla [crece](caso:crecer) hay que volver a calcular el de todas las claves, porque de cada uno solo se habían guardado siete bits.',
         ],
       },
       {
         titulo: 'Dos claves con el mismo número',
         parrafos: [
-          'Puede ocurrir. Un texto tiene los bytes que quiera, y todos acaban en 64 bits. Que dos hash sean iguales no dice que las claves lo sean, y por eso lo último que se hace siempre es [comparar la clave entera](casillas/candidata).',
+          'Puede ocurrir, porque un texto tiene los bytes que quiera y todos acaban en 64 bits. Que dos hash sean iguales no dice que las claves lo sean, y por eso lo último que se hace siempre es [comparar la clave entera](casillas/candidata).',
         ],
       },
     ],
@@ -62,25 +62,25 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         titulo: 'Con cuatro grupos',
         parrafos: [
           'Bastan dos bits. El H1 de la 59 acaba en 01, y la 59 [quiere el grupo 1](caso:grupo-lleno). La tabla de las once claves tiene un solo grupo, así que no hace falta mirar ninguno y todas van al 0.',
-          'Lo que se hace es dividir entre el número de grupos y quedarse con el resto. Como siempre son una potencia de dos, el resto son los bits de abajo. Se cogen con un AND y no hay que dividir.',
+          'La cuenta que se hace es dividir entre el número de grupos y quedarse con el resto, pero como los grupos son siempre una potencia de dos, el resto son los bits de abajo y se sacan con un AND, sin dividir nada.',
         ],
       },
       {
         titulo: 'Dentro del grupo',
         parrafos: [
-          'La clave no tiene un sitio suyo. [Se queda la primera casilla libre](caso:meter) de las dieciséis, y al buscarla se miran todas de una vez.',
+          'La clave no tiene un sitio suyo. [Se queda con la primera casilla libre](caso:meter) de las dieciséis, y no importa cuál sea, porque al buscarla se miran todas de una vez.',
         ],
       },
       {
         titulo: 'Cuando hay más grupos',
         parrafos: [
-          'Se mira un bit más. Al pasar de uno a dos, de las catorce claves [cuatro se quedan en el grupo 0 y diez van al 1](caso:crecer). H1 no se había guardado en ninguna parte, así que hay que volver a sacarlo de cada clave.',
+          'Se mira un bit más. Al pasar de un grupo a dos, de las catorce claves [cuatro se quedan en el 0 y diez van al 1](caso:crecer). H1 no se había guardado en ninguna parte, así que hay que volver a sacarlo de cada clave.',
         ],
       },
       {
-        titulo: 'Si saliera siempre igual',
+        titulo: 'Todas al mismo grupo',
         parrafos: [
-          'Todas las claves querrían el mismo grupo y llenarían uno detrás de otro. El programa del capítulo lo hace a propósito con 3072 claves, y para saber que una no está tiene que recorrer 193 grupos.',
+          'Si saliera siempre el mismo H1, las claves llenarían un grupo, después otro y después otro, siempre en el mismo orden, y en cada búsqueda habría que pasar por todos. El programa del capítulo lo hace a propósito con 3072 claves, y para saber que una no está tiene que recorrer 193 grupos.',
         ],
       },
     ],
@@ -90,38 +90,38 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Los 7 bits de abajo del hash. El de la 7 es 1111011, que en hexadecimal se escribe 7b. Se guarda en [el byte de control](control/con-clave) de la casilla donde entra la clave.',
+          'Los 7 bits de abajo del hash. El de la 7 es 1111011, que en hexadecimal se escribe 7b, y se guarda en [el byte de control](control/con-clave) de la casilla donde entra la clave.',
         ],
       },
       {
         titulo: 'Para qué se guarda',
         parrafos: [
-          'Para no tener que leer la clave. Al buscar se compara el H2 de la que se busca con los que hay guardados. Si son distintos, las claves también lo son, y [se han descartado sin leerlas](caso:fallo). Si son iguales hay que mirar.',
+          'Al buscar se compara el H2 de la que se busca con los que hay en la tabla. Si son distintos, las claves también lo son y [se han descartado sin leerlas](caso:fallo). Si son iguales hay que mirar.',
         ],
       },
       {
         titulo: 'Las que coinciden sin ser',
         parrafos: [
           'Con siete bits hay 128 valores, así que una clave cualquiera tiene el mismo H2 que la buscada una vez de cada 128. [A la 12 le pasa con la 2](caso:coincide-y-no-es). En un grupo con catorce claves se abre una casilla para nada, de media, cada nueve búsquedas.',
-          'También puede haber dos iguales dentro del mismo grupo. [La 1 y la 6](caso:dos-unos) tienen 35, y no se estropea nada.',
+          'También puede haber dos iguales dentro del mismo grupo. [La 1 y la 6](caso:dos-unos) tienen 35 las dos, y no se estropea nada, porque se miran una detrás de otra.',
         ],
       },
       {
         titulo: 'Por qué siete',
         parrafos: [
-          'Un byte tiene ocho, y el octavo se gasta en decir si en la casilla hay clave.{abseil «Metadata Information»} Con seis bits coincidirían el doble de claves, y con cinco, cuatro veces más que ahora.',
+          'Un byte tiene ocho bits, y el octavo se gasta en decir si en la casilla hay clave.{abseil «Metadata Information»} Con seis coincidirían el doble de claves, y con cinco, cuatro veces más que ahora.',
         ],
       },
       {
-        titulo: 'Por qué los de abajo',
+        titulo: 'Que no sean los que eligen el grupo',
         parrafos: [
-          'Podrían ser otros, mientras no sean los que han elegido el grupo. Si fueran los mismos, todas las claves que quieren un grupo tendrían el mismo H2, y no serviría para distinguirlas.',
+          'Servirían otros siete bits cualesquiera, mientras no sean los mismos con los que se ha elegido el grupo. Entonces todas las claves que quieren un grupo tendrían el mismo H2, y no se podrían distinguir con él.',
         ],
       },
       {
         titulo: 'Cuando no distingue',
         parrafos: [
-          'Hay funciones hash que dejan esos siete bits a cero con ciertas claves. Entonces [los once bytes son iguales](caso:todos-iguales) y hay que leer las once. En el programa del capítulo, con la tabla a tres cuartos, una búsqueda que falla lee así 13,23 claves. Con una función que mezcla bien lee 0,09.',
+          'Hay funciones hash que con ciertas claves dejan esos siete bits a cero. Entonces [los once bytes son iguales](caso:todos-iguales) y hay que leer las once claves. En el programa del capítulo, con la tabla a tres cuartos, una búsqueda que falla lee así 13,23 claves, mientras que con una función que mezcla bien lee 0,09.',
         ],
       },
     ],
@@ -137,26 +137,26 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Por qué dieciséis',
         parrafos: [
-          'Porque un registro de 128 bits tiene sitio para dieciséis bytes, y basta con uno por casilla. Todos los procesadores x86-64 tienen esos registros.',
+          'Un registro de 128 bits tiene sitio para dieciséis bytes, y basta con uno por casilla. Esos registros los tienen todos los procesadores x86-64.',
         ],
       },
       {
         titulo: 'Cuando una clave no cabe',
         parrafos: [
-          'A unos grupos los quieren más claves que a otros. [La 59 llega al suyo](caso:grupo-lleno), que ya tiene dieciséis, y se va a otro. Quien la busque después [tiene que dar los mismos saltos](caso:paso-de-largo).',
-          'El primer salto es de un grupo, el segundo de dos y el tercero de tres. Con cuatro grupos, empezando por el 1, se pasa por el 1, el 2, el 0 y el 3. Si el número de grupos es una potencia de dos, siempre se pasa por todos antes de repetir.',
+          'A unos grupos los quieren más claves que a otros. [La 59 llega al suyo](caso:grupo-lleno), que ya tiene dieciséis, y se va a otro, así que quien la busque después [tiene que dar los mismos saltos](caso:paso-de-largo).',
+          'El primer salto es de un grupo, el segundo de dos y el tercero de tres. Con cuatro grupos, empezando por el 1, se pasa por el 1, el 2, el 0 y el 3, y siempre que el número de grupos sea una potencia de dos se pasa por todos antes de repetir.',
         ],
       },
       {
-        titulo: 'Por qué no de uno en uno',
+        titulo: 'Tramos de grupos llenos',
         parrafos: [
-          'Porque un grupo lleno le mandaría al de al lado lo que no le cabe, ese se llenaría antes y mandaría más al siguiente. Se formarían tramos enteros de grupos llenos.',
+          'Es lo que saldría si se pasara siempre al de al lado. Un grupo lleno le mandaría al siguiente lo que no le cabe, ese se llenaría antes y mandaría todavía más al que viene detrás.',
         ],
       },
       {
         titulo: 'Cuándo crece',
         parrafos: [
-          'Con siete casillas ocupadas de cada ocho. En un grupo caben catorce claves, y [la decimoquinta](caso:crecer) hace pedir una tabla con el doble de casillas. Las catorce se vuelven a meter una a una. Las [borradas](control/borrada) cuentan como ocupadas.',
+          'Con siete casillas ocupadas de cada ocho. En un grupo caben catorce claves, y [la decimoquinta](caso:crecer) hace pedir una tabla con el doble de casillas, en la que las catorce se vuelven a meter una a una. Las [borradas](control/borrada) cuentan como ocupadas.',
         ],
       },
       {
@@ -178,13 +178,13 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Lo que dice cada uno',
         parrafos: [
-          'Si en su casilla [hay una clave](control/con-clave), si está [vacía](control/vacia) o si está [borrada](control/borrada).{abseil «Metadata Information»} En la fila van con dos cifras hexadecimales. Delante del todo hay uno de cada, escrito bit a bit.',
+          'Si en su casilla [hay una clave](control/con-clave), si está [vacía](control/vacia) o si está [borrada](control/borrada).{abseil «Metadata Information»} En la fila van con dos cifras hexadecimales, y delante del todo hay uno de cada, escrito bit a bit.',
         ],
       },
       {
         titulo: 'Por qué van aparte',
         parrafos: [
-          'Si cada byte estuviera al lado de su pareja, para reunir los dieciséis habría que recorrer las dieciséis casillas, que son cuatro líneas de caché. Juntos ocupan 16 bytes y se cargan en un registro de una vez. En una línea de 64 van los de cuatro grupos.',
+          'Si cada byte estuviera al lado de su pareja, para reunir los dieciséis habría que recorrer las dieciséis casillas, que son cuatro líneas de caché. Juntos ocupan 16 bytes y se cargan en un registro de una vez, y en una línea de 64 van los de cuatro grupos.',
         ],
       },
       {
@@ -196,13 +196,13 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Lo que ocupan',
         parrafos: [
-          'Un byte por casilla, y las vacías también lo llevan. Con parejas de 16 bytes, cada casilla gasta 17. Con la tabla a siete octavos son unos 19 bytes por clave, y recién crecida, 39.',
+          'Un byte por casilla, y las vacías también lo llevan. Con parejas de 16 bytes cada casilla gasta 17, que con la tabla a siete octavos salen a unos 19 por clave y recién crecida, a 39.',
         ],
       },
       {
         titulo: 'Cuándo compensa',
         parrafos: [
-          'Cuando la clave no está. [Se descarta el grupo entero](caso:fallo) y no se lee ninguna pareja. En el programa del capítulo, con una tabla grande y a siete octavos, se tarda la mitad que con sondeo lineal.',
+          'Donde más se nota es cuando la clave no está, porque [se descarta el grupo entero](caso:fallo) y no se lee ninguna pareja. En el programa del capítulo, con una tabla grande y a siete octavos, se tarda la mitad que con sondeo lineal.',
           'Si la clave está hay que leer dos sitios, los bytes y después la casilla, y la segunda lectura no puede empezar hasta que la primera ha dicho cuál es. Ahí, en la tabla grande, el sondeo lineal es más rápido, porque suele acabar en la primera línea que lee.',
         ],
       },
@@ -213,7 +213,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Empieza por 0, y los otros siete bits son [el H2](hash/h2) de la clave que hay en esa casilla. El de la casilla 6 es 0 1111011, que en hexadecimal es 7b. Dentro está la 7.',
+          'Empieza por 0, y los otros siete bits son [el H2](hash/h2) de la clave que hay en esa casilla. El de la casilla 6, donde está la 7, es 0 1111011, que en hexadecimal es 7b.',
         ],
       },
       {
@@ -225,13 +225,13 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Cuándo se escribe',
         parrafos: [
-          'Cuando [entra la clave](caso:meter), con el H2 que acaba de salir de su hash. No cambia mientras la clave siga en la tabla. Si la tabla crece, [en la nueva vale lo mismo](caso:crecer), porque H2 no depende de cuántos grupos haya.',
+          'Cuando [entra la clave](caso:meter), con el H2 que acaba de salir de su hash, y ya no cambia mientras siga en la tabla. Ni siquiera si la tabla crece, porque H2 no depende de cuántos grupos haya y [en la nueva vale lo mismo](caso:crecer).',
         ],
       },
       {
         titulo: 'Por qué no se guarda el hash entero',
         parrafos: [
-          'Con los 64 bits casi nunca habría que abrir una casilla para nada. Pero cada una pasaría de 17 bytes a 24, y en el registro de 128 bits cabrían dos hash, así que se miraría la tabla de dos en dos.',
+          'Con los 64 bits casi nunca habría que abrir una casilla para nada. A cambio, cada una pasaría de 17 bytes a 24, y como en el registro de 128 bits solo cabrían dos hash, la tabla se miraría de dos en dos.',
         ],
       },
     ],
@@ -245,10 +245,9 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'Lo que le dice a quien busca',
+        titulo: 'Quien busca puede parar',
         parrafos: [
-          'Que puede parar. Una clave que quiere este grupo se queda en la primera casilla libre que haya. Si queda una vacía, nadie ha tenido que irse a otro grupo, y la clave que no esté aquí no está en la tabla. [Con la 13 se acaba así](caso:fallo), después de leer dieciséis bytes.',
-          'Si no queda ninguna, la búsqueda [sigue en otro grupo](caso:paso-de-largo).',
+          'Una clave se queda en la primera casilla libre del grupo que quiere, así que, si todavía hay una vacía, nadie ha tenido que irse a otro grupo y la clave que no esté aquí no está en la tabla. [Con la 13 se acaba así](caso:fallo), después de leer dieciséis bytes. Cuando no queda ninguna vacía, la búsqueda [sigue en otro grupo](caso:paso-de-largo).',
         ],
       },
       {
@@ -260,7 +259,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Por qué 80',
         parrafos: [
-          'Porque empieza por 1. El byte de una clave empieza siempre por 0 y va de 00 a 7f, así que no se puede confundir con ninguna.',
+          'El byte de una clave empieza siempre por 0 y va de 00 a 7f. Como 80 empieza por 1, no se puede confundir con ninguna.',
         ],
       },
       {
@@ -280,28 +279,28 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'El problema que arregla',
+        titulo: 'La 59 se quedaría perdida',
         parrafos: [
-          'La 59 quería el grupo 1, lo encontró lleno y [se fue al 2](caso:grupo-lleno). Después se quita la 9, que estaba en el 1. Si en su byte se escribiera 80, quien buscara la 59 vería una casilla vacía en el grupo 1 y [se pararía ahí](caso:vaciar-sin-mirar), con la 59 en el de al lado.',
+          'Quería el grupo 1, lo encontró lleno y [se fue al 2](caso:grupo-lleno). Después se quita la 9, que estaba en el 1. Si en su byte se escribiera 80, quien buscara la 59 vería una casilla vacía en el grupo 1 y [se pararía ahí](caso:vaciar-sin-mirar), con la 59 en el de al lado.',
         ],
       },
       {
-        titulo: 'Lo que hace',
+        titulo: 'Ni vacía ni ocupada',
         parrafos: [
-          'No es 80, así que [la búsqueda no se para en ella](caso:quitar-de-uno-lleno).{abseil «Metadata Lookup»} Empieza por 1, como las vacías, así que otra clave [la puede ocupar](caso:ocupar-una-borrada).',
+          'Como no es 80, [la búsqueda no se para en ella](caso:quitar-de-uno-lleno), y como empieza por 1, igual que las vacías, otra clave [la puede ocupar](caso:ocupar-una-borrada).{abseil «Metadata Lookup»}',
         ],
       },
       {
         titulo: 'Cuándo no hace falta',
         parrafos: [
-          'Cuando queda alguna vacía en el grupo. Las vacías se gastan al meter claves, y al quitar solo se recupera una si queda otra. Gastada la última, no vuelve a haber ninguna hasta que se rehaga la tabla. Por eso, si hay una, el grupo no se ha llenado nunca, nadie ha pasado de largo y [basta con escribir 80](caso:quitar).',
+          'Basta con escribir 80 si en el grupo [queda alguna vacía](caso:quitar). Las vacías se gastan al meter claves, y al quitar solo se recupera una si queda otra, así que, gastada la última, no vuelve a haber ninguna hasta que se rehaga la tabla. Que haya una quiere decir que el grupo no se ha llenado nunca y que nadie ha pasado de largo.',
           'En el programa del capítulo, con la tabla a 0,4375, deja marca el 3,9 % de los borrados. A 0,75, más de la mitad.',
         ],
       },
       {
         titulo: 'Lo que cuesta',
         parrafos: [
-          'Al contar si la tabla está llena vale como una clave más. Y las búsquedas que pasan por un grupo con borradas y sin vacías tienen que seguir en otro. Cuando se juntan muchas hay que rehacer la tabla, y en la nueva no queda ninguna.',
+          'Al contar si la tabla está llena vale como una clave más, y las búsquedas que pasan por un grupo con borradas y sin vacías tienen que seguir en otro. Cuando se juntan muchas hay que rehacer la tabla, y en la nueva no queda ninguna.',
         ],
       },
     ],
@@ -317,7 +316,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Para qué tantas',
         parrafos: [
-          'El procesador tiene una instrucción que compara dos registros byte a byte, el primero con el primero, el segundo con el segundo y así los dieciséis, todos a la vez. No sabe comparar uno con dieciséis. Por eso [se copia antes](caso:acierto), y cada casilla tiene su copia enfrente.',
+          'El procesador tiene una instrucción que compara dos registros byte a byte, el primero con el primero, el segundo con el segundo y así los dieciséis, todos a la vez. Lo que no sabe es comparar uno con dieciséis, y por eso [se copia antes](caso:acierto) y cada casilla tiene su copia enfrente.',
         ],
       },
       {
@@ -329,7 +328,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Lo que cuesta',
         parrafos: [
-          'Con el x86-64 básico son tres pasos, que hacen primero dos copias, después cuatro y al final las dieciséis. AVX2 tiene una instrucción que lo hace de una vez. Se copia una vez por búsqueda, aunque haya que mirar varios grupos.',
+          'Con el x86-64 básico son tres pasos, que hacen primero dos copias, después cuatro y al final las dieciséis, y en AVX2 hay una instrucción que lo hace de una vez. Se copia una sola vez por búsqueda, aunque haya que mirar varios grupos.',
         ],
       },
       {
@@ -351,37 +350,31 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'De dónde sale',
         parrafos: [
-          'Comparar los dos registros deja otros dieciséis bytes, `ff` donde eran iguales y `00` donde no. Una instrucción más, `_mm_movemask_epi8`, coge el primer bit de cada uno y junta los dieciséis en un número.{abseil «Metadata Lookup»}',
+          'Comparar los dos registros deja otros dieciséis bytes, `ff` donde eran iguales y `00` donde no. Una instrucción más, `_mm_movemask_epi8`, coge el primer bit de cada uno y junta los dieciséis en un número.{abseil «Metadata Lookup»} Sin ella se habrían comparado dieciséis bytes de una vez para acabar mirando los resultados uno por uno.',
         ],
       },
       {
         titulo: 'De qué lado se lee',
         parrafos: [
-          'En el dibujo cada bit está entre su byte y su casilla, y la 0 queda a la izquierda. Escrito como número va al revés, con la 0 a la derecha. El de la búsqueda de la 7 es 0000000001000000, que vale 64.',
+          'En el dibujo cada bit está entre su byte y su casilla, con la 0 a la izquierda, pero escrito como número va al revés y la 0 queda a la derecha. El de la búsqueda de la 7 es 0000000001000000, que vale 64.',
         ],
       },
       {
         titulo: 'Cómo se recorre',
         parrafos: [
-          'Los ceros que hay a la derecha del último uno son el número de la casilla. Aquí son seis, y [se lee la 6](caso:acierto). Si la clave no era, se borra ese uno con `m & (m - 1)` y se sigue. Al buscar la 6 la máscara [tiene dos unos](caso:dos-unos) y vale 33. Borrado el primero queda 32, que es la casilla 5.',
+          'Los ceros que hay a la derecha del último uno son el número de la casilla. Aquí son seis, y [se lee la 6](caso:acierto). Si la clave no era, se borra ese uno con `m & (m - 1)` y se sigue. Al buscar la 6, por ejemplo, la máscara [tiene dos unos](caso:dos-unos) y vale 33, y borrado el primero queda 32, que es la casilla 5.',
         ],
       },
       {
         titulo: 'Cuántos unos tiene',
         parrafos: [
-          'Lo normal es que tenga uno o ninguno. Con ninguno, [la clave no está en este grupo](caso:fallo) y no se ha leído nada. Si todos los bytes fueran iguales [saldrían once](caso:todos-iguales), y habría que leer once claves.',
+          'Casi siempre uno o ninguno. Con ninguno, [la clave no está en este grupo](caso:fallo), y se sabe sin haber leído ni una pareja. Si todos los bytes fueran iguales [saldrían once](caso:todos-iguales), y habría que leer once claves.',
         ],
       },
       {
         titulo: 'Las otras preguntas',
         parrafos: [
-          'Comparando con 80 salen [las vacías](control/vacia). Y si se juntan los primeros bits de los bytes de control, [sin compararlos con nada](caso:meter), salen todas las casillas sin clave, las vacías y las borradas.',
-        ],
-      },
-      {
-        titulo: 'Si no la hubiera',
-        parrafos: [
-          'Se habrían comparado dieciséis bytes de una vez para mirar después los dieciséis resultados uno por uno.',
+          'Comparando con 80 salen [las vacías](control/vacia). Y si se juntan los primeros bits de los bytes de control, [sin compararlos con nada](caso:meter), salen todas las casillas sin clave, tanto las vacías como las borradas.',
         ],
       },
     ],
@@ -397,7 +390,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Por qué están cerradas',
         parrafos: [
-          'Porque nadie las ha leído. La búsqueda trabaja con los bytes de control y abre solo [la que señala la máscara](casillas/candidata). Las que siguen cerradas al acabar son las que se han descartado.',
+          'Nadie las ha leído. La búsqueda trabaja con los bytes de control y abre solo [la que señala la máscara](casillas/candidata), así que las que siguen cerradas al acabar son las que se han descartado.',
         ],
       },
       {
@@ -415,13 +408,13 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Las que no tienen clave',
         parrafos: [
-          'Ocupan lo mismo, y lo que haya dentro no se lee nunca. Al [quitar una clave](caso:quitar) tampoco se borra la pareja. Se cambia su byte de control, y con eso ya no cuenta.',
+          'Ocupan lo mismo, y lo que haya dentro no se lee nunca. Por eso al [quitar una clave](caso:quitar) no hace falta borrar la pareja, y basta con cambiar su byte de control para que deje de contar.',
         ],
       },
       {
-        titulo: 'Se mudan',
+        titulo: 'Un puntero que deja de valer',
         parrafos: [
-          'Cuando la tabla [crece](caso:crecer) se pide otro array y las parejas se copian en él. Un puntero a un valor, guardado de antes, apunta entonces a memoria liberada. En `std::unordered_map` no pasa, porque cada pareja está en un nodo aparte que no se mueve. Se paga al leer, porque para llegar a una clave hacen falta tres lecturas seguidas y aquí son dos.',
+          'Cuando la tabla [crece](caso:crecer) se pide otro array y las parejas se copian en él, de modo que un puntero guardado de antes apunta a memoria liberada. En `std::unordered_map` no pasa, porque cada pareja está en un nodo aparte que no se mueve. Allí se paga al leer, con tres lecturas seguidas para llegar a una clave, y aquí son dos.',
         ],
       },
     ],
@@ -431,7 +424,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'La que señala un uno de [la máscara](mascara). Su byte de control es igual que el buscado, así que dentro puede estar la clave. Hay que abrirla para saberlo.',
+          'La que señala un uno de [la máscara](mascara). Su byte de control es igual que el buscado, así que dentro puede estar la clave, y hay que abrirla para saberlo.',
         ],
       },
       {
@@ -449,7 +442,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Cuántas se abren',
         parrafos: [
-          'Con la tabla a siete octavos, una búsqueda que falla abre 0,24 de media. De cada cuatro, al menos tres acaban sin abrir ninguna. Si la clave está se abre la suya, y otra más siete veces de cada cien.',
+          'Con la tabla a siete octavos, una búsqueda que falla abre 0,24 de media, y de cada cuatro, al menos tres acaban sin abrir ninguna. Si la clave está se abre la suya, y otra más siete veces de cada cien.',
         ],
       },
       {
@@ -459,9 +452,9 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'Si se diera por buena sin mirar',
+        titulo: 'Fiarse del byte',
         parrafos: [
-          'Quien preguntara por la 12 recibiría el valor de la 2. Los bytes de control sirven para descartar, y para acertar hace falta la clave.',
+          'Quien preguntara por la 12 recibiría el valor de la 2, porque los bytes de control sirven para descartar y para acertar hace falta la clave.',
         ],
       },
     ],

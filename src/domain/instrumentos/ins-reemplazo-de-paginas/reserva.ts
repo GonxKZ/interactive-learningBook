@@ -2,7 +2,7 @@
  * Los marcos de la base de datos y cinco maneras de elegir cuál se vacía, las de `marcos.py`. Todas se reducen a ordenar
  * las páginas por cuál se iría antes. Con eso se dibujan igual, y se ve en qué se diferencian.
  */
-import { existeLaPagina } from './peticiones.ts';
+import { existeLaPagina, PAGINAS } from './peticiones.ts';
 import type { Peticion } from './peticiones.ts';
 
 export const POLITICAS = ['lru', 'clock', 'lru2', 'lru2-recuerda', 'dos-listas'] as const;
@@ -56,6 +56,8 @@ export type Accion = { readonly tipo: 'seguir' } | { readonly tipo: 'pide'; read
 export type Suceso = QueOcurre & {
   /** Las páginas a las que esto les cambia algo: el sitio en la cola, la marca, la lista o que ya no estén. */
   readonly seMueven: readonly number[];
+  /** Las del disco que entran en la memoria, salen de ella o se dejan de recordar. */
+  readonly delDisco: readonly number[];
 };
 type QueOcurre =
   | {
@@ -260,11 +262,21 @@ function lasQueSeMueven(antes: Estado, ahora: Estado): readonly number[] {
   return [...new Set([...era.keys(), ...es.keys()])].filter((pagina) => era.get(pagina) !== es.get(pagina));
 }
 
+/** Dónde está una página, además de en el disco: en la memoria, solo en el recuerdo o en ningún otro sitio. */
+export function dondeEsta(estado: Estado, pagina: number): 'memoria' | 'recuerdo' | 'disco' {
+  if (estado.delInforme.includes(pagina) || estado.dentro.some((una) => una.pagina === pagina))
+    return 'memoria';
+  return estado.recuerdo[pagina] === undefined ? 'disco' : 'recuerdo';
+}
+
 /** Acepta cualquier acción en cualquier estado. */
 export function reducir(antes: Estado, accion: Accion): Paso<Suceso> {
   const { estado, sucesos } = hacer(antes, accion);
   const seMueven = lasQueSeMueven(antes, estado);
-  return { estado, sucesos: sucesos.map((suceso) => ({ ...suceso, seMueven })) };
+  const delDisco = Array.from({ length: PAGINAS }, (_, i) => i + 1).filter(
+    (pagina) => dondeEsta(antes, pagina) !== dondeEsta(estado, pagina),
+  );
+  return { estado, sucesos: sucesos.map((suceso) => ({ ...suceso, seMueven, delDisco })) };
 }
 
 export const siguiente = ({ pendientes }: Estado): Accion | null =>

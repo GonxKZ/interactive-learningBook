@@ -187,7 +187,7 @@
     color: var(--tinta-secundaria);
   }
 
-  .marcos__disco > :is(span, button) {
+  .marcos__disco > span {
     display: grid;
     box-sizing: border-box;
     min-block-size: var(--dedo);
@@ -200,32 +200,41 @@
     font: inherit;
   }
 
-  .marcos__disco > button {
-    cursor: pointer;
-  }
-
-  .marcos__disco > button:hover:not(:disabled) {
-    border-color: var(--acento);
-  }
-
-  .marcos__disco > button:disabled {
-    cursor: default;
-  }
-
-  .marcos__disco > [data-dentro] {
+  .marcos__disco > [data-donde='memoria'] {
     border-color: var(--acento);
     background: var(--acento-suave);
     color: var(--tinta);
   }
 
   /* Ya no está, y se acuerda de cuándo se usó. */
-  .marcos__disco > [data-recordada] {
+  .marcos__disco > [data-donde='recuerdo'] {
     border: var(--trazo) dashed var(--tinta);
   }
 
   .marcos__disco > [data-leida] {
     outline: var(--trazo-firme) solid var(--acento);
     outline-offset: -1px;
+  }
+
+  .marcos__mando {
+    justify-self: start;
+    min-block-size: max(2.75rem, 44px);
+    border: var(--trazo) solid var(--linea-firme);
+    border-radius: var(--radio);
+    padding-inline: 0.75rem;
+    background: var(--papel-elevado);
+    color: var(--tinta);
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .marcos__mando:hover:not(:disabled) {
+    border-color: var(--acento);
+  }
+
+  .marcos__mando:disabled {
+    color: var(--tinta-tenue);
+    cursor: default;
   }
 
   /* — Las cuentas ———————————————————————————————————————————————————————————————— */

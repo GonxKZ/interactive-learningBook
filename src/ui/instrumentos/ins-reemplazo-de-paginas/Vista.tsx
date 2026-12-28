@@ -6,9 +6,15 @@
 import { mesaDelReemplazo } from '#dominio/instrumentos/ins-reemplazo-de-paginas/instrumento.ts';
 import { leerPeticiones, PAGINAS } from '#dominio/instrumentos/ins-reemplazo-de-paginas/peticiones.ts';
 import type { Peticion } from '#dominio/instrumentos/ins-reemplazo-de-paginas/peticiones.ts';
-import { idDePagina, NOMBRE, QUIEN } from '#dominio/instrumentos/ins-reemplazo-de-paginas/piezas.ts';
+import {
+  idDePagina,
+  idEnElDisco,
+  NOMBRE,
+  QUIEN,
+} from '#dominio/instrumentos/ins-reemplazo-de-paginas/piezas.ts';
 import {
   aguanta,
+  dondeEsta,
   laCola,
   lecturasDe,
   POLITICAS,
@@ -137,39 +143,40 @@ function Marcos({ estado, pieza }: Con) {
 /* — El archivo —————————————————————————————————————————————————————————————————————— */
 
 /** Todas están siempre en el disco. Se señalan las que además están en la memoria, y las que se recuerdan. */
-function Disco({ estado, pieza, escena, medio, actuar }: Con & Pick<Props, 'escena' | 'medio' | 'actuar'>) {
-  const { dentro, delInforme, recuerdo, atendidas } = estado;
-  const ultima = atendidas.at(-1);
-  const seTocan = escena === 'libre' && medio === 'pantalla';
+function Disco({ estado, pieza }: Con) {
+  const ultima = estado.atendidas.at(-1);
   return (
-    <div className="marcos__disco">
-      <p {...pieza('disco')}>el archivo, en el disco</p>
+    <div className="marcos__disco" {...pieza('disco')}>
+      <p>el archivo, en el disco</p>
       {cuenta(PAGINAS).map((i) => {
         const pagina = i + 1;
-        const estaDentro = delInforme.includes(pagina) || dentro.some((una) => una.pagina === pagina);
-        const marcas = {
-          'data-dentro': estaDentro ? '' : undefined,
-          'data-recordada': recuerdo[pagina] === undefined ? undefined : '',
-          'data-leida': ultima?.leida === true && ultima.pagina === pagina ? '' : undefined,
-        };
-        return seTocan ? (
-          <button
+        return (
+          <span
             key={pagina}
-            type="button"
-            aria-label={`Pedir la página ${pagina}`}
-            disabled={actuar === null}
-            onClick={() => actuar?.({ tipo: 'pide', pagina })}
-            {...marcas}
+            data-donde={dondeEsta(estado, pagina)}
+            data-leida={ultima?.leida === true && ultima.pagina === pagina ? '' : undefined}
+            {...pieza(idEnElDisco(pagina))}
           >
-            {pagina}
-          </button>
-        ) : (
-          <span key={pagina} {...marcas}>
             {pagina}
           </span>
         );
       })}
     </div>
+  );
+}
+
+/** Se pide la última del disco que se haya tocado. Si no se ha tocado ninguna, la primera. */
+function Mando({ pieza, actuar }: Pick<Props, 'pieza' | 'actuar'>) {
+  const tocada = cuenta(PAGINAS).find((i) => pieza(idEnElDisco(i + 1))['data-elegida'] === '') ?? 0;
+  return (
+    <button
+      type="button"
+      className="marcos__mando"
+      disabled={actuar === null}
+      onClick={() => actuar?.({ tipo: 'pide', pagina: tocada + 1 })}
+    >
+      Pedir la {tocada + 1}
+    </button>
   );
 }
 
@@ -209,7 +216,8 @@ const Vista = ({ estado, escena, medio, paso, pieza, actuar }: Props) => (
     <div className="marcos">
       <LaPeticion estado={estado} pieza={pieza} />
       <Marcos estado={estado} pieza={pieza} />
-      <Disco estado={estado} pieza={pieza} escena={escena} medio={medio} actuar={actuar} />
+      <Disco estado={estado} pieza={pieza} />
+      {escena === 'libre' && medio === 'pantalla' && <Mando pieza={pieza} actuar={actuar} />}
       <Cuentas estado={estado} pieza={pieza} />
     </div>
   </Dibujo>

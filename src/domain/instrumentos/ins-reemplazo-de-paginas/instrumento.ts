@@ -139,7 +139,7 @@ export const mesaDelReemplazo: Mesa<Configuracion, Estado, Accion, Suceso> = {
       id: 'libre',
       titulo: 'Tus peticiones',
       invitacion:
-        'Escribe qué páginas se piden, con `11-20` para un informe, y elige la política. También puedes tocar una página del disco para pedirla ahora.',
+        'Escribe qué páginas se piden, con `11-20` para un informe, y elige la política. También puedes elegir una página del disco y pedirla ahora.',
       configuracion: pidiendo(CON_INFORME, 'clock'),
       horizonte: 60,
       fotogramas: [0, 12, 22],

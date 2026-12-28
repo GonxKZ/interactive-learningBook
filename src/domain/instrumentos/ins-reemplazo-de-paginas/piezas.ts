@@ -4,10 +4,12 @@ import type { IdPieza } from '#dominio/compartido/identificadores.ts';
 import type { PiezaViva } from '#dominio/laboratorios/nucleo/motor.ts';
 import { PAGINAS } from './peticiones.ts';
 import type { Peticion } from './peticiones.ts';
-import { aguanta, esLru2, laCola, lecturasDe } from './reserva.ts';
+import { aguanta, dondeEsta, esLru2, laCola, lecturasDe } from './reserva.ts';
 import type { Estado, Pagina, Politica } from './reserva.ts';
 
 export const idDePagina = (pagina: number): IdPieza => `marcos/pagina-${pagina}`;
+export const idEnElDisco = (pagina: number): IdPieza => `disco/pagina-${pagina}`;
+const TODAS = Array.from({ length: PAGINAS }, (_, i) => i + 1);
 export const piezas = ({ suyos }: Estado): readonly IdPieza[] => [
   'peticion',
   'marcos',
@@ -118,6 +120,29 @@ function losMarcos(estado: Estado): PiezaViva {
   };
 }
 
+/* — En el disco ———————————————————————————————————————————————————————————————————— */
+
+const ADEMAS = {
+  memoria: 'y también en la memoria',
+  recuerdo: 'y se recuerda cuándo se usó',
+  disco: 'y en ningún otro sitio',
+} as const;
+const SI_SE_PIDE = {
+  memoria: 'Si alguien la pide ahora, no hay que venir hasta aquí.',
+  recuerdo: 'Si alguien la pide hay que leerla, y al volver no parecerá nueva.',
+  disco: 'Si alguien la pide hay que leerla, y para hacerle sitio puede que se vaya otra.',
+} as const;
+
+const enElDisco = (estado: Estado, pagina: number): PiezaViva => ({
+  id: idEnElDisco(pagina),
+  padre: 'disco',
+  nombre: `La página ${pagina}, en el disco`,
+  valor: `está aquí, ${ADEMAS[dondeEsta(estado, pagina)]}`,
+  explicacion: SI_SE_PIDE[dondeEsta(estado, pagina)],
+  partes: [],
+  relaciones: [],
+});
+
 /* — El disco y las cuentas ——————————————————————————————————————————————————————————— */
 
 const escritas = (paginas: readonly (number | string)[]): string =>
@@ -154,7 +179,7 @@ export function examinar(estado: Estado, id: IdPieza): PiezaViva | null {
           estado.politica === 'lru2-recuerda'
             ? [cifra('Se acuerda de', escritas(Object.keys(estado.recuerdo)))]
             : [],
-        partes: [],
+        partes: TODAS.map(idEnElDisco),
         relaciones: [],
       };
     case 'cuentas':
@@ -174,7 +199,9 @@ export function examinar(estado: Estado, id: IdPieza): PiezaViva | null {
           };
     default: {
       const pagina = estado.dentro.find((una) => idDePagina(una.pagina) === id);
-      return pagina === undefined ? null : deLaPagina(estado, pagina);
+      if (pagina !== undefined) return deLaPagina(estado, pagina);
+      const suya = TODAS.find((una) => idEnElDisco(una) === id);
+      return suya === undefined ? null : enElDisco(estado, suya);
     }
   }
 }

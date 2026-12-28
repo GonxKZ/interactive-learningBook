@@ -2,7 +2,7 @@
 import type { IdPieza } from '#dominio/compartido/identificadores.ts';
 import type { Narracion } from '#dominio/laboratorios/nucleo/motor.ts';
 import type { Peticion } from './peticiones.ts';
-import { cuantas, idDePagina } from './piezas.ts';
+import { cuantas, idDePagina, idEnElDisco } from './piezas.ts';
 import type { Accion, Estado, Pagina, Politica, Suceso } from './reserva.ts';
 
 function alEstar({ pagina, politica, pasaAFija }: Suceso & { readonly tipo: 'estaba' }): string {
@@ -82,7 +82,7 @@ function cambian(suceso: Suceso): readonly IdPieza[] {
 
 export const narrar = (suceso: Suceso): Narracion => ({
   texto: contar(suceso),
-  piezas: [...cambian(suceso), ...suceso.seMueven.map(idDePagina)],
+  piezas: [...cambian(suceso), ...suceso.seMueven.map(idDePagina), ...suceso.delDisco.map(idEnElDisco)],
 });
 
 const deLaPeticion = ({ pagina, de }: Peticion): string =>

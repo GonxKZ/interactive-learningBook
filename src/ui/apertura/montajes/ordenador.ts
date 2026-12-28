@@ -352,7 +352,7 @@ const FIJOS: readonly Solido[] = [
   }),
   cilindro('lapiz', [-31, 0.35, 16], [0.7, 17, 0.7], 'laca', {
     pieza: 'lapiz',
-    giro: [90, 24, 0],
+    giro: [90, 14, 0],
     tono: 0.3,
   }),
 ];

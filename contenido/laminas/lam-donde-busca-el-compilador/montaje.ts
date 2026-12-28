@@ -208,8 +208,8 @@ function freno({ abierta, mira }: Estado): readonly Solido[] {
       ...SUBE,
       luz,
       impresos: [
-        letra('¿es un', 1.15, [0, -0.7], { letra: 'interfaz' }),
-        letra('método?', 1.15, [0, 0.7], { letra: 'interfaz' }),
+        letra(abierta ? 'no es un' : '¿es un', 1.15, [0, -0.7], { letra: 'interfaz' }),
+        letra(abierta ? 'método' : 'método?', 1.15, [0, 0.7], { letra: 'interfaz' }),
       ],
     }),
   ];

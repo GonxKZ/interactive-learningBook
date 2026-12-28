@@ -20,6 +20,7 @@ export default defineConfig({
   reporter: [['list', { printFailuresInline: true }]],
   use: { channel: 'chrome', locale: 'es-ES' },
   // Los dibujos tardan cinco veces más que lo demás y no miran el libro construido: en la CI van en otras máquinas.
+  repeatEach: 25,
   projects: [
     { name: 'paginas', testIgnore: [...DIBUJOS, ...EN_3D] },
     { name: 'dibujos', testMatch: DIBUJOS },

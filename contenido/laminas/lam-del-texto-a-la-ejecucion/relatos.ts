@@ -113,7 +113,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'A quién ejecuta el procesador',
         parrafos: [
-          'A `suma`, no. Ejecuta las instrucciones del intérprete, que alguien compiló hace tiempo, y para ellas el árbol es un dato más, como lo es una foto para el programa que la enseña. El mismo intérprete vale para todos los programas que se escriban en ese lenguaje.',
+          'A `suma`, no. Ejecuta las instrucciones del intérprete, que alguien compiló hace tiempo, y para ellas [el árbol](arbol/nodos) es un dato más, como lo es una foto para el programa que la enseña. El mismo intérprete vale para todos los programas que se escriban en ese lenguaje.',
         ],
       },
       {
@@ -389,7 +389,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Cada suma del programa tiene un hueco al lado, y [cuando la máquina la hace](caso:una-funcion-que-se-usa-mucho) apunta en él de qué clase eran los datos. Los números no los guarda, porque al que va a compilar no le sirven de nada. Le sirve saber que han sido enteros.',
+          'Cada suma del programa tiene un hueco al lado, y [cuando la máquina la hace](caso:una-funcion-que-se-usa-mucho) apunta en él de qué clase eran los datos. Los números no los guarda, porque al que va a compilar no le sirven de nada. Lo que le sirve es saber que han sido enteros, y con eso escribe [un código](funciones/codigo) que solo vale para ellos.',
         ],
       },
       {
@@ -665,7 +665,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Cómo sabe que sobra',
         parrafos: [
-          'Lo que el programa hará después no lo puede adivinar, pero puede mirar hasta dónde llega. [Empieza por las variables que hay a mano](caso:pasa-el-recolector), pasa de cada objeto a los que ese conoce y va marcando todos los que encuentra. Al que se queda sin marcar no hay manera de llegar, así que nadie lo echará de menos.',
+          'Lo que el programa hará después no lo puede adivinar, pero puede mirar hasta dónde llega. [Empieza por las variables que hay a mano](caso:pasa-el-recolector), pasa de cada objeto a los que ese conoce y va marcando todos los que encuentra. Al que se queda sin marcar no hay manera de llegar, así que nadie lo echará de menos. Para encontrar las variables tiene que saber dónde las deja [la máquina](maquina/bucle) y dónde [el código compilado](funciones/codigo), que no es el mismo sitio.',
           'Se ha probado en Node con cuatro objetos de los que se guardaban dos. Antes de pasar estaban los cuatro en la memoria, y después quedaban `uno` y `tres`.',
         ],
       },
@@ -688,7 +688,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Trae del disco un trozo de programa la primera vez que hace falta. En Java el trozo es una clase y en Python, un módulo.',
+          'Trae del disco el [bytecode](maquina/bytecode) de un trozo de programa la primera vez que hace falta. En Java el trozo es una clase y en Python, un módulo.',
         ],
       },
       {

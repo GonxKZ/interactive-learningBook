@@ -132,7 +132,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Todo se hace en la vieja',
         parrafos: [
-          'En A se escribe una fuente que genera instrucciones de B, [se compila dos veces](caso:mudarse) y lo que sale de la segunda se copia, de modo que a la B solo llega un archivo terminado. Quien se conforma con una vuelta [se lleva un compilador que allí no corre](caso:copiar-el-cruzado).',
+          'En A se escribe [una fuente](mudanza/fuente) que genera instrucciones de B, [se compila dos veces](caso:mudarse) y [lo que sale de la segunda](mudanza/nuevo) se copia, de modo que a la B solo llega un archivo terminado. Quien se conforma con una vuelta [se lleva un compilador que allí no corre](caso:copiar-el-cruzado).',
         ],
       },
       {

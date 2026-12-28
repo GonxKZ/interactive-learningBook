@@ -100,7 +100,7 @@ const Vista = ({ estado, anterior, pieza, paso }: Props) => {
                 valor:
                   caudal(estado) > META.gigabytes
                     ? 'pasada'
-                    : `faltan ${entero(META.gigabytes - caudal(estado))}`,
+                    : `faltan ${entero(META.gigabytes - caudal(estado))} GB/s`,
               },
         ]}
         letras={28}

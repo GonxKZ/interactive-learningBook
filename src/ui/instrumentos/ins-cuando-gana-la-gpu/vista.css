@@ -72,6 +72,11 @@
       visibility: hidden;
     }
 
+    /* El último cae casi en el borde: se arrima a la izquierda para que quepa entero. */
+    .formas-grafica__x:not(:has(~ .formas-grafica__x)) > b {
+      translate: -88%;
+    }
+
     .gana__una {
       grid-template-columns: minmax(0, 1fr) auto;
       gap: 0 var(--e2);

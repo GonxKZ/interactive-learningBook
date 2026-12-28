@@ -19,6 +19,7 @@ const lamina: Lamina = {
   omite: [
     'Las direcciones no son las de una ejecución concreta. Lo que está a escala son los tamaños y las distancias.',
     'Los nodos se dibujan seguidos, como quedan al crear la lista de un tirón. En un programa que lleva tiempo funcionando estarían repartidos, y las flechas darían saltos de un lado a otro.',
+    'De los nueve nodos se dibujan cuatro, que ocupan ya lo mismo que todo el trozo del vector. Los demás son iguales.',
     'Otra biblioteca puede ordenar los campos de otra manera. Estos son los de libstdc++ 15 en x86-64.',
   ],
   fuentes: [

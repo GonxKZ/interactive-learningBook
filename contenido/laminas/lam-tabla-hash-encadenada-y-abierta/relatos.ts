@@ -82,7 +82,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'Lo que tarda',
+        titulo: 'Dividir tarda casi el cuádruple',
         parrafos: [
           'En el programa del capítulo, unos quince ciclos la división y unos cuatro la multiplicación con su desplazamiento. Se nota en una tabla que cabe en la caché, y casi nada si cada búsqueda tiene que ir a la memoria, que son cientos de ciclos.',
         ],
@@ -104,9 +104,9 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'Cómo se llega a una',
+        titulo: 'La última cuesta lo mismo que la primera',
         parrafos: [
-          'La casilla 2 empieza 16 bytes después que la 0, que es lo que ocupan las dos de delante. Con una multiplicación y una suma se lee cualquiera, y se tarda lo mismo en la última que en la primera.',
+          'La casilla 2 empieza 16 bytes después que la 0, que es lo que ocupan las dos de delante. A cualquiera se llega con una multiplicación y una suma, esté donde esté.',
         ],
       },
       {
@@ -123,9 +123,9 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'Lo que ocupan',
+        titulo: 'Once megas y medio solo en direcciones',
         parrafos: [
-          'Las del dibujo, 40 bytes. En el programa del capítulo, para un millón de claves hay 1 447 153 casillas, que son 11,6 MB de direcciones.',
+          'Las del dibujo ocupan 40 bytes, pero en el programa del capítulo, para un millón de claves, hay 1 447 153 casillas, y a 8 bytes cada una son 11,6 MB.',
         ],
       },
       {
@@ -164,9 +164,9 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'Lo que se paga',
+        titulo: 'Tres lecturas en vez de dos',
         parrafos: [
-          'Casi todas las búsquedas leen de paso un nodo que no les interesa. Son [tres lecturas](caso:acierto-con-listas) hasta la primera comparación, y ninguna se puede pedir antes de que llegue la anterior, que es la que trae la dirección. Con una lista por casilla serían dos.',
+          'Casi todas las búsquedas [leen de paso un nodo](caso:acierto-con-listas) que no les interesa, y ninguna lectura se puede pedir antes de que llegue la anterior, que es la que trae la dirección. Con una lista por casilla la primera comparación llegaría un viaje antes.',
         ],
       },
     ],
@@ -244,9 +244,9 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'Dónde está cada uno',
+        titulo: 'Los pone el asignador donde puede',
         parrafos: [
-          'Donde haya encontrado sitio el asignador. En una tabla recién hecha suelen quedar seguidos, pero cuando el programa lleva un rato metiendo y quitando, el siguiente puede estar en cualquier parte, y [pasar de uno a otro](caso:fallo-con-listas) es un viaje a la memoria.',
+          'En una tabla recién hecha suelen quedar seguidos, pero cuando el programa lleva un rato metiendo y quitando, el siguiente puede estar en cualquier parte, y [pasar de uno a otro](caso:fallo-con-listas) es un viaje a la memoria.',
         ],
       },
       {
@@ -256,9 +256,9 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'Lo que ocupa de verdad',
+        titulo: 'Cuarenta bytes para guardar dieciséis',
         parrafos: [
-          'De los 24 bytes, 16 son los datos. El asignador de glibc guarda otros 8 delante de cada trozo, y la casilla son 8 más, así que cada pareja sale por 40 bytes. En una [tabla abierta](abierta) con la mitad de las casillas vacías sale por 32.',
+          'De los 24 del nodo, 16 son los datos. El asignador de glibc guarda otros 8 delante de cada trozo, y la casilla son 8 más, así que cada pareja sale por 40 bytes. En una [tabla abierta](abierta) con la mitad de las casillas vacías sale por 32.',
         ],
       },
       {
@@ -297,9 +297,9 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'Qué lo cambia',
+        titulo: 'Al crecer se escriben todos otra vez',
         parrafos: [
-          '[Meter una clave detrás](caso:meter-con-listas), o quitar la que estaba. Cuando [la tabla crece](caso:crecer-con-listas) se escriben los de todos los nodos, porque se recorre la lista de antes y cada nodo entra el primero de la nueva si nadie ha llegado aún a su casilla. En el dibujo les pasa a los cuatro, y la lista acaba al revés.',
+          'Lo normal es que cambie uno, al [meter una clave detrás](caso:meter-con-listas) o al quitar la que estaba. Cuando [la tabla crece](caso:crecer-con-listas) cambian los de todos los nodos, porque se recorre la lista de antes y cada nodo entra el primero de la nueva si nadie ha llegado aún a su casilla. En el dibujo les pasa a los cuatro, y la lista acaba al revés.',
         ],
       },
     ],
@@ -325,7 +325,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'Cuántas se comparan',
+        titulo: 'Algo más de una comparación, de media',
         parrafos: [
           'Para encontrar la 30, la 29, la 24 y la 17 hacen falta 1, 1, 2 y 1 comparaciones, que son 1,25 de media, y en el programa del capítulo, con un millón de claves, salen 1,35. Depende de cuántas haya por casilla, y como la tabla crece al llenarse, ese número no pasa de 1 por muchas que entren.',
         ],
@@ -369,9 +369,9 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'Cuando no hace falta',
+        titulo: 'Un conjunto no lo lleva',
         parrafos: [
-          'Un `std::unordered_set` solo dice si una clave está. Sus nodos llevan el siguiente y la clave, y miden 16 bytes.',
+          '`std::unordered_set` solo dice si una clave está. Sus nodos llevan el siguiente y la clave, y miden 16 bytes.',
         ],
       },
     ],
@@ -385,9 +385,9 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'Lo que se gana',
+        titulo: 'Una dirección que no hay que esperar',
         parrafos: [
-          'Se echa la cuenta y la clave está en esa casilla, o cerca, sin tener que esperar a que llegue una dirección para poder pedir la siguiente. Con tres cuartos de las casillas ocupadas, encontrar una clave toca 1,38 [líneas](abierta/linea) de media, y en la tabla con listas, 3,10.',
+          'Se echa la cuenta y la clave está en esa casilla, o cerca, así que se puede pedir sin haber leído antes nada de la tabla. Con tres cuartos de las casillas ocupadas, encontrar una clave toca 1,38 [líneas](abierta/linea) de media, y en la tabla con listas, 3,10.',
         ],
       },
       {
@@ -397,25 +397,25 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'Cuánto se puede llenar',
+        titulo: 'Casi llena va muy despacio',
         parrafos: [
-          'Nunca del todo, porque [sin ninguna vacía](caso:llenar-la-abierta) una búsqueda no sabría cuándo parar, y mucho antes ya va mal. Para saber que una clave no está, con tres cuartos de las casillas ocupadas se miran 8,4, y con nueve décimas, 50. El libro de Morin la tiene a medias, como mucho.{morin §5.2, p. 115}',
+          'Del todo no se puede llenar, porque [sin ninguna vacía](caso:llenar-la-abierta) una búsqueda no sabría cuándo parar, y mucho antes ya va mal. Para saber que una clave no está, con tres cuartos de las casillas ocupadas se miran 8,4, y con nueve décimas, 50. El libro de Morin la tiene a medias, como mucho.{morin §5.2, p. 115}',
         ],
       },
       {
-        titulo: 'Meter y quitar',
+        titulo: 'Quitar es más delicado que meter',
         parrafos: [
-          '[Meter una clave](caso:juntar-dos-tramos) es buscarla, llegar a una vacía y dejarla en ella. Quitarla es más delicado, porque si [solo se vacía su casilla](caso:vaciar-sin-mas) se pierden otras claves. Hay que [dejar una marca](caso:dejar-una-lapida) o [cerrar el hueco](caso:borrar-en-la-abierta).',
+          '[Meter una clave](caso:juntar-dos-tramos) es buscarla, llegar a una vacía y dejarla en ella. Para quitarla no vale con [vaciar su casilla](caso:vaciar-sin-mas), porque se perderían otras claves. Hay que [dejar una marca](caso:dejar-una-lapida) o [cerrar el hueco](caso:borrar-en-la-abierta).',
         ],
       },
       {
-        titulo: 'Lo que se pierde',
+        titulo: 'Las direcciones no duran',
         parrafos: [
           'Las parejas viven dentro del array, así que al crecer se copian a otro más grande, y quien tuviera guardada la dirección de una se queda con la de un sitio que ya no es de la tabla. `std::unordered_map` promete que eso no pasa, y por eso usa [nodos](nodo).',
         ],
       },
       {
-        titulo: 'Lo que ocupa',
+        titulo: '128 bytes contra 136',
         parrafos: [
           'Ocho casillas de 16 son 128 bytes. La de arriba gasta 40 en casillas y 96 en nodos, 136, sin contar lo que añade el asignador.',
         ],
@@ -437,13 +437,13 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'Cuándo hacen falta dos',
+        titulo: 'Entre la casilla 3 y la 4 se cambia de línea',
         parrafos: [
-          'Cuando la búsqueda llega al borde. [Con la 10 ya dentro](caso:juntar-dos-tramos), buscar la 35 pasa de la casilla 3 a la 4, y ahí empieza otra.',
+          '[Con la 10 ya dentro](caso:juntar-dos-tramos), quien busque la 35 tiene que pasar por ahí, y entonces hacen falta dos.',
         ],
       },
       {
-        titulo: 'Cuántas salen de media',
+        titulo: 'Por qué salen 1,38',
         parrafos: [
           'La primera casilla puede ser cualquiera de las cuatro de su línea, así que cada paso a la de al lado cruza a otra una vez de cada cuatro. Mirando 2,5 casillas se dan 1,5 pasos, y salen 1 + 1,5 / 4 = 1,375 líneas. El programa del capítulo ha contado 1,38.',
         ],
@@ -499,13 +499,13 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'Cómo se da con ella',
+        titulo: 'Se repite el camino que hizo al entrar',
         parrafos: [
-          'Haciendo otra vez el mismo camino. Se empieza [en la 1](abierta/suya), está la 17, y se pasa a la 2, con lo que son [dos comparaciones](caso:acierto-en-la-abierta). Cuanto más lejos haya quedado una clave de su casilla, más cuesta encontrarla.',
+          'Se empieza [en la 1](abierta/suya), está la 17, y se pasa a la 2, con lo que son [dos comparaciones](caso:acierto-en-la-abierta). Cuanto más lejos haya quedado una clave de su casilla, más cuesta encontrarla.',
         ],
       },
       {
-        titulo: 'A quién estorba',
+        titulo: 'Ocupa el sitio de otra',
         parrafos: [
           'A la 13 le toca la casilla 2. Si llegara ahora la encontraría ocupada por la 24, que venía de la 1, y tendría que irse a la 3. En la tabla con listas no se cruzan, porque la 13 va a la casilla 3 y la 24 a la 4.',
         ],

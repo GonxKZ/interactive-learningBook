@@ -179,7 +179,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Nadie ha comparado a con c',
         parrafos: [
-          'Si `a` va antes que `b` y `b` antes que `c`, `a` va antes que `c`, y no hace falta preguntarlo. Con un millón de números hay medio billón de parejas, y `std::sort` ordena la lista con unos veinticinco millones de comparaciones, porque lo que dirían todas las demás lo deduce así.',
+          'Si `a` va antes que `b` y `b` antes que `c`, `a` va antes que `c`, y no hace falta preguntarlo. Con un millón de números hay medio billón de parejas, y `std::sort` ordena la lista con menos de veintiséis millones de comparaciones, porque lo que dirían todas las demás lo deduce así.',
         ],
       },
       {
@@ -234,9 +234,9 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'Con mil números',
+        titulo: 'El último de mil',
         parrafos: [
-          'Si el menor de mil viene el último, la inserción lo compara con los otros 999 y lo cambia de sitio 999 veces, aunque todos los demás ya estuvieran en orden.',
+          'Si el menor de mil números viene el último, la inserción lo compara con los otros 999 y lo cambia de sitio 999 veces, aunque todos los demás ya estuvieran en orden.',
         ],
       },
     ],

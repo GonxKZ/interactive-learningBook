@@ -254,9 +254,9 @@ function igualdades({ igualdades: cuantas }: Estado, contexto: Contexto): readon
       aparte: [0, 0.5, 0],
       turno: 0.6,
       tono: 0.2,
-      impresos: [letra('=', CUERPO, [-1.95, 0]), letra('->', DE_FLECHA, [1.95, 0])],
+      impresos: [letra('=', CUERPO, [-1.93, 0]), letra('->', DE_FLECHA, [1.95, 0])],
     }),
-    provisional(`${pieza}/${esta}`, pieza, esta, [x - 3.95, 2 * MESA, Z.igualdades], {
+    provisional(`${pieza}/${esta}`, pieza, esta, [x - 4.15, 2 * MESA, Z.igualdades], {
       ...SUBE,
       luz: luz(pieza),
     }),

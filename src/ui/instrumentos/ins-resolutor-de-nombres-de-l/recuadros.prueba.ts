@@ -1,30 +1,58 @@
 import { describe, expect, it } from 'vitest';
 import { motorDeNombres, PROGRAMAS } from '#dominio/lenguaje-l/index.ts';
-import { recuadrar } from './recuadros.ts';
+import { elDeLaLinea, recuadrar } from './recuadros.ts';
+import type { Recuadro } from './recuadros.ts';
 
-const de = (fuente: string) => recuadrar(motorDeNombres.iniciar({ fuente }).guion);
+const de = (fuente: string): readonly Recuadro[] =>
+  recuadrar(motorDeNombres.iniciar({ fuente }).guion, fuente.trimEnd().split('\n').length);
+const escribir = ({ nivel, desde, hasta, dentro }: Recuadro): readonly string[] => [
+  `${nivel}: ${desde} a ${hasta}`,
+  ...dentro.flatMap(escribir),
+];
+
+const PROGRAMA = `sea a = 1;
+fn f(n: Ent) {
+    si n > 0 {
+        g(a);
+        g(n);
+    }
+    para i en 0..n { g(i); }
+}
+fn g(x: Ent) { sea y = x; }
+`;
 
 describe('recuadrar', () => {
-  it('rodea las líneas de cada ámbito, y las llaves de un bloque quedan fuera', () => {
-    const programa =
-      'sea a = 1;\nfn f(n: Ent) {\n    si n > 0 {\n        g(a);\n        g(n);\n    }\n    para i en 0..n { g(i); }\n}\nfn g(x: Ent) { sea y = x; }\n';
-    expect(de(programa).map(({ clase, nivel, lineas }) => [clase, nivel, lineas])).toEqual([
-      ['inicial', 0, null],
-      ['programa', 1, [1, 10]],
-      ['funcion', 2, [2, 8]],
-      ['bloque', 3, [4, 5]],
-      ['para', 3, [7, 7]],
-      ['funcion', 2, [9, 9]],
+  it('rodea las líneas de cada ámbito, y deja fuera la cabecera y las llaves', () => {
+    expect(de(PROGRAMA).flatMap(escribir)).toEqual([
+      '0: 0 a 9',
+      '1: 1 a 9',
+      '2: 3 a 7',
+      '3: 4 a 5',
+      '3: 7 a 7',
+      '2: 9 a 9',
     ]);
   });
 
-  it.each(Object.entries(PROGRAMAS))('en %s, cada uno está dentro del que lo rodea', (_, fuente) => {
-    const recuadros = de(fuente);
-    recuadros.forEach(({ nivel, lineas }, i) => {
-      const fuera = recuadros.slice(0, i).findLast((otro) => otro.nivel === nivel - 1);
-      if (fuera === undefined || fuera.lineas === null || lineas === null) return;
-      expect(lineas[0]).toBeGreaterThanOrEqual(fuera.lineas[0]);
-      expect(lineas[1]).toBeLessThanOrEqual(fuera.lineas[1]);
-    });
-  });
+  it.each(Object.entries(PROGRAMAS))(
+    'en %s, cada uno cabe en el que lo rodea, y dos hermanos no se pisan',
+    (_, fuente) => {
+      const revisar = ({ desde, hasta, dentro }: Recuadro): void => {
+        expect(hasta).toBeGreaterThanOrEqual(desde);
+        dentro.forEach((uno, i) => {
+          expect(uno.desde).toBeGreaterThanOrEqual(desde);
+          expect(uno.hasta).toBeLessThanOrEqual(hasta);
+          expect(uno.desde).toBeGreaterThan(dentro[i - 1]?.hasta ?? -1);
+          revisar(uno);
+        });
+      };
+      de(fuente).forEach(revisar);
+    },
+  );
+});
+
+it('el de una línea es el de más adentro', () => {
+  const recuadros = de(PROGRAMA);
+  expect([1, 2, 3, 4, 6, 7, 9].map((linea) => elDeLaLinea(recuadros, linea)?.nivel)).toEqual([
+    1, 1, 2, 3, 2, 3, 2,
+  ]);
 });

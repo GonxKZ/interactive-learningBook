@@ -9,15 +9,19 @@
     --dedo: 24px;
     --letra-chica: 0.6875rem;
     --letra-de-dato: 0.8125rem;
-    --grosor: 7px;
 
     display: grid;
-    grid-template-rows: minmax(0, 1fr) auto auto;
+    /* Lo que se busca tiene su sitio aunque no se esté buscando nada. */
+    grid-template-rows: minmax(0, 1fr) 2.75rem;
     gap: var(--e2);
     block-size: min(var(--alto-de-dibujo), 30rem);
     font-size: var(--cuerpo-interfaz);
     line-height: 1.3;
     print-color-adjust: exact;
+  }
+
+  .resolutor[data-con-aparte] {
+    grid-template-rows: minmax(0, 1fr) 2.75rem 3.5rem;
   }
 
   .resolutor[data-en-papel] {
@@ -39,61 +43,99 @@
   }
 
   .resolutor__casa {
+    --margen: 7px;
+
     display: grid;
-    grid-auto-rows: 1.75rem;
-    grid-template-rows: auto;
+    grid-template-rows: auto repeat(var(--lineas), 1.75rem);
     grid-template-columns: minmax(0, 1fr);
     min-inline-size: 17rem;
     font-size: var(--letra-de-dato);
   }
 
   .resolutor__casa > * {
+    grid-row: 1 / -1;
     grid-column: 1;
   }
 
   /* — Los recuadros ——————————————————————————————————————————————————————————— */
 
+  /* Está siempre en su sitio, y sus paredes se ven cuando se abre. No ocupan nada, así que las filas no se mueven. */
+  .resolutor__recuadro,
+  .resolutor__hueco {
+    display: grid;
+    grid-template-rows: subgrid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   .resolutor__recuadro {
-    margin-inline: calc(var(--nivel) * var(--grosor));
-    margin-block: 1px;
-    border: 1.5px solid var(--linea-firme);
-    background: color-mix(in srgb, var(--papel-elevado) 55%, transparent);
+    background: none;
+    outline: 1.5px solid transparent;
+    outline-offset: -1.5px;
+  }
+
+  .resolutor__recuadro > * {
+    grid-column: 1;
+  }
+
+  .resolutor__hueco {
+    padding-inline: var(--margen);
+  }
+
+  .resolutor__recuadro[data-abierto] {
+    background: var(--papel-elevado);
+    outline-color: var(--linea-firme);
   }
 
   .resolutor__recuadro[data-mirado] {
-    border-color: var(--acento);
+    outline-color: var(--acento);
   }
 
   .resolutor__recuadro[data-cerrado] {
-    border-style: dashed;
-    border-color: var(--linea);
-    background: repeating-linear-gradient(-45deg, var(--linea) 0 1px, transparent 1px 7px);
+    background: var(--papel-hundido);
+    outline: 1.5px dashed var(--linea-firme);
   }
 
   /* — El texto ————————————————————————————————————————————————————————————————— */
 
-  .resolutor__renglon {
-    pointer-events: none;
+  .resolutor__linea {
     align-self: center;
-    padding-inline-start: 1.25rem;
+    padding-inline-start: 0.5rem;
     white-space: pre;
   }
 
-  .resolutor__renglon mark {
+  .resolutor__linea mark {
     background: var(--acento);
-    box-shadow: 0 0 0 2px var(--acento);
+    box-shadow:
+      0 2px 0 var(--acento),
+      0 -2px 0 var(--acento);
     color: var(--sobre-acento);
+  }
+
+  .resolutor__recuadro[data-cerrado] .resolutor__linea {
+    color: var(--tinta-secundaria);
   }
 
   /* — Los nombres, en la pared ——————————————————————————————————————————————————— */
 
   .resolutor__pared {
-    z-index: 1;
     display: flex;
     gap: 3px;
+    align-items: center;
     align-self: center;
     justify-self: end;
-    margin-inline-end: calc(var(--nivel) * var(--grosor) + 0.875rem);
+    padding-inline-end: 0.875rem;
+  }
+
+  .resolutor__pared[data-de-l] {
+    flex-wrap: wrap;
+    justify-self: start;
+    padding: 4px 0.5rem 6px;
+  }
+
+  .resolutor__pared[data-de-l] > span:first-child {
+    margin-inline-end: var(--e1);
+    color: var(--tinta-secundaria);
+    font: var(--cuerpo-rotulo) / 1.2 var(--letra-interfaz);
   }
 
   .resolutor__nombre {
@@ -122,38 +164,18 @@
 
   .resolutor__nombre[data-cerrado] {
     border-style: dashed;
+    background: none;
     color: var(--tinta-secundaria);
     text-decoration: line-through;
-  }
-
-  .resolutor__de-l {
-    z-index: 1;
-    display: flex;
-    flex-wrap: wrap;
-    grid-row: 1;
-    gap: 3px;
-    align-items: center;
-    padding: 4px 0.625rem 6px !important;
-    pointer-events: none;
-  }
-
-  .resolutor__de-l > [data-pieza] {
-    pointer-events: auto;
-  }
-
-  .resolutor__de-l > span:first-child {
-    margin-inline-end: var(--e1);
-    color: var(--tinta-secundaria);
-    font: var(--cuerpo-rotulo) / 1.2 var(--letra-interfaz);
   }
 
   /* — El hilo ————————————————————————————————————————————————————————————————— */
 
   /* Sale por debajo del nombre que se busca, cruza las paredes y sube hasta el que ha encontrado. */
-  .resolutor__hilo {
-    z-index: 2;
+  .resolutor__casa > .resolutor__hilo {
     pointer-events: none;
-    margin-inline: calc(1.25rem + var(--columna) * 1ch) calc(var(--nivel) * var(--grosor) + 5px);
+    margin-inline: calc(var(--dentro-de) * var(--margen) + 0.5rem + var(--columna) * 1ch)
+      calc(var(--pared) * var(--margen) + 4px);
     margin-block: 0.875rem 2px;
     border: 0 solid var(--acento);
     border-block-end-width: 2px;
@@ -163,19 +185,18 @@
 
   /* La punta, que entra en la etiqueta por su derecha. */
   .resolutor__hilo::before {
-    position: relative;
     display: block;
     float: inline-end;
-    inset-block-start: -1px;
-    inline-size: 6px;
+    inline-size: 8px;
     block-size: 2px;
     background: var(--acento);
     content: '';
   }
 
-  .resolutor__hilo[data-misma] {
-    margin-block-start: auto;
-    block-size: 0.625rem;
+  .resolutor__casa > .resolutor__hilo[data-misma] {
+    align-self: end;
+    margin-block-start: 0;
+    block-size: 0.875rem;
   }
 
   .resolutor__hilo[data-sin-hallar] {
@@ -185,13 +206,8 @@
   /* — Lo que va debajo ————————————————————————————————————————————————————————— */
 
   .resolutor__busca {
-    display: grid;
-    align-items: center;
-    min-block-size: calc(2lh + 2px);
-  }
-
-  .resolutor__busca > span {
-    display: block;
+    grid-row: 2;
+    align-self: start;
     min-block-size: var(--dedo);
   }
 
@@ -203,7 +219,7 @@
   }
 
   .resolutor__aparte {
-    block-size: 3.25rem;
+    grid-row: 3;
   }
 
   .resolutor__aparte > p {

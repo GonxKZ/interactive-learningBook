@@ -3,31 +3,45 @@ import type { SucesoDeBusqueda } from '#dominio/lenguaje-l/index.ts';
 
 export interface Recuadro {
   readonly id: number;
-  readonly clase: Extract<SucesoDeBusqueda, { tipo: 'abre' }>['ambito']['clase'];
   /** Cuántos tiene alrededor. El de lo que ya viene con L es el 0. */
   readonly nivel: number;
-  /** La primera línea que rodea y la última. Es `null` si lo que hay en él no está en el programa. */
-  readonly lineas: readonly [desde: number, hasta: number] | null;
+  /** La primera línea que rodea y la última. El de lo que ya viene con L empieza en la 0, que no es del programa. */
+  readonly desde: number;
+  readonly hasta: number;
+  readonly dentro: readonly Recuadro[];
 }
 
-/** Todos los que se abren en la historia, también los que faltan. Así nada se mueve al abrirse. */
-export function recuadrar(guion: readonly SucesoDeBusqueda[]): readonly Recuadro[] {
-  const recuadros: Recuadro[] = [];
-  let nivel = 0;
-  for (const suceso of guion) {
-    if (suceso.tipo === 'cierra') nivel -= 1;
-    if (suceso.tipo !== 'abre') continue;
-    const { ambito, ocupa } = suceso;
-    const [desde, hasta] = [ocupa?.inicio.linea ?? 0, ocupa?.fin.linea ?? 0];
-    // Las llaves de un bloque se quedan fuera, si están en otra línea.
-    const dentro = ambito.clase === 'bloque' && hasta - desde > 1;
-    recuadros.push({
-      id: ambito.id,
-      clase: ambito.clase,
-      nivel,
-      lineas: ocupa === null ? null : dentro ? [desde + 1, hasta - 1] : [desde, hasta],
-    });
-    nivel += 1;
-  }
-  return recuadros;
+/**
+ * Todos los que se abren en la historia, también los que faltan, unos dentro de otros. Así nada se mueve al abrirse. Lo
+ * que abre un ámbito se queda fuera de él: la cabecera de una función, donde se declara su nombre, y las llaves.
+ */
+export function recuadrar(guion: readonly SucesoDeBusqueda[], lineas: number): readonly Recuadro[] {
+  let i = 0;
+  const leer = (nivel: number): readonly Recuadro[] => {
+    const hermanos: Recuadro[] = [];
+    while (i < guion.length) {
+      const suceso = guion[i];
+      i += 1;
+      if (suceso?.tipo === 'cierra') break;
+      if (suceso?.tipo !== 'abre') continue;
+      const { ambito, ocupa } = suceso;
+      const [primera, ultima] = [ocupa?.inicio.linea ?? 0, ocupa?.fin.linea ?? lineas];
+      const conLlaves = ambito.clase !== 'inicial' && ambito.clase !== 'programa' && ultima - primera > 1;
+      hermanos.push({
+        id: ambito.id,
+        nivel,
+        desde: conLlaves ? primera + 1 : primera,
+        hasta: Math.min(lineas, conLlaves ? ultima - 1 : ultima),
+        dentro: leer(nivel + 1),
+      });
+    }
+    return hermanos;
+  };
+  return leer(0);
 }
+
+/** El de más adentro de los que rodean una línea. */
+export const elDeLaLinea = (recuadros: readonly Recuadro[], linea: number): Recuadro | undefined => {
+  const suyo = recuadros.find(({ desde, hasta }) => desde <= linea && linea <= hasta);
+  return suyo === undefined ? undefined : (elDeLaLinea(suyo.dentro, linea) ?? suyo);
+};

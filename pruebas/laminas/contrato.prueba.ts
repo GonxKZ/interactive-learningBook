@@ -39,7 +39,8 @@ describe('todas las láminas montadas cumplen su contrato', () => {
   test('ninguna calla un recorrido sin que conste aquí', () => {
     const callados = montadas.flatMap(({ id, modulo: { SIN_CAMBIO: motivos } }) =>
       typeof motivos === 'object' && motivos !== null
-        ? Object.keys(motivos).map((recorrido) => `${id}/${recorrido}`)
+        ? // Los de un paso suelto se leen en su lámina: ahí ocurre algo en los demás.
+          Object.keys(motivos).flatMap((uno) => (uno.includes('/') ? [] : [`${id}/${uno}`]))
         : [],
     );
     expect(callados).toEqual(SIN_CAMBIO);

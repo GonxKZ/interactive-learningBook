@@ -9,15 +9,21 @@
  * solo `montaje`.
  *
  * Contar algo es verlo ocurrir, y mover la cámara no lo es. Si en un recorrido no cambia nada de un paso a otro, hay que
- * decir por qué en `SIN_CAMBIO`. Desde dónde se mira cada paso no va aquí: va en `guion.ts`. Todo esto se comprueba con todas las láminas en `pruebas/laminas/contrato.prueba.ts`.
+ * decir por qué en `SIN_CAMBIO`. Desde dónde se mira cada paso no va aquí: va en `guion.ts`. Todo esto se comprueba con
+ * todas las láminas en `pruebas/laminas/contrato.prueba.ts`.
+ *
+ * Señalar otra pieza tampoco es que ocurra algo. En las láminas que tienen `relatos.ts` cada paso cambia algo más que la
+ * luz, o lo explica `SIN_CAMBIO` con el recorrido y el paso: `'un-fallo/3'`. Si en una lámina la luz es el dato, porque lo
+ * encendido conduce o guarda un 1, lo dice en `LA_LUZ_ES` y entonces cuenta. Todo eso lo mira `relatos.prueba.ts`.
  */
 import type { PasoDeRecorrido, Recorrido } from '../anatomia/anatomia.ts';
+import { dicenLoMismo } from './igual.ts';
 import { niveles } from './montaje.ts';
-import type { Montaje } from './montaje.ts';
+import type { Montaje, Solido } from './montaje.ts';
 
 export type EstadoDelPaso<Estado> = (recorrido: string, paso: number) => Estado;
 
-/** Por el nombre de cada recorrido en el que no cambia nada, por qué. */
+/** Por qué no cambia nada en un recorrido, por su nombre, o en uno de sus pasos: `leer/3`. */
 export type SinCambio = Readonly<Record<string, string>>;
 
 /** Lo que exporta un módulo cualquiera, sin saber todavía si cumple. */
@@ -78,6 +84,55 @@ const loQueSeVe = ({ pose: _, dentro, ...resto }: Montaje): unknown => ({
   dentro: dentro === undefined ? undefined : { ...dentro, montaje: loQueSeVe(dentro.montaje) },
 });
 
+/** Un sólido sin lo que lo señala: su luz y, en un hilo, lo gordo que es. Con el hilo engorda la bola de su punta. */
+function sinSenalar(solido: Solido): Exportado {
+  const { luz: _, ...resto } = solido;
+  if (solido.forma === 'hilo') return { ...resto, radio: 0 };
+  return solido.forma === 'esfera' && /\/(?:punta|codo-\d+)$/u.test(solido.id)
+    ? { ...resto, en: 0, mide: 0 }
+    : resto;
+}
+
+const loQueHay = ({ solidos, dentro }: Montaje, laLuzEsDato: boolean): unknown => ({
+  solidos: solidos.map((solido) => ({ ...sinSenalar(solido), luz: laLuzEsDato ? solido.luz : 0 })),
+  dentro: dentro === undefined ? undefined : { ...dentro, montaje: loQueHay(dentro.montaje, laLuzEsDato) },
+});
+
+const esMotivo = (algo: unknown): boolean => typeof algo === 'string' && algo.trim() !== '';
+
+/** Los pasos en los que todo está como en el anterior y solo se señala otra cosa. Se cuentan desde 1. */
+function pasosQuietos(
+  modulo: Exportado,
+  { enElPaso }: MontajeLeido,
+  recorrido: Recorrido,
+): readonly number[] {
+  const { id, pasos } = recorrido;
+  const laLuzEsDato = esMotivo(modulo['LA_LUZ_ES']);
+  const dibujos = pasos.map((_, paso) => loQueHay(enElPaso(id, paso), laLuzEsDato));
+  return dibujos.flatMap((dibujo, paso) =>
+    paso > 0 && dicenLoMismo(dibujos[paso - 1], dibujo) ? [paso + 1] : [],
+  );
+}
+
+const motivosDe = (modulo: Exportado): Exportado =>
+  esObjeto(modulo['SIN_CAMBIO']) ? modulo['SIN_CAMBIO'] : {};
+
+/** Los pasos en los que no ocurre nada y nadie dice por qué, en frases que dicen qué hacer. */
+export function pasosSinMotivo(modulo: Exportado, recorridos: readonly Recorrido[]): readonly string[] {
+  const [leido, motivos] = [leerMontaje(modulo), motivosDe(modulo)];
+  return recorridos
+    .filter(({ id }) => !esMotivo(motivos[id]))
+    .flatMap((recorrido) =>
+      pasosQuietos(modulo, leido, recorrido)
+        .map((paso) => ({ paso, cual: `${recorrido.id}/${String(paso)}` }))
+        .filter(({ cual }) => !esMotivo(motivos[cual]))
+        .map(
+          ({ paso, cual }) =>
+            `En «${recorrido.id}», el paso ${String(paso)} es igual que el anterior y solo se señala otra cosa. Haz que ocurra algo, o di por qué no en \`SIN_CAMBIO\`, en «${cual}»`,
+        ),
+    );
+}
+
 /** Los nombres que llevan dos sólidos de un mismo nivel. Con uno solo, el motor no abre la lámina. */
 const repetidos = (montaje: Montaje): readonly string[] =>
   niveles(montaje).flatMap(({ solidos }) =>
@@ -105,15 +160,16 @@ export function defectosDelMontaje(modulo: Exportado, recorridos: readonly Recor
   } catch (error) {
     return [elError(error)];
   }
-  const motivos = esObjeto(modulo['SIN_CAMBIO']) ? modulo['SIN_CAMBIO'] : {};
+  const motivos = motivosDe(modulo);
   const defectos = Object.keys(motivos)
-    .filter((nombre) => !recorridos.some(({ id }) => id === nombre))
+    .filter((nombre) => !recorridos.some(({ id }) => nombre === id || nombre.startsWith(`${id}/`)))
     .map((nombre) => `\`SIN_CAMBIO\` explica «${nombre}», que no es ningún recorrido`);
   const conDosIguales = new Set(repetidos(leido.enReposo));
   const cambiaDeEstado = modulo['estadoDelPaso'] !== undefined;
   if (cambiaDeEstado && dibuja(leido, NINGUNO, 0))
     defectos.push('`estadoDelPaso` contesta a un recorrido que no existe: pásalo por `suRecorrido`');
-  for (const { id, pasos } of recorridos) {
+  for (const recorrido of recorridos) {
+    const { id, pasos } = recorrido;
     const dibujos: string[] = [];
     try {
       for (const paso of pasos.keys()) {
@@ -132,8 +188,14 @@ export function defectosDelMontaje(modulo: Exportado, recorridos: readonly Recor
     const cambia = new Set(dibujos).size > 1;
     const motivo = motivos[id];
     if (cambia && motivo !== undefined) defectos.push(`En «${id}» sí cambia algo: quítalo de \`SIN_CAMBIO\``);
-    if (!cambia && (typeof motivo !== 'string' || motivo.trim() === ''))
+    if (!cambia && !esMotivo(motivo))
       defectos.push(`En «${id}» no cambia nada de un paso a otro, y \`SIN_CAMBIO\` no dice por qué`);
+    const explicados = Object.keys(motivos).filter((nombre) => nombre.startsWith(`${id}/`));
+    const quietos = explicados.length === 0 ? [] : pasosQuietos(modulo, leido, recorrido);
+    for (const nombre of explicados) {
+      if (!quietos.some((paso) => nombre === `${id}/${String(paso)}`))
+        defectos.push(`En «${nombre}» sí cambia algo, o no hay tal paso: quítalo de \`SIN_CAMBIO\``);
+    }
   }
   return [...defectos, ...[...conDosIguales].map((nombre) => `Hay dos sólidos que se llaman «${nombre}»`)];
 }

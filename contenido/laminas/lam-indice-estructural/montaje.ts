@@ -7,7 +7,7 @@
  * las dos entradas tienen en común pone la primera clavija.
  */
 import type { EstadoDelPaso } from '#dominio/montaje/contrato.ts';
-import { caja, conCamara, flecha, letra, pasosDe, tarjeta } from '#dominio/montaje/formas.ts';
+import { caja, conCamara, enCuesta, flecha, letra, pasosDe, tarjeta } from '#dominio/montaje/formas.ts';
 import type { Mas } from '#dominio/montaje/formas.ts';
 import type { Montaje, Solido, V3 } from '#dominio/montaje/montaje.ts';
 import { claseDe, DE_ABAJO, DE_ARRIBA, INDICE, MASCARAS, TEXTO } from './mascaras.ts';
@@ -87,11 +87,11 @@ const BALDOSA = { ancho: 2.05, fondo: 2.26, alto: 0.5, alzada: 1.45, x: 2.2, z: 
 const TEXTO_EN: V3 = [-6.2, 0, 0.4];
 const PEG = { lado: 0.44, alto: 0.6, paso: 0.62 } as const;
 const TABLERO = { ancho: COLUMNAS * PEG.paso + 0.5, fondo: FILAS * PEG.paso + 0.4, alto: 0.3 } as const;
-const MASCARAS_X = 19.2;
+const MASCARAS_X = 19.6;
 const ENTRADA = { paso: 1.52, ancho: 1.44, fondo: 1.5 } as const;
 const TABLAS_X = -3.2;
 const Z_DE = { abajo: -7.4, arriba: -10.7 } as const;
-const MITAD = { x: -19.6, ancho: 4.4, fondo: 2.7 } as const;
+const MITAD = { x: -19.5, ancho: 5, fondo: 3 } as const;
 const BYTE: V3 = [-24.9, 0, -9.05];
 const CLASE: V3 = [11.7, 0, -9.05];
 
@@ -142,12 +142,15 @@ function elTexto(estado: Estado): readonly Solido[] {
     // El número del primer byte de cada fila.
     ...Array.from({ length: FILAS }, (_, fila) => {
       const [x, , z] = sitioDeLaBaldosa(fila * COLUMNAS);
-      return tarjeta(`fila-${String(fila)}`, 'texto', [x - 2.35, 0, z], {
-        renglones: [String(fila * COLUMNAS)],
-        cuerpo: 1.05,
-        ancho: 2,
-        grosor: 0.12,
-      });
+      // En cuesta, para que se lean los cuatro desde lejos.
+      return enCuesta(
+        tarjeta(`fila-${String(fila)}`, 'texto', [x - 2.35, 0, z + 0.9], {
+          renglones: [String(fila * COLUMNAS)],
+          cuerpo: 1.1,
+          ancho: 2,
+          grosor: 0.12,
+        }),
+      );
     }),
   ];
 }
@@ -161,7 +164,8 @@ const SE_LLAMA: Readonly<Record<Mascara, string>> = {
   'de-verdad': 'lo que cuenta',
 };
 
-const zDeLaMascara = (cual: Mascara): number => -8.6 + TODAS.indexOf(cual) * 4.95;
+/** Con sitio entre una y otra para que ningún letrero tape las clavijas de la de detrás. */
+const zDeLaMascara = (cual: Mascara): number => -9.6 + TODAS.indexOf(cual) * 5.9;
 const sitioDeLaClavija = (cual: Mascara, i: number): V3 => [
   MASCARAS_X + ((i % COLUMNAS) - (COLUMNAS - 1) / 2) * PEG.paso,
   TABLERO.alto,
@@ -183,13 +187,15 @@ function laMascara(estado: Estado, cual: Mascara): readonly Solido[] {
         tono: -0.3,
       },
     ),
-    // Sube con las clavijas. Si no, al separarse lo taparían.
-    tarjeta(
-      `${cual}/letrero`,
-      cual,
-      [MASCARAS_X, 0, z - TABLERO.fondo / 2 - 0.95],
-      { renglones: [SE_LLAMA[cual]], cuerpo: 1.1, ancho: TABLERO.ancho, letra: 'interfaz', grosor: 0.2 },
-      mas,
+    // En cuesta, para que se lean los cuatro nombres desde lejos. Sube con las clavijas: si no, al separarse lo taparían.
+    enCuesta(
+      tarjeta(
+        `${cual}/letrero`,
+        cual,
+        [MASCARAS_X, 0, z - TABLERO.fondo / 2 - 0.05],
+        { renglones: [SE_LLAMA[cual]], cuerpo: 1.2, ancho: TABLERO.ancho, letra: 'interfaz', grosor: 0.2 },
+        mas,
+      ),
     ),
     ...unos(cual).map((i): Solido => {
       const id = clavija(cual, i);
@@ -276,7 +282,7 @@ function laTabla(estado: Estado, lado: Lado): readonly Solido[] {
         {
           tono: vale === 0 ? -0.22 : 0.05,
           luz: luzDe(estado, id),
-          impresos: vale === 0 ? [] : [letra(String(vale), 1.2)],
+          impresos: vale === 0 ? [] : [letra(String(vale), 1.4)],
           aparte: [0, 0.6, 0],
           turno: 0.3,
         },
@@ -286,12 +292,12 @@ function laTabla(estado: Estado, lado: Lado): readonly Solido[] {
     caja(
       `de-${lado}/pie`,
       pieza,
-      [x, 0, z + ENTRADA.fondo / 2 + 0.62],
-      [16 * ENTRADA.paso, 0.08, 1.05],
+      [x, 0, z + ENTRADA.fondo / 2 + 0.7],
+      [16 * ENTRADA.paso, 0.08, 1.2],
       'papel',
       {
         impresos: VALEN[lado].map((_, cual) =>
-          letra(cual.toString(16), 0.95, [(cual - 7.5) * ENTRADA.paso, 0], { tinta: 'acento' }),
+          letra(cual.toString(16), 1.27, [(cual - 7.5) * ENTRADA.paso, 0], { tinta: 'acento' }),
         ),
       },
     ),
@@ -304,8 +310,8 @@ const laMitad = (estado: Estado, lado: Lado): Solido => {
   return caja(id, `medio-${id}`, [MITAD.x, 0, Z_DE[lado]], [MITAD.ancho, 0.5, MITAD.fondo], 'oro', {
     luz: luzDe(estado, id),
     impresos: [
-      letra(lado, 1, [0, -0.72], { letra: 'interfaz' }),
-      ...(ha(estado, id) ? [letra(ELIGE[lado].toString(16), 1.6, [0, 0.52])] : []),
+      letra(lado, 1.46, [0, -0.74], { letra: 'interfaz' }),
+      ...(ha(estado, id) ? [letra(ELIGE[lado].toString(16), 1.6, [0, 0.66])] : []),
     ],
     aparte: [0, 0.6, 0],
     turno: 0.2,
@@ -343,25 +349,26 @@ function elCamino(estado: Estado): readonly Solido[] {
       ...(['a-alto', 'medio-alto', 'alto'] as const),
       ...([encima(BYTE, 0.5, 1.4), [MITAD.x - MITAD.ancho / 2 + 0.3, 0.5, Z_DE.arriba], 0.7] as const),
     ),
+    // Los de abajo van casi a ras: más arriba, taparían los números que hay al pie de la otra tabla.
     ...(['abajo', 'arriba'] as const).flatMap((lado) => {
       const [x, , z] = sitioDeLaEntrada(lado, ELIGE[lado]);
-      const entrada = `tabla-de-${lado}/entrada`;
+      const raso = lado === 'abajo';
       return [
         ...cordel(
           `a-entrada-de-${lado}`,
-          entrada,
+          `tabla-de-${lado}/entrada`,
           `entrada-de-${lado}`,
           [MITAD.x + MITAD.ancho / 2 - 0.3, 0.5, z],
-          [x - 0.45, 1.1, z - 0.45],
-          2.4,
+          [x - 0.45, 1.1, z - 0.35],
+          raso ? 0.45 : 2.4,
         ),
         ...cordel(
           `a-clase-de-${lado}`,
           'clase',
           'clase',
-          [x + 0.45, 1.1, z - 0.45],
-          [CLASE[0] - 1.6, 0.5, CLASE[2] + (lado === 'abajo' ? 0.7 : -0.7)],
-          1.8,
+          [x + 0.45, 1.1, z - 0.35],
+          [CLASE[0] - 2.3, 0.5, CLASE[2] + (raso ? 1.2 : -0.9)],
+          raso ? 0.35 : 1.8,
         ),
       ];
     }),
@@ -369,7 +376,7 @@ function elCamino(estado: Estado): readonly Solido[] {
       'a-bit',
       'puntuacion',
       'bit',
-      encima(CLASE, 0.5, 1.6),
+      [CLASE[0] + 2.15, 0.5, CLASE[2] + 0.5],
       encima(sitioDeLaClavija('puntuacion', 0), PEG.alto),
       0.9,
     ),
@@ -385,11 +392,11 @@ const laPrimeraLlave = (estado: Estado): readonly Solido[] => [
   laMitad(estado, 'arriba'),
   ...laTabla(estado, 'abajo'),
   ...laTabla(estado, 'arriba'),
-  caja('clase', 'clase', CLASE, [3.8, 0.5, 3], 'oro', {
+  caja('clase', 'clase', CLASE, [4.8, 0.5, 3.2], 'oro', {
     luz: luzDe(estado, 'clase'),
     impresos: [
-      letra('clase', 1, [0, -0.8], { letra: 'interfaz' }),
-      ...(ha(estado, 'clase') ? [letra(String(claseDe(LA_LLAVE)), 1.6, [0, 0.5])] : []),
+      letra('clase', 1.48, [0.3, -0.78], { letra: 'interfaz' }),
+      ...(ha(estado, 'clase') ? [letra(String(claseDe(LA_LLAVE)), 1.6, [0.3, 0.66])] : []),
     ],
     aparte: [0, 0.6, 0],
     turno: 0.5,

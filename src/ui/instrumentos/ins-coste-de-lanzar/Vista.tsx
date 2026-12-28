@@ -25,6 +25,9 @@ const NOMBRES: Readonly<Record<Manera, string>> = { codigo: 'Códigos', excepcio
 const MANERAS = ['codigo', 'excepcion'] as const;
 const ACABAN = ['bien', 'mal'] as const;
 
+const contadas = (cuantas: number, que: string): string =>
+  `${numeroEscrito(cuantas)} ${que}${cuantas === 1 ? '' : 's'}`;
+
 const parteDe = (esto: number, otro: number): Medidas => ({
   '--parte': esto === 0 ? 0 : esto / Math.max(esto, otro),
 });
@@ -99,7 +102,7 @@ function LaCuenta({ estado, paso, pasos, pieza }: Pick<Props, 'estado' | 'paso' 
       </p>
       <p className="coste-dicho">
         <span>
-          {numeroEscrito(bien + mal)} llamadas, {mal === 1 ? '1 fallo' : `${numeroEscrito(mal)} fallos`}
+          {contadas(bien + mal, 'llamada')}, {contadas(mal, 'fallo')}
         </span>
         <span>
           ventaja de la excepción <b data-valor>{numeroEscrito(ventaja(estado))}</b>

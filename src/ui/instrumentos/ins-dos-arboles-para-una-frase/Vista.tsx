@@ -20,12 +20,7 @@ import type { Rama } from './plano.ts';
 
 type Props = PropsDeVista<typeof mesaDeDosArboles>;
 
-/** Como se escriben en un libro. */
-const SIGNO = { '+': '+', '-': '−', '*': '×', '/': '÷' } as const;
-const signoDe = ({ operadores }: Frase, cual: number): string => {
-  const operador = operadores[cual];
-  return operador === undefined ? '' : SIGNO[operador];
-};
+const signoDe = ({ operadores }: Frase, cual: number): string => operadores[cual] ?? '';
 
 /** Sale de su cuenta a un lado y baja. Las alturas van en niveles, con el centro de cada cuenta un poco por debajo. */
 const AL_CENTRO = 0.36;
@@ -73,6 +68,7 @@ function ElArbol({
         };
         return (
           <div key={desde} className="cuenta-hueco" style={ancho}>
+            {caben.length > 1 && <small aria-hidden>¿Cuál se hace el último?</small>}
             {caben.map(({ operador, x }) => {
               const signo = signoDe(frase, operador);
               const donde = sitio(x - 2 * desde, 0);
@@ -146,7 +142,7 @@ function Hecho({
       {nudos.map(({ operador, x, hondo }) => (
         <i key={operador} aria-hidden style={sitio(x, hondo)} />
       ))}
-      <b data-valor>{vale(frase, arbol) ?? '÷ 0'}</b>
+      <b data-valor>{vale(frase, arbol) ?? 'nada'}</b>
     </span>
   );
 }

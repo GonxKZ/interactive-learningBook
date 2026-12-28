@@ -6,7 +6,7 @@ La cuenta escrita en una fila, y encima el árbol que se está haciendo. Cada op
 
 | Qué | Pieza | Cómo se dibuja |
 |---|---|---|
-| La frase | `frase` | Los números y los operadores en fila, debajo del árbol |
+| La frase | `frase` | Los números y los operadores en fila, debajo del árbol, como en el capítulo |
 | Una cuenta del árbol | `arbol/cuenta-…` | Un círculo con su signo y, debajo, lo que vale. A los lados salen dos ramas, que bajan hasta lo que junta |
 | Un trozo sin decidir | | Un recuadro de rayas con los operadores que pueden ir ahí. Se toca uno y se queda |
 | El árbol, escrito | `arbol` | Debajo de la frase, con paréntesis |

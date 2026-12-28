@@ -1,0 +1,327 @@
+/* El registro, tres páginas en la memoria y en el disco, y las dos tablas. */
+@import '../formas/formas.css';
+
+@layer componentes {
+  /* Con las separaciones de siempre no cabría entero en un teléfono. */
+  .formas:has(> .aries-fases) {
+    gap: 0.5rem;
+  }
+
+  /* — En qué está ————————————————————————————————————————————————————————————————— */
+
+  .aries-fases {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    min-block-size: var(--dedo);
+    border: var(--trazo) solid var(--linea-firme);
+    border-radius: 3px;
+    background: var(--papel-hundido);
+    font-family: var(--letra-interfaz);
+    font-size: 0.75rem;
+    line-height: 1.1;
+  }
+
+  .aries-fases > b {
+    display: grid;
+    place-items: center;
+    color: var(--tinta-secundaria);
+    font-weight: inherit;
+  }
+
+  .aries-fases > b[data-puesta] {
+    background: var(--acento);
+    color: var(--sobre-acento);
+    font-weight: var(--peso-fuerte);
+  }
+
+  .aries-fases > b[data-sola] {
+    grid-column: 1 / -1;
+    background: var(--tinta);
+    color: var(--papel-elevado);
+    font-weight: var(--peso-fuerte);
+  }
+
+  .aries-fases[data-fase='listo'] > b[data-sola] {
+    background: var(--acento-suave);
+    color: var(--tinta);
+  }
+
+  /* — El registro ————————————————————————————————————————————————————————————————— */
+
+  .aries-ancho {
+    display: grid;
+    flex: none;
+    row-gap: 0.5rem;
+  }
+
+  .aries-registro {
+    display: grid;
+    /* Los dos renglones que llega a haber, aunque aún no haya nada escrito. */
+    grid-template: repeat(2, 2.125rem) / repeat(10, minmax(0, 1fr));
+    gap: 1px;
+  }
+
+  .aries-registro > i {
+    box-sizing: border-box;
+    border-block-end: 1px dotted var(--linea-firme);
+  }
+
+  .aries-registro > span {
+    display: grid;
+    box-sizing: border-box;
+    align-content: space-between;
+    justify-items: center;
+    padding-block: 1px;
+    border: 1px solid var(--tinta-secundaria);
+    background: var(--papel-elevado);
+    font-family: var(--letra-codigo);
+    font-size: 0.75rem;
+    line-height: 1.1;
+  }
+
+  .aries-registro > span > b {
+    font-weight: var(--peso-fuerte);
+  }
+
+  .aries-registro > span > span {
+    display: flex;
+    align-items: center;
+  }
+
+  .aries-registro small {
+    font-family: var(--letra-interfaz);
+    font-size: var(--letra-chica);
+    letter-spacing: -0.03em;
+  }
+
+  .aries-registro svg,
+  .aries-clave svg {
+    inline-size: 0.625rem;
+    block-size: 0.75rem;
+  }
+
+  .aries-registro path,
+  .aries-clave path {
+    fill: none;
+    stroke: currentcolor;
+    stroke-width: 2.5;
+  }
+
+  /* Lo deshecho y lo que confirma se distinguen también por el fondo. */
+  .aries-registro > span[data-clase='confirma'] {
+    background: var(--acento-suave);
+  }
+
+  .aries-registro > span[data-clase='compensa'] {
+    background: repeating-linear-gradient(-45deg, var(--acento-suave) 0 3px, var(--papel-elevado) 3px 6px);
+  }
+
+  .aries-registro
+    > span:is([data-clase='punto'], [data-clase='activa'], [data-clase='sucia'], [data-clase='fin-punto']) {
+    background: var(--papel-hundido);
+  }
+
+  /* Todavía no ha llegado al disco. */
+  .aries-registro > span[data-suelto] {
+    border: 1px dashed var(--tinta);
+  }
+
+  .aries-registro > span[data-mira] {
+    border-color: var(--acento);
+    background: var(--acento);
+    color: var(--sobre-acento);
+  }
+
+  .aries-registro > span[data-mira][data-suelto] {
+    border-color: var(--sobre-acento);
+  }
+
+  /* Qué quiere decir cada dibujo. */
+  .aries-clave {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    column-gap: 0.375rem;
+    margin-block-start: -0.25rem;
+    color: var(--tinta-secundaria);
+    font-family: var(--letra-interfaz);
+    font-size: var(--letra-chica);
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+
+  .aries-clave > span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.125rem;
+  }
+
+  /* — Las páginas ————————————————————————————————————————————————————————————————— */
+
+  .aries-paginas {
+    display: grid;
+    row-gap: 0.25rem;
+  }
+
+  .aries-fila {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0 0.25rem;
+  }
+
+  .aries-fila > p {
+    grid-column: 1 / -1;
+    color: var(--tinta-secundaria);
+    font-family: var(--letra-interfaz);
+    font-size: var(--letra-chica);
+    line-height: 1.2;
+  }
+
+  .aries-pagina,
+  .aries-hueco {
+    box-sizing: border-box;
+    min-block-size: 3rem;
+    border-radius: 2px;
+  }
+
+  .aries-hueco {
+    border: 1px dashed var(--linea-firme);
+  }
+
+  /* Sin luz, donde había algo no hay nada. */
+  .aries-fila[data-sin-luz] > .aries-hueco {
+    border-color: var(--tinta);
+    background: repeating-linear-gradient(-45deg, var(--linea) 0 1px, var(--papel-hundido) 1px 6px);
+  }
+
+  .aries-pagina {
+    display: grid;
+    align-content: center;
+    padding: 0.125rem 0.25rem;
+    border: 1px solid var(--tinta-secundaria);
+    background: var(--papel-elevado);
+    font-family: var(--letra-interfaz);
+    font-size: 0.75rem;
+    line-height: 1.2;
+  }
+
+  .aries-pagina[data-donde='disco'] {
+    border-width: 2px;
+    border-color: var(--tinta);
+    background: var(--papel-hundido);
+  }
+
+  /* Acaba de volver de la memoria. */
+  .aries-pagina[data-vuelve] {
+    border-color: var(--acento);
+    background: var(--acento-suave);
+  }
+
+  .aries-pagina > small {
+    display: flex;
+    justify-content: space-between;
+    color: var(--tinta-secundaria);
+    font-size: var(--letra-chica);
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+  }
+
+  .aries-pagina > small > b {
+    color: var(--tinta);
+    font-weight: var(--peso-fuerte);
+  }
+
+  .aries-pagina > span {
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .aries-pagina > span > b {
+    font-family: var(--letra-codigo);
+    font-weight: inherit;
+  }
+
+  /* Lo que en el disco es otra cosa. */
+  .aries-pagina > span[data-distinto] {
+    background: var(--acento-suave);
+    font-weight: var(--peso-fuerte);
+  }
+
+  /* — Las dos tablas —————————————————————————————————————————————————————————————— */
+
+  .aries-tablas {
+    display: grid;
+    font-family: var(--letra-interfaz);
+    font-size: 0.75rem;
+    line-height: 1.2;
+  }
+
+  .aries-tablas > p {
+    display: grid;
+    grid-template-columns: 2.75rem minmax(0, 1fr);
+    align-items: center;
+    min-block-size: var(--dedo);
+  }
+
+  .aries-tablas > p + p {
+    border-block-start: 1px solid var(--linea);
+  }
+
+  .aries-tablas small {
+    color: var(--tinta-secundaria);
+    font-size: inherit;
+  }
+
+  .aries-tablas b {
+    font-weight: var(--peso-fuerte);
+  }
+
+  .aries-corta {
+    box-sizing: border-box;
+    min-inline-size: 2.75rem;
+    min-block-size: 2.75rem;
+    border: var(--trazo-firme) solid var(--tinta);
+    border-radius: 3px;
+    background: var(--papel-elevado);
+    color: var(--tinta);
+    font-family: var(--letra-interfaz);
+    font-size: 0.875rem;
+    line-height: 1.1;
+  }
+
+  .aries-corta:enabled {
+    cursor: pointer;
+  }
+
+  .aries-corta:disabled {
+    border-color: var(--linea-firme);
+    color: var(--tinta-secundaria);
+  }
+
+  /* Con la letra al doble no encoge más, y se desliza hacia los lados. */
+  @container vista (max-width: 12rem) {
+    .aries-fases {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      min-block-size: 3.5lh;
+    }
+
+    .aries-registro,
+    .aries-paginas {
+      min-inline-size: 17rem;
+    }
+
+    .aries-tablas > p {
+      grid-template-columns: minmax(0, 1fr);
+      min-block-size: 5lh;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .aries-registro > span[data-mira],
+    .aries-fases > b:is([data-puesta], [data-sola]) {
+      background: Highlight;
+      color: HighlightText;
+      forced-color-adjust: none;
+    }
+  }
+}

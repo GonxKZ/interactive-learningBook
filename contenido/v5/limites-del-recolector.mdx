@@ -169,6 +169,8 @@ El `BufferedOutputStream` va juntando lo que se le escribe y no lo manda al disc
 
 <Codigo ejemplo="limites-del-recolector/recursos" archivo="Copia.java" region="con-try" />
 
+Un `ReentrantLock` no tiene `close()` y no se puede poner entre los paréntesis, así que el cerrojo de la tienda se arregla a mano, con el `unlock` dentro de un `finally`. El que se echa con `synchronized` lo quita Java al salir del bloque, aunque se salga con una excepción <F id="09-2026-jls27" en="§14.19, p. 550" />.
+
 Java ha aplicado la misma idea a los trozos de fuera del montón, que con `allocateDirect` se quedaban esperando a una recogida. Desde Java 22 se le pueden pedir a una <T id="arena">arena</T>. El programa se ejecuta con Java 25:
 
 <Codigo ejemplo="limites-del-recolector/arena" archivo="Prestada.java" region="arena" />
@@ -352,7 +354,7 @@ Al escribir, ni esa red basta. De estas dos agendas iguales solo se cierra la se
 
 <Salida ejemplo="limites-del-recolector/agenda" paso="agenda" />
 
-El recolector ha encontrado la primera y su archivo se ha cerrado, pero le faltan 11 808 bytes. El `BufferedWriter` va juntando letras y las manda al disco cuando tiene 8192, así que las últimas estaban en un array que se ha ido con él. Quien ha cerrado el archivo solo tenía el número, y no podía escribirlas. La agenda se corta en las dos primeras letras de una cita, sin que nadie haya dado ningún error.
+El recolector ha encontrado la primera y su archivo se ha cerrado, pero le faltan 11 808 bytes. El `BufferedWriter` junta las letras de 8192 en 8192 y se las pasa al `FileWriter`, que las convierte en bytes y puede guardar otros 8192, así que no ha mandado los primeros al disco hasta que le han llegado los segundos. De los que faltan, 8192 los tenía el `FileWriter` y 3616 el `BufferedWriter`, en dos arrays que se han ido con ellos. Quien ha cerrado el archivo solo tenía el número, y no podía escribirlos. La agenda se corta en las dos primeras letras de una cita, sin que nadie haya dado ningún error.
 
 Quienes retiraron los finalizadores no aconsejan copiar esa red, y piden mirar antes si el olvido se arregla con `try` y el recurso entre paréntesis. A `Cleaner` le ven utilidad en las clases que no pueden tener `close()`, y ponen el ejemplo de un `BigInteger` con las cifras fuera del montón de Java. Nadie va a cerrar cada número que suma.
 
@@ -452,7 +454,7 @@ Tienen que pasar cuatro. Falta memoria y el recolector suelta la goma, la foto c
 
 ### Un `Cleaner` hecho a mano
 
-Con las piezas de la lámina se puede escribir uno que funciona:
+Con las piezas de la lámina, un `Cleaner` que funciona cabe en 33 líneas:
 
 <Codigo ejemplo="limites-del-recolector/limpiador" archivo="Limpiador.java" region="limpiador" resalta="9,14,22,28" />
 
@@ -468,7 +470,7 @@ El de `a` lo ha hecho el hilo de `main`, en la línea de `deA.limpia()`, y el de
 
 ### Lo que hace el recolector con cada una
 
-HotSpot lo va apuntando en su registro. En este programa hay mil objetos apuntados con una blanda, mil con una débil, mil con una fantasma y otros mil que tienen `finalize`, y a ninguno lo sujeta nadie más:
+HotSpot apunta en su registro lo que va haciendo con cada clase de referencia. En este programa hay mil objetos apuntados con una blanda, mil con una débil, mil con una fantasma y otros mil que tienen `finalize`, y a ninguno lo sujeta nadie más:
 
 <Codigo ejemplo="limites-del-recolector/fases" archivo="Mil.java" region="mil" />
 
@@ -837,7 +839,7 @@ La ventana sabe cuándo se cierra, y es quien puede decirlo. Apuntarse devuelve 
 
 <Ejercicio id="tabla-de-textos" titulo="La tabla que lo guarda todo" tipo="codigo">
 
-Este programa de L hace cien textos y se queda con el último:
+Este programa de L hace cien saludos y se queda con el último:
 
 <Codigo ejemplo="limites-del-recolector/mini" archivo="nombres.l" />
 

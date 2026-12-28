@@ -1,0 +1,187 @@
+@import '../formas/formas.css';
+
+@layer componentes {
+  .tamano {
+    display: grid;
+    gap: 0.5rem;
+  }
+
+  .formas .tamano__titulo {
+    min-block-size: var(--dedo);
+    font-size: var(--letra-de-dato);
+    line-height: 1.5rem;
+  }
+
+  .tamano__titulo > code {
+    padding: 0;
+    background: none;
+    font-family: var(--letra-codigo);
+    font-size: 0.8125rem;
+  }
+
+  .tamano [data-callado] {
+    visibility: hidden;
+  }
+
+  /* — La barra ——————————————————————————————————————————————————————————————— */
+
+  .tamano__barra {
+    --byte: calc(100% / var(--escala));
+
+    /* La última cifra de la regla se centra en su raya, y sobresale la mitad. */
+    padding-inline: 0.125rem 0.5rem;
+  }
+
+  .tamano__vias {
+    position: relative;
+    display: grid;
+    grid-template-rows: repeat(var(--vias), 1.5rem);
+    gap: 2px;
+    min-block-size: calc(3 * 1.5rem + 4px);
+    align-content: end;
+    border-block-end: var(--trazo) solid var(--tinta);
+  }
+
+  .tamano__trozo {
+    grid-column: 1;
+    display: grid;
+    place-items: center;
+    box-sizing: border-box;
+    inline-size: calc(var(--mide) * var(--byte));
+    margin-inline-start: calc(var(--desde) * var(--byte));
+    border: var(--trazo) solid var(--tinta);
+    background: var(--papel-elevado);
+    font-style: normal;
+    overflow: clip;
+    container-type: inline-size;
+    print-color-adjust: exact;
+  }
+
+  .tamano__trozo > b {
+    display: none;
+    font-family: var(--letra-codigo);
+    font-size: var(--letra-chica);
+    font-weight: inherit;
+    line-height: 1;
+  }
+
+  /* La letra solo si cabe. En las líneas de debajo está siempre. */
+  @container (min-width: 0.75rem) {
+    .tamano__trozo > b {
+      display: block;
+    }
+  }
+
+  :is(.tamano__trozo, .tamano__muestra)[data-clase='parte'] {
+    background: var(--acento-suave);
+  }
+
+  :is(.tamano__trozo, .tamano__muestra):is([data-clase='indice'], [data-clase='bandera']) {
+    background: var(--tinta);
+  }
+
+  :is(.tamano__trozo, .tamano__muestra)[data-clase='final'] {
+    border-color: var(--linea-firme);
+    background: repeating-linear-gradient(-45deg, var(--linea-firme) 0 1px, transparent 1px 4px);
+  }
+
+  .tamano__trozo:is([data-nuevo], [data-senalado]) {
+    border-color: var(--acento);
+    box-shadow: inset 0 0 0 var(--trazo) var(--acento);
+  }
+
+  /* Hasta dónde llega, contándolo todo. */
+  .tamano__marco {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: calc(var(--total) * var(--byte));
+    border-inline-start: var(--trazo-firme) solid var(--acento);
+  }
+
+  .tamano__regla {
+    position: relative;
+    block-size: 1.25rem;
+    color: var(--tinta-secundaria);
+    font-size: var(--letra-chica);
+    line-height: 1rem;
+  }
+
+  .tamano__regla > small {
+    position: absolute;
+    inset-block-start: 0.25rem;
+    inset-inline-start: calc(var(--desde) * var(--byte));
+    font-size: inherit;
+    translate: -50%;
+  }
+
+  .tamano__regla > small::before {
+    position: absolute;
+    inset-block: -0.25rem auto;
+    inset-inline-start: 50%;
+    block-size: 0.25rem;
+    border-inline-start: var(--trazo) solid var(--tinta);
+    content: '';
+  }
+
+  /* El cero, a la derecha de su raya, que a la izquierda no hay sitio. */
+  .tamano__regla > small:first-child {
+    translate: 0;
+  }
+
+  .tamano__regla > small:first-child::before {
+    inset-inline-start: 0;
+  }
+
+  /* — Los trozos ————————————————————————————————————————————————————————————— */
+
+  .tamano__trozos {
+    display: grid;
+  }
+
+  .tamano__linea {
+    display: grid;
+    grid-template-columns: 1.125rem minmax(0, 1fr) auto;
+    gap: 0.375rem;
+    align-items: center;
+    min-block-size: var(--dedo);
+    padding-inline: 0.25rem;
+    border-inline-start: 3px solid transparent;
+    color: var(--tinta-secundaria);
+    font-size: var(--letra-de-dato);
+    line-height: 1.2;
+  }
+
+  .tamano__muestra {
+    display: grid;
+    place-items: center;
+    block-size: 1.125rem;
+    border: var(--trazo) solid var(--tinta);
+    color: var(--tinta);
+    font-family: var(--letra-codigo);
+    font-size: var(--letra-chica);
+    font-style: normal;
+    line-height: 1;
+    print-color-adjust: exact;
+  }
+
+  .tamano__linea > b {
+    font-weight: inherit;
+  }
+
+  .tamano__linea[data-puesto] {
+    color: var(--tinta);
+  }
+
+  .tamano__linea[data-ahora] {
+    border-color: var(--acento);
+    background: var(--acento-suave);
+  }
+
+  @container vista (max-width: 12rem) {
+    .formas .tamano__titulo,
+    .tamano__titulo > code,
+    .tamano__linea {
+      font-size: 0.5rem;
+    }
+  }
+}

@@ -16,31 +16,31 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Las seis cosas de la sala, repartidas en cuatro tablas. Las que llevan los mismos componentes van en la misma. Los duendes están en [la A](tablas/duendes), con el barril que rueda. El tonel, en [la B](tablas/barriles). La flecha, en [la C](tablas/flechas), y el árbol, en [la D](tablas/arboles).',
+          'Las seis cosas de la sala están repartidas según lo que lleva cada una. Los duendes y el barril que rueda tienen los mismos cuatro componentes y comparten [la A](tablas/duendes), mientras que el tonel, que no se mueve, se ha quedado en [la B](tablas/barriles). La flecha está en [la C](tablas/flechas), porque no tiene vida, y el árbol en [la D](tablas/arboles), con su posición y su dibujo.',
         ],
       },
       {
-        titulo: 'Qué se gana',
+        titulo: 'Los huecos que había antes',
         parrafos: [
-          'Con un array por componente y un sitio para cada entidad, el árbol tenía 8 bytes de velocidad que no eran de nadie, y había que mirar en cada una qué datos valían. En una tabla no sobra ninguno. Si tiene columna de velocidades, la tienen todas sus filas.',
+          'Con un array por componente y un sitio reservado para cada entidad, el árbol tenía 8 bytes de velocidad que no usaba nadie, y había que mirar una por una cuáles de los datos valían. En una tabla con columna de velocidades la tienen todas las filas, así que no sobra ningún byte ni queda nada que comprobar.',
         ],
       },
       {
-        titulo: 'Cómo las usa un sistema',
+        titulo: 'Se pregunta una vez por tabla',
         parrafos: [
-          'El que mueve las cosas pide posición y velocidad. [La A y la C le valen](caso:avanzar), y las otras dos no las abre. Dentro de una tabla ya no pregunta nada.',
+          'Quien mueve las cosas pide posición y velocidad, y con eso ya sabe que [le valen la A y la C](caso:avanzar) y que las otras dos no hay que abrirlas. Dentro de una tabla no vuelve a preguntar, aunque tenga mil filas. A [quien dibuja](caso:dibujar) le valen las cuatro.',
         ],
       },
       {
-        titulo: 'De dónde salen',
+        titulo: 'Nacen cuando alguien las estrena',
         parrafos: [
-          'Se crean sobre la marcha, la primera vez que alguien lleva unos componentes que no llevaba nadie. [La C aparece con la primera flecha](caso:una-flecha-nueva). Un juego usa unas cuantas combinaciones, y casi todas salen al cargar la partida.{flecs «Caching: what is it?»}',
+          'La C no existía hasta que [dispararon la primera flecha](caso:una-flecha-nueva), que fue la primera cosa con esos tres componentes y ninguno más. En un juego hay unas cuantas combinaciones, y casi todas aparecen al cargar la partida.{flecs «Caching: what is it?»}',
         ],
       },
       {
-        titulo: 'Cuando hay demasiadas',
+        titulo: 'Muchas tablas y casi vacías',
         parrafos: [
-          'Si cada cosa lleva algo distinto acaba habiendo una tabla para cada una, y el bucle se pasa el tiempo saltando de tabla en tabla. Caini lo llama fragmentación, y para él es el inconveniente mayor.{caini «Archetypes»}',
+          'Si cada cosa lleva algo distinto de las demás, acaba habiendo una tabla para cada una, y el bucle se pasa el tiempo saltando de una a otra en vez de bajar por columnas largas. Caini lo llama fragmentación, y para él es el mayor inconveniente de guardar así las cosas.{caini «Archetypes»}',
         ],
       },
     ],
@@ -50,26 +50,25 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'La tabla A. Tiene cuatro columnas, y al empezar, dos filas, las de los duendes 1 y 3. Cada fila son 8 bytes de posición, 8 de velocidad, 4 de vida y 16 de dibujo. En total, 36.',
+          'Las dos primeras filas son las de los duendes 1 y 3, y la tercera, la del [barril que rueda](tablas/duendes/nueva). En cada una hay 8 bytes de posición, 8 de velocidad, 4 de vida y 16 de dibujo, que hacen 36.',
         ],
       },
       {
-        titulo: 'Cómo está en la memoria',
+        titulo: 'La fila no está escrita en ninguna parte',
         parrafos: [
-          'Cada columna es un array aparte. Todas las posiciones van seguidas, y las velocidades, seguidas también, en otro sitio. Aquí los dados de una fila se dibujan al lado para ver de quién son.',
-          'La fila no está escrita en ninguna parte. Es un número. El 3 está en la fila 1, y sus datos son los que hay en el lugar 1 de los cuatro arrays.',
+          'Cada columna es un array aparte, con todas las posiciones seguidas en un sitio de la memoria y todas las velocidades seguidas en otro. Los dados de una misma fila se han dibujado juntos para que se vea de quién son, pero lo único que los une es un número. El duende 3 está en la fila 1, así que sus datos son los que haya en el lugar 1 de los cuatro arrays.',
         ],
       },
       {
-        titulo: 'Leerla de arriba abajo',
+        titulo: 'Cuatro filas por línea de caché',
         parrafos: [
-          '[Para mover](caso:avanzar) se baja a la vez por dos columnas. Como van en el mismo orden, la velocidad de la fila 0 es la de la posición de la fila 0. Las otras dos columnas se quedan donde están y no pasan por la caché.',
+          'Al [avanzar un fotograma](caso:avanzar) se baja a la vez por la columna de las posiciones y por la de las velocidades, que van en el mismo orden, y no hay que buscar nada. Son 16 bytes por fila. En una línea de caché caben 64, y sale a una línea por cada cuatro filas, que es lo que se mide en el programa del capítulo. La vida y el dibujo están en otros dos arrays y no se tocan.',
         ],
       },
       {
-        titulo: 'Si se va uno de en medio',
+        titulo: 'El orden de hoy no vale mañana',
         parrafos: [
-          'Un duende [se duerme](caso:se-duerme-un-duende) y deja de tener velocidad. Se muda a [la B](tablas/barriles), y la última fila de esta sube a tapar su hueco. Por eso el orden de las filas no quiere decir nada, y el que hoy es el tercero mañana puede ser el primero.',
+          'Cuando [el duende 1 se duerme](caso:se-duerme-un-duende) deja de tener velocidad y se muda a [la B](tablas/barriles). Su fila era la primera, y para que no quede un hueco sube a ella la última, de manera que el barril, que era el tercero, pasa a ser el primero. Por eso [la lista de los sitios](sitio) se corrige en cada mudanza.',
         ],
       },
     ],
@@ -79,32 +78,31 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'La fila 2, la que estrena el barril cuando le dan la patada. Un barril que rueda lleva lo mismo que un duende, y para la tabla no hay más diferencia.',
+          'Un barril que rueda lleva lo mismo que un duende, y para la tabla no hay más diferencia. Su fila es la 2, la que ha estrenado con la patada.',
         ],
       },
       {
-        titulo: 'Qué se copia y qué se escribe',
+        titulo: 'Lo que trae y lo que se escribe aquí',
         parrafos: [
-          'De [su tabla de antes](tablas/barriles) se trae la posición, la vida y el dibujo. [Son 8, 4 y 16 bytes](caso:la-patada), 28 en total. Los 8 de la velocidad no vienen de ningún sitio, porque no los tenía.',
+          'De [su tabla de antes](tablas/barriles) [se copian](caso:la-patada) los 8 bytes de la posición, los 4 de la vida y los 16 del dibujo, 28 en total. Los 8 de la velocidad se escriben por primera vez, porque allí no la tenía.',
         ],
       },
       {
-        titulo: 'Por qué al final',
+        titulo: 'Detrás de la última, mientras quepa',
         parrafos: [
-          'Es donde se puede añadir sin mover a los duendes. De vez en cuando el array se queda sin sitio, se pide otro más grande y se copian todas las filas. Esa copia no está en los números de esta página.',
+          'Se añade al final para no apartar a ningún duende. De vez en cuando el array se queda sin sitio, y entonces hay que pedir otro más grande y copiar todas las filas. Esa copia no está en los números de esta página.',
         ],
       },
       {
-        titulo: 'Cuando se para',
+        titulo: 'Rodar un momento sale caro',
         parrafos: [
-          '[Se le quita la velocidad](caso:se-para) y se vuelve a la B con otros 28 bytes. Ida y vuelta, y ha acabado con los mismos datos que tenía y en otra fila.',
-          'Una cosa que se parase y arrancase en cada fotograma estaría siempre de mudanza. Para algo así sale mejor dejarle la velocidad puesta, con un cero.',
+          'Cuando [se para](caso:se-para) pierde la velocidad y vuelve a la B con otros 28 bytes, y después de la ida y la vuelta tiene los mismos datos que al principio, en otra fila. Una cosa que arrancase y se parase en cada fotograma estaría siempre de mudanza. A esa le conviene quedarse aquí, con la velocidad a cero.',
         ],
       },
       {
-        titulo: 'Cuando se va otro',
+        titulo: 'Le toca tapar los huecos de los demás',
         parrafos: [
-          'Al ser la última, es la que tapa los huecos. [Si se va el duende 1](caso:se-duerme-un-duende), esta fila sube a la primera, y esta vez viajan las cuatro columnas, 36 bytes.',
+          'Es la última, y por eso es la que se mueve cuando se va otra. [Si se va el duende 1](caso:se-duerme-un-duende), sube a la primera fila, y como en esta tabla hay cuatro columnas viajan las cuatro, 36 bytes.',
         ],
       },
     ],
@@ -114,25 +112,25 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'La tabla B, con posición, vida y dibujo. Son las cosas que se rompen y no se mueven. Antes de la patada había dos, el barril en la fila 0 y el tonel en la 1.',
+          'Aquí van las cosas que se rompen y no se mueven, con posición, vida y dibujo. Antes de la patada eran dos, el barril en la fila 0 y el tonel en la 1.',
         ],
       },
       {
-        titulo: 'Lo que no hay',
+        titulo: 'No hay columna de velocidades',
         parrafos: [
-          'Una columna de velocidades. No es que esté a cero. No existe, y por eso darle velocidad a uno de estos obliga a [llevárselo a otra tabla](tablas/duendes/nueva). También por eso [quien mueve las cosas](caso:avanzar) no pasa por aquí.',
+          'Ni siquiera hay dónde poner un cero. Por eso [quien mueve las cosas](caso:avanzar) no pasa nunca por esta tabla, y por eso también, para darle velocidad a una de sus filas, hay que [llevársela a otra](tablas/duendes/nueva).',
         ],
       },
       {
-        titulo: 'De qué se entera',
+        titulo: 'Quien vuelve no recupera su fila',
         parrafos: [
-          'De que alguien se va, de que alguien llega y de que alguien desaparece. Cuando se va o [se rompe](caso:se-rompe-el-barril), queda [un hueco](tablas/barriles/hueco) que hay que tapar. Cuando llega, como [el barril al pararse](caso:se-para), se pone detrás del último.',
+          'El que se va deja [un hueco](tablas/barriles/hueco) que se tapa enseguida, y el que llega se pone detrás del último. El barril estaba en la fila 0, y [al pararse](caso:se-para) acaba en la 1.',
         ],
       },
       {
-        titulo: 'Si se queda sin nadie',
+        titulo: 'Con cero filas sigue en la lista',
         parrafos: [
-          'Con una patada a cada uno, la tabla tendría cero filas. En el programa del capítulo sigue en la lista, y el bucle que llega a ella da cero vueltas. Cuando vuelva a hacer falta ya estará hecha.',
+          '[Si se rompen el barril y el tonel](caso:se-rompe-el-barril), la tabla se queda vacía, pero no se borra. El bucle que llega a ella da cero vueltas, y cuando nazca otro barril ya estará hecha. Flecs pone las vacías en una lista aparte, porque un juego puede tener muchas y se perdería tiempo pasando por ellas.{flecs «Empty archetype optimization»}',
         ],
       },
     ],
@@ -142,25 +140,25 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'El sitio que deja el barril en la fila 0. Son tres trozos, de 8, 4 y 16 bytes, uno en cada columna, con datos viejos que ya no son de nadie.',
+          'El barril se ha ido de la fila 0, y sus datos siguen escritos en ella: 8 bytes en la columna de las posiciones, 4 en la de las vidas y 16 en la de los dibujos. Ya no son de nadie.',
         ],
       },
       {
-        titulo: 'Por qué no se deja así',
+        titulo: 'El bucle dibujaría un barril que no está',
         parrafos: [
-          'Los bucles van de la primera fila a la última y se creen todo lo que hay. Con un hueco en medio dibujarían un barril que ya no está. Se podría marcar la fila como vacía, y entonces habría que mirar la marca en todas, que es lo que se había quitado al hacer [las tablas](tablas).',
+          'Va de la primera fila a la última y se cree todo lo que encuentra. Se podría marcar la fila como vacía, pero entonces habría que mirar la marca en todas, y para no tener que mirar nada se habían hecho [las tablas](tablas).',
         ],
       },
       {
-        titulo: 'Cómo se tapa',
+        titulo: 'Se mueve una fila, no 999',
         parrafos: [
-          'Con [la última fila](tablas/barriles/tonel). Correr un puesto a todas las de detrás también valdría, y guardaría el orden. En una tabla de mil filas serían 999 × 28 = 27 972 bytes. Con la última son [28](caso:la-patada), tenga las filas que tenga.',
+          'Lo tapa [la última](tablas/barriles/tonel), y [son 28 bytes](caso:la-patada) tanto si la tabla tiene dos filas como si tiene dos mil. También valdría subir un puesto a todas las de detrás, que así conservarían el orden, pero en una tabla de mil filas serían 999 × 28 = 27 972 bytes cada vez que se fuera la primera.',
         ],
       },
       {
-        titulo: 'Cuando no llega a haberlo',
+        titulo: 'A veces no llega a haberlo',
         parrafos: [
-          'Si quien se va es el último, detrás no hay nadie. [Con la patada al tonel](caso:la-patada-al-tonel) se copian 28 bytes en total, y con la del barril, 56.',
+          'Detrás del último no hay nadie a quien mover. Por eso [la patada al tonel](caso:la-patada-al-tonel) cuesta 28 bytes y la del barril, 56.',
         ],
       },
     ],
@@ -170,25 +168,25 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'La última fila de la B, que pasa a ser la primera. Al tonel no le ha dado nadie, y aun así [sus 28 bytes cambian de sitio](caso:la-patada).',
+          'Al tonel no le ha dado nadie, y aun así [sus 28 bytes cambian de sitio](caso:la-patada). Era la última fila de la tabla y ahora es la primera, porque el barril ha dejado libre la suya.',
         ],
       },
       {
-        titulo: 'Quién se puede llevar un susto',
+        titulo: 'Apuntarse su dirección no sirve',
         parrafos: [
-          'Quien se hubiera guardado la dirección de la vida del tonel. Apunta a la fila 1, que ya no es de nadie, y ahí siguen los puntos de antes. El programa los lee y no se queja. Por eso de una cosa se guarda su número, y cada vez se mira [dónde está](sitio).',
+          'Quien se hubiera guardado la dirección de la vida del tonel seguiría apuntando a la fila 1, que ya no es de nadie y donde aún se leen los puntos de antes. Puede leerlos y hasta restarles algo sin que el programa se queje, igual que [cuando nadie corrige su casilla](caso:sin-corregir). De cada cosa se guarda el número, y cada vez que hace falta se mira [dónde está](sitio).',
         ],
       },
       {
-        titulo: 'La mitad de la cuenta',
+        titulo: 'La mitad de la patada es suya',
         parrafos: [
-          'La patada son dos copias, y una es suya. Con filas más anchas crecen las dos. Si el dibujo ocupara 64 bytes, serían 76 y 76.',
+          'De los 56 bytes, 28 los pone él, y si las filas fueran más anchas pagaría más. Con un dibujo de 64 bytes en vez de 16, cada fila sería de 76, y mover al barril de tabla costaría 152.',
         ],
       },
       {
-        titulo: 'Cuando la patada es para él',
+        titulo: 'La misma patada, cuando es para él',
         parrafos: [
-          '[Se va y no deja nada que tapar](caso:la-patada-al-tonel). Es el mismo cambio, en la misma tabla, y cuesta la mitad por el sitio en el que estaba.',
+          '[Se va con los duendes](caso:la-patada-al-tonel) y no deja nada que tapar. El cambio es el mismo y la tabla también. Cuesta la mitad porque estaba el último.',
         ],
       },
     ],
@@ -198,25 +196,19 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'La tabla D, con el árbol y nadie más. Lleva posición y dibujo, 24 bytes. No se mueve y no se rompe.',
-        ],
-      },
-      {
-        titulo: 'Una tabla para uno solo',
-        parrafos: [
-          'Con un árbol parece mucho. Con un bosque de diez mil sigue siendo una, con diez mil filas, y es cuando se nota: 240 000 bytes en dos columnas, sin ninguna velocidad por en medio.',
+          'Una tabla para un árbol solo, con su posición y su dibujo, parece mucho. Si fuera un bosque de diez mil seguiría siendo una, con 24 bytes por árbol y 240 000 en total, repartidos en dos columnas y sin ninguna velocidad por en medio.',
         ],
       },
       {
         titulo: 'Quién la abre',
         parrafos: [
-          'El sistema que dibuja. Pide posición y dibujo, y le valen las cuatro tablas, porque a una tabla se le pide que tenga por lo menos esas columnas. Que tenga más da igual.{caini «Archetypes»} El que mueve [la deja cerrada](caso:avanzar).',
+          'El sistema que dibuja, que pide posición y dibujo. [Le valen las cuatro tablas](caso:dibujar), porque a una tabla se le pide que tenga por lo menos esas columnas, y que tenga más da igual.{caini «Archetypes»} En cambio, [el que mueve](caso:avanzar) la deja cerrada.',
         ],
       },
       {
-        titulo: 'Si el árbol se pudiera quemar',
+        titulo: 'Un árbol que se pueda quemar',
         parrafos: [
-          'Le haría falta vida, y se iría a [la B](tablas/barriles) con el tonel. Esta se quedaría vacía. No hay que escribir ninguna clase nueva para un árbol que arde.',
+          'Le haría falta vida, y al ponérsela se iría a [la B](tablas/barriles) con el tonel, y esta tabla se quedaría vacía. No habría que escribir ninguna clase nueva para los árboles que arden.',
         ],
       },
     ],
@@ -226,26 +218,26 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'La tabla C, con la flecha. Posición, velocidad y dibujo, 32 bytes. Vida no, porque a una flecha no hay quien la mate.',
+          'La flecha tiene posición, velocidad y dibujo, que son 32 bytes. Vida no lleva, porque a una flecha no hay quien la mate, y como nadie más tiene solo esas tres cosas, está sola.',
         ],
       },
       {
-        titulo: 'Por qué no va con los duendes',
+        titulo: 'Con los duendes la contarían como herida',
         parrafos: [
-          'Se mueve como ellos, y para el que mueve sería lo mismo. Pero en [la A](tablas/duendes) hay una columna de vida, y habría que ponerle algo. El sistema que cuenta heridos la contaría.',
+          'Se mueve igual que ellos, y al sistema que mueve le daría lo mismo encontrarla en [la A](tablas/duendes). Pero allí hay una columna de vida, y en su fila habría que escribir algún número. El sistema que cuenta heridos lo leería como el de cualquiera.',
         ],
       },
       {
-        titulo: 'Cómo nace la tabla',
+        titulo: 'Al nacer una tabla hay que avisar',
         parrafos: [
-          '[Con el primer disparo](caso:una-flecha-nueva). Al crearla hay que avisar a las consultas a las que les vale, la de mover y la de dibujar, para que la apunten en su lista. Con la segunda flecha ya no hay nada que avisar.',
-          'Si a la flecha le ponen los componentes de uno en uno, pasa antes por la tabla de solo posición y por la de posición y velocidad. Son dos mudanzas para llegar al mismo sitio.',
+          '[Con el primer disparo](caso:una-flecha-nueva) se crea la tabla y se avisa a las consultas a las que les vale, la de mover y la de dibujar, para que la apunten en su lista. Con la segunda flecha ya no hay que avisar a nadie.',
+          'En el dibujo nace con los tres componentes puestos. Si se los pusieran de uno en uno pasaría antes por la tabla de solo posición y por la de posición y velocidad, y serían dos mudanzas para acabar en el mismo sitio.',
         ],
       },
       {
-        titulo: 'Lo que cuesta que esté aparte',
+        titulo: 'Un salto no se nota, y mil sí',
         parrafos: [
-          'El bucle de mover [acaba con la A y salta aquí](caso:avanzar). Un salto no se nota. Con mil tablas de una fila habría mil.',
+          'El bucle de mover [acaba con la A y salta aquí](caso:avanzar) para una sola fila. Si hubiera mil tablas como esta, daría un salto por cada cosa que mueve.',
         ],
       },
     ],
@@ -254,25 +246,27 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
   sitio: {
     apartados: [
       {
-        parrafos: ['Una lista con una casilla por entidad. En la del barril pone A 2, tabla A y fila 2.'],
-      },
-      {
-        titulo: 'Para qué hace falta',
         parrafos: [
-          'Un misil que persigue al barril se ha guardado su número, el 2, que no cambia aunque el barril cambie de tabla. [Con el número se viene aquí](caso:buscar), y de aquí se va a la fila. Sin la lista habría que buscarlo en las cuatro [tablas](tablas).',
+          'El resto del juego solo conoce a cada cosa por su número, y esta lista es la que dice dónde están sus datos. En la casilla 2, la del barril, pone A 2, tabla A y fila 2.',
         ],
       },
       {
-        titulo: 'Quién la corrige',
+        titulo: 'El número no cambia y la fila sí',
         parrafos: [
-          'Quien muda. [Con la patada](caso:la-patada) son dos casillas, la del barril y la de [quien tapa su hueco](tablas/barriles/tonel). Si se va [el último de su tabla](caso:la-patada-al-tonel), una.',
-          'La que se olvida es la segunda. El barril se encontraría bien, y la casilla del tonel seguiría diciendo B 1, donde ya no hay nadie. El fallo le sale a quien no ha tocado nada.',
+          'Un misil persigue al barril y se ha guardado un 2. Mientras vuela, el barril puede cambiar de tabla las veces que quiera, porque el misil [viene aquí cada vez](caso:buscar), lee la casilla y va derecho a la fila. Sin la lista tendría que buscarlo por las cuatro [tablas](tablas).',
         ],
       },
       {
-        titulo: 'Cuando alguien desaparece',
+        titulo: 'La casilla que se olvida',
         parrafos: [
-          'Si [el barril se rompe](caso:se-rompe-el-barril), la casilla 2 queda libre y le tocará a lo próximo que nazca. Para que el misil no persiga entonces a otra cosa, el número lleva además una versión, que sube cada vez que la casilla cambia de dueño.',
+          '[Con la patada](caso:la-patada) hay que corregir dos, la del barril y la de [quien ha tapado su hueco](tablas/barriles/tonel), aunque [si se va el último](caso:la-patada-al-tonel) basta con la suya. La segunda es una sola línea, `sitio[ultima] = {origen, fila}`. Sin ella el barril se encuentra bien, y el fallo le sale a quien no ha tocado nada: [el tonel deja de notar los golpes](caso:sin-corregir), y en cuanto el barril vuelve a la B los empieza a notar él.',
+          'La biblioteca de GCC puede comprobar los índices de los vectores si se compila con `-D_GLIBCXX_ASSERTIONS`. Entonces el programa se para en el primer golpe, porque la fila 1 se sale de la columna. El segundo no lo detecta, porque esa fila ya existe y es de otro.',
+        ],
+      },
+      {
+        titulo: 'Números que se vuelven a usar',
+        parrafos: [
+          'Si [el barril se rompe](caso:se-rompe-el-barril), la casilla 2 queda libre y le tocará a lo próximo que nazca, que puede ser un globo. Para que el misil no se vaya detrás del globo, el número lleva además una versión, que sube cada vez que la casilla cambia de dueño.',
         ],
       },
     ],
@@ -282,31 +276,31 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Las mismas seis cosas, guardadas de otra manera. Hay un almacén para cada componente, y dentro van los valores de quien lo tiene, seguidos. El número de cada dado dice de quién es.',
+          'Las mismas seis cosas, ordenadas al revés. En vez de juntar todo lo de cada una, hay un almacén para cada componente, y en él van seguidos los valores de quienes lo tienen. El número que lleva cada dado dice de quién es.',
         ],
       },
       {
-        titulo: 'Qué cambia respecto a las tablas',
+        titulo: 'La velocidad y la posición no se conocen',
         parrafos: [
-          'En [las tablas](tablas), la posición del barril y su velocidad están en la misma fila y se mudan juntas. Aquí no se conocen. Poner una velocidad es cosa del almacén de las velocidades, y [de los demás no se toca nada](caso:la-patada).',
+          'En [las tablas](tablas) están en la misma fila y se mudan juntas. Aquí, ponerle velocidad al barril es añadir un dato al almacén de las velocidades, y [los otros tres se quedan como estaban](caso:la-patada).',
         ],
       },
       {
-        titulo: 'Cuando nace algo',
+        titulo: 'Nacer son tres apuntes',
         parrafos: [
-          '[La flecha](caso:una-flecha-nueva) lleva tres componentes, y son tres apuntes, cada uno al final de su almacén. Da igual si alguien había tenido antes esos tres.',
+          '[Una flecha nueva](caso:una-flecha-nueva) lleva tres componentes, y cada uno va al final de su almacén. Que nadie hubiera tenido antes justo esos tres da igual, porque aquí no hay combinaciones que crear.',
         ],
       },
       {
-        titulo: 'Cuando algo desaparece',
+        titulo: 'Romperse cuesta lo mismo en los dos sitios',
         parrafos: [
-          'Se le borra de todos los almacenes en los que esté. [Con el barril roto](caso:se-rompe-el-barril) son tres huecos, y cada uno lo tapa el último de ese almacén. Se copian 8, 4 y 16 bytes, los mismos 28 que en las tablas. La ventaja estaba en cambiar un componente, y aquí se van todos.',
+          'Lo barato era cambiar un componente sin mover los demás, y cuando algo desaparece se van todos. [El barril roto](caso:se-rompe-el-barril) deja un hueco en cada uno de los tres almacenes en los que estaba, y el último de cada almacén tapa el suyo. Se copian 8, 4 y 16 bytes, los mismos 28 que al otro lado.',
         ],
       },
       {
-        titulo: 'Lo que se paga',
+        titulo: 'Seis veces más líneas de caché',
         parrafos: [
-          'Un sistema que quiere dos componentes recorre el almacén más corto, y por cada entidad pregunta en el otro.{caini «Independent sparse sets»} [Se ve al avanzar un fotograma](caso:avanzar). Con 10 000 entidades, el programa del capítulo trae 1,51 líneas de caché por cada una que mueve, y con las tablas, 0,25.',
+          'Un sistema que quiere dos componentes recorre el almacén más corto, y por cada entidad pregunta en el otro,{caini «Independent sparse sets»} como se ve [al avanzar un fotograma](caso:avanzar). Con 10 000 entidades, el programa del capítulo trae 1,51 líneas de caché por cada una que mueve. Con las tablas son 0,25.',
         ],
       },
     ],
@@ -316,31 +310,31 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Las velocidades, una detrás de otra, en el orden en que han ido llegando: la del 1, la del 3, la de la flecha y la del barril. Al árbol y al tonel no se les guarda ningún sitio.',
+          'Van en el orden en que han ido llegando, que es el de los duendes 1 y 3, la flecha y, desde la patada, el barril. Al árbol y al tonel, que no se mueven, no se les guarda ningún sitio.',
         ],
       },
       {
-        titulo: 'Son dos arrays',
+        titulo: 'Con los valores solos no se sabría a quién mover',
         parrafos: [
-          'Uno con los valores y otro, en el mismo orden, con los números de sus dueños. En el dibujo es el número que lleva cada dado. Sin él se podrían sumar todas las velocidades, pero no se sabría a quién mover.',
+          'Por eso son dos arrays que van a la par, uno con las velocidades y otro con los números de sus dueños. En el dibujo es el número que lleva escrito cada dado. Para sumarlas todas bastaría con el primero.',
         ],
       },
       {
-        titulo: 'A quién le viene bien',
+        titulo: 'El viento las recorre sin preguntar',
         parrafos: [
-          'A quien solo quiera esto. El viento las recorre de principio a fin y no pregunta nada. [Quien mueve las cosas](caso:avanzar) necesita además [las posiciones](almacenes/posicion), y ahí empiezan los saltos.',
+          'Cambia todas las velocidades y no necesita nada más, así que va de la primera a la última de un tirón. [Quien mueve las cosas](caso:avanzar) necesita además [las posiciones](almacenes/posicion), que están en otro orden, y por cada velocidad tiene que ir a buscar la suya.',
         ],
       },
       {
-        titulo: 'Si se quita la de en medio',
+        titulo: '8 bytes donde las tablas mueven 64',
         parrafos: [
-          'Al [dormirse el duende 1](caso:se-duerme-un-duende), la suya se borra y la última tapa el hueco. Son 8 bytes. En las tablas ha habido que mover 64.',
+          'Al [dormirse el duende 1](caso:se-duerme-un-duende) se borra su velocidad y la última ocupa el sitio. Es lo único que se copia, porque la vida y el dibujo del duende están en otros almacenes y allí siguen. En las tablas, el mismo cambio se lleva los 28 bytes que le quedan a él y los 36 de la fila que tapa su hueco.',
         ],
       },
       {
         titulo: 'Guardarse la dirección de una',
         parrafos: [
-          'En EnTT este array va por páginas, y añadir otra velocidad no mueve las que ya estaban. Borrar sí, porque la última cambia de sitio. A quien no le convenga se le deja pedir que el hueco se quede sin tapar.{entt «Pointer stability»}',
+          'EnTT reparte este array en páginas, y añadir una velocidad no mueve las que ya había. Al borrar sí se mueve la última, aunque a quien no le convenga se le deja pedir que el hueco se quede sin tapar.{entt «Pointer stability»}',
         ],
       },
     ],
@@ -350,25 +344,25 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'La velocidad que le ha dado la patada al barril, 8 bytes, en el lugar 3. De este lado de la página [es todo lo que se escribe](caso:la-patada), con una casilla en [la lista de los lugares](almacenes/lugar).',
+          'De este lado de la página, [la patada](caso:la-patada) son estos 8 bytes en el lugar 3, con el número del barril, y una casilla en [la lista de los lugares](almacenes/lugar). No se copia nada que ya estuviera escrito.',
         ],
       },
       {
-        titulo: 'La misma, al otro lado',
+        titulo: 'La misma velocidad, 56 bytes más cara',
         parrafos: [
-          'En [la fila nueva de la A](tablas/duendes/nueva) está esta misma velocidad, y para ponerla allí se han copiado 56 bytes, los 28 del barril y los 28 del tonel. Aquí, ninguno.',
+          'También está en [la fila nueva de la A](tablas/duendes/nueva). Para poder ponerla allí ha habido que copiar los 28 bytes del barril y los 28 del tonel.',
         ],
       },
       {
-        titulo: 'Por qué al final',
+        titulo: 'Un orden que no le importa a nadie',
         parrafos: [
-          'El orden no le importa a nadie, así que se pone donde no hay que apartar a otra. [Con el tonel](caso:la-patada-al-tonel) habría sido en el mismo lugar.',
+          'Va al final porque es donde no hay que apartar a ninguna, y si la patada se la hubiera llevado [el tonel](caso:la-patada-al-tonel), la suya habría caído en este mismo lugar. El orden solo empieza a contar [si se pide un grupo](caso:con-un-grupo), porque entonces las posiciones tienen que ir en el mismo que las velocidades.',
         ],
       },
       {
-        titulo: 'Qué le pasa después',
+        titulo: 'Cambia de lugar sin que el barril se entere',
         parrafos: [
-          'Si [el barril se para](caso:se-para), se borra. Como es la última, no hay hueco. Y si quien pierde la suya es otro, le toca moverse. [Cuando se duerme el 1](caso:se-duerme-un-duende) pasa del lugar 3 al 0, y el barril sigue rodando igual.',
+          'Si [el barril se para](caso:se-para) se borra, y como es la última no deja hueco. Si quien pierde la suya es otro, sube a ocupar su lugar. Al [dormirse el duende 1](caso:se-duerme-un-duende) pasa del 3 al 0, y el barril sigue rodando igual.',
         ],
       },
     ],
@@ -378,31 +372,25 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Otra lista con una casilla por entidad, y esta es solo del almacén de las velocidades. En la del barril pone 3, el lugar en el que está la suya. Una raya quiere decir que no tiene.',
+          'Se parece a [la lista de las tablas](sitio), con una casilla por entidad, pero aquella es una para todo y de estas hay una en cada almacén. Esta es la de las velocidades. En la casilla del barril pone 3, el lugar en el que está la suya, y donde hay una raya es que no tiene.',
         ],
       },
       {
-        titulo: 'Dos preguntas y una lectura',
+        titulo: 'Dos preguntas y una sola lectura',
         parrafos: [
-          'Si el barril tiene velocidad y dónde está [se contesta mirando la misma casilla](caso:buscar). Con el árbol, la raya basta para dejarlo.',
+          'Si el barril tiene velocidad y dónde está [se contesta mirando la misma casilla](caso:buscar). Con el árbol basta la raya para dejarlo y pasar a otra cosa.',
         ],
       },
       {
-        titulo: 'Va al revés que el almacén',
+        titulo: 'Del dueño al lugar, y del lugar al dueño',
         parrafos: [
-          'En [las velocidades](almacenes/velocidad), por el lugar se sabe de quién es. Aquí, por el dueño se sabe el lugar. Las dos tienen que decir lo mismo. En el lugar 3 está la del 2, y en la casilla 2 pone 3.',
+          'En [las velocidades](almacenes/velocidad), por el lugar se sabe de quién es cada una, y aquí es al revés, así que las dos listas tienen que decir lo mismo. Si en el lugar 3 está la del 2, en la casilla 2 tiene que poner 3. [Al borrar una de en medio](caso:se-duerme-un-duende) se corrigen dos casillas, la de quien la pierde y la de quien ocupa su lugar.',
         ],
       },
       {
-        titulo: 'Se parece a la otra lista',
+        titulo: 'Una corona y 200 000 casillas',
         parrafos: [
-          'A [la de las tablas](sitio), que es una para todo. De estas hay una por componente. Corregirlas también se parece. Cuando [se borra una de en medio](caso:se-duerme-un-duende) son dos casillas, la de quien la pierde y la de quien tapa.',
-        ],
-      },
-      {
-        titulo: 'Lo que ocupa',
-        parrafos: [
-          'Una casilla por entidad, aunque casi ninguna tenga velocidad. Con 200 000 entidades y una sola corona, el almacén de las coronas guarda un valor y 200 000 casillas. EnTT parte la lista en páginas para no gastar tanto.{entt «Storage»}',
+          'La lista va por número de entidad, aunque casi ninguna tenga el componente. Si en un juego hay 200 000 y la única corona la lleva la última, el almacén de las coronas guarda un valor y 200 000 casillas, que a 4 bytes cada una son 800 000. EnTT la parte en páginas para no gastar tanto.{entt «Storage»}',
         ],
       },
     ],
@@ -412,31 +400,31 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Las seis posiciones. Todas las cosas tienen una, y se la pusieron al nacer, así que están en orden, de la 0 a la 5.',
+          'Las seis cosas tienen posición, y se la pusieron al nacer, así que están en orden, de la 0 a la 5.',
         ],
       },
       {
-        titulo: 'De la patada no se entera',
+        titulo: 'La patada no llega hasta aquí',
         parrafos: [
-          'La posición del barril sigue en el lugar 2, y [la velocidad](almacenes/velocidad/nueva) se ha escrito en otro almacén. En las tablas, estos 8 bytes han ido de la B a la A.',
+          'La del barril sigue en el lugar 2, porque [su velocidad](almacenes/velocidad/nueva) se ha escrito en otro almacén. En las tablas, estos mismos 8 bytes han ido de la B a la A.',
         ],
       },
       {
-        titulo: 'El problema del orden',
+        titulo: 'Hacia delante y hacia atrás',
         parrafos: [
-          'Las velocidades van 1, 3, 5, 2. Al moverlas, [se viene aquí a por la posición de cada una](caso:avanzar), y se va hacia delante y hacia atrás. Con seis cosas no se nota. Con un millón, casi cada salto acaba en la memoria, y mover una cuesta 32 ns. Con las tablas, 1,2.',
+          'Las velocidades van 1, 3, 5, 2, y [al mover](caso:avanzar) se viene a por la posición de cada una en ese orden. Con seis cosas no se nota. Con un millón, las posiciones ocupan 8 millones de bytes y no caben en las cachés más cercanas, de modo que los saltos van a buscarlas lejos y mover una cuesta 32 ns. Con las tablas son 1,2.',
         ],
       },
       {
-        titulo: 'Cómo se arregla',
+        titulo: 'Ponerlas en el orden de las velocidades',
         parrafos: [
-          'Poniendo en los dos almacenes, al principio y en el mismo orden, a las que tienen las dos cosas. EnTT lo llama grupo. Entonces no hay saltos, y cada vez que una entra o sale hay que mover su posición y su velocidad.',
+          'A EnTT se le puede pedir un grupo, que mantiene a las que tienen las dos cosas al principio de los dos almacenes y en el mismo orden.{entt «Full-owning groups»} [Entonces se baja por los dos a la vez](caso:con-un-grupo), sin preguntas y sin saltos, y en el programa del capítulo salen las mismas 0,25 líneas que con las tablas. A cambio, cada vez que una entra o sale hay que recolocar sus dos datos, que con la patada son 16 bytes.',
         ],
       },
       {
         titulo: 'El orden de nacer tampoco dura',
         parrafos: [
-          'En cuanto [se rompe el barril](caso:se-rompe-el-barril), su hueco lo tapa la última, la de la flecha, y quedan 0, 1, 5, 3, 4.',
+          'En cuanto [se rompe el barril](caso:se-rompe-el-barril), su hueco lo tapa la última, la de la flecha, y quedan 0, 1, 5, 3, 4. Con los dibujos pasa lo mismo, y por eso [quien dibuja](caso:dibujar) los sigue encontrando en el mismo orden que las posiciones.',
         ],
       },
     ],

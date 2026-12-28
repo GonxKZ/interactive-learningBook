@@ -830,7 +830,8 @@ function pared(estado: Estado): readonly Solido[] {
       tono: 0.3,
       aparte: [0, VUELO - 1.4, 0],
       turno: 0.6,
-      impresos: [letra('tabla de vectores', 1.65, [-9.5, 0])],
+      // A la izquierda, donde no lo cruza ningún hilo que suba de una puerta.
+      impresos: [letra('tabla de vectores', 1.6, [-13.2, 0])],
     }),
     caja('rotulo-de-los-fallos', 'idt', [-12.6, FILA_DE_FALLOS.base + 0.75, 0.4], [5, 0.1, 1.5], 'laca', {
       giro: dePie,
@@ -1202,10 +1203,10 @@ function nucleo(estado: Estado): readonly Solido[] {
       [
         [PANEL.x - 5.3, ALTO + 0.7, PANEL.z - 1.65],
         seApunta === 'aparte'
-          ? [PILAS.aparte - 1.6, ALTO + 2, PANEL.z - 1.65]
+          ? [PILAS.aparte - 1.7, ALTO + 0.9, PANEL.z - 1.65]
           : [PILA.x - PILA.ancho / 2 + 0.2, ALTO + 0.5, PANEL.z - 1.65],
       ],
-      { arco: seApunta === 'aparte' ? 1.8 : 0, luz: guardado ? 0.6 : 0 },
+      { arco: seApunta === 'aparte' ? 0.2 : 0, luz: guardado ? 0.6 : 0 },
     ),
     caja('bandeja-de-la-pila', 'pila', [PILA.x, ALTO, PILA.z], [PILA.ancho, 0.3, PILA.fondo], 'carton', {
       tono: 0.2,
@@ -1284,8 +1285,11 @@ function porDondeVa(estado: Estado): readonly Solido[] {
   const [x, y, z] = sitioDe(estado);
   const enLaPared = va === 'puerta';
   const grande = enLaPared ? 1.1 : 1.7;
-  // El núcleo también puede fallar, y a él también lo interrumpen.
-  const salida = sitioDe({ ...estado, va: delNucleo === null ? 'instruccion' : 'entrada' });
+  // El núcleo también puede fallar, y a él también lo interrumpen. Su instrucción está entre los registros.
+  const salida: V3 =
+    delNucleo === null
+      ? sitioDe({ ...estado, va: 'instruccion' })
+      : [REGISTRO_X.cpl + 4.2, DADO + 0.3, REGISTRO_Z - 1];
   const cruza = va === 'puerta' || va === 'rutina';
   const [enLaPuertaX, enLaPuertaY] = sitioDe({ ...estado, va: 'puerta' });
   const enLaPuerta: V3 = [enLaPuertaX - 0.1, enLaPuertaY + 0.5, 0.7];
@@ -1312,7 +1316,7 @@ function porDondeVa(estado: Estado): readonly Solido[] {
     },
     // El camino que ha hecho: del programa a la pared, y de la pared a la rutina.
     hilo('camino-hasta-la-pared', undefined, [[salida[0], salida[1] + 0.8, salida[2]], enLaPuerta], {
-      arco: delNucleo === null ? 0.2 : 2.4,
+      arco: 0.2,
       tendido: cruza,
       luz: 0.8,
       material: 'oro',

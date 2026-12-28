@@ -183,8 +183,10 @@ function pilas(estado: Estado): readonly Solido[] {
 
 function paquete(estado: Estado): readonly Solido[] {
   const [gpu, lamina] = ['paquete/gpu', 'paquete/lamina'];
-  // La lámina y sus rayas ocupan mucho más que el dato que las cruza: con poca luz, el que más brilla sigue siendo él.
+  // La lámina y sus rayas ocupan mucho más que el dato que las cruza. Con poca luz, y el cobre oscurecido, que lo refleja
+  // todo, el que más brilla sigue siendo él.
   const mas = { luz: luzDe(estado, lamina, 0.1) };
+  const rayas = { luz: 0, tono: estado.dato === lamina ? -0.6 : 0 };
   return [
     caja('paquete', 'paquete', [PAQUETE, 0, 0], [15, SUELO, 13.6], 'laca', { tono: -0.3 }),
     caja('paquete/lamina', lamina, [PAQUETE, SUELO, 0], [13.4, LAMINA, 8.4], 'silicio', mas),
@@ -205,7 +207,7 @@ function paquete(estado: Estado): readonly Solido[] {
           [1, 64],
           [1, 0.043],
           'cobre',
-          mas,
+          rayas,
         ),
         ...[-0.4, 0, 0.4].map((corre, i) =>
           varias(
@@ -238,7 +240,7 @@ function paquete(estado: Estado): readonly Solido[] {
 
 /** El dato que se sigue en los recorridos. */
 const seguido = ({ dato }: Estado): readonly Solido[] =>
-  dato === null ? [] : [caja('dato', dato, SITIOS[dato], [0.7, 0.4, 0.7], 'papel', { luz: 1, turno: 0.3 })];
+  dato === null ? [] : [caja('dato', dato, SITIOS[dato], [0.8, 0.5, 0.8], 'papel', { luz: 1, turno: 0.3 })];
 
 export const montaje = (estado: Estado): Montaje =>
   conCamara(

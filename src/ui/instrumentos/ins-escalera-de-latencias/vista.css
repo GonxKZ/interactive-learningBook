@@ -46,6 +46,11 @@
     print-color-adjust: exact;
   }
 
+  /* Con su papel detrás, ninguna raya de la medida le pasa por en medio. */
+  .escaleras__peldano > b {
+    background: var(--papel-elevado);
+  }
+
   .escaleras__peldano[data-cambiada] {
     border-color: var(--acento);
   }
@@ -84,6 +89,24 @@
   .escaleras__una:nth-of-type(3) {
     grid-row: 1;
     grid-column: 3;
+  }
+
+  /* Con la letra al doble va una escalera debajo de otra, y los peldaños ya dicen lo que tarda cada uno. */
+  @container vista (max-width: 12rem) {
+    .escaleras {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--e3);
+      --alto: 16rem;
+    }
+
+    .escaleras__marcas {
+      display: none;
+    }
+
+    .escaleras__una:nth-of-type(2),
+    .escaleras__una:nth-of-type(3) {
+      grid-area: auto;
+    }
   }
 
   @container vista (min-width: 25rem) {

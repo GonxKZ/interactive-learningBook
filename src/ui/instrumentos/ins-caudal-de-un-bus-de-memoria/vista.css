@@ -64,7 +64,9 @@
     box-sizing: border-box;
     inline-size: calc(var(--ancho) * 100%);
     block-size: calc(var(--alto) * 100%);
+    /* Que se vean también los pocos cables y los pocos bits. */
     min-inline-size: 2px;
+    min-block-size: 2px;
     background: var(--tinta-secundaria);
     /* La raya que separa una capa de la siguiente, por arriba o por la derecha. */
     border: 0 solid var(--papel-elevado);

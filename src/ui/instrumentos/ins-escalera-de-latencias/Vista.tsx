@@ -26,7 +26,8 @@ import { lugarEn } from '../formas/ejes.ts';
 type Props = PropsDeVista<typeof mesaDeLaEscalera>;
 type Con = Pick<Props, 'estado' | 'pieza'>;
 
-const EJE = { desde: 1, hasta: 400, multiplica: true };
+/** Hasta mil, para que al peldaño más alto le quede sitio encima. */
+const EJE = { desde: 1, hasta: 1000, multiplica: true };
 const aLaAltura = (ns: number): Medidas => ({ '--y': lugarEn(EJE, ns) });
 /** Lo que mide cada unidad de las que se escriben, en nanosegundos, y dónde van las rayas. */
 const unidadDe = ({ enSegundos }: Estado): number => (enSegundos ? SEGUNDO : 1);
@@ -87,7 +88,7 @@ function Carrera({ estado, pieza }: Con) {
   const unidad = unidadDe(estado);
   const hasta = PELDANOS[Math.max(0, estado.subidos - 1)]?.gpu.ns ?? 1;
   return (
-    <Zona titulo="En lo que la GPU lee una casilla">
+    <Zona titulo={`En lo que la GPU lee una casilla, en ${estado.enSegundos ? 'segundos' : 'ns'}`}>
       <Carriles
         carriles={MAQUINAS.map((maquina) => ({
           id: idDeCarrera(maquina),
@@ -99,7 +100,6 @@ function Carrera({ estado, pieza }: Con) {
           })),
         }))}
         hasta={hasta / unidad}
-        escribir={(cuantas) => tiempoEscrito(cuantas * unidad, estado)}
         pieza={pieza}
       />
     </Zona>

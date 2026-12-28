@@ -60,7 +60,13 @@ El camino completo tiene cuatro pasos, y cualquiera se puede saltar <F id="07-sp
 
 A eso se le llama <Define id="secuencia-de-conversion">secuencia de conversión</Define> estándar. En `animal` están el primero, el segundo y el último, aunque Clang junta los dos finales en una sola línea.
 
+Los nombres de la lista dicen qué le pasa al tipo. ¿Y al número que hay dentro del puntero, cambia en alguno de los pasos? Síguelo con `perro`, y después con una clase que tiene dos bases:
+
 <Lamina id="lam-secuencia-de-conversion" recorrido="un-puntero" />
+
+<Lamina id="lam-secuencia-de-conversion" recorrido="la-segunda-base" />
+
+La dirección de `perro` llega igual que salió. La de la nave avanza 4 bytes en el paso 2, porque su motor va detrás del casco. Esa suma la hace el programa, sin que esté escrita en ningún sitio del código. El `const` del paso 4 solo existe mientras se compila.
 
 La lista está cerrada, y en el <F id="07-spec-2026-eel-conv" en="§7.3.1, párr. 1">borrador de la norma</F> que se actualiza cada pocos meses sigue siendo la misma.
 
@@ -167,6 +173,10 @@ Cada pérdida sigue una regla distinta:
 - El 3,9 pierde los decimales y queda en 3. El corte es siempre hacia el cero <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.3.11, párr. 1" />, y un −3,9 se queda en −3.
 - El 0,4 ha dado `true`. Al convertir a `bool` no se corta nada. Se pregunta si el número es distinto de cero <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.3.15" />. El mismo 0,4 convertido en `int` habría dado un 0.
 
+Puedes verlas de una en una, con el número que entra y el que sale. Todas ocurren en el paso 2:
+
+<Lamina id="lam-secuencia-de-conversion" recorrido="trescientos-en-un-byte" />
+
 Falta el caso en el que no hay regla. ¿Y si los decimales se quitan bien y lo que queda no cabe en un `int`?
 
 <Codigo ejemplo="conversiones/fuera" archivo="fuera.cpp" resalta="3,6" />
@@ -210,7 +220,9 @@ La otra es escribir llaves. `int n{3.9};` no compila, porque con llaves no se ad
 
 <Salida ejemplo="conversiones/punteros" paso="ejecutar" />
 
-`motor` y `&nave` son dos direcciones distintas, y la comparación dice que son iguales. Antes de comparar, `&nave` también se ha convertido en un `Motor*`. Y al puntero nulo no se le suman los 4 bytes, porque el resultado tiene que ser otro puntero nulo.
+`motor` y `&nave` son dos direcciones distintas, y la comparación dice que son iguales. Antes de comparar, `&nave` también se ha convertido en un `Motor*`. Y al puntero nulo no se le suman los 4 bytes, porque el resultado tiene que ser otro puntero nulo. Para eso, antes de sumar, el programa tiene que mirar si es nulo.
+
+<Lamina id="lam-secuencia-de-conversion" recorrido="un-puntero-nulo" />
 
 Con eso ya se puede leer lo que pasaba en las dos funciones del principio. Este es el acceso a la memoria de cada una:
 
@@ -226,7 +238,7 @@ Estas son las conversiones de punteros que se hacen solas:
 - Uno a una función `noexcept` se convierte en uno a una función corriente, y al revés no <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.3.14, párr. 1" />.
 - Cualquiera se convierte en `bool`, y da `true` si no es nulo. Es lo que hace `if (tarea)`.
 
-El último parece inofensivo y es el que más sorpresas da, como se verá al final.
+El último parece inofensivo, y al final del capítulo hace que se llame a una función que nadie esperaba.
 
 ## Tus clases también entran en el juego
 
@@ -246,15 +258,21 @@ En el otro sentido, una clase puede tener una función que la convierta en otro 
 
 <Salida ejemplo="conversiones/usuario" paso="grados" />
 
-Los constructores y estas funciones, `operator double()` en este caso, son las dos formas de escribir una <Define id="conversion-definida-por-el-usuario">conversión definida por el usuario</Define>. En la línea 12 el 21 ha pasado a `double` y el `double` a `Celsius`. En la 14, el `Celsius` ha dado un `double` y el `double` ha pasado a `float`. Delante y detrás de la tuya cabe una secuencia estándar.
+Los constructores y estas funciones, `operator double()` en este caso, son las dos formas de escribir una <Define id="conversion-definida-por-el-usuario">conversión definida por el usuario</Define>. En la línea 12 el 21 ha pasado a `double` y el `double` a `Celsius`. En la 14, el `Celsius` ha dado un `double` y el `double` ha pasado a `float`. Delante y detrás de la tuya cabe una secuencia estándar, y cualquiera de las dos puede quedarse vacía. En la línea 12, ¿cuál es la que no hace nada?
 
 <Lamina id="lam-secuencia-de-conversion" recorrido="un-numero" />
+
+La de detrás. Cuando el constructor termina, ya hay un `Celsius`, que es lo que se pedía. En la 14 ocurre lo contrario, porque tu función recibe el `Celsius` tal como está y el trabajo queda para después.
 
 Lo que no cabe es otra tuya. Con `saludar("Carla")` harían falta dos, una para hacer el `std::string` y otra para hacer el `Nombre`:
 
 <Salida ejemplo="conversiones/usuario" paso="directo" />
 
-La norma permite una por cada valor <F id="07-spec-2023-wg21-cpp23-n4950" en="§11.4.8.1, párr. 4" />. Si se pudieran encadenar, para saber si una llamada compila habría que probar todos los caminos que pasan por cualquier clase del programa, y añadir un constructor en un archivo podría cambiar a qué función se llama en otro. `saludar(Nombre{"Carla"})` sí compila. La segunda conversión ya está escrita y el compilador solo tiene que poner la primera.
+La norma permite una por cada valor <F id="07-spec-2023-wg21-cpp23-n4950" en="§11.4.8.1, párr. 4" />. Si se pudieran encadenar, para saber si una llamada compila habría que probar todos los caminos que pasan por cualquier clase del programa, y añadir un constructor en un archivo podría cambiar a qué función se llama en otro.
+
+<Lamina id="lam-secuencia-de-conversion" recorrido="dos-tuyas" />
+
+`saludar(Nombre{"Carla"})` sí compila. La segunda conversión ya está escrita y el compilador solo tiene que poner la primera.
 
 ## `explicit` obliga a escribirla
 
@@ -296,6 +314,10 @@ Un `return` no está en esa lista, aunque la función devuelva un `bool`:
 Ahí hay que escribir `return static_cast<bool>(c);`.
 
 Las guías recomiendan poner `explicit` en los constructores que se pueden llamar con un solo argumento, salvo que se quiera la conversión <F id="07-guide-2026-isocpp-core-guidelines" en="C.46" />, y dejar las funciones de conversión para cuando de verdad hagan falta <F id="07-guide-2026-isocpp-core-guidelines" en="C.164" />. Un `Vector(int n)` que reserva `n` sitios lo necesita, porque nadie espera que `mostrar(7)` cree un vector de siete ceros. Un número complejo que se hace a partir de uno real puede ir sin él.
+
+En el dibujo, el constructor de `Celsius` sigue en su sitio después de ponerle la palabra, y la conversión se para justo delante:
+
+<Lamina id="lam-secuencia-de-conversion" recorrido="con-explicit" />
 
 Una plantilla no sabe de antemano cuál de los dos casos le va a tocar. Desde C++20 se le puede dar a `explicit` una condición entre paréntesis <F id="07-spec-2023-wg21-cpp23-n4950" en="§9.2.3, párr. 4" />:
 
@@ -449,6 +471,10 @@ Dentro de las estándar también hay clases. Lo mejor es que no haya que cambiar
 La letra y el `true` van a `f(int)` por promoción. El `float` va a `f(double)` por lo mismo. Con un `long` hay que convertir en los dos casos, a `int` o a `double`, y como ninguna conversión es mejor que la otra, no compila:
 
 <Salida ejemplo="conversiones/sobrecarga" paso="largo" />
+
+<Lamina id="lam-secuencia-de-conversion" recorrido="un-empate" />
+
+El empate se deshace en la llamada, con un `static_cast` a uno de los dos, o añadiendo una `f(long)`, que quedaría en el peldaño de arriba.
 
 Las llaves no ayudan a elegir. Con `f({3.9})`, una `f(int)` y una `f(char const*)`, primero gana la única a la que se puede llegar, la del `int`, y solo después se mira el estrechamiento y se rechaza la llamada <F id="07-spec-2023-wg21-cpp23-n4950" en="§12.2.4.2.6, párr. 10" />:
 

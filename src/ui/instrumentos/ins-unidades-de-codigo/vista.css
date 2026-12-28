@@ -80,10 +80,13 @@
 
   /* — Las letras —————————————————————————————————————————————————————————— */
 
+  /* Filas enteras: la que no cabe del todo se queda para cuando se deslice. */
   .unidades__letras {
     display: grid;
     grid-auto-rows: 1.5rem;
     align-content: start;
+    box-sizing: content-box;
+    block-size: round(down, 100%, 1.5rem);
   }
 
   .unidades__letra {
@@ -247,6 +250,18 @@
     background: repeating-linear-gradient(-45deg, var(--acento-suave) 0 4px, transparent 4px 8px);
   }
 
+  /* En un teléfono caben justas las nueve filas de la escena. */
+  @container vista (max-width: 27.99rem) {
+    .unidades {
+      gap: var(--e1);
+    }
+
+    .unidades__respuestas > .unidades__fila[data-cual='corte'] {
+      min-block-size: 2rem;
+      line-height: 1rem;
+    }
+  }
+
   @container vista (min-width: 28rem) {
     .unidades {
       --columnas: minmax(0, 5rem) repeat(3, minmax(0, 1fr));
@@ -316,6 +331,7 @@
 
     .unidades .unidades__letras {
       grid-auto-rows: auto;
+      block-size: auto;
       margin: var(--e2) 0;
       padding: 0;
       overflow: visible;

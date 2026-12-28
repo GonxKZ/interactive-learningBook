@@ -51,11 +51,11 @@ describe('las ranuras', () => {
       expect(el(`barra/${grupo}`).giro ?? [0, 0, 0]).toEqual([0, 0, 0]);
   });
 
-  it('en verde va lo que se da: la barra en las dos primeras, y la función con su ranura en la última', () => {
-    const verde = (id: string): boolean => el(id).material === 'laca';
-    expect(DE_GRUPO.map((grupo) => verde(`barra/${grupo}`))).toEqual([true, true, false]);
-    expect(DE_GRUPO.map((grupo) => verde(`ranura/${grupo}/delante`))).toEqual([false, false, true]);
-    expect(DE_GRUPO.map((grupo) => verde(`pide/${grupo}`))).toEqual([false, false, true]);
+  it('en negro va lo que se da: la barra en las dos primeras, y la función con su ranura en la última', () => {
+    const negro = (id: string): boolean => el(id).material === 'resina';
+    expect(DE_GRUPO.map((grupo) => negro(`barra/${grupo}`))).toEqual([true, true, false]);
+    expect(DE_GRUPO.map((grupo) => negro(`ranura/${grupo}/delante`))).toEqual([false, false, true]);
+    expect(DE_GRUPO.map((grupo) => negro(`pide/${grupo}`))).toEqual([false, false, true]);
     expect(dicho(el('pide/al-reves'))).toBe("fn(&'a str)");
   });
 });

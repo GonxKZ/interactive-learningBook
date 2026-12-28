@@ -3,7 +3,7 @@
  * es un `&'static str`, que dura más y es más larga. En la primera, la ranura está abierta por un lado y la barra entra, aunque
  * sobresalga. La de en medio tiene un tope, porque por ahí se puede escribir, y la barra se queda montada en él.
  *
- * En verde va lo que das. En las dos primeras es la barra. En la última es la función con su ranura, y la barra es lo que le
+ * En negro va lo que das. En las dos primeras es la barra. En la última es la función con su ranura, y la barra es lo que le
  * van a dar después. Por eso ahí conviene pedir poco.
  */
 import type { EstadoDelPaso } from '#dominio/montaje/contrato.ts';
@@ -140,7 +140,7 @@ function losNombres(grupo: Grupo, cual: number, { toca }: Estado): readonly Soli
   return [
     ficha(`signo/${grupo.id}`, grupo.id, enLaMesa(cual, 'nombres', IZQUIERDA), {
       dice: grupo.signo,
-      material: 'resina',
+      material: 'laca',
       veces,
       luz: 0,
     }),
@@ -169,7 +169,7 @@ function laRanura(grupo: Grupo, cual: number, estado: Estado): readonly Solido[]
   const luz = luzDelGrupo(grupo, estado);
   const veces = VECES[cual] ?? 1;
   const [deLaRanura, deLaBarra]: readonly Material[] =
-    das === 'barra' ? ['papel', 'laca'] : ['laca', 'papel'];
+    das === 'barra' ? ['papel', 'resina'] : ['resina', 'papel'];
   const empieza = IZQUIERDA + paraLeer(pide, veces) + 0.5;
   const [, y, z] = enLaMesa(cual, 'ranura', 0, 0.3 + BORDE + HONDO / 2);
   const mas: Mas = { luz, ...SUBE };
@@ -182,7 +182,7 @@ function laRanura(grupo: Grupo, cual: number, estado: Estado): readonly Solido[]
   return [
     ficha(`pide/${id}`, id, enLaMesa(cual, 'ranura', IZQUIERDA, 0.5), {
       dice: pide,
-      material: das === 'ranura' ? 'laca' : 'papel',
+      material: das === 'ranura' ? 'resina' : 'papel',
       veces,
       luz,
     }),
@@ -198,9 +198,10 @@ function laRanura(grupo: Grupo, cual: number, estado: Estado): readonly Solido[]
       id,
       [empieza + 0.12 + medio * Math.cos(inclinada), y + 0.12 + medio * Math.sin(inclinada), z],
       [LARGO, GRUESO, HONDO - 0.08],
-      deLaBarra ?? 'laca',
+      deLaBarra ?? 'resina',
       {
         ...(conTope && { giro: [0, 0, (inclinada * 180) / Math.PI] }),
+
         impresos: [letra(LARGA, 1.85, [0, 0], das === 'barra' ? { tinta: 'claro' } : {})],
         ...mas,
       },

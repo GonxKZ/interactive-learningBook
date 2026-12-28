@@ -178,14 +178,16 @@ function Servidor({ estado, pieza }: Con) {
 /* — La red ———————————————————————————————————————————————————————————————————————— */
 
 const DE_LA_SUERTE = {
+  tirado: 'y lo tira',
   'se-pierde': 'se pierde',
   'falta-otra': 'y otra igual detrás',
   'dos-veces': 'dos veces',
   nadie: 'y no hay nadie',
 } as const;
 
-/** Lo que lleva, o lo que le ha pasado si no ha llegado bien. */
+/** Lo que lleva, o lo que le ha pasado si no ha servido de nada. */
 function loQueDice({ paquete, suerte }: Envio): string {
+  if (suerte === 'tirado' && paquete.clase === 'llamada') return ', y la tira';
   if (suerte !== 'llega' && suerte !== 'en-camino') return `, ${DE_LA_SUERTE[suerte]}`;
   if (paquete.pideAcuse) return ', pide acuse';
   if (paquete.butaca !== null) return `, butaca ${paquete.butaca}`;

@@ -321,6 +321,12 @@
     background: var(--acento-suave);
   }
 
+  /* Ha llegado, y a quien lo recibe no le sirve. */
+  .llamada__envio[data-suerte='tirado'] > span {
+    color: var(--tinta-secundaria);
+    text-decoration: line-through;
+  }
+
   .llamada__envio[data-suerte='se-pierde'] > span {
     outline: var(--trazo) dashed var(--tinta-secundaria);
     color: var(--tinta-secundaria);

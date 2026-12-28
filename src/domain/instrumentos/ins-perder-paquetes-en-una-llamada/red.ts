@@ -1,6 +1,6 @@
 /** Qué puede ocurrir ahora, qué ocurre si nadie elige, y cómo cambia todo cuando ocurre. */
 import { elOtro, escrita, estaEsperando, identificadorTras, losEnvios } from './estado.ts';
-import type { Accion, Cliente, DeFuera, DeLaRed, Estado, Paso, Quien, Suerte } from './estado.ts';
+import type { Accion, Cliente, DeFuera, DeLaRed, Estado, Paso, Quien, Suceso, Suerte } from './estado.ts';
 import {
   llamar,
   porOrden,
@@ -86,6 +86,9 @@ const conSuerte = (estado: Estado, envio: number, suerte: Suerte): Estado => ({
   ),
 });
 
+/** Lo que se hace con un paquete viejo, con uno de otra llamada o con uno del que no hay nada apuntado: tirarlo. */
+const NO_LE_SIRVE: ReadonlySet<Suceso['tipo']> = new Set(['vieja', 'de-otra', 'sin-fila']);
+
 /** Saca lo primero de la cola y hace que ocurra. */
 function ocurrir(antes: Estado, { tipo }: DeLaRed): Paso {
   const [primero, ...cola] = antes.cola;
@@ -114,7 +117,11 @@ function ocurrir(antes: Estado, { tipo }: DeLaRed): Paso {
   if (antes[hacia] === null) return con(conCopia, doble ? 'falta-otra' : 'nadie', 'nadie');
   const suerte = doble ? 'falta-otra' : que.copia ? 'dos-veces' : 'llega';
   const entregado = conSuerte(conCopia, envio.envio, suerte);
-  return hacia === 'cliente' ? recibeElCliente(entregado, envio) : recibeElServidor(entregado, envio);
+  const paso = hacia === 'cliente' ? recibeElCliente(entregado, envio) : recibeElServidor(entregado, envio);
+  const noSirve = paso.sucesos.some((suceso) => NO_LE_SIRVE.has(suceso.tipo));
+  return noSirve && suerte === 'llega'
+    ? { ...paso, estado: conSuerte(paso.estado, envio.envio, 'tirado') }
+    : paso;
 }
 
 /** Acepta cualquier acción en cualquier estado. */

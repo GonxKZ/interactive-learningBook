@@ -144,6 +144,7 @@ const PARA_QUE: Readonly<Record<Clase, string>> = {
 const QUE_HA_SIDO: Readonly<Record<Suerte, string>> = {
   'en-camino': 'en camino',
   llega: 'ha llegado',
+  tirado: 'ha llegado, y lo han tirado',
   'se-pierde': 'se ha perdido',
   'falta-otra': 'ha llegado, y falta otra copia',
   'dos-veces': 'ha llegado dos veces',

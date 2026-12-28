@@ -22,8 +22,11 @@ export interface Paquete extends Cual {
   readonly butaca: number | null;
 }
 
-/** Qué ha sido de un paquete. Con `nadie`, ha llegado a una máquina apagada. Con `falta-otra`, su copia está al caer. */
-export type Suerte = 'en-camino' | 'llega' | 'se-pierde' | 'falta-otra' | 'dos-veces' | 'nadie';
+/**
+ * Qué ha sido de un paquete. Con `nadie`, ha llegado a una máquina apagada. Con `tirado`, a quien lo recibe no le sirve.
+ * Con `falta-otra`, su copia está al caer.
+ */
+export type Suerte = 'en-camino' | 'llega' | 'tirado' | 'se-pierde' | 'falta-otra' | 'dos-veces' | 'nadie';
 
 export interface Envio {
   readonly tipo: 'envio';

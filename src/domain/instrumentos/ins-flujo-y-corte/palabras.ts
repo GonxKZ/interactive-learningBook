@@ -51,7 +51,7 @@ function contar(hecho: Hecho): string {
         otros.length === 0
           ? `y desde ${origen} no se llega ya a ningún nudo`
           : `y desde ${origen} solo se llega a ${LISTA.format(otros)}`;
-      return `No queda ningún camino, ${hasta}. Los tubos que salen de ahí van llenos, y en ellos caben ${caben}, lo mismo que llega.`;
+      return `No queda ningún camino, ${hasta}. Los tubos que pasan al otro lado van llenos, y en ellos caben ${caben}, lo mismo que llega.`;
     }
     case 'no-cabe':
       return 'Por ese camino ya no cabe nada.';

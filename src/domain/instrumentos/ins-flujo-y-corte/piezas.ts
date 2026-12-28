@@ -86,7 +86,7 @@ function examinarNudo(estado: Estado, nudo: string): PiezaViva {
 function loQueAdmite(cabe: number, lleva: number): string {
   const queda = cabe - lleva;
   const alDerecho = queda === 0 ? 'Va lleno.' : `Aún ${queda === 1 ? 'cabe 1' : `caben ${queda}`}.`;
-  if (lleva === 0) return `${alDerecho} Al revés no pasa nada, porque no lleva agua que quitarle.`;
+  if (lleva === 0) return `${alDerecho} Al revés no sirve, porque no lleva agua que quitarle.`;
   return `${alDerecho} Recorrido al revés, se le ${lleva === 1 ? 'puede quitar 1' : `pueden quitar ${lleva}`}.`;
 }
 
@@ -101,7 +101,7 @@ function examinarTubo(estado: Estado, tubo: number): PiezaViva | null {
     `El tubo de ${suyo.de} a ${suyo.a}`,
     `${escribirTubo(estado, tubo)}${cruza === null ? '' : cruza === 'sale' ? ', cruza el corte' : ', cruza el corte al revés'}`,
     cruza === 'sale'
-      ? 'Va lleno. Si no lo fuera, se llegaría al otro lado.'
+      ? 'Va lleno. Si le cupiera algo más, se llegaría al otro lado.'
       : cruza === 'vuelve'
         ? 'Va vacío. Si llevara algo, se le podría quitar y se llegaría al otro lado.'
         : loQueAdmite(cabe, lleva),

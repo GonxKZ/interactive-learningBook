@@ -22,7 +22,7 @@ export const mesaDelFlujo: Mesa<Configuracion, Estado, Accion, Suceso> = {
     representa: [
       'Un camino lleva lo que cabe por su tubo más estrecho.',
       'Al recorrer un tubo al revés se le quita agua, que se va por otro sitio.',
-      'Cuando no quedan caminos, los tubos que salen de los nudos a los que aún se llega van llenos, y en ellos cabe justo lo que está llegando.',
+      'Cuando no quedan caminos, los tubos que van de los nudos a los que aún se llega hasta los demás están llenos, y en ellos cabe justo lo que está llegando.',
     ],
     omite: [
       'Cómo se busca cada camino. Aquí salen todos, y el programa del capítulo encuentra uno con un recorrido en anchura.',
@@ -64,7 +64,7 @@ export const mesaDelFlujo: Mesa<Configuracion, Estado, Accion, Suceso> = {
     {
       id: 'mala-suerte',
       titulo: 'Siempre el más largo, o siempre el más corto',
-      invitacion: `Por los tubos de fuera caben ${FUERA} litros, y por el de en medio, ${MEDIO}. En una historia se coge siempre el camino que tiene más tubos, y en la otra, el que tiene menos.`,
+      invitacion: `Por cada tubo de fuera caben ${FUERA} litros, y por el de en medio, ${MEDIO}. En una historia se coge siempre el camino que tiene más tubos, y en la otra, el que tiene menos.`,
       configuracion: { red: 'mala', caben: cabenEnLaMala(FUERA, MEDIO), elige: 'el-mas-largo' },
       comparar: {
         rotulos: ['El más largo', 'El más corto'],

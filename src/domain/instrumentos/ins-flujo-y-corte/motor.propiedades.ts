@@ -154,12 +154,12 @@ describe('cómo se cuenta', () => {
       '3 litros por Arco y Dique. Ya llegan 3.',
       '1 litro por Arco y Balsa. Ya llegan 4.',
       '2 litros por Canal, Dique, Arco y Balsa. El tubo de Arco a Dique se recorre al revés, y lleva 2 menos. Ya llegan 6.',
-      'No queda ningún camino, y desde Presa solo se llega a Arco, Canal y Dique. Los tubos que salen de ahí van llenos, y en ellos caben 6, lo mismo que llega.',
+      'No queda ningún camino, y desde Presa solo se llega a Arco, Canal y Dique. Los tubos que pasan al otro lado van llenos, y en ellos caben 6, lo mismo que llega.',
     ]);
     expect(historia(mala(1, 1, 'el-mas-largo')).dichos).toEqual([
       '1 litro por Alto y Bajo. Ya llega 1.',
       '1 litro por Bajo y Alto. El tubo de Alto a Bajo se recorre al revés, y lleva uno menos. Ya llegan 2.',
-      'No queda ningún camino, y desde Fuente no se llega ya a ningún nudo. Los tubos que salen de ahí van llenos, y en ellos caben 2, lo mismo que llega.',
+      'No queda ningún camino, y desde Fuente no se llega ya a ningún nudo. Los tubos que pasan al otro lado van llenos, y en ellos caben 2, lo mismo que llega.',
     ]);
   });
 
@@ -211,7 +211,7 @@ describe('las piezas', () => {
   it('los tubos, lo que llevan y lo que se les puede quitar', () => {
     expect(motor.examinar(inicio, 'tubo-0')).toMatchObject({
       ...{ nombre: 'El tubo de Presa a Arco', valor: '0 de 4' },
-      explicacion: 'Aún caben 4. Al revés no pasa nada, porque no lleva agua que quitarle.',
+      explicacion: 'Aún caben 4. Al revés no sirve, porque no lleva agua que quitarle.',
     });
     expect(motor.examinar(final, 'tubo-0')?.explicacion).toBe(
       'Va lleno. Recorrido al revés, se le pueden quitar 4.',

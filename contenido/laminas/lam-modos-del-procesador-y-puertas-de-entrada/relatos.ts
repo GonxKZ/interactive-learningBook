@@ -20,7 +20,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         parrafos: [
           'Aquí corren los programas, el tuyo y todos los demás. El 3 es el permiso con el que trabaja el procesador mientras los ejecuta, y es el que menos deja hacer.',
-          'La bola que brilla es lo que está haciendo ahora, y está encima de una instrucción. Cuando la acabe pasará a la siguiente, y el núcleo del sistema operativo, que es la parte que reparte el ordenador entre los programas, no se enterará de ninguna de las dos, porque mientras el procesador ejecuta un programa no está ejecutando el núcleo.{ostep p. 7}',
+          'La bola que brilla es lo que está haciendo ahora, y está encima de una instrucción. Cuando la acabe pasará a la siguiente. El que reparte el ordenador entre los programas es el núcleo del sistema operativo, y de estas dos instrucciones no se va a enterar, porque mientras el procesador ejecuta un programa no está ejecutando el núcleo.{ostep p. 7}',
         ],
       },
       {
@@ -33,7 +33,8 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Lo que desde aquí no se puede hacer',
         parrafos: [
-          'El otro permiso es el 0, el del núcleo, y casi todas las instrucciones funcionan igual en los dos. Hay unas veinte que en este no se ejecutan, como la que duerme el procesador, la que cambia el mapa de la memoria o la que mueve la tabla de las puertas.{intel §6.9, págs. 6-23 y 6-24} Tampoco se puede leer la memoria del núcleo.',
+          'El otro permiso es el 0, el del núcleo, y casi todas las instrucciones funcionan igual en los dos. Hay unas veinte que en el 3 no se ejecutan, como la que duerme el procesador o la que mueve la tabla de las puertas.{intel §6.9, págs. 6-23 y 6-24}',
+          'Tampoco se puede leer la memoria del núcleo. Cada programa tiene un mapa de la memoria, donde pone qué direcciones puede usar y en qué sitio está cada una, y el procesador lo mira en cada acceso. Las del núcleo no se le permiten a ningún programa, y la instrucción que cambia de mapa es otra de las veinte.',
         ],
       },
       {
@@ -75,7 +76,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'Y después',
+        titulo: 'Mientras espera corre otro',
         parrafos: [
           'Con la petición hecha, [el núcleo repone lo que tocó y vuelve](caso:volver) a la instrucción que hay detrás de `syscall`, y el programa tiene lo que quería.',
           'Si lo que ha pedido tarda, como leer del disco, el núcleo lo deja parado y le da el procesador a otro.{xv6 cap. 5, p. 61} Le tocará volver cuando el disco [avise](aparatos) de que ha acabado.',
@@ -102,7 +103,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Las otras de la lista',
         parrafos: [
-          'Casi todas las instrucciones prohibidas cambian algo que usan todos los programas, también los que no han hecho nada. Con `lidt` se cambia [dónde está la tabla](idtr), con `wrmsr`, [adónde salta `syscall`](lstar), y con una copia a `cr3`, el mapa de la memoria.{intel §6.9, pág. 6-24}',
+          'Casi todas las instrucciones prohibidas cambian algo que usan todos los programas, también los que no han hecho nada. Con `lidt` se cambia [dónde está la tabla](idtr), con `wrmsr`, [adónde salta `syscall`](lstar), y con una copia a `cr3`, el mapa que dice qué direcciones puede usar cada programa.{intel §6.9, pág. 6-24}',
         ],
       },
       {
@@ -138,7 +139,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'La misma puerta con otro final',
         parrafos: [
-          'Por la 14 llegan también los programas que leen [un dato que está en el disco](caso:arreglar), y a esos no los cierra nadie. El núcleo los distingue por la dirección. Si es del programa, trae lo que falta, y si es del núcleo o no es de nadie, manda `SIGSEGV`, la señal con la que Linux cierra a quien toca la memoria que no debe.',
+          'Por la 14 llegan también los programas que leen [un dato que está en el disco](caso:arreglar), y a esos no los cierra nadie. La memoria se reparte en trozos de 4096 bytes, las páginas, y puede que el núcleo no haya traído todavía la que hace falta. Para distinguirlos mira la dirección. Si es del programa, trae su página, y si es del núcleo o no es de nadie, manda `SIGSEGV`, la señal con la que Linux cierra al que toca la memoria que no debe.',
           'Pedir, tropezar y saltar son cosas que hace el programa. Falta lo que ocurre [fuera](aparatos).',
         ],
       },
@@ -247,7 +248,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Una sola para todas las peticiones',
         parrafos: [
-          'Quien lee un archivo y quien lanza otro programa entran por el mismo sitio. En Linux hay casi cuatrocientas peticiones distintas, y como lo único que las diferencia es el número que el programa ha dejado en `rax`, quien las reparte es el código de la entrada.',
+          'Se entra por el mismo sitio para leer un archivo y para lanzar otro programa. En Linux hay más de trescientas peticiones distintas, y como lo único que las diferencia es el número que el programa ha dejado en `rax`, las reparte el código de la entrada.',
         ],
       },
       {
@@ -288,7 +289,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'Las demás',
+        titulo: 'Una que haría copiar hacia atrás',
         parrafos: [
           'Linux marca catorce banderas, casi todas las que hay. Una es `DF`, que hace que las copias de memoria vayan hacia atrás.{intel1 §3.4.3.2, pág. 3-17} Si un programa la dejara encendida y nadie la apagara, el núcleo copiaría sus datos encima de lo que hubiera justo antes.',
           'Al volver, `sysret` [saca las banderas de `r11`](caso:volver) y el programa encuentra las suyas como las dejó.',
@@ -391,7 +392,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         parrafos: [
           'La tabla es una lista de 256 puertas que está en la memoria, con una para cada motivo. En el dibujo van en ocho filas de 32 para que quepan, aunque en la memoria están todas seguidas.',
-          'El motivo es un número, y el número es el sitio. Un fallo de página es el 14, así que su puerta es la 14, contando desde 0, y el procesador no tiene que buscarla.',
+          'El motivo es un número, y el número es el sitio. Lo que pasa cuando una dirección no se puede usar se llama fallo de página y es el 14, así que su puerta es la 14, contando desde 0, y el procesador no tiene que buscarla.',
         ],
       },
       {
@@ -546,7 +547,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         parrafos: [
           'Dos unos son un 3, y es lo que hay siempre que el procesador está con un programa.',
-          'Mientras siga ahí, [`hlt`](caso:tropezar) y las demás de su lista no se ejecutan, y la memoria del núcleo [no se puede usar](caso:colarse) ni para leer ni para saltar a ella. Con cualquier otro número sí se podría, porque en lo que toca a la memoria el procesador separa el 3 de los otros tres y no distingue más.{intel §5.6.1, pág. 5-33} De ahí que el 1 y el 2 se usen tan poco.',
+          'Mientras siga ahí, [`hlt`](caso:tropezar) y las demás de su lista no se ejecutan, porque piden un 0, y la memoria del núcleo [no se puede usar](caso:colarse) ni para leer ni para saltar a ella. La memoria sí se podría usar con un 1 o con un 2, porque para ella el procesador separa el 3 de los otros tres y no distingue más.{intel §5.6.1, pág. 5-33} De ahí que el 1 y el 2 se usen tan poco.',
         ],
       },
       {
@@ -626,7 +627,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'La 14 es la de los fallos de página,{intel tabla 7-1, pág. 7-2} y se abre cuando el procesador no puede usar una dirección, porque no hay nada en ella, porque lo que hay es de otro nivel o porque el programa quería escribir donde solo se puede leer.',
+          'La 14 es la de los fallos de página.{intel tabla 7-1, pág. 7-2} Las páginas son los trozos de 4096 bytes en que se reparte la memoria, y el mapa de cada programa dice en cuál está cada dirección. El procesador lo mira en cada acceso, y esta puerta se abre cuando no puede usar la dirección, porque no hay ninguna página para ella, porque la que hay es de otro nivel o porque el programa quería escribir donde solo se puede leer.',
         ],
       },
       {

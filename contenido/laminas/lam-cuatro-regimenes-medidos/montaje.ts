@@ -223,7 +223,7 @@ function nodos(cual: Cual, estado: Estado): readonly Solido[] {
 
 /* ---- Lo que rodea a los nodos ---- */
 
-const PISO = 0.32;
+const PISO = 0.16;
 /** Doce veces 128 MiB, y el pico que falta no llega a un nodo de los dibujados. */
 const PISOS = Math.floor(SIN_RECUPERAR / 128);
 
@@ -286,7 +286,11 @@ function letreros(cual: Cual, estado: Estado): readonly Solido[] {
   return [
     caja(`${cual}/letrero`, cual, [x, SUELO, CARRIL[sale] + 8.6], [6.4, 0.3, 2.9], 'papel', {
       luz,
-      impresos: [letra(nombre, 1.4, [0, -0.65]), letra(ocupa, 1.25, [0, 0.8], interfaz)],
+      // A la de Epsilon le da la sombra de sus pisos por detrás, y lo escrito va un poco más adelante.
+      impresos:
+        cual === 'con-epsilon'
+          ? [letra(nombre, 1.4, [0, -0.25]), letra(ocupa, 1.25, [0, 0.9], interfaz)]
+          : [letra(nombre, 1.4, [0, -0.65]), letra(ocupa, 1.25, [0, 0.8], interfaz)],
     }),
     ...(veces === undefined
       ? []

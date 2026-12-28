@@ -68,7 +68,7 @@ function Cabecera({ estado, pieza, actuar }: Pick<Props, 'estado' | 'pieza' | 'a
 }
 
 function Hilos({ estado, anterior, pieza }: Pick<Props, 'estado' | 'anterior' | 'pieza'>) {
-  const hilos = hilosDe(estado, anterior?.orden);
+  const hilos = hilosDe(estado, anterior);
   const cruces = crucesDe(hilos);
   const alto = estado.orden.length * ALTO;
   return (

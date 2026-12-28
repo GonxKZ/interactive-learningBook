@@ -23,25 +23,39 @@ export interface Cruce {
   readonly y: number;
 }
 
-/** `venian` es el orden en el que estaban las fichas cuando se han ordenado por primera vez. */
-export function hilosDe({ orden, por, antes }: Estado, venian: readonly IdLenguaje[] = []): readonly Hilo[] {
+/**
+ * `anterior` es la pila antes de este paso. Si estaba ordenada por la fecha de antes, cada hilo sale del renglón en el que
+ * se ha visto su ficha. Si en este paso solo se ha puesto o quitado una, se comparan las dos ordenaciones de las que hay.
+ */
+export function hilosDe(
+  { orden, por, antes }: Estado,
+  anterior: Pick<Estado, 'orden' | 'por'> | null,
+): readonly Hilo[] {
   if (por === null) return [];
+  const seHaVisto = anterior !== null && anterior.por === antes;
   if (antes === null)
-    return orden.flatMap((cual, hasta) => {
-      const desde = venian.indexOf(cual);
-      return desde === -1 ? [] : [{ cual, desde, hasta, vale: false }];
-    });
-  // Quien empata se queda como está ahora: dos hilos con la misma fecha no se cruzan.
-  const deAntes = ordenar(orden, antes);
-  return orden.map((cual, hasta) => {
+    return seHaVisto
+      ? orden.map((cual, hasta) => ({ cual, desde: anterior.orden.indexOf(cual), hasta, vale: false }))
+      : [];
+  const venian = seHaVisto ? anterior.orden : ordenar(orden, antes);
+  const vale = (cual: IdLenguaje): boolean => {
     const { marcas } = LENGUAJES[cual];
-    return {
-      cual,
-      desde: deAntes.indexOf(cual),
-      hasta,
-      vale: esFechada(marcas[por]) && esFechada(marcas[antes]),
-    };
-  });
+    return esFechada(marcas[por]) && esFechada(marcas[antes]);
+  };
+  // Los que empataban se cambian el sitio entre ellos si hace falta: dos hilos con la misma fecha no se cruzan.
+  const suyos = venian.flatMap((cual, puesto) => (vale(cual) ? [puesto] : []));
+  const enSuSitio = new Map(
+    ordenar(
+      orden.filter((cual) => vale(cual)),
+      antes,
+    ).map((cual, i) => [cual, suyos[i]]),
+  );
+  return orden.map((cual, hasta) => ({
+    cual,
+    desde: enSuSitio.get(cual) ?? venian.indexOf(cual),
+    hasta,
+    vale: vale(cual),
+  }));
 }
 
 /** Lo que lleva subido o bajado un hilo a esa altura: sale y llega de lado, y en medio va casi recto. */

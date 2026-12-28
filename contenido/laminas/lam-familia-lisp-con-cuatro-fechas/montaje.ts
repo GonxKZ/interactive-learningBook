@@ -127,7 +127,14 @@ function ficha(
   mas: Mas = {},
 ): Solido {
   const impresos = texto === '' ? [] : [letra(texto, CUERPO)];
-  const comun = { id, ...(pieza !== null && { pieza }), en: [x, y, z], material: 'papel', ...SUBE, ...mas };
+  const comun = {
+    id,
+    ...(pieza !== null && { pieza }),
+    en: [x, y, z] satisfies V3,
+    material: 'papel' as const,
+    ...SUBE,
+    ...mas,
+  };
   const alto = 0.4;
   const [m, q] = [LADO / 2, LADO * 0.27];
   if (que === 'piensa') return { ...comun, forma: 'cilindro', mide: [LADO, alto, LADO], impresos };

@@ -9,7 +9,7 @@ import type { EstadoDelPaso } from '#dominio/montaje/contrato.ts';
 import { anchoDeLetra } from '#dominio/montaje/camara.ts';
 import { caja, conCamara, flecha, letra, pasosDe } from '#dominio/montaje/formas.ts';
 import type { Mas } from '#dominio/montaje/formas.ts';
-import type { Montaje, Solido, V3 } from '#dominio/montaje/montaje.ts';
+import type { Montaje, Solido } from '#dominio/montaje/montaje.ts';
 
 /** Las direcciones van en octal, con cinco cifras. La memoria empieza aquí. */
 const PRIMERA = 0o77660;
@@ -54,7 +54,7 @@ const enganchar = (cuales: readonly number[]): ReadonlyMap<number, Palabra> =>
   );
 function memoria(usadas: Partial<Record<DeLista, Palabra>>, libres: readonly number[]): readonly Palabra[] {
   const sueltas = enganchar(libres);
-  const deLaLista = new Map(
+  const deLaLista = new Map<number, Palabra>(
     Object.entries(usadas).map(([cual, palabra]) => [
       cual === 'a' ? CELDA.a : cual === 'b' ? CELDA.b : cual === 'c' ? CELDA.c : CELDA.d,
       palabra,

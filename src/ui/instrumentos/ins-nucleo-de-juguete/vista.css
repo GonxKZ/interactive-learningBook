@@ -37,7 +37,7 @@
 
   .juguete code {
     font-family: var(--letra-codigo);
-    font-size: 0.625rem;
+    font-size: 0.6875rem;
     line-height: inherit;
   }
 
@@ -80,7 +80,7 @@
     border-inline-start-width: 0;
     background: var(--papel);
     color: var(--tinta-secundaria);
-    font-size: 0.625rem;
+    font-size: 0.6875rem;
   }
 
   .juguete-sellos > i:first-child {
@@ -280,7 +280,7 @@
     flex: 0 1 1rem;
     border: 1px solid var(--linea-firme);
     background: var(--papel);
-    font-size: 0.5625rem;
+    font-size: 0.6875rem;
   }
 
   .juguete-entradas > [data-ocupada] {

@@ -227,12 +227,11 @@ describe('lo que compila vueltas', () => {
 
 describe('lo que acompaña al programa', () => {
   const objetos = (caso: string, numero: number): readonly string[] => seLee(paso(caso, numero), 'objeto-');
-  const siguen = (cuando: string): readonly string[] =>
-    (/: +(.+)$/u.exec(
-      loQueDijo(caminos, 'recolector')
-        .split('\n')
-        .find((x) => x.startsWith(cuando)) ?? '',
-    ) ?? ['', ''])[1]?.split(', ') ?? [];
+  const siguen = (cuando: string): readonly string[] => {
+    const renglones = loQueDijo(caminos, 'recolector').split('\n');
+    const suyo = renglones.find((renglon) => renglon.startsWith(cuando)) ?? '';
+    return suyo.replace(/^[^:]*: +/u, '').split(', ');
+  };
 
   it('el recolector deja los dos que se usan', () => {
     expect(objetos('pasa-el-recolector', 1)).toEqual(siguen('antes de que pase'));

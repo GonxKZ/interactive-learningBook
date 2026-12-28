@@ -281,7 +281,6 @@ const SIN_CONTAR = [
   'lam-rele-de-shannon',
   'lam-rm-frente-a-edf',
   'lam-rueda-del-complemento-a-dos',
-  'lam-saga-con-pivote',
   'lam-semiespacios',
   'lam-send-y-sync',
   'lam-servicio-de-imagenes',

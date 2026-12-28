@@ -21,14 +21,14 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Los tres ordenadores de la lámina son el mismo, con la misma memoria, el mismo disco y un programa que quiere leer 100 bytes de un archivo. Cambia cuánto código corre con todos los permisos, y eso lo marca el suelo de oro. Quien está encima puede tocar cualquier página de la memoria y darle órdenes a cualquier aparato.',
+          'Los tres ordenadores de la lámina son el mismo, con la misma memoria, el mismo disco y un programa que quiere leer 100 bytes de un archivo. Cambia cuánto código corre con todos los permisos, y eso lo marca el suelo de oro. El código que está encima puede tocar toda la memoria y darle órdenes a cualquier aparato.',
           'En este primero está encima el sistema operativo entero, que es un solo programa.{xv6 §2.3, p. 23} Dentro hay cuatro servicios, los [archivos](mono-archivos), la [memoria](mono-memoria), la [red](mono-red) y el [controlador](mono-disco), que es el código que sabe hablar con el disco.',
         ],
       },
       {
         titulo: 'Qué es cada cosa del dibujo',
         parrafos: [
-          'La bola que brilla es lo que ha pedido el programa, y va pasando por quien se ocupa de ello, con oro debajo mientras lo atiende el núcleo. La bandera levantada es la de quien tiene el procesador. Solo hay un procesador en cada ordenador, así que nunca verás dos arriba a la vez, aunque sí algún momento en el que no hay ninguna. Los cuadros oscuros son los huecos de la memoria de cada programa, y encima van sus páginas, que son los trozos de 4096 bytes en que se reparte.',
+          'La bola que brilla es lo que ha pedido el programa, y está siempre donde se ocupan de ello, con oro debajo mientras lo atiende el núcleo. La bandera levantada es la del programa que tiene el procesador. Solo hay un procesador en cada ordenador, así que nunca verás dos arriba a la vez, aunque sí algún momento en el que no hay ninguna. Los cuadros oscuros son los huecos de la memoria de cada programa, y encima van sus páginas, que son los trozos de 4096 bytes en que se reparte.',
         ],
       },
       {
@@ -41,7 +41,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Un error ahí dentro es de todos',
         parrafos: [
-          'Entre los cuatro servicios no hay ninguna pared, y por eso [un puntero equivocado en los archivos](caso:se-estrella-el-de-los-archivos) puede escribir encima de lo que guarda la memoria sin que el procesador proteste, porque quien escribe tiene permiso.',
+          'Entre los cuatro servicios no hay ninguna pared, y por eso [un puntero equivocado en los archivos](caso:se-estrella-el-de-los-archivos) puede escribir encima de lo que lleva apuntado el código de la memoria sin que el procesador proteste, porque desde el oro se puede escribir en cualquier sitio.',
           'Los controladores de Linux tampoco se libran. Muchos vienen en archivos aparte, los módulos, que se cargan con el ordenador en marcha, y es fácil creer que por eso corren aparte. En cuanto se cargan pasan a ser parte del mismo programa, con los mismos permisos que los demás.',
           'La lectura sale de [tu programa](mono-programa).',
         ],
@@ -60,14 +60,14 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Una página nueva se consigue tocándola',
         parrafos: [
-          'Nadie llama al núcleo para guardar algo en una variable. El programa tiene apuntadas más direcciones de las que usa, y en muchas no hay todavía ninguna página, porque el núcleo espera a que hagan falta. Cuando escribe en una de esas, [el procesador deja la instrucción a medias](caso:repartir-la-memoria) y entra en el núcleo, que pone la página y hace que la instrucción se repita. Desde el programa solo se ve que esa escritura ha tardado más que otras.',
+          'Nadie llama al núcleo para guardar algo en una variable. El núcleo tiene escrito un mapa de cada programa, que es una lista con las direcciones que puede usar y la página en la que está cada una, y el procesador lo mira cada vez que el programa usa alguna. En muchas no hay todavía ninguna página, porque el núcleo espera a que hagan falta. Cuando el programa escribe en una de esas, [el procesador deja la instrucción a medias](caso:repartir-la-memoria) y entra en el núcleo, que pone la página y hace que la instrucción se repita. Desde el programa solo se ve que esa escritura ha tardado más que otras.',
         ],
       },
       {
         titulo: 'La dirección del disco no es ningún secreto',
         parrafos: [
-          'Al disco se le habla escribiendo en unas direcciones de memoria. En la máquina para la que está escrito xv6 la primera es `0x10001000`,{xv6 figura 3.3, p. 34} y cualquiera puede poner ese número en un puntero. Otra cosa es usarlo, porque el procesador busca cada dirección en el mapa del programa y [esa no está](caso:tocar-el-disco). Entra en el núcleo igual que cuando faltaba una página, pero ahora el núcleo mira qué direcciones le había dado, y no es una de ellas.',
-          'Si se la diera, los permisos de los archivos no servirían de nada, porque quien no pudiera abrir uno leería sus bloques directamente del disco.',
+          'Al disco se le habla escribiendo en unas direcciones de memoria. En la máquina para la que está escrito xv6 la primera es `0x10001000`,{xv6 figura 3.3, p. 34} y cualquiera puede poner ese número en un puntero. Otra cosa es usarlo, porque el procesador la busca en el mapa del programa y [no está](caso:tocar-el-disco). Entra en el núcleo igual que cuando faltaba una página, pero ahora el núcleo mira qué direcciones le había dado, y no es una de ellas.',
+          'Si se la diera, los permisos de los archivos no servirían de nada, porque un programa que no pudiera abrir uno leería sus bloques directamente del disco.',
         ],
       },
       {
@@ -84,7 +84,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         parrafos: [
           'La mayor parte del tiempo este código está quieto. Se carga al encender el ordenador y se queda en la memoria hasta que se apaga, pero solo corre cuando se entra en él, porque mientras el procesador está con un programa no puede estar también con el núcleo.',
-          'Se entra porque un programa pide algo, como [leer un archivo](caso:leer-en-el-monolitico), porque tropieza, como el que [toca el disco sin permiso](caso:tocar-el-disco), o porque avisa un aparato, que es lo que hace la tarjeta de red cuando [llega un paquete](caso:llega-un-paquete).',
+          'Un programa entra cuando pide algo, por ejemplo [leer un archivo](caso:leer-en-el-monolitico). También entra sin querer si tropieza, que es lo que le pasa al que [toca el disco sin permiso](caso:tocar-el-disco). Y a veces se entra sin que el programa haya hecho nada, porque avisa un aparato, como la tarjeta de red cuando [llega un paquete](caso:llega-un-paquete).',
         ],
       },
       {
@@ -96,14 +96,14 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Un error que aparece lejos de donde está',
         parrafos: [
-          'Pon que el código de los archivos escribe por error un 0 en la cuenta de las páginas libres, que es de la memoria. Si estuvieran en dos programas, el procesador lo habría parado en esa misma instrucción. Aquí quien escribe tiene todos los permisos, así que el 0 se queda ahí y no pasa nada hasta que alguien mira cuántas páginas quedan. Entonces [lo que falla es la memoria](caso:se-estrella-el-de-los-archivos), y quien busca el error empieza por un código que estaba bien.',
+          'Pon que el código de los archivos escribe por error un 0 en la cuenta de las páginas libres, que la lleva el de la memoria. Si estuvieran en dos programas, el procesador lo habría parado en esa misma instrucción. Aquí el que escribe tiene todos los permisos, así que el 0 se queda ahí y no pasa nada hasta que alguien mira cuántas páginas quedan. Entonces [el que falla es el código de la memoria](caso:se-estrella-el-de-los-archivos), y quien busca el error empieza por uno que estaba bien.',
           'Hay algo peor que una avería, y es que alguien descubra cómo provocar uno de esos errores a propósito, porque puede acabar con todos los permisos del ordenador.{xv6 §2.3, pp. 23-24}',
         ],
       },
       {
         titulo: 'xv6 se para y Linux prueba a seguir',
         parrafos: [
-          'Cuando se da cuenta de que algo va mal, xv6 escribe un mensaje y se para del todo.{xv6 §2.7, p. 29} Linux, si estaba atendiendo a un programa, cierra ese programa y sigue, aunque lo que hubiera a medio hacer se queda a medias.',
+          'Cuando se da cuenta de que algo va mal, xv6 escribe un mensaje y se para del todo.{xv6 §2.7, p. 29} Linux, si estaba atendiendo a un programa, cierra ese programa y sigue, aunque lo que hubiera a medio hacer se queda a medias. Si lo que estaba atendiendo era un aparato, se para también. Lo decide `oops_end`, en `arch/x86/kernel/dumpstack.c`.',
         ],
       },
       {
@@ -132,7 +132,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'El permiso se mira al abrir',
         parrafos: [
-          '[A quien no puede leer el archivo](caso:tocar-el-disco) le contesta que no, y al disco ni se le pregunta. Es una comparación escrita en C, entre el dueño del archivo y quien lo pide, y si a alguien se le olvidara escribirla el procesador no diría nada. Se hace al abrirlo, y en cada lectura solo se mira lo que quedó apuntado entonces.',
+          '[Al que no puede leer el archivo](caso:tocar-el-disco) le contesta que no, y al disco ni se le pregunta. Es una comparación escrita en C, entre el dueño del archivo y el del programa que lo pide, y si a alguien se le olvidara escribirla el procesador no diría nada. Se hace al abrirlo, y en cada lectura solo se mira lo que quedó apuntado entonces.',
           'De ahí sale algo que sorprende la primera vez. Si le quitas todos los permisos a un archivo que un programa ya tiene abierto, ese programa lo sigue leyendo como si nada. Lo puedes probar con `chmod 000`.',
         ],
       },
@@ -157,7 +157,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'A quién se la quita cuando no queda ninguna',
         parrafos: [
-          'Elige una que parezca que no se usa, la guarda en el [disco](mono-aparato) si ha cambiado y se la da a quien la necesita. Al dueño no se le pregunta, y tampoco se le dice.{engler §3.3, p. 6} Como el núcleo no sabe qué va a hacer cada programa a continuación, puede llevarse justo la que iba a usar, y entonces una instrucción que tardaba nanosegundos tardará unos 6 ms, que es lo que le cuesta a un disco de los que giran llegar a un bloque.{discos §37.4, pp. 7-8}',
+          'Elige una que parezca que no se usa, la guarda en el [disco](mono-aparato) si ha cambiado y se la da al que la necesita. Al dueño no se le pregunta, y tampoco se le dice.{engler §3.3, p. 6} Como el núcleo no sabe qué va a hacer cada programa a continuación, puede llevarse justo la que iba a usar, y entonces una instrucción que tardaba nanosegundos tardará unos 6 ms, que es lo que le cuesta a un disco de los que giran llegar a un bloque.{discos §37.4, pp. 7-8}',
         ],
       },
       {
@@ -169,7 +169,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Escribe el mapa y no lo vigila',
         parrafos: [
-          'Mientras corre un programa, el núcleo está parado y no puede mirar nada. Quien busca cada dirección en el mapa es el procesador, y solo entra en el núcleo cuando no la encuentra.',
+          'Mientras corre un programa, el núcleo está parado y no puede mirar nada. Las direcciones las busca en el mapa el procesador, que solo entra en el núcleo cuando no encuentra alguna.',
           'Hasta aquí todo lo empieza un programa, pero a la [red](mono-red) le llegan cosas que no ha pedido nadie.',
         ],
       },
@@ -186,20 +186,20 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Hay que abrirlo para saber de quién es',
         parrafos: [
-          'Un programa que quiere escuchar elige un número, su puerto, y el tuyo ha elegido el 80. Cuando [llega un paquete](caso:llega-un-paquete), los primeros 14 bytes dicen de qué tarjeta a qué tarjeta va (son los de Ethernet) y los siguientes, que suelen ser 20, de qué ordenador a qué ordenador (los de IP). Detrás van los puertos, de dos bytes cada uno, primero el de quien lo manda y después el de quien lo recibe.',
+          'Un programa que quiere escuchar elige un número, su puerto, y el tuyo ha elegido el 80. Cuando [llega un paquete](caso:llega-un-paquete), los primeros 14 bytes dicen de qué tarjeta a qué tarjeta va (son los de Ethernet) y los siguientes, que suelen ser 20, de qué ordenador a qué ordenador (los de IP). Detrás van los puertos, de dos bytes cada uno, primero el del que lo manda y después el del que lo recibe.',
           'Como 14 + 20 + 2 = 36, el que hace falta está en los bytes 36 y 37, contando desde cero. Ahí hay un 0 y un 80, que son 0 × 256 + 80 = 80, y el paquete es para ti.',
         ],
       },
       {
         titulo: 'El rato lo pierde otro',
         parrafos: [
-          'La tarjeta interrumpe a quien esté corriendo, que muchas veces es otro programa y se para por algo que no es suyo, mientras el tuyo no se entera de nada. Lo que ha llegado espera en una página del núcleo hasta que lo pidas. Si tardas mucho y siguen llegando, se acaba el sitio y los que no caben se tiran, y para no llegar a eso, en las conexiones corrientes cada respuesta le dice a quien manda cuánto queda.',
+          'La tarjeta interrumpe al programa que esté corriendo, que muchas veces es otro y se para por algo que no es suyo, mientras el tuyo no se entera de nada. Lo que ha llegado espera en una página del núcleo hasta que lo pidas. Si tardas mucho y siguen llegando, se acaba el sitio y los que no caben se tiran, y para no llegar a eso, en las conexiones corrientes cada respuesta le dice al otro ordenador cuánto queda.',
         ],
       },
       {
         titulo: 'Un paquete para nadie',
         parrafos: [
-          'Si alguien manda algo al puerto 81 y no hay ningún programa escuchando, el paquete se tira y a quien lo envió se le suele contestar que ahí no hay nadie. Así sabe que se ha equivocado de número y no se queda esperando.',
+          'Si alguien manda algo al puerto 81 y no hay ningún programa escuchando, el paquete se tira y al ordenador que lo envió se le suele contestar que ahí no hay nadie. Así sabe que se ha equivocado de número y no se queda esperando.',
         ],
       },
       {
@@ -234,7 +234,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Un disco lleno que no aparece',
         parrafos: [
-          'Al instalar un sistema antiguo en un ordenador demasiado nuevo, a veces dice que no hay ningún disco. El disco está, con todo lo suyo dentro, y lo que falta es quien sepa hablarle.',
+          'Al instalar un sistema antiguo en un ordenador demasiado nuevo, a veces dice que no hay ningún disco. El disco está, con todo lo suyo dentro, y lo que falta es el código que sabe hablarle.',
           'Al otro lado de la orden está el [aparato](mono-aparato).',
         ],
       },
@@ -270,7 +270,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         titulo: 'Aquí espera lo que no cabe en la memoria',
         parrafos: [
           '[Las páginas que se le quitan a un programa](caso:repartir-la-memoria) van a un trozo del disco apartado para eso, hasta que vuelvan a hacer falta.',
-          'Órdenes solo recibe del [controlador](mono-disco), y [un programa que lo intente](caso:tocar-el-disco) no llega a tocarlo. En el [segundo ordenador](micronucleo) el disco es igual que este, pero quien le habla ya no está encima del oro.',
+          'Órdenes solo recibe del [controlador](mono-disco), y [un programa que lo intente](caso:tocar-el-disco) no llega a tocarlo. En el [segundo ordenador](micronucleo) el disco es igual que este, pero el código que le habla ya no está encima del oro.',
         ],
       },
     ],
@@ -298,7 +298,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Puede que lleves uno en el bolsillo',
         parrafos: [
-          'En los primeros, un mensaje costaba tanto que muchos dieron la idea por perdida.{mit «problem: IPC performance»} En los noventa se abarató mucho, hasta el punto de que se puso un Linux entero a correr encima de L4, como un programa más, y con el ordenador muy cargado iba solo un poco más lento que el de siempre.{mit «Whole-system benchmark: AIM»} Pero ir casi igual no es motivo para cambiar de sistema, y en los ordenadores corrientes se quedó lo que había. Donde sí se usan es dentro de otros aparatos, algunos teléfonos entre ellos, haciendo un trabajo del que quien los lleva no suele tener noticia.{mit «L4» y «What’s the current situation?»}',
+          'En los primeros, un mensaje costaba tanto que muchos dieron la idea por perdida.{mit «problem: IPC performance»} En los noventa se abarató mucho, hasta el punto de que se puso un Linux entero a correr encima de L4, como un programa más, y con el ordenador muy cargado iba solo un poco más lento que el de siempre.{mit «Whole-system benchmark: AIM»} Pero ir casi igual no es motivo para cambiar de sistema, y en los ordenadores corrientes se quedó lo que había. Donde sí se usan es dentro de otros aparatos, algunos teléfonos entre ellos, haciendo un trabajo del que su dueño no suele tener noticia.{mit «L4» y «What’s the current situation?»}',
           'La lectura vuelve a empezar en [tu programa](micro-programa).',
         ],
       },
@@ -345,13 +345,13 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'El remite lo pone el núcleo',
         parrafos: [
-          '[De cada mensaje mira a quién va](caso:leer-en-el-micronucleo), que se dice con un número,{mit «L4 services»} y al entregarlo añade el de quien lo manda.{mit «Here’s a slow IPC design»} Si ese lo escribiera el programa, podría poner el de otro y leer sus archivos. Lo que dice el mensaje no lo lee. Quien pide un archivo que no existe se entera por el servidor, que es el que sabe de archivos.',
+          '[De cada mensaje mira a quién va](caso:leer-en-el-micronucleo), que se dice con un número,{mit «L4 services»} y al entregarlo añade el del que lo manda.{mit «Here’s a slow IPC design»} Si ese lo escribiera el programa, podría poner el de otro y leer sus archivos. Lo que dice el mensaje no lo lee. El que pide un archivo que no existe se entera por el servidor, que es el que sabe de archivos.',
         ],
       },
       {
         titulo: 'Tu programa hace cola',
         parrafos: [
-          'El mensaje no se guarda en ningún sitio. Quien lo manda se queda parado hasta que el otro pide el siguiente,{mit «L4’s fast IPC»} de modo que si hay tres delante pasarán antes los tres. Cuando le toca, lo recoge el [servidor de archivos](micro-archivos).',
+          'El mensaje no se guarda en ningún sitio. El que lo manda se queda parado hasta que el otro pide el siguiente,{mit «L4’s fast IPC»} de modo que si hay tres delante pasarán antes los tres. Cuando le toca, lo recoge el [servidor de archivos](micro-archivos).',
         ],
       },
     ],
@@ -367,7 +367,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'A veces basta con dos mensajes',
         parrafos: [
-          'Si quien pide no puede leer el archivo, contesta que no y ahí se acaba la conversación. [Con un bloque que se ha leído hace poco](caso:leer-otra-vez) pasa algo parecido, porque lo tiene guardado en una de sus páginas y no le hace falta escribir al controlador.',
+          'Si el que pide no puede leer el archivo, contesta que no y ahí se acaba la conversación. [Con un bloque que se ha leído hace poco](caso:leer-otra-vez) pasa algo parecido, porque lo tiene guardado en una de sus páginas y no le hace falta escribir al controlador.',
         ],
       },
       {
@@ -379,7 +379,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Para arrancarlo hace falta un archivo',
         parrafos: [
-          '[Cuando se estrella](caso:se-estrella-el-de-los-archivos), el núcleo lo cierra, los demás siguen y alguien arranca otro, que lee del disco lo que necesita saber. Lo que tuviera en la memoria sin guardar se ha perdido. Pero su propio programa está en un archivo, y los archivos los servía él, así que quien vaya a arrancarlo tiene que haberse guardado antes una copia en la memoria.',
+          '[Cuando se estrella](caso:se-estrella-el-de-los-archivos), el núcleo lo cierra, los demás siguen y alguien arranca otro, que lee del disco lo que necesita saber. Lo que tuviera en la memoria sin guardar se ha perdido. Pero su propio programa está en un archivo, y los archivos los servía él, así que el que vaya a arrancarlo tiene que haberse guardado antes una copia en la memoria.',
         ],
       },
       {
@@ -413,7 +413,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Dos programas parados',
         parrafos: [
-          'El tuyo espera al servidor y el servidor espera al controlador. Si a este se le ocurriera ahora pedirle un archivo al servidor, se quedarían los dos esperándose para siempre. Cuando se escribe un sistema así hay que cuidar que nadie le pida nada a quien le está pidiendo algo a él.',
+          'El tuyo espera al servidor y el servidor espera al controlador. Si a este se le ocurriera ahora pedirle un archivo al servidor, se quedarían los dos esperándose para siempre. Cuando se escribe un sistema así hay que cuidar que nadie le pida nada al que le está pidiendo algo a él.',
         ],
       },
     ],
@@ -423,7 +423,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'A este programa lo distinguen del tuyo unas pocas direcciones. El núcleo le ha puesto en el mapa las que sirven para darle órdenes al disco,{mit «L4 services»} y con eso basta, porque hablarle a un aparato es escribir en una dirección, y quien la tiene en su mapa no necesita ningún otro permiso. Las de la tarjeta de red no se las ha dado, así que con ella no puede hacer nada.',
+          'A este programa lo distinguen del tuyo unas pocas direcciones. El núcleo le ha puesto en el mapa las que sirven para darle órdenes al disco,{mit «L4 services»} y con eso basta, porque hablarle a un aparato es escribir en una dirección, y el que la tiene en su mapa no necesita ningún otro permiso. Las de la tarjeta de red no se las ha dado, así que con ella no puede hacer nada.',
           '[Le llega el 1](caso:leer-en-el-micronucleo), le da la orden al disco y se queda parado hasta que el núcleo le diga que ha acabado.',
         ],
       },
@@ -453,7 +453,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Por qué no se queda preguntando',
         parrafos: [
-          'El controlador podría mirar el disco una y otra vez hasta que dijera que ha acabado, pero en los 6 ms que tarda, un procesador a 3 GHz da 18 millones de pulsos, y se irían todos en preguntar. Con aparatos que contestan enseguida y sin parar sí sale a cuenta, porque atender una interrupción también cuesta, y hay controladores que cambian de una manera a la otra según lo ocupado que esté el aparato.{xv6 §6.5, p. 60}',
+          'El controlador podría mirar el disco una y otra vez hasta que dijera que ha acabado, pero se le irían en preguntar [los mismos 18 millones de pulsos](mono-disco) que en el monolítico se aprovechan para otro programa. Con aparatos que contestan enseguida y sin parar sí sale a cuenta, porque atender una interrupción también cuesta, y hay controladores que cambian de una manera a la otra según lo ocupado que esté el aparato.{xv6 §6.5, p. 60}',
         ],
       },
       {
@@ -546,13 +546,13 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Lo que se queda dentro se decide con una pregunta, si eso lo podría hacer un programa corriente. Saber qué bloques forman un archivo, sí. Quitarle el procesador a quien no lo suelta, o cambiar el mapa de la memoria de otro, no. Con ese criterio quedan los [mensajes](micro-mensajes), los [turnos](micro-hilos) y la [separación](micro-espacios).{mit «L4 basic abstractions»}',
+          'Lo que se queda dentro se decide con una pregunta, si eso lo podría hacer un programa corriente. Saber qué bloques forman un archivo, sí. Quitarle el procesador al que no lo suelta, o cambiar el mapa de la memoria de otro, no. Con ese criterio quedan los [mensajes](micro-mensajes), los [turnos](micro-hilos) y la [separación](micro-espacios).{mit «L4 basic abstractions»}',
         ],
       },
       {
         titulo: 'Se entra muchas veces y se sale enseguida',
         parrafos: [
-          'Se pasa por aquí con cada mensaje de [la lectura](caso:leer-en-el-micronucleo), con cada [página que falta](caso:pagina-en-el-micronucleo), cuando [suena el reloj](caso:turnos) y cuando un programa hace [lo que no puede](caso:tocar-la-memoria-del-otro). Se le pueden pedir unas pocas decenas de cosas, y a Linux más de 300.{mit «L4»} Ninguna de las de aquí tiene que ver con archivos ni con la red, y quien quiera eso se lo pide a otro programa o lo lleva en una biblioteca.{mit «L4 services»}',
+          'Se pasa por aquí con cada mensaje de [la lectura](caso:leer-en-el-micronucleo), con cada [página que falta](caso:pagina-en-el-micronucleo), cuando [suena el reloj](caso:turnos) y cuando un programa hace [lo que no puede](caso:tocar-la-memoria-del-otro). Se le pueden pedir unas pocas decenas de cosas, y a Linux más de 300.{mit «L4»} Ninguna de las de aquí tiene que ver con archivos ni con la red, y el programa que quiera eso se lo pide a otro o lo lleva en una biblioteca.{mit «L4 services»}',
         ],
       },
       {
@@ -581,7 +581,8 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Sin cola no hay nada que copiar',
         parrafos: [
-          'En 1993, Jochen Liedtke hizo que quien manda espere a que el otro esté escuchando, y entonces no hay nada que guardar. Si el mensaje es corto va en los registros y no lo copia nadie, porque el que escuchaba se despierta con ellos puestos. También juntó en una sola petición dos cosas que el servidor hace siempre seguidas, contestar a uno y esperar al siguiente. Quedan cuatro cruces y ninguna copia, y con un código muy cuidado para que ocupe poco en las cachés, un mensaje pasó a costar veinte veces menos.{mit «L4’s fast IPC»}',
+          'En 1993, Jochen Liedtke hizo que el que manda espere a que el otro esté escuchando, y entonces no hay nada que guardar. Si el mensaje es corto va en los registros y no lo copia nadie, porque el que escuchaba se despierta con ellos puestos.',
+          'También juntó las peticiones que siempre van seguidas. Tu programa pregunta y se queda esperando la respuesta en la misma petición, y el servidor, en la suya, contesta a uno y espera al siguiente. De cuatro quedan dos, una por cada lado, y como en cada una se entra y se sale, los cruces son cuatro. Con eso y un código muy cuidado para que ocupe poco en las cachés, un mensaje pasó a costar veinte veces menos.{mit «L4’s fast IPC»}',
           'A cambio ya no se puede dejar un mensaje y seguir con lo tuyo. Con la cola podías mandar tres y marcharte, y así, si el otro no está escuchando, te quedas parado.',
         ],
       },
@@ -604,14 +605,14 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          '[Un programa que da vueltas sin parar](caso:turnos) no le pide nada a nadie, y por su voluntad no va a entrar nunca en el núcleo. Si entra es porque el núcleo, antes de soltarlo, ha puesto un reloj, y cuando suena el procesador viene aquí, esté el programa donde esté. Quien pudiera quitar ese reloj se quedaría con el procesador, y por eso esta parte no puede salir del núcleo.',
+          '[Un programa que da vueltas sin parar](caso:turnos) no le pide nada a nadie, y por su voluntad no va a entrar nunca en el núcleo. Si entra es porque el núcleo, antes de soltarlo, ha puesto un reloj, y cuando suena el procesador viene aquí, esté el programa donde esté. Un programa que pudiera quitar ese reloj se quedaría con el procesador, y por eso esta parte no puede salir del núcleo.',
           'En el dibujo, la aguja señala al que corre. De los demás se guardan los registros, que es todo lo que el procesador sabe de un programa, y al devolvérselos siguen por la misma instrucción sin haber notado nada.',
         ],
       },
       {
         titulo: 'Los servicios también hacen cola',
         parrafos: [
-          'El [servidor de archivos](micro-archivos) es uno más en la rueda. Con otros tres programas dando vueltas y turnos de 10 ms, un mensaje para él podría esperar 30 antes de que lo leyera, y al controlador le pasaría lo mismo con el suyo. L4 se lo ahorra haciendo que [quien manda le pase el procesador a quien recibe](caso:un-mensaje), sin volver a echar las cuentas de los turnos.{mit «L4’s fast IPC»}',
+          'El [servidor de archivos](micro-archivos) es uno más en la rueda. Con otros tres programas dando vueltas y turnos de 10 ms, un mensaje para él podría esperar 30 antes de que lo leyera, y al controlador le pasaría lo mismo con el suyo. L4 se lo ahorra haciendo que [el que manda le pase el procesador al que recibe](caso:un-mensaje), sin volver a echar las cuentas de los turnos.{mit «L4’s fast IPC»}',
         ],
       },
       {
@@ -646,7 +647,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Cambiar de mapa sale caro',
         parrafos: [
-          'El procesador tiene siempre a mano las últimas direcciones que ha buscado. Al pasar de un programa a otro ya no le valen, y durante un rato todo va más despacio, hasta que vuelve a tener a mano las que usa el nuevo.{mit «problem: IPC performance»} En una lectura del micronúcleo se cambia de programa varias veces.',
+          'El procesador tiene siempre a mano las últimas direcciones que ha buscado. Si no apunta al lado de cada una de qué programa es, al pasar a otro tiene que olvidarlas todas, y durante un rato va más despacio, hasta que vuelve a tener a mano las que usa el nuevo.{mit «problem: IPC performance»} En una lectura del micronúcleo se cambia de programa varias veces.',
           'El [disco](micro-aparato) también escribe en la memoria, y [lo hace sin pasar por el procesador](caso:el-disco-escribe-solo), así que a él este mapa no lo para.',
         ],
       },
@@ -657,7 +658,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'El núcleo no sabe ni que esto tiene bloques. Le ha dado el disco al [controlador](micro-disco) poniéndole en el mapa las direcciones con las que se le habla, y quien las tiene puede leer y escribir los dieciséis, porque no hay manera de darle solo siete. Los demás programas se lo tienen que pedir todo a él. En el [tercer ordenador](exonucleo) se reparte bloque a bloque.',
+          'El núcleo no sabe ni que esto tiene bloques. Le ha dado el disco al [controlador](micro-disco) poniéndole en el mapa las direcciones con las que se le habla, y con ellas puede leer y escribir los dieciséis, porque no hay manera de darle solo siete. Los demás programas se lo tienen que pedir todo a él. En el [tercer ordenador](exonucleo) se reparte bloque a bloque.',
         ],
       },
       {
@@ -692,7 +693,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Del archivo solo le llega un número de bloque',
         parrafos: [
-          '[Los 100 bytes](caso:leer-en-el-exonucleo) los busca una [biblioteca](exo-biblioteca) que va dentro del programa, y cuando sabe que están en el bloque 1 se lo pide al núcleo. El núcleo mira si es de quien lo pide, y lo lee. Como hace tan poco, entrar en él es barato: en la máquina en la que Ultrix necesitaba 21,3 µs para entrar y volver, a este le bastaban 1,6, trece veces menos.{engler tabla 4, p. 8}',
+          '[Los 100 bytes](caso:leer-en-el-exonucleo) los busca una [biblioteca](exo-biblioteca) que va dentro del programa, y cuando sabe que están en el bloque 1 se lo pide al núcleo. El núcleo mira si es del que lo pide, y lo lee. Como hace tan poco, entrar en él es barato: en la máquina en la que Ultrix necesitaba 21,3 µs para entrar y volver, a este le bastaban 1,6, trece veces menos.{engler tabla 4, p. 8}',
         ],
       },
       {
@@ -741,7 +742,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'Puede fiarse de quien la llama',
+        titulo: 'Puede fiarse de los datos que le dan',
         parrafos: [
           'Un núcleo tiene que desconfiar de cada dirección que le pasan, porque un programa podría usarla para estropear a otro. Aquí solo hay un programa, y si le da un dato equivocado el perjudicado es él, así que la biblioteca se puede ahorrar la comprobación. Como está dentro, tampoco hay que entrar tantas veces en el núcleo.{engler p. 3}',
         ],
@@ -785,7 +786,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Los errores no salen de este programa',
         parrafos: [
-          'Una biblioteca mal escrita [estropea los archivos de quien la lleva](caso:se-estrella-el-de-los-archivos) y los de nadie más, porque por mucho que se equivoque de número los bloques del otro no los puede tocar. De eso se encarga la [comprobación](exo-comprobar) del núcleo.',
+          'Una biblioteca mal escrita [estropea los archivos del programa que la lleva](caso:se-estrella-el-de-los-archivos) y los de nadie más, porque por mucho que se equivoque de número los bloques del otro no los puede tocar. De eso se encarga la [comprobación](exo-comprobar) del núcleo.',
         ],
       },
     ],
@@ -860,14 +861,14 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'El dueño puede dejar que lo use otro',
         parrafos: [
-          'El 3 es del otro programa, y es él quien decide si [te da permiso](caso:pedir-un-bloque-ajeno) para leerlo. El núcleo lo apunta al lado de su nombre, y no opina.{engler §3.2, p. 5}',
+          'El 3 es del otro programa, y es él el que decide si [te da permiso](caso:pedir-un-bloque-ajeno) para leerlo. El núcleo lo apunta al lado de su nombre, y no opina.{engler §3.2, p. 5}',
         ],
       },
       {
         titulo: 'Nadie apunta qué hay dentro',
         parrafos: [
           'Que el 1 es el segundo trozo de un archivo de 10 000 bytes solo lo sabe tu [biblioteca](exo-biblioteca). Si ella pierde la cuenta, los siete bloques siguen siendo tuyos y nadie te puede decir en qué orden iban.',
-          'Quien usa la lista es la [barrera](exo-comprobar).',
+          'La lista la usa la [barrera](exo-comprobar).',
         ],
       },
     ],
@@ -877,7 +878,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          '[Llega un 1](caso:leer-en-el-exonucleo), el núcleo lo busca en la [lista](exo-duenos), ve que es de quien lo pide y levanta la barrera. [Llega un 3](caso:pedir-un-bloque-ajeno), que es del otro programa, y la barrera no se mueve. No pregunta qué hay en el bloque ni para qué se quiere, y por eso le vale a cualquier biblioteca, también a las que no se han escrito todavía.',
+          '[Llega un 1](caso:leer-en-el-exonucleo), el núcleo lo busca en la [lista](exo-duenos), ve que es del que lo pide y levanta la barrera. [Llega un 3](caso:pedir-un-bloque-ajeno), que es del otro programa, y la barrera no se mueve. No pregunta qué hay en el bloque ni para qué se quiere, y por eso le vale a cualquier biblioteca, también a las que no se han escrito todavía.',
         ],
       },
       {
@@ -891,7 +892,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         parrafos: [
           'El dueño de un bloque se busca por su número, pero un paquete que llega por la red solo trae bytes, y para saber de quién es hay que entenderlos. Se lo explica cada programa, con una función pequeña que los mira y contesta si el paquete es suyo. La de uno que escucha en el puerto 80 compararía los bytes 36 y 37 con un 0 y un 80, y el núcleo la ejecutaría sin saber qué es un puerto.{engler §3.2, pp. 4-5}',
           'Claro que una de esas funciones puede mentir y contestar que son suyos todos. Los autores lo reconocen, y proponen que solo las pueda instalar un programa de confianza, o que se revise cada una antes de aceptarla.{engler §3.2, p. 5}',
-          'La barrera sabe decir que no a quien no es el dueño. Para quitarle algo al que sí lo es está el [gancho](exo-retirar).',
+          'La barrera sabe decir que no al que no es el dueño. Para quitarle algo al que sí lo es está el [gancho](exo-retirar).',
         ],
       },
     ],
@@ -901,7 +902,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          '[El otro programa necesita una página](caso:retirar-una-pagina) y no queda ninguna libre. En el monolítico [te la quitarían](caso:repartir-la-memoria) sin decirte nada, que es más rápido, porque no hay que hablar con nadie, pero entonces elige quien menos sabe de tu programa, y tú ni siquiera te enteras de que falta memoria.{engler §3.3, p. 6} Este núcleo te pide que devuelvas una, la que tú quieras.',
+          '[El otro programa necesita una página](caso:retirar-una-pagina) y no queda ninguna libre. En el monolítico [te la quitarían](caso:repartir-la-memoria) sin decirte nada, que es más rápido, porque no hay que hablar con nadie, pero entonces elige el que menos sabe de tu programa, y tú ni siquiera te enteras de que falta memoria.{engler §3.3, p. 6} Este núcleo te pide que devuelvas una, la que tú quieras.',
           'La [biblioteca](exo-memoria) escoge, guarda lo que tenga la página en un bloque suyo, la borra de su mapa y la suelta. Si ya tiene hecha la lista de las que puede soltar, tarda poco.{engler §3.3, p. 6}',
         ],
       },
@@ -946,7 +947,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         titulo: 'Quién está encima del oro en cada ordenador',
         parrafos: [
           'Para leer un archivo hacen falta código que entienda de archivos, código que hable con el disco y alguien que se pueda negar. Mira seguidas las tres lecturas, [la del monolítico](caso:leer-en-el-monolitico), [la del micronúcleo](caso:leer-en-el-micronucleo) y [esta](caso:leer-en-el-exonucleo), y fíjate en cuáles de los tres están encima del oro.',
-          'En el primero están todos. En el segundo no está ni el de los archivos ni el del disco, de modo que quien se niega a darte un archivo es un programa corriente, y el núcleo solo impide que uno toque la memoria de otro. En el tercero se han quedado el que habla con el disco y el que puede decir que no, y los archivos se han ido a tu programa. El bloque que sale del disco, el 1, es el mismo las tres veces.',
+          'En el primero están todos. En el segundo no está ni el de los archivos ni el del disco, de modo que el que se niega a darte un archivo es un programa corriente, y el núcleo solo impide que uno toque la memoria de otro. En el tercero se han quedado el que habla con el disco y el que puede decir que no, y los archivos se han ido a tu programa. El bloque que sale del disco, el 1, es el mismo las tres veces.',
         ],
       },
     ],

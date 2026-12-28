@@ -194,7 +194,7 @@ const lamina: Lamina = {
       categoria: 'ilustracion',
       queEs: 'Del núcleo al controlador. Dice que el disco ha interrumpido.',
       porQue:
-        'Las interrupciones llegan siempre al núcleo, y quien sabe qué hacer con esta es el controlador.',
+        'Las interrupciones llegan siempre al núcleo, y el que sabe qué hacer con esta es el controlador.',
       sinElla: 'El controlador tendría que preguntarle al disco una y otra vez si ha acabado.',
       cita: mit('«L4 services»'),
     },
@@ -277,7 +277,7 @@ const lamina: Lamina = {
       ingles: 'threads',
       categoria: 'ilustracion',
       queEs: 'Repartir el procesador entre los programas.',
-      porQue: 'Quitarle el procesador a quien no lo suelta exige permisos.',
+      porQue: 'Quitarle el procesador al que no lo suelta exige permisos.',
       sinElla: 'El primer programa que diera vueltas sin parar se lo quedaría.',
       cita: mit('«L4 basic abstractions»'),
     },
@@ -534,7 +534,7 @@ const lamina: Lamina = {
       tipo: 'alimenta',
       desde: 'micro-disco',
       hacia: 'mensaje-3',
-      explicacion: 'Contesta a quien le pidió el bloque.',
+      explicacion: 'Contesta al que le pidió el bloque.',
     },
     {
       tipo: 'alimenta',
@@ -546,7 +546,7 @@ const lamina: Lamina = {
       tipo: 'alimenta',
       desde: 'micro-archivos',
       hacia: 'mensaje-4',
-      explicacion: 'Contesta a quien le pidió el archivo.',
+      explicacion: 'Contesta al que le pidió el archivo.',
     },
     {
       tipo: 'alimenta',
@@ -570,7 +570,7 @@ const lamina: Lamina = {
       tipo: 'necesita',
       desde: 'aviso',
       hacia: 'micro-mensajes',
-      explicacion: 'Lo escribe el propio núcleo, que es quien ha recibido la interrupción.',
+      explicacion: 'Lo escribe el propio núcleo, que es el que ha recibido la interrupción.',
     },
     {
       tipo: 'necesita',
@@ -625,7 +625,7 @@ const lamina: Lamina = {
       tipo: 'necesita',
       desde: 'exo-comprobar',
       hacia: 'exo-duenos',
-      explicacion: 'Busca el bloque en la lista y mira si es de quien lo pide.',
+      explicacion: 'Busca el bloque en la lista y mira si es del que lo pide.',
     },
     {
       tipo: 'controla',
@@ -771,7 +771,7 @@ const lamina: Lamina = {
         {
           pieza: 'mono-red',
           texto:
-            'Sus bytes 36 y 37 forman un 80, el número al que escucha tu programa. A quien estuviera corriendo se le interrumpe.',
+            'Sus bytes 36 y 37 forman un 80, el número al que escucha tu programa. Al que estuviera corriendo se le interrumpe.',
         },
         {
           pieza: 'mono-memoria',
@@ -875,12 +875,12 @@ const lamina: Lamina = {
         {
           pieza: 'micro-mensajes',
           texto:
-            'Entra tu programa y sale el servidor, con la pregunta en los registros. Nadie la ha copiado.',
+            'Entra tu programa, que en una sola petición pregunta y se queda esperando la respuesta. Sale el servidor, con la pregunta en los registros.',
         },
         {
           pieza: 'micro-mensajes',
           texto:
-            'El servidor contesta y se queda esperando a la siguiente, todo en la misma llamada. Cuatro cruces y ninguna copia.',
+            'El servidor contesta y espera a la siguiente, también en una sola petición. Entra él y sale tu programa. Cuatro cruces y ninguna copia.',
         },
       ],
     },
@@ -968,7 +968,7 @@ const lamina: Lamina = {
         {
           pieza: 'micro-aparato',
           texto:
-            'El disco lo lleva él, sin pasar por el procesador. Y es el procesador quien vigila las paredes.',
+            'El disco lo lleva él a la memoria, sin pasar por el procesador, que es el que vigila las paredes.',
         },
         {
           pieza: 'micro-programa',

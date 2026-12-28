@@ -12,6 +12,10 @@ const CUIDADO: Cita = {
   recurso: '16_gui_2026_microsoft_cloud_pattern_circuit_breaker',
   lugar: '«Problems and considerations»',
 };
+const AZAR: Cita = {
+  recurso: '16_gui_2019_aws_builders_library_timeouts_retries_backoff_jitter',
+  lugar: 'p. 5',
+};
 
 const piezas: readonly Pieza[] = [
   {
@@ -211,12 +215,114 @@ const lamina: Lamina = {
         { pieza: 'abierto', texto: 'Otra pausa entera. Ha esperado una persona y no todas.' },
       ],
     },
+    {
+      id: 'sin-disyuntor',
+      titulo: 'El mismo día, sin disyuntor',
+      pasos: [
+        { pieza: 'servicio', texto: 'Pagos se apaga y nadie lleva la cuenta de nada.' },
+        {
+          pieza: 'quien-llama',
+          texto: 'Medio segundo después hay diez llamadas esperando, y habrá diez hasta que pagos vuelva.',
+        },
+      ],
+    },
+    {
+      id: 'falla-a-ratos',
+      titulo: 'Falla una de cada cuatro',
+      pasos: [
+        { pieza: 'cerrado/fallos', texto: 'Una llamada no vuelve. Se apunta un fallo.' },
+        { pieza: 'cerrado/fallos', texto: 'La siguiente sale bien, y la cuenta vuelve a cero.' },
+        { pieza: 'cerrado/fallos', texto: 'Ahora fallan dos seguidas. Faltan tres para abrirse.' },
+        {
+          pieza: 'servicio',
+          texto: 'Contesta otra vez y se borran las dos. Así puede estar más de un minuto sin abrirse.',
+        },
+      ],
+    },
+    {
+      id: 'tarjeta-caducada',
+      titulo: 'Cinco tarjetas caducadas',
+      pasos: [
+        { pieza: 'servicio', texto: 'Llega una tarjeta caducada. Pagos contesta que no, y hace bien.' },
+        { pieza: 'cerrado/fallos', texto: 'Este disyuntor solo ve que ha vuelto un error, y lo apunta.' },
+        {
+          pieza: 'abierto',
+          texto: 'Con cinco clientes así se abre. Pagos funcionaba y ahora no cobra nadie.',
+        },
+      ],
+    },
+    {
+      id: 'cinco-son-quince',
+      titulo: 'Para contar cinco fallos',
+      pasos: [
+        {
+          pieza: 'cerrado/fallos',
+          texto:
+            'Pagos lleva medio segundo caído. Han salido diez llamadas y no se ha apuntado ni un fallo, porque aún no ha vencido ningún plazo.',
+        },
+        {
+          pieza: 'cerrado/umbral',
+          texto:
+            'A los 700 ms vence la quinta y se abre. Detrás iban otras diez, que también se van a perder.',
+        },
+      ],
+    },
+    {
+      id: 'se-corta-la-red',
+      titulo: 'Pagos está bien y se corta el cable',
+      pasos: [
+        {
+          pieza: 'servicio',
+          texto: 'Se parte el cable. Pagos sigue en marcha y solo nota que nadie le pide nada.',
+        },
+        { pieza: 'cerrado/fallos', texto: 'Las llamadas no vuelven. Uno, dos, tres fallos.' },
+        { pieza: 'abierto', texto: 'Se abre igual que si pagos se hubiera apagado.' },
+      ],
+    },
+    {
+      id: 'vuelve-antes',
+      titulo: 'Se arregla a los seis segundos',
+      pasos: [
+        { pieza: 'servicio', texto: 'Han pasado seis segundos de pausa y pagos ya funciona.' },
+        { pieza: 'abierto/pausa', texto: 'La tienda no lo sabe, y sigue dando errores hasta los treinta.' },
+      ],
+    },
+    {
+      id: 'todos-a-la-vez',
+      titulo: 'Cinco preguntan a la vez',
+      pasos: [
+        { pieza: 'quien-llama', texto: 'Se cumple la pausa y llegan cinco en el mismo instante.' },
+        { pieza: 'medio-abierto', texto: 'Si cada uno solo mira cómo está el disyuntor, pasan los cinco.' },
+        {
+          pieza: 'medio-abierto',
+          texto: 'Para que pase uno, el primero tiene que dejar apuntado que ya ha ido él.',
+        },
+      ],
+    },
+    {
+      id: 'golpe-de-suerte',
+      titulo: 'Una sale bien y la otra no',
+      pasos: [
+        { pieza: 'medio-abierto/exitos', texto: 'Este pide dos buenas. La primera prueba sale bien.' },
+        { pieza: 'servicio', texto: 'La segunda no vuelve.' },
+        { pieza: 'abierto', texto: 'Se abre otra vez. La que salió bien ya no cuenta.' },
+      ],
+    },
+    {
+      id: 'a-la-cola',
+      titulo: 'Cobrar más tarde',
+      pasos: [
+        { pieza: 'quien-llama', texto: 'Está abierto. La tienda apunta la compra para cobrarla luego.' },
+        { pieza: 'quien-llama', texto: 'Pasa la mitad de la pausa y se van juntando.' },
+        { pieza: 'quien-llama', texto: 'Se cierra, y la tienda cobra las que tenía guardadas.' },
+      ],
+    },
   ],
   omite: [
     'El plazo de cada llamada. Sin él, una llamada que no vuelve no cuenta nunca como fallo.',
-    'Qué pasa cuando muchos hilos llegan a la vez al final de la pausa. Se ve en el programa.',
+    'Que en el programa no hay ninguna palanca. El estado se calcula cada vez que alguien pregunta.',
   ],
-  fuentes: [FOWLER, SOLUCION, CUIDADO],
+  fuentes: [FOWLER, SOLUCION, CUIDADO, AZAR],
 };
 
 export default lamina;

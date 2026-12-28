@@ -159,7 +159,6 @@ const SIN_CONTAR = [
   'lam-espera-de-commit',
   'lam-estado-de-un-cuerpo-rigido',
   'lam-estados-de-una-tarea',
-  'lam-estados-del-disyuntor',
   'lam-estatico-frente-a-dinamico',
   'lam-eytzinger',
   'lam-familia-de-celdas',

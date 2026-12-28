@@ -60,7 +60,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         parrafos: [
           'El depósito de la celda. Son dos placas conductoras con un aislante muy fino en medio, y lo que se guarda en ellas son electrones.{drepper §2.1.2, pp. 5-6} En la lámina está abierto por delante, para ver hasta dónde está lleno.',
-          'El nivel es la tensión, que es lo que empuja a salir a la carga que hay dentro. Lleno del todo son 1,50 V, los de la alimentación, y vacío, cero. El letrero de al lado dice en cada momento cuánto hay.',
+          'El nivel es la tensión, que es lo que empuja a salir a la carga que hay dentro. Lleno del todo son 1,50 V, los de la alimentación de una DDR3,{drepper §2.2.4, p. 11} y vacío, cero. El letrero de al lado dice en cada momento cuánto hay.',
         ],
       },
       {

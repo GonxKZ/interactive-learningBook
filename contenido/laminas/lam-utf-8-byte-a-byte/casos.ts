@@ -16,7 +16,6 @@ import type { EstadoDelReparto } from './reparto.ts';
 
 const ENIE = deCaracter('ñ');
 const EURO = deCaracter('€');
-
 const CARA = deCaracter('😀');
 const NAIRA = deCaracter('₦');
 /** El punto de una ruta metido en dos bytes: `c0 ae`. */

@@ -457,7 +457,6 @@ const lamina: Lamina = {
       titulo: 'Falta el último byte',
       pasos: [
         { pieza: 'primer-byte', texto: 'Llega `e2`, que anuncia tres bytes.' },
-
         { pieza: 'byte-que-sigue', texto: 'Llega `82`, y ahí se acaba el archivo.' },
         {
           pieza: 'bits',
@@ -497,7 +496,6 @@ const lamina: Lamina = {
     },
     {
       id: 'anio-en-latin-1',
-
       titulo: 'Un archivo que no era UTF-8',
       pasos: [
         {

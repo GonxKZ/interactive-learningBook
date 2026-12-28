@@ -153,7 +153,6 @@ export function guardar(caracter: string): readonly EstadoDelReparto[] {
     { ...sinBandejas, cifras: 'las-suyas' },
     { ...sinBandejas, cifras: 'las-suyas', talla: bytes },
     { ...todo, cifras: 'a-la-derecha' },
-
     ...(leFaltan ? [{ ...todo, cifras: 'todas' } as const] : []),
     ...(bytes > 1 ? [todo, repartido(todo, bytes - 1)] : []),
     repartido(todo),

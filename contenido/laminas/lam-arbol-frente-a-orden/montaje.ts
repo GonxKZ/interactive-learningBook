@@ -246,8 +246,11 @@ function arbol({ dice, producto, suma, espera = false }: Estado): readonly Solid
       `arbol/${cual}`,
       SITIO[cual],
       {
-        renglones: [suyo === undefined ? `${cual}()` : `${cual}()  ${suyo}`],
-        cuerpo: suyo === undefined || devuelve(cual) ? 1.35 : 0.8,
+        // Lo que no es un número es más largo, y para que se lea va sin los paréntesis.
+        renglones: [
+          suyo === undefined ? `${cual}()` : devuelve(cual) ? `${cual}()  ${suyo}` : `${cual} ${suyo}`,
+        ],
+        cuerpo: suyo === undefined || devuelve(cual) ? 1.35 : 1.17,
         ancho: 5.1,
         fondo: 2.3,
         grosor: GROSOR,
@@ -291,7 +294,8 @@ function reglas({ regla }: Estado): readonly Solido[] {
           `reglas/${cual}`,
           [DEL_ESTANTE, desde * SUBIENDO + TABLA * ATRAS, z - desde * ATRAS + TABLA * SUBIENDO],
           { renglones, cuerpo: 1.32, ancho: 16.6, fondo: 3.6, grosor: 0.2, letra: 'interfaz' },
-          { luz: regla === cual ? 1 : 0, aparte: [0, 0.6, 1.2], turno: 0.3 },
+          // Al despiezar suben más que las escaleras de los órdenes, que si no las taparían.
+          { luz: regla === cual ? 1 : 0, aparte: [0, 2.4, 0], turno: 0.3 },
         ),
         ECHADO,
       ),
@@ -358,12 +362,12 @@ const CASILLAS = [
   ['rbx', -7.2],
   ['rbp', -4.2],
 ] as const;
-const DE_LAS_CASILLAS = -9;
+const DE_LAS_CASILLAS = -8.6;
 
 /** Donde esperan los números que ya están calculados mientras se ejecuta otra función. */
 function registros({ guardados }: Estado): readonly Solido[] {
   return [
-    caja('bandeja-de-los-registros', 'registros', [DE_LAS_CASILLAS, SUELO, -5.7], [6, 0.2, 6.2], 'silicio'),
+    caja('bandeja-de-los-registros', 'registros', [DE_LAS_CASILLAS, SUELO, -5.7], [7.2, 0.2, 6.2], 'silicio'),
     ...CASILLAS.map(([cual, z], i) => {
       const numero = guardados[i] ?? null;
       return tarjeta(
@@ -372,8 +376,8 @@ function registros({ guardados }: Estado): readonly Solido[] {
         [DE_LAS_CASILLAS, SUELO + 0.2, z],
         {
           renglones: [numero === null ? cual : `${cual} ${String(numero)}`],
-          cuerpo: 1.4,
-          ancho: 5.4,
+          cuerpo: 1.7,
+          ancho: 6.7,
           fondo: 2.5,
           grosor: numero === null ? 0.15 : 0.9,
         },

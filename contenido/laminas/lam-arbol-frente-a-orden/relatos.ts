@@ -9,8 +9,8 @@ export const OBRAS: Readonly<Record<string, string>> = {
   cpp23: '07-spec-2023-wg21-cpp23-n4950',
   cpp14: '07-spec-2014-wg21-cpp14-n4296',
   manual: '05-1975-ritchie-c-reference-manual',
-  razones: '07-spec-2003-wg14-c99-rationale',
-  abi: '06-2025-sysv-amd64-psabi',
+  razones: '04-especificacion-2003-wg14-c99-rationale',
+  abi: 'system-v-2025-amd64-psabi',
 };
 
 export const RELATOS: Readonly<Record<string, Relato>> = {
@@ -51,6 +51,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         parrafos: [
           'Busca el signo que menos se agarra a lo que tiene al lado. Entre `+` y `*` es el `+`. Parte la línea por ahí, y en cada trozo vuelve a hacer lo mismo hasta que no queden signos.',
           'Si hay dos que se agarran igual, como en `10 - 4 - 3`, la raíz es el de la derecha. Queda `(10 - 4) - 3`, que da 3. Con el otro en la raíz sería `10 - (4 - 3)`, y daría 9.',
+          'Con las asignaciones es al revés. En `a = b = 5` la raíz es la de la izquierda, porque `a` recibe lo que valga `b = 5`.',
         ],
       },
       {
@@ -283,7 +284,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Por qué engaña',
         parrafos: [
-          'Porque es el que uno espera. Escribes una línea que depende del orden, la pruebas, [sale 14](caso:cada-una-suma-uno) y la das por buena. Quien la compile con otro programa puede ver [un 10](caso:cada-una-suma-uno-al-reves) sin haber tocado el código.',
+          'Porque es el que uno espera. Escribes una línea que depende del orden, la pruebas, [sale 14](caso:cada-una-suma-uno) y la das por buena. Quien la compile con otro compilador puede ver [un 10](caso:cada-una-suma-uno-al-reves) sin haber tocado el código.',
         ],
       },
     ],

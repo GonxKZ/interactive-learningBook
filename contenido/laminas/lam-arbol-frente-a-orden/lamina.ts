@@ -3,8 +3,8 @@ import type { Lamina } from '#dominio/anatomia/lamina.ts';
 const CPP23 = '07-spec-2023-wg21-cpp23-n4950';
 const CPP14 = '07-spec-2014-wg21-cpp14-n4296';
 const MANUAL_DE_1975 = '05-1975-ritchie-c-reference-manual';
-const RAZONES = '07-spec-2003-wg14-c99-rationale';
-const ABI = '06-2025-sysv-amd64-psabi';
+const RAZONES = '04-especificacion-2003-wg14-c99-rationale';
+const ABI = 'system-v-2025-amd64-psabi';
 
 const lamina: Lamina = {
   id: 'lam-arbol-frente-a-orden',
@@ -267,6 +267,12 @@ const lamina: Lamina = {
       desde: 'ordenes',
       hacia: 'registros',
       explicacion: 'Según el orden, hacen falta dos casillas o basta con una.',
+    },
+    {
+      tipo: 'precede',
+      desde: 'registros/rbx',
+      hacia: 'registros/rbp',
+      explicacion: 'La segunda se usa si hay algo esperando ya en la primera.',
     },
     {
       tipo: 'controla',

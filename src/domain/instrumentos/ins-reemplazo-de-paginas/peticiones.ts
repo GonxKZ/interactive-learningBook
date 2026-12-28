@@ -9,7 +9,8 @@ export interface Peticion {
 export const PAGINAS = 24;
 const CABEN = 60;
 
-const existe = (pagina: number): boolean => pagina >= 1 && pagina <= PAGINAS;
+export const existeLaPagina = (pagina: number): boolean =>
+  Number.isInteger(pagina) && pagina >= 1 && pagina <= PAGINAS;
 
 export function leerPeticiones(texto: string): readonly Peticion[] | { readonly error: string } {
   const peticiones: Peticion[] = [];
@@ -18,7 +19,7 @@ export function leerPeticiones(texto: string): readonly Peticion[] | { readonly 
     if (desde === undefined)
       return { error: `«${trozo}» no se entiende. Escribe números de página, o \`11-20\` para un informe.` };
     const [primera, ultima] = [Number(desde), Number(hasta ?? desde)];
-    if (!existe(primera) || !existe(ultima))
+    if (!existeLaPagina(primera) || !existeLaPagina(ultima))
       return { error: `El archivo tiene ${PAGINAS} páginas, de la 1 a la ${PAGINAS}, y «${trozo}» se sale.` };
     if (ultima < primera) return { error: `Un informe va hacia delante, y «${trozo}» va hacia atrás.` };
     for (let pagina = primera; pagina <= ultima; pagina += 1)

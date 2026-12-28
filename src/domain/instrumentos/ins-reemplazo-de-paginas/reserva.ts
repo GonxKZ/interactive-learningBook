@@ -2,6 +2,7 @@
  * Los marcos de la base de datos y cinco maneras de elegir cuál se vacía, las de `marcos.py`. Todas se reducen a ordenar
  * las páginas por cuál se iría antes. Con eso se dibujan igual, y se ve en qué se diferencian.
  */
+import { existeLaPagina } from './peticiones.ts';
 import type { Peticion } from './peticiones.ts';
 
 export const POLITICAS = ['lru', 'clock', 'lru2', 'lru2-recuerda', 'dos-listas'] as const;
@@ -52,7 +53,11 @@ export interface Estado {
 
 export type Accion = { readonly tipo: 'seguir' } | { readonly tipo: 'pide'; readonly pagina: number };
 
-export type Suceso =
+export type Suceso = QueOcurre & {
+  /** Las páginas a las que esto les cambia algo: el sitio en la cola, la marca, la lista o que ya no estén. */
+  readonly seMueven: readonly number[];
+};
+type QueOcurre =
   | {
       readonly tipo: 'estaba';
       readonly pagina: number;
@@ -73,9 +78,9 @@ export type Suceso =
   | { readonly tipo: 'no-existe'; readonly pagina: number }
   | { readonly tipo: 'nada-que-pedir' };
 
-export interface Paso {
+interface Paso<Ocurre = QueOcurre> {
   readonly estado: Estado;
-  readonly sucesos: readonly Suceso[];
+  readonly sucesos: readonly Ocurre[];
 }
 
 export const iniciar = ({ politica, marcos, suyos, peticiones }: Configuracion): Estado => ({
@@ -231,16 +236,35 @@ function atender(estado: Estado, peticion: Peticion): Paso {
   };
 }
 
-/** Acepta cualquier acción en cualquier estado. */
-export function reducir(estado: Estado, accion: Accion): Paso {
+function hacer(estado: Estado, accion: Accion): Paso {
   if (accion.tipo === 'pide')
-    return accion.pagina >= 1 && accion.pagina <= 24 && Number.isInteger(accion.pagina)
+    return existeLaPagina(accion.pagina)
       ? atender(estado, { pagina: accion.pagina, de: 'listas' })
       : { estado, sucesos: [{ tipo: 'no-existe', pagina: accion.pagina }] };
   const [peticion, ...pendientes] = estado.pendientes;
   return peticion === undefined
     ? { estado, sucesos: [{ tipo: 'nada-que-pedir' }] }
     : atender({ ...estado, pendientes }, peticion);
+}
+
+/** Las que cambian de sitio en la cola, de marca o de lista, y las que ya no están. */
+function lasQueSeMueven(antes: Estado, ahora: Estado): readonly number[] {
+  const como = (estado: Estado): ReadonlyMap<number, string> =>
+    new Map(
+      laCola(estado).map((una, sitio) => [
+        una.pagina,
+        [sitio, una.veces, una.ultimo, una.penultimo, aguanta(estado, una)].join(),
+      ]),
+    );
+  const [era, es] = [como(antes), como(ahora)];
+  return [...new Set([...era.keys(), ...es.keys()])].filter((pagina) => era.get(pagina) !== es.get(pagina));
+}
+
+/** Acepta cualquier acción en cualquier estado. */
+export function reducir(antes: Estado, accion: Accion): Paso<Suceso> {
+  const { estado, sucesos } = hacer(antes, accion);
+  const seMueven = lasQueSeMueven(antes, estado);
+  return { estado, sucesos: sucesos.map((suceso) => ({ ...suceso, seMueven })) };
 }
 
 export const siguiente = ({ pendientes }: Estado): Accion | null =>

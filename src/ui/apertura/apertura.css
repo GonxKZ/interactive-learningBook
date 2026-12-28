@@ -156,7 +156,8 @@
     }
   }
 
-  .plancha:is([data-cual='de-pie'], [data-cual='taza']) {
+  .plancha:is([data-cual='de-pie'], [data-cual='taza']),
+  .grabado-de-papel {
     display: none;
   }
 
@@ -1394,6 +1395,33 @@
       position: static;
       min-block-size: 0;
       margin: 0;
+      padding: 0;
+    }
+
+    .pliego__titulo {
+      --cuerpo: var(--cuerpo-prosa);
+    }
+
+    .plancha > .grabado:has(+ .grabado-de-papel) {
+      display: none;
+    }
+
+    .grabado-de-papel {
+      display: block;
+      position: absolute;
+      inset: 0;
+      inline-size: 100%;
+      block-size: 100%;
+      margin: 0;
+      /* El archivo hace de máscara: lleva la tinta en blanco. */
+      filter: invert(1);
+      mask: radial-gradient(var(--radios) at var(--en), #000 var(--firme), transparent);
+    }
+
+    /* Aunque se imprima con la película en el aire, el dibujo está en su sitio. */
+    .paginas .plancha {
+      visibility: visible !important;
+      opacity: 1 !important;
     }
 
     .pliego__titulo + .pliego__pie {

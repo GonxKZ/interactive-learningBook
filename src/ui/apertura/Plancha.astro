@@ -62,6 +62,20 @@ const vivas = CUALES.map((cual) => {
     style={vineta}
   >
     <div class="grabado" />
+    {/*
+      La del papel. Al imprimir, el navegador espera a las imágenes perezosas y no a las máscaras. Lleva dirección propia
+      porque Chrome no imprime una imagen de la que ya ha hecho una máscara.
+    */}
+    {lado === 'derecha' && cual === 'ancha' && (
+      <img
+        class="grabado-de-papel"
+        src={`${import.meta.env.BASE_URL}apertura/${cual}-claro.svg?papel`}
+        width={lamina.ancho}
+        height={lamina.alto}
+        alt=""
+        loading="lazy"
+      />
+    )}
     {lado === 'derecha' && (
       <>
         <svg class="encima" viewBox={`0 0 ${lamina.ancho} ${lamina.alto}`} aria-hidden="true">

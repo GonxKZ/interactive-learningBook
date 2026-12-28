@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import {
   cuantosArboles,
+  elQueMasVale,
   escribirArbol,
   escribirFrase,
   estaEntero,
@@ -71,6 +72,20 @@ describe('los árboles', () => {
       `10 - (2 * 5) = ${valen[0] ?? ''}`,
       `(10 - 2) * 5 = ${valen[1] ?? ''}`,
     ]);
+  });
+
+  it('de los cinco de `10 - 2 * 5 - 3`, el que más vale es 37 y los demás no llegan a la mitad', () => {
+    expect(deLaFrase('10 - 2 * 5 - 3')).toEqual([
+      '10 - (2 * (5 - 3)) = 6',
+      '10 - ((2 * 5) - 3) = 3',
+      '(10 - 2) * (5 - 3) = 16',
+      '(10 - (2 * 5)) - 3 = -3',
+      '((10 - 2) * 5) - 3 = 37',
+    ]);
+    const una = leida('10 - 2 * 5 - 3');
+    const mejor = elQueMasVale(una, todosLosArboles(0, 3));
+    expect(mejor === null ? '' : escribirArbol(una, mejor)).toBe('((10 - 2) * 5) - 3');
+    expect(elQueMasVale(leida('1 / 0'), todosLosArboles(0, 1))).toBeNull();
   });
 
   it('una división se guarda exacta, y entre cero no vale nada', () => {

@@ -197,3 +197,15 @@ export function vale(frase: Frase, arbol: Arbol): string | null {
   if (total === null) return null;
   return total.abajo === 1n ? String(total.arriba) : `${String(total.arriba)}/${String(total.abajo)}`;
 }
+
+/** El que más vale de unos árboles enteros. Los que dividen entre cero no cuentan. */
+export function elQueMasVale(frase: Frase, arboles: readonly Arbol[]): Arbol | null {
+  let mejor: { readonly arbol: Arbol; readonly total: Fraccion } | null = null;
+  for (const arbol of arboles) {
+    const total = calcular(frase, arbol);
+    if (total === null) continue;
+    if (mejor === null || total.arriba * mejor.total.abajo > mejor.total.arriba * total.abajo)
+      mejor = { arbol, total };
+  }
+  return mejor?.arbol ?? null;
+}

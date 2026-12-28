@@ -1,11 +1,16 @@
 import { registrar } from '#dominio/laboratorios/nucleo/motor.ts';
 import type { Mesa } from '#dominio/laboratorios/nucleo/motor.ts';
-import { vale } from './cuentas.ts';
-import { cuantosHay, motor } from './motor.ts';
+import { elQueMasVale, escribirArbol, vale } from './cuentas.ts';
+import { motor } from './motor.ts';
 import type { Accion, Configuracion, Estado, Suceso } from './motor.ts';
 
-const distintos = ({ frase, hechos }: Estado): number =>
-  new Set(hechos.map((arbol) => vale(frase, arbol) ?? 'nada')).size;
+/** El que más vale de los que han salido, escrito y con su resultado. */
+function elMayor({ frase, hechos }: Estado): { readonly escrito: string; readonly total: string } {
+  const arbol = elQueMasVale(frase, hechos);
+  return arbol === null
+    ? { escrito: '', total: '' }
+    : { escrito: escribirArbol(frase, arbol), total: vale(frase, arbol) ?? '' };
+}
 
 export const mesaDeDosArboles: Mesa<Configuracion, Estado, Accion, Suceso> = {
   ficha: {
@@ -44,11 +49,13 @@ export const mesaDeDosArboles: Mesa<Configuracion, Estado, Accion, Suceso> = {
       horizonte: 60,
       prediccion: {
         segun: 'esta-historia',
-        pregunta: 'Con dos operadores hay dos árboles. ¿Cuántos habrá con tres?',
-        opciones: ['Tres', 'Cinco', 'Seis'],
-        correcta: ([{ estado }]) => [3, 5, 6].indexOf(cuantosHay(estado)),
-        explicacion: ([{ estado }]) =>
-          `Si va encima el primero, quedan dos operadores a su derecha, y eso son dos árboles. Con el último pasa lo mismo al otro lado, y con el de en medio solo hay uno. En total, ${String(cuantosHay(estado))}, y salen ${String(distintos(estado))} resultados distintos.`,
+        pregunta: 'Son cinco árboles. ¿Cuánto vale el que más?',
+        opciones: ['6', '16', '37'],
+        correcta: ([{ estado }]) => ['6', '16', '37'].indexOf(elMayor(estado).total),
+        explicacion: ([{ estado }]) => {
+          const { escrito, total } = elMayor(estado);
+          return `Es \`${escrito}\`, que vale ${total}. Resta antes de multiplicar, y deja el 3 para el final. Los otros cuatro dan resultados distintos, y ninguno llega a la mitad.`;
+        },
       },
       fotogramas: [0, 3, 7, 10, 14, 18],
     },

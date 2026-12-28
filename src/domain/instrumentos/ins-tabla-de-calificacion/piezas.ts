@@ -92,7 +92,7 @@ const q = (estado: Estado): PiezaViva => ({
   explicacion: 'El puntero nuevo. Lo que deja hacer lo dice su tipo, y no lo que haya al otro lado.',
   partes: [],
   relaciones: estado.hechas.includes('convertir')
-    ? [{ tipo: 'referencia', hacia: 'p', explicacion: 'Guarda su dirección.' }]
+    ? [{ tipo: 'apunta', hacia: 'p', explicacion: 'Guarda su dirección.' }]
     : [],
 });
 
@@ -103,7 +103,7 @@ const p = (estado: Estado): PiezaViva => ({
   valor: `lleva a \`${nombreDe(estado.p, estado.a)}\``,
   explicacion: `\`&p\` es un \`${escribir(estado.de)}\`. Es el puntero que está en medio.`,
   partes: [],
-  relaciones: [{ tipo: 'referencia', hacia: estado.p, explicacion: 'Guarda su dirección.' }],
+  relaciones: [{ tipo: 'apunta', hacia: estado.p, explicacion: 'Guarda su dirección.' }],
 });
 
 const letra = (estado: Estado, cual: Exclude<Objeto, 'p'>): PiezaViva => ({

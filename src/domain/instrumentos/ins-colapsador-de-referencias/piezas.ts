@@ -105,7 +105,7 @@ const parametro = (estado: Estado): PiezaViva => ({
   termino: 'colapso-de-referencias',
   cita: { recurso: NORMA, lugar: '§9.3.4.3, párr. 6' },
   partes: [],
-  relaciones: [{ tipo: 'referencia', hacia: 'maleta', explicacion: 'Es la maleta a la que lleva.' }],
+  relaciones: [{ tipo: 'apunta', hacia: 'maleta', explicacion: 'Es la maleta a la que lleva.' }],
 });
 
 const POR_QUE: Readonly<Record<Entrega, string>> = {

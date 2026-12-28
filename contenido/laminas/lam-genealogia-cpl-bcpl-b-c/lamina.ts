@@ -14,10 +14,12 @@ const lamina: Lamina = {
     'Entre medias hubo versiones de BCPL y de B para otras máquinas, como la GE-635, y no están dibujadas.',
     'De Algol 68 llegaron la manera de componer tipos y la suma que se guarda, y de FORTRAN, el sitio en el que se escriben las declaraciones. Aquí solo se ve la línea principal.',
     'Las fechas son las de cada relato. De NB no queda ningún programa que se pueda fechar.',
+    'La lista de direcciones es la del manual de B, y hace `automatic = external + 100`. Para eso mismo, Thompson cuenta tres instrucciones, pero no las escribe. Las de aquí son las que harían falta pasando por un registro.',
   ],
   fuentes: [
     ritchie('pp. 2 a 9'),
     richards('pp. 13 y 14'),
+    { recurso: '05-1972-thompson-users-reference-to-b', lugar: '§12.0' },
     { recurso: '05-1967-richards-bcpl-reference-manual-mac-m-352', lugar: 'p. 1' },
   ],
   piezas: [
@@ -89,7 +91,8 @@ const lamina: Lamina = {
       nombre: 'La lista de direcciones',
       ingles: 'threaded code',
       categoria: 'implementacion',
-      queEs: 'Lo que genera el compilador de B en vez de instrucciones.',
+      queEs:
+        'Lo que genera el compilador de B en vez de instrucciones. Cada dirección es la de un trozo ya hecho, y `b12`, por ejemplo, es el que suma.',
       porQue:
         'El compilador no tiene que elegir instrucciones ni registros. A cambio, los programas van más despacio.',
       sinElla: 'El compilador de B habría sido más grande, y casi no cabía.',

@@ -8,7 +8,7 @@ const lamina: Lamina = {
     'La ejecución simbólica, que está en el texto. Recorre caminos en vez de estados.',
     'Lo que cuesta cada una en tiempo de máquina.',
     'Cuáles de los ciento cincuenta programas son los catorce distintos. El dibujo ha puesto los últimos.',
-    'Los estados que quedan a más de cuatro pasos. En total son 68.',
+    'Los 44 estados que quedan a más de cuatro pasos, de los 68 que hay.',
   ],
   fuentes: [
     {

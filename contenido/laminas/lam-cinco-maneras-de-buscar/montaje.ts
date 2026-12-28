@@ -62,14 +62,23 @@ interface Pieza {
   readonly luz: number;
 }
 
-/** Una tarjeta de papel con uno o dos renglones. */
-const tarjeta = ({ id, x, z, luz }: Pieza, renglones: readonly string[], mas: Mas = {}, ancho = MESA - 0.7) =>
-  caja(`${id}/tarjeta`, id, [x, SUELO, z], [ancho, 0.35, renglones.length > 1 ? 2.7 : 1.7], 'papel', {
+/** Una tarjeta de papel con uno o dos renglones. Si alguno es largo, la letra se encoge y no toca los bordes. */
+function tarjeta(
+  { id, x, z, luz }: Pieza,
+  renglones: readonly string[],
+  mas: Mas = {},
+  ancho = MESA - 0.7,
+): Solido {
+  // Una letra de código ocupa 0,43 veces su cuerpo.
+  const largo = 0.43 * Math.max(...renglones.map((texto) => texto.length));
+  const cuerpo = Math.min(CUERPO, (ancho - 0.7) / largo);
+  return caja(`${id}/tarjeta`, id, [x, SUELO, z], [ancho, 0.35, renglones.length > 1 ? 2.7 : 1.7], 'papel', {
     ...SUBE,
     luz,
-    impresos: renglones.map((texto, i) => letra(texto, CUERPO, [0, (i - (renglones.length - 1) / 2) * 1.25])),
+    impresos: renglones.map((texto, i) => letra(texto, cuerpo, [0, (i - (renglones.length - 1) / 2) * 1.25])),
     ...mas,
   });
+}
 
 /** Un fondo algo más oscuro, para que se vea hasta dónde llega lo que hay encima. */
 const fondo = ({ id, x, z }: Pieza, que: Que): Solido =>
@@ -366,7 +375,7 @@ const LLEVA: Readonly<Record<Manera, Readonly<Record<Que, (pieza: Pieza) => read
     ve: (pieza) => [
       fondo(pieza, 've'),
       ...vivas({ ...pieza, x: pieza.x - 1.9 }, SIN_MIRAR),
-      tarjeta({ ...pieza, x: pieza.x + 2.4 }, ['con -1'], {}, 3.6),
+      tarjeta({ ...pieza, x: pieza.x + 2.15 }, ['con -1'], {}, 4.1),
     ],
     calla: (pieza) => [
       fondo(pieza, 'calla'),

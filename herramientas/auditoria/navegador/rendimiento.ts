@@ -67,6 +67,8 @@ async function usar(navegador: Browser, url: string): Promise<Uso> {
     const codigo = (await Promise.all(pesos)).reduce((suma, peso) => suma + peso, 0);
 
     await pagina.evaluate(() => {
+      // TypeScript no conoce todavía `durationThreshold`, y Chrome sí.
+      const que = { type: 'event', buffered: true, durationThreshold: 16 };
       const gestos = new Map<number, number>();
       Object.assign(window, { gestos });
       new PerformanceObserver((lista) => {
@@ -74,7 +76,7 @@ async function usar(navegador: Browser, url: string): Promise<Uso> {
           if (!(suceso instanceof PerformanceEventTiming) || suceso.interactionId === 0) continue;
           gestos.set(suceso.interactionId, Math.max(gestos.get(suceso.interactionId) ?? 0, suceso.duration));
         }
-      }).observe({ type: 'event', buffered: true, durationThreshold: 16 });
+      }).observe(que);
     });
     for (const tecla of ['ArrowRight', 'ArrowRight', 'ArrowRight', 'ArrowLeft', 'Tab']) {
       await pagina.keyboard.press(tecla);

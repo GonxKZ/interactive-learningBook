@@ -168,6 +168,85 @@ describe('por qué un valor no llega a una referencia', () => {
   });
 });
 
+describe('con `nullptr` y con los textos de la biblioteca', () => {
+  const TEXTOS = `${V} extern std::string cad; extern std::string_view vis;`;
+  const conEl = (parametro: string) => `${TEXTOS} template <class T> int f(T x, ${parametro} y);`;
+
+  it.each([
+    // La trampa de siempre: un puntero pasa a `bool` sin constructor, y a un `std::string` no.
+    ['T x, std::string_view y', 'T x, bool y', 'f(i, "hola");', 2],
+    ['T x, std::string_view y', 'T x, bool y', 'f(i, cad);', 1],
+    ['T x, std::string y', 'T x, std::string_view y', 'f(i, cad);', 1],
+    ['T x, std::string y', 'T x, std::string_view y', 'f(i, vis);', 2],
+    ['T x, bool y', 'T x, int *y', 'f(i, nullptr);', 2],
+    ['T x, std::nullptr_t y', 'T x, int *y', 'f(i, nullptr);', 1],
+  ])('entre `f(%s)` y `f(%s)`, `%s`', (primera, segunda, linea, cual) => {
+    expect(eleccionDe(`${TEXTOS} ${una(primera, segunda)}`, linea)).toMatch(new RegExp(`^${cual} por`, 'u'));
+  });
+
+  it('un texto entre comillas llega igual de bien a un `std::string` que a un `std::string_view`', () => {
+    const dos = `${TEXTOS} ${una('T x, const std::string &y', 'T x, std::string_view y')}`;
+    expect(eleccionDe(dos, 'f(i, "hola");')).toMatch(/^empatan/u);
+  });
+
+  it('`nullptr` no pasa a `bool` en una llamada, y se dice qué lo distingue de un puntero', () => {
+    const deUnPuntero = 'Un puntero sí lo haría, pero `nullptr` tiene un tipo propio.';
+    expect(porQueNo(conEl('bool'), 'f(i, nullptr);')).toBe(
+      `ligadura: \`nullptr\` es un prvalue de tipo \`std::nullptr_t\`, y no se convierte en \`bool\`. ${deUnPuntero}`,
+    );
+    expect(porQueNo(conEl('const bool &'), 'f(i, nullptr);')).toBe(
+      `ligadura: El parámetro queda en \`const bool &\`, y \`nullptr\`, que es un prvalue de tipo \`std::nullptr_t\`, no se convierte en \`bool\`. ${deUnPuntero}`,
+    );
+    expect(porQueNo(conEl('bool'), 'f(i, p);')).toBe('vale');
+  });
+
+  it.each([
+    ['int', 'nullptr', '`std::nullptr_t`, y no se convierte en `int`.'],
+    ['std::nullptr_t', 'p', '`int *`, y no se convierte en `std::nullptr_t`.'],
+    ['std::string', '7', '`int`, y no se convierte en `std::string`.'],
+    ['std::string', 'vis', '`std::string_view`, y no se convierte en `std::string`.'],
+    ['const char *', 'cad', '`std::string`, y no se convierte en `const char *`.'],
+    ['const std::string &', '7', '`int`, no se convierte en `std::string`.'],
+    ['std::string &&', 'i', '`int`, no se convierte en `std::string`.'],
+    ['std::string &&', 'cad', '`std::string`. Un `&&` no se liga a un lvalue.'],
+    ['std::string_view &', 'cad', '`std::string`. Un `&` sin `const` pide un lvalue de su mismo tipo.'],
+    ['std::byte', '7', '`int`, y no se convierte en `std::byte`.'],
+  ])('a `%s` no se llega con `%s`', (parametro, dado, porque) => {
+    const suyo = porQueNo(conEl(parametro), `f(i, ${dado});`);
+    expect(suyo).toMatch(/^ligadura: /u);
+    expect(suyo.endsWith(porque), suyo).toBe(true);
+  });
+
+  it('hacer un texto con un puntero nulo depende de la edición, y no se contesta', () => {
+    for (const dado of ['nullptr', '0'])
+      expect(porQueNo(conEl('std::string'), `f(i, ${dado});`)).toBe(
+        `limite: \`${dado}\` vale aquí como puntero nulo, y hacer con él un \`std::string\` compila en C++20 y deja de compilar en C++23. Prueba con otro valor.`,
+      );
+    expect(porQueNo(conEl('const std::string_view &'), 'f(i, nullptr);')).toMatch(
+      /^limite: .*`std::string_view`/u,
+    );
+    // Si hay que ligarse a uno que ya exista, da igual cómo se haga: no vale en ninguna.
+    expect(porQueNo(conEl('std::string &'), 'f(i, nullptr);')).toMatch(/^ligadura: /u);
+  });
+
+  it('dentro de una lista se mira lo mismo', () => {
+    const lista = conEl('std::initializer_list<std::string_view>');
+    expect(porQueNo(lista, 'f(i, {"a", cad, vis});')).toBe('vale');
+    expect(porQueNo(lista, 'f(i, {"a", 7});')).toBe('ligadura: `7` no se convierte en `std::string_view`.');
+    expect(porQueNo(lista, 'f(i, {"a", nullptr});')).toMatch(/^limite: `nullptr` vale aquí/u);
+  });
+
+  it('de las demás clases de la biblioteca sigue sin saberse', () => {
+    for (const [parametro, dado] of [
+      ['std::optional<int>', '7'],
+      ['std::initializer_list<std::optional<int>>', '{7}'],
+    ] as const)
+      expect(porQueNo(conEl(parametro), `f(i, ${dado});`)).toBe(
+        'limite: Esta mesa no sabe si un `int` se convierte en `std::optional<int>`.',
+      );
+  });
+});
+
 describe('entre las guías de una clase', () => {
   it.each([
     [

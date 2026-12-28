@@ -11,7 +11,7 @@
   "fueraDeLaMesa": 56,
   "malEscritos": 15,
   "rarezas": 1,
-  "escogidas": 1366,
+  "escogidas": 1439,
   "diferencias": 0,
   "sinSaber": [
     {
@@ -649,6 +649,30 @@
     {
       "cabecera": "extern std::pair<int, double> par;\ntemplate <class A, class B> struct Par { A a; B b; }; template <class A, class B> using Vuelta = Par<B, A>; extern Par<int, char> par; template <class T, class U> void f(Vuelta<T, U> x);",
       "linea": "f<int, char>(par);"
+    },
+    {
+      "cabecera": "extern int i;\nextern std::string cad; extern std::string_view vis; template <class T> void f(T x, std::string y);",
+      "linea": "f(i, nullptr);"
+    },
+    {
+      "cabecera": "extern int i;\nextern std::string cad; extern std::string_view vis; template <class T> void f(T x, std::string y);",
+      "linea": "f(i, 0);"
+    },
+    {
+      "cabecera": "extern int i;\nextern std::string cad; extern std::string_view vis; template <class T> void f(T x, std::string_view y);",
+      "linea": "f(i, nullptr);"
+    },
+    {
+      "cabecera": "extern int i;\nextern std::string cad; extern std::string_view vis; template <class T> void f(T x, std::string_view y);",
+      "linea": "f(i, 0);"
+    },
+    {
+      "cabecera": "extern int i;\nextern std::string cad; extern std::string_view vis; template <class T> void f(std::initializer_list<std::string_view> x, T y);",
+      "linea": "f({\"a\", nullptr}, i);"
+    },
+    {
+      "cabecera": "extern int i;\nextern std::string cad; extern std::string_view vis; template <class T> void f(std::initializer_list<std::string> x, T y);",
+      "linea": "f({\"a\", 0}, i);"
     }
   ],
   "muestra": [

@@ -13,7 +13,7 @@ import { decltypeDe, juzgar } from './categorias.ts';
 import type { Juicio } from './categorias.ts';
 import { comprobar, exigir, laQueFalla, losArgumentos, sinTodosSusArgumentos } from './condiciones.ts';
 import type { Condicion } from './condiciones.ts';
-import { convertir, EN_LOS_PUNTOS, esClase, similares } from './conversiones.ts';
+import { convertir, EN_LOS_PUNTOS, esClase, esNulo, similares } from './conversiones.ts';
 import type { Categoria, Conversion, Operando } from './conversiones.ts';
 import { estrecha } from './estrechar.ts';
 import { desglosar, escribirValor, huecosDe, mismoValor, rellenar } from './huecos.ts';
@@ -24,7 +24,7 @@ import { dondeChoca, enPaquete, respuestasDe, sinConvertirElementos, superponer 
 import type { CapaPuesta, Respuesta } from './superponer.ts';
 import { loQueNoSeSabe } from './taller.ts';
 import type { Pedido, Taller } from './taller.ts';
-import { calificar, cvDe, escribirTipo, esVoid, mismoTipo, sinCv } from './tipos.ts';
+import { calificar, cvDe, escribirTipo, esVoid, mismoTipo, sinCv, SIN_CV } from './tipos.ts';
 import type { Referencia, Tipo, TipoFuncion } from './tipos.ts';
 
 // ─── Los argumentos ─────────────────────────────────────────────────────────────────────────────
@@ -970,7 +970,10 @@ function loQueDevuelve(
 
 /** Un nombre del que aquí no se conocen los constructores: de la biblioteca o de una plantilla. */
 const esOpaca = (tipo: Tipo, taller: Taller): boolean =>
-  esClase(tipo) && tipo.clase === 'nombrado' && !taller.significado.completas.has(tipo.nombre);
+  esClase(tipo) &&
+  tipo.clase === 'nombrado' &&
+  !DE_LA_BIBLIOTECA.has(tipo.nombre) &&
+  !taller.significado.completas.has(tipo.nombre);
 
 /** Lo que hay detrás de un puntero, o el propio tipo: un `D *` se convierte en `B *` si `D` hereda de `B`. */
 const loApuntado = (tipo: Tipo): Tipo => (tipo.clase === 'puntero' ? tipo.a : tipo);
@@ -989,6 +992,34 @@ const esLaListaDeOtro = (hacia: Tipo, desde: Tipo): boolean =>
   hacia.clase === 'nombrado' &&
   hacia.nombre.startsWith('std::initializer_list<') &&
   (desde.clase !== 'nombrado' || !esClase(desde));
+
+/** Por qué no se puede contestar si un valor llega a un tipo, o `null` si se puede. */
+function sinContestar(
+  texto: string,
+  operando: Operando,
+  hacia: Tipo,
+  suya: Conversion | null,
+  taller: Taller,
+): string | null {
+  const directo = sinCv(hacia.clase === 'referencia' ? hacia.a : hacia);
+  const a = escribirTipo(directo);
+  // El constructor que recibe un puntero nulo está borrado desde C++23 ([basic.string.general]).
+  if (suya !== null)
+    return operando.nulo && suya.rango === 'constructor' && DE_LA_BIBLIOTECA.has(a)
+      ? `\`${texto}\` vale aquí como puntero nulo, y hacer con él un \`${a}\` compila en C++20 y deja de compilar en C++23. Prueba con otro valor.`
+      : null;
+  const seSabe = mismoTipo(directo, sinCv(operando.tipo))
+    ? hacia.clase === 'referencia' || !seCopiaASuManera(directo, taller)
+    : esLaListaDeOtro(directo, operando.tipo) ||
+      !(
+        esOpaca(directo, taller) ||
+        esOpaca(operando.tipo, taller) ||
+        taller.hereda(loApuntado(operando.tipo))
+      );
+  return seSabe
+    ? null
+    : `Esta mesa no sabe si un \`${escribirTipo(operando.tipo)}\` se convierte en \`${a}\`.`;
+}
 
 function ligar(
   deduccion: Deduccion,
@@ -1025,33 +1056,23 @@ function ligar(
     }
     if (operando === null) continue;
     const suya = convertir(operando, parametro, constructoresDe(taller));
-    if (suya !== null) {
+    const limite = sinContestar(texto, operando, parametro, suya, taller);
+    if (suya !== null && limite === null) {
       llegadas.push(suya);
       continue;
     }
-    const directo = parametro.clase === 'referencia' ? parametro.a : parametro;
-    const desconocida = mismoTipo(sinCv(directo), sinCv(operando.tipo))
-      ? parametro.clase !== 'referencia' && seCopiaASuManera(directo, taller)
-      : !esLaListaDeOtro(directo, operando.tipo) &&
-        (esOpaca(directo, taller) ||
-          esOpaca(operando.tipo, taller) ||
-          taller.hereda(loApuntado(operando.tipo)));
     return {
       ...deduccion,
       llegadas,
-      fallo: desconocida
-        ? fallo(
-            'limite',
-            `Esta mesa no sabe si un \`${escribirTipo(operando.tipo)}\` se convierte en \`${escribirTipo(directo)}\`.`,
-            null,
-            parejas,
-          )
-        : fallo(
-            'ligadura',
-            noLlega(texto, operando, parametro),
-            parametro.clase === 'referencia' ? '[dcl.init.ref] ¶5' : '[over.match.viable] ¶4',
-            parejas,
-          ),
+      fallo:
+        limite === null
+          ? fallo(
+              'ligadura',
+              noLlega(texto, operando, parametro),
+              parametro.clase === 'referencia' ? '[dcl.init.ref] ¶5' : '[over.match.viable] ¶4',
+              parejas,
+            )
+          : fallo('limite', limite, null, parejas),
     };
   }
   return { ...deduccion, llegadas };
@@ -1059,12 +1080,18 @@ function ligar(
 
 function noLlega(texto: string, { tipo, categoria }: Operando, parametro: Tipo): string {
   const loQueEs = `es un ${categoria} de tipo ${comoSeEscribe(tipo)}`;
+  // Es lo primero que extraña: un puntero sí pasa a `bool`.
+  const porSerNulo = (hacia: Tipo): string =>
+    esNulo(tipo) && escribirTipo(hacia) === 'bool'
+      ? ' Un puntero sí lo haría, pero `nullptr` tiene un tipo propio.'
+      : '';
   if (parametro.clase !== 'referencia')
-    return `\`${texto}\` ${loQueEs}, y no se convierte en ${comoSeEscribe(parametro)}.`;
+    return `\`${texto}\` ${loQueEs}, y no se convierte en ${comoSeEscribe(parametro)}.${porSerNulo(parametro)}`;
   const queda = `El parámetro queda en ${comoSeEscribe(parametro)}, y \`${texto}\``;
   const motivo = noSeLiga(parametro, tipo, categoria);
+  const referido = sinCv(parametro.a);
   return motivo === null
-    ? `${queda}, que ${loQueEs}, no se convierte en ${comoSeEscribe(sinCv(parametro.a))}.`
+    ? `${queda}, que ${loQueEs}, no se convierte en ${comoSeEscribe(referido)}.${porSerNulo(referido)}`
     : `${queda} ${loQueEs}. ${motivo}`;
 }
 
@@ -1131,6 +1158,8 @@ function elElemento(
   if (lista !== null) return ligarLista(hacia, lista, texto, taller, parejas);
   if (operando === null || mismoTipo(sinCv(operando.tipo), hacia)) return null;
   const suya = convertir(operando, hacia, constructoresDe(taller));
+  const limite = sinContestar(texto, operando, hacia, suya, taller);
+  if (limite !== null) return fallo('limite', limite, null, parejas);
   if (suya === null)
     return fallo(
       'ligadura',
@@ -1170,16 +1199,10 @@ export function siSeEstrecha(
       );
 }
 
-/** `std::string` se hace con un texto entre comillas ([basic.string.general]). Es la única que hace falta aquí. */
-const DE_UN_TEXTO: TipoFuncion = {
+/** Un constructor con un solo parámetro. */
+const recibe = (tipo: Tipo): TipoFuncion => ({
   clase: 'funcion',
-  parametros: [
-    {
-      tipo: { clase: 'puntero', a: { clase: 'fundamental', nombre: 'char', cv: ['const'] }, cv: [] },
-      cvPropio: [],
-      paquete: false,
-    },
-  ],
+  parametros: [{ tipo, cvPropio: [], paquete: false }],
   variadica: false,
   cv: [],
   referencia: null,
@@ -1187,24 +1210,48 @@ const DE_UN_TEXTO: TipoFuncion = {
   noexcept: '',
   retornoFinal: false,
   devuelve: null,
-};
+});
+
+const UN_TEXTO = recibe({
+  clase: 'puntero',
+  a: { clase: 'fundamental', nombre: 'char', cv: ['const'] },
+  cv: SIN_CV,
+});
+const UNA_CADENA = recibe({
+  clase: 'nombrado',
+  nombre: 'std::string',
+  clave: null,
+  completo: true,
+  cv: SIN_CV,
+});
+
+/**
+ * Los tipos de la biblioteca de los que se sabe desde qué se llega a ellos sin pedirlo. A un `std::string_view` se
+ * llega desde un `std::string` por una función que tiene la cadena ([string.accessors] ¶7), y al elegir cuenta igual que
+ * un constructor.
+ */
+const DE_LA_BIBLIOTECA: ReadonlyMap<string, readonly TipoFuncion[]> = new Map([
+  ['std::nullptr_t', []],
+  ['std::byte', []],
+  ['std::string', [UN_TEXTO]],
+  ['std::string_view', [UN_TEXTO, UNA_CADENA]],
+]);
 
 /** Los constructores de una clase que valen para convertir. */
 const constructoresDe =
   ({ significado }: Taller) =>
   (clase: string): readonly TipoFuncion[] =>
-    clase === 'std::string'
-      ? [DE_UN_TEXTO]
-      : significado.declarados.flatMap(({ que, ruta, nombre, sueltas, lectura: { tipo } }) =>
-          que === 'constructor' &&
-          `${clase}::` === ruta &&
-          nombre === clase.split('::').at(-1) &&
-          tipo?.clase === 'funcion' &&
-          tipo.parametros.length > 0 &&
-          !sueltas.some((una) => una.startsWith('explicit'))
-            ? [tipo]
-            : [],
-        );
+    DE_LA_BIBLIOTECA.get(clase) ??
+    significado.declarados.flatMap(({ que, ruta, nombre, sueltas, lectura: { tipo } }) =>
+      que === 'constructor' &&
+      `${clase}::` === ruta &&
+      nombre === clase.split('::').at(-1) &&
+      tipo?.clase === 'funcion' &&
+      tipo.parametros.length > 0 &&
+      !sueltas.some((una) => una.startsWith('explicit'))
+        ? [tipo]
+        : [],
+    );
 
 /** `decltype(auto) x = e;`: aquí no hay molde. Se copia el tipo tal como se declaró, o la categoría ([dcl.type.auto.deduct] ¶4). */
 export const conDecltypeAuto = (juicio: Juicio): Tipo => decltypeDe(juicio).sinParentesis;

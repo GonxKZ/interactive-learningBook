@@ -47,7 +47,7 @@ describe('lo que escribe el lector', () => {
       'template <class T> concept Suma = requires (T a) { a + a; requires sizeof(T) == 8; };\ntemplate <Suma T> void f(T x);',
       'f(i);',
     ],
-    ['no-se-sabe', 'template <class T> void f(T x, std::string y);', 'f(i, s);'],
+    ['no-se-sabe', 'template <class T> void f(T x, std::optional<int> y);', 'f(i, s);'],
     ['una-clase', 'template <class T> struct Caja { Caja(T); Caja(const T &); };', 'Caja c(3);'],
     ['una-lista', 'template <class T, int N> void f(const T (&x)[N]);', 'f({1, 2});'],
     ['un-hueco-sin-nadie', 'template <class T, class U> void f(T x);', 'f(i);'],

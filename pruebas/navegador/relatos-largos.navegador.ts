@@ -43,6 +43,12 @@ async function tocar(page: Page, boton: Locator): Promise<void> {
   if (caja !== null) await page.mouse.click(caja.x + caja.width / 2, caja.y + caja.height / 2);
 }
 
+/** Como lo pide quien agranda la letra en los ajustes de su navegador. */
+async function ponerLetra(page: Page, letra: number): Promise<void> {
+  const chrome = await page.context().newCDPSession(page);
+  await chrome.send('Page.setFontSizes', { fontSizes: { standard: (16 * letra) / 100 } });
+}
+
 /** Abre la lámina con un relato larguísimo en una de sus piezas, y devuelve el nombre con el que se va a ella. */
 async function preparar(
   page: Page,
@@ -54,9 +60,7 @@ async function preparar(
     tipo === 'webgl2' ? null : pedir(tipo, ...orden),
   );
   await page.setViewportSize({ width, height });
-  // Como lo pide quien agranda la letra en los ajustes de su navegador.
-  const chrome = await page.context().newCDPSession(page);
-  await chrome.send('Page.setFontSizes', { fontSizes: { standard: (16 * letra) / 100 } });
+  await ponerLetra(page, letra);
   await page.goto(`${servidor.origen}/libro/dram/#lam-celda-dram`);
   const lamina = page.locator('.levantable');
   await expect(lamina).toHaveAttribute('data-viva', '');
@@ -249,6 +253,17 @@ test('al esconderse la barra del navegador caben más líneas, y no se vuelve a 
   await expect.poll(async () => (await leer(page)).vistas).not.toEqual(antes.vistas);
   await expect(cuenta(page)).toHaveText(/^2 de /u);
   await page.setViewportSize({ width: 390, height: 790 });
+  await expect.poll(() => leer(page)).toEqual(antes);
+});
+
+test('al agrandar la letra se sigue por la primera palabra que se estaba leyendo', async ({ page }) => {
+  await abrir(page, [390, 844], 100);
+  for (let i = 0; i < 2; i += 1) await tocar(page, sigue(page));
+  const antes = await leer(page);
+  await ponerLetra(page, 200);
+  await expect.poll(async () => (await leer(page)).vistas.length).toBeLessThan(antes.vistas.length / 2);
+  await expect.poll(async () => (await leer(page)).vistas).toContain(antes.vistas[0]);
+  await ponerLetra(page, 100);
   await expect.poll(() => leer(page)).toEqual(antes);
 });
 

@@ -56,8 +56,13 @@ interface Lugar {
   readonly primera: Range;
   /** Otra que está a un cuarto de la hoja, o la última si no llega tan abajo. */
   readonly masAbajo: Range;
-  /** Lo que medía de ancho el texto. */
+  /** Las letras que cabían a lo ancho. */
   readonly ancho: number;
+}
+
+/** Las letras que caben a lo ancho, a una por cada cuerpo. Cambia al girar el teléfono y al agrandar la letra. */
+function anchoDe(texto: HTMLElement): number {
+  return texto.clientWidth / Number.parseFloat(getComputedStyle(texto).fontSize);
 }
 
 /** Las letras que se ven, en el orden en que se leen, y a qué altura está cada una. Los espacios pueden no ocupar nada. */
@@ -83,7 +88,7 @@ function* letrasALaVista(texto: HTMLElement): Generator<{ readonly letra: Range;
 
 function lugarDe(texto: HTMLElement): Lugar | null {
   const { top, height } = texto.getBoundingClientRect();
-  const ancho = texto.clientWidth;
+  const ancho = anchoDe(texto);
   let lugar: Lugar | null = null;
   for (const { letra, arriba } of letrasALaVista(texto)) {
     lugar = { primera: lugar?.primera ?? letra, masAbajo: letra, ancho };
@@ -143,13 +148,14 @@ export function ponerVuelta(
   };
 
   /**
-   * En qué hoja se sigue leyendo. Al girar el teléfono cambia el ancho, y se va a la que tenga la primera letra, para no
-   * saltarse nada. Con el mismo ancho caben unas líneas más o menos. Entonces esa letra puede haberse quedado al final de
-   * la hoja anterior, casi todo lo demás sigue en la que se estaba leyendo, y se busca la de más abajo.
+   * En qué hoja se sigue leyendo. Si caben otras letras a lo ancho, porque se ha girado el teléfono o se ha agrandado la
+   * letra, se va a la que tenga la primera, para no saltarse nada. Si caben las mismas, lo que cambia son unas líneas.
+   * Entonces la primera puede haberse quedado al final de la hoja anterior, casi todo lo demás sigue en la que se estaba
+   * leyendo, y se busca la de más abajo.
    */
   const dondeSigue = (texto: HTMLElement): number => {
     if (lugar === null) return 0;
-    return hojaDe(texto, texto.clientWidth === lugar.ancho ? lugar.masAbajo : lugar.primera) ?? 0;
+    return hojaDe(texto, anchoDe(texto) === lugar.ancho ? lugar.masAbajo : lugar.primera) ?? 0;
   };
 
   const medir = (): void => {

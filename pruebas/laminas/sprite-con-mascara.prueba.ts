@@ -109,7 +109,7 @@ describe('lo que hace el programa', () => {
           .filter((sitio) => sePinta(sitio, regla))
           .map(({ columna, fila }) => ({ columna: en.columna + columna, fila: en.fila + fila }))
           .filter(({ columna, fila }) => columna < ANCHO && fila < ALTO)
-          .map(direccionDe),
+          .map((sitio) => direccionDe(sitio)),
       );
       expect(imagen).toHaveLength(ANCHO * ALTO);
       imagen.forEach((casilla, i) => {

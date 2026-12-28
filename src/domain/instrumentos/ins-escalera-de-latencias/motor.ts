@@ -22,7 +22,7 @@ export interface Peldano extends Readonly<Record<Maquina, Lectura>> {
 export const PELDANOS: readonly Peldano[] = [
   { cadena: '16 KiB', cpu: { sitio: 'L1', ns: 1.4 }, gpu: { sitio: 'L1', ns: 16 } },
   { cadena: '1 MiB', cpu: { sitio: 'L2', ns: 8.1 }, gpu: { sitio: 'L2', ns: 110 } },
-  { cadena: '256 MiB', cpu: { sitio: 'memoria', ns: 112 }, gpu: { sitio: 'memoria', ns: 261 } },
+  { cadena: '256 MiB', cpu: { sitio: 'DRAM', ns: 112 }, gpu: { sitio: 'DRAM', ns: 261 } },
 ];
 const LA_MAS_CORTA = Math.min(...PELDANOS.map(({ cpu }) => cpu.ns));
 
@@ -58,6 +58,10 @@ const conMinutos = (segundos: number): string => {
 export const SEGUNDO = LA_MAS_CORTA;
 export const tiempoEscrito = (ns: number, { enSegundos }: Configuracion): string =>
   enSegundos ? conMinutos(Math.round(ns / LA_MAS_CORTA)) : `${numeroEscrito(ns)} ns`;
+
+/** Lo mismo en corto, para escribirlo en un peldaño. */
+export const enElPeldano = (ns: number, { enSegundos }: Configuracion): string =>
+  enSegundos ? `${String(Math.round(ns / LA_MAS_CORTA))} s` : `${numeroEscrito(ns)} ns`;
 
 /** Cuántas veces más tarda la GPU en ese peldaño. */
 export const vecesEn = ({ cpu, gpu }: Peldano): number => gpu.ns / cpu.ns;
@@ -103,7 +107,7 @@ function decirPeldano(estado: Estado, maquina: Maquina, cual: number): Dicho | n
     explicacion:
       maquina === 'cpu' && sitio === 'L2'
         ? 'La L2 de cada núcleo mide un mega, justo lo que la cadena. Un trozo se le sale y hay que traerlo de la L3.'
-        : sitio === 'memoria'
+        : sitio === 'DRAM'
           ? 'No cabe en ninguna caché, y cada casilla se trae de la memoria.'
           : `La cadena cabe entera en la ${sitio}.`,
     relaciones: seIgualan

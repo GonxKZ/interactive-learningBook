@@ -41,7 +41,7 @@ const EN_X: EjeEscrito = {
   // Un poco más allá del último, para que su rótulo quepa.
   hasta: 3 * MAS_NUMEROS,
   multiplica: true,
-  base: 1000,
+  base: 10_000,
   escribir: (numeros) => (numeros >= 1e6 ? `${numeroEscrito(numeros / 1e6)} M` : numeroEscrito(numeros)),
 };
 /** Cabe hasta lo que tarda un hilo de la CPU con cien senos de cada uno de los cien millones. */

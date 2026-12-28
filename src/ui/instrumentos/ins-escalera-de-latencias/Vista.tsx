@@ -5,6 +5,7 @@
 import { mesaDeLaEscalera } from '#dominio/instrumentos/ins-escalera-de-latencias/instrumento.ts';
 import {
   deAbajoArriba,
+  enElPeldano,
   idDeCarrera,
   idDePeldano,
   MAQUINAS,
@@ -26,8 +27,8 @@ import { lugarEn } from '../formas/ejes.ts';
 type Props = PropsDeVista<typeof mesaDeLaEscalera>;
 type Con = Pick<Props, 'estado' | 'pieza'>;
 
-/** Hasta mil, para que al peldaño más alto le quede sitio encima. */
-const EJE = { desde: 1, hasta: 1000, multiplica: true };
+/** Se deja sitio encima del peldaño más alto, para su rótulo. */
+const EJE = { desde: 1, hasta: 600, multiplica: true };
 const aLaAltura = (ns: number): Medidas => ({ '--y': lugarEn(EJE, ns) });
 /** Lo que mide cada unidad de las que se escriben, en nanosegundos, y dónde van las rayas. */
 const unidadDe = ({ enSegundos }: Estado): number => (enSegundos ? SEGUNDO : 1);
@@ -62,7 +63,7 @@ function Escaleras({ estado, pieza }: Con) {
                 {...pieza(idDePeldano(maquina, cual))}
               >
                 <b data-valor>
-                  {peldano[maquina].sitio}, {tiempoEscrito(peldano[maquina].ns, estado)}
+                  {peldano[maquina].sitio}, {enElPeldano(peldano[maquina].ns, estado)}
                 </b>
               </span>
             ))}

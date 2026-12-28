@@ -1,10 +1,10 @@
-Un servidor guarda en memoria las páginas que acaba de servir, para no tener que volver a hacerlas si alguien las pide otra vez. De vez en cuando llega una versión nueva de alguna y la vieja se tira. Este programa hace solo eso. En cada vuelta cambia una página de la tabla y lee otra, y apunta cuánto ha durado la vuelta más larga:
+Un servidor guarda en memoria las páginas que acaba de servir, para no tener que volver a hacerlas si alguien las pide otra vez, y cuando llega una versión nueva de alguna tira la vieja. Este programa hace solo eso. En cada vuelta cambia una página de la tabla y lee otra, y apunta cuánto ha durado la vuelta más larga:
 
 <Codigo ejemplo="recoleccion-concurrente/pausas" archivo="Cache.java" region="renovar" />
 
-El número que recibe es el de páginas que hay guardadas a la vez. Lo demás no cambia. Siempre son cuatro millones de vueltas y siempre crea lo mismo.
+El número que recibe es el de páginas que hay guardadas a la vez. Todo lo demás es igual, porque siempre da cuatro millones de vueltas y siempre crea lo mismo.
 
-Lo he ejecutado con cuatro recolectores. A Parallel y a G1 ya los conoces del <C id="recoleccion-generacional">capítulo anterior</C>. Shenandoah y ZGC vienen también con OpenJDK, y se hicieron para los programas que no se pueden permitir una pausa larga.
+Lo he ejecutado con cuatro recolectores. A Parallel y a G1 ya los conoces del <C id="recoleccion-generacional">capítulo anterior</C>, y los otros dos, Shenandoah y ZGC, vienen también con OpenJDK y se hicieron para los programas que no se pueden permitir una pausa larga.
 
 <Predice
   id="mas-paginas-vivas"
@@ -22,31 +22,31 @@ Lo he ejecutado con cuatro recolectores. A Parallel y a G1 ya los conoces del <C
   </Respuesta>
 </Predice>
 
-Con Parallel y con G1, las 450 000 páginas cuestan bastante más que las 50 000. Shenandoah y ZGC casi siempre se paran menos de una décima de milisegundo, haya las que haya. A Shenandoah se le escapa alguna de varios milisegundos, y tampoco crece con el montón.
+Con Parallel y con G1, las 450 000 páginas cuestan bastante más que las 50 000. Shenandoah y ZGC, en cambio, casi siempre se paran menos de una décima de milisegundo, haya las que haya. A Shenandoah se le escapa alguna de varios milisegundos, pero esas tampoco crecen con el montón.
 
 ## Lo que se hace con el programa parado
 
 <Desarrolla tema="pausas-y-tamano-del-monton" />
 
-Los recolectores de los capítulos anteriores paran el programa, recorren lo que sigue vivo, lo mudan y corrigen las referencias. Aquí se puede calcular cuánto es eso. Cada página son cuatro objetos. La `Pagina` ocupa 24 bytes, su array 80, el `Integer` de la clave 16 y el nodo de la tabla que los une 32 (de dónde salen esas cuentas está en <C id="objetos-en-java" />). Son 152 bytes. Con 450 000 páginas hay 1 800 000 objetos vivos, que ocupan 65 MiB, y el array de la propia tabla añade otros 4. Esto es lo que apunta Parallel la primera vez que recoge el montón entero:
+Los recolectores de los capítulos anteriores paran el programa, recorren lo que sigue vivo, lo mudan y corrigen las referencias, y en este programa se puede calcular con lápiz cuánto es eso. Cada página son cuatro objetos, la `Pagina`, de 24 bytes, su array, de 80, el `Integer` de la clave, de 16, y el nodo de la tabla que los une, de 32 (de dónde salen esas cuentas está en <C id="objetos-en-java" />). Suman 152 bytes. Con 450 000 páginas hay entonces 1 800 000 objetos vivos, que ocupan 65 MiB, y el array de la propia tabla añade otros 4. Esto es lo que apunta Parallel la primera vez que recoge el montón entero:
 
 <Salida ejemplo="recoleccion-concurrente/registro" paso="completa" />
 
-De 198 MiB ocupados quedan 70, que son los que nos salían. Los otros 128 eran páginas viejas. Ha tardado 303 ms, unos 170 ns por cada objeto vivo, contando con que hay que ir a buscarlo a la memoria, marcarlo, mudarlo y corregir quien lo señala. Con diez veces más páginas habría diez veces más objetos, y la pausa pasaría de largo los dos segundos.
+De 198 MiB ocupados quedan 70, que son los que nos salían, y los otros 128 eran páginas viejas. Ha tardado 303 ms, unos 170 ns por cada objeto vivo, porque a cada uno hay que ir a buscarlo a la memoria, marcarlo, mudarlo y corregir todo lo que llevaba a él. Con diez veces más páginas habría diez veces más objetos, y la pausa pasaría de largo los dos segundos.
 
 Eso es lo que crece con lo vivo. Un recolector que barre, como el de <C id="recolectar-basura" />, tiene además una parte que crece con el montón entero, porque pasa también por la basura.
 
-Mientras tanto no contesta nadie. A un servidor que recibe mil peticiones por segundo se le juntan 303 en esa pausa, y todas esperan. Los autores de ZGC escribían que las pausas de G1 van de los milisegundos a los segundos <F id="09-2023-jep-439-generational-zgc" en="«Motivation»" />.
+Mientras tanto no contesta nadie, y a un servidor que recibe mil peticiones por segundo se le juntan 303 esperando en esa pausa. Los autores de ZGC escribían que las de G1 van de los milisegundos a los segundos <F id="09-2023-jep-439-generational-zgc" en="«Motivation»" />.
 
-G1 lo reparte. Escoge en cada pausa las regiones que cree que le dará tiempo a vaciar, y si no se le dice otra cosa se propone no pasar de 200 ms <F id="09-2026-hotspot-gc-tuning-guide-se25" en="cap. 7, PDF p. 39" />. Es un objetivo y no una garantía, y más abajo hay una pausa que lo pasa de largo.
+G1 reparte el trabajo en varias pausas. Escoge en cada una las regiones que cree que le dará tiempo a vaciar, y si no se le dice otra cosa se propone no pasar de 200 ms <F id="09-2026-hotspot-gc-tuning-guide-se25" en="cap. 7, PDF p. 39" />, aunque es un objetivo que no siempre se cumple, y más abajo hay una pausa que lo pasa de largo.
 
-ZGC y Shenandoah se plantean otra cosa. Los autores de ZGC se pusieron un límite de 10 ms, para montones de unos cientos de megas a muchos terabytes, y para conseguirlo dejaron para la pausa solo las raíces <F id="09-2018-jep-333-zgc-experimental" en="«Goals» y «Description»" />. La guía de Java habla ya de no parar el programa más de un milisegundo <F id="09-2026-hotspot-gc-tuning-guide-se25" en="cap. 9, PDF p. 50" />. Los de Shenandoah escribían que la pausa sería la misma con 200 MB que con 200 GB <F id="09-2019-jep-189-shenandoah-experimental" en="«Summary»" />. Marcar y mudar, que es lo que crece, lo hacen con el programa en marcha. Eso es la <Define id="recoleccion-concurrente">recolección concurrente</Define>, y este capítulo trata de lo que se rompe al intentarlo y de cómo se arregla.
+ZGC y Shenandoah se plantean otra cosa. Los autores de ZGC se pusieron un límite de 10 ms para montones de unos cientos de megas a muchos terabytes, y para conseguirlo dejaron para la pausa solo las raíces <F id="09-2018-jep-333-zgc-experimental" en="«Goals» y «Description»" />. Hoy la guía de Java habla de no parar el programa más de un milisegundo <F id="09-2026-hotspot-gc-tuning-guide-se25" en="cap. 9, PDF p. 50" />. Los de Shenandoah escribían que la pausa sería la misma con 200 MB que con 200 GB <F id="09-2019-jep-189-shenandoah-experimental" en="«Summary»" />. Marcar y mudar, que es lo que crece, lo hacen con el programa en marcha. Eso es la <Define id="recoleccion-concurrente">recolección concurrente</Define>, y este capítulo trata de lo que se rompe al intentarlo y de cómo se arregla.
 
 ## A ratos, a la vez o entre varios
 
 <Desarrolla tema="incremental-concurrente-paralelo" />
 
-Hay tres maneras de que una pausa sea más corta, y sus nombres se confunden. Con un número se distinguen mejor. Supón que marcar lo que está vivo son 60 ms de trabajo para un hilo:
+Hay tres maneras de que una pausa sea más corta, y como sus nombres se confunden, conviene verlas con un número. Supón que marcar lo que está vivo son 60 ms de trabajo para un hilo:
 
 | | Qué hace | Lo que espera el programa | Quién lo hace |
 |---|---|---|---|
@@ -55,25 +55,25 @@ Hay tres maneras de que una pausa sea más corta, y sus nombres se confunden. Co
 | Incremental | El trabajo se parte en trozos y el programa sigue entre uno y otro | Doce veces 5 ms | CPython de la 3.14.0 a la 3.14.4, que mira en cada recolección una parte de los objetos viejos |
 | Concurrente | El recolector trabaja mientras el programa sigue | Casi nada, pero hay un núcleo ocupado 60 ms | G1 al marcar los viejos. ZGC y Shenandoah, casi todo |
 
-El trabajo es el mismo en las cuatro. En las dos primeras el programa está quieto mientras se hace. En las otras dos puede cambiar los objetos cuando la recolección va por la mitad, y de ahí sale todo lo que se cuenta en este capítulo.
+El trabajo es el mismo en las cuatro, y en las dos primeras el programa está quieto mientras se hace. En las otras dos puede cambiar los objetos cuando la recolección va por la mitad, y de ahí sale todo lo que se cuenta en este capítulo.
 
 Un mismo recolector puede ser varias de estas cosas en momentos distintos. Esto es lo que apunta G1 de su primera pausa y del primer marcado:
 
 <Salida ejemplo="recoleccion-concurrente/pausas" paso="g1" />
 
-`GC(0)` es el número de la recogida. La primera ha sido una pausa de 122 ms, y en ella seis hilos han mudado juntos los objetos jóvenes, que es lo que llaman *evacuation*. Es paralela. El marcado, *marking*, es la recogida 8. Ha durado 916 ms y en su línea no pone *Pause*, porque el programa ha seguido cambiando páginas todo ese rato. Es concurrente. Como lo han hecho tres hilos, también es paralelo.
+`GC(0)` es el número de la recogida. La primera ha sido una pausa de 122 ms en la que seis hilos han mudado juntos los objetos jóvenes, que es lo que llaman *evacuation*, así que es paralela. El marcado, *marking*, es la recogida 8. Ha durado 916 ms y en su línea no pone *Pause*, porque el programa ha seguido cambiando páginas todo ese rato. Es concurrente, y como lo han hecho entre tres hilos, también paralelo.
 
-La palabra concurrente se usa aquí para el recolector y el programa. Que el recolector tenga un hilo o veinte es otra cuestión.
+Concurrente, en este capítulo, quiere decir que el recolector y el programa trabajan a la vez, tenga el recolector un hilo o veinte.
 
 ## Un objeto que se pierde
 
 <Desarrolla tema="el-objeto-perdido" />
 
-En <C id="recolectar-basura">Saber qué memoria sigue viva</C> quedó un ejemplo a medias, el de Dijkstra y los demás. Un programa pasa un objeto de una mano a otra, y el recolector mira las manos por turno. En esta mesa puedes ser tú quien elija los turnos. `c` cuelga de `a`, el programa lo cuelga de `b` y después lo quita de `a`. En ningún momento deja de tenerlo.
+En <C id="recolectar-basura">Saber qué memoria sigue viva</C> quedó a medias un ejemplo de Dijkstra y los demás, el del programa que pasa un objeto de una mano a otra mientras el recolector mira las manos por turno. En esta mesa eres tú quien elige los turnos. `c` cuelga de `a`, y el programa lo cuelga de `b` y después lo quita de `a`, así que no deja de tenerlo en ningún momento.
 
 <Laboratorio id="lab07" escena="tres-colores/marcado-concurrente-sin-barrera" />
 
-La historia es una simulación. En una JVM no se puede hacer, porque el aviso que lo impide no se puede quitar. Lo que sí se puede es escribir el marcado en Python y probar todos los órdenes en que se mezclan los pasos de uno y de otro:
+La historia de la mesa es una simulación, porque en una JVM no se puede quitar el aviso que lo impide. Lo que sí se puede es escribir el marcado en Python y probar todos los órdenes en que se mezclan los pasos de uno y de otro:
 
 <Codigo
   ejemplo="recoleccion-concurrente/ordenes"
@@ -98,31 +98,31 @@ Sin aviso se pierde en uno de los 33 órdenes, y sale escrito debajo. Con los co
 | 3 | El programa | quita la de `a` | gris | negro | blanco |
 | 4 | El recolector | mira `a`, que ya no lleva a ningún sitio | negro | negro | blanco |
 
-No quedan grises, y el recolector da la búsqueda por terminada. `c` sigue blanco y se libera con el programa usándolo.
+Como no quedan grises, el recolector da la búsqueda por terminada, y `c`, que sigue blanco, se libera con el programa usándolo.
 
-Han tenido que pasar dos cosas. En el paso 2, un objeto negro empieza a apuntar a uno blanco. En el 3 desaparece el camino por el que el recolector iba a llegar a ese blanco. Con una sola no pasa nada malo. Es un orden de 33 en un ejemplo de tres objetos. En un servidor que cambia millones de flechas por segundo acabaría saliendo, y el fallo se vería mucho después y en otro sitio.
+Para eso han tenido que pasar dos cosas. En el paso 2, un objeto negro empieza a apuntar a uno blanco, y en el 3 desaparece el camino por el que el recolector iba a llegar a ese blanco. Con una sola no pasa nada malo. Es un orden de 33 en un ejemplo de tres objetos, pero en un servidor que cambia millones de flechas por segundo acabaría saliendo, y el fallo se vería mucho después y en otro sitio.
 
-La lámina tiene los tres objetos justo después del paso 2. Toca `b`, `c` y las dos flechas, y prueba las situaciones que se cuentan en cada uno. Busca en qué momento se podía haber evitado y quién tendría que haber hecho algo.
+La lámina tiene los tres objetos justo después del paso 2. Toca `b`, `c` y las dos flechas, prueba las situaciones que se cuentan en cada uno y busca en qué momento se podía haber evitado y quién tendría que haber hecho algo.
 
 <Lamina id="lam-invariante-tricolor" />
 
-El recolector no podía hacer nada. Cuando mira `b` la flecha todavía no está, y cuando mira `a` ya no está. Lo que ha pasado entre medias solo lo sabe el programa, y tiene dos ocasiones de avisar, al poner la flecha nueva y al quitar la vieja. Las dos valen, y cada una da un recolector distinto.
+El recolector no podía hacer nada, porque cuando mira `b` la flecha todavía no está, y cuando mira `a` ya no está. Lo que ha pasado entre medias solo lo sabe el programa, que tiene dos ocasiones de avisar, al poner la flecha nueva y al quitar la vieja. Las dos valen, y cada una da un recolector distinto.
 
 ## Una regla que hay que mantener
 
 <Desarrolla tema="invariante-de-dijkstra" />
 
-La regla de que ningún negro apunte a un blanco está en la primera versión del artículo de Dijkstra, Leslie Lamport, Alain Martin, Carel Scholten y Elisabeth Steffens, de 1975. La llaman P1 y la presentan como una primera suposición, quizá no muy evidente, pero tampoco rara <F id="09-1975-dijkstra-et-al-ewd520-on-the-fly-gc" en="EWD520-4" />. Con el programa parado se cumple sola, porque un objeto se pinta de negro después de apuntar todo lo que cuelga de él. Con el programa en marcha se la puede saltar en cada escritura, y entonces es él quien tiene que hacer algo.
+La regla de que ningún negro apunte a un blanco está en la primera versión del artículo de Dijkstra, Leslie Lamport, Alain Martin, Carel Scholten y Elisabeth Steffens, de 1975. La llaman P1 y la presentan como una primera suposición, quizá no muy evidente, pero tampoco rara <F id="09-1975-dijkstra-et-al-ewd520-on-the-fly-gc" en="EWD520-4" />. Con el programa parado se cumple sola, porque un objeto se pinta de negro después de apuntar todo lo que cuelga de él, pero en cuanto el programa está en marcha se la puede saltar con cualquier escritura, y entonces es él quien tiene que hacer algo.
 
-Van descartando. El objeto negro del que sale la flecha tiene que seguir negro, porque los colores solo se oscurecen, y de eso depende que el recorrido acabe. El blanco al que llega no puede quedarse blanco. Pintarlo de negro tampoco vale, porque quizá apunte a otros blancos. Queda el gris, y dicen que por eso existe el gris. La regla para el programa es una línea. Al poner una flecha, sombrea su destino, que quiere decir pintarlo de gris si era blanco y dejarlo como esté si no.
+Para saber qué, los autores van descartando. El objeto negro del que sale la flecha tiene que seguir negro, porque los colores solo se oscurecen y de eso depende que el recorrido acabe. El blanco al que llega no puede quedarse blanco, y pintarlo de negro tampoco vale, porque quizá apunte a otros blancos. Queda el gris, y dicen que por eso existe el gris. La regla para el programa cabe en una línea. Al poner una flecha, sombrea su destino, que quiere decir pintarlo de gris si era blanco y dejarlo como esté si no.
 
-No les bastó. Poner la flecha y sombrear son dos pasos, y el recolector se puede colar entre uno y otro. En ese momento `b` es negro, `c` es blanco y la flecha ya está puesta. P1 es falsa, y el programa está haciendo lo que debe.
+No les bastó. Poner la flecha y sombrear son dos pasos, y si el recolector se cuela entre uno y otro se encuentra con que `b` es negro, `c` es blanco y la flecha ya está puesta. P1 es falsa en ese momento, y sin embargo el programa está haciendo lo que debe.
 
-Entonces se preguntaron para qué querían la regla. El recolector acaba cuando no quedan grises, y lo que hace falta es que en ese momento no haya ningún blanco en uso. Para eso se puede pedir menos. A cada blanco que esté en uso se tiene que poder llegar desde algún gris, pasando solo por blancos. A esta condición la llamaron P2. Mientras se cumpla, el recolector acabará llegando a ese blanco, tirando del gris. Y cuando no quede ningún gris no puede quedar tampoco ningún blanco en uso, porque no habría desde dónde llegar a él.
+Lo que hace falta de verdad es que, cuando se acaben los grises, no quede ningún blanco en uso, y para eso se puede pedir menos. La condición que llamaron P2 dice que a cada blanco en uso se tiene que poder llegar desde algún gris, pasando solo por blancos. Mientras se cumpla, el recolector acabará llegando a ese blanco tirando del gris, y cuando no quede ningún gris no puede quedar tampoco ningún blanco en uso, porque no habría desde dónde llegar a él.
 
-Vuelve a la tabla de los cuatro pasos. P1 deja de cumplirse en el 2, y ahí todavía no se ha perdido nada, porque a `c` se llega desde `a`, que está en gris. P2 deja de cumplirse en el 3.
+Las dos se pueden buscar en la tabla de los cuatro pasos. P1 deja de cumplirse en el 2, cuando todavía no se ha perdido nada, porque a `c` se llega desde `a`, que está en gris. P2 deja de cumplirse en el 3, y desde entonces no hay manera de que el recolector encuentre `c`.
 
-Con P2 sola les faltaba decir qué flechas de negro a blanco se consienten. La tercera condición, P3, admite una como mucho, la última que ha puesto el programa. Las anteriores ya tienen que estar sombreadas <F id="09-1975-dijkstra-et-al-ewd520-on-the-fly-gc" en="P2 y P3, EWD520-5" />.
+Con P2 les faltaba decir qué flechas de negro a blanco se consienten, y una tercera condición, P3, admite una como mucho, la última que ha puesto el programa. Las anteriores ya tienen que estar sombreadas <F id="09-1975-dijkstra-et-al-ewd520-on-the-fly-gc" en="P2 y P3, EWD520-5" />.
 
 En la introducción cuentan que el ejercicio había sido instructivo y a ratos humillante, porque habían caído en casi todas las trampas lógicas en que se podía caer <F id="09-1975-dijkstra-et-al-ewd520-on-the-fly-gc" en="EWD520-1" />.
 
@@ -138,19 +138,19 @@ Con `de_insercion`, `c` se pinta de gris al ponerlo en `b`, y no se pierde en ni
 
 A las barreras que miran lo nuevo se les llama de <Define id="actualizacion-incremental">actualización incremental</Define>, porque el recolector va poniendo al día lo que ya había mirado. Hay otra versión, de Guy Steele, que en lugar de pintar el destino devuelve a gris el objeto negro que ha cambiado, y el recolector lo mira otra vez <F id="09-1992-wilson-uniprocessor-garbage-collection-techniques" en="§3.2 y §3.3.2, pp. 20 a 22" />. Guarda menos basura, porque si la flecha se vuelve a quitar antes de la segunda mirada, el destino no queda pintado. A cambio, el trabajo puede ir hacia atrás.
 
-Las dos tienen el mismo problema con las variables locales. Un bucle que recorre una lista hace `n = n.siguiente` una vez por nodo. Si la lista tiene un millón, la variable cambia un millón de veces y en el montón no se ha escrito nada. Con una barrera en cada cambio, el bucle haría varias veces más trabajo. Así que las variables no avisan, y en una de ellas puede estar el único camino que queda hasta un objeto blanco, como en la `x` de la lámina.
+Las dos tienen el mismo problema con las variables locales. Un bucle que recorre una lista de un millón de nodos hace `n = n.siguiente` un millón de veces, y en el montón no escribe nada. Con una barrera en cada uno de esos cambios haría varias veces más trabajo, así que las variables no avisan, y en una de ellas puede estar el único camino que queda hasta un objeto blanco, como en la `x` de la lámina.
 
-Por eso, antes de dar el marcado por acabado, hay que parar el programa y volver a mirar todas las raíces. Leerlas es rápido. Lo malo es lo que se encuentre. Si una variable tiene el primer nodo de una lista que nadie había visto, hay que marcar la lista entera con el programa parado, y nadie puede decir antes cuánto va a durar esa pausa.
+Por eso, antes de dar el marcado por acabado, hay que parar el programa y volver a mirar todas las raíces. Leerlas es rápido, pero si una variable tiene el primer nodo de una lista que nadie había visto, hay que marcar la lista entera con el programa parado, y nadie puede decir antes cuánto va a durar esa pausa.
 
 ## Avisar de lo que se quita
 
 <Desarrolla tema="instantanea-al-inicio" />
 
-Para perder un objeto hacen falta las dos cosas, así que basta con vigilar cualquiera de ellas. `de_borrado` vigila la otra. Antes de pisar una referencia, pinta de gris lo que había en ella. En la mesa, las dos historias van en el mismo orden, una con barrera y otra sin ella:
+Como para perder un objeto hacen falta las dos cosas, basta con vigilar cualquiera de ellas, y `de_borrado` vigila la otra. Antes de que se pise una referencia, pinta de gris lo que había en ella. En la mesa, las dos historias van en el mismo orden, una con barrera y otra sin ella:
 
 <Laboratorio id="lab07" escena="tres-colores/barrera-satb" />
 
-Aquí sí hay ratos en que un negro apunta a un blanco, y no pasa nada, porque el camino viejo hacia ese blanco no se puede romper sin que el recolector se entere. P1 no se cumple y P2 sí. Lo que se consigue es que acabe marcado todo lo que se alcanzaba al empezar. Es como si el recolector trabajara sobre una foto hecha en ese momento, y por eso se llama <Define id="instantanea-al-inicio">instantánea al inicio</Define>, o SATB por *snapshot at the beginning*. Lo que se crea después se da por vivo sin mirarlo <F id="09-1992-wilson-uniprocessor-garbage-collection-techniques" en="§3.3.1, p. 20" />.
+Aquí sí hay ratos en que un negro apunta a un blanco, y no pasa nada, porque el camino viejo hacia ese blanco no se puede romper sin que el recolector se entere. P1 no se cumple, pero P2 sí, y con eso acaba marcado todo lo que se alcanzaba al empezar. Es como si el recolector trabajara sobre una foto hecha en ese momento, y por eso se llama <Define id="instantanea-al-inicio">instantánea al inicio</Define>, o SATB por *snapshot at the beginning*. Lo que se crea después se da por vivo sin mirarlo <F id="09-1992-wilson-uniprocessor-garbage-collection-techniques" en="§3.3.1, p. 20" />.
 
 <Predice
   id="lo-que-muere-durante"
@@ -172,19 +172,19 @@ La foto se hizo cuando `c` estaba en uso, y con la de borrado se queda hasta el 
 
 <Laboratorio id="lab07" escena="tres-colores/insercion-o-borrado" />
 
-A cambio de esa basura, el final es fácil. Como lo que cuenta es la foto, las variables locales se miran una vez y no hay que repetirlas.
+A cambio de esa basura el final es más fácil, porque lo que cuenta es la foto, y las variables locales se miran una vez y no hay que repetirlas.
 
 ### Una lista en cada hilo
 
-G1 marca así <F id="09-2026-hotspot-gc-tuning-guide-se25" en="cap. 7, PDF p. 38" />. Su barrera empezaba con una pregunta que en el capítulo anterior quedó a medias. Aquí está otra vez, y debajo, lo que se ejecuta cuando la respuesta es que sí:
+G1 marca así <F id="09-2026-hotspot-gc-tuning-guide-se25" en="cap. 7, PDF p. 38" />. Su barrera empieza con una pregunta que en el capítulo anterior quedó sin contestar, y aquí está otra vez, con lo que se ejecuta cuando la respuesta es que sí:
 
 <Salida ejemplo="recoleccion-concurrente/instrucciones" paso="al-quitar" />
 
-En `r15` está la dirección de los datos del hilo. Las dos primeras instrucciones miran un byte que el recolector pone a uno mientras marca. El resto del tiempo vale cero, y de esta barrera no se ejecuta nada más.
+En `r15` está la dirección de los datos del hilo, y las dos primeras instrucciones miran en ellos un byte que el recolector pone a uno mientras marca. El resto del tiempo vale cero, y de esta barrera no se ejecuta nada más.
 
-Si está marcando, se lee lo que hay en el campo antes de pisarlo. Si es `null` no hay de qué avisar. Si es una dirección, se apunta en una lista del propio hilo, que se va llenando desde el final. `r10` es el sitio que le queda, en bytes, y por cada dirección se le quitan ocho (sumar `0xfffffffffffffff8` es restar ocho). Cuando llega a cero, la lista está llena, y el salto a `0xfc` se la entrega al recolector y coge otra.
+Si está marcando, se lee lo que hay en el campo antes de pisarlo. Cuando es `null` no hay de qué avisar, y cuando es una dirección se apunta en una lista del propio hilo, que se va llenando desde el final. `r10` es el sitio que le queda, en bytes, y por cada dirección se le quitan ocho (sumar `0xfffffffffffffff8` es restar ocho). Al llegar a cero la lista está llena, y el salto a `0xfc` se la entrega al recolector y coge otra.
 
-Fíjate en que aquí nadie pinta nada. El programa solo apunta la dirección, y el color lo pone el recolector cuando recoge la lista. Así molesta poco al programa, y se entiende por qué G1 también se para un momento al final del marcado. Tiene que recoger las listas que se han quedado a medias.
+Aquí nadie pinta nada. El programa solo apunta la dirección, y el color lo pone el recolector cuando recoge la lista, de manera que al programa le cuesta poco. Por eso G1 se tiene que parar un momento al final del marcado, para recoger las listas que se han quedado a medias.
 
 Shenandoah hace lo mismo con otros números. ZGC con generaciones también tiene sus listas, y solo avisa la primera vez que se escribe en cada campo, porque lo que haya después en ese campo ya lo encontrará por otro lado <F id="09-2023-jep-439-generational-zgc" en="«SATB marking barriers» y «Store barrier buffers»" />.
 
@@ -192,7 +192,7 @@ Shenandoah hace lo mismo con otros números. ZGC con generaciones también tiene
 
 <Desarrolla tema="reubicacion-concurrente" />
 
-Marcar solo lee los objetos. Mudarlos es peor, porque durante un rato hay dos copias y el programa puede escribir en la que no es. Este recolector muda en dos pasos un contador que vale 5, y el programa le suma uno dos veces. Para cada suma lee primero dónde está el objeto, y después escribe:
+Para marcar un objeto solo hay que leerlo. Mudarlo es peor, porque durante un rato hay dos copias y el programa puede escribir en la que no es. Este recolector muda en dos pasos un contador que vale 5, y el programa le suma uno dos veces. Para cada suma lee primero dónde está el objeto, y después escribe:
 
 <Codigo ejemplo="recoleccion-concurrente/mover" archivo="mover.py" region="recolector" />
 
@@ -202,7 +202,7 @@ Se prueban otra vez todos los órdenes, y se mira cuánto vale al final:
 
 <Salida ejemplo="recoleccion-concurrente/mover" paso="mover" />
 
-Tendría que valer 7 en todos. Sin barrera solo pasa en 3 de 15. Este es uno de los que acaban en 6:
+Tendría que valer 7 en todos, y sin barrera solo pasa en 3 de 15. Este es uno de los que acaban en 6:
 
 | | Quién | Qué hace | Copia vieja | Copia nueva |
 |---|---|---|---|---|
@@ -220,7 +220,7 @@ La suma del paso 3 se ha hecho, y está en una copia que ya no va a leer nadie. 
 
 <Desarrolla tema="barrera-de-lectura-de-baker" />
 
-Henry Baker lo resolvió en 1978, en Lisp y con un solo procesador. Quería que ninguna operación con listas tardara más que una cantidad fija, así que cada vez que se creaba una celda, el recolector mudaba unas pocas. Entre una y otra corría el programa, con medio montón mudado. Su truco es engañarlo. El programa cree que la mudanza terminó en el momento en que empezó, porque nunca ve una dirección vieja <F id="09-1978-baker-list-processing-in-real-time" en="§2, «The Method»" />.
+Henry Baker lo resolvió en 1978, en Lisp y con un solo procesador. Quería que ninguna operación con listas tardara más que una cantidad fija, así que cada vez que se creaba una celda, el recolector mudaba unas pocas. Entre una y otra corría el programa, con medio montón mudado. El truco de Baker consiste en que no se note. El programa cree que la mudanza terminó en el momento en que empezó, porque nunca ve una dirección vieja <F id="09-1978-baker-list-processing-in-real-time" en="§2, «The Method»" />.
 
 Para eso, las funciones que leen, `CAR` y `CDR`, miran lo que van a devolver. Si es una dirección de la mitad vieja, mudan el objeto en ese momento, guardan la nueva en la celda de la que han leído y devuelven la nueva. Las que escriben no necesitan nada, porque el programa no tiene ninguna dirección vieja que escribir. Es una <Define id="barrera-de-lectura">barrera de lectura</Define>, y en `mover.py` queda así:
 
@@ -237,11 +237,11 @@ Para eso, las funciones que leen, `CAR` y `CDR`, miran lo que van a devolver. Si
 
 Con ella, los 15 órdenes acaban en 7.
 
-¿Cuántas celdas hay que mudar cada vez? Baker lo deja a elegir y lo llama *k*. Supón que hay 1000 celdas vivas y que cada vez que se crea una se mudan cuatro. Cuando el programa haya creado 250 ya estarán mudadas las mil, y en la mitad nueva habrá 1250. Entonces las mitades cambian los papeles y se empieza otra vez. Como son dos, hace falta sitio para 2500. Mudándolas de una en una se tardaría mil creaciones en acabar, y harían falta 4000. De ocho en ocho serían 2250. Pasar de cuatro a ocho ahorra una décima parte de la memoria y casi dobla lo que cuesta crear cada celda, y Baker ya no veía la ganancia <F id="09-1978-baker-list-processing-in-real-time" en="§2 y §3" />.
+Queda por decidir cuántas celdas se mudan cada vez, y Baker lo deja a elegir con un número que llama *k*. Supón que hay 1000 celdas vivas y que con cada una que se crea se mudan cuatro. Cuando el programa haya creado 250 ya estarán mudadas las mil, y en la mitad nueva habrá 1250. Entonces las mitades cambian los papeles y se empieza otra vez, y como son dos, hace falta sitio para 2500. Mudándolas de una en una se tardaría mil creaciones en acabar, y harían falta 4000. De ocho en ocho serían 2250, así que pasar de cuatro a ocho ahorra una décima parte de la memoria y casi dobla lo que cuesta crear cada celda, y Baker ya no veía la ganancia <F id="09-1978-baker-list-processing-in-real-time" en="§2 y §3" />.
 
-Esa cuenta tiene una ventaja que luego se echará de menos. Quien empuja la mudanza es el propio programa al crear, así que si crea más deprisa, también se muda más deprisa. El recolector no puede llegar tarde.
+Con este sistema el recolector no puede llegar tarde. Quien empuja la mudanza es el propio programa al crear, y si crea más deprisa, también se muda más deprisa. Al final del capítulo se echará de menos.
 
-El precio está en leer. Un programa lee referencias muchas más veces de las que las escribe, y cada lectura lleva ahora una pregunta delante. Wilson escribía en 1992 que en un recolector que no mueve objetos, una barrera de lectura es un gasto innecesario <F id="09-1992-wilson-uniprocessor-garbage-collection-techniques" en="§3.3, p. 20" />.
+El precio está en leer, porque un programa lee referencias muchas más veces de las que las escribe y cada lectura lleva ahora una pregunta delante. Wilson escribía en 1992 que en un recolector que no mueve objetos, una barrera de lectura es un gasto innecesario <F id="09-1992-wilson-uniprocessor-garbage-collection-techniques" en="§3.3, p. 20" />.
 
 ### Una instrucción a medida
 
@@ -261,7 +261,7 @@ ZGC entró en OpenJDK en la 11, como experimento y solo para Linux <F id="09-201
 
 <Codigo ejemplo="recoleccion-concurrente/color" archivo="Color.java" region="mirar" />
 
-Con G1, el campo guarda una dirección. Cambia cuando el objeto se muda, y leerlo no cambia nada:
+Con G1, el campo guarda una dirección que cambia cuando el objeto se muda, y leerlo no cambia nada:
 
 <Salida ejemplo="recoleccion-concurrente/color" paso="g1" />
 
@@ -281,9 +281,9 @@ Con G1, el campo guarda una dirección. Cambia cuando el objeto se muda, y leerl
   </Respuesta>
 </Predice>
 
-El segundo grupo de cifras es el color. `1000` es una referencia comprobada, que lleva al sitio bueno. Al recolectar pasa a `0800` o a `0400`, que es como el recolector apunta que ya ha seguido esa referencia para marcar.
+El segundo grupo de cifras es el color. `1000` es una referencia comprobada, que lleva al sitio bueno, y al recolectar pasa a `0800` o a `0400`, que es como el recolector apunta que ya ha seguido esa referencia para marcar.
 
-Los usa por turnos, uno en cada recogida, y así se ahorra un trabajo enorme. Con un solo color para marcar habría que ir quitándoselo a todas las referencias del montón antes de empezar la vez siguiente. Con dos basta con decir que a partir de ahora vale el otro, y lo que se marcó la vez pasada queda anticuado sin haberlo tocado.
+Esos dos los usa por turnos, uno en cada recogida, y así se ahorra un trabajo enorme. Con un solo color para marcar habría que ir quitándoselo a todas las referencias del montón antes de empezar la vez siguiente. Con dos basta con decir que a partir de ahora vale el otro, porque lo que se marcó la vez pasada queda anticuado sin haberlo tocado.
 
 Los dos últimos grupos son la dirección. Después de recolectar sigue siendo la vieja, aunque el objeto puede estar ya en otro sitio, y al leerlo se corrige.
 
@@ -293,7 +293,7 @@ Los dos últimos grupos son la dirección. Después de recolectar sigue siendo l
 
 A su barrera de lectura, en ZGC la llaman barrera de carga. El compilador la pone en todos los sitios donde el programa lee una referencia de un campo o de un array. Las que ya están en una variable local no la llevan, porque se corrigieron al leerlas.
 
-Tiene dos partes. La rápida está escrita en medio del código del programa y mira si el color es el bueno. Casi siempre lo es, y no hay más. Si no, llama a la lenta, que averigua si el objeto se ha mudado, busca la dirección nueva, la escribe en el campo con el color bueno y se la da al programa <F id="09-2023-jep-439-generational-zgc" en="«Fast paths and slow paths»" />. Es la segunda línea que cambiaba al leer.
+Tiene dos partes. La rápida está escrita en medio del código del programa y mira si el color es el bueno, que casi siempre lo es. Cuando no, llama a la lenta, que averigua si el objeto se ha mudado, busca la dirección nueva, la escribe en el campo con el color bueno y se la da al programa <F id="09-2023-jep-439-generational-zgc" en="«Fast paths and slow paths»" />. Por eso cambiaba el campo al leerlo.
 
 Este método lee un campo, y debajo está lo que se ejecuta para eso con cada recolector:
 
@@ -301,15 +301,15 @@ Este método lee un campo, y debajo está lo que se ejecuta para eso con cada re
 
 <Salida ejemplo="recoleccion-concurrente/instrucciones" paso="al-leer" />
 
-Con Parallel es una instrucción, la que trae la dirección. Shenandoah mira después un bit de los datos del hilo, que el recolector enciende mientras hay objetos mudados. ZGC mira la referencia que acaba de traer. En `[r15+0x28]` están los bits que ahora mismo son malos. `test` mira si la referencia tiene alguno, y en ese caso `jne` salta a la parte lenta. (La última es de la versión con generaciones, que viene más abajo.)
+Con Parallel es una sola instrucción, la que trae la dirección. Shenandoah mira después un bit de los datos del hilo, que el recolector enciende mientras hay objetos mudados, y ZGC mira la propia referencia que acaba de traer. En `[r15+0x28]` están los bits que ahora mismo son malos, `test` comprueba si la referencia tiene alguno, y en ese caso `jne` salta a la parte lenta. (La última es de la versión con generaciones, que viene más abajo.)
 
-Cuál es el color bueno depende de la fase. Cambiarlo es escribir otro número en los datos de cada hilo, y para que cambie en todos a la vez hay que pararlos un instante. Con eso, todas las referencias del montón se vuelven sospechosas sin haber tocado ninguna. Se van corrigiendo según las lee el programa o según pasa el recolector.
+Cuál es el color bueno depende de la fase. Cambiarlo es escribir otro número en los datos de cada hilo, y para que cambie en todos a la vez hay que pararlos un instante. Con eso basta para que todas las referencias del montón se vuelvan sospechosas sin haber tocado ninguna, y luego se van corrigiendo según las lee el programa o según pasa el recolector.
 
 En el primer ZGC, esta barrera servía también para marcar. Si el programa ha leído una referencia, la tiene en la mano, así que el objeto está en uso y se apunta <F id="09-2023-jep-439-generational-zgc" en="«Minimizing load barrier responsibilities»" />. Es una tercera manera de no perder a nadie, avisar de lo que se lee, y con ella no hace falta ninguna barrera al escribir.
 
 ### Dónde se apunta la dirección nueva
 
-En una copia con el programa parado iba en el objeto viejo. Shenandoah nació con un puntero de más en cada objeto, que llevaba a su copia buena <F id="09-2019-jep-189-shenandoah-experimental" en="«Description»" />. Se llega siempre, y se paga en memoria. Ya no lo lleva. <Epi c="observacion">En Java 21, un `Object` ocupa con él los mismos 16 bytes que con Serial.</Epi> Ahora escribe la dirección encima de la cabecera del objeto viejo. De los recolectores de HotSpot, el único que la apunta aparte es ZGC, en una tabla de reenvío <F id="09-2025-jep-450-compact-object-headers-exp" en="«GC forwarding»" />.
+En una copia con el programa parado iba en el objeto viejo. Shenandoah nació con un puntero de más en cada objeto, que llevaba a su copia buena <F id="09-2019-jep-189-shenandoah-experimental" en="«Description»" />. Con él se llegaba siempre, pero se pagaba en memoria, y ya no lo lleva. <Epi c="observacion">En Java 21, un `Object` ocupa con él los mismos 16 bytes que con Serial.</Epi> Ahora escribe la dirección encima de la cabecera del objeto viejo. De los recolectores de HotSpot, el único que la apunta aparte es ZGC, en una tabla de reenvío <F id="09-2025-jep-450-compact-object-headers-exp" en="«GC forwarding»" />.
 
 Con las direcciones que han salido de `Color` se puede escribir lo que había en esa tabla en cada una de las tres recogidas:
 
@@ -319,7 +319,7 @@ Con las direcciones que han salido de `Color` se puede escribir lo que había en
 | 2 | `0041 0128` | `0021 0208` |
 | 3 | `0021 0208` | `0061 0208` |
 
-En la segunda, el objeto vuelve al trozo de memoria que empieza por `0021`, del que había salido en la primera. Ese trozo se vació, se dio por libre y ya se está llenando otra vez. ZGC puede hacerlo antes de haber corregido todas las referencias que llevaban allí <F id="09-2018-jep-333-zgc-experimental" en="«Description»" />, y para eso le hacen falta las dos cosas. La tabla está fuera, y se conserva aunque el sitio ya sea de otro. Y sin el color, una referencia a `0021 5b00` sería ambigua, porque podría ser la vieja de un objeto que se mudó o la de uno nuevo que está ahora ahí.
+En la segunda, el objeto vuelve al trozo de memoria que empieza por `0021`, del que había salido en la primera. Ese trozo se vació, se dio por libre y ya se está llenando otra vez. ZGC puede hacerlo antes de haber corregido todas las referencias que llevaban allí <F id="09-2018-jep-333-zgc-experimental" en="«Description»" />, y para eso le hacen falta las dos cosas. Como la tabla está fuera, se conserva aunque el sitio ya sea de otro. Y sin el color, una referencia a `0021 5b00` sería ambigua, porque podría ser la vieja de un objeto que se mudó o la de uno nuevo que está ahora ahí.
 
 Shenandoah tiene la nota dentro del objeto viejo, así que tiene que conservarlo hasta que nadie la necesite. En el apartado siguiente se ve lo que tarda en eso.
 
@@ -331,37 +331,37 @@ Con `-Xlog:gc`, la máquina virtual escribe una línea por cada cosa que hace el
 
 <Salida ejemplo="recoleccion-concurrente/registro" paso="shenandoah" />
 
-Entre corchetes va la hora, contada desde que arrancó el programa. Es la del final, porque hasta entonces no se sabe cuánto ha durado. En las líneas que empiezan por *Pause* el programa está parado. Hay cuatro, y entre todas no llegan a un milisegundo. Las que empiezan por *Concurrent* ocurren mientras él sigue, y suman 141.
+Entre corchetes va la hora, contada desde que arrancó el programa, y es la del final, porque hasta entonces no se sabe cuánto ha durado. En las líneas que empiezan por *Pause* el programa está parado. Hay cuatro, y entre todas no llegan a un milisegundo. Las que empiezan por *Concurrent* ocurren mientras él sigue trabajando, y esas suman 142.
 
-Los nombres son los pasos de este capítulo. En *Init Mark* empieza la foto, y desde ahí los hilos avisan de lo que quitan. Se marca, y *Final Mark* recoge las listas que quedan. El primer *cleanup* devuelve los trozos de memoria en los que no ha aparecido nadie vivo. Había 156 MiB ocupados y quedan 101, sin haber movido nada. *Evacuation* muda lo que hay en los trozos medio vacíos. Después viene lo que se paga por tener la nota en el objeto viejo, que es recorrer el montón corrigiendo las referencias antiguas, *update references*. Son 40 ms, y hasta que no acaban no puede soltar lo que ha vaciado, que es el último *cleanup*.
+Los nombres son los pasos de este capítulo. En *Init Mark* empieza la foto, y desde ahí los hilos avisan de lo que quitan. Se marca, y *Final Mark* recoge las listas que quedan. El primer *cleanup* devuelve los trozos de memoria en los que no ha aparecido nadie vivo, y solo con eso se pasa de 156 MiB ocupados a 101 sin haber movido nada. *Evacuation* muda lo que hay en los trozos medio vacíos. Después se paga tener la nota en el objeto viejo, porque hay que recorrer el montón corrigiendo las referencias antiguas, *update references*, durante 40 ms, y hasta que no acaba no puede soltar lo que ha vaciado, que es el último *cleanup*.
 
 En el primer ciclo de ZGC con el programa del principio, ese paso no está (he quitado las fases más cortas):
 
 <Salida ejemplo="recoleccion-concurrente/pausas" paso="z" />
 
-Las tres pausas están entre las fases concurrentes y sirven para cambiar el color bueno. Las referencias viejas las corrige el programa según las va leyendo, y las que no lea nadie las corregirá el marcado de la vez siguiente, que tiene que pasar por todas.
+En la primera pausa y en la última se cambia el color bueno, el de marcar y el de mudar. En la de en medio se comprueba que el marcado ha acabado, como en el *Final Mark* de Shenandoah. Las referencias viejas las corrige el programa según las va leyendo, y las que no lea nadie las corregirá el marcado de la vez siguiente, que tiene que pasar por todas.
 
 G1 cuesta más de leer, porque marca a la vez que el programa y muda con él parado. Esto es un marcado con 900 000 páginas en los mismos 256 MiB:
 
 <Salida ejemplo="recoleccion-concurrente/registro" paso="g1" />
 
-El marcado es la recogida 7. Empieza dentro de una pausa de las de mudar jóvenes, la 6, y por eso pone *Concurrent Start* <F id="09-2026-hotspot-gc-tuning-guide-se25" en="cap. 7, PDF p. 33" />. Mientras marca, el programa sigue creando páginas, eden se llena, y hay que parar a vaciarlo. Son las recogidas 8, 9, 10 y 11, con sus cuatro pausas. *Remark* es la parada en la que se acaba de marcar, y dura 3,6 ms.
+El marcado es la recogida 7, que empieza dentro de una pausa de las de mudar jóvenes, la 6, y por eso en esa pone *Concurrent Start* <F id="09-2026-hotspot-gc-tuning-guide-se25" en="cap. 7, PDF p. 33" />. Mientras marca, el programa sigue creando páginas, eden se llena y hay que parar a vaciarlo, que son las recogidas 8, 9, 10 y 11, con sus cuatro pausas. *Remark* es la parada en la que se acaba de marcar, y dura 3,6 ms.
 
-Mira ahora solo la memoria que había al empezar cada pausa: 171, 188, 207, 220, 229, 234, 237 y 246. El programa la llena más deprisa de lo que G1 la recupera. En la recogida 13 hay que copiar los objetos vivos y no queda sitio para las copias, que es lo que quiere decir *Evacuation Failure*. La siguiente es una *Pause Full*, que junta todo lo vivo con el programa parado, y puede ser muy lenta <F id="09-2026-hotspot-gc-tuning-guide-se25" en="cap. 7, PDF p. 38" />. Aquí son 521 ms, y quedan 140 MiB. Al marcado le faltaba poco, y lo que había hecho ya no sirve, porque los objetos han cambiado de sitio. <Epi c="observacion">Si se pide también el detalle del marcado, con `-Xlog:gc+marking`, su última línea es *Concurrent Mark Abort*.</Epi>
+Mira ahora solo la memoria que había al empezar cada pausa: 171, 188, 207, 220, 229, 234, 237 y 246. El programa la llena más deprisa de lo que G1 la recupera. En la recogida 13 hay que copiar los objetos vivos y no queda sitio para las copias, que es lo que quiere decir *Evacuation Failure*. La siguiente es una *Pause Full*, que junta todo lo vivo con el programa parado, y puede ser muy lenta <F id="09-2026-hotspot-gc-tuning-guide-se25" en="cap. 7, PDF p. 38" />. Aquí son 521 ms, y quedan 140 MiB. Al ciclo le faltaba poco para acabar, y lo que había hecho ya no sirve, porque los objetos han cambiado de sitio. <Epi c="observacion">Si se pide también el detalle del marcado, con `-Xlog:gc+marking`, su última línea es *Concurrent Mark Abort*.</Epi>
 
 ## Generaciones, también aquí
 
 <Desarrolla tema="generaciones-en-zgc" />
 
-El primer ZGC no tenía generaciones. Cada vez que pasaba tenía que marcar todo lo vivo, también lo que llevaba horas ahí. En el programa del principio son 1 800 000 objetos en cada recogida, para recuperar páginas que se crearon hace un momento. No se notaba en las pausas, pero sí en el procesador, y si el programa creaba objetos más deprisa de lo que tardaba un ciclo, se quedaba sin sitio. Desde el <Hito id="ms-2023-zgc-valhalla-modern-jvm">JDK 21</Hito>, de 2023, puede recoger los jóvenes por su cuenta y más a menudo <F id="09-2023-jep-439-generational-zgc" en="«Summary» y «Motivation»" />. Sus autores contaban que, en una prueba con la base de datos Cassandra, hacía cuatro veces más trabajo con la cuarta parte del montón <F id="09-2023-jep-439-generational-zgc" en="«Risks and Assumptions»" />.
+El primer ZGC no tenía generaciones, así que cada vez que pasaba tenía que marcar todo lo vivo, también lo que llevaba horas ahí. En el programa del principio son 1 800 000 objetos en cada recogida, para recuperar páginas que se crearon hace un momento. No se notaba en las pausas, pero sí en el procesador, y si el programa creaba objetos más deprisa de lo que tardaba un ciclo, se quedaba sin sitio. Desde el <Hito id="ms-2023-zgc-valhalla-modern-jvm">JDK 21</Hito>, de 2023, puede recoger los jóvenes por su cuenta y más a menudo <F id="09-2023-jep-439-generational-zgc" en="«Summary» y «Motivation»" />. Sus autores contaban que, en una prueba con la base de datos Cassandra, hacía cuatro veces más trabajo con la cuarta parte del montón <F id="09-2023-jep-439-generational-zgc" en="«Risks and Assumptions»" />.
 
 Para eso necesita saber qué viejos apuntan a jóvenes, y añadió una barrera de escritura. Ya que la tenía, le pasó también el trabajo de marcar, porque se escribe menos veces de las que se lee <F id="09-2023-jep-439-generational-zgc" en="«Design»" />. Los colores que hacían falta ya no cabían donde estaban, y los puso en los bits de abajo:
 
 <Salida ejemplo="recoleccion-concurrente/color" paso="zgc-generacional" />
 
-El último grupo es el color y lo de delante, la dirección. Puestos así, una sola instrucción de desplazamiento los quita y a la vez comprueba si eran los buenos <F id="09-2023-jep-439-generational-zgc" en="«No multi-mapped memory»" />. Es el `shr rax,0xd` de antes. Tira los trece bits de abajo, y el procesador se queda con el último que ha salido, que vale uno cuando el color es bueno. `ja` salta a la parte lenta cuando es cero y la referencia no es `null`. Lo que queda en `rax` es la dirección limpia, y así va en las variables locales.
+El último grupo es el color y lo de delante, la dirección. Puestos así, una sola instrucción de desplazamiento los quita y a la vez comprueba si eran los buenos <F id="09-2023-jep-439-generational-zgc" en="«No multi-mapped memory»" />. Es el `shr rax,0xd` de antes, que tira los trece bits de abajo y deja apuntado en el procesador el último que ha salido, que vale uno cuando el color es bueno. Si es cero, y la referencia no es `null`, `ja` salta a la parte lenta. En `rax` queda la dirección limpia, y así va en las variables locales.
 
-Cuántos sitios hay que desplazar depende del color, trece en unas filas y quince en otras, y por eso parece que la dirección ha ido tan lejos. Pero el trece está escrito dentro de la instrucción. Cuando cambia el color bueno, la máquina virtual reescribe esas instrucciones en cada método la primera vez que se le vuelve a llamar <F id="09-2023-jep-439-generational-zgc" en="«Barrier patching»" />.
+Cuántos sitios hay que desplazar depende del color, trece en unas filas y quince en otras, y por eso parece que la dirección ha ido tan lejos. Pero el trece está escrito dentro de la instrucción, así que cuando cambia el color bueno la máquina virtual tiene que reescribir esas instrucciones en cada método, la primera vez que se le vuelve a llamar <F id="09-2023-jep-439-generational-zgc" en="«Barrier patching»" />.
 
 En el JDK 21 hay que pedirlo con `-XX:+ZGenerational`. En el 23 pasó a ser lo normal <F id="09-2024-jep-474-zgc-generational-default" en="«Summary»" /> y en el 24 se quitó el modo antiguo, para no mantener los dos <F id="09-2025-jep-490-zgc-remove-nongenerational" en="«Summary»" />. Shenandoah tiene también un modo con generaciones, que entró como experimental <F id="09-2025-jep-404-generational-shenandoah" en="«Summary»" />.
 
@@ -373,7 +373,7 @@ El programa del principio apunta por dentro cuánto ha durado la vuelta más lar
 
 <Salida ejemplo="recoleccion-concurrente/pausas" paso="dentro" />
 
-Con Parallel y con G1 coincide con la pausa mayor, o casi. Con ZGC la pausa mayor no llega a la décima de milisegundo, y ha habido una vuelta cientos de veces más larga. Es lo que vieron los de Azul. En esos milisegundos el programa ha podido esperar turno, porque los hilos del recolector y otros programas también quieren procesador, o ha estado estrenando memoria o corrigiendo referencias él mismo. No los ha parado nadie, y en el registro no sale.
+Con Parallel y con G1 coincide con la pausa mayor, o casi. Con ZGC la pausa mayor no llega a la décima de milisegundo y, sin embargo, ha habido una vuelta cientos de veces más larga, que es lo que vieron los de Azul. En esos milisegundos el programa ha podido esperar turno, porque los hilos del recolector y otros programas también quieren procesador, o ha estado estrenando memoria o corrigiendo referencias él mismo. Como no lo ha parado nadie, en el registro no sale.
 
 <Predice
   id="sin-holgura"
@@ -391,25 +391,27 @@ Con Parallel y con G1 coincide con la pausa mayor, o casi. Con ZGC la pausa mayo
   </Respuesta>
 </Predice>
 
-Las pausas siguen siendo mínimas. Lo que ha pasado es que el programa ha pedido memoria y no quedaba. El recolector estaba trabajando, pero no había acabado, y el hilo ha tenido que esperarlo. La JVM lo apunta como *Allocation Stall* y no lo cuenta entre las pausas, y la peor de esas esperas dura lo mismo que la peor vuelta.
+Las pausas siguen siendo mínimas. Lo que ha pasado es que el programa ha pedido memoria cuando no quedaba, con el recolector trabajando todavía, y el hilo ha tenido que esperarlo. La JVM lo apunta como *Allocation Stall* y no lo cuenta entre las pausas, aunque la peor de esas esperas dura lo mismo que la peor vuelta.
 
 ### La carrera, con sus números
 
-Con el registro de otra ejecución se puede hacer la cuenta. Son las recogidas que hubo hasta la primera espera, y la que estaba en marcha en ese momento:
+Con el registro de otra ejecución se puede hacer la cuenta. Son las líneas que hay hasta que acaba la recogida que estaba en marcha en la primera espera:
 
 <Salida ejemplo="recoleccion-concurrente/registro" paso="zgc" />
+
+La recogida 1 no sale porque todavía no ha terminado. Es de las que recorren el montón entero, *Major*, y sigue en marcha mientras otras más cortas pasan por delante, las *Minor*, que solo miran los objetos jóvenes. Con generaciones, ZGC lleva dentro dos recolectores que trabajan a la vez <F id="09-2023-jep-439-generational-zgc" en="«Risks and Assumptions»" />, y los dos gastan procesador.
 
 La recogida 2 acaba en el segundo 1,764 y ha durado 0,428, así que empezó en el 1,336. Había 152 MiB ocupados, y al acabar hay 254. Aunque ha devuelto memoria, el programa ha llenado 102 más en ese tiempo, a unos 240 por segundo. Quedan 2 libres, que a ese paso se gastan en menos de una centésima.
 
 La recogida 3 empieza justo ahí y necesita 0,661 segundos. El programa se come los 2 MiB, pide más y se queda esperando 513 ms, casi hasta que termina.
 
-Un recolector concurrente tiene que acabar antes de que se llene lo que queda libre. Con el programa parado esa carrera no existe. Para ganarla hace falta más <T id="holgura-del-monton" adelanto="la memoria que se le da al programa por encima de la que ocupan sus objetos vivos">holgura</T>, y en la guía de Java el primer consejo sobre ZGC es darle memoria de sobra, tanta como pidan la velocidad a la que se crean objetos y los que haya vivos <F id="09-2026-hotspot-gc-tuning-guide-se25" en="cap. 9, PDF p. 50" />. Aquí el montón es siempre de 256 MiB, y lo que cambia es cuántas páginas se guardan. Con ZGC, que usa referencias de ocho bytes, cada una ocupa 160. Contando la tabla, quedan libres 103 MiB con 900 000 páginas, 156 con 600 000 y 206 con 300 000:
+Un recolector concurrente tiene que acabar antes de que se llene lo que queda libre, una carrera que no existe cuando el programa está parado. Para ganarla hace falta más <T id="holgura-del-monton" adelanto="la memoria que se le da al programa por encima de la que ocupan sus objetos vivos">holgura</T>, y en la guía de Java el primer consejo sobre ZGC es darle memoria de sobra, tanta como pidan la velocidad a la que se crean objetos y los que haya vivos <F id="09-2026-hotspot-gc-tuning-guide-se25" en="cap. 9, PDF p. 50" />. Aquí el montón es siempre de 256 MiB, y lo que cambia es cuántas páginas se guardan. Con ZGC, que usa referencias de ocho bytes, cada una ocupa 160. Contando la tabla, quedan libres 103 MiB con 900 000 páginas, 156 con 600 000 y 206 con 300 000:
 
 <Salida ejemplo="recoleccion-concurrente/registro" paso="zgc-holgura" />
 
 ### Un freno en cada petición
 
-Shenandoah, con el mismo montón, no ha llegado a eso. Lleva un freno. Mientras hay una recolección en marcha, a quien pide memoria se le hace esperar un poco, para que no la gaste antes de que se recupere otra. Se puede quitar:
+Shenandoah, con el mismo montón, no ha llegado a eso, porque lleva un freno. Mientras hay una recolección en marcha, a quien pide memoria se le hace esperar un poco, para que no la gaste antes de que se recupere otra. Se puede quitar:
 
 <Codigo ejemplo="recoleccion-concurrente/freno" archivo="freno.sh" />
 
@@ -419,7 +421,7 @@ Sin él también se atasca, y tiene que acabar varias recogidas con el programa 
 
 <Salida ejemplo="recoleccion-concurrente/registro" paso="shenandoah-lleno" />
 
-*Degenerated* es una recogida que empezó a la vez que el programa y ha acabado con él parado. Entre paréntesis pone por dónde iba cuando faltó la memoria, que era marcando.
+*Degenerated* quiere decir que la recogida empezó con el programa en marcha y ha acabado con él parado. Entre paréntesis pone por dónde iba cuando faltó la memoria, que era marcando.
 
 El freno es la idea de Baker, un poco de peaje en cada `new` para no pagarlo de golpe. Lo que se espera en él tampoco sale en la lista de pausas.
 
@@ -441,7 +443,7 @@ A una lectura de tres nanosegundos, la barrera de ZGC le añade casi otro. Es un
 
 En la documentación de Shenandoah pone que no es el recolector que los gobierne a todos, y que hay otros que dan prioridad a gastar menos procesador o menos memoria <F id="09-2019-jep-189-shenandoah-experimental" en="«Non-Goals»" />. Un cálculo que dura una noche no gana nada con pausas de una décima de milisegundo. Un servidor que contesta a miles de personas quizá sí, si hay memoria y núcleos de sobra para que el recolector no llegue tarde.
 
-Queda algo que ninguno de los cuatro puede hacer. Las 900 000 páginas de la tabla están vivas para todos, aunque nadie las vuelva a pedir, porque se llega a ellas. Un recolector sabe lo que se puede usar, y no lo que se va a usar. De lo que pasa cuando esas dos cosas se separan trata <C id="limites-del-recolector">el capítulo que viene</C>.
+Hay algo que ninguno de los cuatro puede hacer. Las 900 000 páginas de la tabla están vivas para todos, aunque nadie las vuelva a pedir, porque se llega a ellas. Un recolector sabe lo que se puede usar, y no lo que se va a usar. De lo que pasa cuando esas dos cosas se separan trata <C id="limites-del-recolector">el capítulo que viene</C>.
 
 ## Ejercicios
 
@@ -507,7 +509,7 @@ En la mitad nueva tienen que caber las que se mudan y las que se crean mientras 
 
 <Solucion>
 
-En cada mitad caben 15 000. De ese sitio, 10 000 son para las que se mudan, así que mientras dura la mudanza se pueden crear 5000. Mudar 10 000 en 5000 creaciones son dos cada vez. Con dos llega justo, sin que sobre una sola celda. Con tres acaba después de crear 3334 y le quedan más de 1600 libres.
+En cada mitad caben 15 000. De ese sitio, 10 000 son para las que se mudan, así que mientras dura la mudanza se pueden crear 5000. Mudar 10 000 en 5000 creaciones son dos cada vez. Con dos llega justo, sin que sobre una sola celda, y basta que haya una viva más para que no llegue. La respuesta es tres. Con tres acaba después de crear 3334 y le quedan más de 1600 libres.
 
 Con 22 000 hay sitio para crear 1000, y hay que mudar diez cada vez. Crear una celda cuesta ahora varias veces más, y el programa y sus objetos vivos son los mismos.
 
@@ -537,7 +539,7 @@ La hora de cada línea es la del final. Para saber cuándo empezó hay que resta
 
 <Solucion>
 
-La primera acaba en el segundo 2,258 y ha durado 41 ms, así que empezó en el 2,217. La última acaba en el 2,857. Son 640 ms. Las tres pausas suman 41 + 85 + 509, que son 635. El programa ha trabajado cinco.
+La primera acaba en el segundo 2,258 y ha durado 41 ms, así que empezó en el 2,217, y como la última acaba en el 2,857, en total son 640 ms. Las tres pausas suman 41 + 85 + 509, que son 635, y al programa le han quedado cinco para trabajar.
 
 Para vaciar una región hay que copiar a otra lo que tiene vivo, y durante la recogida existen las dos copias. Cuando se acaban las regiones libres, las que estaban a medio vaciar se quedan como están, y las que ya se habían empezado a llenar con copias también ocupan. Por eso sale más de lo que entró.
 

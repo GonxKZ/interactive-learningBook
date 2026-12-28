@@ -125,7 +125,9 @@
     color: var(--tinta-secundaria);
     font-family: var(--letra-codigo);
     font-size: 0.8125rem;
-    letter-spacing: 0.15em;
+    /* Son dos casillas, y juntas se leerían como un número de dos cifras. */
+    letter-spacing: 0.45em;
+    text-indent: 0.45em;
   }
 
   .familia__funcion[data-chocan] {
@@ -158,8 +160,13 @@
 
   .familia__reparto > div {
     display: grid;
-    grid-template-columns: repeat(var(--columnas), minmax(0, 1fr));
-    padding-inline-start: var(--margen);
+    grid-template-columns: var(--margen) repeat(var(--columnas), minmax(0, 1fr));
+  }
+
+  .familia__reparto small {
+    display: grid;
+    font-family: var(--letra-codigo);
+    line-height: 1.15;
   }
 
   .familia__reparto span {

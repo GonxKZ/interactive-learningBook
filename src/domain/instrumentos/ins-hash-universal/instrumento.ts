@@ -60,7 +60,7 @@ export const mesaDeLaFamilia: Mesa<Configuracion, Estado, Accion, Suceso> = {
         },
         explicacion: ([{ estado }]) => {
           const veces = soloSumando(estado);
-          return `Esas son las de la primera fila. De las ${PRIMO}, estas parejas han chocado en ${veces.join(', ')}. Con las ${FUNCIONES.length} funciones, todas en ${cuantasChocan(estado.probadas[0])}. Quien conozca la familia sin multiplicar puede elegir claves que choquen casi siempre.`;
+          return `Esas son las de la primera fila. De las ${PRIMO}, estas parejas han chocado en ${veces.join(', ')}. Con las ${FUNCIONES.length} funciones, todas en ${cuantasChocan(estado.probadas[0])}. Con un primo mucho mayor que las casillas, quien sepa que solo se suma puede elegir claves que choquen casi siempre.`;
         },
       },
     },

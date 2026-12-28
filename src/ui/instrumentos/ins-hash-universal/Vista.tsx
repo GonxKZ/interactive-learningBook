@@ -101,9 +101,13 @@ function Tablero({
 const Reparto = ({ funcion, pareja }: { readonly funcion: Funcion; readonly pareja: Pareja }) => (
   <div className="familia__reparto">
     <p>
-      ({funcion.a}·k + {funcion.b}) mod {PRIMO} mod {CASILLAS}
+      h(k) = ({funcion.a}·k + {funcion.b}) mod {PRIMO} mod {CASILLAS}
     </p>
     <div>
+      <small>
+        <i>k</i>
+        <i>h</i>
+      </small>
       {SUMANDOS.map((clave) => (
         <span key={clave} data-casilla={casillaDe(funcion, clave)} data-suya={si(pareja.includes(clave))}>
           <i>{clave}</i>

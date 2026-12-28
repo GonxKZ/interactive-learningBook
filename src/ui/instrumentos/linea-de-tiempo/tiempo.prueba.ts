@@ -1,6 +1,6 @@
 import { fc, test } from '@fast-check/vitest';
 import { describe, expect, it } from 'vitest';
-import { DEDO, escalaPara, numerosDelEje, parteDe, VUELO, zonasDe } from './tiempo.ts';
+import { DEDO, escalaEntera, escalaPara, numerosDelEje, parteDe, VUELO, zonasDe } from './tiempo.ts';
 import type { Trecho } from './tiempo.ts';
 
 /** Trozos seguidos que duran eso. */
@@ -88,4 +88,17 @@ test('cada cosa pasa a su hora, y queda sitio para que se vea llegar', () => {
   expect(parteDe(40, 0, 40)).toBeCloseTo(1 - VUELO);
   expect(parteDe(-5, 0, 40)).toBe(0);
   expect(parteDe(3, 7, 7)).toBe(0);
+});
+
+describe('la escala de una línea que cabe entera', () => {
+  it('cada número tiene su sitio también en la página más estrecha', () => {
+    for (const hasta of [3, 10, 47, 190, 940, 3200]) {
+      const { ventana, salto } = escalaEntera(hasta);
+      expect(ventana).toBeGreaterThanOrEqual(hasta);
+      // Con 150 píxeles para toda la ventana, lo que le toca a cada salto.
+      expect((150 * salto) / ventana).toBeGreaterThanOrEqual(28);
+      expect(numerosDelEje(ventana, salto).length).toBeGreaterThan(1);
+    }
+    expect(escalaEntera(940)).toEqual({ minima: 0, ventana: 1000, salto: 200 });
+  });
 });

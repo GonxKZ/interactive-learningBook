@@ -76,6 +76,16 @@ const lamina: Lamina = {
       sinElla: 'El mismo borde estaría quieto hasta la raíz, como en un árbol.',
     },
     {
+      id: 'siguiente',
+      padre: null,
+      nombre: 'Otro nivel más',
+      categoria: 'observacion',
+      queEs: 'Lo que sale de esos cuatro, otra vez partido en dos.',
+      porQue: 'En cada nivel se hace lo mismo, y queda más o menos la mitad.',
+      sinElla: 'De lejos se seguirían dibujando 32 768 triángulos.',
+      cifras: [{ nombre: 'Triángulos', valor: '16 392', categoria: 'observacion' }],
+    },
+    {
       id: 'medida',
       padre: null,
       nombre: 'Una medida para los cuatro',
@@ -92,6 +102,9 @@ const lamina: Lamina = {
       queEs: 'Los grupos que se dibujan desde donde está la cámara.',
       porQue: 'Son aquellos cuya versión simple se notaría y ellos no.',
       sinElla: 'Se dibujaría un nivel entero, igual de fino cerca que lejos.',
+      cifras: [
+        { nombre: 'Triángulos, con la cámara a 4 de distancia', valor: '38 656', categoria: 'observacion' },
+      ],
     },
     {
       id: 'raiz',
@@ -143,7 +156,13 @@ const lamina: Lamina = {
     },
     {
       tipo: 'transforma',
-      desde: 'arriba',
+      desde: 'arriba/otros-cuatro',
+      hacia: 'siguiente',
+      explicacion: 'Se juntan, se quita la mitad y se parten en dos, como abajo.',
+    },
+    {
+      tipo: 'transforma',
+      desde: 'siguiente',
       hacia: 'raiz',
       explicacion: 'Se repite lo mismo hasta que queda uno.',
     },
@@ -165,6 +184,7 @@ const lamina: Lamina = {
         { pieza: 'arriba/dos', texto: 'De 512 triángulos quedan 256, que se parten en dos grupos.' },
         { pieza: 'medida', texto: 'Se apunta cuánto se ha perdido, una sola vez para todos.' },
         { pieza: 'arriba/otros-cuatro', texto: 'Arriba se vuelven a juntar de otra manera.' },
+        { pieza: 'siguiente', texto: 'Salen otros dos, y así un nivel detrás de otro.' },
         { pieza: 'raiz', texto: 'Al final queda un grupo de 74 triángulos.' },
         { pieza: 'corte', texto: 'Con la cámara puesta, cada trozo se dibuja del nivel que le toca.' },
       ],

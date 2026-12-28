@@ -38,7 +38,8 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Qué se nota al pasar de una a otra',
         parrafos: [
-          'El comité procura que los programas que ya existen sigan valiendo.{razones §0, p. 2} Alguna vez no puede. Una llamada con dos argumentos de más [se dejó compilar durante 35 años](caso:dos-argumentos-de-mas) y hoy es un error. Hay una línea que es correcta en las dos primeras ediciones y [da 4 en una y 13 en la otra](caso:una-linea-y-dos-cuentas). Para no llevarse sorpresas, un programa puede [preguntar con cuál lo están compilando](caso:que-numero-contesta).',
+          'El comité procura que los programas que ya existen sigan valiendo.{razones §0, p. 2} Alguna vez no puede. Una llamada con dos argumentos de más [se dejó compilar durante 35 años](caso:dos-argumentos-de-mas) y hoy es un error. Hay una línea que es correcta en las dos primeras ediciones y [da 4 en una y 13 en la otra](caso:una-linea-y-dos-cuentas).',
+          'También se nota al revés, porque un programa de ahora puede llevar palabras que [en una edición de antes no existen](caso:con-una-edicion-de-antes). Para no llevarse sorpresas, un programa puede [preguntar con cuál lo están compilando](caso:que-numero-contesta).',
         ],
       },
       {
@@ -159,6 +160,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         titulo: 'Tres cosas que hoy se usan sin pensar',
         parrafos: [
           'Aquí llegan `<stdint.h>`, con enteros que llevan el tamaño en el nombre, como `int32_t`, y el poder declarar una variable en mitad de un bloque, justo donde hace falta.{n3220 anexo M.5}',
+          'Vale hasta entre los paréntesis de un `for`. Antes el contador se declaraba más arriba, seguía existiendo al acabar el bucle, y era fácil volver a usarlo sin querer para otra cosa.{razones §6.8.5.3, p. 93} Con `-std=c89`, GCC [no deja](caso:con-una-edicion-de-antes) escribirlo así.',
           'También los comentarios con `//`, que trajeron una sorpresa. Hay una línea que era correcta y lo sigue siendo, y que [donde daba 4 da 13](caso:una-linea-y-dos-cuentas). El comité lo sabía, y en el documento donde explica sus decisiones lo marcó como un cambio que no se nota.{razones §6.4.9, p. 58} Ni GCC ni Clang avisan.',
         ],
       },
@@ -266,7 +268,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         titulo: 'Dos avisos para la siguiente',
         parrafos: [
           'Lleva una lista de cosas que quizá se quiten más adelante. En ella están los paréntesis vacíos de `int area();`{n2310 §6.11.6, párr. 1}, y [en C23 se cumplió](caso:dos-argumentos-de-mas).',
-          'También está pedir cero bytes con `realloc(p, 0)`{n2310 §7.31.12, párr. 2}, porque una biblioteca podía liberar el bloque viejo y otra dejarlo como estaba.{n2310 §7.22.3.5, párr. 3}',
+          'El otro es de `realloc`, que cambia de tamaño un trozo de memoria que ya habías pedido. Con `realloc(p, 100)` pasa a tener 100 bytes. Pedir cero bytes está también en la lista{n2310 §7.31.12, párr. 2}, porque una biblioteca podía devolver el trozo viejo y otra dejarlo como estaba.{n2310 §7.22.3.5, párr. 3}',
         ],
       },
     ],
@@ -289,7 +291,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Constantes y archivos dentro del programa',
         parrafos: [
-          'Para tener una constante se escribía `#define LADOS 3`, que cambia una palabra por otra antes de compilar. Ahora se puede escribir `constexpr int LADOS = 3;`, y `LADOS` es un `int` con su nombre, que sirve hasta para el tamaño de un array.',
+          'Para tener una constante se escribía `#define LADOS 3`, que cambia una palabra por otra antes de compilar. Ahora se puede escribir `constexpr int LADOS = 3;`, y `LADOS` es un `int` con su nombre, que sirve hasta para el tamaño de un array. Con una edición de antes, esa línea da [un error que no habla de ediciones](caso:con-una-edicion-de-antes).',
           'Con `#embed "logo.png"` los bytes de un archivo quedan dentro del programa. Antes había que convertirlo en una lista de números y pegarla.{n3220 anexo M.2}',
         ],
       },
@@ -403,7 +405,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'La regla que `area(3, 4)` se salta',
         parrafos: [
-          'El apartado de las llamadas dice que, si la función se declaró con un prototipo, tiene que haber tantos argumentos como parámetros.{n2310 §6.5.2.2, párr. 2} `int area();` no es un prototipo, así que esa regla no le toca y [el compilador puede callarse](caso:dos-argumentos-de-mas).',
+          'El apartado de las llamadas dice que, si la función se declaró con un prototipo, tiene que haber tantos argumentos como parámetros.{n2310 §6.5.2.2, párr. 2} `int area();` no es un prototipo, así que esa regla no le toca y [el compilador puede callarse](caso:dos-argumentos-de-mas). GCC 15.2 se calla. Clang 21 no está obligado, y avisa de que en C23 no valdrá.',
           'La llamada está mal igualmente. Unos párrafos más abajo se dice que, si los números no coinciden, lo que ocurra ya no lo define nadie.{n2310 §6.5.2.2, párr. 6}',
         ],
       },
@@ -755,9 +757,16 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'Tres cosas que le pueden pasar a un programa',
+        titulo: 'Qué le puede pasar con una edición más nueva',
         parrafos: [
           'La primera es que lo que se dejaba pasar [sea un error](caso:dos-argumentos-de-mas), y es lo que le ocurre a este. La segunda, que siga siendo correcto y [dé otro resultado](caso:una-linea-y-dos-cuentas). Esa es peor, porque nadie avisa. La tercera, que use [una función que ya no está](caso:el-final-de-gets).',
+        ],
+      },
+      {
+        titulo: 'Y con una más vieja',
+        parrafos: [
+          'Que use algo que allí todavía no existe. El mensaje despista, porque el compilador no sabe de qué edición viene tu programa y toma la palabra nueva por un nombre tuyo. Ante `constexpr int LADOS = 3;` y con `-std=c17`, GCC 15.2 contesta que [falta un punto y coma](caso:con-una-edicion-de-antes), y Clang 21, que no conoce ese tipo.',
+          'Si una línea que has copiado no compila y no le ves nada raro, mira primero qué edición llevas puesta.',
         ],
       },
       {

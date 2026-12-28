@@ -354,6 +354,12 @@ const lamina: Lamina = {
   ],
   relaciones: [
     {
+      tipo: 'controla',
+      desde: 'normas',
+      hacia: 'programa',
+      explicacion: 'La que se elige al compilar dice qué líneas valen y qué hace cada una.',
+    },
+    {
       tipo: 'precede',
       desde: 'normas/kr',
       hacia: 'normas/c89',
@@ -510,7 +516,7 @@ const lamina: Lamina = {
         {
           pieza: 'normas/c17',
           texto:
-            'En 2018 siguen ahí. Sobran dos argumentos, y el compilador puede hacer el programa sin decir nada.',
+            'En 2018 siguen ahí. Sobran dos argumentos, y el programa se hace igual. GCC 15.2 no dice nada, y Clang 21 avisa de que en C23 no valdrá.',
         },
         {
           pieza: 'normas/c23',
@@ -552,6 +558,31 @@ const lamina: Lamina = {
         {
           pieza: 'normas/c11',
           texto: 'En C11 ya no está. Hay que escribir `fgets`, que sí recibe el tamaño.',
+        },
+      ],
+    },
+    {
+      id: 'con-una-edicion-de-antes',
+      titulo: 'Un programa de ahora con una edición de antes',
+      pasos: [
+        {
+          pieza: 'normas/c23',
+          texto: '`constexpr int LADOS = 3;` hace una constante. Es de C23, y con `-std=c23` compila.',
+        },
+        {
+          pieza: 'normas/c17',
+          texto:
+            'El mismo archivo con `-std=c17`. Allí `constexpr` no es nada, y el compilador cree que es un nombre tuyo. GCC 15.2 contesta que delante de `int` falta un punto y coma.',
+        },
+        {
+          pieza: 'normas/c99',
+          texto:
+            'Un poco más atrás, otra línea. Desde C99, un bucle puede declarar su contador entre los paréntesis.',
+        },
+        {
+          pieza: 'normas/c89',
+          texto:
+            'Con `-std=c89` no puede. GCC lo rechaza, y esta vez sí habla de ediciones: eso solo vale en C99 o en C11.',
         },
       ],
     },

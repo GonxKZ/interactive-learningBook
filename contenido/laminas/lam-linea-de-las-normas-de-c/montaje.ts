@@ -44,6 +44,8 @@ const entreTomos = (x: number): Programa['en'] => [x, TABLA.alto, -3.35];
 const AREA = ['area(3, 4)'] as const;
 const GETS = ['gets(v)'] as const;
 const DIVIDE = ['a = 12 //*entre*/ 4', '    + 1;'] as const;
+const CONSTANTE = ['constexpr'] as const;
+const CON_CONTADOR = ['for (int i = 0;'] as const;
 export const estadoDelPaso = pasosDe<Estado>({
   'de-una-edicion-a-otra': [
     { hasta: 1979, mira: 'normas/kr' },
@@ -57,41 +59,41 @@ export const estadoDelPaso = pasosDe<Estado>({
     {
       hasta: 1979,
       mira: 'normas/kr',
-      programa: { codigo: AREA, dice: 'sin comparar', cuerpo: 1.4, en: detras(-19.6) },
+      programa: { codigo: AREA, dice: 'no compara', cuerpo: 1.65, en: detras(-19.6) },
     },
     {
       hasta: 1990,
       mira: 'normas/c89',
-      programa: { codigo: AREA, dice: 'sin comparar', cuerpo: 1.4, en: detras(0.5) },
+      programa: { codigo: AREA, dice: 'no compara', cuerpo: 1.65, en: detras(0.5) },
     },
     {
       hasta: 2019,
       mira: 'normas/c17',
-      programa: { codigo: AREA, dice: 'sin comparar', cuerpo: 1.05, en: entreTomos(1.9) },
+      programa: { codigo: AREA, dice: 'no compara', cuerpo: 1.25, en: entreTomos(1.08) },
     },
     {
       hasta: 2024.9,
       mira: 'normas/c23',
-      programa: { codigo: AREA, dice: 'sobran dos', cuerpo: 1.05, en: entreTomos(13.9) },
+      programa: { codigo: AREA, dice: 'sobran dos', cuerpo: 1.25, en: entreTomos(13.34) },
     },
   ],
   'una-linea-y-dos-cuentas': [
     {
       hasta: 1990,
       mira: 'normas/c89',
-      programa: { codigo: DIVIDE, dice: 'a vale 4', en: detras(0.5) },
+      programa: { codigo: DIVIDE, dice: '12 / 4 + 1 = 4', cuerpo: 1.7, en: detras(0.5) },
     },
     {
       hasta: 2000,
       mira: 'normas/c99',
-      programa: { codigo: DIVIDE, dice: 'a vale 13', en: detras(17.2) },
+      programa: { codigo: DIVIDE, dice: '12 + 1 = 13', cuerpo: 1.7, en: detras(17.2) },
     },
   ],
   'el-final-de-gets': [
     {
       hasta: 2000,
       mira: 'normas/c99',
-      programa: { codigo: GETS, dice: 'en la biblioteca', cuerpo: 1.4, en: detras(19.5) },
+      programa: { codigo: GETS, dice: 'en la biblioteca', cuerpo: 1.6, en: detras(19.5) },
     },
     {
       hasta: 2008,
@@ -105,6 +107,28 @@ export const estadoDelPaso = pasosDe<Estado>({
       corregida: true,
       mira: 'normas/c11',
       programa: { codigo: GETS, dice: 'ya no está', cuerpo: 1.3, en: [1.3, TABLA.alto, -2.75] },
+    },
+  ],
+  'con-una-edicion-de-antes': [
+    {
+      hasta: 2024.9,
+      mira: 'normas/c23',
+      programa: { codigo: CONSTANTE, dice: 'compila', cuerpo: 1.23, en: entreTomos(13.34) },
+    },
+    {
+      hasta: 2019,
+      mira: 'normas/c17',
+      programa: { codigo: CONSTANTE, dice: 'falta un ;', cuerpo: 1.23, en: entreTomos(1.08) },
+    },
+    {
+      hasta: 2000,
+      mira: 'normas/c99',
+      programa: { codigo: CON_CONTADOR, dice: 'compila', cuerpo: 1.6, en: detras(18.2) },
+    },
+    {
+      hasta: 1990,
+      mira: 'normas/c89',
+      programa: { codigo: CON_CONTADOR, dice: 'desde C99', cuerpo: 1.6, en: detras(0.5) },
     },
   ],
   'que-numero-contesta': [

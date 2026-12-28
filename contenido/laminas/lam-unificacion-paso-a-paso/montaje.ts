@@ -311,9 +311,14 @@ function parametros(contexto: Contexto): readonly Solido[] {
 }
 
 /** La llamada de fuera es una bandeja, y la de dentro, otra puesta encima. Cada una deja delante lo que da. */
-function llamadas({ letras, suma }: Estado, contexto: Contexto): readonly Solido[] {
+function llamadas({ letras, suma, habla }: Estado, contexto: Contexto): readonly Solido[] {
   const { luz, luzDe } = contexto;
   const [fuera, dentro] = ['llamadas/fuera', 'llamadas/dentro'];
+  // Lo que ha dado una llamada se mira junto con quien lo recibe, para que entren los dos en la página.
+  const [loQueDaDentro, loQueDaFuera] = [
+    letras === 4 && habla === fuera ? fuera : dentro,
+    habla === 'tipo/sale' ? 'tipo/sale' : fuera,
+  ];
   const [alto, masAlto] = [2 * MESA, 3 * MESA];
   const nombre = (id: string, pieza: string, texto: string, x: number, y: number, mas: Mas): Solido =>
     caja(id, pieza, [x, y, Z.nombres], [2, FICHA, 1.7], 'papel', {
@@ -339,7 +344,7 @@ function llamadas({ letras, suma }: Estado, contexto: Contexto): readonly Solido
     ...(letras < 4
       ? []
       : [
-          ficha('da-dentro', dentro, 't4', [X.sale + 1.2, masAlto, -3.95], contexto, {
+          ficha('da-dentro', loQueDaDentro, 't4', [X.sale + 1.2, masAlto, -3.95], contexto, {
             aparte: [0, 2.2, 0],
             turno: 0,
             luz: luzDe(dentro, 't4'),
@@ -348,7 +353,7 @@ function llamadas({ letras, suma }: Estado, contexto: Contexto): readonly Solido
     ...(letras < 5
       ? []
       : [
-          ficha('da-fuera', fuera, 't5', [X.sale, alto, -1.55], contexto, {
+          ficha('da-fuera', loQueDaFuera, 't5', [X.sale, alto, -1.55], contexto, {
             aparte: [0, 1.4, 0],
             turno: 0.4,
             luz: luzDe(fuera, 't5'),

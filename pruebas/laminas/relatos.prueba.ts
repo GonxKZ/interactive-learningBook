@@ -101,7 +101,6 @@ const SIN_CONTAR = [
   'lam-coste-sah',
   'lam-cpp26-por-estado',
   'lam-cpu-minima',
-  'lam-criterios-que-chocan',
   'lam-cuatro-clases-de-memoria-unificada',
   'lam-cuatro-formas-de-esperar',
   'lam-cuatro-genericos-en-memoria',

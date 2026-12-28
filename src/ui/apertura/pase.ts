@@ -27,6 +27,8 @@ interface Vuelta {
   readonly dura: number;
   readonly funde: number;
   readonly acabada: PromiseWithResolvers<void>;
+  /** Vuelve porque se va a pasar la página. */
+  readonly sePasa: boolean;
 }
 
 export class Pase {
@@ -114,14 +116,23 @@ export class Pase {
     this.seguir();
   }
 
-  async irA(segundo: number, enElPerfil: boolean): Promise<void> {
+  /** Devuelve `false` si aquí no se puede pintar en 3D. */
+  async irA(segundo: number, enElPerfil: boolean): Promise<boolean> {
+    const { vuelta } = this;
+    if (vuelta !== null) {
+      if (vuelta.sePasa) return true;
+      // Estaba volviendo al papel: sale otra vez en cuanto llegue.
+      await vuelta.acabada.promise;
+    }
     this.callar();
     // Se apunta antes de esperar: mientras se prepara, el dedo puede haberse ido ya a otro sitio o haberse levantado.
-    this.enElPerfil = enElPerfil;
+    this.enElPerfil = enElPerfil && vuelta === null;
     this.hacia = limitar(segundo, ...this.enElAire);
-    if ((await this.levantar()) !== 'listo') return;
+    const como = await this.levantar();
+    if (como !== 'listo') return como === 'retirado';
     if (this.quieto.matches) this.t = this.hacia;
     this.seguir();
+    return true;
   }
 
   dejarElPerfil(): void {
@@ -176,11 +187,11 @@ export class Pase {
     const acabada = vuelta?.acabada ?? Promise.withResolvers();
     if (vuelta === null) {
       const pintar = rodaje.posar(this.t, this.giro);
-      this.vuelta = { pintar, desde: ahora, dura, funde, acabada };
+      this.vuelta = { pintar, desde: ahora, dura, funde, acabada, sePasa: segundos < VUELTA };
     } else if (dura < vuelta.dura) {
       // Ya estaba volviendo, y ahora corre prisa: sigue desde donde va, más deprisa.
       const hecho = limitar((ahora - vuelta.desde) / vuelta.dura, 0, 1);
-      this.vuelta = { ...vuelta, desde: ahora - hecho * dura, dura, funde };
+      this.vuelta = { ...vuelta, desde: ahora - hecho * dura, dura, funde, sePasa: true };
     }
     this.seguir();
     return acabada.promise;

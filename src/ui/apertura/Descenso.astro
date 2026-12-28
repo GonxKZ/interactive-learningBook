@@ -32,6 +32,7 @@ const tiempos = [
 </h2>
 {PARADAS.map(({ id, titulo, seVe, texto, ademas }, i) => (
   <figure
+    id={`descenso-${id}`}
     class="parada"
     data-lado={i < POR_PAGINA ? 'izquierda' : 'derecha'}
     data-acaba={i % POR_PAGINA === POR_PAGINA - 1 ? '' : undefined}

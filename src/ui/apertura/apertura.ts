@@ -2,6 +2,7 @@
  * El primer pliego, vivo: se abre la tapa, se pulsa la tecla Intro del dibujo y la película sale de la lámina. Aquí
  * solo se reparte lo que hace la mano; el pase está en `pase.ts` y la tapa, en `tapa.ts`.
  */
+import { PARADAS } from './paradas.ts';
 import { Pase, pedirRodaje } from './pase.ts';
 import { prepararTapa } from './tapa.ts';
 
@@ -116,11 +117,20 @@ function atenderAire(aire: HTMLElement, pase: Pase): void {
   );
 }
 
+/** La lámina grabada de lo que pasa en ese segundo. */
+function laminaDe(segundo: number): string {
+  const cerca = PARADAS.toSorted((a, b) => Math.abs(a.t - segundo) - Math.abs(b.t - segundo))[0];
+  return cerca === undefined || cerca.id === PARADAS[0]?.id ? DESCENSO : `${DESCENSO}-${cerca.id}`;
+}
+
 function atenderPerfil(perfil: HTMLElement, pase: Pase): void {
   const fin = Number(perfil.getAttribute('aria-valuemax') ?? 0);
+  const ir = async (segundo: number, enElPerfil: boolean): Promise<void> => {
+    if (!(await pase.irA(segundo, enElPerfil))) location.hash = laminaDe(segundo);
+  };
   const llevar = ({ clientX }: PointerEvent): void => {
     const { left, width } = perfil.getBoundingClientRect();
-    void pase.irA(((clientX - left) / width) * fin, true);
+    void ir(((clientX - left) / width) * fin, true);
   };
   perfil.addEventListener('pointerdown', (evento) => {
     if (evento.button !== 0) return;
@@ -128,7 +138,8 @@ function atenderPerfil(perfil: HTMLElement, pase: Pase): void {
     llevar(evento);
   });
   perfil.addEventListener('pointermove', (evento) => {
-    if (perfil.hasPointerCapture(evento.pointerId)) llevar(evento);
+    // Donde no hay 3D, el primer toque ya ha pasado la página.
+    if (perfil.hasPointerCapture(evento.pointerId) && pase.enMarcha) llevar(evento);
   });
   for (const suelta of ['pointerup', 'pointercancel'] as const)
     perfil.addEventListener(suelta, () => {
@@ -138,7 +149,7 @@ function atenderPerfil(perfil: HTMLElement, pase: Pase): void {
     const paso = EN_EL_PERFIL[evento.key];
     if (paso === undefined || evento.ctrlKey || evento.metaKey || evento.altKey) return;
     evento.preventDefault();
-    void pase.irA(pase.segundo + paso, false);
+    void ir(pase.segundo + paso, false);
   });
 }
 

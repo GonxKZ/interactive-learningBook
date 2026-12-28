@@ -1,0 +1,29 @@
+{
+  "id": "clases/comparar-bytes",
+  "huella": "4e8d89f481bc53f77af8915ac2558f654774e0dc86fc6b0cc41185a3f8a3d179",
+  "huellas": {
+    "manifiesto": "3deca60a0ac581b8138006db949ca574ab614b1338e2fa24ad734a74a93c3363",
+    "archivos": [
+      {
+        "nombre": "comparar.cpp",
+        "huella": "be00463457ab69fdf2ef7b9480da486e8956f6872defa9f18dd0b9f45a56e2f2"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-28T11:38:25.070Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra comparar.cpp -o comparar && ./comparar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "a == b                         true\nstd::memcmp(&a, &b, 8) == 0    false\n",
+      "errores": ""
+    }
+  ]
+}

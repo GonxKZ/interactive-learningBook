@@ -40,11 +40,17 @@ const REPOSO = 1500;
 /** De 0 a 1 en Lighthouse, y de 0 a 100 como lo enseña. Sin nota, un cero: no se da por bueno lo que no se ha mirado. */
 const nota = (sobreUno: number | null | undefined): number => Math.round((sobreUno ?? 0) * 100);
 
-async function cargar(url: string, puerto: number): Promise<Carga> {
+/** Una de cada muchas veces, Lighthouse pierde el principio de la grabación y no da ningún número. Entonces se repite. */
+async function auditar(url: string, puerto: number, intentos = 3) {
   const salida = await lighthouse(url, { port: puerto, logLevel: 'error', output: 'json' }, deOrdenador);
-  if (salida === undefined) throw new Error(`Lighthouse no ha medido ${url}`);
-  const { audits, categories, runtimeError } = salida.lhr;
-  if (runtimeError !== undefined) throw new Error(`Lighthouse no ha medido ${url}: ${runtimeError.message}`);
+  const fallo = salida === undefined ? 'no ha contestado' : salida.lhr.runtimeError?.message;
+  if (salida !== undefined && fallo === undefined) return salida.lhr;
+  if (intentos === 1) throw new Error(`Lighthouse no ha medido ${url}: ${fallo ?? ''}`);
+  return auditar(url, puerto, intentos - 1);
+}
+
+async function cargar(url: string, puerto: number): Promise<Carga> {
+  const { audits, categories } = await auditar(url, puerto);
   const de = (cual: string): number | null => audits[cual]?.numericValue ?? null;
   // Las del rendimiento son medidas, y ya se cuentan aparte.
   const reglas = Object.entries(categories).flatMap(([cual, { auditRefs }]) =>

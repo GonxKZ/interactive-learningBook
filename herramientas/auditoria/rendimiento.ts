@@ -52,10 +52,13 @@ async function principal(): Promise<number> {
   const servidor = await servir({ sitio: values.raiz, puerto: 0, documentos: null });
   const medidor = await abrirMedidor();
   const medidas: Medida[] = [];
+  await mkdir(values.informe, { recursive: true });
   try {
     await servidor.calentar();
     for (const pagina of paginas) {
       medidas.push(await medidor.medir(servidor.origen, pagina, veces));
+      // Se guarda sobre la marcha: si falla una página, no se pierden las demás.
+      await writeFile(join(values.informe, 'medidas.json'), `${JSON.stringify(medidas, null, 2)}\n`);
       if (!values.json) console.log(`medida ${pagina}`);
     }
   } finally {
@@ -63,8 +66,6 @@ async function principal(): Promise<number> {
     await servidor.cerrar();
   }
   const tabla = enTabla(medidas);
-  await mkdir(values.informe, { recursive: true });
-  await writeFile(join(values.informe, 'medidas.json'), `${JSON.stringify(medidas, null, 2)}\n`);
   const resumen = process.env['GITHUB_STEP_SUMMARY'];
   if (resumen !== undefined && resumen !== '') await appendFile(resumen, `${tabla}\n`);
   console.log(values.json ? JSON.stringify(medidas) : tabla);

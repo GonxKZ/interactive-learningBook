@@ -198,20 +198,27 @@ function fuera({ mira }: Estado): readonly Solido[] {
   ];
 }
 
-/** Lo que lleva la pila de la parada al enlazador dinámico: el número de la nota y el archivo que pregunta. */
-const PILA_Z = -10;
-const pila = ({ pila: cuantas = 0 }: Estado): readonly Solido[] =>
-  ['1', 'perezoso']
-    .slice(0, cuantas)
-    .map((texto, i) =>
-      tarjeta(
-        `pila-${String(i)}`,
-        'ejecutable/plt/cabecera',
-        [PLT_X + (i === 0 ? -4.2 : 2.4), SUELO, PILA_Z],
-        { renglones: [texto], cuerpo: CUERPO, ancho: i === 0 ? 3.4 : 8, fondo: 2.1, grosor: 0.5 },
-        { luz: 0.6 },
-      ),
-    );
+/** La pila, delante de quien la lee. La parada deja el número de la nota, y la cabecera, el archivo que pregunta. */
+const PILA_Z = 10.7;
+const EN_LA_PILA = ['1', 'perezoso'] as const;
+const pilaZ = (puesto: number): number => PILA_Z - 0.1 + puesto * 1.75;
+
+const pila = ({ pila: cuantas = 0 }: Estado): readonly Solido[] => [
+  caja('mesa-de-la-pila', null, [FUERA_X, 0, PILA_Z], [9.4, SUELO, 5.6], 'carton'),
+  caja('rotulo-de-la-pila', null, [FUERA_X, SUELO, PILA_Z - 1.85], [8.8, 0.12, 1.6], 'carton', {
+    tono: CLARO,
+    impresos: [letra('la pila', CUERPO)],
+  }),
+  ...EN_LA_PILA.map((_, i) =>
+    caja(`puesto-${String(i)}`, null, [FUERA_X, SUELO, pilaZ(i)], [8, 0.05, 1.6], 'carton', { tono: -0.25 }),
+  ),
+  ...EN_LA_PILA.slice(0, cuantas).map((texto, i) =>
+    caja(`pila-${String(i)}`, 'ejecutable/plt/cabecera', [FUERA_X, SUELO, pilaZ(i)], [8, 0.5, 1.6], 'papel', {
+      luz: 0.6,
+      impresos: [letra(texto, CUERPO)],
+    }),
+  ),
+];
 
 /* — Por dónde se va ——————————————————————————————————————————————————————————————— */
 
@@ -271,6 +278,15 @@ const TRAMOS: readonly Tramo[] = [
     a: [GOT_I + 0.05, ALTO_GOT - 0.4, casillaZ(cual)],
     arco: 1.1,
   })),
+  // Lo que hay en la segunda casilla va a la pila, por fuera de la tabla.
+  {
+    id: 'guarda-el-archivo',
+    camino: 'lee-las-reservadas',
+    pieza: 'ejecutable/got/reservadas',
+    de: [GOT_D - 0.4, ALTO_GOT, casillaZ('3ff0')],
+    a: [FUERA_X - 3.8, SUELO + 0.5, pilaZ(1)],
+    arco: 0.8,
+  },
   {
     id: 'pregunta',
     camino: 'pregunta',
@@ -337,6 +353,6 @@ function solidos(estado: Estado): readonly Solido[] {
   ];
 }
 
-const POSE = conCamara(solidos({ ...REPOSO, pila: 2 }), { grados: 0, altura: 56 }).pose;
+const POSE = conCamara(solidos(REPOSO), { grados: 0, altura: 56 }).pose;
 // La misma en todos los pasos, para que el dibujo no dé saltos.
 export const montaje = (estado: Estado): Montaje => ({ metros: 1e-2, pose: POSE, solidos: solidos(estado) });

@@ -76,12 +76,14 @@
   /* — El dato y su forma ————————————————————————————————————————————————————————— */
 
   .apuesta-forma {
+    --borde: 1.5px;
+
     display: inline-block;
     flex: none;
     box-sizing: border-box;
     inline-size: 1rem;
     aspect-ratio: 1;
-    border: 1.5px solid var(--tinta);
+    border: var(--borde) solid var(--tinta);
     background: var(--papel-elevado);
   }
 
@@ -89,16 +91,26 @@
     border-radius: 50%;
   }
 
+  /* Encoge para que no abulte más que los otros, así que su borde se dibuja más grueso. */
   .apuesta-forma[data-clase='texto'] {
+    --borde: calc(1.5px / 0.8);
+
     rotate: 45deg;
     scale: 0.8;
   }
 
   .apuesta-placa {
     display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    min-block-size: 2.625rem;
+    min-block-size: 3.5rem;
     font-size: var(--letra-chica);
+  }
+
+  .apuesta-placa > small {
+    grid-column: 1 / -1;
+    font-size: inherit;
+    line-height: 1.2;
   }
 
   .apuesta-hueco {
@@ -122,7 +134,7 @@
   }
 
   .apuesta-hueco[data-abierto] > .apuesta-forma {
-    border: 1.5px solid var(--tinta);
+    border: var(--borde) solid var(--tinta);
     background: var(--papel-hundido);
   }
 
@@ -147,7 +159,7 @@
   /* Ocupa lo mismo que los huecos y la salida, que son los que vendrán a su sitio. */
   .apuesta-mesa > .apuesta-vacio {
     grid-row: span 2;
-    min-block-size: calc(2.625rem + max(var(--dedo), 1.5rem));
+    min-block-size: calc(3.5rem + max(var(--dedo), 1.5rem));
     text-wrap: balance;
   }
 
@@ -170,7 +182,8 @@
     background: var(--acento);
   }
 
-  .apuesta-contador > b {
+  .apuesta-contador > :is(b, small) {
+    font-size: inherit;
     white-space: nowrap;
   }
 
@@ -374,6 +387,10 @@
     .apuesta-mesa {
       padding-inline: 0.25rem;
     }
+
+    .apuesta-contador > small {
+      display: none;
+    }
   }
 
   /* Con la letra al doble en un teléfono, una mesa debajo de otra. */
@@ -392,6 +409,11 @@
 
     .apuesta-siguiente[data-va='codigo'] {
       grid-column: 1;
+    }
+
+    /* Siempre en su renglón. Si no, «esperando» cabría al lado del nombre y «trabajando» no. */
+    .apuesta-quien > span {
+      flex: 1 0 100%;
     }
 
     .apuesta-flecha,

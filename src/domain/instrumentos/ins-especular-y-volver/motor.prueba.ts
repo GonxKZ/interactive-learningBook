@@ -137,6 +137,13 @@ describe('con el lector', () => {
     expect(motor.examinar(inicio, 'codigo/supuesto')).toBeNull();
     expect(motor.examinar(inicio, 'nada')).toBeNull();
   });
+
+  it('con números y textos mezclados, la ficha cuenta por qué caben los decimales', () => {
+    const explica = (...clases: readonly Clase[]) =>
+      motor.examinar(trasLlamar(inicio, ...clases), 'interprete/apunte')?.explicacion;
+    expect(explica('entero', 'texto')).toContain('los decimales caben aunque no haya pasado ninguno');
+    expect(explica('entero')).not.toContain('decimales');
+  });
 });
 
 describe('los invariantes notan un estado estropeado', () => {

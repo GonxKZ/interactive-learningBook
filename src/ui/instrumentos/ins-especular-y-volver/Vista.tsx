@@ -26,16 +26,20 @@ const Forma = ({ clase, como }: { readonly clase: Clase; readonly como?: string 
 
 /** Un hueco por clase de dato. Los abiertos son los que se han visto, o los que se dejan pasar. */
 const Placa = ({
+  que,
   deja,
   llega,
   suya,
 }: {
+  /** Lo que dicen los huecos abiertos: «ha visto», «supone». */
+  readonly que: string;
   readonly deja: Apunte;
   /** El dato que se acaba de poner delante. Si su hueco está cerrado, choca. */
   readonly llega: Clase | undefined;
   readonly suya: Partial<AtributosDePieza>;
 }) => (
   <span className="apuesta-placa" {...suya}>
+    <small>{que}</small>
     {CLASES.map((clase) => (
       <span
         key={clase}
@@ -93,7 +97,12 @@ function Interprete({ estado, pieza }: Pick<Props, 'estado' | 'pieza'>) {
       trabaja={suya}
       suya={pieza('interprete')}
     >
-      <Placa deja={apunte} llega={suya ? ultima.clase : undefined} suya={pieza('interprete/apunte')} />
+      <Placa
+        que="ha visto"
+        deja={apunte}
+        llega={suya ? ultima.clase : undefined}
+        suya={pieza('interprete/apunte')}
+      />
       <p className="apuesta-contador" {...pieza('interprete/contador')}>
         <span>
           {Array.from({ length: umbral }, (_, i) => (
@@ -103,6 +112,7 @@ function Interprete({ estado, pieza }: Pick<Props, 'estado' | 'pieza'>) {
         <b data-valor>
           {contador} de {umbral}
         </b>
+        <small>para compilar</small>
       </p>
     </Mesa>
   );
@@ -131,6 +141,7 @@ function Codigo({ estado, pieza }: Pick<Props, 'estado' | 'pieza'>) {
           </p>
         ) : (
           <Placa
+            que={codigo === null ? 'suponía' : 'supone'}
             deja={supone}
             llega={corre || codigo === null ? ultima?.clase : undefined}
             suya={codigo === null ? {} : pieza('codigo/supuesto')}

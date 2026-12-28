@@ -147,7 +147,7 @@ function piezaDeInterprete({ contador, umbral, apunte, codigo }: Estado, id: IdP
         padre: 'interprete',
         nombre: 'Lo que ha visto',
         valor: HA_VISTO[apunte],
-        explicacion: 'Un hueco que hay al lado de la suma. Se puede ensanchar, y no se estrecha nunca.',
+        explicacion: `Un hueco que hay al lado de la suma. Se puede ensanchar, y no se estrecha nunca.${apunte === 'cualquiera' ? ' Con números y textos mezclados se apunta que puede venir cualquier cosa, así que los decimales caben aunque no haya pasado ninguno.' : ''}`,
         relaciones: [
           {
             tipo: 'alimenta',

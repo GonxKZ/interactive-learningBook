@@ -1,0 +1,313 @@
+@import '../formas/formas.css';
+
+/* Un pincho de comandas: la peana, la aguja y los papeles clavados, el último encima. Al lado, el programa. */
+@layer componentes {
+  .pincho {
+    --fila: 1.625rem;
+    --peana: 1.875rem;
+    /* Por dónde pasa la aguja, desde el borde de la izquierda. */
+    --aguja: 0.875rem;
+    --acero: linear-gradient(
+      90deg,
+      var(--tinta-secundaria),
+      var(--papel-elevado) 45%,
+      var(--linea-firme) 60%,
+      var(--tinta-secundaria)
+    );
+
+    position: relative;
+    /* Los papeles, el que vuela encima de ellos y la punta. */
+    block-size: calc(var(--peana) + (var(--sitio) + 1) * var(--fila) + 0.375rem);
+    font-family: var(--letra-codigo);
+    font-size: var(--letra-de-dato);
+  }
+
+  .pincho-aguja {
+    position: absolute;
+    inset-block: 0 var(--peana);
+    inset-inline-start: calc(var(--aguja) - 2px);
+    inline-size: 4px;
+    background: var(--acero);
+    clip-path: polygon(50% 0, 100% 0.75rem, 100% 100%, 0 100%, 0 0.75rem);
+  }
+
+  /* — Los papeles ————————————————————————————————————————————————————————————— */
+
+  .pincho-papel {
+    position: absolute;
+    inset-block-end: calc(var(--peana) + var(--lugar) * var(--fila));
+    inset-inline: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.375rem;
+    box-sizing: border-box;
+    block-size: var(--fila);
+    padding-inline-start: calc(var(--aguja) + 0.75rem);
+    isolation: isolate;
+    white-space: nowrap;
+  }
+
+  /* El papel, un poco torcido como los de verdad. Lo escrito se queda derecho. */
+  .pincho-papel::after {
+    position: absolute;
+    z-index: -1;
+    inset: 1px 0;
+    border-radius: 1px;
+    background: var(--papel-elevado);
+    box-shadow:
+      0 0 0 1px var(--linea-firme),
+      0 2px 3px -1px oklch(from var(--sombra) l c h / 0.35);
+    rotate: calc((mod(var(--lugar), 3) - 1) * 0.4deg);
+    content: '';
+    /* Lo que se toca es el renglón entero, y no la esquina torcida del papel de al lado. */
+    pointer-events: none;
+  }
+
+  /* El agujero, y la aguja que sale de él y se mete detrás del papel siguiente. */
+  .pincho-papel::before {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: calc(var(--aguja) - 5px);
+    inline-size: 10px;
+    block-size: calc(50% + 3px);
+    background:
+      var(--acero) center top / 4px calc(100% - 3px) no-repeat,
+      radial-gradient(closest-side, var(--tinta) 94%, transparent) center bottom / 10px 6px no-repeat;
+    content: '';
+  }
+
+  .pincho-papel[data-marca='activa'] {
+    font-weight: var(--peso-fuerte);
+  }
+
+  .pincho-papel[data-marca='activa']::after {
+    background: var(--acento-suave);
+    box-shadow: 0 0 0 2px var(--acento);
+  }
+
+  /* No le queda nada por hacer: está ahí para nada. */
+  .pincho-papel[data-espera='nada'] {
+    color: var(--tinta-secundaria);
+  }
+
+  .pincho-papel[data-espera='nada']::after {
+    background: var(--papel-hundido);
+    box-shadow: 0 0 0 1px var(--linea);
+  }
+
+  .pincho-papel > code {
+    padding: 0;
+    background: none;
+    font: inherit;
+  }
+
+  .pincho-papel > del {
+    padding-inline-end: 0.5rem;
+    color: var(--tinta-secundaria);
+    font-weight: normal;
+    text-decoration-thickness: 1.5px;
+  }
+
+  .pincho-talon {
+    align-self: stretch;
+    display: flex;
+    align-items: center;
+    margin-block: 1px;
+    padding-inline: 0.4375rem;
+    border-inline-start: 2px dotted var(--linea-firme);
+  }
+
+  .pincho-talon[data-queda] {
+    background: repeating-linear-gradient(-45deg, var(--acento-suave) 0 4px, transparent 4px 8px);
+    white-space: pre;
+  }
+
+  .pincho-hueco {
+    display: inline-block;
+    box-sizing: border-box;
+    inline-size: 0.9375em;
+    block-size: 0.9375em;
+    margin-inline: 0.125em;
+    border: 1.5px dashed currentcolor;
+    border-radius: 2px;
+    background: var(--papel-elevado);
+    vertical-align: -0.125em;
+  }
+
+  /* — El resultado, que va bajando de papel en papel ————————————————————————————— */
+
+  .pincho-suelto {
+    position: absolute;
+    inset-block-end: calc(var(--peana) + var(--hay) * var(--fila) + 1px);
+    inset-inline-start: calc(var(--aguja) + 0.75rem);
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    box-sizing: border-box;
+    block-size: max(24px, var(--fila) - 2px);
+    padding-inline: 0.5rem;
+    border: 1.5px solid var(--acento);
+    border-radius: 999px;
+    background: var(--papel-elevado);
+    white-space: nowrap;
+  }
+
+  .pincho-suelto > span {
+    font-family: var(--letra-interfaz);
+    font-size: var(--cuerpo-rotulo);
+  }
+
+  .pincho-suelto > b {
+    font-weight: var(--peso-fuerte);
+  }
+
+  .pincho-suelto[data-vacio] {
+    border: 1px dashed var(--linea-firme);
+    background: none;
+    color: var(--tinta-secundaria);
+  }
+
+  .pincho-suelto[data-lleno] {
+    border: var(--trazo-firme) solid var(--tinta);
+    background: repeating-linear-gradient(-45deg, var(--acento-suave) 0 4px, var(--papel-elevado) 4px 8px);
+    color: var(--tinta);
+  }
+
+  /* — La peana —————————————————————————————————————————————————————————————————— */
+
+  .pincho-base {
+    position: absolute;
+    inset-block-end: 0;
+    inset-inline: 0;
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    justify-content: space-between;
+    box-sizing: border-box;
+    block-size: var(--peana);
+    padding-inline: 0.625rem;
+    border: 1px solid var(--linea-firme);
+    border-block-start-width: 3px;
+    border-radius: 2px 2px 5px 5px;
+    background: linear-gradient(var(--canto), var(--papel-hundido));
+    font-family: var(--letra-interfaz);
+    font-size: var(--cuerpo-rotulo);
+    white-space: nowrap;
+  }
+
+  .pincho-base > b {
+    font-weight: var(--peso-fuerte);
+  }
+
+  .pincho-base > span {
+    color: var(--tinta-secundaria);
+  }
+
+  /* — El programa ———————————————————————————————————————————————————————————————— */
+
+  .pincho-programa {
+    display: grid;
+    align-content: start;
+    gap: 0.375rem;
+  }
+
+  .pincho-programa > code {
+    padding: 0;
+    border-radius: 0;
+    background: none;
+    font-family: var(--letra-codigo);
+    font-size: var(--letra-de-dato);
+    line-height: 1.45;
+  }
+
+  /* Si un renglón no cabe, lo que sigue va más adentro. */
+  .pincho-programa > code > span {
+    display: block;
+    padding-inline-start: 2ch;
+    text-indent: -2ch;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+  }
+
+  .pincho-programa b {
+    border-radius: 2px;
+    font-weight: inherit;
+  }
+
+  .pincho-programa [data-parte='llama'] {
+    box-shadow: inset 0 -1.5px 0 var(--linea-firme);
+  }
+
+  /* La misma trama que en los talones: lo que rodea a la llamada es lo que habrá que hacer cuando vuelva. */
+  .pincho-programa [data-parte='queda'] {
+    background: repeating-linear-gradient(-45deg, var(--acento-suave) 0 4px, transparent 4px 8px);
+  }
+
+  .pincho-programa [data-ahora] {
+    background: var(--acento);
+    box-shadow: none;
+    color: var(--sobre-acento);
+  }
+
+  /* Con sitio, el programa va al lado y el pincho se apoya en el mismo suelo. */
+  @container vista (min-width: 29rem) {
+    .formas:has(> .pincho-programa) {
+      display: grid;
+      grid-template-columns: max-content minmax(0, 1fr);
+      grid-template-rows: minmax(0, 1fr);
+      column-gap: var(--e5);
+    }
+
+    .pincho-programa {
+      align-self: center;
+    }
+  }
+
+  /* En media página o en un teléfono va todo seguido: con los renglones más juntos cabe sin deslizarlo. */
+  @container vista (max-width: 28.99rem) {
+    .pincho {
+      --fila: 1.5625rem;
+      --peana: 1.625rem;
+    }
+
+    .pincho-programa > code {
+      line-height: 1.35;
+    }
+  }
+
+  /* Con la letra al doble en un teléfono, el papel más largo tiene que caber en un renglón: `--anchas` son sus emes. */
+  @container vista (max-width: 12rem) {
+    .pincho {
+      --aguja: 0.4375rem;
+
+      font-size: min(0.625rem, (100cqi - 1.5rem) / var(--anchas));
+    }
+
+    .pincho-papel {
+      gap: 0;
+      padding-inline-start: calc(var(--aguja) + 0.4375rem);
+    }
+
+    .pincho-talon {
+      padding-inline: 0.125rem;
+    }
+
+    .pincho-papel > del {
+      display: none;
+    }
+
+    .pincho-programa > code {
+      font-size: 0.6875rem;
+    }
+
+    .pincho-base {
+      padding-inline: 0.25rem;
+      font-size: 0.6875rem;
+    }
+
+    .pincho-suelto > span {
+      font-size: 0.625rem;
+    }
+  }
+}

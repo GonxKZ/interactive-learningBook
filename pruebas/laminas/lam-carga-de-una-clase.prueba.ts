@@ -14,7 +14,7 @@ const el = (id: string, estado: Estado): Solido => {
 const textos = (estado: Estado): readonly string[] =>
   montaje(estado).solidos.flatMap(({ impresos = [] }) => impresos.map(({ texto }) => texto));
 const pasosDe = (recorrido: string): readonly { readonly pieza: string; readonly texto: string }[] =>
-  lamina.recorridos?.find(({ id }) => id === recorrido)?.pasos ?? [];
+  lamina.recorridos.find(({ id }) => id === recorrido)?.pasos ?? [];
 const enElPaso = (recorrido: string, pieza: string): Estado =>
   estadoDelPaso(
     recorrido,

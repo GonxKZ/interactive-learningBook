@@ -1,0 +1,12 @@
+---
+/** Las escenas de los filósofos, cada una como sale en el capítulo. */
+import { mesaDeLosFilosofos } from '#dominio/instrumentos/ins-filosofos/instrumento.ts';
+import Mesa from '../../laboratorio/Mesa.astro';
+---
+
+<section aria-labelledby="muestra-filosofos">
+  <h2 id="muestra-filosofos">Cinco filósofos y cinco palillos</h2>
+  {mesaDeLosFilosofos.escenarios.map(({ id }) => (
+    <Mesa mesa={mesaDeLosFilosofos.ficha.id} escena={id} />
+  ))}
+</section>

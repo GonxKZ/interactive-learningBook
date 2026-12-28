@@ -45,9 +45,9 @@
     font-style: normal;
   }
 
-  /* Un poco de aire entre los trozos: sin él, el primer uno parece otro bit del registro. */
+  /* Un corte entre los trozos: sin él, el primer uno parece otro bit del registro. Los 32 siguen ocupando lo mismo. */
   .contar__hash i[data-dice] {
-    margin-inline-end: 0.4ch;
+    clip-path: inset(0 2px 0 0);
   }
 
   .contar__hash[data-leido] i[data-dice] {

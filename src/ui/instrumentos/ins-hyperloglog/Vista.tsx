@@ -5,9 +5,9 @@
 import { mesaDeRegistros } from '#dominio/instrumentos/ins-hyperloglog/instrumento.ts';
 import {
   errorEscrito,
-  hastaElUno,
   idDeRegistro,
   loQueDice,
+  loQueLeToca,
   porCiento,
 } from '#dominio/instrumentos/ins-hyperloglog/motor.ts';
 import { BITS_DEL_HASH, errorTipico, hashDe, leer } from '#dominio/instrumentos/ins-hyperloglog/registros.ts';
@@ -122,7 +122,7 @@ function Hash({ estado, pieza }: Con) {
       ? hechos === 0
         ? 'nadie todavía'
         : 'muchos a la vez'
-      : `al registro ${String(leido.registro)}: ${hastaElUno(leido.ceros)}`;
+      : loQueLeToca(leido.registro, leido.ceros);
   return (
     <p className="contar__hash" data-leido={si(leido !== null)} {...pieza('hash')}>
       <span aria-hidden="true">

@@ -60,8 +60,12 @@ const deMasODeMenos = (error: number): string => {
 };
 const enCeros = (cuantos: number): string => (cuantos === 1 ? 'un cero' : `${String(cuantos)} ceros`);
 
+/** «Al registro 10, un 5»: a cuál va y lo que le tocaría apuntar. */
+export const loQueLeToca = (registro: number, ceros: number): string =>
+  `al registro ${String(registro)}, un ${String(ceros + 1)}`;
+
 /** «5 bits hasta el primer uno», contándolo: es lo que se apunta. */
-export const hastaElUno = (ceros: number): string =>
+const hastaElUno = (ceros: number): string =>
   ceros === 0 ? 'el primer bit ya es un uno' : `${String(ceros + 1)} bits hasta el primer uno`;
 
 export const idDeRegistro = (cual: number): IdPieza => `registro-${String(cual)}`;
@@ -117,7 +121,7 @@ function decirHash(estado: Estado): Dicho {
   const { registro, ceros } = leer(hashDe(quien), estado.bits);
   return {
     nombre,
-    valor: `al ${String(registro)}: ${hastaElUno(ceros)}`,
+    valor: loQueLeToca(registro, ceros),
     explicacion:
       'Los cuatro primeros bits dicen a qué registro va. De los demás solo importa cuántos hay hasta el primer uno, contándolo a él. Eso es lo que se apunta.',
   };

@@ -41,7 +41,7 @@ function puntero(estado: Estado, { id, nombre, clase, en, lleva }: Puntero): Pie
     explicacion: esDueno
       ? 'Mientras lleve algo, eso no se destruye.'
       : 'Puede preguntar si el objeto sigue, y no lo mantiene vivo.',
-    termino: esDueno ? 'puntero-compartido' : 'puntero-debil',
+    termino: esDueno ? 'propiedad-compartida' : 'puntero-debil',
     partes: [],
     relaciones,
   };

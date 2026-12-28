@@ -51,7 +51,7 @@ export const mesaDeQuienGana: Mesa<Configuracion, Estado, Accion, Suceso> = {
         },
         explicacion: ([{ estado }]) => {
           const [cpu, gpu] = porNumero(estado);
-          return `Desde unos ${corteEscrito(corteVisto(estado) ?? 0)}. Cada número cuesta ${cpu} en la CPU y ${gpu} en la GPU. La ventaja es pequeña, y hace falta juntarla muchas veces para pagar los 25 microsegundos de llegar.`;
+          return `Desde unos ${corteEscrito(corteVisto(estado) ?? 0)}. Cada número cuesta ${cpu} en la CPU y ${gpu} en la GPU. La ventaja es pequeña, y hace falta juntarla muchas veces para pagar los ${tiempoEscrito(enLaGpu(estado).fijo)} de llegar.`;
         },
       },
       fotogramas: [1, 5, PASOS],

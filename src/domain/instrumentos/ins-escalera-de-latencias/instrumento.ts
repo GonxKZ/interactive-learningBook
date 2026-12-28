@@ -31,7 +31,7 @@ export const mesaDeLaEscalera: Mesa<Configuracion, Estado, Accion, Suceso> = {
       id: 'tres-cadenas',
       titulo: 'Tres peldaños cada una',
       invitacion:
-        'Las dos siguen una cadena de 16 KiB, después otra de un mega y al final una de 256. Cuanto más arriba queda un peldaño, más tarda cada casilla.',
+        'Una cadena es una lista de casillas, y en cada una pone cuál es la siguiente. Las dos máquinas siguen una de 16 KiB, después otra de un mega y al final una de 256. Cuanto más arriba queda un peldaño, más tarda cada casilla.',
       configuracion: { enSegundos: false },
       horizonte: 5,
       prediccion: {

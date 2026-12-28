@@ -39,6 +39,8 @@ export const llegados = (estado: Estado): number => caudal(estado) * estado.ns;
 export const pasados = ({ bits, ns }: Estado): number => bits * ns;
 
 export const conDosCifras = escritor({ maximumSignificantDigits: 2 });
+/** Con dos, los cables por los bits no dan los bytes que pone al lado. */
+export const conTresCifras = escritor({ maximumSignificantDigits: 3 });
 export const entero = escritor({ maximumFractionDigits: 0 });
 
 const seAcabo = (estado: Estado): boolean =>
@@ -59,15 +61,15 @@ function decir(estado: Estado, id: IdPieza): Dicho | null {
     case 'bus':
       return {
         nombre: 'Los cables',
-        valor: `${numeroEscrito(cables)}, con ${entero(pasados(estado))} bits cada uno`,
+        valor: `${numeroEscrito(cables)}, con ${conTresCifras(pasados(estado))} bits cada uno`,
         explicacion:
           'De ancho, los cables. De alto, los bits que han pasado por cada uno. Lo que ocupa el dibujo es todo lo que ha llegado.',
       };
     case 'velocidad':
       return {
         nombre: 'Por un cable',
-        valor: `${conDosCifras(bits)} bits en un nanosegundo`,
-        explicacion: `Son ${entero(bits * 1000)} millones de bits por segundo.`,
+        valor: `${conTresCifras(bits)} bits en un nanosegundo`,
+        explicacion: `Son ${conTresCifras(bits * 1000)} millones de bits por segundo.`,
       };
     case 'caudal': {
       const { nombre, gigabytes } = parecidaA(da);
@@ -114,8 +116,8 @@ function narrar(suceso: Suceso): string {
   switch (suceso.tipo) {
     case 'pasa':
       return suceso.ns === 1
-        ? `En un nanosegundo pasan ${conDosCifras(suceso.bits)} bits por cada cable, y entre todos traen ${entero(suceso.bytes)} bytes.`
-        : `Pasan otros ${conDosCifras(suceso.bits)} por cada cable. Ya son ${entero(suceso.bytes)} bytes.`;
+        ? `En un nanosegundo pasan ${conTresCifras(suceso.bits)} bits por cada cable, y entre todos traen ${entero(suceso.bytes)} bytes.`
+        : `Pasan otros ${conTresCifras(suceso.bits)} por cada cable. Ya son ${entero(suceso.bytes)} bytes.`;
     case 'dobla':
       return `Con ${numeroEscrito(suceso.cables)} cables igual de rápidos son ${entero(suceso.caudal)} GB/s.${
         suceso.caudal > META.gigabytes

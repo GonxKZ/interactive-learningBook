@@ -6,7 +6,7 @@ import { mesaDelBus } from '#dominio/instrumentos/ins-caudal-de-un-bus-de-memori
 import { MEMORIAS, porCable } from '#dominio/instrumentos/ins-caudal-de-un-bus-de-memoria/memorias.ts';
 import {
   caudal,
-  conDosCifras,
+  conTresCifras,
   entero,
   llegados,
   META,
@@ -70,7 +70,7 @@ function Rectangulo({ estado, anterior, pieza }: Pick<Props, 'estado' | 'anterio
           ))}
         </span>
         <b data-valor>
-          {numeroEscrito(estado.cables)} × {entero(pasados(estado))} bits
+          {numeroEscrito(estado.cables)} × {conTresCifras(pasados(estado))} bits
         </b>
       </div>
       <p className="caudal__cables" aria-hidden="true">
@@ -90,7 +90,7 @@ const Vista = ({ estado, anterior, pieza, paso }: Props) => {
       <Rectangulo estado={estado} anterior={anterior} pieza={pieza} />
       <Valores
         valores={[
-          { id: 'velocidad', nombre: 'en 1 ns, por cable', valor: `${conDosCifras(bits)} bits` },
+          { id: 'velocidad', nombre: 'en 1 ns, por cable', valor: `${conTresCifras(bits)} bits` },
           { id: 'caudal', nombre: 'por todos', valor: `${entero(caudal(estado))} GB/s` },
           modo === 'corre'
             ? { id: 'llegado', nombre: 'ha llegado', valor: `${entero(llegados(estado))} bytes` }
@@ -132,7 +132,7 @@ export default registrarVista(mesaDelBus, {
       id: 'bits',
       rotulo: 'Miles de millones de bits por segundo en cada uno',
       clase: 'elegir',
-      opciones: VELOCIDADES.map((bits) => ({ valor: String(bits), rotulo: conDosCifras(bits) })),
+      opciones: VELOCIDADES.map((bits) => ({ valor: String(bits), rotulo: conTresCifras(bits) })),
       leer: ({ bits }) => String(bits),
       poner: (configuracion, valor) => ({ ...configuracion, bits: Number(valor) }),
     },

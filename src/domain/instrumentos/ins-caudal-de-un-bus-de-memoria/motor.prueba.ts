@@ -60,7 +60,7 @@ describe('ocho nanosegundos', () => {
   it('por un cable de la ancha pasa doce veces menos, y entre todos casi lo mismo', () => {
     const [estrecha, ancha] = [hastaElFinal(corre('rtx4090')).estado, hastaElFinal(corre('v100')).estado];
     expect(valorDe(estrecha, 'bus')).toBe('384, con 168 bits cada uno');
-    expect(valorDe(ancha, 'bus')).toBe('4096, con 14 bits cada uno');
+    expect(valorDe(ancha, 'bus')).toBe('4096, con 14,1 bits cada uno');
     expect(llegados(estrecha) / llegados(ancha)).toBeCloseTo(1.12, 2);
   });
 });

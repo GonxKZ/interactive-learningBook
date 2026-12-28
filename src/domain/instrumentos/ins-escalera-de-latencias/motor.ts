@@ -126,7 +126,7 @@ function decirCarrera(estado: Estado, maquina: Maquina): Dicho {
     valor:
       maquina === 'gpu'
         ? `una casilla en ${rato}`
-        : `${numeroEscrito(Math.floor(vecesEn(ultimo)))} casillas en ${rato}`,
+        : `${numeroEscrito(Math.floor(vecesEn(ultimo)))} casillas y parte de otra en ${rato}`,
     explicacion:
       'Hasta que no llega una casilla no se sabe cuál es la siguiente, así que van una detrás de otra. No se puede pedir ninguna antes.',
   };
@@ -138,9 +138,11 @@ function decir(estado: Estado, id: IdPieza): Dicho | null {
     if (id === maquina)
       return {
         nombre: nombreDe[maquina],
-        valor: estado.comparadas ? `sube ${vecesEscritas(deAbajoArriba(maquina))} veces` : 'sin comparar',
+        valor: estado.comparadas
+          ? `en la memoria tarda ${vecesEscritas(deAbajoArriba(maquina))} veces más`
+          : 'sin comparar',
         explicacion:
-          'Las veces que tarda más en traer algo de la memoria que de su caché más cercana. Cuanto más alta es la escalera, más se pierde al salirse de la caché.',
+          'Se compara lo que tarda en traer algo de la memoria con lo que tarda en traerlo de su caché más cercana. Cuanto más alta es la escalera, más se pierde al salirse de la caché.',
       };
     for (const cual of PELDANOS.keys())
       if (id === idDePeldano(maquina, cual)) return decirPeldano(estado, maquina, cual);

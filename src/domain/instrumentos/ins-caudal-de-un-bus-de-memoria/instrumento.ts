@@ -3,7 +3,16 @@ import type { Mesa } from '#dominio/laboratorios/nucleo/motor.ts';
 import { numeroEscrito } from '#dominio/texto/numeros.ts';
 import { MEMORIAS, porCable } from './memorias.ts';
 import type { Memoria } from './memorias.ts';
-import { conDosCifras, entero, llegados, META, motor, NANOSEGUNDOS, pasados } from './motor.ts';
+import {
+  conDosCifras,
+  conTresCifras,
+  entero,
+  llegados,
+  META,
+  motor,
+  NANOSEGUNDOS,
+  pasados,
+} from './motor.ts';
 import type { Accion, Configuracion, Estado, Suceso } from './motor.ts';
 
 const corriendo = (memoria: Memoria): Configuracion => ({
@@ -26,7 +35,7 @@ export const mesaDelBus: Mesa<Configuracion, Estado, Accion, Suceso> = {
       'Las cifras de las tarjetas de la tabla, con las que se puede hacer cualquier otra.',
     ],
     omite: [
-      'Lo que tarda en llegar el primer dato, que en las dos son cientos de nanosegundos.',
+      'Lo que tarda en llegar el primer dato. En la memoria de este portátil son 261 nanosegundos.',
       'Lo que se pierde. Una memoria tiene que refrescarse y cambiar de fila, y de lo que da en la ficha se consigue un poco menos.',
       'Lo que cuesta cada una y lo que gasta.',
     ],
@@ -58,7 +67,7 @@ export const mesaDelBus: Mesa<Configuracion, Estado, Accion, Suceso> = {
           return veces > 1.5 ? 0 : veces < 1 / 1.5 ? 1 : 2;
         },
         explicacion: ([{ estado: estrecha }, { estado: ancha }]) =>
-          `Han llegado ${entero(llegados(estrecha))} bytes por un lado y ${entero(llegados(ancha))} por el otro. Por cada cable de la primera han pasado ${entero(pasados(estrecha))} bits, y por cada uno de la segunda, ${entero(pasados(ancha))}. Los dos dibujos ocupan casi lo mismo y no se parecen en nada.`,
+          `Han llegado ${entero(llegados(estrecha))} bytes por un lado y ${entero(llegados(ancha))} por el otro. Por cada cable de la primera han pasado ${conTresCifras(pasados(estrecha))} bits, y por cada uno de la segunda, ${conTresCifras(pasados(ancha))}. Los dos dibujos ocupan casi lo mismo y no se parecen en nada.`,
       },
       fotogramas: [1, 4, NANOSEGUNDOS],
     },

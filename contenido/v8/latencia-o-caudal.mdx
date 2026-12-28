@@ -164,7 +164,7 @@ Hasta ahora la GPU ya estaba en marcha y los datos ya estaban en su memoria. Lle
 
 Un programa que usa la GPU empieza en la CPU. Es ella la que le dice qué tiene que ejecutar, y el recado tarda. <C id="memoria-global-de-gpu">Lanzar algo que no hace nada</C> y enterarse de que ha acabado son 5,5 microsegundos. Llevarle cuatro bytes por el cable que las une son <C id="cruzar-el-bus">otros 10</C>, y traer el resultado, 10 más.
 
-Son unos 25 microsegundos sin haber calculado nada, y los puedes comparar con esta función, que calcula un seno sumando términos:
+Son 25,5 microsegundos sin haber calculado nada, y los puedes comparar con esta función, que calcula un seno sumando términos:
 
 <Codigo ejemplo="latencia-o-caudal/seno" archivo="seno.h" region="seno" />
 
@@ -286,7 +286,7 @@ Otra GPU tiene un bus de 256 cables y una memoria que mueve 20 000 millones de
 Con los números del capítulo, los senos de una lista que está en la memoria de la CPU cuestan:
 
 - en la CPU con ocho hilos, 0,25 nanosegundos por número;
-- en la GPU, 25 microsegundos fijos y 0,74 nanosegundos por número, viajes incluidos.
+- en la GPU, 25,5 microsegundos fijos y 0,74 nanosegundos por número, viajes incluidos.
 
 1. ¿A partir de cuántos números conviene la GPU?
 2. ¿Y si los números ya están en la memoria de la GPU y el resultado se queda allí? El kernel solo tarda 0,036 nanosegundos por número, y lanzarlo, 5,5 microsegundos. Calcula el corte y di si te lo crees.
@@ -306,7 +306,7 @@ En la primera, compara antes que nada los dos costes por número.
 
 1. Con ninguno. La GPU cuesta más por cada número y además tiene un coste fijo, así que cuantos más haya, más pierde.
 2. Hay que igualar 0,25 · n y 5500 + 0,036 · n, y sale n ≈ 25 700. No es de fiar. Esos 0,25 nanosegundos salieron de una lista de 64 millones, que no cabe en ninguna caché, y con 25 700 números cabe entera en la L2. Allí manda la cuenta y no la memoria. Además había ocho hilos, y crearlos cuesta más que lanzar el kernel. Con el hilo que ya está en marcha, que tarda casi 1 nanosegundo por número, el corte baja a unos 5800. Un número medido en un sitio no se puede llevar a otro sin pensarlo.
-3. Más cuentas por número. Con diez senos por cada uno, la CPU pasa a 1,2 nanosegundos, si se reparte bien, y la GPU a 0,89, y entonces gana la GPU desde unos 80 000 números. También sirve pedirle otras cosas a los mismos datos cuando ya están allí, y viajar solo una vez.
+3. Más cuentas por número. Con diez senos por cada uno, la CPU pasa a 1,23 nanosegundos, si se reparte bien, y la GPU a 0,893, y entonces gana la GPU desde unos 75 500 números. También sirve pedirle otras cosas a los mismos datos cuando ya están allí, y viajar solo una vez.
 
 </Solucion>
 

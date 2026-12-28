@@ -30,17 +30,17 @@ describe('la escalera', () => {
 
   it('en lo que la GPU lee una casilla, la CPU lee muchas', () => {
     expect([1, 2, 3].map((pasos) => valorDe(subir(pasos), 'lee-cpu'))).toEqual([
-      '11 casillas en 16 ns',
-      '13 casillas en 110 ns',
-      '2 casillas en 261 ns',
+      '11 casillas y parte de otra en 16 ns',
+      '13 casillas y parte de otra en 110 ns',
+      '2 casillas y parte de otra en 261 ns',
     ]);
     expect(valorDe(subir(2), 'lee-gpu')).toBe('una casilla en 110 ns');
   });
 
   it('al final compara lo que sube cada una', () => {
     const final = subir(4);
-    expect(valorDe(final, 'cpu')).toBe('sube 80 veces');
-    expect(valorDe(final, 'gpu')).toBe('sube 16 veces');
+    expect(valorDe(final, 'cpu')).toBe('en la memoria tarda 80 veces más');
+    expect(valorDe(final, 'gpu')).toBe('en la memoria tarda 16 veces más');
     expect(motor.siguiente(final)).toBeNull();
   });
 

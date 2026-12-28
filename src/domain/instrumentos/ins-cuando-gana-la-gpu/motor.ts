@@ -34,16 +34,20 @@ export const MAS_NUMEROS = 10 ** (PASOS - 1);
 /** Los números que hay ahora, o cero si no se ha empezado. */
 export const numerosDe = ({ hechos }: Estado): number => (hechos === 0 ? 0 : 10 ** (hechos - 1));
 
-const redondo = escritor({ maximumSignificantDigits: 2 });
+/** Con dos, las cuentas de la mesa no salen a mano. */
+const conTresCifras = escritor({ maximumSignificantDigits: 3 });
+const conDosCifras = escritor({ maximumSignificantDigits: 2 });
 const UNIDADES = [
   { ns: 1e9, nombre: 's' },
   { ns: 1e6, nombre: 'ms' },
   { ns: 1e3, nombre: 'µs' },
 ] as const;
 export function tiempoEscrito(ns: number): string {
-  // Con dos cifras, 999,6 ns ya se lee como un microsegundo.
-  const unidad = UNIDADES.find((una) => ns >= 0.995 * una.ns);
-  return unidad === undefined ? `${redondo(ns)} ns` : `${redondo(ns / unidad.ns)} ${unidad.nombre}`;
+  // Con tres cifras, 999,6 ns ya se lee como un microsegundo.
+  const unidad = UNIDADES.find((una) => ns >= 0.9995 * una.ns);
+  return unidad === undefined
+    ? `${conTresCifras(ns)} ns`
+    : `${conTresCifras(ns / unidad.ns)} ${unidad.nombre}`;
 }
 
 export const tiempos = (estado: Estado): { readonly cpu: number; readonly gpu: number } => ({
@@ -53,7 +57,7 @@ export const tiempos = (estado: Estado): { readonly cpu: number; readonly gpu: n
 
 export const vecesEscritas = (estado: Estado): string => {
   const { cpu, gpu } = tiempos(estado);
-  return redondo(Math.max(cpu, gpu) / Math.min(cpu, gpu));
+  return conDosCifras(Math.max(cpu, gpu) / Math.min(cpu, gpu));
 };
 
 /** El corte, cuando ya se ha pasado por él. */
@@ -61,7 +65,7 @@ export function corteVisto(estado: Estado): number | null {
   const donde = corte(estado);
   return donde !== null && donde <= numerosDe(estado) ? donde : null;
 }
-export const corteEscrito = (numeros: number): string => redondo(numeros);
+export const corteEscrito = (numeros: number): string => conTresCifras(numeros);
 
 const seAcabo = ({ hechos }: Estado): boolean => hechos === PASOS;
 const enSenos = (senos: number): string => (senos === 1 ? 'un seno' : `${String(senos)} senos`);

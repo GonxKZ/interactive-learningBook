@@ -155,6 +155,10 @@ test('ni al abrir ni al cambiar la ventana se toca una hoja de estilo', async ({
           apuntar(cual);
           return suyo.get?.call(this);
         },
+        set(this: unknown, valor: unknown): void {
+          apuntar(cual);
+          suyo.set?.call(this, valor);
+        },
       });
     }
     addEventListener('load', () => {
@@ -170,6 +174,43 @@ test('ni al abrir ni al cambiar la ventana se toca una hoja de estilo', async ({
   await page.setViewportSize({ width: 1200, height: 800 });
   await calma(page);
   expect(await page.evaluate(() => globalThis.enLosEstilos)).toEqual([]);
+});
+
+/** En qué página acaba el capítulo, y cuál es la primera de las dos que se ven. Se cuentan desde el 1. */
+const alFinal = (pagina: Page) =>
+  pagina.evaluate(() => {
+    const libro = document.querySelector('[data-libro]');
+    const hoja = document.querySelector('.paginas');
+    if (libro === null || hoja === null) throw new Error('No hay libro');
+    const ancho = hoja.clientWidth / Number(getComputedStyle(libro).getPropertyValue('--hojas'));
+    const trozos = [...hoja.children].flatMap((bloque) => [...bloque.getClientRects()]);
+    const ultimo = Math.max(...trozos.map(({ left }) => left)) - hoja.getBoundingClientRect().left;
+    return {
+      ultima: Math.floor((ultimo + hoja.scrollLeft) / ancho) + 1,
+      seVe: hoja.scrollLeft / ancho + 1,
+    };
+  });
+
+test('con páginas pares y con impares se llega al último pliego, y no a la penúltima página otra vez', async ({
+  page,
+}) => {
+  await abrir(page);
+  // Una página más cada vez: de las dos veces, en una son impares.
+  const vistas: number[] = [];
+  for (let vez = 0; vez < 2; vez += 1) {
+    await page.keyboard.press('End');
+    const { ultima, seVe } = await alFinal(page);
+    expect(seVe, `con ${ultima} páginas`).toBeCloseTo(ultima % 2 === 0 ? ultima - 1 : ultima, 1);
+    vistas.push(ultima);
+    await page.evaluate(() => {
+      const parrafo = document.createElement('p');
+      parrafo.textContent = 'Una página más.';
+      parrafo.style.breakBefore = 'column';
+      document.querySelector('.paginas')?.append(parrafo);
+    });
+    await calma(page);
+  }
+  expect(vistas[1]).toBe((vistas[0] ?? 0) + 1);
 });
 
 for (const [ancho, alto] of [

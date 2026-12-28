@@ -1,11 +1,17 @@
 import { describe, expect, it } from 'vitest';
+import { camino, PASOS, REPOSO } from '#contenido/laminas/lam-caminos-de-un-byte/casos.ts';
+import type { EstadoDeCaminos, Sitio } from '#contenido/laminas/lam-caminos-de-un-byte/casos.ts';
 import lamina from '#contenido/laminas/lam-caminos-de-un-byte/lamina.ts';
-import { montaje, PASOS } from '#contenido/laminas/lam-caminos-de-un-byte/montaje.ts';
+import { montaje } from '#contenido/laminas/lam-caminos-de-un-byte/montaje.ts';
+import type { Solido } from '#dominio/montaje/montaje.ts';
 import { encimadas, letrasQueSeSalen, piezasDibujadas } from './solidos.ts';
 
 const estados = Object.entries(PASOS).flatMap(([recorrido, pasos]) =>
-  pasos.map((estado, paso) => ({ donde: `${recorrido}, paso ${String(paso + 1)}`, estado })),
+  pasos.map((estado: EstadoDeCaminos, paso) => ({ donde: `${recorrido}, paso ${String(paso + 1)}`, estado })),
 );
+
+const busca = (estado: EstadoDeCaminos, id: string): Solido | undefined =>
+  montaje(estado).solidos.find((solido) => solido.id === id);
 
 describe('el montaje de los caminos de un byte', () => {
   it.each(estados)('$donde: dibuja todas las piezas y ninguna otra', ({ estado }) => {
@@ -26,11 +32,56 @@ describe('el montaje de los caminos de un byte', () => {
     );
   });
 
-  it('una dirección que la IOMMU no conoce se queda delante de ella', () => {
-    const cruza = montaje(PASOS['recibir-un-paquete'][4]).solidos.find(({ id }) => id === 'linea');
-    const seQueda = montaje(PASOS['direccion-equivocada'][2]).solidos.find(({ id }) => id === 'linea');
-    const arco = montaje(PASOS['direccion-equivocada'][2]).solidos.find(({ id }) => id === 'iommu/dintel');
-    expect(cruza?.en[0]).toBe(arco?.en[0]);
-    expect(seQueda?.en[0]).toBeGreaterThan(arco?.en[0] ?? Infinity);
+  it.each(estados)('$donde: el búfer tiene ocho líneas, y el anillo, ocho fichas', ({ estado }) => {
+    expect(estado.bufer).toMatch(/^[-vn]{8}$/u);
+    expect(estado.fichas).toMatch(/^[-lu]{8}$/u);
+  });
+
+  it('los viajes que dice el controlador son las veces que una línea cruza hasta la memoria o desde ella', () => {
+    const enLaMemoria = new Set<Sitio>(['bufer', 'pagina']);
+    const mal = Object.entries(PASOS).flatMap(([recorrido, pasos]) => {
+      let van = 0;
+      return pasos.flatMap(({ rastros, dice }: EstadoDeCaminos, paso) => {
+        van += rastros.filter(
+          ({ clase, por }) => clase === 'dato' && por.some((sitio) => enLaMemoria.has(sitio)),
+        ).length;
+        const pone = dice['controlador-de-memoria'] ?? '';
+        const cuantos = pone === '' ? null : Number.parseInt(pone, 10);
+        return cuantos === null || cuantos === van
+          ? []
+          : [`${recorrido}, paso ${String(paso + 1)}: dice ${String(cuantos)} y van ${String(van)}`];
+      });
+    });
+    expect(mal).toEqual([]);
+    expect(PASOS['copiar-con-el-nucleo'].at(-1)?.dice['controlador-de-memoria']).toBe('3 viajes');
+    // El tercero es el de leer después lo copiado, que ya no está en ninguna caché.
+    expect(PASOS['copiar-sin-cache'].at(-2)?.dice['controlador-de-memoria']).toBe('2 viajes');
+  });
+
+  it('lo que entra de un dispositivo pasa por debajo del arco, y lo que sale de un núcleo, no', () => {
+    expect(camino('dma-de-red', 'bufer')).toContain('iommu');
+    expect(camino('enlace', 'pagina')).toContain('iommu');
+    expect(camino('bufer', 'dma-de-red')).toContain('iommu');
+    expect(camino('tarjeta-de-red', 'nucleo')).toContain('iommu');
+    expect(camino('nucleo', 'registros')).not.toContain('iommu');
+    expect(camino('nucleo', 'dma-de-gpu')).not.toContain('iommu');
+    expect(camino('nucleo', 'bufer')).toEqual([
+      'nucleo',
+      'caches',
+      'arriba',
+      'compartida',
+      'abajo',
+      'controlador',
+      'bufer',
+    ]);
+  });
+
+  it('una dirección que ya no está en la tabla se queda delante del arco, y la página, como estaba', () => {
+    const queda = PASOS['direccion-equivocada'].at(2) ?? REPOSO;
+    expect(queda.rastros.flatMap(({ por }) => por)).not.toContain('iommu');
+    const letra = busca(queda, 'iommu/tabla')?.impresos?.map(({ texto }) => texto);
+    expect(letra).toEqual(['8→12']);
+    expect(PASOS['direccion-equivocada'].some(({ pisada }) => pisada)).toBe(false);
+    expect(PASOS['sin-iommu'].some(({ pisada }) => pisada)).toBe(true);
   });
 });

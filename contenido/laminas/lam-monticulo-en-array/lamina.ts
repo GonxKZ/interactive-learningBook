@@ -168,14 +168,13 @@ const lamina: Lamina = {
       titulo: 'No está ordenado',
       pasos: [
         {
-          pieza: 'dos/tercero',
-          texto:
-            'El 9 está un piso más abajo que el 12, y es menor. La regla compara a cada uno con su padre, y el del 9 es el 7.',
+          pieza: 'dos',
+          texto: 'Puestos de menor a mayor cumplirían la regla, porque cada padre va antes que sus hijos.',
         },
         {
           pieza: 'dos/tercero',
           texto:
-            'El mayor es el 60, y no está al final del array ni en el último piso. De él solo se sabe que no tiene a nadie debajo.',
+            'Así también la cumplen. El 9 va detrás del 12 y del 18, y el 60, que es el mayor, no está al final. A cada uno solo se le compara con su padre.',
         },
       ],
     },
@@ -245,7 +244,7 @@ const lamina: Lamina = {
         {
           pieza: 'dos/segundo',
           texto:
-            'Es mayor que el 3, que el 7 y que el 12, así que puede estar debajo de cualquiera de los dos. Hay que mirar por los dos lados.',
+            'Los que ya se han mirado se quedan boca abajo. El 22 es mayor que el 7 y que el 12, así que puede estar debajo de cualquiera de los dos.',
         },
         {
           pieza: 'dos/tercero',

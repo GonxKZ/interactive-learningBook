@@ -83,7 +83,7 @@ function mastil(cual: Cual): Solido {
 }
 
 /** Un aro por casilla, y un alambre a su padre. Todo cuelga de la raíz, que está en lo alto de un mástil. */
-const armazon = (estado: Estado, cual: Cual): readonly Solido[] => [
+const armazon = (cual: Cual): readonly Solido[] => [
   mastil(cual),
   ...TODAS.flatMap((casilla): readonly Solido[] => {
     const [x, y, z] = enElArmazon(casilla, cual);
@@ -101,7 +101,6 @@ const armazon = (estado: Estado, cual: Cual): readonly Solido[] => [
             {
               ...{ id: `alambre-${cual}-${String(casilla)}`, pieza, forma: 'hilo', material: 'aluminio' },
               ...{ en: [px, py - 0.2, pz - 0.15], hasta: [x, y - 0.2, z - 0.15], radio: 0.1 },
-              luz: luzDe(estado, `alambre-${cual}-${String(casilla)}`),
             } satisfies Solido,
           ]),
     ];
@@ -118,7 +117,9 @@ function lasFichas(estado: Estado, cual: Cual): readonly Solido[] {
     return {
       ...{ id, pieza: piezaDe(casilla, cual), forma: 'cilindro', en, material: 'papel' },
       ...{ mide: [FICHA.ancho, FICHA.alto, FICHA.ancho], giro },
-      impresos: [letra(String(numero), 1.35)],
+      ...(cual === 'dos' && estado.mirados.includes(numero)
+        ? { impresos: [], tono: -0.35 }
+        : { impresos: [letra(String(numero), 1.35)] }),
       luz: luzDe(estado, id),
       ...(cae && { aparte: [ax - en[0], ay - en[1], az - en[2]], turno: casilla / CASILLAS }),
     };
@@ -183,8 +184,27 @@ function elArray(estado: Estado, cual: Cual): readonly Solido[] {
   ];
 }
 
-const solidosDe = (estado: Estado): readonly Solido[] =>
-  LOS_DOS.flatMap((cual) => [...armazon(estado, cual), ...lasFichas(estado, cual), ...elArray(estado, cual)]);
+/** De cada casilla a la de su padre, por detrás del array. Es lo que hace el programa, que no tiene ningún alambre. */
+const losSaltos = ({ saltos: { cual, casillas } }: Estado): readonly Solido[] =>
+  casillas.slice(1).map((padre, lugar): Solido => {
+    const desde = casillas[lugar] ?? padre;
+    const detras = (casilla: number): V3 =>
+      punto(
+        xDe(cual) + (casilla - (CASILLAS - 1) / 2) * PASO,
+        RENGLON.casillas + 0.75,
+        TABLA.alto + CASILLA.alto + 0.1,
+      );
+    return {
+      ...{ id: `salto-${cual}-${String(desde)}`, pieza: piezaDe(desde, cual), forma: 'hilo' },
+      ...{ material: 'cobre', luz: 1, en: detras(desde), hasta: detras(padre), radio: 0.14 },
+      arco: 0.35 + 0.05 * (desde - padre),
+    };
+  });
+
+const solidosDe = (estado: Estado): readonly Solido[] => [
+  ...LOS_DOS.flatMap((cual) => [...armazon(cual), ...lasFichas(estado, cual), ...elArray(estado, cual)]),
+  ...losSaltos(estado),
+];
 
 /** La misma en todos los pasos: si se calculara en cada uno, la lámina daría saltos. */
 const { pose: POSE } = conCamara(solidosDe(REPOSO), { grados: -8, altura: 40 });

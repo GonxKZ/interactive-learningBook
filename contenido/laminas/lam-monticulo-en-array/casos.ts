@@ -100,10 +100,17 @@ const meterlos = (cual: Cual): Monton =>
   LLEGAN.reduce((monton, numero) => alFinal(meter(monton, numero, cual)), VACIO);
 
 export interface Estado extends Readonly<Record<Cual, Monton>> {
+  /** Las casillas del array por las que se va, de una a la siguiente. */
+  readonly saltos: { readonly cual: Cual; readonly casillas: readonly number[] };
+  /** Los números que ya se han mirado en el de dos y no son el que se busca. Se quedan boca abajo. */
+  readonly mirados: readonly number[];
   /** Lo que se enciende, por el `id` del sólido. */
   readonly luces: readonly string[];
 }
-export const REPOSO: Estado = { dos: meterlos('dos'), cuatro: meterlos('cuatro'), luces: [] };
+export const REPOSO: Estado = {
+  ...{ dos: meterlos('dos'), cuatro: meterlos('cuatro') },
+  ...{ saltos: { cual: 'dos', casillas: [] }, mirados: [], luces: [] },
+};
 
 const fichas = (cual: Cual, ...numeros: readonly number[]): readonly string[] =>
   numeros.map((numero) => `ficha-${cual}-${String(numero)}`);
@@ -116,8 +123,18 @@ const enElDeCuatro = (
   { dos, cuatro }: Readonly<Record<Cual, Monton | undefined>>,
   ...numeros: readonly number[]
 ): Estado => ({
-  ...{ dos: dos ?? REPOSO.dos, cuatro: cuatro ?? REPOSO.cuatro },
+  ...{ ...REPOSO, dos: dos ?? REPOSO.dos, cuatro: cuatro ?? REPOSO.cuatro },
   luces: fichas('cuatro', ...numeros),
+});
+/** Se ha subido por esas casillas, y se encienden las dos últimas. */
+const subiendo = (cual: Cual, ...casillas: readonly number[]): Estado => ({
+  ...{ ...REPOSO, saltos: { cual, casillas } },
+  luces: fichas(cual, ...casillas.slice(-2).map((casilla) => REPOSO[cual].casillas[casilla] ?? 0)),
+});
+/** Buscando uno se han mirado estos, y se encienden los últimos. */
+const mirando = (mirados: readonly number[], ...ultimos: readonly number[]): Estado => ({
+  ...{ ...REPOSO, mirados },
+  luces: fichas('dos', ...ultimos),
 });
 
 const SACANDO = { dos: sacar(REPOSO.dos, 'dos'), cuatro: sacar(REPOSO.cuatro, 'cuatro') } as const;
@@ -128,16 +145,17 @@ const ONCE = {
 } as const;
 const EL_5 = { dos: meter(ONCE.dos, 5, 'dos'), cuatro: meter(ONCE.cuatro, 5, 'cuatro') } as const;
 const DE_GOLPE = construir('dos');
+const DE_MENOR_A_MAYOR = con(LLEGAN.toSorted((menor, mayor) => menor - mayor));
 const QUEDA_UNO = con(LLEGAN.map((_, casilla) => (casilla === 0 ? 60 : null)));
 
 const PASOS: Readonly<Record<string, readonly Estado[]>> = {
   'de-padre-en-padre': [
-    { ...REPOSO, luces: [...fichas('dos', 25, 9), 'alambre-dos-9'] },
-    { ...REPOSO, luces: [...fichas('dos', 9, 7), 'alambre-dos-4'] },
-    { ...REPOSO, luces: [...fichas('dos', 7, 3), 'alambre-dos-1'] },
-    { ...REPOSO, luces: [...fichas('cuatro', 40, 9, 3), 'alambre-cuatro-9', 'alambre-cuatro-2'] },
+    subiendo('dos', 9, 4),
+    subiendo('dos', 9, 4, 1),
+    subiendo('dos', 9, 4, 1, 0),
+    subiendo('cuatro', 9, 2, 0),
   ],
-  'no-esta-ordenado': [enElDeDos(undefined, 12, 9), enElDeDos(undefined, 60)],
+  'no-esta-ordenado': [enElDeDos(DE_MENOR_A_MAYOR), enElDeDos(undefined, 7, 9, 12, 60)],
   sacar: [
     enElDeDos(SACANDO.dos[0], 3, 50),
     enElDeDos(SACANDO.dos[1], 7, 12),
@@ -161,9 +179,9 @@ const PASOS: Readonly<Record<string, readonly Estado[]>> = {
     { ...enElDeDos(meter(ONCE.dos, 42, 'dos')[0], 42, 40), cuatro: ONCE.cuatro },
   ],
   'buscar-el-22': [
-    enElDeDos(undefined, 3, 7, 12),
-    enElDeDos(undefined, 18, 9, 40, 60),
-    enElDeDos(undefined, 31, 45, 25, 22),
+    mirando([3, 7, 12], 7, 12),
+    mirando([3, 7, 12, 18, 9, 40, 60], 18, 9, 40, 60),
+    mirando([3, 7, 12, 18, 9, 40, 60, 31, 45, 25], 22),
   ],
   'todos-de-golpe': [
     enElDeDos(DE_GOLPE[0], 31, 18, 40, 7, 25, 12),

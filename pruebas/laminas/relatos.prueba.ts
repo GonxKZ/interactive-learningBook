@@ -311,7 +311,6 @@ const SIN_CONTAR = [
   'lam-tabla-de-dedos',
   'lam-tabla-de-operaciones',
   'lam-tabla-de-renombrado',
-  'lam-tabla-hash-encadenada-y-abierta',
   'lam-taxonomia-de-categorias',
   'lam-techo-de-esta-maquina',
   'lam-tipo-como-contrato',

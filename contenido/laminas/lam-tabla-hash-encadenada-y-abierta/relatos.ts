@@ -31,6 +31,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         titulo: 'Las mismas claves, dos veces',
         parrafos: [
           'Las dos tablas del dibujo guardan las mismas cuatro parejas. En la de arriba cada una va en [un nodo](nodo) aparte, y [encontrar la 17](caso:acierto-con-listas) son tres lecturas, una detrás de otra. En la de abajo van [dentro del array](abierta), y la 17 está en la primera casilla que se mira. La 24 no tuvo tanta suerte y [sale a la segunda](caso:acierto-en-la-abierta).',
+          'En las búsquedas, lo que sigue en blanco es lo que no se ha leído. El programa no sabe qué hay en un sitio hasta que va a mirarlo, y cada viaje a la memoria cuesta cientos de ciclos.',
         ],
       },
       {
@@ -194,7 +195,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Cuando llega su primera clave',
         parrafos: [
-          'La 13 no encontraría aquí ningún nodo junto al que ponerse, así que entraría la primera de toda la lista, detrás de [la cabeza](cabeza). La casilla 3 pasaría a llevar a la cabeza. Y la 0, que llevaba allí, cambiaría para llevar al nodo de la 13, que es el que ahora tendría delante la 30.',
+          '[Si se mete la 13](caso:estrenar-una-casilla), no encuentra aquí ningún nodo suyo junto al que ponerse, así que entra la primera de toda la lista, detrás de [la cabeza](cabeza). La casilla 3 pasa a llevar a la cabeza. Y la 0, que llevaba allí, tiene que cambiar para llevar al nodo de la 13, que es el que ahora va delante de la 30.',
         ],
       },
     ],
@@ -217,7 +218,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Quién se pone el primero',
         parrafos: [
-          'La clave que llega a [una casilla vacía](casillas/vacia). Así entraron la 17, la 24 y la 30, cada una delante de las anteriores. La 29 comparte casilla con la 24 y se puso justo delante de ella.',
+          'La clave que [estrena una casilla](caso:estrenar-una-casilla). Así entraron la 17, la 24 y la 30, cada una delante de las anteriores. La 29 comparte casilla con la 24 y se puso justo delante de ella.',
         ],
       },
       {
@@ -302,7 +303,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Qué lo cambia',
         parrafos: [
-          '[Meter una clave detrás](caso:meter-con-listas), o quitar la que estaba. Cuando [la tabla crece](caso:crecer-con-listas) se escriben los de todos los nodos. La lista se vuelve a enlazar desde el principio, y en el dibujo acaba al revés.',
+          '[Meter una clave detrás](caso:meter-con-listas), o quitar la que estaba. Cuando [la tabla crece](caso:crecer-con-listas) se escriben los de todos los nodos. Se recorre la lista de antes, y cada nodo entra el primero de la nueva si nadie ha llegado aún a su casilla. En el dibujo les pasa a los cuatro, y la lista acaba al revés.',
         ],
       },
     ],
@@ -360,13 +361,13 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Cambiarlo no mueve nada',
         parrafos: [
-          'Si la tabla se llama `t`, con `t[17] = 60` se busca la 17 y se escribe el 60 encima del 52. Todas las direcciones siguen igual.',
+          'Si la tabla se llama `t`, con `t[17] = 60` se busca la 17 y [se escribe el 60 encima del 52](caso:cambiar-un-valor). Todas las direcciones siguen igual.',
         ],
       },
       {
         titulo: 'Los corchetes también meten',
         parrafos: [
-          'Parece que `t[13]` pregunta por la 13 sin tocar nada. Si no está, [la mete](caso:meter-con-listas) con un cero de valor y devuelve ese cero.{norma §23.5.3.3, párr. 1} Quien recorra después la tabla se encontrará una clave que nadie quiso guardar. Para preguntar sin meter están `find` y `contains`.',
+          'Parece que `t[13]` pregunta por la 13 sin tocar nada. Si no está, [la mete](caso:estrenar-una-casilla) con un cero de valor y devuelve ese cero.{norma §23.5.3.3, párr. 1} Quien recorra después la tabla se encontrará una clave que nadie quiso guardar. Para preguntar sin meter están `find` y `contains`.',
         ],
       },
       {
@@ -536,7 +537,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Vacía desde siempre',
         parrafos: [
-          'Eso solo vale si la casilla no ha tenido nunca una clave. [Si se vacía la de la 17](caso:vaciar-sin-mas), quien busque [la 24](abierta/ajena) se parará en ella. Por eso hay tablas con tres clases de casillas: con clave, vacías, y las que llevan [una marca](caso:dejar-una-lapida) porque tuvieron una. A la marca se le llama lápida.{morin §5.2, pp. 114-115}',
+          'Eso solo vale si la casilla no ha tenido nunca una clave. [Si se vacía la de la 17](caso:vaciar-sin-mas), quien busque [la 24](abierta/ajena) se parará en ella. Creerá que no está, la meterá otra vez, y habrá dos. Por eso hay tablas con tres clases de casillas: con clave, vacías, y las que llevan [una marca](caso:dejar-una-lapida) porque tuvieron una. A la marca se le llama lápida.{morin §5.2, pp. 114-115}',
         ],
       },
       {

@@ -28,6 +28,13 @@ const PRIMERO = `Un proceso puede tener varios hilos. ${'Todos leen y escriben l
 
 const PARA_ELEGIR = `<p><label><input type="radio" name="hilos" value="uno" /> Uno</label> <label><input type="radio" name="hilos" value="dos" checked /> Dos</label></p>`;
 
+/** Una nota va al margen si la siguen dos párrafos, y el segundo puede haber quedado en otra página. */
+const CON_NOTA = `<aside class="ed-nota" data-hueco="margen"><p>Una nota al margen, con sus líneas.</p></aside>
+
+${CON_NOMBRES}
+
+${CON_NOMBRES}`;
+
 /** Un elemento propio que ocupa varias páginas. En la copia deja de ser de HTML. */
 const PROPIO = `<ed-larga>${Array.from({ length: 70 }, (_, i) => `<div>Lo que va en el puesto ${i + 1} de una caja muy larga.</div>`).join('')}</ed-larga>`;
 
@@ -45,7 +52,7 @@ test.beforeAll(async () => {
   test.setTimeout(600_000);
   const { bien, avisos } = await construir('lectura', {
     'v2/procesos.mdx': await readFile(new URL('pruebas/pagina/v2/procesos.mdx', RAIZ), 'utf8'),
-    'v2/hilos.mdx': `${PRIMERO}\n\n${PARA_ELEGIR}\n\n${CON_NOMBRES}\n\n| Con guion |\n|---|\n| ${CON_NOMBRES} |\n\n${SIN_DIBUJO}\n\n${LISTA_LARGA}\n\n${PROPIO}\n\nY ya está.`,
+    'v2/hilos.mdx': `${PRIMERO}\n\n${PARA_ELEGIR}\n\n${CON_NOMBRES}\n\n| Con guion |\n|---|\n| ${CON_NOMBRES} |\n\n${SIN_DIBUJO}\n\n${LISTA_LARGA}\n\n${CON_NOTA}\n\n${PROPIO}\n\nY ya está.`,
   });
   expect(bien, avisos).toBe(true);
   servidor = await servirCarpeta(fileURLToPath(new URL('.cache/construccion/lectura/dist/', RAIZ)));
@@ -645,6 +652,14 @@ for (const { nombre, ventana, partido, ruta = CAPITULO, hojear = null, estilo = 
     ruta: '/libro/hilos/',
     estilo:
       '.lamina { display: grid; gap: 1rem } .lamina:has(> .lamina__sin-dibujo) { display: block } .lamina > * { margin: 0 }',
+  },
+  // El segundo párrafo de detrás de la nota queda en la página siguiente, y la copia no lo lleva.
+  {
+    nombre: 'con una nota al margen al final',
+    ventana: EN_PAPEL,
+    partido: 'OL',
+    ruta: '/libro/hilos/',
+    estilo: '.ed-nota + p + p { break-before: column }',
   },
   // Lo de dentro casi llena la página: con el margen que la caja tiene en su principio, ya no cabría.
   {

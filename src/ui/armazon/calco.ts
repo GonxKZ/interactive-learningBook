@@ -117,12 +117,13 @@ const FORZADO = /^(?:column|page|always|left|right)$/u;
 
 /**
  * Por dónde se parte la copia lo dice la página, no las reglas de cada bloque: el corte cayó antes de él, cayó dentro, o ya
- * había empezado en una página anterior, y entonces aquí no lleva margen, ni relleno ni borde por arriba.
+ * había empezado en una página anterior, y entonces aquí no lleva margen, ni relleno ni borde por arriba. Lo que quedó fuera
+ * no se ve.
  *
  * Va en una marca, que `libro.css` convierte en reglas, y no en `style`. Un elemento propio, como `<ed-ejercicio>`, en la copia
  * no es de HTML (`mudo`), y ahí `style` es un atributo más: conservaba su margen, no cabía, y la copia salía corrida una página.
  */
-type Corte = 'antes' | 'dentro' | 'empezado' | 'empezado-con-borde';
+type Corte = 'antes' | 'dentro' | 'empezado' | 'empezado-con-borde' | 'fuera';
 
 const marcar = (copia: Element, corte: Corte): void => {
   copia.setAttribute(
@@ -203,11 +204,19 @@ function huecoDe(previo: Element | null): HTMLElement {
   return hueco;
 }
 
-/** Aquí acaba la página: lo que falta detrás ya no se copia. */
-function corte(): HTMLElement {
+/**
+ * Aquí acaba la página: lo que falta detrás ya no se copia. De los dos que siguen queda la etiqueta, porque hay reglas que la
+ * miran. Una nota, por ejemplo, solo va al margen si lleva detrás dos párrafos, y el segundo puede estar en la otra página.
+ */
+function corteDetrasDe(ultimo: Element): readonly Element[] {
+  const sigue = ultimo.nextElementSibling;
+  const fuera = [sigue, sigue?.nextElementSibling].flatMap((uno) =>
+    uno instanceof HTMLElement ? [mudo(vacioDe(uno))] : [],
+  );
+  for (const uno of fuera) marcar(uno, 'fuera');
   const aqui = document.createElement('div');
   aqui.style.breakBefore = 'column';
-  return aqui;
+  return [...fuera, aqui];
 }
 
 /** Lo último de dentro que ocupa sitio. */
@@ -313,10 +322,9 @@ const escondidos = (cuantos: number, etiqueta: string): readonly HTMLElement[] =
   });
 
 interface Copiado {
+  /** Y el corte, si detrás queda algo. */
   readonly copias: readonly Node[];
   readonly principio: Principio | null;
-  /** Si detrás no queda nada por copiar. */
-  readonly completo: boolean;
 }
 
 /** Unos hermanos, desde uno de ellos hasta lo último que se ve en la página. El que sigue en otra va recortado. */
@@ -329,7 +337,7 @@ function copiarDesde(
 ): Copiado {
   const final = finalDe(bloques, pagina, vaConElSiguiente);
   const [abre, cierra] = [bloques[primero], bloques[final - 1]];
-  if (abre === undefined || cierra === undefined) return { copias: [], principio: null, completo: true };
+  if (abre === undefined || cierra === undefined) return { copias: [], principio: null };
   const visto = bloques.findLast(seVeEn(pagina));
   // El que va pegado a los de detrás se copia entero: por dónde se parte depende de todo él.
   const entero = visto === cierra ? null : visto;
@@ -342,7 +350,10 @@ function copiarDesde(
     if (suyo === abre) ({ principio } = recorte);
     return recorte.copia;
   });
-  return { copias, principio, completo: final === bloques.length };
+  return {
+    copias: final === bloques.length ? copias : [...copias, ...corteDetrasDe(cierra.elemento)],
+    principio,
+  };
 }
 
 /** De un bloque, lo que se ve en una página, dentro de las mismas cajas. */
@@ -360,11 +371,7 @@ function recortar(
   const caja = vacioDe(bloque.elemento);
   // Está en más de una página, lo pidieran o no sus reglas: aquí tampoco puede irse entera a la siguiente.
   marcar(caja, 'dentro');
-  const {
-    copias,
-    principio: masAdentro,
-    completo,
-  } = copiarDesde(dentro, primero, pagina, paginas, anchoDeHoja);
+  const { copias, principio: masAdentro } = copiarDesde(dentro, primero, pagina, paginas, anchoDeHoja);
   const [copia] = copias;
   let principio = masAdentro;
   if (primero > 0 && copia instanceof Element) {
@@ -387,7 +394,6 @@ function recortar(
       getComputedStyle(bloque.elemento).boxDecorationBreak === 'clone' ? 'empezado-con-borde' : 'empezado',
     );
   caja.append(...copias);
-  if (!completo) caja.append(corte());
   return { copia: mudo(caja), principio };
 }
 
@@ -416,7 +422,6 @@ export function calcar(
   copia.className = paginas.className;
   const alPrincipio = huecoDe(primero.elemento.previousElementSibling);
   copia.append(alPrincipio, ...recorte.copias);
-  if (!recorte.completo) copia.append(corte());
   const {
     bloque,
     copia: abre,

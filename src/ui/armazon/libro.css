@@ -595,6 +595,10 @@
   }
 
   /* Por dónde se parte la copia lo decide la página, digan lo que digan las reglas de cada bloque (calco.ts). */
+  .cara [data-corte-de-pagina~='fuera'] {
+    display: none !important;
+  }
+
   .cara [data-corte-de-pagina~='antes'] {
     break-before: auto !important;
   }

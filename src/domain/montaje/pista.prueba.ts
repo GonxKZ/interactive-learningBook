@@ -1,5 +1,6 @@
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
+import { enElCuadro } from './cuadro.ts';
 import { pista } from './pista.ts';
 
 const numero = fc.integer({ min: -40, max: 40 });
@@ -16,7 +17,10 @@ describe('una pista', () => {
     fc.assert(
       fc.property(camino, (esquinas) => {
         const [primera, ultima] = [esquinas[0], esquinas.at(-1)];
-        const [punta, ...tramos] = pista('a', 'p', { camino: esquinas.flat(), alto: 2 }).toReversed();
+        const [punta, ...tramos] = pista('a', 'p', {
+          camino: esquinas.flat(),
+          sobre: { en: [0, 2, 0], grados: 0 },
+        }).toReversed();
         const hilos = tramos.toReversed().flatMap((uno) => (uno.forma === 'hilo' ? [uno] : []));
         expect(hilos).toHaveLength(esquinas.length - 1);
         expect(hilos[0]?.en).toEqual([primera?.[0], 2.075, primera?.[1]]);
@@ -34,6 +38,14 @@ describe('una pista', () => {
     expect(largoDeLaPunta([0, 0, 5, 0])).toBeCloseTo(0.8, 8);
     expect(largoDeLaPunta([0, 0, 50, 0])).toBeCloseTo(0.8, 8);
     expect(largoDeLaPunta([0, 0, 0.5, 0])).toBeCloseTo(0.5, 8);
+  });
+
+  it('en un plano inclinado no se separa de él', () => {
+    const sobre = { en: [1, 3, -2], grados: 30 } as const;
+    const [tramo, punta] = pista('a', 'p', { camino: [0, 0, 6, 4], sobre, radio: 0.1 });
+    if (tramo?.forma !== 'hilo' || punta === undefined) throw new Error('falta algo');
+    expect(tramo.en).toEqual(enElCuadro(sobre, 0, 0, 0.1));
+    expect(punta).toMatchObject({ en: enElCuadro(sobre, 6, 4), giro: [30, 0, 0] });
   });
 
   it('sin pieza no la lleva, y con un solo punto no hay pista', () => {

@@ -97,8 +97,8 @@ export function montaje({ momento }: Estado): Montaje {
     // El sombreador y lo que va escribiendo.
     caja('descarte', 'descarte', CHIP, [3.6, 0.5, 13.6], 'resina', {
       impresos: [
-        letra('1ª', 1.4, [0, -2], { tinta: 'claro' }),
-        letra('2ª', 1.4, [0, 1.5], { tinta: 'claro' }),
+        letra('1ª', 1.6, [0, -2], { tinta: 'claro' }),
+        letra('2ª', 1.6, [0, 1.4], { tinta: 'claro' }),
       ],
     }),
     ...lanzamiento('descarte/ayer', [CHIP[0], 0.5, -4.7], ya('prueba') ? deLaTanda : deLaTanda.map(() => 0)),

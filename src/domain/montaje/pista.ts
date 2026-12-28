@@ -1,13 +1,14 @@
-/** Un cable tendido sobre la mesa, con sus esquinas y su punta: de quien escribe a quien lee, o de un dato al que señala. */
-import { alDerecho } from './cuadro.ts';
+/** Un cable tendido, con sus esquinas y su punta: de quien escribe a quien lee, o de un dato al que señala. */
+import { alDerecho, enElCuadro } from './cuadro.ts';
+import type { Cuadro } from './cuadro.ts';
 import type { Mas } from './formas.ts';
 import type { Material, Solido } from './montaje.ts';
 
 export interface Pista {
   /** Por dónde pasa, esquina a esquina: x, z, x, z… La punta cae justo en la última. */
   readonly camino: readonly number[];
-  /** La altura de lo que tiene debajo. */
-  readonly alto?: number;
+  /** Sobre qué va, si no es la mesa. Entonces el camino se cuenta desde su centro. */
+  readonly sobre?: Pick<Cuadro, 'en' | 'grados'>;
   readonly radio?: number;
   readonly material?: Material;
 }
@@ -15,7 +16,7 @@ export interface Pista {
 export function pista(
   id: string,
   pieza: string | null,
-  { camino, alto = 0, radio = 0.075, material = 'oro' }: Pista,
+  { camino, sobre = { en: [0, 0, 0], grados: 0 }, radio = 0.075, material = 'oro' }: Pista,
   mas: Omit<Mas, 'impresos' | 'giro'> = {},
 ): readonly Solido[] {
   const esquinas = camino.flatMap((x, i) => (i % 2 === 0 ? [[x, camino[i + 1] ?? 0] as const] : []));
@@ -34,8 +35,8 @@ export function pista(
       return {
         id: `${id}/${String(i)}`,
         forma: 'hilo',
-        en: [de[0], alto + radio, de[1]],
-        hasta: [x, alto + radio, z],
+        en: enElCuadro(sobre, de[0], de[1], radio),
+        hasta: enElCuadro(sobre, x, z, radio),
         radio,
         ...comun,
       };
@@ -43,7 +44,8 @@ export function pista(
     {
       id: `${id}/punta`,
       forma: 'hoja',
-      en: [ultima[0], alto, ultima[1]],
+      en: enElCuadro(sobre, ultima[0], ultima[1]),
+      giro: [sobre.grados, 0, 0],
       grosor: 2 * radio,
       hoja: {
         contorno: alDerecho([

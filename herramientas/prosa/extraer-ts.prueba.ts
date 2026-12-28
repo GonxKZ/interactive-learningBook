@@ -95,10 +95,32 @@ describe('datos escritos en TypeScript', () => {
     comprobarPosiciones(fuente, leido);
   });
 
-  it('se salta las plantillas con huecos y las cadenas que no son de un campo', () => {
-    expect(
-      resumen(leer("const n = 3;\nconst x = { resumen: `Hay ${n} zonas.` };\nconst y = 'Suelta.';")),
-    ).toEqual([]);
+  it('se salta las cadenas que no son de un campo', () => {
+    expect(resumen(leer("const y = 'Suelta.';\nconst z = { codigo: `int ${y};` };"))).toEqual([]);
+  });
+
+  it('de una plantilla con huecos y de una condición lee todo lo que puede salir', () => {
+    const fuente = [
+      'const x = {',
+      '  resumen: `Hay ${n} **zonas**.`,',
+      "  porQue: n === 1 ? 'Es la única.' : `Son ${n}\\u202F000.`,",
+      "  detalle: ['Uno.', n > 1 ? 'Otro.' : 'Nada.'],",
+      "  opciones: n > 1 ? ['Sí', 'No'] : 'ninguna',",
+      '};',
+    ].join('\n');
+    const leido = leer(fuente);
+    expect(resumen(leido)).toEqual([
+      'dato | Hay ${…} zonas.',
+      'dato | Es la única.',
+      'dato | Son ${…}\u202F000.',
+      'dato | Uno.',
+      'dato | Otro.',
+      'dato | Nada.',
+      'rotulo | Sí',
+      'rotulo | No',
+    ]);
+    const huecos = leido.bloques.flatMap(({ piezas }) => piezas.filter(({ clase }) => clase === 'codigo'));
+    expect(huecos.map(({ inicio }) => fuente.slice(inicio, inicio + 4))).toEqual(['${n}', '${n}']);
   });
 
   it('un comentario delante de un campo es una excepción para ese campo', () => {
@@ -160,6 +182,30 @@ describe('relatos de una lámina', () => {
     expect(piezas.filter(({ clase }) => clase === 'codigo').map(({ texto }) => texto)).toEqual(['swapgs']);
     expect(piezas.filter(({ cursiva }) => cursiva === true).map(({ texto }) => texto)).toEqual(['dynamic']);
     expect(fuente.slice(piezas.at(-1)?.inicio)).toMatch(/^\.'/u);
+  });
+
+  it('dice dónde está cada palabra aunque el código lleve dentro las marcas del relato', () => {
+    const fuente = enUnRelato(
+      'Con [`[x](y)` y `f(z)`](pieza), ‹la (otra)›.{obra §2 (nota)} Son 15\\u202F`000` y `{a}`.',
+    );
+    const piezas = leer(fuente).bloques[1]?.piezas ?? [];
+    expect(piezas.map(({ texto }) => texto).join('')).toBe(
+      'Con [x](y) y f(z), la (otra). Son 15\u202F000 y {a}.',
+    );
+    for (const { texto, inicio } of piezas) {
+      // El espacio fino está escrito con un escape, que ocupa más de lo que se ve.
+      const escrito = fuente.slice(inicio).replace('\\u202F', '\u202F');
+      expect(escrito.slice(0, texto.length)).toBe(texto);
+    }
+  });
+
+  it('lee también el párrafo que se escribe con una plantilla o con una función', () => {
+    const fuente = [
+      'const vaso = (n: number): Relato => ({',
+      '  apartados: [{ parrafos: [`El vaso ${n} da a la [línea](linea-${n}).{obra p. ${n}} Y \\`${n}\\` es suyo.`] }],',
+      '});',
+    ].join('\n');
+    expect(resumen(leer(fuente))).toEqual(['parrafo | El vaso ${…} da a la línea. Y ${…} es suyo.']);
   });
 
   it('un párrafo con una marca sin cerrar se lee entero', () => {

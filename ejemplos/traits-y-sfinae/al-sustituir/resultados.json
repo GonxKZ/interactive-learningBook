@@ -1,8 +1,8 @@
 {
   "id": "traits-y-sfinae/al-sustituir",
-  "huella": "26ece78710cf0a9fe9b8c17ed7e31c688fb9ad521e1a09fa5ccb09a84f2b91fa",
+  "huella": "7382e0c2f95b7003bc132ca718d082c48ee45c0e2fa89e0e3e2e81747d75e418",
   "huellas": {
-    "manifiesto": "74f9c68c0668d6cf1a785b4da4e139a512105ede3e231ad2743226b79fdca2e0",
+    "manifiesto": "f0fdaf0a36b5aebc8cd14fbbe66c6e277802fb1637cc492a1ba2d23f10251239",
     "archivos": [
       {
         "nombre": "al-sustituir.cpp",
@@ -11,10 +11,18 @@
       {
         "nombre": "tres.cpp",
         "huella": "11fe7aacc27f445b55a4a6f43d65cc38d5559f2e02d0e5ee8c8501602ed641ab"
+      },
+      {
+        "nombre": "orden.cpp",
+        "huella": "0aa076a9ea3936f58a54e3ddc06d96407d63493a5cd51e0e6a3d7015bbc8837c"
+      },
+      {
+        "nombre": "callado.cpp",
+        "huella": "f8a471b9f254eb95f5a75e1effd5dfa8ed2799f94ecdaf5a86a79e05a3760bde"
       }
     ]
   },
-  "ejecutado": "2026-12-28T14:04:29.406Z",
+  "ejecutado": "2026-12-28T14:19:11.557Z",
   "herramientas": {
     "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
     "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
@@ -85,6 +93,70 @@
       "senal": null,
       "salida": "1\n",
       "errores": ""
+    },
+    {
+      "id": "delante",
+      "orden": "g++ -std=c++23 -Wall -Wextra orden.cpp -o orden && ./orden",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "delante: la otra\n",
+      "errores": ""
+    },
+    {
+      "id": "delante-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra orden.cpp -o orden && ./orden",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "delante: la otra\n",
+      "errores": ""
+    },
+    {
+      "id": "detras",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DDETRAS orden.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "orden.cpp: In instantiation of ‘struct Envoltorio<int>’:\norden.cpp:15:6:   required by substitution of ‘template<class T> typename T::value_type detras(T, typename Envoltorio<T>::tipo*) [with T = int]’\n   15 | auto detras(T, typename Envoltorio<T>::tipo*) -> typename T::value_type { return {}; }\n      |      ^~~~~~\norden.cpp:21:11:   required from here\n   21 |     detras(7, nullptr);\n      |     ~~~~~~^~~~~~~~~~~~\norden.cpp:6:29: error: static assertion failed: solo tipos grandes\n    6 |     static_assert(sizeof(T) >= 8, \"solo tipos grandes\");\n      |                   ~~~~~~~~~~^~~~\norden.cpp:6:29: note: the comparison reduces to ‘(4 >= 8)’\n"
+    },
+    {
+      "id": "detras-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DDETRAS orden.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "orden.cpp:6:19: error: static assertion failed due to requirement 'sizeof(int) >= 8': solo tipos grandes\n    6 |     static_assert(sizeof(T) >= 8, \"solo tipos grandes\");\n      |                   ^~~~~~~~~~~~~~\norden.cpp:15:25: note: in instantiation of template class 'Envoltorio<int>' requested here\n   15 | auto detras(T, typename Envoltorio<T>::tipo*) -> typename T::value_type { return {}; }\n      |                         ^\norden.cpp:21:5: note: while substituting deduced template arguments into function template 'detras' [with T = int]\n   21 |     detras(7, nullptr);\n      |     ^\norden.cpp:6:29: note: expression evaluates to '4 >= 8'\n    6 |     static_assert(sizeof(T) >= 8, \"solo tipos grandes\");\n      |                   ~~~~~~~~~~^~~~\n1 error generated.\n"
+    },
+    {
+      "id": "dicho",
+      "orden": "g++ -std=c++23 -Wall -Wextra callado.cpp -o callado && ./callado",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "probar: la otra\n",
+      "errores": ""
+    },
+    {
+      "id": "dicho-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra callado.cpp -o callado && ./callado",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "probar: la otra\n",
+      "errores": ""
+    },
+    {
+      "id": "callado",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DCALLADO callado.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "callado.cpp: In instantiation of ‘auto callado(T) [with T = int]’:\ncallado.cpp:17:39:   required by substitution of ‘template<class T> decltype ((callado(x), void())) intentar(T) [with T = int]’\n   17 | auto intentar(T x) -> decltype(callado(x), void()) { std::println(\"intentar: la plantilla\"); }\n      |                                ~~~~~~~^~~\ncallado.cpp:24:13:   required from here\n   24 |     intentar(7);\n      |     ~~~~~~~~^~~\ncallado.cpp:8:30: error: request for member ‘total’ in ‘x’, which is of non-class type ‘int’\n    8 | auto callado(T x) { return x.total(); }\n      |                            ~~^~~~~\n"
+    },
+    {
+      "id": "callado-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DCALLADO callado.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "callado.cpp:8:29: error: member reference base type 'int' is not a structure or union\n    8 | auto callado(T x) { return x.total(); }\n      |                            ~^~~~~~\ncallado.cpp:17:32: note: in instantiation of function template specialization 'callado<int>' requested here\n   17 | auto intentar(T x) -> decltype(callado(x), void()) { std::println(\"intentar: la plantilla\"); }\n      |                                ^\ncallado.cpp:24:5: note: while substituting deduced template arguments into function template 'intentar' [with T = int]\n   24 |     intentar(7);\n      |     ^\n1 error generated.\n"
     }
   ]
 }

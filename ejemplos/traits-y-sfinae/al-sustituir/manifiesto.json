@@ -4,7 +4,9 @@
   "determinista": true,
   "archivos": [
     "al-sustituir.cpp",
-    "tres.cpp"
+    "tres.cpp",
+    "orden.cpp",
+    "callado.cpp"
   ],
   "pasos": [
     {
@@ -87,6 +89,86 @@
         "salida": {
           "contiene": "1"
         }
+      }
+    },
+    {
+      "id": "delante",
+      "titulo": "Lo que devuelve, delante, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra orden.cpp -o orden && ./orden",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "delante: la otra"
+        }
+      }
+    },
+    {
+      "id": "delante-clang",
+      "titulo": "Lo que devuelve, delante, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra orden.cpp -o orden && ./orden",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "delante: la otra"
+        }
+      }
+    },
+    {
+      "id": "detras",
+      "titulo": "Lo que devuelve, detrás, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DDETRAS orden.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "solo tipos grandes"
+      }
+    },
+    {
+      "id": "detras-clang",
+      "titulo": "Lo que devuelve, detrás, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DDETRAS orden.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "solo tipos grandes"
+      }
+    },
+    {
+      "id": "dicho",
+      "titulo": "Preguntar por una que dice lo que devuelve, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra callado.cpp -o callado && ./callado",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "probar: la otra"
+        }
+      }
+    },
+    {
+      "id": "dicho-clang",
+      "titulo": "Preguntar por una que dice lo que devuelve, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra callado.cpp -o callado && ./callado",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "probar: la otra"
+        }
+      }
+    },
+    {
+      "id": "callado",
+      "titulo": "Preguntar por una que se lo calla, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DCALLADO callado.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "request for member ‘total’"
+      }
+    },
+    {
+      "id": "callado-clang",
+      "titulo": "Preguntar por una que se lo calla, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DCALLADO callado.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "member reference base type"
       }
     }
   ]

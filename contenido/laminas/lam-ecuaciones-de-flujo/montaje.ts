@@ -110,12 +110,18 @@ const nombreDe = (bloque: Bloque): { readonly x: number; readonly ancho: number 
     ? { x: FIN_X + MARGEN + FIN.nombre / 2, ancho: FIN.nombre }
     : { x: IZQUIERDA + MARGEN + NOMBRE / 2, ancho: NOMBRE };
 
-function bloque(cual: Bloque, turno: number, { vivas, mira = [] }: Estado): readonly Solido[] {
+function bloque(
+  cual: Bloque,
+  turno: number,
+  { vivas, mira = [], caminos: abiertos = [] }: Estado,
+): readonly Solido[] {
   const [desde, hasta] = cual === 'fin' ? [FIN_X, FIN_X + FIN.ancho] : [IZQUIERDA, DERECHA];
   const mas: Mas = { aparte: [0, 1.2, 0], turno: turno * 0.15 };
   const luz = (id: string): number => (mira.includes(id) ? 1 : 0);
   const suyas = cual === 'fin' ? (['s'] as const) : VARIABLES;
   const { x, ancho } = nombreDe(cual);
+  // Cuando el límite da la vuelta, lo que hay que ver de la ecuación es el hilo, y la cámara va a sus dos puntas.
+  const deLaEcuacion = cual === 'vuelta' && abiertos.includes('da-la-vuelta') ? cual : `${cual}/ecuacion`;
   return [
     caja(
       `mesa-${cual}`,
@@ -155,7 +161,7 @@ function bloque(cual: Bloque, turno: number, { vivas, mira = [] }: Estado): read
           ? [
               caja(
                 `${cual}/lee/${variable}`,
-                `${cual}/ecuacion`,
+                deLaEcuacion,
                 lugar('lee'),
                 [ANCHOS[variable] - 0.6, 0.35, 1.5],
                 'papel',
@@ -168,7 +174,7 @@ function bloque(cual: Bloque, turno: number, { vivas, mira = [] }: Estado): read
           ? [
               caja(
                 `${cual}/escribe/${variable}`,
-                `${cual}/ecuacion`,
+                deLaEcuacion,
                 lugar('escribe'),
                 [ANCHOS[variable], 0.95, 1.5],
                 'carton',

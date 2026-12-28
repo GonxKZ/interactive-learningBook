@@ -46,7 +46,9 @@ Por nombre se ha multiplicado dos veces, y por valor y por necesidad, una. La di
 
 Por necesidad da 2, porque nadie ha pedido la división. Por valor el programa se para calculando algo que no hacía falta.
 
-Calcular los argumentos antes de entrar en la función, se usen o no, es <Define id="evaluacion-estricta">evaluación estricta</Define>. Calcularlos la primera vez que se usan y recordar el resultado es <Define id="evaluacion-perezosa">evaluación perezosa</Define>. Simon Peyton Jones insiste en que son dos condiciones, calcular solo lo que se necesita y calcularlo una sola vez <F id="09-1987-peyton-jones-implementation-of-functional-programming-languages" en="p. 194" />. El paso por nombre cumple la primera y no la segunda.
+Calcular los argumentos antes de entrar en la función, se usen o no, es <Define id="evaluacion-estricta">evaluación estricta</Define>. Calcularlos la primera vez que se usan y recordar el resultado es <Define id="evaluacion-perezosa">evaluación perezosa</Define>. Simon Peyton Jones insiste en que son dos condiciones, calcular solo lo que se necesita y calcularlo una sola vez <F id="09-1987-peyton-jones-implementation-of-functional-programming-languages" en="p. 194" />. El paso por nombre cumple la primera y no la segunda. Con un `doble` dentro de otro, repite cuentas que ya estaban repetidas:
+
+<Instrumento id="ins-thunks-y-pereza" escena="tantas-veces-como-se-use" />
 
 ## ALGOL rehacía la cuenta en cada uso
 

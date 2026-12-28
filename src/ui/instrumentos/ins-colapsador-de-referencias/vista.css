@@ -226,9 +226,14 @@
     border-block-end: 2px solid var(--acento);
   }
 
-  /* Con la letra al doble en un teléfono, la vía no se ensancha tanto como ella. */
+  /* Con la letra al doble en un teléfono crece menos, y sigue siendo mayor. Si no, el tipo más largo no cabría. */
   @container vista (max-width: 12rem) {
-    .colapso__equipaje {
+    .colapso {
+      --ancho: 1rem;
+    }
+
+    .colapso .colapso__codigo,
+    :is(.colapso__equipaje, .colapso__rotulo, .colapso__muro, .colapso__dice) {
       font-size: 0.5rem;
     }
   }

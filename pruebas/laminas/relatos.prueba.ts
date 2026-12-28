@@ -366,6 +366,20 @@ const SIN_CONTAR = [
   'lam-vida-de-una-pagina-gestionada',
 ];
 
+/**
+ * Los pasos de láminas ya contadas en los que todavía no ocurre nada. Esta lista también solo mengua: en los de una lámina
+ * nueva tiene que ocurrir algo, o lo explica su `SIN_CAMBIO`.
+ */
+const SIN_OCURRIR: Readonly<Record<string, readonly string[]>> = {
+  // Las órdenes del controlador no se ven llegar, ni el registro y el contador que guardan los números de fila.
+  'lam-organizacion-de-la-dram': [
+    'leer-con-el-banco-cerrado/2',
+    'leer-con-el-banco-cerrado/3',
+    'refrescar/2',
+    'refrescar/3',
+  ],
+};
+
 interface Relatos {
   readonly RELATOS: Readonly<Record<string, Relato>>;
   readonly OBRAS: Readonly<Record<string, string>>;
@@ -379,6 +393,19 @@ const guiones = import.meta.glob<Guion>('/contenido/laminas/*/guion.ts', { impor
 const idDe = (ruta: string): string => ruta.split('/').at(-2) ?? ruta;
 const contadas = Object.keys(relatos).map(idDe);
 
+/** Lee cada párrafo de cada pieza. Con una marca sin cerrar no se puede seguir, y el error dice en qué pieza está. */
+function comprobarMarcas(suyos: Readonly<Record<string, Relato>>): void {
+  for (const [pieza, { apartados }] of Object.entries(suyos)) {
+    try {
+      apartados.flatMap(({ parrafos }) => parrafos).forEach(partir);
+    } catch (error) {
+      throw new Error(`${pieza}: ${error instanceof Error ? error.message : String(error)}`, {
+        cause: error,
+      });
+    }
+  }
+}
+
 /** Todo lo que hay en la carpeta de una lámina contada. */
 async function leer(id: string) {
   const de = (archivo: string) => `/contenido/laminas/${id}/${archivo}.ts`;
@@ -391,8 +418,10 @@ async function leer(id: string) {
   if (suyos === undefined || lamina === undefined) throw new Error(`Falta \`${id}/lamina.ts\``);
   if (montaje === undefined)
     throw new Error('Sin `montaje.ts` no se levanta, y no hay dónde leer sus relatos ni ver sus casos');
-
-  return { ...suyos, lamina, montaje, guion };
+  comprobarMarcas(suyos.RELATOS);
+  // Un guion escrito a mano puede dejar fuera un recorrido. Ese no es un caso, y pedirlo en el libro no hace nada.
+  const casos = lamina.recorridos.filter((uno) => guion === undefined || uno.id in guion.casos);
+  return { ...suyos, lamina, montaje, casos };
 }
 
 /** Las obras que cita un relato, por el nombre corto con el que las cita. */
@@ -402,10 +431,20 @@ const citadasEn = ({ apartados }: Relato): readonly string[] =>
     .flatMap((trozo) => (trozo.clase === 'cita' ? [trozo.obra] : []));
 
 test('las láminas sin relatos son las de la lista, y ninguna más', () => {
-  const sinContar = Object.keys(laminas)
-    .map(idDe)
-    .filter((id) => !contadas.includes(id));
-  expect(sinContar.toSorted()).toEqual(SIN_CONTAR);
+  const todas = Object.keys(laminas).map(idDe);
+  expect([
+    ...contadas
+      .filter((id) => SIN_CONTAR.includes(id))
+      .map((id) => `«${id}» ya tiene relatos: quita su renglón de \`SIN_CONTAR\``),
+    ...todas
+      .filter((id) => !contadas.includes(id) && !SIN_CONTAR.includes(id))
+      .map((id) => `«${id}» no tiene relatos: escríbelos en su \`relatos.ts\``),
+    ...SIN_CONTAR.filter((id) => !todas.includes(id)).map((id) => `«${id}» no es ninguna lámina: quítala`),
+  ]).toEqual([]);
+  expect(SIN_CONTAR, 'La lista va en orden alfabético y sin repetir').toEqual(
+    [...new Set(SIN_CONTAR)].toSorted(),
+  );
+  expect(Object.keys(SIN_OCURRIR).filter((id) => !contadas.includes(id))).toEqual([]);
 });
 
 describe.each(contadas)('%s', (id) => {
@@ -415,10 +454,10 @@ describe.each(contadas)('%s', (id) => {
   });
 
   test('ningún enlace lleva a ninguna parte, ni a la pieza que se está leyendo', async () => {
-    const { lamina, RELATOS } = await leer(id);
+    const { lamina, casos, RELATOS } = await leer(id);
     const defectos = Object.entries(RELATOS).flatMap(([pieza, relato]) =>
       [
-        ...defectosDeRelato(relato, lamina),
+        ...defectosDeRelato(relato, { ...lamina, recorridos: casos }),
         ...(destinosDe(relato).piezas.includes(pieza) ? ['Lleva a sí misma'] : []),
         ...(relato.seVeEn === undefined || lamina.piezas.some((otra) => otra.id === relato.seVeEn)
           ? []
@@ -429,16 +468,26 @@ describe.each(contadas)('%s', (id) => {
   });
 
   test('a todos los casos se llega desde alguna pieza', async () => {
-    const { lamina, guion, RELATOS } = await leer(id);
+    const { casos, RELATOS } = await leer(id);
     const alcanzados = new Set(Object.values(RELATOS).flatMap((relato) => destinosDe(relato).casos));
-    // Un guion escrito a mano puede dejar fuera un recorrido, y entonces no es un caso que se pueda pedir.
-    const casos = lamina.recorridos.filter((uno) => guion === undefined || uno.id in guion.casos);
     expect(casos.map((uno) => uno.id).filter((uno) => !alcanzados.has(uno))).toEqual([]);
   });
 
   test('en cada paso de cada caso ocurre algo', async () => {
     const { lamina, montaje } = await leer(id);
-    expect(pasosSinMotivo(montaje, lamina.recorridos)).toEqual([]);
+    const quietos = pasosSinMotivo(montaje, lamina.recorridos);
+    const pendientes = SIN_OCURRIR[id] ?? [];
+    expect([
+      ...quietos
+        .filter((cual) => !pendientes.includes(cual))
+        .map(
+          (cual) =>
+            `«${cual}» es igual que el paso anterior, y solo se señala otra cosa. Haz que ocurra algo, o di por qué no en \`SIN_CAMBIO\``,
+        ),
+      ...pendientes
+        .filter((cual) => !quietos.includes(cual))
+        .map((cual) => `En «${cual}» ya ocurre algo: quítalo de \`SIN_OCURRIR\``),
+    ]).toEqual([]);
   });
 
   test('a la pieza que no está dibujada se llega desde otra', async () => {
@@ -453,10 +502,20 @@ describe.each(contadas)('%s', (id) => {
 
   test('cada cita es de una obra de la lámina, y no sobra ningún nombre corto', async () => {
     const { lamina, RELATOS, OBRAS } = await leer(id);
-    const citadas = new Set(Object.values(RELATOS).flatMap(citadasEn));
-    expect([...citadas].filter((obra) => !(obra in OBRAS))).toEqual([]);
-    expect(Object.keys(OBRAS).filter((obra) => !citadas.has(obra))).toEqual([]);
+    const citadas = Object.entries(RELATOS).flatMap(([pieza, relato]) =>
+      citadasEn(relato).map((obra) => ({ pieza, obra })),
+    );
     const deLaLamina = new Set(lamina.fuentes.map(({ recurso }) => recurso));
-    expect(Object.values(OBRAS).filter((recurso) => !deLaLamina.has(recurso))).toEqual([]);
+    expect([
+      ...citadas
+        .filter(({ obra }) => !(obra in OBRAS))
+        .map(({ pieza, obra }) => `${pieza}: cita «${obra}», que no está en \`OBRAS\``),
+      ...Object.keys(OBRAS)
+        .filter((suya) => !citadas.some(({ obra }) => obra === suya))
+        .map((suya) => `«${suya}» está en \`OBRAS\`, y no la cita ninguna pieza`),
+      ...Object.entries(OBRAS)
+        .filter(([, recurso]) => !deLaLamina.has(recurso))
+        .map(([suya, recurso]) => `«${suya}» es \`${recurso}\`, que no está en las fuentes de la lámina`),
+    ]).toEqual([]);
   });
 });

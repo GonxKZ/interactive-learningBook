@@ -9,6 +9,8 @@
 
     display: grid;
     align-content: start;
+    /* Cada fila mide lo que lleva dentro. Con `auto`, si no hay sitio para todo, la cuenta se queda más baja que su texto. */
+    grid-auto-rows: max-content;
     gap: var(--e3);
     box-sizing: border-box;
     block-size: calc(min(var(--alto-de-dibujo), 20.5rem) + 2 * var(--contorno));
@@ -47,7 +49,7 @@
     }
 
     .peg__casillero {
-      grid-template-rows: auto repeat(5, 2.25rem);
+      grid-template-rows: auto repeat(5, 2.125rem);
     }
   }
 

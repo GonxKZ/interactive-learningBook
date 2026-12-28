@@ -520,8 +520,8 @@ function escalera({ eligen, haciendo }: Estado): readonly Solido[] {
   const gana = eligen?.gana === 'empate' ? deLaNorma(eligen) : eligen?.gana;
   const enQue = gana === undefined ? 0 : peldanoDe(gana);
   const llamada = haciendo === undefined ? '' : conversionDe(haciendo.que).escrito.join('');
-  // Al elegir, la llamada sube, y así cabe debajo quien gana.
-  const alzado = eligen === undefined ? 0 : ALTO_DEL_CARTEL + 0.1;
+  // Al elegir, la llamada sube, y sube más si quien gana está justo debajo y necesita ese sitio.
+  const alzado = eligen === undefined ? 0 : gana === 'exacta' ? 1.7 * ALTO_DEL_CARTEL : ALTO_DEL_CARTEL + 0.1;
   return [
     caja(
       'suelo-rangos',
@@ -552,12 +552,14 @@ function escalera({ eligen, haciendo }: Estado): readonly Solido[] {
         },
       );
     }),
-    caja(
-      'poste-del-cartel',
-      'rangos',
-      [ESCALERA.x, 0, ATRAS - 0.2],
-      [0.4, SUELO + altoDel(0) + alzado + 0.3, 0.3],
-      'aluminio',
+    ...[-4, 4].map((lado) =>
+      caja(
+        `poste-${lado < 0 ? 'izquierdo' : 'derecho'}`,
+        'rangos',
+        [ESCALERA.x + lado, 0, ATRAS - 0.2],
+        [0.3, SUELO + altoDel(0) + alzado + 0.3, 0.3],
+        'aluminio',
+      ),
     ),
     dePie(
       'cartel',

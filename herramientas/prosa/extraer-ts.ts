@@ -100,14 +100,23 @@ type Literal = ts.StringLiteral | ts.NoSubstitutionTemplateLiteral;
 const esLiteral = (nodo: ts.Node): nodo is Literal =>
   ts.isStringLiteral(nodo) || ts.isNoSubstitutionTemplateLiteral(nodo);
 
-/** Los textos de un valor: una cadena o una lista de cadenas, con o sin `as const` y `satisfies`. */
-function literales(valor: ts.Expression, soloListas: boolean): Literal[] {
+/**
+ * Los textos de un valor: una cadena o una lista de cadenas, con o sin `as const` y `satisfies`. Una plantilla con
+ * huecos es un texto más, y de `cual ? 'uno' : 'otro'` se leen los dos.
+ */
+function textosDe(valor: ts.Expression, soloListas: boolean): (Literal | ts.TemplateExpression)[] {
   if (ts.isAsExpression(valor) || ts.isSatisfiesExpression(valor) || ts.isParenthesizedExpression(valor)) {
-    return literales(valor.expression, soloListas);
+    return textosDe(valor.expression, soloListas);
   }
-  if (ts.isArrayLiteralExpression(valor)) return valor.elements.filter(esLiteral);
-  return !soloListas && esLiteral(valor) ? [valor] : [];
+  if (ts.isConditionalExpression(valor)) {
+    return [...textosDe(valor.whenTrue, soloListas), ...textosDe(valor.whenFalse, soloListas)];
+  }
+  if (ts.isArrayLiteralExpression(valor)) return valor.elements.flatMap((uno) => textosDe(uno, false));
+  return !soloListas && (esLiteral(valor) || ts.isTemplateExpression(valor)) ? [valor] : [];
 }
+
+const literales = (valor: ts.Expression, soloListas: boolean): Literal[] =>
+  textosDe(valor, soloListas).filter(esLiteral);
 
 function nombreDe(nombre: ts.PropertyName): string | null {
   return ts.isIdentifier(nombre) || ts.isStringLiteral(nombre) ? nombre.text : null;
@@ -150,14 +159,19 @@ class LectorDeDatos {
 
   private campo(nodo: ts.PropertyAssignment, campo: Campo, desde: number): void {
     this.comentariosDelante(nodo, desde);
-    for (const literal of literales(nodo.initializer, campo.soloListas === true)) {
-      if (literal.parent !== nodo) this.comentariosDelante(literal, desde);
-      this.leidas.add(literal);
-      if (this.todas && ES_CODIGO.test(literal.text)) continue;
-      const inicio = desde + literal.getStart();
-      const piezas = recortar((campo.partir ?? piezasDeMarcado)(literal.text, this.fuente, inicio + 1));
+    const partir = campo.partir ?? piezasDeMarcado;
+    for (const texto of textosDe(nodo.initializer, campo.soloListas === true)) {
+      if (texto.parent !== nodo) this.comentariosDelante(texto, desde);
+      this.leidas.add(texto);
+      if (this.todas && esLiteral(texto) && ES_CODIGO.test(texto.text)) continue;
+      const inicio = desde + texto.getStart();
+      const piezas = recortar(
+        esLiteral(texto)
+          ? partir(texto.text, this.fuente, inicio + 1)
+          : piezasDePlantilla(texto, this.fuente, desde, partir),
+      );
       if (piezas.length > 0) {
-        this.bloques.push({ clase: campo.clase, piezas, inicio, fin: desde + literal.getEnd() });
+        this.bloques.push({ clase: campo.clase, piezas, inicio, fin: desde + texto.getEnd() });
       }
     }
   }

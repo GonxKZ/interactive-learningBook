@@ -345,6 +345,11 @@
     white-space: nowrap;
   }
 
+  /* La última es larga, y a su derecha no hay ninguna. */
+  .despertar__salida > samp:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+
   /* En una hoja ancha, lo escrito va al lado. */
   @container vista (min-width: 28rem) {
     .despertar {
@@ -358,6 +363,10 @@
       grid-row: 1 / -1;
       grid-column: 2;
       block-size: auto;
+    }
+
+    .despertar__salida > samp {
+      white-space: normal;
     }
   }
 

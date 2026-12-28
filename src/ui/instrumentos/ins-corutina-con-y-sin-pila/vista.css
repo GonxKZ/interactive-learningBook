@@ -237,11 +237,20 @@
     }
   }
 
-  /* Con la letra al doble en un teléfono, lo que cuesta cada valor va en otro renglón. */
+  /* Con la letra al doble en un teléfono, los rótulos van de pie, y lo que cuesta cada valor, en otro renglón. */
   @container vista (max-width: 12rem) {
     .corutinas {
-      grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1.5fr) minmax(0, 1fr);
+      grid-template-columns: max-content repeat(3, minmax(0, 1fr));
       column-gap: 0.1875rem;
+    }
+
+    .corutinas__sitios > span {
+      justify-self: center;
+      writing-mode: vertical-rl;
+    }
+
+    .corutinas__objeto {
+      inline-size: 80%;
     }
 
     .corutinas :is(.corutinas__funcion, .corutinas__quien, .corutinas__sitios, .corutinas__maquina) {

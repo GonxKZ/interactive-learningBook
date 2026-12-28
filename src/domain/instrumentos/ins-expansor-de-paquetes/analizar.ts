@@ -27,8 +27,12 @@ const esOperador = (simbolo: Simbolo | undefined): simbolo is Operador =>
   OPERADORES.some((uno) => uno === simbolo);
 
 class Lector {
+  private readonly simbolos: readonly Simbolo[];
   private en = 0;
-  constructor(private readonly simbolos: readonly Simbolo[]) {}
+
+  constructor(simbolos: readonly Simbolo[]) {
+    this.simbolos = simbolos;
+  }
 
   mirar(): Simbolo | undefined {
     return this.simbolos[this.en];

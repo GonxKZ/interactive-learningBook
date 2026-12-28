@@ -31,13 +31,11 @@ function iniciar({ texto, elementos }: Configuracion): Estado {
 
 /** Todos los árboles por los que se pasa, del primero al último. */
 export function recorrido(configuracion: Configuracion): readonly Nodo[] {
-  const vistos = [iniciar(configuracion).arbol];
-  for (
-    let paso = darPaso(vistos[0] ?? iniciar(configuracion).arbol, configuracion.elementos);
-    paso?.arbol != null;
-    paso = darPaso(paso.arbol, configuracion.elementos)
-  ) {
-    vistos.push(paso.arbol);
+  const vistos: Nodo[] = [];
+  let arbol: Nodo | null = iniciar(configuracion).arbol;
+  while (arbol !== null) {
+    vistos.push(arbol);
+    arbol = darPaso(arbol, configuracion.elementos)?.arbol ?? null;
   }
   return vistos;
 }

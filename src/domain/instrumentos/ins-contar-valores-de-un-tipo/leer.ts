@@ -14,8 +14,12 @@ function partir(texto: string): readonly string[] {
 }
 
 class Lector {
+  private readonly simbolos: readonly string[];
   private en = 0;
-  constructor(private readonly simbolos: readonly string[]) {}
+
+  constructor(simbolos: readonly string[]) {
+    this.simbolos = simbolos;
+  }
 
   mirar(): string | undefined {
     return this.simbolos[this.en];

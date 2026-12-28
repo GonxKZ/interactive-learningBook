@@ -14,6 +14,7 @@ const lamina: Lamina = {
     'Solo cuenta unidades de coma flotante de 32 bits. Faltan los Tensor Cores y los RT Cores de la GPU, y las unidades de enteros de la CPU.',
     'Dibuja la GPU llena, con 48 warps en cada SM. Un kernel que use muchos registros tiene menos.',
     'El Ryzen lleva dentro otra GPU pequeña, de AMD, que no está dibujada.',
+    'Los tamaños no son los de los chips. Está a la misma escala lo que se cuenta, las unidades y los hilos.',
   ],
   fuentes: [ada('págs. 8 y 10'), ajuste, amd('§2.11.1, pág. 36')],
   piezas: [
@@ -236,8 +237,12 @@ const lamina: Lamina = {
         { pieza: 'nucleo-cuda', texto: 'En la caja de la GPU pone 4608 núcleos. Son unidades de cálculo.' },
         {
           pieza: 'carril-cpu',
+          texto: 'Contadas igual, la CPU tiene 128, dieciséis en cada uno de sus ocho núcleos.',
+        },
+        {
+          pieza: 'particion',
           texto:
-            'Contadas igual, la CPU tiene 128. Son 16 por núcleo, las mismas cuentas por ciclo que media partición.',
+            'Son las mismas que tiene un solo SM, el que está fuera de su sitio: 32 en cada una de sus cuatro particiones.',
         },
         {
           pieza: 'nucleo-cpu',
@@ -269,7 +274,7 @@ const lamina: Lamina = {
           texto: 'El planificador de su partición elige un warp en cada ciclo, sin que intervenga Linux.',
         },
         {
-          pieza: 'nucleo-cuda',
+          pieza: 'particion',
           texto: 'Las 32 unidades hacen la cuenta de sus 32 hilos y quedan libres para otro warp.',
         },
       ],

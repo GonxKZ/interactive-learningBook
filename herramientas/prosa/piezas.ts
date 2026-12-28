@@ -1,4 +1,5 @@
 /** Piezas de prosa colocadas en su sitio del archivo, para cualquier formato. */
+import { partir, type Trozo } from '#dominio/anatomia/relato.ts';
 import type { ClaseDePieza, Pieza } from '#dominio/prosa/documento.ts';
 import { analizarMarcado } from '#dominio/texto/marcado.ts';
 import { alinear } from './alinear.ts';
@@ -51,6 +52,41 @@ export function piezasDeMarcado(texto: string, fuente: string, inicio: number): 
     const ultima = nuevas.at(-1);
     if (ultima !== undefined) cursor = ultima.inicio + ultima.texto.length;
     piezas.push(...nuevas);
+  }
+  return piezas;
+}
+
+/**
+ * Las piezas de un párrafo del relato de una lámina, que empieza en `inicio` del archivo. No se leen el
+ * destino de un enlace ni la obra que se cita. Con una marca sin cerrar se lee entero como prosa: el error
+ * ya lo señala la prueba de los relatos.
+ */
+export function piezasDeRelato(parrafo: string, fuente: string, inicio: number): Pieza[] {
+  let trozos: readonly Trozo[];
+  try {
+    trozos = partir(parrafo);
+  } catch {
+    return piezasDe('texto', parrafo, fuente, inicio);
+  }
+  const piezas: Pieza[] = [];
+  let cursor = inicio;
+  const poner = (clase: ClaseDePieza, visible: string, marcas: Marcas = {}): void => {
+    const nuevas = piezasDe(clase, visible, fuente, cursor, marcas);
+    const ultima = nuevas.at(-1);
+    if (ultima !== undefined) cursor = ultima.inicio + ultima.texto.length;
+    piezas.push(...nuevas);
+  };
+  const saltarTras = (signo: string): void => {
+    const donde = fuente.indexOf(signo, cursor);
+    if (donde !== -1) cursor = donde + signo.length;
+  };
+  for (const trozo of trozos) {
+    if (trozo.clase === 'cita') saltarTras('}');
+    else if ('palabras' in trozo) {
+      for (const { clase, texto } of trozo.palabras) poner(clase, texto);
+      saltarTras(')');
+    } else if (trozo.clase === 'codigo') poner('codigo', trozo.texto);
+    else poner('texto', trozo.texto, { cursiva: trozo.clase === 'ingles' });
   }
   return piezas;
 }

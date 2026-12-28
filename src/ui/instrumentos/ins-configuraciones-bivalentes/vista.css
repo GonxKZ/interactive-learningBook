@@ -240,14 +240,16 @@
     stroke: none;
   }
 
-  /* Donde dejó de caber. Lo de antes se queda como estaba. */
-  .bivalente__vias > i {
+  /* Un aspa detrás de donde dejó de caber. Lo de antes se queda como estaba. */
+  .bivalente__vias > .bivalente__corte {
     grid-area: 2 / 2 / 4 / 3;
     align-self: start;
-    margin-block-start: calc(0.875rem * var(--bit));
-    margin-inline-start: calc(100% * var(--fin) - 0.3125rem);
-    font-style: normal;
-    font-weight: 700;
+    inline-size: 0.5rem;
+    block-size: 0.5rem;
+    margin-block-start: calc(0.1875rem + 0.875rem * var(--bit));
+    margin-inline-start: min(100% * var(--fin) + 0.1875rem, 100% - 0.5rem);
+    stroke: var(--tinta);
+    stroke-width: 2;
   }
 
   .bivalente__vias > ol {

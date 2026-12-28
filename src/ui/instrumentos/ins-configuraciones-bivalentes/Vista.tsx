@@ -162,9 +162,16 @@ function Vias({ estado, pieza, rondas }: Con & { readonly rondas: number }) {
         if (cierra[bit] === null) return null;
         const sitio: Medidas = { '--fin': fin / rondas, '--bit': bit };
         return (
-          <i key={bit} style={sitio} aria-hidden>
-            ✕
-          </i>
+          <svg
+            key={bit}
+            className="bivalente__corte"
+            style={sitio}
+            viewBox="0 0 8 8"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <path d="M1 1 7 7M7 1 1 7" />
+          </svg>
         );
       })}
       <ol aria-hidden>

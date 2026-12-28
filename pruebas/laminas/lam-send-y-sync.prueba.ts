@@ -79,9 +79,10 @@ describe('la puerta y la ventana cerradas', () => {
   /** Dónde empieza y dónde acaba, de abajo arriba, lo que tiene el color de estar cerrada. */
   const negro = (que: 'send' | 'sync'): readonly [number, number] => {
     const suyas = partes(que).filter(({ material }) => material === 'resina');
+    const alto = (solido: Solido): number => ('mide' in solido ? solido.mide[1] : 0);
     return [
       Math.min(...suyas.map(({ en }) => en[1])),
-      Math.max(...suyas.map(({ en, mide }) => en[1] + mide[1])),
+      Math.max(...suyas.map((solido) => solido.en[1] + alto(solido))),
     ];
   };
 

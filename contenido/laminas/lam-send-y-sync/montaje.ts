@@ -133,7 +133,7 @@ function paso(
   const { ancho, alto, marco, hoja } = HUECO;
   const mas: Mas = { luz, ...SUBE };
   const suelo = que === 'sync' ? PARED : 0;
-  const parte = (cualParte: string, en: V3, mide: V3, otras: Mas = {}, deQue = material): Solido =>
+  const parte = (cualParte: string, en: V3, mide: V3, otras: Mas = {}, deQue: Material = material): Solido =>
     caja(`${que}/${fila}/${cualParte}`, pieza, en, mide, deQue, { ...mas, ...otras });
   const poste = (lado: -1 | 1): Solido =>
     parte(

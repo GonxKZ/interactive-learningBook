@@ -1,0 +1,226 @@
+La H está escrita en el programa de la portada, y aun así el ordenador tiene que ir a buscarla. El compilador convirtió ese texto en instrucciones y dejó las letras de la frase aparte, en la memoria, donde lo que hay no son letras. Son condensadores, unos con carga y otros sin ella, ocho por cada letra, y en una memoria de 2 GB hay 17 179 869 184. Para escribir una H hay que dar con los ocho que la guardan, averiguar cuáles están cargados y dejarlos como estaban, porque mirarlos los estropea.
+
+Este es el programa, entero:
+
+```c
+#include <stdio.h>
+
+int main(void) {
+  puts("Hola, mundo");
+}
+```
+
+La película baja hasta esos ocho en medio minuto. Aquí está el mismo camino despacio y con sus números, y empieza donde empieza ella, con alguien que ha escrito `cc hola.c && ./a.out` y todavía no ha pulsado Intro.
+
+## De la tecla al procesador
+
+Al hundir la tecla se cierra un contacto, y el teclado apunta cuál ha sido. Avisar por su cuenta no puede, porque un teclado USB solo contesta cuando le preguntan, y el ordenador le pregunta a un ritmo fijo <F id="corbet-rubini-kroah-hartman-2005-ldd3" en="cap. 13, p. 330" />. A la pregunta siguiente responde con el número de la tecla Intro, y entonces el circuito que atiende los USB interrumpe al procesador, que deja a medias lo que estuviera haciendo y salta a una función del sistema operativo. Cómo se corta un programa en cualquier punto y se vuelve a él sin que lo note se cuenta en <C id="interrupciones" />.
+
+<Fotograma id="procesador" />
+
+La función le pasa la tecla al terminal, y el terminal, a quien esté leyendo de él, que es el intérprete de órdenes y lleva un rato dormido. En xv6, un sistema pequeño escrito para dar clase, las teclas las va juntando el núcleo, que borra la última si pulsas retroceso y no despierta al intérprete hasta que llega el salto de línea <F id="03-libro-2025-xv6-riscv-rev5" en="§6.1, p. 58" />. Bash prefiere corregir él mismo lo que escribes y <Epi c="observacion">las recoge de una en una</Epi>. En los dos casos, Intro es la tecla que dice que la orden está entera.
+
+Ahora hay que cumplirla. El intérprete crea un proceso para el compilador y lo espera, y como acaba bien crea otro para `./a.out` (<C id="procesos" />). Arrancarlo no obliga a leer el archivo de punta a punta, porque el núcleo solo apunta qué trozo va en qué direcciones, y ya lo traerá cuando alguien lo toque. De eso trata <C id="del-archivo-al-proceso" />.
+
+Por fin corre `main`, y lo que hace de verdad son tres instrucciones:
+
+```txt
+lea    0xeac(%rip),%rax     # 2004
+mov    %rax,%rdi
+call   puts
+```
+
+La primera calcula en qué byte del programa empieza la frase, y le sale el `2004`, en hexadecimal. La segunda deja ese número donde `puts` espera encontrarlo, y la tercera lo llama. De momento no se ha movido ninguna letra, porque lo que recibe `puts` es la dirección de la primera.
+
+Esa dirección, además, es de mentira. Cada proceso numera la memoria como si fuera toda suya, y el procesador traduce cada número antes de usarlo, con una tabla que le deja hecha el núcleo. Traduce de 4096 en 4096 bytes, así que las tres últimas cifras hexadecimales se quedan como estaban. Pongamos que a la frase le toca la `0x1EFF6004` de la memoria de verdad, que acaba en `004`, igual que `2004`. Si ese trozo del archivo no se hubiera traído todavía del disco, la tabla lo diría, el procesador se pararía ahí mismo y el núcleo iría a por él (<C id="traducir-direcciones" /> y <C id="fallos-de-pagina" />).
+
+Lo primero que hace `puts` es contar las letras, y como para contarlas hay que leerlas, pide la primera. El procesador la busca en sus cachés, tres memorias pequeñas que tiene dentro con copias de lo último que ha usado. Aquí hay que suponer algo, porque el programa se acaba de compilar y lo normal es que la frase siga en alguna de las tres y no haya que bajar más. Supongamos que entre tanto han pasado otras cosas por allí y ya no está en ninguna.
+
+Una caché no pide letras sueltas. Pide la _línea_ en la que están, 64 bytes que empiezan en un múltiplo de 64, porque quien lee un byte casi siempre quiere también los de al lado (<C id="cache" />). La línea de la H empieza en `0x1EFF6000` y trae esto, de ocho en ocho bytes:
+
+```txt
+6000   01 00 02 00 48 6f 6c 61    · · · · H o l a
+6008   2c 20 6d 75 6e 64 6f 00    ,   m u n d o ·
+6010   01 1b 03 3b 34 00 00 00
+6018   05 00 00 00 10 f0 ff ff
+6020   68 00 00 00 30 f0 ff ff
+6028   90 00 00 00 40 f0 ff ff
+6030   a8 00 00 00 50 f0 ff ff
+6038   50 00 00 00 39 f1 ff ff
+```
+
+Los cuatro primeros bytes son una marca de la biblioteca de C. Detrás va la frase, con un 0 que dice dónde acaba, y desde `6010` es ya otra cosa, una tabla que deja el compilador para poder deshacer llamadas cuando salta una excepción. Nadie la ha pedido y va a venir también.
+
+Con esto el procesador ha hecho su parte. Ha pedido 64 bytes a partir de `0x1EFF6000`, y `puts` no puede seguir hasta que llegue uno de ellos. Falta encontrarlo entre dos mil millones.
+
+## Una orden para ocho chips
+
+Del último trecho se encarga el _controlador de memoria_, que está dentro del procesador, detrás de las cachés. Al otro lado, a unos centímetros de pistas de cobre, hay una placa con ocho chips que no saben nada de bytes numerados. Por dentro son cuadrículas de bits, y a una cuadrícula se le pide por fila y por columna, así que el controlador parte el número.
+
+<Fotograma id="chips" />
+
+Las direcciones de una memoria de 2 GB tienen 31 bits. Los de `0x1EFF6004`, que es donde está la H, se reparten de esta manera:
+
+| Trozo   | Bits              | Vale |
+| ------- | ----------------- | ---- |
+| fila    | `001111011111111` | 7935 |
+| banco   | `011`             | 3    |
+| columna | `0000000000`      | 0    |
+| byte    | `100`             | 4    |
+
+En un ordenador de verdad el reparto es más enrevesado. Muchos ponen cada línea en un banco distinto del de la anterior, para que puedan trabajar varios a la vez <F id="kim-mutlu-2012-salp-dram" en="§8, p. 9" />, y no siempre se sabe cómo lo hacen: en 2014, AMD lo publicaba e Intel no <F id="kim-mutlu-2014-rowhammer" en="nota 4, p. 3" />. Este es el que mejor se sigue con el dedo.
+
+Fíjate en los tres últimos bits, los del byte, porque a los chips no se les manda ese número. Trabajan siempre los ocho juntos y se reparten los bytes: el primero guarda el 0, el 8, el 16 y así de ocho en ocho, y el segundo, el 1, el 9 y el 17. El byte 4 de cada línea está en el quinto chip, y también el 12, el 20 y los que siguen. La orden es la misma para todos, «abre la fila 7935 del banco 3», y todos la cumplen a la vez, cada uno en su cuadrícula.
+
+¿No sería más sencillo guardar la frase entera en un chip y preguntarle solo a él? Echa la cuenta. Cada chip tiene ocho patas de datos, y por cada una sale un bit cada 0,625 nanosegundos. Él solo necesitaría 64 viajes para sacar los 64 bytes, que son 40 nanosegundos. Entre ocho los sacan en ocho viajes, y son 5.
+
+A cambio se necesitan todos. Si el quinto dejara de contestar, a la frase le faltarían dos letras y quedaría `_ola, mu_do`, y a cada una de las demás líneas de la memoria le faltarían ocho bytes. Un ordenador corriente ni se daría cuenta, porque daría por buenos los bits que encontrase en esos cables.
+
+<Lamina id="lam-una-orden-para-ocho-chips" />
+
+Pedir solo la H habría costado lo mismo que pedir la línea: la misma orden, la misma espera y los mismos cables. Por eso nadie pide menos.
+
+Los ocho chips ya saben a dónde ir, y hasta que se pueda leer algo van a pasar 13,75 nanosegundos. En ese rato cada uno va a mover 8192 bits para acabar dando 64. Vamos al quinto, a ver por qué.
+
+## Una fila entera para leer un byte
+
+Un chip de estos tiene ocho _bancos_, y cada banco es una cuadrícula de 32 768 filas por 8192 columnas con un bit en cada cruce. Los de la H son los ocho primeros de la fila 7935 del banco 3.
+
+<Fotograma id="banco" />
+
+Si de cada bit saliera un cable, en cada banco harían falta 268 millones. Con filas y columnas bastan 40 960, que son 32 768 de lado a lado y 8192 de arriba abajo. A cambio, el cable de una fila, la _línea de palabra_, manda a la vez en todos los bits que cuelgan de él, y por eso no se puede leer un byte suelto. O se abre la fila entera o no se abre nada.
+
+Elegir la fila es trabajo del _descodificador_. Le llegan 15 cables con el número en binario y tiene que poner tensión en una sola línea de 32 768. Lo consigue descartando, porque cada cable tacha la mitad de las que quedaban: el primero deja 16 384, el segundo 8192, y el decimoquinto, una.
+
+Sube la línea 7935, y en el quinto chip se abren 8192 bits de golpe. En los otros siete ocurre lo mismo, así que son 65 536 entre todos, 8 KB, para llevarse una línea de 64 bytes. De cada 128 bits que se mueven se aprovecha uno.
+
+Los demás pueden servir para la petición siguiente, porque la fila se queda abierta con sus 8 KB a mano, y ahí dentro están también las 127 líneas que van detrás de la nuestra. Lo que tarda en salir el primer dato depende, por tanto, de lo que hubiera en el banco al llegar:
+
+| El banco 3 tenía abierta… | Hay que…             | Primer dato |
+| ------------------------- | -------------------- | ----------- |
+| la fila 7935              | leer                 | 13,75 ns    |
+| ninguna                   | abrir y leer         | 27,5 ns     |
+| otra                      | cerrar, abrir y leer | 41,25 ns    |
+
+La película cuenta el caso de en medio. El primero es el que hace que recorrer un array en orden vaya tan deprisa, y en <C id="dram" /> está medido.
+
+Abrir filas también tiene un peligro. Las líneas de palabra pasan muy cerca unas de otras, y cada vez que una sube y baja, los bits de las de al lado pierden un poco de carga. Con una vez no se nota, pero en 2014 se publicó lo que ocurre cuando un programa lo hace sin parar, y en el módulo más delicado bastaron 139 000 veces para que cambiara un bit de una fila que nadie había pedido <F id="kim-mutlu-2014-rowhammer" en="§6.2, p. 7" />.
+
+<Lamina id="lam-abrir-una-fila" />
+
+La línea 7935 ya está arriba y ha abierto 8192 puertas. Detrás de cada una hay un condensador, y los ocho primeros son los que hemos venido a buscar.
+
+## La letra H son ocho vasos
+
+Un condensador es un sitio donde se queda la carga, y se parece a un vaso: lleno quiere decir 1, vacío quiere decir 0, y el nivel es su tensión, que cuando está lleno es de 1,5 voltios. Con un vaso se distinguen dos cosas, con dos vasos cuatro, y cada uno que se añade dobla las que había, de modo que con ocho hay 256.
+
+<Fotograma id="vasos" />
+
+Para que una de esas 256 sea una letra hace falta un acuerdo. El de casi todos los ordenadores es ASCII, y en él la H es el 72. ¿Cómo se escribe un 72 con ocho vasos? Cada uno vale el doble que el de su derecha, y se suman los que están llenos:
+
+```txt
+vale   128 64 32 16  8  4  2  1
+vaso     0  1  0  0  1  0  0  0
+           64     +  8          = 72
+```
+
+Si se llenara también el del 32 saldría 104, que es la «h» minúscula. En ASCII, cada minúscula es su mayúscula más 32, y por eso las dos se diferencian en un solo vaso. Lo demás está en <C id="bytes-y-texto" />.
+
+Que un vaso esté lleno tampoco es mucho decir. Son unas decenas de miles de electrones <F id="drepper-2007-memory" en="§2.1.2, p. 6" />, que se van escapando por el aislante y por el transistor, aunque esté cerrado y nadie lea nada. Un vaso de DDR3 tiene que aguantar 64 milésimas de segundo, y antes de que pasen hay que rellenarlo <F id="kim-mutlu-2014-rowhammer" en="§2.4, p. 3" />. En ese tiempo el controlador manda 8192 órdenes de refresco, una cada 7,8 millonésimas de segundo, y con cada una repasa cuatro filas de cada banco. Cuando acaba ha dado la vuelta a las 32 768, y vuelve a empezar.
+
+¿Y si no las mandara? La letra cambiaría antes de borrarse. Si se vaciara primero el vaso del 8 quedaría 64, que es la arroba, y el programa diría «@ola, mundo». Si se vaciara el del 64 quedaría 8, que en ASCII no es ninguna letra. Con los dos vacíos queda un 0, que en C quiere decir que el texto se ha acabado, así que `puts` miraría el primer byte, creería que no hay nada que escribir y dejaría una línea en blanco.
+
+<Lamina id="lam-una-letra-en-ocho-vasos" />
+
+La H está ahí, en dos vasos llenos y seis vacíos, y desde fuera no se ve, porque en el chip no hay nada que mire el nivel de un vaso. Lo único que se puede hacer con él es abrirlo y ver qué sale, y para eso ha subido la línea de la fila.
+
+## El paso bajo la puerta
+
+Lo que abre el vaso es un transistor, un grifo en el que no se mueve ninguna pieza. Está hecho en el propio silicio, un cristal cuyos átomos se repiten cada 0,543 nanómetros, y tiene dos orillas preparadas para que los electrones corran por ellas. Una da al vaso y la otra, a un cable que recorre la columna entera, la _línea de bit_. Entre las dos queda un trozo por el que no pasan.
+
+<Fotograma id="cristal" />
+
+Encima de ese trozo está la _puerta_, una placa conductora que es parte de la línea de palabra. La separa del cristal una capa finísima de óxido, que es un aislante. Cuando la línea sube, la puerta se pone positiva y atrae electrones hacia la superficie del silicio, justo debajo del óxido, hasta que se han juntado los bastantes para hacer un camino, el _canal_, que une las dos orillas. Cuando baja se dispersan y el camino desaparece. En <C id="transistores-y-puertas" /> está cómo se calcula con eso, y allí a la puerta se la llama mando, para no confundirla con las lógicas.
+
+El vaso y el cable quedan unidos. En el cable cabe mucha más carga que en el vaso, y el chip lo había dejado a la mitad, a 0,75 voltios, antes de abrir. Lo que pasa después es lo que pasaría con dos depósitos de agua, que el nivel se iguala. Si el cable fuera diez veces mayor que el vaso, la cuenta saldría así:
+
+| El vaso estaba | Quedan los dos a                           |
+| -------------- | ------------------------------------------ |
+| lleno          | (1 × 1,5 + 10 × 0,75) / 11 = 0,818 voltios |
+| vacío          | (1 × 0 + 10 × 0,75) / 11 = 0,682 voltios   |
+
+(El diez es un ejemplo. Lo que se sabe seguro es que el cable es bastante mayor <F id="chang-mutlu-2016-dram-latency" en="§2.2, p. 3" />, y cuanto más lo sea, menos se mueve.) Ese es todo el rastro que deja un bit, siete centésimas de voltio por encima de la mitad o siete por debajo.
+
+El vaso, mientras tanto, ha dejado de estar lleno. Se ha quedado a 0,818, igual que el cable, y en este momento la H no está en ninguna parte: los vasos se han quedado todos cerca de la mitad, y a las cachés aún no ha llegado nada. De ella quedan ocho cables que se han movido un poco, dos hacia arriba y seis hacia abajo.
+
+<Lamina id="lam-el-paso-bajo-la-puerta" />
+
+Si el chip lo dejara aquí, leer una letra una vez sería perderla. Alguien tiene que decidir qué había en cada vaso con esas siete centésimas, y volver a ponerlo.
+
+## Leer es volver a escribir
+
+Al final de cada línea de bit hay un _amplificador_. Son dos inversores, dos circuitos que dan lo contrario de lo que reciben, y la salida de cada uno es la entrada del otro. Si uno dice 1, el otro dice 0, y ese 0 sostiene el 1 del primero. Así se puede quedar toda la vida, o al revés. En lo que no se puede quedar es en el medio, con las dos salidas iguales, como un lápiz de punta, y justo ahí lo ha dejado el chip antes de abrir la fila. Las siete centésimas deciden hacia qué lado cae.
+
+<Fotograma id="repuesta" />
+
+Al caer, empuja. A los 13,75 nanosegundos de abrir la fila, la línea que estaba a 0,818 va por 1,35 voltios, el 90 %, y ya no hay duda de lo que era. Como el transistor sigue abierto, el vaso sube con ella, y a los 35 nanosegundos los dos están otra vez a 1,5. Donde había un 0 pasa lo mismo hacia abajo, y el vaso se vuelve a vaciar.
+
+Total, que toda lectura acaba siendo una escritura. Ocurre en los 8192 bits de la fila a la vez, con un amplificador para cada columna, y hasta los 35 nanosegundos la fila no se puede cerrar, porque los vasos se quedarían a medias.
+
+El amplificador no sabe si lo que le llega es verdad. Si un vaso que guardaba un 1 ha perdido tanta carga que está a 0,6 voltios, la cuenta da (0,6 + 7,5) / 11 = 0,736, por debajo de la mitad. Entonces cae hacia el otro lado, escribe un 0 con toda su fuerza y del 1 no queda ni rastro. El refresco tiene que llegar antes de que eso ocurra, y lo que hace es esto mismo: abre la fila, deja que los amplificadores la vuelvan a escribir y la cierra.
+
+<Lamina id="lam-leer-es-volver-a-escribir" />
+
+Los bits de la fila están ahora en dos sitios, otra vez en sus vasos y también en los amplificadores, donde se pueden leer las veces que haga falta sin tocar un condensador. Todavía no ha salido del chip ni uno.
+
+## La línea vuelve en ocho viajes
+
+A los 13,75 nanosegundos el controlador manda la segunda orden, «lee la columna 0 del banco 3». Cada chip escoge 64 bits de los 8192 que tiene en los amplificadores, y tarda otros 13,75 en ponerlos en sus patas. Salen de ocho en ocho, un bit por pata en cada subida y en cada bajada del reloj, y de ahí el nombre de la memoria DDR, _double data rate_ <F id="drepper-2007-memory" en="§2.2.4, p. 10" />.
+
+<Fotograma id="vuelta" />
+
+En el primer viaje van `01 00 02 00` y «Hola». En el segundo, «, mundo» y el 0 del final. En los otros seis, la tabla de las excepciones. Desde el primero hasta el último pasan 5 nanosegundos, y desde que se abrió la fila, 32,5.
+
+El procesador no espera a tener la línea entera. Le dice al controlador qué palabra le corre prisa para que venga la primera, y en cuanto la tiene sigue <F id="drepper-2007-memory" en="§3.5.2, pp. 34-35" />. La H venía ya en el primer viaje. Como la línea se queda en las cachés, las otras diez letras y el 0 están al lado cuando `puts` los pide, y no hay que volver a bajar.
+
+`puts` cuenta once letras, las copia en una zona suya, les añade el salto de línea y se las da al núcleo todas juntas, con una sola <C id="llamadas-al-sistema">llamada al sistema</C>:
+
+```txt
+write(1, "Hola, mundo\n", 12)
+```
+
+El núcleo las pasa al terminal, el terminal busca el dibujo de cada letra y lo pinta en su ventana, y la próxima vez que la pantalla se refresca ahí están.
+
+<Lamina id="lam-ocho-viajes-de-vuelta" />
+
+En la fila 7935 del banco 3 del quinto chip, la H sigue donde estaba, porque el amplificador la ha dejado igual que la encontró. Dentro de menos de 64 milésimas de segundo la fila se volverá a abrir, los ocho vasos se volverán a quedar a medias y se volverán a llenar los que estaban llenos, sin que nadie haya pedido nada, y así mientras el ordenador esté encendido.
+
+## Lo que se ha cambiado para poder verlo
+
+Casi todo lo que sale en la película está a su tamaño: el teclado, la placa, los ocho chips, los bancos, las filas y la distancia entre un átomo y el siguiente. Los ocho bits de la H, en cambio, se han dibujado uno al lado de otro, y en un chip de verdad están repartidos, aunque los fabricantes no publican dónde. La luz es más ancha de lo que debería, y de los electrones se ve, más o menos, uno de cada cien. La forma de los condensadores, la del transistor y lo grueso que es el óxido son ilustraciones, y lo que llevan dentro los armarios de la sala es inventado.
+
+Lo que más se ha cambiado es el tiempo. Entre pulsar la tecla y ver la frase, el ordenador ejecuta millones de instrucciones, y la película cuenta una sola lectura de memoria, desde que la orden llega a los chips. Mientras se baja, el reloj está parado, y donde pasa algo corre entre 180 y 1600 millones de veces más despacio que en la realidad.
+
+<RelojDeLaPelicula />
+
+Un programa espera bastante más, porque antes se mira en las cachés y se hace cola. En <C id="dram">el capítulo de la memoria</C> se ha medido: 116,5 nanosegundos. Es otro ordenador, con memoria DDR5, y la de estos dibujos es DDR3, así que una cifra no se puede restar de la otra.
+
+### De dónde salen las cifras
+
+Los tiempos son los que da Micron para la memoria DDR3-1600 de once ciclos. También la hay de diez, y con ella abrir una fila cuesta 12,5 nanosegundos, que es lo que pone en el capítulo de la memoria. Los de aquí caben en los que resumen Yoongu Kim y otros en 2012 <F id="kim-mutlu-2012-salp-dram" en="tabla 1, p. 3" />. El módulo, los bancos, las filas, las 139 000 veces y las 64 milésimas de segundo son de otro artículo suyo, de 2014 <F id="kim-mutlu-2014-rowhammer" en="§2.2 y §2.4, pp. 2-3" />. Los electrones de un vaso los cuenta Ulrich Drepper <F id="drepper-2007-memory" en="§2.1.2, p. 6" />, y la distancia a la que se repite el silicio es la de CODATA.
+
+## Lo que se ha quedado por explicar
+
+En casi todos los sitios hemos pasado de largo por algo. Estas son las preguntas que quedan, cada una con el capítulo que la contesta. Los demás están en el <a href={`${import.meta.env.BASE_URL}volumenes/`}>índice general</a>.
+
+- La tecla cortó un programa por la mitad y él no se enteró. ¿Dónde se guardó lo que estaba haciendo? <C id="interrupciones" a="una-función-a-la-que-nadie-llama" />
+- El intérprete llevaba un rato dormido. ¿Quién decide qué corre mientras tanto? <C id="planificacion" a="mientras-uno-espera-al-disco-corre-otro" />
+- La tabla que traduce las direcciones ocuparía 512 GiB por proceso si estuviera entera. ¿Cómo la guarda el núcleo? <C id="traducir-direcciones" a="una-lista-entera-no-cabe" />
+- En la caché no quedaba sitio. ¿A quién se echa para que quepa la línea de la H? <C id="cache" a="a-quién-se-echa-cuando-llega-otra" />
+- Un noveno chip nota que ha cambiado un bit, y dice cuál. ¿Cómo lo averigua? <C id="dram" a="unos-bits-de-más-para-arreglar-los-otros" />
+- La H cabe en un byte. ¿Y la eñe? <C id="bytes-y-texto" a="utf-8-crece-según-el-carácter-y-no-toca-el-ascii" />
+- Un transistor abre un paso y lo cierra, nada más. ¿Cómo se suma con eso? <C id="sumar-con-puertas" a="sumar-una-columna-es-contar-unos" />
+- `puts` junta la frase antes de dársela al núcleo. ¿Tanto cuesta pedirle algo? <C id="llamadas-al-sistema" a="cruzar-una-vez-para-muchas-cosas" />
+- Aquí se ha pedido una letra. ¿Y si piden miles de hilos en el mismo instante? <C id="memoria-global-de-gpu" a="se-piden-cuatro-bytes-y-viajan-treinta-y-dos" />
+
+<Fotograma id="sala" final />

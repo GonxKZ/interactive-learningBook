@@ -1,0 +1,191 @@
+@import '../formas/formas.css';
+
+@layer componentes {
+  .chrono {
+    display: grid;
+    grid-template-columns: minmax(0, auto) minmax(9rem, 1fr) auto;
+    column-gap: 0.75rem;
+    font-size: var(--letra-de-dato);
+    line-height: 1.125rem;
+  }
+
+  .chrono code {
+    padding: 0;
+    background: none;
+    font-family: var(--letra-codigo);
+    font-size: 0.75rem;
+    overflow-wrap: anywhere;
+  }
+
+  .chrono__tiempo {
+    grid-column: 1;
+    align-self: center;
+    padding-inline-start: calc(0.25rem + 3px);
+  }
+
+  /* — La regla ——————————————————————————————————————————————————————————————— */
+
+  .chrono__regla {
+    display: grid;
+    grid-column: 2;
+    justify-items: center;
+    padding-block-end: 0.125rem;
+  }
+
+  .chrono__rayas {
+    position: relative;
+    inline-size: calc(100% - 2rem);
+    block-size: 1rem;
+    border-block-end: var(--trazo) solid var(--linea-firme);
+  }
+
+  .chrono__rayas > small {
+    position: absolute;
+    inset-inline-start: calc(var(--en) * 100%);
+    font-size: var(--letra-chica);
+    line-height: 1rem;
+    white-space: nowrap;
+    transform: translateX(-50%);
+  }
+
+  .chrono__rayas > [data-cero] {
+    font-weight: var(--peso-fuerte);
+  }
+
+  .chrono__hacia {
+    color: var(--tinta-secundaria);
+    font-size: var(--letra-chica);
+    line-height: 1rem;
+  }
+
+  /* — Las seis líneas ———————————————————————————————————————————————————————— */
+
+  .chrono__linea {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    align-items: center;
+    min-block-size: 1.875rem;
+    padding-inline-start: 0.25rem;
+    border-block-start: var(--trazo) solid var(--linea);
+    border-inline-start: 3px solid transparent;
+  }
+
+  .chrono__linea[data-ahora] {
+    border-inline-start-color: var(--acento);
+    background: var(--acento-suave);
+  }
+
+  .chrono__linea[data-roto] > code {
+    color: var(--tinta-secundaria);
+    text-decoration: line-through;
+  }
+
+  /* Cuatro rayas que siguen a las de la regla, y a trazos, el sitio en el que cae el tiempo. */
+  .chrono__pista {
+    position: relative;
+    align-self: stretch;
+    min-block-size: 1.125rem;
+    margin-inline: 1rem;
+    background: linear-gradient(90deg, var(--linea-firme) 1px, transparent 1px) repeat-x;
+    background-size: calc((100% - 1px) / 3) 100%;
+    print-color-adjust: exact;
+  }
+
+  .chrono__pista::before {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: calc(var(--cae) * (100% - 1px));
+    border-inline-start: 1px dashed var(--acento);
+    content: '';
+  }
+
+  .chrono__salto {
+    position: absolute;
+    inset-block-start: calc(50% - 1px);
+    inset-inline-start: calc(var(--desde) * (100% - 1px));
+    inline-size: calc(var(--largo) * (100% - 1px));
+    block-size: 2px;
+    background: var(--tinta);
+    print-color-adjust: exact;
+  }
+
+  .chrono__salto::after {
+    position: absolute;
+    inset-block-start: -4px;
+    inline-size: 9px;
+    block-size: 10px;
+    background: var(--tinta);
+    print-color-adjust: exact;
+    content: '';
+  }
+
+  .chrono__salto[data-hacia='abajo']::after {
+    inset-inline-start: 0;
+    clip-path: polygon(100% 0, 0 50%, 100% 100%);
+  }
+
+  .chrono__salto[data-hacia='arriba']::after {
+    inset-inline-end: -1px;
+    clip-path: polygon(0 0, 100% 50%, 0 100%);
+  }
+
+  .chrono__salto[data-hacia='aqui']::after {
+    inset-inline-start: -4px;
+    border-radius: 50%;
+  }
+
+  .chrono__sale {
+    display: grid;
+    padding-inline-end: 0.25rem;
+  }
+
+  .chrono__sale > b {
+    grid-area: 1 / 1;
+    font-weight: inherit;
+    white-space: nowrap;
+  }
+
+  .chrono__sale > [data-callado] {
+    visibility: hidden;
+  }
+
+  /* Si no caben en un renglón, el código va encima y la regla llega de lado a lado. */
+  @container vista (max-width: 26rem) {
+    .chrono {
+      grid-template-columns: minmax(0, 1fr) auto;
+      column-gap: 0.25rem;
+    }
+
+    .chrono__tiempo {
+      grid-column: 1 / -1;
+      padding-block-end: 0.25rem;
+    }
+
+    .chrono__regla {
+      grid-column: 1;
+    }
+
+    .chrono__linea {
+      row-gap: 0.125rem;
+      padding-block: 0.125rem;
+    }
+
+    .chrono__linea > code {
+      grid-column: 1 / -1;
+      line-height: 1rem;
+    }
+  }
+
+  @container vista (max-width: 12rem) {
+    .chrono,
+    .chrono code {
+      font-size: 0.5rem;
+    }
+
+    .chrono__rayas > small,
+    .chrono__hacia {
+      font-size: 0.4375rem;
+    }
+  }
+}

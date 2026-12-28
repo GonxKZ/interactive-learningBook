@@ -217,7 +217,7 @@
 
   .tipos__regla > p,
   .tipos__errores > p {
-    max-inline-size: 70ch;
+    max-inline-size: 60ch;
   }
 
   .tipos__regla li {

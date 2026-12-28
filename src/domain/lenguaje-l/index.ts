@@ -53,6 +53,7 @@ export {
 export { bytesDeEstructura, emitirIr, tipoDeIr, type SucesoDeIr } from './emisor-llvm.ts';
 export { CLASES_DE_FALLO, EXPLICACION_DE_FALLO, type ClaseDeFallo, type FalloSituado } from './fallos.ts';
 export {
+  REGLAS_LEXICAS,
   PALABRAS_BLANDAS,
   PALABRAS_RESERVADAS,
   SIMBOLOS,
@@ -95,7 +96,7 @@ export {
 export { preparar, type ProgramaPreparado } from './preparar.ts';
 export { motorDeNombres, type VistaDeNombres } from './motor-de-nombres.ts';
 export { motorDeTipos, type JuicioEscrito, type VistaDeTipos } from './motor-de-tipos.ts';
-export { motorLexico, type EstadoLexico } from './motor-lexico.ts';
+export { motorLexico, type EstadoLexico, type SucesoLexico } from './motor-lexico.ts';
 export { motorDescensoRecursivo, motorPratt, type VistaDeLectura } from './motor-sintactico.ts';
 export { contiene, decirPosicion, trozoDe, type Posicion, type Tramo } from './posicion.ts';
 export { FUERZAS_DE_L, type TablaDeFuerzas } from './pratt.ts';

@@ -1,0 +1,197 @@
+@import '../formas/formas.css';
+
+@layer componentes {
+  .corte {
+    display: grid;
+    gap: var(--e3);
+    min-block-size: 0;
+  }
+
+  .corte > .formas__cede {
+    min-block-size: calc(var(--minimo) * var(--dedo));
+    max-block-size: 13rem;
+  }
+
+  .corte-programa {
+    position: relative;
+    margin: 0;
+    padding: 0.25rem 0.125rem;
+    border: 0;
+    background: none;
+    color: var(--tinta);
+    font: var(--letra-de-dato) / 1.7 var(--letra-codigo);
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+  }
+
+  .corte-programa b {
+    font-weight: inherit;
+  }
+
+  .corte-por-leer {
+    color: var(--tinta-secundaria);
+  }
+
+  /* Cada clase de ficha tiene su contorno. Va por fuera de la letra, así que cortar no mueve el texto. */
+  .corte-ficha {
+    border-radius: 2px;
+    background: var(--papel-elevado);
+    outline: var(--trazo) solid var(--linea-firme);
+    outline-offset: 0;
+  }
+
+  .corte-ficha[data-regla='palabra-reservada'],
+  .corte-ficha[data-regla='palabra-blanda'] {
+    background: var(--papel-hundido);
+    outline: 1px solid var(--tinta);
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 3px;
+  }
+
+  .corte-ficha[data-regla='palabra-blanda'] {
+    text-decoration-style: dotted;
+  }
+
+  .corte-ficha[data-regla='nombre'] {
+    border-radius: 0.625em;
+  }
+
+  .corte-ficha[data-regla='simbolo'] {
+    background: none;
+    outline-style: dotted;
+  }
+
+  .corte-ficha[data-actual] {
+    background: var(--acento-tenue);
+    outline: 2px solid var(--acento);
+  }
+
+  /* La cuchilla no ocupa sitio en el renglón. */
+  .corte-cursor {
+    position: relative;
+    display: inline-block;
+    inline-size: 0;
+    block-size: 1em;
+    vertical-align: text-bottom;
+  }
+
+  .corte-cursor::before {
+    position: absolute;
+    inset-block: -0.25rem -0.125rem;
+    inset-inline-start: -1px;
+    inline-size: 2px;
+    background: var(--acento);
+    content: '';
+  }
+
+  .corte-cursor::after {
+    position: absolute;
+    inset-block-start: -0.4375rem;
+    inset-inline-start: -4px;
+    inline-size: 8px;
+    block-size: 6px;
+    background: var(--acento);
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
+    content: '';
+  }
+
+  .corte-fin {
+    margin-inline-start: 0.5em;
+    padding-inline: 0.25em;
+    border: var(--trazo) dashed var(--linea-firme);
+    border-radius: 3px;
+    color: var(--tinta-secundaria);
+    font-size: var(--letra-chica);
+  }
+
+  .corte-programa > .corte-fin[data-esta] {
+    border-style: solid;
+    border-color: var(--acento);
+    color: var(--tinta);
+  }
+
+  /* Se apuntan en la esquina, y el programa se queda como está. */
+  .corte-errores {
+    position: absolute;
+    inset-block-end: 0;
+    inset-inline-end: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px;
+    justify-content: end;
+  }
+
+  .corte-errores > b {
+    padding-inline: 0.25em;
+    border: var(--trazo) solid var(--tinta);
+    border-radius: 3px;
+    background: var(--papel-elevado);
+    font-size: var(--letra-chica);
+    line-height: 1.5;
+  }
+
+  /* — Las reglas, puestas en fila sobre el mismo trozo ————————————————————————————— */
+
+  .corte-reglas {
+    display: grid;
+    list-style: none;
+  }
+
+  .corte-reglas > li {
+    display: grid;
+    grid-template-columns: 5.5rem minmax(0, 1fr);
+    gap: var(--e2);
+    align-items: center;
+    min-block-size: var(--dedo);
+    border-block-start: var(--trazo) solid var(--linea);
+  }
+
+  .corte-reglas small {
+    color: var(--tinta-secundaria);
+    font-size: var(--letra-chica);
+  }
+
+  .corte-reglas > li > span {
+    display: block;
+    overflow: hidden;
+    font: var(--letra-de-dato) / 1.4 var(--letra-codigo);
+    text-overflow: ellipsis;
+    white-space: pre;
+  }
+
+  .corte-reglas > li > span > span {
+    color: var(--linea-firme);
+  }
+
+  .corte-reglas b {
+    display: inline-block;
+    border-block-end: 3px solid var(--tinta-secundaria);
+    font-weight: inherit;
+  }
+
+  .corte-reglas > li[data-encaja] > small {
+    color: var(--tinta);
+  }
+
+  .corte-reglas > li[data-gana] > small {
+    font-weight: var(--peso-fuerte);
+  }
+
+  .corte-reglas > li[data-gana] b {
+    border-block-end-color: var(--acento);
+    background: var(--acento-tenue);
+  }
+
+  @container vista (min-width: 34rem) {
+    .corte {
+      grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+      gap: var(--e5);
+      align-items: start;
+    }
+
+    .corte > .formas__cede {
+      max-block-size: none;
+    }
+  }
+}

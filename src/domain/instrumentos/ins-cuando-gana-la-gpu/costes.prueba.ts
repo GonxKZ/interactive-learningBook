@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { corte, enLaCpu, enLaGpu, tarda } from './costes.ts';
+import { corte, enLaCpu, enLaGpu, reparto, tarda } from './costes.ts';
 import type { Trabajo } from './costes.ts';
 
 const MUCHOS = 64e6;
@@ -30,6 +30,16 @@ describe('los tiempos medidos en el capítulo', () => {
     expect(ms(tarda(enLaCpu(con(10)), MUCHOS))).toBeCloseTo(78.75, 6);
     expect(ms(tarda(enLaCpu(con(100)), MUCHOS))).toBeCloseTo(787.5, 6);
   });
+});
+
+it('lo que se reparte es todo lo que tarda la GPU', () => {
+  for (const viajan of [true, false])
+    for (const numeros of [1, 1000, MUCHOS]) {
+      const { llegar, viajar, calcular } = reparto(con(10, { viajan }), numeros);
+      expect(llegar + viajar + calcular).toBeCloseTo(tarda(enLaGpu(con(10, { viajan })), numeros), 3);
+      expect(viajar > 0).toBe(viajan);
+      expect(calcular).toBeGreaterThan(0);
+    }
 });
 
 describe('desde cuántos números gana la GPU', () => {

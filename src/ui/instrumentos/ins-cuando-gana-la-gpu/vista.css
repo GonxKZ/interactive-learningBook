@@ -1,1 +1,80 @@
 @import '../formas/formas.css';
+/*
+ * Las dos barras, con el nombre delante y el tiempo detrás. Cada parte tiene su trama, y se distinguen sin color.
+ */
+@layer componentes {
+  .gana {
+    display: grid;
+    font-size: var(--letra-de-dato);
+  }
+
+  .gana [data-en='calcular'] {
+    --relleno: var(--acento);
+  }
+
+  .gana [data-en='viajar'] {
+    --relleno: repeating-linear-gradient(-45deg, var(--acento) 0 2px, var(--acento-suave) 2px 6px);
+  }
+
+  .gana [data-en='llegar'] {
+    --relleno: var(--linea-firme);
+  }
+
+  .gana__leyenda {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--e4);
+    font-size: var(--letra-chica);
+    color: var(--tinta-secundaria);
+  }
+
+  .gana__leyenda > span::before {
+    content: '';
+    display: inline-block;
+    inline-size: 0.75rem;
+    block-size: 0.625rem;
+    margin-inline-end: var(--e1);
+    background: var(--relleno);
+    print-color-adjust: exact;
+  }
+
+  .gana__una {
+    display: grid;
+    grid-template-columns: 3.25rem minmax(0, 1fr) 7ch;
+    gap: var(--e2);
+    align-items: center;
+    min-block-size: var(--dedo);
+  }
+
+  .gana__una > b {
+    font-family: var(--letra-codigo);
+    font-weight: 600;
+    text-align: end;
+    white-space: nowrap;
+  }
+
+  .gana__barra {
+    display: flex;
+    block-size: 0.875rem;
+    border-block-end: var(--trazo) solid var(--linea);
+  }
+
+  .gana__barra > i {
+    inline-size: calc(var(--mide) * 100%);
+    background: var(--relleno);
+    print-color-adjust: exact;
+  }
+
+  /* Con la letra al doble, la barra va en su renglón. */
+  @container vista (max-width: 12rem) {
+    .gana__una {
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 0 var(--e2);
+      padding-block-end: var(--e2);
+    }
+
+    .gana__barra {
+      grid-area: 2 / 1 / auto / -1;
+    }
+  }
+}

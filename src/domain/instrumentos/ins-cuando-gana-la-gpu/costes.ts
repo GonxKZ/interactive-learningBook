@@ -45,6 +45,16 @@ export const enLaGpu = ({ senos, viajan }: Trabajo): Recta => ({
   porNumero: Math.max(LEER_Y_ESCRIBIR_EN_LA_GPU, UN_SENO_EN_LA_GPU * senos) + (viajan ? VIAJE_POR_NUMERO : 0),
 });
 
+/** En qué se le va el tiempo a la GPU: en llegar, en llevar y traer los números, y en calcular. */
+export function reparto(
+  trabajo: Trabajo,
+  numeros: number,
+): Readonly<Record<'llegar' | 'viajar' | 'calcular', number>> {
+  const { fijo, porNumero } = enLaGpu(trabajo);
+  const viajar = trabajo.viajan ? VIAJE_POR_NUMERO * numeros : 0;
+  return { llegar: fijo, viajar, calcular: porNumero * numeros - viajar };
+}
+
 export const tarda = ({ fijo, porNumero }: Recta, numeros: number): number => fijo + porNumero * numeros;
 
 /** Desde cuántos números acaba antes la GPU, o `null` si con más números solo pierde más. */

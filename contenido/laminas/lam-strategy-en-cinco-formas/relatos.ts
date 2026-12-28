@@ -103,7 +103,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'La mezcla de verdad. Son 16 bytes, la mitad para decir [de qué clase es](virtual/objeto/tabla) y la otra mitad para [su dato](virtual/objeto/dato).',
+          'La mezcla de verdad. Son 16 bytes, la mitad para decir [de qué clase es](virtual/objeto/tabla) y la otra mitad para [su dato](virtual/objeto/dato). La fila viene aquí [dos veces por color](caso:dos-lecturas), una a preguntar la clase y otra a por el dato.',
         ],
       },
       {
@@ -165,7 +165,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Quién la lee',
         parrafos: [
-          'La fila no, que ni siquiera sabe que existe. La lee [la función que mezcla](codigo), que recibe la dirección del objeto. Por eso cada clase puede llevar lo que le haga falta, un número, tres o una imagen.',
+          'La fila no, que ni siquiera sabe que existe. La lee [la función que mezcla](codigo), [cuando ya se ha llegado a ella](caso:dos-lecturas), porque lo que se le pasa es la dirección del objeto. Por eso cada clase puede llevar lo que le haga falta, un número, tres o una imagen.',
         ],
       },
       {
@@ -216,7 +216,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          '8 bytes con la dirección de `Opacidad::con`. El procesador los lee y salta ahí en la misma instrucción, el `call` del bucle.',
+          '8 bytes con la dirección de `Opacidad::con`. El procesador los lee y salta ahí en la misma instrucción, el `call` del bucle. [Es la última parada](caso:dos-lecturas) antes de la cuenta.',
         ],
       },
       {
@@ -453,7 +453,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Los 4 bytes que se ha traído la lambda, la opacidad. Qué función hay que ejecutar no se guarda en ninguna parte. Cada lambda es de un tipo distinto, y al compilador le basta con el tipo.',
+          'Los 4 bytes que se ha traído la lambda, la opacidad. Qué función hay que ejecutar no se guarda en ninguna parte. Cada lambda es de un tipo distinto, y al compilador le basta con el tipo. Multiplicar no necesita ningún número, y [al ponerla](caso:poner-otra) estos 4 bytes desaparecen.',
         ],
       },
       {

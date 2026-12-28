@@ -368,7 +368,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Las letras que la lectora ya ha leído y que no ha pedido nadie todavía. Son los dados de papel, y en el dibujo caben cuatro. El artículo no dice cuántas se guardaban.',
+          'Las letras que [la lectora](maquina/perifericos) ya ha leído y que no ha pedido nadie todavía. Son los dados de papel, y en el dibujo caben cuatro. El artículo no dice cuántas se guardaban.',
         ],
       },
       {

@@ -2,11 +2,13 @@ import type { Lamina } from '#dominio/anatomia/lamina.ts';
 
 const lamina: Lamina = {
   id: 'lam-cinco-maneras-de-buscar',
-  titulo: 'Cinco maneras de buscar lo que nadie ha imaginado',
+  titulo: 'Lo que encuentra cada manera de probar, y lo que no ve',
   pregunta: '¿Qué hay que darle a cada una, y qué deja sin ver?',
   omite: [
     'La ejecución simbólica, que está en el texto. Recorre caminos en vez de estados.',
     'Lo que cuesta cada una en tiempo de máquina.',
+    'Cuáles de los ciento cincuenta programas son los catorce distintos. El dibujo ha puesto los últimos.',
+    'Los 44 estados que quedan a más de cuatro pasos, de los 68 que hay.',
   ],
   fuentes: [
     {

@@ -34,7 +34,7 @@ export const mesaDePratt: Mesa<ConfiguracionDePratt, Estado, AccionDeGuion, Suce
     resumen: 'Una expresión de L leída con el método de Pratt, con la fuerza de cada operador a la vista.',
     representa: [
       'Es el analizador de expresiones de L, con su tabla. Cada pilar mide lo que atrae su operador.',
-      'El agua llega hasta la fuerza que pide la llamada que está leyendo. Si el operador que viene asoma, se lo queda esa llamada. Si no, es de una de más afuera.',
+      'El agua llega hasta la fuerza que pide la llamada que está leyendo. Si el operador que viene llega al agua o la pasa, se lo queda esa llamada. Si queda debajo, es de una de más afuera.',
     ],
     omite: [
       'Lo que valen las operaciones. Aquí solo se decide qué va con qué.',
@@ -60,7 +60,7 @@ export const mesaDePratt: Mesa<ConfiguracionDePratt, Estado, AccionDeGuion, Suce
       fotogramas: [0, 6, 12, 15],
       prediccion: {
         pregunta: '¿En cuál de las dos se niega solo `a`?',
-        opciones: ['En la del `no` de L', 'En la del `no` de C', 'En las dos'],
+        opciones: ['En la del `no` de L', 'En la que hace como el `!` de C', 'En las dos'],
         segun: 'las-dos-historias',
         correcta: ([deL, deC]) => {
           const [enL, enC] = [deFuera(deL.estado) === '==', deFuera(deC.estado) === '=='];

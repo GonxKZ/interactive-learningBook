@@ -335,11 +335,14 @@ function viajes({
   });
 }
 
-const TARIFAS = [
-  { sitio: 'propio', metodo: 'propio/tarifa' },
-  { sitio: 'frigorifico', metodo: 'frigorifico/tarifa' },
-  { sitio: 'camion', metodo: 'camion/tarifa' },
-] as const;
+const DEL_OBJETO = { sitio: 'propio', metodo: 'propio/tarifa' } as const;
+const DEL_CAMION = { sitio: 'camion', metodo: 'camion/tarifa' } as const;
+/** Las que se pueden escribir y borrar con cada uno. Al frigorífico le cambia el resultado la del camión, por `super`. */
+const TARIFAS: Readonly<Record<Receptor, readonly { readonly sitio: Sitio; readonly metodo: Metodo }[]>> = {
+  coche: [DEL_OBJETO],
+  camion: [DEL_OBJETO, DEL_CAMION],
+  frigorifico: [DEL_CAMION],
+};
 
 export default registrarVista(mesaDeLosMensajes, {
   Vista,
@@ -350,10 +353,9 @@ export default registrarVista(mesaDeLosMensajes, {
     ...(receptor === 'frigorifico' && escritos.includes('frigorifico/tarifa')
       ? [{ tipo: 'cambia-a-quien-pide', pide: pide === 'self' ? 'super' : 'self' } as const]
       : []),
-    // Las tarifas que cambian la de `Vehiculo`, que es la que vale para todos. El frigorífico ya tiene dos.
-    ...TARIFAS.filter(
-      ({ sitio }) =>
-        cadenaDe(receptor, manera).includes(sitio) && (sitio !== 'propio' || receptor !== 'frigorifico'),
-    ).map(({ metodo }): Accion => ({ tipo: 'escribe-o-borra', metodo })),
+    // Las tarifas que cambian la de `Vehiculo`, que es la que vale para todos.
+    ...TARIFAS[receptor]
+      .filter(({ sitio }) => cadenaDe(receptor, manera).includes(sitio))
+      .map(({ metodo }): Accion => ({ tipo: 'escribe-o-borra', metodo })),
   ],
 });

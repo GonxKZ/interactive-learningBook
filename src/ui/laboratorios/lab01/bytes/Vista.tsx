@@ -60,7 +60,7 @@ const valorDePieza = (estado: EstadoDeBytes, id: string): string =>
 const SENAL = { hecha: '✓', toca: '▸', pendiente: '' } as const;
 
 function Programa({ estado, pieza }: Parte) {
-  const marco = useRef<HTMLOListElement>(null);
+  const marco = useRef<HTMLDivElement>(null);
   const { direccion, lineas, linea } = estado;
   useEfectoDeDibujo(() => {
     const suya = marco.current?.children[Math.min(linea, lineas.length - 1) + 1];
@@ -68,15 +68,15 @@ function Programa({ estado, pieza }: Parte) {
     marco.current.scrollTop = suya.offsetTop - (marco.current.clientHeight - suya.offsetHeight) / 2;
   }, [linea, lineas]);
   return (
-    <ol className="bytes__programa banco__desliza" ref={marco} {...pieza('programa')}>
-      <li className="bytes__linea">
+    <div className="bytes__programa banco__desliza" ref={marco} {...pieza('programa')}>
+      <p className="bytes__linea">
         <span aria-hidden="true" />
         <code>{`uint8_t *p = calloc(${String(LARGO)}, 1);  // 0x${direccion.toString(16)}`}</code>
-      </li>
+      </p>
       {lineas.map((una, numero) => {
         const va = numero < linea ? 'hecha' : numero === linea ? 'toca' : 'pendiente';
         return (
-          <li
+          <p
             key={numero}
             className="bytes__linea"
             data-va={va}
@@ -85,10 +85,10 @@ function Programa({ estado, pieza }: Parte) {
             <span aria-hidden="true">{SENAL[va]}</span>
             <code>{escribirLinea(estado, una)}</code>
             {va === 'toca' && estado.hechos > 0 && <small>{`${String(estado.hechos)} ya`}</small>}
-          </li>
+          </p>
         );
       })}
-    </ol>
+    </div>
   );
 }
 

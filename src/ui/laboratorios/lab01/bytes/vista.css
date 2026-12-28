@@ -15,7 +15,7 @@
     font-variant-numeric: tabular-nums;
   }
 
-  .bytes :where(p, ol) {
+  .bytes :where(p) {
     margin: 0;
     padding: 0;
   }
@@ -33,7 +33,6 @@
     block-size: calc(var(--renglones, 3) * 1.5rem + 10px);
     margin: -5px;
     padding: 5px;
-    list-style: none;
     font: 0.75rem / 1.4 var(--letra-codigo);
   }
 
@@ -63,6 +62,11 @@
 
   .bytes__linea[data-va='pendiente'] {
     color: var(--tinta-secundaria);
+  }
+
+  /* La línea por la que va, o la última si ya ha acabado. El programa sale corrido hasta ella desde el principio. */
+  .bytes__linea:is([data-va='toca'], [data-va='hecha']:last-child) {
+    scroll-initial-target: nearest;
   }
 
   .bytes__linea[data-va='toca'] {
@@ -106,7 +110,7 @@
   /* «Comportamiento indefinido» pide dos renglones, y el subrayado, un poco más. Se guardan desde el principio. */
   .bytes__norma {
     align-content: center;
-    min-block-size: 2lh;
+    min-block-size: calc(2lh + 4px);
     padding-block-end: 4px;
     font-size: 0.75rem;
     line-height: 1.25;

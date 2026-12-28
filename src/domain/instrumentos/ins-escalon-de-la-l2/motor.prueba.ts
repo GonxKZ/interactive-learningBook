@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { probarMesa } from '#aplicacion/laboratorio/_pruebas/arnes.ts';
 import { mesaDelEscalon } from './instrumento.ts';
+import { microsegundos } from './lecturas.ts';
 import { motor, tarda } from './motor.ts';
 import type { Configuracion, Estado } from './motor.ts';
 
@@ -37,6 +38,40 @@ describe('un trozo que no cabe por poco', () => {
 
   it('tarda dos veces y media lo que uno que cabe', () => {
     expect(tarda(dar(seguido(36, 3)).estado) / tarda(dar(seguido(32, 3)).estado)).toBeCloseTo(2.5, 1);
+  });
+
+  it('cuantas más pasadas, más diferencia, sin llegar a seis veces y media', () => {
+    const veces = [3, 6, 12].map(
+      (pasadas) => tarda(dar(seguido(36, pasadas)).estado) / tarda(dar(seguido(32, pasadas)).estado),
+    );
+    expect(veces).toEqual(veces.toSorted((una, otra) => una - otra));
+    const alFinal = (9 * microsegundos(false)) / (8 * microsegundos(true));
+    expect(Math.max(...veces)).toBeLessThan(alFinal);
+    expect(alFinal).toBeCloseTo(6.5, 1);
+  });
+});
+
+describe('partirlo en dos mitades', () => {
+  it('lee doce partes tres veces, y a la DRAM va una vez por cada una', () => {
+    const { estado } = dar({ mib: 48, pasadas: 3, partido: true });
+    expect(estado.deLaDram).toBe(12);
+    expect(estado.deLaL2).toBe(24);
+  });
+});
+
+describe('lo que dice cada hueco de la L2', () => {
+  it('cuenta las que se han usado después, y a la última y a la primera les dice lo suyo', () => {
+    const { estado } = dar(seguido(32, 1));
+    const dicen = [0, 1, 5, 6, 7].map(
+      (hueco) => motor.examinar(estado, `hueco-${String(hueco)}`)?.explicacion,
+    );
+    expect(dicen).toEqual([
+      'Es la que hace más que no se usa. Si hace falta sitio, se va ella.',
+      'Después se han usado otras 6.',
+      'Después se han usado otras 2.',
+      'Después solo se ha usado otra.',
+      'Es la última que se ha usado.',
+    ]);
   });
 });
 

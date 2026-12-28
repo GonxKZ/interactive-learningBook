@@ -81,6 +81,14 @@ const piezas = (estado: Estado): readonly IdPieza[] => [
 
 type Dicho = Pick<PiezaViva, 'nombre' | 'valor' | 'explicacion'>;
 
+/** Cuántas partes distintas se han usado después de una. */
+const deDespues = (cuantas: number): string =>
+  cuantas === 0
+    ? 'Es la última que se ha usado.'
+    : cuantas === 1
+      ? 'Después solo se ha usado otra.'
+      : `Después se han usado otras ${String(cuantas)}.`;
+
 function decirHueco({ cache }: Estado, hueco: number): Dicho {
   const parte = cache.huecos[hueco] ?? null;
   const turno = parte === null ? -1 : cache.usadas.indexOf(parte);
@@ -92,7 +100,7 @@ function decirHueco({ cache }: Estado, hueco: number): Dicho {
         ? `Aquí caben ${String(MIB_POR_PARTE)} MiB.`
         : turno === 0 && cache.usadas.length === HUECOS
           ? 'Es la que hace más que no se usa. Si hace falta sitio, se va ella.'
-          : `Se han usado después otras ${String(cache.usadas.length - 1 - turno)}.`,
+          : deDespues(cache.usadas.length - 1 - turno),
   };
 }
 

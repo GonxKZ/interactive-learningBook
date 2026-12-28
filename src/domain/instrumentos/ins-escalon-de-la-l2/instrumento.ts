@@ -22,7 +22,7 @@ export const mesaDelEscalon: Mesa<Configuracion, Estado, Accion, Suceso> = {
       'La L2 trabaja con líneas de 128 bytes. Aquí se mira de cuatro en cuatro mebibytes, para que quepa en la página.',
       `A quién echa la de verdad. NVIDIA no lo publica, y esta manera es la que cuadra con lo medido.`,
       `Los tiempos salen de dos medidas del capítulo, ${String(CAUDAL.l2)} GB/s desde la L2 y ${String(CAUDAL.dram)} desde la DRAM.`,
-      'Lo que cuesta lanzar cada pasada, unos cinco microsegundos.',
+      `Que lanzar cada pasada cuesta unos cinco microsegundos. Los ${String(CAUDAL.l2)} GB/s ya los llevan dentro, y son de leer 32 MiB. Con un trozo pequeño pesan más, y con 8 MiB lo medido son 1126.`,
     ],
     fuentes: [{ recurso: '17-2026-nvidia-ada-tuning-guide-13-5', lugar: '§1.4.2.1' }],
   },
@@ -48,7 +48,7 @@ export const mesaDelEscalon: Mesa<Configuracion, Estado, Accion, Suceso> = {
           return veces < 1.5 ? 0 : veces < 5 ? 1 : 2;
         },
         explicacion: ([{ estado: justo }, { estado: pasado }]) =>
-          `Tardan ${entero(tarda(justo))} y ${entero(tarda(pasado))} microsegundos, ${conUnDecimal(tarda(pasado) / tarda(justo))} veces más. Con 36 no sale de la L2 ni una de las veintisiete lecturas. Cada parte que entra echa a la que se va a pedir a continuación. Con más pasadas la diferencia crece, hasta casi seis veces.`,
+          `Tardan ${entero(tarda(justo))} y ${entero(tarda(pasado))} microsegundos, ${conUnDecimal(tarda(pasado) / tarda(justo))} veces más. Con 36 no sale de la L2 ni una de las veintisiete lecturas. Cada parte que entra echa a la que se va a pedir a continuación. Con más pasadas la diferencia crece, hasta unas seis veces y media.`,
       },
       fotogramas: [9, 10, 24],
     },
@@ -72,7 +72,7 @@ export const mesaDelEscalon: Mesa<Configuracion, Estado, Accion, Suceso> = {
           return parte > 0.95 ? 0 : parte > 0.5 ? 1 : 2;
         },
         explicacion: ([{ estado: seguido }, { estado: partido }]) =>
-          `Tarda ${entero(tarda(partido))} microsegundos y la otra ${entero(tarda(seguido))}. Las dos leen las mismas treinta y seis partes. Partido, a la DRAM se va una vez por cada una, y las demás salen de la L2.`,
+          `Tarda ${entero(tarda(partido))} microsegundos y la otra ${entero(tarda(seguido))}. Las dos leen tres veces las mismas doce partes, treinta y seis lecturas. Partido, a la DRAM se va una vez por cada parte, y las otras veinticuatro salen de la L2.`,
       },
       fotogramas: [6, 7, 36],
     },

@@ -19,9 +19,9 @@ type Props = PropsDeVista<typeof mesaDelComprobador>;
 const DE_L = 7;
 
 /** Un tipo con su forma. El de una función no cabe en un ladrillo, y se lee entero al tocarlo. */
-function Tipo({ tipo, corto = false }: { readonly tipo: string | null; readonly corto?: boolean }) {
+function Tipo({ tipo, corto = false }: { readonly tipo: string; readonly corto?: boolean }) {
   const forma = formaDe(tipo);
-  const texto = corto && forma === 'funcion' ? 'fn' : (tipo ?? 'bien');
+  const texto = corto && forma === 'funcion' ? 'fn' : tipo;
   return (
     <span className="tipos__tipo" data-forma={forma}>
       <i aria-hidden="true" />
@@ -29,6 +29,9 @@ function Tipo({ tipo, corto = false }: { readonly tipo: string | null; readonly 
     </span>
   );
 }
+
+/** Una sentencia no tiene tipo: está bien o está mal. */
+const loQueSale = ({ tipo, seSostiene }: JuicioEscrito): string => tipo ?? (seSostiene ? 'bien' : 'mal');
 
 /** Los nombres de los que se sabe el tipo. Los de L solo se cuentan, hasta que se toca la lista. */
 function Conocidos({ estado: { vista }, pieza }: Pick<Props, 'estado' | 'pieza'>) {
@@ -75,7 +78,7 @@ const comoEsta = ({ hechos, esperan, ultimo, pieza }: Obra, { nodo, seSostiene }
 function Techo({ juicio, ...obra }: Obra & { readonly juicio: JuicioEscrito }) {
   return (
     <span className="tipos__techo" {...comoEsta(obra, juicio)}>
-      {obra.hechos.has(juicio.nodo) ? <Tipo tipo={juicio.tipo} /> : REGLAS_DE_TIPO[juicio.regla].nombre}
+      {obra.hechos.has(juicio.nodo) ? <Tipo tipo={loQueSale(juicio)} /> : REGLAS_DE_TIPO[juicio.regla].nombre}
     </span>
   );
 }
@@ -104,7 +107,8 @@ function Muro({ hilera, ...obra }: Obra & { readonly hilera: Hilera }) {
           style={{ gridRow: alto - altura, gridColumn: `${desde + 1} / ${hasta + 1}` }}
           {...comoEsta(obra, juicio)}
         >
-          {obra.hechos.has(juicio.nodo) && <Tipo tipo={juicio.tipo} corto />}
+          {/* Está desde el principio, sin verse, para que nada se corra al ponerlo. */}
+          <Tipo tipo={loQueSale(juicio)} corto />
         </span>
       ))}
     </div>
@@ -120,16 +124,20 @@ function Regla({ juicio }: { readonly juicio: JuicioEscrito | undefined }) {
       <p>
         Regla de {nombre}. {enunciado.replaceAll('`', '')}
       </p>
-      <ul>
-        {juicio.premisas.map(({ texto, seCumple }, i) => (
-          <li key={i} data-falla={seCumple ? undefined : ''}>
-            <b>{seCumple ? 'sí' : 'no'}</b> {texto.replaceAll('`', '')}
-          </li>
-        ))}
-      </ul>
+      {juicio.premisas.length > 0 && (
+        <ul>
+          {juicio.premisas.map(({ texto, seCumple }, i) => (
+            <li key={i} data-falla={seCumple ? undefined : ''}>
+              <b>{seCumple ? 'sí' : 'no'}</b> {texto.replaceAll('`', '')}
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }
+
+const SE_DESLIZA = { role: 'group', tabIndex: 0, 'aria-label': 'El programa y sus muros' } as const;
 
 function Vista({ estado, pieza, paso, medio }: Props) {
   const { guion, vista, hechos } = estado;
@@ -145,7 +153,7 @@ function Vista({ estado, pieza, paso, medio }: Props) {
   return (
     <div className="tipos" data-en-papel={medio === 'papel' ? '' : undefined}>
       <Conocidos estado={estado} pieza={pieza} />
-      <div ref={programa} className="tipos__obra banco__desliza">
+      <div ref={programa} className="tipos__obra banco__desliza" {...(medio === 'pantalla' && SE_DESLIZA)}>
         {levantar(texto, partirEnFichas(texto).fichas, todos).map((hilera) => (
           <div key={hilera.numero} className="tipos__hilera">
             {hilera.techos.map((juicio) => (

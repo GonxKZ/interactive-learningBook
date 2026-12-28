@@ -62,13 +62,15 @@ export function levantar(
 
 /** La forma de cada tipo. Los que declara el programa comparten una, y las funciones, otra. */
 export type Forma = 'entero' | 'real' | 'texto' | 'bool' | 'funcion' | 'estructura' | 'ninguna';
+/** Lo que se escribe cuando no hay un tipo que enseñar. */
+const SIN_TIPO: ReadonlySet<string> = new Set(['?', 'bien', 'mal']);
 const FORMAS: ReadonlyMap<string, Forma> = new Map([
   ['Ent', 'entero'],
   ['Num', 'real'],
   ['Texto', 'texto'],
   ['Bool', 'bool'],
 ]);
-export const formaDe = (tipo: string | null): Forma => {
-  if (tipo === null || tipo === '?') return 'ninguna';
+export const formaDe = (tipo: string): Forma => {
+  if (SIN_TIPO.has(tipo)) return 'ninguna';
   return FORMAS.get(tipo) ?? (tipo.startsWith('fn') ? 'funcion' : 'estructura');
 };

@@ -51,7 +51,7 @@ describe('formaDe', () => {
     ['fn(Ent) -> Num', 'funcion'],
     ['Particula', 'estructura'],
     ['?', 'ninguna'],
-    [null, 'ninguna'],
+    ['bien', 'ninguna'],
   ])('la de %s es %s', (tipo, forma) => {
     expect(formaDe(tipo)).toBe(forma);
   });

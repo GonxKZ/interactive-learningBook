@@ -93,7 +93,6 @@ function Cuarto({ recuadro, ...leyendo }: Leyendo & { readonly recuadro: Recuadr
       data-cerrado={suyo?.cerrado === true ? '' : undefined}
       data-abierto={suyo?.cerrado === false ? '' : undefined}
       data-mirado={busqueda?.recorrido.includes(id) === true ? '' : undefined}
-      style={{ gridRow: `span ${hasta - desde + 1}` }}
       {...(suyo === undefined ? {} : pieza(`ambito-${id}`))}
     >
       {suyas.map((linea) => (

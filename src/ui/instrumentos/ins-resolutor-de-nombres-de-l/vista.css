@@ -46,7 +46,7 @@
     --margen: 7px;
 
     display: grid;
-    grid-template-rows: auto repeat(var(--lineas), 1.75rem);
+    grid-template-rows: auto repeat(var(--lineas), 1.625rem);
     grid-template-columns: minmax(0, 1fr);
     min-inline-size: 17rem;
     font-size: var(--letra-de-dato);
@@ -68,6 +68,7 @@
   }
 
   .resolutor__recuadro {
+    grid-row: 1 / -1;
     background: none;
     outline: 1.5px solid transparent;
     outline-offset: -1.5px;

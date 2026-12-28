@@ -9,10 +9,10 @@
     --dedo: 24px;
     --letra-chica: 0.6875rem;
     --letra-de-dato: 0.8125rem;
-    --ladrillo: 1.625rem;
+    --ladrillo: 1.5rem;
 
     display: grid;
-    grid-template-rows: auto minmax(0, 1fr) 7.25rem 2.75rem;
+    grid-template-rows: auto minmax(0, 1fr) 6.25rem 1.75rem;
     gap: var(--e2);
     block-size: min(var(--alto-de-dibujo), 30rem);
     font-size: var(--cuerpo-interfaz);
@@ -170,6 +170,14 @@
     font-size: var(--letra-de-dato);
   }
 
+  .tipos__ladrillo:is([data-estado='falta'], [data-estado='espera']) > .tipos__tipo {
+    visibility: hidden;
+  }
+
+  .tipos__techo > .tipos__tipo {
+    white-space: normal;
+  }
+
   .tipos :is(.tipos__ladrillo, .tipos__techo)[data-estado='espera'] {
     border: 1px dashed var(--linea-firme);
     color: var(--tinta-secundaria);
@@ -205,6 +213,11 @@
     padding-block-start: var(--e1) !important;
     border-block-start: 1px solid var(--linea);
     scrollbar-width: none;
+  }
+
+  .tipos__regla > p,
+  .tipos__errores > p {
+    max-inline-size: 70ch;
   }
 
   .tipos__regla li {

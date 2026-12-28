@@ -171,6 +171,8 @@ Con dos asteriscos la misma idea falla. Este programa está en la norma, con la 
 3. `pc` es de verdad un `char*`, sin `const`, y ahora señala a `c`.
 4. La línea 8 escribe por `pc`, que tiene permiso.
 
+<Instrumento id="ins-tabla-de-calificacion" escena="el-hueco" />
+
 El agujero está en el paso 2. Se ha podido guardar algo en `pc` creyendo que era de otro tipo. Si el puntero de en medio también está cerrado, ese paso no compila y la conversión vuelve a ser segura. Por eso esta sí se permite:
 
 <Codigo ejemplo="type-id-y-const/doble-puntero" archivo="seguro.cpp" resalta="6" />
@@ -179,7 +181,7 @@ La regla general sale de aquí. Si se añade `const` en un piso, hay que ponerlo
 
 <Salida ejemplo="type-id-y-const/doble-puntero" paso="en-c-clang" />
 
-<Instrumento id="ins-tabla-de-calificacion" />
+<Instrumento id="ins-tabla-de-calificacion" escena="en-c" />
 
 ## Por este camino no
 
@@ -451,6 +453,8 @@ Compilan la 2, la 3 y la 4.
 La 1 es la del capítulo. La 2 cierra el puntero de en medio y no toca el `int`, así que no abre nada. La 3 cierra los dos. En la 4, el `const` es de la variable `e`, que es una copia de `a`, y copiar a algo constante siempre se puede.
 
 La 5 engaña. Hay dos `const` como en la 3, pero uno es el de la variable. El puntero de en medio sigue abierto, y con él se podría hacer lo mismo que con la 1.
+
+<Instrumento id="ins-tabla-de-calificacion" escena="elige-dos-tipos" />
 
 </Solucion>
 

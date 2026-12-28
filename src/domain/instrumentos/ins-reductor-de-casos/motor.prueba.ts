@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { probar, sirve } from './caso.ts';
 import { CAJAS, mesaDelReductor, PEDIDO } from './instrumento.ts';
-import { motor, tocan } from './motor.ts';
+import { motor, pasosDe, tocan } from './motor.ts';
 import type { Configuracion, Estado } from './motor.ts';
 
 const hastaElFinal = (configuracion: Configuracion) => {
@@ -22,15 +22,16 @@ describe('probar un programa de L', () => {
   it('distingue lo que no es un programa, lo que acaba bien y por qué falla', () => {
     expect(probar(['fn principal() {'])).toEqual({ clase: 'no-es-un-programa' });
     expect(probar(['fn principal() {', '}'])).toEqual({ clase: 'acaba-bien' });
-    expect(probar(PEDIDO)).toEqual({ clase: 'falla', fallo: 'desbordamiento' });
-    expect(probar(['fn principal() { escribe(texto(1 / 0)); }'])).toEqual({
+    expect(probar(PEDIDO)).toEqual({ clase: 'falla', fallo: 'desbordamiento', linea: 14 });
+    expect(probar(['fn principal() {', 'escribe(texto(1 / 0)); }'])).toEqual({
       clase: 'falla',
       fallo: 'division-por-cero',
+      linea: 2,
     });
   });
 
   it('con el mismo fallo exigido, otro no sirve', () => {
-    const otro = { clase: 'falla', fallo: 'division-por-cero' } as const;
+    const otro = { clase: 'falla', fallo: 'division-por-cero', linea: 1 } as const;
     expect(sirve(otro, 'cualquier-fallo', 'desbordamiento')).toBe(true);
     expect(sirve(otro, 'mismo-fallo', 'desbordamiento')).toBe(false);
     expect(sirve({ clase: 'acaba-bien' }, 'cualquier-fallo', 'desbordamiento')).toBe(false);
@@ -46,7 +47,17 @@ describe('ddmin', () => {
       'visitas = visitas + 1;',
       '}',
     ]);
-    expect(estado.pruebas).toBe(24);
+    expect(estado.pruebas).toHaveLength(24);
+  });
+
+  it('de cada prueba se sabe qué líneas se ejecutaron y cuáles se quedaron', () => {
+    const { estado } = hastaElFinal({ programa: PEDIDO, criterio: 'mismo-fallo', estrategia: 'a-trozos' });
+    const pasos = pasosDe(estado);
+    expect(pasos).toHaveLength(24);
+    expect(pasos[0]?.probadas).toEqual([9, 10, 11, 12, 13, 14, 15, 16]);
+    expect(pasos[0]?.quedan).toHaveLength(16);
+    for (const [lugar, { probadas, quedan }] of pasos.entries())
+      expect(probadas.join() === quedan.join()).toBe(estado.pruebas[lugar]?.sirve);
   });
 
   it('de una en una se queda con las que se necesitan entre ellas', () => {
@@ -55,7 +66,7 @@ describe('ddmin', () => {
       criterio: 'mismo-fallo',
       estrategia: 'de-una-en-una',
     });
-    expect([estado.quedan.length, estado.pruebas]).toEqual([9, 55]);
+    expect([estado.quedan.length, estado.pruebas.length]).toEqual([9, 55]);
     expect(queda(estado)).toContain('si total > 900 {');
   });
 
@@ -67,6 +78,7 @@ describe('ddmin', () => {
     });
     expect(estado.objetivo).toBe('desbordamiento');
     expect(estado.fallo).toBe('division-por-cero');
+    expect(CAJAS[estado.fallaEn - 1]).toContain('120 / cajas');
     expect(queda(estado)).toEqual([
       'fn principal() {',
       'var cajas = 0;',

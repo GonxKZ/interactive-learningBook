@@ -1,0 +1,357 @@
+@layer componentes {
+  /*
+   * Una pila de tablas debajo de un disipador. El papel mide de ancho el cuadrado de la tensión y de alto las
+   * instrucciones por segundo, así que lo que ocupa la pila son vatios.
+   */
+  .calor {
+    --alto: var(--alto-de-dibujo, 22rem);
+    --rotulo: clamp(11px, 3.4cqi, var(--cuerpo-rotulo));
+    --cabecera: 26px;
+    --mandos: 88px;
+    --cota: 6px;
+    --numeros: 20px;
+    --lo-demas: calc(var(--cabecera) + var(--cota) + 26px + var(--mandos) + 4px);
+
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    max-block-size: calc(var(--alto) + 2 * var(--contorno, 0px));
+    margin-inline: max(-1 * var(--contorno, 0px), (100% - 36rem) / 2);
+    font-family: var(--letra-interfaz);
+    font-size: var(--rotulo);
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+    print-color-adjust: exact;
+  }
+
+  .calor :is(p, ol) {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .calor b {
+    font-weight: var(--peso-fuerte);
+  }
+
+  .calor .calor-trabajo {
+    align-content: center;
+    min-block-size: var(--cabecera);
+  }
+
+  .calor-trabajo > b {
+    font-size: 1.3em;
+  }
+
+  /* — El papel —————————————————————————————————————————————————————————————————————————————— */
+
+  .calor-papel {
+    position: relative;
+    block-size: clamp(120px, var(--alto) - var(--lo-demas) + var(--cota), 19rem);
+    box-sizing: border-box;
+    padding-inline-start: var(--numeros);
+    padding-block-end: var(--cota);
+  }
+
+  .calor-marco {
+    position: relative;
+    block-size: 100%;
+    overflow: hidden;
+    border: solid var(--linea-firme);
+    border-width: 0 0 var(--trazo-firme) var(--trazo);
+    background: linear-gradient(var(--papel-elevado), var(--papel-elevado));
+  }
+
+  .calor-marco > svg {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    fill: none;
+  }
+
+  .calor-marco path {
+    vector-effect: non-scaling-stroke;
+  }
+
+  .calor-regla {
+    position: absolute;
+    inset: 0 auto var(--cota) 0;
+    inline-size: var(--numeros);
+    color: var(--tinta-secundaria);
+    font-size: 11px;
+    line-height: 1;
+    text-align: end;
+  }
+
+  .calor-regla > li {
+    position: absolute;
+    inset-inline-end: 4px;
+    inset-block-end: clamp(0px, var(--altura) * 100% - 0.5em, 100%);
+  }
+
+  /* — El disipador ———————————————————————————————————————————————————————————————————————————— */
+
+  .calor-aletas {
+    stroke: var(--linea);
+    stroke-width: 2;
+  }
+
+  .calor-techo {
+    stroke: var(--tinta);
+    stroke-width: 2.5;
+  }
+
+  /* Por dónde va la esquina de la pila si se sube la frecuencia. */
+  .calor-camino {
+    stroke: var(--tinta-secundaria);
+    stroke-width: 1.5;
+    stroke-dasharray: 1 4;
+    stroke-linecap: round;
+  }
+
+  .calor-camino[data-encendida] {
+    stroke: var(--acento);
+    stroke-width: 3;
+  }
+
+  /* — La pila ————————————————————————————————————————————————————————————————————————————————— */
+
+  .calor-pila {
+    position: absolute;
+    inset: 0 auto 0 0;
+    inline-size: calc(var(--ancho) * 100%);
+  }
+
+  .calor-pila > i {
+    position: absolute;
+    box-sizing: border-box;
+    inset-inline: 0;
+    inset-block-end: calc(var(--lugar) * var(--tabla) * 100%);
+    block-size: calc(var(--tabla) * 100%);
+    border: solid var(--acento);
+    border-width: 1px 1px 0 0;
+    background: var(--acento-suave);
+  }
+
+  .calor-pila > .calor-escapa {
+    inset-block-end: calc(var(--trabajo) * 100%);
+    block-size: calc((var(--entera) - var(--trabajo)) * 100%);
+    border: 1px solid var(--tinta-secundaria);
+    background: repeating-linear-gradient(
+      135deg,
+      var(--tinta-secundaria) 0 1px,
+      var(--papel-elevado) 1px 4px
+    );
+  }
+
+  /* Hasta dónde cabe con este ancho. */
+  .calor-pila > .calor-hasta {
+    inset-block-end: calc(var(--techo) * 100%);
+    block-size: 0;
+    border-block-start: 1.5px dashed var(--tinta);
+    border-inline-end: 0;
+  }
+
+  /* Lo que no cabe. */
+  .calor-papel[data-se-pasa] .calor-hasta {
+    block-size: calc((var(--entera) - var(--techo)) * 100%);
+    border: 2px solid var(--tinta);
+    background: repeating-linear-gradient(
+      45deg,
+      color-mix(in oklab, var(--tinta) 45%, transparent) 0 2px,
+      transparent 2px 7px
+    );
+  }
+
+  /* Si no entra en el papel, sale rota por arriba. */
+  .calor-pila[data-se-sale]::after {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    block-size: 7px;
+    background: conic-gradient(from 135deg at 50% 0, var(--papel-elevado) 90deg, transparent 0) 0 0 / 10px 7px;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .calor-pila,
+    .calor-pila > i {
+      transition:
+        inline-size 240ms,
+        block-size 240ms,
+        inset-block-end 240ms;
+    }
+  }
+
+  /* — Las medidas de la pila —————————————————————————————————————————————————————————————————— */
+
+  .calor-cotas {
+    position: absolute;
+    inset-block-end: 1px;
+    inset-inline-start: calc(var(--numeros) - 3px);
+    inline-size: calc(var(--ancho) * (100% - var(--numeros)) + 3px);
+    block-size: calc(min(1, var(--trabajo)) * (100% - var(--cota)) + 3px);
+    overflow: visible;
+    pointer-events: none;
+  }
+
+  .calor-cotas > path {
+    fill: none;
+    stroke: var(--acento);
+    stroke-width: 2.5;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .calor-cotas > path[data-encendida] {
+    stroke: var(--tinta);
+    stroke-width: 4;
+  }
+
+  /* — Los vatios ————————————————————————————————————————————————————————————————————————————— */
+
+  .calor .calor-cuenta {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-end: 0;
+    display: grid;
+  }
+
+  .calor-cuenta > span {
+    display: flex;
+    align-items: center;
+    gap: 0.35em;
+    min-block-size: 24px;
+    padding-inline-start: 4px;
+    background: var(--papel-elevado);
+    white-space: nowrap;
+  }
+
+  .calor-cuenta b {
+    margin-inline-start: auto;
+  }
+
+  .calor-cuenta i {
+    inline-size: 10px;
+    block-size: 10px;
+    border: 1px solid var(--acento);
+    background: var(--acento-suave);
+  }
+
+  .calor-cuenta i[data-que='fuga'] {
+    border-color: var(--tinta-secundaria);
+    background: repeating-linear-gradient(
+      135deg,
+      var(--tinta-secundaria) 0 1px,
+      var(--papel-elevado) 1px 4px
+    );
+  }
+
+  .calor-cuenta > .calor-total {
+    border-block-start: var(--trazo) solid var(--linea-firme);
+  }
+
+  .calor-cuenta > .calor-disipador {
+    justify-self: end;
+    min-block-size: 0;
+    padding: 1px 4px;
+    color: var(--tinta-secundaria);
+    font-style: italic;
+  }
+
+  .calor-papel[data-se-pasa] .calor-total {
+    text-decoration: underline wavy;
+    text-underline-offset: 2px;
+  }
+
+  /* — Debajo —————————————————————————————————————————————————————————————————————————————————— */
+
+  .calor .calor-pie {
+    display: flex;
+    justify-content: space-between;
+    padding-inline-start: calc(var(--numeros) - 3px);
+  }
+
+  .calor-pie > span {
+    align-content: center;
+    min-block-size: 26px;
+    white-space: nowrap;
+  }
+
+  .calor-mandos {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+    column-gap: var(--e4);
+  }
+
+  .calor-mando {
+    display: grid;
+    grid-template-columns: 5.4em minmax(0, 1fr);
+    align-items: center;
+    color: var(--tinta-secundaria);
+  }
+
+  .calor-mando > input {
+    appearance: none;
+    inline-size: 100%;
+    block-size: 44px;
+    margin: 0;
+    background: linear-gradient(var(--linea-firme) 0 0) center / 100% 2px no-repeat;
+    cursor: pointer;
+  }
+
+  .calor-mando > input::-webkit-slider-thumb {
+    appearance: none;
+    inline-size: 22px;
+    block-size: 26px;
+    border: 1px solid var(--tinta);
+    border-block-start-width: 5px;
+    border-radius: 2px;
+    background: var(--papel-elevado);
+    box-shadow: 0 2px 3px -1px var(--sombra-de-papel);
+  }
+
+  .calor-mando > input::-moz-range-thumb {
+    box-sizing: border-box;
+    inline-size: 22px;
+    block-size: 26px;
+    border: 1px solid var(--tinta);
+    border-block-start-width: 5px;
+    border-radius: 2px;
+    background: var(--papel-elevado);
+    box-shadow: 0 2px 3px -1px var(--sombra-de-papel);
+  }
+
+  .calor-mando > input:disabled {
+    cursor: default;
+  }
+
+  .calor-mando > input:disabled::-webkit-slider-thumb {
+    border-color: var(--linea-firme);
+  }
+
+  .calor-mando > input:disabled::-moz-range-thumb {
+    border-color: var(--linea-firme);
+  }
+
+  /* Las dos tiras, una al lado de la otra. */
+  @container vista (min-width: 27.5rem) {
+    .calor {
+      --mandos: 44px;
+    }
+  }
+
+  /* La frase de arriba ocupa dos renglones, según el número. */
+  @container vista (max-width: 272px) {
+    .calor {
+      --cabecera: 32px;
+    }
+  }
+
+  .calor[data-medio='papel'] {
+    max-block-size: none;
+  }
+
+  .calor[data-medio='papel'] > .calor-papel {
+    block-size: 11rem;
+  }
+}

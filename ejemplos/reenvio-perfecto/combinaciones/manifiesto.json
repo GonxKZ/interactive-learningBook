@@ -1,0 +1,26 @@
+{
+  "id": "reenvio-perfecto/combinaciones",
+  "titulo": "Cada maleta, por cada parámetro y entregada de cada manera",
+  "archivos": ["combinaciones.cpp"],
+  "pasos": [
+    {
+      "id": "gcc",
+      "titulo": "Con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra combinaciones.cpp -o p && ./p",
+      "espera": {
+        "clase": "exito",
+        "salida": { "contiene": "azul | Maleta& | Maleta& | nada | copia | copia | mueve" }
+      }
+    },
+    {
+      "id": "clang",
+      "titulo": "Con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra combinaciones.cpp -o p && ./p",
+      "espera": {
+        "clase": "exito",
+        "salida": { "contiene": "azul | Maleta& | Maleta& | nada | copia | copia | mueve" }
+      }
+    }
+  ],
+  "determinista": true
+}

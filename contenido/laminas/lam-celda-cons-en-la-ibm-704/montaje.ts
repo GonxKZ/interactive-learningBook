@@ -7,9 +7,9 @@
  */
 import type { EstadoDelPaso } from '#dominio/montaje/contrato.ts';
 import { anchoDeLetra } from '#dominio/montaje/camara.ts';
-import { caja, conCamara, flecha, letra, pasosDe } from '#dominio/montaje/formas.ts';
+import { caja, conCamara, flecha, flechaConCodos, letra, pasosDe } from '#dominio/montaje/formas.ts';
 import type { Mas } from '#dominio/montaje/formas.ts';
-import type { Montaje, Solido } from '#dominio/montaje/montaje.ts';
+import type { Montaje, Solido, V3 } from '#dominio/montaje/montaje.ts';
 
 /** Las direcciones van en octal, con cinco cifras. La memoria empieza aquí. */
 const PRIMERA = 0o77660;
@@ -372,8 +372,8 @@ export const estadoDelPaso = pasosDe(PASOS) satisfies EstadoDelPaso<Estado>;
 const SUELO = 0.4;
 const PASO = 6;
 const xDe = (cual: number): number => (cual - (CUANTAS - 1) / 2) * PASO;
-/** De atrás adelante: la palabra en grande, los registros, las celdas y las fichas. */
-const Z = { palabra: -9.6, registros: -4.1, celdas: 1.5, fichas: 7.6 } as const;
+/** De atrás adelante: la palabra en grande, los registros, las celdas, el paso de los hilos y las fichas. */
+const Z = { palabra: -9.6, registros: -4.1, celdas: 1.5, paso: 4.6, fichas: 7.6 } as const;
 const SUBE: Mas = { aparte: [0, 0.8, 0.8], turno: 0.3 };
 
 type Luz = (id: string) => number;
@@ -514,7 +514,10 @@ function celdas({ memoria: palabras }: Estado, luz: Luz): readonly Solido[] {
   });
 }
 
-/** Por detrás, a la siguiente. Por delante, al átomo, o a la primera celda de otra lista. */
+/**
+ * Por detrás, a la siguiente. Por delante, al átomo, o a la primera celda de otra lista. Los de delante bajan entre dos
+ * direcciones y se cruzan ya pasadas, para no tapar ninguna.
+ */
 function hilos({ memoria: palabras, luces = [] }: Estado): readonly Solido[] {
   const luz = (id: string): number => (luces.includes(id) ? 1 : 0);
   const radio = (id: string): number => (luces.includes(id) ? 0.12 : 0.07);
@@ -523,6 +526,11 @@ function hilos({ memoria: palabras, luces = [] }: Estado): readonly Solido[] {
     const [x, pieza] = [xDe(cual), piezaDe(cual)];
     const siguiente = decremento - PRIMERA;
     const ficha = FICHAS.find((una) => una.direccion === direccion);
+    const baja: readonly V3[] = [
+      [x + 1.65, y, Z.celdas + 1],
+      [x + 1.65, 0.3, Z.paso],
+    ];
+    const llega = xDe(direccion - PRIMERA) + 2.5;
 
     const salto = Math.abs(siguiente - cual);
     return [
@@ -538,25 +546,20 @@ function hilos({ memoria: palabras, luces = [] }: Estado): readonly Solido[] {
           )),
       ...(direccion < PRIMERA
         ? []
-        : flecha(
+        : flechaConCodos(
             `dentro-${String(cual)}`,
             pieza,
-            [x + 1.65, y, Z.celdas + 1],
-            [xDe(direccion - PRIMERA) + 0.6, y, Z.celdas + 1.15],
-            {
-              arco: 0.7 + Math.abs(direccion - PRIMERA - cual) * 0.55,
-              radio: radio(`dentro-${String(cual)}`),
-            },
+            [...baja, [llega, 0.3, Z.paso], [llega, y, Z.celdas + 1.15]],
+            { radio: radio(`dentro-${String(cual)}`) },
             { luz: luz(`dentro-${String(cual)}`) },
           )),
       ...(ficha === undefined
         ? []
-        : flecha(
+        : flechaConCodos(
             `atomo-${String(cual)}`,
             pieza,
-            [x + 1.65, y, Z.celdas + 1],
-            [xDe(ficha.sitio) + 1.2, SUELO + 0.5, Z.fichas - 1.3],
-            { arco: 0.8, radio: radio(`atomo-${String(cual)}`) },
+            [...baja, [xDe(ficha.sitio) + 1.2, SUELO + 0.5, Z.fichas - 1.3]],
+            { radio: radio(`atomo-${String(cual)}`) },
             { luz: luz(`atomo-${String(cual)}`) },
           )),
     ];

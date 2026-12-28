@@ -1099,8 +1099,9 @@ function noLlega(texto: string, { tipo, categoria }: Operando, parametro: Tipo):
 function noSeLiga({ valor, a }: Referencia, tipo: Tipo, categoria: Categoria): string | null {
   if (similares(a, tipo)) {
     if (valor === 'rvalue' && categoria === 'lvalue') return 'Un `&&` no se liga a un lvalue.';
-    if (cvDe(tipo).some((uno) => !cvDe(a).includes(uno)))
-      return 'Por la referencia se podría cambiar lo que no se puede.';
+    const pierde = cvDe(tipo).filter((uno) => !cvDe(a).includes(uno));
+    if (pierde.includes('const')) return 'Por la referencia se podría cambiar lo que no se puede.';
+    if (pierde.includes('volatile')) return 'A la referencia le falta el `volatile`.';
   }
   if (valor === 'rvalue') return null;
   if (cvDe(a).includes('volatile')) return 'Un `&` con `volatile` pide un lvalue de su mismo tipo.';

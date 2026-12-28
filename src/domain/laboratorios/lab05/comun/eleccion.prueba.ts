@@ -148,6 +148,7 @@ describe('por qué un valor no llega a una referencia', () => {
       'ci',
       'es un lvalue de tipo `const int`. Por la referencia se podría cambiar lo que no se puede.',
     ],
+    ['const int &', 'vi', 'es un lvalue de tipo `volatile int`. A la referencia le falta el `volatile`.'],
     ['int &&', 'i', 'es un lvalue de tipo `int`. Un `&&` no se liga a un lvalue.'],
     [
       'const volatile int &',
@@ -160,7 +161,7 @@ describe('por qué un valor no llega a una referencia', () => {
     ['const S &', '3', 'que es un prvalue de tipo `int`, no se convierte en `S`.'],
   ])('a `%s` no se llega con `%s`', (parametro, dado, porque) => {
     const suyo = porQueNo(
-      `${V} struct S { }; template <class T> void f(T x, ${parametro} y);`,
+      `${V} extern volatile int vi; struct S { }; template <class T> void f(T x, ${parametro} y);`,
       `f(i, ${dado});`,
     );
     expect(suyo).toMatch(/^ligadura: El parámetro queda en /u);

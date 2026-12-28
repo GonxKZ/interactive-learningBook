@@ -1,6 +1,8 @@
 import type { Lamina } from '#dominio/anatomia/lamina.ts';
 
 const NYSTROM = '15_lib_2014_nystrom_gpp_bytecode';
+const ABI = '06-2026-itanium-cxx-abi';
+const CPP = '07-spec-2023-wg21-cpp23-n4950';
 
 const lamina: Lamina = {
   id: 'lam-tres-arboles-de-l',
@@ -12,7 +14,13 @@ const lamina: Lamina = {
     'En el dibujo los nodos salen cerca unos de otros. Donde caen de verdad depende de cuándo se crearon.',
     'Un lenguaje de verdad guarda además en cada nodo el tipo y la línea del texto de la que sale.',
   ],
-  fuentes: [{ recurso: NYSTROM, lugar: '«The Interpreter pattern»' }],
+  fuentes: [
+    { recurso: NYSTROM, lugar: '«The Interpreter pattern»' },
+    { recurso: ABI, lugar: '§2.5.2' },
+    { recurso: CPP, lugar: '§7.6.1.3, párr. 7' },
+    { recurso: CPP, lugar: '§22.6.3.6, párr. 2' },
+    { recurso: CPP, lugar: '§22.6.7, párr. 7' },
+  ],
   piezas: [
     {
       id: 'objetos',
@@ -94,7 +102,7 @@ const lamina: Lamina = {
       categoria: 'implementacion',
       queEs: 'Un byte que dice cuál de las tres cosas hay.',
       porQue: '`std::visit` la mira para saber a qué función llamar.',
-      sinElla: 'Ocho bytes de un número y ocho de una dirección se confundirían.',
+      sinElla: 'La letra de un signo se podría leer como un número, y daría 2.1e-322.',
       cabida: [{ cuantos: 1, de: 'bytes' }],
     },
     {
@@ -212,16 +220,29 @@ const lamina: Lamina = {
   recorridos: [
     {
       id: 'de-llamada-en-llamada',
-      titulo: 'Calcular el 1 + 2, con objetos',
+      titulo: 'Preguntar cuánto vale, de objeto en objeto',
       pasos: [
-        { pieza: 'objetos/signo', texto: 'La suma no sabe cuánto vale. Tiene dos direcciones.' },
         {
-          pieza: 'objetos/numero',
-          texto: 'Va a la primera. Es un número, y contesta 1. Vuelve, va a la segunda y contesta 2.',
+          pieza: 'objetos/signo',
+          texto: 'Se le pregunta al de arriba. Sabe que hay que multiplicar, y no sabe qué números.',
         },
         {
           pieza: 'objetos/tabla',
-          texto: 'En cada visita se ha mirado una tabla para saber a qué función saltar.',
+          texto:
+            'Va a su izquierda y encuentra un nodo. Con esta tabla se llega a la función que le toca, y a la suma también le faltan los dos números.',
+        },
+        {
+          pieza: 'objetos/signo',
+          texto: 'El 1 no tiene a quién preguntar, así que contesta. La suma ya tiene la mitad.',
+        },
+        { pieza: 'objetos/signo', texto: 'El 2 contesta 2, y ya se puede sumar.' },
+        {
+          pieza: 'objetos/signo',
+          texto: 'La suma ha contestado 3. La multiplicación lo apunta y pregunta a su derecha.',
+        },
+        {
+          pieza: 'objetos/signo',
+          texto: 'Por ese lado ha pasado lo mismo con el 3 y el 4, y ha vuelto un −1. Salen −3.',
         },
       ],
     },
@@ -236,6 +257,108 @@ const lamina: Lamina = {
         },
         { pieza: 'array/resultados', texto: 'Los sitios 3, 4 y 5 dejan 3, 4 y −1.' },
         { pieza: 'array/raiz', texto: 'El último multiplica el 3 por el −1. Salen −3.' },
+      ],
+    },
+    {
+      id: 'todo-sumas',
+      titulo: '`1 + 2 + 3 + 4`, y todos los signos esperando',
+      pasos: [
+        {
+          pieza: 'objetos/signo',
+          texto:
+            'El último signo pregunta al de en medio, y ese al primero. Esperan los tres a la vez. Con medio millón de unos esperarían casi medio millón, y no caben.',
+        },
+        {
+          pieza: 'array',
+          texto:
+            'Aquí no espera ninguno. Cada signo lee lo que salió dos sitios antes y lo de justo antes. Da igual que sean tres o medio millón.',
+        },
+      ],
+    },
+    {
+      id: 'la-suma-ya-hecha',
+      titulo: 'Un 3 donde había un 1 + 2',
+      pasos: [
+        {
+          pieza: 'objetos/numero',
+          texto:
+            'Se pide un número aparte y la multiplicación pasa a señalarlo. Los tres de antes se devuelven.',
+        },
+        {
+          pieza: 'variante/nodo',
+          texto:
+            'Aquí el signo se convierte en un 3 sin moverse de su sitio. Cambia su marca y le sobran 23 bytes.',
+        },
+        {
+          pieza: 'array',
+          texto:
+            'En el array sobran dos sitios. Lo de detrás se corre, y donde ponía 3 y 2 hay que poner 1 y 0.',
+        },
+      ],
+    },
+    {
+      id: 'otro-numero',
+      titulo: 'Un 5 donde había un 4',
+      pasos: [
+        {
+          pieza: 'objetos/numero',
+          texto:
+            'Se escribe en su objeto y ya está. Para saber lo que sale ahora hay que preguntar otra vez a los siete.',
+        },
+        {
+          pieza: 'array/resultados',
+          texto: 'Aquí lo de antes sigue escrito. Los cuatro primeros valen, y se rehacen los otros tres.',
+        },
+      ],
+    },
+    {
+      id: 'leido-otro-dia',
+      titulo: 'Guardado en un archivo y leído al día siguiente',
+      pasos: [
+        {
+          pieza: 'objetos/signo',
+          texto:
+            'Los bytes son los mismos y han caído en otro sitio. Las direcciones señalan adonde estaban ayer.',
+        },
+        {
+          pieza: 'array/signo',
+          texto:
+            'El array también ha caído en otro sitio. El signo más dice 0, y el 0 sigue siendo el primero.',
+        },
+      ],
+    },
+    {
+      id: 'sin-mirar-la-marca',
+      titulo: 'Un número leído como si fuera un signo, y al revés',
+      pasos: [
+        {
+          pieza: 'variante/marca',
+          texto: 'En la del 1 pone que es un número. Se leen los 8 primeros bytes y los demás ni se miran.',
+        },
+        {
+          pieza: 'variante/hueco',
+          texto:
+            'Sin mirarla, los 16 bytes de en medio podrían ser dos direcciones. No llevan a ninguna parte, y el programa se para.',
+        },
+        {
+          pieza: 'variante/nodo',
+          texto:
+            'Leer la suma como un número es peor. Sus 8 primeros bytes dan 2.1e-322, y la cuenta sigue adelante.',
+        },
+      ],
+    },
+    {
+      id: 'el-signo-antes-de-tiempo',
+      titulo: 'El signo más, un sitio antes',
+      pasos: [
+        {
+          pieza: 'array/signo',
+          texto: 'Su lado derecho es siempre el de justo antes, y ahora ahí está el 1. Hace 1 + 1.',
+        },
+        {
+          pieza: 'array/raiz',
+          texto: 'Los demás hacen bien lo suyo y sale −2. Tenían que ser −3.',
+        },
       ],
     },
   ],

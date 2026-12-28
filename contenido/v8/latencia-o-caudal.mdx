@@ -60,7 +60,7 @@ Y las dos juntas, en nanosegundos por lectura:
 
 La GPU pierde en las tres filas, y donde más pierde es en sus propias cachés. La L1 de la CPU contesta en 1,4 nanosegundos. La de la GPU tarda 16, el doble de lo que tarda la otra con una cadena de un mega. Para lo que se hizo la GPU, eso da casi igual, y el resto del capítulo explica por qué.
 
-<Instrumento id="ins-escalera-de-latencias" />
+<Instrumento id="ins-escalera-de-latencias" escena="tres-cadenas" />
 
 ## Los que salen por segundo
 
@@ -249,9 +249,11 @@ Vuelve a la salida del kernel. En la segunda fila calcula diez veces seguidas el
 
 Un hilo de la CPU necesita 63 milisegundos por cada seno. Con diez por número, repartidos perfectamente entre los ocho núcleos, serían unos 80, y la GPU acaba en 57. Con cien, casi 800 contra 164. Y eso escribiendo muy bien el programa de la CPU, porque si se meten las diez vueltas dentro del bucle, como en el kernel, el compilador no sabe vectorizarlo y tarda muchísimo más. Hay que ir por trozos de unos miles de números y llamar diez veces a `fijo` con cada uno. En cuanto hay bastante que hacer con cada dato, el viaje se paga solo.
 
-<Instrumento id="ins-cuando-gana-la-gpu" />
+<Instrumento id="ins-cuando-gana-la-gpu" escena="diez-senos" />
 
 En las clases de Stanford lo resumen en tres condiciones <F id="17-2025-stanford-cs149-multicore-simd" en="diap. 94" />. Tiene que haber trabajo de sobra que se pueda hacer a la vez. Los trabajos tienen que ir en grupos que sigan las mismas instrucciones. Y tiene que haber muchos más trabajos que unidades, para que siempre haya alguno que pueda seguir. Yo añadiría una cuarta, que los datos ya estén allí o que hagan bastante cuando lleguen.
+
+<Instrumento id="ins-cuando-gana-la-gpu" escena="ya-estan-alli" />
 
 La tercera es la que más se olvida. Un trabajo que se reparte en mil partes iguales parece hecho para una GPU, y con mil hilos esta no llega ni al 7 % de los bytes que su memoria podría dar, como enseñaba la tabla del caudal.
 
@@ -289,6 +291,10 @@ Con los números del capítulo, los senos de una lista que está en la memoria d
 1. ¿A partir de cuántos números conviene la GPU?
 2. ¿Y si los números ya están en la memoria de la GPU y el resultado se queda allí? El kernel solo tarda 0,036 nanosegundos por número, y lanzarlo, 5,5 microsegundos. Calcula el corte y di si te lo crees.
 3. ¿Qué le cambiarías al problema para que conviniera aunque hubiera que viajar?
+
+Haz las cuentas primero y compruébalas aquí:
+
+<Instrumento id="ins-cuando-gana-la-gpu" escena="libre" />
 
 <Pista>
 

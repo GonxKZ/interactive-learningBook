@@ -182,17 +182,6 @@ describe('el SASS', () => {
     for (const parte of ['LD.E.STRONG.GPU', 'CCTL.IVALL']) expect(saleDe(capa, parte)).toEqual(acquire);
   });
 
-  it('un NOP de en medio no sale de ningún sitio', () => {
-    const conNop = (texto: string): string =>
-      texto.replace(/^( +)\/\*0060\*\/( +)CCTL\.IVALL ;$/mu, '$&\n$1/*0068*/$2NOP ;');
-    const otra = capaDeSass(
-      { ...SASS, limpio: conNop(SASS.limpio), situado: conNop(SASS.situado) },
-      ARCHIVO,
-      CODIGO,
-    );
-    expect(saleDe(otra, '/*0068*/ NOP ;')).toEqual([]);
-  });
-
   it('de la división que pone nvcc por su cuenta no se sabe el origen, y no se le da el de la función anterior', () => {
     const lugar = capa.findIndex(({ texto }) => texto.startsWith('$__internal_0_$'));
     const suyas = capa.slice(lugar);
@@ -237,6 +226,98 @@ describe('el SASS', () => {
 
   it('sin decir de dónde sale, cada instrucción se queda sin origen', () => {
     expect(leerSass(SASS.limpio).filter(({ deLaLinea }) => deLaLinea !== null)).toEqual([]);
+  });
+});
+
+describe('lo que ptxas pone por su cuenta, con la línea de otra instrucción', () => {
+  const suyo = (nombre: string): string => guardado(`prestadas/${nombre}`);
+  const codigo = suyo('prestadas.cu');
+  const salidas = {
+    limpio: suyo('limpio.sass'),
+    situado: suyo('situado.sass'),
+    dentro: suyo('dentro.ptx'),
+    ptx: suyo('situado.ptx'),
+  };
+  const capaDe = (cambia: (texto: string) => string = (texto) => texto): readonly Linea[] =>
+    capaDeSass(
+      { ...salidas, limpio: cambia(salidas.limpio), situado: cambia(salidas.situado) },
+      'prestadas.cu',
+      codigo,
+    );
+  /** Las instrucciones de un kernel que se llaman así, cada una con la sentencia de la que sale. */
+  function salenDe(kernel: string, ordenes: RegExp, capa = capaDe()): readonly string[] {
+    const desde = capa.findIndex(({ texto }) => texto.startsWith('_Z') && texto.includes(kernel));
+    const hasta = capa.findIndex(({ texto }, lugar) => lugar > desde && texto === '');
+    return capa.slice(desde, hasta === -1 ? undefined : hasta).flatMap(({ texto, origenes: [tramo] }) => {
+      const nombre = /^\/\*\w+\*\/\s+(?:@!?\w+\s+)?(\w+)/u.exec(texto)?.[1] ?? '';
+      if (!ordenes.test(nombre)) return [];
+      return [`${nombre}: ${tramo === undefined ? 'nada' : juntas(textoDeTramo(codigo, tramo))}`];
+    });
+  }
+
+  it('con dos «release» seguidos, cada barrera es del suyo', () => {
+    const uno = 'asm volatile("st.release.gpu.b32 [%0], %1;" :: "l"(uno), "r"(1))';
+    const otro = 'asm volatile("st.release.gpu.b32 [%0], %1;" :: "l"(otro), "r"(2))';
+    expect(salenDe('dos_avisos', /^(?:MEMBAR|ERRBAR|ST)$/u)).toEqual([
+      `MEMBAR: ${uno}`,
+      `ERRBAR: ${uno}`,
+      `ST: ${uno}`,
+      `MEMBAR: ${otro}`,
+      `ERRBAR: ${otro}`,
+      `ST: ${otro}`,
+    ]);
+  });
+
+  it('la barrera de un «release» no es de la valla que tenga delante', () => {
+    const aviso = 'asm volatile("st.release.gpu.b32 [%0], %1;" :: "l"(aviso), "r"(3))';
+    expect(salenDe('valla_y_aviso', /^(?:MEMBAR|ERRBAR|CCTL|ST)$/u)).toEqual([
+      'MEMBAR: __threadfence()',
+      'ERRBAR: __threadfence()',
+      'CCTL: __threadfence()',
+      `MEMBAR: ${aviso}`,
+      `ERRBAR: ${aviso}`,
+      `ST: ${aviso}`,
+    ]);
+  });
+
+  it('cada «acquire» tira la L1 detrás de su lectura', () => {
+    const uno = 'asm volatile("ld.acquire.gpu.b32 %0, [%1];" : "=r"(a) : "l"(uno))';
+    const otro = 'asm volatile("ld.acquire.gpu.b32 %0, [%1];" : "=r"(b) : "l"(otro))';
+    expect(salenDe('dos_lecturas', /^(?:LD|CCTL)$/u)).toEqual([
+      `LD: ${uno}`,
+      `CCTL: ${uno}`,
+      `LD: ${otro}`,
+      `CCTL: ${otro}`,
+    ]);
+  });
+
+  it('BSSY y BSYNC son del salto que puede separar a los hilos', () => {
+    const citas = /^(?:BSSY|BSYNC)$/u;
+    const bucle = 'for (int c = threadIdx.x; c < 256; c += blockDim.x) suyas[c] = 0';
+    expect(salenDe('casillas', citas)).toEqual([`BSSY: ${bucle}`, `BSYNC: ${bucle}`]);
+    expect(salenDe('anidadas', citas)).toEqual(['BSSY: if (x > 3)', 'BSYNC: if (x > 3)']);
+  });
+
+  it('en un bucle con un «if» dentro, las de fuera son del bucle, aunque el primer salto sea el del «if»', () => {
+    const si = 'if (x > 100) b[x] = a[x + 1] / x';
+    expect(salenDe('hasta_cero', /^(?:BSSY|BSYNC)$/u)).toEqual([
+      'BSSY: x > 0',
+      `BSSY: ${si}`,
+      `BSYNC: ${si}`,
+      'BSYNC: x > 0',
+    ]);
+  });
+
+  it('una comparación que ha perdido su línea es de quien usa lo que ha salido', () => {
+    expect(salenDe('mira', /^FSETP$/u)).toEqual(['FSETP: if (threadIdx.x % 32 == 0 || x == 1.5f)']);
+  });
+
+  it('YIELD y NOP no salen de ninguna sentencia', () => {
+    expect(salenDe('casillas', /^YIELD$/u)).toEqual(['YIELD: nada']);
+    const conNop = capaDe((texto) =>
+      texto.replace(/^( +)\/\*\w+\*\/( +)YIELD ;$/mu, '$&\n$1/*0158*/$2NOP ;'),
+    );
+    expect(salenDe('casillas', /^NOP$/u, conNop)).toEqual(['NOP: nada']);
   });
 });
 

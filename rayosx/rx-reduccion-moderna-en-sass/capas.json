@@ -1,4 +1,4 @@
-{"id":"rx-reduccion-moderna-en-sass","huella":"7547dba8fbeb5ffdd000c5a73a37d9fdd9ca166c8be6c4ca02d979eb46a41b56","huellas":{"manifiesto":"8f952834bdc4c3abe4df5ea64223bd0bbb2c60ac5c9f2b1e5409f435e191dc6c","archivos":[{"nombre":"reduccion.cu","huella":"32ea07ecefdfb3a7844f72eb4efcd7ceeaf8f631328ed9fe9e8c4e36959aee8c"}]},"generado":"2026-12-25T07:32:18.918Z","herramientas":{"glibc":"ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43","linux":"Linux 7.0.0-48-generic","nvcc":"Cuda compilation tools, release 13.4, V13.4.92","nvdisasm":"Cuda compilation tools, release 13.4, V13.4.92"},"capas":[
+{"id":"rx-reduccion-moderna-en-sass","huella":"7547dba8fbeb5ffdd000c5a73a37d9fdd9ca166c8be6c4ca02d979eb46a41b56","huellas":{"manifiesto":"8f952834bdc4c3abe4df5ea64223bd0bbb2c60ac5c9f2b1e5409f435e191dc6c","archivos":[{"nombre":"reduccion.cu","huella":"32ea07ecefdfb3a7844f72eb4efcd7ceeaf8f631328ed9fe9e8c4e36959aee8c"}]},"generado":"2026-12-28T06:39:22.211Z","herramientas":{"glibc":"ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43","linux":"Linux 7.0.0-48-generic","nvcc":"Cuda compilation tools, release 13.4, V13.4.92","nvdisasm":"Cuda compilation tools, release 13.4, V13.4.92"},"capas":[
 {"id":"ptx","profundidad":"intermedia","variante":"sm_89 · nvcc 13.4","gramatica":"texto","procedencia":{"clase":"generada","orden":"nvcc -std=c++20 -arch=sm_89 -ptx -o - reduccion.cu"},"lineas":[
 {"texto":".version 9.4","origenes":[]},
 {"texto":".target sm_89","origenes":[]},
@@ -116,8 +116,8 @@
 {"texto":"/*0180*/ @!P1 BRA `(.L_x_2) ;","origenes":[{"linea":7,"columna":5,"lineaFinal":7,"columnaFinal":42}]},
 {"texto":".L_x_1:","origenes":[{"linea":7,"columna":5,"lineaFinal":7,"columnaFinal":42}]},
 {"texto":"/*0190*/      BSYNC B0 ;","origenes":[{"linea":7,"columna":5,"lineaFinal":7,"columnaFinal":42}]},
-{"texto":".L_x_0:","origenes":[{"linea":7,"columna":5,"lineaFinal":7,"columnaFinal":42}]},
-{"texto":"/*01a0*/      BSSY B0, `(.L_x_3) ;","origenes":[{"linea":7,"columna":5,"lineaFinal":7,"columnaFinal":42}]},
+{"texto":".L_x_0:","origenes":[{"linea":12,"columna":5,"lineaFinal":12,"columnaFinal":47}]},
+{"texto":"/*01a0*/      BSSY B0, `(.L_x_3) ;","origenes":[{"linea":12,"columna":5,"lineaFinal":12,"columnaFinal":47}]},
 {"texto":"/*01b0*/  @P0 BRA `(.L_x_4) ;","origenes":[{"linea":12,"columna":5,"lineaFinal":12,"columnaFinal":47}]},
 {"texto":"/*01c0*/      MOV R3, 0x4 ;","origenes":[{"linea":12,"columna":5,"lineaFinal":12,"columnaFinal":47}]},
 {"texto":"/*01d0*/      IMAD.WIDE.U32 R2, R6, R3, c[0x0][0x160] ;","origenes":[{"linea":12,"columna":5,"lineaFinal":12,"columnaFinal":47}]},

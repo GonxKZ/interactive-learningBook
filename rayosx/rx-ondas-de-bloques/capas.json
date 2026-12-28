@@ -1,4 +1,4 @@
-{"id":"rx-ondas-de-bloques","huella":"00760df7e0c821be4252fc351b06c163e71a7ea74b6e78c350dd4a7b05af8a4e","huellas":{"manifiesto":"9296119329bd29e7f1415a9bfc1ef33f7de9803297e1f123c339f55dc6bc22f5","archivos":[{"nombre":"ondas.cu","huella":"64fd1e37a4ace254b1f688001dc4d5c343ec1d4ec4b54469deab410187502057"}]},"generado":"2026-12-25T07:31:07.449Z","herramientas":{"glibc":"ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43","linux":"Linux 7.0.0-48-generic","nvcc":"Cuda compilation tools, release 13.4, V13.4.92","nvdisasm":"Cuda compilation tools, release 13.4, V13.4.92"},"capas":[
+{"id":"rx-ondas-de-bloques","huella":"00760df7e0c821be4252fc351b06c163e71a7ea74b6e78c350dd4a7b05af8a4e","huellas":{"manifiesto":"9296119329bd29e7f1415a9bfc1ef33f7de9803297e1f123c339f55dc6bc22f5","archivos":[{"nombre":"ondas.cu","huella":"64fd1e37a4ace254b1f688001dc4d5c343ec1d4ec4b54469deab410187502057"}]},"generado":"2026-12-28T06:38:29.872Z","herramientas":{"glibc":"ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43","linux":"Linux 7.0.0-48-generic","nvcc":"Cuda compilation tools, release 13.4, V13.4.92","nvdisasm":"Cuda compilation tools, release 13.4, V13.4.92"},"capas":[
 {"id":"ptx","profundidad":"intermedia","variante":"sm_89 · nvcc 13.4","gramatica":"texto","procedencia":{"clase":"generada","orden":"nvcc -std=c++20 -arch=sm_89 -ptx -o - ondas.cu"},"lineas":[
 {"texto":".version 9.4","origenes":[]},
 {"texto":".target sm_89","origenes":[]},
@@ -155,7 +155,7 @@
 {"texto":"/*0430*/  @P0 BRA `(.L_x_7) ;","origenes":[{"linea":6,"columna":5,"lineaFinal":6,"columnaFinal":52}]},
 {"texto":".L_x_0:","origenes":[{"linea":8,"columna":5,"lineaFinal":8,"columnaFinal":42}]},
 {"texto":"/*0440*/      S2R R9, SR_VIRTUALSMID ;","origenes":[{"linea":8,"columna":5,"lineaFinal":8,"columnaFinal":42}]},
-{"texto":"/*0450*/      FSETP.NEU.AND P1, PT, R4, 1.5, PT ;","origenes":[{"linea":8,"columna":5,"lineaFinal":8,"columnaFinal":42}]},
+{"texto":"/*0450*/      FSETP.NEU.AND P1, PT, R4, 1.5, PT ;","origenes":[{"linea":9,"columna":5,"lineaFinal":9,"columnaFinal":44}]},
 {"texto":"/*0460*/      ULDC.64 UR4, c[0x0][0x118] ;","origenes":[{"linea":3,"columna":1,"lineaFinal":3,"columnaFinal":73}]},
 {"texto":"/*0470*/      LOP3.LUT P0, RZ, R0, 0x1f, RZ, 0xc0, !PT ;","origenes":[{"linea":9,"columna":5,"lineaFinal":9,"columnaFinal":44}]},
 {"texto":"/*0480*/  @P0 EXIT P1 ;","origenes":[{"linea":9,"columna":5,"lineaFinal":9,"columnaFinal":44}]},

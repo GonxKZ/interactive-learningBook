@@ -15,6 +15,8 @@ import { CARPETA_DENTRO } from '../aislamiento.ts';
 import { enElTaller, NoSePuedeRadiografiar } from './compilar.ts';
 import type { Taller } from './compilar.ts';
 import type { PuntoDeUnArchivo } from './intermedia.ts';
+import { conSuLinea } from './prestadas.ts';
+import type { LineaDeSass } from './prestadas.ts';
 
 type LineaDeCapaGenerada = Pick<LineaDeCapa, 'texto' | 'origenes'>;
 
@@ -197,15 +199,6 @@ function conLaQueSigue<Linea extends { readonly procede: Procede }>(
 
 /* — El SASS ——————————————————————————————————————————————————————————————————— */
 
-export interface LineaDeSass {
-  readonly clase: 'funcion' | 'etiqueta' | 'instruccion';
-  readonly texto: string;
-  /** El nombre de la función o de la etiqueta. */
-  readonly nombre: string | null;
-  /** La línea del PTX del que sale. `null` si nvdisasm no lo dice. */
-  readonly deLaLinea: number | null;
-}
-
 const DEL_PTX = /^\s*\/\/## File "\.nv_debug_ptx_txt", line (\d+)/u;
 const SECCION = /^\s*\.section\s/u;
 const NOMBRE = /^([\w$.]+):$/u;
@@ -238,6 +231,7 @@ function sinElRelleno(seccion: readonly LineaDeSass[]): readonly LineaDeSass[] {
 export function leerSass(texto: string): readonly LineaDeSass[] {
   const secciones: LineaDeSass[][] = [];
   let deLaLinea: number | null = null;
+  let propia = false;
   for (const cruda of texto.split('\n')) {
     const linea = cruda.trimEnd();
     if (SECCION.test(linea)) {
@@ -248,6 +242,7 @@ export function leerSass(texto: string): readonly LineaDeSass[] {
     const suya = DEL_PTX.exec(linea)?.[1];
     if (suya !== undefined) {
       deLaLinea = Number(suya);
+      propia = true;
       continue;
     }
     const nombre = NOMBRE.exec(linea)?.[1];
@@ -256,12 +251,14 @@ export function leerSass(texto: string): readonly LineaDeSass[] {
       const clase = nombre.startsWith('.') ? 'etiqueta' : 'funcion';
       // De una función de la biblioteca, como la división, no dice nada: la línea que hubiera es de la anterior.
       if (clase === 'funcion') deLaLinea = null;
-      secciones.at(-1)?.push({ clase, texto: linea, nombre, deLaLinea: null });
+      secciones.at(-1)?.push({ clase, texto: linea, nombre, deLaLinea: null, propia: false });
       continue;
     }
     const instruccion = INSTRUCCION.exec(linea);
-    if (instruccion !== null)
-      secciones.at(-1)?.push({ clase: 'instruccion', texto: acercar(instruccion), nombre: null, deLaLinea });
+    if (instruccion === null) continue;
+    const acercada = acercar(instruccion);
+    secciones.at(-1)?.push({ clase: 'instruccion', texto: acercada, nombre: null, deLaLinea, propia });
+    propia = false;
   }
   const lineas = secciones.flatMap(sinElRelleno);
   // Una etiqueta solo se enseña si alguien salta a ella.
@@ -269,30 +266,6 @@ export function leerSass(texto: string): readonly LineaDeSass[] {
     lineas.flatMap(({ clase, texto: una }) => (clase === 'instruccion' ? (una.match(NOMBRADAS) ?? []) : [])),
   );
   return lineas.filter(({ clase, nombre }) => clase !== 'etiqueta' || usadas.has(nombre ?? ''));
-}
-
-/** Lo que espera a que las escrituras de antes estén a la vista, o tira las copias que se hayan quedado viejas. */
-const BARRERA = /^\/\*\w+\*\/\s+(?:@!?\w+\s+)?(?:MEMBAR|ERRBAR|CCTL)\b/u;
-/** No hace nada. La mete ptxas, y no sale de ningún sitio del código. */
-const NADA = /^\/\*\w+\*\/\s+NOP\b/u;
-/** Lo que en PTX pide un orden. Una escritura corriente no lo pide, y no pone barreras. */
-const PIDE_ORDEN = /^\s*(?:fence|membar)\b|\.(?:release|acquire|acq_rel)\b/u;
-
-/**
- * ptxas pone una barrera delante de un «release» y tira la L1 detrás de un «acquire», y no apunta de qué línea sale
- * ninguna de las dos cosas: nvdisasm les deja la de la instrucción anterior. Si esa línea no pide ningún orden, son de
- * la más cercana que lo pida, hacia delante o hacia atrás.
- */
-function conSuLinea(sass: readonly LineaDeSass[], ptx: readonly string[]): readonly LineaDeSass[] {
-  const pideOrden = ({ deLaLinea }: LineaDeSass): boolean =>
-    deLaLinea !== null && PIDE_ORDEN.test(ptx[deLaLinea - 1] ?? '');
-  return sass.map((una, lugar) => {
-    if (NADA.test(una.texto)) return { ...una, deLaLinea: null };
-    if (!BARRERA.test(una.texto) || pideOrden(una)) return una;
-    const vecinas = una.texto.includes('CCTL') ? sass.slice(0, lugar).toReversed() : sass.slice(lugar + 1);
-    const suya = vecinas.find((otra) => otra.clase === 'funcion' || pideOrden(otra));
-    return { ...una, deLaLinea: suya?.deLaLinea ?? null };
-  });
 }
 
 /* — Las dos capas ————————————————————————————————————————————————————————————— */

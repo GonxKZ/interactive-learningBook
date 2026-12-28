@@ -10,7 +10,11 @@ const { motor, escenarios } = mesaDelEval;
 function historiaDe(id: string): readonly Estado[] {
   const escena = escenarios.find((una) => una.id === id);
   if (escena === undefined) throw new Error(`no está la escena ${id}`);
-  const estados = [motor.iniciar(escena.configuracion)];
+  return deConfiguracion(escena.configuracion);
+}
+
+function deConfiguracion(configuracion: Parameters<typeof motor.iniciar>[0]): readonly Estado[] {
+  const estados = [motor.iniciar(configuracion)];
   for (let ultimo = estados[0]; ultimo !== undefined;) {
     const accion = motor.siguiente(ultimo);
     if (accion === null) break;
@@ -86,6 +90,23 @@ describe('una expresión a medias', () => {
             .join('');
           expect(texto.length, `${id}, paso ${uno.paso}: ${texto}`).toBeLessThanOrEqual(28);
         }
+  });
+
+  it('con más casos o más valores de los que caben, enseña solo por el que va', () => {
+    const cuatro = "(COND ((EQ 'A 'B) 'UNO) ((EQ 'A 'C) 'DOS) ((EQ 'A 'A) 'TRES) ((EQ 'A 'D) 'CUATRO))";
+    const pasos = (programa: string): readonly Estado[] =>
+      deConfiguracion({ programa, definiciones: [], regla: 'quien-llama' });
+    const vistos = pasos(cuatro).map((estado) => leer(estado, 27).at(0) ?? '');
+    expect(vistos).toContain("(COND (▢ 'UNO) …)");
+    expect(vistos).toContain("(COND … ([T] 'TRES) …)");
+    const muchos = `((LAMBDA (A B C D E F G H I J K L) A) ${"'UNO ".repeat(12)})`;
+    for (const estado of [...pasos(cuatro), ...pasos(muchos)])
+      for (const [lugar] of pilaDe(estado).entries()) {
+        const texto = aMedias(estado, lugar, 27)
+          .map((trozo) => trozo.texto)
+          .join('');
+        expect(texto.length, texto).toBeLessThanOrEqual(27);
+      }
   });
 
   it('una función se resume con sus parámetros', () => {

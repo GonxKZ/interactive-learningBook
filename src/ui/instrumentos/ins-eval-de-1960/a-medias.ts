@@ -44,25 +44,50 @@ const conValor = (valor: Valor): Pieza => ({ como: 'valor', maneras: maneras(com
 const sinHacer = (expresion: Expresion): Pieza => ({ como: null, maneras: maneras(expresion) });
 const sobra = (expresion: Expresion): Pieza => ({ como: 'sobra', maneras: maneras(expresion) });
 
-/** Junta los trozos acortando siempre el más largo, hasta que quepan. */
-function encajar(partes: readonly (Pieza | string)[], letras: number): readonly Trozo[] {
+type Parte = Pieza | string;
+
+/** Los casos de un COND o los valores de una llamada, cada uno con sus trozos, y por cuál va. */
+interface Cuerpo {
+  readonly abre: readonly Parte[];
+  readonly dentro: readonly (readonly Parte[])[];
+  readonly ahora: number;
+  readonly cierra: readonly Parte[];
+}
+
+/** Junta los trozos acortando siempre el más largo. Si ni así caben, devuelve `null`. */
+function acortar(partes: readonly Parte[], letras: number): readonly Trozo[] | null {
   const cual = partes.map(() => 0);
-  const textos = (): readonly string[] =>
-    partes.map((parte, i) => (typeof parte === 'string' ? parte : (parte.maneras[cual[i] ?? 0] ?? PUNTOS)));
   for (;;) {
-    const ahora = textos();
-    const ocupa = ahora.reduce((suma, { length }) => suma + length, 0);
-    const largo = partes.reduce<number | null>((mejor, parte, i) => {
-      if (typeof parte === 'string' || (cual[i] ?? 0) >= parte.maneras.length - 1) return mejor;
-      return mejor === null || (ahora[i]?.length ?? 0) > (ahora[mejor]?.length ?? 0) ? i : mejor;
-    }, null);
-    if (ocupa <= letras || largo === null)
+    const ahora = partes.map((parte, i) =>
+      typeof parte === 'string' ? parte : (parte.maneras[cual[i] ?? 0] ?? PUNTOS),
+    );
+    if (ahora.reduce((suma, { length }) => suma + length, 0) <= letras)
       return partes.map((parte, i) => ({
         texto: ahora[i] ?? '',
         como: typeof parte === 'string' ? null : parte.como,
       }));
+    const largo = partes.reduce<number | null>((mejor, parte, i) => {
+      if (typeof parte === 'string' || (cual[i] ?? 0) >= parte.maneras.length - 1) return mejor;
+      return mejor === null || (ahora[i]?.length ?? 0) > (ahora[mejor]?.length ?? 0) ? i : mejor;
+    }, null);
+    if (largo === null) return null;
     cual[largo] = (cual[largo] ?? 0) + 1;
   }
+}
+
+/** Entera si cabe, y si no, solo la parte por la que va, con puntos donde están las demás. */
+function encajar({ abre, dentro, ahora, cierra }: Cuerpo, letras: number): readonly Trozo[] {
+  const soloEsa = [
+    ...abre,
+    ...(ahora > 0 ? [` ${PUNTOS}`] : []),
+    ...(dentro[ahora] ?? []),
+    ...(ahora < dentro.length - 1 ? [` ${PUNTOS}`] : []),
+    ...cierra,
+  ];
+  return (
+    acortar([...abre, ...dentro.flat(), ...cierra], letras) ??
+    acortar(soloEsa, letras) ?? [{ texto: PUNTOS, como: null }]
+  );
 }
 
 /** Lo que ha ido llegando a un cálculo: los valores, en orden, y lo que han dicho sus condiciones. */
@@ -79,7 +104,7 @@ function llegadas(apuntes: readonly Apunte[], nivel: Nivel, lugar: number): read
 }
 
 /** Los casos de un COND: los que ya no han valido, el que se mira y los que quedan. */
-function losCasos(casos: readonly Expresion[], han: readonly Llegada[], espera: boolean): (Pieza | string)[] {
+function losCasos(casos: readonly Expresion[], han: readonly Llegada[], espera: boolean): Cuerpo {
   let mirando = 0;
   let cumplida = false;
   const sabidos = new Map<string, Valor>();
@@ -94,14 +119,15 @@ function losCasos(casos: readonly Expresion[], han: readonly Llegada[], espera: 
     if (caso < mirando || (cumplida && caso > mirando)) return sobra(expresion);
     return espera && caso === mirando && mitad === (cumplida ? 1 : 0) ? HUECO : sinHacer(expresion);
   };
-  return [
-    '(COND',
-    ...casos.flatMap((caso, i) => {
+  return {
+    abre: ['(COND'],
+    dentro: casos.map((caso, i) => {
       const [condicion = 'NIL', resultado = 'NIL'] = elementos(caso);
       return [' (', pieza(i, 0, condicion), ' ', pieza(i, 1, resultado), ')'];
     }),
-    ')',
-  ];
+    ahora: Math.min(mirando, casos.length - 1),
+    cierra: [')'],
+  };
 }
 
 /** Una llamada con sus valores. Cuando ya los tiene todos, lo que falta es lo que dé la función. */
@@ -110,7 +136,7 @@ function laLlamada(
   valores: readonly Expresion[],
   han: readonly Llegada[],
   espera: boolean,
-): (Pieza | string)[] {
+): Cuerpo {
   const suyos = han.flatMap((una) => ('valor' in una ? [una] : []));
   const [resultado] = suyos.slice(valores.length).filter(({ deBuscar }) => !deBuscar);
   const final =
@@ -119,19 +145,18 @@ function laLlamada(
         ? HUECO
         : null
       : conValor(resultado.valor);
-  return [
-    '(',
-    { como: null, maneras: maneras(orden) },
-    ...valores.flatMap((uno, i) => {
+  return {
+    abre: ['(', { como: null, maneras: maneras(orden) }],
+    dentro: valores.map((uno, i) => {
       const suyo = suyos[i];
       return [
         ' ',
         suyo !== undefined ? conValor(suyo.valor) : espera && i === suyos.length ? HUECO : sinHacer(uno),
       ];
     }),
-    ')',
-    ...(final === null ? [] : [' = ', final]),
-  ];
+    ahora: Math.min(suyos.length, valores.length - 1),
+    cierra: [')', ...(final === null ? [] : [' = ', final])],
+  };
 }
 
 /** Cómo va el cálculo de ese nivel de la pila, en esas letras como mucho. */
@@ -145,10 +170,8 @@ export function aMedias({ historia, paso }: Estado, lugar: number, letras: numbe
   const espera = lugar + 1 < pila.length;
   if (esAtomo(expresion) || expresion.car === 'QUOTE' || expresion.car === 'FUNCTION') {
     const [llega] = han;
-    return encajar(
-      [llega !== undefined && 'valor' in llega ? conValor(llega.valor) : sinHacer(expresion)],
-      letras,
-    );
+    const suya = llega !== undefined && 'valor' in llega ? conValor(llega.valor) : sinHacer(expresion);
+    return encajar({ abre: [suya], dentro: [], ahora: 0, cierra: [] }, letras);
   }
   const resto = elementos(expresion.cdr);
   return encajar(

@@ -19,7 +19,7 @@ Muere en la asignación.
 
 <Salida ejemplo="construir-y-destruir/carta" paso="con-malloc" />
 
-Un `std::string` guarda un puntero a sus letras, cuántas tiene y cuántas le caben. En esos bytes estaban los restos de la nota, y el texto los ha tomado por suyos. Ha creído que tenía sitio de sobra en una dirección que no es de nadie.
+Un `std::string` guarda un puntero a sus letras, cuántas tiene y cuántas le caben. Como en esos bytes estaban los restos de la nota, el texto los ha tomado por suyos y ha creído que tenía sitio de sobra en una dirección que no es de nadie.
 
   </Respuesta>
 </Predice>
@@ -28,15 +28,15 @@ Con `new` va bien:
 
 <Salida ejemplo="construir-y-destruir/carta" paso="con-new" />
 
-En los dos casos había 32 bytes bien alineados. Lo que faltaba en el primero es que alguien preparase esos bytes para que fueran un texto vacío, y de eso se encarga un constructor. `malloc` no sabe para qué quieres el sitio, así que no puede llamar a ninguno.
+En los dos casos había 32 bytes bien alineados, y lo que faltaba en el primero es que alguien los preparase para que fueran un texto vacío. De eso se encarga un constructor. `malloc` no sabe para qué quieres el sitio, así que no puede llamar a ninguno.
 
-En su historia de C++, Bjarne Stroustrup cuenta que le discutieron mucho la palabra `new`, y que contestaba con dos trozos de código. En uno ponía `X* p = new X(2);`. En el otro, un `malloc`, una comprobación y una llamada a `init`. Y preguntaba en cuál de los dos era más fácil equivocarse <F id="05-1993-stroustrup-hopl2-history-of-cpp-1979-1991" en="§3.3.6, pág. 26" />.
+En su historia de C++, Bjarne Stroustrup cuenta que le discutieron mucho la palabra `new`, y que contestaba con dos trozos de código. En uno ponía `X* p = new X(2);` y en el otro, un `malloc`, una comprobación y una llamada a `init`, y preguntaba en cuál de los dos era más fácil equivocarse <F id="05-1993-stroustrup-hopl2-history-of-cpp-1979-1991" en="§3.3.6, pág. 26" />.
 
 ## Dos cosas a la ida y dos a la vuelta
 
 <Desarrolla tema="cuatro-fases" />
 
-Para ver lo que hace `new` hay que escuchar. C++ permite cambiar la función con la que pide memoria y la función con la que la libera, y aquí están cambiadas por otras que avisan. `Particula` avisa también al nacer y al morir.
+Lo que hace `new` no se ve, pero se puede oír. C++ permite cambiar la función con la que pide memoria y la función con la que la libera, y aquí están cambiadas por otras que avisan. `Particula` avisa también, al nacer y al morir.
 
 <Codigo ejemplo="construir-y-destruir/cuatro-fases" archivo="espia.hpp" />
 
@@ -46,7 +46,7 @@ Para ver lo que hace `new` hay que escuchar. C++ permite cambiar la función con
 
 (Los avisos van con `std::printf` y no con `std::println` porque este segundo puede pedir memoria él mismo, y se oiría en medio.)
 
-`new` ha pedido 8 bytes y después ha construido una partícula en ellos. `delete` la ha destruido y después ha liberado los bytes. Son cuatro operaciones, y esas dos palabras las juntan de dos en dos. La primera de cada mitad trata con memoria y la otra, con un objeto:
+`new` ha pedido 8 bytes y después ha construido una partícula en ellos. `delete` la ha destruido y después ha liberado los bytes. Son cuatro operaciones que esas dos palabras juntan de dos en dos, y en cada mitad hay una que trata con la memoria y otra que trata con el objeto:
 
 | | Trata con el sitio | Trata con el objeto |
 |---|---|---|
@@ -57,9 +57,41 @@ Casi siempre se usan juntas, y por eso es fácil creer que son la misma.
 
 <Mito n={5} />
 
-La memoria aguanta más que los objetos. En el mismo sitio pueden vivir muchos, uno detrás de otro, y puede haber sitio sin que viva ninguno.
+La memoria aguanta más que los objetos, porque en el mismo sitio pueden vivir muchos, uno detrás de otro, y puede haber sitio sin que viva ninguno. Pinta en un papel una raya que vaya desde que se piden los 8 bytes hasta que se devuelven, y debajo otra, desde que la partícula nace hasta que muere. Después marca en qué trozos de la primera se podría escribir `p->x()` y en cuáles se podría escribir `delete p`.
 
 <Lamina id="lam-vida-de-un-objeto" />
+
+Los dos trozos son el mismo, el de la raya de abajo. Fuera de él, la dirección sirve para poco más que construir otra partícula, y solo mientras los bytes sean tuyos.
+
+## Un `delete` de menos no se nota, y uno de más sí
+
+Este trozo de programa crea un millón de partículas y no destruye ninguna. Antes y después le pregunta a glibc, con `mallinfo2`, cuántos bytes tiene entregados:
+
+<Codigo ejemplo="construir-y-destruir/vidas-raras" archivo="fuga.cpp" region="millon" />
+
+<Salida ejemplo="construir-y-destruir/vidas-raras" paso="fuga" />
+
+Se han pedido 8 millones de bytes y hay 32 millones ocupados, porque el trozo más pequeño que reparte glibc es de 32. El programa acaba bien y no se queja de nada. Es una <T id="fuga-de-memoria">fuga de memoria</T>, y en uno que no termine nunca, como un servidor, va creciendo hasta que no queda nada que pedir. Cada vuelta del bucle ha perdido la única copia de una dirección:
+
+<Lamina id="lam-vida-de-un-objeto" recorrido="sin-delete" />
+
+Con dos `delete` para el mismo `new`, en cambio, se acaba enseguida:
+
+<Codigo ejemplo="construir-y-destruir/vidas-raras" archivo="dos-delete.cpp" />
+
+<Salida ejemplo="construir-y-destruir/vidas-raras" paso="dos-delete" />
+
+El segundo ha vuelto a llamar al destructor, con unos bytes que ya no eran del programa, y al ir a devolverlos glibc ha visto que ya los tenía. Es la <T id="doble-liberacion">doble liberación</T> que provocamos en <C id="errores-de-memoria">Catálogo de errores de memoria</C>, donde también se ve que glibc no siempre se da cuenta. Con un puntero nulo no hay peligro, porque `delete` lo mira antes y no hace nada <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.6.2.9, párr. 6" />.
+
+El error más difícil de encontrar es el que no falla, como el de este programa, en el que alguien usa `p` cuando ya se ha liberado:
+
+<Codigo ejemplo="construir-y-destruir/vidas-raras" archivo="tarde.cpp" />
+
+<Salida ejemplo="construir-y-destruir/vidas-raras" paso="tarde" />
+
+A `q` le ha tocado el sitio que acababa de soltar `p`, así que `p->x()` contesta con el 7 de otra partícula. GCC avisa si ve las dos líneas en la misma función, y casi nunca están tan cerca:
+
+<Salida ejemplo="construir-y-destruir/vidas-raras" paso="aviso-de-tarde" />
 
 ## Construir en un sitio que ya tienes
 
@@ -83,17 +115,19 @@ En el instrumento puedes poner las cuatro operaciones en el orden que quieras, y
 
 <Instrumento id="ins-cuatro-fases" />
 
-¿Para qué sirve separar lo que ya venía junto? Para tener sitio de sobra sin tener objetos de sobra. Un array de tres `Carta` tiene tres cartas desde el principio, y si `Carta` no se puede construir sin decirle un texto, no hay manera de declararlo. Esta bandeja reserva el sitio de tres y empieza vacía:
+Separar lo que ya venía junto permite tener sitio de sobra sin tener objetos de sobra. Un array de tres `Carta` tiene tres cartas desde el principio, y si `Carta` no se puede construir sin decirle un texto, no hay manera de declararlo. Esta bandeja reserva el sitio de tres y empieza vacía:
 
 <Codigo ejemplo="construir-y-destruir/bandeja" archivo="bandeja.cpp" region="bandeja" />
 
-`bytes_` son 96 bytes sin nada dentro. `alignas(Carta)` hace que empiecen donde podría empezar una carta. `cartas_` guarda el puntero que da cada `new`, para no tener que inventárselo después a partir de los bytes. Las dos líneas con `= delete` prohíben copiar la bandeja, porque la copia se llevaría unos punteros que señalan a la original.
+`bytes_` son 96 bytes sin nada dentro, y `alignas(Carta)` hace que empiecen donde podría empezar una carta. `cartas_` guarda el puntero que da cada `new`, para no tener que inventárselo después a partir de los bytes. Las dos líneas con `= delete` prohíben copiar la bandeja, porque la copia se llevaría unos punteros que señalan a la original.
 
 <Codigo ejemplo="construir-y-destruir/bandeja" archivo="bandeja.cpp" region="uso" />
 
 <Salida ejemplo="construir-y-destruir/bandeja" paso="ejecutar" />
 
-Al declarar la bandeja no nace ninguna carta. Al final, el destructor de la bandeja destruye las que queden, porque el compilador no puede hacerlo. Para él, `bytes_` es un array de bytes. Así trabaja `std::vector` cuando reserva para mil y tiene tres, y con la misma idea se construye en una arena o en un pool, como los de <C id="arenas-pools-y-slabs">Asignadores con un propósito</C>.
+Al declarar la bandeja no nace ninguna carta, y al final es su destructor el que tiene que destruir las que queden, porque para el compilador `bytes_` es un array de bytes y en un byte no hay nada que destruir. Así trabaja `std::vector` cuando reserva para mil y tiene tres. Con la misma idea se construye en una arena o en un pool, como los de <C id="arenas-pools-y-slabs">Asignadores con un propósito</C>, que piden los sitios una vez y los van usando para muchos objetos:
+
+<Lamina id="lam-vida-de-un-objeto" recorrido="un-pool" />
 
 Llamar a mano a un destructor es peligroso en cualquier otro caso. Esta carta es una variable corriente:
 
@@ -101,13 +135,13 @@ Llamar a mano a un destructor es peligroso en cualquier otro caso. Esta carta es
 
 <Salida ejemplo="construir-y-destruir/dos-veces" paso="ejecutar" />
 
-El compilador no se entera de que ya la has destruido. Al cerrar la función la destruye otra vez, y el texto libera por segunda vez las mismas letras. Que la destrucción sea doble ya es comportamiento indefinido <F id="07-spec-2023-wg21-cpp23-n4950" en="§6.7.3, párr. 9" />, aunque la clase no libere nada y parezca que va bien.
+El compilador no se entera de que ya la has destruido, así que al cerrar la función la destruye otra vez y el texto libera de nuevo las mismas letras. Destruir dos veces ya es comportamiento indefinido <F id="07-spec-2023-wg21-cpp23-n4950" en="§6.7.3, párr. 9" />, aunque la clase no libere nada y parezca que va bien.
 
 ## Si el constructor se rinde
 
 <Desarrolla tema="expresion-new" />
 
-Entre pedir la memoria y tener el objeto puede salir mal el segundo paso. ¿Quién libera entonces los bytes? Quien ha escrito `new` no puede, porque no ha llegado a recibir el puntero.
+Entre pedir la memoria y tener el objeto puede salir mal el segundo paso, y entonces alguien tiene que liberar los bytes. Quien ha escrito `new` no puede, porque no ha llegado a recibir el puntero.
 
 <Codigo ejemplo="construir-y-destruir/lanza-a-medias" archivo="lanza.cpp" />
 
@@ -121,13 +155,17 @@ Los libera el propio `new`. Una <Define id="expresion-new">expresión `new`</Def
 4. Si el constructor lanza una excepción, libera los bytes y deja que la excepción siga su camino <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.6.2.8, párr. 26" />.
 5. Si todo ha ido bien, da un puntero al objeto, con su tipo.
 
-El destructor no aparece en la salida. No hay ninguna partícula que destruir, porque su constructor no terminó. Quien lo escriba a mano con las piezas sueltas tiene que acordarse del cuarto paso, y ese es uno de los ejercicios.
+El destructor no aparece en la salida, porque el constructor no ha terminado y no hay ninguna partícula que destruir:
+
+<Lamina id="lam-vida-de-un-objeto" recorrido="constructor-que-lanza" />
+
+Quien haga lo mismo con las piezas sueltas tiene que acordarse del cuarto paso, y en los ejercicios lo vas a escribir tú.
 
 ## Quién pone la memoria
 
 <Desarrolla tema="operator-new" />
 
-El nombre se presta a confusión. `new Particula(1, 2)` es una expresión y siempre hace lo de la lista. `operator new` es una función que recibe un número de bytes y da una dirección, una <Define id="funcion-de-asignacion-de-memoria">función de asignación de memoria</Define>. Lo primero llama a lo segundo. La expresión no se puede cambiar y la función sí, que es lo que hacía `espia.hpp`.
+Los dos nombres se confunden. `new Particula(1, 2)` es una expresión y siempre hace lo de la lista, mientras que `operator new` es una función que recibe un número de bytes y da una dirección, una <Define id="funcion-de-asignacion-de-memoria">función de asignación de memoria</Define>. La expresión llama a la función. La primera no se puede cambiar y la segunda sí, y eso es lo que hacía `espia.hpp`.
 
 Hay varias versiones de la función, y el compilador elige según lo que se vaya a crear:
 
@@ -137,11 +175,11 @@ Hay varias versiones de la función, y el compilador elige según lo que se vaya
 
 - `Linea` pide empezar en un múltiplo de 64. `operator new(64)` a secas solo promete la alineación de los tipos corrientes, así que desde C++17 el compilador llama a otra versión que recibe también la alineación <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.6.2.8, párr. 19 y 20" />.
 - `Ficha` tiene la suya propia. Se busca primero en la clase, y solo si no está se usa la global <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.6.2.8, párr. 12" />. Sirve para que los objetos de una clase salgan de un pool sin que cambie quien los crea.
-- Los dos `std::string` son variables corrientes y uno de ellos ha pedido memoria. En libstdc++, quince letras caben dentro del propio objeto. Para dieciséis hace falta sitio aparte, con una más para el 0 del final.
+- Los dos `std::string` son variables corrientes y uno de ellos ha pedido memoria. En libstdc++, quince letras caben dentro del propio objeto, y para dieciséis hace falta sitio aparte, con una más para el 0 del final.
 
-Esta última línea dice para qué se cambia casi siempre la función global, que es para saber quién pide y cuánto. Sustituirla afecta al programa entero, también a las bibliotecas que uses. Y el compilador tiene permiso para ahorrarse la llamada si ve que el objeto no se nota <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.6.2.8, párr. 13" />, así que contar peticiones con optimizaciones puede dar menos de las que hay escritas.
+Casi siempre se cambia la función global para esto último, para saber quién pide memoria y cuánta. Al sustituirla se cambia para el programa entero, también para las bibliotecas que uses. Si cuentas con las optimizaciones puestas pueden salir menos peticiones de las que hay escritas, porque el compilador tiene permiso para ahorrarse la llamada cuando ve que el objeto no se nota <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.6.2.8, párr. 13" />.
 
-En la versión 1.0 de C++ no había nada de esto. Para decidir de dónde salía la memoria había que asignar un valor a `this` dentro del constructor. Stroustrup lo recuerda como algo demasiado rudimentario y fácil de hacer mal, y lo cambió en la versión 2.0 <F id="05-1993-stroustrup-hopl2-history-of-cpp-1979-1991" en="§3.3.6, pág. 26" />.
+En la versión 1.0 de C++ no había nada de esto, y para decidir de dónde salía la memoria había que asignar un valor a `this` dentro del constructor. Stroustrup lo recuerda como algo demasiado rudimentario y fácil de hacer mal, y lo cambió en la versión 2.0 <F id="05-1993-stroustrup-hopl2-history-of-cpp-1979-1991" en="§3.3.6, pág. 26" />.
 
 ## `new` al lado de `malloc`
 
@@ -156,13 +194,13 @@ En la versión 1.0 de C++ no había nada de esto. Para decidir de dónde salía 
 | Alineación mayor de la corriente | Hay que llamar a otra función | La pide el compilador |
 | Se libera con | `free` | `delete` |
 
-La cuarta fila se puede provocar. Un pebibyte, 2 elevado a 50, no cabe en el espacio de direcciones de un proceso en esta máquina:
+La cuarta fila se puede provocar pidiendo un pebibyte, 2 elevado a 50, que no cabe en el espacio de direcciones de un proceso en esta máquina:
 
 <Codigo ejemplo="construir-y-destruir/sin-memoria" archivo="sin-memoria.cpp" />
 
 <Salida ejemplo="construir-y-destruir/sin-memoria" paso="ejecutar" />
 
-El `new` corriente no da nunca un puntero nulo por falta de memoria, y comprobarlo después no sirve de nada. Si se prefiere mirar un puntero a atender una excepción, hay que decirlo con `std::nothrow` <F id="07-spec-2023-wg21-cpp23-n4950" en="§17.6.3.2, párr. 5 a 9" />.
+El `new` corriente no da nunca un puntero nulo por falta de memoria, así que comprobarlo después no sirve de nada. Si se prefiere mirar un puntero a atender una excepción, hay que decirlo con `std::nothrow` <F id="07-spec-2023-wg21-cpp23-n4950" en="§17.6.3.2, párr. 5 a 9" />.
 
 La última fila es una obligación. Lo que da `new` se libera con `delete`, lo de `new[]` con `delete[]`, y lo de `malloc` con `free`. Cruzarlos es comportamiento indefinido <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.6.2.9, párr. 2" />, aunque en Linux un `new int` liberado con `free` puede pasar años sin dar problemas. La norma no dice si `operator new` usa `malloc` por debajo <F id="07-spec-2023-wg21-cpp23-n4950" en="§17.6.3.2, párr. 4" />, y además `free` no llama a ningún destructor. AddressSanitizer lo detecta:
 
@@ -176,7 +214,7 @@ GCC también, si puede ver las dos líneas a la vez:
 
 <Desarrolla tema="arrays-dinamicos" />
 
-`new Ficha[3]` construye tres fichas seguidas y da un puntero a la primera. Más tarde `delete[]` recibe ese puntero y destruye las tres. Nadie le ha dicho cuántas son.
+`new Ficha[3]` construye tres fichas seguidas y da un puntero a la primera. Más tarde `delete[]` recibe ese puntero y destruye las tres, aunque nadie le ha dicho cuántas son.
 
 Este programa cambia `operator new[]`, la función que piden los corchetes, y compara la dirección que dio con la de la primera ficha:
 
@@ -200,9 +238,9 @@ Veinte. Son los doce de las fichas y ocho más delante, con un 3.
   </Respuesta>
 </Predice>
 
-Ese 3 lo escribe `new[]` para que lo lea `delete[]`. La ABI de Itanium lo llama *cookie*, galleta. Son 8 bytes, o los que haga falta para que el primer elemento quede alineado, y por eso los de `Vector` son 16 <F id="06-2026-itanium-cxx-abi" en="§2.7" />.
+Ese 3 lo escribe `new[]` para que lo lea `delete[]`, y la ABI de Itanium lo llama *cookie*, galleta. Son 8 bytes, o los que haga falta para que el primer elemento quede alineado, y por eso los de `Vector` son 16 <F id="06-2026-itanium-cxx-abi" en="§2.7" />.
 
-`Punto` no lleva galleta. Al destruir un punto no hay que hacer nada, así que da igual cuántos sean, y el compilador se ahorra los 8 bytes.
+`Punto` no lleva galleta, porque al destruir un punto no hay que hacer nada y da igual cuántos sean.
 
 <RayosX id="rx-cabecera-de-new-array" />
 
@@ -218,7 +256,7 @@ Con un array de `Punto` no habría galleta ni desfase, y el error podría pasar 
 
 <Desarrolla tema="construct-at" />
 
-`std::construct_at(sitio, …)` hace lo que un `new` de colocación y `std::destroy_at(sitio)` llama al destructor. Son más fáciles de leer, y desde C++20 tienen una ventaja que no se ve en ellos. El compilador puede ejecutarlos mientras compila:
+`std::construct_at(sitio, …)` hace lo que un `new` de colocación y `std::destroy_at(sitio)` llama al destructor. Son más fáciles de leer, y desde C++20 tienen una ventaja que no se ve en ellos, y es que el compilador puede ejecutarlos mientras compila:
 
 <Codigo ejemplo="construir-y-destruir/en-constante" archivo="construir.cpp" region="fases" />
 
@@ -234,7 +272,7 @@ Y si se lee un sitio en el que todavía no se ha construido nada, esto otro:
 
 Es una manera de comprobar un trozo de código que maneja memoria a mano.
 
-Para muchos objetos a la vez están `std::uninitialized_copy`, `std::uninitialized_fill` y sus parientes. *Uninitialized* habla del destino, que es sitio sin objetos. `std::copy` no vale ahí, porque asigna, y para asignar tiene que haber ya algo. Aquí se copian cuatro cosas y la tercera se niega:
+Para muchos objetos a la vez están `std::uninitialized_copy`, `std::uninitialized_fill` y sus parientes. *Uninitialized* habla del destino, que es sitio sin objetos. Ahí no vale `std::copy`, porque lo que hace es asignar, y para asignar tiene que haber ya algo. Aquí se copian cuatro cosas y la tercera se niega:
 
 <Codigo ejemplo="construir-y-destruir/en-constante" archivo="copiar.cpp" />
 
@@ -268,9 +306,9 @@ Solo lo que había terminado de construirse, y al revés de como nació.
   </Respuesta>
 </Predice>
 
-La base se construye antes que los miembros, los miembros en el orden en que están declarados, y el cuerpo del constructor va al final <F id="07-spec-2023-wg21-cpp23-n4950" en="§11.9.3, párr. 13" />. Si algo lanza por el camino, se destruye lo que ya estaba entero <F id="07-spec-2023-wg21-cpp23-n4950" en="§14.3, párr. 3" />. Las agujas no habían nacido. El muelle tampoco, porque lanzó él mismo. Y el destructor de `Reloj` no se ejecuta, porque nunca hubo un reloj.
+La base se construye antes que los miembros, los miembros en el orden en que están declarados, y el cuerpo del constructor va al final <F id="07-spec-2023-wg21-cpp23-n4950" en="§11.9.3, párr. 13" />. Si algo lanza por el camino, se destruye lo que ya estaba entero <F id="07-spec-2023-wg21-cpp23-n4950" en="§14.3, párr. 3" />. Las agujas no habían nacido, y el muelle tampoco, porque lanzó él mismo. El destructor de `Reloj` no se ejecuta porque nunca hubo un reloj.
 
-Esa última ausencia tiene consecuencias. Si `Reloj` hubiera pedido memoria con un `new` suelto en su constructor y pensara liberarla en su destructor, se habría perdido. Los miembros sí se destruyen, así que lo seguro es que cada cosa que haya que soltar sea un miembro que sepa soltarla. Es la idea de <C id="raii">Liberar al salir del ámbito</C>.
+Eso se paga si `Reloj` pide memoria con un `new` suelto en su constructor y piensa liberarla en su destructor, porque esa memoria se pierde. Los miembros sí se destruyen, así que lo seguro es que cada cosa que haya que soltar sea un miembro que sepa soltarla. Es la idea de <C id="raii">Liberar al salir del ámbito</C>.
 
 También hay objetos que nadie ha nombrado:
 
@@ -278,7 +316,21 @@ También hay objetos que nadie ha nombrado:
 
 <Salida ejemplo="construir-y-destruir/temporales" paso="ejecutar" />
 
-Un objeto temporal dura hasta el final de la expresión completa en la que aparece, casi siempre hasta el punto y coma <F id="07-spec-2023-wg21-cpp23-n4950" en="§6.7.7, párr. 4" />. Que «dos» haya nacido antes que «uno» es cosa de GCC, porque la norma no fija en qué orden se preparan los argumentos de una llamada <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.6.1.3, párr. 7" />. El tercero es una excepción. Al darle una referencia, el temporal pasa a durar lo que ella <F id="07-spec-2023-wg21-cpp23-n4950" en="§6.7.7, párr. 6" />.
+Un objeto temporal dura hasta el final de la expresión completa en la que aparece, casi siempre hasta el punto y coma <F id="07-spec-2023-wg21-cpp23-n4950" en="§6.7.7, párr. 4" />. Que «dos» haya nacido antes que «uno» es cosa de GCC, porque la norma no fija en qué orden se preparan los argumentos de una llamada <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.6.1.3, párr. 7" />. El tercero es una excepción, porque al darle una referencia pasa a durar lo que ella <F id="07-spec-2023-wg21-cpp23-n4950" en="§6.7.7, párr. 6" />.
+
+En el otro extremo están los que duran todo el programa, que son los de fuera de las funciones y los que llevan `static`. Aquí hay dos de los primeros y uno de los segundos:
+
+<Codigo ejemplo="construir-y-destruir/estaticos" archivo="estaticos.cpp" />
+
+<Salida ejemplo="construir-y-destruir/estaticos" paso="ejecutar" />
+
+Los dos de fuera han nacido antes de que empiece `main`, por el orden en que están escritos <F id="07-spec-2023-wg21-cpp23-n4950" en="§6.9.3.3, párr. 3" />. El de `contar` espera a que el programa pase por su línea, y la segunda vez que pasa ya está hecho <F id="07-spec-2023-wg21-cpp23-n4950" en="§8.8, párr. 3" />. A los tres los destruye el final del programa, empezando por el último que nació <F id="07-spec-2023-wg21-cpp23-n4950" en="§6.9.3.4, párr. 3" />, y para entonces el de `main` ya no estaba.
+
+Con ellos ni la primera de las cuatro operaciones ni la última las hace nadie de tu programa. El sitio está desde que se carga el ejecutable y se va con el proceso:
+
+<Lamina id="lam-vida-de-un-objeto" recorrido="una-estatica" />
+
+El orden solo está fijado dentro de cada archivo. Entre dos archivos no lo dice nadie, y de ahí sale un error que ya vimos en <C id="evaluar-al-compilar" a="una-variable-que-llega-con-el-valor-puesto">Calcular al compilar</C>.
 
 ## Desde cuándo hay un objeto
 
@@ -286,7 +338,7 @@ Un objeto temporal dura hasta el final de la expresión completa en la que apare
 
 Las cuatro fases dejan tres tramos: sitio sin objeto, sitio con objeto y otra vez sitio sin objeto. La norma llama <T id="vida-util">vida</T> al del medio. Empieza cuando hay almacenamiento del tamaño y la alineación debidos y la inicialización ha terminado, y acaba en cuanto empieza el destructor o cuando el sitio se libera o se usa para otra cosa <F id="07-spec-2023-wg21-cpp23-n4950" en="§6.7.3, párr. 1" />.
 
-Fuera de ese tramo, el puntero sigue siendo una dirección buena y sirve para muy poco <F id="07-spec-2023-wg21-cpp23-n4950" en="§6.7.3, párr. 6" />:
+Fuera de ese tramo el puntero sirve para muy poco <F id="07-spec-2023-wg21-cpp23-n4950" en="§6.7.3, párr. 6" />, y cuando ya se ha liberado el sitio, para nada <F id="07-spec-2023-wg21-cpp23-n4950" en="§6.7.5.1, párr. 4" />:
 
 | | Con el sitio pedido y nada dentro | Con el objeto vivo | Con el sitio liberado |
 |---|---|---|---|
@@ -298,7 +350,7 @@ Fuera de ese tramo, el puntero sigue siendo una dirección buena y sirve para mu
 
 La primera columna vale igual antes de construir que después de destruir.
 
-Parece una lista de formalidades hasta que el compilador se apoya en ella. Esta clase tiene su propio `operator new`, que llena de ceros el sitio antes de darlo. Su constructor no hace nada, y quien la escribió cuenta con encontrar los ceros:
+Parece una lista de formalidades hasta que el compilador se apoya en ella. Esta clase tiene su propio `operator new`, que llena de ceros el sitio antes de darlo. Su constructor no hace nada, porque quien la escribió cuenta con encontrar los ceros:
 
 <Codigo ejemplo="construir-y-destruir/antes-de-nacer" archivo="ceros.cpp" />
 
@@ -319,7 +371,11 @@ Ese número es `0x01010101`, los unos que dejó `usar_un_rato`. GCC ha quitado e
   </Respuesta>
 </Predice>
 
-Cuando se escribieron los ceros, la casilla no existía. Al construirla, sus miembros empiezan con un valor indeterminado <F id="07-spec-2023-wg21-cpp23-n4950" en="§6.7.4, párr. 1" />, y lo que hubiera antes en esos bytes deja de contar. Si nadie puede leer los ceros sin saltarse la norma, escribirlos es trabajo perdido, y el optimizador lo tira. Con la opción que apaga justo eso vuelven a aparecer:
+Cuando se escribieron los ceros, la casilla no existía:
+
+<Lamina id="lam-vida-de-un-objeto" recorrido="escribir-antes" />
+
+Al construirla, sus miembros empiezan con un valor indeterminado <F id="07-spec-2023-wg21-cpp23-n4950" en="§6.7.4, párr. 1" />, y lo que hubiera antes en esos bytes deja de contar. Como nadie puede leer los ceros sin saltarse la norma, escribirlos es trabajo perdido y el optimizador lo tira. Con la opción que apaga justo eso vuelven a aparecer:
 
 <Salida ejemplo="construir-y-destruir/antes-de-nacer" paso="sin-esa-optimizacion" />
 
@@ -329,9 +385,15 @@ El arreglo está en la clase. Con `int valor_ = 0;` el cero se escribe cuando el
 
 <Desarrolla tema="reutilizar-almacenamiento" />
 
-Construir donde ya había un objeto acaba con el anterior, y a eso se le llama <Define id="reutilizacion-de-almacenamiento">reutilizar el almacenamiento</Define>. Queda la duda de los nombres y punteros que lo señalaban. ¿Valen para el nuevo?
+Construir donde ya había un objeto acaba con el anterior, y a eso se le llama <Define id="reutilizacion-de-almacenamiento">reutilizar el almacenamiento</Define>:
 
-Casi siempre sí. Si el objeto nuevo es del mismo tipo y ocupa justo el mismo sitio, el nombre, los punteros y las referencias de antes pasan a referirse a él <F id="07-spec-2023-wg21-cpp23-n4950" en="§6.7.3, párr. 8" />. Hay dos casos en los que no, y uno se puede ver.
+<Codigo ejemplo="construir-y-destruir/vidas-raras" archivo="encima.cpp" />
+
+<Salida ejemplo="construir-y-destruir/vidas-raras" paso="encima" />
+
+Han nacido dos partículas y solo se ha destruido una. A la primera se le ha quitado el sitio sin llamar a su destructor, cosa que la norma permite <F id="07-spec-2023-wg21-cpp23-n4950" en="§6.7.3, párr. 5" /> y que sale cara si tenía algo a su cargo. `p` no ha cambiado, y al preguntarle contesta con el 3 de la nueva.
+
+Casi siempre se puede usar así un nombre o un puntero de antes. Si el objeto nuevo es del mismo tipo y ocupa justo el mismo sitio, todos los que señalaban al anterior pasan a referirse a él <F id="07-spec-2023-wg21-cpp23-n4950" en="§6.7.3, párr. 8" />. Hay dos casos en los que no, y uno se puede ver.
 
 `virtual` marca una función que una <T id="clase-derivada" adelanto="una clase que se hace a partir de otra y se queda con sus miembros">clase derivada</T> puede sustituir por la suya, y lo que se ejecuta depende del objeto que haya. Esta bombilla, al encenderse, construye encima de sí misma otra de un tipo derivado, que mide lo mismo:
 
@@ -354,15 +416,15 @@ Dice `apagada`, y un renglón más abajo, para la misma dirección, `encendida`.
   </Respuesta>
 </Predice>
 
-El compilador sabe que `bombilla` se declaró como `Bombilla`. Una variable no cambia de tipo, así que llama directamente a la función de `Bombilla` sin mirar qué hay en la memoria. Lo hacen GCC y Clang, incluso sin optimizar. Y tienen derecho, porque lo que hay ahora ahí es la parte `Bombilla` de una `Encendida`, y ese es uno de los dos casos en que el nombre viejo no sirve.
+El compilador sabe que `bombilla` se declaró como `Bombilla` y que una variable no cambia de tipo, así que llama directamente a la función de `Bombilla` sin mirar qué hay en la memoria. Lo hacen GCC y Clang, incluso sin optimizar. Tienen derecho, porque lo que hay ahora ahí es la parte `Bombilla` de una `Encendida`, y ese es uno de los dos casos en que el nombre viejo no sirve.
 
-`std::launder` recibe un puntero y da otro con la misma dirección, pero que señala al objeto que vive ahí ahora <F id="07-spec-2023-wg21-cpp23-n4950" en="§17.6.5" />. Para el procesador no hace nada. Al compilador le dice que olvide lo que creía saber de ese puntero.
+`std::launder` recibe un puntero y da otro con la misma dirección, pero que señala al objeto que vive ahí ahora <F id="07-spec-2023-wg21-cpp23-n4950" en="§17.6.5" />. Para el procesador no hace nada, y al compilador le dice que olvide lo que creía saber de ese puntero.
 
 <Diseccion id="dis-launder" />
 
 El otro caso es el de un objeto que se creó `const` entero, con `new const Faro{3}`. El compilador puede recordar que su valor era 3 y no volver a leerlo. Hasta C++17 había un tercero, el más frecuente, y era que la clase tuviera algún miembro `const` o alguna referencia <F id="07-spec-2017-wg21-cpp17-n4659" en="§6.8, párr. 8" />. Ese fue el ejemplo con el que Richard Smith propuso `std::launder` en 2016 <F id="07-paper-2016-smith-p0137r1-launder" en="cambio en [ptr.launder]" />. C++20 lo quitó <F id="07-spec-2020-wg21-cpp20-n4861" en="§6.7.3, párr. 8" />, así que muchas explicaciones que siguen circulando ya no valen.
 
-Si guardas el puntero que da `new`, como hacía la bandeja, no necesitas nada de esto. Hace falta cuando se tiene solo la dirección de los bytes y hay que llegar desde ella al objeto. `std::launder` no construye. Si en esa dirección no hay ningún objeto de ese tipo, usarlo es otro error.
+Si guardas el puntero que da `new`, como hacía la bandeja, no necesitas nada de esto. Hace falta cuando se tiene solo la dirección de los bytes y hay que llegar desde ella al objeto. `std::launder` no construye, y si en esa dirección no hay ningún objeto de ese tipo, usarlo es otro error.
 
 ## Los objetos que nacen sin que nadie los construya
 
@@ -378,9 +440,11 @@ p->a = 1;
 p->b = 2;
 ```
 
-Compilado como C++, con el molde que hace falta para el `void*`, en la práctica ha funcionado siempre. Y hasta C++20 la norma decía que era comportamiento indefinido. No hay ningún `new`, luego nadie ha creado un `X`, y `p->a` escribe en un miembro de un objeto que no existe <F id="07-paper-2020-smith-p0593r6-implicit-object-creation" en="§2.1" />.
+Compilado como C++, con el molde que hace falta para el `void*`, en la práctica ha funcionado siempre, y hasta C++20 la norma decía que era comportamiento indefinido. Como no hay ningún `new`, nadie ha creado un `X`, y `p->a` escribe en un miembro de un objeto que no existe <F id="07-paper-2020-smith-p0593r6-implicit-object-creation" en="§2.1" />.
 
-En lugar de declarar rotos miles de programas que iban bien, el comité cambió la regla. Desde C++20 hay operaciones que crean por sí solas los objetos que hagan falta para que el programa tenga sentido, siempre que sean de un tipo que lo permita <F id="07-spec-2023-wg21-cpp23-n4950" en="§6.7.2, párr. 10" />. Es una regla rara, porque mira hacia delante. En el momento del `malloc` no se sabe qué se va a crear, y la norma dice que se crea lo que después resulte necesario.
+En lugar de declarar rotos miles de programas que iban bien, el comité cambió la regla. Desde C++20 hay operaciones que crean por sí solas los objetos que hagan falta para que el programa tenga sentido, siempre que sean de un tipo que lo permita <F id="07-spec-2023-wg21-cpp23-n4950" en="§6.7.2, párr. 10" />. Es una regla rara, porque mira hacia delante. En el momento del `malloc` no se sabe qué se va a crear, y la norma dice que se crea lo que después resulte necesario:
+
+<Lamina id="lam-vida-de-un-objeto" recorrido="con-malloc" />
 
 Un <Define id="objeto-de-vida-implicita">objeto de vida implícita</Define> es uno de los que pueden nacer así. La idea es que sea de un tipo cuyos objetos nazcan y mueran sin que haya que ejecutar nada propio de ellos. La norma lo concreta en una lista <F id="07-spec-2023-wg21-cpp23-n4950" en="§6.8.1, párr. 9, y §11.2, párr. 9" />:
 
@@ -391,15 +455,15 @@ Un <Define id="objeto-de-vida-implicita">objeto de vida implícita</Define> es u
 
 Y lo hacen `malloc` y sus parientes, `operator new`, `std::memcpy`, `std::memmove`, `std::bit_cast` y crear un array de `unsigned char` o de `std::byte`.
 
-Volvamos con eso a la carta del principio. `Carta` es una `struct` de datos y está en la lista, así que `malloc` podría haberla creado. Con su `texto` no puede, porque un `std::string` tiene constructores y destructor propios y ninguno es de los que no hacen nada. La regla solo se aplica si con los objetos que crea el programa queda bien, y aquí ninguno lo arregla. Asignar a un texto que no ha nacido seguía siendo comportamiento indefinido, y ya vimos cómo acababa.
+Volvamos con eso a la carta del principio. `Carta` es una `struct` de datos y está en la lista, así que `malloc` podría haberla creado. Con su `texto` no puede, porque un `std::string` tiene constructores y destructor propios y ninguno es de los que no hacen nada. La regla solo se aplica si con los objetos que crea el programa queda bien, y aquí ninguno lo arregla, así que asignar a un texto que no ha nacido seguía siendo comportamiento indefinido. Ya vimos cómo acababa.
 
-También se puede contestar ya a la pregunta del capítulo. Una `Particula` con dos enteros y sin destructor propio puede nacer de un `malloc`. Nace sin que se ejecute su constructor, con lo que hubiera en esos ocho bytes. Si la clase promete algo sobre ellos, la promesa está rota desde el primer momento y nadie avisa.
+También se puede contestar ya a la pregunta del capítulo. Una `Particula` con dos enteros y sin destructor propio puede nacer de un `malloc`, sin que se ejecute su constructor y con lo que hubiera en esos ocho bytes. Si la clase promete algo sobre ellos, la promesa está rota desde el primer momento y nadie avisa.
 
 ## Bytes que llegan de fuera
 
 <Desarrolla tema="start-lifetime-as" />
 
-Hay un caso que esa regla no resuelve. Por la red llegan ocho bytes, y se sabe que son una `Cabecera` con dos números. Lo que se ve mucho es un `reinterpret_cast<Cabecera*>(bytes)`, y está mal. Quien los recibió llenó un array de `char`, y `char` no está en la lista de antes, así que ahí no ha nacido ninguna cabecera <F id="07-paper-2022-koppe-p2590r2-start-lifetime" en="§1.2" />. Leerla a través de ese puntero se salta las reglas de <C id="tipo-efectivo-y-aliasing">Qué puede apuntar a qué</C>.
+Hay un caso que esa regla no resuelve. Por la red llegan ocho bytes, y se sabe que son una `Cabecera` con dos números. Lo que se ve mucho es un `reinterpret_cast<Cabecera*>(bytes)`, y está mal, porque quien los recibió llenó un array de `char`, y `char` no está en la lista de antes, así que ahí no ha nacido ninguna cabecera <F id="07-paper-2022-koppe-p2590r2-start-lifetime" en="§1.2" />. Leerla a través de ese puntero se salta las reglas de <C id="tipo-efectivo-y-aliasing">Qué puede apuntar a qué</C>.
 
 La manera de siempre es copiar los bytes a un objeto de verdad:
 
@@ -409,7 +473,7 @@ Parece un desperdicio copiar para leer. Mira lo que queda de `copiar` con `-O2`:
 
 <Salida ejemplo="construir-y-destruir/bytes-que-llegan" paso="copia" />
 
-Una sola instrucción mete los ocho bytes en un registro. No se ha copiado nada en la memoria.
+Una sola instrucción mete los ocho bytes en un registro, y en la memoria no se ha copiado nada.
 
 Con un megabyte de números la cosa cambia, porque la copia es de verdad. C++23 añadió para eso `std::start_lifetime_as<T>(p)`, que hace nacer un `T` en unos bytes ya escritos, con el valor que tengan, y da un puntero a él sin ejecutar nada <F id="07-paper-2022-koppe-p2590r2-start-lifetime" en="§1.2" />. Solo vale para tipos de vida implícita. Se diferencia de `std::launder` en que este crea el objeto, y aquel solo encuentra el que ya había <F id="07-paper-2022-koppe-p2590r2-start-lifetime" en="§1.3" />.
 
@@ -431,7 +495,7 @@ En una `union` todos los miembros están en la misma dirección y solo uno puede
 
 <Salida ejemplo="construir-y-destruir/uniones" paso="union" />
 
-La unión no sabe cuál de los dos está vivo, y por eso hay un `bool` al lado. Toda la clase existe para que ese `bool` y el miembro activo digan lo mismo. Por eso `vaciar` deja un 0 puesto. Si el constructor del texto nuevo lanza por falta de memoria, el dato se queda siendo un número, y no un sitio sin nada. Si `poner` olvidara llamar a `vaciar`, se perdería la memoria del texto. Si lo hiciera cuando hay un número, el destructor de `std::string` tomaría los bytes de un 7 por un puntero.
+La unión no sabe cuál de los dos está vivo, así que hay un `bool` al lado, y toda la clase existe para que ese `bool` y el miembro activo digan lo mismo. `vaciar` deja un 0 puesto por si el constructor del texto nuevo lanza por falta de memoria, y de ese modo el dato se queda siendo un número y no un sitio sin nada. Si `poner` olvidara llamarla, se perdería la memoria del texto. Y si `vaciar` destruyera sin mirar antes el `bool`, el destructor de `std::string` tomaría los bytes de un 7 por un puntero.
 
 En C se lee a veces por un miembro lo que se escribió por otro. En C++ eso es comportamiento indefinido, con una excepción para el principio de dos `struct` que empiezan igual <F id="07-spec-2023-wg21-cpp23-n4950" en="§11.5.1, párr. 2" />. Dentro de una constante el compilador lo dice:
 
@@ -445,7 +509,7 @@ Una clase así se escribe una vez para entenderla. Después se usa `std::variant
 
 <Salida ejemplo="construir-y-destruir/uniones" paso="variante" />
 
-Mide los mismos 40 bytes que la escrita a mano. Y si se le pide el que no es, lanza en lugar de inventárselo.
+Mide los mismos 40 bytes que la escrita a mano, y si se le pide el que no es, lanza en lugar de inventárselo.
 
 ## Un destructor no debería fallar
 
@@ -465,15 +529,15 @@ Se puede quitar con `noexcept(false)`, y entonces la excepción sale:
 
 <Salida ejemplo="construir-y-destruir/lanzar-al-destruir" paso="con-permiso" />
 
-El tercer caso explica por qué casi nadie lo hace. Ahora hay otra excepción en marcha cuando se destruye el archivo:
+El tercer caso explica por qué casi nadie lo hace. Cuando se destruye el archivo ya hay otra excepción en marcha:
 
 <Salida ejemplo="construir-y-destruir/lanzar-al-destruir" paso="con-otra" />
 
-Cuando una excepción sube por el programa va destruyendo los objetos de cada bloque que abandona. Si uno de esos destructores lanza, hay dos excepciones subiendo a la vez y ningún sitio al que ir con las dos. La norma manda terminar <F id="07-spec-2023-wg21-cpp23-n4950" en="§14.6.2, párr. 1" />. Quien escribe el destructor no puede saber si lo van a llamar con otra excepción en marcha, así que lo prudente es que no lance nunca.
+Mientras una excepción sube por el programa va destruyendo los objetos de cada bloque que abandona. Si uno de esos destructores lanza, hay dos excepciones subiendo a la vez y ningún sitio al que ir con las dos, y la norma manda terminar <F id="07-spec-2023-wg21-cpp23-n4950" en="§14.6.2, párr. 1" />. Quien escribe el destructor no puede saber si lo van a llamar con otra excepción en marcha, así que lo prudente es que no lance nunca.
 
-Lo que hacen las clases de la biblioteca que cierran cosas es ofrecer además una función normal, como `close()`, que sí puede fallar, para quien quiera enterarse. El destructor se queda para quien no la haya llamado, y si algo falla ahí, se calla.
+Lo que hacen las clases de la biblioteca que cierran cosas es ofrecer además una función normal, como `close()`, que sí puede fallar, para quien quiera enterarse. El destructor queda para quien no la haya llamado, y si algo falla ahí, se calla.
 
-Con esto se puede hacer cada fase por separado, y se ve lo fácil que es dejarse una. El capítulo siguiente va de no tener que acordarse, dándole cada cosa que haya que soltar a un objeto que la suelte al morir. Es <C id="raii">Liberar al salir del ámbito</C>.
+Ya sabes hacer cada fase por separado, y también lo fácil que es dejarse una. El capítulo siguiente, <C id="raii">Liberar al salir del ámbito</C>, va de no tener que acordarse, dándole cada cosa que haya que soltar a un objeto que la suelte al morir.
 
 ## Ejercicios
 
@@ -501,7 +565,7 @@ Tres de los cinco pasos de una expresión `new` se escriben con una línea cada 
 
 `catch (...)` atiende cualquier excepción, y `throw;` sin nada detrás vuelve a lanzar la misma. Sin ese bloque el programa parece correcto con todas las masas buenas, y pierde 4 bytes con cada una de las malas.
 
-El otro error habitual es liberar antes de destruir. Los bytes ya no serían tuyos cuando el destructor los mirase.
+El otro error habitual es liberar antes de destruir, porque entonces los bytes ya no son tuyos cuando el destructor los mira.
 
 </Solucion>
 
@@ -523,7 +587,7 @@ La galleta hace falta si `delete[]` va a tener que destruir algo. Mira el tipo d
 
 Los `char` no tienen destructor y no llevan galleta. Dos textos son 64 bytes, más 8. Cero textos son 8, porque `delete[]` tiene que leer en algún sitio que no hay ninguno.
 
-El último es el que más se falla. Son dos punteros, y un puntero no tiene destructor aunque señale a algo que sí lo tenga. `delete[]` liberaría el array y dejaría vivos los textos.
+El último es el que más se falla, porque son dos punteros, y un puntero no tiene destructor aunque señale a algo que sí lo tenga. `delete[]` liberaría el array y dejaría vivos los textos.
 
 </Solucion>
 
@@ -549,7 +613,7 @@ Un `std::string` corto guarda sus letras dentro de sí mismo, y lleva también u
 
 <Solucion>
 
-El puntero del texto señala a sus propias letras, dentro de los mismos 32 bytes. Al copiar los bytes se copia también ese puntero, que sigue señalando al sitio viejo. El texto nuevo busca sus letras en una memoria ya liberada.
+El puntero del texto señala a sus propias letras, dentro de los mismos 32 bytes. Al copiar los bytes se copia también ese puntero, que sigue señalando al sitio viejo, así que el texto nuevo busca sus letras en una memoria ya liberada.
 
 Hay que construir un objeto en el sitio nuevo a partir del viejo y destruir después el viejo:
 
@@ -587,7 +651,7 @@ Las condiciones hablan del objeto entero, y no de sus miembros.
 
 <Solucion>
 
-En el primero vale `p`. Es el mismo tipo en el mismo sitio.
+En el primero vale `p`, porque es el mismo tipo en el mismo sitio.
 
 En el segundo también, desde C++20. El miembro es `const`, pero el objeto `B` no lo es. Hasta C++17 hacía falta `std::launder`, y si has contestado eso es probable que lo hayas aprendido de un texto de esos años.
 

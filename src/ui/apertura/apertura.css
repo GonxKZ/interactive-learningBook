@@ -771,6 +771,11 @@
       block-size: calc(0.105 * var(--alto-hoja));
       margin-inline-end: 2.2em;
     }
+
+    /* El corte es tan bajo que el primer nombre le llega a la medida. */
+    .perfil__medida {
+      inset-block-end: calc(100% + 0.25em);
+    }
   }
 
   @media (max-width: 39.99rem) {

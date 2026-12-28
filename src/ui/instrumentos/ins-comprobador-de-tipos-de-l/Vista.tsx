@@ -41,18 +41,20 @@ function Conocidos({ estado: { vista, guion }, pieza }: Pick<Props, 'estado' | '
   const deL = Math.min(cuantosTraeL(guion), cuantos);
   return (
     <div className="tipos__conocidos" {...suya}>
-      <span>
-        Se sabe el tipo de <b data-valor>{cuantos}</b> {cuantos === 1 ? 'nombre' : 'nombres'}.
-        {!abierta && deL > 0 && ` Los ${deL === cuantos ? '' : 'primeros '}${deL} venían con L.`}
-      </span>
-      {vista.conocidos.map(({ simbolo, nombre, tipo }, i) =>
-        i < deL && !abierta ? null : (
-          <span key={simbolo} className="tipos__conocido" {...pieza(`conocido-${simbolo}`)}>
-            <code>{nombre}</code>
-            <Tipo tipo={tipo} />
-          </span>
-        ),
-      )}
+      <p>
+        Se sabe el tipo de <b data-valor>{cuantos}</b> {cuantos === 1 ? 'nombre' : 'nombres'}
+        {!abierta && deL > 0 && (deL === cuantos ? ', los que ya trae L' : `, y ${deL} venían con L`)}.
+      </p>
+      <div className="tipos__nombres">
+        {vista.conocidos.map(({ simbolo, nombre, tipo }, i) =>
+          i < deL && !abierta ? null : (
+            <span key={simbolo} className="tipos__conocido" {...pieza(`conocido-${simbolo}`)}>
+              <code>{nombre}</code>
+              <Tipo tipo={tipo} />
+            </span>
+          ),
+        )}
+      </div>
     </div>
   );
 }
@@ -125,10 +127,10 @@ function Muro({ hilera, ...obra }: Obra & { readonly hilera: Hilera }) {
 
 /** La regla del último juicio, con lo que pide y si se cumple. Lo que falla va primero, que es lo que hay que leer. */
 function Regla({ juicio }: { readonly juicio: JuicioEscrito | undefined }) {
-  if (juicio === undefined) return <p className="tipos__regla">Todavía no se ha juzgado nada.</p>;
+  if (juicio === undefined) return <p>Todavía no se ha juzgado nada.</p>;
   const { nombre, enunciado } = REGLAS_DE_TIPO[juicio.regla];
   return (
-    <div className="tipos__regla">
+    <>
       <p>
         Regla de {nombre}. {enunciado.replaceAll('`', '')}
       </p>
@@ -143,11 +145,13 @@ function Regla({ juicio }: { readonly juicio: JuicioEscrito | undefined }) {
             ))}
         </ul>
       )}
-    </div>
+    </>
   );
 }
 
-const SE_DESLIZA = { role: 'group', tabIndex: 0, 'aria-label': 'El programa y sus muros' } as const;
+/** Lo que se desliza por dentro se puede recorrer también con el teclado. */
+const seDesliza = (medio: Props['medio'], nombre: string) =>
+  medio === 'pantalla' ? { role: 'group', tabIndex: 0, 'aria-label': nombre } : {};
 
 function Vista({ estado, pieza, paso, medio }: Props) {
   const { guion, vista, hechos } = estado;
@@ -163,7 +167,11 @@ function Vista({ estado, pieza, paso, medio }: Props) {
   return (
     <div className="tipos" data-en-papel={medio === 'papel' ? '' : undefined}>
       <Conocidos estado={estado} pieza={pieza} />
-      <div ref={programa} className="tipos__obra banco__desliza" {...(medio === 'pantalla' && SE_DESLIZA)}>
+      <div
+        ref={programa}
+        className="tipos__obra banco__desliza"
+        {...seDesliza(medio, 'El programa y sus muros')}
+      >
         {levantar(texto, partirEnFichas(texto).fichas, todos).map((hilera) => (
           <div key={hilera.numero} className="tipos__hilera">
             {hilera.techos.map((juicio) => (
@@ -173,7 +181,11 @@ function Vista({ estado, pieza, paso, medio }: Props) {
           </div>
         ))}
       </div>
-      <Regla juicio={juicios.at(-1)} />
+      <div className="tipos__regla">
+        <div className="banco__desliza" {...seDesliza(medio, 'La última regla que se ha usado')}>
+          <Regla juicio={juicios.at(-1)} />
+        </div>
+      </div>
       {errores.length > 0 && (
         <div className="tipos__errores">
           {errores.map(({ mensaje, tramo }, i) => (

@@ -12,7 +12,7 @@
 
     display: grid;
     /* Lo que se busca tiene su sitio aunque no se esté buscando nada. */
-    grid-template-rows: minmax(0, max-content) 2.75rem;
+    grid-template-rows: minmax(0, max-content) minmax(2.75rem, auto);
     gap: var(--e2);
     align-content: start;
     block-size: min(var(--alto-de-dibujo), 30rem);
@@ -22,7 +22,7 @@
   }
 
   .resolutor[data-con-aparte] {
-    grid-template-rows: minmax(0, max-content) 2.75rem 3.5rem;
+    grid-template-rows: minmax(0, max-content) minmax(2.75rem, auto) minmax(3.5rem, auto);
   }
 
   .resolutor[data-en-papel] {

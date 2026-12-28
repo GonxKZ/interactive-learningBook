@@ -1,8 +1,9 @@
 @import '../formas/formas.css';
 
 /*
- * De arriba abajo: lo que se sabe, el programa con sus muros, la regla del último juicio y los errores. Cada muro es una
- * cuadrícula con una columna por ficha, y cada ladrillo abarca las suyas.
+ * De arriba abajo: lo que se sabe, el programa con sus muros, la regla del último juicio y los errores. En una página
+ * ancha la regla va al lado del programa, y así se ve entero. Cada muro es una cuadrícula con una columna por ficha, y
+ * cada ladrillo abarca las suyas.
  */
 @layer componentes {
   .tipos {
@@ -13,8 +14,13 @@
     --renglon: max(var(--dedo), 1.5rem);
 
     display: grid;
-    grid-template-rows: auto minmax(0, 1fr) 6.25rem 1.75rem;
-    gap: var(--e2);
+    grid-template:
+      'conocidos' auto
+      'obra' minmax(0, 1fr)
+      'regla' 7rem
+      'errores' 1.75rem
+      / minmax(0, 1fr);
+    gap: var(--e1);
     block-size: min(var(--alto-de-dibujo), 30rem);
     font-size: var(--cuerpo-interfaz);
     line-height: 1.3;
@@ -85,32 +91,33 @@
   /* — Lo que se sabe ——————————————————————————————————————————————————————————— */
 
   .tipos__conocidos {
+    display: grid;
+    grid-area: conocidos;
+    gap: 4px;
+  }
+
+  .tipos__conocidos > p {
+    color: var(--tinta-secundaria);
+    font-size: var(--cuerpo-rotulo);
+  }
+
+  /* Dos renglones, y si no caben, se desliza. */
+  .tipos__nombres {
     display: flex;
     flex-wrap: wrap;
     gap: 4px var(--e2);
     align-content: start;
-    align-items: center;
-    /* Dos renglones, y si no caben, se desliza. */
     block-size: calc(2 * var(--renglon) + 4px);
     overflow-y: auto;
     scrollbar-width: none;
-  }
-
-  .tipos__conocidos > span {
-    box-sizing: border-box;
-    min-block-size: var(--renglon);
-    align-content: center;
-  }
-
-  .tipos__conocidos > span:first-child {
-    color: var(--tinta-secundaria);
-    font-size: var(--cuerpo-rotulo);
   }
 
   .tipos__conocido {
     display: inline-flex;
     gap: var(--e1);
     align-items: center;
+    box-sizing: border-box;
+    min-block-size: var(--renglon);
     padding-inline: 5px;
     border: 1px solid var(--linea-firme);
     background: var(--papel-elevado);
@@ -118,6 +125,10 @@
   }
 
   /* — El programa y sus muros ———————————————————————————————————————————————————— */
+
+  .tipos__obra {
+    grid-area: obra;
+  }
 
   .tipos__hilera {
     margin-block-end: var(--e1);
@@ -210,13 +221,14 @@
   /* — La regla ————————————————————————————————————————————————————————————————— */
 
   .tipos__regla {
-    overflow-y: auto;
-    padding-block-start: var(--e1) !important;
+    display: grid;
+    grid-area: regla;
+    min-block-size: 0;
+    padding-block-start: var(--e1);
     border-block-start: 1px solid var(--linea);
-    scrollbar-width: none;
   }
 
-  .tipos__regla > p,
+  .tipos__regla p,
   .tipos__errores > p {
     max-inline-size: 60ch;
   }
@@ -236,6 +248,7 @@
   }
 
   .tipos__errores {
+    grid-area: errores;
     overflow-y: auto;
     scrollbar-width: none;
   }
@@ -244,5 +257,33 @@
     min-block-size: var(--dedo);
     padding-inline-start: var(--e2);
     border-inline-start: var(--trazo-firme) solid var(--tinta);
+  }
+
+  /* — En una página ancha, y con la letra al doble —————————————————————————————————— */
+
+  @container vista (min-width: 27rem) {
+    .tipos {
+      grid-template:
+        'conocidos conocidos' auto
+        'obra regla' minmax(0, 1fr)
+        'errores errores' 1.75rem
+        / minmax(0, 1fr) 11rem;
+      gap: var(--e2);
+    }
+
+    .tipos__regla {
+      padding-block-start: 0;
+      padding-inline-start: var(--e3);
+      border-block-start: 0;
+      border-inline-start: 1px solid var(--linea);
+    }
+  }
+
+  /* Un muro entero y su regla no caben a la vez en una pantalla. Cada parte mide lo suyo, y se desliza el dibujo. */
+  @container vista (max-width: 14rem) {
+    .tipos {
+      grid-template-rows: auto auto auto auto;
+      block-size: auto;
+    }
   }
 }

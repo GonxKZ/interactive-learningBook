@@ -29,12 +29,12 @@ const piezas: readonly Pieza[] = [
     termino: 'hashing-consistente',
     cita: SUCESOR,
   },
-  nodo(0, 'las claves 15 y 0', 'La 15 es suya porque detrás del 14 no hay nadie más hasta él.'),
   nodo(3, 'las claves 1, 2 y 3', 'Es el que hace la búsqueda.'),
   nodo(5, 'las claves 4 y 5', 'Es el siguiente al 3, y su primer dedo.'),
   nodo(8, 'las claves 6, 7 y 8', 'El tercer dedo del 3 pide el 7, y el primero que hay desde ahí es este.'),
   nodo(11, 'las claves 9, 10 y 11', 'Es lo más lejos que llega el 3 de un salto.'),
   nodo(14, 'las claves 12, 13 y 14', 'Es el último antes de la clave 15, así que sabe quién la tiene.'),
+  nodo(0, 'las claves 15 y 0', 'La 15 es suya porque detrás del 14 no hay nadie más hasta él.'),
   {
     id: 'dedos',
     padre: null,
@@ -167,20 +167,122 @@ const lamina: Lamina = {
       id: 'sin-dedos',
       titulo: 'La misma búsqueda sin dedos',
       pasos: [
-        { pieza: 'circulo/n3', texto: 'Solo sabe quién va detrás.' },
-        { pieza: 'circulo/n5', texto: 'Uno.' },
-        { pieza: 'circulo/n8', texto: 'Dos.' },
-        { pieza: 'circulo/n11', texto: 'Tres.' },
-        { pieza: 'circulo/n14', texto: 'Cuatro.' },
+        { pieza: 'circulo/n3', texto: 'Solo sabe quién va detrás. La 15 está a doce posiciones.' },
+        { pieza: 'circulo/n5', texto: 'Un salto, y quedan diez. El 5 solo conoce al 8.' },
+        { pieza: 'circulo/n8', texto: 'Dos, y quedan siete.' },
+        { pieza: 'circulo/n11', texto: 'Tres, y quedan cuatro.' },
+        { pieza: 'circulo/n14', texto: 'Cuatro, y queda una.' },
         {
           pieza: 'circulo/n0',
           texto: 'Y cinco. Con seis nodos se nota poco, y con un millón serían medio millón.',
         },
       ],
     },
+    {
+      id: 'busca-la-10',
+      titulo: 'Una clave de alguien que ya conoce',
+      pasos: [
+        {
+          pieza: 'circulo/n11',
+          texto: 'La 10 es del 11, y el 3 lo tiene apuntado. Lo que no sabe es si hay otro nodo en el 10.',
+        },
+        {
+          pieza: 'dedos/cuatro',
+          texto: 'El 11 se pasa de la 10. De los demás, el que llega más lejos es el 8.',
+        },
+        { pieza: 'circulo/n8', texto: 'Detrás del 8 va el 11, y en medio no hay nadie. La 10 cae ahí.' },
+        {
+          pieza: 'circulo/n11',
+          texto: 'Era suya. El único que podía asegurarlo es el que va justo delante.',
+        },
+      ],
+    },
+    {
+      id: 'busca-la-2',
+      titulo: 'Una clave que ya tenía',
+      pasos: [
+        {
+          pieza: 'clave',
+          texto: 'La 2 es del propio 3 y está justo detrás de él. Hacia delante quedan quince.',
+        },
+        {
+          pieza: 'circulo/n11',
+          texto: 'El 3 solo mira si la clave cae entre él y el siguiente. No cae, y salta todo lo que puede.',
+        },
+        { pieza: 'circulo/n0', texto: 'Del 11 al 0. El siguiente del 0 es el 3, y la 2 cae entre los dos.' },
+        {
+          pieza: 'circulo/n3',
+          texto: 'Tres saltos para volver a casa. Se ahorran mirando antes si la clave es de uno mismo.',
+        },
+      ],
+    },
+    {
+      id: 'se-apaga-el-11',
+      titulo: 'Se apaga el 11',
+      pasos: [
+        {
+          pieza: 'circulo/n11',
+          texto: 'El 3 le pregunta al 11, porque es su mejor dedo, y no contesta nadie.',
+        },
+        {
+          pieza: 'circulo/n8',
+          texto:
+            'Prueba con un dedo más corto, el que lleva al 8. En la tabla del 8, el que más se acerca es el 14.',
+        },
+        { pieza: 'circulo/n14', texto: 'Detrás del 14 va el 0, y la 15 cae entre los dos.' },
+        {
+          pieza: 'circulo/n0',
+          texto: 'Tres saltos, los mismos que antes, y el rato que se ha esperado al 11.',
+        },
+      ],
+    },
+    {
+      id: 'se-apaga-el-5',
+      titulo: 'Se apaga el siguiente',
+      pasos: [
+        {
+          pieza: 'circulo/n5',
+          texto: 'La 4 era del 5, y el 5 no contesta. Ahora es del primero que haya detrás.',
+        },
+        {
+          pieza: 'dedos/cuatro',
+          texto:
+            'Este dedo lleva al 8, pero pregunta desde el 7. Si hubiera un nodo en el 6, el 3 no lo sabría.',
+        },
+        {
+          pieza: 'dedos/uno',
+          texto:
+            'Por eso apunta también a los tres que le siguen, en orden. Después del 5 va el 8, y la 4 es suya.',
+        },
+      ],
+    },
+    {
+      id: 'entra-el-13',
+      titulo: 'Entra uno nuevo',
+      pasos: [
+        {
+          pieza: 'circulo',
+          texto:
+            'Llega el 13, que solo conoce al 3. Le pide que busque su número, y así sabe que detrás va el 14.',
+        },
+        {
+          pieza: 'circulo/n11',
+          texto: 'El 11 no se ha enterado. Quien busque la 12 acabará en el 14, y la 12 ya es del 13.',
+        },
+        {
+          pieza: 'circulo/n14',
+          texto:
+            'El 11 le pregunta al 14 quién tiene delante. Le dice que el 13, y lo apunta en la primera fila.',
+        },
+        {
+          pieza: 'circulo',
+          texto: 'Ahora la 12 sale bien. Las otras filas se arreglan después, una cada vez.',
+        },
+      ],
+    },
   ],
   omite: [
-    'Las listas de sucesores, que sirven para seguir cuando el siguiente se ha caído.',
+    'Las listas de los que van detrás. Todos tienen la suya, y solo se ve la del 3 cuando le hace falta.',
     'El nodo anterior, que cada uno también apunta y que solo hace falta cuando entra otro.',
   ],
   fuentes: [SUCESOR, DEDOS, BUSCAR],

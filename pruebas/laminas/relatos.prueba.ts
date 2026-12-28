@@ -294,7 +294,6 @@ const SIN_CONTAR = [
   'lam-string-compacta',
   'lam-struct-en-bytes',
   'lam-suma-de-kahan',
-  'lam-tabla-de-dedos',
   'lam-tabla-de-operaciones',
   'lam-tabla-de-renombrado',
   'lam-taxonomia-de-categorias',

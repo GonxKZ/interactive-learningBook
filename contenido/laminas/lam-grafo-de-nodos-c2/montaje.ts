@@ -3,13 +3,14 @@
  * clases de cable: los de cobre llevan datos; los verdes, el permiso para ejecutar, y los gruesos, la memoria. Las líneas
  * del método no están en ningún sitio.
  *
+ * Al tocar una pieza no se separan: nada tapa a nada, y los cables se quedarían sueltos.
+ *
  * En los recorridos pasa algo por cada clase de cable. Los números son los del programa del capítulo, que gasta 3 de un
  * monedero con 8.
  */
 import type { EstadoDelPaso } from '#dominio/montaje/contrato.ts';
 import { suPaso, suRecorrido } from '#dominio/montaje/contrato.ts';
 import { caja, conCamara, flecha, letra } from '#dominio/montaje/formas.ts';
-import type { Mas } from '#dominio/montaje/formas.ts';
 import type { Material, Montaje, Solido, V3 } from '#dominio/montaje/montaje.ts';
 
 const [SALDO, CUANTO] = [8, 3];
@@ -194,14 +195,11 @@ const luzDe = (enCualesEsta: readonly boolean[]): number =>
 
 const ALTO = 1.2;
 const CUERPO = 1.75;
-/** Al despiezarla, cada columna se separa de la anterior. */
-const apartado = (x: number): Mas => ({ aparte: [x * 0.12, 0, 0] });
 
 function bloque(id: Id, estado: Estado): Solido {
   const { texto, x, z, ancho, fondo = FONDO, cuerpo = CUERPO, material } = bloqueDe(id);
   const chico = fondo < FONDO;
   return caja(id, id, [x, 0, z], [ancho, ALTO, fondo], material, {
-    ...apartado(x),
     luz: luzDe(andados(estado).map(({ pieza }) => pieza === id)),
     // Lo que viaja se para delante del nombre.
     impresos: [letra(texto, chico ? 1.6 : cuerpo, chico ? [-0.8, 0] : [0, -1.45])],
@@ -219,7 +217,6 @@ function cable(id: IdDeCable, estado: Estado): readonly Solido[] {
     [hasta.x + llega[0], ALTO + radio * 1.4, hasta.z + llega[1]],
     { radio, arco, material },
     {
-      ...apartado((desde.x + hasta.x) / 2),
       luz: luzDe(andados(estado).map(({ por = [] }) => por.includes(id))),
     },
   );
@@ -279,7 +276,7 @@ function permiso(estado: Estado): Solido {
 
 const solidosDe = (estado: Estado): readonly Solido[] => [
   // Las cuatro salidas de la entrada van en una misma placa.
-  caja('entra', 'entra', [-20.6, -0.4, 0], [10.4, 0.4, 25.4], 'carton', apartado(-20.6)),
+  caja('entra', 'entra', [-20.6, -0.4, 0], [10.4, 0.4, 25.4], 'carton'),
   ...IDS.map((id) => bloque(id, estado)),
   ...Object.keys(CABLES)
     .filter((id): id is IdDeCable => id in CABLES)

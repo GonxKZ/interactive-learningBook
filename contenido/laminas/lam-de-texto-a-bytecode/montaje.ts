@@ -70,9 +70,9 @@ const EN_X: Readonly<Record<Puesto, number>> = {
   bytecode: -14.8,
 };
 const CUERPO = 1.6;
-const aparte = (puesto: Puesto): Mas => ({
-  aparte: [EN_X[puesto] * 0.1, 0, PUESTOS.indexOf(puesto) < 3 ? -1.5 : 1.5],
-});
+/** Al despiezarla, sube todo lo que va unido por el hilo, y abajo quedan las tarjetas y la caja del objeto. */
+const SUBE: V3 = [0, 1.4, 0];
+const ARRIBA: Mas = { aparte: SUBE };
 
 /* ---- El texto ---- */
 
@@ -85,7 +85,7 @@ const IZQUIERDA = -DEL_TEXTO.ancho / 2 + 0.8;
 
 function texto(estado: Estado): readonly Solido[] {
   const [x, z] = [EN_X.texto, FILA.detras];
-  const mas = aparte('texto');
+  const mas = ARRIBA;
   /** El centro de un trozo de renglón, contando las letras que tiene delante. */
   const enRenglon = (renglon: number, columna: number, letras: number): readonly [number, number] => [
     IZQUIERDA + (columna + letras / 2) * AVANZA,
@@ -153,7 +153,7 @@ function piezas(estado: Estado): readonly Solido[] {
         [FICHA.lado, 0.9, FICHA.lado],
         suya ? 'oro' : 'papel',
         {
-          ...aparte('piezas'),
+          ...ARRIBA,
           luz: suya ? luzDeLaCuenta('piezas', estado) : luzDelPuesto('piezas', estado),
           impresos: [letra(ficha, CUERPO)],
         },
@@ -192,7 +192,7 @@ function arbol(estado: Estado): readonly Solido[] {
     const alto = 0.9 + (2 - nudo.nivel) * 0.7;
     return [
       caja(`arbol/${id}`, pieza, en, [2.5, alto, 2.4], esCuenta ? 'oro' : 'papel', {
-        ...aparte('arbol'),
+        ...ARRIBA,
         luz,
         impresos: [letra(suyo, CUERPO)],
       }),
@@ -208,7 +208,7 @@ function arbol(estado: Estado): readonly Solido[] {
               radio: 0.16,
               material: esCuenta && padre !== 'compara' ? 'oro' : 'aluminio',
               luz,
-              ...aparte('arbol'),
+              ...ARRIBA,
             } satisfies Solido,
           ]),
     ];
@@ -283,7 +283,6 @@ function secuencia(estado: Estado): readonly Solido[] {
   const [x, z] = [EN_X.secuencia, FILA.delante];
   return [
     caja('secuencia', 'secuencia', [x, 0, z], [7.6, 0.3, 12.2], 'carton', {
-      ...aparte('secuencia'),
       luz: luzDelPuesto('secuencia', estado),
     }),
     ...tiras(
@@ -292,7 +291,7 @@ function secuencia(estado: Estado): readonly Solido[] {
       SECUENCIA,
       { x, y: 0.3, z, ancho: 6.6 },
       {
-        ...aparte('secuencia'),
+        ...ARRIBA,
         deCuenta: 'multiplicacion-en-la-secuencia',
         luz: luzDelPuesto('secuencia', estado),
         luzDeCuenta: luzDeLaCuenta('secuencia', estado),
@@ -326,7 +325,7 @@ function grafo(estado: Estado): readonly Solido[] {
   if (!esta('grafo', estado)) return [];
   const luz = luzDelPuesto('grafo', estado);
   const [gx, gz] = [EN_X.grafo, FILA.delante];
-  const mas = aparte('grafo');
+  const mas = ARRIBA;
   const salto = (id: string, a: V3): readonly Solido[] =>
     flecha(`grafo/${id}`, 'grafo', [gx + 1.2, 0.6, gz - 1.4], a, { radio: 0.16, arco: 0.8 }, { luz, ...mas });
   return [
@@ -340,7 +339,6 @@ function grafo(estado: Estado): readonly Solido[] {
           [DEL_BLOQUE + 0.8, 0.3, hondo],
           muerto ? 'plastico' : 'carton',
           {
-            ...mas,
             luz: muerto ? 0 : luz,
           },
         ),
@@ -378,10 +376,10 @@ function objeto(estado: Estado): readonly Solido[] {
   if (!esta('bytecode', estado)) return [];
   const luz = luzDelPuesto('bytecode', estado);
   const [x, z] = [EN_X.bytecode, FILA.delante];
-  const mas = aparte('bytecode');
+  const mas = ARRIBA;
   const [ancho, hondo, borde, alto] = [15.4, 11.6, 0.35, 1.2];
   const pared = (id: string, dx: number, dz: number, mide: V3): Solido =>
-    caja(`objeto/${id}`, 'objeto', [x + dx, 0, z + dz], mide, 'cobre', mas);
+    caja(`objeto/${id}`, 'objeto', [x + dx, 0, z + dz], mide, 'cobre');
   /** Los huecos, en fila. Una instrucción que no cabe entera sigue en la de debajo. */
   const huecos = INSTRUCCIONES.flatMap((cuantos, cual) =>
     Array.from({ length: cuantos }, (_, i) => ({ cual, i })),
@@ -405,7 +403,6 @@ function objeto(estado: Estado): readonly Solido[] {
         material(cual),
         {
           ...mas,
-          aparte: [EN_X.bytecode * 0.1, 1.4, 1.5],
           luz: seis ? luzDeLaCuenta('bytecode', estado) : luz,
           impresos: seis ? [letra(SEIS, CUERPO)] : [],
         },
@@ -414,12 +411,10 @@ function objeto(estado: Estado): readonly Solido[] {
     // De qué renglón salió cada instrucción.
     caja('lineas', 'lineas', [x - 2.7, 0.3, z + 3.5], [8.4, 0.5, 2.6], 'papel', {
       ...mas,
-      aparte: [EN_X.bytecode * 0.1, 2.4, 1.5],
       impresos: [letra('líneas', CUERPO, [0, 0], { letra: 'interfaz' })],
     }),
     caja('tamano-de-pila', 'tamano-de-pila', [x + 4.5, 0.3, z + 3.5], [5.2, 0.5, 2.6], 'papel', {
       ...mas,
-      aparte: [EN_X.bytecode * 0.1, 2.4, 1.5],
       impresos: [letra('pila 2', 1.4, [0, 0], { letra: 'interfaz' })],
     }),
     // Con esa tabla se vuelve del bytecode al texto.
@@ -482,13 +477,6 @@ const TRAMOS: readonly Tramo[] = [
     arco: 2.2,
   },
 ];
-/** Al despiezarla, un tramo se aparta lo que hay entre lo de un puesto y lo del otro. */
-function entreMedias(hacia: Puesto): V3 {
-  const [antes = [0, 0, 0], ahora = [0, 0, 0]] = [PUESTOS[PUESTOS.indexOf(hacia) - 1] ?? hacia, hacia].map(
-    (puesto) => aparte(puesto).aparte,
-  );
-  return [(antes[0] + ahora[0]) / 2, (antes[1] + ahora[1]) / 2, (antes[2] + ahora[2]) / 2];
-}
 /** Un tramo que todavía no ha salido espera dentro de la hoja del texto. */
 const DENTRO_DE_LA_HOJA: V3 = [EN_X.texto, 0.2, FILA.detras];
 const hilo = (estado: Estado): readonly Solido[] =>
@@ -500,7 +488,7 @@ const hilo = (estado: Estado): readonly Solido[] =>
       tendida ? de : DENTRO_DE_LA_HOJA,
       a,
       { radio: 0.17, arco, tendida, material: 'oro' },
-      { luz: tendida ? luzDeLaCuenta(hacia, estado) : 0, aparte: entreMedias(hacia) },
+      { luz: tendida ? luzDeLaCuenta(hacia, estado) : 0, aparte: SUBE },
     );
   });
 

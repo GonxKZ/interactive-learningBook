@@ -56,7 +56,7 @@ const EN_X = { pilaDeC: -18.4, archivo: -9.4, total: -1.8, nuevo: 6.5, contar: 1
 const ANCHO = 7.6;
 const enRenglon = (cual: number): number => ATRAS + (cual + 0.5) * RENGLON;
 const interfaz = { letra: 'interfaz' } as const;
-/** Al despiezarla, las casillas se levantan de su placa. */
+/** Al despiezarla, lo que va unido por cables sube junto, y abajo quedan las pilas y la placa de cada marco. */
 const SUBE: V3 = [0, 1.2, 0];
 
 /** Una casilla de un marco. */
@@ -100,12 +100,11 @@ const letrero = (
 
 function pilaDeC({ toca }: Estado): readonly Solido[] {
   const x = EN_X.pilaDeC;
-  const mas: Mas = { aparte: [-2.5, 0, 0] };
+  const mas: Mas = { aparte: SUBE };
   const luz = toca === 'bucle-del-interprete' ? 1 : 0;
   const centro = ATRAS + 5.6;
   return [
     caja('pila-de-c', 'pila-de-c', [x, 0, ATRAS + 8.4], [8.4, SUELO, 17.4], 'carton', {
-      ...mas,
       impresos: ['pila de', 'C'].map((texto, i) => letra(texto, 1.5, [0, 5.3 + i * 1.95], interfaz)),
     }),
     // Quien llamó al bucle es otra función del propio programa en C.
@@ -239,7 +238,7 @@ function fijosDe(
       [x, y, enRenglon(desde + 1)],
       [ancho, 0.3, 3 * RENGLON - 0.1],
       'electrodo',
-      { ...mas, luz: luces.todos, tono: -0.2 },
+      { ...mas, aparte: [0, SUBE[1] / 2, 0], luz: luces.todos, tono: -0.2 },
     ),
     uno('codigo', 'puntero-al-codigo', 0, codigo, luces.todos),
     uno('va', 'instruccion', 1, va, Math.max(luces.va, luces.todos)),
@@ -299,8 +298,8 @@ function generador(estado: Estado): readonly Solido[] {
   const { toca, n, en } = estado;
   const x = EN_X.contar;
   const [suelo, dentro] = [SUELO, SUELO + 0.5];
-  const mas: Mas = { aparte: [2.5, 0, 0] };
-  const deContar: Mas = { aparte: [2.5, 0.8, 0] };
+  // El objeto entero sube con lo que lo señala.
+  const mas: Mas = { aparte: SUBE };
   const viva = toca === 'marco-de-contar' ? 1 : 0;
   const suyas = toca === 'variables-de-contar' || (toca === 'marco-de-total' && n > 1) ? 1 : 0;
   return [
@@ -309,7 +308,7 @@ function generador(estado: Estado): readonly Solido[] {
       impresos: [letra('generador', 1.5, [0, 7.25], interfaz)],
     }),
     casilla('cabecera-del-generador', 'cabecera-del-generador', x, 0, 'cabecera', {
-      aparte: [2.5, 0, -2.6],
+      ...mas,
       ancho: ANCHO + 1.4,
       material: 'aluminio',
       cuerpo: 1.35,
@@ -320,10 +319,10 @@ function generador(estado: Estado): readonly Solido[] {
       [x, suelo, enRenglon(3.9)],
       [ANCHO + 1.4, 0.5, 6.4 * RENGLON],
       'cobre',
-      { ...deContar, luz: viva },
+      { ...mas, luz: viva },
     ),
     casilla('marco-de-contar/nombre', 'marco-de-contar', x, 1.25, 'contar', {
-      ...deContar,
+      ...mas,
       y: dentro,
       material: 'cobre',
       cuerpo: 1.5,
@@ -338,11 +337,11 @@ function generador(estado: Estado): readonly Solido[] {
         va: en === 'contar' ? 'en marcha' : 'YIELD_VALUE',
         luces: { va: 0, todos: viva * 0.5 },
       },
-      { ...deContar, y: dentro },
+      { ...mas, y: dentro },
     ).map((solido): Solido => ({ ...solido, pieza: 'marco-de-contar' })),
     ...['hasta 3', `n ${String(n)}`].map((texto, i) =>
       casilla(`variables-de-contar/${String(i)}`, 'variables-de-contar', x, 5.35 + i, texto, {
-        ...deContar,
+        ...mas,
         y: dentro,
         luz: i === 1 ? suyas : toca === 'variables-de-contar' ? 1 : 0,
       }),
@@ -372,7 +371,7 @@ function cables({ toca, en, nuevo, llama }: Estado): readonly Solido[] {
       enElBucle,
       aQuien[en],
       { radio: 0.24, arco: en === 'contar' ? 5 : 3.4, material: 'estaño' },
-      { luz: cambia },
+      { luz: cambia, aparte: SUBE },
     ),
     ...flecha(
       'marco-anterior/al-archivo',
@@ -388,7 +387,7 @@ function cables({ toca, en, nuevo, llama }: Estado): readonly Solido[] {
       [EN_X.contar - medio + lado, conContar ? deContar : SUELO, enRenglon(4.3)],
       [EN_X.total + medio - lado, arriba + 0.3, enRenglon(0) + 0.3],
       { radio: 0.18, arco: 2.6, tendida: conContar },
-      { luz: toca === 'marco-de-contar' ? 1 : 0 },
+      { luz: toca === 'marco-de-contar' ? 1 : 0, aparte: SUBE },
     ),
     ...flecha(
       'referencia/al-generador',
@@ -396,7 +395,7 @@ function cables({ toca, en, nuevo, llama }: Estado): readonly Solido[] {
       [EN_X.total + medio - lado, arriba, enRenglon(7)],
       [EN_X.contar - medio - 0.7, SUELO + 0.3, enRenglon(7.9)],
       { radio: 0.18, arco: 1.6 },
-      { luz: toca === 'referencia' ? 1 : 0 },
+      { luz: toca === 'referencia' ? 1 : 0, aparte: SUBE },
     ),
     ...flecha(
       'nuevo/anterior/a-total',

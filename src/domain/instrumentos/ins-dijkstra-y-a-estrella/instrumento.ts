@@ -61,7 +61,7 @@ export const mesaDeLaCiudad: Mesa<Configuracion, Estado, Accion, Suceso> = {
           return parte > 0.75 ? 0 : parte > 1 / 3 ? 1 : 2;
         },
         explicacion: ([{ estado: sin }, { estado: con }]) =>
-          `Cierra ${cerradas(con)}, y las dos encuentran un camino de ${String(tarda(con))} segundos${tarda(sin) === tarda(con) ? '' : ' o más'}. Las esquinas que quedan detrás de la salida están cerca, pero desde ellas falta mucho. Suman más que las que llevan hacia B y no llegan a salir de la cola.`,
+          `Cierra ${cerradas(con)}, y las dos encuentran un camino de ${String(tarda(con))} segundos${tarda(sin) === tarda(con) ? '' : ' o más'}. Las esquinas que quedan detrás de la salida están cerca, pero desde ellas falta mucho. Casi todas suman más que las que llevan hacia B, y se quedan esperando en la cola.`,
       },
     },
     {
@@ -86,7 +86,7 @@ export const mesaDeLaCiudad: Mesa<Configuracion, Estado, Accion, Suceso> = {
           return elMismoCamino(una, otra) ? 0 : 1;
         },
         explicacion: ([{ estado: una }, { estado: otra }]) =>
-          `Uno de ${String(tarda(otra))} segundos, y el mejor es de ${String(tarda(una))}. Con 20 por calle, alejarse un poco de la línea recta parece carísimo, y nunca llega a ver que por allí se iba más deprisa. A cambio cierra ${cerradas(otra)} esquinas en vez de ${cerradas(una)}.`,
+          `Uno de ${String(tarda(otra))} segundos, y el mejor es de ${String(tarda(una))}. Con 20 por calle, acercarse a B nunca sube la suma, por lenta que sea la calle. Así que sigue por donde ha empezado, y la esquina por la que iba el camino bueno se queda esperando en la cola. A cambio cierra ${cerradas(otra)} esquinas en vez de ${cerradas(una)}.`,
       },
     },
     {

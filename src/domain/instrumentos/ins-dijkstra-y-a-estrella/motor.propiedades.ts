@@ -2,7 +2,18 @@ import { fc, test as propiedad } from '@fast-check/vitest';
 import { describe, expect, it } from 'vitest';
 import { caminoHasta, cerrar, empezar, tarda, tiemposDeVerdad } from './busqueda.ts';
 import type { Busqueda } from './busqueda.ts';
-import { callesDe, CIUDAD, COLUMNAS, ESQUINAS, FILAS, LLEGADA, manzanas, MUROS, SALIDA } from './ciudad.ts';
+import {
+  callesDe,
+  CIUDAD,
+  COLUMNAS,
+  ESQUINAS,
+  filaDe,
+  FILAS,
+  LLEGADA,
+  manzanas,
+  MUROS,
+  SALIDA,
+} from './ciudad.ts';
 import { mesaDeLaCiudad } from './instrumento.ts';
 import type { Accion, Configuracion, Estado } from './motor.ts';
 
@@ -116,11 +127,32 @@ describe('la búsqueda', () => {
   );
 });
 
+describe('lo que se dice en las respuestas', () => {
+  it('con pista, casi todas las que quedan detrás de la salida se quedan en la cola', () => {
+    const detras = (porCalle: number): number =>
+      con(porCalle).estado.cerradas.filter((una) => filaDe(una) > filaDe(SALIDA)).length;
+    expect([detras(0), detras(10)]).toEqual([COLUMNAS, 1]);
+  });
+
+  it('con 20 por calle, acercarse a la llegada nunca sube la suma', () => {
+    const { cerradas, lleva } = con(20).estado;
+    const sumas = cerradas.map((una) => (lleva[una] ?? NaN) + 20 * manzanas(una, LLEGADA));
+    expect(sumas).toEqual(sumas.toSorted((una, otra) => otra - una));
+    // Va derecho: cada esquina que cierra está una calle más cerca que la anterior.
+    expect(cerradas.map((una) => manzanas(una, LLEGADA))).toEqual([7, 6, 5, 4, 3, 2, 1, 0]);
+    // La primera del camino bueno se ha visto, y no se ha cerrado.
+    const buena = caminoHasta(LLEGADA, con(10).estado)[1] ?? NaN;
+    expect([cerradas.includes(buena), typeof lleva[buena]]).toEqual([false, 'number']);
+  });
+});
+
 describe('cómo se cuenta', () => {
   it('la salida, una cualquiera y la llegada', () => {
     const { dichos } = con(10);
-    expect(dichos[0]).toBe('Se cierra la salida. Por aquí se llega antes a 4 vecinas.');
-    expect(dichos[1]).toMatch(/^Sale la que menos suma, \d+ que se llevan y \d+ que faltan como poco\./u);
+    expect(dichos[0]).toBe('Se cierra la salida. Da un camino mejor a 4 vecinas.');
+    expect(dichos[1]).toMatch(
+      /^Sale la que menos suma, \d+ que se llevan y \d+ que faltan según la pista\./u,
+    );
     expect(dichos.at(-1)).toBe('Sale la llegada. Se tardan 94 segundos, y ha habido que cerrar 14 esquinas.');
     expect(con(0).dichos[1]).toMatch(/^Sale la que está más cerca, a \d+ segundos\./u);
   });

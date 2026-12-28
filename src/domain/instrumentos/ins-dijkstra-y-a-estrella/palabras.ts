@@ -23,11 +23,11 @@ function alCerrar({ sale, porCalle, mejoran, fin }: Hecho & { readonly tipo: 'ci
       ? 'Se cierra la salida.'
       : porCalle === 0
         ? `Sale la que está más cerca, a ${lleva} segundos.`
-        : `Sale la que menos suma, ${lleva} que se llevan y ${falta} que faltan como poco.`;
+        : `Sale la que menos suma, ${lleva} que se llevan y ${falta} que faltan según la pista.`;
   const vecinas =
     mejoran === 0
       ? ' No mejora a ninguna vecina.'
-      : ` Por aquí se llega antes a ${cuantas(mejoran, 'vecina', 'vecinas')}.`;
+      : ` Da un camino mejor a ${cuantas(mejoran, 'vecina', 'vecinas')}.`;
   const atasco = fin === null || fin.llega ? '' : ' Ya no espera ninguna, así que no hay manera de llegar.';
   return `${cual}${vecinas}${atasco}`;
 }

@@ -117,6 +117,7 @@ const CABLES = {
     llega: [3.3, -2.3],
     arco: 1.8,
   },
+  'junta-sale': { de: 'junta', a: 'sale', clase: 'permiso', sale: [3, 0.4], llega: [1.6, -2.3], arco: 1.8 },
   'phi-sale': { de: 'phi', a: 'sale', clase: 'dato', sale: [2.4, 0.4], llega: [-3.7, -1] },
   'guarda-sale': { de: 'guarda', a: 'sale', clase: 'memoria', sale: [3.7, -1], llega: [-3.8, 1.5] },
 } as const satisfies Record<string, Cable>;
@@ -157,6 +158,7 @@ const RECORRIDOS = {
       { pieza: 'si/positivo' },
       { pieza: 'junta', por: ['negativo-junta', 'positivo-junta'] },
       { pieza: 'guarda', por: ['junta-guarda'] },
+      { pieza: 'sale', por: ['junta-sale'] },
     ],
   },
   'la-memoria': {

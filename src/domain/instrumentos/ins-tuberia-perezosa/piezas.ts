@@ -72,6 +72,7 @@ export function cuentaDe(estado: Estado, tuberia: Tuberia, fila: number): string
     return fuente.tipo === 'lista' ? `${pedidos} de ${fuente.valores.length}` : String(pedidos);
   }
   if (etapa === undefined) return estado.fallo === null ? (estado.resultado ?? 'nada aún') : 'excepción';
+  if (llegan === 0) return 'nada aún';
   if (etapa.op === 'limit') return `${siguen} de ${etapa.cuantos}`;
   if (etapa.op === 'map') return String(siguen);
   return etapa.op === 'sorted' && !etapa.yaLoEstan ? `guarda ${llegan - siguen}` : `${siguen} de ${llegan}`;

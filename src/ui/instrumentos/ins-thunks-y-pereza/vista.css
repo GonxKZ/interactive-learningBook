@@ -1,0 +1,183 @@
+/*
+ * La evaluación perezosa. Arriba, la cuenta que se está haciendo, y debajo las cajas. Todo tiene su sitio desde el
+ * principio, y las cajas que no caben se deslizan en el suyo.
+ */
+@layer componentes {
+  .pereza {
+    display: grid;
+    grid-template: auto auto minmax(0, 1fr) / minmax(0, 1fr);
+    gap: var(--e2);
+    box-sizing: border-box;
+    block-size: calc(min(var(--alto-de-dibujo, 20rem), 20rem) + 2 * var(--contorno));
+    font-size: 0.75rem;
+    line-height: 1.125rem;
+    font-variant-numeric: tabular-nums;
+    print-color-adjust: exact;
+  }
+
+  .pereza p {
+    margin: 0;
+    padding: 0;
+  }
+
+  .pereza :is(code, b, i) {
+    padding: 0;
+    background: none;
+    font: inherit;
+  }
+
+  .pereza code {
+    font-family: var(--letra-codigo);
+  }
+
+  .pereza__titulo,
+  .pereza__cuantas {
+    display: flex;
+    gap: var(--e2);
+    justify-content: space-between;
+  }
+
+  .pereza__titulo > b,
+  .pereza__titulo [data-valor],
+  .pereza__cuantas [data-valor] {
+    font-weight: var(--peso-fuerte);
+  }
+
+  .pereza__titulo > span {
+    min-block-size: 1.5rem;
+    line-height: 1.5rem;
+  }
+
+  .pereza__titulo > b {
+    line-height: 1.5rem;
+  }
+
+  /* Tres renglones, que es lo que ocupa una cuenta larga en media página. */
+  .pereza__cuenta {
+    box-sizing: border-box;
+    block-size: calc(3 * 1.125rem + 0.5rem + 2 * var(--trazo-firme));
+    padding: 0.25rem 0.375rem;
+    border: var(--trazo-firme) solid var(--tinta);
+    border-radius: 4px;
+    overflow: hidden auto;
+    overflow-wrap: anywhere;
+  }
+
+  .pereza__cuenta[data-fallo] {
+    background: repeating-linear-gradient(-45deg, var(--acento-suave) 0 4px, transparent 4px 8px);
+  }
+
+  .pereza__cajas {
+    display: grid;
+    grid-template-rows: auto 1.25rem minmax(0, 1fr);
+    min-block-size: 0;
+  }
+
+  .pereza__cuantas {
+    color: var(--tinta-secundaria);
+  }
+
+  .pereza__cuadros {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px;
+    align-content: start;
+    overflow: hidden;
+  }
+
+  .pereza__cuadros > i {
+    box-sizing: border-box;
+    inline-size: 0.5rem;
+    block-size: 0.5rem;
+    border: var(--trazo) solid var(--linea-firme);
+  }
+
+  .pereza__cuadros > i[data-llena] {
+    border-color: var(--acento);
+    background: var(--acento);
+  }
+
+  .pereza__lista {
+    display: grid;
+    grid-auto-rows: max-content;
+    gap: 2px;
+    align-content: start;
+  }
+
+  /* — Una caja ————————————————————————————————————————————————————————————— */
+
+  .pereza__caja {
+    display: grid;
+    grid-template-columns: 2.125rem minmax(0, 1fr);
+    align-items: stretch;
+    box-sizing: border-box;
+    min-block-size: 1.5rem;
+    border: var(--trazo) solid var(--tinta-secundaria);
+    border-radius: 3px;
+    background: var(--papel-elevado);
+  }
+
+  .pereza__caja > b {
+    display: grid;
+    place-items: center;
+    border-inline-end: var(--trazo) solid var(--linea-firme);
+    font-family: var(--letra-codigo);
+  }
+
+  .pereza__caja > code {
+    align-self: center;
+    padding-inline: 0.375rem;
+    overflow-wrap: anywhere;
+  }
+
+  .pereza__caja[data-como='pendiente'] {
+    border-style: dashed;
+    background: var(--papel-hundido);
+  }
+
+  .pereza__caja[data-como='calculandose'] {
+    border: var(--trazo-firme) solid var(--acento);
+    background: repeating-linear-gradient(-45deg, var(--acento-suave) 0 4px, var(--papel-elevado) 4px 8px);
+  }
+
+  .pereza__caja[data-como='hecha'] > b {
+    background: var(--acento-suave);
+  }
+
+  @container vista (min-width: 28rem) {
+    .pereza {
+      font-size: 0.8125rem;
+    }
+  }
+
+  @container vista (max-width: 12rem) {
+    .pereza {
+      display: block;
+      block-size: calc(var(--alto-de-dibujo, 24rem) + 2 * var(--contorno));
+    }
+
+    .pereza__cuenta {
+      block-size: auto;
+      margin-block: var(--e2);
+    }
+
+    .pereza :is(.pereza__titulo, .pereza__cuantas) {
+      flex-wrap: wrap;
+    }
+
+    .pereza__cajas {
+      display: block;
+    }
+
+    .pereza__cuadros {
+      min-block-size: 1.25rem;
+    }
+
+    .pereza .pereza__lista {
+      margin: 0;
+      padding: 0;
+      overflow: visible;
+      background: none;
+    }
+  }
+}

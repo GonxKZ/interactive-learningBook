@@ -72,6 +72,8 @@ export type Hecho =
       readonly funcion: string;
       /** Las cajas nuevas. Si un argumento es una variable, se le da la suya. */
       readonly cajas: readonly number[];
+      /** Los parámetros que la función no usa. Sus cajas no las nombra nadie. */
+      readonly sinUso: readonly string[];
     }
   | { readonly tipo: 'falla'; readonly porQue: string }
   | { readonly tipo: 'acaba' };
@@ -205,7 +207,12 @@ function llamar(
       siguiente: estado.siguiente + nuevas.length,
       veces,
     },
-    hecho: { tipo: 'llama', funcion, cajas: nuevas.map(({ id }) => id) },
+    hecho: {
+      tipo: 'llama',
+      funcion,
+      cajas: nuevas.map(({ id }) => id),
+      sinUso: parametros.filter((nombre) => !libresDe(programa, cuerpo).has(nombre)),
+    },
   };
 }
 

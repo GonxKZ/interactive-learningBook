@@ -23,8 +23,9 @@ const LISTA_LARGA = Array.from(
     `${i + 1}. Con el **hilo** número ${i + 1} van ${'muchos, '.repeat(i % 9)}más de los que _hacen falta_.`,
 ).join('\n');
 
+const COMPARTEN = 'Todos leen y escriben la misma memoria, y cada uno lleva su pila. ';
 /** Con más renglones que su capitular, que si no entraría en el párrafo de debajo. */
-const PRIMERO = `Un proceso puede tener varios hilos. ${'Todos leen y escriben la misma memoria, y cada uno lleva su pila. '.repeat(4)}`;
+const PRIMERO = `Un proceso puede tener varios hilos. ${COMPARTEN.repeat(4)}`;
 
 const PARA_ELEGIR = `<p><label><input type="radio" name="hilos" value="uno" /> Uno</label> <label><input type="radio" name="hilos" value="dos" checked /> Dos</label> <select aria-label="Cuántos procesos"><option>Uno</option><option>Dos</option></select></p>
 
@@ -33,9 +34,9 @@ const PARA_ELEGIR = `<p><label><input type="radio" name="hilos" value="uno" /> U
 /** Una nota va al margen si la siguen dos párrafos, y el segundo puede haber quedado en otra página. */
 const CON_NOTA = `<aside class="ed-nota" data-hueco="margen"><p>Una nota al margen, con sus líneas.</p></aside>
 
-${CON_NOMBRES}
+${COMPARTEN.repeat(8)}
 
-${CON_NOMBRES}`;
+${COMPARTEN.repeat(8)}`;
 
 /** Un elemento propio que ocupa varias páginas. En la copia deja de ser de HTML. */
 const PROPIO = `<ed-larga>${Array.from({ length: 70 }, (_, i) => `<div>Lo que va en el puesto ${i + 1} de una caja muy larga.</div>`).join('')}</ed-larga>`;

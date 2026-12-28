@@ -237,8 +237,12 @@ const lamina: Lamina = {
         { pieza: 'nucleo-cuda', texto: 'En la caja de la GPU pone 4608 núcleos. Son unidades de cálculo.' },
         {
           pieza: 'carril-cpu',
+          texto: 'Contadas igual, la CPU tiene 128, dieciséis en cada uno de sus ocho núcleos.',
+        },
+        {
+          pieza: 'particion',
           texto:
-            'Contadas igual, la CPU tiene 128. Son 16 por núcleo, las mismas cuentas por ciclo que media partición.',
+            'Son las mismas que tiene un solo SM, el que está fuera de su sitio: 32 en cada una de sus cuatro particiones.',
         },
         {
           pieza: 'nucleo-cpu',
@@ -270,7 +274,7 @@ const lamina: Lamina = {
           texto: 'El planificador de su partición elige un warp en cada ciclo, sin que intervenga Linux.',
         },
         {
-          pieza: 'nucleo-cuda',
+          pieza: 'particion',
           texto: 'Las 32 unidades hacen la cuenta de sus 32 hilos y quedan libres para otro warp.',
         },
       ],

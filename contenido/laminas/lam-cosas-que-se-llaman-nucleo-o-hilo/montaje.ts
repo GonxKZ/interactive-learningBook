@@ -26,6 +26,9 @@ const NUCLEOS: Pick<Estado, 'cpu' | 'gpu'> = { cpu: ['8', 'núcleos'], gpu: ['46
 const HILOS: Pick<Estado, 'cpu' | 'gpu'> = { cpu: ['16', 'hilos'], gpu: ['1728', 'warps'] };
 export const REPOSO: Estado = { ...NUCLEOS, luces: [], puesto: false, rejilla: false, elige: false };
 
+/** Las unidades del SM que está fuera, todas a la vez. */
+const EN_UN_SM = 'nucleo-cuda/en-un-sm';
+
 export const estadoDelPaso = pasosDe<Estado>({
   'contar-lo-mismo': [
     { ...REPOSO, luces: ['nucleo-cuda'] },
@@ -34,6 +37,12 @@ export const estadoDelPaso = pasosDe<Estado>({
       cpu: ['128', 'cuentas'],
       gpu: ['4608', 'cuentas'],
       luces: ['carril-cpu'],
+    },
+    {
+      ...REPOSO,
+      cpu: ['128', 'cuentas'],
+      gpu: ['128', 'en un SM'],
+      luces: ['carril-cpu', EN_UN_SM],
     },
     { ...REPOSO, luces: ['nucleo-cpu'] },
     { ...REPOSO, gpu: ['36', 'SM'], luces: ['sm'] },
@@ -151,6 +160,7 @@ function smDeFuera(estado: Estado): readonly Solido[] {
       const x = X_DEL_SM + (cual % 2 === 0 ? -2.85 : 2.85);
       const z = DELANTE + (cual < 2 ? -2.45 : 2.45);
       const suya = elige && cual === 2;
+      const alzadas = suya ? estado.luces.includes('nucleo-cuda') : estado.luces.includes(EN_UN_SM);
       const y = SUELO + 0.3;
       const mas: Mas = { ejemplar: String(cual) };
       return [
@@ -166,10 +176,14 @@ function smDeFuera(estado: Estado): readonly Solido[] {
           ...mas,
           luz: cual === 2 ? luzDe(estado, 'warp', 0.5) : 0,
         }),
-        tacos(`fuera/${String(cual)}/tacos`, 'nucleo-cuda', [x, y, z + 0.95], [8, 4], {
-          ...mas,
-          luz: elige ? (suya ? luzDe(estado, 'nucleo-cuda') : 0) : luzDe(estado, 'nucleo-cuda', 0.6),
-        }),
+        // Las que se cuentan se levantan de su placa.
+        tacos(
+          `fuera/${String(cual)}/tacos`,
+          alzadas ? 'particion' : 'nucleo-cuda',
+          [x, y + (alzadas ? 0.9 : 0), z + 0.95],
+          [8, 4],
+          { ...mas, luz: alzadas ? 1 : elige ? 0 : luzDe(estado, 'nucleo-cuda', 0.6) },
+        ),
       ];
     }),
   ];

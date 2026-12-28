@@ -170,7 +170,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Cuándo lo vuelve a hacer',
         parrafos: [
-          'Cuando el texto ha cambiado. Se ha probado pidiendo cuatro veces el mismo módulo y tocándolo entre la segunda y la tercera. Lo tradujo en la primera y en la tercera, y en las otras dos usó lo que tenía.',
+          'Si el texto cambia, lo guardado ya no vale y hay que traducir otra vez. Se ha probado pidiendo cuatro veces el mismo módulo y tocándolo entre la segunda y la tercera. Lo tradujo en la primera y en la tercera, y en las otras dos usó lo que tenía.',
         ],
       },
       {
@@ -193,7 +193,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'El 0, el 2 y el 5',
         parrafos: [
-          'Dicen en qué byte empieza cada una. La primera ocupa dos, uno para la instrucción y otro para decir con qué número, así que la segunda empieza en el 2. Esa ocupa tres, porque detrás lleva también en qué hueco hay que apuntar [lo que llegue](funciones/visto), y la última está en el 5 y ocupa uno. En total son seis.',
+          'El número de delante dice en qué byte empieza cada instrucción. La primera ocupa dos, uno para la instrucción y otro para decir con qué número, así que la segunda empieza en el 2. Esa ocupa tres, porque detrás lleva también en qué hueco hay que apuntar [lo que llegue](funciones/visto), y la última está en el 5 y ocupa uno. En total son seis.',
         ],
       },
       {
@@ -231,9 +231,9 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'Lo que un procesador hace con circuitos',
+        titulo: 'Sin circuitos que ayuden',
         parrafos: [
-          'Traer la instrucción siguiente, ver cuál es y saltar a lo que toque. Los circuitos que hacen eso solo sirven para las instrucciones del propio procesador, así que con las inventadas hay que hacerlo todo por programa, y repetirlo con cada una.{deutsch p. 298} Cuando lo que toca es una suma, casi todo el tiempo se va en averiguar que es una suma.',
+          'Un procesador tiene circuitos que traen la instrucción siguiente, ven cuál es y saltan a lo que toque. Solo sirven para sus propias instrucciones, así que con las inventadas hay que hacerlo todo por programa, y repetirlo con cada una.{deutsch p. 298} Cuando lo que toca es una suma, casi todo el tiempo se va en averiguar que es una suma.',
         ],
       },
       {
@@ -315,9 +315,9 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'Lo que lleva además del programa',
+        titulo: 'Lo que va dentro sin haberlo escrito',
         parrafos: [
-          '[En C es muy poco](caso:un-programa-en-c), unas rutinas que preparan los argumentos antes de `main` y que al final terminan de escribir lo que se haya quedado a medias. En Go va dentro [todo lo que acompaña al programa](runtime), con su recolector.{nystrom §2.1.8}',
+          'Un ejecutable de C [lleva muy poco de más](caso:un-programa-en-c), unas rutinas que preparan los argumentos antes de `main` y que al final terminan de escribir lo que se haya quedado a medias. En Go va dentro [todo lo que acompaña al programa](runtime), con su recolector.{nystrom §2.1.8}',
         ],
       },
       {
@@ -333,7 +333,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Se empieza como en [la máquina virtual](maquina), interpretando, y mientras tanto se lleva [la cuenta](funciones/contador) de qué funciones se usan más. A la que [llega a la marca](caso:una-funcion-que-se-usa-mucho) se la traduce a código máquina sin parar el programa, y desde entonces quien llame a `suma` va [al código nuevo](funciones/codigo). Así trabajan las máquinas de Java y de JavaScript.',
+          'Se empieza como en [la máquina virtual](maquina), interpretando, y mientras tanto se lleva [la cuenta](funciones/contador) de qué funciones se usan más. A [la quinta llamada](caso:una-funcion-que-se-usa-mucho), que es la marca que hemos puesto aquí, `suma` se traduce a código máquina sin parar el programa, y desde entonces quien la llame va [al código nuevo](funciones/codigo). Así trabajan las máquinas de Java y de JavaScript.',
         ],
       },
       {
@@ -345,13 +345,13 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Cuándo sale a cuenta',
         parrafos: [
-          'En Node se puede apagar, y comparar. Un bucle de cincuenta millones de vueltas gasta nueve veces más sin compilar. Con uno de mil gasta más el que compila, porque el programa acaba antes de que dé tiempo a recuperar lo que ha costado.',
+          'Node deja apagar el compilador, así que se puede comparar. Sin él, un bucle de cincuenta millones de vueltas gasta nueve veces lo que gasta compilando. Con uno de mil gasta más el que compila, porque el programa acaba antes de que dé tiempo a recuperar lo que ha costado.',
         ],
       },
       {
         titulo: 'Cinco llamadas son muy pocas',
         parrafos: [
-          'En la lámina bastan para que la historia quepa en el dibujo. En una máquina de verdad la marca está mucho más arriba, y suele haber dos o tres compiladores, uno que acaba enseguida y otro que se toma más tiempo con lo que más se usa.',
+          'En la lámina bastan para que la historia quepa en el dibujo. En V8 y en la máquina de Java la marca está mucho más arriba, y hay más de un compilador, uno que acaba enseguida y otro que se toma más tiempo con lo que más se usa.',
         ],
       },
     ],
@@ -373,13 +373,13 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Una llamada y un millón de vueltas',
         parrafos: [
-          'En una función así el contador se quedaría en 1 y no se compilaría nunca. HotSpot, la máquina de Java, cuenta también las vueltas de los bucles, y cuando entre llamadas y vueltas se pasa del límite compila la función. El cambio se hace con el bucle en marcha, entrando en el código nuevo por el principio de una vuelta y con las variables como estaban.{paleczny §2}',
+          'Hay funciones a las que se llama una vez y se quedan horas dando vueltas a un bucle. Su contador se quedaría en 1, y no se compilarían nunca. HotSpot, la máquina de Java, cuenta también las vueltas de los bucles, y cuando entre llamadas y vueltas se pasa del límite compila la función. El cambio se hace con el bucle en marcha, entrando en el código nuevo por el principio de una vuelta y con las variables como estaban.{paleczny §2}',
         ],
       },
       {
         titulo: 'Dónde poner la marca',
         parrafos: [
-          'Si está muy abajo se compilan funciones que no se van a volver a usar, y encima se hace con pocas pistas de [qué datos llegan](funciones/visto). Si está muy arriba, lo que se usa mucho pasa demasiado tiempo en el intérprete.',
+          'Con la marca muy abajo se compilan funciones que no se van a volver a usar, y encima se hace con pocas pistas de [qué datos llegan](funciones/visto). Con la marca muy arriba, lo que se usa mucho pasa demasiado tiempo en el intérprete.',
         ],
       },
     ],
@@ -407,7 +407,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Un consejo para quien escribe',
         parrafos: [
-          'Que a una misma función le lleguen siempre datos de la misma clase. Basta una llamada con un texto para que las demás, aunque todas sean de enteros, [dejen de sumarse con una instrucción](caso:llega-un-texto).',
+          'Conviene que a una misma función le lleguen siempre datos de la misma clase. Basta una llamada con un texto para que las demás, aunque todas sean de enteros, [dejen de sumarse con una instrucción](caso:llega-un-texto).',
         ],
       },
     ],
@@ -421,9 +421,9 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'Dieciséis instrucciones y una suma',
+        titulo: 'Para una sola suma',
         parrafos: [
-          'Son las que escribe V8, sin contar la entrada y la salida de la función. Una suma, y las demás miran si `a` y `b` son enteros, los sacan de donde van guardados, comprueban el resultado y lo guardan otra vez. [En C](antes/ejecutable) basta con la que suma, porque allí no hay nada que preguntar.',
+          'V8 traduce `suma` con dieciséis instrucciones, sin contar la entrada y la salida de la función. Una es la que suma, y las demás miran si `a` y `b` son enteros, los sacan de donde van guardados, comprueban el resultado y lo guardan otra vez. [En C](antes/ejecutable) basta con la que suma, porque allí no hay nada que preguntar.',
         ],
       },
       {
@@ -441,7 +441,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Dónde está guardado',
         parrafos: [
-          'En la memoria, y se pierde al cerrar el programa. En el Smalltalk de 1984 se tiraba también si faltaba sitio, porque costaba menos volver a traducir una función que traerla del disco.{deutsch p. 298}',
+          'Este código solo está en la memoria, y se pierde al cerrar el programa. En el Smalltalk de 1984 se podía tirar también si faltaba sitio, porque esperaban que volver a traducir una función saliera más barato que traerla del disco, aunque no llegaron a medirlo.{deutsch pp. 298 y 301}',
         ],
       },
     ],
@@ -457,7 +457,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Por qué instrucción se sigue',
         parrafos: [
-          'Por la 2, que es la del `Add`, y con `a` y `b` donde la máquina espera encontrarlos. Lo dejó apuntado quien compiló, una vez por cada pregunta que puso. Sin esos apuntes habría que empezar la función desde el principio, y lo que ya hubiera hecho se haría dos veces.',
+          'La máquina retoma `suma` por la instrucción 2, que es la del `Add`, y con `a` y `b` donde espera encontrarlos. Lo dejó apuntado quien compiló, una vez por cada pregunta que puso. Sin esos apuntes habría que empezar la función desde el principio, y lo que ya hubiera hecho se haría dos veces.',
         ],
       },
       {
@@ -509,7 +509,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Quién lo hace así',
         parrafos: [
-          'PyPy, que es otra implementación de Python, y LuaJIT. Mozilla también lo tuvo para JavaScript.{bolz pp. 14 y 15}',
+          'Graban trazas PyPy, que es otra implementación de Python, y LuaJIT. Mozilla también lo hizo durante un tiempo con JavaScript.{bolz pp. 14 y 15}',
         ],
       },
     ],
@@ -537,7 +537,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'El lado que no se grabó',
         parrafos: [
-          'En ningún sitio pone qué hacer [con un 10](caso:la-vuelta-del-diez). En la del 3 no pasó, y donde se podía haber ido por allí solo ha quedado [una guarda](trazas/guarda).',
+          'En ningún sitio pone qué hacer [con un 10](caso:la-vuelta-del-diez). En la del 3 no pasó, y donde se podía haber ido por allí solo ha quedado [una guarda](trazas/guarda), que es una pregunta puesta ahí para ver si se sigue por el mismo lado.',
         ],
       },
       {
@@ -571,13 +571,13 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Con mil vueltas en vez de doce',
         parrafos: [
-          'Da enteras 896. De otras cien se sale, que son las 99 que acaban en cero y la última, y cada vez hay que [volver a la máquina](caso:la-vuelta-del-diez), acabar allí y entrar de nuevo. Las cuatro que faltan son las del principio, tres que se dieron antes de grabar y la grabada.',
+          'Si `n` vale mil, este código da enteras 896. De otras cien se sale, que son las 99 que acaban en cero y la última, y cada vez hay que [volver a la máquina](caso:la-vuelta-del-diez), acabar allí y entrar de nuevo. Las cuatro que faltan son las del principio, tres que se dieron antes de grabar y la grabada.',
         ],
       },
       {
         titulo: 'Aquí no compensaría',
         parrafos: [
-          'Grabar y compilar cuesta mucho más que dar doce vueltas. En una máquina de verdad se espera a que el bucle haya dado muchas, igual que [con las funciones](funciones/contador).',
+          'Grabar y compilar cuesta mucho más que dar doce vueltas. En PyPy se espera a que el bucle haya dado muchas, igual que en V8 [con las funciones](funciones/contador).',
         ],
       },
     ],
@@ -598,7 +598,9 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       },
       {
         titulo: 'La segunda falla una vez',
-        parrafos: ['[Cuando `i` llega a 12](caso:el-final-del-bucle), y de esa ya no se vuelve.'],
+        parrafos: [
+          'La del final dice que no [cuando `i` llega a 12](caso:el-final-del-bucle), y de ahí ya no se vuelve.',
+        ],
       },
       {
         titulo: 'Si falla a menudo se graba lo que sigue',

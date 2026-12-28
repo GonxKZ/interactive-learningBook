@@ -215,7 +215,7 @@ describe('lo que compila vueltas', () => {
     const dijo = loQueDijo(caminos, 'vueltas');
     expect(dijo).toContain('mil vueltas con una traza: s = 450000, 896 enteras y 100 salidas');
     expect(dijo).toContain('mil vueltas con otra en la guarda: s = 450000, 992 enteras y 4 salidas');
-    expect(relato('trazas/codigo')).toContain('Da enteras 896. De otras cien se sale');
+    expect(relato('trazas/codigo')).toContain('da enteras 896. De otras cien se sale');
     expect(relato('trazas/guarda')).toContain('solo se vuelve a la máquina cuatro veces');
     expect(2 ** 10).toBe(1024);
   });

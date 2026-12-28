@@ -105,7 +105,7 @@ Las cinco cuentas son de verdad. Esto es lo que escribe el programa en Node con 
 
 <Salida ejemplo="lenguaje-e-implementacion/cinco-caminos" paso="mismo" />
 
-El que recorre el árbol hace treinta visitas para llegar ahí, y la máquina virtual, treinta instrucciones, tres por cada llamada a `suma`. De esas treinta no queda ninguna en el ejecutable de clang. He buscado en su `main` las sumas, las comparaciones y el 56, y solo sale esto:
+Contando solo lo que pasa dentro de `suma`, el que recorre el árbol hace treinta visitas para llegar ahí, y la máquina virtual, treinta instrucciones, tres por cada llamada. Las del bucle van aparte y son más. En el ejecutable de clang no queda ninguna. He buscado en su `main` las sumas, las comparaciones y el 56, y solo sale esto:
 
 <Salida ejemplo="lenguaje-e-implementacion/cinco-caminos" paso="cuenta-hecha" />
 

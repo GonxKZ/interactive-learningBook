@@ -224,9 +224,9 @@ const motas = ({ motas: donde, carga }: EstadoDeCelda): readonly Solido[] =>
 const altura = (tension: number): number => VASO.base + VASO.pared + (VASO.alto - 1.6 * VASO.pared) * tension;
 
 const MITAD = altura(0.5);
-const MASTIL = 14.6;
+const MASTIL = 10.4;
 /** De una lectura a la otra. */
-const MEDIO = -0.3;
+const MEDIO = -3.1;
 
 /** El letrero con una tensión, a su altura, y el índice que lo une con lo que mide. */
 const lectura = (
@@ -237,11 +237,11 @@ const lectura = (
   aparte: V3,
   turno: number,
 ): readonly Solido[] => [
-  caja(`${pieza}/indice`, pieza, [desde + 1, altura(tension) - 0.35, 0.1], [2, 0.7, 0.5], 'aluminio', {
+  caja(`${pieza}/indice`, pieza, [desde + 0.6, altura(tension) - 0.35, 0.1], [1.2, 0.7, 0.5], 'aluminio', {
     aparte,
     turno,
   }),
-  dePie(`${pieza}/lectura`, pieza, [desde + 10.5, altura(tension) - 3.2, 0], [17, 6.4, 0.6], 'papel', {
+  dePie(`${pieza}/lectura`, pieza, [desde + 9.2, altura(tension) - 3.2, 0], [16, 6.4, 0.6], 'papel', {
     renglones: [texto],
     cuerpo: 4,
     aparte,
@@ -273,7 +273,10 @@ function regla(estado: EstadoDeCelda): readonly Solido[] {
       DEL_CONDENSADOR.aparte,
       DEL_CONDENSADOR.turno,
     ),
-    ...lectura('linea-de-bit', MASTIL + 0.6, bit, enVoltios(bit), DE_LA_LINEA.aparte, DE_LA_LINEA.turno),
+    // Con todo apagado, en la línea no hay nada que medir.
+    ...(corriente
+      ? lectura('linea-de-bit', MASTIL + 0.6, bit, enVoltios(bit), DE_LA_LINEA.aparte, DE_LA_LINEA.turno)
+      : []),
     caja(
       'linea-de-bit/pie-de-la-regla',
       'linea-de-bit',
@@ -282,12 +285,12 @@ function regla(estado: EstadoDeCelda): readonly Solido[] {
       'aluminio',
       DE_LA_LINEA,
     ),
-    caja('linea-de-bit/regla', 'linea-de-bit', [MASTIL, 5.8, 0], [1.2, 38, 1.2], 'aluminio', DE_LA_LINEA),
-    caja('mitad', es, [-9.6, MITAD - 0.25, -0.55], [47.2, 0.5, 0.5], 'cobre', {
+    caja('linea-de-bit/regla', 'linea-de-bit', [MASTIL, 5.8, 0], [1.2, 40, 1.2], 'aluminio', DE_LA_LINEA),
+    caja('mitad', es, [-11.7, MITAD - 0.25, -0.55], [43, 0.5, 0.5], 'cobre', {
       luz: corriente ? 0.5 : 0,
       ...DEL_CONDENSADOR,
     }),
-    dePie('mitad/letrero', es, [MEDIO, MITAD - 3, 0], [23, 6, 0.6], 'papel', {
+    dePie('mitad/letrero', es, [MEDIO, MITAD - 3, 0], [22, 6, 0.6], 'papel', {
       renglones: [dice],
       cuerpo: 4,
       ...DEL_CONDENSADOR,
@@ -296,9 +299,9 @@ function regla(estado: EstadoDeCelda): readonly Solido[] {
       ? []
       : [
           caja('cuando/pie', suya, [MEDIO, MITAD + 0.25, -0.55], [0.8, 5, 0.5], 'aluminio', DEL_CONDENSADOR),
-          dePie('cuando', suya, [MEDIO, MITAD + 5, 0], [26.4, 11, 0.6], 'papel', {
+          dePie('cuando', suya, [MEDIO, MITAD + 5, 0], [24.4, 11, 0.6], 'papel', {
             renglones: cuando,
-            cuerpo: 3.8,
+            cuerpo: 3.6,
             ...DEL_CONDENSADOR,
           }),
         ]),
@@ -509,14 +512,15 @@ const celdaDeSeis = ({ anillo, lineas, abierta, dice }: EstadoDeSeis): readonly 
     ...cruzados('anillo', 'anillo', [SEIS, SUELO_DE_SEIS, -2], 16, anillo, delAnillo, 0.4),
     ...LADOS.flatMap(({ lado, cual, acceso, letrero }): readonly Solido[] => {
       const x = SEIS + lado * 19.5;
+      const rotulo = SEIS + lado * 8 - 1.5;
       const aparte: V3 = [lado * 7, 6, 4];
       return [
         // Detrás del anillo, cada letrero al lado del que es, y por encima de los cables.
-        caja(`${letrero}/pie`, 'anillo', [SEIS + lado * 8, SUELO_DE_SEIS, -15], [0.8, 5, 0.5], 'aluminio', {
+        caja(`${letrero}/pie`, 'anillo', [rotulo, SUELO_DE_SEIS, -15], [0.8, 5, 0.5], 'aluminio', {
           aparte: delAnillo,
           turno: 0.4,
         }),
-        dePie(letrero, 'anillo', [SEIS + lado * 8, SUELO_DE_SEIS + 5, -14.6], [15.4, 6, 0.6], 'papel', {
+        dePie(letrero, 'anillo', [rotulo, SUELO_DE_SEIS + 5, -14.6], [15.4, 6, 0.6], 'papel', {
           renglones: [enVoltios(anillo[cual])],
           cuerpo: 3.6,
           aparte: delAnillo,

@@ -17,20 +17,29 @@ const lamina: Lamina = {
   metros: 0.3,
   omite: [
     'El ordenador en el que se han hecho las medidas del capítulo tiene un solo zócalo. El segundo se dibuja para explicar qué es NUMA.',
-    'De los núcleos de cada procesador se dibujan cuatro. El del libro tiene ocho.',
+    'De los núcleos de cada procesador se dibujan cuatro, y uno es mayor que los demás porque es el que se abre. El del libro tiene ocho.',
     'La red que une los núcleos dentro del chip se dibuja como un anillo. Cada fabricante la hace a su manera, y no siempre lo publica.',
     'Las distancias no guardan proporción. Un procesador mide un par de centímetros y la placa, unos treinta.',
     'Faltan el disco, el puente que reúne los dispositivos lentos y la alimentación.',
     'El búfer y el anillo de fichas se dibujan enormes. Dentro de la memoria no se verían.',
+    'La tabla de la IOMMU está de verdad en la memoria. Aquí se dibuja a su lado para poder leerla.',
+    'Los hilos que cruzan la placa marcan por dónde acaba de pasar algo. No son cables.',
   ],
   fuentes: [
-    drepper('§2 y figuras 2.1 a 2.3, pp. 3-4; §5.4, pp. 45-46; §6.1, p. 47'),
-    guiaDeDma('«CPU and DMA addresses», «Types of DMA mappings» y «Using Streaming DMA mappings»'),
-    ldd3('cap. 15, pp. 440-449'),
-    ostep('§36.5, pp. 6-7'),
+    drepper(
+      '§2 y figuras 2.1 a 2.3, pp. 3-4; §2.3, p. 13; §5.2, p. 44; §5.4 y figura 5.2, pp. 45-46; §6.1, p. 47; §6.3.5, pp. 64-65',
+    ),
+    zen4('§2.6.2, p. 17; §2.13.4 y §2.13.5, pp. 43-44'),
+    { recurso: '02-bakhvalov-2024-perf-book-2ed', lugar: '§3.5.1, p. 50' },
     nodos('«What is NUMA?»'),
+    ostep('§36.1, pp. 1-3; §36.4 a §36.6, pp. 5-8'),
+    ldd3('cap. 15, pp. 413, 425 y 440-450; cap. 17, pp. 525-526'),
+    guiaDeDma(
+      '«CPU and DMA addresses», «What memory is DMA’able?», «Types of DMA mappings» y «Using Streaming DMA mappings»',
+    ),
     a100('pp. 17 y 53'),
     consejosDeCuda('§10.1, pp. 31-33'),
+    { recurso: '17-2012-harris-optimize-data-transfers', lugar: '«Pinned Host Memory»' },
   ],
   piezas: [
     {
@@ -727,12 +736,12 @@ const lamina: Lamina = {
         {
           pieza: 'caches-propias',
           texto:
-            'La línea se queda en sus cachés. Los otros 32 bytes ya están aquí, y leerlos no costará nada.',
+            'La línea se queda en sus cachés, así que los otros 32 bytes ya están aquí y leerlos no costará casi nada.',
         },
         {
           pieza: 'nucleo',
           texto:
-            'Escribe los 32 que ha leído en el destino, que tampoco está en ninguna caché. Con eso cambia media línea. La otra media hay que conservarla, porque el núcleo no sabe si también se va a pisar.',
+            'Escribe los 32 que ha leído en el destino, que tampoco está en ninguna caché. Con eso cambia media línea, y la otra media hay que conservarla, porque el núcleo no sabe si también se va a pisar.',
         },
         {
           pieza: 'controlador-de-memoria',
@@ -775,7 +784,7 @@ const lamina: Lamina = {
         {
           pieza: 'caches-propias',
           texto:
-            'Si el programa la lee a continuación, tiene que bajar a por ella. El viaje que se había ahorrado lo gasta ahora.',
+            'Si el programa la lee a continuación tiene que bajar a por ella, y el viaje que se había ahorrado lo gasta ahora.',
         },
       ],
     },
@@ -835,7 +844,7 @@ const lamina: Lamina = {
         {
           pieza: 'controlador-de-memoria',
           texto:
-            'Los dos llegan al mismo sitio, y el controlador no distingue a uno de otro. Ha pasado el de la red y el núcleo espera.',
+            'Los dos llegan al mismo sitio, y el controlador no distingue a uno de otro. Esta vez ha pasado antes el de la red, y el núcleo espera.',
         },
         {
           pieza: 'nucleo',
@@ -918,7 +927,7 @@ const lamina: Lamina = {
         },
         {
           pieza: 'enlace',
-          texto: 'Si solo hay cuatro conectados, todo sigue funcionando. Cabe la mitad.',
+          texto: 'Si solo hay cuatro conectados todo sigue funcionando, pero cabe la mitad.',
         },
       ],
     },
@@ -929,7 +938,7 @@ const lamina: Lamina = {
         {
           pieza: 'bufer',
           texto:
-            'El controlador reserva un hueco para un paquete que todavía no ha llegado. Está vacío, y fijado para que nadie lo cambie de sitio.',
+            'El controlador de la tarjeta, que es un programa del sistema, reserva un hueco para un paquete que todavía no ha llegado. Está vacío, y fijado para que nadie lo cambie de sitio.',
         },
         {
           pieza: 'anillo',
@@ -1026,7 +1035,10 @@ const lamina: Lamina = {
           texto:
             'Llega el noveno. No queda ficha que diga dónde dejarlo, y se queda en la tarjeta, que tiene un poco de memoria suya.',
         },
-        { pieza: 'tarjeta-de-red', texto: 'Ahí cabe poco. El núcleo no vuelve a tiempo, y se pierde.' },
+        {
+          pieza: 'tarjeta-de-red',
+          texto: 'Ahí cabe poco. Como el núcleo no vuelve a tiempo, el paquete se pierde.',
+        },
         {
           pieza: 'nucleo',
           texto: 'El núcleo lee por fin tres paquetes, y sus fichas vuelven a estar listas.',
@@ -1041,7 +1053,7 @@ const lamina: Lamina = {
         {
           pieza: 'aviso',
           texto:
-            'Con un aviso por paquete, el núcleo suelta cada vez lo que tiene entre manos. Por un cable de 1 Gbit/s llegan hasta 80\u202f000 paquetes de 1500 bytes por segundo, uno cada 12 microsegundos.',
+            'Con un aviso por paquete, el núcleo suelta cada vez lo que tiene entre manos. Por un cable de 1 Gbit/s llegan unos 80\u202f000 paquetes de 1500 bytes por segundo, uno cada 12 microsegundos.',
         },
         {
           pieza: 'aviso',
@@ -1239,7 +1251,7 @@ const lamina: Lamina = {
         },
         {
           pieza: 'dma-de-gpu',
-          texto: 'El motor de copia va a buscarla ahí. No le ayuda nadie.',
+          texto: 'El motor de copia va a buscarla ahí sin que le ayude nadie.',
         },
         {
           pieza: 'enlace',
@@ -1274,7 +1286,7 @@ const lamina: Lamina = {
           pieza: 'dma-de-gpu',
           texto: 'El motor de copia lee directamente del búfer. El núcleo está con otra cosa.',
         },
-        { pieza: 'enlace', texto: 'Cruza a 13,3 GB/s. Caben 15,75.' },
+        { pieza: 'enlace', texto: 'Cruza a 13,3 GB/s, cerca de los 15,75 que caben.' },
         { pieza: 'memoria-de-gpu', texto: 'Son 40 milisegundos en vez de 102.' },
       ],
     },

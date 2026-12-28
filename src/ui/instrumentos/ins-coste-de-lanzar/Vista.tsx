@@ -21,7 +21,7 @@ import { alcance, camino, tramosDe } from './raya.ts';
 
 type Props = PropsDeVista<typeof costeDeLanzar>;
 
-const NOMBRES: Readonly<Record<Manera, string>> = { codigo: 'Códigos', excepcion: 'Excepción' };
+const NOMBRES: Readonly<Record<Manera, string>> = { codigo: 'Códigos', excepcion: 'Lanzar' };
 const MANERAS = ['codigo', 'excepcion'] as const;
 const ACABAN = ['bien', 'mal'] as const;
 
@@ -40,10 +40,8 @@ function Precios({ estado, sucesos, pieza }: Pick<Props, 'estado' | 'sucesos' | 
       <span className="coste-niveles">{niveles === 1 ? 'A un nivel' : `A ${niveles} niveles`}</span>
       <span>si va bien</span>
       <span>si falla</span>
-      <span>en total</span>
       {MANERAS.map((manera) => {
         const otra = manera === 'codigo' ? 'excepcion' : 'codigo';
-        const total = gastadas(estado, manera);
         return (
           <div key={manera} className="coste-renglon">
             <span className="coste-nombre">{NOMBRES[manera]}</span>
@@ -63,15 +61,6 @@ function Precios({ estado, sucesos, pieza }: Pick<Props, 'estado' | 'sucesos' | 
                 </span>
               );
             })}
-            <span
-              className="coste-precio"
-              data-manera={manera}
-              style={parteDe(total, gastadas(estado, otra))}
-              {...pieza(manera)}
-            >
-              <b data-valor>{numeroEscrito(total)}</b>
-              <i aria-hidden />
-            </span>
           </div>
         );
       })}
@@ -93,7 +82,9 @@ function LaCuenta({ estado, paso, pasos, pieza }: Pick<Props, 'estado' | 'paso' 
       <div className="coste-raya">
         <div aria-hidden>
           <svg viewBox="0 0 100 100" preserveAspectRatio="none">
-            <path className="coste-lleno" d={`${raya}V50Z`} />
+            {/* Lo de encima del cero lleva el color de la excepción, y lo de debajo, el de los códigos. */}
+            <path className="coste-gana-la-excepcion" d={`${raya}V50Z`} />
+            <path className="coste-ganan-los-codigos" d={`${raya}V50Z`} />
             <path d={raya} />
           </svg>
         </div>
@@ -114,10 +105,23 @@ function LaCuenta({ estado, paso, pasos, pieza }: Pick<Props, 'estado' | 'paso' 
   );
 }
 
+/** Lo que han ejecutado entre todas las llamadas. */
+const LosTotales = ({ estado, pieza }: Pick<Props, 'estado' | 'pieza'>) => (
+  <p className="coste-totales">
+    <span>en total</span>
+    {MANERAS.map((manera) => (
+      <span key={manera} data-manera={manera} {...pieza(manera)}>
+        <i aria-hidden /> <b data-valor>{numeroEscrito(gastadas(estado, manera))}</b>
+      </span>
+    ))}
+  </p>
+);
+
 const Vista = ({ estado, sucesos, paso, pasos, pieza }: Props) => (
   <Dibujo paso={paso}>
     <Precios estado={estado} sucesos={sucesos} pieza={pieza} />
     <LaCuenta estado={estado} paso={paso} pasos={pasos} pieza={pieza} />
+    <LosTotales estado={estado} pieza={pieza} />
   </Dibujo>
 );
 

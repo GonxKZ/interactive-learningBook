@@ -1,0 +1,199 @@
+@import '../formas/formas.css';
+
+@layer componentes {
+  /* Cada clase tiene su trama, y los turnos y los montones se ven sin leer. */
+  .virtual-trama {
+    display: grid;
+    place-items: center;
+    box-sizing: border-box;
+    min-block-size: 1.5rem;
+    padding: 0;
+    border: var(--trazo) solid var(--tinta-secundaria);
+    background: var(--papel-elevado);
+    font-size: var(--letra-de-dato);
+    line-height: 1;
+  }
+
+  .virtual-trama[data-clase='1'] {
+    background: repeating-linear-gradient(-45deg, var(--linea-firme) 0 1.5px, var(--papel-elevado) 1.5px 6px);
+  }
+
+  .virtual-trama[data-clase='2'] {
+    border-color: var(--acento);
+    background: var(--acento-suave);
+  }
+
+  .virtual-trama[data-clase='3'] {
+    border-color: var(--tinta);
+    background: var(--tinta-secundaria);
+    color: var(--papel-elevado);
+  }
+
+  /* Sobre las rayas la letra necesita su trozo de papel. */
+  .virtual-trama > b {
+    padding: 1px 3px;
+    font-weight: var(--peso-fuerte);
+  }
+
+  .virtual-trama[data-clase='1'] > b {
+    background: var(--papel-elevado);
+  }
+
+  /* — La lista ————————————————————————————————————————————————————————————————— */
+
+  .virtual-lista {
+    display: grid;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    gap: 2px var(--e1);
+  }
+
+  .virtual-objeto {
+    display: grid;
+    gap: 1px;
+    text-align: center;
+  }
+
+  .virtual-objeto > i {
+    block-size: 0.875rem;
+    color: var(--tinta-secundaria);
+    font-size: 0.6875rem;
+    font-style: normal;
+    line-height: 0.875rem;
+  }
+
+  .virtual-objeto[data-ha-ido='mal'] > i {
+    color: var(--tinta);
+    font-weight: var(--peso-fuerte);
+  }
+
+  .virtual-objeto[data-actual] > .virtual-trama {
+    outline: var(--trazo-firme) solid var(--acento);
+    outline-offset: 1px;
+  }
+
+  /* — El procesador ———————————————————————————————————————————————————————————— */
+
+  .virtual-procesador {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--e3);
+    align-items: start;
+    min-block-size: 6.75rem;
+  }
+
+  .virtual-procesador small,
+  .virtual-funcion > small {
+    color: var(--tinta-secundaria);
+    font-size: var(--cuerpo-rotulo);
+  }
+
+  .virtual-recuerdo {
+    display: grid;
+    gap: var(--e1);
+    justify-items: start;
+  }
+
+  .virtual-ultima {
+    display: grid;
+    box-sizing: border-box;
+    min-block-size: 1.5rem;
+    inline-size: 3rem;
+    border: 1px dashed var(--linea-firme);
+  }
+
+  .virtual-ultima > .virtual-trama {
+    margin: -1px;
+  }
+
+  .virtual-parejas {
+    display: grid;
+    grid-template-columns: repeat(4, 2.25rem);
+    gap: 2px;
+  }
+
+  .virtual-parejas > span {
+    box-sizing: border-box;
+    block-size: 1.1875rem;
+    border: 1px dashed var(--linea-firme);
+  }
+
+  .virtual-parejas .virtual-trama {
+    min-block-size: 0;
+    block-size: 1.1875rem;
+    margin: -1px;
+    font-size: var(--letra-chica);
+  }
+
+  .virtual-parejas > [data-ahora] {
+    outline: var(--trazo-firme) solid var(--acento);
+  }
+
+  .virtual-fallos {
+    display: grid;
+    justify-items: end;
+  }
+
+  .virtual-fallos > b {
+    font-family: var(--letra-codigo);
+    font-size: 1.25rem;
+    font-weight: var(--peso-fuerte);
+  }
+
+  /* — Las funciones ———————————————————————————————————————————————————————————— */
+
+  .virtual-funciones {
+    display: grid;
+    grid-template-rows: 1.5rem auto;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0 var(--e2);
+  }
+
+  /* Una bandera clavada en la función por la que apuesta. */
+  .virtual-bandera {
+    position: relative;
+    grid-row: 1;
+    align-self: start;
+    justify-self: center;
+    padding-inline: 0.375rem;
+    background: var(--acento-suave);
+    font-size: var(--cuerpo-rotulo);
+    line-height: 1.125rem;
+    white-space: nowrap;
+  }
+
+  .virtual-bandera[data-clase]::after {
+    position: absolute;
+    inset-block-start: 100%;
+    inset-inline-start: calc(50% - 5px);
+    border: 5px solid transparent;
+    border-block-start-color: var(--acento);
+    border-block-end: 0;
+    content: '';
+  }
+
+  .virtual-funcion {
+    display: grid;
+    grid-row: 2;
+    text-align: center;
+  }
+
+  .virtual-funcion > .virtual-trama {
+    min-block-size: 1.75rem;
+  }
+
+  .virtual-funcion[data-marca='activa'] > .virtual-trama {
+    outline: var(--trazo-firme) solid var(--acento);
+    outline-offset: 1px;
+  }
+
+  /* Lo que había empezado y no era. */
+  .virtual-funcion[data-tirada] > small {
+    text-decoration: line-through;
+    text-decoration-thickness: 2px;
+  }
+
+  .virtual-funcion[data-tirada] > .virtual-trama {
+    border-style: dashed;
+    opacity: 0.55;
+  }
+}

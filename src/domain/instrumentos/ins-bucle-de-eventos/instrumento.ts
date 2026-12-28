@@ -139,8 +139,8 @@ export const mesaDelBucle: Mesa<Configuracion, Estado, Accion, Suceso> = {
         segun: 'esta-historia',
         hastaElHorizonte: true,
         correcta: ([{ estado }]) => (estado.escrito.length > 0 ? 0 : 1),
-        explicacion: () =>
-          'Cada vez que sale `otra` deja en la cola otra igual, así que la cola no llega a estar vacía. En Node el programa se quedaría así para siempre, con el procesador ocupado.',
+        explicacion: ([{ estado }]) =>
+          `Cada vez que sale \`otra\` deja en la cola otra igual, así que la cola no llega a estar vacía. En estos pasos se ha apuntado ${Math.max(0, ...Object.values(estado.apuntadas))} veces, y el reloj sigue en ${estado.ahora} ms. En Node el programa se quedaría así para siempre, con el procesador ocupado.`,
       },
     },
   ],

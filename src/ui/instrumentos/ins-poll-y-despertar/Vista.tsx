@@ -243,7 +243,10 @@ function Vista({ estado, anterior, paso, pieza }: Props) {
   );
 }
 
-type Paso = { readonly anterior: Props['estado']; readonly estado: Props['estado'] };
+interface Paso {
+  readonly anterior: Props['estado'];
+  readonly estado: Props['estado'];
+}
 
 /** El despertador va de quien pregunta al temporizador, y al usarlo sale de ahí el turno. Lo escrito sale del futuro. */
 export function viajes({ anterior, estado }: Paso): readonly Viaje[] {

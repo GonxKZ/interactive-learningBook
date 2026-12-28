@@ -77,8 +77,7 @@ const programa: fc.Arbitrary<string> = fc
     let van = 0;
     return [
       ...cuerpos.map(
-        (cuerpo, numero) =>
-          `${esAsincrona(numero) ? 'async ' : ''}function f${numero}() { ${String(cuerpo)} }`,
+        (cuerpo, numero) => `${esAsincrona(numero) ? 'async ' : ''}function f${numero}() { ${cuerpo} }`,
       ),
       ...principal.map((una) => `${una};`),
     ]

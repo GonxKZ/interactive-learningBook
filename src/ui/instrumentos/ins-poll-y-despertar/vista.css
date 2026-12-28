@@ -331,7 +331,7 @@
 
   .despertar__salida {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 8.5rem), 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 8rem), 1fr));
     align-content: start;
     box-sizing: border-box;
     /* De dos en dos, las líneas que habrá al final. */
@@ -362,7 +362,7 @@
   }
 
   /* En media página, cada línea en su renglón. */
-  @container vista (max-width: 17.5rem) {
+  @container vista (max-width: 16.99rem) {
     .despertar__salida {
       block-size: calc(var(--lineas) * 1.5rem + 0.5rem);
     }

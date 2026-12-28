@@ -54,9 +54,10 @@
     grid-area: sitios;
     grid-template-columns: subgrid;
     color: var(--tinta-secundaria);
-    padding-block-end: 2px;
+    align-items: end;
+    padding-block: 0.125rem;
     font-size: 0.6875rem;
-    line-height: 1.125rem;
+    line-height: 0.75rem;
     text-align: center;
   }
 

@@ -48,8 +48,15 @@
     display: grid;
     grid-area: programa;
     align-content: start;
-    /* Renglones enteros: el último que se ve no sale cortado. */
+    /* Renglones enteros. Con un relleno por debajo asomaría el siguiente, cortado. */
     max-block-size: round(down, 100%, var(--renglon));
+    margin-block: 0;
+    padding-block: 0;
+  }
+
+  /* El contorno por dentro, que por fuera lo cortaría lo que se desliza. */
+  .bucle__programa > [data-pieza] {
+    outline-offset: -2px;
   }
 
   .bucle__linea {

@@ -109,10 +109,10 @@ function Monton({ estado, pieza }: ConPieza) {
           <span
             key={funcion}
             className="corutinas__objeto"
-            data-como={sin.marcos.includes(funcion) ? 'en marcha' : 'a medias'}
+            data-como={signoDe(sin, funcion)}
             {...pieza(idEnElMonton(funcion))}
           >
-            <Signo como={sin.marcos.includes(funcion) ? 'en marcha' : 'a medias'} />
+            <Signo como={signoDe(sin, funcion)} />
           </span>
         ) : (
           <i key={funcion} aria-hidden="true" />
@@ -149,8 +149,8 @@ function Vista({ estado, pieza }: Props) {
         sin pila
       </p>
       <p className="corutinas__sitios" aria-hidden="true">
-        <span>propia</span>
-        <span>ajena</span>
+        <span>la suya</span>
+        <span>la del consumidor</span>
         <span>montón</span>
       </p>
       <span className="corutinas__quien">consumidor</span>

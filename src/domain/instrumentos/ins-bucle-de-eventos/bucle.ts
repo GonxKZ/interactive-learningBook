@@ -197,7 +197,10 @@ function cumplir(borrador: Borrador, promesa: number): void {
 /** Cuando una función acaba, su promesa se cumple. Si ha devuelto otra, antes tiene que cumplirse esa. */
 function resolver(borrador: Borrador, promesa: number | null, devuelta: number | null): void {
   if (promesa === null) return;
-  if (devuelta === null) return cumplir(borrador, promesa);
+  if (devuelta === null) {
+    cumplir(borrador, promesa);
+    return;
+  }
   borrador.micro = [
     ...borrador.micro,
     { ...apuntar(borrador, 'enlace'), clase: 'enlace', de: devuelta, promesa },
@@ -290,7 +293,8 @@ function ejecutar(borrador: Borrador, marco: Marco, sentencia: Sentencia): void 
       const texto = sentencia.textos.map((uno) => textoDe(uno, marco.valores)).join(' ');
       borrador.escrito = [...borrador.escrito, texto];
       borrador.hechos.push({ tipo: 'escribe', texto });
-      return poner(borrador, hecha);
+      poner(borrador, hecha);
+      break;
     }
     case 'temporizador': {
       const { funcion, milisegundos } = sentencia;
@@ -301,16 +305,19 @@ function ejecutar(borrador: Borrador, marco: Marco, sentencia: Sentencia): void 
       const antes = borrador.temporizadores.filter((otro) => otro.vence <= vence);
       borrador.temporizadores = [...antes, suyo, ...borrador.temporizadores.slice(antes.length)];
       borrador.hechos.push({ tipo: 'temporizador', tarea: suyo.id, milisegundos });
-      return poner(borrador, hecha);
+      poner(borrador, hecha);
+      break;
     }
     case 'cumplida':
-      return poner(borrador, { ...hecha, recibida: colgar(borrador, marco, sentencia.detras) });
+      poner(borrador, { ...hecha, recibida: colgar(borrador, marco, sentencia.detras) });
+      break;
     case 'llama':
-      return llamar(borrador, marco, sentencia, sentencia.detras.length > 0);
+      llamar(borrador, marco, sentencia, sentencia.detras.length > 0);
+      break;
     case 'espera': {
       const { funcion, valores } = sentencia;
-      if (funcion === null) return parar(borrador, marco, null);
-      return llamar(borrador, marco, { funcion, valores }, true);
+      if (funcion === null) parar(borrador, marco, null);
+      else llamar(borrador, marco, { funcion, valores }, true);
     }
   }
 }
@@ -318,8 +325,10 @@ function ejecutar(borrador: Borrador, marco: Marco, sentencia: Sentencia): void 
 /** Lo que le falta a una sentencia que ha llamado a otra función, cuando el control vuelve. */
 function rematar(borrador: Borrador, marco: Marco): void {
   const sentencia = sentenciaDe(borrador, marco);
-  if (sentencia?.tipo !== 'llama')
-    return parar(borrador, marco, sentencia?.tipo === 'espera' ? sentencia.funcion : null);
+  if (sentencia?.tipo !== 'llama') {
+    parar(borrador, marco, sentencia?.tipo === 'espera' ? sentencia.funcion : null);
+    return;
+  }
   const recibida = colgar(borrador, marco, sentencia.detras, sentencia.funcion);
   poner(borrador, { ...marco, sentencia: marco.sentencia + 1, recibida, aMedias: false });
 }
@@ -385,7 +394,10 @@ export function queToca(estado: Estado): Toca | null {
 function empezar(borrador: Borrador, tarea: Tarea): void {
   if (tarea.clase === 'enlace') {
     const { de, promesa } = tarea;
-    if (de === null) return cumplir(borrador, promesa);
+    if (de === null) {
+      cumplir(borrador, promesa);
+      return;
+    }
     const aviso: Tarea = { ...apuntar(borrador, 'aviso'), clase: 'enlace', de: null, promesa };
     borrador.hechos.push({ tipo: 'enlaza', ...cuandoSeCumpla(borrador, de, aviso) });
     return;

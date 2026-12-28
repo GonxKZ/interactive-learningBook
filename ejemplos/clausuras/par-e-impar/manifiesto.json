@@ -1,0 +1,21 @@
+{
+  "id": "clausuras/par-e-impar",
+  "titulo": "Dos funciones que se llaman la una a la otra",
+  "archivos": [
+    "parimpar.py"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Cuándo se van las dos",
+      "orden": "python3 parimpar.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[False, False]"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,9 +1,10 @@
 /**
- * El sprite, la máscara, la imagen y la paleta, uno al lado de otro.
+ * El sprite, la máscara y la imagen, uno al lado de otro, y delante lo que hace falta para moverla: la nave por tramos, lo
+ * que se guarda de debajo, la cuenta de la dirección y la paleta.
  *
  * La máscara es una plantilla de las de pintar: una hoja con el hueco de la nave, y debajo, los unos. En la imagen, la nave
- * se mete en el cielo, y al levantarla se ve el agujero que ha dejado. Delante van los números de dos píxeles, uno de la
- * nave y otro de la esquina, con lo que les pasa al llegar a la máscara.
+ * se mete en el cielo, y al levantarla se ve el agujero que ha dejado. Qué enseña cada casilla lo decide `casos.ts`, que
+ * escribe en ella como lo haría el programa.
  *
  * Una unidad es un centímetro de papel, y un píxel, algo más de medio.
  */
@@ -12,70 +13,45 @@ import type { EstadoDelPaso } from '#dominio/montaje/contrato.ts';
 import { caja, conCamara, flecha, letra, pasosDe } from '#dominio/montaje/formas.ts';
 import type { Mas } from '#dominio/montaje/formas.ts';
 import type { Material, Montaje, Solido, V3 } from '#dominio/montaje/montaje.ts';
+import {
+  ALTO,
+  ANCHO,
+  AQUI,
+  bordesDe,
+  caeEn,
+  CASOS,
+  CIELO,
+  CRUZADA,
+  DEL_ALA,
+  direccionDe,
+  EN_EL_BORDE,
+  esDeFuera,
+  esDeLaNave,
+  ESQUINA,
+  LADO,
+  NAVE,
+  NEGRO,
+  nombreDe,
+  numeroEn,
+  PAISAJE,
+  REPOSO,
+  sePinta,
+  sitioDe,
+  TRAMOS,
+  trozosDe,
+} from './casos.ts';
+import type { Estado, Pieza, Punto, Sitio, Tramo } from './casos.ts';
 
-/** Un punto visto desde arriba. */
-type V2 = readonly [x: number, z: number];
-
-export interface Estado {
-  /** Cuántos píxeles del rectángulo se han mirado ya, fila a fila. Con todos, la nave está pintada entera. */
-  readonly mirados: number;
-  readonly luces: readonly string[];
-}
-
-const LADO = 16;
-const TODOS = LADO * LADO;
-
-/** La nave. Cada letra es un número de color en hexadecimal, y el punto, un sitio en el que no hay nave. */
-export const NAVE = [
-  '.......FF.......',
-  '.......FF.......',
-  '......FFFF......',
-  '......FEEF......',
-  '......FEEF......',
-  '.....FFEEFF.....',
-  '.....FFFFFF.....',
-  '....FFF22FFF....',
-  '....FFF22FFF....',
-  '...FFFF22FFFF...',
-  '..2FFFF22FFFF2..',
-  '.22FFFF22FFFF22.',
-  '.22FFFFFFFFFF22.',
-  '.....888888.....',
-  '......E66E......',
-  '.......EE.......',
-] as const;
-
-/** El píxel de la nave que se sigue, y el de la esquina. */
-export const DE_LA_NAVE = { columna: 8, fila: 5 } as const;
-const ESQUINA = { columna: 0, fila: 0 } as const;
-const lugarDe = ({ columna, fila }: { readonly columna: number; readonly fila: number }): number =>
-  fila * LADO + columna;
-
-export const REPOSO: Estado = { mirados: TODOS, luces: [] };
-const A_MEDIAS: Estado = { mirados: lugarDe(DE_LA_NAVE), luces: [] };
-const RECIEN_PINTADO: Estado = { mirados: lugarDe(DE_LA_NAVE) + 1, luces: [] };
-
-const PASOS: Readonly<Record<string, readonly Estado[]>> = {
-  'uno-que-se-pinta': [
-    { ...A_MEDIAS, luces: ['opaco'] },
-    { ...A_MEDIAS, luces: ['opaco', 'uno'] },
-    { ...A_MEDIAS, luces: ['posicion'] },
-    { ...RECIEN_PINTADO, luces: ['uno', 'pintado'] },
-    { ...RECIEN_PINTADO, luces: ['pintado', 'paleta'] },
-  ],
-  'uno-que-se-salta': [
-    { ...REPOSO, luces: ['hueco'] },
-    { ...REPOSO, luces: ['hueco', 'cero'] },
-    { ...REPOSO, luces: ['cero', 'respetado'] },
-  ],
-};
-export const estadoDelPaso = pasosDe(PASOS) satisfies EstadoDelPaso<Estado>;
+export type { Estado } from './casos.ts';
+export { REPOSO } from './casos.ts';
+export const estadoDelPaso = pasosDe(CASOS) satisfies EstadoDelPaso<Estado>;
 
 /**
  * Las dieciséis primeras casillas de la paleta del VGA, con el material que más se parece a cada color. El metal refleja lo
  * que tiene al lado y no sale igual en el sprite que en la imagen, así que los de la nave y los del cielo no son de metal.
  */
-const PALETA: readonly (readonly [Material, number])[] = [
+type Pintura = readonly [Material, number];
+const PALETA: readonly Pintura[] = [
   ['resina', 0],
   ['silicio', -0.6],
   ['laca', 0.1],
@@ -93,63 +69,38 @@ const PALETA: readonly (readonly [Material, number])[] = [
   ['electrodo', -0.05],
   ['papel', 0.4],
 ];
-const LUNA = 7;
-const CIELO = 8;
-const HIERBA = 10;
-const BLANCO = 15;
-const pintura = (numero: number): readonly [Material, number] => PALETA[numero] ?? ['papel', 0];
-const numeroDe = (letraDe: string): number => Number.parseInt(letraDe, LADO);
+const OCASO: Pintura = ['cobre', -0.5];
+const pintura = (numero: number, { ocho }: Estado): Pintura =>
+  numero === CIELO && ocho === 'ocaso' ? OCASO : (PALETA[numero] ?? ['papel', 0]);
 
 // — Dónde va cada cosa —————————————————————————————————————————————————————————————————————————————————————————
 
 const PIXEL = 0.55;
-/** La fila 0 del sprite y la de la máscara están a la altura de la 24 de la imagen, que es donde cae la nave. */
+/** La primera fila del sprite y la de la máscara están a la altura de la fila 1 de la imagen, que es donde cae la nave. */
 const ARRIBA = -5.2;
-const ANCHO = LADO * PIXEL;
-const EN_X = { sprite: -15.9, mascara: -5.9, imagen: 1.9, paleta: 19.3 } as const;
-/** El trozo de imagen que se dibuja: empieza en la columna 34 y en la fila 23, y la esquina de la nave es la (40, 24). */
-const IMAGEN = { columnas: 27, filas: 18, desde: [34, 23], esquina: [40, 24] } as const;
+const LARGO = LADO * PIXEL;
+const EN_X = { sprite: -15.9, mascara: -5.9, imagen: 1.9 } as const;
 const DELANTE = { nave: 5.35, esquina: 7.2 } as const;
+/** Donde empieza la segunda fila de cosas. */
+const ABAJO = 9.3;
 const BANDEJA = 0.35;
 const MARGEN = 0.35;
 
 /** La esquina de arriba a la izquierda de cada rejilla, para contar píxeles desde ella. */
-const ORIGEN: Readonly<Record<'sprite' | 'mascara' | 'imagen', V2>> = {
-  sprite: [EN_X.sprite - ANCHO / 2, ARRIBA],
-  mascara: [EN_X.mascara - ANCHO / 2, ARRIBA],
-  imagen: [EN_X.imagen + (IMAGEN.esquina[0] - IMAGEN.desde[0]) * PIXEL, ARRIBA],
-};
+const ORIGEN = {
+  sprite: [EN_X.sprite - LARGO / 2, ARRIBA],
+  mascara: [EN_X.mascara - LARGO / 2, ARRIBA],
+  imagen: [EN_X.imagen, ARRIBA - PIXEL],
+  tramos: [EN_X.sprite - LARGO / 2, ABAJO],
+  guardado: [EN_X.mascara - LARGO / 2, ABAJO],
+} as const satisfies Readonly<Record<string, Punto>>;
 type Rejilla = keyof typeof ORIGEN;
 
-const centroDe = (rejilla: Rejilla, columna: number, fila: number, y: number): V3 => [
+const centroDe = (rejilla: Rejilla, { columna, fila }: Sitio, y: number): V3 => [
   ORIGEN[rejilla][0] + (columna + 0.5) * PIXEL,
   y,
   ORIGEN[rejilla][1] + (fila + 0.5) * PIXEL,
 ];
-
-/** Los tramos seguidos de un mismo color, fila a fila. El píxel que se sigue y el de la esquina van sueltos. */
-interface Tramo {
-  readonly fila: number;
-  readonly desde: number;
-  readonly cuantos: number;
-  readonly letra: string;
-}
-const TRAMOS: readonly Tramo[] = NAVE.flatMap((renglon, fila) => {
-  const tramos: Tramo[] = [];
-  Array.from(renglon).forEach((cual, columna) => {
-    const ultimo = tramos.at(-1);
-    const suelto = [DE_LA_NAVE, ESQUINA].some(
-      (uno) => uno.fila === fila && (uno.columna === columna || uno.columna === columna - 1),
-    );
-    if (ultimo?.letra === cual && !suelto)
-      tramos[tramos.length - 1] = { ...ultimo, cuantos: ultimo.cuantos + 1 };
-    else tramos.push({ fila, desde: columna, cuantos: 1, letra: cual });
-  });
-  return tramos;
-});
-const esElSeguido = ({ fila, desde }: Tramo): boolean =>
-  fila === DE_LA_NAVE.fila && desde === DE_LA_NAVE.columna;
-const esLaEsquina = ({ fila, desde }: Tramo): boolean => fila === ESQUINA.fila && desde === ESQUINA.columna;
 
 /** Las baldosas de un tramo, todas iguales y seguidas. */
 const baldosas = (
@@ -157,78 +108,87 @@ const baldosas = (
   pieza: IdPieza,
   rejilla: Rejilla,
   { fila, desde, cuantos }: Tramo,
-  { y, alto, numero }: { y: number; alto: number; numero: number | null },
+  { y, alto, de: [material, tono] }: { y: number; alto: number; de: Pintura },
   mas: Mas,
-): Solido => {
-  const [material, tono] = numero === null ? (['oxido', -0.8] as const) : pintura(numero);
-  return {
-    ...caja(id, pieza, centroDe(rejilla, desde, fila, y), [PIXEL - 0.05, alto, PIXEL - 0.05], material, {
-      tono,
-      ...mas,
-    }),
-    copias: { cuantas: [cuantos, 1, 1], paso: [PIXEL, 0, 0] },
-  };
-};
+): Solido => ({
+  ...caja(
+    id,
+    pieza,
+    centroDe(rejilla, { columna: desde, fila }, y),
+    [PIXEL - 0.05, alto, PIXEL - 0.05],
+    material,
+    { tono, ...mas },
+  ),
+  copias: { cuantas: [cuantos, 1, 1], paso: [PIXEL, 0, 0] },
+});
+/** Lo que no se ve está guardado dentro de la tabla que tiene debajo. */
+const GUARDADO = { y: 0.05, alto: 0.1 } as const;
 
-/**
- * El borde de lo que hay pintado de la nave, contando los píxeles desde su esquina y en el sentido del reloj. Cada fila es
- * un solo tramo, así que basta con bajar por la derecha y subir por la izquierda.
- */
-export function silueta(mirados: number): readonly V2[] {
-  const filas = NAVE.flatMap((renglon, fila) => {
-    const [desde, hasta] = [renglon.search(/[^.]/u), renglon.replace(/\.+$/u, '').length];
-    const quedan = Math.min(hasta, mirados - fila * LADO);
-    return quedan > desde ? [{ fila, desde, hasta: quedan }] : [];
-  });
-  const borde = [
-    ...filas.flatMap(({ fila, hasta }): readonly V2[] => [
-      [hasta, fila],
-      [hasta, fila + 1],
-    ]),
-    ...filas.toReversed().flatMap(({ fila, desde }): readonly V2[] => [
-      [desde, fila + 1],
-      [desde, fila],
-    ]),
-  ];
-  // Sobran los puntos en los que el borde no gira.
-  return borde.filter((punto, i) => {
-    const [antes, luego] = [borde.at(i - 1) ?? punto, borde[(i + 1) % borde.length] ?? punto];
-    return (
-      !(antes[0] === punto[0] && punto[0] === luego[0]) && !(antes[1] === punto[1] && punto[1] === luego[1])
-    );
-  });
-}
-
-const luzDe = ({ luces }: Estado, ...nombres: readonly string[]): number =>
-  nombres.some((uno) => luces.includes(uno)) ? 1 : 0;
+const hay = (nombres: readonly Pieza[], ...cuales: readonly Pieza[]): boolean =>
+  cuales.some((uno) => nombres.includes(uno));
+const luzDe = ({ luces }: Estado, ...cuales: readonly Pieza[]): number => (hay(luces, ...cuales) ? 1 : 0);
 /** La luz del píxel que se sigue y la de su hilo. Con más, tiñen la nave entera y no se sabe cuál es. */
 const POCA = 0.4;
+/** Y la de las bandejas, que son grandes. */
+const DE_BANDEJA = 0.18;
+
+const esElMismo = (uno: Sitio, otro: Sitio): boolean =>
+  uno.columna === otro.columna && uno.fila === otro.fila;
+const empieza = ({ fila, desde }: Tramo): Sitio => ({ columna: desde, fila });
+/** Si con esta regla se mira píxel a píxel. */
+const pregunta = ({ regla }: Estado): boolean => regla === 'mascara' || regla === 'reservado';
+
+/** El centro de cada columna de números. En la imagen, debajo de la nave. */
+const EN_LA_FILA = {
+  sprite: EN_X.sprite,
+  mascara: EN_X.mascara,
+  imagen: ORIGEN.imagen[0] + AQUI.columna * PIXEL + LARGO / 2,
+} as const;
 
 /** El número de un píxel, en grande, delante de su rejilla, y el hilo que va hasta él. */
 function enGrande(
   id: string,
   pieza: IdPieza,
-  { texto, rejilla, cual, y }: { texto: string; rejilla: Rejilla; cual: 'nave' | 'esquina'; y: number },
+  {
+    texto,
+    rejilla,
+    cual,
+    hasta,
+    suelto = false,
+  }: {
+    texto: string;
+    rejilla: keyof typeof EN_LA_FILA;
+    cual: 'nave' | 'esquina';
+    hasta: V3;
+    /** Si no hay ningún sitio al que llevar el hilo. */
+    suelto?: boolean;
+  },
   luz: number,
 ): readonly Solido[] {
-  const { columna, fila } = cual === 'nave' ? DE_LA_NAVE : ESQUINA;
-  const [px, , pz] = centroDe(rejilla, columna, fila, y);
-  const [x, z] = [enLaFila(rejilla), DELANTE[cual]];
-  const hilo = (trozo: string, en: V3, hasta: V3, arco = 0): Solido => ({
+  const [px, y, pz] = hasta;
+  const [x, z] = [EN_LA_FILA[rejilla], DELANTE[cual]];
+  /** Sin nada que decir, la tarjeta se queda en nada. */
+  const seVe = texto !== '';
+  const tendido = seVe && !suelto;
+  const hilo = (trozo: string, en: V3, fin: V3, arco = 0): Solido => ({
     id: `${id}-${trozo}`,
     pieza,
     forma: 'hilo',
-    en,
-    hasta,
-    radio: 0.05,
-    arco,
+    en: tendido ? en : [x, 0.01, z],
+    hasta: tendido ? fin : [x, 0.02, z],
+    radio: tendido ? 0.05 : 0.001,
+    arco: tendido ? arco : 0,
     material: 'cobre',
     luz: POCA * luz,
     turno: 0,
   });
   const fuera = px - PIXEL / 2 - MARGEN - 0.25;
   return [
-    caja(id, pieza, [x, 0, z], [2.2, 0.35, 1.6], 'papel', { luz, impresos: [letra(texto, 1.3)], turno: 0 }),
+    caja(id, pieza, [x, 0, z], seVe ? [2.4, 0.35, 1.6] : [0.02, 0.01, 0.02], 'papel', {
+      luz,
+      impresos: seVe ? [letra(texto, texto.length > 2 ? 1.05 : 1.3)] : [],
+      turno: 0,
+    }),
     ...(cual === 'nave'
       ? [hilo('hilo', [px, y + 0.05, pz + PIXEL / 2], [x, 0.35, z - 0.8], 0.7)]
       : // El de la esquina baja por el borde de fuera. En la imagen no tiene por dónde, y no lleva hilo.
@@ -237,189 +197,360 @@ function enGrande(
         : [
             hilo('sale', [px - PIXEL / 2, y + 0.08, pz], [fuera, 0.2, pz]),
             hilo('hilo', [fuera, 0.2, pz], [fuera, 0.2, z]),
-            hilo('codo', [fuera, 0.2, z], [x - 1.1, 0.2, z]),
+            hilo('codo', [fuera, 0.2, z], [x - 1.2, 0.2, z]),
           ]),
   ];
 }
 
-/** El centro de cada columna de números. En la imagen, debajo de la nave. */
-const enLaFila = (rejilla: Rejilla): number => ORIGEN[rejilla][0] + ANCHO / 2;
+const bandeja = (
+  id: Pieza,
+  rejilla: 'sprite' | 'mascara' | 'tramos' | 'guardado',
+  alto: number,
+  luz: number,
+  [material, tono]: Pintura = ['plastico', 0.2],
+): Solido =>
+  caja(
+    id,
+    id,
+    [ORIGEN[rejilla][0] + LARGO / 2, 0, ORIGEN[rejilla][1] + LARGO / 2],
+    [LARGO + 2 * MARGEN, alto, LARGO + 2 * MARGEN],
+    material,
+    { tono, luz: DE_BANDEJA * luz, turno: 0 },
+  );
 
 function sprite(estado: Estado): readonly Solido[] {
-  const fuera = BANDEJA;
+  const { cabina, sigue, alza } = estado;
   return [
-    caja(
-      'sprite',
-      'sprite',
-      [EN_X.sprite, 0, ARRIBA + ANCHO / 2],
-      [ANCHO + 0.7, BANDEJA, ANCHO + 0.7],
-      'plastico',
-      {
-        tono: 0.2,
-        turno: 0,
-      },
-    ),
+    bandeja('sprite', 'sprite', BANDEJA, luzDe(estado, 'sprite')),
     ...TRAMOS.map((tramo): Solido => {
-      const id = `sprite-${String(tramo.fila)}-${String(tramo.desde)}`;
-      if (tramo.letra === '.')
+      const id = `sprite-${nombreDe(tramo)}`;
+      const aqui = empieza(tramo);
+      if (!esDeLaNave(aqui)) {
+        const levantado = esElMismo(aqui, ESQUINA) && hay(alza, 'hueco');
         return baldosas(
           id,
           'hueco',
           'sprite',
           tramo,
-          { y: fuera, alto: 0.14, numero: null },
-          {
-            luz: esLaEsquina(tramo) ? luzDe(estado, 'hueco') : 0,
-            turno: 0,
-          },
+          { y: BANDEJA, alto: levantado ? 0.7 : 0.14, de: ['oxido', -0.8] },
+          { luz: esElMismo(aqui, ESQUINA) ? luzDe(estado, 'hueco') : 0, turno: 0 },
         );
+      }
+      const numero = numeroEn(aqui, cabina);
+      const seSigue = esElMismo(aqui, sigue);
+      // Los seis que llevan el mismo número que el cielo, y el que se está mirando.
+      const levantado = (numero === CIELO && hay(alza, 'sprite')) || (seSigue && hay(alza, 'opaco'));
       return baldosas(
         id,
         'opaco',
         'sprite',
         tramo,
-        { y: fuera, alto: esElSeguido(tramo) ? 0.6 : 0.42, numero: numeroDe(tramo.letra) },
-        { luz: esElSeguido(tramo) ? POCA * luzDe(estado, 'opaco') : 0, aparte: [0, 1.5, 0], turno: 0.3 },
+        { y: BANDEJA, alto: levantado ? 1.15 : seSigue ? 0.6 : 0.42, de: pintura(numero, estado) },
+        { luz: seSigue ? POCA * luzDe(estado, 'opaco') : 0, aparte: [0, 1.5, 0], turno: 0.3 },
       );
     }),
     ...enGrande(
       'opaco-numero',
       'opaco',
-      { texto: '14', rejilla: 'sprite', cual: 'nave', y: BANDEJA + 0.5 },
+      {
+        texto: String(numeroEn(sigue, cabina)),
+        rejilla: 'sprite',
+        cual: 'nave',
+        hasta: centroDe('sprite', sigue, BANDEJA + (hay(alza, 'opaco') ? 1.05 : 0.5)),
+      },
       luzDe(estado, 'opaco'),
     ),
     ...enGrande(
       'hueco-numero',
       'hueco',
-      { texto: '0', rejilla: 'sprite', cual: 'esquina', y: BANDEJA },
+      { texto: '0', rejilla: 'sprite', cual: 'esquina', hasta: centroDe('sprite', ESQUINA, BANDEJA) },
       luzDe(estado, 'hueco'),
     ),
   ];
 }
 
-/** Los unos, debajo, y encima la plantilla con el hueco de la nave. */
+/** Lo que contesta la máscara, o la comparación con el 0 si no la hay. Sin preguntar, nada. */
+function respuesta(estado: Estado, sitio: Sitio): string {
+  if (estado.regla === 'mascara') return esDeLaNave(sitio) ? '1' : '0';
+  if (estado.regla !== 'reservado') return '';
+  return numeroEn(sitio, estado.cabina) === NEGRO ? '= 0' : '≠ 0';
+}
+
+/** Los unos, debajo, y encima la plantilla con el hueco de la nave. Si no se usa, queda la bandeja vacía. */
 function mascara(estado: Estado): readonly Solido[] {
   const pieza = 'mascara';
-  const z = ARRIBA + ANCHO / 2;
-  const lado = ANCHO + 2 * MARGEN;
-  const hueco = silueta(TODOS).map(([columna, fila]): V2 => [
-    columna * PIXEL - ANCHO / 2,
-    fila * PIXEL - ANCHO / 2,
-  ]);
-  const uno = centroDe('mascara', DE_LA_NAVE.columna, DE_LA_NAVE.fila, BANDEJA);
-  const cero = centroDe('mascara', ESQUINA.columna, ESQUINA.fila, BANDEJA + 0.4);
+  const z = ARRIBA + LARGO / 2;
+  const medio = LARGO / 2 + MARGEN;
+  const puesta = estado.regla === 'mascara';
+  const fondo = BANDEJA - 0.1;
+  const { sigue, alza } = estado;
+  const contorno: readonly Punto[] = [
+    [-medio, -medio],
+    [medio, -medio],
+    [medio, medio],
+    [-medio, medio],
+  ];
+  const hueco = LA_NAVE_ENTERA.map(([x, zz]): Punto => [x * PIXEL - LARGO / 2, zz * PIXEL - LARGO / 2]);
   return [
-    caja('mascara', pieza, [EN_X.mascara, 0, z], [lado, BANDEJA - 0.1, lado], 'plastico', {
-      tono: 0.2,
-      turno: 0,
-    }),
+    bandeja('mascara', 'mascara', fondo, luzDe(estado, 'mascara')),
     // Los unos: un tramo por fila, porque la nave no tiene huecos por dentro.
     ...NAVE.map((renglon, fila): Solido => {
       const desde = renglon.search(/[^.]/u);
-      return {
-        ...caja(
-          `mascara-unos-${String(fila)}`,
-          pieza,
-          centroDe('mascara', desde, fila, BANDEJA - 0.1),
-          [PIXEL - 0.05, 0.1, PIXEL - 0.05],
-          'papel',
-          { tono: 0.4, turno: 0 },
-        ),
-        copias: { cuantas: [renglon.replaceAll('.', '').length, 1, 1], paso: [PIXEL, 0, 0] },
-      };
+      return baldosas(
+        `mascara-unos-${String(fila)}`,
+        pieza,
+        'mascara',
+        { fila, desde, cuantos: renglon.replaceAll('.', '').length },
+        { ...(puesta ? { y: fondo, alto: 0.1 } : GUARDADO), de: ['papel', 0.4] },
+        { luz: 0.2 * luzDe(estado, 'mascara'), turno: 0 },
+      );
     }),
     {
       id: 'plantilla',
       pieza,
       forma: 'hoja',
-      en: [EN_X.mascara, BANDEJA, z],
-      grosor: 0.4,
+      en: [EN_X.mascara, puesta ? BANDEJA : 0.05, z],
+      grosor: puesta ? 0.4 : 0.05,
       material: 'carton',
       tono: -0.1,
-      hoja: {
-        // La nave llega a la primera fila y a la última, y el recorte necesita un borde alrededor.
-        contorno: [
-          [-lado / 2, -lado / 2],
-          [lado / 2, -lado / 2],
-          [lado / 2, lado / 2],
-          [-lado / 2, lado / 2],
-        ],
-        huecos: [hueco],
-      },
+      luz: 0.15 * luzDe(estado, 'mascara'),
+      // La nave llega a la primera fila y a la última, y el recorte necesita un borde alrededor.
+      hoja: { contorno, huecos: [hueco] },
       aparte: [0, 2.2, 0],
       turno: 0.3,
     },
-    caja('mascara-uno', pieza, uno, [PIXEL, 0.12, PIXEL], 'cobre', {
-      tono: 0.3,
-      luz: POCA * luzDe(estado, 'uno'),
-      turno: 0,
-    }),
-    caja('mascara-cero', pieza, cero, [PIXEL, 0.08, PIXEL], 'plastico', {
-      tono: 0.7,
-      luz: luzDe(estado, 'cero'),
-      aparte: [0, 2.2, 0],
-      turno: 0.3,
-    }),
+    caja(
+      'mascara-uno',
+      pieza,
+      centroDe('mascara', sigue, puesta ? BANDEJA : 0.05),
+      [PIXEL, !puesta ? 0.1 : hay(alza, 'uno') ? 0.8 : 0.12, PIXEL],
+      'cobre',
+      { tono: 0.3, luz: POCA * luzDe(estado, 'uno'), turno: 0 },
+    ),
+    caja(
+      'mascara-cero',
+      pieza,
+      centroDe('mascara', ESQUINA, puesta ? BANDEJA + 0.4 : 0.05),
+      [PIXEL, !puesta ? 0.1 : hay(alza, 'cero') ? 0.55 : 0.08, PIXEL],
+      'plastico',
+      { tono: 0.7, luz: luzDe(estado, 'cero'), aparte: [0, 2.2, 0], turno: 0.3 },
+    ),
     ...enGrande(
       'uno-numero',
       pieza,
-      { texto: '1', rejilla: 'mascara', cual: 'nave', y: BANDEJA + 0.1 },
+      {
+        texto: respuesta(estado, sigue),
+        rejilla: 'mascara',
+        cual: 'nave',
+        hasta: centroDe('mascara', sigue, BANDEJA + (hay(alza, 'uno') ? 0.7 : 0.1)),
+        suelto: !puesta,
+      },
       luzDe(estado, 'uno'),
     ),
     ...enGrande(
       'cero-numero',
       pieza,
-      { texto: '0', rejilla: 'mascara', cual: 'esquina', y: BANDEJA + 0.4 },
+      {
+        texto: respuesta(estado, ESQUINA),
+        rejilla: 'mascara',
+        cual: 'esquina',
+        hasta: centroDe('mascara', ESQUINA, BANDEJA + 0.4),
+        suelto: !puesta,
+      },
       luzDe(estado, 'cero'),
     ),
   ];
 }
 
-/** Lo que hay delante del cielo: la luna, unas estrellas y dos lomas. Se cuentan desde la esquina de la imagen. */
-const PAISAJE: readonly (Omit<Tramo, 'letra'> & { readonly numero: number })[] = [
-  ...[
-    [20, 2],
-    [19, 4],
-    [18, 6],
-    [18, 6],
-    [19, 4],
-    [20, 2],
-  ].map(([desde = 0, cuantos = 0], fila) => ({ fila: fila + 2, desde, cuantos, numero: LUNA })),
-  ...[
-    [2, 1],
-    [4, 5],
-    [1, 9],
-    [8, 3],
-    [15, 1],
-    [25, 1],
-    [25, 9],
-    [23, 12],
-  ].map(([desde = 0, fila = 0]) => ({ fila, desde, cuantos: 1, numero: BLANCO })),
-  { fila: 14, desde: 2, cuantos: 4, numero: HIERBA },
-  { fila: 15, desde: 1, cuantos: 7, numero: HIERBA },
-  { fila: 16, desde: 0, cuantos: 9, numero: HIERBA },
-  { fila: 17, desde: 0, cuantos: 11, numero: HIERBA },
-  { fila: 15, desde: 21, cuantos: 4, numero: HIERBA },
-  { fila: 16, desde: 19, cuantos: 8, numero: HIERBA },
-  { fila: 17, desde: 17, cuantos: 10, numero: HIERBA },
-];
+/** El borde de la nave entera, contado en píxeles desde su esquina. */
+const LA_NAVE_ENTERA: readonly Punto[] =
+  bordesDe(
+    Array.from({ length: LADO * LADO }, (_, i) => ({
+      numero: 1,
+      de: esDeLaNave({ columna: i % LADO, fila: Math.floor(i / LADO) }) ? 'nave' : 'fuera',
+    })),
+    LADO,
+    (de) => de === 'nave',
+  )[0] ?? [];
 
 /** Al despiezar, el cielo se levanta un poco, y con él lo que está encima. */
 const CON_EL_CIELO = { aparte: [0, 0.9, 0], turno: 0.2 } as const satisfies Mas;
+const DE_LA_NAVE_SOLA = TRAMOS.filter((tramo) => esDeLaNave(empieza(tramo)));
+/** Un recorte tan pequeño que no se ve, para lo que en este momento no está. */
+const NADA: readonly Punto[] = [
+  [-0.01, -0.01],
+  [0.01, -0.01],
+  [0.01, 0.01],
+  [-0.01, 0.01],
+];
 
+/** Lo que ha escrito el programa en la imagen, y lo que queda de lo que había. */
 function imagen(estado: Estado): readonly Solido[] {
-  const { mirados } = estado;
-  const [ancho, fondo] = [IMAGEN.columnas * PIXEL, IMAGEN.filas * PIXEL];
-  const [x0, z0] = [EN_X.imagen, ARRIBA - PIXEL];
+  const { sigue, alza, en, cabina } = estado;
+  const [ancho, fondo] = [ANCHO * PIXEL, ALTO * PIXEL];
+  const [x0, z0] = ORIGEN.imagen;
   const [x, z] = [x0 + ancho / 2, z0 + fondo / 2];
-  const [hojaDelCielo, tono] = pintura(CIELO);
-  const agujero = silueta(mirados).map(([columna, fila]): V2 => [
-    ORIGEN.imagen[0] + columna * PIXEL - x,
-    ORIGEN.imagen[1] + fila * PIXEL - z,
-  ]);
-  const [columna, fila] = IMAGEN.esquina;
-  const [ex, , ez] = centroDe('imagen', 0, 0, 0);
-  const [esquinaX, esquinaZ] = [ex - PIXEL / 2, ez - PIXEL / 2];
+  const [hojaDelCielo, tono] = pintura(CIELO, estado);
+  const enElPapel = (borde: readonly Punto[]): readonly Punto[] =>
+    borde.map(([px, pz]) => [px * PIXEL - ancho / 2, pz * PIXEL - fondo / 2]);
+  const escrito = bordesDe(estado.imagen, ANCHO, (de) => de.startsWith('a-') || de.startsWith('b-'));
+  const negro = bordesDe(estado.imagen, ANCHO, (de) => de === 'a-negro');
+  const trozos = trozosDe(estado.imagen, ANCHO);
+  const luzDelCielo = 0.05 * luzDe(estado, 'fondo');
+  /** Una hoja fina, separada de la tabla: el agujero de la nave se ve hondo. */
+  const hoja = (
+    id: string,
+    pieza: IdPieza,
+    contorno: readonly Punto[],
+    huecos: readonly (readonly Punto[])[],
+    { y, grosor, de }: { y: number; grosor: number; de: Pintura },
+    mas: Mas,
+  ): Solido => ({
+    id,
+    pieza,
+    forma: 'hoja',
+    en: [x, contorno === NADA ? 0.05 : y, z],
+    grosor: contorno === NADA ? 0.02 : grosor,
+    material: de[0],
+    tono: de[1],
+    hoja: { contorno, huecos },
+    ...mas,
+  });
+  const cielo = { y: BANDEJA + 0.2, grosor: 0.1, de: [hojaDelCielo, tono] } as const;
+  const [rx, rz] = [ancho / 2 + 0.1, fondo / 2 + 0.1];
+  const isla = escrito.find((borde) => !esDeFuera(borde));
+  const nave = (cual: 'a' | 'b', casa: Sitio): readonly Solido[] =>
+    DE_LA_NAVE_SOLA.map((tramo): Solido => {
+      const trozo = trozos.get(`${cual}-${nombreDe(tramo)}`);
+      const aqui = empieza(tramo);
+      const numero = numeroEn(aqui, cabina);
+      const seSigue = cual === 'a' && esElMismo(aqui, sigue);
+      const levantado = (seSigue && hay(alza, 'pintado')) || (numero === CIELO && hay(alza, 'sprite'));
+      const alto = (seSigue ? 0.62 : 0.45) + (estado.delante === cual ? 0.14 : 0) + (levantado ? 0.6 : 0);
+      const alli = caeEn(casa, aqui);
+      return baldosas(
+        `nave-${cual}-${nombreDe(tramo)}`,
+        'pintado',
+        'imagen',
+        trozo ?? { fila: alli.fila, desde: alli.columna, cuantos: tramo.cuantos },
+        { ...(trozo === undefined ? GUARDADO : { y: BANDEJA, alto }), de: pintura(numero, estado) },
+        {
+          luz: trozo !== undefined && seSigue ? POCA * luzDe(estado, 'pintado') : 0,
+          aparte: [0, trozo === undefined ? 0 : 2.6, 0],
+          turno: 0.5,
+        },
+      );
+    });
+  const enLaEsquina = estado.imagen[direccionDe(en)]?.numero ?? NEGRO;
+  const [deLaEsquina, tonoDeLaEsquina] = pintura(enLaEsquina, estado);
+  const cae = sitioDe(direccionDe(estado.senala ?? caeEn(en, sigue)));
+  const enSuSitio = sitioDe(direccionDe(caeEn(en, sigue)));
+  return [
+    // El marco: a la izquierda y arriba deja sitio para los dos números de la posición.
+    caja('resultado', 'resultado', [x - 1, 0, z - 0.75], [ancho + 2.6, BANDEJA, fondo + 2.1], 'carton', {
+      tono: -0.2,
+      luz: 0.12 * luzDe(estado, 'resultado'),
+      turno: 0,
+    }),
+    hoja(
+      'cielo',
+      'fondo',
+      [
+        [-rx, -rz],
+        [rx, -rz],
+        [rx, rz],
+        [-rx, rz],
+      ],
+      escrito.filter(esDeFuera).map(enElPapel),
+      cielo,
+      { luz: luzDelCielo, ...CON_EL_CIELO },
+    ),
+    // El cielo que se ve por dentro de la nave, si se ve alguno.
+    hoja('cielo-dentro', 'fondo', isla === undefined ? NADA : enElPapel(isla.toReversed()), [], cielo, {
+      luz: luzDelCielo,
+      ...CON_EL_CIELO,
+    }),
+    ...PAISAJE.map((tramo, i): Solido => {
+      const trozo = trozos.get(`paisaje-${String(i)}`);
+      return baldosas(
+        `paisaje-${String(i)}`,
+        'fondo',
+        'imagen',
+        trozo ?? tramo,
+        {
+          ...(trozo === undefined ? GUARDADO : { y: BANDEJA + 0.3, alto: 0.12 }),
+          de: pintura(tramo.numero, estado),
+        },
+        trozo === undefined ? { turno: 0.2 } : { ...CON_EL_CIELO },
+      );
+    }),
+    ...nave('a', AQUI),
+    ...nave('b', CRUZADA),
+    // Las esquinas, cuando se copian con todo lo demás.
+    ...(['izquierda', 'derecha'] as const).map((lado, i) =>
+      hoja(
+        `negro-${lado}`,
+        'pintado',
+        negro[i] === undefined ? NADA : enElPapel(negro[i]),
+        [],
+        { y: BANDEJA, grosor: 0.42, de: pintura(NEGRO, estado) },
+        { aparte: [0, negro[i] === undefined ? 0 : 2.6, 0], turno: 0.5 },
+      ),
+    ),
+    caja(
+      'respetado',
+      'respetado',
+      centroDe('imagen', en, BANDEJA + 0.3),
+      [PIXEL, hay(alza, 'respetado') ? 0.9 : enLaEsquina === CIELO ? 0.12 : 0.18, PIXEL],
+      deLaEsquina,
+      {
+        tono: tonoDeLaEsquina + (enLaEsquina === CIELO ? 0.35 : 0),
+        luz: POCA * luzDe(estado, 'respetado'),
+        ...CON_EL_CIELO,
+      },
+    ),
+    // Dónde cae el píxel del que se está haciendo la cuenta.
+    caja(
+      'donde-cae',
+      'posicion',
+      centroDe('imagen', cae, estado.senala === null ? 0.05 : BANDEJA + 0.3),
+      [PIXEL, estado.senala === null ? 0.1 : 0.6, PIXEL],
+      'oro',
+      { luz: estado.senala === null ? 0 : 0.3, turno: 0 },
+    ),
+    ...posicion(estado),
+    ...enGrande(
+      'pintado-numero',
+      'pintado',
+      {
+        texto: String(estado.imagen[direccionDe(caeEn(en, sigue))]?.numero ?? NEGRO),
+        rejilla: 'imagen',
+        cual: 'nave',
+        hasta: centroDe('imagen', enSuSitio, BANDEJA + (hay(alza, 'pintado') ? 1.2 : 0.65)),
+      },
+      luzDe(estado, 'pintado'),
+    ),
+    ...enGrande(
+      'respetado-numero',
+      'respetado',
+      {
+        texto: String(enLaEsquina),
+        rejilla: 'imagen',
+        cual: 'esquina',
+        hasta: centroDe('imagen', en, BANDEJA + 0.35),
+      },
+      luzDe(estado, 'respetado'),
+    ),
+  ];
+}
+
+/** El cuadrado en el que cae la nave, y sus dos números en el borde. */
+function posicion(estado: Estado): readonly Solido[] {
+  const { columna, fila } = estado.en;
+  const [x0, z0] = ORIGEN.imagen;
+  const [x, z] = [x0 + columna * PIXEL, z0 + fila * PIXEL];
+  const y = BANDEJA + 0.42;
+  const luz = luzDe(estado, 'posicion');
   const linea = (id: string, en: V3, hasta: V3): Solido => ({
     id,
     pieza: 'posicion',
@@ -428,187 +559,201 @@ function imagen(estado: Estado): readonly Solido[] {
     hasta,
     radio: 0.06,
     material: 'cobre',
-    luz: luzDe(estado, 'posicion'),
+    luz,
     ...CON_EL_CIELO,
   });
-  const y = BANDEJA + 0.42;
-  const tarjeta = (id: string, en: V3, texto: string): Solido =>
+  const tarjeta = (id: string, en: V3, numero: number): Solido =>
     caja(id, 'posicion', en, [2, 0.3, 1.45], 'papel', {
-      luz: luzDe(estado, 'posicion'),
-      impresos: [letra(texto, 1.15)],
+      luz,
+      impresos: [letra(String(numero), 1.15)],
       ...CON_EL_CIELO,
     });
   return [
-    // El marco: a la izquierda y arriba deja sitio para los dos números de la posición.
-    caja('resultado', 'resultado', [x - 1, 0, z - 0.75], [ancho + 2.6, BANDEJA, fondo + 2.1], 'carton', {
-      tono: -0.2,
-      turno: 0,
-    }),
-    {
-      id: 'cielo',
-      pieza: 'fondo',
-      forma: 'hoja',
-      // Una hoja fina, separada de la tabla: el agujero de la nave se ve hondo.
-      en: [x, BANDEJA + 0.2, z],
-      grosor: 0.1,
-      material: hojaDelCielo,
-      tono,
-      hoja: {
-        contorno: [
-          [-ancho / 2, -fondo / 2],
-          [ancho / 2, -fondo / 2],
-          [ancho / 2, fondo / 2],
-          [-ancho / 2, fondo / 2],
-        ],
-        huecos: agujero.length === 0 ? [] : [agujero],
-      },
-      ...CON_EL_CIELO,
-    },
-    ...PAISAJE.map(({ numero, ...tramo }, i) =>
-      baldosas(
-        `paisaje-${String(i)}`,
-        'fondo',
-        'imagen',
-        { ...tramo, fila: tramo.fila - 1, desde: tramo.desde - (columna - IMAGEN.desde[0]), letra: '' },
-        { y: BANDEJA + 0.3, alto: 0.12, numero },
-        { ...CON_EL_CIELO },
-      ),
-    ),
-    ...TRAMOS.filter(({ letra: cual }) => cual !== '.').map((tramo): Solido => {
-      const desde = tramo.fila * LADO + tramo.desde;
-      const hay = Math.max(0, Math.min(tramo.cuantos, mirados - desde));
-      // Lo que falta por pintar está guardado debajo del cielo.
-      return baldosas(
-        `nave-${String(tramo.fila)}-${String(tramo.desde)}`,
-        'pintado',
-        'imagen',
-        { ...tramo, cuantos: Math.max(1, hay) },
-        {
-          y: hay === 0 ? 0.05 : BANDEJA,
-          alto: hay === 0 ? 0.1 : esElSeguido(tramo) ? 0.62 : 0.45,
-          numero: numeroDe(tramo.letra),
-        },
-        {
-          luz: hay > 0 && esElSeguido(tramo) ? POCA * luzDe(estado, 'pintado') : 0,
-          aparte: [0, hay === 0 ? 0 : 2.6, 0],
-          turno: 0.5,
-        },
-      );
-    }),
-    caja(
-      'respetado',
-      'respetado',
-      centroDe('imagen', 0, 0, BANDEJA + 0.3),
-      [PIXEL, 0.12, PIXEL],
-      hojaDelCielo,
-      {
-        tono: tono + 0.35,
-        luz: luzDe(estado, 'respetado'),
-        aparte: [0, 0.9, 0],
-        turno: 0.2,
-      },
-    ),
-    // El píxel (48, 29), antes de que se pinte.
-    caja(
-      'donde-cae',
-      'posicion',
-      centroDe(
-        'imagen',
-        DE_LA_NAVE.columna,
-        DE_LA_NAVE.fila,
-        luzDe(estado, 'posicion') === 1 ? BANDEJA + 0.3 : 0.05,
-      ),
-      [PIXEL, 0.1, PIXEL],
-      'oro',
-      { luz: luzDe(estado, 'posicion'), turno: 0 },
-    ),
-    tarjeta('posicion-columna', [esquinaX, BANDEJA, z0 - 0.85], String(columna)),
-    tarjeta('posicion-fila', [x0 - 1.15, BANDEJA, esquinaZ + 0.35], String(fila)),
-    linea('posicion-baja', [esquinaX, y, z0 - 0.15], [esquinaX, y, esquinaZ + ANCHO]),
-    linea('posicion-cruza', [x0 - 0.1, y, esquinaZ], [esquinaX + ANCHO, y, esquinaZ]),
-    linea('posicion-derecha', [esquinaX + ANCHO, y, esquinaZ], [esquinaX + ANCHO, y, esquinaZ + ANCHO]),
-    linea('posicion-abajo', [esquinaX, y, esquinaZ + ANCHO], [esquinaX + ANCHO, y, esquinaZ + ANCHO]),
-    ...enGrande(
-      'pintado-numero',
-      'pintado',
-      {
-        texto: mirados > lugarDe(DE_LA_NAVE) ? '14' : String(CIELO),
-        rejilla: 'imagen',
-        cual: 'nave',
-        y: BANDEJA + 0.5,
-      },
-      luzDe(estado, 'pintado'),
-    ),
-    ...enGrande(
-      'respetado-numero',
-      'respetado',
-      { texto: String(CIELO), rejilla: 'imagen', cual: 'esquina', y: BANDEJA + 0.35 },
-      luzDe(estado, 'respetado'),
-    ),
+    tarjeta('posicion-columna', [x, BANDEJA, z0 - 0.85], columna),
+    tarjeta('posicion-fila', [x0 - 1.15, BANDEJA, z + 0.35], fila),
+    linea('posicion-baja', [x, y, z0 - 0.15], [x, y, z + LARGO]),
+    linea('posicion-cruza', [x0 - 0.1, y, z], [x + LARGO, y, z]),
+    linea('posicion-derecha', [x + LARGO, y, z], [x + LARGO, y, z + LARGO]),
+    linea('posicion-abajo', [x, y, z + LARGO], [x + LARGO, y, z + LARGO]),
   ];
 }
 
-/** Lo que pasa por la máscara y lo que se queda en ella. */
+/** Del sprite a la máscara llega el número, y de ahí a la imagen pasa solo el que se pinta. */
 function pasos(estado: Estado): readonly Solido[] {
-  const [y, media] = [0.2, 1.1];
-  const [a, b, c] = (['sprite', 'mascara', 'imagen'] as const).map(enLaFila);
-  const va = (
-    id: string,
-    pieza: IdPieza,
-    desde: number,
-    hasta: number,
-    z: number,
-    luz: number,
-  ): readonly Solido[] =>
+  const { sprite: a, mascara: b, imagen: c } = EN_LA_FILA;
+  const va = (id: string, pieza: IdPieza, [desde, hasta]: Punto, z: number, tendida: boolean, luz: number) =>
     flecha(
       id,
       pieza,
-      [desde + media, y, z],
-      [hasta - media - 0.3, y, z],
-      { arco: 0, radio: 0.09 },
+      [desde + 1.2, 0.2, z],
+      [hasta - 1.42, 0.2, z],
+      { arco: 0, radio: 0.09, tendida },
       { luz, turno: 0 },
     );
+  const deUno = (cual: 'nave' | 'esquina', sitio: Sitio, llega: number, pasa: number): readonly Solido[] => {
+    const z = DELANTE[cual];
+    const [deDonde, porDonde]: readonly [IdPieza, IdPieza] =
+      cual === 'nave' ? ['opaco', 'mascara'] : ['hueco', 'mascara'];
+    // Sin preguntar nada va derecho a la imagen. Por tramos no va píxel a píxel.
+    const derecho = estado.regla === 'todo';
+    return [
+      ...va(`llega-${cual}`, deDonde, [a, derecho ? c : b], z, estado.regla !== 'tramos', llega),
+      ...va(
+        `pasa-${cual}`,
+        porDonde,
+        [b, c],
+        z,
+        pregunta(estado) && sePinta(sitio, estado.regla, estado.cabina),
+        pasa,
+      ),
+    ];
+  };
   return [
-    ...va('llega-el-14', 'opaco', a ?? 0, b ?? 0, DELANTE.nave, luzDe(estado, 'uno')),
-    ...va('pasa-el-14', 'mascara', b ?? 0, c ?? 0, DELANTE.nave, luzDe(estado, 'pintado')),
-    ...va('llega-el-0', 'hueco', a ?? 0, b ?? 0, DELANTE.esquina, luzDe(estado, 'cero')),
+    ...deUno('nave', estado.sigue, luzDe(estado, 'uno'), luzDe(estado, 'pintado')),
+    ...deUno('esquina', ESQUINA, luzDe(estado, 'cero'), 0),
   ];
 }
 
-/** Las dieciséis primeras casillas de las 256, cada una de su color y con su número. */
-function paleta(estado: Estado): readonly Solido[] {
-  const [ancho, fondo, columnas] = [1.75, 1.42, 2];
-  const filas = PALETA.length / columnas;
-  const z0 = ARRIBA - PIXEL;
+const CON_SU_TRAMO = { aparte: [0, 1.2, 0], turno: 0.3 } as const satisfies Mas;
+/** La nave sin huecos: en cada fila, dónde empieza, cuántos píxeles son y cuáles. */
+function tramos(estado: Estado): readonly Solido[] {
+  const pieza = 'tramos';
   return [
+    bandeja('tramos', 'tramos', BANDEJA, luzDe(estado, 'tramos')),
+    ...NAVE.map((renglon, fila): Solido => {
+      const [x, , z] = centroDe('tramos', { columna: 0, fila }, 0);
+      const copiado = fila < estado.tramos;
+      return caja(
+        `tramo-${String(fila)}`,
+        pieza,
+        [x + PIXEL / 2, BANDEJA, z],
+        [2 * PIXEL - 0.05, copiado ? 0.5 : 0.2, PIXEL - 0.05],
+        'papel',
+        {
+          luz: 0.35 * (copiado ? luzDe(estado, 'tramos') : 0),
+          impresos: [
+            letra(String(renglon.search(/[^.]/u)), 0.42, [-PIXEL / 2, 0]),
+            letra(String(renglon.replaceAll('.', '').length), 0.42, [PIXEL / 2, 0]),
+          ],
+          // Los dos números suben con su tramo. Si se quedaran abajo, los píxeles los taparían.
+          ...CON_SU_TRAMO,
+        },
+      );
+    }),
+    ...DE_LA_NAVE_SOLA.map((tramo): Solido => {
+      const numero = numeroEn(empieza(tramo), estado.cabina);
+      const antes = NAVE[tramo.fila]?.search(/[^.]/u) ?? 0;
+      return baldosas(
+        `tramo-de-${nombreDe(tramo)}`,
+        pieza,
+        'tramos',
+        { ...tramo, desde: 2 + tramo.desde - antes },
+        { y: BANDEJA, alto: tramo.fila < estado.tramos ? 0.6 : 0.3, de: pintura(numero, estado) },
+        CON_SU_TRAMO,
+      );
+    }),
+  ];
+}
+
+/** Los trozos que se han guardado en algún caso, y dónde estaban la primera vez. */
+const EN_LO_GUARDADO: ReadonlyMap<string, Tramo> = new Map(
+  [REPOSO, ...Object.values(CASOS).flat()]
+    .flatMap(({ guardado }) => [...trozosDe(guardado ?? [], LADO)])
+    .filter(([de]) => de !== 'cielo')
+    .toReversed(),
+);
+/** De qué número es un trozo, por el nombre de quien lo escribió. */
+function numeroDelTrozo(de: string, { cabina }: Estado): number {
+  const [quien = '', uno = '', otro = ''] = de.split('-');
+  return quien === 'paisaje'
+    ? (PAISAJE[Number(uno)]?.numero ?? CIELO)
+    : numeroEn({ fila: Number(uno), columna: Number(otro) }, cabina);
+}
+
+/** El trozo de imagen que tapa la nave, copiado aparte. Si no se ha guardado nada, la bandeja está vacía. */
+function guardado(estado: Estado): readonly Solido[] {
+  const pieza = 'guardado';
+  const lleno = estado.guardado !== null;
+  const trozos = trozosDe(estado.guardado ?? [], LADO);
+  const [material, tono] = pintura(CIELO, estado);
+  return [
+    bandeja('guardado', 'guardado', BANDEJA, luzDe(estado, 'guardado'), ['carton', -0.2]),
+    caja(
+      'guardado-cielo',
+      pieza,
+      [EN_X.mascara, lleno ? BANDEJA : 0.05, ABAJO + LARGO / 2],
+      [LARGO, 0.1, LARGO],
+      material,
+      { tono, aparte: [0, 0.6, 0], turno: 0.2 },
+    ),
+    ...[...EN_LO_GUARDADO].map(([de, primera]): Solido => {
+      const trozo = trozos.get(de);
+      const deNave = !de.startsWith('paisaje');
+      return baldosas(
+        `guardado-${de}`,
+        pieza,
+        'guardado',
+        trozo ?? primera,
+        {
+          ...(trozo === undefined ? GUARDADO : { y: BANDEJA + 0.1, alto: deNave ? 0.35 : 0.12 }),
+          de: pintura(numeroDelTrozo(de, estado), estado),
+        },
+        { aparte: [0, trozo === undefined ? 0 : 0.6, 0], turno: 0.2 },
+      );
+    }),
+  ];
+}
+
+/** La cuenta de la dirección, escrita con los números de ahora, y las dieciséis primeras casillas de las 256. */
+function cuentaYPaleta(estado: Estado): readonly Solido[] {
+  const { columna, fila } = estado.cuenta;
+  const [ancho, columnas] = [ANCHO * PIXEL, 8];
+  const x0 = EN_X.imagen;
+  const [lado, fondo, z0] = [ancho / columnas, 2.85, ABAJO + 2.75];
+  return [
+    caja('direccion', 'direccion', [x0 + ancho / 2, 0, ABAJO + 0.85], [ancho + 0.6, 0.35, 2.1], 'papel', {
+      luz: POCA * luzDe(estado, 'direccion'),
+      impresos: [
+        letra(
+          `${String(fila)} × ${String(ANCHO)} + ${String(columna)} = ${String(direccionDe(estado.cuenta))}`,
+          1.4,
+        ),
+      ],
+      turno: 0,
+    }),
     caja(
       'paleta',
       'paleta',
-      [EN_X.paleta, 0, z0 + (filas * fondo) / 2],
-      [columnas * ancho + 0.6, BANDEJA, filas * fondo + 0.6],
+      [x0 + ancho / 2, 0, z0 + fondo],
+      [ancho + 0.6, BANDEJA, 2 * fondo + 0.6],
       'plastico',
-      { tono: 0.3, turno: 0 },
+      {
+        tono: 0.3,
+        turno: 0,
+      },
     ),
-    ...PALETA.map(([material, tono], numero) =>
-      caja(
+    ...PALETA.map((_, numero) => {
+      const [material, tono] = pintura(numero, estado);
+      const seMira = numero === estado.casilla;
+      return caja(
         `color-${String(numero)}`,
         'paleta',
         [
-          EN_X.paleta + ((numero % columnas) - 0.5) * ancho,
+          x0 + ((numero % columnas) + 0.5) * lado,
           BANDEJA,
           z0 + (Math.floor(numero / columnas) + 0.5) * fondo,
         ],
         // La de la que se habla se levanta, y se enciende poco para que se siga viendo su color.
-        [ancho - 0.12, numero === 14 ? 0.35 + 0.5 * luzDe(estado, 'paleta') : 0.35, fondo - 0.12],
+        [lado - 0.12, seMira ? 1.1 : 0.35, fondo - 0.12],
         material,
         {
           tono,
-          luz: numero === 14 ? 0.25 * luzDe(estado, 'paleta') : 0,
-          impresos: [letra(String(numero), 1.15)],
+          luz: seMira ? 0.06 * luzDe(estado, 'paleta') : 0,
+          impresos: [letra(String(numero), 1.25)],
           turno: 0.3,
         },
-      ),
-    ),
+      );
+    }),
   ];
 }
 
@@ -617,11 +762,16 @@ const solidosDe = (estado: Estado): readonly Solido[] => [
   ...mascara(estado),
   ...imagen(estado),
   ...pasos(estado),
-  ...paleta(estado),
+  ...tramos(estado),
+  ...guardado(estado),
+  ...cuentaYPaleta(estado),
 ];
 
-/** La misma en todos los pasos: si se calculara en cada uno, la lámina daría saltos. */
-const POSE = conCamara(solidosDe(REPOSO), { grados: 0, altura: 56 }).pose;
+/** La misma en todos los pasos: si se calculara en cada uno, la lámina daría saltos. Deja sitio para la que se sale. */
+const POSE = conCamara([...solidosDe(REPOSO), ...posicion({ ...REPOSO, en: EN_EL_BORDE, sigue: DEL_ALA })], {
+  grados: 0,
+  altura: 56,
+}).pose;
 
 export const montaje = (estado: Estado): Montaje => ({
   metros: 0.01,

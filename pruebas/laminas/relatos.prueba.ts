@@ -301,7 +301,6 @@ const SIN_CONTAR = [
   'lam-slab-con-colores',
   'lam-sm-de-ada',
   'lam-softmax-en-linea',
-  'lam-sprite-con-mascara',
   'lam-strategy-en-cinco-formas',
   'lam-string-compacta',
   'lam-struct-en-bytes',

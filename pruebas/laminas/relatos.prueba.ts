@@ -168,7 +168,6 @@ const SIN_CONTAR = [
   'lam-eytzinger',
   'lam-familia-de-celdas',
   'lam-familia-de-verificadores',
-  'lam-familia-lisp-con-cuatro-fechas',
   'lam-familias-de-inicializacion',
   'lam-fenwick-por-bits',
   'lam-fila-de-bytes',

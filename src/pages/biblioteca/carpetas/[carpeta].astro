@@ -40,6 +40,10 @@ const resumenDePago =
     <meta name="viewport" content="width=device-width" />
     <PrecargaDeLetra />
     <title>{carpeta.titulo} · Biblioteca · Estratos</title>
+    <meta
+      name="description"
+      content={`${carpeta.titulo}: ${cuantasObras(pagina.total)} en orden de lectura. ${carpeta.descripcion}`.trim()}
+    />
   </head>
   <body class="biblioteca">
     <main class="biblioteca__pagina" data-elemento={`carpeta:${carpeta.id}`}>

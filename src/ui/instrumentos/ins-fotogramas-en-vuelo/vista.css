@@ -1,0 +1,106 @@
+/* Las dos máquinas y, debajo, un carril por hueco. Preparar, esperar y dibujar se distinguen por la trama. */
+@import '../formas/formas.css';
+
+@layer componentes {
+  .en-vuelo {
+    --nombre: 2.125rem;
+
+    display: grid;
+    gap: 3px;
+  }
+
+  .en-vuelo-carril {
+    display: grid;
+    grid-template-columns: var(--nombre) minmax(0, 1fr);
+    align-items: center;
+    font-size: 0.75rem;
+  }
+
+  .en-vuelo-carril > div {
+    position: relative;
+    block-size: max(var(--dedo), 1.625rem);
+    border-block-end: var(--trazo) solid var(--linea);
+  }
+
+  .en-vuelo-huecos {
+    display: grid;
+    gap: 3px;
+    margin-block-start: var(--e1);
+  }
+
+  .en-vuelo-huecos > p {
+    color: var(--tinta-secundaria);
+    font-size: var(--cuerpo-rotulo);
+  }
+
+  .en-vuelo-huecos .en-vuelo-carril > span {
+    padding-inline-end: 0.5rem;
+    color: var(--tinta-secundaria);
+    text-align: end;
+  }
+
+  /* No se permite usarlo. */
+  .en-vuelo-carril[data-cerrado] > div {
+    border-block-end-style: dotted;
+    background: var(--papel-hundido);
+  }
+
+  .en-vuelo-carril i {
+    position: absolute;
+    display: grid;
+    place-items: center;
+    box-sizing: border-box;
+    inset-block: 2px;
+    inset-inline: calc(var(--desde) * 100%) calc((1 - var(--hasta)) * 100%);
+    border: var(--trazo) solid var(--linea-firme);
+    font-style: normal;
+    container: trozo / inline-size;
+  }
+
+  .en-vuelo-carril [data-como='prepara'] {
+    background: var(--papel-elevado);
+  }
+
+  /* Listo y sin que nadie lo coja. */
+  .en-vuelo-carril [data-como='espera'] {
+    border-block: 0;
+    border-inline: 0;
+    background: repeating-linear-gradient(90deg, var(--tinta-secundaria) 0 2px, transparent 2px 5px) 0 50% /
+      100% 2px no-repeat;
+  }
+
+  .en-vuelo-carril [data-como='dibuja'] {
+    border-color: var(--acento);
+    background: var(--acento-suave);
+    box-shadow: inset 0 0 0 1px var(--acento);
+  }
+
+  .en-vuelo-carril b {
+    display: none;
+    font-family: var(--letra-codigo);
+    font-size: var(--letra-chica);
+    font-weight: inherit;
+    line-height: 1;
+  }
+
+  @container trozo (min-width: 0.875rem) {
+    .en-vuelo-carril b {
+      display: block;
+    }
+  }
+
+  .en-vuelo > .en-vuelo-ahora {
+    margin-inline-start: var(--nombre);
+    font-family: var(--letra-codigo);
+    font-size: var(--letra-de-dato);
+  }
+
+  .en-vuelo-ahora > b {
+    position: relative;
+    inset-inline-start: calc(var(--desde) * 100%);
+    display: inline-block;
+    font-weight: var(--peso-fuerte);
+    translate: calc(var(--desde) * -100%) 0;
+    white-space: nowrap;
+  }
+}

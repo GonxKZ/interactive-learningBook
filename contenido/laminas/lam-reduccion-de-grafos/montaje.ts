@@ -163,6 +163,8 @@ function raiz(estado: Estado): readonly Solido[] {
                 mide: [1.7, 0.3, 1.7],
                 material: 'cobre',
                 luz: deLaMultiplicacion,
+                // Sube con su cable, que si no se quedaría desenchufado.
+                aparte: [0, SUBE, 0],
               }))),
         ]
       : []),
@@ -280,7 +282,7 @@ function otroCaso(): readonly Solido[] {
       { luz: 0, aparte: [0, SUBE, 0] },
     ),
     base('caso/cuenta/caja', 'indireccion', cuenta),
-    tapa('caso/cuenta', 'indireccion', cuenta, 0, [letra('*', 2.5, [0.2, 0.3])], { aparte: [0, 0.6, 0] }),
+    tapa('caso/cuenta', 'indireccion', cuenta, 0, [letra('*', 2.5, [0.2, 0.3])], { aparte: [0, SUBE, 0] }),
     ...PENDIENTE.map((cual, i) =>
       caja(
         `caso/cuenta/${String(cual)}`,
@@ -288,7 +290,7 @@ function otroCaso(): readonly Solido[] {
         [cuenta.x + (i === 0 ? -2.2 : 2.2), arriba, medio],
         [2.1, 0.7, 2.1],
         'oro',
-        { aparte: [0, 1, 0], impresos: [letra(String(cual), CUERPO)] },
+        { aparte: [0, SUBE + 0.4, 0], impresos: [letra(String(cual), CUERPO)] },
       ),
     ),
     base('caso/sobra/caja', 'indireccion', sobra),
@@ -312,7 +314,7 @@ const mesa: readonly Solido[] = [
   mesaDe('mesa/grafo', EN_X.grafo, `cuadrado(${String(TRES)} + ${String(CUATRO)})`),
   mesaDe('mesa/caso', EN_X.caso, `primero(${PENDIENTE.join(' * ')}, ${String(SOBRA)})`, {
     tono: -0.1,
-    impresos: [letra('ya existía', 1.75, [2.7, 0.3], { letra: 'interfaz' })],
+    impresos: [letra('ya existía', 1.75, [2.7, -0.3], { letra: 'interfaz' })],
   }),
 ];
 

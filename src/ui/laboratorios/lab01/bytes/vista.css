@@ -44,9 +44,10 @@
     padding-inline-end: 2px;
   }
 
-  /* Donde se cambian los bits hace falta sitio para el byte abierto, y en un teléfono el programa cede uno. */
+  /* Donde se cambian los bits hace falta sitio para el byte abierto, y en un teléfono el programa cede un renglón. */
   .bytes[data-se-toca] {
     --renglones: 2;
+    row-gap: var(--e1);
   }
 
   .bytes__linea code {
@@ -110,7 +111,7 @@
   /* «Comportamiento indefinido» pide dos renglones, y el subrayado, un poco más. Se guardan desde el principio. */
   .bytes__norma {
     align-content: center;
-    min-block-size: calc(2lh + 4px);
+    min-block-size: calc(2lh + 6px);
     padding-block-end: 4px;
     font-size: 0.75rem;
     line-height: 1.25;
@@ -193,8 +194,8 @@
     white-space: nowrap;
   }
 
-  /* Encima hay sitio a lo ancho, y va todo en un renglón. */
-  .bytes__variable[data-encima] > .bytes__rotulo {
+  /* Si hay sitio a lo ancho, va todo en un renglón. */
+  .bytes__variable[data-seguido] > .bytes__rotulo {
     display: flex;
     gap: 0.5em;
     block-size: 1rem;
@@ -211,8 +212,8 @@
     letter-spacing: -0.03em;
   }
 
-  /* Debajo, «uint32_t copiado» tiene que caber en el ancho de sus cuatro fichas. */
-  .bytes__variable:not([data-encima]) > .bytes__rotulo > span {
+  /* En dos renglones, «uint32_t copiado» tiene que caber en el ancho de sus cuatro fichas. */
+  .bytes__variable:not([data-seguido]) > .bytes__rotulo > span {
     letter-spacing: -0.06em;
   }
 

@@ -10,16 +10,20 @@ import type { Huella } from '#dominio/laboratorios/lab01/bytes/norma.ts';
 import { cuantosMueve } from '#dominio/laboratorios/lab01/bytes/programa.ts';
 import { bytesDe } from '#dominio/laboratorios/lab01/bytes/tipos.ts';
 
-/** Casillas que pide el rótulo de una variable: encima va en un renglón y debajo, en dos. */
-const ANCHO_DEL_ROTULO = { encima: 7, debajo: 4 } as const;
+/** Casillas que pide el rótulo de una variable si va en un renglón, y si se parte en dos. */
+const ANCHO_DEL_ROTULO = { 1: 7, 2: 4 } as const;
+type Renglones = keyof typeof ANCHO_DEL_ROTULO;
 
 export const ALTO = { renglon: 1, ficha: 1.8, hilos: 1.4, casilla: 2, direccion: 0.8 } as const;
 /** Lo que mide una variable con su rótulo. */
-export const altoDe = (encima: boolean): number => ALTO.ficha + (encima ? 1 : 2) * ALTO.renglon;
+export const altoDe = ({ renglones }: Pick<VariableColocada, 'renglones'>): number =>
+  ALTO.ficha + renglones * ALTO.renglon;
 
 export interface VariableColocada {
   readonly nombre: string;
   readonly encima: boolean;
+  /** En cuántos renglones va su rótulo. */
+  readonly renglones: Renglones;
   /** Cuántos bytes tiene, y encima o debajo de qué casilla está el primero. */
   readonly bytes: number;
   readonly columna: number;
@@ -70,10 +74,16 @@ export function colocarTaller(
   largo: number = LARGO,
 ): Taller {
   const puestas: VariableColocada[] = [];
+  const seDeclara = (nombre: string): boolean =>
+    lineas.some((linea) => linea.clase === 'declara' && linea.nombre === nombre);
+  // Debajo suele haber dos, una al lado de otra, y sus rótulos se parten. Una sola tiene sitio de sobra.
+  const deLasDeDebajo: Renglones = variables.filter(({ nombre }) => !seDeclara(nombre)).length > 1 ? 2 : 1;
+  const rotulo = { arriba: 1, abajo: deLasDeDebajo } as const;
   for (const { nombre, tipo } of variables) {
     const bytes = bytesDe(tipo);
-    const encima = lineas.some((linea) => linea.clase === 'declara' && linea.nombre === nombre);
-    const ancho = Math.max(bytes, encima ? ANCHO_DEL_ROTULO.encima : ANCHO_DEL_ROTULO.debajo);
+    const encima = seDeclara(nombre);
+    const renglones = encima ? rotulo.arriba : rotulo.abajo;
+    const ancho = Math.max(bytes, ANCHO_DEL_ROTULO[renglones]);
     const quiere = desdeDonde(lineas, nombre);
     const sitios = Array.from({ length: largo - bytes + 1 }, (_, columna) => columna).sort(
       (una, otra) => Math.abs(una - quiere) - Math.abs(otra - quiere) || una - otra,
@@ -82,7 +92,7 @@ export function colocarTaller(
     for (let fila = 0, puesta = false; !puesta; fila += 1) {
       const candidatas = sitios.map((columna) => {
         const desde = columna + ancho <= largo ? columna : columna + bytes - ancho;
-        return { nombre, encima, bytes, columna, desde, ancho, fila };
+        return { nombre, encima, renglones, bytes, columna, desde, ancho, fila };
       });
       const libre = candidatas.find((una) => !puestas.some((otra) => sePisan(una, otra)));
       if (libre === undefined) continue;
@@ -93,26 +103,28 @@ export function colocarTaller(
   const filas = (encima: boolean): number =>
     Math.max(0, ...puestas.filter((una) => una.encima === encima).map(({ fila }) => fila + 1));
   const [arriba, abajo] = [filas(true), filas(false)];
-  const tira = arriba === 0 ? 0 : arriba * altoDe(true) + ALTO.hilos;
+  const tira = arriba === 0 ? 0 : arriba * altoDe({ renglones: rotulo.arriba }) + ALTO.hilos;
   const suelo = tira + ALTO.casilla + ALTO.direccion;
   return {
     variables: puestas,
     tira,
     suelo,
-    alto: suelo + (abajo === 0 ? 0 : ALTO.hilos + abajo * altoDe(false)),
+    alto: suelo + (abajo === 0 ? 0 : ALTO.hilos + abajo * altoDe({ renglones: rotulo.abajo })),
   };
 }
 
 /** A qué altura está el borde de arriba de una variable. */
-export const alturaDe = ({ tira, suelo }: Taller, { encima, fila }: VariableColocada): number =>
-  encima ? tira - ALTO.hilos - (fila + 1) * altoDe(true) : suelo + ALTO.hilos + fila * altoDe(false);
+export const alturaDe = ({ tira, suelo }: Taller, una: VariableColocada): number =>
+  una.encima
+    ? tira - ALTO.hilos - (una.fila + 1) * altoDe(una)
+    : suelo + ALTO.hilos + una.fila * altoDe(una);
 
 const redondo = (medida: number): number => Math.round(medida * 1000) / 1000;
 
 /** El hilo que une un byte de una variable con su casilla de la tira. */
 export function hiloDe(taller: Taller, una: VariableColocada, peso: number, casilla: number): string {
   const [x, y] = [una.columna + una.bytes - 1 - peso + 0.5, alturaDe(taller, una)];
-  const ficha = una.encima ? y + altoDe(true) : y;
+  const ficha = una.encima ? y + altoDe(una) : y;
   const borde = una.encima ? taller.tira : taller.suelo;
   const medio = redondo((taller.tira === borde ? borde - ALTO.hilos + borde : 2 * borde + ALTO.hilos) / 2);
   const llega = casilla + 0.5;

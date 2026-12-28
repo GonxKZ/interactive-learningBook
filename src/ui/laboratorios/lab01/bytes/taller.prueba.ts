@@ -36,6 +36,18 @@ describe('el taller', () => {
     ]);
   });
 
+  it('debajo, el rótulo de una sola va en un renglón, y el de dos, en dos y más estrecho', () => {
+    const debajo = (...cuales: readonly Linea[]) =>
+      colocarTaller(final(configurar('little', ...unNumero(0), ...cuales)))
+        .variables.filter(({ encima }) => !encima)
+        .map(({ nombre, renglones, ancho }) => [nombre, renglones, ancho]);
+    expect(debajo(lee('y', 0))).toEqual([['y', 1, 7]]);
+    expect(debajo(lee('y', 0), lee('z', 4))).toEqual([
+      ['y', 2, 4],
+      ['z', 2, 4],
+    ]);
+  });
+
   it('al final de la tira, las fichas siguen sobre sus casillas y el rótulo va hacia la izquierda', () => {
     const [x] = colocarTaller(final(configurar('big', ...unNumero(12)))).variables;
     expect(x).toMatchObject({ columna: 12, bytes: 4, desde: 9, ancho: 7 });
@@ -46,7 +58,7 @@ describe('el taller', () => {
       final(configurar('little', { clase: 'copia', en: 0, bytes: [1, 2, 3, 4] }, lee('n', 0))),
     );
     expect(taller.tira).toBe(0);
-    expect(taller.alto).toBeCloseTo(taller.suelo + ALTO.hilos + altoDe(false));
+    expect(taller.alto).toBeCloseTo(taller.suelo + ALTO.hilos + ALTO.ficha + ALTO.renglon);
   });
 
   test.prop([
@@ -72,7 +84,7 @@ describe('el taller', () => {
       expect(una.desde + una.ancho).toBeLessThanOrEqual(LARGO);
       expect(una.columna).toBeGreaterThanOrEqual(una.desde);
       expect(una.columna + una.bytes).toBeLessThanOrEqual(una.desde + una.ancho);
-      expect(alturaDe(taller, una) + altoDe(false)).toBeLessThanOrEqual(taller.alto + 1e-9);
+      expect(alturaDe(taller, una) + altoDe(una)).toBeLessThanOrEqual(taller.alto + 1e-9);
     }
   });
 });

@@ -147,13 +147,14 @@ function Variable({ estado, pieza, taller, una }: PropsDeVariable) {
     '--desde': una.desde,
     '--ancho': una.ancho,
     '--altura': alturaDe(taller, una),
-    '--alto': altoDe(una.encima),
+    '--alto': altoDe(una),
     '--primera': una.columna - una.desde + 1,
   };
   return (
     <div
       className="bytes__variable"
       data-encima={una.encima ? '' : undefined}
+      data-seguido={una.renglones === 1 ? '' : undefined}
       data-a-la-izquierda={una.columna > una.desde ? '' : undefined}
       style={sitio}
       {...pieza(`var-${nombre}`)}
@@ -161,7 +162,7 @@ function Variable({ estado, pieza, taller, una }: PropsDeVariable) {
       <p className="bytes__rotulo">
         <span>
           {tipo} <strong>{nombre}</strong>
-          {una.encima && ' ='}
+          {una.renglones === 1 && ' ='}
         </span>
         <b data-valor>{loQueVale(variable)}</b>
       </p>

@@ -227,8 +227,7 @@ function fijosDe(
       ancho: ancho - 0.6,
       y: y + 0.1,
       material: 'electrodo',
-      // `YIELD_VALUE` es más largo que los demás, y así cabe.
-      cuerpo: Math.min(1.3, (ancho - 1) / (0.62 * texto.length)),
+      cuerpo: 1.3,
       luz,
     });
   return [
@@ -334,7 +333,7 @@ function generador(estado: Estado): readonly Solido[] {
       2.3,
       {
         codigo: 'código',
-        va: en === 'contar' ? 'en marcha' : 'YIELD_VALUE',
+        va: en === 'contar' ? 'en marcha' : 'yield',
         luces: { va: 0, todos: viva * 0.5 },
       },
       { ...mas, y: dentro },

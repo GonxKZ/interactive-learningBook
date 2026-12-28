@@ -218,13 +218,13 @@ export function enQueQueda(final: Final): string {
 
 type Mirado = Extract<Suceso, { tipo: 'mirado' }>;
 
-/** Lo que se ve al llegar a `geo` depende de qué sea `p`. */
+/** Lo que se ve al llegar a `geo` depende de qué sea `p`. Una amiga también es de `geo`, y desde fuera no se ve. */
 function enElDelTipo({ hay, programa: { argumento }, otra }: Mirado): string {
   const esta = hay !== 'nada';
   if (argumento === 'vector')
-    return `\`p\` es un \`${TIPO.vector}\`. En \`std\` no hay ninguna, y en \`geo\`, ${esta ? 'sí. Se añade' : 'tampoco'}.`;
+    return `\`p\` es un \`${TIPO.vector}\`. En \`std\` no se ve ninguna, y en \`geo\`, ${esta ? 'sí. Se añade' : 'tampoco'}.`;
   const que = argumento === 'puntero' ? '`p` apunta a un `geo::Punto`' : '`p` es un `geo::Punto`';
-  return `${que}, y en \`geo\` ${esta ? `hay ${otra ? 'otra' : 'una'} función \`avisar\`. Se añade` : 'no hay ninguna función `avisar`'}.`;
+  return `${que}, y en \`geo\` ${esta ? `hay ${otra ? 'otra' : 'una'} función \`avisar\`. Se añade` : 'no se ve ninguna función `avisar`'}.`;
 }
 
 function loMirado(suceso: Mirado): string {

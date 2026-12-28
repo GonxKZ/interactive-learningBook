@@ -64,7 +64,13 @@ describe('cómo acaba', () => {
 
   test('con un `std::vector<geo::Punto>` se mira en `std` y en `geo`', () => {
     expect(contar(abrir({ tipo: 'funcion' }, { argumento: 'vector' })).join(' ')).toContain(
-      '`p` es un `std::vector<geo::Punto>`. En `std` no hay ninguna, y en `geo`, sí.',
+      '`p` es un `std::vector<geo::Punto>`. En `std` no se ve ninguna, y en `geo`, sí.',
+    );
+  });
+
+  test('una amiga es de `geo`, pero mirando en `geo` no se ve', () => {
+    expect(contar(abrir({ amiga: 'funcion' })).join(' ')).toContain(
+      'en `geo` no se ve ninguna función `avisar`. `Punto` tiene una amiga que se llama `avisar`. Se añade.',
     );
   });
 });

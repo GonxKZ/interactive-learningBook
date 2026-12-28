@@ -40,7 +40,10 @@
     margin-inline-start: auto;
   }
 
+  /* Son palabras cortas en letra pequeña. El toque vale también un poco más allá de ellas. */
   .linea-de-vuelta button {
+    margin: -0.35em -0.5em;
+    padding: 0.35em 0.5em;
     color: var(--acento);
     font: inherit;
     font-style: italic;

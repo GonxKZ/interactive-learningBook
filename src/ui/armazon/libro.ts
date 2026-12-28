@@ -43,6 +43,16 @@ const SALIR = 0.2;
 /** Lo que se mueve con el dedo por su cuenta. Un enlace no: deslizar desde él también pasa la página. */
 const AJENOS = '[data-pieza], .tira, input, select, textarea, [role="slider"], [popover], [contenteditable]';
 
+/**
+ * El enlace o el botón que se ve debajo de una esquina. En un teléfono la esquina pisa el final del texto, y lo que se ve
+ * ahí se tiene que poder tocar. Para pasar la hoja del libro queda el resto de la esquina, y tirar de ella.
+ */
+function debajoDe(agarre: HTMLElement, { clientX, clientY }: MouseEvent): HTMLElement | null {
+  const debajo = document.elementsFromPoint(clientX, clientY).find((uno) => !agarre.contains(uno));
+  const suyo = debajo?.closest('a[href], button');
+  return suyo instanceof HTMLElement ? suyo : null;
+}
+
 interface Vuelo {
   /** `avance` va de 0, en la página derecha, a 1, en la izquierda. La primera vez, además, monta la hoja. */
   readonly poner: (avance: number) => void;
@@ -608,6 +618,11 @@ export function abrirLibro(libro: HTMLElement): void {
     );
     agarre.addEventListener('click', (evento) => {
       if (evento.detail !== 0 && !posado) return;
+      const suyo = evento.detail === 0 ? null : debajoDe(agarre, evento);
+      if (suyo !== null && paginas.contains(suyo)) {
+        suyo.click();
+        return;
+      }
       const { top } = hojasDelLibro.getBoundingClientRect();
       // Con el teclado no hay altura: se pasa por la esquina de abajo.
       pasar(paso, evento.detail === 0 ? undefined : (evento.clientY - top) / alto);

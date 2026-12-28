@@ -33,6 +33,16 @@ const sigue = (page: Page): Locator => page.locator('.levantable .vuelta');
 const atras = (page: Page): Locator => page.locator('.levantable .vuelta-atras');
 const cuenta = (page: Page): Locator => page.locator('.levantable .linea-de-vuelta span');
 
+/**
+ * Toca un botón donde se ve, como quien lee. Con `click()`, si algo lo tapa, Playwright mueve la página hasta que deja de
+ * taparlo, y entonces acierta donde un dedo no acertaría.
+ */
+async function tocar(page: Page, boton: Locator): Promise<void> {
+  const caja = await boton.boundingBox();
+  expect(caja, 'no se ve').not.toBeNull();
+  if (caja !== null) await page.mouse.click(caja.x + caja.width / 2, caja.y + caja.height / 2);
+}
+
 /** Abre la lámina con un relato larguísimo en una de sus piezas, y lo enseña. */
 async function abrir(page: Page, [width, height]: readonly [number, number], letra: number): Promise<void> {
   // El dibujo no se levanta: aquí solo se lee.
@@ -121,7 +131,7 @@ async function leerEntero(page: Page): Promise<readonly Hoja[]> {
   while ((await sigue(page).innerText()) === 'sigue') {
     // Si no se llega nunca al final, la prueba lo dice en vez de quedarse pulsando.
     expect(hojas.length, 'no se acaba').toBeLessThan(80);
-    await sigue(page).click();
+    await tocar(page, sigue(page));
     hojas.push(await leer(page));
   }
   return hojas;
@@ -150,7 +160,7 @@ for (const [ventana, letra] of VENTANAS) {
     expect(hojas.flatMap(({ vistas }) => vistas)).toEqual(
       Array.from({ length: primera?.todas ?? 0 }, (_, lugar) => lugar),
     );
-    await sigue(page).click();
+    await tocar(page, sigue(page));
     expect(await leer(page)).toEqual(primera);
   });
 
@@ -163,7 +173,7 @@ for (const [ventana, letra] of VENTANAS) {
     for (const [lugar, hoja] of [...hojas.entries()].toReversed()) {
       await expect(cuenta(page)).toHaveText(`${String(lugar + 1)} de ${String(hojas.length)}`);
       expect(await leer(page)).toEqual(hoja);
-      if (lugar > 0) await atras(page).click();
+      if (lugar > 0) await tocar(page, atras(page));
     }
     await expect(atras(page)).toBeHidden();
   });
@@ -171,7 +181,7 @@ for (const [ventana, letra] of VENTANAS) {
   test(`con dos toques seguidos se pasan dos hojas, ${donde}`, async ({ page }) => {
     await abrir(page, ventana, letra);
     const [primera, , tercera] = await leerEntero(page);
-    await sigue(page).click();
+    await tocar(page, sigue(page));
     expect(await leer(page)).toEqual(primera);
     await sigue(page).evaluate((boton) => {
       if (!(boton instanceof HTMLElement)) return;
@@ -186,7 +196,7 @@ for (const [ventana, letra] of VENTANAS) {
 test('al girar el teléfono se sigue por donde se iba, en una hoja entera', async ({ page }) => {
   await abrir(page, [390, 844], 100);
   const { todas } = await leer(page);
-  for (let i = 0; i < 4; i += 1) await sigue(page).click();
+  for (let i = 0; i < 4; i += 1) await tocar(page, sigue(page));
   const [antes = 0] = (await leer(page)).vistas;
   await page.setViewportSize({ width: 844, height: 390 });
   await expect.poll(async () => (await leer(page)).cortadas).toEqual([]);
@@ -196,10 +206,41 @@ test('al girar el teléfono se sigue por donde se iba, en una hoja entera', asyn
   expect(vistas[0]).toBeGreaterThan(0);
 });
 
+test.describe('con el dedo', () => {
+  test.use({ hasTouch: true, isMobile: true });
+
+  test('debajo de la esquina, «atrás» y «sigue» pasan la hoja del relato, y la punta, la del libro', async ({
+    page,
+  }) => {
+    await abrir(page, [390, 844], 100);
+    const lugar = page.locator('[data-aviso]');
+    const pagina = (await lugar.textContent()) ?? '';
+    expect(pagina).toMatch(/^Página \d+ de/u);
+    const conElDedo = async (boton: Locator): Promise<void> => {
+      const { x, y, width, height } = (await boton.boundingBox()) ?? new DOMRect();
+      const [suX, suY] = [x + width / 2, y + height / 2];
+      // Si la esquina dejara de pisarlo, esta prueba no diría nada.
+      const encima = await page.evaluate(
+        ([a, b]) => document.elementFromPoint(a, b)?.matches('.agarre, .agarre *') ?? false,
+        [suX, suY] as const,
+      );
+      expect(encima, 'la esquina lo pisa').toBe(true);
+      await page.touchscreen.tap(suX, suY);
+    };
+    await conElDedo(sigue(page));
+    await expect(cuenta(page)).toHaveText(/^2 de /u);
+    await conElDedo(atras(page));
+    await expect(cuenta(page)).toHaveText(/^1 de /u);
+    await expect(lugar).toHaveText(pagina);
+    await page.touchscreen.tap(3, 841);
+    await expect(lugar).not.toHaveText(pagina);
+  });
+});
+
 test('con el tabulador se llega a lo que está en la última hoja, y se ve entera', async ({ page }) => {
   await abrir(page, [1366, 768], 100);
   const hojas = await leerEntero(page);
-  await sigue(page).click();
+  await tocar(page, sigue(page));
   await relato(page).locator('a').last().focus();
   expect(await leer(page)).toEqual(hojas.at(-1));
   await expect(cuenta(page)).toHaveText(`${String(hojas.length)} de ${String(hojas.length)}`);

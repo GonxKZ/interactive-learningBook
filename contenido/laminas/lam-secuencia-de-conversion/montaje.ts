@@ -310,6 +310,8 @@ export const estadoDelPaso = pasosDe(PASOS) satisfies EstadoDelPaso<Estado>;
 
 const SUELO = 0.4;
 const CUERPO = 1.3;
+/** Las cabeceras están detrás, y al mirar la fila de más adelante tienen que leerse también en un teléfono. */
+const DE_CABECERA = 1.64;
 /** En una ficha, la letra es tan grande como deje el renglón más largo. */
 const cuerpoQueCabe = (renglones: readonly string[], ancho: number): number =>
   Math.min(CUERPO, ancho / (0.6 * Math.max(1, ...renglones.map((texto) => texto.length))));
@@ -341,7 +343,7 @@ const rotulo = (cual: 'estandar' | Fila, renglones: readonly string[]): Solido =
     ...SUBE,
     impresos: renglones.map((texto, i) =>
       cual === 'estandar'
-        ? letra(texto, 1.36, [0, (i - 0.5) * 1.6], { letra: 'interfaz' })
+        ? letra(texto, DE_CABECERA, [0, (i - 0.5) * 1.7], { letra: 'interfaz' })
         : letra(texto, CUERPO, [0, (i - 0.5) * 1.6]),
     ),
   });
@@ -376,8 +378,8 @@ function estandar({ haciendo }: Estado): readonly Solido[] {
           ...SUBE,
           luz: gastado ? (paso === ultimo ? 1 : 0.45) : 0,
           impresos: [
-            letra(String(paso), 1.4, [0, -0.85], { letra: 'interfaz' }),
-            letra(nombre, 1.35, [0, 0.8], { letra: 'interfaz' }),
+            letra(String(paso), DE_CABECERA, [0, -0.85], { letra: 'interfaz' }),
+            letra(nombre, DE_CABECERA, [0, 0.85], { letra: 'interfaz' }),
           ],
         },
       );

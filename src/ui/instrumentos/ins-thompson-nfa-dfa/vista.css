@@ -1,0 +1,220 @@
+@import '../formas/formas.css';
+
+@layer componentes {
+  .thompson {
+    display: grid;
+    gap: var(--e3);
+    align-items: start;
+  }
+
+  .thompson-tira {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--e1) var(--e4);
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .thompson-tira > * {
+    padding: 0;
+    background: none;
+    font: 0.9375rem / 1.6 var(--letra-codigo);
+  }
+
+  .thompson-tira > span {
+    display: flex;
+    align-items: center;
+    min-inline-size: 5rem;
+    min-block-size: var(--dedo);
+    padding-inline: var(--e2);
+    border: var(--trazo) solid var(--linea-firme);
+    border-radius: 3px;
+    background: var(--papel-elevado);
+  }
+
+  .thompson-tira b {
+    font-weight: var(--peso-fuerte);
+  }
+
+  /* Por donde va la lectura. */
+  .thompson-tira i {
+    flex: none;
+    align-self: stretch;
+    inline-size: 2px;
+    margin-inline: 1px;
+    background: var(--acento);
+  }
+
+  .thompson-tira i + span {
+    color: var(--tinta-secundaria);
+  }
+
+  .thompson-tira > [data-parada] {
+    border-style: dashed;
+  }
+
+  .thompson-tira > [data-parada] b {
+    text-decoration: line-through;
+  }
+
+  /* — El autómata ———————————————————————————————————————————————————————————————— */
+
+  .thompson-arriba {
+    display: grid;
+    justify-items: center;
+  }
+
+  .thompson-automata {
+    inline-size: 100%;
+    max-inline-size: 34rem;
+    block-size: auto;
+    overflow: visible;
+  }
+
+  .thompson-trozo > rect {
+    fill: transparent;
+    stroke: none;
+  }
+
+  .thompson-trozo path {
+    fill: none;
+    stroke: var(--linea-firme);
+    stroke-width: 1;
+  }
+
+  /* Los pasos libres son hilos finos, y los que se dan leyendo llevan su letra en medio. */
+  .thompson-trozo[data-montado] path {
+    stroke: var(--tinta-secundaria);
+  }
+
+  .thompson-trozo[data-montado] [data-clase='letra'] > path {
+    stroke: var(--tinta);
+    stroke-width: 1.75;
+  }
+
+  .thompson-trozo:not([data-montado]) path {
+    stroke-dasharray: 2 2;
+  }
+
+  .thompson-letra {
+    fill: var(--papel);
+    stroke: var(--linea-firme);
+    stroke-width: 1;
+  }
+
+  .thompson-trozo[data-montado] .thompson-letra {
+    fill: var(--papel-elevado);
+    stroke: var(--tinta);
+  }
+
+  .thompson-trozo text {
+    fill: var(--tinta-secundaria);
+    font: 10.5px var(--letra-codigo);
+    text-anchor: middle;
+  }
+
+  .thompson-trozo[data-montado] text {
+    fill: var(--tinta);
+  }
+
+  .thompson-trozo[data-cambiada] > rect,
+  .thompson-trozo[data-senalada] > rect,
+  .thompson-trozo[data-elegida] > rect {
+    fill: var(--acento-tenue);
+  }
+
+  .thompson-estado circle {
+    fill: var(--papel-elevado);
+    stroke: var(--linea-firme);
+    stroke-width: 1.25;
+  }
+
+  .thompson-estado[data-montado] circle {
+    stroke: var(--tinta);
+  }
+
+  .thompson-estado > .thompson-final {
+    fill: none;
+  }
+
+  /* Encendido: ahí se podría estar. Lleno del todo, si ha llegado leyendo la letra. */
+  .thompson-estado[data-esta] > circle:first-child {
+    fill: color-mix(in oklch, var(--acento) 45%, var(--papel-elevado));
+    stroke: var(--acento);
+    stroke-width: 1.75;
+  }
+
+  .thompson-estado[data-esta='llega'] > circle:first-child {
+    fill: var(--acento);
+  }
+
+  /* — La tabla —————————————————————————————————————————————————————————————————— */
+
+  .thompson-tabla > p {
+    display: grid;
+    grid-template-columns: 3rem repeat(var(--clases), minmax(0, 1fr)) 3rem;
+    align-items: center;
+    min-block-size: var(--dedo);
+    border-block-end: var(--trazo) solid var(--linea);
+    font: var(--letra-de-dato) / 1.2 var(--letra-codigo);
+    text-align: center;
+  }
+
+  .thompson-tabla > p:first-child {
+    border-block-end-color: var(--linea-firme);
+  }
+
+  .thompson-tabla code {
+    padding: 0;
+    background: none;
+    font: inherit;
+  }
+
+  .thompson-tabla small {
+    color: var(--tinta-secundaria);
+    font: var(--letra-chica) / 1.2 var(--letra-interfaz);
+  }
+
+  .thompson-tabla > p[data-actual] {
+    background: var(--acento-tenue);
+    box-shadow: inset 3px 0 0 var(--acento);
+  }
+
+  /* El que vale lleva dos anillos, igual que el final del autómata. */
+  .thompson-tabla b {
+    justify-self: center;
+    display: grid;
+    place-content: center;
+    box-sizing: border-box;
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+    border: 1px solid var(--tinta);
+    border-radius: 50%;
+    background: var(--papel-elevado);
+    font-size: 0.75rem;
+  }
+
+  .thompson-tabla b[data-vale] {
+    outline: 1px solid var(--tinta);
+    outline-offset: 1px;
+  }
+
+  .thompson-tabla [data-casilla] {
+    display: grid;
+    place-content: center;
+    min-block-size: var(--dedo);
+  }
+
+  .thompson-tabla [data-casilla='nada'] {
+    color: var(--tinta-secundaria);
+  }
+
+  .thompson-tabla [data-casilla='sin-mirar'] {
+    background: repeating-linear-gradient(-45deg, transparent 0 3px, var(--papel-hundido) 3px 6px);
+  }
+
+  .thompson-tabla [data-casilla][data-cambiada] {
+    background: var(--acento-tenue);
+    font-weight: var(--peso-fuerte);
+  }
+}

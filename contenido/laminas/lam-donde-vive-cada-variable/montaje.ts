@@ -189,7 +189,7 @@ function laVariable({ baja, fila }: Estado): readonly Solido[] {
   const pieza = [baja, ESPACIOS[espacio][0], cual][fila] ?? baja;
   const cuantas = baja === 'array' ? 4 : 1;
   const sitios: readonly V3[] = [
-    [xDe(columna), 0.4, Z.codigo + 0.85],
+    [xDe(columna), 0.4, Z.codigo + 1.12],
     [xDe(espacio), 0.4, Z.espacio + 1.5],
     [cual === 'tarjeta' ? xDe(espacio) + 3.4 : x, mide[1], z + (cual === 'tarjeta' ? -1.2 : 1.45)],
   ];

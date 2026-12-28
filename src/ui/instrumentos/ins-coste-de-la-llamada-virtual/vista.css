@@ -246,6 +246,8 @@
 
     .virtual-bandera {
       grid-area: auto / 1 / auto / -1;
+      margin-block-end: var(--e2);
+      line-height: 1.5;
     }
 
     .virtual-bandera > i {

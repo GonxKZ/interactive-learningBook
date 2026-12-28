@@ -32,7 +32,7 @@ function Vista({ estado, paso, pieza }: Props) {
           <span
             key={cual}
             className="monton-bloque"
-            data-trama={bloque === null ? 'libre' : bloque.etiqueta % TRAMAS}
+            data-rayado={bloque === null ? 'libre' : bloque.etiqueta % TRAMAS}
             data-a-medias={bloque?.aMedias === true ? '' : undefined}
             data-mal={
               (quitado?.bloque === cual && bloque?.loUsa === quitado.es) ||

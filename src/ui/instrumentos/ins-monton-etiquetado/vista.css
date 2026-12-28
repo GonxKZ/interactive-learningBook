@@ -1,4 +1,4 @@
-/* Los bloques de un montón. Cada fotograma tiene su trama, además de su número. */
+/* Los bloques de un montón. Cada fotograma tiene su rayado, además de su número. `data-trama` es de los volúmenes. */
 @import '../formas/formas.css';
 
 @layer componentes {
@@ -35,21 +35,21 @@
     line-height: 1.1;
   }
 
-  .monton-bloque[data-trama='libre'] {
+  .monton-bloque[data-rayado='libre'] {
     border-style: dashed;
     border-color: var(--linea);
     background: none;
   }
 
-  .monton-bloque[data-trama='1'] {
+  .monton-bloque[data-rayado='1'] {
     --relleno: var(--acento-suave);
   }
 
-  .monton-bloque[data-trama='2'] {
+  .monton-bloque[data-rayado='2'] {
     --relleno: repeating-linear-gradient(-45deg, var(--acento) 0 1.5px, var(--papel-elevado) 1.5px 6px);
   }
 
-  .monton-bloque[data-trama='3'] {
+  .monton-bloque[data-rayado='3'] {
     --relleno: repeating-linear-gradient(
       90deg,
       var(--tinta-secundaria) 0 1.5px,
@@ -57,7 +57,7 @@
     );
   }
 
-  .monton-bloque[data-trama='0'] {
+  .monton-bloque[data-rayado='0'] {
     --relleno: repeating-linear-gradient(0deg, var(--linea-firme) 0 1.5px, var(--papel-elevado) 1.5px 5px);
   }
 

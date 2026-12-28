@@ -54,6 +54,7 @@
     grid-area: sitios;
     grid-template-columns: subgrid;
     color: var(--tinta-secundaria);
+    padding-block-end: 2px;
     font-size: 0.6875rem;
     line-height: 1.125rem;
     text-align: center;
@@ -188,7 +189,7 @@
 
   .corutinas__recibe {
     display: grid;
-    grid-template-columns: 4.375rem minmax(0, 1fr) max-content;
+    grid-template-columns: 4.375rem 5.25rem minmax(0, 1fr);
     column-gap: 0.375rem;
     align-items: center;
     min-block-size: 1.625rem;

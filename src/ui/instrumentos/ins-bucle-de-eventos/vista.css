@@ -157,11 +157,13 @@
     min-inline-size: 0;
   }
 
+  /* Sin el fondo de lo que se desliza, que taparía el borde de su caja. */
   .bucle__fichas {
     display: flex;
     flex: 1;
     gap: 2px;
     box-sizing: border-box;
+    background: none;
   }
 
   /* El mostrador. Solo cabe una cosa. */
@@ -314,12 +316,21 @@
       flex-wrap: wrap;
     }
 
+    .bucle > * {
+      min-block-size: max-content;
+    }
+
     .bucle .banco__desliza {
       max-block-size: none;
+      min-block-size: max-content;
       margin: 0;
       padding: 0;
       overflow: visible;
       background: none;
+    }
+
+    .bucle__programa {
+      font-size: 0.5625rem;
     }
   }
 

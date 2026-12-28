@@ -216,7 +216,7 @@ const SALEN: readonly Salida[] = [
   { de: 'lisp', a: 'maclisp', cuando: 1964.7, llega: 1967.7 },
   { de: 'lisp', a: 'interlisp', cuando: 1964.7, llega: 1973.1 },
   { de: 'maclisp', a: 'maquinas-lisp', cuando: 1972, llega: 1973.4 },
-  { de: 'maclisp', a: 'scheme', cuando: 1969.6, llega: 1974.7 },
+  { de: 'maclisp', a: 'scheme', cuando: 1969.1, llega: 1974.5 },
   { de: 'maclisp', a: 'common-lisp', cuando: 1979.6, llega: 1980.5 },
   // Por el final de la tira: encima lleva su nombre.
   { de: 'maquinas-lisp', a: 'common-lisp', cuando: 1981.95, llega: 1983.1, sale: 0.2 },

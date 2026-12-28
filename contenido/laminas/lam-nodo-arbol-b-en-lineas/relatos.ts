@@ -57,7 +57,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Se cuenta, no se busca',
         parrafos: [
-          'El programa [cuenta cuántas claves son menores](caso:en-el-nodo) que la que le han pedido. Con el 39 son nueve, del 4 al 36. El hijo que tiene nueve claves a su izquierda es el décimo, y por ahí se sigue.',
+          'El programa [cuenta cuántas claves son menores](caso:en-el-nodo) que la que le han pedido. Con el 39 son nueve, del 4 al 36. El hijo que tiene nueve claves a su izquierda es [el décimo](nodo/hijos), y por ahí se sigue.',
           'También sale bien por los extremos. Si la que se busca es [menor que todas](caso:los-extremos) la cuenta da 0 y toca el primer hijo, y si es mayor que las veinte, el último. No hacen falta casos aparte.',
         ],
       },
@@ -116,7 +116,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Dónde está la que toca',
         parrafos: [
-          'Es una cuenta. Si ha salido el décimo, delante de su dirección hay otras nueve, que son 72 bytes. La primera está en el byte 88 del nodo, y 88 más 72 son 160. Las dos primeras líneas llegan hasta el 127 y esta hasta el 191, así que [está aquí](caso:en-el-nodo). De los 64 bytes de la línea se usan 8.',
+          'Es una cuenta. Si ha salido el décimo, delante de su dirección hay otras nueve, que son 72 bytes. La primera está en el byte 88 del nodo, y 88 más 72 son 160. [Las dos primeras líneas](nodo/claves) llegan hasta el 127 y esta hasta el 191, así que [está aquí](caso:en-el-nodo). De los 64 bytes de la línea se usan 8.',
         ],
       },
       {
@@ -202,7 +202,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Lo que se saca de ella',
         parrafos: [
-          'El 39 es mayor que 32, así que [se sigue por la derecha](caso:en-el-binario) y de quince claves quedan siete. Se ha esperado un viaje entero a la memoria para hacer una comparación.',
+          'El 39 es mayor que 32, así que [se sigue por la derecha](caso:en-el-binario), hacia [el 48](binario/segundo), y de quince claves quedan siete. Se ha esperado un viaje entero a la memoria para hacer una comparación.',
         ],
       },
       {
@@ -235,7 +235,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'El 40. El 39 es menor, se va otra vez a la izquierda y queda una sola clave por mirar. Es [la tercera espera](caso:en-el-binario).',
+          'El 40. El 39 es menor, se va otra vez a la izquierda y queda [una sola clave](binario/cuarto) por mirar. Es [la tercera espera](caso:en-el-binario).',
         ],
       },
       {

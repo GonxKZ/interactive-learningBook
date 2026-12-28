@@ -16,7 +16,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Doce números en un array, mirados como si fueran un árbol. El primero está arriba. De él cuelgan los dos siguientes, de esos dos los cuatro que van detrás, y así hasta que se acaban.',
+          'Doce números en un array, mirados como si fueran un árbol. [El primero](dos/raiz) está arriba. De él cuelgan los dos siguientes, de esos dos los cuatro que van detrás, y así hasta que se acaban.',
           'El árbol de alambre no está en la memoria. Solo están las doce casillas de abajo, y quién cuelga de quién [se calcula](caso:de-padre-en-padre).',
         ],
       },
@@ -57,7 +57,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Cuando se va',
         parrafos: [
-          'Queda un hueco delante. Correr a los demás una casilla no vale, porque a casi todos les tocaría otro padre y habría que volver a empezar. Lo que se puede quitar sin que cambie nada es la última. Así que [se vacía esa](caso:sacar), y al número que había en ella se le busca un sitio empezando por aquí.',
+          'Queda un hueco delante. Correr a los demás una casilla no vale, porque a casi todos les tocaría otro padre y habría que volver a empezar. Lo que se puede quitar sin que cambie nada es [la última](dos/ultimo). Así que [se vacía esa](caso:sacar), y al número que había en ella se le busca un sitio empezando por aquí.',
         ],
       },
       {
@@ -79,7 +79,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Por qué sube el menor de los dos',
         parrafos: [
-          'Al irse el 3 hay que poner a uno arriba. Si subiera el 12 quedaría por encima del 7, y ya no se cumpliría la regla. [Subiendo el 7](caso:sacar) el 12 sigue debajo de uno menor que él, y no hay que tocar ni a él ni a nada de lo que le cuelga.',
+          'Al irse [el 3](dos/raiz) hay que poner a uno arriba. Si subiera el 12 quedaría por encima del 7, y ya no se cumpliría la regla. [Subiendo el 7](caso:sacar) el 12 sigue debajo de uno menor que él, y no hay que tocar ni a él ni a nada de lo que le cuelga.',
           'El hueco baja a la casilla del 7, y allí se repite lo mismo con sus hijos. En cada piso son dos comparaciones, una entre los hermanos y otra con el que espera.',
         ],
       },
@@ -90,7 +90,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'El 18, el 9, el 40 y el 60, en las casillas de la 3 a la 6. Los dos primeros cuelgan del 7 y los otros dos, del 12.',
+          'El 18, el 9, el 40 y el 60, en las casillas de la 3 a la 6. Los dos primeros cuelgan del 7 y los otros dos, del 12, que son [los de encima](dos/segundo).',
         ],
       },
       {
@@ -118,7 +118,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Por aquí se entra',
         parrafos: [
-          'Un número nuevo solo puede ir a la primera casilla libre, que es la que mantiene la forma. Después se compara con su padre, y si es menor cambian de sitio. [El 5](caso:meter-el-5) sube hasta arriba y [el 42](caso:meter-el-42) se queda donde ha caído.',
+          'Un número nuevo solo puede ir a la primera casilla libre, que es la que mantiene la forma. Después se compara con su padre, y si es menor cambian de sitio. [El 5](caso:meter-el-5) sube hasta [la casilla 0](dos/raiz) y [el 42](caso:meter-el-42) se queda donde ha caído.',
           'Lo segundo es lo corriente. Cuando este piso está lleno tiene la mitad de los números, los pequeños se han ido quedando arriba, y el que llega es uno cualquiera. Metiendo un millón al azar, cada uno sube de media 1,28 pisos de los veinte.',
         ],
       },
@@ -135,7 +135,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Los mismos doce números y la misma regla. Solo cambia la cuenta. Los hijos de la casilla i van de la 4i + 1 a la 4i + 4, y para subir se quita 1 y se divide entre 4.',
+          'Los mismos doce números que [en el de al lado](dos), y la misma regla. Solo cambia la cuenta. Los hijos de la casilla i van de la 4i + 1 a la 4i + 4, y para subir se quita 1 y se divide entre 4.',
         ],
       },
       {
@@ -164,7 +164,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'La casilla 0, y otra vez el 3. Da lo mismo cuántos hijos tenga cada uno. El menor solo puede estar aquí.',
+          'La casilla 0, y otra vez el 3. Da lo mismo cuántos hijos tenga cada uno. El menor solo puede estar aquí. Lo que cambia es que, [al irse](caso:sacar-con-cuatro), el que lo sustituye sale de [cuatro candidatos](cuatro/hermanos) y no de dos.',
         ],
       },
       {
@@ -181,7 +181,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'El 7, el 9, el 18 y el 25, en las casillas de la 1 a la 4. Que estén de menor a mayor es casualidad. En el grupo de abajo van el 31, el 60, el 12 y el 45.',
+          'El 7, el 9, el 18 y el 25, en las casillas de la 1 a la 4. Que estén de menor a mayor es casualidad. En [el grupo de abajo](cuatro/nietos) van el 31, el 60, el 12 y el 45.',
         ],
       },
       {
@@ -203,7 +203,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'De la casilla 5 a la 11. Los cuatro primeros cuelgan del 7 y los otros tres, del 9. El 18 y el 25 no tienen a nadie todavía, porque las casillas se llenan en orden y sus hijos irían de la 13 a la 20.',
+          'De la casilla 5 a la 11. Los cuatro primeros cuelgan del 7 y los otros tres, del 9. [El 18 y el 25](cuatro/hermanos) no tienen a nadie todavía, porque las casillas se llenan en orden y sus hijos irían de la 13 a la 20.',
         ],
       },
       {

@@ -29,7 +29,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Para qué es mejor este',
         parrafos: [
-          'Si se quieren leer todas las claves que hay entre dos valores, aquí están seguidas. También se le puede añadir una clave mayor que todas sin tocar ninguna otra. Al colocarlas de la otra manera se pierden las dos cosas, y eso solo compensa si se va a buscar mucho y las claves no van a cambiar.',
+          'Si se quieren leer todas las claves que hay entre dos valores, aquí están seguidas. También se le puede añadir una clave mayor que todas sin tocar ninguna otra. Al [colocarlas de la otra manera](pisos) se pierden las dos cosas, y eso solo compensa si se va a buscar mucho y las claves no van a cambiar.',
         ],
       },
     ],
@@ -130,7 +130,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'El camino se va escribiendo solo',
         parrafos: [
-          'Multiplicar por dos en binario es añadir un 0 por la derecha, y sumarle uno lo cambia por un 1. Así, desde la casilla 1 se va a la 10 o a la 11, que son la 2 y la 3. En el número de la casilla queda apuntado por dónde se ha ido, un 0 por cada paso a la izquierda y un 1 por cada paso a la derecha.',
+          'Multiplicar por dos en binario es añadir un 0 por la derecha, y sumarle uno lo cambia por un 1. Así, desde [la casilla 1](pisos/uno) se va a la 10 o a la 11, que son la 2 y la 3. En el número de la casilla queda apuntado por dónde se ha ido, un 0 por cada paso a la izquierda y un 1 por cada paso a la derecha.',
         ],
       },
     ],
@@ -146,7 +146,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Pasar por delante y no pararse',
         parrafos: [
-          '[Buscando el 12](caso:buscar-el-12) se llega a la casilla 5, y ahí está. La búsqueda sigue hasta abajo, porque solo pregunta si la clave es menor. Preguntar además si es igual sería otra comparación y otro salto en cada piso, y no se ganaría casi nada. Más de la mitad de las claves están en el último, así que lo normal es tener que llegar hasta allí.',
+          '[Buscando el 12](caso:buscar-el-12) se llega a la casilla 5, y ahí está. La búsqueda sigue hasta abajo, porque solo pregunta si la clave es menor. Preguntar además si es igual sería otra comparación y otro salto en cada piso, y no se ganaría casi nada. Más de la mitad de las claves están en [el último](pisos/cuatro), así que lo normal es tener que llegar hasta allí.',
         ],
       },
       {
@@ -175,7 +175,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Lo que se pierde aquí',
         parrafos: [
-          'En el array ordenado las cuatro últimas preguntas caían en la misma línea. En los pisos de abajo cada una cae en una distinta. Lo que se gana arriba se va por aquí, y con diez millones de claves este array tarda 2379 ciclos por búsqueda, casi lo mismo que los 2565 del ordenado. Falta [pedir las líneas con tiempo](caso:pedir-la-linea).',
+          'En [el array ordenado](orden) las cuatro últimas preguntas caían en la misma línea. En los pisos de abajo cada una cae en una distinta. Lo que se gana arriba se va por aquí, y con diez millones de claves este array tarda 2379 ciclos por búsqueda, casi lo mismo que los 2565 del ordenado. Falta [pedir las líneas con tiempo](caso:pedir-la-linea).',
         ],
       },
       {
@@ -191,7 +191,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Un trozo de un array mucho más largo que el de arriba, las dieciséis casillas que van de la 16 a la 31. A 4 bytes cada una son 64, lo que la memoria entrega de una vez. Todas cuelgan de la casilla 1, cuatro pisos más abajo.',
+          'Un trozo de un array mucho más largo que [el de arriba](pisos), las dieciséis casillas que van de la 16 a la 31. A 4 bytes cada una son 64, lo que la memoria entrega de una vez. Todas cuelgan de la casilla 1, cuatro pisos más abajo.',
         ],
       },
       {

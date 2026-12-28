@@ -38,13 +38,13 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Lo que un cerrojo sí puede prometer',
         parrafos: [
-          'Que si no se para nadie, siempre entra alguno. Y los que atienden por orden de llegada, que entran todos.{perf §14.2, p. 322 del PDF} Las otras tres cajas añaden lo que pasa cuando alguien se para.',
+          'Que si no se para nadie, siempre entra alguno. Y los que atienden por orden de llegada, que entran todos.{perf §14.2, p. 322 del PDF} [Las otras tres cajas](cualquiera/sin-obstruccion) añaden lo que pasa cuando alguien se para.',
         ],
       },
       {
         titulo: 'Estar aquí no es ir más lento',
         parrafos: [
-          'Con ocho hilos metiendo y sacando de una cola sin descanso, la que lleva un cerrojo cuesta 717 sumas por cada pareja de operaciones. La de Michael y Scott, que está dos cajas más adentro, 1410. Estas promesas hablan de quién acaba. Lo que se tarda hay que medirlo.',
+          'Con ocho hilos metiendo y sacando de una cola sin descanso, la que lleva un cerrojo cuesta 717 sumas por cada pareja de operaciones. La de Michael y Scott, que está [dos cajas más adentro](cualquiera/sin-obstruccion/sin-cerrojos), 1410. Estas promesas hablan de quién acaba. Lo que se tarda hay que medirlo.',
         ],
       },
     ],
@@ -54,7 +54,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Un hilo acaba si durante un rato no se mueve ningún otro, estén donde estén.{h03 p. 1} En la caja de fuera C se quedaba esperando a que A volviera. Aquí [se han parado A y B](caso:uno-se-para), cada uno a la mitad de lo suyo, y C acaba.',
+          'Un hilo acaba si durante un rato no se mueve ningún otro, estén donde estén.{h03 p. 1} En [la caja de fuera](cualquiera) C se quedaba esperando a que A volviera. Aquí [se han parado A y B](caso:uno-se-para), cada uno a la mitad de lo suyo, y C acaba.',
         ],
       },
       {
@@ -74,7 +74,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Por qué pedir tan poco',
         parrafos: [
-          'Porque es más fácil de escribir. Quienes lo propusieron en 2003 tenían hecho así un árbol rojinegro, y decían no conocer nada tan complicado que cumpliera lo de la caja siguiente.{h03 p. 2}',
+          'Porque es más fácil de escribir. Quienes lo propusieron en 2003 tenían hecho así un árbol rojinegro, y decían no conocer nada tan complicado que cumpliera lo de [la caja siguiente](cualquiera/sin-obstruccion/sin-cerrojos).{h03 p. 2}',
         ],
       },
     ],
@@ -84,7 +84,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Mientras haya hilos dando pasos, alguno acaba.{h03 p. 1} Es lo que faltaba en la caja anterior, donde podían estar todos trabajando sin que acabara ninguno.',
+          'Mientras haya hilos dando pasos, alguno acaba.{h03 p. 1} Es lo que faltaba en [la caja anterior](cualquiera/sin-obstruccion), donde podían estar todos trabajando sin que acabara ninguno.',
         ],
       },
       {
@@ -109,7 +109,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'El nombre engaña',
         parrafos: [
-          '*Lock-free* suena a que basta con no usar cerrojos. El programa [del aviso](caso:esperar-sin-cerrojo) no tiene ninguno y se queda en la caja de fuera. En 1996 el nombre todavía se usaba así. Michael y Scott hablan de colas que son *lock-free* y en las que uno lento puede parar a los demás.{ms p. 1} A lo de esta caja lo llamaban *non-blocking*.',
+          '*Lock-free* suena a que basta con no usar cerrojos. El programa [del aviso](caso:esperar-sin-cerrojo) no tiene ninguno y se queda en [la caja de fuera](cualquiera). En 1996 el nombre todavía se usaba así. Michael y Scott hablan de colas que son *lock-free* y en las que uno lento puede parar a los demás.{ms p. 1} A lo de esta caja lo llamaban *non-blocking*.',
         ],
       },
     ],
@@ -131,7 +131,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Si no cabe',
         parrafos: [
-          'Se ayudan. [A apunta lo que quiere](caso:se-ayudan) donde lo vean todos y se para. B viene a lo suyo, ve el apunte y hace antes lo de A. Al que siempre le ganaban en la caja anterior lo acaban ahora los que le ganan.',
+          'Se ayudan. [A apunta lo que quiere](caso:se-ayudan) donde lo vean todos y se para. B viene a lo suyo, ve el apunte y hace antes lo de A. Al que siempre le ganaban en [la caja anterior](cualquiera/sin-obstruccion/sin-cerrojos) lo acaban ahora los que le ganan.',
           'Herlihy demostró que así se puede hacer cualquier estructura, y que con n hilos nadie da más de n + 1 vueltas. Si al mismo método se le quita la ayuda, se queda en la caja anterior.{h91 pp. 21 a 23}',
         ],
       },

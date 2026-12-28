@@ -16,7 +16,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Lo que `std::map` pide a `malloc` cada vez que entra una clave. Son 48 bytes, 32 para estar en el árbol y 16 para guardar la clave y su valor. El que está abierto es el de la clave 6, y en cada puntero pone a qué clave lleva.',
+          'Lo que `std::map` pide a `malloc` cada vez que entra una clave. Son 48 bytes, 32 para estar en el árbol y 16 para guardar [la clave y su valor](nodo/pareja). El que está abierto es el de la clave 6, y en cada puntero pone a qué clave lleva.',
         ],
       },
       {
@@ -38,7 +38,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Un 0 si el nodo es rojo y un 1 si es negro. Dice con quién va. Una clave roja forma parte del mismo nodo ancho que su padre, y una negra empieza otro. [Júntalas](caso:mismo-arbol) y sale el árbol de abajo.',
+          'Un 0 si el nodo es rojo y un 1 si es negro. Dice con quién va. Una clave roja forma parte del mismo nodo ancho que su padre, y una negra empieza otro. [Júntalas](caso:mismo-arbol) y sale [el árbol de abajo](ancho).',
           'Leo Guibas y Robert Sedgewick querían hacer nodos de dos y de tres claves usando solo nodos de una. Les bastaba con marcar los que van juntos, y la marca que eligieron fue el color.{guibas p. 8}',
         ],
       },
@@ -77,7 +77,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'El de la raíz',
         parrafos: [
-          'La raíz no cuelga de ninguna clave. Su puntero lleva a un nodo especial, sin clave, que está dentro del propio `std::map`. A él señala también `end()`, y en él está apuntada la clave mayor. Por eso restarle uno a `end()` lleva a la última.',
+          '[La raíz](arbol/raiz) no cuelga de ninguna clave. Su puntero lleva a un nodo especial, sin clave, que está dentro del propio `std::map`. A él señala también `end()`, y en él está apuntada la clave mayor. Por eso restarle uno a `end()` lleva a la última.',
         ],
       },
       {
@@ -105,7 +105,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Bajar siempre por aquí',
         parrafos: [
-          'Lleva a la clave menor de todas. También es la manera de encontrar [la que va detrás de otra](caso:la-siguiente): se da un paso a la derecha y luego todos los que se pueda a la izquierda.',
+          'Lleva a la clave menor de todas. También es la manera de encontrar [la que va detrás de otra](caso:la-siguiente): se da un paso a [la derecha](nodo/derecho) y luego todos los que se pueda a la izquierda.',
         ],
       },
     ],
@@ -114,7 +114,9 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
   'nodo/derecho': {
     apartados: [
       {
-        parrafos: ['La dirección de la rama de las claves mayores que esta. En la 6 lleva a la 7.'],
+        parrafos: [
+          'La dirección de la rama de las claves mayores que esta, al revés que [el izquierdo](nodo/izquierdo). En la 6 lleva a la 7.',
+        ],
       },
       {
         titulo: 'Un puntero nulo también dice algo',
@@ -147,7 +149,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Lo que se lee de más',
         parrafos: [
-          'A [una búsqueda](caso:buscar) le hacen falta, en cada nodo, la clave y uno de los dos hijos. Son 16 bytes. Pero de la memoria llega la línea entera, con el padre, el color, el otro hijo y un valor que no interesa. Un árbol con muchas claves en cada nodo aprovecha mejor cada viaje.',
+          'A [una búsqueda](caso:buscar) le hacen falta, en cada nodo, la clave y uno de los dos hijos. Son 16 bytes. Pero de la memoria llega la línea entera, con [el padre](nodo/padre), el color, el otro hijo y un valor que no interesa. Un árbol con muchas claves en cada nodo aprovecha mejor cada viaje.',
         ],
       },
     ],
@@ -163,7 +165,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Las dos reglas',
         parrafos: [
-          'De una roja no cuelga nunca otra roja. Y desde la raíz hasta un hueco se pasa siempre por el mismo número de negras, [vayas por donde vayas](caso:contar-negras). Aquí son dos.',
+          'De [una roja](nodo/color) no cuelga nunca otra roja. Y desde la raíz hasta un hueco se pasa siempre por el mismo número de negras, [vayas por donde vayas](caso:contar-negras). Aquí son dos.',
           'Con las dos juntas, ningún camino puede medir más del doble que otro. El más corto que puede haber son todo negras, y el más largo va alternando una negra y una roja. Con un millón de claves salen 39 pisos como mucho.{sedgewick p. 3}',
         ],
       },
@@ -214,7 +216,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'La 1, y también la 3 y la 9. Son negras y no les cuelga ninguna roja. Cada una es un nodo ancho de una sola clave, y tiene sitio para dos más.',
+          'La 1, y también la 3 y la 9. Son negras y no les cuelga ninguna roja. Cada una es [un nodo ancho](ancho/hojas) de una sola clave, y tiene sitio para dos más.',
         ],
       },
       {
@@ -236,7 +238,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'La 6, con la 5 a un lado y la 7 al otro. Una negra con sus dos rojas es un nodo de tres claves, y no le cabe otra.',
+          'La 6, con la 5 a un lado y la 7 al otro. Una negra con sus dos rojas es [un nodo de tres claves](ancho/hojas), y no le cabe otra.',
         ],
       },
       {
@@ -298,7 +300,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Para saber por dónde bajar',
         parrafos: [
-          'Hay que comparar con sus claves. En el rojinegro es lo mismo en dos pasos, [primero con la 4](caso:buscar) y después con la 2 o con la 8.',
+          'Hay que comparar con sus claves. En [el rojinegro](arbol/raiz) es lo mismo en dos pasos, [primero con la 4](caso:buscar) y después con la 2 o con la 8.',
         ],
       },
     ],
@@ -307,7 +309,9 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
   'ancho/hojas': {
     apartados: [
       {
-        parrafos: ['Las cuatro están en el mismo piso. Tres tienen una sola clave y la otra está llena.'],
+        parrafos: [
+          'Las cuatro están en el mismo piso. Tres tienen [una sola clave](arbol/suelta) y la otra [está llena](arbol/llena).',
+        ],
       },
       {
         titulo: 'De aquí sale el equilibrio',

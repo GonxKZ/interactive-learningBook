@@ -57,7 +57,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Lo que la cuenta no mira',
         parrafos: [
-          'Si esa posición existe. [Con `v[12]`](caso:leer-una-casilla-libre) y nueve números dentro sale la dirección de una casilla que nadie ha escrito. La norma pide que la posición sea menor que `size()`.{norma §23.2.4, párr. 122} Una biblioteca de las llamadas endurecidas tiene que comprobarlo y parar el programa. En las demás, el comportamiento queda sin definir.{norma §16.3.2.4, párr. 3.5}',
+          'Si esa posición existe. [Con `v[12]`](caso:leer-una-casilla-libre) y nueve números dentro sale la dirección de [una casilla](trozo/libres) que nadie ha escrito. La norma pide que la posición sea menor que `size()`.{norma §23.2.4, párr. 122} Una biblioteca de las llamadas endurecidas tiene que comprobarlo y parar el programa. En las demás, el comportamiento queda sin definir.{norma §16.3.2.4, párr. 3.5}',
           'Lo he probado con GCC 15. Sin más, `v[12]` da un número cualquiera y el programa sigue. Compilando con `-D_GLIBCXX_ASSERTIONS`, se para ahí.',
           '`v.at(12)` compara antes de leer y lanza `std::out_of_range`.{norma §23.2.4, párr. 127}',
         ],
@@ -409,7 +409,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Cuántas hacen falta',
         parrafos: [
-          'El [trozo](trozo) del vector lleva una para todos sus números. La lista lleva una por [nodo](nodo). Con nueve números son 8 bytes contra 72.',
+          'El [trozo](trozo) del vector lleva una para todos sus números, y otra nueva [en cada mudanza](caso:desde-cero). La lista lleva una por [nodo](nodo). Con nueve números son 8 bytes contra 72.',
         ],
       },
       {

@@ -1,7 +1,7 @@
 import { fc, test as propiedad } from '@fast-check/vitest';
 import { describe, expect, it } from 'vitest';
 import { arrayDeSufijos, comparar } from './finales.ts';
-import { comoVa } from './filas.ts';
+import { comoVa, porMirar } from './filas.ts';
 import { mesaDeLosFinales } from './instrumento.ts';
 import { encontradas } from './motor.ts';
 import type { Accion, Estado } from './motor.ts';
@@ -20,6 +20,17 @@ function entera(inicio: Estado) {
     pasos.push({ estado, dicho: paso.sucesos.map((suceso) => motor.narrar(suceso).texto).join(' ') });
   }
   return { estado, pasos };
+}
+
+/** Cuántas filas se miran para dar con una, y después, para la primera y para la última. */
+function porFases(texto: string, patron: string) {
+  const cuentas = { cualquiera: 0, primera: 0, ultima: 0 };
+  let estado = buscar(texto, patron);
+  for (let tramo = porMirar(estado); tramo !== null; tramo = porMirar(estado)) {
+    cuentas[tramo.fase] += 1;
+    ({ estado } = motor.reducir(estado, MIRAR));
+  }
+  return cuentas;
 }
 
 const TEXTO = fc.string({ unit: fc.constantFrom('a', 'b', 'c'), minLength: 1, maxLength: 12 });
@@ -71,6 +82,27 @@ describe('la búsqueda', () => {
     const como = estado.sa.map((_, fila) => comoVa(estado, fila));
     expect(como).toEqual(como.toSorted((uno, otro) => ORDEN.indexOf(uno) - ORDEN.indexOf(otro)));
     expect(como).not.toContain('pendiente');
+  });
+
+  // Lo que dice la explicación de la apuesta.
+  it.each([
+    [11, 3],
+    [22, 4],
+  ])('con %i letras, la primera y la última se encuentran mirando %i filas como mucho', (letras, tope) => {
+    const deEsasLetras = fc.string({
+      ...{ unit: fc.constantFrom('a', 'b', 'c'), minLength: letras, maxLength: letras },
+    });
+    fc.assert(
+      fc.property(deEsasLetras, PATRON, (texto, patron) => {
+        const { primera, ultima } = porFases(texto, patron);
+        expect(Math.max(primera, ultima)).toBeLessThanOrEqual(tope);
+      }),
+    );
+  });
+
+  it('y a veces hacen falta todas esas', () => {
+    expect(porFases('abracadabra', 'bra')).toEqual({ cualquiera: 1, primera: 2, ultima: 3 });
+    expect(porFases('a'.repeat(22), 'a').primera).toBe(4);
   });
 
   propiedad.prop([TEXTO, PATRON])('no mira dos veces la misma fila', (texto, patron) => {

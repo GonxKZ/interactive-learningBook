@@ -32,7 +32,7 @@ export const mesaDeLosFinales: Mesa<Configuracion, Estado, Accion, Suceso> = {
       id: 'cuantas-veces',
       titulo: 'Cuántas veces sale «bra»',
       invitacion:
-        'Son los once finales de «abracadabra», en orden alfabético. Mira qué filas se descartan cada vez, y arriba, en qué sitio del texto se lee.',
+        'Son los once finales de «abracadabra», en orden alfabético, cada uno con el sitio del texto en el que empieza. Mira qué filas se descartan cada vez, y arriba, los saltos que da la lectura.',
       configuracion: { texto: 'abracadabra', patron: 'bra' },
       horizonte: 6,
       fotogramas: [0, 1, 3, 6],
@@ -42,7 +42,7 @@ export const mesaDeLosFinales: Mesa<Configuracion, Estado, Accion, Suceso> = {
         segun: 'esta-historia',
         correcta: ([{ estado }]) => CUANTAS.findIndex((cuantas) => cuantas === estado.miradas.length),
         explicacion: ([{ estado }]) =>
-          `Se miran ${estado.miradas.length}. La primera ya empieza por «${estado.patron}», pero puede haber más encima y debajo, y para saberlo hacen falta otras dos búsquedas. Con el doble de texto, cada una miraría como mucho una fila más.`,
+          `Se miran ${estado.miradas.length}. La primera ya empieza por «${estado.patron}», pero puede haber más encima y debajo, y para saberlo hacen falta otras dos búsquedas. Con once letras, cada una mira tres filas como mucho. Con el doble serían cuatro.`,
       },
     },
     {

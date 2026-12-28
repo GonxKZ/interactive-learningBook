@@ -12,7 +12,7 @@ export const mesaDeSalidas: Mesa<Configuracion, Estado, Accion, Suceso> = {
     id: 'ins-caminos-de-salida',
     titulo: 'Los caminos de salida',
     resumen:
-      'La función que guarda la nube de partículas, escrita con etiquetas, con un `return` en cada sitio y con objetos. En cada llamada eliges si va bien o mal, y ves por dónde se sale y qué se queda sin devolver.',
+      'La función que guarda la nube de partículas, escrita con etiquetas, con `return` a secas y con objetos. En cada llamada eliges si va bien o mal, y ves por dónde se sale y qué se queda sin devolver.',
     representa: [
       'El cerrojo, el búfer y el archivo, y en qué orden se consiguen y se devuelven.',
       'A qué etiqueta se salta desde cada llamada, y qué destruye el compilador en la versión con objetos.',
@@ -34,12 +34,8 @@ export const mesaDeSalidas: Mesa<Configuracion, Estado, Accion, Suceso> = {
       id: 'las-seis-salidas',
       titulo: 'Las seis salidas',
       invitacion:
-        'La línea de cada llamada dice a dónde se salta si falla. Haz que falle una distinta cada vez y sigue el camino hasta la salida. Al lado está la misma función con objetos, sin ningún salto escrito.',
+        'Es la misma función. La línea de cada llamada dice a dónde se salta si falla. Haz que falle una distinta cada vez y sigue el camino hasta la salida.',
       configuracion: { version: 'goto', conAviso: false, falla: 'sincronizar' },
-      comparar: {
-        rotulos: ['Con etiquetas', 'Con objetos'],
-        configuracion: { version: 'objetos', conAviso: false, falla: 'sincronizar' },
-      },
       horizonte: 9,
       prediccion: {
         segun: 'todas-las-historias',

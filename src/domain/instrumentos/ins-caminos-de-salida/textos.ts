@@ -6,7 +6,7 @@ import { consigue, llamadaDe, porDevolver } from './programa.ts';
 
 export const NOMBRE_DE_VERSION: Readonly<Record<Version, string>> = {
   goto: 'Con etiquetas',
-  returns: 'Con un `return` en cada sitio',
+  returns: 'Con `return` a secas',
   objetos: 'Con objetos',
 };
 

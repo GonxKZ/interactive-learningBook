@@ -9,13 +9,15 @@
  */
 import type { Bloque, ClaseDeBloque, ComentarioDeRevision, Documento } from '#dominio/prosa/documento.ts';
 import ts from 'typescript';
-import { piezasDeMarcado, recortar } from './piezas.ts';
+import { piezasDeMarcado, piezasDeRelato, recortar } from './piezas.ts';
 import { piezasDePlantilla } from './plantillas.ts';
 
 interface Campo {
   readonly clase: ClaseDeBloque;
   /** Si solo cuenta cuando es una lista de textos: `opciones` es también el nombre de las opciones de un compilador. */
   readonly soloListas?: boolean;
+  /** Cómo se parten sus textos, si no van con el marcado de los datos. */
+  readonly partir?: typeof piezasDeMarcado;
 }
 
 const PROSA: Campo = { clase: 'dato' };
@@ -30,6 +32,8 @@ const CAMPOS: ReadonlyMap<string, Campo> = new Map([
   ['arco', ROTULO],
   ['pilar', ROTULO],
   ['opciones', { clase: 'rotulo', soloListas: true }],
+  // El relato de una pieza se lee seguido, como un capítulo, y tiene sus propias marcas.
+  ['parrafos', { clase: 'parrafo', partir: piezasDeRelato }],
   ...[
     'pregunta',
     'promesa',
@@ -151,7 +155,7 @@ class LectorDeDatos {
       this.leidas.add(literal);
       if (this.todas && ES_CODIGO.test(literal.text)) continue;
       const inicio = desde + literal.getStart();
-      const piezas = recortar(piezasDeMarcado(literal.text, this.fuente, inicio + 1));
+      const piezas = recortar((campo.partir ?? piezasDeMarcado)(literal.text, this.fuente, inicio + 1));
       if (piezas.length > 0) {
         this.bloques.push({ clase: campo.clase, piezas, inicio, fin: desde + literal.getEnd() });
       }

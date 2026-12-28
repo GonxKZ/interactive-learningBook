@@ -124,6 +124,49 @@ describe('datos escritos en TypeScript', () => {
   });
 });
 
+describe('relatos de una lámina', () => {
+  const enUnRelato = (...parrafos: string[]): string =>
+    [
+      'export const RELATOS = {',
+      '  condensador: {',
+      '    apartados: [',
+      `      { titulo: 'Por dónde se le van', parrafos: [${parrafos.map((parrafo) => `'${parrafo}'`).join(', ')}] },`,
+      '    ],',
+      '  },',
+      '};',
+    ].join('\n');
+
+  it('lee cada párrafo como un párrafo del libro, con el título de su apartado', () => {
+    const fuente = enUnRelato('Se le van solos.', 'Y nadie lo toca.');
+    const leido = leer(fuente);
+    expect(resumen(leido)).toEqual([
+      'titulo | Por dónde se le van',
+      'parrafo | Se le van solos.',
+      'parrafo | Y nadie lo toca.',
+    ]);
+    comprobarPosiciones(fuente, leido);
+  });
+
+  it('se queda con lo que se ve: ni el destino de un enlace ni la obra que se cita', () => {
+    const fuente = enUnRelato(
+      'Los reparte con la [línea de bit](linea-de-bit), [al leerlo](caso:leer).{rowhammer §2.4 y figura 2.5, pp. 3-14 del artículo} Llama a [`swapgs`](cambio) si es *dynamic*.',
+    );
+    const leido = leer(fuente);
+    expect(resumen(leido).slice(1)).toEqual([
+      'parrafo | Los reparte con la línea de bit, al leerlo. Llama a swapgs si es dynamic.',
+    ]);
+    comprobarPosiciones(fuente, leido);
+    const piezas = leido.bloques[1]?.piezas ?? [];
+    expect(piezas.filter(({ clase }) => clase === 'codigo').map(({ texto }) => texto)).toEqual(['swapgs']);
+    expect(piezas.filter(({ cursiva }) => cursiva === true).map(({ texto }) => texto)).toEqual(['dynamic']);
+    expect(fuente.slice(piezas.at(-1)?.inicio)).toMatch(/^\.'/u);
+  });
+
+  it('un párrafo con una marca sin cerrar se lee entero', () => {
+    expect(resumen(leer(enUnRelato('Queda [a medias.'))).slice(1)).toEqual(['parrafo | Queda [a medias.']);
+  });
+});
+
 describe('textos de un laboratorio o de un instrumento', () => {
   const FUENTE = [
     "import type { Estado } from '#dominio/laboratorios/lab02/estado.ts';",

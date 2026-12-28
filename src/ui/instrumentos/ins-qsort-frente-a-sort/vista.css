@@ -135,7 +135,7 @@
   /* La última guarda sitio para un número de los largos, y las otras se reparten lo que queda. */
   .notas__donde {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(4.25rem, 1.4fr) 5.75rem;
+    grid-template-columns: minmax(0, 1fr) minmax(4rem, 1.4fr) 6.25rem;
     align-items: stretch;
     min-block-size: 3.75rem;
   }
@@ -144,7 +144,7 @@
     display: grid;
     align-content: center;
     justify-items: center;
-    padding: 0.25rem;
+    padding: 0.25rem 0.125rem;
     border: var(--trazo) solid var(--tinta);
     border-radius: 3px;
     background: var(--papel-hundido);
@@ -159,6 +159,7 @@
 
   .notas__casa[data-entera] {
     grid-column: 1 / -1;
+    padding-inline: 0.25rem;
     grid-template-columns: auto minmax(0, 1fr);
     gap: 0 0.5rem;
     justify-items: start;

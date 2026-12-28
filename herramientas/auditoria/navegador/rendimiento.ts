@@ -109,6 +109,8 @@ async function usar(navegador: Browser, url: string): Promise<Uso> {
       await pagina.waitForTimeout(REPOSO);
       return pagina.evaluate(() => {
         const tarda = Number(Reflect.get(window, 'masLento'));
+        if (Number.isNaN(tarda))
+          throw new Error('El gesto se ha ido a otra página, y no se sabe lo que ha tardado');
         Object.assign(window, { masLento: 0 });
         return tarda;
       });
@@ -119,11 +121,13 @@ async function usar(navegador: Browser, url: string): Promise<Uso> {
       await pagina.keyboard.press(tecla);
       gestos.push({ cual: tecla, tarda: await loMasLento() });
     }
-    // Lo primero que se pueda pulsar sin salir de la página.
+    // Lo primero que se pueda pulsar sin salir de la página. Los botones sin letra son las esquinas de la hoja: en la
+    // primera página, la de la izquierda lleva al capítulo de antes.
     const primero = await pagina.evaluate(() => {
       const visible = [...document.querySelectorAll('button, summary')].find((uno) => {
         const { left, top, right, bottom, width } = uno.getBoundingClientRect();
-        return width > 0 && left >= 0 && top >= 0 && right <= innerWidth && bottom <= innerHeight;
+        const seVe = width > 0 && left >= 0 && top >= 0 && right <= innerWidth && bottom <= innerHeight;
+        return seVe && uno.textContent.trim() !== '';
       });
       if (visible === undefined) return null;
       const { left, top, width, height } = visible.getBoundingClientRect();

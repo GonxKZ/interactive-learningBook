@@ -32,12 +32,12 @@ export function hilosDe(
   anterior: Pick<Estado, 'orden' | 'por'> | null,
 ): readonly Hilo[] {
   if (por === null) return [];
-  const seHaVisto = anterior !== null && anterior.por === antes;
+  const visto = anterior?.por === antes ? anterior.orden : null;
   if (antes === null)
-    return seHaVisto
-      ? orden.map((cual, hasta) => ({ cual, desde: anterior.orden.indexOf(cual), hasta, vale: false }))
-      : [];
-  const venian = seHaVisto ? anterior.orden : ordenar(orden, antes);
+    return visto === null
+      ? []
+      : orden.map((cual, hasta) => ({ cual, desde: visto.indexOf(cual), hasta, vale: false }));
+  const venian = visto ?? ordenar(orden, antes);
   const vale = (cual: IdLenguaje): boolean => {
     const { marcas } = LENGUAJES[cual];
     return esFechada(marcas[por]) && esFechada(marcas[antes]);

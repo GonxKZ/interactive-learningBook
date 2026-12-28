@@ -9,11 +9,23 @@ const lamina: Lamina = {
   pregunta: '¿Qué puede ver un programa del procesador que lo ejecuta?',
   omite: [
     'Las instrucciones pasan por tres etapas en los dos núcleos: descifrar, calcular y apuntar el resultado. En un Zen 4 de verdad hay muchas más.',
-    'El núcleo sencillo no es de ningún fabricante.',
-    'De Zen 4 faltan la parte de los números con coma, las cachés de datos y todo lo que adivina por dónde seguirá el programa.',
-    'Su caché de operaciones está dibujada y aquí no se usa. Con ella puede mandar a calcular seis operaciones por ciclo en vez de cuatro.',
+    'El núcleo sencillo no es de ningún fabricante. Se le ha puesto el mismo reloj que a Zen 4, y una memoria que tarda lo mismo.',
+    'De Zen 4 faltan la parte de los números con coma, las cachés de datos y la que adivina los saltos. Si acierta o no, aquí lo decide cada caso.',
+    'Lo que se lee de la memoria está siempre en la caché más cercana, que contesta en 4 ciclos.',
+    'La caché de operaciones solo da instrucciones en «La segunda vuelta de un bucle». En los demás casos se va llenando.',
+    'Zen 4 junta una comparación y el salto que la sigue en una sola operación. Aquí van sueltas.',
+    'No están dibujadas las banderas, que es donde deja su resultado una comparación.',
+    'Tampoco las listas donde cada operación espera a su unidad. Aquí esperan todas encima de la cola.',
   ],
-  fuentes: [amd('§2.9.1, §2.10.2 y §2.10.3'), intel('§2.1 y §7.2')],
+  fuentes: [
+    amd('§2.2, §2.8, §2.9, §2.9.1, §2.9.8, §2.10.2, §2.10.3 y §2.12'),
+    intel('§2.1, tabla 5-2, §5.1.6, §6.5, §7.2 y §12.12'),
+    { recurso: 'intel-2025-sdm-vol2a', lugar: '§2.3.11, p. 2-20' },
+    { recurso: 'agner-fog-2026-microarchitecture', lugar: '§24.1 a §24.5 y §24.15, pp. 248 a 252' },
+    { recurso: 'agner-fog-2025-instruction-tables', lugar: 'Zen 4, pp. 126 y 128' },
+    { recurso: 'patterson-ditzel-1980-case-for-risc', lugar: '«Upward Compatibility», p. 26' },
+    { recurso: 'mutlu-eth-2021-lec15b-ooo', lugar: 'diapositiva 15' },
+  ],
   piezas: [
     {
       id: 'isa',
@@ -256,7 +268,6 @@ const lamina: Lamina = {
       queEs: 'Calculan las direcciones de los datos que hay que leer o escribir.',
       porQue: 'Casi todos los programas tocan mucho la memoria, y esas sumas ocuparían a las ALU.',
       sinElla: 'Cada lectura le quitaría un ciclo a una ALU.',
-      detalle: ['En este programa no trabajan, porque no lee ni escribe en la memoria.'],
       cifras: [
         {
           nombre: 'Hay',
@@ -277,7 +288,6 @@ const lamina: Lamina = {
       queEs: 'Comprueba si los saltos han ido a donde se esperaba.',
       porQue: 'El núcleo sigue por donde cree que irá el programa. Alguien tiene que mirar si ha acertado.',
       sinElla: 'Los saltos solo podrían pasar por la ALU 0, que también sabe hacerlo.',
-      detalle: ['En este programa no hay ningún salto.'],
       cita: amd('§2.10.2, pág. 33'),
     },
   ],
@@ -385,20 +395,83 @@ const lamina: Lamina = {
           pieza: 'instrucciones',
           texto: 'Cuatro ponen un número en un registro y cuatro suman. Nadie ha empezado.',
         },
-        { pieza: 'z-decodificadores', texto: 'En el primer ciclo, Zen 4 descifra cuatro. El sencillo, una.' },
         {
-          pieza: 'z-alus',
-          texto: 'Las cuatro primeras no se necesitan entre sí, y Zen 4 las hace a la vez.',
+          pieza: 'z-decodificadores',
+          texto: 'Ciclo 1. Zen 4 descifra las cuatro primeras a la vez. El sencillo, una.',
         },
         {
           pieza: 'z-alus',
-          texto: 'La quinta y la sexta sí las necesitaban. Van justo después, las dos juntas.',
+          texto:
+            'Ciclo 2. Las cuatro primeras no se necesitan entre sí, y Zen 4 las calcula juntas. Detrás ya está descifrando las otras cuatro.',
+        },
+        {
+          pieza: 'z-alus',
+          texto: 'Ciclo 3. La quinta y la sexta necesitaban esos resultados. Se calculan las dos a la vez.',
+        },
+        {
+          pieza: 'z-cola',
+          texto:
+            'Ciclo 4. La séptima suma lo que han dejado la quinta y la sexta, así que va sola. La octava necesita a la séptima, y espera en la cola.',
         },
         { pieza: 'ciclos', texto: 'En el ciclo 6, Zen 4 ha terminado. El sencillo lleva cuatro.' },
         {
           pieza: 'registros-visibles',
           texto:
-            'En el 10 han terminado los dos, y en los registros hay lo mismo. El programa no puede notar otra diferencia.',
+            'En el 10 termina el sencillo, y en los registros han quedado los mismos valores. Desde el programa, los dos núcleos solo se distinguen mirando el reloj.',
+        },
+      ],
+    },
+    {
+      id: 'sueltas',
+      titulo: 'Ocho que no se necesitan',
+      pasos: [
+        {
+          pieza: 'instrucciones',
+          texto: 'Ocho números para ocho registros distintos. Ninguna necesita nada de otra.',
+        },
+        {
+          pieza: 'z-decodificadores',
+          texto: 'Ciclo 1. Entran cuatro, que son las que puede descifrar Zen 4 en un ciclo.',
+        },
+        {
+          pieza: 'z-alus',
+          texto: 'Ciclo 2. Las cuatro ALU trabajan, y en los decodificadores están las otras cuatro.',
+        },
+        {
+          pieza: 'z-alus',
+          texto: 'Ciclo 3. Las cuatro ALU vuelven a trabajar. Nadie ha tenido que esperar.',
+        },
+        { pieza: 'registros-visibles', texto: 'Zen 4 ha hecho las ocho en 4 ciclos. El sencillo lleva dos.' },
+        {
+          pieza: 'ciclos',
+          texto:
+            'El sencillo tarda 10, los mismos que con las otras ocho. A él le da igual si unas necesitan a otras, porque las hace siempre de una en una.',
+        },
+      ],
+    },
+    {
+      id: 'en-cadena',
+      titulo: 'Cada una necesita a la anterior',
+      pasos: [
+        {
+          pieza: 'instrucciones',
+          texto:
+            'La primera pone un 1 en `rax`, y las otras siete lo duplican. Cada una necesita lo que deje la de antes.',
+        },
+        { pieza: 'z-decodificadores', texto: 'Ciclo 1. Zen 4 descifra cuatro, como siempre.' },
+        {
+          pieza: 'z-cola',
+          texto:
+            'Ciclo 3. Las ocho han entrado ya. Una se está calculando y seis esperan en la cola a que les llegue su dato.',
+        },
+        {
+          pieza: 'z-alus',
+          texto: 'Ciclo 6. Sigue saliendo una por ciclo. Hay tres ALU paradas, y ninguna puede ayudar.',
+        },
+        {
+          pieza: 'registros-visibles',
+          texto:
+            'Los dos terminan en el ciclo 10, con 128 en `rax`. En esto, Zen 4 no le ha ganado nada al sencillo.',
         },
       ],
     },
@@ -406,17 +479,231 @@ const lamina: Lamina = {
       id: 'muchas-casillas',
       titulo: 'Dieciséis nombres y 224 casillas',
       pasos: [
-        { pieza: 'registros-visibles', texto: 'El programa conoce dieciséis registros.' },
-        { pieza: 'z-registros', texto: 'Al empezar hay dieciséis casillas ocupadas, una por registro.' },
         {
-          pieza: 'z-registros',
-          texto:
-            'En el ciclo 2 ya han entrado las ocho instrucciones. Cada una ha pedido una casilla nueva, y hay 24 ocupadas.',
+          pieza: 'registros-visibles',
+          texto: 'El programa conoce dieciséis registros, y no puede nombrar ninguno más.',
         },
         {
           pieza: 'z-registros',
           texto:
-            'Al terminar vuelven a ser dieciséis. Cuatro son otras: `rax`, por ejemplo, ya no está donde estaba.',
+            'Al empezar hay dieciséis casillas ocupadas, una por registro. El papel señala la de `rax`, que guarda un 0.',
+        },
+        {
+          pieza: 'z-registros',
+          texto:
+            'Ciclo 2. Han entrado las ocho instrucciones. Cada una ha pedido una casilla para su resultado, y hay 24 ocupadas. Las que tienen dos puntos esperan a que se calcule.',
+        },
+        {
+          pieza: 'z-registros',
+          texto:
+            'Ciclo 4. `rax` valía 3 y ahora vale 8. La casilla del 3 ha quedado libre, porque ya no la puede pedir nadie.',
+        },
+        {
+          pieza: 'z-registros',
+          texto:
+            'Al terminar vuelven a ser dieciséis. Cuatro son otras: el valor de `rax` ya no está en la casilla en la que empezó, y el programa no se ha enterado.',
+        },
+      ],
+    },
+    {
+      id: 'cuatro-veces-rax',
+      titulo: 'Cuatro `rax` a la vez',
+      pasos: [
+        {
+          pieza: 'instrucciones',
+          texto:
+            'Son cuatro parejas. Cada una deja un número en `rax` y lo suma a otro registro. Todas usan `rax`, y ninguna necesita el de las demás.',
+        },
+        {
+          pieza: 'z-registros',
+          texto:
+            'Ciclo 1. Han entrado dos parejas. Ya hay dos casillas reservadas para `rax`, además de la que tenía al empezar.',
+        },
+        {
+          pieza: 'z-registros',
+          texto: 'Ciclo 2. El 3 y el 5 se calculan a la vez, cada uno en su casilla. Ninguno borra al otro.',
+        },
+        {
+          pieza: 'z-registros',
+          texto: 'Ciclo 3. Hay cuatro `rax` al mismo tiempo: 3, 5, 7 y 9. Cada suma lee el de su pareja.',
+        },
+        {
+          pieza: 'z-registros',
+          texto:
+            'Zen 4 ha terminado en el ciclo 5. De los cuatro queda uno, el 9, que es el último que escribe el programa.',
+        },
+        {
+          pieza: 'registros-visibles',
+          texto:
+            'El sencillo termina en el 10. Tiene una sola casilla para `rax` y ha tenido que usarla cuatro veces seguidas. Los valores son los mismos.',
+        },
+      ],
+    },
+    {
+      id: 'tres-lecturas',
+      titulo: 'Tres datos de la memoria',
+      pasos: [
+        {
+          pieza: 'instrucciones',
+          texto:
+            'Tres instrucciones leen de la memoria los números de una lista, y la cuarta suma dos de ellos. En `rdi` está la dirección del primero.',
+        },
+        {
+          pieza: 'z-agus',
+          texto:
+            'Ciclo 2. Las tres AGU calculan a la vez las tres direcciones: `rdi`, `rdi` más 8 y `rdi` más 16.',
+        },
+        {
+          pieza: 'z-cola',
+          texto:
+            'Ciclo 4. La memoria tarda cuatro ciclos en contestar. Zen 4 tiene pedidos los tres datos, y el sencillo, uno.',
+        },
+        { pieza: 'z-alus', texto: 'Ciclo 6. Los tres han llegado a la vez, y ya se puede sumar.' },
+        {
+          pieza: 'registros-visibles',
+          texto: 'Zen 4 termina en el 7. El sencillo tiene un dato y está esperando el segundo.',
+        },
+        {
+          pieza: 'ciclos',
+          texto:
+            'El sencillo termina en el 15. Ha esperado tres veces, una detrás de otra, lo que Zen 4 ha esperado una.',
+        },
+      ],
+    },
+    {
+      id: 'segunda-vuelta',
+      titulo: 'La segunda vuelta de un bucle',
+      pasos: [
+        {
+          pieza: 'z-cache',
+          texto:
+            'Estas ocho ya se descifraron en la vuelta anterior, y siguen guardadas aquí. Caben en una línea.',
+        },
+        { pieza: 'z-cache', texto: 'Ciclo 1. Salen seis de golpe, y los decodificadores están apagados.' },
+        {
+          pieza: 'z-alus',
+          texto: 'Ciclo 2. Se calculan las cuatro primeras, y de la caché salen las dos que faltaban.',
+        },
+        {
+          pieza: 'ciclos',
+          texto:
+            'Ha terminado en el 6, igual que la primera vez. Han entrado antes, pero unas sumas siguen esperando a otras. Lo que se ha ahorrado es descifrarlas.',
+        },
+      ],
+    },
+    {
+      id: 'no-se-puede',
+      titulo: 'Una lectura que no se puede hacer',
+      pasos: [
+        {
+          pieza: 'instrucciones',
+          texto:
+            'La segunda lee en la dirección que hay en `rax`, que es la 0. Ahí el programa no tiene nada.',
+        },
+        {
+          pieza: 'z-alus',
+          texto:
+            'Ciclo 2. Se calculan la primera y la tercera. La tercera no necesita nada de la segunda, y no la espera.',
+        },
+        {
+          pieza: 'z-agus',
+          texto:
+            'Ciclo 3. Se pide lo que haya en la dirección 0. A la vez se calcula la cuarta, que va detrás.',
+        },
+        {
+          pieza: 'z-registros',
+          texto:
+            'Ciclo 5. Aún no hay respuesta. Lo de detrás ya está hecho, un 9 y un 18, y el programa sigue viendo un 0 en `rdx`.',
+        },
+        {
+          pieza: 'z-registros',
+          texto:
+            'Ciclo 7. Le toca el turno a la segunda, y no se puede hacer. Zen 4 tira lo que iba detrás, y con ello el 9 y el 18. Los dos núcleos se paran con los mismos registros.',
+        },
+      ],
+    },
+    {
+      id: 'salto-acertado',
+      titulo: 'Un salto que se ve venir',
+      pasos: [
+        {
+          pieza: 'instrucciones',
+          texto:
+            'La segunda compara `rax` con 3, y la tercera salta a `otra` si son iguales. Lo son, así que el programa no pasa por la 4, la 5 ni la 6.',
+        },
+        {
+          pieza: 'z-decodificadores',
+          texto: 'Ciclo 1. Entran tres. La tercera es el salto, y nadie ha comparado nada todavía.',
+        },
+        {
+          pieza: 'z-decodificadores',
+          texto: 'Ciclo 2. Zen 4 no espera a saberlo. Supone que el salto se hará, y mete la 7 y la 8.',
+        },
+        {
+          pieza: 'z-saltos',
+          texto:
+            'Ciclo 4. Ya se ha comparado, y la unidad de saltos mira si se había supuesto bien. Se había acertado. El sencillo lo está averiguando ahora, con el decodificador vacío.',
+        },
+        { pieza: 'ciclos', texto: 'Zen 4 ha terminado en el 5. En ese ciclo, el sencillo mete la 7.' },
+        {
+          pieza: 'instrucciones',
+          texto:
+            'El sencillo termina en el 8. Un ciclo lo ha perdido esperando al salto. En el programa se han oscurecido las tres por las que no ha pasado nadie.',
+        },
+      ],
+    },
+    {
+      id: 'salto-fallado',
+      titulo: 'Un salto que sale mal',
+      pasos: [
+        {
+          pieza: 'instrucciones',
+          texto: 'El mismo programa. Esta vez, Zen 4 va a suponer que el salto no se hace.',
+        },
+        { pieza: 'z-decodificadores', texto: 'Ciclo 1. Como cree que no salta, mete también la 4.' },
+        {
+          pieza: 'z-alus',
+          texto:
+            'Ciclo 3. Las cuatro ALU trabajan. Una hace la comparación, y las otras tres adelantan la 5, la 6 y la 7.',
+        },
+        {
+          pieza: 'z-saltos',
+          texto: 'Ciclo 4. La comparación ha dado iguales. El salto se hace, y todo lo que hay detrás sobra.',
+        },
+        {
+          pieza: 'z-decodificadores',
+          texto:
+            'Ciclo 5. Se tiran las cinco que iban detrás del salto, y se entra por el sitio bueno. La 7 y la 8 vuelven a los decodificadores.',
+        },
+        {
+          pieza: 'registros-visibles',
+          texto:
+            'Termina en el 8, los mismos ciclos que el sencillo. Acertando habrían sido 5. En los registros queda lo mismo.',
+        },
+      ],
+    },
+    {
+      id: 'no-la-conoce',
+      titulo: 'Una instrucción más nueva que el chip',
+      pasos: [
+        {
+          pieza: 'instrucciones',
+          texto:
+            'La segunda, `popcnt`, cuenta los unos que hay en un número. Se añadió a la ISA más tarde que las otras, y este núcleo sencillo es de antes.',
+        },
+        {
+          pieza: 's-decodificador',
+          texto: 'Ciclo 2. El sencillo recibe la segunda y no reconoce sus bytes.',
+        },
+        {
+          pieza: 's-decodificador',
+          texto:
+            'Ciclo 3. No puede seguir, y se para. En Zen 4 la está haciendo una ALU, como cualquier otra.',
+        },
+        {
+          pieza: 'registros-visibles',
+          texto:
+            'Zen 4 termina con 10 en `rcx`. El 7 es `111`, que tiene tres unos, y 3 más 7 son 10. En el sencillo solo ha contado la primera.',
         },
       ],
     },

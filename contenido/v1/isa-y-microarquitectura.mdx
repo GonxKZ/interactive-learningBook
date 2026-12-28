@@ -90,9 +90,13 @@ Un Intel de hace quince años entiende casi las mismas instrucciones que este Ry
 
 La forma en que un procesador concreto cumple su ISA se llama <Define id="microarquitectura">microarquitectura</Define>. Son decisiones de ingeniería que el programa no puede ver en sus resultados y que solo se notan en el tiempo que tarda y en lo que gasta. Los fabricantes les ponen nombre propio, y la de este Ryzen se llama Zen 4.
 
-<Lamina id="lam-isa-frente-a-microarquitectura" />
+En la lámina hay dos procesadores que cumplen la misma ISA. Uno es de los más sencillos que se pueden hacer y el otro es un Zen 4, y para que la carrera sea justa van los dos al mismo reloj. Les llegan las mismas ocho instrucciones. Cuatro ponen un número en un registro y las otras cuatro los van sumando. Antes de tocarla, apuesta. ¿Cuántos ciclos tardará cada uno? Y cuando hayan acabado, ¿se podrá saber mirando los registros cuál de los dos ha hecho las cuentas?
 
-Dos cifras de Zen 4 enseñan hasta dónde llega la separación. Un programa de x86-64 puede nombrar 16 registros para enteros <F id="intel-2026-sdm-vol1" en="§7.2" />. Dentro hay 224 <F id="agner-fog-2026-microarchitecture" en="§24.8, pág. 249" />. Los otros 208 trabajan sin que ninguna instrucción pueda mencionarlos, y para qué los quiere se explica en <C id="renombrado-de-registros">Muchos registros con el mismo nombre</C>. Con las <T id="cache" adelanto="memorias pequeñas y muy rápidas que guardan copias de lo último que se ha usado">cachés</T> pasa algo parecido, porque el programa pide un dato por su dirección y no llega a saber de dónde ha venido.
+<Lamina id="lam-isa-frente-a-microarquitectura" recorrido="dos-ritmos" />
+
+El sencillo tarda 10 ciclos y Zen 4, 6, pero los registros acaban iguales, y en ellos no se nota quién los ha llenado. La ventaja tampoco es siempre la misma. Con ocho instrucciones que no se necesitan entre sí, Zen 4 acaba en 4 ciclos, y con ocho en las que cada una espera a la anterior tarda 10, como el otro.
+
+Dos cifras de Zen 4 enseñan hasta dónde llega la separación. Un programa de x86-64 puede nombrar 16 registros para enteros <F id="intel-2026-sdm-vol1" en="§7.2" />. Dentro hay 224 <F id="agner-fog-2026-microarchitecture" en="§24.8, pág. 249" />, que son las casillas de cobre de la lámina. Los otros 208 trabajan sin que ninguna instrucción pueda mencionarlos, y para qué los quiere se explica en <C id="renombrado-de-registros">Muchos registros con el mismo nombre</C>. Con las <T id="cache" adelanto="memorias pequeñas y muy rápidas que guardan copias de lo último que se ha usado">cachés</T> pasa algo parecido, porque el programa pide un dato por su dirección y no llega a saber de dónde ha venido.
 
 <Nota titulo="A veces la pared deja pasar algo">
 
@@ -344,7 +348,11 @@ En el `suma` de x86-64, `addq %rcx, %rax` sería una macro op con una sola micro
 
 AMD no publica cómo son esas operaciones por dentro. Sí dice que miden todas lo mismo y que sus campos son regulares <F id="amd-2023-sog-zen4-57647" en="§2.3, pág. 14" />, y eso es lo que hacía tan fácil de leer la tabla de RISC-V. Lo que pedían Patterson y Ditzel ha acabado dentro de la ISA a la que ponían pegas.
 
-Traducir en cada ciclo cuesta, y en un bucle se traduciría lo mismo una y otra vez. Por eso Zen 4 guarda lo ya traducido en una memoria aparte, la caché de operaciones. Caben unas 6900, y cuando el código está ahí, el decodificador ni se usa <F id="amd-2023-sog-zen4-57647" en="§2.9.1, págs. 26-27" />. Con un cronómetro se ve perfectamente dónde se acaba. Este bloque son dos `mov` escritos una y otra vez, uno detrás de otro y sin ningún salto. `.rept` le dice al ensamblador cuántas veces repetir lo que hay hasta `.endr`:
+Traducir en cada ciclo cuesta, y en un bucle se traduciría lo mismo una y otra vez. Por eso Zen 4 guarda lo ya traducido en una memoria aparte, la caché de operaciones. Caben unas 6900, y cuando el código está ahí, el decodificador ni se usa <F id="amd-2023-sog-zen4-57647" en="§2.9.1, págs. 26-27" />. Estas son las ocho instrucciones de antes, en la segunda vuelta de un bucle:
+
+<Lamina id="lam-isa-frente-a-microarquitectura" recorrido="segunda-vuelta" />
+
+Han entrado seis de golpe y aun así acaban en el ciclo 6, igual que la primera vez, porque unas sumas esperan a otras. Para ver lo que gana la caché hace falta un programa en el que nadie espere a nadie, y con uno así se ve además, cronómetro en mano, dónde se acaba. Este bloque son dos `mov` escritos una y otra vez, uno detrás de otro y sin ningún salto. `.rept` le dice al ensamblador cuántas veces repetir lo que hay hasta `.endr`:
 
 <Codigo ejemplo="isa-y-microarquitectura/ya-traducidas" archivo="bloque.s" region="bloque" />
 
@@ -403,6 +411,12 @@ AMX, unas instrucciones de Intel para multiplicar matrices, no está. ¿Qué pas
 <Salida ejemplo="isa-y-microarquitectura/que-tiene" paso="sin-preguntar" />
 
 `SIGILL` es de *illegal instruction*. El ensamblador la aceptó, porque existe en el manual. El procesador la encontró, vio que no la tenía y avisó. Es lo que le pasa a quien compila con `-march=native`, que usa todo lo que tenga la máquina en la que está, y luego manda el ejecutable a otra persona.
+
+En la lámina de los dos núcleos hay un caso igual. La segunda instrucción es `popcnt`, que cuenta los unos de un número, y el núcleo sencillo se fabricó antes de que la añadieran:
+
+<Lamina id="lam-isa-frente-a-microarquitectura" recorrido="no-la-conoce" />
+
+El sencillo ha hecho la primera, se ha parado en la segunda y no ha tocado las de detrás. Zen 4, con los mismos bytes, ha llegado hasta el final. Si el programa hubiera preguntado antes con `cpuid`, en uno habría usado `popcnt` y en el otro habría contado los unos de uno en uno, y los dos tendrían su 10 en `rcx`.
 
 ## La ISA no basta para que dos programas se entiendan
 

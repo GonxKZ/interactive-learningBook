@@ -436,7 +436,8 @@ function datos({ va, caidos, toca }: Estado): readonly Solido[] {
       en,
       mide: fuera ? (cayo ? [2.3, 0.6, 2.3] : GRANDE) : [1.4, 0.3, 1.4],
       material: 'oro',
-      luz: fuera && toca !== null ? 1 : 0,
+      // Cuando caen los otros, del 30 ya no se habla.
+      luz: toca !== null && (cayo || (donde !== null && !caidos)) ? 1 : 0,
       impresos: fuera ? [letra(String(cual), CUERPO)] : [],
       aparte: cayo ? [0, 0, 1.5] : [0, 0.6, 1.5],
       turno: 0.2,

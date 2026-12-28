@@ -209,8 +209,6 @@ const SIN_CONTAR = [
   'lam-lambda-por-dentro',
   'lam-linea-de-cache',
   'lam-linea-de-cache-desperdiciada',
-  'lam-linea-de-las-normas-de-c',
-  'lam-linea-de-las-normas-de-cpp',
   'lam-linea-de-tiempo-del-bucle',
   'lam-linea-del-tiempo-de-la-gpu',
   'lam-mapa-de-conceptos-de-van-roy',

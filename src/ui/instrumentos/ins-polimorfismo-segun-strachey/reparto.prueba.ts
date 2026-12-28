@@ -9,7 +9,7 @@ import {
   SEGUN_STRACHEY,
 } from '#dominio/instrumentos/ins-polimorfismo-segun-strachey/operaciones.ts';
 import type { Dato, IdOperacion } from '#dominio/instrumentos/ins-polimorfismo-segun-strachey/operaciones.ts';
-import { caminosDe, EN_CORTO, trozosDe } from './reparto.ts';
+import { caminosDe, EN_CORTO, enElHilo, trozosDe } from './reparto.ts';
 
 const dar = (operacion: IdOperacion, guion: readonly Dato[]): Estado =>
   guion.reduce<Estado>(
@@ -66,6 +66,16 @@ describe('los trozos que puede llegar a haber', () => {
     expect(trozos).toHaveLength(cuantos);
     for (const { trozo } of caminosDe(dar(operacion, DATOS)))
       if (trozo !== null) expect(trozos[trozo]).toBeDefined();
+  });
+});
+
+describe('lo que va en un hilo', () => {
+  it('queda cerca de donde sale, y así no pisa lo del hilo de al lado', () => {
+    const [uno, otro] = [enElHilo(0.1, 0.5), enElHilo(0.3, 0.5)];
+    expect(uno.x).toBeGreaterThan(0.1);
+    expect(otro.x - uno.x).toBeGreaterThan(0.75 * 0.2);
+    expect(uno.y).toBe(otro.y);
+    expect(enElHilo(0.5, 0.5).x).toBeCloseTo(0.5);
   });
 });
 

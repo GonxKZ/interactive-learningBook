@@ -51,6 +51,19 @@ export function caminosDe({ operacion, hechas }: Estado): readonly Camino[] {
   });
 }
 
+/** La curva de un hilo, de su cosa a su trozo, en un cuadro de uno por uno. */
+export const curvaDe = (desde: number, hasta: number): string =>
+  `M${desde} 0C${desde} 0.55 ${hasta} 0.45 ${hasta} 1`;
+/** El punto del hilo en el que se pone lo que lleva encima, a tres décimas de su recorrido. */
+export function enElHilo(desde: number, hasta: number): { readonly x: number; readonly y: number } {
+  const [t, s] = [0.3, 0.7];
+  const llega = 3 * t * t - 2 * t * t * t;
+  return {
+    x: desde + llega * (hasta - desde),
+    y: 3 * s * s * t * 0.55 + 3 * s * t * t * 0.45 + t * t * t,
+  };
+}
+
 /** Lo que cabe en un sello y en dos renglones. La ficha lo dice entero. */
 export const EN_CORTO: Readonly<
   Record<Clase, { readonly sello: string; readonly strachey: string; readonly cardelli: string }>
@@ -59,5 +72,5 @@ export const EN_CORTO: Readonly<
   inclusion: { sello: 'de inclusión', strachey: 'no la tenía', cardelli: 'universal' },
   sobrecarga: { sello: 'sobrecarga', strachey: 'ad hoc', cardelli: 'ad hoc' },
   coercion: { sello: 'coerción', strachey: 'ad hoc', cardelli: 'ad hoc' },
-  'clase-de-tipos': { sello: 'clase de tipos', strachey: 'las dos cosas', cardelli: 'es posterior' },
+  'clase-de-tipos': { sello: 'clase de tipos', strachey: 'las dos cosas', cardelli: 'no está' },
 };

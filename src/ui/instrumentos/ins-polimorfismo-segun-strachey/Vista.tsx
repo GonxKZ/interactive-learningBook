@@ -17,7 +17,7 @@ import type { PropsDeVista } from '#ui/laboratorio/vista.ts';
 import { Mando } from '../comun/Mando.tsx';
 import type { Medidas } from '../formas/comun.ts';
 import { Dibujo } from '../formas/Dibujo.tsx';
-import { caminosDe, EN_CORTO, trozosDe } from './reparto.ts';
+import { caminosDe, curvaDe, EN_CORTO, enElHilo, trozosDe } from './reparto.ts';
 import type { Camino } from './reparto.ts';
 import './vista.css';
 
@@ -30,6 +30,17 @@ const OPERACION: readonly { readonly id: IdOperacion; readonly rotulo: string }[
   { id: 'describe', rotulo: 'describe' },
   { id: 'al-cuadrado', rotulo: 'cuadrado' },
 ];
+
+/** Cómo se dice cada una, con lo que se lee en su ficha. */
+const LE_DA: Readonly<Record<Dato, string>> = {
+  entero: 'Le da 3, un entero',
+  real: 'Le da 3.5, un real',
+  texto: 'Le da "Ada", un texto',
+  circulo: 'Le da un círculo',
+  cuadrado: 'Le da un cuadrado',
+};
+/** La multiplicación que trae cada tipo en `cuadrado.rs`. */
+const SU_POR: Partial<Readonly<Record<Dato, string>>> = { entero: '×i64', real: '×f64' };
 
 /** Lo que se da, tal como es. */
 const FIGURA: Readonly<Record<Dato, ReactNode>> = {
@@ -97,7 +108,7 @@ function Datos({
           <Mando
             key={dato}
             clase="reparto__dato"
-            dice={`Le da ${nombreDe(dato)}`}
+            dice={LE_DA[dato]}
             haz={
               actuar === null
                 ? null
@@ -145,16 +156,15 @@ function Hilos({
           return (
             <path
               key={dato}
-              d={`M${x} 0C${x} 0.55 ${hasta} 0.45 ${hasta} 1`}
+              d={curvaDe(x, hasta)}
               {...comun}
               {...relacion(`llamadas/${llamada}`, `cuerpos/${cual}`)}
             />
           );
         })}
       </svg>
-      {caminos.map(({ dato, como, convertido, trozo, ultima }, columna) => {
+      {caminos.map(({ dato, como, convertido, trae, trozo, ultima }, columna) => {
         const x = centro(columna, caminos.length);
-        const enMedio: Medidas = { '--x': (x + centro(trozo ?? 0, trozos.length)) / 2 };
         if (como === 'no-compila') {
           const suyo: Medidas = { '--x': x };
           return (
@@ -163,16 +173,22 @@ function Hilos({
             </svg>
           );
         }
-        return convertido ? (
+        // Lo que se le hace por el camino, o lo que trae consigo.
+        const lleva = convertido ? '3,0' : trae === null ? undefined : SU_POR[dato];
+        if (lleva === undefined) return null;
+        const sitio = enElHilo(x, centro(trozo ?? 0, trozos.length));
+        const enSuSitio: Medidas = { '--x': sitio.x, '--y': sitio.y };
+        return (
           <span
             key={dato}
-            className="reparto__conversion"
+            className="reparto__lleva"
+            data-trae={convertido ? undefined : ''}
             data-ultima={ultima ? '' : undefined}
-            style={enMedio}
+            style={enSuSitio}
           >
-            3,0
+            {lleva}
           </span>
-        ) : null;
+        );
       })}
     </div>
   );
@@ -187,7 +203,6 @@ function Trozos({
   const usados = cuerposDe(estado);
   const ahora = caminos.find(({ ultima }) => ultima);
   const medidas: Medidas = { '--cuantos': trozos.length };
-  const traidos = caminos.filter(({ trae }) => trae !== null);
   return (
     <>
       <div className="reparto__trozos" style={medidas}>
@@ -208,18 +223,11 @@ function Trozos({
           );
         })}
       </div>
-      <div className="reparto__cuenta">
+      <p className="reparto__rotulo">
         <span {...pieza('cuerpos')}>
           Trozos escritos: <b data-valor>{usados.length}</b>
         </span>
-        <span className="reparto__traidos">
-          {traidos.map(({ dato, trae, ultima }) => (
-            <small key={dato} data-ultima={ultima ? '' : undefined}>
-              {sinComillas(trae ?? '').replace(/^el /u, '')}
-            </small>
-          ))}
-        </span>
-      </div>
+      </p>
     </>
   );
 }
@@ -253,7 +261,7 @@ function Vista({ estado, paso, pieza, relacion, actuar }: Props) {
     <Dibujo paso={paso} mira="[data-ultima]">
       <div className="reparto">
         <Operaciones estado={estado} pieza={pieza} actuar={actuar} />
-        <p className="reparto__titulo">
+        <p className="reparto__rotulo">
           <span {...pieza('llamadas')}>Se le da</span>
         </p>
         <Datos caminos={caminos} estado={estado} pieza={pieza} actuar={actuar} />

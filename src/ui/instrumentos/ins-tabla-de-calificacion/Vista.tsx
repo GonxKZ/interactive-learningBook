@@ -120,7 +120,7 @@ function Programa({ estado, pieza }: Pick<Props, 'estado' | 'pieza'>) {
           >
             <Marca cual={como === 'no' || obligada ? 'no' : como === 'hecha' ? 'si' : 'puede'} />
             <code>{codigoDe(cual, estado.a)}</code>
-            {obligada && <small>con un molde</small>}
+            {cual === 'convertir' && <small>{obligada ? 'a la fuerza, con un molde' : 'compila'}</small>}
           </span>
         );
       })}
@@ -186,7 +186,12 @@ function Vista({ estado, pieza, relacion, paso }: Props) {
   return (
     <Dibujo paso={paso} mira="[data-ahora]">
       <Zonas ancho={12}>
-        <Tabla estado={estado} pieza={pieza} />
+        <div className="calificacion__entera">
+          <Tabla estado={estado} pieza={pieza} />
+          <p className="calificacion__clave">
+            El primer candado es el de la letra y el segundo, el del puntero.
+          </p>
+        </div>
         <div className="calificacion__prueba">
           <Programa estado={estado} pieza={pieza} />
           <Memoria estado={estado} pieza={pieza} relacion={relacion} />

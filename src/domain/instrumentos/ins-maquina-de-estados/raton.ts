@@ -60,8 +60,8 @@ export interface Suceso {
   readonly pide: readonly string[];
   readonly manera: Manera;
   readonly puntos: number;
-  /** Si no queda ninguno por ocurrir. */
-  readonly acabado: boolean;
+  /** Lo que cambia además de la situación: el lienzo, el ratón por dentro o lo que tiene pedido. */
+  readonly cambian: readonly ('lienzo' | 'raton' | 'pedido')[];
 }
 
 export interface Paso {
@@ -111,6 +111,23 @@ const alargar = ({ puntos, caben }: Vector, punto: Punto): Vector => ({
   caben: puntos.length < caben ? caben : 2 * caben,
 });
 
+function loQueCambia(antes: Estado, ahora: Estado): Suceso['cambian'] {
+  const distinto = (de: (estado: Estado) => unknown): boolean =>
+    JSON.stringify(de(antes)) !== JSON.stringify(de(ahora));
+  const deQuien = ({ hechos, donde, situacion, vector }: Estado): unknown => [
+    hechos.length,
+    donde,
+    situacion === 'trazando' ? vector.puntos.length : 0,
+  ];
+  return [
+    ...(distinto(deQuien) ? (['lienzo'] as const) : []),
+    ...(distinto(elRaton) || (loPedido(antes).length === 0) !== (loPedido(ahora).length === 0)
+      ? (['raton'] as const)
+      : []),
+    ...(distinto(loPedido) ? (['pedido'] as const) : []),
+  ];
+}
+
 /** Acepta cualquier acción en cualquier estado. */
 export function reducir(estado: Estado, { tipo: que }: Accion): Paso {
   if (estado.quedan === 0) return { estado, sucesos: [] };
@@ -130,19 +147,20 @@ export function reducir(estado: Estado, { tipo: que }: Accion): Paso {
   if (de === 'trazando' && a === 'quieto' && seDestruye(manera)) nuevo = SIN_VECTOR;
   const [tocaba, ...guion] = estado.guion;
   const quedan = estado.quedan - 1;
+  const ahora: Estado = {
+    ...estado,
+    situacion: a,
+    donde,
+    desde,
+    vector: nuevo,
+    quedan,
+    peticiones: estado.peticiones + pide.length,
+    hechos: apuntado === null ? estado.hechos : [...estado.hechos, apuntado],
+    guion: tocaba === que ? guion : [],
+    ultimo: { que, de },
+  };
   return {
-    estado: {
-      ...estado,
-      situacion: a,
-      donde,
-      desde,
-      vector: nuevo,
-      quedan,
-      peticiones: estado.peticiones + pide.length,
-      hechos: apuntado === null ? estado.hechos : [...estado.hechos, apuntado],
-      guion: tocaba === que ? guion : [],
-      ultimo: { que, de },
-    },
+    estado: ahora,
     sucesos: [
       {
         que,
@@ -153,7 +171,7 @@ export function reducir(estado: Estado, { tipo: que }: Accion): Paso {
         pide,
         manera,
         puntos: nuevo.puntos.length,
-        acabado: quedan === 0,
+        cambian: loQueCambia(estado, ahora),
       },
     ],
   };

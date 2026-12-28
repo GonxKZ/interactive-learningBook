@@ -14,6 +14,8 @@ const lamina: Lamina = {
   fuentes: [
     { recurso: '15_lib_2014_nystrom_gpp_component', lugar: '«Keep in Mind»' },
     { recurso: '15_pap_2018_nikolov_oop_is_dead_long_live_dod_cppcon', lugar: 'pp. 28-31' },
+    { recurso: '07-spec-2023-wg21-cpp23-n4950', lugar: '§22.6.3.6, §22.6.5 y §22.6.7' },
+    { recurso: '17-2026-nvidia-cuda-programming-guide-13-5', lugar: '§5.3.10.5.4' },
   ],
   piezas: [
     {
@@ -398,6 +400,131 @@ const lamina: Lamina = {
           pieza: 'ecs/freno',
           texto:
             'En el ECS tampoco se pregunta. Se frena porque su tabla tiene esta columna. La de las chispas está vacía.',
+        },
+      ],
+    },
+    {
+      id: 'una-fila-para-las-tres',
+      titulo: 'Una chispa, un humo y un trozo de metralla en el mismo sitio',
+      pasos: [
+        {
+          pieza: 'fila/clase',
+          texto:
+            'Primero, una chispa. El número es un 0 y el hilo va a su clase. De suyo solo tiene la estela, 4 bytes, y sobran 12.',
+        },
+        {
+          pieza: 'fila/union/volumen',
+          texto:
+            'En el mismo sitio, un humo. El número pasa a ser un 1, y su bulto empieza en el byte 44, donde estaba la estela. Sobran 8.',
+        },
+        {
+          pieza: 'fila/union',
+          texto:
+            'Ahora, un trozo de metralla. Sus cuatro números llenan los 16 bytes. Por él miden 60 las tres.',
+        },
+        {
+          pieza: 'variant/humo',
+          texto:
+            'La misma metralla en el variant llega justo hasta el byte 56, donde está el número. El 2 lo ha escrito la biblioteca.',
+        },
+      ],
+    },
+    {
+      id: 'un-tres-en-la-tabla',
+      titulo: 'Un número que no es de ninguna clase',
+      pasos: [
+        {
+          pieza: 'fila/clase',
+          texto: 'La tabla tiene tres funciones, la 0, la 1 y la 2. Con un 1 se salta a la del humo.',
+        },
+        {
+          pieza: 'fila/clase',
+          texto:
+            'Alguien escribe un 3. La tabla se ha acabado, y el programa toma por una dirección lo que haya detrás y salta a ella.',
+        },
+        {
+          pieza: 'variant/indice',
+          texto:
+            'En el variant ese número lo pone la biblioteca al guardar el humo. Quien programa no puede escribirlo.',
+        },
+        {
+          pieza: 'objeto/tabla',
+          texto: 'Y en el objeto no hay número. Hay una dirección, y la ha puesto el constructor.',
+        },
+      ],
+    },
+    {
+      id: 'lo-que-se-lee',
+      titulo: 'Qué hay que leer para moverlo',
+      pasos: [
+        {
+          pieza: 'objeto/movimiento',
+          texto:
+            'Del objeto, 36 bytes de 56: los siete números y dónde está la tabla. El resto se queda abajo, y casi siempre viene en la misma línea.',
+        },
+        {
+          pieza: 'fila/datos',
+          texto: 'De la fila, 29 de 60. Son los siete números y el byte que dice la clase.',
+        },
+        {
+          pieza: 'arrays/otros',
+          texto:
+            'De los arrays, 28. No viene nada que no se use, porque detrás de cada número está el del humo siguiente.',
+        },
+        {
+          pieza: 'ecs/velocidad',
+          texto:
+            'Del ECS, 40. A los siete números se suman el peso, el rebote y el freno, que en las otras formas eran constantes. Solo el identificador se queda abajo.',
+        },
+      ],
+    },
+    {
+      id: 'un-fotograma-del-ecs',
+      titulo: 'Un fotograma, sistema a sistema',
+      pasos: [
+        {
+          pieza: 'ecs',
+          texto:
+            'Este humo está a 2 del suelo y sube a 1 por segundo. No lo empuja nadie. Cada fotograma dura 1/128 de segundo.',
+        },
+        {
+          pieza: 'ecs/velocidad',
+          texto:
+            'Caer lee el empuje, que es 0, y el peso, que es −0,5. La velocidad pasa a 1 + 0,5/128, que son 1,0039, y se queda escrita en su columna.',
+        },
+        {
+          pieza: 'ecs/freno',
+          texto: 'Frenar lee el freno, 127/128, y multiplica la velocidad por él. Quedan 0,9961.',
+        },
+        {
+          pieza: 'ecs/posicion',
+          texto:
+            'Avanzar vuelve a leer la velocidad y cambia la posición. Está a 2 + 0,9961/128, que son 2,0078.',
+        },
+        {
+          pieza: 'ecs',
+          texto:
+            'Rebotar mira si se ha salido de la pecera. Sigue dentro, así que solo le baja el brillo, de 1 a 0,9922.',
+        },
+      ],
+    },
+    {
+      id: 'se-apaga-un-humo',
+      titulo: 'Se apaga un humo',
+      pasos: [
+        {
+          pieza: 'ecs/entidad',
+          texto: 'El primero de la tabla es la entidad 7, y el último, la 12.',
+        },
+        {
+          pieza: 'ecs',
+          texto:
+            'Se apaga la 7 y deja un hueco en cada columna. Los bucles van de seguido y no saben saltárselo.',
+        },
+        {
+          pieza: 'ecs/entidad',
+          texto:
+            'El último se muda al hueco, columna por columna. La 12 está ahora en la primera fila, y la tabla tiene una menos.',
         },
       ],
     },

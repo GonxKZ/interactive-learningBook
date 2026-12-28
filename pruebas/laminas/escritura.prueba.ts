@@ -13,7 +13,7 @@ const LAMINAS = 'contenido/laminas';
 const EXIGIDOS: ReadonlySet<string> = new Set(['faltan-frases-largas', 'titulos-con-la-misma-hechura']);
 
 /** Las que se escribieron antes de que la revisión leyera los relatos. La lista solo puede menguar. */
-const POR_REESCRIBIR: ReadonlySet<string> = new Set(['lam-organizacion-de-la-dram']);
+const POR_REESCRIBIR: ReadonlySet<string> = new Set([]);
 
 const conRelatos = readdirSync(resolve(RAIZ, LAMINAS)).filter((lamina) =>
   existsSync(resolve(RAIZ, LAMINAS, lamina, 'relatos.ts')),

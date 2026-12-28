@@ -61,7 +61,7 @@ export {
   type ReglaLexica,
 } from './fichas.ts';
 export * from './gramatica.ts';
-export type { AccionDeGuion, EstadoDeGuion, MotorDeL } from './guion.ts';
+export type { AccionDeGuion, Acabado, EstadoDeGuion, MotorDeL } from './guion.ts';
 export { escribirExpresion, escribirPrograma, escribirSentencia, escribirTipo } from './impresor.ts';
 export { interpretar } from './interprete.ts';
 export {
@@ -93,7 +93,13 @@ export {
   type Nombrado,
 } from './motor-de-maquina.ts';
 export { preparar, type ProgramaPreparado } from './preparar.ts';
-export { motorDeNombres, type VistaDeNombres } from './motor-de-nombres.ts';
+export {
+  motorDeNombres,
+  type AmbitoConNombres,
+  type Busqueda,
+  type SucesoDeBusqueda,
+  type VistaDeNombres,
+} from './motor-de-nombres.ts';
 export { motorDeTipos, type JuicioEscrito, type VistaDeTipos } from './motor-de-tipos.ts';
 export { motorLexico, type EstadoLexico } from './motor-lexico.ts';
 export { motorDescensoRecursivo, motorPratt, type VistaDeLectura } from './motor-sintactico.ts';

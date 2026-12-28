@@ -1,0 +1,12 @@
+---
+/** Las escenas del bit que se sostiene solo, cada una como sale en el capítulo. */
+import { mesaDelBiestable } from '#dominio/instrumentos/ins-biestable-paso-a-paso/instrumento.ts';
+import Mesa from '../../laboratorio/Mesa.astro';
+---
+
+<section aria-labelledby="muestra-ins-biestable">
+  <h2 id="muestra-ins-biestable">Un bit que se sostiene solo</h2>
+  {mesaDelBiestable.escenarios.map(({ id }) => (
+    <Mesa mesa={mesaDelBiestable.ficha.id} escena={id} />
+  ))}
+</section>

@@ -115,6 +115,7 @@ const lamina: Lamina = {
   omite: [
     '`LazyCell` y `LazyLock`, que son una `OnceCell` y un `OnceLock` con la función de rellenar ya puesta.',
     'Lo que pasa con un `Mutex` cuando el hilo que lo tiene entra en pánico.',
+    'En qué orden van los campos y qué bytes son relleno. Las medidas son con un `u32` dentro, en Linux.',
   ],
   fuentes: [celda('«Shareable mutable containers»'), base],
   piezas: [...unHilo, ...variosHilos, ...cimiento],

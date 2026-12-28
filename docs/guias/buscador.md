@@ -13,6 +13,11 @@ lugar de cada cosa, y elegir uno lleva a su página.
 Esta guía cuenta cómo se arma el índice de nombres, cómo viaja, cómo se ordenan los resultados, cómo es el
 índice por fuera y cómo se mide todo.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../diagramas/buscador-oscuro.svg">
+  <img src="../diagramas/buscador.svg" alt="Cómo se busca. Lo que se escribe va a la vez a dos sitios. El índice de nombres, que cabe en la memoria del navegador, contesta en el acto. El texto entero de las páginas llega un poco después. Delante va lo que se llama así; detrás, lo que lo menciona." width="838">
+</picture>
+
 ## Qué entra en el índice de nombres
 
 `nombrarLibro` (`src/application/busqueda/nombrados.ts`) recorre el libro y anota cada cosa con su título y
@@ -50,7 +55,7 @@ tercera, que pesa 66,4 KB con gzip, solo se pide cuando alguien busca de verdad 
 también al buscar en todo. Quien no la use descarga 172,5 KB y no los 238,9 KB del índice entero.
 
 Cada parte usa las palabras y las entradas de las anteriores, así que se leen en ese orden. Con un libro del
-tamaño del terminado (19.937 cosas con nombre), pesan esto comprimidas:
+tamaño del terminado (19 937 cosas con nombre), pesan esto comprimidas:
 
 | | brotli | gzip |
 |---|---|---|

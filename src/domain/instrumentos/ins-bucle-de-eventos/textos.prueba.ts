@@ -134,7 +134,7 @@ describe('lo que se va a hacer', () => {
 });
 
 it.each([
-  [`setTimeout(() => console.log('uno', 'dos'), 0);`, `'uno dos'`],
+  [`setTimeout(() => console.log('uno', 'dos'), 0);`, 'uno dos'],
   [`function f() {}\nsetTimeout(() => f(), 0);`, 'f()'],
   [`setTimeout(() => {}, 0);`, 'nada'],
   [`setTimeout(() => setTimeout(() => {}, 0), 0);`, 'setTimeout'],

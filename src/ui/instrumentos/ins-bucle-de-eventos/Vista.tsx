@@ -34,20 +34,19 @@ function Programa({ estado, pieza }: Pick<Props, 'estado' | 'pieza'>) {
   const estaEn = (tareas: readonly Tarea[], linea: number): '' | undefined =>
     si(tareas.some((tarea) => lineaDe(estado, tarea) === linea));
   return (
-    <div className="bucle__programa" {...pieza('programa')}>
-      <ol className="banco__desliza">
-        {programaDe(estado.programa)?.lineas.map((texto, lugar) => (
-          <li
-            key={lugar}
-            data-actual={si(actual === lugar + 1)}
-            data-apuntada={estaEn(apuntadas, lugar + 1)}
-            data-mirada={estaEn(miradas, lugar + 1)}
-          >
-            <i>{lugar + 1}</i>
-            <code>{texto}</code>
-          </li>
-        ))}
-      </ol>
+    <div className="bucle__programa banco__desliza" {...pieza('programa')}>
+      {programaDe(estado.programa)?.lineas.map((texto, lugar) => (
+        <span
+          key={lugar}
+          className="bucle__linea"
+          data-actual={si(actual === lugar + 1)}
+          data-apuntada={estaEn(apuntadas, lugar + 1)}
+          data-mirada={estaEn(miradas, lugar + 1)}
+        >
+          <i>{lugar + 1}</i>
+          <code>{texto}</code>
+        </span>
+      ))}
     </div>
   );
 }
@@ -153,7 +152,7 @@ function Vista({ estado, anterior, paso, pieza }: Props) {
         {...comun}
       />
       <div className="bucle__fila">
-        <Sitio cual="esperan" titulo="sin cola aún" {...comun} />
+        <Sitio cual="esperan" titulo="esperan a otra" {...comun} />
         <span className="bucle__reloj" {...pieza('reloj')}>
           <span className="bucle__titulo">reloj</span> <b data-valor>{estado.ahora} ms</b>
         </span>

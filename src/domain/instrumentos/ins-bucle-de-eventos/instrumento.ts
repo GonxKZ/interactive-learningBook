@@ -28,14 +28,14 @@ const DOS_QUE_ESPERAN = `async function cuenta(quien) {
   await null;
   console.log(quien, '3');
 }
-setTimeout(() => console.log('el temporizador'), 0);
+setTimeout(() => console.log('plazo'), 0);
 cuenta('Ana');
 cuenta('Luis');`;
 
 const SIN_FIN = `function otra() {
   Promise.resolve().then(otra);
 }
-setTimeout(() => console.log('por fin'), 0);
+setTimeout(() => console.log('fin'), 0);
 otra();`;
 
 const enFila = ({ escrito }: Estado): string => escrito.join(' ');
@@ -118,7 +118,7 @@ export const mesaDelBucle: Mesa<Configuracion, Estado, Accion, Suceso> = {
         ],
         segun: 'esta-historia',
         correcta: ([{ estado }]) => {
-          const antes = estado.escrito.indexOf('el temporizador');
+          const antes = estado.escrito.indexOf('plazo');
           return antes === estado.escrito.length - 1 ? 2 : antes < 2 ? 0 : 1;
         },
         explicacion: ([{ estado }]) =>

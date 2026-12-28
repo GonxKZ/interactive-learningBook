@@ -4,7 +4,7 @@
  */
 @layer componentes {
   .corutinas {
-    --alta: 1.625rem;
+    --alta: 1.75rem;
     --seis: calc(6 * var(--alta));
     display: grid;
     grid-template:
@@ -12,7 +12,7 @@
       '. sitios sitios sitios' auto
       'quien suyo ajena .' var(--alta)
       'funciones propia ajena monton' var(--seis)
-      'recibe con-recibe sin-recibe sin-recibe' auto
+      'llega llega llega llega' auto
       / minmax(0, 4.75rem) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr);
     column-gap: 0.375rem;
     max-block-size: calc(var(--alto-de-dibujo, 24rem) + 2 * var(--contorno));
@@ -64,12 +64,6 @@
     align-self: center;
     font-family: var(--letra-codigo);
     font-size: 0.6875rem;
-  }
-
-  .corutinas__quien[data-cual='recibe'] {
-    grid-area: recibe;
-    font-family: var(--letra-interfaz);
-    font-size: 0.75rem;
   }
 
   .corutinas__funciones {
@@ -138,8 +132,7 @@
 
   .corutinas__marco[data-cual='con'] {
     grid-area: suyo;
-    margin-block-end: 3px;
-    block-size: auto;
+    block-size: calc(var(--alta) - 3px);
   }
 
   /* En su pila van pegados. */
@@ -151,8 +144,8 @@
   .corutinas__objeto {
     position: relative;
     inline-size: 62%;
-    block-size: calc(var(--alta) - 6px);
-    margin-block: 3px;
+    block-size: 1.5rem;
+    margin-block: calc((var(--alta) - 1.5rem) / 2);
     border-radius: 0.625rem;
   }
 
@@ -164,7 +157,7 @@
     position: absolute;
     inset-block-end: 100%;
     inset-inline-start: 50%;
-    block-size: 7px;
+    block-size: calc(var(--alta) - 1.5rem + 2px);
     border-inline-start: var(--trazo-firme) solid var(--acento);
     content: '';
   }
@@ -188,25 +181,22 @@
 
   /* — Lo que llega ————————————————————————————————————————————————————————— */
 
+  .corutinas__llega {
+    grid-area: llega;
+    margin-block-start: var(--e2);
+  }
+
   .corutinas__recibe {
     display: grid;
-    align-content: start;
-    justify-items: center;
-    box-sizing: border-box;
-    min-inline-size: 0;
-    min-block-size: calc(3 * 1.2em + 0.5rem);
-    margin-block-start: var(--e1);
-    padding: 0.25rem 2px;
-    background: var(--papel-hundido);
-    text-align: center;
+    grid-template-columns: 4.375rem minmax(0, 1fr) max-content;
+    column-gap: 0.375rem;
+    align-items: center;
+    min-block-size: 1.625rem;
+    border-block-start: var(--trazo) solid var(--linea);
   }
 
-  .corutinas__recibe[data-cual='con'] {
-    grid-area: con-recibe;
-  }
-
-  .corutinas__recibe[data-cual='sin'] {
-    grid-area: sin-recibe;
+  .corutinas__recibe > b {
+    font-weight: var(--peso-fuerte);
   }
 
   .corutinas__recibe > small {
@@ -216,15 +206,18 @@
 
   @container vista (min-width: 28rem) {
     .corutinas {
-      grid-template-columns: minmax(0, 2.2fr) repeat(3, minmax(0, 1fr));
+      --alta: 2rem;
+      grid-template-columns: minmax(0, 1.9fr) repeat(3, minmax(0, 1fr));
       column-gap: 0.75rem;
       font-size: 0.8125rem;
     }
 
+    /* El nombre con lo que es, y debajo lo que hace. */
     .corutinas__funcion {
-      grid-template-columns: 5rem 4.5rem minmax(0, 1fr);
-      gap: var(--e2);
+      grid-template-columns: max-content minmax(0, 1fr);
+      column-gap: var(--e2);
       font-size: 0.75rem;
+      line-height: 0.875rem;
     }
 
     .corutinas__quien {
@@ -233,21 +226,31 @@
 
     .corutinas__hace {
       display: block;
+      grid-column: 1 / -1;
       color: var(--tinta-secundaria);
+      font-size: 0.6875rem;
       white-space: nowrap;
     }
   }
 
-  /* Con la letra al doble en un teléfono, los nombres van encima de sus filas y no al lado. */
+  /* Con la letra al doble en un teléfono, lo que cuesta cada valor va en otro renglón. */
   @container vista (max-width: 12rem) {
     .corutinas {
       grid-template-columns: minmax(0, 1.5fr) repeat(3, minmax(0, 1fr));
       column-gap: 0.1875rem;
     }
 
-    .corutinas :is(.corutinas__funcion, .corutinas__quien, .corutinas__sitios) {
+    .corutinas :is(.corutinas__funcion, .corutinas__quien, .corutinas__sitios, .corutinas__maquina) {
       font-size: 0.5rem;
-      overflow-wrap: anywhere;
+    }
+
+    .corutinas__recibe {
+      grid-template-columns: max-content minmax(0, 1fr);
+    }
+
+    .corutinas__recibe > small {
+      grid-column: 1 / -1;
+      min-block-size: 1.2em;
     }
   }
 }

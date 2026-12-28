@@ -51,7 +51,7 @@ function Funcion({ estado, pieza, funcion }: ConPieza & { readonly funcion: stri
     <span className="corutinas__funcion" data-para={para ? '' : undefined} {...pieza(idDeFuncion(funcion))}>
       <code>{funcion}</code>
       <small data-valor>{para ? 'corutina' : 'corriente'}</small>
-      <code className="corutinas__hace">
+      <code className="corutinas__hace" aria-hidden="true">
         {llamada === undefined ? 'ceder(uno)' : `${para ? 'espera a ' : ''}${llamada}(uno)`}
       </code>
     </span>
@@ -122,6 +122,7 @@ function Monton({ estado, pieza }: ConPieza) {
   );
 }
 
+/** Lo que ha llegado al consumidor de una máquina, y lo que cuesta cada valor. */
 function Recibe({
   maquina: { recibido, vueltas, fallo },
   cual,
@@ -129,10 +130,11 @@ function Recibe({
 }: Pick<Props, 'pieza'> & { readonly maquina: Maquina; readonly cual: 'con' | 'sin' }) {
   const cuesta = cual === 'con' ? 'cambio' : vueltas === 1 ? 'vuelta' : 'vueltas';
   return (
-    <span className="corutinas__recibe" data-cual={cual} {...pieza(`${cual}-recibe`)}>
-      <span data-valor>{recibido.length === 0 ? 'nada' : recibido.join(', ')}</span>
-      <small>{fallo !== null ? 'error' : vueltas === 0 ? '–' : `${vueltas} ${cuesta}`}</small>
-    </span>
+    <p className="corutinas__recibe" {...pieza(`${cual}-recibe`)}>
+      <span>{cual} pila</span>
+      <b data-valor>{recibido.length === 0 ? 'nada' : recibido.join(', ')}</b>
+      <small>{fallo !== null ? 'error' : vueltas > 0 && `${vueltas} ${cuesta}`}</small>
+    </p>
   );
 }
 
@@ -147,8 +149,8 @@ function Vista({ estado, pieza }: Props) {
         sin pila
       </p>
       <p className="corutinas__sitios" aria-hidden="true">
-        <span>la suya</span>
-        <span>la ajena</span>
+        <span>propia</span>
+        <span>ajena</span>
         <span>montón</span>
       </p>
       <span className="corutinas__quien">consumidor</span>
@@ -168,11 +170,10 @@ function Vista({ estado, pieza }: Props) {
       <PilaPropia estado={estado} pieza={pieza} />
       <PilaAjena estado={estado} pieza={pieza} />
       <Monton estado={estado} pieza={pieza} />
-      <span className="corutinas__quien" data-cual="recibe">
-        recibe
-      </span>
-      <Recibe maquina={con} cual="con" pieza={pieza} />
-      <Recibe maquina={sin} cual="sin" pieza={pieza} />
+      <div className="corutinas__llega">
+        <Recibe maquina={con} cual="con" pieza={pieza} />
+        <Recibe maquina={sin} cual="sin" pieza={pieza} />
+      </div>
     </div>
   );
 }

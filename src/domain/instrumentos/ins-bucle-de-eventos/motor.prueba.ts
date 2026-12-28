@@ -118,7 +118,7 @@ describe('las escenas', () => {
       'Luis 2',
       'Ana 3',
       'Luis 3',
-      'el temporizador',
+      'plazo',
     ]);
   });
 

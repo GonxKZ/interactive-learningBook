@@ -5,6 +5,7 @@
 @layer componentes {
   .despertar {
     --alta: 1.625rem;
+    --filas-de-turnos: 1;
     display: grid;
     gap: var(--e3);
     max-block-size: calc(var(--alto-de-dibujo, 30rem) + 2 * var(--contorno));
@@ -111,7 +112,10 @@
     justify-items: start;
     box-sizing: border-box;
     min-inline-size: 0;
-    min-block-size: calc(1rem + 2px + var(--alta) + 0.625rem + 2 * var(--trazo-firme));
+    /* Lo que ocupa siempre: su nombre y una fila de turnos, o lo que esté haciendo en dos renglones. */
+    block-size: calc(
+      1rem + 2px + var(--filas-de-turnos) * (var(--alta) + 2px) + 0.625rem + 2 * var(--trazo-firme)
+    );
     padding: 0.25rem 0.375rem 0.375rem;
     border: var(--trazo) solid var(--linea-firme);
     border-radius: 4px;
@@ -134,14 +138,13 @@
 
   .despertar__turnos {
     display: flex;
-    gap: 3px;
+    flex-wrap: wrap;
+    gap: 2px 3px;
   }
 
   .despertar :is(.despertar__cola, .despertar__ejecutor) small {
     color: var(--tinta-secundaria);
-    line-height: 1.1;
-    min-block-size: var(--alta);
-    align-content: center;
+    line-height: 0.8125rem;
   }
 
   /* Un turno, con su muesca, como los papelillos de pedir la vez. */
@@ -324,16 +327,17 @@
   /* — Lo escrito ——————————————————————————————————————————————————————————— */
 
   .despertar__salida {
-    display: flex;
-    flex-direction: column;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 8.5rem), 1fr));
+    align-content: start;
     box-sizing: border-box;
-    block-size: calc(var(--lineas) * 1.5rem + 2 * var(--contorno));
+    /* De dos en dos, las líneas que habrá al final. */
+    block-size: calc((var(--lineas) + 1) / 2 * 1.5rem + 0.5rem);
+    padding: 0.25rem 0.375rem;
     background: var(--papel-hundido);
   }
 
   .despertar__salida > samp {
-    flex: none;
-    padding-inline: 0.375rem;
     line-height: 1.5rem;
     white-space: nowrap;
   }
@@ -351,6 +355,36 @@
       grid-row: 1 / -1;
       grid-column: 2;
       block-size: auto;
+    }
+  }
+
+  /* En media página, cada línea en su renglón. */
+  @container vista (max-width: 17.5rem) {
+    .despertar__salida {
+      block-size: calc(var(--lineas) * 1.5rem + 0.5rem);
+    }
+  }
+
+  /* Con la letra al doble en un teléfono, cada nombre va encima de sus tres trozos. */
+  @container vista (max-width: 12rem) {
+    .despertar {
+      --filas-de-turnos: 2;
+    }
+
+    .despertar__futuros {
+      grid-template-columns: repeat(3, minmax(0, 1fr)) max-content;
+    }
+
+    .despertar__cabecera > span:first-child {
+      display: none;
+    }
+
+    .despertar__futuro > span {
+      grid-column: 1 / -1;
+    }
+
+    .despertar :is(.despertar__cabecera, .despertar__flecha, .despertar__eje) {
+      font-size: 0.5rem;
     }
   }
 }

@@ -38,7 +38,9 @@ export function breveDe(estado: Pick<Estado, 'programa'>, tarea: Tarea): string 
     case undefined:
       return 'nada';
     case 'escribe':
-      return `'${sentencia.textos.map((uno) => ('literal' in uno ? uno.literal : (tarea.valores[uno.parametro] ?? ''))).join(' ')}'`;
+      return sentencia.textos
+        .map((uno) => ('literal' in uno ? uno.literal : (tarea.valores[uno.parametro] ?? '')))
+        .join(' ');
     case 'temporizador':
       return 'setTimeout';
     case 'cumplida':

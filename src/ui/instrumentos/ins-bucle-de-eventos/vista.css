@@ -44,35 +44,31 @@
   /* — El programa ————————————————————————————————————————————————————————— */
 
   .bucle__programa {
-    grid-area: programa;
+    --renglon: 1.125rem;
     display: grid;
-    min-block-size: 0;
-    border-block-end: var(--trazo) solid var(--linea);
+    grid-area: programa;
+    align-content: start;
+    /* Renglones enteros: el último que se ve no sale cortado. */
+    max-block-size: round(down, 100%, var(--renglon));
   }
 
-  .bucle__programa > ol {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .bucle__programa li {
+  .bucle__linea {
     display: grid;
     grid-template-columns: 1.375rem minmax(0, 1fr);
     column-gap: var(--e1);
     align-items: start;
     border-inline-start: 3px solid transparent;
-    line-height: 1.125rem;
+    line-height: var(--renglon);
   }
 
-  .bucle__programa li > code {
+  .bucle__linea > code {
     padding-inline-start: 2ch;
     text-indent: -2ch;
     overflow-wrap: anywhere;
     white-space: pre-wrap;
   }
 
-  .bucle__programa li > i {
+  .bucle__linea > i {
     justify-self: end;
     box-sizing: border-box;
     min-inline-size: 1.125rem;
@@ -80,30 +76,30 @@
     border-radius: 3px;
     color: var(--tinta-secundaria);
     font-size: 0.6875rem;
-    line-height: calc(1.125rem - 2 * var(--trazo));
+    line-height: calc(var(--renglon) - 2 * var(--trazo));
     text-align: center;
   }
 
-  .bucle__programa li[data-actual] {
+  .bucle__linea[data-actual] {
     border-color: var(--acento);
     background: var(--acento-suave);
   }
 
   /* El número de una línea apuntada se parece al de su ficha, y así se encuentra. */
-  .bucle__programa li[data-apuntada] > i,
+  .bucle__linea[data-apuntada] > i,
   .bucle__ficha > i {
     border-color: var(--linea-firme);
     background: var(--papel-elevado);
     color: var(--tinta);
   }
 
-  .bucle__programa li[data-mirada] > i {
+  .bucle__linea[data-mirada] > i {
     border-color: var(--acento);
     background: var(--acento);
     color: var(--sobre-acento);
   }
 
-  .bucle__programa li[data-mirada] > code {
+  .bucle__linea[data-mirada] > code {
     text-decoration: underline;
     text-decoration-color: var(--acento);
     text-underline-offset: 0.25em;
@@ -255,19 +251,28 @@
     min-block-size: var(--alta);
   }
 
+  /* Estos dos van en dos renglones, y así quedan sitio para dos fichas y el reloj. */
+  .bucle__fila .bucle__titulo {
+    inline-size: min-content;
+    line-height: 0.8125rem;
+    white-space: normal;
+  }
+
   .bucle__sitio[data-cual='esperan'] .bucle__ficha {
     border-style: dashed;
     background: none;
   }
 
-  .bucle__reloj {
-    gap: var(--e1);
-    min-block-size: var(--alta);
+  .bucle .bucle__reloj {
+    display: grid;
+    gap: 0;
+    justify-items: end;
+    line-height: 0.8125rem;
     white-space: nowrap;
   }
 
   .bucle__reloj > b {
-    min-inline-size: 5ch;
+    min-inline-size: 4ch;
     font-weight: var(--peso-fuerte);
     text-align: end;
   }
@@ -281,22 +286,14 @@
         'programa micro tiempo' auto
         'programa fila fila' auto
         'programa escrito escrito' minmax(4rem, 1fr)
-        / minmax(0, 1.35fr) minmax(0, 0.5fr) minmax(0, 0.6fr);
+        / minmax(0, 1.06fr) minmax(0, 0.47fr) minmax(0, 0.53fr);
       column-gap: var(--e3);
       font-size: 0.8125rem;
     }
 
     .bucle__programa {
-      border-block-end: 0;
-      border-inline-end: var(--trazo) solid var(--linea);
-    }
-
-    .bucle__programa li {
-      line-height: 1.3125rem;
-    }
-
-    .bucle__programa li > i {
-      margin-block: 0.09375rem;
+      --renglon: 1.25rem;
+      font-size: 0.75rem;
     }
 
     .bucle {
@@ -313,8 +310,16 @@
       block-size: calc(var(--alto-de-dibujo, 24rem) + 2 * var(--contorno));
     }
 
-    .bucle :is(.bucle__fila, .bucle__sitio, .bucle__escrito) {
+    .bucle :is(.bucle__fila, .bucle__sitio, .bucle__escrito, .bucle__fichas) {
       flex-wrap: wrap;
+    }
+
+    .bucle .banco__desliza {
+      max-block-size: none;
+      margin: 0;
+      padding: 0;
+      overflow: visible;
+      background: none;
     }
   }
 

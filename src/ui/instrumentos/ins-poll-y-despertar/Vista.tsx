@@ -28,8 +28,8 @@ const letraDe = (tarea: number): string => NOMBRES[tarea]?.letra ?? '';
 
 /* — Los futuros ————————————————————————————————————————————————————————— */
 
-/** Los tres trozos de `cuece`, separados por su `await`. */
-const TROZOS = ['println!', '.await', 'println!'] as const;
+/** Los tres trozos de `cuece`: lo que escribe, dónde se para y lo que escribe después. */
+const TROZOS = ['al fuego', '.await', 'listo'] as const;
 
 /** Cómo está cada trozo: hecho, corriendo, parado en él, o sin llegar todavía. */
 function trozosDe({ futuro, haSonado, suena }: Tarea): readonly ('hecho' | 'corre' | 'parado' | null)[] {
@@ -271,39 +271,36 @@ export function viajes({ anterior, estado }: Paso): readonly Viaje[] {
 type Configuracion = Props['configuracion'];
 
 /** Cuánto tarda cada una y si deja su despertador. */
-const AJUSTES = NOMBRES.flatMap(({ nombre, plural }, numero): readonly Ajuste<Configuracion>[] => {
-  const disponible = ({ esperas }: Configuracion): boolean => numero < esperas.length;
-  return [
-    {
-      clase: 'numero',
-      id: `espera-${numero + 1}`,
-      rotulo: `Lo que ${plural ? 'tardan' : 'tarda'} ${nombre}`,
-      minimo: ESPERA.minima,
-      maximo: ESPERA.maxima,
-      salto: ESPERA.salto,
-      escribir: (milisegundos) => `${milisegundos} ms`,
-      disponible,
-      leer: ({ esperas }) => esperas[numero] ?? ESPERA.minima,
-      poner: (configuracion, valor) => ({
-        ...configuracion,
-        esperas: Array.from({ length: Math.max(configuracion.esperas.length, numero + 1) }, (_, lugar) =>
-          lugar === numero ? valor : (configuracion.esperas[lugar] ?? ESPERA.minima),
-        ),
-      }),
-    },
-    {
-      clase: 'activar',
-      id: `avisa-${numero + 1}`,
-      rotulo: `${nombre.charAt(0).toUpperCase()}${nombre.slice(1)} ${plural ? 'dejan' : 'deja'} su despertador`,
-      disponible,
-      leer: ({ sinAviso }) => !sinAviso.includes(numero),
-      poner: (configuracion, avisa) => {
-        const demas = configuracion.sinAviso.filter((uno) => uno !== numero);
-        return { ...configuracion, sinAviso: avisa ? demas : [...demas, numero].toSorted((a, b) => a - b) };
+const AJUSTES = NOMBRES.slice(0, 2).flatMap(
+  ({ nombre, plural }, numero): readonly Ajuste<Configuracion>[] => {
+    return [
+      {
+        clase: 'numero',
+        id: `espera-${numero + 1}`,
+        rotulo: `Lo que ${plural ? 'tardan' : 'tarda'} ${nombre}`,
+        minimo: ESPERA.minima,
+        maximo: ESPERA.maxima,
+        salto: ESPERA.salto,
+        escribir: (milisegundos) => `${milisegundos} ms`,
+        leer: ({ esperas }) => esperas[numero] ?? ESPERA.minima,
+        poner: (configuracion, valor) => ({
+          ...configuracion,
+          esperas: configuracion.esperas.map((una, lugar) => (lugar === numero ? valor : una)),
+        }),
       },
-    },
-  ];
-});
+      {
+        clase: 'activar',
+        id: `avisa-${numero + 1}`,
+        rotulo: `${nombre.charAt(0).toUpperCase()}${nombre.slice(1)} ${plural ? 'dejan' : 'deja'} su despertador`,
+        leer: ({ sinAviso }) => !sinAviso.includes(numero),
+        poner: (configuracion, avisa) => {
+          const demas = configuracion.sinAviso.filter((uno) => uno !== numero);
+          return { ...configuracion, sinAviso: avisa ? demas : [...demas, numero].toSorted((a, b) => a - b) };
+        },
+      },
+    ];
+  },
+);
 
 export default registrarVista(mesaDelEjecutor, {
   Vista,

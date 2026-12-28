@@ -394,9 +394,9 @@ export const cartel = (
     impresos: puesto ? [letra(texto, cuerpo, [0, 0], 'claro')] : [],
   });
 
-/** Lo que se escribe donde no se debe. */
-export const mancha = (id: string, pieza: Pieza, en: V3, ancho: number): Solido =>
-  cilindro(id, pieza, en, [ancho, 0.12, ancho * 0.8], 'laca', { tono: -0.5, ...SUELTO });
+/** Lo que se escribe donde no se debe. Hasta entonces está escondido, y al separarse las piezas tampoco asoma. */
+export const mancha = (id: string, pieza: Pieza, en: V3, ancho: number, aparte: V3): Solido =>
+  cilindro(id, pieza, en, [ancho, 0.12, ancho * 0.8], 'laca', { tono: -0.5, turno: 0.25, aparte });
 
 /** La petición, y el permiso que se pone al pisar el oro. */
 export function peticion(cual: Diseno, [x, y, z]: V3, conPermiso: boolean): readonly Solido[] {

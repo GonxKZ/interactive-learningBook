@@ -29,6 +29,7 @@ import {
   EN_EL_ORO,
   EN_SU_CAJA,
   EN_SU_SITIO,
+  ENCIMA,
   enElDisco,
   enElMastil,
   enLaCasilla,
@@ -127,18 +128,36 @@ const isla = (cual: Diseno): Solido =>
     impresos: [letra(TITULO[cual][1], 1.6, [0, 13.5])],
   });
 
-/** El suelo de quien tiene todos los permisos. Lo grande que es se ve de un vistazo. */
-const suelo = (cual: Diseno, pieza: string, desde: number, hasta: number, lado = 0): Solido => {
-  const fondo = hasta - desde;
-  return caja(
+/**
+ * El suelo de quien tiene todos los permisos. Lo grande que es se ve de un vistazo. Su nombre va en una lámina suelta,
+ * que al separarse las piezas se corre hacia atrás para que no lo tapen las de delante.
+ */
+const suelo = (
+  cual: Diseno,
+  pieza: string,
+  {
+    desde,
+    hasta,
+    lado = 0,
+    seCorre,
+  }: Readonly<Record<'desde' | 'hasta' | 'seCorre', number>> & { readonly lado?: number },
+): readonly Solido[] => [
+  caja(
     `oro-${cual}`,
     pieza,
     [ISLA_X[cual], ISLA.alto, (desde + hasta) / 2],
-    [16.8, ORO, fondo],
+    [16.8, ORO, hasta - desde],
     'oro',
-    { impresos: [letra('núcleo', 1.3, [lado, fondo / 2 - 0.95])] },
-  );
-};
+  ),
+  caja(
+    `nombre-del-oro-${cual}`,
+    pieza,
+    [ISLA_X[cual] + lado, EN_EL_ORO, hasta - 1.05],
+    [4.4, 0.02, 1.5],
+    'oro',
+    { aparte: [0, 0, -seCorre], turno: 0.5, impresos: [letra('núcleo', 1.3, [0, 0])] },
+  ),
+];
 
 /* ---- El monolítico ---- */
 
@@ -195,7 +214,8 @@ function monolitico({ mono }: Estado): readonly Solido[] {
     otro: enLaEsquina(MONO.otro),
     nucleo: enElSuelo('mono', -4.4, 2.65),
     archivos: enLaEsquina(MONO.archivos),
-    memoria: sobre(MONO.memoria, 0, -1.05, 0.5),
+    // Pegada al chip, para no tapar el nombre de la de detrás.
+    memoria: sobre(MONO.memoria, 0.4, -0.55, 0.1),
     controlador: enLaEsquina(MONO.controlador),
     disco: sobre(placaDelDisco('mono'), 3.6, -1.5),
   };
@@ -210,7 +230,7 @@ function monolitico({ mono }: Estado): readonly Solido[] {
   const [deLasPaginas, laLibre] = [paginasDelMono(mono).slice(0, -1), paginasDelMono(mono).slice(-1)];
   return [
     isla('mono'),
-    suelo('mono', 'mono-nucleo', -8.8, 3.5),
+    ...suelo('mono', 'mono-nucleo', { desde: -8.8, hasta: 3.5, seCorre: 1 }),
     ...paredes('paredes-del-nucleo-mono', 'mono-nucleo', nucleo, EN_EL_ORO, 1.5, {
       delante: 0.6,
       material: 'carton',
@@ -256,6 +276,7 @@ function monolitico({ mono }: Estado): readonly Solido[] {
       'mono-archivos',
       roto ? sobre(MONO.memoria, -2.1, 0.2, 0.05) : [MONO.archivos.x, EN_EL_ORO + 0.1, MONO.archivos.z],
       roto ? 3 : 1,
+      roto ? ENCIMA : JUNTO,
     ),
     tapa('parado', 'mono-nucleo', parado, [ISLA_X.mono, 3.6, -3], [15.6, 3.2], 'parado'),
     tapa('cerrado-mono', 'mono-programa', mono.cerrado, [MONO.programa.x, 3.4, 7.6], [6.6, 3], 'cerrado'),
@@ -340,6 +361,14 @@ export const CARTAS: Readonly<Record<Mensaje, Carta>> = {
   'mensaje-4': { texto: '4', de: 'archivos', a: 'programa', borde: 2.6, cae: [-0.1, -2, 0.25] },
 };
 
+/** Dónde sale cada uno, al separarse las piezas, si todavía no se ha mandado: a un sitio libre de quien lo va a mandar. */
+const ASOMA: Readonly<Record<Mensaje, readonly [dx: number, dz: number, dy: number]>> = {
+  'mensaje-1': [-0.1, -2, 0.8],
+  'mensaje-2': [-2.6, -0.4, 0.05],
+  aviso: [3.4, -1.5, 0.05],
+  'mensaje-3': [-2.55, 0.3, 0.05],
+  'mensaje-4': [2.6, -0.4, 0.05],
+};
 /** El nombre de los que están detrás del núcleo se aparta del borde por el que les llegan los hilos. */
 const LEJOS_DEL_BORDE = { dz: 0.95 } as const;
 /** El borde de una tarjeta que da al núcleo. Por ahí entran y salen los hilos, sin cruzar su nombre. */
@@ -357,6 +386,7 @@ function sobres({ sobres: mandados, controlador }: Micro): readonly Solido[] {
     const donde = mandados[id];
     const quien = de === 'disco' ? placaDelDisco('micro') : MICRO[de];
     const [dx, dz, dy] = cae;
+    const [asomaX, asomaZ, asomaY] = ASOMA[id];
     const enElNucleo = buzon(i);
     const sitios = {
       // Los dos del servidor de archivos esperan uno encima de otro.
@@ -383,7 +413,10 @@ function sobres({ sobres: mandados, controlador }: Micro): readonly Solido[] {
         {
           tono: 0.45,
           luz: donde === 'dentro' ? 1 : 0.1,
-          aparte: SUELTO.aparte,
+          aparte:
+            donde === undefined
+              ? [asomaX, JUNTO[1] + cara(quien) + asomaY - sitios['sin-mandar'][1], asomaZ]
+              : SUELTO.aparte,
           turno: 0.2,
           impresos: [letra(texto, texto.length > 1 ? 0.85 : 1.3, [0, 0])],
         },
@@ -616,7 +649,7 @@ function micronucleo({ micro }: Estado): readonly Solido[] {
   const [deLaCopia, enLaCopia] = COPIA_DEL_MICRO[micro.copia];
   return [
     isla('micro'),
-    suelo('micro', 'micro-nucleo', -1.9, 4, 5.6),
+    ...suelo('micro', 'micro-nucleo', { desde: -1.9, hasta: 4, lado: 5.6, seCorre: 3 }),
     ...paredes('paredes-del-nucleo-micro', 'micro-nucleo', nucleo, EN_EL_ORO, 0.9, {
       delante: 0.4,
       material: 'carton',
@@ -643,6 +676,7 @@ function micronucleo({ micro }: Estado): readonly Solido[] {
         ? sobre(MICRO.archivos, 2.3, 0.3, 0.9)
         : [MICRO.archivos.x, 0.3, MICRO.archivos.z],
       micro.archivos === 'roto' ? 2 : 1,
+      micro.archivos === 'roto' ? ENCIMA : EN_SU_SITIO,
     ),
     ...paginasDelMicro(micro),
     tarjeta('tarjeta-mensajes', 'micro-mensajes', MICRO.mensajes, 'mensajes', 0.95, { dz: 1.2 }),
@@ -713,11 +747,13 @@ function micronucleo({ micro }: Estado): readonly Solido[] {
 
 /* ---- El exonúcleo ---- */
 
+/** El bloque en el que se guarda lo que había en la página que se devuelve. */
+const DONDE_SE_GUARDA = 14;
 /** Las filas de la lista: dos de bloques, en el mismo orden que en el disco, y una de páginas. */
 const RENGLONES = { bloques: [-2.35, -1.2], paginas: 0.45 } as const;
-const enLaLista = (i: number, dx = 0, dy = 0): V3 => {
+const enLaLista = (i: number, dx = 0, dy = 0, dz = 0): V3 => {
   const [suyo, fila] = enLaCuadricula(i);
-  return sobre(EXO.duenos, suyo + dx, RENGLONES.bloques[fila === 0 ? 0 : 1], dy);
+  return sobre(EXO.duenos, suyo + dx, RENGLONES.bloques[fila === 0 ? 0 : 1] + dz, dy);
 };
 
 function laLista({ bloque, hilos, numeros, permiso, septimo, quinta, segunda }: Exo): readonly Solido[] {
@@ -744,7 +780,10 @@ function laLista({ bloque, hilos, numeros, permiso, septimo, quinta, segunda }: 
         {
           tono: 0.2,
           ...SUELTO,
-          impresos: numeros.includes(i) ? [letra(String(i), 0.7, [0, 0], tintaSobre(dueno))] : [],
+          // El 3 se aparta cuando le tapan media casilla.
+          impresos: numeros.includes(i)
+            ? [letra(String(i), 0.7, [i === 3 && permiso ? 0.23 : 0, 0], tintaSobre(dueno))]
+            : [],
         },
       ),
     ),
@@ -799,10 +838,12 @@ function paginasDelExo({ segunda, quinta, guardada }: Exo): readonly Solido[] {
     caja(
       'exo-guardada',
       guardada ? 'exo-aparato' : suya,
-      guardada ? enElDisco('exo', 14, 0.34) : [en[0], en[1] + 0.03, en[2]],
-      [0.6, 0.18, 0.6],
+      guardada ? enElDisco('exo', DONDE_SE_GUARDA, 0.34) : [en[0], en[1] + 0.03, en[2]],
+      guardada ? [0.86, 0.18, 0.86] : [0.6, 0.18, 0.6],
       'silicio',
-      guardada ? { luz: 0.6, ...SUELTO } : { aparte: JUNTO, turno: 0.5 },
+      guardada
+        ? { luz: 0.6, ...SUELTO, impresos: [letra(String(DONDE_SE_GUARDA), 0.7, [0, 0])] }
+        : { aparte: JUNTO, turno: 0.5 },
     ),
     pagina('exo-pagina-3', 'exo-programa', enLaCasilla(FILAS.exo, 2), '3'),
     pagina('exo-pagina-4', undefined, enLaCasilla(FILAS['el-otro-del-exo'], 0), '4'),
@@ -862,10 +903,14 @@ function bibliotecas({ averia }: Exo): readonly Solido[] {
       'exo-archivos',
       averia >= 1 ? sobre(memoria, -1.4, 0.3, 0.05) : [archivos.x, 1.2, archivos.z],
       averia >= 1 ? 1.8 : 1,
+      averia >= 1 ? ENCIMA : JUNTO,
     ),
     tapa('cerrado-exo', 'exo-programa', averia >= 2, [EXO.programa.x, 3.7, 7.4], [9.6, 3.2], 'cerrado'),
   ];
 }
+
+/** La barrera es alta: al separarse las piezas sube lo justo y se adelanta, para no tapar «retirar». */
+const BAJA = { aparte: [0, 3.3, 0.6], turno: 0.25 } as const;
 
 /** Lo que hace el núcleo del exonúcleo: comprobar con una barrera y retirar con un gancho. */
 function vigilancia(exo: Exo): readonly Solido[] {
@@ -880,10 +925,10 @@ function vigilancia(exo: Exo): readonly Solido[] {
       sobre(comprobar, -2.4, -0.7),
       [0.5, 1.3, 0.5],
       'laca',
-      SUELTO,
+      BAJA,
     ),
     ...tumbar(
-      [caja('barrera', 'exo-comprobar', sobre(comprobar, 0, -0.7, 0.9), [4.4, 0.3, 0.3], 'cobre', SUELTO)],
+      [caja('barrera', 'exo-comprobar', sobre(comprobar, 0, -0.7, 0.9), [4.4, 0.3, 0.3], 'cobre', BAJA)],
       sobre(comprobar, -2.2, -0.7, 1),
       [0, 0, exo.levantada ? 62 : 0],
     ),
@@ -936,8 +981,9 @@ function hilosDelExo({ hilos, bloque, apunta, apuntaElOtro }: Exo): readonly Sol
     hilo(
       'exo-mira',
       'exo-comprobar',
-      [sobre(comprobar, 3, 0.2), enLaLista(bloque, -0.3, 0.3)],
-      0.8,
+      // Sale por detrás y llega por delante de su casilla: así no cruza ningún número.
+      [sobre(comprobar, 3, -1.35), enLaLista(bloque, 0, 0.2, 0.55)],
+      0.7,
       hilos.includes('mira'),
     ),
     hilo(
@@ -950,7 +996,8 @@ function hilosDelExo({ hilos, bloque, apunta, apuntaElOtro }: Exo): readonly Sol
     hilo(
       'exo-pide-que-devuelva',
       'exo-retirar',
-      [sobre(retirar, 2.8, 0.25), sobre(memoria, 0.6, -1.6)],
+      // Baja por entre las dos columnas, sin cruzar los números de la lista.
+      [sobre(retirar, 2.8, 0.25), sobre(memoria, -0.75, -1.6)],
       2,
       hilos.includes('reclama'),
     ),
@@ -974,7 +1021,7 @@ function hilosDelExo({ hilos, bloque, apunta, apuntaElOtro }: Exo): readonly Sol
       undefined,
       apuntaElOtro ? [delOtro, enLaCasilla(FILAS['el-otro-del-exo'], 1, 0.3)] : null,
       delOtro,
-      0.9,
+      1.7,
     ),
   ];
 }
@@ -985,7 +1032,8 @@ function exonucleo({ exo }: Estado): readonly Solido[] {
   const lugar: Readonly<Record<Exo['va'], V3>> = {
     programa: sobre(programa, 4.4, 3.2),
     archivos: enLaEsquina(archivos),
-    memoria: sobre(memoria, 0, -0.55, 0.5),
+    // Si hay una nota encima, se aparta para que se lea.
+    memoria: exo.nota ? sobre(memoria, -1.9, -1.3) : sobre(memoria, 0, -0.55, 0.5),
     nucleo: enElSuelo('exo', 0.5, 1.95),
     comprobar: sobre(comprobar, 2.7, -0.7),
     duenos: sobre(duenos, 3.7, 2.1),
@@ -995,7 +1043,7 @@ function exonucleo({ exo }: Estado): readonly Solido[] {
   return [
     isla('exo'),
     // A un lado, para que no lo cruce el hilo con el que se pide que se devuelva algo.
-    suelo('exo', 'exo-nucleo', -6.2, 2.7, 4),
+    ...suelo('exo', 'exo-nucleo', { desde: -6.2, hasta: 2.7, lado: 4, seCorre: 3 }),
     ...paredes(
       'paredes-del-nucleo-exo',
       'exo-nucleo',
@@ -1027,7 +1075,8 @@ function exonucleo({ exo }: Estado): readonly Solido[] {
     ...disco('exo', {
       bloque: exo.bloque,
       leyendo: exo.leyendo,
-      numeros: exo.numeros,
+      // Con lo guardado encima, el número se lee en ello.
+      numeros: exo.numeros.filter((i) => !(exo.guardada && i === DONDE_SE_GUARDA)),
       reparto: exo.septimo ? conDueno(7, 't') : REPARTO,
     }),
     copiaDelBloque('exo', 'exo-archivos', exo.bloque, exo.copia ? sobre(archivos, 0, -0.55, 1.5) : null),

@@ -12,7 +12,7 @@ import type {
   Narracion,
   PiezaViva,
 } from '../../laboratorios/nucleo/motor.ts';
-import { claveDe, CLASES, NADA, porQuien, recordar, TODAS } from './apostar.ts';
+import { CLASES, NADA, porQuien, recordar, TODAS } from './apostar.ts';
 import type { Apuesta, Clase, Recuerdo } from './apostar.ts';
 import { poner } from './ordenes.ts';
 import type { Orden } from './ordenes.ts';

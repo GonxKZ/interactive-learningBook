@@ -16,7 +16,6 @@ test.afterAll(async () => {
   await sitio?.cerrar();
 });
 
-const pieza = (donde: Locator, id: string): Locator => donde.locator(`[data-pieza="${id}"]`).first();
 const tira = (mesa: Locator): Locator => mesa.getByRole('slider', { name: 'La tira del tiempo' });
 
 async function abrir(pagina: Page, escena: string, ancho = 1100, alto = 900): Promise<Locator> {

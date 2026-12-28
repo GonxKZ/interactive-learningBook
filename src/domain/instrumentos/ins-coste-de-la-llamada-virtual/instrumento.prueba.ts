@@ -13,7 +13,6 @@ probarMesa(llamadaVirtual);
 const LLAMAR: Accion = { tipo: 'llamar' };
 const dar = (estado: Estado, ...acciones: readonly Accion[]): Estado =>
   acciones.reduce((actual, accion) => motor.reducir(actual, accion).estado, estado);
-const veces = (cuantas: number): readonly Accion[] => Array.from({ length: cuantas }, () => LLAMAR);
 const fallosAlAcabar = (configuracion: Configuracion): number =>
   fallosDe(terminar(motor, motor.iniciar(configuracion)));
 /** Una lista puesta a mano. */

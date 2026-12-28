@@ -4,7 +4,7 @@ import { probarMesa } from '#aplicacion/laboratorio/_pruebas/arnes.ts';
 import { terminar } from '../../laboratorios/nucleo/_pruebas/terminar.ts';
 import { MEDIDO, tresPolimorfismos } from './instrumento.ts';
 import type { Configuracion, Estado } from './instrumento.ts';
-import { CUANTAS, DATOS, LINEA, lineasDe, LLEGAN, MANERAS, recorrido, VARIANTE, zonasDe } from './memoria.ts';
+import { DATOS, LINEA, lineasDe, LLEGAN, MANERAS, recorrido, VARIANTE, zonasDe } from './memoria.ts';
 import type { Manera, Orden } from './memoria.ts';
 
 const { motor, escenarios } = tresPolimorfismos;

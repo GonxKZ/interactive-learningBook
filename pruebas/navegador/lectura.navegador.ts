@@ -23,6 +23,9 @@ const LISTA_LARGA = Array.from(
     `${i + 1}. Con el **hilo** número ${i + 1} van ${'muchos, '.repeat(i % 9)}más de los que _hacen falta_.`,
 ).join('\n');
 
+/** Con más renglones que su capitular, que si no entraría en el párrafo de debajo. */
+const PRIMERO = `Un proceso puede tener varios hilos. ${'Todos leen y escriben la misma memoria, y cada uno lleva su pila. '.repeat(4)}`;
+
 const PARA_ELEGIR = `<p><label><input type="radio" name="hilos" value="uno" /> Uno</label> <label><input type="radio" name="hilos" value="dos" checked /> Dos</label></p>`;
 
 /** Una lámina sin dibujar, que son fichas con mucho texto. Mira si le falta el dibujo para saber cómo se coloca. */
@@ -39,7 +42,7 @@ test.beforeAll(async () => {
   test.setTimeout(600_000);
   const { bien, avisos } = await construir('lectura', {
     'v2/procesos.mdx': await readFile(new URL('pruebas/pagina/v2/procesos.mdx', RAIZ), 'utf8'),
-    'v2/hilos.mdx': `Un proceso puede tener varios hilos.\n\n${PARA_ELEGIR}\n\n${CON_NOMBRES}\n\n| Con guion |\n|---|\n| ${CON_NOMBRES} |\n\n${SIN_DIBUJO}\n\n${LISTA_LARGA}\n\nY ya está.`,
+    'v2/hilos.mdx': `${PRIMERO}\n\n${PARA_ELEGIR}\n\n${CON_NOMBRES}\n\n| Con guion |\n|---|\n| ${CON_NOMBRES} |\n\n${SIN_DIBUJO}\n\n${LISTA_LARGA}\n\nY ya está.`,
   });
   expect(bien, avisos).toBe(true);
   servidor = await servirCarpeta(fileURLToPath(new URL('.cache/construccion/lectura/dist/', RAIZ)));

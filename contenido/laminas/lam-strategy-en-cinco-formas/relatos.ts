@@ -1,6 +1,7 @@
 /**
  * Lo que se lee de cada pieza. Todas cuentan el mismo color, con un fondo de 200, una tinta de 100 y una opacidad de 128.
- * Los tamaños y las instrucciones son los que imprime el programa del capítulo, compilado con GCC 15 en x86-64.
+ * Los tamaños y las instrucciones son los que imprime el programa del capítulo, compilado con GCC 15 en x86-64. Lo que
+ * queda al destruir la mezcla se ha probado con GCC y con Clang, en Linux.
  */
 import type { Relato } from '#dominio/anatomia/relato.ts';
 
@@ -17,26 +18,26 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Dieciséis colores de una fila de un dibujo, los mismos delante de cada camino. Un color es un número de 0 a 255. Encima se pinta otra fila, la tinta, y de cada dos números tiene que salir uno.',
-          'Hay muchas maneras de mezclarlos, porque se puede tapar lo de abajo, oscurecerlo o aclararlo. El bucle que recorre la fila es siempre el mismo. Da una vuelta por color, y en cada una pregunta qué tiene que hacer. [A quién se lo pregunta](caso:cada-vez-mas-cerca) es en lo que se distinguen los cinco caminos.',
+          'Dieciséis colores de una fila de un dibujo, repetidos delante de cada uno de los cinco caminos. Un color es un número de 0 a 255, y encima de esta fila se va a pintar otra, la tinta, de manera que de cada dos números, el que había y el que llega, tiene que salir uno.',
+          'Cuál sale depende de la mezcla, porque se puede tapar lo de abajo, oscurecerlo o aclararlo, y eso lo elige quien dibuja. El bucle que recorre la fila es siempre el mismo y da una vuelta por color, en la que pregunta qué tiene que hacer. [A quién se lo pregunta](caso:cada-vez-mas-cerca) es lo que cambia de un camino a otro.',
         ],
       },
       {
-        titulo: 'Lo que cuesta preguntar',
+        titulo: 'Con 21 instrucciones, unos acaban y otros empiezan',
         parrafos: [
-          'Cada tabla de un camino es una instrucción de las que se ejecutan por color. [Con las mismas instrucciones](caso:la-misma-fila) no llegan todas igual de lejos. La [plantilla](plantilla) acaba los dieciséis colores con 21, y con esas 21 [la forma virtual](virtual) ha hecho uno.',
+          'Cada listón de un camino es una de las instrucciones que se ejecutan por color, así que cuanto más largo es el camino, más caro sale cada uno. [Dándoles las mismas](caso:la-misma-fila) no llegan todos igual de lejos. La [plantilla](plantilla) acaba los dieciséis colores con 21, y con esas 21 [la forma virtual](virtual) ha hecho uno y va por el segundo.',
         ],
       },
       {
-        titulo: 'En una foto entera',
+        titulo: 'En una foto son cientos de millones',
         parrafos: [
-          'Una foto de 4000 por 3000 tiene doce millones de puntos y cada uno son tres colores. Son 36 millones de vueltas. A 19 instrucciones cada una salen 684 millones, y a 1,3, 47.',
+          'Una foto de 4000 por 3000 tiene doce millones de puntos y, como cada punto son tres colores, el bucle da 36 millones de vueltas. A 19 instrucciones por vuelta salen 684 millones, y a 1,3 salen 47.',
         ],
       },
       {
         titulo: 'Si solo hubiera una mezcla',
         parrafos: [
-          'Sobraría todo lo demás. Se escribiría [la cuenta](codigo) dentro del bucle y no habría a quién preguntar. Muchos programas se quedan ahí y hacen bien.',
+          'Se escribiría [la cuenta](codigo) dentro del bucle y sobrarían los cinco caminos. Hay muchos programas así, y para ellos es lo más rápido y lo más fácil de leer.',
         ],
       },
     ],
@@ -46,26 +47,26 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'La mezcla es un objeto, y la fila solo sabe que se le puede pedir `con(fondo, tinta)`. Cuál es no lo sabe ni le hace falta. [Si se sigue la llamada](caso:dos-lecturas), se va de una cosa a la siguiente hasta llegar a [la cuenta](codigo).',
+          'La mezcla es aquí un objeto, y lo único que sabe la fila es que se le puede pedir `con(fondo, tinta)` y que devuelve un color. Cuál es no lo sabe ni le hace falta. [Si se sigue la llamada](caso:dos-lecturas), se va del puntero al objeto, del objeto a la tabla de su clase y de la tabla al código, y solo entonces se hace [la cuenta](codigo).',
         ],
       },
       {
-        titulo: 'Qué problema resolvía',
+        titulo: 'El editor que partía las líneas de varias maneras',
         parrafos: [
-          'En el artículo de 1993 que lo presenta, el ejemplo es un editor de textos que sabe partir las líneas de varias formas. Si se escriben todas dentro del editor hay que abrirlo con cada una nueva, y el programa se llena de preguntas sobre cuál toca. Con un objeto para cada manera se cambia el objeto.{gamma pp. 17 y 18}',
+          'Es el ejemplo del artículo de 1993 en el que se presenta este patrón. Para partir un texto en líneas se puede decidir cada corte según se llega a él o mirar antes el párrafo entero, como hace TeX. Si todas las maneras se escriben dentro del editor, hay que abrirlo con cada una nueva y el programa se va llenando de preguntas sobre cuál toca. Con un objeto para cada manera, se cambia el objeto.{gamma pp. 17 y 18}',
         ],
       },
       {
-        titulo: 'Poner otra',
+        titulo: 'Para poner otra se cambia un puntero',
         parrafos: [
-          '[Se cambia un puntero](caso:poner-otra) y ya está. La fila estaba compilada y se queda como estaba, aunque la mezcla nueva la haya escrito otra persona un año después.',
+          '[Se escribe en él otra dirección](caso:poner-otra) y en la vuelta siguiente ya se mezcla de otra manera. La fila se queda como estaba, sin volver a compilarla, aunque la mezcla nueva la haya escrito otra persona un año después.',
         ],
       },
       {
-        titulo: 'En qué se van las 19',
+        titulo: 'Nueve instrucciones de cuenta y diez de camino',
         parrafos: [
-          'Diez son del bucle y nueve de la función que mezcla. En las del bucle están las dos lecturas y el salto. Pero lo que más pesa es algo que no se hace. El compilador no ve la cuenta desde aquí, y mezcla los colores de uno en uno.',
-          'Se arregla pidiendo más cada vez. [Con la fila entera](caso:por-filas) el bucle lo lleva la mezcla dentro, y las lecturas se hacen una vez por fila. Con filas de mil son 1,4 instrucciones por color.',
+          'De las 19 que se gastan por color, nueve son de la función que mezcla y diez del bucle, y entre esas diez están las dos lecturas y el salto. Pero lo que más pesa es algo que no llega a hacerse. Como desde el bucle no se ve la cuenta, el compilador no puede juntar varios colores en una instrucción, y los mezcla de uno en uno.',
+          'Se arregla pidiendo más cada vez. [Con la fila entera](caso:por-filas) es la mezcla la que lleva dentro el bucle, así que las lecturas se hacen una vez por fila y la cuenta vuelve a estar a la vista. En filas de mil colores salen 1,4 instrucciones por color.',
         ],
       },
     ],
@@ -75,25 +76,25 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          '8 bytes con la dirección [del objeto](virtual/objeto). Es lo que guarda la capa del dibujo y lo que recibe la fila.',
+          '8 bytes con la dirección [del objeto](virtual/objeto). Es todo lo que la capa del dibujo guarda de su mezcla, y lo que se le pasa a la fila cuando hay que pintarla.',
         ],
       },
       {
-        titulo: 'Por qué no va aquí la mezcla entera',
+        titulo: 'Una dirección mide siempre lo mismo',
         parrafos: [
-          'Porque no todas miden lo mismo. La opacidad son 16 bytes y la que multiplica, 8. Mañana alguien puede hacer una de 300. El hueco de la capa se decide al compilar, cuando todavía no se sabe cuál va a llevar, y una dirección mide siempre 8.',
+          'La opacidad son 16 bytes, la mezcla que multiplica son 8 y mañana alguien puede hacer una de 300. El hueco de la capa, en cambio, se decide al compilar, cuando todavía no se sabe cuál le va a tocar, y guardando dónde está la mezcla en vez de la mezcla cabe cualquiera.',
         ],
       },
       {
-        titulo: 'Cambiar de mezcla es cambiar esto',
+        titulo: 'Al cambiarlo hay que acordarse de la de antes',
         parrafos: [
-          '[Se escribe otra dirección](caso:poner-otra), y en la vuelta siguiente la fila ya va a otro sitio. Al objeto de antes hay que destruirlo. Lo hace solo un `std::unique_ptr`, que es lo que usa el programa. Con un puntero corriente es fácil que se olvide, y sus 16 bytes se quedan pedidos sin que los use nadie.',
+          '[La fila ya va a otro sitio](caso:poner-otra), pero el objeto anterior sigue ocupando sus 16 bytes hasta que alguien lo destruya. Un `std::unique_ptr`, que es lo que usa el programa, lo hace solo. Con un puntero corriente es fácil olvidarse, y entonces esos bytes se quedan pedidos sin que los use nadie. También es fácil [destruirlo demasiado pronto](caso:se-destruye), y eso se paga antes.',
         ],
       },
       {
-        titulo: 'Si es 0',
+        titulo: 'Con un 0 dentro, el programa se para',
         parrafos: [
-          '[Nadie ha puesto ninguna](caso:sin-mezcla), y el bucle no lo comprueba. Va a leer los 8 bytes de la dirección 0, donde no hay memoria de este programa. El procesador avisa al sistema, el sistema para el programa y en la pantalla sale «violación de segmento». Basta con mirarlo una vez, antes de empezar la fila.',
+          'Es lo que hay cuando [nadie ha puesto ninguna mezcla](caso:sin-mezcla), y el bucle no lo comprueba. Va a leer los 8 bytes de la dirección 0, donde no hay memoria de este programa, así que el procesador avisa al sistema, el sistema lo para y en la pantalla sale «violación de segmento». Para evitarlo basta con mirar el puntero una vez, antes de empezar la fila.',
         ],
       },
     ],
@@ -103,25 +104,25 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'La mezcla de verdad. Son 16 bytes, la mitad para decir [de qué clase es](virtual/objeto/tabla) y la otra mitad para [su dato](virtual/objeto/dato). La fila viene aquí [dos veces por color](caso:dos-lecturas), una a preguntar la clase y otra a por el dato.',
+          'La mezcla de verdad. Son 16 bytes, la mitad para decir [de qué clase es](virtual/objeto/tabla) y la otra mitad para [su dato](virtual/objeto/dato). Por cada color [se pasa por aquí dos veces](caso:dos-lecturas), la fila para preguntar la clase y la función que mezcla para coger la opacidad.',
         ],
       },
       {
-        titulo: 'Por qué está aparte',
+        titulo: 'Está aparte para durar más que quien lo creó',
         parrafos: [
-          'Lo crea una función, por ejemplo la del menú, y tiene que seguir ahí cuando esa función acabe. Por eso se le pide sitio a la memoria que dura hasta que se devuelve. En el dibujo es la plancha verde. Cuesta una petición, y es una sola aunque la fila tenga un millón de colores.',
+          'Lo crea una función, por ejemplo la del menú, y tiene que seguir ahí cuando esa función haya acabado. Por eso se pide sitio en la memoria que dura hasta que se devuelve, que en el dibujo es la plancha verde. Se pide una sola vez, aunque la fila tenga un millón de colores.',
         ],
       },
       {
-        titulo: 'Uno para varias capas',
+        titulo: 'Varias capas pueden compartir uno',
         parrafos: [
-          'Mezclar no lo cambia. Se le dan dos colores, devuelve uno y se queda como estaba. Así que varias capas pueden señalar al mismo. En el artículo del 93 lo recomiendan. Que una estrategia no se acuerde de nada entre una llamada y la siguiente, y así se la puede usar muchas veces y en muchos sitios.{gamma p. 18}',
+          'Mezclar no lo cambia. Se le dan dos colores, devuelve uno y se queda como estaba, así que da igual que lo señale una capa o que lo señalen veinte. En el artículo del 93 recomiendan que una estrategia no se acuerde de nada entre una llamada y la siguiente, precisamente para poder usarla en muchos sitios.{gamma p. 18} Lo que hay que llevar entonces es la cuenta de cuántas capas quedan, para no destruirlo antes de tiempo, y de eso se encarga un `std::shared_ptr`.',
         ],
       },
       {
-        titulo: 'Si se destruye antes de tiempo',
+        titulo: 'Destruirlo no avisa a las capas',
         parrafos: [
-          'El puntero de la capa sigue señalando ahí. La fila lee 8 bytes que ya son de otra cosa y salta adonde digan. Unas veces el programa se para y otras hace lo que no es, y el fallo aparece lejos de donde está.',
+          'El puntero de cada una [sigue señalando al mismo sitio](caso:se-destruye), porque es un número que nadie ha tocado. En Linux, `malloc` aprovecha los huecos libres para apuntar cosas suyas, y la fila lee esos 8 bytes como si dijeran dónde está la tabla, con lo que el programa se para. Es el caso bueno. Si entre tanto alguien ha creado otra mezcla puede haber caído en el mismo hueco, y entonces la capa pinta con ella y nada parece roto.',
         ],
       },
     ],
@@ -131,25 +132,25 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Los 8 primeros bytes del objeto. Los escribe el constructor y dicen dónde está [la tabla de su clase](virtual/tabla).{abi §2.5.2}',
+          'Los 8 primeros bytes del objeto, que escribe el constructor y dicen dónde está [la tabla de su clase](virtual/tabla).{abi §2.5.2} La fila tiene la dirección de una mezcla y no sabe de cuál, y leyendo esto se entera. En la memoria es lo único que distingue a un objeto de `Opacidad` de un número suelto.',
         ],
       },
       {
-        titulo: 'Para qué hacen falta',
+        titulo: 'Se lee en cada vuelta, aunque sea la misma',
         parrafos: [
-          'La fila tiene la dirección de una mezcla y no sabe de cuál. Leyendo esto se entera. En la memoria, es lo único que distingue a un objeto de `Opacidad` de un número suelto.',
+          'El objeto no cambia en toda la fila y aun así [la lectura se repite con cada color](caso:dos-lecturas). El compilador no se la puede ahorrar, porque la función a la que se llama está en otro archivo y desde la fila no se sabe si ha tocado algo.',
         ],
       },
       {
-        titulo: 'Una vez por color',
+        titulo: 'Nadie comprueba que lleve a una tabla',
         parrafos: [
-          'El objeto es el mismo de principio a fin de la fila, y aun así [se lee en cada vuelta](caso:dos-lecturas). El compilador no puede ahorrárselo. La función a la que se llama está en otro archivo, y desde la fila no se sabe si ha cambiado algo. Lo lee otra vez por si acaso.',
+          'Si el objeto se ha destruido, en estos 8 bytes puede haber cualquier cosa, y la fila [los lee igual](caso:se-destruye) y va adonde digan. Lo normal es que ahí no haya nada del programa y que el sistema lo pare. Quien busca el fallo mira la fila, que es donde se ha parado, y la fila está bien.',
         ],
       },
       {
-        titulo: 'Lo que ocupa',
+        titulo: 'Ocho bytes por objeto, lleve lo que lleve',
         parrafos: [
-          'Son 8 bytes en cada objeto, lleve los datos que lleve. En las capas de un dibujo no se notan. Si se hiciera un objeto para cada uno de los doce millones de puntos de una foto, serían 96 MB con la misma dirección repetida.',
+          'En las capas de un dibujo no se notan. Pero si se hiciera un objeto para cada uno de los doce millones de puntos de una foto, serían 96 MB con la misma dirección repetida.',
         ],
       },
     ],
@@ -159,25 +160,25 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'La opacidad, un número de 0 a 255. Con 0 la tinta no se ve y con 255 tapa del todo. Este es 128, casi la mitad justa. En la memoria son los bytes `80 00 00 00`.',
+          'La opacidad, un número de 0 a 255 que dice cuánto tapa la tinta. Con 0 no se ve, y con 255 no deja ver nada de lo de abajo. Esta es de 128, casi la mitad justa, y en la memoria son los bytes `80 00 00 00`.',
         ],
       },
       {
-        titulo: 'Quién la lee',
+        titulo: 'La fila no sabe que existe',
         parrafos: [
-          'La fila no, que ni siquiera sabe que existe. La lee [la función que mezcla](codigo), [cuando ya se ha llegado a ella](caso:dos-lecturas), porque lo que se le pasa es la dirección del objeto. Por eso cada clase puede llevar lo que le haga falta, un número, tres o una imagen.',
+          'Quien la lee es [la función que mezcla](codigo), [cuando ya se ha llegado a ella](caso:dos-lecturas), porque lo que se le pasa es la dirección del objeto entero. Por eso cada clase puede llevar dentro lo que le haga falta, sea un número, sean tres o sea una imagen.',
         ],
       },
       {
-        titulo: 'Los cuatro de al lado',
+        titulo: 'Por qué se dejan cuatro bytes sin usar',
         parrafos: [
-          'No se usan. El objeto empieza por una dirección, y las direcciones se guardan en múltiplos de 8. Si se ponen varios objetos seguidos, para que todos empiecen en uno tienen que medir también un múltiplo de 8. Con 8 y 4 son 12, y se rellena hasta 16.',
+          'El objeto empieza por una dirección, y las direcciones se guardan en múltiplos de 8. Para que al poner varios objetos seguidos todos empiecen en uno, cada objeto tiene que medir también un múltiplo de 8. Con los 8 de la dirección y los 4 de la opacidad son 12, y se rellena hasta 16.',
         ],
       },
       {
-        titulo: 'Si alguien pone 300',
+        titulo: 'Con una opacidad de 300, el blanco sale casi negro',
         parrafos: [
-          'Nada lo impide. Con un fondo negro, que es 0, y una tinta blanca, que es 255, la cuenta da 300. Al guardarlo en un byte se le quitan 256 y quedan 44. Donde tenía que salir blanco sale casi negro. El sitio para comprobarlo es el constructor, que se ejecuta una vez por capa y no una por color.',
+          'Nada impide ponerla. Con un fondo negro, que es 0, y una tinta blanca, que es 255, la cuenta da 300, y al guardarla en un byte se le quitan 256 y quedan 44. El sitio para comprobarlo es el constructor, que se ejecuta una vez por capa, porque comprobarlo en la cuenta sería hacerlo en cada color.',
         ],
       },
     ],
@@ -187,26 +188,25 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Una lista con las direcciones de las funciones de `Opacidad`, una por cada cosa que se le puede pedir a una mezcla. La escribe el compilador, y hay una por clase.',
-          'Aquí se ven tres casillas. Las dos primeras son del destructor, que está dos veces. Una versión solo destruye el objeto y la otra, además, devuelve su memoria.{abi §2.5.2} La tercera es [la de `con`](virtual/tabla/con).',
+          'Una lista con las direcciones de las funciones de `Opacidad`, una por cada cosa que se le puede pedir a una mezcla. La escribe el compilador. De las tres casillas que se ven, las dos primeras son del destructor, que está dos veces porque una versión solo destruye el objeto y la otra, además, devuelve su memoria.{abi §2.5.2} La tercera es [la de `con`](virtual/tabla/con).',
         ],
       },
       {
-        titulo: 'Mil objetos y una tabla',
+        titulo: 'Mil objetos y una sola tabla',
         parrafos: [
-          'Todos los objetos de la clase señalan a la misma. Si cada uno llevara dentro las tres direcciones, en vez de 8 bytes gastaría 24. Con cincuenta funciones, 400.',
+          'Si cada objeto llevara dentro las tres direcciones, gastaría 24 bytes en lugar de 8, y con cincuenta funciones serían 400. Como para toda la clase son las mismas, se escriben una vez y cada objeto guarda solo dónde están.',
         ],
       },
       {
-        titulo: 'Otra clase, otra tabla',
+        titulo: 'Otra clase tiene las mismas casillas y otras direcciones',
         parrafos: [
-          '[La que multiplica](caso:poner-otra) tiene la suya, con las mismas casillas en el mismo orden y otras direcciones escritas. Eso es heredar de `Mezcla`, visto desde la memoria.',
+          'La mezcla que multiplica [llega a otra cuenta por el mismo camino](caso:poner-otra), porque en su tabla las casillas van en el mismo orden y lo que está escrito en ellas es distinto. Vista desde la memoria, heredar de `Mezcla` es eso.',
         ],
       },
       {
-        titulo: 'No se puede escribir en ella',
+        titulo: 'Está donde nadie puede escribir',
         parrafos: [
-          'Está en una zona de solo lectura. Un error que escribiera donde no debe podría estropear un objeto, y entonces falla uno. Si pudiera estropear la tabla, fallarían todos los de la clase a la vez.',
+          'Un error que escriba donde no debe puede estropear un objeto, y entonces falla uno. Si estropeara la tabla fallarían a la vez todos los de la clase. No llega a pasar, porque está en una zona de solo lectura y al que lo intenta lo para el sistema.',
         ],
       },
     ],
@@ -216,25 +216,25 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          '8 bytes con la dirección de `Opacidad::con`. El procesador los lee y salta ahí en la misma instrucción, el `call` del bucle. [Es la última parada](caso:dos-lecturas) antes de la cuenta.',
+          '8 bytes con la dirección de `Opacidad::con`. El procesador los lee y salta allí en la misma instrucción, el `call` del bucle, y con eso [se acaba el camino](caso:dos-lecturas).',
         ],
       },
       {
-        titulo: 'Cómo sabe la fila cuál es la suya',
+        titulo: 'La fila la encuentra por el sitio que ocupa',
         parrafos: [
-          'Por el sitio que ocupa. Las casillas van en el orden en que las funciones están escritas en la clase.{abi §2.5.2} El destructor va delante y gasta dos, así que `con` es la tercera y empieza 16 bytes más allá del principio. En cualquier clase que herede de `Mezcla` está en el mismo sitio, y en la fila solo hay que escribir ese 16.',
+          'Las casillas van en el orden en que están escritas las funciones en la clase.{abi §2.5.2} Como el destructor va delante y gasta dos, `con` es la tercera y empieza 16 bytes más allá del principio. En cualquier clase que herede de `Mezcla` está en el mismo sitio, así que en las instrucciones de la fila basta con que ponga ese 16.',
         ],
       },
       {
-        titulo: 'Si se cambia el orden',
+        titulo: 'Una función nueva delante la descoloca',
         parrafos: [
-          'Alguien añade a `Mezcla` otra función virtual delante de `con`. Compila otra vez sus mezclas y no se acuerda del archivo de la fila. La fila sigue yendo a los 16 bytes, y ahí ahora hay otra función. No avisa nadie. Por eso las bibliotecas que ya tiene instaladas la gente añaden las funciones virtuales al final.',
+          'Alguien añade a `Mezcla` otra función virtual antes de `con`, compila otra vez sus mezclas y no se acuerda del archivo de la fila, que sigue yendo a los 16 bytes. Allí hay ahora otra función, y la fila la llama sin que nadie avise. Las bibliotecas que la gente ya tiene instaladas añaden las suyas al final por este motivo.',
         ],
       },
       {
-        titulo: 'El salto no es lo caro',
+        titulo: 'El salto casi siempre se adivina',
         parrafos: [
-          'El procesador adivina adónde va a ir antes de haber leído la casilla, y acierta casi siempre, porque es el mismo sitio en toda la fila. Lo que se pierde es que, con un salto en medio, el compilador no puede juntar dieciséis colores en [la misma cuenta](codigo).',
+          'Antes de haber leído la casilla, el procesador ya ha apostado por dónde va a seguir, y acierta casi siempre, porque en toda la fila se va al mismo sitio. Lo caro es que, con un salto en medio, el compilador no puede juntar dieciséis colores en [la misma cuenta](codigo).',
         ],
       },
     ],
@@ -244,25 +244,25 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          '8 bytes con la dirección de una función. Es lo mismo que hay en [la casilla de la tabla](virtual/tabla/con), sin la tabla y sin el objeto.',
+          '8 bytes con la dirección de una función. Es lo mismo que hay en [la casilla de la tabla](virtual/tabla/con), pero sin la tabla y sin el objeto, y por eso no se pide memoria ni hay que leer nada por el camino.',
         ],
       },
       {
-        titulo: 'Lo que se ahorra',
+        titulo: 'De 19 a 17, que es menos de lo que se espera',
         parrafos: [
-          'La petición de memoria y las lecturas. De 19 instrucciones por color se baja a 17, y es menos de lo que se espera. El salto sigue ahí, y desde el bucle tampoco se ve [la cuenta](codigo).',
+          'Se ahorran las dos lecturas y poco más. El salto sigue ahí, desde el bucle tampoco se ve [la cuenta](codigo) y los colores se siguen mezclando de uno en uno.',
         ],
       },
       {
-        titulo: 'Lo que no puede llevar',
+        titulo: 'No tiene dónde guardar la opacidad',
         parrafos: [
-          'Datos. Para multiplicar no hacen falta. La opacidad sí necesita su 128, y aquí no hay dónde ponerlo. En C se resuelve con otro parámetro, un puntero a lo que sea, que la fila entrega en cada llamada sin mirar qué es. Entonces ya son dos cosas que guardar juntas, y se empieza a parecer a [un objeto](virtual/objeto).',
+          'Para multiplicar no hacen falta datos, pero la mezcla con opacidad necesita su 128 y en una dirección no hay sitio para él. En C se resuelve con otro parámetro, un puntero a lo que sea que la fila entrega en cada llamada sin mirar qué es. Entonces ya son dos cosas que hay que guardar juntas, y se va pareciendo a [un objeto](virtual/objeto).',
         ],
       },
       {
-        titulo: 'Se cambia y se rompe igual de fácil',
+        titulo: 'Se fía de la dirección que le den',
         parrafos: [
-          'Para [poner otra mezcla](caso:poner-otra) se escribe otra dirección. Vale cualquier función que reciba dos colores y devuelva uno. Con un 0 [se salta a la dirección 0](caso:sin-mezcla) y el programa se para. Si la dirección es de otra cosa, se ejecuta lo que haya.',
+          'Para [poner otra mezcla](caso:poner-otra) se escribe la de cualquier función que reciba dos colores y devuelva uno. Si es un 0, [se salta a la dirección 0](caso:sin-mezcla) y el programa se para, y si es la de otra cosa, se ejecuta lo que haya allí.',
         ],
       },
     ],
@@ -272,31 +272,31 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          '32 bytes en los que cabe cualquier cosa a la que se le puedan dar dos colores y devuelva uno. Puede ser una función, un objeto o una lambda, que es una función sin nombre escrita en el sitio donde hace falta.',
+          '32 bytes en los que se puede guardar cualquier cosa a la que se le den dos colores y devuelva uno. Puede ser una función, un objeto o una lambda, que es una función sin nombre escrita en el sitio donde hace falta.',
         ],
       },
       {
-        titulo: 'Lo mejor de los dos',
+        titulo: 'Lleva datos, y no hay que escribir una clase',
         parrafos: [
-          'Lleva datos, como [el objeto](virtual), y se cambia sin escribir una clase ni heredar de nadie, como [el puntero](puntero). Peter Norvig enseñaba en 1996 que en los lenguajes donde una función se puede guardar en una variable este patrón no se ve. Queda en una variable que guarda una función.{norvig p. 16}',
+          'Tiene lo bueno [del objeto](virtual) y lo bueno [del puntero](puntero), porque recuerda la opacidad y se cambia sin heredar de nadie. Peter Norvig enseñaba en 1996 que, en los lenguajes en los que una función se puede guardar en una variable, este patrón no se ve. Se queda en eso, en una variable que guarda una función.{norvig p. 16}',
         ],
       },
       {
-        titulo: 'Cómo es por dentro',
+        titulo: 'Un hueco y dos direcciones',
         parrafos: [
-          '[Un hueco](function/bufer) de 16 bytes para lo guardado y dos direcciones de funciones, una [para copiarlo y destruirlo](function/gestor) y otra [para llamarlo](function/invocador). [Cada llamada](caso:por-dentro-de-function) pasa por las tres.',
+          '[El hueco](function/bufer) son 16 bytes para lo guardado. Las direcciones son las de dos funciones, la que sabe [copiarlo y destruirlo](function/gestor) y la que sabe [llamarlo](function/invocador), y en [cada llamada](caso:por-dentro-de-function) se pasa por las tres cosas.',
         ],
       },
       {
-        titulo: 'Lo que cuesta',
+        titulo: 'Es la forma que más instrucciones gasta',
         parrafos: [
-          'Es la que más instrucciones gasta, 23 por color. Mira en cada vuelta si está vacío, y antes de saltar deja los dos colores en la memoria, porque a la otra función le llegan sus direcciones y no los números.',
+          'Son 23 por color. En cada vuelta mira si está vacío, y antes de saltar tiene que dejar los dos colores en la memoria, porque a la otra función le llegan sus direcciones y no los números.',
         ],
       },
       {
-        titulo: 'Si está vacío',
+        titulo: 'Si está vacío, lo dice',
         parrafos: [
-          '[Lanza una excepción](caso:sin-mezcla) que se llama `std::bad_function_call`.{norma §22.10.17.3.5, párr. 2} Para algo servía mirarlo en cada vuelta. El objeto y el puntero no miran nada, y se paran.',
+          'Para algo lo miraba en cada vuelta. [Lanza una excepción](caso:sin-mezcla), `std::bad_function_call`,{norma §22.10.17.3.5, párr. 2} que el programa puede recoger. Con el objeto y con el puntero nadie mira nada, y el programa se para.',
         ],
       },
     ],
@@ -306,25 +306,25 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          '16 bytes para guardar lo que sea, si cabe. La lambda de la opacidad se ha traído un número de 4 bytes y sobran 12. [Una que no se trae nada](caso:poner-otra) lo deja vacío.',
+          '16 bytes para guardar lo que sea, si cabe. La lambda de la opacidad se ha traído un número de 4 bytes y sobran 12, y [la que multiplica](caso:poner-otra), que no se trae nada, lo deja vacío.',
         ],
       },
       {
-        titulo: 'Para qué está',
+        titulo: 'Lo pequeño se guarda sin pedir memoria',
         parrafos: [
-          'Para no pedir memoria. Sin el hueco, hasta la lambda más pequeña costaría una petición, y hay programas que crean miles. La norma recomienda no pedirla para las cosas pequeñas y no dice cuánto es pequeño.{norma §22.10.17.3.2, párr. 15} En la biblioteca de GCC son 16 bytes.',
+          'Sin el hueco, hasta la lambda más corta costaría una petición, y hay programas que crean miles. La norma recomienda no pedirla para las cosas pequeñas, aunque no dice cuánto es pequeño.{norma §22.10.17.3.2, párr. 15} En la biblioteca de GCC son 16 bytes.',
         ],
       },
       {
-        titulo: 'Cuándo no vale',
+        titulo: 'Un `std::shared_ptr` mide 16 y tampoco cabe',
         parrafos: [
-          'Cuando lo guardado [pasa de 16 bytes](caso:no-cabe), y también cuando no se puede copiar byte a byte. Un `std::shared_ptr` mide 16 justos y no va aquí, porque al copiarlo hay que sumar uno a su cuenta. En esos casos se queda en el hueco una dirección, y lo demás está [fuera](function/fuera).',
+          'Aquí solo va lo que se puede copiar byte a byte, y al copiar un `std::shared_ptr` hay que sumar uno a su cuenta. Así que se guarda [fuera](function/fuera), igual que todo lo que [pasa de 16 bytes](caso:no-cabe), y lo que queda en el hueco es una dirección.',
         ],
       },
       {
-        titulo: 'No se nota desde fuera',
+        titulo: 'Un dato más puede costar una petición',
         parrafos: [
-          'Los 32 bytes son los mismos y se llama igual. Añadir un dato más a la lambda puede pasarla de 16 a 24, y desde ese día cada una cuesta una petición de memoria sin que cambie nada más en el programa.',
+          'Desde fuera no se nota nada, porque los 32 bytes son los mismos y se llama igual. Pero una lambda de 16 bytes a la que se le añade un dato pasa a medir 24, y desde ese día cada vez que se guarda se pide memoria sin que haya cambiado nada más en el programa.',
         ],
       },
     ],
@@ -338,22 +338,22 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'Por qué hace falta alguien que lo sepa',
+        titulo: 'Se escribe cuando todavía se sabe qué es',
         parrafos: [
-          'El `std::function` mide lo mismo lleve lo que lleve, y mirándolo no se puede saber qué es. El compilador sí lo sabe en el momento de guardarlo. Escribe entonces una función a medida, apunta aquí su dirección y se olvida.',
+          'Un `std::function` mide lo mismo lleve lo que lleve, y mirándolo no hay manera de saber qué tiene dentro. En el momento de guardarlo sí se sabe, así que el compilador aprovecha para escribir una función a medida y deja aquí su dirección.',
         ],
       },
       {
-        titulo: 'Qué hace con cada cosa',
+        titulo: 'Copiarlo puede ser barato o no',
         parrafos: [
-          'Copiar la opacidad son 4 bytes. [Copiar la curva](caso:no-cabe) es pedir otros 256 y llenarlos. Si en vez de copiar se mueve, la curva se queda donde está y solo cambia de dueño.',
-          'Hay una manera muy corriente de copiar sin querer. Una función que recibe el `std::function` tal cual, sin `&`, se queda con una copia en cada llamada. La fila lo recibe con `const` y `&`, y no copia nada.',
+          'Copiar la opacidad son 4 bytes, y [copiar la curva](caso:no-cabe) es pedir otros 256 y llenarlos. Si en vez de copiar se mueve, la curva se queda donde está y solo cambia de dueño.',
+          'Hay una manera muy corriente de copiar sin querer, que es recibir el `std::function` tal cual, sin `&`, porque quien lo hace se queda con una copia en cada llamada. La fila lo recibe con `const` y `&`, y no copia nada.',
         ],
       },
       {
-        titulo: 'El 0',
+        titulo: 'Un 0 aquí quiere decir que está vacío',
         parrafos: [
-          'Quiere decir que no hay nada guardado. [Se mira antes de cada llamada](caso:por-dentro-de-function), así que en una fila de un millón se mira un millón de veces, y siempre sale lo mismo.',
+          '[Se mira antes de cada llamada](caso:por-dentro-de-function), de manera que en una fila de un millón se mira un millón de veces y sale siempre lo mismo.',
         ],
       },
     ],
@@ -363,25 +363,25 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          '8 bytes con la dirección de la función que hace la llamada. Se parece a [la casilla de `con`](virtual/tabla/con), en una tabla que solo tuviera una casilla y fuera dentro del propio objeto.',
+          '8 bytes con la dirección de la función que hace la llamada. Se parece a [la casilla de `con`](virtual/tabla/con), como si la tabla tuviera una sola casilla y fuera dentro del propio objeto.',
         ],
       },
       {
-        titulo: 'Por qué no señala a la mezcla directamente',
+        titulo: 'Cada cosa se llama a su manera',
         parrafos: [
-          'Porque cada cosa se llama a su manera. A una función se le dan los dos colores. A una lambda hay que decirle también dónde están sus datos. Quien lo sabe es esta función pequeña, que se escribió para lo que hay guardado. [Va al hueco](caso:por-dentro-de-function), coge lo que haga falta y hace [la cuenta](codigo).',
+          'A una función se le dan los dos colores y ya está, mientras que a una lambda hay que decirle también dónde están sus datos. Quien lo sabe es esta función pequeña, escrita para lo que hay guardado, que [va al hueco](caso:por-dentro-de-function), coge lo que haga falta y hace [la cuenta](codigo).',
         ],
       },
       {
-        titulo: 'Un viaje menos que el objeto',
+        titulo: 'Un viaje menos que el objeto, y tarda más',
         parrafos: [
-          'En [la forma virtual](virtual) hay que ir al objeto para saber dónde está la tabla, y a la tabla para saber adónde saltar. Aquí la dirección está a mano. Aun así se tarda más, por lo que se hace antes de saltar.',
+          'En [la forma virtual](virtual) hay que ir al objeto para saber dónde está la tabla, y a la tabla para saber adónde saltar. Aquí la dirección está a mano, pero lo que se gana se va en mirar si hay algo guardado y en dejar los colores en la memoria.',
         ],
       },
       {
-        titulo: 'Si dentro hay un puntero a función',
+        titulo: 'Con un puntero a función dentro, se salta dos veces',
         parrafos: [
-          'Se salta dos veces. Una a esta función pequeña y otra, desde ella, a la dirección que hay en [el hueco](function/bufer). Envolver algo en un `std::function` no lo hace más rápido nunca.',
+          'Primero a esta función pequeña y, desde ella, a la dirección que hay en [el hueco](function/bufer). Meter en un `std::function` algo que ya se podía llamar no lo hace nunca más rápido.',
         ],
       },
     ],
@@ -391,31 +391,25 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Una curva de tonos. Es una tabla de 256 bytes, con una casilla para cada tinta posible, y en cada casilla pone qué color sale. [Con una tinta de 100](caso:no-cabe) se mira la casilla 100, donde pone 39. Cada piso del bloque son 32 bytes, lo que mide el `std::function` entero.',
+          'Una curva de tonos, que es una lista de 256 bytes con una casilla para cada tinta posible y, en cada casilla, el color que sale. [Con una tinta de 100](caso:no-cabe) se mira la casilla 100, donde pone 39. Cada piso del bloque son 32 bytes, lo que mide el `std::function` entero.',
         ],
       },
       {
-        titulo: 'Por qué no hacer el hueco mayor',
+        titulo: 'Un hueco mayor lo pagarían todos',
         parrafos: [
-          'Porque lo pagarían todos. El `std::function` pasaría de 32 bytes a 272, también cuando dentro solo hay un número de 4.',
+          'Para que la curva cupiera dentro, el `std::function` tendría que pasar de 32 bytes a 272, y los gastaría también cuando solo guardase un número de 4.',
         ],
       },
       {
-        titulo: 'Cuánto se nota',
+        titulo: '3000 peticiones para guardar la misma curva',
         parrafos: [
-          'Es una petición al crearlo, otra cada vez que se copia y una lectura más en cada llamada. Con uno por dibujo da igual. Si se crea uno por fila, en la foto de 3000 filas son 3000 peticiones para guardar siempre lo mismo.',
+          'Cuesta una petición al crearlo, otra cada vez que se copia y una lectura más en cada llamada. Con uno por dibujo no se nota, pero si se crea uno por fila, en una foto de 3000 filas se pide memoria 3000 veces y se guarda en todas lo mismo. La devuelve [el gestor](function/gestor) cuando el `std::function` se destruye o se le guarda otra cosa.',
         ],
       },
       {
-        titulo: 'Quién la devuelve',
+        titulo: 'Cómo guardarla sin pedir nada',
         parrafos: [
-          '[El gestor](function/gestor), cuando el `std::function` se destruye o se le guarda otra cosa.',
-        ],
-      },
-      {
-        titulo: 'Cómo no pedirla',
-        parrafos: [
-          'La curva se guarda en otro sitio y la lambda se lleva su dirección, que son 8 bytes y [caben](function/bufer). A cambio hay que cuidar de que la curva dure más que la lambda.',
+          'Se deja la curva en otro sitio y la lambda se lleva solo su dirección, que son 8 bytes y [caben](function/bufer). A cambio hay que cuidar de que la curva dure más que la lambda.',
         ],
       },
     ],
@@ -425,25 +419,25 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'La fila se escribe con un sitio en blanco para la mezcla, `template <class F>`, y el compilador hace una copia de la fila por cada mezcla con la que se use. En esa copia [la cuenta](codigo) está escrita dentro del bucle. Por eso apenas hay camino.',
+          'La fila se escribe con un sitio en blanco para la mezcla, `template <class F>`, y el compilador hace una copia de la fila por cada mezcla con la que se use. En esa copia [la cuenta](codigo) está escrita dentro del bucle, y por eso apenas hay camino.',
         ],
       },
       {
-        titulo: 'De 17 a 1,3',
+        titulo: 'De 17 instrucciones a 9, y de 9 a 1,3',
         parrafos: [
-          'Al no llamar a nadie, las 17 instrucciones [del puntero](puntero) se quedan en 9. Y como el compilador ve la cuenta, usa instrucciones que trabajan con dieciséis colores a la vez, y las 9 se quedan en 1,3. [Las cinco a la vez](caso:la-misma-fila), esta acaba antes de que la virtual empiece el segundo color.',
+          'Al no llamar a nadie, las 17 [del puntero](puntero) se quedan en 9. Y como el compilador tiene la cuenta delante, usa instrucciones que trabajan con dieciséis colores a la vez, con lo que las 9 se quedan en 1,3. [Con las cinco a la vez](caso:la-misma-fila) se ve la diferencia, porque esta ha acabado cuando la virtual va por el segundo color.',
         ],
       },
       {
-        titulo: 'Lo que no se puede',
+        titulo: 'Con doce mezclas hay doce copias del bucle',
         parrafos: [
-          '[Cambiarla con el programa en marcha](caso:poner-otra). Cuál es se decidió al compilar. Un editor con doce mezclas necesita doce copias del bucle y algo que escoja entre ellas, que suele ser [un `switch`](enum).',
+          'Cuál se usa queda decidido al compilar, y con el programa en marcha [ya no se puede cambiar](caso:poner-otra). Un editor con doce mezclas necesita las doce copias y algo que escoja entre ellas, que suele ser [un `switch`](enum).',
         ],
       },
       {
-        titulo: 'Sin mezcla',
+        titulo: 'Si falta la mezcla, no compila',
         parrafos: [
-          '[No compila](caso:sin-mezcla). Las otras cuatro se dan cuenta con el programa funcionando, si se la dan. Esta lo dice cuando todavía lo está leyendo quien lo escribe.',
+          '[Se entera quien lo está escribiendo](caso:sin-mezcla). En las otras cuatro formas el sitio de la mezcla se puede quedar vacío, y eso no se sabe hasta que el programa llega a pintar esa fila.',
         ],
       },
     ],
@@ -453,25 +447,25 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Los 4 bytes que se ha traído la lambda, la opacidad. Qué función hay que ejecutar no se guarda en ninguna parte. Cada lambda es de un tipo distinto, y al compilador le basta con el tipo. Multiplicar no necesita ningún número, y [al ponerla](caso:poner-otra) estos 4 bytes desaparecen.',
+          'Los 4 bytes que se ha traído la lambda, la opacidad. Qué función hay que ejecutar no se guarda en ninguna parte, porque cada lambda es de un tipo distinto y al compilador le basta con el tipo. La que multiplica no necesita ningún número, y [al ponerla](caso:poner-otra) estos 4 bytes desaparecen.',
         ],
       },
       {
-        titulo: 'Se lee una vez',
+        titulo: 'Se lee una vez y no se vuelve a buscar',
         parrafos: [
-          'Antes de empezar la fila se pone en un registro, que es memoria del propio procesador, y ya no se vuelve a buscar. En [la forma virtual](virtual/objeto/dato) se lee en cada color, porque desde allí nadie puede asegurar que siga siendo 128.',
+          'Antes de empezar la fila se pone en un registro, que es memoria del propio procesador. En [la forma virtual](virtual/objeto/dato) se lee con cada color, porque desde allí nadie puede asegurar que siga siendo 128.',
         ],
       },
       {
-        titulo: 'Un objeto visto del revés',
+        titulo: 'Norvig la llamaba un objeto del revés',
         parrafos: [
-          'Norvig lo explica así. Un objeto son unos datos con lo que se puede hacer con ellos. Una lambda es algo que se puede hacer, con sus datos, y sin el gasto de escribir una clase.{norvig p. 14}',
+          'Un objeto son unos datos con lo que se puede hacer con ellos, y una lambda, algo que se puede hacer con los datos que necesita. Es casi lo mismo sin el gasto de escribir una clase.{norvig p. 14}',
         ],
       },
       {
-        titulo: 'Copiar o señalar',
+        titulo: 'Copiar el número o señalarlo',
         parrafos: [
-          'La lambda puede traerse una copia del número, `[c = 128]`, o señalar a la variable donde está, `[&c]`. En el segundo caso, si la variable desaparece antes que la lambda, se lee lo que haya quedado en su sitio. Con la copia no puede pasar.',
+          'La lambda puede traerse una copia, `[c = 128]`, o señalar a la variable donde está, `[&c]`. En el segundo caso, si la variable desaparece antes que la lambda, se lee lo que haya quedado en su sitio, y pasa como con [la capa que señala a una mezcla destruida](caso:se-destruye).',
         ],
       },
     ],
@@ -481,31 +475,31 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Un byte que dice cuál de las mezclas conocidas es. Aquí 0 multiplica, 1 suma y 2 resta. Dentro de la fila hay un `switch` que lo mira y hace la cuenta que toca.',
+          'Un byte que dice cuál de las mezclas conocidas toca. Aquí 0 multiplica, 1 suma y 2 resta, y dentro de la fila hay un `switch` que lo mira y hace la cuenta de ese número.',
         ],
       },
       {
-        titulo: 'Tres bucles en lugar de uno',
+        titulo: 'El compilador escribe tres bucles',
         parrafos: [
-          'Tal como está escrito, se pregunta en cada color. Con `-O3`, GCC ve que el byte no cambia mientras dura la fila y le da la vuelta. Escribe un bucle para cada mezcla, pregunta una vez y entra en el suyo. En cada bucle la cuenta está a la vista, y va tan deprisa como [la plantilla](plantilla).',
+          'Tal como está escrito, se pregunta en cada color. Con `-O3`, GCC ve que el byte no cambia mientras dura la fila y le da la vuelta. Escribe un bucle para cada mezcla, pregunta una vez y entra en el suyo, y como en cada uno la cuenta está a la vista, va tan deprisa como [la plantilla](plantilla).',
         ],
       },
       {
         titulo: 'Cambiar es fácil, y añadir, según qué',
         parrafos: [
-          '[Para cambiar](caso:poner-otra) se escribe otro número. Para añadir una mezcla hay que abrir este `switch` y todos los que haya por el programa con la misma lista. Con [los objetos](virtual) es al revés. Una mezcla nueva no obliga a tocar nada, y pedirles a todas algo nuevo, como un nombre para el menú, obliga a tocarlas todas.',
+          '[Para cambiar](caso:poner-otra) se escribe otro número. Para añadir una mezcla hay que abrir este `switch` y todos los que haya por el programa con la misma lista. Con [los objetos](virtual) pasa al revés, porque una mezcla nueva no obliga a tocar nada, y pedirles a todas algo nuevo, como un nombre para el menú, obliga a tocarlas todas.',
         ],
       },
       {
         titulo: 'Se puede guardar en un archivo',
         parrafos: [
-          'Un 1 significa lo mismo mañana y en otro ordenador. Una dirección no, porque cada vez que arranca el programa las cosas pueden estar en otro sitio.',
+          'Un 1 significa lo mismo mañana y en otro ordenador. Con una dirección no se puede contar, porque cada vez que arranca el programa las cosas pueden estar en otro sitio.',
         ],
       },
       {
-        titulo: 'Un número que no es de nadie',
+        titulo: 'Un 7 no es de ninguna, y nadie lo dice',
         parrafos: [
-          '[El archivo trae un 7](caso:sin-mezcla). En este `enum` caben los 256 valores del byte, tengan nombre o no.{norma §9.7.1, párr. 8} El `switch` no tiene nada para el 7, y la fila acaba sin haber cambiado ningún color. El programa no se para ni dice nada, y es la peor de las cinco para darse cuenta. Se arregla con un `default` que proteste.',
+          '[El archivo estaba estropeado](caso:sin-mezcla) y trae un 7. En este `enum` caben los 256 valores del byte, tengan nombre o no,{norma §9.7.1, párr. 8} y como el `switch` no tiene nada para el 7, la fila acaba sin haber cambiado ningún color. De las cinco es la peor para darse cuenta, porque el programa ni se para ni dice nada. Se arregla con un `default` que proteste.',
         ],
       },
     ],
@@ -515,26 +509,26 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Lo que había que hacer desde el principio. Con un fondo de 200 y una tinta de 100, multiplicar da 78. Son 20 000 entre 255, y se tiran los decimales. Sumar da 255, que es el tope.',
-          'Con una opacidad de 128 son 200 × 127 más 100 × 128, que juntos hacen 38 200. Entre 255 salen 149. Si la opacidad fuera 0 quedaría el fondo, y con 255, la tinta.',
+          'Lo que había que hacer desde el principio. En los letreros, `f` es el fondo y `t`, la tinta. Con un fondo de 200 y una tinta de 100, multiplicar da 78, que son 20 000 entre 255 sin los decimales, y sumar da 255, que es el tope.',
+          'Con una opacidad de 128, el fondo cuenta 127 veces y la tinta, 128. Son 200 × 127 más 100 × 128, que juntos hacen 38 200, y entre 255 salen 149. Si la opacidad fuera 0 se quedaría el fondo tal cual, y con 255, la tinta.',
         ],
       },
       {
-        titulo: 'Es la misma en los cinco sitios',
+        titulo: 'Se tarda más en llegar que en hacerla',
         parrafos: [
-          'Lo que cambia es cuánto hay que andar para llegar. En [la forma virtual](virtual) hay diez instrucciones de camino para una cuenta de nueve.',
+          'La cuenta es la misma en los cinco sitios, y lo que cambia es cuánto hay que andar hasta ella. En [la forma virtual](virtual) son diez instrucciones de camino para una cuenta de nueve.',
         ],
       },
       {
-        titulo: 'De una en una o de dieciséis en dieciséis',
+        titulo: 'De uno en uno o de dieciséis en dieciséis',
         parrafos: [
-          'Un color es un byte, y hay registros de 16 bytes. En los dos caminos de la derecha el compilador tiene la cuenta dentro del bucle y [la hace con dieciséis colores a la vez](caso:la-misma-fila), que son los dientes del peine. En los otros tres la cuenta es una función que recibe un color y devuelve otro, y no se le pueden dar dieciséis.',
+          'Un color es un byte, y en el procesador hay registros de 16 bytes. En los dos caminos de la derecha el compilador tiene la cuenta dentro del bucle y [la hace con dieciséis colores a la vez](caso:la-misma-fila), y por eso en el dibujo sale de ella un peine que llega a todos. En los otros tres, la cuenta es una función que recibe un color y devuelve otro, y no hay manera de darle dieciséis.',
         ],
       },
       {
-        titulo: 'Cuándo da igual el camino',
+        titulo: 'Con una cuenta larga da igual el camino',
         parrafos: [
-          'Cuando la cuenta es larga. Un desenfoque que lee 25 colores para sacar uno gasta cien instrucciones o más en cada vuelta, y diez de camino apenas se notan. Aquí se notan porque mezclar cuesta muy poco.',
+          'Un desenfoque que lee 25 colores para sacar uno gasta cien instrucciones o más en cada vuelta, y entre tantas, diez de camino apenas se notan. Aquí se notan porque mezclar cuesta muy poco.',
         ],
       },
     ],

@@ -60,7 +60,7 @@ const OTROS_NUCLEOS = { x: -15, paso: 4.1, mide: [3.6, 0.5, 5.6] } as const;
 const PROCESADOR: readonly Solido[] = [
   bloque('procesador', 'procesador', [-4, 0, -3], [30, CHIP, 24], 'laca', {
     tono: 0.25,
-    ...nombre('procesador', 1.5, [0, 10.9]),
+    ...nombre('procesador', 1.5, [9.2, 10.9]),
   }),
   bloque('procesador/silicio', 'procesador', [-4, CHIP, -3], [26, DADO - CHIP, 20], 'silicio', {
     tono: -0.45,
@@ -112,7 +112,13 @@ const PROCESADOR: readonly Solido[] = [
     'silicio',
     {
       tono: 0.25,
-      ...nombre('controlador de memoria', 1.2, [0, 1.05], 'tinta'),
+      // En dos renglones y a un lado: por el otro cruzan las líneas, y una letra con algo encima no se lee.
+      impresos: ['controlador', 'de memoria'].map((texto, i) => ({
+        texto,
+        en: [-3.2, i * 1.5 - 0.75] as const,
+        cuerpo: 1.2,
+        tinta: 'tinta' as const,
+      })),
       ...ALZA.borde,
     },
   ),
@@ -130,6 +136,8 @@ const PROCESADOR: readonly Solido[] = [
   bloque('salida-pcie', 'salida-pcie', [7.7, DADO, -1], [1.8, 0.7, 14], 'silicio', {
     tono: 0.1,
     ...ALZA.borde,
+    // Más arriba, taparía media tabla del arco.
+    aparte: [0, 5, 0],
   }),
 ];
 
@@ -198,7 +206,7 @@ export const pistas = (id: string, z: number, carriles: number): Solido =>
 const TARJETA_DE_RED: readonly Solido[] = [
   bloque('tarjeta-de-red', 'tarjeta-de-red', [RED.x, 0, RED.z], [20, 0.3, 11], 'laca', {
     tono: 0.15,
-    ...nombre('red', 1.5, [5.6, 4.3]),
+    ...nombre('red', 1.5, [5.5, 4.3]),
   }),
   bloque('tarjeta-de-red/chip', 'tarjeta-de-red', [RED.x + 1.6, 0.3, RED.z - 0.6], [5, 0.8, 5], 'resina', {
     aparte: [0, 4, 0],
@@ -210,7 +218,7 @@ const TARJETA_DE_RED: readonly Solido[] = [
 const TARJETA_GRAFICA: readonly Solido[] = [
   bloque('gpu', 'gpu', [GPU.x, 0, GPU.z], [32, 0.3, 17], 'laca', {
     tono: -0.1,
-    ...nombre('gráfica', 1.5, [-11.5, 7.2]),
+    ...nombre('gráfica', 1.5, [11, 7.3]),
   }),
   bloque('gpu/soporte', 'gpu', [GPU.x + 15.4, 0.3, GPU.z], [0.5, 2.6, 15], 'aluminio'),
   bloque('calculo-de-gpu', 'calculo-de-gpu', [GPU.x + 1.5, 0.3, GPU.z], [9, 0.6, 7], 'silicio', {

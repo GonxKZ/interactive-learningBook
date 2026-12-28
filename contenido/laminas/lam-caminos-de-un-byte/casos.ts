@@ -31,8 +31,10 @@ const UNIDOS = {
   'por-fuera': ['salida'],
   'por-detras': ['enlace'],
   // Las tarjetas.
-  'enlace-de-red': ['salida', 'dma-de-red', 'registros'],
-  registros: ['enlace-de-red'],
+  // A los registros se va por la orilla de la tarjeta, y así no se pasa por encima del motor.
+  'enlace-de-red': ['salida', 'dma-de-red', 'orilla-de-red'],
+  'orilla-de-red': ['enlace-de-red', 'registros'],
+  registros: ['orilla-de-red'],
   'dma-de-red': ['enlace-de-red', 'tarjeta-de-red'],
   'tarjeta-de-red': ['dma-de-red', 'fuera'],
   fuera: ['tarjeta-de-red'],
@@ -79,6 +81,8 @@ export interface Linea {
   readonly clase: Clase;
   /** De dónde viene, si acaba de aparecer. Si ya estaba, viene de donde estuviera. */
   readonly viene?: Sitio;
+  /** La pieza de la que se habla, si no es aquella en la que está la línea. */
+  readonly pieza?: string;
 }
 
 /** El rastro de lo que se acaba de mover, sitio a sitio. */
@@ -95,9 +99,11 @@ export type ConLetrero =
   | 'nucleo'
   | 'bufer-de-escritura'
   | 'controlador-de-memoria'
+  | 'memoria'
   | 'otro-procesador'
   | 'memoria-lejana'
   | 'enlace'
+  | 'carril'
   | 'registros-de-red'
   | 'tarjeta-de-red'
   | 'anillo'
@@ -107,7 +113,7 @@ export type ConLetrero =
 export type Trabajador = 'nucleo' | 'dma-de-red' | 'dma-de-gpu' | 'calculo-de-gpu';
 
 /** De qué se habla en un paso. Se leen solo los nombres de las piezas que toman parte en él. */
-export type Tema = 'todo' | 'nucleo' | 'copia' | 'lejos' | 'alli' | 'red' | 'grafica';
+export type Tema = 'todo' | 'nucleo' | 'copia' | 'lejos' | 'alli' | 'red' | 'motor' | 'grafica';
 
 export interface EstadoDeCaminos {
   readonly tema: Tema;
@@ -204,12 +210,16 @@ const DEL_NUCLEO = { pieza: 'nucleo' } as const;
 const DEL_AVISO = { pieza: 'aviso' } as const;
 const DEL_MOTOR = { pieza: 'dma-de-gpu' } as const;
 
-const viajes = (cuantos: number): EstadoDeCaminos['dice'] => ({
-  'controlador-de-memoria': cuantos === 1 ? '1 viaje' : `${String(cuantos)} viajes`,
+/** Sin el letrero de los viajes. */
+const SIN_CUENTA = { 'controlador-de-memoria': '', memoria: '' } as const;
+/** Los viajes que van, junto a la pieza de la que se habla. */
+const viajes = (
+  cuantos: number,
+  donde: 'controlador-de-memoria' | 'memoria' = 'controlador-de-memoria',
+): EstadoDeCaminos['dice'] => ({
+  ...SIN_CUENTA,
+  [donde]: cuantos === 1 ? '1 viaje' : `${String(cuantos)} viajes`,
 });
-
-/** El letrero de los viajes, quitado: en ese paso caería a medias fuera de la vista. */
-const SIN_CUENTA = { 'controlador-de-memoria': '' } as const;
 
 const LEE = { trabajan: ['nucleo'] } as const;
 /** Un paso que se mira de cerca, con los nombres de lo que queda fuera de la vista sin poner. */
@@ -234,11 +244,12 @@ export const PASOS = {
     {
       ...DE_COPIA,
       ...LEE,
+      pagina: '',
       lineas: [origen('bufer')],
       ...va('nucleo', 'bufer', DEL_NUCLEO),
       dice: { nucleo: 'lee 32 B' },
     },
-    { pagina: '', lineas: [origen('controlador')], dice: { nucleo: '', ...viajes(1) } },
+    { lineas: [origen('controlador')], dice: { nucleo: '', ...viajes(1) } },
     { ...DE_CERCA, lineas: [origen('caches')], dice: { nucleo: 'lee 32 B' } },
     {
       tema: 'copia',
@@ -257,7 +268,7 @@ export const PASOS = {
       pagina: 'destino',
       trabajan: [],
       lineas: [destino('pagina')],
-      dice: { ...viajes(3), nucleo: '' },
+      dice: { ...viajes(3, 'memoria'), nucleo: '' },
     },
   ),
   'copiar-sin-cache': seguidos(
@@ -277,7 +288,12 @@ export const PASOS = {
       lineas: [origen('caches'), destino('controlador', { viene: 'hueco' })],
       dice: { nucleo: '', 'bufer-de-escritura': '' },
     },
-    { trabajan: [], pagina: 'destino', lineas: [origen('caches'), destino('pagina')], dice: viajes(2) },
+    {
+      trabajan: [],
+      pagina: 'destino',
+      lineas: [origen('caches'), destino('pagina')],
+      dice: viajes(2, 'memoria'),
+    },
     {
       ...LEE,
       ...DE_CERCA,
@@ -325,7 +341,7 @@ export const PASOS = {
     {
       tema: 'red',
       trabajan: ['nucleo', 'dma-de-red'],
-      lineas: [pide('arriba'), linea('salida', 'paquete', { viene: 'dma-de-red' })],
+      lineas: [pide('arriba', { pieza: 'salida-pcie' }), linea('salida', 'paquete', { viene: 'dma-de-red' })],
       dice: { nucleo: '' },
     },
     { tema: 'copia', lineas: [pide('arriba'), linea('controlador', 'paquete')], dice: { nucleo: 'espera' } },
@@ -339,7 +355,7 @@ export const PASOS = {
     { ...DE_LEJOS, ...LEE, ...DE_CERCA, lineas: [pide('nucleo')], dice: { nucleo: 'lee' } },
     { tema: 'lejos', lineas: [pide('izquierda')] },
     { tema: 'alli', lineas: [pide('conexion')] },
-    { lineas: [pide('otro-procesador')] },
+    { lineas: [pide('otro-procesador')], dice: { nucleo: '' } },
     {
       lineas: [linea('memoria-lejana')],
       ...va('otro-procesador', 'memoria-lejana', { pieza: 'otro-procesador' }),
@@ -353,10 +369,10 @@ export const PASOS = {
       bufer: UNA,
       hilo: 'aqui',
       lineas: [linea('bufer', 'lo suyo', { id: 'suyo' })],
-      ...va('nucleo', 'bufer', DEL_NUCLEO),
+      ...va('caches', 'bufer', DEL_NUCLEO),
       dice: { nucleo: 'cuesta 100' },
     },
-    { trabajan: [], hilo: 'alli', dice: { nucleo: '' } },
+    { tema: 'alli', trabajan: [], hilo: 'alli', dice: { nucleo: '' } },
     {
       lineas: [linea('bufer', 'lo suyo', { id: 'suyo' }), linea('conexion', '64 B', { viene: 'bufer' })],
       dice: { 'otro-procesador': 'cuesta 109' },
@@ -370,13 +386,13 @@ export const PASOS = {
   'a-que-ritmo-va': seguidos(
     { ...DE_GRAFICA, dice: { enlace: '2,5 GT/s' } },
     { carriles: 8, lineas: [linea('enlace')], dice: { enlace: '16 GT/s' } },
-    { lineas: [], dice: { enlace: '15,75 GB/s' } },
-    { carriles: 4, dice: { enlace: '7,88 GB/s' } },
+    { lineas: [], dice: { enlace: '', carril: '15,75 GB/s' } },
+    { carriles: 4, dice: { carril: '', enlace: '7,88 GB/s' } },
   ),
   'recibir-un-paquete': seguidos(
     { ...DE_RED, ...LEE, fichas: VACIO, bufer: VACIO, dice: { bufer: 'vacío' } },
     { fichas: 'l-------', ficha: 'bufer', dice: { anillo: '1 lista' } },
-    { ...va('nucleo', 'registros'), dice: { 'registros-de-red': 'ficha 1' } },
+    { ...va('nucleo', 'registros'), dice: { bufer: '', 'registros-de-red': 'ficha 1' } },
     {
       ...OTRA_COSA,
       lineas: [linea('dma-de-red', 'a la 7', { viene: 'fuera' })],
@@ -437,7 +453,7 @@ export const PASOS = {
     {
       trabajan: ['nucleo', 'dma-de-red'],
       lineas: [vieja('nucleo', 'mezcla', { viene: 'bufer' })],
-      dice: { nucleo: 'lee 3 y 5' },
+      dice: { nucleo: 'lee 3 y 5', bufer: '' },
     },
     {
       bufer: NUEVO,
@@ -498,16 +514,17 @@ export const PASOS = {
       aviso: 'tarjeta',
       fichas: 'llllllll',
       bufer: VACIO,
-      ...OTRA_COSA,
       ...va('nucleo', 'registros', DEL_AVISO),
+      dice: { 'registros-de-red': 'sin avisos' },
     },
     {
       fichas: 'uuuuuuuu',
       bufer: NUEVO,
       ...va('dma-de-red', 'bufer', { ...BYTES, pieza: 'anillo' }),
-      dice: { nucleo: '', anillo: '8 usadas' },
+      dice: { 'registros-de-red': '', anillo: '8 usadas' },
     },
     {
+      ...DE_CERCA,
       fichas: 'llllllll',
       bufer: VACIO,
       ...va('bufer', 'nucleo', BYTES),
@@ -520,13 +537,13 @@ export const PASOS = {
       ...LEE,
       fichas: VACIO,
       pagina: 'es de otro',
-      dice: { nucleo: 'escribe', anillo: 'sin marca' },
+      dice: { anillo: 'sin marca' },
     },
     { fichas: 'l-------', dice: { anillo: 'con marca' } },
     {
       trabajan: ['dma-de-red'],
       lineas: [linea('dma-de-red', 'paquete', { viene: 'fuera' })],
-      dice: { nucleo: '', anillo: '' },
+      dice: { anillo: '' },
     },
     { trabajan: [], lineas: [linea('pagina', 'paquete')], pisada: true },
     {
@@ -534,7 +551,7 @@ export const PASOS = {
       lineas: [],
       pisada: false,
       ficha: 'bufer',
-      dice: { nucleo: 'con barrera', anillo: 'con marca' },
+      dice: { anillo: 'con marca' },
     },
   ),
   'dato-solo-en-la-cache': seguidos(
@@ -557,9 +574,9 @@ export const PASOS = {
       ...DE_CERCA,
       bufer: UNA,
       lineas: [linea('bufer', '36')],
-      dice: { nucleo: 'baja la línea' },
+      dice: { bufer: 'al día' },
     },
-    { tema: 'red', trabajan: ['dma-de-red'], lineas: [linea('dma-de-red', '36')], dice: { nucleo: '' } },
+    { tema: 'red', trabajan: ['dma-de-red'], lineas: [linea('dma-de-red', '36')], dice: { bufer: '' } },
   ),
   'copia-vieja': seguidos(
     {
@@ -573,7 +590,10 @@ export const PASOS = {
       tema: 'red',
       bufer: NUEVO,
       trabajan: ['dma-de-red'],
-      lineas: [vieja('caches', 'viejo'), linea('bufer', 'nuevo', { viene: 'dma-de-red' })],
+      lineas: [
+        vieja('caches', 'viejo', { pieza: 'bufer' }),
+        linea('bufer', 'nuevo', { viene: 'dma-de-red' }),
+      ],
       dice: { bufer: 'lo nuevo' },
     },
     {
@@ -603,7 +623,7 @@ export const PASOS = {
       trabajan: ['dma-de-red'],
       bufer: UNA,
       lineas: [
-        linea('caches', 'cuenta: 5'),
+        linea('caches', 'cuenta: 5', { pieza: 'bufer' }),
         linea('bufer', 'paquete', { id: 'paquete', viene: 'dma-de-red' }),
       ],
       dice: { nucleo: '' },
@@ -653,7 +673,7 @@ export const PASOS = {
   'direccion-equivocada': seguidos(
     { ...DEVUELTO, tabla: 'sin-la-7', dice: { anillo: '1 lista' } },
     { trabajan: ['dma-de-red'], lineas: [linea('dma-de-red', 'a la 7', { viene: 'fuera' })] },
-    { lineas: [linea('delante-de-la-iommu', 'a la 7')], dice: { anillo: '' } },
+    { tema: 'motor', lineas: [linea('delante-de-la-iommu', 'a la 7')], dice: { anillo: '' } },
     { ...DE_CERCA, tabla: 'guardada', trabajan: [], lineas: [], dice: { nucleo: 'fallo apuntado' } },
   ),
   'sin-iommu': seguidos(
@@ -685,12 +705,17 @@ export const PASOS = {
       lineas: [linea('memoria-de-gpu')],
       dice: { gpu: '102 ms', nucleo: 'trabajó 92' },
     },
-    { trabajan: ['calculo-de-gpu'], lineas: [linea('calculo-de-gpu')] },
+    { trabajan: ['calculo-de-gpu'], lineas: [linea('calculo-de-gpu')], dice: { nucleo: '', enlace: '' } },
   ),
   'desde-memoria-fijada': seguidos(
     { ...DE_GRAFICA, lineas: [linea('bufer')], dice: { bufer: 'fijado' } },
-    { ...LEE, ...va('nucleo', 'dma-de-gpu', DEL_NUCLEO), dice: { nucleo: '0,11 ms' } },
-    { ...OTRA_COSA, trabajan: ['nucleo', 'dma-de-gpu'], ...va('dma-de-gpu', 'bufer', DEL_MOTOR) },
+    { ...LEE, lineas: [], ...va('nucleo', 'dma-de-gpu', DEL_NUCLEO), dice: { nucleo: '0,11 ms' } },
+    {
+      ...OTRA_COSA,
+      trabajan: ['nucleo', 'dma-de-gpu'],
+      lineas: [linea('bufer')],
+      ...va('dma-de-gpu', 'bufer', DEL_MOTOR),
+    },
     { carriles: 8, lineas: [linea('enlace')], dice: { nucleo: '', enlace: '13,3 GB/s' } },
     {
       ...OTRA_COSA,

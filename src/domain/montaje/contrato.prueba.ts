@@ -197,7 +197,6 @@ describe('los pasos en los que no ocurre nada', () => {
     ],
   };
   const sinMotivo = (modulo: Exportado) => pasosSinMotivo(modulo, [deTres]);
-  const es = (paso: number) => expect.stringContaining(`el paso ${String(paso)} es igual que el anterior`);
 
   it('ninguno, si cada uno cambia de sitio o de letra, por fuera o por dentro', () => {
     expect(sinMotivo(con3(con(0), con(1), con(2)))).toEqual([]);
@@ -206,14 +205,14 @@ describe('los pasos en los que no ocurre nada', () => {
       dentro: { pieza: 'a', en: [0, 0, 0], montaje: suyo },
     });
     expect(sinMotivo(con3(con(1), dentro(con(1)), dentro(con(2))))).toEqual([]);
-    expect(sinMotivo(con3(dentro(con(1)), dentro(con(2)), dentro(con(2))))).toEqual([es(3)]);
+    expect(sinMotivo(con3(dentro(con(1)), dentro(con(2)), dentro(con(2))))).toEqual(['sube/3']);
   });
 
   it('encender otra pieza no es que ocurra algo, ni engordar un hilo', () => {
     const luces = [0, 1, 0].map((luz) => conSolidos({ ...caja('una', 0), luz }));
-    expect(sinMotivo(con3(...luces))).toEqual([es(2), es(3)]);
+    expect(sinMotivo(con3(...luces))).toEqual(['sube/2', 'sube/3']);
     const hilos = [conSolidos(...hilo(0.07, 0)), conSolidos(...hilo(0.12, 1)), conSolidos(...hilo(0.12, 1))];
-    expect(sinMotivo(con3(...hilos))).toEqual([es(2), es(3)]);
+    expect(sinMotivo(con3(...hilos))).toEqual(['sube/2', 'sube/3']);
   });
 
   it('una esfera que no es la punta de un hilo sí cuenta', () => {
@@ -222,17 +221,84 @@ describe('los pasos en los que no ocurre nada', () => {
     expect(sinMotivo(con3(bola(0), bola(1), bola(2)))).toEqual([]);
   });
 
-  it('donde la luz es el dato, encenderse cuenta', () => {
-    const luces = [0, 1, 1].map((luz) => conSolidos({ ...caja('una', 0), luz }));
-    expect(sinMotivo({ ...con3(...luces), LA_LUZ_ES: 'Lo encendido conduce.' })).toEqual([es(3)]);
-    expect(sinMotivo({ ...con3(...luces), LA_LUZ_ES: ' ' })).toEqual([es(2), es(3)]);
+  it('lo que no se ve no es que ocurra algo: de qué pieza es un sólido y el número de sus listas', () => {
+    const deOtra = ['a', 'b', 'b'].map((pieza, i) =>
+      conSolidos({ ...caja('una', 0), pieza, ejemplar: String(i) }),
+    );
+    expect(sinMotivo(con3(...deOtra))).toEqual(['sube/2', 'sube/3']);
+    const vasos = (edicion: number, ...llenos: readonly number[]): Montaje =>
+      conSolidos({
+        id: 'vasos',
+        forma: 'vaso',
+        en: [0, 0, 0],
+        mide: [1, 1, 1],
+        pared: 0.1,
+        material: 'vidrio',
+        copias: { cuantas: [2, 1, 1], paso: [2, 1, 1], luces: Uint8Array.from(llenos), edicion },
+      });
+    expect(sinMotivo(con3(vasos(1, 9, 0), vasos(2, 9, 0), vasos(3, 0, 9)))).toEqual(['sube/2']);
+    const puntos = (edicion: number, x: number): Montaje =>
+      conSolidos({
+        id: 'puntos',
+        forma: 'nube',
+        en: [0, 0, 0],
+        puntos: Float32Array.of(x, 0, 0, 1),
+        diametro: 1,
+        material: 'dato',
+        edicion,
+      });
+    expect(sinMotivo(con3(puntos(1, 0), puntos(2, 0), puntos(3, 0.5)))).toEqual(['sube/2']);
+  });
+
+  it('donde la luz es el dato, encenderse cuenta, y en las demás piezas no', () => {
+    const luces = (
+      [
+        [0, 0],
+        [1, 0],
+        [1, 1],
+      ] as const
+    ).map(([una, otra]) =>
+      conSolidos(
+        { ...caja('una', 0), pieza: 'transistor', luz: una },
+        { ...caja('otra', 2), pieza: 'cable', luz: otra },
+      ),
+    );
+    const modulo = con3(...luces);
+    expect(sinMotivo({ ...modulo, LA_LUZ_ES: { transistor: 'Encendido, conduce.' } })).toEqual(['sube/3']);
+    expect(sinMotivo({ ...modulo, LA_LUZ_ES: { cable: 'Lleva un 1.' } })).toEqual(['sube/2']);
+    expect(sinMotivo({ ...modulo, LA_LUZ_ES: { transistor: ' ' } })).toEqual(['sube/2', 'sube/3']);
+  });
+
+  it('las luces de muchos iguales también señalan, si su pieza no dice otra cosa', () => {
+    const fila = (...luces: readonly number[]): Montaje =>
+      conSolidos({
+        ...caja('fila', 0),
+        pieza: 'fila',
+        copias: { cuantas: [2, 1, 1], paso: [2, 1, 1], luces: Uint8Array.from(luces) },
+      });
+    const modulo = con3(fila(0, 0), fila(255, 0), fila(0, 255));
+    expect(sinMotivo(modulo)).toEqual(['sube/2', 'sube/3']);
+    expect(sinMotivo({ ...modulo, LA_LUZ_ES: { fila: 'Encendida, guarda un 1.' } })).toEqual([]);
+  });
+
+  it('la tabla de las luces habla de piezas dibujadas, y dice algo de cada una', () => {
+    const modulo = con3(...[0, 1, 2].map((altura) => conSolidos({ ...caja('una', altura), pieza: 'a' })));
+    const dicho = (LA_LUZ_ES: unknown) => defectosDelMontaje({ ...modulo, LA_LUZ_ES }, [deTres]);
+    expect(dicho({ a: 'Conduce.' })).toEqual([]);
+    expect(dicho({ a: '', b: 'Conduce.' })).toEqual([
+      '`LA_LUZ_ES` no dice qué es la luz de «a»',
+      '`LA_LUZ_ES` habla de «b», que no está en el dibujo',
+    ]);
+    expect(dicho('Lo encendido conduce.')).toEqual([
+      '`LA_LUZ_ES` es una tabla: en qué piezas la luz es el dato, y qué quiere decir en cada una',
+    ]);
   });
 
   it('se puede explicar un paso, o el recorrido entero si no cambia nada en él', () => {
     const quieto = con3(con(0), con(0), con(1));
-    expect(sinMotivo(quieto)).toEqual([es(2)]);
+    expect(sinMotivo(quieto)).toEqual(['sube/2']);
     expect(sinMotivo({ ...quieto, SIN_CAMBIO: { 'sube/2': 'Se espera.' } })).toEqual([]);
-    expect(sinMotivo({ ...quieto, SIN_CAMBIO: { 'sube/2': '' } })).toEqual([es(2)]);
+    expect(sinMotivo({ ...quieto, SIN_CAMBIO: { 'sube/2': '' } })).toEqual(['sube/2']);
     expect(sinMotivo({ ...con3(con(0), con(0), con(0)), SIN_CAMBIO: { sube: 'Se compara.' } })).toEqual([]);
   });
 

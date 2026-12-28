@@ -8,11 +8,13 @@ const lamina: Lamina = {
   pregunta: '¿Por qué una plantilla que falla a veces se retira y a veces para la compilación?',
   omite: [
     'La palabra `typename`, que en el programa va delante de `T::value_type` y aquí no cabe.',
+    'El `= nullptr` del último parámetro de `medir`, con el que se la puede llamar dándole una sola cosa.',
     'Cómo se elige entre las que quedan, que se ve en la lámina «De cuatro funciones a una».',
   ],
   fuentes: [
     { recurso: CPP23, lugar: '§13.10.3.1' },
     { recurso: '05-2020-stroustrup-hopl4-thriving-cpp-2006-2020', lugar: '§4.5.1' },
+    { recurso: '07-book-2016-wikibooks-more-cpp-idioms', lugar: 'págs. 215 y 216' },
   ],
   piezas: [
     {

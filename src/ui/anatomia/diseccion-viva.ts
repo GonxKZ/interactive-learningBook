@@ -188,14 +188,6 @@ export class DiseccionViva extends HTMLElement {
     parada?.setAttribute('aria-current', 'step');
 
     this.#colocar(this.closest('[data-libro]') === null);
-    // Al llegar con el tabulador a un enlace que está a la vuelta, se pasa a donde está.
-    texto.addEventListener(
-      'focusin',
-      ({ target }) => {
-        if (target instanceof HTMLElement) vuelta.irA(target);
-      },
-      { signal: fin.signal },
-    );
     let cuadro = 0;
     const seguir = ({ target }: Event): void => {
       // Pasar a la columna siguiente no lo cambia de sitio.
@@ -258,17 +250,12 @@ export class DiseccionViva extends HTMLElement {
     if (teniaFoco) (parada ?? trozo)?.focus({ preventScroll: true });
   }
 
-  /** La palabra «sigue» de una nota, que se escribe la primera vez que se abre. */
+  /** La última línea de una nota que no cabe. Se escribe la primera vez que se abre. */
   #vueltaDe(nota: HTMLElement, texto: HTMLElement): Vuelta {
     texto.classList.add('a-la-vuelta');
     const hecha = this.#vueltas.get(nota);
     if (hecha !== undefined) return hecha;
-    const boton = document.createElement('button');
-    boton.type = 'button';
-    boton.className = 'vuelta';
-    boton.hidden = true;
-    nota.append(boton);
-    const vuelta = ponerVuelta(nota, boton, () => texto);
+    const vuelta = ponerVuelta(nota, nota, () => texto);
     this.#vueltas.set(nota, vuelta);
     return vuelta;
   }

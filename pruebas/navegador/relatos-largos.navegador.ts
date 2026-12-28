@@ -1,0 +1,214 @@
+/**
+ * Lo que se cuenta de una pieza puede no caber en su sitio. Entonces sigue en otras hojas, y aquí se leen todas, palabra
+ * por palabra: ninguna falta, ninguna sale dos veces y ninguna queda cortada, mida lo que mida la ventana.
+ */
+import { fileURLToPath } from 'node:url';
+import { expect, test } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
+import { servirCarpeta } from '#herramientas/auditoria/navegador/servidor.ts';
+import type { Servidor } from '#herramientas/auditoria/navegador/servidor.ts';
+import { construir } from '../construccion/construir.ts';
+import { cambiar } from './modulos.ts';
+
+const PARRAFO =
+  'El condensador guarda la carga, la puerta deja pasar la corriente y la línea de bit la lleva hasta el amplificador. ';
+/** Con tantos sale de tres hojas en la ventana más grande. */
+const PARRAFOS = 60;
+
+let servidor: Servidor;
+test.beforeAll(async () => {
+  test.setTimeout(600_000);
+  const { bien, avisos } = await construir('relatos-largos', {
+    'v1/dram.mdx': `${PARRAFO}\n\n<Lamina id="lam-celda-dram" />\n`,
+  });
+  expect(bien, avisos).toBe(true);
+  servidor = await servirCarpeta(
+    fileURLToPath(new URL('../../.cache/construccion/relatos-largos/dist/', import.meta.url)),
+  );
+});
+test.afterAll(() => servidor.cerrar());
+
+const relato = (page: Page): Locator => page.locator('.levantable .relato[data-presente]');
+const sigue = (page: Page): Locator => page.locator('.levantable .vuelta');
+const atras = (page: Page): Locator => page.locator('.levantable .vuelta-atras');
+const cuenta = (page: Page): Locator => page.locator('.levantable .linea-de-vuelta span');
+
+/** Abre la lámina con un relato larguísimo en una de sus piezas, y lo enseña. */
+async function abrir(page: Page, [width, height]: readonly [number, number], letra: number): Promise<void> {
+  // El dibujo no se levanta: aquí solo se lee.
+  await cambiar(page, ['HTMLCanvasElement', 'getContext'], (pedir, tipo, ...orden) =>
+    tipo === 'webgl2' ? null : pedir(tipo, ...orden),
+  );
+  await page.setViewportSize({ width, height });
+  // Como lo pide quien agranda la letra en los ajustes de su navegador.
+  const chrome = await page.context().newCDPSession(page);
+  await chrome.send('Page.setFontSizes', { fontSizes: { standard: (16 * letra) / 100 } });
+  await page.goto(`${servidor.origen}/libro/dram/#lam-celda-dram`);
+  const lamina = page.locator('.levantable');
+  await expect(lamina).toHaveAttribute('data-viva', '');
+  const nombre = lamina.locator('.hilo-de-paradas a[data-senala]').filter({ visible: true }).last();
+  const pieza = (await nombre.getAttribute('data-senala')) ?? '';
+  await lamina.locator(`.relato[data-pieza="${pieza}"]`).evaluate(
+    (suyo, { parrafo, cuantos }) => {
+      for (let i = 1; i <= cuantos; i += 1) {
+        const otro = document.createElement('p');
+        otro.textContent = `Párrafo ${String(i)}. ${parrafo}`;
+        suyo.append(otro);
+      }
+      const enlace = document.createElement('a');
+      enlace.href = '#';
+      enlace.textContent = 'La última palabra.';
+      suyo.append(enlace);
+    },
+    { parrafo: PARRAFO.trim(), cuantos: PARRAFOS },
+  );
+  await page.evaluate(() => document.fonts.ready);
+  await nombre.click();
+  await expect(relato(page)).toHaveAttribute('data-pieza', pieza);
+}
+
+interface Hoja {
+  /** El lugar en el texto de cada palabra que se ve. */
+  readonly vistas: readonly number[];
+  /** Las que se ven a medias, o debajo de la última línea. */
+  readonly cortadas: readonly string[];
+  readonly todas: number;
+}
+
+const leer = (page: Page): Promise<Hoja> =>
+  relato(page).evaluate((suyo) => {
+    const marco = suyo.getBoundingClientRect();
+    const linea = suyo.parentElement?.querySelector('.linea-de-vuelta, .vuelta')?.getBoundingClientRect();
+    const suelo =
+      linea === undefined || linea.height === 0 ? marco.bottom : Math.min(marco.bottom, linea.top);
+    const textos = document.createTreeWalker(suyo, NodeFilter.SHOW_TEXT);
+    const vistas: number[] = [];
+    const cortadas: string[] = [];
+    let todas = 0;
+    for (let nodo = textos.nextNode(); nodo !== null; nodo = textos.nextNode()) {
+      for (const { index, 0: palabra } of (nodo.textContent ?? '').matchAll(/\S+/gu)) {
+        const rango = document.createRange();
+        rango.setStart(nodo, index);
+        rango.setEnd(nodo, index + palabra.length);
+        // Una palabra partida con guion son dos trozos, y pueden caer en dos hojas.
+        const trozos = [...rango.getClientRects()].filter(({ width }) => width > 0);
+        const aLaVista = trozos.filter(({ left, right }) => right > marco.left + 1 && left < marco.right - 1);
+        if (aLaVista.length > 0 && aLaVista.includes(trozos[0] ?? new DOMRect())) vistas.push(todas);
+        if (
+          aLaVista.some(
+            ({ left, right, top, bottom }) =>
+              left < marco.left - 1.5 ||
+              right > marco.right + 1.5 ||
+              (top + bottom) / 2 > suelo ||
+              top < marco.top - 6,
+          )
+        )
+          cortadas.push(palabra);
+        todas += 1;
+      }
+    }
+    return { vistas, cortadas, todas };
+  });
+
+/** Pulsa «sigue» hasta que se acaba, y devuelve lo que se ha leído en cada hoja. */
+async function leerEntero(page: Page): Promise<readonly Hoja[]> {
+  const hojas = [await leer(page)];
+  while ((await sigue(page).innerText()) === 'sigue') {
+    // Si no se llega nunca al final, la prueba lo dice en vez de quedarse pulsando.
+    expect(hojas.length, 'no se acaba').toBeLessThan(80);
+    await sigue(page).click();
+    hojas.push(await leer(page));
+  }
+  return hojas;
+}
+
+const VENTANAS = [
+  [[1366, 768], 100],
+  [[1920, 1080], 100],
+  [[390, 844], 100],
+  [[1366, 768], 200],
+  [[390, 844], 200],
+  [[844, 390], 100],
+] as const;
+
+for (const [ventana, letra] of VENTANAS) {
+  const donde = `a ${ventana.join(' × ')}, con la letra al ${String(letra)} %`;
+
+  test(`un relato de muchas hojas se lee entero, y ninguna repite la anterior, ${donde}`, async ({
+    page,
+  }) => {
+    await abrir(page, ventana, letra);
+    const hojas = await leerEntero(page);
+    const [primera] = hojas;
+    expect(hojas.length).toBeGreaterThanOrEqual(3);
+    expect(hojas.flatMap(({ cortadas }) => cortadas)).toEqual([]);
+    expect(hojas.flatMap(({ vistas }) => vistas)).toEqual(
+      Array.from({ length: primera?.todas ?? 0 }, (_, lugar) => lugar),
+    );
+    await sigue(page).click();
+    expect(await leer(page)).toEqual(primera);
+  });
+
+  test(`se sabe en qué hoja se está, y se puede volver atrás hasta la primera, ${donde}`, async ({
+    page,
+  }) => {
+    await abrir(page, ventana, letra);
+    await expect(atras(page)).toBeHidden();
+    const hojas = await leerEntero(page);
+    for (const [lugar, hoja] of [...hojas.entries()].toReversed()) {
+      await expect(cuenta(page)).toHaveText(`${String(lugar + 1)} de ${String(hojas.length)}`);
+      expect(await leer(page)).toEqual(hoja);
+      if (lugar > 0) await atras(page).click();
+    }
+    await expect(atras(page)).toBeHidden();
+  });
+
+  test(`con dos toques seguidos se pasan dos hojas, ${donde}`, async ({ page }) => {
+    await abrir(page, ventana, letra);
+    const [primera, , tercera] = await leerEntero(page);
+    await sigue(page).click();
+    expect(await leer(page)).toEqual(primera);
+    await sigue(page).evaluate((boton) => {
+      if (!(boton instanceof HTMLElement)) return;
+      boton.click();
+      boton.click();
+    });
+    expect(await leer(page)).toEqual(tercera);
+    await expect(cuenta(page)).toHaveText(/^3 de /u);
+  });
+}
+
+test('al girar el teléfono se sigue por donde se iba, en una hoja entera', async ({ page }) => {
+  await abrir(page, [390, 844], 100);
+  const { todas } = await leer(page);
+  for (let i = 0; i < 4; i += 1) await sigue(page).click();
+  const [antes = 0] = (await leer(page)).vistas;
+  await page.setViewportSize({ width: 844, height: 390 });
+  await expect.poll(async () => (await leer(page)).cortadas).toEqual([]);
+  const { vistas } = await leer(page);
+  // Las hojas son otras. Lo primero que se veía queda en esta o, como mucho, a una de distancia.
+  expect(Math.abs((vistas[0] ?? NaN) - antes)).toBeLessThan(todas / 4);
+  expect(vistas[0]).toBeGreaterThan(0);
+});
+
+test('con el tabulador se llega a lo que está en la última hoja, y se ve entera', async ({ page }) => {
+  await abrir(page, [1366, 768], 100);
+  const hojas = await leerEntero(page);
+  await sigue(page).click();
+  await relato(page).locator('a').last().focus();
+  expect(await leer(page)).toEqual(hojas.at(-1));
+  await expect(cuenta(page)).toHaveText(`${String(hojas.length)} de ${String(hojas.length)}`);
+});
+
+test('al pasar a otra pieza se empieza por el principio, y si cabe entera no se dice nada', async ({
+  page,
+}) => {
+  await abrir(page, [1366, 768], 100);
+  const [primera] = await leerEntero(page);
+  const nombres = page.locator('.levantable .hilo-de-paradas a[data-senala]').filter({ visible: true });
+  await nombres.first().click();
+  await expect(sigue(page)).toBeHidden();
+  await nombres.last().click();
+  expect(await leer(page)).toEqual(primera);
+  await expect(cuenta(page)).toHaveText(/^1 de /u);
+});

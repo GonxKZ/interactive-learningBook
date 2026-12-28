@@ -4,21 +4,49 @@
  */
 @layer componentes {
   :root[data-js] .a-la-vuelta {
+    position: relative;
     columns: var(--columnas, 1);
     column-gap: var(--medianil, 1.5em);
     column-fill: auto;
     overflow: hidden;
   }
 
-  .vuelta {
+  /*
+   * Dónde acaba la última hoja (`--fin`), que casi nunca está llena. Sin esta marca, el navegador no deja pasar de la
+   * última columna, y en la última hoja se repetirían las de la anterior.
+   */
+  :root[data-js] :is(.a-la-vuelta, .levantable .texto)::after {
+    content: '';
     position: absolute;
-    inset-block-end: 0;
-    inset-inline-end: 0;
-    color: var(--acento);
-    font: italic var(--letra-de-relato, 1em) / 1.42 var(--letra-prosa);
+    inset-block-start: 0;
+    inset-inline-start: var(--fin, 0);
+    inline-size: 1px;
+    block-size: 1px;
   }
 
-  .vuelta:is(:hover, :focus-visible) {
+  /* La última línea: a un lado, la hoja de antes, y al otro, en cuál se está y la siguiente. */
+  .linea-de-vuelta {
+    position: absolute;
+    inset-block-end: 0;
+    inset-inline: 0;
+    display: flex;
+    gap: 1em;
+    margin: 0;
+    color: var(--tinta-secundaria);
+    font: var(--letra-de-relato, 1em) / 1.42 var(--letra-prosa);
+  }
+
+  .linea-de-vuelta span {
+    margin-inline-start: auto;
+  }
+
+  .linea-de-vuelta button {
+    color: var(--acento);
+    font: inherit;
+    font-style: italic;
+  }
+
+  .linea-de-vuelta button:is(:hover, :focus-visible) {
     text-decoration: underline 1px;
     text-underline-offset: 0.18em;
   }
@@ -29,7 +57,11 @@
       overflow: visible;
     }
 
-    .vuelta {
+    :root[data-js] .a-la-vuelta::after {
+      content: none;
+    }
+
+    .linea-de-vuelta {
       display: none;
     }
   }

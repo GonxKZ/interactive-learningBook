@@ -1,0 +1,193 @@
+@import '../formas/formas.css';
+
+@layer componentes {
+  .vida__programa {
+    display: grid;
+  }
+
+  .vida__linea {
+    align-content: center;
+    min-block-size: var(--dedo);
+    padding: 0.125rem 0.25rem;
+    border-inline-start: 3px solid transparent;
+    background: none;
+    font-family: var(--letra-codigo);
+    font-size: 0.75rem;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+  }
+
+  .vida__linea[data-dentro] {
+    padding-inline-start: 2ch;
+  }
+
+  .vida__linea[data-ahora] {
+    border-color: var(--acento);
+    background: var(--acento-suave);
+  }
+
+  /* — El tiempo —————————————————————————————————————————————————————————————— */
+
+  .vida__tiempo {
+    display: grid;
+    grid-template-rows: 1.25rem auto 0.875rem auto;
+    grid-template-columns: 3.375rem repeat(var(--momentos), minmax(0, 1fr));
+    font-size: var(--letra-chica);
+    line-height: 1rem;
+  }
+
+  .vida__ahora {
+    grid-row: 1 / -1;
+    background: var(--papel-hundido);
+    print-color-adjust: exact;
+  }
+
+  .vida__momento {
+    grid-row: 1;
+    place-self: center;
+    color: var(--tinta-secundaria);
+    font-family: var(--letra-codigo);
+    font-size: inherit;
+  }
+
+  .vida__fila {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-row: 2;
+    grid-template-columns: subgrid;
+    align-items: center;
+    min-block-size: 2.25rem;
+    border-block-start: var(--trazo) solid var(--linea);
+  }
+
+  .vida__fila[data-de='f'] {
+    grid-row: 4;
+  }
+
+  .vida__nombre {
+    display: grid;
+    grid-row: 1;
+    grid-column: 1;
+    justify-items: center;
+  }
+
+  .vida__nombre > code {
+    padding: 0;
+    background: none;
+    font-family: var(--letra-codigo);
+    font-size: var(--letra-de-dato);
+  }
+
+  .vida__nombre > b {
+    font-weight: inherit;
+  }
+
+  .vida__faro {
+    inline-size: 2.5rem;
+    block-size: 3.25rem;
+    fill: var(--papel-elevado);
+    stroke: var(--tinta-secundaria);
+    stroke-width: 1.25;
+  }
+
+  .vida__faro[data-luce] {
+    stroke: var(--tinta);
+  }
+
+  .vida__luz {
+    fill: var(--acento);
+    stroke: none;
+    opacity: 0.55;
+  }
+
+  /* Empieza y acaba a la mitad de su columna. La que sigue abierta llega al final de la suya. */
+  .vida__barra {
+    grid-row: 1;
+    block-size: 0.875rem;
+    margin-inline-start: calc(50% / var(--cuantas));
+    border: var(--trazo) solid var(--tinta);
+    border-inline-end-style: none;
+    border-start-start-radius: 2px;
+    border-end-start-radius: 2px;
+    print-color-adjust: exact;
+  }
+
+  .vida__barra[data-cerrada] {
+    margin-inline-end: calc(50% / var(--cuantas));
+    border-inline-end-style: solid;
+    border-start-end-radius: 2px;
+    border-end-end-radius: 2px;
+  }
+
+  .vida__barra[data-de='faro'] {
+    background: var(--acento);
+  }
+
+  .vida__barra[data-de='f'] {
+    background: var(--acento-suave);
+  }
+
+  .vida__barra[data-de='cuelga'] {
+    background: repeating-linear-gradient(-45deg, var(--tinta) 0 1px, var(--papel-elevado) 1px 5px);
+  }
+
+  /* De `f` al faro, o a donde estaba. */
+  .vida__lleva {
+    --color: var(--tinta);
+
+    position: relative;
+    grid-row: 3;
+    justify-self: center;
+    inline-size: 10px;
+    margin-block: -0.5rem -0.6875rem;
+  }
+
+  .vida__lleva[data-encendida] {
+    --color: var(--acento);
+  }
+
+  .vida__lleva::before,
+  .vida__lleva::after {
+    position: absolute;
+    background: var(--color);
+    print-color-adjust: exact;
+    content: '';
+  }
+
+  .vida__lleva::before {
+    inset-block: 6px 0;
+    inset-inline: 4px;
+  }
+
+  .vida__lleva::after {
+    inset-block-start: 0;
+    inset-inline: 0;
+    block-size: 8px;
+    clip-path: polygon(50% 0, 100% 100%, 0 100%);
+  }
+
+  .vida__lleva[data-cuelga]::before {
+    background: repeating-linear-gradient(var(--color) 0 2px, transparent 2px 5px);
+  }
+
+  /* Con la letra al doble en un teléfono, cada nombre va encima de su barra. */
+  @container vista (max-width: 12rem) {
+    .vida__linea {
+      font-size: 0.5rem;
+    }
+
+    .vida__tiempo {
+      grid-template-columns: 0 repeat(var(--momentos), minmax(0, 1fr));
+      font-size: 0.4375rem;
+    }
+
+    .vida__nombre {
+      grid-column: 1 / -1;
+    }
+
+    .vida__barra {
+      grid-row: 2;
+    }
+  }
+}

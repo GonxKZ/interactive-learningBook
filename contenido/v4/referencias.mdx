@@ -203,6 +203,8 @@ La norma enumera los casos en los que ligar una referencia no alarga nada <F id=
 
 <Codigo ejemplo="referencias/excepciones" archivo="agregado.cpp" resalta="10,14,16,18" />
 
+<Instrumento id="ins-vida-del-temporal" escena="llaves-o-parentesis" />
+
 <Salida ejemplo="referencias/excepciones" paso="agregado" />
 
 Con llaves, el faro dura lo que `uno`. Con paréntesis o con `new`, no, y `dos.faro` y `tres->faro` se quedan sin faro. Clang avisa de las dos sin que se le pida, y GCC no dice nada ni con `-Wextra`. Es una lista difícil de recordar, así que lo práctico es no guardar referencias a algo que no tenga nombre.
@@ -215,7 +217,7 @@ Queda un caso, el de un miembro referencia que se liga a un temporal en la lista
 
 <Epi c="observacion">GCC 15.2 lo compila, y con `-Wextra` avisa de que el texto solo dura lo que dure el constructor.</Epi>
 
-<Instrumento id="ins-vida-del-temporal" />
+<Instrumento id="ins-vida-del-temporal" escena="nueve-maneras" />
 
 ## Cuando el objeto muere antes que el nombre
 
@@ -252,6 +254,8 @@ Es el caso de `std::max`. GCC avisa, pero solo con `-Wextra`:
 Hay una versión que ha hecho perder muchas horas. `datos()` devuelve una referencia a un vector que está dentro de la caja, y a la caja que da `abrir()` nadie le ha puesto nombre:
 
 <Codigo ejemplo="referencias/bucle" archivo="bucle.cpp" resalta="8,9,12,15" />
+
+<Instrumento id="ins-vida-del-temporal" escena="en-un-bucle" />
 
 Con C++20, la caja se vacía antes de la primera vuelta y el bucle recorre memoria liberada. Con AddressSanitizer se ve:
 

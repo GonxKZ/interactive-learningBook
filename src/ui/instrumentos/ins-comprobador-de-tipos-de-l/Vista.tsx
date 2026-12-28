@@ -37,12 +37,11 @@ const loQueSale = ({ tipo, seSostiene }: JuicioEscrito): string => tipo ?? (seSo
 const seDesliza = (medio: Props['medio'], nombre: string) =>
   medio === 'pantalla' ? { role: 'group', tabIndex: 0, 'aria-label': nombre } : {};
 
-/** Los nombres de los que se sabe el tipo. Los de L solo se cuentan, hasta que se toca la lista. */
-function Conocidos({
-  estado: { vista, guion, hechos },
-  pieza,
-  medio,
-}: Pick<Props, 'estado' | 'pieza' | 'medio'>) {
+/**
+ * Los nombres de los que se sabe el tipo. Los de L solo se cuentan, hasta que se toca la lista. En la tira no hay que
+ * pararse con el teclado, porque a cada nombre ya se llega.
+ */
+function Conocidos({ estado: { vista, guion, hechos }, pieza }: Pick<Props, 'estado' | 'pieza'>) {
   const suya = pieza('conocidos');
   const abierta = suya['data-elegida'] !== undefined;
   const cuantos = vista.conocidos.length;
@@ -59,11 +58,7 @@ function Conocidos({
         )}
         .
       </p>
-      <div
-        ref={tira}
-        className="tipos__nombres banco__desliza"
-        {...seDesliza(medio, 'Los nombres y su tipo')}
-      >
+      <div ref={tira} className="tipos__nombres banco__desliza">
         {vista.conocidos.map(({ simbolo, nombre, tipo }, i) =>
           i < deL && !abierta ? null : (
             <span
@@ -189,7 +184,7 @@ function Vista({ estado, pieza, paso, medio }: Props) {
   };
   return (
     <div className="tipos" data-en-papel={medio === 'papel' ? '' : undefined}>
-      <Conocidos estado={estado} pieza={pieza} medio={medio} />
+      <Conocidos estado={estado} pieza={pieza} />
       <div
         ref={programa}
         className="tipos__obra banco__desliza"

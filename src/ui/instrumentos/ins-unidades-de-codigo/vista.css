@@ -9,7 +9,8 @@
     grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr);
     gap: var(--e2);
     box-sizing: border-box;
-    block-size: calc(min(var(--alto-de-dibujo, 26rem), 26rem) + 2 * var(--contorno));
+    /* Lo que ocupan nueve letras. Las que pasen de ahí se deslizan. */
+    block-size: calc(min(var(--alto-de-dibujo, 24.25rem), 24.25rem) + 2 * var(--contorno));
     font-size: 0.75rem;
     line-height: 1.125rem;
     font-variant-numeric: tabular-nums;
@@ -22,8 +23,19 @@
     font: inherit;
   }
 
-  .unidades :is(code, i) {
+  .unidades :is(code, i, .unidades__posicion) {
     font-family: var(--letra-codigo);
+    font-size: 0.6875rem;
+  }
+
+  .unidades svg {
+    inline-size: auto;
+    block-size: 1.25em;
+    fill: none;
+    stroke: currentcolor;
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    vertical-align: -0.25em;
   }
 
   .unidades__fila {
@@ -71,13 +83,12 @@
   .unidades__letras {
     display: grid;
     grid-auto-rows: 1.5rem;
-    row-gap: 2px;
     align-content: start;
   }
 
   .unidades__letra {
     display: grid;
-    grid-template-columns: 1.375rem minmax(0, 1fr);
+    grid-template-columns: 1.25rem minmax(0, 1fr);
     align-items: center;
   }
 
@@ -87,7 +98,6 @@
 
   .unidades__letra > code {
     color: var(--tinta-secundaria);
-    font-size: 0.625rem;
   }
 
   /* Un espacio, o algo que no se ve. */
@@ -113,10 +123,10 @@
     align-items: center;
   }
 
-  .unidades__guardada > small {
+  .unidades__posicion {
     color: var(--tinta-secundaria);
-    font-size: 0.625rem;
     text-align: end;
+    white-space: nowrap;
   }
 
   .unidades__bytes {
@@ -131,7 +141,6 @@
     border-radius: 2px;
     background: var(--acento-suave);
     color: var(--tinta);
-    font-size: 0.625rem;
     text-align: center;
   }
 
@@ -177,13 +186,13 @@
   }
 
   .unidades__guardada[data-raya]::after {
-    inset-block-end: -2px;
+    inset-block-end: calc(var(--trazo-firme) / -2);
     inset-inline: 0;
     block-size: var(--trazo-firme);
   }
 
   .unidades__bytes > i[data-raya]::after {
-    inset-block: -4px;
+    inset-block: -3px;
     inset-inline-start: calc(-0.5px - var(--trazo-firme) / 2);
     inline-size: var(--trazo-firme);
   }
@@ -255,19 +264,49 @@
     .unidades__letra > b {
       font-size: 1.0625rem;
     }
+  }
 
-    .unidades :is(.unidades__letra > code, .unidades__guardada > small, .unidades__bytes > i) {
+  /* En media página, el número de cada letra se queda en su ficha. */
+  @container vista (max-width: 16.99rem) {
+    .unidades {
+      --columnas: minmax(0, 1.5rem) repeat(3, minmax(0, 1fr));
+    }
+
+    .unidades__cabeza > .unidades__rotulo {
       font-size: 0.6875rem;
+    }
+
+    .unidades__letra > code {
+      display: none;
+    }
+
+    .unidades__respuestas {
+      --columnas: minmax(0, 3.125rem) repeat(3, minmax(0, 1fr));
     }
   }
 
   /* Con la letra al doble en un teléfono, cada letra lleva debajo a los tres lenguajes, con su nombre. */
   @container vista (max-width: 12rem) {
-    .unidades {
+    .unidades,
+    .unidades__respuestas {
       --columnas: minmax(0, 1fr);
+    }
+
+    .unidades {
       display: block;
       block-size: calc(var(--alto-de-dibujo, 24rem) + 2 * var(--contorno));
-      font-size: 0.625rem;
+      font-size: 0.6875rem;
+    }
+
+    .unidades__letra > code {
+      display: block;
+    }
+
+    .unidades__lenguaje {
+      grid-template-columns: 3.125rem minmax(0, 1fr);
+      align-items: baseline;
+      min-block-size: 1.5rem;
+      padding-inline-start: 0;
     }
 
     .unidades small.unidades__quien {
@@ -284,7 +323,7 @@
     }
 
     .unidades__guardada {
-      grid-template-columns: 2.25rem 0.75rem minmax(0, 1fr);
+      grid-template-columns: 2.375rem 0.75rem minmax(0, 1fr);
       min-block-size: 1.5rem;
     }
 

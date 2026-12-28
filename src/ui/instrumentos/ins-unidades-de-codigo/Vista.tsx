@@ -2,6 +2,7 @@
  * El texto a la izquierda, letra a letra, y a su derecha los bytes de cada una en los tres lenguajes. Cuando llega una
  * que no cabe se ensanchan todas las de su columna. El corte es una raya, y cae en un sitio distinto en cada una.
  */
+import { Fragment } from 'react';
 import { cortar, guardar, LENGUAJES } from '#dominio/instrumentos/ins-unidades-de-codigo/guardar.ts';
 import type {
   Corte,
@@ -44,9 +45,36 @@ const CODIFICACION: Readonly<Record<Lenguaje, (guardado: Guardado) => string>> =
   rust: () => 'UTF-8',
 };
 
+const CLAVE = '𝄞';
+
+/** La clave de sol, que en muchos ordenadores no está en ninguna letra. */
+function Clave() {
+  return (
+    <svg viewBox="0 0 20 44" aria-hidden="true">
+      <path d="M10.4 27.4c-2 .2-3.6-1.1-3.6-3.1c0-2.4 2-4 4.3-4c3 0 5.1 2.3 5.1 5.2c0 3.4-2.7 5.7-6.1 5.7c-4.4 0-7.4-3.2-7.4-7.1c0-6.3 9.6-9.7 9.6-16.4c0-2.6-.8-4.3-2-4.3c-2 0-3.3 3.7-3.3 6.8c0 3 3.7 19.2 4.3 24.8c.3 3-1.3 4.9-3.4 4.9c-1.8 0-3-1-3.1-2.5" />
+    </svg>
+  );
+}
+
+/** Un texto, con sus claves dibujadas. */
+function Escrito({ texto }: { readonly texto: string }) {
+  return texto.split(CLAVE).map((trozo, lugar) => (
+    <Fragment key={lugar}>
+      {lugar > 0 && <Clave />}
+      {trozo}
+    </Fragment>
+  ));
+}
+
 /** El dibujo de una letra. Una marca necesita algo debajo, y lo que no se ve lleva una señal en su sitio. */
 function Dibujo({ punto }: { readonly punto: number }) {
   const letra = escribir([punto]);
+  if (letra === CLAVE)
+    return (
+      <b>
+        <Clave />
+      </b>
+    );
   if (/\p{M}/u.test(letra)) return <b>◌{letra}</b>;
   return /[\p{C}\p{Z}]/u.test(letra) ? <b data-invisible="" /> : <b>{letra}</b>;
 }
@@ -109,7 +137,7 @@ function Guardada({
       {...pieza(idGuardada(lenguaje, lugar))}
     >
       <small className="unidades__quien">{NOMBRES[lenguaje]}</small>
-      <small>{letra.posicion}</small>
+      <span className="unidades__posicion">{letra.posicion}</span>
       <Bytes letra={letra} hasta={hasta} />
     </span>
   );
@@ -175,7 +203,9 @@ function Respuestas({ estado, pieza }: ConPieza) {
               {cual === 'corte' && corte === null ? (
                 <span className="unidades__hueco" aria-hidden="true" />
               ) : (
-                <b data-valor>{valorDe(estado, lenguaje, cual)}</b>
+                <b data-valor>
+                  <Escrito texto={valorDe(estado, lenguaje, cual)} />
+                </b>
               )}
             </span>
           ))}

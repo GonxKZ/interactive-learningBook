@@ -10,6 +10,7 @@ const lamina: Lamina = {
     'Es la pila de `fases.cpp`, con la ABI de Itanium. Los marcos de `main` y de lo que hay antes no se dibujan.',
     'De cada función solo está lo que mira la rutina. No se ven los registros que se recuperan en cada marco.',
     'Para encontrar las tablas de una función se busca antes en un índice, y aquí no está.',
+    'El programa escribe dos líneas más. A un marco que ya ha limpiado se le vuelve a preguntar, y contesta que sigue.',
   ],
   fuentes: [abi('§1.1, §1.6 y §2.4'), { recurso: '07-spec-2023-wg21-cpp23-n4950', lugar: '§14.3 y §14.4' }],
   piezas: [

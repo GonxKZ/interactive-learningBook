@@ -42,6 +42,7 @@ const lamina: Lamina = {
       queEs:
         'La cuenta de quién lee y quién escribe la foto, los bordes de las franjas, el brillo y la lista.',
       porQue: 'Lo que escribe uno y lee otro es lo único que obliga a esperar.',
+      detalle: ['En el dibujo, cada L es un hilo que lee, y cada E, uno que escribe.'],
       sinElla: 'Habría que descubrirlo después, con el programa dando resultados distintos cada vez.',
       cita: { recurso: PLPP, lugar: 'p. 19' },
     },

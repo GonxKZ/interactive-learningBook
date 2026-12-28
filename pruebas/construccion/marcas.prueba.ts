@@ -48,6 +48,14 @@ describe('las marcas de los textos que van en un atributo', () => {
     expect(pagina('<p>**p = 5;</p>')).toEqual(['**p = 5;']);
   });
 
+  it('en un dibujo, un atributo de C++ no es un término sin enlazar', () => {
+    expect(pagina('<svg><text>[[nodiscard]]</text><text>[[likely]] si</text></svg>')).toEqual([]);
+    expect(pagina('<svg><text>[[puntero]]</text></svg><p>[[nodiscard]]</p>')).toEqual([
+      '[[puntero]]',
+      '[[nodiscard]]',
+    ]);
+  });
+
   it('una marca suelta se encuentra donde se lee, y no dentro del código', () => {
     expect(pagina('<p>Al `recibir`</p>')).toEqual(['Al `recibir`']);
     expect(pagina('<p aria-label="Al `recibir`">Al recibir</p>')).toEqual(['Al `recibir`']);

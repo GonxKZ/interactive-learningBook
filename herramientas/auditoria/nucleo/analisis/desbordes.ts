@@ -63,12 +63,16 @@ function desplazamientoLateral(instantanea: Instantanea): readonly Defecto[] {
 /**
  * Fichas, diálogos y barras. Lo que va con la ventana tiene que caber en ella: lo que no cabe no se ve
  * nunca. Una ficha de la capa superior que va con el documento puede quedar más abajo, pero no fuera
- * del documento, porque la capa superior no lo agranda y ahí ya no se puede llegar.
+ * del documento, porque la capa superior no lo agranda y ahí ya no se puede llegar. Lo pegajoso va con la
+ * ventana mientras está pegado, y antes y después, con el texto.
  */
 function panelesFuera(instantanea: Instantanea): readonly Defecto[] {
   const { ventana, documento, desplazamiento } = instantanea;
+  const pegados = instantanea.fijos.filter(
+    ({ desde, hasta }) => desplazamiento.y >= desde && (hasta === null || desplazamiento.y <= hasta),
+  );
   const paneles = new Map<number, boolean>([
-    ...instantanea.fijos.map(({ elemento }): [number, boolean] => [elemento, true]),
+    ...pegados.map(({ elemento }): [number, boolean] => [elemento, true]),
     ...instantanea.capaSuperior.map(({ elemento, fijo }): [number, boolean] => [elemento, fijo]),
   ]);
   return [...paneles].flatMap(([elemento, conLaVentana]) => {

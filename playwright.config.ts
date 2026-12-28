@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { defineConfig } from '@playwright/test';
 
-const DIBUJOS = '**/vistas.navegador.ts';
+const DIBUJOS = ['**/vistas.navegador.ts', '**/sitio-de-tu-historia.navegador.ts'];
 const EN_3D = ['**/gesto-de-la-lamina.navegador.ts', '**/levantable.navegador.ts'];
 
 // Los procesos que arranca Playwright la heredan, y con ella comparten los libros que construyen.
@@ -21,7 +21,7 @@ export default defineConfig({
   use: { channel: 'chrome', locale: 'es-ES' },
   // Los dibujos tardan cinco veces más que lo demás y no miran el libro construido: en la CI van en otras máquinas.
   projects: [
-    { name: 'paginas', testIgnore: [DIBUJOS, ...EN_3D] },
+    { name: 'paginas', testIgnore: [...DIBUJOS, ...EN_3D] },
     { name: 'dibujos', testMatch: DIBUJOS },
     // Mueven láminas en 3D sin tarjeta gráfica, y alguna mide lo que tarda. Con algo al lado no salen las cuentas.
     { name: 'en-3d', testMatch: EN_3D },

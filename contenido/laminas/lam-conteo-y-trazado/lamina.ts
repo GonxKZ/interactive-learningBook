@@ -231,8 +231,14 @@ const lamina: Lamina = {
       id: 'recorrer',
       titulo: 'Lo que hace el recorrido',
       pasos: [
-        { pieza: 'raices/cola', texto: 'Empieza por las variables.' },
-        { pieza: 'quedan/martes', texto: 'Sigue por una canción.' },
+        {
+          pieza: 'raices/cola',
+          texto: 'Empieza por las variables. Lo que visita se queda sobre una placa de cobre.',
+        },
+        {
+          pieza: 'quedan/martes',
+          texto: 'Sigue por una canción. Lo que le falta por visitar está sobre una placa gris.',
+        },
         { pieza: 'quedan/disco', texto: 'Y por su disco.' },
         { pieza: 'quedan/portada', texto: 'La portada no lleva a ningún sitio.' },
         { pieza: 'quedan/lunes', texto: 'Quedaba pendiente esta.' },
@@ -246,7 +252,10 @@ const lamina: Lamina = {
       pasos: [
         { pieza: 'isla/jueves', texto: 'El contador dice 1.' },
         { pieza: 'isla/disco', texto: 'También 1.' },
-        { pieza: 'isla/portada', texto: 'Y otro 1. El recorrido no ha pasado por ninguno de los tres.' },
+        {
+          pieza: 'isla/portada',
+          texto: 'Y otro 1. El recorrido no ha pasado por ninguno de los tres, y no tienen cobre debajo.',
+        },
       ],
     },
   ],

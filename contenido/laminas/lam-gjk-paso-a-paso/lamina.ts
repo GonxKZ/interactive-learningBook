@@ -11,7 +11,7 @@ const lamina: Lamina = {
     'La resta aparece dibujada entera. El programa nunca la calcula, y solo conoce las cuatro esquinas que va pidiendo.',
     'En tres dimensiones se guardan hasta cuatro esquinas en lugar de tres, y las direcciones se calculan de otra manera.',
   ],
-  fuentes: [{ recurso: F, lugar: 'pp. 94–111 y 141–159' }],
+  fuentes: [{ recurso: F, lugar: 'pp. 94–129 y 141–159' }],
   piezas: [
     {
       id: 'triangulo',
@@ -92,6 +92,16 @@ const lamina: Lamina = {
       queEs: 'El punto del segmento o del triángulo que está más cerca del origen.',
       porQue: 'Lo que mide su distancia al origen es la respuesta que se lleva hasta ahora.',
       sinElla: 'No se sabría hacia dónde mirar.',
+      cita: { recurso: F, lugar: 'pp. 97 y 103' },
+    },
+    {
+      id: 'distancias',
+      padre: null,
+      nombre: 'La distancia de cada vuelta',
+      categoria: 'ilustracion',
+      queEs: 'Lo que hay del origen al punto más próximo al acabar cada vuelta.',
+      porQue: 'Baja siempre. Cuando la esquina que se pide ya no la baja, se ha acabado.',
+      sinElla: 'No se sabría cuándo parar.',
       cifras: [
         {
           nombre: 'Distancia al origen',
@@ -100,7 +110,7 @@ const lamina: Lamina = {
           matiz: 'en las vueltas 1, 2, 3 y 4',
         },
       ],
-      cita: { recurso: F, lugar: 'pp. 97 y 103' },
+      cita: { recurso: F, lugar: 'pp. 114–129' },
     },
     {
       id: 'direccion',
@@ -118,7 +128,8 @@ const lamina: Lamina = {
       nombre: 'La esquina que se pide',
       ingles: 'support point',
       categoria: 'ilustracion',
-      queEs: 'La que más avanza en esa dirección.',
+      queEs:
+        'La que más avanza en esa dirección. Es la última que toca una regla puesta de través y empujada hacia allí.',
       porQue:
         'Sale de restar la que más avanza en el rombo y la que menos avanza en el triángulo. La resta entera no hace falta.',
       sinElla: 'Habría que construir la resta y recorrerla.',
@@ -160,6 +171,18 @@ const lamina: Lamina = {
       hacia: 'direccion',
       explicacion: 'Desde él se mira hacia el origen.',
     },
+    {
+      tipo: 'alimenta',
+      desde: 'mas-proximo',
+      hacia: 'distancias',
+      explicacion: 'Cada vuelta deja la suya.',
+    },
+    {
+      tipo: 'controla',
+      desde: 'distancias',
+      hacia: 'apoyo',
+      explicacion: 'Cuando ya no baja, no se piden más.',
+    },
     { tipo: 'describe', desde: 'origen', hacia: 'direccion', explicacion: 'Es adonde apunta.' },
     {
       tipo: 'controla',
@@ -186,19 +209,24 @@ const lamina: Lamina = {
       titulo: 'Las cuatro vueltas',
       pasos: [
         { pieza: 'triangulo', texto: 'Se empieza con la primera esquina de cada forma, (0, 0) y (4, 1).' },
-        { pieza: 'esquinas', texto: 'Su resta es (4, 1), a 4,12 del origen.' },
+        { pieza: 'mas-proximo', texto: 'Su resta es (4, 1), a 4,123 del origen.' },
         {
           pieza: 'apoyo',
-          texto: 'Mirando hacia el origen, la que más avanza es (0, 2). Con las dos hay un segmento.',
+          texto:
+            'Se empuja la regla hacia el origen, y la última esquina que toca es (0, 2). Con las dos hay un segmento.',
         },
         { pieza: 'mas-proximo', texto: 'El punto más próximo del segmento está a 1,94.' },
-        { pieza: 'apoyo', texto: 'Desde ahí se pide otra, y sale (3, −2). Ya hay un triángulo.' },
+        { pieza: 'apoyo', texto: 'Se vuelve a empujar desde ahí, y sale (3, −2). Ya hay un triángulo.' },
         {
           pieza: 'esquinas',
           texto: 'La primera, (4, 1), ya no hace falta y se tira. La distancia baja a 1,2.',
         },
-        { pieza: 'apoyo', texto: 'La cuarta es (2, −1), y se tira (3, −2).' },
-        { pieza: 'mas-proximo', texto: 'Está a 1,109, y la esquina siguiente ya no acerca más.' },
+        { pieza: 'apoyo', texto: 'La cuarta es (2, −1), y vuelve a haber un triángulo.' },
+        {
+          pieza: 'mas-proximo',
+          texto:
+            'Se tira (3, −2) y queda a 1,109. La regla ya está pegada a la resta y no avanza más, así que se ha acabado.',
+        },
         {
           pieza: 'respuesta',
           texto: 'Es la distancia entre un lado del triángulo y la punta izquierda del rombo.',

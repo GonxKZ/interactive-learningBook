@@ -14,8 +14,17 @@ const lamina: Lamina = {
     'Los procesos se esperan unos a otros con semáforos. No salen, y hacen falta en todos los niveles.',
     'Dentro del nivel 3 hay un proceso por cada aparato. Aquí van todos juntos.',
     'La altura de cada nivel no dice nada de cuánto código tenía. El artículo no lo cuenta.',
+    'La memoria no se dibuja. Los segmentos del nivel 1 son los que están en ella.',
+    'En cada bandeja del nivel 3 caben cuatro letras, para que se vea. El artículo no dice cuántas se guardaban.',
   ],
-  fuentes: [the(5), the(6), the(7), the(1)],
+  fuentes: [
+    the(5),
+    the(6),
+    the(7),
+    the(1),
+    the(4),
+    { recurso: '16_pap_1979_parnas_designing_software_extension_contraction', lugar: 'p. 268' },
+  ],
   piezas: [
     {
       id: 'maquina',
@@ -122,6 +131,16 @@ const lamina: Lamina = {
       cita: the(6),
     },
     {
+      id: 'nivel-2/consolas',
+      padre: 'nivel-2',
+      nombre: 'Una consola para cada proceso',
+      categoria: 'ilustracion',
+      queEs: 'Lo que ve cada proceso desde arriba. Un teclado y un papel para él solo.',
+      porQue: 'Quien escribe un programa no tiene que pensar en los demás.',
+      sinElla: 'Cada programa tendría que pedir la consola y acordarse de devolverla.',
+      cita: the(6),
+    },
+    {
       id: 'nivel-2/vocabulario',
       padre: 'nivel-2',
       nombre: 'Las frases que entiende',
@@ -146,6 +165,26 @@ const lamina: Lamina = {
         'Van encima de las conversaciones porque tienen que poder avisar al operador cuando un aparato falla.',
       ],
       cita: the(6),
+    },
+    {
+      id: 'nivel-3/entrada',
+      padre: 'nivel-3',
+      nombre: 'Lo leído por adelantado',
+      categoria: 'implementacion',
+      queEs: 'Las letras que han salido ya de la lectora y todavía no ha pedido nadie.',
+      porQue: 'El programa las recoge a la velocidad de la memoria y no a la de la cinta.',
+      sinElla: 'Cada letra costaría una espera de una milésima de segundo.',
+      cita: the(4),
+    },
+    {
+      id: 'nivel-3/salida',
+      padre: 'nivel-3',
+      nombre: 'Lo que falta por sacar',
+      categoria: 'implementacion',
+      queEs: 'Lo que los programas han mandado imprimir o perforar y espera su turno.',
+      porQue: 'El programa lo deja aquí y sigue con lo suyo.',
+      sinElla: 'Los renglones de dos programas saldrían mezclados en el mismo papel.',
+      cita: the(4),
     },
     {
       id: 'nivel-4',
@@ -264,7 +303,162 @@ const lamina: Lamina = {
           texto: 'Están en un segmento que ahora mismo puede estar en el tambor. El nivel 1 lo trae.',
         },
         { pieza: 'nivel-0', texto: 'Mientras llega, el procesador se le da a otro proceso.' },
-        { pieza: 'nivel-2', texto: 'Ya se sabe con quién habla, y empieza la conversación con ese proceso.' },
+        {
+          pieza: 'nivel-2/consolas',
+          texto: 'Ya se sabe con quién habla, y empieza la conversación con ese proceso.',
+        },
+      ],
+    },
+    {
+      id: 'salta-el-reloj',
+      titulo: 'Salta el reloj',
+      pasos: [
+        {
+          pieza: 'nivel-0/reloj',
+          texto: 'De los seis procesos hay uno que tiene el procesador. Los otros cinco no avanzan.',
+        },
+        {
+          pieza: 'nivel-0/reloj',
+          texto: 'Se cumple el plazo y el reloj interrumpe. Lo que se estaba calculando se queda a medias.',
+        },
+        {
+          pieza: 'nivel-0/reloj',
+          texto: 'El nivel 0 escoge a otro de los que pueden seguir y le da el procesador.',
+        },
+        {
+          pieza: 'nivel-4',
+          texto:
+            'Ahora avanza el programa de la derecha. El de la izquierda no sabe que se ha parado, y cuando le toque seguirá por donde iba.',
+        },
+      ],
+    },
+    {
+      id: 'falta-un-segmento',
+      titulo: 'Se pide un segmento que está en el tambor',
+      pasos: [
+        {
+          pieza: 'nivel-4',
+          texto: 'Un programa necesita algo que está en el segmento c. Solo sabe cómo se llama.',
+        },
+        {
+          pieza: 'nivel-1',
+          texto: 'El nivel 1 mira lo que tiene apuntado de c. No está en la memoria.',
+        },
+        {
+          pieza: 'maquina/tambor',
+          texto:
+            'Está aquí, y hay que esperar a que pase por debajo de la cabeza. Son 40 ms por vuelta, y de media se espera media.',
+        },
+        {
+          pieza: 'nivel-0/reloj',
+          texto:
+            'Mientras llega, el procesador se le da a otro proceso. En 20 ms se puede leer 8000 veces la memoria.',
+        },
+        { pieza: 'nivel-1', texto: 'Ya ha llegado. El nivel 1 apunta en qué página lo ha puesto.' },
+        {
+          pieza: 'nivel-4',
+          texto: 'El programa sigue por donde iba. Ha tardado más, y es todo lo que se podría notar.',
+        },
+      ],
+    },
+    {
+      id: 'se-acaba-la-cinta',
+      titulo: 'A una perforadora se le acaba la cinta',
+      pasos: [
+        { pieza: 'maquina/perifericos', texto: 'Una de las tres perforadoras se ha quedado sin cinta.' },
+        {
+          pieza: 'nivel-3/salida',
+          texto:
+            'Se entera el proceso que la lleva. Lo que falta por perforar se le acumula, y poner otra cinta no está en su mano.',
+        },
+        {
+          pieza: 'nivel-2/consolas',
+          texto: 'Abre una conversación. En la primera frase dice quién es, para que el operador lo sepa.',
+        },
+        { pieza: 'maquina/consola', texto: 'La frase sale en el único papel que hay de verdad.' },
+        { pieza: 'nivel-5', texto: 'El operador la lee, se levanta y cambia la cinta.' },
+        { pieza: 'nivel-3/salida', texto: 'La perforadora sigue y la bandeja se vacía.' },
+      ],
+    },
+    {
+      id: 'la-lectora-se-adelanta',
+      titulo: 'La lectora se adelanta',
+      pasos: [
+        {
+          pieza: 'nivel-3/entrada',
+          texto: 'El programa está haciendo cuentas y no pide nada. La lectora sigue, y ya hay tres letras.',
+        },
+        { pieza: 'nivel-3/entrada', texto: 'Cuatro. No cabe otra, y la lectora se para.' },
+        {
+          pieza: 'nivel-4',
+          texto: 'El programa pide tres seguidas. No espera a la cinta, porque ya estaban leídas.',
+        },
+        {
+          pieza: 'nivel-3/entrada',
+          texto: 'Ha pedido otra, y otra más. La bandeja está vacía, y ahora el que espera es él.',
+        },
+      ],
+    },
+    {
+      id: 'dos-conversaciones',
+      titulo: 'Dos procesos quieren hablar a la vez',
+      pasos: [
+        {
+          pieza: 'nivel-2/consolas',
+          texto: 'El primero abre una conversación. Para él, la consola es suya.',
+        },
+        {
+          pieza: 'nivel-2/consolas',
+          texto: 'El tercero también tiene algo que decir. Solo puede haber una conversación, y espera.',
+        },
+        {
+          pieza: 'nivel-2/consolas',
+          texto: 'El primero acaba y empieza el tercero. Las letras no se han mezclado.',
+        },
+      ],
+    },
+    {
+      id: 'se-estropea-el-tambor',
+      titulo: 'Se avería el tambor en mitad de las pruebas',
+      pasos: [
+        {
+          pieza: 'maquina/tambor',
+          texto: 'Pasó mientras probaban los niveles 2 y 3, y tardaron bastante en arreglarlo.',
+        },
+        {
+          pieza: 'nivel-1',
+          texto: 'Usaron menos segmentos, los que cabían en la memoria. Así no hacía falta traer ninguno.',
+        },
+        {
+          pieza: 'nivel-3/salida',
+          texto:
+            'Y siguieron probando este nivel. Lo que entra y lo que sale se guarda en segmentos, y aquí nadie sabe que haya un tambor.',
+        },
+      ],
+    },
+    {
+      id: 'probar-de-abajo-arriba',
+      titulo: 'Cómo lo probaron',
+      pasos: [
+        {
+          pieza: 'nivel-0',
+          texto:
+            'Primero el nivel 0 solo. Encima, unos procesos de prueba que miran si el procesador se reparte según las reglas.',
+        },
+        {
+          pieza: 'nivel-1',
+          texto:
+            'Cuando ya no fallaba nada pusieron el 1. Los de prueba piden páginas de todas las maneras que importan.',
+        },
+        {
+          pieza: 'nivel-0/reloj',
+          texto:
+            'El reloj interrumpe todo el rato y no hay que pensar en él. Uno de los que hacían las pruebas se olvidó de que existía.',
+        },
+        {
+          pieza: 'nivel-2',
+          texto: 'Y luego el 2. Las pruebas van siempre encima de lo último que se ha puesto.',
+        },
       ],
     },
   ],

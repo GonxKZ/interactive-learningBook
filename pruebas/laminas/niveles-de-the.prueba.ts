@@ -4,10 +4,10 @@ import lamina from '#contenido/laminas/lam-niveles-de-the/lamina.ts';
 import {
   alturaDe,
   APARATOS,
+  CABEN,
   estadoDelPaso,
   montaje,
   NIVELES,
-  puestos,
   REPOSO,
 } from '#contenido/laminas/lam-niveles-de-the/montaje.ts';
 import type { Estado } from '#contenido/laminas/lam-niveles-de-the/montaje.ts';
@@ -65,22 +65,78 @@ describe('al contarlo', () => {
     for (const [paso, { pieza }] of pasosDe('lo-que-desaparece').entries()) {
       const estado = enElPaso('lo-que-desaparece', paso);
       const enSuSitio = NIVEL.filter((nivel) => suelo(nivel, estado).en[1] === suelo(nivel).en[1]);
-      expect(enSuSitio).toEqual(NIVEL.slice(0, puestos(estado)));
-      expect(pieza).toBe(paso === 0 ? 'maquina' : `nivel-${puestos(estado) - 1}`);
+      expect(enSuSitio).toEqual(NIVEL.slice(0, estado.suelos));
+      expect(pieza).toBe(paso === 0 ? 'maquina' : `nivel-${estado.suelos - 1}`);
     }
   });
 
-  it('el aviso va por el escalón del nivel del que se habla, con algo encendido', () => {
-    for (const [paso, { pieza }] of pasosDe('el-operador-teclea').entries()) {
-      const estado = enElPaso('el-operador-teclea', paso);
+  /** Todos los pasos de todos los casos, con cómo queda cada uno. */
+  const TODOS = lamina.recorridos.flatMap(({ id, pasos }) =>
+    pasos.map(({ pieza, texto }, paso) => ({ caso: id, paso, pieza, texto, estado: enElPaso(id, paso) })),
+  );
+
+  it.each(TODOS.filter(({ estado }) => estado.aviso !== undefined))(
+    '$caso, paso $paso: el aviso va por el escalón de lo que se cuenta, con algo encendido',
+    ({ estado, pieza }) => {
       const [x, y] = solido('aviso', estado).en;
       const encima = NIVEL.filter((nivel) => dentro(suelo(nivel).hoja.contorno, x - suelo(nivel).en[0]));
-      // La consola asoma por encima del suelo del nivel 1, que es el que hay debajo del que la tapa.
-      const suyo = pieza.startsWith('maquina') ? 1 : Number(pieza.split('/')[0]?.slice('nivel-'.length));
-      expect([paso, encima.findLast((nivel) => alturaDe(nivel) <= y)]).toEqual([paso, suyo]);
+      // Un aparato asoma por encima del suelo que hay debajo del que lo tapa.
+      const aparato = lamina.piezas
+        .filter(({ padre }) => padre === 'maquina')
+        .findIndex(({ id }) => id === pieza);
+      const suyo = aparato >= 0 ? aparato - 1 : Number(pieza.split('/')[0]?.slice('nivel-'.length));
+      expect(encima.findLast((nivel) => alturaDe(nivel) <= y)).toBe(suyo);
       const { solidos } = montaje(estado);
       expect(solidos.filter(({ id, luz = 0 }) => id !== 'aviso' && luz > 0.35)).not.toEqual([]);
+    },
+  );
+
+  it('en reposo no hay ningún aviso, ni procesos de prueba, ni letreros', () => {
+    const ids = montaje(REPOSO).solidos.map(({ id }) => id);
+    expect(ids.filter((id) => /^(?:aviso|prueba-|averia|sin-cinta)/u.test(id))).toEqual([]);
+  });
+
+  it.each(TODOS.filter(({ pieza }) => pieza.startsWith('maquina/')))(
+    '$caso, paso $paso: cuando se habla de un aparato, el suelo que lo tapa está levantado',
+    ({ estado, pieza }) => {
+      const cual = lamina.piezas
+        .filter(({ padre }) => padre === 'maquina')
+        .findIndex(({ id }) => id === pieza);
+      expect(estado.suelos).toBeLessThanOrEqual(cual);
+    },
+  );
+
+  it.each(TODOS.filter(({ estado }) => estado.prueban !== undefined))(
+    '$caso, paso $paso: los procesos de prueba están encima del último suelo puesto',
+    ({ estado }) => {
+      expect(estado.prueban).toBe(estado.suelos - 1);
+      expect(solido('prueba-0', estado).en[1]).toBeCloseTo(alturaDe(estado.suelos - 1), 9);
+    },
+  );
+
+  it('en las bandejas del nivel 3 caben cuatro letras, sin salirse', () => {
+    const bandeja = solido('bandeja-0');
+    const letras = montaje({ ...REPOSO, entran: CABEN }).solidos.filter(({ id }) =>
+      id.startsWith('letra-0-'),
+    );
+    expect(letras).toHaveLength(CABEN);
+    for (const una of letras) {
+      if (una.forma !== 'caja' || bandeja.forma !== 'caja') throw new Error('no son cajas');
+      expect(Math.abs(una.en[0] - bandeja.en[0]) + una.mide[0] / 2).toBeLessThan(bandeja.mide[0] / 2);
+      expect(una.en[1]).toBeCloseTo(bandeja.en[1] + bandeja.mide[1], 9);
     }
-    expect(montaje(REPOSO).solidos.some(({ id }) => id === 'aviso')).toBe(false);
+    const vacia = montaje(enElPaso('la-lectora-se-adelanta', 3)).solidos;
+    expect(vacia.some(({ id }) => id.startsWith('letra-0-'))).toBe(false);
+  });
+
+  it('el segmento que falta está encima del tambor, y su sitio, vacío', () => {
+    for (const paso of [0, 1, 2, 3]) {
+      const estado = enElPaso('falta-un-segmento', paso);
+      const [tambor, segmento] = [solido('tambor', estado), solido('segmento-c', estado)];
+      expect(segmento.en[0]).toBeCloseTo(tambor.en[0], 9);
+      expect(Math.abs(segmento.en[1] - tambor.en[1])).toBeLessThan(1.5);
+      expect(solido('sitio-de-c', estado).pieza).toBe('nivel-1');
+    }
+    expect(solido('segmento-c', enElPaso('falta-un-segmento', 4)).en[1]).toBeCloseTo(alturaDe(1), 9);
   });
 });

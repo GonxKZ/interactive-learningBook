@@ -28,7 +28,7 @@ export const mesaDeCompensa: Mesa<Configuracion, Estado, Accion, Suceso> = {
     omite: [
       'La CPU no está medida. Se elige cuántas operaciones hace por segundo, y se cuentan cinco por punto en cada vuelta. Una de verdad irá más despacio cuando los datos no le quepan en la caché.',
       'Hacer el plan. En el capítulo, el primero costó 194 ms, y vale para todas.',
-      'Que muchas transformadas cortas se pueden pedir en una sola llamada, y entonces la GPU sí gana.',
+      'Que muchas transformadas cortas se pueden pedir en una sola llamada. Así, si los datos ya están en la GPU, sí gana ella.',
       'La ida y la vuelta se han medido juntas. Aquí se dibuja la mitad a cada lado.',
     ],
     fuentes: [{ recurso: '17-2026-nvidia-cufft-13-5', lugar: '§2.1' }],

@@ -466,7 +466,7 @@ const cambiarDePagina = (): readonly Estado[] => {
     lee: 'otras',
     sale: enLaDireccion(seVe, 1),
     pantalla: pantallaCon(seVe, { corrida: enTodas(2), haz: 2 }),
-    dice: ['dibuja', 'en la 0'],
+    dice: ['en', 'la 0'],
   };
   const dibujada: Estado = {
     ...conTarjeta(alEmpezar, { memoria: sigue }),

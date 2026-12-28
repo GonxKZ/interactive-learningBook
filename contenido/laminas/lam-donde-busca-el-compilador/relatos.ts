@@ -1,6 +1,7 @@
 /**
  * Lo que se lee de cada pieza. A quién se llama en cada situación, y qué contesta el compilador cuando no puede, está
- * grabado en `ejemplos/nombres-dependientes/alarma`, con GCC y con Clang.
+ * grabado en `ejemplos/nombres-dependientes/alarma`, con GCC y con Clang. Lo del espacio de nombres metido en otro, en
+ * `ejemplos/nombres-dependientes/un-piso-adentro`.
  */
 import type { Relato } from '#dominio/anatomia/relato.ts';
 
@@ -300,7 +301,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'No se mira alrededor de él',
         parrafos: [
-          'Esta búsqueda no va de dentro afuera como [la otra](fuera). Con una clase de `geo::detalle` se mira en `geo::detalle`. Lo que haya en `geo`, que lo contiene, no aparece aunque esté hecho para ella.',
+          'Esta búsqueda no va de dentro afuera como [la otra](fuera). Con una clase de `geo::detalle` se mira en `geo::detalle`. Lo que haya en `geo`, que lo contiene, no aparece aunque esté hecho para ella. Solo se mira en los dos si `detalle` se declaró con `inline namespace`, que es la manera de decir que cuenta como parte de `geo`.{norma §6.5.4, párr. 4}',
         ],
       },
       {

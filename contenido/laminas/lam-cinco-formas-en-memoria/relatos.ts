@@ -17,37 +17,37 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Los 56 bytes de un objeto `Humo`. Cada partícula es uno como este, pedido aparte al montón, y el vector solo guarda dónde está cada una.',
+          'Los 56 bytes de un objeto de la clase `Humo`. Cada partícula se pide por separado al montón, que es la parte de la memoria que se va repartiendo con el programa en marcha, y lo que hay en el vector es una lista de dónde ha caído cada una.',
         ],
       },
       {
-        titulo: 'Por qué va suelto',
+        titulo: 'Un vector solo admite cosas del mismo tamaño',
         parrafos: [
-          'Un vector llega al elemento siguiente sumando siempre lo mismo, así que todos tienen que medir igual. Un humo mide 56 bytes y un trozo de metralla, 64. En el vector van punteros, que miden 8 todos, y cada objeto puede ser del tamaño que quiera.',
+          'Para ir de un elemento al siguiente suma siempre lo mismo, y con un humo de 56 bytes al lado de un trozo de metralla de 64 esa suma no valdría. Por eso lo que se guarda en él son punteros. Miden 8 bytes todos, y detrás de cada uno puede haber un objeto del tamaño que haga falta.',
         ],
       },
       {
-        titulo: 'Lo que ocupa de verdad',
+        titulo: 'De los 72 bytes que gasta, 48 son datos',
         parrafos: [
-          'El montón apunta cuánto mide cada trozo que entrega, y gasta en eso 8 bytes. El puntero del vector son otros 8. Este humo sale por 72 bytes, y de datos lleva 48.',
+          'El montón tiene que acordarse de cuánto mide cada trozo que entrega, y lo apunta en los 8 bytes de delante. Con esos, los 56 del objeto y los 8 del puntero que hay en el vector, este humo sale por 72. Y de los 56 hay que quitar los primeros 8, que son [una dirección](objeto/tabla) y no dicen nada de la partícula.',
         ],
       },
       {
-        titulo: 'Cómo se llega a moverlo',
+        titulo: 'Tres lecturas antes de empezar a trabajar',
         parrafos: [
-          'Se lee su puntero en el vector. Con él se llega al objeto, donde está [la dirección de su tabla](objeto/tabla), y en la tabla está la de la función. Son tres lecturas antes de tocar un dato, y después [se usan 36 de los 56 bytes](caso:lo-que-se-lee).',
+          'La primera es la del puntero que hay en el vector, que lleva al objeto. En el objeto se lee [dónde está su tabla](objeto/tabla), y en la tabla, dónde está la función que mueve los humos. Cuando por fin se llega a los datos, [se usan 36 de los 56 bytes](caso:lo-que-se-lee).',
         ],
       },
       {
-        titulo: 'Seguidos o desordenados',
+        titulo: 'Tarda el triple si están desordenados',
         parrafos: [
-          'Recién creados, el montón los va dando uno detrás de otro y recorrerlos es leer hacia delante. Cuando el programa lleva un rato creando y borrando, el siguiente puede estar en cualquier parte. Con 100 000 partículas, mover una pasa de 27,9 ns a 89,4, y los objetos son los mismos.',
+          'Recién creados, los objetos suelen quedar uno detrás de otro, y recorrerlos es leer la memoria hacia delante, que es lo que el procesador sabe adelantar. Pero un programa que lleva un rato creando y borrando partículas acaba con la siguiente en cualquier parte, y a cada una hay que ir a buscarla. En la prueba del capítulo, con 100 000 partículas, mover cada una pasa de 27,9 ns a 89,4 solo por barajar los punteros.',
         ],
       },
       {
-        titulo: 'Lo que se gana',
+        titulo: 'El bucle no sabe qué clases hay',
         parrafos: [
-          'El bucle no nombra ninguna clase. Se puede escribir otra en un archivo aparte, cargarla con el programa en marcha, y se moverá con las demás.',
+          'Llama a `actualizar` y no nombra ninguna. Gracias a eso se puede escribir otra clase de partícula en un archivo aparte y cargarla con el programa en marcha, y se moverá con las demás sin que nadie haya tocado el bucle. A [un variant](variant) no se le puede añadir nada sin volver a compilar.',
         ],
       },
     ],
@@ -57,32 +57,32 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Los primeros 8 bytes del [objeto](objeto): la dirección de una tabla que está en otra parte, con las funciones de `Humo`. La tabla es una sola, y todos los humos llevan la misma dirección.',
+          'Cada [objeto](objeto) empieza por una dirección de 8 bytes que nadie ha escrito en el programa. Lleva a la tabla de las funciones de `Humo`, que es una sola y está en otra parte, así que en todos los humos pone lo mismo.',
         ],
       },
       {
-        titulo: 'Para qué hace falta',
+        titulo: 'La misma línea para todas las clases',
         parrafos: [
-          'Quien recorre las partículas solo sabe que son partículas. Escribe `p->actualizar(lado)`, la misma línea para todas, y al llegar aquí se entera de que esta se mueve como el humo.',
+          'Quien recorre las partículas solo sabe que son partículas, y escribe `p->actualizar(lado)` sin preguntar más. Al ejecutar esa línea se lee aquí dónde está la tabla, se saca de ella la dirección de la función y se salta allí. Con una chispa se habría llegado a otra tabla, y por ella a otra función.',
         ],
       },
       {
-        titulo: 'Quién la escribe',
+        titulo: 'La escribe el constructor, y casi nunca está mal',
         parrafos: [
-          'El constructor. En el programa no aparece en ningún sitio, y por eso es difícil que esté mal. [El número de la fila](fila/clase) lo escribe una persona, y [una persona se puede equivocar](caso:un-tres-en-la-tabla).',
-          'También se puede estropear. Si alguien pone a cero el objeto entero con `memset`, borra también esta dirección, y la siguiente llamada busca la tabla en la dirección 0 y el programa se cae.',
+          'Como se pone sola al crear el objeto, a nadie se le puede olvidar. En la fila hace ese mismo trabajo [un número](fila/clase), pero lo escribe una persona, [que se puede equivocar](caso:un-tres-en-la-tabla).',
+          'Romperla sí se puede. Si alguien limpia el objeto entero con `memset` para poner sus datos a cero, borra también esta dirección, y en la siguiente llamada el programa irá a buscar la tabla a la dirección 0 y se caerá.',
         ],
       },
       {
-        titulo: 'Solo vale en este programa',
+        titulo: 'Fuera de este programa no lleva a ningún sitio',
         parrafos: [
-          'Es una dirección de la memoria de aquí. Guardada en un archivo no sirve mañana, y copiada a una tarjeta gráfica señala a un sitio que allí no es nada. CUDA deja sin definir lo que pasa si se le manda un objeto con funciones virtuales.{cuda §5.3.10.5.4}',
+          'Es una dirección de la memoria de aquí, así que no sirve de nada guardarla en un archivo para leerla mañana ni copiarla a una tarjeta gráfica, que tiene otra memoria y otras funciones. La guía de CUDA deja sin definir lo que pasa si a una función de la GPU se le manda un objeto con funciones virtuales.{cuda §5.3.10.5.4}',
         ],
       },
       {
-        titulo: 'Lo que cuesta',
+        titulo: 'Hay que adivinar adónde va el salto',
         parrafos: [
-          'Ocho bytes por partícula y un salto que no se sabe adónde va hasta haber leído el objeto y la tabla. El procesador lo adivina y va adelantando trabajo. Si las clases vienen por turnos, acierta, y mover una cuesta 15 ns. Si vienen al azar falla muchas veces y cuesta 28,4.',
+          'El destino no se sabe hasta haber leído el objeto y la tabla, y para no quedarse parado mientras tanto el procesador apuesta por uno y va adelantando trabajo. Si las clases vienen por turnos, acierta, y mover una partícula cuesta 15 ns. Si vienen al azar se equivoca muchas veces, tiene que tirar lo que había adelantado, y el tiempo sube a 28,4.',
         ],
       },
     ],
@@ -91,24 +91,26 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
   'objeto/id': {
     apartados: [
       {
-        parrafos: ['Un número de 4 bytes que dice qué partícula es. El movimiento no lo mira nunca.'],
-      },
-      {
-        titulo: 'Para qué está',
         parrafos: [
-          'Para comparar unos programas con otros. Cada uno guarda las partículas en un orden, así que apunta cada resultado en el puesto que dice este número, y de esa lista sale la huella. Sin él, dos programas que hacen lo mismo darían huellas distintas solo por el orden.',
+          'El bucle que mueve las partículas no lo mira nunca. Es un número de 4 bytes que dice cuál es esta, y está aquí para poder comparar unos programas con otros.',
         ],
       },
       {
-        titulo: 'Por qué no basta con la dirección',
+        titulo: 'Cada programa las guarda en su orden',
         parrafos: [
-          'Mientras el programa corre, no hay dos objetos en el mismo sitio, y la dirección los distingue. En la ejecución siguiente será otra. No se puede apuntar en un papel ni guardar en un archivo, y este número sí.',
+          'En la lista de los objetos van las tres clases mezcladas, y en los arrays, cada clase por su lado. Para que se puedan comparar, cada programa apunta el resultado de una partícula en el puesto que dice su número, y de esa lista, que ya está en el mismo orden en todos, sale la huella. Sin él, dos programas que mueven igual darían huellas distintas solo por haber guardado las cosas de otra manera.',
         ],
       },
       {
-        titulo: 'Lo que llega a ser en el ECS',
+        titulo: 'Una dirección no se puede apuntar en un papel',
         parrafos: [
-          'Aquí es un dato más del [objeto](objeto). En el ECS no hay objeto, y [ese mismo número](ecs/entidad) es lo único que queda de la partícula. [Cuando una se apaga](caso:se-apaga-un-humo) se ve para qué sirve.',
+          'Mientras el programa está en marcha no hay dos objetos en el mismo sitio, y para distinguirlos bastaría con su dirección. Pero la próxima vez estarán en otra, así que en un archivo no serviría de nada, y este número sí.',
+        ],
+      },
+      {
+        titulo: 'En el ECS es lo que queda de la partícula',
+        parrafos: [
+          'Allí no hay ningún [objeto](objeto) del que ser un dato más. Los números de un humo están repartidos por la tabla, y [este](ecs/entidad) es el único que dice de quién son. Hace falta de verdad [cuando uno se apaga y otro ocupa su fila](caso:se-apaga-un-humo).',
         ],
       },
     ],
@@ -118,26 +120,31 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Siete números seguidos, 28 bytes. Dónde está (`x`, `y`), a qué velocidad va (`vx`, `vy`), cuánto la empujan sus vecinas (`fx`, `fy`) y el brillo.',
+          'Aquí está todo lo que hace falta para mover un humo. Son siete `float` seguidos, 28 bytes: dónde está (`x`, `y`), a qué velocidad va (`vx`, `vy`), cuánto lo empujan sus vecinas (`fx`, `fy`) y cuánto brilla.',
         ],
       },
       {
-        titulo: 'Qué se hace con ellos',
+        titulo: 'Las cuentas de un fotograma',
         parrafos: [
-          'A la velocidad se le suma lo que la empujan y se le quita la gravedad, todo dividido entre 128, que son los fotogramas que hay en un segundo. Después se frena, y con la velocidad nueva se cambia la posición. [Las cuentas, con números](caso:un-fotograma-del-ecs), se ven mejor en el ECS. En los cinco moldes son las mismas.',
-          'El brillo está aquí porque lo cambian los choques. Al tocar una pared vuelve a 1, y si no la toca se queda en 127/128 de lo que era.',
+          'Un segundo tiene aquí 128 fotogramas, y en cada uno se hace la parte que le toca. A la velocidad se le suma lo que empujan las vecinas y se le quita la gravedad, las dos cosas divididas entre 128. Luego se frena, y con la velocidad que ha quedado se cambia la posición. En los cinco moldes son las mismas cuentas, pero donde mejor se ven, y [con números](caso:un-fotograma-del-ecs), es en el ECS, que las hace por separado.',
         ],
       },
       {
-        titulo: 'Con quién viajan',
+        titulo: 'El brillo está aquí por los choques',
         parrafos: [
-          'La memoria llega a la caché en líneas de 64 bytes. Con estos 28 vienen casi siempre [el identificador](objeto/id), [el color](objeto/dibujo) y [el bulto](objeto/volumen), [que nadie ha pedido](caso:lo-que-se-lee).',
+          'Parece cosa de quien pinta, pero quien sabe si la partícula ha dado contra una pared es quien la mueve. Al tocarla vuelve a 1, y mientras no toque ninguna se queda en cada fotograma en 127/128 de lo que era, así que se va apagando.',
         ],
       },
       {
-        titulo: 'Los mismos en otros sitios',
+        titulo: 'Lo que llega con ellos sin haberlo pedido',
         parrafos: [
-          'Son los de [la fila](fila/datos) y los de [los arrays](arrays/otros), con los mismos bits. Cambia lo que tienen al lado y cómo se sabe que son de un humo.',
+          'La memoria viene a la caché en líneas de 64 bytes, y este objeto mide 56. Con estos 28 vienen casi siempre [el identificador](objeto/id), [el color](objeto/dibujo) y [el bulto](objeto/volumen), [que el movimiento no usa](caso:lo-que-se-lee).',
+        ],
+      },
+      {
+        titulo: 'Los mismos bits en otros moldes',
+        parrafos: [
+          'Estos siete números están también en [la fila](fila/datos) y en [los arrays](arrays/otros), y no cambia ni uno de sus bits. Lo que cambia es qué tienen al lado y cómo se sabe que son de un humo.',
         ],
       },
     ],
@@ -147,25 +154,21 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'El color y la edad, dos números de 4 bytes. Los lee quien pinta la pecera. El bucle que mueve no los toca.',
+          'El color y la edad, dos números de 4 bytes. Los lee quien pinta la pecera, y el bucle que mueve las partículas pasa por encima de ellos sin tocarlos.',
         ],
       },
       {
-        titulo: 'Por qué están aquí',
+        titulo: 'Bien puestos para quien lee el programa',
         parrafos: [
-          'Una clase junta lo que es de la misma cosa, y el color es de esta partícula. Quien lee el programa lo encuentra donde lo buscaría.',
-          'La caché no sabe de quién es cada cosa y se trae los bytes que están juntos. Estos 8 van con [los que sí se usan](objeto/movimiento), y [ocupan un sitio](caso:lo-que-se-lee) que no aprovecha nadie.',
+          'Una clase junta lo que es de la misma cosa, y el color es de esta partícula, así que cualquiera lo buscaría aquí. La caché no entiende de eso. Se trae los bytes que están juntos, sean de lo que sean, y estos 8 van pegados a [los que sí se usan](objeto/movimiento).',
         ],
       },
       {
-        titulo: 'Cuánto estorban',
+        titulo: 'Ocho megas de paseo en cada fotograma',
         parrafos: [
-          'Con un millón de partículas son 8 MB que se pasean en cada fotograma. Si se llevan a un array aparte, el bucle que mueve deja de traerlos. Es lo que hace [el molde de los arrays](arrays) con todo lo que no necesita.',
+          'Es lo que suman con un millón de partículas, y [nadie los aprovecha](caso:lo-que-se-lee) al mover. Si el color y la edad se llevan a un array aparte, el bucle deja de traerlos, y eso es lo que hace [el molde de los arrays](arrays) con todo lo que no necesita.',
+          'Quitarlos del todo no se puede. La partícula se movería igual, pero al llegar el momento de pintarla no se sabría de qué color es.',
         ],
-      },
-      {
-        titulo: 'Si se quitaran',
-        parrafos: ['La partícula se movería igual, y al pintarla no se sabría de qué color.'],
       },
     ],
   },
@@ -174,25 +177,21 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Dos `float` que solo tiene el humo. Son lo que hace falta para pintarlo, y van al final del [objeto](objeto).',
+          'Dos `float` que solo tiene el humo y que dicen cuánto abulta. Los usa quien pinta, y van al final del [objeto](objeto), detrás de lo que comparten todas las partículas.',
         ],
       },
       {
-        titulo: 'Por qué al final',
+        titulo: 'La x está en el byte 12 en las tres clases',
         parrafos: [
-          'El compilador coloca primero lo que tienen todas las partículas, siempre en los mismos bytes, y después lo de cada clase. Quien tiene un puntero a una partícula cualquiera encuentra la `x` en el byte 12, sea humo o sea chispa.',
+          'El compilador coloca primero lo que se hereda, siempre en los mismos bytes, y después lo que añade cada clase. Así, quien tiene un puntero a una partícula cualquiera encuentra la `x` sin preguntar si es de un humo o de una chispa. Con lo propio delante, la de un trozo de metralla empezaría 8 bytes más allá que la de un humo, porque tiene dos números más.',
         ],
       },
       {
-        titulo: 'En las otras clases',
+        titulo: 'Cada clase acaba donde le hace falta',
         parrafos: [
-          'Una chispa tendría aquí un solo número, la estela, y 4 bytes de relleno para que el objeto mida un múltiplo de 8. Un trozo de metralla tiene cuatro, y llega a 64 bytes.',
-          'Como cada uno va suelto, a nadie le importa cuánto mide el de al lado. En la fila sí, y [hay que reservar para el mayor](caso:una-fila-para-las-tres).',
+          'Una chispa tendría aquí un solo número, la estela, y 4 bytes de relleno, porque un objeto que empieza por una dirección tiene que medir un múltiplo de 8. Un trozo de metralla tiene cuatro números y llega a los 64 bytes.',
+          'Como van sueltos, a ninguno le importa cuánto mide el de al lado. En la fila sí importa, y [hay que reservar para el mayor](caso:una-fila-para-las-tres).',
         ],
-      },
-      {
-        titulo: 'Quién los echaría de menos',
-        parrafos: ['Quien pinta. [El movimiento](objeto/movimiento) no los nombra.'],
       },
     ],
   },
@@ -201,31 +200,31 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Los 60 bytes de un elemento del vector. La partícula siguiente empieza 60 bytes más allá, sea de la clase que sea.',
+          'Un elemento del vector, de 60 bytes. El siguiente empieza 60 más allá, sea de la clase que sea.',
         ],
       },
       {
-        titulo: 'Cómo pueden ir seguidas',
+        titulo: 'Un solo trozo de memoria para 6000 partículas',
         parrafos: [
-          'Midiendo todas lo mismo. Lo que cada clase tiene de suyo va en [un hueco que vale para cualquiera](fila/union), y [un número](fila/clase) dice de qué clase es. El vector se pide entonces de una vez. Para 6000 partículas es una petición de memoria, y con [los objetos](objeto) eran 6001.',
+          'Para que puedan ir seguidas, todas miden lo mismo. Lo que cada clase tiene de suyo va en [un hueco donde cabe lo de cualquiera](fila/union), y [un número](fila/clase) dice de cuál es. El vector se pide entonces de una vez, mientras que con [los objetos](objeto) había que ir al montón 6001 veces.',
         ],
       },
       {
-        titulo: 'Cómo se recorre',
+        titulo: 'Recorrerlas es sumar 60',
         parrafos: [
-          'Sumando 60. No hay que ir a buscar a nadie, y como la memoria se lee hacia delante el procesador la va trayendo antes de que se la pidan. El salto a la función sigue ahí, porque hasta leer el número no se sabe cuál es.',
+          'No hay que ir a buscar a ninguna, y como la memoria se lee hacia delante, el procesador la va trayendo antes de que se la pidan. Lo que no se ha ahorrado es el salto, porque hasta que no se lee el número no se sabe a qué función hay que ir.',
         ],
       },
       {
-        titulo: 'Lo que se paga',
+        titulo: 'Se traen 60 bytes para usar 29',
         parrafos: [
-          'De cada 60 bytes [se usan 29](caso:lo-que-se-lee). Con un millón de partículas se recorren 60 MB para leer 29.',
+          '[Los siete números del movimiento y el byte de la clase](caso:lo-que-se-lee) son lo único que mira el bucle, y todo lo demás viene con ellos. Con un millón de partículas se recorren 60 MB para leer 29.',
         ],
       },
       {
-        titulo: 'Cuando hace falta otra clase',
+        titulo: 'Si la clase nueva no cabe, crecen todas',
         parrafos: [
-          'Se escribe su función y se pone en la tabla. Si lo que tiene de suyo no cabe, se agranda la unión, y crecen todas las filas, también las de las chispas.',
+          'Añadir una es escribir su función y ponerla en la tabla, y el bucle ni se entera. Pero si lo que tiene de suyo pasa de 16 bytes hay que agrandar el hueco, y entonces crecen todas las filas, también las de las chispas, [a las que ya les sobraba sitio](caso:una-fila-para-las-tres).',
         ],
       },
     ],
@@ -235,25 +234,25 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Los 40 bytes que tienen todas: el identificador, los siete números del movimiento, el color y la edad. Son los mismos que lleva dentro [el objeto](objeto/movimiento).',
+          'En cualquier fila, sea de la clase que sea, estos 40 bytes significan lo mismo. Son el identificador, los siete números del movimiento, el color y la edad, los mismos que lleva dentro [el objeto](objeto/movimiento).',
         ],
       },
       {
-        titulo: 'Por qué van delante',
+        titulo: 'Van delante para no tener que preguntar la clase',
         parrafos: [
-          'Así están en el mismo sitio en las tres clases. La `x` empieza siempre en el byte 4 de la [fila](fila), y quien solo quiere saber dónde está una partícula no tiene que preguntar qué es.',
+          'La `x` empieza en el byte 4 de la [fila](fila) tanto si es de humo como si es de metralla, porque lo que cambia de una clase a otra está detrás. A quien solo quiere saber dónde está una partícula le basta con eso.',
         ],
       },
       {
-        titulo: 'Lo que se lee y lo que no',
+        titulo: 'De los 40, el movimiento usa 28',
         parrafos: [
-          'Al mover se usan los 28 de los siete números. [El identificador y el color se quedan abajo](caso:lo-que-se-lee), y llegan a la caché con ellos.',
+          'Los otros doce, que son [el identificador, el color y la edad](caso:lo-que-se-lee), llegan a la caché con ellos, porque van pegados.',
         ],
       },
       {
-        titulo: 'Lo que no hay',
+        titulo: 'La fila se puede guardar tal cual en un archivo',
         parrafos: [
-          'Ninguna dirección. Lo que dice qué clase es [está detrás](fila/clase), y es un número pequeño. La fila se puede copiar byte a byte, guardar en un archivo y leer mañana, y sigue diciendo lo mismo. Con [el objeto](objeto/tabla) no se puede hacer.',
+          'En ella no hay ninguna dirección. Lo que dice qué clase es [está detrás](fila/clase), y es un número pequeño, así que se puede copiar byte a byte, guardar y leer mañana, y seguirá diciendo lo mismo. A [un objeto](objeto/tabla) no se le puede hacer eso, porque sus primeros 8 bytes solo valen mientras dura el programa.',
         ],
       },
     ],
@@ -262,31 +261,38 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
   'fila/clase': {
     apartados: [
       {
-        parrafos: ['Un byte con un 1, que quiere decir humo. La chispa es el 0 y la metralla, el 2.'],
-      },
-      {
-        titulo: 'Qué se hace con él',
         parrafos: [
-          'Es un puesto en la tabla de funciones. `COMO[p.clase](p, lado)` lee la dirección que hay en ese puesto y salta a ella. La línea es la misma para las tres clases, y [cambia adónde va el hilo](caso:una-fila-para-las-tres).',
+          'Un byte con un 1, que quiere decir humo. La chispa es el 0 y la metralla, el 2, en el mismo orden en que están sus funciones en la tabla.',
         ],
       },
       {
-        titulo: 'Si el número está mal',
+        titulo: 'Un puesto en una lista de funciones',
         parrafos: [
-          '[Con un 3](caso:un-tres-en-la-tabla) se lee fuera de la tabla. Ahí puede haber cualquier cosa, y el programa salta adonde diga. El compilador no avisa, porque un 3 cabe en un byte como cualquier otro número.',
-          'Con un 2 en un humo es peor de encontrar. El programa sigue, y ese humo cae y rebota como la metralla.',
+          'La línea `COMO[p.clase](p, lado)` va a ese puesto de la tabla, lee la dirección que hay en él y salta allí. Está escrita una sola vez para las tres clases, y lo que cambia de una a otra es [adónde va el hilo](caso:una-fila-para-las-tres).',
         ],
       },
       {
-        titulo: 'Los tres bytes de detrás',
+        titulo: 'Con un 3 se salta a cualquier parte',
         parrafos: [
-          'El número está en el byte 40. Lo que va detrás son `float`, que empiezan en múltiplos de 4, así que [la unión](fila/union) no puede empezar hasta el 44. Entre medias quedan tres bytes sin nada.',
+          'La tabla tiene tres puestos, y [el 3 cae detrás del último](caso:un-tres-en-la-tabla). El programa lee lo que haya allí, lo toma por la dirección de una función y salta a ella. El compilador no avisa, porque en un byte cabe un 3 igual de bien que un 1.',
         ],
       },
       {
-        titulo: 'La misma respuesta en otros moldes',
+        titulo: 'Con un 2, el humo cae como la metralla',
         parrafos: [
-          'En el objeto son [8 bytes que escribe el constructor](objeto/tabla). En el variant es [otro byte](variant/indice), y lo escribe la biblioteca. En los arrays y en el ECS no se guarda, porque [se sabe por el sitio](caso:de-la-suelta-a-la-repartida).',
+          'Este fallo cuesta más de encontrar, porque el 2 sí está en la tabla y el programa sigue como si nada. Un humo que está a 2 del suelo y sube a 1 por segundo llega en un segundo a 2,81. Con [el número de la metralla](caso:un-tres-en-la-tabla), en ese mismo segundo ha bajado a 0,98 y va cayendo a 3 por segundo.',
+        ],
+      },
+      {
+        titulo: 'Tres bytes vacíos para llegar al 44',
+        parrafos: [
+          'Detrás va [la unión](fila/union), que está hecha de `float`, y un `float` tiene que empezar en un múltiplo de 4. El número ocupa el byte 40, así que del 41 al 43 no hay nada.',
+        ],
+      },
+      {
+        titulo: 'Los otros moldes lo dicen de otra manera',
+        parrafos: [
+          'En un objeto son [8 bytes que escribe el constructor](objeto/tabla), y en un variant, [otro byte](variant/indice) que escribe la biblioteca. En los arrays y en el ECS no se guarda, porque [lo dice el sitio donde está cada cosa](caso:de-la-suelta-a-la-repartida).',
         ],
       },
     ],
@@ -296,31 +302,31 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Los 16 bytes para lo que cada clase tiene de suyo. Son de las tres, y en cada [fila](fila) solo está lo de una.',
+          'Dieciséis bytes que valen para lo que tenga de suyo cualquiera de las tres clases. En cada [fila](fila) solo está lo de una.',
         ],
       },
       {
-        titulo: 'Tres cosas en el mismo sitio',
+        titulo: 'Tres cosas que empiezan en el mismo byte',
         parrafos: [
-          'En una unión todo empieza en el mismo byte. En la fila de [una chispa](caso:una-fila-para-las-tres), en el 44 está su estela, y en la de un humo, [su volumen](fila/union/volumen). Los bytes son los mismos y significan una cosa u otra según [la clase](fila/clase).',
+          'En un `struct`, cada dato va detrás del anterior, y en una unión empiezan todos en el mismo sitio. En el byte 44 está la estela si la fila es de [una chispa](caso:una-fila-para-las-tres), y si es de un humo, el primer número de [su volumen](fila/union/volumen). Los bytes son los mismos, y para saber qué quieren decir hay que mirar [la clase](fila/clase).',
         ],
       },
       {
-        titulo: 'Por qué son 16',
+        titulo: 'Los 16 bytes los pide la metralla',
         parrafos: [
-          'Porque un trozo de metralla necesita cuatro números. A la chispa le sobran 12 bytes, y al humo, [ocho](fila/union/sobra). En una pecera de 6000 partículas, con 2000 de cada clase, son 40 000 bytes que no usa nadie.',
+          'Su forma son cuatro números y los llena. A la chispa, que solo tiene uno, le sobran 12, y al humo, [ocho](fila/union/sobra). En una pecera de 6000 partículas, con 2000 de cada clase, hacen 40 000 bytes que no usa nadie.',
         ],
       },
       {
-        titulo: 'Si se lee lo que no es',
+        titulo: 'No avisa si se lee lo que no es',
         parrafos: [
-          'La unión no sabe qué tiene dentro. Quien lea la forma de la metralla en la fila de un humo se encontrará los dos números de su volumen y creerá que son una esquina del trozo. Nadie lo detecta. En el [variant](variant) se detecta.',
+          'Una unión no sabe qué tiene dentro. Quien busque la forma de un trozo de metralla en la fila de un humo se encontrará los dos números de su volumen, los tomará por una esquina del trozo y seguirá adelante sin que nada se queje. En [un variant](variant) habría saltado una excepción.',
         ],
       },
       {
-        titulo: 'Si faltara',
+        titulo: 'Sin ella, cada fila mediría lo suyo',
         parrafos: [
-          'Cada clase mediría lo que necesita y la partícula siguiente ya no estaría 60 bytes más allá. Habría que volver a [pedirlas sueltas](objeto).',
+          'La de una chispa serían 48 bytes, la de un humo 52 y la de un trozo de metralla 60, y ya no se sabría dónde empieza la siguiente. Habría que volver a [pedirlas sueltas](objeto).',
         ],
       },
     ],
@@ -330,25 +336,25 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Los dos `float` del humo, en la primera mitad de [la unión](fila/union). Los mismos que en [el objeto](objeto/volumen).',
+          'Los dos `float` del humo, en la primera mitad de [la unión](fila/union). Son los que en [el objeto](objeto/volumen) iban al final.',
         ],
       },
       {
-        titulo: 'Dónde empieza',
+        titulo: 'Donde empieza este empiezan los otros dos',
         parrafos: [
-          'En el byte 44, igual que la estela de una chispa y la forma de un trozo de metralla. [Pon las tres, una detrás de otra](caso:una-fila-para-las-tres), y verás crecer lo que hay desde el mismo punto.',
+          'La estela de una chispa, el volumen de un humo y la forma de un trozo de metralla salen todos del byte 44 y llegan más o menos lejos. [Pon las tres, una detrás de otra](caso:una-fila-para-las-tres), y verás crecer lo que hay sin que se mueva el principio.',
         ],
       },
       {
-        titulo: 'Quién lo lee',
+        titulo: 'Los bytes no dicen qué son',
         parrafos: [
-          'Quien pinta, y antes tiene que mirar [la clase](fila/clase). Si es un 1, esto es el volumen de un humo. Si es un 2, son los dos primeros números de una forma.',
+          'Quien pinta tiene que ir antes al [número de la clase](fila/clase). Si es un 1, aquí está el volumen de un humo, y si es un 2, los dos primeros números de una forma.',
         ],
       },
       {
-        titulo: 'Si cambia la clase y esto no',
+        titulo: 'Un humo con la forma de otra cosa',
         parrafos: [
-          'Un programa que convierta el humo en metralla escribiendo solo el 2 dejará aquí los números del volumen. La forma que se pinta saldrá de ellos y de lo que haya en [los ocho bytes que sobraban](fila/union/sobra).',
+          'Si alguien [cambia el 1 por un 2](caso:un-tres-en-la-tabla) y no toca nada más, los dos números del volumen siguen aquí. Un humo de volumen 3 y 4 se pintaría como un trozo cuya forma empieza por 3 y 4, y los dos que faltan saldrían de lo que hubiera en [los ocho bytes de detrás](fila/union/sobra).',
         ],
       },
     ],
@@ -357,25 +363,26 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
   'fila/union/sobra': {
     apartados: [
       {
-        parrafos: ['Ocho bytes que en un humo no usa nadie. En un trozo de metralla se usan.'],
-      },
-      {
-        titulo: 'Por qué no se quitan',
         parrafos: [
-          'Las filas dejarían de medir lo mismo. Para encontrar la siguiente habría que guardar en alguna parte dónde empieza cada una, y eso es otra vez [seguir punteros](objeto).',
+          'En la fila de un trozo de metralla estos ocho bytes están llenos. En la de un humo no los usa nadie, y aun así hay que dejarlos.',
         ],
       },
       {
-        titulo: 'Cuántos son',
+        titulo: 'Quitarlos saldría por otros ocho',
         parrafos: [
-          'Con [una fila de cada clase](caso:una-fila-para-las-tres) sobran 12 bytes en la chispa, 8 en el humo y ninguno en la metralla. Son 20 de cada 180, la novena parte.',
-          'Sale a cuenta mientras las clases se parezcan. Con una de 2000 bytes entre ellas, casi toda la memoria de las demás sería esto.',
+          'Si cada fila midiera lo que necesita, ya no bastaría con sumar 60 para llegar a la siguiente, y habría que apuntar en alguna parte dónde empieza cada una. Un puntero mide ocho bytes, así que se ahorrarían estos, se gastarían aquellos y encima habría que [ir a buscar cada partícula](objeto).',
         ],
       },
       {
-        titulo: 'Qué hay escrito en ellos',
+        titulo: 'La novena parte de la pecera',
         parrafos: [
-          'Lo que hubiera. La fila se crea con `{}`, y eso solo asegura que quede a cero el primer miembro de [la unión](fila/union), que es la estela. Quien lea aquí puede encontrar restos de otra cosa.',
+          'Con [una fila de cada clase](caso:una-fila-para-las-tres) sobran 12 bytes en la chispa, 8 en el humo y ninguno en la metralla, que son 20 de cada 180. Compensa porque las tres se parecen. Con una clase de 2000 bytes entre ellas, casi toda la memoria de las demás estaría vacía.',
+        ],
+      },
+      {
+        titulo: 'Puede haber restos de otra cosa',
+        parrafos: [
+          'La fila se crea con `{}`, y eso solo asegura que quede a cero el primer miembro de [la unión](fila/union), que es la estela. De estos ocho bytes no promete nada, así que quien los lea se puede encontrar con lo que hubiera antes en ese trozo de memoria.',
         ],
       },
     ],
@@ -385,31 +392,31 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Los 60 bytes de un `std::variant` que guarda una chispa, un humo o un trozo de metralla. El compilador sabe cuáles son las tres, porque están escritas en el tipo.',
+          'Un `std::variant` de 60 bytes en el que puede haber una chispa, un humo o un trozo de metralla. El compilador sabe que no hay más posibilidades, porque las tres están escritas en el tipo.',
         ],
       },
       {
-        titulo: 'Qué cambia respecto a la fila',
+        titulo: 'El número lo cuida la biblioteca',
         parrafos: [
-          'Por dentro es casi [la misma](fila): [un valor](variant/humo), [lo que falta hasta el mayor](variant/sobra) y [un número](variant/indice). Cambia quién los cuida. La biblioteca escribe el número a la vez que el valor, y si se pide lo que no hay se nota: `std::get<0>` de un variant con un humo lanza una excepción.{norma §22.6.5, párr. 4}',
+          'Por dentro se parece mucho a [la fila](fila), con [un valor](variant/humo), [lo que falta hasta el mayor](variant/sobra) y [un número](variant/indice) que dice cuál hay. Pero aquí el número y el valor se escriben a la vez y no pueden decir cosas distintas. Y si se pide lo que no hay, se nota: `std::get<0>` busca una chispa, y en un variant con un humo lanza una excepción.{norma §22.6.5, párr. 4}',
         ],
       },
       {
-        titulo: 'Cómo se mueve',
+        titulo: 'Las cuentas están dentro del bucle',
         parrafos: [
-          'Con `std::visit`. GCC compara el número y, detrás de cada comparación, deja escritas las cuentas de esa clase, sin saltar a ninguna función. Son 44 instrucciones por partícula, y con la tabla de funciones, 64.',
+          'Para mover la partícula se usa `std::visit`, que mira cuál de las tres hay y llama a lo que le toca. GCC lo compila comparando el número y dejando escritas, detrás de cada comparación, las cuentas de esa clase, de manera que no hay que saltar a ninguna función. Son 44 instrucciones por partícula, y con la tabla de funciones eran 64.',
         ],
       },
       {
-        titulo: 'Por qué 60 bytes',
+        titulo: 'Un jefe de 2000 bytes hincha a todas las chispas',
         parrafos: [
-          'La alternativa mayor mide 56, el número ocupa 1 y el relleno, 3. [Da igual cuál esté dentro](caso:una-fila-para-las-tres). En el programa que mide los tamaños se mete en la lista un jefe de 2000 bytes, y cada chispa pasa de 40 a 2004.',
+          'El tamaño lo pone la alternativa mayor. Son 56 bytes, uno para el número y tres de relleno, y [da igual cuál esté dentro](caso:una-fila-para-las-tres). Si se metiera en la lista a un jefe de 2000 bytes, cada chispa pasaría de 60 a 2004 aunque no hubiera ningún jefe en la pecera.',
         ],
       },
       {
-        titulo: 'Lo que pide a cambio',
+        titulo: 'Otra clase obliga a compilar de nuevo',
         parrafos: [
-          'Tener la lista completa al compilar. Una clase más obliga a cambiar el tipo y a volver a compilar todo lo que lo use. A [los objetos](objeto) no les hace falta.',
+          'La lista tiene que estar completa cuando se compila. Para añadir una clase hay que cambiar el tipo y volver a compilar todo lo que lo use, cuando a [los objetos](objeto) se les puede poner una más con el programa en marcha.',
         ],
       },
     ],
@@ -419,26 +426,25 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Un humo completo, de tipo `Una<HUMO, 2>`, desde el primer byte del [variant](variant). Son 48 bytes, los datos y el volumen. No tiene tabla de funciones ni sabe que está metido en otra cosa.',
+          'Desde el primer byte del [variant](variant) hay un humo entero, de tipo `Una<HUMO, 2>`, con sus 40 bytes de datos y los 8 del volumen. No lleva tabla de funciones ni sabe que está metido en otra cosa.',
         ],
       },
       {
-        titulo: 'Cómo se llega a él',
+        titulo: 'Una versión de la lambda para cada clase',
         parrafos: [
-          '`std::visit` mira [el número](variant/indice) y le pasa este humo a la lambda, sin copiarlo. Como la lambda está escrita con `auto&`, el compilador hace una versión para cada una de las tres clases.',
+          '`std::visit` mira [el número](variant/indice) y le pasa este humo a la lambda, sin copiarlo. Como en ella pone `auto&`, que vale para cualquier tipo, el compilador hace tres versiones, y en la del humo ya está decidido que hay que frenarlo.',
         ],
       },
       {
-        titulo: 'Cuando se guarda otra cosa',
+        titulo: 'Al guardar otra cosa, este deja de existir',
         parrafos: [
-          'El sitio es el mismo. [Con un trozo de metralla](caso:una-fila-para-las-tres) se llena hasta el byte 56, y con una chispa se quedaría en el 44. El humo que había deja de existir.',
+          'El sitio es el mismo para las tres. [Con un trozo de metralla](caso:una-fila-para-las-tres) se llena hasta el byte 56, y con una chispa se quedaría en el 44. Antes de construir lo nuevo se destruye lo que había, y por eso un variant nunca tiene dos.',
         ],
       },
       {
-        titulo: 'Cuando no queda nada',
+        titulo: 'A veces se queda sin ninguno',
         parrafos: [
-          'Puede pasar que al construir el valor nuevo salte una excepción. El viejo ya no está, y el variant se queda sin ninguno de los tres. Entonces su número es `variant_npos`{norma §22.6.3.6, párr. 3}, y `std::visit` lanza otra excepción si se lo encuentra.{norma §22.6.7, párr. 7}',
-          'Aquí no ocurre. Una partícula son números, y copiar números no falla.',
+          'Puede pasar que el valor viejo ya no esté y que, al construir el nuevo, salte una excepción. Entonces el número pasa a ser `variant_npos`,{norma §22.6.3.6, párr. 3} y si `std::visit` se lo encuentra, lanza otra.{norma §22.6.7, párr. 7} En esta pecera no ocurre, porque una partícula está hecha de números y copiar números no puede fallar.',
         ],
       },
     ],
@@ -448,25 +454,25 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Los ocho bytes que van desde donde acaba [el humo](variant/humo), en el 48, hasta donde acabaría la alternativa más larga, en el 56.',
+          '[El humo](variant/humo) acaba en el byte 48 y un trozo de metralla llegaría hasta el 56. Estos ocho bytes son la diferencia.',
         ],
       },
       {
-        titulo: 'Por qué se reservan',
+        titulo: 'El sitio se guarda por si llega la mayor',
         parrafos: [
-          'Un variant puede cambiar de alternativa sin mudarse a otro sitio. Para eso tiene que caber la mayor desde el principio, [aunque luego no llegue nunca](caso:una-fila-para-las-tres).',
+          'Un variant puede cambiar de alternativa sin mudarse a otra parte, y para eso la más grande tiene que caber desde el principio, [aunque luego no llegue nunca](caso:una-fila-para-las-tres).',
         ],
       },
       {
-        titulo: 'Por qué el número no va aquí',
+        titulo: 'El número no puede aprovechar el hueco',
         parrafos: [
-          'Con un humo cabría. Con un trozo de metralla no, porque llena los 56 bytes, y [el número](variant/indice) tiene que estar siempre en el mismo sitio: hay que leerlo antes de saber qué hay. Por eso va detrás de la mayor.',
+          'Con un humo cabría de sobra, pero un trozo de metralla llena los 56 bytes. Y [el número](variant/indice) tiene que estar siempre en el mismo sitio, porque hay que leerlo antes de saber qué hay, así que va detrás de la mayor.',
         ],
       },
       {
-        titulo: 'Cuándo se convierte en un problema',
+        titulo: 'Guardar al jefe aparte lo arregla',
         parrafos: [
-          'Cuando una alternativa es mucho más grande que las otras. Con un jefe de 2000 bytes en la lista, a una chispa de estas, que mide 44, le sobrarían 1956. Se arregla guardando al jefe aparte y poniendo en la lista un puntero.',
+          'Con un jefe de 2000 bytes en la lista, a una chispa de estas, que mide 44, le sobrarían 1956. Si en la lista se pone un puntero al jefe en vez del jefe, el variant se queda en 64, solo cuatro más que ahora, y esos cuatro son porque un puntero tiene que empezar en un múltiplo de 8. A cambio, para mover al jefe hay que seguirlo.',
         ],
       },
     ],
@@ -476,31 +482,32 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Un byte que dice cuál de las tres hay, en el orden en que están escritas en el tipo. La 0 es la chispa; la 1, el humo; la 2, la metralla.',
+          'Un byte que dice cuál de las tres hay, contando desde cero y en el orden en que están escritas en el tipo. Es un 1 porque el humo es la segunda, y sin él habría 56 bytes que nadie sabría de qué son.',
         ],
       },
       {
-        titulo: 'Quién lo escribe',
+        titulo: 'Se puede leer, pero no escribir',
         parrafos: [
-          'La biblioteca, a la vez que [el valor](variant/humo). Quien programa lo puede leer con `index()` y no tiene cómo cambiarlo. [Un 3 aquí](caso:un-tres-en-la-tabla) no se puede escribir, y en [la fila](fila/clase) sí.',
+          'Lo pone la biblioteca a la vez que [el valor](variant/humo). Quien programa puede mirarlo con `index()` y no tiene ninguna manera de cambiarlo sin guardar otra cosa, así que [el 3 que en la fila hacía saltar a cualquier parte](caso:un-tres-en-la-tabla) aquí no lo puede escribir nadie.',
         ],
       },
       {
-        titulo: 'Qué hace `std::visit` con él',
+        titulo: 'Con tres alternativas bastan dos comparaciones',
         parrafos: [
-          'GCC, con tres alternativas, lo compara con uno y con dos, y detrás de cada comparación están las cuentas de esa clase. La norma no dice cómo se tiene que hacer, y otro compilador puede usar una tabla.',
-          'Una comparación también es un salto, y el procesador también lo adivina. Con 10 000 partículas de clases al azar se aprende la fila y tarda 8,9 ns en cada una. Con 100 000 ya no puede, y son 18,8.',
+          'GCC lo compara con uno y con dos, y detrás de cada comparación deja las cuentas de esa clase. La norma no dice cómo se tiene que hacer `std::visit`, así que otro compilador puede usar una tabla de funciones como la de [la fila](fila/clase).',
         ],
       },
       {
-        titulo: 'Por qué está al final',
+        titulo: 'El procesador se aprende la fila si es corta',
         parrafos: [
-          'La biblioteca de GCC lo pone detrás de [la alternativa mayor](variant/sobra). Los tres bytes de relleno que lleva después son para que el variant siguiente empiece en un múltiplo de 4.',
+          'Una comparación también es un salto, y también hay que adivinarlo. Con 10 000 partículas de clases al azar, el procesador ha pasado tantas veces por la misma fila que ya sabe lo que viene, y tarda 8,9 ns en cada una. Con 100 000 no le da para tanto y son 18,8.',
         ],
       },
       {
-        titulo: 'Si faltara',
-        parrafos: ['Habría 56 bytes y nadie sabría de qué son.'],
+        titulo: 'Al final, detrás de la mayor',
+        parrafos: [
+          'Es donde lo pone la biblioteca de GCC, pasada [la alternativa más larga](variant/sobra). Le siguen tres bytes vacíos para que el variant de al lado empiece en un múltiplo de 4.',
+        ],
       },
     ],
   },
@@ -509,26 +516,32 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'El mismo humo, repartido. [Su `x`](arrays/x/este) está en el array de las `x`, su `y` en el de las `y`, y así con los once campos que tiene la partícula completa. No hay ningún sitio de la memoria que sea este humo.',
+          'No hay ningún sitio de la memoria que sea este humo. [Su `x`](arrays/x/este) está en el array de las `x`, su `y` en el de las `y`, y así con los once campos que tiene la partícula completa.',
         ],
       },
       {
-        titulo: 'Por qué no se guarda la clase',
+        titulo: 'La clase se mira una vez, al crearlo',
         parrafos: [
-          'Estos arrays son los del humo. Las chispas tienen los suyos, y la metralla también. Se preguntó una vez, al crearlo, y [el bucle ya no pregunta nada](caso:de-la-suelta-a-la-repartida).',
-          'Nikolov hizo lo mismo con las animaciones de una página web: un vector para cada propiedad, y las paradas en otra lista, para no tener que preguntar una a una si están en marcha.{nikolov pp. 29-31}',
+          'Estos arrays son los del humo, y las chispas y la metralla tienen los suyos. Cuando nace una partícula se decide en cuáles va, y desde entonces [el bucle no pregunta nada](caso:de-la-suelta-a-la-repartida).',
+          'Nikolov hizo lo mismo con las animaciones de una página web. Puso un vector para cada propiedad y guardó las paradas en otra lista, y así no tenía que ir preguntando una a una si estaban en marcha.{nikolov pp. 29-31}',
         ],
       },
       {
-        titulo: 'Lo que se gana al leer',
+        titulo: 'No llega ni un byte de más',
         parrafos: [
-          '[Se traen 28 bytes y se usan los 28](caso:lo-que-se-lee). El programa del capítulo cuenta 0,44 líneas de caché por partícula, menos que ninguna otra forma.',
+          'Para mover un humo [se traen 28 bytes y se usan los 28](caso:lo-que-se-lee), porque al lado de cada número está el del humo siguiente. El programa del capítulo cuenta 0,44 líneas de caché por partícula, menos de la mitad que con cualquier otra forma.',
         ],
       },
       {
-        titulo: 'Lo que se pierde',
+        titulo: 'Borrar uno es borrarlo de once sitios',
         parrafos: [
-          'Mirar una partícula entera es ir a once sitios. Y al añadir una clase hay que tocar el programa en cinco. Si se olvida uno, el compilador solo avisa cuando faltan los arrays. Con los otros cuatro compila, y las partículas salen mal.',
+          'También hay que ir a los once para crearlo o para mirarlo entero. Nada obliga a acordarse de todos, y [el array que se olvida](caso:olvidar-un-array) deja de ir a la par con los demás sin que el programa se entere.',
+        ],
+      },
+      {
+        titulo: 'Cinco sitios que tocar para añadir una clase',
+        parrafos: [
+          'Para tener brasas hace falta que alguien declare sus arrays, los llene, los mueva, los lea y les ponga los empujones. El compilador solo protesta si falta lo primero. Con cualquiera de los otros cuatro compila, y las partículas salen mal. Si lo que falta es moverlas, se quedan flotando.',
         ],
       },
     ],
@@ -537,24 +550,26 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
   'arrays/x': {
     apartados: [
       {
-        parrafos: ['Una línea de caché: 64 bytes con la `x` de 16 humos seguidos.'],
-      },
-      {
-        titulo: 'Por qué se cuenta de 64 en 64',
         parrafos: [
-          'Porque la memoria no da menos. Al pedir [la `x` de un humo](arrays/x/este) llega la línea entera, y lo que viene de más son las de los quince siguientes, que el bucle va a leer enseguida.',
+          'Un trozo de 64 bytes del array de las `x`, con las de 16 humos seguidos. Es lo que mide una línea de caché.',
         ],
       },
       {
-        titulo: 'Comparada con la fila',
+        titulo: 'La memoria no da menos de una línea',
         parrafos: [
-          'Para mover 16 humos guardados en [filas](fila) hay que traer 16 × 60 = 960 bytes, que son 15 líneas. Aquí hay que traer siete, [una de cada array](arrays/otros), y [se usan enteras](caso:lo-que-se-lee).',
+          'Al pedir [la `x` de un humo](arrays/x/este) llegan también las de los otros quince. Como el bucle las va a leer enseguida, esta vez nada de lo que viene de más se desperdicia.',
         ],
       },
       {
-        titulo: 'Cuatro a la vez',
+        titulo: 'Siete líneas donde la fila necesita quince',
         parrafos: [
-          'Con los números seguidos y del mismo tipo, una sola instrucción puede sumar cuatro. El compilador no lo hace siempre. Con el rebote escrito con `if`, Clang va de uno en uno y gasta 28,5 instrucciones por partícula. Escrito sin ellos, va de cuatro en cuatro y gasta 17,5.',
+          'Mover 16 humos guardados en [filas](fila) es traer 16 × 60 = 960 bytes, que son 15 líneas. Aquí basta con siete, [una de cada array](arrays/otros), y [se usan enteras](caso:lo-que-se-lee).',
+        ],
+      },
+      {
+        titulo: 'Cuatro humos con una sola instrucción',
+        parrafos: [
+          'Los números están seguidos y son del mismo tipo, así que se pueden sumar cuatro de un golpe, aunque el compilador no siempre se atreve. Con el rebote escrito con `if`, Clang va de uno en uno y gasta 28,5 instrucciones por partícula. Escrito sin ellos va de cuatro en cuatro y gasta 17,5, y con 100 000 partículas el tiempo de cada una baja de 8,18 ns a 3,62.',
         ],
       },
     ],
@@ -564,25 +579,26 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Los cuatro bytes de la `x` de nuestro humo. Está en el puesto 5, contando desde cero, y por eso empieza en el byte 20 de [la línea](arrays/x).',
+          'Cuatro bytes, y en ninguno pone de quién son. Es la `x` de nuestro humo porque está en el puesto 5, contando desde cero, y por eso empieza en el byte 20 de [la línea](arrays/x).',
         ],
       },
       {
-        titulo: 'Dónde está lo demás',
+        titulo: 'El mismo puesto en todos los arrays',
         parrafos: [
-          'En el mismo puesto de los otros arrays. `y[5]` es su altura y `vx[5]`, lo deprisa que va de lado. Ese 5 es todo lo que se sabe de él, y con eso se encuentran [los otros seis números](arrays/otros).',
+          'En `y[5]` está su altura, y en `vx[5]`, lo deprisa que va de lado. Con ese 5 se encuentran [los otros seis números](arrays/otros), y no hay nada más que los una.',
         ],
       },
       {
-        titulo: 'Dónde pone que es humo',
+        titulo: 'Es humo por el sitio donde está',
         parrafos: [
-          'En ninguna parte. [Está entre los humos](caso:de-la-suelta-a-la-repartida), y con eso basta.',
+          'No lo pone en ninguna parte. Las chispas tienen sus arrays y la metralla, los suyos, así que [con estar en este ya basta](caso:de-la-suelta-a-la-repartida).',
         ],
       },
       {
-        titulo: 'Cuando se apaga',
+        titulo: 'Cuando se apaga, el último ocupa su puesto',
         parrafos: [
-          'El último humo ocupa el puesto 5, y hay que moverlo en todos los arrays. En el ECS se ve [cómo se hace](caso:se-apaga-un-humo). Si se olvida uno, el humo se queda con la posición de otro. Ningún array se sale de su sitio y el programa sigue como si nada.',
+          'El bucle va del primero al último y no mira si falta alguno, de modo que no se puede dejar un hueco. El último humo se muda al puesto 5, y hay que mudarlo en todos los arrays, como se ve [en las columnas del ECS](caso:se-apaga-un-humo).',
+          '[Si se olvida uno](caso:olvidar-un-array), el que llega se queda ahí con el número del que se ha ido. Ningún puesto se sale de su array, así que el programa sigue como si nada.',
         ],
       },
     ],
@@ -592,31 +608,32 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Los otros seis números del movimiento, cada uno en su array: `y`, las dos velocidades, los dos empujones y el brillo.',
+          'Con la `x` sola no se puede mover [un humo](arrays/x/este). Hacen falta también la `y`, las dos velocidades, los dos empujones y el brillo, y cada cosa está en su array.',
         ],
       },
       {
         titulo: 'Siete lecturas que avanzan juntas',
         parrafos: [
-          'Para mover [un humo](arrays/x/este) hacen falta los siete, así que el bucle lee de siete sitios a la vez. En todos va hacia delante y [en todos lo usa todo](caso:lo-que-se-lee).',
+          'El bucle lleva un solo número de puesto y con él lee de los siete arrays a la vez. En todos va hacia delante, y [en todos usa todo lo que le llega](caso:lo-que-se-lee).',
         ],
       },
       {
-        titulo: 'Los que no se ven',
+        titulo: 'Lo que no se nombra se queda en la memoria',
         parrafos: [
-          'El identificador, el color, la edad y el volumen tienen también su array. El bucle no los nombra y se quedan en la memoria. En [el objeto](objeto/dibujo) venían aunque nadie los quisiera.',
+          'El identificador, el color, la edad y el volumen tienen también su array, aunque no esté dibujado. Como el bucle no los menciona, no viene ninguno, mientras que en [el objeto](objeto/dibujo) llegaban sin que nadie los quisiera.',
         ],
       },
       {
-        titulo: 'Un bucle para cada clase',
+        titulo: 'Un bucle hecho a medida de cada clase',
         parrafos: [
-          'La función es una plantilla y recibe la regla de la clase entre los ángulos: `mueve_todas<HUMO>`. Al compilar ya se sabe que el humo se frena, y esa pregunta no se repite en cada vuelta.',
+          'La función es una plantilla, y la regla de la clase va entre los ángulos: `mueve_todas<HUMO>`. Cuando el compilador hace la del humo ya sabe que hay que frenar, así que esa pregunta no se repite en cada vuelta.',
         ],
       },
       {
-        titulo: 'Si uno se queda corto',
+        titulo: 'Un array olvidado descoloca a los que nazcan después',
         parrafos: [
-          'Quien cree un humo tiene que añadir su número a los siete. Si se olvida del brillo, ese array mide uno menos, y desde ahí el puesto de un humo ya no es el mismo en todos. Compila sin avisos.',
+          'Hay siete humos, se apaga el 5 y alguien se olvida de mudar [la altura del último](caso:olvidar-un-array), que se queda con la del 5. El array de las alturas tiene ahora un número más que los otros, y por eso el humo siguiente se pintará a la altura del 6, y el que venga detrás, a la del 7.',
+          'Al crear pasa lo mismo del revés. Si se olvida el brillo de uno, ese array mide uno menos, y el puesto de los que nazcan después ya no es el mismo en todos. En los dos casos compila sin un solo aviso.',
         ],
       },
     ],
@@ -626,32 +643,32 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Una fila de la tabla del humo, repartida en ocho columnas. Cada columna guarda una cosa: la posición, la velocidad, el empuje, el brillo, el peso, el rebote, el freno y el número de la entidad.',
+          'Aquí un humo es una fila repartida en ocho columnas. En una está su posición, en otra su velocidad, y en las demás, el empuje, el brillo, el peso, el rebote, el freno y el número de la entidad.',
         ],
       },
       {
-        titulo: 'Qué es un humo aquí',
+        titulo: 'La palabra «humo» no sale en el programa',
         parrafos: [
-          'Nada que esté escrito en el programa. Hay una tabla cuyas filas pesan −0,5 y tienen [freno](ecs/freno), y a lo que se mueve así lo llamamos humo.',
+          'Hay una tabla cuyas filas pesan −0,5 y tienen [freno](ecs/freno). Lo que está en ella sube y se va parando, y a eso lo llamamos humo nosotros.',
         ],
       },
       {
-        titulo: 'Quién lo mueve',
+        titulo: 'Cuatro sistemas hacen el trabajo de una función',
         parrafos: [
-          'Los sistemas. Cada uno pide unas columnas y recorre todas las tablas que las tengan. [En un fotograma pasan cuatro](caso:un-fotograma-del-ecs), que son caer, frenar, avanzar y rebotar.',
+          'Cada uno pide unas columnas y recorre todas las tablas que las tengan, sin saber qué partículas hay en ellas. [En un fotograma pasan cuatro](caso:un-fotograma-del-ecs), caer, frenar, avanzar y rebotar, y entre todos hacen las mismas cuentas que [en los otros moldes](objeto/movimiento) se hacían de una vez.',
         ],
       },
       {
-        titulo: 'Lo que cuesta repartirlo',
+        titulo: 'La misma columna se trae más de una vez',
         parrafos: [
-          '[La velocidad](ecs/velocidad) la escribe un sistema y la leen los siguientes. Con 2000 partículas por tabla, cuando la necesita el segundo ya no está en la caché y hay que traerla otra vez. Salen 0,94 líneas por partícula, y con [un array por campo](arrays), 0,44.',
+          '[La velocidad](ecs/velocidad) la escribe un sistema y la leen los siguientes. Con 2000 partículas por tabla, cuando le toca al segundo ya no está en la caché y hay que volver a la memoria a por ella, así que salen 0,94 líneas por partícula, y con [un array por campo](arrays), 0,44.',
           'Nystrom avisa de otro precio. Crear una cosa hecha de trozos es más complicado, y que un trozo se entere de lo que hace otro, también.{gpp «Keep in Mind»}',
         ],
       },
       {
-        titulo: 'Lo que se gana',
+        titulo: 'Para tener brasas basta una línea',
         parrafos: [
-          'Una partícula nueva es otra combinación. Las brasas del capítulo caen despacio y se frenan, y para tenerlas basta una línea, donde se crea su tabla.',
+          'Es la que crea su tabla. Las brasas del capítulo caen despacio y se frenan, y eso es otra combinación de las mismas columnas, así que los cuatro sistemas ya saben moverlas.',
         ],
       },
     ],
@@ -661,25 +678,25 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'La `x` y la `y` de cada humo, juntas. Son 8 bytes, y en una línea de caché caben las de ocho humos.',
+          'La `x` y la `y` de cada humo van juntas y ocupan 8 bytes, así que en una línea de caché caben las de ocho humos.',
         ],
       },
       {
-        titulo: 'Por qué juntas',
+        titulo: 'Quien quiere una quiere la otra',
         parrafos: [
-          'Quien necesita una necesita la otra, tanto para mover como para pintar. Con [un array para cada una](arrays/x) se lee de dos sitios, y así, de uno. A cambio, para sumar cuatro `x` de golpe hay que separarlas antes de las `y`.',
+          'Las dos hacen falta tanto para mover como para pintar. Con [un array para cada una](arrays/x) se lee de dos sitios, y de esta manera, de uno solo.',
         ],
       },
       {
-        titulo: 'Quién la cambia',
+        titulo: 'A quien avanza no le estorba que estén mezcladas',
         parrafos: [
-          'Dos sistemas. [Avanzar](caso:un-fotograma-del-ecs) le suma [la velocidad](ecs/velocidad) dividida entre 128, y rebotar la vuelve a meter en la pecera si se ha salido. Quien pinta solo la lee.',
+          'A la `x` y a la `y` se les hace lo mismo, sumarles [su velocidad](ecs/velocidad) dividida entre 128, y por eso se pueden coger cuatro números seguidos, los de dos humos, y sumarlos de un golpe. En otros sistemas sí hay que separarlas antes. Al caer, el peso solo tira de la `y`, y al rebotar hay que juntar lo que les haya pasado a las dos para saber si vuelve el brillo.',
         ],
       },
       {
-        titulo: 'Si se sale por la pared',
+        titulo: 'La pared hace de espejo',
         parrafos: [
-          'Con una `x` de −0,3, rebotar la deja en 0,3, como si la pared fuera un espejo, y le da la vuelta a la velocidad. Al humo le quita además la mitad.',
+          'Después de [avanzar](caso:un-fotograma-del-ecs), un humo se puede haber salido de la pecera. Si su `x` ha llegado a −0,3, rebotar la deja en 0,3 y le da la vuelta a la velocidad, y al humo, además, le quita la mitad.',
         ],
       },
     ],
@@ -688,24 +705,26 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
   'ecs/velocidad': {
     apartados: [
       {
-        parrafos: ['Dos `float` por humo: lo que avanza en un segundo hacia un lado y hacia arriba.'],
+        parrafos: [
+          'Lo que avanza cada humo en un segundo, hacia un lado y hacia arriba. Son dos `float`, y por ellos pasan los cuatro sistemas, aunque el de rebotar solo los toca cuando hay un choque.',
+        ],
       },
       {
         titulo: 'Por aquí se hablan los sistemas',
         parrafos: [
-          'Caer la cambia y la deja escrita. Frenar la lee, la multiplica y la vuelve a escribir. Avanzar la lee otra vez para mover [la posición](ecs/posicion). Ninguno llama a otro. [Cada uno encuentra lo que dejó el anterior](caso:un-fotograma-del-ecs).',
+          'Ninguno llama a otro. Caer la cambia y la deja escrita, frenar la lee, la multiplica y la vuelve a escribir, y avanzar la lee otra vez para mover [la posición](ecs/posicion). [Cada uno se encuentra lo que dejó el anterior](caso:un-fotograma-del-ecs), sin necesidad de saber quién ha sido.',
         ],
       },
       {
-        titulo: 'El orden importa',
+        titulo: 'Frenar antes de caer da otra huella',
         parrafos: [
-          'Partiendo de 1, caer y luego frenar dan 0,99606. Frenar y luego caer dan 0,99609. En la pantalla no se distinguen, y la huella ya es otra. Por eso el orden de los sistemas está escrito en el programa y no se deja a quien llegue antes.',
+          'Un humo que sube a 1 por segundo se queda en 0,99606 si primero cae y luego se frena, y en 0,99609 si es al revés. En la pantalla no se distinguen, pero los bits ya no son los mismos. Por eso el orden de los sistemas está escrito en el programa y no se deja a quien llegue antes.',
         ],
       },
       {
-        titulo: 'Lo que cuesta en la caché',
+        titulo: 'Se cuenta una vez y se trae varias',
         parrafos: [
-          'La usan tres sistemas en tres bucles distintos, y en [un array por campo](arrays/otros) se usa entera en uno solo. En [lo que se lee para mover](caso:lo-que-se-lee) cuenta una vez, pero de la memoria viene varias.',
+          'En [un array por campo](arrays/otros), la velocidad se usa en un solo bucle y ya no vuelve a hacer falta. Aquí la recorren varios, y si la tabla es larga, cuando llega el segundo ya se ha ido de la caché. [Entre lo que hay que leer para mover un humo](caso:lo-que-se-lee) sale una vez, pero de la memoria viene más.',
         ],
       },
     ],
@@ -715,26 +734,25 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Un `float` por humo, y en todos el mismo: 127/128. En cada fotograma, frenar multiplica [la velocidad](ecs/velocidad) por él.',
+          'Un `float` por humo, y en todos el mismo: 127/128. El sistema de frenar multiplica por él [la velocidad](ecs/velocidad) en cada fotograma.',
         ],
       },
       {
-        titulo: 'Cuánto frena',
+        titulo: 'En un segundo se lleva casi dos tercios',
         parrafos: [
-          'En un fotograma, casi nada: [de 1,0039 a 0,9961](caso:un-fotograma-del-ecs). En un segundo son 128 multiplicaciones, y 0,9921875 elevado a 128 da 0,366. Si no hubiera nada más, un humo perdería en un segundo casi dos tercios de su velocidad.',
+          'De un fotograma a otro apenas se nota, porque la velocidad [pasa de 1,0039 a 0,9961](caso:un-fotograma-del-ecs). Pero en un segundo hay 128, y 0,9921875 multiplicado 128 veces por sí mismo da 0,366. Un humo al que no le pasara nada más se quedaría con poco más de un tercio de la velocidad que llevaba.',
         ],
       },
       {
-        titulo: 'Por qué es una columna',
+        titulo: 'Se frenan porque la columna existe',
         parrafos: [
-          'Que exista es lo que dice que estas partículas se frenan. En la tabla de las chispas está vacía, y el bucle da cero vueltas sin haber preguntado a ninguna.',
-          'En las otras formas era una constante del programa y no ocupaba nada. Aquí son 4 bytes por humo para repetir el mismo número. A cambio, cada uno puede tener el suyo.',
+          'En la tabla de las chispas está vacía, así que el bucle da cero vueltas y no ha tenido que preguntarle a ninguna. En las otras formas el freno era una constante del programa y no ocupaba nada. Aquí son 4 bytes por humo para repetir el mismo número, y a cambio cada uno puede tener el suyo.',
         ],
       },
       {
-        titulo: 'Si a una chispa se le pone uno',
+        titulo: 'Una chispa a la que le ponen freno',
         parrafos: [
-          'Pasa a otra tabla, con su peso de chispa y además un freno, y desde el fotograma siguiente se frena. Nadie ha escrito una clase para eso.',
+          'Se muda a otra tabla, donde están las que pesan lo que una chispa y además tienen esta columna, y desde el fotograma siguiente se frena como un humo. Nadie ha tenido que escribir una clase para ella.',
         ],
       },
     ],
@@ -744,24 +762,26 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'El número de la partícula, 4 bytes. En [los objetos](objeto/id) era un dato entre otros. Aquí es la entidad: no hay nada más que la nombre.',
+          'El número de la partícula, de 4 bytes. En [los objetos](objeto/id) era un dato entre otros, y aquí es lo único que la nombra, porque no hay ningún objeto al que señalar.',
         ],
       },
       {
-        titulo: 'Por qué no basta con la fila',
+        titulo: 'La fila cambia de dueño y el número no',
         parrafos: [
-          'Porque las filas cambian de dueño. [Cuando se apaga la 7](caso:se-apaga-un-humo), la 12 se muda a su sitio. Quien tuviera apuntado «el humo de la primera fila» se encontraría con otro. Quien tenga apuntado el 12 lo puede seguir buscando.',
+          '[Cuando se apaga la 7](caso:se-apaga-un-humo), la 12 se muda a su sitio. Quien tuviera apuntado «el humo de la primera fila» se encontraría con otro, mientras que quien tuviera apuntado el 12 lo puede seguir buscando.',
         ],
       },
       {
-        titulo: 'Cómo se la encuentra',
+        titulo: 'Esta columna también se muda',
         parrafos: [
-          'Con el número no se sabe la fila. Hace falta otra lista, que diga en qué tabla y en qué fila está cada entidad, y hay que corregirla en cada mudanza. Este programa no la lleva, porque nadie busca a una partícula suelta.',
+          'Es fácil olvidarla, porque [ningún sistema la lee](caso:lo-que-se-lee) y las partículas se moverían igual. Pero la primera fila tendría los datos de la 12 y pondría que es la 7, que ya se ha apagado.',
         ],
       },
       {
-        titulo: 'Quién la lee',
-        parrafos: ['Ningún sistema. Al mover, es la única columna [que se queda abajo](caso:lo-que-se-lee).'],
+        titulo: 'Para encontrarla hace falta otra lista',
+        parrafos: [
+          'El número no dice en qué fila está. Si alguien tiene que buscar a una partícula en concreto hay que llevar aparte la tabla y la fila de cada una, y corregirlo en cada mudanza. Este programa se lo ahorra, porque a sus partículas solo se las recorre.',
+        ],
       },
     ],
   },

@@ -71,6 +71,8 @@ function destruir(estado: Estado, cual: IdNodo): Transicion<Estado, Suceso> {
       {
         tipo: 'destruido',
         nodo: cual,
+        dentro: suyo?.nombre ?? null,
+        acabado: !despues.muriendo.includes(cual),
         suelta:
           suyo === undefined || suyo.lleva === null
             ? null

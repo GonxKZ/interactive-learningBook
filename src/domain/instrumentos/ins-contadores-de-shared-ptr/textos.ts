@@ -99,11 +99,12 @@ function piezasDe(suceso: Exclude<Suceso, { tipo: 'no-procede' }>): readonly IdP
     case 'contestado':
       return suceso.hay ? [piezaDe(suceso.a), suyo] : [piezaDe(suceso.con)];
     case 'destruido': {
-      const { suelta, devuelve } = suceso;
+      const { dentro, suelta, acabado, devuelve } = suceso;
       return [
         idDeObjeto(suceso.nodo),
-        suyo,
-        ...(suelta === null ? [] : [piezaDe(suelta.nombre), idDeBloque(suelta.nodo)]),
+        ...(acabado ? [suyo] : []),
+        ...(dentro === null ? [] : [piezaDe(dentro)]),
+        ...(suelta === null ? [] : [idDeBloque(suelta.nodo)]),
         ...(devuelve === null ? [] : ['memoria']),
       ];
     }

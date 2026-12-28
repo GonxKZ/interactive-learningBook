@@ -86,12 +86,16 @@ export type Suceso =
   | {
       readonly tipo: 'destruido';
       readonly nodo: IdNodo;
-      /** El puntero que llevaba dentro, que se suelta con él, y a quién llevaba. */
+      /** El puntero que tenía dentro, aunque estuviera vacío. */
+      readonly dentro: string | null;
+      /** Lo que llevaba ese puntero, que se suelta con él. */
       readonly suelta: {
         readonly nombre: string;
         readonly clase: Puntero['clase'];
         readonly nodo: IdNodo;
       } | null;
+      /** Si ha acabado ya, y solo queda su bloque para quien lo mire. */
+      readonly acabado: boolean;
       /** Los bytes que se devuelven a la vez, si el objeto se pidió aparte. */
       readonly devuelve: number | null;
       /** Los que siguen pedidos después, y cuántos miran. */

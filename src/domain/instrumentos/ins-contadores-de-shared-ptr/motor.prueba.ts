@@ -1,13 +1,14 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
-import type { Accion, Configuracion, Estado } from './estado.ts';
+import type { Accion, Configuracion, Estado, Suceso } from './estado.ts';
 import { cuentasDe, perdida } from './cuentas.ts';
 import { mesaDeContadores } from './instrumento.ts';
 import { motor } from './motor.ts';
 
 const UNA: Configuracion = { montaje: 'una', pedida: 'junta', vuelta: 'dueno' };
 const CICLO: Configuracion = { ...UNA, montaje: 'ciclo' };
+const VUELTAS = ['observador', 'dueno'] as const;
 
 const tras = (configuracion: Configuracion, ...acciones: readonly Accion[]): Estado =>
   acciones.reduce((estado, accion) => motor.reducir(estado, accion).estado, motor.iniciar(configuracion));
@@ -31,29 +32,36 @@ const grabado = (ejemplo: string, paso: string): readonly string[] =>
     ?.salida.trimEnd()
     .split('\n') ?? [];
 
-/** Todo lo que puede hacer el lector con los dos nodos, y lo que pasa solo después de cada cosa. */
-function todosLosOrdenes(estado: Estado): readonly string[] {
-  const acciones = motor.alternativas?.(estado) ?? [];
-  if (acciones.length === 0) return [''];
+interface Dado {
+  readonly antes: Estado;
+  readonly despues: Estado;
+  readonly sucesos: readonly Suceso[];
+}
+
+/** Todo lo que puede hacer el lector, y lo que pasa solo después de cada cosa. */
+function historias(antes: Estado): readonly (readonly Dado[])[] {
+  const acciones = motor.alternativas?.(antes) ?? [];
+  if (acciones.length === 0) return [[]];
   return acciones.flatMap((accion) => {
-    const { estado: despues, sucesos } = motor.reducir(estado, accion);
-    const dice = sucesos
-      .map((suceso) => {
-        switch (suceso.tipo) {
-          case 'soltado':
-            return ` | ${suceso.cual}`;
-          case 'destruido':
-            return `, muere ${suceso.nodo}`;
-          case 'devuelto':
-            return `, devuelve ${suceso.nodo}`;
-          default:
-            return ` ${suceso.tipo}`;
-        }
-      })
-      .join('');
-    return todosLosOrdenes(despues).map((resto) => `${dice}${resto}`);
+    const { estado: despues, sucesos } = motor.reducir(antes, accion);
+    return historias(despues).map((resto) => [{ antes, despues, sucesos }, ...resto]);
   });
 }
+
+/** Como lo escribe el programa. */
+const enUnaLinea = (historia: readonly Dado[]): string =>
+  historia
+    .flatMap(({ sucesos }) => sucesos)
+    .map((suceso) =>
+      suceso.tipo === 'soltado'
+        ? ` | ${suceso.cual}`
+        : suceso.tipo === 'destruido'
+          ? `, muere ${suceso.nodo}`
+          : suceso.tipo === 'devuelto'
+            ? `, devuelve ${suceso.nodo}`
+            : ` ${suceso.tipo}`,
+    )
+    .join('');
 
 describe('las dos cuentas', () => {
   it('son las que hay en el bloque de verdad', () => {
@@ -137,10 +145,21 @@ describe('el ciclo', () => {
   });
 
   it('soltado en cualquier orden, muere y se devuelve lo mismo que en el programa', () => {
-    const nuestras = (['observador', 'dueno'] as const).flatMap((vuelta) =>
-      todosLosOrdenes(motor.iniciar({ ...CICLO, vuelta })).map((orden) => `${vuelta}${orden}`),
+    const nuestras = VUELTAS.flatMap((vuelta) =>
+      historias(motor.iniciar({ ...CICLO, vuelta })).map((historia) => `${vuelta}${enUnaLinea(historia)}`),
     );
     expect(nuestras.toSorted()).toEqual(grabado('contadores-del-instrumento', 'ordenes').toSorted());
+  });
+
+  it.each(VUELTAS)('en ninguno cambia nada que no se cite, si `b` es %s', (vuelta) => {
+    for (const { antes, despues, sucesos } of historias(motor.iniciar({ ...CICLO, vuelta })).flat()) {
+      const todas = [...motor.piezas(antes), 'puntero-a-otro', 'puntero-b-otro'];
+      const cambian = todas.filter(
+        (id) => motor.examinar(antes, id)?.valor !== motor.examinar(despues, id)?.valor,
+      );
+      const citadas = sucesos.flatMap((suceso) => motor.narrar(suceso).piezas ?? []);
+      expect([sucesos[0]?.tipo, citadas.toSorted()]).toEqual([sucesos[0]?.tipo, cambian.toSorted()]);
+    }
   });
 
   it('soltar uno de los dos miembros antes de irse también lo arregla', () => {

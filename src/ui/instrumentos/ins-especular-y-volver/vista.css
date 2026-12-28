@@ -91,9 +91,9 @@
     border-radius: 50%;
   }
 
-  /* Encoge para que no abulte más que los otros, así que su borde se dibuja más grueso. */
+  /* Encoge para que no abulte más que los otros. Un borde de 1,5 px se redondea a 1, y encogido sale gris. */
   .apuesta-forma[data-clase='texto'] {
-    --borde: calc(1.5px / 0.8);
+    --borde: 2px;
 
     rotate: 45deg;
     scale: 0.8;

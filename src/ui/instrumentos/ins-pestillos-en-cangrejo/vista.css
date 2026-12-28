@@ -96,6 +96,16 @@
     justify-items: start;
   }
 
+  /* El final del cable, por detrás de la letra y de las pinzas. */
+  .cangrejo__arbol > :not(:first-child) .cangrejo__pagina:not([data-suelta])::before {
+    position: absolute;
+    inset-block: 0 calc(100% - 0.875rem);
+    inset-inline-start: 50%;
+    translate: -50% 0;
+    border-inline-start: 1.25px solid var(--tinta-secundaria);
+    content: '';
+  }
+
   .cangrejo__pagina > small {
     color: var(--tinta-secundaria);
     font-size: inherit;
@@ -115,6 +125,10 @@
     background: var(--papel-elevado);
     font-weight: inherit;
     white-space: nowrap;
+  }
+
+  .cangrejo__pagina[data-caben='4'] > b {
+    padding-inline: 0.1875rem;
   }
 
   .cangrejo__pagina[data-suelta] > b {

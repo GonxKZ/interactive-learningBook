@@ -121,6 +121,7 @@ function UnaPagina({ id, donde, estado, pieza }: Con & { readonly id: string; re
   return (
     <span
       className="cangrejo__pagina"
+      data-caben={estado.arbol.caben}
       data-suelta={cuelga(estado, id) ? undefined : ''}
       style={sitio}
       {...pieza(idDePagina(id))}

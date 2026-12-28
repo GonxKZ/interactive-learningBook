@@ -5,7 +5,7 @@ import type { Accion, Estado, Suceso } from './hilos.ts';
 import { conMayuscula, idDeHilo, idDePagina, lasPaginas } from './piezas.ts';
 
 function alCoger({ hilo, pagina, modo, hijo, llena }: Suceso & { readonly tipo: 'coge' }): string {
-  const coge = `coge la ${pagina}${modo === 'leer' ? ' para leer' : ', y mientras la tenga no entra nadie más'}.`;
+  const coge = `coge la ${pagina} para ${modo}.`;
   if (hijo !== null)
     return `${coge} Tiene que ir por la ${hijo}.${llena ? ` La ${pagina} está llena, así que no va a soltar las de arriba.` : ''}`;
   if (!hilo.startsWith('mete') || pagina === 'raíz') return coge;

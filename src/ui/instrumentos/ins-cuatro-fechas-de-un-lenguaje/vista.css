@@ -57,7 +57,8 @@
     background: none;
     color: var(--tinta);
     font: inherit;
-    white-space: nowrap;
+    text-align: center;
+    text-wrap: balance;
   }
 
   button.trenza-columna {
@@ -239,7 +240,8 @@
 
     .trenza-columna {
       writing-mode: vertical-rl;
-      padding-block: 0.25rem;
+      max-inline-size: 5.5em;
+      padding-inline: 0.1875rem;
     }
 
     .trenza-ficha {

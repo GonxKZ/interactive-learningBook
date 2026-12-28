@@ -5,6 +5,7 @@ import type { Motor, Transicion } from '#dominio/laboratorios/nucleo/motor.ts';
 import { calcular } from './evaluador.ts';
 import type { Apunte, Definicion, Fallo, Historia, Regla } from './evaluador.ts';
 import { NIL, escribir, leer, limpiar, seLee } from './expresion.ts';
+import type { Expresion } from './expresion.ts';
 import { enCodigo, escribirValor, examinar, listaDe, pilaDe, recorrer, todas } from './piezas.ts';
 
 export interface Configuracion {
@@ -97,10 +98,15 @@ const saltando = (saltadas: number): string =>
       ? 'después de pasar por otra pareja'
       : `después de pasar por otras ${saltadas} parejas`;
 
-function contar({ hecho }: Apunte): string {
+/** Lo que se empieza a calcular. Lo primero es el programa entero, y ya se ve escrito. */
+const loQueEmpieza = (expresion: Expresion, { pila }: Apunte): string =>
+  pila.length === 1 ? 'el programa' : enCodigo(escribir(expresion));
+
+function contar(apunte: Apunte): string {
+  const { hecho } = apunte;
   switch (hecho.tipo) {
     case 'empieza':
-      return `Para saber cuánto vale ${enCodigo(escribir(hecho.expresion))} hay que calcular antes lo que lleva dentro.`;
+      return `Para saber cuánto vale ${loQueEmpieza(hecho.expresion, apunte)} hay que calcular antes lo que lleva dentro.`;
     case 'tal-cual':
       return `${enCodigo(escribir(hecho.expresion))} está citado y no se calcula. Vale lo que pone.`;
     case 'se-lleva-la-lista':
@@ -140,7 +146,7 @@ function anunciar(apunte: Apunte | undefined): string {
   const { hecho } = apunte;
   switch (hecho.tipo) {
     case 'empieza':
-      return `Empieza con ${enCodigo(escribir(hecho.expresion))}`;
+      return `Empieza con ${loQueEmpieza(hecho.expresion, apunte)}`;
     case 'tal-cual':
       return `Coge tal cual ${enCodigo(escribir(hecho.expresion))}`;
     case 'se-lleva-la-lista':

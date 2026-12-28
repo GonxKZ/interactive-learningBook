@@ -23,8 +23,8 @@ type Props = PropsDeVista<typeof mesaDeLasFechas>;
 const COLUMNAS: Readonly<Record<Fecha, string>> = {
   invencion: 'empezó',
   primera: 'funcionó',
-  norma: 'norma',
-  adopcion: 'fuera',
+  norma: 'tuvo norma',
+  adopcion: 'se usó fuera',
 };
 /** Los puntos del dibujo de los hilos: lo que mide a lo ancho y lo que mide cada renglón. */
 const [ANCHO, ALTO] = [100, 24];
@@ -54,7 +54,7 @@ function Cabecera({ estado, pieza, actuar }: Pick<Props, 'estado' | 'pieza' | 'a
             className="trenza-columna"
             data-marca={marcaDe(estado, fecha)}
             aria-pressed={fecha === estado.por}
-            aria-label={`Ordenar por ${NOMBRE_DE_FECHA[fecha]}`}
+            aria-label={`${COLUMNAS[fecha]}: ordenar por ${NOMBRE_DE_FECHA[fecha]}`}
             onClick={() => {
               if (fecha !== estado.por) actuar({ tipo: 'ordena', por: fecha });
             }}

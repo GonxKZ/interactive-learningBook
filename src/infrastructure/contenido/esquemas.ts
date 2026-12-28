@@ -203,12 +203,26 @@ const deUnMatiz = {
 const matiz: z.ZodType<Matiz> = z.strictObject({ ...deUnMatiz, detras: opcional(dosLados) });
 const matizDeLamina: z.ZodType<MatizDeLamina> = z.strictObject({ ...deUnMatiz, detras: dosLados });
 
-const paso = z.strictObject({ pieza: texto, texto });
+const paso = z.strictObject({ pieza: texto, texto, aLaVista: opcional(z.array(texto)) });
+const entrada = z.strictObject({
+  id: texto,
+  nombre: texto,
+  desde: z.int(),
+  hasta: z.int(),
+  alEmpezar: z.int(),
+});
 
 const anatomia = {
   piezas: z.array(pieza),
   relaciones: z.array(relacion),
-  recorridos: z.array(z.strictObject({ id: texto, titulo: texto, pasos: z.tuple([paso, paso], paso) })),
+  recorridos: z.array(
+    z.strictObject({
+      id: texto,
+      titulo: texto,
+      pasos: z.tuple([paso, paso], paso),
+      entradas: opcional(z.tuple([entrada], entrada)),
+    }),
+  ),
   matices: opcional(z.array(matiz)),
 };
 

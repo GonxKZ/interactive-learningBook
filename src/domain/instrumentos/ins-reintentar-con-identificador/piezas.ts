@@ -112,12 +112,13 @@ function deLaLibreta({ apuntada, olvidada }: Estado): PiezaViva {
     valor:
       apuntada !== null
         ? `${IDENTIFICADOR} es la butaca ${apuntada}`
-        : olvidada
-          ? 'ya no tiene ninguno'
-          : 'vacía',
-    explicacion: olvidada
-      ? 'Lo ha tirado. Si llega otra petición con ese identificador, le parecerá nueva.'
-      : 'Se escribe a la vez que se vende, para que no pueda quedar una cosa sin la otra.',
+        : olvidada === null
+          ? 'vacía'
+          : `ha tirado ${IDENTIFICADOR}, que era la butaca ${olvidada}`,
+    explicacion:
+      apuntada === null && olvidada !== null
+        ? 'Lo ha tirado. Si llega otra petición con ese identificador, le parecerá nueva.'
+        : 'Se escribe a la vez que se vende, para que no pueda quedar una cosa sin la otra.',
     termino: 'operacion-idempotente',
     partes: [],
     relaciones:

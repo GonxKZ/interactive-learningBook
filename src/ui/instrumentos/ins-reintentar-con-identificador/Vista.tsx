@@ -125,7 +125,16 @@ function Tienda({ estado, pieza, relacion }: Con) {
         <div className="reintento__libreta" {...pieza('tienda/libreta')}>
           Libreta{' '}
           <b data-valor>
-            {apuntada !== null ? `${IDENTIFICADOR}, butaca ${apuntada}` : olvidada ? 'se ha tirado' : 'vacía'}
+            {apuntada !== null && `${IDENTIFICADOR}, butaca ${apuntada}`}
+            {apuntada === null && olvidada === null && 'vacía'}
+            {apuntada === null && olvidada !== null && (
+              <>
+                tirado{' '}
+                <s>
+                  {IDENTIFICADOR}, butaca {olvidada}
+                </s>
+              </>
+            )}
           </b>
         </div>
       ) : (

@@ -55,7 +55,8 @@ export interface Estado extends Reglas {
   readonly entradas: readonly Entrada[];
   /** La butaca que hay apuntada al lado del identificador. */
   readonly apuntada: number | null;
-  readonly olvidada: boolean;
+  /** La butaca que había apuntada cuando se tiró, si se ha tirado. */
+  readonly olvidada: number | null;
   /** Lo que sabe Ana de sus entradas, por lo que le han contestado. */
   readonly sabe: readonly Entrada[];
 }
@@ -85,7 +86,7 @@ export const iniciar = ({ guion, ...reglas }: Configuracion): Estado => ({
   enCamino: [],
   entradas: [],
   apuntada: null,
-  olvidada: false,
+  olvidada: null,
   sabe: [],
 });
 
@@ -110,7 +111,7 @@ export function alternativas(estado: Estado): readonly Accion[] {
     ...enCamino.map(({ paquete }): Accion => ({ tipo: 'llega', paquete })),
     ...(pedidas < intentos && sabe.length === 0 ? [{ tipo: 'pide' } as const] : []),
     ...(seArrepiente && !haDevuelto && laDeAna(estado) !== undefined ? [{ tipo: 'devuelve' } as const] : []),
-    ...(estado.olvida && !estado.olvidada && haDevuelto && apuntada !== null
+    ...(estado.olvida && estado.olvidada === null && haDevuelto && apuntada !== null
       ? [{ tipo: 'olvida' } as const]
       : []),
     ...(sePierden ? enCamino.map(({ paquete }): Accion => ({ tipo: 'se-pierde', paquete })) : []),
@@ -228,7 +229,10 @@ function aplicar(estado: Estado, accion: Accion): Paso {
       };
     }
     case 'olvida':
-      return { estado: { ...estado, apuntada: null, olvidada: true }, sucesos: [{ tipo: 'olvida' }] };
+      return {
+        estado: { ...estado, apuntada: null, olvidada: estado.apuntada },
+        sucesos: [{ tipo: 'olvida' }],
+      };
   }
 }
 

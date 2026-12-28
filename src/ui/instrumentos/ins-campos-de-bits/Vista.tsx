@@ -252,10 +252,16 @@ function UnHilo({
   );
 }
 
-/** Se escribe como en C: `d.x = 9`. Si no es un entero, lo dice el propio campo. */
+/** Para empezar, uno que no cabe en el primer campo. */
+const EL_PRIMERO = '9';
+
+/**
+ * Se escribe como en C: `d.x = 9`. Si no es un entero, lo dice el propio campo. Al ponerlo se queda escrito, para poder
+ * repetirlo cuando un hilo lo haya borrado.
+ */
 function Pon({ estado, actuar }: { readonly estado: Estado; readonly actuar: Actuar }) {
   const [nombre, elegir] = useState(estado.campos[0]?.nombre ?? '');
-  const [texto, escribir] = useState('');
+  const [texto, escribir] = useState(EL_PRIMERO);
   const campo = useRef<HTMLInputElement>(null);
   const alPoner = () => {
     const valor = enteroLeido(texto);
@@ -265,7 +271,6 @@ function Pon({ estado, actuar }: { readonly estado: Estado; readonly actuar: Act
       return;
     }
     actuar({ tipo: 'poner', campo: nombre, valor });
-    escribir('');
   };
   return (
     <form

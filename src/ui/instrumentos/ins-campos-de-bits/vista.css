@@ -447,8 +447,8 @@
     }
   }
 
-  /* A media página no cabe, y lo dicen la trama y el hilo de puntos. */
-  @container vista (max-width: 15.5rem) {
+  /* En un teléfono estrecho y a media página no cabe, y lo dicen la trama y el hilo de puntos. */
+  @container vista (max-width: 17rem) {
     .campos-vieja {
       display: none;
     }

@@ -73,6 +73,7 @@ test('ni un 9 ni un −1 caben en tres bits, y lo que no es un entero lo dice el
   const mesa = await abrir(page, 'libre');
   const campo = mesa.getByRole('textbox', { name: 'Lo que se pone en x' });
   const x = valor(mesa, `${PALABRA}/x`);
+  await expect(campo).toHaveValue('9');
   await campo.fill('dos');
   await campo.press('Enter');
   expect(
@@ -83,6 +84,8 @@ test('ni un 9 ni un −1 caben en tres bits, y lo que no es un entero lo dice el
   await campo.fill('9');
   await campo.press('Enter');
   await expect(x).toHaveText('1');
+  // Se queda escrito, para poder repetirlo.
+  await expect(campo).toHaveValue('9');
   await campo.fill('−1');
   await campo.press('Enter');
   await expect(x).toHaveText('7');

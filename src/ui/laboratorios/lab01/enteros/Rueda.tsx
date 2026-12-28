@@ -19,9 +19,9 @@ type Props = Pick<PropsDeVista<typeof mesaDeEnteros>, 'estado' | 'anterior' | 'p
 /** Los radios, con la rueda de 200 de lado. */
 const RADIO = { borde: 99, fuera: 88, marcas: [77, 70], dentro: 58, hueco: 47, arco: 73.5 } as const;
 
-const colocado = ({ x, y }: Punto): CSSProperties => ({
-  insetInlineStart: `${String(x / 2)}%`,
-  insetBlockStart: `${String(y / 2)}%`,
+const colocado = ({ x, y }: Punto): CSSProperties & Readonly<Record<`--${string}`, string>> => ({
+  '--x': `${String(x / 2)}%`,
+  '--y': `${String(y / 2)}%`,
 });
 
 const raya = (giro: number, desde: number, hasta: number): string => {

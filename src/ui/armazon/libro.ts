@@ -447,17 +447,20 @@ export function abrirLibro(libro: HTMLElement): void {
 
   const cumplida = ({ adelante, meta }: Vuelo): boolean => (meta === 1) === adelante;
 
+  /** Deja caer la hoja que hay en el aire. Si antes de que llegue se pide otra, la otra lleva su propia caída. */
   function dejarCaer(): void {
+    const suyo = vuelo;
+    if (suyo === null) return;
     let antes = performance.now();
     const pintar = (ahora: number): void => {
-      if (vuelo === null || vuelo.cogida) return;
-      vuelo.caida = caer(vuelo.caida, vuelo.meta, Math.max(0, ahora - antes) / 1000);
+      if (vuelo !== suyo || suyo.cogida) return;
+      suyo.caida = caer(suyo.caida, suyo.meta, Math.max(0, ahora - antes) / 1000);
       antes = ahora;
-      if (reposa(vuelo.caida, vuelo.meta)) {
-        vuelo.acabar(cumplida(vuelo));
+      if (reposa(suyo.caida, suyo.meta)) {
+        suyo.acabar(cumplida(suyo));
         return;
       }
-      vuelo.poner(Math.min(1, Math.max(0, vuelo.caida.avance)));
+      suyo.poner(Math.min(1, Math.max(0, suyo.caida.avance)));
       requestAnimationFrame(pintar);
     };
     requestAnimationFrame(pintar);

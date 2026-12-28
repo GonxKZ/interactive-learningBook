@@ -253,6 +253,35 @@ test('si se pide otra hoja antes de que salga la primera, se pasan las dos', asy
   await expect(libro(page)).not.toHaveAttribute('data-pasando');
 });
 
+test('la segunda hoja, pedida con la primera cayendo, también enseña su esquina y cae igual de despacio', async ({
+  page,
+}) => {
+  await abrir(page);
+  const { montadaEnseguida, sola, segunda } = await page.evaluate(async () => {
+    const espera = (ms: number) => new Promise((listo) => setTimeout(listo, ms));
+    const enElAire = () => document.querySelector('.vuelo') !== null;
+    const pedir = () =>
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+    const loQueTarda = async (): Promise<number> => {
+      const desde = performance.now();
+      while (enElAire()) await new Promise(requestAnimationFrame);
+      return performance.now() - desde;
+    };
+    pedir();
+    const sola = await loQueTarda();
+    pedir();
+    while (document.querySelector('.vuelo .hoja') === null) await espera(1);
+    await espera(100);
+    pedir();
+    const caida = loQueTarda();
+    await new Promise(requestAnimationFrame);
+    const montadaEnseguida = document.querySelector('.vuelo .hoja') !== null;
+    return { montadaEnseguida, sola, segunda: await caida };
+  });
+  expect(montadaEnseguida).toBe(false);
+  expect(segunda).toBeGreaterThan(0.75 * sola);
+});
+
 test('con un diálogo encima, las teclas no pasan las hojas ni cambian el tema de lo que hay debajo', async ({
   page,
 }) => {

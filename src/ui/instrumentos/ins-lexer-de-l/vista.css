@@ -1,15 +1,26 @@
 @import '../formas/formas.css';
 
 @layer componentes {
+  /* Una debajo de otra, las tres partes son del dibujo entero: si no caben, cede el programa y las otras dos se ven. */
   .corte {
-    display: grid;
-    gap: var(--e3);
-    min-block-size: 0;
+    display: contents;
+  }
+
+  .corte > * {
+    flex: none;
+    min-inline-size: 0;
   }
 
   .corte > .formas__cede {
+    flex: 0 1 auto;
     min-block-size: calc(var(--minimo) * var(--dedo));
-    max-block-size: 13rem;
+  }
+
+  /* Con la letra al doble en un teléfono se desliza todo a la vez, y no un trozo dentro de otro. */
+  @container vista (max-width: 12rem) {
+    .corte > .formas__cede {
+      flex: none;
+    }
   }
 
   .corte-programa {
@@ -228,7 +239,7 @@
   }
 
   /* En una página del libro van en dos columnas, y así se ven también las fichas que salen. */
-  @container vista (min-width: 25rem) {
+  @container vista (25rem <= width < 34rem) {
     .corte-reglas {
       grid-template-rows: repeat(4, auto);
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -243,13 +254,10 @@
     }
 
     .corte {
+      display: grid;
       grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
-      gap: var(--e5);
+      gap: var(--e3) var(--e5);
       align-items: start;
-    }
-
-    .corte > .formas__cede {
-      max-block-size: none;
     }
   }
 }

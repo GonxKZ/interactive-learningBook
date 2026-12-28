@@ -19,4 +19,4 @@ En «Sin espacios en medio», el texto que se corta.
 
 ## Cuánto ocupa
 
-El programa va al lado de las reglas desde 544 px, y con menos, encima. Las siete reglas están siempre, encajen o no, así que nada se mueve. Un programa largo se desliza por dentro y sigue a la cuchilla, y la bandeja enseña siempre la última ficha.
+El programa va al lado de las reglas desde 544 px, y con menos, encima. Entre 400 y 544 px, que es lo que mide una página del libro, las reglas van en dos columnas. Las siete están siempre, encajen o no, así que nada se mueve. Si no cabe todo, cede el programa, que se desliza por dentro y sigue a la cuchilla: las reglas y las fichas que salen se ven siempre, y la bandeja enseña la última.

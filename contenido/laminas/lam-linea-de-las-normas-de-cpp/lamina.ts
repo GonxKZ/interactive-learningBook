@@ -62,9 +62,8 @@ const lamina: Lamina = {
       categoria: 'implementacion',
       queEs:
         'El primer C++ que se vendió, en octubre de 1985. Traía funciones virtuales, sobrecarga, referencias y `const`.',
-      porQue:
-        'Para elegir entre dos funciones con el mismo nombre hay que conocer los tipos, y un preprocesador no los mira.',
-      cita: { recurso: HOPL2, lugar: 'pp. 1, 18 y 21' },
+      porQue: 'C con clases añadía poco a C, y con un preprocesador no se llegaba más lejos.',
+      cita: { recurso: HOPL2, lugar: 'pp. 1, 17, 18 y 21' },
     },
     {
       id: 'ediciones/arm',

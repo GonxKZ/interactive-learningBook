@@ -25,12 +25,13 @@ export const estadoDelPaso = pasosDe<Estado>({
   arrancar: ARRANCAR.map((va) => ({ va })),
 }) satisfies EstadoDelPaso<Estado>;
 
+const HISTORIAS: readonly (readonly Momento[])[] = [LEER, ARRANCAR];
 /** Hasta dónde ha llegado una de las dos historias. En la otra no ha empezado, y al acabar está todo. */
 const vaPor =
   (va: Momento) =>
   (cual: Momento): boolean => {
     if (va === 'todo') return LEER.some((uno) => uno === cual);
-    for (const historia of [LEER, ARRANCAR] as readonly (readonly Momento[])[])
+    for (const historia of HISTORIAS)
       if (historia.includes(va))
         return historia.includes(cual) && historia.indexOf(va) >= historia.indexOf(cual);
     return false;

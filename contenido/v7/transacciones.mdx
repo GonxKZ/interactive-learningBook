@@ -365,13 +365,15 @@ Nueve horas. Cada uno ha metido una fila nueva, así que ni siquiera hay una fil
 
 Berenson y los demás sacan de aquí dos conclusiones <F id="16_pap_1995_berenson_bernstein_gray_critique_ansi_sql_isolation" en="§4.2, observaciones 9 y 10, p. 10" />. `REPEATABLE READ` y las instantáneas no se pueden ordenar. El primero deja pasar fantasmas y para a los médicos, y las otras hacen justo lo contrario. Y si se toma la tabla de la norma al pie de la letra, una instantánea la cumple entera, porque no tiene ninguna de las tres anomalías. Una base de datos podía ponerle el nombre de `SERIALIZABLE` con esa tabla en la mano.
 
+En la lámina están los dos médicos en cuatro niveles, con los mismos programas y los pasos en el mismo orden. En dos columnas el hospital se queda sin guardia y en las otras dos, no. Toca la segunda y sigue su historia hasta que alguien se para. Haz lo mismo con la última, donde también queda Bruno y nadie ha esperado a nadie. ¿Qué hay en ella que no esté en la de al lado?
+
 <Lamina id="lam-cuatro-historias" />
 
 ## Vigilar quién leyó lo que otro ha cambiado
 
 <Desarrolla tema="serializar-sobre-instantaneas" />
 
-Se puede cerrar ese agujero sin renunciar a las fotos. La <Define id="serializacion-sobre-instantaneas">serialización sobre instantáneas</Define> (*serializable snapshot isolation*, SSI) la propusieron Cahill, Röhm y Fekete, y PostgreSQL fue la primera base de datos de uso corriente que la llevó, en su versión 9.1 <F id="16_pap_2012_ports_grittner_serializable_snapshot_isolation_postgresql_vldb" en="§1, p. 1" />.
+Lo que tiene de más la última columna son dos papelitos que dicen quién ha leído cada fila. Con ellos se puede cerrar el agujero sin renunciar a las fotos. La <Define id="serializacion-sobre-instantaneas">serialización sobre instantáneas</Define> (*serializable snapshot isolation*, SSI) la propusieron Cahill, Röhm y Fekete, y PostgreSQL fue la primera base de datos de uso corriente que la llevó, en su versión 9.1 <F id="16_pap_2012_ports_grittner_serializable_snapshot_isolation_postgresql_vldb" en="§1, p. 1" />.
 
 Piensa en las flechas del grafo cuando todas leen de una foto. Si una transacción lee un dato y otra, que va a la vez, escribe una versión nueva, la primera no la ha visto. En cualquier orden en serie que dé lo mismo, la que leyó tiene que ir antes que la que escribió. Es una antidependencia, la misma relación que hay entre <C id="renombrado-de-registros">una instrucción que lee un registro y la siguiente que lo machaca</C>.
 

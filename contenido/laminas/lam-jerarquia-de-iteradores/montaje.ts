@@ -172,15 +172,30 @@ function movimientos({ mira, sort }: Estado, id: Peldano, peldano: number): read
       ];
     case 'bidireccional':
       return [...adelante, ...[3, 2, 1].flatMap((de) => alLado(de, de - 1, true))];
-    case 'aleatorio':
-      return hilo(
-        'salta',
+    case 'aleatorio': {
+      const resta = sort === 'resta';
+      // La resta cuenta hasta detrás del último, que es donde está `end()`.
+      const final = xDeLaCelda(id, 3) + (resta ? CELDA.ancho / 2 + 0.2 : 0);
+      return [
         // Por detrás de los números, para no taparlos.
-        [xDeLaCelda(id, 0), y + CELDA.alto, z - 0.95],
-        [xDeLaCelda(id, sort === 'resta' ? 2 : 3), y + CELDA.alto, z - 0.95],
-        1.1,
-        true,
-      );
+        ...hilo(
+          'salta',
+          [xDeLaCelda(id, 0), y + CELDA.alto, z - 0.95],
+          [final, y + CELDA.alto, z - 0.95],
+          1.1,
+          true,
+        ),
+        ...(resta
+          ? hilo(
+              'a-la-mitad',
+              [xDeLaCelda(id, 0), y + 0.2, z + 1.15],
+              [xDeLaCelda(id, 2), y + 0.2, z + 1.15],
+              0.12,
+              true,
+            )
+          : []),
+      ];
+    }
     case 'contiguo':
       return [];
   }

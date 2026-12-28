@@ -1,5 +1,6 @@
 /** Una transformada detrás de otra, en la CPU y en la GPU a la vez. En cada paso se hace una más y se ve cuál va por delante. */
 import type { IdPieza } from '#dominio/compartido/identificadores.ts';
+import { enTiempo } from '#dominio/instrumentos/comun-tiempos/tiempos.ts';
 import { haCambiado } from '#dominio/laboratorios/nucleo/motor.ts';
 import type { Motor, PiezaViva } from '#dominio/laboratorios/nucleo/motor.ts';
 import { escritor, numeroEscrito } from '#dominio/texto/numeros.ts';
@@ -29,11 +30,6 @@ export type Suceso =
     }
   | { readonly tipo: 'acabado' };
 
-const conTresCifras = escritor({ maximumSignificantDigits: 3 });
-export const enTiempo = (ms: number): string => {
-  if (ms >= 999.5) return `${conTresCifras(ms / 1000)} s`;
-  return ms >= 0.9995 ? `${conTresCifras(ms)} ms` : `${conTresCifras(ms * 1000)} µs`;
-};
 const conDosCifras = escritor({ maximumSignificantDigits: 2 });
 /** «Unas 10 000 operaciones» y «unos 2000 millones de operaciones», sin más cifras de las que importan. */
 const enOperaciones = (cuantas: number): string =>

@@ -1,4 +1,5 @@
 /** Dos carriles en el mismo tiempo, el de la CPU y el de la GPU. En uno de los dos, la primera y la última parte son el viaje. */
+import { ejeDe, enTiempo } from '#dominio/instrumentos/comun-tiempos/tiempos.ts';
 import {
   LADOS,
   mudanza,
@@ -9,7 +10,6 @@ import {
 import type { Lado } from '#dominio/instrumentos/ins-cuando-compensa-la-gpu/cuentas.ts';
 import { mesaDeCompensa } from '#dominio/instrumentos/ins-cuando-compensa-la-gpu/instrumento.ts';
 import {
-  enTiempo,
   idDeCarril,
   LA,
   lleva,
@@ -22,7 +22,7 @@ import { registrarVista } from '#ui/laboratorio/vista.ts';
 import type { PropsDeVista } from '#ui/laboratorio/vista.ts';
 import { Carriles } from '../formas/Carriles.tsx';
 import type { Tramo } from '../formas/Carriles.tsx';
-import { Dibujo } from '../formas/Dibujo.tsx';
+import { Dibujo, Zona } from '../formas/Dibujo.tsx';
 import { Valores } from '../formas/Valores.tsx';
 
 type Props = PropsDeVista<typeof mesaDeCompensa>;
@@ -48,37 +48,45 @@ const Vista = ({ estado, pieza, paso }: Props) => {
   const nada = estado.hechas === 0;
   const delante = primero(estado);
   const deMas = Math.abs(lleva(estado, 'cpu') - lleva(estado, 'gpu'));
+  const hasta = Math.max(...LADOS.map((lado) => tarda(lado, estado, estado.veces)));
+  const { unidad, escribir } = ejeDe(hasta);
   return (
     <Dibujo paso={paso}>
-      <Carriles
-        carriles={LADOS.map((lado) => ({
-          id: idDeCarril(lado),
-          nombre: lado === 'cpu' ? 'CPU' : 'GPU',
-          tramos: tramosDe(estado, lado),
-        }))}
-        hasta={Math.max(...LADOS.map((lado) => tarda(lado, estado, estado.veces)))}
-        escribir={(ms) => (ms === 0 ? '0' : enTiempo(ms))}
-        pieza={pieza}
-      />
-      <Valores
-        valores={[
-          { id: 'van', nombre: 'seguidas', valor: `${String(estado.hechas)} de ${String(estado.veces)}` },
-          {
-            id: 'mudanza',
-            nombre: 'mover los datos',
-            valor: nada ? '…' : enTiempo(mudanza(quienMueve(estado), estado)),
-            marca: nada ? undefined : 'usada',
-          },
-          {
-            id: 'primero',
-            nombre: 'acaba antes',
-            valor: delante === null ? '…' : `${LA[delante]}, por ${enTiempo(deMas)}`,
-            marca: delante === null ? undefined : 'activa',
-          },
-        ]}
-        letras={32}
-        pieza={pieza}
-      />
+      <Zona titulo={`Una detrás de otra, en ${unidad}`}>
+        <Carriles
+          carriles={LADOS.map((lado) => ({
+            id: idDeCarril(lado),
+            nombre: lado === 'cpu' ? 'CPU' : 'GPU',
+            tramos: tramosDe(estado, lado),
+          }))}
+          hasta={hasta}
+          escribir={escribir}
+          pieza={pieza}
+        />
+      </Zona>
+      <div className="compensa">
+        <Valores
+          valores={[
+            {
+              id: 'van',
+              nombre: 'transformadas',
+              valor: `${String(estado.hechas)} de ${String(estado.veces)}`,
+            },
+            {
+              id: 'mudanza',
+              nombre: 'llevar y traer los datos',
+              valor: nada ? '…' : enTiempo(mudanza(quienMueve(estado), estado)),
+            },
+            {
+              id: 'primero',
+              nombre: 'acaba antes',
+              valor: delante === null ? '…' : `${LA[delante]}, por ${enTiempo(deMas)}`,
+            },
+          ]}
+          letras={34}
+          pieza={pieza}
+        />
+      </div>
     </Dibujo>
   );
 };

@@ -1,9 +1,10 @@
 /** Un carril por vuelta, los tres a la misma escala: lo que se va en llevar datos, en esperar páginas y en calcular. */
+import { ejeDe, enTiempo } from '#dominio/instrumentos/comun-tiempos/tiempos.ts';
 import { mesaDeNoCopiar } from '#dominio/instrumentos/ins-coste-de-no-copiar/instrumento.ts';
 import {
-  enTiempo,
   enTiempoONada,
   idDeVuelta,
+  ORDINALES,
   ratosDe,
   seVaEn,
   total,
@@ -21,7 +22,7 @@ import type { PropsDeVista } from '#ui/laboratorio/vista.ts';
 import { Carriles } from '../formas/Carriles.tsx';
 import type { Tramo } from '../formas/Carriles.tsx';
 import type { Marca } from '../formas/comun.ts';
-import { Dibujo } from '../formas/Dibujo.tsx';
+import { Dibujo, Zona } from '../formas/Dibujo.tsx';
 import { Valores } from '../formas/Valores.tsx';
 
 type Props = PropsDeVista<typeof mesaDeNoCopiar>;
@@ -46,34 +47,36 @@ const tramosDe = (estado: Estado, cual: number): readonly Tramo[] => {
 
 const Vista = ({ estado, pieza, paso }: Props) => {
   const nada = estado.dadas === 0;
+  const hasta = laMasLarga(estado);
+  const { unidad, escribir } = ejeDe(hasta);
   return (
     <Dibujo paso={paso}>
-      <Carriles
-        carriles={Array.from({ length: VUELTAS }, (_, cual) => ({
-          id: idDeVuelta(cual),
-          nombre: `vuelta ${String(cual + 1)}`,
-          tramos: tramosDe(estado, cual),
-        }))}
-        hasta={laMasLarga(estado)}
-        escribir={(ms) => (ms === 0 ? '0' : enTiempo(ms))}
-        pieza={pieza}
-      />
-      <Valores
-        valores={[
-          ...CLASES.map((clase) => {
-            const ms = seVaEn(estado, clase);
-            return {
+      <Zona titulo={`En qué se va cada vuelta, en ${unidad}`}>
+        <Carriles
+          carriles={Array.from({ length: VUELTAS }, (_, cual) => ({
+            id: idDeVuelta(cual),
+            nombre: `la ${ORDINALES[cual] ?? ''}`,
+            tramos: tramosDe(estado, cual),
+          }))}
+          hasta={hasta}
+          escribir={escribir}
+          pieza={pieza}
+        />
+      </Zona>
+      <div className="turnos">
+        <Valores
+          valores={[
+            ...CLASES.map((clase) => ({
               id: clase,
               nombre: NOMBRE[clase],
-              valor: nada ? '…' : enTiempoONada(ms),
-              marca: ms === 0 ? ('apagada' as const) : MARCA[clase],
-            };
-          }),
-          { id: 'total', nombre: 'el bucle entero', valor: nada ? '…' : enTiempo(total(estado)) },
-        ]}
-        letras={24}
-        pieza={pieza}
-      />
+              valor: nada ? '…' : enTiempoONada(seVaEn(estado, clase)),
+            })),
+            { id: 'total', nombre: 'el bucle entero', valor: nada ? '…' : enTiempo(total(estado)) },
+          ]}
+          letras={24}
+          pieza={pieza}
+        />
+      </div>
     </Dibujo>
   );
 };

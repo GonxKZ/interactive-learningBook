@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { probarMesa } from '#aplicacion/laboratorio/_pruebas/arnes.ts';
 import { mesaDeNoCopiar } from './instrumento.ts';
-import { enTiempo, motor, total } from './motor.ts';
+import { motor, total } from './motor.ts';
 import type { Configuracion, Estado } from './motor.ts';
 import { CAMBIOS, dura, laMasLarga, MANERAS, vuelta, VUELTAS } from './vueltas.ts';
 
@@ -66,10 +66,6 @@ describe('el bucle', () => {
             laMasLarga({ manera, cambia, mib: 64 }),
           );
   });
-});
-
-it('los tiempos se escriben con la unidad que les va', () => {
-  expect([0.0118, 23.2, 1198.1].map(enTiempo)).toEqual(['11,8 µs', '23,2 ms', '1,2 s']);
 });
 
 probarMesa(mesaDeNoCopiar);

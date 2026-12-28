@@ -1,4 +1,5 @@
 /** Dos carriles en el mismo tiempo: el de dar las órdenes y el de los datos. Donde uno está vacío, trabaja el otro. */
+import { ejeDe } from '#dominio/instrumentos/comun-tiempos/tiempos.ts';
 import {
   FIJO,
   laPeor,
@@ -21,7 +22,7 @@ import { registrarVista } from '#ui/laboratorio/vista.ts';
 import type { PropsDeVista } from '#ui/laboratorio/vista.ts';
 import { Carriles } from '../formas/Carriles.tsx';
 import type { Marca } from '../formas/comun.ts';
-import { Dibujo } from '../formas/Dibujo.tsx';
+import { Dibujo, Zona } from '../formas/Dibujo.tsx';
 import { Valores } from '../formas/Valores.tsx';
 
 type Props = PropsDeVista<typeof mesaDeLaCopia>;
@@ -37,17 +38,25 @@ const trozosDe = (estado: Estado, desde: number, dura: number, marca: Marca) =>
 
 const Vista = ({ estado, pieza, paso }: Props) => {
   const nada = estado.hechas === 0;
+  const hasta = laPeor(estado);
+  const { unidad, escribir } = ejeDe(hasta / 1000);
   return (
     <Dibujo paso={paso}>
-      <Carriles
-        carriles={[
-          { id: 'ordenes', nombre: 'dar la orden', tramos: trozosDe(estado, 0, FIJO, 'apagada') },
-          { id: 'datos', nombre: 'llevar datos', tramos: trozosDe(estado, FIJO, llevando(estado), 'activa') },
-        ]}
-        hasta={laPeor(estado)}
-        escribir={(us) => enTiempo(us)}
-        pieza={pieza}
-      />
+      <Zona titulo={`Quién trabaja en cada momento, en ${unidad}`}>
+        <Carriles
+          carriles={[
+            { id: 'ordenes', nombre: 'dar la orden', tramos: trozosDe(estado, 0, FIJO, 'apagada') },
+            {
+              id: 'datos',
+              nombre: 'llevar datos',
+              tramos: trozosDe(estado, FIJO, llevando(estado), 'activa'),
+            },
+          ]}
+          hasta={hasta}
+          escribir={(us) => escribir(us / 1000)}
+          pieza={pieza}
+        />
+      </Zona>
       <Valores
         valores={[
           {

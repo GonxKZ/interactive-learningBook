@@ -1,7 +1,8 @@
+import { enTiempo } from '#dominio/instrumentos/comun-tiempos/tiempos.ts';
 import { registrar } from '#dominio/laboratorios/nucleo/motor.ts';
 import type { Mesa } from '#dominio/laboratorios/nucleo/motor.ts';
 import { desdeCuantas, mudanza, tarda, una } from './cuentas.ts';
-import { enTiempo, motor } from './motor.ts';
+import { motor } from './motor.ts';
 import type { Accion, Configuracion, Estado, Suceso } from './motor.ts';
 
 const GRANDE: Configuracion = { puntos: 16_777_216, veces: 6, datos: 'cpu', deprisa: 100 };

@@ -1,1 +1,32 @@
 @import '../formas/formas.css';
+/* Las cuentas de debajo hacen de leyenda: cada una lleva delante la trama de su trozo. */
+@layer componentes {
+  .turnos .formas-valor:not([data-pieza='total'])::before {
+    content: '';
+    flex: none;
+    align-self: center;
+    box-sizing: border-box;
+    inline-size: 0.75rem;
+    block-size: 0.75rem;
+    border: var(--trazo) solid var(--acento);
+    border-radius: 2px;
+    background: var(--trama);
+    print-color-adjust: exact;
+  }
+
+  .turnos [data-pieza='copiar'] {
+    --trama: var(--acento-suave);
+  }
+
+  .turnos [data-pieza='fallos'] {
+    --trama: repeating-linear-gradient(-45deg, var(--acento-suave) 0 2px, var(--papel-elevado) 2px 4px);
+  }
+
+  .turnos [data-pieza='fallos']::before {
+    border-color: var(--tinta);
+  }
+
+  .turnos [data-pieza='calcular'] {
+    --trama: var(--acento);
+  }
+}

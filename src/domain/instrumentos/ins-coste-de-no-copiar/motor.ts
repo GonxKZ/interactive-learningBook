@@ -1,8 +1,8 @@
 /** Las tres vueltas de un bucle entre la CPU y la GPU, y en qué se va cada una. En cada paso se da una. */
 import type { IdPieza } from '#dominio/compartido/identificadores.ts';
+import { enTiempo } from '#dominio/instrumentos/comun-tiempos/tiempos.ts';
 import { haCambiado } from '#dominio/laboratorios/nucleo/motor.ts';
 import type { Motor, PiezaViva } from '#dominio/laboratorios/nucleo/motor.ts';
-import { escritor } from '#dominio/texto/numeros.ts';
 import { dura, vuelta, VUELTAS } from './vueltas.ts';
 import type { Cambio, Clase, Encargo, Manera, Rato } from './vueltas.ts';
 
@@ -27,12 +27,6 @@ export type Suceso =
     }
   | { readonly tipo: 'acabado' };
 
-const conTresCifras = escritor({ maximumSignificantDigits: 3 });
-export const enTiempo = (ms: number): string => {
-  if (ms >= 999.5) return `${conTresCifras(ms / 1000)} s`;
-  return ms >= 0.9995 ? `${conTresCifras(ms)} ms` : `${conTresCifras(ms * 1000)} µs`;
-};
-
 /** Lo que se va en algo, que puede ser nada. */
 export const enTiempoONada = (ms: number): string => (ms === 0 ? 'nada' : enTiempo(ms));
 
@@ -48,7 +42,7 @@ export const seVaEn = (estado: Estado, clase: Clase): number =>
 export const total = (estado: Estado): number => dura(ratosDe(estado).flat());
 
 export const idDeVuelta = (cual: number): IdPieza => `vuelta-${String(cual + 1)}`;
-const ORDINALES = ['primera', 'segunda', 'tercera'] as const;
+export const ORDINALES = ['primera', 'segunda', 'tercera'] as const;
 const vueltas = Array.from({ length: VUELTAS }, (_, cual) => cual);
 const piezas: readonly IdPieza[] = [...vueltas.map(idDeVuelta), 'copiar', 'fallos', 'calcular', 'total'];
 

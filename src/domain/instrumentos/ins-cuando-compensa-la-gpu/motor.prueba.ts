@@ -4,7 +4,7 @@ import { probarMesa } from '#aplicacion/laboratorio/_pruebas/arnes.ts';
 import { acabaAntes, desdeCuantas, LADOS, mudanza, operaciones, PUNTOS, tarda, una } from './cuentas.ts';
 import type { Encargo } from './cuentas.ts';
 import { mesaDeCompensa } from './instrumento.ts';
-import { enTiempo, motor } from './motor.ts';
+import { motor } from './motor.ts';
 import type { Configuracion, Estado } from './motor.ts';
 
 const GRANDE: Encargo = { puntos: 16_777_216, veces: 6, datos: 'cpu', deprisa: 100 };
@@ -70,16 +70,6 @@ describe('lo que cuenta', () => {
     ]);
     expect(motor.examinar(estado, 'primero')?.valor).toBe('la GPU, por 29,8 ms');
     expect(motor.examinar(estado, 'mudanza')?.valor).toBe('20,1 ms');
-  });
-
-  it('los tiempos se escriben con su unidad', () => {
-    expect([0.000_102_4, 0.011, 0.9996, 23.615, 1200].map(enTiempo)).toEqual([
-      '0,102 µs',
-      '11 µs',
-      '1 ms',
-      '23,6 ms',
-      '1,2 s',
-    ]);
   });
 });
 

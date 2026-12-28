@@ -1,5 +1,6 @@
 /** Unos datos que van a la GPU en una copia o en varias, y en qué se va el tiempo. En cada paso se hace una. */
 import type { IdPieza } from '#dominio/compartido/identificadores.ts';
+import { enTiempo as enMilisegundos } from '#dominio/instrumentos/comun-tiempos/tiempos.ts';
 import { haCambiado } from '#dominio/laboratorios/nucleo/motor.ts';
 import type { Motor, PiezaViva } from '#dominio/laboratorios/nucleo/motor.ts';
 import { escritor, numeroEscrito } from '#dominio/texto/numeros.ts';
@@ -28,9 +29,7 @@ export type Suceso =
   | { readonly tipo: 'acabado' };
 
 const conDosCifras = escritor({ maximumSignificantDigits: 2 });
-const conTresCifras = escritor({ maximumSignificantDigits: 3 });
-export const enTiempo = (us: number): string =>
-  us >= 999.5 ? `${conTresCifras(us / 1000)} ms` : `${conTresCifras(us)} µs`;
+export const enTiempo = (us: number): string => enMilisegundos(us / 1000);
 export function enBytes(bytes: number): string {
   if (bytes >= 2 ** 20) return `${numeroEscrito(bytes / 2 ** 20)} MiB`;
   return bytes >= 1024 ? `${numeroEscrito(bytes / 1024)} KiB` : `${numeroEscrito(bytes)} bytes`;

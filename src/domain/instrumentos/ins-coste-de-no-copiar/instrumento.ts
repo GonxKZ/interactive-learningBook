@@ -1,7 +1,8 @@
+import { enTiempo } from '#dominio/instrumentos/comun-tiempos/tiempos.ts';
 import { registrar } from '#dominio/laboratorios/nucleo/motor.ts';
 import type { Mesa } from '#dominio/laboratorios/nucleo/motor.ts';
 import { escritor } from '#dominio/texto/numeros.ts';
-import { enTiempo, motor, ratosDe, total } from './motor.ts';
+import { motor, ratosDe, total } from './motor.ts';
 import type { Accion, Configuracion, Estado, Suceso } from './motor.ts';
 import { dura, VUELTAS } from './vueltas.ts';
 

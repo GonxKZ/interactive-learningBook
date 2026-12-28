@@ -225,7 +225,7 @@ export default registrarVista(mesaDelFlujo, {
         { valor: 'el-mas-corto', rotulo: 'el más corto' },
       ],
       leer: ({ elige }) => elige,
-      poner: (configuracion, valor) => ({
+      poner: (configuracion, valor): Configuracion => ({
         ...configuracion,
         elige: valor === 'el-mas-corto' ? 'el-mas-corto' : 'el-mas-largo',
       }),

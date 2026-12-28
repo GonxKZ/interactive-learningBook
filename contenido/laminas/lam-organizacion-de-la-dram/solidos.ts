@@ -22,6 +22,8 @@ export interface EstadoDeDram {
   readonly bit: number;
   /** El dato que tiene cada chip en sus patas, de 0 a 1. */
   readonly chips?: readonly number[];
+  /** La columna que se está leyendo, de 0 a 7: qué amplificador de cada ocho sale por su línea global. */
+  readonly columna?: number | undefined;
 }
 
 /** Donde cae el primer bit de la letra que se sigue. */
@@ -619,7 +621,7 @@ export function banco(estado: EstadoDeDram): Montaje {
         mide: [0.018, 0.008, salida - buferZ],
         canto: 0.001,
         material: 'cobre',
-        copias: { cuantas: [64, 1, 1], paso: [ANCHO_BANCO / 64, 1, 1] },
+        copias: { cuantas: [64, 1, 1], paso: [ANCHO_BANCO / 64, 1, 1], ...lineasGlobales(estado) },
       },
     ],
     dentro: { pieza: 'tesela', en: [x, 0.01 + T.alto, z], montaje: tesela(estado) },
@@ -632,6 +634,17 @@ function lineasDeBit({ carga, fila, bit, edicion }: EstadoDeDram): { luces: Uint
     .slice(fila * LADO, (fila + 1) * LADO)
     .map((lleno) => (lleno > 127 ? Math.round(bit * 255) : 0));
   return { luces, edicion: (edicion * 512 + fila) * 1024 + Math.round(bit * 1000) };
+}
+
+/** Lo que llevan las 64 líneas globales: cada una, el dato del amplificador que le toca. Si no se lee nada, ninguno. */
+function lineasGlobales({ columna, ...estado }: EstadoDeDram): { luces: Uint8Array; edicion: number } {
+  const { luces, edicion } = lineasDeBit(estado);
+  return {
+    luces: Uint8Array.from({ length: 64 }, (_, linea) =>
+      columna === undefined ? 0 : (luces[linea * 8 + columna] ?? 0),
+    ),
+    edicion: edicion * 9 + (columna ?? 8),
+  };
 }
 
 /* ---- La tesela: 512 filas por 512 columnas. Una unidad, una micra ---- */

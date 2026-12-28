@@ -424,7 +424,7 @@ const lamina: Lamina = {
       titulo: 'El producto entero, y `a()` la última',
       pasos: [
         { pieza: 'ordenes/bca', texto: 'Los dos primeros peldaños son los del producto.' },
-        { pieza: 'arbol/b', texto: '`b()` devuelve 3.' },
+        { pieza: 'arbol/b', texto: 'La primera es `b()`, que devuelve 3, y hay que guardarlo.' },
         { pieza: 'arbol/c', texto: 'Con el 3 guardado, `c()` devuelve 4.' },
         {
           pieza: 'arbol/producto',
@@ -442,8 +442,11 @@ const lamina: Lamina = {
       titulo: '`a()` en medio, empezando por `c()`',
       pasos: [
         { pieza: 'ordenes/cab', texto: 'El producto empieza por la derecha y `a()` lo interrumpe.' },
-        { pieza: 'arbol/c', texto: '`c()` devuelve 4.' },
-        { pieza: 'arbol/a', texto: 'Con el 4 guardado, `a()` devuelve 2.' },
+        { pieza: 'arbol/c', texto: 'La primera es `c()`, que devuelve 4, y hay que guardarlo.' },
+        {
+          pieza: 'arbol/a',
+          texto: 'Se llama a `a()`, que no es del producto, y su 2 hay que guardarlo también.',
+        },
         { pieza: 'arbol/b', texto: 'Con el 4 y el 2 guardados, `b()` devuelve 3.' },
         { pieza: 'arbol/producto', texto: '3 × 4 = 12, con el 2 todavía esperando.' },
         { pieza: 'arbol/suma', texto: '2 + 12 = 14.' },
@@ -453,8 +456,8 @@ const lamina: Lamina = {
       id: 'de-derecha-a-izquierda',
       titulo: 'De derecha a izquierda',
       pasos: [
-        { pieza: 'ordenes/cba', texto: 'La línea, leída desde el final.' },
-        { pieza: 'arbol/c', texto: '`c()` devuelve 4.' },
+        { pieza: 'ordenes/cba', texto: 'La línea se lee desde el final.' },
+        { pieza: 'arbol/c', texto: 'La primera es la última que se ha escrito, `c()`, y devuelve 4.' },
         { pieza: 'arbol/b', texto: 'Con el 4 guardado, `b()` devuelve 3.' },
         { pieza: 'arbol/producto', texto: '3 × 4 = 12, y el producto está acabado antes de llamar a `a()`.' },
         { pieza: 'arbol/a', texto: 'Con el 12 guardado, `a()` devuelve 2.' },

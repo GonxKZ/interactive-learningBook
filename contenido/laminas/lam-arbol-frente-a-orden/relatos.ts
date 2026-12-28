@@ -19,7 +19,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'En esta lámina `a()`, `b()` y `c()` son tres funciones que devuelven 2, 3 y 4. Para calcular `a() + b() * c()` hay que saber qué dos números entran en cada operación, y eso es lo que dice el árbol, que pone cada una encima de los dos números que usa.',
+          '`a()`, `b()` y `c()` son tres funciones que devuelven 2, 3 y 4. Para calcular `a() + b() * c()` hay que saber qué dos números entran en cada operación, y eso es lo que dice el árbol, que pone cada una encima de los dos números que usa.',
           'Se lee de abajo arriba. [`b()`](arbol/b) y [`c()`](arbol/c) dan 3 y 4, el [`*`](arbol/producto) los junta en un 12 y el [`+`](arbol/suma) le añade el 2 de [`a()`](arbol/a), con lo que sale 14.',
         ],
       },

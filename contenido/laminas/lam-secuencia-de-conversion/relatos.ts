@@ -163,7 +163,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'La variable `perro` ocupa ocho bytes, y en ellos hay una dirección. Leerla es sacar ese número, el 0x1000 del dibujo, y para eso no hace falta acercarse al perro. Es el paso de [categoría](estandar/categoria).',
+          'La variable `perro` ocupa ocho bytes, y en ellos hay una dirección. Leerla, que es el paso de [categoría](estandar/categoria), consiste en sacar ese número, el 0x1000 del dibujo, y para eso no hace falta acercarse al perro.',
         ],
       },
       {
@@ -185,7 +185,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Un puntero a una clase se puede usar como puntero a su base, porque dentro del objeto hay uno de la base.{cpp23 §7.3.12, párr. 3, p. 102} Es el paso de [valor](estandar/valor). Si la base es la primera, como `Animal` en `Perro`, los dos objetos empiezan en el mismo byte y [la dirección no cambia](caso:un-puntero).',
+          'Un puntero a una clase se puede usar como puntero a su base, porque dentro del objeto hay uno de la base.{cpp23 §7.3.12, párr. 3, p. 102} Cuenta como paso de [valor](estandar/valor), aunque si la base es la primera, como `Animal` en `Perro`, los dos objetos empiezan en el mismo byte y [la dirección no cambia](caso:un-puntero).',
         ],
       },
       {
@@ -247,7 +247,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          "Un `char` guarda un número. Si has escrito `char letra = 'A';`, ese número es el 65, que es el que tiene la A en el código ASCII, y leer la variable es sacarlo. Es el paso de [categoría](estandar/categoria).",
+          "Un `char` guarda un número. Si has escrito `char letra = 'A';`, ese número es el 65, que es el que tiene la A en el código ASCII, y leer la variable, el paso de [categoría](estandar/categoria), es sacarlo.",
         ],
       },
       {
@@ -491,7 +491,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Ante la duda se prefiere lo que ya sabe el lenguaje',
         parrafos: [
-          'Una conversión de una clase puede pedir memoria, abrir un archivo o fallar, y una de números no hace nada de eso. Van tan abajo por si acaso, y el precio es que [a veces gana la que menos te interesa](caso:un-texto).',
+          'Una conversión de una clase puede pedir memoria, abrir un archivo o fallar, y una de números no hace nada de eso. Puestas tan abajo no se cuelan cuando hay otra cosa que elegir, y el precio es que [a veces gana la que menos te interesa](caso:un-texto).',
         ],
       },
       {
@@ -507,7 +507,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Una función `f(...)` acepta cualquier cosa, y las que quieras. Viene de C, donde `printf` está declarada así, y solo se elige [cuando no queda otra](caso:solo-los-puntos).{cpp23 §12.2.4.3, párr. 2, p. 352}',
+          'Una función `f(...)` acepta cualquier cosa, y las que quieras. Los puntos vienen de C, donde `printf` los lleva detrás del texto, y una función así solo se elige [cuando no queda otra](caso:solo-los-puntos).{cpp23 §12.2.4.3, párr. 2, p. 352}',
         ],
       },
       {

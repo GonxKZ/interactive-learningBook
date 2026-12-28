@@ -492,11 +492,28 @@ const lamina: Lamina = {
       titulo: 'De un libro a la quinta edición',
       pasos: [
         { pieza: 'normas/kr', texto: 'En 1978, el lenguaje era lo que decía un libro.' },
-        { pieza: 'normas/c89', texto: 'En 1989, un comité le puso reglas y una biblioteca.' },
-        { pieza: 'normas/c99', texto: 'Diez años después entraron las extensiones que todos usaban.' },
-        { pieza: 'normas/c11', texto: 'Con varios núcleos en cada ordenador, hubo que hablar de hilos.' },
-        { pieza: 'normas/c17', texto: 'La cuarta edición solo corrigió.' },
-        { pieza: 'normas/c23', texto: 'La quinta añadió mucho y retiró dos cosas que venían del libro.' },
+        {
+          pieza: 'normas/c89',
+          texto:
+            'En 1989, un comité puso las reglas por escrito, y con ellas una biblioteca que tenía que estar en todas las máquinas.',
+        },
+        {
+          pieza: 'normas/c99',
+          texto: 'Diez años después entraron las extensiones que todos usaban, como el entero de 64 bits.',
+        },
+        {
+          pieza: 'normas/c11',
+          texto:
+            'Con varios núcleos en cada ordenador, en 2011 hubo que decir qué pasa cuando dos hilos tocan la misma variable.',
+        },
+        {
+          pieza: 'normas/c17',
+          texto: 'La de 2018 solo corrigió, porque lo que hacía falta era un texto limpio.',
+        },
+        {
+          pieza: 'normas/c23',
+          texto: 'La de 2024 añadió mucho y retiró dos cosas que venían del libro de 1978.',
+        },
       ],
     },
     {
@@ -506,22 +523,22 @@ const lamina: Lamina = {
         {
           pieza: 'normas/kr',
           texto:
-            'En 1978, `int area();` dice que la función devuelve un `int` y calla qué recibe. El compilador ve `area(3, 4)` y no tiene con qué comparar.',
+            'En 1978, `int area();` dice que la función devuelve un `int` y calla qué recibe, así que cuando el compilador ve `area(3, 4)` no tiene con qué comparar.',
         },
         {
           pieza: 'normas/c89',
           texto:
-            'En 1989 ya se puede escribir `int area(void)`, que dice que no recibe nada. Los paréntesis vacíos siguen callándoselo, y se avisa de que algún día se quitarán.',
+            'En 1989 ya se puede escribir `int area(void)`, que dice que no recibe nada. Los paréntesis vacíos siguen callándoselo, aunque se avisa de que algún día se quitarán.',
         },
         {
           pieza: 'normas/c17',
           texto:
-            'En 2018 siguen ahí. Sobran dos argumentos, y el programa se hace igual. GCC 15.2 no dice nada, y Clang 21 avisa de que en C23 no valdrá.',
+            'En 2018 siguen ahí. Sobran dos argumentos y el programa se hace igual, sin que GCC 15.2 diga nada, y Clang 21 avisa de que en C23 no valdrá.',
         },
         {
           pieza: 'normas/c23',
           texto:
-            'En C23, `int area()` quiere decir lo mismo que `int area(void)`. Ahora hay con qué comparar, y el compilador tiene que avisar.',
+            'En C23, `int area()` dice lo mismo que `int area(void)`, así que ya hay con qué comparar y el compilador tiene que avisar.',
         },
       ],
     },
@@ -532,7 +549,7 @@ const lamina: Lamina = {
         {
           pieza: 'normas/c89',
           texto:
-            'En C89, la primera barra divide. La segunda abre con el asterisco un comentario, que acaba en `*/`. Queda 12 / 4 + 1, que son 4.',
+            'En C89, la primera barra divide, y la segunda abre con el asterisco un comentario que acaba en `*/`. Queda 12 / 4 + 1, que son 4.',
         },
         {
           pieza: 'normas/c99',
@@ -553,11 +570,11 @@ const lamina: Lamina = {
         {
           pieza: 'borradores/n1256',
           texto:
-            'En 2007, el texto de C99 con sus correcciones la declara obsoleta. Se puede usar todavía, con el aviso de que quizá la quiten.',
+            'En 2007, el texto de C99 con sus correcciones la declara obsoleta. Todavía se puede usar, pero con el aviso de que quizá la quiten.',
         },
         {
           pieza: 'normas/c11',
-          texto: 'En C11 ya no está. Hay que escribir `fgets`, que sí recibe el tamaño.',
+          texto: 'En C11 ya no está, y hay que escribir `fgets`, que sí recibe el tamaño.',
         },
       ],
     },
@@ -567,22 +584,22 @@ const lamina: Lamina = {
       pasos: [
         {
           pieza: 'normas/c23',
-          texto: '`constexpr int LADOS = 3;` hace una constante. Es de C23, y con `-std=c23` compila.',
+          texto: '`constexpr int LADOS = 3;` hace una constante, y como es de C23, con `-std=c23` compila.',
         },
         {
           pieza: 'normas/c17',
           texto:
-            'El mismo archivo con `-std=c17`. Allí `constexpr` no es nada, y el compilador cree que es un nombre tuyo. GCC 15.2 contesta que delante de `int` falta un punto y coma.',
+            'Con `-std=c17`, el mismo archivo no compila. Allí `constexpr` no es nada, así que el compilador cree que es un nombre tuyo, y GCC 15.2 contesta que delante de `int` falta un punto y coma.',
         },
         {
           pieza: 'normas/c99',
           texto:
-            'Un poco más atrás, otra línea. Desde C99, un bucle puede declarar su contador entre los paréntesis.',
+            'Más atrás pasa igual con otra línea, porque un bucle solo puede declarar su contador entre los paréntesis desde C99.',
         },
         {
           pieza: 'normas/c89',
           texto:
-            'Con `-std=c89` no puede. GCC lo rechaza, y esta vez sí habla de ediciones: eso solo vale en C99 o en C11.',
+            'Con `-std=c89`, GCC lo rechaza, aunque esta vez el mensaje sí habla de ediciones y dice que eso solo vale en C99 o en C11.',
         },
       ],
     },
@@ -590,17 +607,24 @@ const lamina: Lamina = {
       id: 'que-numero-contesta',
       titulo: 'Qué contesta cada una a `__STDC_VERSION__`',
       pasos: [
-        { pieza: 'normas/c89', texto: 'La primera norma no tiene ese nombre. Preguntar por él es un error.' },
+        {
+          pieza: 'normas/c89',
+          texto:
+            'La primera norma no tiene ese nombre, y aun así se puede preguntar. En un `#if`, un nombre que no existe vale 0, así que `#if __STDC_VERSION__ >= 199901L` contesta que no.',
+        },
         {
           pieza: 'normas/c95',
-          texto: 'La enmienda lo inventa. Vale 199409, que es un año y un mes, septiembre de 1994.',
+          texto: 'La enmienda lo inventa y le da 199409, que es un año y un mes, septiembre de 1994.',
         },
-        { pieza: 'normas/c99', texto: 'En C99, 199901.' },
+        { pieza: 'normas/c99', texto: 'En C99 vale 199901, y ahí la misma pregunta contesta que sí.' },
         { pieza: 'normas/c11', texto: 'En C11, 201112, diciembre de 2011.' },
-        { pieza: 'normas/c17', texto: 'En C17, 201710. El nombre de la edición sale de ese número.' },
+        {
+          pieza: 'normas/c17',
+          texto: 'En C17, 201710, y de ahí sale el nombre de la edición, aunque se publicó en 2018.',
+        },
         {
           pieza: 'normas/c23',
-          texto: 'En C23, 202311. Es lo que contesta hoy GCC 15.2 si no le pides nada.',
+          texto: 'En C23, 202311, que es lo que contesta hoy GCC 15.2 si no le pides ninguna.',
         },
         {
           pieza: 'borradores/n3998',
@@ -612,20 +636,23 @@ const lamina: Lamina = {
       id: 'tres-correcciones',
       titulo: 'C99 y sus tres correcciones, en un solo texto',
       pasos: [
-        { pieza: 'normas/c99', texto: 'C99 sale en 1999, y sale con erratas.' },
+        {
+          pieza: 'normas/c99',
+          texto: 'C99 sale en 1999 y, como cualquier texto de más de quinientas páginas, lleva fallos.',
+        },
         {
           pieza: 'normas/correcciones',
           texto:
-            'En 2001 se publica la primera corrección. Para saber qué dice C99 ya hacen falta dos documentos.',
+            'En 2001 se publica la primera corrección, y para saber qué dice C99 ya hacen falta dos documentos.',
         },
-        { pieza: 'normas/correcciones', texto: 'La segunda, en 2004. Van tres.' },
+        { pieza: 'normas/correcciones', texto: 'Con la segunda, de 2004, son tres.' },
         {
           pieza: 'normas/correcciones',
-          texto: 'La tercera, en 2007. Cuatro documentos para una sola norma.',
+          texto: 'Y con la tercera, de 2007, cuatro documentos para una sola norma.',
         },
         {
           pieza: 'borradores/n1256',
-          texto: 'El comité las mete en el texto y deja leer el resultado. Es N1256, y basta con él.',
+          texto: 'El comité las mete en el texto y deja leer el resultado, que es N1256. Con ese solo basta.',
         },
       ],
     },
@@ -635,15 +662,23 @@ const lamina: Lamina = {
       pasos: [
         {
           pieza: 'countof/n3369',
-          texto: 'En el otoño de 2024, el comité acepta un operador llamado `_Lengthof`.',
+          texto:
+            'En el otoño de 2024, el comité acepta un operador que cuenta los elementos de un array y se llama `_Lengthof`.',
         },
-        { pieza: 'countof/n3469', texto: 'En febrero de 2025 pasa a llamarse `_Countof`.' },
-        { pieza: 'countof/clang21', texto: 'Clang 21 lo compila, con el nombre nuevo.' },
-        { pieza: 'countof/gcc16', texto: 'GCC lo tiene en la versión 16.' },
+        {
+          pieza: 'countof/n3469',
+          texto:
+            'En febrero de 2025 pasa a llamarse `_Countof`, porque en C la longitud de un texto no cuenta el cero del final y este operador sí.',
+        },
+        {
+          pieza: 'countof/clang21',
+          texto: 'Clang 21 es el primero que lo compila, y solo conoce el nombre nuevo.',
+        },
+        { pieza: 'countof/gcc16', texto: 'GCC lo tiene desde la 16. En la 15.2 no está.' },
         {
           pieza: 'borradores/n3998',
           texto:
-            'En octubre de 2026 está en el §6.5.4.5 del borrador. En una norma publicada no estará hasta la edición siguiente.',
+            'En octubre de 2026 está en el §6.5.4.5 del borrador, pero en una norma publicada no estará hasta la edición siguiente.',
         },
       ],
     },
@@ -653,15 +688,16 @@ const lamina: Lamina = {
       pasos: [
         {
           pieza: 'aparte/tr24731',
-          texto: 'En 2007 se publican aparte unas funciones con el tamaño del destino.',
+          texto:
+            'En 2007 se publican aparte unas funciones de copiar texto a las que se les dice cuánto cabe en el destino.',
         },
         {
           pieza: 'normas/c11',
           texto:
-            'C11 las mete en su anexo K, que es opcional. La biblioteca de C de casi todos los Linux no las trae.',
+            'C11 las mete en su anexo K, que es opcional, y la biblioteca de C de casi todos los Linux no las trae.',
         },
-        { pieza: 'aparte/ts18661', texto: 'La coma flotante se publica también aparte.' },
-        { pieza: 'normas/c23', texto: 'C23 adopta tres partes enteras.' },
+        { pieza: 'aparte/ts18661', texto: 'La coma flotante se publica también aparte, en cinco partes.' },
+        { pieza: 'normas/c23', texto: 'C23 adopta tres partes enteras y un trozo de otra.' },
       ],
     },
     {

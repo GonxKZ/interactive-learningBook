@@ -36,16 +36,16 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'Qué se nota al pasar de una a otra',
+        titulo: 'Un programa correcto puede dejar de serlo',
         parrafos: [
           'El comité procura que los programas que ya existen sigan valiendo{razones §0, p. 2}, aunque alguna vez no puede. Una llamada con dos argumentos de más [se dejó compilar durante 35 años](caso:dos-argumentos-de-mas) y hoy es un error, y hay una línea que es correcta en las dos primeras ediciones y [da 4 en una y 13 en la otra](caso:una-linea-y-dos-cuentas).',
           'También se nota al revés, porque un programa de ahora puede llevar palabras que [en una edición de antes no existen](caso:con-una-edicion-de-antes). Para no llevarte sorpresas, haz que el programa [pregunte con cuál lo están compilando](caso:que-numero-contesta).',
         ],
       },
       {
-        titulo: 'Quién las aprueba',
+        titulo: 'Las votan los países',
         parrafos: [
-          'Las escribe un comité de ISO, el WG14, y las votan los países. Para publicar una hace falta el sí de al menos tres de cada cuatro de los que votan{n1570 prólogo, párr. 3}, y hasta llegar a esa votación el texto pasa por muchos [borradores](borradores), que cualquiera puede leer.',
+          'Las escribe un comité de ISO, el WG14, pero para publicar una hace falta el sí de al menos tres de cada cuatro de los países que votan.{n1570 prólogo, párr. 3} Hasta llegar a esa votación el texto pasa por muchos [borradores](borradores), que cualquiera puede leer.',
         ],
       },
     ],
@@ -88,7 +88,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         parrafos: [
           'Donde [el libro](normas/kr) escribía `int area();`, la norma deja escribir `int area(int lado);`, con lo que la función recibe. A esa declaración se le llama prototipo, y la manera de escribirla se tomó de C++.{ritchie p. 10}',
           'Pon que `area` calcula `lado * lado` y que en otro archivo alguien escribe `area(2.0)`. Con el prototipo delante, el compilador sabe que hace falta un entero, convierte el 2,0 en 2 y salen 4.',
-          'Con `int area();` manda el 2,0 como número con decimales, que en un PC viaja en otro registro, y la función coge el entero que hubiera en el suyo. Al probarlo sale 1, y si el programa se arranca con tres palabras detrás de su nombre sale 16, porque lo que había en ese registro era el número de palabras de la orden.',
+          'Con `int area();` manda el 2,0 como número con decimales, que en un PC viaja en otro registro, y la función coge el entero que hubiera en el suyo. Al probarlo sale 1, y si el programa se arranca con tres palabras detrás de su nombre sale 16, porque lo que había en ese registro era el número de palabras de la orden, que con el nombre son cuatro.',
         ],
       },
       {
@@ -104,9 +104,9 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'Qué le falta todavía',
+        titulo: 'Aún no hay comentarios con dos barras',
         parrafos: [
-          'No tiene los comentarios con `//`, y por eso [una misma línea da otra cuenta](caso:una-linea-y-dos-cuentas) que en C99. Tampoco el nombre con el que un programa pregunta la edición, que [llegó en 1995](caso:que-numero-contesta).',
+          'En una línea con `//`, la primera barra divide, y por eso [da otra cuenta](caso:una-linea-y-dos-cuentas) que en C99. Tampoco está el nombre con el que un programa pregunta la edición, que [llegó en 1995](caso:que-numero-contesta).',
         ],
       },
     ],
@@ -135,7 +135,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Un número para saber en qué edición estás',
         parrafos: [
-          'La tercera cosa es `__STDC_VERSION__`, un nombre que el compilador cambia por un número. Aquí vale 199409, y desde entonces [cada edición pone el suyo](caso:que-numero-contesta).{n2310 nota 182}',
+          'La tercera cosa es `__STDC_VERSION__`, un nombre que el compilador cambia por un número. Aquí vale 199409, y desde entonces [cada edición pone el suyo](caso:que-numero-contesta).{n2310 nota 182} Preguntar por él en un compilador de antes no rompe nada, porque en un `#if` un nombre que no existe vale 0, y `#if __STDC_VERSION__ >= 199901L` contesta que no.',
           'En GCC esta edición se pide con `-std=iso9899:199409`, pero no hace falta pedirla por separado, porque [C99](normas/c99) la lleva entera.',
         ],
       },
@@ -165,13 +165,13 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'Qué dejó de perdonar',
+        titulo: 'Lo que no se declara ya no se adivina',
         parrafos: [
           'Antes, si no decías qué devolvía una función, se daba por hecho que un `int`, y se podía llamar a una que nadie hubiera declarado. Las dos cosas se quitaron aquí{n3220 anexo M.5}, pero se quedó `gets`, que puede escribir fuera de su sitio y [tardó doce años en irse](caso:el-final-de-gets).',
         ],
       },
       {
-        titulo: 'Dónde leerla',
+        titulo: 'Se lee con las correcciones puestas',
         parrafos: [
           'Lo que hoy se llama C99 es el texto de 1999 con [tres correcciones](normas/correcciones), y está todo junto en [N1256](borradores/n1256).',
         ],
@@ -194,15 +194,15 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'Cómo se citan',
+        titulo: 'Detrás del nombre va el número de la corrección',
         parrafos: [
-          'Se pone el nombre de la norma y detrás el número de la corrección, de modo que «ISO/IEC 9899:1999/Cor 1:2001» es la primera de las tres.{n1570 prólogo, párr. 6} En inglés se llaman *technical corrigenda*, y de ahí viene el TC3 que lleva N1256 en lo alto de cada página.{n1256 portada}',
+          '«ISO/IEC 9899:1999/Cor 1:2001» es la primera de las tres.{n1570 prólogo, párr. 6} En inglés se llaman *technical corrigenda*, y de ahí viene el TC3 que lleva N1256 en lo alto de cada página.{n1256 portada}',
         ],
       },
       {
-        titulo: 'Las de las otras ediciones',
+        titulo: 'C90 tuvo dos, y C11, una',
         parrafos: [
-          '[C90](normas/c89) tuvo dos, en 1994 y 1996, y [C11](normas/c11) una, en 2012.{proyectos «Milestones»} La de C11 no se quedó en una hoja suelta, porque se publicó [una edición nueva](normas/c17) que ya la llevaba dentro.{n2310 prólogo, párr. 7}',
+          'Las de [C90](normas/c89) son de 1994 y 1996, y la de [C11](normas/c11), de 2012.{proyectos «Milestones»} Esta última no se quedó en una hoja suelta, porque se publicó [una edición nueva](normas/c17) que ya la llevaba dentro.{n2310 prólogo, párr. 7}',
         ],
       },
     ],
@@ -229,9 +229,9 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'La función que quitó',
+        titulo: '`gets` no se podía usar bien',
         parrafos: [
-          '`gets` leía un renglón y lo guardaba donde le dijeras, sin preguntar cuánto cabía. Si has dejado sitio para 8 letras y quien escribe se llama Maximiliano, que tiene 11, las que sobran caen encima de otras variables. Como no había manera de usarla bien, [se fue en dos pasos](caso:el-final-de-gets).{n1570 prólogo, párr. 6}',
+          'Esa función leía un renglón y lo guardaba donde le dijeras, sin preguntar cuánto cabía. Si has dejado sitio para 8 letras y quien escribe se llama Maximiliano, que tiene 11, las que sobran caen encima de otras variables. [Se fue en dos pasos](caso:el-final-de-gets), y aquí ya no está.{n1570 prólogo, párr. 6}',
         ],
       },
       {
@@ -258,9 +258,9 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'Por qué unos la llaman C17 y otros C18',
+        titulo: 'C17 y C18 son la misma',
         parrafos: [
-          'El número que contesta es [201710](caso:que-numero-contesta), de octubre de 2017, pero se publicó en 2018.{proyectos «Milestones»} En Clang puedes escribir `-std=c17` o `-std=c18`, y es lo mismo.{clang «C17 implementation status»}',
+          'El número que contesta es [201710](caso:que-numero-contesta), de octubre de 2017, pero se publicó en 2018.{proyectos «Milestones»} Clang admite `-std=c17` y `-std=c18`, y con las dos hace lo mismo.{clang «C17 implementation status»}',
         ],
       },
       {
@@ -301,9 +301,9 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'Quién la tiene ya',
+        titulo: 'En Clang todavía hay que pedirla',
         parrafos: [
-          'GCC la sigue por defecto desde la versión 15{gcc «C23 Support in GCC»}, mientras que Clang la tiene a medias y hay que pedírsela con `-std=c23`.{clang tabla del principio} Para leerla sin pagar se abre [N3220](borradores/n3220).',
+          'GCC la sigue por defecto desde la versión 15{gcc «C23 Support in GCC»}, mientras que Clang la tiene a medias{clang tabla del principio}, y sin un `-std=c23` compila con la anterior. Para leerla sin pagar se abre [N3220](borradores/n3220).',
         ],
       },
     ],
@@ -323,13 +323,13 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'Qué quiere decir el número',
+        titulo: 'Por el número no se sabe si es un borrador',
         parrafos: [
-          'El orden en que se apuntó en la lista del comité, y nada más. En esa lista van juntos los borradores de setecientas páginas y las propuestas sueltas, como [la que trajo un operador nuevo](countof/n3369), así que mirando el número no se sabe cuál es cada uno.',
+          'El número es el orden en que se apuntó en la lista del comité, y nada más. En ella van juntos los borradores de setecientas páginas y las propuestas sueltas, como [la que trajo un operador nuevo](countof/n3369).',
         ],
       },
       {
-        titulo: 'Más páginas no quiere decir más lenguaje',
+        titulo: 'Con 166 páginas menos y casi las mismas palabras',
         parrafos: [
           'N1570 tiene 701 páginas y N2310, que vino después, 535, porque en cada una caben 49 renglones donde antes cabían 35. Contando palabras son casi iguales, unas 226 000 y unas 224 000. El que crece es N3220, con 316 000, que lleva ya todo lo que trajo C23.',
         ],
@@ -352,7 +352,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'Un detalle de la portada',
+        titulo: 'En la portada hay una errata',
         parrafos: [
           'El mes está mal escrito, «Septermber», y así se quedó.{n1256 portada} Hasta el texto que corrige las erratas tiene la suya.',
         ],
@@ -368,7 +368,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'Las marcas del margen',
+        titulo: 'Las marcas del margen no señalan lo nuevo de C11',
         parrafos: [
           'A la derecha de algunos renglones hay señales de que algo cambió, pero la comparación es con el borrador anterior, el N1539, de modo que solo enseñan los últimos retoques.{n1570 portada} Para ver qué trajo C11 respecto a [C99](normas/c99) hay que ir al prólogo, que lo da en una lista.{n1570 prólogo, párr. 6}',
         ],
@@ -396,9 +396,9 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'Cómo sacar de él el texto de C17',
+        titulo: 'Leyendo lo tachado sale C17',
         parrafos: [
-          'Lo que se ha quitado sigue ahí, tachado, y lo que se ha añadido va subrayado{n2310 portada}, así que si lees lo tachado y te saltas lo subrayado estás leyendo C17. En el prólogo se ve bien, porque «cuarta edición» está tachado y al lado pone «quinta».{n2310 prólogo, párr. 7}',
+          'Lo que se ha quitado sigue ahí, tachado, y lo que se ha añadido va subrayado{n2310 portada}, así que hay que leer lo primero y saltarse lo segundo. En el prólogo se ve bien, porque «cuarta edición» está tachado y al lado pone «quinta».{n2310 prólogo, párr. 7}',
         ],
       },
       {
@@ -419,9 +419,9 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'Por dónde buscar en 759 páginas',
+        titulo: 'El anexo M cuenta lo que cambió en cada edición',
         parrafos: [
-          'El lenguaje va de la página 35 a la 190, y la biblioteca, de la 191 a la 459. Lo demás son anexos y el índice. Un buen sitio para empezar es el anexo M, en la 674, que cuenta qué cambió en cada edición.',
+          'De las 759 páginas, el lenguaje va de la 35 a la 190, y la biblioteca, de la 191 a la 459. Lo demás son anexos y el índice. Un buen sitio para empezar es el M, en la 674.',
         ],
       },
       {
@@ -431,9 +431,9 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'Qué dice de los paréntesis vacíos',
+        titulo: 'Los paréntesis vacíos ya dicen algo',
         parrafos: [
-          'Que una declaración sin nada entre ellos vale lo mismo que una con `void`.{n3220 anexo M.2} Con esa frase, [35 años después](caso:dos-argumentos-de-mas), `area(3, 4)` deja de compilar.',
+          'Una frase nueva dice que una declaración con los paréntesis vacíos vale lo mismo que si entre ellos pusiera `void`.{n3220 anexo M.2} Con eso, [35 años después](caso:dos-argumentos-de-mas), `area(3, 4)` deja de compilar.',
         ],
       },
     ],
@@ -453,9 +453,9 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'A quién le sirve',
+        titulo: 'Los compiladores trabajan con este texto',
         parrafos: [
-          'Sobre todo a quien hace un compilador, porque sin un texto común cada equipo programaría la versión de la propuesta que tuviera a mano. GCC y Clang publican cada uno una tabla con lo que ya han hecho de él.{gcc «C2y Support in GCC»}{clang «C2y implementation status»}',
+          'Sin un texto común, cada equipo programaría la versión de la propuesta que tuviera a mano. GCC y Clang publican cada uno una tabla con lo que ya han hecho de él.{gcc «C2y Support in GCC»}{clang «C2y implementation status»}',
         ],
       },
       {
@@ -475,21 +475,21 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'Por qué no van directamente a la norma',
+        titulo: 'Lo que entra en la norma cuesta sacarlo',
         parrafos: [
-          'Lo que entra en la norma lo tienen que hacer todos los compiladores, y sacarlo después cuesta mucho. Quitar [los paréntesis vacíos](caso:dos-argumentos-de-mas) costó 35 años, así que con algo que casi nadie ha usado todavía conviene probar antes.',
+          'En cuanto algo está en la norma lo tienen que hacer todos los compiladores. Quitar [los paréntesis vacíos](caso:dos-argumentos-de-mas) costó 35 años, así que con lo que casi nadie ha usado todavía conviene probar antes.',
         ],
       },
       {
-        titulo: 'Cómo acaban',
+        titulo: 'Unos entran y otros se quedan esperando',
         parrafos: [
-          'Unos entran y otros no. [Las funciones que reciben el tamaño del destino](aparte/tr24731) entraron en C11 como algo que se puede no hacer, y [la coma flotante](aparte/ts18661), casi entera en C23, y puedes ver [los dos caminos](caso:por-fuera). De [la procedencia de los punteros](aparte/ts6010) y de [`_Defer`](aparte/ts25755) no se sabe, porque [siguen esperando](caso:los-que-esperan).',
+          '[Las funciones que reciben el tamaño del destino](aparte/tr24731) entraron en C11 como algo que se puede no hacer, y [la coma flotante](aparte/ts18661), casi entera en C23, y puedes ver [los dos caminos](caso:por-fuera). De [la procedencia de los punteros](aparte/ts6010) y de [`_Defer`](aparte/ts25755) no se sabe, porque [siguen esperando](caso:los-que-esperan).',
         ],
       },
       {
-        titulo: 'Las letras de delante',
+        titulo: 'TR hasta 2010, y TS desde 2013',
         parrafos: [
-          'TR es un informe técnico, *technical report*, y así se llamaban hasta 2010. TS es una especificación técnica, *technical specification*, que es el nombre que llevan desde 2013.{proyectos «Milestones»}',
+          'Los de antes se llaman informes técnicos, *technical report*, y los de ahora, especificaciones técnicas, *technical specification*.{proyectos «Milestones»}',
         ],
       },
     ],
@@ -510,13 +510,13 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'Por qué casi no se ven',
+        titulo: 'Casi ningún Linux las trae',
         parrafos: [
-          'Entraron en [C11](normas/c11) por el anexo K, que es opcional, y la biblioteca de C que lleva casi cualquier Linux no las tiene, así que [ahí se acabó el viaje](caso:por-fuera). Quien quiera usarlas tiene que preguntar antes si está definido `__STDC_LIB_EXT1__`.{n1570 §6.10.8.3, párr. 1}',
+          'Entraron en [C11](normas/c11) por el anexo K, que es opcional, y [ahí se acabó el viaje](caso:por-fuera), porque la biblioteca de C que llevan casi todos no las tiene. Quien quiera usarlas tiene que preguntar antes si está definido `__STDC_LIB_EXT1__`.{n1570 §6.10.8.3, párr. 1}',
         ],
       },
       {
-        titulo: 'Qué usar en su lugar',
+        titulo: 'Hay otra que avisa de que no ha cabido',
         parrafos: [
           '`snprintf(d, 4, "%s", "hola")`, que está en la norma desde C99{n1570 prólogo, párr. 7}, deja «hol» con su cero y devuelve 4, las letras que habría escrito con sitio de sobra. Como 4 no es menor que lo que cabía, sabes que se ha cortado.',
         ],
@@ -545,7 +545,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'Cuánto de esto es ya obligatorio',
+        titulo: 'Un compilador puede venir sin los decimales',
         parrafos: [
           'C23 adoptó tres partes enteras y [un trozo de la cuarta](caso:por-fuera).{proyectos «TS 18661»} Los tipos decimales entraron como opcionales{n3220 §6.2.5, párr. 13}, y se nota, porque GCC 15.2 compila esa suma y Clang 21 dice que no admite el tipo.',
         ],
@@ -568,13 +568,13 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'Qué gana el compilador',
+        titulo: 'El compilador se ahorra volver a leer `y`',
         parrafos: [
-          'Si con un puntero de `x` nadie puede tocar `y`, puede tener `y` en un registro y no volver a leerla de la memoria. Varios ya lo hacían, y en 2004 el comité había dado por buena la idea al contestar a una consulta, pero en ningún sitio ponía cómo funcionaba.{ts6010 §1, párr. 1}',
+          'Si con un puntero de `x` nadie puede tocar `y`, su valor puede quedarse en un registro. Varios compiladores ya lo hacían así, y en 2004 el comité había dado por buena la idea al contestar a una consulta, pero en ningún sitio ponía cómo funcionaba.{ts6010 §1, párr. 1}',
         ],
       },
       {
-        titulo: 'Cómo está escrito',
+        titulo: 'Se lee con C17 al lado',
         parrafos: [
           'Es una lista de cambios sobre [C17](normas/c17), del estilo de «en este párrafo, cambia esta frase por esta otra».{ts6010 §2, párr. 1} Como [C23](normas/c23) salió unos meses antes, no lo lleva, y [sigue fuera](caso:los-que-esperan).',
         ],
@@ -597,16 +597,16 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'En qué orden y con qué valor',
+        titulo: 'El último `_Defer` se hace primero',
         parrafos: [
-          'Si hay varios, se hacen del último al primero{ts25755 §6.4, párr. 5}, que viene bien cuando lo segundo que abriste necesita lo primero.',
+          'Si hay varios, se va del último al primero{ts25755 §6.4, párr. 5}, que viene bien cuando lo segundo que abriste necesita lo primero.',
           'Lo que devuelve la función se calcula antes{ts25755 §6.4, párr. 4}, así que con `int r = 4; _Defer { r = 5; } return r;` devuelve 4, aunque justo después `r` pase a valer 5.',
         ],
       },
       {
-        titulo: 'Si lo pruebas hoy',
+        titulo: 'Hoy no compila',
         parrafos: [
-          'No compila. El documento está escrito como un añadido a [C23](normas/c23), y mientras [ninguna edición lo lleve](caso:los-que-esperan), GCC 15.2 y Clang 21 toman `_Defer` por un nombre sin declarar.',
+          'El documento está escrito como un añadido a [C23](normas/c23), y mientras [ninguna edición lo lleve](caso:los-que-esperan), GCC 15.2 y Clang 21 toman `_Defer` por un nombre sin declarar.',
         ],
       },
     ],
@@ -620,14 +620,14 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'Para qué hace falta un operador que cuente',
+        titulo: 'Dividir cuenta mal dentro de una función',
         parrafos: [
           'Un array de 7 enteros ocupa 28 bytes, y como cada entero ocupa 4, siempre se ha contado dividiendo, `sizeof v / sizeof v[0]`, y salen 7.',
           'Dentro de una función que recibe ese array, la misma cuenta da 2, porque allí `v` es un puntero, que ocupa 8 bytes, y 8 entre 4 son 2. El programa compila y cuenta mal. `_Countof(v)` solo admite arrays, y con el puntero no compila.{n3998 §6.5.4.5, párr. 1}',
         ],
       },
       {
-        titulo: 'Las cuatro paradas',
+        titulo: 'Dos paradas de papel y dos programas',
         parrafos: [
           'El comité [acepta el operador](countof/n3369), meses después [le cambia el nombre](countof/n3469), y luego lo programan [Clang](countof/clang21) y [GCC](countof/gcc16), cada uno cuando puede. [Se ve parada a parada](caso:un-operador).',
           'En una norma publicada todavía no está, así que si lo usas, tu programa necesita un compilador muy reciente.',
@@ -650,9 +650,9 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'Qué pasa cuando se acepta una',
+        titulo: 'Que la acepten no la da por terminada',
         parrafos: [
-          'Sus frases entran en el borrador siguiente, y los compiladores pueden empezar a programarla. No quiere decir que esté terminada, y a los pocos meses [otra propuesta](countof/n3469) le [cambió el nombre](caso:un-operador).',
+          'Sus frases entran en el borrador siguiente, y los compiladores pueden empezar a programarla, pero todavía puede cambiar. A los pocos meses, [otra propuesta](countof/n3469) le [cambió el nombre](caso:un-operador).',
         ],
       },
     ],
@@ -694,9 +694,9 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'Qué hace con un puntero',
+        titulo: 'Con un puntero se niega',
         parrafos: [
-          "Negarse, que es para lo que se inventó. En una función que recibe `int notas[7]`, `_Countof(notas)` da el error `requires an argument of array type; 'int *' invalid`. El 7 que hay entre los corchetes no cuenta, porque en C un parámetro escrito como un array es un puntero.",
+          "Para eso se inventó. En una función que recibe `int notas[7]`, `_Countof(notas)` da el error `requires an argument of array type; 'int *' invalid`. El 7 que hay entre los corchetes no cuenta, porque en C un parámetro escrito como un array es un puntero.",
         ],
       },
       {
@@ -706,9 +706,9 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'Quién va por delante',
+        titulo: 'En los bucles con nombre llegó antes GCC',
         parrafos: [
-          'En esto Clang [llegó antes que GCC](caso:un-operador), pero en los bucles con nombre fue al revés, porque [GCC](countof/gcc16) los tiene desde la versión 15 y Clang, desde la 22.{gcc «Named loops»}{clang «Named loops, v3»}',
+          'En esto Clang [llegó antes que GCC](caso:un-operador), pero los bucles con nombre los tiene [GCC](countof/gcc16) desde la versión 15, y Clang, desde la 22.{gcc «Named loops»}{clang «Named loops, v3»}',
         ],
       },
     ],
@@ -728,15 +728,15 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'Cómo preguntarlo bien',
+        titulo: 'Preguntar por la cabecera sí funciona',
         parrafos: [
-          'Pregunta por lo que vas a usar. `__has_include(<stdcountof.h>)` vale 1 si esa cabecera está, y como [Clang 21](countof/clang21) contesta que sí y GCC 15.2 que no, el programa puede contar dividiendo donde no haya otro remedio.',
+          '`__has_include(<stdcountof.h>)` vale 1 si está, y como [Clang 21](countof/clang21) contesta que sí y GCC 15.2 que no, el programa puede contar dividiendo donde no haya otro remedio.',
         ],
       },
       {
-        titulo: 'La última parada',
+        titulo: 'Solo falta la norma',
         parrafos: [
-          'Con los dos compiladores listos, [solo falta la norma](caso:un-operador). En [C23](normas/c23) no está, y la siguiente no tiene fecha.',
+          'Con los dos compiladores listos, queda [que la lleve una edición](caso:un-operador). En [C23](normas/c23) no está, y la siguiente no tiene fecha.',
         ],
       },
     ],
@@ -750,28 +750,28 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'Qué pone ahora',
+        titulo: 'Nadie ha dicho si `area` quería dos números',
         parrafos: [
-          'El primer renglón, `int area();`, dice que hay una función llamada `area` y que devuelve un entero. El segundo, `area(3, 4)`, la llama y le da dos números, sin que nadie haya dicho si `area` los quería.',
+          'El primer renglón, `int area();`, dice que hay una función llamada `area` y que devuelve un entero, pero no dice qué recibe. El segundo, `area(3, 4)`, la llama y le da un 3 y un 4.',
         ],
       },
       {
-        titulo: 'Qué le puede pasar con una edición más nueva',
+        titulo: 'Con una edición más nueva puede dejar de valer',
         parrafos: [
-          'Que lo que se dejaba pasar [sea un error](caso:dos-argumentos-de-mas), como le ocurre a este, o que use [una función que ya no está](caso:el-final-de-gets). Lo peor es que siga siendo correcto y [dé otro resultado](caso:una-linea-y-dos-cuentas), porque de eso no avisa nadie.',
+          'Puede que algo que se dejaba pasar [sea ahora un error](caso:dos-argumentos-de-mas), como en este, o que use [una función que ya no está](caso:el-final-de-gets). Lo peor es que siga siendo correcto y [dé otro resultado](caso:una-linea-y-dos-cuentas), porque de eso no avisa nadie.',
         ],
       },
       {
-        titulo: 'Y con una más vieja',
+        titulo: 'Con una más vieja, el mensaje despista',
         parrafos: [
-          'Que use algo que allí todavía no existe. El mensaje despista, porque el compilador no sabe de qué edición viene tu programa y toma la palabra nueva por un nombre tuyo. Ante `constexpr int LADOS = 3;` y con `-std=c17`, GCC 15.2 contesta que [falta un punto y coma](caso:con-una-edicion-de-antes), y Clang 21, que no conoce ese tipo.',
+          'El programa puede usar algo que allí todavía no existe, y como el compilador no sabe de qué edición viene, toma la palabra nueva por un nombre tuyo. Ante `constexpr int LADOS = 3;` y con `-std=c17`, GCC 15.2 contesta que [falta un punto y coma](caso:con-una-edicion-de-antes), y Clang 21, que no conoce ese tipo.',
           'Si una línea que has copiado no compila y no le ves nada raro, mira primero qué edición llevas puesta.',
         ],
       },
       {
-        titulo: 'Cómo evitarlo',
+        titulo: 'La edición se escribe en la orden',
         parrafos: [
-          'Escribe la edición en la orden, `gcc -std=c17 area.c`, porque si no la dices manda la que traiga el compilador, y puede cambiar al actualizarlo. GCC 14 seguía [C17](normas/c17) y GCC 15 sigue [C23](normas/c23), así que este mismo archivo compila con el primero y con el segundo no.{gcc «C17 Support in GCC»}',
+          'Con `gcc -std=c17 area.c` la eliges tú. Si no la dices manda la que traiga el compilador, y puede cambiar al actualizarlo. GCC 14 seguía [C17](normas/c17) y GCC 15 sigue [C23](normas/c23), así que este mismo archivo compila con el primero y con el segundo no.{gcc «C17 Support in GCC»}',
         ],
       },
     ],

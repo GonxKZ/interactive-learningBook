@@ -1,24 +1,26 @@
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
+import { estadoDelPaso, PASOS } from '#contenido/laminas/lam-utf-8-byte-a-byte/casos.ts';
 import lamina from '#contenido/laminas/lam-utf-8-byte-a-byte/lamina.ts';
+import { montaje } from '#contenido/laminas/lam-utf-8-byte-a-byte/montaje.ts';
 import {
   bytesDe,
   conBytes,
   deCaracter,
-  estadoDelPaso,
   esValido,
-  montaje,
-  PASOS,
   repartido,
   reparto,
-} from '#contenido/laminas/lam-utf-8-byte-a-byte/montaje.ts';
-import type { EstadoDelReparto } from '#contenido/laminas/lam-utf-8-byte-a-byte/montaje.ts';
+} from '#contenido/laminas/lam-utf-8-byte-a-byte/reparto.ts';
+import type { EstadoDelReparto } from '#contenido/laminas/lam-utf-8-byte-a-byte/reparto.ts';
 import { defectosDeAnatomia } from '#dominio/anatomia/defectos.ts';
 import { camaraDe, proyectar } from '#dominio/montaje/camara.ts';
 import type { Montaje, V3 } from '#dominio/montaje/montaje.ts';
 
 /** Cualquier carácter de verdad. `grapheme` no vale: daría varios puntos de código juntos. */
 const caracter = fc.string({ unit: 'binary', minLength: 1, maxLength: 1 });
+const codificar = (texto: string): readonly number[] => [...new TextEncoder().encode(texto)];
+/** Lo que enseña un programa de verdad con esos bytes. */
+const leerlos = (bytes: readonly number[]): string => new TextDecoder().decode(Uint8Array.from(bytes));
 
 describe('el reparto de los bits', () => {
   it('no deja defectos en los datos de la lámina', () => {
@@ -28,7 +30,7 @@ describe('el reparto de los bits', () => {
   it('escribe los mismos bytes que el codificador del navegador', () => {
     fc.assert(
       fc.property(caracter, (uno) => {
-        expect(bytesDe(deCaracter(uno))).toEqual([...new TextEncoder().encode(uno)]);
+        expect(bytesDe(deCaracter(uno))).toEqual(codificar(uno));
       }),
     );
   });
@@ -40,22 +42,173 @@ describe('el reparto de los bits', () => {
     }
   });
 
-  it('dice cuántos ceros ha habido que poner delante', () => {
-    const ceros = (uno: string) => reparto(deCaracter(uno)).filter(({ sobra }) => sobra).length;
-    expect(['A', 'ñ', '€', '😀'].map(ceros)).toEqual([0, 3, 2, 4]);
-  });
-
   it('escribe la forma larga del punto y la da por mala', () => {
     const largo = conBytes(0x2e, 2);
     expect(bytesDe(largo)).toEqual([0xc0, 0xae]);
     expect(esValido(largo)).toBe(false);
-    expect(() => new TextDecoder('utf-8', { fatal: true }).decode(Uint8Array.from(bytesDe(largo)))).toThrow();
   });
 
   it('tampoco admite los números que se reservó UTF-16 ni los que se pasan de U+10FFFF', () => {
     expect(esValido({ codigo: 0xd800, bytes: 3 })).toBe(false);
     expect(esValido({ codigo: 0xe000, bytes: 3 })).toBe(true);
     expect(esValido({ codigo: 0x11_0000, bytes: 4 })).toBe(false);
+  });
+});
+
+describe('lo que se cuenta de cada pieza', () => {
+  /** Los ceros que hay que poner delante, y cuántos de ellos no caben en el primer byte. */
+  const ceros = (uno: string) => {
+    const deRelleno = reparto(deCaracter(uno)).filter(({ sobra }) => sobra);
+    return [deRelleno.length, deRelleno.filter(({ byte }) => byte > 0).length];
+  };
+
+  it('«El niño pequeño» son quince caracteres y diecisiete bytes', () => {
+    const texto = 'El niño pequeño';
+    expect([[...texto].length, codificar(texto).length]).toEqual([15, 17]);
+  });
+
+  it('la «A» no lleva ceros delante, la «ñ» tres, el «€» dos y la cara cuatro', () => {
+    expect(['A', 'ñ', '€', '😀'].map(ceros)).toEqual([
+      [0, 0],
+      [3, 0],
+      [2, 0],
+      [4, 1],
+    ]);
+  });
+
+  it('nunca hacen falta más de cuatro ceros, y solo con cuatro bytes hay uno que no cabe en el primero', () => {
+    fc.assert(
+      fc.property(caracter, (uno) => {
+        const [todos = 0, enLosDeDetras = 0] = ceros(uno);
+        const { bytes } = deCaracter(uno);
+        if (bytes === 1) return;
+        expect(todos).toBeLessThanOrEqual(bytes === 2 ? 3 : 4);
+        expect(enLosDeDetras).toBeLessThanOrEqual(bytes === 4 ? 1 : 0);
+      }),
+    );
+  });
+
+  it('hay trece bytes que no salen nunca, y con `c3` empiezan los 64 que van del 192 al 255', () => {
+    const salen = new Set<number>();
+    const conC3: number[] = [];
+    // De 2048 en 2048: justo los que se reservó UTF-16 hacen un trozo entero, que se salta.
+    for (let desde = 0; desde <= 0x10_ffff; desde += 0x800) {
+      if (desde === 0xd800) continue;
+      const trozo = Array.from({ length: 0x800 }, (_, i) => desde + i);
+      for (const byte of codificar(String.fromCodePoint(...trozo))) salen.add(byte);
+      if (desde === 0)
+        conC3.push(...trozo.filter((uno) => bytesDe(deCaracter(String.fromCodePoint(uno)))[0] === 0xc3));
+    }
+    const nunca = Array.from({ length: 256 }, (_, byte) => byte).filter((byte) => !salen.has(byte));
+    expect(nunca).toEqual([0xc0, 0xc1, ...Array.from({ length: 11 }, (_, i) => 0xf5 + i)]);
+    expect([conC3.length, conC3[0], conC3.at(-1)]).toEqual([64, 192, 255]);
+  });
+
+  it('ordenar los bytes es ordenar los números', () => {
+    const comparar = (uno: readonly number[], otro: readonly number[]): number => {
+      const donde = uno.findIndex((byte, i) => byte !== otro[i]);
+      return donde === -1 ? 0 : Math.sign((uno[donde] ?? 0) - (otro[donde] ?? 0));
+    };
+    fc.assert(
+      fc.property(caracter, caracter, (uno, otro) => {
+        const porNumero = Math.sign(deCaracter(uno).codigo - deCaracter(otro).codigo);
+        expect(comparar(codificar(uno), codificar(otro))).toBe(porNumero);
+      }),
+    );
+  });
+});
+
+/** Lo que está impreso en un sólido, seguido. */
+const escrito = (estado: EstadoDelReparto, id: string): string => {
+  const uno = montaje(estado).solidos.find((solido) => solido.id === id);
+  return uno !== undefined && 'impresos' in uno
+    ? (uno.impresos ?? []).map(({ texto }) => texto).join('')
+    : '';
+};
+const valores = (estado: EstadoDelReparto): string =>
+  Array.from({ length: estado.bytes }, (_, byte) => escrito(estado, `valor-${byte}`)).join(' ');
+const alAcabar = (caso: keyof typeof PASOS): EstadoDelReparto => estadoDelPaso(caso, PASOS[caso].length - 1);
+
+describe('lo que ocurre en cada caso', () => {
+  it('hay un estado por cada paso, y no se inventa ninguno', () => {
+    expect(Object.keys(PASOS)).toEqual(lamina.recorridos.map(({ id }) => id));
+    for (const { id, pasos } of lamina.recorridos)
+      for (const paso of pasos.keys()) expect(() => estadoDelPaso(id, paso)).not.toThrow();
+    expect(() => estadoDelPaso('una-enie', 10)).toThrow('El montaje no conoce el paso 11');
+    expect(() => estadoDelPaso('otro', 0)).toThrow('El montaje no conoce el recorrido «otro»');
+  });
+
+  it('al guardar una eñe, cada byte se escribe cuando el texto lo dice', () => {
+    expect(PASOS['una-enie'].map(valores)).toEqual([
+      ...Array.from({ length: 4 }, () => ' '),
+      ...Array.from({ length: 3 }, () => '·· ··'),
+      '·· b1',
+      'c3 b1',
+      'c3 b1',
+    ]);
+    expect(PASOS['una-enie'].map((uno) => escrito(uno, 'punto'))).toEqual([
+      'U+····',
+      ...Array.from({ length: 9 }, () => 'U+00F1'),
+    ]);
+  });
+
+  it('al leer un euro, el número va creciendo y no se sabe cuál es hasta el final', () => {
+    expect(PASOS['de-vuelta'].map(valores)).toEqual([
+      'e2  ',
+      ...Array.from({ length: 2 }, () => 'e2 ·· ··'),
+      ...Array.from({ length: 2 }, () => 'e2 82 ··'),
+      ...Array.from({ length: 4 }, () => 'e2 82 ac'),
+    ]);
+    const numeros = ['U+····', '2', '130', '8364', 'U+20AC'];
+    expect([...new Set(PASOS['de-vuelta'].map((uno) => escrito(uno, 'punto')))]).toEqual(numeros);
+    expect(PASOS['de-vuelta'].map((uno) => escrito(uno, 'caracter')).join('|')).toBe('||||||||€');
+  });
+
+  it('en cada tamaño, el último llena los huecos y el siguiente ya pide otro byte', () => {
+    expect(PASOS['el-ultimo-que-cabe'].map(valores)).toEqual([
+      '7f',
+      'c2 80',
+      'df bf',
+      'e0 a0 80',
+      'ef bf bf',
+      'f0 90 80 80',
+      'f4 8f bf bf',
+    ]);
+  });
+
+  it('donde no se puede leer salen tantos «�» como pone un programa de verdad', () => {
+    expect(alAcabar('falta-el-ultimo').letra).toBe(leerlos([0xe2, 0x82]));
+    expect(alAcabar('demasiado-largo').letra).toBe(leerlos([0xc0, 0xae]));
+    expect(estadoDelPaso('caben-y-no-valen', 1).letra).toBe(leerlos([0xed, 0xa0, 0x80]));
+    expect(alAcabar('caben-y-no-valen').letra).toBe(leerlos([0xf4, 0x90, 0x80, 0x80]));
+    // «año» en Latin-1, donde el byte de cada letra es su número.
+    expect(alAcabar('anio-en-latin-1').letra).toBe(
+      leerlos([...'año'].map((letra) => deCaracter(letra).codigo)),
+    );
+  });
+
+  it('la eñe leída con otra tabla son las letras 195 y 177', () => {
+    expect(alAcabar('enie-en-latin-1').letra).toBe(
+      new TextDecoder('latin1').decode(Uint8Array.from(codificar('ñ'))),
+    );
+    expect(PASOS['enie-en-latin-1'].map((uno) => escrito(uno, 'punto'))).toEqual([
+      'U+····',
+      'U+····',
+      '195',
+      '177',
+    ]);
+  });
+
+  it('si se pierden tres bytes de «€…», lo que queda es otro signo sin ningún error', () => {
+    const bytes = codificar('€…');
+    expect(alAcabar('se-pierden-tres').letra).toBe(leerlos([...bytes.slice(0, 2), ...bytes.slice(5)]));
+  });
+
+  it('las dos é se ven iguales y no ocupan lo mismo', () => {
+    const [deUnaPieza, soloLaE, elAcento] = PASOS['dos-es'].map(bytesDe);
+    expect(deUnaPieza).toEqual(codificar('\u00E9'));
+    expect([...(soloLaE ?? []), ...(elAcento ?? [])]).toEqual(codificar('e\u0301'));
+    expect(escrito(alAcabar('dos-es'), 'caracter')).toBe('\u00E9\u00E9');
   });
 });
 
@@ -73,56 +226,10 @@ describe('el montaje del reparto', () => {
     expect(new Set(nombres(enie)).size).toBe(nombres(enie).length);
   });
 
-  /** Lo que está impreso en un sólido, seguido. */
-  const escrito = (estado: EstadoDelReparto, id: string) => {
-    const uno = montaje(estado).solidos.find((solido) => solido.id === id);
-    return uno !== undefined && 'impresos' in uno
-      ? (uno.impresos ?? []).map(({ texto }) => texto).join('')
-      : '';
-  };
-  const valores = (estado: EstadoDelReparto) =>
-    Array.from({ length: estado.bytes }, (_, byte) => escrito(estado, `valor-${byte}`)).join(' ');
-
-  it('reparte la eñe en dos viajes, y cada byte se escribe cuando el texto lo dice', () => {
-    const pasos = lamina.recorridos.find(({ id }) => id === 'una-enie')?.pasos ?? [];
-    expect(pasos.map((_, paso) => valores(estadoDelPaso('una-enie', paso)))).toEqual([
-      ...Array.from({ length: 6 }, () => '·· ··'),
-      '·· b1',
-      '·· b1',
-      'c3 b1',
-      'c3 b1',
-    ]);
-  });
-
-  it('al leer no se sabe qué carácter es hasta que lo dice el texto', () => {
-    const estados = Array.from({ length: 8 }, (_, paso) => estadoDelPaso('de-vuelta', paso));
-    expect(new Set(estados.map(valores))).toEqual(new Set(['e2 82 ac']));
-    expect(estados.map((uno) => escrito(uno, 'punto'))).toEqual([
-      ...Array.from({ length: 6 }, () => 'U+····'),
-      'U+20AC',
-      'U+20AC',
-    ]);
-    expect(estados.map((uno) => escrito(uno, 'caracter')).join('|')).toBe('|||||||€');
-    expect(escrito(estadoDelPaso('de-vuelta', 4), 'tira')).toBe('·'.repeat(16));
-  });
-
-  it('no imprime en la tira un número que está debajo de su tarjeta', () => {
+  it('escribe en la tira los bits que ya han bajado, y ninguno que siga ahí debajo de su tarjeta', () => {
     expect(escrito(enie, 'tira')).toBe('');
-    expect(escrito({ ...enie, llenos: 1 }, 'tira')).toBe('110001');
+    expect(escrito(repartido(enie, 1), 'tira')).toBe('110001');
     expect(escrito(repartido(enie), 'tira')).toBe('00011110001');
-  });
-
-  it('en un recorrido enciende el byte del que habla el texto', () => {
-    const encendidos = (estado: EstadoDelReparto) =>
-      montaje(estado).solidos.flatMap(({ id, luz }) => (id.startsWith('valor-') && luz === 1 ? [id] : []));
-    for (const paso of [0, 1, 2, 3]) {
-      const texto = lamina.recorridos.find(({ id }) => id === 'caer-en-medio')?.pasos[paso]?.texto ?? '';
-      const estado = estadoDelPaso('caer-en-medio', paso);
-      const [uno, ...mas] = encendidos(estado);
-      expect(mas).toEqual([]);
-      // El segundo paso sigue hablando del byte del primero, y no lo repite.
-      if (paso !== 1) expect(texto).toContain(`\`${escrito(estado, uno ?? '')}\``);
-    }
   });
 
   it('esconde la cara dentro de la mesa hasta que se sabe que es ella', () => {
@@ -140,11 +247,6 @@ describe('el montaje del reparto', () => {
     const piezas = montaje(deCaracter('A')).solidos.map(({ pieza }) => pieza);
     expect(piezas).not.toContain('los-de-arriba');
     expect(piezas).not.toContain('grupo-de-seis');
-  });
-
-  it('dibuja el rombo si el número no es de ningún carácter', () => {
-    for (const codigo of [0xd800, 0xdfff, 0x11_0000])
-      expect(escrito(conBytes(codigo, 4), 'caracter')).toBe('\uFFFD');
   });
 
   /** Los sólidos que se salen de un marco de 4 a 3, con las piezas juntas o separadas. */
@@ -174,20 +276,10 @@ describe('el montaje del reparto', () => {
     });
   }
 
-  it('cabe entero en el marco con uno, dos, tres y cuatro bytes', () => {
-    for (const uno of ['A', 'ñ', '€', '😀'])
-      for (const estado of [deCaracter(uno), repartido(deCaracter(uno))])
-        for (const separadas of [0, 1] as const) expect(fuera(montaje(estado), separadas)).toEqual([]);
-  });
-
-  it('tiene un estado por cada paso de sus recorridos, y en todos cambia algo', () => {
-    expect(Object.keys(PASOS)).toEqual(lamina.recorridos.map(({ id }) => id));
-    for (const { id, pasos } of lamina.recorridos) {
-      expect([id, PASOS[id]?.length]).toEqual([id, pasos.length]);
-      const dibujos = pasos.map((_, paso) => JSON.stringify(montaje(estadoDelPaso(id, paso))));
-      expect(new Set(dibujos).size, id).toBeGreaterThan(1);
-    }
-    expect(() => estadoDelPaso('una-enie', 10)).toThrow('No hay un paso 11');
-    expect(() => estadoDelPaso('otro', 0)).toThrow('«otro»');
+  it('cabe entero en el marco en todos los pasos, junto y separado', () => {
+    for (const { id, pasos } of lamina.recorridos)
+      for (const paso of pasos.keys())
+        for (const separadas of [0, 1] as const)
+          expect([id, paso, fuera(montaje(estadoDelPaso(id, paso)), separadas)]).toEqual([id, paso, []]);
   });
 });

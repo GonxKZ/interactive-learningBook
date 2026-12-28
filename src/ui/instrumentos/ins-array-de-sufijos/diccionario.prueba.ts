@@ -66,7 +66,7 @@ describe('los saltos por el texto', () => {
   it('cuanto más lejos, más alto, y el más largo cabe', () => {
     expect(arco(0, 2, 11)).toBe('M0.5 1C0.5 0.75 2.5 0.75 2.5 1');
     // Lo más alto de una curva así está a tres cuartos de lo que tiran sus manejadores.
-    const [, y = 0] = (arco(0, 10, 11).match(/C[\d.]+ (-?[\d.]+)/u) ?? []).map(Number);
+    const [, y = 0] = (/C[\d.]+ (-?[\d.]+)/u.exec(arco(0, 10, 11)) ?? []).map(Number);
     expect(1 - 0.75 * (1 - y)).toBeGreaterThan(0);
   });
 });

@@ -177,7 +177,10 @@ function revisar(valor: string, tope: number, que: string): string | null {
 }
 
 const campo = (id: 'texto' | 'patron', rotulo: string, tope: number, que: string): Ajuste<Configuracion> => ({
-  ...{ clase: 'texto', id, rotulo, renglones: 1 },
+  clase: 'texto',
+  id,
+  rotulo,
+  renglones: 1,
   leer: (configuracion) => configuracion[id],
   poner: (configuracion, valor) => {
     const error = revisar(valor.trim(), tope, que);

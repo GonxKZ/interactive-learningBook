@@ -44,7 +44,7 @@ describe('el índice', () => {
     (texto) => {
       const indice = indexar(texto);
       let [fila, vuelta] = [0, ''];
-      for (let veces = 0; veces < texto.length; veces++) {
+      while (indice.ultima[fila] !== '$' && vuelta.length < texto.length) {
         vuelta = (indice.ultima[fila] ?? '') + vuelta;
         fila = salto(indice, fila);
       }

@@ -1,8 +1,8 @@
 {
   "id": "compiladores-que-se-compilan/arroba",
-  "huella": "6bc7d5b6c6bbefeccd370dd8badd5882c05a028dde8755f6d14e806ff515dc45",
+  "huella": "35bbc41e1de54cf4eeb09d60d1036c5b3850c31db45048a1130179b0102b27ec",
   "huellas": {
-    "manifiesto": "61a031bea25d53af45b323b547dbe42e0043d49c46d817af9d82adf2b073d316",
+    "manifiesto": "549428f8dd6a7094edb842980bf9427cea440fb3730b689278511421e1ac6420",
     "archivos": [
       {
         "nombre": "cero.c",
@@ -46,7 +46,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-28T11:13:32.124Z",
+  "ejecutado": "2026-12-28T14:07:04.773Z",
   "herramientas": {
     "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
@@ -125,6 +125,14 @@
       "codigoDeSalida": 0,
       "senal": null,
       "salida": "aparte y tres son distintos\ncomprobado y tres son iguales, byte a byte\ncomprobado y bisnieto son distintos\n",
+      "errores": ""
+    },
+    {
+      "id": "version-de-antes",
+      "orden": "sed 's/^int main(void) {/int main(void) { puts(\"char version[] = \\\\\"arroba 2\\\\\";\");/' arroba.arr > segunda.arr && sh compila.sh tres segunda.arr nuevo && ./nuevo < hola.arr | head -1 && sh compila.sh nuevo segunda.arr el-mismo && sh compara.sh nuevo el-mismo && sh compila.sh aparte segunda.arr por-fuera && sh compara.sh nuevo por-fuera",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "char version[] = \"arroba 2\";\nnuevo y el-mismo son distintos\nnuevo y por-fuera son iguales, byte a byte\n",
       "errores": ""
     },
     {

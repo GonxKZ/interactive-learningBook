@@ -10,10 +10,10 @@ const doom = (lugar: string) => ({ recurso: 'id-software-1997-linuxdoom-1-10', l
 
 const lamina: Lamina = {
   id: 'lam-arbol-bsp-de-un-mapa',
-  titulo: 'Dos columnas, ocho paredes y diez nodos',
+  titulo: 'Dos pilares, ocho paredes y diez nodos',
   pregunta: '¿Dónde está guardado el orden, si el árbol no sabe dónde está el ojo?',
   omite: [
-    'Las dos columnas están hechas para este dibujo. No son de ningún nivel.',
+    'Los dos pilares están hechos para este dibujo. No son de ningún nivel.',
     'Se corta por las paredes en el orden en que están escritas. Un constructor de niveles prueba muchas antes de cada corte.',
     'DOOM no guarda las paredes en los nodos. Las deja en las hojas, que son trozos de suelo sin esquinas hacia dentro.',
     'En la imagen, cada pared es de un color liso. Las texturas y el suelo no cambian quién tapa a quién.',
@@ -30,7 +30,7 @@ const lamina: Lamina = {
       padre: null,
       nombre: 'El mapa',
       categoria: 'ilustracion',
-      queEs: 'El plano de dos columnas, visto desde arriba. De cada pared solo se guardan sus dos puntas.',
+      queEs: 'El plano de dos pilares, visto desde arriba. De cada pared solo se guardan sus dos puntas.',
       porQue: 'Las paredes van del suelo al techo, y para saber cuál tapa a cuál basta con la planta.',
       sinElla: 'No habría nada que cortar ni que pintar.',
       cabida: [{ cuantos: 8, de: 'paredes' }],
@@ -62,9 +62,9 @@ const lamina: Lamina = {
           recorrido: 'girar-la-cabeza',
         },
         {
-          cuando: 'Se mete dentro de una columna',
+          cuando: 'Se mete dentro de un pilar',
           pasa: 'Sus cuatro paredes desaparecen.',
-          recorrido: 'dentro-de-la-columna',
+          recorrido: 'dentro-del-pilar',
         },
       ],
     },
@@ -91,9 +91,9 @@ const lamina: Lamina = {
       ],
     },
     {
-      id: 'derecha',
+      id: 'cuadrado',
       padre: 'mapa',
-      nombre: 'La columna derecha',
+      nombre: 'El pilar cuadrado',
       categoria: 'ilustracion',
       queEs: 'Las paredes A, B, C y D, un cuadrado de 4 por 4.',
       porQue: 'Desde la esquina es la que está delante, y la que tapa.',
@@ -107,9 +107,9 @@ const lamina: Lamina = {
       ],
     },
     {
-      id: 'torcida',
+      id: 'rombo',
       padre: 'mapa',
-      nombre: 'La columna torcida',
+      nombre: 'El pilar en rombo',
       categoria: 'ilustracion',
       queEs: 'Las paredes E, F, G y H, otro cuadrado, girado 45 grados.',
       porQue: 'La recta de B le pasa por en medio, y por eso el árbol tiene más trozos que paredes.',
@@ -121,7 +121,7 @@ const lamina: Lamina = {
       nombre: 'Hacia dónde mira',
       categoria: 'ilustracion',
       queEs: 'El palito que sale de cada pared. Señala el lado desde el que se ve.',
-      porQue: 'Una columna es maciza, y sus paredes solo se ven por fuera.',
+      porQue: 'Un pilar es macizo, y sus paredes solo se ven por fuera.',
       sinElla: 'Se pintarían también las de la parte de atrás, que no se ven nunca.',
       cita: bsp('§ Building a BSP Tree'),
       casos: [
@@ -188,7 +188,7 @@ const lamina: Lamina = {
     },
     {
       id: 'pared-e',
-      padre: 'torcida',
+      padre: 'rombo',
       nombre: 'La pared E',
       categoria: 'ilustracion',
       queEs: 'Va de (9, 4) a (12, 7), y la recta de B la cruza en (11, 6).',
@@ -340,9 +340,9 @@ const lamina: Lamina = {
     },
     {
       tipo: 'precede',
-      desde: 'derecha',
-      hacia: 'torcida',
-      explicacion: 'Desde la esquina, la columna derecha tapa parte de la otra.',
+      desde: 'cuadrado',
+      hacia: 'rombo',
+      explicacion: 'Desde la esquina, el pilar cuadrado tapa parte del rombo.',
     },
   ],
   recorridos: [
@@ -373,7 +373,7 @@ const lamina: Lamina = {
       id: 'un-rayo',
       titulo: 'Un rayo solo cruza la recta una vez',
       pasos: [
-        { pieza: 'mapa', texto: 'Del ojo sale un rayo hacia la columna torcida.' },
+        { pieza: 'mapa', texto: 'Del ojo sale un rayo hacia el rombo.' },
         {
           pieza: 'mapa',
           texto: 'A 4,1 da con D y a 6,9, con C. Las dos están en el lado del ojo.',
@@ -440,7 +440,7 @@ const lamina: Lamina = {
           texto:
             'Se parte por ese punto. El trozo de arriba va al montón de delante y el de abajo, al de detrás.',
         },
-        { pieza: 'torcida', texto: 'F se parte en (13, 6). De seis paredes han salido ocho.' },
+        { pieza: 'rombo', texto: 'F se parte en (13, 6). De seis paredes han salido ocho.' },
       ],
     },
     {
@@ -466,7 +466,7 @@ const lamina: Lamina = {
       id: 'desde-la-esquina',
       titulo: 'Quién va antes desde la esquina',
       pasos: [
-        { pieza: 'mapa', texto: 'El ojo está en (0, 0) y mira hacia la columna derecha.' },
+        { pieza: 'mapa', texto: 'El ojo está en (0, 0) y mira hacia el pilar cuadrado.' },
         {
           pieza: 'arbol',
           texto: 'La cuenta de A da 8, así que el ojo está delante. Ahí no hay nada, y sale A.',
@@ -556,12 +556,12 @@ const lamina: Lamina = {
       ],
     },
     {
-      id: 'dentro-de-la-columna',
-      titulo: 'Con el ojo metido en una columna',
+      id: 'dentro-del-pilar',
+      titulo: 'Con el ojo metido en un pilar',
       pasos: [
         {
           pieza: 'mapa',
-          texto: 'El ojo se ha metido en la columna derecha, y las cuatro cuentas dan −8.',
+          texto: 'El ojo se ha metido en el pilar cuadrado, y las cuatro cuentas dan −8.',
         },
         {
           pieza: 'pantalla',
@@ -580,7 +580,7 @@ const lamina: Lamina = {
         {
           pieza: 'cara',
           texto:
-            'La cuenta de C da −24, así que el ojo está detrás de ella, y siempre la tapa otra de su columna.',
+            'La cuenta de C da −24, así que el ojo está detrás de ella, y siempre la tapa otra de su pilar.',
         },
         {
           pieza: 'pantalla',
@@ -640,7 +640,7 @@ const lamina: Lamina = {
         },
         {
           pieza: 'arbol',
-          texto: 'Delante están las cuatro de la columna derecha, una debajo de otra.',
+          texto: 'Delante están las cuatro del pilar cuadrado, una debajo de otra.',
         },
         { pieza: 'arbol', texto: 'Detrás, F, G y H. Son ocho nodos en cinco niveles.' },
         { pieza: 'salida', texto: 'Desde la esquina salen en otro orden, A, D, C, B, E, H, G y F.' },
@@ -670,7 +670,7 @@ const lamina: Lamina = {
       pasos: [
         {
           pieza: 'mapa',
-          texto: 'El ojo está en (8, 4), entre las dos columnas. A da −24, y se baja por detrás.',
+          texto: 'El ojo está en (8, 4), entre los dos pilares. A da −24, y se baja por detrás.',
         },
         { pieza: 'mapa', texto: 'B da −8, y otra vez se baja por detrás.' },
         { pieza: 'mapa', texto: 'C da 8, así que se baja por delante, hacia el rombo.' },

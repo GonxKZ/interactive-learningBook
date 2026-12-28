@@ -8,6 +8,7 @@ import {
   CASOS,
   COLUMNAS,
   columnasDe,
+  construir,
   DE_LA_LISTA,
   golpesDe,
   lado,
@@ -34,6 +35,7 @@ import type {
   Pared,
   Punto,
   Quien,
+  Suceso,
 } from '#contenido/laminas/lam-arbol-bsp-de-un-mapa/casos.ts';
 import { montaje } from '#contenido/laminas/lam-arbol-bsp-de-un-mapa/montaje.ts';
 import type { Solido } from '#dominio/montaje/montaje.ts';
@@ -261,6 +263,111 @@ describe('sin partir ninguna pared', () => {
     });
     expect([mal[0], mal.length]).toEqual([157, 7]);
     expect(mal.every((columna) => duenoDe(manchas, columna) === 'B')).toBe(true);
+  });
+});
+
+describe('lo que se cuenta de cada pieza', () => {
+  const distancia = ({ de, a }: Pared, [x, y]: Punto): number => {
+    const [dx, dy] = [a[0] - de[0], a[1] - de[1]];
+    const t = Math.min(1, Math.max(0, ((x - de[0]) * dx + (y - de[1]) * dy) / (dx * dx + dy * dy)));
+    return Math.hypot(de[0] + t * dx - x, de[1] + t * dy - y);
+  };
+  const delPilar = (letras: string): readonly Pared[] => PAREDES.filter(({ id }) => letras.includes(id));
+  /** El suelo por el que se puede andar, en cuadros de una décima. */
+  const suelo = Array.from({ length: 180 }, (_, i) => (i - 9.5) / 10)
+    .flatMap((x) => Array.from({ length: 88 }, (_, j): Punto => [x, (j - 7.5) / 10]))
+    .filter((punto) => ['ABCD', 'EFGH'].every((pilar) => miran(delPilar(pilar), punto).length > 0));
+
+  it('a un pilar no se le ven nunca tres caras', () => {
+    expect(new Set(suelo.map((punto) => miran(delPilar('ABCD'), punto).length))).toEqual(new Set([1, 2]));
+  });
+
+  it('con el rombo una unidad más abajo no se parte nada', () => {
+    const bajar = ([x, y]: Punto): Punto => [x, y - 1];
+    const bajado = PAREDES.map((pared) =>
+      'EFGH'.includes(pared.id) ? { ...pared, de: bajar(pared.de), a: bajar(pared.a) } : pared,
+    );
+    expect(nodosDe(construir(bajado))).toHaveLength(8);
+  });
+
+  it('sin partir ninguna, el orden solo falla desde el rincón de arriba a la derecha', () => {
+    const falla = (ojo: Punto): boolean => {
+      const orden = ordenDe(SIN_PARTIR, ojo);
+      const angulos = PAREDES.map(({ de }) => Math.atan2(de[1] - ojo[1], de[0] - ojo[0])).toSorted(
+        (uno, otro) => uno - otro,
+      );
+      return angulos.some((uno, i) => {
+        const medio = (uno + (angulos[i + 1] ?? (angulos[0] ?? 0) + 2 * Math.PI)) / 2;
+        const [cerca, ...lejos] = golpesDe(miran(PAREDES, ojo), ojo, [
+          ojo[0] + Math.cos(medio),
+          ojo[1] + Math.sin(medio),
+        ]);
+        return (
+          cerca !== undefined && lejos.some(({ quien }) => orden.indexOf(quien) < orden.indexOf(cerca.quien))
+        );
+      });
+    };
+    const malos = suelo.filter(falla);
+    expect(Math.round((100 * malos.length) / suelo.length)).toBe(5);
+    expect(malos.every(([x, y]) => x > 12 && y > 6)).toBe(true);
+  });
+
+  it('cuando se llega a H esperan B, F y G', () => {
+    const sucesos = recorrer(DE_LA_LISTA, [0, 0]);
+    const hastaH = sucesos.slice(
+      0,
+      sucesos.findIndex(({ que, quien }) => que === 'sale' && quien === 'H'),
+    );
+    const quienes = (cual: Suceso['que']): readonly Quien[] =>
+      hastaH.filter(({ que }) => que === cual).map(({ quien }) => quien);
+    const esperan = quienes('mira').filter((quien) => quien !== 'H' && !quienes('sale').includes(quien));
+    expect(esperan).toEqual(['B', 'F', 'G']);
+  });
+
+  it('los signos desde la esquina, y lo cerca que están B y G', () => {
+    const signos = (['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'E2', 'F2'] as const).map((quien) =>
+      lado(suPared(quien), [0, 0]) > 0 ? '+' : '−',
+    );
+    expect(signos.join(' ')).toBe('+ − − + + − − + + −');
+    expect([distancia(suPared('B'), [0, 0]), distancia(suPared('G'), [0, 0])].map(conUnDecimal)).toEqual([
+      6.3, 12,
+    ]);
+  });
+
+  it('hay once baldosas, y tres están dentro de los pilares', () => {
+    const baldosas = sitiosDe(DE_LA_LISTA).flatMap(({ nodo }) =>
+      (['delante', 'detras'] as const)
+        .filter((que) => nodo[que] === null)
+        .map((que) => [nodo.pared, que] as const),
+    );
+    expect(baldosas).toHaveLength(11);
+    const dePiedra = baldosas.filter(([pared, que]) => {
+      const trozo = recortar(regionDe(DE_LA_LISTA, pared.id), pared, que);
+      const enMedio = (eje: 0 | 1): number =>
+        trozo.reduce((suma, punto) => suma + punto[eje], 0) / trozo.length;
+      return ['ABCD', 'EFGH'].some((pilar) => miran(delPilar(pilar), [enMedio(0), enMedio(1)]).length === 0);
+    });
+    expect(dePiedra.map(([{ id }, que]) => `${que} de ${id}`)).toEqual([
+      'detras de F2',
+      'detras de H',
+      'detras de D',
+    ]);
+  });
+
+  it('en una L, la recta de una pared parte a otra', () => {
+    const esquinas: readonly Punto[] = [
+      [0, 0],
+      [0, 4],
+      [2, 4],
+      [2, 2],
+      [4, 2],
+      [4, 0],
+    ];
+    const paredes = esquinas.map((de, i): Pared => ({ id: 'A', de, a: esquinas[(i + 1) % 6] ?? de }));
+    const parte = paredes.map((corte) =>
+      paredes.some((otra) => lado(corte, otra.de) * lado(corte, otra.a) < 0),
+    );
+    expect(parte).toEqual([false, false, true, true, false, false]);
   });
 });
 

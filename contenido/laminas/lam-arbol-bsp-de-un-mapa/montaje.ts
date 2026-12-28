@@ -82,7 +82,7 @@ const tintaDe = (quien: Quien): Pick<Impreso, 'tinta'> => ({
 const deQueColumna = (quien: Quien): Pieza => {
   const suya = letraDe(quien);
   if (suya === 'E') return 'pared-e';
-  return suya === 'A' || suya === 'B' || suya === 'C' || suya === 'D' ? 'derecha' : 'torcida';
+  return suya === 'A' || suya === 'B' || suya === 'C' || suya === 'D' ? 'cuadrado' : 'rombo';
 };
 const deQueNodo = (quien: Quien): Pieza => (quien === 'A' ? 'raiz' : quien === 'B' ? 'nodo-b' : 'arbol');
 
@@ -706,7 +706,7 @@ function salida(estado: Estado): readonly Solido[] {
     caja('mesa-de-salida', pieza, [x, 0, z], [ancho, MESA, fondo], 'plastico', {
       tono: 0.3,
       luz: POCA * luzDe(estado, pieza),
-      impresos: [letra('sale', 1.15, [0, -9.75], { tinta: 'claro' })],
+      impresos: [letra('sale', 1.15, [0, -9.9], { tinta: 'claro' })],
       turno: 0,
     }),
     {

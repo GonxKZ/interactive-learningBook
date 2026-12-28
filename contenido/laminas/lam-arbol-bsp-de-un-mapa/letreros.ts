@@ -156,7 +156,7 @@ function fijo(estado: Estado): readonly Raya[] {
   return [
     ...vista({ de: ojo, a: ojo, margen: OJO / 2 / UNO + AIRE }, OJO / 2),
     ...mirada(estado).map((punta): Raya => ({ de: ojo, a: punta, margen: 0.05 + AIRE })),
-    ...(rayo === null ? [] : vista({ de: ojo, a: alBorde(rayo.hacia), margen: 0.1 + AIRE }, POR_ENCIMA)),
+    ...(rayo === null ? [] : vista({ de: ojo, a: alBorde(rayo.hacia), margen: 0.2 + AIRE }, POR_ENCIMA)),
     ...(alfiler ? vista({ de: DONDE_SE_PARTE, a: DONDE_SE_PARTE, margen: 0.35 + AIRE }, ALFILER) : []),
     ...paredes.flatMap(({ de, a }) => [
       { de, a, margen: 0.15 + AIRE },
@@ -173,14 +173,16 @@ interface Candidato {
   readonly parte: number;
   readonly lejos: number;
 }
-const EN_MEDIO: Candidato = { parte: 0.5, lejos: 1.1 };
-/** Los sitios que se prueban, del que más conviene al que menos. */
-const DELANTE_DE_LA_PARED: readonly Candidato[] = enPasos(0, 1, 0.05)
-  .flatMap((parte) => enPasos(1, 2.3, 0.1).map((lejos) => ({ parte, lejos })))
-  .toSorted((uno, otro) => cuesta(uno) - cuesta(otro));
-function cuesta({ parte, lejos }: Candidato): number {
-  return Math.abs(parte - EN_MEDIO.parte) + Math.abs(lejos - EN_MEDIO.lejos);
+/** Los sitios que se prueban, del que más conviene al que menos: enfrente de la mitad de la pared y a esa distancia. */
+function sitiosA(distancia: number): readonly Candidato[] {
+  const cuesta = ({ parte, lejos }: Candidato): number => Math.abs(parte - 0.5) + Math.abs(lejos - distancia);
+  return enPasos(0, 1, 0.05)
+    .flatMap((parte) => enPasos(1, 2.3, 0.1).map((lejos) => ({ parte, lejos })))
+    .toSorted((uno, otro) => cuesta(uno) - cuesta(otro));
 }
+const PEGADA = sitiosA(1.1);
+/** La letra que queda justo detrás de su pared se aleja un poco más, porque la pared la tapa al levantarse. */
+const APARTADA = sitiosA(1.5);
 const JUNTO_AL_OJO = enPasos(-2.4, 2.4, 0.1)
   .flatMap((dx) => enPasos(-2, 2, 0.1).map((dy): Punto => [dx, dy]))
   // Mejor debajo que encima, donde lo taparía el ojo, y mejor a la izquierda, que por la derecha pasa la recta de G.
@@ -231,7 +233,8 @@ export function letrerosDe(estado: Estado): Letreros {
       en: corrido(puntoDe(suya, parte), delante, lejos),
       mide: deLaLetra,
     });
-    const sitio = DELANTE_DE_LA_PARED.find((uno) => vale(letraEn(uno))) ?? EN_MEDIO;
+    const sitios = delante[1] > 0.9 ? APARTADA : PEGADA;
+    const sitio = sitios.find((uno) => vale(letraEn(uno))) ?? { parte: 0.5, lejos: 1.1 };
     const letrero = letraEn(sitio);
     puestos.push(letrero);
     letras.set(quien, { pie: puntoDe(suya, sitio.parte), en: letrero.en });

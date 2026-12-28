@@ -20,8 +20,8 @@ export type Pieza =
   | 'mapa'
   | 'ojo'
   | 'pantalla'
-  | 'derecha'
-  | 'torcida'
+  | 'cuadrado'
+  | 'rombo'
   | 'cara'
   | 'corte'
   | 'delante'
@@ -36,7 +36,7 @@ export type Pieza =
 
 /* — El mapa ——————————————————————————————————————————————————————————————————————————————————————————————————— */
 
-/** En el orden en que están escritas, que es el del programa. Lo de delante queda fuera de la columna. */
+/** En el orden en que están escritas, que es el del programa. Lo de delante queda fuera del pilar. */
 export const PAREDES: readonly Pared[] = [
   { id: 'A', de: [2, 2], a: [2, 6] },
   { id: 'B', de: [2, 6], a: [6, 6] },
@@ -597,6 +597,8 @@ const lanzado = (hacia: Punto, llega: number, tira: readonly string[]): Estado =
 const distancias = (golpes: readonly Golpe[]): string =>
   golpes.map(({ quien, a }) => `${letraDe(quien)} ${a.toFixed(1).replace('.', ',')}`).join('  ');
 const DEL_RAYO = golpesDe(completo.paredes, ESQUINA.ojo, UN_RAYO);
+/** Está puesto desde que sale el rayo: si cambiara en cada paso, la cámara se iría a mirarlo y cortaría el mapa. */
+const LO_QUE_TOCA = [distancias(DEL_RAYO), 'La recta de B, a 12,2'];
 const DEL_OTRO = golpesDe(completo.paredes, ESQUINA.ojo, OTRO_RAYO);
 
 const alReves = (hasta: Marcha['hasta']): Estado =>
@@ -627,10 +629,11 @@ const CON_LA_A_LEJOS = (hasta: Marcha['hasta']): Estado =>
 
 /** Un rayo que pasa por la punta del rombo antes de llegar a B. */
 const POR_LA_PUNTA: Punto = [4, 6];
+const SIN_PARTIR_NINGUNA = ['E y F, enteras, detrás de B', 'Ocho nodos, y ninguna partida'];
 const enteras = (hasta: Marcha['hasta']): Estado =>
   enMarcha({ mirada: TRAS_LA_PUNTA, arbol: SIN_PARTIR, ...(hasta !== undefined && { hasta }) });
 
-/** Metido en la columna derecha, que da la espalda con sus cuatro paredes. */
+/** Metido en el pilar cuadrado, que da la espalda con sus cuatro paredes. */
 const DESDE_DENTRO: Estado = {
   ...enMarcha({ mirada: DENTRO, arbol: DE_LA_LISTA }),
   corte: null,
@@ -654,14 +657,10 @@ export const CASOS = {
     con(REPOSO, 'pantalla'),
   ],
   'un-rayo': [
-    con(lanzado(UN_RAYO, 3.4, []), 'ojo'),
-    con(lanzado(UN_RAYO, 8, [distancias(DEL_RAYO.slice(0, 2))]), 'derecha', 'cuenta'),
-    con(
-      lanzado(UN_RAYO, 12.7, [distancias(DEL_RAYO.slice(0, 2)), 'Cruza la recta de B a 12,2']),
-      'corte',
-      'cuenta',
-    ),
-    con(lanzado(UN_RAYO, 14.1, [distancias(DEL_RAYO), 'E y F, al otro lado']), 'torcida', 'cuenta'),
+    con(lanzado(UN_RAYO, 3.4, LO_QUE_TOCA), 'ojo'),
+    con(lanzado(UN_RAYO, 8, LO_QUE_TOCA), 'cuadrado'),
+    con(lanzado(UN_RAYO, 12.7, LO_QUE_TOCA), 'corte'),
+    con(lanzado(UN_RAYO, 14.1, LO_QUE_TOCA), 'rombo'),
     con(lanzado(OTRO_RAYO, 17, [distancias(DEL_OTRO), 'Este no llega a cruzarla']), 'detras', 'cuenta'),
   ],
   construir: [
@@ -717,7 +716,7 @@ export const CASOS = {
         ...enteras('antes-de-empezar'),
         levantadas: QUIENES,
         corte: 'B',
-        tira: ['E y F, enteras, detrás de B', 'Ocho nodos, y ninguna partida'],
+        tira: SIN_PARTIR_NINGUNA,
       },
       'E',
       'F',
@@ -728,10 +727,9 @@ export const CASOS = {
         levantadas: QUIENES,
         corte: 'B',
         rayo: { hacia: POR_LA_PUNTA, llega: 12.5 },
-        tira: [distancias(golpesDe(PAREDES, TRAS_LA_PUNTA.ojo, POR_LA_PUNTA)), 'B es la última que toca'],
+        tira: SIN_PARTIR_NINGUNA,
       },
       'ojo',
-      'cuenta',
     ),
     con(mirando(enteras(undefined), 'B'), 'B', 'F'),
   ],
@@ -782,7 +780,7 @@ export const CASOS = {
       'cara',
     ),
   ],
-  'dentro-de-la-columna': [
+  'dentro-del-pilar': [
     con({ ...DESDE_DENTRO, manchas: [] }, 'ojo', 'cuenta'),
     con(DESDE_DENTRO, 'pantalla', 'cuenta'),
   ],

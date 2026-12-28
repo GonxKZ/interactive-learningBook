@@ -11,6 +11,8 @@ export interface Vuelta {
   readonly medir: () => void;
   /** Pasa a la hoja donde está algo de dentro del texto. */
   readonly irA: (donde: HTMLElement) => void;
+  /** Olvida por dónde se iba. Se llama al dejar de leer: la próxima vez se empieza por la primera hoja. */
+  readonly olvidar: () => void;
 }
 
 /**
@@ -38,6 +40,34 @@ function medidasDe(texto: HTMLElement): { readonly hueco: number; readonly paso:
 function hojasDe(texto: HTMLElement): number {
   const { hueco, paso } = medidasDe(texto);
   return paso > hueco ? Math.max(1, Math.ceil((texto.scrollWidth - HOLGURA) / paso)) : 1;
+}
+
+/** En qué hoja ha caído algo del texto. Lo que no ocupa sitio no está en ninguna. */
+function hojaDe(texto: HTMLElement, algo: HTMLElement | Range): number | null {
+  const [primera] = algo.getClientRects();
+  if (primera === undefined) return null;
+  const desdeElPrincipio = primera.left - texto.getBoundingClientRect().left + texto.scrollLeft;
+  return Math.floor((desdeElPrincipio + 1) / medidasDe(texto).paso);
+}
+
+/** La primera letra que se ve. */
+function primeraLetraDe(texto: HTMLElement): Range | null {
+  const { left, right } = texto.getBoundingClientRect();
+  const tramo = document.createRange();
+  const seVe = (): boolean =>
+    [...tramo.getClientRects()].some((una) => una.width > 0 && una.right > left + 1 && una.left < right - 1);
+  const textos = document.createTreeWalker(texto, NodeFilter.SHOW_TEXT);
+  while (textos.nextNode() !== null) {
+    const { currentNode: nodo } = textos;
+    tramo.selectNodeContents(nodo);
+    if (!seVe()) continue;
+    for (let lugar = 0; lugar < (nodo.textContent?.length ?? 0); lugar += 1) {
+      tramo.setStart(nodo, lugar);
+      tramo.setEnd(nodo, lugar + 1);
+      if (seVe()) return tramo;
+    }
+  }
+  return null;
 }
 
 function boton(clase: string, dice: string): HTMLButtonElement {
@@ -74,6 +104,8 @@ export function ponerVuelta(
   let medido: HTMLElement | undefined;
   let hojas = 1;
   let hoja = 0;
+  /** Lo primero que se lee en la hoja a la que se ha pasado. En la primera no hace falta. */
+  let desde: Range | null = null;
 
   const ir = (texto: HTMLElement, cual: number): void => {
     hoja = Math.min(Math.max(cual, 0), hojas - 1);
@@ -92,24 +124,30 @@ export function ponerVuelta(
     const texto = leyendo();
     if (texto === undefined) return;
     // Otro texto se empieza por el principio. El mismo con otro tamaño tiene otras hojas, y se sigue por donde se iba.
-    const leido = texto === medido && texto.scrollLeft > 0 ? hoja / hojas : 0;
+    if (texto !== medido) desde = null;
     medido = texto;
     texto.style.removeProperty('--fin');
     // La línea de abajo también ocupa. Primero se mira si cabe todo sin ella. Al quitarla puede haber una columna menos,
-    // y el navegador echa el texto atrás: por eso la hoja se apunta aquí y se vuelve a poner.
+    // y el navegador echa el texto atrás: por eso después se vuelve a la hoja.
     raiz.toggleAttribute('data-sigue', false);
     hojas = hojasDe(texto);
     raiz.toggleAttribute('data-sigue', hojas > 1);
     linea.style.display = hojas > 1 ? '' : 'none';
     if (hojas > 1) hojas = hojasDe(texto);
-    ir(texto, Math.floor(leido * hojas + 0.001));
+    ir(texto, desde === null ? 0 : (hojaDe(texto, desde) ?? 0));
+  };
+
+  /** Quien lee pasa a otra hoja, y por ahí seguirá aunque cambie el tamaño. */
+  const pasarA = (texto: HTMLElement, cual: number): void => {
+    ir(texto, cual);
+    desde = hoja === 0 ? null : primeraLetraDe(texto);
   };
 
   /** Se mide otra vez antes de pasar: la letra puede haber llegado después que el texto. */
   const pasar = (aCual: () => number) => (): void => {
     medir();
     const texto = leyendo();
-    if (texto !== undefined) ir(texto, aCual());
+    if (texto !== undefined) pasarA(texto, aCual());
   };
   atras.addEventListener(
     'click',
@@ -121,10 +159,14 @@ export function ponerVuelta(
   );
 
   const irA = (dentro: HTMLElement): void => {
-    const [texto, primera] = [leyendo(), dentro.getClientRects()[0]];
-    if (texto === undefined || primera === undefined) return;
-    const desdeElPrincipio = primera.left - texto.getBoundingClientRect().left + texto.scrollLeft;
-    ir(texto, Math.floor((desdeElPrincipio + 1) / medidasDe(texto).paso));
+    const texto = leyendo();
+    const cual = texto === undefined ? null : hojaDe(texto, dentro);
+    if (texto !== undefined && cual !== null) pasarA(texto, cual);
+  };
+
+  const olvidar = (): void => {
+    desde = null;
+    if (medido !== undefined) medido.scrollLeft = 0;
   };
 
   // Al llegar con el tabulador a algo de otra hoja, el navegador se queda entre dos. Lo que se toca con el ratón ya se
@@ -138,5 +180,5 @@ export function ponerVuelta(
     if (!seVe || Math.abs(texto.scrollLeft - hoja * medidasDe(texto).paso) > 1.5) irA(target);
   });
 
-  return { medir, irA };
+  return { medir, irA, olvidar };
 }

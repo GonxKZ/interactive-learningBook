@@ -488,6 +488,12 @@ test.describe('las piezas y sus notas', () => {
       () => new Promise((listo) => requestAnimationFrame(() => requestAnimationFrame(listo))),
     );
     expect(await leida()).toBe(lugar);
+    // Al cerrarla se olvida por dónde se iba.
+    await trozo(page, 'bucle/dividir').click();
+    await expect(abierto(page)).toHaveCount(0);
+    await trozo(page, 'bucle/dividir').click();
+    await quieta(page);
+    expect(await leida()).toBe(0);
   });
 
   test('con el tabulador se llega a un enlace que está a la vuelta', async ({ page }) => {

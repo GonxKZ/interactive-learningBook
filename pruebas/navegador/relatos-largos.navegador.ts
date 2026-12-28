@@ -229,15 +229,14 @@ for (const [ventana, letra] of VENTANAS) {
 
 test('al girar el teléfono se sigue por donde se iba, en una hoja entera', async ({ page }) => {
   await abrir(page, [390, 844], 100);
-  const { todas } = await leer(page);
   for (let i = 0; i < 4; i += 1) await tocar(page, sigue(page));
-  const [antes = 0] = (await leer(page)).vistas;
+  const antes = await leer(page);
   await page.setViewportSize({ width: 844, height: 390 });
   await expect.poll(async () => (await leer(page)).cortadas).toEqual([]);
-  const { vistas } = await leer(page);
-  // Las hojas son otras. Lo primero que se veía queda en esta o, como mucho, a una de distancia.
-  expect(Math.abs((vistas[0] ?? NaN) - antes)).toBeLessThan(todas / 4);
-  expect(vistas[0]).toBeGreaterThan(0);
+  // Las hojas son otras, y la que se ve lleva lo primero que se estaba leyendo.
+  expect((await leer(page)).vistas).toContain(antes.vistas[0]);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect.poll(() => leer(page)).toEqual(antes);
 });
 
 test.describe('con el dedo', () => {

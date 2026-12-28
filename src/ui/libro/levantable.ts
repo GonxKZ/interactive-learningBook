@@ -948,7 +948,7 @@ class Levantable {
       marcar(boton, i === paso ? 'step' : null);
     });
     relato.toggleAttribute('data-en-paso', pasos[paso] !== undefined);
-    if (nuevo) relato.scrollLeft = 0;
+    if (nuevo) this.vuelta.olvidar();
     this.medirLoLeido();
     const actual = pasos[paso];
     if (actual !== undefined) this.vuelta.irA(actual);

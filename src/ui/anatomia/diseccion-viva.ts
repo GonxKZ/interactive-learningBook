@@ -234,13 +234,13 @@ export class DiseccionViva extends HTMLElement {
     const abierto = this.#abierto;
     if (abierto === null) return;
     this.#abierto = null;
-    const { nota, texto, pieza, parada, fin } = abierto;
+    const { nota, texto, vuelta, pieza, parada, fin } = abierto;
     const teniaFoco = nota.contains(document.activeElement);
     fin.abort();
     if (nota.matches(':popover-open')) nota.hidePopover();
     nota.popover = null;
     nota.removeAttribute('style');
-    texto.scrollLeft = 0;
+    vuelta.olvidar();
     texto.classList.remove('a-la-vuelta');
     this.#alcanzable(nota, false);
     for (const marca of ['data-elegida', 'data-unida', 'data-mirada']) this.#marcar(marca, []);
@@ -341,8 +341,6 @@ export class DiseccionViva extends HTMLElement {
     const ventana = { ancho: document.documentElement.clientWidth, alto: innerHeight };
     const bloque = { izquierda: left, derecha: right, arriba: top, abajo: bottom };
     const pieza = this.#sinTapar(this.#abierto, hoja, reservaArriba + MARGEN) ?? bloque;
-    const anchoAntes = texto.clientWidth;
-    const leido = texto.scrollLeft;
     /** Dónde caería con ese número de columnas y si así cabe todo. */
     const probar = (columnas: 1 | 2, ancho: number) => {
       nota.dataset['columnas'] = String(columnas);
@@ -378,7 +376,6 @@ export class DiseccionViva extends HTMLElement {
     nota.style.left = `${sitio.x}px`;
     nota.style.top = `${sitio.y}px`;
     nota.style.setProperty('--alto', `${sitio.altoMaximo - borde}px`);
-    texto.scrollLeft = texto.clientWidth === anchoAntes ? leido : 0;
     vuelta.medir();
   }
 

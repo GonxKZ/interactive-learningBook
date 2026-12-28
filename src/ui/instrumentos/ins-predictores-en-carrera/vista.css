@@ -371,11 +371,12 @@
     .carrera-hoja {
       grid-template-columns:
         max-content repeat(20, minmax(0, 1fr)) 3px repeat(4, minmax(0, 1fr)) 3px
-        1rem 1.5rem;
+        0.875rem 1.125rem;
       font-size: var(--letra-chica);
     }
 
-    .carrera-fila > em > small {
+    .carrera-fila > em > small,
+    .carrera-fila > small > span {
       display: none;
     }
 
@@ -423,6 +424,10 @@
     .carrera-fila > b + small {
       grid-column: 1 / -1;
       grid-row: 1;
+    }
+
+    .carrera-fila > small > span {
+      display: inline;
     }
 
     .carrera-memorias {

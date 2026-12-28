@@ -100,7 +100,13 @@ function Carrera({ estado, anterior, pieza }: Pick<Props, 'estado' | 'anterior' 
             <b>{viene?.sitio}</b>
           </>
         )}
-        <small>{conSitios ? 'en C' : 'fallos'}</small>
+        {conSitios ? (
+          <small>
+            <span>en </span>C
+          </small>
+        ) : (
+          <small>fallos</small>
+        )}
       </div>
       <div className="carrera-fila" data-cual="saltos">
         <span>Qué hizo</span>

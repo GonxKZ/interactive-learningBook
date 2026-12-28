@@ -152,7 +152,7 @@ const lamina: Lamina = {
   pregunta: '¿Qué dos cosas tienen que pasar a la vez para perder `c`, y cuál vigila cada barrera?',
   omite: [
     'Las flechas que llegan a `a` y a `b` desde las raíces. No cambian en ningún momento.',
-    'Los objetos que se crean mientras se marca.',
+    'Que el recolector puede tener varios hilos buscando a la vez.',
   ],
   fuentes: [dijkstra, wilson, g1, zgc],
   piezas: [...elMonton, ...elPrograma, ...losAvisos],
@@ -329,6 +329,38 @@ const lamina: Lamina = {
           texto: 'Antes de acabar, para el programa y repasa sus variables. Ahí está `c`.',
         },
         { pieza: 'blanco', texto: 'Lo mira, y ahora sí ha terminado.' },
+      ],
+    },
+    {
+      id: 'se-cuela',
+      titulo: 'Si el recolector se cuela',
+      pasos: [
+        { pieza: 'la-que-se-pone', texto: 'El programa cuelga `c` de `b`. Le falta pintarlo.' },
+        { pieza: 'gris', texto: 'El recolector no espera. Mira `a`, que todavía lleva a `c`, y lo apunta.' },
+        { pieza: 'de-insercion', texto: 'Ahora pinta el programa. `c` ya estaba en gris.' },
+        { pieza: 'blanco', texto: 'Lo mira, y se conserva.' },
+      ],
+    },
+    {
+      id: 'nace-en-negro',
+      titulo: 'Un objeto que nace en negro',
+      pasos: [
+        { pieza: 'programa', texto: 'El programa crea `d` y se lo queda en `x`. Nadie lo va a mirar.' },
+        { pieza: 'variable', texto: 'Enseguida lo suelta. Es basura.' },
+        {
+          pieza: 'blanco',
+          texto: 'El recolector mira `c` y acaba. `d` está en negro, y se queda hasta el ciclo siguiente.',
+        },
+      ],
+    },
+    {
+      id: 'nace-en-blanco',
+      titulo: 'Un objeto que nace en blanco',
+      pasos: [
+        { pieza: 'programa', texto: 'El programa crea `d` y se lo queda en `x`.' },
+        { pieza: 'variable', texto: 'Enseguida lo suelta. Es basura.' },
+        { pieza: 'blanco', texto: 'El recolector mira `c` y acaba. A `d` no lleva ninguna flecha.' },
+        { pieza: 'programa', texto: 'Se libera en esta misma vuelta.' },
       ],
     },
     {

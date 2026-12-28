@@ -22,6 +22,8 @@ export interface Estado {
   readonly deA: boolean;
   readonly deB: boolean;
   readonly deVariable: boolean;
+  /** Uno que ha nacido con la búsqueda empezada. Mientras vive, la variable lleva a él. Sin sitio, ya se ha liberado. */
+  readonly nuevo?: { readonly color: 'blanco' | 'negro'; readonly sinSitio?: true };
   /** A quién mira el recolector. Agachado, está sin empezar o a punto de coger al siguiente. */
   readonly recolector: Objeto | 'agachado';
   /** En quién escribe el programa. */
@@ -266,6 +268,53 @@ const PASOS: Readonly<Record<string, readonly Estado[]>> = {
       mira: 'blanco',
     },
   ],
+  'se-cuela': [
+    { ...REPOSO, mira: 'la-que-se-pone' },
+    { ...REPOSO, color: colores('negro', 'negro', 'gris'), recolector: 'a', mira: 'gris' },
+    {
+      ...REPOSO,
+      color: colores('negro', 'negro', 'gris'),
+      barrera: DE_INSERCION,
+      recolector: 'a',
+      mira: 'de-insercion',
+    },
+    {
+      ...REPOSO,
+      color: colores('negro', 'negro', 'negro'),
+      programa: 'nada',
+      recolector: 'c',
+      mira: 'blanco',
+    },
+  ],
+  'nace-en-negro': [
+    { ...SIN_TOCAR, nuevo: { color: 'negro' }, deVariable: true, mira: 'programa' },
+    { ...SIN_TOCAR, nuevo: { color: 'negro' }, mira: 'variable' },
+    {
+      ...SIN_TOCAR,
+      color: colores('negro', 'negro', 'negro'),
+      nuevo: { color: 'negro' },
+      recolector: 'c',
+      mira: 'blanco',
+    },
+  ],
+  'nace-en-blanco': [
+    { ...SIN_TOCAR, nuevo: { color: 'blanco' }, deVariable: true, mira: 'programa' },
+    { ...SIN_TOCAR, nuevo: { color: 'blanco' }, mira: 'variable' },
+    {
+      ...SIN_TOCAR,
+      color: colores('negro', 'negro', 'negro'),
+      nuevo: { color: 'blanco' },
+      recolector: 'c',
+      mira: 'blanco',
+    },
+    {
+      ...SIN_TOCAR,
+      color: colores('negro', 'negro', 'negro'),
+      nuevo: { color: 'blanco', sinSitio: true },
+      recolector: 'c',
+      mira: 'programa',
+    },
+  ],
   'vuelve-a-gris': [
     {
       ...REPOSO,
@@ -368,6 +417,28 @@ function objeto(cual: Objeto, estado: Estado): readonly Solido[] {
   ];
 }
 
+/** Entre `c` y `b`, y más adelante. Mientras no nace, está metido dentro de la mesa. */
+const NUEVO = { x: 4.6, z: 2.35, ancho: 3.1, fondo: 2.3 } as const;
+const altoDelNuevo = ({ nuevo }: Estado): number =>
+  nuevo === undefined || nuevo.sinSitio === true ? 0.05 : DE_COLOR[nuevo.color].alto;
+function elNuevo(estado: Estado): Solido {
+  const { nuevo } = estado;
+  const { material, tono, tinta } = DE_COLOR[nuevo?.color ?? 'blanco'];
+  const libre = nuevo?.sinSitio === true;
+  return caja(
+    'd',
+    'programa',
+    [NUEVO.x, nuevo === undefined ? 0.1 : SUELO, NUEVO.z],
+    [NUEVO.ancho, altoDelNuevo(estado), NUEVO.fondo],
+    libre ? 'carton' : material,
+    {
+      tono: libre ? -0.35 : tono,
+      impresos: nuevo === undefined ? [] : [letra('d', 1.9, [-0.7, 0], { tinta })],
+      luz: libre ? luzDe('programa', estado) : 0,
+    },
+  );
+}
+
 /** Las que van de un objeto a otro. La de la variable va con el programa. */
 function lasFlechas(estado: Estado): readonly Solido[] {
   const { deA, deB } = estado;
@@ -436,7 +507,11 @@ function elPrograma(estado: Estado): readonly Solido[] {
   const alto = parado ? 0.12 : 0.5;
   const tinta = parado ? 'tinta' : 'claro';
   const [deLaCasilla, encima] = [x + lado * FICHA.casilla, SUELO + alto];
-  const escribe = estado.mira === 'la-que-se-pone' || estado.mira === 'la-que-se-quita' ? 0.6 : 0;
+  const escribe = ['la-que-se-pone', 'la-que-se-quita', 'programa'].includes(estado.mira ?? '') ? 0.6 : 0;
+  const hacia: V3 =
+    estado.nuevo === undefined
+      ? [Math.sign(deLaCasilla) * 1.3, SUELO + altoDe('c', estado) + 0.1, Z.objetos + MIDE.fondo / 2 - 0.45]
+      : [NUEVO.x + NUEVO.ancho / 2 - 0.45, SUELO + altoDelNuevo(estado) + 0.1, NUEVO.z + 0.55];
   return [
     caja(
       'programa',
@@ -460,7 +535,7 @@ function elPrograma(estado: Estado): readonly Solido[] {
       'la-de-la-variable',
       'variable',
       [deLaCasilla, encima + 0.14, Z.programa],
-      [Math.sign(deLaCasilla) * 1.3, SUELO + altoDe('c', estado) + 0.1, Z.objetos + MIDE.fondo / 2 - 0.45],
+      hacia,
       { tendida: deVariable, arco: 0.9, radio: 0.2, material: 'aluminio' },
       { luz: luzDe('variable', estado, 0.8) },
     ),
@@ -562,6 +637,7 @@ const todo = (estado: Estado): readonly Solido[] => [
   suelo('suelo-monton', 'monton', [-15.6, 15.6], [-4.8, 3.7], 0),
   suelo('suelo-programa', 'programa', [-15.6, 15.6], [3.9, 6.4], -0.15),
   ...NOMBRES.flatMap((cual) => objeto(cual, estado)),
+  elNuevo(estado),
   ...lasFlechas(estado),
   ...elRecolector(estado),
   ...elPrograma(estado),

@@ -190,7 +190,6 @@ const SIN_CONTAR = [
   'lam-grafo-de-espera',
   'lam-grafo-de-nodos-c2',
   'lam-grafo-de-un-fotograma-diferido',
-  'lam-grafo-en-csr',
   'lam-grafo-ocurre-antes',
   'lam-hamt',
   'lam-hilos-virtuales',

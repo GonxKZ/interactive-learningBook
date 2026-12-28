@@ -115,8 +115,9 @@
     print-color-adjust: exact;
   }
 
-  /* El fondo cerrado. La cola no lo tiene. */
+  /* El fondo cerrado va por fuera, para que la primera bola caiga en su sitio. La cola no lo tiene. */
   .sustituye__objeto:not([data-es='cola']) > .sustituye__tubo {
+    margin-inline-start: -5px;
     border-inline-start: 5px solid var(--tinta);
     border-start-start-radius: 5px;
     border-end-start-radius: 5px;
@@ -165,6 +166,7 @@
 
   /* El conjunto tiene una rejilla en la boca, y la elástica, los pliegues de un fuelle. */
   .sustituye__objeto[data-es='conjunto'] > .sustituye__tubo {
+    margin-inline-end: -2px;
     border-inline-end: 2px dashed var(--tinta);
   }
 
@@ -243,15 +245,16 @@
     print-color-adjust: exact;
   }
 
+  /* La chincheta de la que cuelga la hoja. */
   .sustituye__cumple {
     position: absolute;
-    inset-block-start: 0.625rem;
-    inset-inline-end: 0.5rem;
-    inline-size: 0.75rem;
-    block-size: 0.5rem;
+    inset-block-start: -0.25rem;
+    inset-inline-start: calc(50% - 0.3125rem);
+    inline-size: 0.625rem;
+    block-size: 0.625rem;
+    border-radius: 50%;
     background: var(--tinta-secundaria);
-    /* Dos rayas: tiene que ser lo mismo. */
-    clip-path: polygon(0 0, 100% 0, 100% 30%, 0 30%, 0 70%, 100% 70%, 100% 100%, 0 100%);
+    box-shadow: 0 1px 2px var(--sombra-leve);
     print-color-adjust: exact;
   }
 

@@ -1,0 +1,14 @@
+{
+  "id": "orden-de-evaluacion/cadena",
+  "titulo": "Copiar una cadena, vuelta a vuelta",
+  "archivos": ["cadena.cpp"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Con «Ada»",
+      "orden": "g++ -std=c++23 -Wall cadena.cpp -o p && ./p",
+      "espera": { "clase": "exito", "salida": { "contiene": "copia un código 0 y para" } }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,14 @@
+{
+  "id": "orden-de-evaluacion/condicional",
+  "titulo": "Una división que a veces no se hace",
+  "archivos": ["media.cpp"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Con cuatro notas y sin ninguna",
+      "orden": "g++ -std=c++23 media.cpp -o p && ./p",
+      "espera": { "clase": "exito", "salida": { "contiene": "3 0" } }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,28 @@
+{
+  "id": "orden-de-evaluacion/cinco",
+  "huella": "72396b74de701c38c29d72a23f182e0dd235da82f3f95e75e4cd9f928889b2d3",
+  "huellas": {
+    "manifiesto": "edfb5ee76cb73229844fd1905c9c5727179cfb013ecab2a5ba431f76eb115e11",
+    "archivos": [
+      {
+        "nombre": "cinco.cpp",
+        "huella": "62da4e085fb1ec8f3d9f89b4dbd14cf631889a512a4984e7202c7598db550f28"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-28T10:31:01.488Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "for c in g++ clang++; do for e in 11 23; do $c -std=c++$e -w cinco.cpp -o p && echo \"$c, C++$e: $(./p)\"; done; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "g++, C++11: 6\ng++, C++23: 6\nclang++, C++11: 6\nclang++, C++23: 6\n",
+      "errores": ""
+    }
+  ]
+}

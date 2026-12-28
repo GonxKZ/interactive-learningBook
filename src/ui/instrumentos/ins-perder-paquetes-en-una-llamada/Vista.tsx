@@ -1,7 +1,8 @@
 /**
  * Arriba, las dos máquinas con lo que sabe cada una: por qué llamada va, a qué taquilla llama o cuál ofrece, y a qué hora
- * le suena la alarma. Debajo cuelga la red, con un renglón por paquete, el último abajo. La raya de una máquina se corta
- * mientras está apagada, y un paquete perdido no llega al otro lado.
+ * le suena la alarma. En la del cliente está la gente que compra, con el número de butaca que le han dicho a cada uno, y
+ * en la del servidor, las butacas con el nombre de su dueño. Debajo cuelga la red, con un renglón por paquete, el último
+ * abajo. La raya de una máquina se corta mientras está apagada, y un paquete perdido no llega al otro lado.
  */
 import {
   alarmaDe,
@@ -10,6 +11,7 @@ import {
   losEnvios,
 } from '#dominio/instrumentos/ins-perder-paquetes-en-una-llamada/estado.ts';
 import type {
+  Clase,
   Configuracion,
   Envio,
   Estado,
@@ -28,6 +30,7 @@ import {
 import { registrarVista } from '#ui/laboratorio/vista.ts';
 import type { PropsDeVista } from '#ui/laboratorio/vista.ts';
 import { Dibujo } from '../formas/Dibujo.tsx';
+import { Butaca, Persona } from '../ins-reintentar-con-identificador/figuras.tsx';
 import { viajes } from './viajes.ts';
 
 type Props = PropsDeVista<typeof mesaDeLaLlamada>;
@@ -63,8 +66,7 @@ const alarma = (estado: Estado, de: Quien): string => {
 /** El nombre de una máquina, con el piloto que dice si está encendida. */
 const Rotulo = ({ de, encendida }: { readonly de: string; readonly encendida: boolean }) => (
   <p className="llamada__rotulo">
-    <i data-encendida={encendida ? '' : undefined} aria-hidden /> <strong>{de}</strong>{' '}
-    {!encendida && 'apagado'}
+    <i data-encendida={encendida ? '' : undefined} aria-hidden /> <strong>{de}</strong>
   </p>
 );
 
@@ -72,31 +74,43 @@ const Rotulo = ({ de, encendida }: { readonly de: string; readonly encendida: bo
 
 /** Por qué llamada va y de quién es. Con puntos detrás, todavía no le han contestado. */
 function laSuya({ cliente, reglas }: Estado): readonly [string, string] {
-  if (cliente === null) return [NADA, NADA];
+  if (cliente === null) return ['apagado', ''];
   const { llamada } = cliente;
   if (llamada === null) return ['ninguna', ''];
   return [escrita(reglas, llamada), estaEsperando(cliente) ? `${llamada.nombre}…` : llamada.nombre];
 }
 
-/** Si le han dado la butaca de otro. */
-const noEsSuya = ({ dichos, vendidas }: Estado, nombre: string): boolean =>
-  dichos.some((uno) => uno.nombre === nombre && uno.butaca !== null && vendidas[uno.butaca - 1] !== nombre);
+/** Lo que le han dicho a alguien: que tiene butaca, que no se sabe, o una que es de otro. */
+function comoQueda({ dichos, vendidas }: Estado, nombre: string): 'nada' | 'butaca' | 'ajena' | 'no-se-sabe' {
+  const dicho = dichos.find((uno) => uno.nombre === nombre);
+  if (dicho === undefined) return 'nada';
+  if (dicho.butaca === null) return 'no-se-sabe';
+  return vendidas[dicho.butaca - 1] === nombre ? 'butaca' : 'ajena';
+}
 
 function Cliente({ estado, pieza }: Con) {
   const { cliente, compradores } = estado;
   return (
-    <div className="llamada__maquina" data-apagada={cliente === null ? '' : undefined} {...pieza('cliente')}>
+    <div
+      className="llamada__maquina"
+      data-es="cliente"
+      data-apagada={cliente === null ? '' : undefined}
+      {...pieza('cliente')}
+    >
       <Rotulo de="Cliente" encendida={cliente !== null} />
-      <Datos nombres={['llamada', 'compra']} valores={laSuya(estado)} />
-      <Datos
-        nombres={['taquilla', 'alarma']}
-        valores={[cliente === null ? NADA : String(cliente.identificador), alarma(estado, 'cliente')]}
-        sinValor
-      />
-      <div className="llamada__cuatro" {...pieza('cliente/gente')}>
+      <div className="llamada__datos">
+        <Datos nombres={['llamada', 'compra']} valores={laSuya(estado)} />
+        <Datos
+          nombres={['taquilla', 'alarma']}
+          valores={[cliente === null ? NADA : String(cliente.identificador), alarma(estado, 'cliente')]}
+          sinValor
+        />
+      </div>
+      <div className="llamada__fila" {...pieza('cliente/gente')}>
         {compradores.map((nombre) => (
-          <span key={nombre} data-mal={noEsSuya(estado, nombre) ? '' : undefined}>
-            {nombre} <b>{loQueSabe(estado, nombre)}</b>
+          <span key={nombre} data-queda={comoQueda(estado, nombre)}>
+            <Persona />
+            <b>{loQueSabe(estado, nombre)}</b> <small>{nombre}</small>
           </span>
         ))}
       </div>
@@ -108,8 +122,9 @@ function Cliente({ estado, pieza }: Con) {
 
 /** La última llamada que tiene apuntada, y lo que le queda de su resultado. */
 function laApuntada({ servidor, reglas }: Estado): readonly [string, string] {
-  const ultima = servidor?.ultima ?? null;
-  if (ultima === null) return [NADA, NADA];
+  if (servidor === null) return ['apagado', ''];
+  const { ultima } = servidor;
+  if (ultima === null) return ['ninguna', ''];
   const { resultado, butaca } = ultima;
   const guarda = { 'en-ello': 'en ello', guardado: `butaca ${butaca}`, tirado: 'ya nada' };
   return [escrita(reglas, ultima), guarda[resultado]];
@@ -121,13 +136,14 @@ const BUTACAS = 4;
 function Butacas({ estado: { vendidas }, pieza }: Con) {
   const desde = Math.max(0, vendidas.length - BUTACAS);
   return (
-    <div className="llamada__cuatro" {...pieza('servidor/butacas')}>
+    <div className="llamada__fila" {...pieza('servidor/butacas')}>
       {Array.from({ length: BUTACAS }, (_, i) => {
         const nombre = vendidas[desde + i];
         const repetida = nombre !== undefined && vendidas.indexOf(nombre) !== vendidas.lastIndexOf(nombre);
         return (
-          <span key={i} data-mal={repetida ? '' : undefined}>
-            {desde + i + 1} <b>{nombre ?? ''}</b>
+          <span key={i} data-queda={nombre === undefined ? 'nada' : repetida ? 'repetida' : 'butaca'}>
+            <Butaca />
+            <b>{desde + i + 1}</b> <small>{nombre ?? ''}</small>
           </span>
         );
       })}
@@ -140,17 +156,20 @@ function Servidor({ estado, pieza }: Con) {
   return (
     <div
       className="llamada__maquina"
+      data-es="servidor"
       data-apagada={servidor === null ? '' : undefined}
       {...pieza('servidor')}
     >
       <Rotulo de="Servidor" encendida={servidor !== null} />
-      <div data-sin-mirar={reglas.conTabla ? undefined : ''} {...pieza('servidor/tabla')}>
-        <Datos nombres={['última', 'guarda']} valores={laApuntada(estado)} />
+      <div className="llamada__datos">
+        <div data-sin-mirar={reglas.conTabla ? undefined : ''} {...pieza('servidor/tabla')}>
+          <Datos nombres={['última', 'guarda']} valores={laApuntada(estado)} />
+        </div>
+        <Datos
+          nombres={['taquilla', 'alarma']}
+          valores={[servidor === null ? NADA : String(servidor.identificador), alarma(estado, 'servidor')]}
+        />
       </div>
-      <Datos
-        nombres={['taquilla', 'alarma']}
-        valores={[servidor === null ? NADA : String(servidor.identificador), alarma(estado, 'servidor')]}
-      />
       <Butacas estado={estado} pieza={pieza} />
     </div>
   );
@@ -173,12 +192,21 @@ function loQueDice({ paquete, suerte }: Envio): string {
   return paquete.nombre === null ? '' : `, ${paquete.nombre}`;
 }
 
-/** La raya sale de quien lo manda. Se queda a medias si está en camino o se ha perdido. */
+/** Sale de quien lo manda y baja, porque tarda en llegar. Se queda a medias si está en camino o se ha perdido. */
 function raya({ de, suerte }: Envio): string {
   const aMedias = suerte === 'en-camino' || suerte === 'se-pierde';
-  if (de === 'cliente') return aMedias ? 'M0 5H50' : 'M0 5H100';
-  return aMedias ? 'M100 5H50' : 'M100 5H0';
+  if (de === 'cliente') return aMedias ? 'M0 2 50 5' : 'M0 2 100 8';
+  return aMedias ? 'M100 2 50 5' : 'M100 2 0 8';
 }
+
+/** Un sobre, una entrada, un visto, una pregunta y un aspa. */
+const SIGNOS: Readonly<Record<Clase, string>> = {
+  llamada: 'M1 1h14v10H1zM1 1l7 5.5L15 1',
+  resultado: 'M1 1h14v3.2a1.8 1.8 0 0 0 0 3.6V11H1V7.8a1.8 1.8 0 0 0 0-3.6zM10.5 1.5v2M10.5 5v2M10.5 8.5v2',
+  acuse: 'M2.5 6.5 6.5 10.5 13.5 1.5',
+  sondeo: 'M5.2 3.6Q5.4 1 8 1t2.8 2.4q0 1.5-1.4 2.2T8 7.6M8 10.2v.8',
+  rechazo: 'M3.5 1.5l9 9M12.5 1.5l-9 9',
+};
 
 function UnEnvio({
   envio,
@@ -195,6 +223,9 @@ function UnEnvio({
       </svg>
       <i aria-hidden />
       <span>
+        <svg viewBox="0 0 16 12" aria-hidden="true" focusable="false">
+          <path d={SIGNOS[paquete.clase]} />
+        </svg>
         {paquete.clase} <b>{escrita(reglas, paquete)}</b>
         {loQueDice(envio)}
       </span>

@@ -112,9 +112,8 @@ function avanzar(estado: Estado): Paso {
   }
 }
 
-function reducir(estado: Estado, accion: Accion): Transicion<Estado, Suceso> {
-  const { estado: ahora, hecho } = accion.tipo === 'paso' ? avanzar(estado) : { estado, hecho: null };
-  if (hecho === null) return { estado, sucesos: [] };
+function reducir(estado: Estado): Transicion<Estado, Suceso> {
+  const { estado: ahora, hecho } = avanzar(estado);
   const cambian = piezas(estado).filter((id) => haCambiado(examinar(estado, id), examinar(ahora, id)));
   const suyas = hecho.tipo === 'coloca' ? [deNumero(hecho.numero), ...cambian] : cambian;
   return { estado: ahora, sucesos: [{ ...hecho, piezas: [...new Set(suyas)] }] };

@@ -35,6 +35,6 @@ export function sumar(montones: readonly number[]): readonly number[] {
 export function enOrdenPor(numeros: readonly number[], cifras: readonly Cifra[]): boolean {
   const deMasPeso = cifras.toSorted((una, otra) => otra - una);
   const lo = (numero: number): number =>
-    deMasPeso.reduce((total, cifra) => total * 10 + cifraDe(numero, cifra), 0);
+    deMasPeso.reduce<number>((total, cifra) => total * 10 + cifraDe(numero, cifra), 0);
   return numeros.every((numero, lugar) => lugar === 0 || lo(numeros[lugar - 1] ?? 0) <= lo(numero));
 }

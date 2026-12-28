@@ -15,6 +15,7 @@ import {
   TIPOS,
 } from './mezcla.ts';
 import type { Regla, Tipo } from './mezcla.ts';
+import { iniciar, motor, porQueNoVale } from './motor.ts';
 
 const de = (texto: string): Racional => {
   const numero = deTexto(texto);
@@ -102,6 +103,36 @@ describe('lo que queda en una variable', () => {
   it('al pasar al tipo común, el −1 se va al otro extremo', () => {
     expect(convertir(racional(-1n), 'unsigned long', 'linux')).toEqual(racional(2n ** 64n - 1n));
     expect(convertir(racional(-1n), 'long', 'linux')).toEqual(racional(-1n));
+  });
+});
+
+describe('lo que se cuenta al convertir un −1', () => {
+  const alConvertir = (b: Tipo): string => {
+    let estado = iniciar({
+      plataforma: 'linux',
+      operacion: '<',
+      a: { tipo: 'int', numero: '−1' },
+      b: { tipo: b, numero: '1' },
+    });
+    for (const _ of ['promoción', 'elección']) estado = motor.reducir(estado, { tipo: 'seguir' }).estado;
+    return motor
+      .reducir(estado, { tipo: 'seguir' })
+      .sucesos.map((suceso) => motor.narrar(suceso).texto)
+      .join(' ');
+  };
+
+  it('a otro que mide lo mismo, los bits no cambian', () => {
+    expect(alConvertir('unsigned')).toContain('Los bits de `a` son los mismos');
+  });
+
+  it('a uno más largo, los nuevos se rellenan con unos', () => {
+    expect(alConvertir('unsigned long')).toContain('se alarga primero a 64 bits');
+    expect(alConvertir('unsigned long')).not.toContain('los mismos');
+  });
+
+  it('un entero de más de 64 bits no es de ningún tipo, y uno con decimales puede no caber en el suyo', () => {
+    expect(porQueNoVale('int', de('99999999999999999999'))).toContain('ningún entero');
+    expect(porQueNoVale('int', de('3000000000,5'))).toContain('no cabe en un `int`');
   });
 });
 

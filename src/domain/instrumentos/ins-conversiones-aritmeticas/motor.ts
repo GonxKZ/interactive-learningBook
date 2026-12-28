@@ -242,14 +242,19 @@ function contarEleccion({
   }
 }
 
-function contarCambio({ nombre, a, antes, despues }: Cambio, plataforma: Plataforma): string {
+function contarCambio({ nombre, de, a, antes, despues }: Cambio, plataforma: Plataforma): string {
   const cual = `\`${nombre}\``;
   if (iguales(antes, despues))
     return `${cual} pasa a ${enCodigo(a)} y sigue valiendo ${comoNumero(despues)}.`;
   if (esReal(a)) {
     return `En un ${enCodigo(a)} hay ${cifrasDe(a)} bits para las cifras. ${comoNumero(antes)} necesita más, y \`${nombre}\` se queda en ${comoNumero(despues)}.`;
   }
-  return `En un ${enCodigo(a)} no hay negativos. Los bits de ${cual} son los mismos, y leídos sin signo valen ${comoNumero(antes)} más 2${bitsDe(a, plataforma) === 64 ? '⁶⁴' : '³²'}, que es ${comoNumero(despues)}.`;
+  const bits = bitsDe(a, plataforma);
+  const comoSeLee = `sin signo valen ${comoNumero(antes)} más 2${bits === 64 ? '⁶⁴' : '³²'}, que es ${comoNumero(despues)}.`;
+  // Un entero que se alarga repite su signo en los bits nuevos. Los que tenía son los de antes, y ya no son todos.
+  return !esReal(de) && bitsDe(de, plataforma) < bits
+    ? `En un ${enCodigo(a)} no hay negativos. ${cual} se alarga primero a ${bits} bits, y los de delante se rellenan con unos. Leídos ${comoSeLee}`
+    : `En un ${enCodigo(a)} no hay negativos. Los bits de ${cual} son los mismos, y leídos ${comoSeLee}`;
 }
 
 const enPalabras = (cierto: boolean): string => (cierto ? 'verdadero' : 'falso');
@@ -290,6 +295,12 @@ function contarCuenta({
 const deLosQueCambian = (cambios: readonly Cambio[]): readonly IdPieza[] =>
   cambios.flatMap(({ nombre }) => [nombre, idDeFicha(nombre)]);
 
+/** Por qué no se puede declarar así. Un entero de más de 64 bits no tiene ningún tipo. */
+export const porQueNoVale = (como: Tipo, escrito: Racional): string =>
+  !esReal(como) && escrito.d === 1n
+    ? `${comoNumero(escrito)} no cabe en ningún entero de C++, y esa línea no se puede compilar.`
+    : `${comoNumero(escrito)} no cabe en un ${enCodigo(como)}, y C++ no dice qué queda.`;
+
 function narrar(suceso: Suceso): Narracion {
   switch (suceso.tipo) {
     case 'promocion':
@@ -317,7 +328,7 @@ function narrar(suceso: Suceso): Narracion {
       };
     case 'no-cabe':
       return {
-        texto: `${comoNumero(suceso.escrito)} no cabe en un ${enCodigo(suceso.como)}, y C++ no dice qué queda. \`${suceso.nombre}\` sigue como estaba.`,
+        texto: `${porQueNoVale(suceso.como, suceso.escrito)} \`${suceso.nombre}\` sigue como estaba.`,
       };
   }
 }

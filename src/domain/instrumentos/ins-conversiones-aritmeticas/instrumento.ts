@@ -21,6 +21,7 @@ const ficha: FichaDeMesa = {
     'En las máquinas ARM con Linux, `char` no lleva signo. Aquí sí, como en x86-64. Pasa a `int` igualmente, pero un 200 valdría otra cosa.',
     'Los `short` y los `bool`, que pasan a `int` igual que un `char`, y las enumeraciones, `long double` y los campos de bits, que tienen reglas propias.',
     'Que el compilador avisa de algunas de estas mezclas con `-Wsign-compare` y con `-Wconversion`.',
+    'Un entero que no cabe justo en un `float` se puede quedar en el de antes o en el de después, y la norma deja elegir a cada compilador. Aquí se queda en el más cercano, que es lo que hacen GCC y Clang.',
   ],
   fuentes: [
     { recurso: N4950, lugar: '§7.4, párr. 1' },

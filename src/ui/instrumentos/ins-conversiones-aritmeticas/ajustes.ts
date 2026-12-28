@@ -1,6 +1,7 @@
 /** Lo que se puede cambiar antes de empezar: los dos números, la cuenta y el sistema. Los tipos se cambian en el dibujo. */
 import { declarar, OPERACIONES } from '#dominio/instrumentos/ins-conversiones-aritmeticas/mezcla.ts';
 import type { Operacion, Plataforma } from '#dominio/instrumentos/ins-conversiones-aritmeticas/mezcla.ts';
+import { porQueNoVale } from '#dominio/instrumentos/ins-conversiones-aritmeticas/motor.ts';
 import type { Configuracion, Nombre } from '#dominio/instrumentos/ins-conversiones-aritmeticas/motor.ts';
 import { deTexto } from '#dominio/numeros/racional.ts';
 import type { Ajuste } from '#ui/laboratorio/vista.ts';
@@ -16,7 +17,7 @@ const elNumero = (nombre: Nombre): Ajuste<Configuracion> => ({
     const numero = deTexto(valor);
     if (numero === null) return { error: `En ${nombre} va un número, como −1 o 0,5.` };
     return declarar(tipo, numero, configuracion.plataforma) === null
-      ? { error: `Ese número no cabe en un ${tipo}, y C++ no dice qué queda.` }
+      ? { error: porQueNoVale(tipo, numero).replaceAll('`', '') }
       : { ...configuracion, [nombre]: { tipo, numero: valor.trim() } };
   },
 });

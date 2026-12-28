@@ -178,12 +178,14 @@
     font-style: normal;
   }
 
+  /* Al pie de su columna, y con la letra de los rótulos, que no es la de los tipos. */
   .mezcla-tablero > div > small {
     grid-column: 2;
-    padding-inline-start: var(--e1);
     color: var(--tinta-secundaria);
+    font-family: var(--letra-prosa);
     font-size: inherit;
     line-height: 1.5rem;
+    text-align: center;
   }
 
   .mezcla-tipo[data-comun] {
@@ -208,21 +210,27 @@
   }
 
   .mezcla-hueco > small {
-    color: var(--tinta-secundaria);
-    font-size: inherit;
-    font-weight: var(--peso-fuerte);
-    line-height: 1;
-  }
-
-  .mezcla-hueco > small[data-de-aqui] {
     display: grid;
     place-items: center;
     box-sizing: border-box;
+    inline-size: 0.625rem;
+    block-size: 0.625rem;
+    border: var(--trazo) solid var(--linea-firme);
+    border-radius: 2px;
+    color: var(--tinta-secundaria);
+    font-size: var(--letra-chica);
+    line-height: 1;
+  }
+
+  .mezcla-hueco > small[data-nombre='a'] {
+    border-radius: 50%;
+  }
+
+  .mezcla-hueco > small[data-de-aqui] {
     inline-size: 1.125rem;
     block-size: 1.125rem;
-    border: var(--trazo) dashed var(--tinta-secundaria);
-    font-size: var(--letra-chica);
-    font-weight: inherit;
+    border-style: dashed;
+    border-color: var(--tinta-secundaria);
   }
 
   .mezcla-hueco:hover {

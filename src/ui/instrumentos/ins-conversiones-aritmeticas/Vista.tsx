@@ -130,8 +130,10 @@ function UnTipo({
                   }
             }
           >
-            {/* De donde ha salido queda su contorno. */}
-            <small data-de-aqui={si(declarado === tipo)}>{declarado === tipo ? nombre : '·'}</small>
+            {/* El hueco tiene la forma de su ficha. En el de donde ha salido queda además su letra. */}
+            <small data-nombre={nombre} data-de-aqui={si(declarado === tipo)}>
+              {declarado === tipo && nombre}
+            </small>
           </span>
         );
       })}
@@ -187,7 +189,7 @@ function Vista({ estado, anterior, paso, pieza, actuar }: Props) {
             {DE_ARRIBA_ABAJO.map((tipo) => (
               <UnTipo key={tipo} tipo={tipo} {...comunes} />
             ))}
-            <small aria-hidden="true">unsigned</small>
+            <small aria-hidden="true">↑ sin signo</small>
           </div>
         </div>
         <Resultado estado={estado} pieza={pieza} />

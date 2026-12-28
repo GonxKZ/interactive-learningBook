@@ -259,7 +259,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Arriba sí puede haber un 0',
         parrafos: [
-          'Una fracción con un 0 arriba es correcta y vale 0. La promesa solo habla del [número de abajo](objeto/parte/den), y en este cabe cualquier `int`. [En la cena](caso:otra-racion), que es 1/2, hay un 1.',
+          'Una fracción con un 0 arriba es correcta y vale 0. La promesa solo habla del [número de abajo](objeto/parte/den), y arriba cabe cualquier `int`. [En la cena](caso:otra-racion), que es 1/2, hay un 1.',
         ],
       },
     ],
@@ -275,7 +275,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Lo mira una vez el constructor de la fracción',
         parrafos: [
-          'A [el de `Racion`](clase/constructor) le llega la fracción ya hecha y se fía, porque si hay una `Fraccion` es que alguien comprobó este número al crearla.',
+          '[Al de `Racion`](clase/constructor) le llega la fracción ya hecha y se fía, porque si hay una `Fraccion` es que alguien comprobó este número al crearla.',
         ],
       },
       {
@@ -308,9 +308,9 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'Después de nacer no los cambia nadie',
+        titulo: 'Después de nacer solo los cambia otra ración entera',
         parrafos: [
-          '[El constructor](caso:nacer) los escribe y ninguna función de la clase los vuelve a tocar, así que para estar seguro de que valen basta con leer la clase, sin mirar el resto del programa.',
+          '[El constructor](caso:nacer) los escribe y ninguna función de `Racion` los vuelve a tocar por separado. Con `comida = cena;` sí pasan de 250 a 400, porque el compilador ha puesto por su cuenta una función que copia una ración entera sobre otra. La promesa sigue en pie, ya que la cena también la cumplía, y para comprobarlo no ha hecho falta mirar el resto del programa.',
         ],
       },
     ],
@@ -447,7 +447,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Con un puntero nulo se entra, y falla dentro',
         parrafos: [
-          '[Un puntero nulo](caso:con-un-nulo) es un 0, y con un 0 en esta casilla el salto se hace igual. El programa se para al escribir, y podría no pararse, porque una función miembro solo se puede llamar para un objeto de su clase{cpp23 §11.4.3, párr. 1, p. 275} y sin él la norma no promete nada.',
+          '[Un puntero nulo](caso:con-un-nulo) es un 0, y con un 0 en esta casilla el salto se hace igual. Sin optimizar, el programa se para al escribir el 1. Con `-O1`, GCC ve que nadie va a leerlo y quita la escritura, así que acaba como si hubiera servido algo. Las dos cosas valen, porque una función miembro solo se puede llamar para un objeto de su clase{cpp23 §11.4.3, párr. 1, p. 275} y sin él la norma no promete nada.',
         ],
       },
       {
@@ -474,9 +474,9 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'Si falla en la dirección 12, el puntero era nulo',
+        titulo: 'Un fallo en la dirección 12 delata un puntero nulo',
         parrafos: [
-          '[Con un 0 en `rdi`](caso:con-un-nulo), 0 más 12 es 12. Esa dirección no es de nadie, el sistema para el programa y el depurador dice que ha fallado al escribir en `0xc`. Un número tan pequeño viene casi siempre de un puntero nulo, y además dice a qué miembro se iba.',
+          '[Con un 0 en `rdi`](caso:con-un-nulo), 0 más 12 es 12. Esa dirección no es de nadie, el sistema para el programa y LLDB, el depurador de Clang, dice que ha fallado al escribir en `0xc`. Un número tan pequeño viene casi siempre de un puntero nulo, y además dice a qué miembro se iba.',
         ],
       },
       {
@@ -520,7 +520,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Es la misma función escrita en C, `void racion_servir(struct racion *esta)`, con la dirección de la ración a la vista, como primer parámetro.',
+          '`void racion_servir(struct racion *esta)` hace lo mismo que [`servir()`](programa/servir), con la dirección de la ración a la vista, como primer parámetro.',
         ],
       },
       {

@@ -54,27 +54,60 @@ const seVeEn =
   ({ desde, hasta }: Bloque<unknown>): boolean =>
     desde <= pagina && hasta >= pagina;
 
+/** De qué altura a qué altura les quita sitio un bloque a los de detrás. */
+interface Ocupado {
+  readonly arriba: number;
+  readonly abajo: number;
+}
+
+/** Dos alturas que son la misma pueden salir distintas en las últimas cifras. */
+const CASI = 0.1;
+
 /**
- * Desde qué bloque hay que copiar para que la página salga igual. Casi siempre, el primero que se ve en
- * ella. Dos veces hay que empezar antes, y las dos por una nota: si flota al lado de ese bloque, por la nota;
- * y si la nota no cabía y saltó de página, por el párrafo que va detrás de ella y se quedó en la anterior.
+ * Desde qué bloque hay que copiar para que la página salga igual. Casi siempre, el primero que se ve en ella. A veces hay que
+ * empezar antes: si otro le quita sitio, como una nota que flota a su lado, por ese otro, que a su vez puede estar donde está
+ * porque otra nota lo ha bajado. Y si la nota no cabía y saltó de página, por el párrafo que va detrás de ella y se quedó en
+ * la anterior.
  */
 export function principioDe<Elemento>(
   bloques: readonly Bloque<Elemento>[],
   pagina: number,
-  flota: (elemento: Elemento) => boolean,
+  loQueOcupa: (bloque: Bloque<Elemento>) => Ocupado | null,
 ): number {
   const primero = bloques.findIndex(seVeEn(pagina));
   const suyo = bloques[primero];
   if (suyo === undefined) return -1;
-  const vistos = bloques.slice(primero, bloques.findLastIndex(seVeEn(pagina)) + 1);
-  const antes = Math.min(...vistos.map(({ desde }) => desde));
-  if (antes < suyo.desde) return principioDe(bloques, antes, flota);
-  const nota = bloques.findIndex(
-    ({ elemento, desde, abajo }, lugar) =>
-      lugar < primero && desde === suyo.desde && abajo > suyo.arriba && flota(elemento),
-  );
-  return nota === -1 ? primero : nota;
+  const quienLeQuitaSitio = (lugar: number): number => {
+    const bloque = bloques[lugar] ?? suyo;
+    const { arriba } = loQueOcupa(bloque) ?? bloque;
+    return bloques.slice(0, lugar).findIndex((otro) => {
+      const ocupado = otro.desde === suyo.desde ? loQueOcupa(otro) : null;
+      return ocupado !== null && ocupado.abajo > arriba - CASI;
+    });
+  };
+  let lugar = primero;
+  for (let quien = primero; quien !== -1; quien = quienLeQuitaSitio(lugar)) lugar = quien;
+  const copiados = bloques.slice(lugar, bloques.findLastIndex(seVeEn(pagina)) + 1);
+  const antes = Math.min(...copiados.map(({ desde }) => desde));
+  return antes < suyo.desde ? principioDe(bloques, antes, loQueOcupa) : lugar;
+}
+
+/**
+ * Les quitan sitio a los de detrás una nota que flota, con sus márgenes, y la letra grande con la que empieza el capítulo, si
+ * tiene más renglones que su párrafo.
+ */
+function loQueOcupa({ elemento, arriba, abajo }: Bloque): Ocupado | null {
+  const { float, marginBlockStart, marginBlockEnd, lineHeight } = getComputedStyle(elemento);
+  if (float !== 'none')
+    return {
+      arriba: arriba - Number.parseFloat(marginBlockStart),
+      abajo: abajo + Number.parseFloat(marginBlockEnd),
+    };
+  const letra = getComputedStyle(elemento, '::first-letter').getPropertyValue('initial-letter');
+  const renglones = Number.parseFloat(letra);
+  return Number.isNaN(renglones)
+    ? null
+    : { arriba, abajo: arriba + renglones * Number.parseFloat(lineHeight) };
 }
 
 /**
@@ -442,7 +475,7 @@ export function calcar(
   cara.className = 'cara';
   cara.inert = true;
   cara.ariaHidden = 'true';
-  const lugar = principioDe(bloques, pagina, (elemento) => getComputedStyle(elemento).float !== 'none');
+  const lugar = principioDe(bloques, pagina, loQueOcupa);
   const primero = bloques[lugar];
   const recorte = copiarDesde(bloques, lugar, pagina, paginas, anchoDeHoja);
   const [copiado] = recorte.copias;

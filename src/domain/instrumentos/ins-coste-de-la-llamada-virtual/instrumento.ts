@@ -244,7 +244,7 @@ function examinarRecuerdo({ apuesta, recuerdo }: Estado): PiezaViva {
           : nombreDe(ultima),
     explicacion:
       apuesta === 'por-historia'
-        ? 'Los dos últimos sitios a los que ha saltado y, para cada pareja que ha visto, a dónde se fue después.'
+        ? 'Los dos últimos sitios a los que ha saltado y, para cada pareja que ha visto, a dónde se fue después. En la tabla, la fila dice el de hace dos, y la columna, el último.'
         : 'Un solo sitio, el último al que ha saltado.',
     partes: [],
     relaciones: [{ tipo: 'alimenta', hacia: 'apuesta', explicacion: 'De aquí sale la apuesta.' }],
@@ -406,7 +406,7 @@ const escenarios: Mesa<Configuracion, Estado, Accion, Suceso>['escenarios'] = [
         return deParejas ? 1 : 3;
       },
       explicacion: ([ultimo, parejas]) =>
-        `El primero falla ${fallosDe(ultimo.estado)} de ${llamadasDe(ultimo.estado)}. Apuesta por el último sitio, y es justo el único que ahora no toca. El otro falla ${fallosDe(parejas.estado)}, mientras ve la vuelta entera por primera vez.`,
+        `El primero falla ${fallosDe(ultimo.estado)} de ${llamadasDe(ultimo.estado)}. Apuesta por el último sitio, y por turno nunca sale dos veces seguidas el mismo. El otro falla ${fallosDe(parejas.estado)}, mientras ve la vuelta entera por primera vez.`,
     },
   },
   {

@@ -221,6 +221,17 @@
     border-style: dashed;
   }
 
+  /* A media página, el número se queda lejos de la última columna de la tabla. */
+  @container vista (max-width: 17rem) {
+    .virtual-parejas {
+      grid-template-columns: repeat(5, 1.6875rem);
+    }
+
+    .virtual-fallos > b {
+      font-size: 1rem;
+    }
+  }
+
   /* Con la letra al doble en un teléfono, todo va en la mitad de columnas, y el dibujo se desliza. */
   @container vista (max-width: 12rem) {
     .virtual-lista {

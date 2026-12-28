@@ -1,0 +1,30 @@
+{
+  "id": "evaluacion-perezosa/tuberia-sin-fin",
+  "huella": "bc56f6f57fc8409df619ac8a8b31e3e05032894045074dcfe81f65badfaa8289",
+  "huellas": {
+    "manifiesto": "6704937826badd65118e443983bab060f205ef7fa5e77002ecc101062567b4de",
+    "archivos": [
+      {
+        "nombre": "SinFin.java",
+        "huella": "14267e21969ac7ad47fe7ebb4730ea98515d8affc9711e1e645a81da1ab875e1"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-28T13:53:07.746Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "javac": "javac 21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "javac SinFin.java && java SinFin",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "limit(3): [1, 2, 3]\ntakeWhile: [1, 2, 3]\nlimit(4): lleva un millón de números mirados y sigue\n",
+      "errores": ""
+    }
+  ]
+}

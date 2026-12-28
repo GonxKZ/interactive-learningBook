@@ -240,7 +240,7 @@ const laVariable = (
   { x, nombre, vale }: { readonly x: number; readonly nombre: string; readonly vale: string },
 ): Solido =>
   caja(`vale-${forma}`, pieza, [x, SUELO, Z_VARIABLE], [3.3, 0.9, 2.9], 'papel', {
-    impresos: [letra(nombre, 0.95, [0, -0.72]), letra(vale, 1, [0, 0.68])],
+    impresos: [letra(nombre, 1.08, [0, -0.74]), letra(vale, 1.03, [0, 0.7])],
     luz: luzDe(estado, `vale-${forma}`),
     aparte: [0, 0.8, 0],
     turno: 0.3,
@@ -328,7 +328,7 @@ const condicion = (estado: Estado): readonly Solido[] => {
       vale: cierto(estado, 'condicion'),
     }),
     caja('cerrojo', 'condicion/cerrojo', [TARIMA.x, SUELO, TARIMA.z], [3.3, TARIMA.alto, 2.9], 'oro', {
-      impresos: cogido ? [] : [letra('m', 1, [0, -0.72]), letra('libre', 1, [0, 0.68])],
+      impresos: cogido ? [] : [letra('m', 1.1, [0, -0.74]), letra('libre', 1, [0, 0.68])],
       luz: luzDe(estado, 'cerrojo'),
       aparte: [0, 0.8, 0],
       turno: 0.3,

@@ -201,7 +201,7 @@ function elMarco(estado: Estado): readonly Solido[] {
   return [
     caja('marco', PIEZA.corutina, [x, SUELO, -2.6], [HOJA.ancho, HOJA.alto, 3], 'papel', {
       ...mas,
-      impresos: [letra('marco', 1.05, [-0.35, -0.7]), letra('40 bytes', 1.05, [-0.35, 0.7])],
+      impresos: [letra('marco', 1.13, [-0.35, -0.72]), letra('40 bytes', 1.05, [-0.35, 0.7])],
     }),
     caja('marcapaginas', PIEZA.corutina, [x + 2.6, SUELO + HOJA.alto, -2.3], [0.4, 0.06, 3.6], 'cobre', mas),
   ];
@@ -373,8 +373,8 @@ const solidosDe = (estado: Estado): readonly Solido[] => [
   ...elCarrete(estado, 'b'),
   ...elTablero(estado, 'nucleo', [letra('núcleo', 1.2, [0, -1.05], { letra: 'interfaz' })]),
   ...elTablero(estado, 'planificador', [
-    letra('sistema', 1.15, [0.1, -0.8], { letra: 'interfaz' }),
-    letra('operativo', 1.15, [0.1, 0.8], { letra: 'interfaz' }),
+    letra('sistema', 1.27, [0.3, -0.82], { letra: 'interfaz' }),
+    letra('operativo', 1.2, [0.3, 0.8], { letra: 'interfaz' }),
   ]),
   ...lasInstrucciones(estado),
   ...REGLETAS.map((cual) => laRegleta(estado, cual)),

@@ -174,7 +174,7 @@ function casilla(estado: Estado, hilo: Hilo, cual: Casilla): readonly Solido[] {
         tono: ido ? -0.3 : 0,
         impresos: ido
           ? []
-          : [letra(cual, 1.1, [corrido, -0.72]), letra(vale(estado, hilo, cual), 1.2, [corrido, 0.75])],
+          : [letra(cual, 1.25, [corrido, -0.74]), letra(vale(estado, hilo, cual), 1.2, [corrido, 0.77])],
         luz: ido ? 0 : luzDe(estado, id),
         ...mas,
       },

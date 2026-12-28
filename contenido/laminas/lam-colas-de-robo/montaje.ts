@@ -297,9 +297,10 @@ function hebras(estado: Estado): readonly Solido[] {
     ],
     'roba-la-mitad': [
       'ladron',
-      [xDe('primero') - 1.4, yDe(0) + media, Z_PLACAS + 0.2],
+      // Sale del costado del carril y pasa por detrás de las placas, que si no taparía sus letras.
+      [xDe('primero') - 1, yDe(0) + media, Z_CARRIL - 0.3],
       [xDe('segundo') + anchoDe(256) / 2, SUELO + CARRETE + ALTO_DE_PLACA, Z_CARRETE],
-      2.2,
+      0.8,
     ],
     'tercero-al-primero': [
       'ocioso',

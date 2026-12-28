@@ -183,7 +183,7 @@ function laBandera(
       [x - LADO[hilo] * (ancho / 2 + 0.09), y + 0.12 + alta * (palo - alto - 0.12), z],
       [ancho, alto, 0.12],
       'laca',
-      { luz },
+      { luz, tono: 0.5 },
     ),
   ];
 }
@@ -257,7 +257,7 @@ function laMesa(estado: Estado, intento: Intento, titulo: string, pasa: string):
           luz: luzDe(estado, `turno-${intento}`),
         })),
     caja(`letrero-${intento}`, intento, [x, y, z + Z.letrero], [MESA.ancho - 0.4, 0.12, 2.3], 'papel', {
-      impresos: [letra(titulo, 1.04, [0, -0.55], { letra: 'interfaz' }), letra(pasa, 1.03, [0, 0.62])],
+      impresos: [letra(titulo, 1.08, [0, -0.56], { letra: 'interfaz' }), letra(pasa, 1.03, [0, 0.62])],
     }),
   ];
 }

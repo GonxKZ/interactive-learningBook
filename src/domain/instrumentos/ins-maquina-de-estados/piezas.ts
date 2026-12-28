@@ -68,7 +68,7 @@ function delRaton(estado: Estado): PiezaViva {
     id: 'raton',
     padre: null,
     nombre: `El ratón, con ${NOMBRE[estado.manera].toLocaleLowerCase('es')}`,
-    valor: loEscrito(raton) || 'un puntero',
+    valor: loEscrito(raton),
     explicacion: COMO[estado.manera],
     cifras: [
       cifra('Mide', `${midenEnTotal(raton)} bytes`),

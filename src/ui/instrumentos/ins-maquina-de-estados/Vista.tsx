@@ -66,8 +66,10 @@ const Maquina = ({ estado, pieza, relacion }: Con & Pick<Props, 'relacion'>) => 
           {...relacion(idDeSituacion('trazando'), idDeSituacion('quieto'))}
         />
       </svg>
-      <small>suelta, o Escape</small>
-      <small data-recorrida={si('sigue')}>y sigue si se mueve</small>
+      <p>
+        <span>suelta, o Escape</span>
+        <span data-recorrida={si('sigue')}>mueve, y sigue</span>
+      </p>
     </div>
   );
 };
@@ -115,9 +117,13 @@ function Lienzo({ estado, pieza }: Con) {
 
 /* — La memoria —————————————————————————————————————————————————————————————————————— */
 
+/** El que más mide, el de los tres dentro, ocupa todo el ancho. Los demás, su parte, si les cabe la letra. */
+const MAYOR = 64;
+const deAncho = (bytes: number): Medidas => ({ '--parte': bytes / MAYOR });
+
 /** Una fila de campos. Cada uno ocupa por lo menos lo que mide su letra, y lo que sobra se reparte según sus bytes. */
 const Trozo = ({ bloque, situacion }: { readonly bloque: Bloque; readonly situacion: Situacion }) => (
-  <span className="editor__bloque">
+  <span className="editor__bloque" style={deAncho(midenEnTotal(bloque))}>
     <small>
       {bloque.nombre}, {midenEnTotal(bloque)} bytes
     </small>

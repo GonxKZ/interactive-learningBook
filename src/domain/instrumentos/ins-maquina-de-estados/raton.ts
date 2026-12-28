@@ -224,7 +224,7 @@ export function elRaton({ manera, situacion, desde, vector }: Estado): Bloque {
   const dePuntos = campo('puntos', 24, cuantosPuntos(vector), situacion === 'trazando');
   const campos: Readonly<Record<Manera, readonly Campo[]>> = {
     switch: [campo('estado', 4, situacion), deDesde, campo('', 4, '', false), dePuntos],
-    objetos: [campo('estado', 8, '')],
+    objetos: [campo('estado', 8, 'puntero')],
     fijos: [
       { ...TABLA, de: 'quieto' },
       { ...TABLA, de: 'apretado' },

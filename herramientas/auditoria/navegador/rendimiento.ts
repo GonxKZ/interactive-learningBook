@@ -13,8 +13,12 @@ import type { Medida, Notas } from '../nucleo/presupuestos.ts';
 
 interface Carga extends Pick<Medida, 'pintura' | 'movimiento' | 'bloqueo'> {
   readonly notas: Notas;
+  readonly reglas: readonly string[];
 }
-type Uso = Pick<Medida, 'respuesta' | 'codigo'>;
+interface Uso extends Pick<Medida, 'respuesta' | 'codigo'> {
+  /** Lo que ha tardado cada gesto, en el orden en que se hacen. */
+  readonly gestos: readonly { readonly cual: string; readonly tarda: number }[];
+}
 
 async function puertoLibre(): Promise<number> {
   const reserva = createServer();
@@ -30,6 +34,9 @@ export interface Medidor {
   readonly cerrar: () => Promise<void>;
 }
 
+/** Lo que se espera detrás de cada gesto: que la hoja acabe de pasar y que se sepa cuánto ha tardado el más lento. */
+const REPOSO = 1500;
+
 /** De 0 a 1 en Lighthouse, y de 0 a 100 como lo enseña. Sin nota, un cero: no se da por bueno lo que no se ha mirado. */
 const nota = (sobreUno: number | null | undefined): number => Math.round((sobreUno ?? 0) * 100);
 
@@ -39,6 +46,17 @@ async function cargar(url: string, puerto: number): Promise<Carga> {
   const { audits, categories, runtimeError } = salida.lhr;
   if (runtimeError !== undefined) throw new Error(`Lighthouse no ha medido ${url}: ${runtimeError.message}`);
   const de = (cual: string): number | null => audits[cual]?.numericValue ?? null;
+  // Las del rendimiento son medidas, y ya se cuentan aparte.
+  const reglas = Object.entries(categories).flatMap(([cual, { auditRefs }]) =>
+    cual === 'performance'
+      ? []
+      : auditRefs.flatMap(({ id, weight }) => {
+          const regla = audits[id];
+          return weight > 0 && regla !== undefined && regla.score !== null && regla.score < 1
+            ? [`${regla.title} (${id})`]
+            : [];
+        }),
+  );
   return {
     pintura: de('largest-contentful-paint'),
     movimiento: de('cumulative-layout-shift'),
@@ -49,6 +67,7 @@ async function cargar(url: string, puerto: number): Promise<Carga> {
       practicas: nota(categories['best-practices']?.score),
       buscadores: nota(categories['seo']?.score),
     },
+    reglas,
   };
 }
 
@@ -69,18 +88,30 @@ async function usar(navegador: Browser, url: string): Promise<Uso> {
     await pagina.evaluate(() => {
       // TypeScript no conoce todavía `durationThreshold`, y Chrome sí.
       const que = { type: 'event', buffered: true, durationThreshold: 16 };
-      const gestos = new Map<number, number>();
-      Object.assign(window, { gestos });
+      Object.assign(window, { masLento: 0 });
       new PerformanceObserver((lista) => {
         for (const suceso of lista.getEntries()) {
           if (!(suceso instanceof PerformanceEventTiming) || suceso.interactionId === 0) continue;
-          gestos.set(suceso.interactionId, Math.max(gestos.get(suceso.interactionId) ?? 0, suceso.duration));
+          Object.assign(window, {
+            masLento: Math.max(Number(Reflect.get(window, 'masLento')), suceso.duration),
+          });
         }
       }).observe(que);
     });
-    for (const tecla of ['ArrowRight', 'ArrowRight', 'ArrowRight', 'ArrowLeft', 'Tab']) {
+    /** Lo que ha tardado en verse desde la última vez que se preguntó. Por debajo de 16 ms, Chrome no lo apunta. */
+    const loMasLento = async (): Promise<number> => {
+      await pagina.waitForTimeout(REPOSO);
+      return pagina.evaluate(() => {
+        const tarda = Number(Reflect.get(window, 'masLento'));
+        Object.assign(window, { masLento: 0 });
+        return tarda;
+      });
+    };
+    const gestos: { cual: string; tarda: number }[] = [];
+    // Adelante y atrás, sin llegar al final: en una página corta, seguir adelante abre la siguiente.
+    for (const tecla of ['ArrowRight', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'Tab']) {
       await pagina.keyboard.press(tecla);
-      await pagina.waitForTimeout(700);
+      gestos.push({ cual: tecla, tarda: await loMasLento() });
     }
     // Lo primero que se pueda pulsar sin salir de la página.
     const primero = await pagina.evaluate(() => {
@@ -90,18 +121,14 @@ async function usar(navegador: Browser, url: string): Promise<Uso> {
       });
       if (visible === undefined) return null;
       const { left, top, width, height } = visible.getBoundingClientRect();
-      return { x: left + width / 2, y: top + height / 2 };
+      return { x: left + width / 2, y: top + height / 2, dice: visible.textContent.trim().slice(0, 40) };
     });
     if (primero !== null) {
       await pagina.mouse.click(primero.x, primero.y);
-      await pagina.waitForTimeout(700);
+      gestos.push({ cual: `pulsar «${primero.dice}»`, tarda: await loMasLento() });
     }
-    const respuesta = await pagina.evaluate(() => {
-      const gestos: unknown = Reflect.get(window, 'gestos');
-      // Lo que tarda menos de 16 ms no se apunta, y es la respuesta de un gesto que no se ha notado.
-      return gestos instanceof Map ? Math.max(0, ...[...gestos.values()].map(Number)) : null;
-    });
-    return { codigo, respuesta };
+    const respuesta = Math.max(...gestos.map(({ tarda }) => tarda));
+    return { codigo, respuesta, gestos };
   } finally {
     await contexto.close();
   }
@@ -135,6 +162,13 @@ export async function abrirMedidor(): Promise<Medidor> {
         },
         respuesta: mediana(sinHuecos(usos.map((uno) => uno.respuesta))),
         codigo: mediana(sinHuecos(usos.map((uno) => uno.codigo))),
+        detalles: [
+          ...(usos[0]?.gestos ?? []).map(({ cual }, lugar) => {
+            const suyas = usos.flatMap(({ gestos }) => gestos[lugar]?.tarda ?? []);
+            return `${cual}: ${mediana(suyas) ?? 0} ms`;
+          }),
+          ...new Set(cargas.flatMap(({ reglas }) => reglas)),
+        ],
         notas: {
           rendimiento: notaDe('rendimiento'),
           accesibilidad: notaDe('accesibilidad'),

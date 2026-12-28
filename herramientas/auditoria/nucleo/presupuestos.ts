@@ -22,6 +22,8 @@ export interface Medida {
   /** Bytes de JavaScript, comprimidos, antes de tocar nada. */
   readonly codigo: number | null;
   readonly notas: Notas;
+  /** De dónde sale lo que se pasa: el gesto más lento, y las reglas que bajan una nota. */
+  readonly detalles: readonly string[];
 }
 
 export interface Incumplido {

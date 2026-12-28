@@ -12,6 +12,7 @@ const JUSTA: Medida = {
   bloqueo: 49,
   codigo: 59_999,
   notas: { rendimiento: 100, accesibilidad: 100, practicas: 100, buscadores: 100 },
+  detalles: [],
 };
 
 describe('los límites', () => {

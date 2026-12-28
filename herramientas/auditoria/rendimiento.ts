@@ -68,6 +68,8 @@ async function principal(): Promise<number> {
   const resumen = process.env['GITHUB_STEP_SUMMARY'];
   if (resumen !== undefined && resumen !== '') await appendFile(resumen, `${tabla}\n`);
   console.log(values.json ? JSON.stringify(medidas) : tabla);
+  for (const { pagina, detalles } of medidas)
+    if (!values.json) console.log(`${pagina}\n  ${detalles.join('\n  ')}`);
   const mal = medidas.flatMap((medida) =>
     incumplidos(medida).map((uno) => ({ ...uno, pagina: medida.pagina })),
   );

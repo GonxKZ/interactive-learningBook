@@ -23,8 +23,8 @@ export interface Estado {
   readonly visita?: '+' | 'a' | 'b';
 
   readonly bytecode: boolean;
-  /** La instrucción que se está haciendo, de las tres. */
-  readonly va?: 0 | 1 | 2;
+  /** La instrucción que se está haciendo, de las tres, o ninguna si la máquina va por el bucle y no por `suma`. */
+  readonly va?: 0 | 1 | 2 | 'ninguna';
   /** De dónde sale el bytecode: del que traduce o de lo que había guardado. */
   readonly viene: 'traducido' | 'guardado';
 
@@ -224,12 +224,19 @@ export const PASOS: Readonly<Record<string, readonly Estado[]>> = {
   ],
   'la-vuelta-del-diez': [
     { ...REPOSO, ...en(10, 45), habla: 'trazas/guarda', falla: 'diez', da: { trazas: 'i = 10' } },
-    { ...REPOSO, ...en(10, 45), habla: 'maquina/bucle', falla: 'diez', da: { maquina: 'la acaba' } },
+    {
+      ...REPOSO,
+      ...en(10, 45),
+      habla: 'maquina/bucle',
+      va: 'ninguna',
+      falla: 'diez',
+      da: { maquina: 'la acaba' },
+    },
     { ...REPOSO, ...en(11, 56), habla: 'trazas/codigo', da: { trazas: 'i = 11' } },
   ],
   'el-final-del-bucle': [
     { ...REPOSO, ...en(12, 56), habla: 'trazas/guarda', falla: 'fin', da: { trazas: 'i = 12' } },
-    { ...REPOSO, ...en(12, 56), habla: 'maquina/bucle', da: { maquina: 'sigue ella' } },
+    { ...REPOSO, ...en(12, 56), habla: 'maquina/bucle', va: 'ninguna', da: { maquina: 'sigue ella' } },
   ],
   'una-guarda-que-falla-mucho': [
     { ...REPOSO, ...en(30, 405), habla: 'trazas/guarda', falla: 'diez', da: { trazas: 'i = 30' } },

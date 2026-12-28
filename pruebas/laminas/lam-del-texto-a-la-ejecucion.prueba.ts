@@ -69,6 +69,16 @@ describe('los cinco caminos', () => {
   });
 });
 
+it('la máquina solo tiene una instrucción de `suma` entre manos cuando está sumando', () => {
+  const conElBucle = Object.values(PASOS)
+    .flat()
+    .flatMap(({ habla, valores: [i = ''], va }) =>
+      habla === 'maquina/bucle' && i.startsWith('i = ') ? [{ i: Number(i.slice(4)), va }] : [],
+    );
+  expect(conElBucle.length).toBeGreaterThan(2);
+  for (const { i, va } of conElBucle) expect(va === 'ninguna').toBe(i % 10 === 0 || i >= 12);
+});
+
 describe('el árbol', () => {
   it('se visita tres veces para sumar 3 y 4', () => {
     expect(loQueDijo(caminos, 'arbol')).toContain('suma(3, 4) = 7 | visitas: 3');

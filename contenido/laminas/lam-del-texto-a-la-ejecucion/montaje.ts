@@ -276,7 +276,8 @@ const RUEDA: V3 = [MESAS.maquina.x, SUELO, 4.2];
 
 function maquina({ estado, luz }: Contexto): readonly Solido[] {
   const { x } = MESAS.maquina;
-  const { bytecode: hay, va = 1, viene, alReves = false, solo = false } = estado;
+  const { bytecode: hay, viene, alReves = false, solo = false } = estado;
+  const va = estado.va === 'ninguna' ? null : (estado.va ?? 1);
   const enMarcha = luz('maquina/bucle');
   const verbo = (texto: string, corre: number, z: number): Solido =>
     caja(
@@ -335,16 +336,16 @@ function maquina({ estado, luz }: Contexto): readonly Solido[] {
     ...hilo(
       'toma-la-instruccion',
       'maquina/bucle',
-      [x + 4.8, SUELO + 0.4, instruccion(va)],
+      [x + 4.8, SUELO + 0.4, instruccion(va ?? 1)],
       [x + 2, SUELO + 0.7, RUEDA[2] - 2.2],
-      { arco: 0.9, luz: enMarcha, tendida: hay },
+      { arco: 0.9, luz: enMarcha, tendida: hay && va !== null },
     ),
     ...hilo(
       'pasa-a-la-siguiente',
       'maquina/bucle',
       [x - 3.9, SUELO + 0.7, RUEDA[2] + 0.2],
-      [x - 4.8, SUELO + 0.4, instruccion(Math.min(va + 1, 2))],
-      { arco: 0.9, luz: enMarcha, tendida: hay && va < 2 },
+      [x - 4.8, SUELO + 0.4, instruccion(Math.min((va ?? 1) + 1, 2))],
+      { arco: 0.9, luz: enMarcha, tendida: hay && va !== null && va < 2 },
     ),
     ...hilo(
       'trae',

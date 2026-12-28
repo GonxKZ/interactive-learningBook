@@ -80,7 +80,7 @@ const DE_ROTULO = 1.7;
 const RENGLON = 2.1;
 const ROTULO = 1.9;
 const MARGEN = 0.4;
-const ENTRE = 1.4;
+const ENTRE = 1.3;
 /** Las secciones se levantan más que las bandejas en las que dejan lo suyo. */
 const ALTO = { seccion: 1.2, bandeja: 0.4 } as const;
 
@@ -111,9 +111,9 @@ const DETRAS = -17;
 const TABLAS_Z = DETRAS + fondoDe(3) + 1;
 const DELANTE = TABLAS_Z + fondoDe(2) + 2.4;
 
-const TARJETAS = { x: IZQUIERDA, ancho: 13 } as const;
+const TARJETAS = { x: IZQUIERDA, ancho: 13.8 } as const;
 /** Más lejos de las tarjetas, que está más alta y las taparía. */
-const UNO_X = TARJETAS.x + TARJETAS.ancho + 2.2;
+const UNO_X = TARJETAS.x + TARJETAS.ancho + 1.9;
 const COMPAIL_X = UNO_X + 8.6 + ENTRE;
 const DOS_X = COMPAIL_X + 10.5 + ENTRE;
 const COMPDO_X = DOS_X + 8.8 + ENTRE;
@@ -300,7 +300,7 @@ const mazo = (estado: Estado): readonly Solido[] =>
         turno: 0,
         luz: luzDe(estado, `tarjetas/${String(i)}`, 'tarjetas') * (i === 0 ? 0 : 1),
         // Por detrás la tapa la siguiente, y de la última sale un hilo.
-        impresos: [letra(texto, CUERPO, i === LINEAS.length - 1 ? [-0.2, -0.1] : [0, -0.45])],
+        impresos: [letra(texto, CUERPO, i === LINEAS.length - 1 ? [0, -0.1] : [0, -0.45])],
       },
     ),
   );

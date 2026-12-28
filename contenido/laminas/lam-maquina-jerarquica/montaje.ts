@@ -19,7 +19,8 @@ const CUARTOS = ['verde', 'ambar', 'rojo'] as const satisfies readonly Luz[];
 const SITIOS = {
   verde: [LUCES.verde.x - 1, 0.55, 1.4],
   'puerta-de-verde': [LUCES.verde.x - 2.3, 0.3, -2.7],
-  calle: [14.6, 0, -2.8],
+  // Al lado de la flecha de la avería, que sale por la puerta de detrás.
+  calle: [14.6, 0, -4.2],
   averiado: [17.6, 0.3, 0.8],
   entrada: [10.8, 0.3, 2.8],
   rojo: [LUCES.rojo.x - 1, 0.55, 1.4],

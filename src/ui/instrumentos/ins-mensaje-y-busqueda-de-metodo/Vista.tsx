@@ -329,7 +329,9 @@ function viajes({
         const hacia = espera === undefined ? 'resultado' : (`cadena/${espera.aqui}` as const);
         return [{ desde: aqui, hacia, que: String(valor) }];
       }
-      default:
+      case 'no-acaba':
+      case 'vuelve-a-empezar':
+      case 'ya-esta':
         return [];
     }
   });

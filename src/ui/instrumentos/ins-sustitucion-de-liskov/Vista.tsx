@@ -11,7 +11,7 @@ import { registrarVista } from '#ui/laboratorio/vista.ts';
 import type { PropsDeVista, Viaje } from '#ui/laboratorio/vista.ts';
 import { Elegir } from '../comun/Mando.tsx';
 import type { Medidas } from '../formas/comun.ts';
-import { Cede, Dibujo, Zonas } from '../formas/Dibujo.tsx';
+import { Dibujo, Zonas } from '../formas/Dibujo.tsx';
 import { A_LA_VISTA, bocaDe, bolasDe, columnasDe, encargosDe } from './tubo.ts';
 import './vista.css';
 

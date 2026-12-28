@@ -8,7 +8,6 @@ import { mesaDelPolimorfismo } from '#dominio/instrumentos/ins-polimorfismo-segu
 import { cuerposDe } from '#dominio/instrumentos/ins-polimorfismo-segun-strachey/motor.ts';
 import {
   clasificar,
-  nombreDe,
   OPERACIONES,
 } from '#dominio/instrumentos/ins-polimorfismo-segun-strachey/operaciones.ts';
 import type { Dato, IdOperacion } from '#dominio/instrumentos/ins-polimorfismo-segun-strachey/operaciones.ts';

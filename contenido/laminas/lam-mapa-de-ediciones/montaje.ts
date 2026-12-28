@@ -1,6 +1,6 @@
 /**
  * Un terreno por capas. Cada fila es una idea y cada columna, una edición de C++, con su material. Una novedad se pone encima
- * de aquellas en las que se apoya, y en su costado se ve de qué ediciones son. La que empieza algo nuevo está en el suelo.
+ * de las que amplía, y en su costado se ve de qué ediciones son. La que empieza algo nuevo está en el suelo.
  *
  * Los cables unen las que son de ideas distintas. En los recorridos el terreno se ve como estaba cuando salió cada edición: lo
  * que faltaba por llegar es solo una marca en el suelo.
@@ -16,7 +16,7 @@ const EDICIONES = [
   { ano: 14, material: 'oro', tono: 0, ancho: 7.4 },
   { ano: 17, material: 'ceramica', tono: -0.4, ancho: 7.7 },
   { ano: 20, material: 'laca', tono: 0, ancho: 7.4 },
-  { ano: 23, material: 'tungsteno', tono: 0, ancho: 9.6 },
+  { ano: 23, material: 'plastico', tono: 0, ancho: 9.6 },
   { ano: 26, material: 'papel', tono: 0, ancho: 6.8 },
 ] as const satisfies readonly {
   readonly ano: number;
@@ -30,7 +30,7 @@ interface Novedad {
   readonly id: string;
   readonly ano: Ano;
   readonly dice: string;
-  /** Aquella en la que se apoya, si es de la misma fila. */
+  /** La que amplía, si amplía alguna de su fila. */
   readonly sobre?: string;
   readonly letra?: Impreso['letra'];
 }
@@ -110,7 +110,7 @@ const IDEAS: readonly Idea[] = [
     novedades: [
       { id: 'variant', ano: 17, dice: 'variant' },
       { id: 'expected', ano: 23, dice: 'expected', sobre: 'variant' },
-      { id: 'contratos', ano: 26, dice: 'pre post', sobre: 'expected' },
+      { id: 'contratos', ano: 26, dice: 'pre post' },
     ],
   },
 ];
@@ -178,7 +178,7 @@ const luzSi = (cierto: boolean, cuanta = 1): number => (cierto ? cuanta : 0);
 /** La letra, un poco a la izquierda: la de al lado es más alta y taparía el final. */
 const A_UN_LADO = -0.25;
 
-/** Aquellas en las que se apoya, desde la primera, y ella encima. */
+/** Las que amplía, desde la primera, y ella encima. */
 function capasDe({ novedades }: Idea, una: Novedad): readonly Novedad[] {
   const debajo = novedades.find(({ id }) => id === una.sobre);
   return debajo === undefined ? [una] : [...capasDe({ id: '', nombre: '', novedades }, debajo), una];

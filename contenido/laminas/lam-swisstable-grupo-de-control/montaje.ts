@@ -374,7 +374,7 @@ function buscado(estado: Estado): readonly Solido[] {
   const unos = mascaraDe(estado);
   const [byte, deVacia] = [elBuscado(estado), pregunta === 'vacia'];
   return [
-    nombre('buscado', [copiado ? `${deVacia ? '80' : 'H2'} × 16` : '× 16'], Z.buscado),
+    nombre('buscado', [copiado ? `${deVacia ? '80' : 'H2'} × 16` : '16 copias'], Z.buscado),
     ...grupoDe(estado).map((_, i) =>
       caja(
         `buscado-${String(i)}`,

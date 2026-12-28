@@ -42,13 +42,13 @@ interface Hilo {
 const HILOS = {
   base: { x: -12.9, ancho: 7.6, pieza: 'hilo-base', codigo: ['base.da(200)'] },
   impuesto: {
-    x: -3.9,
-    ancho: 8.9,
+    x: -3.8,
+    ancho: 9.3,
     pieza: 'hilo-impuesto',
     codigo: ['b = base.lee()', 'impuesto.da(b*21//100)'],
   },
   suma: {
-    x: 5.2,
+    x: 5.3,
     ancho: 7.6,
     pieza: 'hilo-suma',
     codigo: ['b = base.lee()', 'i = impuesto.lee()', 'total.da(b + i)'],
@@ -365,7 +365,7 @@ function dibujarHilo(id: IdHilo, estado: Estado): readonly Solido[] {
           'papel',
           {
             renglones: [texto],
-            cuerpo: queQuepa(texto, 0.86, ancho, 'codigo'),
+            cuerpo: queQuepa(texto, 0.91, ancho, 'codigo'),
             tono: i < hechas.length ? 0.2 : -0.1,
             luz: i < hechas.length ? 0.35 : i === va && corre ? 0.9 : 0,
           },

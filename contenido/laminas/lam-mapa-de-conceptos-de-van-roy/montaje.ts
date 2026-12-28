@@ -237,6 +237,12 @@ const PASOS: Readonly<Record<string, readonly Estado[]>> = {
       mira: 'primer-orden',
       viene: 'imperativa',
       faltan: { imperativa: 1 },
+      sale: { imperativa: '¿suma?', 'primer-orden': '…' },
+    },
+    {
+      mira: 'primer-orden',
+      viene: 'imperativa',
+      faltan: { imperativa: 1 },
       sale: { imperativa: '¿suma?', 'primer-orden': '54' },
     },
   ],

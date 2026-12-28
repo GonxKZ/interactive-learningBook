@@ -455,9 +455,13 @@ const lamina: Lamina = {
           texto: 'Sin variables que cambien ya no se puede escribir `suma = suma + 9`.',
         },
         {
-          pieza: 'primer-orden',
+          pieza: 'sin-nombre',
           texto:
-            'Queda la llamada. Cada una pasa a la siguiente lo que lleva sumado, y tras nueve llamadas sale 54.',
+            'Sube a la balda de arriba, donde nada cambia. Le queda la llamada, que puede llevar un número.',
+        },
+        {
+          pieza: 'primer-orden',
+          texto: 'Cada llamada pasa a la siguiente lo que lleva sumado, y tras nueve llamadas sale 54.',
         },
       ],
     },

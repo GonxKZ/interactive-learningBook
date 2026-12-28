@@ -17,13 +17,7 @@ const textos = (estado: Estado): readonly string[] =>
 const pasosDe = (id: string): readonly Estado[] =>
   lamina.recorridos
     .filter((uno) => uno.id === id)
-    .flatMap(({ pasos }) =>
-      pasos.map((_, i) => {
-        const estado = estadoDelPaso(id, i);
-        if (estado === undefined) throw new RangeError(`Al paso ${String(i)} de «${id}» le falta su dibujo`);
-        return estado;
-      }),
-    );
+    .flatMap(({ pasos }) => pasos.map((_, i) => estadoDelPaso(id, i)));
 const VARIABLES = ['base', 'impuesto', 'total'] as const;
 const arriba = (id: string, estado: Estado): boolean => el(`${id}/bandera`, estado).en[1] > 10;
 /** El cordel que lleva a la bandera de lo que espera. Suelto está recogido, y no se ve. */

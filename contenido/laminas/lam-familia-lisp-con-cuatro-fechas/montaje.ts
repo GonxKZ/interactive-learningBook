@@ -198,7 +198,6 @@ function tira(cual: Cual, luz: number): readonly Solido[] {
         falta
           ? ficha(`fecha-${cual}-${String(i)}`, cual, que, [x, arriba - 0.35, z], pone, {
               tono: -0.5,
-              aparte: [0, 0, 0],
             })
           : ficha(`fecha-${cual}-${String(i)}`, cual, que, [x, arriba + (debajo ? 0.4 : 0), z], pone, {
               luz,

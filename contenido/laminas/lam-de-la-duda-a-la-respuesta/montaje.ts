@@ -187,7 +187,7 @@ const MANDAN: Readonly<Record<Duda, EnSuSitio>> = {
         `paso-${String(i + 1)}`,
         pieza,
         [x + (i - 2) * paso, y, z + 0.4],
-        [paso - 0.1, vale / 85, 1.7],
+        [paso - 0.1, vale / 115, 1.7],
         'papel',
         { ...mas, impresos: [letra(String(vale), 1.3)] },
       ),
@@ -253,7 +253,8 @@ const MIRAN: Readonly<Record<Duda, EnSuSitio>> = {
             { ...mas, tono: Math.floor(i / 4) % 2 === 0 ? 0 : -0.14 },
           ),
         ),
-      caja('es-viva', null, [deByte(BYTES.viva) + 0.1, y, z + 1.1], [3.4, 0.02, 1.4], 'carton', {
+      caja('es-viva', pieza, [deByte(BYTES.viva) + 0.1, y, z + 1.1], [3.4, 0.02, 1.4], 'carton', {
+        ...mas,
         ...renglones(['viva'], 'codigo'),
       }),
     ];

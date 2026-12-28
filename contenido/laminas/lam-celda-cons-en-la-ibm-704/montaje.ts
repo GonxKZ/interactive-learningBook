@@ -258,6 +258,8 @@ function celdas({ memoria: palabras }: Estado, luz: Luz): readonly Solido[] {
       }),
       // Debajo de la mitad izquierda: de la otra sale el hilo que va al átomo.
       caja(`sitio-${String(cual)}`, null, [x - 1, 0, Z.celdas + 1.95], [3.6, 0.42, 1.1], 'carton', {
+        // Va con su celda, que al separarse le pasaría por encima.
+        ...SUBE,
         impresos: [letra(enOctal(donde(cual)), 0.95)],
       }),
       // El signo, que aquí es la marca.

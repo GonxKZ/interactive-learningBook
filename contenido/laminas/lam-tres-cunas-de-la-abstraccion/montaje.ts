@@ -442,10 +442,17 @@ const alphard = (luz: Luz): readonly Solido[] =>
     { dice: '', x: 19.4, fila: 1, ancho: 2.6 },
     { dice: '', x: 22.4, fila: 1, ancho: 2.6 },
   ].map(({ dice, x, fila, ancho }, i) =>
-    ficha(`generador-${String(i)}`, 'alphard', [x, SUELO, DETRAS[0] + 3.05 + fila * 2], [ancho, 1.8], dice, {
-      luz: luz('alphard'),
-      tono: dice === '' ? -0.25 : 0,
-    }),
+    ficha(
+      `generador-${String(i)}`,
+      'alphard',
+      [x, SUELO, DETRAS[0] + 3.2 + fila * 1.95],
+      [ancho, 1.8],
+      dice,
+      {
+        luz: luz('alphard'),
+        tono: dice === '' ? -0.25 : 0,
+      },
+    ),
   );
 
 /* — Lo que pasó de unos a otros ———————————————————————————————————————————————————— */

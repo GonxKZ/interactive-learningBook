@@ -63,10 +63,14 @@ const claveDe = ({ valores, decidido, desempate, muerta }: Foto): string =>
 
 const otro = (bit: Bit): Bit => (bit === 0 ? 1 : 0);
 
+/** Lo que propone cada una según a quién haya oído. */
+const loQueDicen = ({ valores, muerta }: Foto, primera: Terna<Oye>): Terna<Bit | null> =>
+  terna((p) => (p === muerta ? null : propone(primera[p].map((q) => valores[q]))));
+
 /** Lo que queda después de una ronda en la que cada una ha oído a esas. */
 export function trasLaRonda(foto: Foto, primera: Terna<Oye>, segunda: Terna<Oye>): Foto {
   const { valores, decidido, desempate, muerta } = foto;
-  const dicen = terna((p) => (p === muerta ? null : propone(primera[p].map((q) => valores[q]))));
+  const dicen = loQueDicen(foto, primera);
   const acaban = terna((p) =>
     p === muerta
       ? null
@@ -89,11 +93,16 @@ function* repartos(muerta: Maquina | null): Generator<Terna<Oye>> {
   for (const a of de[0]) for (const b of de[1]) for (const c of de[2]) yield [a, b, c];
 }
 
-/** Las que pueden venir después: una ronda cualquiera, o que se muera una, si no ha muerto ninguna. */
+/**
+ * Las que pueden venir después: una ronda cualquiera, o que se muera una, si no ha muerto ninguna. A la segunda mitad
+ * solo le importa lo que se ha propuesto, así que de los repartos de la primera que proponen lo mismo se mira uno.
+ */
 export function siguientes(foto: Foto): readonly Foto[] {
   const vistas = new Map<string, Foto>();
   const apunta = (nueva: Foto): void => void vistas.set(claveDe(nueva), nueva);
-  for (const primera of repartos(foto.muerta))
+  const distintas = new Map<string, Terna<Oye>>();
+  for (const primera of repartos(foto.muerta)) distintas.set(loQueDicen(foto, primera).join(), primera);
+  for (const primera of distintas.values())
     for (const segunda of repartos(foto.muerta)) apunta(trasLaRonda(foto, primera, segunda));
   if (foto.muerta === null) for (const muerta of MAQUINAS) apunta({ ...foto, muerta });
   return [...vistas.values()];

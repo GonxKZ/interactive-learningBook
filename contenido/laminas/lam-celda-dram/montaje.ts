@@ -25,7 +25,11 @@ export { REPOSO };
 export const estadoDelPaso = ((recorrido, paso) =>
   suPaso<EstadoDeCelda>(PASOS[suRecorrido(PASOS, recorrido)], paso)) satisfies EstadoDelPaso<EstadoDeCelda>;
 
-export const LA_LUZ_ES = 'Un cable o una puerta encendidos tienen tensión. Apagados del todo, están a 0 V.';
+/** Las piezas en las que encenderse es lo que ocurre, y qué quiere decir. */
+export const LA_LUZ_ES: Readonly<Record<string, string>> = {
+  'linea-de-palabra': 'Encendida, tiene tensión, y el transistor de su celda está abierto.',
+  accesos: 'Encendida su línea, los dos transistores de los lados están abiertos.',
+};
 
 /** La alimentación de una DDR3. */
 const VOLTIOS = 1.5;

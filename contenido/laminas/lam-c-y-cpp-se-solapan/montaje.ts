@@ -71,7 +71,7 @@ const ANCHO = 32;
 /** De detrás adelante: acaba lo de C, empieza y acaba lo común, y acaba lo de C++. */
 const Z = { detras: -15.8, entraCpp: -8.5, comun: -6, acabaComun: 6.8, acabaC: 8.7, delante: 13.4 } as const;
 /** De cada diente al siguiente hay uno de la otra. */
-const DIENTES = 8;
+const DIENTES = 6;
 
 const luzSi = (cierto: boolean, cuanta = 1): number => (cierto ? cuanta : 0);
 const APARTE: Mas = { aparte: [0, 1.1, 0], turno: 0.2 };

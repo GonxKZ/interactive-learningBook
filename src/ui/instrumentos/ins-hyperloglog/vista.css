@@ -45,21 +45,19 @@
     font-style: normal;
   }
 
-  /* Un corte entre los trozos: sin él, el primer uno parece otro bit del registro. Los 32 siguen ocupando lo mismo. */
-  .contar__hash i[data-dice] {
-    clip-path: inset(0 2px 0 0);
-  }
-
+  /* La raya de papel separa los trozos: sin ella, el primer uno parece otro bit del registro. Los 32 ocupan lo mismo. */
   .contar__hash[data-leido] i[data-dice] {
     color: var(--tinta);
     font-weight: 600;
-    box-shadow: inset 0 -2px var(--acento);
+    box-shadow:
+      inset -2px 0 var(--papel-elevado),
+      inset 0 -2px var(--acento);
+    print-color-adjust: exact;
   }
 
   .contar__hash[data-leido] i[data-dice='registro'] {
     background: var(--acento);
     color: var(--sobre-acento);
-    print-color-adjust: exact;
   }
 
   /* — Los registros ——————————————————————————————————————————————————————————— */

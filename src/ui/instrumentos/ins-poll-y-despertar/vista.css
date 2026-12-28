@@ -161,20 +161,32 @@
   }
 
   .despertar__turno {
+    position: relative;
+    isolation: isolate;
     inline-size: var(--turno);
     min-inline-size: 0;
     padding-inline-start: 0.1875rem;
-    background:
-      radial-gradient(circle at 0 50%, var(--papel-elevado) 0 0.1875rem, transparent 0.21875rem),
-      var(--acento-suave);
-    box-shadow: inset 0 0 0 var(--trazo) var(--acento);
+  }
+
+  /* El papel va aparte: la muesca lo recorta, y no se lleva el contorno de la pieza elegida. */
+  .despertar__turno::before {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    border: var(--trazo) solid var(--acento);
+    border-radius: inherit;
+    background: radial-gradient(circle at 0 50%, var(--acento) 0 0.25rem, var(--acento-suave) 0.28rem)
+      border-box;
+    mask: radial-gradient(circle at 0 50%, transparent 0 0.1875rem, black 0.21875rem) border-box;
+    content: '';
   }
 
   .despertar__ejecutor > .despertar__turno {
-    background:
-      radial-gradient(circle at 0 50%, var(--papel-elevado) 0 0.1875rem, transparent 0.21875rem),
-      var(--acento);
     color: var(--sobre-acento);
+  }
+
+  .despertar__ejecutor > .despertar__turno::before {
+    background: var(--acento);
   }
 
   .despertar__flecha {
@@ -331,11 +343,11 @@
 
   .despertar__salida {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 8rem), 1fr));
+    grid-template-columns: minmax(0, 1fr);
     align-content: start;
     box-sizing: border-box;
-    /* De dos en dos, las líneas que habrá al final. */
-    block-size: calc((var(--lineas) + 1) / 2 * 1.5rem + 0.5rem);
+    /* Las líneas que habrá al final. */
+    block-size: calc(var(--lineas) * 1.5rem + 0.5rem);
     padding: 0.25rem 0.375rem;
     background: var(--papel-hundido);
   }
@@ -343,11 +355,6 @@
   .despertar__salida > samp {
     line-height: 1.5rem;
     white-space: nowrap;
-  }
-
-  /* La última es larga, y a su derecha no hay ninguna. */
-  .despertar__salida > samp:last-child:nth-child(odd) {
-    grid-column: 1 / -1;
   }
 
   /* En una hoja ancha, lo escrito va al lado. */
@@ -370,10 +377,23 @@
     }
   }
 
-  /* En media página, cada línea en su renglón. */
-  @container vista (max-width: 16.99rem) {
+  /* En un teléfono van de dos en dos, con una raya que las separa. */
+  @container vista (min-width: 17rem) and (max-width: 27.99rem) {
     .despertar__salida {
-      block-size: calc(var(--lineas) * 1.5rem + 0.5rem);
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: 0.75rem;
+      block-size: calc((var(--lineas) + 1) / 2 * 1.5rem + 0.5rem);
+    }
+
+    .despertar__salida > samp:nth-child(even) {
+      margin-inline-start: -0.375rem;
+      padding-inline-start: 0.375rem;
+      border-inline-start: var(--trazo) solid var(--linea-firme);
+    }
+
+    /* La última es larga, y a su derecha no hay ninguna. */
+    .despertar__salida > samp:last-child:nth-child(odd) {
+      grid-column: 1 / -1;
     }
   }
 

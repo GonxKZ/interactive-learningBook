@@ -63,6 +63,8 @@ export interface Hilo {
   /** La página que ha creado y la clave que la separa, mientras no se lo diga a la de arriba. */
   readonly nueva: { readonly id: string; readonly separa: number } | null;
   readonly encontrada: boolean | null;
+  /** Los pasos que han dado otros mientras él no podía seguir. */
+  readonly esperado: number;
 }
 
 export interface Estado {
@@ -79,7 +81,12 @@ export interface Accion {
   readonly hilo: string;
 }
 
-export type Suceso = { readonly hilo: string; readonly quien: string } & QueOcurre;
+export type Suceso = {
+  readonly hilo: string;
+  readonly quien: string;
+  /** Los hilos y las páginas a los que esto les cambia algo. */
+  readonly cambian: { readonly hilos: readonly string[]; readonly paginas: readonly string[] };
+} & QueOcurre;
 type QueOcurre =
   | {
       readonly tipo: 'coge';
@@ -137,6 +144,7 @@ function hiloNuevo(id: string, que: Hilo['que'], clave: number): Hilo {
     aLoSeguro: false,
     nueva: null,
     encontrada: null,
+    esperado: 0,
   };
 }
 
@@ -385,26 +393,82 @@ function hacer(estado: Estado, hilo: Hilo): Hecho {
   }
 }
 
+/** Cómo está cada uno, dicho en dos o tres palabras. */
+export function comoEsta(estado: Estado, hilo: Hilo): string {
+  const { fase, pagina, que, camino, encontrada } = hilo;
+  const ocupada = espera(estado, hilo);
+  if (ocupada !== null) return `espera a la ${ocupada}`;
+  switch (fase) {
+    case 'baja':
+      return `va a la ${pagina}`;
+    case 'lee':
+      return estado.protocolo === 'nada' ? `va a la ${pagina}` : `en la ${pagina}`;
+    case 'suelta-arriba':
+    case 'pasa':
+    case 'mete':
+    case 'crea':
+    case 'recorta':
+    case 'otra-vez':
+      return `en la ${pagina}`;
+    case 'sube':
+    case 'avisa':
+      return `va a avisar a la ${camino.at(-1) ?? RAIZ}`;
+    case 'suelta':
+      return 'le falta soltar';
+    case 'acabado':
+      if (que === 'mete') return 'ya la ha metido';
+      return encontrada === true ? 'la ha encontrado' : 'dice que no está';
+  }
+}
+
+function queCambia(antes: Estado, ahora: Estado): Suceso['cambian'] {
+  const deLaPagina = (estado: Estado, id: string): string => {
+    const pagina = estado.arbol.paginas.find((una) => una.id === id);
+    return JSON.stringify([pagina, quienesTienen(estado, id).map(({ hilo, modo }) => [hilo.id, modo])]);
+  };
+  const distinto = (uno: Hilo, i: number): boolean => {
+    const era = antes.hilos[i];
+    return (
+      era === undefined ||
+      comoEsta(antes, era) !== comoEsta(ahora, uno) ||
+      era.tiene.join() !== uno.tiene.join() ||
+      era.esperado !== uno.esperado
+    );
+  };
+  return {
+    hilos: ahora.hilos.filter(distinto).map(({ id }) => id),
+    paginas: ahora.arbol.paginas
+      .map(({ id }) => id)
+      .filter((id) => deLaPagina(antes, id) !== deLaPagina(ahora, id)),
+  };
+}
+
 /** Acepta cualquier acción en cualquier estado. */
 export function reducir(estado: Estado, { hilo: cual }: Accion): Paso {
   const hilo = estado.hilos.find(({ id }) => id === cual);
-  if (hilo === undefined) return { estado, sucesos: [{ tipo: 'no-procede', hilo: cual, quien: 'nadie' }] };
+  const nada = { hilos: [], paginas: [] };
+  if (hilo === undefined)
+    return { estado, sucesos: [{ tipo: 'no-procede', hilo: cual, quien: 'nadie', cambian: nada }] };
   const quien = quienEs(hilo);
   const ocupada = espera(estado, hilo);
-  if (ocupada !== null) return { estado, sucesos: [{ tipo: 'espera', pagina: ocupada, hilo: cual, quien }] };
+  if (ocupada !== null)
+    return { estado, sucesos: [{ tipo: 'espera', pagina: ocupada, hilo: cual, quien, cambian: nada }] };
   const { arbol = estado.arbol, hilo: cambios, ocurre } = hacer(estado, hilo);
-  if (ocurre.tipo === 'no-procede') return { estado, sucesos: [{ ...ocurre, hilo: cual, quien }] };
+  if (ocurre.tipo === 'no-procede')
+    return { estado, sucesos: [{ ...ocurre, hilo: cual, quien, cambian: nada }] };
   const [tocaba, ...guion] = estado.guion;
-  return {
-    estado: {
-      ...estado,
-      arbol,
-      hilos: estado.hilos.map((uno) => (uno.id === cual ? { ...uno, ...cambios } : uno)),
-      // Si se elige a otro, la historia ya es otra.
-      guion: tocaba === cual ? guion : [],
-    },
-    sucesos: [{ ...ocurre, hilo: cual, quien }],
+  const ahora: Estado = {
+    ...estado,
+    arbol,
+    hilos: estado.hilos.map((uno) =>
+      uno.id === cual
+        ? { ...uno, ...cambios }
+        : { ...uno, esperado: uno.esperado + (espera(estado, uno) === null ? 0 : 1) },
+    ),
+    // Si se elige a otro, la historia ya es otra.
+    guion: tocaba === cual ? guion : [],
   };
+  return { estado: ahora, sucesos: [{ ...ocurre, hilo: cual, quien, cambian: queCambia(estado, ahora) }] };
 }
 
 const pueden = (estado: Estado): readonly Hilo[] =>

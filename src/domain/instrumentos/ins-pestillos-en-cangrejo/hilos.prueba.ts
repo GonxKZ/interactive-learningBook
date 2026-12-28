@@ -33,7 +33,8 @@ function finales(inicial: Estado): readonly Estado[] {
   const acaban: Estado[] = [];
   const faltan = [inicial];
   for (let estado = faltan.pop(); estado !== undefined; estado = faltan.pop()) {
-    const clave = JSON.stringify([estado.arbol, estado.hilos]);
+    // Lo que cada uno lleve esperado no cambia nada de lo que puede pasar.
+    const clave = JSON.stringify([estado.arbol, estado.hilos.map((hilo) => ({ ...hilo, esperado: 0 }))]);
     if (vistas.has(clave)) continue;
     vistas.add(clave);
     const pueden = alternativas(estado);

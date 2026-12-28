@@ -328,7 +328,7 @@ pnpm navegador vistas.navegador --grep 'ins-turno:' --workers=1
 pnpm navegador sitio-de-tu-historia --grep 'ins-turno:' --workers=1
 ```
 
-La primera no abre el navegador y tarda alrededor de medio minuto: pásala cada vez que cambies la vista. La segunda hace nueve pruebas y tarda uno o dos minutos. La tercera toca la lámina como lo haría un lector, y tarda más cuantas más escenas y ajustes tenga la mesa. Para una mesa de laboratorio, pon su nombre entero: `'lab02/canal '` y `'lab02/canal:'`. El espacio y los dos puntos evitan que entren otras que empiezan igual.
+La primera no abre el navegador y tarda alrededor de medio minuto: pásala cada vez que cambies la vista. La segunda hace ocho pruebas y tarda uno o dos minutos. La tercera toca la lámina como lo haría un lector, y tarda más cuantas más escenas y ajustes tenga la mesa. Para una mesa de laboratorio, pon su nombre entero: `'lab02/canal '` y `'lab02/canal:'`. El espacio y los dos puntos evitan que entren otras que empiezan igual.
 
 No construyen el sitio ni hay que registrar nada. Si la orden dice que no hay pruebas, la vista no está en su carpeta o el identificador no es ese.
 

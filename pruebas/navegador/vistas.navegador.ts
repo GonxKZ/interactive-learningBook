@@ -55,7 +55,7 @@ test.use({ launchOptions: { args: [...ARGUMENTOS_DE_CHROME] } });
  * Con la máquina ocupada, una mesa grande pasa de dos minutos. El plazo solo está para que algo colgado acabe:
  * agotarlo no dice nada de la vista.
  */
-const PLAZO = 600_000;
+const PLAZO = 1_200_000;
 test.describe.configure({ timeout: PLAZO });
 
 /** Las hojas ya elegidas: las usan varias pruebas, y elegir obliga a dibujar la mesa entera. */
@@ -491,19 +491,13 @@ for (const mesa of alternados(mirados)) {
     });
   }
 
-  test(`${mesa}: toda pieza se ve y se puede tocar`, async ({ page }) => {
+  test(`${mesa}: toda pieza se ve, se puede tocar y se distingue si cambia`, async ({ browser, page }) => {
     const todos = await dibujar(mesa);
     for (const caja of PAGINAS) {
       await abrirComoPagina(page, `${todos.origen}${todos.pagina}`, caja);
       const noSeVen = await page.evaluate(piezasQueNoSeVen);
       expect(sinRepetir(noSeVen.map((mensaje) => ({ donde: `a ${caja.ancho} px`, mensaje })))).toEqual([]);
     }
-  });
-
-  test(`${mesa}: lo puede usar cualquiera, y dos momentos distintos no se ven iguales`, async ({
-    browser,
-    page,
-  }) => {
     const { origen, pagina } = await dibujarAlgunos(browser, mesa);
     await abrirComoPagina(page, `${origen}${pagina}`, { ancho: 310, alto: 480 });
     expect(await fallosDeAccesibilidad(page)).toEqual([]);

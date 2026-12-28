@@ -89,20 +89,6 @@ function sinEscapar(trozo: string): string {
   }
 }
 
-/**
- * Lleva a su sitio el punto que marca dónde acaba el último pliego (`.paginas::after`). Se escribe en una regla: como
- * propiedad del libro la heredaría todo lo que hay dentro, y habría que volver a mirar los estilos del capítulo entero.
- */
-function topeDelLibro(): (pixeles: number) => void {
-  const hoja = new CSSStyleSheet();
-  hoja.replaceSync('.paginas::after { translate: 0 }');
-  document.adoptedStyleSheets = [...document.adoptedStyleSheets, hoja];
-  const [regla] = hoja.cssRules;
-  return (pixeles) => {
-    if (regla instanceof CSSStyleRule) regla.style.translate = `${String(pixeles)}px`;
-  };
-}
-
 export function abrirLibro(libro: HTMLElement): void {
   const encontrar = (selector: string): HTMLElement => {
     const elemento = libro.querySelector<HTMLElement>(selector);
@@ -146,7 +132,13 @@ export function abrirLibro(libro: HTMLElement): void {
   };
 
   const vigia = vigilar(paginas, paginaDe, pedirRecomponer);
-  const ponerTope = topeDelLibro();
+  /**
+   * Lleva a su sitio el punto que marca dónde acaba el último pliego (`.paginas::after`). Con una propiedad suya, y no en
+   * una hoja de estilo: al cambiar cualquiera, Chrome da por nuevas todas las letras y compone el capítulo desde cero.
+   */
+  const ponerTope = (pixeles: number): void => {
+    paginas.style.setProperty('--tope-del-libro', `${String(pixeles)}px`);
+  };
 
   function componer(): void {
     ponerTope(0);

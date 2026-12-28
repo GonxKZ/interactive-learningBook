@@ -66,6 +66,21 @@ describe('lo que se puede cambiar', () => {
     expect(otro).toEqual({ operacion: 'ultimo', guion: ['entero', 'real'], hechas: [], clasificada: false });
   });
 
+  it('lo que le da quien lee se quita de la lista', () => {
+    const antes = motor.iniciar({ operacion: 'suma', guion: ['entero', 'real', 'texto'] });
+    const { estado } = motor.reducir(antes, { tipo: 'llama', dato: 'real' });
+    expect(estado).toMatchObject({ hechas: ['real'], guion: ['entero', 'texto'] });
+  });
+
+  it('dos veces lo mismo no cambia nada, y lo dice', () => {
+    const { estado } = historia({ operacion: 'mitad', guion: ['entero'] });
+    const otra = motor.reducir(estado, { tipo: 'llama', dato: 'entero' });
+    expect(otra.estado).toBe(estado);
+    expect(otra.sucesos.map((suceso) => motor.narrar(suceso).texto)).toEqual([
+      'Ya se le había dado un entero, y volvería a hacer lo mismo.',
+    ]);
+  });
+
   it('acabada, se le puede dar otra cosa', () => {
     const { estado } = historia({ operacion: 'suma', guion: ['entero'] });
     expect(motor.reducir(estado, { tipo: 'sigue' })).toEqual({ estado, sucesos: [{ tipo: 'ya-esta' }] });

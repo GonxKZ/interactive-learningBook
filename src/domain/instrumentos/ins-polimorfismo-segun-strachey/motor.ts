@@ -42,6 +42,7 @@ export type Suceso =
     } & ConPiezas)
   | ({ readonly tipo: 'clasifica'; readonly clase: Clase } & ConPiezas)
   | ({ readonly tipo: 'cambia'; readonly operacion: IdOperacion } & ConPiezas)
+  | { readonly tipo: 'repetido'; readonly dato: Dato }
   | { readonly tipo: 'ya-esta' };
 
 const empezar = ({ operacion, guion }: Configuracion): Estado => ({
@@ -243,8 +244,16 @@ export const motor: Motor<Configuracion, Estado, Accion, Suceso> = {
     switch (accion.tipo) {
       case 'sigue':
         return seguir(estado);
-      case 'llama':
-        return llamar(estado, accion.dato, estado.guion);
+      case 'llama': {
+        const { dato } = accion;
+        return estado.hechas.includes(dato)
+          ? { estado, sucesos: [{ tipo: 'repetido', dato }] }
+          : llamar(
+              estado,
+              dato,
+              estado.guion.filter((uno) => uno !== dato),
+            );
+      }
       case 'cambia-la-operacion': {
         // Se le dan las mismas cosas a la otra, para poder comparar.
         const guion = [...estado.hechas, ...estado.guion];
@@ -286,6 +295,10 @@ export const motor: Motor<Configuracion, Estado, Accion, Suceso> = {
         return {
           texto: `Ahora se le dan las mismas cosas a ${OPERACIONES[suceso.operacion].nombre}, de ${OPERACIONES[suceso.operacion].lenguaje}.`,
           piezas: suceso.piezas,
+        };
+      case 'repetido':
+        return {
+          texto: `Ya se le había dado ${nombreDe(suceso.dato)}, y volvería a hacer lo mismo.`,
         };
       case 'ya-esta':
         return { texto: 'Ya se ha visto todo lo que había en la lista. Puedes darle otra cosa.' };

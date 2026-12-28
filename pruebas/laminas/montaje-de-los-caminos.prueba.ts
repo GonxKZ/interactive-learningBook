@@ -84,4 +84,15 @@ describe('el montaje de los caminos de un byte', () => {
     expect(PASOS['direccion-equivocada'].some(({ pisada }) => pisada)).toBe(false);
     expect(PASOS['sin-iommu'].some(({ pisada }) => pisada)).toBe(true);
   });
+
+  it('el papel del aviso está en blanco hasta que la tarjeta lo manda', () => {
+    const pone = (estado: EstadoDeCaminos): readonly string[] =>
+      busca(estado, 'aviso')?.impresos?.map(({ texto }) => texto) ?? [];
+    const enUnCaso = estados.filter(({ estado }) => estado.tema !== 'todo');
+    const mandados = enUnCaso.filter(({ estado }) => estado.aviso === 'nucleo');
+    expect(mandados.length).toBeGreaterThan(0);
+    expect(mandados.filter(({ estado }) => !pone(estado).includes('ya está'))).toEqual([]);
+    const sinMandar = enUnCaso.filter(({ estado }) => estado.aviso === 'tarjeta');
+    expect(sinMandar.filter(({ estado }) => pone(estado).length > 0)).toEqual([]);
+  });
 });

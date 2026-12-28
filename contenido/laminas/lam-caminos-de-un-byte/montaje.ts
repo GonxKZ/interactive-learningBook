@@ -483,16 +483,18 @@ const NOMBRES: Readonly<Record<Exclude<Tema, 'todo'>, readonly string[]>> = {
   copia: ['controlador-de-memoria', 'caches-propias/l1', 'caches-propias/l2'],
   lejos: ['procesador', 'otro-procesador'],
   alli: ['otro-procesador'],
-  red: ['dma-de-red', 'tarjeta-de-red', 'aviso'],
+  red: ['dma-de-red', 'tarjeta-de-red'],
   grafica: ['gpu', 'dma-de-gpu'],
 };
 const CON_NOMBRE = new Set(Object.values(NOMBRES).flat());
 
-const seCalla = (id: string, tema: Tema): boolean =>
-  tema !== 'todo' && CON_NOMBRE.has(id) && !NOMBRES[tema].includes(id);
+/** El aviso está en blanco hasta que la tarjeta lo manda. */
+const seCalla = (id: string, { tema, aviso: donde }: EstadoDeCaminos): boolean =>
+  tema !== 'todo' &&
+  (id === 'aviso' ? donde === 'tarjeta' : CON_NOMBRE.has(id) && !NOMBRES[tema].includes(id));
 
 export function montaje(estado: EstadoDeCaminos): Montaje {
-  const { lineas, rastros, trabajan, dice, tema } = estado;
+  const { lineas, rastros, trabajan, dice } = estado;
   const enLaGpu = lineas.some(({ en }) => en === 'memoria-de-gpu' || en === 'calculo-de-gpu');
   const porLaRed = rastros.some(({ por }) => por.includes('enlace-de-red') && por.includes('dma-de-red'));
   const solidos = [
@@ -522,6 +524,6 @@ export function montaje(estado: EstadoDeCaminos): Montaje {
   return {
     metros: 0.01,
     pose: { mira: [3, 0, 2], distancia: 134, grados: -10, altura: 46 },
-    solidos: solidos.map((solido) => (seCalla(solido.id, tema) ? { ...solido, impresos: [] } : solido)),
+    solidos: solidos.map((solido) => (seCalla(solido.id, estado) ? { ...solido, impresos: [] } : solido)),
   };
 }

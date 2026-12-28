@@ -48,14 +48,14 @@ const Datos = ({
   readonly valores: readonly [string, string];
   readonly sinValor?: boolean;
 }) => (
-  <>
+  <div>
     <p className="llamada__nombres">
       <span>{uno}</span> <span>{otro}</span>
     </p>
     <p className="llamada__valores" data-valor={sinValor ? undefined : ''}>
       {primero} <span>{segundo}</span>
     </p>
-  </>
+  </div>
 );
 
 const alarma = (estado: Estado, de: Quien): string => {

@@ -85,7 +85,13 @@
   }
 
   .llamada__datos {
+    display: grid;
+    gap: 0.25rem;
     padding: 0.125rem 0.375rem 0.1875rem;
+  }
+
+  .llamada__datos > * {
+    min-inline-size: 0;
   }
 
   .llamada__nombres,
@@ -108,7 +114,7 @@
   }
 
   /* La fila está, y nadie la consulta. */
-  .llamada__datos > [data-sin-mirar] > .llamada__valores {
+  .llamada__datos > [data-sin-mirar] .llamada__valores {
     text-decoration: line-through;
   }
 
@@ -278,7 +284,11 @@
     grid-area: 1 / 1;
   }
 
+  /* Fuera de la rejilla, que si no la haría crecer con su proporción. */
   .llamada__envio > svg {
+    position: absolute;
+    inset: 0;
+    grid-area: auto;
     inline-size: 100%;
     block-size: 100%;
     fill: none;

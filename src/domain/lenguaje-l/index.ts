@@ -93,8 +93,19 @@ export {
   type Nombrado,
 } from './motor-de-maquina.ts';
 export { preparar, type ProgramaPreparado } from './preparar.ts';
-export { motorDeNombres, type VistaDeNombres } from './motor-de-nombres.ts';
-export { motorDeTipos, type JuicioEscrito, type VistaDeTipos } from './motor-de-tipos.ts';
+export {
+  motorDeNombres,
+  type AmbitoConNombres,
+  type Busqueda,
+  type SucesoDeBusqueda,
+  type VistaDeNombres,
+} from './motor-de-nombres.ts';
+export {
+  motorDeTipos,
+  type JuicioEscrito,
+  type SucesoDeComprobacion,
+  type VistaDeTipos,
+} from './motor-de-tipos.ts';
 export { motorLexico, type EstadoLexico } from './motor-lexico.ts';
 export {
   LO_QUE_LEE,

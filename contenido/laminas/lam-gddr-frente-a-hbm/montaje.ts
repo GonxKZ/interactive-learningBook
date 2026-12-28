@@ -186,7 +186,10 @@ function paquete(estado: Estado): readonly Solido[] {
   const mas = { luz: luzDe(estado, lamina) };
   return [
     caja('paquete', 'paquete', [PAQUETE, 0, 0], [15, SUELO, 13.6], 'laca', { tono: -0.3 }),
-    caja('paquete/lamina', lamina, [PAQUETE, SUELO, 0], [13.4, LAMINA, 8.4], 'silicio', mas),
+    // Ocupa mucho más que el dato que la cruza: con la mitad de luz, el que más brilla sigue siendo él.
+    caja('paquete/lamina', lamina, [PAQUETE, SUELO, 0], [13.4, LAMINA, 8.4], 'silicio', {
+      luz: luzDe(estado, lamina, 0.12),
+    }),
     caja('paquete/gpu', gpu, [PAQUETE, ENCIMA, 0], [4, 0.6, 6.8], 'silicio', {
       impresos: [letra('GPU', 1.5, [0, 0], { tinta: 'claro' })],
       tono: -0.2,
@@ -240,4 +243,16 @@ const seguido = ({ dato }: Estado): readonly Solido[] =>
   dato === null ? [] : [caja('dato', dato, SITIOS[dato], [0.7, 0.4, 0.7], 'papel', { luz: 1, turno: 0.3 })];
 
 export const montaje = (estado: Estado): Montaje =>
-  conCamara([...placa(estado), ...paquete(estado), ...seguido(estado)], { grados: -7, altura: 47 });
+  conCamara(
+    [
+      ...placa(estado),
+      ...paquete(estado),
+      // Vale para los dos lados, y por eso va entre ellos: contando rayas salen los cables de los letreros.
+      ...cartela('dice-las-rayas', null, [0, 0, 10.7], {
+        renglones: ['una raya, 16 cables'],
+        cuerpo: 0.95,
+      }),
+      ...seguido(estado),
+    ],
+    { grados: -7, altura: 47 },
+  );

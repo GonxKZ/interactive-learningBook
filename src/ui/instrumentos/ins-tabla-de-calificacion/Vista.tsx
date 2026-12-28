@@ -5,7 +5,6 @@
  * Un tipo son dos candados, el de la letra y el del puntero de en medio. En la memoria hay otros dos, que son de verdad:
  * los de los objetos que nacieron constantes. El hueco está en que `q` puede creer una cosa y ser otra.
  */
-import type { IdPieza } from '#dominio/compartido/identificadores.ts';
 import { LINEAS, TIPOS } from '#dominio/instrumentos/ins-tabla-de-calificacion/estado.ts';
 import type { Estado, Linea, Objeto, Tipo } from '#dominio/instrumentos/ins-tabla-de-calificacion/estado.ts';
 import { mesaDeLaTabla } from '#dominio/instrumentos/ins-tabla-de-calificacion/instrumento.ts';
@@ -140,7 +139,7 @@ function Letra({
     <span
       className="calificacion__objeto"
       data-objeto={cual}
-      data-llega={estado.p === cual ? '' : undefined}
+
       data-rota={estado.rota === cual ? '' : undefined}
       {...pieza(cual)}
     >
@@ -153,7 +152,6 @@ function Letra({
 
 function Memoria({ estado, pieza, relacion }: Pick<Props, 'estado' | 'pieza' | 'relacion'>) {
   const hayQ = estado.hechas.includes('convertir');
-  const destino: IdPieza = estado.p;
   return (
     <div className="calificacion__memoria">
       <span
@@ -164,9 +162,9 @@ function Memoria({ estado, pieza, relacion }: Pick<Props, 'estado' | 'pieza' | '
       >
         <code>q</code>
         <Candados tipo={estado.a} />
-        <b data-valor>{hayQ ? '&p' : 'sin hacer'}</b>
+        <b data-valor>{hayQ ? '&p' : 'aún no'}</b>
       </span>
-      {hayQ && <i className="calificacion__flecha" aria-hidden {...relacion('q', 'p')} />}
+      {hayQ && <i className="calificacion__flecha" data-a="p" aria-hidden {...relacion('q', 'p')} />}
       <span
         className="calificacion__objeto"
         data-objeto="p"
@@ -177,9 +175,7 @@ function Memoria({ estado, pieza, relacion }: Pick<Props, 'estado' | 'pieza' | '
         <Candado cerrado={esConstante(estado, 'p')} />
         <b data-valor>&amp;{nombreDe(estado.p, estado.a)}</b>
       </span>
-      <svg className="calificacion__salto" viewBox="0 0 1 4" preserveAspectRatio="none" aria-hidden>
-        <path d={`M0 2L1 ${estado.p === 'letra' ? 1 : 3}`} {...relacion('p', destino)} />
-      </svg>
+      <i className="calificacion__flecha" data-a={estado.p} aria-hidden {...relacion('p', estado.p)} />
       <Letra estado={estado} cual="letra" pieza={pieza} />
       <Letra estado={estado} cual="otra" pieza={pieza} />
     </div>

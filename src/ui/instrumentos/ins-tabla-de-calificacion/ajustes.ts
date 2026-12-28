@@ -5,7 +5,7 @@ import { escribir } from '#dominio/instrumentos/ins-tabla-de-calificacion/reglas
 import { LENGUAJE } from '#dominio/instrumentos/ins-tabla-de-calificacion/textos.ts';
 import type { Ajuste } from '../../laboratorio/vista.ts';
 
-const opciones = TIPOS.map((valor) => ({ valor, rotulo: escribir(valor) }));
+const opciones = TIPOS.map((valor) => ({ valor, rotulo: `\`${escribir(valor)}\`` }));
 
 export const ajustes: readonly Ajuste<Configuracion>[] = [
   {

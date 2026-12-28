@@ -59,9 +59,9 @@ export const mesaDeLaPereza: Mesa<Configuracion, Estado, Accion, Suceso> = {
       configuracion: una(SIN_USAR, 'valor'),
       comparar: { rotulos: ROTULOS, configuracion: otra(SIN_USAR, 'valor') },
       horizonte: 10,
-      fotogramas: [0, 2, 5],
+      fotogramas: [0, 2, 4],
       prediccion: {
-        pregunta: 'Por valor, ¿cuántas operaciones se hacen de más que por necesidad?',
+        pregunta: '¿Cuántas operaciones hace por valor que por necesidad no hacen falta?',
         opciones: ['Ninguna', 'Una', 'Dos'],
         segun: 'las-dos-historias',
         correcta: ([perezosa, rival]) => {
@@ -80,7 +80,7 @@ export const mesaDeLaPereza: Mesa<Configuracion, Estado, Accion, Suceso> = {
       configuracion: una(REPETIDA, 'nombre'),
       comparar: { rotulos: ROTULOS, configuracion: otra(REPETIDA, 'nombre') },
       horizonte: 12,
-      fotogramas: [0, 3, 9],
+      fotogramas: [0, 3, 5],
       prediccion: {
         pregunta: '¿Cuántas operaciones se hacen por nombre?',
         opciones: ['Tres, las mismas que por necesidad', 'Cinco', 'Siete'],

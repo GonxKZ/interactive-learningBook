@@ -93,7 +93,7 @@ export const mesaDeLaTuberia: Mesa<Configuracion, Estado, Accion, Suceso> = {
       configuracion: { programa: LIMITE_DELANTE },
       comparar: { rotulos: ['Primero limit', 'Primero filter'], configuracion: { programa: LIMITE_DETRAS } },
       horizonte: 24,
-      fotogramas: [0, 11, 19],
+      fotogramas: [0, 6, 11],
       prediccion: {
         pregunta: '¿Cuántos números le pide cada una a la fuente?',
         opciones: ['Tres las dos', 'Tres la primera y seis la segunda', 'La segunda no para nunca'],

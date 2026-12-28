@@ -255,41 +255,56 @@ const renglonesDe = (solapa: Locator) =>
     };
   });
 
-test('una respuesta de más de una página sigue a la vuelta, y al levantar la solapa no se mueve la página', async ({
-  page,
-}) => {
-  // Una ventana baja y la letra al doble: la explicación de la muestra no cabe así en una página.
-  await abrir(page, 390, 600, 200);
-  const suya = lamina(page, CON_SOLAPA);
-  await dibujo(page, CON_SOLAPA).first().focus();
-  await expect(suya).toHaveAttribute('data-viva', '');
-  const solapa = suya.locator('.solapa');
-  const cuantasPaginas = () =>
-    page.locator('.paginas').evaluate((libro) => Math.round(libro.scrollWidth / libro.clientWidth));
+/** Con la máquina ocupada, el aviso de que algo se ha deslizado llega más tarde que la pulsación siguiente. */
+function avisarTarde(tarda: number): void {
+  addEventListener(
+    'scroll',
+    (suceso) => {
+      if (!suceso.isTrusted) return;
+      suceso.stopImmediatePropagation();
+      setTimeout(() => suceso.target?.dispatchEvent(new Event('scroll')), tarda);
+    },
+    { capture: true },
+  );
+}
 
-  expect(await renglonesDe(solapa)).toMatchObject({ aLaVista: [], paginas: 1 });
-  expect(await page.evaluate(laminasQueNoCaben)).not.toContainEqual(expect.stringContaining('en blanco'));
-  const antes = await cuantasPaginas();
+for (const tarda of [0, 300])
+  test(`una respuesta de más de una página sigue a la vuelta, y al levantar la solapa no se mueve la página (el aviso de que algo se ha deslizado tarda ${tarda} ms)`, async ({
+    page,
+  }) => {
+    if (tarda > 0) await page.addInitScript(avisarTarde, tarda);
+    // Una ventana baja y la letra al doble: la explicación de la muestra no cabe así en una página.
+    await abrir(page, 390, 600, 200);
+    const suya = lamina(page, CON_SOLAPA);
+    await dibujo(page, CON_SOLAPA).first().focus();
+    await expect(suya).toHaveAttribute('data-viva', '');
+    const solapa = suya.locator('.solapa');
+    const cuantasPaginas = () =>
+      page.locator('.paginas').evaluate((libro) => Math.round(libro.scrollWidth / libro.clientWidth));
 
-  await suya.getByRole('button', { name: 'Prefiero mirar sin apostar' }).click();
-  await suya.getByRole('button', { name: /levanta la solapa/u }).click();
-  await expect(solapa).toHaveAttribute('data-levantada', '');
-  const { todos } = await renglonesDe(solapa);
-  await expect.poll(async () => (await renglonesDe(solapa)).aLaVista.length).toBeGreaterThan(0);
-  // Se le da la vuelta hasta la última cara. Entre todas se lee entera.
-  const leidos = new Set((await renglonesDe(solapa)).aLaVista);
-  const sigue = solapa.getByRole('button', { name: 'Sigue a la vuelta' });
-  await expect(sigue).toBeVisible();
-  while ((await sigue.count()) > 0) {
-    const vistos = leidos.size;
-    await sigue.click();
-    for (const lugar of (await renglonesDe(solapa)).aLaVista) leidos.add(lugar);
-    expect(leidos.size).toBeGreaterThan(vistos);
-  }
-  expect([...leidos].toSorted((uno, otro) => uno - otro)).toEqual(todos);
-  expect(await cuantasPaginas()).toBe(antes);
-  expect(await page.evaluate(laminasQueNoCaben)).not.toContainEqual(expect.stringContaining('en blanco'));
-});
+    expect(await renglonesDe(solapa)).toMatchObject({ aLaVista: [], paginas: 1 });
+    expect(await page.evaluate(laminasQueNoCaben)).not.toContainEqual(expect.stringContaining('en blanco'));
+    const antes = await cuantasPaginas();
+
+    await suya.getByRole('button', { name: 'Prefiero mirar sin apostar' }).click();
+    await suya.getByRole('button', { name: /levanta la solapa/u }).click();
+    await expect(solapa).toHaveAttribute('data-levantada', '');
+    const { todos } = await renglonesDe(solapa);
+    await expect.poll(async () => (await renglonesDe(solapa)).aLaVista.length).toBeGreaterThan(0);
+    // Se le da la vuelta hasta la última cara. Entre todas se lee entera.
+    const leidos = new Set((await renglonesDe(solapa)).aLaVista);
+    const sigue = solapa.getByRole('button', { name: 'Sigue a la vuelta' });
+    await expect(sigue).toBeVisible();
+    while ((await sigue.count()) > 0) {
+      const vistos = leidos.size;
+      await sigue.click();
+      for (const lugar of (await renglonesDe(solapa)).aLaVista) leidos.add(lugar);
+      expect(leidos.size).toBeGreaterThan(vistos);
+    }
+    expect([...leidos].toSorted((uno, otro) => uno - otro)).toEqual(todos);
+    expect(await cuantasPaginas()).toBe(antes);
+    expect(await page.evaluate(laminasQueNoCaben)).not.toContainEqual(expect.stringContaining('en blanco'));
+  });
 
 test('los fotogramas del papel no pesan en la pantalla, y al imprimir están los de todas las láminas', async ({
   page,

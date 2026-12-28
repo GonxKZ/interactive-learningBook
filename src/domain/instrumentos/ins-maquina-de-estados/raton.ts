@@ -198,6 +198,8 @@ export interface Campo {
   readonly valor: string;
   /** Si lo que hay escrito significa algo ahora. */
   readonly vale: boolean;
+  /** De qué estado es, si los tres viven juntos. */
+  readonly de?: Situacion;
 }
 export interface Bloque {
   readonly nombre: string;
@@ -223,7 +225,14 @@ export function elRaton({ manera, situacion, desde, vector }: Estado): Bloque {
   const campos: Readonly<Record<Manera, readonly Campo[]>> = {
     switch: [campo('estado', 4, situacion), deDesde, campo('', 4, '', false), dePuntos],
     objetos: [campo('estado', 8, '')],
-    fijos: [TABLA, TABLA, deDesde, TABLA, dePuntos, campo('ahora', 8, '')],
+    fijos: [
+      { ...TABLA, de: 'quieto' },
+      { ...TABLA, de: 'apretado' },
+      { ...deDesde, de: 'apretado' },
+      { ...TABLA, de: 'trazando' },
+      { ...dePuntos, de: 'trazando' },
+      campo('ahora', 8, ''),
+    ],
     variant: [
       ...(situacion === 'apretado' ? [deDesde, campo('', 16, '', false)] : []),
       ...(situacion === 'trazando' ? [dePuntos] : []),

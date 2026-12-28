@@ -1,0 +1,270 @@
+@import '../formas/formas.css';
+
+@layer componentes {
+  .editor {
+    display: grid;
+    gap: 0.5rem;
+    grid-template-columns: minmax(0, 1fr);
+    /* Con la letra al doble en un teléfono no caben los nombres de los campos, y se desliza todo junto. */
+    min-inline-size: 13.25rem;
+    font-size: var(--letra-chica);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.2;
+  }
+
+  .editor path {
+    vector-effect: non-scaling-stroke;
+  }
+
+  /* — La máquina ———————————————————————————————————————————————————————————————— */
+
+  .editor__maquina {
+    display: grid;
+    grid-template-columns: max-content minmax(1.75rem, 1fr) max-content minmax(1.75rem, 1fr) max-content;
+    align-items: center;
+  }
+
+  .editor__maquina > b {
+    border: var(--trazo-firme) solid var(--tinta-secundaria);
+    border-radius: 1rem;
+    padding: 0.25rem 0.4375rem;
+    background: var(--papel-elevado);
+    font-weight: inherit;
+    line-height: 1rem;
+  }
+
+  .editor__maquina > b[data-ahora] {
+    border-color: var(--acento);
+    background: var(--acento);
+    color: var(--sobre-acento);
+  }
+
+  /* El nombre va encima de la flecha. */
+  .editor__flecha {
+    position: relative;
+    align-self: stretch;
+    padding-block-start: 0.0625rem;
+    color: var(--tinta-secundaria);
+    text-align: center;
+  }
+
+  .editor__flecha::before {
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline: 0 0.375rem;
+    border-block-start: 1.5px solid var(--tinta-secundaria);
+    content: '';
+  }
+
+  .editor__flecha::after {
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-end: 0;
+    translate: 0 calc(-50% + 0.75px);
+    border: 0.25rem solid transparent;
+    border-inline: 0.4375rem solid var(--tinta-secundaria);
+    border-inline-end: 0;
+    content: '';
+  }
+
+  .editor__maquina > svg {
+    grid-column: 1 / -1;
+    inline-size: 100%;
+    block-size: 1.125rem;
+    fill: none;
+    stroke: var(--tinta-secundaria);
+    stroke-width: 1.5;
+  }
+
+  .editor__maquina > small {
+    grid-column: 1 / 4;
+    color: var(--tinta-secundaria);
+    font-size: inherit;
+    white-space: nowrap;
+  }
+
+  .editor__maquina > small + small {
+    grid-column: 4 / 6;
+    text-align: end;
+  }
+
+  .editor__maquina > [data-recorrida] {
+    color: var(--acento);
+    font-weight: 700;
+  }
+
+  .editor__flecha[data-recorrida]::before {
+    border-color: var(--acento);
+    border-block-start-width: 2.5px;
+  }
+
+  .editor__flecha[data-recorrida]::after {
+    border-inline-start-color: var(--acento);
+  }
+
+  .editor__maquina path[data-recorrida] {
+    stroke: var(--acento);
+    stroke-width: 2.5;
+  }
+
+  /* — El lienzo ————————————————————————————————————————————————————————————————— */
+
+  .editor__lienzo {
+    position: relative;
+    block-size: 4.75rem;
+    border: var(--trazo) solid var(--linea-firme);
+    background:
+      radial-gradient(circle at 50% 50%, var(--linea) 1px, transparent 1.5px) 0 0 / calc(100% / 12)
+        calc(100% / 6),
+      var(--papel-elevado);
+  }
+
+  .editor__lienzo > svg:first-child {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    fill: none;
+    stroke: var(--tinta);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 5;
+  }
+
+  .editor__lienzo path[data-a-medias] {
+    stroke: var(--acento);
+  }
+
+  .editor__raton {
+    position: absolute;
+    inset-block-start: calc(100% * var(--y));
+    inset-inline-start: calc(100% * var(--x));
+    inline-size: 0.875rem;
+    fill: var(--papel-elevado);
+    stroke: var(--tinta);
+    stroke-linejoin: round;
+    stroke-width: 1.5;
+  }
+
+  .editor__raton[data-apretado] {
+    fill: var(--acento);
+  }
+
+  /* — La memoria ———————————————————————————————————————————————————————————————— */
+
+  .editor__memoria {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.25rem;
+  }
+
+  .editor__memoria > div {
+    display: flex;
+    gap: 0.5rem;
+    min-block-size: 3rem;
+    align-items: start;
+  }
+
+  .editor__memoria small {
+    color: var(--tinta-secundaria);
+    font-size: inherit;
+    white-space: nowrap;
+  }
+
+  .editor__bloque {
+    display: grid;
+    gap: 0.0625rem;
+  }
+
+  .editor__bloque > span {
+    display: flex;
+    block-size: 2rem;
+  }
+
+  .editor__memoria > :first-child > .editor__bloque {
+    flex: 0 1 auto;
+  }
+
+  .editor__bloque > span > span {
+    display: grid;
+    box-sizing: border-box;
+    flex: var(--bytes) 1 auto;
+    min-inline-size: calc(var(--bytes) * 1px);
+    align-content: center;
+    justify-items: center;
+    border: var(--trazo) solid var(--tinta-secundaria);
+    padding-inline: 1px;
+    background: var(--papel-elevado);
+    line-height: 0.8125rem;
+  }
+
+  .editor__bloque > span > span + span {
+    border-inline-start: 0;
+  }
+
+  .editor__bloque b {
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  /* Con los tres dentro, los campos del estado de ahora. */
+  .editor__bloque [data-ahora] {
+    box-shadow: inset 0 -3px var(--acento);
+  }
+
+  .editor__bloque [data-vacio] {
+    background: var(--papel-hundido);
+  }
+
+  /* Está escrito, y en este estado no significa nada. */
+  .editor__bloque [data-viejo] {
+    background: repeating-linear-gradient(-45deg, var(--papel-hundido) 0 3px, var(--papel-elevado) 3px 6px);
+  }
+
+  .editor__bloque [data-viejo] > b {
+    text-decoration: line-through;
+  }
+
+  .editor__puntos {
+    gap: 2px;
+    align-items: center;
+  }
+
+  .editor__puntos > i {
+    box-sizing: border-box;
+    inline-size: 0.375rem;
+    block-size: 1.25rem;
+    border: var(--trazo) solid var(--tinta-secundaria);
+    background: var(--papel-elevado);
+  }
+
+  .editor__puntos > [data-lleno] {
+    border-color: var(--acento);
+    background: var(--acento);
+  }
+
+  .editor__bloque[data-viejo] [data-lleno] {
+    border-color: var(--tinta-secundaria);
+    background: repeating-linear-gradient(
+      -45deg,
+      var(--tinta-secundaria) 0 1px,
+      var(--papel-elevado) 1px 3px
+    );
+  }
+
+  .editor__memoria > p {
+    display: flex;
+    min-block-size: var(--dedo);
+    align-items: center;
+    justify-content: space-between;
+    font-size: var(--cuerpo-rotulo);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .editor__raton {
+      transition:
+        inset-block-start 250ms ease-out,
+        inset-inline-start 250ms ease-out;
+    }
+  }
+}

@@ -78,7 +78,7 @@ export const mesaDeCompiladores: Mesa<Configuracion, Estado, Accion, Suceso> = {
       id: 'tu-proyecto',
       titulo: 'Las de tu proyecto',
       invitacion:
-        'Pon las versiones con las que se compila el tuyo y mira qué se puede usar en los dos. Busca la primera pareja que tiene `#embed` sin avisos, y la única novedad que no llega a ninguno.',
+        'Pon las versiones con las que se compila el tuyo y mira qué se puede usar en los dos. Busca la primera pareja que tiene `#embed` sin avisos, y la única que no está en ninguna de las dos tablas.',
       configuracion: { gcc: 15, clang: 21, sube: 'los-dos' },
       horizonte: 5,
       fotogramas: [0, 1, 3, 5],

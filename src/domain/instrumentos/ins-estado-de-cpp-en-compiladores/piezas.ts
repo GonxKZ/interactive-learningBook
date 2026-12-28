@@ -25,9 +25,13 @@ export const primerNivel = (estado: Estado): readonly IdPieza[] => [
 /** En qué versión llega, según la tabla. */
 function cuando(cual: Compilador, uno: Novedad): string {
   const suyas = uno[cual];
+  const deQueManera = ({ como, pide }: (typeof suyas)[number]): string => {
+    if (pide !== undefined) return `, ${pide}`;
+    return como === 'a medias' ? ', a medias' : '';
+  };
   return suyas.length === 0
     ? 'a ninguna versión'
-    : suyas.map(({ desde, como }) => `a la ${desde}${como === 'a medias' ? ', a medias' : ''}`).join(', y ');
+    : suyas.map((llegada) => `a la ${llegada.desde}${deQueManera(llegada)}`).join(', y ');
 }
 
 function novedadViva(estado: Estado, uno: Novedad): PiezaViva {
@@ -36,13 +40,14 @@ function novedadViva(estado: Estado, uno: Novedad): PiezaViva {
     const nota = llegadaDe(cual, estado[cual], uno)?.nota;
     return nota === undefined ? [] : [`${NOMBRE[cual]}. ${nota}`];
   });
+  const dice = notas.length === 0 ? 'Es lo que dice la tabla de cada compilador.' : notas.join(' ');
   return {
     id: idDeNovedad(uno.id),
     padre: null,
     nombre: uno.nombre.replace(/^\p{Ll}/u, (letra) => letra.toUpperCase()),
     categoria: 'implementacion',
     valor: miran.map((cual) => `${NOMBRE[cual]}, ${comoEsta(cual, estado[cual], uno)}`).join('; '),
-    explicacion: notas.length === 0 ? 'Es lo que dice la tabla de cada compilador.' : notas.join(' '),
+    explicacion: uno.otraTabla === undefined ? dice : `${dice} ${uno.otraTabla}`,
     cifras: [
       { nombre: 'Su documento', valor: uno.documento, categoria: 'norma' },
       ...miran.map(

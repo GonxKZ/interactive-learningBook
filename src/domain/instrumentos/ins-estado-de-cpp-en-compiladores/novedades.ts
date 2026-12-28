@@ -11,6 +11,8 @@ interface Llegada {
   readonly como: Exclude<Como, 'no'>;
   /** Lo que le falta, o lo que pide. */
   readonly nota?: string;
+  /** Lo mismo en dos palabras, para decir en qué versión llega. */
+  readonly pide?: string;
 }
 
 export interface Novedad {
@@ -21,6 +23,8 @@ export interface Novedad {
   readonly documento: string;
   readonly gcc: readonly Llegada[];
   readonly clang: readonly Llegada[];
+  /** Lo que dice otra tabla, si no dice lo mismo. */
+  readonly otraTabla?: string;
 }
 
 type Cuando = number | null | readonly Llegada[];
@@ -36,21 +40,38 @@ const novedad = (
   documento: string,
   gcc: Cuando,
   clang: Cuando,
-): Novedad => ({ id, sigla, nombre, documento, gcc: llegadas(gcc), clang: llegadas(clang) });
+  otraTabla?: string,
+): Novedad => ({
+  id,
+  sigla,
+  nombre,
+  documento,
+  gcc: llegadas(gcc),
+  clang: llegadas(clang),
+  ...(otraTabla === undefined ? {} : { otraTabla }),
+});
 
 export const NOVEDADES: readonly Novedad[] = [
   novedad('indexar', '…[0]', 'indexar un paquete', 'P2662R3', 15, 19),
   novedad('sin-nombre', '_', 'una variable sin nombre, `_`', 'P2169R4', 14, 18),
   novedad('mensaje', 'msg', 'un mensaje hecho en `static_assert`', 'P2741R3', 14, 17),
   novedad('motivo', '=del', 'el motivo de un `= delete`', 'P2573R2', 15, 19),
-  novedad('en-un-if', 'if[]', 'repartir un objeto en un `if`', 'P0963R3', 15, 21),
+  novedad(
+    'en-un-if',
+    'if[]',
+    'repartir un objeto en un `if`',
+    'P0963R3',
+    15,
+    21,
+    'La de cppreference dice que Clang la aceptaba en parte desde mucho antes.',
+  ),
   novedad('new', 'new', '`new` en un sitio dado, al compilar', 'P2747R2', 15, 20),
   novedad('amigos', 'fr…', 'un paquete entero de amigos', 'P2893R3', 15, 20),
   novedad('embed', '#emb', 'los bytes de un archivo, `#embed`', 'P1967R14', 15, [
     {
-      desde: 21,
+      desde: 19,
       como: 'a medias',
-      nota: 'La 21.1 lo acepta y avisa de que es una extensión suya. De las anteriores la tabla no dice nada.',
+      nota: 'Lo tiene para C, y en C++ avisa de que es una extensión suya. En la tabla de C de Clang está en la 19, y así se ha visto con la 21.1.',
     },
     { desde: 24, como: 'sí' },
   ]),
@@ -68,16 +89,33 @@ export const NOVEDADES: readonly Novedad[] = [
     'P2686R4',
     [{ desde: 16, como: 'a medias', nota: 'Sin las referencias a variables `constexpr`.' }],
     null,
+    'La de cppreference dice que Clang la tiene en parte desde la 22.',
   ),
   novedad('union', 'union', 'una unión con un `string` dentro', 'P3074R7', 17, null),
-  novedad('concepto', '<C>', 'un concepto como parámetro', 'P2841R7', null, null),
+  novedad(
+    'concepto',
+    '<C>',
+    'un concepto como parámetro',
+    'P2841R7',
+    null,
+    null,
+    'La de cppreference dice que Clang la tiene en parte desde la 22.',
+  ),
   novedad('contratos', 'pre', 'contratos', 'P2900R14', 16, null),
   novedad(
     'reflexion',
     '^^',
     'reflexión',
     'P2996R13',
-    [{ desde: 16, como: 'sí', nota: 'Hay que pedirla con `-freflection`.' }],
+    [
+      {
+        desde: 16,
+        como: 'sí',
+        nota: 'Hay que pedirla con `-freflection`.',
+        pide: 'con `-freflection`',
+      },
+      { desde: 17, como: 'sí' },
+    ],
     null,
   ),
   novedad('repetir', 'for…', 'repetir al compilar, `template for`', 'P1306R5', 16, [

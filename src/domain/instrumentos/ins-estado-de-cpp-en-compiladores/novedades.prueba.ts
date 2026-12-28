@@ -49,6 +49,11 @@ describe('por versiones', () => {
     }
   });
 
+  it('solo hay una que no está en ninguna de las dos', () => {
+    const ninguna = NOVEDADES.filter(({ gcc, clang }) => gcc.length === 0 && clang.length === 0);
+    expect(ninguna.map(({ id }) => id)).toEqual(['concepto']);
+  });
+
   it('diez para los dos con las del capítulo, y trece con las últimas', () => {
     expect(lasDeLosDos({ gcc: 15, clang: 21 })).toHaveLength(10);
     expect(lasDeLosDos({ gcc: VERSIONES.gcc.ultima, clang: VERSIONES.clang.ultima })).toHaveLength(13);

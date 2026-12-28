@@ -44,6 +44,17 @@ describe('lo que hay una sola vez', () => {
     }
   });
 
+  it('con un puntero nulo se va a escribir en el sitio de `servida_`, y no siempre se para', () => {
+    const [, sitio = ''] = /servida_;.*\/\*\s+(\d+)\s+1/u.exec(grabado('racion')) ?? [];
+    expect(escrito('con-un-nulo', 1, 'rdi')).toBe('rdi 0');
+    expect(escrito('con-un-nulo', 1, 'destino')).toBe(`0 + ${sitio}`);
+    expect(grabado('con-un-nulo').match(/SIGSEGV|"salida": "servida\n"/gu)).toEqual([
+      'SIGSEGV',
+      '"salida": "servida\n"',
+      'SIGSEGV',
+    ]);
+  });
+
   it('la ración siguiente empieza donde acaba el relleno que dice pahole', () => {
     expect(grabado('racion')).toMatch(/size: 16.*\n.*padding: 3/u);
     expect(escrito('la-siguiente', 1, 'siguiente')).toBe('empieza en 16');

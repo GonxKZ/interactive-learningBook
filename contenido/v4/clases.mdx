@@ -431,7 +431,7 @@ C++ tiene otra forma de aprovechar una clase, que es heredar de ella. Si `Racion
 
 La lámina junta lo que llevamos visto en una `Racion` que además recuerda si se ha servido y cuenta cuántas se han creado. Arriba está la clase como se escribe y, debajo, los bytes de un objeto y lo que hay una sola vez en el ejecutable.
 
-Antes de tocarla, haz la cuenta en un papel con la ración de la comida, que son 3/4 de 250 gramos y todavía no se ha servido. ¿Cuántos bytes ocupa, y qué número hay en cada uno? Para saberlo hace falta un dato más, que un `int` tiene que empezar en un múltiplo de 4 y a un `bool` le vale un byte en cualquier sitio.
+Antes de tocarla, haz la cuenta en un papel con la ración de la comida, que son 3/4 de 250 gramos y ya se ha servido. ¿Cuántos bytes ocupa, y qué número hay en cada uno? Para saberlo hace falta un dato más, que un `int` tiene que empezar en un múltiplo de 4 y a un `bool` le vale un byte en cualquier sitio.
 
 <Lamina id="lam-clase-por-dentro" />
 
@@ -455,7 +455,25 @@ Entrando por la puerta también hay un momento en que se ve un 0. Si se pide una
 
 La promesa no se ha roto en ningún momento, porque habla de raciones y hasta que el constructor no termina no hay ninguna. Lo que sí había ya era una fracción entera, y por eso se destruye antes de devolver los bytes.
 
-Este programa hace en el ordenador lo mismo que has visto en la lámina, y de cada ración escribe los trece bytes que son de algún miembro:
+A `servir` se la puede llamar aunque no haya ninguna ración. En `rdi` va la dirección que tenga el puntero, y si es nulo va un 0:
+
+<Lamina id="lam-clase-por-dentro" recorrido="con-un-nulo" />
+
+En un programa es una línea que compila sin un aviso:
+
+<Codigo ejemplo="clases/con-un-nulo" archivo="ninguna.cpp" region="llamada" />
+
+Sin optimizar, el sistema lo para dentro de `servir`, al ir a escribir el 1:
+
+<Salida ejemplo="clases/con-un-nulo" paso="sin-optimizar" />
+
+Con `-O1`, GCC ve que nadie va a leer ese 1 y no lo escribe, así que el programa llega hasta el final y dice que ha servido algo:
+
+<Salida ejemplo="clases/con-un-nulo" paso="con-o1" />
+
+Con `-O2` vuelve a pararse. Los tres resultados valen, porque una función miembro solo se puede llamar para un objeto de su clase <F id="07-spec-2023-wg21-cpp23-n4950" en="§11.4.3, párr. 1" /> y llamarla sin ninguno es comportamiento indefinido.
+
+Con raciones de verdad, este programa hace en el ordenador lo mismo que has visto en la lámina, y de cada una escribe los trece bytes que son de algún miembro:
 
 <Codigo ejemplo="clases/bytes-de-una-racion" archivo="mirar.cpp" region="uso" />
 

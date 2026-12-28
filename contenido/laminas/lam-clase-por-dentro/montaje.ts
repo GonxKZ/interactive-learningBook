@@ -6,7 +6,16 @@
  * tal como quedan en la memoria de un x86-64, con el byte que menos pesa delante.
  */
 import type { EstadoDelPaso } from '#dominio/montaje/contrato.ts';
-import { bandeja, caja, conCamara, dePie, flecha, letra, pasosDe, tarjeta } from '#dominio/montaje/formas.ts';
+import {
+  bandeja,
+  caja,
+  conCamara,
+  enCuesta,
+  flecha,
+  letra,
+  pasosDe,
+  tarjeta,
+} from '#dominio/montaje/formas.ts';
 import type { Mas } from '#dominio/montaje/formas.ts';
 import type { Impreso, Material, Montaje, Solido } from '#dominio/montaje/montaje.ts';
 
@@ -31,7 +40,9 @@ export interface Estado {
   readonly nacidos: 0 | 1 | 2 | 3;
   readonly servida?: boolean;
   /** Lo que hay en `rdi`. Con la dirección puesta, se llega al primer byte, y con la suma, doce más allá. */
-  readonly direccion?: 'rdi' | 'suma' | 'nula' | 'nula y doce';
+  readonly direccion?: 'rdi' | 'suma' | 'nula';
+  /** Dónde va a escribir `servir` si no le han dado la dirección de ninguna ración. */
+  readonly escribeEn?: string;
   /** Lo que el constructor está mirando. */
   readonly comprueba?: string;
   readonly creadas: 0 | 1 | 2;
@@ -51,6 +62,8 @@ export interface Estado {
 }
 
 const HECHA = { cual: 'comida', nacidos: 3, creadas: 1, enC: true } as const;
+const NACIENDO = { cual: 'comida', creadas: 0, enC: true } as const;
+const SIN_GRAMOS = { ...NACIENDO, cual: 'vacia' } as const;
 const SERVIDA = { ...HECHA, servida: true, direccion: 'suma' } as const;
 export const REPOSO: Estado = { ...SERVIDA, mira: [] };
 const CENA = { ...HECHA, cual: 'cena', creadas: 2 } as const;
@@ -60,29 +73,29 @@ export const estadoDelPaso = pasosDe<Estado>({
   'que-queda': [
     { ...HECHA, lineas: ['la-parte', 'los-gramos', 'la-servida'], mira: ['objeto'] },
     { ...HECHA, lineas: ['servir', 'servida'], mira: ['programa/servir', 'programa/servida'] },
+    { ...HECHA, lineas: ['estatico'], mira: ['clase/estatico'] },
     { ...HECHA, lineas: ['estatico'], mira: ['programa/creadas'] },
     { ...HECHA, lineas: ['publico', 'privado', 'invariante'], mira: ['clase/acceso'] },
   ],
   nacer: [
-    { cual: 'comida', nacidos: 0, creadas: 0, mira: ['objeto'] },
-    { cual: 'comida', nacidos: 1, creadas: 0, mira: ['objeto/parte'] },
-    { cual: 'comida', nacidos: 2, creadas: 0, mira: ['objeto/gramos'] },
-    { cual: 'comida', nacidos: 3, creadas: 0, mira: ['objeto/servida'] },
-    { cual: 'comida', nacidos: 3, creadas: 0, comprueba: '250 > 0', mira: ['clase/constructor'] },
-    { cual: 'comida', nacidos: 3, creadas: 1, mira: ['programa/creadas'] },
+    { ...NACIENDO, nacidos: 0, mira: ['objeto'] },
+    { ...NACIENDO, nacidos: 1, mira: ['objeto/parte'] },
+    { ...NACIENDO, nacidos: 2, mira: ['objeto/gramos'] },
+    { ...NACIENDO, nacidos: 3, mira: ['objeto/servida'] },
+    { ...NACIENDO, nacidos: 3, comprueba: '250 > 0', mira: ['clase/constructor'] },
+    { ...HECHA, mira: ['programa/creadas'] },
   ],
   'sin-gramos': [
-    { cual: 'vacia', nacidos: 2, creadas: 0, mira: ['objeto/gramos'] },
+    { ...SIN_GRAMOS, nacidos: 2, mira: ['objeto/gramos'] },
     {
-      cual: 'vacia',
+      ...SIN_GRAMOS,
       nacidos: 3,
-      creadas: 0,
       comprueba: '0 > 0, no',
       incumple: '// 0 > 0',
       mira: ['clase/constructor'],
     },
-    { cual: 'vacia', nacidos: 0, creadas: 0, mira: ['objeto'] },
-    { cual: 'vacia', nacidos: 0, creadas: 0, lineas: ['estatico'], mira: ['programa/creadas'] },
+    { ...SIN_GRAMOS, nacidos: 0, mira: ['objeto'] },
+    { ...SIN_GRAMOS, nacidos: 0, lineas: ['estatico'], mira: ['programa/creadas'] },
   ],
   servir: [
     { ...HECHA, mira: ['clase/funciones'] },
@@ -121,7 +134,7 @@ export const estadoDelPaso = pasosDe<Estado>({
   ],
   'con-un-nulo': [
     { ...HECHA, direccion: 'nula', mira: ['programa/rdi'] },
-    { ...HECHA, direccion: 'nula y doce', mira: ['programa/servir', 'programa/rdi'] },
+    { ...HECHA, direccion: 'nula', escribeEn: '0 + 12', mira: ['programa/servir'] },
   ],
   'en-c': [
     { ...SERVIDA, enC: false, mira: ['programa/servir'] },
@@ -194,9 +207,9 @@ const anchoDe = ([desde, hasta]: Tramo): number => hasta - desde;
 /** Las cuatro líneas, de atrás adelante. Cuanto más lejos, más grande la letra. */
 const LINEAS = {
   nombre: { z: -12.9, cuerpo: 1.5 },
-  publico: { z: -10.4, cuerpo: 1.42 },
+  publico: { z: -10.4, cuerpo: 1.46 },
   privado: { z: -7.9, cuerpo: 1.35 },
-  miembros: { z: -5.45, cuerpo: 1.3 },
+  miembros: { z: -5.45, cuerpo: 1.335 },
 } as const;
 const DE_LA_CLASE: Mas = { aparte: [0, 2.4, 0], turno: 0.1 };
 
@@ -407,27 +420,40 @@ function unaRacion(estado: Estado): readonly Solido[] {
   ];
 }
 
-/** Un letrero de pie en el byte en el que empezaría otra ración. Mientras no hace falta, está tumbado bajo el relleno. */
+/** La ración siguiente, puesta donde empezaría. Mientras no hace falta, está tumbada detrás del relleno. */
 function laSiguiente(donde: Estado['siguiente']): Solido {
   const [izquierda, derecha] = tramoDe('relleno');
-  const z = Z_DEL_OBJETO.bytes - BYTE.fondo / 2 - 0.15;
   if (donde === undefined) {
-    return dePie(
+    const detras = Z_DEL_OBJETO.bytes - BYTE.fondo / 2 - 0.15;
+    return caja(
       'siguiente',
       'objeto/relleno',
-      [enMedio([izquierda, derecha]), SUELO, z],
+      [enMedio([izquierda, derecha]), SUELO, detras],
       [5, HUELLA, 0.2],
       'laca',
     );
   }
   const x = donde === 13 ? izquierda : derecha + BYTE.paso - BYTE.ancho;
-  return dePie('siguiente', 'objeto/relleno', [x + 4.4, SUELO, z], [8.8, 2.4, 0.2], 'laca', {
-    renglones: [`empieza en ${String(donde)}`],
-    cuerpo: 1.15,
-    letra: 'interfaz',
-    tinta: 'claro',
-    ...DEL_OBJETO,
-  });
+  const ancho = 8.8;
+  return enCuesta(
+    tarjeta(
+      'siguiente',
+      'objeto/relleno',
+      [x + 0.5 + ancho / 2, SUELO + HUELLA, Z_DEL_OBJETO.bytes + BYTE.fondo / 2],
+      {
+        renglones: [`empieza en ${String(donde)}`],
+        cuerpo: 1.25,
+        ancho,
+        fondo: BYTE.fondo,
+        grosor: 0.25,
+        material: 'laca',
+        letra: 'interfaz',
+        tinta: 'claro',
+      },
+      DEL_OBJETO,
+    ),
+    25,
+  );
 }
 
 const X_DEL_NOMBRE = -20.4;
@@ -446,7 +472,6 @@ function laDireccion({ cual, direccion, mira }: Estado): readonly Solido[] {
     rdi: `&${RACIONES[cual].nombre}`,
     suma: `&${RACIONES[cual].nombre}`,
     nula: '0',
-    'nula y doce': '0 + 12',
   } as const;
   const alto = SUELO + 1.15;
   const detras = Z_DEL_OBJETO.bytes - 1;
@@ -561,22 +586,26 @@ function funcion(
   ];
 }
 
+const hueco = (id: string, { pieza, x, z }: Funcion, material: Material, pone: string | undefined): Solido =>
+  caja(
+    id,
+    pieza,
+    [x + 7.8, SUELO + 0.3, z + 1.2],
+    [6.8, pone === undefined ? HUELLA : 0.7, 1.6],
+    pone === undefined ? 'estaño' : material,
+    {
+      ...DEL_PROGRAMA,
+      luz: pone === undefined ? 0 : 1,
+      impresos: pone === undefined ? [] : [letra(pone, CUERPO)],
+    },
+  );
+
 const lasFunciones = (estado: Estado): readonly Solido[] => [
   ...funcion(LA_QUE_LEE, estado),
   ...funcion(SERVIR, estado),
-  // El registro de la respuesta, que se llena cuando la función ha leído el byte.
-  caja(
-    'respuesta',
-    LA_QUE_LEE.pieza,
-    [LA_QUE_LEE.x + 7.8, SUELO + 0.3, LA_QUE_LEE.z + 1.2],
-    [6.8, estado.contesta === undefined ? HUELLA : 0.7, 1.6],
-    'estaño',
-    {
-      ...DEL_PROGRAMA,
-      luz: estado.contesta === undefined ? 0 : 1,
-      impresos: estado.contesta === undefined ? [] : [letra(estado.contesta, CUERPO)],
-    },
-  ),
+  // Delante de cada una, un hueco: el registro de la respuesta, y dónde se escribe si no había ninguna ración.
+  hueco('respuesta', LA_QUE_LEE, 'estaño', estado.contesta),
+  hueco('destino', SERVIR, 'laca', estado.escribeEn),
 ];
 
 function elContador({ mira, creadas }: Estado): readonly Solido[] {
@@ -588,14 +617,20 @@ function elContador({ mira, creadas }: Estado): readonly Solido[] {
       'contador',
       'programa/creadas',
       [-17.9, SUELO, z],
-      { ...comun, renglones: ['creadas_', 'en .bss'], ancho: 11.4, grosor: ALTO, material: 'oro' },
+      {
+        ...comun,
+        renglones: ['creadas_', 'en .bss'],
+        ancho: 11.4,
+        grosor: ALTO + 0.4 * luz,
+        material: 'oro',
+      },
       { luz, ...DEL_PROGRAMA },
     ),
     tarjeta(
       'cuenta',
       'programa/creadas',
       [-10.05, SUELO, z],
-      { ...comun, renglones: [String(creadas)], ancho: 3.9, grosor: 1.1, material: 'oro' },
+      { ...comun, renglones: [String(creadas)], ancho: 3.9, grosor: 1.1 + 0.4 * luz, material: 'oro' },
       { luz, ...DEL_PROGRAMA },
     ),
     tarjeta('una-vez', 'programa', [-4.2, SUELO, z], {

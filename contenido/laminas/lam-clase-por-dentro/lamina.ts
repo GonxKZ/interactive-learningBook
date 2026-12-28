@@ -390,8 +390,12 @@ const lamina: Lamina = {
             'De `servir` y `servida` salen dos funciones, que están una sola vez en el ejecutable aunque haya un millón de raciones.',
         },
         {
+          pieza: 'clase/estatico',
+          texto: 'A esos 16 bytes la línea `static` no les añade ninguno, aunque también declara un miembro.',
+        },
+        {
           pieza: 'programa/creadas',
-          texto: 'De la línea `static` sale una variable para todas, lejos de las raciones.',
+          texto: 'De ella sale una sola variable para todas, lejos de las raciones.',
         },
         {
           pieza: 'clase/acceso',
@@ -565,9 +569,9 @@ const lamina: Lamina = {
           texto: 'Se escribe `ninguna->servir()` con un puntero nulo, y en `rdi` va un 0.',
         },
         {
-          pieza: 'programa/rdi',
+          pieza: 'programa/servir',
           texto:
-            'La función suma 12 y escribe en la dirección 12, que no es de nadie, y el programa se para.',
+            'La función no lo mira. Le suma 12, como a cualquier otra dirección, y va a escribir en la 12, que no es de nadie, así que el sistema para el programa.',
         },
       ],
     },

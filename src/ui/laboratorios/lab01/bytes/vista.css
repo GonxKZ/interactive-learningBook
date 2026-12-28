@@ -474,12 +474,23 @@
     }
   }
 
+  /* Al lado de la máquina queda tan poco que lo que dice C pide un renglón más. */
+  @container vista (inline-size < 17rem) {
+    .bytes__norma {
+      min-block-size: calc(3lh + 6px);
+    }
+  }
+
   /* — A media página ——————————————————————————————————————————————————— */
 
   @container vista (inline-size < 15rem) {
     .bytes__arbitros {
       grid-template-columns: minmax(0, 1fr);
       justify-items: start;
+    }
+
+    .bytes__norma {
+      min-block-size: calc(2lh + 6px);
     }
 
     .bytes,

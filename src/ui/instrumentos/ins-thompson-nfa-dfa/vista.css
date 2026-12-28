@@ -66,7 +66,7 @@
 
   .thompson-automata {
     inline-size: 100%;
-    max-inline-size: 34rem;
+    max-inline-size: 20rem;
     block-size: auto;
     overflow: visible;
   }
@@ -158,12 +158,12 @@
 
   .thompson-tabla > p {
     display: grid;
-    grid-template-columns: minmax(1.75rem, 1fr) repeat(var(--clases), minmax(var(--dedo), 1fr)) minmax(
+    grid-template-columns: minmax(1.5rem, 1fr) repeat(var(--clases), minmax(var(--dedo), 1fr)) minmax(
         min-content,
         1fr
       );
     align-items: center;
-    min-block-size: max(var(--dedo), 1.75rem);
+    min-block-size: max(var(--dedo), 1.5rem);
     border-block-end: var(--trazo) solid var(--linea);
     font: var(--letra-de-dato) / 1.2 var(--letra-codigo);
     text-align: center;
@@ -190,25 +190,34 @@
   }
 
   .thompson-por-salir {
-    block-size: calc(var(--faltan) * (max(var(--dedo), 1.75rem) + var(--trazo)));
+    block-size: calc(var(--faltan) * (max(var(--dedo), 1.5rem) + var(--trazo)));
     background: repeating-linear-gradient(-45deg, transparent 0 3px, var(--papel-hundido) 3px 6px);
   }
 
-  /* El que vale lleva dos anillos, igual que el final del autómata. */
+  /* El anillo es más pequeño que el cuadro en el que responde: con las filas juntas, dos anillos no se tocan. */
   .thompson-tabla b {
+    position: relative;
+    isolation: isolate;
     justify-self: center;
     display: grid;
     place-content: center;
-    box-sizing: border-box;
     inline-size: 1.5rem;
     block-size: 1.5rem;
-    border: 1px solid var(--tinta);
-    border-radius: 50%;
-    background: var(--papel-elevado);
     font-size: 0.8125rem;
   }
 
-  .thompson-tabla b[data-vale] {
+  .thompson-tabla b::before {
+    position: absolute;
+    inset: 1.5px;
+    z-index: -1;
+    border: 1px solid var(--tinta);
+    border-radius: 50%;
+    background: var(--papel-elevado);
+    content: '';
+  }
+
+  /* El que vale lleva dos, igual que el final del autómata. */
+  .thompson-tabla b[data-vale]::before {
     outline: 1px solid var(--tinta);
     outline-offset: -4px;
   }

@@ -623,9 +623,16 @@
     user-select: none;
   }
 
+  /* El aro rodea también el primer nombre, que con la letra grande se sale del corte por arriba. */
   .perfil__corte:focus-visible {
+    outline: 0;
+  }
+
+  .perfil__corte:focus-visible::before {
+    content: '';
+    position: absolute;
+    inset: calc(min(0%, var(--primera) - 1.25 * var(--cuerpo-pie)) - 6px) -6px -6px;
     outline: var(--trazo-firme) solid var(--foco);
-    outline-offset: 6px;
   }
 
   .perfil__corte > svg {
@@ -711,9 +718,15 @@
     translate: -50% -50%;
   }
 
-  /* Lo que mide ahora el dibujo, siempre por encima del corte: así nunca tapa un nombre. */
+  /*
+   * Lo que mide ahora el dibujo, siempre por encima del corte: así nunca tapa un nombre. Con la letra grande el primer
+   * nombre se sale del corte por arriba, y entonces va encima de él.
+   */
   .perfil__medida {
-    inset-block-end: calc(100% - 0.1em);
+    inset-block-end: max(100% - 0.1em, 100% - var(--primera) + 1.3em);
+    /* El aro del foco pasa por detrás, como en el letrero de un recuadro. */
+    padding-inline: 0.25em;
+    background: var(--papel);
     inset-inline-start: calc(var(--recorrido, 0) * 100%);
     translate: -50% 0;
     font: 600 calc(0.94 * var(--cuerpo-pie)) / 1 var(--letra-interfaz);
@@ -789,11 +802,6 @@
     .perfil__corte {
       block-size: calc(0.105 * var(--alto-hoja));
       margin-inline-end: 2.2em;
-    }
-
-    /* El corte es tan bajo que el primer nombre le llega a la medida. */
-    .perfil__medida {
-      inset-block-end: calc(100% + 0.25em);
     }
   }
 

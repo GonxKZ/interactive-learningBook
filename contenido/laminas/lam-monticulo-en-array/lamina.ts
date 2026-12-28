@@ -10,9 +10,8 @@ const lamina: Lamina = {
   omite: [
     'Son los doce números de `colas-de-prioridad/monticulo`, metidos en el mismo orden en los dos.',
     'Con doce, los dos caben en una línea de caché. La diferencia se nota cuando el array es mucho más grande que la caché.',
-    'Las casillas que se dejan sin usar delante de la raíz, para que los hermanos no se repartan entre dos líneas, no aparecen.',
   ],
-  fuentes: [mit('pp. 3 y 4'), dpv('p. 126')],
+  fuentes: [mit('pp. 3 y 4'), dpv('pp. 125 y 126')],
   piezas: [
     {
       id: 'dos',
@@ -141,6 +140,46 @@ const lamina: Lamina = {
   ],
   recorridos: [
     {
+      id: 'de-padre-en-padre',
+      titulo: 'Quién está encima de cada uno',
+      pasos: [
+        {
+          pieza: 'dos/ultimo',
+          texto:
+            'El 25 está en la casilla 9. A 9 se le quita 1 y se divide entre 2. Sale 4, y en la 4 está su padre, el 9.',
+        },
+        {
+          pieza: 'dos/tercero',
+          texto: 'El padre de la 4 está en la 1. De 3 entre 2 sale 1, y el resto se tira.',
+        },
+        {
+          pieza: 'dos/segundo',
+          texto:
+            'Y el de la 1, en la 0. Con tres cuentas se ha llegado arriba, y no se ha leído ninguna dirección.',
+        },
+        {
+          pieza: 'cuatro/nietos',
+          texto: 'Con cuatro hijos se divide entre 4. De la 9 se va a la 2, y de la 2 a la 0.',
+        },
+      ],
+    },
+    {
+      id: 'no-esta-ordenado',
+      titulo: 'No está ordenado',
+      pasos: [
+        {
+          pieza: 'dos/tercero',
+          texto:
+            'El 9 está un piso más abajo que el 12, y es menor. La regla compara a cada uno con su padre, y el del 9 es el 7.',
+        },
+        {
+          pieza: 'dos/tercero',
+          texto:
+            'El mayor es el 60, y no está al final del array ni en el último piso. De él solo se sabe que no tiene a nadie debajo.',
+        },
+      ],
+    },
+    {
       id: 'sacar',
       titulo: 'Sacar el menor',
       pasos: [
@@ -154,8 +193,105 @@ const lamina: Lamina = {
           pieza: 'dos/ultimo',
           texto: 'De los del 9, el 25 y el 22, sube el 22, y el 50 se queda en su casilla.',
         },
-        { pieza: 'cuatro/hermanos', texto: 'Con cuatro hijos habría que haber mirado a los cuatro.' },
-        { pieza: 'cuatro/nietos', texto: 'Y después a otros cuatro, y ya se habría llegado al fondo.' },
+      ],
+    },
+    {
+      id: 'sacar-con-cuatro',
+      titulo: 'Sacar el menor, con cuatro hijos',
+      pasos: [
+        { pieza: 'cuatro/raiz', texto: 'Sale el 3, y el 50 se queda esperando igual que en el otro.' },
+        {
+          pieza: 'cuatro/hermanos',
+          texto:
+            'Hay que encontrar al menor de cuatro. Es el 7, y saberlo cuesta tres comparaciones en lugar de una.',
+        },
+        {
+          pieza: 'cuatro/nietos',
+          texto:
+            'De los del 7 sube el 12, y el 50 ocupa su sitio. Han sido dos pisos en lugar de tres, y ocho comparaciones en lugar de seis.',
+        },
+      ],
+    },
+    {
+      id: 'meter-el-5',
+      titulo: 'Meter el 5',
+      pasos: [
+        { pieza: 'dos/ultimo', texto: 'El 5 va a la primera casilla libre, la 11. Encima tiene un 40.' },
+        { pieza: 'dos/tercero', texto: 'Es menor, y cambian de sitio. Ahora tiene encima al 12.' },
+        { pieza: 'dos/segundo', texto: 'Otra vez. Encima queda el 7.' },
+        { pieza: 'dos/raiz', texto: 'Y otra. Con tres comparaciones ha llegado arriba.' },
+        {
+          pieza: 'cuatro/raiz',
+          texto: 'Con cuatro hijos hay un piso menos, y han bastado dos. Subiendo no se mira a los hermanos.',
+        },
+      ],
+    },
+    {
+      id: 'meter-el-42',
+      titulo: 'Meter el 42',
+      pasos: [
+        { pieza: 'dos/ultimo', texto: 'La primera casilla libre es la 11.' },
+        {
+          pieza: 'dos/ultimo',
+          texto:
+            'El 42 se pone ahí. Encima tiene un 40, que no es mayor, así que se queda. Es lo que pasa casi siempre.',
+        },
+      ],
+    },
+    {
+      id: 'buscar-el-22',
+      titulo: '¿Está el 22?',
+      pasos: [
+        {
+          pieza: 'dos/segundo',
+          texto:
+            'Es mayor que el 3, que el 7 y que el 12, así que puede estar debajo de cualquiera de los dos. Hay que mirar por los dos lados.',
+        },
+        {
+          pieza: 'dos/tercero',
+          texto: 'El 40 y el 60 ya son mayores, y debajo de ellos no está. Debajo del 18 y del 9 podría.',
+        },
+        {
+          pieza: 'dos/ultimo',
+          texto: 'Aparece después de mirar once casillas de doce. Un montículo no sirve para buscar.',
+        },
+      ],
+    },
+    {
+      id: 'todos-de-golpe',
+      titulo: 'Los doce de golpe, sin meterlos uno a uno',
+      pasos: [
+        {
+          pieza: 'dos/ultimo',
+          texto:
+            'Los doce como han llegado. Los seis últimos no tienen a nadie debajo, así que ya están bien.',
+        },
+        {
+          pieza: 'dos/tercero',
+          texto:
+            'Se empieza por el último que tiene hijos. El 12 se queda encima del 50, el 25 cambia con el 9 y el 7, con el 3.',
+        },
+        {
+          pieza: 'dos/segundo',
+          texto: 'El 40 cambia con el 12. El 18 baja dos pisos, primero con el 3 y luego con el 7.',
+        },
+        {
+          pieza: 'dos/raiz',
+          texto:
+            'Y el 31, que estaba arriba, baja hasta el fondo. El 22 y el 25 han quedado al revés que antes, y también vale.',
+        },
+      ],
+    },
+    {
+      id: 'el-ultimo-que-queda',
+      titulo: 'Sacar el último que queda',
+      pasos: [
+        { pieza: 'dos/raiz', texto: 'Queda el 60, y es a la vez el primero, el último y el menor.' },
+        {
+          pieza: 'dos/raiz',
+          texto:
+            'Sale, y no hay nadie que poner en su lugar. Eso hay que preguntarlo antes de sacarlo, porque la casilla 0 ya no existe.',
+        },
       ],
     },
   ],

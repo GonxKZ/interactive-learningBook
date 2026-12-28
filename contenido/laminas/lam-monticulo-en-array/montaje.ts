@@ -3,74 +3,15 @@
  * forma de árbol. Los números son fichas posadas en el armazón. Al despiezarlo caen todas en su casilla, y el armazón se
  * queda vacío: el árbol no está guardado en ninguna parte, sale de la cuenta que hay escrita delante.
  */
-import type { EstadoDelPaso } from '#dominio/montaje/contrato.ts';
-import { atril, caja, conCamara, letra, pasosDe } from '#dominio/montaje/formas.ts';
+import { atril, caja, conCamara, letra } from '#dominio/montaje/formas.ts';
 import type { Montaje, Solido, V3 } from '#dominio/montaje/montaje.ts';
+import { CASILLAS, LOS_DOS, padreDe, REPOSO } from './casos.ts';
+import type { Cual, Estado } from './casos.ts';
 
-const HIJOS = { dos: 2, cuatro: 4 } as const;
-type Cual = keyof typeof HIJOS;
-const LOS_DOS = ['dos', 'cuatro'] as const satisfies readonly Cual[];
-
-/* ---- Los números ---- */
-
-/** En el orden en que llegan en `colas-de-prioridad/monticulo`. */
-const LLEGAN = [31, 18, 40, 7, 25, 12, 60, 3, 45, 22, 9, 50] as const;
-
-const padreDe = (casilla: number, cual: Cual): number => Math.floor((casilla - 1) / HIJOS[cual]);
-
-/** Cada uno entra por el final y cambia de sitio con su padre mientras sea menor. */
-function meterlos(cual: Cual): readonly number[] {
-  const casillas: number[] = [];
-  for (const numero of LLEGAN) {
-    let aqui = casillas.push(numero) - 1;
-    for (let padre = padreDe(aqui, cual); aqui > 0; padre = padreDe(aqui, cual)) {
-      const deArriba = casillas[padre] ?? numero;
-      if (deArriba <= numero) break;
-      casillas[aqui] = deArriba;
-      casillas[padre] = numero;
-      aqui = padre;
-    }
-  }
-  return casillas;
-}
-
-export const AL_EMPEZAR: Readonly<Record<Cual, readonly number[]>> = {
-  dos: meterlos('dos'),
-  cuatro: meterlos('cuatro'),
-};
-
-/** Dónde está un número: en una casilla, apartado porque ya ha salido, o en el aire encima de la suya. */
-type Sitio = number | 'fuera' | 'en-el-aire';
-
-export interface Estado {
-  /** Los que no están donde al empezar. */
-  readonly movidos: Readonly<Record<Cual, Readonly<Record<number, Sitio>>>>;
-  /** Lo que se enciende, por el `id` del sólido. */
-  readonly luces: readonly string[];
-}
-
-const fichas = (cual: Cual, ...numeros: readonly number[]): readonly string[] =>
-  numeros.map((numero) => `ficha-${cual}-${String(numero)}`);
-
-const SALE = { 3: 'fuera', 50: 'en-el-aire' } as const;
-export const REPOSO: Estado = { movidos: { dos: {}, cuatro: {} }, luces: [] };
-const ACABADO = { 3: 'fuera', 7: 0, 9: 1, 22: 4, 50: 10 } as const;
-
-const PASOS: Readonly<Record<string, readonly Estado[]>> = {
-  sacar: [
-    { movidos: { dos: SALE, cuatro: {} }, luces: fichas('dos', 3, 50) },
-    { movidos: { dos: { ...SALE, 7: 0 }, cuatro: {} }, luces: fichas('dos', 7, 12) },
-    { movidos: { dos: { ...SALE, 7: 0, 9: 1 }, cuatro: {} }, luces: fichas('dos', 18, 9) },
-    { movidos: { dos: ACABADO, cuatro: {} }, luces: fichas('dos', 25, 22, 50) },
-    { movidos: { dos: ACABADO, cuatro: SALE }, luces: fichas('cuatro', 7, 9, 18, 25) },
-    { movidos: { dos: ACABADO, cuatro: { ...SALE, 7: 0 } }, luces: fichas('cuatro', 31, 60, 12, 45) },
-  ],
-};
-export const estadoDelPaso = pasosDe(PASOS) satisfies EstadoDelPaso<Estado>;
+export { estadoDelPaso, REPOSO } from './casos.ts';
 
 /* ---- Las medidas ---- */
 
-const CASILLAS = LLEGAN.length;
 const PASO = 1.72;
 const LARGO = CASILLAS * PASO;
 const LADO: Readonly<Record<Cual, number>> = { dos: -1, cuatro: 1 };
@@ -142,7 +83,7 @@ function mastil(cual: Cual): Solido {
 }
 
 /** Un aro por casilla, y un alambre a su padre. Todo cuelga de la raíz, que está en lo alto de un mástil. */
-const armazon = (cual: Cual): readonly Solido[] => [
+const armazon = (estado: Estado, cual: Cual): readonly Solido[] => [
   mastil(cual),
   ...TODAS.flatMap((casilla): readonly Solido[] => {
     const [x, y, z] = enElArmazon(casilla, cual);
@@ -160,6 +101,7 @@ const armazon = (cual: Cual): readonly Solido[] => [
             {
               ...{ id: `alambre-${cual}-${String(casilla)}`, pieza, forma: 'hilo', material: 'aluminio' },
               ...{ en: [px, py - 0.2, pz - 0.15], hasta: [x, y - 0.2, z - 0.15], radio: 0.1 },
+              luz: luzDe(estado, `alambre-${cual}-${String(casilla)}`),
             } satisfies Solido,
           ]),
     ];
@@ -167,25 +109,33 @@ const armazon = (cual: Cual): readonly Solido[] => [
 ];
 
 /** Las fichas. Una que se mueve es la misma en todos los pasos, y va de un sitio a otro. */
-const lasFichas = (estado: Estado, cual: Cual): readonly Solido[] =>
-  AL_EMPEZAR[cual].map((numero, casilla): Solido => {
-    const sitio = estado.movidos[cual][numero] ?? casilla;
-    const [rx, ry, rz] = enElArmazon(0, cual);
-    const [x, y, z] = enElArmazon(typeof sitio === 'number' ? sitio : casilla, cual);
-    const en: V3 =
-      sitio === 'fuera' ? [rx - 3.4, ry + 0.7, rz + 0.6] : [x, sitio === 'en-el-aire' ? y + 1.1 : y, z];
-    const [ax, ay, az] = enElArray(typeof sitio === 'number' ? sitio : casilla, cual, CASILLA.alto);
+function lasFichas(estado: Estado, cual: Cual): readonly Solido[] {
+  const { casillas, fuera, espera } = estado[cual];
+  /** Al despiezarlo, cada una cae en su casilla. La que ha salido ya no tiene ninguna. */
+  const ficha = (numero: number, casilla: number, en: V3, cae = true): Solido => {
     const id = `ficha-${cual}-${String(numero)}`;
+    const [ax, ay, az] = enElArray(casilla, cual, CASILLA.alto);
     return {
       ...{ id, pieza: piezaDe(casilla, cual), forma: 'cilindro', en, material: 'papel' },
       ...{ mide: [FICHA.ancho, FICHA.alto, FICHA.ancho], giro },
       impresos: [letra(String(numero), 1.35)],
       luz: luzDe(estado, id),
-      // Al despiezarlo, cada una cae en su casilla.
-      aparte: [ax - en[0], ay - en[1], az - en[2]],
-      turno: casilla / CASILLAS,
+      ...(cae && { aparte: [ax - en[0], ay - en[1], az - en[2]], turno: casilla / CASILLAS }),
     };
-  });
+  };
+  const [rx, ry, rz] = enElArmazon(0, cual);
+  const esperando = (casilla: number): V3 => {
+    const [x, y, z] = enElArmazon(casilla, cual);
+    return [x, y + 1.1, z];
+  };
+  return [
+    ...casillas.flatMap((numero, casilla) =>
+      numero === null ? [] : [ficha(numero, casilla, enElArmazon(casilla, cual))],
+    ),
+    ...(fuera === null ? [] : [ficha(fuera, 0, [rx - 3.4, ry + 0.7, rz + 0.6], false)]),
+    ...(espera === null ? [] : [ficha(espera.numero, espera.casilla, esperando(espera.casilla))]),
+  ];
+}
 
 const CUENTA: Readonly<Record<Cual, string>> = {
   dos: 'hijos de i: 2i + 1 y 2i + 2',
@@ -194,9 +144,7 @@ const CUENTA: Readonly<Record<Cual, string>> = {
 
 /** El array, con lo que hay en cada casilla y, debajo, cuál es cada una y dónde están sus hijas. */
 function elArray(estado: Estado, cual: Cual): readonly Solido[] {
-  const enSuSitio = new Map(
-    AL_EMPEZAR[cual].map((numero, casilla) => [estado.movidos[cual][numero] ?? casilla, numero] as const),
-  );
+  const { casillas } = estado[cual];
   return [
     caja(
       `tabla-${cual}`,
@@ -218,7 +166,7 @@ function elArray(estado: Estado, cual: Cual): readonly Solido[] {
       },
     ),
     ...TODAS.map((casilla) => {
-      const numero = enSuSitio.get(casilla);
+      const numero = casillas[casilla] ?? null;
       return caja(
         `casilla-${cual}-${String(casilla)}`,
         piezaDe(casilla, cual),
@@ -227,8 +175,8 @@ function elArray(estado: Estado, cual: Cual): readonly Solido[] {
         'papel',
         {
           giro,
-          tono: numero === undefined ? -0.35 : -0.05,
-          impresos: numero === undefined ? [] : [letra(String(numero), 1.3)],
+          tono: numero === null ? -0.35 : -0.05,
+          impresos: numero === null ? [] : [letra(String(numero), 1.3)],
         },
       );
     }),
@@ -236,7 +184,7 @@ function elArray(estado: Estado, cual: Cual): readonly Solido[] {
 }
 
 const solidosDe = (estado: Estado): readonly Solido[] =>
-  LOS_DOS.flatMap((cual) => [...armazon(cual), ...lasFichas(estado, cual), ...elArray(estado, cual)]);
+  LOS_DOS.flatMap((cual) => [...armazon(estado, cual), ...lasFichas(estado, cual), ...elArray(estado, cual)]);
 
 /** La misma en todos los pasos: si se calculara en cada uno, la lámina daría saltos. */
 const { pose: POSE } = conCamara(solidosDe(REPOSO), { grados: -8, altura: 40 });

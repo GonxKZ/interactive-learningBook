@@ -56,7 +56,8 @@ describe('lam-mezcla-rodante', () => {
     const caben = MEZCLADAS.slice(0, POR_HOJA).filter(({ nueva }) => nueva).length;
     expect(caben).toBeGreaterThanOrEqual(8);
     expect(cuantos(REPOSO, 'nueva/nuevas/')).toBe(caben);
-    expect(cuantos(REPOSO, 'nueva/nuevas/') + cuantos(REPOSO, 'nueva/viejas/')).toBe(POR_HOJA);
+    const rejilla = solidosDe(REPOSO).filter(({ id }) => id.startsWith('nueva/viejas/'));
+    expect(rejilla.reduce((suma, { copias }) => suma + (copias?.cuantas[0] ?? 1), 0)).toBe(POR_HOJA);
     expect(cuantos(paso('un-paso', 2), 'nueva/nuevas/')).toBe(0);
     expect(cuantos(paso('un-paso', 3), 'nueva/nuevas/')).toBe(caben);
   });

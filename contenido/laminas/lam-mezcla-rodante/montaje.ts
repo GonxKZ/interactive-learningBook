@@ -114,31 +114,27 @@ function hoja(
       0.2,
     );
   const giro: V3 = [cuadro.grados, 0, 0];
-  const casillas = (
+  const hechas = cuales.some((esta) => esta !== null);
+  const casilla = (
     cual: string,
-    nueva: boolean,
+    en: V3,
     [material, tono]: readonly [Material, number],
     abulta: number,
+    suya: number,
   ) =>
-    cuales.flatMap((esta, i) =>
-      esta === nueva
-        ? [
-            caja(
-              `${id}/${cual}/${String(i)}`,
-              pieza,
-              sitio(i),
-              [CELDA * 0.86, abulta, CELDA * 0.86],
-              material,
-              {
-                giro,
-                tono,
-                canto: 0,
-                luz: nueva ? luz : luz * 0.4,
-              },
-            ),
-          ]
-        : [],
-    );
+    caja(`${id}/${cual}`, pieza, en, [CELDA * 0.86, abulta, CELDA * 0.86], material, {
+      giro,
+      tono,
+      canto: 0,
+      luz: suya,
+    });
+  /** Las viejas llenan la hoja. Las nuevas abultan más, y cada una tapa la casilla en la que ha caído. */
+  const rejilla: readonly Solido[] = hechas
+    ? Array.from({ length: POR_HOJA / COLUMNAS }, (_, fila) => ({
+        ...casilla(`viejas/${String(fila)}`, sitio(fila * COLUMNAS), VIEJO, 0.08, luz * 0.4),
+        copias: { cuantas: [COLUMNAS, 1, 1] as const, paso: [CELDA, 0, 0] as const },
+      }))
+    : [];
   return [
     plancha(id, pieza, cuadro, 0.2, 'papel', { tono: 0.35, luz: luz * 0.3 }),
     caja(
@@ -153,8 +149,10 @@ function hoja(
         impresos: [letra(titulo, 0.96)],
       },
     ),
-    ...casillas('viejas', false, VIEJO, 0.08),
-    ...casillas('nuevas', true, NUEVO, 0.26),
+    ...rejilla,
+    ...cuales.flatMap((esta, i) =>
+      esta === true ? [casilla(`nuevas/${String(i)}`, sitio(i), NUEVO, 0.26, luz)] : [],
+    ),
   ];
 }
 
@@ -247,10 +245,10 @@ function disco(va: Momento, ha: (cual: Momento) => boolean): readonly Solido[] {
       `viejo/${String(i)}`,
       'disco/viejos',
       [xDelBloque(i, -1), 0, PISTA.vieja],
-      [mide[0], 0.25, mide[2]],
-      'oxido',
+      [mide[0], 0.3, mide[2]],
+      'ceramica',
       {
-        tono: -0.45,
+        tono: -0.6,
         luz: i === 0 ? luz('libre') : 0,
       },
     ),
@@ -300,18 +298,18 @@ function disco(va: Momento, ha: (cual: Momento) => boolean): readonly Solido[] {
     ...nuevos,
     ...libres,
     cartel('c1/rotulo', 'disco', [21.6, 0, PISTA.registro + 3], { renglones: ['C₁'], cuerpo: 1.9 }),
-    cartel('registro/rotulo', 'disco/registro', [16.6, 0, PISTA.registro + 2.2], {
+    cartel('registro/rotulo', 'disco/registro', [14.8, 0, PISTA.registro + 2.2], {
       renglones: ['registro'],
       cuerpo: 1.2,
     }),
     // El registro no está ordenado por la clave. Va creciendo por el final.
-    caja('registro', 'disco/registro', [-5, 0, PISTA.registro], [36, 0.35, 1.3], 'papel', { tono: 0.1 }),
+    caja('registro', 'disco/registro', [-6, 0, PISTA.registro], [34, 0.35, 1.3], 'papel', { tono: 0.1 }),
     {
       ...caja('registro/filas', 'disco/registro', [-22.7, 0.35, PISTA.registro], [0.24, 0.1, 1], NUEVO[0], {
         tono: NUEVO[1],
         canto: 0,
       }),
-      copias: { cuantas: [98, 1, 1], paso: [0.36, 0, 0] },
+      copias: { cuantas: [92, 1, 1], paso: [0.36, 0, 0] },
     },
   ];
 }
@@ -360,9 +358,9 @@ export function montaje({ va }: Estado): Montaje {
     return [HOJAS / 2 - 1, salenDe(HOJAS / 2)];
   })();
   const solidos: readonly Solido[] = [
-    caja('memoria', 'memoria', [0, -0.35, -4.7], [48, 0.35, 17], 'laca', {
+    caja('memoria', 'memoria', [0, -0.35, -5.5], [48, 0.35, 18.6], 'laca', {
       tono: -0.15,
-      impresos: [letra('memoria', 3, [-23.4 + anchoDeLetra('memoria', 3) / 2, -6.7], { tinta: 'claro' })],
+      impresos: [letra('memoria', 3, [-23.4 + anchoDeLetra('memoria', 3) / 2, -7.5], { tinta: 'claro' })],
     }),
     caja('disco', 'disco', [0, -0.35, 9.9], [48, 0.35, 10.6], 'resina', {
       tono: 0.1,

@@ -1,0 +1,256 @@
+@import '../formas/formas.css';
+
+@layer componentes {
+  .corutina {
+    --nombre: 6.25rem;
+    --carril: 1.625rem;
+    --bola: 0.75rem;
+
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--e3);
+  }
+
+  .corutina :is(code, small) {
+    padding: 0;
+    background: none;
+    font-family: var(--letra-codigo);
+    font-size: var(--letra-de-dato);
+  }
+
+  .corutina small {
+    color: var(--tinta-secundaria);
+    font-size: var(--letra-chica);
+  }
+
+  /* — Quién corre ————————————————————————————————————————————————————————————————— */
+
+  .corutina-partitura {
+    position: relative;
+    display: grid;
+    grid-auto-rows: var(--carril);
+    background: repeating-linear-gradient(
+      transparent 0 calc(var(--carril) - var(--trazo)),
+      var(--linea) 0 var(--carril)
+    );
+  }
+
+  /* El nombre y la cuenta. El resto del carril es para el hilo. */
+  .corutina-partitura > p {
+    display: flex;
+    gap: var(--e2);
+    align-items: center;
+    inline-size: var(--nombre);
+    white-space: nowrap;
+  }
+
+  .corutina-partitura > p > small {
+    inline-size: 4rem;
+    margin-inline-start: auto;
+  }
+
+  .corutina-partitura > p[data-corre] {
+    background: var(--acento-suave);
+  }
+
+  .corutina-partitura > p[data-corre] > code {
+    font-weight: var(--peso-fuerte);
+  }
+
+  .corutina-hilo {
+    position: absolute;
+    inset-block: 0;
+    inset-inline: calc(var(--nombre) + var(--bola)) var(--bola);
+    pointer-events: none;
+  }
+
+  .corutina-hilo > svg {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    overflow: visible;
+    /* Se ve hasta donde ha llegado. */
+    clip-path: inset(-10% calc(100% * (1 - var(--x)) - 1.5px) -10% -10px);
+  }
+
+  .corutina-marco {
+    fill: var(--papel-hundido);
+    stroke: var(--linea-firme);
+    vector-effect: non-scaling-stroke;
+  }
+
+  .corutina-hilo polyline {
+    fill: none;
+    stroke: var(--acento);
+    stroke-linejoin: round;
+    stroke-width: 3px;
+    vector-effect: non-scaling-stroke;
+  }
+
+  /* Ha llegado un dato, el primero por encima de la línea o el segundo por debajo, en el carril de quien corría entonces. */
+  .corutina .corutina-llegada {
+    position: absolute;
+    inset-block-start: calc(var(--carril) * var(--y) + var(--debajo) * (var(--carril) - 0.75rem));
+    inset-inline-start: calc(100% * var(--en));
+    /* Justo el número. En un teléfono, un paso mide poco más. */
+    inline-size: 0.4375rem;
+    background: var(--tinta);
+    color: var(--papel-elevado);
+    line-height: 0.6875rem;
+    text-align: center;
+    translate: -50%;
+  }
+
+  .corutina-bola {
+    position: absolute;
+    inset-block-start: calc(var(--carril) * (var(--y) + 0.5));
+    inset-inline-start: calc(100% * var(--x));
+    box-sizing: border-box;
+    inline-size: var(--bola);
+    block-size: var(--bola);
+    border: 2px solid var(--papel-elevado);
+    border-radius: 50%;
+    outline: 1.5px solid var(--acento);
+    background: var(--acento);
+    translate: -50% -50%;
+  }
+
+  /* El programa ha muerto. */
+  .corutina-bola[data-fin='rota'] {
+    border-radius: 0;
+    outline-color: var(--tinta);
+    background: var(--tinta);
+    rotate: 45deg;
+  }
+
+  /* — El cuerpo ——————————————————————————————————————————————————————————————————— */
+
+  .corutina-cuerpo {
+    display: grid;
+    gap: 2px;
+  }
+
+  .corutina-preguntas,
+  .corutina-sitio {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2px var(--e1);
+    align-items: center;
+  }
+
+  .corutina .corutina-preguntas,
+  .corutina-sitio {
+    padding-inline-start: 0.75rem;
+  }
+
+  .corutina-preguntas > small {
+    justify-self: center;
+    line-height: 1rem;
+    white-space: nowrap;
+  }
+
+  .corutina-sitio {
+    position: relative;
+  }
+
+  .corutina-sitio > code {
+    grid-column: 1 / -1;
+    line-height: 1.5rem;
+    white-space: pre;
+  }
+
+  /* Por dónde va: una punta si corre y dos barras si está parada. */
+  .corutina-sitio[data-aqui]::before {
+    position: absolute;
+    inset-block-start: calc(0.75rem - 5px);
+    inset-inline-start: 0;
+    inline-size: 9px;
+    block-size: 10px;
+    background: var(--acento);
+    clip-path: polygon(0 0, 100% 50%, 0 100%);
+    content: '';
+  }
+
+  .corutina-sitio[data-aqui='parada']::before {
+    background: linear-gradient(90deg, var(--tinta) 3px, transparent 0 6px, var(--tinta) 0);
+    clip-path: none;
+  }
+
+  .corutina-dato {
+    display: inline-block;
+    box-sizing: border-box;
+    min-inline-size: var(--dedo);
+    padding-inline: 3px;
+    border: var(--trazo) dashed var(--linea-firme);
+    line-height: calc(1.5rem - 2 * var(--trazo));
+    text-align: center;
+  }
+
+  .corutina-dato[data-se-toca] {
+    text-decoration: underline 1px;
+    text-underline-offset: 2px;
+  }
+
+  .corutina-dato[data-esta] {
+    border-style: solid;
+    border-color: var(--tinta);
+    background: var(--tinta);
+    color: var(--papel-elevado);
+  }
+
+  .corutina-respuesta {
+    min-block-size: var(--dedo);
+    font-family: var(--letra-codigo);
+    font-size: var(--letra-de-dato);
+    line-height: calc(1.5rem - 2 * var(--trazo));
+    text-align: center;
+  }
+
+  .corutina-respuesta > b {
+    font-weight: inherit;
+  }
+
+  /* En la hoja entera, las respuestas van al lado de su línea. */
+  @container vista (min-width: 27.5rem) {
+    .corutina-cuerpo code {
+      font-size: 0.75rem;
+    }
+
+    .corutina-preguntas,
+    .corutina-sitio {
+      grid-template-columns: 12.875rem repeat(3, minmax(0, 1fr));
+    }
+
+    .corutina-preguntas > small:first-child {
+      grid-column: 2;
+    }
+
+    .corutina-sitio > code {
+      grid-column: 1;
+    }
+  }
+
+  @container vista (max-width: 12rem) {
+    .corutina {
+      --nombre: 4rem;
+    }
+
+    .corutina-partitura > p > small {
+      display: none;
+    }
+
+    /* Un paso mide menos que un número. Que el dato ha llegado se ve en su línea. */
+    .corutina .corutina-llegada {
+      display: none;
+    }
+
+    .corutina-sitio > code {
+      white-space: pre-wrap;
+    }
+
+    .corutina-preguntas {
+      display: none;
+    }
+  }
+}

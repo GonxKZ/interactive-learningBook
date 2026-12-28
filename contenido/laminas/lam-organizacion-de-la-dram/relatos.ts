@@ -637,7 +637,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'La parte del procesador que recibe las peticiones de las cachés y las convierte en órdenes para los chips. No sale en la lámina: está al otro lado de los [contactos](contacto).',
+          'La parte del procesador que recibe las peticiones de las cachés y las convierte en órdenes para los chips. No sale en la lámina: está al otro lado de los [contactos](contacto), en la otra punta del [canal](canal).',
           'Tiene que saber qué fila hay abierta en cada [banco](banco), cuánto falta para poder tocarla y cuándo toca refrescar.',
         ],
       },

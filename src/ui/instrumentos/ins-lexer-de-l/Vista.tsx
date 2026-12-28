@@ -3,11 +3,19 @@ import { mesaDelLexico } from '#dominio/instrumentos/ins-lexer-de-l/instrumento.
 import type { Configuracion } from '#dominio/instrumentos/ins-lexer-de-l/instrumento.ts';
 import type { Ficha, ReglaLexica } from '#dominio/lenguaje-l/index.ts';
 import { REGLAS_LEXICAS } from '#dominio/lenguaje-l/index.ts';
+import { useAsomar } from '#ui/instrumentos/comun/asomar.ts';
 import { Cede, Dibujo } from '#ui/instrumentos/formas/Dibujo.tsx';
 import { registrarVista } from '#ui/laboratorio/vista.ts';
 import type { Ajuste, PropsDeVista } from '#ui/laboratorio/vista.ts';
 
 type Props = PropsDeVista<typeof mesaDelLexico>;
+
+/** Cuántas letras de un trozo se enseñan. */
+const LETRAS = 14;
+const enCorto = (texto: string): string => {
+  const letras = Array.from(texto);
+  return letras.length > LETRAS ? `${letras.slice(0, LETRAS - 1).join('')}…` : texto;
+};
 
 const DE_REGLA: Readonly<Record<ReglaLexica, string>> = {
   'palabra-reservada': 'reservada',
@@ -19,41 +27,29 @@ const DE_REGLA: Readonly<Record<ReglaLexica, string>> = {
   simbolo: 'símbolo',
 };
 
-/** El programa con los cortes que ya se han hecho. Lo de detrás del cursor está sin leer. */
+/** El programa con los cortes que ya se han hecho. Lo de detrás de la cuchilla está sin leer. */
 function Programa({ estado, pieza }: Pick<Props, 'estado' | 'pieza'>) {
   const { texto, cursor, fichas, errores } = estado;
   const hasta = (lugar: number): number => fichas[lugar]?.tramo.fin.indice ?? 0;
-  const acabado = fichas.at(-1)?.clase === 'fin';
-  const deFicha = ({ lexema, regla, tramo }: Ficha, lugar: number): ReactNode => {
-    const suyo = pieza(`ficha-${lugar}`);
-    if (regla === null) return null;
-    return (
+  const cortada = ({ lexema, regla, tramo }: Ficha, lugar: number): ReactNode =>
+    regla === null ? null : (
       <span key={lugar}>
         {texto.slice(hasta(lugar - 1), tramo.inicio.indice)}
         <b
           className="corte-ficha"
           data-regla={regla}
-          data-actual={lugar === fichas.length - 1 ? '' : undefined}
-          {...suyo}
+          data-ultima={lugar === fichas.length - 1 ? '' : undefined}
         >
           {lexema}
         </b>
       </span>
     );
-  };
   return (
     <pre className="corte-programa">
-      {fichas.map(deFicha)}
-      <span className="corte-saltado">{texto.slice(hasta(fichas.length - 1), cursor.indice)}</span>
+      {fichas.map(cortada)}
+      {texto.slice(hasta(fichas.length - 1), cursor.indice)}
       <i className="corte-cursor" data-actual="" {...pieza('cursor')} />
       <span className="corte-por-leer">{texto.slice(cursor.indice).trimEnd()}</span>
-      <b
-        className="corte-fin"
-        data-esta={acabado ? '' : undefined}
-        {...(acabado ? pieza(`ficha-${fichas.length - 1}`) : {})}
-      >
-        fin
-      </b>
       {errores.length > 0 && (
         <span className="corte-errores">
           {errores.map(({ tramo }, i) => (
@@ -67,8 +63,26 @@ function Programa({ estado, pieza }: Pick<Props, 'estado' | 'pieza'>) {
   );
 }
 
-/** Cuántas letras se enseñan detrás de donde empieza la ficha. */
-const LETRAS = 14;
+/** Las fichas que han salido, en fila. Es lo que recibe la etapa siguiente. */
+function Bandeja({ estado: { fichas }, paso, pieza }: Pick<Props, 'estado' | 'paso' | 'pieza'>) {
+  const lista = useAsomar<HTMLOListElement>('[data-ultima]', paso);
+  return (
+    <ol ref={lista} className="corte-bandeja banco__desliza">
+      {fichas.map(({ lexema, regla }, lugar) => (
+        <li key={lugar}>
+          <b
+            className="corte-ficha"
+            data-regla={regla ?? 'fin'}
+            data-ultima={lugar === fichas.length - 1 ? '' : undefined}
+            {...pieza(`ficha-${lugar}`)}
+          >
+            {regla === null ? 'fin' : enCorto(lexema)}
+          </b>
+        </li>
+      ))}
+    </ol>
+  );
+}
 
 /** Las siete reglas puestas sobre el mismo trozo de texto: lo que cubre cada una, y donde se ha quedado. */
 function Reglas({ estado, pieza }: Pick<Props, 'estado' | 'pieza'>) {
@@ -81,7 +95,7 @@ function Reglas({ estado, pieza }: Pick<Props, 'estado' | 'pieza'>) {
         const lugar = candidatas.findIndex((una) => una.regla === regla);
         const suya = candidatas[lugar];
         const cubre = Array.from(suya?.lexema ?? '');
-        const resto = Array.from(renglon).slice(cubre.length, Math.max(LETRAS, cubre.length + 1));
+        const resto = Array.from(renglon).slice(cubre.length, LETRAS);
         return (
           <li
             key={regla}
@@ -90,7 +104,7 @@ function Reglas({ estado, pieza }: Pick<Props, 'estado' | 'pieza'>) {
           >
             <small>{DE_REGLA[regla]}</small>
             <span {...(suya === undefined ? {} : pieza(`candidata-${lugar}`))}>
-              {suya !== undefined && <b data-valor>{suya.lexema}</b>}
+              {suya !== undefined && <b data-valor>{enCorto(suya.lexema)}</b>}
               <span aria-hidden>{resto.join('')}</span>
             </span>
           </li>
@@ -103,10 +117,11 @@ function Reglas({ estado, pieza }: Pick<Props, 'estado' | 'pieza'>) {
 const Vista = ({ estado, paso, pieza }: Props) => (
   <Dibujo paso={paso}>
     <div className="corte">
-      <Cede minimo={5}>
+      <Cede minimo={4}>
         <Programa estado={estado} pieza={pieza} />
       </Cede>
       <Reglas estado={estado} pieza={pieza} />
+      <Bandeja estado={estado} paso={paso} pieza={pieza} />
     </div>
   </Dibujo>
 );

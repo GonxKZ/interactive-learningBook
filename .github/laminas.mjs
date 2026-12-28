@@ -63,6 +63,10 @@ async function pagina(id, tamano, tema) {
     HTMLCanvasElement.prototype.getContext = function (tipo, opciones) { return pedir.call(this, tipo, { ...opciones, failIfMajorPerformanceCaveat: false }); };
     const extension = WebGL2RenderingContext.prototype.getExtension;
     WebGL2RenderingContext.prototype.getExtension = function (cual) { return cual === 'WEBGL_debug_renderer_info' ? null : extension.call(this, cual); };
+    // SwiftShader toma la profundidad de cada muestra al otro lado del centro del píxel, y las paredes que se ven de canto se
+    // comen la letra que tienen encima. Con una muestra por píxel acierta, y los bordes los alisan las imágenes que se suman.
+    const reservar = WebGL2RenderingContext.prototype.renderbufferStorageMultisample;
+    WebGL2RenderingContext.prototype.renderbufferStorageMultisample = function (donde, cuatro, ...lienzo) { return reservar.call(this, donde, 0, ...lienzo); };
   });
   await p.routeWebSocket(/./u, () => {});
   await p.route('**/taller/como-en-el-libro/**', (ruta) => ruta.fulfill({ contentType: 'text/html; charset=utf-8', body: PAGINA }));

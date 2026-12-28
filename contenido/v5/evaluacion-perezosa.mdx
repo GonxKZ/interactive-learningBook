@@ -46,7 +46,7 @@ Por nombre se ha multiplicado dos veces, y por valor y por necesidad, una. La di
 
 Por necesidad da 2, porque nadie ha pedido la división. Por valor el programa se para calculando algo que no hacía falta.
 
-Calcular los argumentos antes de entrar en la función, se usen o no, es <Define id="evaluacion-estricta">evaluación estricta</Define>. Calcularlos la primera vez que se usan y recordar el resultado es <Define id="evaluacion-perezosa">evaluación perezosa</Define>. Simon Peyton Jones insiste en que son dos condiciones, calcular solo lo que se necesita y calcularlo una sola vez <F id="09-1987-peyton-jones-implementation-of-functional-programming-languages" en="p. 194" />. El paso por nombre cumple la primera y no la segunda. Con un `doble` dentro de otro, repite cuentas que ya estaban repetidas:
+Calcular los argumentos antes de entrar en la función, se usen o no, es <Define id="evaluacion-estricta">evaluación estricta</Define>. Calcularlos la primera vez que se usan y recordar el resultado es <Define id="evaluacion-perezosa">evaluación perezosa</Define>. Simon Peyton Jones insiste en que son dos condiciones, calcular solo lo que se necesita y calcularlo una sola vez <F id="09-1987-peyton-jones-implementation-of-functional-programming-languages" en="p. 194" />. El paso por nombre cumple la primera y no la segunda. Si se mete un `doble` dentro de otro, el de fuera pide dos veces el de dentro, y cada una de esas veces se vuelve a multiplicar:
 
 <Instrumento id="ins-thunks-y-pereza" escena="tantas-veces-como-se-use" />
 
@@ -384,7 +384,7 @@ Escribe una tabla como la de `doble`. Por nombre, `3 + 4` aparece en dos sitios.
 
 <Ejercicio id="mas-memoria-que-estricta" titulo="La pereza que sale cara" tipo="instrumento">
 
-En el instrumento de aquí arriba, busca un programa que por necesidad tenga vivos a la vez al menos cinco veces más nodos que por valor. Después cambia una sola cosa para que baje.
+En el instrumento de aquí arriba, busca un programa que por necesidad tenga a la vez al menos cinco veces más cajas que por valor. Después cambia una sola cosa para que baje.
 
 <Pista>
 
@@ -394,9 +394,11 @@ Te hace falta un valor que se vaya construyendo sobre el anterior y que nadie mi
 
 <Solucion>
 
-Sirve una función que cuente hasta `n` llevando un acumulador, `cuenta(n, a)`, que se llama a sí misma con `cuenta(n - 1, a + 1)`. En cada vuelta se mira `n`, para saber si se ha acabado, y así se calcula. `a` no la mira nadie, y al llegar al final es una fila de sumas tan larga como el número del que se partió. Por valor, `a` es un número en todas las vueltas.
+Sirve una función que vaya sumando y lleve lo sumado en un argumento, como `suma(n, a) = si n == 0 entonces a si no suma(n - 1, a + n)`. En cada vuelta se mira `n`, para saber si se ha acabado, y así se calcula. `a` no la mira nadie, y al llegar al final es una fila de sumas tan larga como el número del que se partió. Por valor, `a` es un número en todas las vueltas:
 
-Se arregla forzando `a` en cada vuelta. El resultado es el mismo y no queda más de una suma pendiente.
+<Instrumento id="ins-thunks-y-pereza" escena="sumas-pendientes" />
+
+Se arregla haciendo que `a` se calcule en cada vuelta, con un `!` delante de la suma: `suma(n - 1, !(a + n))`. El resultado es el mismo y no queda más de una suma pendiente. Con `suma(4, 0)`, de diez cajas a la vez se pasa a tres.
 
 </Solucion>
 

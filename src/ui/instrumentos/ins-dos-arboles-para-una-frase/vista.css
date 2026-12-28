@@ -121,6 +121,8 @@
   button.cuenta-posible::before {
     position: absolute;
     inset: calc((var(--nudo) - 2.75rem) / 2 - 2px);
+    /* Por arriba lo corta el borde del dibujo. */
+    inset-block-end: calc((var(--nudo) - 2.75rem) / 2 - 8px);
     content: '';
   }
 

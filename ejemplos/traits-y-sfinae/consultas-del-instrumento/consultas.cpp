@@ -1,4 +1,4 @@
-// Ocho preguntas a siete tipos, cada uno escrito de ocho maneras.
+// Ocho preguntas a siete tipos, cada uno escrito de ocho maneras, y qué queda al quitarles lo de fuera.
 #include <memory>
 #include <print>
 #include <string>
@@ -22,6 +22,9 @@ template <class T> using vector = std::vector<T>;
     ESCRITO(__VA_ARGS__ const*); ESCRITO(__VA_ARGS__* const); ESCRITO(__VA_ARGS__&); \
     ESCRITO(__VA_ARGS__ const&); ESCRITO(__VA_ARGS__&&)
 
+#define QUITA(COMO, DE, QUEDA) \
+    std::println(#COMO "<" #DE "> -> " #QUEDA ": {}", std::is_same_v<std::COMO<DE>, QUEDA> ? "si" : "no")
+
 int main() {
     DE_OCHO(int);
     DE_OCHO(bool);
@@ -30,4 +33,11 @@ int main() {
     DE_OCHO(string);
     DE_OCHO(unique_ptr<int>);
     DE_OCHO(vector<unique_ptr<int>>);
+    QUITA(remove_const_t, int const, int);
+    QUITA(remove_pointer_t, int*, int);
+    QUITA(remove_pointer_t, int const*, int const);
+    QUITA(remove_const_t, int* const, int*);
+    QUITA(remove_reference_t, int&, int);
+    QUITA(remove_reference_t, int const&, int const);
+    QUITA(remove_reference_t, int&&, int);
 }

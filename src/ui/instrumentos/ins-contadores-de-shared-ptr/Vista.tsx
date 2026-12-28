@@ -13,7 +13,11 @@ import {
   pedido,
   perdida,
 } from '#dominio/instrumentos/ins-contadores-de-shared-ptr/cuentas.ts';
-import type { Estado, Nodo, Puntero } from '#dominio/instrumentos/ins-contadores-de-shared-ptr/estado.ts';
+import type {
+  Configuracion,
+  Nodo,
+  Puntero,
+} from '#dominio/instrumentos/ins-contadores-de-shared-ptr/estado.ts';
 import { mesaDeContadores } from '#dominio/instrumentos/ins-contadores-de-shared-ptr/instrumento.ts';
 import {
   idDeBloque,
@@ -21,7 +25,7 @@ import {
   idDePuntero,
 } from '#dominio/instrumentos/ins-contadores-de-shared-ptr/textos.ts';
 import { registrarVista } from '../../laboratorio/vista.ts';
-import type { PropsDeVista } from '../../laboratorio/vista.ts';
+import type { Ajuste, PropsDeVista } from '../../laboratorio/vista.ts';
 import type { Medidas } from '../formas/comun.ts';
 import { Dibujo } from '../formas/Dibujo.tsx';
 import { viajes } from './viajes.ts';
@@ -239,26 +243,21 @@ function Vista({ estado, pieza, relacion, paso }: Props) {
   );
 }
 
-const PEDIDAS = [
-  { valor: 'junta', rotulo: '`make_shared`' },
-  { valor: 'aparte', rotulo: '`new`' },
-] as const;
+const ajustes: readonly Ajuste<Configuracion>[] = [
+  {
+    clase: 'elegir',
+    id: 'pedida',
+    rotulo: 'La textura se crea con',
+    opciones: [
+      { valor: 'junta', rotulo: '`make_shared`' },
+      { valor: 'aparte', rotulo: '`new`' },
+    ],
+    leer: ({ pedida }) => pedida,
+    poner: (configuracion, valor) => ({
+      ...configuracion,
+      pedida: valor === 'aparte' ? 'aparte' : 'junta',
+    }),
+  },
+];
 
-export default registrarVista(mesaDeContadores, {
-  Vista,
-  viajes,
-  ajustables: ['a-tu-manera'],
-  ajustes: [
-    {
-      clase: 'elegir',
-      id: 'pedida',
-      rotulo: 'La textura se crea con',
-      opciones: PEDIDAS,
-      leer: ({ pedida }) => pedida,
-      poner: (configuracion, valor) => ({
-        ...configuracion,
-        pedida: valor === 'aparte' ? 'aparte' : 'junta',
-      }),
-    },
-  ],
-});
+export default registrarVista(mesaDeContadores, { Vista, viajes, ajustes, ajustables: ['a-tu-manera'] });

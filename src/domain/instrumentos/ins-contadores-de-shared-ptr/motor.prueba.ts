@@ -56,7 +56,7 @@ describe('cuándo se devuelve la memoria', () => {
   const mirada = (pedida: Configuracion['pedida']): Estado =>
     tras({ ...UNA, pedida }, { tipo: 'copiar', desde: 'p', a: 'w' });
   const bytes = (relato: readonly string[]): readonly string[] =>
-    relato.flatMap((texto) => texto.match(/[Dd]evuelven? (?:los )?(\d+) bytes/u)?.[1] ?? []);
+    relato.flatMap((texto) => /[Dd]evuelven? (?:los )?(\d+) bytes/u.exec(texto)?.[1] ?? []);
 
   it('junta, toda al final, y aparte, los mil bytes al morir', () => {
     expect(bytes(entera(mirada('junta')).relato)).toEqual(['1016']);

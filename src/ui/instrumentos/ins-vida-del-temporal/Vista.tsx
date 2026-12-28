@@ -6,7 +6,7 @@
  * barra de `f` va rayado.
  */
 import { FORMAS } from '#dominio/instrumentos/ins-vida-del-temporal/estado.ts';
-import type { Forma, Momento } from '#dominio/instrumentos/ins-vida-del-temporal/estado.ts';
+import type { Configuracion, Forma, Momento } from '#dominio/instrumentos/ins-vida-del-temporal/estado.ts';
 import { mesaDelTemporal } from '#dominio/instrumentos/ins-vida-del-temporal/instrumento.ts';
 import { lineasDe } from '#dominio/instrumentos/ins-vida-del-temporal/piezas.ts';
 import { EDICIONES, idDeLinea, lineaDe } from '#dominio/instrumentos/ins-vida-del-temporal/textos.ts';
@@ -18,7 +18,7 @@ import {
   ultimoMomento,
 } from '#dominio/instrumentos/ins-vida-del-temporal/vidas.ts';
 import { registrarVista } from '../../laboratorio/vista.ts';
-import type { PropsDeVista } from '../../laboratorio/vista.ts';
+import type { Ajuste, PropsDeVista } from '../../laboratorio/vista.ts';
 import type { Medidas } from '../formas/comun.ts';
 import { Dibujo } from '../formas/Dibujo.tsx';
 import { barrasDe } from './barras.ts';
@@ -166,31 +166,29 @@ const Vista = ({ estado, pieza, relacion, paso }: Props) => (
   </Dibujo>
 );
 
-export default registrarVista(mesaDelTemporal, {
-  Vista,
-  ajustables: ['nueve-maneras'],
-  ajustes: [
-    {
-      clase: 'elegir',
-      id: 'forma',
-      rotulo: 'Se guarda',
-      opciones: FORMAS.map((valor) => ({ valor, rotulo: COMO_SE_GUARDA[valor] })),
-      leer: ({ forma }) => forma,
-      poner: (configuracion, valor) => ({
-        ...configuracion,
-        forma: FORMAS.find((una) => una === valor) ?? configuracion.forma,
-      }),
-    },
-    {
-      clase: 'elegir',
-      id: 'edicion',
-      rotulo: 'Se compila como',
-      opciones: [
-        { valor: 'cpp20', rotulo: EDICIONES.cpp20 },
-        { valor: 'cpp23', rotulo: EDICIONES.cpp23 },
-      ],
-      leer: ({ edicion }) => edicion,
-      poner: (configuracion, valor) => ({ ...configuracion, edicion: valor === 'cpp20' ? 'cpp20' : 'cpp23' }),
-    },
-  ],
-});
+const ajustes: readonly Ajuste<Configuracion>[] = [
+  {
+    clase: 'elegir',
+    id: 'forma',
+    rotulo: 'Se guarda',
+    opciones: FORMAS.map((valor) => ({ valor, rotulo: COMO_SE_GUARDA[valor] })),
+    leer: ({ forma }) => forma,
+    poner: (configuracion, valor) => ({
+      ...configuracion,
+      forma: FORMAS.find((una) => una === valor) ?? configuracion.forma,
+    }),
+  },
+  {
+    clase: 'elegir',
+    id: 'edicion',
+    rotulo: 'Se compila como',
+    opciones: [
+      { valor: 'cpp20', rotulo: EDICIONES.cpp20 },
+      { valor: 'cpp23', rotulo: EDICIONES.cpp23 },
+    ],
+    leer: ({ edicion }) => edicion,
+    poner: (configuracion, valor) => ({ ...configuracion, edicion: valor === 'cpp20' ? 'cpp20' : 'cpp23' }),
+  },
+];
+
+export default registrarVista(mesaDelTemporal, { Vista, ajustes, ajustables: ['nueve-maneras'] });

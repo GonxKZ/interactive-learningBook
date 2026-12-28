@@ -1,0 +1,193 @@
+@import '../formas/formas.css';
+
+@layer componentes {
+  .clave {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0.5rem 0.75rem;
+    align-items: start;
+    font-size: var(--letra-de-dato);
+    line-height: 1.125rem;
+  }
+
+  .clave code {
+    padding: 0;
+    background: none;
+    font-family: var(--letra-codigo);
+    font-size: 0.75rem;
+    overflow-wrap: anywhere;
+  }
+
+  .clave mark {
+    padding: 0 1px;
+    border-radius: 2px;
+    background: var(--acento-suave);
+    color: var(--tinta);
+    font-weight: var(--peso-fuerte);
+    print-color-adjust: exact;
+  }
+
+  .clave [data-pista] {
+    text-decoration: underline var(--acento) 2px;
+    text-underline-offset: 0.25em;
+  }
+
+  /* — Lo que hay que leer ———————————————————————————————————————————————————— */
+
+  .clave__simbolo {
+    display: grid;
+    place-items: center;
+    min-inline-size: 3rem;
+    min-block-size: 3rem;
+    border: var(--trazo) solid var(--linea-firme);
+    border-radius: 3px;
+    background: var(--papel-hundido);
+    font-family: var(--letra-codigo);
+    font-size: 1.25rem;
+    white-space: nowrap;
+    print-color-adjust: exact;
+  }
+
+  .clave__linea {
+    display: grid;
+    grid-column: 1 / -1;
+    justify-content: center;
+    align-content: center;
+    min-block-size: 2.25rem;
+    border: var(--trazo) solid var(--linea-firme);
+    border-radius: 3px;
+    background: var(--papel-hundido);
+    print-color-adjust: exact;
+  }
+
+  .clave__linea > code {
+    font-size: 0.9375rem;
+    line-height: 1.75rem;
+  }
+
+  .clave[data-de-la-linea] > .clave__preguntas {
+    grid-column: 1 / -1;
+  }
+
+  /* — Las preguntas —————————————————————————————————————————————————————————— */
+
+  .clave__preguntas {
+    display: grid;
+  }
+
+  .clave__preguntas > div {
+    grid-area: 1 / 1;
+  }
+
+  .clave__preguntas > [data-callado] {
+    visibility: hidden;
+  }
+
+  .formas .clave__preguntas p {
+    font-size: inherit;
+    line-height: inherit;
+  }
+
+  .formas .clave__preguntas .clave__contestada {
+    color: var(--tinta-secundaria);
+  }
+
+  .clave__contestada > b,
+  .clave__sale > b {
+    color: var(--tinta);
+    font-weight: inherit;
+  }
+
+  .clave__pregunta > b {
+    font-weight: var(--peso-fuerte);
+  }
+
+  .clave__sale > b {
+    font-weight: var(--peso-fuerte);
+  }
+
+  /* — Los oficios ———————————————————————————————————————————————————————————— */
+
+  .clave__oficios {
+    display: grid;
+    grid-column: 1 / -1;
+  }
+
+  .clave__oficio {
+    display: grid;
+    grid-template-columns: 1rem minmax(0, 1fr);
+    gap: 0.375rem;
+    align-items: center;
+    min-block-size: var(--dedo);
+    padding-inline: 0.25rem;
+    border-block-end: var(--trazo) solid var(--linea);
+    border-inline-start: 3px solid transparent;
+  }
+
+  .clave__oficio > svg {
+    inline-size: 0.875rem;
+    block-size: 0.875rem;
+    fill: none;
+    stroke: var(--tinta-secundaria);
+    stroke-width: 1.5;
+  }
+
+  .clave__oficio[data-como='descartado'] {
+    color: var(--tinta-secundaria);
+  }
+
+  .clave__oficio[data-como='descartado'] > code {
+    text-decoration: line-through;
+  }
+
+  .clave__oficio[data-como='descartado'] mark {
+    background: none;
+    color: inherit;
+    font-weight: inherit;
+  }
+
+  .clave__oficio[data-como='descartado'] [data-pista] {
+    text-decoration: line-through;
+  }
+
+  .clave__oficio[data-como='es este'] {
+    border-inline-start-color: var(--acento);
+    background: var(--acento-suave);
+  }
+
+  .clave__oficio[data-como='es este'] > svg {
+    stroke: var(--acento);
+    stroke-width: 2;
+  }
+
+  .clave__oficio[data-como='es este'] mark {
+    background: var(--papel-elevado);
+  }
+
+  @container vista (max-width: 12rem) {
+    .clave,
+    .clave code {
+      font-size: 0.5rem;
+      line-height: 0.75rem;
+    }
+
+    .clave__linea > code {
+      font-size: 0.5625rem;
+    }
+
+    .clave__simbolo {
+      min-inline-size: 1.75rem;
+      min-block-size: 1.75rem;
+      font-size: 0.6875rem;
+    }
+
+    .clave__oficio {
+      grid-template-columns: 0.625rem minmax(0, 1fr);
+    }
+
+    .clave__oficio > svg {
+      inline-size: 0.625rem;
+      block-size: 0.625rem;
+    }
+  }
+}

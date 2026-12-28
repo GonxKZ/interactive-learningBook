@@ -103,6 +103,8 @@ Este programa usa los cinco oficios de `*`. Antes de mirar la tabla, busca cuál
 
 </Comparativa>
 
+<Instrumento id="ins-buscador-del-atlas" escena="dos-en-la-misma-linea" />
+
 En `n * *p` hay dos. El de la izquierda tiene un valor delante, así que multiplica. El segundo no tiene ningún valor delante, porque lo que tiene es otro operador, y va adonde señala `p`.
 
 `*this` sale en funciones que devuelven el propio objeto, y permite escribir `a.doblar().doblar()`, porque si `doblar` devolviera una copia, la segunda llamada doblaría la copia y `a` se quedaría a medias.
@@ -310,6 +312,8 @@ La norma lo resuelve en una frase. Cuando una línea se puede leer como declarac
 
 <Salida ejemplo="simbolos-y-contexto/cerrojo" paso="con-avisos" />
 
+<Instrumento id="ins-buscador-del-atlas" escena="crear-o-declarar" />
+
 La misma regla convierte `std::string vacia();` en la declaración de una función que no recibe nada y devuelve un `string`. Con el texto se arregla escribiendo llaves, `std::string vacia{};`, que no pueden ser los parámetros de una función. Con el cerrojo no basta. `std::unique_lock<std::mutex>{cerrojo};` ya no declara una variable, y lo que hace es crear un objeto sin nombre, que coge el mutex y lo suelta al acabar esa misma línea, así que el programa sigue diciendo que está libre:
 
 <Salida ejemplo="simbolos-y-contexto/cerrojo" paso="llaves-clang" />
@@ -486,9 +490,11 @@ La edición importa cuando un programa no compila en otra máquina. Hemos escrit
 
 Coinciden en las veinte. Doce llegaron de golpe en 2011, y por eso cuesta leer el C++ moderno a quien aprendió el de antes.
 
-Cuando te salga uno que no esté, haz tú la ficha. Escribe un programa de tres líneas que lo use, otro en el que falle, y la frase con la que lo leerías.
+Con un símbolo delante en un programa tuyo, y sin saber qué hace, se puede ir contestando a lo que se ve hasta que queda un solo oficio:
 
-<Instrumento id="ins-buscador-del-atlas" />
+<Instrumento id="ins-buscador-del-atlas" escena="tu-simbolo" />
+
+Cuando te salga uno que no esté, haz tú la ficha. Escribe un programa de tres líneas que lo use, otro en el que falle, y la frase con la que lo leerías.
 
 ## Nombres con apellido
 

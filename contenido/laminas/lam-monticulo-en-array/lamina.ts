@@ -233,7 +233,7 @@ const lamina: Lamina = {
         {
           pieza: 'dos/ultimo',
           texto:
-            'El 42 se pone ahí. Encima tiene un 40, que no es mayor, así que se queda. Es lo que pasa casi siempre.',
+            'El 42 se pone ahí. Encima tiene un 40, que no es mayor, así que se queda. Con números al azar les pasa a cuatro de cada diez.',
         },
       ],
     },

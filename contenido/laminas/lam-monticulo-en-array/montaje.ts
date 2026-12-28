@@ -18,12 +18,14 @@ const LADO: Readonly<Record<Cual, number>> = { dos: -1, cuatro: 1 };
 const xDe = (cual: Cual): number => LADO[cual] * (LARGO / 2 + 1.5);
 
 /** Todo está en cuesta. Tumbada, la letra se vería a la mitad de alto. */
-const TABLA = { alto: 0.35, fondo: 5 } as const;
+const TABLA = { alto: 0.35, fondo: 5.4 } as const;
 const { giro, punto } = atril([0, 0, 6]);
 /** Lo que sube cada renglón del array desde el borde de delante. */
-const RENGLON = { cuenta: 0.85, numeros: 2.25, casillas: 3.75 } as const;
+const RENGLON = { cuenta: 0.9, numeros: 2.5, casillas: 4.15 } as const;
 const CASILLA = { alto: 0.3, fondo: 1.9 } as const;
-const FICHA = { ancho: 1.7, alto: 0.45 } as const;
+const FICHA = { ancho: 1.82, alto: 0.45 } as const;
+/** Lo que mide la letra: lo justo para que en un teléfono se lea entera, porque lo que no llega a leerse no se pinta. */
+const LETRA = { ficha: 1.66, casilla: 1.55, posicion: 1.53, cuenta: 1.5 } as const;
 
 /** Las puntas del armazón: la de atrás es la raíz, que es también la más alta. */
 const ATRAS = -6.6;
@@ -93,7 +95,7 @@ const armazon = (cual: Cual): readonly Solido[] => [
       {
         ...{ id: `aro-${cual}-${String(casilla)}`, pieza, forma: 'cilindro', material: 'aluminio' },
         ...{ en: [x, y - 0.12, z - 0.08], giro },
-        mide: [FICHA.ancho + 0.3, 0.14, FICHA.ancho + 0.3],
+        mide: [FICHA.ancho + 0.2, 0.14, FICHA.ancho + 0.2],
       },
       ...(casilla === 0
         ? []
@@ -119,7 +121,7 @@ function lasFichas(estado: Estado, cual: Cual): readonly Solido[] {
       ...{ mide: [FICHA.ancho, FICHA.alto, FICHA.ancho], giro },
       ...(cual === 'dos' && estado.mirados.includes(numero)
         ? { impresos: [], tono: -0.35 }
-        : { impresos: [letra(String(numero), 1.35)] }),
+        : { impresos: [letra(String(numero), LETRA.ficha)] }),
       luz: luzDe(estado, id),
       ...(cae && { aparte: [ax - en[0], ay - en[1], az - en[2]], turno: casilla / CASILLAS }),
     };
@@ -139,8 +141,8 @@ function lasFichas(estado: Estado, cual: Cual): readonly Solido[] {
 }
 
 const CUENTA: Readonly<Record<Cual, string>> = {
-  dos: 'hijos de i: 2i + 1 y 2i + 2',
-  cuatro: 'hijos de i: de 4i + 1 a 4i + 4',
+  dos: 'hijos de i: 2i+1 y 2i+2',
+  cuatro: 'hijos de i: 4i+1 a 4i+4',
 };
 
 /** El array, con lo que hay en cada casilla y, debajo, cuál es cada una y dónde están sus hijas. */
@@ -157,12 +159,12 @@ function elArray(estado: Estado, cual: Cual): readonly Solido[] {
         giro,
         impresos: [
           ...TODAS.map((casilla) =>
-            letra(String(casilla), 1.05, [
+            letra(String(casilla), LETRA.posicion, [
               (casilla - (CASILLAS - 1) / 2) * PASO,
               TABLA.fondo / 2 - RENGLON.numeros,
             ]),
           ),
-          letra(CUENTA[cual], 1.2, [0, TABLA.fondo / 2 - RENGLON.cuenta]),
+          letra(CUENTA[cual], LETRA.cuenta, [0, TABLA.fondo / 2 - RENGLON.cuenta]),
         ],
       },
     ),
@@ -177,7 +179,7 @@ function elArray(estado: Estado, cual: Cual): readonly Solido[] {
         {
           giro,
           tono: numero === null ? -0.35 : -0.05,
-          impresos: numero === null ? [] : [letra(String(numero), 1.3)],
+          impresos: numero === null ? [] : [letra(String(numero), LETRA.casilla)],
         },
       );
     }),

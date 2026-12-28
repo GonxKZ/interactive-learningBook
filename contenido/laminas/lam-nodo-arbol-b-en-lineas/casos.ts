@@ -23,11 +23,14 @@ export interface Nodo {
   readonly hijos: readonly (number | null)[];
   /** Las líneas que ya están en la caché. De las otras no se sabe qué ponen. */
   readonly estan: readonly Linea[];
-  readonly unPuntero: boolean;
+  /** Con un puntero para todos los hijos, cuántas casillas de clave se han puesto. Con uno para cada hijo, `null`. */
+  readonly conUnPuntero: number | null;
 }
 
 export interface Estado {
   readonly nodo: Nodo;
+  /** El hijo que se acaba de pedir, por la clave que tiene a la izquierda, y lo que cuelga de él. */
+  readonly pide: { readonly hijo: number; readonly guarda: string } | null;
   /** Cuántos de los cuatro nodos sueltos han llegado. */
   readonly sueltos: number;
   /** Lo que se enciende, por el `id` del sólido. */
@@ -44,13 +47,13 @@ export const SUELTOS = [
 
 const LAS_CLAVES = Array.from({ length: CLAVES }, (_, i) => 4 * (i + 1));
 const nodoCon = (claves: Nodo['claves']): Nodo => ({
-  ...{ claves, hijos: [0, ...claves], estan: [0, 1, 2, 3], unPuntero: false },
+  ...{ claves, hijos: [0, ...claves], estan: [0, 1, 2, 3], conUnPuntero: null },
 });
 const LLENO = nodoCon(LAS_CLAVES);
 /** El de la izquierda, al partirse uno lleno. */
 const LA_MITAD = nodoCon(LAS_CLAVES.slice(0, CLAVES / 2));
 
-export const REPOSO: Estado = { nodo: LLENO, sueltos: SUELTOS.length, luces: [] };
+export const REPOSO: Estado = { nodo: LLENO, pide: null, sueltos: SUELTOS.length, luces: [] };
 
 const menoresQue = (x: number, { claves }: Nodo): readonly number[] =>
   claves.filter((una) => una !== null).filter((una) => una < x);
@@ -93,17 +96,16 @@ const PASOS: Readonly<Record<string, readonly Estado[]>> = {
     delNodo({ estan: [] }, 'linea-0', 'linea-1'),
     { ...buscando(39, [0, 1]), luces: lasClaves(...menoresQue(39, LLENO)) },
     buscando(39, [0, 1, 2]),
-    delNodo({ estan: [0, 1, 2] }, elHijo(36), 'linea-3'),
+    {
+      ...delNodo({ estan: [0, 1, 2] }, elHijo(36), 'linea-del-hijo'),
+      pide: { hijo: 36, guarda: 'del 37 al 40' },
+    },
   ],
   'en-el-binario': [0, 1, 2, 3, 4].map(llegan),
   'segun-la-clave': [buscando(10, [0, 1]), buscando(39, [0, 1, 2]), buscando(77, [0, 1, 3])],
   'los-extremos': [buscando(3, [0, 1]), buscando(90, [0, 1, 3])],
   'esta-escrita': [{ ...buscando(36, [0, 1]), luces: lasClaves(36) }, buscando(36, [0, 1, 2])],
-  'a-medio-llenar': [
-    delNodo(LA_MITAD, 'cuenta'),
-    buscando(39, [0, 1, 2], LA_MITAD),
-    delNodo({ ...LA_MITAD, estan: [0, 1, 2] }, elHijo(36)),
-  ],
+  'a-medio-llenar': [delNodo(LA_MITAD, 'cuenta'), buscando(39, [0, 1, 2], LA_MITAD), buscando(39, [0, 1, 2])],
   'meter-una': [
     delNodo(LA_MITAD, ...lasClaves(20, 24), elHijo(20)),
     delNodo(nodoCon(CORRIDAS), ...lasClaves(...DE_DETRAS), ...DE_DETRAS.map(elHijo)),
@@ -116,9 +118,9 @@ const PASOS: Readonly<Record<string, readonly Estado[]>> = {
   ],
   'un-solo-puntero': [
     delNodo({}, ...LLENO.hijos.map((uno) => elHijo(uno ?? 0))),
-    delNodo({ unPuntero: true, hijos: [] }, 'primero'),
+    delNodo({ conUnPuntero: CLAVES, hijos: [] }, 'primero'),
     delNodo(
-      { unPuntero: true, hijos: [] },
+      { conUnPuntero: CON_UN_PUNTERO, hijos: [] },
       ...Array.from({ length: CON_UN_PUNTERO }, (_, i) => `mas-${String(i)}`),
     ),
   ],

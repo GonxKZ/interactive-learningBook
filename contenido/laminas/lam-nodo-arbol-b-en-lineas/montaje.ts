@@ -9,7 +9,7 @@
 import { atril, caja, conCamara, flecha, letra } from '#dominio/montaje/formas.ts';
 import type { Atril, Mas } from '#dominio/montaje/formas.ts';
 import type { Montaje, Solido, V3 } from '#dominio/montaje/montaje.ts';
-import { CLAVES, CON_UN_PUNTERO, HIJOS, REPOSO, SUELTOS } from './casos.ts';
+import { CLAVES, HIJOS, REPOSO, SUELTOS } from './casos.ts';
 import type { Estado } from './casos.ts';
 
 export { estadoDelPaso, REPOSO } from './casos.ts';
@@ -73,8 +73,17 @@ const delNodo = atril([0, 0, 6.2]);
 const LAS_CUATRO = ['nodo/claves', 'nodo/mezcla', 'nodo/hijos', 'nodo/ultimos'] as const;
 const subeDe = (linea: number): number => LINEA.fondo / 2 + (LAS_CUATRO.length - 1 - linea) * ENTRE_LINEAS;
 
+/** Dónde va la dirección de un hijo. En la segunda línea caben cinco, a partir del byte 24, y las demás van de ocho en ocho. */
+const sitioDelHijo = (cual: number): { readonly linea: number; readonly desde: number } =>
+  cual < HIJOS_CON_LAS_CLAVES
+    ? { linea: 1, desde: (cual + 3) * 8 }
+    : {
+        linea: 2 + Math.floor((cual - HIJOS_CON_LAS_CLAVES) / HIJOS_POR_LINEA),
+        desde: ((cual - HIJOS_CON_LAS_CLAVES) % HIJOS_POR_LINEA) * 8,
+      };
+
 function elNodo(estado: Estado): readonly Solido[] {
-  const { claves, hijos, estan, unPuntero } = estado.nodo;
+  const { claves, hijos, estan, conUnPuntero } = estado.nodo;
   const haLlegado = (linea: number): boolean => estan.some((una) => una === linea);
   /** Al despiezarlo, las líneas se separan. */
   const apartar = (linea: number): Mas => ({ aparte: [0, 0.5 * (3 - linea), -0.7 * (3 - linea)] });
@@ -90,13 +99,10 @@ function elNodo(estado: Estado): readonly Solido[] {
       ...(clave === null ? { material: 'aluminio' } : { material: 'papel', dice: String(clave) }),
     });
   const hijo = (cual: number): Solido => {
-    // En la segunda línea caben cinco, a partir del byte 24. Los demás van de ocho en ocho.
-    const conLasClaves = cual < HIJOS_CON_LAS_CLAVES;
-    const linea = conLasClaves ? 1 : 2 + Math.floor((cual - HIJOS_CON_LAS_CLAVES) / HIJOS_POR_LINEA);
-    const lugar = conLasClaves ? cual + 3 : (cual - HIJOS_CON_LAS_CLAVES) % HIJOS_POR_LINEA;
+    const { linea, desde } = sitioDelHijo(cual);
     const suyo = hijos[cual] ?? null;
     return enLinea(linea, {
-      ...{ id: suyo === null ? `vacio-${String(cual)}` : `hijo-${String(suyo)}`, desde: lugar * 8, bytes: 8 },
+      ...{ id: suyo === null ? `vacio-${String(cual)}` : `hijo-${String(suyo)}`, desde, bytes: 8 },
       ...(suyo === null
         ? { material: 'aluminio' }
         : { material: 'cobre', dice: `${String(cual + 1)}.º`, cuerpo: LETRA.hijo }),
@@ -119,28 +125,63 @@ function elNodo(estado: Estado): readonly Solido[] {
         { giro: delNodo.giro, luz: luzDe(estado, `linea-${String(linea)}`), ...apartar(linea) },
       ),
     ),
-    ...(unPuntero
+    ...(conUnPuntero === null
       ? [
-          // Primero va la dirección del primer hijo, y la cuenta. Todo lo que queda son claves.
+          ...Array.from({ length: CLAVES }, (_, cual) =>
+            enCuatro(cual, deLasClaves(cual), claves[cual] ?? null),
+          ),
+          cuenta(1, 16),
+          ...Array.from({ length: HIJOS }, (_, cual) => hijo(cual)),
+        ]
+      : [
+          // Primero va la dirección del primer hijo, y la cuenta. Todo lo que queda es para claves.
           enLinea(0, {
             ...{ id: 'primero', material: 'cobre', desde: 0, bytes: 8, dice: '1.º', cuerpo: LETRA.hijo },
           }),
           cuenta(0, 8),
-          ...Array.from({ length: CON_UN_PUNTERO }, (_, cual) =>
+          ...Array.from({ length: conUnPuntero }, (_, cual) =>
             enCuatro(
               cual + 3,
               cual < CLAVES ? deLasClaves(cual) : `mas-${String(cual)}`,
               claves[cual] ?? null,
             ),
           ),
-        ]
-      : [
-          ...Array.from({ length: CLAVES }, (_, cual) =>
-            enCuatro(cual, deLasClaves(cual), claves[cual] ?? null),
-          ),
-          cuenta(1, 16),
-          ...Array.from({ length: HIJOS }, (_, cual) => hijo(cual)),
         ]),
+  ];
+}
+
+/** Delante del nodo y corrida hacia la derecha, para que no parezca otra de sus líneas. */
+const DEL_HIJO = { x: DEL_NODO + 3.4, atril: atril([0, 0, 10.6]) } as const;
+
+/** La primera línea del hijo al que se va. Se acaba de pedir y no ha llegado, así que solo se sabe qué cuelga de él. */
+function elQueSePide(estado: Estado): readonly Solido[] {
+  const { pide, nodo } = estado;
+  if (pide === null) return [];
+  const { linea, desde } = sitioDelHijo(nodo.hijos.indexOf(pide.hijo));
+  const { giro, punto } = DEL_HIJO.atril;
+  return [
+    caja(
+      'linea-del-hijo',
+      'nodo/hijos',
+      punto(DEL_HIJO.x, LINEA.fondo / 2),
+      [LINEA.largo + 0.4, LINEA.grueso, LINEA.fondo],
+      'carton',
+      {
+        ...{ giro, tono: -0.1, luz: luzDe(estado, 'linea-del-hijo') },
+        impresos: [letra(pide.guarda, 1.1, [0, 0], { letra: 'interfaz' })],
+      },
+    ),
+    ...flecha(
+      'cordel-al-hijo',
+      'nodo/hijos',
+      delNodo.punto(
+        DEL_NODO - LINEA.largo / 2 + ((desde + 4) / 8) * OCHO,
+        subeDe(linea) - 0.5,
+        LINEA.grueso + PALABRA.alto,
+      ),
+      punto(DEL_HIJO.x - LINEA.largo / 2, LINEA.fondo - 0.3, LINEA.grueso),
+      { arco: 0.5, radio: 0.1 },
+    ),
   ];
 }
 
@@ -242,6 +283,7 @@ function elSuelto(estado: Estado, cual: number): readonly Solido[] {
 
 const solidosDe = (estado: Estado): readonly Solido[] => [
   ...elNodo(estado),
+  ...elQueSePide(estado),
   ...SUELTOS.flatMap((_, cual) => elSuelto(estado, cual)),
 ];
 

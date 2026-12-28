@@ -185,8 +185,9 @@ const lamina: Lamina = {
             'Toca el décimo hijo. Su dirección está en la tercera línea, que va detrás de las otras dos y suele venir ya de camino.',
         },
         {
-          pieza: 'nodo/ultimos',
-          texto: 'La cuarta no ha hecho falta. Con una espera queda un camino de los 21.',
+          pieza: 'nodo/hijos',
+          texto:
+            'Ahora se sabe dónde empieza ese hijo, del que cuelga lo que va del 37 al 40, y se pide. La cuarta línea no ha hecho falta.',
         },
       ],
     },
@@ -275,9 +276,9 @@ const lamina: Lamina = {
             'Buscando el 39 salen nueve menores, como antes. El entero más grande no es menor que nada, así que se puede contar sin mirar cuántas casillas están ocupadas.',
         },
         {
-          pieza: 'nodo',
+          pieza: 'nodo/hijos',
           texto:
-            'Se han leído las mismas líneas, y en vez de elegir entre 21 caminos se ha elegido entre once.',
+            'Con el nodo lleno se leen esas mismas tres líneas y se elige entre 21 caminos. A medio llenar eran once.',
         },
       ],
     },
@@ -328,12 +329,12 @@ const lamina: Lamina = {
         {
           pieza: 'nodo/claves',
           texto:
-            'Si los hijos se guardan seguidos en la memoria, basta con la dirección del primero. El tercero está dos nodos más allá.',
+            'Si los hijos se guardan seguidos en la memoria, basta con la dirección del primero. El tercero está dos nodos más allá, y en este sobra mucho sitio.',
         },
         {
           pieza: 'nodo',
           texto:
-            'En el sitio de las otras veinte direcciones caben 41 claves más. Son 61 claves, y se elige entre 62 caminos.',
+            'Donde estaban las otras veinte direcciones caben 41 claves más. Son 61 claves, y se elige entre 62 caminos.',
         },
       ],
     },

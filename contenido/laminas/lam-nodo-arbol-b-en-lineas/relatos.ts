@@ -129,7 +129,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'La que no se puede adelantar',
         parrafos: [
-          'Es la primera línea del hijo. Dónde está solo lo pone aquí, y hasta que no se lee no hay nada que pedir. Por eso lo que cuesta una búsqueda depende de los pisos que tenga el árbol, y mucho menos de las líneas que se lean en cada uno.',
+          'Es la primera línea del hijo. Dónde está solo lo pone aquí, y hasta que no se lee [no se puede pedir](caso:en-el-nodo). Por eso lo que cuesta una búsqueda depende de los pisos que tenga el árbol, y mucho menos de las líneas que se lean en cada uno.',
         ],
       },
     ],

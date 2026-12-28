@@ -624,6 +624,9 @@ export function abrirLibro(libro: HTMLElement): void {
       if (evento.detail !== 0 && !posado) return;
       const suyo = evento.detail === 0 ? null : debajoDe(agarre, evento);
       if (suyo !== null && paginas.contains(suyo)) {
+        // Como al tocarlo sin nada encima, también se lleva el foco. Si se quedara en algo de más atrás, al girar el
+        // teléfono se volvería allí.
+        suyo.focus({ preventScroll: true });
         suyo.click();
         return;
       }

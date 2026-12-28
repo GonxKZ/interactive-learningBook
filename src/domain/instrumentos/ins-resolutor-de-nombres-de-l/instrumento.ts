@@ -37,6 +37,8 @@ const laDeLaSuma = ({ guion, vista }: Estado): number => {
   );
 };
 const LINEAS = [1, 5, 8] as const;
+/** Lo que pone en una línea, para decir de cuál se habla sin contar renglones. */
+const loDeLa = (linea: number): string => `\`${TRES.split('\n')[linea - 1]?.trim() ?? ''}\``;
 
 export const mesaDelResolutor: Mesa<
   { readonly fuente: string },
@@ -74,12 +76,12 @@ export const mesaDelResolutor: Mesa<
       // La `x` de la primera línea, la del bloque, cuando el bloque ya se ha cerrado, y el final.
       fotogramas: [4, 13, 17, 22],
       prediccion: {
-        pregunta: '¿En qué línea se declara la `x` que se suma en `antes + x + m`?',
-        opciones: ['En la 1', 'En la 5', 'En la 8'],
+        pregunta: '¿Cuál de las tres es la `x` que se suma en `antes + x + m`?',
+        opciones: [`La de ${loDeLa(LINEAS[0])}`, `La de ${loDeLa(LINEAS[1])}`, `La de ${loDeLa(LINEAS[2])}`],
         segun: 'esta-historia',
         correcta: ([{ estado }]) => LINEAS.findIndex((linea) => linea === laDeLaSuma(estado)),
         explicacion: ([{ estado }]) =>
-          `En la ${laDeLaSuma(estado)}. La de la línea 8 está más cerca, pero su recuadro ya se ha cerrado. La de la 1 está más afuera, y se encuentra antes la de la función.`,
+          `La de ${loDeLa(laDeLaSuma(estado))}. La del \`si\` está más cerca, pero su recuadro ya se ha cerrado. La primera está más afuera, y se encuentra antes la de la función.`,
       },
     },
   ],

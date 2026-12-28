@@ -7,8 +7,8 @@ import type { IdPieza } from '#dominio/compartido/identificadores.ts';
 import { haCambiado } from '#dominio/laboratorios/nucleo/motor.ts';
 import type { Motor, PiezaViva, Transicion } from '#dominio/laboratorios/nucleo/motor.ts';
 import { alcanza, avanza, claseDe, clasesDe, sonLaMisma, thompson } from './automata.ts';
-import type { Automata, Clase, Lista, Trozo } from './automata.ts';
-import { escribirExpresion } from './expresion.ts';
+import type { Automata, Clase, Lista, Salto, Trozo } from './automata.ts';
+import { enCodigo, escribirExpresion } from './expresion.ts';
 import type { Expresion } from './expresion.ts';
 
 export interface Configuracion {
@@ -23,6 +23,12 @@ export interface Fila {
   readonly va: readonly (number | null | undefined)[];
 }
 
+/** Una casilla de la tabla. Si la letra no sale en la expresión no tiene columna, y su clase es −1. */
+export interface Casilla {
+  readonly fila: number;
+  readonly clase: number;
+}
+
 export interface Estado extends Configuracion {
   readonly automata: Automata;
   readonly clases: readonly Clase[];
@@ -33,36 +39,43 @@ export interface Estado extends Configuracion {
   readonly filas: readonly Fila[];
   /** En qué fila se está. `null` si no se ha empezado, o si la última letra no lleva a ningún sitio. */
   readonly en: number | null;
+  /** La última casilla que se ha mirado, leyendo o rellenando la tabla. Al empezar un texto, ninguna. */
+  readonly mirada: Casilla | null;
 }
+
+/** Hasta dónde se lee. En la tira no caben más letras. */
+export const MAS_LETRAS = 12;
 
 export type Accion =
   | { readonly tipo: 'sigue' }
   | { readonly tipo: 'letra'; readonly letra: string }
   | { readonly tipo: 'otra-vez' };
 
+/** Lo que sale al mirar una casilla: a qué fila se va, y si esa fila ya estaba. */
+interface Mirada {
+  readonly desde: number;
+  readonly a: number | null;
+  readonly como: 'ya-se-sabia' | 'fila-nueva' | 'fila-de-antes';
+  /** Los pasos con letra que se dan, de qué estado a cuál, y cuántos se añaden después por pasos libres. */
+  readonly pasos: readonly (readonly [de: number, a: number])[];
+  readonly otros: number;
+}
+
 export type Suceso = (
-  | { readonly tipo: 'monta'; readonly trozo: Trozo }
-  | { readonly tipo: 'empieza'; readonly cuantos: number }
   | {
-      readonly tipo: 'lee';
-      readonly letra: string;
-      readonly desde: number;
-      readonly llegan: number;
-      readonly a: number | null;
-      readonly como: 'ya-se-sabia' | 'fila-nueva' | 'fila-de-antes';
+      readonly tipo: 'monta';
+      readonly trozo: Trozo;
+      /** Los trozos que se juntan, si los hay. */
+      readonly dentro: readonly Trozo[];
     }
-  | { readonly tipo: 'acaba'; readonly texto: string; readonly vale: boolean }
-  | {
-      readonly tipo: 'rellena';
-      readonly fila: number;
-      readonly clase: string;
-      readonly a: number | null;
-      readonly nueva: boolean;
-    }
+  | { readonly tipo: 'empieza'; readonly lista: Lista }
+  | ({ readonly tipo: 'lee'; readonly letra: string } & Mirada)
+  | { readonly tipo: 'acaba'; readonly texto: string; readonly final: number; readonly vale: boolean }
+  | ({ readonly tipo: 'rellena'; readonly clase: string } & Mirada)
   | { readonly tipo: 'no-se-puede'; readonly porque: string }
 ) & { readonly piezas: readonly IdPieza[] };
 
-/** A, B, C… No llegan a la Z: con más de diez filas la expresión no se admite. */
+/** A, B, C… No llegan a la Z: con más de nueve filas la expresión no se admite. */
 export const nombreDeFila = (fila: number): string => String.fromCodePoint(65 + fila);
 export const deTrozo = (lugar: number): IdPieza => `automata/trozo-${String(lugar)}`;
 export const deFila = (fila: number): IdPieza => `tabla/${nombreDeFila(fila).toLowerCase()}`;
@@ -71,8 +84,8 @@ export const deCasilla = (fila: number, clase: number): IdPieza => `${deFila(fil
 export const valeLaFila = ({ filas, automata }: Estado, fila: number): boolean =>
   filas[fila]?.lista.includes(automata.final) === true;
 
-/** Cuántas filas tendría la tabla entera, o `null` si son más de las que se piden. */
-export function filasDe(automata: Automata, tope: number): number | null {
+/** Las listas de la tabla entera, en el orden en que salen, o `null` si son más de las que se piden. */
+export function listasDe(automata: Automata, tope: number): readonly Lista[] | null {
   const listas: Lista[] = [alcanza(automata, [automata.principio])];
   const clases = clasesDe(automata);
   for (const lista of listas)
@@ -81,25 +94,84 @@ export function filasDe(automata: Automata, tope: number): number | null {
       if (otra.length === 0 || listas.some((una) => sonLaMisma(una, otra))) continue;
       if (listas.push(otra) > tope) return null;
     }
-  return listas.length;
+  return listas;
 }
 
-/** Una letra que ha puesto el lector, dicha de manera que se vea. */
-const decirLetra = (letra: string): string => {
-  if (letra === ' ') return 'un espacio';
-  return /^[^\s`]$/u.test(letra) ? `\`${letra}\`` : 'una letra';
+/** Los estados que se nombran al montar un trozo, que son los que llevan su número en el dibujo. */
+export function nombradosPor({ trozos }: Automata, lugar: number): Lista {
+  const trozo = trozos[lugar];
+  if (trozo === undefined) return [];
+  const { expresion, entra, sale, dentro } = trozo;
+  const [a, b] = dentro.map((cual) => trozos[cual]);
+  if (expresion.clase === 'seguidas') return [a?.sale ?? entra, b?.entra ?? sale];
+  return expresion.clase === 'repetida' ? [entra, sale, a?.entra ?? entra, a?.sale ?? sale] : [entra, sale];
+}
+
+/** Lo que se lee, dicho de manera que se vea. */
+const decir = (escrito: string): string => {
+  if (escrito === '') return 'nada';
+  return /^\s$/u.test(escrito) ? 'un espacio' : enCodigo(escrito);
 };
+const ENTRE_COMAS = new Intl.ListFormat('es');
+const enumerar = (lista: Lista): string => ENTRE_COMAS.format(lista.map(String));
 const plural = (cuantos: number, uno: string, varios: string): string =>
   cuantos === 1 ? `un ${uno}` : `${String(cuantos)} ${varios}`;
+
+/** «del 5 se pasa al 6 y del 9 al 10, y por pasos libres a otros 9». */
+function decirElSalto({ pasos, otros }: Pick<Mirada, 'pasos' | 'otros'>): string {
+  const leyendo =
+    pasos.length > 4
+      ? `${String(pasos.length)} de sus estados tienen un paso con esa letra`
+      : ENTRE_COMAS.format(
+          pasos.map(([de, a], lugar) =>
+            lugar === 0 ? `del ${String(de)} se pasa al ${String(a)}` : `del ${String(de)} al ${String(a)}`,
+          ),
+        );
+  if (otros === 0) return `${leyendo}, y de ahí no sale ningún paso libre`;
+  return `${leyendo}, y por ${otros === 1 ? 'un paso libre a otro más' : `pasos libres a otros ${String(otros)}`}`;
+}
+const NADIE_SIGUE = 'Ninguno de sus estados tiene un paso con esa letra';
+
+/* — Lo que se enciende ——————————————————————————————————————————————————————————— */
+
+/** La lista que se ve en el autómata y, si se ha salido de otra leyendo, cuál era y por dónde. */
+export interface Luces extends Salto {
+  /** La fila de la tabla que es esa lista. */
+  readonly fila: number | null;
+  /** Los estados en los que se estaba antes de leer. */
+  readonly parte: Lista;
+  readonly casilla: Casilla | null;
+}
+
+const SIN_SALTO: Salto = { dados: [], llegan: [], lista: [] };
+const saltoDe = ({ automata, clases, filas }: Estado, { fila, clase }: Casilla): Salto => {
+  const rango = clases[clase]?.rango;
+  return rango === undefined ? SIN_SALTO : avanza(automata, filas[fila]?.lista ?? [], rango[0]);
+};
+
+/** Lo que toca encender en este momento. Con `que` se enciende otra cosa: una fila, por su número, o una casilla. */
+export function luces(estado: Estado, que: number | Casilla | null = null): Luces {
+  const { filas, en, mirada } = estado;
+  const casilla = typeof que === 'number' ? null : (que ?? mirada);
+  if (casilla === null) {
+    const fila = typeof que === 'number' ? que : en;
+    const lista = fila === null ? [] : (filas[fila]?.lista ?? []);
+    return { ...SIN_SALTO, lista, fila, parte: [], casilla };
+  }
+  const { lista: parte = [], va = [] } = filas[casilla.fila] ?? {};
+  const fila = va[casilla.clase] ?? null;
+  // Una casilla sin mirar no se cuenta antes de tiempo: solo se ve de dónde se saldría.
+  return { ...(fila === null ? SIN_SALTO : saltoDe(estado, casilla)), fila, parte, casilla };
+}
 
 /* — Las piezas ——————————————————————————————————————————————————————————————————— */
 
 const base = { padre: null, partes: [], relaciones: [] } as const;
 
-function delAutomata({ automata, montados, filas, en }: Estado, id: IdPieza): PiezaViva | null {
+function delAutomata(estado: Estado, id: IdPieza): PiezaViva | null {
+  const { automata, montados, filas } = estado;
   const hechos = automata.trozos.slice(0, montados);
-  if (id === 'automata') {
-    const lista = en === null ? [] : (filas[en]?.lista ?? []);
+  if (id === 'automata')
     return {
       ...base,
       id,
@@ -107,14 +179,13 @@ function delAutomata({ automata, montados, filas, en }: Estado, id: IdPieza): Pi
       valor:
         filas.length === 0
           ? `${String(montados)} de ${String(automata.trozos.length)} trozos`
-          : plural(lista.length, 'estado encendido', 'estados encendidos'),
+          : plural(luces(estado).lista.length, 'estado encendido', 'estados encendidos'),
       explicacion:
         filas.length === 0
           ? 'Un trozo por cada operación de la expresión, y los de dentro primero.'
-          : 'Los encendidos son aquellos en los que se podría estar con lo que se ha leído.',
+          : 'Los encendidos son aquellos en los que se podría estar. A los llenos se ha llegado leyendo la letra, y a los claros después, por pasos libres. En los blancos se estaba antes de leer.',
       partes: hechos.flatMap(({ expresion }, i) => (expresion.clase === 'letra' ? [deTrozo(i)] : [])),
     };
-  }
   const lugar = hechos.findIndex((_, i) => deTrozo(i) === id);
   const suyo = hechos[lugar];
   // Las demás operaciones solo ponen pasos libres entre estos, y no hay nada suyo que señalar.
@@ -124,8 +195,8 @@ function delAutomata({ automata, montados, filas, en }: Estado, id: IdPieza): Pi
     id,
     padre: 'automata',
     nombre: 'Un paso con letra',
-    valor: `\`${escribirExpresion(suyo.expresion)}\``,
-    explicacion: `Va del estado ${String(suyo.entra)} al ${String(suyo.sale)}, y solo se da leyendo una de esas letras.`,
+    valor: decir(suyo.expresion.escrita),
+    explicacion: `Va del estado ${String(suyo.entra)} al ${String(suyo.sale)}, y solo se da leyendo ${suyo.expresion.escrita.length > 1 ? 'una de esas letras' : 'esa letra'}.`,
   };
 }
 
@@ -154,25 +225,26 @@ function deLaTabla(estado: Estado, id: IdPieza): PiezaViva | null {
       padre: 'tabla',
       nombre: `El estado ${nombreDeFila(cual)}`,
       valor: `${en === cual ? 'aquí se está, y ' : ''}${valeLaFila(estado, cual) ? 'vale' : 'no vale'}`,
-      explicacion: `Es estar a la vez en ${fila.lista.join(', ')}. ${valeLaFila(estado, cual) ? 'Entre ellos está el final, así que el texto que acabe aquí vale.' : 'El final no está entre ellos.'}`,
+      explicacion: `Es estar a la vez en ${enumerar(fila.lista)}. ${valeLaFila(estado, cual) ? `Entre ellos está el ${String(estado.automata.final)}, que es el final, así que el texto que acabe aquí vale.` : `El final es el ${String(estado.automata.final)}, y no está entre ellos.`}`,
       partes: clases.map((_, i) => deCasilla(cual, i)),
     };
   const lugar = clases.findIndex((_, i) => id === deCasilla(cual, i));
   const clase = clases[lugar];
   if (clase === undefined) return null;
   const va = fila.va[lugar];
+  const salto = decirElSalto(salidaDe(estado, { fila: cual, clase: lugar }));
   return {
     ...base,
     id,
     padre: deFila(cual),
-    nombre: `Desde ${nombreDeFila(cual)} con \`${clase.escrita}\``,
+    nombre: `Desde ${nombreDeFila(cual)} con ${decir(clase.escrita)}`,
     valor: adonde(va),
     explicacion:
       va === undefined
         ? 'Todavía no se ha mirado adónde llevan sus estados con esa letra.'
         : va === null
-          ? 'De ninguno de sus estados sale un paso con esa letra.'
-          : 'Es la lista que sale al leer esa letra desde todos los suyos.',
+          ? `${NADIE_SIGUE}.`
+          : `${salto.charAt(0).toUpperCase()}${salto.slice(1)}. Esa lista es la fila ${nombreDeFila(va)}.`,
     relaciones:
       va === undefined || va === null
         ? []
@@ -221,24 +293,26 @@ type DistributiveOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K>
 const estaMontado = ({ montados, automata }: Estado): boolean => montados === automata.trozos.length;
 const filaCon = ({ clases }: Estado, lista: Lista): Fila => ({ lista, va: clases.map(() => undefined) });
 
+/** Lo que se cuenta de una casilla: los pasos con letra que se dan desde su fila, y cuántos estados se añaden detrás. */
+function salidaDe(estado: Estado, casilla: Casilla): Pick<Mirada, 'pasos' | 'otros'> {
+  const { dados, llegan, lista } = saltoDe(estado, casilla);
+  const pasos = dados.flatMap((lugar) => {
+    const paso = estado.automata.pasos[lugar];
+    return paso === undefined ? [] : [[paso.de, paso.a] as const];
+  });
+  return { pasos, otros: lista.length - llegan.length };
+}
+
 /** Mira una casilla: si ya se sabe, la lee; si no, sigue los pasos de todos los estados de la fila y apunta lo que sale. */
-function mirar(
-  estado: Estado,
-  desde: number,
-  clase: number,
-): {
-  readonly estado: Estado;
-  readonly a: number | null;
-  readonly llegan: number;
-  readonly como: 'ya-se-sabia' | 'fila-nueva' | 'fila-de-antes';
-} {
-  const { automata, filas, clases } = estado;
-  const fila = filas[desde];
-  const sabida = fila?.va[clase];
-  if (sabida !== undefined) return { estado, a: sabida, llegan: 0, como: 'ya-se-sabia' };
-  const rango = clases[clase]?.rango;
-  const { llegan, lista } =
-    rango === undefined ? { llegan: [], lista: [] } : avanza(automata, fila?.lista ?? [], rango[0]);
+function mirar(estado: Estado, casilla: Casilla): { readonly estado: Estado; readonly mirada: Mirada } {
+  const { filas } = estado;
+  const { fila: desde, clase } = casilla;
+  const despues = { ...estado, mirada: casilla };
+  const contada = { desde, ...salidaDe(estado, casilla) };
+  const sabida = filas[desde]?.va[clase];
+  if (sabida !== undefined)
+    return { estado: despues, mirada: { ...contada, a: sabida, como: 'ya-se-sabia' } };
+  const { lista } = saltoDe(estado, casilla);
   const deAntes = filas.findIndex((otra) => sonLaMisma(otra.lista, lista));
   const nueva = lista.length > 0 && deAntes === -1;
   const a = lista.length === 0 ? null : nueva ? filas.length : deAntes;
@@ -246,10 +320,8 @@ function mirar(
     i === desde ? { ...otra, va: otra.va.map((va, j) => (j === clase ? a : va)) } : otra,
   );
   return {
-    estado: { ...estado, filas: nueva ? [...conLaCasilla, filaCon(estado, lista)] : conLaCasilla },
-    a,
-    llegan: llegan.length,
-    como: nueva ? 'fila-nueva' : 'fila-de-antes',
+    estado: { ...despues, filas: nueva ? [...conLaCasilla, filaCon(estado, lista)] : conLaCasilla },
+    mirada: { ...contada, a, como: nueva ? 'fila-nueva' : 'fila-de-antes' },
   };
 }
 
@@ -257,22 +329,24 @@ function leer(estado: Estado, letra: string): Transicion<Estado, Suceso> {
   const { en, clases, leidas } = estado;
   if (en === null)
     return noSePuede(estado, 'La última letra no llevaba a ningún sitio. Empieza el texto otra vez.');
-  const clase = claseDe(clases, letra);
-  // Una letra que no sale en la expresión no lleva a ningún sitio, y no tiene columna.
-  const {
-    estado: mirado,
-    a,
-    llegan,
-    como,
-  } = clase === -1
-    ? { estado, a: null, llegan: 0, como: 'fila-de-antes' as const }
-    : mirar(estado, en, clase);
-  const leido = { ...mirado, leidas: leidas + letra, en: a };
-  const { sucesos } = conLoQueCambia(estado, leido, { tipo: 'lee', letra, desde: en, llegan, a, como });
+  if (Array.from(leidas).length >= MAS_LETRAS)
+    return noSePuede(estado, 'Con doce letras basta. Empieza el texto otra vez.');
+  const { estado: mirado, mirada } = mirar(estado, { fila: en, clase: claseDe(clases, letra) });
+  const leido = { ...mirado, leidas: leidas + letra, en: mirada.a };
+  const { sucesos } = conLoQueCambia(estado, leido, { tipo: 'lee', letra, ...mirada });
   // Al acabar el texto de la escena se dice si vale. Con las letras del lector, lo dice la fila.
+  const { texto, automata } = estado;
   const acaba: Suceso[] =
-    a !== null && leido.leidas === estado.texto
-      ? [{ tipo: 'acaba', texto: estado.texto, vale: valeLaFila(leido, a), piezas: [deFila(a), 'texto'] }]
+    mirada.a !== null && leido.leidas === texto
+      ? [
+          {
+            tipo: 'acaba',
+            texto,
+            final: automata.final,
+            vale: valeLaFila(leido, mirada.a),
+            piezas: [deFila(mirada.a), 'texto'],
+          },
+        ]
       : [];
   return { estado: leido, sucesos: [...sucesos, ...acaba] };
 }
@@ -284,17 +358,17 @@ const noSePuede = (estado: Estado, porque: string): Transicion<Estado, Suceso> =
 
 function empezar(estado: Estado): Transicion<Estado, Suceso> {
   const { automata, filas } = estado;
-  const primera = alcanza(automata, [automata.principio]);
-  const conFila = filas.length === 0 ? [filaCon(estado, primera)] : filas;
+  const lista = alcanza(automata, [automata.principio]);
+  const conFila = filas.length === 0 ? [filaCon(estado, lista)] : filas;
   return conLoQueCambia(
     estado,
-    { ...estado, filas: conFila, leidas: '', en: 0 },
-    { tipo: 'empieza', cuantos: primera.length },
+    { ...estado, filas: conFila, leidas: '', en: 0, mirada: null },
+    { tipo: 'empieza', lista },
   );
 }
 
 /** La primera casilla de la tabla que nadie ha mirado. */
-function porMirar({ filas }: Estado): { readonly fila: number; readonly clase: number } | null {
+function porMirar({ filas }: Estado): Casilla | null {
   for (const [fila, { va }] of filas.entries()) {
     const clase = va.indexOf(undefined);
     if (clase !== -1) return { fila, clase };
@@ -308,23 +382,21 @@ const queToca = ({ texto, leidas, en }: Estado): string | null =>
 
 function sigue(estado: Estado): Transicion<Estado, Suceso> {
   const { automata, montados, filas, clases } = estado;
-  if (!estaMontado(estado)) {
-    const trozo = automata.trozos[montados];
-    if (trozo !== undefined)
-      return conLoQueCambia(estado, { ...estado, montados: montados + 1 }, { tipo: 'monta', trozo });
+  const trozo = automata.trozos[montados];
+  if (trozo !== undefined) {
+    const dentro = trozo.dentro.flatMap((lugar) => automata.trozos[lugar] ?? []);
+    return conLoQueCambia(estado, { ...estado, montados: montados + 1 }, { tipo: 'monta', trozo, dentro });
   }
   if (filas.length === 0) return empezar(estado);
   const letra = queToca(estado);
   if (letra !== null) return leer(estado, letra);
   const falta = porMirar(estado);
   if (falta === null) return noSePuede(estado, 'La tabla está entera. Puedes leer otro texto con ella.');
-  const { estado: mirado, a, como } = mirar(estado, falta.fila, falta.clase);
+  const { estado: mirado, mirada } = mirar(estado, falta);
   return conLoQueCambia(estado, mirado, {
     tipo: 'rellena',
-    fila: falta.fila,
     clase: clases[falta.clase]?.escrita ?? '',
-    a,
-    nueva: como === 'fila-nueva',
+    ...mirada,
   });
 }
 
@@ -344,68 +416,75 @@ function reducir(estado: Estado, accion: Accion): Transicion<Estado, Suceso> {
 
 function describir(accion: Accion, estado: Estado): string {
   if (accion.tipo === 'otra-vez') return 'Empieza el texto otra vez';
-  if (accion.tipo === 'letra') return `Lee ${decirLetra(accion.letra)}`;
+  if (accion.tipo === 'letra') return `Lee ${decir(accion.letra)}`;
   const { automata, montados, filas, clases } = estado;
   const trozo = automata.trozos[montados];
-  if (trozo !== undefined) {
-    const { expresion } = trozo;
-    return expresion.clase === 'vacia'
-      ? 'Pone un trozo para nada'
-      : `Monta \`${escribirExpresion(expresion)}\``;
-  }
+  if (trozo !== undefined)
+    return trozo.expresion.clase === 'vacia'
+      ? 'Monta un trozo que no lee nada'
+      : `Monta ${decir(escribirExpresion(trozo.expresion))}`;
   if (filas.length === 0) return 'Se pone en el principio';
   const letra = queToca(estado);
-  if (letra !== null) return `Lee ${decirLetra(letra)}`;
+  if (letra !== null) return `Lee ${decir(letra)}`;
   const falta = porMirar(estado);
   return falta === null
     ? 'La tabla está entera'
-    : `Mira adónde se va desde ${nombreDeFila(falta.fila)} con \`${clases[falta.clase]?.escrita ?? ''}\``;
+    : `Mira adónde se va desde ${nombreDeFila(falta.fila)} con ${decir(clases[falta.clase]?.escrita ?? '')}`;
 }
 
-function alMontar({ expresion, entra, sale }: Trozo): string {
-  const escrita = `\`${escribirExpresion(expresion)}\``;
+function alMontar({ expresion, entra, sale }: Trozo, [a, b]: readonly Trozo[]): string {
+  const para = `Para ${decir(escribirExpresion(expresion))}`;
+  const [desde, hasta] = [String(entra), String(sale)];
   switch (expresion.clase) {
     case 'vacia':
-      return `Para saltarse algo, un paso libre del ${String(entra)} al ${String(sale)}.`;
+      return `Para no poner nada, un paso libre del ${desde} al ${hasta}, que se da sin leer ninguna letra.`;
     case 'letra':
-      return `Para ${escrita}, dos estados. Del ${String(entra)} al ${String(sale)} solo se pasa leyendo.`;
+      return `${para}, dos estados. Del ${desde} al ${hasta} solo se pasa leyendo.`;
     case 'seguidas':
-      return `Para ${escrita}, la salida de lo primero se une con la entrada de lo segundo.`;
+      return `${para}, la salida de lo primero, el ${String(a?.sale)}, se une con la entrada de lo segundo, el ${String(b?.entra)}.`;
     case 'una-u-otra':
-      return `Para ${escrita}, el ${String(entra)} abre un camino a cada lado, y se juntan en el ${String(sale)}.`;
+      return `${para}, el ${desde} abre un camino a cada lado, y se juntan en el ${hasta}.`;
     case 'repetida':
-      return `Para ${escrita}, cuatro pasos libres. Uno de ellos vuelve atrás y da otra vuelta.`;
+      return `${para}, cuatro pasos libres, que no leen nada. El del ${String(a?.sale)} al ${String(a?.entra)} da otra vuelta, y el del ${desde} al ${hasta} se lo salta todo.`;
   }
 }
+
+/** A qué fila se ha ido a parar, y si ya se conocía. */
+const queLista = ({ desde, a, como }: Mirada & { readonly a: number }): string => {
+  if (como === 'fila-nueva') return `Es una lista nueva, la fila ${nombreDeFila(a)}.`;
+  return desde === a
+    ? `Sale la misma lista de la que venía, la de ${nombreDeFila(a)}.`
+    : `Esa lista ya estaba, y es la fila ${nombreDeFila(a)}.`;
+};
 
 function narrar(suceso: Suceso): string {
   switch (suceso.tipo) {
     case 'monta':
-      return alMontar(suceso.trozo);
+      return alMontar(suceso.trozo, suceso.dentro);
     case 'empieza':
-      return `Sin leer nada se puede estar en ${plural(suceso.cuantos, 'estado', 'estados')}. Esa lista es la fila A.`;
+      return `Sin leer nada se puede estar en ${enumerar(suceso.lista)}. Esa lista es la fila A.`;
     case 'lee': {
-      const { letra, desde, llegan, a, como } = suceso;
-      if (a === null)
-        return `Con ${decirLetra(letra)} no se puede seguir desde ${nombreDeFila(desde)}. El texto no vale.`;
+      const { letra, desde, a, como } = suceso;
+      const [lee, fila] = [`Lee ${decir(letra)}.`, nombreDeFila(desde)];
+      if (a === null) return `${lee} Desde ${fila} no se puede seguir. ${NADIE_SIGUE}, y el texto no vale.`;
       if (como === 'ya-se-sabia')
-        return `Lee ${decirLetra(letra)}. La tabla ya sabe que de ${nombreDeFila(desde)} se va a ${nombreDeFila(a)}.`;
-      const pasan =
-        llegan === 1 ? 'Uno de los estados puede seguir' : `${String(llegan)} de los estados pueden seguir`;
-      const lista =
-        como === 'fila-nueva'
-          ? `La lista es nueva, y es la fila ${nombreDeFila(a)}.`
-          : `Sale la misma lista que en la fila ${nombreDeFila(a)}.`;
-      return `Lee ${decirLetra(letra)}. ${pasan}, y desde ahí se añaden los pasos libres. ${lista}`;
+        return `${lee} La tabla ya sabe que de ${fila} se va a ${nombreDeFila(a)}, y no hay que mirar los estados.`;
+      const salto = decirElSalto(suceso);
+      return `${lee} ${salto.charAt(0).toUpperCase()}${salto.slice(1)}. ${queLista({ ...suceso, a })}`;
     }
-    case 'acaba':
-      return suceso.vale
-        ? `Se ha acabado \`${suceso.texto}\`, y vale.`
-        : `Se ha acabado \`${suceso.texto}\`, y no vale.`;
+    case 'acaba': {
+      const { texto, final, vale } = suceso;
+      return `Se ha acabado ${enCodigo(texto)}. ${
+        vale
+          ? `En la lista está el ${String(final)}, que es el final, así que vale.`
+          : `El final es el ${String(final)} y no está en la lista, así que no vale.`
+      }`;
+    }
     case 'rellena': {
-      const { fila, clase, a, nueva } = suceso;
-      if (a === null) return `Desde ${nombreDeFila(fila)} con \`${clase}\` no se sigue.`;
-      return `Desde ${nombreDeFila(fila)} con \`${clase}\` se va a ${nombreDeFila(a)}${nueva ? ', que es una lista nueva' : ''}.`;
+      const { desde, clase, a } = suceso;
+      const salida = `Desde ${nombreDeFila(desde)} con ${decir(clase)}`;
+      if (a === null) return `${salida} no se sigue. ${NADIE_SIGUE}.`;
+      return `${salida}, ${decirElSalto(suceso)}. ${queLista({ ...suceso, a })}`;
     }
     case 'no-se-puede':
       return suceso.porque;
@@ -425,6 +504,7 @@ export const motor: Motor<Configuracion, Estado, Accion, Suceso> = {
       leidas: '',
       filas: [],
       en: null,
+      mirada: null,
     };
   },
   reducir,
@@ -445,6 +525,13 @@ export const motor: Motor<Configuracion, Estado, Accion, Suceso> = {
     {
       nombre: 'cada fila es una lista distinta',
       seCumple: ({ filas }) => new Set(filas.map(({ lista }) => lista.join())).size === filas.length,
+    },
+    {
+      nombre: 'lo que se enciende es la lista de una fila, o nada',
+      seCumple: (estado) => {
+        const { fila, lista } = luces(estado);
+        return sonLaMisma(lista, fila === null ? [] : (estado.filas[fila]?.lista ?? []));
+      },
     },
     {
       nombre: 'leyendo con la tabla se llega a la misma lista que siguiendo los pasos',

@@ -1,9 +1,11 @@
 import { readFileSync } from 'node:fs';
+import { fc, test } from '@fast-check/vitest';
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
+import { analizarMarcado } from '#dominio/texto/marcado.ts';
 import { thompson } from './automata.ts';
 import { leerExpresion } from './expresion.ts';
-import { filasDe, motor, nombreDeFila, valeLaFila } from './motor.ts';
+import { deCasilla, listasDe, luces, motor, nombradosPor, nombreDeFila, valeLaFila } from './motor.ts';
 import type { Accion, Estado } from './motor.ts';
 
 const con = (escrita: string, texto = ''): Estado => {
@@ -11,16 +13,22 @@ const con = (escrita: string, texto = ''): Estado => {
   if ('error' in leida) throw new Error(leida.error);
   return motor.iniciar({ expresion: leida.expresion, texto });
 };
-/** Todo lo que se cuenta hasta que no queda nada por hacer, y cómo acaba. */
-function entera(principio: Estado): { readonly cuenta: readonly string[]; readonly final: Estado } {
+/** Todo lo que se cuenta hasta que no queda nada por hacer, y por dónde se pasa. */
+function entera(principio: Estado): {
+  readonly cuenta: readonly string[];
+  readonly estados: readonly Estado[];
+  readonly final: Estado;
+} {
   const cuenta: string[] = [];
+  const estados: Estado[] = [principio];
   let estado = principio;
   for (let paso = 0; paso < 300; paso += 1) {
     const accion = motor.siguiente(estado);
-    if (accion === null) return { cuenta, final: estado };
+    if (accion === null) return { cuenta, estados, final: estado };
     const { estado: despues, sucesos } = motor.reducir(estado, accion);
     cuenta.push(...sucesos.map((suceso) => motor.narrar(suceso).texto));
     estado = despues;
+    estados.push(estado);
   }
   throw new Error('no acaba');
 }
@@ -33,13 +41,101 @@ const montado = (estado: Estado): Estado => {
 };
 
 describe('los enteros de L', () => {
-  const { cuenta, final } = entera(con('0|[1-9](_?[0-9])*', '12_3'));
+  const { cuenta, estados, final } = entera(con('0|[1-9](_?[0-9])*', '12_3'));
 
-  it('leyendo se pasa por las filas A, C, D, E y D', () => {
-    const leidas = cuenta.filter((una) => una.startsWith('Lee')).map((una) => /fila (.)\.$/u.exec(una)?.[1]);
-    // En el paseo se van poniendo nombres según salen: B es la primera que sale.
-    expect(leidas).toEqual(['B', 'C', 'D', 'C']);
-    expect(cuenta).toContain('Se ha acabado `12_3`, y vale.');
+  it('al montar se dice qué estados se unen, con los números del dibujo', () => {
+    expect(cuenta.slice(0, final.automata.trozos.length)).toEqual([
+      'Para `0`, dos estados. Del 3 al 4 solo se pasa leyendo.',
+      'Para `[1-9]`, dos estados. Del 5 al 6 solo se pasa leyendo.',
+      'Para `_`, dos estados. Del 11 al 12 solo se pasa leyendo.',
+      'Para no poner nada, un paso libre del 13 al 14, que se da sin leer ninguna letra.',
+      'Para `_?`, el 9 abre un camino a cada lado, y se juntan en el 10.',
+      'Para `[0-9]`, dos estados. Del 15 al 16 solo se pasa leyendo.',
+      'Para `_?[0-9]`, la salida de lo primero, el 10, se une con la entrada de lo segundo, el 15.',
+      'Para `(_?[0-9])*`, cuatro pasos libres, que no leen nada. El del 16 al 9 da otra vuelta, y el del 7 al 8 se lo salta todo.',
+      'Para `[1-9](_?[0-9])*`, la salida de lo primero, el 6, se une con la entrada de lo segundo, el 7.',
+      'Para `0|[1-9](_?[0-9])*`, el 1 abre un camino a cada lado, y se juntan en el 2.',
+    ]);
+  });
+
+  it('los números que se dicen al montar son los que se ponen en el dibujo', () => {
+    final.automata.trozos.forEach((_, lugar) => {
+      const [, dicho = ''] = /^(?:Para `[^`]*`|Para no poner nada),(.*)$/u.exec(cuenta[lugar] ?? '') ?? [];
+      const suyos = Array.from(dicho.matchAll(/\d+/gu), ([numero]) => Number(numero));
+      expect(
+        suyos.sort((a, b) => a - b),
+        dicho,
+      ).toEqual([...nombradosPor(final.automata, lugar)].sort((a, b) => a - b));
+    });
+  });
+
+  it('leyendo se pasa de una lista a otra, y se dice por dónde', () => {
+    expect(cuenta.filter((una) => /^(?:Sin|Lee|Se ha)/u.test(una))).toEqual([
+      'Sin leer nada se puede estar en 0, 1, 3 y 5. Esa lista es la fila A.',
+      'Lee `1`. Del 5 se pasa al 6, y por pasos libres a otros 9. Es una lista nueva, la fila B.',
+      'Lee `2`. Del 15 se pasa al 16, y por pasos libres a otros 8. Es una lista nueva, la fila C.',
+      'Lee `_`. Del 11 se pasa al 12, y por pasos libres a otros 2. Es una lista nueva, la fila D.',
+      'Lee `3`. Del 15 se pasa al 16, y por pasos libres a otros 8. Esa lista ya estaba, y es la fila C.',
+      'Se ha acabado `12_3`. En la lista está el 2, que es el final, así que vale.',
+    ]);
+  });
+
+  it('lo encendido es la lista a la que se acaba de llegar, también mientras se rellena la tabla', () => {
+    const vistas = estados
+      .filter(({ filas }) => filas.length > 0)
+      .map((estado) => {
+        const { fila, casilla, llegan } = luces(estado);
+        const de =
+          casilla === null
+            ? ''
+            : `${nombreDeFila(casilla.fila)} con ${estado.clases[casilla.clase]?.escrita ?? ''}`;
+        return [de, fila === null ? null : nombreDeFila(fila), llegan.join(' ')];
+      });
+    expect(vistas).toEqual([
+      ['', 'A', ''],
+      ['A con 1-9', 'B', '6'],
+      ['B con 1-9', 'C', '16'],
+      ['C con _', 'D', '12'],
+      ['D con 1-9', 'C', '16'],
+      ['A con 0', 'E', '4'],
+      ['A con _', null, ''],
+      ['B con 0', 'C', '16'],
+      ['B con _', 'D', '12'],
+      ['C con 0', 'C', '16'],
+      ['C con 1-9', 'C', '16'],
+      ['D con 0', 'C', '16'],
+      ['D con _', null, ''],
+      ['E con 0', null, ''],
+      ['E con 1-9', null, ''],
+      ['E con _', null, ''],
+    ]);
+    // El texto se acabó en la C y ahí sigue, aunque se esté mirando otra casilla.
+    expect(final.en).toBe(2);
+  });
+
+  it('al tocar una fila se enciende su lista, y al tocar una casilla, lo que pasa al salir por ella', () => {
+    expect(luces(final, 3)).toEqual({
+      dados: [],
+      llegan: [],
+      lista: [10, 12, 15],
+      fila: 3,
+      parte: [],
+      casilla: null,
+    });
+    const { parte, dados, llegan, lista } = luces(final, { fila: 0, clase: 0 });
+    expect({ parte, llegan, lista }).toEqual({ parte: [0, 1, 3, 5], llegan: [4], lista: [2, 4] });
+    expect(dados.map((lugar) => final.automata.pasos[lugar])).toMatchObject([{ de: 3, a: 4 }]);
+    // Una casilla que no se ha mirado no enseña lo que hay detrás.
+    const [, , , , , , , , , , , empezado] = estados;
+    if (empezado === undefined) throw new Error('sin empezar');
+    expect(luces(empezado, { fila: 0, clase: 1 })).toMatchObject({
+      parte: [0, 1, 3, 5],
+      lista: [],
+      fila: null,
+    });
+    expect(motor.examinar(final, deCasilla(0, 0))?.explicacion).toBe(
+      'Del 3 se pasa al 4, y por un paso libre a otro más. Esa lista es la fila E.',
+    );
   });
 
   it('la tabla que queda dice lo mismo que la del capítulo, que tiene un estado menos', () => {
@@ -69,7 +165,7 @@ it('lo que ya está en la tabla se lee sin mirar los estados', () => {
   const otra = tras(final, { tipo: 'otra-vez' });
   const { estado, sucesos } = motor.reducir(otra, { tipo: 'letra', letra: 'a' });
   expect(sucesos.map((suceso) => motor.narrar(suceso).texto)).toEqual([
-    'Lee `a`. La tabla ya sabe que de A se va a B.',
+    'Lee `a`. La tabla ya sabe que de A se va a B, y no hay que mirar los estados.',
   ]);
   expect(estado.filas).toBe(otra.filas);
 });
@@ -78,12 +174,54 @@ it('una letra que no lleva a ningún sitio acaba con el texto, y se puede empeza
   const uno = montado(con('ab', 'x'));
   const { estado, sucesos } = motor.reducir(uno, { tipo: 'letra', letra: 'x' });
   expect(sucesos.map((suceso) => motor.narrar(suceso).texto)).toEqual([
-    'Con `x` no se puede seguir desde A. El texto no vale.',
+    'Lee `x`. Desde A no se puede seguir. Ninguno de sus estados tiene un paso con esa letra, y el texto no vale.',
   ]);
   expect(estado.en).toBeNull();
   expect(motor.reducir(estado, { tipo: 'letra', letra: 'a' }).estado).toBe(estado);
   expect(tras(estado, { tipo: 'otra-vez' }, { tipo: 'letra', letra: 'a' }).en).toBe(1);
 });
+
+it('con doce letras no se lee ninguna más, hasta empezar otra vez', () => {
+  const uno = montado(con('a*', ''));
+  const otra = { tipo: 'letra', letra: 'a' } as const;
+  const lleno = tras(uno, ...Array.from({ length: 12 }, () => otra));
+  expect(lleno.leidas).toBe('a'.repeat(12));
+  expect(motor.reducir(lleno, otra).estado).toBe(lleno);
+  expect(tras(lleno, { tipo: 'otra-vez' }, otra).leidas).toBe('a');
+});
+
+it('un espacio se dice con su nombre, y en medio de una expresión se ve', () => {
+  const { cuenta } = entera(con('a( |b)', 'a '));
+  expect(cuenta.slice(0, 5)).toEqual([
+    'Para `a`, dos estados. Del 1 al 2 solo se pasa leyendo.',
+    'Para un espacio, dos estados. Del 5 al 6 solo se pasa leyendo.',
+    'Para `b`, dos estados. Del 7 al 8 solo se pasa leyendo.',
+    'Para `␣|b`, el 3 abre un camino a cada lado, y se juntan en el 4.',
+    'Para `a(␣|b)`, la salida de lo primero, el 2, se une con la entrada de lo segundo, el 3.',
+  ]);
+  expect(cuenta).toContain(
+    'Lee un espacio. Del 5 se pasa al 6, y por un paso libre a otro más. Es una lista nueva, la fila C.',
+  );
+});
+
+/** Letras de las que rompen un texto: acentos graves, asteriscos, corchetes y espacios. */
+const rara = fc.constantFrom('a', ' ', '`', '\\*', '\\[', '\\]', '\\\\', '.', '^', '$', '«');
+test.prop([fc.array(rara, { minLength: 1, maxLength: 4 }), fc.constantFrom('', '*', '+', '?', '|')])(
+  'todo lo que se cuenta se puede escribir en la página, con cualquier letra',
+  (letras, signo) => {
+    const escrita = signo === '|' ? letras.join('|') : letras.map((letra) => `${letra}${signo}`).join('');
+    const { cuenta, estados } = entera(con(escrita, 'a` *'));
+    const dichos = estados.flatMap((estado) => {
+      const accion = motor.siguiente(estado);
+      const piezas = motor.piezas(estado).flatMap(function todas(id): readonly string[] {
+        const una = motor.examinar(estado, id);
+        return una === null ? [] : [una.nombre, una.valor, una.explicacion, ...una.partes.flatMap(todas)];
+      });
+      return [...(accion === null ? [] : [motor.describir(accion, estado)]), ...piezas];
+    });
+    for (const texto of [...cuenta, ...dichos]) expect(analizarMarcado(texto).errores, texto).toEqual([]);
+  },
+);
 
 it('antes de montarlo no se lee nada', () => {
   const uno = con('ab');
@@ -99,7 +237,8 @@ it.each([
   const leida = leerExpresion(escrita);
   if ('error' in leida) throw new Error(leida.error);
   const automata = thompson(leida.expresion);
-  expect(filasDe(automata, 20)).toBe(filas);
-  expect(filasDe(automata, filas - 1)).toBeNull();
-  expect(entera(con(escrita)).final.filas).toHaveLength(filas);
+  const listas = listasDe(automata, 20);
+  expect(listas).toHaveLength(filas);
+  expect(listasDe(automata, filas - 1)).toBeNull();
+  expect(entera(con(escrita)).final.filas.map(({ lista }) => lista)).toEqual(listas);
 });

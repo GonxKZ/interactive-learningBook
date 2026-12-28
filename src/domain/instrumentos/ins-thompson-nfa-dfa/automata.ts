@@ -99,17 +99,26 @@ export function alcanza({ pasos }: Automata, desde: Lista): Lista {
 const cabe = (rangos: readonly Rango[], letra: number): boolean =>
   rangos.some(([desde, hasta]) => desde <= letra && letra <= hasta);
 
-/** De una lista a la siguiente, leyendo una letra: los que llegan con ella, y lo que se alcanza después sin leer. */
-export function avanza(
-  automata: Automata,
-  lista: Lista,
-  letra: number,
-): { readonly llegan: Lista; readonly lista: Lista } {
-  const llegan = automata.pasos.flatMap((paso) =>
-    paso.clase === 'letra' && lista.includes(paso.de) && cabe(paso.rangos, letra) ? [paso.a] : [],
+/** Lo que pasa al leer una letra con una lista de estados. */
+export interface Salto {
+  /** Los pasos con letra que se dan, por su lugar en el autómata. */
+  readonly dados: readonly number[];
+  /** Los estados a los que llevan. */
+  readonly llegan: Lista;
+  /** Los que llegan y los que se alcanzan desde ellos sin leer nada más. */
+  readonly lista: Lista;
+}
+
+/** De una lista a la siguiente, leyendo una letra. */
+export function avanza(automata: Automata, desde: Lista, letra: number): Salto {
+  const salen = automata.pasos.flatMap((paso, lugar) =>
+    paso.clase === 'letra' && desde.includes(paso.de) && cabe(paso.rangos, letra)
+      ? [{ lugar, a: paso.a }]
+      : [],
   );
-  const suyos = Array.from(new Set(llegan)).sort((a, b) => a - b);
-  return { llegan: suyos, lista: alcanza(automata, suyos) };
+  // A un estado solo se llega leyendo por un paso, así que aquí no se repite ninguno.
+  const llegan = salen.map(({ a }) => a).sort((a, b) => a - b);
+  return { dados: salen.map(({ lugar }) => lugar), llegan, lista: alcanza(automata, llegan) };
 }
 
 /** Un trozo del alfabeto que ninguna letra de la expresión parte por dentro. */
@@ -128,7 +137,7 @@ export function clasesDe({ pasos }: Automata): readonly Clase[] {
     const hasta = (cortes[i + 1] ?? desde + 1) - 1;
     if (!cabe(rangos, desde)) return [];
     const [primera, ultima] = [String.fromCodePoint(desde), String.fromCodePoint(hasta)];
-    const escrita = desde === hasta ? primera : `${primera}${hasta === desde + 1 ? ' ' : '-'}${ultima}`;
+    const escrita = desde === hasta ? primera : `${primera}-${ultima}`;
     return [{ rango: [desde, hasta], escrita }];
   });
 }

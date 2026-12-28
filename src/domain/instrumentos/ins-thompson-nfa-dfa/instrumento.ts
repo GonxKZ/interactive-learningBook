@@ -60,7 +60,7 @@ export const mesaDeThompson: Mesa<Configuracion, Estado, Accion, Suceso> = {
           return cual === -1 ? 3 : cual;
         },
         explicacion: ([{ estado }]) =>
-          `Son ${String(estado.filas.length)}, uno por cada lista que puede salir. Hay que recordar si las dos últimas letras eran una \`a\`, y al principio no hay ninguna.`,
+          `Son ${String(estado.filas.length)}, uno por cada lista que puede salir. Cuatro son las cuatro maneras de acabar, \`aa\`, \`ab\`, \`ba\` y \`bb\`. El quinto es el principio, antes de leer nada.`,
       },
       fotogramas: [0, 9, 10, 12, 14, 19],
     },

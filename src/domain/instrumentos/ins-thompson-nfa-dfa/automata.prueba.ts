@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import { alcanza, avanza, clasesDe, claseDe, thompson } from './automata.ts';
 import type { Automata, Lista } from './automata.ts';
-import { escribirExpresion, leerExpresion } from './expresion.ts';
+import { escribir, escribirExpresion, leerExpresion } from './expresion.ts';
 import type { Expresion } from './expresion.ts';
 
 const leida = (texto: string): Expresion => {
@@ -27,7 +27,7 @@ const reconoce = (automata: Automata, texto: string): boolean =>
 const { expresion } = fc.letrec<{ expresion: string }>((tie) => ({
   expresion: fc.oneof(
     { maxDepth: 3, withCrossShrink: true },
-    fc.constantFrom('a', 'b', 'c', '[ab]', '[a-c]'),
+    fc.constantFrom('a', 'b', 'c', '[ab]', '[a-c]', '()'),
     fc.tuple(tie('expresion'), tie('expresion')).map(([a, b]) => `${a}${b}`),
     fc.tuple(tie('expresion'), tie('expresion')).map(([a, b]) => `(${a}|${b})`),
     fc.tuple(tie('expresion'), fc.constantFrom('*', '+', '?')).map(([a, signo]) => `(${a})${signo}`),
@@ -43,18 +43,46 @@ describe('leer una expresión', () => {
     },
   );
 
-  it.each([ENTERO, '(a|b)*abb', 'a+', '\\*a', '(ab)?c', '[+\\-]?[0-9]+'])(
+  it.each([ENTERO, '(a|b)*abb', 'a+', '\\*a', '(ab)?c', '[+\\-]?[0-9]+', 'a(bc)', 'a|(b|c)', '()|a', '()?'])(
     '%s vuelve a salir igual al escribirla',
     (una) => {
-      expect(escribirExpresion(leida(una)).replaceAll('\\-', '-')).toBe(una.replaceAll('\\-', '-'));
+      expect(escribirExpresion(leida(una))).toBe(una);
     },
   );
 
-  test.prop([expresion])('escrita y vuelta a leer describe los mismos textos', (una) => {
-    const otra = escribirExpresion(leida(una));
-    const [suyo, delOtro] = [thompson(leida(una)), thompson(leida(otra))];
-    for (const uno of ['', 'a', 'b', 'ab', 'abc', 'cab', 'aabb'])
-      expect(reconoce(delOtro, uno)).toBe(reconoce(suyo, uno));
+  it.each([
+    ['|', '()?'],
+    ['|a', '()|a'],
+    ['a|', 'a?'],
+    ['(a)', 'a'],
+    ['1.5', '1\\.5'],
+    ['a{2}', 'a\\{2\\}'],
+  ])('%s se escribe %s', (una, otra) => {
+    expect(escribirExpresion(leida(una))).toBe(otra);
+  });
+
+  test.prop([expresion])('escrita y vuelta a leer es la misma', (una) => {
+    expect(leida(escribirExpresion(leida(una)))).toEqual(leida(una));
+  });
+
+  it('dice qué trozo de lo escrito es cada operación', () => {
+    const entera = leida(ENTERO);
+    const suyos = thompson(entera).trozos.map(({ expresion: una }) => {
+      const { texto, trozo } = escribir(entera, una);
+      return trozo === null ? null : texto.slice(...trozo);
+    });
+    expect(suyos).toEqual([
+      '0',
+      '[1-9]',
+      '_',
+      '?',
+      '_?',
+      '[0-9]',
+      '_?[0-9]',
+      '(_?[0-9])*',
+      '[1-9](_?[0-9])*',
+      ENTERO,
+    ]);
   });
 });
 
@@ -96,6 +124,21 @@ describe('el autómata', () => {
       trozos.forEach(({ dentro }, lugar) => {
         for (const otro of dentro) expect(otro).toBeLessThan(lugar);
       });
+    },
+  );
+
+  test.prop([expresion, texto])(
+    'los pasos que se dan salen de la lista y llevan a la siguiente',
+    (una, escrito) => {
+      const automata = thompson(leida(una));
+      const lista = pasea(automata, escrito).at(-1) ?? [];
+      for (const { rango } of clasesDe(automata)) {
+        const { dados, llegan, lista: otra } = avanza(automata, lista, rango[0]);
+        const suyos = dados.flatMap((lugar) => automata.pasos[lugar] ?? []);
+        expect(suyos.every(({ clase, de }) => clase === 'letra' && lista.includes(de))).toBe(true);
+        expect(suyos.map(({ a }) => a).sort((a, b) => a - b)).toEqual(llegan);
+        expect(llegan.every((estado) => otra.includes(estado))).toBe(true);
+      }
     },
   );
 

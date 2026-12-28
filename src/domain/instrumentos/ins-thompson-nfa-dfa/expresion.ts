@@ -40,7 +40,9 @@ export function leerExpresion(texto: string): Leida {
       if (hasta !== null) i = hasta.i;
       const rango: Rango = [letraDe(desde.letra), letraDe((hasta ?? desde).letra)];
       if (rango[0] > rango[1])
-        return { error: `En \`${desde.letra}-${hasta?.letra ?? ''}\` la primera va detrás de la segunda.` };
+        return {
+          error: `En ${enCodigo(`${desde.letra}-${hasta?.letra ?? ''}`)} la primera va detrás de la segunda.`,
+        };
       rangos.push(rango);
     }
     if (rangos.length === 0) return { error: 'Entre los corchetes no hay ninguna letra.' };
@@ -104,30 +106,74 @@ export function leerExpresion(texto: string): Leida {
   if (texto === '') return { error: 'Escribe una expresión.' };
   const todo = alternativa(0);
   if ('error' in todo) return todo;
-  return todo.i < letras.length ? { error: `Sobra «${letras[todo.i] ?? ''}».` } : { expresion: todo.e };
+  return todo.i < letras.length ? { error: 'Sobra un `)`.' } : { expresion: todo.e };
 }
 
-/** Como se escribiría, con los paréntesis que hacen falta. */
-export function escribirExpresion(e: Expresion): string {
-  const entre = (otra: Expresion, cuando: readonly Expresion['clase'][]): string =>
-    cuando.includes(otra.clase) ? `(${escribirExpresion(otra)})` : escribirExpresion(otra);
-  /** Al lado de otra solo estorba la raya: `a?b` se lee bien sin paréntesis. */
-  const alLado = (otra: Expresion): string =>
-    entre(otra, otra.clase === 'una-u-otra' && otra.b.clase === 'vacia' ? [] : ['una-u-otra']);
-  switch (e.clase) {
-    case 'vacia':
-      return '';
-    case 'letra':
-      return e.escrita.length === 1 && '\\()[]|*+?'.includes(e.escrita) ? `\\${e.escrita}` : e.escrita;
-    case 'seguidas':
-      return e.b.clase === 'repetida' && e.b.a === e.a
-        ? `${entre(e.a, ['seguidas', 'una-u-otra'])}+`
-        : `${alLado(e.a)}${alLado(e.b)}`;
-    case 'una-u-otra':
-      return e.b.clase === 'vacia'
-        ? `${entre(e.a, ['seguidas', 'una-u-otra'])}?`
-        : `${escribirExpresion(e.a)}|${escribirExpresion(e.b)}`;
-    case 'repetida':
-      return `${entre(e.a, ['seguidas', 'una-u-otra'])}*`;
-  }
+/** Una expresión escrita, y qué trozo de ella es la operación que se señala. */
+export interface Escrita {
+  readonly texto: string;
+  readonly trozo: readonly [desde: number, hasta: number] | null;
 }
+
+const junta = (...partes: readonly (string | Escrita)[]): Escrita =>
+  partes.reduce<Escrita>(
+    (va, parte) => {
+      const suya = typeof parte === 'string' ? { texto: parte, trozo: null } : parte;
+      const { length } = va.texto;
+      const corrido =
+        suya.trozo === null ? null : ([suya.trozo[0] + length, suya.trozo[1] + length] as const);
+      return { texto: va.texto + suya.texto, trozo: va.trozo ?? corrido };
+    },
+    { texto: '', trozo: null },
+  );
+
+/** `a?` es `a` o nada, y `a+` es una `a` y detrás las que sean. */
+const esOpcional = (e: Expresion): boolean => e.clase === 'una-u-otra' && e.b.clase === 'vacia';
+const esUnaOMas = (e: Expresion): boolean =>
+  e.clase === 'seguidas' && e.b.clase === 'repetida' && e.b.a === e.a;
+
+/**
+ * Como se escribiría, con los paréntesis que hacen falta para que al leerla salga la misma. Donde no hay nada pone `()`,
+ * y delante de las letras que en otros sitios son órdenes, una barra. `senalada` es la operación que se busca dentro.
+ */
+export function escribir(e: Expresion, senalada: Expresion | null = null): Escrita {
+  const parte = (otra: Expresion, conParentesis: boolean): Escrita =>
+    conParentesis ? junta('(', escribir(otra, senalada), ')') : escribir(otra, senalada);
+  const esAlternativa = (otra: Expresion): boolean => otra.clase === 'una-u-otra' && !esOpcional(otra);
+  /** Lo que lleva detrás un signo: si son varias cosas, van entre paréntesis. */
+  const conSigno = (otra: Expresion): Escrita =>
+    parte(otra, otra.clase === 'seguidas' || otra.clase === 'una-u-otra');
+  const suya = ((): Escrita => {
+    switch (e.clase) {
+      case 'vacia':
+        return junta('()');
+      case 'letra':
+        return junta(
+          e.escrita.length === 1 && '\\()[]{}|*+?.^$'.includes(e.escrita) ? `\\${e.escrita}` : e.escrita,
+        );
+      case 'seguidas':
+        return esUnaOMas(e)
+          ? junta(conSigno(e.a), { texto: '+', trozo: e.b === senalada ? [0, 1] : null })
+          : junta(
+              parte(e.a, esAlternativa(e.a)),
+              parte(e.b, esAlternativa(e.b) || (e.b.clase === 'seguidas' && !esUnaOMas(e.b))),
+            );
+      case 'una-u-otra':
+        return esOpcional(e)
+          ? junta(conSigno(e.a), { texto: '?', trozo: e.b === senalada ? [0, 1] : null })
+          : junta(escribir(e.a, senalada), '|', parte(e.b, esAlternativa(e.b)));
+      case 'repetida':
+        return junta(conSigno(e.a), '*');
+    }
+  })();
+  return e === senalada ? { ...suya, trozo: [0, suya.texto.length] } : suya;
+}
+export const escribirExpresion = (e: Expresion): string => escribir(e).texto;
+
+/** Con los espacios a la vista. */
+export const conEspacios = (texto: string): string => texto.replace(/\s/gu, '␣');
+/** Entre marcas de código, para contarlo. Lo que lleva un acento grave va entre comillas, que si no las rompe. */
+export const enCodigo = (texto: string): string => {
+  const visto = conEspacios(texto);
+  return visto.includes('`') ? `«${visto.replace(/[\\`*[\]]/gu, '\\$&')}»` : `\`${visto}\``;
+};

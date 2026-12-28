@@ -281,7 +281,13 @@
     grid-area: 2 / 2;
     grid-template-columns: repeat(var(--cuantas), minmax(0, 1fr));
     padding-inline: 1px;
-    text-align: center;
+  }
+
+  /* Con la letra al doble, «−4» es más ancho que su columna: que se salga por los dos lados, y no se parta. */
+  .sintesis__plano > p:nth-child(3) > small {
+    display: grid;
+    justify-content: center;
+    white-space: nowrap;
   }
 
   /* La pinza baja hasta coger el número que se elige. */

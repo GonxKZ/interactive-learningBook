@@ -117,9 +117,13 @@ Falta meter todo esto en la memoria de una IBM 704. Es una fila de palabras de 3
 
 La máquina ayudaba. Tenía instrucciones para llevar a los registros índice, y traer de ellos, dos trozos concretos de la palabra. Uno se llamaba la *dirección* (*address*) y el otro, el *decremento* (*decrement*), y los dos medían 15 bits. Lo que quedaba eran dos trozos de tres bits, el *prefijo* y la *etiqueta*, con el decremento en medio <F id="05-1979-mccarthy-hopl1-history-of-lisp" en="p. 4" />.
 
+Una lista de tres elementos no cabe en una palabra. En la lámina está `(A B C)` ya guardada, en unas cuantas de las ocho palabras que se ven. Prueba a llegar a la C empezando por la primera, y cuenta las que hay que leer.
+
 <Lamina id="lam-celda-cons-en-la-ibm-704" />
 
-Los nombres salen de ahí. McCarthy llama *register* a cualquier palabra de la memoria, y `car` son las siglas de «contenido de la parte de dirección del registro número tal», en inglés *Contents of the Address part of Register number*. `cdr` es lo mismo con el decremento. Hubo también un `cpr` y un `ctr`, para el prefijo y la etiqueta, y se abandonaron antes de publicar nada <F id="05-1979-mccarthy-hopl1-history-of-lisp" en="pp. 4 y 8" />. De la 704 ya no se acuerda casi nadie, y las dos palabras siguen en uso.
+Son tres. Dónde está la segunda solo lo dice la primera, y dónde está la tercera, la segunda. Da igual en qué orden hayan caído en la memoria. En el dibujo, la de la C está antes que la de la B, y la lista sigue siendo `(A B C)`.
+
+Los nombres de las dos operaciones salen de los dos trozos de la palabra. McCarthy llama *register* a cualquier palabra de la memoria, y `car` son las siglas de «contenido de la parte de dirección del registro número tal», en inglés *Contents of the Address part of Register number*. `cdr` es lo mismo con el decremento. Hubo también un `cpr` y un `ctr`, para el prefijo y la etiqueta, y se abandonaron antes de publicar nada <F id="05-1979-mccarthy-hopl1-history-of-lisp" en="pp. 4 y 8" />. De la 704 ya no se acuerda casi nadie, y las dos palabras siguen en uso.
 
 En C se puede imitar con enteros. La memoria son 2¹⁵ palabras, y `car` y `cdr` sacan cada uno sus quince bits:
 
@@ -160,6 +164,8 @@ Quien escribe el programa no lo nota. Las dos listas se comportan como si cada u
 
   </Respuesta>
 </Predice>
+
+En la lámina de antes, las dos listas que comparten son `(A B C)` y `(D B C)`. Haz que ocurra «Devolver una lista a mano» y mira en qué se convierte la segunda, sin que nadie haya tocado su primera celda.
 
 Para borrar una celda hay que saber que nadie más la usa, y eso no está escrito en la celda. Tampoco lo sabe la función que la borra, que ha recibido una lista y no tiene manera de averiguar quién más la tiene. En IPL y en la biblioteca de IBM, borrar era cosa del programador.
 
@@ -259,7 +265,7 @@ El programa de la salida tiene ocho celdas para que se agoten pronto. Suelta `(A
 
 <Codigo ejemplo="lisp/celdas-de-la-704" archivo="celdas.c" region="gasta" />
 
-Con cuatro celdas usadas quedaban cuatro, y la quinta que se pide hace saltar el ciclo. Vuelven cinco de las ocho, las cuatro que se acababan de gastar y la 102, la de la A. A las celdas 101 y 100 todavía se llega desde la otra lista, y al final de la salida `(B B C)` sigue entera.
+Con cuatro celdas usadas quedaban cuatro, y la quinta que se pide hace saltar el ciclo. Vuelven cinco de las ocho, las cuatro que se acababan de gastar y la 102, la de la A. A las celdas 101 y 100 todavía se llega desde la otra lista, y al final de la salida `(B B C)` sigue entera. En la lámina, «Recuperar lo que ya no usa nadie» es este mismo ciclo visto celda a celda, primero con las que se marcan y después con las que vuelven.
 
 En el artículo se llama *reclamation*, recuperación. En el laboratorio ya le decían *garbage collection*, recogida de basura, y en una nota de 1995 McCarthy cuenta que no se atrevió a ponerlo, o que no le dejaron quienes corregían los textos <F id="05-1960-mccarthy-recursive-functions-symbolic-expressions" en="nota 7, p. 27" />.
 
@@ -278,13 +284,15 @@ Con 15 000 celdas sale esto:
 | 13 500, nueve de cada diez | 1500 | 19 |
 | 14 850, noventa y nueve de cada cien | 150 | 199 |
 
-Lo que encarece un ciclo son las celdas vivas, y con la memoria casi llena el precio se dispara. En la última fila, además, 150 `cons` después hay que empezar otra vez. A los recolectores de ahora que recorren la memoria les pasa lo mismo, y por eso conviene dejarles sitio de sobra.
+Lo que encarece un ciclo son las celdas vivas, y con la memoria casi llena el precio se dispara. Con las ocho de la lámina la cuenta se hace con los dedos. En «Un ciclo que recupera una sola celda» hay siete vivas, y son siete visitas para marcar y ocho para recorrer, quince en total, por una celda. En la última fila, además, 150 `cons` después hay que empezar otra vez. A los recolectores de ahora que recorren la memoria les pasa lo mismo, y por eso conviene dejarles sitio de sobra.
 
 ## Que cada celda lleve su cuenta
 
 <Desarrolla tema="contar-referencias-o-recorrer" />
 
 McCarthy pensó en otra manera antes de decidirse. Cada celda puede llevar apuntado cuántas variables y cuántas celdas la señalan. Cuando una de ellas deja de hacerlo, se resta uno. Si la cuenta llega a cero, la celda está libre en ese mismo momento, y se resta uno también en las dos a las que apuntaba, que a lo mejor se quedan a cero. No hace falta esperar a que se agote la memoria. Eso sí, si se suelta de golpe una lista de miles de celdas, se recorren todas al soltarla.
+
+En «Si cada celda llevara su cuenta» la lámina lo hace con tres celdas. Se suelta `(A B C)`, la de la A vuelve en ese momento, y la de la B pasa de dos a uno y se queda.
 
 La descartó por el sitio. En la palabra quedaban seis bits, tres en el prefijo y tres en la etiqueta, y no estaban juntos. Con seis bits se cuenta hasta 63, y para tener más había que cambiar cómo se representaban las listas. En 1960, Collins publicó un sistema con cuentas en un ordenador de CDC, que tenía palabras de 48 bits <F id="05-1979-mccarthy-hopl1-history-of-lisp" en="p. 8" />.
 
@@ -302,7 +310,7 @@ Las dos ideas se reparten el trabajo de maneras opuestas:
 
 </Comparativa>
 
-La última fila no le preocupaba a nadie en 1960. En aquel sistema estaba prohibido que una lista acabase señalándose a sí misma, y solo con `cons` no se puede hacer <F id="05-1960-mccarthy-recursive-functions-symbolic-expressions" en="§4.a, pp. 23 a 25" />. Hoy es la razón por la que CPython, que cuenta, lleva además un recolector que recorre. Cómo se hacen las dos cosas sin parar el programa varios segundos está en <C id="recolectar-basura" />.
+La última fila no le preocupaba a nadie en 1960. En aquel sistema estaba prohibido que una lista acabase señalándose a sí misma, y solo con `cons` no se puede hacer <F id="05-1960-mccarthy-recursive-functions-symbolic-expressions" en="§4.a, pp. 23 a 25" />. En la lámina hay una lista así, la de «Si detrás de la C viniera la A», y al soltarla vuelven las tres celdas. Con cuentas, cada una seguiría teniendo a otra que la señala. Hoy esos círculos son la razón de que CPython, que cuenta, lleve además un recolector que recorre. Cómo se hacen las dos cosas sin parar el programa varios segundos está en <C id="recolectar-basura" />.
 
 ## La misma función, otra respuesta
 

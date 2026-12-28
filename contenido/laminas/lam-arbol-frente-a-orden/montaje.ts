@@ -309,7 +309,7 @@ const DELANTE: V3 = [0, SUELO, 3.7];
 
 /** Cada peldaño es una llamada, y se sube por ella. */
 function ordenes({ orden, llamadas, quien }: Estado): readonly Solido[] {
-  const huecos = LOS_SEIS.map((_, i): V3 => [DEL_ESTANTE + ((i % 3) - 1) * 6.5, SUELO, i < 3 ? -2.1 : 3.2]);
+  const huecos = LOS_SEIS.map((_, i): V3 => [DEL_ESTANTE + ((i % 3) - 1) * 6.5, SUELO, i < 3 ? -2.5 : 3.3]);
   const suyos = LOS_SEIS.flatMap((uno, i) => {
     const elegido = uno === orden;
     const [x, y, z] = elegido ? DELANTE : (huecos[i] ?? DELANTE);
@@ -442,7 +442,7 @@ function asignacion({ pasos, dados, i, cuanto }: Estado): readonly Solido[] {
     cajon,
     ...COMO_SE_DECIDIO.flatMap((cual, lugar) => {
       const [suX, suY, suZ] = sitios[lugar] ?? [0, 0, 0];
-      const enLaTarjeta: V3 = [suX, suY + GROSOR, suZ + 1.4];
+      const enLaTarjeta: V3 = [suX, suY + GROSOR, suZ + 1.8];
       const enLaCaja: V3 = [x + (lugar - 1) * 2, y + 1.2, z - 1.2];
       // Leer saca un valor de la caja; los otros dos lo meten.
       return flecha(

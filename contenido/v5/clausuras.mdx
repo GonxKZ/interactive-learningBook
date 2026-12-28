@@ -44,7 +44,7 @@ El 25 es la energía total. Las otras dos líneas son dos cuentas nuevas, la ene
 
 </Comparativa>
 
-Ese primer valor hace falta para poder contestar algo cuando no llega ninguno. A `reduce` se le puede no dar, y entonces empieza con el primer elemento de la lista, que si está vacía no existe:
+Ese primer valor hace falta para poder contestar algo cuando no llega ninguno. Se puede llamar a `reduce` sin él, y entonces empieza con el primer elemento de la lista, que si está vacía no existe:
 
 <Codigo ejemplo="clausuras/plegar-nada" archivo="vacia.py" />
 
@@ -136,7 +136,7 @@ El contador está en memoria pedida con `malloc`, porque tiene que durar más qu
 
 Nada en `struct llamada` avisa de que haya algo que liberar, y quien la recibe tampoco sabe si puede hacerlo ya, porque igual hay otra copia de la estructura en uso. Se puede mejorar el acuerdo añadiendo un tercer campo, un puntero a la función que libera el contexto, y seguirá siendo un acuerdo.
 
-### Una función que lleva a su variable en 8 bytes
+### Ocho bytes que llevan hasta la variable
 
 `qsort`, la función que ordena en la biblioteca de C, solo recibe el puntero, y no hay por dónde darle un contexto. Para esos casos GCC tiene una extensión, que es escribir una función dentro de otra:
 
@@ -148,13 +148,13 @@ Nada en `struct llamada` avisa de que haya algo que liberar, y quien la recibe t
 
 <Salida ejemplo="clausuras/anidadas-de-gcc" paso="dentro" />
 
-Las direcciones que empiezan por `0x7fffffff` son de la pila. En su propio marco, y con el programa en marcha, `main` ha escrito cuatro instrucciones. La primera solo marca que ahí se puede llegar con un salto. La segunda pone en un registro la dirección de `suma`, que en la salida es la `‹A›`, la tercera pone en otro la del trozo de marco en el que está `n`, y la última salta. A un trocito así se le llama *trampoline*, y como cada llamada a la función de fuera escribe el suyo, cada uno lleva a su `n`.
+Las direcciones que empiezan por `0x7fffffff` son de la pila. En su propio marco, y con el programa en marcha, `main` ha escrito cuatro instrucciones. La primera solo marca que ahí se puede llegar con un salto. La segunda pone en un registro la dirección de `suma`, que en la salida es la `‹A›`, la tercera pone en otro la del trozo de marco en el que está `n`, que es donde `suma` está compilada para buscarla, y la última salta. A un trocito así se le llama *trampoline*, y como cada llamada a la función de fuera escribe el suyo, cada uno lleva a su `n`.
 
 A cambio, la pila tiene que dejar que se ejecute lo que hay en ella, que es de lo que avisaba el enlazador:
 
 <Salida ejemplo="clausuras/anidadas-de-gcc" paso="permisos" />
 
-La `E` de `RWE` es el permiso que se le quita a la pila para que quien consiga meter bytes en un array no consiga también ejecutarlos, como viste en <C id="del-archivo-al-proceso" />. Un Mac con un M1 no lo da nunca, y para esas máquinas GCC sabe poner los trocitos en el montón, con `-ftrampoline-impl=heap` <F id="06-2026-gcc-using-gnu-compiler-collection" en="p. 297" />. Lo que no arregla ninguna de las dos maneras es cuánto dura la `n`. Si se guarda la dirección y se la llama cuando la función de fuera ya ha vuelto, dice el manual, se desata el infierno <F id="06-2026-gcc-using-gnu-compiler-collection" en="§6.12.4, p. 797" />.
+La `E` de `RWE` es el permiso que se le quita a la pila para que quien consiga meter bytes en un array no consiga también ejecutarlos, como viste en <C id="del-archivo-al-proceso" />. Un Mac con un M1 no lo da nunca. Para no depender de él, GCC tiene la opción `-ftrampoline-impl=heap`, que pone los trocitos en el montón, aunque el manual solo la promete en Linux y en los Mac con procesador de Intel <F id="06-2026-gcc-using-gnu-compiler-collection" en="p. 297" />. Lo que no arregla ninguna de las dos maneras es cuánto dura la `n`. Si se guarda la dirección y se la llama cuando la función de fuera ya ha vuelto, dice el manual, se desata el infierno <F id="06-2026-gcc-using-gnu-compiler-collection" en="§6.12.4, p. 797" />.
 
 ### C++ escribe la estructura por ti
 
@@ -290,7 +290,7 @@ En la lámina `contador` acaba de crear sus funciones en cinco lenguajes y todav
 
 <Lamina id="lam-clausura-en-cinco-lenguajes" />
 
-En Java no hay ninguno que seguir, porque el 3 está dentro del objeto, y en C hay uno. CPython tiene dos, el de la tupla y el de la celda. En Lua también son dos, el que va al enlace y el que sale del enlace hacia la ranura, y cuando `contador` vuelve y el 3 se muda queda solo el primero. En Rust hay uno si la variable es prestada y ninguno si se la ha llevado. Cada hilo es una lectura más de memoria en cada llamada, y también es lo que permite que dos funciones lleguen al mismo 3. Quien no tiene hilos no puede compartir, y el array de un elemento de Java era una manera de poner uno.
+En Java no hay ninguno que seguir, porque el 3 está dentro del objeto, y en C hay uno. CPython tiene dos, el de la tupla y el de la celda. En Lua también son dos, el que va al enlace y el que sale del enlace hacia la ranura, y cuando `contador` vuelve y el 3 se muda queda solo el primero. En Rust hay uno si la variable es prestada y ninguno si se la ha llevado. Cada hilo es una lectura más de memoria en cada llamada, y también es lo que permite que dos funciones lleguen al mismo 3. Donde no hay ninguno no se puede compartir, y el array de un elemento de Java era una manera de poner uno.
 
 C++ no está dibujado porque sus dos casos son los de Rust, `[n]` como `move` y `[&n]` como la prestada, con la diferencia de que nadie comprueba que la dirección siga valiendo. Con ellos son siete:
 
@@ -339,7 +339,7 @@ Después del bucle, en otra parte del archivo, alguien usa una variable que tamb
 
 En este archivo `i` es global, y las lambdas la buscan por su nombre. Con el bucle dentro de una función, `i` estaría en una celda, pero habría una sola para las tres y tampoco se salvarían del 2. En los dos casos hay una variable y tres funciones que la usan. En Lua, una variable declarada dentro del bucle sale de su ámbito en cada vuelta, el enlace se cierra ahí, y cada función se queda con la suya.
 
-Se arregla haciendo que haya tres variables, y las tres últimas líneas de la salida son tres maneras de conseguirlo:
+Se arregla dándole a cada botón su número, y las tres últimas líneas de la salida son tres maneras de hacerlo:
 
 <Codigo ejemplo="clausuras/bucle-de-funciones" archivo="tarde.py" region="arreglos" />
 

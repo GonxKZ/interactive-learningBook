@@ -5,13 +5,21 @@ import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import lamina from '#contenido/laminas/lam-strategy-en-cinco-formas/lamina.ts';
 import {
+  COLORES,
+  CUENTA,
   deUnoEnUno,
   estadoDelPaso,
+  FONDO,
   FORMAS,
-  montaje,
+  OPACIDAD,
+  porDondeVa,
   REPOSO,
-} from '#contenido/laminas/lam-strategy-en-cinco-formas/montaje.ts';
-import type { Estado, Forma } from '#contenido/laminas/lam-strategy-en-cinco-formas/montaje.ts';
+  resultado,
+  tablasDe,
+  TINTA,
+} from '#contenido/laminas/lam-strategy-en-cinco-formas/casos.ts';
+import type { Estado, Forma } from '#contenido/laminas/lam-strategy-en-cinco-formas/casos.ts';
+import { montaje } from '#contenido/laminas/lam-strategy-en-cinco-formas/montaje.ts';
 import type { Solido } from '#dominio/montaje/montaje.ts';
 
 const { solidos } = montaje(REPOSO);
@@ -83,7 +91,7 @@ describe('los caminos', () => {
       const altos = solidos
         .filter(({ id }) => id.startsWith(`fila-${forma}-`))
         .filter((uno) => mide(uno)[1] > 0.5);
-      expect([forma, altos.length]).toEqual([forma, deUnoEnUno(forma) ? 1 : 16]);
+      expect([forma, altos.length]).toEqual([forma, deUnoEnUno(REPOSO, forma) ? 1 : 16]);
     }
   });
 });
@@ -105,7 +113,7 @@ describe('lo que hay en la memoria', () => {
   it('ocupa lo que dijo el programa', () => {
     expect({
       function: bytes(/^function-(?:dato|hueco|gestor|invocador)/u),
-      curva: bytes(/^function-piso/u),
+      curva: bytes(/^function-piso-\d/u),
       puntero: bytes(/^virtual-puntero$/u),
       objeto: bytes(/^virtual-(?:de-quien|dato|relleno)$/u),
       lambda: bytes(/^plantilla-dato$/u),
@@ -120,14 +128,127 @@ describe('lo que hay en la memoria', () => {
   });
 });
 
-it('al seguir la llamada, cada hilo sale cuando se ha leído lo que dice adónde va', () => {
-  const pasos = lamina.recorridos.find(({ id }) => id === 'dos-lecturas')?.pasos ?? [];
-  const tendidos = pasos.map((_, paso) => {
-    const ahora: Estado = estadoDelPaso('dos-lecturas', paso);
-    return ['virtual-al-objeto', 'virtual-a-la-tabla', 'virtual-salta'].filter((hilo) => {
-      const suyo = buscar(hilo, montaje(ahora).solidos);
-      return suyo.forma === 'hilo' && suyo.radio > 0.01;
-    }).length;
+const pasosDe = (caso: string) =>
+  (lamina.recorridos.find(({ id }) => id === caso)?.pasos ?? []).map((paso, i) => ({
+    ...paso,
+    estado: estadoDelPaso(caso, i),
+  }));
+const hay = (cual: string, estado: Estado): boolean => montaje(estado).solidos.some(({ id }) => id === cual);
+const tendido = (hilo: string, estado: Estado): boolean => {
+  const suyo = montaje(estado).solidos.find(({ id }) => id === hilo);
+  return suyo?.forma === 'hilo' && suyo.radio > 0.01;
+};
+const loQueDice = (cual: string, estado: Estado): readonly string[] =>
+  (buscar(cual, montaje(estado).solidos).impresos ?? []).map(({ texto }) => texto);
+
+describe('al seguir una llamada', () => {
+  it('cada hilo sale cuando se ha leído lo que dice adónde va', () => {
+    const tendidos = pasosDe('dos-lecturas').map(
+      ({ estado }) =>
+        ['virtual-al-objeto', 'virtual-a-la-tabla', 'virtual-salta'].filter((hilo) => tendido(hilo, estado))
+          .length,
+    );
+    expect(tendidos).toEqual([1, 2, 3, 3]);
+    expect(pasosDe('por-dentro-de-function').map(({ estado }) => tendido('function-salta', estado))).toEqual([
+      false,
+      true,
+      true,
+      true,
+    ]);
   });
-  expect(tendidos).toEqual([1, 2, 3, 3]);
+
+  it('al llegar dice lo que ha salido, que es la cuenta hecha con el fondo, la tinta y la opacidad', () => {
+    expect([FONDO, TINTA, OPACIDAD]).toEqual([200, 100, 128]);
+    expect(resultado('opacidad')).toBe(Math.floor((200 * 127 + 100 * 128) / 255));
+    expect((['multiplicar', 'sumar', 'curva'] as const).map(resultado)).toEqual([78, 255, 39]);
+    for (const caso of ['dos-lecturas', 'por-dentro-de-function'])
+      expect(
+        loQueDice(`codigo-${caso === 'dos-lecturas' ? 'virtual' : 'function'}-dice`, estadoDelPaso(caso, 3)),
+      ).toEqual(['149']);
+    expect(loQueDice('codigo-function-dice', estadoDelPaso('no-cabe', 2))).toEqual(['39']);
+  });
+});
+
+describe('al poner otra mezcla', () => {
+  it('cada forma cambia lo suyo, y las anteriores se quedan cambiadas', () => {
+    const antes = REPOSO.puesta;
+    const cambiadas = pasosDe('poner-otra').map(({ estado }) =>
+      FORMAS.filter((forma) => estado.puesta[forma] !== antes[forma]),
+    );
+    expect(cambiadas.map((unas) => unas.length)).toEqual([1, 2, 3, 4, 5]);
+    expect(pasosDe('poner-otra').map(({ pieza }) => pieza)).toEqual([
+      'virtual',
+      'puntero',
+      'function',
+      'enum',
+      'plantilla',
+    ]);
+  });
+
+  it('el objeto que multiplica mide 8 bytes, y el que lleva la opacidad, 16', () => {
+    const renglones = (estado: Estado): number =>
+      ['virtual-de-quien', 'virtual-dato'].filter((uno) => hay(uno, estado)).length;
+    expect(8 * renglones(REPOSO)).toBe(enLaSalida('ocupa', 'objeto virtual, con la opacidad', 2));
+    expect(8 * renglones(estadoDelPaso('poner-otra', 0))).toBe(
+      enLaSalida('ocupa', 'objeto virtual, sin datos', 2),
+    );
+  });
+
+  it('en el switch solo hay un bucle levantado, y es al que apunta la palanca', () => {
+    for (const estado of [REPOSO, estadoDelPaso('poner-otra', 3)]) {
+      const { solidos: ahora } = montaje(estado);
+      const bucles = ['codigo-enum', 'enum-otro-0', 'enum-otro-1'].map((uno) => buscar(uno, ahora));
+      const altos = bucles.filter((uno) => mide(uno)[1] > 0.5);
+      expect(altos).toHaveLength(1);
+      expect(buscar('enum-palanca', ahora).en[2]).toBeCloseTo(altos[0]?.en[2] ?? Number.NaN, 9);
+    }
+    expect(loQueDice('enum-byte', REPOSO)).toEqual(['0']);
+    expect(loQueDice('enum-byte', estadoDelPaso('poner-otra', 3))).toEqual(['1']);
+  });
+});
+
+it('sin ninguna mezcla no se cambia ningún color, y cada forma dice lo que pasa', () => {
+  const final = pasosDe('sin-mezcla').at(-1)?.estado ?? REPOSO;
+  for (const forma of FORMAS) {
+    expect([forma, porDondeVa(final, forma)]).toEqual([forma, { hechos: 0, ahora: 0 }]);
+    expect([forma, hay(`${forma}-letrero`, final)]).toEqual([forma, true]);
+    expect([forma, tendido(`${forma}-salta`, final)]).toEqual([forma, false]);
+  }
+  expect(hay('codigo-plantilla', final)).toBe(false);
+});
+
+describe('con las mismas instrucciones', () => {
+  it('cada forma ha mezclado los colores que le da tiempo', () => {
+    const llevan = pasosDe('la-misma-fila').map(({ estado }) =>
+      FORMAS.map((forma) => porDondeVa(estado, forma).hechos),
+    );
+    expect(llevan).toEqual([
+      [0, 1, 1, 16, 16],
+      [6, 8, 8, 16, 16],
+      [13, 16, 16, 16, 16],
+      [16, 16, 16, 16, 16],
+    ]);
+  });
+
+  it('las de la derecha acaban la primera tanda con las que gasta la virtual en un color', () => {
+    const van = Math.ceil(COLORES * tablasDe(REPOSO, 'plantilla'));
+    expect(van).toBe(21);
+    expect(Math.floor(van / tablasDe(REPOSO, 'virtual'))).toBe(1);
+  });
+
+  it('pidiendo la fila entera, la virtual cuesta lo que dijo el programa y mezcla dieciséis a la vez', () => {
+    const [antes, despues] = pasosDe('por-filas').map(({ estado }) => estado);
+    if (antes === undefined || despues === undefined) throw new Error('faltan pasos');
+    expect(tablasDe(despues, 'virtual')).toBe(enLaSalida('llamadas', 'virtual-por-filas'));
+    expect(porDondeVa(antes, 'virtual')).toEqual({ hechos: 0, ahora: 0 });
+    expect(porDondeVa(despues, 'virtual')).toEqual({ hechos: 0, ahora: COLORES });
+    // Lo que se mira una vez por fila queda detrás de la cuenta.
+    const { solidos: ahora } = montaje(despues);
+    expect(buscar('virtual-puntero', ahora).en[2]).toBeLessThan(buscar('codigo-virtual', ahora).en[2] - 2);
+  });
+});
+
+it('la cuenta escrita es la del programa, sin la división', () => {
+  expect(CUENTA.opacidad.join('')).toBe('f*(255-c)+t*c');
+  expect(CUENTA.multiplicar).toEqual(['f*t']);
 });

@@ -3,6 +3,7 @@ import type { Lamina } from '#dominio/anatomia/lamina.ts';
 const NORVIG = '16_pap_1996_norvig_design_patterns_in_dynamic_programming';
 const ABI = '06-2026-itanium-cxx-abi';
 const CPP = '07-spec-2023-wg21-cpp23-n4950';
+const GAMMA = '16_pap_1993_gamma_helm_johnson_vlissides_design_patterns_ecoop';
 
 const lamina: Lamina = {
   id: 'lam-strategy-en-cinco-formas',
@@ -11,12 +12,16 @@ const lamina: Lamina = {
   omite: [
     'Los bytes son los de GCC 15 y su biblioteca en x86-64. Otra biblioteca puede dar a `std::function` otro tamaño y otro sitio para lo pequeño.',
     'Cada petición ocupa en el montículo algo más de lo que se pide, porque `malloc` añade su propia cabecera.',
-    'Cada tabla de un camino es una instrucción por color, y van contadas también las de mezclar. Son las de una fila de un millón con `-O3`. Con otra mezcla o con otro compilador salen otras.',
+    'Cada tabla de un camino es una instrucción por color, y van contadas también las de mezclar. Son las de multiplicar una fila de un millón con `-O3`. Con la opacidad o con otro compilador salen otras.',
+    'En las cuentas no se escribe la división entre 255, que la llevan todas menos la curva y la suma.',
   ],
   fuentes: [
     { recurso: NORVIG, lugar: 'pp. 15 y 16' },
     { recurso: ABI, lugar: '§2.5.2' },
     { recurso: CPP, lugar: '§22.10.17.3.2, párr. 15' },
+    { recurso: CPP, lugar: '§22.10.17.3.5, párr. 2' },
+    { recurso: CPP, lugar: '§9.7.1, párr. 8' },
+    { recurso: GAMMA, lugar: '§3.2, pp. 6 y 7' },
   ],
   piezas: [
     {
@@ -213,9 +218,9 @@ const lamina: Lamina = {
     {
       id: 'codigo',
       padre: null,
-      nombre: 'La multiplicación',
+      nombre: 'La cuenta',
       categoria: 'ilustracion',
-      queEs: 'El trabajo que había que hacer. Multiplicar dos números y dividir entre 255.',
+      queEs: 'El trabajo que había que hacer. Una multiplicación o dos, y una división entre 255.',
       porQue: 'Es lo mismo en las cinco formas.',
       sinElla: 'Solo quedaría el camino para llegar hasta ella.',
     },
@@ -311,12 +316,156 @@ const lamina: Lamina = {
   recorridos: [
     {
       id: 'dos-lecturas',
-      titulo: 'Lo que hay que mirar antes de saltar',
+      titulo: 'Se sigue la llamada de objeto en objeto',
       pasos: [
-        { pieza: 'virtual/puntero', texto: 'La fila recibe dónde está el objeto.' },
-        { pieza: 'virtual/objeto/tabla', texto: 'Lee sus primeros 8 bytes.' },
-        { pieza: 'virtual/tabla/con', texto: 'Va a la tabla y lee la tercera casilla.' },
-        { pieza: 'codigo', texto: 'Salta, mezcla un color y vuelve.' },
+        {
+          pieza: 'virtual/puntero',
+          texto: 'Le toca a un color. El fondo es 200 y la tinta, 100. La fila recibió dónde está el objeto.',
+        },
+        {
+          pieza: 'virtual/objeto/tabla',
+          texto: 'Primera lectura. Los 8 bytes de delante dicen dónde está la tabla de su clase.',
+        },
+        {
+          pieza: 'virtual/tabla/con',
+          texto: 'Segunda lectura. En la tercera casilla está la dirección del código, y se salta a ella.',
+        },
+        {
+          pieza: 'codigo',
+          texto:
+            'La función lee del objeto que la opacidad es 128 y hace la cuenta. Salen 149. La fila pasa al color siguiente y empieza otra vez.',
+        },
+      ],
+    },
+    {
+      id: 'por-dentro-de-function',
+      titulo: 'La misma llamada, por dentro de un `std::function`',
+      pasos: [
+        {
+          pieza: 'function/gestor',
+          texto: 'Antes de llamar mira que aquí no haya un 0. Un 0 quiere decir que no se ha guardado nada.',
+        },
+        {
+          pieza: 'function/invocador',
+          texto: 'Hay algo. Lee la dirección de quien sabe llamarlo y salta a ella.',
+        },
+        {
+          pieza: 'function/bufer',
+          texto:
+            'Esa función pequeña sabe que lo guardado es un número de 4 bytes. Va al hueco y lo lee, 128.',
+        },
+        { pieza: 'codigo', texto: 'Con el 128 hace la cuenta. Salen 149, igual que con el objeto.' },
+      ],
+    },
+    {
+      id: 'no-cabe',
+      titulo: 'Lo que se guarda no cabe en el hueco',
+      pasos: [
+        {
+          pieza: 'function/fuera',
+          texto:
+            'La mezcla es ahora una curva de tonos, una tabla de 256 bytes. El hueco es de 16, así que se pide memoria.',
+        },
+        { pieza: 'function/bufer', texto: 'En el hueco se queda la dirección, que son 8.' },
+        {
+          pieza: 'codigo',
+          texto:
+            'Hay un viaje más que antes, del hueco a la curva. Con una tinta de 100 se mira la casilla 100, y ahí pone 39.',
+        },
+        {
+          pieza: 'function/gestor',
+          texto: 'Alguien copia el `std::function`. Se piden otros 256 bytes y se copia la curva entera.',
+        },
+      ],
+    },
+    {
+      id: 'poner-otra',
+      titulo: 'Se pone otra mezcla',
+      pasos: [
+        {
+          pieza: 'virtual',
+          texto:
+            'Se crea un objeto que multiplica y se cambia el puntero. No tiene datos y mide 8 bytes. Con otra tabla se llega a otra cuenta, y la fila no se ha tocado.',
+        },
+        {
+          pieza: 'puntero',
+          texto:
+            'Se cambian los 8 bytes por la dirección de la función que suma. No hay nada más que cambiar.',
+        },
+        {
+          pieza: 'function',
+          texto:
+            'Se guarda una lambda que multiplica y no captura nada. El hueco se queda vacío, y las dos direcciones son otras.',
+        },
+        {
+          pieza: 'enum',
+          texto:
+            'El byte pasa de 0 a 1 y toca el segundo bucle, que ya estaba escrito. Si no lo estuviera, habría que abrir el `switch`.',
+        },
+        {
+          pieza: 'plantilla',
+          texto:
+            'Aquí no se cambia nada con el programa en marcha. Se usa la fila con otra mezcla en otra línea, y el compilador hace otro bucle.',
+        },
+      ],
+    },
+    {
+      id: 'sin-mezcla',
+      titulo: 'Nadie ha puesto ninguna mezcla',
+      pasos: [
+        {
+          pieza: 'function',
+          texto: 'Está vacío. Lo ve antes de llamar y lanza una excepción, `std::bad_function_call`.',
+        },
+        {
+          pieza: 'virtual',
+          texto:
+            'El puntero es 0. Se intenta leer la tabla en la dirección 0, y el sistema para el programa.',
+        },
+        {
+          pieza: 'puntero',
+          texto: 'También es 0. Se salta a la dirección 0, donde no hay código, y se para igual.',
+        },
+        {
+          pieza: 'enum',
+          texto:
+            'El byte trae un 7, de un archivo estropeado. No es ninguno de los tres, y la fila acaba sin haber cambiado ningún color.',
+        },
+        {
+          pieza: 'plantilla',
+          texto:
+            'Sin mezcla no se sabe qué bucle hay que escribir. No compila, así que no llega a ejecutarse.',
+        },
+      ],
+    },
+    {
+      id: 'la-misma-fila',
+      titulo: 'Las cinco a la vez, con las mismas instrucciones',
+      pasos: [
+        {
+          pieza: 'fila',
+          texto:
+            'Con 21 instrucciones cada una, las dos de la derecha han acabado los 16 colores. La virtual y el puntero llevan uno, y el `std::function`, ninguno.',
+        },
+        { pieza: 'fila', texto: 'Con 152, la virtual y el puntero van por la mitad.' },
+        { pieza: 'fila', texto: 'Con 304 acaban. Es catorce veces lo que gastó la plantilla.' },
+        { pieza: 'fila', texto: 'El `std::function` necesita 368.' },
+      ],
+    },
+    {
+      id: 'por-filas',
+      titulo: 'A la mezcla se le pide la fila entera',
+      pasos: [
+        {
+          pieza: 'virtual',
+          texto:
+            'Sigue siendo un objeto con funciones virtuales, pero el bucle lo lleva él dentro. Las dos lecturas y el salto se hacen una vez.',
+        },
+        {
+          pieza: 'virtual',
+          texto:
+            'Dentro del bucle el compilador ve la cuenta y mezcla dieciséis colores a la vez. Con filas de mil salen 1,4 instrucciones por color.',
+        },
       ],
     },
     {

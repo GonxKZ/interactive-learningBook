@@ -1,0 +1,274 @@
+@import '../formas/formas.css';
+
+@layer componentes {
+  .quien {
+    display: grid;
+    grid-template:
+      'pregunta clase' auto
+      'formas clase' auto
+      / minmax(0, 1fr) 7.5rem;
+    gap: var(--e3) var(--e4);
+  }
+
+  .quien code,
+  .quien-respuesta code {
+    padding: 0;
+    background: none;
+    font-size: 0.92em;
+  }
+
+  /* — Las fichas ———————————————————————————————————————————————————————————————— */
+
+  .quien-escrita {
+    display: flex;
+    gap: 0.375rem;
+    align-items: center;
+    min-block-size: 1.75rem;
+    font-family: var(--letra-codigo);
+    font-size: var(--letra-de-dato);
+    white-space: nowrap;
+  }
+
+  .quien-ficha {
+    display: grid;
+    box-sizing: border-box;
+    flex: none;
+    place-content: center;
+    block-size: 1.625rem;
+    min-inline-size: 1.625rem;
+    padding-inline: 0.25rem;
+    border: 1.5px solid var(--tinta);
+    background: var(--papel-elevado);
+    color: var(--tinta);
+    font-weight: var(--peso-fuerte);
+    line-height: 1;
+    translate: calc(var(--viene, 0rem) * (1 - clamp(0, var(--paso, var(--este, 1)) - var(--este, 1) + 1, 1)));
+  }
+
+  /* `a` es redonda y `b`, cuadrada. El 15 no es de la clase, y va sin ficha. */
+  .quien-ficha[data-cual='a'] {
+    border-color: var(--acento);
+    border-radius: 50%;
+    background: var(--acento);
+    color: var(--sobre-acento);
+  }
+
+  .quien-ficha[data-cual='b'] {
+    background: var(--tinta);
+    color: var(--papel-elevado);
+  }
+
+  .quien-ficha[data-cual='15'] {
+    border: 1px dashed var(--linea-firme);
+    font-weight: var(--peso-normal);
+  }
+
+  .quien-escrita > i {
+    min-inline-size: 1.75rem;
+    font-style: normal;
+    font-weight: var(--peso-fuerte);
+    text-align: center;
+  }
+
+  /* — Lo que se pregunta y las maneras de escribirlo ——————————————————————————————————— */
+
+  .quien-pregunta {
+    grid-area: pregunta;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--e3);
+    align-items: center;
+    min-block-size: 1.75rem;
+  }
+
+  .quien small {
+    color: var(--tinta-secundaria);
+    font-size: var(--letra-chica);
+    line-height: 1.3;
+  }
+
+  .quien-formas {
+    grid-area: formas;
+    display: grid;
+    gap: var(--e1);
+  }
+
+  .quien .quien-forma {
+    display: grid;
+    gap: 1px;
+    box-sizing: border-box;
+    min-block-size: 3.25rem;
+    padding: 2px var(--e2);
+    border-inline-start: 3px solid var(--linea);
+  }
+
+  .quien-forma > small > span {
+    color: var(--tinta);
+  }
+
+  .quien .quien-forma[data-actual] {
+    background: var(--acento-suave);
+  }
+
+  .quien .quien-forma:is([data-como='vale'], [data-como='detras']) {
+    border-inline-start-color: var(--tinta);
+  }
+
+  .quien .quien-forma[data-como='elegida'] {
+    border-inline-start: 5px solid var(--acento);
+    padding-inline-start: calc(var(--e2) - 2px);
+  }
+
+  .quien-forma[data-como='elegida'] > small > span {
+    font-weight: var(--peso-fuerte);
+  }
+
+  .quien-forma[data-como='no-vale'] > .quien-escrita > i {
+    text-decoration: line-through;
+    text-decoration-thickness: 2px;
+  }
+
+  .quien-forma:is([data-como='no-vale'], [data-como='no-se-prueba']) {
+    border-inline-start-style: dashed;
+  }
+
+  .quien-forma[data-como='no-se-prueba'] > .quien-escrita {
+    display: block;
+    color: var(--tinta-secundaria);
+    font-family: inherit;
+    line-height: 1.75rem;
+  }
+
+  /* — La clase ————————————————————————————————————————————————————————————————————— */
+
+  .quien-clase {
+    grid-area: clase;
+    align-self: start;
+    display: grid;
+    gap: var(--e2);
+    padding: var(--e2);
+    border: 1px solid var(--linea-firme);
+    background: var(--papel-hundido);
+  }
+
+  .quien-clase > p {
+    display: grid;
+    align-content: center;
+    min-block-size: var(--dedo);
+    font-size: var(--letra-de-dato);
+  }
+
+  .quien-funciones {
+    display: grid;
+    gap: var(--e1);
+  }
+
+  .quien-funcion {
+    display: grid;
+    box-sizing: border-box;
+    place-content: center;
+    min-block-size: 1.75rem;
+    border: 1px dashed var(--linea-firme);
+    color: var(--tinta-secundaria);
+    font-family: var(--letra-codigo);
+    font-size: var(--letra-de-dato);
+  }
+
+  .quien-funcion[data-esta] {
+    border: 1.5px solid var(--tinta);
+    background: var(--papel-elevado);
+    color: var(--tinta);
+    font-weight: var(--peso-fuerte);
+  }
+
+  .quien-funcion[data-mirada] {
+    outline: var(--trazo-firme) solid var(--acento);
+    outline-offset: 1px;
+  }
+
+  .quien-funcion[data-contesta] {
+    border-color: var(--acento);
+    background: var(--acento);
+    color: var(--sobre-acento);
+  }
+
+  /* — La respuesta ————————————————————————————————————————————————————————————————— */
+
+  .quien-respuesta {
+    display: grid;
+    min-block-size: 2.7em;
+    line-height: 1.35;
+  }
+
+  /* — A media página y en un teléfono, la clase encima y sus operadores en un renglón ————————— */
+
+  @container vista (max-width: 22rem) {
+    .quien {
+      grid-template: 'pregunta' auto 'clase' auto 'formas' auto / minmax(0, 1fr);
+      gap: var(--e2);
+    }
+
+    .quien-clase {
+      gap: 2px;
+      padding: 2px var(--e2) var(--e2);
+    }
+
+    .quien-funciones {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .quien .quien-forma {
+      min-block-size: 3rem;
+      padding-block: 0;
+    }
+
+    .quien-escrita {
+      gap: 0.25rem;
+      font-size: 0.75rem;
+    }
+
+    .quien-escrita > i {
+      min-inline-size: 1.5rem;
+    }
+
+    .quien-ficha {
+      block-size: 1.5rem;
+      min-inline-size: 1.5rem;
+    }
+  }
+
+  /* A media página, lo que pasa con cada una puede pedir dos renglones. */
+  @container vista (max-width: 17rem) {
+    .quien .quien-forma {
+      min-block-size: 3.75rem;
+    }
+
+    .quien-respuesta {
+      min-block-size: 4.05em;
+    }
+  }
+
+  /* Con la letra al doble, las fichas pasan a otro renglón si no caben. */
+  @container vista (max-width: 12rem) {
+    .quien-escrita {
+      flex-wrap: wrap;
+      white-space: normal;
+    }
+
+    .quien .quien-forma {
+      min-block-size: 8rem;
+    }
+
+    .quien-pregunta {
+      min-block-size: 5rem;
+    }
+
+    .quien-funciones {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .quien-respuesta {
+      min-block-size: 6.75em;
+    }
+  }
+}

@@ -254,6 +254,89 @@ const lamina: Lamina = {
         { pieza: 'segunda/marca', texto: 'El 14 cae después. La retirada no se ve, aunque ya esté hecha.' },
       ],
     },
+    {
+      id: 'crece-el-margen',
+      titulo: 'Cuando el reloj lleva rato sin ponerse en hora',
+      pasos: [
+        {
+          pieza: 'primera/espera',
+          texto: 'Recién puesto en hora, el margen es de 1 ms. La marca es 1, y se esperan 2 ms.',
+        },
+        {
+          pieza: 'primera/espera',
+          texto: 'A los quince segundos ha crecido a 4. Las mordazas se abren a 8 ms, y el canal, igual.',
+        },
+        {
+          pieza: 'primera/espera',
+          texto: 'A los veinte es de 5, y se esperan 10. Va más lento, y el orden sigue saliendo bien.',
+        },
+      ],
+    },
+    {
+      id: 'a-la-vez',
+      titulo: 'Si las dos están a medias a la vez',
+      pasos: [
+        {
+          pieza: 'primera/espera',
+          texto: 'Madrid ya tiene su marca, el 5, y lleva 1 ms esperando. No se lo ha dicho a nadie.',
+        },
+        {
+          pieza: 'segunda/intervalo',
+          texto: 'En Bogotá empieza la retirada, y su reloj, que va uno atrasado, dice que entre −4 y 4.',
+        },
+        {
+          pieza: 'segunda/marca',
+          texto: 'Su marca es 4 y queda delante. Está bien así, porque la otra no había terminado.',
+        },
+      ],
+    },
+    {
+      id: 'se-apaga-madrid',
+      titulo: 'Se apaga Madrid mientras espera',
+      pasos: [
+        {
+          pieza: 'primera',
+          texto: 'Se apaga en el 4. La marca está escrita en las copias, y nadie ha recibido respuesta.',
+        },
+        {
+          pieza: 'primera/respuesta',
+          texto:
+            'Segundos después sigue otra copia. El 5 ha pasado hace mucho, así que contesta sin esperar.',
+        },
+      ],
+    },
+    {
+      id: 'reloj-estropeado',
+      titulo: 'Con un reloj que miente',
+      pasos: [
+        {
+          pieza: 'primera/respuesta',
+          texto: 'Madrid lo hace todo bien. Pone un 5, espera, y contesta en el 8.',
+        },
+        {
+          pieza: 'segunda/intervalo',
+          texto: 'El reloj de Bogotá va nueve atrasado y cree que como mucho cuatro. El 9 se queda fuera.',
+        },
+        {
+          pieza: 'segunda/marca',
+          texto: 'La retirada ha ocurrido después y lleva un 4. De nada ha servido la espera.',
+        },
+      ],
+    },
+    {
+      id: 'leer-antes-de-tiempo',
+      titulo: 'Pedir una hora que no ha llegado',
+      pasos: [
+        {
+          pieza: 'lectura',
+          texto: 'Piden las cuentas a la hora 10 cuando va por el 4. Aún puede confirmarse algo con un 6.',
+        },
+        {
+          pieza: 'lectura',
+          texto: 'La copia espera hasta saber que no le falta nada de antes del 10, y entonces contesta.',
+        },
+      ],
+    },
   ],
   omite: [
     'Los votos y las copias. Las dos transacciones pasan por la confirmación en dos fases y por Paxos.',

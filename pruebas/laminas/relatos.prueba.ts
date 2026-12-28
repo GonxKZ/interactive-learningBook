@@ -155,7 +155,6 @@ const SIN_CONTAR = [
   'lam-envoltorio-fuerte',
   'lam-escritura-en-gfs',
   'lam-espacios-de-plpp',
-  'lam-espera-de-commit',
   'lam-estado-de-un-cuerpo-rigido',
   'lam-estados-de-una-tarea',
   'lam-estados-del-disyuntor',

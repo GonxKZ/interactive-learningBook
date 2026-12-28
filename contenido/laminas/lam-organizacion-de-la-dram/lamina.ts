@@ -24,7 +24,7 @@ const lamina: Lamina = {
   fuentes: [
     salp('§2, pp. 2-4, figuras 1 a 6 y tabla 1'),
     rowhammer('§2, pp. 2-3, figura 2'),
-    drepper('§2.1.2 a §2.2.3, pp. 5-10'),
+    drepper('§2.1.2 a §2.2.3, pp. 5-10; §3.5.2, pp. 34-35'),
     latencia('§2, pp. 3-4'),
     clase('diapositivas 98 a 124'),
   ],

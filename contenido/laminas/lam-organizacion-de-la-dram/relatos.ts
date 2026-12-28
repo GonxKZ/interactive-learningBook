@@ -55,7 +55,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'No hay otro camino',
         parrafos: [
-          'Lo que no pase por una de ellas ni entra en el módulo ni sale de él. Sesenta y cuatro son de [datos](canal/datos), y por cada una pasa un bit en cada viaje. Por las demás llegan las [órdenes y las direcciones](canal/ordenes), el reloj y la alimentación.',
+          'Sesenta y cuatro son de [datos](canal/datos), y por cada una pasa un bit en cada viaje. Por las demás llegan las [órdenes y las direcciones](canal/ordenes), el reloj y la alimentación.',
         ],
       },
       {
@@ -257,13 +257,13 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Con qué elige',
         parrafos: [
-          'De los diez [bits de columna](direccion/columna) usa siete, que distinguen 128 grupos de 64. Los otros tres dicen por cuál de los ocho viajes se empieza.',
+          'De los diez [bits de columna](direccion/columna) usa siete, que distinguen 128 grupos de 64. Los otros tres deciden en qué orden salen.',
         ],
       },
       {
         titulo: 'Por qué la columna llega después que la fila',
         parrafos: [
-          'Porque viaja por las mismas patas, en otra orden, y así el chip necesita la mitad.{drepper §2.1.3, p. 7} De paso, si la lectura siguiente cae en la misma [fila](fila) basta con mandar otra columna, y [no hay nada que abrir](caso:leer-de-la-fila-abierta).',
+          'Porque viaja por las mismas patas, en una orden aparte, y así el chip necesita la mitad.{drepper §2.1.3, p. 7} De paso, si la lectura siguiente cae en la misma [fila](fila) basta con mandar otra columna, y [no hay nada que abrir](caso:leer-de-la-fila-abierta).',
         ],
       },
     ],
@@ -368,7 +368,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'En la lámina pasa enterrado, por debajo de los pilares, y si lo ves encendido es que la fila está abierta. Es el cable que la recorre y hace que todos sus [transistores](transistor) conduzcan o corten.{salp §2.1 y figura 4, p. 3} Para que llegue con fuerza al otro lado, en cada [tesela](tesela) hay unos transistores que lo refuerzan.{salp §2.3 y figura 5, p. 4}',
+          'Es el cable que recorre la fila y hace que todos sus [transistores](transistor) conduzcan o corten.{salp §2.1 y figura 4, p. 3} En la lámina pasa enterrado, por debajo de los pilares, y si lo ves encendido es que la fila está abierta. Para que llegue con fuerza al otro lado, en cada [tesela](tesela) hay unos transistores que lo refuerzan.{salp §2.3 y figura 5, p. 4}',
         ],
       },
       {
@@ -425,7 +425,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         titulo: 'Cómo se queda sin ella',
         parrafos: [
           'Al [leerlo](caso:leer-con-el-banco-cerrado), porque cuando se abre su fila reparte la carga con la [línea de bit](linea-de-bit) y se queda a medias. Por un momento el dato no está en él, hasta que el amplificador se la devuelve por el mismo cable.',
-          'Y [aunque nadie lo toque](caso:refrescar) la va perdiendo por el [transistor](transistor), que ni cortando aísla del todo. La especificación de DDR3 garantiza que aguanta 64 ms, y antes de ese plazo hay que rellenarlo.{rowhammer §2.4, p. 3} Si mientras tanto [abren sin parar la fila de al lado](caso:martillear), se vacía más deprisa y puede no llegar al refresco.{rowhammer §6.2, p. 7}',
+          'Además, [sin que nadie lo toque](caso:refrescar) la va perdiendo a través del [transistor](transistor), también cuando corta. La especificación de DDR3 garantiza que aguanta 64 ms, y antes de ese plazo hay que rellenarlo.{rowhammer §2.4, p. 3} Si mientras tanto [abren sin parar la fila de al lado](caso:martillear), se vacía más deprisa y puede no llegar al refresco.{rowhammer §6.2, p. 7}',
         ],
       },
       {
@@ -504,7 +504,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'El [controlador](controlador) solo dice «refresca». Qué fila toca lo sabe el chip, que lleva la cuenta aquí y avanza solo.{drepper §2.2.3, p. 10} En la lámina no está dibujado.',
+          'El [controlador](controlador) solo dice «refresca». Qué fila toca lo sabe el chip, que lleva la cuenta en este contador, sin dibujar en la lámina, y avanza solo.{drepper §2.2.3, p. 10}',
           'Le llega [una orden cada 7,8 µs](caso:refrescar), que son 8192 en 64 ms, y como el rango tiene 262 144 filas, a cada orden le tocan 32 de media, cuatro por banco.',
         ],
       },
@@ -516,7 +516,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Antes de abrir otra fila, este circuito deja las [líneas de bit](linea-de-bit) a 0,75 V, la mitad de la alimentación.{salp §2.1 y figura 4, p. 3} No está dibujado. Hace falta porque un empujón muy pequeño solo se nota partiendo de un punto conocido, justo entre el 0 y el 1. Si no, la línea recordaría la fila anterior y el [amplificador](amplificador) leería cualquier cosa.',
+          'Antes de abrir otra fila, un circuito que aquí no se ha dibujado deja las [líneas de bit](linea-de-bit) a 0,75 V, la mitad de la alimentación.{salp §2.1 y figura 4, p. 3} Hace falta porque un empujón muy pequeño solo se nota partiendo de un punto conocido, justo entre el 0 y el 1. Si no, la línea recordaría la fila anterior y el [amplificador](amplificador) leería cualquier cosa.',
         ],
       },
       {
@@ -609,7 +609,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Con estos quince bits se elige una de las 32 768 filas de un banco. Viajan primero, con la orden de abrir, y se quedan en el [registro de fila](registro-de-fila).',
+          'En el reparto de la lámina son los quince de arriba, y eligen una de las 32 768 filas de un banco. Al recorrer en orden los 8 KiB que caben en una [fila](fila) solo cambian los trece de abajo, que son los de la columna y el byte, así que basta con abrirla una vez. El número se lo queda el [registro de fila](registro-de-fila).',
         ],
       },
     ],
@@ -620,7 +620,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Tres bits que eligen uno de los ocho [bancos](banco). Si cambian de una petición a la siguiente, las dos caen en bancos distintos y se atienden solapadas.',
+          'Estos tres van justo debajo de los de fila. Cuando se acaba una fila cambian ellos, y lo siguiente está en otro de los ocho [bancos](banco), que ha podido abrir la suya mientras se leía la anterior. Al primero no se vuelve hasta haber leído 64 KiB.',
           'AMD publica qué bits de la dirección usa para esto. Intel no lo hacía en 2014, y los autores de RowHammer averiguaron una parte probando.{rowhammer §4, p. 3, nota 4}',
         ],
       },
@@ -632,7 +632,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Son diez bits y eligen dentro de la fila abierta, los siete altos una de sus 128 líneas de caché, y los tres bajos, por cuál de los ocho viajes empezar. Viajan después que los de fila y por las mismas patas, así que el chip necesita la mitad.{drepper §2.1.3, p. 7}',
+          'Los siete de arriba eligen una de las 128 líneas de caché de la fila abierta. Los tres de abajo no cambian lo que llega, porque la [línea](linea-de-cache) viene entera de todas formas, pero dicen por cuál de los ocho viajes se empieza, y así el controlador puede pedir primero el trozo que el programa está esperando.{drepper §3.5.2, pp. 34-35}',
         ],
       },
     ],

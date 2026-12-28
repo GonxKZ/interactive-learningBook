@@ -163,7 +163,7 @@ function palabra({ decremento, direccion, marca = false }: Palabra, luz: Luz): r
   const vale = { prefijo: marca ? 0o4 : 0, decremento, etiqueta: 0, direccion } as const;
   let desde = 1.9 - ANCHO_DE_LA_PALABRA / 2;
   return [
-    caja('palabra', 'palabra', [0, 0, Z.palabra], [ANCHO_DE_LA_PALABRA + 5.4, SUELO, 6.2], 'carton', {
+    caja('palabra', 'palabra', [0, 0, Z.palabra - 0.25], [ANCHO_DE_LA_PALABRA + 5.4, SUELO, 6.7], 'carton', {
       luz: luz('palabra') * 0.5,
     }),
     // De qué celda es.
@@ -197,7 +197,7 @@ function palabra({ decremento, direccion, marca = false }: Palabra, luz: Luz): r
         caja(
           `nombre-${id}`,
           null,
-          [centro, SUELO, Z.palabra - 2.25],
+          [centro, SUELO, Z.palabra - 2.55],
           [anchoDeLetra(nombre, 1.3), 0.02, 1.3],
           'carton',
           { impresos: [letra(nombre, 1.3, [0, 0], { letra: 'interfaz' })] },
@@ -210,7 +210,7 @@ function palabra({ decremento, direccion, marca = false }: Palabra, luz: Luz): r
             pieza: id,
             forma: 'vaso',
             en: [x0 + (i + 0.5) * BIT, SUELO + 0.12, Z.palabra - 0.45],
-            mide: [1, 0.7, 1],
+            mide: [1, 0.6, 1],
             pared: 0.12,
             lleno: uno ? 1 : 0,
             material: 'papel',
@@ -256,7 +256,8 @@ function celdas({ memoria: palabras }: Estado, luz: Luz): readonly Solido[] {
         tono: cual % 2 === 0 ? 0.1 : -0.1,
         luz: suya * 0.5,
       }),
-      caja(`sitio-${String(cual)}`, null, [x, 0, Z.celdas + 1.95], [3.6, 0.42, 1.1], 'carton', {
+      // Debajo de la mitad izquierda: de la otra sale el hilo que va al átomo.
+      caja(`sitio-${String(cual)}`, null, [x - 1, 0, Z.celdas + 1.95], [3.6, 0.42, 1.1], 'carton', {
         impresos: [letra(enOctal(donde(cual)), 0.95)],
       }),
       // El signo, que aquí es la marca.

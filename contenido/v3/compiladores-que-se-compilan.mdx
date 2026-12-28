@@ -30,11 +30,11 @@ Eso cabe en una función:
 
 La primera condición dice que un compilador solo se puede ejecutar si está en el lenguaje de la máquina que hay delante. La segunda, que solo traduce lo que sabe leer. Con esas dos se puede comprobar en un papel si un plan para conseguir un compilador funciona, antes de escribir una línea.
 
-El dibujo tiene un defecto. Cuando se encadenan varias compilaciones las T se van a lo ancho y se enredan, y por eso David Wheeler, que sale más adelante, usó otro en su tesis. Cuenta allí que Niklaus Wirth también las había quitado de su libro de compiladores de 1996 <F id="05-2009-wheeler-diverse-double-compiling" en="§4.1, p. 32" />. En la lámina hay cuatro historias de este capítulo, y cada una guarda planes buenos y planes malos. Empieza por la mudanza de BCPL. Toca los dos que no funcionan, el de copiar demasiado pronto y el del compilador de otro lenguaje, y busca en las letras cuál de las dos condiciones ha fallado en cada uno.
+El dibujo tiene un defecto. Cuando se encadenan varias compilaciones las T se van a lo ancho y se enredan, y por eso David Wheeler, que sale más adelante, usó otro en su tesis. Cuenta allí que Niklaus Wirth también las había quitado de su libro de compiladores de 1996 <F id="05-2009-wheeler-diverse-double-compiling" en="§4.1, p. 32" />. En la lámina hay cuatro historias de este capítulo, y cada una guarda planes buenos y planes malos. Empieza por la mudanza de BCPL. Hay tres planes que no funcionan, copiar demasiado pronto, usar un compilador de otro lenguaje y llevarse a la máquina nueva solo la fuente. Tócalos y busca en las letras cuál de las dos condiciones ha fallado en cada uno.
 
 <Lamina id="lam-diagramas-en-t" />
 
-El compilador que se copia demasiado pronto falla por la primera. Su pie dice A, y la máquina es la B. Con el de C falla la segunda, porque la fuente está en BCPL y él lee otra cosa. En las demás bandejas nadie se equivoca con las letras, y aun así hay planes que acaban mal. Para verlo hay que mirar los archivos por dentro, y eso ya no cabe en una T. Lo que queda de capítulo es ir despacio por las cuatro.
+El compilador que se copia demasiado pronto falla por la primera. Su pie dice A, y la máquina es la B. Con el de C falla la segunda, porque la fuente está en BCPL y él lee otra cosa. Con la fuente sola no falla ninguna de las dos, porque en la B no hay ningún compilador al que preguntarle nada. En las demás bandejas nadie se equivoca con las letras, y aun así hay planes que acaban mal. Para verlo hay que mirar los archivos por dentro, y eso ya no cabe en una T. Lo que queda de capítulo es ir despacio por las cuatro.
 
 ## Mudarse de máquina
 
@@ -275,6 +275,12 @@ Lo primero que se le ocurre a uno es compilar con él la fuente y comparar lo qu
 <Salida ejemplo="compiladores-que-se-compilan/arroba" paso="aparte" />
 
 Aquí se ha hecho con dos. `aparte` es lo que sale de la primera compilación, y sus bytes no son los de `tres`. `comprobado` es lo que sale de la segunda, y coincide con `tres`, que estaba limpio. Con `bisnieto` no coincide. Dentro de `bisnieto` hay algo que no viene de `arroba.arr`.
+
+Hasta ahora el dudoso se había compilado a sí mismo, y no siempre es así. A menudo lo ha hecho la versión anterior. Para probarlo le he puesto a arroba una línea más, con la que escribe el número de la versión delante de todo lo que traduce. `nuevo` es esa segunda versión, compilada por `tres`, que todavía no escribe ningún número.
+
+<Salida ejemplo="compiladores-que-se-compilan/arroba" paso="version-de-antes" />
+
+La primera línea es lo que pone ahora delante de cualquier programa. Cuando `nuevo` compila su propia fuente sale `el-mismo`, que lleva el número dentro, y como `nuevo` no lo lleva los dos son distintos sin que haya ninguna trampa. El que coincide es `por-fuera`. Para hacerlo, el segundo compilador ha empezado por la fuente de la primera versión, que es `arroba.arr`, y lo que ha salido ha compilado la fuente de la segunda. Wheeler llama padre al compilador con el que se hizo el dudoso, y pide las dos fuentes, la del padre y la suya <F id="05-2009-wheeler-diverse-double-compiling" en="§4.2, pp. 33 y 34" />.
 
 El segundo compilador no tiene que ser bueno. Puede ser lentísimo, y puede llevar incluso una trampa, siempre que no afecte a esta prueba <F id="05-2009-wheeler-diverse-double-compiling" en="§4.2 y §4.3, pp. 35 y 36" />. Lo que no puede estar tocado es lo que comparten los dos caminos. En este ejemplo los dos acaban en el mismo gcc, y si la trampa estuviera en él la llevarían `tres` y `comprobado`, y coincidirían. Wheeler pone en la lista de lo que hay que dar por bueno el ordenador en el que se hace la prueba, el programa que compara y las herramientas con las que se consiguen los archivos <F id="05-2009-wheeler-diverse-double-compiling" en="§4.3, p. 35" />.
 

@@ -1,0 +1,38 @@
+{
+  "id": "reenvio-perfecto/combinaciones",
+  "huella": "3bec21bffd2528ae7cd5677105cf774488ef9046a65ebbb2604e6585f2c4b405",
+  "huellas": {
+    "manifiesto": "84d520fa0705d15ab3bd1326d6a0106808b892fe4c33da0bd0822fa0aab7e31d",
+    "archivos": [
+      {
+        "nombre": "combinaciones.cpp",
+        "huella": "e3a32768377960dd2af80364d13f05bc4adf255e5400811675ae6779dac4e2ff"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-25T07:10:48.760Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "gcc",
+      "orden": "g++ -std=c++23 -Wall -Wextra combinaciones.cpp -o p && ./p",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "T\nazul | Maleta | Maleta | copia | copia | mueve | mueve\nfija | Maleta | Maleta | copia | copia | mueve | mueve\ntemporal | Maleta | Maleta | nada | copia | mueve | mueve\nmovida | Maleta | Maleta | mueve | copia | mueve | mueve\nT&\nazul | Maleta | Maleta& | nada | copia | mueve | mueve\nfija | Maleta const | Maleta const& | nada | copia | copia | copia\ntemporal | no entra\nmovida | no entra\nT const&\nazul | Maleta | Maleta const& | nada | copia | no compila | copia\nfija | Maleta | Maleta const& | nada | copia | no compila | copia\ntemporal | Maleta | Maleta const& | nada | copia | no compila | copia\nmovida | Maleta | Maleta const& | nada | copia | no compila | copia\nT&&\nazul | Maleta& | Maleta& | nada | copia | copia | mueve\nfija | Maleta const& | Maleta const& | nada | copia | copia | copia\ntemporal | Maleta | Maleta&& | nada | copia | mueve | mueve\nmovida | Maleta | Maleta&& | nada | copia | mueve | mueve\nT const&&\nazul | no entra\nfija | no entra\ntemporal | Maleta | Maleta const&& | nada | copia | no compila | copia\nmovida | Maleta | Maleta const&& | nada | copia | no compila | copia\n",
+      "errores": ""
+    },
+    {
+      "id": "clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra combinaciones.cpp -o p && ./p",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "T\nazul | Maleta | Maleta | copia | copia | mueve | mueve\nfija | Maleta | Maleta | copia | copia | mueve | mueve\ntemporal | Maleta | Maleta | nada | copia | mueve | mueve\nmovida | Maleta | Maleta | mueve | copia | mueve | mueve\nT&\nazul | Maleta | Maleta& | nada | copia | mueve | mueve\nfija | Maleta const | Maleta const& | nada | copia | copia | copia\ntemporal | no entra\nmovida | no entra\nT const&\nazul | Maleta | Maleta const& | nada | copia | no compila | copia\nfija | Maleta | Maleta const& | nada | copia | no compila | copia\ntemporal | Maleta | Maleta const& | nada | copia | no compila | copia\nmovida | Maleta | Maleta const& | nada | copia | no compila | copia\nT&&\nazul | Maleta& | Maleta& | nada | copia | copia | mueve\nfija | Maleta const& | Maleta const& | nada | copia | copia | copia\ntemporal | Maleta | Maleta&& | nada | copia | mueve | mueve\nmovida | Maleta | Maleta&& | nada | copia | mueve | mueve\nT const&&\nazul | no entra\nfija | no entra\ntemporal | Maleta | Maleta const&& | nada | copia | no compila | copia\nmovida | Maleta | Maleta const&& | nada | copia | no compila | copia\n",
+      "errores": ""
+    }
+  ]
+}

@@ -157,7 +157,7 @@ describe('las piezas', () => {
     expect(explica(tras({}), 'victima')).toBe('Todavía no ha empezado ninguna ronda.');
     expect(explica(tras({}, preparar), 'victima')).toBe('Está a punto de leer una de las líneas.');
     const leida = tras({}, preparar, actuar);
-    expect(valor(leida, 'victima')).toBe('ha leído');
+    expect(valor(leida, 'victima')).toBe('ha leído una');
     expect(explica(leida, 'victima')).not.toContain('2');
     expect(motor.examinar(leida, 'victima')?.relaciones.map(({ hacia }) => hacia)).toEqual(['cache']);
   });

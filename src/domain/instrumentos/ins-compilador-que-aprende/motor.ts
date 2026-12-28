@@ -224,24 +224,19 @@ function examinar(estado: Estado, id: IdPieza): PiezaViva | null {
       };
     case 'comparacion': {
       const ultima = estado.comparaciones.at(-1);
+      if (ultima === undefined) return null;
       return {
         id,
         padre: null,
         nombre: 'La comparación',
-        valor:
-          ultima === undefined
-            ? 'ninguna todavía'
-            : `${conComillas(ultima.uno)} y ${conComillas(ultima.otro)}, ${ultima.iguales ? 'iguales' : 'distintos'}`,
+        valor: `${conComillas(ultima.uno)} y ${conComillas(ultima.otro)}, ${ultima.iguales ? 'iguales' : 'distintos'}`,
         explicacion: 'Lo que dice `cmp`, que mira dos archivos byte a byte.',
         partes: [],
-        relaciones:
-          ultima === undefined
-            ? []
-            : [ultima.uno, ultima.otro].map((nombre) => ({
-                tipo: 'describe',
-                hacia: `estante/${nombre}`,
-                explicacion: 'Es uno de los dos.',
-              })),
+        relaciones: [ultima.uno, ultima.otro].map((nombre) => ({
+          tipo: 'describe',
+          hacia: `estante/${nombre}`,
+          explicacion: 'Es uno de los dos.',
+        })),
       };
     }
     default:
@@ -249,11 +244,16 @@ function examinar(estado: Estado, id: IdPieza): PiezaViva | null {
   }
 }
 
-const RAICES = ['fuentes', 'estante', 'comparacion'] as const;
+/** La comparación no está hasta que se hace la primera. */
+const raices = ({ comparaciones }: Estado): readonly IdPieza[] => [
+  'fuentes',
+  'estante',
+  ...(comparaciones.length === 0 ? [] : ['comparacion']),
+];
 
 const todas = (estado: Estado): readonly IdPieza[] => {
   const con = (id: IdPieza): readonly IdPieza[] => [id, ...(examinar(estado, id)?.partes ?? []).flatMap(con)];
-  return RAICES.flatMap(con);
+  return raices(estado).flatMap(con);
 };
 
 const cambiadas = (antes: Estado, ahora: Estado): readonly IdPieza[] =>
@@ -409,7 +409,7 @@ export const motor: Motor<Configuracion, Estado, Accion, Suceso> = {
         return { texto: suceso.porque };
     }
   },
-  piezas: () => RAICES,
+  piezas: raices,
   examinar,
   invariantes: [
     {

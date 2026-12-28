@@ -101,6 +101,15 @@ describe('comparar', () => {
     );
   });
 
+  it('hasta que no se comparan dos, no hay nada que mirar', () => {
+    const inicial = escena('dos-caminos');
+    expect(motor.piezas(inicial)).toEqual(['fuentes', 'estante']);
+    expect(motor.examinar(inicial, 'comparacion')).toBeNull();
+    const { estado } = hacer(inicial, { tipo: 'compara', uno: 'otro', otro: 'dudoso' });
+    expect(motor.piezas(estado)).toContain('comparacion');
+    expect(motor.examinar(estado, 'comparacion')?.valor).toBe('`otro` y `dudoso`, distintos');
+  });
+
   it('no repite ni compara uno consigo mismo', () => {
     const { textos, estado } = hacer(
       escena('dos-caminos'),

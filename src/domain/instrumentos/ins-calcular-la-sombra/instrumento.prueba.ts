@@ -129,6 +129,11 @@ describe('las piezas', () => {
     ]);
   });
 
+  it('el acceso dice a cuánto está del principio de `a`, también por delante', () => {
+    expect(valor(inicio, 'acceso')).toBe('4 bytes desde `a + 12`');
+    expect(valor(motor.iniciar(accion(13, -16, 1)), 'acceso')).toBe('1 byte desde `a - 16`');
+  });
+
   it('la cuenta se rellena al hacerla', () => {
     expect(valor(inicio, 'cuenta')).toBe('por hacer');
     expect(valor(inicio, 'cuenta/entre-ocho')).toBe('sin calcular');

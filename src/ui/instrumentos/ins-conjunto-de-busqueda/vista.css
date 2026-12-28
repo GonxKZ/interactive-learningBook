@@ -202,14 +202,23 @@
     }
   }
 
+  /* En el teléfono más estrecho, el paso se lleva más ancho: le bastan dos renglones, y la lista entra en la página. */
   @container vista (max-width: 17rem) {
-    .donde .donde-barrera {
-      min-block-size: 3.9em;
+    .donde {
+      row-gap: var(--e1);
+    }
+
+    .donde-lado {
+      grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
     }
   }
 
-  /* A media página, lo que hay en la lista pide dos renglones. En el teléfono más estrecho cabe en uno. */
+  /* A media página, el paso pide tres renglones, y lo que hay en la lista, dos. */
   @container vista (max-width: 14.5rem) {
+    .donde .donde-barrera {
+      min-block-size: 3.9em;
+    }
+
     .donde-final {
       min-block-size: 2.6em;
     }

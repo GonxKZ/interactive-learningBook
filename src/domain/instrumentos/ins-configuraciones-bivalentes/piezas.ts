@@ -2,9 +2,9 @@
 import type { Cifra } from '#dominio/anatomia/anatomia.ts';
 import type { IdPieza } from '#dominio/compartido/identificadores.ts';
 import type { PiezaViva, RelacionViva } from '#dominio/laboratorios/nucleo/motor.ts';
-import { comoAcaba, elCamino, estaViva, loDecidido, loQueCabe, loQuePropone } from './estado.ts';
+import { comoAcaba, estaViva, loDecidido, loQueCabe, loQuePropone } from './estado.ts';
 import type { Estado } from './estado.ts';
-import { MAQUINAS, NOMBRES } from './ronda.ts';
+import { caben, MAQUINAS, NOMBRES } from './ronda.ts';
 import type { Bit, Maquina, Oye } from './ronda.ts';
 
 export const FILAS = ['dice', 'propone', 'queda'] as const;
@@ -29,15 +29,22 @@ export function enumerar(bits: readonly Bit[]): string {
 export const loQueCabeDicho = (bits: readonly Bit[]): string =>
   bits.length === 2 ? 'caben el 0 y el 1' : `solo cabe el ${bits[0] ?? 0}`;
 
-/** Lo que se ve en cada sitio. Vacío, si todavía no se sabe. */
-export function loQueHay(estado: Estado, fila: Fila, maquina: Maquina): string {
-  if (!estaViva(estado, maquina)) return '';
-  if (fila === 'dice') return String(estado.foto.valores[maquina]);
-  if (fila === 'propone') {
-    const que = loQuePropone(estado, maquina);
-    return que === undefined ? '' : que === null ? '–' : String(que);
-  }
-  return String(comoAcaba(estado, maquina)?.valor ?? '');
+/** Lo que hay en cada sitio: un 0 o un 1, que no propone nada, que todavía no se sabe o que está muerta. */
+export function loQueHay(estado: Estado, fila: Fila, maquina: Maquina): Bit | 'nada' | 'espera' | 'muerta' {
+  if (!estaViva(estado, maquina)) return 'muerta';
+  if (fila === 'dice') return estado.foto.valores[maquina];
+  if (fila === 'queda') return comoAcaba(estado, maquina)?.valor ?? 'espera';
+  const que = loQuePropone(estado, maquina);
+  return que === undefined ? 'espera' : (que ?? 'nada');
+}
+
+/** Por qué se queda con ese: hay dos propuestas, una o ninguna. */
+export function porCuantas(estado: Estado, maquina: Maquina): 'decide' | 'adopta' | 'desempata' | null {
+  const acaba = comoAcaba(estado, maquina);
+  if (acaba === undefined) return null;
+  if (acaba.decide) return 'decide';
+  const alguna = estado.segunda[maquina]?.some((otra) => (loQuePropone(estado, otra) ?? null) !== null);
+  return alguna === true ? 'adopta' : 'desempata';
 }
 
 const NOMBRE: Readonly<Record<Fila, (quien: string) => string>> = {
@@ -47,11 +54,10 @@ const NOMBRE: Readonly<Record<Fila, (quien: string) => string>> = {
 };
 
 function valorDe(estado: Estado, fila: Fila, maquina: Maquina): string {
-  if (!estaViva(estado, maquina)) return 'está muerta';
   const hay = loQueHay(estado, fila, maquina);
-  if (hay === '') return 'todavía no se sabe';
-  if (hay === '–') return 'no propone nada';
-  return fila === 'queda' && comoAcaba(estado, maquina)?.decide === true ? `decide ${hay}` : hay;
+  if (typeof hay === 'string')
+    return { muerta: 'está muerta', espera: 'todavía no se sabe', nada: 'no propone nada' }[hay];
+  return fila === 'queda' ? `${porCuantas(estado, maquina) ?? ''} ${hay}` : String(hay);
 }
 
 function porQue(estado: Estado, fila: Fila, maquina: Maquina): string {
@@ -140,11 +146,7 @@ export function examinar(estado: Estado, id: IdPieza): PiezaViva | null {
         cifra('Ronda', String(estado.numero)),
         cifra(
           'Rondas que han empezado con las dos',
-          String(
-            elCamino(estado)
-              .slice(0, -1)
-              .filter((una) => una.length === 2).length,
-          ),
+          String([...estado.pasadas, estado].filter(({ foto }) => caben(foto).length === 2).length),
         ),
       ],
       partes: [],

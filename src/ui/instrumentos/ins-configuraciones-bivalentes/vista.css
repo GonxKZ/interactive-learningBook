@@ -1,0 +1,282 @@
+@import '../formas/formas.css';
+
+@layer componentes {
+  .bivalente {
+    --lado: 3.375rem;
+
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    /* Con la letra al doble en un teléfono no caben las tres columnas, y se desliza todo junto. */
+    min-inline-size: 13rem;
+    font-size: var(--letra-chica);
+    line-height: 1.2;
+  }
+
+  .bivalente path {
+    vector-effect: non-scaling-stroke;
+  }
+
+  .bivalente small {
+    font-size: var(--letra-chica);
+  }
+
+  /* — Las tres máquinas ————————————————————————————————————————————————————————— */
+
+  .bivalente__nombres,
+  .bivalente__fila {
+    display: grid;
+    grid-template-columns: var(--lado) repeat(3, minmax(0, 1fr));
+    align-items: center;
+  }
+
+  .bivalente__nombres {
+    padding-block-end: 0.125rem;
+    font-size: var(--cuerpo-rotulo);
+  }
+
+  .bivalente__nombres > strong {
+    text-align: center;
+  }
+
+  /* La que ya ha decidido lleva su nombre subrayado. */
+  .bivalente__nombres > strong[data-decidido] {
+    text-decoration: underline double 1px;
+    text-underline-offset: 2px;
+  }
+
+  .bivalente__fila > span:first-child,
+  .bivalente__mensajes > span {
+    color: var(--tinta-secundaria);
+  }
+
+  .bivalente__hay {
+    display: grid;
+    justify-self: center;
+    justify-items: center;
+    min-inline-size: 2.75rem;
+  }
+
+  .bivalente__hay > * {
+    grid-area: 1 / 1;
+  }
+
+  .bivalente__hay > svg {
+    display: block;
+    align-self: start;
+    inline-size: 2.75rem;
+    fill: var(--papel-elevado);
+    stroke: var(--tinta-secundaria);
+    stroke-width: 1.5;
+  }
+
+  .bivalente__hay > b {
+    display: grid;
+    align-self: start;
+    justify-items: center;
+    padding-block-start: 0.1875rem;
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.25rem;
+  }
+
+  /* Por qué se queda con ese va debajo del pie de la pantalla. */
+  .bivalente__hay small {
+    padding-block-start: 0.6875rem;
+    font-weight: 400;
+    line-height: 0.875rem;
+  }
+
+  .bivalente__fila[data-fila='queda'] .bivalente__hay {
+    min-block-size: 3.125rem;
+    align-items: start;
+  }
+
+  /* El 1 va lleno y el 0 vacío. */
+  .bivalente__hay[data-hay='1'] > svg {
+    fill: var(--acento);
+  }
+
+  .bivalente__hay[data-hay='1'] > b {
+    color: var(--sobre-acento);
+  }
+
+  .bivalente__hay[data-hay='1'] small {
+    color: var(--tinta);
+  }
+
+  .bivalente__hay[data-decidido] > svg {
+    stroke: var(--tinta);
+    stroke-width: 3.5;
+  }
+
+  .bivalente__hay[data-decidido] small {
+    font-weight: 700;
+  }
+
+  .bivalente__hay:is([data-hay='espera'], [data-hay='muerta']) > svg {
+    stroke-dasharray: 3 3;
+  }
+
+  .bivalente__hay:is([data-hay='espera'], [data-hay='muerta'], [data-hay='nada']) > b {
+    color: var(--tinta-secundaria);
+  }
+
+  /* La propuesta es un cartel, y no una pantalla. */
+  .bivalente__fila[data-fila='propone'] > .bivalente__hay {
+    box-sizing: border-box;
+    min-block-size: 1.625rem;
+    border: var(--trazo-firme) solid var(--tinta-secundaria);
+    border-radius: 0.8125rem;
+    background: var(--papel-elevado);
+  }
+
+  .bivalente__fila[data-fila='propone'] > .bivalente__hay > b {
+    padding: 0;
+    line-height: 1.375rem;
+  }
+
+  .bivalente__fila[data-fila='propone'] > .bivalente__hay[data-hay='1'] {
+    border-color: var(--acento);
+    background: var(--acento);
+  }
+
+  .bivalente__fila[data-fila='propone']
+    > .bivalente__hay:is([data-hay='espera'], [data-hay='muerta'], [data-hay='nada']) {
+    border-width: 1px;
+    border-style: dashed;
+  }
+
+  /* A la que le toca, la está esperando la red. */
+  .bivalente__hay[data-toca] > svg {
+    stroke: var(--acento);
+    stroke-width: 2.5;
+  }
+
+  .bivalente__fila[data-fila='propone'] > .bivalente__hay[data-toca] {
+    border: var(--trazo-firme) dashed var(--acento);
+  }
+
+  /* — Los mensajes —————————————————————————————————————————————————————————————— */
+
+  .bivalente__mensajes {
+    display: grid;
+    grid-template-columns: var(--lado) minmax(0, 1fr);
+    align-items: center;
+    block-size: 3.25rem;
+  }
+
+  .bivalente__mensajes > div {
+    position: relative;
+    block-size: 100%;
+  }
+
+  .bivalente__mensajes svg {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    fill: none;
+    stroke: var(--tinta-secundaria);
+    stroke-width: 1.75;
+  }
+
+  .bivalente__mensajes path[data-como='espera'] {
+    stroke: var(--linea);
+    stroke-width: 1;
+  }
+
+  .bivalente__mensajes path[data-como='tarde'] {
+    stroke: var(--linea-firme);
+    stroke-width: 1.25;
+    stroke-dasharray: 3 3;
+  }
+
+  .bivalente__mensajes i {
+    position: absolute;
+    inset-block-start: calc(100% * var(--y));
+    inset-inline-start: calc(100% * var(--x));
+    translate: -50% -100%;
+    box-sizing: border-box;
+    inline-size: 0.4375rem;
+    block-size: 0.4375rem;
+    border: var(--trazo) solid var(--tinta-secundaria);
+    border-radius: 50%;
+    background: var(--tinta-secundaria);
+  }
+
+  .bivalente__mensajes i[data-como='tarde'] {
+    translate: -50% -50%;
+    background: var(--papel-elevado);
+  }
+
+  /* — Las dos vías —————————————————————————————————————————————————————————————— */
+
+  .bivalente__vias {
+    display: grid;
+    grid-template-rows: auto repeat(2, 0.875rem) auto;
+    grid-template-columns: 0.875rem minmax(0, 1fr);
+    margin-block-start: 0.25rem;
+    border-block-start: var(--trazo) solid var(--linea);
+    padding-block-start: 0.25rem;
+    line-height: 0.875rem;
+  }
+
+  .bivalente__vias > p {
+    grid-column: 1 / -1;
+    font-size: var(--cuerpo-rotulo);
+    line-height: 1.0625rem;
+  }
+
+  .bivalente__vias > span {
+    grid-column: 1;
+    font-weight: 600;
+  }
+
+  .bivalente__vias > svg {
+    grid-area: 2 / 2 / 4 / 3;
+    inline-size: 100%;
+    block-size: 100%;
+    fill: none;
+    stroke: var(--tinta-secundaria);
+    stroke-width: 3;
+  }
+
+  .bivalente__vias > svg > .bivalente__duda {
+    fill: var(--acento-suave);
+    stroke: none;
+  }
+
+  .bivalente__vias path[data-cerrada] {
+    stroke: var(--linea-firme);
+    stroke-dasharray: 4 3;
+  }
+
+  .bivalente__vias > ol {
+    display: grid;
+    grid-column: 2;
+    grid-template-columns: repeat(var(--rondas), minmax(0, 1fr));
+    color: var(--tinta-secundaria);
+    font-variant-numeric: tabular-nums;
+    list-style: none;
+  }
+
+  .bivalente__vias li {
+    border-inline-start: var(--trazo) solid var(--linea-firme);
+    padding-inline-start: 0.125rem;
+  }
+
+  .bivalente__vias li:not([data-van]) {
+    border-color: var(--linea);
+    color: var(--tinta-tenue);
+  }
+
+  @media (forced-colors: active) {
+    .bivalente__mensajes i[data-como='llega'] {
+      background: CanvasText;
+    }
+
+    .bivalente__vias > svg > .bivalente__duda {
+      fill: Highlight;
+    }
+  }
+}

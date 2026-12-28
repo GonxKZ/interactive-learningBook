@@ -276,8 +276,45 @@ export function mitadesHechas(estado: Estado): number {
   return 2 * (estado.numero - 1) + deEsta;
 }
 
-/** Lo que cabía al empezar cada ronda, y lo que cabe ahora. */
-export const elCamino = (estado: Estado): readonly (readonly Bit[])[] => [
-  ...[...estado.pasadas, estado].map(({ foto }) => caben(foto)),
-  loQueCabe(estado),
-];
+/** A quién le falta elegir, y en qué media ronda. */
+export const aQuienLeToca = (estado: Estado): Falta | null =>
+  hanAcabado(estado) ? null : loQueFalta(estado);
+
+/** La ronda con solo sus primeras `cuantas` elecciones, en el orden en que se hacen. */
+const conSolo = (ronda: Ronda, cuantas: number): Ronda => {
+  const vivas = lasVivas(ronda);
+  const deja = (reparto: Reparto, primeras: number): Reparto =>
+    terna((maquina) => (vivas.indexOf(maquina) < primeras ? reparto[maquina] : null));
+  return {
+    foto: ronda.foto,
+    primera: deja(ronda.primera, cuantas),
+    segunda: deja(ronda.segunda, cuantas - vivas.length),
+  };
+};
+
+const elegidas = ({ primera, segunda }: Ronda): number =>
+  [...primera, ...segunda].filter((oye) => oye !== null).length;
+
+export interface Camino {
+  /** Las rondas que van, con la parte que ya se ha hecho de la última. */
+  readonly ahora: number;
+  /** En qué punto dejó de caber cada decisión, o `null` si todavía cabe. */
+  readonly cierra: readonly [number | null, number | null];
+}
+
+/** Por dónde van las dos decisiones. Una que deja de caber no vuelve. */
+export function elCamino(estado: Estado): Camino {
+  const rondas: readonly Ronda[] = [...estado.pasadas, estado];
+  const cierra = (bit: Bit): number | null => {
+    for (const [van, ronda] of rondas.entries()) {
+      const deUna = 2 * lasVivas(ronda).length;
+      for (let hechas = 0; hechas <= elegidas(ronda); hechas += 1)
+        if (!loQueCabe(conSolo(ronda, hechas)).includes(bit)) return van + hechas / deUna;
+    }
+    return null;
+  };
+  return {
+    ahora: estado.pasadas.length + elegidas(estado) / (2 * lasVivas(estado).length),
+    cierra: [cierra(0), cierra(1)],
+  };
+}

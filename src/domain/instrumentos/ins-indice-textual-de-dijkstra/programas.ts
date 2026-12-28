@@ -2,7 +2,8 @@
 export interface Variables {
   readonly esperan: number;
   readonly dentro: number;
-  readonly n: number;
+  /** `null` hasta que se le da su primer valor. */
+  readonly n: number | null;
 }
 
 export type Coordenada =
@@ -36,11 +37,13 @@ interface Programa {
   readonly titulo: string;
   /** El texto. La primera línea es la 1. */
   readonly lineas: readonly string[];
+  /** Cuántas personas hay en la puerta antes de la primera línea. */
+  readonly alEmpezar: (personas: number) => number;
   readonly cuerpo: (personas: number) => readonly Sentencia[];
 }
 
 const entra: Cambio = ({ esperan, dentro, n }) => ({ esperan: esperan - 1, dentro: dentro + 1, n });
-const cuenta: Cambio = (v) => ({ ...v, n: v.n + 1 });
+const cuenta: Cambio = (v) => ({ ...v, n: (v.n ?? 0) + 1 });
 const pone: Cambio = (v) => ({ ...v, n: 0 });
 const llegan =
   (cuantos: number): Cambio =>
@@ -55,13 +58,11 @@ const salta = (linea: number, a: number, si: ((v: Variables) => boolean) | null 
   a,
 });
 const nadie = ({ esperan }: Variables): boolean => esperan === 0;
+export const sinContar = ({ dentro, n }: Variables): number => dentro - (n ?? 0);
 /** Una de cada tres personas trae un niño, si queda alguien detrás. */
 const traeUnNino = ({ esperan, dentro }: Variables): boolean => dentro % 3 === 1 && esperan > 0;
 
-const deUnaVez = (personas: number, resto: readonly Sentencia[]): readonly Sentencia[] => [
-  haz(1, (v) => pone(llegan(personas)(v))),
-  ...resto,
-];
+const yaEstanTodas = (personas: number): number => personas;
 
 export const PROGRAMAS: Readonly<Record<IdPrograma, Programa>> = {
   'una-puerta': {
@@ -74,11 +75,12 @@ export const PROGRAMAS: Readonly<Record<IdPrograma, Programa>> = {
       '  end;',
       'se cierra la puerta',
     ],
-    cuerpo: (personas) =>
-      deUnaVez(personas, [
-        { tipo: 'mientras', linea: 2, cuerpo: [haz(3, entra), haz(4, cuenta)] },
-        haz(6, igual),
-      ]),
+    alEmpezar: yaEstanTodas,
+    cuerpo: () => [
+      haz(1, pone),
+      { tipo: 'mientras', linea: 2, cuerpo: [haz(3, entra), haz(4, cuenta)] },
+      haz(6, igual),
+    ],
   },
   'con-saltos': {
     titulo: 'La misma repetición, con saltos',
@@ -90,8 +92,15 @@ export const PROGRAMAS: Readonly<Record<IdPrograma, Programa>> = {
       'go to otra;',
       'fin: se cierra la puerta',
     ],
-    cuerpo: (personas) =>
-      deUnaVez(personas, [salta(2, 6, nadie), haz(3, entra), haz(4, cuenta), salta(5, 2), haz(6, igual)]),
+    alEmpezar: yaEstanTodas,
+    cuerpo: () => [
+      haz(1, pone),
+      salta(2, 6, nadie),
+      haz(3, entra),
+      haz(4, cuenta),
+      salta(5, 2),
+      haz(6, igual),
+    ],
   },
   enredada: {
     titulo: 'Con saltos que se cruzan',
@@ -105,16 +114,17 @@ export const PROGRAMAS: Readonly<Record<IdPrograma, Programa>> = {
       'go to otra;',
       'fin: se cierra la puerta',
     ],
-    cuerpo: (personas) =>
-      deUnaVez(personas, [
-        salta(2, 8, nadie),
-        haz(3, entra),
-        salta(4, 2, traeUnNino),
-        haz(5, cuenta),
-        salta(6, 5, ({ dentro, n }) => n < dentro),
-        salta(7, 2),
-        haz(8, igual),
-      ]),
+    alEmpezar: yaEstanTodas,
+    cuerpo: () => [
+      haz(1, pone),
+      salta(2, 8, nadie),
+      haz(3, entra),
+      salta(4, 2, traeUnNino),
+      haz(5, cuenta),
+      salta(6, 5, (v) => sinContar(v) > 0),
+      salta(7, 2),
+      haz(8, igual),
+    ],
   },
   'dos-autobuses': {
     titulo: 'Un procedimiento al que se llama dos veces',
@@ -128,6 +138,8 @@ export const PROGRAMAS: Readonly<Record<IdPrograma, Programa>> = {
       'llega un autobús; abre;',
       'llega otro; abre',
     ],
+    // Llegan después, cada autobús en su línea.
+    alEmpezar: () => 0,
     cuerpo: (personas) => {
       const abre: Sentencia = { tipo: 'mientras', linea: 2, cuerpo: [haz(3, entra), haz(4, cuenta)] };
       const mitad = Math.ceil(personas / 2);
@@ -147,7 +159,7 @@ export const PERSONAS_MAXIMAS = 6;
 /** Todos los momentos del programa, con sus coordenadas. */
 export function recorrer(programa: IdPrograma, personas: number): readonly Instante[] {
   const instantes: Instante[] = [];
-  let variables: Variables = { esperan: 0, dentro: 0, n: 0 };
+  let variables: Variables = { esperan: PROGRAMAS[programa].alEmpezar(personas), dentro: 0, n: null };
   const apunta = (delante: readonly Coordenada[], linea: number): void => {
     instantes.push({ coordenadas: [...delante, { tipo: 'linea', linea }], linea, variables });
   };

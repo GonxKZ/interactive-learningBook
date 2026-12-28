@@ -1,0 +1,12 @@
+---
+/** Las escenas del productor y el consumidor, cada una como sale en el capítulo. */
+import { mesaDelProductor } from '#dominio/instrumentos/ins-productor-consumidor/instrumento.ts';
+import Mesa from '../../laboratorio/Mesa.astro';
+---
+
+<section aria-labelledby="muestra-abaco">
+  <h2 id="muestra-abaco">A quién vuelve un bloque liberado</h2>
+  {mesaDelProductor.escenarios.map(({ id }) => (
+    <Mesa mesa={mesaDelProductor.ficha.id} escena={id} />
+  ))}
+</section>

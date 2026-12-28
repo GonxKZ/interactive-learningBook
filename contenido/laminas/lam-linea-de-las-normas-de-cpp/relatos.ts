@@ -41,7 +41,8 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Tu compilador las lleva todas dentro',
         parrafos: [
-          'Con `g++ -std=c++11` sigue la de 2011, y con `-std=c++23`, la de 2023. Si no le dices ninguna, elige él. Un programa de 1998 compila hoy sin tocarlo, y [uno de 2011 no compila como C++98](caso:adelante-y-atras).',
+          'Con `g++ -std=c++11` sigue la de 2011, y con `-std=c++23`, la de 2023. Si no le dices ninguna, elige él.',
+          'El programa de 1998 del dibujo compila hoy sin tocarlo, y [el de 2011 no compila como C++98](caso:adelante-y-atras). Lo que le puede fallar a uno viejo es que use algo de [lo que se ha ido quitando](caso:lo-retirado).',
         ],
       },
       {
@@ -107,7 +108,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Cuando C++ era lo que aceptara Cfront',
         parrafos: [
-          'Las versiones del lenguaje se llamaban por las de Cfront. La 2.0, de 1989, trajo la herencia múltiple, y la 3.0, de 1991, [las plantillas](caso:solo-en-el-manual).{hopl2 p. 20} En 1988 ya había otros compiladores, y hacía falta [un texto que no dependiera de ninguno](ediciones/arm).{hopl2 p. 42}',
+          'Las versiones del lenguaje se llamaban por las de Cfront. La 2.0, de 1989, dejó hacer una clase a partir de dos, que es la herencia múltiple. La 3.0, de 1991, trajo [las plantillas](caso:solo-en-el-manual), con las que se escribe una función sin decir todavía de qué tipo son sus datos.{hopl2 p. 20} En 1988 ya había otros compiladores, y hacía falta [un texto que no dependiera de ninguno](ediciones/arm).{hopl2 p. 42}',
         ],
       },
     ],
@@ -159,13 +160,13 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Guardar un número sin pedirle nada',
         parrafos: [
-          'En aquellas bibliotecas, para entrar en una lista había que derivar de una clase hecha para eso. Un `int` no deriva de nadie, así que no cabía.{hopl3 p. 9} La de 1998 está hecha con plantillas. En un `vector<int>` los números van uno detrás de otro, a 4 bytes cada uno, y a `sort` le bastan dos posiciones y una manera de comparar.',
+          'En aquellas bibliotecas solo entraba en una lista lo que derivara de una clase hecha para eso. Derivar es hacer una clase a partir de otra, con todo lo que esa otra lleva dentro. Un `int` no es una clase y no puede derivar de nada, así que no cabía.{hopl3 p. 9} La de 1998 está hecha con plantillas. En un `vector<int>` los números van uno detrás de otro, a 4 bytes cada uno, y a `sort` le bastan dos posiciones y una manera de comparar.',
         ],
       },
       {
         titulo: 'Un programa de entonces, hoy',
         parrafos: [
-          'Compila [como C++26 y sin avisos](caso:adelante-y-atras). Si compilas como C++98 algo que has escrito hoy, tropiezas con reglas olvidadas. Un conjunto de conjuntos, `set<set<int>>`, [no valía si se juntaban los dos ángulos](caso:dos-angulos).',
+          'El del dibujo compila [como C++26 y sin avisos](caso:adelante-y-atras). Si llevara un [`throw(int)`](caso:lo-retirado) o le hiciera `++` a un `bool`, no. Si compilas como C++98 algo que has escrito hoy, tropiezas con reglas olvidadas. Un conjunto de conjuntos, `set<set<int>>`, [no valía si se juntaban los dos ángulos](caso:dos-angulos).',
         ],
       },
       {
@@ -407,7 +408,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Los compiladores van detrás',
         parrafos: [
-          'El número que le toca es 202603{n5050 §15.12, párr. 1}, y GCC 15.2 y Clang 21 contestan [otro más bajo](caso:que-numero-contesta), porque la tienen a medias. Un programa de 1998, eso sí, [compila ya con ella](caso:adelante-y-atras).',
+          'El número que le toca es 202603{n5050 §15.12, párr. 1}, y GCC 15.2 y Clang 21 contestan [otro más bajo](caso:que-numero-contesta), porque la tienen a medias. El programa de 1998 del dibujo [compila ya con ella](caso:adelante-y-atras).',
           'Si lees que algo se votó en junio de 2026, no quiere decir que sea de aquí. [Mira en qué documento está](caso:que-documento-abro).',
         ],
       },
@@ -872,6 +873,12 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         titulo: 'Qué puede notar un programa al actualizar',
         parrafos: [
           'El archivo es el mismo y la orden también, `g++ apuntar.cpp`. Con la 15 se compila como C++17 y escribe «un texto: año». Con la 16 pasa a ser C++20 y [llama a la otra función](caso:cambio-callado). Con la edición escrita en la orden no habría cambiado nada.',
+        ],
+      },
+      {
+        titulo: 'Un archivo con cada edición',
+        parrafos: [
+          'Se pueden juntar. Con GCC 15.2, un archivo compilado con `-std=c++98`, donde está `doble`, y otro con `-std=c++23`, que llama a `doble(21)`, acaban en un programa que escribe 42. [El enlazador](ediciones/cfront) busca `doble` por su nombre y no pregunta con qué edición se compiló.',
         ],
       },
       {

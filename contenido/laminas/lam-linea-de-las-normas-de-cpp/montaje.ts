@@ -34,8 +34,12 @@ export interface Estado extends Momento {
 }
 export const REPOSO: Estado = { hasta: HOY };
 
-/** Detrás de la mesa, al lado de un tomo del renglón de atrás. */
-const detrasDe = (ano: number, escrito: Escrito): Programa => ({ ...escrito, en: [xDe(ano), 0, -12.9] });
+/** Detrás de la mesa, al lado de un tomo del renglón de atrás. Está lejos, y para que se lea en un teléfono lleva la letra grande. */
+const detrasDe = (ano: number, escrito: Escrito): Programa => ({
+  cuerpo: 1.7,
+  ...escrito,
+  en: [xDe(ano), 0, -12.9],
+});
 
 /**
  * A la derecha de lo último que ha salido, donde la mesa está todavía vacía. Lo de 2026 está en el borde, y ahí la ficha va al
@@ -43,7 +47,8 @@ const detrasDe = (ano: number, escrito: Escrito): Programa => ({ ...escrito, en:
  */
 const MEDIO_TOMO = 2.5;
 const ACABA_LA_MESA = TABLA.x + TABLA.ancho / 2;
-const alLadoDe = (ano: number, escrito: Escrito, z = -3.2): Programa => {
+const alLadoDe = (ano: number, dicho: Escrito, z = -3.2): Programa => {
+  const escrito = { cuerpo: 1.25, ...dicho };
   const cabe = ano < 2026;
   const izquierda = cabe ? xDe(ano) + MEDIO_TOMO : ACABA_LA_MESA + 0.4;
   return { ...escrito, en: [izquierda + anchoDelPrograma(escrito) / 2, cabe ? TABLA.alto : 0, z] };
@@ -58,14 +63,15 @@ const EN_EL_ULTIMO = 3.2;
 const DOS_PRINT = ['print(int)', 'print(char*)'] as const;
 const PLANTILLA = ['template<class T>'] as const;
 const PROMESA = ['throw(int)'] as const;
-const DE_1998 = ['v.push_back(4);'] as const;
-const DE_2011 = ['for (auto n : v)'] as const;
-const DOS_ANGULOS = ['set<set<int>> g;'] as const;
+const DE_1998 = ['cout << 4;'] as const;
+const DE_2011 = ['for (auto n', '     : v)'] as const;
+const DOS_ANGULOS = ['set<set<int>>'] as const;
 const CIFRAS = ["1'234'567"] as const;
 const CERROJO = ['Cerrojo mio =', '  cerrar(3);'] as const;
-const APUNTAR = ['apuntar(u8"año")'] as const;
-const CANDADO = ['for (int n :', ' notas(', '  Candado(p)))'] as const;
-const CON_NOMBRE = ['this auto& self'] as const;
+const APUNTAR = ['apuntar(', '  u8"año")'] as const;
+const CANDADO = ['for (int n :', 'notas(', 'Candado(p)))'] as const;
+const DOS_VECES = ['nota()', 'nota() const'] as const;
+const CON_NOMBRE = ['nota(this', ' auto& self)'] as const;
 const DOS_ARRAYS = ['a == b'] as const;
 const EL_PRIMERO = ['cosas...[0]'] as const;
 const EL_DE_DETRAS = ['turno++'] as const;
@@ -104,7 +110,7 @@ export const estadoDelPaso = pasosDe<Estado>({
     {
       hasta: 1986,
       mira: 'ediciones/cfront',
-      programa: detrasDe(1985.8, { codigo: ['overload print;', ...DOS_PRINT], dice: 'caben las dos' }),
+      programa: detrasDe(1985.8, { codigo: ['overload print;'], dice: 'caben las dos' }),
     },
     {
       hasta: 1989.6,
@@ -155,12 +161,12 @@ export const estadoDelPaso = pasosDe<Estado>({
     {
       hasta: HOY,
       mira: 'ediciones/cpp26',
-      programa: alLadoDe(2026.45, { codigo: DE_1998, dice: 'compila', cuerpo: 1.2 }),
+      programa: alLadoDe(2026.45, { codigo: DE_1998, dice: 'compila' }),
     },
     {
       hasta: 2012,
       mira: 'ediciones/cpp11',
-      programa: alLadoDe(2011.5, { codigo: DE_2011, dice: 'compila' }),
+      programa: alLadoDe(2011.5, { codigo: DE_2011, dice: 'compila' }, DE_TRES),
     },
     {
       hasta: 1999,
@@ -206,43 +212,43 @@ export const estadoDelPaso = pasosDe<Estado>({
     {
       hasta: 2018,
       mira: 'ediciones/cpp17',
-      programa: alLadoDe(2017.5, { codigo: CERROJO, dice: 'cerrada la 3' }, DE_TRES),
+      programa: alLadoDe(2017.5, { codigo: CERROJO, dice: 'compila' }, DE_TRES),
     },
   ],
   'cambio-callado': [
     {
       hasta: 2018,
       mira: 'ediciones/cpp17',
-      programa: alLadoDe(2017.5, { codigo: APUNTAR, dice: 'un texto: año' }),
+      programa: alLadoDe(2017.5, { codigo: APUNTAR, dice: 'es un texto' }, DE_TRES),
     },
     {
       hasta: 2021,
       mira: 'ediciones/cpp20',
-      programa: alLadoDe(2020.5, { codigo: APUNTAR, dice: 'un bool: 1', cuerpo: 1.2 }),
+      programa: alLadoDe(2020.5, { codigo: APUNTAR, dice: 'es un bool' }, DE_TRES),
     },
   ],
   'un-bucle-que-no-acaba': [
     {
       hasta: 2021,
       mira: 'ediciones/cpp20',
-      programa: alLadoDe(2020.5, { codigo: CANDADO, dice: '7 4 9', cuerpo: 1.25 }, DE_CUATRO),
+      programa: alLadoDe(2020.5, { codigo: CANDADO, dice: '7 4 9' }, DE_CUATRO),
     },
     {
       hasta: 2024,
       mira: 'ediciones/cpp23',
-      programa: alLadoDe(2023.5, { codigo: CANDADO, dice: 'no acaba nunca', cuerpo: 1.25 }, DE_CUATRO),
+      programa: alLadoDe(2023.5, { codigo: CANDADO, dice: 'no acaba' }, DE_CUATRO),
     },
   ],
   'nombrar-el-objeto': [
     {
       hasta: 2021,
       mira: 'ediciones/cpp20',
-      programa: alLadoDe(2020.5, { codigo: CON_NOMBRE, dice: 'todavía no existe', cuerpo: 1.2 }),
+      programa: alLadoDe(2020.5, { codigo: DOS_VECES, dice: 'hacen falta' }, DE_TRES),
     },
     {
       hasta: 2024,
       mira: 'ediciones/cpp23',
-      programa: alLadoDe(2023.5, { codigo: CON_NOMBRE, dice: 'basta una función', cuerpo: 1.2 }),
+      programa: alLadoDe(2023.5, { codigo: CON_NOMBRE, dice: 'basta una' }, DE_TRES),
     },
   ],
   'dos-arrays': [
@@ -283,7 +289,7 @@ export const estadoDelPaso = pasosDe<Estado>({
     {
       hasta: 2006,
       mira: 'borradores/n1905',
-      programa: alLadoDe(2003.9, { codigo: COMPRUEBA, dice: 'ya está' }),
+      programa: alLadoDe(2003.9, { codigo: COMPRUEBA, dice: 'ya está', cuerpo: 1.3 }),
     },
     {
       hasta: 2012.1,
@@ -293,7 +299,7 @@ export const estadoDelPaso = pasosDe<Estado>({
     {
       hasta: 2015,
       mira: 'borradores/n4296',
-      programa: alLadoDe(2014.5, { codigo: PLIEGA, dice: 'ya está' }),
+      programa: alLadoDe(2014.5, { codigo: PLIEGA, dice: 'ya está', cuerpo: 1.3 }),
     },
     {
       hasta: 2018,
@@ -353,17 +359,18 @@ export const estadoDelPaso = pasosDe<Estado>({
     {
       hasta: 2012.1,
       mira: 'ediciones/cpp11',
-      programa: alLadoDe(2011.5, { codigo: ['<memory>'], dice: 'ya en la norma' }),
+      programa: alLadoDe(2011.5, { codigo: ['<memory>'], dice: 'ya dentro' }),
     },
     {
       hasta: 2019,
       mira: 'aparte/corutinas',
-      programa: { codigo: ['<experimental/', '  coroutine>'], cuerpo: 1.2, en: [18.2, TABLA.alto, 3.1] },
+      // Delante, en el sitio de los compiladores, que ahí todavía no hay ninguno.
+      programa: { codigo: ['<experimental/', '  coroutine>'], cuerpo: 1.25, en: [9.8, TABLA.alto, 6.15] },
     },
     {
       hasta: 2021,
       mira: 'ediciones/cpp20',
-      programa: alLadoDe(2020.5, { codigo: ['<coroutine>'], dice: 'ya en la norma' }),
+      programa: alLadoDe(2020.5, { codigo: ['<coroutine>'], dice: 'ya dentro' }),
     },
   ],
   'cuanto-se-espera': [

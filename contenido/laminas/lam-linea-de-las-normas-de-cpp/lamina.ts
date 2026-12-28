@@ -408,6 +408,12 @@ const lamina: Lamina = {
   ],
   relaciones: [
     {
+      tipo: 'controla',
+      desde: 'ediciones',
+      hacia: 'programa',
+      explicacion: 'La que se elige al compilar dice qué líneas valen y qué hace cada una.',
+    },
+    {
       tipo: 'precede',
       desde: 'ediciones/con-clases',
       hacia: 'ediciones/cfront',
@@ -575,9 +581,13 @@ const lamina: Lamina = {
         },
         {
           pieza: 'ediciones/cfront',
-          texto: 'Cfront elige según lo que le des. Hay que avisarle antes, con `overload print;`.',
+          texto:
+            'Con `overload print;` escrito antes, Cfront deja que las dos se llamen igual y elige según lo que le des.',
         },
-        { pieza: 'ediciones/cfront', texto: 'Desde la versión 2.0, de junio de 1989, no hace falta avisar.' },
+        {
+          pieza: 'ediciones/cfront',
+          texto: 'Desde la versión 2.0, de junio de 1989, no hace falta avisar. Pones las dos y ya está.',
+        },
       ],
     },
     {

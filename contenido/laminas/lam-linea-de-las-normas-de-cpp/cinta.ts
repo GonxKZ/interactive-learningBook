@@ -205,33 +205,58 @@ export function lengueta({ pieza, en: [x, y, z], ancho, dice, asoma, luz }: Leng
   });
 }
 
-/** Un programa corto y lo que pasa con él según la edición que tiene al lado. */
-export interface Programa {
+/** Lo que va escrito en la ficha de un programa: el código y, debajo, lo que pasa con él según la edición que tiene al lado. */
+export interface Escrito {
   readonly codigo: readonly string[];
   readonly dice?: string;
   readonly cuerpo?: number;
+}
+
+export interface Programa extends Escrito {
   /** El centro de su borde de delante. */
   readonly en: V3;
 }
 
+const renglonesDe = ({
+  codigo,
+  dice,
+}: Escrito): readonly { readonly texto: string; readonly letra: 'codigo' | 'interfaz' }[] => [
+  ...codigo.map((texto) => ({ texto, letra: 'codigo' as const })),
+  ...(dice === undefined ? [] : [{ texto: dice, letra: 'interfaz' as const }]),
+];
+const CUERPO_DEL_PROGRAMA = 1.3;
+
+/** Lo que ocupa de lado a lado la ficha de un programa, para poder arrimarla a otra cosa sin pisarla. */
+export const anchoDelPrograma = (escrito: Escrito): number => {
+  const { cuerpo = CUERPO_DEL_PROGRAMA } = escrito;
+  return Math.max(...renglonesDe(escrito).map(({ texto }) => anchoDeLetra(texto, cuerpo))) + 0.6 * cuerpo;
+};
+
 /** Va en una ficha oscura, como una pantalla, para que no se confunda con ningún documento. */
-export function programa(pieza: string, { codigo, dice, cuerpo = 1.3, en: [x, y, z] }: Programa): Solido {
-  const renglones = [
-    ...codigo.map((texto) => ({ texto, letra: 'codigo' as const })),
-    ...(dice === undefined ? [] : [{ texto: dice, letra: 'interfaz' as const }]),
-  ];
+export function programa(pieza: string, este: Programa): Solido {
+  const {
+    cuerpo = CUERPO_DEL_PROGRAMA,
+    en: [x, y, z],
+  } = este;
+  const renglones = renglonesDe(este);
   const [paso, aire] = [1.05 * cuerpo, 0.2 * cuerpo];
-  const ancho = Math.max(...renglones.map(({ texto }) => anchoDeLetra(texto, cuerpo))) + 0.6 * cuerpo;
   const fondo = renglones.length * paso + aire;
-  return caja('programa/ficha', pieza, [x, y, z - fondo / 2], [ancho, 0.3, fondo], 'resina', {
-    ...SUBE,
-    impresos: renglones.map((uno, i) =>
-      letra(uno.texto, cuerpo, [0, (i - (renglones.length - 1) / 2) * paso], {
-        letra: uno.letra,
-        tinta: 'claro',
-      }),
-    ),
-  });
+  return caja(
+    'programa/ficha',
+    pieza,
+    [x, y, z - fondo / 2],
+    [anchoDelPrograma(este), 0.3, fondo],
+    'resina',
+    {
+      ...SUBE,
+      impresos: renglones.map((uno, i) =>
+        letra(uno.texto, cuerpo, [0, (i - (renglones.length - 1) / 2) * paso], {
+          letra: uno.letra,
+          tinta: 'claro',
+        }),
+      ),
+    },
+  );
 }
 
 /** El suelo de un carril, con su nombre donde no haya nada encima. */

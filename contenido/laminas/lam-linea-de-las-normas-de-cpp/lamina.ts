@@ -28,9 +28,20 @@ const lamina: Lamina = {
     'La biblioteca de cada compilador, que va a otro ritmo que el lenguaje.',
   ],
   fuentes: [
-    { recurso: HOPL2, lugar: 'pp. 1 a 21 y 42' },
+    { recurso: HOPL2, lugar: 'pp. 1 a 25 y 42 a 46' },
     { recurso: HOPL3, lugar: 'pp. 8, 9, 29 y 32' },
-    { recurso: HOPL4, lugar: 'pp. 21, 29, 64, 96 y 110' },
+    { recurso: HOPL4, lugar: 'pp. 20, 21, 29 a 31, 64 a 66, 87, 96 y 112 a 117' },
+    { recurso: N1905, lugar: 'portada, §7 y §23.2.4' },
+    { recurso: N3337, lugar: 'portada, §1.10, §14.2 y anexos C.2 y D' },
+    { recurso: N4296, lugar: 'portada, §5.1.3 y anexo C.3' },
+    { recurso: N4659, lugar: 'portada, §11.6 y anexo C.4' },
+    { recurso: N4861, lugar: 'portada y anexo C.1' },
+    { recurso: N4950, lugar: 'portada, §6.7.7, §9.3.4.6, §15.11 y anexo C.1' },
+    { recurso: N5050, lugar: 'portada, §4.1.2, §6.8.5, §7.5.5.4, §15.12 y anexo C.1' },
+    { recurso: N5054, lugar: 'portada, §12.4.7.2 y anexo F' },
+    { recurso: COROUTINES, lugar: 'portada y §21.11' },
+    { recurso: N5051, lugar: '«New papers» y «Editorial changes»' },
+    { recurso: N5055, lugar: '«New papers» y «Motions incorporated into working draft»' },
     { recurso: GCC, lugar: 'resumen de cada edición' },
     { recurso: CLANG, lugar: '«C++ Support in Clang»' },
   ],
@@ -386,6 +397,14 @@ const lamina: Lamina = {
       detalle: ['Clang pone «parcial» en C++20, C++23 y C++26.'],
       cita: { recurso: GCC, lugar: '«C++20 Support in GCC»' },
     },
+    {
+      id: 'programa',
+      padre: null,
+      nombre: 'Un programa',
+      categoria: 'ilustracion',
+      queEs: 'Un trozo de C++ que se pone al lado de cada edición, con lo que pasa con él ahí.',
+      porQue: 'Con el mismo texto, una edición puede dar un error donde la siguiente da un resultado.',
+    },
   ],
   relaciones: [
     {
@@ -532,24 +551,280 @@ const lamina: Lamina = {
       ],
     },
     {
-      id: 'que-documento-abro',
-      titulo: 'Qué documento abrir',
+      id: 'una-clase-en-c',
+      titulo: 'En qué se convierte `c.sumar(3)`',
       pasos: [
-        { pieza: 'ediciones/cpp23', texto: 'Alguien dice que algo es de C++23.' },
-        { pieza: 'borradores/n4950', texto: 'Se busca en N4950.' },
-        { pieza: 'ediciones/cpp26', texto: 'Si es de C++26,' },
-        { pieza: 'borradores/n5050', texto: 'en N5050.' },
-        { pieza: 'borradores/n5054', texto: 'Si solo está en N5054, es de C++29 y todavía puede cambiar.' },
+        {
+          pieza: 'ediciones/con-clases',
+          texto: '`c` es un objeto de una clase que lleva una cuenta. Le pides que sume 3.',
+        },
+        {
+          pieza: 'ediciones/con-clases',
+          texto:
+            'El preprocesador deja una llamada de C. La función recibe un dato más, la dirección de `c`, y así sabe en qué cuenta tiene que sumar.',
+        },
+      ],
+    },
+    {
+      id: 'dos-con-el-mismo-nombre',
+      titulo: 'Dos funciones que se llaman `print`',
+      pasos: [
+        {
+          pieza: 'ediciones/con-clases',
+          texto: 'Una escribe números y la otra, textos. En C con clases no pueden llamarse igual.',
+        },
+        {
+          pieza: 'ediciones/cfront',
+          texto: 'Cfront elige según lo que le des. Hay que avisarle antes, con `overload print;`.',
+        },
+        { pieza: 'ediciones/cfront', texto: 'Desde la versión 2.0, de junio de 1989, no hace falta avisar.' },
+      ],
+    },
+    {
+      id: 'solo-en-el-manual',
+      titulo: 'Una plantilla que está en el manual y no en Cfront',
+      pasos: [
+        {
+          pieza: 'ediciones/arm',
+          texto: 'En 1990, el manual explica las plantillas. Cfront va por la versión 2.1 y no las conoce.',
+        },
+        {
+          pieza: 'ediciones/cfront',
+          texto: 'En septiembre de 1991 sale Cfront 3.0, que las hace como dice el manual.',
+        },
+      ],
+    },
+    {
+      id: 'lo-retirado',
+      titulo: 'Una promesa que duró diecinueve años',
+      pasos: [
+        {
+          pieza: 'ediciones/arm',
+          texto:
+            '`throw(int)`, detrás de una función, promete que de ella no saldrá más excepción que un `int`. Está en el manual de 1990.',
+        },
+        { pieza: 'ediciones/cpp98', texto: 'En 1998 entra en la norma.' },
+        {
+          pieza: 'ediciones/cpp11',
+          texto: 'En 2011 se desaconseja. El programa compila, y GCC avisa.',
+        },
+        { pieza: 'ediciones/cpp17', texto: 'En 2017 se quita, y ya no compila.' },
+      ],
+    },
+    {
+      id: 'adelante-y-atras',
+      titulo: 'Un programa viejo en una edición nueva, y al revés',
+      pasos: [
+        { pieza: 'ediciones/cpp98', texto: 'Una línea de un programa de 1998, compilado como C++98.' },
+        {
+          pieza: 'ediciones/cpp26',
+          texto: 'El mismo archivo con `-std=c++26`. Compila sin un solo aviso.',
+        },
+        { pieza: 'ediciones/cpp11', texto: 'Ahora una de 2011, de un bucle que no existía antes.' },
+        {
+          pieza: 'ediciones/cpp98',
+          texto: 'Si le pides al compilador que lo lea como C++98, no entiende el bucle ni `auto`.',
+        },
+      ],
+    },
+    {
+      id: 'dos-angulos',
+      titulo: 'Dos ángulos que se leían como uno',
+      pasos: [
+        {
+          pieza: 'ediciones/cpp98',
+          texto:
+            'Un conjunto de conjuntos de enteros. En C++98, `>>` siempre es el operador que desplaza bits, y hay que escribir `> >`.',
+        },
+        {
+          pieza: 'ediciones/cpp03',
+          texto: 'C++03 corrige el texto y deja las reglas como estaban. Sigue sin compilar.',
+        },
+        {
+          pieza: 'ediciones/cpp11',
+          texto: 'C++11 mira si queda alguna lista por cerrar. Quedan dos, y cierra las dos.',
+        },
+      ],
+    },
+    {
+      id: 'un-apostrofo',
+      titulo: 'Un número largo con separadores',
+      pasos: [
+        {
+          pieza: 'ediciones/cpp11',
+          texto: "Para C++11, un apóstrofo abre una letra, como en `'a'`. Esto no es un número.",
+        },
+        {
+          pieza: 'ediciones/cpp14',
+          texto: 'Desde C++14 también separa cifras. El compilador se lo salta y lee 1234567.',
+        },
+      ],
+    },
+    {
+      id: 'sin-copiar',
+      titulo: 'Un cerrojo que no se puede copiar',
+      pasos: [
+        {
+          pieza: 'ediciones/cpp14',
+          texto:
+            '`cerrar` hace un cerrojo y lo devuelve. En C++14, devolverlo es copiarlo, y copiar un cerrojo está prohibido.',
+        },
+        {
+          pieza: 'ediciones/cpp17',
+          texto: 'En C++17 se hace directamente en `mio`. No hay nada que copiar.',
+        },
+      ],
+    },
+    {
+      id: 'cambio-callado',
+      titulo: 'La misma línea llama a otra función',
+      pasos: [
+        {
+          pieza: 'ediciones/cpp17',
+          texto:
+            'Hay dos `apuntar`, una para textos y otra para `bool`. En C++17, `u8"año"` es un texto como cualquiera.',
+        },
+        {
+          pieza: 'ediciones/cpp20',
+          texto:
+            'En C++20 está hecho de `char8_t` y no encaja en la primera. Un puntero se puede convertir en `bool`, así que el compilador elige la segunda, y no avisa.',
+        },
+      ],
+    },
+    {
+      id: 'un-bucle-que-no-acaba',
+      titulo: 'Un bucle que se queda esperando',
+      pasos: [
+        {
+          pieza: 'ediciones/cpp20',
+          texto:
+            '`Candado(p)` cierra una puerta mientras se piden las notas. En C++20 se abre antes de la primera vuelta. Dentro del bucle se cierra otra vez, y salen las tres.',
+        },
+        {
+          pieza: 'ediciones/cpp23',
+          texto:
+            'En C++23 la puerta sigue cerrada hasta que acabe el bucle. La primera vuelta quiere cerrarla y espera a que se abra, y no se va a abrir.',
+        },
+      ],
+    },
+    {
+      id: 'nombrar-el-objeto',
+      titulo: 'Un nombre para el objeto',
+      pasos: [
+        {
+          pieza: 'ediciones/cpp20',
+          texto:
+            'En C++20, una función que deja mirar una nota y también cambiarla se escribe dos veces, una con `const` y otra sin él.',
+        },
+        {
+          pieza: 'ediciones/cpp23',
+          texto:
+            'En C++23 el objeto puede ser un parámetro con nombre. El compilador mira si es `const` y basta con una.',
+        },
+      ],
+    },
+    {
+      id: 'dos-arrays',
+      titulo: 'Comparar dos arrays iguales',
+      pasos: [
+        {
+          pieza: 'ediciones/cpp23',
+          texto:
+            '`a` y `b` llevan los mismos tres números, y la comparación da falso. Lo que se compara es en qué dirección empieza cada uno.',
+        },
+        {
+          pieza: 'ediciones/cpp26',
+          texto:
+            'C++26 no la deja escribir. Si lo que quieres es comparar direcciones, tienes que decirlo, con `a == +b`.',
+        },
+      ],
+    },
+    {
+      id: 'que-documento-abro',
+      titulo: 'De qué edición es cada una',
+      pasos: [
+        { pieza: 'borradores/n4950', texto: 'Buscas `cosas...[0]` en el texto de C++23. No está.' },
+        { pieza: 'borradores/n5050', texto: 'En el de C++26 sí, en el §7.5.5.4.' },
+        {
+          pieza: 'borradores/n5050',
+          texto: 'Buscas ahora el `turno++` que escribe el compilador. En N5050 no sale.',
+        },
+        {
+          pieza: 'borradores/n5054',
+          texto:
+            'Está en N5054, en el §12.4.7.2. Es de C++29, y hasta que esa edición se publique puede cambiar.',
+        },
+      ],
+    },
+    {
+      id: 'lo-que-trae-de-mas',
+      titulo: 'Lo que un borrador lleva de más',
+      pasos: [
+        {
+          pieza: 'borradores/n1905',
+          texto: 'Abres N1905 para leer C++03 y encuentras `static_assert`. Con `-std=c++03` no compila.',
+        },
+        {
+          pieza: 'ediciones/cpp11',
+          texto: 'Es de la edición siguiente. Ya se había votado cuando se escribió el borrador.',
+        },
+        {
+          pieza: 'borradores/n4296',
+          texto: 'Con C++14 pasa igual. N4296 explica `(n + ...)`, que suma todos los argumentos.',
+        },
+        { pieza: 'ediciones/cpp17', texto: 'Y es de C++17.' },
+      ],
+    },
+    {
+      id: 'que-numero-contesta',
+      titulo: 'Qué contesta cada una a `__cplusplus`',
+      pasos: [
+        { pieza: 'ediciones/cpp98', texto: 'En C++98, 199711, noviembre de 1997. Es cuando se votó.' },
+        {
+          pieza: 'ediciones/cpp03',
+          texto: 'En C++03, el mismo. Un programa no puede saber en cuál de las dos está.',
+        },
+        { pieza: 'ediciones/cpp11', texto: 'En C++11, 201103.' },
+        { pieza: 'ediciones/cpp14', texto: 'En C++14, 201402.' },
+        {
+          pieza: 'ediciones/cpp17',
+          texto: 'En C++17, 201703. Es lo que contestan hoy GCC 15.2 y Clang 21 si no les pides otra.',
+        },
+        { pieza: 'ediciones/cpp20', texto: 'En C++20, 202002.' },
+        { pieza: 'ediciones/cpp23', texto: 'En C++23, 202302.' },
+        {
+          pieza: 'ediciones/cpp26',
+          texto:
+            'En C++26 tiene que ser 202603. Los dos compiladores contestan 202400, porque todavía les faltan cosas.',
+        },
       ],
     },
     {
       id: 'probar-antes',
       titulo: 'Lo que se probó aparte',
       pasos: [
-        { pieza: 'aparte/tr1', texto: 'En 2004 se publica aparte un trozo de biblioteca.' },
-        { pieza: 'ediciones/cpp11', texto: 'Siete años después, sus piezas principales están en la norma.' },
-        { pieza: 'aparte/corutinas', texto: 'En 2018 las corutinas también se escriben aparte.' },
-        { pieza: 'ediciones/cpp20', texto: 'Entran en 2020.' },
+        {
+          pieza: 'aparte/tr1',
+          texto: 'En 2004 se aprueba aparte un trozo de biblioteca. Sus cabeceras empiezan por `tr1/`.',
+        },
+        { pieza: 'ediciones/cpp11', texto: 'Siete años después está en la norma, y pierde el `tr1/`.' },
+        { pieza: 'aparte/corutinas', texto: 'En 2018 las corutinas están también a prueba.' },
+        { pieza: 'ediciones/cpp20', texto: 'Entran en 2020, con su nombre definitivo.' },
+      ],
+    },
+    {
+      id: 'cuanto-se-espera',
+      titulo: 'Cuánto se tarda en poder usarla',
+      pasos: [
+        { pieza: 'ediciones/cpp11', texto: 'C++11 sale en 2011, y ningún compilador la tiene entera.' },
+        { pieza: 'compiladores/gcc481', texto: 'GCC 4.8.1 es el primero, en 2013. Han sido dos años.' },
+        { pieza: 'compiladores/clang34', texto: 'A C++14, Clang llega en meses.' },
+        { pieza: 'compiladores/clang5', texto: 'A C++17, también.' },
+        { pieza: 'ediciones/cpp20', texto: 'C++20 es mucho más grande.' },
+        {
+          pieza: 'compiladores/gcc16',
+          texto: 'Seis años después, GCC 16 la usa sin pedírsela, y los módulos siguen aparte.',
+        },
       ],
     },
   ],

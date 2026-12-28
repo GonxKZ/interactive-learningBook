@@ -5,7 +5,7 @@ import type { Accion } from './estado.ts';
 import { figuraDe } from './figura.ts';
 import { mesaDeContar } from './instrumento.ts';
 import { leer } from './leer.ts';
-import { cuantos, escribir, valores } from './tipos.ts';
+import { cifrasDe, cuantos, escribir, valores } from './tipos.ts';
 import type { Tipo } from './tipos.ts';
 
 probarAccionesDelLector(mesaDeContar, fc.constant<Accion>({ tipo: 'contar' }));
@@ -35,4 +35,9 @@ test.prop([tipos])('se enseñan tantos valores como dice la cuenta, y todos dist
 test.prop([tipos])('lo que se escribe se vuelve a leer igual', (tipo) => {
   fc.pre(!('error' in leer(escribir(tipo))));
   expect(leer(escribir(tipo))).toEqual({ tipo });
+});
+
+test.prop([tipos])('las cifras que se esperan son las que tiene, o una más o una menos', (tipo) => {
+  fc.pre(cifrasDe(tipo) < 300);
+  expect(Math.abs(cifrasDe(tipo) - cuantos(tipo).toString().length)).toBeLessThanOrEqual(1);
 });

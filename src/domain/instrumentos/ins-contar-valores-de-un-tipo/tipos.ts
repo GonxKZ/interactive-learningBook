@@ -51,6 +51,36 @@ export function cuantos(tipo: Tipo): bigint {
   }
 }
 
+/** El logaritmo de una suma, a partir de los de sus partes. */
+function sumando(logaritmos: readonly number[]): number {
+  const mayor = Math.max(...logaritmos);
+  return Number.isFinite(mayor)
+    ? mayor + Math.log10(logaritmos.reduce((suma, uno) => suma + 10 ** (uno - mayor), 0))
+    : mayor;
+}
+
+/** El logaritmo de cuántos son. Con una función dentro de otra, el número entero no cabría en la memoria. */
+export function logaritmo(tipo: Tipo): number {
+  switch (tipo.clase) {
+    case 'suelto':
+      return Math.log10(Number(cuantos(tipo)));
+    case 'producto':
+      return tipo.partes.reduce((suma, parte) => suma + logaritmo(parte), 0);
+    case 'suma':
+      return sumando(tipo.partes.map(logaritmo));
+    case 'opcional':
+      return sumando([0, logaritmo(tipo.de)]);
+    case 'funcion': {
+      const salidas = logaritmo(tipo.a);
+      // Si lo que da tiene un solo valor, hay una sola función, reciba lo que reciba.
+      return salidas === 0 ? 0 : 10 ** logaritmo(tipo.de) * salidas;
+    }
+  }
+}
+
+/** Las cifras que tiene el número, sin llegar a calcularlo. */
+export const cifrasDe = (tipo: Tipo): number => Math.floor(logaritmo(tipo)) + 1;
+
 /** La cuenta que hay que echar cuando ya se sabe cuántos tiene cada parte: «4 · 2». */
 export function cuenta(tipo: Tipo): string {
   const de = (parte: Tipo): string => enCifras(cuantos(parte));

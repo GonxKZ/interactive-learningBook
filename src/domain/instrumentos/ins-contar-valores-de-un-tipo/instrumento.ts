@@ -2,11 +2,14 @@ import { registrar } from '#dominio/laboratorios/nucleo/motor.ts';
 import type { Final, Mesa } from '#dominio/laboratorios/nucleo/motor.ts';
 import type { Accion, Configuracion, Estado, Suceso } from './estado.ts';
 import { motor } from './motor.ts';
-import { cuantos } from './tipos.ts';
+import { cuantos, valores } from './tipos.ts';
 
 const total = ({ estado: { tipo } }: Final<Estado>): number => Number(cuantos(tipo));
+/** Los que dicen que sí a los dos `bool`. */
+const lasDosCosas = ({ estado: { tipo } }: Final<Estado>): number =>
+  valores(tipo).filter((uno) => uno.startsWith('{true, true,')).length;
 const NADAS = [2, 3, 4, 6] as const;
-const SOBRAN = [4, 6, 10, 12] as const;
+const DE_LOS_16 = [1, 2, 4, 8] as const;
 
 export const mesaDeContar: Mesa<Configuracion, Estado, Accion, Suceso> = {
   ficha: {
@@ -62,11 +65,11 @@ export const mesaDeContar: Mesa<Configuracion, Estado, Accion, Suceso> = {
       horizonte: 2,
       prediccion: {
         segun: 'las-dos-historias',
-        pregunta: '¿Cuántos valores de la primera sobran?',
-        opciones: ['4', '6', '10', '12'],
-        correcta: ([tupla, variante]) => SOBRAN.findIndex((uno) => uno === total(tupla) - total(variante)),
+        pregunta: '¿En cuántos de los 16 está conectando y conectada a la vez?',
+        opciones: ['En 1', 'En 2', 'En 4', 'En 8'],
+        correcta: ([tupla]) => DE_LOS_16.findIndex((uno) => uno === lasDosCosas(tupla)),
         explicacion: ([tupla, variante]) =>
-          `La primera tiene ${total(tupla)} y las situaciones son ${total(variante)}, así que sobran ${total(tupla) - total(variante)}. Una de ellas es estar conectando, conectada y caída a la vez. Con la variante no se pueden ni escribir.`,
+          `En ${lasDosCosas(tupla)}, uno por cada cosa que puede haber en el \`optional\`. En la rejilla son una columna entera. La variante guarda una sola situación cada vez, y ninguno de sus ${total(variante)} valores dice las dos.`,
       },
       fotogramas: [0, 1, 2],
     },

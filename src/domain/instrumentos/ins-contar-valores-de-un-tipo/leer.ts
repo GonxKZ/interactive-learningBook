@@ -1,5 +1,5 @@
 /** Lee un tipo como `pair<variant<bool, optional<bool>>, Palo>`. Los `std::` sobran, y se pueden poner. */
-import { cuantos, ENORMES, SUELTOS } from './tipos.ts';
+import { cifrasDe, ENORMES, logaritmo, SUELTOS } from './tipos.ts';
 import type { Tipo } from './tipos.ts';
 
 class NoSeEntiende extends Error {}
@@ -77,8 +77,10 @@ class Lector {
   }
 }
 
-/** Más entradas no se pueden elevar en un tiempo razonable. */
-const ENTRADAS = 64n;
+/** Las cifras que caben en un renglón de un teléfono. */
+const CIFRAS = 30;
+/** Con más entradas no se puede decir qué da la función con cada una. El medio es por el redondeo. */
+const ENTRADAS = Math.log10(64.5);
 
 function demasiadas(tipo: Tipo): boolean {
   switch (tipo.clase) {
@@ -90,7 +92,7 @@ function demasiadas(tipo: Tipo): boolean {
     case 'opcional':
       return demasiadas(tipo.de);
     case 'funcion':
-      return demasiadas(tipo.de) || demasiadas(tipo.a) || cuantos(tipo.de) > ENTRADAS;
+      return demasiadas(tipo.de) || demasiadas(tipo.a) || logaritmo(tipo.de) > ENTRADAS;
   }
 }
 
@@ -102,6 +104,11 @@ function leerEntero(texto: string): Tipo {
   const sobra = lector.mirar();
   if (sobra !== undefined) throw new NoSeEntiende(`Sobra \`${sobra}\`.`);
   if (demasiadas(tipo)) throw new NoSeEntiende('Esa función tiene demasiadas entradas para contarlas aquí.');
+  if (cifrasDe(tipo) > CIFRAS) {
+    throw new NoSeEntiende(
+      'Tiene tantos valores que el número no cabe aquí. Prueba con un tipo más pequeño.',
+    );
+  }
   return tipo;
 }
 

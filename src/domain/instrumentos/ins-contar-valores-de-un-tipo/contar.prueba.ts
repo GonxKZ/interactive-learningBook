@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import { figuraDe } from './figura.ts';
 import { leer } from './leer.ts';
-import { cuantos, cuenta, enCifras, escribir, porContar, valores } from './tipos.ts';
+import { cifrasDe, cuantos, cuenta, enCifras, escribir, porContar, valores } from './tipos.ts';
 import type { Tipo } from './tipos.ts';
 
 const tipoDe = (texto: string): Tipo => {
@@ -69,6 +69,20 @@ describe('la cuenta', () => {
   });
 });
 
+describe('las cifras', () => {
+  it('se saben sin calcular el número', () => {
+    expect(cifrasDe(tipoDe('function<bool(tuple<Palo, Palo, Palo>)>'))).toBe(20);
+    expect(cuantos(tipoDe('function<bool(tuple<Palo, Palo, Palo>)>')).toString()).toHaveLength(20);
+    expect(cifrasDe(tipoDe('function<monostate(bool)>'))).toBe(1);
+  });
+});
+
+describe('la escena de los que sobran', () => {
+  it('pregunta por 16, que son los que tiene la tupla', () => {
+    expect(cuantos(tipoDe('tuple<bool, bool, optional<Fallo>>'))).toBe(16n);
+  });
+});
+
 describe('la figura de un producto', () => {
   it('pone la última parte en columnas', () => {
     expect(figuraDe(tipoDe('pair<Fallo, bool>'))?.columnas).toEqual(['false', 'true']);
@@ -99,6 +113,14 @@ describe('leer', () => {
     ['pair<, bool>', 'Falta un tipo.'],
     ['bool*', 'No sé leer `*`.'],
     ['function<bool(int)>', 'Esa función tiene demasiadas entradas para contarlas aquí.'],
+    [
+      'function<int(tuple<Palo, Palo, Palo>)>',
+      'Tiene tantos valores que el número no cabe aquí. Prueba con un tipo más pequeño.',
+    ],
+    [
+      'function<function<int(tuple<Palo, Palo, Palo>)>(tuple<Palo, Palo, Palo>)>',
+      'Tiene tantos valores que el número no cabe aquí. Prueba con un tipo más pequeño.',
+    ],
   ])('«%s»', (texto, error) => {
     expect(leer(texto)).toEqual({ error });
   });

@@ -1,0 +1,301 @@
+/* Cinco cosas en fila, los hilos que salen de ellas y los trozos de programa en los que acaban. */
+@import '../formas/formas.css';
+
+@layer componentes {
+  .reparto {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    font-size: 0.75rem;
+  }
+
+  .reparto > * {
+    min-inline-size: 0;
+  }
+
+  /* — Qué se prueba ————————————————————————————————————————————————————————————— */
+
+  .reparto__operaciones {
+    display: flex;
+    border-block-end: var(--trazo-firme) solid var(--acento);
+  }
+
+  .reparto__operacion {
+    display: grid;
+    flex: 1 1 0;
+    place-items: center;
+    box-sizing: border-box;
+    min-inline-size: 44px;
+    min-block-size: 44px;
+    margin: 0;
+    padding: 0;
+    border: var(--trazo) solid var(--linea);
+    border-inline-start-width: 0;
+    border-block-end: 0;
+    background: var(--papel-hundido);
+    color: var(--tinta-secundaria);
+    font-family: var(--letra-codigo);
+    font-size: var(--letra-chica);
+    font-weight: inherit;
+    print-color-adjust: exact;
+  }
+
+  .reparto__operacion:first-child {
+    border-inline-start-width: var(--trazo);
+  }
+
+  .reparto__operacion[data-puesta] {
+    border-color: var(--acento);
+    background: var(--acento);
+    color: var(--sobre-acento);
+    font-weight: var(--peso-fuerte);
+  }
+
+  button.reparto__operacion {
+    cursor: pointer;
+  }
+
+  button.reparto__operacion:hover {
+    color: var(--tinta);
+  }
+
+  /* — Lo que se le da ——————————————————————————————————————————————————————————— */
+
+  .reparto__titulo {
+    display: flex;
+    align-items: center;
+    min-block-size: var(--dedo);
+    color: var(--tinta-secundaria);
+  }
+
+  .reparto__datos {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  /* Se acierta con el dedo en toda la casilla, y lo que se ve es la ficha de dentro. */
+  .reparto__dato {
+    display: grid;
+    place-items: center;
+    box-sizing: border-box;
+    min-inline-size: 44px;
+    min-block-size: 44px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--tinta-secundaria);
+    font-family: var(--letra-codigo);
+    font-size: var(--letra-de-dato);
+    font-weight: inherit;
+    line-height: 1;
+  }
+
+  .reparto__dato > span {
+    display: grid;
+    place-items: center;
+    box-sizing: border-box;
+    inline-size: min(100% - 6px, 3.25rem);
+    block-size: 2rem;
+    border: var(--trazo) dashed var(--linea-firme);
+    border-radius: 3px;
+    background: var(--papel-elevado);
+    print-color-adjust: exact;
+  }
+
+  .reparto__dato[data-como] {
+    color: var(--tinta);
+  }
+
+  .reparto__dato[data-como] > span {
+    border: 1.5px solid var(--tinta);
+  }
+
+  .reparto__dato[data-ultima] > span {
+    border-color: var(--acento);
+    background: var(--acento);
+    color: var(--sobre-acento);
+  }
+
+  .reparto__dato[data-como='no-compila'][data-ultima] > span {
+    background: repeating-linear-gradient(-45deg, var(--acento-suave) 0 4px, var(--papel-elevado) 4px 8px);
+    color: var(--tinta);
+  }
+
+  button.reparto__dato {
+    cursor: pointer;
+  }
+
+  button.reparto__dato:hover > span {
+    border-color: var(--acento);
+    color: var(--tinta);
+  }
+
+  /* `ultimo` recibe un vector: detrás de cada cosa asoman otras dos. */
+  .reparto__datos[data-varios] > .reparto__dato > span {
+    inline-size: min(100% - 12px, 3rem);
+    box-shadow:
+      2px -2px 0 -1px var(--papel-elevado),
+      2px -2px 0 0 var(--linea-firme),
+      4px -4px 0 -1px var(--papel-elevado),
+      4px -4px 0 0 var(--linea-firme);
+  }
+
+  .reparto__dato svg {
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+    fill: none;
+    stroke: currentcolor;
+    stroke-width: 1.75;
+  }
+
+  /* — Los hilos ————————————————————————————————————————————————————————————————— */
+
+  .reparto__hilos {
+    position: relative;
+    block-size: 3.25rem;
+  }
+
+  .reparto__hilos > svg:first-child {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    overflow: visible;
+    fill: none;
+    stroke: var(--tinta-secundaria);
+    stroke-width: 1.5;
+  }
+
+  .reparto__hilos path {
+    vector-effect: non-scaling-stroke;
+  }
+
+  .reparto__hilos > svg:first-child > path[data-ultima] {
+    stroke: var(--acento);
+    stroke-width: 2.5;
+  }
+
+  .reparto__hilos > svg:first-child > path[data-encendida] {
+    stroke: var(--acento);
+  }
+
+  .reparto__no,
+  .reparto__conversion {
+    position: absolute;
+    inset-inline-start: calc(var(--x) * 100%);
+    translate: -50%;
+  }
+
+  .reparto__no {
+    inset-block-start: 0.75rem;
+    inline-size: 0.875rem;
+    fill: none;
+    stroke: var(--tinta);
+    stroke-width: 2.5;
+    stroke-linecap: round;
+  }
+
+  .reparto__conversion {
+    inset-block-start: calc(50% - 0.625rem);
+    display: grid;
+    place-items: center;
+    box-sizing: border-box;
+    min-inline-size: 2rem;
+    block-size: 1.25rem;
+    padding-inline: 0.25rem;
+    border: 1.5px solid var(--tinta);
+    border-radius: 0.625rem;
+    background: var(--papel-elevado);
+    font-family: var(--letra-codigo);
+    font-size: var(--letra-chica);
+    print-color-adjust: exact;
+  }
+
+  .reparto__conversion[data-ultima] {
+    border-color: var(--acento);
+    background: var(--acento-suave);
+  }
+
+  /* — Los trozos de programa ———————————————————————————————————————————————————— */
+
+  .reparto__trozos {
+    display: grid;
+    grid-template-columns: repeat(var(--cuantos), minmax(0, 1fr));
+    min-block-size: 3.75rem;
+  }
+
+  .reparto__trozo {
+    display: grid;
+    gap: 0;
+    place-content: center;
+    justify-items: center;
+    justify-self: center;
+    inline-size: min(100% - 6px, 10rem);
+    min-block-size: 3.75rem;
+    padding: 0.125rem 0.25rem;
+    line-height: 1.2;
+    text-align: center;
+    print-color-adjust: exact;
+  }
+
+  .reparto__trozo > small {
+    color: var(--tinta-secundaria);
+    font-size: var(--letra-chica);
+  }
+
+  .reparto__cuenta {
+    display: flex;
+    gap: 0 var(--e2);
+    align-items: center;
+    justify-content: space-between;
+    min-block-size: var(--dedo);
+  }
+
+  .reparto__cuenta > span:first-child {
+    white-space: nowrap;
+  }
+
+  .reparto__traidos {
+    display: flex;
+    gap: 0.25rem;
+  }
+
+  .reparto__traidos > small {
+    padding: 0 0.25rem;
+    border: var(--trazo) solid var(--linea-firme);
+    font-size: var(--letra-chica);
+    white-space: nowrap;
+  }
+
+  .reparto__traidos > small[data-ultima] {
+    border-color: var(--acento);
+    background: var(--acento-suave);
+    print-color-adjust: exact;
+  }
+
+  /* — El sello —————————————————————————————————————————————————————————————————— */
+
+  .reparto__clase {
+    display: flex;
+    gap: var(--e2);
+    align-items: center;
+    justify-content: space-between;
+    min-block-size: 3rem;
+    margin-block-start: var(--e1);
+    border-block-start: var(--trazo) solid var(--linea);
+    line-height: 1.35;
+  }
+
+  .reparto__sello {
+    flex: none;
+    padding: 0.1875rem 0.4375rem;
+    border: 3px double currentcolor;
+    border-radius: 3px;
+    color: var(--acento);
+    font-size: 0.8125rem;
+    font-weight: var(--peso-fuerte);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    rotate: -3deg;
+  }
+}

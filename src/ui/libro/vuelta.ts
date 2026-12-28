@@ -2,13 +2,14 @@
  * Un texto que no cabe en su sitio sigue a la vuelta.
  *
  * El texto va en columnas del alto que haya (`vuelta.css`) y las que no caben quedan a la derecha, tapadas. Se corta
- * siempre entre dos líneas, como en cualquier columna: nadie tiene que decir por dónde. Una palabra en la última
- * línea, «sigue», pasa a las columnas siguientes.
+ * siempre entre dos líneas, como en cualquier columna: nadie tiene que decir por dónde. Se pasa de hoja en hoja, y una
+ * hoja son las columnas que se ven a la vez. La última línea dice en cuál se está, lleva a la siguiente y, desde la
+ * segunda, también a la de antes.
  */
 export interface Vuelta {
-  /** Mira si cabe todo y si hay que escribir «sigue». Se llama al cambiar el texto, el tamaño o lo que se lee. */
+  /** Mira si cabe todo y en cuántas hojas. Se llama al cambiar el texto, el tamaño o lo que se lee. */
   readonly medir: () => void;
-  /** Pasa a las columnas donde está algo de dentro del texto. */
+  /** Pasa a la hoja donde está algo de dentro del texto. */
   readonly irA: (donde: HTMLElement) => void;
 }
 
@@ -23,49 +24,119 @@ export function escribir(donde: HTMLElement, que: string): void {
   else donde.textContent = que;
 }
 
+/** Lo que se perdona al comparar medidas, en píxeles: el navegador redondea unas y otras no. */
+const HOLGURA = 8;
+
+/** De una hoja a la siguiente: lo que mide una y el hueco entre dos columnas. */
+function medidasDe(texto: HTMLElement): { readonly hueco: number; readonly paso: number } {
+  const { width, columnGap } = getComputedStyle(texto);
+  const hueco = Number.parseFloat(columnGap) || 0;
+  return { hueco, paso: Number.parseFloat(width) + hueco };
+}
+
+/** Las hojas que ocupa con el alto que tiene ahora. Mientras no se ve no mide nada, y cuenta como una. */
+function hojasDe(texto: HTMLElement): number {
+  const { hueco, paso } = medidasDe(texto);
+  return paso > hueco ? Math.max(1, Math.ceil((texto.scrollWidth - HOLGURA) / paso)) : 1;
+}
+
+function boton(clase: string, dice: string): HTMLButtonElement {
+  const uno = document.createElement('button');
+  uno.type = 'button';
+  uno.className = clase;
+  uno.textContent = dice;
+  return uno;
+}
+
 /**
- * @param raiz Lleva `data-sigue` cuando hay más: es lo que deja libre la última línea.
- * @param boton El que dice «sigue», escondido de partida con `hidden`.
+ * @param raiz Lleva `data-sigue` cuando hay más de una hoja: es lo que deja libre la última línea.
+ * @param donde Aquí se escribe esa línea, abajo del todo.
  * @param leyendo El texto que se está leyendo, que puede cambiar.
  */
 export function ponerVuelta(
   raiz: HTMLElement,
-  boton: HTMLButtonElement,
+  donde: HTMLElement,
   leyendo: () => HTMLElement | undefined,
 ): Vuelta {
-  const pasoDe = (texto: HTMLElement): number =>
-    texto.clientWidth + (Number.parseFloat(getComputedStyle(texto).columnGap) || 0);
-  const acaba = (texto: HTMLElement, por: number): boolean => por >= texto.scrollWidth - 8;
+  const [atras, cuenta, sigue] = [
+    boton('vuelta-atras', 'atrás'),
+    document.createElement('span'),
+    boton('vuelta', 'sigue'),
+  ];
+  const linea = document.createElement('p');
+  linea.className = 'linea-de-vuelta';
+  // Se esconde con el estilo. Hay reglas con `:has([hidden])`, y tocar ese atributo cuesta lo mismo que un nodo.
+  linea.style.display = 'none';
+  linea.append(atras, cuenta, sigue);
+  donde.append(linea);
 
-  // De aquí en adelante se esconde con el estilo. Hay reglas con `:has([hidden])`, y tocarlo cuesta lo mismo que un nodo.
-  boton.style.display = 'none';
-  boton.hidden = false;
+  /** El texto que se midió la última vez, en cuántas hojas se reparte y cuál se ve, contando desde cero. */
+  let medido: HTMLElement | undefined;
+  let hojas = 1;
+  let hoja = 0;
+
+  const ir = (texto: HTMLElement, cual: number): void => {
+    hoja = Math.min(Math.max(cual, 0), hojas - 1);
+    const { hueco, paso } = medidasDe(texto);
+    // Si la última hoja no está llena, el navegador no la enseña desde su principio sin decirle dónde acaba.
+    if (hoja > 0) texto.style.setProperty('--fin', `${String(hojas * paso - hueco - 1)}px`);
+    if (hoja > 0 || texto.scrollLeft > 0) texto.scrollLeft = hoja * paso;
+    // Al esconderse con el foco dentro, el teclado se quedaría sin sitio.
+    if (hoja === 0 && document.activeElement === atras) sigue.focus({ preventScroll: true });
+    atras.style.visibility = hoja === 0 ? 'hidden' : '';
+    escribir(cuenta, `${String(hoja + 1)} de ${String(hojas)}`);
+    escribir(sigue, hoja === hojas - 1 ? 'al principio' : 'sigue');
+  };
+
   const medir = (): void => {
     const texto = leyendo();
     if (texto === undefined) return;
+    // Otro texto se empieza por el principio. El mismo con otro tamaño tiene otras hojas, y se sigue por donde se iba.
+    const leido = texto === medido && texto.scrollLeft > 0 ? hoja / hojas : 0;
+    medido = texto;
+    texto.style.removeProperty('--fin');
+    // La línea de abajo también ocupa. Primero se mira si cabe todo sin ella. Al quitarla puede haber una columna menos,
+    // y el navegador echa el texto atrás: por eso la hoja se apunta aquí y se vuelve a poner.
     raiz.toggleAttribute('data-sigue', false);
-    const sigue = !acaba(texto, texto.clientWidth);
-    raiz.toggleAttribute('data-sigue', sigue);
-    boton.style.display = sigue ? '' : 'none';
-    escribir(boton, acaba(texto, texto.scrollLeft + pasoDe(texto)) ? 'desde el principio' : 'sigue');
+    hojas = hojasDe(texto);
+    raiz.toggleAttribute('data-sigue', hojas > 1);
+    linea.style.display = hojas > 1 ? '' : 'none';
+    if (hojas > 1) hojas = hojasDe(texto);
+    ir(texto, Math.floor(leido * hojas + 0.001));
   };
 
-  boton.addEventListener('click', () => {
-    const texto = leyendo();
-    if (texto === undefined) return;
-    const siguiente = texto.scrollLeft + pasoDe(texto);
-    texto.scrollLeft = acaba(texto, siguiente) ? 0 : siguiente;
+  /** Se mide otra vez antes de pasar: la letra puede haber llegado después que el texto. */
+  const pasar = (aCual: () => number) => (): void => {
     medir();
+    const texto = leyendo();
+    if (texto !== undefined) ir(texto, aCual());
+  };
+  atras.addEventListener(
+    'click',
+    pasar(() => hoja - 1),
+  );
+  sigue.addEventListener(
+    'click',
+    pasar(() => (hoja === hojas - 1 ? 0 : hoja + 1)),
+  );
+
+  const irA = (dentro: HTMLElement): void => {
+    const [texto, primera] = [leyendo(), dentro.getClientRects()[0]];
+    if (texto === undefined || primera === undefined) return;
+    const desdeElPrincipio = primera.left - texto.getBoundingClientRect().left + texto.scrollLeft;
+    ir(texto, Math.floor((desdeElPrincipio + 1) / medidasDe(texto).paso));
+  };
+
+  // Al llegar con el tabulador a algo de otra hoja, el navegador se queda entre dos. Lo que se toca con el ratón ya se
+  // ve, y moverlo entonces sería quitárselo de debajo.
+  raiz.addEventListener('focusin', ({ target }) => {
+    const texto = leyendo();
+    if (!(target instanceof HTMLElement) || texto === undefined) return;
+    if (target === texto || !texto.contains(target)) return;
+    const { left, right } = texto.getBoundingClientRect();
+    const seVe = [...target.getClientRects()].some((una) => una.right > left + 1 && una.left < right - 1);
+    if (!seVe || Math.abs(texto.scrollLeft - hoja * medidasDe(texto).paso) > 1.5) irA(target);
   });
 
-  return {
-    medir,
-    irA: (donde) => {
-      const texto = leyendo();
-      if (texto === undefined) return;
-      const paso = pasoDe(texto);
-      texto.scrollLeft = Math.floor((donde.offsetLeft + 1) / paso) * paso;
-      medir();
-    },
-  };
+  return { medir, irA };
 }

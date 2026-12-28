@@ -484,8 +484,23 @@
     );
   }
 
-  .agarre:is(:hover, :focus-visible)::after {
+  .agarre:focus-visible::after {
     --pliegue: 38px;
+  }
+
+  /* En un teléfono la esquina está encima del final del texto, y más levantada lo taparía. */
+  @media (hover: hover) and (min-width: 40rem) and (min-height: 32.01rem) {
+    .agarre:hover::after {
+      --pliegue: 38px;
+    }
+  }
+
+  /* Se ha pedido pasar y la hoja aún se está montando. De golpe: es lo primero que se ve. */
+  .libro[data-pasando='siguiente'] .agarre[data-paso='siguiente']::after,
+  .libro[data-pasando='anterior'] .agarre[data-paso='anterior']::after {
+    --pliegue: 38px;
+
+    transition: none;
   }
 
   .agarre:focus-visible {

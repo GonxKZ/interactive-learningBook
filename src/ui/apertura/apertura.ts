@@ -168,11 +168,17 @@ prepararTapa(() => {
   } catch {
     // Sin sitio donde guardarlo, la próxima vez el libro vuelve a estar cerrado.
   }
-  // Con el libro abierto hay unos segundos hasta que alguien pulse la tecla: da tiempo a traer el motor.
-  requestIdleCallback(
-    () =>
-      void pedirRodaje().then(({ calentar }) => {
+  // Con el libro abierto hay unos segundos hasta que alguien pulse la tecla: da tiempo a traer el motor. Si no llega, ya se
+  // volverá a pedir al pulsarla.
+  const traer = (): void => {
+    pedirRodaje().then(
+      ({ calentar }) => {
         calentar();
-      }),
-  );
+      },
+      () => undefined,
+    );
+  };
+  // Safari no sabe esperar a que no haya nada que hacer.
+  if (typeof requestIdleCallback === 'undefined') setTimeout(traer, 200);
+  else requestIdleCallback(traer);
 });

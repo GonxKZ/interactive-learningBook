@@ -202,7 +202,8 @@ export class Pase {
     // La tecla se queda hundida mientras tanto. Casi siempre está ya todo a punto y no llega a verse.
     document.documentElement.dataset['pulsada'] = '';
     const { recogidas } = this;
-    const { montarRodaje } = await pedirRodaje();
+    // Con la página abierta desde antes de que se publicara otra versión, el archivo ya no está donde se le busca.
+    const guion = await pedirRodaje().catch(() => null);
     if (recogidas !== this.recogidas) return 'retirado';
     // A doble página o en una sola: la que se vea.
     const plancha = [...document.querySelectorAll<HTMLElement>('.paginas [data-plancha]')].find(
@@ -211,7 +212,8 @@ export class Pase {
     const alPerder = (): void => {
       this.recoger();
     };
-    const rodaje = plancha === undefined ? null : montarRodaje(this.aire, plancha, alPerder);
+    const rodaje =
+      guion === null || plancha === undefined ? null : guion.montarRodaje(this.aire, plancha, alPerder);
     if (rodaje === null) {
       this.recoger();
       return 'perdido';

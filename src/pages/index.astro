@@ -26,6 +26,14 @@ import Libro from '#ui/armazon/Libro.astro';
     addEventListener('load', () => {
       document.documentElement.dataset.cargada = '';
     });
+    // Sin su guion no habría quien quitara la tapa.
+    addEventListener(
+      'error',
+      ({ target }) => {
+        if (target instanceof HTMLScriptElement) document.documentElement.dataset.abierto = '';
+      },
+      { capture: true },
+    );
   </script>
   {/* Dentro del HTML: en un archivo aparte, no se pintaría nada hasta que llegara. */}
   <style is:inline set:html={estilo}></style>

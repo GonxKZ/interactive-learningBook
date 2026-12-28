@@ -108,9 +108,9 @@ const FILA = {
   letras: -5.85,
   codificacion: -2.55,
   bytes: 0.2,
-  nombreDeLetras: 2.95,
-  archivo: 6.2,
-  sistema: 12.3,
+  nombreDeLetras: 3.08,
+  archivo: 6.35,
+  sistema: 12.45,
 } as const;
 const HONDO = { fila: 3, nombre: 2.2 } as const;
 /** El suelo de cada caja, sus paredes y lo que se aparta al despiezarlas. Se sacan hacia delante, una de otra. */
@@ -124,7 +124,7 @@ const CAJAS: Readonly<
     suelo: 0,
     media: MEDIA + 1.75,
     detras: -10.2,
-    delante: 9.3,
+    delante: 9.45,
     material: 'aluminio',
     aparte: [0, 0, 0],
   },
@@ -132,15 +132,15 @@ const CAJAS: Readonly<
     suelo: SUELO,
     media: MEDIA + 1.1,
     detras: -4.15,
-    delante: 8.7,
+    delante: 8.85,
     material: 'cobre',
     aparte: [0, 1.2, 3.2],
   },
   archivo: {
     suelo: 2 * SUELO,
     media: MEDIA + 0.45,
-    detras: 4.3,
-    delante: 8.1,
+    detras: 4.45,
+    delante: 8.25,
     material: 'silicio',
     aparte: [0, 2.4, 6.4],
   },
@@ -316,6 +316,15 @@ function letras(estado: Estado): readonly Solido[] {
       'electrodo',
       { luz, texto: leido ? String(PRINCIPIO) : '' },
     ),
+    // Por aquí entra el trozo entero, que son los 8192 bytes a la vez.
+    caja(
+      'letras/bufer/borde',
+      'letras/bufer',
+      [0, encimaDe('letras'), ENTRADA],
+      [2 * MEDIA, 0.45, 0.26],
+      'cobre',
+      { ...conSuCapa('letras'), luz: Math.max(luz, toca === 'archivo' && leido ? 1 : 0) },
+    ),
     // De cada byte sale un hilo a su letra. Los dos de la ñ acaban en la misma.
     ...COLUMNAS.flatMap(({ desde, cuantas }) =>
       Array.from({ length: cuantas }, (_, i) => {
@@ -336,6 +345,9 @@ function letras(estado: Estado): readonly Solido[] {
 /* ---- El flujo del archivo y el sistema ---- */
 
 const FICHA: V3 = [3.4, 0.9, 2.5];
+/** El borde de delante del búfer de bytes, y la columna por la que sube el trozo. */
+const ENTRADA = FILA.bytes + HONDO.fila / 2 + 0.13;
+const SUBIDA = enX(1);
 /** El número con el que el sistema conoce el archivo. En el ejemplo del capítulo había cinco abiertos, del 0 al 4. */
 const NUMERO = 5;
 
@@ -354,30 +366,41 @@ function archivo(estado: Estado): readonly Solido[] {
       FICHA,
       'cobre',
       {
-        aparte: devuelto ? DEL_SISTEMA : [0, 3.4, 6.4],
+        aparte: devuelto ? CAJAS.archivo.aparte : [0, 3.4, 6.4],
         luz: toca === 'archivo/descriptor' ? 1 : 0,
         impresos: [letra(String(NUMERO), CUERPO)],
       },
     ),
-    // El trozo sube del sistema al búfer sin quedarse aquí.
+    // El trozo pasa del sistema al búfer sin quedarse aquí. Son dos tramos para que cada caja se lleve el suyo.
     ...flecha(
       'archivo/trozo',
       'archivo',
-      [enX(1.35), llega ? 0.5 : 0.2, FILA.sistema - 1.3],
-      [enX(1), encimaDe('letras') + 0.7 + 0.2, FILA.bytes + HONDO.fila / 2 - 0.2],
-      { radio: 0.22, arco: 2, tendida: llega },
-      { luz, aparte: [0, 1.2, 6.1] },
+      [SUBIDA, llega ? 0.5 : 0.2, FILA.sistema - 1.3],
+      [SUBIDA, alza + 0.3, FILA.archivo + 0.3],
+      { radio: 0.22, arco: 1.6, tendida: llega },
+      { ...conSuCapa('archivo'), luz },
+    ),
+    ...flecha(
+      'archivo/entrega',
+      'archivo',
+      [SUBIDA, llega ? alza + 0.3 : alza - 0.1, FILA.archivo + 0.3],
+      [SUBIDA, encimaDe('letras') + 0.65, ENTRADA],
+      { radio: 0.22, arco: 1, tendida: llega },
+      { ...conSuCapa('letras'), luz },
     ),
   ];
 }
 
 /** El sistema guarda el número justo delante de donde lo tiene la capa. */
 const DEL_DESCRIPTOR = -MEDIA + 1.9;
-const DEL_SISTEMA: V3 = [0, 0, 9];
 
-function sistema({ toca, leido, devuelto }: Estado): readonly Solido[] {
+function sistema(estado: Estado): readonly Solido[] {
+  const { toca, leido, devuelto } = estado;
   const z = FILA.sistema;
-  const mas: Mas = { aparte: DEL_SISTEMA };
+  // Con su flujo, para que los hilos que los unen sigan enchufados.
+  const mas = conSuCapa('archivo');
+  // La otra mitad de la `ñ`, mientras en el búfer esté la primera.
+  const pareja = leido && !estaCerrada('letras', estado);
   const porDonde = `va por el byte ${String(leido ? TROZO : 0)}`;
   const escrito = (texto: string, x: number): Impreso => letra(texto, 1.6, [x, 0], { letra: 'interfaz' });
   return [
@@ -391,15 +414,12 @@ function sistema({ toca, leido, devuelto }: Estado): readonly Solido[] {
       ? []
       : [
           caja(
-            'sistema/siguiente',
-            'sistema',
+            pareja ? 'letras/bufer/mitad/pareja' : 'sistema/siguiente',
+            pareja ? 'letras/bufer/mitad' : 'sistema',
             [MEDIA - COLUMNA / 2, 0.5, z],
             [COLUMNA - HUECO, 0.5, 2.4],
-            'papel',
-            {
-              ...mas,
-              impresos: [letra(String(leido ? FINAL : PRIMEROS[0]), CUERPO)],
-            },
+            pareja ? 'electrodo' : 'papel',
+            { ...mas, impresos: [letra(String(leido ? FINAL : PRIMEROS[0]), CUERPO)] },
           ),
         ]),
     ...flecha(
@@ -408,7 +428,7 @@ function sistema({ toca, leido, devuelto }: Estado): readonly Solido[] {
       [DEL_DESCRIPTOR, encimaDe('archivo') + (devuelto ? 0.1 : 0.9), FILA.archivo + 1],
       [DEL_DESCRIPTOR, 0.95, z - 0.6],
       { radio: 0.2, arco: 1.6, tendida: !devuelto },
-      { luz: toca === 'archivo/descriptor' ? 1 : 0, aparte: [0, 1.2, 7.7] },
+      { luz: toca === 'archivo/descriptor' ? 1 : 0, aparte: CAJAS.archivo.aparte },
     ),
   ];
 }

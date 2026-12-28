@@ -1,0 +1,29 @@
+{
+  "id": "grafos/logaritmos",
+  "huella": "edec3b3f97244cb3b6eeeaee44b1c5d451e40f8dbba14e093043e0356f17e2f6",
+  "huellas": {
+    "manifiesto": "030c39bde23dc6ba7f8b771f8affe83208cede1277935a441e8f29fdd03cb7a5",
+    "archivos": [
+      {
+        "nombre": "logaritmos.cpp",
+        "huella": "5d0f49bd99ed1895dee9e0f8d9cbac4519977ff79af78cd749d84857c0c33129"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T14:21:14.843Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 logaritmos.cpp -o logaritmos && ./logaritmos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "elementos                 log₂ n   log*   log**\nmil                         10.0      3       2\nun millón                   19.9      4       2\nun billón                   39.9      4       2\nun 1 con 80 ceros          265.8      4       2\nun 1 con 19 728 ceros    65536.0      4       2\n",
+      "errores": ""
+    }
+  ]
+}

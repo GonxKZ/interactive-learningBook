@@ -1,0 +1,38 @@
+{
+  "id": "compilacion-jit/umbrales",
+  "huella": "32329467b70deb2edf4758df0c5f7b4452418a7af1abec2e182a066c792229f3",
+  "huellas": {
+    "manifiesto": "37a91fa92756d4d12652cc1ccedda876322563e9c501ff24d3c42bdd77e2b49b",
+    "archivos": [
+      {
+        "nombre": "Cuenta.java",
+        "huella": "0d2a32d86737a89bea549122d612024b86f7ef115980eef1b2aa15937f194478"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T12:11:09.305Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "javac": "javac 21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "cuando",
+      "orden": "javac Cuenta.java && java -Xbatch -XX:+PrintCompilation Cuenta | grep -E 'Cuenta|llamadas' | grep -B1 -A1 Cuenta | grep -v '^--' | sed 's/^ *[0-9]*  *\\([0-9]*  .*Cuenta\\)/\\1/'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "192 llamadas\n82    b  3       Cuenta::cifras (21 bytes)\n256 llamadas\n5312 llamadas\n104    b  4       Cuenta::cifras (21 bytes)\n82       3       Cuenta::cifras (21 bytes)   made not entrant\n5376 llamadas\n",
+      "errores": ""
+    },
+    {
+      "id": "opciones",
+      "orden": "java -XX:+PrintFlagsFinal -version 2>/dev/null | grep -E 'Tier3InvocationThreshold|Tier4InvocationThreshold|Tier3BackEdgeThreshold|Tier4BackEdgeThreshold|TypeProfileWidth|TypeProfileMajor| MaxInlineSize|FreqInlineSize|Tier0InvokeNotify|Tier3InvokeNotify' | sed 's/^ *[a-z]*  *//; s/ *{.*//'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "FreqInlineSize                           = 325\nMaxInlineSize                            = 35\nTier0InvokeNotifyFreqLog                 = 7\nTier3BackEdgeThreshold                   = 60000\nTier3InvocationThreshold                 = 200\nTier3InvokeNotifyFreqLog                 = 10\nTier4BackEdgeThreshold                   = 40000\nTier4InvocationThreshold                 = 5000\nTypeProfileMajorReceiverPercent          = 90\nTypeProfileWidth                         = 2\n",
+      "errores": ""
+    }
+  ]
+}

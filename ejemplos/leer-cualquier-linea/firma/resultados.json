@@ -1,0 +1,38 @@
+{
+  "id": "leer-cualquier-linea/firma",
+  "huella": "800827f4ab108f65bdc3f4d131850da922b7b6b68ca000296395aec985563a3a",
+  "huellas": {
+    "manifiesto": "b962020c6d10e5287707256378ce1dab574c5044c150bac513b4b4238d3283ae",
+    "archivos": [
+      {
+        "nombre": "firma.cpp",
+        "huella": "8ce73f0e3ea9ef995c3fce37ce824957d59f11025d03021595ffcaa26180d473"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T17:12:10.136Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "firma",
+      "orden": "g++ -std=c++23 -Wall -Wextra firma.cpp -o firma && ./firma",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[\"dodo\", \"rere\", \"mimi\"] [\"do\", \"re\", \"mi\"]\n[\"do\", \"re\", \"mi\"] [\"\", \"\", \"\"]\n",
+      "errores": ""
+    },
+    {
+      "id": "firma-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra firma.cpp -o firma && ./firma",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[\"dodo\", \"rere\", \"mimi\"] [\"do\", \"re\", \"mi\"]\n[\"do\", \"re\", \"mi\"] [\"\", \"\", \"\"]\n",
+      "errores": ""
+    }
+  ]
+}

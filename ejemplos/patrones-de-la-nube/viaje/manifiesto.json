@@ -1,0 +1,60 @@
+{
+  "id": "patrones-de-la-nube/viaje",
+  "titulo": "Un viaje en tres bases de datos",
+  "archivos": [
+    "corte.py",
+    "servicios.py",
+    "saga.py",
+    "apagones.py",
+    "bandeja.py",
+    "coreografia.py",
+    "puntos_repetidos.py"
+  ],
+  "pasos": [
+    {
+      "id": "apagones",
+      "titulo": "Matarla en todos los puntos",
+      "orden": "python3 apagones.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "con clave"
+        }
+      }
+    },
+    {
+      "id": "bandeja",
+      "titulo": "Guardar y contarlo",
+      "orden": "python3 bandeja.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "con_bandeja"
+        }
+      }
+    },
+    {
+      "id": "coreografia",
+      "titulo": "Con coordinador y sin él",
+      "orden": "python3 coreografia.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "sin_coordinador"
+        }
+      }
+    },
+    {
+      "id": "repetidos",
+      "titulo": "Avisos que llegan dos veces",
+      "orden": "python3 puntos_repetidos.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "90 de 90"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

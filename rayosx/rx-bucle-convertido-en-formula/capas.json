@@ -1,0 +1,41 @@
+{"id":"rx-bucle-convertido-en-formula","huella":"33b52add82197336b10c41faf3945cfd44fd42dddaae802a2ebb2a54812aca8b","huellas":{"manifiesto":"979751590a277f48ed57d8e5a779cc9c30e2c421c9d26dcaa82486dc4afaccbe","archivos":[{"nombre":"suma.c","huella":"e4f50cb0825678f9a12b74a8629963746682ba17cebc4fc51af04e88bd1b3a70"}]},"generado":"2026-12-23T10:48:20.361Z","herramientas":{"clang":"Ubuntu clang version 21.1.8 (6ubuntu1)","gcc":"gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0","glibc":"ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43","linux":"Linux 7.0.0-48-generic"},"capas":[
+{"id":"clang","profundidad":"ensamblador","variante":"x86-64 · Clang 21.1 · -O2 -fcf-protection=none -masm=intel","gramatica":"asm","procedencia":{"clase":"generada","orden":"clang -std=c23 -O2 -fcf-protection=none -masm=intel -fno-verbose-asm -S -o - suma.c"},"lineas":[
+{"texto":"suma:","origenes":[{"linea":1,"columna":1,"lineaFinal":1,"columnaFinal":26}]},
+{"texto":"\ttest\tedi, edi","origenes":[{"linea":3,"columna":26,"lineaFinal":3,"columnaFinal":31}]},
+{"texto":"\tje\t.LBB0_1","origenes":[{"linea":3,"columna":5,"lineaFinal":3,"columnaFinal":8}]},
+{"texto":"\tlea\teax, [rdi - 1]","origenes":[{"linea":3,"columna":5,"lineaFinal":3,"columnaFinal":8}]},
+{"texto":"\tlea\tecx, [rdi - 2]","origenes":[{"linea":3,"columna":5,"lineaFinal":3,"columnaFinal":8}]},
+{"texto":"\timul\trcx, rax","origenes":[{"linea":3,"columna":5,"lineaFinal":3,"columnaFinal":8}]},
+{"texto":"\tshr\trcx","origenes":[{"linea":3,"columna":5,"lineaFinal":3,"columnaFinal":8}]},
+{"texto":"\tlea\teax, [rdi + rcx]","origenes":[{"linea":3,"columna":5,"lineaFinal":3,"columnaFinal":8}]},
+{"texto":"\tdec\teax","origenes":[{"linea":3,"columna":5,"lineaFinal":3,"columnaFinal":8}]},
+{"texto":"\tret","origenes":[{"linea":4,"columna":5,"lineaFinal":4,"columnaFinal":13}]},
+{"texto":".LBB0_1:","origenes":[]},
+{"texto":"\txor\teax, eax","origenes":[]},
+{"texto":"\tret","origenes":[{"linea":4,"columna":5,"lineaFinal":4,"columnaFinal":13}]}
+]},
+{"id":"gcc","profundidad":"ensamblador","variante":"x86-64 · GCC 15.2 · -O2 -fcf-protection=none -masm=intel","gramatica":"asm","procedencia":{"clase":"generada","orden":"gcc -std=c23 -O2 -fcf-protection=none -masm=intel -S -o - suma.c"},"lineas":[
+{"texto":"suma:","origenes":[{"linea":1,"columna":1,"lineaFinal":1,"columnaFinal":26}]},
+{"texto":"\ttest\tedi, edi","origenes":[{"linea":3,"columna":26,"lineaFinal":3,"columnaFinal":31}]},
+{"texto":"\tje\t.L4","origenes":[{"linea":3,"columna":26,"lineaFinal":3,"columnaFinal":31}]},
+{"texto":"\txor\teax, eax","origenes":[{"linea":3,"columna":10,"lineaFinal":3,"columnaFinal":24}]},
+{"texto":"\txor\tedx, edx","origenes":[{"linea":2,"columna":5,"lineaFinal":2,"columnaFinal":19}]},
+{"texto":"\ttest\tdil, 1","origenes":[]},
+{"texto":"\tje\t.L3","origenes":[]},
+{"texto":"\tmov\teax, 1","origenes":[{"linea":3,"columna":33,"lineaFinal":3,"columnaFinal":36}]},
+{"texto":"\tcmp\tedi, 1","origenes":[{"linea":3,"columna":26,"lineaFinal":3,"columnaFinal":31}]},
+{"texto":"\tje\t.L1","origenes":[{"linea":3,"columna":26,"lineaFinal":3,"columnaFinal":31}]},
+{"texto":".L3:","origenes":[]},
+{"texto":"\tlea\tedx, 1[rdx+rax*2]","origenes":[{"linea":3,"columna":38,"lineaFinal":3,"columnaFinal":44}]},
+{"texto":"\tadd\teax, 2","origenes":[{"linea":3,"columna":33,"lineaFinal":3,"columnaFinal":36}]},
+{"texto":"\tcmp\tedi, eax","origenes":[{"linea":3,"columna":26,"lineaFinal":3,"columnaFinal":31}]},
+{"texto":"\tjne\t.L3","origenes":[{"linea":3,"columna":26,"lineaFinal":3,"columnaFinal":31}]},
+{"texto":".L1:","origenes":[]},
+{"texto":"\tmov\teax, edx","origenes":[{"linea":5,"columna":1,"lineaFinal":5,"columnaFinal":2}]},
+{"texto":"\tret","origenes":[{"linea":5,"columna":1,"lineaFinal":5,"columnaFinal":2}]},
+{"texto":".L4:","origenes":[]},
+{"texto":"\txor\tedx, edx","origenes":[{"linea":2,"columna":5,"lineaFinal":2,"columnaFinal":19}]},
+{"texto":"\tmov\teax, edx","origenes":[{"linea":5,"columna":1,"lineaFinal":5,"columnaFinal":2}]},
+{"texto":"\tret","origenes":[{"linea":5,"columna":1,"lineaFinal":5,"columnaFinal":2}]}
+]}
+]}

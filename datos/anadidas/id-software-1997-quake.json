@@ -6,7 +6,7 @@
   "first_year": 1996,
   "edition": "copia de id Software en GitHub, commit bf4ac424ce75",
   "opened": "2026-12-23",
-  "chapters": ["bucle-del-juego"],
+  "chapters": ["bucle-del-juego", "tres-dimensiones-sin-gpu"],
   "category": "especificacion",
   "topic_folder": "15_videojuegos_motores_dod_y_ecs",
   "subtopics": ["Quake", "QuakeWorld", "predicción en el cliente", "cliente y servidor"],

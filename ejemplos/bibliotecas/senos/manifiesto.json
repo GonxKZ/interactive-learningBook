@@ -1,0 +1,80 @@
+{
+  "id": "bibliotecas/senos",
+  "titulo": "Lo que se equivoca una función y lo que tarda",
+  "archivos": [
+    "senos.cu",
+    "reloj.h"
+  ],
+  "pasos": [
+    {
+      "id": "compilar",
+      "titulo": "Compilar sin opciones",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 senos.cu -o senos",
+      "espera": {
+        "clase": "exito"
+      },
+      "limites": {
+        "segundos": 600,
+        "memoriaMiB": 8192
+      }
+    },
+    {
+      "id": "medir",
+      "titulo": "Medir sinf, expf y sus versiones rápidas",
+      "orden": "./senos > tabla.txt",
+      "espera": {
+        "clase": "exito"
+      },
+      "limites": {
+        "segundos": 600,
+        "memoriaMiB": 8192
+      }
+    },
+    {
+      "id": "errores",
+      "titulo": "El peor error y el tiempo",
+      "orden": "awk -v RS= 'NR == 1' tabla.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^__sinf +\\d+\\.\\d"
+        }
+      },
+      "limites": {
+        "segundos": 600,
+        "memoriaMiB": 8192
+      }
+    },
+    {
+      "id": "casos",
+      "titulo": "Cuatro cuentas",
+      "orden": "awk -v RS= 'NR == 2' tabla.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^1024 / 2\\^127 +6\\.01853108e-36$"
+        }
+      },
+      "limites": {
+        "segundos": 600,
+        "memoriaMiB": 8192
+      }
+    },
+    {
+      "id": "deprisa",
+      "titulo": "Las mismas con --use_fast_math",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 --use_fast_math senos.cu -o deprisa && ./deprisa | awk -v RS= 'NR == 2'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^1024 / 2\\^127 +0$"
+        }
+      },
+      "limites": {
+        "segundos": 600,
+        "memoriaMiB": 8192
+      }
+    }
+  ],
+  "determinista": false
+}

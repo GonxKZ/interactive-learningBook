@@ -1,0 +1,38 @@
+{
+  "id": "envoltorio-de-invocacion/vuelta",
+  "huella": "dd86989e2e1012c41d4116e6d54fcdfc63480418eb3daf2a9c71b45b10618fb2",
+  "huellas": {
+    "manifiesto": "aa27bc13f0a9891be3e4084face80f282fc146da03ae1c5097124d6282d4754e",
+    "archivos": [
+      {
+        "nombre": "mayor.cpp",
+        "huella": "7a2f8a4a7b54c6c904b784abb2cdd99fdc14b9969ca7cbc77915c3b5a07fd689"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:56:28.354Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "mayor",
+      "orden": "g++ -std=c++23 -Wall -Wextra mayor.cpp -o mayor && ./mayor",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "3 9\n3 0\n",
+      "errores": ""
+    },
+    {
+      "id": "mayor-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra mayor.cpp -o mayor && ./mayor",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "3 9\n3 0\n",
+      "errores": ""
+    }
+  ]
+}

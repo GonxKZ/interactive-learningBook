@@ -1,0 +1,24 @@
+{
+  "id": "arquitecturas-de-software/pila",
+  "titulo": "Una pila de sitios de donde leer",
+  "archivos": [
+    "pila.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "pila",
+      "titulo": "Quién contesta en cada momento",
+      "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror -O2 pila.cpp -o pila && ./pila",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "lo dice la grabación"
+        }
+      },
+      "limites": {
+        "segundos": 300
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,58 @@
+{
+  "id": "paquetes-y-lambdas/segun",
+  "huella": "f2f0f2ae441a8f787b11260cb75baf2bcd7d2fecb3580b79926c6e3440da4140",
+  "huellas": {
+    "manifiesto": "ab15fc5dcf2ac4a4b8acaff454352252fc2c8a9b001ca5c89f3c547478be7756",
+    "archivos": [
+      {
+        "nombre": "segun.cpp",
+        "huella": "595fe4689ef8400701079e34d609d6f1f8a6205ae5d2b4d92e28e0f2fdeeef85"
+      },
+      {
+        "nombre": "ambigua.cpp",
+        "huella": "d9394cc18f51efa2a74646c5b98b4ec51224f58d57b7cfb449a46c1efb05f355"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:26:20.550Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "segun",
+      "orden": "g++ -std=c++23 -Wall -Wextra segun.cpp -o segun && ./segun",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "un número, 7\nun texto, siete\n",
+      "errores": ""
+    },
+    {
+      "id": "segun-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra segun.cpp -o segun && ./segun",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "un número, 7\nun texto, siete\n",
+      "errores": ""
+    },
+    {
+      "id": "ambigua",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c ambigua.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "ambigua.cpp: In function ‘int main()’:\nambigua.cpp:11:36: error: request for member ‘operator()’ is ambiguous\n   11 | int main() { Segun<Entero, Texto>{}(7); }\n      |              ~~~~~~~~~~~~~~~~~~~~~~^~~\nambigua.cpp:5:10: note: candidates are: ‘void Texto::operator()(const char*) const’\n    5 |     void operator()(char const*) const {}\n      |          ^~~~~~~~\nambigua.cpp:2:10: note:                 ‘void Entero::operator()(int) const’\n    2 |     void operator()(int) const {}\n      |          ^~~~~~~~\n"
+    },
+    {
+      "id": "ambigua-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c ambigua.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "ambigua.cpp:11:36: error: member 'operator()' found in multiple base classes of different types\n   11 | int main() { Segun<Entero, Texto>{}(7); }\n      |                                    ^\nambigua.cpp:2:10: note: member found by ambiguous name lookup\n    2 |     void operator()(int) const {}\n      |          ^\nambigua.cpp:5:10: note: member found by ambiguous name lookup\n    5 |     void operator()(char const*) const {}\n      |          ^\n1 error generated.\n"
+    }
+  ]
+}

@@ -1,0 +1,525 @@
+En un club de ajedrez por internet hay diez mil personas jugando a la vez. Cada una manda su jugada, cinco letras, y se pasa el siguiente medio minuto mirando el tablero. El servidor contesta a cada jugada con su número, y así lo escribiría cualquiera:
+
+<Codigo ejemplo="patrones-de-concurrencia/club" archivo="hilos.cpp" region="jugador" />
+
+<Codigo ejemplo="patrones-de-concurrencia/club" archivo="hilos.cpp" region="sirve" />
+
+Un <T id="hilo">hilo</T> para cada jugador. El de Ana se duerme en `read` hasta que Ana mueve, y como lo que haya que recordar de su partida está en sus variables, no hay que escribir nada para guardarlo. Con diez mil jugadores hay diez mil hilos dormidos. Este capítulo trata de lo que se ha hecho para que sean cinco, o uno, y de lo que cuesta cada arreglo. Casi todos los contó Douglas Schmidt con sus compañeros entre 1995 y 2000, a la manera de los <C id="patrones-clasicos-de-comportamiento" />, y siguen debajo de los servidores de ahora.
+
+## Lo que ocupa un hilo que no hace nada
+
+<Desarrolla tema="un-hilo-por-conexion" />
+
+Para saber lo que ocupan basta con conectar a unos cientos y mirar cuánto crece el programa por cada uno. Son cuatro servidores que contestan lo mismo, y los otros tres salen más adelante.
+
+<Salida ejemplo="patrones-de-concurrencia/club" paso="callados" />
+
+Un hilo que no hace nada ocupa unos siete kilobytes en el programa, casi todo páginas de su pila, aunque a `new` solo le haya pedido 32 bytes. La segunda columna la da el núcleo del sistema operativo por encima, y vale para los hilos. En los otros tres hay que mirar la primera. El núcleo guarda de cada hilo otros 26, como se vio en <C id="hilos" />. En total son más de 300 MB para diez mil jugadores que están pensando. Hoy caben, y lo que suele llegar antes es el límite de hilos que el sistema deja crear.
+
+En Python pasa lo mismo con otros números. Jesse Jiryu Davis y Guido van Rossum lo cuentan al escribir un programa que recorre la web. En el ordenador de Davis, un hilo de Python eran unos 50 KB, y al arrancar decenas de miles empezaban a fallar <F id="16_lib_2016_aosa_500l_web_crawler_asyncio_coroutines" en="«The Traditional Approach»" />. Una corutina, que hace el mismo papel, apenas 3 <F id="16_lib_2016_aosa_500l_web_crawler_asyncio_coroutines" en="«Coroutines»" />. En este ordenador, con Python 3.14 y sin contar lo del núcleo, la diferencia es todavía mayor.
+
+<Salida ejemplo="patrones-de-concurrencia/python" paso="memoria" />
+
+La corutina de aquí es un generador pelado, y la de ellos llevaba alrededor lo de `asyncio`. En el ordenador de Davis, un hilo costaba unas diecisiete veces más que apuntar por dónde iba cada uno. En este, unas cien.
+
+<Ecuacion id="ec-memoria-por-conexion" />
+
+La otra factura son los <T id="cambio-de-contexto">cambios de contexto</T>. Cada jugada despierta a un hilo que lee cinco letras, contesta y se vuelve a dormir, así que hay uno por jugada.
+
+## Un hilo que pregunta por todos
+
+<Desarrolla tema="reactor" />
+
+Lo que ocupa el hilo es la espera. En <C id="asincronia" /> se vio que Linux tiene una llamada, `epoll`, que duerme hasta que *alguna* de las conexiones de una lista tenga algo. Con ella basta un hilo, y lo que queda por ordenar es quién atiende a cada una. En C++ puede quedar así:
+
+<Codigo ejemplo="patrones-de-concurrencia/club" archivo="reactor.hpp" region="reactor" />
+
+Es el <Define id="reactor">Reactor</Define>. Schmidt lo describió en <Hito id="ms-1995-gof-posa2-design-patterns">1995</Hito> con un servidor que apuntaba los avisos de otros programas, y con `select`, la antecesora de `epoll` <F id="16_pap_1995_schmidt_reactor_event_demultiplexing_pattern" en="§3 y §7, p. 1 y 2" />. Tiene tres partes. Una espera, que es `epoll_wait`. Una tabla dice quién se ocupa de cada conexión, y un bucle llama a quien toque. Todo lo que es del ajedrez está fuera, en los manejadores.
+
+<Codigo ejemplo="patrones-de-concurrencia/club" archivo="reactor.cpp" region="manejadores" />
+
+`Jugador` tiene ahora dentro la `Partida`, que antes estaba en la pila de un hilo. Aceptar una conexión nueva es otro manejador, `Recepcion`, porque para `epoll` una puerta a la que llama alguien es otro sitio donde hay algo que leer, y al bucle le da igual que lo que ha llegado sea una jugada o un jugador.
+
+El trozo donde se lee está en la pila de `listo`, y lo usan todos. Se puede porque los bytes ya habían llegado, `read` no espera, y para cuando `listo` vuelve ya no hacen falta. Por eso el Reactor se queda en unos cien bytes por jugador, los de su partida y su sitio en la tabla.
+
+El método `listo` tiene que volver enseguida, y nada lo obliga. El club ofrece también analizar una partida, que en el programa son cuarenta millones de vueltas a un bucle.
+
+<Predice
+  id="uno-pide-un-analisis"
+  pregunta="Uno pide un análisis y, en cuanto el servidor se pone con él, otros cuatro mueven ficha. En el servidor de un solo hilo, ¿cuántos de esos cuatro tienen su respuesta antes que él?"
+  ejemplo="patrones-de-concurrencia/club"
+  paso="pregunta"
+>
+  <Opcion>Los cuatro, porque lo suyo es más corto</Opcion>
+  <Opcion>Depende de en qué orden los devuelva `epoll`</Opcion>
+  <Opcion correcta>Ninguno</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="patrones-de-concurrencia/club" paso="pregunta" />
+
+Mientras `listo` analiza, nadie llama a `epoll_wait`. A los tres servidores que tienen un solo hilo les pasa lo mismo, y a los que tienen varios, no.
+
+  </Respuesta>
+</Predice>
+
+Schmidt lo avisa al final de su artículo. A un manejador no se le quita el turno, así que no puede esperar a nada ni hacer algo largo, y para lo que tarda propone pasarle el trabajo a otro hilo <F id="16_pap_1995_schmidt_reactor_event_demultiplexing_pattern" en="§11.2, p. 10" />. Dice también que cuesta seguirlo con el depurador, porque el control va y viene entre el bucle y los manejadores, y quien depura puede no conocer el bucle. A eso se añade que la pila de llamadas empieza siempre en el bucle, y no cuenta de dónde venía la partida ni qué se estaba esperando antes.
+
+También `write` puede pararlo todo. Si un jugador no lee sus respuestas, se van juntando en el núcleo hasta que no caben más, y el siguiente `write` se duerme con el club entero dentro. Un servidor de verdad abre las conexiones con `O_NONBLOCK`, mira cuánto se ha escrito, guarda el resto y le pide a `epoll` que avise cuando quepa. El del club no lo hace, para que se pueda leer de una vez.
+
+En el laboratorio hay cien conexiones delante de un solo hilo, y el primero que habla pide algo que está en el disco.
+
+<Laboratorio id="lab11" escena="sucesos/el-que-lo-atasca-todo" />
+
+## Encargar la lectura
+
+<Desarrolla tema="proactor" />
+
+El Reactor se entera de que se *puede* leer, y entonces lee. Hay sistemas a los que se les puede encargar la lectura entera, diciéndoles dónde dejar los bytes, y avisan cuando están puestos. En Linux es `io_uring`, un par de colas de memoria que comparten el programa y el núcleo. En una se dejan los encargos y en la otra aparece lo que ya está hecho. Cómo funciona por dentro lo cuenta <C id="salir-del-proceso" />. Visto desde el club, cambia lo que hace el manejador:
+
+<Codigo ejemplo="patrones-de-concurrencia/club" archivo="proactor.cpp" region="jugador" />
+
+Se llama <Define id="proactor">Proactor</Define>, y lo contaron en 1997 Irfan Pyarali, Tim Harrison, Schmidt y Thomas Jordan con un servidor web <F id="16_pap_1997_pyarali_harrison_schmidt_proactor_pattern" en="§1, p. 1" />. A `hecho` no se le llama porque algo esté listo. Se le llama porque algo se ha terminado, y tiene que acordarse de qué había pedido. Aquí basta `escribiendo_`. En un servidor que lee, busca en el disco y contesta, ese recuerdo es una <T id="maquina-de-estados">máquina de estados</T>.
+
+Compara dónde está `trozo_`. En el Reactor era una variable de la pila que compartían todos. Aquí es del jugador, y durante todo el tiempo que pasa desde que se encarga la lectura hasta que se cumple, que puede ser media hora si Ana se lo piensa mucho, pertenece al núcleo. De ahí salen los 352 bytes por jugador, 256 de ellos de búfer. Con uno de 4 KB serían 40 MB para diez mil personas que no están diciendo nada.
+
+Mientras una lectura está pendiente no se puede borrar al jugador, aunque se haya ido. Este programa lo hace mal a propósito. Libera el trozo antes de tiempo, pide memoria para otra cosa y entonces llega la jugada.
+
+<Codigo ejemplo="patrones-de-concurrencia/club" archivo="pendiente.cpp" region="pendiente" />
+
+<Salida ejemplo="patrones-de-concurrencia/club" paso="pendiente" />
+
+<Predice
+  id="borrar-con-la-lectura-pendiente"
+  pregunta="El mismo programa, compilado con AddressSanitizer, que avisa cuando se usa memoria ya liberada. ¿Qué pasa cuando llega la jugada?"
+  ejemplo="patrones-de-concurrencia/club"
+  paso="pendiente-vigilado"
+>
+  <Opcion>Avisa de que se ha escrito en memoria liberada</Opcion>
+  <Opcion correcta>No avisa de nada</Opcion>
+  <Opcion>El núcleo anula la lectura al liberar el trozo</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="patrones-de-concurrencia/club" paso="pendiente-vigilado" />
+
+La carta se ha salvado porque AddressSanitizer tarda en volver a dar la memoria que se libera. La jugada se ha escrito en ella igualmente, y no lo ha visto. Vigila lo que lee y escribe el programa, y esto lo ha escrito el núcleo.
+
+  </Respuesta>
+</Predice>
+
+Entre las ventajas, los autores ponen que cuántas cosas se hacen a la vez deja de depender de cuántos hilos hay <F id="16_pap_1997_pyarali_harrison_schmidt_proactor_pattern" en="§6.1, p. 7" />. Entre las pegas ponen que el programa no manda en el orden en que se hacen los encargos <F id="16_pap_1997_pyarali_harrison_schmidt_proactor_pattern" en="§6.2, p. 8" />.
+
+## Lo que paga cada jugada
+
+<Desarrolla tema="reactor-o-proactor" />
+
+Los dos servidores contestan lo mismo, y se pueden contar sus llamadas. En el primer cuadro, veinte jugadores mueven de uno en uno, y el servidor contesta y se vuelve a dormir antes de que mueva el siguiente. En el segundo, uno pide un análisis y los otros diecinueve mueven mientras el club está con él. En los dos casos se reparte lo gastado entre todas las jugadas.
+
+<Salida ejemplo="patrones-de-concurrencia/club" paso="contar" />
+
+Con un hilo por jugador son dos llamadas, `read` y `write`. El Reactor necesita además `epoll_wait`, así que si las jugadas llegan de una en una entra en el núcleo más veces que los hilos, tres contra dos. Cuando ya están todas esperando, un solo `epoll_wait` avisa de las veinte, y se queda casi en dos. El Proactor hace dos llamadas por jugada, como los hilos. Una entrega la respuesta, y la otra, el encargo de la siguiente lectura, y ahí se queda esperando. Lo que gana se ve en el segundo cuadro. Las veinte respuestas salen en una llamada y las veinte lecturas en otra, y toca a una por cada diez jugadas.
+
+Las copias son las mismas. Del paquete que deja la tarjeta en la memoria del núcleo hasta `trozo` hay una copia, y la hace el procesador en los dos casos. En el Reactor se hace dentro del `read` que llama el programa, y en el Proactor, antes de avisar. La segunda copia, de `trozo` a la línea que se va juntando, es del club. Lo que se ahorra el Proactor es entrar y salir del núcleo, y solo cuando hay varios a los que contestar.
+
+| | Reactor | Proactor |
+|---|---|---|
+| Se avisa de que | Se puede leer | Se ha leído |
+| El búfer | Uno para todos, un momento | Uno por conexión, todo el tiempo |
+| De quién es mientras se espera | De nadie, no hay | Del núcleo |
+| Copias de cada jugada | 2 | 2 |
+| Entradas al núcleo, de una en una | 3 | 2 |
+| Entradas al núcleo, veinte a la vez | 2,1 | 0,1 |
+
+## Abrir la puerta es otro oficio
+
+<Desarrolla tema="aceptar-y-conectar" />
+
+Al club se le añade una segunda puerta. Quien llama a ella recibe la última jugada y cuelga. Con lo que hay, habría que escribir otra `Recepcion` igual que la primera, con otra clase dentro. Schmidt lo separa en dos. El que acepta sabe abrir conexiones y no sabe para qué son.
+
+<Codigo ejemplo="patrones-de-concurrencia/club" archivo="aceptor.cpp" region="aceptor" />
+
+Al otro lado pasa lo mismo. Cuando el club llama a otros clubes, `connect` puede tardar segundos si están lejos. Se pide sin esperar y se apunta en el Reactor un manejador que solo vive hasta saber si han contestado. Entonces pone en su lugar al que va a hablar.
+
+<Codigo ejemplo="patrones-de-concurrencia/club" archivo="aceptor.cpp" region="conector" />
+
+Los servicios no saben quién llamó a quién, y juntarlo todo es decir qué hay en cada puerta.
+
+<Codigo ejemplo="patrones-de-concurrencia/club" archivo="aceptor.cpp" region="servicios" />
+
+<Codigo ejemplo="patrones-de-concurrencia/club" archivo="aceptor.cpp" region="monta" />
+
+<Salida ejemplo="patrones-de-concurrencia/club" paso="aceptor" />
+
+En el 7467 no hay nadie, y se sabe sin haber parado a los otros dos. Son el <Define id="aceptor-conector">aceptor y el conector</Define>. Añadir `Ultima` han sido cinco líneas de servicio y una para ofrecerlo, sin tocar nada de lo que abre conexiones, y el día que haya que poner cifrado se tocará el aceptor y no los servicios. El motivo que da Schmidt es que lo que hace un servicio cambia más a menudo que la forma de abrir una conexión <F id="16_pap_1996_schmidt_acceptor_connector_pattern" en="p. 3" />. Su ejemplo conocido es `inetd`, el programa de UNIX que escuchaba en una lista de puertas y arrancaba el servicio de la que llamaran <F id="16_pap_1996_schmidt_acceptor_connector_pattern" en="p. 10" />.
+
+## Separar al que recibe del que tarda
+
+<Desarrolla tema="capas-sincrona-y-asincrona" />
+
+Para que un análisis no pare el club hacen falta más hilos, y no diez mil. Se deja uno en la red, que nunca espera a nada más que a `epoll`, y cuatro que pueden tardar. Entre ellos, una cola:
+
+<Codigo ejemplo="patrones-de-concurrencia/club" archivo="mitades.cpp" region="red" />
+
+<Codigo ejemplo="patrones-de-concurrencia/club" archivo="mitades.cpp" region="trabaja" />
+
+A repartirlo así se le llama <Define id="medio-sincrono-medio-asincrono">medio síncrono, medio asíncrono</Define>, y el ejemplo que pone Schmidt es un sistema operativo. Abajo, la tarjeta de red interrumpe cuando quiere y su manejador no puede dormirse. Arriba, tu programa llama a `read` y se duerme tan tranquilo. En medio está la cola del socket <F id="16_pap_1995_schmidt_cranor_half_sync_half_async_pattern" en="p. 1 y 10" />. Quien escribe `trabaja` no tiene que saber nada de no bloquear, y puede consultar una base de datos como si no hubiera nadie más.
+
+La cola la paga cada jugada, también las que no necesitaban ayuda.
+
+<Salida ejemplo="patrones-de-concurrencia/club" paso="contar-mitades" />
+
+Es el único servidor del club que pide memoria en cada jugada, para el `Mensaje`. Entra en el núcleo siete veces. Cuatro son esperar, leer, escribir y pedir que se siga vigilando esa conexión. Las otras tres se van en despertar a un trabajador, en dormirlo cuando acaba y en soltar el cerrojo con el que se ha despertado, que avisa al núcleo por si alguien más lo quería. Y se duerme dos veces por jugada, una el hilo de la red y otra el que contesta. Con varios hilos no hay segundo cuadro. Mientras uno analiza, los otros van contestando, y las jugadas no se juntan.
+
+Lo de volver a vigilar es `EPOLLONESHOT`. Después de avisar una vez, `epoll` se calla para esa conexión hasta que se lo piden de nuevo. Sin eso, una segunda jugada de Ana podría caer en otro trabajador mientras el primero está con la anterior, y los dos tocarían la misma `Partida`.
+
+<Laboratorio id="lab11" escena="sucesos/que-lo-haga-otro" />
+
+## El que ha visto llegar la jugada, la atiende
+
+<Desarrolla tema="turnos-de-lider" />
+
+En 2000, Schmidt y otros cuatro echaron la cuenta de aquella cola. Incluso con poca carga, pasar una petición del hilo de la red al que trabaja cuesta una petición de memoria, varias sincronizaciones y un cambio de contexto <F id="16_pap_2000_schmidt_pyarali_leader_followers_pattern" en="§2, p. 2" />. Su propuesta es que nadie pase nada. Todos los hilos son iguales y se turnan para esperar.
+
+<Diseccion id="dis-esperar-por-turnos" />
+
+El que está en `epoll_wait` es el líder. Cuando llega una jugada, deja el puesto, avisa a otro para que lo ocupe y se queda él con la jugada, que ya tiene en su pila. Al acabar vuelve a la fila. El patrón se llama <Define id="lider-y-seguidores">líder y seguidores</Define>, y los autores lo comparan con la parada de taxis de un aeropuerto. El primero de la fila se lleva al viajero que sale, y el segundo pasa a ser el primero <F id="16_pap_2000_schmidt_pyarali_leader_followers_pattern" en="§11, p. 14" />.
+
+<Predice
+  id="lo-que-ahorra-el-lider"
+  pregunta="Con la cola y los cuatro trabajadores, cada jugada pide memoria una vez, se duerme dos y entra siete veces en el núcleo. Si llegan de una en una, ¿qué ahorra este servidor?"
+  ejemplo="patrones-de-concurrencia/club"
+  paso="contar-lider"
+>
+  <Opcion>La petición de memoria y la mitad de los cambios de contexto</Opcion>
+  <Opcion correcta>La petición de memoria, y los cambios de contexto son los mismos</Opcion>
+  <Opcion>La mitad de las entradas al núcleo</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="patrones-de-concurrencia/club" paso="contar-lider" />
+
+Las peticiones de memoria bajan a cero. Se duerme las mismas veces, porque ascender al siguiente también es despertar a un hilo.
+
+  </Respuesta>
+</Predice>
+
+El artículo lo dice en el apartado de las ventajas, y es fácil pasarlo por alto. Atender una jugada no necesita ningún cambio de contexto, y ascender a otro hilo sí <F id="16_pap_2000_schmidt_pyarali_leader_followers_pattern" en="§13, p. 14" />. El total es el mismo. Cambia quién lo espera. Con la cola, la jugada está parada mientras se despierta el trabajador, y con los turnos la contesta seguido el mismo que la leyó, porque el que se está despertando es para la siguiente. Además, los bytes los ha traído a su caché el mismo procesador que los va a usar.
+
+<Secuencia id="sec-pasar-el-puesto" />
+
+¿Y por qué tienen que turnarse? Los autores hablan de `select` y de `poll`. Si varios hilos esperan a la vez en la misma lista, el sistema puede despertar a más de uno para la misma jugada. Dicen también que hay llamadas en las que sí puede esperar el grupo entero, porque le dan cada aviso a uno solo, y ponen de ejemplo `WaitForMultipleObjects`, de Windows <F id="16_pap_2000_schmidt_pyarali_leader_followers_pattern" en="p. 5" />. `epoll` es de estas, y entonces sobran el puesto, el cerrojo y la condición.
+
+<Codigo ejemplo="patrones-de-concurrencia/club" archivo="todos.cpp" region="todos" />
+
+<Salida ejemplo="patrones-de-concurrencia/club" paso="contar-todos" />
+
+Los cuatro esperan a la vez y el núcleo despierta a uno, que contesta y vuelve a esperar. Con cuatro llamadas en lugar de siete, y durmiéndose una vez y no dos, gana a los otros dos servidores que tienen varios hilos. `EPOLLONESHOT` sigue haciendo falta, por lo mismo que antes. Si en Linux hacen falta varios hilos contestando, hay que empezar por este. El turno queda para cuando lo que se comparte solo admite a uno esperando.
+
+Con turnos o sin ellos se pierde la cola, que servía para algo. En una cola se puede mirar cuántas esperan, adelantar a unas y tirar otras. Aquí esperan en el núcleo, y el servidor no las ve <F id="16_pap_2000_schmidt_pyarali_leader_followers_pattern" en="§13, p. 14" />. Si todos los hilos están analizando, no queda nadie en `epoll_wait` y el club está parado otra vez.
+
+<Instrumento id="ins-turnos-de-lider" />
+
+En la lámina están los cinco servidores, con sus hilos, sus colas y el sitio donde espera una jugada en cada uno:
+
+<Lamina id="lam-cinco-servidores" recorrido="donde-espera-la-jugada" />
+
+## Un cerrojo para todo el objeto
+
+<Desarrolla tema="objeto-monitor" />
+
+En cuanto hay más de un hilo hay cosas que tocan varios. El reloj de una partida son dos números, los segundos que quedan y las jugadas que van. Se puede poner un <T id="mutex">cerrojo</T> a cada uno.
+
+<Codigo ejemplo="patrones-de-concurrencia/monitor" archivo="sueltos.hpp" region="sueltos" />
+
+Para la prueba empieza en cero y cada jugada quita un segundo, así que los dos números tienen que sumar siempre cero. Un mirón los lee mientras se juega.
+
+<Predice
+  id="un-cerrojo-por-dato"
+  pregunta="Todos los datos se leen y se escriben con su cerrojo cogido. ¿Puede el mirón ver un reloj en el que los números no cuadran?"
+  ejemplo="patrones-de-concurrencia/monitor"
+  paso="mirar"
+>
+  <Opcion>No, porque ninguno se toca sin su cerrojo</Opcion>
+  <Opcion correcta>Sí, y ThreadSanitizer no dirá nada</Opcion>
+  <Opcion>Sí, y ThreadSanitizer avisará de una carrera</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="patrones-de-concurrencia/monitor" paso="carreras" />
+
+La salida es la del programa compilado con ThreadSanitizer, que no se ha quejado. No hay ninguna <T id="carrera-de-datos">carrera de datos</T>. Entre soltar un cerrojo y coger el otro, el reloj está a medias, y si el mirón mira justo entonces ve los segundos de después de la jugada con las jugadas de antes.
+
+Lo más corriente es que el fallo esté en el mirón, que también hace dos visitas. Entre pedir los segundos y pedir las jugadas caben jugadas enteras, y eso pasaría aunque `pulsa` cogiera los dos cerrojos a la vez.
+
+  </Respuesta>
+</Predice>
+
+Los dos cerrojos protegen cada número por su lado, y lo que había que proteger es que cuadren. En un <Define id="objeto-monitor">objeto monitor</Define> hay un cerrojo para todo el objeto, y solo se ejecuta un método a la vez <F id="16_pap_1999_schmidt_monitor_object_pattern" en="§1, p. 1" />:
+
+<Codigo ejemplo="patrones-de-concurrencia/monitor" archivo="monitor.hpp" region="monitor" />
+
+Los métodos también se esperan unos a otros. Las negras que pulsan antes de tiempo se duermen en `turno_` y sueltan el cerrojo, y las blancas las despiertan al mover. Es el <T id="monitor">monitor</T> de <C id="esperar-y-avisar" />, escrito como patrón. Lo nuevo es `mira`, que da los dos números en una sola visita. Si hubiera un método para cada uno, quien los pidiera seguidos volvería a tener el reloj a medias.
+
+Schmidt avisa de un peligro que se ve cuando un monitor tiene otro dentro. Un hilo que se duerme en el de dentro suelta *ese* cerrojo y se queda con el de fuera. Quien tendría que despertarlo ha de pasar por el de fuera, y se quedan los dos para siempre <F id="16_pap_1999_schmidt_monitor_object_pattern" en="p. 10" />.
+
+## Pedírselo a alguien que tiene su hilo
+
+<Desarrolla tema="llamadas-que-se-encolan" />
+
+En un monitor, el método lo ejecuta el hilo que llama. Para el análisis sería mejor que lo ejecutara otro, y poder recoger la respuesta más tarde.
+
+<Codigo ejemplo="patrones-de-concurrencia/activo" archivo="contar.cpp" region="usa" />
+
+Desde fuera es una llamada corriente. Dentro, `analiza` la convierte en un encargo, lo pone en una cola y vuelve con un <T id="futuro">futuro</T>. El hilo del analista los va sacando.
+
+<Codigo ejemplo="patrones-de-concurrencia/activo" archivo="analista.hpp" region="activo" />
+
+Es el <T id="objeto-activo">objeto activo</T> de Greg Lavender y Schmidt, de 1996. Llaman *Method Request* al encargo y *Activation Queue* a la cola, y su idea es que llamar a un método y ejecutarlo dejen de ser lo mismo <F id="16_pap_1996_lavender_schmidt_active_object_pattern" en="§1 y §6, p. 1 y 2" />. Con un solo hilo dentro, el analista no necesita más cerrojo que el de la cola, y puede atender primero las partidas del torneo si hace falta.
+
+Los mismos autores avisan de que no es para cosas pequeñas <F id="16_pap_1996_lavender_schmidt_active_object_pattern" en="§13, p. 11" />, y se puede contar por qué:
+
+<Salida ejemplo="patrones-de-concurrencia/activo" paso="contar" />
+
+Dos peticiones de memoria por llamada, una para la función guardada y otra para el sitio donde aparecerá el resultado. Las tres centésimas que sobran son de la cola, que pide un bloque de vez en cuando. A eso hay que sumarle despertar al analista y despertar a quien espera. Para sumar dos números es absurdo, y al lado de cuarenta millones de vueltas no se nota. La segunda línea es la del tercer ejercicio, donde se hace sin pedir ninguna.
+
+## El mismo nombre en un aparato sin `malloc`
+
+<Desarrolla tema="objetos-activos-de-samek" />
+
+Miro Samek llama también <T id="objeto-activo">objeto activo</T> a lo que usa en los aparatos pequeños, y ya salió en <C id="patrones-empotrados" />. Tienen en común la cola y que nadie toca lo de dentro. Se separan en lo demás. Este es el reloj de ajedrez de los torneos, el de los dos botones.
+
+<Codigo ejemplo="patrones-de-concurrencia/estatico" archivo="reloj.c" region="objeto" />
+
+<Codigo ejemplo="patrones-de-concurrencia/estatico" archivo="reloj.c" region="reloj" />
+
+<Salida ejemplo="patrones-de-concurrencia/estatico" paso="reloj" />
+
+Lo que entra en la cola es un evento, un byte que dice qué ha pasado. No es una llamada con su respuesta. Quien lo deja no espera nada y no recibe ningún futuro. El objeto es una máquina de estados, y cada evento se atiende hasta el final antes de mirar el siguiente <F id="samek-2009-uml-statecharts-cpp-2ed" en="§2.2.8, p. 84 del PDF" />, así que un `SEGUNDO` no puede llegar en mitad de un `PULSADO`. Las tres mesas son 96 bytes que están reservados desde que se compila. En su ejemplo del juego, la nave es también una variable `static` <F id="samek-2009-uml-statecharts-cpp-2ed" en="p. 58 del PDF" />.
+
+| | El de Lavender y Schmidt | El de Samek |
+|---|---|---|
+| En la cola hay | Llamadas, con sus argumentos | Eventos |
+| Quien lo deja | Recibe un futuro | No recibe nada |
+| Dentro | Un objeto con métodos | Una máquina de estados |
+| Memoria | Dos peticiones por llamada, si no se evita | Reservada al compilar |
+| Un encargo largo | Para eso está, y los demás hacen cola | Retrasa a todos los eventos de ese objeto <F id="samek-2009-uml-statecharts-cpp-2ed" en="§2.2.8, p. 85 del PDF" /> |
+
+## Una cuenta para cada hilo
+
+<Desarrolla tema="datos-propios-de-cada-hilo" />
+
+El club quiere saber cuántas jugadas ha atendido. Son cuatro hilos sumando uno a la misma cuenta, y cada suma tiene que coger un cerrojo que casi siempre tiene otro. Si cada hilo lleva la suya y se juntan una vez por minuto, no hay nada que proteger. Falta que el código de siempre, que está repartido en veinte funciones y no sabe en qué hilo se está ejecutando, encuentre la cuenta de su hilo sin que nadie se la tenga que pasar.
+
+<Codigo ejemplo="patrones-de-concurrencia/propio" archivo="cuentas.hpp" region="cuatro" />
+
+<Salida ejemplo="patrones-de-concurrencia/propio" paso="cuesta" />
+
+En 1997, Schmidt, Nat Pryce y Harrison lo contaron como patrón, con `errno` de ejemplo. Un solo nombre en el programa, y detrás una variable distinta en cada hilo <F id="16_pap_1997_harrison_schmidt_thread_specific_storage_pattern" en="§1 y §2, p. 1" />. Había que pedir una llave al sistema, preguntar con ella y crear la variable la primera vez, como hace `con_llave`. Desde C++11 es una palabra del lenguaje, `thread_local`. En este programa se queda en una instrucción que suma uno a una dirección contada desde el registro `fs`, y lo demás es entrar y salir de la función. Cómo llega ahí ese registro se cuenta en <C id="del-archivo-al-proceso" />.
+
+Los autores dedican media página a por qué no usarlo. Sigue siendo una variable global y esconde de qué depende cada función. Si el dato se puede pasar como parámetro, eso es más claro y no cuesta más, como dice la última línea de la medida <F id="16_pap_1997_harrison_schmidt_thread_specific_storage_pattern" en="§6.2, p. 4" />. En un servidor hay otra trampa. Un hilo del grupo atiende a Ana y luego a Luis, y lo que dejó Ana en una variable `thread_local` sigue ahí cuando llega Luis.
+
+## Cada partida lleva su buzón
+
+<Desarrolla tema="actores-como-objetos" />
+
+Hasta aquí hay unos hilos y unas partidas, y hay que cuidar que dos hilos no se junten en la misma. Se puede mirar al revés. Cada partida es un <T id="actor">actor</T>, como los de <C id="logica-flujos-y-actores" />. Tiene un buzón y solo ella toca lo suyo. La idea es de Carl Hewitt y otros dos, de 1973, que veían un programa entero como actores que siguen un guion <F id="16_pap_1973_hewitt_bishop_steiger_actor_formalism" en="p. 1" />. Gul Agha la escribió para la programación con objetos en 1990. Al atender un mensaje, un actor puede mandar otros, crear actores nuevos y decidir cómo se portará con el siguiente <F id="16_pap_1990_agha_concurrent_object_oriented_programming_actors" en="p. 127 y 128" />.
+
+<Codigo ejemplo="patrones-de-concurrencia/actores" archivo="actores.hpp" region="actor" />
+
+<Codigo ejemplo="patrones-de-concurrencia/actores" archivo="actores.hpp" region="conductas" />
+
+Después del mate, la partida no necesita un `if` que mire si ha terminado. Ha cambiado de conducta, y el próximo mensaje lo atenderá otra función. Agha prefiere esto a ir asignando variables, porque todos los cambios se juntan en uno y nadie puede ver la partida a medio cambiar. En su modelo, además, un actor puede empezar con el mensaje siguiente en cuanto ha calculado cómo se va a portar, aunque lo demás del anterior se siga haciendo <F id="16_pap_1990_agha_concurrent_object_oriented_programming_actors" en="p. 128" />. El nuestro es más sencillo y acaba un mensaje antes de mirar otro.
+
+Cien mil partidas no pueden tener un hilo cada una. Cuatro hilos se reparten las que tengan algo en el buzón.
+
+<Codigo ejemplo="patrones-de-concurrencia/actores" archivo="actores.hpp" region="envia" />
+
+<Codigo ejemplo="patrones-de-concurrencia/actores" archivo="actores.hpp" region="atiende" />
+
+El buzón es un solo puntero, y dice tres cosas. Si es nulo, la partida está parada. Si vale `TURNO`, un hilo está con ella y no hay nada pendiente. Y si no, señala al último mensaje que ha llegado. Quien envía a una partida parada la apunta en la cola de los hilos, y si no estaba parada basta con dejar el mensaje, porque ya la tiene alguien y lo verá antes de irse. Así una partida nunca está en dos hilos.
+
+<Salida ejemplo="patrones-de-concurrencia/actores" paso="usa" />
+
+Son 32 bytes por partida. Hacer de cada una un objeto activo sería darle un hilo, y ya hemos visto que son más de treinta kilobytes entre el programa y el núcleo. Un mensaje son otros 32, y una petición de memoria. Se pierde el futuro. Si alguien quiere saber cómo va una partida, le manda un mensaje con su propia dirección y espera otro. El orden solo se conserva entre los mensajes de un mismo remitente. Y quien mandó una de las 200 000 jugadas que llegaron después del mate no se ha enterado de que nadie la ha jugado.
+
+## Copiar la jugada o su dirección
+
+<Desarrolla tema="colas-de-un-sistema-de-tiempo-real" />
+
+Todas las colas de este capítulo guardan algo que después leerá otro. El tablero electrónico del torneo lleva dentro FreeRTOS, un sistema para aparatos pequeños, y sus colas hacen siempre lo mismo. Al crearlas se dice cuánto mide cada elemento, y al enviar se copian dentro esos bytes. Esta es la idea, en C:
+
+<Codigo ejemplo="patrones-de-concurrencia/colas" archivo="cola.h" region="cola" />
+
+El motivo que dan es que lo encolado puede durar mucho menos que la cola. Quien envía un número que está en una variable local vuelve de la función, y si la cola guardara la dirección, ahí ya habría otra cosa <F id="16_lib_2012_aosa_v2_freertos" en="§3.6, «Queues»" />. Con cosas grandes, la copia se hace cara, y entonces lo que se encola es un puntero. También se copia, solo que lo copiado es la dirección.
+
+<Codigo ejemplo="patrones-de-concurrencia/colas" archivo="tablero.c" region="sensor" />
+
+<Predice
+  id="tres-direcciones-en-la-cola"
+  pregunta="Se hacen tres jugadas, e2-e4, e7-e5 y g1-f3, antes de que la pantalla lea ninguna. ¿Qué enseña la pantalla que recibe punteros?"
+  ejemplo="patrones-de-concurrencia/colas"
+  paso="tablero"
+>
+  <Opcion>Las tres, en orden</Opcion>
+  <Opcion>Tres veces la primera</Opcion>
+  <Opcion correcta>Tres veces la última</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="patrones-de-concurrencia/colas" paso="tablero" />
+
+  </Respuesta>
+</Predice>
+
+Las tres direcciones son la misma, y cuando la pantalla mira, en esa dirección está lo último que escribió el sensor. La cola ha hecho su trabajo. Quien envía punteros tiene que tener un sitio distinto para cada uno y no volver a usarlo hasta que el otro lado diga que ha acabado. En `mitades.cpp` ese acuerdo lo escribe el `unique_ptr`. El mensaje es de la red, luego de la cola, luego del trabajador, y nunca de dos.
+
+## Unos pocos procesos, y dentro un bucle
+
+<Desarrolla tema="nginx-por-dentro" />
+
+nginx es un servidor web que se escribió con todo esto en la cabeza. Al arrancar crea unos pocos procesos, los *workers*, y cada uno tiene un solo hilo que gira en un bucle como el del Reactor, con `epoll` en Linux y `kqueue` en los BSD. Uno atiende miles de conexiones <F id="16_lib_2012_aosa_v2_nginx" en="«Workers Model»" />. Todos escuchan en la misma puerta, y es el núcleo quien decide cuál se queda con cada visita.
+
+Con un proceso por procesador no hay a quién ceder el turno, y como no comparten las conexiones, para atenderlas no hacen falta cerrojos. Sí los hay para lo poco que está en {/* sin enlazar: memoria compartida */}memoria compartida, como el índice de la caché <F id="16_lib_2012_aosa_v2_nginx" en="§14.4, «nginx Internals»" />. Para usar dieciséis procesadores con un Reactor, lo más corto es poner dieciséis. Si sirve sobre todo archivos que hay que leer del disco, aconsejan entre una vez y media y el doble de procesos que de procesadores <F id="16_lib_2012_aosa_v2_nginx" en="«Workers Model»" />.
+
+El motivo es el mismo que paraba nuestro club. Andrew Alexeev, que lo cuenta en 2012, dice que solo hay una situación en la que un *worker* se queda parado, que el disco no dé abasto. Leer un archivo no avisa cuando está listo, y el proceso se duerme con sus miles de conexiones dentro. Por lo mismo era poco lo que dejaba programar dentro del servidor, solo en Perl en la versión corriente. Un guion que se bloquee deja colgado al *worker*, y con él a sus miles de visitas <F id="16_lib_2012_aosa_v2_nginx" en="«Workers Model»" />.
+
+## Que se vuelva a leer de arriba abajo
+
+<Desarrolla tema="corutinas-frente-a-callbacks" />
+
+Vuelve a mirar el servidor del principio y el `Jugador` del Proactor. El primero cuenta la conversación en orden, leer, atender, escribir y otra vez. En el segundo hay que imaginarla, saltando entre `lee`, `hecho` y una bandera. El rastreador de Davis y van Rossum empieza así, con una función para cada momento, y enseña lo que se complica cuando los pasos son cinco y cualquiera puede fallar. Luego lo rehace con generadores, que saben pararse por la mitad y seguir, y al final con las corutinas del lenguaje <F id="16_lib_2016_aosa_500l_web_crawler_asyncio_coroutines" en="«Programming With Callbacks» y «Building Coroutines With Generators»" />. En C++ se puede hacer lo mismo con el bucle del club.
+
+<Codigo ejemplo="patrones-de-concurrencia/club" archivo="corutinas.cpp" region="jugador" />
+
+Es el código del hilo, con una línea más. En `co_await` la función se para, deja apuntado en `epoll` por dónde seguir y le devuelve el turno al bucle, que no sabe nada de jugadores.
+
+<Codigo ejemplo="patrones-de-concurrencia/club" archivo="corutinas.cpp" region="gira" />
+
+Lo que apunta `epoll` es la dirección de un <T id="marco-de-llamada">marco de llamada</T>, el de la corutina, que no está en la pila porque tiene que durar entre una jugada y otra. Está en el <C id="asignador-por-dentro">montón</C>, y guarda la `Partida`, el descriptor y en qué `co_await` iba, que es lo que antes guardaba a mano la clase `Jugador`. Pero al principio salía a 384 bytes por jugador, y el Reactor, que recuerda lo mismo, a 107. La diferencia es el `trozo`:
+
+<Codigo ejemplo="patrones-de-concurrencia/club" archivo="marco.cpp" region="marco" />
+
+<Salida ejemplo="patrones-de-concurrencia/club" paso="marco" />
+
+Las dos primeras líneas son de GCC y las otras dos, de Clang. `trozo` nace después de la espera y ya no se usa cuando llega la siguiente, así que no tendría que guardarse. Clang lo ve en este programa tan corto y GCC no. En el del club no lo ha visto ninguno, porque a los dos les salen más de 256 bytes.
+
+<Salida ejemplo="patrones-de-concurrencia/club" paso="marco-del-club" />
+
+Con diez mil corutinas dormidas son dos megas y medio de búferes vacíos, y se arregla sacándolo fuera, como en el Reactor, donde un trozo servía para todos.
+
+La corutina no cambia nada de lo demás. Sigue habiendo un hilo, y un análisis dentro de `atiende` para a los diez mil. Es otra manera de escribir el Reactor, y entra en el núcleo una vez más por jugada, porque en cada `co_await` hay que volver a pedir el aviso.
+
+## Con cuál empezar
+
+Para elegir hay que saber tres cosas del servidor, cuántas conexiones hay abiertas, cuántas hablan a la vez y cuánto tarda la respuesta más larga.
+
+<Comparativa titulo="Lo que hay detrás de cada uno">
+
+| | Hilos para diez mil jugadores | Dónde se recuerda la partida | Si una respuesta tarda | Va bien cuando |
+| --- | --- | --- | --- | --- |
+| Un hilo por conexión | 10 000 | En la pila del hilo | No pasa nada | Hay cientos, o cada una hace algo largo |
+| Reactor | 1 | En un objeto | Se paran todos | Hay miles y contestar es corto |
+| Proactor | 1 | En un objeto, con su búfer | Se paran todos | Como el anterior, y llegan muchas a la vez |
+| Medio síncrono, medio asíncrono | 1 y los que trabajen | En un objeto | Ocupa a un trabajador | Hay respuestas largas y se quiere ver y ordenar lo que espera |
+| Líder y seguidores, o todos en `epoll_wait` | Los que trabajen | En un objeto | Ocupa a uno, y si se acaban, se para | Las respuestas son cortas y hacen falta varios procesadores |
+| Corutinas | 1, o unos pocos | En el marco de la corutina | Se paran las de ese hilo | Como el Reactor, y la conversación tiene muchos pasos |
+
+</Comparativa>
+
+También se pueden mezclar, por ejemplo con un Reactor por procesador, corutinas encima para escribir las conversaciones y un grupo de hilos aparte para lo que tarda. Y con doscientos clientes, los hilos del principio de este capítulo son siete megas y diez líneas que se leen de arriba abajo.
+
+<Ejercicio id="copias-de-cuatro-kilobytes" titulo="El camino de una partida entera" tipo="lapiz">
+
+Un jugador manda de golpe una partida guardada, un mensaje de 4 KB que cabe en un solo aviso. Los servidores son los del capítulo, con un `TROZO` de 256 bytes.
+
+1. ¿Cuántas veces copia el procesador esos 4 KB en el Reactor, desde que la tarjeta de red los deja en la memoria hasta que están en `a_medias`? ¿Y en el Proactor?
+2. ¿Cuántas llamadas al núcleo hace cada uno para leerlos, sin contar las respuestas?
+3. ¿Qué cambia si `TROZO` pasa a 4 KB y hay diez mil jugadores callados?
+
+<Pista>
+
+`epoll_wait` avisa mientras quede algo por leer, aunque ya haya avisado antes. Y el Proactor no encarga la segunda lectura hasta que se ha cumplido la primera.
+
+</Pista>
+
+<Solucion>
+
+1. Dos en los dos casos. La primera va del núcleo a `trozo` y la segunda, de `trozo` a `a_medias`. En el Reactor la primera la hace el hilo del club dentro de `read`, y en el Proactor la hace el núcleo antes de avisar.
+2. Hacen falta 4096 / 256 = 16 lecturas. En el Reactor son 16 `epoll_wait` y 16 `read`, 32 llamadas. En el Proactor son unas 16, porque cada `io_uring_enter` entrega un encargo y espera a que se cumpla.
+3. El Reactor pasa a dos llamadas, y su trozo a 4 KB en total, porque es uno para todos. El Proactor pasa a una llamada, y a 4 KB por jugador, 40 MB que están reservados mientras todos piensan.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="desatascar-el-reactor" titulo="Atascar un servidor y arreglarlo" tipo="instrumento">
+
+<Laboratorio id="lab11" escena="sucesos/el-que-lo-atasca-todo" />
+
+Hay cien conexiones y hablan doce. El primero pide algo que está en el disco y tarda 5 ms, y los otros once, cosas que se contestan en el acto.
+
+1. Mira al hilo de los dos servidores. ¿Por qué en el Reactor esperan los once y en el Proactor ninguno?
+2. En la escena «Que lo haga otro», lo que tarda 5 ms es un cálculo. ¿Por qué ahora también se para el Proactor?
+3. En «A tu aire» hay dos trabajadores. ¿Qué pasa si tres clientes piden a la vez algo que tarda? ¿Y con los que piden algo corto mientras tanto?
+
+<Pista>
+
+¿Quién hace el trabajo durante esos 5 ms, el disco o el procesador? Mira también quién contesta las peticiones cortas, si el hilo de los avisos o un trabajador.
+
+</Pista>
+
+<Solucion>
+
+1. Con los archivos del disco, `epoll` no avisa. El hilo del Reactor se duerme en la lectura y nadie recoge los avisos de los demás. El Proactor encarga también esa lectura y sigue. El que más espera de los once tarda 13 µs, contra 5 ms.
+2. Un cálculo no se le puede encargar al núcleo. Alguien tiene que ejecutarlo, y con un solo hilo es el mismo que contesta a todos. Con dos trabajadores vuelve a los 13 µs.
+3. El tercero espera en la cola a que acabe uno de los otros dos. A los que piden algo corto les da igual, porque en este servidor los contesta el hilo de los avisos y solo se encarga lo que tarda. En el `mitades.cpp` del capítulo pasa todo por la cola, y con los cuatro trabajadores ocupados sí esperarían.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="analista-sin-malloc" titulo="Un analista que no pide memoria" tipo="codigo">
+
+El `Analista` del capítulo pide memoria dos veces en cada llamada. Escribe otro con la misma idea, un hilo propio y una cola, que la tenga toda reservada desde el principio. Quien encarga tiene que poder seguir con otra cosa y recoger la respuesta después. ¿Qué pasa cuando ya no cabe un encargo más?
+
+<Pista>
+
+El encargo es una posición y la respuesta, un número. Los dos caben en el mismo sitio de un array, en momentos distintos. ¿Qué hay que devolver, en vez de un futuro?
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="patrones-de-concurrencia/activo" archivo="fijo.hpp" region="fijo" />
+
+<Salida ejemplo="patrones-de-concurrencia/activo" paso="contar" />
+
+Se devuelve el número del sitio donde aparecerá la respuesta. Los dos semáforos cuentan los sitios que quedan y los encargos que hay. Con los 64 ocupados, `analiza` se duerme hasta que alguien recoja, así que quien encargue 65 sin recoger ninguno se queda parado para siempre. Con el futuro no pasaba, a cambio de que la cola podía crecer sin límite.
+
+Hay otras dos cosas que el futuro hacía y esto no. Las respuestas hay que recogerlas en el orden en que se encargaron, porque los sitios se reutilizan en círculo. Y solo puede encargar un hilo, que es el que cuenta `puestos_`.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="cuatro-servidores" titulo="Qué le pondrías a cada uno" tipo="diseno">
+
+Elige cómo repartir el trabajo en cada caso, y di qué sería lo primero en ir mal.
+
+1. Un chat con 50 000 personas conectadas. Escriben una vez por minuto, y cada mensaje va a otras veinte.
+2. Un servicio que reduce fotos. Hay como mucho 200 clientes, y cada foto son 80 ms de cuentas.
+3. Mil salas de un juego. Cada una tiene diez jugadores, un estado propio y sesenta pasos por segundo.
+4. El mando de una puerta de garaje, con 8 KB de memoria, dos botones y un motor.
+
+<Pista>
+
+Para cada uno, calcula cuántas peticiones por segundo hay y cuántos procesadores hacen falta solo para las cuentas.
+
+</Pista>
+
+<Solucion>
+
+1. Son unos 830 mensajes por segundo y 17 000 envíos, todos cortos. Un Reactor, o corutinas encima de uno. Lo primero en ir mal es un cliente que no lee, porque los mensajes que no le caben se quedan en la memoria del servidor. Hay que ponerle un tope a lo que se guarda para cada uno.
+2. Cada procesador reduce doce fotos por segundo, y mientras tanto no hace nada más. Un hilo por conexión es lo más sencillo con 200 clientes, y un grupo con tantos hilos como procesadores hace que no se peleen. Lo primero en ir mal es que lleguen más fotos de las que caben, y eso se ve en una cola. Es lo que pierde líder y seguidores.
+3. Cada sala es un actor. Todo lo que le pasa entra por su buzón, también el aviso de cada paso, y no hay cerrojos dentro. Son 60 000 pasos por segundo que hay que repartir entre unos pocos hilos. Lo primero en ir mal es una sala que tarde más de 16 ms en un paso, que ocupa un hilo y retrasa a otras.
+4. Dos o tres objetos activos como los de Samek, sin hilos ni memoria pedida. Lo primero en ir mal es un evento que tarde. Si subir la puerta es una función que espera a que el motor acabe, nadie atiende al botón de parar. Hay que arrancar el motor y volver, y que el final de carrera llegue como otro evento.
+
+</Solucion>
+
+</Ejercicio>

@@ -1,0 +1,26 @@
+{
+  "id": "sin-cerrojos/lista",
+  "titulo": "Una lista en orden",
+  "archivos": [
+    "lista.h",
+    "lista.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "lista",
+      "titulo": "Meter y quitar a la vez",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra lista.cpp -o lista && ./lista",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "quitar en dos pasos"
+        }
+      },
+      "limites": {
+        "segundos": 60,
+        "memoriaMiB": 2048
+      }
+    }
+  ],
+  "determinista": false
+}

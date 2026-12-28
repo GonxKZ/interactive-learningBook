@@ -8,6 +8,7 @@ import { crearAlmacenConDiario } from '#aplicacion/progreso/diario.ts';
 import type { AlmacenQueDura } from '#aplicacion/progreso/diario.ts';
 import { crearAlmacenEnMemoria } from '#aplicacion/progreso/memoria.ts';
 import type { Marca } from '#aplicacion/progreso/progreso.ts';
+import { cansarse } from '#aplicacion/progreso/paciencia.ts';
 import { recuperar } from '#aplicacion/progreso/recuperar.ts';
 import { crearDiario } from '#infra/navegador/diario.ts';
 import { avisarDeQueNoSeGuarda } from '#ui/armazon/aviso.ts';
@@ -15,10 +16,15 @@ import { conectarProgreso } from '#ui/armazon/progreso.ts';
 
 /** Lo que se espera, como mucho, a que la página descanse. */
 const PRISA = 2000;
-/** Lo que se espera al almacén, en milisegundos. Mientras tanto no se puede contestar un ejercicio. */
+/** Lo que se espera al almacén con la página libre, en milisegundos. Mientras tanto no se puede contestar un ejercicio. */
 const PACIENCIA = 6000;
 
 const diario = crearDiario(() => localStorage);
+
+const esperar = (ms: number): Promise<void> =>
+  new Promise((listo) => {
+    setTimeout(listo, ms);
+  });
 
 async function abrir(): Promise<AlmacenQueDura> {
   let seEspera = true;
@@ -26,11 +32,8 @@ async function abrir(): Promise<AlmacenQueDura> {
     const { abrirProgreso } = await import('#infra/navegador/progreso.ts');
     return abrirProgreso(diario, () => seEspera);
   };
-  const cansarse = new Promise<never>((_, fallo) => {
-    setTimeout(fallo, PACIENCIA, new Error('El almacén no contesta'));
-  });
   try {
-    return await Promise.race([traer(), cansarse]);
+    return await Promise.race([traer(), cansarse(PACIENCIA, esperar)]);
   } catch {
     // No llega o no contesta: sin conexión, por ejemplo. Se trabaja con lo que haya en el diario, y otro día
     // pasará al almacén. Lo que hubiera en él no se sabe.

@@ -1,0 +1,48 @@
+{
+  "id": "subsuncion-de-restricciones/plegar",
+  "titulo": "Una condición sobre un paquete",
+  "determinista": true,
+  "archivos": [
+    "plegar.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "plegar",
+      "titulo": "C++23, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c plegar.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "is ambiguous"
+      }
+    },
+    {
+      "id": "plegar-clang",
+      "titulo": "C++23, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c plegar.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "is ambiguous"
+      }
+    },
+    {
+      "id": "plegar-26",
+      "titulo": "C++26, con GCC",
+      "orden": "g++ -std=c++26 -Wall -Wextra -c plegar.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "is ambiguous"
+      }
+    },
+    {
+      "id": "plegar-26-clang",
+      "titulo": "C++26, con Clang",
+      "orden": "clang++ -std=c++26 -Wall -Wextra plegar.cpp -o plegar && ./plegar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "enteros con signo"
+        }
+      }
+    }
+  ]
+}

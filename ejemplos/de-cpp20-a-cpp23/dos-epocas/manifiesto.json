@@ -1,0 +1,44 @@
+{
+  "id": "de-cpp20-a-cpp23/dos-epocas",
+  "titulo": "El mismo programa, con doce años de diferencia",
+  "archivos": [
+    "once.cpp",
+    "veintitres.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "once",
+      "titulo": "Escrito en C++11",
+      "orden": "g++ -std=c++11 -Wall -Wextra once.cpp -o once && ./once",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "3. Marta 6.50"
+        }
+      }
+    },
+    {
+      "id": "veintitres",
+      "titulo": "Escrito en C++23",
+      "orden": "g++ -std=c++23 -Wall -Wextra veintitres.cpp -o veintitres && ./veintitres",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "3. Marta 6.50"
+        }
+      }
+    },
+    {
+      "id": "veintitres-clang",
+      "titulo": "El de C++23, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra veintitres.cpp -o veintitres && ./veintitres",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "3. Marta 6.50"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

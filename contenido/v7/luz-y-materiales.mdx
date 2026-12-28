@@ -1,0 +1,534 @@
+<Salida ejemplo="luz-y-materiales/material" paso="terminos" />
+
+Las tres bolas son la misma. A la primera se le ha puesto su color y nada más, y parece un disco. En la segunda, cada punto cuenta cuánto de frente le llega la luz de una lámpara, y ya tiene volumen. A la tercera se le ha sumado el brillo de un plástico, que es la mancha de arriba a la izquierda.
+
+Lo que las separa cabe en unas líneas:
+
+<Codigo ejemplo="luz-y-materiales/material" archivo="bola.cpp" region="sumar" />
+
+La segunda es una fórmula muy corta. Mueve la lámpara y el ángulo, y mira cuánta luz sale de la pared:
+
+<Ecuacion id="ec-luz-de-una-pared" />
+
+En <C id="del-triangulo-al-pixel">Del triángulo al píxel</C> el sombreador de fragmentos se limitaba a copiar un color. Aquí empieza a decidirlo. Un juego tiene dos millones de píxeles y 16 milisegundos para todos, y en la escena puede haber cien lámparas, un cielo y paredes que se alumbran unas a otras. Hay que saber cuál es la cuenta buena, y después qué parte se puede dejar sin hacer sin que se note.
+
+## Una sola ecuación dice lo que habría que calcular
+
+<Desarrolla tema="ecuacion-de-render" />
+
+A principios de los ochenta cada programa de dibujo tenía su método. Uno sabía hacer espejos, otro la luz que rebota entre paredes mates, y casi ninguno las sombras de una lámpara grande. En <Hito id="ms-1986-bsp-kajiya-graphics-foundations">1986</Hito>, James Kajiya escribió una ecuación que los contenía a todos <F id="15_pap_1986_kajiya_the_rendering_equation_siggraph" en="p. 143" />. Puesta con direcciones, que es como se usa ahora, dice esto de un punto de una superficie:
+
+$$
+L_o = L_e + \int_{\Omega} f(l, v) \; L_i(l) \; \cos\theta \; dl
+$$
+
+$L_o$ es la luz que sale del punto hacia los ojos. $L_e$ es la que da él por su cuenta, y es cero en todo lo que no sea una lámpara o una brasa. El resto es una suma por todas las direcciones $l$ de la media esfera que hay encima. De cada una se coge la luz que llega, $L_i$, se multiplica por lo que ese material manda hacia los ojos, $f$, y por el coseno del ángulo con el que llega.
+
+Es la <Define id="ecuacion-de-render">ecuación de render</Define>. Cada término es algo que se puede señalar:
+
+<Lamina id="lam-reflexion-en-una-superficie" />
+
+La luz que llega a un punto ha salido de otro. Para saber cuánta es hay que hacer allí la misma suma, que depende a su vez de otros puntos, y entre ellos está el primero. La incógnita aparece a los dos lados del igual y dentro de una suma infinita, así que en una escena corriente no hay manera de despejarla.
+
+Kajiya avisaba de que la idea no era nueva, porque los que estudian cómo se transmite el calor llevaban años con ecuaciones parecidas. Lo suyo fue usarla para comparar. Repasó los métodos que había y dijo qué parte de la suma se saltaba cada uno. El más corriente entonces hacía solo el primer rebote y no miraba si había algo en medio, y por eso no tenía sombras <F id="15_pap_1986_kajiya_the_rendering_equation_siggraph" en="§ 3, p. 145" />. Con un juego se puede hacer lo mismo. Todo lo que viene en este capítulo es una manera de quitarle algo a esa suma.
+
+## La luz se mide en las unidades de la caja de una bombilla
+
+<Desarrolla tema="radiometria-y-fotometria" />
+
+La palabra luz sirve para cuatro cosas distintas, y casi todos los errores al programarla vienen de confundir dos. Este programa las encadena, de la bombilla al papel:
+
+<Codigo ejemplo="luz-y-materiales/unidades" archivo="lamparas.py" region="cadena" />
+
+El flujo es toda la que sale de la bombilla, y se mide en lúmenes. La intensidad es lo que va en cada dirección, y se mide en candelas. La iluminancia es lo que cae en cada metro cuadrado, en lux, y baja con el cuadrado de la distancia porque la misma luz se reparte por una esfera cada vez mayor. Lo que sale de la hoja hacia los ojos son candelas por metro cuadrado. Eso último es lo que mide un píxel, y se llama <Define id="radiancia">radiancia</Define>. No cambia al alejarse, y por eso una pared no se oscurece si te vas al fondo de la habitación.
+
+<Predice
+  id="del-sol-a-la-bombilla"
+  pregunta="Una hoja está al sol. Por la noche, la misma hoja está a dos metros de una bombilla de 800 lúmenes. ¿Cuántas veces más luz salía de ella a mediodía?"
+  ejemplo="luz-y-materiales/unidades"
+  paso="ejecutar"
+>
+  <Opcion>Unas veinte</Opcion>
+  <Opcion>Unas trescientas</Opcion>
+  <Opcion correcta>Más de cinco mil</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="luz-y-materiales/unidades" paso="ejecutar" />
+
+Los 90 700 lux son una medida de verdad, hecha en Estocolmo en julio <F id="15_pap_2014_lagarde_de_rousiers_moving_frostbite_to_pbr_v3" en="§ 4.6, tabla 11" />. El ojo se acostumbra a la luz que hay, y por eso no nos damos cuenta de una diferencia así.
+
+  </Respuesta>
+</Predice>
+
+Lúmenes, candelas y lux llevan dentro la sensibilidad del ojo. Un vatio de luz verde son 683 lúmenes, y un vatio de infrarrojos no es ninguno. Las cuatro magnitudes existen también sin el ojo, en vatios, y entonces se llaman flujo radiante, intensidad radiante, irradiancia y radiancia. Con esa medida, una bombilla de las antiguas aprovecha entre un 2 y un 5 % de lo que gasta <F id="15_pap_2014_lagarde_de_rousiers_moving_frostbite_to_pbr_v3" en="§ 4.3, tablas 5 y 6" />.
+
+Un motor podría usar números cualesquiera, y durante años se hizo. La lámpara valía 3 y el sol, 10. Con esos números la lámpara queda bien de día, y al hacerse de noche hay que volver a ajustarla. Frostbite, el motor de *Battlefield*, pasó todas las luces a unidades de verdad, entre otras cosas para poder copiar los valores que publica el fabricante de una lámpara <F id="15_pap_2014_lagarde_de_rousiers_moving_frostbite_to_pbr_v3" en="§ 4.3" />. Quien ilumina la escena puede seguir poniendo una luz que no existe. Le dará tres mil lúmenes porque queda bonita, y como los tres mil son de la misma clase que los demás, se sabe contra qué compite y no estropea a las otras.
+
+## Un material dice qué parte de la luz acaba en cada sitio
+
+<Desarrolla tema="brdf" />
+
+En la ecuación, el material es $f$. Recibe la dirección de la que viene la luz y la de los ojos, y dice qué parte de una acaba en la otra. Se llama <Define id="brdf">BRDF</Define>, por *bidirectional reflectance distribution function*. La de un espejo es cero en todas partes menos en una. La de una pared mate es una constante, porque manda lo mismo a todos lados.
+
+No vale cualquier función. Si se cambian de sitio la lámpara y los ojos tiene que dar lo mismo, y no puede salir más luz de la que entra. Lo segundo se comprueba con un horno imaginario en el que llega luz de valor 1 desde todas las direcciones. Una superficie que no absorba nada tiene que dar 1, y si da más está inventando luz. Con una pared mate basta con sumar cosenos por toda la media esfera:
+
+<Codigo ejemplo="luz-y-materiales/material" archivo="horno.cpp" region="difuso" />
+
+<Salida ejemplo="luz-y-materiales/material" paso="pared" />
+
+La suma da π. Una pared que refleje todo tiene que llevar entonces un 1/π en su función, y una de color ρ, un ρ/π, que es lo que había en la fórmula del principio. El π que falta en muchos programas antiguos no se veía, porque alguien había subido las lámparas a ojo hasta que quedaba bien.
+
+La tercera cuenta es de un plástico blanco, mirado a 60 grados. Si a la parte mate se le suma el brillo sin más, sale un 7 % más de luz de la que entra. La que ha rebotado en la superficie ya no puede entrar en el material, y hay que quitársela a la otra parte. En las últimas líneas se cambian de sitio la luz y los ojos cien mil veces y no se nota.
+
+## La rugosidad dice cuánto se desordenan unos espejitos
+
+<Desarrolla tema="microfacetas" />
+
+Una bola de metal pulida y otra lijada son del mismo material. Lo que cambia es la forma de la superficie, a una escala que no se ve. El modelo que usan casi todos los juegos supone que está hecha de espejos diminutos, cada uno mirando a un lado. Cada uno es una <Define id="microfaceta">microfaceta</Define>, y la rugosidad, de 0 a 1, dice cuánto se desordenan.
+
+Un espejito manda la luz de la lámpara a tus ojos solo si está mirando justo a medio camino entre los dos. A esa dirección se la llama $h$. Para saber cuánto brilla un punto se cuenta qué parte de sus espejitos mira hacia ahí, y para eso basta una función que nadie tiene que simular:
+
+<Codigo ejemplo="luz-y-materiales/material" archivo="luz.hpp" region="espejos" />
+
+Se llama GGX. La eligió Disney, y la copió Unreal porque a sus artistas les gustó la cola larga que deja alrededor del brillo <F id="15_pap_2013_karis_real_shading_unreal_engine_4_siggraph" en="p. 3, ecuación 3" />.
+
+<Predice
+  id="lijar-la-bola"
+  pregunta="Una bola de metal tiene una rugosidad de 0,2. Se lija hasta 0,4. ¿Qué le pasa al punto más claro del brillo?"
+  ejemplo="luz-y-materiales/material"
+  paso="rugosidad"
+>
+  <Opcion>Se queda en la mitad</Opcion>
+  <Opcion>Se queda en la cuarta parte</Opcion>
+  <Opcion correcta>Se queda en la dieciseisava parte</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="luz-y-materiales/material" paso="rugosidad" />
+
+De 56,09 a 3,49. La lámpara da la misma luz en las tres, y al desordenarse los espejitos se reparte por más sitio. En el centro la función vale 1/(π · rugosidad⁴), porque la rugosidad se eleva al cuadrado antes de usarla y dentro se vuelve a elevar. Doblarla divide entre 16.
+
+  </Respuesta>
+</Predice>
+
+Faltan dos cosas. Una es que unos espejitos hacen sombra a otros, y más cuanto más de lado se mira:
+
+<Codigo ejemplo="luz-y-materiales/material" archivo="luz.hpp" region="tapados" />
+
+La otra es que ninguno refleja toda la luz, porque una parte entra en el material. Esa parte cambia con el ángulo. De frente, el plástico, la madera y la piedra reflejan alrededor de un 4 %, y el agua, la mitad. Rozando, reflejan casi todo. Por eso en un lago ves el fondo a tus pies y el cielo a lo lejos. La fórmula exacta es de Fresnel, y los juegos usan una aproximación de Schlick:
+
+<Ecuacion id="ec-fresnel" />
+
+Los metales reflejan mucho más, también de frente, y cada color en distinta medida. El oro refleja casi todo el rojo y menos de un tercio del azul <F id="15_lib_2020_de_vries_learnopengl_complete_book" en="cap. 43, p. 390" />.
+
+Este es el programa que hace la cuenta para una lámpara, escrito como se escribe en un sombreador. Tócalo por partes:
+
+<Diseccion id="dis-luz-de-una-lampara" />
+
+Ahora se puede meter en el horno. La cuenta es la misma suma por toda la media esfera, y se eligen los espejitos según lo corrientes que sean, para no gastar vueltas en los que casi no hay:
+
+<Codigo ejemplo="luz-y-materiales/material" archivo="horno.cpp" region="horno" />
+
+<Predice
+  id="metal-en-el-horno"
+  pregunta="Un metal que no absorbe nada, con la rugosidad al máximo, se mira de frente dentro del horno. Tendría que salir toda la luz. ¿Cuánta sale con esta función?"
+  ejemplo="luz-y-materiales/material"
+  paso="horno"
+>
+  <Opcion>Toda, porque no absorbe nada</Opcion>
+  <Opcion>Nueve décimas partes</Opcion>
+  <Opcion correcta>Menos de un tercio</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="luz-y-materiales/material" paso="horno" />
+
+La función no inventa luz, y la pierde. Cuando un espejito tapa a otro, la cuenta da por perdida la luz que choca. En un metal de verdad esa luz rebota, da en otro espejito y acaba saliendo. Con poca rugosidad casi no pasa. Con mucha, el metal sale más oscuro de lo que debe.
+
+  </Respuesta>
+</Predice>
+
+<Instrumento id="ins-explorador-de-brdf" />
+
+## Los artistas pidieron pocos mandos y que ninguno rompiera nada
+
+<Desarrolla tema="materiales-con-principios" />
+
+En 2012 a Disney le sobraban modelos, y cada uno traía sus parámetros. Compararon las fórmulas que había con las medidas de cien materiales de verdad que un laboratorio había publicado <F id="15_pap_2012_burley_physically_based_shading_disney_siggraph" en="§ 3.1, p. 3" />, y se quedaron con un modelo que no es exacto. Los propios artistas les habían avisado de que tenían que poder dirigirlo, aunque no fuera del todo correcto <F id="15_pap_2012_burley_physically_based_shading_disney_siggraph" en="§ 5.1, p. 12" />. Brent Burley lo resumió en cinco reglas. Con parámetros que se entiendan, aunque no sean los de la física; los menos posibles; de 0 a 1 en lo que tiene sentido; que se puedan pasar de ahí si hace falta, y que cualquier combinación dé algo creíble. Salieron un color y diez números.
+
+Al año siguiente, Epic lo llevó a Unreal, donde había que hacerlo en unos milisegundos y con muchas luces, y quitó casi todo. Se quedaron el color base, si es metal, la rugosidad y un número para las rendijas <F id="15_pap_2013_karis_real_shading_unreal_engine_4_siggraph" en="p. 9" />. Lo que refleja de frente una cosa que no es metal quedó fijo en 0,04. Cada parámetro de más era un byte en cada píxel, una textura que leer y otra cosa que mezclar al poner óxido encima de pintura.
+
+Hay detalles que solo salen al dar el modelo a quien lo usa. La rugosidad se eleva al cuadrado para que al mover el mando de 0 a 1 el cambio se vea parejo. A muchos les parecía además que estaba al revés, porque al pintar la textura esperaban que lo más claro fuera lo más brillante <F id="15_pap_2013_karis_real_shading_unreal_engine_4_siggraph" en="pp. 3 y 9" />. Frostbite le dio la vuelta y guarda lo pulido que está <F id="15_pap_2014_lagarde_de_rousiers_moving_frostbite_to_pbr_v3" en="§ 3.2, p. 13" />.
+
+A trabajar así se le llama <Define id="renderizado-basado-en-fisica">renderizado basado en física</Define>. Lo que se gana es que un material se hace una vez. Si se describe la madera, y no cómo se ve la madera a las cinco de la tarde, sirve también por la noche.
+
+## Todo lo que rodea a un objeto lo alumbra
+
+<Desarrolla tema="luz-de-entorno" />
+
+Una cuchara no refleja solo la lámpara. Refleja la habitación entera, y en la ecuación eso es la suma por todas las direcciones. Se puede tener la habitación en una imagen que la enseñe hacia todos lados, y que cada punto de la imagen haga de lámpara. Son cientos de miles, y no hay quien los sume en cada píxel. Hay que sumarlos antes.
+
+Con la parte mate es fácil. Su función es una constante, así que la suma depende solo de hacia dónde mira la superficie. Se calcula una vez para cada dirección y se guarda en otra imagen, el mapa de irradiancia. Sale tan borrosa que basta con 32 × 32 puntos por cara <F id="15_lib_2020_de_vries_learnopengl_complete_book" en="cap. 45, pp. 404 y 414" />.
+
+Con el brillo no se puede. La suma depende de hacia dónde mira la superficie, de dónde están los ojos y de la rugosidad, y una tabla con todo eso sería enorme. Brian Karis la partió en dos <F id="15_pap_2013_karis_real_shading_unreal_engine_4_siggraph" en="pp. 5 y 6" />. La media de un producto no es el producto de las medias, y se hace como si lo fuera:
+
+<Codigo ejemplo="luz-y-materiales/entorno" archivo="partida.cpp" region="partida" />
+
+La primera mitad es la habitación borrosa, más borrosa cuanto más rugoso sea el material. Se guardan unas cuantas versiones, cada una con la mitad de lado que la anterior, que es algo que las tarjetas ya saben leer. La segunda no mira la habitación para nada, y cabe en una tabla con el ángulo por un lado y la rugosidad por el otro. En el juego se leen las dos y se multiplican. Este es el reflejo de una habitación con una ventana muy clara, con la suma entera y con las dos mitades:
+
+<Salida ejemplo="luz-y-materiales/entorno" paso="ejecutar" />
+
+Con el metal pulido no se distinguen. Con el más rugoso, solo con partir la suma sale ya un 27 % más de luz de la que debería. La última columna lleva además otro atajo. La habitación se emborrona como si siempre se mirara de frente, porque para guardarla con todos los ángulos haría falta otra dimensión. En esta habitación los dos errores van uno contra otro hasta 0,7, y con 0,9 se suman. Karis encontró lo contrario en las suyas, donde mirar de frente se notaba más que partir <F id="15_pap_2013_karis_real_shading_unreal_engine_4_siggraph" en="p. 5" />. Depende de lo que haya alrededor.
+
+## Las cuentas se hacen con luz y se guardan con otros números
+
+<Desarrolla tema="espacio-lineal-y-gamma" />
+
+Ya hay un número para cada píxel, y es una cantidad de luz. La pantalla quiere otro, de 0 a 255.
+
+<Predice
+  id="la-mitad-de-la-luz"
+  pregunta="Un píxel tiene que dar la mitad de luz que el blanco, que es el 255. ¿Qué número hay que escribir?"
+  ejemplo="luz-y-materiales/pantalla"
+  paso="mitad"
+>
+  <Opcion>El 128</Opcion>
+  <Opcion>El 90</Opcion>
+  <Opcion correcta>El 188</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="luz-y-materiales/pantalla" paso="mitad" />
+
+Con un 128 la pantalla da poco más de la quinta parte de la luz.
+
+  </Respuesta>
+</Predice>
+
+Entre la luz y el número hay una curva. La de casi todas las pantallas es la de sRGB:
+
+<Codigo ejemplo="luz-y-materiales/pantalla" archivo="srgb.hpp" region="srgb" />
+
+Al principio la ponía el tubo de los televisores, que al doblar el voltaje daba más de cuatro veces la luz. Se podía haber quitado al jubilar el tubo, y se queda porque hace falta. El ojo distingue mucho mejor entre dos negros que entre dos blancos, y con la curva hay más números donde hacen más falta:
+
+<Salida ejemplo="luz-y-materiales/pantalla" paso="numeros" />
+
+Para lo que da menos del 10 % de la luz hay 90 números con la curva y 26 sin ella. Sin la curva, un cielo de noche se vería a franjas. Pasar la luz por la curva antes de guardarla es la <Define id="correccion-gamma">corrección gamma</Define>. Muchos programas usan en su lugar una potencia de 1/2,2, que se parece. En lo oscuro no tanto, y con una luz del 2 % da un 43 donde tocaba un 39 <F id="15_pap_2014_lagarde_de_rousiers_moving_frostbite_to_pbr_v3" en="§ 5.1.5" />.
+
+Todas las sumas y todas las mezclas se hacen antes de la curva. Si se suman los números, dos lámparas iguales sobre un gris de 100 dan 200, y tendría que salir 138. La imagen se quema en cuanto hay varias luces, y el borde entre un rojo y un verde sale con una línea oscura. Las texturas de color vienen de un programa de dibujo, así que ya traen la curva puesta y hay que quitársela al leerlas. La tarjeta lo hace sola si se le dice que la imagen es sRGB, y también al escribir. Con las que llevan normales o rugosidades no hay que decírselo, porque no son colores <F id="15_lib_2020_de_vries_learnopengl_complete_book" en="cap. 34, pp. 279 y 280" />.
+
+## Una pared al sol y una habitación no caben en la misma pantalla
+
+<Desarrolla tema="rango-dinamico-y-exposicion" />
+
+Con unidades de verdad salen números muy distintos. Aquí hay seis cosas que se ven a la vez desde una habitación con la ventana abierta, y el número que les toca con tres exposiciones:
+
+<Salida ejemplo="luz-y-materiales/pantalla" paso="exposicion" />
+
+De la que menos luz da a la que más hay más de cuarenta mil veces. Con la cámara puesta para la habitación, lo que hay al otro lado de la ventana sale todo blanco. Puesta para la calle, la habitación se queda en negro. A una cámara le pasa igual, y se arregla girando un mando. Aquí es una división:
+
+<Codigo ejemplo="luz-y-materiales/pantalla" archivo="exposicion.cpp" region="camara" />
+
+EV es la medida de los fotógrafos. Cada paso es el doble de luz, y el 15 es un día de sol. El 1,2 sale de cómo se calibra la sensibilidad de una película <F id="15_pap_2014_lagarde_de_rousiers_moving_frostbite_to_pbr_v3" en="§ 5.1.2" />. Para elegirlo sola, la cámara mide la media de la escena. Se hace con logaritmos, para que una bombilla muy fuerte no arrastre a todo lo demás:
+
+<Codigo ejemplo="luz-y-materiales/pantalla" archivo="exposicion.cpp" region="medir" />
+
+Lo que no cabe se puede cortar o doblar. La segunda función, la curva de Reinhard, no llega nunca a 1 <F id="15_lib_2020_de_vries_learnopengl_complete_book" en="cap. 39, p. 339" />. En la última columna, cortando, la calle y la pared al sol salen las dos con un 255, y con la curva se quedan en 218 y 244, a costa de apagar un poco todo lo demás. Cada estudio tiene su curva, y ahí ya no hay física que diga cuál es la buena.
+
+Para que esto funcione, el resultado de sumar las luces no puede guardarse en ocho bits. Se guarda en coma flotante de 16 por color, que llega a 65 504 y conserva las cifras de lo oscuro <F id="15_pap_2014_lagarde_de_rousiers_moving_frostbite_to_pbr_v3" en="§ 5.2, tabla 14" />. A guardar la escena así, con más rango del que cabe en la pantalla, se le llama <Define id="alto-rango-dinamico">alto rango dinámico</Define>. La exposición, la curva de tonos y la de sRGB van al final, en ese orden.
+
+<Instrumento id="ins-exposicion-y-gamma" />
+
+## Para saber si algo está en sombra se dibuja también desde la lámpara
+
+<Desarrolla tema="mapas-de-sombra" />
+
+La función de una lámpara no pregunta si hay algo en medio. Un sombreador no puede preguntarlo, porque solo conoce su fragmento. La respuesta tiene que estar calculada antes, en una imagen que se pueda leer.
+
+Lo que alumbra una lámpara es lo que se ve desde ella. Así que se dibuja la escena con la cámara puesta en la lámpara, sin colores, y se guarda solo la profundidad. Es un <Define id="mapa-de-sombras">mapa de sombras</Define> <F id="15_lib_2020_de_vries_learnopengl_complete_book" en="cap. 35, pp. 283-285" />:
+
+<Secuencia id="sec-sombra-en-dos-pasadas" />
+
+La pregunta del fragmento es una resta y una comparación:
+
+<Codigo ejemplo="luz-y-materiales/sombras" archivo="sombra.cpp" region="tapado" />
+
+<Predice
+  id="el-suelo-sin-nada"
+  pregunta="El sol da de lado en un suelo liso con una tapia. El mapa tiene 24 × 24 casillas, y en la comparación no se resta nada, con un `sesgo` de 0. ¿Qué se ve en la parte del suelo a la que no le tapa nada?"
+  ejemplo="luz-y-materiales/sombras"
+  paso="sesgo"
+>
+  <Opcion>Nada raro, está a la luz</Opcion>
+  <Opcion correcta>Rayas de sombra</Opcion>
+  <Opcion>Todo queda en sombra</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="luz-y-materiales/sombras" paso="sesgo" />
+
+La `T` es la tapia, vista desde arriba. En el primer dibujo el suelo se hace sombra a sí mismo.
+
+  </Respuesta>
+</Predice>
+
+Cada casilla del mapa guarda una sola distancia, la de su centro, y tapa un trozo de suelo de algo más de medio metro. Como el sol da de lado, una parte de ese trozo está más cerca que el centro y otra, más lejos. La de más lejos se cree tapada. A esas rayas se las llama <T id="acne-de-sombra" adelanto="una superficie que se hace sombra a sí misma por un error de cuentas">acné</T>.
+
+Se quitan restando un poco a la distancia antes de comparar. Eso es el sesgo, y si es demasiado, falla por el otro lado. En el tercer dibujo la sombra empieza a más de un metro de la tapia, y la tapia parece flotar. En inglés lo llaman *peter panning*, por la sombra que se le escapó a Peter Pan. No hay un sesgo bueno para todo. Depende de lo grandes que sean las casillas y de lo inclinada que llegue la luz, y lo corriente es ponerlo mayor donde la luz llega más de lado <F id="15_lib_2020_de_vries_learnopengl_complete_book" en="cap. 35, pp. 292 y 293" />.
+
+Las casillas tienen otro problema:
+
+<Salida ejemplo="luz-y-materiales/sombras" paso="casillas" />
+
+El borde de la sombra va de casilla en casilla y sale en escalera. Con más casillas se nota menos y ocupa más, y para el sol, que alumbra kilómetros, nunca hay bastantes. Se usan varios mapas, uno pequeño para lo que está cerca y otros cada vez más grandes y más bastos. El borde se suaviza haciendo la comparación en unas cuantas casillas vecinas y quedándose con la media <F id="15_lib_2020_de_vries_learnopengl_complete_book" en="cap. 35, pp. 296 y 297" />.
+
+<Instrumento id="ins-mapa-de-sombras" />
+
+## Se puede esperar a saber qué se ve para darle luz
+
+<Desarrolla tema="sombreado-diferido" />
+
+Cada lámpara es una llamada más a la función. Con 64, un fragmento hace 64 veces la cuenta entera, y si luego aparece algo delante todo eso se tira. Este programa dibuja con OpenGL una pared y noventa cajas que llegan en cualquier orden, de dos maneras, y le pregunta a la tarjeta cuántas veces se ha ejecutado el sombreador:
+
+<Salida ejemplo="luz-y-materiales/diferido" paso="contar" />
+
+En la segunda manera hay dos pasadas. La primera dibuja las cajas y no calcula ninguna luz. Apunta en tres imágenes lo que hará falta después:
+
+<Codigo ejemplo="luz-y-materiales/diferido" archivo="diferido.cpp" region="guardar" />
+
+La segunda tapa la pantalla con un triángulo. Cuando se ejecuta, en cada píxel ya solo queda lo que se ve:
+
+<Codigo ejemplo="luz-y-materiales/diferido" archivo="diferido.cpp" region="alumbrar" />
+
+Se llama <Define id="sombreado-diferido">sombreado diferido</Define>, y al juego de imágenes de en medio, <Define id="g-buffer">G-búfer</Define> <F id="15_lib_2020_de_vries_learnopengl_complete_book" en="cap. 41, pp. 351 y 352" />. Las luces que se suman bajan a poco más de la quinta parte y la imagen es la misma, con una diferencia de 2 sobre 255, porque al guardar la superficie se pierden cifras.
+
+El precio son los bytes. Burns y Hunt cuentan entre 16 y 32 por muestra en un juego de verdad, y hay que escribirlos y volver a leerlos en cada imagen <F id="15_pap_2013_burns_hunt_visibility_buffer_jcgt" en="§ 1" />. Se saca con una multiplicación:
+
+<Codigo ejemplo="luz-y-materiales/bytes" archivo="ancho.py" region="ancho" />
+
+<Salida ejemplo="luz-y-materiales/bytes" paso="ancho" />
+
+La última línea es una cuenta del artículo, y sale igual. Uno de los portátiles que probaron movía 25,6 GB/s para todo <F id="15_pap_2013_burns_hunt_visibility_buffer_jcgt" en="§ 4, tabla 2" />, así que con ocho muestras por píxel no le cabía ni el G-búfer. Hay además cosas que no entran en el esquema. En cada píxel hay sitio para una superficie, y un cristal deja ver dos. Los cristales se dibujan después, con la luz calculada en el momento, y el motor acaba teniendo las dos maneras.
+
+## Un trozo de pantalla puede llevar su lista de luces
+
+<Desarrolla tema="luces-por-mosaicos-y-clusteres" />
+
+Dar luz solo a lo que se ve quita unas cuentas y deja otras. Con quinientas lámparas pequeñas repartidas por un bosque, a cada píxel le llegan seis o siete, y se siguen mirando las quinientas.
+
+Los píxeles vecinos suelen tener las mismas. Se parte la pantalla en mosaicos de 32 × 32, se mira qué hay de más cerca y de más lejos en cada uno, y con eso sale una caja. Cada lámpara tiene un alcance, y se apunta en las cajas que toca:
+
+<Codigo ejemplo="luz-y-materiales/luces" archivo="repartir.cpp" region="toca" />
+
+<Predice
+  id="el-borde-de-un-tronco"
+  pregunta="En un mosaico se ve el borde de un tronco a 4 metros y, al lado, una pared a 60. ¿Qué luces mira cada uno de sus píxeles?"
+  ejemplo="luz-y-materiales/luces"
+  paso="ejecutar"
+>
+  <Opcion>Las que tocan el tronco y las que tocan la pared</Opcion>
+  <Opcion correcta>Todas las que pasen por ese mosaico entre los 4 y los 60 metros</Opcion>
+  <Opcion>Cada píxel, las de su sitio</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="luz-y-materiales/luces" paso="ejecutar" />
+
+A la izquierda, los `#` dibujan los bordes de los troncos. La caja va del tronco a la pared, y dentro caen luces que flotan en medio y no alumbran nada de lo que se ve. En el peor mosaico son 243.
+
+  </Respuesta>
+</Predice>
+
+Se arregla cortando también en profundidad. Cada mosaico se parte en rodajas, y cada rodaja que tenga algún píxel es una caja con su lista. Esas cajas se llaman clústeres, y la técnica, <Define id="sombreado-por-clusteres">sombreado por clústeres</Define>. Las rodajas no son iguales. Las de lejos son más largas, porque un mosaico también se ensancha al alejarse, y así las cajas salen casi cúbicas <F id="15_pap_2012_olsson_billeter_assarsson_clustered_shading_hpg" en="§ 3.1, ecuaciones 1 y 2" />:
+
+<Codigo ejemplo="luz-y-materiales/luces" archivo="repartir.cpp" region="rodaja" />
+
+La media baja de 32 luces por píxel a 7,7, y las que de verdad llegan son 6,7. Lo que más importa en un juego es la columna de al lado. El peor sitio pasa de 243 a 27, y con los mosaicos bastaba con que la cámara mirase entre unos árboles para que el fotograma se fuera de tiempo. Ola Olsson, Markus Billeter y Ulf Assarsson lo propusieron en 2012 por eso mismo. En una escena con unas 2400 luces tardaban 17 milisegundos, y 26 con mosaicos, en una GTX 480 <F id="15_pap_2012_olsson_billeter_assarsson_clustered_shading_hpg" en="figura 1 y § 5" />.
+
+Las listas sirven igual si la luz se da al dibujar. Entonces no hace falta G-búfer, y los cristales pueden leer la misma lista que lo demás.
+
+<Instrumento id="ins-luces-por-cluster" />
+
+## Basta con apuntar qué triángulo se ve
+
+<Desarrolla tema="bufer-de-visibilidad" />
+
+Todo lo que hay en el G-búfer sale de un triángulo y de sus texturas, y las dos cosas siguen en la memoria. En 2013, Christopher Burns y Warren Hunt propusieron guardar solo el número del triángulo y el del objeto <F id="15_pap_2013_burns_hunt_visibility_buffer_jcgt" en="§ 1" />:
+
+<Codigo ejemplo="luz-y-materiales/visibilidad" archivo="visible.cpp" region="guardar" />
+
+Es un <Define id="bufer-de-visibilidad">búfer de visibilidad</Define>. Mira lo que se deja de guardar:
+
+<Lamina id="lam-g-buffer-y-visibilidad" />
+
+Después, en cada píxel, se vuelve a por los tres vértices, se colocan en la pantalla y se calculan otra vez los pesos:
+
+<Codigo ejemplo="luz-y-materiales/visibilidad" archivo="visible.cpp" region="rehacer" />
+
+<Salida ejemplo="luz-y-materiales/visibilidad" paso="ejecutar" />
+
+La normal sale igual, porque es la misma cuenta hecha más tarde. Con el G-búfer se ha calculado 295 104 veces, contando lo que acabó tapado, y de esta manera 184 658, una por píxel. Con las texturas pasa lo mismo, y leerlas es más caro.
+
+A cambio hay que traer los vértices de cada triángulo que se ve, y aquí son más de cincuenta mil. Sale a cuenta si los píxeles vecinos comparten triángulo, porque entonces los vértices ya están en la <T id="linea-de-cache">caché</T>. Con triángulos de un píxel, cada uno trae tres vértices para él solo. En sus pruebas, con una muestra por píxel casi no se ganaba nada, y con ocho, bastante, sobre todo en las tarjetas integradas, que tienen la memoria más lenta <F id="15_pap_2013_burns_hunt_visibility_buffer_jcgt" en="§ 4" />.
+
+Las cuatro maneras, juntas:
+
+<Comparativa id="tab-donde-se-suma-la-luz" titulo="Qué guarda cada manera de dar luz y qué se le atraganta">
+
+| | Qué se guarda por muestra | Luces que se suman | Qué lleva mal |
+|---|---|---|---|
+| **De una pasada** | Color y profundidad | Todas, también en lo que se tapa | Muchas luces |
+| **Diferido** | De 16 a 32 bytes | Todas, una vez por píxel | Cristales y varias muestras |
+| **Con clústeres** | Lo mismo, y las listas | Las de su caja | Escenas con pocas luces |
+| **Con búfer de visibilidad** | 4 bytes | Las mismas que en el diferido | Triángulos muy pequeños |
+
+</Comparativa>
+
+## Una dirección se puede guardar sin su longitud
+
+<Desarrolla tema="bytes-de-un-material" />
+
+Si se guarda un G-búfer, cada byte cuenta. El color de la superficie va en tres, con la curva de sRGB. La rugosidad y si es metal van en uno cada una, y con 256 escalones nadie nota el salto. Lo delicado es la normal, que son tres números con decimales, 12 bytes.
+
+Como mide 1, con dos sobra información para sacar el tercero. Lo que mejor aprovecha los bits es aplastar la esfera hasta hacer un octaedro, que tiene ocho caras planas, y abrirlo en un cuadrado. Esto es lo que se tuerce la flecha al guardarla de cuatro maneras:
+
+<Salida ejemplo="luz-y-materiales/bytes" paso="normal" />
+
+Las tres de arriba gastan dos o tres bytes. Con tres, el octaedro se tuerce seis veces menos que guardando la `x`, la `y` y la `z`, porque de las combinaciones que caben en tres bytes casi ninguna mide 1, y las demás no las usa nadie.
+
+Un tercio de grado parece poco. Con una rugosidad de 0,1, el brillo cae a la mitad cuando la normal se separa 0,37 grados. En una superficie casi plana la normal guardada cambia a saltos de ese tamaño, y el reflejo de una lámpara sale en escalones. Con poca rugosidad hacen falta 12 o 16 bits por número, y con mucha, 8 bastan. El programa que lo hace es uno de los ejercicios.
+
+## Conviene saber qué parte de la imagen es física
+
+<Desarrolla tema="aproximar-con-honradez" />
+
+Un juego mezcla tres cosas. Hay leyes que se cumplen, hay atajos que se apartan de ellas en una cantidad que se puede medir, y hay decisiones de alguien a quien le gustaba más así. En pantalla no se distinguen, y al cambiar algo importa saber qué se está tocando:
+
+| | Es física | Es un atajo | Es una decisión |
+|---|---|---|---|
+| La luz de una lámpara | El cuadrado de la distancia y el coseno | Que no tenga tamaño | Hasta dónde llega |
+| El brillo | Que no salga más luz de la que entra | Los espejitos, que pierden luz con rugosidades altas | Que sean parámetros de 0 a 1 |
+| El entorno | Que todo alumbre | La suma partida en dos y mirada de frente | Qué imagen se pone |
+| Las sombras | Que lo que está en medio tape | Las casillas y el sesgo | |
+| La pantalla | Que la luz de dos lámparas se sume | Los ocho bits por color | La curva de tonos |
+
+El alcance de una lámpara es un buen ejemplo. La luz de verdad no se acaba nunca, y un motor la corta a unos metros porque sin ese corte no habría listas de luces que hacer. No es un error de nadie, y no hay que buscarle una explicación en un libro de óptica.
+
+De un atajo hay que saber cuánto se aparta, y para eso hace falta con qué compararlo. En Frostbite tenían un modo de referencia dentro del motor, que hacía la suma entera a fuerza de muestras y sin prisa, y otro que mandaba la escena a un programa que lanza rayos <F id="15_pap_2014_lagarde_de_rousiers_moving_frostbite_to_pbr_v3" en="§ 2.2 y § 2.3" />. Es lo que se ha hecho aquí con el horno y con la habitación. Avisan de que la referencia no puede ser otra aproximación. Si se compara con Schlick, lo que se mide es cuánto te pareces a Schlick.
+
+Queda la parte más grande sin resolver. La luz que ha rebotado dos veces solo está si alguien la puso en una imagen del entorno o la calculó antes, y en cuanto se mueve una puerta deja de ser verdad. Para sumarla de verdad hay que seguir los rayos, y con pocos por píxel. De eso trata <C id="trazado-de-caminos">Caminos de luz al azar</C>. Cómo se ordenan todas estas pasadas, que ya son bastantes, está en <C id="grafo-del-fotograma">El grafo del fotograma</C>, y quién decide qué triángulos llegan hasta aquí, en <C id="dibujo-dirigido-por-gpu">La GPU decide qué dibujar</C>.
+
+## Ejercicios
+
+<Ejercicio id="que-termino-toca" titulo="Cada cosa, en su término" tipo="lapiz">
+
+Escribe la ecuación de render para un punto de una mesa de madera barnizada que recibe el sol por la ventana, una bombilla y la luz de la habitación. Pon una suma por cada lámpara y deja la integral solo para la habitación. Después di qué término tocan un mapa de sombras, la textura de la madera, el mapa de irradiancia y el `nl` del programa. ¿Qué parte de la ecuación no aparece en ninguno?
+
+<Pista>
+
+Una lámpara que no tiene tamaño llega desde una sola dirección. La integral se queda en un producto.
+
+</Pista>
+
+<Pista>
+
+El mapa de sombras contesta sí o no. Mira a qué término se parece un número que vale 0 o 1.
+
+</Pista>
+
+<Solucion>
+
+$$
+L_o = \sum_{k} f(l_k, v) \; V_k \; E_k \cos\theta_k + \int_{\Omega} f(l, v) \; L_{hab}(l) \cos\theta \; dl
+$$
+
+$L_e$ es cero, porque la mesa no da luz. $E_k$ es lo que llega de cada lámpara, la intensidad entre la distancia al cuadrado en la bombilla y los lux del sol en el sol. $V_k$ vale 0 si hay algo en medio y 1 si no.
+
+El mapa de sombras da $V_k$, que es un trozo de $L_i$. La textura de la madera está en $f$, en la parte mate. El mapa de irradiancia es la integral entera de la parte mate, hecha antes. `nl` es el coseno.
+
+Falta $V$ dentro de la integral. La imagen de la habitación no sabe que hay un jarrón encima de la mesa, y debajo de él la mesa sale tan clara como al lado. Los motores lo arreglan con otra pasada, la oclusión ambiental, que mira la profundidad de los píxeles de alrededor y calcula a ojo cuánto se tapa.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="donde-pierde-luz" titulo="Buscar dónde se pierde la luz" tipo="instrumento">
+
+En el explorador de BRDF, pon un metal que no absorba nada y mete la superficie en el horno blanco. Busca la rugosidad a partir de la que pierde más de un 10 % mirando de frente. Repítelo a 60 grados. ¿Por qué no sale la misma? Después cambia el metal por un plástico y mira qué pasa con la suma si no le quitas a la parte mate lo que ya ha rebotado.
+
+<Pista>
+
+Los espejitos se tapan más cuanto más de lado se mira.
+
+</Pista>
+
+<Solucion>
+
+De frente pierde un 10 % con una rugosidad de 0,52, más o menos. A 60 grados ya lo pierde con 0,44, porque de lado hay más espejitos detrás de otros. A 80 grados el límite ronda el 0,3.
+
+Con rugosidades altas pasa lo contrario. A 1 pierde menos de lado que de frente. Los espejitos ya miran a cualquier parte, y de frente muchos mandan la luz hacia abajo, contra la superficie.
+
+El plástico pierde mucho menos, porque casi todo lo que sale de él es de la parte mate. Si no se le quita lo que ha rebotado, la suma pasa de 1, y más cuanto más de lado. A 60 grados sobra un 7 %.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="dos-numeros-para-una-normal" titulo="Una normal en 32 bits" tipo="codigo">
+
+Escribe en C una función que guarde una dirección de longitud 1 en dos enteros de 16 bits y otra que la recupere. Prueba con un millón de direcciones repartidas por toda la esfera y di cuánto se tuerce la peor, en grados. Compáralo con guardar la `x`, la `y` y la `z` en 8 bits cada una.
+
+<Pista>
+
+Divide los tres números entre la suma de sus valores absolutos. Todos los puntos caen en un octaedro, y desde arriba su mitad de arriba es un cuadrado girado.
+
+</Pista>
+
+<Pista>
+
+La mitad de abajo cabe en las cuatro esquinas que sobran, doblando cada cara hacia fuera. Para medir ángulos pequeños no uses el arcocoseno, que pierde las cifras cerca de 1.
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="luz-y-materiales/bytes" archivo="normal.c" region="doblar" />
+
+<Codigo ejemplo="luz-y-materiales/bytes" archivo="normal.c" region="redondear" />
+
+La peor se tuerce 0,0037 grados, cien veces menos que guardando la `x`, la `y` y la `z` en tres bytes. Al recuperarla hay que volver a dividir entre su longitud, porque los puntos del octaedro no están a distancia 1 del centro.
+
+El ángulo se saca con `atan2` del producto vectorial y del escalar. Con el arcocoseno, a esta escala, saldrían ceros y saltos, y parecería que el fallo está en la función que guarda.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="un-pasillo-con-luces" titulo="Quinientas luces en un pasillo" tipo="diseno">
+
+Hay que dibujar el pasillo de una nave con 500 luces pequeñas, a 1920 × 1080 y 60 imágenes por segundo, en una consola de mano cuya memoria mueve 25 GB/s para todo. Hay mamparas de cristal, y se quieren cuatro muestras por píxel para que los bordes no bailen. Elige entre diferido, clústeres con una pasada y búfer de visibilidad. Justifícalo con los bytes por muestra y con las luces que mira cada píxel.
+
+<Pista>
+
+Calcula primero cuánto se lleva de los 25 GB/s cada una, solo en escribir una vez y leer otra lo que guarda en cada muestra. La profundidad la guardan todas, y son otros 4 bytes.
+
+</Pista>
+
+<Pista>
+
+En un pasillo se ve muy lejos por el centro de la pantalla. Piensa qué les pasa ahí a los mosaicos.
+
+</Pista>
+
+<Solucion>
+
+Con cuatro muestras son 8,3 millones por imagen. Cada una se escribe y se lee, 60 veces por segundo.
+
+| | Bytes por muestra | Tráfico | Cristales |
+|---|---|---|---|
+| Diferido | 24 y 4 de profundidad | 27,9 GB/s | Aparte |
+| Visibilidad | 4 y 4 de profundidad | 8,0 GB/s | Aparte |
+| Una pasada, con clústeres | 8 de color y 4 de profundidad | 11,9 GB/s | Con lo demás |
+
+El diferido no cabe, y eso antes de leer una textura. De los otros dos, el búfer de visibilidad es el que menos memoria mueve, y la pasada con clústeres se lleva casi la mitad de lo que hay. Aun así es la que elegiría, porque los cristales leen las mismas listas que lo demás y con visibilidad habría que escribir otro camino solo para ellos. Tiene que haber listas en cualquier caso, ya que sin ellas serían 500 luces por píxel. Y tienen que ser por clústeres, porque en el centro del pasillo un mosaico va desde la mampara hasta el fondo y se llevaría casi todas las luces.
+
+Con una pasada se paga además lo que se tape después. En un pasillo es poco si se dibuja de cerca a lejos, o si antes se hace una pasada solo de profundidad. El búfer de visibilidad gana si los materiales son caros, si las paredes llevan muchísimos triángulos que se tapan unos a otros o si esos 4 GB/s de diferencia hacen falta para otra cosa. Se decidiría midiendo las dos en la consola, con los cristales puestos.
+
+</Solucion>
+
+</Ejercicio>

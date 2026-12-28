@@ -1,0 +1,29 @@
+{
+  "id": "simd/bucles",
+  "huella": "0c46eb330350ef7e8cd9ec6cf016021f0e218e4f339b7839e2f24b8e00e1a0c3",
+  "huellas": {
+    "manifiesto": "e184f774b8da2c17431aa559c6263e3a1146ddd1ced5d21193dfd1e055188bf5",
+    "archivos": [
+      {
+        "nombre": "bucles.cpp",
+        "huella": "db15312279d3c181cddbb6d55355b034596f02cf419ef2538588ecabc4a67994"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T13:26:23.921Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "informe",
+      "orden": "g++ -std=c++23 -O3 -fopt-info-vec-optimized-missed -c bucles.cpp 2>&1 | grep -v \"couldn't\" | sort -u -t: -k2,2n",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "bucles.cpp:10:23: optimized: loop vectorized using 16 byte vectors\nbucles.cpp:15:48: missed: not vectorized, possible dependence between data-refs *_6 and *_3\nbucles.cpp:20:17: missed: not vectorized: number of iterations cannot be computed.\nbucles.cpp:26:12: missed: not vectorized: number of iterations cannot be computed.\nbucles.cpp:31:44: missed: statement clobbers memory: _11 = raiz (_4);\n",
+      "errores": ""
+    }
+  ]
+}

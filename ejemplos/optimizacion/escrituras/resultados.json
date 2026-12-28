@@ -1,0 +1,29 @@
+{
+  "id": "optimizacion/escrituras",
+  "huella": "e8e6098d843f418a5439f979cfc9a3ecbc3b11df62e1ad91c8bf7aa6aaf78e45",
+  "huellas": {
+    "manifiesto": "08afa6bbb317d9d22e7278741183a9003008583cd1a2277da9e256911f8f2145",
+    "archivos": [
+      {
+        "nombre": "coloca.c",
+        "huella": "27e2c544d948c96e0d4f4ffeef4002c4c95563c14d4066eafd5a66b2c8bc8614"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:45:54.591Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "gcc",
+      "orden": "gcc -O2 -std=c23 -S -masm=intel -fcf-protection=none -fno-asynchronous-unwind-tables -o - coloca.c | grep -v '^\\s*\\.[a-z]\\|^\\s*#'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "coloca:\n\tmovd\txmm0, esi\n\tmovq\tQWORD PTR [rdi], xmm0\n\tret\n",
+      "errores": ""
+    }
+  ]
+}

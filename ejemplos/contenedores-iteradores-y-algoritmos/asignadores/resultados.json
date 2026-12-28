@@ -1,0 +1,58 @@
+{
+  "id": "contenedores-iteradores-y-algoritmos/asignadores",
+  "huella": "ee9ef31721aafccebb27f9f631f56d337ed70269b0b2b006d0808f06d35c5fdb",
+  "huellas": {
+    "manifiesto": "d5ee6454cb3c5efbe4ffb69a2b12f7aecb7733884400815b575acca7b09c8bf0",
+    "archivos": [
+      {
+        "nombre": "contador.cpp",
+        "huella": "c39eb0866b55ebb62e67e9cf8c72141b31cfc2a2e98ad80b76244ef2f6fcad9e"
+      },
+      {
+        "nombre": "polimorfico.cpp",
+        "huella": "fd223f4d3a7b47ff9e46ff3151c6fe6dde4515cb29bf3e034c5ac09aa94f67f7"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T11:22:16.485Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "contador",
+      "orden": "g++ -std=c++23 -Wall -Wextra contador.cpp -o contador && ./contador",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "pide 3 de 4 bytes\npide 6 de 4 bytes\npide 1 de 24 bytes\npide 1 de 24 bytes\nfalse\n",
+      "errores": ""
+    },
+    {
+      "id": "contador-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra contador.cpp -o contador && ./contador",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "pide 3 de 4 bytes\npide 6 de 4 bytes\npide 1 de 24 bytes\npide 1 de 24 bytes\nfalse\n",
+      "errores": ""
+    },
+    {
+      "id": "polimorfico",
+      "orden": "g++ -std=c++23 -Wall -Wextra polimorfico.cpp -o polimorfico && ./polimorfico",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "6 15\ntrue\n24 32\n",
+      "errores": ""
+    },
+    {
+      "id": "polimorfico-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra polimorfico.cpp -o polimorfico && ./polimorfico",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "6 15\ntrue\n24 32\n",
+      "errores": ""
+    }
+  ]
+}

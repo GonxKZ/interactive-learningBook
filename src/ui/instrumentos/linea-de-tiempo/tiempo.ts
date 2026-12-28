@@ -83,12 +83,16 @@ function seTocan({ trozos, hasta: final }: Historia, porMs: number): boolean {
 const primeroDesde = (redondos: readonly number[], minimo: number): number =>
   redondos.find((redondo) => redondo >= minimo) ?? minimo;
 
+/** Lo menos que ocupa un milisegundo si nadie pide más. */
+const APENAS = 0.5;
+
 /**
  * La escala de una escena. Si compara dos historias, la misma para las dos: si no, no se podrían comparar. Hay que darle
- * cada historia en todos sus momentos, porque el último trozo tiene menos sitio que cuando ya hay otro detrás.
+ * cada historia en todos sus momentos, porque el último trozo tiene menos sitio que cuando ya hay otro detrás. Quien
+ * dibuja cosas que no se tocan dice con `alMenos` los píxeles por milisegundo que hacen falta para verlas.
  */
-export function escalaPara(historias: readonly Historia[]): Escala {
-  let minima = 0.5;
+export function escalaPara(historias: readonly Historia[], alMenos = APENAS): Escala {
+  let minima = Math.max(APENAS, alMenos);
   for (const una of historias)
     while (minima < DEDO && !seTocan(una, minima)) minima = Math.round(minima * 10 + 1) / 10;
   const ventana = primeroDesde(VENTANAS, Math.max(...historias.map(({ hasta }) => hasta)));

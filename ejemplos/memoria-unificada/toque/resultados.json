@@ -1,0 +1,61 @@
+{
+  "id": "memoria-unificada/toque",
+  "huella": "391d0e82f0478119eef948af289dab48ad62aa3c3fe803f8989a856beafc1f05",
+  "huellas": {
+    "manifiesto": "eab225aff1a32d87ccc14eddd0ef17d71db207b5687c5df5e2b1a58ae43d8467",
+    "archivos": [
+      {
+        "nombre": "toque.cu",
+        "huella": "9c369eaa8d72163f3ed4622963457854ebfea368a014a81cd979835df3ce7608"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T12:21:54.402Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 56.7
+  },
+  "pasos": [
+    {
+      "id": "medir",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 toque.cu -o toque && ./toque > tabla.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "dos-kernels",
+      "orden": "sed -n '1,2p' tabla.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "gestionada: el primer kernel      176.5 ms\n            el segundo              2.5 ms\n",
+      "errores": ""
+    },
+    {
+      "id": "copiar-o-adelantar",
+      "orden": "sed -n '3,6p' tabla.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "cudaMalloc: copiar                 20.7 ms\n            el kernel               2.5 ms\ngestionada: prefetch               65.1 ms\n            el kernel               2.5 ms\n",
+      "errores": ""
+    },
+    {
+      "id": "malloc",
+      "orden": "sed -n '7,8p' tabla.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "malloc:     el primer kernel     1200.4 ms\n            el segundo              2.5 ms\n",
+      "errores": ""
+    }
+  ]
+}

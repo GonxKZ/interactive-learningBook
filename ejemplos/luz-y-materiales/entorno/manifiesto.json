@@ -1,0 +1,22 @@
+{
+  "id": "luz-y-materiales/entorno",
+  "titulo": "El reflejo de una habitación",
+  "archivos": [
+    "luz.hpp",
+    "partida.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "La suma entera y partida en dos",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror partida.cpp -o partida && ./partida",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "y mirada de frente"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,589 @@
+`libmotor.so` tiene una función que dice cuánto se cae en unos segundos. La gravedad se le da dentro de una `struct`.
+
+<Codigo ejemplo="abi-y-ffi/rota" archivo="motor-1.h" />
+
+<Codigo ejemplo="abi-y-ffi/rota" archivo="programa.c" />
+
+<Salida ejemplo="abi-y-ffi/rota" paso="antes" />
+
+Unos meses después alguien añade un campo.
+
+<Codigo ejemplo="abi-y-ffi/rota" archivo="motor-2.h" resalta="2" />
+
+`caida` sigue siendo la misma, y el programa nombra sus dos campos, que siguen ahí. Compilamos la biblioteca, dejamos el programa como estaba y lo ejecutamos.
+
+<Salida ejemplo="abi-y-ffi/rota" paso="rota" />
+
+En dos segundos se cae bastante más. El compilador no ha avisado de nada, y el programa ha arrancado como siempre.
+
+## Dos acuerdos
+
+<Desarrolla tema="api-y-abi" />
+
+Una biblioteca se usa en dos momentos. Cuando se compila el programa, el compilador lee `motor.h` y mira si `caida` existe, si lo que se le da es una `struct ajustes` y si dentro hay algo que se llame `gravedad`. Los nombres, los tipos y lo que cada función promete hacer son la <Define id="api">API</Define> de la biblioteca.
+
+Cuando el programa se ejecuta ya no queda ninguno de esos nombres, salvo el de `caida`. Quedan las decisiones que tomó el compilador al traducirlos, como que la gravedad va en los cuatro primeros bytes o que el resultado vuelve en `xmm0`. La biblioteca se compiló otro día, quizá con otro compilador, y tiene que haber tomado las mismas. Ese acuerdo es la <Define id="abi">ABI</Define>.
+
+El campo nuevo respeta el primer acuerdo y rompe el segundo. Para verlo basta con compilar otra vez el programa, sin tocarlo.
+
+<Salida ejemplo="abi-y-ffi/rota" paso="recompilado" />
+
+Sale bien porque el programa dice de qué campo es cada valor. Con `{9.8f, 0.9f}`, que es como se ha escrito en C muchos años, el 9,8 va a parar a `version`, y sigue dando 1,80 después de recompilar. Para un programa así se han roto los dos acuerdos.
+
+También puede pasar lo contrario. Volvemos a la primera versión y le cambiamos el nombre a `gravedad`, sin moverla de sitio.
+
+<Salida ejemplo="abi-y-ffi/rota" paso="renombrado" />
+
+El programa ya compilado funciona, porque de ese nombre no se acuerda. Lo que ya no compila es su código.
+
+Ulrich Drepper, en su guía para escribir bibliotecas compartidas, dice que una interfaz es estable si los programas correctos que funcionaban siguen funcionando <F id="03-especificacion-2011-drepper-dsohowto" en="§3.1, p. 34" />. Habla de programas ya compilados. Que el código fuente siga valiendo no lo demuestra.
+
+## La gravedad que era un rebote
+
+<Desarrolla tema="una-abi-rota" />
+
+`pahole` lee lo que el compilador apunta para el depurador y dice en qué byte empieza cada campo y cuántos ocupa. Estas son las dos versiones.
+
+<Salida ejemplo="abi-y-ffi/rota" paso="mudado" />
+
+El programa se compiló con la primera y deja un 9,8 en los bytes del 0 al 3 y un 0,9 en los del 4 al 7. La biblioteca se ha compilado con la segunda, y busca la gravedad a partir del 4.
+
+<Lamina id="lam-api-frente-a-abi" />
+
+De ahí sale el 1,80, que es $0{,}9 \cdot 2 \cdot 2 / 2$. En el rayos X, la segunda instrucción de `caida` es la que lee `a->gravedad`. Cambia de versión y mira qué le pasa.
+
+<RayosX id="rx-una-abi-rota" />
+
+De un campo queda una distancia. Era 0, que no se escribe, y ahora es 4.
+
+El cargador podría haberse dado cuenta, y no lo ha hecho. Esto es lo que él mira.
+
+<Salida ejemplo="abi-y-ffi/rota" paso="nadie-avisa" />
+
+El programa pide un archivo que se llame `libmotor.so` y que tenga dentro una `caida`. Están los dos. La forma de la `struct` no está escrita en ninguno, así que el <T id="enlazado-dinamico">enlazador dinámico</T> no tiene nada que comparar.
+
+En la versión siguiente ya se ha aprendido la lección, y el campo nuevo se pone al final. Aquí la biblioteca sí lo usa.
+
+<Codigo ejemplo="abi-y-ffi/rota" archivo="motor-3.h" resalta="4" />
+
+<Codigo ejemplo="abi-y-ffi/rota" archivo="con-viento.c" />
+
+<Predice id="al-final" pregunta="`gravedad` y `rebote` están otra vez donde los pone el programa del principio. Si no se recompila, ¿qué hace `caida` con el viento?">
+  <Opcion>Lee un 0, porque el programa no ha puesto nada</Opcion>
+  <Opcion correcta>Lee cuatro bytes que no son de la `struct`</Opcion>
+  <Opcion>No llega a leerlo, porque el programa no arranca</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="abi-y-ffi/rota" paso="al-final" />
+
+La `struct` la crea el programa, en su pila, y la suya mide 8 bytes. La biblioteca lee del 8 al 11, que son de otra cosa. Lo hemos compilado con AddressSanitizer para que lo diga. Sin él sale un disparate, y cada vez uno distinto.
+
+  </Respuesta>
+</Predice>
+
+Si el programa se compila otra vez, el viento que no se nombra vale 0 y todo vuelve a su sitio.
+
+<Salida ejemplo="abi-y-ffi/rota" paso="viento-recompilado" />
+
+Añadir por el final sirve si la `struct` la crea siempre la biblioteca, y el programa solo recibe su dirección. En cuanto hay un programa que la declara por su cuenta, el tamaño también es parte del acuerdo.
+
+## Lo que se da por sabido
+
+<Desarrolla tema="que-forma-la-abi" />
+
+La forma de una `struct` es una de las cosas que hay que acordar. De las otras has visto ya casi todas, cada una en su capítulo.
+
+<Comparativa titulo="Lo que tienen que hacer igual los dos lados, en Linux y x86-64">
+
+| Qué | Cómo se hace | Dónde está |
+|---|---|---|
+| Lo que mide cada tipo | `int` y `float`, 4 bytes; `double` y las direcciones, 8 <F id="system-v-2025-amd64-psabi" en="§3.1.2, fig. 3.1" /> | <C id="structs-por-dentro" /> |
+| En qué byte va cada campo | En el primero libre que respete su alineación <F id="system-v-2025-amd64-psabi" en="§3.1.2, p. 19" /> | <C id="structs-por-dentro" /> |
+| Dónde van los argumentos | Direcciones y enteros, en `rdi`, `rsi`…; los `float`, en `xmm0`, `xmm1`… <F id="system-v-2025-amd64-psabi" en="§3.2.3" /> | <C id="llamadas-y-pila" /> |
+| Dónde vuelve el resultado | En `rax` o en `xmm0`, según el tipo <F id="system-v-2025-amd64-psabi" en="§3.2.3, p. 28" /> | <C id="llamadas-y-pila" /> |
+| Cómo se escribe un nombre | En C, tal cual; en C++, <T id="decoracion-de-nombres">decorado</T> <F id="06-2026-itanium-cxx-abi" en="§5.1" /> | <C id="archivos-objeto" /> |
+| Cuál de dos símbolos iguales se usa | El que tenga la versión apuntada al enlazar <F id="03-especificacion-2011-drepper-dsohowto" en="§3.3, p. 36" /> | <C id="enlazador" /> |
+| Qué se hace con una excepción | Dos pasadas por la pila <F id="06-2026-itanium-cxx-abi-exception-handling" en="§1.1" /> | Aquí, un poco más abajo |
+
+</Comparativa>
+
+En C, si los dos lados no están de acuerdo en un tipo, no lo comprueba nadie. Vamos a hacerlo mal a propósito. En la primera versión de esta otra biblioteca, `caida` trabaja con `float`.
+
+<Codigo ejemplo="abi-y-ffi/tipos" archivo="caida-1.h" />
+
+En la segunda, con `double`, para tener más cifras.
+
+<Codigo ejemplo="abi-y-ffi/tipos" archivo="caida-2.h" />
+
+<Predice id="float-double" pregunta="El programa se compiló con la de `float` y pide la caída en 2 segundos. Le ponemos debajo la de `double`. ¿Qué escribe?">
+  <Opcion>19,60, porque de `float` a `double` no se pierde nada</Opcion>
+  <Opcion correcta>0,00</Opcion>
+  <Opcion>Nada, porque no arranca</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="abi-y-ffi/tipos" paso="en-c" />
+
+De `float` a `double` no se pierde nada si alguien hace la conversión. La hace una instrucción, y el compilador solo la pone cuando sabe que los tipos son distintos. Aquí el programa ha dejado en `xmm0` los 4 bytes de un 2 y la biblioteca ha leído 8 del mismo registro. Con ceros en los otros cuatro, eso es un `double` que empieza a tener cifras después de más de trescientos ceros. Al cuadrado ya es 0.
+
+  </Respuesta>
+</Predice>
+
+{/* sin enlazar: tipo nuevo */}Compilado otra vez, el programa ve el tipo nuevo, hace la conversión y da lo que tiene que dar.
+
+<Salida ejemplo="abi-y-ffi/tipos" paso="recompilado" />
+
+En C++, con los mismos archivos, hay un error.
+
+<Salida ejemplo="abi-y-ffi/tipos" paso="en-cpp" />
+
+Los tipos de los parámetros van dentro del nombre. El programa pide `_Z5caidaf`, la biblioteca nueva solo tiene `_Z5caidad`, y son dos nombres distintos. Drepper lo cuenta como una ventaja de C++ para quien mantiene una biblioteca <F id="03-especificacion-2011-drepper-dsohowto" en="§3.1, p. 34" />. No llega a todo. Lo que devuelve una función corriente no va en su nombre <F id="06-2026-itanium-cxx-abi" en="§5.1.5.3" />, y de una `struct` solo va cómo se llama. El campo de más del principio tampoco lo habría visto.
+
+## Encima de la de C, la de C++
+
+<Desarrolla tema="la-abi-de-itanium" />
+
+La ABI de C es cosa de cada plataforma. La que sigue Linux en x86-64 está en un documento que ya hemos citado unas cuantas veces, el de System V. C++ necesita más cosas, y las pone otro, la ABI de Itanium. Ya la conoces de los nombres decorados.
+
+La empezaron ocho empresas, entre ellas Intel, HP, IBM y Red Hat, para el procesador del mismo nombre <F id="06-2026-itanium-cxx-abi" en="«Acknowledgements»" />. Que sirva para otros se debe a cómo está escrita. Todo lo que mide un tipo o va en un registro lo deja para la ABI de C que haya debajo, y cuenta solo lo que C no tiene. Le quedan restos de su origen. El propio texto avisa de que hay sitios en los que da por hecho que una dirección mide 64 bits, y de que quien la siga en otra máquina tiene que poner lo que toque <F id="06-2026-itanium-cxx-abi" en="§1" />.
+
+Una de las cosas que C no tiene son las <T id="funcion-virtual" adelanto="la que se elige, al llamarla, según la clase con la que se creó el objeto">funciones virtuales</T>. Cuando se llama a una, la que se ejecuta depende del objeto que haya al otro lado. Cada objeto lleva delante la dirección de una tabla con las suyas, la <T id="vtable" adelanto="la tabla con las direcciones de las funciones virtuales de una clase">tabla virtual</T>. En <C id="herencia-y-despacho" /> la veremos despacio, y para lo de ahora basta con saber que existe.
+
+<Codigo ejemplo="abi-y-ffi/virtual" archivo="fuerza-1.h" />
+
+`muelle` devuelve un objeto que tira de lo que se le acerque. El programa le pregunta con cuánta fuerza, en `x` y en `y`.
+
+<Salida ejemplo="abi-y-ffi/virtual" paso="antes" />
+
+En la versión siguiente hay una función más, que dice la fuerza en reposo.
+
+<Codigo ejemplo="abi-y-ffi/virtual" archivo="fuerza-2.h" resalta="2" />
+
+<Predice id="funcion-de-mas" pregunta="Compilamos la biblioteca con la función nueva. El programa, que no la usa, se queda como estaba. ¿Qué dice ahora?">
+  <Opcion>Lo mismo, porque ninguna de las dos que usa ha cambiado</Opcion>
+  <Opcion correcta>0 en `x` y −2 en `y`</Opcion>
+  <Opcion>Que falta un símbolo</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="abi-y-ffi/virtual" paso="rota" />
+
+Las direcciones van en la tabla en el orden en que se declaran las funciones <F id="06-2026-itanium-cxx-abi" en="§2.5.2" />, y el programa las usa por su puesto. Estas son las dos llamadas que tiene dentro.
+
+<Salida ejemplo="abi-y-ffi/virtual" paso="puestos" />
+
+La primera, y la que está 8 bytes después. La primera es ahora `en_reposo`, que da 0, y la segunda, `en_x`.
+
+Añadir una función parece menos peligroso que añadir un campo, porque no se tocan los datos. En una clase con funciones virtuales sí se tocan, los de una tabla que no se ve en la cabecera.
+
+  </Respuesta>
+</Predice>
+
+Compilado otra vez, el programa acierta.
+
+<Salida ejemplo="abi-y-ffi/virtual" paso="recompilado" />
+
+## Buscar primero, recoger después
+
+<Desarrolla tema="excepciones-en-dos-fases" />
+
+En C++, `throw` abandona la función en la que está, y la que la llamó, y la que llamó a esa, hasta llegar a una que tenga un `catch` para lo que se ha lanzado. A lo que se lanza se le llama *excepción*. Entre un sitio y el otro puede haber funciones de cinco bibliotecas. Todas tienen que haber dejado escrito qué hay que hacer con ellas cuando les pase una por encima.
+
+<Codigo ejemplo="abi-y-ffi/excepcion" archivo="programa.cpp" region="funciones" />
+
+`Aviso` es una `struct` que escribe su nombre cuando se destruye, y así se ve en qué momento pasa. `main` llama a `intenta` y captura textos, como el que se lanza con un número negativo.
+
+<Salida ejemplo="abi-y-ffi/excepcion" paso="sola" />
+
+De esto el programa hace muy poco. `throw` es una llamada a la biblioteca de C++, que a su vez usa otra, `libgcc_s.so.1`. Esta sabe pasar de una función a la que la llamó, con unas tablas que el compilador deja en el ejecutable, y para eso da igual el lenguaje. Lo que sí depende de él, si un `catch` vale para lo que se ha lanzado o si hay algo que destruir, se lo pregunta a la <T id="rutina-de-personalidad" adelanto="la función que sabe leer, para su lenguaje, qué hay que hacer en cada función al pasar una excepción">rutina de personalidad</T> de cada función <F id="06-2026-itanium-cxx-abi-exception-handling" en="§1.1, «The Unwind Process»" />. La de C++ se llama `__gxx_personality_v0`, con GCC y con Clang.
+
+Es una función con nombre, en una biblioteca compartida. En <C id="enlazador" /> aprendimos a ponerle otra delante, y lo repetimos con esta. La nuestra pregunta a la de verdad y escribe lo que ha contestado.
+
+<Codigo ejemplo="abi-y-ffi/excepcion" archivo="mirona.c" region="rutina" llamadas={['dlsym(RTLD_NEXT', '_Unwind_GetIP(marco)', '_UA_SEARCH_PHASE']}>
+  1. La siguiente función con ese nombre, que es la buena.
+  2. Por qué instrucción iba la función por la que se pregunta. Con eso `dladdr` da su nombre.
+  3. En qué pasada estamos.
+</Codigo>
+
+<Salida ejemplo="abi-y-ffi/excepcion" paso="fases" />
+
+La pila se recorre dos veces. En la primera, la *fase de búsqueda*, se pregunta si alguien quiere la excepción, y no se toca nada. `intenta` tiene un `catch`, pero de otro tipo, y contesta que se siga. Cuando `main` dice que es para él, se vuelve al principio y empieza la *fase de limpieza*, en la que se van destruyendo las variables de cada función hasta llegar a la que ha dicho que sí. Las que tienen algo que destruir salen dos veces, porque al terminar con lo suyo se vuelve a preguntar.
+
+<Predice id="nadie-captura" pregunta="Con un 12, `comprueba` lanza un `int`, y ningún `catch` es de `int`. ¿Se destruyen los dos avisos antes de que el programa se pare?">
+  <Opcion>Sí, los dos</Opcion>
+  <Opcion>Solo el de `comprueba`</Opcion>
+  <Opcion correcta>Ninguno</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="abi-y-ffi/excepcion" paso="nadie" />
+
+La búsqueda llega al final sin que nadie diga que sí, y entonces no hay segunda pasada. Se llama a `std::terminate`, que para el programa, con la pila como estaba en el `throw` <F id="06-2026-itanium-cxx-abi-exception-handling" en="§1.1, «The Unwind Process»" />. A quien abra el volcado con un depurador le viene bien, porque `comprueba` y `mueve` siguen ahí con sus variables.
+
+C++ no obliga a que sea así. Si nadie captura la excepción, destruir o no las variables antes de `std::terminate` lo decide cada implementación <F id="07-spec-2023-wg21-cpp23-n4950" en="[except.terminate], punto 2" />.
+
+  </Respuesta>
+</Predice>
+
+Con el número negativo, el recorrido entero es este.
+
+<Secuencia id="sec-excepcion-en-dos-fases" />
+
+El documento reconoce que a C++ le bastaría con una pasada, y dice que con dos hay ventajas. La que pone de ejemplo es la de los lenguajes que, después de arreglar lo que haya ido mal, pueden seguir desde donde se lanzó la excepción. Para eso hay que haber encontrado a quien la atiende sin deshacer nada por el camino. Con dos fases, funciones de esos lenguajes y de C++ pueden estar en la misma pila <F id="06-2026-itanium-cxx-abi-exception-handling" en="§1.1, «The Unwind Process»" />.
+
+## Cambiar sin romper
+
+<Desarrolla tema="mantener-una-abi-estable" />
+
+Quien publica una biblioteca no sabe qué programas la usan. Antes de cada cambio tiene dos preguntas que hacerse, y no siempre tienen la misma respuesta.
+
+<Comparativa titulo="Lo que le pasa a un programa de antes">
+
+| Cambio en la biblioteca | ¿Compila su código? | ¿Funciona sin recompilarlo? |
+|---|---|---|
+| Se añade una función | <Epi c="observacion">Sí</Epi> | Sí <F id="03-especificacion-2011-drepper-dsohowto" en="§3.3, p. 35" /> |
+| Se quita una | <Epi c="observacion">No</Epi> | <Epi c="observacion">No, le falta un símbolo</Epi> |
+| Campo nuevo delante | <Epi c="observacion">Sí, si nombra los campos</Epi> | <Epi c="observacion">No, 1,80 m</Epi> |
+| Campo nuevo detrás | <Epi c="observacion">Sí</Epi> | <Epi c="observacion">No, si la `struct` la crea él</Epi> |
+| Un campo cambia de nombre | <Epi c="observacion">No</Epi> | <Epi c="observacion">Sí</Epi> |
+| De `float` a `double`, en C | <Epi c="observacion">Sí</Epi> | <Epi c="observacion">No, 0,00 m</Epi> |
+| Función virtual nueva delante | <Epi c="observacion">Sí, si solo la llama</Epi> | <Epi c="observacion">No, llama a otra</Epi> |
+
+</Comparativa>
+
+De los cambios que estropean el programa, solo quitar una función da un error que se entiende.
+
+<Salida ejemplo="abi-y-ffi/funciones" paso="quitada" />
+
+Y no siempre lo da al empezar. Este programa escribe una línea antes de llamar a `caida`, y con GCC no ha llegado a escribirla. Clang, en el mismo equipo, deja los símbolos para la primera vez que se usan (<C id="enlazador" />).
+
+<Salida ejemplo="abi-y-ffi/funciones" paso="perezosa" />
+
+Si la llamada estuviera en una parte del programa que casi nunca se ejecuta, el error podría tardar meses.
+
+Los demás cambios dan un número, y hay que saber que está mal. Tampoco avisa nadie de lo que se copia dentro del programa al compilarlo. Un `#define` o una función `inline` de la cabecera se quedan en cada ejecutable que la haya incluido. Si tenían un error, se arregla la cabecera, y los programas de antes siguen con el error dentro.
+
+Para poder cambiar más, lo primero es enseñar menos. Esta cabecera no dice qué hay en `struct motor`.
+
+<Codigo ejemplo="abi-y-ffi/opaco" archivo="motor.h" resalta="1" />
+
+Es un <T id="tipo-opaco">tipo opaco</T>. El programa solo puede guardar la dirección que le da `motor_crea` y devolverla. En la primera versión hay dentro un campo, y en la segunda, tres, con los nuevos delante, que es lo que antes estropeaba el programa.
+
+<Salida ejemplo="abi-y-ffi/opaco" paso="cambia" />
+
+A cambio, el programa no puede tener una `struct motor` en su pila, ni un array de ellas, porque no sabe cuánto miden.
+
+<Salida ejemplo="abi-y-ffi/opaco" paso="sizeof" />
+
+Cada motor se pide con `malloc`, dentro de la biblioteca, y para leer cualquier cosa de él hay que llamar a una función. Con un motor da lo mismo. Con un millón de partículas, no.
+
+Si la forma ya es pública y hay que cambiarla, se puede hacer que lo nuevo no se confunda con lo viejo. Una biblioteca puede llevar dentro un nombre, el `soname`. Si lo lleva, al enlazar un programa es ese el que se apunta en él, se llame como se llame el archivo. Lo normal es que acabe en un número, y el número se sube cuando se rompe algo.
+
+<Salida ejemplo="abi-y-ffi/rota" paso="soname" />
+
+Cada programa carga la suya, y las dos pueden estar instaladas a la vez. Hay un problema cuando un mismo proceso acaba cargando las dos, porque el programa usa una y otra de sus bibliotecas, la otra <F id="03-especificacion-2011-drepper-dsohowto" en="§3.3, p. 35" />. Las versiones de símbolos, que vimos en <C id="enlazador" />, lo evitan. En un solo archivo están la función de antes y la nueva, y a cada programa le llega la suya. Drepper dice que con ellas una ABI se puede mantener el tiempo que se quiera <F id="03-especificacion-2011-drepper-dsohowto" en="§3.3, p. 36" />. Hay que seguir compilando las funciones viejas, y no tocarlas.
+
+## La lengua de todos
+
+<Desarrolla tema="c-como-puerta-comun" />
+
+Hasta aquí los dos lados eran de C o de C++. Un programa de Python y una biblioteca de Rust no tienen los mismos tipos, ni la misma idea de lo que es una función. Lo que los dos tienen debajo es un sistema operativo que se usa a través de bibliotecas de C, así que los dos han tenido que aprender a hablar como C. El Rustonomicon, el manual del Rust más peligroso, lo llama la *lingua franca* de la programación <F id="10-2026-rustonomicon-print" en="«repr(C)»" />. La parte de cada lenguaje que se ocupa de eso es su <Define id="ffi">FFI</Define>, de *foreign function interface*.
+
+La ABI de C es pequeña, y por eso es fácil de aprender. Lo que no está en ella no pasa al otro lado. Una función genérica solo se puede ofrecer ya hecha para cada tipo. Un texto pasa como una dirección, y una lista, como una dirección y un número. De quién es la memoria no se dice. Y tampoco qué ocurre si en medio de una función algo sale mal.
+
+Con esto último hay que tener cuidado. Esta función es de Rust, y se compila para que la llamen desde C.
+
+<Codigo ejemplo="abi-y-ffi/panico" archivo="media.rs" llamadas={['no_mangle', 'extern "C"']}>
+  1. El símbolo se llamará `media`, sin decorar.
+  2. Recibe y devuelve según la ABI de C.
+</Codigo>
+
+`programa.c` la llama dos veces, con 12 entre 4 y con 12 entre 0.
+
+<Salida ejemplo="abi-y-ffi/panico" paso="para" />
+
+Dividir entre 0 en Rust provoca un *pánico*, que sube por la pila destruyendo lo que encuentra, como una excepción de C++. Al llegar al borde de una función declarada con `"C"`, Rust para el programa entero, y lo garantiza <F id="10-2026-rustonomicon-print" en="«FFI and unwinding»" />. En el otro sentido no hay ninguna red. Si una excepción de C++ entra en código de Rust por una función declarada así, el comportamiento es indefinido <F id="10-2026-rustonomicon-print" en="«FFI and unwinding»" />. Lo que se hace es no dejarla salir. La función que se ofrece a C captura dentro todo lo que pueda pasar y devuelve un <T id="codigo-de-error" adelanto="un número que dice si ha ido bien y, si no, qué ha fallado">código de error</T>, que es un número, y los números sí pasan.
+
+## Desde Python
+
+<Desarrolla tema="ffi-desde-python" />
+
+Las partículas de <C id="archivos-objeto" /> están en C. Vamos a moverlas desde otros tres lenguajes, con la misma `fisica.c` y sin cambiarle una letra.
+
+<Codigo ejemplo="abi-y-ffi/lenguajes" archivo="particulas.h" resalta="5-11" />
+
+<Salida ejemplo="abi-y-ffi/lenguajes" paso="biblioteca" />
+
+Eso es todo lo que se puede averiguar leyendo la biblioteca, dos funciones, una variable y sus nombres. Lo que mide una partícula, lo que recibe `rapidez` y lo que devuelve hay que contárselo a cada lenguaje. En Python se hace con `ctypes`, que viene con él.
+
+<Codigo ejemplo="abi-y-ffi/lenguajes" archivo="particula.py" region="struct" />
+
+Una clase que hereda de `Structure` coloca los campos en el orden de la lista, con el mismo relleno que pondría C.
+
+<Codigo ejemplo="abi-y-ffi/lenguajes" archivo="usa.py" region="usa" llamadas={['CDLL', 'restype', 'fisica.rapidez(byref(p))', 'c_float(0.25)']}>
+  1. Abre la biblioteca, con el programa ya en marcha.
+  2. Dice que `rapidez` devuelve un `float` de C.
+  3. `byref(p)` es la dirección de la partícula, el `&p` de C.
+  4. Un `float` de Python es un `double` de C, así que hay que decir que ahí va uno de los pequeños.
+</Codigo>
+
+<Salida ejemplo="abi-y-ffi/lenguajes" paso="python" />
+
+Si se olvida lo último, `ctypes` no se atreve a adivinar.
+
+<Salida ejemplo="abi-y-ffi/lenguajes" paso="sin-envolver" />
+
+<Predice id="sin-restype" pregunta="Quitamos la línea de `restype` y dejamos lo demás. ¿Qué da `rapidez` con una velocidad de 3 y 4?">
+  <Opcion>5, porque la biblioteca es la misma</Opcion>
+  <Opcion>Otro error</Opcion>
+  <Opcion correcta>Un entero que no tiene nada que ver con la rapidez</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="abi-y-ffi/lenguajes" paso="sin-tipo" />
+
+Si no se le dice otra cosa, `ctypes` da por hecho que la función devuelve un `int`, y un `int` se recoge de `eax`. `rapidez` ha dejado su 5 en `xmm0`, y allí se queda. En `eax` había un 0 de alguna cuenta anterior.
+
+<RayosX id="rx-ctypes-sin-tipo-de-retorno" />
+
+  </Respuesta>
+</Predice>
+
+Con el orden de los campos ocurre lo mismo que con la biblioteca del principio. En esta otra clase, la velocidad se ha escrito antes que la posición.
+
+<Salida ejemplo="abi-y-ffi/lenguajes" paso="cambiada" />
+
+La partícula está en (0, 10). C ha ido a buscar la velocidad a su sitio de siempre y ha encontrado ahí la posición. Ningún programa puede avisarte de esto, porque ninguno tiene las dos declaraciones delante.
+
+## Desde Rust
+
+<Desarrolla tema="ffi-desde-rust" />
+
+Rust sí compila su código, pero de la cabecera de C no sabe leer nada. También hay que escribírselo.
+
+<Codigo ejemplo="abi-y-ffi/lenguajes" archivo="desde_rust.rs" region="declara" />
+
+<Diseccion id="dis-funcion-de-c-en-rust" />
+
+<Codigo ejemplo="abi-y-ffi/lenguajes" archivo="desde_rust.rs" region="usa" />
+
+<Salida ejemplo="abi-y-ffi/lenguajes" paso="rust" />
+
+`rapidez(&p)` está dentro de un bloque `unsafe`. Al otro lado puede pasar cualquier cosa, y el compilador no tiene manera de comprobarlo <F id="10-2026-rustonomicon-print" en="«Calling foreign functions»" />. El bloque no quita ninguna regla. Sirve para dejar escrito en qué líneas responde una persona, y el comentario `SAFETY` dice por qué cree que está bien.
+
+Falta la línea de encima de la `struct`. `#[repr(C)]` pide que los campos vayan como en C. Sin ella, Rust los cambia de orden si con eso ahorra relleno. En este otro ejemplo hay dos `struct` con los mismos cuatro campos, y solo una lleva la marca.
+
+<Codigo ejemplo="abi-y-ffi/lenguajes" archivo="tamanos.rs" resalta="3-16" />
+
+<Salida ejemplo="abi-y-ffi/lenguajes" paso="tamanos" />
+
+Rust ha juntado los dos `bool` y ha ahorrado cuatro bytes. No promete en qué orden los deja, y dos `struct` con los mismos campos podrían salir distintas <F id="10-2026-rustonomicon-print" en="«repr(Rust)»" />. Dentro de un programa de Rust da lo mismo, porque todo lo compila el mismo compilador. Si una de esas va a parar a C, avisa.
+
+<Salida ejemplo="abi-y-ffi/lenguajes" paso="avisa" />
+
+Es un aviso, y el programa se compila. En los ejercicios veremos lo que hace.
+
+Escribir a mano las declaraciones de una biblioteca grande es pedir que alguna esté mal. El Rustonomicon recomienda no hacerlo y usar `bindgen`, un programa que lee la cabecera de C y las escribe él <F id="10-2026-rustonomicon-print" en="«repr(C)»" />.
+
+## Desde Java
+
+<Desarrolla tema="ffi-desde-java" />
+
+Java puede llamar a C desde su versión 1.1, con JNI. Por cada función de la biblioteca hay que escribir otra en C que haga de intermediaria <F id="09-2024-jep-454-foreign-function-memory-api" en="«Motivation»" />. Desde Java 22 hay otra manera, que se escribe entera en Java. Pasó tres versiones de prueba, de la 19 a la 21 <F id="09-2024-jep-454-foreign-function-memory-api" en="«History»" />.
+
+La forma de la partícula se describe campo a campo.
+
+<Codigo ejemplo="abi-y-ffi/lenguajes" archivo="DesdeJava.java" region="forma" resalta="5" />
+
+Detrás de `viva` hay algo que en Python y en Rust no estaba. `ctypes` y `#[repr(C)]` calculan el relleno. Java quiere que se escriba, y si no se pone lo dice.
+
+<Salida ejemplo="abi-y-ffi/lenguajes" paso="sin-hueco" />
+
+Comprueba que cada campo esté alineado. Que sea el campo que C espera no lo puede saber.
+
+<Codigo ejemplo="abi-y-ffi/lenguajes" archivo="DesdeJava.java" region="llama" llamadas={['Arena.ofConfined()', 'libraryLookup', 'downcallHandle', 'FunctionDescriptor.of(JAVA_FLOAT, ADDRESS)', '(float) rapidez.invokeExact(p)']}>
+  1. Una <T id="arena">arena</T>. Lo que se pida en ella está fuera de la memoria que limpia el recolector, y se libera todo al salir del `try`.
+  2. Abre la biblioteca.
+  3. Fabrica algo que se puede llamar, con la dirección de la función y la descripción que va detrás.
+  4. Devuelve un `float` y recibe una dirección.
+  5. `invokeExact` exige que lo escrito coincida con la descripción, también el tipo de lo que se recoge.
+</Codigo>
+
+<Salida ejemplo="abi-y-ffi/lenguajes" paso="java" />
+
+El 5 de siempre, y cuatro líneas de aviso. `libraryLookup` y `downcallHandle` son *métodos restringidos*. Con una descripción equivocada pueden tirar la máquina virtual o estropear la memoria sin que se note, y ningún `catch` de Java lo arregla <F id="09-2024-jep-454-foreign-function-memory-api" en="«Safety»" />. Java promete a quien ejecuta un programa que eso no pasa, así que quiere que sea esa persona quien lo autorice, con `--enable-native-access`. El último aviso dice que en una versión futura, sin permiso, no se podrá.
+
+En el instrumento, declara la misma `struct` en los cuatro lenguajes. Marca los bytes en los que uno ve una cosa y otro ve otra.
+
+<Instrumento id="ins-misma-struct-cuatro-lenguajes" />
+
+## Quién devuelve la memoria
+
+<Desarrolla tema="quien-es-dueno-de-la-memoria" />
+
+La ABI de C dice en qué registro va una dirección. No dice quién tiene que liberar lo que hay en ella. Esta función devuelve un texto que pide con `malloc`, y lo cuenta en un comentario.
+
+<Codigo ejemplo="abi-y-ffi/duenos" archivo="textos.h" resalta="1-3" />
+
+`textos_vivos` dice cuántos hay sin liberar. Pedimos mil desde Python.
+
+<Codigo ejemplo="abi-y-ffi/duenos" archivo="pierde.py" resalta="4" />
+
+<Salida ejemplo="abi-y-ffi/duenos" paso="pierde" />
+
+`c_char_p` ayuda demasiado. Lee el texto que hay en esa dirección, hace una copia para Python y tira la dirección. El recolector de Python limpiará las copias. Los originales los pidió C, no sabe ni que existen, y ya nadie tiene cómo encontrarlos. Es una <T id="fuga-de-memoria">fuga de memoria</T>.
+
+Hay que quedarse con la dirección, sacar la copia y devolver el original.
+
+<Codigo ejemplo="abi-y-ffi/duenos" archivo="devuelve.py" region="describe" llamadas={['textos.describe(casilla)', 'string_at', 'finally']}>
+  1. Declarada con `c_void_p`, devuelve la dirección como un número.
+  2. Copia los bytes hasta el 0 del final.
+  3. Se libera también si algo falla al copiar.
+</Codigo>
+
+<Salida ejemplo="abi-y-ffi/duenos" paso="devuelve" />
+
+`describe_libera` solo descuenta uno y llama a `free`. Que esté en la biblioteca tiene su motivo, y es que la memoria la tiene que liberar la pareja de quien la pidió. En C++ es fácil equivocarse.
+
+<Codigo ejemplo="abi-y-ffi/duenos" archivo="cruzado.cpp" resalta="10" />
+
+<Salida ejemplo="abi-y-ffi/duenos" paso="sin-avisar" />
+
+<Salida ejemplo="abi-y-ffi/duenos" paso="cruzado" />
+
+Sin AddressSanitizer parece que está bien, porque el `delete[]` de GCC acaba llamando a `free`. El día que `describe` se escriba en Rust, o que use una arena, ese programa se rompe. Con `describe_libera` no se entera.
+
+En la otra dirección hay que tener el mismo cuidado. Esta biblioteca se guarda la dirección que le dan y la lee más tarde.
+
+<Codigo ejemplo="abi-y-ffi/duenos" archivo="recuerda.c" />
+
+<Codigo ejemplo="abi-y-ffi/duenos" archivo="se_va.py" resalta="6-7" />
+
+<Salida ejemplo="abi-y-ffi/duenos" paso="se-va" />
+
+Cuando `prepara` termina, a `casilla` no la nombra nadie en Python, y se libera. Que C tenga apuntada su dirección no se ve desde el recolector, que solo mira en lo suyo. Mientras C la necesite, hay que guardar en Python una variable que la mantenga viva.
+
+En Java eso no basta, porque su recolector además cambia los objetos de sitio (<C id="jvm" />). Por eso lo que se va a dar a C se pide en una arena, donde nada se mueve. Y cada trozo sabe de qué arena es.
+
+<Salida ejemplo="abi-y-ffi/duenos" paso="java" />
+
+Aquí la arena se ha cerrado, y leer lo que tenía dentro da una excepción en vez de lo que hubiera en la memoria. Solo protege del lado de Java. Si C se ha guardado la dirección, la leerá igual.
+
+Lo que hay que preguntarse de cada dirección que cruza es quién la pidió, quién la libera y hasta cuándo se puede usar. En C se contesta en un comentario de la cabecera, si alguien se acordó de escribirlo.
+
+## Ejercicios
+
+<Ejercicio id="no-se-mueve" titulo="Una partícula que no se mueve" tipo="codigo">
+
+Quita `#[repr(C)]` de `desde_rust.rs`, compílalo a pesar del aviso y ejecútalo. `rapidez` da 5, como tiene que ser, y después de `avanza` la partícula está donde estaba.
+
+¿Por qué una función acierta y la otra no hace nada? Averigua en qué byte ha puesto Rust cada campo.
+
+<Pista>
+
+`std::mem::offset_of!(Particula, edad)` da el sitio de un campo. En C, la primera línea de `avanza` es `if (!p->viva) return;`.
+
+</Pista>
+
+<Solucion>
+
+<Salida ejemplo="abi-y-ffi/lenguajes" paso="sin-repr" />
+
+Rust ha puesto el `bool` el último, para no dejar un hueco en medio. `edad` ha pasado del 24 al 20, que es donde C busca `viva`. `edad` es 0, C entiende que la partícula está muerta y vuelve sin hacer nada.
+
+`vx` y `vy` no se han movido, y por eso `rapidez` acierta. Es lo peor que puede pasar, porque quien pruebe solo esa función creerá que la declaración está bien. Y con otra versión del compilador el orden puede ser otro.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="cuatro-cambios" titulo="Cuatro cambios pequeños" tipo="lapiz">
+
+Mantienes la biblioteca de las partículas. De cada cambio, di si los programas de antes se podrán compilar sin tocarlos y si funcionarán los que ya están compilados.
+
+1. En la cabecera, el parámetro `dt` pasa a llamarse `segundos`.
+2. `GRAVEDAD`, que es un `#define`, pasa de `9.8f` a `9.81f`.
+3. `avanza` recibe ahora milisegundos, y sigue siendo un `float`.
+4. Las declaraciones de `avanza` y `rapidez` cambian de orden.
+
+<Pista>
+
+Pregúntate en qué archivo queda escrita cada cosa después de compilar, y quién podría darse cuenta.
+
+</Pista>
+
+<Solucion>
+
+El primero no rompe nada. El nombre de un parámetro en una declaración de C no lo usa nadie.
+
+El segundo compila y arranca. La biblioteca usará 9,81, y un programa que haya escrito `GRAVEDAD` por su cuenta tendrá dentro un 9,8 hasta que se recompile. Los dos funcionan, y no están de acuerdo.
+
+El tercero es el más dañino. Compila, arranca, los tipos coinciden y los registros también, y las partículas van mil veces más despacio. Ha cambiado lo que la función promete, que es parte de la API y no lo comprueba ninguna herramienta. La única manera segura es darle otro nombre, `avanza_ms`, y dejar la de antes.
+
+El cuarto no importa, porque en C cada función se busca por su nombre. Si fueran funciones virtuales de una clase, los programas ya compilados llamarían a la una por la otra.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="enemigo-en-java" titulo="Los huecos de un enemigo" tipo="instrumento">
+
+Una biblioteca de C usa esta `struct`.
+
+<Codigo ejemplo="abi-y-ffi/relleno" archivo="enemigo.c" resalta="4-8" />
+
+Declárala en Java. Hay que poner el relleno a mano, así que primero calcula en papel dónde está y cuánto ocupa. Compruébalo en el instrumento.
+
+<Pista>
+
+Hay dos huecos. El segundo no está entre dos campos.
+
+</Pista>
+
+<Solucion>
+
+Un `double` empieza en un múltiplo de 8, y detrás de un `char` quedan 7 bytes vacíos. Detrás de `vidas` quedan otros 4, porque el tamaño tiene que ser múltiplo de la alineación más grande, que es 8. Sin ellos, en un array de enemigos el segundo tendría el peso mal alineado.
+
+<Codigo ejemplo="abi-y-ffi/relleno" archivo="Enemigo.java" resalta="7-12" />
+
+<Salida ejemplo="abi-y-ffi/relleno" paso="los-dos" />
+
+La primera línea es de C y la segunda, de Java. El hueco de en medio, si falta, Java lo dice al momento. Con el del final no protesta hasta que se quiere hacer un array.
+
+<Salida ejemplo="abi-y-ffi/relleno" paso="sin-final" />
+
+Con `peso` delante, la `struct` mediría 16 bytes en vez de 24. `tipo` iría en el 8 y `vidas` en el 12, con un hueco de 3 entre los dos y ninguno al final. Ese cambio solo lo puede hacer quien la publica, y antes de publicarla.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="llega-el-viento" titulo="Llega el viento" tipo="diseno">
+
+Tu biblioteca lleva dos años publicada con `struct ajustes { float gravedad; float rebote; }`. Muchos programas la declaran en su pila y le pasan la dirección a `caida`. Ahora hace falta un viento.
+
+Propón dos maneras de añadirlo sin que ningún programa de antes se estropee. Después di qué habrías hecho el primer día si lo hubieras visto venir.
+
+<Pista>
+
+La biblioteca no puede saber si la `struct` que le llega mide 8 bytes o 12, a no ser que alguien se lo diga.
+
+</Pista>
+
+<Solucion>
+
+La más sencilla es no tocar nada y añadir. Una `caida_con_viento` que reciba el viento aparte, o una `struct ajustes_2` con su función nueva. Los programas de antes no se enteran. Si esto se repite cada año, la biblioteca acaba con cinco funciones que hacen casi lo mismo.
+
+Otra es dar a `caida` una segunda versión de símbolo. Los programas de antes reciben la vieja, que lee 8 bytes, y los que se compilen desde ahora, la nueva, que lee 12. En el código solo se ve un nombre.
+
+El primer día se podría haber hecho un tipo opaco. O, si interesaba que la `struct` estuviera en la pila, pedir también cuánto mide.
+
+<Codigo ejemplo="abi-y-ffi/con-tamano" archivo="motor-2.c" resalta="5-7" />
+
+El programa escribe `sizeof` y el compilador pone el tamaño que tenía la `struct` en su versión. La biblioteca copia lo que haya y deja a 0 lo que falte.
+
+<Salida ejemplo="abi-y-ffi/con-tamano" paso="despues" />
+
+`viejo` se compiló antes de que hubiera viento. Linux hace esto en algunas llamadas al sistema, y el manual de `clone3` explica que el tamaño se pide para poder añadir campos más adelante <F id="03-especificacion-2025-man-man2_clone" en="«clone3()»" />. Solo se puede añadir por detrás, y un 0 en el campo nuevo tiene que significar que todo sigue como antes. Con el viento es así. Si el campo nuevo fuera el peso de la pelota, no.
+
+Queda el caso contrario, un programa nuevo con la biblioteca de antes. La `struct` que le llega es más grande de lo que ella conoce, y el viento se pierde sin que nadie lo diga. `clone3` mira los bytes de más, y si alguno no es 0 devuelve un error <F id="03-especificacion-2025-man-man2_clone" en="«Errors», `E2BIG`" />.
+
+</Solucion>
+
+</Ejercicio>

@@ -1,0 +1,101 @@
+{
+  "id": "borrado-de-tipos/ejercicios",
+  "titulo": "Programas de los ejercicios",
+  "determinista": true,
+  "archivos": [
+    "cabe.cpp",
+    "tareas.cpp",
+    "igual.cpp",
+    "colgada.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "cabe",
+      "titulo": "Con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra cabe.cpp -o cabe && ./cabe",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "0 1 1 0 1 "
+        }
+      }
+    },
+    {
+      "id": "cabe-clang",
+      "titulo": "Con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra cabe.cpp -o cabe && ./cabe",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "0 1 1 0 1 "
+        }
+      }
+    },
+    {
+      "id": "tareas",
+      "titulo": "Con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra tareas.cpp -o tareas && ./tareas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "sin nada\n7"
+        }
+      }
+    },
+    {
+      "id": "tareas-clang",
+      "titulo": "Con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra tareas.cpp -o tareas && ./tareas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "sin nada\n7"
+        }
+      }
+    },
+    {
+      "id": "igual",
+      "titulo": "Con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra igual.cpp -o igual && ./igual",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "true false false"
+        }
+      }
+    },
+    {
+      "id": "igual-clang",
+      "titulo": "Con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra igual.cpp -o igual && ./igual",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "true false false"
+        }
+      }
+    },
+    {
+      "id": "colgada",
+      "titulo": "La función que se queda sin `n`, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -g -fsanitize=address colgada.cpp -o colgada && ./colgada 2>&1 | grep SUMMARY | sed -E 's/ [^ ]*colgada.cpp/ colgada.cpp/; s/(cpp:[0-9]+).*/\\1/'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "SUMMARY: AddressSanitizer: stack-use-after-return colgada.cpp:6"
+        }
+      }
+    },
+    {
+      "id": "colgada-clang",
+      "titulo": "La función que se queda sin `n`, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -g -fsanitize=address colgada.cpp -o colgada && ./colgada 2>&1 | grep SUMMARY | sed -E 's/ [^ ]*colgada.cpp/ colgada.cpp/; s/(cpp:[0-9]+).*/\\1/'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "SUMMARY: AddressSanitizer: stack-use-after-return colgada.cpp:6"
+        }
+      }
+    }
+  ]
+}

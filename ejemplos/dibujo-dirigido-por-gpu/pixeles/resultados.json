@@ -1,0 +1,51 @@
+{
+  "id": "dibujo-dirigido-por-gpu/pixeles",
+  "huella": "7e41a5b673e339bd6d88e5fdb4750dd01b2865671ddb32d2672312208f49a9ea",
+  "huellas": {
+    "manifiesto": "837ab180b05dd3179d13ed2aba755f22875442cc70449cdcbea4388ba5c60f68",
+    "archivos": [
+      {
+        "nombre": "triangulo.hpp",
+        "huella": "c19dd6abf48e12f0690ed97b750a3838cd86b89e7dffd759d83421db59d5d0f8"
+      },
+      {
+        "nombre": "olas.hpp",
+        "huella": "047764275acf40f16a122319b4518fa18a01eb730be11dcbc353754ef8f97e24"
+      },
+      {
+        "nombre": "cuadros.cpp",
+        "huella": "2f88f7923b90adc1b7a995ba67302a5194497c8bb3bb0c4af6c9b9e816d2d165"
+      },
+      {
+        "nombre": "pinta.cu",
+        "huella": "ff8461e5bd4be8efadb7047d203b058059df1ac01cfa16ddb64f0669c78bf047"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T14:03:35.118Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "pasos": [
+    {
+      "id": "cuadros",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror cuadros.cpp -o cuadros && ./cuadros",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "lado del triángulo   píxeles pintados   sombreados   por cada uno\n        32 píxeles              65537        74496           1.14\n        16 píxeles              65537        83388           1.27\n         8 píxeles              65537       100928           1.54\n         4 píxeles              65537       135008           2.06\n         2 píxeles              65537       199236           3.04\n         1 píxeles              65537       262148           4.00\n",
+      "errores": ""
+    },
+    {
+      "id": "atomico",
+      "orden": "nvcc -std=c++20 -O2 -arch=sm_89 pinta.cu -o pinta && ./pinta",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "2097152 triángulos, 1096576 sin ningún píxel\n1000644 escrituras\ncon atomicMax: 0 píxeles distintos de la CPU\nsin él: hay píxeles mal\n",
+      "errores": ""
+    }
+  ]
+}

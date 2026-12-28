@@ -308,8 +308,7 @@ function elCampo(
 }
 
 function explicarExponente(f: FormatoFlotante, clase: string, escrito: number, exponente: number): string {
-  if (clase === 'infinito' || clase === 'nan')
-    return 'Todos los bits a 1: no es un número corriente, sino un infinito o un `NaN`.';
+  if (clase === 'infinito' || clase === 'nan') return 'Todos los bits a 1: es un infinito o un `NaN`.';
   if (clase === 'cero' || clase === 'subnormal')
     return `Todos los bits a 0: es cero o un subnormal, y el número se multiplica por ${potenciaDeDos(f.eMin)}.`;
   return `Pone ${escrito}. Se le quitan ${f.sesgo} y queda ${decimal(BigInt(exponente))}: el número se multiplica por ${potenciaDeDos(exponente)}.`;
@@ -355,7 +354,7 @@ const TITULOS: Readonly<Record<Etapa['etapa'], string>> = {
   separar: 'separados los campos',
   regla: 'resuelta con una regla',
   alinear: 'alineados los significandos',
-  operar: 'hecha la operación con enteros',
+  operar: 'operado con enteros',
   normalizar: 'con un 1 delante de la coma',
   redondear: 'redondeado',
   juntar: 'terminado',

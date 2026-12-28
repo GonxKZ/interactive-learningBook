@@ -1,0 +1,12 @@
+{
+  "id": "compiladores-que-se-compilan/fecha",
+  "titulo": "Compilar dos veces y comparar",
+  "archivos": ["fecha.c", "suma.c", "compara.sh"],
+  "pasos": [
+    { "id": "distintos", "titulo": "Dos veces, con un segundo en medio", "orden": "gcc fecha.c -o uno && sleep 1.1 && gcc fecha.c -o otro && sh compara.sh uno otro", "espera": { "clase": "exito", "salida": { "contiene": "distintos" } } },
+    { "id": "epoca", "titulo": "Con SOURCE_DATE_EPOCH", "orden": "export SOURCE_DATE_EPOCH=0; for c in gcc clang; do $c fecha.c -o uno && sleep 1.1 && $c fecha.c -o otro && echo \"$c: $(sh compara.sh uno otro)\"; done; ./uno", "espera": { "clase": "exito", "salida": { "contiene": "Jan  1 1970" } } },
+    { "id": "nombre", "titulo": "La misma función, en un archivo que se llama de otra manera", "orden": "cp suma.c otra.c && gcc -c suma.c -o uno.o && gcc -c otra.c -o otro.o && sh compara.sh uno.o otro.o && readelf -sW otro.o | grep FILE", "espera": { "clase": "exito", "salida": { "contiene": "otra.c" } } },
+    { "id": "carpeta", "titulo": "El mismo archivo en dos carpetas, con información para el depurador", "orden": "mkdir -p a b && cp suma.c a && cp suma.c b && (cd a && gcc -g -c suma.c) && (cd b && gcc -g -c suma.c) && sh compara.sh a/suma.o b/suma.o && (cd a && gcc -g -ffile-prefix-map=$PWD=. -c suma.c) && (cd b && gcc -g -ffile-prefix-map=$PWD=. -c suma.c) && sh compara.sh a/suma.o b/suma.o", "espera": { "clase": "exito", "salida": { "contiene": "distintos\niguales" } } }
+  ],
+  "determinista": true
+}

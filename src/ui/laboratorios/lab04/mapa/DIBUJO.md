@@ -34,11 +34,15 @@ El código y los datos son de `papel`; las secciones y los segmentos, de `carton
 
 ## Medidas
 
-**Página ancha** (516 px de ancho, y el dibujo hasta 400 de alto). El código, a la izquierda, 210 px, con renglones de 20; una declaración larga se dobla. El ejecutable, en medio, 110 px, con siete compartimentos de 40. El proceso, a la derecha, 170 px y todo el alto: siete zonas de 32 px, los dos rasgones de 16 y lo que queda, 144, para que la pila cuelgue sus marcos. Hay tres como mucho. Se ve abierto el último, y los otros enseñan su nombre y su dirección de retorno. Las zonas no van a escala, y lo dice una nota al pie; dentro de un marco sí: 3 px por byte. Si con ocho declaraciones y dos funciones el código no cabe, se pliegan las funciones que no están en marcha.
+Los tres papeles llevan el mismo pautado, con un renglón de 25 px, que es lo menos que mide algo que se toca. Una línea de código, una sección o una variable ocupan renglones enteros, y la ventana de cada papel también. Así, al correrlo, nada se queda cortado por la mitad.
 
-**Teléfono** (310 px de ancho, y el dibujo hasta 360 de alto). Tres pliegues, uno debajo de otro: código, ejecutable y proceso. Se ve abierto el que ha cambiado en el último paso, con 264 px, y los otros dos asoman 48 con su resumen. Los hilos entre pliegues se cortan en el borde con una marca, y el mismo número está en los dos lados.
+**A lo ancho de la página.** El código, el ejecutable y el proceso, uno al lado de otro y los tres abiertos. Una declaración larga se dobla. Las zonas no van a escala, y dentro de un marco las distancias a `%rbp` van escritas.
 
-**Dos historias a la vez.** El banco las pone una al lado de otra, a media página cada una: 258 px. Ahí no caben tres columnas, y cada historia se dibuja con los pliegues del teléfono.
+**Teléfono.** Uno debajo de otro. Dos están abiertos, los que hacen falta en ese momento, y el otro se queda en dos renglones al lado de su nombre, que también se corre. Mientras se colocan las declaraciones se pliega el proceso; al proyectar, el código; y al ejecutar, el ejecutable. Los hilos bajan por el margen derecho.
+
+**Con la letra al doble en un teléfono.** El renglón es de 32 px y la letra, algo menor que la del texto. El nombre del papel plegado va encima, porque al lado no cabe. Las lengüetas para cambiar una declaración pasan a dos filas.
+
+**Dos historias a la vez.** El banco las pone una al lado de otra, a media página cada una, y cada una se dibuja como en el teléfono.
 
 ## Sin color y sin pantalla
 

@@ -58,11 +58,22 @@ export interface Trabajo {
   readonly acabo: number | null;
 }
 
+/** Lo que vio el planificador al elegir. Los candidatos van en el orden de la cola. */
+export interface Eleccion {
+  readonly cuando: number;
+  /** La cola en la que estaba el elegido. */
+  readonly nivel: number;
+  /** Cada uno con lo que mira la política: lo que dura, lo que le queda, su cola, sus billetes o su recuento. */
+  readonly candidatos: readonly { readonly nombre: string; readonly medida: number }[];
+}
+
 export interface Tramo {
   readonly clase: 'corre' | 'cambia' | 'retiene' | 'parado';
   readonly quien: string | null;
   readonly desde: number;
   readonly hasta: number;
+  /** En los que corre alguien, por qué fue él. Hay más de una si se volvió a mirar y siguió el mismo. */
+  readonly elecciones?: readonly Eleccion[];
 }
 
 export interface Estado {
@@ -74,6 +85,8 @@ export interface Estado {
   readonly ultimo: string | null;
   readonly proximoPuesto: number;
   readonly proximoImpulso: number;
+  /** Cuándo han subido todos. No es en los múltiplos justos: quien corre o el disco pueden hacer que se retrase. */
+  readonly impulsos: readonly number[];
   readonly azar: Azar;
 }
 
@@ -149,6 +162,7 @@ export function iniciar({ encargos, semilla, ...reglas }: Configuracion): Estado
     ultimo: null,
     proximoPuesto: trabajos.length,
     proximoImpulso: impulso ?? Infinity,
+    impulsos: [],
     azar: crearAzar(semilla),
   };
   return recibir(vacio).estado;
@@ -161,7 +175,7 @@ export const listos = ({ trabajos }: Estado): readonly Trabajo[] =>
 export const leQueda = ({ dura, hecho, disco, deRafaga }: Trabajo): number =>
   Math.min(dura - hecho, disco === null ? Infinity : disco.cada - deRafaga);
 
-const deTiron = ({ dura, disco }: Trabajo): number => Math.min(dura, disco?.cada ?? Infinity);
+export const deTiron = ({ dura, disco }: Trabajo): number => Math.min(dura, disco?.cada ?? Infinity);
 
 /** El primero según una medida. En caso de empate, el que va antes en la cola. */
 const elMenor = (candidatos: readonly Trabajo[], medida: (trabajo: Trabajo) => number): Trabajo | undefined =>
@@ -170,6 +184,24 @@ const elMenor = (candidatos: readonly Trabajo[], medida: (trabajo: Trabajo) => n
     const diferencia = medida(otro) - medida(mejor);
     return diferencia < 0 || (diferencia === 0 && otro.puesto < mejor.puesto) ? otro : mejor;
   }, undefined);
+
+/** En lo que se fija cada política para comparar a dos. Las que van por orden no miran nada más que la cola. */
+const MIRA: Readonly<Record<Politica, (trabajo: Trabajo) => number>> = {
+  fifo: () => 0,
+  turnos: () => 0,
+  'a-mano': () => 0,
+  sjf: deTiron,
+  stcf: leQueda,
+  mlfq: ({ nivel }) => nivel,
+  pasos: ({ recuento }) => recuento,
+  loteria: ({ billetes }) => billetes,
+};
+
+/** Los que podrían correr ahora, en el orden de la cola y con lo que mira la política. */
+export const candidatosDe = (estado: Estado): Eleccion['candidatos'] =>
+  [...listos(estado)]
+    .sort((uno, otro) => uno.puesto - otro.puesto)
+    .map((trabajo) => ({ nombre: trabajo.nombre, medida: MIRA[estado.reglas.politica](trabajo) }));
 
 /** Saca un billete. El que lo tenga corre, y el azar queda listo para el siguiente sorteo. */
 function sortear(
@@ -237,14 +269,15 @@ function recibir(estado: Estado): { readonly estado: Estado; readonly sucesos: r
     const recuento = Math.max(trabajo.recuento, Number.isFinite(minimo) ? minimo : 0);
     return { ...trabajo, situacion: 'listo', puesto, recuento };
   });
-  let { proximoImpulso } = estado;
+  let { proximoImpulso, impulsos } = estado;
   if (estado.reglas.politica === 'mlfq' && estado.reglas.impulso !== null && estado.ahora >= proximoImpulso) {
     const suben = trabajos.filter(({ situacion, nivel }) => situacion === 'listo' && nivel < COLA_ALTA);
     trabajos = trabajos.map((trabajo) => ({ ...trabajo, nivel: COLA_ALTA, deCupo: 0 }));
     sucesos.push({ tipo: 'impulso', cuando: estado.ahora, suben: suben.map(({ nombre }) => nombre) });
+    impulsos = [...impulsos, estado.ahora];
     while (proximoImpulso <= estado.ahora) proximoImpulso += estado.reglas.impulso;
   }
-  return { estado: { ...estado, trabajos, proximoPuesto, proximoImpulso }, sucesos };
+  return { estado: { ...estado, trabajos, proximoPuesto, proximoImpulso, impulsos }, sucesos };
 }
 
 /** Cuándo llegará o volverá el siguiente. */
@@ -255,7 +288,7 @@ const proximaLlegada = ({ trabajos }: Estado): number =>
       .map(({ vuelve }) => vuelve),
   );
 
-const REPARTEN_POR_TURNOS: ReadonlySet<Politica> = new Set(['turnos', 'mlfq', 'loteria', 'pasos']);
+export const REPARTEN_POR_TURNOS: ReadonlySet<Politica> = new Set(['turnos', 'mlfq', 'loteria', 'pasos']);
 /** Las que vuelven a decidir en cuanto llega alguien. */
 const MIRAN_AL_LLEGAR: ReadonlySet<Politica> = new Set(['stcf', 'mlfq', 'a-mano']);
 
@@ -274,9 +307,17 @@ function cuantoCorre(estado: Estado, trabajo: Trabajo): number {
 const anotar = (tramos: readonly Tramo[], nuevo: Tramo): readonly Tramo[] => {
   if (nuevo.hasta <= nuevo.desde) return tramos;
   const anterior = tramos.at(-1);
-  return anterior?.quien === nuevo.quien && anterior.clase === nuevo.clase
-    ? [...tramos.slice(0, -1), { ...anterior, hasta: nuevo.hasta }]
-    : [...tramos, nuevo];
+  if (anterior?.quien !== nuevo.quien || anterior.clase !== nuevo.clase) return [...tramos, nuevo];
+  const { elecciones: suyas = [] } = anterior;
+  // Si nadie más quería correr y sigue en la misma cola, no hubo nada que decidir.
+  const otras = (nuevo.elecciones ?? []).filter(
+    ({ candidatos, nivel }) => candidatos.length > 1 || nivel !== suyas.at(-1)?.nivel,
+  );
+  const elecciones = [...suyas, ...otras];
+  return [
+    ...tramos.slice(0, -1),
+    { ...anterior, hasta: nuevo.hasta, ...(elecciones.length === 0 ? {} : { elecciones }) },
+  ];
 };
 
 const cambiar = (estado: Estado, nombre: string, cambio: (trabajo: Trabajo) => Trabajo): Estado => ({
@@ -340,9 +381,14 @@ function correr(estado: Estado, elegido: Trabajo): { estado: Estado; sucesos: re
     deCupo: elegido.deCupo + ms,
     recuento: elegido.recuento + ((ZANCADA / elegido.billetes) * ms) / reglas.cuanto,
   };
+  const eleccion: Eleccion = {
+    cuando: estado.ahora,
+    nivel: elegido.nivel,
+    candidatos: candidatosDe(estado),
+  };
   const tramos = [
     { clase: 'cambia', quien: null, desde: estado.ahora, hasta: desde },
-    { clase: 'corre', quien: nombre, desde, hasta },
+    { clase: 'corre', quien: nombre, desde, hasta, elecciones: [eleccion] },
   ] satisfies readonly Tramo[];
   const alAcabar: Estado = {
     ...cambiar(estado, nombre, () => corrido),

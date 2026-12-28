@@ -1,0 +1,21 @@
+{
+  "id": "fallos-bizantinos/un-mentiroso",
+  "titulo": "Un líder que dice dos cosas",
+  "archivos": [
+    "mentiroso.py"
+  ],
+  "pasos": [
+    {
+      "id": "lider",
+      "titulo": "Un líder que miente",
+      "orden": "python3 mentiroso.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "paga a Bea"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

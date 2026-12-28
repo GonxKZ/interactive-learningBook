@@ -1,0 +1,41 @@
+{
+  "id": "errores-y-excepciones/error-code",
+  "huella": "c3b6ae235b978b86f60a68465759f80142b29613735034fb149a469eca726d96",
+  "huellas": {
+    "manifiesto": "ff08b6780dc7a82416bf9036cee9a0f8f81417861cdcb2f3da7bf1b90053f84b",
+    "archivos": [
+      {
+        "nombre": "sistema.cpp",
+        "huella": "a2917e0a96b017b6e55cf6cb488bc73610cba709c67b92b78561cb9f8fe365ce"
+      },
+      {
+        "nombre": "propia.cpp",
+        "huella": "28073861f0246770639ada82212c180611d060b958e7d6cef3a92948a137121c"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:32:21.355Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "sistema",
+      "orden": "g++ -std=c++23 -Wall -Wextra sistema.cpp -o sistema && ./sistema",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "2 de «generic»: No such file or directory\n¿no existe? sí\nfalta.conf: No such file or directory (código 2)\n",
+      "errores": ""
+    },
+    {
+      "id": "propia",
+      "orden": "g++ -std=c++23 -Wall -Wextra propia.cpp -o propia && ./propia",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0 de «system»: bien\n2 de «configuración»: el puerto no es un número\n2 de «generic»: No such file or directory\n",
+      "errores": ""
+    }
+  ]
+}

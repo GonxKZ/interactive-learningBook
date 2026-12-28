@@ -1,0 +1,64 @@
+{
+  "id": "fallos-bizantinos/generales",
+  "titulo": "Los generales, probando todas las mentiras",
+  "archivos": [
+    "tres.py",
+    "orales.py",
+    "firmados.py"
+  ],
+  "pasos": [
+    {
+      "id": "tres",
+      "titulo": "Tres generales y un traidor",
+      "orden": "python3 tres.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "aguantan a cualquiera de los dos            0"
+        }
+      }
+    },
+    {
+      "id": "orales",
+      "titulo": "Contárselo todo a todos",
+      "orden": "python3 orales.py prueba",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "2546"
+        }
+      },
+      "limites": {
+        "segundos": 120,
+        "memoriaMiB": 512
+      }
+    },
+    {
+      "id": "cuesta",
+      "titulo": "Los mensajes que hacen falta",
+      "orden": "python3 orales.py cuesta",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "108384"
+        }
+      }
+    },
+    {
+      "id": "firmados",
+      "titulo": "Con firmas",
+      "orden": "python3 firmados.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "65536"
+        }
+      },
+      "limites": {
+        "segundos": 120,
+        "memoriaMiB": 512
+      }
+    }
+  ],
+  "determinista": true
+}

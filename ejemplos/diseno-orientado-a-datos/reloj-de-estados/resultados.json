@@ -1,0 +1,40 @@
+{
+  "id": "diseno-orientado-a-datos/reloj-de-estados",
+  "huella": "e379d5cc54f80d542a3a0e498d2cf7077761b87c581dc2307cd38d725d2a8dd7",
+  "huellas": {
+    "manifiesto": "841b80ada0ab4e9c702e3a08f0bd689d1cae4a85114e75c83cb51cb730aa6550",
+    "archivos": [
+      {
+        "nombre": "mudar.hpp",
+        "huella": "c48ac32f7b546a651da2e4c7a5b7bc601ad88b12ee608e37781af611cfef8468"
+      },
+      {
+        "nombre": "reloj.cpp",
+        "huella": "4d3ead359d1704f3aae3d5b0224995a4c6077fe19ee4686141f0ee6dcf31f7c0"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:25:44.707Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1399,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 40.28
+  },
+  "pasos": [
+    {
+      "id": "medir",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror reloj.cpp -o reloj && ./reloj",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "cambian   enum en la nave     tablas   enum aparte\n    0 %           0.51 ms    0.09 ms       0.60 ms\n    1 %           0.56 ms    0.20 ms       0.66 ms\n    5 %           0.61 ms    0.66 ms       0.66 ms\n   10 %           0.68 ms    1.15 ms       0.73 ms\n   20 %           0.89 ms    2.01 ms       0.80 ms\n   40 %           0.98 ms    4.19 ms       0.87 ms\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,67 @@
+{
+  "id": "rx-una-abi-rota",
+  "titulo": "La gravedad, antes y después del campo nuevo",
+  "archivo": "caida.c",
+  "capas": [
+    {
+      "id": "uno",
+      "genera": "ensamblador",
+      "compilador": "gcc",
+      "opciones": "-std=c23 -O2 -fcf-protection=none -DVERSION=1 -fno-stack-protector"
+    },
+    {
+      "id": "dos",
+      "genera": "ensamblador",
+      "compilador": "gcc",
+      "opciones": "-std=c23 -O2 -fcf-protection=none -DVERSION=2 -fno-stack-protector"
+    },
+    {
+      "id": "bytes-dos",
+      "genera": "codigo-maquina",
+      "compilador": "gcc",
+      "opciones": "-std=c23 -O2 -fcf-protection=none -DVERSION=2 -fno-stack-protector"
+    }
+  ],
+  "notas": [
+    {
+      "capa": "uno",
+      "contiene": "(%rdi), %xmm0",
+      "texto": "La gravedad está en los cuatro primeros bytes. Del campo solo queda su posición, que es 0 y por eso no se escribe."
+    },
+    {
+      "capa": "dos",
+      "contiene": "4(%rdi), %xmm0",
+      "texto": "Ahora se busca cuatro bytes más allá. Un programa de la primera versión ha puesto ahí el rebote."
+    }
+  ],
+  "explicadas": [
+    {
+      "id": "abi",
+      "explica": "semantica",
+      "variante": "Lo que fija la ABI",
+      "categoria": "abi",
+      "cita": {
+        "recurso": "system-v-2025-amd64-psabi",
+        "lugar": "§3.1.2, «Aggregates and Unions»"
+      },
+      "lineas": [
+        {
+          "texto": "En la segunda versión, este campo va en el byte 0 y empuja a los que siguen.",
+          "en": "int version;"
+        },
+        {
+          "texto": "Cada campo va en el primer sitio libre que respete su alineación.",
+          "en": "float gravedad;"
+        },
+        {
+          "texto": "La dirección de la struct llega en rdi y los segundos en xmm0.",
+          "en": "float caida(const struct ajustes *a, float segundos) {"
+        },
+        {
+          "texto": "El programa la rellena según su propia copia de la declaración.",
+          "en": "struct ajustes tierra = {.gravedad = 9.8f, .rebote = 0.9f};"
+        }
+      ]
+    }
+  ]
+}

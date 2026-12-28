@@ -378,8 +378,9 @@ const rssFrenteAPss: EscenaDeFallos = {
   id: 'rss-frente-a-pss',
   titulo: 'Cuatro procesos que dicen ocupar cuatro páginas',
   invitacion:
-    'A tiene cuatro páginas escritas y crea a B, a C y a D. Después C escribe en una y D termina. Cada proceso dice cuántas páginas tiene en la memoria, y los tres que quedan dicen lo mismo. Mira cómo cambia la parte que le toca a cada uno.',
+    'A tiene cuatro páginas escritas y crea a B, a C y a D. Después C escribe en una y D termina. Cada proceso dice cuántas páginas tiene en la memoria, y los tres que quedan dicen lo mismo. Mira cómo cambia la parte que le toca a cada uno, y prueba con otros que escriban o que mueran.',
   configuracion: configurar({
+    mandaElLector: true,
     ...conFork,
     guion: [
       reservar(datos),
@@ -429,7 +430,7 @@ const sobrecompromiso: EscenaDeFallos = {
     'Hay seis marcos. A reserva cinco páginas y B, otras cinco. A usa cuatro y B empieza a usar las suyas. En la otra historia, el sistema operativo no promete nunca más de lo que tiene.',
   configuracion: configurar(sinBastantesMarcos),
   comparar: {
-    rotulos: ['Como suele hacer Linux', 'Sin prometer de más'],
+    rotulos: ['Como Linux', 'Solo lo que hay'],
     configuracion: configurar({ ...sinBastantesMarcos, compromiso: 'nunca' }),
   },
   horizonte: 9,
@@ -456,8 +457,9 @@ const libre: EscenaDeFallos = {
   id: 'libre',
   titulo: 'A tu aire',
   invitacion:
-    'Dos procesos, ocho marcos y un archivo. Reserva, lee, escribe, crea hijos y suelta memoria. Prueba a quedarte sin marcos y mira a quién le toca.',
+    'Dos procesos, ocho marcos y un archivo. Lee, escribe, crea hijos y suelta memoria. Prueba a quedarte sin marcos y mira a quién le toca.',
   configuracion: configurar({
+    mandaElLector: true,
     procesos: ['A', 'B'],
     marcos: 8,
     archivos: [

@@ -1,0 +1,54 @@
+{
+  "id": "patrones-funcionales/tamanos",
+  "huella": "4768405a0d9de37578bc831ea872ecca47665b4c6edbe8f02eb60de9b0cfb7a7",
+  "huellas": {
+    "manifiesto": "b59357c2bdd6df9bd8f6f9ae121ccaae0c8fbdd36a94a2cace20582d4588991d",
+    "archivos": [
+      {
+        "nombre": "ocupan.cpp",
+        "huella": "c08ea802f5672d794999f8a3de41f74b0cbc8d6e4d71b871835172ef41e8c5e7"
+      },
+      {
+        "nombre": "ocupan.rs",
+        "huella": "d0487864723266480d0bf00f525096aa01c14b6b9250dcb7466f6e8a1e4b3348"
+      },
+      {
+        "nombre": "bytes.rs",
+        "huella": "64e125358df2e0e5b6fd0fe7b6a0c4be50c6f882dab90d0a58100f99df92adb4"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:04:18.202Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "cpp",
+      "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror ocupan.cpp -o ocupan && ./ocupan",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "std::optional<bool>                     2\nstd::optional<int>                      8\nstd::optional<double>                  16\nstd::optional<std::unique_ptr<int>>    16\nstd::optional<std::optional<bool>>      3\nstd::expected<double, Fallo>           16\nstd::expected<double, std::string>     40\n",
+      "errores": ""
+    },
+    {
+      "id": "rust",
+      "orden": "rustc --edition 2024 -D warnings ocupan.rs && ./ocupan",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Option<bool>                            1\nOption<u32>                             8\nOption<f64>                            16\nOption<Box<u32>>                        8\nOption<Option<bool>>                    1\nResult<f64, Fallo>                     16\nResult<f64, String>                    24\n",
+      "errores": ""
+    },
+    {
+      "id": "bytes",
+      "orden": "rustc --edition 2024 -D warnings bytes.rs && ./bytes",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Some(Some(Some(false)))   00\nSome(Some(Some(true)))    01\nSome(Some(None))          02\nSome(None)                ff\nNone                      fe\n",
+      "errores": ""
+    }
+  ]
+}

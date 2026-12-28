@@ -1,0 +1,91 @@
+{
+  "id": "inferencia/deduce",
+  "huella": "1768a7d9b497bd438f19003da1d227e2f1b2cd569318afab8c65313839f3e7c4",
+  "huellas": {
+    "manifiesto": "0f69015498361a845ab022dc5caa48c41e2a0f63133a4d630e298ef226bdcea4",
+    "archivos": [
+      {
+        "nombre": "despues.rs",
+        "huella": "663ee22bc3e2e51d3c6feb0ca72e9a8fdb571d10dc18ff72d3f48be61f35f4a1"
+      },
+      {
+        "nombre": "nunca.rs",
+        "huella": "cff9200b05072710ed759567344370d01bd1696964762ff749275ca84ac7f712"
+      },
+      {
+        "nombre": "dos_usos.rs",
+        "huella": "f2df8e3a37c50347a4b4ab5c417a03ea3286991f11958910a00e4ffcd1916d2c"
+      },
+      {
+        "nombre": "Despues.java",
+        "huella": "07f7425d45810942fefdf9b32b051d7ebc0c398041f6bc67439f573d9a03521e"
+      },
+      {
+        "nombre": "despues.cpp",
+        "huella": "1e5bb5d4db78e6603d87a10e81cc4dfbad3b46261d699c7d509bf7eafc2def50"
+      },
+      {
+        "nombre": "dos_usos.cpp",
+        "huella": "cd023ba117b1040eb8294c15051cdb5e38b4ef478b289ecfa5c3feaeaada80de"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:46:53.946Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "javac": "javac 21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "rust",
+      "orden": "rustc --edition 2024 despues.rs && ./despues",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "alloc::vec::Vec<u8>\n",
+      "errores": ""
+    },
+    {
+      "id": "rust-nunca",
+      "orden": "rustc --edition 2024 nunca.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error[E0282]: type annotations needed for `Vec<_>`\n --> nunca.rs:2:9\n  |\n2 |     let v = Vec::new();\n  |         ^   ---------- type must be known at this point\n  |\nhelp: consider giving `v` an explicit type, where the type for type parameter `T` is specified\n  |\n2 |     let v: Vec<T> = Vec::new();\n  |          ++++++++\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0282`.\n"
+    },
+    {
+      "id": "rust-dos",
+      "orden": "rustc --edition 2024 dos_usos.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error[E0308]: mismatched types\n --> dos_usos.rs:3:39\n  |\n3 |     println!(\"{} {}\", igual(1), igual(true));\n  |                                 ----- ^^^^ expected integer, found `bool`\n  |                                 |\n  |                                 arguments to this function are incorrect\n  |\nnote: expected because the closure was earlier called with an argument of type `{integer}`\n --> dos_usos.rs:3:29\n  |\n3 |     println!(\"{} {}\", igual(1), igual(true));\n  |                       ----- ^ expected because this argument is of type `{integer}`\n  |                       |\n  |                       in this closure call\nnote: closure parameter defined here\n --> dos_usos.rs:2:18\n  |\n2 |     let igual = |x| x;\n  |                  ^\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0308`.\n"
+    },
+    {
+      "id": "java",
+      "orden": "javac Despues.java",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "Despues.java:7: error: incompatible types: Object cannot be converted to int\n        int n = lista.get(0);\n                         ^\n1 error\n"
+    },
+    {
+      "id": "cpp",
+      "orden": "g++ -std=c++23 -fsyntax-only despues.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "despues.cpp: In function ‘int main()’:\ndespues.cpp:4:15: error: class template argument deduction failed:\n    4 |   std::vector v;\n      |               ^\ndespues.cpp:4:15: error: no matching function for call to ‘vector()’\ndespues.cpp:4:15: note: there are 16 candidates\nIn file included from /usr/include/c++/15/vector:68,\n                 from despues.cpp:1:\n/usr/include/c++/15/bits/stl_vector.h:774:9: note: candidate 1: ‘template<class _Tp, class _Alloc, class _Rg>  requires  __container_compatible_range<_Rg, _Tp> vector(std::from_range_t, _Rg&&, const _Alloc&) -> std::vector<_Tp, _Alloc>’\n  774 |         vector(from_range_t, _Rg&& __rg, const _Alloc& __a = _Alloc())\n      |         ^~~~~~\n/usr/include/c++/15/bits/stl_vector.h:774:9: note: candidate expects 2 arguments, 0 provided\n/usr/include/c++/15/bits/stl_vector.h:736:9: note: candidate 2: ‘template<class _Tp, class _Alloc, class _InputIterator, class> vector(_InputIterator, _InputIterator, const _Alloc&) -> std::vector<_Tp, _Alloc>’\n  736 |         vector(_InputIterator __first, _InputIterator __last,\n      |         ^~~~~~\n/usr/include/c++/15/bits/stl_vector.h:736:9: note: candidate expects 2 arguments, 0 provided\n/usr/include/c++/15/bits/stl_vector.h:708:7: note: candidate 3: ‘template<class _Tp, class _Alloc> vector(std::initializer_list<_Tp>, const _Alloc&) -> std::vector<_Tp, _Alloc>’\n  708 |       vector(initializer_list<value_type> __l,\n      |       ^~~~~~\n/usr/include/c++/15/bits/stl_vector.h:708:7: note: candidate expects 1 argument, 0 provided\n/usr/include/c++/15/bits/stl_vector.h:689:7: note: candidate 4: ‘template<class _Tp, class _Alloc> vector(std::vector<_Tp, _Alloc>&&, std::__type_identity_t<_Alloc>&) -> std::vector<_Tp, _Alloc>’\n  689 |       vector(vector&& __rv, const __type_identity_t<allocator_type>& __m)\n      |       ^~~~~~\n/usr/include/c++/15/bits/stl_vector.h:689:7: note: candidate expects 2 arguments, 0 provided\n/usr/include/c++/15/bits/stl_vector.h:670:7: note: candidate 5: ‘template<class _Tp, class _Alloc> vector(std::vector<_Tp, _Alloc>&&, const _Alloc&, std::false_type) -> std::vector<_Tp, _Alloc>’\n  670 |       vector(vector&& __rv, const allocator_type& __m, false_type)\n      |       ^~~~~~\n/usr/include/c++/15/bits/stl_vector.h:670:7: note: candidate expects 3 arguments, 0 provided\n/usr/include/c++/15/bits/stl_vector.h:665:7: note: candidate 6: ‘template<class _Tp, class _Alloc> vector(std::vector<_Tp, _Alloc>&&, const _Alloc&, std::true_type) -> std::vector<_Tp, _Alloc>’\n  665 |       vector(vector&& __rv, const allocator_type& __m, true_type) noexcept\n      |       ^~~~~~\n/usr/include/c++/15/bits/stl_vector.h:665:7: note: candidate expects 3 arguments, 0 provided\n/usr/include/c++/15/bits/stl_vector.h:654:7: note: candidate 7: ‘template<class _Tp, class _Alloc> vector(const std::vector<_Tp, _Alloc>&, std::__type_identity_t<_Alloc>&) -> std::vector<_Tp, _Alloc>’\n  654 |       vector(const vector& __x, const __type_identity_t<allocator_type>& __a)\n      |       ^~~~~~\n/usr/include/c++/15/bits/stl_vector.h:654:7: note: candidate expects 2 arguments, 0 provided\n/usr/include/c++/15/bits/stl_vector.h:650:7: note: candidate 8: ‘template<class _Tp, class _Alloc> vector(std::vector<_Tp, _Alloc>&&) -> std::vector<_Tp, _Alloc>’\n  650 |       vector(vector&&) noexcept = default;\n      |       ^~~~~~\n/usr/include/c++/15/bits/stl_vector.h:650:7: note: candidate expects 1 argument, 0 provided\n/usr/include/c++/15/bits/stl_vector.h:631:7: note: candidate 9: ‘template<class _Tp, class _Alloc> vector(const std::vector<_Tp, _Alloc>&) -> std::vector<_Tp, _Alloc>’\n  631 |       vector(const vector& __x)\n      |       ^~~~~~\n/usr/include/c++/15/bits/stl_vector.h:631:7: note: candidate expects 1 argument, 0 provided\n/usr/include/c++/15/bits/stl_vector.h:599:7: note: candidate 10: ‘template<class _Tp, class _Alloc> vector(long unsigned int, const _Tp&, const _Alloc&) -> std::vector<_Tp, _Alloc>’\n  599 |       vector(size_type __n, const value_type& __value,\n      |       ^~~~~~\n/usr/include/c++/15/bits/stl_vector.h:599:7: note: candidate expects 2 arguments, 0 provided\n/usr/include/c++/15/bits/stl_vector.h:586:7: note: candidate 11: ‘template<class _Tp, class _Alloc> vector(long unsigned int, const _Alloc&) -> std::vector<_Tp, _Alloc>’\n  586 |       vector(size_type __n, const allocator_type& __a = allocator_type())\n      |       ^~~~~~\n/usr/include/c++/15/bits/stl_vector.h:586:7: note: candidate expects 1 argument, 0 provided\n/usr/include/c++/15/bits/stl_vector.h:572:7: note: candidate 12: ‘template<class _Tp, class _Alloc> vector(const _Alloc&) -> std::vector<_Tp, _Alloc>’\n  572 |       vector(const allocator_type& __a) _GLIBCXX_NOEXCEPT\n      |       ^~~~~~\n/usr/include/c++/15/bits/stl_vector.h:572:7: note: candidate expects 1 argument, 0 provided\n/usr/include/c++/15/bits/stl_vector.h:561:7: note: candidate 13: ‘template<class _Tp, class _Alloc> vector() -> std::vector<_Tp, _Alloc>’\n  561 |       vector() = default;\n      |       ^~~~~~\n/usr/include/c++/15/bits/stl_vector.h:561:7: note: template argument deduction/substitution failed:\ndespues.cpp:4:15: note:   couldn’t deduce template parameter ‘_Tp’\n    4 |   std::vector v;\n      |               ^\n/usr/include/c++/15/bits/stl_vector.h:458:11: note: candidate 14: ‘template<class _Tp, class _Alloc> vector(std::vector<_Tp, _Alloc>) -> std::vector<_Tp, _Alloc>’\n  458 |     class vector : protected _Vector_base<_Tp, _Alloc>\n      |           ^~~~~~\n/usr/include/c++/15/bits/stl_vector.h:458:11: note: candidate expects 1 argument, 0 provided\n/usr/include/c++/15/bits/stl_vector.h:2325:5: note: candidate 15: ‘template<class _Rg, class _Alloc>  requires  input_range<_Rg> std::vector(from_range_t, _Rg&&, _Alloc) -> vector<ranges::range_value_t<_Range>, _Alloc>’\n 2325 |     vector(from_range_t, _Rg&&, _Alloc = _Alloc())\n      |     ^~~~~~\n/usr/include/c++/15/bits/stl_vector.h:2325:5: note: candidate expects 2 arguments, 0 provided\n/usr/include/c++/15/bits/stl_vector.h:2319:5: note: candidate 16: ‘template<class _InputIterator, class _ValT, class _Allocator, class, class> std::vector(_InputIterator, _InputIterator, _Allocator) -> vector<_ValT, _Allocator>’\n 2319 |     vector(_InputIterator, _InputIterator, _Allocator = _Allocator())\n      |     ^~~~~~\n/usr/include/c++/15/bits/stl_vector.h:2319:5: note: candidate expects 2 arguments, 0 provided\n"
+    },
+    {
+      "id": "cpp-dos",
+      "orden": "g++ -std=c++23 dos_usos.cpp -o dos_usos && ./dos_usos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1 true\n",
+      "errores": ""
+    }
+  ]
+}

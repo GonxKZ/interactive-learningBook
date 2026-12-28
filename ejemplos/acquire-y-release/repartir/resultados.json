@@ -1,0 +1,64 @@
+{
+  "id": "acquire-y-release/repartir",
+  "huella": "e3578122b79b5f7dafbdd7f76c156692538fd8368414e73bc205a666abe13cc0",
+  "huellas": {
+    "manifiesto": "50c9cc123b29985afd48b8446d7dae9613e663d912d08285a3153072865e7c85",
+    "archivos": [
+      {
+        "nombre": "compartido.hpp",
+        "huella": "26aa1fcd68e86cffa2575c1daabc56305a2cd54dfe29f3b6e39bba505ef36017"
+      },
+      {
+        "nombre": "repartir.cpp",
+        "huella": "a366cc5cfce1c94bfe591aab2cc9c3f7ac98f5affe6d0a9b667d0015e9c0c404"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T08:54:45.020Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1399,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 51.97
+  },
+  "pasos": [
+    {
+      "id": "sin-vigilar",
+      "orden": "g++ -std=c++23 -O2 repartir.cpp -o r && ./r",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1 2 3\n",
+      "errores": ""
+    },
+    {
+      "id": "relajado",
+      "orden": "set -o pipefail; g++ -std=c++23 -O1 -g -fsanitize=thread -DAL_SOLTAR=std::memory_order::relaxed repartir.cpp -o r && ./r 2>&1 >/dev/null | grep -E 'WARNING|of size|repartir.cpp:' | head -6 | sed 's/ (r+0x.*//; s/<lambda().*const/{lambda}/; s|/[^ ]*/||' >&2",
+      "codigoDeSalida": 66,
+      "senal": null,
+      "salida": "",
+      "errores": "WARNING: ThreadSanitizer: data race (pid=‹pid›)\n  Read of size 4 at ‹A› by main thread:\n    #7 Datos::~Datos() repartir.cpp:12\n    #10 main repartir.cpp:20\n  Previous write of size 4 at ‹A› by thread T1:\n    #0 operator() repartir.cpp:19\n"
+    },
+    {
+      "id": "acq-rel",
+      "orden": "g++ -std=c++23 -O1 -g -fsanitize=thread -DAL_SOLTAR=std::memory_order::acq_rel repartir.cpp -o r && ./r 2>&1",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1 2 3\n",
+      "errores": ""
+    },
+    {
+      "id": "con-valla",
+      "orden": "set -o pipefail; g++ -std=c++23 -O1 -g -fsanitize=thread repartir.cpp -o r 2>&1 | grep -m1 -o 'warning: .*' >&2; ./r 2>&1 >/dev/null | grep -E 'WARNING|of size|repartir.cpp:' | head -6 | sed 's/ (r+0x.*//; s/<lambda().*const/{lambda}/; s|/[^ ]*/||' >&2",
+      "codigoDeSalida": 66,
+      "senal": null,
+      "salida": "",
+      "errores": "warning: ‘atomic_thread_fence’ is not supported with ‘-fsanitize=thread’ [-Wtsan]\nWARNING: ThreadSanitizer: data race (pid=‹pid›)\n  Read of size 4 at ‹A› by main thread:\n    #7 Datos::~Datos() repartir.cpp:12\n    #10 main repartir.cpp:20\n  Previous write of size 4 at ‹A› by thread T1:\n    #0 operator() repartir.cpp:19\n"
+    }
+  ]
+}

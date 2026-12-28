@@ -1,0 +1,51 @@
+{
+  "id": "herencia-multiple-y-rtti/conversiones",
+  "huella": "a60fb9002d563971424f2dfff0875eda155eb8131384a33c272c4c2983071465",
+  "huellas": {
+    "manifiesto": "018a2474177fb85cb031c7399f6458abc7aa5703891c98cf71f1e00b1c969e68",
+    "archivos": [
+      {
+        "nombre": "conversiones.cpp",
+        "huella": "03d4c175bf67d88907e293e73e48e86bfac2a67873094d011ab0d83c92e47a7d"
+      },
+      {
+        "nombre": "traducir.cpp",
+        "huella": "4bf8a324c1cfb85c9ae9ceb54ede764eef9c578f48d6955b274856e274d7e34d"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T09:30:57.960Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "objdump": "GNU objdump (GNU Binutils for Ubuntu) 2.46"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra conversiones.cpp -o conversiones && ./conversiones",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "la celda ya no está al día\neste nodo no escucha\npor referencia, std::bad_cast\n¿empieza en el mismo sitio? sí\n",
+      "errores": ""
+    },
+    {
+      "id": "gcc",
+      "orden": "g++ -std=c++23 -O2 -c traducir.cpp && objdump -d -M intel --no-show-raw-insn -r -C traducir.o | sed -n '/<de_lado/,/__dynamic_cast/p;/<al_principio/,/ret/p'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0000000000000030 <de_lado(Nodo*)>:\n  30:\tendbr64\n  34:\ttest   rdi,rdi\n  37:\tje     58 <de_lado(Nodo*)+0x28>\n  39:\tmov    rcx,0xfffffffffffffffe\n  40:\tlea    rdx,[rip+0x0]        # 47 <de_lado(Nodo*)+0x17>\n\t\t\t43: R_X86_64_PC32\ttypeinfo for Observador-0x4\n  47:\tlea    rsi,[rip+0x0]        # 4e <de_lado(Nodo*)+0x1e>\n\t\t\t4a: R_X86_64_PC32\ttypeinfo for Nodo-0x4\n  4e:\tjmp    53 <de_lado(Nodo*)+0x23>\n\t\t\t4f: R_X86_64_PLT32\t__dynamic_cast-0x4\n0000000000000060 <al_principio(Observador*)>:\n  60:\tendbr64\n  64:\ttest   rdi,rdi\n  67:\tje     78 <al_principio(Observador*)+0x18>\n  69:\tmov    rax,QWORD PTR [rdi]\n  6c:\tadd    rdi,QWORD PTR [rax-0x10]\n  70:\tmov    rax,rdi\n  73:\tret\n",
+      "errores": ""
+    },
+    {
+      "id": "final",
+      "orden": "clang++ -std=c++23 -O2 -c traducir.cpp && objdump -d -M intel --no-show-raw-insn -r -C traducir.o | sed -n '/<a_una_final/,/ret/p'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0000000000000070 <a_una_final(Nodo*)>:\n  70:\ttest   rdi,rdi\n  73:\tje     88 <a_una_final(Nodo*)+0x18>\n  75:\tmov    rax,rdi\n  78:\tmov    rcx,QWORD PTR [rip+0x0]        # 7f <a_una_final(Nodo*)+0xf>\n\t\t\t7b: R_X86_64_REX_GOTPCRELX\tvtable for Hoja-0x4\n  7f:\tadd    rcx,0x10\n  83:\tcmp    QWORD PTR [rdi],rcx\n  86:\tje     8a <a_una_final(Nodo*)+0x1a>\n  88:\txor    eax,eax\n  8a:\tret\n",
+      "errores": ""
+    }
+  ]
+}

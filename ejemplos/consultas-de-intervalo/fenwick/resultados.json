@@ -1,0 +1,29 @@
+{
+  "id": "consultas-de-intervalo/fenwick",
+  "huella": "cb854419fc78f924ed44e2379e1750d18e8fb53e43489abb803b53ea5c369ad5",
+  "huellas": {
+    "manifiesto": "05241e8b2debe0a0d547b2d2996430d9568be08ce5e73fc9e6c97b8aa89f86b9",
+    "archivos": [
+      {
+        "nombre": "fenwick.py",
+        "huella": "c31cca67d7be363b41c5d40aa4de8d20c289e5f1db25995101d21eee9a23b9c6"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T15:31:25.704Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "fenwick",
+      "orden": "python3 fenwick.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "casilla  en binario  guarda la suma de\n      1       00001   1\n      2       00010   1 a 2\n      3       00011   3\n      4       00100   1 a 4\n      5       00101   5\n      6       00110   5 a 6\n      7       00111   7\n      8       01000   1 a 8\n      9       01001   9\n     10       01010   9 a 10\n     11       01011   11\n     12       01100   9 a 12\n     13       01101   13\n     14       01110   13 a 14\n     15       01111   15\n     16       10000   1 a 16\n\nsumar los 13 primeros: 13 12 8\ncambiar el 5:          5 6 8 16\n\ncon 525600 casillas, sumar mira como mucho 19\ny cambiar una toca como mucho 20\n",
+      "errores": ""
+    }
+  ]
+}

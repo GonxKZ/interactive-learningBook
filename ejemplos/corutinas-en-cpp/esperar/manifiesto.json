@@ -1,0 +1,33 @@
+{
+  "id": "corutinas-en-cpp/esperar",
+  "titulo": "Las tres preguntas de co_await",
+  "archivos": [
+    "reloj.cpp",
+    "dos-tipos.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Una espera que para y otra que no",
+      "orden": "g++ -std=c++23 -Wall -Wextra reloj.cpp -o reloj && ./reloj",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "ha llegado un 42"
+        }
+      }
+    },
+    {
+      "id": "bool",
+      "titulo": "Arrepentirse de parar",
+      "orden": "g++ -std=c++23 -Wall -Wextra dos-tipos.cpp -o dos-tipos && ./dos-tipos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Luis entra"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

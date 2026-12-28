@@ -1,0 +1,66 @@
+{
+  "id": "enlazador/debil",
+  "titulo": "Un nombre que cede y otro que puede faltar",
+  "archivos": [
+    "motor.c",
+    "propio.c"
+  ],
+  "pasos": [
+    {
+      "id": "solo",
+      "titulo": "El motor solo",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 -c motor.c propio.c\ngcc motor.o -o programa && ./programa",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "nadie graba"
+        }
+      }
+    },
+    {
+      "id": "nombres",
+      "titulo": "Sus símbolos",
+      "orden": "nm motor.o | grep -E ' (nombre|graba|main|puts)$'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "w graba"
+        }
+      }
+    },
+    {
+      "id": "con-propio",
+      "titulo": "Con otro objeto",
+      "orden": "gcc motor.o propio.o -o programa && ./programa",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "grabado el paso 1"
+        }
+      }
+    },
+    {
+      "id": "en-biblioteca",
+      "titulo": "Con el mismo objeto dentro de una biblioteca",
+      "orden": "ar rcs libpropio.a propio.o\ngcc motor.o libpropio.a -o programa && ./programa",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "nadie graba"
+        }
+      }
+    },
+    {
+      "id": "entera",
+      "titulo": "Con la biblioteca entera",
+      "orden": "gcc motor.o -Wl,--whole-archive libpropio.a -Wl,--no-whole-archive \\\n  -o programa && ./programa",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "grabado el paso 1"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

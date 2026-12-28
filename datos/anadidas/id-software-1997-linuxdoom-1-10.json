@@ -6,7 +6,7 @@
   "first_year": 1997,
   "edition": "copia de id Software en GitHub, commit a77dfb96cb91",
   "opened": "2026-12-23",
-  "chapters": ["bucle-del-juego"],
+  "chapters": ["bucle-del-juego", "tres-dimensiones-sin-gpu"],
   "category": "especificacion",
   "topic_folder": "15_videojuegos_motores_dod_y_ecs",
   "subtopics": ["DOOM", "bucle de juego", "lockstep", "grabaciones"],

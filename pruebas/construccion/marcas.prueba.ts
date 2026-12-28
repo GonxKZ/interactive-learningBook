@@ -38,9 +38,30 @@ describe('las marcas de los textos que van en un atributo', () => {
     expect(paginas.flatMap(marcasSueltas)).toEqual([]);
   });
 
+  const pagina = (dentro: string, titulo = '') =>
+    marcasSueltas(`<html><head><title>${titulo}</title></head><body>${dentro}</body></html>`);
+
+  it('en un dibujo, dos asteriscos delante de un nombre son un puntero a un puntero', () => {
+    expect(pagina('<svg><text>**p = 5;</text><text> **p </text></svg>')).toEqual([]);
+    expect(pagina('<a href="#p" class="nombre" data-senala="p" aria-hidden="true"> **p </a>')).toEqual([]);
+    expect(pagina('<svg><text>**así**</text><text>`p`</text></svg>')).toEqual(['**así**', '`p`']);
+    expect(pagina('<p>**p = 5;</p>')).toEqual(['**p = 5;']);
+  });
+
+  it('en un dibujo, un asterisco que no toca ninguna palabra no abre una cursiva', () => {
+    expect(pagina('<svg><text>Accept: */*</text><text>2 * 3 * 4</text></svg>')).toEqual([]);
+    expect(pagina('<svg><text>*así*</text><text>**así**</text></svg>')).toEqual(['*así*', '**así**']);
+  });
+
+  it('en un dibujo, un atributo de C++ no es un término sin enlazar', () => {
+    expect(pagina('<svg><text>[[nodiscard]]</text><text>[[likely]] si</text></svg>')).toEqual([]);
+    expect(pagina('<svg><text>[[puntero]]</text></svg><p>[[nodiscard]]</p>')).toEqual([
+      '[[puntero]]',
+      '[[nodiscard]]',
+    ]);
+  });
+
   it('una marca suelta se encuentra donde se lee, y no dentro del código', () => {
-    const pagina = (dentro: string, titulo = '') =>
-      marcasSueltas(`<html><head><title>${titulo}</title></head><body>${dentro}</body></html>`);
     expect(pagina('<p>Al `recibir`</p>')).toEqual(['Al `recibir`']);
     expect(pagina('<p aria-label="Al `recibir`">Al recibir</p>')).toEqual(['Al `recibir`']);
     expect(pagina('<a data-lugar="§3, `-Wall`">C23</a>')).toEqual(['§3, `-Wall`']);
@@ -54,5 +75,9 @@ describe('las marcas de los textos que van en un atributo', () => {
     expect(pagina('<p>En Bash, <code>`date`</code></p><script>`a`</script><pre>`b`</pre>')).toEqual([]);
     expect(pagina('<textarea>.text : { *(.text*) }</textarea>')).toEqual([]);
     expect(pagina('<p>[14, p. 17, [K65]]</p><p>S* y R*, dirty_*, 3 * 4 * 5</p>')).toEqual([]);
+    expect(
+      pagina('<p>m · log* n, y sale log**:</p><p>Para log** es igual, y con log**, también.</p>'),
+    ).toEqual([]);
+    expect(pagina('<p>pegada**así**</p><p>o ** abierta</p>')).toEqual(['pegada**así**', 'o ** abierta']);
   });
 });

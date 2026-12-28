@@ -1,0 +1,32 @@
+{
+  "id": "traits-y-sfinae/primos",
+  "titulo": "Un programa que no se ejecuta",
+  "determinista": true,
+  "archivos": [
+    "primos.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "primos",
+      "titulo": "Lo que dice GCC",
+      "orden": "g++ -std=c++23 -c primos.cpp 2>&1 | grep error:",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Primo<19>"
+        }
+      }
+    },
+    {
+      "id": "primos-clang",
+      "titulo": "Lo que dice Clang",
+      "orden": "clang++ -std=c++23 -c primos.cpp 2>&1 | grep error:",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Primo<19>"
+        }
+      }
+    }
+  ]
+}

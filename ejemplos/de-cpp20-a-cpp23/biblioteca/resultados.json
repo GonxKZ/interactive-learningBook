@@ -1,0 +1,50 @@
+{
+  "id": "de-cpp20-a-cpp23/biblioteca",
+  "huella": "0bc3a0999d10a6efd5e4b5242f9648e07aa247a0108d940b440d3a1005c415b1",
+  "huellas": {
+    "manifiesto": "0d76a95d169bd9e7fc9d4a665588d05c503df2b7ac7f44639701f72b4ddf82f3",
+    "archivos": [
+      {
+        "nombre": "vistas.cpp",
+        "huella": "28968f0b02df5f98b24838780a7f58c1799f4071d0fd4db3635f4d13e47cc546"
+      },
+      {
+        "nombre": "vida.cpp",
+        "huella": "5b06c3327f5c44deeb0bab316cef7a4a47683de67dfee5480cf41b15eeb6257f"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T13:08:54.428Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "gcc",
+      "orden": "g++ -std=c++23 -Wall -Wextra vistas.cpp -o vistas && ./vistas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "lunes: 12 grados\nmartes: 14 grados\nde dos en dos: [[12, 14], [9, 11], [15]]\nde un día a otro: [2, -5, 2, 4]\nlunes, martes, miércoles, jueves, viernes\n{\"jueves\": 11, \"lunes\": 12, \"martes\": 14, \"miércoles\": 9, \"viernes\": 15}\n",
+      "errores": ""
+    },
+    {
+      "id": "clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra vistas.cpp -o vistas && ./vistas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "lunes: 12 grados\nmartes: 14 grados\nde dos en dos: [[12, 14], [9, 11], [15]]\nde un día a otro: [2, -5, 2, 4]\nlunes, martes, miércoles, jueves, viernes\n{\"jueves\": 11, \"lunes\": 12, \"martes\": 14, \"miércoles\": 9, \"viernes\": 15}\n",
+      "errores": ""
+    },
+    {
+      "id": "vida",
+      "orden": "g++ -std=c++23 -fno-diagnostics-show-caret -c vida.cpp 2>&1 | grep -m 1 error; exit 1",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "vida.cpp:9:55: error: ‘start_lifetime_as’ is not a member of ‘std’\n",
+      "errores": ""
+    }
+  ]
+}

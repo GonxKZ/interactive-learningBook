@@ -64,3 +64,16 @@ test('el autor puede decir que ahí no es el término, por su nombre o tal como 
     await consejos('Hay punteros colgantes.', '{/* sin enlazar: otra cosa, punteros colgantes */}'),
   ).toEqual([]);
 });
+
+test('con unos capítulos elegidos, solo se buscan sus consejos, y lo demás se dice igual', async () => {
+  const original = await readFile(join(LIMPIO, CAPITULO), 'utf8');
+  await writeFile(join(raiz, CAPITULO), `${original}\nHay punteros colgantes y un <T id="nada">nada</T>.\n`);
+  const lectura = await leerContenido(biblioteca, { raiz });
+  const de = (elegidos: ReadonlySet<string> | null): readonly string[] =>
+    revisarContenido(lectura, biblioteca, { elegidos })
+      .hallazgos.map(({ clase }) => clase)
+      .sort();
+  expect(de(null)).toEqual(['error', 'repasar']);
+  expect(de(new Set(['ambito']))).toEqual(['error', 'repasar']);
+  expect(de(new Set(['sin-escribir']))).toEqual(['error']);
+});

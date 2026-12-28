@@ -1,0 +1,73 @@
+{
+  "id": "nombres-dependientes/menor-que",
+  "titulo": "Un menor que abre una lista",
+  "determinista": true,
+  "archivos": [
+    "ficha.cpp",
+    "tres.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ficha",
+      "titulo": "Fuera y dentro de una plantilla, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra ficha.cpp -o ficha && ./ficha",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "31\nAna"
+        }
+      }
+    },
+    {
+      "id": "ficha-clang",
+      "titulo": "Fuera y dentro de una plantilla, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra ficha.cpp -o ficha && ./ficha",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "31\nAna"
+        }
+      }
+    },
+    {
+      "id": "sin",
+      "titulo": "Sin `template`, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DSIN ficha.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "expected ‘template’ keyword before dependent template name"
+      }
+    },
+    {
+      "id": "sin-clang",
+      "titulo": "Sin `template`, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DSIN ficha.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "missing 'template' keyword prior to dependent template name 'campo'"
+      }
+    },
+    {
+      "id": "tres",
+      "titulo": "Con punto, con flecha y con dos puntos, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra tres.cpp -o tres && ./tres",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "9 7 0"
+        }
+      }
+    },
+    {
+      "id": "tres-clang",
+      "titulo": "Con punto, con flecha y con dos puntos, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra tres.cpp -o tres && ./tres",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "9 7 0"
+        }
+      }
+    }
+  ]
+}

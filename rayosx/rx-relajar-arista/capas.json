@@ -1,0 +1,16 @@
+{"id":"rx-relajar-arista","huella":"08431a9635b4073b0afdc0fed379bb75146339f7136045699bd5f81d7879fef1","huellas":{"manifiesto":"8ac01c188c707047d11d24282747f00a315f73fb688f97a2b115a340beaa5287","archivos":[{"nombre":"relajar.cpp","huella":"86e82ac802900297549b2cb908ceceb6567149783fdaed9b293e0c9439c1f559"}]},"generado":"2026-12-23T15:05:31.639Z","herramientas":{"g++":"g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0","glibc":"ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43","linux":"Linux 7.0.0-48-generic"},"capas":[
+{"id":"gcc-o2","profundidad":"ensamblador","variante":"x86-64 · GCC 15.2 · -O2 -fcf-protection=none","gramatica":"asm","procedencia":{"clase":"generada","orden":"g++ -std=c++23 -O2 -fcf-protection=none -S -o - relajar.cpp"},"lineas":[
+{"texto":"_Z7relajarR4ColaPjjjj:","origenes":[{"linea":7,"columna":1,"lineaFinal":7,"columnaFinal":109}]},
+{"texto":"\tmovq\t%rsi, %rax","origenes":[{"linea":7,"columna":110,"lineaFinal":7,"columnaFinal":111}]},
+{"texto":"\tleal\t(%rdx,%rcx), %esi","origenes":[{"linea":8,"columna":5,"lineaFinal":8,"columnaFinal":49}]},
+{"texto":"\tmovl\t%r8d, %edx","origenes":[{"linea":9,"columna":24,"lineaFinal":9,"columnaFinal":25}]},
+{"texto":"\tleaq\t(%rax,%rdx,4), %rax","origenes":[{"linea":9,"columna":18,"lineaFinal":9,"columnaFinal":26}]},
+{"texto":"\tcmpl\t(%rax), %esi","origenes":[{"linea":9,"columna":5,"lineaFinal":9,"columnaFinal":7}]},
+{"texto":"\tjb\t.L4","origenes":[{"linea":9,"columna":5,"lineaFinal":9,"columnaFinal":7}]},
+{"texto":"\tret","origenes":[{"linea":12,"columna":1,"lineaFinal":12,"columnaFinal":2}]},
+{"texto":".L4:","origenes":[]},
+{"texto":"\tmovl\t%esi, (%rax)","origenes":[{"linea":10,"columna":5,"lineaFinal":10,"columnaFinal":21}]},
+{"texto":"\tmovl\t%r8d, %edx","origenes":[{"linea":11,"columna":5,"lineaFinal":11,"columnaFinal":26}]},
+{"texto":"\tjmp\t_Z5meterR4Colajj@PLT","origenes":[{"linea":11,"columna":5,"lineaFinal":11,"columnaFinal":26}]}
+]}
+]}

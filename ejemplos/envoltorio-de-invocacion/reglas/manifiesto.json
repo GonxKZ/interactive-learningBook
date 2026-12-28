@@ -1,0 +1,55 @@
+{
+  "id": "envoltorio-de-invocacion/reglas",
+  "titulo": "Lo que hace std::invoke en cada caso",
+  "determinista": true,
+  "archivos": [
+    "siete.cpp",
+    "invoke-r.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "siete",
+      "titulo": "Con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra siete.cpp -o siete && ./siete",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "41\n41\n41\n19\n19\n40"
+        }
+      }
+    },
+    {
+      "id": "siete-clang",
+      "titulo": "Con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra siete.cpp -o siete && ./siete",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "41\n41\n41\n19\n19\n40"
+        }
+      }
+    },
+    {
+      "id": "invoke-r",
+      "titulo": "Con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra invoke-r.cpp -o invoke-r && ./invoke-r",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "3.5\n3"
+        }
+      }
+    },
+    {
+      "id": "invoke-r-clang",
+      "titulo": "Con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra invoke-r.cpp -o invoke-r && ./invoke-r",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "3.5\n3"
+        }
+      }
+    }
+  ]
+}

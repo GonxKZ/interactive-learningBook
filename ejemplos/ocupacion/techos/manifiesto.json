@@ -1,0 +1,25 @@
+{
+  "id": "ocupacion/techos",
+  "titulo": "La velocidad máxima según las cuentas que se hacen con cada byte",
+  "archivos": [
+    "techos.cu"
+  ],
+  "pasos": [
+    {
+      "id": "medir",
+      "titulo": "Con los datos en la memoria, en la L2 y en la L1",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 techos.cu -o techos && ./techos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^ +512\\.0 +\\d"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 4096
+      }
+    }
+  ],
+  "determinista": false
+}

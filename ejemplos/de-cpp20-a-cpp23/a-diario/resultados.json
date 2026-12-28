@@ -1,0 +1,42 @@
+{
+  "id": "de-cpp20-a-cpp23/a-diario",
+  "huella": "5e3c5a0d598d5c96e1f967a829e4eb0dd4da99a26d550f69035b3c89750cb10e",
+  "huellas": {
+    "manifiesto": "dd26291d414894de3273de7790314719dfd82f339c430bf9f915de67455726ec",
+    "archivos": [
+      {
+        "nombre": "diario.cpp",
+        "huella": "1770a3712210aa409f507d003328b93b88e9c4ee631655d01b665a67159dea60"
+      },
+      {
+        "nombre": "formato.cpp",
+        "huella": "e586336bb5aea94d35ceb3e4d9362686735a9fb602bef8cfcaeda80d5bb9148f"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T13:16:48.396Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++20 -Wall -Wextra diario.cpp -o diario && ./diario",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "día 02 noche    Marta\ndía 04 mañana   Ana\ndía 04 tarde    Luis\n[int main():58] 1 por la tarde entre las dos últimas\n",
+      "errores": ""
+    },
+    {
+      "id": "formato",
+      "orden": "clang++ -std=c++20 -fno-caret-diagnostics -c formato.cpp 2>&1 | grep error:; exit 1",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "formato.cpp:6:24: error: call to consteval function 'std::basic_format_string<char, const std::basic_string<char> &>::basic_format_string<char[12]>' is not a constant expression\n",
+      "errores": ""
+    }
+  ]
+}

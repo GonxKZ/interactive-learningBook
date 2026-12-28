@@ -1,0 +1,73 @@
+{
+  "id": "fallos-bizantinos/pbft",
+  "huella": "9e5fff29b8baf100f29a36cf6af890f77efe849025228adc0ed568080e0e4e46",
+  "huellas": {
+    "manifiesto": "7420602fdad17393a0cf41b291bf12e84e79cb926b9217239a9bbec0c716cbaf",
+    "archivos": [
+      {
+        "nombre": "replica.py",
+        "huella": "1db46710d70b0154c2ed42a688b7574d8d2ac3e03601703339aaf89c4b49afb0"
+      },
+      {
+        "nombre": "normal.py",
+        "huella": "f2b57bb166121e90ee37e07ca0e201a6ff5e5b76fdcc68c4a8a5bb36d5547a43"
+      },
+      {
+        "nombre": "explora.py",
+        "huella": "704e76376dbcdc2290c4aa76a88225c3a995aeee7fdf6ef24efbc5a3bbcbb56d"
+      },
+      {
+        "nombre": "cinco.py",
+        "huella": "3bf9436d36d5ebffa64d33c54992d50a21d22bae073cbf58f59390f1ab3cb8c2"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:11:58.406Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "fases",
+      "orden": "python3 normal.py fases",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "con cuatro copias\n  cliente        1\n  propone        3\n  prepara        9\n  confirma      12\n  respuesta      4\n  en total      29\n",
+      "errores": ""
+    },
+    {
+      "id": "cuantos",
+      "orden": "python3 normal.py cuantos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "averiadas   si mienten          si solo se paran\n            copias   mensajes   copias   mensajes\n        1        4         29        3          6\n        2        7         92        5         10\n        3       10        191        7         14\n        4       13        326        9         18\n       10       31       1892       21         42\n",
+      "errores": ""
+    },
+    {
+      "id": "quita",
+      "orden": "python3 explora.py cuantas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                              historias  se aplica  acaban mal\ntodas las reglas                   8000       3159           0\ntres copias, y bastan dos          2000       1908          24\ncuatro copias, y bastan dos        2000       1937          37\nsin la fase de confirmar           2000       1850          30\ncambios de vista sin pruebas       2000        793           4\n",
+      "errores": ""
+    },
+    {
+      "id": "sin-confirmar",
+      "orden": "python3 explora.py 'sin la fase de confirmar'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "sin la fase de confirmar. El traidor es C2\n      vista\n  C0  0   se cansa de esperar\n  C3  0   recibe de C0 «propone A»\n  C3  0   se cansa de esperar\n  C3  1   se cansa de esperar\n  C0  1   se cansa de esperar\n  C0  2   recibe de C2 «propone B»\n  C1  0   recibe de C0 «propone A»\n  C1  0   recibe de C3 «prepara A»\n          y aplica A\n  C3  2   recibe de C2 «propone B»\n  C0  2   recibe de C3 «prepara B»\n          y aplica B\n",
+      "errores": ""
+    },
+    {
+      "id": "cinco",
+      "orden": "python3 cinco.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "si hacen falta 3 de 5\n  C1  aplica A\n  C2  aplica A\n  C3  aplica B\n  C4  aplica B\nsi hacen falta 4 de 5\n  C1  aplica nada\n  C2  aplica nada\n  C3  aplica nada\n  C4  aplica nada\n",
+      "errores": ""
+    }
+  ]
+}

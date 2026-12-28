@@ -11,6 +11,8 @@ import { cambiadosDesde } from './elegir.ts';
 import { alcanzados, idDe, lectorDeImportados } from './mesas-afectadas.ts';
 
 const PRUEBA = 'pruebas/navegador/vistas.navegador.ts';
+/** La otra prueba que va mesa por mesa. Lo demás que usa es lo del libro, y ya lo alcanza la primera. */
+const LA_DEL_SITIO = ['pruebas/navegador/sitio-de-tu-historia.navegador.ts', 'pruebas/laboratorio/sitio.ts'];
 /** De donde sale un dibujo: el motor, la vista y su hoja de estilos, que nadie importa. */
 const ENTRADAS = [
   'src/domain/laboratorios/*/*/mesa.ts',
@@ -27,7 +29,7 @@ const NO_DIBUJA = [
   /\/_pruebas\//u,
 ];
 /** Aquí todo se importa por su nombre: a lo que no llega ningún dibujo no lo usa ninguno. */
-const SOLO_SE_IMPORTA = /^src\/(?:domain|application)\/.*\.ts$/u;
+const SOLO_SE_IMPORTA = /^src\/(?:domain|application|ui\/evidencia\/ejecucion)\/.*\.ts$/u;
 
 export interface Encargo {
   readonly cuales: 'todos' | readonly string[];
@@ -79,7 +81,7 @@ export function dibujosAfectadosPor(cambiados: readonly string[]): Encargo {
     archivos: alcanzados(entrada, importadosPor),
   }));
   const { cuales, porque } = dibujosAfectados(cambiados, {
-    loUsaLaPrueba: (ruta) => deLaPrueba.has(ruta),
+    loUsaLaPrueba: (ruta) => deLaPrueba.has(ruta) || LA_DEL_SITIO.includes(ruta),
     llegan: (ruta) => alcances.flatMap(({ id, archivos }) => (archivos.has(ruta) ? id : [])),
   });
   if (cuales === 'todos') return { cuales, porque };

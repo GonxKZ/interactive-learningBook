@@ -1,0 +1,37 @@
+{
+  "id": "mas-alla-de-cuda/directivas",
+  "huella": "2c4fd90f85d553c7a7f8ae67d3236a0f90d91d2c4443a6636356135ec3726d36",
+  "huellas": {
+    "manifiesto": "09f1910b586f05aae946011a0a39e0e0c7c71ee87d1cdabb1e82acaef87eccaa",
+    "archivos": [
+      {
+        "nombre": "sitio.c",
+        "huella": "6d8f4a05030c7eafd5fd0e68673d19df97122dd394ef734ddbdc6a1fa097fa51"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T15:03:21.744Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "sitio",
+      "orden": "gcc -std=c23 -O2 -Wall -Wextra -fopenmp sitio.c -o sitio && ./sitio",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "sumas mal: 0\nGPU que ve OpenMP: 0\nel bucle ha ido a la CPU\n",
+      "errores": ""
+    },
+    {
+      "id": "obligado",
+      "orden": "gcc -std=c23 -O2 -Wall -Wextra -fopenmp sitio.c -o sitio\nOMP_TARGET_OFFLOAD=mandatory ./sitio 2>&1",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "\nlibgomp: OMP_TARGET_OFFLOAD is set to MANDATORY, but only the host device is available\n",
+      "errores": ""
+    }
+  ]
+}

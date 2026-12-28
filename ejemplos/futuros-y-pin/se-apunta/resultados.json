@@ -1,0 +1,42 @@
+{
+  "id": "futuros-y-pin/se-apunta",
+  "huella": "77773e45255da052f4c867f0b02d642e75d6642fa69cb400fad22457909f4a0d",
+  "huellas": {
+    "manifiesto": "a808f6b395aaf9a72638782ec5872b850f28653151341af4765245d33eadefb6",
+    "archivos": [
+      {
+        "nombre": "se-apunta.rs",
+        "huella": "cc266a95f3802ff5006bc587604d2401884d1fe3895eea829f05400f3045f973"
+      },
+      {
+        "nombre": "rompe.rs",
+        "huella": "e13278b8ea430c1931ff442c2f51647e3f51a322da89756dfe4cbb21254e0879"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T08:11:28.244Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)",
+    "valgrind": "valgrind-3.26.0"
+  },
+  "pasos": [
+    {
+      "id": "mover",
+      "orden": "rustc --edition 2024 se-apunta.rs && ./se-apunta",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "antes:   true\ndespués: false\n¿se ha ido más de cien bytes? true\n",
+      "errores": ""
+    },
+    {
+      "id": "rompe",
+      "orden": "rustc --edition 2024 rompe.rs && valgrind ./rompe 2>&1 | grep -m 2 -E 'Invalid read|bytes inside' | sed -E 's/==[0-9]+== *//; s/Address 0x[0-9a-f]+/Address …/'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Invalid read of size 1\nAddress … is 18 bytes inside a block of size 112 free'd\n",
+      "errores": ""
+    }
+  ]
+}

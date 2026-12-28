@@ -1,0 +1,45 @@
+{
+  "id": "cpp26/ejercicios",
+  "huella": "c3abb6f7f1f431e7abb602397c9823fc870965f60361ad84974f318d6e61fb9d",
+  "huellas": {
+    "manifiesto": "06e2a3ec74613086b355c7b2be8bf67dd56c2f86b6491bbac4e21b0520dacb1e",
+    "archivos": [
+      {
+        "nombre": "emisores.hpp",
+        "huella": "740974f069fbeb14b6d88c2341c61ddf2dfe6135a27bcd83e9affd0a63839ada"
+      },
+      {
+        "nombre": "tope.cpp",
+        "huella": "0266b3db3c2c88d8498cfa150a1fdfe72650a51ac0283aaa37da2b4abd911b96"
+      },
+      {
+        "nombre": "recoger.cpp",
+        "huella": "0685ad4248d049770abff613ef56ec38da4e75c79046cde360e18d3f663b17f0"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T15:28:00.818Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "tope",
+      "orden": "for e in c++23 c++26; do g++ -std=$e -Wall -Wextra tope.cpp -o tope && ./tope; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "255, con una escrita aquí\n255, con la de la biblioteca, con el nombre viejo\n",
+      "errores": ""
+    },
+    {
+      "id": "recoger",
+      "orden": "g++ -std=c++26 -Wall -Wextra recoger.cpp -o recoger && ./recoger",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "200\n",
+      "errores": ""
+    }
+  ]
+}

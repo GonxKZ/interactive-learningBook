@@ -1,0 +1,13 @@
+{
+  "id": "compiladores-que-se-compilan/tres-maquinas",
+  "titulo": "Una suma para tres procesadores",
+  "archivos": ["suma.c", "main.c", "compila.sh", "ascii.c"],
+  "pasos": [
+    { "id": "tres", "titulo": "El mismo clang, tres destinos", "orden": "sh compila.sh", "espera": { "clase": "exito", "salida": { "contiene": "addw" } } },
+    { "id": "cuantos", "titulo": "Arquitecturas que sabe hacer este clang", "orden": "clang -print-target-triple && clang -print-targets | grep -c ' - '", "espera": { "clase": "exito", "salida": { "contiene": "x86_64" } } },
+    { "id": "gcc", "titulo": "La de gcc", "orden": "gcc -dumpmachine", "espera": { "clase": "exito", "salida": { "contiene": "x86_64-linux-gnu" } } },
+    { "id": "sistema", "titulo": "El mismo procesador con dos sistemas", "orden": "for destino in aarch64-linux-gnu arm64-apple-macos; do echo \"$destino: $(clang --target=$destino -O1 -S ascii.c -o - | grep -E 'wzr|ubfx')\"; done", "espera": { "clase": "exito", "salida": { "contiene": "ubfx" } } },
+    { "id": "enlazar", "titulo": "Un programa entero para AArch64", "orden": "clang --target=aarch64-linux-gnu suma.c main.c -o programa 2>&1 | grep -v '^clang'", "espera": { "clase": "exito", "salida": { "contiene": "aarch64linux" } } }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,40 @@
+{
+  "id": "patologias-concurrentes/contadores",
+  "huella": "6b53d49df810e730c39442a535a0a5d3b5fc729491087c9f0b8edf0720800959",
+  "huellas": {
+    "manifiesto": "56b6333f8206f4e2b71713e7f909ae51c898672f4d9d52994c556c72697780b6",
+    "archivos": [
+      {
+        "nombre": "cuentas.h",
+        "huella": "a4b01ccfb6d9c6c092da847460175b27bfdcb4692251b2638e25a1400120d471"
+      },
+      {
+        "nombre": "medir.cpp",
+        "huella": "426f4844b6b34ab31ba456236c6b61e1c1df41f2924ed45dd170a59a4f2bc858"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T11:39:14.731Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 52.18
+  },
+  "pasos": [
+    {
+      "id": "veces",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra medir.cpp -o medir && ./medir",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": " hilos    juntas    aparte   en un local\n     1       1.1       1.0          0.29\n     2       4.3       1.4          0.39\n     4       5.2       1.3          0.39\n     8      16.4       1.5          0.98\n",
+      "errores": ""
+    }
+  ]
+}

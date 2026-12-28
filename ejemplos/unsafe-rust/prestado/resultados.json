@@ -1,0 +1,86 @@
+{
+  "id": "unsafe-rust/prestado",
+  "huella": "9930210e06dee44aca0f8ab9ba7fcbf7346111a7c61991236570864eb1fe634d",
+  "huellas": {
+    "manifiesto": "81c7e2344cff1872f5fde2e9735a004dd6e89efdb2c1615e7c5be2ff69ee8fc4",
+    "archivos": [
+      {
+        "nombre": "primero.rs",
+        "huella": "3a3eac9531c8d46cedf334305d1d82ee89a1d1a9e0ec77b6202000629cbd6338"
+      },
+      {
+        "nombre": "lecturas.rs",
+        "huella": "8535abff400e0e19518cb27d218d7d258b4805854598618fa7a8b998ba14d314"
+      },
+      {
+        "nombre": "escribe.rs",
+        "huella": "9d49124de6c9150ca3d12c17b865ac3d4e4a782abab0908ab36955d908f08069"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:13:03.772Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "miri": "miri de rustc 1.103.0-nightly (7e1da703d 2026-12-22)",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "for f in primero lecturas escribe; do rustc --edition 2024 $f.rs -o d && rustc --edition 2024 -O $f.rs -o o && echo \"$f: $(./d) $(./o)\"; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "primero: [5, 10, 9, 4] [5, 10, 9, 4]\nlecturas: 10 10\nescribe: 2 1\n",
+      "errores": ""
+    },
+    {
+      "id": "primero-pila",
+      "orden": "miri primero.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error: Undefined Behavior: attempting a write access using <520> at alloc212[0x4], but that tag does not exist in the borrow stack for this location\n --> primero.rs:4:14\n  |\n4 |     unsafe { *p.add(1) = 10 };\n  |              ^^^^^^^^^^^^^^ this error occurs as part of an access at alloc212[0x4..0x8]\n  |\n  = help: this indicates a potential bug in the program: it performed an invalid operation, but the Stacked Borrows rules it violated are still experimental\n  = help: see https://github.com/rust-lang/unsafe-code-guidelines/blob/master/wip/stacked-borrows.md for further information\nhelp: <520> was created by a SharedReadWrite retag at offsets [0x0..0x4]\n --> primero.rs:3:23\n  |\n3 |     let p: *mut i32 = &mut notas[0];\n  |                       ^^^^^^^^^^^^^\n\nnote: some details are omitted, run with `MIRIFLAGS=-Zmiri-backtrace=full` for a verbose backtrace\n\nerror: aborting due to 1 previous error\n\n"
+    },
+    {
+      "id": "primero-arbol",
+      "orden": "miri -Zmiri-tree-borrows primero.rs",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[5, 10, 9, 4]\n",
+      "errores": ""
+    },
+    {
+      "id": "lecturas-pila",
+      "orden": "miri lecturas.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error: Undefined Behavior: attempting a read access using <521> at alloc212[0x0], but that tag does not exist in the borrow stack for this location\n --> lecturas.rs:6:20\n  |\n6 |     println!(\"{}\", *a + *b);\n  |                    ^^ this error occurs as part of an access at alloc212[0x0..0x4]\n  |\n  = help: this indicates a potential bug in the program: it performed an invalid operation, but the Stacked Borrows rules it violated are still experimental\n  = help: see https://github.com/rust-lang/unsafe-code-guidelines/blob/master/wip/stacked-borrows.md for further information\nhelp: <521> was created by a Unique retag at offsets [0x0..0x4]\n --> lecturas.rs:4:22\n  |\n4 |     let a = unsafe { &mut *p };\n  |                      ^^^^^^^\nhelp: <521> was later invalidated at offsets [0x0..0x4] by a Unique retag\n --> lecturas.rs:5:22\n  |\n5 |     let b = unsafe { &mut *p };\n  |                      ^^^^^^^\n\nnote: some details are omitted, run with `MIRIFLAGS=-Zmiri-backtrace=full` for a verbose backtrace\n\nerror: aborting due to 1 previous error\n\n"
+    },
+    {
+      "id": "lecturas-arbol",
+      "orden": "miri -Zmiri-tree-borrows lecturas.rs",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "10\n",
+      "errores": ""
+    },
+    {
+      "id": "escribe-pila",
+      "orden": "miri escribe.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error: Undefined Behavior: trying to retag from <521> for Unique permission at alloc212[0x0], but that tag does not exist in the borrow stack for this location\n  --> escribe.rs:2:8\n   |\n 2 | fn dos(a: &mut i32, b: &mut i32) -> i32 {\n   |        ^ this error occurs as part of function-entry retag at alloc212[0x0..0x4]\n   |\n   = help: this indicates a potential bug in the program: it performed an invalid operation, but the Stacked Borrows rules it violated are still experimental\n   = help: see https://github.com/rust-lang/unsafe-code-guidelines/blob/master/wip/stacked-borrows.md for further information\nhelp: <521> was created by a SharedReadWrite retag at offsets [0x0..0x4]\n  --> escribe.rs:12:33\n   |\n12 |     println!(\"{}\", unsafe { dos(&mut *p, &mut *p) });\n   |                                 ^^^^^^^\nhelp: <521> was later invalidated at offsets [0x0..0x4] by a Unique retag\n  --> escribe.rs:12:42\n   |\n12 |     println!(\"{}\", unsafe { dos(&mut *p, &mut *p) });\n   |                                          ^^^^^^^\n   = note: stack backtrace:\n           0: dos\n               at escribe.rs:2:8: 2:9\n           1: main\n               at escribe.rs:12:29: 12:50\n\nnote: some details are omitted, run with `MIRIFLAGS=-Zmiri-backtrace=full` for a verbose backtrace\n\nerror: aborting due to 1 previous error\n\n"
+    },
+    {
+      "id": "escribe-arbol",
+      "orden": "miri -Zmiri-tree-borrows escribe.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error: Undefined Behavior: write access through <500> at alloc212[0x0] is forbidden\n --> escribe.rs:3:5\n  |\n3 |     *a = 1;\n  |     ^^^^^^ Undefined Behavior occurred here\n  |\n  = help: this indicates a potential bug in the program: it performed an invalid operation, but the Tree Borrows rules it violated are still experimental\n  = help: see https://github.com/rust-lang/unsafe-code-guidelines/blob/master/wip/tree-borrows.md for further information\n  = help: the accessed tag <500> has state Reserved (conflicted) which forbids this child write access\nhelp: the accessed tag <500> was created here, in the initial state Reserved\n --> escribe.rs:2:8\n  |\n2 | fn dos(a: &mut i32, b: &mut i32) -> i32 {\n  |        ^\nhelp: the accessed tag <500> later transitioned to Reserved (conflicted) due to a reborrow (acting as a foreign read access) at offsets [0x0..0x4]\n --> escribe.rs:2:21\n  |\n2 | fn dos(a: &mut i32, b: &mut i32) -> i32 {\n  |                     ^\n  = help: this transition corresponds to a temporary loss of write permissions until function exit\n  = note: stack backtrace:\n          0: dos\n              at escribe.rs:3:5: 3:11\n          1: main\n              at escribe.rs:12:29: 12:50\n\nnote: some details are omitted, run with `MIRIFLAGS=-Zmiri-backtrace=full` for a verbose backtrace\n\nerror: aborting due to 1 previous error\n\n"
+    }
+  ]
+}

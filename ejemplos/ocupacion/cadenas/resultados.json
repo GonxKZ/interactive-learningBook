@@ -1,0 +1,37 @@
+{
+  "id": "ocupacion/cadenas",
+  "huella": "b3291921f440d15aab61d7cad1b70dda714dd156793a5847f767c2ce39abd402",
+  "huellas": {
+    "manifiesto": "600d656224b261d7632a4808189e18ae116d22699abee61bea3166ff13b2a2c5",
+    "archivos": [
+      {
+        "nombre": "cadenas.cu",
+        "huella": "1fddfdeef1a62d7c3cab8cbe1c59e038f0c3964ff675a337e03a41a4de731d50"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T08:44:57.496Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1398,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 30.63
+  },
+  "pasos": [
+    {
+      "id": "medir",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 cadenas.cu -o cadenas && ./cadenas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "TFLOP/s                      cadenas en cada hilo\nwarps en cada SM        1       2       4       8\n       1              1.4     2.7     5.4     5.4\n       2              2.7     5.4    10.7    10.7\n       4              5.4    10.8    21.2    21.1\n       8             10.8    21.3    21.8    21.5\n      12             16.0    21.4    22.0    22.3\n      16             20.8    21.9    21.9    22.1\n      24             21.0    22.0    22.1    22.3\n      32             21.2    21.9    22.1    22.2\n      48             21.2    22.0    22.2    22.4\n",
+      "errores": ""
+    }
+  ]
+}

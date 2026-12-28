@@ -1,0 +1,32 @@
+{
+  "id": "especializar-y-sobrecargar/constructor",
+  "titulo": "Un constructor que se queda con todo",
+  "determinista": true,
+  "archivos": [
+    "lista.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "lista",
+      "titulo": "El 3 y el 7, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra lista.cpp -o lista && ./lista",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "desde un sitio hasta otro\n[7, 7, 7]"
+        }
+      }
+    },
+    {
+      "id": "lista-clang",
+      "titulo": "El 3 y el 7, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra lista.cpp -o lista && ./lista",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "desde un sitio hasta otro\n[7, 7, 7]"
+        }
+      }
+    }
+  ]
+}

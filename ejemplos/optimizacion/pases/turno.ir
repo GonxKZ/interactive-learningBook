@@ -1,0 +1,22 @@
+turno(n.1)
+entrada:
+  jugadas.1 = copia 0
+  blancas.1 = copia 1
+  i.cuenta.1 = copia 0
+  i.limite.1 = copia n.1
+  salta para.1.mira
+para.1.mira:
+  jugadas.2 = phi entrada: jugadas.1, para.1.vuelta: jugadas.3
+  blancas.2 = phi entrada: blancas.1, para.1.vuelta: blancas.3
+  i.cuenta.2 = phi entrada: i.cuenta.1, para.1.vuelta: i.cuenta.3
+  %5 = menor_e i.cuenta.2, i.limite.1
+  si %5, para.1.vuelta, para.1.fin
+para.1.vuelta:
+  gasta @4
+  i.1 = copia i.cuenta.2
+  jugadas.3 = suma_e jugadas.2, 2 @5
+  blancas.3 = no blancas.2
+  i.cuenta.3 = suma_e i.cuenta.2, 1
+  salta para.1.mira
+para.1.fin:
+  devuelve jugadas.2

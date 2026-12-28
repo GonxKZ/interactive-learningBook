@@ -1,0 +1,21 @@
+{
+  "id": "herencia-multiple-y-rtti/mezclas",
+  "titulo": "Una base que no se ve al ejecutar",
+  "archivos": [
+    "mezclas.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Contar las celdas vivas",
+      "orden": "g++ -std=c++23 -Wall -Wextra mezclas.cpp -o mezclas && ./mezclas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "2 celdas"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

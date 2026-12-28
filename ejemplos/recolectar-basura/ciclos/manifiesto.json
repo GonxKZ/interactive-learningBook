@@ -1,0 +1,45 @@
+{
+  "id": "recolectar-basura/ciclos",
+  "titulo": "Un disco y su canción, en tres lenguajes",
+  "archivos": [
+    "ciclo.py",
+    "ciclo.rs",
+    "ciclo.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "python",
+      "titulo": "CPython",
+      "orden": "python3 ciclo.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "se va el disco"
+        }
+      }
+    },
+    {
+      "id": "rust",
+      "titulo": "Rust",
+      "orden": "rustc -O ciclo.rs && valgrind --leak-check=full ./ciclo 2>&1 | sed -n 's/^==[0-9]*== *//; /sujetan/p; /definitely lost:/p; /indirectly lost:/p'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "48 bytes"
+        }
+      }
+    },
+    {
+      "id": "cpp",
+      "titulo": "C++",
+      "orden": "g++ -std=c++23 -g -fsanitize=address ciclo.cpp -o ciclo_cpp && ./ciclo_cpp 2>&1 | grep -E 'disco|SUMMARY'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "88 byte(s) leaked"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

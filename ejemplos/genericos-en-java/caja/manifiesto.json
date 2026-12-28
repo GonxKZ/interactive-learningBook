@@ -1,0 +1,50 @@
+{
+  "id": "genericos-en-java/caja",
+  "titulo": "Una caja genérica y la misma, borrada a mano",
+  "archivos": ["Caja.java", "borrada/Caja.java", "Compara.java", "Metodos.java", "Cuenta.java", "DosNext.java"],
+  "pasos": [
+    {
+      "id": "iguales",
+      "titulo": "Lo que se diferencian las dos en javap",
+      "orden": "javac Caja.java && javac -Xlint:none -d borrada borrada/Caja.java 2>/dev/null; javap -c -p Caja > generica.txt; javap -c -p -cp borrada Caja > borrada.txt; diff generica.txt borrada.txt | grep '^[<>]'",
+      "espera": { "clase": "exito", "salida": { "contiene": "class Caja implements java.lang.Comparable" } }
+    },
+    {
+      "id": "metodos",
+      "titulo": "Los métodos de Caja.class",
+      "orden": "javap -p Caja",
+      "espera": { "clase": "exito", "salida": { "contiene": "compareTo(java.lang.Object)" } }
+    },
+    {
+      "id": "puente",
+      "titulo": "El método que nadie ha escrito",
+      "orden": "javap -c -p Caja | sed -n '/compareTo(java.lang.Object)/,/ireturn/p'",
+      "espera": { "clase": "exito", "salida": { "contiene": "checkcast" } }
+    },
+    {
+      "id": "compara",
+      "titulo": "Comparar una caja con un texto",
+      "orden": "javac -Xlint:none Compara.java 2>/dev/null && java Compara",
+      "espera": { "clase": "termina-con", "codigo": 1 }
+    },
+    {
+      "id": "reflexion",
+      "titulo": "Los dos compareTo, preguntados al ejecutar",
+      "orden": "javac Metodos.java && java Metodos | sort",
+      "espera": { "clase": "exito", "salida": { "contiene": "puente" } }
+    },
+    {
+      "id": "cuenta",
+      "titulo": "Dos métodos que solo se distinguen por lo que devuelven",
+      "orden": "javac Cuenta.java && javap -p Cuenta",
+      "espera": { "clase": "exito", "salida": { "contiene": "java.lang.Object next()" } }
+    },
+    {
+      "id": "dos-next",
+      "titulo": "Lo mismo, escrito en Java",
+      "orden": "javac DosNext.java",
+      "espera": { "clase": "no-compila", "diagnostico": "already defined" }
+    }
+  ],
+  "determinista": true
+}

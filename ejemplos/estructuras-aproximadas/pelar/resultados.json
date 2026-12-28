@@ -1,0 +1,29 @@
+{
+  "id": "estructuras-aproximadas/pelar",
+  "huella": "18e3d2496a683700354c74b104c25a127811d546bdbcccf923a5cdd85b85b004",
+  "huellas": {
+    "manifiesto": "66ef4c6f17b893c5df74f0eff8200f0ff665f944c061c381b598f895f9ca7158",
+    "archivos": [
+      {
+        "nombre": "pelar.cpp",
+        "huella": "a7eaf2607b26f3d566a742298c0be2dbbbb5109a6a4b116dbaa0725d6bb30a18"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T17:40:12.538Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "pelar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 pelar.cpp -o pelar && ./pelar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "casillas por clave   xor   fuse\n             1,08     0      0\n             1,10     0      0\n             1,12     0      0\n             1,14     0     10\n             1,18     0     10\n             1,22     0     10\n             1,23    10     10\n             1,24    10     10\n",
+      "errores": ""
+    }
+  ]
+}

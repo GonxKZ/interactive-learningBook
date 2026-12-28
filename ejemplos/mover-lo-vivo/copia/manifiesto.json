@@ -1,0 +1,46 @@
+{
+  "id": "mover-lo-vivo/copia",
+  "titulo": "Un recolector que copia",
+  "archivos": [
+    "cheney.py",
+    "siete.py",
+    "sin_nota.py",
+    "cuanto.py"
+  ],
+  "pasos": [
+    {
+      "id": "siete",
+      "titulo": "Siete objetos, y uno que no usa nadie",
+      "orden": "python3 siete.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "mira=36 libre=39"
+        }
+      }
+    },
+    {
+      "id": "sin-nota",
+      "titulo": "Copiar sin dejar dicho a dónde",
+      "orden": "python3 sin_nota.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "había 4 objetos y hay 5 copias"
+        }
+      }
+    },
+    {
+      "id": "cuanto",
+      "titulo": "Lo que se copia según el sitio que haya",
+      "orden": "python3 cuanto.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "recogidas"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

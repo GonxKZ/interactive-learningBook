@@ -1,0 +1,162 @@
+{
+  "id": "ecs/mundo",
+  "huella": "c4064d8db732a1b868c2d65bea7e42637d72163bcfadf2b9977af333e94bae37",
+  "huellas": {
+    "manifiesto": "acbdfa665b8c9180509e0ab2bcdff115e063ec0b471130b2be94c12f1685f37f",
+    "archivos": [
+      {
+        "nombre": "componentes.hpp",
+        "huella": "d693417cc05c3a7862d0c7cfd01002148caeefd4ef322b5cec234dae558b668d"
+      },
+      {
+        "nombre": "entidades.hpp",
+        "huella": "f177f30e365d0f82c92745b25dd70a03a203907f58a16876acac8df47e95f08b"
+      },
+      {
+        "nombre": "almacenes.hpp",
+        "huella": "0d41d14d92475350663f09cd9bc0920d568f61d1f09b23228fe6d487bbd6bd99"
+      },
+      {
+        "nombre": "tablas.hpp",
+        "huella": "85453019c91f3cef75cb947a74d8f2cd3c9b65ae5e1b05a03a8398065dec8f52"
+      },
+      {
+        "nombre": "misil.cpp",
+        "huella": "333bc0c64aee32c7463a418dcf04c8934318fa46bf8ea23c10d54e5b47503126"
+      },
+      {
+        "nombre": "empujon.cpp",
+        "huella": "c57e3e54382c3f55960299621afbb444c061a8edc1c1c2c5ce90d184f4cd2a24"
+      },
+      {
+        "nombre": "recorre.cpp",
+        "huella": "e58e3f32fca09518a29fc9cc624542e208160fc79bba882d81a66b2bf2a72e0c"
+      },
+      {
+        "nombre": "recorre.sh",
+        "huella": "d460bdffea2a4f49757c31d7e6b308ec7a8b98090e9ee21f6797eb85a50db87c"
+      },
+      {
+        "nombre": "cambios.cpp",
+        "huella": "8095fb057cfb0adb51fbd957ef0905e291732e0935cde1e8d378b5fb5d84cd3d"
+      },
+      {
+        "nombre": "cambios.sh",
+        "huella": "0bccf9207d0c82de2cec26abcd7f66be4bc876b1af279502d38f5d15aaea3ced"
+      },
+      {
+        "nombre": "mientras.cpp",
+        "huella": "0b08bff59855a688326d5b44a3dceb544cd3af9fb4de696856d6e4376255b69d"
+      },
+      {
+        "nombre": "fases.cpp",
+        "huella": "b5a36c59ad751fbafae90cc16716db99bb31576bd08bb3cd2e5b19e065b7807d"
+      },
+      {
+        "nombre": "sistemas.cpp",
+        "huella": "b52b9fa058a042edef3622a87d5e71f0168a29a083cba74f78e85e8afbd62b52"
+      },
+      {
+        "nombre": "propiedades.cpp",
+        "huella": "245336dd7baacc9b29d73a4cbb117b6e7d097be749422e024abdc64e042fbbae"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T12:56:40.589Z",
+  "herramientas": {
+    "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "misil",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror misil.cpp -o misil && ./misil",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "el misil persigue a    índice 4, versión 0\nahí ahora está         índice 4, versión 1\ncon el índice solo, va a por él\ncon la versión, se queda sin blanco\nla vez número 4096 que se reutiliza la casilla,\nla versión vuelve a ser la 0\n",
+      "errores": ""
+    },
+    {
+      "id": "empujon",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Wconversion -Werror empujon.cpp -o empujon && ./empujon",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "tablas, antes:\n  Posicion, Dibujo                    0 árbol\n  Posicion, Velocidad, Vida, Dibujo   1 duende 3 duende\n  Posicion, Vida, Dibujo              2 barril 4 tonel\n  Posicion, Velocidad, Dibujo         5 flecha\ndespués, con 56 bytes copiados:\n  Posicion, Dibujo                    0 árbol\n  Posicion, Velocidad, Vida, Dibujo   1 duende 3 duende 2 barril\n  Posicion, Vida, Dibujo              4 tonel\n  Posicion, Velocidad, Dibujo         5 flecha\n",
+      "errores": ""
+    },
+    {
+      "id": "empujon-almacenes",
+      "orden": "./empujon almacenes",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "almacenes, antes:\n  Posicion   0 1 2 3 4 5\n  Velocidad  1 3 5\n  Vida       1 2 3 4\n  Dibujo     0 1 2 3 4 5\ndespués, con 0 bytes copiados:\n  Posicion   0 1 2 3 4 5\n  Velocidad  1 3 5 2\n  Vida       1 2 3 4\n  Dibujo     0 1 2 3 4 5\n",
+      "errores": ""
+    },
+    {
+      "id": "recorre",
+      "orden": "bash recorre.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "manera      pasa por  se mueven  instrucciones  líneas  suma\nobjetos        10000       3077          769.4   11.12  328270029\nindices        10000       3077           30.8    0.97  328270029\nalmacenes       3077       3077           22.0    1.51  328270029\ngrupo           3077       3077            8.0    0.25  328270029\ntablas          3077       3077            7.0    0.25  328270029\n",
+      "errores": ""
+    },
+    {
+      "id": "cambios",
+      "orden": "bash cambios.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "manera      bytes por cambio  instrucciones  líneas\ntablas                  65.6            268    5.84\nalmacenes                2.0             36    1.35\n",
+      "errores": ""
+    },
+    {
+      "id": "directa",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Wconversion -Werror mientras.cpp -o mientras && ./mientras",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "según pasa:  6 6 6 6 6 0 0 0 0 0\napuntándolo: 3 3 3 3 3 3 3 3 3 3\n",
+      "errores": ""
+    },
+    {
+      "id": "borrar",
+      "orden": "./mientras borrar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "del primero al último quedan 5, y del último al primero, 0\n",
+      "errores": ""
+    },
+    {
+      "id": "fases",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Wconversion -Werror fases.cpp -o fases && ./fases",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "fotograma       1   2   3   4   5   6   7   8\nlo declara     10  10  10   9   8   7   7   7\nno lo declara  10  10  10  10   9   8   7   7\n",
+      "errores": ""
+    },
+    {
+      "id": "tandas",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Wconversion -Werror -pthread sistemas.cpp -o sistemas && timeout 20 ./sistemas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "tanda 1: viento enferma\ntanda 2: avanza marcador\ntanda 3: dibuja\nde uno en uno: 18000 y 19000; con hilos: 18000 y 19000\n",
+      "errores": ""
+    },
+    {
+      "id": "descuido",
+      "orden": "g++ -std=c++23 -O1 -g -fsanitize=thread -pthread sistemas.cpp -o vigilado && timeout 40 ./vigilado bien 2>&1 | grep -c 'data race'; timeout 40 ./vigilado descuido 2>&1 | grep -E '^tanda|^SUMMARY' | sed 's|/[^ ]*/||' | sort -u",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0\nSUMMARY: ThreadSanitizer: data race sistemas.cpp:39 in marcador(Mundo&)\ntanda 1: viento enferma marcador\ntanda 2: avanza\ntanda 3: dibuja\n",
+      "errores": ""
+    },
+    {
+      "id": "propiedades",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Wconversion -Werror propiedades.cpp -o propiedades && ./propiedades",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "100000 cambios en 1000 partidas, y todo cuadra\n",
+      "errores": ""
+    }
+  ]
+}

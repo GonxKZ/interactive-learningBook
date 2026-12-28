@@ -1,0 +1,55 @@
+{
+  "id": "reenvio-perfecto/quitar",
+  "titulo": "Con `std::move` y con `std::forward`",
+  "determinista": true,
+  "archivos": [
+    "quitar.cpp",
+    "lambda.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "quitar",
+      "titulo": "Lo que le queda a quien llama, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra quitar.cpp -o quitar && ./quitar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[Ana, la del segundo]\n[]"
+        }
+      }
+    },
+    {
+      "id": "quitar-clang",
+      "titulo": "Lo que le queda a quien llama, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra quitar.cpp -o quitar && ./quitar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[Ana, la del segundo]\n[]"
+        }
+      }
+    },
+    {
+      "id": "lambda",
+      "titulo": "En una lambda, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra lambda.cpp -o lambda && ./lambda",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[Ana, la del segundo] [\"Ana, la del segundo\", \"Eva\"]"
+        }
+      }
+    },
+    {
+      "id": "lambda-clang",
+      "titulo": "En una lambda, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra lambda.cpp -o lambda && ./lambda",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[Ana, la del segundo] [\"Ana, la del segundo\", \"Eva\"]"
+        }
+      }
+    }
+  ]
+}

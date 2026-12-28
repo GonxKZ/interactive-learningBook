@@ -1,0 +1,55 @@
+{
+  "id": "iteradores-y-rangos/perezoso",
+  "titulo": "Contar las llamadas",
+  "determinista": true,
+  "archivos": [
+    "cuenta.cpp",
+    "orden.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "cuenta",
+      "titulo": "Con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra cuenta.cpp -o cuenta && ./cuenta",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "creada:     0 y 0\n[4, 16, 36]\nrecorrida:  8 y 3\n[4, 16, 36]\notra vez:   14 y 6"
+        }
+      }
+    },
+    {
+      "id": "cuenta-clang",
+      "titulo": "Con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra cuenta.cpp -o cuenta && ./cuenta",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "creada:     0 y 0\n[4, 16, 36]\nrecorrida:  8 y 3\n[4, 16, 36]\notra vez:   14 y 6"
+        }
+      }
+    },
+    {
+      "id": "orden",
+      "titulo": "Con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra orden.cpp -o orden && ./orden",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "16 25 36 con 9 cuadrados"
+        }
+      }
+    },
+    {
+      "id": "orden-clang",
+      "titulo": "Con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra orden.cpp -o orden && ./orden",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "16 25 36 con 9 cuadrados"
+        }
+      }
+    }
+  ]
+}

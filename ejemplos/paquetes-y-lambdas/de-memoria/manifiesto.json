@@ -1,0 +1,65 @@
+{
+  "id": "paquetes-y-lambdas/de-memoria",
+  "titulo": "Contar sin ejecutar",
+  "determinista": true,
+  "archivos": [
+    "cuantas.cpp",
+    "tamanos.cpp",
+    "encadenada.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "cuantas",
+      "titulo": "Las funciones que salen",
+      "orden": "g++ -std=c++23 -c cuantas.cpp && nm -C cuantas.o | grep -o \"void contar.*\" | LC_ALL=C sort",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "void contar<>()\nvoid contar<char, int>(char, int)\nvoid contar<int, char>(int, char)\nvoid contar<int>(int)\nvoid contar<long>(long)"
+        }
+      }
+    },
+    {
+      "id": "tamanos",
+      "titulo": "Con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra tamanos.cpp -o tamanos && ./tamanos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "4 16 1 16 8"
+        }
+      }
+    },
+    {
+      "id": "tamanos-clang",
+      "titulo": "Con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra tamanos.cpp -o tamanos && ./tamanos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "4 16 1 16 8"
+        }
+      }
+    },
+    {
+      "id": "encadenada",
+      "titulo": "Una comparación detrás de otra, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra encadenada.cpp -o encadenada && ./encadenada",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "true"
+        }
+      }
+    },
+    {
+      "id": "encadenada-clang",
+      "titulo": "Una comparación detrás de otra, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c encadenada.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "comparison in fold expression would evaluate to"
+      }
+    }
+  ]
+}

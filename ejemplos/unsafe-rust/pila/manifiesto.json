@@ -1,0 +1,32 @@
+{
+  "id": "unsafe-rust/pila",
+  "titulo": "Una pila con sitio fijo que no deja ver lo que no se ha escrito",
+  "archivos": [
+    "pila.rs"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Cuatro nombres para tres sitios",
+      "orden": "rustc --edition 2024 pila.rs -o p && ./p",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "no cabe Dani"
+        }
+      }
+    },
+    {
+      "id": "miri",
+      "titulo": "Con Miri",
+      "orden": "miri pila.rs",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "no cabe Dani"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

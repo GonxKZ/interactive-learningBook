@@ -1,0 +1,57 @@
+{
+  "id": "comunicacion-entre-hilos-de-gpu/contencion",
+  "huella": "3042e133f51619f1a165ace0b0682d176940629b3a87b73acd70a91a0cd87841",
+  "huellas": {
+    "manifiesto": "4c6d69200ba5d07add9b357313ee16898082104f59821bb901a07f4780f86971",
+    "archivos": [
+      {
+        "nombre": "kernel.cu",
+        "huella": "95a9fc582b3c0ca1d6e34ed2129c8500b3e9858f367f19056a0b5f4f8eea372c"
+      },
+      {
+        "nombre": "medir.h",
+        "huella": "778d157c7b5063feccd19b33ffff03744c4faf160ae773076144d5ec4a7cd1d1"
+      },
+      {
+        "nombre": "contencion.cu",
+        "huella": "7538c1b7508e160e7e85106f5d0797934704654a462b6d08d1b4486fa29f75a0"
+      },
+      {
+        "nombre": "formas.cu",
+        "huella": "f8d003c957c8a924df748f89bb3e1263117ee2b4c3cfe033865b0df39d33a891"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T15:10:09.145Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1398,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 23.13
+  },
+  "pasos": [
+    {
+      "id": "repartir",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 contencion.cu -o contencion && ./contencion",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "67108864 sumas\n\ncontadores   juntos   uno por línea\n         1  30.9 ms         30.9 ms\n         2  30.9 ms         33.5 ms\n         4  15.5 ms         17.8 ms\n         8   7.8 ms         18.0 ms\n        32   4.8 ms          4.6 ms\n       128   2.4 ms          4.2 ms\n      1024   0.6 ms          2.3 ms\n     16384   0.3 ms          2.4 ms\n   1048576   0.3 ms         18.8 ms\n",
+      "errores": ""
+    },
+    {
+      "id": "formas",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 formas.cu -o formas && ./formas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "un kernel vacío                    0.31 ms\nun contador para cada bloque        0.40 ms\natomicAdd(contador, 1)              0.98 ms\nreparte con un contador            30.92 ms\n",
+      "errores": ""
+    }
+  ]
+}

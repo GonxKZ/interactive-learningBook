@@ -1,0 +1,26 @@
+{
+  "id": "diseno-orientado-a-datos/en-rust",
+  "titulo": "El mismo bucle con miembros, en Rust",
+  "archivos": [
+    "fantasma.rs",
+    "contar.sh"
+  ],
+  "pasos": [
+    {
+      "id": "contar",
+      "titulo": "Lecturas e instrucciones por chispa",
+      "orden": "sh contar.sh",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "de varias en varias"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 2048
+      }
+    }
+  ],
+  "determinista": true
+}

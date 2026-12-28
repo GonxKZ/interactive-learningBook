@@ -1,0 +1,36 @@
+{
+  "id": "semantica-formal/desborda",
+  "titulo": "Tres maneras de desbordar",
+  "archivos": ["leyes.ts", "tres.rs"],
+  "determinista": true,
+  "pasos": [
+    {
+      "id": "leyes",
+      "titulo": "Las leyes de siempre, con números de 0 a 3",
+      "orden": "node leyes.ts",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "estricta"
+        }
+      },
+      "limites": {
+        "segundos": 60
+      }
+    },
+    {
+      "id": "rust",
+      "titulo": "Las tres, en Rust",
+      "orden": "rustc tres.rs && ./tres",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "None"
+        }
+      },
+      "limites": {
+        "segundos": 120
+      }
+    }
+  ]
+}

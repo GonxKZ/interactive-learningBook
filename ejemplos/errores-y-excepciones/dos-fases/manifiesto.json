@@ -1,0 +1,41 @@
+{
+  "id": "errores-y-excepciones/dos-fases",
+  "titulo": "Las dos vueltas por la pila",
+  "archivos": [
+    "fases.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Con un catch arriba",
+      "orden": "g++ -std=c++23 -Wall -Wextra -rdynamic fases.cpp -o fases && ./fases",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "aquí hay un catch"
+        }
+      }
+    },
+    {
+      "id": "clang",
+      "titulo": "Compilado con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -rdynamic fases.cpp -o fases && ./fases",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "aquí hay un catch"
+        }
+      }
+    },
+    {
+      "id": "sin-catch",
+      "titulo": "Sin ningún catch",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DSIN_CATCH -rdynamic fases.cpp -o fases && ./fases",
+      "espera": {
+        "clase": "muere-por",
+        "senal": "SIGABRT"
+      }
+    }
+  ],
+  "determinista": true
+}

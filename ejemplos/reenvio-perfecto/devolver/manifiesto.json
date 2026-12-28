@@ -1,0 +1,63 @@
+{
+  "id": "reenvio-perfecto/devolver",
+  "titulo": "Devolver lo que ha llegado",
+  "determinista": true,
+  "archivos": [
+    "devolver.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "devolver",
+      "titulo": "Una variable y un temporal, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra devolver.cpp -o devolver && ./devolver",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "uno más: uno más: Eva y Zoe"
+        }
+      }
+    },
+    {
+      "id": "devolver-clang",
+      "titulo": "Una variable y un temporal, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra devolver.cpp -o devolver && ./devolver",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "uno más: uno más: Eva y Zoe"
+        }
+      }
+    },
+    {
+      "id": "aviso",
+      "titulo": "El aviso de GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DCOLGANTE -c devolver.cpp",
+      "espera": {
+        "clase": "avisa",
+        "diagnostico": "possibly dangling reference to a temporary"
+      }
+    },
+    {
+      "id": "colgante",
+      "titulo": "Con AddressSanitizer y GCC",
+      "orden": "g++ -std=c++23 -w -g -fsanitize=address -DCOLGANTE devolver.cpp -o devolver && ./devolver 2>&1 | grep -m1 -o 'ERROR: AddressSanitizer: [a-z-]*'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "stack-use-after-scope"
+        }
+      }
+    },
+    {
+      "id": "colgante-clang",
+      "titulo": "Con AddressSanitizer y Clang",
+      "orden": "clang++ -std=c++23 -w -g -fsanitize=address -DCOLGANTE devolver.cpp -o devolver && ./devolver 2>&1 | grep -m1 -o 'ERROR: AddressSanitizer: [a-z-]*'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "stack-use-after-scope"
+        }
+      }
+    }
+  ]
+}

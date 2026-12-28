@@ -1,0 +1,81 @@
+{
+  "id": "especializar-y-sobrecargar/no-se-mira",
+  "titulo": "Lo que se comprueba después de elegir",
+  "determinista": true,
+  "archivos": [
+    "cobrar.cpp",
+    "devuelve.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "cobrar",
+      "titulo": "Las dos llamadas permitidas, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra cobrar.cpp -o cobrar && ./cobrar",
+      "espera": {
+        "clase": "exito"
+      }
+    },
+    {
+      "id": "cobrar-clang",
+      "titulo": "Las dos llamadas permitidas, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra cobrar.cpp -o cobrar && ./cobrar",
+      "espera": {
+        "clase": "exito"
+      }
+    },
+    {
+      "id": "privada",
+      "titulo": "Una privada que gana, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DPRIVADA cobrar.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "is private within this context"
+      }
+    },
+    {
+      "id": "privada-clang",
+      "titulo": "Una privada que gana, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DPRIVADA cobrar.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "'meter' is a private member of 'Caja'"
+      }
+    },
+    {
+      "id": "borrada",
+      "titulo": "Una borrada que gana, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DBORRADA cobrar.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "use of deleted function ‘void cobrar(double)’"
+      }
+    },
+    {
+      "id": "borrada-clang",
+      "titulo": "Una borrada que gana, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DBORRADA cobrar.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "call to deleted function 'cobrar'"
+      }
+    },
+    {
+      "id": "devuelve",
+      "titulo": "Iguales salvo en lo que devuelven, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c devuelve.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "ambiguating new declaration of ‘double leer()’"
+      }
+    },
+    {
+      "id": "devuelve-clang",
+      "titulo": "Iguales salvo en lo que devuelven, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c devuelve.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "functions that differ only in their return type cannot be overloaded"
+      }
+    }
+  ]
+}

@@ -1,0 +1,138 @@
+{
+  "id": "envoltorio-de-invocacion/ejercicios",
+  "huella": "48a18eac71eece0479c222ce80c1f4d101eeb534f28b0e44ea54f13f4bd3b05b",
+  "huellas": {
+    "manifiesto": "8dd3a41dd6e8f89fa4785a1b725a2e544ec334c976a13b5d480c77bba9173565",
+    "archivos": [
+      {
+        "nombre": "lecturas.cpp",
+        "huella": "1e15a06c543809b7559ee27b946f2bb18f177ce57987ca4c5f097b3caab0a598"
+      },
+      {
+        "nombre": "contado.cpp",
+        "huella": "b7fff1b6c21da33a47244aeb5f78e428cb5bbac578a35831a3d14df0c0f777a0"
+      },
+      {
+        "nombre": "repetir-mal.cpp",
+        "huella": "665c9f870c9b88c329616be828efed148d7dd8f8739cfe69d13a9aacfaf866b2"
+      },
+      {
+        "nombre": "repetir.cpp",
+        "huella": "2d35ac9b483f6f0a426ed54e094d44192040cc9f38f89de6ef92cdb44a3c3095"
+      },
+      {
+        "nombre": "candado.cpp",
+        "huella": "7bf549bbe85418d59c6c72ae37ff3eaba5d7c097cdc514a3bca3c04aa4092ff3"
+      },
+      {
+        "nombre": "candado-copia.cpp",
+        "huella": "bacb27fc880d34d083dcb2c6cdcf3f9bc1dca67e23040e3b267b3b3fc5f23c4e"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T11:04:20.968Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "lecturas",
+      "orden": "g++ -std=c++23 -Wall -Wextra lecturas.cpp -o lecturas && ./lecturas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "30\n30\n30\n100\n100\n90\n",
+      "errores": ""
+    },
+    {
+      "id": "lecturas-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra lecturas.cpp -o lecturas && ./lecturas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "30\n30\n30\n100\n100\n90\n",
+      "errores": ""
+    },
+    {
+      "id": "contado",
+      "orden": "g++ -std=c++23 -Wall -Wextra contado.cpp -o contado && ./contado",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "32, y se ha preguntado 2 veces\n",
+      "errores": ""
+    },
+    {
+      "id": "contado-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra contado.cpp -o contado && ./contado",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "32, y se ha preguntado 2 veces\n",
+      "errores": ""
+    },
+    {
+      "id": "repetir-mal",
+      "orden": "g++ -std=c++23 -Wall -Wextra repetir-mal.cpp -o repetir-mal && ./repetir-mal",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[hola]\n[]\n[]\n",
+      "errores": ""
+    },
+    {
+      "id": "repetir-mal-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra repetir-mal.cpp -o repetir-mal && ./repetir-mal",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[hola]\n[]\n[]\n",
+      "errores": ""
+    },
+    {
+      "id": "repetir",
+      "orden": "g++ -std=c++23 -Wall -Wextra repetir.cpp -o repetir && ./repetir",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[hola]\n[hola]\n[hola]\n",
+      "errores": ""
+    },
+    {
+      "id": "repetir-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra repetir.cpp -o repetir && ./repetir",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[hola]\n[hola]\n[hola]\n",
+      "errores": ""
+    },
+    {
+      "id": "candado",
+      "orden": "g++ -std=c++23 -Wall -Wextra candado.cpp -o candado && ./candado",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "true\n0\n",
+      "errores": ""
+    },
+    {
+      "id": "candado-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra candado.cpp -o candado && ./candado",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "true\n0\n",
+      "errores": ""
+    },
+    {
+      "id": "candado-copia",
+      "orden": "g++ -std=c++23 -Wall -Wextra candado-copia.cpp -o candado-copia && ./candado-copia",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "false\n100\n",
+      "errores": ""
+    },
+    {
+      "id": "candado-copia-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra candado-copia.cpp -o candado-copia && ./candado-copia",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "false\n100\n",
+      "errores": ""
+    }
+  ]
+}

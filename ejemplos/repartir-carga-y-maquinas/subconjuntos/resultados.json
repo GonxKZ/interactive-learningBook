@@ -1,0 +1,37 @@
+{
+  "id": "repartir-carga-y-maquinas/subconjuntos",
+  "huella": "9c910a656ef2b07ced54a6c0989f90cb63ab16e0ed9d706fe10c70d9127fba50",
+  "huellas": {
+    "manifiesto": "197f3cf0370bbe5f2628e1aa32685650c2f52ff1b0d9d50cb00df3566cdf5c76",
+    "archivos": [
+      {
+        "nombre": "subconjuntos.py",
+        "huella": "b2c0e1b9280d199aee4db73ca5144aeedf444b25699cd8f5661b7e340f3c0e1f"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T12:12:04.444Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "reparto",
+      "orden": "python3 subconjuntos.py reparto",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "clientes que le tocan a cada servidor, con 300 y 300\n                           media  el que menos  el que más\n  10 cada uno, al azar        10       2  20 %    20 200 %\n  10 cada uno, por rondas     10      10 100 %    10 100 %\n  30 cada uno, al azar        30      17  57 %    46 153 %\n  30 cada uno, por rondas     30      30 100 %    30 100 %\n  90 cada uno, al azar        90      66  73 %   109 121 %\n 225 cada uno, al azar       225     207  92 %   241 107 %\n",
+      "errores": ""
+    },
+    {
+      "id": "caidas",
+      "orden": "python3 subconjuntos.py caidas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "carga del que más, con diez cada uno (lo normal es 1)\napagados               sin barajar  barajando\nninguno                       1.00       1.00\nel 0                          1.11       1.02\ndel 0 al 4                    2.00       1.07\ndel 0 al 8                   10.00       1.11\n",
+      "errores": ""
+    }
+  ]
+}

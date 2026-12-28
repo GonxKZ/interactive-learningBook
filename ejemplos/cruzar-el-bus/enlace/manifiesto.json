@@ -1,0 +1,25 @@
+{
+  "id": "cruzar-el-bus/enlace",
+  "titulo": "A qué velocidad va el enlace con la GPU",
+  "archivos": [
+    "ocupar.cu"
+  ],
+  "pasos": [
+    {
+      "id": "mirar",
+      "titulo": "Generación y carriles, en reposo y copiando",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 ocupar.cu -o ocupar && ./ocupar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "carriles"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 4096
+      }
+    }
+  ],
+  "determinista": false
+}

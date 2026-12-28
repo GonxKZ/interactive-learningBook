@@ -1,0 +1,29 @@
+{
+  "id": "verificar-rust/contrato",
+  "huella": "f22cfbaead40bfbc80337138689b0e29d0f2ca746f5b5fc663eb0741a20cc226",
+  "huellas": {
+    "manifiesto": "3cf3b466adef986288f4ba26638a337c1f533903e9f1951db481f0eeb6a9ad7b",
+    "archivos": [
+      {
+        "nombre": "contrato.rs",
+        "huella": "425c5f69de2cdc3e9b02d96fbab5ec56a7d12e14b0a536804325473f9742601e"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T13:16:38.162Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "kani": "Kani Rust Verifier 0.69.0 (standalone)",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "demuestra",
+      "orden": "kani -Z function-contracts -Z stubbing --output-format=terse contrato.rs",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Kani Rust Verifier 0.69.0 (standalone)\nCBMC 6.11.0\nChecking harness tambien_cae_entre_los_dos...\n  - Verified stub: contrato::medio\n\nVERIFICATION RESULT:\n ** 0 of 77 failed (3 unreachable)\n\nVERIFICATION:- SUCCESSFUL\n\nChecking harness medio_cumple...\n\nVERIFICATION RESULT:\n ** 0 of 133 failed (8 unreachable)\n\nVERIFICATION:- SUCCESSFUL\n\nManual Harness Summary:\nComplete - 2 successfully verified harnesses, 0 failures, 2 total.\n",
+      "errores": ""
+    }
+  ]
+}

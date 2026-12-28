@@ -1,0 +1,29 @@
+{
+  "id": "patrones-de-la-nube/interbloqueos",
+  "huella": "8c45ac207a43b5f15d08d2d9eef00b8de539d507a0c1874ef85478f4a36e8050",
+  "huellas": {
+    "manifiesto": "f9a474cd62e1c92c012e14a3737951ec7052c480b29ce88a503100a2fe11db90",
+    "archivos": [
+      {
+        "nombre": "cuarta.cpp",
+        "huella": "e78a4e353b4e67e00101997a3f9cf8d02c5c05f44c45c9a795843239af4b8b85"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:13:53.980Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "cuarta",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra cuarta.cpp -o cuarta && ./cuarta",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "cerrojos  interbloqueos por millón  veces la anterior\n      10                        31                   \n      20                       544                 18\n      40                     10150                 19\n",
+      "errores": ""
+    }
+  ]
+}

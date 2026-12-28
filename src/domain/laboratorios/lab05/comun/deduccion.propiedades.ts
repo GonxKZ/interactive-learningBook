@@ -36,7 +36,7 @@ const enEsqueleto = (texto: string): string => texto.replaceAll(/\b(?:const|vola
 
 describe('en cualquier línea', () => {
   test.prop([fc.nat(1_000_000)], { examples: [[158_409]] })(
-    'con los huecos llenos, el molde tapa el tipo entero',
+    'con los huecos llenos, el patrón tapa el tipo entero',
     (semilla) => {
       const { cabecera, linea } = casoDe(semilla);
       const antes = [...DE_SIEMPRE, ...cabecera].join('\n');

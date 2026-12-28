@@ -1,0 +1,35 @@
+golpes(n.1, fuerza.1)
+entrada:
+  nivel.1 = copia 1
+  extra.1 = copia 0
+  %4 = mayor_e nivel.1, 5
+  si %4, si.1.cierto, si.1.fin
+si.1.cierto:
+  extra.2 = copia 10
+  salta si.1.fin
+si.1.fin:
+  extra.3 = phi entrada: extra.1, si.1.cierto: extra.2
+  total.1 = copia 0
+  i.cuenta.1 = copia 0
+  i.limite.1 = copia n.1
+  salta para.1.mira
+para.1.mira:
+  total.2 = phi si.1.fin: total.1, para.1.vuelta: total.3
+  i.cuenta.2 = phi si.1.fin: i.cuenta.1, para.1.vuelta: i.cuenta.3
+  %8 = menor_e i.cuenta.2, i.limite.1
+  si %8, para.1.vuelta, para.1.fin
+para.1.vuelta:
+  gasta @8
+  i.1 = copia i.cuenta.2
+  mitad.1 = div_e fuerza.1, 2
+  %12 = mod_e i.1, 10
+  critico.1 = igual_e %12, 0
+  %13 = mul_e mitad.1, mitad.1 @11
+  %14 = suma_e total.2, %13 @11
+  %15 = div_e fuerza.1, 2
+  %16 = suma_e %14, %15 @11
+  total.3 = suma_e %16, extra.3 @11
+  i.cuenta.3 = suma_e i.cuenta.2, 1
+  salta para.1.mira
+para.1.fin:
+  devuelve total.2

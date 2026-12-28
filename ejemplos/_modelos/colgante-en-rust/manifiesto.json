@@ -1,0 +1,28 @@
+{
+  "id": "_modelos/colgante-en-rust",
+  "titulo": "Leer memoria ya liberada, sin nadie que mire y con Miri",
+  "archivos": [
+    "colgante.rs"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar",
+      "orden": "rustc --edition 2024 -O colgante.rs -o c && ./c",
+      "espera": {
+        "clase": "exito"
+      }
+    },
+    {
+      "id": "miri",
+      "titulo": "El mismo programa con Miri",
+      "orden": "miri colgante.rs",
+      "espera": {
+        "clase": "detectado-por",
+        "herramienta": "miri",
+        "aviso": "has been freed"
+      }
+    }
+  ],
+  "determinista": false
+}

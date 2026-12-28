@@ -1,0 +1,25 @@
+{
+  "id": "consultas-de-intervalo/segmentos",
+  "titulo": "Un árbol para cualquier operación",
+  "archivos": [
+    "segmentos.py"
+  ],
+  "pasos": [
+    {
+      "id": "segmentos",
+      "titulo": "El mínimo, la suma y juntar textos",
+      "orden": "python3 segmentos.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "juntar textos  11480 de 11480 bien"
+        }
+      },
+      "limites": {
+        "segundos": 60,
+        "memoriaMiB": 2048
+      }
+    }
+  ],
+  "determinista": true
+}

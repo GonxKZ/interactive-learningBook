@@ -1,0 +1,42 @@
+{
+  "id": "unsafe-rust/partir",
+  "titulo": "Partir una porción en dos que se puedan escribir a la vez",
+  "archivos": [
+    "seguro.rs",
+    "partir.rs"
+  ],
+  "pasos": [
+    {
+      "id": "seguro",
+      "titulo": "Como saldría a la primera",
+      "orden": "rustc --edition 2024 seguro.rs",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "error[E0499]"
+      }
+    },
+    {
+      "id": "ejecutar",
+      "titulo": "Con punteros",
+      "orden": "rustc --edition 2024 partir.rs -o p && ./p",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[4, 7, 9, 5]"
+        }
+      }
+    },
+    {
+      "id": "miri",
+      "titulo": "Con Miri, por si acaso",
+      "orden": "miri partir.rs",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[4, 7, 9, 5]"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

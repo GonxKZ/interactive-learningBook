@@ -1,0 +1,32 @@
+{
+  "id": "maquinas-de-8-y-16-bits/sucios",
+  "titulo": "Cuántos bytes llegan a la pantalla si solo se copia lo que cambia",
+  "archivos": [
+    "sucios.c"
+  ],
+  "pasos": [
+    {
+      "id": "veinte",
+      "titulo": "Con veinte sprites",
+      "orden": "gcc -std=c23 -O2 -Wall -Wextra -Wpedantic -Werror sucios.c -o sucios && ./sucios 20",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "5760 bytes por fotograma"
+        }
+      }
+    },
+    {
+      "id": "muchos",
+      "titulo": "Con cien, doscientos y cuatrocientos",
+      "orden": "./sucios 100 && ./sucios 200 && ./sucios 400",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "400 sprites: 115200 bytes"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,11 @@
+{
+  "id": "patrones-funcionales/perezosos",
+  "titulo": "Cadenas que no hacen nada hasta que se les pide",
+  "archivos": ["contar.rs", "suma.rs", "usa.rs", "cuesta.sh", "primeros.rs"],
+  "pasos": [
+    {"id": "primeros", "titulo": "Los tres primeros que bajan de tres horas", "orden": "rustc --edition 2024 -D warnings primeros.rs && ./primeros", "espera": {"clase": "exito", "salida": {"contiene": "9 líneas leídas"}}, "limites": {"segundos": 300}},
+    {"id": "suma", "titulo": "La misma suma de tres maneras", "orden": "bash cuesta.sh indice cadena vectores", "espera": {"clase": "exito", "salida": {"contiene": "vectores"}}, "limites": {"segundos": 900}},
+    {"id": "indices", "titulo": "Con el índice y sin él", "orden": "bash cuesta.sh dos-indice dos-cadena vecinos-indice vecinos-cadena", "espera": {"clase": "exito", "salida": {"contiene": "vecinos-cadena"}}, "limites": {"segundos": 900}}
+  ],
+  "determinista": true
+}

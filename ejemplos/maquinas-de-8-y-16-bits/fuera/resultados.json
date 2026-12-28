@@ -1,0 +1,45 @@
+{
+  "id": "maquinas-de-8-y-16-bits/fuera",
+  "huella": "baccce8cc040aad71a3140af068c61a245b78363d5c62b1161cccc7f37019209",
+  "huellas": {
+    "manifiesto": "2b9b0c3ad7b8305054f3b5944e91fd4dd129b8b4ab453e55acc0af6484cb63c0",
+    "archivos": [
+      {
+        "nombre": "fuera.c",
+        "huella": "1cb8165a0d2eb20116ef2a11522fc9e07d71342c2cde0662a8eae820ec4fb87c"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T12:54:30.070Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "cabe",
+      "orden": "gcc -std=c23 -O2 -Wall -Wextra -Wpedantic -Werror fuera.c -o fuera && ./fuera",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "150 * 150 = 22500.000\n200 * 200 = -25536.000\nz = 0.5 se guarda como 32768\n100 / z = 200.000\n",
+      "errores": ""
+    },
+    {
+      "id": "cerca",
+      "orden": "./fuera 0.001",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "150 * 150 = 22500.000\n200 * 200 = -25536.000\nz = 0.001 se guarda como 65\n100 / z = -30247.385\n",
+      "errores": ""
+    },
+    {
+      "id": "encima",
+      "orden": "./fuera 0.00001",
+      "codigoDeSalida": null,
+      "senal": "SIGFPE",
+      "salida": "",
+      "errores": ""
+    }
+  ]
+}

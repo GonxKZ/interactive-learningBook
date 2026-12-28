@@ -1,0 +1,44 @@
+{
+  "id": "medir/dos-divisiones",
+  "huella": "81f2c8b4bb2171f007833e00a797f349f7961c8740fd58cb79ed1d6f39d2dda9",
+  "huellas": {
+    "manifiesto": "99f3843522d02416525cedba65a7544093ce97682ec1e6c706243ce7406bc009",
+    "archivos": [
+      {
+        "nombre": "banco.cpp",
+        "huella": "5ce77d1d70cad61860014c02f264fbcfc6af80ed635987a935370b599dc3a8d9"
+      },
+      {
+        "nombre": "estadistica.hpp",
+        "huella": "d4b51de9bd83327d8013907aec87ab2e0281559aeb45848885d05a9733099f4a"
+      },
+      {
+        "nombre": "medir.hpp",
+        "huella": "1b57d6f14927f08aec0d876981d3b07015e6e8d7dd743789d0008d3e7b2b9c11"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T11:30:37.274Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 36.99
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -O3 -march=x86-64-v3 -Wall -Wextra banco.cpp -o banco && ./banco",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "GCC 15.2.0, procesador 15, carga 37.55 42.14 43.61 30/2142 8\n\nA: x / 8     B: x * 0.125\nA   251.1 a  259.6  | 238 252 261 257 260 261 264 4494 234 253 258 243 255 251 256 275 251 245 250 253 420 251 261 260 4494 231 247 249 246 257\nB   250.3 a  261.3  | 279 257 262 285 260 260 302 259 247 276 252 250 256 250 249 248 277 251 255 250 252 253 271 261 266 249 245 278 231 242\nno se distinguen\n\nA: x / 8     B: x / 7\nA   251.6 a  258.8  | 253 254 247 253 248 259 271 251 263 253 1047 269 247 258 254 254 250 252 240 248 235 272 252 252 260 261 259 251 256 276\nB   385.3 a  404.2  | 386 417 388 407 385 384 386 385 404 385 385 385 486 386 403 470 405 413 405 385 388 388 386 408 385 404 385 407 387 385\nse distinguen\n",
+      "errores": ""
+    }
+  ]
+}

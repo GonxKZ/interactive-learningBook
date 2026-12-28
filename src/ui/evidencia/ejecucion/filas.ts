@@ -31,6 +31,9 @@ export interface FilaDeDatos {
   readonly rotulos: readonly { readonly dato: DatoEnMemoria; readonly x: number }[];
 }
 
+/** Dónde caen los elementos que no se enseñan: delante de los que se ven, entre dos de ellos o detrás. */
+export type LugarDelResto = 'antes' | 'entre' | 'despues';
+
 export type Fila =
   | FilaDeDatos
   /** Bytes seguidos en los que no hay ningún dato con nombre. */
@@ -40,7 +43,9 @@ export type Fila =
       readonly clase: 'resto';
       readonly de: DatoEnMemoria;
       readonly cuantos: number;
-      readonly lugar: 'antes' | 'despues';
+      readonly lugar: LugarDelResto;
+      /** Delante de qué fila del compuesto está: en uno largo puede haber varios. */
+      readonly fila: number;
     }
   /** Datos seguidos que no se tocan: la hoja va doblada por ahí y solo se ve cómo se llaman. */
   | { readonly clase: 'doblez'; readonly de: readonly DatoEnMemoria[] };
@@ -54,6 +59,8 @@ export interface OpcionesDeFilas {
   readonly maximo: number;
   /** El dato que hay que enseñar aunque caiga en lo que se recorta. */
   readonly interes?: string | null | undefined;
+  /** Los que se acaban de escribir a la vez. Un intercambio toca dos, y pueden estar lejos uno de otro. */
+  readonly recien?: ReadonlySet<string> | undefined;
   /** Los datos que hay que enseñar cuando no cabe todo: lo que no está aquí se dobla. */
   readonly aLaVista?: ReadonlySet<string> | undefined;
 }
@@ -122,23 +129,34 @@ function sinGrabar(raiz: DatoEnMemoria): number {
 function recortar(
   filas: readonly FilaDeDatos[],
   raiz: DatoEnMemoria,
-  { maximo, interes }: OpcionesDeFilas,
+  { maximo, interes, recien = new Set() }: OpcionesDeFilas,
 ): readonly Fila[] {
-  const resto = (cuantos: number, lugar: 'antes' | 'despues'): readonly Fila[] =>
-    cuantos > 0 ? [{ clase: 'resto', de: raiz, cuantos, lugar }] : [];
   const visibles = Math.min(filas.length, maximo);
   const lugar = filas.findIndex(({ piezas }) => piezas.some(({ dato }) => dato.id === interes));
   // Detrás de la que interesa se ve otra, si caben dos.
   const ultima = Math.max(visibles, Math.min(filas.length, lugar + Math.min(2, visibles)));
-  const primera = ultima - visibles;
+  const seguidas = Array.from({ length: visibles }, (_, i) => ultima - visibles + i);
+  const escritas = [...filas.keys()].filter((i) => filas[i]?.piezas.some(({ dato }) => recien.has(dato.id)));
+  // Lo escrito va primero, si cabe todo. Con el sitio que quede, lo que hay alrededor de lo que interesa.
+  const porVer = new Set([...(escritas.length > visibles ? [] : escritas), ...seguidas]);
+  const aLaVista = [...porVer].slice(0, visibles).sort((a, b) => a - b);
   const [titulo] = filas;
+  const resto = (desde: number, hasta: number, lugar: LugarDelResto): readonly Fila[] => {
+    const cuantos = cuantosHay(filas.slice(desde, hasta), raiz) + (lugar === 'despues' ? sinGrabar(raiz) : 0);
+    return cuantos > 0 ? [{ clase: 'resto', de: raiz, cuantos, lugar, fila: hasta }] : [];
+  };
   return [
-    ...resto(cuantosHay(filas.slice(0, primera), raiz), 'antes'),
-    // El nombre del compuesto va siempre en la primera fila que se ve.
-    ...filas
-      .slice(primera, ultima)
-      .map((fila, i) => (i === 0 && primera > 0 ? { ...fila, rotulos: titulo?.rotulos ?? [] } : fila)),
-    ...resto(cuantosHay(filas.slice(ultima), raiz) + sinGrabar(raiz), 'despues'),
+    ...aLaVista.flatMap((lugarDeFila, i) => {
+      const fila = filas[lugarDeFila];
+      const anterior = aLaVista[i - 1] ?? -1;
+      if (fila === undefined) return [];
+      return [
+        ...resto(anterior + 1, lugarDeFila, i === 0 ? 'antes' : 'entre'),
+        // El nombre del compuesto va siempre en la primera fila que se ve.
+        i === 0 && lugarDeFila > 0 ? { ...fila, rotulos: titulo?.rotulos ?? [] } : fila,
+      ];
+    }),
+    ...resto((aLaVista.at(-1) ?? -1) + 1, filas.length, 'despues'),
   ];
 }
 

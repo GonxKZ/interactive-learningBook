@@ -52,6 +52,9 @@ const PREGUNTAS: Readonly<Record<string, Pregunta>> = {
   strace: { orden: 'strace -V' },
   // La primera parte es la huella del arnés, que es de este repositorio y también decide el resultado.
   cortexm: { orden: 'cortexm --version' },
+  miri: { orden: 'miri --version' },
+  kani: { orden: 'kani --version' },
+  vectores: { orden: 'vectores --version' },
   perf: { orden: 'perf --version' },
 };
 

@@ -1,5 +1,5 @@
 Lo que `auto` tira
-`auto` es el hueco de un molde que no se ve. En la primera línea la variable es una copia. En la segunda lleva un `&`.
+`auto` es el hueco de un patrón que no se ve. En la primera línea la variable es una copia. En la segunda lleva un `&`.
 
 ── `auto a = limite;`
 1. [Preparar la pareja `auto a` sobre `limite`] `limite` se declaró como `const int &`. Al usarla se habla de lo que hay detrás, que es de tipo `const int`. Lo dice `[expr.type]` ¶1. Se hace una copia, y la copia puede cambiarse aunque el original no: el `const` de fuera se quita. Lo dice `[temp.deduct.call]` ¶2.3.
@@ -26,7 +26,7 @@ linea · La línea = Compila
         → dice hueco-1-1: De aquí sale lo que va en ese hueco.
     hueco-1-1 · El hueco `auto` = `int`
       De `auto` solo habla una pareja, y dice `int`.
-    funcion-1 · Lo que sale del molde = `int a`
+    funcion-1 · Lo que sale del patrón = `int a`
       Con `auto = int`, `a` es de tipo `int`.
       → necesita hueco-1-1: Lleva puesto lo que hay en este hueco.
     llegada-1-1 · `limite` en `auto a` = Llega
@@ -58,7 +58,7 @@ linea · La línea = Compila
         → dice hueco-1-1: De aquí sale lo que va en ese hueco.
     hueco-1-1 · El hueco `auto` = `const int`
       De `auto` solo habla una pareja, y dice `const int`.
-    funcion-1 · Lo que sale del molde = `const int &a`
+    funcion-1 · Lo que sale del patrón = `const int &a`
       Con `auto = const int`, `a` es de tipo `const int &`.
       → necesita hueco-1-1: Lleva puesto lo que hay en este hueco.
     llegada-1-1 · `limite` en `auto &a` = Llega

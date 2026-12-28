@@ -1,0 +1,29 @@
+{
+  "id": "herencia-y-despacho/mezcla",
+  "huella": "4fd0444af98975ebfec03a7a5a34d7c3b92a0b0c4f515a65c358bb4bb5952751",
+  "huellas": {
+    "manifiesto": "b74285ed3ad25490938640a58d44b2d599cca88d563b6d0504703a350eb1095b",
+    "archivos": [
+      {
+        "nombre": "mezcla.cpp",
+        "huella": "8fea982521dc89a01497a54ec3a98432d76a43d60e0f4fb8cef60da34b012b18"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T08:22:45.830Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra mezcla.cpp -o mezcla && ./mezcla",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Color, un nodo\n",
+      "errores": ""
+    }
+  ]
+}

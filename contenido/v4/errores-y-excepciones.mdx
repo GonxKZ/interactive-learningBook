@@ -1,0 +1,535 @@
+Un servidor pequeño guarda su configuración en un archivo de texto. Al arrancar lo abre, busca la línea que dice `puerto = 8080` y se queda con el número. De eso se encarga una función, `leer_puerto`.
+
+Un día el archivo no está. Otro día está, pero alguien ha escrito `80a80`. La función se da cuenta de las dos cosas y en ninguna sabe qué hacer. Podría escribir un mensaje, o usar otro puerto, o cerrar el programa, y quien tiene que decidirlo es quien la ha llamado, que quizá sea una función de otra persona, tres llamadas más arriba. Lo que le falta es una manera de contárselo.
+
+## La misma función tres veces
+
+<Desarrolla tema="tres-maneras" />
+
+La primera manera es devolver un código. El resultado de verdad sale por otro lado, por una referencia:
+
+<Codigo ejemplo="errores-y-excepciones/tres-maneras" archivo="codigos.cpp" region="codigos" />
+
+En la segunda, la función que no puede seguir lanza algo, y lo recoge quien haya dicho que lo quiere:
+
+<Codigo ejemplo="errores-y-excepciones/tres-maneras" archivo="excepciones.cpp" region="excepciones" />
+
+En la tercera devuelve un objeto que tiene dentro el número o el motivo por el que no lo hay:
+
+<Codigo ejemplo="errores-y-excepciones/tres-maneras" archivo="expected.cpp" region="expected" />
+
+Las tres hacen lo mismo con un archivo bueno, uno malo y uno que no existe:
+
+<Salida ejemplo="errores-y-excepciones/tres-maneras" paso="excepciones" />
+
+Mira los tres `leer_puerto`. En el de los códigos, dos de cada tres líneas son para los fallos. En el de las excepciones no se menciona ninguno, y leyéndolo no se sabe si puede haberlos. En el tercero el tipo que devuelve avisa de que puede salir mal, y encadenar los pasos es cosa de `and_then`, que veremos luego.
+
+Quien llama también escribe algo distinto en cada caso. Con excepciones, el camino normal y el del fallo están en dos bloques:
+
+<Codigo ejemplo="errores-y-excepciones/tres-maneras" archivo="excepciones.cpp" region="usar" />
+
+## El código que nadie mira
+
+<Desarrolla tema="codigos-y-errno" />
+
+Un <Define id="codigo-de-error">código de error</Define> es un valor, y un valor se puede ignorar:
+
+<Codigo ejemplo="errores-y-excepciones/codigos" archivo="olvido.cpp" region="usar" />
+
+<Salida ejemplo="errores-y-excepciones/codigos" paso="ejecutar" />
+
+La función lo ha dicho y nadie lo ha oído. El programa sigue como si nada con un puerto que no existe, y lo que falle después parecerá otra cosa. `[[nodiscard]]` en el tipo hace que el compilador avise cada vez que se tire uno:
+
+<Salida ejemplo="errores-y-excepciones/codigos" paso="marca" />
+
+Es un aviso y se conforma con poco, porque al atributo le basta con que el código se guarde en una variable, aunque después no la mire nadie.
+
+Muchas funciones de C ni siquiera devuelven el motivo. `fopen` da un puntero nulo y deja un número en `errno`, que es una especie de variable común a toda la biblioteca. Hay que leerlo enseguida:
+
+<Codigo ejemplo="errores-y-excepciones/errno" archivo="pisado.cpp" region="pisado" />
+
+<Salida ejemplo="errores-y-excepciones/errno" paso="pisado" />
+
+El archivo no existía. Para anotarlo se ha intentado abrir un registro en un sitio en el que no se puede, y `fopen` ha dejado ahí su propio motivo. Quien mire `errno` después de anotar leerá que `falta.conf` es un directorio.
+
+Tampoco sirve mirarlo sin que nada haya fallado. Ninguna función de la biblioteca de C lo pone a cero, y puede cambiarlo aunque todo haya ido bien <F id="04-especificacion-2024-wg14-c23-n3220" en="§7.5, párr. 3" />. Lo que sí está resuelto es lo de los hilos. Cada uno tiene el suyo <F id="07-spec-2023-wg21-cpp23-n4950" en="§19.4.1, párr. 1" />:
+
+<Salida ejemplo="errores-y-excepciones/errno" paso="hilos" />
+
+De dónde salen esos números está en <C id="llamadas-al-sistema">Cruzar al núcleo</C>.
+
+## Lanzar y recoger
+
+<Desarrolla tema="throw-try-catch" />
+
+`throw` acepta un objeto de casi cualquier tipo. Ese objeto es la <Define id="excepcion">excepción</Define>, y su tipo decide quién la recoge. Se busca, de dentro hacia fuera, el `try` más cercano que tenga un `catch` para ese tipo o para una base suya, y los `catch` de un mismo `try` se prueban en el orden en que están escritos <F id="07-spec-2023-wg21-cpp23-n4950" en="§14.2, párr. 2, y §14.4, párr. 3 y 4" />. Al conjunto se le llama <Define id="manejo-de-excepciones">manejo de excepciones</Define>.
+
+<Diseccion id="dis-try-con-dos-catch" />
+
+La variable que se lanza puede ser local, y la función en la que vivía se va a acabar. Por eso lo que viaja es una copia, guardada en un sitio aparte. Con una clase que cuenta lo que le pasa se ve cuándo se hace:
+
+<Codigo ejemplo="errores-y-excepciones/lanzar" archivo="copias.cpp" region="tres" />
+
+<Salida ejemplo="errores-y-excepciones/lanzar" paso="copias" />
+
+En la primera no hay ninguna copia, porque el objeto se construye ya en su sitio. En la segunda se copia la variable y muere la original antes de llegar al `catch`. En la tercera, el `catch` por valor se hace otra copia para él.
+
+Esa última copia gasta tiempo, y además puede perder algo. Esta clase añade la línea del archivo al mensaje:
+
+<Codigo ejemplo="errores-y-excepciones/lanzar" archivo="recorte.cpp" region="clase" />
+
+<Codigo ejemplo="errores-y-excepciones/lanzar" archivo="recorte.cpp" region="atrapar" />
+
+<Predice
+  id="por-valor"
+  pregunta="¿Qué escriben los dos?"
+  ejemplo="errores-y-excepciones/lanzar"
+  paso="recorte"
+>
+  <Opcion>Los dos, «línea 3: falta un igual»</Opcion>
+  <Opcion salida={'por valor:       falta un igual\npor referencia:  línea 3: falta un igual'}>El primero ha perdido la línea</Opcion>
+  <Opcion>El primero no recoge nada</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="errores-y-excepciones/lanzar" paso="recorte" />
+
+Por valor se construye un `runtime_error` a partir de un `FalloDeLinea`, y lo que tenía de más se queda por el camino. Es un <T id="recorte">recorte</T>, como al meter una figura en un vector de figuras.
+
+  </Respuesta>
+</Predice>
+
+Las dos últimas líneas de la salida son de estas dos funciones, que recogen la excepción y la vuelven a lanzar:
+
+<Codigo ejemplo="errores-y-excepciones/lanzar" archivo="recorte.cpp" region="relanzar" />
+
+`throw;`, sin nada detrás, relanza la que había. `throw e;` lanza una nueva, copiada de `e` según el tipo con el que se la ve ahí, y se vuelve a recortar. De aquí salen las tres costumbres que recomiendan las C++ Core Guidelines: lanzar objetos, recogerlos por referencia y relanzar con `throw;` a secas <F id="07-guide-2026-isocpp-core-guidelines" en="E.15" />.
+
+Una excepción no cambia de hilo. Si sale de la función con la que empezó el suyo, se acaba el programa entero, aunque en el hilo que lo creó haya un `catch` esperando <F id="07-spec-2023-wg21-cpp23-n4950" en="§14.6.2, párr. 1" />. Para llevarla de uno a otro hay que recogerla, guardarla en un `std::exception_ptr` y volver a lanzarla al otro lado:
+
+<Codigo ejemplo="errores-y-excepciones/relevo" archivo="hilo.cpp" region="recoger" />
+
+<Salida ejemplo="errores-y-excepciones/relevo" paso="recoger" />
+
+`catch (...)` recoge cualquier cosa, y `current_exception` da un puntero al objeto, que sigue vivo mientras quede alguno que lo señale <F id="07-spec-2023-wg21-cpp23-n4950" en="§17.9.7, párr. 8" />.
+
+## Las que lanza la biblioteca
+
+<Desarrolla tema="jerarquia-estandar" />
+
+Se puede lanzar un `int`, y no conviene. Un 7 no dice nada, y otra biblioteca puede estar usando el mismo. Las de la biblioteca estándar derivan todas de `std::exception`, que tiene una función virtual, `what()`, con un texto. Este programa provoca siete y pregunta de qué clase son:
+
+<Salida ejemplo="errores-y-excepciones/jerarquia" paso="estandar" />
+
+Hay dos ramas con nombre. `logic_error` es para lo que se podría haber visto antes de ejecutar, como pedir el elemento 7 de un vector que tiene tres, y `runtime_error`, para lo que solo se sabe en marcha <F id="07-spec-2023-wg21-cpp23-n4950" en="§19.2.1 y §19.2.3" />. La frontera es discutible. `stoi("hola")` está en la primera, y si «hola» lo ha escrito una persona nadie podía saberlo antes. Otras cuelgan directamente de `exception`, y `bad_alloc` es la más conocida.
+
+Los textos los elige cada biblioteca y no están hechos para que los lea quien usa el programa. «stoi» es todo lo que cuenta GCC sobre un número mal escrito.
+
+Derivar de `std::exception`, o de una de sus ramas, hace que un `catch (const std::exception&)` en `main` recoja también las tuyas. Una clase propia tiene sentido si alguien la va a distinguir de las demás o si lleva algo más que un texto, como la línea de antes. Si no, `std::runtime_error` con un buen mensaje basta <F id="07-guide-2026-isocpp-core-guidelines" en="E.14" />.
+
+Que se recojan por la base tiene una consecuencia. El orden importa, y el compilador avisa cuando está al revés:
+
+<Codigo ejemplo="errores-y-excepciones/jerarquia" archivo="orden.cpp" region="orden" />
+
+<Salida ejemplo="errores-y-excepciones/jerarquia" paso="orden" />
+
+## Dos vueltas por la pila
+
+<Desarrolla tema="dos-fases" />
+
+En <C id="raii">Liberar al salir del ámbito</C> vimos lo que se destruye mientras sube una excepción. Falta por ver quién lo hace. `throw` se convierte en una llamada a una función de la biblioteca de C++, que a su vez llama a otra que sabe recorrer la pila. En Linux, GCC y Clang siguen la <T id="abi">ABI</T> de Itanium, que lo hace en dos vueltas. En la primera busca un `catch` y no toca nada. En la segunda limpia función a función hasta llegar a él <F id="06-2026-itanium-cxx-abi-exception-handling" en="§1.1, «The Unwind Process»" />.
+
+En cada marco de llamada le pregunta a una función qué hay que hacer allí. Se llama <Define id="rutina-de-personalidad">rutina de personalidad</Define>, porque cada lenguaje tiene la suya, y la de C++ es `__gxx_personality_v0`. Si el programa define una con ese mismo nombre, el enlazador usa la del programa. Así que se puede escribir una que llame a la de verdad y cuente lo que ha contestado:
+
+<Codigo ejemplo="errores-y-excepciones/dos-fases" archivo="fases.cpp" region="espia" />
+
+Aquí hay cuatro funciones, y tres tienen un objeto o un `catch`:
+
+<Codigo ejemplo="errores-y-excepciones/dos-fases" archivo="fases.cpp" region="programa" />
+
+<Salida ejemplo="errores-y-excepciones/dos-fases" paso="ejecutar" />
+
+Las tres primeras líneas son la primera vuelta. Se pregunta en `a_numero`, en `leer_puerto` y en `arrancar`, y hasta entonces no ha muerto nadie. Después se empieza otra vez por abajo. «entra» quiere decir que se salta a un trozo de esa función, el que destruye su aviso, y cuando acaba se vuelve a preguntar por si quedaba algo más.
+
+`sumar` no sale. No tiene nada que destruir ni que recoger, así que el compilador no le ha puesto rutina, y se pasa por encima.
+
+<Lamina id="lam-dos-fases-del-desenrollado" recorrido="buscar" />
+
+¿Por qué dos vueltas, si con una bastaría para C++? El documento lo dice sin rodeos, y da la razón. Hay lenguajes en los que el que recoge un error puede arreglarlo y seguir desde el punto en el que se lanzó, y para eso la pila tiene que estar entera cuando se le pregunta. Con dos vueltas, C++ puede compartir la pila con ellos <F id="06-2026-itanium-cxx-abi-exception-handling" en="§1.1, «The Unwind Process»" />. C++ también gana algo. Si nadie la quiere, se sabe antes de haber roto nada, y el programa se para con la pila tal como estaba al lanzar. Quien lo abra en un <T id="depurador">depurador</T> verá dónde pasó.
+
+Es lo que ocurre si se quita el `catch`:
+
+<Salida ejemplo="errores-y-excepciones/dos-fases" paso="sin-catch" />
+
+No ha muerto ningún aviso. Las dos líneas de `libstdc++` son un detalle curioso. Al no haber `catch` se llama a `std::terminate`, y <Epi c="implementacion">la función que pone ahí la biblioteca de GCC vuelve a lanzar la excepción dentro de un `try` suyo</Epi>, para poder preguntarle su `what()` y escribirlo antes de abortar.
+
+## Dónde está escrito
+
+<Desarrolla tema="tablas-y-personalidad" />
+
+La rutina tiene que saber, para cada llamada de cada función, a dónde ir si lanza. Está en una tabla que escribe el compilador. Con esta función:
+
+<Codigo ejemplo="errores-y-excepciones/tablas" archivo="puerto.cpp" />
+
+el código máquina queda así:
+
+<Salida ejemplo="errores-y-excepciones/tablas" paso="codigo" />
+
+Si nada falla se ejecuta lo que hay hasta `ret`, en el byte 1d. Lo de detrás no tiene ninguna flecha que lleve a ello. Está ahí suelto. A esos trozos la ABI los llama *landing pads*, pistas de aterrizaje, y se llega por la <Define id="tabla-de-excepciones">tabla de excepciones</Define>, que va en otra sección del archivo, `.gcc_except_table`. Son 28 bytes:
+
+<Salida ejemplo="errores-y-excepciones/tablas" paso="bytes" />
+
+Un guion corto de Python los traduce:
+
+<Salida ejemplo="errores-y-excepciones/tablas" paso="tabla" />
+
+Entre 05 y 0a está la llamada a `a_numero`. Si lanza, hay que seguir en 1e, y puede ser por dos motivos, que la excepción sea del tipo 1, que es `Fallo`, o que solo haya que limpiar. (Los tipos se comparan con las mismas fichas que usa `typeid` <F id="06-2026-itanium-cxx-abi" en="§2.9" />, y su lista está al final de la tabla.) En 1e se mira cuál de los dos es, con `cmp rdx, 1`, y se va al `catch` o derecho al destructor de `aviso`. La llamada a `anotar`, que está dentro del `catch`, tiene su propia línea. La última es la de `_Unwind_Resume`, que ya se marcha de la función.
+
+<RayosX id="rx-tablas-de-excepciones" />
+
+Hay otra tabla, `.eh_frame`, que dice cómo se deshace cada marco, cuánto mide y dónde guardó los registros que tenía que devolver. No es solo de C++. La usan los depuradores para enseñar la pila, y está también en los programas de C (<C id="archivos-objeto">Archivos objeto</C>). Junto a cada función, `.eh_frame` apunta a su rutina de personalidad y a su tabla de excepciones, si las tiene.
+
+## Lo que cuesta no lanzar, y lo que cuesta lanzar
+
+<Desarrolla tema="coste-cero" />
+
+Estas dos funciones hacen lo mismo mientras todo vaya bien, y la segunda tiene un `try`:
+
+<Codigo ejemplo="errores-y-excepciones/coste" archivo="caminos.cpp" region="caminos" />
+
+<Salida ejemplo="errores-y-excepciones/coste" paso="caminos" />
+
+Hasta el `ret` son las mismas cinco instrucciones, con dos cambiadas de sitio. Entrar en un `try` no ejecuta nada, y salir de él tampoco. Por eso a este método se le suele llamar de coste cero.
+
+Hay otra manera de hacerlo, que es ir apuntando en una lista cada `try` y cada objeto según se pasa por ellos. Es más fácil de escribir en un compilador, y se paga siempre. El informe del comité sobre rendimiento, de 2006, cita a un fabricante al que le costaba un 6 % de velocidad y lo da por un resultado muy bueno. Con tablas no se paga en tiempo, sino en tamaño. Otro fabricante contaba un 15 % más entre código y datos <F id="07-spec-2006-iso-tr18015" en="pp. 39 a 41" />. Nuestro lector de configuración, el de los códigos, que no lanza nada pero usa `std::string` y archivos, ocupa esto con excepciones y sin ellas:
+
+<Salida ejemplo="errores-y-excepciones/tamano" paso="con" />
+
+Son 400 bytes más de código, los de las pistas de aterrizaje, y unos 200 de tablas.
+
+Falta el otro lado de la cuenta. En este programa la función del fondo está a 1, 2, 4, 8 o 16 llamadas, y cada una le suma uno a lo que devuelve la de debajo. Se compila pidiéndole a GCC que no convierta esas llamadas en saltos, porque si no desaparecerían niveles. Son instrucciones de media por vuelta, primero cuando todo va bien:
+
+<Codigo ejemplo="errores-y-excepciones/coste" archivo="niveles.cpp" region="niveles" />
+
+<Salida ejemplo="errores-y-excepciones/coste" paso="bien" />
+
+<Predice
+  id="cuando-falla"
+  pregunta="¿Cuántas instrucciones necesita la excepción, si con 16 niveles y un fallo en el último los códigos necesitan 217?"
+  ejemplo="errores-y-excepciones/coste"
+  paso="mal"
+>
+  <Opcion>Unas 180, las mismas que cuando va bien</Opcion>
+  <Opcion>Unas 1000</Opcion>
+  <Opcion>Unas 5000</Opcion>
+  <Opcion salida="50873">Unas 50 000</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="errores-y-excepciones/coste" paso="mal" />
+
+  </Respuesta>
+</Predice>
+
+Cuando todo va bien la excepción gana, porque es la única que no pregunta en cada nivel. Cuando falla, son unas 15 000 instrucciones para subir uno y 2395 más por cada nivel. Se piden bytes para el objeto, se busca la tabla de cada función, se lee, y todo eso dos veces. Con las instrucciones no se sabe cuánto tarda, y menos aquí, donde se leen tablas que quizá no estén en la <T id="cache">caché</T>, pero la diferencia es de 200 a 1.
+
+Koenig y Stroustrup ya lo habían previsto cuando diseñaron las excepciones. Describieron las tablas y escribieron que lanzar podía salir relativamente caro, y que lo veían como una ventaja, porque quitaría las ganas de usar excepciones donde sirve otra cosa <F id="07-paper-1989-koenig-stroustrup-exceptions" en="p. 25" />.
+
+<Instrumento id="ins-coste-de-lanzar" />
+
+## Las que no dejan salir nada
+
+<Desarrolla tema="noexcept" />
+
+<T id="especificacion-noexcept">`noexcept`</T> promete que de una función no sale ninguna excepción. En <C id="funciones">Una función de arriba abajo</C> vimos que el compilador no lo comprueba, y que si la promesa falla se acaba el programa. Ahora se puede ver cómo:
+
+<Codigo ejemplo="errores-y-excepciones/noexcept" archivo="promesa.cpp" region="promesa" />
+
+<Salida ejemplo="errores-y-excepciones/noexcept" paso="promesa" />
+
+El aviso no ha muerto. Para saber por qué hay que mirar la tabla de `puerto`, que son cuatro bytes:
+
+<Salida ejemplo="errores-y-excepciones/noexcept" paso="vacia" />
+
+El último es lo que mide la lista de llamadas, y es un cero. Está vacía. Para la rutina de C++, una llamada que no sale en la lista es una que no puede lanzar, y si resulta que lanza se llama a `std::terminate` en la primera vuelta, sin haber limpiado nada. (En la de `leer_puerto` tampoco salía la de 11, porque es a un destructor.) No es lo mismo que no tener tabla, como `sumar`, que deja pasar lo que venga.
+
+La norma deja que cada compilador limpie todo, algo o nada <F id="07-spec-2023-wg21-cpp23-n4950" en="§14.6.2, párr. 2" />. Un destructor que tuviera que borrar un archivo temporal no lo habría hecho.
+
+A quien llama le quita trabajo. Estas dos funciones se diferencian en una palabra de lo que llaman:
+
+<Codigo ejemplo="errores-y-excepciones/noexcept" archivo="llamadas.cpp" region="llamadas" />
+
+<Salida ejemplo="errores-y-excepciones/noexcept" paso="llamadas" />
+
+La segunda no necesita un sitio donde aterrizar ni tabla que lo diga. El trozo `.cold` es el de la primera, apartado para que no estorbe.
+
+Para saber si algo ha hecho la promesa está el operador `noexcept`, que se contesta al compilar:
+
+<Codigo ejemplo="errores-y-excepciones/noexcept" archivo="preguntar.cpp" region="preguntar" />
+
+<Salida ejemplo="errores-y-excepciones/noexcept" paso="preguntar" />
+
+Copiar un texto puede lanzar, porque hay que pedir memoria, y moverlo no. Un `std::vector` que crece lo pregunta para decidir si mueve sus elementos o los copia, y lo que cuesta olvidar la palabra está medido en <C id="mover">Mover un objeto</C>. El operador solo mira lo que cada función declara, sin entrar en su cuerpo <F id="07-spec-2026-eel-except-spec" en="[except.spec], párr. 6 en el borrador de 2026" />.
+
+Si una función virtual lo promete, lo tienen que prometer todas las que la sobrescriban <F id="07-spec-2023-wg21-cpp23-n4950" en="§14.5, párr. 4" />.
+
+Los destructores prometen no lanzar aunque no se escriba nada <F id="07-spec-2023-wg21-cpp23-n4950" en="§14.5, párr. 3 y 8" />. Si lanzara uno mientras se está limpiando por otra excepción habría dos en marcha, y eso también acaba en `std::terminate` <F id="07-spec-2023-wg21-cpp23-n4950" en="§14.6.2, párr. 1" />.
+
+## Devolver el valor o el motivo
+
+<Desarrolla tema="expected" />
+
+`std::expected<T, E>` guarda un `T` o un `E`, y sabe cuál. Es un <Define id="tipo-resultado">tipo resultado</Define>. La idea la contó Andrei Alexandrescu en una charla de 2012, y la biblioteca lo tiene desde C++23 <F id="08-paper-2022-botet-p0323r12-std-expected" en="introducción" />. Se parece a `std::optional`, que solo sabe decir que no hay nada. Este dice por qué.
+
+El fallo se escribe siempre con `std::unexpected`, para que se vea. Un `T` se devuelve a secas:
+
+<Codigo ejemplo="errores-y-excepciones/expected" archivo="usar.cpp" region="tipos" />
+
+Con estas tres funciones se puede encadenar sin un solo `if`:
+
+<Codigo ejemplo="errores-y-excepciones/expected" archivo="usar.cpp" region="cadena" />
+
+<Diseccion id="dis-cadena-de-expected" />
+
+`and_then` sirve para seguir con una función que también puede fallar, `transform`, con una que no puede, y `or_else` se ejecuta cuando hay un fallo, por si se puede arreglar. Las otras dos, si reciben un fallo, lo pasan tal cual. Queda una cuarta, `transform_error`, que cambia el fallo por otro, y que viene bien cuando quien llama tiene su propia lista de fallos <F id="07-spec-2023-wg21-cpp23-n4950" en="§22.8.6.7" />:
+
+<Salida ejemplo="errores-y-excepciones/expected" paso="cpp" />
+
+El texto vacío se ha arreglado con el puerto de siempre. El `80a80` ha atravesado los dos pasos siguientes sin que se ejecutaran.
+
+La última línea es de otra cosa. `value()` da el valor, y si no lo hay lanza `std::bad_expected_access` con el fallo dentro. El asterisco también lo da, y si no lo hay es <T id="comportamiento-indefinido">comportamiento indefinido</T> <F id="07-spec-2023-wg21-cpp23-n4950" en="§22.8.6.6, párr. 3 y 10" />. Con `expected` se puede seguir metiendo la pata, aunque cuesta más, porque para llegar al número hay que escribir algo.
+
+Rust no tiene excepciones, y para esto usa `Result`. Lo que cambia es un signo:
+
+<Codigo ejemplo="errores-y-excepciones/expected" archivo="usar.rs" region="interrogacion" />
+
+La interrogación quiere decir «si es un fallo, devuélvelo ya, y si no, dame lo de dentro». En C++ eso es un `if` con un `return`, o una cadena de `and_then`. {/* sin enlazar: interrogación */} Las tres maneras se vuelven a comparar en <C id="patrones-funcionales">Patrones funcionales en memoria</C>.
+
+## Los números del sistema operativo
+
+<Desarrolla tema="error-code" />
+
+Un 2 de `errno` es que no existe el archivo. Un 2 de una biblioteca de red será cualquier otra cosa. `std::error_code` lleva el número junto a una categoría, que dice de quién es <F id="07-spec-2023-wg21-cpp23-n4950" en="§19.5.4.1" />:
+
+<Codigo ejemplo="errores-y-excepciones/error-code" archivo="sistema.cpp" region="de-dos-maneras" />
+
+<Salida ejemplo="errores-y-excepciones/error-code" paso="sistema" />
+
+`std::filesystem` ofrece casi todo de las dos formas. Si se le pasa un `error_code` lo rellena, y si no, lanza. La excepción es un `std::system_error`, que lleva el mismo código dentro, y se puede lanzar una a partir de `errno`:
+
+<Codigo ejemplo="errores-y-excepciones/error-code" archivo="sistema.cpp" region="abrir" />
+
+(`errno` se lee en esa misma línea. Un poco más tarde ya podría ser otro.)
+
+Se pueden añadir categorías. Hace falta una clase con el nombre y los textos, una función `make_error_code` y una línea que diga que ese `enum` es de errores:
+
+<Codigo ejemplo="errores-y-excepciones/error-code" archivo="propia.cpp" region="categoria" />
+
+<Salida ejemplo="errores-y-excepciones/error-code" paso="propia" />
+
+Ahí hay dos doses que no son iguales. Es bastante ceremonia para un `enum`, y compensa cuando los errores de varias bibliotecas tienen que salir por la misma puerta. Si no, un `enum class` dentro de un `expected` se lee mejor.
+
+## Compilar sin excepciones
+
+<Desarrolla tema="sin-excepciones" />
+
+GCC y Clang aceptan `-fno-exceptions`. `throw` y `try` dejan de compilar:
+
+<Salida ejemplo="errores-y-excepciones/sin-excepciones" paso="lanzar" />
+
+La biblioteca estándar ya estaba compilada, y sigue lanzando. Un `at` con un índice malo acaba igual que antes, solo que ahora nadie puede recogerlo:
+
+<Salida ejemplo="errores-y-excepciones/sin-excepciones" paso="biblioteca" />
+
+Mezclar archivos compilados de las dos maneras es peor. Este toma un cerrojo, y la función a la que llama va a lanzar:
+
+<Codigo ejemplo="errores-y-excepciones/sin-excepciones" archivo="registro.cpp" />
+
+Con excepciones en los dos archivos sale lo que se espera:
+
+<Salida ejemplo="errores-y-excepciones/sin-excepciones" paso="con" />
+
+Ahora se compila solo `registro.cpp` con `-fno-exceptions`, en x86-64 y sin más opciones. El `catch` está en el otro archivo, que se compila como antes.
+
+<Predice
+  id="el-cerrojo"
+  pregunta="¿Qué pasa cuando `leer_puerto` lanza?"
+>
+  <Opcion>No enlaza</Opcion>
+  <Opcion>Lo mismo que antes</Opcion>
+  <Opcion>Se acaba el programa al llegar a `registro.cpp`</Opcion>
+  <Opcion correcta>La excepción se recoge y el cerrojo no se suelta</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="errores-y-excepciones/sin-excepciones" paso="mezcla" />
+
+`leer_con_registro` tiene su línea en `.eh_frame`, y se sabe cómo deshacer su marco. Lo que no tiene es tabla de excepciones ni rutina, y se pasa por encima como si no hubiera nada que limpiar. Es lo mismo que le ocurría a `sumar`.
+
+  </Respuesta>
+</Predice>
+
+`.eh_frame` está ahí porque <Epi c="implementacion">en x86-64 GCC y Clang la escriben siempre</Epi>, también para C. Quien quiere ahorrar sitio la quita con `-fno-asynchronous-unwind-tables`, y entonces el resultado es otro:
+
+<Salida ejemplo="errores-y-excepciones/sin-excepciones" paso="sin-filas" />
+
+Sin su fila no se sabe dónde acaba el marco ni quién había llamado, y la búsqueda no puede pasar de `leer_con_registro`. Como no ha encontrado ningún `catch`, se acaba el programa. Es mejor final que el del cerrojo, porque por lo menos se nota.
+
+¿Quién compila así? Algunos programas para aparatos pequeños, en los que las tablas ocupan sitio del que no sobra. Además, <Epi c="abi">con la ABI de Itanium lanzar pide memoria al montón</Epi>, y puede que no haya <F id="wg21-2019-p0829r4-freestanding" en="apartado «Exceptions»" />. Los que tienen que contestar en un plazo fijo. Stroustrup cuenta que las prohibió en las normas de un avión de combate, porque nadie tenía herramientas para asegurar cuánto tardaría en llegar un `throw` a su `catch` <F id="07-guide-2026-stroustrup-faq" en="«Why use exceptions?»" />. Y Google, que las tiene prohibidas en su C++, en buena parte por lo difícil que es que los datos queden bien después de una <F id="10-2024-drysdale-effective-rust-print" en="«Don't panic»" />. En las bibliotecas para videojuegos también se encuentran funciones que no lanzan donde la estándar sí. El `any_cast` de EnTT se comporta como el de `std`, salvo que ante un tipo equivocado comprueba con un `assert`, y sin él es comportamiento indefinido <F id="15_esp_2026_entt_core_architecture_docs" en="«Any as in any type»" />.
+
+Sin excepciones se pierde una cosa que no tiene recambio, avisar desde un constructor. Hay que dejar el objeto marcado como malo y acordarse de preguntar, o construirlo con una función aparte que devuelva un `expected`.
+
+## Por qué se hizo así
+
+<Desarrolla tema="historia" />
+
+Andrew Koenig y Bjarne Stroustrup presentaron <Hito id="ms-1989-koenig-stroustrup-cpp-exceptions">su diseño en noviembre de 1989</Hito>, y otra vez, ya cambiado, en abril de 1990. Partían del mismo problema que nuestro servidor. Quien escribe una biblioteca se da cuenta del error y no sabe qué hacer, y quien la usa sabría qué hacer y no se entera <F id="07-paper-1989-koenig-stroustrup-exceptions" en="p. 1" />.
+
+La palabra `throw` tiene un motivo más bien pobre. Lo habitual en otros lenguajes era *raise*, y en C ya había una función que se llamaba así <F id="07-paper-1989-koenig-stroustrup-exceptions" en="p. 3" />.
+
+Había dos propuestas, que una excepción fuera una clase y que fuera un objeto. Con clases se pueden hacer familias, y con objetos se puede contar qué ha pasado. Ellos juntaron las dos, de manera que se lanza un objeto y se recoge por su clase <F id="07-paper-1989-koenig-stroustrup-exceptions" en="pp. 3 a 5" />.
+
+La decisión que más se discutió fue si se podría volver. En PL/I y en Mesa, quien recoge el error puede arreglar algo y hacer que se siga desde donde se lanzó. En C++ no. Después de una línea como `if (algo_va_mal) throw Fallo();` se puede dar por hecho que no va mal, y si alguien pudiera volver, ya no. El que recoge tampoco sabe en qué andaba el que lanzó, así que lo que toque puede contradecir lo que las funciones de en medio ya habían decidido <F id="07-paper-1989-koenig-stroustrup-exceptions" en="p. 13" />. Para arreglarlo sin salir basta con llamar a una función. Es lo que hace `operator new`, que cuando no encuentra memoria llama a otra que le hayan dado, por si puede liberar algo, y solo si no sirve de nada lanza <F id="07-guide-2026-stroustrup-faq" en="«Why can't I resume after catching an exception?»" />.
+
+El mismo artículo repasa lo que se hacía sin excepciones, y le encuentra a `errno` los problemas que hemos visto. Se olvida mirarlo, lo cambia otro antes de que se mire y cada biblioteca usa los mismos números para cosas distintas <F id="07-paper-1989-koenig-stroustrup-exceptions" en="p. 20" />. Reconoce que devolver un código está bien cuando comprobarlo es fácil, y que lo ideal entonces es hacerlo así.
+
+## Con cuál quedarse
+
+<Desarrolla tema="elegir" />
+
+Hay tres preguntas que ayudan. La primera es con qué frecuencia va a fallar. Que un texto no sea un número es de lo más normal, y que falte la memoria no lo es. Las implementaciones están hechas pensando en que se lanza pocas veces <F id="07-guide-2026-isocpp-core-guidelines" en="E.3" />. La segunda, quién lo arregla. Si es quien llama, un código o un `expected` se lo pone delante. Si está diez funciones más arriba, con ellos hay que tocar las diez. La tercera, qué permite el sitio en el que se ejecuta. En el código de una GPU no hay `throw`, `try` ni `catch` <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§5.3.10.1" />, y una función que se llama desde C no puede dejar salir ninguna.
+
+<Comparativa titulo="Cómo avisar de que no se ha podido">
+
+| | Si nadie lo mira | Quién lo ve | Va bien cuando |
+|---|---|---|---|
+| **Código** | El programa sigue, y quizá mal | Quien llama, si pregunta | Se llama desde C, o el fallo es de lo más normal |
+| **`std::expected`** | No hay número que usar | Quien llama, en el tipo | Falla a menudo y lo arregla quien ha llamado |
+| **Excepción** | Se acaba el programa | Quien la espere, esté donde esté | Falla pocas veces y se arregla lejos, o falla un constructor |
+| **Parar el programa** | No hay nadie que mire | Quien lea el registro | Lo que ha fallado es el propio código |
+
+</Comparativa>
+
+La última fila se olvida a menudo. Si un índice sale negativo por una cuenta mal hecha, no hay nadie que pueda arreglarlo mientras el programa corre, y seguir es arriesgarse a estropear más cosas. A quien no puede usar excepciones, las Guidelines le aconsejan hacer lo mismo con cualquier fallo del que no sepa recuperarse, como quedarse sin memoria <F id="07-guide-2026-isocpp-core-guidelines" en="E.26" />. En cómo se escriben esas condiciones se detiene <C id="contratos">Contratos</C>.
+
+Lo que no conviene es usar excepciones para lo que no es un fallo. En <C id="interprete">Un intérprete que recorre el árbol</C>, el `return` del lenguaje pequeño se hacía lanzando una excepción de Java desde el fondo del árbol. Es cómodo, y en C++ serían miles de instrucciones por cada `return` del programa interpretado.
+
+En un mismo programa pueden convivir. Nuestro servidor podría leer cada línea con funciones que devuelven un `expected`, porque un archivo mal escrito es lo normal, y lanzar desde `leer_puerto` si al final no hay configuración. `main` recogería eso, y un `bad_alloc`, y cualquier otra cosa, en un solo sitio.
+
+Sea cual sea, a quien se le interrumpe a medias tiene que dejar las cosas en orden. Con excepciones puede pasar en cualquier llamada, y lo que cada función debería prometer para entonces son las tres garantías de <C id="raii">Liberar al salir del ámbito</C>.
+
+## Ejercicios
+
+<Ejercicio id="seguir-la-tabla" titulo="Seguir la tabla" tipo="lapiz">
+
+Vuelve a la tabla de `leer_puerto` y al código que hay encima. Di por qué bytes se pasa, desde el 05, en estos tres casos:
+
+1. `a_numero` lanza un `Fallo` y `anotar` acaba bien.
+2. `a_numero` lanza un `int`.
+3. `a_numero` lanza un `Fallo` y `anotar` lanza un `int`.
+
+<Pista>
+
+En `rdx` llega el número del tipo que ha encajado, y si solo hay que limpiar, un cero.
+
+</Pista>
+
+<Solucion>
+
+1. Se aterriza en 1e con un 1 en `rdx`. La comparación da igual y se sigue. Se marca que la excepción está recogida (2a), se anota (2f), se acaba con ella (34), se pone un 80 (39) y se salta a 0c. Desde ahí es el camino normal, destructor incluido, hasta el `ret` de 1d.
+2. Se aterriza también en 1e, porque hay que limpiar, pero con un 0. En 28 se salta a 48, se destruye `aviso` y en 55 se llama a `_Unwind_Resume`, que sigue subiendo. Si arriba no hubiera nadie que quiera un `int`, no se habría llegado ni a 1e.
+3. Hasta 2f es como el primero. La llamada a `anotar` está en la segunda línea de la tabla, y se aterriza en 40. Se acaba con la primera excepción (43), se destruye `aviso` (4d) y sube la segunda.
+
+</Solucion>
+</Ejercicio>
+
+<Ejercicio id="cuando-compensa" titulo="Una de cada cuántas" tipo="lapiz">
+
+Con las dos tablas de instrucciones de GCC, calcula una de cada cuántas veces tiene que fallar la función para que códigos y excepciones ejecuten lo mismo. Hazlo con 1 nivel y con 16. ¿Por qué sale menos exigente con 16? ¿Qué se está dejando fuera?
+
+<Pista>
+
+Lo que se ahorra cada vez que va bien tiene que pagar lo que se gasta de más cuando va mal.
+
+</Pista>
+
+<Solucion>
+
+Con 1 nivel, cada vez que va bien se ahorran 41 − 33 = 8, y cada fallo cuesta 14 948 − 37 = 14 911 más. Son 14 911 / 8, unas 1860 veces buenas por cada mala. Con 16 se ahorran 251 − 183 = 68 y se gastan 50 873 − 217 = 50 656, y salen unas 745.
+
+En cada nivel la excepción se ahorra una pregunta, y con más niveles se ahorran más. Lanzar también sale más caro, pero parte de un gasto fijo de unas 12 500 instrucciones que hay que hacer aunque se suba uno solo.
+
+Se queda fuera el tiempo, que no va a la par que las instrucciones, y se queda fuera el tamaño. Tampoco se ha contado lo más importante. Estas funciones solo suman uno. En una que abra un archivo, ni las 68 ni las 50 656 se notarían.
+
+</Solucion>
+</Ejercicio>
+
+<Ejercicio id="todos-los-fallos" titulo="Todos los fallos de una vez" tipo="codigo">
+
+El archivo de configuración tiene ahora varios números. Esta función los lee y se para en el primero que esté mal:
+
+<Codigo ejemplo="errores-y-excepciones/todos-los-fallos" archivo="revisar.cpp" region="el-primero" />
+
+Quien lo edita arregla uno, vuelve a arrancar y se encuentra el siguiente. Escribe otra que devuelva todos los números o todos los fallos. ¿Se podría hacer lanzando?
+
+<Pista>
+
+El `E` de un `expected` puede ser cualquier tipo.
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="errores-y-excepciones/todos-los-fallos" archivo="revisar.cpp" region="todos" />
+
+<Salida ejemplo="errores-y-excepciones/todos-los-fallos" paso="ejecutar" />
+
+Si `a_numero` lanzara habría que envolver cada llamada en su `try`, guardar el texto y seguir, y al final lanzar una con la lista. Se puede, y es ir contra la herramienta, porque una excepción sirve para dejar lo que se estaba haciendo. Es el ejemplo que ponen los autores de `std::expected`, sacado del código con el que WebKit entiende las direcciones de Internet. Allí el primer fallo que se encuentra no tiene por qué ser el que hay que contar <F id="08-paper-2022-botet-p0323r12-std-expected" en="§2.1" />.
+
+</Solucion>
+</Ejercicio>
+
+<Ejercicio id="en-dos-hilos" titulo="Un fallo en cada mitad" tipo="codigo">
+
+`sumar` lanza si encuentra una nota negativa. Escribe `sumar_en_dos`, que reparte el vector entre este hilo y otro y devuelve la suma. Si falla cualquiera de las dos mitades, tiene que lanzar.
+
+<Codigo ejemplo="errores-y-excepciones/varios-hilos" archivo="partes.cpp" region="sumar" />
+
+<Pista>
+
+¿Qué pasa si falla la mitad de este hilo mientras el otro sigue trabajando? Destruir un `std::thread` al que nadie ha esperado llama a `std::terminate`.
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="errores-y-excepciones/varios-hilos" archivo="partes.cpp" region="en-dos-hilos" />
+
+<Salida ejemplo="errores-y-excepciones/varios-hilos" paso="ejecutar" />
+
+El `catch` de este hilo no arregla nada. Está para esperar al otro antes de que la excepción siga su camino. Con `std::jthread`, que espera en su destructor, sobraría. Si fallan las dos mitades se cuenta la de este hilo y la otra se pierde, porque de una función solo puede salir una excepción.
+
+</Solucion>
+</Ejercicio>
+
+<Ejercicio id="cuatro-programas" titulo="Cuatro programas" tipo="diseno">
+
+Di cómo avisarías de cada fallo y por qué:
+
+1. Una función que busca un nombre en una agenda y no lo encuentra.
+2. El constructor de una clase que abre un puerto serie.
+3. Una función en C++ a la que llama un programa en Python a través de C.
+4. El bucle de un juego que calcula sesenta veces por segundo, y en el que un índice se sale del vector.
+
+<Pista>
+
+En alguno no hay nadie que pueda hacer nada. En otro, no haberlo encontrado no es un fallo.
+
+</Pista>
+
+<Solucion>
+
+1. Con un `std::optional`. Que no esté es una respuesta, y no hay ningún motivo que contar.
+2. Lanzando. Un constructor no devuelve nada, y si no lanza deja un objeto que no sirve. Si no se pueden usar excepciones, se esconde el constructor y se pone una función que devuelva `std::expected`.
+3. Con un código. Por la función de C no puede salir una excepción, así que dentro hay un `catch (...)` que lo traduce todo.
+4. Parándose, por lo menos mientras se desarrolla. Es un error de quien lo ha escrito. Devolver un código obligaría a pensar qué hacer con él sesenta veces por segundo, y no hay nada que hacer. En el juego que ya está en la calle quizá se prefiera no dibujar esa figura y apuntarlo, y es una decisión que conviene tomar a propósito.
+
+</Solucion>
+</Ejercicio>

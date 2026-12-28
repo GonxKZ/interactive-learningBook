@@ -1,0 +1,36 @@
+{
+  "id": "leyes-del-rendimiento/tejado",
+  "titulo": "Los techos de esta máquina",
+  "archivos": ["bucle.hpp", "tejado.cpp", "techos.cpp", "colocar.cpp", "medir.hpp"],
+  "pasos": [
+    {
+      "id": "tejado",
+      "titulo": "Más cuentas con los mismos datos",
+      "orden": "g++ -std=c++23 -O3 -march=native -Wall -Wextra tejado.cpp -o tejado && ./tejado",
+      "espera": { "clase": "exito", "salida": { "contiene": "DRAM" } },
+      "limites": { "segundos": 300, "memoriaMiB": 2048 }
+    },
+    {
+      "id": "techos",
+      "titulo": "Techos de cálculo",
+      "orden": "g++ -std=c++23 -O3 -march=native -fno-tree-vectorize -Wall -Wextra techos.cpp -o techos && ./techos",
+      "espera": { "clase": "exito", "salida": { "contiene": "de 16 en 16" } },
+      "limites": { "segundos": 180, "memoriaMiB": 2048 }
+    },
+    {
+      "id": "sin-juntar",
+      "titulo": "Sin juntar la multiplicación con la suma",
+      "orden": "g++ -std=c++23 -O3 -march=native -fno-tree-vectorize -ffp-contract=off techos.cpp -o techos && ./techos",
+      "espera": { "clase": "exito", "salida": { "contiene": "de 16 en 16" } },
+      "limites": { "segundos": 180, "memoriaMiB": 2048 }
+    },
+    {
+      "id": "colocar",
+      "titulo": "Cuatro bucles debajo del tejado",
+      "orden": "g++ -std=c++23 -O3 -march=native -Wall -Wextra colocar.cpp -o colocar && ./colocar",
+      "espera": { "clase": "exito", "salida": { "contiene": "triada directa" } },
+      "limites": { "segundos": 300, "memoriaMiB": 2048 }
+    }
+  ],
+  "determinista": false
+}

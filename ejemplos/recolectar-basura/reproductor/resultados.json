@@ -1,0 +1,57 @@
+{
+  "id": "recolectar-basura/reproductor",
+  "huella": "4b673e61173cc2aa211c80bceb3f4531e4e6be4496ef36673d601e054afa9ab6",
+  "huellas": {
+    "manifiesto": "e4377072ced961c76b3c87b9713883062b99abee3e7a4b90f6b78b49cdb59f2e",
+    "archivos": [
+      {
+        "nombre": "reproductor.py",
+        "huella": "74947073ebe56d0eca800364c205d76e0fae877bf446bd67b548611fe4d66548"
+      },
+      {
+        "nombre": "contar.py",
+        "huella": "f2c5484287cb913b77c3c987d6ee5096faac4c3bc3ec1b8afa5f789180c4ffee"
+      },
+      {
+        "nombre": "marcar.py",
+        "huella": "94080deef9a494f756796db05159cc833d1c970144f018881d3775d90ded6d9b"
+      },
+      {
+        "nombre": "espejo.py",
+        "huella": "78955f1f9c32d0e32c30b85eab3e052ee9eb62beec9858befbaa88b88bd14190"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T12:55:45.957Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "contar",
+      "orden": "python3 contar.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "{'ventana': 1, 'panel': 1, 'cola': 1, 'lunes': 2, 'martes': 2, 'jueves': 2, 'disco azul': 2, 'disco rojo': 1, 'portada azul': 2, 'portada roja': 1, 'aviso': 1, 'texto': 1}\nse cierra el aviso\n    se va aviso\n    se va texto\njueves sale de la cola\n    a jueves le queda 1\n",
+      "errores": ""
+    },
+    {
+      "id": "marcar",
+      "orden": "python3 marcar.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "cola          pendientes: ventana, lunes, martes\nmartes        pendientes: ventana, lunes, disco azul\ndisco azul    pendientes: ventana, lunes, portada azul\nportada azul  pendientes: ventana, lunes\nlunes         pendientes: ventana\nventana       pendientes: panel\npanel         pendientes: \nse van:\n    jueves\n    disco rojo\n    portada roja\n    aviso\n    texto\n",
+      "errores": ""
+    },
+    {
+      "id": "espejo",
+      "orden": "python3 espejo.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "              trazando  contando\nventana              1         1\npanel                1         1\ncola                 1         1\nlunes                2         2\nmartes               2         2\njueves               0         1  <\ndisco azul           2         2\ndisco rojo           0         1  <\nportada azul         2         2\nportada roja         0         1  <\naviso                0         0\ntexto                0         0\n",
+      "errores": ""
+    }
+  ]
+}

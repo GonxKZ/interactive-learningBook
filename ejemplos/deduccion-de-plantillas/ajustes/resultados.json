@@ -1,0 +1,42 @@
+{
+  "id": "deduccion-de-plantillas/ajustes",
+  "huella": "8edd1b18febbedf5695a46a4f7da290c23365fa67cc71c66630e45bba7fb4f02",
+  "huellas": {
+    "manifiesto": "f06126754d82c9c0abb54d825b2057a0efc93d70652fff5436e3e1ec2cae8915",
+    "archivos": [
+      {
+        "nombre": "nombre.hpp",
+        "huella": "0a389c5a0ee598336b83de15198efe851f48983a769782c60c26fefd2fd40ba3"
+      },
+      {
+        "nombre": "ajustes.cpp",
+        "huella": "a425f761f1ccf1179f84e3e780f48d6549b96a1263503550966702f2f12f3b2c"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T11:03:18.418Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ajustes",
+      "orden": "g++ -std=c++23 -Wall -Wextra ajustes.cpp -o ajustes && ./ajustes",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "int const\n  T        int\n  T&       const int\n  T const& int\nint[3]\n  T        int*\n  T&       int [3]\n  T const& int [3]\nuna función\n  T        int (*)(int)\n  T&       int(int)\n",
+      "errores": ""
+    },
+    {
+      "id": "ajustes-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra ajustes.cpp -o ajustes && ./ajustes",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "int const\n  T        int\n  T&       const int\n  T const& int\nint[3]\n  T        int *\n  T&       int[3]\n  T const& int[3]\nuna función\n  T        int (*)(int)\n  T&       int (int)\n",
+      "errores": ""
+    }
+  ]
+}

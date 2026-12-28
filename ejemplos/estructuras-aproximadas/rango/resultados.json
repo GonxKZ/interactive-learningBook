@@ -1,0 +1,56 @@
+{
+  "id": "estructuras-aproximadas/rango",
+  "huella": "e8515282a2d1a3d4d26952fb981d66c8bdb43b7b3f4915cf7675228562822271",
+  "huellas": {
+    "manifiesto": "adf51aa7842b806a573f8dd03d418d925a7fb9b56e4ae1686d32e8e19f378b7a",
+    "archivos": [
+      {
+        "nombre": "bits.hpp",
+        "huella": "ae3222e6370fb30b0a7b828ac4098d3f5240f4522c69169b5e2d924777b74d16"
+      },
+      {
+        "nombre": "comprobar.cpp",
+        "huella": "aac6ba9848cb60e17a1ce3a0d172d3f082c16807bd6a2e93a88cb1cd394ae54b"
+      },
+      {
+        "nombre": "medir.cpp",
+        "huella": "af47318865d6de3fb24e6067e4162004af558e241b80361c73e0689a11cef88a"
+      },
+      {
+        "nombre": "reloj.hpp",
+        "huella": "5ff735d14c91d47c6f85cea350d4fa2f9ae94205d9abf0f1b17d9dfdc9094896"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-24T19:04:27.877Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 45.55
+  },
+  "pasos": [
+    {
+      "id": "comprobar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 -march=x86-64-v3 comprobar.cpp -o comprobar && ./comprobar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "uno de cada      unos   de más   mal\n          1   1048576   5,5 %     0\n          2    524541   5,1 %     0\n         10    105229   4,8 %     0\n       1000      1074   4,7 %     0\n     100000        11   4,7 %     0\n",
+      "errores": ""
+    },
+    {
+      "id": "medir",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 -march=x86-64-v3 medir.cpp -o medir && ./medir",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                     ciclos\n       bits   contando desde 0   rango   selección\n      32768               1033      30          90\n     262144               7259      32          94\n    2097152              54957      32         106\n   16777216             497064      53         170\n  134217728            3768972      86         297\n 1073741824           29537320     109         463\n",
+      "errores": ""
+    }
+  ]
+}

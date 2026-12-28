@@ -1,0 +1,139 @@
+{
+  "id": "reenvio-perfecto/no-lo-es",
+  "titulo": "Cuatro `&&` que no reenvían, y uno que sí",
+  "determinista": true,
+  "archivos": [
+    "no-lo-es.cpp",
+    "bits.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "no-lo-es",
+      "titulo": "Con `std::move` valen los cuatro, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra no-lo-es.cpp -o no-lo-es && ./no-lo-es",
+      "espera": {
+        "clase": "exito"
+      }
+    },
+    {
+      "id": "no-lo-es-clang",
+      "titulo": "Con `std::move` valen los cuatro, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra no-lo-es.cpp -o no-lo-es && ./no-lo-es",
+      "espera": {
+        "clase": "exito"
+      }
+    },
+    {
+      "id": "constante",
+      "titulo": "Una variable para `T const&&`, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DCONSTANTE no-lo-es.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "cannot bind rvalue reference of type ‘const int&&’ to lvalue"
+      }
+    },
+    {
+      "id": "constante-clang",
+      "titulo": "Una variable para `T const&&`, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DCONSTANTE no-lo-es.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "expects an rvalue for 1st argument"
+      }
+    },
+    {
+      "id": "lista",
+      "titulo": "Una variable para `vector<T>&&`, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DLISTA no-lo-es.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "cannot bind rvalue reference"
+      }
+    },
+    {
+      "id": "lista-clang",
+      "titulo": "Una variable para `vector<T>&&`, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DLISTA no-lo-es.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "expects an rvalue for 1st argument"
+      }
+    },
+    {
+      "id": "sobre",
+      "titulo": "Una variable para el `T&&` de un constructor, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DSOBRE no-lo-es.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "cannot bind rvalue reference of type ‘int&&’ to lvalue"
+      }
+    },
+    {
+      "id": "sobre-clang",
+      "titulo": "Una variable para el `T&&` de un constructor, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DSOBRE no-lo-es.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "no viable constructor or deduction guide"
+      }
+    },
+    {
+      "id": "caja",
+      "titulo": "Una variable para el `T&&` de una clase, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DCAJA no-lo-es.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "cannot bind rvalue reference of type ‘int&&’ to lvalue"
+      }
+    },
+    {
+      "id": "caja-clang",
+      "titulo": "Una variable para el `T&&` de una clase, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DCAJA no-lo-es.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "rvalue reference to type 'int' cannot bind to lvalue"
+      }
+    },
+    {
+      "id": "bits",
+      "titulo": "Con `auto&&`, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra bits.cpp -o bits && ./bits",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[false, true, false]"
+        }
+      }
+    },
+    {
+      "id": "bits-clang",
+      "titulo": "Con `auto&&`, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra bits.cpp -o bits && ./bits",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[false, true, false]"
+        }
+      }
+    },
+    {
+      "id": "una",
+      "titulo": "Con `auto&`, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DUNA bits.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "cannot bind non-const lvalue reference"
+      }
+    },
+    {
+      "id": "una-clang",
+      "titulo": "Con `auto&`, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DUNA bits.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "cannot bind to a temporary"
+      }
+    }
+  ]
+}

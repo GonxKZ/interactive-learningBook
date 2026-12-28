@@ -1,0 +1,38 @@
+{
+  "id": "iteradores-y-rangos/principio",
+  "huella": "881ee602b2e9122c1fd6866112d1955d3c438eb95f36b7c14befe1eb9fbe1563",
+  "huellas": {
+    "manifiesto": "050d2ff5c580ae5fd46b7f1381f33916b2cf083310d79d4cc50541e71e963d81",
+    "archivos": [
+      {
+        "nombre": "pares.cpp",
+        "huella": "1f7926811ebbf1e20ea72201a91df0d92e1798c0b1e1df8b3337e5c7db796a1c"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T11:50:52.711Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "pares",
+      "orden": "g++ -std=c++23 -Wall -Wextra pares.cpp -o pares && ./pares",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "lista\npar(1) par(2) cuadrado(2) = 4\npar(3) par(4) cuadrado(4) = 16\npar(5) par(6) cuadrado(6) = 36\n",
+      "errores": ""
+    },
+    {
+      "id": "pares-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra pares.cpp -o pares && ./pares",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "lista\npar(1) par(2) cuadrado(2) = 4\npar(3) par(4) cuadrado(4) = 16\npar(5) par(6) cuadrado(6) = 36\n",
+      "errores": ""
+    }
+  ]
+}

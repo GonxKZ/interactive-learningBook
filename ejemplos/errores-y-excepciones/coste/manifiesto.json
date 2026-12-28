@@ -1,0 +1,55 @@
+{
+  "id": "errores-y-excepciones/coste",
+  "titulo": "Lo que cuesta cada manera",
+  "archivos": [
+    "caminos.cpp",
+    "niveles.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "caminos",
+      "titulo": "Con try y sin él",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 -fcf-protection=none -c caminos.cpp && objdump -d -M intel --no-show-raw-insn -C caminos.o | sed -n '/>:/,$p' | grep -vE 'nop|^$'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "con_try"
+        }
+      }
+    },
+    {
+      "id": "bien",
+      "titulo": "Instrucciones cuando todo va bien",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 -fno-optimize-sibling-calls niveles.cpp -o niveles && contar() { valgrind --tool=cachegrind --cache-sim=no --cachegrind-out-file=/dev/null ./niveles $1 $2 1 $3 2>&1 >/dev/null | awk '/I +refs/ {gsub(\",\", \"\"); print $NF}'; } && printf 'niveles   ' && printf '%8d' 1 2 4 8 16 && echo && for manera in codigo esperado excepcion; do printf '%-10s' $manera; for n in 1 2 4 8 16; do a=$(contar $manera $n 11000); b=$(contar $manera $n 1000); printf '%8d' $(((a - b) / 10000)); done; echo; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "excepcion"
+        }
+      }
+    },
+    {
+      "id": "mal",
+      "titulo": "Instrucciones cuando falla",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 -fno-optimize-sibling-calls niveles.cpp -o niveles && contar() { valgrind --tool=cachegrind --cache-sim=no --cachegrind-out-file=/dev/null ./niveles $1 $2 -1 $3 2>&1 >/dev/null | awk '/I +refs/ {gsub(\",\", \"\"); print $NF}'; } && printf 'niveles   ' && printf '%8d' 1 2 4 8 16 && echo && for manera in codigo esperado excepcion; do printf '%-10s' $manera; for n in 1 2 4 8 16; do a=$(contar $manera $n 11000); b=$(contar $manera $n 1000); printf '%8d' $(((a - b) / 10000)); done; echo; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "excepcion"
+        }
+      }
+    },
+    {
+      "id": "mal-clang",
+      "titulo": "Lo mismo, compilado con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -O2 -fno-optimize-sibling-calls niveles.cpp -o niveles && contar() { valgrind --tool=cachegrind --cache-sim=no --cachegrind-out-file=/dev/null ./niveles $1 $2 -1 $3 2>&1 >/dev/null | awk '/I +refs/ {gsub(\",\", \"\"); print $NF}'; } && printf 'niveles   ' && printf '%8d' 1 2 4 8 16 && echo && for manera in codigo esperado excepcion; do printf '%-10s' $manera; for n in 1 2 4 8 16; do a=$(contar $manera $n 11000); b=$(contar $manera $n 1000); printf '%8d' $(((a - b) / 10000)); done; echo; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "excepcion"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

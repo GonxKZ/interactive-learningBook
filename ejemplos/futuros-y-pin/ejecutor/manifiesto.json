@@ -1,0 +1,22 @@
+{
+  "id": "futuros-y-pin/ejecutor",
+  "titulo": "Un ejecutor pequeño",
+  "archivos": [
+    "ejecutor.rs",
+    "temporizador.rs"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Tres tareas en un hilo",
+      "orden": "rustc --edition 2024 ejecutor.rs && ./ejecutor",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "no queda nada por hacer"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

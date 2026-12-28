@@ -1,0 +1,51 @@
+{
+  "id": "teoria-de-tipos/conexion",
+  "titulo": "Estados que no pueden existir",
+  "determinista": true,
+  "archivos": [
+    "conexion.cpp",
+    "falta-uno.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "conexion",
+      "titulo": "Las dos maneras, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra conexion.cpp -o conexion && ./conexion",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "true true true\nconectando\nfalló: 2"
+        }
+      }
+    },
+    {
+      "id": "conexion-clang",
+      "titulo": "Las dos maneras, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra conexion.cpp -o conexion && ./conexion",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "true true true\nconectando\nfalló: 2"
+        }
+      }
+    },
+    {
+      "id": "falta-uno",
+      "titulo": "Un caso sin tratar, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c falta-uno.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "invoke_result"
+      }
+    },
+    {
+      "id": "falta-uno-clang",
+      "titulo": "Un caso sin tratar, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c falta-uno.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "invoke_result"
+      }
+    }
+  ]
+}

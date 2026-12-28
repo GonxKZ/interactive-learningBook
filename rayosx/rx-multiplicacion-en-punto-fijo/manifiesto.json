@@ -1,0 +1,70 @@
+{
+  "id": "rx-multiplicacion-en-punto-fijo",
+  "titulo": "Un producto en coma fija y otro en coma flotante, en un 386 y en dos procesadores de hoy",
+  "archivo": "por.c",
+  "capas": [
+    {
+      "id": "i386",
+      "genera": "ensamblador",
+      "compilador": "clang",
+      "opciones": "-std=c23 -m32 -march=i386 -mno-sse -mno-80387 -fno-pic -O2"
+    },
+    {
+      "id": "x86-o2",
+      "genera": "ensamblador",
+      "compilador": "gcc",
+      "opciones": "-std=c23 -O2 -fcf-protection=none"
+    },
+    {
+      "id": "arm-o2",
+      "genera": "ensamblador",
+      "compilador": "clang",
+      "arquitectura": "aarch64",
+      "opciones": "-std=c23 -O2"
+    },
+    {
+      "id": "bytes-o2",
+      "genera": "codigo-maquina",
+      "compilador": "gcc",
+      "opciones": "-std=c23 -O2 -fcf-protection=none"
+    }
+  ],
+  "notas": [
+    {
+      "capa": "i386",
+      "de": "(long long)a * b",
+      "contiene": "imull",
+      "texto": "Multiplica `eax` por el otro factor y deja los 64 bits del producto en dos registros, la mitad alta en `edx` y la baja en `eax`. En un 386 tarda entre 12 y 41 ciclos, según lo grande que sea el factor."
+    },
+    {
+      "capa": "i386",
+      "de": ">> 16",
+      "contiene": "shrdl",
+      "texto": "Desplaza `eax` 16 lugares a la derecha y rellena el hueco con los 16 bits bajos de `edx`. Los 32 bits que quedan son los del centro del producto."
+    },
+    {
+      "capa": "i386",
+      "de": "return a * b;",
+      "contiene": "__mulsf3",
+      "texto": "Sin unidad de coma flotante no hay instrucción para esto. Los dos factores van a la pila y se llama a una función de la biblioteca del compilador, que separa exponentes y fracciones y hace el producto con enteros."
+    },
+    {
+      "capa": "x86-o2",
+      "de": "(long long)a * b",
+      "contiene": "imulq",
+      "texto": "Un registro de 64 bits guarda el producto entero, y ya no hace falta repartirlo en dos."
+    },
+    {
+      "capa": "arm-o2",
+      "de": "(long long)a * b",
+      "contiene": "smull",
+      "texto": "Dos factores de 32 bits y un producto de 64 en una sola instrucción."
+    },
+    {
+      "capa": "x86-o2",
+      "de": "return a * b;",
+      "contiene": "mulss",
+      "texto": "El redondeo y la colocación de la coma los hace el circuito. No queda nada que desplazar."
+    }
+  ]
+}

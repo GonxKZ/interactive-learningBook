@@ -1,0 +1,105 @@
+{
+  "id": "crdt/tipos",
+  "titulo": "Contadores, registros y conjuntos que se mezclan solos",
+  "archivos": [
+    "contadores.py",
+    "registros.py",
+    "conjuntos.py",
+    "propiedades.py",
+    "estilos.py",
+    "quita.py"
+  ],
+  "pasos": [
+    {
+      "id": "contadores",
+      "titulo": "Diez visitas y tres más",
+      "orden": "python3 contadores.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[13, 13, 13]"
+        }
+      },
+      "limites": {
+        "segundos": 120,
+        "memoriaMiB": 1024
+      }
+    },
+    {
+      "id": "registros",
+      "titulo": "Un título cambiado en dos aparatos",
+      "orden": "python3 registros.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Cena del sábado"
+        }
+      },
+      "limites": {
+        "segundos": 120,
+        "memoriaMiB": 1024
+      }
+    },
+    {
+      "id": "conjuntos",
+      "titulo": "El pan que se quita y se vuelve a poner",
+      "orden": "python3 conjuntos.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "con etiquetas"
+        }
+      },
+      "limites": {
+        "segundos": 120,
+        "memoriaMiB": 1024
+      }
+    },
+    {
+      "id": "propiedades",
+      "titulo": "Las tres propiedades, en mil tríos de cada tipo",
+      "orden": "python3 propiedades.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "conjunto con etiquetas"
+        }
+      },
+      "limites": {
+        "segundos": 120,
+        "memoriaMiB": 1024
+      }
+    },
+    {
+      "id": "estilos",
+      "titulo": "Mandar lo que hay o lo que se hace",
+      "orden": "python3 estilos.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "además pierde"
+        }
+      },
+      "limites": {
+        "segundos": 120,
+        "memoriaMiB": 1024
+      }
+    },
+    {
+      "id": "quita",
+      "titulo": "Una lista en la que gana quien quita",
+      "orden": "python3 quita.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "gana quien quita"
+        }
+      },
+      "limites": {
+        "segundos": 120,
+        "memoriaMiB": 1024
+      }
+    }
+  ],
+  "determinista": true
+}

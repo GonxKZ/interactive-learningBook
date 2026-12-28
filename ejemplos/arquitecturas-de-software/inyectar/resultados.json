@@ -1,0 +1,41 @@
+{
+  "id": "arquitecturas-de-software/inyectar",
+  "huella": "b7a79c1099ffee7ad5dc69cfb982bd2bafc55cf23cbe0f1bf92861e1faa1ac29",
+  "huellas": {
+    "manifiesto": "93632df0123dd4d20cabbbb896a26ebf867ca98a23a8b38ccd8116fcb28cd3c8",
+    "archivos": [
+      {
+        "nombre": "reloj.hpp",
+        "huella": "2ea4b1e06beebb4a9da495917db11a2cca072ec7a8f4728462ab99a293bf3936"
+      },
+      {
+        "nombre": "localizador.cpp",
+        "huella": "dcf8ccdf165046c2b9489ae2fa73b3e474d6df62596ee45332c130fac2c4e8c7"
+      },
+      {
+        "nombre": "inyectado.cpp",
+        "huella": "993189cb335d3ca81833fbb06d33600eae5b2a05bb4d8bc5ab7cbefb428300ca"
+      },
+      {
+        "nombre": "mirar.sh",
+        "huella": "67d03ac62e002c9d6df269509cf9e533d8f91e2122893eb6383469ce8438b703"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T15:29:42.005Z",
+  "herramientas": {
+    "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "mirar",
+      "orden": "bash mirar.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "localizador\n  x = 6\n  mundo = {antes = 2, x = 6}\ninyectado\n  x = 6\n  mundo = {reloj = , antes = 2, x = 6}\n  mundo.reloj = (RelojDeMentira &) {<Reloj> = {_vptr.Reloj = <vtable for RelojDeMentira+16>}, hora = 2}\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+{
+  "id": "corutinas-en-cpp/colgante",
+  "titulo": "Referencias que se quedan sin nadie",
+  "archivos": [
+    "generador.hpp",
+    "prefijo.cpp",
+    "captura.cpp",
+    "captura-bien.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "referencia",
+      "titulo": "Con una referencia, vigilado",
+      "orden": "g++ -std=c++23 -Wall -Wextra -g -fsanitize=address prefijo.cpp -o prefijo && ./prefijo 2> aviso.txt || { grep -E 'ERROR|<==|SUMMARY' aviso.txt >&2; exit 1; }",
+      "espera": {
+        "clase": "detectado-por",
+        "herramienta": "address",
+        "aviso": "stack-use-after-scope"
+      }
+    },
+    {
+      "id": "valor",
+      "titulo": "Con una copia",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DPOR_VALOR prefijo.cpp -o prefijo && ./prefijo",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Guadalquivir"
+        }
+      }
+    },
+    {
+      "id": "captura",
+      "titulo": "Lo que capturó una lambda, vigilado",
+      "orden": "g++ -std=c++23 -Wall -Wextra -g -fsanitize=address captura.cpp -o captura && ./captura 2> aviso.txt || { grep -E 'ERROR|<==|SUMMARY' aviso.txt >&2; exit 1; }",
+      "espera": {
+        "clase": "detectado-por",
+        "herramienta": "address",
+        "aviso": "stack-use-after-return"
+      }
+    },
+    {
+      "id": "captura-bien",
+      "titulo": "Como parámetro",
+      "orden": "g++ -std=c++23 -Wall -Wextra captura-bien.cpp -o captura-bien && ./captura-bien",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "2 4 6"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

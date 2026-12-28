@@ -1,0 +1,37 @@
+{
+  "id": "memoria-unificada/atributos",
+  "huella": "76018187aeed137bbc0ad9edf0b9bde51e3940067a6efea1e01d58f4088f3e39",
+  "huellas": {
+    "manifiesto": "c0e843cfca761ebab495960003e1572cbf4e8d0ef5024fe70d662a9f27b5880c",
+    "archivos": [
+      {
+        "nombre": "atributos.cu",
+        "huella": "cf97663c912ca5c9147bd1569ccccbcd95aea3cc1a19387c7a68a21b64b0ed67"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T11:43:46.803Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 63.13
+  },
+  "pasos": [
+    {
+      "id": "preguntar",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 atributos.cu -o atributos && ./atributos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "la GPU falla en una página y la trae      1\ntambién con memoria de malloc             1\nusa las tablas de páginas de la CPU       0\ncompleta, coherente por software\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,90 @@
+{
+  "id": "genericos-en-java/comodines",
+  "huella": "2bc140687ca0f3a12845caf3ca7fd01d721bccf38683b99f3831ff2a7f92a907",
+  "huellas": {
+    "manifiesto": "c07120762eb0796f38926f01a108988fccd22568e303a3c94089291fc071b8d0",
+    "archivos": [
+      {
+        "nombre": "Suma.java",
+        "huella": "588f435cd5f86847bb2dc68956544a6fb64e5d6b87121a50546032a63d218da2"
+      },
+      {
+        "nombre": "SumaBien.java",
+        "huella": "0b6b737253c01e78efd89ff674cd7c5cf5f71b786717d6f24c0317e61e72e24a"
+      },
+      {
+        "nombre": "Mete.java",
+        "huella": "43ceeac4b6df991bcb7ea39c6588f863f9020117bb9677878fdcd1b5e54a7900"
+      },
+      {
+        "nombre": "Saca.java",
+        "huella": "ebb84d8fe6b0c60572e0731de16b7aa90703b4326b2c4ca98a14225101df6ad6"
+      },
+      {
+        "nombre": "Firme.java",
+        "huella": "0bb9e8ad76965a5e8e269ae66e672ad726da71794a3cc5c9f5d9be307733a7b0"
+      },
+      {
+        "nombre": "Copia.java",
+        "huella": "391a95134433c3ff9f0dc46b40707d861fc5362a26b9dfa78e1889042ac4e041"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:19:49.562Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "javac": "javac 21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "suma",
+      "orden": "javac Suma.java",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "Suma.java:15: error: incompatible types: List<Integer> cannot be converted to List<Number>\n        System.out.println(suma(años));\n                                ^\nNote: Some messages have been simplified; recompile with -Xdiags:verbose to get full output\n1 error\n"
+    },
+    {
+      "id": "suma-bien",
+      "orden": "javac SumaBien.java && java SumaBien",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "5838.0\n0.75\n",
+      "errores": ""
+    },
+    {
+      "id": "mete",
+      "orden": "javac Mete.java",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "Mete.java:9: error: incompatible types: int cannot be converted to CAP#1\n        v.add(1944);\n              ^\n  where CAP#1 is a fresh type-variable:\n    CAP#1 extends Number from capture of ? extends Number\nNote: Some messages have been simplified; recompile with -Xdiags:verbose to get full output\n1 error\n"
+    },
+    {
+      "id": "saca",
+      "orden": "javac Saca.java",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "Saca.java:10: error: incompatible types: CAP#1 cannot be converted to Integer\n        Integer n = v.get(0);\n                         ^\n  where CAP#1 is a fresh type-variable:\n    CAP#1 extends Object super: Integer from capture of ? super Integer\n1 error\n"
+    },
+    {
+      "id": "firme",
+      "orden": "javac Firme.java",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "Firme.java:15: error: method copia in class Firme cannot be applied to given types;\n        copia(años, números);\n        ^\n  required: List<T>,List<T>\n  found:    List<Integer>,List<Number>\n  reason: inference variable T has incompatible equality constraints Number,Integer\n  where T is a type-variable:\n    T extends Object declared in method <T>copia(List<T>,List<T>)\n1 error\n"
+    },
+    {
+      "id": "copia",
+      "orden": "javac Copia.java && java Copia",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[ENIAC, 0.5, 1944, 1945]\n",
+      "errores": ""
+    }
+  ]
+}

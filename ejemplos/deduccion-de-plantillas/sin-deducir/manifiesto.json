@@ -1,0 +1,203 @@
+{
+  "id": "deduccion-de-plantillas/sin-deducir",
+  "titulo": "Donde el compilador no mira",
+  "determinista": true,
+  "archivos": [
+    "dentro.cpp",
+    "sobrecargada.cpp",
+    "llaves.cpp",
+    "escalar.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "dentro",
+      "titulo": "Con los argumentos dichos, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra dentro.cpp -o dentro && ./dentro",
+      "espera": {
+        "clase": "exito"
+      }
+    },
+    {
+      "id": "dentro-clang",
+      "titulo": "Con los argumentos dichos, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra dentro.cpp -o dentro && ./dentro",
+      "espera": {
+        "clase": "exito"
+      }
+    },
+    {
+      "id": "primera",
+      "titulo": "Lo que hay delante de `::`, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DPRIMERA dentro.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "couldn’t deduce template parameter"
+      }
+    },
+    {
+      "id": "primera-clang",
+      "titulo": "Lo que hay delante de `::`, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DPRIMERA dentro.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "couldn't infer template argument"
+      }
+    },
+    {
+      "id": "defecto",
+      "titulo": "Un valor por defecto, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DDEFECTO dentro.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "couldn’t deduce template parameter"
+      }
+    },
+    {
+      "id": "defecto-clang",
+      "titulo": "Un valor por defecto, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DDEFECTO dentro.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "couldn't infer template argument"
+      }
+    },
+    {
+      "id": "menos",
+      "titulo": "Una cuenta con el hueco, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DMENOS dentro.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "couldn’t deduce template parameter"
+      }
+    },
+    {
+      "id": "menos-clang",
+      "titulo": "Una cuenta con el hueco, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DMENOS dentro.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "couldn't infer template argument"
+      }
+    },
+    {
+      "id": "sobrecargada",
+      "titulo": "Dentro de una lambda, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra sobrecargada.cpp -o sobrecargada && ./sobrecargada",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "14 5"
+        }
+      }
+    },
+    {
+      "id": "sobrecargada-clang",
+      "titulo": "Dentro de una lambda, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra sobrecargada.cpp -o sobrecargada && ./sobrecargada",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "14 5"
+        }
+      }
+    },
+    {
+      "id": "suelta",
+      "titulo": "Una función con dos versiones, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DSUELTA sobrecargada.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "couldn’t deduce template parameter ‘F’"
+      }
+    },
+    {
+      "id": "suelta-clang",
+      "titulo": "Una función con dos versiones, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DSUELTA sobrecargada.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "couldn't infer template argument 'F'"
+      }
+    },
+    {
+      "id": "llaves",
+      "titulo": "Una lista pedida a las claras, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra llaves.cpp -o llaves && ./llaves",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "3 3 9"
+        }
+      }
+    },
+    {
+      "id": "llaves-clang",
+      "titulo": "Una lista pedida a las claras, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra llaves.cpp -o llaves && ./llaves",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "3 3 9"
+        }
+      }
+    },
+    {
+      "id": "sueltas",
+      "titulo": "Unas llaves para un `T`, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DSUELTAS llaves.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "couldn’t deduce template parameter ‘T’"
+      }
+    },
+    {
+      "id": "sueltas-clang",
+      "titulo": "Unas llaves para un `T`, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DSUELTAS llaves.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "couldn't infer template argument 'T'"
+      }
+    },
+    {
+      "id": "escalar",
+      "titulo": "Con un parámetro que no opina, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra escalar.cpp -o escalar && ./escalar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[15, 18]"
+        }
+      }
+    },
+    {
+      "id": "escalar-clang",
+      "titulo": "Con un parámetro que no opina, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra escalar.cpp -o escalar && ./escalar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[15, 18]"
+        }
+      }
+    },
+    {
+      "id": "escalar-mal",
+      "titulo": "Con dos parámetros que opinan, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DMAL escalar.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "deduced conflicting types for parameter"
+      }
+    },
+    {
+      "id": "escalar-mal-clang",
+      "titulo": "Con dos parámetros que opinan, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DMAL escalar.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "deduced conflicting types for parameter 'T' ('double' vs. 'int')"
+      }
+    }
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "id": "traits-y-sfinae/dentro",
+  "huella": "273e451dbcb530c3555468ab96b05b3d62029ec02d49c547835290d942d7582a",
+  "huellas": {
+    "manifiesto": "12b7f266b6eef3e00da104cadfc05d24b53fdcd03e203a12f5101ff82bfe6340",
+    "archivos": [
+      {
+        "nombre": "ordenar.cpp",
+        "huella": "729421df8762b1d9db66a1b7db388ab034135703c8cb70ee6c8a9d8f77e373bf"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T12:59:11.076Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "sort",
+      "orden": "g++ -std=c++23 -c ordenar.cpp 2>&1 | tee salida | grep error: | head -1\nwc -l < salida",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "/usr/include/c++/15/bits/stl_algo.h:1907:50: error: no match for ‘operator-’ (operand types are ‘std::_List_iterator<int>’ and ‘std::_List_iterator<int>’)\n29\n",
+      "errores": ""
+    },
+    {
+      "id": "sort-clang",
+      "orden": "clang++ -std=c++23 -c ordenar.cpp 2>&1 | tee salida | grep error: | head -1\nwc -l < salida",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "/usr/lib/gcc/x86_64-linux-gnu/15/../../../../include/c++/15/bits/stl_algo.h:1907:22: error: invalid operands to binary expression ('std::_List_iterator<int>' and 'std::_List_iterator<int>')\n38\n",
+      "errores": ""
+    },
+    {
+      "id": "ranges",
+      "orden": "g++ -std=c++23 -c -DCONCEPTO ordenar.cpp 2>&1 | tee salida | grep error: | head -1\nwc -l < salida",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "ordenar.cpp:9:22: error: no match for call to ‘(const std::ranges::__sort_fn) (std::__cxx11::list<int, std::allocator<int> >&)’\n32\n",
+      "errores": ""
+    },
+    {
+      "id": "ranges-clang",
+      "orden": "clang++ -std=c++23 -c -DCONCEPTO ordenar.cpp 2>&1 | tee salida | grep error: | head -1\nwc -l < salida",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "ordenar.cpp:9:5: error: no matching function for call to object of type 'const __sort_fn'\n24\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "id": "patrones-funcionales/contar",
+  "huella": "84c9b8fbdd183745fa2de2cec1f1d34426895cd537a55bfdd07d3ed4d2bf2115",
+  "huellas": {
+    "manifiesto": "1964effc8b00c47d674bbe4c60ca22b43dc1f5ea6b34997c592bd4d6b2d3b3cc",
+    "archivos": [
+      {
+        "nombre": "recorridos.hpp",
+        "huella": "c82447bf8d7e6eafe8f390582512fcf36878bfcb53178e37d6ca55bfac73e84b"
+      },
+      {
+        "nombre": "a-mano.cpp",
+        "huella": "431eb6fda766574147df5355f61f031fd4e8eb443940838eabe421bf9228c933"
+      },
+      {
+        "nombre": "por-partes.cpp",
+        "huella": "77f04251d9198764caac6029f3455cee02d944ad2a8908e944e21a4ef67f545c"
+      },
+      {
+        "nombre": "wc.cpp",
+        "huella": "8758eb9d4e0f051a20a5b791987bda058e5ed4bae37374895a0fd77176f9ff67"
+      },
+      {
+        "nombre": "cuesta.sh",
+        "huella": "4acb7a608dd9170476a36d67047e7a1b42232ab14a5fa46d26ab52a33ef5d450"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:02:11.644Z",
+  "herramientas": {
+    "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "cuesta",
+      "orden": "bash cuesta.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                   con -O2   con -O3   líneas\na mano               12450     12450      15,6\ntres vueltas         13979     14812      31,3\nde una vez           17333     17333      15,6\n16596 166720 1000000\n",
+      "errores": ""
+    }
+  ]
+}

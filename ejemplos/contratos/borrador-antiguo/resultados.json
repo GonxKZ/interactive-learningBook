@@ -1,0 +1,57 @@
+{
+  "id": "contratos/borrador-antiguo",
+  "huella": "fc1b57c4992df48ddbee92b5140fd6219a6bd91577a95a58c455eb979e4a7d82",
+  "huellas": {
+    "manifiesto": "eb087074afab88744d2f18cf735b0ca975655dd56ff06fcd2a80722b596112b3",
+    "archivos": [
+      {
+        "nombre": "cuenta.cpp",
+        "huella": "57cb8cc9df9f2fb3d5171633df6b6b88513a339e35739ac1633602edd5a9977e"
+      },
+      {
+        "nombre": "manejador.cpp",
+        "huella": "e501ca55f2ce9558d09c74f740a5d84ee704f4b6aac539393baab15359399095"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T11:18:57.314Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "parar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -fcontracts cuenta.cpp -o cuenta && ./cuenta",
+      "codigoDeSalida": null,
+      "senal": "SIGABRT",
+      "salida": "quedan 70\n",
+      "errores": "contract violation in function descontar at cuenta.cpp:5: gasto <= saldo\nterminate called without an active exception\n"
+    },
+    {
+      "id": "seguir",
+      "orden": "g++ -std=c++23 -Wall -Wextra -fcontracts -fcontract-continuation-mode=on cuenta.cpp -o cuenta && ./cuenta 2>&1",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "quedan 70\ncontract violation in function descontar at cuenta.cpp:5: gasto <= saldo\n[continue:on]\ncontract violation in function descontar at cuenta.cpp:6: r >= 0\n[continue:on]\nquedan -200\n",
+      "errores": ""
+    },
+    {
+      "id": "sin-mirar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -fcontracts -fcontract-semantic=default:ignore cuenta.cpp -o cuenta && ./cuenta",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "quedan 70\nquedan -200\n",
+      "errores": ""
+    },
+    {
+      "id": "manejador",
+      "orden": "g++ -std=c++23 -Wall -Wextra -fcontracts -fcontract-continuation-mode=on cuenta.cpp manejador.cpp -o cuenta && ./cuenta",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "quedan 70\n[descontar, línea 5] no se cumple: gasto <= saldo\n[descontar, línea 6] no se cumple: r >= 0\nquedan -200\n",
+      "errores": ""
+    }
+  ]
+}

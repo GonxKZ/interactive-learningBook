@@ -1,0 +1,37 @@
+{
+  "id": "patrones-paralelos/tuberia",
+  "huella": "fc2d842577cb55f58a0a1d046b4e82ff27d57affee0aabed5c78525cc1caa3db",
+  "huellas": {
+    "manifiesto": "81e3ff62bf9376eb47043c6c27028346f0eae3f7448519fc6b4dcc8a04f79d70",
+    "archivos": [
+      {
+        "nombre": "tuberia.py",
+        "huella": "c736b8852285777b8a52dbe1eddd00378ea505591e0e55a5a62522a90ba3cf7b"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T14:48:17.784Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "uno",
+      "orden": "python3 tuberia.py 1",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "leer     001122334455···························\nbuscar   ··000000111111222222333333444444555555·\nguardar  ········0·····1·····2·····3·····4·····5\n\nacaba en 39, y uno solo tardaría 54\n",
+      "errores": ""
+    },
+    {
+      "id": "tres",
+      "orden": "python3 tuberia.py 3",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "leer     001122334455·······\nbuscar   ··000000333333·····\nbuscar   ····111111444444···\nbuscar   ······222222555555·\nguardar  ········0·1·2·3·4·5\n\nacaba en 19, y uno solo tardaría 54\n",
+      "errores": ""
+    }
+  ]
+}

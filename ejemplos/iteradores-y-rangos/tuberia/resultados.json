@@ -1,0 +1,58 @@
+{
+  "id": "iteradores-y-rangos/tuberia",
+  "huella": "a053d9e762d525471ef00d02fb8fc22aa8d440619d938472585239b09b4737ec",
+  "huellas": {
+    "manifiesto": "6712398122540762eba915e973c08ccdabd1ce085cacd26ab21fd71e448fefdc",
+    "archivos": [
+      {
+        "nombre": "tipo.cpp",
+        "huella": "342bcd0aa906d0b7339ec94c0e2d21107a5bf2515334c5e43bfac1230a78c60e"
+      },
+      {
+        "nombre": "guardada.cpp",
+        "huella": "01469c8dbd9a960af5c2d6ad7f48416c6ac33702b0b4b3809f094b9de31c3d62"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T11:55:37.556Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "tipo",
+      "orden": "g++ -std=c++23 -Wall -Wextra tipo.cpp -o tipo && ./tipo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "tipo-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra tipo.cpp -o tipo && ./tipo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "guardada",
+      "orden": "g++ -std=c++23 -Wall -Wextra guardada.cpp -o guardada && ./guardada",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[2, 4, 6] [10, 12]\n",
+      "errores": ""
+    },
+    {
+      "id": "guardada-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra guardada.cpp -o guardada && ./guardada",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[2, 4, 6] [10, 12]\n",
+      "errores": ""
+    }
+  ]
+}

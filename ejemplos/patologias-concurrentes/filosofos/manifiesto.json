@@ -1,0 +1,40 @@
+{
+  "id": "patologias-concurrentes/filosofos",
+  "titulo": "Todas las situaciones de una mesa",
+  "archivos": [
+    "filosofos.py"
+  ],
+  "pasos": [
+    {
+      "id": "historia",
+      "titulo": "La manera más corta de pararse",
+      "orden": "python3 -B filosofos.py 5 historia",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "4 coge$"
+        }
+      },
+      "limites": {
+        "segundos": 60,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "tabla",
+      "titulo": "Seis planes, mirados enteros",
+      "orden": "python3 -B filosofos.py 5",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "numerados y por turno +5246 +no +no +no"
+        }
+      },
+      "limites": {
+        "segundos": 120,
+        "memoriaMiB": 2048
+      }
+    }
+  ],
+  "determinista": true
+}

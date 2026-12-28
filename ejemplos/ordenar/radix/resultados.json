@@ -1,0 +1,41 @@
+{
+  "id": "ordenar/radix",
+  "huella": "d7f2f734e10822f83f9d83311824481d64159764666f2517fb9979a131f8032c",
+  "huellas": {
+    "manifiesto": "14b8cfd0644d7562986e042924217e4e720dc06b3429c33784b0ee885b627f1c",
+    "archivos": [
+      {
+        "nombre": "radix.hpp",
+        "huella": "ce26e92d9fba6bf061ffbf8da2cdef3484249abf8a45a7b4be8b1e7e9d85fc29"
+      },
+      {
+        "nombre": "ver.cpp",
+        "huella": "b6f7d0060f3e28dba57d5ffc3060e9bbd98271e801d90e37ffd04a5b465ba7e1"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T12:41:10.050Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "categorias",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 ver.cpp -o ver && ./ver categorias",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "como llegan     2b 0d 2g 1f 0a 2h 0e 1c\npor categoría  0d 0a 0e 1f 1c 2b 2g 2h\n",
+      "errores": ""
+    },
+    {
+      "id": "cifras",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 ver.cpp -o ver && ./ver",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "como llegan            418 073 905 436 270 913 075 408\npor las unidades       270 073 913 905 075 436 418 408\npor las decenas        905 408 913 418 436 270 073 075\npor las centenas       073 075 270 408 418 436 905 913\n",
+      "errores": ""
+    }
+  ]
+}

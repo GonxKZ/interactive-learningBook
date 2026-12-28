@@ -1,0 +1,37 @@
+{
+  "id": "grafos/hondo",
+  "huella": "49de04dcfab4578078f7b67cf787eab73629cb5044c837472f15031af88c3731",
+  "huellas": {
+    "manifiesto": "0df8840233a4111f4eb5dc7bb86e5712d02c2a30624541a26c0f1501e421d621",
+    "archivos": [
+      {
+        "nombre": "hondo.cpp",
+        "huella": "46781749dee23adf8b9cd6a0874f26373b18a097fa04c02949a395a514e8a911"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T14:20:17.109Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "llamadas",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 hondo.cpp -o hondo && ./hondo llamadas",
+      "codigoDeSalida": null,
+      "senal": "SIGSEGV",
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "pila",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 hondo.cpp -o hondo && ./hondo pila",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "vistos: 1000000\n",
+      "errores": ""
+    }
+  ]
+}

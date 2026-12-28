@@ -1,0 +1,76 @@
+{
+  "id": "modelos-de-memoria-reales/traducir",
+  "huella": "6b494319bc62f60dbe63606990ee9da949962ad5d4eb542ab2a1344a4cd2c14f",
+  "huellas": {
+    "manifiesto": "4a2289baf3d46dfa0382f0af064db5691064f999adfd9db9ef6381d3f3990edf",
+    "archivos": [
+      {
+        "nombre": "vallas.c",
+        "huella": "18800a55b37198ceedfa9553e51089c2737337dcb7d7e84c89c2f08957db4cea"
+      },
+      {
+        "nombre": "vallas.sh",
+        "huella": "1b4331e2a9fb0567c6ef9694e7e8780c95b175cea0d4ae96aa79a66aa3faf624"
+      },
+      {
+        "nombre": "dependencias.c",
+        "huella": "c0e8a9288b5fa0879cceffb24008c9b4fe033dde5cd086327d031016c14aaa26"
+      },
+      {
+        "nombre": "cerrojo.c",
+        "huella": "1c8a4d78419370442b4cb5dc3f61b726b9bcd44d8975545440e825cd20b22e2e"
+      },
+      {
+        "nombre": "nucleo.sh",
+        "huella": "01832d216b87fe46a24e5975fed672ec1669ac23c0f82fba7e86fc36b9aad081"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:13:39.364Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 53.58
+  },
+  "pasos": [
+    {
+      "id": "vallas",
+      "orden": "sh vallas.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "          x86-64                  Arm         RISC-V          Power\nacquire   nada                    dmb ishld   fence r, rw     lwsync\nrelease   nada                    dmb ish     fence rw, w     lwsync\nacq_rel   nada                    dmb ish     fence.tso       lwsync\nseq_cst   lock orl $0, -64(%rsp)  dmb ish     fence rw, rw    sync\n",
+      "errores": ""
+    },
+    {
+      "id": "cerrojo-power",
+      "orden": "clang -std=c23 -O2 -ffreestanding --target=powerpc64le-linux-gnu -S -o - cerrojo.c | grep -vE '^\\s+\\.|^\\.L(func|tmp)|^\\s*(#|//|$)' | sed -E 's/\\s*(#|\\/\\/) .*//; s/\\t/    /; s/\\t/ /'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "echa:\n    li 4, 1\n.LBB0_1:\n    lwarx 5, 0, 3\n    stwcx. 4, 0, 3\n    bne 0, .LBB0_1\n    cmplwi 5, 0\n    lwsync\n    beqlr 0\n    b .LBB0_1\nsuelta:\n    lwsync\n    li 4, 0\n    stw 4, 0(3)\n    blr\n",
+      "errores": ""
+    },
+    {
+      "id": "dependencias",
+      "orden": "clang -std=c23 -O2 -ffreestanding --target=aarch64-linux-gnu -S -o - dependencias.c | grep -vE '^\\s+\\.|^\\.L(func|tmp)|^\\s*(#|//|$)' | sed -E 's/\\s*(#|\\/\\/) .*//; s/\\t/    /; s/\\t/ /'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "por_puntero:\n    ldr x8, [x0]\n    ldr w0, [x8]\n    ret\npor_truco:\n    ldr wzr, [x0]\n    ldr w0, [x1]\n    ret\npor_if:\n    ldr w8, [x0]\n    cbz w8, .LBB2_2\n    mov w8, #1\n    str w8, [x1]\n.LBB2_2:\n    ret\npor_if_igual:\n    mov w8, #1\n    ldr wzr, [x0]\n    str w8, [x1]\n    ret\n",
+      "errores": ""
+    },
+    {
+      "id": "nucleo",
+      "orden": "sh nucleo.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "x86\n    smp_mb() asm volatile(\"lock addl $0,-4(%%\" _ASM_SP \")\" ::: \"memory\", \"cc\")\n    smp_rmb() dma_rmb()\n    smp_wmb() barrier()\narm64\n    smp_mb() dmb(ish)\n    smp_rmb() dmb(ishld)\n    smp_wmb() dmb(ishst)\nriscv\n    smp_mb() RISCV_FENCE(rw, rw)\n    smp_rmb() RISCV_FENCE(r, r)\n    smp_wmb() RISCV_FENCE(w, w)\n",
+      "errores": ""
+    }
+  ]
+}

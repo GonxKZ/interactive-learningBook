@@ -1,0 +1,29 @@
+{
+  "id": "compilacion-jit/trazas",
+  "huella": "b464c26a248a1d3478877898a44a91b0c6e3639088aa95bed1b837cb734802ab",
+  "huellas": {
+    "manifiesto": "f2856792aea6a15229f35b7b5557308b424942869846c46eba242c66ce623551",
+    "archivos": [
+      {
+        "nombre": "traza.py",
+        "huella": "00fab9b6874c10194a1955671b1a7d82887a11491206b278ad4a1d5e42361efb"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T12:10:53.519Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "traza",
+      "orden": "python3 traza.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Una vuelta del intérprete\n    orden = PROGRAMA[0]\n    guarda: la orden es «suma»\n    total = total + i\n    salta al principio\nUna vuelta del programa\n    orden = PROGRAMA[0]\n    guarda: la orden es «suma»\n    total = total + i\n    orden = PROGRAMA[1]\n    guarda: la orden es «baja»\n    i = i - 1\n    orden = PROGRAMA[2]\n    guarda: la orden es «salta_si»\n    guarda: i no es 0\n    salta al principio\nLa misma, sin lo que solo depende del programa\n    total = total + i\n    i = i - 1\n    guarda: i no es 0\n    salta al principio\n",
+      "errores": ""
+    }
+  ]
+}

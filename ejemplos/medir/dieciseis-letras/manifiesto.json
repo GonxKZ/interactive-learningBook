@@ -1,0 +1,105 @@
+{
+  "id": "medir/dieciseis-letras",
+  "titulo": "Una nota que nadie lee",
+  "archivos": [
+    "suma.cpp",
+    "por-separado.cpp",
+    "medir.hpp",
+    "rondas.sh",
+    "resumir.sh",
+    "resumen.awk"
+  ],
+  "pasos": [
+    {
+      "id": "dos",
+      "titulo": "La mediana de ochenta veces con cada nota",
+      "orden": "g++ -std=c++23 -O3 -march=x86-64-v3 -Wall -Wextra suma.cpp -o suma && ANTES=\"setarch -R\" sh rondas.sh 0 16 | sh resumir.sh 1 \"letras ciclos\"",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^16 +[0-9]+$"
+        }
+      },
+      "limites": {
+        "segundos": 600,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "mas",
+      "titulo": "Con notas más largas",
+      "orden": "g++ -std=c++23 -O3 -march=x86-64-v3 -Wall -Wextra suma.cpp -o suma && ANTES=\"setarch -R\" sh rondas.sh 0 16 32 48 64 80 | sh resumir.sh 1 \"letras ciclos\"",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^80 +[0-9]+$"
+        }
+      },
+      "limites": {
+        "segundos": 600,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "restos",
+      "titulo": "El menor, la mediana, la media y dónde empieza el array",
+      "orden": "g++ -std=c++23 -O3 -march=x86-64-v3 -Wall -Wextra suma.cpp -o suma && ANTES=\"setarch -R\" sh rondas.sh 0 16 32 48 64 80 | sh resumir.sh 1 \"letras menor mediana media resto\" \"-v TODO=1 -v RESTO=1\"",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^80 .* 16$"
+        }
+      },
+      "limites": {
+        "segundos": 600,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "suelto",
+      "titulo": "Con la pila donde Linux quiera",
+      "orden": "g++ -std=c++23 -O3 -march=x86-64-v3 -Wall -Wextra suma.cpp -o suma && ANTES= sh rondas.sh 0 16 32 48 | sh resumir.sh 3 \"resto ciclos\"",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^16 +[0-9]+$"
+        }
+      },
+      "limites": {
+        "segundos": 600,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "por-separado",
+      "titulo": "Mover solo el que se lee o solo el que se escribe",
+      "orden": "g++ -std=c++23 -O3 -march=x86-64-v3 -Wall -Wextra por-separado.cpp -o por-separado && ./por-separado",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "escribe en"
+        }
+      },
+      "limites": {
+        "segundos": 600,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "sin-avx",
+      "titulo": "Compilado sin -march",
+      "orden": "g++ -std=c++23 -O3 -Wall -Wextra suma.cpp -o suma && ANTES=\"setarch -R\" sh rondas.sh 0 16 32 48 | sh resumir.sh 1 \"letras ciclos\"",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^48 +[0-9]+$"
+        }
+      },
+      "limites": {
+        "segundos": 600,
+        "memoriaMiB": 2048
+      }
+    }
+  ],
+  "determinista": false
+}

@@ -1,0 +1,85 @@
+{
+  "id": "deduccion-de-plantillas/global",
+  "titulo": "Mirar una llamada, o mirarlo todo",
+  "determinista": true,
+  "archivos": [
+    "vacio.cpp",
+    "leer.cpp",
+    "leer.rs"
+  ],
+  "pasos": [
+    {
+      "id": "vacio",
+      "titulo": "Lo primero que dice Clang de un vector vacío",
+      "orden": "clang++ -std=c++23 -c vacio.cpp 2>&1 | grep -m1 -A2 error:",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "no viable constructor or deduction guide"
+        }
+      }
+    },
+    {
+      "id": "vacio-gcc",
+      "titulo": "Lo primero que dice GCC",
+      "orden": "g++ -std=c++23 -c vacio.cpp 2>&1 | grep -m1 -A2 error:",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "class template argument deduction failed"
+        }
+      }
+    },
+    {
+      "id": "leer",
+      "titulo": "Diciendo el tipo, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra leer.cpp -o leer && ./leer",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "41"
+        }
+      }
+    },
+    {
+      "id": "leer-clang",
+      "titulo": "Diciendo el tipo, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra leer.cpp -o leer && ./leer",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "41"
+        }
+      }
+    },
+    {
+      "id": "sin-decirlo",
+      "titulo": "Sin decirlo, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DSIN_DECIRLO leer.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "couldn’t deduce template parameter ‘T’"
+      }
+    },
+    {
+      "id": "sin-decirlo-clang",
+      "titulo": "Sin decirlo, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DSIN_DECIRLO leer.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "couldn't infer template argument 'T'"
+      }
+    },
+    {
+      "id": "rust",
+      "titulo": "En Rust",
+      "orden": "rustc --edition 2024 leer.rs -o leer && ./leer",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "41 [7]"
+        }
+      }
+    }
+  ]
+}

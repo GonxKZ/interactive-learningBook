@@ -1,0 +1,12 @@
+---
+/** Las tres escenas del guion, cada una como sale en el capítulo. */
+import { mesaDelGuion } from '#dominio/instrumentos/ins-guion-de-enlazado/instrumento.ts';
+import Mesa from '../../laboratorio/Mesa.astro';
+---
+
+<section aria-labelledby="muestra-guion-de-enlazado">
+  <h2 id="muestra-guion-de-enlazado">Un guion de enlazado que se puede cambiar</h2>
+  {mesaDelGuion.escenarios.map(({ id }) => (
+    <Mesa mesa={mesaDelGuion.ficha.id} escena={id} />
+  ))}
+</section>

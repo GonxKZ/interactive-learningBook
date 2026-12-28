@@ -1,0 +1,50 @@
+{
+  "id": "arquitecturas-de-software/fronteras",
+  "huella": "84defa9055d4385e5e89c4c557a65b263f6454a0934eb7357af7a9b11a95e2ff",
+  "huellas": {
+    "manifiesto": "20afc69e4aafb1fac188867b4c5cf4a21162b9dcf40e77bef9c1cc2c238a819d",
+    "archivos": [
+      {
+        "nombre": "mundo/mundo.hpp",
+        "huella": "78840960ec7804553099d086a1bb38366b4e11f0edd92c139f5e7bc8eba7a436"
+      },
+      {
+        "nombre": "mundo/interior.hpp",
+        "huella": "2ac925e03a77d79b59541886b38cc5eb2088616ddf5d57a9085674e77def49a9"
+      },
+      {
+        "nombre": "mundo/mundo.cpp",
+        "huella": "c57efdfeb735513717bcfe90222bc013b8da701b9ff2885b8e851d69e331eca0"
+      },
+      {
+        "nombre": "dibujo/dibujo.cpp",
+        "huella": "03e093edc46149ba969b9b6dee2006709ae610438d6c3f06c7c9fa3c529a7a16"
+      },
+      {
+        "nombre": "disco/disco.cpp",
+        "huella": "eaed5c7bd80478d09af8dec0fc64d38bcce971ba86c9a453c19982053ecf60ae"
+      },
+      {
+        "nombre": "vigila.py",
+        "huella": "0bfd5a7f0efc5e97884ac19992c2acaef8500affdc9eebccc4bd2f50c6fe1f7e"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T15:29:10.245Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "vigila",
+      "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror -c dibujo/dibujo.cpp -o dibujo.o && echo 'el compilador no dice nada' && rm dibujo.o; python3 vigila.py || echo \"la prueba falla\"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "el compilador no dice nada\ndibujo/dibujo.cpp mira dentro de mundo: interior.hpp\nla prueba falla\n",
+      "errores": ""
+    }
+  ]
+}

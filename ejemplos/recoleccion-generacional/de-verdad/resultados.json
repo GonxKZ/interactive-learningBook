@@ -1,0 +1,36 @@
+{
+  "id": "recoleccion-generacional/de-verdad",
+  "huella": "4d2a612439e9d5d2fa66d8ac34f7db89515bfafad5e16ec52ae151752a6a7a92",
+  "huellas": {
+    "manifiesto": "2cc5c37455a343bf904347a63d7d2a86fd82d23bb18340e0b00adf9fa611c890",
+    "archivos": [
+      {
+        "nombre": "clases.txt",
+        "huella": "704de224c7b9f693a1346cbc09e6278b8b683de5e6635f13e839c07059deec9c"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T14:15:17.755Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "javap": "21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 54.33
+  },
+  "pasos": [
+    {
+      "id": "javap",
+      "orden": "javap $(for o in -XX:+UseSerialGC -Xmn16m -Xms256m -Xmx256m -Xlog:gc; do echo -J$o; done) -c -p $(cat clases.txt) | grep -a 'Pause' | sed -E 's/^(\\[[^]]*\\])+ *//'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "GC(0) Pause Young (Allocation Failure) 13M->2M(254M) 16.616ms\nGC(1) Pause Young (Allocation Failure) 15M->2M(254M) 24.085ms\nGC(2) Pause Young (Allocation Failure) 15M->3M(254M) 13.672ms\nGC(3) Pause Young (Allocation Failure) 16M->3M(254M) 42.739ms\nGC(4) Pause Young (Allocation Failure) 16M->3M(254M) 2.352ms\nGC(5) Pause Young (Allocation Failure) 16M->3M(254M) 2.562ms\n",
+      "errores": ""
+    }
+  ]
+}

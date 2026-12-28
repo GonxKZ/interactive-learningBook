@@ -1,0 +1,41 @@
+{
+  "id": "leer-cualquier-linea/arbol",
+  "huella": "adf82a86b9d62ad6523b7427c5b5ac9c567c534d5a7a671f16a35eb22813de8d",
+  "huellas": {
+    "manifiesto": "4082170f72ccd37b0a0388c9b832f3b37031a299ed2ad82fec942d11fa7408fa",
+    "archivos": [
+      {
+        "nombre": "llamar.cpp",
+        "huella": "a792f0b8a75fc50ef2cb7a82afc4093efb2ad3b55c87ac373e7d703927130509"
+      },
+      {
+        "nombre": "arbol.sh",
+        "huella": "2e86a07a8f0ac727a4073f691b7d6c007eac8df1b1677dad624e7128a61858e9"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T17:34:08.634Z",
+  "herramientas": {
+    "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "antes",
+      "orden": "bash arbol.sh antes",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "`-ReturnStmt\n  `-CallExpr '<dependent type>'\n    |-ParenExpr 'Callable' lvalue\n    | `-UnaryOperator 'Callable' lvalue prefix '*' cannot overflow\n    |   `-CXXReinterpretCastExpr 'Callable *' reinterpret_cast<Callable *> <Dependent>\n    |     `-DeclRefExpr 'intptr_t':'long' lvalue ParmVar 'callable' 'intptr_t':'long'\n    `-PackExpansionExpr '<dependent type>'\n      `-CallExpr '<dependent type>'\n        |-UnresolvedLookupExpr '<dependent type>' lvalue (no ADL) = 'forward'\n        | `-TemplateArgument type 'Params':'type-parameter-0-1'\n        |   `-TemplateTypeParmType 'Params' dependent contains_unexpanded_pack depth 0 index 1 pack\n        |     `-TemplateTypeParm 'Params'\n        `-DeclRefExpr 'Params' lvalue ParmVar 'params' 'Params...'\n",
+      "errores": ""
+    },
+    {
+      "id": "despues",
+      "orden": "bash arbol.sh despues",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "`-ReturnStmt\n  `-CXXOperatorCallExpr 'int' '()'\n    |-ImplicitCastExpr 'int (*)(int) const' <FunctionToPointerDecay>\n    | `-DeclRefExpr 'int (int) const' lvalue CXXMethod 'operator()' 'int (int) const'\n    |-ImplicitCastExpr 'const Por' lvalue <NoOp>\n    | `-ParenExpr 'Por' lvalue\n    |   `-UnaryOperator 'Por' lvalue prefix '*' cannot overflow\n    |     `-CXXReinterpretCastExpr 'Por *' reinterpret_cast<struct Por *> <IntegralToPointer>\n    |       `-ImplicitCastExpr 'intptr_t':'long' <LValueToRValue> part_of_explicit_cast\n    |         `-DeclRefExpr 'intptr_t':'long' lvalue ParmVar 'callable' 'intptr_t':'long'\n    `-ImplicitCastExpr 'int' <LValueToRValue>\n      `-CallExpr 'int' xvalue\n        |-ImplicitCastExpr 'int &&(*)(typename std::remove_reference<int>::type &) noexcept' <BuiltinFnToFnPtr>\n        | `-DeclRefExpr '<builtin fn type>' Function 'forward' 'int &&(typename std::remove_reference<int>::type &) noexcept' (FunctionTemplate 'forward')\n        |   `-NestedNameSpecifier Namespace 'std'\n        `-DeclRefExpr 'int' lvalue ParmVar 'params' 'int'\n",
+      "errores": ""
+    }
+  ]
+}

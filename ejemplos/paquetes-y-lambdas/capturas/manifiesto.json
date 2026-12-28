@@ -1,0 +1,78 @@
+{
+  "id": "paquetes-y-lambdas/capturas",
+  "titulo": "Cuándo se copia",
+  "archivos": [
+    "cuando.cpp",
+    "estatica.cpp",
+    "mudanza.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "cuando",
+      "titulo": "Con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra cuando.cpp -o cuando && ./cuando",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "100 40"
+        }
+      }
+    },
+    {
+      "id": "cuando-clang",
+      "titulo": "Con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra cuando.cpp -o cuando && ./cuando",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "100 40"
+        }
+      }
+    },
+    {
+      "id": "estatica",
+      "titulo": "Con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra estatica.cpp -o estatica && ./estatica",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "40, 1 byte"
+        }
+      }
+    },
+    {
+      "id": "estatica-clang",
+      "titulo": "Con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra estatica.cpp -o estatica && ./estatica",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "40, 1 byte"
+        }
+      }
+    },
+    {
+      "id": "mudanza",
+      "titulo": "Con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra mudanza.cpp -o mudanza && ./mudanza",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "7, y carta está vacía: true"
+        }
+      }
+    },
+    {
+      "id": "mudanza-clang",
+      "titulo": "Con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra mudanza.cpp -o mudanza && ./mudanza",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "7, y carta está vacía: true"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

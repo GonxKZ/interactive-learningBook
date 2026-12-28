@@ -1,0 +1,38 @@
+{
+  "id": "plantillas-de-clase/constante",
+  "huella": "09123499bb4c6e8e997d1a216e7c19026a10e4f9410952505559ad071dc2fb04",
+  "huellas": {
+    "manifiesto": "633f98832e615ff05e6c9adcf9f2f2e973284ae3d690d4863a2c53bd704f0477",
+    "archivos": [
+      {
+        "nombre": "constante.cpp",
+        "huella": "a8bad26b806acaad3c9b5f9de085d934cc2a01036aeb96011e26033b689f56dd"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T09:46:16.026Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "constante",
+      "orden": "g++ -std=c++23 -Wall -Wextra constante.cpp -o constante && ./constante",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "true\nfalse\n-1 4294967295\n",
+      "errores": ""
+    },
+    {
+      "id": "constante-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra constante.cpp -o constante && ./constante",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "true\nfalse\n-1 4294967295\n",
+      "errores": ""
+    }
+  ]
+}

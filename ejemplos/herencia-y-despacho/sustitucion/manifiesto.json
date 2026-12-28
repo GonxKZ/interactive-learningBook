@@ -1,0 +1,21 @@
+{
+  "id": "herencia-y-despacho/sustitucion",
+  "titulo": "Un cuadrado donde se esperaba un rectángulo",
+  "archivos": [
+    "rectangulo.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Ensanchar los dos",
+      "orden": "g++ -std=c++23 -Wall -Wextra rectangulo.cpp -o rectangulo && ./rectangulo",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "de 9 a 36"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,50 @@
+{
+  "id": "herencia-y-despacho/programa-entero",
+  "huella": "885a4105c2758eeaa10351de4c9597aa37fd691d6b212b8da9a8c065a973c810",
+  "huellas": {
+    "manifiesto": "2a71194ec790756b16469c3709d41b1114a21e548f1bade4f7ae63328c06d1ac",
+    "archivos": [
+      {
+        "nombre": "nodo.hpp",
+        "huella": "85dd9090b749c9b4e9804cfe941ec9b08d7ea857fe727ddb6f5a68851d3a0c40"
+      },
+      {
+        "nombre": "calcular.cpp",
+        "huella": "c85dfa3f6fdfe007df54c3bfc91ac1c278a5a018f587a205a58d930b67601579"
+      },
+      {
+        "nombre": "numero.cpp",
+        "huella": "95e96e6015285e8834c9eb598d54ffcd9c00b6796be235e9fb11924154121479"
+      },
+      {
+        "nombre": "principal.cpp",
+        "huella": "6f00ebf669cfa279bd980640dd9d885d142ab6ea405310d670c247e910e26578"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T08:23:12.093Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "objdump": "GNU objdump (GNU Binutils for Ubuntu) 2.46"
+  },
+  "pasos": [
+    {
+      "id": "suelto",
+      "orden": "g++ -std=c++23 -O2 *.cpp -o suelto && ./suelto && objdump -d -M intel --no-show-raw-insn -C suelto | sed -n '/<calcular(Nodo const&)>:/,/jmp/p'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1\n0000000000001280 <calcular(Nodo const&)>:\n    1280:\tendbr64\n    1284:\tmov    rax,QWORD PTR [rdi]\n    1287:\tjmp    QWORD PTR [rax]\n",
+      "errores": ""
+    },
+    {
+      "id": "junto",
+      "orden": "g++ -std=c++23 -O2 -flto *.cpp -o junto && ./junto && objdump -d -M intel --no-show-raw-insn -C junto | grep -E 'call.*(calcular|valor)'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1\n    10ff:\tcall   1230 <Numero::valor() const>\n",
+      "errores": ""
+    }
+  ]
+}

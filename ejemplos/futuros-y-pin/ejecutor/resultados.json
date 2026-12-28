@@ -1,0 +1,33 @@
+{
+  "id": "futuros-y-pin/ejecutor",
+  "huella": "df429abd12579e05d2f964c21aee610148cfae677198d0ea77212dbdbbae7511",
+  "huellas": {
+    "manifiesto": "21c6246e5284a888497154d40d4aa90f00bd7ba68223b7099c749970b04dc1a4",
+    "archivos": [
+      {
+        "nombre": "ejecutor.rs",
+        "huella": "b9b8a958c937bbe3bf31259db685171e575628e1411420a68f02a376a229f5db"
+      },
+      {
+        "nombre": "temporizador.rs",
+        "huella": "41e7a1e4801ade767cdac9f3dc2898704d3dae2b787bd44aaa1b8c6c91e8279e"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T08:10:32.994Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "rustc --edition 2024 ejecutor.rs && ./ejecutor",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "las patatas: al fuego\nel huevo: al fuego\nla salsa: al fuego\nel huevo: listo\nla salsa: listo\ny a la mesa\nlas patatas: listo\nno queda nada por hacer\n",
+      "errores": ""
+    }
+  ]
+}

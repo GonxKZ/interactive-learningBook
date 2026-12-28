@@ -1,0 +1,53 @@
+{
+  "id": "programacion-dinamica/silicio",
+  "huella": "02be1dcede4172100935a10b38229e6ad4a1f1bb82a7e3c292010f1608bca03f",
+  "huellas": {
+    "manifiesto": "d6627852a16093fe534ee6c1e967a12c05b31426476e436a2a94207738fe2684",
+    "archivos": [
+      {
+        "nombre": "edicion.cpp",
+        "huella": "e885ab02829f44d52baa24d5fefdd04e5a8bf2d53c57bf16817a2c97e66d816e"
+      },
+      {
+        "nombre": "floyd.c",
+        "huella": "b2cab1071bf87ce18e50b1e65a82057160ba66b8c739dd4cc7c34743313b060d"
+      },
+      {
+        "nombre": "ciclos.h",
+        "huella": "ddea829f7ea0758a087a4ed6c4f4dadd14277b104935fb7d79593ab5923dbd87"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T15:09:15.436Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1399,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 24.92
+  },
+  "pasos": [
+    {
+      "id": "edicion",
+      "orden": "for o in -O2 '-O3 -march=x86-64-v3'; do echo \"$o\"; g++ -std=c++23 -Wall -Wextra $o edicion.cpp -o edicion && ./edicion; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "-O2\n                             cambios ciclos por casilla\nrecordando, tabla hash         1042      186.9\nrecordando, un array           1042       76.8\npor filas                      1042       11.7\npor diagonales                 1042        7.0\n-O3 -march=x86-64-v3\n                             cambios ciclos por casilla\nrecordando, tabla hash         1042      285.9\nrecordando, un array           1042       41.0\npor filas                      1042        4.7\npor diagonales                 1042        0.8\n",
+      "errores": ""
+    },
+    {
+      "id": "floyd",
+      "orden": "for o in -O2 '-O3 -march=x86-64-v3'; do echo \"$o\"; gcc -std=c23 -Wall -Wextra $o floyd.c -o floyd && ./floyd; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "-O2\n  256 pueblos   2.45 ciclos por pareja y k, suma 1660252\n  512 pueblos   2.23 ciclos por pareja y k, suma 4295656\n 1024 pueblos   2.27 ciclos por pareja y k, suma 10970074\n-O3 -march=x86-64-v3\n  256 pueblos   0.31 ciclos por pareja y k, suma 1660252\n  512 pueblos   0.37 ciclos por pareja y k, suma 4295656\n 1024 pueblos   0.41 ciclos por pareja y k, suma 10970074\n",
+      "errores": ""
+    }
+  ]
+}

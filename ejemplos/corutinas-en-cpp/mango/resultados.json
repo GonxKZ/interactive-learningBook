@@ -1,0 +1,54 @@
+{
+  "id": "corutinas-en-cpp/mango",
+  "huella": "fe4b73f429a47e5e181fe1753888e8253bf3f363cdf1483d904a5729c5876479",
+  "huellas": {
+    "manifiesto": "60fc3da31e77cb8dd750332f29f24becd0f8d94294ed28fe195c4822828e1979",
+    "archivos": [
+      {
+        "nombre": "contador.hpp",
+        "huella": "fc003b8b6ed1da054f61d762b3d240073fb8a3adbbc9b6e397ebf51561299cd0"
+      },
+      {
+        "nombre": "copias.cpp",
+        "huella": "f5e7752563716da5cc7e959f6d070136f2c1017cb95e7c5060c53fe8ea17bfe2"
+      },
+      {
+        "nombre": "pasarse.cpp",
+        "huella": "fe0be892edd906e6a9d762795ce2f7d185476694d52aea835aa6de5d9cca8976"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T12:04:49.813Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "valgrind": "valgrind-3.26.0"
+  },
+  "pasos": [
+    {
+      "id": "copias",
+      "orden": "g++ -std=c++23 -Wall -Wextra copias.cpp -o copias && ./copias",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "uno da 2 y otro, 2\n¿son iguales? true\nocupa 8 bytes\n",
+      "errores": ""
+    },
+    {
+      "id": "sin-destruir",
+      "orden": "g++ -std=c++23 -DSIN_DESTRUIR copias.cpp -o copias && valgrind -q --leak-check=full --log-file=perdidas.txt ./copias && sed -E 's/^==[0-9]+== //' perdidas.txt | grep lost",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "uno da 2 y otro, 2\n¿son iguales? true\nocupa 8 bytes\n40 bytes in 1 blocks are definitely lost in loss record 1 of 1\n",
+      "errores": ""
+    },
+    {
+      "id": "pasarse",
+      "orden": "g++ -std=c++23 -Wall -Wextra pasarse.cpp -o pasarse && ./pasarse",
+      "codigoDeSalida": null,
+      "senal": "SIGSEGV",
+      "salida": "done: true\n",
+      "errores": ""
+    }
+  ]
+}

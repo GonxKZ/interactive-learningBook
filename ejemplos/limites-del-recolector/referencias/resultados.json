@@ -1,0 +1,37 @@
+{
+  "id": "limites-del-recolector/referencias",
+  "huella": "ed163e92cd673043405adc8f912a9163c9f594f6d447d90b669cda5e814ad40c",
+  "huellas": {
+    "manifiesto": "feee17a1e34af7dd8238754b791d79f8007b41e4fd132b7138b1b84d2e4d8c38",
+    "archivos": [
+      {
+        "nombre": "Fuerzas.java",
+        "huella": "3c2d54b0ead06cc3d4eb9ec162f7457215463af76a9e131838b1d1562888d8fd"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T15:19:44.234Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "javac": "javac 21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 31.31
+  },
+  "pasos": [
+    {
+      "id": "fuerzas",
+      "orden": "javac Fuerzas.java && java -Xmx64m Fuerzas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "recién creadas           fuerte: está, blanda: está, débil: está, fantasma: null, en la cola: no\ntras recolectar          fuerte: está, blanda: está, débil: null, fantasma: null, en la cola: sí\ntras llenar la memoria   fuerte: está, blanda: null, débil: null, fantasma: null, en la cola: sí\n",
+      "errores": ""
+    }
+  ]
+}

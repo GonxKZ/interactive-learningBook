@@ -1,0 +1,36 @@
+{
+  "id": "grafos/arbol",
+  "titulo": "La red más corta",
+  "archivos": [
+    "pueblos.cpp",
+    "puntos.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "pueblos",
+      "titulo": "Siete pueblos, de dos maneras",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 pueblos.cpp -o pueblos && ./pueblos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "28 km en total"
+        }
+      }
+    },
+    {
+      "id": "puntos",
+      "titulo": "Ocho mil puntos y todas sus parejas",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 puntos.cpp -o puntos && ./puntos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^Prim +largo 5855\\.\\d+ +guarda +65 KiB$"
+        }
+      },
+      "limites": {
+        "segundos": 300
+      }
+    }
+  ],
+  "determinista": true
+}

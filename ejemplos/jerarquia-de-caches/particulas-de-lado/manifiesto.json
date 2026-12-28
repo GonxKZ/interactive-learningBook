@@ -1,0 +1,21 @@
+{
+  "id": "jerarquia-de-caches/particulas-de-lado",
+  "titulo": "Todo lo de una partícula junto, o cada campo aparte",
+  "archivos": [
+    "particulas.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Dos trabajos con las dos maneras",
+      "orden": "gcc -Wall -Wextra -O2 particulas.c -o particulas && ./particulas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^mover +[\\d.]+ +[\\d.]+$"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

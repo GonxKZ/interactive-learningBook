@@ -1,0 +1,94 @@
+{
+  "id": "envoltorio-de-invocacion/requisito",
+  "huella": "e82dfe7ae551092f2778381dde5df2c4ce6e5588f53bb3ca3c87d150842ecd4a",
+  "huellas": {
+    "manifiesto": "87cff3a81f4a83c03af782d04dfd95097117ebfc22be2baefb853839469b2a18",
+    "archivos": [
+      {
+        "nombre": "sin.cpp",
+        "huella": "4c299ed74061aa712552820139e2b9e35e6924b9eb1b2d965c431f6fb3d72b65"
+      },
+      {
+        "nombre": "con.cpp",
+        "huella": "10899ad14a1f9fff9e83d391bcfdf31d1586a0a0dbee11ca9538a09fd9d5eaa7"
+      },
+      {
+        "nombre": "pregunta.cpp",
+        "huella": "70de539a8758ca43b214ad2770cfeac000e62b88ea5f560832967766744c17f7"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:56:34.555Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "sin",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c sin.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "sin.cpp: In instantiation of ‘decltype(auto) invocar(F&&, Args&& ...) [with F = int (&)(int); Args = {std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >}]’:\nsin.cpp:12:28:   required from here\n   12 | int main() { return invocar(doble, std::string(\"siete\")); }\n      |                     ~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~\nsin.cpp:7:23: error: no matching function for call to ‘invoke(int (&)(int), std::__cxx11::basic_string<char>)’\n    7 |     return std::invoke(std::forward<F>(f), std::forward<Args>(args)...);\n      |            ~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\nsin.cpp:7:23: note: there is 1 candidate\nIn file included from sin.cpp:1:\n/usr/include/c++/15/functional:119:5: note: candidate 1: ‘template<class _Callable, class ... _Args> constexpr std::invoke_result_t<_Fn, _Args ...> std::invoke(_Callable&&, _Args&& ...)’\n  119 |     invoke(_Callable&& __fn, _Args&&... __args)\n      |     ^~~~~~\n/usr/include/c++/15/functional:119:5: note: template argument deduction/substitution failed:\nIn file included from /usr/include/c++/15/bits/move.h:37,\n                 from /usr/include/c++/15/bits/stl_function.h:60,\n                 from /usr/include/c++/15/functional:51:\n/usr/include/c++/15/type_traits: In substitution of ‘template<class _Fn, class ... _Args> using std::invoke_result_t = typename std::invoke_result::type [with _Fn = int (&)(int); _Args = {std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >}]’:\n/usr/include/c++/15/functional:119:5:   required by substitution of ‘template<class _Callable, class ... _Args> constexpr std::invoke_result_t<_Fn, _Args ...> std::invoke(_Callable&&, _Args&& ...) [with _Callable = int (&)(int); _Args = {std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >}]’\nsin.cpp:7:23:   required from ‘decltype(auto) invocar(F&&, Args&& ...) [with F = int (&)(int); Args = {std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >}]’\n    7 |     return std::invoke(std::forward<F>(f), std::forward<Args>(args)...);\n      |            ~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\nsin.cpp:12:28:   required from here\n   12 | int main() { return invocar(doble, std::string(\"siete\")); }\n      |                     ~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n/usr/include/c++/15/type_traits:3297:11: error: no type named ‘type’ in ‘struct std::invoke_result<int (&)(int), std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > >’\n 3297 |     using invoke_result_t = typename invoke_result<_Fn, _Args...>::type;\n      |           ^~~~~~~~~~~~~~~\n"
+    },
+    {
+      "id": "sin-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c sin.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "sin.cpp:7:12: error: no matching function for call to 'invoke'\n    7 |     return std::invoke(std::forward<F>(f), std::forward<Args>(args)...);\n      |            ^~~~~~~~~~~\nsin.cpp:12:21: note: in instantiation of function template specialization 'invocar<int (&)(int), std::basic_string<char>>' requested here\n   12 | int main() { return invocar(doble, std::string(\"siete\")); }\n      |                     ^\n/usr/lib/gcc/x86_64-linux-gnu/15/../../../../include/c++/15/functional:119:5: note: candidate template ignored: substitution failure [with _Callable = int (&)(int), _Args = <std::basic_string<char>>]: no type named 'type' in 'std::invoke_result<int (&)(int), std::basic_string<char>>'\n  119 |     invoke(_Callable&& __fn, _Args&&... __args)\n      |     ^\n1 error generated.\n"
+    },
+    {
+      "id": "con",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c con.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "con.cpp: In function ‘int main()’:\ncon.cpp:14:28: error: no matching function for call to ‘invocar(int (&)(int), std::string)’\n   14 | int main() { return invocar(doble, std::string(\"siete\")); }\n      |                     ~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~\ncon.cpp:14:28: note: there is 1 candidate\ncon.cpp:8:16: note: candidate 1: ‘template<class F, class ... Args>  requires  invocable<F, Args ...> decltype(auto) invocar(F&&, Args&& ...)’\n    8 | decltype(auto) invocar(F&& f, Args&&... args) {\n      |                ^~~~~~~\ncon.cpp:8:16: note: template argument deduction/substitution failed:\ncon.cpp:8:16: note: constraints not satisfied\nIn file included from con.cpp:1:\n/usr/include/c++/15/concepts: In substitution of ‘template<class F, class ... Args>  requires  invocable<F, Args ...> decltype(auto) invocar(F&&, Args&& ...) [with F = int (&)(int); Args = {std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >}]’:\ncon.cpp:14:28:   required from here\n   14 | int main() { return invocar(doble, std::string(\"siete\")); }\n      |                     ~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n/usr/include/c++/15/concepts:362:13:   required for the satisfaction of ‘invocable<F, Args ...>’ [with F = int (&)(int); Args = {std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >}]\n/usr/include/c++/15/concepts:362:25: note: the expression ‘is_invocable_v<_Fn, _Args ...> [with _Fn = int (&)(int); _Args = {std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >}]’ evaluated to ‘false’\n  362 |     concept invocable = is_invocable_v<_Fn, _Args...>;\n      |                         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n"
+    },
+    {
+      "id": "con-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c con.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "con.cpp:14:21: error: no matching function for call to 'invocar'\n   14 | int main() { return invocar(doble, std::string(\"siete\")); }\n      |                     ^~~~~~~\ncon.cpp:8:16: note: candidate template ignored: constraints not satisfied [with F = int (&)(int), Args = <std::string>]\n    8 | decltype(auto) invocar(F&& f, Args&&... args) {\n      |                ^\ncon.cpp:7:14: note: because 'std::invocable<int (&)(int), std::basic_string<char>>' evaluated to false\n    7 |     requires std::invocable<F, Args...>\n      |              ^\n/usr/lib/gcc/x86_64-linux-gnu/15/../../../../include/c++/15/concepts:362:25: note: because 'is_invocable_v<int (&)(int), std::basic_string<char>>' evaluated to false\n  362 |     concept invocable = is_invocable_v<_Fn, _Args...>;\n      |                         ^\n1 error generated.\n"
+    },
+    {
+      "id": "pregunta",
+      "orden": "g++ -std=c++23 -Wall -Wextra pregunta.cpp -o pregunta && ./pregunta",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "true false\n",
+      "errores": ""
+    },
+    {
+      "id": "pregunta-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra pregunta.cpp -o pregunta && ./pregunta",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "true false\n",
+      "errores": ""
+    },
+    {
+      "id": "pregunta-sin",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DSIN_REQUISITO pregunta.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "pregunta.cpp: In instantiation of ‘decltype(auto) invocar(F&&, Args&& ...) [with F = int (&)(int); Args = {std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >&}]’:\npregunta.cpp:18:48:   required from here\n   18 | concept SePuedeDoblar = requires(T x) { invocar(doble, x); };\n      |                                         ~~~~~~~^~~~~~~~~~\npregunta.cpp:12:23: error: no matching function for call to ‘invoke(int (&)(int), std::__cxx11::basic_string<char>&)’\n   12 |     return std::invoke(std::forward<F>(f), std::forward<Args>(args)...);\n      |            ~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\npregunta.cpp:12:23: note: there is 1 candidate\nIn file included from pregunta.cpp:2:\n/usr/include/c++/15/functional:119:5: note: candidate 1: ‘template<class _Callable, class ... _Args> constexpr std::invoke_result_t<_Fn, _Args ...> std::invoke(_Callable&&, _Args&& ...)’\n  119 |     invoke(_Callable&& __fn, _Args&&... __args)\n      |     ^~~~~~\n/usr/include/c++/15/functional:119:5: note: template argument deduction/substitution failed:\nIn file included from /usr/include/c++/15/concepts:48,\n                 from pregunta.cpp:1:\n/usr/include/c++/15/type_traits: In substitution of ‘template<class _Fn, class ... _Args> using std::invoke_result_t = typename std::invoke_result::type [with _Fn = int (&)(int); _Args = {std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >&}]’:\n/usr/include/c++/15/functional:119:5:   required by substitution of ‘template<class _Callable, class ... _Args> constexpr std::invoke_result_t<_Fn, _Args ...> std::invoke(_Callable&&, _Args&& ...) [with _Callable = int (&)(int); _Args = {std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >&}]’\npregunta.cpp:12:23:   required from ‘decltype(auto) invocar(F&&, Args&& ...) [with F = int (&)(int); Args = {std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >&}]’\n   12 |     return std::invoke(std::forward<F>(f), std::forward<Args>(args)...);\n      |            ~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\npregunta.cpp:18:48:   required from here\n   18 | concept SePuedeDoblar = requires(T x) { invocar(doble, x); };\n      |                                         ~~~~~~~^~~~~~~~~~\n/usr/include/c++/15/type_traits:3297:11: error: no type named ‘type’ in ‘struct std::invoke_result<int (&)(int), std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >&>’\n 3297 |     using invoke_result_t = typename invoke_result<_Fn, _Args...>::type;\n      |           ^~~~~~~~~~~~~~~\n"
+    },
+    {
+      "id": "pregunta-sin-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DSIN_REQUISITO pregunta.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "pregunta.cpp:12:12: error: no matching function for call to 'invoke'\n   12 |     return std::invoke(std::forward<F>(f), std::forward<Args>(args)...);\n      |            ^~~~~~~~~~~\npregunta.cpp:18:41: note: in instantiation of function template specialization 'invocar<int (&)(int), std::basic_string<char> &>' requested here\n   18 | concept SePuedeDoblar = requires(T x) { invocar(doble, x); };\n      |                                         ^\npregunta.cpp:18:41: note: in instantiation of requirement here\n   18 | concept SePuedeDoblar = requires(T x) { invocar(doble, x); };\n      |                                         ^~~~~~~~~~~~~~~~~\npregunta.cpp:18:25: note: while substituting template arguments into constraint expression here\n   18 | concept SePuedeDoblar = requires(T x) { invocar(doble, x); };\n      |                         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\npregunta.cpp:21:47: note: while checking the satisfaction of concept 'SePuedeDoblar<std::basic_string<char>>' requested here\n   21 |     std::println(\"{} {}\", SePuedeDoblar<int>, SePuedeDoblar<std::string>);\n      |                                               ^~~~~~~~~~~~~~~~~~~~~~~~~~\n/usr/lib/gcc/x86_64-linux-gnu/15/../../../../include/c++/15/functional:119:5: note: candidate template ignored: substitution failure [with _Callable = int (&)(int), _Args = <std::basic_string<char> &>]: no type named 'type' in 'std::invoke_result<int (&)(int), std::basic_string<char> &>'\n  119 |     invoke(_Callable&& __fn, _Args&&... __args)\n      |     ^\n1 error generated.\n"
+    }
+  ]
+}

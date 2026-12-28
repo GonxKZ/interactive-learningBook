@@ -14,6 +14,25 @@ En la página se ve un grabado. Al tocar una de sus piezas sale del papel, y deb
 
 En el capítulo se pone como cualquier otra: `<Lamina id="lam-celda-dram" />`. Si tiene montaje, ocupa su propio pliego y se levanta. El texto que la nombra va antes o después, y el libro lo recoloca a su alrededor. En su página de la biblioteca sigue siendo la de siempre.
 
+## Las formas
+
+`src/domain/montaje/formas.ts` trae lo que casi todas las láminas necesitan. `lam-arbol-frente-a-orden` está hecha solo con ellas.
+
+| Forma | Para qué |
+|---|---|
+| `tarjeta` | Una ficha con letra. Mide lo que pide su letra, así que no se sale |
+| `celdas` | Bytes, registros, las casillas de una cola, con lo que se escriba al pie de cada una |
+| `bandeja` | El suelo de un grupo, a la medida de lo que lleva encima |
+| `flecha` | Quién apunta a quién. Recogida, se queda en su principio, y al tenderse se la ve salir |
+| `sitiosDelArbol` | Dónde va cada nodo de un árbol sin que se pisen |
+| `enFila`, `limites`, `caja`, `letra` | Lo de debajo, para lo que no encaje en lo anterior |
+| `verTodo`, `conCamara` | La cámara más cercana desde la que se ve todo, en el teléfono y en el libro abierto |
+| `pasosDe` | `estadoDelPaso` a partir de una lista de estados por recorrido |
+
+Son un punto de partida. Una lámina de fichas sobre una bandeja se entiende, pero una que se parece a la cosa se recuerda: si tiene forma propia (un anillo, una escalera, un cajón que se abre), dásela con `caja`, `cilindro`, `vaso` e `hilo`. Los seis órdenes de `lam-arbol-frente-a-orden` son escaleras porque así se ve quién va primero.
+
+La cámara se calcula una vez, con la lámina en reposo, y se usa la misma en todos los pasos. Si se calculara en cada uno, el dibujo daría saltos.
+
 ## Las paradas
 
 Una parada es una pieza, el nivel en que está y una cámara. El orden de la lista es el del hilo que se lee debajo del dibujo, de fuera adentro.

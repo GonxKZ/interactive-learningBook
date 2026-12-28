@@ -1,0 +1,41 @@
+{
+  "id": "programacion-dinamica/reduccion",
+  "huella": "26bb743f4a15cf610caf61b939dcd9510bcc7d8fbee29e4ce87dd9db142ab883",
+  "huellas": {
+    "manifiesto": "ad7732fb0cf4807d2360ef0f3dce1d988c5572a114af90bb3756eb73cf67b0d9",
+    "archivos": [
+      {
+        "nombre": "reduccion.py",
+        "huella": "aea7991f899a7a7fbb62c5cc21e6297a04b27a7f15501f20d8470bac477f1cf6"
+      },
+      {
+        "nombre": "camaras.py",
+        "huella": "a0d0b85526efaf58e43d09b1a6a1889224f4461efdb97654b920459216bb0e44"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T15:13:10.727Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "reduccion",
+      "orden": "python3 reduccion.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "(queso o tomate o atún)\ny (no queso o no tomate)\ny (no atún o queso)\ny (tomate o no atún)\nson 9 puntos y 12 rayas, y hay que elegir 4\nsale: con queso, sin tomate, sin atún\n\n500 encargos al azar, 406 con solución; acierta en 500\n",
+      "errores": ""
+    },
+    {
+      "id": "camaras",
+      "orden": "python3 camaras.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "300 barrios de 18 cruces\nde media, 1.56 veces las cámaras justas\nen el peor barrio, 2.00\ncon seis calles que no se tocan, 12 y bastaban 6\n",
+      "errores": ""
+    }
+  ]
+}

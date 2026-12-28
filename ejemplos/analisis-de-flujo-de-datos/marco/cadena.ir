@@ -1,0 +1,52 @@
+cadena(n)
+entrada:
+  r = copia 0
+  %2 = igual_e n, 1
+  si %2, si.1.cierto, si.1.fin
+si.1.cierto:
+  r = suma_e r, 1
+  salta si.1.fin
+si.1.fin:
+  %3 = igual_e n, 2
+  si %3, si.2.cierto, si.2.fin
+si.2.cierto:
+  r = suma_e r, 2
+  salta si.2.fin
+si.2.fin:
+  %4 = igual_e n, 3
+  si %4, si.3.cierto, si.3.fin
+si.3.cierto:
+  r = suma_e r, 3
+  salta si.3.fin
+si.3.fin:
+  %5 = igual_e n, 4
+  si %5, si.4.cierto, si.4.fin
+si.4.cierto:
+  r = suma_e r, 4
+  salta si.4.fin
+si.4.fin:
+  %6 = igual_e n, 5
+  si %6, si.5.cierto, si.5.fin
+si.5.cierto:
+  r = suma_e r, 5
+  salta si.5.fin
+si.5.fin:
+  %7 = igual_e n, 6
+  si %7, si.6.cierto, si.6.fin
+si.6.cierto:
+  r = suma_e r, 6
+  salta si.6.fin
+si.6.fin:
+  %8 = igual_e n, 7
+  si %8, si.7.cierto, si.7.fin
+si.7.cierto:
+  r = suma_e r, 7
+  salta si.7.fin
+si.7.fin:
+  %9 = igual_e n, 8
+  si %9, si.8.cierto, si.8.fin
+si.8.cierto:
+  r = suma_e r, 8
+  salta si.8.fin
+si.8.fin:
+  devuelve r

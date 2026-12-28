@@ -1,0 +1,20 @@
+area(n.1, lado.1)
+entrada:
+  total.1 = copia 0
+  i.cuenta.1 = copia 0
+  i.limite.1 = copia n.1
+  salta para.1.mira
+para.1.mira:
+  total.2 = phi entrada: total.1, para.1.vuelta: total.3
+  i.cuenta.2 = phi entrada: i.cuenta.1, para.1.vuelta: i.cuenta.3
+  %5 = menor_e i.cuenta.2, i.limite.1
+  si %5, para.1.vuelta, para.1.fin
+para.1.vuelta:
+  gasta @3
+  i.1 = copia i.cuenta.2
+  %7 = mul_e lado.1, lado.1 @4
+  total.3 = suma_e total.2, %7 @4
+  i.cuenta.3 = suma_e i.cuenta.2, 1
+  salta para.1.mira
+para.1.fin:
+  devuelve total.2

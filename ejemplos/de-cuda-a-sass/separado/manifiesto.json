@@ -1,0 +1,48 @@
+{
+  "id": "de-cuda-a-sass/separado",
+  "titulo": "Una función de dispositivo en otro archivo",
+  "archivos": ["avanza.cu", "freno.cu"],
+  "determinista": true,
+  "pasos": [
+    {
+      "id": "por-defecto",
+      "titulo": "Cada archivo por su cuenta",
+      "orden": "nvcc -std=c++20 -arch=sm_89 -c avanza.cu",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "Unresolved extern function"
+      }
+    },
+    {
+      "id": "con-rdc",
+      "titulo": "Con código que se puede enlazar",
+      "orden": "nvcc -std=c++20 -arch=sm_89 -rdc=true -c avanza.cu freno.cu\nnvcc -arch=sm_89 -dlink -cubin avanza.o freno.o -o juntos.cubin\nfor f in _Z6avanzaPfS_if _Z5frenaf; do\n  echo $f\n  cuobjdump -sass -fun $f juntos.cubin | sed -nE 's@^ +/\\*([0-9a-f]{4})\\*/ +(.*;) .*@\\1  \\2@p' | sed '/STG/,/EXIT/{/EXIT/q}; /RET/q'\ndone",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "CALL.ABS"
+        }
+      }
+    },
+    {
+      "id": "falta",
+      "titulo": "Si no se enlaza freno.o",
+      "orden": "nvcc -arch=sm_89 -dlink avanza.o -o juntos.o",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "Undefined reference"
+      }
+    },
+    {
+      "id": "dlto",
+      "titulo": "Con optimización al enlazar",
+      "orden": "nvcc -std=c++20 -arch=sm_89 -rdc=true -dlto -c avanza.cu freno.cu\nnvcc -arch=sm_89 -dlto -dlink -cubin avanza.o freno.o -o juntos.cubin\ncuobjdump -sass juntos.cubin | sed -nE 's@^ +/\\*([0-9a-f]{4})\\*/ +(.*;) .*@\\1  \\2@p' | sed '/STG.*R4/,/EXIT/{/EXIT/q}'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "FMUL"
+        }
+      }
+    }
+  ]
+}

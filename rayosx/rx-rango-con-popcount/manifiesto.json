@@ -1,0 +1,51 @@
+{
+  "id": "rx-rango-con-popcount",
+  "titulo": "Contar una letra en un bloque",
+  "archivo": "rango.cpp",
+  "capas": [
+    {
+      "id": "gcc",
+      "genera": "ensamblador",
+      "compilador": "gcc",
+      "opciones": "-std=c++23 -O2 -march=x86-64-v3"
+    },
+    {
+      "id": "clang",
+      "genera": "ensamblador",
+      "compilador": "clang",
+      "opciones": "-std=c++23 -O2 -march=x86-64-v3"
+    }
+  ],
+  "notas": [
+    {
+      "capa": "gcc",
+      "contiene": "movabsq $-6148914691236517205, %rax",
+      "texto": "No hay ninguna división. `i / 192` sale de multiplicar por este número y quedarse con la parte alta."
+    },
+    {
+      "capa": "gcc",
+      "contiene": "movl (%rdi,%rsi,4), %eax",
+      "texto": "La cuenta que estaba guardada para esta letra. Si algo va a faltar en la caché es esto, y la línea que llega trae ya todo lo demás."
+    },
+    {
+      "capa": "gcc",
+      "contiene": "cmovns %edi, %ecx",
+      "texto": "Las letras que cuentan de estas 64. `clamp` se hace con movimientos condicionales y no hay ningún salto que predecir."
+    },
+    {
+      "capa": "gcc",
+      "contiene": "popcntq %rcx, %rcx",
+      "texto": "Cuenta los unos. Son las letras iguales a la que se busca, hasta 64 en una instrucción."
+    },
+    {
+      "capa": "gcc",
+      "contiene": "jne .L2",
+      "texto": "El único salto. Son tres vueltas en todas las llamadas."
+    },
+    {
+      "capa": "clang",
+      "contiene": "bzhiq %rdx, %rcx, %rax",
+      "texto": "Clang ha escrito las tres vueltas una detrás de otra. En la última quita los bits que sobran con una sola instrucción, `bzhi`."
+    }
+  ]
+}

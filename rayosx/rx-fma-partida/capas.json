@@ -1,0 +1,35 @@
+{"id":"rx-fma-partida","huella":"4f1a3d551c16fe73ae2f7a7c169e53cb8b7447e86f1325c9089b754f835bfc2c","huellas":{"manifiesto":"0e0766cb01921164f45251456d0c0552e0c71775d164a186340fc6cbdf78efc6","archivos":[{"nombre":"mezclar.c","huella":"ea2bf05412a23e0f44c7c8137f188f5b7dbdaa19d2ab6e357408c4671b3acae0"}]},"generado":"2026-12-23T15:09:31.576Z","herramientas":{"gcc":"gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0","glibc":"ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43","linux":"Linux 7.0.0-48-generic"},"capas":[
+{"id":"de-16-en-16","profundidad":"ensamblador","variante":"x86-64 · GCC 15.2 · -O3 -march=znver4 -mprefer-vector-width=512 -fno-pic -fcf-protection=none -masm=intel","gramatica":"asm","procedencia":{"clase":"generada","orden":"gcc -std=gnu23 -O3 -march=znver4 -mprefer-vector-width=512 -fno-pic -fcf-protection=none -masm=intel -S -o - mezclar.c"},"lineas":[
+{"texto":"mezclar:","origenes":[{"linea":2,"columna":1,"lineaFinal":2,"columnaFinal":68}]},
+{"texto":"\tvmovups\tzmm1, ZMMWORD PTR [rsi]","origenes":[{"linea":3,"columna":34,"lineaFinal":3,"columnaFinal":58}]},
+{"texto":"\tvbroadcastss\tzmm0, xmm0","origenes":[{"linea":3,"columna":34,"lineaFinal":3,"columnaFinal":58}]},
+{"texto":"\tvfmadd132ps\tzmm0, zmm1, ZMMWORD PTR [rdi]","origenes":[{"linea":3,"columna":34,"lineaFinal":3,"columnaFinal":58}]},
+{"texto":"\tvmovups\tZMMWORD PTR [rdi], zmm0","origenes":[{"linea":3,"columna":34,"lineaFinal":3,"columnaFinal":58}]},
+{"texto":"\tvzeroupper","origenes":[]},
+{"texto":"\tret","origenes":[{"linea":4,"columna":1,"lineaFinal":4,"columnaFinal":2}]}
+]},
+{"id":"de-8-en-8","profundidad":"ensamblador","variante":"x86-64 · GCC 15.2 · -O3 -march=znver4 -mprefer-vector-width=256 -fno-pic -fcf-protection=none -masm=intel","gramatica":"asm","procedencia":{"clase":"generada","orden":"gcc -std=gnu23 -O3 -march=znver4 -mprefer-vector-width=256 -fno-pic -fcf-protection=none -masm=intel -S -o - mezclar.c"},"lineas":[
+{"texto":"mezclar:","origenes":[{"linea":2,"columna":1,"lineaFinal":2,"columnaFinal":68}]},
+{"texto":"\tvmovups\tymm1, YMMWORD PTR [rdi]","origenes":[{"linea":3,"columna":34,"lineaFinal":3,"columnaFinal":58}]},
+{"texto":"\tvmovups\tymm2, YMMWORD PTR [rsi+32]","origenes":[{"linea":3,"columna":34,"lineaFinal":3,"columnaFinal":58}]},
+{"texto":"\tvbroadcastss\tymm0, xmm0","origenes":[]},
+{"texto":"\tvfmadd213ps\tymm1, ymm0, YMMWORD PTR [rsi]","origenes":[{"linea":3,"columna":34,"lineaFinal":3,"columnaFinal":58}]},
+{"texto":"\tvfmadd132ps\tymm0, ymm2, YMMWORD PTR [rdi+32]","origenes":[{"linea":3,"columna":34,"lineaFinal":3,"columnaFinal":58}]},
+{"texto":"\tvmovups\tYMMWORD PTR [rdi], ymm1","origenes":[{"linea":3,"columna":34,"lineaFinal":3,"columnaFinal":58}]},
+{"texto":"\tvmovups\tYMMWORD PTR [rdi+32], ymm0","origenes":[{"linea":3,"columna":34,"lineaFinal":3,"columnaFinal":58}]},
+{"texto":"\tvzeroupper","origenes":[]},
+{"texto":"\tret","origenes":[{"linea":4,"columna":1,"lineaFinal":4,"columnaFinal":2}]}
+]},
+{"id":"sin-juntar","profundidad":"ensamblador","variante":"x86-64 · GCC 15.2 · -O3 -march=znver4 -mprefer-vector-width=256 -ffp-contract=off -fno-pic -fcf-protection=none -masm=intel","gramatica":"asm","procedencia":{"clase":"generada","orden":"gcc -std=gnu23 -O3 -march=znver4 -mprefer-vector-width=256 -ffp-contract=off -fno-pic -fcf-protection=none -masm=intel -S -o - mezclar.c"},"lineas":[
+{"texto":"mezclar:","origenes":[{"linea":2,"columna":1,"lineaFinal":2,"columnaFinal":68}]},
+{"texto":"\tvbroadcastss\tymm0, xmm0","origenes":[]},
+{"texto":"\tvmulps\tymm1, ymm0, YMMWORD PTR [rdi]","origenes":[{"linea":3,"columna":41,"lineaFinal":3,"columnaFinal":51}]},
+{"texto":"\tvmulps\tymm0, ymm0, YMMWORD PTR [rdi+32]","origenes":[{"linea":3,"columna":41,"lineaFinal":3,"columnaFinal":51}]},
+{"texto":"\tvaddps\tymm1, ymm1, YMMWORD PTR [rsi]","origenes":[{"linea":3,"columna":41,"lineaFinal":3,"columnaFinal":58}]},
+{"texto":"\tvaddps\tymm0, ymm0, YMMWORD PTR [rsi+32]","origenes":[{"linea":3,"columna":41,"lineaFinal":3,"columnaFinal":58}]},
+{"texto":"\tvmovups\tYMMWORD PTR [rdi], ymm1","origenes":[{"linea":3,"columna":34,"lineaFinal":3,"columnaFinal":58}]},
+{"texto":"\tvmovups\tYMMWORD PTR [rdi+32], ymm0","origenes":[{"linea":3,"columna":34,"lineaFinal":3,"columnaFinal":58}]},
+{"texto":"\tvzeroupper","origenes":[]},
+{"texto":"\tret","origenes":[{"linea":4,"columna":1,"lineaFinal":4,"columnaFinal":2}]}
+]}
+]}

@@ -1,0 +1,55 @@
+{
+  "id": "deduccion-de-plantillas/sorpresas",
+  "titulo": "Con uno sale otra cosa",
+  "determinista": true,
+  "archivos": [
+    "guardar.cpp",
+    "llaves.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "guardar",
+      "titulo": "Con dos vectores y con uno, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra guardar.cpp -o guardar && ./guardar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "2 3\n2 1"
+        }
+      }
+    },
+    {
+      "id": "guardar-clang",
+      "titulo": "Con dos vectores y con uno, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra guardar.cpp -o guardar && ./guardar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "2 3\n2 1"
+        }
+      }
+    },
+    {
+      "id": "llaves",
+      "titulo": "Dos iteradores, con llaves y con paréntesis, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra llaves.cpp -o llaves && ./llaves",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "2 3"
+        }
+      }
+    },
+    {
+      "id": "llaves-clang",
+      "titulo": "Dos iteradores, con llaves y con paréntesis, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra llaves.cpp -o llaves && ./llaves",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "2 3"
+        }
+      }
+    }
+  ]
+}

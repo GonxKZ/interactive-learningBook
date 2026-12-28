@@ -1,0 +1,14 @@
+{
+  "id": "especulacion-y-spectre/lo-que-cuesta-la-barrera",
+  "titulo": "Lo que cuestan dos defensas en la misma lectura",
+  "archivos": ["leer.h", "leer.c", "medir.c"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y medir cada versión",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 medir.c leer.c -o medir && ./medir",
+      "espera": { "clase": "exito", "salida": { "patron": "^solo el if: +[0-3]\\.\\d .*\\nif y máscara: +[0-4]\\.\\d .*\\nif y lfence: +\\d+\\.\\d .*$" } }
+    }
+  ],
+  "determinista": false
+}

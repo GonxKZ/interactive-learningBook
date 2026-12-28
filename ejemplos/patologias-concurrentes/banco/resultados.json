@@ -1,0 +1,96 @@
+{
+  "id": "patologias-concurrentes/banco",
+  "huella": "9297412d31e3276da86eeb7fee66b8f547a9a53a4eebd8f2954b81191fb1defe",
+  "huellas": {
+    "manifiesto": "74f070564775fddff8159373e3a8582292e7b1ca46970df7e0a6f4a5ded83b5d",
+    "archivos": [
+      {
+        "nombre": "banco.cpp",
+        "huella": "92192f5135c14902464f4ade0cf58d400c3c6e9dfd77d391144577467039d000"
+      },
+      {
+        "nombre": "pilas.sh",
+        "huella": "e19a1f14c570371e17612786a7b9a399b214cd68e5b41bc1c49ab59ef8cda850"
+      },
+      {
+        "nombre": "pilas.gdb",
+        "huella": "558dae2b2502629b6f511784ef04e1775d3597354e909ff55bda5adf12dbb073"
+      },
+      {
+        "nombre": "por-turno.cpp",
+        "huella": "4947bc593d11aa7e154e8736a9f46d770552a91bf880bc34d4038da865462392"
+      },
+      {
+        "nombre": "cuatro.cpp",
+        "huella": "66b856105462c75826e273bf866fb2ac293890ef59d4bcca631da17e7427794a"
+      },
+      {
+        "nombre": "espia.cpp",
+        "huella": "3470942aeaef06ab455820cccdd74eb2eeb1e4dcfff7c94ace1d06c9079647a2"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T12:42:14.340Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1399,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 50.27
+  },
+  "pasos": [
+    {
+      "id": "parado",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra banco.cpp -o banco && timeout 3 ./banco; echo \"código de salida: $?\"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "código de salida: 124\n",
+      "errores": ""
+    },
+    {
+      "id": "una",
+      "orden": "sed 's/1.000.000/1/' banco.cpp > una.cpp && g++ -std=c++23 -O2 -Wall -Wextra una.cpp -o una && for i in $(seq 2000); do timeout 1 ./una > /dev/null || echo; done | wc -l | sed 's/^/de 2000 veces, paradas: /'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "de 2000 veces, paradas: 99\n",
+      "errores": ""
+    },
+    {
+      "id": "pilas",
+      "orden": "sh pilas.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[Switching to thread 2 (Thread ‹A› (LWP ‹tid›))]\n#7  ‹B› in transfiere (de=..., a=..., cuanto=...) at banco.cpp:14\n14\t    std::lock_guard segunda{a.cerrojo};\nde.cerrojo, del 26. a.cerrojo, del 27.\n\n[Switching to thread 3 (Thread ‹C› (LWP ‹tid›))]\n#7  ‹B› in transfiere (de=..., a=..., cuanto=...) at banco.cpp:14\n14\t    std::lock_guard segunda{a.cerrojo};\nde.cerrojo, del 27. a.cerrojo, del 26.\n\n",
+      "errores": ""
+    },
+    {
+      "id": "vigilado",
+      "orden": "set -o pipefail; g++ -std=c++23 -O1 -g -fsanitize=thread por-turno.cpp -o turno && ./turno 2>&1 >/dev/null | grep -E 'WARNING|Cycle|acquired here|por-turno.cpp:' | sed -E 's/ \\(pid=.*//; s/ \\(turno\\+0x.*//; s/ \\(0x[0-9a-f]*\\)//g; s|/[^ ]*/||' >&2",
+      "codigoDeSalida": 66,
+      "senal": null,
+      "salida": "",
+      "errores": "WARNING: ThreadSanitizer: lock-order-inversion (potential deadlock)\n  Cycle in lock order graph: M0 => M1 => M0\n  Mutex M1 acquired here while holding mutex M0 in thread T1:\n    #4 operator() por-turno.cpp:12\n  Mutex M0 acquired here while holding mutex M1 in thread T2:\n    #4 operator() por-turno.cpp:16\n"
+    },
+    {
+      "id": "curado",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra cuatro.cpp -o cuatro && ./cuatro",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "por orden     1000 y 1000\nde una vez    1000 y 1000\no la suelta   1000 y 1000\nsin cerrojos  1000 y 1000\nscoped_lock   1000 y 1000\n",
+      "errores": ""
+    },
+    {
+      "id": "scoped",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra espia.cpp -o espia && ./espia",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "a.lock()\nb.try_lock(): false\na.unlock()\nb.lock()\na.try_lock(): true\nlos dos\na.unlock()\nb.unlock()\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,70 @@
+{
+  "id": "de-cpp20-a-cpp23/dos-ayudas",
+  "titulo": "Dos funciones con el mismo nombre",
+  "archivos": [
+    "precio.cpp",
+    "nota.cpp",
+    "principal.cpp",
+    "precio.cppm",
+    "nota.cppm",
+    "principal-modulos.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "corriente",
+      "titulo": "En dos archivos corrientes",
+      "orden": "g++ -std=c++23 -Wall -Wextra precio.cpp nota.cpp principal.cpp -o principal && ./principal",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "nota de 9,8:   9"
+        }
+      }
+    },
+    {
+      "id": "al-reves",
+      "titulo": "Enlazados en otro orden",
+      "orden": "g++ -std=c++23 -Wall -Wextra nota.cpp precio.cpp principal.cpp -o principal && ./principal",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "precio de 9,8: 10"
+        }
+      }
+    },
+    {
+      "id": "optimizado",
+      "titulo": "El primero, con -O2",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 precio.cpp nota.cpp principal.cpp -o principal && ./principal",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "nota de 9,8:   10"
+        }
+      }
+    },
+    {
+      "id": "modulos",
+      "titulo": "En dos módulos",
+      "orden": "g++ -std=c++23 -Wall -Wextra -fmodules -c -x c++ precio.cppm && g++ -std=c++23 -Wall -Wextra -fmodules -c -x c++ nota.cppm && g++ -std=c++23 -Wall -Wextra -fmodules principal-modulos.cpp precio.o nota.o -o principal && ./principal",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "precio de 9,8: 9"
+        }
+      }
+    },
+    {
+      "id": "nombres",
+      "titulo": "Sus nombres en los objetos",
+      "orden": "g++ -std=c++23 -Wall -Wextra -fmodules -c -x c++ precio.cppm && g++ -std=c++23 -Wall -Wextra -fmodules -c -x c++ nota.cppm && nm -C precio.o nota.o | grep -o \"redondea.*\"",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "redondea@precio"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

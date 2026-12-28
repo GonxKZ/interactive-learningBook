@@ -1,0 +1,84 @@
+{
+  "id": "simd/suma",
+  "huella": "9b4463d3d88b3d113f90efa2f6b320300bd18e9745b73a77370b3ce67cd60c9c",
+  "huellas": {
+    "manifiesto": "0df6dde98dc2a18bc1e8fe93c80d115627a52ff97b5539bab23f4bc3a29c41ff",
+    "archivos": [
+      {
+        "nombre": "suma.cpp",
+        "huella": "a4605c3f4d0bdd3cd5d76768574715840573d3a1c3b49c7ea43b26523c33016a"
+      },
+      {
+        "nombre": "principal.cpp",
+        "huella": "dbb9e7b1119f17802fbb83607c5ea44470c52f6079b278fafed6bd6f9cf363c9"
+      },
+      {
+        "nombre": "medir.hpp",
+        "huella": "70e5b9885d361dbaaac37b7d05263e0e594c2e5d897c9742e991991ee495dd6a"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T13:37:01.726Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 39.56
+  },
+  "pasos": [
+    {
+      "id": "en-orden",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 -c principal.cpp\ng++ -std=c++23 -Wall -Wextra -O3 suma.cpp principal.o -o suma && ./suma \"en orden\"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "en orden    3.00 ciclos por número   suma 2065.0283\n",
+      "errores": ""
+    },
+    {
+      "id": "informe",
+      "orden": "g++ -std=c++23 -O3 -fopt-info-vec -c suma.cpp 2>&1",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "suma.cpp:4:23: optimized: loop vectorized using 16 byte vectors\n",
+      "errores": ""
+    },
+    {
+      "id": "con-avx-512",
+      "orden": "permiso=\"-fassociative-math -fno-signed-zeros -fno-trapping-math\"\ng++ -std=c++23 -O3 -march=x86-64-v4 $permiso suma.cpp principal.o -o suma && ./suma \"con AVX-512\"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "con AVX-512  0.20 ciclos por número   suma 2065.0264\n",
+      "errores": ""
+    },
+    {
+      "id": "anchos",
+      "orden": "permiso=\"-fassociative-math -fno-signed-zeros -fno-trapping-math\"\nfor nivel in v2 v3 v4; do\n  g++ -std=c++23 -O3 -march=x86-64-$nivel $permiso suma.cpp principal.o -o suma && ./suma $nivel\ndone",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "v2          0.75 ciclos por número   suma 2065.0264\nv3          0.38 ciclos por número   suma 2065.0264\nv4          0.20 ciclos por número   suma 2065.0264\n",
+      "errores": ""
+    },
+    {
+      "id": "sin-redondear",
+      "orden": "./suma =",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "sin redondear                      suma 2065.026073\n",
+      "errores": ""
+    },
+    {
+      "id": "coste",
+      "orden": "permiso=\"-fassociative-math -fno-signed-zeros -fno-trapping-math\"\nfor nivel in v2 v3 v4; do\n  echo \"x86-64-$nivel\"\n  g++ -std=c++23 -O2 -march=x86-64-$nivel $permiso -fopt-info-vec-all-internals -c suma.cpp 2>&1 |\n    grep 'Static estimate\\|more expensive\\|vectorized using' | sed 's/^suma.cpp:4:23: //' | head -2\ndone",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "x86-64-v2\nnote:    Static estimate profitability threshold = 5\nmissed:  one iteration of the vector loop would be more expensive than the equivalent number of iterations of the scalar loop\nx86-64-v3\nnote:    Static estimate profitability threshold = 8\noptimized: loop vectorized using 32 byte vectors\nx86-64-v4\nnote:    Static estimate profitability threshold = 16\noptimized: loop vectorized using 64 byte vectors\n",
+      "errores": ""
+    }
+  ]
+}

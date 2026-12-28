@@ -1,0 +1,54 @@
+{
+  "id": "nombres-dependientes/swap",
+  "huella": "43e7b899b63b28f4558dc5929f1e10ca28fbefbd5d155b9bffc4594290c1990c",
+  "huellas": {
+    "manifiesto": "95c93f3f8c689f12b9122526a210d72a690cb17f95598934995ebfc8382d9671",
+    "archivos": [
+      {
+        "nombre": "swap.cpp",
+        "huella": "974a0334b8888eff191b303f5ae5cf49f108741d63487f4d2796f3ad697e9981"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T12:26:57.277Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "swap",
+      "orden": "g++ -std=c++23 -Wall -Wextra swap.cpp -o swap && ./swap",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "mudanza mudanza mudanza \ngeo::swap\ngeo::swap\n9 7\n",
+      "errores": ""
+    },
+    {
+      "id": "swap-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra swap.cpp -o swap && ./swap",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "mudanza mudanza mudanza \ngeo::swap\ngeo::swap\n9 7\n",
+      "errores": ""
+    },
+    {
+      "id": "solo-adl",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DSOLO_ADL swap.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "swap.cpp: In function ‘int main()’:\nswap.cpp:47:5: error: ‘swap’ was not declared in this scope\n   47 |     swap(m, n);\n      |     ^~~~\nswap.cpp:47:5: note: suggested alternatives:\nIn file included from /usr/include/c++/15/format:50,\n                 from /usr/include/c++/15/print:43,\n                 from swap.cpp:1:\n/usr/include/c++/15/optional:1708:5: note:   ‘std::swap’\n 1708 |     swap(optional<_Tp>&, optional<_Tp>&) = delete;\n      |     ^~~~\nswap.cpp:16:6: note:   ‘geo::swap’\n   16 | void swap(Mapa& a, Mapa& b) {\n      |      ^~~~\nIn file included from /usr/include/c++/15/bits/stl_pair.h:61,\n                 from /usr/include/c++/15/bits/stl_algobase.h:64,\n                 from /usr/include/c++/15/array:45,\n                 from /usr/include/c++/15/format:45:\n/usr/include/c++/15/bits/move.h:227:5: note:   ‘std::swap’\n  227 |     swap(_Tp& __a, _Tp& __b)\n      |     ^~~~\n/usr/include/c++/15/bits/move.h:227:5: note:   ‘std::swap’\nIn file included from /usr/include/c++/15/compare:42,\n                 from /usr/include/c++/15/array:40:\n/usr/include/c++/15/concepts:253:38: note:   ‘std::ranges::_Cpo::swap’\n  253 |       inline constexpr __swap::_Swap swap{};\n      |                                      ^~~~\nIn file included from /usr/include/c++/15/exception:168,\n                 from /usr/include/c++/15/stdexcept:40,\n                 from /usr/include/c++/15/system_error:45,\n                 from /usr/include/c++/15/bits/ios_base.h:48,\n                 from /usr/include/c++/15/bits/locale_facets.h:45,\n                 from /usr/include/c++/15/locale:44,\n                 from /usr/include/c++/15/format:49:\n/usr/include/c++/15/bits/exception_ptr.h:229:5: note:   ‘std::__exception_ptr::swap’\n  229 |     swap(exception_ptr& __lhs, exception_ptr& __rhs)\n      |     ^~~~\n/usr/include/c++/15/concepts:193:35: note:   ‘std::ranges::__swap::swap’\n  193 |       template<typename _Tp> void swap(_Tp&, _Tp&) = delete;\n      |                                   ^~~~\n"
+    },
+    {
+      "id": "solo-adl-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DSOLO_ADL swap.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "swap.cpp:47:5: error: use of undeclared identifier 'swap'\n   47 |     swap(m, n);\n      |     ^~~~\n1 error generated.\n"
+    }
+  ]
+}

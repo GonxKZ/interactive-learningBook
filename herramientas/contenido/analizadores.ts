@@ -31,25 +31,21 @@ export interface Analizadores {
   readonly cerrar: () => Promise<void>;
 }
 
-/** Cada hilo recibe un capítulo cuando ha entregado el anterior, así ninguno espera a los largos. */
-export function abrirAnalizadores(hilos: number): Analizadores {
+const hiloNuevo = (): Worker => new Worker(new URL('./hilo.ts', import.meta.url));
+
+/**
+ * Cada hilo recibe un capítulo cuando ha entregado el anterior, así ninguno espera a los largos. Arranca cuando hace
+ * falta: si solo ha cambiado un capítulo, basta con uno.
+ */
+export function abrirAnalizadores(hilosComoMucho: number, arrancar = hiloNuevo): Analizadores {
   const cola: Pendiente[] = [];
+  const todos: Worker[] = [];
   const libres: Worker[] = [];
   const enCurso = new Map<Worker, Pendiente>();
 
-  const repartir = (): void => {
-    while (cola.length > 0) {
-      const hilo = libres.pop();
-      if (hilo === undefined) return;
-      const encargo = cola.shift();
-      if (encargo === undefined) return;
-      enCurso.set(hilo, encargo);
-      hilo.postMessage({ id: encargo.id, fuente: encargo.fuente } satisfies Encargo);
-    }
-  };
-
-  const todos = Array.from({ length: hilos }, () => {
-    const hilo = new Worker(new URL('./hilo.ts', import.meta.url));
+  const otro = (): Worker | undefined => {
+    if (todos.length >= hilosComoMucho) return undefined;
+    const hilo = arrancar();
     hilo.on('message', (entrega: Entrega) => {
       enCurso.get(hilo)?.listo(entrega);
       enCurso.delete(hilo);
@@ -62,9 +58,20 @@ export function abrirAnalizadores(hilos: number): Analizadores {
       }
       enCurso.clear();
     });
-    libres.push(hilo);
+    todos.push(hilo);
     return hilo;
-  });
+  };
+
+  const repartir = (): void => {
+    while (cola.length > 0) {
+      const hilo = libres.pop() ?? otro();
+      if (hilo === undefined) return;
+      const encargo = cola.shift();
+      if (encargo === undefined) return;
+      enCurso.set(hilo, encargo);
+      hilo.postMessage({ id: encargo.id, fuente: encargo.fuente } satisfies Encargo);
+    }
+  };
 
   return {
     analizar: (id, fuente) =>

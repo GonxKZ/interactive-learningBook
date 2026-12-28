@@ -1,0 +1,215 @@
+{
+  "id": "perfilar/perfilador",
+  "titulo": "Un perfilador de cuarenta líneas",
+  "archivos": [
+    "medir.hpp",
+    "informe.hpp",
+    "perfil.hpp",
+    "repetidos.hpp",
+    "perfilado.cpp",
+    "llano.cpp",
+    "esperas.cpp",
+    "repetidos.cpp",
+    "comparar.cpp",
+    "llamas.py",
+    "coste.py"
+  ],
+  "pasos": [
+    {
+      "id": "pilas",
+      "titulo": "Las pilas del informe",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -fno-optimize-sibling-calls -rdynamic perfilado.cpp -o perfilado && ./perfilado",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "leer_cartas;contar_palabras"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "dibujo",
+      "titulo": "Las mismas pilas, dibujadas",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -fno-optimize-sibling-calls -rdynamic perfilado.cpp -o perfilado && ./perfilado | python3 llamas.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "leer_cartas"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "por-defecto",
+      "titulo": "Como lo compila GCC con -O2",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -rdynamic perfilado.cpp -o perfilado && ./perfilado",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "main;contar_palabras"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "marcos",
+      "titulo": "Siguiendo los marcos de llamada",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -fno-optimize-sibling-calls -fno-omit-frame-pointer -rdynamic perfilado.cpp -o perfilado && ./perfilado marcos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "main;contar_palabras"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "sin-marcos",
+      "titulo": "Siguiendo unos marcos que no están",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -fno-optimize-sibling-calls -rdynamic perfilado.cpp -o perfilado && ./perfilado marcos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^contar_palabras"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "gprof",
+      "titulo": "Lo que dice gprof",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -fno-optimize-sibling-calls -pg llano.cpp -o llano && ./llano 1000 && gprof -b -q ./llano | sed -n '5,11p'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "1000/3000"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "callgrind",
+      "titulo": "Lo que cuenta Callgrind",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -fno-optimize-sibling-calls -g llano.cpp -o llano && valgrind -q --tool=callgrind --callgrind-out-file=cuenta ./llano 20 && callgrind_annotate --auto=no --inclusive=yes cuenta | sed -nE 's/^ *([0-9,]+) .*:((leer|contar)_[a-z]+)\\b.*/\\1 \\2/p'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "leer_cartas"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "coste",
+      "titulo": "Lo que cuesta contar",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -fno-optimize-sibling-calls llano.cpp -o llano && python3 coste.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "veces más"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "solo-cpu",
+      "titulo": "Un programa que espera, visto con el reloj de CPU",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -fno-optimize-sibling-calls -rdynamic esperas.cpp -o esperas && ./esperas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "calcular"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "todo",
+      "titulo": "El mismo programa, visto con el reloj de pared",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -fno-optimize-sibling-calls -rdynamic esperas.cpp -o esperas && ./esperas todo",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "esperar_respuesta"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "repetidos",
+      "titulo": "Dónde se va el tiempo al sumar sin repetir",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -fno-optimize-sibling-calls -rdynamic repetidos.cpp -o repetidos && ./repetidos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "es_nuevo_en_lista"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "comparar",
+      "titulo": "La lista, la tabla y no preguntar",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra comparar.cpp -o comparar && ./comparar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "sin preguntar"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "repetidos-despues",
+      "titulo": "El perfil después del cambio",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -fno-optimize-sibling-calls -rdynamic repetidos.cpp -o repetidos && ./repetidos tabla",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "es_nuevo_en_tabla"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 2048
+      }
+    }
+  ],
+  "determinista": false
+}

@@ -1,0 +1,58 @@
+{
+  "id": "conversiones/signo",
+  "huella": "b92a6cfba1b3b2c91dc4afc11936556c70efa30634e12509926d0e43c95fdde1",
+  "huellas": {
+    "manifiesto": "d0d90deda5c59003eb4b4ef1d990e2a02d5e0290a9b617e6c330854b5a023616",
+    "archivos": [
+      {
+        "nombre": "signo.cpp",
+        "huella": "9bebce006169da3055709a5e2a076812e34567c4459e354e651d2a467109996e"
+      },
+      {
+        "nombre": "largo.cpp",
+        "huella": "6bb64a998f3ca4a892140422f21526b474f083bd5826d1a9e89e0e24db6f837b"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T08:53:30.318Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "gcc",
+      "orden": "g++ -std=c++23 -Wall -Wextra signo.cpp -o signo && ./signo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "false\nfalse\ntrue\n",
+      "errores": "signo.cpp: In function ‘int main()’:\nsigno.cpp:7:27: warning: comparison of integer expressions of different signedness: ‘int’ and ‘unsigned int’ [-Wsign-compare]\n    7 |     std::println(\"{}\", -1 < 0u);\n      |                        ~~~^~~~\nsigno.cpp:8:30: warning: comparison of integer expressions of different signedness: ‘int’ and ‘unsigned int’ [-Wsign-compare]\n    8 |     std::println(\"{}\", deuda < saldo);\n      |                        ~~~~~~^~~~~~~\n"
+    },
+    {
+      "id": "clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra signo.cpp -o signo && ./signo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "false\nfalse\ntrue\n",
+      "errores": "signo.cpp:8:30: warning: comparison of integers of different signs: 'int' and 'unsigned int' [-Wsign-compare]\n    8 |     std::println(\"{}\", deuda < saldo);\n      |                        ~~~~~ ^ ~~~~~\n1 warning generated.\n"
+    },
+    {
+      "id": "linux",
+      "orden": "clang++ -std=c++23 --target=x86_64-linux-gnu -fsyntax-only largo.cpp",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "windows",
+      "orden": "clang++ -std=c++23 --target=x86_64-pc-windows-msvc -fsyntax-only largo.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "largo.cpp:1:15: error: static assertion failed due to requirement '-1L < 1U'\n    1 | static_assert(-1L < 1u);\n      |               ^~~~~~~~\n1 error generated.\n"
+    }
+  ]
+}

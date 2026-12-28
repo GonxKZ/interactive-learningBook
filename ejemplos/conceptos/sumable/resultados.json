@@ -1,0 +1,38 @@
+{
+  "id": "conceptos/sumable",
+  "huella": "46234202bdb47f9e11d777821cd1128328dd39b14a989bdea7252edc49432807",
+  "huellas": {
+    "manifiesto": "5c227162c068449fd00eded23622d4f4c4b1e2e3e7f813160b2ce6f2de6f3585",
+    "archivos": [
+      {
+        "nombre": "sumable.cpp",
+        "huella": "85658012525621c5006ce98cac735d990f5eab1c86aedbfd90e3c96a1ed8460f"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T14:21:32.764Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "sumable",
+      "orden": "g++ -std=c++23 -Wall -Wextra sumable.cpp -o sumable && ./sumable",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "int    true\ndouble true\nstring true\nshort  false\nint*   false\n",
+      "errores": ""
+    },
+    {
+      "id": "sumable-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra sumable.cpp -o sumable && ./sumable",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "int    true\ndouble true\nstring true\nshort  false\nint*   false\n",
+      "errores": ""
+    }
+  ]
+}

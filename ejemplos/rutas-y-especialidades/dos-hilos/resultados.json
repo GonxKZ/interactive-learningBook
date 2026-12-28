@@ -1,0 +1,57 @@
+{
+  "id": "rutas-y-especialidades/dos-hilos",
+  "huella": "ce040265fde24d64dde96386c1c61f67f32a9ea816ba219df4a5c050d1081bff",
+  "huellas": {
+    "manifiesto": "c38dc598b60f20a0e78878693ef6ce46ed8f6f14ed8ef1019fdd6e275ac3ab11",
+    "archivos": [
+      {
+        "nombre": "espera.c",
+        "huella": "67d8c7eb14c5a1cd42e053b1e47b3e5ec509dff15b7c4b7f2779149a8e265cc9"
+      },
+      {
+        "nombre": "dos-hilos.c",
+        "huella": "8e8fe50bab419f03f8bd57e06c58d574c411352d0abc266ab9f326b5cade976d"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T16:13:41.932Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "sin-optimizar",
+      "orden": "for c in gcc clang; do\n  $c -std=c23 -O0 espera.c dos-hilos.c -o prueba\n  echo \"$c -O0: $(timeout 3 ./prueba || echo \"sigue esperando a los tres segundos\")\"\ndone",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "gcc -O0: ha acabado\nclang -O0: ha acabado\n",
+      "errores": ""
+    },
+    {
+      "id": "optimizado",
+      "orden": "for c in gcc clang; do\n  $c -std=c23 -O2 espera.c dos-hilos.c -o prueba\n  echo \"$c -O2: $(timeout 3 ./prueba || echo \"sigue esperando a los tres segundos\")\"\ndone",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "gcc -O2: sigue esperando a los tres segundos\nclang -O2: sigue esperando a los tres segundos\n",
+      "errores": ""
+    },
+    {
+      "id": "codigo",
+      "orden": "gcc -std=c23 -O2 -S -fno-asynchronous-unwind-tables -fcf-protection=none -o - espera.c | sed -n '/^cuenta:/,/ret/p' | grep -v p2align",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "cuenta:\n\tmovl\tlisto(%rip), %eax\n\ttestl\t%eax, %eax\n\tjne\t.L2\n.L3:\n\tjmp\t.L3\n.L2:\n\txorl\t%eax, %eax\n\tret\n",
+      "errores": ""
+    },
+    {
+      "id": "atomica",
+      "orden": "for f in espera dos-hilos; do\n  { echo \"#include <stdatomic.h>\"; sed \"s/int listo;/atomic_int listo;/\" $f.c; } > $f-atomica.c\ndone\nfor c in gcc clang; do\n  $c -std=c23 -O2 espera-atomica.c dos-hilos-atomica.c -o prueba\n  echo \"$c -O2: $(timeout 3 ./prueba || echo \"sigue esperando a los tres segundos\")\"\ndone",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "gcc -O2: ha acabado\nclang -O2: ha acabado\n",
+      "errores": ""
+    }
+  ]
+}

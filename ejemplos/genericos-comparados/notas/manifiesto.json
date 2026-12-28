@@ -1,0 +1,111 @@
+{
+  "id": "genericos-comparados/notas",
+  "titulo": "La misma pila en seis lenguajes",
+  "determinista": true,
+  "archivos": [
+    "notas.c",
+    "notas.cpp",
+    "Notas.java",
+    "notas.rs",
+    "notas.ts",
+    "notas.py"
+  ],
+  "pasos": [
+    {
+      "id": "c",
+      "titulo": "En C, con GCC",
+      "orden": "gcc -std=c23 -Wall -Wextra notas.c -o notas",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "makes integer from pointer without a cast"
+      }
+    },
+    {
+      "id": "c-clang",
+      "titulo": "En C, con Clang",
+      "orden": "clang -std=c23 -Wall -Wextra notas.c -o notas",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "incompatible pointer to integer conversion passing 'char[6]' to parameter of type 'int'"
+      }
+    },
+    {
+      "id": "cpp",
+      "titulo": "En C++, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra notas.cpp -o notas",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "invalid conversion from ‘const char*’ to ‘int’"
+      }
+    },
+    {
+      "id": "cpp-clang",
+      "titulo": "En C++, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra notas.cpp -o notas",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "cannot initialize a parameter of type 'int' with an lvalue of type 'const char[6]'"
+      }
+    },
+    {
+      "id": "java",
+      "titulo": "En Java",
+      "orden": "javac Notas.java",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "String cannot be converted to Integer"
+      }
+    },
+    {
+      "id": "rust",
+      "titulo": "En Rust",
+      "orden": "rustc --edition 2024 notas.rs",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "mismatched types"
+      }
+    },
+    {
+      "id": "typescript",
+      "titulo": "En TypeScript, compilar",
+      "orden": "tsc --strict --target es2024 notas.ts",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "Argument of type 'string' is not assignable to parameter of type 'number'"
+      }
+    },
+    {
+      "id": "typescript-corre",
+      "titulo": "En TypeScript, ejecutar lo que ha salido",
+      "orden": "tsc --strict --target es2024 notas.ts > errores.txt; ls notas.js && node notas.js",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "notas.js\nnueve"
+        }
+      }
+    },
+    {
+      "id": "python",
+      "titulo": "En Python",
+      "orden": "python3 notas.py 2>&1 | tail -n 4 | sed 's|\"/.*/|\"|'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "TypeError: '>' not supported between instances of 'int' and 'str'"
+        }
+      }
+    },
+    {
+      "id": "bien",
+      "titulo": "Sin la línea del nueve",
+      "orden": "for f in notas.c notas.cpp Notas.java notas.rs notas.ts notas.py; do mkdir -p bien && grep -v nueve $f > bien/$f; done; cd bien && gcc -std=c23 notas.c -o c && ./c && g++ -std=c++23 notas.cpp -o cpp && ./cpp && javac Notas.java && java Notas && rustc --edition 2024 notas.rs -o rs && ./rs && tsc --strict --target es2024 notas.ts && node notas.js && python3 notas.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "10\n10\n10\n10\n10\n10"
+        }
+      }
+    }
+  ]
+}

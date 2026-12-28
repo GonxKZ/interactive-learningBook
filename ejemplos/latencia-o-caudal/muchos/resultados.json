@@ -1,0 +1,37 @@
+{
+  "id": "latencia-o-caudal/muchos",
+  "huella": "7e009dfe5be5beac696b950b498f6230c9ae547bbbfcb9dc1802ed0d869bc776",
+  "huellas": {
+    "manifiesto": "fc314e65444ebd2e4442540433691568785622357ca604cbb8ef6681065f7d0f",
+    "archivos": [
+      {
+        "nombre": "muchos.cu",
+        "huella": "009eb6189c12f6edcbe092fa8912015a9362217917df5f4fb6a26f45d951fef6"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T16:20:42.834Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 56.24
+  },
+  "pasos": [
+    {
+      "id": "muchos",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 muchos.cu -o muchos && ./muchos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": " hilos cada lectura   lecturas por segundo\n     1       262 ns               4 millones\n    32       354 ns              90 millones\n  1152       608 ns            1895 millones\n  9216      3696 ns            2494 millones\n 55296     22235 ns            2487 millones\n",
+      "errores": ""
+    }
+  ]
+}

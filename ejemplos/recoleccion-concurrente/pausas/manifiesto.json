@@ -1,0 +1,104 @@
+{
+  "id": "recoleccion-concurrente/pausas",
+  "titulo": "Cuánto se para una caché",
+  "archivos": [
+    "Cache.java",
+    "cada.sh",
+    "resume.py",
+    "medir.py",
+    "cuatro.txt"
+  ],
+  "pasos": [
+    {
+      "id": "tamanos",
+      "titulo": "Con más y con menos páginas vivas",
+      "orden": "javac Cache.java && for n in 50000 150000 450000; do bash cada.sh $n 256m Parallel G1 Shenandoah Z | grep -v dentro; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "450000 páginas"
+        }
+      },
+      "limites": {
+        "segundos": 400,
+        "memoriaMiB": 4096
+      }
+    },
+    {
+      "id": "dentro",
+      "titulo": "Lo que nota el programa",
+      "orden": "javac Cache.java && bash cada.sh 300000 256m Parallel G1 Shenandoah Z",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "dentro, la vuelta"
+        }
+      },
+      "limites": {
+        "segundos": 400,
+        "memoriaMiB": 4096
+      }
+    },
+    {
+      "id": "apretado",
+      "titulo": "Con 256 MiB",
+      "orden": "javac Cache.java && bash cada.sh 900000 256m G1 Shenandoah Z",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "esperas por falta de sitio"
+        }
+      },
+      "limites": {
+        "segundos": 400,
+        "memoriaMiB": 4096
+      }
+    },
+    {
+      "id": "gasto",
+      "titulo": "Lo que gasta cada uno",
+      "orden": "javac Cache.java && python3 medir.py 3 < cuatro.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "ZGC"
+        }
+      },
+      "limites": {
+        "segundos": 400,
+        "memoriaMiB": 4096
+      }
+    },
+    {
+      "id": "g1",
+      "titulo": "Lo que apunta G1",
+      "orden": "javac Cache.java && java -XX:+UseG1GC -Xmx256m \"-Xlog:gc,gc+task:file=r:tags\" Cache 450000 > n; grep \"GC(0)\" r; grep -m 3 -E \"marking|Concurrent Mark Cycle\" r",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Concurrent Mark Cycle"
+        }
+      },
+      "limites": {
+        "segundos": 200,
+        "memoriaMiB": 4096
+      }
+    },
+    {
+      "id": "z",
+      "titulo": "Un ciclo de ZGC",
+      "orden": "javac Cache.java && java -XX:+UseZGC -XX:+ZGenerational -Xmx256m -Xlog:gc+phases:file=r:tags Cache 450000 > n; grep \"GC(0) Y: [PC]\" r | grep -vE \"Free|Reset\"",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Concurrent Relocate"
+        }
+      },
+      "limites": {
+        "segundos": 200,
+        "memoriaMiB": 4096
+      }
+    }
+  ],
+  "determinista": false
+}

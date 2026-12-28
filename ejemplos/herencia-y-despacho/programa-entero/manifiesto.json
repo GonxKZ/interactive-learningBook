@@ -1,0 +1,35 @@
+{
+  "id": "herencia-y-despacho/programa-entero",
+  "titulo": "Mirar el programa entero",
+  "archivos": [
+    "nodo.hpp",
+    "calcular.cpp",
+    "numero.cpp",
+    "principal.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "suelto",
+      "titulo": "Cada archivo por su lado",
+      "orden": "g++ -std=c++23 -O2 *.cpp -o suelto && ./suelto && objdump -d -M intel --no-show-raw-insn -C suelto | sed -n '/<calcular(Nodo const&)>:/,/jmp/p'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "jmp    QWORD PTR [rax]"
+        }
+      }
+    },
+    {
+      "id": "junto",
+      "titulo": "Con -flto",
+      "orden": "g++ -std=c++23 -O2 -flto *.cpp -o junto && ./junto && objdump -d -M intel --no-show-raw-insn -C junto | grep -E 'call.*(calcular|valor)'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "call"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

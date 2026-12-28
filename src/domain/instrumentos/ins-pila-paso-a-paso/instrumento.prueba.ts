@@ -61,6 +61,7 @@ describe('las escenas', () => {
     expect(respuesta('un-nombre-largo')).toMatch(
       /^El primero muere y el segundo se para solo\. Sin canario: .*`SIGSEGV`\. Con él: El programa termina con el código 134\./u,
     );
+    expect(respuesta('un-nombre-largo')).not.toMatch(/0x[\da-f]{9}/u);
   });
 });
 
@@ -86,7 +87,6 @@ describe('los marcos', () => {
   });
   it('cada sitio dice qué se guardó en él', () => {
     expect(enUso(alPaso('entrar-y-volver', 10))).toEqual([
-      'del sistema: 0',
       'vuelta de main: 0x401005',
       'sin usar: 0',
       expect.stringMatching(/^vuelta de dos_cuadrados: 0x4010/u),
@@ -100,7 +100,7 @@ describe('los marcos', () => {
     expect(pieza(alPaso('entrar-y-volver', 10), 'pila')).toMatchObject({
       valor: '56 bytes en uso',
       cifras: [{ valor: '56 bytes' }],
-      partes: ['marco-0', 'marco-1', 'marco-2', 'marco-3'],
+      partes: ['marco-1', 'marco-2', 'marco-3'],
     });
     expect(pieza(alPaso('entrar-y-volver', 200), 'pila')).toMatchObject({
       valor: '0 bytes en uso',
@@ -170,28 +170,28 @@ describe('lo que se ve de la pila', () => {
       const partes = pieza(estado, id)?.partes ?? [];
       return `${id}: ${partes.map((parte) => parte.replace('palabra-', '')).join(' ')}`;
     });
-  it('son ocho palabras, desde la primera mientras caben', () => {
-    expect(seVen(alPaso('entrar-y-volver', 0))).toEqual(['marco-0: 1 2', 'libre: 3 4 5 6 7 8']);
-    expect(seVen(alPaso('entrar-y-volver', 1))).toEqual(['marco-0: 1 2', 'marco-1: 3', 'libre: 4 5 6 7 8']);
+  it('son siete palabras, desde la primera mientras caben', () => {
+    expect(seVen(alPaso('entrar-y-volver', 0))).toEqual(['marco-0: 1 2', 'libre: 3 4 5 6 7']);
+    expect(seVen(alPaso('entrar-y-volver', 1))).toEqual(['marco-0: 1 2', 'marco-1: 3', 'libre: 4 5 6 7']);
   });
   it('baja hasta lo más hondo, y se queda ahí para ver lo que se ha soltado', () => {
     const hondo = alPaso('entrar-y-volver', 10);
-    expect(seVen(hondo)).toEqual(['marco-0: 2', 'marco-1: 3 4', 'marco-2: 5 6 7 8', 'marco-3: 9']);
+    expect(seVen(hondo)).toEqual(['marco-1: 3 4', 'marco-2: 5 6 7 8', 'marco-3: 9']);
     expect(pieza(hondo, 'pila')?.explicacion).toMatch(
-      / Hay 8 bytes más arriba, de las llamadas más antiguas\.$/u,
+      / Hay 16 bytes más arriba, de las llamadas más antiguas\.$/u,
     );
-    expect(seVen(alPaso('entrar-y-volver', 200))).toEqual(['marco-0: 2', 'libre: 3 4 5 6 7 8 9']);
+    expect(seVen(alPaso('entrar-y-volver', 200))).toEqual(['marco-0: 2', 'libre: 3 4 5 6 7 8']);
   });
   it('un marco que no cabe desaparece entero, y dice lo mismo que ocupaba', () => {
     const hondo = avanzar(con(SALUDA_CON_CANARIO), 14);
-    expect(seVen(hondo)).toEqual(['marco-1: 4', 'marco-2: 5 6 7 8 9 10', 'marco-3: 11']);
+    expect(seVen(hondo)).toEqual(['marco-2: 5 6 7 8 9 10', 'marco-3: 11']);
     expect(pieza(hondo, 'marco-0')?.valor).toBe('16 bytes');
     expect(pieza(hondo, 'marco-1')?.valor).toBe('16 bytes');
   });
   it('al volver sube lo justo para enseñar entero el marco en marcha', () => {
     const enMain = avanzar(con(SALUDA_CON_CANARIO, 'Ada'), 24);
     expect(enMain.marcos.at(-1)?.funcion).toBe('main');
-    expect(seVen(enMain)).toEqual(['marco-1: 3 4', 'libre: 5 6 7 8 9 10']);
+    expect(seVen(enMain)).toEqual(['marco-1: 3 4', 'libre: 5 6 7 8 9']);
   });
   it('lo que entra en la página o sale de ella no cuenta como un cambio', () => {
     const [suceso] = motor.reducir(alPaso('entrar-y-volver', 9), EJECUTAR).sucesos;

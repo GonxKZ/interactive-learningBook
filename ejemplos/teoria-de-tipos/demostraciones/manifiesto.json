@@ -1,0 +1,63 @@
+{
+  "id": "teoria-de-tipos/demostraciones",
+  "titulo": "Programas que demuestran algo",
+  "determinista": true,
+  "archivos": [
+    "pruebas.cpp",
+    "falsa.cpp",
+    "prueba.rs"
+  ],
+  "pasos": [
+    {
+      "id": "pruebas",
+      "titulo": "Tres demostraciones, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra pruebas.cpp -o pruebas && ./pruebas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "suspende"
+        }
+      }
+    },
+    {
+      "id": "pruebas-clang",
+      "titulo": "Tres demostraciones, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra pruebas.cpp -o pruebas && ./pruebas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "suspende"
+        }
+      }
+    },
+    {
+      "id": "falsa",
+      "titulo": "Una demostración de lo que sea, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra falsa.cpp -o falsa && ./falsa",
+      "espera": {
+        "clase": "muere-por",
+        "senal": "SIGABRT"
+      }
+    },
+    {
+      "id": "falsa-clang",
+      "titulo": "Una demostración de lo que sea, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra falsa.cpp -o falsa && ./falsa",
+      "espera": {
+        "clase": "muere-por",
+        "senal": "SIGABRT"
+      }
+    },
+    {
+      "id": "rust",
+      "titulo": "Lo mismo en Rust",
+      "orden": "rustc --edition 2024 prueba.rs && ./prueba",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "compila"
+        }
+      }
+    }
+  ]
+}

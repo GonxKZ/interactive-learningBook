@@ -1,0 +1,61 @@
+{
+  "id": "cpp26/romper",
+  "huella": "3fdd5e538d2811afefdf63de6d16b7e3a2ff0efe0fa9cee23e169b7886fb6e8b",
+  "huellas": {
+    "manifiesto": "c86792d791b21ce78ba7d18f351d2f74c4029e6102bc34cb80a86785a6cb88f6",
+    "archivos": [
+      {
+        "nombre": "arrays.cpp",
+        "huella": "36c97873787547cf1fb5d81a4e316d1ece344b1ac4190feeb3df4681fe8ad6b3"
+      },
+      {
+        "nombre": "enums.cpp",
+        "huella": "3f620599443818dd6f0bbb6320cae30b4f02fb8dd4db717d31c4a2490f26b481"
+      },
+      {
+        "nombre": "incompleto.cpp",
+        "huella": "06c2d9fc5a55f1c006959a0d8fa88070e9c75d5ea42a933ff5de92910960d087"
+      },
+      {
+        "nombre": "temporal.cpp",
+        "huella": "a8195f816d85d26f82088c2b127e04ff76991ae76b0e93bc5bc240594e63b06d"
+      },
+      {
+        "nombre": "nombre.cpp",
+        "huella": "ff22bb5ab6377537b1ea30b9bc4d24710988ed873aa7817ed130096eda9881b4"
+      },
+      {
+        "nombre": "gorros.cpp",
+        "huella": "4693d64736ee382d95818f6511413d6ee6fff554109c478440146e5d621c3c42"
+      },
+      {
+        "nombre": "reservar.cpp",
+        "huella": "602cf1600e99c3cb418701faa3a2fc4af86d1e1d34b334b85f5949a6cb3e6ae8"
+      },
+      {
+        "nombre": "atomico.cpp",
+        "huella": "c0d9809a6e0f269f869c5152c946aa6407826c308f553beda1b292e31b3b4ecd"
+      },
+      {
+        "nombre": "tabla.sh",
+        "huella": "6dac144534a1152b6b51255f383be8137f150141966ec514204575f62071bb23"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T15:27:45.884Z",
+  "herramientas": {
+    "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "tabla",
+      "orden": "LC_ALL=C.UTF-8 bash tabla.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                                         GCC              Clang\n                                         C++23   C++26    C++23   C++26\ncomparar dos arrays con ==               aviso   error    aviso   error\nrestar dos enum distintos                aviso   aviso    aviso   error\ndelete de un tipo sin definir            aviso   error    aviso   error\ndevolver una referencia a un temporal    aviso   error    aviso   error\nuna variable llamada contract_assert     nada    nada     nada    nada\ndos ^ seguidos                           nada    nada     nada    nada\nreserve() sin decir cuánto               aviso   aviso    aviso   aviso\natomic_store con un shared_ptr           aviso   aviso    aviso   aviso\n",
+      "errores": ""
+    }
+  ]
+}

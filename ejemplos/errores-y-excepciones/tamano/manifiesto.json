@@ -1,0 +1,21 @@
+{
+  "id": "errores-y-excepciones/tamano",
+  "titulo": "Lo que ocupan las tablas",
+  "archivos": [
+    "codigos.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "con",
+      "titulo": "Tamaño del código y de las tablas",
+      "orden": "for opcion in -fexceptions -fno-exceptions; do g++ -std=c++23 -O2 $opcion -c codigos.cpp && size -A codigos.o | awk -v que=$opcion '/^\\.text/ {c += $2} /^\\.gcc_except_table/ {t += $2} /^\\.eh_frame/ {m += $2} END {printf \"%-16s código %d  .eh_frame %d  .gcc_except_table %d\\n\", que, c, m, t}'; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": ".gcc_except_table 0"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

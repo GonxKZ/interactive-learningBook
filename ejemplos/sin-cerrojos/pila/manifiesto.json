@@ -1,0 +1,26 @@
+{
+  "id": "sin-cerrojos/pila",
+  "titulo": "La pila de Treiber",
+  "archivos": [
+    "pilas.h",
+    "cuadra.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "cuadra",
+      "titulo": "Que no falte ni sobre ninguno",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra cuadra.cpp -o cuadra && ./cuadra",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "4000000 de 4000000"
+        }
+      },
+      "limites": {
+        "segundos": 60,
+        "memoriaMiB": 2048
+      }
+    }
+  ],
+  "determinista": false
+}

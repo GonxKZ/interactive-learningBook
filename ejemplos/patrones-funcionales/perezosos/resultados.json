@@ -1,0 +1,62 @@
+{
+  "id": "patrones-funcionales/perezosos",
+  "huella": "4603bd1295a4aa430e16ec3b0c240d7263c2370e7b71f350d399d0e0ca6fa868",
+  "huellas": {
+    "manifiesto": "fcf9013f0f1c7447f0ad2a2eefc4a013e495535626dda149020cef26d7bc9141",
+    "archivos": [
+      {
+        "nombre": "contar.rs",
+        "huella": "77acef7b18f8bf1a8692741803a851b5a774a74e5e6f3364605ff0097c199465"
+      },
+      {
+        "nombre": "suma.rs",
+        "huella": "f158e1a2a17466269acc86b5e5ef966b33fe890a2df8a4f7fc52b55d274eaf6f"
+      },
+      {
+        "nombre": "usa.rs",
+        "huella": "8d88b314e8e36e2d45b63cbeef13c4f76ff98468f2130696d9feff088dc5fb13"
+      },
+      {
+        "nombre": "cuesta.sh",
+        "huella": "fb4c41ef0a34bcd3f3b6c5932b380f486d987b8d7bf511df20d68c2b1e8656e8"
+      },
+      {
+        "nombre": "primeros.rs",
+        "huella": "e129d665be13669292f2cb9e6cb8e583eadb53b87f351d1efe58d11f54076492"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:03:56.157Z",
+  "herramientas": {
+    "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "primeros",
+      "orden": "rustc --edition 2024 -D warnings primeros.rs && ./primeros",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[9000, 10433, 9352], con 9 líneas leídas\n[9000, 10433, 9352], con 100000 líneas leídas\nSome([9910, 10859, 15120])\nNone\n",
+      "errores": ""
+    },
+    {
+      "id": "suma",
+      "orden": "bash cuesta.sh indice cadena vectores",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                 instrucciones  peticiones\nindice                     4,8           0\ncadena                     4,8           0\nvectores                  12,0          13\n",
+      "errores": ""
+    },
+    {
+      "id": "indices",
+      "orden": "bash cuesta.sh dos-indice dos-cadena vecinos-indice vecinos-cadena",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                 instrucciones  peticiones\ndos-indice                 2,9           0\ndos-cadena                 2,9           0\nvecinos-indice             4,8           0\nvecinos-cadena             5,5           0\n",
+      "errores": ""
+    }
+  ]
+}

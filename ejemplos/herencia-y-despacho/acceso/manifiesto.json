@@ -1,0 +1,40 @@
+{
+  "id": "herencia-y-despacho/acceso",
+  "titulo": "Quién puede usar la base",
+  "archivos": [
+    "privada.cpp",
+    "protegido.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "privada",
+      "titulo": "Una class que olvida el public",
+      "orden": "g++ -std=c++23 -Wall -Wextra -fno-diagnostics-show-caret -c privada.cpp 2>&1 | grep error; exit 1",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "is an inaccessible base"
+      }
+    },
+    {
+      "id": "protegido",
+      "titulo": "Desde la derivada",
+      "orden": "g++ -std=c++23 -Wall -Wextra protegido.cpp -o protegido && ./protegido",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "2"
+        }
+      }
+    },
+    {
+      "id": "fuera",
+      "titulo": "Lo protegido, desde fuera",
+      "orden": "g++ -std=c++23 -Wall -Wextra -fno-diagnostics-show-caret -DDESDE_FUERA -c protegido.cpp 2>&1 | grep error; exit 1",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "is protected within this context"
+      }
+    }
+  ],
+  "determinista": true
+}

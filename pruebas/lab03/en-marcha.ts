@@ -36,9 +36,10 @@ export async function alPaso(lamina: Locator, paso: number): Promise<void> {
   await expect(tira(lamina)).toHaveValue(String(paso));
 }
 
-/** Al tocarla sale su nota, con ese título, y se quita. */
-export async function tocar(lamina: Locator, id: string, titulo: string): Promise<void> {
-  await pieza(lamina, id).first().click();
+/** Al tocarla sale su nota, con ese título, y se quita. Con `porDonde` se toca en ese sitio suyo, y no en medio. */
+export async function tocar(lamina: Locator, id: string, titulo: string, porDonde?: string): Promise<void> {
+  const suya = pieza(lamina, id).first();
+  await (porDonde === undefined ? suya : suya.locator(porDonde)).click();
   const nota = lamina.getByRole('dialog', { name: titulo });
   await expect(nota).toBeVisible();
   await nota.press('Escape');

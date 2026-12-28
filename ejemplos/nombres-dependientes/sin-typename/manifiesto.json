@@ -1,0 +1,67 @@
+{
+  "id": "nombres-dependientes/sin-typename",
+  "titulo": "Donde solo cabe un tipo",
+  "determinista": true,
+  "archivos": [
+    "sitios.cpp",
+    "parametro.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "sitios",
+      "titulo": "Cinco sitios sin `typename`, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra sitios.cpp -o sitios && ./sitios",
+      "espera": {
+        "clase": "exito"
+      }
+    },
+    {
+      "id": "sitios-clang",
+      "titulo": "Cinco sitios sin `typename`, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra sitios.cpp -o sitios && ./sitios",
+      "espera": {
+        "clase": "exito"
+      }
+    },
+    {
+      "id": "viejo",
+      "titulo": "Los cinco con C++17, y GCC",
+      "orden": "g++ -std=c++17 -c sitios.cpp 2>&1 | grep error:",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "need ‘typename’ before ‘Lista::value_type’"
+        }
+      }
+    },
+    {
+      "id": "viejo-clang",
+      "titulo": "Los cinco con C++17, y Clang",
+      "orden": "clang++ -std=c++17 -c sitios.cpp 2>&1 | grep warning:",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "is a C++20 extension"
+        }
+      }
+    },
+    {
+      "id": "parametro",
+      "titulo": "El parámetro de una función suelta, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c parametro.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "‘Lista::value_type’ is not a type"
+      }
+    },
+    {
+      "id": "parametro-clang",
+      "titulo": "El parámetro de una función suelta, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c parametro.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "missing 'typename' prior to dependent type name 'Lista::value_type'"
+      }
+    }
+  ]
+}

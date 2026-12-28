@@ -1,0 +1,41 @@
+{
+  "id": "lo-que-hace-el-compilador/longitud",
+  "titulo": "Medir un texto en cada vuelta",
+  "archivos": [
+    "longitud.c",
+    "contar.sh"
+  ],
+  "pasos": [
+    {
+      "id": "contar",
+      "titulo": "Instrucciones, según lo largo que sea el texto",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 longitud.c -o longitud && sh contar.sh",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "cambia_midiendo_una_vez"
+        }
+      },
+      "limites": {
+        "segundos": 120,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "espacio",
+      "titulo": "Un texto con un espacio",
+      "orden": "./longitud \"Hola mundo\"",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "hOLA0mundo"
+        }
+      },
+      "limites": {
+        "segundos": 120,
+        "memoriaMiB": 2048
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,48 @@
+{
+  "id": "de-dibujar-a-calcular/dibujo",
+  "titulo": "Sumar dos listas dibujando un rectángulo",
+  "archivos": [
+    "suma.py",
+    "suma.frag",
+    "a-otro-sitio.py",
+    "a-otro-sitio.frag",
+    "reduce.py",
+    "de-cuatro.frag",
+    "rectangulo.vert",
+    "tarjeta.py"
+  ],
+  "pasos": [
+    {
+      "id": "suma",
+      "titulo": "Un dibujo de un millón de puntos, y cada uno es una suma",
+      "orden": "nvidia-smi --query-gpu=name --format=csv,noheader; python3 suma.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "deben: 0"
+        }
+      }
+    },
+    {
+      "id": "a-otro-sitio",
+      "titulo": "Un punto no puede elegir dónde se pinta",
+      "orden": "python3 a-otro-sitio.py",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "gl_FragCoord"
+      }
+    },
+    {
+      "id": "reduce",
+      "titulo": "Sumarlos todos, en dibujos cada vez más pequeños",
+      "orden": "python3 reduce.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "3670016"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

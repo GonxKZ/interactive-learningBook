@@ -1,5 +1,5 @@
 /**
- * Lo que pasa en una línea en la que hay que deducir algo, paso a paso: se arregla cada pareja, el molde se
+ * Lo que pasa en una línea en la que hay que deducir algo, paso a paso: se arregla cada pareja, el patrón se
  * apoya sobre el tipo, se juntan las respuestas, se comprueba lo que se exige y se escribe la función que sale.
  *
  * El motor de `comun/` lo calcula de una vez, y aquí se convierte en una lista de hechos. Una pareja no mira a
@@ -491,7 +491,7 @@ function hechosDeLaCopia({
       pieza: 'variable',
       tocadas: ['variable'],
       describir: `Escribir el tipo de ${codigo(nombre)}`,
-      texto: `Con \`decltype(auto)\` no hay molde que valga: ${codigo(nombre)} es de tipo ${codigo(escribirTipo(tipo))}, ${declarado !== null ? 'como se declaró' : juicio.categoria === 'prvalue' ? 'el de la expresión' : 'con el signo de su categoría puesto'}. Lo dice \`[dcl.type.auto.deduct]\` ¶4.`,
+      texto: `Con \`decltype(auto)\` no hay patrón que valga: ${codigo(nombre)} es de tipo ${codigo(escribirTipo(tipo))}, ${declarado !== null ? 'como se declaró' : juicio.categoria === 'prvalue' ? 'el de la expresión' : 'con el signo de su categoría puesto'}. Lo dice \`[dcl.type.auto.deduct]\` ¶4.`,
       tras: [expresion],
     },
   ];

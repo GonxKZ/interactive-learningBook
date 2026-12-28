@@ -1,0 +1,46 @@
+{
+  "id": "corutinas-en-cpp/orden",
+  "huella": "46878fb6895b8217affd2b00146deb1074cb0d6f52f24299b09d86b197d88e4a",
+  "huellas": {
+    "manifiesto": "c04e327443489593e5647add690a3a1df05e692a003af06e695508963b253f15",
+    "archivos": [
+      {
+        "nombre": "orden.cpp",
+        "huella": "df8bbe473c95865a1c2c0f6f257b309c2f19769d674b480e34174b4d9341d958"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T12:11:33.972Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra orden.cpp -o orden && ./orden",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "se la llama\n  se crea la promesa\n  get_return_object\n  initial_suspend\nresume\n  yield_value(10)\nresume\n  yield_value(20)\nresume\n  se destruye la variable local\n  return_void\n  final_suspend\ndestroy\n  se destruye la promesa\n",
+      "errores": ""
+    },
+    {
+      "id": "clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra orden.cpp -o orden && ./orden",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "se la llama\n  se crea la promesa\n  get_return_object\n  initial_suspend\nresume\n  yield_value(10)\nresume\n  yield_value(20)\nresume\n  se destruye la variable local\n  return_void\n  final_suspend\ndestroy\n  se destruye la promesa\n",
+      "errores": ""
+    },
+    {
+      "id": "empezar-ya",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DEMPEZAR_YA orden.cpp -o orden && ./orden",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "se la llama\n  se crea la promesa\n  get_return_object\n  initial_suspend\n  yield_value(10)\nresume\n  yield_value(20)\nresume\n  se destruye la variable local\n  return_void\n  final_suspend\ndestroy\n  se destruye la promesa\n",
+      "errores": ""
+    }
+  ]
+}

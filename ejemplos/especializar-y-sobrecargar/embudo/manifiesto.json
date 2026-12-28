@@ -1,0 +1,50 @@
+{
+  "id": "especializar-y-sobrecargar/embudo",
+  "titulo": "Cuatro funciones que se llaman igual",
+  "determinista": true,
+  "archivos": [
+    "enviar.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "enviar",
+      "titulo": "Una carta, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra enviar.cpp -o enviar && ./enviar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "una carta"
+        }
+      }
+    },
+    {
+      "id": "enviar-clang",
+      "titulo": "Una carta, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra enviar.cpp -o enviar && ./enviar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "una carta"
+        }
+      }
+    },
+    {
+      "id": "tres",
+      "titulo": "Con tres argumentos, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DTRES enviar.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "candidate expects 1 argument, 3 provided"
+      }
+    },
+    {
+      "id": "tres-clang",
+      "titulo": "Con tres argumentos, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DTRES enviar.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "no matching function for call to"
+      }
+    }
+  ]
+}

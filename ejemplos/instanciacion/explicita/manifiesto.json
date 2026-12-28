@@ -1,0 +1,87 @@
+{
+  "id": "instanciacion/explicita",
+  "titulo": "Quién escribe la función",
+  "determinista": true,
+  "archivos": [
+    "declara.hpp",
+    "define.cpp",
+    "usa.cpp",
+    "oculta.hpp",
+    "oculta.cpp",
+    "lector.cpp",
+    "entera.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "usa",
+      "titulo": "El que la usa, con `-O2`",
+      "orden": "g++ -std=c++23 -O2 -c usa.cpp\nnm -C usa.o",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "U int maximo<int>(int, int)"
+        }
+      }
+    },
+    {
+      "id": "usa-clang",
+      "titulo": "El que la usa, con Clang y `-O2`",
+      "orden": "clang++ -std=c++23 -O2 -c usa.cpp\nnm -C usa.o",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "U int maximo<int>(int, int)"
+        }
+      }
+    },
+    {
+      "id": "define",
+      "titulo": "El que la escribe",
+      "orden": "g++ -std=c++23 -O2 -c define.cpp\nnm -C define.o",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "W int maximo<int>(int, int)"
+        }
+      }
+    },
+    {
+      "id": "lector",
+      "titulo": "Con el cuerpo en un `.cpp`",
+      "orden": "g++ -std=c++23 lector.cpp oculta.cpp -o lector && ./lector",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "7"
+        }
+      }
+    },
+    {
+      "id": "enteros",
+      "titulo": "Con un tipo que nadie ha instanciado",
+      "orden": "g++ -std=c++23 -DENTEROS lector.cpp oculta.cpp -o lector",
+      "espera": {
+        "clase": "no-enlaza",
+        "diagnostico": "int media<int>(int const*, int)"
+      }
+    },
+    {
+      "id": "entera",
+      "titulo": "Instanciar la clase entera para un texto, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DTEXTO entera.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "no match for ‘operator/’"
+      }
+    },
+    {
+      "id": "entera-clang",
+      "titulo": "Instanciar la clase entera para un texto, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DTEXTO entera.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "invalid operands to binary expression"
+      }
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{"id":"rx-concepto-sin-coste","huella":"1369ab275ff33f5a6038782ce5c92d58f6de8eae0701934b45144021c6ec60ae","huellas":{"manifiesto":"a81715f715a49d219e01aea2715531fc8030cbb75582087061116f15b77906b8","archivos":[{"nombre":"doble.cpp","huella":"ddd2af9d7e246da02aea8315267780404fed1fef2c9dbc6cbf3d8f61ff1cdf46"}]},"generado":"2026-12-23T14:55:28.628Z","herramientas":{"clang++":"Ubuntu clang version 21.1.8 (6ubuntu1)","g++":"g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0","glibc":"ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43","linux":"Linux 7.0.0-48-generic"},"capas":[
+{"id":"gcc-o2","profundidad":"ensamblador","variante":"x86-64 · GCC 15.2 · -O2 -fcf-protection=none","gramatica":"asm","procedencia":{"clase":"generada","orden":"g++ -std=c++23 -O2 -fcf-protection=none -S -o - doble.cpp"},"lineas":[
+{"texto":"_Z6sueltaIiET_S0_:","origenes":[{"linea":4,"columna":1,"lineaFinal":4,"columnaFinal":14}]},
+{"texto":"\tleal\t(%rdi,%rdi), %eax","origenes":[{"linea":4,"columna":24,"lineaFinal":4,"columnaFinal":29}]},
+{"texto":"\tret","origenes":[{"linea":4,"columna":31,"lineaFinal":4,"columnaFinal":32}]},
+{"texto":"","origenes":[]},
+{"texto":"_Z5atadaITkSt8integraliET_S0_:","origenes":[{"linea":7,"columna":1,"lineaFinal":7,"columnaFinal":13}]},
+{"texto":"\tleal\t(%rdi,%rdi), %eax","origenes":[{"linea":7,"columna":23,"lineaFinal":7,"columnaFinal":28}]},
+{"texto":"\tret","origenes":[{"linea":7,"columna":30,"lineaFinal":7,"columnaFinal":31}]},
+{"texto":"","origenes":[]},
+{"texto":"\t.set\t_Z5atadaIiET_S0_,_Z5atadaITkSt8integraliET_S0_","origenes":[]},
+{"texto":"","origenes":[]},
+{"texto":"_Z12con_clausulaIiQ8integralIT_EES0_S0_:","origenes":[]},
+{"texto":"\tleal\t(%rdi,%rdi), %eax","origenes":[{"linea":11,"columna":30,"lineaFinal":11,"columnaFinal":35}]},
+{"texto":"\tret","origenes":[{"linea":11,"columna":37,"lineaFinal":11,"columnaFinal":38}]},
+{"texto":"","origenes":[]},
+{"texto":"\t.set\t_Z12con_clausulaIiET_S0_,_Z12con_clausulaIiQ8integralIT_EES0_S0_","origenes":[]}
+]},
+{"id":"clang-o2","profundidad":"ensamblador","variante":"x86-64 · Clang 21.1 · -O2","gramatica":"asm","procedencia":{"clase":"generada","orden":"clang++ -std=c++23 -O2 -fno-verbose-asm -S -o - doble.cpp"},"lineas":[
+{"texto":"_Z6sueltaIiET_S0_:","origenes":[{"linea":4,"columna":1,"lineaFinal":4,"columnaFinal":14}]},
+{"texto":"\tleal\t(%rdi,%rdi), %eax","origenes":[{"linea":4,"columna":24,"lineaFinal":4,"columnaFinal":29}]},
+{"texto":"\tretq","origenes":[{"linea":4,"columna":17,"lineaFinal":4,"columnaFinal":29}]},
+{"texto":"","origenes":[]},
+{"texto":"_Z5atadaITkSt8integraliET_S0_:","origenes":[{"linea":7,"columna":1,"lineaFinal":7,"columnaFinal":13}]},
+{"texto":"\tleal\t(%rdi,%rdi), %eax","origenes":[{"linea":7,"columna":23,"lineaFinal":7,"columnaFinal":28}]},
+{"texto":"\tretq","origenes":[{"linea":7,"columna":16,"lineaFinal":7,"columnaFinal":28}]},
+{"texto":"","origenes":[]},
+{"texto":"_Z12con_clausulaIiQsr3stdE8integralIT_EES0_S0_:","origenes":[{"linea":11,"columna":1,"lineaFinal":11,"columnaFinal":20}]},
+{"texto":"\tleal\t(%rdi,%rdi), %eax","origenes":[{"linea":11,"columna":30,"lineaFinal":11,"columnaFinal":35}]},
+{"texto":"\tretq","origenes":[{"linea":11,"columna":23,"lineaFinal":11,"columnaFinal":35}]}
+]}
+]}

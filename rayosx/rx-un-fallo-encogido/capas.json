@@ -1,0 +1,25 @@
+{"id":"rx-un-fallo-encogido","huella":"47a63d13d1c9d04873ec695182ff792858b983946a59d8c27c04752bb2b1bf5e","huellas":{"manifiesto":"8819bc9ec76a6b7fc7a3ee89f757c75b22233b6c9be67e2983bf37c26894abc7","archivos":[{"nombre":"resto.c","huella":"5fd61737e5789e512c7112e57ebeaade805e0f7dcdd79e4441f1ddbf055534ce"}]},"generado":"2026-12-23T14:30:22.969Z","herramientas":{"clang":"Ubuntu clang version 21.1.8 (6ubuntu1)","glibc":"ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43","linux":"Linux 7.0.0-48-generic"},"capas":[
+{"id":"x86","profundidad":"ensamblador","variante":"x86-64 · Clang 21.1 · -Os","gramatica":"asm","procedencia":{"clase":"generada","orden":"clang -std=c23 -Os -fno-verbose-asm -S -o - resto.c"},"lineas":[
+{"texto":"resto:","origenes":[{"linea":1,"columna":1,"lineaFinal":1,"columnaFinal":27}]},
+{"texto":"\ttestq\t%rsi, %rsi","origenes":[{"linea":2,"columna":9,"lineaFinal":2,"columnaFinal":15}]},
+{"texto":"\tje\t.LBB0_1","origenes":[{"linea":2,"columna":9,"lineaFinal":2,"columnaFinal":15}]},
+{"texto":"\tmovq\t%rdi, %rax","origenes":[{"linea":3,"columna":12,"lineaFinal":3,"columnaFinal":17}]},
+{"texto":"\tcqto","origenes":[{"linea":3,"columna":12,"lineaFinal":3,"columnaFinal":17}]},
+{"texto":"\tidivq\t%rsi","origenes":[{"linea":3,"columna":12,"lineaFinal":3,"columnaFinal":17}]},
+{"texto":"\tmovq\t%rdx, %rax","origenes":[{"linea":3,"columna":12,"lineaFinal":3,"columnaFinal":17}]},
+{"texto":"\tretq","origenes":[{"linea":4,"columna":1,"lineaFinal":4,"columnaFinal":2}]},
+{"texto":".LBB0_1:","origenes":[]},
+{"texto":"\txorl\t%eax, %eax","origenes":[]},
+{"texto":"\tretq","origenes":[{"linea":4,"columna":1,"lineaFinal":4,"columnaFinal":2}]}
+]},
+{"id":"arm","profundidad":"ensamblador","variante":"aarch64 · Clang 21.1 · -Os","gramatica":"asm","procedencia":{"clase":"generada","orden":"clang --target=aarch64-linux-gnu -std=c23 -Os -fno-verbose-asm -S -o - resto.c"},"lineas":[
+{"texto":"resto:","origenes":[{"linea":1,"columna":1,"lineaFinal":1,"columnaFinal":27}]},
+{"texto":"\tcbz\tx1, .LBB0_2","origenes":[{"linea":2,"columna":9,"lineaFinal":2,"columnaFinal":15}]},
+{"texto":"\tsdiv\tx8, x0, x1","origenes":[{"linea":3,"columna":12,"lineaFinal":3,"columnaFinal":17}]},
+{"texto":"\tmsub\tx0, x8, x1, x0","origenes":[{"linea":3,"columna":12,"lineaFinal":3,"columnaFinal":17}]},
+{"texto":"\tret","origenes":[{"linea":4,"columna":1,"lineaFinal":4,"columnaFinal":2}]},
+{"texto":".LBB0_2:","origenes":[]},
+{"texto":"\tmov\tx0, xzr","origenes":[]},
+{"texto":"\tret","origenes":[{"linea":4,"columna":1,"lineaFinal":4,"columnaFinal":2}]}
+]}
+]}

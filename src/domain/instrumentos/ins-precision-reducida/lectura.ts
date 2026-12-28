@@ -164,6 +164,8 @@ export const esPequeno = (estado: Estado, lugar: number): boolean =>
 export interface Balance {
   readonly fuera: number;
   readonly ceros: number;
+  /** Los demás, con error o sin él. */
+  readonly quedan: number;
   /** El que más se equivoca de los que ni se salen ni se quedan en cero. */
   readonly peor: { readonly lugar: number; readonly error: Racional } | null;
 }
@@ -177,11 +179,9 @@ export function balanceDe(estado: Estado): Balance {
       peor = { lugar, error };
     }
   }
-  return {
-    fuera: lugares.filter((lugar) => guardadoDe(estado, lugar) === null).length,
-    ceros: lugares.filter((lugar) => seQuedaEnCero(estado, lugar)).length,
-    peor,
-  };
+  const fuera = lugares.filter((lugar) => guardadoDe(estado, lugar) === null).length;
+  const ceros = lugares.filter((lugar) => seQuedaEnCero(estado, lugar)).length;
+  return { fuera, ceros, quedan: lugares.length - fuera - ceros, peor };
 }
 
 export const porcentaje = (error: Racional): string =>

@@ -1,0 +1,38 @@
+{
+  "id": "varias-gpu/vecinas",
+  "huella": "6da08cc18f8a9b51127229d661f78b6cdfbb153b87a3c37ee1c0863d17699e71",
+  "huellas": {
+    "manifiesto": "78fae098dfbb3b20a394b2dd79e9bf41efa27a97e7fbac75c351bc5dff97eccc",
+    "archivos": [
+      {
+        "nombre": "vecinas.cu",
+        "huella": "191f001beef826de8a64fa22188d76f968caec3f19f3320d8832f4bf2cf47e5c"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T13:00:14.746Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "pasos": [
+    {
+      "id": "contar",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 vecinas.cu -o vecinas && ./vecinas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "GPU 0, NVIDIA GeForce RTX 4070 Laptop GPU\nhay 1\n",
+      "errores": ""
+    },
+    {
+      "id": "partes",
+      "orden": "nvidia-smi --query-gpu=name,mig.mode.current --format=csv",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "name, mig.mode.current\nNVIDIA GeForce RTX 4070 Laptop GPU, [N/A]\n",
+      "errores": ""
+    }
+  ]
+}

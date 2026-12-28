@@ -1,0 +1,34 @@
+{
+  "id": "ordenar/patrones",
+  "titulo": "Comparaciones según cómo lleguen",
+  "archivos": [
+    "entradas.hpp",
+    "contar.cpp",
+    "contar.rs"
+  ],
+  "pasos": [
+    {
+      "id": "cpp",
+      "titulo": "Las dos de C++",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 contar.cpp -o contar && ./contar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "dos mitades en orden            55.86             11.50"
+        }
+      }
+    },
+    {
+      "id": "rust",
+      "titulo": "Las dos de Rust",
+      "orden": "rustc --edition 2024 -O contar.rs -o contar-rs && ./contar-rs",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "dos mitades en orden"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

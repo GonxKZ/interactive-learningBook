@@ -1,0 +1,80 @@
+{
+  "id": "parametrizar/notas",
+  "huella": "23ab9e29b3aa11f39ede814304f0a37498341f1a0d01eaa4f3cf2e342b8d0723",
+  "huellas": {
+    "manifiesto": "a8b37364f52b3ef30a547ba4084253bfdaa256371d53414dd15aec0d4d64674b",
+    "archivos": [
+      {
+        "nombre": "notas.c",
+        "huella": "070a02cffae435cb08c4e9ff9230b13f6f46535638bd4f1aa6bceaccd0595c54"
+      },
+      {
+        "nombre": "ordena.cpp",
+        "huella": "5dda5efa801e7a7713bd575f9ff8bc9c7167fea7f2a2b93907e8d9e625725fba"
+      },
+      {
+        "nombre": "punteros.cpp",
+        "huella": "b8cac3ec3aeccd60c50d4e226e09b3a57b7eca8254acebda27ec7d1a9be910bb"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T09:24:24.112Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "notas",
+      "orden": "gcc -std=c23 -Wall -Wextra notas.c -o notas && ./notas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "7 2 9 5 1 3 4 8 \n",
+      "errores": ""
+    },
+    {
+      "id": "notas-clang",
+      "orden": "clang -std=c23 -Wall -Wextra notas.c -o notas && ./notas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "7 2 9 5 1 3 4 8 \n",
+      "errores": ""
+    },
+    {
+      "id": "vigilado",
+      "orden": "gcc -std=c23 -g -fsanitize=undefined notas.c -o notas && ./notas 2>&1 | grep -m1 error",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "notas.c:6:12: runtime error: load of misaligned address ‹A› for type 'const double', which requires 8 byte alignment\n",
+      "errores": ""
+    },
+    {
+      "id": "ordena",
+      "orden": "g++ -std=c++23 -Wall -Wextra ordena.cpp -o ordena && ./ordena",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[1, 2, 3, 4, 5, 7, 8, 9]\n",
+      "errores": ""
+    },
+    {
+      "id": "ordena-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra ordena.cpp -o ordena && ./ordena",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[1, 2, 3, 4, 5, 7, 8, 9]\n",
+      "errores": ""
+    },
+    {
+      "id": "punteros",
+      "orden": "clang++ -std=c++23 -fsyntax-only -ferror-limit=1 punteros.cpp 2>&1 | grep -m1 -A2 error:",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "/usr/lib/gcc/x86_64-linux-gnu/15/../../../../include/c++/15/bits/predefined_ops.h:158:31: error: cannot initialize a parameter of type 'const double *' with an lvalue of type 'int'\n  158 |         { return bool(_M_comp(*__it1, *__it2)); }\n      |                               ^~~~~~\n",
+      "errores": ""
+    }
+  ]
+}

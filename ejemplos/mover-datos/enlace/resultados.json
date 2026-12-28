@@ -1,0 +1,36 @@
+{
+  "id": "mover-datos/enlace",
+  "huella": "0ca1d303ea9571bf5ff61e56b9c4b74503841fc5282242abddcb2f8f369f0c60",
+  "huellas": {
+    "manifiesto": "e93149154c49aee3c0a3304cf74de2a1c48007ffb4e3814617452206ce107c94",
+    "archivos": [
+      {
+        "nombre": "enlace.sh",
+        "huella": "2b65d2d75f54d92faa4d47d46f849c2abcaa50bee87e41e59b370a657f3be71e"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T17:05:55.228Z",
+  "herramientas": {
+    "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 39.98
+  },
+  "pasos": [
+    {
+      "id": "mirar",
+      "orden": "bash enlace.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "nodos de memoria: 1\ntarjeta gráfica: 8 carriles, ahora a 2.5 GT/s, como mucho a 16.0 GT/s, direcciones traducidas: DMA-FQ\ndisco: 4 carriles, ahora a 16.0 GT/s, como mucho a 16.0 GT/s, direcciones traducidas: DMA-FQ\nred por cable: 1 carriles, ahora a 2.5 GT/s, como mucho a 2.5 GT/s, direcciones traducidas: DMA-FQ\nred sin cable: 1 carriles, ahora a 5.0 GT/s, como mucho a 5.0 GT/s, direcciones traducidas: DMA-FQ\ndisco: 4 carriles, ahora a 8.0 GT/s, como mucho a 8.0 GT/s, direcciones traducidas: DMA-FQ\ngráficos del procesador: 16 carriles, ahora a 16.0 GT/s, como mucho a 16.0 GT/s, direcciones traducidas: identity\n",
+      "errores": ""
+    }
+  ]
+}

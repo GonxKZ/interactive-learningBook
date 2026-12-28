@@ -1,0 +1,76 @@
+{
+  "id": "reenvio-perfecto/goloso",
+  "titulo": "Un constructor que se lo queda todo",
+  "determinista": true,
+  "archivos": [
+    "goloso.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "goloso",
+      "titulo": "Copiar una constante, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra goloso.cpp -o goloso && ./goloso",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Eva"
+        }
+      }
+    },
+    {
+      "id": "goloso-clang",
+      "titulo": "Copiar una constante, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra goloso.cpp -o goloso && ./goloso",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Eva"
+        }
+      }
+    },
+    {
+      "id": "copia",
+      "titulo": "Copiar una variable, con lo primero que dice GCC",
+      "orden": "g++ -std=c++23 -DCOPIA -c goloso.cpp 2>&1 | grep -m1 -A2 error:",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "no matching function for call to"
+        }
+      }
+    },
+    {
+      "id": "copia-clang",
+      "titulo": "Copiar una variable, con lo primero que dice Clang",
+      "orden": "clang++ -std=c++23 -DCOPIA -c goloso.cpp 2>&1 | grep -m1 -A2 error:",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "no matching constructor for initialization"
+        }
+      }
+    },
+    {
+      "id": "requisito",
+      "titulo": "Con el requisito, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DCOPIA -DCON_REQUISITO goloso.cpp -o goloso && ./goloso",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Eva\nAna\nZoe"
+        }
+      }
+    },
+    {
+      "id": "requisito-clang",
+      "titulo": "Con el requisito, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -DCOPIA -DCON_REQUISITO goloso.cpp -o goloso && ./goloso",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Eva\nAna\nZoe"
+        }
+      }
+    }
+  ]
+}

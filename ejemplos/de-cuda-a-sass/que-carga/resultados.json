@@ -1,0 +1,50 @@
+{
+  "id": "de-cuda-a-sass/que-carga",
+  "huella": "3dd8b3459e1714ac4717910ef83c8ac7a72f81d02132685919523d2f03987f55",
+  "huellas": {
+    "manifiesto": "2dad3a8e4272b7ac81509ff09e862f523879b8034595fb632908c5ce36f8d271",
+    "archivos": [
+      {
+        "nombre": "avanza.cu",
+        "huella": "34ce5e228eaa9f4592b8aa8f8c5a902b0c04982990c0f985c9dd9c8ab52f6512"
+      },
+      {
+        "nombre": "carga.cpp",
+        "huella": "e6f817a70fbcd2141c85d61ae40412638125d950ddae1ad8a317fbad2aef9b19"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T12:51:12.626Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "pasos": [
+    {
+      "id": "cubins",
+      "orden": "nvcc -std=c++20 carga.cpp -lcuda -o carga\nfor gpu in sm_75 sm_80 sm_86 sm_87 sm_88 sm_89 sm_90 sm_100; do\n  nvcc -std=c++20 -arch=$gpu -cubin avanza.cu -o $gpu.cubin\ndone\n./carga sm_*.cubin",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "sm_100.cubin     209 CUDA_ERROR_NO_BINARY_FOR_GPU\nsm_75.cubin      209 CUDA_ERROR_NO_BINARY_FOR_GPU\nsm_80.cubin        0 CUDA_SUCCESS\nsm_86.cubin        0 CUDA_SUCCESS\nsm_87.cubin        0 CUDA_SUCCESS\nsm_88.cubin        0 CUDA_SUCCESS\nsm_89.cubin        0 CUDA_SUCCESS\nsm_90.cubin      209 CUDA_ERROR_NO_BINARY_FOR_GPU\n",
+      "errores": ""
+    },
+    {
+      "id": "versiones",
+      "orden": "nvcc -std=c++20 -arch=compute_89 -ptx avanza.cu -o avanza.ptx\nfor version in 9.2 9.3 9.4; do\n  sed \"s/^.version 9.4/.version $version/\" avanza.ptx > $version.ptx\ndone\n./carga 9.*.ptx",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "9.2.ptx            0 CUDA_SUCCESS\n9.3.ptx          222 CUDA_ERROR_UNSUPPORTED_PTX_VERSION\n  ptxas application ptx input, line 9; fatal   : Unsupported .version 9.3; current version is '9.2'\n9.4.ptx          222 CUDA_ERROR_UNSUPPORTED_PTX_VERSION\n  ptxas application ptx input, line 9; fatal   : Unsupported .version 9.4; current version is '9.2'\n",
+      "errores": ""
+    },
+    {
+      "id": "virtuales",
+      "orden": "for gpu in compute_75 compute_80 compute_89 compute_90; do\n  nvcc -std=c++20 -arch=$gpu -ptx avanza.cu -o - | sed 's/^.version 9.4/.version 9.2/' > $gpu.ptx\ndone\n./carga compute_*.ptx",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "compute_75.ptx     0 CUDA_SUCCESS\ncompute_80.ptx     0 CUDA_SUCCESS\ncompute_89.ptx     0 CUDA_SUCCESS\ncompute_90.ptx   218 CUDA_ERROR_INVALID_PTX\n  ptxas fatal   : SM version specified by .target is higher than default SM version assumed\n",
+      "errores": ""
+    }
+  ]
+}

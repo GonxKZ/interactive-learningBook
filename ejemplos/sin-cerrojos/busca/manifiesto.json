@@ -1,0 +1,41 @@
+{
+  "id": "sin-cerrojos/busca",
+  "titulo": "Todos los órdenes",
+  "archivos": [
+    "lineal.py",
+    "busca.py"
+  ],
+  "pasos": [
+    {
+      "id": "sin-contador",
+      "titulo": "Dos hilos y dos nodos",
+      "orden": "python3 -B busca.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "sin explicación 18"
+        }
+      },
+      "limites": {
+        "segundos": 60,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "con-contador",
+      "titulo": "Con contador",
+      "orden": "python3 -B busca.py contador",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "sin explicación 0"
+        }
+      },
+      "limites": {
+        "segundos": 60,
+        "memoriaMiB": 2048
+      }
+    }
+  ],
+  "determinista": true
+}

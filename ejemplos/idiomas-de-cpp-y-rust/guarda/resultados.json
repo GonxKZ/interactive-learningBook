@@ -1,0 +1,50 @@
+{
+  "id": "idiomas-de-cpp-y-rust/guarda",
+  "huella": "fb8c1a26df287c7ba6a19b82a61d2a7daf1756024b2a2af03ef4f144fbc43147",
+  "huellas": {
+    "manifiesto": "69fb4eac0ab6f33e13e086594ca751f38c123ec87b6d8189ede23199485ee198",
+    "archivos": [
+      {
+        "nombre": "contar.hpp",
+        "huella": "85f537181dbb69091b55772d829460950a868f8d918df2a2c8bc2c9c0ce45a25"
+      },
+      {
+        "nombre": "ocupa.cpp",
+        "huella": "3231965ab6964753b7368e57f4d407c985358e5cc4e53badbeeb52625684b53d"
+      },
+      {
+        "nombre": "tres.cpp",
+        "huella": "b126251dcf458f126dbac462798d70581ba5b20c141d17522c0bb6fa1915ce8f"
+      },
+      {
+        "nombre": "camino.sh",
+        "huella": "13b600f4aaf266e05d1dd6935192d29c689795d6f33493bdf8588e1292d74700"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T09:08:44.812Z",
+  "herramientas": {
+    "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ocupa",
+      "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror ocupa.cpp -o ocupa && ./ocupa",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                           con una      con tres\nlo que captura                   8            24\nscope_exit                      16            32\nscope_fail                      16            32\ncon std::function               32            32\n  peticiones de memoria          0             1\n",
+      "errores": ""
+    },
+    {
+      "id": "camino",
+      "orden": "bash camino.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "a_mano: 7 instrucciones, 1 llamadas\ncon_exit: 7 instrucciones, 1 llamadas\ncon_fail: 18 instrucciones, 3 llamadas\nlas dos primeras son iguales\n",
+      "errores": ""
+    }
+  ]
+}

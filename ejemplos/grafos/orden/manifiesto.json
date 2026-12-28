@@ -1,0 +1,21 @@
+{
+  "id": "grafos/orden",
+  "titulo": "En qué orden se construye",
+  "archivos": [
+    "orden.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Seis archivos, y luego un círculo",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 orden.cpp -o orden && ./orden",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "no hay ningún orden: juego -> piezas.txt -> tablero.hpp -> tablero.o -> juego"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

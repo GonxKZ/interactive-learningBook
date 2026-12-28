@@ -1,0 +1,41 @@
+{
+  "id": "herencia-multiple-y-rtti/compartida",
+  "titulo": "Una celda con un número",
+  "archivos": [
+    "compartida.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Preguntar otra vez por los dos lados",
+      "orden": "g++ -std=c++23 -Wall -Wextra compartida.cpp -o compartida && ./compartida",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "aviso al 1"
+        }
+      }
+    },
+    {
+      "id": "volcado",
+      "titulo": "La tabla de Celda",
+      "orden": "g++ -std=c++23 -fdump-lang-class -c compartida.cpp && sed -n '/^Vtable for Celda/,/^$/p' compartida.cpp.*.class",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "24"
+        }
+      }
+    },
+    {
+      "id": "hacia-abajo",
+      "titulo": "Volver con static_cast",
+      "orden": "g++ -std=c++23 -fno-diagnostics-show-caret -DHACIA_ABAJO -c compartida.cpp 2>&1 | grep error; exit 1",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "because the base is virtual"
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,37 @@
+{
+  "id": "cruzar-el-bus/motores",
+  "huella": "1d0b43bf5edaab22d94e3cacc3cfed2c0286fb388b2b9c00c5ca386c96b6c7cb",
+  "huellas": {
+    "manifiesto": "bd5ef9d1066dd83809a89ea412093bba7a015aec6480b69826e6e72ed8c894f6",
+    "archivos": [
+      {
+        "nombre": "motores.cu",
+        "huella": "26f05a0415f4ad818a55a65dc98622655a75dd951269aff2f87bf570efc0352d"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T09:22:45.542Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 53.78
+  },
+  "pasos": [
+    {
+      "id": "medir",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 motores.cu -o motores && ./motores",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "motores de copia: 2\n\nsubir 128 MiB               10.0 ms\nbajar 128 MiB               10.2 ms\nun kernel                    8.0 ms\ndos subidas a la vez        20.0 ms\nsubir y bajar a la vez      12.7 ms\nlas tres cosas a la vez     12.3 ms\n",
+      "errores": ""
+    }
+  ]
+}

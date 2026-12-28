@@ -1,0 +1,25 @@
+{
+  "id": "medir/cobertura",
+  "titulo": "Cuántas veces acierta un intervalo del 95 %",
+  "archivos": [
+    "cobertura.py"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Intervalos que contienen el valor verdadero",
+      "orden": "python3 cobertura.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "mediana, con tropiezos"
+        }
+      },
+      "limites": {
+        "segundos": 600,
+        "memoriaMiB": 2048
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,49 @@
+{
+  "id": "enlazador/ciclo",
+  "huella": "e4e2afa621bd3dd70315fca7cff4d44658002683243e11cedf6ab36770d25761",
+  "huellas": {
+    "manifiesto": "8f336bfc082e8a6bbfd600b344ebf695630b699df314a6731578fdddf9357b04",
+    "archivos": [
+      {
+        "nombre": "mueve.c",
+        "huella": "e871599da2160f0fd66fe83c625114051e6c1d1ef74d2308f5d2c4b41cd596e2"
+      },
+      {
+        "nombre": "suelo.c",
+        "huella": "b2cef50ea8a9f0144973eca3afb40648cc11cf102914dbda8090c00ad650c573"
+      },
+      {
+        "nombre": "choca.c",
+        "huella": "6cbafc15c078137af720e3a555132e21f67c741a01dc84d770ebabbc07835b58"
+      },
+      {
+        "nombre": "principal.c",
+        "huella": "91a9df23d07501bc19063ee7ee13d4511d2d2308cbe1cdb13bddc547a6f31649"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T08:06:40.385Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "una-vez",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 -c mueve.c suelo.c choca.c principal.c\nar rcs libmundo.a mueve.o suelo.o\nar rcs libchoques.a choca.o\ngcc principal.o libmundo.a libchoques.a -o programa",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "/usr/bin/x86_64-linux-gnu-ld.bfd: libchoques.a(choca.o): in function `choca':\nchoca.c:(.text+0xf): undefined reference to `altura_del_suelo'\ncollect2: error: ld returned 1 exit status\n"
+    },
+    {
+      "id": "arreglos",
+      "orden": "gcc principal.o libmundo.a libchoques.a libmundo.a -o programa && ./programa\ngcc principal.o -Wl,--start-group libmundo.a libchoques.a -Wl,--end-group \\\n  -o programa && ./programa\ngcc -fuse-ld=lld principal.o libmundo.a libchoques.a -o programa && ./programa",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "y = 0\ny = 0\ny = 0\n",
+      "errores": ""
+    }
+  ]
+}

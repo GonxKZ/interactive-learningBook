@@ -1,0 +1,41 @@
+{
+  "id": "sin-conocer-la-cache/palabra",
+  "titulo": "Comparar ocho claves con una resta",
+  "archivos": [
+    "palabra.py",
+    "bocetos.py"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Las ocho a la vez",
+      "orden": "python3 palabra.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "sí"
+        }
+      },
+      "limites": {
+        "segundos": 60,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "bocetos",
+      "titulo": "Los bits que distinguen las claves",
+      "orden": "python3 bocetos.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "en el mismo orden: sí"
+        }
+      },
+      "limites": {
+        "segundos": 60,
+        "memoriaMiB": 2048
+      }
+    }
+  ],
+  "determinista": true
+}

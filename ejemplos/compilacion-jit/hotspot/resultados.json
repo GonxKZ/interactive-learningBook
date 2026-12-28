@@ -1,0 +1,168 @@
+{
+  "id": "compilacion-jit/hotspot",
+  "huella": "2518af8f96dc0d78890565dfde6ee54b07467fd329f736d6ebe6f8e58066f609",
+  "huellas": {
+    "manifiesto": "eb02ce9778fd78844652be6d2ac9dfdf1cf1da1fe69ebaa9f967002ffd9d3512",
+    "archivos": [
+      {
+        "nombre": "Areas.java",
+        "huella": "148956db02d2648617fe361ce6b91758e1747980a03c11d726cc8e4c517840b1"
+      },
+      {
+        "nombre": "Monedero.java",
+        "huella": "cd693e5b6c10a88e276b9ea622fc13cbdc80aa2b463225cb46ccdf00e0cbdc56"
+      },
+      {
+        "nombre": "Vueltas.java",
+        "huella": "33d98673d9d7d8f6e7399a40bd1ee031bf3cf2ed154d08dc36b1257c4fe57dd1"
+      },
+      {
+        "nombre": "Casos.java",
+        "huella": "c3470375651279a29b6e26203f79827d84a49c950f47c45ccdfccf7ae938cc80"
+      },
+      {
+        "nombre": "desarma.py",
+        "huella": "aedb5ea62e37c974b5071940366dfadba6d8deb44a9807ec7ad7a97960b7f909"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T12:21:26.587Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "javac": "javac 21.0.13.1",
+    "javap": "21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "compila",
+      "orden": "javac Areas.java && java -Xbatch -XX:+PrintCompilation Areas | grep -E 'Areas::suma|E[78]$' | sed 's/^ *[0-9]*  *\\([0-9]*  .*suma\\)/\\1/; s/^ *\\([0-9]* %\\)/\\1/'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "11 %  b  3       Areas::suma @ 11 (42 bytes)\n12    b  3       Areas::suma (42 bytes)\n13 %  b  4       Areas::suma @ 11 (42 bytes)\n11 %     3       Areas::suma @ 11 (42 bytes)   made not entrant\n14    b  4       Areas::suma (42 bytes)\n12       3       Areas::suma (42 bytes)   made not entrant\n8.0E7\n14       4       Areas::suma (42 bytes)   made not entrant\n16    b  4       Areas::suma (42 bytes)\n1.599828318530321E8\n",
+      "errores": ""
+    },
+    {
+      "id": "perfil",
+      "orden": "java -Xbatch -XX:+UnlockDiagnosticVMOptions -XX:+PrintMethodData Areas | sed -n '/^static Areas::suma/,/^---/p' | grep -E 'suma|invocation_count|backedge|invokeinterface|VirtualCallData|Areas.C' | sed 's/^ *//; s/  */ /g'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "static Areas::suma([LAreas$Forma;)D\ninterpreter_invocation_count: 102\ninvocation_counter: 102\nbackedge_counter: 103424\n27 invokeinterface 7 <Areas$Forma.area()D> \n32 bci: 27 VirtualCallData trap(class_check recompiled) count(0) nonprofiled_count(0) entries(2)\n'Areas$Cuadrado'(43003 1.00)\n'Areas$Circulo'(4 0.00)\n",
+      "errores": ""
+    },
+    {
+      "id": "dentro",
+      "orden": "java -Xbatch -XX:+UnlockDiagnosticVMOptions -XX:+PrintInlining -XX:+PrintCompilation Areas | grep -E -A4 ' b  4 .*suma \\(' | grep -E 'suma \\(|@ 27|TypeProfile' | grep -v 'made not' | sed 's/^ *[0-9]*  *\\([0-9]* *b  4\\)/\\1/; s/^          *//'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "14    b  4       Areas::suma (42 bytes)\n@ 27   Areas$Cuadrado::area (10 bytes)   inline (hot)\n\\-> TypeProfile (40960/40960 counts) = Areas$Cuadrado\n16    b  4       Areas::suma (42 bytes)\n@ 27   Areas$Cuadrado::area (10 bytes)   inline (hot)\n@ 27   Areas$Circulo::area (14 bytes)   inline (hot)\n\\-> TypeProfile (4/43007 counts) = Areas$Circulo\n\\-> TypeProfile (43003/43007 counts) = Areas$Cuadrado\n",
+      "errores": ""
+    },
+    {
+      "id": "codigo",
+      "orden": "java -Xbatch -XX:+UnlockDiagnosticVMOptions -XX:CompileCommand=print,Areas::suma Areas 2>&1 | python3 desarma.py 2 bucle",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "164:  mov    r9d,DWORD PTR [r10+rcx*4+0x10]\n169:  mov    ebx,DWORD PTR [r12+r9*8+0x8]\n16e:  lea    r8,[r12+r9*8]\n172:  cmp    ebx,0x1000400\n178:  jne    0x1f8\n17a:  vmovsd xmm1,QWORD PTR [r8+0x10]\n180:  vmulsd xmm1,xmm1,xmm1\n184:  vaddsd xmm0,xmm0,xmm1\n188:  inc    ecx\n18a:  cmp    ecx,r11d\n18d:  jl     0x164\n",
+      "errores": ""
+    },
+    {
+      "id": "salida",
+      "orden": "java -Xbatch -XX:+UnlockDiagnosticVMOptions -XX:CompileCommand=print,Areas::suma Areas 2>&1 | python3 desarma.py 2 salida",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "vmovq  rbp,xmm0\nmov    esi,0xffffffde\nmov    QWORD PTR [rsp],r10\nmov    DWORD PTR [rsp+0x8],r11d\nmov    DWORD PTR [rsp+0xc],ecx\nmov    QWORD PTR [rsp+0x10],r8\ncall   vuelve-al-intérprete\n",
+      "errores": ""
+    },
+    {
+      "id": "trampas",
+      "orden": "java -Xbatch -Xlog:deoptimization=debug:stdout:none Areas | sed 's/ pc=.*//' | uniq -c",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "      1 8.0E7\n      4 cid=  14     level=4 Areas.suma([LAreas$Forma;)D trap_bci=27 class_check maybe_recompile\n      1 1.599828318530321E8\n",
+      "errores": ""
+    },
+    {
+      "id": "tamanos",
+      "orden": "for nivel in 1 2 3; do java -Xbatch -XX:TieredStopAtLevel=$nivel -XX:+UnlockDiagnosticVMOptions -XX:CompileCommand=print,Areas::suma Areas 2>&1 | grep -A5 'Compiled method.*suma (' | grep 'main code' | head -1 | sed \"s/.* = /nivel $nivel: /\"; done; java -Xbatch -XX:+UnlockDiagnosticVMOptions -XX:CompileCommand=print,Areas::suma Areas 2>&1 | grep -A5 '(c2).*suma (' | grep 'main code' | head -1 | sed 's/.* = /nivel 4: /'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "nivel 1: 248\nnivel 2: 384\nnivel 3: 560\nnivel 4: 584\n",
+      "errores": ""
+    },
+    {
+      "id": "fases",
+      "orden": "java -Xbatch -XX:+UnlockDiagnosticVMOptions -XX:+LogCompilation -XX:LogFile=registro.xml Areas > /dev/null; sed -n \"/<task .*method='Areas suma.*level='3'/,/<task_done/p\" registro.xml | python3 -c \"import re,sys; n=0\nfor l in sys.stdin.read().split('<task_done')[0].splitlines():\n  m=re.search('<phase name=.([a-zA-Z_]+)',l)\n  if m: print('  '*n+m[1]); n+=1\n  elif '</phase' in l: n-=1\"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "setup\nbuildIR\n  parse_hir\n  optimize_blocks\n  gvn\n  optimize_null_checks\nemit_lir\n  lirGeneration\n  linearScan\ncodeemit\ncodeinstall\n",
+      "errores": ""
+    },
+    {
+      "id": "monedero",
+      "orden": "javac Monedero.java && javap -c Monedero | sed -n '/int gasta/,/ireturn/p'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  static int gasta(Monedero, int);\n    Code:\n       0: aload_0\n       1: getfield      #7                  // Field saldo:I\n       4: iload_1\n       5: isub\n       6: istore_2\n       7: iload_2\n       8: ifge          13\n      11: iconst_0\n      12: istore_2\n      13: aload_0\n      14: iload_2\n      15: putfield      #7                  // Field saldo:I\n      18: iload_2\n      19: ireturn\n",
+      "errores": ""
+    },
+    {
+      "id": "codigo-monedero",
+      "orden": "java -Xbatch -XX:+UnlockDiagnosticVMOptions -XX:CompileCommand=print,Monedero::gasta Monedero 2>&1 | python3 desarma.py 1 cuerpo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "mov    eax,DWORD PTR [rsi+0xc]\nsub    eax,edx\nxor    r10d,r10d\ntest   eax,eax\ncmovl  eax,r10d\nmov    DWORD PTR [rsi+0xc],eax\n",
+      "errores": ""
+    },
+    {
+      "id": "vueltas",
+      "orden": "javac Vueltas.java && java -Xbatch Vueltas | grep bytes",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "vez 1: 964056 bytes\nvez 2: 960000 bytes\nvez 3: 960000 bytes\nvez 4: 960000 bytes\nvez 5: 960000 bytes\nvez 6: 960000 bytes\nvez 7: 960000 bytes\nvez 8: 960000 bytes\nvez 9: 960000 bytes\nvez 10: 960000 bytes\nvez 11: 230304 bytes\nvez 12: 0 bytes\n",
+      "errores": ""
+    },
+    {
+      "id": "niveles",
+      "orden": "java -Xbatch -XX:+PrintCompilation Vueltas | grep -E '::suma|bytes$' | grep -v 'made not' | tail -6 | sed 's/^ *[0-9]*  *\\([0-9]* .*suma\\)/\\1/'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "vez 9: 960000 bytes\nvez 10: 960000 bytes\n182 %  b  4       Vueltas::suma @ 4 (56 bytes)\n183    b  4       Vueltas::suma (56 bytes)\nvez 11: 230304 bytes\nvez 12: 0 bytes\n",
+      "errores": ""
+    },
+    {
+      "id": "sin-analisis",
+      "orden": "java -Xbatch -XX:-DoEscapeAnalysis Vueltas | grep 'vez 12'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "vez 12: 960000 bytes\n",
+      "errores": ""
+    },
+    {
+      "id": "sin-insertar",
+      "orden": "java -Xbatch -XX:CompileCommand=quiet '-XX:CompileCommand=dontinline,*Vec::mas' Vueltas | grep 'vez 12'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "vez 12: 960000 bytes\n",
+      "errores": ""
+    },
+    {
+      "id": "codigo-vueltas",
+      "orden": "java -Xbatch -XX:+UnlockDiagnosticVMOptions -XX:CompileCommand=print,Vueltas::suma Vueltas 2>&1 | python3 desarma.py 2 bucle",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "270:  vaddsd xmm0,xmm0,xmm2\n274:  inc    ecx\n276:  cmp    ecx,esi\n278:  jge    0x290\n27a:  vmovd  xmm1,ecx\n27e:  vcvtdq2pd xmm1,xmm1\n282:  vaddsd xmm1,xmm1,QWORD PTR [rip+0xfffffffffffffd56]\n28a:  vmulsd xmm2,xmm1,xmm1\n28e:  jmp    0x270\n",
+      "errores": ""
+    },
+    {
+      "id": "casos",
+      "orden": "javac Casos.java && java -Xbatch Casos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "guarda    al principio 32 bytes en cada vuelta, y al final 32\nelige     al principio 32 bytes en cada vuelta, y al final 32\narrastra  al principio 64 bytes en cada vuelta, y al final 32\n",
+      "errores": ""
+    }
+  ]
+}

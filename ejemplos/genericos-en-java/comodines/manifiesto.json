@@ -1,0 +1,44 @@
+{
+  "id": "genericos-en-java/comodines",
+  "titulo": "Listas de algo que es un número",
+  "archivos": ["Suma.java", "SumaBien.java", "Mete.java", "Saca.java", "Firme.java", "Copia.java"],
+  "pasos": [
+    {
+      "id": "suma",
+      "titulo": "Una suma que solo admite List<Number>",
+      "orden": "javac Suma.java",
+      "espera": { "clase": "no-compila", "diagnostico": "cannot be converted to List<Number>" }
+    },
+    {
+      "id": "suma-bien",
+      "titulo": "La misma, con un comodín",
+      "orden": "javac SumaBien.java && java SumaBien",
+      "espera": { "clase": "exito", "salida": { "contiene": "5838.0" } }
+    },
+    {
+      "id": "mete",
+      "titulo": "Meter en una lista de algo que es un número",
+      "orden": "javac Mete.java",
+      "espera": { "clase": "no-compila", "diagnostico": "cannot be converted to CAP" }
+    },
+    {
+      "id": "saca",
+      "titulo": "Sacar de una lista en la que caben enteros",
+      "orden": "javac Saca.java",
+      "espera": { "clase": "no-compila", "diagnostico": "cannot be converted to Integer" }
+    },
+    {
+      "id": "firme",
+      "titulo": "Copiar entre dos listas del mismo tipo",
+      "orden": "javac Firme.java",
+      "espera": { "clase": "no-compila", "diagnostico": "inference variable T has incompatible" }
+    },
+    {
+      "id": "copia",
+      "titulo": "Copiar de enteros a números y de números a cosas",
+      "orden": "javac Copia.java && java Copia",
+      "espera": { "clase": "exito", "salida": { "contiene": "1945" } }
+    }
+  ],
+  "determinista": true
+}

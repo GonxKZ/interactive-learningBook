@@ -1,0 +1,54 @@
+{
+  "id": "simd/indices",
+  "titulo": "Leer de sitios salteados",
+  "archivos": [
+    "sumas.cpp",
+    "principal.cpp",
+    "medir.hpp"
+  ],
+  "pasos": [
+    {
+      "id": "ciclos",
+      "titulo": "Con lecturas sueltas y con `vgatherdps`",
+      "orden": "permiso=\"-fassociative-math -fno-signed-zeros -fno-trapping-math\"\ng++ -std=c++23 -Wall -Wextra -O2 -c principal.cpp\ng++ -std=c++23 -O2 -fno-tree-vectorize sumas.cpp principal.o -o sueltas && ./sueltas \"de una en una\"\nclang++ -std=c++23 -O3 -march=x86-64-v4 $permiso sumas.cpp principal.o -o juntas && ./juntas \"con vgatherdps\"",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "una: [234]\\.\\d+ .*\\n.*vgatherdps: [12]\\.\\d+"
+        }
+      },
+      "limites": {
+        "segundos": 180,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "bucle",
+      "titulo": "Una de las lecturas de Clang",
+      "orden": "objdump -d --no-show-raw-insn --no-addresses -M intel juntas | c++filt | sed -n '/^<suma_por_indices/,/^$/p' |\n  grep -m1 -B2 vgatherdps",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "kxnorw"
+        }
+      },
+      "limites": {
+        "segundos": 180,
+        "memoriaMiB": 2048
+      }
+    }
+  ],
+  "determinista": false,
+  "medicion": {
+    "paso": "ciclos",
+    "pregunta": "¿Compensa leer ocho sitios salteados con una sola instrucción?",
+    "magnitud": "Ciclos por número",
+    "unidad": "ciclos",
+    "variable": "La manera de leer y los totales que se llevan a la vez",
+    "amenazas": [
+      "Se cuentan ciclos del núcleo, no segundos. La frecuencia a la que iba no cambia el resultado mientras los datos estén en la caché.",
+      "Había otros programas en marcha. Se repite doscientas veces y se apunta la más corta, a la que se le resta lo que cuesta medir una función vacía.",
+      "Los 4096 índices están al azar y la tabla cabe en la caché de primer nivel."
+    ]
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "id": "cpp-en-la-gpu/normas",
+  "huella": "4a0b391e18ddce1b57c334975ffcbd68a4e5f24d02bb4bff342be31d56ce41fb",
+  "huellas": {
+    "manifiesto": "7769be0e60fc12fe81121ed28334612aad895d0ddcd78fe2df694de622d1a997",
+    "archivos": [
+      {
+        "nombre": "normas.cu",
+        "huella": "59cc24ccbbbd9b939a85735a8729789e03db4623c61acf56d0d91e7494b70132"
+      },
+      {
+        "nombre": "falta.cu",
+        "huella": "218f33d99d8c97c5ba7fb520a2329efde67df8d83a8d178b0db03233db4d11db"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T13:55:02.633Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "pasos": [
+    {
+      "id": "cuales",
+      "orden": "for norma in '' -std=c++17 -std=c++20 -std=c++23; do\n  nvcc $norma -arch=sm_89 normas.cu -o normas\n  printf '%-12s' \"$norma\"; ./normas\ndone",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "            CPU 201703, GPU 201703\n-std=c++17  CPU 201703, GPU 201703\n-std=c++20  CPU 202002, GPU 202002\n-std=c++23  CPU 202302, GPU 202302\n",
+      "errores": ""
+    },
+    {
+      "id": "falta",
+      "orden": "for cual in 1 2 3 4 5; do\n  nvcc -std=c++20 -arch=sm_89 -DCUAL=$cual -c falta.cu 2>&1 | grep -m1 -E 'error:|arning #'\ndone",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "falta.cu(20): error: device code does not support exception handling\nfalta.cu(22): error: The operator 'dynamic_cast' is not allowed in device code\nfalta.cu(24): error: device code does not support coroutines\nfalta.cu(26): error: cannot use thread_local specifier for variable declarations in device code\nWarning #20208-D: 'long double' is treated as 'double' in device code\n",
+      "errores": ""
+    }
+  ]
+}

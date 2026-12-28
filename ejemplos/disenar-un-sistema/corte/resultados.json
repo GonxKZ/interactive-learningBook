@@ -1,0 +1,29 @@
+{
+  "id": "disenar-un-sistema/corte",
+  "huella": "587a14e59fe0875cc65f996e1d686e941d449cb9d30154252a0656efc12347ea",
+  "huellas": {
+    "manifiesto": "24617313c7e8d7eb8126b1dbebea8684c5f8892843698a85eb0fc8698a6de617",
+    "archivos": [
+      {
+        "nombre": "corte.py",
+        "huella": "17bc06d41e3ed55467bca60b223f1e0a806e8124908621cb7e680d85a49e4bc9"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T12:52:22.121Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "corte",
+      "orden": "python3 corte.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                              se corta  fotos rotas  se ven  nadie las ve\napunta y guarda               a medias            1       1             0\napunta y guarda               al final            0       2             0\nguarda y apunta               a medias            0       1             1\nguarda y apunta               al final            0       2             0\ncon el número del móvil       a medias            0       1             0\ncon el número del móvil       al final            0       1             0\n",
+      "errores": ""
+    }
+  ]
+}

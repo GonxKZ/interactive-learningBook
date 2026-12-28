@@ -1,0 +1,23 @@
+{
+  "id": "algoritmos-de-cadenas/sse42",
+  "titulo": "La instrucción que compara cadenas",
+  "archivos": [
+    "sse42.hpp",
+    "medir.cpp",
+    "reloj.hpp"
+  ],
+  "pasos": [
+    {
+      "id": "medir",
+      "titulo": "Lo que contesta y lo que tarda",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 -msse4.2 medir.cpp -o medir && ./medir",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "\\] 9\\n.*\\] 16\\n.*\\] 13\\ncon 26 letras, [01]\\.\\d\\d ciclos"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

@@ -1,0 +1,32 @@
+{
+  "id": "indices-de-texto/bwt",
+  "titulo": "La transformada de Burrows y Wheeler",
+  "determinista": true,
+  "archivos": [
+    "bwt.py"
+  ],
+  "pasos": [
+    {
+      "id": "vueltas",
+      "titulo": "Las vueltas de «patata$»",
+      "orden": "python3 bwt.py vueltas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "L es attp$aa, y al volver sale patata$"
+        }
+      }
+    },
+    {
+      "id": "buscar",
+      "titulo": "Buscar leyendo de atrás adelante",
+      "orden": "python3 bwt.py buscar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "vuelven y cuentan bien 20000"
+        }
+      }
+    }
+  ]
+}

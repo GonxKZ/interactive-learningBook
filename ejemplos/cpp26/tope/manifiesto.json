@@ -1,0 +1,30 @@
+{
+  "id": "cpp26/tope",
+  "titulo": "Una función que cambió de nombre",
+  "archivos": [
+    "brillo.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "viejo",
+      "titulo": "Con el nombre viejo",
+      "orden": "g++ -std=c++26 -Wall -Wextra brillo.cpp -o brillo && ./brillo",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "255"
+        }
+      }
+    },
+    {
+      "id": "nuevo",
+      "titulo": "Con el de N5050",
+      "orden": "g++ -std=c++26 -fno-diagnostics-show-caret -DCON_EL_NOMBRE_DE_N5050 -c brillo.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "saturating_add"
+      }
+    }
+  ],
+  "determinista": true
+}

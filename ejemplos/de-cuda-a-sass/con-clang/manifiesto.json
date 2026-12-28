@@ -1,0 +1,30 @@
+{
+  "id": "de-cuda-a-sass/con-clang",
+  "titulo": "CUDA sin el compilador de NVIDIA",
+  "archivos": ["con-cabeceras.cu", "sin-cabeceras.cu"],
+  "determinista": true,
+  "pasos": [
+    {
+      "id": "con-cabeceras",
+      "titulo": "Con las cabeceras de CUDA 13.4",
+      "orden": "clang++ -std=c++20 -O2 --cuda-path=/usr/local/cuda-13.4 --cuda-gpu-arch=sm_89 --cuda-device-only -S con-cabeceras.cu -o dobla.ptx 2>&1 |\n  grep -oE '(warning|error): .*'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "texture_fetch_functions.h"
+        }
+      }
+    },
+    {
+      "id": "sin-cabeceras",
+      "titulo": "Sin ellas",
+      "orden": "clang++ -std=c++20 -O2 -nocudainc -nocudalib --cuda-gpu-arch=sm_89 --cuda-device-only -S sin-cabeceras.cu -o dobla.ptx 2> /dev/null\nsed -n '/^.version/,$p' dobla.ptx | grep -v '^$\\|globl\\|//.*%bb\\|// --'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": ".version 8.7"
+        }
+      }
+    }
+  ]
+}

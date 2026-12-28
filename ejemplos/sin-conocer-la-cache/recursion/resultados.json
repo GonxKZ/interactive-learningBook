@@ -1,0 +1,33 @@
+{
+  "id": "sin-conocer-la-cache/recursion",
+  "huella": "f660f4ff46267a75907b93bc6f4383e87034c44cc670f411b7b650d5ad9d8ba3",
+  "huellas": {
+    "manifiesto": "5a96838a3e8708d943e17331d8e7344ef713e65e65bdd7b56361a0f7dadbc367",
+    "archivos": [
+      {
+        "nombre": "matrices.cpp",
+        "huella": "ad06065bc53bd6594cd8b4ee624381f3d6a6602caef5f4a4c8b34990a92dc3a7"
+      },
+      {
+        "nombre": "contar.sh",
+        "huella": "aa0d4257ca605e0fca38c20b36066daadce7fba9d4e7e39d8da14ffbff28e10a"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T09:25:39.274Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "contar",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra matrices.cpp -o matrices && sh contar.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "transponer     4 KiB  32 KiB 256 KiB   1 MiB  72 pág. 3072 pág.\nseguida       1.1260  1.1260  0.2520  0.2520   1.0020    0.0042\n8             0.3760  0.3760  0.2520  0.2520   0.1298    0.0042\n32            0.3135  0.3100  0.2822  0.2520   0.0652    0.0045\n128           1.1329  0.2657  0.2657  0.2588   1.0098    0.0048\nrecursiva     0.3809  0.2848  0.2619  0.2559   0.0655    0.0051\nproducto     4 KiB  32 KiB 256 KiB   1 MiB  72 pág. 3072 pág.\nseguida       0.1764  0.1299  0.1299  0.0014   0.0059    0.0000\n8             0.0369  0.0273  0.0171  0.0014   0.0008    0.0000\n32            0.1661  0.0142  0.0071  0.0016   0.0023    0.0000\n128           0.1349  0.1349  0.0031  0.0018   0.0099    0.0000\nrecursiva     0.0562  0.0192  0.0044  0.0019   0.0032    0.0000\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "id": "programacion-dinamica/creciente",
+  "titulo": "Ordenar una lista moviendo poco",
+  "archivos": [
+    "lista.py"
+  ],
+  "pasos": [
+    {
+      "id": "lista",
+      "titulo": "Las canciones que se quedan quietas",
+      "orden": "python3 lista.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "en 5040 de 5040"
+        }
+      },
+      "limites": {
+        "segundos": 120,
+        "memoriaMiB": 2048
+      }
+    }
+  ],
+  "determinista": true
+}

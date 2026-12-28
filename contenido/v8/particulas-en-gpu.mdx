@@ -1,0 +1,459 @@
+Este programa mueve 16 384 partículas que se empujan unas a otras dentro de una caja. Lo hemos compilado dos veces con el mismo `nvcc`, y la segunda vez le hemos añadido una opción, `--fmad=false`. El código es el mismo, el compilador no avisa de nada y los dos programas tardan casi lo mismo. Después les hemos pedido un paso a cada uno, que son 7,8 milésimas de segundo dentro de la caja.
+
+<Predice id="un-paso-cada-uno" pregunta="¿Cuántas de las 16 384 partículas quedan distintas de un programa a otro, aunque sea por un bit?">
+  <Opcion>Ninguna, porque el código es el mismo</Opcion>
+  <Opcion>Unas pocas decenas</Opcion>
+  <Opcion correcta>Casi tres de cada cuatro</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="particulas-en-gpu/caja" paso="un-paso" />
+
+Los números son sitios de la caja, que mide 64 de lado. La que más se ha separado está a una millonésima de donde la pone el otro programa.
+
+  </Respuesta>
+</Predice>
+
+Una millonésima no se ve en ningún dibujo. Pero el programa que se compila con `--fmad=false` da exactamente los mismos bits que la versión escrita en C para la CPU, y el otro no. Con el primero, un fallo al pasar el algoritmo a la GPU se nota en el primer paso.
+
+Aquí se lleva a la GPU la simulación de <C id="particulas-en-cpu">las partículas</C>, la que en el volumen 6 fue pasando por SIMD y por varios hilos. La regla es la de entonces. Ninguna versión vale si no da los mismos bits.
+
+## La caja de la que partimos
+
+<Desarrolla tema="el-modelo-y-la-version-de-partida" />
+
+La caja es un cuadrado, con cuatro partículas por cada unidad de superficie. Si hay más partículas la caja es más grande, y cada una tiene las mismas vecinas que antes. Dos partículas se empujan cuando están a menos de 1 de distancia, y con esa densidad cada una tiene unas doce lo bastante cerca. El empujón se calcula así:
+
+<Codigo ejemplo="particulas-en-gpu/caja" archivo="caja.cuh" region="empujar" />
+
+`r2` es la distancia al cuadrado. La fuerza depende de ella y no de la distancia, y así no hace falta ninguna raíz. `f` vale 64 cuando una está encima de la otra y va bajando hasta llegar a cero en `r2` igual a 1. Multiplicada por `dx` y por `dy` da el empujón, que va de la otra partícula hacia esta. La función no devuelve la fuerza, la añade a lo que ya llevan `fx` y `fy`.
+
+Con la suma de todos los empujones se mueve la partícula:
+
+<Codigo ejemplo="particulas-en-gpu/caja" archivo="caja.cuh" region="mover" />
+
+Primero cambia la velocidad, con la fuerza y la gravedad, y después la posición, con la velocidad nueva. Es el <C id="bucle-del-juego">Euler semiimplícito</C> de los juegos. `rebotar` devuelve a la caja a la que se haya salido y le da la vuelta a su velocidad. `DT` vale 1/128, que es una potencia de dos, y multiplicar por ella no redondea.
+
+Todo son `float`, y el orden de las operaciones forma parte del modelo. `fx + f * dx` no se puede cambiar por otra cosa que valga lo mismo en el papel.
+
+En el volumen 6 hay once versiones, de P0 a P10. P0 mira todas las parejas. P1 reparte las partículas en una rejilla y cada una mira solo a las que tiene cerca. Las siguientes cambian cómo están los datos en la memoria, quitan saltos, usan AVX-512 y reparten el trabajo entre hilos. Para la GPU se parte de P1. Lo que añaden las otras está pensado para una CPU, y aquí el SIMD y los hilos los pone la máquina.
+
+## Una huella para compararlas
+
+<Desarrolla tema="los-mismos-bits" />
+
+Para comparar dos cajas se escribe una línea por partícula, por orden de identificador, con los bits de sus cuatro números en hexadecimal. Son 4 líneas si hay 4 partículas:
+
+<Salida ejemplo="particulas/modelo" paso="cuatro" />
+
+Con 4096 no apetece leerlas, y se resumen con SHA-256. Si cambia un solo bit de una sola partícula, el resumen es otro. Esta es la huella de 4096 partículas después de 100 pasos, calculada por el programa en C:
+
+<Salida ejemplo="particulas/modelo" paso="huella" />
+
+Y esta, por la GPU:
+
+<Salida ejemplo="particulas-en-gpu/caja" paso="huella" />
+
+Son 100 pasos en los que cada partícula ha sumado los empujones de sus doce vecinas, más de cuatro millones de empujones, y no se ha movido un bit.
+
+Se puede conseguir porque la norma de la coma flotante dice cuál es el resultado de sumar, restar, multiplicar, dividir y sacar una raíz, hasta el último bit. Tiene que ser el número exacto redondeado al `float` más cercano, y si hay dos a la misma distancia, la norma dice cuál. Un `float` sumado en una GPU de NVIDIA da lo mismo que en una CPU de AMD. Los senos y las exponenciales no entran en esa regla, y cada biblioteca los redondea como puede <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§5.6.1.8" />. Nuestro modelo no los usa.
+
+Queda que las dos máquinas hagan las mismas operaciones en el mismo orden. Se puede perder de tres maneras. Las vecinas se suman en otro orden, el compilador cambia las operaciones, o la GPU convierte en cero los números muy pequeños, los denormales. Lo último solo pasa con las opciones `-ftz=true` y `-use_fast_math` <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§5.6.3" />, y basta con no ponerlas. De las otras dos trata medio capítulo.
+
+La huella ahorra discusiones. Cuando la versión nueva da otro número, no hay que decidir si una diferencia de una millonésima es mucho o poco. Hay algo que no se está haciendo igual, y se busca hasta encontrarlo.
+
+## Cada partícula en su celda
+
+<Desarrolla tema="construir-la-rejilla-en-paralelo" />
+
+La rejilla tiene celdas de lado 1, lo mismo que alcanza la fuerza. Las que pueden empujar a una partícula están en su celda o en las ocho de alrededor. Para recorrerlas hace falta que las partículas estén agrupadas por celda y saber dónde empieza cada grupo. A eso se le llama <Define id="lista-de-celdas">lista de celdas</Define>.
+
+En la CPU se cuentan las de cada celda, se suman las cuentas y se reparte cada partícula a su sitio. Es un bucle detrás de otro, y en el último cada partícula mira cuántas de su celda ha habido antes. Una lección de Carnegie Mellon pone este mismo problema en una GPU, con un millón de puntos y solo 16 celdas, y prueba cinco soluciones <F id="17-2023-cmu-15418-lec08-perf2" en="págs. 55 a 61" />:
+
+1. Un hilo por celda, que recorre los puntos y se queda con los suyos. Son 16 hilos en una máquina que quiere miles, y cada uno lee el millón de puntos.
+2. Un hilo por punto, y un cerrojo para todas las listas. Los hilos se pasan el tiempo esperando.
+3. Un cerrojo por celda. Esperan 16 veces menos.
+4. Una rejilla para cada bloque de hilos, y al final se juntan. Casi no hay espera, y hay que guardar y juntar muchas rejillas.
+5. Calcular la celda de cada punto, ordenar los puntos por celda y buscar dónde empieza cada una. No hay cerrojos ni listas.
+
+La nuestra es la quinta. El primer kernel calcula la celda, un hilo por partícula, sin que ninguno necesite nada de los demás:
+
+<Codigo ejemplo="particulas-en-gpu/caja" archivo="caja.cuh" region="celdas" />
+
+`celda` y `quien` son dos vectores, el número de celda y el número de la partícula. Se ordenan juntos por la celda, y después `quien` dice de dónde hay que traer cada partícula. De eso se encarga el tercer kernel, que copia sus cinco números al sitio nuevo. Queda buscar los principios, con otro hilo por partícula:
+
+<Codigo ejemplo="particulas-en-gpu/caja" archivo="caja.cuh" region="inicios" />
+
+Cada hilo compara su celda con la de la partícula anterior. Si son iguales no escribe nada. Si ha cambiado, ahí empieza una celda, y también las que haya en medio, que están vacías. Hay un hilo de más, el `n`, que apunta el final. Con seis partículas en las celdas 0, 0, 2, 2, 2 y 5 de una rejilla de siete, `inicio` queda así:
+
+<Comparativa titulo="Seis partículas en siete celdas">
+
+| Celda | 0 | 1 | 2 | 3 | 4 | 5 | 6 | final |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `inicio` | 0 | 2 | 2 | 5 | 5 | 5 | 6 | 6 |
+| Quién lo escribe | hilo 0 | hilo 2 | hilo 2 | hilo 5 | hilo 5 | hilo 5 | hilo 6 | hilo 6 |
+
+</Comparativa>
+
+Las partículas de la celda 2 van de la 2 a la 4, porque la 3 empieza en 5. Las de la celda 3 van de la 5 a la 4, o sea, ninguna. Y a cada casilla de `inicio` le escribe un solo hilo, así que tampoco aquí hacen falta atómicos.
+
+## Las que empatan tienen que seguir en su orden
+
+<Desarrolla tema="una-ordenacion-estable" />
+
+En una celda hay unas cuatro partículas, y al ordenar por celda empatan. A la simulación le da igual cuál vaya antes. A los bits, no. El orden de las partículas en la memoria es el orden en que se suman los empujones, y `(a + b) + c` no siempre da el mismo `float` que `a + (b + c)`.
+
+Para ver cuánto importa hemos ordenado las partículas empezando por la última, de modo que las de cada celda salen del revés:
+
+<Salida ejemplo="particulas-en-gpu/caja" paso="al-reves" />
+
+Los empujones son los mismos y las cuentas también. Solo cambia por cuál se empieza, y después de un paso dos de cada tres partículas ya son distintas.
+
+En la CPU, el reparto mira las partículas de la primera a la última y las va dejando en su celda, y las que empatan conservan el orden que traían. Es una <T id="ordenacion-estable">ordenación estable</T>. En la GPU no hemos escrito la ordenación. Es la de CUB, la biblioteca de NVIDIA que <C id="bibliotecas-de-gpu">ya conoces</C> <F id="17-2026-nvidia-cccl-overview" en="§Overview" />, y la cabecera que se instala con CUDA dice que también es estable:
+
+<Codigo ejemplo="particulas-en-gpu/caja" archivo="ordenar.cu" region="ordenar" />
+
+Un reparto por recuento y un <C id="scan-e-histograma">radix sort</C> en paralelo no se parecen en nada por dentro. Pero si una ordenación es estable, su resultado está decidido del todo. Manda la celda, y a igual celda, el puesto que se tenía. Solo hay una manera de colocarlas que cumpla las dos cosas, y los dos algoritmos llegan a ella.
+
+El `bits` del final es para que trabaje menos. Un radix sort va mirando la clave por trozos de unos cuantos bits. Con un millón de partículas las celdas van de la 0 a la 262 143, y con 19 bits de los 32 sobra para escribir cualquiera. Los otros son ceros y no hace falta pasar por ellos.
+
+## Un hilo por partícula
+
+<Desarrolla tema="un-hilo-por-particula" />
+
+El último kernel suma los empujones y mueve. Cada hilo lleva una partícula y hace lo mismo que el bucle de la CPU:
+
+<Codigo ejemplo="particulas-en-gpu/caja" archivo="caja.cuh" region="fuerzas" />
+
+Mira las nueve celdas en tres tramos, uno por fila. Las celdas están numeradas por filas, y las partículas, ordenadas por el número de celda. Las de tres celdas seguidas de una fila están seguidas en la memoria, y basta con saber dónde empieza la primera y dónde acaba la última. El orden es el de antes, por filas de abajo arriba y dentro de cada fila de izquierda a derecha, y la huella no cambia.
+
+De las partículas que mira, poco más de un tercio están lo bastante cerca. Las otras se descartan en el `if`. Con cuatro por celda, las nueve celdas tienen 36, y con ella misma salen unas 37 de media. Pero unos hilos tienen más que otros, y los 32 de un <T id="warp">warp</T> no acaban hasta que acaba el último:
+
+<Salida ejemplo="particulas-en-gpu/caja" paso="warps" />
+
+El que más tiene mira unas 44, y los demás lo esperan. Se aprovecha el 84 % de los carriles. Si las partículas no estuvieran ordenadas sería el 74 %. Al ordenarlas, los hilos de un warp llevan partículas que están juntas en la caja, y sus alrededores se parecen.
+
+Eso mismo ayuda con la memoria, y ahí se nota más. Dos hilos vecinos leen casi las mismas `x`, una posición más allá o más acá. Las 32 lecturas de un warp caen en unas pocas líneas de caché, y casi siempre las acaba de pedir otro.
+
+Escribir en `a` y leer de `de` también es a propósito. Ninguna partícula se mueve sobre los datos que otras están leyendo. Con un solo juego de vectores, un hilo rápido cambiaría su `x` mientras una vecina la necesita todavía, y el resultado dependería de quién llega antes.
+
+## En qué se va el tiempo
+
+<Desarrolla tema="donde-va-el-tiempo-de-un-paso" />
+
+Un paso son cinco kernels, uno detrás de otro:
+
+<Codigo ejemplo="particulas-en-gpu/caja" archivo="caja.cuh" region="paso" />
+
+<Lamina id="lam-un-paso-en-la-gpu" recorrido="un-paso" />
+
+Los hemos medido uno a uno, con marcas que pone la propia GPU. Con un millón de partículas, el primer paso tarda bastante más que los demás. El trabajo es el mismo, las mismas partículas y casi las mismas vecinas.
+
+<Predice id="el-primer-paso" pregunta="¿En cuál de los cinco kernels se pierde ese tiempo de más?">
+  <Opcion>En el que ordena, porque en el primer paso están todas desordenadas</Opcion>
+  <Opcion correcta>En el que copia cada partícula a su sitio nuevo</Opcion>
+  <Opcion>En el que suma las fuerzas</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="particulas-en-gpu/caja" paso="fases" />
+
+Con 1 048 576 partículas, `reunir` tarda el doble en el primer paso.
+
+  </Respuesta>
+</Predice>
+
+Un radix sort da las mismas pasadas estén como estén los datos, y con un millón ordenar cuesta igual las dos veces. (En las filas de 131 072 no, y no hemos averiguado por qué.) La diferencia está en `reunir`. Al empezar, cada partícula está en cualquier sitio de la caja, y el hilo que llena la casilla 0 y el que llena la 1 van a buscar a sitios que no tienen nada que ver. Cada carril toca una línea de caché distinta, y de ella usa 4 bytes. En los pasos siguientes las partículas ya están casi en orden, porque en 7,8 milésimas de segundo muy pocas cambian de celda. Los 32 carriles leen casi seguido.
+
+Aun así tarda casi tanto como el de las fuerzas, y hace muy poco. Por cada partícula lee 24 bytes y escribe 20, que con un millón son 46 MB. En 0,172 milisegundos son 268 GB/s, y <C id="ocupacion-y-techos">la memoria</C> de esta tarjeta da 256. Sale un poco más porque una parte no llega a ir a la memoria. La lista con el orden nuevo la acaba de escribir la ordenación, son 4 MB y cabe en la L2. Copiando lo mismo no se puede ir mucho más deprisa.
+
+Y se puede copiar menos. Las vecinas solo leen `x` e `y`. La velocidad y el identificador los lee cada hilo una vez, los suyos, y los puede ir a buscar a su sitio viejo cuando los necesite:
+
+<Codigo ejemplo="particulas-en-gpu/caja" archivo="solo-posiciones.cu" region="reunir" />
+
+<Codigo ejemplo="particulas-en-gpu/caja" archivo="solo-posiciones.cu" region="mover" />
+
+<Salida ejemplo="particulas-en-gpu/caja" paso="solo-posiciones" />
+
+`reunir` baja a la cuarta parte, el kernel de las fuerzas tarda solo un poco más y la huella es la de siempre. El paso entero queda cerca de una quinta parte más corto. Lo primero que uno mira es el kernel de las fuerzas, que es donde están las cuentas, y el tiempo que sobraba estaba en el que solo copia.
+
+Con pocas partículas la tabla cuenta otra cosa. De 16 384 a 131 072 hay ocho veces más trabajo, y en la fila de los demás el paso tarda lo mismo. Con las primeras se va casi todo en lanzar cinco kernels y las pasadas de la ordenación. La tarjeta tiene sitio para 55 296 hilos a la vez y no llega a llenarse.
+
+## Lo que cuestan las copias
+
+<Desarrolla tema="tiempos-totales-con-copias" />
+
+Las partículas nacen en la CPU, y alguien querrá verlas al final. Hay que subirlas y volverlas a bajar por <C id="cruzar-el-bus">el bus</C>. Son 20 bytes cada una, 21 MB con un millón:
+
+<Salida ejemplo="particulas-en-gpu/caja" paso="copias" />
+
+Subirlas cuesta como dos o tres pasos, y bajarlas, otro tanto. Si después se dan mil pasos no se nota. Si se da uno, la mayor parte de lo que se paga son las copias.
+
+Lo malo es necesitarlas en cada paso, para dibujarlas o para guardar la película entera. Aunque solo se bajen `x` e `y`, que son 8 MB, el paso pasa a tardar el doble, porque la GPU espera a que acabe la copia para empezar con el siguiente.
+
+No tiene por qué esperar. Los cuatro primeros kernels solo leen `p`, y el que la cambia es el quinto. Mientras se ordena el paso siguiente se puede estar copiando el anterior, con las copias en otro <T id="stream-cuda">stream</T> y dos avisos:
+
+<Codigo ejemplo="particulas-en-gpu/caja" archivo="copias.cu" region="a-la-vez" />
+
+`movidas` dice que las partículas están en su sitio y se pueden copiar, y `copiadas`, que se pueden volver a mover. Con eso se recupera más de la mitad de lo que se perdía. Lo que falta es que la copia dura más que los cuatro kernels, y el quinto se queda esperándola un rato.
+
+## Más rápida que qué
+
+<Desarrolla tema="contra-que-cpu-se-compara" />
+
+Un paso con un millón de partículas son 0,55 milisegundos, medio nanosegundo por partícula. ¿Es mucho o es poco? Hace falta otro programa al lado, y según cuál se elija saldrá cualquier cosa.
+
+En 2010, un grupo de Intel miró de dónde salían los artículos que prometían entre 10 y 1000 veces más velocidad en una GPU. Cogieron catorce problemas y los trabajaron igual de bien en las dos máquinas, un Core i7 de cuatro núcleos y una GTX 280. La GPU ganó por 2,5 de media, y en dos de los problemas perdió <F id="17-2010-lee-debunking-100x-gpu-cpu-isca" en="págs. 451 y 455" />. Uno de esos dos era ordenar. Conviene saber quién lo firma, porque Intel vendía la CPU. También es verdad que no contaron las copias, y contarlas le habría dado más ventaja a la CPU.
+
+Para que nuestra comparación valga hay que decir cuatro cosas.
+
+- Qué versión corre en la CPU. P1 con un hilo es el mismo algoritmo que el de la GPU y no usa ni la décima parte de la máquina. P1 repartida entre los ocho núcleos es P8. La que de verdad compite es P9, con los ocho núcleos y AVX-512.
+- Cuántas partículas hay. Con 16 384, la GPU está medio vacía y a la CPU le caben en la caché. Con un millón es al revés.
+- Con qué densidad. Con el doble de partículas por celda, cada una mira el doble, y el kernel de las fuerzas pesa más que los otros. Es el que mejor se le da a la GPU.
+- Si las copias están dentro.
+
+Se puede saber además lo que cabe esperar, sin medir nada. Los ocho núcleos Zen 4 de este portátil pueden hacer 32 operaciones con `float` por ciclo cada uno, si todas son multiplicaciones con suma <F id="amd-2023-sog-zen4-57647" en="§2.11.1" />. A 4 GHz son un billón por segundo, y la GPU <C id="multiplicar-matrices">puede hacer 22,9</C>. Entre dos programas que aprovecharan del todo las dos máquinas, la diferencia sería de unas 22 veces. Eso si no hiciera falta leer nada. En las partes que solo mueven datos manda la memoria, y la de la tarjeta le saca mucha menos ventaja a la del portátil.
+
+Si alguien anuncia que su simulación va 200 veces más rápida, no hace falta suponer que miente. Seguramente ha comparado con un solo núcleo que hacía las cuentas de una en una. En <C id="particulas-en-cpu">el capítulo de la CPU</C> hay una tabla con lo que gana cada versión sobre la primera, para hacerse una idea.
+
+## Multiplicar y sumar de una vez
+
+<Desarrolla tema="la-fma-que-rompe-la-igualdad" />
+
+Falta explicar las casi 12 000 partículas del principio. El kernel de las fuerzas está lleno de productos seguidos de una suma, y la GPU tiene una instrucción que hace las dos cosas, la <T id="fma">FMA</T>. Gasta la mitad y redondea una sola vez, al final:
+
+<Codigo ejemplo="particulas-en-gpu/fma" archivo="redondeos.c" region="redondeos" />
+
+<Salida ejemplo="particulas-en-gpu/fma" paso="redondeos" />
+
+El resultado con FMA suele estar más cerca del bueno. Aquí lo está. Pero son dos números distintos, y a partir de ahí las dos simulaciones van por caminos distintos.
+
+Nosotros no hemos escrito ninguna FMA. Es `nvcc` quien ve un producto y una suma y los junta. Se llama <Define id="contraccion-fma">contracción</Define>, y lo hace salvo que se le diga que no <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§5.6.1.5" />. Este trozo de la fuerza tiene cuatro productos, una suma y una resta:
+
+<Codigo ejemplo="particulas-en-gpu/fma" archivo="fuerza.cu" region="fuerza" />
+
+De serie, `nvcc` saca este PTX:
+
+<Salida ejemplo="particulas-en-gpu/fma" paso="de-serie" />
+
+Y con `--fmad=false`, este otro:
+
+<Salida ejemplo="particulas-en-gpu/fma" paso="sin-juntar" />
+
+El segundo es una copia de lo que está escrito. En el primero, `dx * dx` y la suma se han convertido en una `fma`, y `dy * dy` se ha quedado fuera porque ya no hay con quién juntarlo. También podría haber sido al revés, y habría dado otros bits.
+
+<RayosX id="rx-fma-o-no" />
+
+En la CPU pasa igual. GCC también junta si se le deja, y para que no lo haga hay que pedirle `-ffp-contract=off` <F id="04-especificacion-2025-gcc-optimize-strict-aliasing" en="«-ffp-contract»" />. Si se deja que junten los dos, el programa en C da esta huella:
+
+<Salida ejemplo="particulas/modelo" paso="con-fma" />
+
+Y la GPU, esta otra:
+
+<Salida ejemplo="particulas/gpu" paso="con-fma" />
+
+Son iguales. Los dos compiladores han elegido las mismas parejas, y uno podría pensar que entonces no hay que tocar ninguna opción. Pero nadie les obliga a elegir igual. En un ejercicio del final está esta misma fuerza metida en otro bucle, y casi la mitad de las sumas salen distintas en las dos máquinas.
+
+Hay dos maneras de no depender de la suerte. Una es que no junte ninguno, que es lo que hacemos aquí. La otra es escribir las FMA a mano con `fmaf`, las mismas en los dos programas, y así los bits coinciden y además se aprovecha la instrucción.
+
+En esta simulación, quitar la FMA cuesta poco. Esto tarda el kernel de las fuerzas con un millón de partículas, sin ella y con ella:
+
+<Salida ejemplo="particulas-en-gpu/caja" paso="fases-con-fma" />
+
+Buena parte de ese tiempo se va en traer los datos, y eso no cambia. En un kernel que esté todo el rato multiplicando y sumando, como <C id="multiplicar-matrices">el de las matrices</C>, costaría la mitad de la velocidad.
+
+## Un bit cambiado lo acaba cambiando todo
+
+<Desarrolla tema="caos-y-tolerancias" />
+
+Hasta aquí parece que la diferencia es siempre de una millonésima. Para ver qué pasa con el tiempo hemos cambiado un bit, el último de la `x` de la partícula 0, y nada más:
+
+<Codigo ejemplo="particulas-en-gpu/caja" archivo="avanza.cu" region="un-bit" />
+
+Las dos cajas las mueve el mismo programa, con los mismos kernels. Esto es lo que hay de una a otra:
+
+<Salida ejemplo="particulas-en-gpu/caja" paso="crece" />
+
+En el primer paso se enteran las doce vecinas. Cada una empuja a las suyas un poco distinto, y la diferencia va saltando de una a otra. A los 300 pasos ha llegado a la cuarta parte de la caja, y alguna partícula ya está a media celda de donde estaría. A los 1000 son casi todas, y alguna está a casi media caja de su pareja.
+
+Es lo que hace un choque. Si dos bolas se dan un poco más de lado, salen en direcciones bastante distintas, y en el choque siguiente la diferencia es mayor. Cada pocos pasos se multiplica por algo, y una cantidad que se multiplica acaba siendo grande por pequeña que fuera al empezar. A los sistemas que hacen esto se les llama caóticos, y el tiempo atmosférico es uno.
+
+<Instrumento id="ins-particulas-cpu-y-gpu" />
+
+Con 3000 pasos, entonces, no tiene sentido preguntar si la partícula 0 está en su sitio. No hay un sitio bueno. La caja de verdad, si la hubiera, tampoco empezaría con esos `float` exactos. Se compara lo que no depende de cada choque:
+
+<Salida ejemplo="particulas-en-gpu/caja" paso="medias" />
+
+Las tres cajas tienen todas las partículas en otro sitio, y las tres se parecen. La altura media es la misma con un error del uno por ciento, y la energía también. Si con FMA la altura saliera 15, habría un fallo.
+
+De modo que hay dos maneras de comprobar un programa como este, y sirven para cosas distintas. La huella pide los mismos bits, vale para cualquier número de pasos y encuentra fallos muy pequeños, pero obliga a sumar en el mismo orden y a hacer las mismas operaciones. Las medias valen para cualquier versión, incluida la que sume en otro orden, y no ven un error que las mueva menos de lo que se mueven solas. Una tolerancia partícula a partícula, «que ninguna esté a más de 0,001», solo tiene sentido con pocos pasos. Aquí deja de tenerlo en algún momento entre el 100 y el 300.
+
+Por eso conviene tener al menos una versión que dé los mismos bits, aunque luego se use otra. Con ella se sabe que el algoritmo está bien pasado, y lo que cambie después ya tiene una causa conocida.
+
+## Todas contra todas
+
+<Desarrolla tema="todos-los-pares-con-teselas" />
+
+En 2007, con CUDA recién salido, Lars Nyland, Mark Harris y Jan Prins hicieron una simulación de estrellas. La gravedad no se acaba a ninguna distancia, y calcularon todas las parejas. La GeForce 8800 GTX hacía más de 10 000 millones por segundo, más de 200 GFLOP/s <F id="17-2007-nyland-harris-prins-nbody-cuda" en="§31.1" />.
+
+La cuenta de una pareja necesita la posición de las dos. Con 16 384 estrellas, cada hilo tiene que leer 16 384 posiciones, y son demasiadas para traerlas de la memoria de la tarjeta una vez por hilo. Cortaron el cuadrado de parejas en teselas. Los 256 hilos de un bloque traen 256 posiciones a la memoria compartida, una cada uno, y luego cada hilo las usa todas:
+
+<Codigo ejemplo="particulas-en-gpu/caja" archivo="todas.cu" region="teselas" />
+
+De la memoria de la tarjeta se leen 256 posiciones y salen 65 536 parejas. La primera barrera espera a que estén todas, y la segunda, a que nadie las siga leyendo cuando empieza la tesela siguiente. Es la idea de <C id="programar-por-teselas">las teselas</C> de las matrices, diez años antes.
+
+Le hemos puesto nuestra fuerza, y al lado, el mismo bucle leyendo directamente de la memoria global:
+
+<Salida ejemplo="particulas-en-gpu/caja" paso="todas" />
+
+La tesela gana, pero por poco. Las GPU de ahora tienen una L1, los warps de un SM piden casi las mismas posiciones casi al mismo tiempo, y la caché puede hacer sola buena parte de lo que en 2007 se escribía a mano. Dieciséis años después, la GPU de un portátil hace unas sesenta veces más parejas por segundo que aquella, aunque las nuestras son más sencillas de calcular.
+
+Y no sirve de nada, porque la rejilla tarda casi mil veces menos. Con 262 144 partículas hay 69 000 millones de parejas, y casi ninguna se toca. La rejilla mira diez millones. Si la fuerza se acaba pronto, lo primero es no mirar las que están lejos. Si no se acaba nunca, como la de las estrellas, se juntan las lejanas y se tratan como si fueran una sola. Es lo que hace el método de Barnes y Hut, y las parejas exactas se dejan para las cercanas.
+
+Por cierto, P0, la versión de la CPU que mira todas las parejas, da otra huella que P1, porque suma en otro orden. La de las teselas da la de P0.
+
+## Cada pareja una sola vez
+
+<Desarrolla tema="la-tercera-ley-en-la-gpu" />
+
+Si una partícula empuja a otra, la otra la empuja con la misma fuerza y en sentido contrario. Es la tercera ley de Newton, y nuestro kernel la desaprovecha. Calcula cada empujón dos veces, una en cada hilo. P10 los calcula una vez en la CPU, mirando solo hacia delante, y apunta el resultado en las dos partículas.
+
+En la GPU, la otra partícula es de otro hilo, que puede estar sumando en ella ahora mismo. Hace falta un <C id="comunicacion-entre-hilos-de-gpu">atómico</C>:
+
+<Codigo ejemplo="particulas-en-gpu/caja" archivo="parejas.cu" region="parejas" />
+
+Son la mitad de parejas. Lo hemos medido con un millón de partículas, y hemos repetido veinte veces los mismos diez pasos:
+
+<Salida ejemplo="particulas-en-gpu/caja" paso="parejas" />
+
+Tarda más del triple. (El kernel de las nueve celdas salía en la otra tabla a 0,19. Es el mismo, y repitiéndolo hemos visto desde 0,16 hasta 0,22.) Calcular un empujón son una docena de operaciones con datos que ya están en el hilo, y es lo que mejor se le da. El atómico hay que mandarlo a la L2, y escribe en una partícula que casi nunca es la misma que la de los otros carriles. Se ha cambiado algo barato por algo caro.
+
+Además se han perdido los bits. Los atómicos llegan en el orden en que llegan, y de veinte ejecuciones han salido veinte resultados distintos. Con esta versión la huella ya no sirve, ni siquiera contra ella misma. Y aunque llegaran siempre igual, un `atomicAdd` de `float` en la memoria global convierte en cero los denormales, se compile como se compile <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§5.6.3" />.
+
+Se puede hacer sin atómicos, coloreando las celdas. Se reparten en grupos de manera que dos celdas del mismo grupo no tengan vecinas en común, y se lanza un kernel por grupo. Las que trabajan a la vez no escriben en las mismas partículas. El resultado vuelve a ser siempre el mismo, aunque no el de P1, porque se suma en otro orden. A cambio hay muchos más lanzamientos, y cada uno con menos trabajo. No lo hemos medido. Con una fuerza tan fácil de calcular, lo normal es que no compense, y con una que costara cien veces más podría salir al revés.
+
+## Del kernel a la pantalla
+
+<Desarrolla tema="repartir-con-la-cpu-y-dibujar" />
+
+A 60 imágenes por segundo hay 16,7 milisegundos para cada una. Con un millón de partículas caben más de veinte pasos, y sobra. Pero para dibujarlas, el programa de siempre baja las posiciones a la CPU y se las vuelve a dar a la tarjeta para que las pinte. Las posiciones hacen un viaje de ida y vuelta por el bus para acabar a unos centímetros de donde estaban, o ni eso.
+
+CUDA y las bibliotecas de dibujo pueden usar el mismo búfer. Con OpenGL se crea el búfer de vértices, se registra una vez con `cudaGraphicsGLRegisterBuffer` y en cada imagen se le pide un puntero, se escribe en él con un kernel y se devuelve antes de pintar <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§4.22.1" />. Con Vulkan la memoria la crea Vulkan y CUDA la importa, y también se pueden compartir los avisos de que uno ha acabado y le toca al otro <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§4.22.2" />. Por el bus no pasa ninguna partícula. Es lo mismo que buscaba <C id="dibujo-dirigido-por-gpu">el dibujo dirigido por la GPU</C>, que la escena viva en la tarjeta y la CPU solo dé órdenes.
+
+Se paga con otra clase de complicación. Mientras CUDA tiene el búfer, el dibujo no lo puede tocar, y si alguien lo toca el resultado no está definido. Hay que pedirlo y devolverlo en cada imagen, y registrarlo es caro, así que se hace una vez al empezar.
+
+A la CPU le quedan las cosas que ocurren una vez, como leer el ratón, decidir cuántos pasos tocan en esta imagen y escribir en el disco. También le puede quedar la simulación entera. Con unos miles de partículas la GPU se pasa el tiempo lanzando kernels, y los datos caben en la caché de un núcleo. Partir una misma caja entre las dos es más difícil. En cada paso hay que pasarse las partículas de la frontera, igual que <C id="varias-gpu">entre dos GPU</C>, y las dos tienen que acabar a la vez. Con una caja que cabe de sobra en la tarjeta, la CPU ayudaría en muy poco.
+
+## Ejercicios
+
+<Ejercicio id="inicio-a-mano" titulo="Los inicios, a mano" tipo="lapiz">
+
+Una caja de 3 × 3 celdas tiene ocho partículas. Después de ordenar, sus celdas son 1, 1, 1, 4, 5, 5, 7 y 7. Escribe el vector `inicio`. Una partícula de la celda 4, que es la del centro, ¿qué tres tramos recorre? ¿Y una de la celda 0?
+
+<Pista>
+
+`inicio` tiene diez casillas. La fila de abajo son las celdas 0, 1 y 2.
+
+</Pista>
+
+<Solucion>
+
+`inicio` es 0, 0, 3, 3, 3, 4, 6, 6, 8, 8. La celda 1 empieza en 0 y acaba en 3. La 6 está vacía y empieza donde la 7.
+
+La del centro recorre las tres filas enteras. Son los tramos de 0 a 3, de 3 a 6 y de 6 a 8, sin contar el final de cada uno. Con eso ve las ocho partículas.
+
+La de la celda 0 está en una esquina. Mira las celdas 0 y 1, que van de 0 a 3, y las 3 y 4, que van de 3 a 4. Son dos tramos, porque debajo no hay fila.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="cuatro-millones" titulo="Cuatro millones, y verlas todas" tipo="lapiz">
+
+Con 4 194 304 partículas, el paso tarda unas cuatro veces más que con un millón. ¿Cuánto tarda bajar `x` e `y` por un bus que da 13,4 GB/s? Quieres enseñar las posiciones después de cada paso. ¿Compensa hacer las copias mientras se ordena? ¿Y bajarlas en dos `short` en lugar de dos `float`?
+
+<Pista>
+
+Son 8 bytes por partícula. Los cuatro primeros kernels, que no escriben en `p`, son unos dos tercios del paso.
+
+</Pista>
+
+<Solucion>
+
+Son 33,6 MB, 2,5 milisegundos. El paso tarda unos 2,2, y uno detrás de otro serían 4,7.
+
+Los cuatro primeros kernels duran alrededor de 1,5 milisegundos. La copia tapa ese rato y todavía le falta 1, que el quinto kernel pasa esperando. El paso queda en unos 3,2, y sí compensa.
+
+Con `short` la copia baja a la mitad, 1,25 milisegundos, y cabe entera mientras se ordena. El paso vuelve a tardar casi lo de siempre. Hace falta un kernel que convierta las posiciones, y se pierde precisión. En una pantalla de 4000 píxeles, los 65 536 valores de un `short` sobran.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="fma-a-mano" titulo="La misma FMA en las dos máquinas" tipo="codigo">
+
+Escribe `empujar` con `fmaf` de forma que dé los mismos bits en la CPU y en la GPU, sin tener que pasarle `--fmad=false` a `nvcc` ni `-ffp-contract=off` a GCC. ¿Cómo compruebas que el compilador no junta nada por su cuenta?
+
+<Pista>
+
+No puede quedar ningún producto seguido de una suma fuera de las `fmaf`.
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="particulas-en-gpu/explicita" archivo="explicita.cu" region="empujar" />
+
+Los productos que quedan sueltos, `dy * dy` y los de `f`, van a parar a una `fmaf` o a otro producto. `1.0f - r2` es una resta, y `r2` sale de una `fmaf`, así que tampoco hay nada que juntar.
+
+La comprobación es ejecutarla en las dos máquinas con las opciones de serie y comparar los bits:
+
+<Salida ejemplo="particulas-en-gpu/explicita" paso="comparar" />
+
+Esta versión no da la huella de P1. Es otro programa, con otros redondeos, y habría que darle la suya. Si la CPU no tiene la instrucción, `fmaf` da el mismo resultado llamando a una función que tarda mucho más.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="cuando-se-separan" titulo="Cuándo se separan" tipo="instrumento">
+
+En el instrumento, mira cuántos pasos pasan hasta que una partícula cualquiera está a más de una décima de su pareja. Después empieza con más partículas y vuelve a mirarlo. ¿Depende mucho de cuántas haya? ¿Qué pasa con las medias?
+
+<Pista>
+
+La diferencia tiene que ir pasando de vecina a vecina, pero en todas partes hay alguna que ya era distinta desde el primer paso.
+
+</Pista>
+
+<Solucion>
+
+Con la contracción casi todas las partículas son distintas desde el principio, y cada una se va separando en los choques que tiene cerca. Con 32 partículas pasan unos 300 pasos hasta que una está a más de una décima, y con 1024, unos 200. Es un poco antes porque hay más partículas entre las que buscar la primera. Lo que se empujan las vecinas es lo mismo en una caja que en otra.
+
+Las medias se siguen pareciendo, y más cuantas más partículas hay. Después de 2000 pasos, con 32 la altura media puede cambiar hasta una quinta parte de un programa a otro. Con 1024 cambia un uno por ciento.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="doscientas-veces" titulo="Doscientas veces más rápida" tipo="diseno">
+
+Un compañero ha pasado a CUDA una simulación de granos de arena y ha escrito en el informe «200× sobre CPU». Prepara lo que le preguntarías antes de creértelo, y qué tres números tendría que añadir al informe.
+
+<Pista>
+
+Mira lo que puede dar cada máquina, y piensa qué no ha contado.
+
+</Pista>
+
+<Solucion>
+
+Lo primero, qué programa era el de la CPU. Si es el original, de un hilo y sin vectorizar, hay que decirlo, y poner al lado uno que use todos los núcleos. Si la CPU puede hacer un billón de operaciones por segundo y la GPU veintitrés, 200 no puede salir de comparar dos programas igual de cuidados.
+
+Después, si los dos usan el mismo algoritmo. Puede que al pasarlo a CUDA haya puesto una rejilla que el original no tenía, y entonces la mayor parte de la mejora es de la rejilla y la CPU también se la merece.
+
+También preguntaría con cuántos granos, si las copias están dentro del tiempo, si los dos usan `float` y cómo sabe que calculan lo mismo.
+
+Al informe le faltan el tiempo de la GPU con las copias, el tiempo de la mejor versión de CPU con todos sus núcleos y una prueba de que los resultados coinciden, con los mismos bits si puede ser y con las medias si no. Con los tiempos en milisegundos, cada uno puede calcular la proporción que le interese.
+
+</Solucion>
+
+</Ejercicio>

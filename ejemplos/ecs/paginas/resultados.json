@@ -1,0 +1,29 @@
+{
+  "id": "ecs/paginas",
+  "huella": "5dcd71c2044b08f3e11fd95d4e7ac06a7ba1d398352b91fc4471913c4e38a4db",
+  "huellas": {
+    "manifiesto": "1eb129e9286ae91d300e4b8ac6cb91f894f4039ceb15dfe00a64b9d6bf6736d9",
+    "archivos": [
+      {
+        "nombre": "paginas.cpp",
+        "huella": "9be01c9841695e511f4ab1b6f60a52fef033149e5dc8653523c1706d5413f34f"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T12:58:23.165Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "contar",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror paginas.cpp -o paginas && ./paginas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "lo tiene                    entero   por páginas   (KiB)\nsolo la última               39062           277\nlas últimas 1000             39062           552\nuna de cada mil              39062         39100\ntodas                        39062         39300\n",
+      "errores": ""
+    }
+  ]
+}

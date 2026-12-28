@@ -1,0 +1,53 @@
+{
+  "id": "indices-de-texto/libro",
+  "huella": "63967d81f85d71070610bde370f8bbfdc4799527345334be56d4926d9732c19a",
+  "huellas": {
+    "manifiesto": "2b1dbf59b3e97c1ad2b384637c33dc0a0a7984a5508fd0181e459b3647bb72ee",
+    "archivos": [
+      {
+        "nombre": "libro.txt",
+        "huella": "240874cb558fd5307f79596fbc7dc12dd77e92ca75ed34a8edb4f308d9e9b478"
+      },
+      {
+        "nombre": "palabras.py",
+        "huella": "97fc0ceee391d2f71e843388511bb1b559d8b355010cad7001d9f68a80a5cbab"
+      },
+      {
+        "nombre": "rachas.py",
+        "huella": "9d7b9073b51632f6936e5653c253b5c74e626fa8d76c343be18bdb2d4e9555a9"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T16:27:39.508Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "palabras",
+      "orden": "python3 palabras.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "365 párrafos y 2524 palabras distintas\n\n              el índice  de verdad\n«servidor»           76         76\n«servid»             76         76\n«ervidor»             0         76\n«os serv»             0         23\n",
+      "errores": ""
+    },
+    {
+      "id": "agrupadas",
+      "orden": "python3 rachas.py agrupadas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "los 39 finales que empiezan por «uer», y algunos:\n  L: ffffffffffffffffffcccccqqqcppssppppffqq\n  f | uera cuando no toca pisaría una ca…\n  f | uera hay un solo sitio, y por dent…\n  f | uera, así que no copia nada y se l…\n  c | uerda es la salida. Dos de cada cu…\n  q | uerer quitar uno de fiabilidad, qu…\n  s | uerte.…\n  f | uerza sale 0 cuando la partícula e…\n",
+      "errores": ""
+    },
+    {
+      "id": "medidas",
+      "orden": "python3 rachas.py medidas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                            el libro  revuelto    ACGT\nletras                        112627    112627  112627\nrachas                        111818    103950   84630\nrachas al transformarlo        51817    103889   84592\nbits por letra\n  sabiendo 0 de delante         4.34      4.34    2.00\n  sabiendo 1 de delante         3.22      4.31    2.00\n  sabiendo 2 de delante         2.45      4.01    2.00\n  sabiendo 3 de delante         1.81      2.83    2.00\n  con zlib                      2.84      5.02    2.37\n  con bzip2                     2.31      4.94    2.20\n",
+      "errores": ""
+    }
+  ]
+}

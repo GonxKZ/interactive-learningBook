@@ -1,0 +1,37 @@
+{
+  "id": "patologias-concurrentes/filosofos",
+  "huella": "266060a250a33101fc820e1836f64b5b3f787bfaa11a715c4804d2921ec993a9",
+  "huellas": {
+    "manifiesto": "bd4500c1ef56596886945a9407053c8f50d14f845c2dcc9d26f420188342f4dd",
+    "archivos": [
+      {
+        "nombre": "filosofos.py",
+        "huella": "0adab2e72ecaee8bbd84c03eca6a4891ec8167d8a7cc23fb0b82927a50decdf5"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T11:38:54.696Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "historia",
+      "orden": "python3 -B filosofos.py 5 historia",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0 se sienta, 0 coge, 1 se sienta, 1 coge, 2 se sienta, 2 coge, 3 se sienta, 3 coge, 4 se sienta, 4 coge\n",
+      "errores": ""
+    },
+    {
+      "id": "tabla",
+      "orden": "python3 -B filosofos.py 5",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "5 filósofos            situaciones    se paran   uno ayuna  nadie come\nprimero el izquierdo           573          sí          sí          no\nuno, al revés                  534          no          sí          no\npalillos numerados             534          no          sí          no\nuna silla menos                491          no          sí          no\no lo suelta                    573          no          sí          sí\nnumerados y por turno         5246          no          no          no\n",
+      "errores": ""
+    }
+  ]
+}

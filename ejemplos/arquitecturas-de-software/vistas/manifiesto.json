@@ -1,0 +1,32 @@
+{
+  "id": "arquitecturas-de-software/vistas",
+  "titulo": "El mismo programa visto de tres maneras",
+  "archivos": [
+    "fuerzas.hpp",
+    "fuerzas.cpp",
+    "mundo.hpp",
+    "mundo.cpp",
+    "guardar.hpp",
+    "guardar.cpp",
+    "main.cpp",
+    "dibujo.cpp",
+    "mirar.sh"
+  ],
+  "pasos": [
+    {
+      "id": "vistas",
+      "titulo": "El compilador, el núcleo y el ejecutable",
+      "orden": "bash mirar.sh",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "en marcha"
+        }
+      },
+      "limites": {
+        "segundos": 600
+      }
+    }
+  ],
+  "determinista": true
+}

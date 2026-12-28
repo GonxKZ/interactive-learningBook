@@ -1,0 +1,73 @@
+{
+  "id": "idiomas-de-cpp-y-rust/cortafuegos",
+  "huella": "062b5b7d255ae1a43ca714b87d678a46bb09d5848b64b84231ecc89b3e498b21",
+  "huellas": {
+    "manifiesto": "9abe55447de3f7cea9157ac38de308ae16d31ed2e1969aad22be95a8475633d7",
+    "archivos": [
+      {
+        "nombre": "vector2.hpp",
+        "huella": "726e281a966a4bdcfc49f6f782686b80bbd4ac57c678ef70b72b03a18700ca93"
+      },
+      {
+        "nombre": "a-la-vista.hpp",
+        "huella": "64e6682d8888b49c1b5999e9eee0308fe34866183e900e20019528a3084f2d8c"
+      },
+      {
+        "nombre": "a-la-vista.cpp",
+        "huella": "afca641a1c100d5756f4867b8e0eb7d6762d9682fbeb143f647e859627715e75"
+      },
+      {
+        "nombre": "escondido.hpp",
+        "huella": "6267248faf93f6fb090f66d2e7470313635ede0b941028410ea74ed3d6209aad"
+      },
+      {
+        "nombre": "escondido.cpp",
+        "huella": "5e12cf4d5c729fc4b1afb5ccf80639eeba16faac874bbe171a2ada81a33436ae"
+      },
+      {
+        "nombre": "crudo.hpp",
+        "huella": "f234e2648c223187298078c73bfb00319d2a262834c5c9eccefc0fc7f68253dc"
+      },
+      {
+        "nombre": "crudo.cpp",
+        "huella": "45688be621b65b8e827a46db4ba390a27288943d9db252a227b6e695e0724981"
+      },
+      {
+        "nombre": "cambia.sh",
+        "huella": "7e3894e92bf49125e4b738c8fec940ad4ce6ebd519986af02ac4bfd108900da6"
+      },
+      {
+        "nombre": "mide.cpp",
+        "huella": "06e1cd3c62229ef70f35d2cd1cc6c4869da9f59afa9ec676c5f9f799e8d1a838"
+      },
+      {
+        "nombre": "mide.sh",
+        "huella": "db2ae28eaf9b85a87a38e8c191cee6c1c36f26b1b0e342295d6355a52d9353f3"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T09:14:16.515Z",
+  "herramientas": {
+    "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "mide",
+      "orden": "bash mide.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "a-la-vista: 5040 bytes\nescondido: 8 bytes\n",
+      "errores": ""
+    },
+    {
+      "id": "cambia",
+      "orden": "bash cambia.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                       líneas por   al añadir     al añadir\n                            nivel  un privado   una función\ntodo a la vista              42387             9               9\ncon un unique_ptr            38307             1               9\ncon un puntero crudo            22             1               9\nson 10 archivos .cpp: ocho niveles, el juego y la clase\n",
+      "errores": ""
+    }
+  ]
+}

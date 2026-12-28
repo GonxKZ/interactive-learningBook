@@ -1,0 +1,38 @@
+{
+  "id": "genericos-o-virtuales/mixins",
+  "huella": "d49836b6bbf39f74fcc283c8e5cf6e3b5ffc0e5509234710faeac2370506a08a",
+  "huellas": {
+    "manifiesto": "f05bd38a2c56aafd6830eaafdb4ecc5bd274ce48a1292e4f48ce6ba3058b6d62",
+    "archivos": [
+      {
+        "nombre": "pila.cpp",
+        "huella": "e0f55169c106d8938ea7f10693a299c3d8bfc07f721a5f5b5af8b183fe44d07e"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T12:47:57.507Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "pila",
+      "orden": "g++ -std=c++23 -Wall -Wextra pila.cpp -o pila && ./pila",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "meter(7) meter(8) quedan [7, 8]\nmeter(7) meter(8) meter(9) quedan [7, 8]\n",
+      "errores": ""
+    },
+    {
+      "id": "pila-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra pila.cpp -o pila && ./pila",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "meter(7) meter(8) quedan [7, 8]\nmeter(7) meter(8) meter(9) quedan [7, 8]\n",
+      "errores": ""
+    }
+  ]
+}

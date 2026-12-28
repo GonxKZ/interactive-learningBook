@@ -1,0 +1,152 @@
+{
+  "id": "abi-y-ffi/lenguajes",
+  "huella": "27fdcbaeba945f87b07630aea3c19953d2cd7f5678983b4feaa95e4e077c7d7f",
+  "huellas": {
+    "manifiesto": "d3e5d7f1399f0095920ae85d2f74194fa14fc2583b81c3da3d481d2e1bdab645",
+    "archivos": [
+      {
+        "nombre": "particulas.h",
+        "huella": "accea61fb6f5cf22ccb997a46179e20372221edeb4c5924418fedccee97a90f6"
+      },
+      {
+        "nombre": "fisica.c",
+        "huella": "97054c64889a737ff139a6d6480b0212b75d31691d191b4e9fea4a73844f29cc"
+      },
+      {
+        "nombre": "particula.py",
+        "huella": "544a230e6d53b818daedc9150701f730db0a711fa66e70a4fe2f2090216677ad"
+      },
+      {
+        "nombre": "usa.py",
+        "huella": "1391e89603cbf4216247f938ce600dd4eaf24f795a20ef43ba08243afc3854c2"
+      },
+      {
+        "nombre": "sin_decirlo.py",
+        "huella": "088b4ecb9f325598b279e66a4a618d05da4fc3cb29360191640774e7f5aaee37"
+      },
+      {
+        "nombre": "cambiada.py",
+        "huella": "5bb053a05b6e0201ec3f1e74348aff660275baf66fc7d3069999b7828588a278"
+      },
+      {
+        "nombre": "desde_rust.rs",
+        "huella": "8931ee31b929154d68348b655c28bcb0d141478416a35dda3c0dc8963ef05379"
+      },
+      {
+        "nombre": "sin_repr.rs",
+        "huella": "351461be20ceb032e219b36d58cff3289a335526f3bc4491be22d763edb3b782"
+      },
+      {
+        "nombre": "tamanos.rs",
+        "huella": "baba1eaf239a2dce52c248f11b6fd2a7b3966b84607424b4b5a45cd65f1b53ee"
+      },
+      {
+        "nombre": "DesdeJava.java",
+        "huella": "1591f841aff4eeea77624b8cfafbfc22508d39ff2e3ee3a8e94b3a45a03d0337"
+      },
+      {
+        "nombre": "SinHueco.java",
+        "huella": "e32f3da769121142385cca8a0644f6705c49616956a091f192a85769829d762b"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T09:42:40.217Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "nm": "GNU nm (GNU Binutils for Ubuntu) 2.46",
+    "python3": "Python 3.14.4",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "biblioteca",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 -fpic -shared fisica.c -lm -o libfisica.so\nnm -D --defined-only libfisica.so",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0000000000001120 T avanza\n0000000000004014 B pasos_dados\n00000000000011a0 T rapidez\n",
+      "errores": ""
+    },
+    {
+      "id": "python",
+      "orden": "python3 usa.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "rapidez 5.0\nx=0.75 y=10.3875 edad=1, 28 bytes\n",
+      "errores": ""
+    },
+    {
+      "id": "sin-tipo",
+      "orden": "python3 sin_decirlo.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "rapidez 0\n",
+      "errores": ""
+    },
+    {
+      "id": "sin-envolver",
+      "orden": "python3 -c \"from usa import *; fisica.avanza(byref(p), 0.25)\" 2>&1 >/dev/null | tail -1",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "ctypes.ArgumentError: argument 2: TypeError: Don't know how to convert parameter 2\n",
+      "errores": ""
+    },
+    {
+      "id": "cambiada",
+      "orden": "python3 cambiada.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "rapidez 10.0\n",
+      "errores": ""
+    },
+    {
+      "id": "rust",
+      "orden": "rustc --edition 2024 -L . -C link-arg=-Wl,-rpath,'$ORIGIN' desde_rust.rs\n./desde_rust",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "rapidez 5\nx=0.75 y=10.3875 edad=1 id=0\n",
+      "errores": ""
+    },
+    {
+      "id": "avisa",
+      "orden": "rustc --edition 2024 -L . -C link-arg=-Wl,-rpath,'$ORIGIN' sin_repr.rs 2>&1 |\n  grep -A 9 'not FFI-safe' | head -10",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "warning: `extern` block uses type `Particula`, which is not FFI-safe\n  --> sin_repr.rs:15:18\n   |\n15 |     fn avanza(p: *mut Particula, dt: f32);\n   |                  ^^^^^^^^^^^^^^ not FFI-safe\n   |\n   = help: consider adding a `#[repr(C)]` or `#[repr(transparent)]` attribute to this struct\n   = note: this struct has unspecified layout\nnote: the type is defined here\n  --> sin_repr.rs:3:1\n",
+      "errores": ""
+    },
+    {
+      "id": "sin-repr",
+      "orden": "./sin_repr",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "edad está en el byte 20\nrapidez 5\nx=0 y=10.0000 edad=0 id=0\n",
+      "errores": ""
+    },
+    {
+      "id": "tamanos",
+      "orden": "rustc --edition 2024 -A dead_code tamanos.rs && ./tamanos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "de Rust: 12 bytes, x en el 0\ncomo en C: 16 bytes, x en el 4\n",
+      "errores": ""
+    },
+    {
+      "id": "java",
+      "orden": "/usr/lib/jvm/java-25-openjdk-amd64/bin/java DesdeJava.java",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "rapidez 5.0, 28 bytes\n",
+      "errores": "WARNING: A restricted method in java.lang.foreign.SymbolLookup has been called\nWARNING: java.lang.foreign.SymbolLookup::libraryLookup has been called by DesdeJava in an unnamed module (file:DesdeJava.java)\nWARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module\nWARNING: Restricted methods will be blocked in a future release unless native access is enabled\n\n"
+    },
+    {
+      "id": "sin-hueco",
+      "orden": "/usr/lib/jvm/java-25-openjdk-amd64/bin/java SinHueco.java 2>&1 | head -1",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Exception in thread \"main\" java.lang.IllegalArgumentException: Invalid alignment constraint for member layout: i4(edad)\n",
+      "errores": ""
+    }
+  ]
+}

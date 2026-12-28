@@ -3,7 +3,7 @@
  *
  * Dos actividades sobre la misma materia:
  *
- * - `encajar`: una línea en la que el compilador tiene que deducir algo. El molde de cada parámetro se apoya
+ * - `encajar`: una línea en la que el compilador tiene que deducir algo. El patrón de cada parámetro se apoya
  *   sobre el tipo de su argumento y baja capa a capa, hasta que en los huecos queda la respuesta. Después se
  *   juntan las respuestas, se mira lo que la plantilla exige y se escribe la función que sale.
  * - `colapsar`: la tabla de las referencias a referencias, que se destapa casilla a casilla.

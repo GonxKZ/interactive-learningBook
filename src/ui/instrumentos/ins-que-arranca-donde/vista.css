@@ -1,0 +1,341 @@
+/*
+ * Una tabla de papel. La franja de un cubin no pasa del hueco que separa dos generaciones, y la de un PTX sigue hasta el
+ * final.
+ */
+@layer componentes {
+  .donde {
+    --hueco-de-generacion: 0.75rem;
+
+    display: grid;
+    grid-template-columns:
+      max-content minmax(0, 1fr) var(--hueco-de-generacion) repeat(3, minmax(0, 1fr))
+      var(--hueco-de-generacion) minmax(0, 1fr);
+    --pie: 1.875rem;
+
+    isolation: isolate;
+
+    grid-template-rows: auto repeat(6, minmax(1.5rem, 1fr)) repeat(2, var(--pie));
+    block-size: min(var(--alto-de-dibujo), 19rem);
+    font-family: var(--letra-prosa);
+    font-size: 0.875rem;
+    line-height: 1.15;
+  }
+
+  .donde,
+  .donde * {
+    box-sizing: border-box;
+  }
+
+  .donde b,
+  .donde__tarjeta,
+  .donde__nombre {
+    font-family: var(--letra-codigo);
+    font-size: 0.8125rem;
+    font-weight: var(--peso-normal);
+    white-space: nowrap;
+  }
+
+  /* La tarjeta en la que se lanza lleva su columna marcada de arriba abajo. */
+  .donde__columna {
+    grid-row: 1 / 8;
+    z-index: -1;
+    background: var(--papel-hundido);
+    box-shadow: inset 0 0 0 1px var(--linea-firme);
+    print-color-adjust: exact;
+  }
+
+  .donde__ejecutable,
+  .donde__tarjeta {
+    position: relative;
+    grid-row: 1;
+    align-self: stretch;
+    padding-block: 0.375rem;
+  }
+
+  .donde__ejecutable {
+    grid-column: 1;
+    padding-inline: 0.25rem 0.75rem;
+  }
+
+  .donde__ejecutable > b {
+    margin-inline-start: 0.375rem;
+  }
+
+  .donde__tarjeta {
+    display: grid;
+    place-items: center;
+    min-inline-size: 0;
+    color: var(--tinta-secundaria);
+  }
+
+  .donde__tarjeta[data-esta] {
+    color: var(--tinta);
+  }
+
+  .donde__tarjeta[data-esta] > b {
+    font-weight: var(--peso-fuerte);
+  }
+
+  /* — Las traducciones ————————————————————————————————————————————————————— */
+
+  .donde__traduccion {
+    position: relative;
+    display: grid;
+    grid-template-columns: subgrid;
+    grid-column: 1 / -1;
+    align-items: center;
+    border-block-start: 1px solid var(--linea);
+  }
+
+  .donde__en-blanco {
+    grid-column: 1 / -1;
+    border-block-start: 1px solid var(--linea);
+  }
+
+  .donde__nombre {
+    padding-inline: 0.25rem 0.75rem;
+  }
+
+  .donde__nombre > small {
+    color: var(--tinta-secundaria);
+    font-size: inherit;
+  }
+
+  .donde__traduccion > :is(i, b) {
+    grid-row: 1;
+  }
+
+  /* La respuesta para esta tarjeta, sobre un trozo de papel que deja leerla encima de la trama. */
+  .donde__traduccion > b {
+    z-index: 1;
+    justify-self: center;
+    padding: 0.0625rem 0.375rem;
+    background: var(--papel-hundido);
+  }
+
+  .donde__franja {
+    align-self: stretch;
+    margin-block: 0.1875rem;
+    background: var(--acento-suave);
+    border-block: 1px solid var(--acento);
+    print-color-adjust: exact;
+  }
+
+  .donde__franja:not([data-sigue]) {
+    border-inline-start: 1px solid var(--acento);
+  }
+
+  .donde__franja[data-acaba] {
+    border-inline-end: 1px solid var(--acento);
+  }
+
+  .donde__traduccion[data-ptx] .donde__franja {
+    background: repeating-linear-gradient(135deg, var(--acento) 0 1px, var(--acento-suave) 1px 6px);
+  }
+
+  .donde__franja[data-sigue][data-salta] {
+    margin-inline-start: calc(-1 * var(--hueco-de-generacion));
+  }
+
+  .donde__traduccion[data-usada] > b {
+    background: var(--acento);
+    color: var(--papel);
+    print-color-adjust: exact;
+  }
+
+  .donde__traduccion[data-sin-leer] .donde__franja {
+    background: none;
+    border-block: 1px dashed var(--linea-firme);
+    border-inline-color: var(--linea-firme);
+  }
+
+  /* — El controlador y lo que pasa ——————————————————————————————————————————————————— */
+
+  .donde__pie {
+    display: grid;
+    grid-template-columns: subgrid;
+    grid-column: 1 / -1;
+    grid-row: 8;
+    align-content: start;
+    align-items: baseline;
+    padding-block: 0.375rem;
+    border-block-start: 1px solid var(--linea-firme);
+  }
+
+  .donde__pie[data-cual='final'] {
+    grid-row: 9;
+  }
+
+  .donde__pie > :first-child {
+    padding-inline: 0.25rem 0.375rem;
+  }
+
+  .donde__pie > :last-child {
+    grid-column: 2 / -1;
+  }
+
+  .donde__pie > :last-child > span {
+    color: var(--tinta-secundaria);
+  }
+
+  .donde__pie[data-cual='final'] b {
+    font-weight: var(--peso-fuerte);
+  }
+
+  .donde
+    :is(.donde__ejecutable, .donde__tarjeta, .donde__traduccion, .donde__pie):is(
+      [data-senalada],
+      [data-elegida],
+      [data-vecina],
+      :focus-visible
+    ) {
+    outline-offset: -2px;
+  }
+
+  .donde[data-en-papel] {
+    block-size: 17rem;
+  }
+
+  @container vista (max-width: 25.99rem) {
+    .donde {
+      --hueco-de-generacion: 0.375rem;
+      --pie: 2.75rem;
+
+      font-size: 0.8125rem;
+    }
+
+    .donde b,
+    .donde__tarjeta,
+    .donde__nombre {
+      font-size: 0.6875rem;
+    }
+
+    .donde__ejecutable,
+    .donde__nombre {
+      padding-inline-end: 0.375rem;
+    }
+  }
+
+  /* Con dos historias en una página mide lo que ocupa, y los renglones en blanco no salen. */
+  @container vista (min-width: 11.01rem) and (max-width: 17rem) {
+    .donde {
+      grid-template-rows: auto var(--renglones) repeat(2, var(--pie));
+    }
+
+    .donde,
+    .donde[data-en-papel] {
+      block-size: auto;
+    }
+
+    .donde__en-blanco {
+      display: none;
+    }
+  }
+
+  /* Con dos historias, qué es cada traducción va encima de su nombre. */
+  @container vista (max-width: 17rem) {
+    .donde__nombre > small {
+      display: block;
+    }
+
+    .donde__ejecutable > :is(span, b) {
+      display: block;
+      margin: 0;
+    }
+
+    .donde__traduccion > b {
+      padding-inline: 0.125rem;
+    }
+  }
+
+  /* — Con la letra al doble en un teléfono ——————————————————————————————————————————— */
+
+  @container vista (max-width: 11rem) {
+    .donde {
+      --hueco-de-generacion: 0.1875rem;
+      --pie: 1.625rem;
+
+      grid-template-rows: auto repeat(6, minmax(0.8125rem, auto)) repeat(2, var(--pie));
+      font-size: 0.5625rem;
+    }
+
+    .donde b,
+    .donde__tarjeta,
+    .donde__nombre {
+      font-size: 0.4375rem;
+    }
+
+    .donde__ejecutable,
+    .donde__pie {
+      padding-block: 0.125rem;
+    }
+
+    .donde__ejecutable,
+    .donde__nombre {
+      padding-inline: 0 0.125rem;
+    }
+
+    .donde__traduccion:not([data-ptx]) small {
+      display: none;
+    }
+
+    .donde__pie {
+      display: block;
+    }
+
+    .donde__pie > :first-child {
+      padding-inline: 0 0.25rem;
+    }
+  }
+
+  /* No caben al lado: el nombre va encima de su franja. */
+  @container vista (max-width: 7rem) {
+    .donde {
+      --pie: 2.25rem;
+
+      grid-template-columns:
+        0 minmax(0, 1fr) var(--hueco-de-generacion) repeat(3, minmax(0, 1fr))
+        var(--hueco-de-generacion) minmax(0, 1fr);
+      grid-template-rows: 1.75rem repeat(6, auto) repeat(2, var(--pie));
+    }
+
+    .donde__columna {
+      display: none;
+    }
+
+    /* En el mismo renglón de la rejilla: el ejecutable arriba y las tarjetas abajo. */
+    .donde__ejecutable {
+      grid-column: 1 / -1;
+      align-self: start;
+      white-space: nowrap;
+    }
+
+    .donde__ejecutable > :is(span, b) {
+      display: inline;
+    }
+
+    .donde__tarjeta {
+      align-self: end;
+      padding-block: 0;
+      min-block-size: 0.8125rem;
+    }
+
+    .donde__traduccion {
+      grid-template-rows: auto 0.8125rem;
+    }
+
+    .donde__nombre {
+      grid-column: 1 / -1;
+      grid-row: 1;
+    }
+
+    .donde__nombre > small,
+    .donde__traduccion:not([data-ptx]) small {
+      display: inline;
+    }
+
+    .donde__traduccion > :is(i, b) {
+      grid-row: 2;
+    }
+  }
+}

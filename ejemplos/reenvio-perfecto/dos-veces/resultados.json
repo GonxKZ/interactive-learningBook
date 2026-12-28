@@ -1,0 +1,38 @@
+{
+  "id": "reenvio-perfecto/dos-veces",
+  "huella": "8160e2d65e855b7ff05854c42a0944d479d09276e4fb6eb878b8484ffb6bca65",
+  "huellas": {
+    "manifiesto": "37a337244af370b824f3a1b1689d5b69872c86497f4556cf56b3c0c4a2b3ae67",
+    "archivos": [
+      {
+        "nombre": "dos-veces.cpp",
+        "huella": "3fcf08f2b630438c6c2dd1a4b837ae589686fde990a1461f2a13a9437b0872f6"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T11:52:36.367Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "dos-veces",
+      "orden": "g++ -std=c++23 -Wall -Wextra dos-veces.cpp -o dos-veces && ./dos-veces",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[\"Ana, la del segundo\", \"Eva, la del cuarto\", \"Zoe, la del bajo\"]\n[\"Ana, la del segundo\", \"\", \"Zoe, la del bajo\"]\n",
+      "errores": ""
+    },
+    {
+      "id": "dos-veces-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra dos-veces.cpp -o dos-veces && ./dos-veces",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[\"Ana, la del segundo\", \"Eva, la del cuarto\", \"Zoe, la del bajo\"]\n[\"Ana, la del segundo\", \"\", \"Zoe, la del bajo\"]\n",
+      "errores": ""
+    }
+  ]
+}

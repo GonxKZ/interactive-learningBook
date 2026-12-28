@@ -1,0 +1,34 @@
+{
+  "id": "enlazador/crece",
+  "titulo": "Una variable de una biblioteca que cambia de tamaño",
+  "archivos": [
+    "uno.c",
+    "cuatro.c",
+    "principal.c"
+  ],
+  "pasos": [
+    {
+      "id": "antes",
+      "titulo": "Con la biblioteca de siempre",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 -fpic -shared uno.c -o libpasos.so\ngcc -std=c23 -Wall -Wextra -O2 principal.c -L. -lpasos -Wl,-rpath,'$ORIGIN' -o programa && ./programa",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "pasos dados: 2"
+        }
+      }
+    },
+    {
+      "id": "despues",
+      "titulo": "Con la nueva, sin volver a enlazar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 -fpic -shared cuatro.c -o libpasos.so\n./programa 2>&1",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "has different size in shared object"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -215,9 +215,9 @@ template <class... Ts> void f(const Ts *...xs);
 f(p, pc);
   => sale: void
   [Apoyar `*` sobre `*`] `*` sobre `*`. Los dos llevan `*` aquí. Se quita de los dos y se sigue por dentro.
-  [Apoyar `const Ts` sobre `int`] `const Ts` sobre `int`. El hueco se queda con lo que hay debajo: `int`. El `const` lo añade el molde. Lo dice `[temp.deduct.type]` ¶8.
+  [Apoyar `const Ts` sobre `int`] `const Ts` sobre `int`. El hueco se queda con lo que hay debajo: `int`. El `const` lo añade el patrón. Lo dice `[temp.deduct.type]` ¶8.
   [Apoyar `*` sobre `*`] `*` sobre `*`. Los dos llevan `*` aquí. Se quita de los dos y se sigue por dentro.
-  [Apoyar `const Ts` sobre `const int`] `const Ts` sobre `const int`. El hueco se queda con lo que hay debajo: `int`. El `const` ya lo pone el molde. Lo dice `[temp.deduct.type]` ¶8.
+  [Apoyar `const Ts` sobre `const int`] `const Ts` sobre `const int`. El hueco se queda con lo que hay debajo: `int`. El `const` ya lo pone el patrón. Lo dice `[temp.deduct.type]` ¶8.
   [Decidir `Ts`] En el paquete `Ts` va, por orden, lo que se ha dicho de él: `<int, int>`.
   [Escribir la función que sale] Con `Ts = <int, int>`, los parámetros quedan así: `f(const int *, const int *)`.
   [Pasar `p`] `p` llega a `const int *`, que además promete no cambiar lo que hay detrás.
@@ -227,10 +227,10 @@ extern int i;
 extern int *p;
 template <class... Ts> void f(const Ts *...xs);
 f(p, i);
-  => error: `const Ts *... xs` no encaja sobre `i`. El molde pide un puntero, y debajo hay un tipo del lenguaje: `int`.
+  => error: `const Ts *... xs` no encaja sobre `i`. El patrón pide un puntero, y debajo hay un tipo del lenguaje: `int`.
   [Apoyar `*` sobre `*`] `*` sobre `*`. Los dos llevan `*` aquí. Se quita de los dos y se sigue por dentro.
-  [Apoyar `const Ts` sobre `int`] `const Ts` sobre `int`. El hueco se queda con lo que hay debajo: `int`. El `const` lo añade el molde. Lo dice `[temp.deduct.type]` ¶8.
-  [Apoyar `*` sobre `int`] `*` sobre `int`. El molde pide un puntero, y debajo hay un tipo del lenguaje: `int`. Lo dice `[temp.deduct.type]` ¶8.
+  [Apoyar `const Ts` sobre `int`] `const Ts` sobre `int`. El hueco se queda con lo que hay debajo: `int`. El `const` lo añade el patrón. Lo dice `[temp.deduct.type]` ¶8.
+  [Apoyar `*` sobre `int`] `*` sobre `int`. El patrón pide un puntero, y debajo hay un tipo del lenguaje: `int`. Lo dice `[temp.deduct.type]` ¶8.
   [Descartar `template <class... Ts> void f(const Ts *... xs)`] `template <class... Ts> void f(const Ts *... xs)` se descarta: hay una pareja que no encaja, y ningún valor de los huecos lo arregla.
 
 extern std::vector<const char *> vc;
@@ -246,15 +246,15 @@ f(vc);
 extern int i;
 template <class T> void f(std::vector<T> x);
 f(i);
-  => error: `std::vector<T> x` no encaja sobre `i`. El molde pide una clase hecha con `std::vector`, y debajo hay un tipo del lenguaje: `int`.
-  [Apoyar `std::vector<T>` sobre `int`] `std::vector<T>` sobre `int`. El molde pide una clase hecha con `std::vector`, y debajo hay un tipo del lenguaje: `int`. Lo dice `[temp.deduct.type]` ¶8.
+  => error: `std::vector<T> x` no encaja sobre `i`. El patrón pide una clase hecha con `std::vector`, y debajo hay un tipo del lenguaje: `int`.
+  [Apoyar `std::vector<T>` sobre `int`] `std::vector<T>` sobre `int`. El patrón pide una clase hecha con `std::vector`, y debajo hay un tipo del lenguaje: `int`. Lo dice `[temp.deduct.type]` ¶8.
   [Descartar `template <class T> void f(std::vector<T> x)`] `template <class T> void f(std::vector<T> x)` se descarta: hay una pareja que no encaja, y ningún valor de los huecos lo arregla.
 
 extern std::pair<int, double> par;
 template <class T> void f(std::vector<T> x);
 f(par);
-  => error: `std::vector<T> x` no encaja sobre `par`. El molde pide un `std::vector` con algo dentro, y debajo hay `std::pair<int, double>`.
-  [Apoyar `std::vector<T>` sobre `std::pair<int, double>`] `std::vector<T>` sobre `std::pair<int, double>`. El molde pide un `std::vector` con algo dentro, y debajo hay `std::pair<int, double>`. Lo dice `[temp.deduct.type]` ¶8.
+  => error: `std::vector<T> x` no encaja sobre `par`. El patrón pide un `std::vector` con algo dentro, y debajo hay `std::pair<int, double>`.
+  [Apoyar `std::vector<T>` sobre `std::pair<int, double>`] `std::vector<T>` sobre `std::pair<int, double>`. El patrón pide un `std::vector` con algo dentro, y debajo hay `std::pair<int, double>`. Lo dice `[temp.deduct.type]` ¶8.
   [Descartar `template <class T> void f(std::vector<T> x)`] `template <class T> void f(std::vector<T> x)` se descarta: hay una pareja que no encaja, y ningún valor de los huecos lo arregla.
 
 extern std::vector<int> v;
@@ -283,8 +283,8 @@ f(par);
 extern std::vector<int> v;
 template <class A, class B> void f(std::pair<A, B> x);
 f(v);
-  => error: `std::pair<A, B> x` no encaja sobre `v`. El molde pide un `std::pair` con algo dentro, y debajo hay `std::vector<int>`.
-  [Apoyar `std::pair<A, B>` sobre `std::vector<int>`] `std::pair<A, B>` sobre `std::vector<int>`. El molde pide un `std::pair` con algo dentro, y debajo hay `std::vector<int>`. Lo dice `[temp.deduct.type]` ¶8.
+  => error: `std::pair<A, B> x` no encaja sobre `v`. El patrón pide un `std::pair` con algo dentro, y debajo hay `std::vector<int>`.
+  [Apoyar `std::pair<A, B>` sobre `std::vector<int>`] `std::pair<A, B>` sobre `std::vector<int>`. El patrón pide un `std::pair` con algo dentro, y debajo hay `std::vector<int>`. Lo dice `[temp.deduct.type]` ¶8.
   [Descartar `template <class A, class B> void f(std::pair<A, B> x)`] `template <class A, class B> void f(std::pair<A, B> x)` se descarta: hay una pareja que no encaja, y ningún valor de los huecos lo arregla.
 
 extern std::pair<int, double> par;
@@ -310,10 +310,10 @@ f(par);
 extern std::pair<int, double> par;
 template <class A> void f(std::pair<A, int> x);
 f(par);
-  => error: `std::pair<A, int> x` no encaja sobre `par`. Aquí el molde no tiene ningún hueco: dice `int`, y debajo hay `double`.
+  => error: `std::pair<A, int> x` no encaja sobre `par`. Aquí el patrón no tiene ningún hueco: dice `int`, y debajo hay `double`.
   [Apoyar `std::pair<…>` sobre `std::pair<…>`] `std::pair<…>` sobre `std::pair<…>`. Las dos clases salen de `std::pair`. Se comparan sus argumentos.
   [Apoyar `A` sobre `int`] `A` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
-  [Apoyar `int` sobre `double`] `int` sobre `double`. Aquí el molde no tiene ningún hueco: dice `int`, y debajo hay `double`. Lo dice `[temp.deduct.type]` ¶8.
+  [Apoyar `int` sobre `double`] `int` sobre `double`. Aquí el patrón no tiene ningún hueco: dice `int`, y debajo hay `double`. Lo dice `[temp.deduct.type]` ¶8.
   [Descartar `template <class A> void f(std::pair<A, int> x)`] `template <class A> void f(std::pair<A, int> x)` se descarta: hay una pareja que no encaja, y ningún valor de los huecos lo arregla.
 
 extern std::array<int, 4> cuatro;
@@ -331,8 +331,8 @@ f(cuatro);
 extern std::vector<int> v;
 template <class T, std::size_t N> void f(std::array<T, N> x);
 f(v);
-  => error: `std::array<T, N> x` no encaja sobre `v`. El molde pide un `std::array` con algo dentro, y debajo hay `std::vector<int>`.
-  [Apoyar `std::array<T, N>` sobre `std::vector<int>`] `std::array<T, N>` sobre `std::vector<int>`. El molde pide un `std::array` con algo dentro, y debajo hay `std::vector<int>`. Lo dice `[temp.deduct.type]` ¶8.
+  => error: `std::array<T, N> x` no encaja sobre `v`. El patrón pide un `std::array` con algo dentro, y debajo hay `std::vector<int>`.
+  [Apoyar `std::array<T, N>` sobre `std::vector<int>`] `std::array<T, N>` sobre `std::vector<int>`. El patrón pide un `std::array` con algo dentro, y debajo hay `std::vector<int>`. Lo dice `[temp.deduct.type]` ¶8.
   [Descartar `template <class T, std::size_t N> void f(std::array<T, N> x)`] `template <class T, std::size_t N> void f(std::array<T, N> x)` se descarta: hay una pareja que no encaja, y ningún valor de los huecos lo arregla.
 
 template <class T> void f(std::initializer_list<T> x);
@@ -355,8 +355,8 @@ f({1, 2.5});
 extern int i;
 template <class T> void f(std::initializer_list<T> x);
 f(i);
-  => error: `std::initializer_list<T> x` no encaja sobre `i`. El molde pide una clase hecha con `std::initializer_list`, y debajo hay un tipo del lenguaje: `int`.
-  [Apoyar `std::initializer_list<T>` sobre `int`] `std::initializer_list<T>` sobre `int`. El molde pide una clase hecha con `std::initializer_list`, y debajo hay un tipo del lenguaje: `int`. Lo dice `[temp.deduct.type]` ¶8.
+  => error: `std::initializer_list<T> x` no encaja sobre `i`. El patrón pide una clase hecha con `std::initializer_list`, y debajo hay un tipo del lenguaje: `int`.
+  [Apoyar `std::initializer_list<T>` sobre `int`] `std::initializer_list<T>` sobre `int`. El patrón pide una clase hecha con `std::initializer_list`, y debajo hay un tipo del lenguaje: `int`. Lo dice `[temp.deduct.type]` ¶8.
   [Descartar `template <class T> void f(std::initializer_list<T> x)`] `template <class T> void f(std::initializer_list<T> x)` se descarta: hay una pareja que no encaja, y ningún valor de los huecos lo arregla.
 
 template <class T> void f(std::initializer_list<T> x);

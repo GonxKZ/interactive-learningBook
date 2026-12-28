@@ -1,0 +1,51 @@
+{
+  "id": "futuros-y-pin/pin",
+  "titulo": "Lo que no deja hacer un Pin",
+  "archivos": [
+    "mover.rs",
+    "cambiar.rs",
+    "sin-pin.rs",
+    "pin.rs"
+  ],
+  "pasos": [
+    {
+      "id": "mover",
+      "titulo": "Sacar un futuro de su caja",
+      "orden": "rustc --edition 2024 mover.rs",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "error[E0507]"
+      }
+    },
+    {
+      "id": "cambiar",
+      "titulo": "Intercambiar dos futuros",
+      "orden": "rustc --edition 2024 cambiar.rs",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "error[E0596]"
+      }
+    },
+    {
+      "id": "sin-pin",
+      "titulo": "Clavar sin clavar",
+      "orden": "rustc --edition 2024 sin-pin.rs",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "error[E0277]"
+      }
+    },
+    {
+      "id": "ejecutar",
+      "titulo": "Lo que sí se puede",
+      "orden": "rustc --edition 2024 pin.rs && ./pin",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "un Pin mide 8 bytes"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

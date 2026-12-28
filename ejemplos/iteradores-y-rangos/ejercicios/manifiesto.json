@@ -1,0 +1,113 @@
+{
+  "id": "iteradores-y-rangos/ejercicios",
+  "titulo": "Programas de los ejercicios",
+  "determinista": true,
+  "archivos": [
+    "multiplos.cpp",
+    "veces.cpp",
+    "subidas.cpp",
+    "cada.cpp",
+    "cuatro.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "multiplos",
+      "titulo": "Con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra multiplos.cpp -o multiplos && ./multiplos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[101, 103, 107, 109, 113]"
+        }
+      }
+    },
+    {
+      "id": "multiplos-clang",
+      "titulo": "Con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra multiplos.cpp -o multiplos && ./multiplos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[101, 103, 107, 109, 113]"
+        }
+      }
+    },
+    {
+      "id": "veces",
+      "titulo": "Con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra veces.cpp -o veces && ./veces",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "8 10 f 6 g 2"
+        }
+      }
+    },
+    {
+      "id": "veces-clang",
+      "titulo": "Con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra veces.cpp -o veces && ./veces",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "8 10 f 6 g 2"
+        }
+      }
+    },
+    {
+      "id": "subidas",
+      "titulo": "Con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra subidas.cpp -o subidas && ./subidas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[2, -1, 2, 3, -1]\n3\n3"
+        }
+      }
+    },
+    {
+      "id": "subidas-clang",
+      "titulo": "Con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra subidas.cpp -o subidas && ./subidas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[2, -1, 2, 3, -1]\n3\n3"
+        }
+      }
+    },
+    {
+      "id": "cada",
+      "titulo": "Con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra cada.cpp -o cada && ./cada",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[0, 3, 6]\n[0, -3, -6]"
+        }
+      }
+    },
+    {
+      "id": "cada-clang",
+      "titulo": "Con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra cada.cpp -o cada && ./cada",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[0, 3, 6]\n[0, -3, -6]"
+        }
+      }
+    },
+    {
+      "id": "cuatro",
+      "titulo": "Los cuatro casos, con AddressSanitizer",
+      "orden": "g++ -std=c++23 -Wall -Wextra -g -fsanitize=address cuatro.cpp -o cuatro && for i in 1 2 3 4; do ./cuatro $i 2>&1 | grep -oE '^[1-4] .*|ERROR: AddressSanitizer: [a-z-]+'; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "1 [5, 8]\nERROR: AddressSanitizer: heap-use-after-free\n3 [5, 8]\n4 [8, 2]\nERROR: AddressSanitizer: heap-use-after-free"
+        }
+      }
+    }
+  ]
+}

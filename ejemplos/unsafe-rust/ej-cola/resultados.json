@@ -1,0 +1,42 @@
+{
+  "id": "unsafe-rust/ej-cola",
+  "huella": "e6647c62170e00b1db38bc8d2d3cc3008fb4e8bbda230ecf664f715fff2f2bc9",
+  "huellas": {
+    "manifiesto": "09969e8659fd2f9fefd8cc20d710c22bcdb530545d446557cc0e0a294cf5e4b0",
+    "archivos": [
+      {
+        "nombre": "cola.rs",
+        "huella": "0605a28d4ecdaa0caecd4576cf5ae3cce60765b99cd6bb844c5a960a6afc6b73"
+      },
+      {
+        "nombre": "cola2.rs",
+        "huella": "fb4686f8165e1dbfa2ed3b08ca803fa72216749d21966f05eb5aac11bc16365d"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:04:05.300Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "miri": "miri de rustc 1.103.0-nightly (7e1da703d 2026-12-22)",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "miri",
+      "orden": "miri cola.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error: Undefined Behavior: constructing invalid value of type &[u8]: encountered a dangling reference (use-after-free)\n--> /rust/lib/rustlib/src/rust/library/alloc/src/vec/mod.rs:1791:12\n |\n = note: Undefined Behavior occurred here\n |\n = help: this indicates a bug in the program: it performed an invalid operation, and caused Undefined Behavior\n = help: see https://doc.rust-lang.org/nightly/reference/behavior-considered-undefined.html for further information\n = note: stack backtrace:\n         0: std::vec::Vec::<u8>::as_slice\n             at /rust/lib/rustlib/src/rust/library/alloc/src/vec/mod.rs:1791:13: 1791:95\n         1: std::string::String::as_str\n             at /rust/lib/rustlib/src/rust/library/alloc/src/string.rs:1104:43: 1104:62\n         2: <std::string::String as std::ops::Deref>::deref\n             at /rust/lib/rustlib/src/rust/library/alloc/src/string.rs:2967:9: 2967:22\n         3: <std::string::String as std::fmt::Display>::fmt\n             at /rust/lib/rustlib/src/rust/library/alloc/src/string.rs:2856:28: 2856:34\n         4: <&std::string::String as std::fmt::Display>::fmt\n             at /rust/lib/rustlib/src/rust/library/core/src/fmt/mod.rs:2882:62: 2882:82\n         5: core::fmt::rt::Argument::<'_>::fmt\n             at /rust/lib/rustlib/src/rust/library/core/src/fmt/rt.rs:152:76: 152:95\n         6: std::fmt::write\n             at /rust/lib/rustlib/src/rust/library/core/src/fmt/mod.rs:1752:17: 1754:80\n         7: core::io::write::default_write_fmt::<std::io::StdoutLock<'_>>\n             at /rust/lib/rustlib/src/rust/library/core/src/io/write.rs:402:11: 402:40\n         8: <std::io::StdoutLock<'_> as std::io::Write>::write_fmt\n             at /rust/lib/rustlib/src/rust/library/core/src/io/write.rs:335:13: 335:42\n         9: <&std::io::Stdout as std::io::Write>::write_fmt\n             at /rust/lib/rustlib/src/rust/library/std/src/io/stdio.rs:825:9: 825:36\n         10: <std::io::Stdout as std::io::Write>::write_fmt\n             at /rust/lib/rustlib/src/rust/library/std/src/io/stdio.rs:799:9: 799:33\n         11: std::io::stdio::print_to::<std::io::Stdout>\n             at /rust/lib/rustlib/src/rust/library/std/src/io/stdio.rs:1152:21: 1152:47\n         12: std::io::_print\n             at /rust/lib/rustlib/src/rust/library/std/src/io/stdio.rs:1262:5: 1262:37\n         13: main\n             at /rust/lib/rustlib/src/rust/library/std/src/macros.rs:148:9: 148:62\n\nnote: some details are omitted, run with `MIRIFLAGS=-Zmiri-backtrace=full` for a verbose backtrace\n\nerror: aborting due to 1 previous error\n\n"
+    },
+    {
+      "id": "arreglada",
+      "orden": "rustc --edition 2024 cola2.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error[E0502]: cannot borrow `cola` as mutable because it is also borrowed as immutable\n  --> cola2.rs:19:5\n   |\n18 |     let primera = cola.primera().unwrap();\n   |                   ---- immutable borrow occurs here\n19 |     cola.quita();\n   |     ^^^^^^^^^^^^ mutable borrow occurs here\n20 |     println!(\"{primera}\");\n   |                ------- immutable borrow later used here\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0502`.\n"
+    }
+  ]
+}

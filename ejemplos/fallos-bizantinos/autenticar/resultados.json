@@ -1,0 +1,36 @@
+{
+  "id": "fallos-bizantinos/autenticar",
+  "huella": "3b7c3f3547d93e78adf9ca380cd2d7f6ad891ea7a73a1571b4fe852184b77714",
+  "huellas": {
+    "manifiesto": "5382d4d4d5e08c6876eaab50c53cb77be1fe018dc73b778779f24a00c5783538",
+    "archivos": [
+      {
+        "nombre": "autenticar.c",
+        "huella": "9689cda7e23b25faa3198c09d21c2db634db03e8f715e946c3d4996831e51cf0"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:05:40.833Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 45.33
+  },
+  "pasos": [
+    {
+      "id": "mide",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 autenticar.c -lcrypto -o autenticar && ./autenticar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "firmar con RSA de 2048 bits    786.53 microsegundos\ncomprobar la firma              58.02\nHMAC con SHA-256                 0.63\nfirmar cuesta como 1244 códigos\n",
+      "errores": ""
+    }
+  ]
+}

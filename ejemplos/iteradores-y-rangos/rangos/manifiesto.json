@@ -1,0 +1,96 @@
+{
+  "id": "iteradores-y-rangos/rangos",
+  "titulo": "Dar el rango entero",
+  "determinista": true,
+  "archivos": [
+    "quien.cpp",
+    "ordenar.cpp",
+    "proyeccion.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "quien",
+      "titulo": "Con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra quien.cpp -o quien && ./quien",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "1 9 9 7"
+        }
+      }
+    },
+    {
+      "id": "quien-clang",
+      "titulo": "Con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra quien.cpp -o quien && ./quien",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "1 9 9 7"
+        }
+      }
+    },
+    {
+      "id": "ordenar",
+      "titulo": "Con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra ordenar.cpp -o ordenar && ./ordenar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[1, 3, 5, 9]"
+        }
+      }
+    },
+    {
+      "id": "ordenar-clang",
+      "titulo": "Con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra ordenar.cpp -o ordenar && ./ordenar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[1, 3, 5, 9]"
+        }
+      }
+    },
+    {
+      "id": "lista",
+      "titulo": "Con una lista, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DLISTA ordenar.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "no match for call to"
+      }
+    },
+    {
+      "id": "lista-clang",
+      "titulo": "Con una lista, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DLISTA ordenar.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "because 'std::list<int> &' does not satisfy 'random_access_range'"
+      }
+    },
+    {
+      "id": "proyeccion",
+      "titulo": "Con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra proyeccion.cpp -o proyeccion && ./proyeccion",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Zoe 40 Leo"
+        }
+      }
+    },
+    {
+      "id": "proyeccion-clang",
+      "titulo": "Con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra proyeccion.cpp -o proyeccion && ./proyeccion",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Zoe 40 Leo"
+        }
+      }
+    }
+  ]
+}

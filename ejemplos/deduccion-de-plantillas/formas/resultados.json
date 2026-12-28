@@ -1,0 +1,58 @@
+{
+  "id": "deduccion-de-plantillas/formas",
+  "huella": "9ca9b2022a6a390d15f80d16caca0ec12d21d1479b0f44fc0ee7f3f0349e9fa9",
+  "huellas": {
+    "manifiesto": "f185593e322cb3a336f9f09f74c3a54305edf0c6672724fcf389ae74b6945197",
+    "archivos": [
+      {
+        "nombre": "nombre.hpp",
+        "huella": "0a389c5a0ee598336b83de15198efe851f48983a769782c60c26fefd2fd40ba3"
+      },
+      {
+        "nombre": "formas.cpp",
+        "huella": "0d57be646550cfdb9b08b3627711e35fcedc000f25465e01ae02f18e28360f75"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T11:04:50.299Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "formas",
+      "orden": "g++ -std=c++23 -Wall -Wextra formas.cpp -o formas && ./formas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "T            double\nT*           int\nvector<T>    std::vector<int>\nT (&)[N]     int, 3\nT (*)(U)     double, int\nC<T>         char\n",
+      "errores": ""
+    },
+    {
+      "id": "formas-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra formas.cpp -o formas && ./formas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "T            double\nT*           int\nvector<T>    std::vector<int>\nT (&)[N]     int, 3\nT (*)(U)     double, int\nC<T>         char\n",
+      "errores": ""
+    },
+    {
+      "id": "no-encaja",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DNO_ENCAJA formas.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "formas.cpp: In function ‘int main()’:\nformas.cpp:27:12: error: no matching function for call to ‘puntero(double)’\n   27 |     puntero(2.5);\n      |     ~~~~~~~^~~~~\nformas.cpp:27:12: note: there is 1 candidate\nformas.cpp:7:28: note: candidate 1: ‘template<class T> void puntero(T*)’\n    7 | template <typename T> void puntero(T*) { std::println(\"T*           {}\", nombre<T>()); }\n      |                            ^~~~~~~\nformas.cpp:7:28: note: template argument deduction/substitution failed:\nformas.cpp:27:12: note:   mismatched types ‘T*’ and ‘double’\n   27 |     puntero(2.5);\n      |     ~~~~~~~^~~~~\n"
+    },
+    {
+      "id": "no-encaja-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DNO_ENCAJA formas.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "formas.cpp:27:5: error: no matching function for call to 'puntero'\n   27 |     puntero(2.5);\n      |     ^~~~~~~\nformas.cpp:7:28: note: candidate template ignored: could not match 'T *' against 'double'\n    7 | template <typename T> void puntero(T*) { std::println(\"T*           {}\", nombre<T>()); }\n      |                            ^\n1 error generated.\n"
+    }
+  ]
+}

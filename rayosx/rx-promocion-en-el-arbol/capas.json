@@ -1,0 +1,26 @@
+{"id":"rx-promocion-en-el-arbol","huella":"15a13e4cf3ecec3e500019ba94c51bb5aa1f67dc07ee1cea69c5ad5c6d541774","huellas":{"manifiesto":"4f11516aff4907bebb926c9044bb9eed65922cf90a4ff2cd160bd4660de92f77","archivos":[{"nombre":"promocion.c","huella":"56e6619c9f4eb40c0936c1ac146ece144e45fe98fffcea4a9e5e2e640baffe3e"}]},"generado":"2026-12-23T13:24:40.213Z","herramientas":{"clang":"Ubuntu clang version 21.1.8 (6ubuntu1)","glibc":"ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43","linux":"Linux 7.0.0-48-generic"},"capas":[
+{"id":"arbol","profundidad":"arbol","variante":"Clang 21.1","gramatica":"texto","procedencia":{"clase":"generada","orden":"clang -std=c23 -fsyntax-only -Xclang -ast-dump promocion.c"},"lineas":[
+{"texto":"FunctionDecl media 'unsigned char (unsigned char, unsigned char)'","origenes":[{"linea":1,"columna":1,"lineaFinal":3,"columnaFinal":2}]},
+{"texto":"|-ParmVarDecl used a 'unsigned char'","origenes":[{"linea":1,"columna":21,"lineaFinal":1,"columnaFinal":36}]},
+{"texto":"|-ParmVarDecl used b 'unsigned char'","origenes":[{"linea":1,"columna":38,"lineaFinal":1,"columnaFinal":53}]},
+{"texto":"`-CompoundStmt","origenes":[{"linea":1,"columna":55,"lineaFinal":3,"columnaFinal":2}]},
+{"texto":"  `-ReturnStmt","origenes":[{"linea":2,"columna":3,"lineaFinal":2,"columnaFinal":21}]},
+{"texto":"    `-ImplicitCastExpr 'unsigned char' <IntegralCast>","origenes":[{"linea":2,"columna":10,"lineaFinal":2,"columnaFinal":21}]},
+{"texto":"      `-BinaryOperator 'int' '/'","origenes":[{"linea":2,"columna":10,"lineaFinal":2,"columnaFinal":21}]},
+{"texto":"        |-ParenExpr 'int'","origenes":[{"linea":2,"columna":10,"lineaFinal":2,"columnaFinal":17}]},
+{"texto":"        | `-BinaryOperator 'int' '+'","origenes":[{"linea":2,"columna":11,"lineaFinal":2,"columnaFinal":16}]},
+{"texto":"        |   |-ImplicitCastExpr 'int' <IntegralCast>","origenes":[{"linea":2,"columna":11,"lineaFinal":2,"columnaFinal":12}]},
+{"texto":"        |   | `-ImplicitCastExpr 'unsigned char' <LValueToRValue>","origenes":[{"linea":2,"columna":11,"lineaFinal":2,"columnaFinal":12}]},
+{"texto":"        |   |   `-DeclRefExpr 'unsigned char' lvalue ParmVar 'a' 'unsigned char'","origenes":[{"linea":2,"columna":11,"lineaFinal":2,"columnaFinal":12}]},
+{"texto":"        |   `-ImplicitCastExpr 'int' <IntegralCast>","origenes":[{"linea":2,"columna":15,"lineaFinal":2,"columnaFinal":16}]},
+{"texto":"        |     `-ImplicitCastExpr 'unsigned char' <LValueToRValue>","origenes":[{"linea":2,"columna":15,"lineaFinal":2,"columnaFinal":16}]},
+{"texto":"        |       `-DeclRefExpr 'unsigned char' lvalue ParmVar 'b' 'unsigned char'","origenes":[{"linea":2,"columna":15,"lineaFinal":2,"columnaFinal":16}]},
+{"texto":"        `-IntegerLiteral 'int' 2","origenes":[{"linea":2,"columna":20,"lineaFinal":2,"columnaFinal":21}]}
+]},
+{"id":"o2","profundidad":"ensamblador","variante":"x86-64 · Clang 21.1 · -O2","gramatica":"asm","procedencia":{"clase":"generada","orden":"clang -std=c23 -O2 -fno-verbose-asm -S -o - promocion.c"},"lineas":[
+{"texto":"media:","origenes":[{"linea":1,"columna":1,"lineaFinal":1,"columnaFinal":54}]},
+{"texto":"\tleal\t(%rdi,%rsi), %eax","origenes":[{"linea":2,"columna":10,"lineaFinal":2,"columnaFinal":21}]},
+{"texto":"\tshrl\t%eax","origenes":[{"linea":2,"columna":10,"lineaFinal":2,"columnaFinal":21}]},
+{"texto":"\tretq","origenes":[{"linea":2,"columna":3,"lineaFinal":2,"columnaFinal":21}]}
+]}
+]}

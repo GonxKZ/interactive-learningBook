@@ -1,0 +1,88 @@
+{
+  "id": "especializar-y-sobrecargar/completa",
+  "titulo": "Una versión escrita a mano",
+  "determinista": true,
+  "archivos": [
+    "etiqueta.cpp",
+    "tarde.cpp",
+    "doble.hpp",
+    "uno.cpp",
+    "dos.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "etiqueta",
+      "titulo": "La de `bool`, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra etiqueta.cpp -o etiqueta && ./etiqueta",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "«7» sí\n¿sí o no?"
+        }
+      }
+    },
+    {
+      "id": "etiqueta-clang",
+      "titulo": "La de `bool`, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra etiqueta.cpp -o etiqueta && ./etiqueta",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "«7» sí\n¿sí o no?"
+        }
+      }
+    },
+    {
+      "id": "tarde",
+      "titulo": "Después de haberla usado, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c tarde.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "after instantiation"
+      }
+    },
+    {
+      "id": "tarde-clang",
+      "titulo": "Después de haberla usado, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c tarde.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "after instantiation"
+      }
+    },
+    {
+      "id": "doble",
+      "titulo": "En una cabecera que incluyen dos archivos, con GCC",
+      "orden": "g++ -std=c++23 uno.cpp dos.cpp -o doble",
+      "espera": {
+        "clase": "no-enlaza",
+        "diagnostico": "doble<bool>"
+      }
+    },
+    {
+      "id": "doble-clang",
+      "titulo": "En una cabecera que incluyen dos archivos, con Clang",
+      "orden": "clang++ -std=c++23 uno.cpp dos.cpp -o doble",
+      "espera": {
+        "clase": "no-enlaza",
+        "diagnostico": "doble<bool>"
+      }
+    },
+    {
+      "id": "en-linea",
+      "titulo": "Con `inline`, y GCC",
+      "orden": "g++ -std=c++23 -DEN_LINEA uno.cpp dos.cpp -o doble && ./doble",
+      "espera": {
+        "clase": "exito"
+      }
+    },
+    {
+      "id": "en-linea-clang",
+      "titulo": "Con `inline`, y Clang",
+      "orden": "clang++ -std=c++23 -DEN_LINEA uno.cpp dos.cpp -o doble && ./doble",
+      "espera": {
+        "clase": "exito"
+      }
+    }
+  ]
+}

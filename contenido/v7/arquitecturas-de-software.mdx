@@ -1,0 +1,536 @@
+En la pizarra hay cuatro cajas. Mundo tiene las partículas y las mueve. Rejilla sabe cuáles están cerca, Fuerzas calcula cuánto se empujan dos y Dibujo las pinta. De Mundo salen tres flechas, una a cada una de las otras.
+
+Fuerzas es la que más trabaja, y alguien propone pasarla a otra máquina con más núcleos. Borra la caja y la vuelve a dibujar más a la derecha. Las flechas siguen siendo tres, y parece que no ha cambiado casi nada. Este es el recuento de un fotograma con mil partículas, cuando todo está en el mismo programa:
+
+<Salida ejemplo="arquitecturas-de-software/cruces" paso="cruces" />
+
+Las tres flechas se dibujan igual, y por una pasan más de ocho mil llamadas y por otra pasa una. Mientras todo estaba en el mismo programa daba lo mismo, porque una llamada a una función así cuesta unos pocos ciclos, pero si cada una tiene que ir por la red y volver, la caja que se ha movido un palmo en la pizarra puede dejar el juego en un fotograma por segundo.
+
+## Una caja puede ser un archivo, un proceso o una máquina
+
+<Desarrolla tema="cuatro-vistas-y-escenarios" />
+
+Philippe Kruchten empezó en 1995 un artículo quejándose de estos dibujos. ¿Las cajas son programas en marcha, trozos de código o máquinas? ¿Las flechas dicen quién necesita a quién para compilarse, quién manda o por dónde van los datos? Lo normal, decía, es que haya un poco de todo <F id="16_pap_1995_kruchten_4_plus_1_view_model_software_architecture" en="p. 1" />.
+
+Lo hemos comprobado con el programa de las partículas, en una versión pequeña que tiene cuatro archivos y guarda la partida en el disco de vez en cuando. Hemos preguntado al compilador quién incluye a quién, al núcleo de Linux qué hay en marcha y al ejecutable qué funciones tiene.
+
+<Predice
+  id="tres-dibujos"
+  pregunta="El programa tiene archivos para mundo, fuerzas, guardar y dibujo. ¿Cuántas de esas cuatro cajas quedan en el programa cuando está en marcha?"
+  ejemplo="arquitecturas-de-software/vistas"
+  paso="vistas"
+>
+  <Opcion>Las cuatro</Opcion>
+  <Opcion>Ninguna, porque el compilador lo junta todo</Opcion>
+  <Opcion correcta>Dos, guardar y dibujo</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="arquitecturas-de-software/vistas" paso="vistas" />
+
+Fuerzas y Mundo han desaparecido. Eran dos cajas para quien escribe el código, y el compilador, que optimiza todos los archivos juntos con `-flto`, ha metido el cuerpo de sus funciones en `main`. La función `guardar` tampoco está, pero queda el hilo que arrancó, y `dibujo`, otro proceso, al que nadie incluye y que en el primer dibujo está suelto.
+
+  </Respuesta>
+</Predice>
+
+El código y lo que está en marcha son dos dibujos del mismo programa, y ninguno sobra. El primero sirve para saber qué hay que recompilar o a quién hay que avisar si cambia `Vec`, y el segundo, para saber qué puede ir a la vez y qué se muere con qué. Falta otro más, que dice en qué máquina está cada proceso. Si en lugar de arrancar `./dibujo` se arranca `ssh sala ./dibujo`, las partículas se pintan en otra habitación, y en los dos primeros dibujos no se nota.
+
+<Lamina id="lam-tres-vistas-de-p" recorrido="la-misma-flecha" />
+
+Kruchten propone cuatro, que él llama vistas. La lógica tiene las ideas del problema, partículas y fuerzas. La de desarrollo, los archivos y las bibliotecas. La de procesos, lo que está en marcha, y la física, las máquinas. Cada una le interesa a gente distinta y puede llevar un estilo distinto. La quinta son los escenarios, unos pocos casos de uso que se siguen de una vista a otra, y por eso el modelo se llama 4 + 1 <F id="16_pap_1995_kruchten_4_plus_1_view_model_software_architecture" en="p. 2 y 9" />. Reconoce que repite lo que ya está en las demás, y que sirve para comprobar que encajan. El nuestro es un fotograma, y es lo que hemos contado al principio.
+
+Con las vistas separadas, la propuesta de la pizarra se entiende mejor. En la de desarrollo, Fuerzas ya era un archivo aparte y no hay nada que hacer. En la de procesos hay que crear uno nuevo, y todo lo que antes era una llamada pasa a ser un mensaje.
+
+## Una flecha también es una pieza
+
+<Desarrolla tema="componentes-y-conectores" />
+
+David Garlan y Mary Shaw propusieron en 1994 mirar las flechas con el mismo cuidado que las cajas. Un sistema son componentes, que hacen cuentas o guardan datos, y conectores, que es como se hablan. Una llamada a una función es un conector. También lo son una tubería, una consulta a una base de datos y un aviso que se manda a quien quiera oírlo <F id="16_pap_1994_garlan_shaw_introduction_to_software_architecture" en="p. 6 (PDF 9)" />.
+
+Un <Define id="estilo-arquitectonico">estilo de arquitectura</Define> dice qué componentes y qué conectores se pueden usar, y con qué reglas. Son las reglas las que dan algo a cambio. Si está prohibido que dos piezas compartan memoria, se pueden poner en procesos distintos sin leer su código. Si nadie llama hacia arriba, lo de abajo se puede probar solo.
+
+Para no elegir uno porque suena bien, hacen siempre las mismas preguntas. Qué piezas y qué reglas tiene, cómo se calcula con él, qué es lo que se cumple siempre, dónde se ha usado, qué se gana y qué se pierde. Los que vienen ahora los vamos a mirar con otra más, que es la de la pizarra. ¿Qué pasa por cada flecha?
+
+<Comparativa titulo="Lo que puede ser una flecha">
+
+| La flecha es                   | Qué se copia                                        | Qué puede fallar                                                 |
+| ------------------------------ | --------------------------------------------------- | ---------------------------------------------------------------- |
+| Una llamada                    | Los argumentos, casi siempre en registros           | Lo que falle dentro, y se lleva a los dos                        |
+| Una llamada a un complemento   | Lo mismo                                            | Que cada lado crea que los datos tienen una forma distinta       |
+| Una tubería                    | Los bytes, a la memoria del núcleo y de vuelta      | Que el otro acabe antes, o que no lea                            |
+| Un mensaje por la red          | Los bytes, varias veces, y hay que darles formato   | Que no llegue, que llegue dos veces, que no se sepa si llegó     |
+| Un `#include`                  | Nada, porque en marcha no existe                    | Que un cambio en un lado obligue a compilar el otro              |
+
+</Comparativa>
+
+## Programas pequeños que se pasan texto
+
+<Desarrolla tema="tuberias-y-filtros" />
+
+En una terminal se escribe `genera | gira | mide` y arrancan tres programas. El primero saca puntos, el segundo los gira y el tercero dice en qué rectángulo caben. A esto lo llaman <Define id="tuberias-y-filtros">tuberías y filtros</Define>. Este es el del medio, entero:
+
+<Codigo ejemplo="arquitecturas-de-software/tuberia" archivo="gira.cpp" region="filtro" />
+
+Tiene dos reglas. Los filtros no comparten nada, y ninguno sabe quién hay al otro lado <F id="16_pap_1994_garlan_shaw_introduction_to_software_architecture" en="p. 6 (PDF 9)" />. Gracias a eso, `gira` sirve entre dos programas que no se han escrito todavía, se puede probar dándole un archivo, y los tres trabajan a la vez sin que nadie haya tenido que pensar en hilos.
+
+Para que dos filtros cualesquiera encajen tienen que hablar igual, y en Unix hablan en líneas de texto. Los puntos salen de un registro, se convierten en letras, cruzan la tubería y se vuelven a convertir en números.
+
+<Predice
+  id="girar-o-escribir"
+  pregunta="Las mismas tres funciones se juntan en un solo programa, y se llaman unas a otras. ¿Cuántas instrucciones menos ejecuta?"
+  ejemplo="arquitecturas-de-software/tuberia"
+  paso="contar"
+>
+  <Opcion>La mitad, más o menos</Opcion>
+  <Opcion>Diez veces menos</Opcion>
+  <Opcion correcta>Unas cuatrocientas veces menos</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="arquitecturas-de-software/tuberia" paso="contar" />
+
+Girar un punto son cuatro multiplicaciones, una suma y una resta. Leer sus dos números y volver a escribirlos son unas ocho mil instrucciones.
+
+  </Respuesta>
+</Predice>
+
+Garlan y Shaw lo ponen entre los inconvenientes. Si hay que ponerse de acuerdo en el formato más simple, cada filtro tiene que deshacerlo y rehacerlo <F id="16_pap_1994_garlan_shaw_introduction_to_software_architecture" en="p. 7 y 8 (PDF 10 y 11)" />. No es culpa de la tubería, que podría llevar los bytes del `float` tal cual, pero entonces ya no se podría poner en medio un `grep`.
+
+La misma forma sirve dentro de un proceso, y ahí no hay nada que escribir. El optimizador de LLVM es una fila de pasadas. Cada una recibe el programa, le hace algo y se lo deja a la siguiente, y con `-O3` eran 67 en la versión 2.8 <F id="16_lib_2011_aosa_v1_llvm" en="§11.4.2" />. Lo que pasa de una a otra es un puntero. Se pierde que vayan a la vez y que una esté escrita en otro lenguaje, y a cambio la flecha no cuesta nada.
+
+## Anunciar algo sin saber quién escucha
+
+<Desarrolla tema="anunciar-sin-saber-quien-escucha" />
+
+Cuando dos partículas chocan suena un golpe, sube el marcador y se guarda la partida. Si quien detecta el choque llama a los tres tiene que conocerlos, y cada vez que alguien quiera enterarse de los choques habrá que tocar ese código, aunque no tenga nada que ver con chocar. Con la <Define id="invocacion-implicita">invocación implícita</Define> el choque se anuncia, y el sistema llama a las funciones que se hayan apuntado:
+
+<Codigo ejemplo="arquitecturas-de-software/avisos" archivo="avisos.cpp" region="aviso" />
+
+Es <T id="observer">Observer</T> usado para un sistema entero. Garlan y Shaw ponen el ejemplo de un depurador que se para en una línea y lo anuncia. El editor, que se había apuntado, enseña esa línea, y el depurador no sabe ni que existe <F id="16_pap_1994_garlan_shaw_introduction_to_software_architecture" en="p. 9 y 10 (PDF 12 y 13)" />.
+
+Añadir una pieza pasa a ser muy fácil, y saber qué hace el programa, bastante más difícil. Mira estas dos:
+
+<Codigo ejemplo="arquitecturas-de-software/avisos" archivo="avisos.cpp" region="escuchan" />
+
+<Salida ejemplo="arquitecturas-de-software/avisos" paso="avisos" />
+
+El código de las dos funciones es el mismo. En la segunda partida, `guarda` se apuntó antes, así que en el disco va siempre un choque por detrás. Nadie ha escrito un error, y leyendo cualquiera de las dos no se ve. Ese es el inconveniente que señalan. Quien anuncia no puede contar con el orden, ni saber cuándo han terminado, ni decir qué hace una función sin saber quién está apuntado.
+
+También hay que decidir por dónde van los datos. Pueden ir dentro del aviso, como los puntos del choque, o estar en un sitio común al que cada uno va a mirar, como el marcador. El fallo está en el segundo. Si el aviso llevara el marcador ya sumado, daría igual el orden.
+
+## En una pila de capas nadie salta por encima
+
+<Desarrolla tema="capas" />
+
+En una <Define id="arquitectura-en-capas">arquitectura en capas</Define>, cada una da un servicio a la de encima y usa el de la de debajo. Entre un `printf` y el disco están la biblioteca de C, el sistema de archivos, la capa de bloques y el controlador. En <C id="dividir-un-sistema" /> está el primer sistema operativo que se hizo así, y lo que cuestan las llamadas de una capa a otra.
+
+La regla es que solo se habla con la vecina. De ella sale la cuenta que hace atractivo este estilo, y es que un cambio en una capa toca como mucho a otras dos <F id="16_pap_1994_garlan_shaw_introduction_to_software_architecture" en="p. 11 (PDF 14)" />. El controlador de un disco nuevo solo lo nota la capa de bloques. A `printf` le da igual.
+
+Es verdad mientras se cumpla la regla, y hay dos motivos para saltársela. El primero es que no todo se deja poner en fila. Los protocolos de red que ya existían no encajaban en las siete capas del modelo de ISO, porque varios ocupaban más de una <F id="16_pap_1994_garlan_shaw_introduction_to_software_architecture" en="p. 12 (PDF 15)" />. El otro es la velocidad. Una base de datos sabe mejor que el sistema operativo qué páginas va a necesitar, así que casi todas guardan las suyas y le piden al núcleo que no lo haga, como cuenta <C id="motor-de-almacenamiento" />. Se han saltado una capa, y a cambio de la velocidad tienen que hacer ellas lo que hacía esa capa.
+
+Saltarse una capa sin medir antes es otra cosa. Casi siempre lo que tarda es cruzarla muchas veces, y se arregla pidiendo más de una vez.
+
+## Tres trozos de compilador valen por muchos compiladores
+
+<Desarrolla tema="tres-fases-de-un-compilador" />
+
+Un compilador lee un lenguaje y escribe instrucciones de una máquina. Con cuatro lenguajes y cinco máquinas harían falta veinte. Si todos los lenguajes se traducen a una misma <T id="representacion-intermedia">representación intermedia</T>, y cada máquina parte de ella, son cuatro piezas de entrada, cinco de salida y un optimizador en medio que sirve para todas. En vez de N × M, son N + M <F id="16_lib_2011_aosa_v1_llvm" en="§11.1.1" />.
+
+Vamos a hacer un lenguaje para comprobarlo. Solo sabe sumar y multiplicar enteros, y lo que deja es texto en la representación de LLVM:
+
+<Codigo ejemplo="arquitecturas-de-software/tres-fases" archivo="suma.py" region="traduce" />
+
+<Salida ejemplo="arquitecturas-de-software/tres-fases" paso="tres" />
+
+`suma.py` no llega a treinta líneas y no nombra ninguna máquina. Aun así, para x86 la multiplicación por 5 ha salido como una suma de direcciones, para RISC-V como un desplazamiento con suma, y cada una lleva sus registros. Todo eso ya estaba hecho.
+
+La frontera funciona porque por ella pasa todo. La representación de LLVM se puede escribir en un archivo y volver a leer sin perder nada, y es lo único que ve el optimizador. En el GCC de aquella época no era así. Al ir a escribir la información para depurar, el generador de código volvía atrás a mirar el árbol del programa <F id="16_lib_2011_aosa_v1_llvm" en="§11.4.1" />. Con una sola flecha que se salte la frontera, quien escriba una entrada nueva tiene que saber también qué va a buscar la salida.
+
+## Un programa que otros no pueden usar por dentro
+
+<Desarrolla tema="programa-o-biblioteca" />
+
+LLVM es una colección de bibliotecas. Clang es un programa que las usa, y otro cualquiera puede coger tres pasadas y dejar las demás sin enlazar <F id="16_lib_2011_aosa_v1_llvm" en="§11.4.2" />. GHC, el compilador de Haskell, empezó siendo un programa y lo cambiaron. Ahora es una biblioteca con un `main` pequeño encima, y quien quiera un analizador de Haskell se la enlaza y lo llama <F id="16_lib_2012_aosa_v2_ghc" en="«GHC as a Library: The GHC API»" />.
+
+Git nació al revés, como muchos programas pequeños para usar desde la terminal. Cuando algo va mal, llaman a `die()`, que escribe un mensaje y acaba el proceso. En una orden suelta es lo que se quiere. Dentro de un editor, un archivo dañado cerraría el editor, así que no se puede enlazar y hay que arrancar un Git cada vez que se le quiere preguntar algo <F id="16_lib_2012_aosa_v2_git" en="§6.4" />. Hemos leído doscientos objetos de un repositorio de las dos maneras que hay:
+
+<Codigo ejemplo="arquitecturas-de-software/git" archivo="contar.sh" region="cada-uno" />
+
+<Salida ejemplo="arquitecturas-de-software/git" paso="contar" />
+
+`cat-file --batch` se queda en marcha, lee nombres por una tubería y contesta por otra. Es la salida cuando el código no se puede meter dentro. Se sigue pagando un proceso, pero uno. Mientras tanto, Shawn Pearce empezó otro Git hecho como biblioteca, libgit2, que es el que usan ahora programas escritos en muchos lenguajes <F id="16_lib_2012_aosa_v2_git" en="§6.9" />.
+
+Si estás escribiendo algo que quizá alguien quiera usar desde otro programa, esto se decide pronto. Una función de biblioteca no llama a `exit`, no escribe en la pantalla, no guarda su estado en variables globales y devuelve los errores a quien la llamó.
+
+## Código que llega con el programa ya en marcha
+
+<Desarrolla tema="complementos-en-el-proceso" />
+
+Con una biblioteca, el autor del programa elige lo que usa. Con un complemento lo elige quien lo ejecuta. GHC deja añadir pasadas a su compilador de esta manera. Se escribe una función, se compila, y se le da el nombre con `-plugin`. GHC busca el archivo objeto, lo enlaza con él mismo, que ya está en marcha, y lo llama cuando le toca <F id="16_lib_2012_aosa_v2_ghc" en="«Compiler Plugins»" />. En C y C++ es `dlopen`, y así se carga una fuerza nueva en el programa de las partículas:
+
+<Codigo ejemplo="arquitecturas-de-software/abi" archivo="programa.cpp" region="carga" />
+
+A partir de ahí es una llamada por un puntero, casi tan barata como otra cualquiera. El complemento está en el mismo proceso, ve toda la memoria y puede tirar el programa entero.
+
+Quien admite complementos suele pedir más de una función, y las junta en una estructura. GDB tiene unas cuarenta de esas, una por cada sitio de donde se puede sacar lo que hay en la memoria de un programa. Está el proceso, está un volcado, está el ejecutable. Cada una son varias decenas de punteros a función, y las apila <F id="16_lib_2012_aosa_v2_gdb" en="«Target Vectors and the Target Stack»" />. La nuestra tiene dos:
+
+<Codigo ejemplo="arquitecturas-de-software/pila" archivo="pila.cpp" region="vector" />
+
+<Codigo ejemplo="arquitecturas-de-software/pila" archivo="pila.cpp" region="baja" />
+
+<Salida ejemplo="arquitecturas-de-software/pila" paso="pila" />
+
+Se pregunta al de arriba, y si no sabe, al siguiente. Antes de arrancar solo está el ejecutable, y `vidas[1]` vale lo que se escribió en el código. Con el programa en marcha se apila el proceso. GDB también puede grabar lo que va pasando y volver atrás, y entonces pone encima otra más. La nuestra solo guardó que `vidas[1]` había sido 7, así que contesta a eso y todo lo demás lo deja pasar al proceso. Cuando el programa acaba se quitan las dos y vuelve a contestar el de abajo. El resto de GDB pregunta siempre igual y no sabe quién le ha contestado.
+
+El propio capítulo avisa de que la pila no lo es del todo. Hay cosas que no tiene sentido poner encima de otras, y tuvieron que darles alturas fijas. Añade que a quienes mantienen GDB no les gusta mucho, y que nadie ha propuesto nada mejor.
+
+<Instrumento id="ins-pila-de-objetivos" />
+
+## Un complemento viejo y un programa nuevo
+
+<Desarrolla tema="abi-de-un-complemento" />
+
+Nuestro complemento tira de las partículas hacia la izquierda restando 1 a `vx`. Se compiló en marzo. En junio, el programa añade un campo a la partícula, y lo pone al final para no molestar:
+
+<Codigo ejemplo="arquitecturas-de-software/abi" archivo="particula-2.h" />
+
+<Predice
+  id="un-campo-al-final"
+  pregunta="Se compila el programa y el complemento se queda como estaba. ¿Qué les pasa a las cuatro partículas?"
+  ejemplo="arquitecturas-de-software/abi"
+  paso="cruzar"
+>
+  <Opcion>Nada, porque los campos viejos siguen en su sitio</Opcion>
+  <Opcion>El complemento no se carga</Opcion>
+  <Opcion correcta>A la primera, lo que debe. A otras les cambia la posición</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="arquitecturas-de-software/abi" paso="cruzar" />
+
+El complemento cree que cada partícula mide 16 bytes y avanza de 16 en 16. Miden 20. La primera acierta, en la segunda toca la altura, en la tercera la `x`, que pasa de 3 a 2, y la cuarta se libra porque le toca a la masa de la anterior.
+
+  </Respuesta>
+</Predice>
+
+El compilador no puede avisar, porque nunca ve los dos archivos a la vez, y el programa no se cae. Lo que hay que mantener igual es la <T id="abi">ABI</T>, y cuando los dos lados no se compilan juntos incluye cosas que nadie ha escrito como promesa, como lo que mide una estructura.
+
+Ulrich Drepper lo resume para las bibliotecas compartidas de Linux. Un símbolo que se ha exportado una vez tiene que seguir estando. Los parámetros de una función no cambian. Una variable exportada no puede cambiar de estructura, y en algunas máquinas ni siquiera de tamaño, así que lo mejor es no exportar variables <F id="03-especificacion-2011-drepper-dsohowto" en="p. 34" />.
+
+Para cambiar algo de todas formas hay dos caminos. El antiguo es ponerle a la biblioteca otro nombre, su `SONAME`, y que las dos convivan. Con una que usan muchos programas obliga a volver a enlazarlos todos. El otro es tener las dos versiones de la función dentro de la misma biblioteca, como se vio en <C id="enlazador" />, y es el que usa glibc desde 1997 <F id="06-2020-maskray-all-about-symbol-versioning" en="al principio" />. Arregla las funciones. Con una estructura que va y viene no sirve de nada si se olvida quién la creó.
+
+Con complementos hay una tercera salida, que es preguntar antes de usarlos. El nuestro exporta `mide`, y el programa podría haber comparado 16 con 20 y haberse negado. Otra es no enseñar nunca la estructura, y dar funciones para leer y escribir cada campo. Cuesta una llamada por campo y deja cambiar todo lo de dentro.
+
+## Alguien tiene que poner el puntero
+
+<Desarrolla tema="inyectar-dependencias" />
+
+`Mundo` necesita saber la hora para mover las partículas. Si crea él mismo un reloj de verdad, las pruebas tardan lo que tarden, y dos seguidas nunca dan lo mismo. Hay que poder cambiarlo por uno que marque lo que queramos. `Mundo` hablará con un `Reloj` cualquiera, y falta decidir quién le dice cuál.
+
+Una manera es que lo pida. Hay un sitio conocido por todos donde están los servicios, un <T id="localizador-de-servicios">localizador</T>:
+
+<Codigo ejemplo="arquitecturas-de-software/inyectar" archivo="localizador.cpp" region="localizador" />
+
+La otra es que se lo den hecho:
+
+<Codigo ejemplo="arquitecturas-de-software/inyectar" archivo="inyectado.cpp" region="inyectado" />
+
+Martin Fowler y otros le pusieron nombre en 2004, <Define id="inyeccion-de-dependencias">inyección de dependencias</Define>. Entonces se hablaba de inversión de control, y a él le parecía que eso no decía nada, porque cualquier biblioteca que llama a tu código invierte el control. Lo que se invierte aquí es quién busca la pieza <F id="16_gui_2004_fowler_inversion_of_control_dependency_injection" en="«Inversion of Control»" />. En lugar del objeto que la usa, lo hace otro que él llama ensamblador, y que rellena el campo por el constructor o con una función después. En nuestro caso es la prueba:
+
+<Codigo ejemplo="arquitecturas-de-software/inyectar" archivo="inyectado.cpp" region="prueba" />
+
+Todo lo que queda en memoria es un puntero en un campo. Se ve bien desde el depurador, con los dos programas parados en el mismo sitio:
+
+<Salida ejemplo="arquitecturas-de-software/inyectar" paso="mirar" />
+
+En el primero, lo que `Mundo` necesita no sale por ninguna parte. Hay que leer todo su código para encontrar que llama al localizador, y si otra prueba dejó allí un reloj parado, este mundo tampoco se mueve. En el segundo el campo está a la vista, y se ve que es el de mentira.
+
+Fowler no elige con tanta seguridad. Las dos separan a `Mundo` del reloj concreto, y dice que lo importante es separar la configuración del uso. La inyección hace más fácil ver qué necesita cada clase, y también más difícil seguir de dónde ha salido cada cosa cuando hay que depurar, sobre todo si quien las junta es una biblioteca que lo hace por ti <F id="16_gui_2004_fowler_inversion_of_control_dependency_injection" en="«Service Locator vs Dependency Injection»" />. Con un constructor y una línea en `main` no hace falta ninguna.
+
+## La misma partida para una persona y para una prueba
+
+<Desarrolla tema="puertos-y-adaptadores" />
+
+Alistair Cockburn había visto muchas veces el mismo error. Las reglas del programa se van metiendo en las pantallas, y un día se quiere probarlo sin nadie delante, o que lo maneje otro programa, y no se puede. Por el otro lado pasa lo mismo con la base de datos. Lo que se suele hacer es añadir otra capa y prometer que en esa no habrá reglas, y como nada vigila que se cumpla, a los pocos años está igual <F id="16_gui_2005_cockburn_hexagonal_architecture" en="«Motivation»" />.
+
+Lo que propuso en 2005 son <Define id="puertos-y-adaptadores">puertos y adaptadores</Define>. La aplicación tiene por fuera unas cuantas funciones, los puertos, pensadas para lo que se quiere hacer y sin nombrar ningún aparato:
+
+<Codigo ejemplo="arquitecturas-de-software/puertos" archivo="partida.hpp" region="puertos" />
+
+Y para cada cosa que se quiera enchufar hay un adaptador que traduce:
+
+<Codigo ejemplo="arquitecturas-de-software/puertos" archivo="tres.cpp" region="adaptadores" />
+
+<Salida ejemplo="arquitecturas-de-software/puertos" paso="tres" />
+
+La tercera no tiene ni teclado ni pantalla. Llama a la aplicación directamente y mira lo que habría salido:
+
+<Codigo ejemplo="arquitecturas-de-software/puertos" archivo="tres.cpp" region="prueba" />
+
+Es la prueba la que hace cumplir la promesa. Si alguien se lleva al adaptador del teclado la regla de no salirse por la izquierda, esta línea falla. Cockburn cuenta que lo dibujó con un hexágono para que hubiera sitio donde poner cosas alrededor, y que el seis no significa nada <F id="16_gui_2005_cockburn_hexagonal_architecture" en="«Nature of the Solution»" />.
+
+La diferencia con las capas es que no hay arriba y abajo, sino dentro y fuera. El disco y la persona están los dos fuera.
+
+## Cuando una pieza se va a otro proceso
+
+<Desarrolla tema="servicios-fuera-del-proceso" />
+
+Volvemos a la pizarra. James Lewis y Martin Fowler describieron en 2014 una forma de trabajar que habían visto en varios sitios, y que llamaban <Define id="microservicio">microservicios</Define>. Una aplicación se hace con muchos servicios pequeños. Un componente es algo que se puede sustituir por separado, y con una biblioteca eso obliga a publicar otra vez la aplicación entera, pero un servicio está en otro proceso y se cambia sin tocar a los demás <F id="16_gui_2014_lewis_fowler_microservices" en="«Componentization via Services»" />. Eso es lo que se compra. Cada equipo puede publicar lo suyo cuando lo tiene, sin esperar a los demás y en el lenguaje que quiera, y si un servicio se queda sin memoria los otros siguen vivos.
+
+Pasamos Fuerzas a otro proceso, dejando las llamadas como estaban:
+
+<Codigo ejemplo="arquitecturas-de-software/cruces" archivo="servicio.cpp" region="pide" />
+
+<Salida ejemplo="arquitecturas-de-software/cruces" paso="servicio" />
+
+El resultado es el mismo, y para calcular un fotograma este lado entra más de veinticinco mil veces en el núcleo. Lewis y Fowler avisan de esto. Cambiar sin más las llamadas en memoria por <T id="llamada-a-procedimiento-remoto" adelanto="llamadas a una función que está en otra máquina">llamadas remotas</T> da una conversación llena de mensajitos, y hay que pedir las cosas en trozos más grandes <F id="16_gui_2014_lewis_fowler_microservices" en="«Smart endpoints and dumb pipes»" />. Las mismas parejas en un solo mensaje son tres llamadas.
+
+Con otra máquina, lo que se tarda es sobre todo esperar. Cada pregunta va y vuelve, y además están los bytes:
+
+<Ecuacion id="ec-lo-que-tarda-una-frontera" />
+
+Con 8492 preguntas y un viaje de 0,1 ms, el fotograma tarda 0,85 segundos, aunque la máquina de las fuerzas sea infinitamente rápida. Con una sola son unas tres décimas de milisegundo. Hacer la frontera más ancha o más rápida arregla poco. Lo que cuenta es cuántas veces se cruza, y eso está decidido cuando se elige por dónde cortar.
+
+También hay más maneras de fallar. Si para contestar a alguien hacen falta cinco servicios, uno detrás de otro, y cada uno está bien el 99,9 % del tiempo, los cinco a la vez están bien el 99,5 %. Son más de tres horas y media al mes sin contestar, en vez de tres cuartos de hora. En la página de *The Guardian* tenían una regla para esto, una sola llamada que haya que esperar por cada visita <F id="16_gui_2014_lewis_fowler_microservices" en="«Synchronous calls considered harmful»" />. Y una función que no contesta ha fallado, pero un servicio que no contesta puede haber hecho el trabajo. De eso tratan <C id="llamadas-remotas" /> y <C id="patrones-de-la-nube" />.
+
+<Instrumento id="ins-cruces-de-frontera" />
+
+Para el programa de la pizarra la respuesta está en la primera tabla. Rejilla y Fuerzas van con Mundo. La flecha que se puede cortar es la de Dibujo, una llamada y 8000 bytes por fotograma, y si hacen falta más núcleos para las fuerzas hay que mandar a la otra máquina el mundo entero y pedirle un paso.
+
+## Las mismas fronteras sin salir del programa
+
+<Desarrolla tema="monolito-modular" />
+
+A lo que no está partido en servicios lo llaman monolito, y muchas veces suena a insulto. Un <Define id="monolito-modular">monolito modular</Define> es un solo programa, que se compila y se publica entero, y que por dentro está dividido en módulos con fronteras que se respetan. Las mismas que tendrían los servicios, una por cada cosa que hace la aplicación.
+
+Lewis y Fowler dicen que siempre se puede hacer, que no es lo que suele verse y que el problema es la disciplina. Dentro de un proceso saltarse la frontera es escribir un `#include` <F id="16_gui_2014_lewis_fowler_microservices" en="«Organized around Business Capabilities»" />. Este compila sin un aviso:
+
+<Codigo ejemplo="arquitecturas-de-software/fronteras" archivo="dibujo/dibujo.cpp" />
+
+`interior.hpp` era solo para los archivos de `mundo`, y desde hoy no se puede cambiar sin mirar también en `dibujo`. La disciplina se le puede encargar a una prueba:
+
+<Codigo ejemplo="arquitecturas-de-software/fronteras" archivo="vigila.py" region="vigila" />
+
+<Salida ejemplo="arquitecturas-de-software/fronteras" paso="vigila" />
+
+Son diez líneas, y se pasan con las demás pruebas en cada cambio. En otros lenguajes ayuda más el compilador, con lo que se marca como privado de un paquete en Java o de un módulo en Rust.
+
+A cambio de esa prueba se tiene casi todo lo bueno de separar el código, y las llamadas siguen costando lo que una llamada. No se tiene lo demás. Hay que publicarlo todo junto, y un fallo de memoria en Dibujo se lleva también a Mundo. Si algún día un módulo necesita vivir aparte, la mitad está hecha. La otra mitad es que una buena frontera dentro de un proceso no suele serlo entre dos, y lo reconocen los propios autores al contar que hay quien aconseja empezar por aquí, cosa que les parece razonable <F id="16_gui_2014_lewis_fowler_microservices" en="«Are Microservices the Future?»" />. En nuestro caso, `fuerza(a, b)` era una función estupenda y un servicio malísimo.
+
+## El programa acaba pareciéndose a quien lo hace
+
+<Desarrolla tema="ley-de-conway" />
+
+¿Por qué las cajas de la pizarra eran esas? A lo mejor porque son cuatro personas. En 1968, Melvin Conway publicó <Hito id="ms-1968-conway-law">un artículo</Hito> con una tesis que se ha quedado con su nombre, la <Define id="ley-de-conway">ley de Conway</Define>. Una organización que diseña un sistema hace un diseño que copia la estructura de comunicación de la propia organización <F id="16_gui_1968_conway_how_do_committees_invent" en="«Conclusion»" />. La puso en el antepenúltimo párrafo, y cuarenta y dos años después añadió una nota arriba para ahorrarle a la gente los cuarenta y cinco anteriores.
+
+El razonamiento es que una interfaz entre dos piezas la acuerdan las personas que las hacen, así que si esas personas no se hablan no hay interfaz, o es la que se le ocurrió a una de ellas. Y si están en departamentos distintos, entre las piezas habrá una frontera aunque el problema no la pida.
+
+Su consejo va en la otra dirección. Hay que organizar a la gente según quién necesite hablar con quién. Como eso depende del diseño, y el primero que se hace casi nunca es el bueno, la organización tiene que poder cambiar. Lewis y Fowler lo usan para lo suyo. Si hay un equipo de pantallas, otro de servidores y otro de bases de datos saldrán tres capas, y cualquier cambio pequeño tendrá que pasar por los tres. Si cada equipo lleva una cosa entera, con su pantalla y sus datos, las fronteras del código caen entre equipos, que es donde menos estorban. Es una conclusión de ellos, de 2014, y en el artículo de Conway no hay servicios.
+
+## Un proceso que nace y muere con otro
+
+<Desarrolla tema="sidecar" />
+
+El programa de las partículas se ejecuta ahora en treinta ordenadores, y hay que recoger de todos cuánto tarda cada fotograma. Se puede meter en el programa una biblioteca que lo mande por la red. Se puede poner un servicio al que llamen todos. Entre las dos cosas está el <Define id="sidecar">sidecar</Define>, que es un proceso o un contenedor al lado de cada copia, que arranca con ella y se acaba con ella. El nombre es el del asiento que llevan algunas motos <F id="16_gui_2026_microsoft_cloud_pattern_sidecar" en="«Sidecar pattern»" />.
+
+El programa le deja los números en la misma máquina, por una tubería o un socket local, y se olvida. El sidecar los junta, los cifra, los manda y vuelve a intentarlo si no hay red. Se le suelen dar tareas así, que hacen falta y no son lo que hace la aplicación. El mismo sirve para un programa en C++ y para otro en Java, porque lo que hay entre los dos son bytes, y si se queda sin memoria se muere él solo.
+
+<Comparativa titulo="Dónde poner lo que manda los números">
+
+|                               | Biblioteca                       | Sidecar                          | Servicio aparte                    |
+| ----------------------------- | -------------------------------- | -------------------------------- | ---------------------------------- |
+| Lo que cruza                  | Una llamada                      | Bytes, dentro de la máquina      | Bytes, por la red                  |
+| Si se rompe                   | Se cae el programa               | El programa sigue sin él         | El programa sigue, si no lo espera |
+| En otro lenguaje              | Hay que escribirla otra vez      | Vale la misma                    | Vale el mismo                      |
+| Para cambiarlo                | Se publica el programa entero    | Se cambia al lado de cada copia  | Se cambia en un sitio              |
+| Cuántos hay                   | Uno dentro de cada copia         | Uno por copia                    | Los que hagan falta                |
+
+</Comparativa>
+
+La guía de Microsoft da también los motivos para no usarlo. No conviene si hay que hablar mucho con él, porque cada mensaje cruza una frontera de proceso. Tampoco si la aplicación es pequeña, porque treinta copias son otros treinta procesos, ni si necesita crecer a otro ritmo que ella, y entonces es un servicio <F id="16_gui_2026_microsoft_cloud_pattern_sidecar" en="«When to use this pattern»" />.
+
+## Tres procesos, y qué pasa cuando muere cada uno
+
+<Desarrolla tema="integracion-continua-en-tres-procesos" />
+
+Todo esto se junta en un sistema pequeño. Malini Das escribió para *500 Lines or Less* uno de integración continua, el que prueba cada cambio que alguien sube. Un vigilante mira el repositorio. Cuando ve algo nuevo avisa a un repartidor, que busca a alguien que esté libre y se lo da. Los ejecutores pasan las pruebas y contestan.
+
+Podría ser un programa con tres funciones. Son tres procesos que se hablan por sockets, y lo son por dos motivos que están en el artículo. Puede haber más ejecutores si se acumula trabajo, y si una máquina se apaga los demás siguen <F id="16_lib_2016_aosa_500l_continuous_integration" en="«Introduction»" />. No basta con separarlos para tener lo segundo. Alguien tiene que darse cuenta de que el otro no está y saber qué hacer. Hemos escrito uno parecido, mucho más corto, y a uno de los ejecutores se le va la luz a mitad del tercer cambio:
+
+<Codigo ejemplo="arquitecturas-de-software/ci" archivo="ci.py" region="reparte" />
+
+<Predice
+  id="se-va-la-luz"
+  pregunta="Hay cuatro cambios. Ana se apaga mientras prueba el tercero, y el repartidor, nada más terminar ese. ¿Cuál de las dos cosas hace que se pierda un cambio?"
+  ejemplo="arquitecturas-de-software/ci"
+  paso="ci"
+>
+  <Opcion>Las dos</Opcion>
+  <Opcion>Que se apague Ana, porque nadie sabe que tenía c3</Opcion>
+  <Opcion correcta>Que se apague el repartidor</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="arquitecturas-de-software/ci" paso="ci" />
+
+El repartidor apunta el cambio como hecho cuando le contestan, no cuando lo entrega. Al cerrarse la conexión de Ana, c3 sigue el primero de la lista y se lo lleva Blas. La lista, en cambio, solo la tiene él, y d4 estaba en ella. El día que alguien vuelva a arrancarlo no sabrá que ese cambio está sin probar.
+
+  </Respuesta>
+</Predice>
+
+<Secuencia id="sec-un-ejecutor-que-se-apaga" />
+
+Que se apague Ana no se nota, y que se apague el repartidor lo para todo. Los ejecutores ven que se ha cerrado la conexión y se van, y el vigilante encuentra la puerta cerrada. En el de Das pasa lo mismo, y ella propone como mejora que un ejecutor que esté a medias termine y espere a que vuelva el repartidor <F id="16_lib_2016_aosa_500l_continuous_integration" en="«Error Handling» y «Smarter Test Runners»" />. En el dibujo son cuatro cajas iguales, y de unas se puede prescindir y de otra no.
+
+Este ejemplo tiene trampa, porque en la misma máquina el sistema avisa enseguida de que un proceso ha muerto. Entre dos máquinas, un cable desenchufado no dice nada. Por eso en el artículo el repartidor pregunta cada pocos segundos a todos si siguen ahí.
+
+## Pensarlo una vez y ejecutarlo muchas
+
+<Desarrolla tema="generador-y-ejecutor" />
+
+Cuando se edita un archivo de Chrome y se compila, lo primero es averiguar qué hay que hacer. Con una herramienta de entonces, Scons, eran 30 segundos antes de arrancar el primer compilador. Evan Martin escribió Ninja en 2010 para bajar eso <F id="16_lib_2013_posa_ninja" en="«A Small History of Chrome»" />.
+
+Lo hizo partiendo el trabajo en dos programas que se ejecutan en momentos distintos. Un generador, como CMake, toma todas las decisiones. Qué opciones llevan los archivos, dónde se deja cada cosa, qué cambia en Windows. El resultado es una lista de órdenes sin nada que decidir. Este sería uno muy pequeño:
+
+<Codigo ejemplo="arquitecturas-de-software/ninja" archivo="genera.py" region="genera" />
+
+<Salida ejemplo="arquitecturas-de-software/ninja" paso="ninja" />
+
+El generador se ejecuta cuando aparece un archivo nuevo o cambian las opciones. Ninja, cada vez que se guarda. En Chrome, con unos cuarenta mil archivos, tardaba menos de un segundo en leerlo todo y decir que no había nada que hacer <F id="16_lib_2013_posa_ninja" en="«What Ninja Does»" />. Su formato es, según él, tan simple que resulta incómodo de escribir a mano, porque no está pensado para que nadie lo escriba. Dice que los demás son compiladores y Ninja es un ensamblador.
+
+De vez en cuando alguien le proponía dejarlo residente, un servidor que vigilara los archivos y lo tuviera todo ya leído. Era su plan al principio. Lo descartó cuando vio que haciendo menos trabajo no hacía falta <F id="16_lib_2013_posa_ninja" en="«Conclusions and Alternative Designs»" />. Un proceso residente guarda un estado que se puede quedar anticuado, hay que arrancarlo y pararlo, y el día que se confunde hay que acordarse de que existe. A un programa que empieza de cero cada vez no le pasa nada de eso.
+
+## Seis nombres de los años dos mil
+
+<Desarrolla tema="estilos-de-los-dos-mil" />
+
+Entre 2000 y 2011 se puso nombre a <Hito id="ms-2005-rest-hexagonal-fowler-cloud-patterns">varias de estas ideas</Hito>, y suelen aparecer juntas como si fueran alternativas. No lo son. Cada una corta por un sitio distinto, y en el mismo sistema puede haber varias:
+
+<Comparativa titulo="Qué separa cada estilo">
+
+| Estilo                          | Se cuenta en | Qué estaba pegado                                      | Cómo lo separa                                                                       |
+| ------------------------------- | ------------ | ------------------------------------------------------ | ------------------------------------------------------------------------------------ |
+| REST                            | 2000         | El servidor y lo que recuerda de cada cliente          | Cada petición lleva todo lo que hace falta. Está en <C id="llamadas-remotas" /> <F id="16_pap_2000_fielding_architectural_styles_network_software_rest_thesis" en="§3.4.3 y §5.1.3" /> |
+| Etapas con colas (SEDA)         | 2001         | Un hilo y una petición                                 | Una cola delante de cada etapa. En <C id="colas-y-contrapresion" /> <F id="16_pap_2001_welsh_culler_brewer_seda_sosp" en="§3" /> |
+| Inyección de dependencias       | 2004         | Una clase y la pieza concreta que usa                  | Otro rellena el campo <F id="16_gui_2004_fowler_inversion_of_control_dependency_injection" en="«Forms of Dependency Injection»" /> |
+| Puertos y adaptadores           | 2005         | Las reglas y los aparatos                              | Todo lo de fuera se traduce <F id="16_gui_2005_cockburn_hexagonal_architecture" en="«Intent»" /> |
+| Almacenar los eventos           | 2005         | Lo que pasó y cómo quedó                               | Se guarda lo que pasó, y lo otro se calcula. En <C id="patrones-de-la-nube" /> <F id="16_gui_2005_fowler_event_sourcing" en="«How it Works»" /> |
+| CQRS                            | 2011         | La forma de escribir los datos y la de leerlos         | Dos modelos, uno para cada cosa. También en <C id="patrones-de-la-nube" /> <F id="16_gui_2011_fowler_cqrs" en="«CQRS»" /> |
+
+</Comparativa>
+
+La inyección y los puertos son decisiones sobre el código, y una vez compiladas apenas dejan rastro. SEDA dice qué hilos hay y qué colas. REST, los eventos y CQRS deciden qué viaja y qué se guarda. Cuando alguien diga que su sistema es hexagonal, todavía falta preguntar cuántos procesos son, en cuántas máquinas están y qué ocurre si se apaga una.
+
+## Ejercicios
+
+<Ejercicio id="que-es-cada-flecha" titulo="Qué es cada flecha" tipo="lapiz">
+
+En el diagrama de una tienda hay ocho flechas. Di de cada una si es una llamada, un mensaje o una dependencia de compilación, y qué pasa si lo del otro lado deja de funcionar.
+
+1. La página de pago llama a la función que calcula el IVA.
+2. El servidor consulta la base de datos.
+3. El módulo de pedidos incluye la cabecera del de clientes, y solo usa un tipo.
+4. El servidor escribe una línea en el registro, que recoge un proceso de al lado.
+5. Al confirmarse un pedido se anuncia, y dentro del mismo programa se vacía el carrito.
+6. Al confirmarse un pedido se deja en una cola, y el almacén lo coge cuando puede.
+7. El servidor carga el complemento de un banco con `dlopen`.
+8. El servidor lanza un programa que convierte una foto y espera a que acabe.
+
+<Pista>
+
+Pregúntate si la flecha existe cuando el programa está en marcha, y si los dos extremos comparten memoria.
+
+</Pista>
+
+<Solucion>
+
+| Flecha | Qué es                                     | Si lo otro falla                                                           |
+| ------ | ------------------------------------------ | -------------------------------------------------------------------------- |
+| 1      | Llamada                                    | Se cae todo el programa, o sale una excepción                              |
+| 2      | Mensaje, y se espera la respuesta          | No se puede atender, y puede no saberse si se guardó                       |
+| 3      | Dependencia de compilación                 | En marcha no hay flecha. Un cambio en ese tipo obliga a compilar los dos   |
+| 4      | Mensaje a un sidecar, sin espera           | Se pierden líneas del registro y la tienda sigue                           |
+| 5      | Llamada, aunque no se vea quién llama      | Lo mismo que en la 1, y además importa en qué orden estaban apuntados      |
+| 6      | Mensaje que se guarda                      | El almacén lo encontrará al volver                                         |
+| 7      | Llamada por un puntero                     | Puede tirar el servidor o estropearle la memoria                           |
+| 8      | Mensaje, con un proceso para cada foto     | Ese proceso acaba con un error, y el servidor lo ve y sigue                |
+
+La 5 y la 6 suelen dibujarse igual, y en la 5 el pedido no termina de confirmarse hasta que el carrito está vacío. La 7 y la 8 son dos maneras de usar código ajeno, y la segunda es la buena si no te fías de él.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="la-frontera-mas-barata" titulo="La frontera más barata" tipo="instrumento">
+
+El programa de las partículas tiene que partirse en dos máquinas. Usa la tabla del principio y la fórmula, con un viaje de 0,1 ms y 1000 MB por segundo.
+
+1. ¿Cuánto añade al fotograma cortar solo por Dibujo? ¿Y solo por Rejilla, tal como está?
+2. Hay 16,7 ms por fotograma. ¿Cuántas preguntas caben, sin contar nada más?
+3. Rejilla se cambia para que conteste de una vez las vecinas de las mil partículas. ¿Cuánto añade ahora? ¿Llega para 60 fotogramas por segundo?
+4. Con cien mil partículas, ¿qué parte de la fórmula crece? ¿Y qué harías con Dibujo?
+
+<Pista>
+
+Mira cuál de los dos sumandos manda en cada caso. Los viajes no dependen de los bytes, y los bytes no dependen de en cuántos viajes vayan.
+
+</Pista>
+
+<Solucion>
+
+1. Por Dibujo, un viaje y 8 KB, que son 0,108 ms. Por Rejilla, mil viajes y 46 KB, algo más de 100 ms. No llega ni a diez fotogramas por segundo.
+2. 167, y solo si no se hiciera nada más.
+3. Un viaje y 46 KB son 0,146 ms. Llega de sobra. Mundo tiene que preguntar por todas antes de empezar a mover, y es un cambio en cómo está escrito Mundo. En la pizarra no se vería.
+4. Con una sola pregunta, los bytes. Los de Rejilla son los que más crecen. Si la sala es la misma hay cien veces más partículas y cada una tiene cien veces más cerca, así que se pasa de 46 KB a unos 340 MB por fotograma, y por ahí ya no se puede cortar. Dibujo pasa a 800 KB por fotograma, 0,8 ms, y todavía cabe. A partir de ahí conviene mandar menos. Con 16 bits por coordenada es la mitad, y en una pantalla no se nota. Otra manera es mandar cuántos hay en cada celda, porque con cien mil puntos los de una misma zona acaban en el mismo píxel.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="del-localizador-al-constructor" titulo="Del localizador al constructor" tipo="codigo">
+
+Partiendo de `localizador.cpp`:
+
+1. Escribe una prueba que use un reloj parado y no lo devuelva a su sitio. Escribe otra después que cuente con el de verdad. ¿Qué pasa?
+2. Pasa el reloj por el constructor. ¿Qué deja de poder hacerse mal?
+3. Ahora hay veinte clases que usan el reloj y cuatro niveles entre `main` y la última. ¿Qué le ves de malo a la inyección? ¿Qué harías?
+
+<Pista>
+
+En el segundo apartado, prueba a crear un `Mundo` sin haber pensado en el reloj.
+
+</Pista>
+
+<Solucion>
+
+1. La segunda prueba usa el reloj parado de la primera, y `x` se queda en 0. Si se ejecuta sola, pasa. Si el reloj era una variable local de la primera prueba es peor, porque `Servicios::reloj` apunta a un objeto que ya no existe.
+2. Con `inyectado.cpp` no se puede crear un `Mundo` sin decir qué reloj lleva, porque no compila. Cada prueba tiene el suyo, y se pueden ejecutar a la vez. Queda un error posible, que es que el reloj se destruya antes que el mundo, porque lo que se guarda es una referencia.
+3. Que hay que pasar el reloj por clases que no lo usan, solo para que llegue. Antes de volver al localizador, mira si las veinte necesitan un reloj. Lo normal es que baste con que `main` pregunte la hora una vez por fotograma y le pase a cada una el tiempo que ha transcurrido, que es un número. En `Mundo` serían dos líneas menos y ninguna interfaz.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="corregir-programas-de-otros" titulo="Un corrector de programas" tipo="diseno">
+
+En una escuela, los alumnos suben programas en C, y hay que compilarlos, ejecutarlos con unas pruebas y enseñarles el resultado en una página. Son doscientos alumnos, y casi todos entregan en la última hora. Lo vais a hacer dos personas.
+
+1. Dibuja las tres vistas, código, procesos y máquinas.
+2. ¿Qué tiene que ir en otro proceso por fuerza, y por qué? ¿Qué no hace falta sacar?
+3. ¿Qué pasa si se apaga la máquina que corrige a mitad de una entrega?
+4. Alguien propone seis microservicios. ¿Qué le contestas?
+
+<Pista>
+
+Empieza por lo que puede hacer el programa de un alumno, sin querer o queriendo.
+
+</Pista>
+
+<Solucion>
+
+Una que funciona.
+
+1. En el código, un módulo para las entregas, otro para corregir y otro para la página, con una prueba que vigile que no se miren por dentro. En marcha, el servidor, unos cuantos ejecutores y un proceso de usar y tirar para cada programa. En máquinas, el servidor con la base de datos en una, y los ejecutores en otra o en varias.
+2. Los programas de los alumnos. Pueden no acabar nunca, gastar toda la memoria o intentar leer las notas, así que cada uno va en su proceso, con un límite de tiempo y de memoria, sin red y sin permisos. Un complemento con `dlopen` sería lo peor. El ejecutor también conviene fuera, porque el trabajo se acumula en la última hora y se quiere poner más de uno. La página y las entregas pueden ir juntas.
+3. La entrega se guarda en la base de datos antes de decirle al alumno que está. El ejecutor la marca como hecha cuando tiene el resultado, no cuando la coge, y si pasan unos minutos sin respuesta vuelve a la cola. Puede que se corrija dos veces, y no importa, porque sale lo mismo.
+4. Que son dos personas, y que cuatro de esas seis fronteras no separan equipos, ni máquinas, ni nada de lo que haya que desconfiar. Cada una traería mensajes, reintentos y otra cosa que publicar. Se puede empezar con un servidor bien dividido por dentro y los ejecutores fuera, y sacar algo más el día que haya un motivo.
+
+</Solucion>
+
+</Ejercicio>

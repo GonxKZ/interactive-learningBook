@@ -1,0 +1,42 @@
+{
+  "id": "robo-de-trabajo/fijo",
+  "titulo": "Repartir a mano",
+  "archivos": [
+    "fijo.cpp",
+    "figura.cpp",
+    "dibujo.h"
+  ],
+  "pasos": [
+    {
+      "id": "figura",
+      "titulo": "El conjunto de Mandelbrot, con una letra por cada 256 puntos",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra figura.cpp -o figura && ./figura",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "vueltas 45306042, la fila que más 384638"
+        }
+      },
+      "limites": {
+        "segundos": 60,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "reparto",
+      "titulo": "Lo que trabaja cada hilo, comparado con el que más",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra fijo.cpp -o fijo && ./fijo",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "franjas .* [23]\\.\\d\\n"
+        }
+      },
+      "limites": {
+        "segundos": 60,
+        "memoriaMiB": 2048
+      }
+    }
+  ],
+  "determinista": false
+}

@@ -1,0 +1,46 @@
+{
+  "id": "recolectar-basura/reproductor",
+  "titulo": "Los objetos de un reproductor de música",
+  "archivos": [
+    "reproductor.py",
+    "contar.py",
+    "marcar.py",
+    "espejo.py"
+  ],
+  "pasos": [
+    {
+      "id": "contar",
+      "titulo": "Llevando la cuenta",
+      "orden": "python3 contar.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "a jueves le queda 1"
+        }
+      }
+    },
+    {
+      "id": "marcar",
+      "titulo": "Marcando desde las raíces",
+      "orden": "python3 marcar.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "disco rojo"
+        }
+      }
+    },
+    {
+      "id": "espejo",
+      "titulo": "La misma función para las dos cosas",
+      "orden": "python3 espejo.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "trazando  contando"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

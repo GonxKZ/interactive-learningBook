@@ -1,0 +1,38 @@
+{
+  "id": "analisis-de-flujo-de-datos/tres",
+  "huella": "6da0e21d014a61d8e3513e10a1302139646ff7aac32cbf211d8a93d6e984a3f5",
+  "huellas": {
+    "manifiesto": "13e2965c080f7df6d0cd210eb2bf87b137dcd1209500d40342ef92706003d76c",
+    "archivos": [
+      {
+        "nombre": "tres.c",
+        "huella": "2da36c6e5d26aa8ba31fad62c316ba425640cc2207188b1f2441fd82ea7a5a5b"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:01:25.002Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "gcc",
+      "orden": "gcc -O1 -std=c23 -S -masm=intel -fcf-protection=none -fno-asynchronous-unwind-tables -o - tres.c | grep -v '^\\s*\\.[a-z]\\|^\\s*#'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "tres:\n\ttest\tdil, dil\n\tjne\t.L3\n\tmov\tedx, 2\n\tmov\teax, 1\n.L2:\n\tadd\teax, edx\n\tret\n.L3:\n\tmov\tedx, 1\n\tmov\teax, 2\n\tjmp\t.L2\n",
+      "errores": ""
+    },
+    {
+      "id": "clang",
+      "orden": "clang -O1 -std=c23 -S -masm=intel -fcf-protection=none -fno-asynchronous-unwind-tables -o - tres.c | grep -v '^\\s*[.#]' | sed 's/ *#.*//'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "tres:\n\tmov\teax, 3\n\tret\n",
+      "errores": ""
+    }
+  ]
+}

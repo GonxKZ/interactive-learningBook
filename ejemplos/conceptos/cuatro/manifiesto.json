@@ -1,0 +1,73 @@
+{
+  "id": "conceptos/cuatro",
+  "titulo": "Los cuatro requisitos, en un concepto",
+  "determinista": true,
+  "archivos": [
+    "cuatro.cpp",
+    "casillas.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "cuatro",
+      "titulo": "Cinco tipos, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra cuatro.cpp -o cuatro && ./cuatro",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "list<int>                false"
+        }
+      }
+    },
+    {
+      "id": "cuatro-clang",
+      "titulo": "Cinco tipos, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra cuatro.cpp -o cuatro && ./cuatro",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "list<int>                false"
+        }
+      }
+    },
+    {
+      "id": "casillas",
+      "titulo": "De qué tipo es una casilla, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra casillas.cpp -o casillas && ./casillas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "false true"
+        }
+      }
+    },
+    {
+      "id": "casillas-clang",
+      "titulo": "De qué tipo es una casilla, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra casillas.cpp -o casillas && ./casillas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "false true"
+        }
+      }
+    },
+    {
+      "id": "exigir",
+      "titulo": "Exigir el que falla, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DEXIGIR casillas.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "static assertion failed"
+      }
+    },
+    {
+      "id": "exigir-clang",
+      "titulo": "Exigir el que falla, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DEXIGIR casillas.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "'std::same_as<int &, int>' was not satisfied"
+      }
+    }
+  ]
+}

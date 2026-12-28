@@ -1,0 +1,29 @@
+{
+  "id": "repartir-carga-y-maquinas/pato",
+  "huella": "315b195b59a4d13fd4e480a1bfb8992bf7250b4d068444abc1a0b51973b4b6fa",
+  "huellas": {
+    "manifiesto": "08f7ccb4a1ae5f3fb0374fa3b27451c01a4c05dd68fc3c5de489e78293ed08f9",
+    "archivos": [
+      {
+        "nombre": "apagar.py",
+        "huella": "930135e153932709ac23dd747ea85a40ec3e4537bcafe7c7a708cc35f10edd2f"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T12:11:54.962Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "apagar",
+      "orden": "python3 apagar.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "treinta peticiones, se apaga uno de los tres, y otras treinta\nde golpe: contestan 50 de 60, y al que se apaga le han llegado 10\navisando: contestan 60 de 60, y al que se apaga le han llegado 10\n",
+      "errores": ""
+    }
+  ]
+}

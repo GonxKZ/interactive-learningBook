@@ -1,0 +1,21 @@
+{
+  "id": "compilacion-jit/trazas",
+  "titulo": "Apuntar una vuelta",
+  "archivos": [
+    "traza.py"
+  ],
+  "pasos": [
+    {
+      "id": "traza",
+      "titulo": "Lo que se apunta, de tres maneras",
+      "orden": "python3 traza.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "guarda: i no es 0"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

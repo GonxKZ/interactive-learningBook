@@ -1,0 +1,35 @@
+{
+  "id": "lenguaje-e-implementacion/runtime",
+  "titulo": "Cuántos hilos hay en un programa que saluda",
+  "archivos": [
+    "hola.c",
+    "hola.py",
+    "hola.js",
+    "Hola.java"
+  ],
+  "determinista": false,
+  "pasos": [
+    {
+      "id": "hilos",
+      "titulo": "El mismo saludo en cuatro lenguajes",
+      "orden": "gcc -std=c23 hola.c -o hola && ./hola\npython3 hola.py\nnode hola.js\njavac Hola.java && java Hola | head -1",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "hola, soy 1"
+        }
+      }
+    },
+    {
+      "id": "java",
+      "titulo": "Quiénes son los de Java",
+      "orden": "javac Hola.java && java Hola | tail -n +2",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Reference"
+        }
+      }
+    }
+  ]
+}

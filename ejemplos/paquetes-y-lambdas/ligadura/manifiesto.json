@@ -1,0 +1,42 @@
+{
+  "id": "paquetes-y-lambdas/ligadura",
+  "titulo": "Desarmar una tupla en un paquete",
+  "archivos": [
+    "ligadura.cpp",
+    "antes.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "clang",
+      "titulo": "Con Clang",
+      "orden": "clang++ -std=c++26 -Wall -Wextra ligadura.cpp -o ligadura && ./ligadura",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "6"
+        }
+      }
+    },
+    {
+      "id": "gcc",
+      "titulo": "Con GCC 15.2",
+      "orden": "g++ -std=c++26 -Wall -Wextra -c ligadura.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "expected identifier before ‘...’ token"
+      }
+    },
+    {
+      "id": "antes",
+      "titulo": "Con std::apply",
+      "orden": "g++ -std=c++23 -Wall -Wextra antes.cpp -o antes && ./antes",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "6"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

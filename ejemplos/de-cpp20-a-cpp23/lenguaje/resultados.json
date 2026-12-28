@@ -1,0 +1,67 @@
+{
+  "id": "de-cpp20-a-cpp23/lenguaje",
+  "huella": "9491c3ddb6bcc1acd4629dec799b339d49974c8883ad1d3393aac727bd950034",
+  "huellas": {
+    "manifiesto": "1569a15ca0a0c6c53857cac124843c9ebd22e80bf24c2e9beac96ef8ca45605c",
+    "archivos": [
+      {
+        "nombre": "pequenas.cpp",
+        "huella": "98b0fee9806cb4df79cff359ac812d8bcb592f47841c48669365cbbd9f4b0de4"
+      },
+      {
+        "nombre": "copia.cpp",
+        "huella": "a459afd1b03ce2e122a3d0da55d8d7b6f67cc9f4d18fc7a343f85ba213cc313c"
+      },
+      {
+        "nombre": "suponer.cpp",
+        "huella": "51d7ef7df3d459ff369c6a3419e73b7ebf82e113f35772c62d2dd4898b6e6366"
+      },
+      {
+        "nombre": "coma.cpp",
+        "huella": "a2e1aedda2941226f24d01a9127a6293f418d8310ee8d2342f87d92adef631a9"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T13:30:16.958Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "objdump": "GNU objdump (GNU Binutils for Ubuntu) 2.46"
+  },
+  "pasos": [
+    {
+      "id": "pequenas",
+      "orden": "g++ -std=c++23 -Wall -Wextra pequenas.cpp -o pequenas && ./pequenas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "donde: 1 y 2\nordenada: [1, 2, 3]\nm[1, 2]: 6\n",
+      "errores": ""
+    },
+    {
+      "id": "coma",
+      "orden": "clang++ -std=c++23 -fno-caret-diagnostics -c coma.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "coma.cpp:2:34: error: type 'const int *' does not provide a subscript operator\n"
+    },
+    {
+      "id": "copia",
+      "orden": "g++ -std=c++23 -Wall -Wextra copia.cpp -o copia && ./copia",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "con una[0]        [2, 1, 3, 1, 4]\ncon auto(otra[0]) [2, 3, 4]\n",
+      "errores": ""
+    },
+    {
+      "id": "suponer",
+      "orden": "g++ -std=c++23 -O2 -fcf-protection=none -c suponer.cpp && objdump -d -M intel --no-show-raw-insn -C suponer.o | sed -n '/>:/,$p' | grep -vE 'nop|^$'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0000000000000000 <mitad(int)>:\n   0:\tmov    eax,edi\n   2:\tshr    eax,0x1f\n   5:\tadd    eax,edi\n   7:\tsar    eax,1\n   9:\tret\n0000000000000010 <mitad_de_positivo(int)>:\n  10:\tmov    eax,edi\n  12:\tsar    eax,1\n  14:\tret\n",
+      "errores": ""
+    }
+  ]
+}

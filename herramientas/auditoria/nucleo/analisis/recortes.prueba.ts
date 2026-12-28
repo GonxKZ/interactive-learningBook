@@ -57,6 +57,18 @@ describe('texto cortado', () => {
     expect(defecto?.implicados[1]?.caja).toEqual(caja(0, 0, 90, 30));
   });
 
+  it('lo que ya esconde un trozo que se desliza no lo corta el marco que lo rodea', () => {
+    const marco = { elemento: 1, caja: caja(0, 0, 90, 30) };
+    // La línea llega hasta 40 y el trozo que se desliza la deja ver hasta 26: el marco, que acaba en 30, no le quita nada.
+    const linea = caja(10, 20, 50, 20);
+    const textos = [trozo(0, linea, { recortes: [{ ...marco, llega: caja(10, 20, 50, 6) }] })];
+    expect(recortes(instantanea({ elementos, textos }))).toEqual([]);
+    const cortada = [trozo(0, linea, { recortes: [{ ...marco, llega: caja(10, 20, 50, 14) }] })];
+    expect(recortes(instantanea({ elementos, textos: cortada }))[0]?.mensaje).toBe(
+      '«texto 0» queda cortado por div.caja: 4 px por abajo',
+    );
+  });
+
   it('un píxel de tolerancia no es un corte, y lo que queda oculto del todo tampoco', () => {
     const por = { elemento: 1, caja: caja(0, 0, 90, 30) };
     const textos = [trozo(0, caja(10, 10, 80.8, 12), { recortes: [por] })];

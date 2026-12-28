@@ -1,0 +1,484 @@
+Una página que visitan millones de personas a la vez tiene una dirección IP, la misma para todos los que están en una zona. Detrás no puede haber un solo ordenador, porque no daría abasto. Pero en cada paquete cabe un solo destino, y todos traen escrito ese. Alguien tiene que leerlos uno a uno, elegir entre cientos de máquinas y elegir otra vez la misma cuando llegue el siguiente paquete de esa conexión, porque en las demás no saben nada de ella.
+
+Y tiene que decidir antes de que llegue el siguiente:
+
+<Predice id="lo-que-hay-para-decidir" pregunta="Un cable de 10 Gb/s llega lleno de paquetes de 100 bytes. ¿Cuánto tiempo hay para decidir a dónde va cada uno?" ejemplo="repartir-carga-y-maquinas/paquete" paso="caben">
+  <Opcion>Unos 10 µs</Opcion>
+  <Opcion salida="100 bytes   9 057 971 por segundo, uno cada  110 ns">Unos 110 ns</Opcion>
+  <Opcion>Unos 10 ns</Opcion>
+  <Respuesta>
+  Unos 110 ns. Preguntarle algo a Linux ya se lleva más. En <C id="llamadas-al-sistema" /> medimos una llamada que casi no hace nada y tardó 383.
+  </Respuesta>
+</Predice>
+
+<Salida ejemplo="repartir-carga-y-maquinas/paquete" paso="caben" />
+
+## Ni con la máquina más grande
+
+<Desarrolla tema="no-basta-una-maquina-mas-grande" />
+
+El libro en el que Google cuenta cómo lleva sus servicios empieza este asunto suponiendo que existe una máquina increíblemente potente, con una red que no falla nunca. Ni así bastaría <F id="16_lib_2016_google_sre_19_load_balancing_frontend" en="«Power Isn’t the Answer»" />. La luz va por la fibra a unos 200 kilómetros por milisegundo, como vimos en <C id="pila-de-red" />, y a quien viva a 10 000 kilómetros de esa máquina cada ida y vuelta le cuesta 100 ms, por muy deprisa que ella conteste. Además, una máquina sola es una sola avería.
+
+Lo que es «mejor» depende también de quién pide. Al que busca algo se le manda al centro de datos que tenga la ida y vuelta más corta, porque quiere la respuesta ya. El que sube un vídeo cuenta con esperar un rato, y a ese le puede ir mejor uno que esté más lejos si el enlace va medio vacío. Dentro de un edificio esa diferencia desaparece, porque todas las máquinas están a la misma distancia de la persona, y entonces lo que importa es que no haya unas ahogadas y otras sin nada que hacer.
+
+De modo que no se reparte una vez. Se elige primero el sitio y después la máquina, y cuando esa máquina tenga que llamar a otros programas para poder contestar, tendrá que elegir ella.
+
+## El DNS contesta con varias
+
+<Desarrolla tema="repartir-con-el-dns" />
+
+Antes de mandar nada, el navegador le pregunta al DNS qué dirección tiene ese nombre. Ahí ya se puede repartir. Lo más fácil es contestar con varias direcciones y que cada cliente coja la que quiera. A cada una le llegará más o menos lo mismo, y no hay manera de pedir que a una le llegue la mitad. Existe un tipo de registro con pesos, el SRV, pero cuando se escribió el libro no lo usaba HTTP <F id="16_lib_2016_google_sre_19_load_balancing_frontend" en="«Load Balancing Using DNS»" />.
+
+El cliente tampoco sabe cuál le queda más cerca. Puede decidirlo el servidor de nombres. Con <C id="resiliencia-entre-servicios">anycast</C> se pone la misma dirección a muchos servidores de nombres repartidos por el mundo, la pregunta llega a uno que esté cerca, y ese contesta con el centro de datos que tiene al lado. También se puede tener un mapa de todas las redes con el sitio aproximado de cada una, y entonces hay que tener a alguien poniéndolo al día.
+
+Las dos cosas tropiezan en lo mismo, y es que casi nunca pregunta la persona. Pregunta por ella un servidor intermedio, normalmente el de su proveedor, que lo hace por miles o por millones y se guarda la respuesta. Un proveedor grande puede tener el suyo en una sola ciudad y atender desde allí a todo un país. A todos les tocará la dirección que le va bien a esa ciudad. Hay una extensión, EDNS0, con la que el intermediario puede decir de qué red venía la pregunta. Google, además, lleva una lista de los intermediarios que conoce con la gente que calcula que hay detrás de cada uno, para saber a cuántos mueve cuando cambia una respuesta.
+
+Que la guarden también cuesta. Cada respuesta dice cuánto tiempo vale, y hasta que no se acabe ese tiempo en todos los intermediarios seguirá llegando gente a la dirección vieja. Si un centro de datos se queda sin luz, el DNS no puede avisar a los que ya habían preguntado. Y en los 512 bytes que admitía la norma de 1987 para una respuesta caben pocas direcciones, seguramente muchas menos que servidores hay.
+
+A pesar de todo, los autores dicen que es la manera más sencilla y más eficaz de repartir antes de que empiece la conexión. Lo que hace falta es que detrás haya otra.
+
+## Una dirección que no es de nadie
+
+<Desarrolla tema="direcciones-ip-virtuales" />
+
+La que contesta el DNS es una <Define id="direccion-ip-virtual">dirección IP virtual</Define>, o VIP. No está puesta en la tarjeta de red de ninguna máquina, y la comparten unas cuantas. Desde fuera parece una dirección como las demás. Por dentro se pueden añadir máquinas, o parar una para cambiarle algo, y nadie lo nota. Quien lo hace posible es el balanceador de red, que recibe todos los paquetes que van a esa dirección y se los pasa a alguna de las de detrás <F id="16_lib_2016_google_sre_19_load_balancing_frontend" en="«Load Balancing at the Virtual IP Address»" />.
+
+Lo primero que se le ocurre a cualquiera es dárselos a la que esté menos cargada. Si cada paquete fuera por su lado estaría bien. Pero todos los de una conexión TCP tienen que ir a la misma, porque solo ella sabe por qué byte van, y la menos cargada cambia a cada momento. Habría que apuntar a dónde fue cada conexión y buscarla cada vez.
+
+Se puede hacer sin apuntar nada. En todos los paquetes de una conexión son iguales las dos direcciones, los dos puertos y el protocolo, cinco datos que se conocen como la 5-tupla. Se hace un hash con ellos, se divide entre el número de máquinas, y el resto dice cuál. Va bien hasta que se rompe una, y de cien pasan a ser 99. El resto de dividir entre 100 y el de dividir entre 99 no tienen nada que ver, y casi todas las conexiones aparecen en una máquina que no las conoce y que las corta. Es lo que les pasaba a las sesiones en <C id="repartir-datos" />, y volveremos a ello.
+
+### Un paquete dentro de otro
+
+Elegida la máquina, hay que conseguir que el paquete llegue. Si el balanceador le cambia la dirección de destino, como hace el router de tu casa, el servidor contestará con la suya, y para que el navegador lo entienda habrá que deshacer el cambio a la vuelta. Eso obliga a tener apuntada cada conexión. También se puede cambiar solo la dirección de Ethernet, que es la del siguiente salto, y dejar igual la de IP. Es muy barato, pero todas las máquinas tienen que estar en la misma red local, y a Google hace tiempo que no le caben.
+
+Lo que hacen es meter el paquete entero dentro de otro. Delante va una cabecera de IP nueva, dirigida al servidor, y detrás de ella cuatro bytes de un protocolo que se llama GRE y que dice de qué clase es lo que viene luego:
+
+<Codigo ejemplo="repartir-carga-y-maquinas/paquete" archivo="paquete.py" region="envuelve" />
+
+<Salida ejemplo="repartir-carga-y-maquinas/paquete" paso="bytes" />
+
+Los primeros veinte bytes son la cabecera nueva. El `2f` es 47, el número que tiene GRE, y el `0a 00 04 15` del final es la 10.0.4.21. Quien lo recibe quita los 24 y trata lo demás como si le acabara de llegar por el cable. Balanceador y servidor pueden estar en edificios distintos, o en continentes distintos, mientras haya un camino entre los dos.
+
+Esos 24 bytes se notan en los paquetes grandes. Uno de 1500, que es lo que admite Ethernet normalmente, pasa a tener 1524 y ya no cabe. Se puede partir en dos, que da trabajo a los dos lados, o preparar la red de dentro del centro de datos para que admita paquetes más largos <F id="16_lib_2016_google_sre_19_load_balancing_frontend" en="«Load Balancing at the Virtual IP Address»" />.
+
+## Entra por un sitio y sale por otro
+
+<Desarrolla tema="maglev-en-el-camino" />
+
+Estos balanceadores eran unos aparatos que se compraban. Se ponían de dos en dos, uno trabajando y el otro mirando por si el primero fallaba, y cuando se quedaban pequeños había que comprar otros más grandes. Google escribió el suyo, que es un programa y corre en servidores corrientes. Se llama Maglev, lo usa desde 2008 y contó cómo es en 2016 <F id="16_pap_2016_eisenbud_maglev_software_load_balancer_nsdi" en="pp. 2-3" />.
+
+Todas las máquinas Maglev de un centro de datos le dicen al router que la dirección virtual es suya. Para él son varios caminos igual de buenos, y cuando le pasa eso reparte entre ellos con un hash, una función que traen los routers y que se llama ECMP. Cada Maglev recibe su parte de las conexiones y trabajan todas a la vez. Al principio las tenían también por parejas, con la mitad de las máquinas sin hacer nada <F id="16_pap_2016_eisenbud_maglev_software_load_balancer_nsdi" en="§4.1.1, p. 8" />. Si el programa de una deja de ir bien, la propia máquina retira el anuncio, y el router deja de contar con ella.
+
+<Lamina id="lam-camino-de-un-paquete-por-maglev" />
+
+La respuesta no vuelve por donde vino el paquete. El servidor sabe a quién contestar, porque el remite está en el paquete de dentro y nadie lo ha tocado. Le contesta él mismo y firma con la dirección virtual, que es a la que había escrito el navegador. Se llama <Define id="retorno-directo-del-servidor">retorno directo del servidor</Define>. Una página ocupa mucho más que la petición que la pide, y de ella Maglev no ve nada, solo los acuses de recibo que va mandando el navegador.
+
+### Sin pasar por Linux
+
+<Desarrolla tema="reenviar-sin-el-nucleo" />
+
+La cuenta del principio es la de los autores. Con paquetes de 1500 bytes, un enlace de 10 Gb/s trae 813 000 por segundo. Pero las peticiones son pequeñas, y con 100 bytes de media son más de nueve millones <F id="16_pap_2016_eisenbud_maglev_software_load_balancer_nsdi" en="§3.2, p. 5" />.
+
+<Ecuacion id="ec-paquetes-por-segundo" />
+
+La primera versión le pedía los paquetes a Linux, como cualquier programa. Cada uno costaba interrupciones, llamadas al sistema y dos copias, una para entrar y otra para salir, y a cambio Linux ponía toda su parte de TCP, que aquí no sirve de nada. Quitando de en medio al sistema operativo, cada máquina pasó a aguantar más de cinco veces más <F id="16_pap_2016_eisenbud_maglev_software_load_balancer_nsdi" en="§4.1.2, p. 8" />.
+
+Al arrancar, Maglev pide sitio para unos miles de paquetes, y esa memoria la comparte con la tarjeta de red. La tarjeta escribe allí lo que va llegando y deja apuntado dónde en un anillo, como el de <C id="salir-del-proceso" />, con la diferencia de que al otro lado no hay un proceso. El programa lee, pone la cabecera delante y apunta en otro anillo que ese ya puede salir. El paquete no se copia nunca. Van y vienen los punteros.
+
+Un hilo hace el hash de la 5-tupla de cada uno y lo deja en la cola de otro, siempre el mismo para la misma conexión. Los que atienden esas colas tienen un núcleo del procesador para ellos solos y no comparten nada con los demás, hasta el punto de que vuelven a calcular el hash para no tener que ponerse de acuerdo con el que se lo dio <F id="16_pap_2016_eisenbud_maglev_software_load_balancer_nsdi" en="§3.1, p. 5" />. Cada paquete les lleva unos 350 ns, más de lo que hay entre uno y el siguiente, y de ahí que hagan falta varios hilos.
+
+Los sacan por lotes, porque hablar con la tarjeta una vez por paquete saldría caro. Cuando hay poco tráfico el lote no se llena, y a los 50 µs se manda como esté. Cuando hay demasiado se llena esa memoria. Los autores ponen el caso de un depósito de 3000 paquetes y diez millones por segundo, con el que un paquete puede llegar a esperar 300 µs, y los que ya no caben los tira la tarjeta <F id="16_pap_2016_eisenbud_maglev_software_load_balancer_nsdi" en="§3.2, p. 6" />.
+
+## Acordarse de las que ya estaban
+
+<Desarrolla tema="tabla-de-conexiones" />
+
+Cada hilo tiene una tabla con las conexiones que ha visto hace poco y el servidor al que mandó cada una. Lo primero que hace con un paquete es buscarlo ahí. Si está, y el servidor sigue vivo, va al mismo. Si no está se elige servidor, y se apunta.
+
+<RayosX id="rx-tabla-de-conexiones" />
+
+Con eso se pueden poner y quitar servidores sin molestar a las conexiones abiertas. Le fallan dos cosas <F id="16_pap_2016_eisenbud_maglev_software_load_balancer_nsdi" en="§3.3, p. 6" />. Una es que se llena. Alguien que quiera hacer daño puede mandar millones de paquetes que piden abrir una conexión, y los que no quepan habrá que decidirlos cada vez. La otra es que cada máquina Maglev tiene la suya, y no sabe lo que hay en las demás. Mientras el router mande cada conexión a la misma no pasa nada. Pero a las Maglev también les llegan versiones nuevas, se van actualizando una detrás de otra durante más de una hora, y cada vez que falta una el router vuelve a repartir. Conexiones que iban bien aparecen de repente en una máquina que no las tiene.
+
+Este programa abre diez mil conexiones a cien servidores, a través de ocho máquinas Maglev. Cada una tiene además una tabla de 65 537 casillas, con un servidor escrito en cada casilla, y ahí busca las conexiones nuevas. De momento la hemos llenado en orden, dándole a cada casilla el resto de dividirla entre el número de servidores. Después se cae uno, o falta una de las Maglev, o las dos cosas a la vez.
+
+<Codigo ejemplo="repartir-carga-y-maquinas/maglev" archivo="conexiones.py" region="elige" />
+
+<Predice id="se-cae-uno-y-falta-un-maglev" pregunta="Las casillas se han repartido con el resto de dividir, y las conexiones se apuntan. Se cae un servidor y a la vez falta un Maglev. De cada cien conexiones, ¿cuántas se cortan sin que fueran al que se ha caído?" ejemplo="repartir-carga-y-maquinas/maglev" paso="conexiones">
+  <Opcion>Ninguna, porque están apuntadas</Opcion>
+  <Opcion>Unas doce, las que llevaba el Maglev que falta</Opcion>
+  <Opcion salida="el resto, y apuntando                 0.0 %     0.0 %   85.8 %">Unas 86</Opcion>
+  <Respuesta>
+  Unas 86. El router también divide, y al pasar de ocho a siete le cambia el Maglev a casi todas. En el nuevo no están apuntadas, y su lista de servidores ya es otra.
+  </Respuesta>
+</Predice>
+
+<Salida ejemplo="repartir-carga-y-maquinas/maglev" paso="conexiones" />
+
+Si se apuntan las conexiones, una sola de las dos cosas no corta nada. Si se cae un servidor, las demás conexiones están apuntadas donde siempre. Si falta un Maglev, los otros echan la misma cuenta con la misma lista y les sale lo mismo. Hace falta que coincidan, y con cien servidores y una actualización que dura una hora acaban coincidiendo.
+
+Se podría tener una sola tabla para todas las máquinas. Los autores lo descartan porque habría que ir a preguntar por la red, y ellos no la comparten ni entre los hilos de una misma máquina <F id="16_pap_2016_eisenbud_maglev_software_load_balancer_nsdi" en="§3.4, p. 6" />. Lo que buscan es que cada una por su lado elija el mismo servidor, aunque haya cambiado la lista. Es lo que hacen las dos últimas filas.
+
+## Cada servidor con su lista
+
+<Desarrolla tema="hashing-de-maglev" />
+
+Lo que cambia es cómo se llena la tabla. Para un paquete de una conexión nueva se divide su hash entre el número de casillas, y le toca el servidor de la casilla que diga el resto. El número de casillas no cambia cuando se cae alguien, así que el paquete cae siempre en la misma. Si el que hay escrito en ella tampoco cambia, da igual en qué máquina Maglev haya acabado.
+
+La manera que inventaron se llama <Define id="hashing-de-maglev">hashing de Maglev</Define>. Cada servidor tiene una lista con todas las casillas en su propio orden de preferencia. Para hacerla se sacan dos números de su nombre, con dos hashes. El primero dice por qué casilla empieza, y el segundo, de cuántas en cuántas salta. El número de casillas es primo, y así, saltando siempre lo mismo, se pasa por todas antes de repetir ninguna. Después van por turnos. Cada servidor, cuando le toca, se queda con la primera de su lista que siga libre, hasta que no queda ninguna <F id="16_pap_2016_eisenbud_maglev_software_load_balancer_nsdi" en="§3.4, p. 7" />:
+
+<Codigo ejemplo="repartir-carga-y-maquinas/maglev" archivo="tabla.py" region="llena" />
+
+Todas las Maglev conocen los mismos nombres, y a todas les sale la misma tabla sin hablar entre ellas. Como van por turnos, entre el servidor que más casillas tiene y el que menos hay una de diferencia. Google usa tablas con más de cien casillas por servidor, y entonces esa casilla de más es como mucho un 1 %.
+
+<Instrumento id="ins-tabla-de-maglev" />
+
+### Una tabla que cabe en el papel
+
+<Desarrolla tema="una-tabla-de-siete-casillas" />
+
+El artículo pone un ejemplo con siete casillas y tres servidores. B0 empieza en la 3 y salta de cuatro en cuatro, B1 empieza en la 0 y salta de dos en dos, y B2 empieza también en la 3 y va de una en una. Con un papel se hace en un momento, y merece la pena hacerlo antes de mirar la salida. La lista de B0 es 3, 0, 4, 1, 5, 2, 6, porque al pasar del 6 se vuelve a contar desde el 0.
+
+<Predice id="la-casilla-seis" pregunta="Juegan B0, B1, B2 y vuelta a empezar, y cada uno coge la primera de su lista que siga libre. ¿De quién acaba siendo la casilla 6?" ejemplo="repartir-carga-y-maquinas/maglev" paso="siete">
+  <Opcion salida="con los tres B1 B0 B1 B0 B2 B2 B0">De B0</Opcion>
+  <Opcion>De B1</Opcion>
+  <Opcion>De B2</Opcion>
+  <Respuesta>
+  De B0. En la primera vuelta cogen la 3, la 0 y la 4. En la segunda, la 1, la 2 y la 5. Al empezar la tercera solo queda la 6, y le toca a B0, que la tenía la última.
+  </Respuesta>
+</Predice>
+
+<Salida ejemplo="repartir-carga-y-maquinas/maglev" paso="siete" />
+
+Al quitar a B1 se quedan sin dueño la 0 y la 2, que eran suyas, y pasan a B0. Pero mira la 6. Era de B0 y ahora es de B2, y ninguno de los dos se ha caído. Como falta uno los turnos van de otra manera, y B2 llega a la 6 antes que B0. Una conexión que cayera en esa casilla cambiaría de servidor sin motivo.
+
+### Lo que no hace el anillo
+
+<Desarrolla tema="maglev-frente-al-anillo" />
+
+En el <C id="repartir-datos">anillo de Karger</C> eso no ocurre. Al quitar una máquina cambian sus claves y ninguna más. La tabla también se puede llenar con un anillo, dándole cada casilla al primer punto que haya a partir de ella, y así se pueden comparar. En la última columna están las casillas que han cambiado sin ser del servidor que falta:
+
+<Salida ejemplo="repartir-carga-y-maquinas/maglev" paso="compara" />
+
+El anillo cumple, y reparte mucho peor. Con mil servidores, el que más recibe tiene un 36 % más que la media, y hay que comprar máquinas para que ese aguante. Los autores hicieron la misma prueba, con mil servidores, mil puntos de cada uno y una tabla de este tamaño, y calcularon que haría falta un 29,7 % más de máquinas. Con una tabla diez veces mayor bajaba al 10,3 % <F id="16_pap_2016_eisenbud_maglev_software_load_balancer_nsdi" en="§5.3, p. 12" />. Pero hay una tabla por cada dirección virtual, y Maglev tarda 1,8 ms en llenar una de 65 537 casillas y 22,9 en la grande.
+
+Maglev elige al revés. Reparte igual a todos y a cambio mueve seis casillas de cada mil que no tenía que mover. Se lo puede permitir porque casi todas las conexiones están apuntadas y ni miran la tabla. Para cortarse, una conexión tiene que cambiar de Maglev justo cuando ha cambiado la lista, y además caer en una de esas seis. En la salida de antes eran cuatro de cada mil.
+
+A las dos maneras se les llama hashing consistente. Si alguien te dice que su sistema lo usa, todavía no sabes si reparte bien ni cuánto se mueve cuando falla una máquina.
+
+## Quién está bien y quién no
+
+<Desarrolla tema="control-de-flujo-por-servidor" />
+
+La petición ya está dentro. El programa que la ha recibido casi nunca puede contestarla solo, y llama a otros. De cada uno de esos hay normalmente entre cien y mil copias iguales, en máquinas distintas <F id="16_lib_2016_google_sre_20_load_balancing_datacenter" en="«Load Balancing in the Datacenter»" />. En medio no hay ningún balanceador. Cada cliente tiene abiertas sus conexiones con los servidores y elige él para cada petición, así que lo primero es no elegir uno que esté mal.
+
+Una parte se puede saber sin que nadie diga nada. El cliente cuenta cuántas peticiones tiene a medias con cada servidor, y cuando llega a un tope deja de mandarle. El libro dice que 100 suele ser un buen tope. Lo normal es que las peticiones terminen pronto y que no se llegue nunca. Si un servidor se atasca se le van amontonando, y el cliente se va con los demás hasta que baje <F id="16_lib_2016_google_sre_20_load_balancing_datacenter" en="«A Simple Approach to Unhealthy Tasks: Flow Control»" />.
+
+Protege poco. Un servidor con trescientos clientes puede estar ahogado mucho antes de tener cien peticiones de uno de ellos. Y también falla al revés. Hay peticiones que tardan mucho sin gastar casi nada, y con ellas se llega al tope con el servidor medio parado. A Google le ha pasado que todos los servidores quedaran así fuera de alcance, y que las peticiones se quedaran en los clientes hasta caducar. Poner un tope más alto lo evita, y sigue sin decir si uno está mal o solo va despacio.
+
+### Me voy, pero todavía no
+
+<Desarrolla tema="pato-cojo" />
+
+La mayoría de las veces que un servidor se apaga no es por una avería. Hay una versión nueva, o hay que mover el programa a otra máquina. Si se apaga sin más se pierden las peticiones que tenía a medias, y no hacía ninguna falta. Basta con que lo diga antes. En Google a ese estado lo llaman <Define id="pato-cojo">pato cojo</Define>. El servidor sigue escuchando y contesta a lo que tiene, y ha pedido que no le manden nada nuevo <F id="16_lib_2016_google_sre_20_load_balancing_datacenter" en="«A Robust Approach to Unhealthy Tasks: Lame Duck State»" />.
+
+<Codigo ejemplo="repartir-carga-y-maquinas/pato" archivo="apagar.py" region="servidor" />
+
+Hay tres servidores y un cliente que les manda treinta peticiones por turnos. Cuando están todas a medias se apaga uno, y al poco el cliente manda otras treinta.
+
+<Salida ejemplo="repartir-carga-y-maquinas/pato" paso="apagar" />
+
+La primera vez que lo escribimos se perdían diez también avisando. El cliente tenía sus conexiones en un diccionario, y al recibir el aviso borraba la de ese servidor para no volver a elegirlo. No quedaba nadie más que la usara, así que Python la cerró, con las diez respuestas todavía por llegar. Dejar de mandarle a alguien y dejar de escucharlo son dos cosas, y ahora el cliente tiene dos sitios donde apuntarlas.
+
+A los servidores de verdad los apaga otro programa. Les manda la <T id="senal">señal</T> SIGTERM, el servidor avisa a sus clientes y va terminando, y pasado un plazo sale o lo matan. El plazo tiene que ser largo para que acaben casi todas, y el libro recomienda entre 10 y 150 segundos. También hay que avisar a los clientes que llevan un rato sin mandar nada y que ya no tienen conexión abierta. En Google esos siguen preguntando de vez en cuando con un <T id="datagrama">datagrama</T> si el servidor está bien, y en la respuesta va el aviso. Se enteran todos en una o dos idas y vueltas <F id="16_lib_2016_google_sre_20_load_balancing_datacenter" en="«A Robust Approach to Unhealthy Tasks: Lame Duck State»" />.
+
+El mismo estado sirve para arrancar. Un programa en Java va despacio los primeros minutos, hasta que se ha compilado lo que más se usa. Hay equipos que lo tienen de pato cojo mientras se calienta y no le mandan a nadie hasta que va a su ritmo <F id="16_lib_2016_google_sre_20_load_balancing_datacenter" en="«Unpredictable performance factors»" />.
+
+## No hace falta conocerlos a todos
+
+<Desarrolla tema="subconjuntos" />
+
+Con mil clientes y mil servidores, si todos se conectan con todos hay un millón de conexiones. Cada una ocupa memoria en los dos lados, y cada poco hay que comprobar que el otro sigue ahí, aunque no haya nada que mandarle. De modo que cada cliente habla solo con unos cuantos, que son su <Define id="subconjunto-de-servidores">subconjunto</Define>. En Google suelen ser entre 20 y 100. Se ponen más cuando hay muchos menos clientes que servidores, porque si no habría servidores a los que no llamaría nadie, y también cuando unos clientes piden a rachas mucho más que otros <F id="16_lib_2016_google_sre_20_load_balancing_datacenter" en="«Limiting the Connections Pool with Subsetting» y «Picking the Right Subset»" />.
+
+Falta ver cuáles le tocan a cada uno. Lo más fácil es que cada cliente baraje la lista de servidores y se quede con los primeros. Son muchos, y parece que la suerte lo irá igualando.
+
+<Predice id="treinta-al-azar" pregunta="Hay 300 clientes y 300 servidores, y cada cliente elige 30 al azar. De media, a cada servidor le tocan 30 clientes. ¿Cuántos le tocan al que más?" ejemplo="repartir-carga-y-maquinas/subconjuntos" paso="reparto">
+  <Opcion>32 o 33</Opcion>
+  <Opcion salida="30 cada uno, al azar        30      17  57 %    46 153 %">46</Opcion>
+  <Opcion>Más de 100</Opcion>
+  <Respuesta>
+  46, la mitad más de lo que le correspondía. Y hay otro con 17. Trescientas elecciones son pocas para que la suerte se iguale en cada uno de los servidores.
+  </Respuesta>
+</Predice>
+
+<Salida ejemplo="repartir-carga-y-maquinas/subconjuntos" paso="reparto" />
+
+El libro trae la misma cuenta. Con 30 le salen 15 y 45, y con 90, entre 57 y 109, que son el 63 % y el 121 % de la media, y avisa de que cambia cada vez que se repite <F id="16_lib_2016_google_sre_20_load_balancing_datacenter" en="«A Subset Selection Algorithm: Random Subsetting»" />. Que uno reciba un 50 % más quiere decir que todos tienen que ser un 50 % más grandes, porque no se sabe a cuál le va a tocar. Los autores calculan que habría que elegir hasta el 75 % de los servidores para que quedara parejo, y con eso ya casi están todos conectados con todos.
+
+### Barajar igual por rondas
+
+<Desarrolla tema="subconjuntos-deterministas" />
+
+Lo que usan reparte exacto, y los clientes no tienen que hablar entre ellos. A cada uno le basta con saber qué número tiene. Con 300 servidores y diez para cada uno, la lista se corta en treinta trozos. Los clientes del 0 al 29 forman la primera ronda, barajan todos con la misma semilla y les sale la misma lista. El 0 se queda con el primer trozo, el 1 con el segundo, y así hasta el 29. En una ronda, a cada servidor le toca un cliente y solo uno. Los treinta siguientes barajan con otra semilla y hacen lo mismo <F id="16_lib_2016_google_sre_20_load_balancing_datacenter" en="«A Subset Selection Algorithm: Deterministic Subsetting»" />.
+
+<Codigo ejemplo="repartir-carga-y-maquinas/subconjuntos" archivo="subconjuntos.py" region="rondas" />
+
+Si la última ronda se queda a medias, a unos servidores les toca un cliente más que a otros, y esa es toda la diferencia.
+
+Barajar parece que sobra. Con la lista en orden también le tocan diez clientes a cada servidor. Lo que cambia es con quién comparte los clientes cada uno. Sin barajar, los del primer trozo de todas las rondas tienen los mismos diez servidores, del 0 al 9.
+
+<Predice id="se-apagan-nueve-seguidos" pregunta="Hay una versión nueva y se están apagando los servidores en orden. Faltan del 0 al 8, y nadie había barajado. ¿Cuánto recibe el 9?" ejemplo="repartir-carga-y-maquinas/subconjuntos" paso="caidas">
+  <Opcion>Un poco más que antes, porque quedan otros 290</Opcion>
+  <Opcion>El doble</Opcion>
+  <Opcion salida="del 0 al 8                   10.00       1.11">Diez veces más</Opcion>
+  <Respuesta>
+  Diez veces más. Los diez clientes que tenían a esos nueve lo tienen también a él, y ya no les queda ningún otro.
+  </Respuesta>
+</Predice>
+
+<Salida ejemplo="repartir-carga-y-maquinas/subconjuntos" paso="caidas" />
+
+Barajando, los clientes del 0 tienen a otros nueve servidores distintos en cada ronda, y lo suyo se reparte entre muchos.
+
+<Instrumento id="ins-subconjuntos" />
+
+## A quién le toca ahora
+
+<Desarrolla tema="politicas-de-reparto" />
+
+Cada cliente tiene ya unos cuantos servidores, y sabe cuáles están bien. Lo más sencillo es ir por turnos, y durante muchos años fue lo que más se usó en Google. Repartiendo así han visto que el servidor más ocupado llega a gastar el doble de procesador que el que menos <F id="16_lib_2016_google_sre_20_load_balancing_datacenter" en="«Simple Round Robin»" />.
+
+Hay motivos de sobra. Unos clientes piden más que otros, y lo pagan los servidores que les han tocado. Las peticiones no cuestan todas igual, y en uno de sus servicios la media son 15 ms y algunas se van a 10 segundos. En el mismo centro de datos hay máquinas de varias edades. Y los demás programas de la máquina también cuentan, porque compiten por la memoria y por la red, y han medido diferencias de hasta un 20 % solo por los vecinos <F id="16_lib_2016_google_sre_20_load_balancing_datacenter" en="«Varying query costs», «Machine diversity» y «Unpredictable performance factors»" />.
+
+Se puede hacer que el cliente mire un poco. Lleva la cuenta de las peticiones que tiene a medias con cada servidor y va por turnos entre los que tengan menos. El que vaya lento las irá juntando, y le llegarán menos.
+
+Lo hemos probado con veinte servidores, la mitad el doble de rápidos que los otros. Cada petición necesita unos 10 ms de procesador, o 5 si le toca uno rápido, y pasa otros 90 esperando lo que ella ha pedido a otros servicios.
+
+<Codigo ejemplo="repartir-carga-y-maquinas/turnos" archivo="turnos.py" region="elige" />
+
+<Predice id="el-menos-cargado" pregunta="Con «al menos cargado», ¿cuánto procesador gastan los servidores?" ejemplo="repartir-carga-y-maquinas/turnos" paso="politicas">
+  <Opcion>Todos parecido, alrededor del 45 %</Opcion>
+  <Opcion salida="al menos cargado             33 %        66 %">Los lentos, el doble que los rápidos</Opcion>
+  <Opcion>Los rápidos, más, porque reciben más peticiones</Opcion>
+  <Respuesta>
+  Los lentos, el doble. Una petición está a medias 100 ms en uno lento y 95 en uno rápido, y casi todo ese rato es esperar. Contándolas, los dos parecen igual de ocupados.
+  </Respuesta>
+</Predice>
+
+<Salida ejemplo="repartir-carga-y-maquinas/turnos" paso="politicas" />
+
+Google cuenta lo mismo, que con esta regla el más cargado acababa gastando el doble, y da otra razón más. Cada cliente cuenta solo las suyas, y no sabe lo que los demás le están mandando a ese servidor <F id="16_lib_2016_google_sre_20_load_balancing_datacenter" en="«Least-Loaded Round Robin»" />.
+
+La información buena la tiene el servidor. En cada respuesta manda cuántas peticiones por segundo está atendiendo, cuántas le fallan y cuánto procesador gasta con ellas. De ahí el cliente le pone una nota a cada uno y da más turnos al que tiene más. Eso es el <Define id="turno-rotatorio-ponderado">turno rotatorio con pesos</Define>, y es lo que mejor les ha funcionado <F id="16_lib_2016_google_sre_20_load_balancing_datacenter" en="«Weighted Round Robin»" />. En nuestro programa los servidores quedan entre el 43 y el 46 %.
+
+### El que contesta más deprisa
+
+Con la regla del menos cargado hay además una trampa. Contestar «no puedo» lleva mucho menos tiempo que hacer el trabajo. Un servidor roto, que devuelve un error en un milisegundo, casi nunca tiene nada a medias. Para quien está esperando algo de todos los demás, es el más libre.
+
+<Salida ejemplo="repartir-carga-y-maquinas/turnos" paso="sumidero" />
+
+Uno de veinte se lleva cuatro de cada diez peticiones y las estropea. En la simulación hay cuatro clientes, y cada uno suele tener una o dos a medias con cada servidor. Cuantas más tengan, más se lleva el roto. En la última línea se piden las mismas entre veinte clientes. Cada uno lleva pocas, ve a cero a casi todos los servidores, y el roto es uno más.
+
+El libro dice que lo aprendieron por las malas, y que se arregla contando cada error reciente como si fuera una petición a medias <F id="16_lib_2016_google_sre_20_load_balancing_datacenter" en="«Least-Loaded Round Robin»" />. Cuando se programa una regla como esta se piensa en servidores lentos, y es fácil no probarla nunca con uno que falle deprisa.
+
+## En qué máquina corre cada programa
+
+<Desarrolla tema="celdas-y-trabajos" />
+
+Hemos hablado de las cien copias de un servicio como si ya estuvieran en su sitio. Alguien ha tenido que elegir cien máquinas y arrancarlas, y volver a elegir cuando se rompe una. En Google lo hace un sistema que se llama Borg, y que en 2015, cuando publicaron cómo era, llevaba más de diez años en marcha <F id="16_pap_2015_verma_borg_cluster_management_google_eurosys" en="p. 13" />.
+
+Las máquinas se agrupan en <Define id="celda-de-borg">celdas</Define>, cada una dentro de un mismo edificio y con unas 10 000 máquinas de mediana <F id="16_pap_2015_verma_borg_cluster_management_google_eurosys" en="§2.2, p. 2" />. Quien quiere ejecutar algo no elige máquina. Describe un trabajo, y dice qué programa es, cuántas copias quiere y cuánto procesador y cuánta memoria necesita cada una. Cada copia es una tarea, y es un <T id="contenedor-de-linux">contenedor</T> dentro de alguna máquina. También se puede pedir un hueco en una máquina, un *alloc*, y meter en él varias tareas que tengan que ir juntas, como un servidor web y el programa que se va llevando sus registros.
+
+En una celda conviven dos clases de trabajos. Unos son servicios que tienen que estar siempre y contestar en milisegundos. Otros son cálculos que tardan entre unos segundos y unos días, y a los que les da igual acabar un rato después. Cada trabajo lleva una prioridad, y si hace falta sitio para uno se echa a los que tengan menos. Entre los de producción no se echan, para que no empiece una cadena en la que cada uno tira al siguiente. La cuota es otra cosa. Se compra por meses, dice cuánto puede pedir cada equipo con cada prioridad, y se mira al recibir el trabajo. Con la prioridad más baja todo el mundo tiene cuota infinita, y otra cosa es que haya sitio <F id="16_pap_2015_verma_borg_cluster_management_google_eurosys" en="§2.5, p. 3" />.
+
+Como las tareas cambian de máquina, tienen un nombre. A la tarea 50 del trabajo `jfoo`, del usuario `ubar`, en la celda `cc`, se la encuentra en `50.jfoo.ubar.cc.borg.google.com`. Borg apunta en Chubby, el almacén de cerrojos del que hablamos en <C id="raft" />, en qué máquina y en qué puerto está ahora, y si está bien. De ahí sacan los balanceadores la lista de servidores.
+
+### Quien manda en la celda
+
+<Desarrolla tema="el-borgmaster" />
+
+De todo eso se encarga un programa por celda, el Borgmaster. En realidad son cinco copias en cinco máquinas. Las cinco tienen en memoria casi todo lo que hay en la celda y lo apuntan en sus discos con <C id="paxos">Paxos</C>. Una está al mando y todos los cambios pasan por ella. Si se cae, las demás eligen a otra. Suele tardar unos diez segundos, y en una celda grande puede llegar a un minuto, porque hay parte de la memoria que tiene que rehacer <F id="16_pap_2015_verma_borg_cluster_management_google_eurosys" en="§3.1, p. 4" />.
+
+Mientras tanto no se nota mucho. Las tareas que ya estaban corriendo siguen, aunque se caigan las cinco copias. Lo que no se puede es lanzar nada, ni volver a colocar lo que hubiera en una máquina que se rompa en ese rato. Con todo eso el Borgmaster está disponible un 99,99 % del tiempo <F id="16_pap_2015_verma_borg_cluster_management_google_eurosys" en="§4, p. 6" />.
+
+Cada cierto tiempo guardan una foto de la celda, y después de ella, la lista de los cambios. Se puede volver al momento justo antes de que algo fallara y mirarlo con calma. Para eso escribieron Fauxmaster, que es el Borgmaster de verdad con máquinas de mentira. Se le carga una de esas fotos y se le pregunta cuántos trabajos más como este cabrían, o a quién echaría un cambio que están a punto de hacer <F id="16_pap_2015_verma_borg_cluster_management_google_eurosys" en="§3.1, p. 4" />.
+
+### Que quepa, y que después quepan otras
+
+<Desarrolla tema="colocar-una-tarea" />
+
+Para poner una tarea se hacen dos cosas. Primero se buscan las máquinas en las que podría ir, que son las que cumplen lo que ha pedido y tienen sitio. Como sitio cuenta también lo que ocupan tareas menos importantes, porque se las puede echar. Después se le da una puntuación a cada una y se elige la mejor <F id="16_pap_2015_verma_borg_cluster_management_google_eurosys" en="§3.2, p. 4" />.
+
+Para puntuar hay dos ideas opuestas. Una es la máquina más vacía, y con ella a todas les queda holgura por si alguien tiene un pico. La otra es la más llena en la que quepa.
+
+<Codigo ejemplo="repartir-carga-y-maquinas/borg" archivo="colocar.py" region="elige" />
+
+<Predice id="caben-las-grandes" pregunta="Se ponen las mismas 2200 tareas pequeñas en 200 máquinas, siempre en la más vacía. Quedan libres más de la mitad del procesador y la cuarta parte de la memoria. ¿Cuántas tareas que piden media máquina caben ahora?" ejemplo="repartir-carga-y-maquinas/borg" paso="grandes">
+  <Opcion salida="repartiendo        2200                  0">Ninguna</Opcion>
+  <Opcion>Unas cien</Opcion>
+  <Opcion>Casi doscientas, una por máquina</Opcion>
+  <Respuesta>
+  Ninguna. Sitio hay, pero está a trozos. En ninguna de las 200 quedan a la vez medio procesador y media memoria.
+  </Respuesta>
+</Predice>
+
+<Salida ejemplo="repartir-carga-y-maquinas/borg" paso="grandes" />
+
+Borg empezó repartiendo y se encontró con eso. Apretar deja máquinas vacías para las tareas grandes, pero castiga a quien se equivoca al pedir, porque no le queda hacia dónde crecer. También castiga a las que piden casi nada y viven de lo que sobra, y una de cada cinco tareas que no son de producción pide menos de una décima de núcleo. Lo que usan ahora está en medio. Procura que no quede en una máquina memoria libre sin procesador que la pueda usar, ni al revés, y con eso les cabe entre un 3 y un 5 % más que apretando <F id="16_pap_2015_verma_borg_cluster_management_google_eurosys" en="§3.2, p. 5" />.
+
+En la puntuación entran más cosas. Se prefieren las máquinas que ya tienen el programa en el disco, porque arrancar una tarea lleva unos 25 segundos de mediana y el 80 % se va en instalarlo. Las copias de un mismo trabajo se separan en armarios distintos y con corriente distinta. Y si en la elegida hay que echar a alguien, se empieza por el de menos prioridad. Los que echan vuelven a la cola <F id="16_pap_2015_verma_borg_cluster_management_google_eurosys" en="§3.2, pp. 4-5" />.
+
+### Sin mirarlas todas
+
+<Desarrolla tema="planificar-deprisa" />
+
+Puntuar una máquina cuesta poco. Puntuar diez mil para cada una de las tareas de una celda ya es otra cosa, sobre todo si hay que volver a empezar con la siguiente. Borg se ahorra casi todo el trabajo con tres ideas <F id="16_pap_2015_verma_borg_cluster_management_google_eurosys" en="§3.4, p. 6" />. Guarda las puntuaciones, y mientras en una máquina no cambie nada no la vuelve a mirar. Las tareas de un mismo trabajo piden lo mismo, así que la cuenta que se hace para una vale para todas. Y no mira la celda entera. Va cogiendo máquinas al azar hasta que ha encontrado unas cuantas en las que cabe, y elige entre esas.
+
+Hemos hecho la cuenta con mil máquinas y mil tareas de seis trabajos, apretando:
+
+<Salida ejemplo="repartir-carga-y-maquinas/borg" paso="deprisa" />
+
+Mirándolas todas es un millón. Con seis clases de tareas basta con seis mil, y después una más por cada máquina en la que entra algo. La tercera idea tiene un precio. Si las máquinas están casi todas vacías, entre veinte al azar no suele haber ninguna a medio llenar, y las tareas acaban en 142 máquinas en vez de en 35. Con la celda a medias, que es como están las de verdad, casi no se nota. Aquí después caben las mismas tareas grandes mirándolas todas que mirando veinte.
+
+Los autores probaron a colocar desde cero todo lo que corre en una celda. Tardaba unos cientos de segundos. Quitando las tres ideas, a los tres días no había terminado <F id="16_pap_2015_verma_borg_cluster_management_google_eurosys" en="§3.4, p. 6" />.
+
+### Los vecinos
+
+<Desarrolla tema="el-borglet-y-el-aislamiento" />
+
+En cada máquina hay un programa de Borg, el Borglet, que arranca las tareas, las vuelve a arrancar si se caen y cuenta cómo va todo. No llama él. El Borgmaster le pregunta cada pocos segundos, y así es quien decide a qué ritmo le llegan las noticias, también el día que vuelven todas las máquinas a la vez después de un apagón. Si una deja de contestar varias veces seguidas la da por perdida y pone sus tareas en otras. Puede que solo se hubiera cortado la red y que siguieran corriendo, y cuando vuelve se le dice que mate las que ya están en otro sitio <F id="16_pap_2015_verma_borg_cluster_management_google_eurosys" en="§3.3, p. 5" />.
+
+En la mitad de las máquinas hay nueve tareas o más, muchas veces de equipos que no se conocen. Cada una ve solo su trozo del disco, y va en un <T id="grupo-de-control">grupo de control</T> de Linux que limita lo que puede gastar <F id="16_pap_2015_verma_borg_cluster_management_google_eurosys" en="§6, p. 11" />. Aun así puede llegar un momento en el que entre todas quieran más de lo que hay, y lo que se hace entonces depende de qué falte.
+
+<Codigo ejemplo="repartir-carga-y-maquinas/borg" archivo="reserva.py" region="aprieto" />
+
+<Salida ejemplo="repartir-carga-y-maquinas/borg" paso="pico" />
+
+El procesador se puede estirar. A las tareas por lotes se les deja correr menos rato, van más lentas, y cuando pasa el pico siguen. Con la memoria no hay manera, porque un programa al que le quitas la mitad de los datos no va a la mitad de velocidad. Hay que matar a alguno, empezando por los menos importantes. El artículo llama compresibles a los recursos del primer tipo.
+
+### Lo que se pide y no se gasta
+
+<Desarrolla tema="recuperar-lo-reservado" />
+
+Quien pide para su programa pide para el peor momento del día y un poco más, porque si se pasa de memoria lo matan. El resto del tiempo sobra. Borg distingue entre lo que se ha pedido, que es el límite, y lo que calcula que la tarea va a gastar de verdad, que es lo que le guarda. La diferencia se la deja a otras. A eso lo llaman <Define id="recuperacion-de-recursos">recuperación de recursos</Define> <F id="16_pap_2015_verma_borg_cluster_management_google_eurosys" en="§5.5, p. 10" />.
+
+<Codigo ejemplo="repartir-carga-y-maquinas/borg" archivo="reserva.py" region="reserva" />
+
+Al principio guarda todo lo que se ha pedido, porque arrancar gasta mucho. A los cinco minutos empieza a bajar despacio hacia lo que se está gastando, con un margen. Si la tarea gasta más, sube de golpe. El margen y el ritmo de bajada los hemos puesto nosotros. En la salida, un servicio pide 24 núcleos de los 32 de una máquina y gasta unos seis, y las tareas por lotes ocupan uno cada una y van entrando mientras quepan:
+
+<Salida ejemplo="repartir-carga-y-maquinas/borg" paso="historia" />
+
+En el minuto 40 el servicio necesita casi todo lo que había pedido, y lo tiene. Quienes pagan son dieciséis tareas de lotes, que se paran y volverán a la cola. Al buscar sitio para una tarea de producción, Borg no cuenta con lo recuperado. Mira lo que han pedido las demás, no lo que gastan. En una celda mediana, alrededor del 20 % del trabajo corre en recursos que son de otro.
+
+Una idea así suena bien, y hace falta saber si de verdad ahorra. Mirar cuánto se usan las máquinas de media engaña, porque unas veces sobra sitio y no se puede usar. Lo que hacen es coger la carga de una celda, ir quitando máquinas y volver a colocarlo todo hasta que ya no cabe <F id="16_pap_2015_verma_borg_cluster_management_google_eurosys" en="§5.1, p. 7" />. La política que lo mete en menos máquinas es mejor.
+
+<Codigo ejemplo="repartir-carga-y-maquinas/borg" archivo="colocar.py" region="compacta" />
+
+<Salida ejemplo="repartir-carga-y-maquinas/borg" paso="celdas" />
+
+La última fila es por qué Borg no vende tamaños fijos. Redondeando lo que pide cada tarea a la siguiente potencia de dos, a ellos les harían falta entre un 30 y un 50 % más de recursos <F id="16_pap_2015_verma_borg_cluster_management_google_eurosys" en="§5.4, p. 9" />. Y si los servicios y los cálculos estuvieran en celdas separadas, entre un 20 y un 30 % más de máquinas, porque los cálculos ya no podrían usar lo que a los servicios les sobra <F id="16_pap_2015_verma_borg_cluster_management_google_eurosys" en="§5.2, p. 8" />.
+
+## Lo que harían de otra manera
+
+<Desarrolla tema="lecciones-de-borg" />
+
+El artículo acaba con lo que ha salido mal y lo que ha salido bien, y con lo que han cambiado por eso en Kubernetes <F id="16_pap_2015_verma_borg_cluster_management_google_eurosys" en="§8, pp. 13-14" />.
+
+En Borg la única manera de agrupar tareas es el trabajo. Un servicio de verdad son varios, con una versión de prueba y otra buena, y para referirse a todos la gente metía esa información en el nombre y escribía programas que lo desmenuzaban. En Kubernetes cada cosa lleva las etiquetas que uno quiera, y se piden todas las que tengan una.
+
+Las tareas de una máquina comparten su dirección IP, y con ella los puertos. Borg tiene que repartirlos como reparte la memoria, cada programa tiene que aceptar el que le digan, y quien lo busque necesita saber los dos números. En Kubernetes cada grupo de contenedores tiene su dirección y usa el puerto que quiera. Tampoco están contentos con los mandos. La configuración de un trabajo tiene unos 230 parámetros, pensados para los equipos que más gastan, y a los demás les sobran casi todos.
+
+Entre lo que repetirían están los huecos para varias tareas, que en Kubernetes se llaman *pods*, y que cualquiera pueda ver qué le pasa a su trabajo sin llamar a nadie. También cuentan que gestionar una celda acabó siendo más que arrancar y parar programas, porque a las tareas que van de un lado a otro hay que ponerles nombre y repartirles las peticiones. En Kubernetes se encarga lo que llaman un servicio. Tiene un nombre y una dirección, sabe en qué máquinas están los suyos y reparte las conexiones entre ellos.
+
+## Ejercicios
+
+<Ejercicio id="quita-el-primero" titulo="Quita el primero" tipo="lapiz">
+
+Con la tabla de siete casillas del capítulo, quita B0 en lugar de B1. ¿Cómo queda? ¿Cambia alguna casilla que no fuera suya?
+
+Prueba después con ocho casillas y un servidor que empiece en la 1 y salte de dos en dos. ¿Qué le pasa?
+
+<Pista>
+
+La lista de B1 es 0, 2, 4, 6, 1, 3, 5, y la de B2 es 3, 4, 5, 6, 0, 1, 2. Juega primero B1.
+
+</Pista>
+
+<Solucion>
+
+B1 coge la 0, B2 la 3, B1 la 2 y B2 la 4. A B1 le tocaría la 4, que está cogida, y se queda la 6. B2 coge la 5, y B1, la 1, que es la única que queda. La tabla es B1 B1 B1 B2 B2 B2 B1. Eran de B0 la 1, la 3 y la 6, y son las únicas que han cambiado. Esta vez ha habido suerte.
+
+Con ocho casillas pasa por la 1, la 3, la 5 y la 7, y vuelve a la 1. Si las cuatro están cogidas, el bucle de `llena` no acaba nunca. Por eso el número de casillas es primo, que con él no hay ningún salto que se deje casillas.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="hilos-para-paquetes-cortos" titulo="Hilos para paquetes pequeños" tipo="lapiz">
+
+Por un enlace de 10 Gb/s llegan paquetes de 64 bytes, y por otro igual, de 1500. ¿Cuántos por segundo en cada uno? Si a un hilo de Maglev cada paquete le lleva 350 ns, ¿cuántos hilos hacen falta para no perder ninguno?
+
+En la prueba de los autores los paquetes eran de 52 bytes. ¿A partir de cuántos hilos tendría que dar igual poner más?
+
+<Pista>
+
+Acuérdate de los 38 bytes que pone Ethernet alrededor de cada uno.
+
+</Pista>
+
+<Solucion>
+
+Con 64 bytes son 102 en el cable, 816 bits, 81,6 ns y algo más de 12,2 millones por segundo. En cada 350 ns llegan 4,3, así que hacen falta cinco hilos. Con 1500 bytes llega uno cada 1230 ns, y con un hilo sobra.
+
+Con 52 bytes son 720 bits y 72 ns. 350 entre 72 son 4,9, y a partir de cinco hilos el que no puede más es el cable. En el artículo miden justo eso. Hasta cuatro hilos el límite es Maglev, y desde cinco, la tarjeta de red <F id="16_pap_2016_eisenbud_maglev_software_load_balancer_nsdi" en="§5.2.1, p. 11" />.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="cuantos-clientes-me-tocan" titulo="¿Cuántos clientes me tocan?" tipo="lapiz">
+
+Hay 120 servidores, y cada cliente usa 20 elegidos por rondas. Con 45 clientes, ¿cuántos le tocan a cada servidor? ¿Qué servidores reciben más?
+
+Los 45 se reinician a la vez y vuelven con los mismos números. ¿Cuántas conexiones van ahora a un servidor distinto? ¿Y si el que los numera los cuenta desde 1?
+
+<Pista>
+
+En cada ronda caben tantos clientes como trozos tiene la lista.
+
+</Pista>
+
+<Solucion>
+
+La lista se corta en seis trozos, así que hay siete rondas completas, con 42 clientes, y una octava con tres. A cada servidor le tocan siete, y a los sesenta que salen en los tres primeros trozos de la octava lista les tocan ocho. Cuáles son depende de cómo haya barajado la semilla 7.
+
+Si los números son los mismos no cambia ninguna, porque el subconjunto sale solo del número y de la lista. Contando desde 1, cada cliente coge el trozo que antes era del siguiente, y dentro de una ronda dos trozos no comparten ningún servidor. Casi todas las conexiones van a otro sitio. El reparto sigue siendo igual de bueno, pero hay que abrirlas todas otra vez.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="uno-que-vale-por-dos" titulo="Uno que vale por dos" tipo="codigo">
+
+Uno de los servidores es una máquina nueva y puede con el doble que las demás. El artículo dice que basta con darle el doble de turnos y no cuenta cómo. Escribe una versión de `llena` que reciba un peso para cada servidor.
+
+Comprueba que con todos los pesos iguales sale la misma tabla que antes, y que al doblar uno no se mueven casi casillas entre los otros.
+
+<Pista>
+
+Cada servidor puede ir sumando su peso en cada vuelta, y jugar cuando haya juntado un turno entero. Divide los pesos entre el mayor para que nadie junte dos en una vuelta.
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="repartir-carga-y-maquinas/maglev" archivo="pesos.py" region="pesos" />
+
+<Codigo ejemplo="repartir-carga-y-maquinas/maglev" archivo="pesos.py" region="comprueba" />
+
+<Salida ejemplo="repartir-carga-y-maquinas/maglev" paso="pesos" />
+
+La primera comprobación es la que más ayuda. Si con pesos iguales no saliera la tabla de siempre, el día que se instalara esta versión se moverían casi todas las conexiones nuevas.
+
+</Solucion>
+
+</Ejercicio>

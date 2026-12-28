@@ -1,0 +1,30 @@
+{
+  "id": "primer-kernel/ej-avanza",
+  "huella": "73dbeb180794b8674b2e96d96ab3ff5953f7db72311149793968fbf7e069abb7",
+  "huellas": {
+    "manifiesto": "b96c48b3954b8286a5b282a82cd7d43918b6027576874c1700c466ee46961565",
+    "archivos": [
+      {
+        "nombre": "avanza.cu",
+        "huella": "d2b16cf11631347eddcbee18658bbb2d3b2d8cff3149eeeb3d8a3a33e67aed2c"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T16:43:18.631Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "pasos": [
+    {
+      "id": "avanza",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 avanza.cu -o avanza && ./avanza",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "cudaSuccess\nla primera está en 16.0 y la última en 16.0\n",
+      "errores": ""
+    }
+  ]
+}

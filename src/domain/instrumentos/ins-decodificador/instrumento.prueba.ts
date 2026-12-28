@@ -193,8 +193,21 @@ describe('las piezas', () => {
       relaciones: [],
     });
     expect(motor.examinar(doce, 'byte-5')?.relaciones).toMatchObject([{ hacia: 'trozo-5' }]);
-    expect(motor.examinar(lectura('x86-64', 'c3'.repeat(17)), 'lectura')?.partes).toHaveLength(8);
   });
+  it.each([
+    [16, 7],
+    [17, 5],
+    [24, 5],
+    [25, 4],
+    [32, 4],
+    [40, 3],
+    [64, 3],
+  ])(
+    'con %i bytes quedan a la vista %i instrucciones: cada fila de bytes quita un renglón',
+    (bytes, vistas) => {
+      expect(motor.examinar(lectura('x86-64', 'c3'.repeat(bytes)), 'lectura')?.partes).toHaveLength(vistas);
+    },
+  );
 
   it('los conjuntos dicen por dónde va la lectura', () => {
     expect(pieza('reglamento')?.valor).toBe('x86-64');

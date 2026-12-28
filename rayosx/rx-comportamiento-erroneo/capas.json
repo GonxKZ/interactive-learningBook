@@ -1,0 +1,36 @@
+{"id":"rx-comportamiento-erroneo","huella":"d88c120282449ee67b1956b059bcd2d044bec8c4499c64e4b55e37dc3a53105d","huellas":{"manifiesto":"0c2f932dc30986c0382f0059d6706ba3f730b9113adb26c2b88477d146afeb05","archivos":[{"nombre":"puntos.cpp","huella":"92030791d63a8f03143552558986febd6331de57be87e72c11bfb7d15026fc5d"}]},"generado":"2026-12-23T15:23:52.633Z","herramientas":{"clang++":"Ubuntu clang version 21.1.8 (6ubuntu1)","glibc":"ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43","linux":"Linux 7.0.0-48-generic"},"capas":[
+{"id":"suponer","profundidad":"ensamblador","variante":"x86-64 · Clang 21.1 · -O2 -w","gramatica":"asm","procedencia":{"clase":"generada","orden":"clang++ -std=c++26 -O2 -w -fno-verbose-asm -S -o - puntos.cpp"},"lineas":[
+{"texto":"_Z9descuentob:","origenes":[{"linea":1,"columna":1,"lineaFinal":1,"columnaFinal":26}]},
+{"texto":"\tmovl\t$15, %eax","origenes":[{"linea":4,"columna":5,"lineaFinal":4,"columnaFinal":18}]},
+{"texto":"\tretq","origenes":[{"linea":4,"columna":5,"lineaFinal":4,"columnaFinal":18}]}
+]},
+{"id":"ir-relleno","profundidad":"intermedia","variante":"Clang 21.1 · -O0 -w -ftrivial-auto-var-init=pattern","gramatica":"llvm","procedencia":{"clase":"generada","orden":"clang++ -std=c++26 -O0 -w -ftrivial-auto-var-init=pattern -fno-discard-value-names -S -emit-llvm -o - puntos.cpp"},"lineas":[
+{"texto":"define dso_local noundef i32 @_Z9descuentob(i1 noundef zeroext %socio) {","origenes":[{"linea":1,"columna":1,"lineaFinal":1,"columnaFinal":26}]},
+{"texto":"entry:","origenes":[]},
+{"texto":"  %socio.addr = alloca i8, align 1","origenes":[]},
+{"texto":"  %puntos = alloca i32, align 4","origenes":[]},
+{"texto":"  %storedv = zext i1 %socio to i8","origenes":[]},
+{"texto":"  store i8 %storedv, ptr %socio.addr, align 1","origenes":[]},
+{"texto":"  store i32 -1431655766, ptr %puntos, align 4","origenes":[{"linea":2,"columna":5,"lineaFinal":2,"columnaFinal":15}]},
+{"texto":"  %0 = load i8, ptr %socio.addr, align 1","origenes":[{"linea":3,"columna":9,"lineaFinal":3,"columnaFinal":14}]},
+{"texto":"  %loadedv = trunc i8 %0 to i1","origenes":[{"linea":3,"columna":9,"lineaFinal":3,"columnaFinal":14}]},
+{"texto":"  br i1 %loadedv, label %if.then, label %if.end","origenes":[{"linea":3,"columna":9,"lineaFinal":3,"columnaFinal":14}]},
+{"texto":"","origenes":[]},
+{"texto":"if.then:                                          ; preds = %entry","origenes":[]},
+{"texto":"  store i32 15, ptr %puntos, align 4","origenes":[{"linea":3,"columna":16,"lineaFinal":3,"columnaFinal":27}]},
+{"texto":"  br label %if.end","origenes":[{"linea":3,"columna":16,"lineaFinal":3,"columnaFinal":22}]},
+{"texto":"","origenes":[]},
+{"texto":"if.end:                                           ; preds = %if.then, %entry","origenes":[]},
+{"texto":"  %1 = load i32, ptr %puntos, align 4","origenes":[{"linea":4,"columna":12,"lineaFinal":4,"columnaFinal":18}]},
+{"texto":"  ret i32 %1","origenes":[{"linea":4,"columna":5,"lineaFinal":4,"columnaFinal":18}]},
+{"texto":"}","origenes":[]}
+]},
+{"id":"relleno","profundidad":"ensamblador","variante":"x86-64 · Clang 21.1 · -O2 -w -ftrivial-auto-var-init=pattern","gramatica":"asm","procedencia":{"clase":"generada","orden":"clang++ -std=c++26 -O2 -w -ftrivial-auto-var-init=pattern -fno-verbose-asm -S -o - puntos.cpp"},"lineas":[
+{"texto":"_Z9descuentob:","origenes":[{"linea":1,"columna":1,"lineaFinal":1,"columnaFinal":26}]},
+{"texto":"\ttestl\t%edi, %edi","origenes":[{"linea":3,"columna":9,"lineaFinal":3,"columnaFinal":14}]},
+{"texto":"\tmovl\t$15, %ecx","origenes":[]},
+{"texto":"\tmovl\t$-1431655766, %eax","origenes":[]},
+{"texto":"\tcmovnel\t%ecx, %eax","origenes":[{"linea":3,"columna":9,"lineaFinal":3,"columnaFinal":14}]},
+{"texto":"\tretq","origenes":[{"linea":4,"columna":5,"lineaFinal":4,"columnaFinal":18}]}
+]}
+]}

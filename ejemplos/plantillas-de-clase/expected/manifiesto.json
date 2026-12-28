@@ -1,0 +1,32 @@
+{
+  "id": "plantillas-de-clase/expected",
+  "titulo": "Un valor o el motivo de que no lo haya",
+  "determinista": true,
+  "archivos": [
+    "expected.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "expected",
+      "titulo": "Leer cuatro textos, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra expected.cpp -o expected && ./expected",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "«21» da 42"
+        }
+      }
+    },
+    {
+      "id": "expected-clang",
+      "titulo": "Leer cuatro textos, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra expected.cpp -o expected && ./expected",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "«21» da 42"
+        }
+      }
+    }
+  ]
+}

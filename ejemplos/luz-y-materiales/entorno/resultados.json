@@ -1,0 +1,33 @@
+{
+  "id": "luz-y-materiales/entorno",
+  "huella": "b7a75acb2a884078bb72f070d4ed17409693b0efcd167d996abe9553341be8bc",
+  "huellas": {
+    "manifiesto": "2118bfad7d7809f15a98e37211a790cff020903592b0ac815732aa979f33f6c4",
+    "archivos": [
+      {
+        "nombre": "luz.hpp",
+        "huella": "0308ff90661478a671e04bcfa4981fdfeed4bf59db9d9d7d018272555309ead9"
+      },
+      {
+        "nombre": "partida.cpp",
+        "huella": "670482515a024de2ab896455b7ea79b086da4cca1a70052e257edd08e4a95a4f"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T16:54:38.976Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror partida.cpp -o partida && ./partida",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "rugosidad     entera     en dos mitades     y mirada de frente\n      0.1      17.94       17.95    0 %           17.94    0 %\n      0.3      14.57       14.67    1 %           14.31   -2 %\n      0.5       7.47        7.79    4 %            7.18   -4 %\n      0.7       3.00        3.44   15 %            3.27    9 %\n      0.9       1.18        1.50   27 %            1.57   32 %\n",
+      "errores": ""
+    }
+  ]
+}

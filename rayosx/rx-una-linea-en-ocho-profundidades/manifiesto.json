@@ -1,0 +1,100 @@
+{
+  "id": "rx-una-linea-en-ocho-profundidades",
+  "titulo": "Una línea de LLVM, del texto a los bytes",
+  "archivo": "llamar.cpp",
+  "explicadas": [
+    {
+      "id": "gramatica",
+      "explica": "gramatica",
+      "variante": "C++23, §7.6.1.1 y §13.7.4",
+      "categoria": "norma",
+      "cita": {
+        "recurso": "07-spec-2023-wg21-cpp23-n4950",
+        "lugar": "§7.6.1.1, párr. 1"
+      },
+      "lineas": [
+        {
+          "texto": "Una llamada. Delante del segundo paréntesis va lo que se llama, y dentro, los argumentos.",
+          "en": "(*reinterpret_cast<Callable*>(callable))(\n        std::forward<Params>(params)...)"
+        },
+        {
+          "texto": "Lo que se llama va entre paréntesis porque la llamada se agarra antes que el asterisco.",
+          "en": "(*reinterpret_cast<Callable*>(callable))"
+        },
+        {
+          "texto": "Los tres puntos repiten lo que tienen delante, una vez por cada parámetro del paquete.",
+          "en": "std::forward<Params>(params)..."
+        }
+      ]
+    },
+    {
+      "id": "semantica",
+      "explica": "semantica",
+      "variante": "C++23, con Callable = Por y Params = int",
+      "categoria": "norma",
+      "cita": {
+        "recurso": "07-spec-2023-wg21-cpp23-n4950",
+        "lugar": "§7.6.1.10, párr. 5"
+      },
+      "lineas": [
+        {
+          "texto": "El entero vuelve a ser la dirección que era. La norma lo asegura si se convierte al mismo tipo de puntero del que salió.",
+          "en": "reinterpret_cast<Callable*>(callable)"
+        },
+        {
+          "texto": "Con el asterisco se llega al objeto, sin copiarlo.",
+          "en": "*reinterpret_cast<Callable*>(callable)"
+        },
+        {
+          "texto": "El objeto es de una clase, así que llamarlo es llamar a su `operator()`.",
+          "en": "int operator()(int n) const { return n * veces; }"
+        }
+      ]
+    },
+    {
+      "id": "maquina",
+      "explica": "maquina",
+      "variante": "x86-64, con la ABI de System V",
+      "categoria": "abi",
+      "cita": {
+        "recurso": "system-v-2025-amd64-psabi",
+        "lugar": "§3.2.3"
+      },
+      "lineas": [
+        {
+          "texto": "La dirección llega en `rdi` y el número, en `esi`. Se hace una lectura de cuatro bytes de la memoria, donde está `veces`.",
+          "en": "intptr_t callable"
+        },
+        {
+          "texto": "El resultado sale en `eax`. No ha habido ninguna llamada dentro de esta, ni nada que se parezca a un paquete.",
+          "en": "return (*reinterpret_cast<Callable*>(callable))(\n        std::forward<Params>(params)...);"
+        }
+      ]
+    }
+  ],
+  "capas": [
+    {
+      "id": "arbol",
+      "genera": "arbol-clang",
+      "opciones": "-std=c++23"
+    },
+    {
+      "id": "ir",
+      "genera": "llvm-ir",
+      "opciones": "-std=c++23 -O2"
+    },
+    {
+      "id": "ensamblador",
+      "genera": "ensamblador",
+      "compilador": "gcc",
+      "opciones": "-std=c++23 -O2 -fcf-protection=none"
+    },
+    {
+      "id": "bytes",
+      "genera": "codigo-maquina",
+      "compilador": "gcc",
+      "opciones": "-std=c++23 -O2 -fcf-protection=none"
+    }
+  ],
+  "notas": []
+}

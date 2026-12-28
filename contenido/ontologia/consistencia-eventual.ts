@@ -4,7 +4,7 @@ export default definirTermino({
   id: 'consistencia-eventual',
   nombre: 'consistencia eventual',
   ingles: 'eventual consistency',
-  variantes: ['eventualmente consistente', 'consistencia eventual fuerte'],
+  variantes: ['eventualmente consistente'],
   necesidad:
     'Se quiere que cada copia conteste sin esperar a las otras, y que aun así no se queden distintas para siempre.',
   definicion:

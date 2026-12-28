@@ -1,0 +1,49 @@
+{
+  "id": "mas-alla-de-cuda/hipify",
+  "titulo": "Un programa de CUDA pasado por hipify-perl",
+  "archivos": [
+    "sumar.cu",
+    "sumar-hip.cpp",
+    "hipify.txt"
+  ],
+  "pasos": [
+    {
+      "id": "cuda",
+      "titulo": "El programa en la GPU de NVIDIA",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 sumar.cu -o sumar && ./sumar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^suma: 65536"
+        }
+      },
+      "limites": {
+        "segundos": 60,
+        "memoriaMiB": 8000
+      }
+    },
+    {
+      "id": "aviso",
+      "titulo": "Lo que dice hipify-perl",
+      "orden": "cat hipify.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "WARNINGS: 0"
+        }
+      }
+    },
+    {
+      "id": "cambios",
+      "titulo": "Las líneas que ha cambiado",
+      "orden": "diff sumar.cu sumar-hip.cpp | grep '^>'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "hipMalloc"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,548 @@
+En una sala hay un árbol, dos duendes, un barril, un tonel y una flecha. Alguien le da una patada al barril. Hasta ese momento tenía una posición, un dibujo y unos puntos de vida, y ahora le hace falta también una velocidad.
+
+En <C id="cinco-arquitecturas" /> cada partícula era un número, y sus datos estaban en tablas puestas a mano. Vamos a escribir quien crea esas tablas, y lo haremos dos veces, porque hay dos maneras de guardar lo mismo que se parecen muy poco. La primera es la de Flecs, una biblioteca de C de Sander Mertens. La segunda, la de EnTT, que es de Michele Caini y está escrita en C++. Aquí tienes las dos con unas pocas entidades, y cada orden que das la cumplen ambas.
+
+<Laboratorio id="lab10" escena="componentes/la-mudanza" />
+
+Los componentes son cinco, y miden lo mismo en el laboratorio que en los programas de estas páginas:
+
+<Codigo ejemplo="ecs/mundo" archivo="componentes.hpp" region="componentes" />
+
+## Lo que tiene cada cosa puede cambiar
+
+<Desarrolla tema="de-objetos-a-indices" />
+
+Con clases, un barril que rueda sería otra clase, y un objeto no puede cambiar de clase a mitad de la partida. Lo primero que se suele probar es que haya una sola, `Objeto`, y que cada uno lleve dentro un mapa con lo que tiene en ese momento:
+
+<Codigo ejemplo="ecs/mundo" archivo="recorre.cpp" region="objetos" />
+
+El bucle que mueve las cosas pregunta a todas si tienen con qué moverse:
+
+<Codigo ejemplo="ecs/mundo" archivo="recorre.cpp" region="con-objetos" />
+
+Caini empieza por aquí la serie de artículos en la que explica cómo se hace una biblioteca de estas, y le ve dos pegas. Los componentes están sueltos por la memoria, y para saber quiénes se mueven hay que pasar por todos los objetos <F id="15_gui_2019_caini_ecs_back_and_forth_part1_intro" en="«From the ground up: maps and hierarchies»" />.
+
+El paso siguiente es quitar el objeto. Si todas las posiciones van en un array y todas las velocidades en otro, de cada cosa basta con saber en qué lugar está:
+
+<Codigo ejemplo="ecs/mundo" archivo="recorre.cpp" region="indices" />
+
+`tiene` es una <T id="mascara-de-bits">máscara</T>, con un bit para cada componente. `BIT<Velocidad>` es el suyo, y `LAS_DE<Posicion, Velocidad>`, los dos juntos.
+
+El barril es el 2. A ese número, que no tiene dentro nada del barril, se le llama <Define id="entidad">entidad</Define>. Sus datos son los que haya en el lugar 2 de cada array, y los sistemas son bucles que recorren unos arrays:
+
+<Codigo ejemplo="ecs/mundo" archivo="recorre.cpp" region="con-indices" />
+
+`AMBAS` es la máscara de la posición y la velocidad.
+
+Ya tenemos entidades, componentes y sistemas, que es de donde sale el nombre de <Define id="ecs">ECS</Define>. Este primero tiene un problema a la vista. El árbol es el 0 y no se mueve nunca, pero `velocidad[0]` ocupa sus 8 bytes, y por eso hace falta la máscara, que dice cuáles de los datos que hay en ese lugar son de verdad. Los huecos gastan memoria y viajan a la caché mezclados con lo demás, y el bucle sigue pasando por todas <F id="15_gui_2019_caini_ecs_back_and_forth_part1_intro" en="«Towards an objects-free solution: entities are indexes»" />.
+
+Las dos bibliotecas quitan los huecos. En eso se separan.
+
+## El misil que persigue a un número
+
+<Desarrolla tema="reciclar-identificadores" />
+
+Antes hay que arreglar otra cosa, que les pasa a las dos. En una partida nacen y mueren entidades sin parar, y si cada una estrenara número, los arrays que van por número de entidad no dejarían de crecer, así que los de las muertas se vuelven a usar.
+
+Un misil persigue a un pájaro y se ha guardado su número, el 4. El pájaro muere, y después alguien suelta un globo:
+
+<Codigo ejemplo="ecs/mundo" archivo="misil.cpp" region="misil" />
+
+<Predice
+  id="a-quien-persigue"
+  pregunta="El número lleva dentro algo más que el índice. ¿Qué hace el misil cuando ya está el globo?"
+  ejemplo="ecs/mundo"
+  paso="misil"
+>
+  <Opcion>Va a por el globo en los dos casos</Opcion>
+  <Opcion correcta>Si mira solo el índice va a por el globo, y si lo mira todo se queda sin blanco</Opcion>
+  <Opcion>Se queda sin blanco en los dos, porque el pájaro ya no está</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="ecs/mundo" paso="misil" />
+
+  </Respuesta>
+</Predice>
+
+Es un <T id="handle-con-generacion">handle con generación</T>, como los de <C id="defensas-de-memoria" />, y a la generación aquí se le suele llamar versión. Las dos cosas van en 32 bits:
+
+<Codigo ejemplo="ecs/mundo" archivo="entidades.hpp" region="entidad" />
+
+Con 20 bits hay algo más de un millón de índices, y con los otros 12, 4096 versiones. Al destruir una entidad, su casilla sube de versión y los que se habían guardado la anterior dejan de coincidir.
+
+Falta saber qué casillas están libres cuando se pide una nueva. Se podrían apuntar en otra lista, y Caini explica por qué no hace falta <F id="15_gui_2019_caini_ecs_back_and_forth_part3_groups" en="«Split entity and version»" />. La casilla de una entidad viva guarda su propio índice, que es un dato que ya se sabía. En las vacías, ese sitio puede servir para decir cuál es la siguiente vacía:
+
+<Codigo ejemplo="ecs/mundo" archivo="entidades.hpp" region="entidades" />
+
+La lista de libres está dentro de las casillas y no gasta nada. Además, `vive` no necesita ningún caso aparte, porque una casilla vacía guarda el índice de otra o una versión que aún no se ha dado, y no coincide con el número que alguien se haya guardado de ella.
+
+El final de la salida es el límite de todo esto. La versión tiene 12 bits, y a la vez 4096 vuelve a empezar por cero. Un misil que hubiera volado durante todo ese rato daría por buena a la entidad que esté ahí.
+
+<Instrumento id="ins-identificador-con-version" />
+
+## Las que tienen lo mismo van juntas
+
+<Desarrolla tema="tablas-por-arquetipo" />
+
+La primera manera de quitar los huecos es no guardar juntas a dos entidades que tengan cosas distintas. El barril y el tonel tienen posición, vida y dibujo, y van en una tabla que tiene esas tres columnas y ninguna más. Los duendes van en otra, con cuatro. A cada combinación de componentes se le llama <Define id="arquetipo">arquetipo</Define>, y también a la tabla en la que están las entidades que la tienen.
+
+<Codigo ejemplo="ecs/mundo" archivo="tablas.hpp" region="tabla" />
+
+Nosotros sabemos que los componentes son cinco y podemos poner un vector para cada uno. Una biblioteca ya compilada no conoce los tuyos, y tiene que arreglárselas con bytes y con lo que le digas que mide cada componente.
+
+Dentro de una tabla no hay nada que preguntar. Si tiene columna de velocidades, la tienen todas sus filas, y el dato de la fila 3 está en el lugar 3 de cada columna. Un sistema mira qué tablas le sirven y recorre cada una de arriba abajo, así que sus lecturas van seguidas en todas las columnas:
+
+<Codigo ejemplo="ecs/mundo" archivo="tablas.hpp" region="cada" />
+
+Los `Ts...` son los componentes que pide el sistema. Para `cada<Posicion, Velocidad>`, la última línea llama a `haz` con la entidad, su posición y su velocidad.
+
+Falta algo para encontrar al barril si solo se sabe que es el 2. Para eso hay un vector, `sitio`, que dice en qué tabla y en qué fila está cada entidad.
+
+## Una patada muda al barril de tabla
+
+<Desarrolla tema="mudarse-de-tabla" />
+
+El barril va a tener velocidad, y en su tabla no hay dónde ponerla, así que tiene que irse a la de los duendes. Su posición ocupa 8 bytes, su vida 4 y su dibujo 16. La velocidad son 8 más.
+
+<Predice
+  id="que-se-copia"
+  pregunta="¿Cuántos bytes que ya estaban escritos cambian de sitio al ponerle velocidad al barril?"
+  ejemplo="ecs/mundo"
+  paso="empujon"
+>
+  <Opcion>Ninguno, solo se escriben los 8 nuevos</Opcion>
+  <Opcion>28, los que ya tenía el barril</Opcion>
+  <Opcion correcta>56, el doble de lo que tenía el barril</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="ecs/mundo" paso="empujon" />
+
+El barril se lleva sus 28 bytes, y deja un hueco en la fila de arriba. Lo tapa el tonel, que era el último, y son otros 28.
+
+  </Respuesta>
+</Predice>
+
+Esto es lo que se hace con cada columna. `copia` devuelve lo mismo que recibe, y cuenta los bytes:
+
+<Codigo ejemplo="ecs/mundo" archivo="tablas.hpp" region="lleva" />
+
+Y esto, con la fila entera:
+
+<Codigo ejemplo="ecs/mundo" archivo="tablas.hpp" region="muda" />
+
+Tapar el hueco con la última es lo que permite que las tablas sigan sin huecos, y obliga a corregir dos sitios, el de la que se va y el de la que lo tapa. Poner un componente y quitarlo son la misma mudanza con destinos distintos. `de(e)` es la máscara de la tabla en la que está:
+
+<Codigo ejemplo="ecs/mundo" archivo="tablas.hpp" region="pon" />
+
+En un juego hay cosas que cambian a cada momento. Si estar aturdido es un componente, un golpe que aturde durante tres fotogramas muda al duende entero dos veces, con su dibujo y su vida, que no tienen nada que ver con el golpe.
+
+## La consulta se acuerda de las tablas que le sirven
+
+<Desarrolla tema="consultas-con-cache" />
+
+Al sistema que mueve las cosas le sirven la tabla de los duendes y la de las flechas, y no las otras dos. Lo que pide un sistema, «las que tengan posición y velocidad», es una <Define id="consulta-ecs">consulta</Define>. Buscar en cada fotograma qué tablas le valen es trabajo repetido, porque la respuesta casi nunca cambia. Se guarda con ella:
+
+<Codigo ejemplo="ecs/mundo" archivo="tablas.hpp" region="consulta" />
+
+Que nazcan cien duendes no la cambia, porque van a una tabla que ya estaba en la lista. Solo hay algo que hacer cuando aparece una combinación nueva:
+
+<Codigo ejemplo="ecs/mundo" archivo="tablas.hpp" region="buscar" />
+
+El manual de Flecs explica que por eso la caché le sale barata. Un juego usa unas cuantas combinaciones, que se crean casi todas al principio, y a partir de ahí las entidades van y vienen entre tablas que ya existen. Aun así también tiene consultas sin caché, y da cuatro razones <F id="15_esp_2026_flecs_queries" en="«Tradeoffs»" />. Crear la lista cuesta, y para una pregunta que se hace una vez no se recupera. La lista ocupa memoria. Cada tabla que nace o desaparece hay que avisarla a todas las consultas. Y hay cosas que se pueden preguntar y no dependen de la tabla, y esas habría que apuntarlas entidad por entidad. Su consejo es guardar las que se hacen en cada fotograma y no las de una sola vez, como «las piezas de esta nave».
+
+Todo esto cuenta con que haya pocas combinaciones. En la segunda historia de esta escena hay las mismas entidades repartidas en muchas tablas de una o dos filas, y las columnas ya no son columnas largas:
+
+<Laboratorio id="lab10" escena="componentes/cada-una-distinta" />
+
+A eso se le llama *fragmentación*, y para Caini es el problema principal de los arquetipos <F id="15_gui_2019_caini_ecs_back_and_forth_part2_sparse_sets" en="«Archetypes»" />.
+
+## Un almacén para cada componente
+
+<Desarrolla tema="un-almacen-por-componente" />
+
+La otra manera deja que cada componente vaya por su cuenta. Las velocidades se guardan seguidas, en el orden en que han ido llegando, y al lado se apunta de quién es cada una. Es un <T id="conjunto-disperso">conjunto disperso</T> con un array más, el de los valores.
+
+<Codigo ejemplo="ecs/mundo" archivo="almacenes.hpp" region="almacen" />
+
+Para saber si el barril tiene velocidad se mira `lugar[2]`, y ahí pone en qué casilla de `valor` está o que no la tiene. Al quitar un componente, el último tapa el hueco, como en las tablas, pero ahora el hueco es de un solo dato.
+
+La misma patada, con almacenes:
+
+<Salida ejemplo="ecs/mundo" paso="empujon-almacenes" />
+
+Se escribe la velocidad al final de su almacén y no se toca nada más. Fíjate en el orden en que han quedado, 1, 3, 5, 2. En `Posicion` están de la 0 a la 5.
+
+<Lamina id="lam-arquetipos-y-dispersos" recorrido="la-patada" />
+
+Contamos mil cambios seguidos en un mundo de 10 000 entidades. En cada uno se le pone veneno, que son 4 bytes, a una que no lo tenía, o se le quita a una que sí:
+
+<Salida ejemplo="ecs/mundo" paso="cambios" />
+
+Las líneas son las que trae la caché de 32 KB en cada cambio, contadas con `valgrind`. Las tablas mueven de un sitio a otro la posición, la vida y el dibujo de esa entidad y los de la que tapa el hueco, que no tienen nada que ver con el veneno. Los almacenes copian como mucho los 4 bytes del último veneno, y al ponerlo no copian ninguno.
+
+## Buscar a las que tienen las dos cosas
+
+<Desarrolla tema="recorrer-varios-almacenes" />
+
+Para mover las cosas hacen falta la posición y la velocidad, y cada una está en un almacén que no sabe nada del otro. Se recorre uno, y por cada entidad se pregunta en el otro si está:
+
+<Codigo ejemplo="ecs/mundo" archivo="almacenes.hpp" region="dos" />
+
+Conviene que `lleva` sea el que tenga menos, porque posición tienen las que se mueven y también los árboles, y yendo por las posiciones habría que preguntar por cada árbol. EnTT mira cuántos hay en cada uno y empieza por el más corto <F id="15_esp_2026_entt_entity_registry_docs" en="«Views»" />. El bucle va del final al principio, y más abajo se ve para qué.
+
+Ya podemos comparar. Son 10 000 entidades, y se mueven tres de cada diez. Han pasado un rato poniéndose y quitándose velocidades. `indices` es la versión de los arrays con huecos.
+
+<Predice
+  id="quien-recorre-mejor"
+  pregunta="Los almacenes no pasan por ninguna entidad que no se mueva. ¿Cuántas líneas de caché traen por cada una que mueven, comparados con los arrays con huecos?"
+  ejemplo="ecs/mundo"
+  paso="recorre"
+>
+  <Opcion>La tercera parte, porque pasan por tres de cada diez</Opcion>
+  <Opcion>Las mismas</Opcion>
+  <Opcion correcta>Más</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="ecs/mundo" paso="recorre" />
+
+  </Respuesta>
+</Predice>
+
+La suma es la misma en las cinco filas, así que todas han movido lo mismo. Los almacenes ahorran instrucciones, y sus velocidades van seguidas, pero están en el orden en que las empujaron, e ir a por la posición de cada una es saltar de un lado a otro de un array que ocupa más que la caché. Los arrays con huecos leen datos que no usan, y van siempre hacia delante.
+
+Las tablas no preguntan ni saltan. Lo que pierden en las mudanzas lo recuperan aquí, y traen seis veces menos líneas que los almacenes. La primera fila es la del mapa dentro de cada objeto.
+
+## Dos almacenes en el mismo orden
+
+<Desarrolla tema="grupos-que-ordenan" />
+
+Queda la fila de `grupo`, que recorre tan bien como las tablas y está hecha con almacenes. Si las que tienen las dos cosas estuvieran al principio de los dos, y en el mismo orden, no habría que preguntar ni que saltar, y como a lo demás le da igual el orden que haya dentro de un almacén, se puede elegir ese. Un <Define id="grupo-propietario">grupo</Define> se queda con unos cuantos almacenes y se ocupa de que estén así:
+
+<Codigo ejemplo="ecs/mundo" archivo="almacenes.hpp" region="grupo" />
+
+`cambia` intercambia dos lugares de un almacén, y corrige lo que apunta a ellos. Cuando a una posición se le junta una velocidad, las dos pasan al lugar `cuantos` de su almacén, que es el primero de los que no están en el grupo.
+
+En esta escena se busca a las que tienen tres componentes, y en la segunda historia los tres son de un grupo:
+
+<Laboratorio id="lab10" escena="componentes/consultar-tres-a-la-vez" />
+
+El grupo se paga al cambiar. Entrar o salir intercambia dos datos en cada uno de sus almacenes, que es otra vez una mudanza, aunque solo de los componentes que se han elegido. Y un almacén solo puede estar en un orden, así que no lo pueden pedir dos grupos que quieran órdenes distintos. Caini lo pone como el límite de la idea <F id="15_gui_2019_caini_ecs_back_and_forth_part2_sparse_sets" en="«Independent sparse sets»" />, y EnTT tampoco deja que ordenes tú un almacén que ya es de un grupo. Para los demás componentes hay grupos a medias, que tienen ordenados unos y preguntan por el resto <F id="15_esp_2026_entt_entity_registry_docs" en="«Full-owning groups» y «Partial-owning groups»" />.
+
+Las tablas hacen esto para todos los componentes y todas las consultas sin que nadie lo pida. Con almacenes hay que decidir qué bucle lo merece.
+
+## Doscientas mil casillas para una entidad
+
+<Desarrolla tema="arrays-por-paginas" />
+
+`lugar` va por número de entidad. Si la 199 999 tiene una corona y es la única del juego que la tiene, el almacén de las coronas guarda un dato y necesita un `lugar` de 200 000 casillas. Caini dice que todo el mundo acaba preguntando por esto, y él mismo pone el caso exagerado. Hay 200 000 entidades, y la última tiene 50 componentes que no tiene ninguna otra <F id="15_gui_2020_caini_ecs_back_and_forth_part9_pagination" en="«Sparse array»" />.
+
+Lo arregla como el sistema operativo arregla los huecos de la memoria de un proceso, que es partir el array en páginas y no pedir las que están vacías:
+
+<Codigo ejemplo="ecs/paginas" archivo="paginas.cpp" region="paginas" />
+
+<Salida ejemplo="ecs/paginas" paso="contar" />
+
+Es lo que ocupan los 50 arrays. En su caso exagerado, 38 MiB se quedan en 277 KiB. En la fila de una de cada mil hay por lo menos una en cada página, todas las páginas están pedidas, y no se gana nada. Suele pasar poco, porque las entidades parecidas se crean de golpe y les tocan números seguidos. Cada vez que se mira `lugar` hay ahora una lectura más, la de dónde está la página. Al recorrer un solo almacén no se nota, porque ahí `lugar` no se usa.
+
+## Qué número le toca a cada tipo
+
+<Desarrolla tema="identificar-tipos" />
+
+Nuestros almacenes están en una `std::tuple`, y al escribirla ya sabíamos cuáles iban a ser. Una biblioteca que los crea la primera vez que alguien usa un componente tiene que convertir `Veneno`, que es un tipo, en un número con el que buscar en un array. C++ no da ninguno que sirva. Lo más parecido es `std::type_info`, y lo que cuenta depende del compilador y puede cambiar de una ejecución a otra <F id="15_gui_2020_caini_ecs_back_and_forth_part8_sparse_sets_internals" en="«Introduction»" />.
+
+El truco habitual es un contador y una función plantilla. Cada tipo tiene su copia de `numero`, y la primera vez que se la llama coge el siguiente:
+
+<Codigo ejemplo="ecs/tipos" archivo="contador.hpp" region="contador" />
+
+Los números salen seguidos, que es lo que se quería para usarlos de índice. Y dependen de quién pregunte antes. Este es el mismo programa ejecutado dos veces, y la segunda vez un `if` ha preguntado primero por el veneno:
+
+<Salida ejemplo="ecs/tipos" paso="orden" />
+
+Si una partida guardada dice «componente 1», al cargarla otro día puede ser otra cosa.
+
+Ahora el veneno lo pone una biblioteca aparte, compilada por su lado, que incluye el mismo archivo:
+
+<Codigo ejemplo="ecs/tipos" archivo="nube.cpp" region="nube" />
+
+<Codigo ejemplo="ecs/tipos" archivo="juego.cpp" region="juego" />
+
+<Predice
+  id="la-biblioteca"
+  pregunta="Se compilan los dos con -fvisibility=hidden, que esconde lo que no se pide enseñar. ¿Qué escribe el juego?"
+  ejemplo="ecs/tipos"
+  paso="biblioteca"
+>
+  <Opcion>vida 20, veneno 3</Opcion>
+  <Opcion correcta>vida 3, veneno 0</Opcion>
+  <Opcion>No enlaza, porque `numero` está dos veces</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="ecs/tipos" paso="biblioteca" />
+
+  </Respuesta>
+</Predice>
+
+Con todo a la vista, al cargar la biblioteca en Linux las dos copias del contador se juntan en una. Al esconderlas, cada lado tiene la suya. Para el juego, el 0 es la vida. La biblioteca solo ha oído hablar del veneno y le da el 0, así que la nube escribe un 3 encima de la vida del duende. No hay ningún aviso, ni al compilar ni al ejecutar. Caini cuenta que en Linux esto funciona mientras no se esconda nada, y que en Windows se rompe con facilidad <F id="15_gui_2020_caini_ecs_back_and_forth_part8_sparse_sets_internals" en="«Don’t panic»" />.
+
+Lo que tienen en común los dos lados es cómo se llama el tipo. Dentro de una plantilla, GCC y Clang ponen en `__PRETTY_FUNCTION__` un texto que lo lleva escrito, y con él se puede calcular una huella al compilar:
+
+<Codigo ejemplo="ecs/tipos" archivo="nombre.hpp" region="nombre" />
+
+<Salida ejemplo="ecs/tipos" paso="por-nombre" />
+
+La huella no cambia entre ejecuciones ni entre bibliotecas compiladas con el mismo compilador. A cambio ya no sirve de índice, porque los números salen enormes y sin orden. EnTT da las dos cosas, un número seguido, que avisa de que no es estable, y la huella del nombre <F id="15_esp_2026_entt_core_architecture_docs" en="«Built-in RTTI support»" />. Como es una huella, dos tipos podrían coincidir.
+
+## Envenenar mientras se recorre
+
+<Desarrolla tema="cambiar-mientras-se-recorre" />
+
+Una nube de veneno pasa por encima de diez duendes. A cada uno le tienen que quedar tres turnos. Si ya estaba envenenado se le suman, y si no, se le pone el componente:
+
+<Codigo ejemplo="ecs/mundo" archivo="mientras.cpp" region="nube" />
+
+El sistema de la nube busca a las que tienen posición y vida, y las intoxica según las encuentra:
+
+<Codigo ejemplo="ecs/mundo" archivo="mientras.cpp" region="directa" />
+
+<Predice
+  id="diez-duendes"
+  pregunta="Los diez están en la misma tabla y ninguno tiene veneno. ¿Cuántos turnos le quedan a cada uno al acabar?"
+  ejemplo="ecs/mundo"
+  paso="directa"
+>
+  <Opcion>Tres a los diez</Opcion>
+  <Opcion>Tres a cinco de ellos y ninguno a los demás</Opcion>
+  <Opcion correcta>Seis a cinco de ellos y ninguno a los demás</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="ecs/mundo" paso="directa" />
+
+  </Respuesta>
+</Predice>
+
+Al envenenar al de la fila 0, se muda y el último viene a tapar el hueco. El bucle pasa a la fila 1, y el que acaba de llegar a la 0 se queda sin mirar. Así hasta la mitad. Los que se han mudado están ahora en otra tabla, que también tiene posición y vida y que se ha añadido a la lista de la consulta. El bucle llega a ella después y los envenena otra vez. Todos los accesos de este programa están dentro de sus arrays, y AddressSanitizer no le encuentra nada.
+
+La segunda línea es la solución de Flecs. Mientras se recorre no se cambia nada. Se apunta lo que se quiere hacer, y se hace al final:
+
+<Codigo ejemplo="ecs/mundo" archivo="mientras.cpp" region="etapa" />
+
+<Codigo ejemplo="ecs/mundo" archivo="mientras.cpp" region="apuntando" />
+
+Cada apunte es una <Define id="operacion-diferida">operación diferida</Define>. Flecs las guarda en una *stage*, una etapa, y los cambios se ven cuando la etapa se junta con el mundo. Cada hilo tiene que usar la suya <F id="15_esp_2026_flecs_manual" en="«Deferred operations»" />. Lo que hay que recordar es que un sistema que pone un componente no lo ve puesto al terminar.
+
+Con almacenes el problema es menor. Ponerle veneno a alguien no mueve ni su posición ni su vida, y el bucle no se entera. El que molesta es el que se está recorriendo, y ahí el orden importa. Si se borra a todos según se pasa, primero de delante atrás y luego de atrás adelante:
+
+<Codigo ejemplo="ecs/mundo" archivo="mientras.cpp" region="borrar" />
+
+<Salida ejemplo="ecs/mundo" paso="borrar" />
+
+De atrás adelante, el hueco del que se borra lo tapa uno por el que ya se ha pasado. Lo que se añade va al final, que también ha quedado atrás. EnTT recorre así, y deja crear lo que se quiera y borrar la entidad por la que se va. Borrar a otra no está permitido, y quien quiera hacerlo tiene que apuntárselo <F id="15_esp_2026_entt_entity_registry_docs" en="«What is allowed and what is not»" />.
+
+## Qué sistemas pueden ir a la vez
+
+<Desarrolla tema="sistemas-en-hilos" />
+
+En un fotograma el viento cambia las velocidades, otro sistema mueve las cosas, el veneno quita vida, y al final se dibuja y se cuentan los heridos. Son cinco bucles seguidos y la máquina tiene varios núcleos.
+
+Como cada sistema dice qué componentes usa, se puede saber cuáles se estorban. Si uno escribe las velocidades, nadie más puede leerlas ni escribirlas mientras tanto. Que dos lean lo mismo no molesta:
+
+<Codigo ejemplo="ecs/mundo" archivo="sistemas.cpp" region="sistema" />
+
+<Codigo ejemplo="ecs/mundo" archivo="sistemas.cpp" region="fotograma" />
+
+La primera máscara es lo que lee, y la segunda, lo que escribe. Con eso se reparten en tandas. Cada sistema va en la primera que quede detrás de todos los que le estorban y estaban antes que él:
+
+<Codigo ejemplo="ecs/mundo" archivo="sistemas.cpp" region="tandas" />
+
+<Salida ejemplo="ecs/mundo" paso="tandas" />
+
+Las dos cuentas del final son de un sistema detrás de otro y de las tandas con hilos, y coinciden. Crear hilos en cada tanda sale caro, y <C id="trabajos-del-fotograma" /> cuenta cómo se tienen creados de antes. EnTT trae una herramienta que hace este reparto, el *organizer*. Mira los parámetros de cada función, y si un componente se pide con `const` entiende que solo se lee. Devuelve el grafo, y ejecutarlo es cosa tuya <F id="15_esp_2026_entt_entity_registry_docs" en="«Organizer»" />.
+
+Todo depende de que cada sistema diga la verdad. Cambiamos una línea. `enferma` dice que la vida solo la lee, y en realidad la escribe:
+
+<Salida ejemplo="ecs/mundo" paso="descuido" />
+
+El primer número es de la versión buena, sin ninguna carrera. En la otra, el marcador ha pasado a la primera tanda y lee la vida mientras se está cambiando. El reparto se fía de lo que pone. Quien puede ver el error es ThreadSanitizer, que mira lo que hacen los hilos.
+
+Hay otra manera de usar los núcleos, que es dar a cada hilo un trozo de la misma columna. Vale si nadie pone ni quita ese componente mientras tanto. Los cambios de sitio sí tocan cosas de todos, como `sitio` y las listas de las consultas. En EnTT se puede poner y quitar `X` en un hilo mientras otro hace lo que quiera con `Y`, porque son almacenes distintos <F id="15_esp_2026_entt_entity_registry_docs" en="«Multithreading»" />. Con tablas, poner `X` muda también a `Y`.
+
+## Cuándo se ven los cambios de otro
+
+<Desarrolla tema="fases-y-anotaciones" />
+
+El orden entre los sistemas también hay que decirlo en algún sitio. Flecs los reparte en ocho fases, que se ejecutan siempre en este orden: `OnLoad`, `PostLoad`, `PreUpdate`, `OnUpdate`, `OnValidate`, `PostUpdate`, `PreStore` y `OnStore`. La costumbre es leer el teclado en la primera, mover las cosas en `OnUpdate`, buscar los choques en `OnValidate`, corregirlos en `PostUpdate` y dibujar en la última. Para Flecs son etiquetas que no quieren decir nada, y cada programa puede poner las suyas <F id="15_esp_2026_flecs_design_with_flecs" en="«Selecting a Phase»" />. Dentro de una fase van en el orden en que se declararon <F id="15_esp_2026_flecs_design_with_flecs" en="«System Scheduling»" />. Así se puede añadir un sistema de otra biblioteca sin nombrar a los que ya había.
+
+Con las operaciones diferidas hay otra pregunta, que es cuándo se juntan. Una trampa envenena a quien la pisa, y el veneno quita un punto por turno:
+
+<Codigo ejemplo="ecs/mundo" archivo="fases.cpp" region="dos" />
+
+`trampa` recorre las posiciones, y el veneno solo lo pide. Aun así puede declarar que lo va a cambiar, aunque no lo lea ni lo escriba ella. El fotograma usa esa declaración para decidir cuándo junta lo que está pedido:
+
+<Codigo ejemplo="ecs/mundo" archivo="fases.cpp" region="cierre" />
+
+<Predice
+  id="cuando-duele"
+  pregunta="Un duende con 10 de vida pisa la trampa en el cuarto fotograma. ¿Cuándo baja su vida por primera vez?"
+  ejemplo="ecs/mundo"
+  paso="fases"
+>
+  <Opcion>En el cuarto, lo declare o no, porque `enferma` va detrás</Opcion>
+  <Opcion correcta>En el cuarto si lo declara, y en el quinto si no</Opcion>
+  <Opcion>En el quinto en los dos casos</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="ecs/mundo" paso="fases" />
+
+  </Respuesta>
+</Predice>
+
+Son los puntos de vida en cada fotograma. Sin la declaración, `enferma` busca a los envenenados cuando el veneno todavía está apuntado, y no encuentra a nadie. Flecs decide lo mismo con las anotaciones `in`, `out` e `inout` de las consultas. Le sirven para saber dónde juntar los cambios <F id="15_esp_2026_flecs_queries" en="«Access modifiers»" />, y también para saber qué ha cambiado. Si no se pone nada, entiende que se lee y se escribe, y puede juntar cuando no hacía falta <F id="15_esp_2026_flecs_design_with_flecs" en="«Use in/inout/out annotations»" />.
+
+## Un cañón que es de una nave
+
+<Desarrolla tema="relaciones-entre-entidades" />
+
+Los cañones de una nave son entidades, y si la nave desaparece tienen que irse con ella. Hace falta guardar de quién es cada uno. Se puede poner un componente `Madre` con el número de la nave. Flecs hace otra cosa. Lo que se le pone al cañón es la pareja «hija de» y «nave 10», y cada pareja distinta cuenta como un componente distinto. A eso lo llama <Define id="relacion-entre-entidades">relación</Define>, y la nave es su *target*, el destino <F id="15_esp_2026_flecs_relationships" en="«Definitions»" />.
+
+Cabe sin inventar nada porque los componentes, por dentro, ya son números. Dos de 32 bits hacen uno de 64:
+
+<Codigo ejemplo="ecs/parejas" archivo="parejas.cpp" region="pareja" />
+
+Lo que tiene una tabla pasa a ser una lista de esos números. Para no mirar todas las tablas, un índice dice en cuáles está cada uno:
+
+<Codigo ejemplo="ecs/parejas" archivo="parejas.cpp" region="mundo" />
+
+La 10 y la 11 son naves, y las otras, piezas suyas:
+
+<Codigo ejemplo="ecs/parejas" archivo="parejas.cpp" region="flota" />
+
+<Salida ejemplo="ecs/parejas" paso="flota" />
+
+Los cañones de la nave 10 y los de la 11 están en tablas distintas, porque no tienen lo mismo. Pedir las hijas de la 10 es ir al índice con esa pareja y recorrer las tablas que salgan, sin preguntar nada a nadie.
+
+El último bloque es la cuenta con mil naves de cuatro cañones. Con la pareja, las hijas de una nave son cuatro filas. A cambio hay 1001 tablas, y el sistema que mueve los cañones tiene que pasar por todas, con cuatro filas en cada una. Con un campo que diga quién es la madre es al revés, y para encontrar a sus cañones hay que mirar los 4000. El manual avisa de esta fragmentación, y dice que hay una clase de relaciones, las `DontFragment`, que la reducen <F id="15_esp_2026_flecs_relationships" en="«Fragmentation»" />. EnTT no trae nada para esto. Propone un componente con el número de la madre, el de la primera hija y los de las hermanas de al lado, que es una lista enlazada <F id="15_esp_2026_entt_entity_registry_docs" en="«Hierarchies and the like»" />.
+
+## Recorrer mucho o cambiar mucho
+
+<Desarrolla tema="arquetipos-o-dispersos" />
+
+Nuestras tablas recorren mejor y nuestros almacenes cambian mejor. Con el reloj se puede decir a partir de cuántos cambios por fotograma compensa una cosa u otra. Aquí se mueven tres de cada diez y la consulta se hace una vez:
+
+<Salida ejemplo="ecs/reloj" paso="cruce" />
+
+Son nanosegundos por entidad movida y por cambio. En la última columna está el número de cambios con el que las dos tardan lo mismo. Con más ganan los almacenes, y con menos, las tablas. Si hay diez sistemas que recorren y no uno, el cruce está diez veces más lejos. Un grupo recorre como las tablas, y para esa consulta ya no hay cruce que buscar.
+
+La columna que más cambia es la de recorrer almacenes. Con un millón de entidades, las posiciones y el array de los lugares ya no caben en las cachés más cercanas, y cada salto va más lejos.
+
+El tamaño de la fila cuenta igual que el número de cambios. En esta escena, el dibujo ocupa cuatro veces más en la segunda historia:
+
+<Laboratorio id="lab10" escena="componentes/mil-cambios-por-fotograma" />
+
+También se pueden mezclar. Lo que propone Caini es dejar en las tablas los componentes que una entidad conserva casi toda su vida, y poner aparte los que van y vienen <F id="15_gui_2019_caini_ecs_back_and_forth_part2_sparse_sets" en="«Archetypes»" />. A veces basta con que el veneno no sea un componente que se pone y se quita, y tenerlo siempre, con cero turnos si no hay.
+
+Cuando le toca decir cuál es mejor, Caini no elige. Es el autor de una de las dos, y ya ha hecho su elección. Dice que las dos juegan en la misma liga, que con cualquiera los cuellos de botella estarán en otro sitio, y que es cuestión de gusto <F id="15_gui_2019_caini_ecs_back_and_forth_part2_sparse_sets" en="«So, archetypes or sparse sets?»" />. Lo que más le importa de un ECS ni siquiera es que vaya rápido. En la primera parte de la serie pone por delante la organización del código, y dice que muchos juegos no tendrían problemas de velocidad ni siquiera con objetos <F id="15_gui_2019_caini_ecs_back_and_forth_part1_intro" en="«Why should I use an ECS?»" />.
+
+## Ejercicios
+
+<Ejercicio id="bytes-de-una-mudanza" titulo="Los bytes de una mudanza" tipo="lapiz">
+
+Una entidad tiene cuatro componentes de 16 bytes y se le pone uno de 12. En su tabla hay otras cien como ella.
+
+1. ¿Cuántos bytes ya escritos se copian en un ECS de tablas? ¿Hay algún caso en el que sean menos?
+2. ¿Y al quitárselo después, si no es la última de la tabla en la que está?
+3. ¿Cuántos en uno de almacenes, al ponerlo y al quitarlo?
+
+<Pista>
+
+Hay dos filas que se mueven, y no siempre miden lo mismo.
+
+</Pista>
+
+<Solucion>
+
+1. Su fila son 64 bytes, y la que tapa el hueco otros 64, así que 128. Si era la última de su tabla no hay hueco, y son 64.
+2. Se lleva los 64 de antes, porque el de 12 se tira. El hueco lo tapa una fila como la que tenía, que mide 76. En total, 140.
+3. Al ponerlo, ninguno. Al quitarlo, 12, los del último de ese almacén, y ninguno si el último era el suyo.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="donde-ganan-las-tablas" titulo="Un cambio en el que ganan las tablas" tipo="instrumento">
+
+<Laboratorio id="lab10" escena="componentes/libre" />
+
+Hay un grupo con la posición y la velocidad.
+
+1. Busca un cambio en el que las tablas copien menos bytes que los almacenes.
+2. ¿Por qué no se encuentra si se cambia el veneno?
+3. ¿Qué tendría que pasar en un juego para que eso ocurriera a menudo?
+
+<Pista>
+
+Hay más de uno. Salir del grupo intercambia dos datos en cada uno de sus almacenes. ¿Qué se ahorra una tabla cuando la fila que se va es la última? ¿Y si lo que se quita mide más que lo que se queda?
+
+</Pista>
+
+<Solucion>
+
+1. Al empezar hay tres. Dos son de la entidad 3, la única que tiene posición, velocidad y dibujo y nada más. Si se le quita la velocidad, las tablas copian 24 bytes, los de su posición y su dibujo, y no hay hueco que tapar. Los almacenes copian 32, porque para sacarla del grupo se cambian dos posiciones de sitio, que son 16 bytes, y dos velocidades, que son otros 16. Quitarle la posición también la saca del grupo, y son 24 contra 40. En el tercero el grupo no pinta nada. A la 14 se le quita el dibujo y se queda solo con la posición, que son 8 bytes. Es la última de su tabla y no deja hueco. En el almacén de los dibujos sí lo deja, y lo tapa otro dibujo, de 16.
+2. El veneno no está en el grupo. Quitarlo copia 4 bytes como mucho y ponerlo no copia ninguno, y no hay ninguna fila que mida menos que eso.
+3. Que el grupo fuera de componentes que se ponen y se quitan todo el rato. Con el veneno dentro del grupo, cada cambio mueve también la posición. Los grupos se hacen con lo que se recorre mucho y cambia poco. Lo de la 14 es más raro. Hace falta un componente que mida más que todos los demás juntos y que la entidad sea la última de su tabla, porque si no lo es, la fila que tapa el hueco también lo lleva.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="salir-del-grupo" titulo="Salir del grupo" tipo="codigo">
+
+A `Grupo` le falta la mitad. Cuando a una entidad que está en él se le quita la velocidad, las que quedan tienen que seguir delante y en el mismo orden en los dos almacenes.
+
+1. Escribe `sale(e)`, con lo que ya usa `entra`.
+2. ¿Hay que llamarla antes o después de quitar el componente?
+3. ¿Cómo comprobarías que no se te ha escapado ningún caso?
+
+<Pista>
+
+El sitio que se queda libre tiene que ser el último de los del grupo.
+
+</Pista>
+
+<Solucion>
+
+1. Se baja la cuenta y se lleva a la entidad al último lugar que era del grupo:
+
+<Codigo ejemplo="ecs/mundo" archivo="almacenes.hpp" region="sale" />
+
+2. Antes. `quita` borra su lugar, y entonces ya no se sabría a quién mover. Además pondría en medio del grupo a la última del almacén, que puede no tener las dos cosas.
+3. Haciendo cambios al azar y mirando después de cada uno que todo cuadra. Los dos arrays de cada almacén se tienen que señalar uno al otro, y las primeras `cuantos` de los dos ser las mismas. Los programas de estas páginas se han comprobado así, comparando además los almacenes con las tablas:
+
+<Codigo ejemplo="ecs/mundo" archivo="propiedades.cpp" region="cuadran" />
+
+<Salida ejemplo="ecs/mundo" paso="propiedades" />
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="cincuenta-mil-soldados" titulo="Cincuenta mil soldados" tipo="diseno">
+
+En un juego de batallas hay 50 000 soldados. Todos tienen posición, velocidad, vida, moral, bando y dibujo, y los conservan hasta que mueren. Ocho sistemas recorren la posición con alguna otra cosa. En cada fotograma, unos 3000 se quedan aturdidos o dejan de estarlo, y unos 40 cogen o sueltan una bandera.
+
+1. ¿Qué usarías para la posición y lo demás, y por qué?
+2. ¿Dónde pondrías el aturdimiento? Da dos maneras y di en qué se distinguen.
+3. ¿Y la bandera?
+4. ¿Qué medirías para saber si te has equivocado?
+
+<Solucion>
+
+No hay una sola respuesta buena. Esta es una.
+
+1. Tablas. Todos tienen lo mismo, así que hay una tabla larga, y ocho recorridos por fotograma pagan muchas mudanzas.
+2. Como componente que se pone y se quita, son 3000 mudanzas de una fila entera en cada fotograma. Con un contador que tengan todos, y a cero el que no esté aturdido, no se muda nadie, y el sistema que lo usa pasa por los 50 000. En un almacén aparte tampoco se muda nadie y se recorren solo los aturdidos, a cambio de saltar para llegar a su posición. Con 3000 de 50 000, yo empezaría por el contador.
+3. Con 40 cambios da igual, y como componente se puede preguntar quién la lleva sin escribir nada más.
+4. El tiempo de los ocho sistemas y el de los cambios, por separado, en una batalla de verdad y no en una con los soldados quietos. También cuántas tablas hay al cabo de un rato, por si aparece alguna combinación que no esperabas.
+
+</Solucion>
+
+</Ejercicio>

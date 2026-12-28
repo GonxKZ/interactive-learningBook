@@ -1,0 +1,32 @@
+{
+  "id": "teoria-de-tipos/identidad",
+  "titulo": "Una función que devuelve lo que recibe",
+  "determinista": true,
+  "archivos": [
+    "igual.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "igual",
+      "titulo": "Tres llamadas, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra igual.cpp -o igual && ./igual",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "hola\na\n0"
+        }
+      }
+    },
+    {
+      "id": "igual-clang",
+      "titulo": "Tres llamadas, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra igual.cpp -o igual && ./igual",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "hola\na\n0"
+        }
+      }
+    }
+  ]
+}

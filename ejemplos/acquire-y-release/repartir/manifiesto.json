@@ -1,0 +1,53 @@
+{
+  "id": "acquire-y-release/repartir",
+  "titulo": "Un valor con varios dueños",
+  "archivos": [
+    "compartido.hpp",
+    "repartir.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "sin-vigilar",
+      "titulo": "Tres hilos sueltan el suyo",
+      "orden": "g++ -std=c++23 -O2 repartir.cpp -o r && ./r",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^1 2 3$"
+        }
+      }
+    },
+    {
+      "id": "relajado",
+      "titulo": "Soltar con relaxed, vigilado",
+      "orden": "set -o pipefail; g++ -std=c++23 -O1 -g -fsanitize=thread -DAL_SOLTAR=std::memory_order::relaxed repartir.cpp -o r && ./r 2>&1 >/dev/null | grep -E 'WARNING|of size|repartir.cpp:' | head -6 | sed 's/ (r+0x.*//; s/<lambda().*const/{lambda}/; s|/[^ ]*/||' >&2",
+      "espera": {
+        "clase": "detectado-por",
+        "herramienta": "thread",
+        "aviso": "data race"
+      }
+    },
+    {
+      "id": "acq-rel",
+      "titulo": "Soltar con acq_rel, vigilado",
+      "orden": "g++ -std=c++23 -O1 -g -fsanitize=thread -DAL_SOLTAR=std::memory_order::acq_rel repartir.cpp -o r && ./r 2>&1",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^1 2 3$"
+        }
+      }
+    },
+    {
+      "id": "con-valla",
+      "titulo": "Soltar con release y una valla, vigilado",
+      "orden": "set -o pipefail; g++ -std=c++23 -O1 -g -fsanitize=thread repartir.cpp -o r 2>&1 | grep -m1 -o 'warning: .*' >&2; ./r 2>&1 >/dev/null | grep -E 'WARNING|of size|repartir.cpp:' | head -6 | sed 's/ (r+0x.*//; s/<lambda().*const/{lambda}/; s|/[^ ]*/||' >&2",
+      "espera": {
+        "clase": "detectado-por",
+        "herramienta": "thread",
+        "aviso": "not supported"
+      }
+    }
+  ],
+  "determinista": false
+}

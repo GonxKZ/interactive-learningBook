@@ -1,0 +1,34 @@
+{
+  "id": "cuatro-regimenes-de-memoria/ej-indices",
+  "titulo": "La arena, en Rust y con índices",
+  "archivos": [
+    "indices.rs",
+    "arena.c",
+    "referencias.rs",
+    "medir.py",
+    "dos.txt"
+  ],
+  "pasos": [
+    {
+      "id": "referencias",
+      "titulo": "Con referencias",
+      "orden": "rustc --edition 2024 referencias.rs",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "error[E0502]"
+      }
+    },
+    {
+      "id": "tabla",
+      "titulo": "Con índices, junto a la de C",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 arena.c -o arena && rustc --edition 2024 -O indices.rs && ./indices && python3 medir.py 3 < dos.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "67283631 nodos"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

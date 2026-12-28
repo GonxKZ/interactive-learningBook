@@ -1,0 +1,48 @@
+{
+  "id": "simd/producto",
+  "huella": "a25cce842e9165fb721883df1192e92b911f7bfac087f836a771586eba8f1e8f",
+  "huellas": {
+    "manifiesto": "a2341e75641967f7c768106b4546973d5fd7e10722ecbd5298c3c2ec96e08624",
+    "archivos": [
+      {
+        "nombre": "producto.cpp",
+        "huella": "58e6c88e79580b847b9e1692b806c06f9cf428accb9a1741337d0f43a3a0eb1a"
+      },
+      {
+        "nombre": "medir.hpp",
+        "huella": "70e5b9885d361dbaaac37b7d05263e0e594c2e5d897c9742e991991ee495dd6a"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T14:04:09.169Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 56.57
+  },
+  "pasos": [
+    {
+      "id": "ciclos",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -O2 -march=x86-64-v4 producto.cpp -o producto && ./producto",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "de una en una   4.003 ciclos por pareja   520.116\nun acumulador   0.267 ciclos por pareja   520.116\ndos             0.160 ciclos por pareja   520.116\ncuatro          0.151 ciclos por pareja   520.116\nocho            0.157 ciclos por pareja   520.116\n",
+      "errores": ""
+    },
+    {
+      "id": "tamanos",
+      "orden": "./producto tamanos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": " 512 parejas   130 ciclos juntando de uno en uno   101 por mitades\n1024 parejas   203 ciclos juntando de uno en uno   171 por mitades\n2048 parejas   337 ciclos juntando de uno en uno   307 por mitades\n3072 parejas   477 ciclos juntando de uno en uno   438 por mitades\n",
+      "errores": ""
+    }
+  ]
+}

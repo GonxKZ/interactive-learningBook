@@ -1,0 +1,50 @@
+{
+  "id": "borrado-de-tipos/medir",
+  "titulo": "Lo que cuesta llamar y lo que cuesta crear",
+  "determinista": false,
+  "archivos": [
+    "medir.hpp",
+    "llamar.cpp",
+    "crear.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "llamar",
+      "titulo": "El tiempo de una llamada, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 llamar.cpp -o llamar && ./llamar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "virtual             1.0"
+        }
+      }
+    },
+    {
+      "id": "llamar-clang",
+      "titulo": "El tiempo de una llamada, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -O2 llamar.cpp -o llamar && ./llamar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "virtual             1.0"
+        }
+      }
+    },
+    {
+      "id": "crear",
+      "titulo": "Cuando no cabe, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 crear.cpp -o crear && ./crear",
+      "espera": {
+        "clase": "exito"
+      }
+    },
+    {
+      "id": "crear-clang",
+      "titulo": "Cuando no cabe, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -O2 crear.cpp -o crear && ./crear",
+      "espera": {
+        "clase": "exito"
+      }
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "id": "parametrizar/palabras",
+  "titulo": "class y typename",
+  "determinista": true,
+  "archivos": [
+    "palabras.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "palabras",
+      "titulo": "Declarada con una palabra y definida con la otra, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra palabras.cpp -o palabras && ./palabras",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "7"
+        }
+      }
+    },
+    {
+      "id": "palabras-clang",
+      "titulo": "Declarada con una palabra y definida con la otra, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra palabras.cpp -o palabras && ./palabras",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "7"
+        }
+      }
+    }
+  ]
+}

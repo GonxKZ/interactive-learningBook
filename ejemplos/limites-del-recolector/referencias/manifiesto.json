@@ -1,0 +1,21 @@
+{
+  "id": "limites-del-recolector/referencias",
+  "titulo": "Cuatro maneras de apuntar",
+  "archivos": [
+    "Fuerzas.java"
+  ],
+  "pasos": [
+    {
+      "id": "fuerzas",
+      "titulo": "Las cuatro",
+      "orden": "javac Fuerzas.java && java -Xmx64m Fuerzas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "tras llenar la memoria"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

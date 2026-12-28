@@ -1,0 +1,33 @@
+{
+  "id": "cpp26/fuera",
+  "huella": "0bac1165d2855a754cd23fb938bdb8d9db86ddae3e1612b4664337be4f7a4518",
+  "huellas": {
+    "manifiesto": "ced7f4cfd34ae38f8fe234a9624f54ae60fad331ae7b296d4192d545b2100ebe",
+    "archivos": [
+      {
+        "nombre": "fallos.cpp",
+        "huella": "e87a25cc731b896f0a47c668a72bc1dff323293d2e9edf7b7e22a8e0302ba044"
+      },
+      {
+        "nombre": "probar.sh",
+        "huella": "9dcac80eee124bedf49c6dd16c6e5e26f82a530daf32dd75f63ed8a608cad4d4"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T15:25:43.671Z",
+  "herramientas": {
+    "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "probar",
+      "orden": "LC_ALL=C.UTF-8 bash probar.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                        biblioteca endurecida   AddressSanitizer\nfuera del vector        se para                 se para\nvector que crece        sigue                   se para\ntexto que ya no está    sigue                   se para\narray corriente         sigue                   se para\n",
+      "errores": ""
+    }
+  ]
+}

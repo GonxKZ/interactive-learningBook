@@ -1,0 +1,42 @@
+{"id":"rx-maximo-por-tipo","huella":"f3ec677781012f1183bb554ee4df5e096407fce0e9cf5b638efde91a633e5f00","huellas":{"manifiesto":"d4c18a82d83c56f7d09d9334d561621aa614fe685fca41efa0af146ea4a6852d","archivos":[{"nombre":"maximo.cpp","huella":"4164a2860d2e85a0eeae8afcec2f043ab2b018cd0e45b464e189852648ea6a91"}]},"generado":"2026-12-23T09:10:47.372Z","herramientas":{"clang++":"Ubuntu clang version 21.1.8 (6ubuntu1)","g++":"g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0","glibc":"ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43","linux":"Linux 7.0.0-48-generic","objdump":"GNU objdump (GNU Binutils for Ubuntu) 2.46"},"capas":[
+{"id":"gcc-o2","profundidad":"ensamblador","variante":"x86-64 · GCC 15.2 · -O2","gramatica":"asm","procedencia":{"clase":"generada","orden":"g++ -std=c++23 -O2 -S -o - maximo.cpp"},"lineas":[
+{"texto":"_Z6maximoIiET_S0_S0_:","origenes":[{"linea":2,"columna":1,"lineaFinal":2,"columnaFinal":19}]},
+{"texto":"\tendbr64","origenes":[]},
+{"texto":"\tcmpl\t%esi, %edi","origenes":[{"linea":3,"columna":12,"lineaFinal":3,"columnaFinal":25}]},
+{"texto":"\tmovl\t%esi, %eax","origenes":[{"linea":3,"columna":12,"lineaFinal":3,"columnaFinal":25}]},
+{"texto":"\tcmovge\t%edi, %eax","origenes":[{"linea":3,"columna":12,"lineaFinal":3,"columnaFinal":25}]},
+{"texto":"\tret","origenes":[{"linea":4,"columna":1,"lineaFinal":4,"columnaFinal":2}]},
+{"texto":"","origenes":[]},
+{"texto":"_Z6maximoIdET_S0_S0_:","origenes":[{"linea":2,"columna":1,"lineaFinal":2,"columnaFinal":19}]},
+{"texto":"\tendbr64","origenes":[]},
+{"texto":"\tmaxsd\t%xmm0, %xmm1","origenes":[{"linea":3,"columna":12,"lineaFinal":3,"columnaFinal":25}]},
+{"texto":"\tmovapd\t%xmm1, %xmm0","origenes":[{"linea":4,"columna":1,"lineaFinal":4,"columnaFinal":2}]},
+{"texto":"\tret","origenes":[{"linea":4,"columna":1,"lineaFinal":4,"columnaFinal":2}]}
+]},
+{"id":"clang-o2","profundidad":"ensamblador","variante":"x86-64 · Clang 21.1 · -O2","gramatica":"asm","procedencia":{"clase":"generada","orden":"clang++ -std=c++23 -O2 -fno-verbose-asm -S -o - maximo.cpp"},"lineas":[
+{"texto":"_Z6maximoIiET_S0_S0_:","origenes":[{"linea":2,"columna":1,"lineaFinal":2,"columnaFinal":19}]},
+{"texto":"\tmovl\t%esi, %eax","origenes":[{"linea":2,"columna":1,"lineaFinal":2,"columnaFinal":19}]},
+{"texto":"\tcmpl\t%esi, %edi","origenes":[{"linea":3,"columna":12,"lineaFinal":3,"columnaFinal":25}]},
+{"texto":"\tcmovgl\t%edi, %eax","origenes":[{"linea":3,"columna":12,"lineaFinal":3,"columnaFinal":25}]},
+{"texto":"\tretq","origenes":[{"linea":3,"columna":5,"lineaFinal":3,"columnaFinal":25}]},
+{"texto":"","origenes":[]},
+{"texto":"_Z6maximoIdET_S0_S0_:","origenes":[{"linea":2,"columna":1,"lineaFinal":2,"columnaFinal":19}]},
+{"texto":"\tmaxsd\t%xmm0, %xmm1","origenes":[{"linea":3,"columna":12,"lineaFinal":3,"columnaFinal":25}]},
+{"texto":"\tmovapd\t%xmm1, %xmm0","origenes":[{"linea":3,"columna":5,"lineaFinal":3,"columnaFinal":25}]},
+{"texto":"\tretq","origenes":[{"linea":3,"columna":5,"lineaFinal":3,"columnaFinal":25}]}
+]},
+{"id":"bytes-o2","profundidad":"bytes","variante":"x86-64 · GCC 15.2 · -O2","gramatica":"asm","procedencia":{"clase":"generada","orden":"g++ -std=c++23 -O2 -c -o maximo.o maximo.cpp && objdump -drw maximo.o"},"lineas":[
+{"texto":"0000000000000000 <_Z6maximoIiET_S0_S0_>:","origenes":[{"linea":2,"columna":1,"lineaFinal":2,"columnaFinal":19}]},
+{"texto":"   0:\tf3 0f 1e fa          \tendbr64","origenes":[]},
+{"texto":"   4:\t39 f7                \tcmp    %esi,%edi","origenes":[{"linea":3,"columna":12,"lineaFinal":3,"columnaFinal":25}]},
+{"texto":"   6:\t89 f0                \tmov    %esi,%eax","origenes":[{"linea":3,"columna":12,"lineaFinal":3,"columnaFinal":25}]},
+{"texto":"   8:\t0f 4d c7             \tcmovge %edi,%eax","origenes":[{"linea":3,"columna":12,"lineaFinal":3,"columnaFinal":25}]},
+{"texto":"   b:\tc3                   \tret","origenes":[{"linea":4,"columna":1,"lineaFinal":4,"columnaFinal":2}]},
+{"texto":"","origenes":[]},
+{"texto":"0000000000000000 <_Z6maximoIdET_S0_S0_>:","origenes":[{"linea":2,"columna":1,"lineaFinal":2,"columnaFinal":19}]},
+{"texto":"   0:\tf3 0f 1e fa          \tendbr64","origenes":[]},
+{"texto":"   4:\tf2 0f 5f c8          \tmaxsd  %xmm0,%xmm1","origenes":[{"linea":3,"columna":12,"lineaFinal":3,"columnaFinal":25}]},
+{"texto":"   8:\t66 0f 28 c1          \tmovapd %xmm1,%xmm0","origenes":[{"linea":4,"columna":1,"lineaFinal":4,"columnaFinal":2}]},
+{"texto":"   c:\tc3                   \tret","origenes":[{"linea":4,"columna":1,"lineaFinal":4,"columnaFinal":2}]}
+]}
+]}

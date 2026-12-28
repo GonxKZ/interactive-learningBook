@@ -1,0 +1,53 @@
+{
+  "id": "bibliotecas/retrollamada",
+  "huella": "ab0b238bcf8c7fe05e426c545571cd8c068a6e0ec4874b3404a52afd16a9228f",
+  "huellas": {
+    "manifiesto": "415889ba4697120a283db7151ccc43e6d488bb4a426ac599b2f1bc36cda95039",
+    "archivos": [
+      {
+        "nombre": "dentro.cu",
+        "huella": "592689ad4b015361c4c769fd53020580eca61d0f2fe483bdb215b9fb6baa3101"
+      },
+      {
+        "nombre": "espectro.cu",
+        "huella": "ff1ee3b4a8533f00cc803a44fdb7236498b48a71a97d7f3c916416c0b871a9d4"
+      },
+      {
+        "nombre": "reloj.h",
+        "huella": "937e0e86c16a498e704043cc2e3f92fc05c598fc9ed2ab815bccf8fc0219ca7d"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:35:30.408Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1398,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 34.64
+  },
+  "pasos": [
+    {
+      "id": "dentro",
+      "orden": "nvcc -std=c++20 -gencode=arch=compute_89,code=lto_89 -dc -fatbin dentro.cu -o dentro.fatbin && bin2c --name dentro --type longlong dentro.fatbin > dentro.h",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "medir",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 espectro.cu -lcufft -o espectro && ./espectro",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "solo la transformada        2.61 ms\nlas tres llamadas           3.55 ms\ncon las otras dos dentro    2.22 ms\nse separan, como mucho, 1e-07 del mayor\n",
+      "errores": ""
+    }
+  ]
+}

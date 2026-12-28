@@ -1,0 +1,37 @@
+{
+  "id": "repartir-carga-y-maquinas/turnos",
+  "huella": "ce2b791d81cc51554e1ba980d38fc492f7f0f99e87bc280d7cbd0e5e007778b9",
+  "huellas": {
+    "manifiesto": "d634a9e43fc1d37b22b36c7982c5f3870693ec298b56f7ff5a61fb35317be8d7",
+    "archivos": [
+      {
+        "nombre": "turnos.py",
+        "huella": "21906f158142135486be53accc7f7e1eb160dde3c02acc8fb7e3069646f370f2"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T12:59:15.918Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "politicas",
+      "orden": "python3 turnos.py politicas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "procesador que gasta cada servidor, con la mitad el doble de rápidos\n                     el que menos  el que más\npor turno                    33 %        69 %\nal menos cargado             33 %        66 %\ncon notas                    43 %        46 %\n",
+      "errores": ""
+    },
+    {
+      "id": "sumidero",
+      "orden": "python3 turnos.py sumidero",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "de veinte servidores, uno contesta un error en 1 ms\npeticiones que acaban en error\npor turno                      5.0 %\nal menos cargado              39.7 %\ny contando los errores         0.7 %\nsin contarlos, 20 clientes     5.0 %\n",
+      "errores": ""
+    }
+  ]
+}

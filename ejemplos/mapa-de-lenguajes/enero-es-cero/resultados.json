@@ -1,0 +1,69 @@
+{
+  "id": "mapa-de-lenguajes/enero-es-cero",
+  "huella": "5144ba91639777a49f364d67e14e577086dd7a2c3dbcf9b454c92cde7af791b1",
+  "huellas": {
+    "manifiesto": "d6e9d6e259d82e5f056ba8701d2308d125e903752e65990031936b2018a08e77",
+    "archivos": [
+      {
+        "nombre": "mes.js",
+        "huella": "624e7710791e4e279c50f054d750adf26a3a1ac046785a9fd0213fc07fcdf26e"
+      },
+      {
+        "nombre": "Mes.java",
+        "huella": "588f999ce19fd4777d751268e7b74af7dedb551677ef7a1e94b4e5cb82493c26"
+      },
+      {
+        "nombre": "mes.c",
+        "huella": "2d4e8041cef1efbcc685e836d4afd930a45023e15a2bb259531c0bf43429a52c"
+      },
+      {
+        "nombre": "mes.py",
+        "huella": "4c8fcd92ac8b58efb6d597a5de0e60fe227063a533c3b68cf5fcfa81723b4793"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T08:47:06.722Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "javac": "javac 21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic",
+    "node": "v24.21.0",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "js",
+      "orden": "node mes.js",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0 126\n",
+      "errores": ""
+    },
+    {
+      "id": "java",
+      "orden": "javac -nowarn Mes.java 2>/dev/null && java Mes",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0 126\n",
+      "errores": ""
+    },
+    {
+      "id": "c",
+      "orden": "clang -std=c23 -Wall -Wextra mes.c -o mes && ./mes",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0 126, que es el 15/01/2026\n",
+      "errores": ""
+    },
+    {
+      "id": "python",
+      "orden": "python3 mes.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1 2026\n",
+      "errores": ""
+    }
+  ]
+}

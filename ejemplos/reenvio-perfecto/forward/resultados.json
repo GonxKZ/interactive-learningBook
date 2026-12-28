@@ -1,0 +1,74 @@
+{
+  "id": "reenvio-perfecto/forward",
+  "huella": "01865c77c4b45250593810727f0ec35d84fe545908766517f72cc2badf9d51e9",
+  "huellas": {
+    "manifiesto": "43a20099c6316aef6711b5897b7b76db973b1380a3299f503b1db060c1abf3e3",
+    "archivos": [
+      {
+        "nombre": "maleta.hpp",
+        "huella": "fb54f99bdd42c905d7a91e821fe40f1a5b1c4f08761bece1440ae4338669e7ee"
+      },
+      {
+        "nombre": "reenviar.cpp",
+        "huella": "525e7a68a2fb25ce13dd93cbf49fadf998976c5abc51a41d703c582546f519d2"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T12:08:58.431Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "reenviar",
+      "orden": "g++ -std=c++23 -Wall -Wextra reenviar.cpp -o reenviar && ./reenviar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "copiada facturada\nmovida facturada\ncopiada facturada\n",
+      "errores": ""
+    },
+    {
+      "id": "reenviar-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra reenviar.cpp -o reenviar && ./reenviar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "copiada facturada\nmovida facturada\ncopiada facturada\n",
+      "errores": ""
+    },
+    {
+      "id": "sin-t",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DSIN_T reenviar.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "reenviar.cpp: In function ‘int main()’:\nreenviar.cpp:22:22: error: no matching function for call to ‘reenviar(Maleta&)’\n   22 |     facturar(reenviar(mia));\n      |              ~~~~~~~~^~~~~\nreenviar.cpp:22:22: note: there is 1 candidate\nreenviar.cpp:6:15: note: candidate 1: ‘template<class T> constexpr T&& reenviar(std::remove_reference_t<_Tp>&)’\n    6 | constexpr T&& reenviar(std::remove_reference_t<T>& x) noexcept {\n      |               ^~~~~~~~\nreenviar.cpp:6:15: note: template argument deduction/substitution failed:\nreenviar.cpp:22:22: note:   couldn’t deduce template parameter ‘T’\n   22 |     facturar(reenviar(mia));\n      |              ~~~~~~~~^~~~~\n"
+    },
+    {
+      "id": "sin-t-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DSIN_T reenviar.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "reenviar.cpp:22:14: error: no matching function for call to 'reenviar'\n   22 |     facturar(reenviar(mia));\n      |              ^~~~~~~~\nreenviar.cpp:6:15: note: candidate template ignored: couldn't infer template argument 'T'\n    6 | constexpr T&& reenviar(std::remove_reference_t<T>& x) noexcept {\n      |               ^\n1 error generated.\n"
+    },
+    {
+      "id": "al-reves",
+      "orden": "g++ -std=c++23 -DAL_REVES -c reenviar.cpp 2>&1 | grep -m1 -A2 error:",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "/usr/include/c++/15/bits/move.h:87:53: error: static assertion failed: std::forward must not be used to convert an rvalue to an lvalue\n   87 |       static_assert(!std::is_lvalue_reference<_Tp>::value,\n      |                                                     ^~~~~\n",
+      "errores": ""
+    },
+    {
+      "id": "al-reves-clang",
+      "orden": "clang++ -std=c++23 -DAL_REVES -c reenviar.cpp 2>&1 | grep -m1 -A2 error:",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "/usr/lib/gcc/x86_64-linux-gnu/15/../../../../include/c++/15/bits/move.h:87:21: error: static assertion failed due to requirement '!std::is_lvalue_reference<Maleta &>::value': std::forward must not be used to convert an rvalue to an lvalue\n   87 |       static_assert(!std::is_lvalue_reference<_Tp>::value,\n      |                     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n",
+      "errores": ""
+    }
+  ]
+}

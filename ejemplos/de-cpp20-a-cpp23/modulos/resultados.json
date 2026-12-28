@@ -1,0 +1,50 @@
+{
+  "id": "de-cpp20-a-cpp23/modulos",
+  "huella": "6b1b5f00bc75af40b504ac4c9dc4944289ffc0a7bb8a0fad5f0b76b0e9002330",
+  "huellas": {
+    "manifiesto": "1be61ccef72ffd27da33e0888a2142ecd8524ae7a32b920ac95ae3ad3b1f4704",
+    "archivos": [
+      {
+        "nombre": "notas.cppm",
+        "huella": "fd5c702370630ab8560bdcdec463c1636669b2a7a58bcacdf391b7c7cb4faf5b"
+      },
+      {
+        "nombre": "notas-tipos.cppm",
+        "huella": "5193dbc97532521921df503ce85e2722ad8594ad81a0ef811d3e8cab9c494c1f"
+      },
+      {
+        "nombre": "media.cpp",
+        "huella": "b368a36127532a2ac40aa24a193e871f09eb9ed48c35e5be667da9c84600673e"
+      },
+      {
+        "nombre": "principal.cpp",
+        "huella": "14c9a85ae8fa85664f404bb64710cea7729a9ceac56ebb98b78b7b120afbf0a3"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T13:09:24.972Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "gcc",
+      "orden": "g++ -std=c++23 -Wall -Wextra -fmodules -c -x c++ notas-tipos.cppm && g++ -std=c++23 -Wall -Wextra -fmodules -c -x c++ notas.cppm && g++ -std=c++23 -Wall -Wextra -fmodules media.cpp principal.cpp notas-tipos.o notas.o -o principal && ./principal",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "8.25\n",
+      "errores": ""
+    },
+    {
+      "id": "clang",
+      "orden": "clang++ -std=c++23 --precompile notas-tipos.cppm -o notas-tipos.pcm && clang++ -std=c++23 -fprebuilt-module-path=. --precompile notas.cppm -o notas.pcm && clang++ -std=c++23 -fprebuilt-module-path=. media.cpp principal.cpp notas.pcm notas-tipos.pcm -o principal && ./principal",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "8.25\n",
+      "errores": ""
+    }
+  ]
+}

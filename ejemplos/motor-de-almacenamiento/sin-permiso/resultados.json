@@ -1,0 +1,49 @@
+{
+  "id": "motor-de-almacenamiento/sin-permiso",
+  "huella": "88789c97a4cbcd8de14fa268ce2125bdead077150ef15f6e94b51e13e828bd92",
+  "huellas": {
+    "manifiesto": "879dbc03cd2a399cb9373703c254c547dd3f1f008b32c4b8c77d75788bce8462",
+    "archivos": [
+      {
+        "nombre": "traspaso.py",
+        "huella": "14c98a75adfc0027d6c2a1398f3958192e85e351ae179c39732150a58453bc8c"
+      },
+      {
+        "nombre": "recortado.py",
+        "huella": "d35ff24107a50ce51e97adbb668e9fadc00f6c5d9e21b634eeb287c2a9bba796"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T09:22:13.217Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "traspaso",
+      "orden": "python3 traspaso.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "al volver, en el archivo hay\ncon marcos   Ana 100, Bea 100, entre las dos 200\ncon mmap     Ana  70, Bea 100, entre las dos 170\n",
+      "errores": ""
+    },
+    {
+      "id": "con-pread",
+      "orden": "python3 recortado.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "La página 2 no se puede leer. Se avisa y se sigue.\n",
+      "errores": ""
+    },
+    {
+      "id": "con-mmap",
+      "orden": "python3 recortado.py mmap",
+      "codigoDeSalida": null,
+      "senal": "SIGBUS",
+      "salida": "",
+      "errores": ""
+    }
+  ]
+}

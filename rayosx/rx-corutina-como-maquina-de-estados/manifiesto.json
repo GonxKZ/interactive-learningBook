@@ -1,0 +1,86 @@
+{
+  "id": "rx-corutina-como-maquina-de-estados",
+  "titulo": "Una corutina partida en tres funciones",
+  "archivo": "pares.cpp",
+  "capas": [
+    {
+      "id": "ir-o2",
+      "genera": "llvm-ir",
+      "compilador": "clang",
+      "opciones": "-std=c++23 -O2"
+    },
+    {
+      "id": "x86-o2",
+      "genera": "ensamblador",
+      "compilador": "clang",
+      "opciones": "-std=c++23 -O2"
+    }
+  ],
+  "notas": [
+    {
+      "capa": "ir-o2",
+      "contiene": "@_Znwm(i64 noundef 32)",
+      "texto": "Llamar a `pares` pide 32 bytes. Es todo el marco: dos direcciones, la promesa, `hasta`, `n` y el número de la parada."
+    },
+    {
+      "capa": "ir-o2",
+      "contiene": "store ptr @_Z5paresi.resume, ptr %call",
+      "texto": "La primera palabra del marco. Es lo que lee `resume` para saber a qué función llamar."
+    },
+    {
+      "capa": "ir-o2",
+      "contiene": "%hasta.spill.addr = getelementptr",
+      "texto": "El sitio de `hasta` en el marco, a 20 bytes del principio. El parámetro se copia ahí."
+    },
+    {
+      "capa": "ir-o2",
+      "contiene": "store i2 0, ptr",
+      "texto": "Está parada antes de empezar, que es la parada 0. Aquí se acaba la llamada, sin haber ejecutado nada del cuerpo."
+    },
+    {
+      "capa": "ir-o2",
+      "contiene": "define internal fastcc void @_Z5paresi.resume",
+      "texto": "El cuerpo, convertido en una función que recibe el marco."
+    },
+    {
+      "capa": "ir-o2",
+      "contiene": "br i1 %switch, label %init.ready, label %yield.ready",
+      "texto": "El `switch` de la versión a mano. Con la parada 0 se empieza el bucle, y con la 1 se sigue detrás del `co_yield`."
+    },
+    {
+      "capa": "ir-o2",
+      "contiene": "%add = add nuw nsw i32",
+      "texto": "El `n += 2`. `n` se acaba de leer del marco, y se vuelve a guardar antes de parar."
+    },
+    {
+      "capa": "ir-o2",
+      "contiene": "store i2 1, ptr",
+      "texto": "Se apunta por dónde va, y se vuelve."
+    },
+    {
+      "capa": "ir-o2",
+      "contiene": "store ptr null, ptr %0",
+      "texto": "Se ha acabado. La primera palabra pasa a valer cero, y `done` dirá que sí."
+    },
+    {
+      "capa": "ir-o2",
+      "contiene": "define internal fastcc void @_Z5paresi.destroy",
+      "texto": "La tercera función. En esta corutina no hay nada que destruir y solo devuelve la memoria."
+    },
+    {
+      "capa": "x86-o2",
+      "contiene": "cmpb\t$0, 28(%rdi)",
+      "texto": "El número de la parada está a 28 bytes del principio. `rdi` trae la dirección del marco."
+    },
+    {
+      "capa": "x86-o2",
+      "contiene": "movl\t24(%rdi), %eax",
+      "texto": "Recupera `n`. Entre un valor y el siguiente ha estado en la memoria."
+    },
+    {
+      "capa": "x86-o2",
+      "contiene": "movq\t$0, (%rdi)",
+      "texto": "El cero que mira `done`."
+    }
+  ]
+}

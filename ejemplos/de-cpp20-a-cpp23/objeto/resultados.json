@@ -1,0 +1,57 @@
+{
+  "id": "de-cpp20-a-cpp23/objeto",
+  "huella": "fe5ebaf1ee1e1597b9d33c28543f95ac2fc4190721da0570f233bcad1de8731f",
+  "huellas": {
+    "manifiesto": "2cb85133d4a82119b59c0cc978d730d84cabaf961cacf1e46f17fe8fc75b1231",
+    "archivos": [
+      {
+        "nombre": "cuatro.cpp",
+        "huella": "c468291a1e6705668ac2705d65ffe8bcb916c2bd9fa9d018032ad6a0c4a0226b"
+      },
+      {
+        "nombre": "una.cpp",
+        "huella": "b2acbffe2dff98feaf2edbddcdcbbcdcc1ad7efa256f0248401e7b9d39b40979"
+      },
+      {
+        "nombre": "usar.hpp",
+        "huella": "2c752e4b887505a416a07980998ce1691db35f6577a124dd313417ccfd0c24f2"
+      },
+      {
+        "nombre": "ver.cpp",
+        "huella": "f6d70ed469542491c58ddc34f8a82daeb6e69eb6fcd898f20b704bb74b7c9ce4"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T13:10:04.038Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ver",
+      "orden": "g++ -std=c++23 -Wall -Wextra ver.cpp -o ver && ./ver",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "c vale 1 y d, 11\n",
+      "errores": ""
+    },
+    {
+      "id": "cuatro",
+      "orden": "g++ -std=c++23 -Wall -Wextra cuatro.cpp -o cuatro && ./cuatro",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "caja.valor()                    std::string &\nfija.valor()                    const std::string &\nCaja(\"…\").valor()               std::string &&\nstd::move(fija).valor()         const std::string &&\n",
+      "errores": ""
+    },
+    {
+      "id": "una",
+      "orden": "g++ -std=c++23 -Wall -Wextra una.cpp -o una && ./una",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "caja.valor()                    std::string &\nfija.valor()                    const std::string &\nCaja(\"…\").valor()               std::string &&\nstd::move(fija).valor()         const std::string &&\n",
+      "errores": ""
+    }
+  ]
+}

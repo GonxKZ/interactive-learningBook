@@ -1,0 +1,19 @@
+{
+  "id": "comportamiento-indefinido/signo",
+  "titulo": "Un char con el bit más alto encendido",
+  "archivos": ["signo.c"],
+  "determinista": true,
+  "pasos": [
+    {
+      "id": "dos-maquinas",
+      "titulo": "El mismo compilador, para dos máquinas",
+      "orden": "for maquina in x86_64-linux-gnu aarch64-linux-gnu; do\n  clang --target=$maquina -std=c23 -O2 -S signo.c -o - | grep '\\.asciz.*char' | sed \"s/.*asciz/$maquina/\"\ndone",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "no lleva signo"
+        }
+      }
+    }
+  ]
+}

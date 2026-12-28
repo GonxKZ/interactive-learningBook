@@ -1,0 +1,93 @@
+{
+  "id": "paquetes-y-lambdas/colgante",
+  "huella": "1410bcc10847ef30166ea936d4bf9f66b7ee81268e6fec98b3e77ea11e2dd782",
+  "huellas": {
+    "manifiesto": "ef828edcf12fa460175c8538aa7117a07e5e1137eb59148b9bed41eab3e045dc",
+    "archivos": [
+      {
+        "nombre": "tareas.cpp",
+        "huella": "8b4f9c33f756c2f837b7f7f831c284f0c9227cf59ab3e9f3a2403dc7b82d3f77"
+      },
+      {
+        "nombre": "arreglada.cpp",
+        "huella": "c75f5b3c330cad83742feb83b9443409bf98eb3d8b953ad681a1abe2f4478d85"
+      },
+      {
+        "nombre": "devuelta.cpp",
+        "huella": "421de999501c64cff3e1c06d9ac9764197c6ed7f690f209a4955b45c84cbe940"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:15:31.714Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1398,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 58.22
+  },
+  "pasos": [
+    {
+      "id": "tareas",
+      "orden": "g++ -std=c++23 -Wall -Wextra tareas.cpp -o tareas && ./tareas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "781972384 781972416 781972448 \n",
+      "errores": ""
+    },
+    {
+      "id": "tareas-o2",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra tareas.cpp -o tareas && ./tareas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "3 3 3 \n",
+      "errores": ""
+    },
+    {
+      "id": "tareas-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra tareas.cpp -o tareas && ./tareas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "3 3 3 \n",
+      "errores": ""
+    },
+    {
+      "id": "vigilada",
+      "orden": "g++ -std=c++23 -g -fsanitize=address tareas.cpp -o tareas && ./tareas 2>&1 | grep -m1 -o \"AddressSanitizer: stack-use-after-scope\"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "AddressSanitizer: stack-use-after-scope\n",
+      "errores": ""
+    },
+    {
+      "id": "arreglada",
+      "orden": "g++ -std=c++23 -Wall -Wextra arreglada.cpp -o arreglada && ./arreglada",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0 1 2 \n",
+      "errores": ""
+    },
+    {
+      "id": "devuelta",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c devuelta.cpp",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "devuelta-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c devuelta.cpp",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "devuelta.cpp:3:14: warning: address of stack memory associated with local variable 'n' returned [-Wreturn-stack-address]\n    3 |     return [&n] { return n; };\n      |              ^\ndevuelta.cpp:3:14: note: captured by reference here\n    3 |     return [&n] { return n; };\n      |              ^\n1 warning generated.\n"
+    }
+  ]
+}

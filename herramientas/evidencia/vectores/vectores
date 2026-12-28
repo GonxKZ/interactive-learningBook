@@ -1,0 +1,73 @@
+#!/usr/bin/env bash
+# Dice con qué opciones se compila un programa de C++ que usa Highway o la biblioteca de clases vectoriales de Agner Fog.
+#
+#   g++ -O2 programa.cpp $(vectores)   compila con las dos a mano
+#   vectores --instalar                las instala, con las versiones de más abajo
+#   vectores --donde                   dice en qué carpeta están
+#   vectores --version                 dice las versiones
+#
+# Van en ~/.cache/estratos, y no cambian nada de lo que tenga el sistema. Las opciones van detrás del programa,
+# porque una de ellas es una biblioteca que se enlaza.
+set -uo pipefail
+
+# Las versiones y la huella de los archivos que da GitHub para esas etiquetas.
+HIGHWAY=1.4.0
+HUELLA_DE_HIGHWAY=e72241ac9524bb653ae52ced768b508045d4438726a303f10181a38f764a453c
+VECTORCLASS=2.02.03
+HUELLA_DE_VECTORCLASS=f22acda6b3c0aff2d9d1c8ec44d29085e74d4cfec47f981942e2413dcfdba6e0
+aqui=$(dirname "$(realpath "${BASH_SOURCE[0]}")")
+instaladas=${XDG_CACHE_HOME:-$HOME/.cache}/estratos/vectores-$HIGHWAY-$VECTORCLASS
+
+# Dentro del aislamiento de «pnpm ejemplos» no hay carpeta personal: se montan al lado.
+bibliotecas=
+for carpeta in "$aqui/../bibliotecas" "$instaladas"; do
+  if [ -f "$carpeta/libhwy.a" ]; then bibliotecas=$(realpath "$carpeta") && break; fi
+done
+
+# traer <nombre> <dirección> <huella> <provisional>: lo deja en «<provisional>/listas/<nombre>».
+traer() {
+  local nombre=$1 archivo=$4/$1.tar.gz carpeta=$4/listas/$1
+  curl -fsSL -o "$archivo" "$2" || return 1
+  if ! echo "$3  $archivo" | sha256sum --check --status; then
+    echo "vectores: el archivo de $nombre que ha llegado no tiene la huella esperada" >&2 && return 1
+  fi
+  mkdir -p "$carpeta" && tar -xzf "$archivo" -C "$carpeta" --strip-components=1
+}
+
+instalar() {
+  if [ -f "$instaladas/libhwy.a" ]; then echo "vectores: ya estaban en $instaladas" && return 0; fi
+  mkdir -p "$(dirname "$instaladas")"
+  # Se instalan en otra carpeta y se mueven al final: si se corta a medias, no parecen instaladas.
+  local provisional parte
+  provisional=$(mktemp -d "$(dirname "$instaladas")/vectores-XXXXXX") || return 1
+  # shellcheck disable=SC2064
+  trap "rm -rf '${provisional:?}'" EXIT
+  traer highway "https://github.com/google/highway/archive/refs/tags/$HIGHWAY.tar.gz" \
+    "$HUELLA_DE_HIGHWAY" "$provisional" || return 1
+  traer vectorclass "https://github.com/vectorclass/version2/archive/refs/tags/v$VECTORCLASS.tar.gz" \
+    "$HUELLA_DE_VECTORCLASS" "$provisional" || return 1
+  # Lo poco de Highway que no está en las cabeceras: averiguar qué procesador hay y elegir.
+  for parte in abort per_target targets; do
+    g++ -std=c++17 -O2 -I"$provisional/listas/highway" -c "$provisional/listas/highway/hwy/$parte.cc" \
+      -o "$provisional/$parte.o" || return 1
+  done
+  ar rcs "$provisional/listas/libhwy.a" "$provisional"/{abort,per_target,targets}.o &&
+    mv "$provisional/listas" "$instaladas" && echo "vectores: instaladas en $instaladas"
+}
+
+case "${1:-}" in
+  -h | --help | --ayuda) sed -n '2,11s/^#\( \|$\)//p' "${BASH_SOURCE[0]}" && exit 0 ;;
+  --instalar) instalar && exit 0 || exit 1 ;;
+  '' | --donde | --version) ;;
+  *) echo "vectores: no conozco «$1»" >&2 && exit 2 ;;
+esac
+if [ -z "$bibliotecas" ]; then
+  echo "vectores: faltan Highway y la biblioteca de Agner Fog. Instálalas con «$0 --instalar»." >&2
+  exit 127
+fi
+case "${1:-}" in
+  --donde) echo "$bibliotecas" ;;
+  --version) echo "Highway $HIGHWAY, vectorclass $VECTORCLASS" ;;
+  # Con -isystem, los avisos que haya en las bibliotecas no se mezclan con los del programa.
+  *) echo "-isystem $bibliotecas/highway -isystem $bibliotecas/vectorclass -L$bibliotecas -lhwy" ;;
+esac

@@ -1,0 +1,25 @@
+{"id":"rx-contadores-en-una-linea","huella":"c8bec5b6280d6896f797ec660c565915a7739ffa8a602456e7cf945f4eeac9f0","huellas":{"manifiesto":"bfac7b8c4357f1890bb0b24a7158ea7720ba063424b96e52321021d4b5550d45","archivos":[{"nombre":"casillas.cpp","huella":"c8b69a9dbb4620cca2ee75299b8c6ba0baa3ae09c9384172e7bd02db308d0e2f"}]},"generado":"2026-12-23T12:03:22.400Z","herramientas":{"g++":"g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0","glibc":"ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43","linux":"Linux 7.0.0-48-generic","objdump":"GNU objdump (GNU Binutils for Ubuntu) 2.46"},"capas":[
+{"id":"ensamblador","profundidad":"ensamblador","variante":"x86-64 · GCC 15.2 · -O2","gramatica":"asm","procedencia":{"clase":"generada","orden":"g++ -std=c++23 -O2 -S -o - casillas.cpp"},"lineas":[
+{"texto":"_Z10suma_juntaP5Junta:","origenes":[{"linea":8,"columna":1,"lineaFinal":8,"columnaFinal":31}]},
+{"texto":"\tendbr64","origenes":[{"linea":8,"columna":32,"lineaFinal":8,"columnaFinal":33}]},
+{"texto":"\taddq\t$1, 8(%rdi)","origenes":[{"linea":9,"columna":5,"lineaFinal":9,"columnaFinal":23}]},
+{"texto":"\tret","origenes":[{"linea":10,"columna":1,"lineaFinal":10,"columnaFinal":2}]},
+{"texto":"","origenes":[]},
+{"texto":"_Z11suma_aparteP6Aparte:","origenes":[{"linea":12,"columna":1,"lineaFinal":12,"columnaFinal":33}]},
+{"texto":"\tendbr64","origenes":[{"linea":12,"columna":34,"lineaFinal":12,"columnaFinal":35}]},
+{"texto":"\taddq\t$1, 64(%rdi)","origenes":[{"linea":13,"columna":5,"lineaFinal":13,"columnaFinal":23}]},
+{"texto":"\tret","origenes":[{"linea":14,"columna":1,"lineaFinal":14,"columnaFinal":2}]}
+]},
+{"id":"maquina","profundidad":"bytes","variante":"x86-64 · GCC 15.2 · -O2","gramatica":"asm","procedencia":{"clase":"generada","orden":"g++ -std=c++23 -O2 -c -o casillas.o casillas.cpp && objdump -drw casillas.o"},"lineas":[
+{"texto":"0000000000000000 <_Z10suma_juntaP5Junta>:","origenes":[{"linea":8,"columna":1,"lineaFinal":8,"columnaFinal":31}]},
+{"texto":"   0:\tf3 0f 1e fa          \tendbr64","origenes":[{"linea":8,"columna":32,"lineaFinal":8,"columnaFinal":33}]},
+{"texto":"   4:\t48 83 47 08 01       \taddq   $0x1,0x8(%rdi)","origenes":[{"linea":9,"columna":5,"lineaFinal":9,"columnaFinal":23}]},
+{"texto":"   9:\tc3                   \tret","origenes":[{"linea":10,"columna":1,"lineaFinal":10,"columnaFinal":2}]},
+{"texto":"   a:\t66 0f 1f 44 00 00    \tnopw   0x0(%rax,%rax,1)","origenes":[]},
+{"texto":"","origenes":[]},
+{"texto":"0000000000000010 <_Z11suma_aparteP6Aparte>:","origenes":[{"linea":12,"columna":1,"lineaFinal":12,"columnaFinal":33}]},
+{"texto":"  10:\tf3 0f 1e fa          \tendbr64","origenes":[{"linea":12,"columna":34,"lineaFinal":12,"columnaFinal":35}]},
+{"texto":"  14:\t48 83 47 40 01       \taddq   $0x1,0x40(%rdi)","origenes":[{"linea":13,"columna":5,"lineaFinal":13,"columnaFinal":23}]},
+{"texto":"  19:\tc3                   \tret","origenes":[{"linea":14,"columna":1,"lineaFinal":14,"columnaFinal":2}]}
+]}
+]}

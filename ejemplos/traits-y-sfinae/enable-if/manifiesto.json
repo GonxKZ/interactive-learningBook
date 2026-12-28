@@ -1,0 +1,102 @@
+{
+  "id": "traits-y-sfinae/enable-if",
+  "titulo": "Fallar cuando conviene",
+  "determinista": true,
+  "archivos": [
+    "cierto.cpp",
+    "doble.cpp",
+    "repetida.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "cierto",
+      "titulo": "Con `true`, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra cierto.cpp -o cierto && ./cierto",
+      "espera": {
+        "clase": "exito"
+      }
+    },
+    {
+      "id": "cierto-clang",
+      "titulo": "Con `true`, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra cierto.cpp -o cierto && ./cierto",
+      "espera": {
+        "clase": "exito"
+      }
+    },
+    {
+      "id": "falso",
+      "titulo": "Con `false`, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DFALSO cierto.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "does not name a type"
+      }
+    },
+    {
+      "id": "falso-clang",
+      "titulo": "Con `false`, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DFALSO cierto.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "no type named 'type' in 'SiPasa<false, int>'"
+      }
+    },
+    {
+      "id": "doble",
+      "titulo": "Dos plantillas que se reparten los tipos, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra doble.cpp -o doble && ./doble",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "14 jaja"
+        }
+      }
+    },
+    {
+      "id": "doble-clang",
+      "titulo": "Dos plantillas que se reparten los tipos, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra doble.cpp -o doble && ./doble",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "14 jaja"
+        }
+      }
+    },
+    {
+      "id": "repetida",
+      "titulo": "En un parámetro con valor por defecto, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c repetida.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "redefinition of ‘template<class T, class> void probar(T)’"
+      }
+    },
+    {
+      "id": "repetida-clang",
+      "titulo": "En un parámetro con valor por defecto, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c repetida.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "template parameter redefines default argument"
+      }
+    },
+    {
+      "id": "arreglo",
+      "titulo": "En el tipo de un parámetro, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DARREGLO repetida.cpp -o repetida && ./repetida",
+      "espera": {
+        "clase": "exito"
+      }
+    },
+    {
+      "id": "arreglo-clang",
+      "titulo": "En el tipo de un parámetro, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -DARREGLO repetida.cpp -o repetida && ./repetida",
+      "espera": {
+        "clase": "exito"
+      }
+    }
+  ]
+}

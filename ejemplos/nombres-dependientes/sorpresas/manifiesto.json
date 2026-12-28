@@ -1,0 +1,95 @@
+{
+  "id": "nombres-dependientes/sorpresas",
+  "titulo": "Quien contesta sin que lo llamen",
+  "determinista": true,
+  "archivos": [
+    "distancia.cpp",
+    "registrar.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "distancia",
+      "titulo": "Dos punteros, y dos iteradores con `::`, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra distancia.cpp -o distancia && ./distancia",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "3\n3"
+        }
+      }
+    },
+    {
+      "id": "distancia-clang",
+      "titulo": "Dos punteros, y dos iteradores con `::`, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra distancia.cpp -o distancia && ./distancia",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "3\n3"
+        }
+      }
+    },
+    {
+      "id": "vector",
+      "titulo": "Dos iteradores de un vector, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DVECTOR distancia.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "is ambiguous"
+      }
+    },
+    {
+      "id": "vector-clang",
+      "titulo": "Dos iteradores de un vector, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DVECTOR distancia.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "call to 'distance' is ambiguous"
+      }
+    },
+    {
+      "id": "registrar",
+      "titulo": "Con la biblioteca de antes, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra registrar.cpp -o registrar && ./registrar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "app::registrar"
+        }
+      }
+    },
+    {
+      "id": "registrar-clang",
+      "titulo": "Con la biblioteca de antes, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra registrar.cpp -o registrar && ./registrar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "app::registrar"
+        }
+      }
+    },
+    {
+      "id": "version-2",
+      "titulo": "Con la biblioteca nueva, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DVERSION_2 registrar.cpp -o registrar && ./registrar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "lib::registrar"
+        }
+      }
+    },
+    {
+      "id": "version-2-clang",
+      "titulo": "Con la biblioteca nueva, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -DVERSION_2 registrar.cpp -o registrar && ./registrar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "lib::registrar"
+        }
+      }
+    }
+  ]
+}

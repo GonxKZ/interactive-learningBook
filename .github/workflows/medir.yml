@@ -14,6 +14,10 @@ on:
       archivos:
         description: En qué archivos de `pruebas/navegador`, separados por espacios
         default: vistas.navegador.ts
+      fotos:
+        description: Además, las fotos de los simuladores que se midan
+        type: boolean
+        default: false
 
 run-name: Medir ${{ inputs.cuales }} en ${{ inputs.rama }}
 
@@ -33,12 +37,19 @@ jobs:
         with:
           ref: ${{ inputs.rama }}
       - uses: ./.github/actions/preparar
+      # De esta misma versión: así valen también para una rama que se abrió antes de que existieran.
+      - name: Traer las fotos
+        if: inputs.fotos
+        run: |
+          git fetch --quiet --depth=1 origin "$GITHUB_SHA"
+          git checkout FETCH_HEAD -- pruebas/navegador/fotos.navegador.ts
       # Lo que se escribe en el formulario llega como variables: así nunca se ejecuta como parte de la orden.
       - name: Medir
         shell: bash
         env:
           CUALES: ${{ inputs.cuales }}
-          ARCHIVOS: ${{ inputs.archivos }}
+          ARCHIVOS: ${{ inputs.archivos }}${{ inputs.fotos && ' fotos.navegador.ts' || '' }}
+          FOTOS: ${{ inputs.fotos && format('{0}/fotos', runner.temp) || '' }}
         run: |
           read -ra nombres <<<"$ARCHIVOS"
           pnpm navegador --workers=3 --grep="$CUALES" "${nombres[@]/#/pruebas/navegador/}"
@@ -47,5 +58,12 @@ jobs:
         with:
           name: fallos
           path: test-results
+          if-no-files-found: ignore
+          retention-days: 2
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always() && inputs.fotos
+        with:
+          name: fotos
+          path: ${{ runner.temp }}/fotos
           if-no-files-found: ignore
           retention-days: 2

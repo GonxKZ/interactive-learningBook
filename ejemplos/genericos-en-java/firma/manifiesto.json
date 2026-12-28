@@ -1,0 +1,32 @@
+{
+  "id": "genericos-en-java/firma",
+  "titulo": "Lo que queda escrito en el .class",
+  "archivos": ["Catalogo.java", "Usa.java", "Lee.java"],
+  "pasos": [
+    {
+      "id": "firma",
+      "titulo": "El descriptor y la firma de titulos()",
+      "orden": "javac Catalogo.java && javap -v Catalogo | sed -n '/String> titulos/,$p' | grep -E 'titulos|descriptor|Signature'",
+      "espera": { "clase": "exito", "salida": { "contiene": "Signature" } }
+    },
+    {
+      "id": "usa",
+      "titulo": "Compilar contra Catalogo.class, sin su código fuente",
+      "orden": "mkdir -p entera && cp Catalogo.class entera && javac -cp entera -d . Usa.java",
+      "espera": { "clase": "no-compila", "diagnostico": "String cannot be converted to Integer" }
+    },
+    {
+      "id": "sin-firma",
+      "titulo": "Lo mismo, con una letra cambiada en el .class",
+      "orden": "mkdir -p sin && sed 's/Signature/Signatura/' Catalogo.class > sin/Catalogo.class && javac -cp sin -d . Usa.java",
+      "espera": { "clase": "no-compila", "diagnostico": "Object cannot be converted to Integer" }
+    },
+    {
+      "id": "lee",
+      "titulo": "Preguntar por la firma al ejecutar",
+      "orden": "javac Lee.java && java Lee",
+      "espera": { "clase": "exito", "salida": { "contiene": "java.util.ArrayList<java.lang.String>" } }
+    }
+  ],
+  "determinista": true
+}

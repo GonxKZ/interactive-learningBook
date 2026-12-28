@@ -1,0 +1,46 @@
+{
+  "id": "particulas-en-cpu/instrucciones",
+  "titulo": "Las instrucciones y los saltos de P4 y de P5",
+  "archivos": [
+    "comun.hpp",
+    "rejilla.hpp",
+    "columnas.hpp",
+    "p4.cpp",
+    "p5.cpp",
+    "un-paso.cpp",
+    "contar.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "cuenta",
+      "titulo": "Las instrucciones, contadas de una en una con 1024 partículas",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra contar.cpp -o contar\ng++ -std=c++23 -O2 -fno-tree-vectorize -ffp-contract=off -DVERSION='\"p4.cpp\"' un-paso.cpp -o p4\ng++ -std=c++23 -O3 -march=znver4 -ffp-contract=off -DVERSION='\"p5.cpp\"' un-paso.cpp -o p5\n./contar ./p4 && ./contar ./p5",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^p4 +1\\d{3} .*\\np5 +\\d{3} "
+        }
+      },
+      "limites": {
+        "segundos": 1200,
+        "memoriaMiB": 3072
+      }
+    },
+    {
+      "id": "saltos",
+      "titulo": "Los saltos, contados por Cachegrind con P5 compilada para AVX2",
+      "orden": "g++ -std=c++23 -O2 -fno-tree-vectorize -ffp-contract=off p4.cpp -o suelta-p4\ng++ -std=c++23 -O3 -march=x86-64-v3 -ffp-contract=off p5.cpp -o suelta-p5\nfor v in p4 p5; do\n  valgrind --tool=cachegrind --cache-sim=no --branch-sim=yes --cachegrind-out-file=/dev/null ./suelta-$v 4096 20 2026 2>&1 >/dev/null |\n    awk -v v=$v '/Branches/ {b = $3} /Mispredicts/ {m = $3} END {printf \"%s  saltos %s  fallados %s\\n\", v, b, m}'\ndone",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^p4 +saltos 7,.*\\np5 +saltos 1\\d,\\d{3},\\d{3} +fallados 1,"
+        }
+      },
+      "limites": {
+        "segundos": 600,
+        "memoriaMiB": 3072
+      }
+    }
+  ],
+  "determinista": true
+}

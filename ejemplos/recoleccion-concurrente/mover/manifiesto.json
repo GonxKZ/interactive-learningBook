@@ -1,0 +1,21 @@
+{
+  "id": "recoleccion-concurrente/mover",
+  "titulo": "Mudar un objeto que se está usando",
+  "archivos": [
+    "mover.py"
+  ],
+  "pasos": [
+    {
+      "id": "mover",
+      "titulo": "Todos los órdenes",
+      "orden": "python3 mover.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "con barrera: 15 órdenes acaban en 7"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

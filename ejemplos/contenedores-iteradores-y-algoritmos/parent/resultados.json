@@ -1,0 +1,58 @@
+{
+  "id": "contenedores-iteradores-y-algoritmos/parent",
+  "huella": "58e46cd53563fa176ada6f05a140f2a5df6314b7cfd24f8e14f23dc7b6520201",
+  "huellas": {
+    "manifiesto": "13d849905187c9b425897f1b6a41d66f12686144036a5f1a9f0d3c07e620f5b5",
+    "archivos": [
+      {
+        "nombre": "bucle.cpp",
+        "huella": "4fb022ba939f63d14ed568f1658a30e82fba92d4640ecd3cd0a8a7c855ed9da4"
+      },
+      {
+        "nombre": "slide.cpp",
+        "huella": "4504081e1114d1523b978bd5e6c0c21df7e967c40a39b0a41b3463b3255ccc2f"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T11:25:46.697Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "bucle",
+      "orden": "g++ -std=c++23 -Wall -Wextra bucle.cpp -o bucle && ./bucle",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[3, -2, 8, 4]\n[3, 8, 4]\n",
+      "errores": ""
+    },
+    {
+      "id": "bucle-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra bucle.cpp -o bucle && ./bucle",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[3, -2, 8, 4]\n[3, 8, 4]\n",
+      "errores": ""
+    },
+    {
+      "id": "slide",
+      "orden": "g++ -std=c++23 -Wall -Wextra slide.cpp -o slide && ./slide",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[\"Ana\", \"Eva\", \"Fran\", \"Bea\", \"Cleo\", \"Dani\", \"Gema\"]\n1 3\n",
+      "errores": ""
+    },
+    {
+      "id": "slide-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra slide.cpp -o slide && ./slide",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[\"Ana\", \"Eva\", \"Fran\", \"Bea\", \"Cleo\", \"Dani\", \"Gema\"]\n1 3\n",
+      "errores": ""
+    }
+  ]
+}

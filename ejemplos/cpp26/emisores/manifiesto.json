@@ -1,0 +1,43 @@
+{
+  "id": "cpp26/emisores",
+  "titulo": "Una cadena de emisores",
+  "archivos": [
+    "emisores.hpp",
+    "cadena.cpp",
+    "con-la-norma.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "gcc",
+      "titulo": "Con GCC",
+      "orden": "g++ -std=c++26 -Wall -Wextra cadena.cpp -o cadena && ./cadena",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "55, de vuelta en el hilo de main"
+        }
+      }
+    },
+    {
+      "id": "clang",
+      "titulo": "Con Clang",
+      "orden": "clang++ -std=c++26 -Wall -Wextra cadena.cpp -o cadena && ./cadena",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "55, de vuelta en el hilo de main"
+        }
+      }
+    },
+    {
+      "id": "con-la-norma",
+      "titulo": "Con los de la norma",
+      "orden": "g++ -std=c++26 -fno-diagnostics-show-caret -c con-la-norma.cpp 2>&1 | grep error; exit 1",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "‘schedule’ is not a member"
+      }
+    }
+  ],
+  "determinista": true
+}

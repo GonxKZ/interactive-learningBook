@@ -1,0 +1,32 @@
+{
+  "id": "borrado-de-tipos/hueco",
+  "titulo": "Lo que cabe dentro y lo que no",
+  "determinista": true,
+  "archivos": [
+    "hueco.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "hueco",
+      "titulo": "Con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra hueco.cpp -o hueco && ./hueco",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "dos long             16         0         0\ntres long            24         1         0\ncuatro long          32         1         1\nun shared_ptr        16         1         0"
+        }
+      }
+    },
+    {
+      "id": "hueco-clang",
+      "titulo": "Con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra hueco.cpp -o hueco && ./hueco",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "dos long             16         0         0\ntres long            24         1         0\ncuatro long          32         1         1\nun shared_ptr        16         1         0"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "id": "inferencia/parametrica",
+  "huella": "5cdab0d5a8f8bf0d04e5ef4aeea6eac967e0763eac9497417b22e101a0bb8817",
+  "huellas": {
+    "manifiesto": "798ca2907c35eda2d0bf0e448e722471bd352332c590955aaf05b0b2dcbbf16e",
+    "archivos": [
+      {
+        "nombre": "libre.py",
+        "huella": "e5b4536aec0c21fc0b0d3efe6412f51ba81ca9015ad68de5a7d29cbfbf3604c9"
+      },
+      {
+        "nombre": "Mira.java",
+        "huella": "305dbd3c88e397a3dfa6168b4891946a8772360427fdcaf45dee2a8f2129a683"
+      },
+      {
+        "nombre": "solo.rs",
+        "huella": "e54d09ad8b0aa20840431c72d01bb365dcc721f2e37963fb8020b97a7ade530e"
+      },
+      {
+        "nombre": "mira.rs",
+        "huella": "9ac21fb75b916bc79f8f27f8b3aaea07de6ca96445cc1bf43cefef84b4754864"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T08:51:31.557Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "javac": "javac 21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "libre",
+      "orden": "python3 libre.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "invierte       [-5, -1, -4, -1, -3] [-5, -1, -4, -1, -3] igual\nsin_el_ultimo  [-3, -1, -4, -1] [-3, -1, -4, -1] igual\nordena         [-5, -4, -3, -1, -1] [-1, -1, -3, -4, -5] distinto\n",
+      "errores": ""
+    },
+    {
+      "id": "mira",
+      "orden": "javac Mira.java && java Mira",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "hola 4\n",
+      "errores": ""
+    },
+    {
+      "id": "solo",
+      "orden": "rustc --edition 2024 solo.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error[E0369]: cannot add `{integer}` to `T`\n --> solo.rs:2:7\n  |\n2 |     x + 1\n  |     - ^ - {integer}\n  |     |\n  |     T\n  |\nhelp: consider restricting type parameter `T` with trait `Add`\n  |\n1 | fn igual<T: std::ops::Add<i32, Output = T>>(x: T) -> T {\n  |           ++++++++++++++++++++++++++++++++\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0369`.\n"
+    },
+    {
+      "id": "mira-rust",
+      "orden": "rustc --edition 2024 mira.rs && ./mira",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "hola 4\n",
+      "errores": ""
+    }
+  ]
+}

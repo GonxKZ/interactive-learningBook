@@ -1,0 +1,51 @@
+{
+  "id": "envoltorio-de-invocacion/promesa",
+  "titulo": "Prometer que no se lanza nada",
+  "determinista": true,
+  "archivos": [
+    "promete.cpp",
+    "de-mas.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "promete",
+      "titulo": "Con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra promete.cpp -o promete && ./promete",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "true false\nfalse false\ntrue false"
+        }
+      }
+    },
+    {
+      "id": "promete-clang",
+      "titulo": "Con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra promete.cpp -o promete && ./promete",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "true false\nfalse false\ntrue false"
+        }
+      }
+    },
+    {
+      "id": "de-mas",
+      "titulo": "Prometer de más, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra de-mas.cpp -o de-mas && ./de-mas",
+      "espera": {
+        "clase": "muere-por",
+        "senal": "SIGABRT"
+      }
+    },
+    {
+      "id": "de-mas-clang",
+      "titulo": "Prometer de más, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra de-mas.cpp -o de-mas && ./de-mas",
+      "espera": {
+        "clase": "muere-por",
+        "senal": "SIGABRT"
+      }
+    }
+  ]
+}

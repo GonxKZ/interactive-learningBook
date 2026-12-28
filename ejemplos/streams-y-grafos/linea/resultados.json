@@ -1,0 +1,66 @@
+{
+  "id": "streams-y-grafos/linea",
+  "huella": "880d28638f64e816b8f6337641f660f43d2a51cbd1422ff670f9ca9bdea723bd",
+  "huellas": {
+    "manifiesto": "1912779d41a69898930f7d50b648ebf2b463aaf182459b840096cf6ed14cc0f0",
+    "archivos": [
+      {
+        "nombre": "linea.cu",
+        "huella": "ba9f90f1a99dd8f4b421f968e4f591a26740d383873ca297bf452e208b87217a"
+      },
+      {
+        "nombre": "linea.py",
+        "huella": "fea00fc3d19946fff1a38d60fd47bd6b770d7345849b39e17c88215c039dd45f"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T14:18:48.442Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92",
+    "python3": "Python 3.14.4"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1398,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 53.34
+  },
+  "pasos": [
+    {
+      "id": "compilar",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 linea.cu -o linea",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "uno",
+      "orden": "nsys profile -t cuda -f true -o registro ./linea 1 > /dev/null 2>&1 && nsys export -t sqlite -q true --force-overwrite true -o registro.sqlite registro.nsys-rep > /dev/null 2>&1 && python3 linea.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "sube    |1=====            2=====            3====            4=====\ncalcula |      1=====            2=====           3=====            4=====\nbaja    |            1=====            2=====           3=====            4=====\ntotal: 71 ms\n",
+      "errores": ""
+    },
+    {
+      "id": "dos",
+      "orden": "nsys profile -t cuda -f true -o registro ./linea 2 > /dev/null 2>&1 && nsys export -t sqlite -q true --force-overwrite true -o registro.sqlite registro.nsys-rep > /dev/null 2>&1 && python3 linea.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "sube    |1=====2=====      3======4=====\ncalcula |      1=====2=====       3=====4=====\nbaja    |            1=====2======      3=====4=====\ntotal: 43 ms\n",
+      "errores": ""
+    },
+    {
+      "id": "tres",
+      "orden": "nsys profile -t cuda -f true -o registro ./linea 3 > /dev/null 2>&1 && nsys export -t sqlite -q true --force-overwrite true -o registro.sqlite registro.nsys-rep > /dev/null 2>&1 && python3 linea.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "sube    |1====2=====3======4======\ncalcula |     1=====2===== 3===== 4=====\nbaja    |           1======2=====3====  4====\ntotal: 36 ms\n",
+      "errores": ""
+    }
+  ]
+}

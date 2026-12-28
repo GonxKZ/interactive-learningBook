@@ -1,0 +1,45 @@
+{
+  "id": "criterios-de-diseno-de-lenguajes/sangria",
+  "huella": "73762517522fd49fd6f1c21052dba6c384e670d17fd7c9a03debb431f9e44b28",
+  "huellas": {
+    "manifiesto": "01137a3791991402edbd62a957238733df3737d51f23ba6973358665da381221",
+    "archivos": [
+      {
+        "nombre": "signo.py",
+        "huella": "e65153ee9459931cda31dd79573a2d93baade7d090d5e8c80758fa04a40a7e7a"
+      },
+      {
+        "nombre": "mezcla.py",
+        "huella": "28bfd6510aa134d2859e5359272888b110f94fbe673318320a93fb741a305876"
+      },
+      {
+        "nombre": "fichas.sh",
+        "huella": "be04d757a6e39453aee1606a166af178c1fa1fe6234109b9812e326f9719c919"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:01:02.012Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "fichas",
+      "orden": "sh fichas.sh signo.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "def signo ( x ) : NEWLINE\nINDENT if x < 0 : NEWLINE\nINDENT return - 1 NEWLINE\nDEDENT return 1 NEWLINE\nDEDENT\n",
+      "errores": ""
+    },
+    {
+      "id": "mezcla",
+      "orden": "python3 mezcla.py",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "  File \"mezcla.py\", line 3\n    print(2)\nTabError: inconsistent use of tabs and spaces in indentation\n"
+    }
+  ]
+}

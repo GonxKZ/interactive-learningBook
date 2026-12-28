@@ -1,0 +1,45 @@
+{
+  "id": "unsafe-rust/mentira",
+  "huella": "4a167ab6a7f3eb1e698ec31afc3f06febb893eca8d6b0ae5ce81bce4dce23435",
+  "huellas": {
+    "manifiesto": "3adb539746a2a2c35a9a067a8688544f17170cbf5a8fc768ac9da81e958169b7",
+    "archivos": [
+      {
+        "nombre": "mentira.rs",
+        "huella": "c21d4628d11db53308fff566e584d71131d3ccc9b7f647774758141ebad431cb"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:04:19.535Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "miri": "miri de rustc 1.103.0-nightly (7e1da703d 2026-12-22)",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 55.38
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "rustc --edition 2024 -O mentira.rs -o m && ./m",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[7, 7, 7, 0, 0, 0]\n",
+      "errores": ""
+    },
+    {
+      "id": "miri",
+      "orden": "miri mentira.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error: Undefined Behavior: reading memory at alloc315[0x3..0x4], but memory is uninitialized at [0x3..0x4], and this operation requires initialized memory\n--> /rust/lib/rustlib/src/rust/library/core/src/fmt/num.rs:143:54\n |\n = note: Undefined Behavior occurred here\n::: /rust/lib/rustlib/src/rust/library/core/src/fmt/num.rs:622:4\n |\n = note: in this macro invocation\n |\n = help: this indicates a bug in the program: it performed an invalid operation, and caused Undefined Behavior\n = help: see https://doc.rust-lang.org/nightly/reference/behavior-considered-undefined.html for further information\n = note: stack backtrace:\n         0: core::fmt::num::imp::<impl std::fmt::Display for u8>::fmt\n             at /rust/lib/rustlib/src/rust/library/core/src/fmt/num.rs:143:55: 143:59\n         1: core::fmt::num::<impl std::fmt::Debug for u8>::fmt\n             at /rust/lib/rustlib/src/rust/library/core/src/fmt/num.rs:91:25: 91:51\n         2: <&u8 as std::fmt::Debug>::fmt\n             at /rust/lib/rustlib/src/rust/library/core/src/fmt/mod.rs:2882:62: 2882:82\n         3: core::fmt::builders::DebugInner::<'_, '_>::entry::{closure#0}\n             at /rust/lib/rustlib/src/rust/library/core/src/fmt/builders.rs:545:17: 545:36\n         4: std::result::Result::<(), std::fmt::Error>::and_then::<(), {closure@core::fmt::builders::DebugInner<'_, '_>::entry::{closure#0}}>\n             at /rust/lib/rustlib/src/rust/library/core/src/result.rs:1558:22: 1558:27\n         5: core::fmt::builders::DebugInner::<'_, '_>::entry\n             at /rust/lib/rustlib/src/rust/library/core/src/fmt/builders.rs:531:23: 547:11\n         6: std::fmt::DebugList::<'_, '_>::entry\n             at /rust/lib/rustlib/src/rust/library/core/src/fmt/builders.rs:839:9: 839:32\n         7: std::fmt::DebugList::<'_, '_>::entries::<&u8, std::slice::Iter<'_, u8>>\n             at /rust/lib/rustlib/src/rust/library/core/src/fmt/builders.rs:909:13: 909:31\n         8: <[u8] as std::fmt::Debug>::fmt\n             at /rust/lib/rustlib/src/rust/library/core/src/fmt/mod.rs:3138:9: 3138:44\n         9: <&[u8] as std::fmt::Debug>::fmt\n             at /rust/lib/rustlib/src/rust/library/core/src/fmt/mod.rs:2882:62: 2882:82\n         10: core::fmt::rt::Argument::<'_>::fmt\n             at /rust/lib/rustlib/src/rust/library/core/src/fmt/rt.rs:152:76: 152:95\n         11: std::fmt::write\n             at /rust/lib/rustlib/src/rust/library/core/src/fmt/mod.rs:1752:17: 1754:80\n         12: core::io::write::default_write_fmt::<std::io::StdoutLock<'_>>\n             at /rust/lib/rustlib/src/rust/library/core/src/io/write.rs:402:11: 402:40\n         13: <std::io::StdoutLock<'_> as std::io::Write>::write_fmt\n             at /rust/lib/rustlib/src/rust/library/core/src/io/write.rs:335:13: 335:42\n         14: <&std::io::Stdout as std::io::Write>::write_fmt\n             at /rust/lib/rustlib/src/rust/library/std/src/io/stdio.rs:825:9: 825:36\n         15: <std::io::Stdout as std::io::Write>::write_fmt\n             at /rust/lib/rustlib/src/rust/library/std/src/io/stdio.rs:799:9: 799:33\n         16: std::io::stdio::print_to::<std::io::Stdout>\n             at /rust/lib/rustlib/src/rust/library/std/src/io/stdio.rs:1152:21: 1152:47\n         17: std::io::_print\n             at /rust/lib/rustlib/src/rust/library/std/src/io/stdio.rs:1262:5: 1262:37\n         18: main\n             at /rust/lib/rustlib/src/rust/library/std/src/macros.rs:148:9: 148:62\n = note: this error originates in the macro `impl_Display` (in Nightly builds, run with -Z macro-backtrace for more info)\n\nUninitialized memory occurred at alloc315[0x3..0x4], in this allocation:\nalloc315 (Rust heap, size: 300, align: 1) {\n    0x000 │ 07 07 07 __ __ __ __ __ __ __ __ __ __ __ __ __ │ ...░░░░░░░░░░░░░\n    0x010 │ __ __ __ __ __ __ __ __ __ __ __ __ __ __ __ __ │ ░░░░░░░░░░░░░░░░\n    0x020 │ __ __ __ __ __ __ __ __ __ __ __ __ __ __ __ __ │ ░░░░░░░░░░░░░░░░\n    0x030 │ __ __ __ __ __ __ __ __ __ __ __ __ __ __ __ __ │ ░░░░░░░░░░░░░░░░\n    0x040 │ __ __ __ __ __ __ __ __ __ __ __ __ __ __ __ __ │ ░░░░░░░░░░░░░░░░\n    0x050 │ __ __ __ __ __ __ __ __ __ __ __ __ __ __ __ __ │ ░░░░░░░░░░░░░░░░\n    0x060 │ __ __ __ __ __ __ __ __ __ __ __ __ __ __ __ __ │ ░░░░░░░░░░░░░░░░\n    0x070 │ __ __ __ __ __ __ __ __ __ __ __ __ __ __ __ __ │ ░░░░░░░░░░░░░░░░\n    0x080 │ __ __ __ __ __ __ __ __ __ __ __ __ __ __ __ __ │ ░░░░░░░░░░░░░░░░\n    0x090 │ __ __ __ __ __ __ __ __ __ __ __ __ __ __ __ __ │ ░░░░░░░░░░░░░░░░\n    0x0a0 │ __ __ __ __ __ __ __ __ __ __ __ __ __ __ __ __ │ ░░░░░░░░░░░░░░░░\n    0x0b0 │ __ __ __ __ __ __ __ __ __ __ __ __ __ __ __ __ │ ░░░░░░░░░░░░░░░░\n    0x0c0 │ __ __ __ __ __ __ __ __ __ __ __ __ __ __ __ __ │ ░░░░░░░░░░░░░░░░\n    0x0d0 │ __ __ __ __ __ __ __ __ __ __ __ __ __ __ __ __ │ ░░░░░░░░░░░░░░░░\n    0x0e0 │ __ __ __ __ __ __ __ __ __ __ __ __ __ __ __ __ │ ░░░░░░░░░░░░░░░░\n    0x0f0 │ __ __ __ __ __ __ __ __ __ __ __ __ __ __ __ __ │ ░░░░░░░░░░░░░░░░\n    0x100 │ __ __ __ __ __ __ __ __ __ __ __ __ __ __ __ __ │ ░░░░░░░░░░░░░░░░\n    0x110 │ __ __ __ __ __ __ __ __ __ __ __ __ __ __ __ __ │ ░░░░░░░░░░░░░░░░\n    0x120 │ __ __ __ __ __ __ __ __ __ __ __ __             │ ░░░░░░░░░░░░\n}\n\nnote: some details are omitted, run with `MIRIFLAGS=-Zmiri-backtrace=full` for a verbose backtrace\n\nerror: aborting due to 1 previous error\n\n"
+    }
+  ]
+}

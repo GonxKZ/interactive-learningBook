@@ -69,6 +69,51 @@ export default registrar(mesaDeCache);
 10. **Las acciones del lector**, en `motor.propiedades.ts`, con `probarAccionesDelLector`.
 11. **El capítulo** la cita: `<Instrumento id="ins-turno" escena="con-y-sin-cerrojo" />`.
 
+## El dibujo, con las piezas que ya hay
+
+Lo caro de un dibujo es que quepa: en media página, en un teléfono, con la letra al doble y en papel, sin cambiar de alto de un paso a otro. Casi todos los simuladores enseñan las mismas pocas cosas, y esas ya están hechas en `src/ui/instrumentos/formas`. Se ajustan solas al ancho que les dejes y cumplen las reglas de más abajo.
+
+| Pieza | Para qué | Lo que hay que decirle |
+|---|---|---|
+| `Dibujo`, `Cede`, `Zonas`, `Zona`, `Frase` | Repartir la página | `Dibujo` lleva todo y sigue lo que se está tocando. Lo que va en `Cede` se encoge y se desliza si no cabe. `Zonas` pone una cosa al lado de otra cuando hay ancho. |
+| `Celdas` | Un array, unos registros, una línea de caché, unos bits | Las letras que caben en cada casilla y cuántas van por fila. Si no caben todas, parte por la mitad y luego por la cuarta parte. Lleva señales debajo: `i`, `medio`, `fin`. |
+| `Listado` | Un programa y el renglón por el que va | El renglón actual, contando desde cero. |
+| `Valores` | Variables y cuentas, cada nombre con su valor | Las letras del nombre y del valor más largos. |
+| `Pila` | Marcos, colas, lo que se va amontonando | Cuántos llega a haber: se les guarda el sitio. |
+| `Arbol` | Cualquier árbol, con texto en las ramas | Las letras de cada nodo. Va de pie, y si no cabe a lo ancho se tumba, como el índice de un libro. |
+| `Carriles` | Qué hace cada hilo en cada momento | Lo que mide el eje. Si hay que llevarlo atrás con el dedo, usa `linea-de-tiempo/Rollo.tsx`. |
+| `Barras` | Comparar cantidades | La barra más larga de toda la historia. |
+| `Grafo` | Nodos sueltos y lo que los une | El sitio de cada nodo, de 0 a 1. Ninguno se sale. |
+| `Grafica` | Curvas con sus ejes y el punto que se mira | Los dos ejes, con su unidad, y si multiplican en vez de sumar. |
+
+A cada cosa se le dice cómo está con `marca`: `activa` es lo que se toca en este paso; `usada`, lo que entra en juego; `apagada`, lo que ya no cuenta; `vacia`, un hueco; `mal`, algo que se incumple. Cada una cambia la tinta y también el borde o la trama, así que se distinguen sin color.
+
+La hoja de la vista empieza por `@import '../formas/formas.css';` y añade solo lo suyo. Hay un ejemplo con todas en `src/ui/laboratorio/_muestra/ins-formas`.
+
+```tsx
+function Vista({ estado, paso, pieza }: PropsDeVista<typeof mesa>) {
+  return (
+    <Dibujo paso={paso}>
+      <Celdas
+        celdas={estado.lista.map((numero, lugar) => ({
+          id: `lista/${lugar}`,
+          texto: String(numero),
+          marca: lugar === estado.mira ? 'activa' : undefined,
+        }))}
+        cifras={2}
+        senales={[{ id: 'desde', texto: 'desde', en: estado.desde }]}
+        pieza={pieza}
+      />
+      <Cede>
+        <Listado renglones={RENGLONES} actual={estado.renglon} pieza={pieza} />
+      </Cede>
+    </Dibujo>
+  );
+}
+```
+
+Son el andamio, y el dibujo lo pones tú. Si la idea tiene una figura propia (una balanza, un reloj, un cable con ruido, una mesa de puertas), dibújala, y deja las piezas comunes para lo que la rodea. Un simulador hecho solo de casillas y letreros se entiende, y no se recuerda.
+
 ## Forma de los tipos principales
 
 Resumen de campos obligatorios y opcionales del contrato (`motor.ts`, `anatomia.ts`, `relacion.ts` e `identificadores.ts`):
@@ -255,6 +300,7 @@ En Chrome se mira en todos los momentos que quepa, que no cambie de alto y que s
 - **Cabe con su tira en el libro.** El dibujo y su tira van juntos y enteros en una página. El título, la pregunta y el pie son texto y pueden seguir en la siguiente. Nada se sale de lado, ningún renglón pisa al siguiente, y no queda ninguna página en blanco ni papel sin nada encima. Se mira en el paso 0, en un capítulo con la lámina de cada escena, a 320 × 568, 390 × 844 y 1366 × 768, y otra vez a 390 con la letra al doble.
 - **Se lee.** A 320, 768 y 1280 px, con la letra al doble y en papel, ningún rótulo pisa a otro, se corta ni se sale.
 - **Se toca.** Toda pieza se ve y responde al dedo, y axe no encuentra fallos de accesibilidad.
+- **No mueve la página.** La lámina mide lo mismo en la historia del libro y en la que empieza el lector. Lo mira `pruebas/navegador/sitio-de-tu-historia.navegador.ts`, a 320, 768 y 1024 px: cambia los ajustes, elige lo que se ofrece, toca los mandos del dibujo, sigue la historia nueva y vuelve a la del libro. Lo que no cabe en el sitio guardado se lee dándole la vuelta, y ninguna cara corta un renglón.
 - **Se distingue.** Dos momentos distintos no se ven iguales. Un `data-fase` que la hoja de estilos no usa pasa la revisión sin navegador, y aquí falla.
 
 Los mandos pueden ir en el propio dibujo. Lo que se toca es un `<button>` o una pieza con `{...pieza(id)}`, y ESLint rechaza un `onClick` en cualquier otro sitio. Una tira que se desliza va en su propio `<input type="range">` con su `aria-label`, al lado de la pieza que mueve y no dentro. En papel, las dos cosas son solo tinta.
@@ -269,14 +315,15 @@ No se comprueba que el dibujo explique bien la idea, ni que un color signifique 
 
 ### Pasarlas para una sola vista
 
-Mientras dibujas `ins-turno`, estas dos órdenes miran solo lo suyo:
+Mientras dibujas `ins-turno`, estas tres órdenes miran solo lo suyo:
 
 ```sh
 pnpm pruebas pruebas/laboratorio/vistas.prueba.ts -t 'ins-turno '
 pnpm navegador vistas.navegador --grep 'ins-turno:' --workers=1
+pnpm navegador sitio-de-tu-historia --grep 'ins-turno:' --workers=1
 ```
 
-La primera no abre el navegador y tarda alrededor de medio minuto: pásala cada vez que cambies la vista. La segunda hace ocho pruebas y tarda uno o dos minutos. Para una mesa de laboratorio, pon su nombre entero: `'lab02/canal '` y `'lab02/canal:'`. El espacio y los dos puntos evitan que entren otras que empiezan igual.
+La primera no abre el navegador y tarda alrededor de medio minuto: pásala cada vez que cambies la vista. La segunda hace ocho pruebas y tarda uno o dos minutos. La tercera toca la lámina como lo haría un lector, y tarda más cuantas más escenas y ajustes tenga la mesa. Para una mesa de laboratorio, pon su nombre entero: `'lab02/canal '` y `'lab02/canal:'`. El espacio y los dos puntos evitan que entren otras que empiezan igual.
 
 No construyen el sitio ni hay que registrar nada. Si la orden dice que no hay pruebas, la vista no está en su carpeta o el identificador no es ese.
 

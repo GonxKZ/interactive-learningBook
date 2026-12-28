@@ -1,0 +1,30 @@
+{
+  "id": "grafos/hondo",
+  "titulo": "Un camino de un millón",
+  "archivos": [
+    "hondo.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "llamadas",
+      "titulo": "Una llamada dentro de otra",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 hondo.cpp -o hondo && ./hondo llamadas",
+      "espera": {
+        "clase": "muere-por",
+        "senal": "SIGSEGV"
+      }
+    },
+    {
+      "id": "pila",
+      "titulo": "Con la pila en un vector",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 hondo.cpp -o hondo && ./hondo pila",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "vistos: 1000000"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,75 @@
+{
+  "id": "genericos-en-java/arrays",
+  "huella": "56ebb900ba72cfc9454a5c1647f965c631b100671819ba31189027d67d1d710b",
+  "huellas": {
+    "manifiesto": "66e7106fd994b6677d47a343ac3a6d2c867e1a2136e8739d709a8563309e1960",
+    "archivos": [
+      {
+        "nombre": "Covariante.java",
+        "huella": "890387246c63079ab991582edd8810a4a881c3b88447377c15757e3a843b2766"
+      },
+      {
+        "nombre": "Invariante.java",
+        "huella": "4718ad47d695294996c2108e91c567b44f3d3feb61b5b2bd89675e5ca807d34b"
+      },
+      {
+        "nombre": "Pareja.java",
+        "huella": "59c5d1d8f261a78d5d199d5c4aae2b92f4569d7882eec825d66db6605b15dbef"
+      },
+      {
+        "nombre": "Varias.java",
+        "huella": "8128c1a6b5c4d734b075ae1049dea9a75eb8410784441d30cbc07169e1908b36"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:31:24.914Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "javac": "javac 21.0.13.1",
+    "javap": "21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "covariante",
+      "orden": "javac Covariante.java && java Covariante",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "Exception in thread \"main\" java.lang.ArrayStoreException: java.lang.Integer\n\tat Covariante.main(Covariante.java:6)\n"
+    },
+    {
+      "id": "invariante",
+      "orden": "javac Invariante.java",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "Invariante.java:8: error: incompatible types: List<String> cannot be converted to List<Object>\n        List<Object> cosas = titulos;\n                             ^\n1 error\n"
+    },
+    {
+      "id": "lista-por-dentro",
+      "orden": "javap -p java.util.ArrayList | grep elementData",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  transient java.lang.Object[] elementData;\n  E elementData(int);\n",
+      "errores": ""
+    },
+    {
+      "id": "pareja",
+      "orden": "javac Pareja.java && java Pareja",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "dentro, un Object[]\n",
+      "errores": "Exception in thread \"main\" java.lang.ClassCastException: class [Ljava.lang.Object; cannot be cast to class [Ljava.lang.String; ([Ljava.lang.Object; and [Ljava.lang.String; are in module java.base of loader 'bootstrap')\n\tat Pareja.main(Pareja.java:15)\n"
+    },
+    {
+      "id": "varias",
+      "orden": "javac -Xlint:unchecked Varias.java && java Varias",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "Varias.java:5: warning: [unchecked] Possible heap pollution from parameterized vararg type List<String>\n    static void mezcla(List<String>... listas) {\n                                       ^\nVarias.java:14: warning: [unchecked] unchecked generic array creation for varargs parameter of type List<String>[]\n        mezcla(List.of(\"ENIAC\"), List.of(\"EDSAC\"));\n              ^\n2 warnings\nException in thread \"main\" java.lang.ClassCastException: class java.lang.Integer cannot be cast to class java.lang.String (java.lang.Integer and java.lang.String are in module java.base of loader 'bootstrap')\n\tat Varias.mezcla(Varias.java:8)\n\tat Varias.main(Varias.java:14)\n"
+    }
+  ]
+}

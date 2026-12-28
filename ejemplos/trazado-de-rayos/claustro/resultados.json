@@ -1,0 +1,149 @@
+{
+  "id": "trazado-de-rayos/claustro",
+  "huella": "dd1a57bac0c3935fc69aac15ca9cfb89754a8d2c7f3054558ff9abfa50f62de5",
+  "huellas": {
+    "manifiesto": "2ab1315dcb46e50ecd473aa9d03db705e1a03c3a9c5d76f1e3890cc16c0c63a0",
+    "archivos": [
+      {
+        "nombre": "escena.hpp",
+        "huella": "c1b4ef27a45c7da44713449bc7a27ac1c4f35da72ad26214ca4f7044a7792572"
+      },
+      {
+        "nombre": "arbol.hpp",
+        "huella": "b29a254a5112134d8d85ab25ec62db71756914d7f8b4ae45ebbc6ac1b5a5317d"
+      },
+      {
+        "nombre": "construir.hpp",
+        "huella": "11c91d465b6dcaf6b29c34ac8a01ec08cdaac4e8d29fa1e1377d83564ac7c754"
+      },
+      {
+        "nombre": "partir.hpp",
+        "huella": "3d314255aa4db890013ea1b05da6d4a5bd6574fa00cb4cfc69827217ab1ea6c7"
+      },
+      {
+        "nombre": "morton.hpp",
+        "huella": "afa97df6f17514ea0fdbdc40d555dc91f80d0201de16108f61a4b74783609339"
+      },
+      {
+        "nombre": "mejorar.hpp",
+        "huella": "fe3eddb25dc33cadfbed1ca676126b754681cf98d110c79df277771ee7e4254f"
+      },
+      {
+        "nombre": "bordes.cpp",
+        "huella": "1a2a4168065e3cb1baf947b0e48b8ea22f6ec24fcfa6f3bc07edceb845719a85"
+      },
+      {
+        "nombre": "calidad.cpp",
+        "huella": "8e3f9b837d1654169a29dbd246b061d8538615834f1f58da12d593e83d7a6b63"
+      },
+      {
+        "nombre": "partidos.cpp",
+        "huella": "0cf9e53e3cb1dbcfd39b1c431cad1170af480bbe8f0dc9a87245e232b5fac4af"
+      },
+      {
+        "nombre": "orden.cpp",
+        "huella": "b972109a2691d2560975f1c8c20c690808468c53a0ce6bd391254ee7e74cc194"
+      },
+      {
+        "nombre": "curva.cpp",
+        "huella": "636fe6df41a2f1ac151ff46810104e2d7b4e65ed8167f7b426da3fc4ebd4c7e3"
+      },
+      {
+        "nombre": "lineas.cpp",
+        "huella": "5901b7932f76e95bf84d2b39925d0f942baa328ce7ee114b1646eb9941ffa6e3"
+      },
+      {
+        "nombre": "warps.cpp",
+        "huella": "5b9dd9a0bbe8a602241b30fd4c63f5028cab789f312065494bc24a585eb7bb0e"
+      },
+      {
+        "nombre": "mueve.cpp",
+        "huella": "72122de2b4e1f2bd988f4b990ac31defd0da481d082b75d8e23ea27b0b892e66"
+      },
+      {
+        "nombre": "montones.cpp",
+        "huella": "ab75d9e049d6ab55d6f3074b60e4cda664bb8501dbfc1dd3e41d3a68eafd8d20"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T15:32:40.272Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "bordes",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror bordes.cpp -o bordes && ./bordes",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "un rayo que va por una cara: la toca, y al revés, no la toca\n1000000 rayos a la arista que comparten dos triángulos\ncon la cuenta de antes se cuelan 83003\nmirando de qué lado pasa de cada arista, 1\n",
+      "errores": ""
+    },
+    {
+      "id": "calidad",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror calidad.cpp -o calidad && ./calidad",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1000000 triángulos, 57600 rayos de cámara y 47150 de rebote\n                            nodos   coste   cajas  triángulos    cajas  triángulos\npor el medio               637671   193.6   395.2       120.5   470.3       190.4\nlos mismos a cada lado     524287   321.9   860.2       184.4   958.9       266.8\nárea, 4 cubetas           1263503   177.0   361.1       123.2   425.0       185.2\nárea, 16 cubetas          1249985   170.2   365.6       121.2   410.5       187.2\nárea, 32 cubetas          1248649   169.0   370.7       119.7   409.2       185.3\nárea, todos los cortes    1225291   162.9   286.8       107.0   377.7       170.8\n",
+      "errores": ""
+    },
+    {
+      "id": "partidos",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror -Wno-sign-conversion partidos.cpp -o partidos && ./partidos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                            nodos en hojas   coste   cajas  triángulos    cajas  triángulos\nrepartir los triángulos   1225291  1000000   162.9   286.8       107.0   377.7       170.8\no cortarlos               1327813  1061280    51.5   115.5        22.4   126.0        27.6\nsin las cuerdas           1224113  1000000    24.2    48.1         1.3    60.5         1.4\n0 rayos con otra respuesta\n",
+      "errores": ""
+    },
+    {
+      "id": "curva",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror -Wno-sign-conversion curva.cpp -o curva && ./curva",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                             coste   cajas  triángulos    cajas  triángulos\nárea, todos los cortes       162.9   286.8       107.0   377.7       170.8\npor la curva                 213.4   439.8       108.5   573.9       171.2\ny una pasada                 146.3   253.6       113.4   309.5       175.4\ndos                          140.4   242.4       112.9   281.7       177.0\ntres                         138.8   238.7       113.2   274.4       177.9\nrayos con otra respuesta: 0\n",
+      "errores": ""
+    },
+    {
+      "id": "lineas",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror -Wno-sign-conversion lineas.cpp -o lineas && ./lineas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1327813 nodos\n                                       bytes   en dos líneas   líneas por rayo\nel primer hijo detrás                     32             0 %              83.1\nlo mismo, con dos punteros                40            50 %             114.1\npor niveles                               32             0 %             107.0\n",
+      "errores": ""
+    },
+    {
+      "id": "orden",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror orden.cpp -o orden && ./orden",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                                     cajas  triángulos    cajas  triángulos\nprimero el más cercano               115.5        22.4    126.0        27.6\nsiempre el que va detrás del padre   127.1        25.4    135.4        29.3\nprimero el más lejano                167.3        34.0    149.5        32.8\nsin acortar el rayo                  168.4        34.9    149.9        33.2\n",
+      "errores": ""
+    },
+    {
+      "id": "warps",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror -Wno-sign-conversion warps.cpp -o warps && ./warps",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                            de 32, cajas de 32, triángulos  pasos medios     el peor\ncámara    while-while               11.6              16.0           363        1362\ncámara    if-if                     19.7               8.1           276         883\nrebote    while-while                5.7               7.5           827        1244\nrebote    if-if                     14.8               4.4           474         692\n",
+      "errores": ""
+    },
+    {
+      "id": "mueve",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror mueve.cpp -o mueve && ./mueve",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                               fotograma   ajustando      de nuevo\ntoda la malla se retuerce              0        26.4          26.4\n                                       5        23.0          22.5\n                                      15        20.5          19.5\n                                      30        21.1          19.0\n                                      60        26.9          21.5\ncada triángulo por su lado             0        26.4          26.4\n                                       5       222.9          50.0\n                                      15      1110.9          67.7\n                                      30      2684.8          72.9\n                                      60      5294.8          70.7\n",
+      "errores": ""
+    },
+    {
+      "id": "montones",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror montones.cpp -o montones && ./montones",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "montones        triángulos     4 cubetas    16 cubetas         todos\n2                    16384          1.05          1.05          1.05\n3                    19683          1.55          1.55          1.55\n4                    16384          1.71          1.71          1.71\n5                    15625          2.56          2.04          2.04\n6                     7776          2.24          2.24          2.24\n7                    16807          2.71          2.37          2.37\n9                     6561          3.54          2.66          2.66\n",
+      "errores": ""
+    }
+  ]
+}

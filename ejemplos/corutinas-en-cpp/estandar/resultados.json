@@ -1,0 +1,50 @@
+{
+  "id": "corutinas-en-cpp/estandar",
+  "huella": "3936a524d573bfb69f40638d03a5e467172acd920ac275ed96fb91161930eb84",
+  "huellas": {
+    "manifiesto": "b5003311d6a0912a96e7b5a3bc2994a5e6f406b1eb6702b6d5e73080073d7049",
+    "archivos": [
+      {
+        "nombre": "fichas.cpp",
+        "huella": "896505cff618b1af8975550f9def906544cc353449f1e8030816b0f83a809059"
+      },
+      {
+        "nombre": "arbol.cpp",
+        "huella": "b1a72efbe203143849601eb0409501d7e38191385665645b6bc66fc7bbcc686a"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T12:01:42.710Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "gcc",
+      "orden": "g++ -std=c++23 -Wall -Wextra fichas.cpp -o fichas && ./fichas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[sea] [total] [=] [12] \n",
+      "errores": ""
+    },
+    {
+      "id": "clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra fichas.cpp -o fichas && ./fichas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[sea] [total] [=] [12] \n",
+      "errores": ""
+    },
+    {
+      "id": "arbol",
+      "orden": "g++ -std=c++23 -Wall -Wextra arbol.cpp -o arbol && ./arbol",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "12 + iva * 3 \n",
+      "errores": ""
+    }
+  ]
+}

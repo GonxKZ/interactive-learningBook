@@ -1,0 +1,38 @@
+{
+  "id": "borrado-de-tipos/vacia",
+  "huella": "e6aad9a827420bdbf0153c08d706302532fd1c4b2dc156b3533e702b9ac331b5",
+  "huellas": {
+    "manifiesto": "3037ac0d5e3f071939f55036daffeae0275b1d518b56f7e6de8cb5a984c59e2c",
+    "archivos": [
+      {
+        "nombre": "boton.cpp",
+        "huella": "d74021e7342c2a5c2ab6fcc8efb42ed89a57a2ba0101a0419d5fe9879fd665a1"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T13:52:05.123Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "boton",
+      "orden": "g++ -std=c++23 -Wall -Wextra boton.cpp -o boton && ./boton",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "guardado\nbad_function_call\n",
+      "errores": ""
+    },
+    {
+      "id": "boton-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra boton.cpp -o boton && ./boton",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "guardado\nbad_function_call\n",
+      "errores": ""
+    }
+  ]
+}

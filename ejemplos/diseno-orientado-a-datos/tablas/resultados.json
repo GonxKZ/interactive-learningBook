@@ -1,0 +1,42 @@
+{
+  "id": "diseno-orientado-a-datos/tablas",
+  "huella": "bb83a1005e1ac378e70eff17920841e1796c05c7b170d47ae64614112028a133",
+  "huellas": {
+    "manifiesto": "7247a1d77231e072f5127633d305e3952b5e08500ddf4f3d291c66ee8b4bc790",
+    "archivos": [
+      {
+        "nombre": "hangar.py",
+        "huella": "02afdb0e8632db99ff0b17e47b3705a772094d6cbafebfc5e702f245bd544f34"
+      },
+      {
+        "nombre": "juntar.cpp",
+        "huella": "d3a1cbf9ed8f95c06f9610ebb1451c5d8a4ae9121106a7329f6ebd695cec24d4"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T09:46:16.058Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "hangar",
+      "orden": "python3 hangar.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "junta, 12500 filas\n  nave     modelo   hueco    clase    dano     \n  0        halcón   0        láser    12       \n  1        ballena  0        misil    50       \n  1        ballena  1        ráfaga   4        \n  2        avispa   0        ráfaga   4        \nnaves, 5000 filas\n  nave     modelo   \n  0        halcón   \n  1        ballena  \n  2        avispa   \n  3        halcón   \ncanones, 12500 filas\n  nave     hueco    clase    \n  0        0        láser    \n  1        0        misil    \n  1        1        ráfaga   \n  2        0        ráfaga   \nclases, 3 filas\n  clase    dano     \n  láser    12       \n  misil    50       \n  ráfaga   4        \n\nEl láser pasa a hacer 15 de daño. Filas que hay que cambiar:\n  en junta: 4167\n  en clases: 1\n\nfilas que dirían otra cosa: 0\n",
+      "errores": ""
+    },
+    {
+      "id": "juntar",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror juntar.cpp -o juntar && ./juntar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "359 arden y 3957 tienen escudo\n  todas con todas    137 juntas   1420563 comparaciones\n  buscando           137 juntas      4655 comparaciones\n  a la vez           137 juntas      8126 comparaciones\n6008 arden y 4022 tienen escudo\n  todas con todas   2402 juntas  24164176 comparaciones\n  buscando          2402 juntas     77991 comparaciones\n  a la vez          2402 juntas     11650 comparaciones\n",
+      "errores": ""
+    }
+  ]
+}

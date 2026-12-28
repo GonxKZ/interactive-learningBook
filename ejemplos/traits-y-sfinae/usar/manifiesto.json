@@ -1,0 +1,32 @@
+{
+  "id": "traits-y-sfinae/usar",
+  "titulo": "Copiar de dos maneras",
+  "determinista": true,
+  "archivos": [
+    "copiar.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "copiar",
+      "titulo": "Puntos y textos, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra copiar.cpp -o copiar && ./copiar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "de una vez\nuno a uno\n6 Eva"
+        }
+      }
+    },
+    {
+      "id": "copiar-clang",
+      "titulo": "Puntos y textos, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra copiar.cpp -o copiar && ./copiar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "de una vez\nuno a uno\n6 Eva"
+        }
+      }
+    }
+  ]
+}

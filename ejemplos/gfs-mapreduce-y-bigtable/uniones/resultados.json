@@ -1,0 +1,29 @@
+{
+  "id": "gfs-mapreduce-y-bigtable/uniones",
+  "huella": "5887701800e6e2bd215125d09d7f7a5df9a332337179828e5263e6ebfe207d36",
+  "huellas": {
+    "manifiesto": "74124315f5cac14415a765f0d780872b59377ce79e86e5ca81e3db3a8df681d3",
+    "archivos": [
+      {
+        "nombre": "uniones.py",
+        "huella": "46e23b6eca69a869d8b24d9952a205ac483b96e980850b7296d61f0d4f1339c4"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T13:06:28.327Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "uniones",
+      "orden": "python3 uniones.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "ventas por categoría                            viajan\n  los productos están en todas                       0   bien\n  las dos partidas por el producto                   0   bien\n  las ventas por su número, y difundir la otra    1500   bien\n  lo mismo, sin mover nada                           0   MAL\nventas por provincia\n  difundir los clientes                         120000   bien\n  redistribuir las dos                          180137   bien\n",
+      "errores": ""
+    }
+  ]
+}

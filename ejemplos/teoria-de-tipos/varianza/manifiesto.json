@@ -1,0 +1,104 @@
+{
+  "id": "teoria-de-tipos/varianza",
+  "titulo": "Meter los tipos dentro de otros",
+  "determinista": true,
+  "archivos": [
+    "caja.cpp",
+    "Caja.java",
+    "Listas.java",
+    "NoVale.java",
+    "funciones.cpp",
+    "al-contrario.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "caja",
+      "titulo": "Un vector de perros, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c caja.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "invalid initialization of reference"
+      }
+    },
+    {
+      "id": "caja-clang",
+      "titulo": "Un vector de perros, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c caja.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "no matching function for call"
+      }
+    },
+    {
+      "id": "java",
+      "titulo": "El array de Java",
+      "orden": "javac Caja.java && java -cp . Caja 2>&1 || true",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "java.lang.ArrayStoreException: java.lang.Integer"
+        }
+      }
+    },
+    {
+      "id": "listas",
+      "titulo": "Con comodines",
+      "orden": "javac Listas.java && java -cp . Listas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "10.0"
+        }
+      }
+    },
+    {
+      "id": "no-vale",
+      "titulo": "Lo que los comodines no dejan",
+      "orden": "javac NoVale.java",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "ArrayList<Integer> cannot be converted to List<Number>"
+      }
+    },
+    {
+      "id": "funciones",
+      "titulo": "Una función que acepta más y da menos, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra funciones.cpp -o funciones && ./funciones",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "devuelve un perro"
+        }
+      }
+    },
+    {
+      "id": "funciones-clang",
+      "titulo": "Una función que acepta más y da menos, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra funciones.cpp -o funciones && ./funciones",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "devuelve un perro"
+        }
+      }
+    },
+    {
+      "id": "al-contrario",
+      "titulo": "Una función que acepta menos, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c al-contrario.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "conversion from"
+      }
+    },
+    {
+      "id": "al-contrario-clang",
+      "titulo": "Una función que acepta menos, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c al-contrario.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "no viable conversion"
+      }
+    }
+  ]
+}

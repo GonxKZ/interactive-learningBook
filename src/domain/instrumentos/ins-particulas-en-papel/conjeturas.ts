@@ -5,8 +5,17 @@
 import type { Caja, Particula, Sentido } from './caja.ts';
 import { darPaso, estaDentro } from './caja.ts';
 
-export type IdConjetura =
-  'bandos' | 'a-sola' | 'suma-impar' | 'suma-fija' | 'dos-y-dos' | 'b-antes-que-c' | 'dentro';
+/** En el orden en que se le ofrecen al lector. */
+export const IDS_DE_CONJETURA = [
+  'a-sola',
+  'suma-impar',
+  'suma-fija',
+  'dos-y-dos',
+  'b-antes-que-c',
+  'dentro',
+  'bandos',
+] as const;
+export type IdConjetura = (typeof IDS_DE_CONJETURA)[number];
 
 export interface Conjetura {
   readonly texto: string;

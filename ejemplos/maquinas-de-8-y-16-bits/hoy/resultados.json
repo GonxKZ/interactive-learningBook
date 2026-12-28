@@ -1,0 +1,45 @@
+{
+  "id": "maquinas-de-8-y-16-bits/hoy",
+  "huella": "e0ff18b05ecf3ed21ace6f57c2a51120c5b2ae5b9284581729c7cd03e089ae2e",
+  "huellas": {
+    "manifiesto": "ca5f5bfa3a507b5ed7139c98b2a5a20eac95ac9874af3b612cd325d8a4cce9ec",
+    "archivos": [
+      {
+        "nombre": "girar.c",
+        "huella": "6f39cd3f426f72de8d47846a8018478da25c061eae383b29aacb5e6a9ce096b3"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T12:26:41.563Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "compilar",
+      "orden": "gcc -std=c23 -O3 -march=x86-64-v3 -fcf-protection=none -fno-asynchronous-unwind-tables -S girar.c -o girar.s",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "bucle",
+      "orden": "sed -n '/^en_float:/,/ret/p' girar.s | sed -n '/^\\.L3:/,/jne/p'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": ".L3:\n\tvmulps\t(%rdi,%rax), %ymm2, %ymm0\n\tvmulps\t(%rsi,%rax), %ymm3, %ymm1\n\tvsubps\t%ymm1, %ymm0, %ymm0\n\tvmovups\t%ymm0, (%rdi,%rax)\n\taddq\t$32, %rax\n\tcmpq\t$4096, %rax\n\tjne\t.L3\n",
+      "errores": ""
+    },
+    {
+      "id": "contar",
+      "orden": "for f in en_float en_fija; do echo \"$f: $(sed -n \"/^$f:/,/ret/p\" girar.s | grep -c ymm)\"; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "en_float: 6\nen_fija: 32\n",
+      "errores": ""
+    }
+  ]
+}

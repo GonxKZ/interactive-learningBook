@@ -1,0 +1,33 @@
+{
+  "id": "patrones-de-concurrencia/colas",
+  "huella": "e488028771e05b10b2d11a47895cd2071204856764880407ca66c868bb65d46f",
+  "huellas": {
+    "manifiesto": "adba99b5d75a31e3d95977919b9840e467c68826a3defe02b2c55a03a965233d",
+    "archivos": [
+      {
+        "nombre": "cola.h",
+        "huella": "013f6fbf95aaf60032b1e8542cb63176cfe3f7ecd84b3a5838777bde97ef0744"
+      },
+      {
+        "nombre": "tablero.c",
+        "huella": "15e7def12e246303c093a05b5ef62d45e91ef29b3f37b6099752ca63967eb9a0"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T11:41:37.587Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "tablero",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -Wpedantic -Werror tablero.c -o tablero && ./tablero",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "con copias:   e2-e4 e7-e5 g1-f3\ncon punteros: g1-f3 g1-f3 g1-f3\n",
+      "errores": ""
+    }
+  ]
+}

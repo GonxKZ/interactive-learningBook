@@ -1,0 +1,38 @@
+{
+  "id": "plantillas-de-clase/sin-valor",
+  "huella": "e9d5f7226d4549da28ccb48113f5dbf32b68bcf0dda7ec0c3888ee28382f9175",
+  "huellas": {
+    "manifiesto": "4992e65c05c688659095ce697dd4314f5839c14f43425de649907206acfe20de",
+    "archivos": [
+      {
+        "nombre": "sin-valor.cpp",
+        "huella": "6caed55886e783b0df2de733748e1f6d5710128acd5f3b63756044e5a4e338a6"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T09:49:13.672Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "sin-valor",
+      "orden": "g++ -std=c++23 -Wall -Wextra sin-valor.cpp -o sin-valor && ./sin-valor",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "no se ha podido copiar\nsin valor: true\nindex es npos: true\nstd::visit: variant is valueless\n",
+      "errores": ""
+    },
+    {
+      "id": "sin-valor-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra sin-valor.cpp -o sin-valor && ./sin-valor",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "no se ha podido copiar\nsin valor: true\nindex es npos: true\nstd::visit: variant is valueless\n",
+      "errores": ""
+    }
+  ]
+}

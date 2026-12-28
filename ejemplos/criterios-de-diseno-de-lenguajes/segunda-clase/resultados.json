@@ -1,0 +1,55 @@
+{
+  "id": "criterios-de-diseno-de-lenguajes/segunda-clase",
+  "huella": "285ffcdc5f46569e5ffb22cb16c9d4c247a7257dd00e7f171f4ec63805ffac2a",
+  "huellas": {
+    "manifiesto": "e68932f301ec8dd5da7db8f231099898ab31d7642987f7913a9fa45cdc1843d0",
+    "archivos": [
+      {
+        "nombre": "elige.c",
+        "huella": "2a2bd0ae1bf0ebeea3f8940c57b2c69e2d2eb384b39f8d2d3d36fdb8f8b92c9f"
+      },
+      {
+        "nombre": "fabrica.c",
+        "huella": "b6ae54632bc0d4a77ed84a5504a9763dd44764674f7e59d992335275be8669e9"
+      },
+      {
+        "nombre": "fabrica.py",
+        "huella": "a0f991cbd2c40de740139b725573ee256eda157dce43814a5df410784a60c040"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:01:05.510Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "elige",
+      "orden": "gcc elige.c -lm -o elige && ./elige",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0.909\n",
+      "errores": ""
+    },
+    {
+      "id": "fabrica-c",
+      "orden": "clang -c fabrica.c",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "fabrica.c:4:31: error: function definition is not allowed here\n    4 |   double multiplica(double x) { return factor * x; }\n      |                               ^\nfabrica.c:5:10: error: use of undeclared identifier 'multiplica'\n    5 |   return multiplica;\n      |          ^~~~~~~~~~\n2 errors generated.\n"
+    },
+    {
+      "id": "fabrica-python",
+      "orden": "python3 fabrica.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "10 15\n",
+      "errores": ""
+    }
+  ]
+}

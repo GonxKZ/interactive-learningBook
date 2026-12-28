@@ -1,0 +1,26 @@
+{
+  "id": "sin-conocer-la-cache/recursion",
+  "titulo": "Matrices por mitades",
+  "archivos": [
+    "matrices.cpp",
+    "contar.sh"
+  ],
+  "pasos": [
+    {
+      "id": "contar",
+      "titulo": "Fallos en seis cachés",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra matrices.cpp -o matrices && sh contar.sh",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "recursiva"
+        }
+      },
+      "limites": {
+        "segundos": 1500,
+        "memoriaMiB": 2048
+      }
+    }
+  ],
+  "determinista": true
+}

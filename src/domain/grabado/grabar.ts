@@ -51,7 +51,7 @@ import {
   TONO_DE_CRUCE,
   TONO_MAXIMO,
 } from './rayado.ts';
-import { sinLoTapado } from './visibles.ts';
+import { sinLoTapado, sinMotas } from './visibles.ts';
 
 export interface Estampa {
   readonly svg: string;
@@ -413,7 +413,8 @@ function letrero(c: Camara, letra: Letra, { caras, ventanas, luz, desdeQueAncho 
   const deSuLuz = luz > 0 && (tinta === 'tinta' || (tinta === 'acento' && luz > LUZ_CON_HUECO));
   const clases = [
     'i',
-    impreso.letra === 'codigo' ? 'codigo' : '',
+    // No `codigo` a secas, que es la clase de los programas del libro y les pone su tamaño de letra.
+    impreso.letra === 'codigo' ? 'de-codigo' : '',
     tinta === 'acento' && deSuLuz ? '' : (impreso.tinta ?? ''),
   ]
     .filter(Boolean)
@@ -442,7 +443,7 @@ export function grabar(montaje: Montaje, { ancho, alto, titulo, desdeQueAncho }:
     const [a, b] = [proyectar(c, en), proyectar(c, mas(en, c.delMontaje.ejes.derecha))];
     return Math.hypot(b[0] - a[0], b[1] - a[1]);
   };
-  const cuerpos = sinLoTapado(montaje.solidos, puntosPorUnidad)
+  const cuerpos = sinLoTapado(sinMotas(montaje.solidos, puntosPorUnidad), puntosPorUnidad)
     .flatMap(cuerposDe)
     .flatMap((cuerpo) => porDelante(c, cuerpo) ?? []);
   const luz = haciaElMundo(c, LUZ);

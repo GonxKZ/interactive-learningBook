@@ -1,0 +1,33 @@
+{
+  "id": "arquitecturas-de-software/tres-fases",
+  "huella": "1f40ea8294cdb49b6972679c6b4b08f9fc569283e1c46fc10a4e546b6c72d40d",
+  "huellas": {
+    "manifiesto": "03b67e87e2a0761cdf01add6f9af995ccc9b09e1f756ccb68854960135c62b6c",
+    "archivos": [
+      {
+        "nombre": "suma.py",
+        "huella": "a1dc403483ad0533d62ef6b01d91b932e23f6fe306f425369c8e5f0dc7eb83b0"
+      },
+      {
+        "nombre": "tres.sh",
+        "huella": "2e2733aa4fcb2ba95829ad2042e0b69fbb5b5dcb293efe60a5861e07a24a3058"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T16:03:38.948Z",
+  "herramientas": {
+    "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "tres",
+      "orden": "bash tres.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "define i32 @cuenta(i32 %a, i32 %b) {\n  %t0 = mul i32 %a, 5\n  %t1 = add i32 %t0, %b\n  ret i32 %t1\n}\n\nx86_64-linux-gnu\n  leal (%rdi,%rdi,4), %eax\n  addl %esi, %eax\n  retq\n\naarch64-linux-gnu\n  add w8, w0, w0, lsl #2\n  add w0, w8, w1\n  ret\n\nriscv64-linux-gnu\n  sh2add a0, a0, a0\n  addw a0, a0, a1\n  ret\n\nwasm32\n  local.get 0\n  i32.const 5\n  i32.mul \n  local.get 1\n  i32.add \n\neste clang sabe escribir para 47 máquinas y variantes\n",
+      "errores": ""
+    }
+  ]
+}

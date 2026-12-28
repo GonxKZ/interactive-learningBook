@@ -1,0 +1,58 @@
+{
+  "id": "iteradores-y-rangos/catalogo",
+  "huella": "407dd80e0fc7b23ab4ff14aa1caaa684f7e42746fcc178461465e3fd9354fc46",
+  "huellas": {
+    "manifiesto": "84ac2162325d7fffae7f76e8ca4ce89b2f660403ae0ff1f313cf9e5ac0db2076",
+    "archivos": [
+      {
+        "nombre": "catalogo.cpp",
+        "huella": "f159bff4854ed8a6b4fc5afb5dde70aa5de1b706354961e0515c2bb7e6cbc289"
+      },
+      {
+        "nombre": "concat.cpp",
+        "huella": "9abc10409e25b7a61ac41434932fc2e38062d749b42147571493230ad937641e"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T12:36:21.288Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "catalogo",
+      "orden": "g++ -std=c++23 -Wall -Wextra catalogo.cpp -o catalogo && ./catalogo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "iota       [3, 4, 5, 6, 7]\ntake       [1, 2]\ndrop       [6, 7]\ntake_while [1, 2, 3]\nreverse    [7, 6, 5, 4, 3, 2, 1]\nsplit      [['a'], ['b'], ['c']]\njoin       [1, 2, 3]\nzip        [(1, \"uno\"), (2, \"dos\"), (3, \"tres\")]\nenumerate  [(0, \"uno\"), (1, \"dos\"), (2, \"tres\")]\nchunk      [[1, 2, 3], [4, 5, 6], [7]]\nslide      [[1, 2, 3, 4, 5], [2, 3, 4, 5, 6], [3, 4, 5, 6, 7]]\nadjacent   [(1, 2), (2, 3), (3, 4), (4, 5), (5, 6), (6, 7)]\nstride     [1, 4, 7]\ncartesian  [(\"uno\", 1), (\"uno\", 2), (\"dos\", 1), (\"dos\", 2)]\n",
+      "errores": ""
+    },
+    {
+      "id": "catalogo-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra catalogo.cpp -o catalogo && ./catalogo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "iota       [3, 4, 5, 6, 7]\ntake       [1, 2]\ndrop       [6, 7]\ntake_while [1, 2, 3]\nreverse    [7, 6, 5, 4, 3, 2, 1]\nsplit      [['a'], ['b'], ['c']]\njoin       [1, 2, 3]\nzip        [(1, \"uno\"), (2, \"dos\"), (3, \"tres\")]\nenumerate  [(0, \"uno\"), (1, \"dos\"), (2, \"tres\")]\nchunk      [[1, 2, 3], [4, 5, 6], [7]]\nslide      [[1, 2, 3, 4, 5], [2, 3, 4, 5, 6], [3, 4, 5, 6, 7]]\nadjacent   [(1, 2), (2, 3), (3, 4), (4, 5), (5, 6), (6, 7)]\nstride     [1, 4, 7]\ncartesian  [(\"uno\", 1), (\"uno\", 2), (\"dos\", 1), (\"dos\", 2)]\n",
+      "errores": ""
+    },
+    {
+      "id": "concat",
+      "orden": "g++ -std=c++26 -Wall -Wextra concat.cpp -o concat && ./concat",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[1, 2, 3, 8, 9]\n",
+      "errores": ""
+    },
+    {
+      "id": "concat-clang",
+      "orden": "clang++ -std=c++26 -Wall -Wextra concat.cpp -o concat && ./concat",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[1, 2, 3, 8, 9]\n",
+      "errores": ""
+    }
+  ]
+}

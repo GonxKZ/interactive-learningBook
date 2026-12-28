@@ -1,0 +1,58 @@
+{
+  "id": "especializar-y-sobrecargar/en-su-lugar",
+  "huella": "2a510ea463b52f41197dec9f1b9c18fede46c963be3cf795141ccd59b3184716",
+  "huellas": {
+    "manifiesto": "5ca22b2dda4a0ea44b5778278aeadd7fc7342ac41d290fe48d8e0b2a9a804bf8",
+    "archivos": [
+      {
+        "nombre": "parcial.cpp",
+        "huella": "66247361dd48bccdc1a6a4ce99033f09c9fc90c8503a509103ae998f63a69341"
+      },
+      {
+        "nombre": "vaciar.cpp",
+        "huella": "92250e73635325d64a4308a97e1e277e5ddb1e44456d80b4904a4710a29abbdd"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T12:43:01.613Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "parcial",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c parcial.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "parcial.cpp:5:6: error: non-class, non-variable partial specialization ‘vaciar<T*>’ is not allowed\n    5 | void vaciar<T*>(T*& p) { delete p; p = nullptr; }\n      |      ^~~~~~~~~~\n"
+    },
+    {
+      "id": "parcial-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c parcial.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "parcial.cpp:5:6: error: function template partial specialization is not allowed\n    5 | void vaciar<T*>(T*& p) { delete p; p = nullptr; }\n      |      ^     ~~~~\n1 error generated.\n"
+    },
+    {
+      "id": "vaciar",
+      "orden": "g++ -std=c++23 -Wall -Wextra vaciar.cpp -o vaciar && ./vaciar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0 0 0\n3 3 3\n0\n",
+      "errores": ""
+    },
+    {
+      "id": "vaciar-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra vaciar.cpp -o vaciar && ./vaciar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0 0 0\n3 3 3\n0\n",
+      "errores": ""
+    }
+  ]
+}

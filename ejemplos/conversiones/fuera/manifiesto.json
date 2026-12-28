@@ -1,0 +1,52 @@
+{
+  "id": "conversiones/fuera",
+  "titulo": "Treinta mil millones en un int",
+  "archivos": [
+    "fuera.cpp",
+    "constante.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "gcc",
+      "titulo": "Con GCC",
+      "orden": "for o in -O0 -O2; do g++ -std=c++23 -Wall -Wextra $o fuera.cpp -o fuera && echo \"g++ $o: $(./fuera)\"; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "g++ -O0: -2147483648\ng++ -O2: -2147483648"
+        }
+      }
+    },
+    {
+      "id": "clang",
+      "titulo": "Con Clang",
+      "orden": "for o in -O0 -O2; do clang++ -std=c++23 -Wall -Wextra $o fuera.cpp -o fuera && for vez in 1 2 3; do echo \"clang++ $o: $(./fuera)\"; done; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "clang++ -O0: -2147483648\nclang++ -O0: -2147483648\nclang++ -O0: -2147483648"
+        }
+      }
+    },
+    {
+      "id": "ubsan",
+      "titulo": "Con UBSan",
+      "orden": "clang++ -std=c++23 -g -fsanitize=float-cast-overflow -fno-sanitize-recover=all fuera.cpp -o fuera && ./fuera",
+      "espera": {
+        "clase": "detectado-por",
+        "herramienta": "undefined",
+        "aviso": "3e+10 is outside the range of representable values"
+      }
+    },
+    {
+      "id": "constante",
+      "titulo": "En una constante",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c constante.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "is not a constant expression"
+      }
+    }
+  ],
+  "determinista": false
+}

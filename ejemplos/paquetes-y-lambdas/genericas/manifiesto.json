@@ -1,0 +1,61 @@
+{
+  "id": "paquetes-y-lambdas/genericas",
+  "titulo": "Lambdas que son plantillas",
+  "archivos": [
+    "mayor.cpp",
+    "mismo.cpp",
+    "entero.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "mayor",
+      "titulo": "Con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra mayor.cpp -o mayor && ./mayor",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "2 2.5\n4"
+        }
+      }
+    },
+    {
+      "id": "mayor-clang",
+      "titulo": "Con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra mayor.cpp -o mayor && ./mayor",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "2 2.5\n4"
+        }
+      }
+    },
+    {
+      "id": "mismo",
+      "titulo": "Dos tipos distintos, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c mismo.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "deduced conflicting types for parameter ‘T’ (‘int’ and ‘double’)"
+      }
+    },
+    {
+      "id": "mismo-clang",
+      "titulo": "Dos tipos distintos, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c mismo.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "deduced conflicting types for parameter 'T' ('int' vs. 'double')"
+      }
+    },
+    {
+      "id": "entero",
+      "titulo": "Un concepto que no se cumple",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c entero.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "because 'double' does not satisfy 'integral'"
+      }
+    }
+  ],
+  "determinista": true
+}

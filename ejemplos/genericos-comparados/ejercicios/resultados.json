@@ -1,0 +1,149 @@
+{
+  "id": "genericos-comparados/ejercicios",
+  "huella": "4960a7ee824855745ae91243021973f541cff6fbe31395b995bd8b68a2889580",
+  "huellas": {
+    "manifiesto": "d881e2293edd6044dcb2af079144bba8c858eecd7ad9b9903762cc7cb1201dbc",
+    "archivos": [
+      {
+        "nombre": "medio.c",
+        "huella": "28a91f4aa193012f55e288e2e363daaec6ecf7da0edc1f300118311d163a4e53"
+      },
+      {
+        "nombre": "medio.cpp",
+        "huella": "061d546a404aeefb78a196081e3d962e160c769ab27fb68f8d23e49bc004da09"
+      },
+      {
+        "nombre": "Medio.java",
+        "huella": "1936817479374e06470a8f93a1baedb2c02a5ac9ecfc2a82cbdaa9fd758e085d"
+      },
+      {
+        "nombre": "medio.rs",
+        "huella": "6b7e4c7e0a2de80000ffd920d38e1ce5c53663695c0d4a63db5011bef0558855"
+      },
+      {
+        "nombre": "medio.ts",
+        "huella": "7c43022422e0de47af008f64cd75aae4db9261a27d34c1e194dab0558602d582"
+      },
+      {
+        "nombre": "medio.py",
+        "huella": "d97aa1c0116f20b2a4596bb535d8c8842d141c7cf417894dbd41d068cc8aef0e"
+      },
+      {
+        "nombre": "vigila.py",
+        "huella": "e8216447ab443431e39e32dbc6dd9d6346633ef5a4f4c390e45d9f45816e7690"
+      },
+      {
+        "nombre": "guarda.ts",
+        "huella": "d5dcf723e951af77ac729c5bc7b6d4d483d643da2787d515710f1ac3dd88f256"
+      },
+      {
+        "nombre": "Temperaturas.java",
+        "huella": "a95fb1f89cc268853daf607b6100775dd85f9fa0ae391f5bdb8ef152cb1c3846"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T15:33:04.509Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "javac": "javac 21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic",
+    "node": "v24.21.0",
+    "python3": "Python 3.14.4",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "medio-c",
+      "orden": "gcc -std=c23 -Wall -Wextra medio.c -o medio && ./medio",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "7\n",
+      "errores": ""
+    },
+    {
+      "id": "medio-c-clang",
+      "orden": "clang -std=c23 -Wall -Wextra medio.c -o medio && ./medio",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "7\n",
+      "errores": "medio.c:8:27: warning: implicit conversion from 'double' to 'int' changes value from 7.5 to 7 [-Wliteral-conversion]\n    8 |     Enteros_meter(&notas, 7.5);\n      |     ~~~~~~~~~~~~~         ^~~\n1 warning generated.\n"
+    },
+    {
+      "id": "medio-cpp",
+      "orden": "g++ -std=c++23 -Wall -Wextra medio.cpp -o medio && ./medio",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "7\n",
+      "errores": ""
+    },
+    {
+      "id": "medio-cpp-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra medio.cpp -o medio && ./medio",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "7\n",
+      "errores": "medio.cpp:12:17: warning: implicit conversion from 'double' to 'int' changes value from 7.5 to 7 [-Wliteral-conversion]\n   12 |     notas.meter(7.5);\n      |           ~~~~~ ^~~\n1 warning generated.\n"
+    },
+    {
+      "id": "medio-java",
+      "orden": "javac Medio.java",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "Medio.java:11: error: incompatible types: double cannot be converted to Integer\n        notas.meter(7.5);\n                    ^\nNote: Some messages have been simplified; recompile with -Xdiags:verbose to get full output\n1 error\n"
+    },
+    {
+      "id": "medio-rust",
+      "orden": "rustc --edition 2024 medio.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error[E0308]: mismatched types\n --> medio.rs:8:17\n  |\n8 |     notas.meter(7.5);\n  |           ----- ^^^ expected `i32`, found floating-point number\n  |           |\n  |           arguments to this method are incorrect\n  |\nnote: method defined here\n --> medio.rs:3:8\n  |\n3 |     fn meter(&mut self, x: T) { self.datos.push(x); }\n  |        ^^^^^            ----\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0308`.\n"
+    },
+    {
+      "id": "medio-typescript",
+      "orden": "tsc --strict --target es2024 medio.ts && node medio.js",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "7.5\n",
+      "errores": ""
+    },
+    {
+      "id": "medio-python",
+      "orden": "python3 medio.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "7.5\n",
+      "errores": ""
+    },
+    {
+      "id": "vigila",
+      "orden": "python3 vigila.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "esta pila es de int, no de str\n[7]\n",
+      "errores": ""
+    },
+    {
+      "id": "guarda",
+      "orden": "tsc --strict --target es2024 guarda.ts && node guarda.js",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "7 true\nnueve false\n10 true\n[ 7, 10 ]\n",
+      "errores": ""
+    },
+    {
+      "id": "temperaturas",
+      "orden": "javac Temperaturas.java && java Temperaturas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "57 MB con cajas\n17 MB sin ellas\n",
+      "errores": "4000000\n"
+    }
+  ]
+}

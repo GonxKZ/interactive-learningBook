@@ -1,0 +1,11 @@
+{
+  "id": "criterios-de-diseno-de-lenguajes/complejos",
+  "titulo": "Enteros complejos, y arrays que no se devuelven",
+  "archivos": ["enteros.c", "devolver.c"],
+  "pasos": [
+    { "id": "enteros", "titulo": "Con gcc", "orden": "gcc enteros.c -o enteros && ./enteros", "espera": { "clase": "exito", "salida": { "contiene": "-5 y 12" } } },
+    { "id": "norma", "titulo": "Pidiendo lo que dice la norma", "orden": "gcc -std=c23 -pedantic -c enteros.c", "espera": { "clase": "avisa", "diagnostico": "ISO C does not support complex integer types" } },
+    { "id": "devolver", "titulo": "Devolver tres enteros, dentro de una estructura y sueltos", "orden": "gcc -c devolver.c", "espera": { "clase": "no-compila", "diagnostico": "declared as function returning an array" } }
+  ],
+  "determinista": true
+}

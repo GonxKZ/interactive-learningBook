@@ -1,0 +1,37 @@
+{
+  "id": "abi-y-ffi/con-tamano",
+  "titulo": "Una `struct` que dice cuánto mide",
+  "archivos": [
+    "motor-1.h",
+    "motor-2.h",
+    "motor-1.c",
+    "motor-2.c",
+    "viejo.c",
+    "nuevo.c"
+  ],
+  "pasos": [
+    {
+      "id": "antes",
+      "titulo": "La primera versión",
+      "orden": "cp motor-1.h motor.h\ngcc -std=c23 -Wall -Wextra -O2 -fpic -shared motor-1.c -o libmotor.so\ngcc -std=c23 -Wall -Wextra -O2 viejo.c -L. -lmotor -Wl,-rpath,'$ORIGIN' -o viejo\n./viejo",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "19.60"
+        }
+      }
+    },
+    {
+      "id": "despues",
+      "titulo": "El campo nuevo, con los dos programas",
+      "orden": "cp motor-2.h motor.h\ngcc -std=c23 -Wall -Wextra -O2 -fpic -shared motor-2.c -o libmotor.so\ngcc -std=c23 -Wall -Wextra -O2 nuevo.c -L. -lmotor -Wl,-rpath,'$ORIGIN' -o nuevo\n./viejo && ./nuevo",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "con viento, 16.00"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

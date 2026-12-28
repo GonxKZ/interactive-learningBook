@@ -1,0 +1,47 @@
+{
+  "id": "rx-llamada-virtual-promovida",
+  "titulo": "La misma llamada virtual, con tres tipos",
+  "archivo": "formas.cpp",
+  "capas": [
+    {
+      "id": "gcc",
+      "genera": "ensamblador",
+      "compilador": "gcc",
+      "opciones": "-std=c++23 -O2 -fcf-protection=none -fno-pic -masm=intel"
+    },
+    {
+      "id": "clang",
+      "genera": "ensamblador",
+      "compilador": "clang",
+      "opciones": "-std=c++23 -O2 -fno-pic -masm=intel"
+    }
+  ],
+  "notas": [
+    {
+      "capa": "gcc",
+      "contiene": "jmp\t[QWORD PTR [rax]]",
+      "texto": "`rax` tiene la dirección de la tabla de la clase, y se salta a lo que ponga en su primera casilla."
+    },
+    {
+      "capa": "gcc",
+      "contiene": "cmp\trax, OFFSET FLAT:_ZNK7Circulo4areaEv",
+      "texto": "En `rax` está la dirección de la función a la que hay que llamar. Aquí se compara con la de `Circulo::area`."
+    },
+    {
+      "capa": "gcc",
+      "contiene": "mulsd\txmm0, QWORD PTR [rdi+16]",
+      "texto": "El área del rectángulo, sin mirar ninguna tabla. Es lo que permite `final`."
+    },
+    {
+      "capa": "gcc",
+      "contiene": "jmp\trax",
+      "texto": "El otro camino, por si llega algo que herede de `Circulo` y tenga su propia `area`."
+    },
+    {
+      "capa": "clang",
+      "contiene": "jmp\tqword ptr [rax]",
+      "texto": "Clang hace con un círculo lo mismo que con una forma cualquiera. No apuesta por ninguna función.",
+      "de": "return c.area();"
+    }
+  ]
+}

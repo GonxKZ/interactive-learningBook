@@ -1,0 +1,21 @@
+{
+  "id": "herencia-y-despacho/figuras",
+  "titulo": "Un cuadrado y un rectángulo que no son parientes",
+  "archivos": [
+    "figuras.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Cambiar el ancho da otro",
+      "orden": "g++ -std=c++23 -Wall -Wextra figuras.cpp -o figuras && ./figuras",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "18"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

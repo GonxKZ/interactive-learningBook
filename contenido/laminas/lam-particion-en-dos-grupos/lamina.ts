@@ -162,7 +162,7 @@ const lamina: Lamina = {
     },
   ],
   omite: [
-    'Las demás máquinas de cada grupo. Dentro de un grupo se oyen todas, y para la demostración cuentan como una.',
+    'Cuántas máquinas hay en cada grupo. Dentro de un grupo se oyen todas, y para la demostración cuentan como una.',
     'La segunda historia de la demostración, en la que Ana no escribe nada. El sur vería lo mismo que en esta.',
   ],
   fuentes: [DEFINICIONES, DEMOSTRACION],

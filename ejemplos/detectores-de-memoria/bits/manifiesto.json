@@ -1,0 +1,20 @@
+{
+  "id": "detectores-de-memoria/bits",
+  "titulo": "Un byte con un solo bit escrito",
+  "archivos": [
+    "permisos.c"
+  ],
+  "pasos": [
+    {
+      "id": "con-memcheck",
+      "titulo": "Con Memcheck",
+      "orden": "gcc -std=c23 -g permisos.c -o permisos && valgrind ./permisos",
+      "espera": {
+        "clase": "detectado-por",
+        "herramienta": "valgrind",
+        "aviso": "Conditional jump or move depends on uninitialised value(s)"
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,21 @@
+{
+  "id": "patrones-de-la-nube/interbloqueos",
+  "titulo": "Interbloqueos según el tamaño",
+  "archivos": [
+    "cuarta.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "cuarta",
+      "titulo": "Al doblar los cerrojos",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra cuarta.cpp -o cuarta && ./cuarta",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "cerrojos"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

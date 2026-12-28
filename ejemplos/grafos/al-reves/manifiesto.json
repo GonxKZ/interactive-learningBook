@@ -1,0 +1,21 @@
+{
+  "id": "grafos/al-reves",
+  "titulo": "Un grafo dado la vuelta",
+  "archivos": [
+    "al-reves.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "probar",
+      "titulo": "Dos mil grafos al azar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -g -O1 -fsanitize=address,undefined al-reves.cpp -o al-reves && ./al-reves",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "2000 grafos dados la vuelta"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,124 @@
+{
+  "id": "paquetes-y-lambdas/ejercicios",
+  "titulo": "Las soluciones",
+  "archivos": [
+    "comas.cpp",
+    "iguales.cpp",
+    "a-mano.cpp",
+    "boton.cpp",
+    "potencias.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "comas",
+      "titulo": "Con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra comas.cpp -o comas && ./comas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "7, 2.5, hola\n7"
+        }
+      }
+    },
+    {
+      "id": "comas-clang",
+      "titulo": "Con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra comas.cpp -o comas && ./comas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "7, 2.5, hola\n7"
+        }
+      }
+    },
+    {
+      "id": "iguales",
+      "titulo": "Con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra iguales.cpp -o iguales && ./iguales",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "true\nfalse\ntrue"
+        }
+      }
+    },
+    {
+      "id": "iguales-clang",
+      "titulo": "Con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra iguales.cpp -o iguales && ./iguales",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "true\nfalse\ntrue"
+        }
+      }
+    },
+    {
+      "id": "a-mano",
+      "titulo": "Con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra a-mano.cpp -o a-mano && ./a-mano",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "12 12\n33 33\n16 16, y a sigue en 1"
+        }
+      }
+    },
+    {
+      "id": "a-mano-clang",
+      "titulo": "Con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra a-mano.cpp -o a-mano && ./a-mano",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "12 12\n33 33\n16 16, y a sigue en 1"
+        }
+      }
+    },
+    {
+      "id": "boton",
+      "titulo": "Con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra boton.cpp -o boton && ./boton",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "guardar: 1\nguardar: 2"
+        }
+      }
+    },
+    {
+      "id": "boton-clang",
+      "titulo": "Con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra boton.cpp -o boton && ./boton",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "guardar: 1\nguardar: 2"
+        }
+      }
+    },
+    {
+      "id": "potencias",
+      "titulo": "Con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra potencias.cpp -o potencias && ./potencias",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "1024"
+        }
+      }
+    },
+    {
+      "id": "potencias-clang",
+      "titulo": "Con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra potencias.cpp -o potencias && ./potencias",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "1024"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

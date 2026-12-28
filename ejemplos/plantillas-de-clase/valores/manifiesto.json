@@ -1,0 +1,91 @@
+{
+  "id": "plantillas-de-clase/valores",
+  "titulo": "Tamaños que forman parte del tipo",
+  "determinista": true,
+  "archivos": [
+    "bloque.cpp",
+    "particula.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "bloque",
+      "titulo": "Dos bloques con distinto número, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra bloque.cpp -o bloque && ./bloque",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "12 20"
+        }
+      }
+    },
+    {
+      "id": "bloque-clang",
+      "titulo": "Dos bloques con distinto número, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra bloque.cpp -o bloque && ./bloque",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "12 20"
+        }
+      }
+    },
+    {
+      "id": "mezclar",
+      "titulo": "Asignar un bloque de tres a uno de cinco, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DMEZCLAR bloque.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "no match for ‘operator=’"
+      }
+    },
+    {
+      "id": "mezclar-clang",
+      "titulo": "Asignar un bloque de tres a uno de cinco, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DMEZCLAR bloque.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "no viable overloaded '='"
+      }
+    },
+    {
+      "id": "ejecutar",
+      "titulo": "Un tamaño que se sabe al ejecutar, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DEJECUTAR bloque.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "the value of ‘n’ is not usable in a constant expression"
+      }
+    },
+    {
+      "id": "ejecutar-clang",
+      "titulo": "Un tamaño que se sabe al ejecutar, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DEJECUTAR bloque.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "non-type template argument is not a constant expression"
+      }
+    },
+    {
+      "id": "particula",
+      "titulo": "La misma partícula en dos y en tres dimensiones, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra particula.cpp -o particula && ./particula",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[6, 8] 32"
+        }
+      }
+    },
+    {
+      "id": "particula-clang",
+      "titulo": "La misma partícula en dos y en tres dimensiones, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra particula.cpp -o particula && ./particula",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[6, 8] 32"
+        }
+      }
+    }
+  ]
+}

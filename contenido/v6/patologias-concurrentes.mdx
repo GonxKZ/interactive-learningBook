@@ -1,0 +1,579 @@
+Dos hilos se pasan dinero entre dos cuentas. Cada cuenta tiene su cerrojo, y la función que mueve el dinero coge los dos antes de tocar los saldos.
+
+<Codigo ejemplo="patologias-concurrentes/banco" archivo="banco.cpp" region="transfiere" />
+
+Un hilo pasa un euro de Ana a Luis, un millón de veces. El otro pasa un euro de Luis a Ana, otro millón. Las dos cuentas empiezan con mil.
+
+<Codigo ejemplo="patologias-concurrentes/banco" archivo="banco.cpp" region="hilos" />
+
+No hay ninguna <T id="carrera-de-datos">carrera de datos</T>. Ningún saldo se lee ni se escribe sin su cerrojo, y al final las dos cuentas tienen que quedar como estaban.
+
+<Predice
+  id="que-escribe"
+  pregunta="Le damos tres segundos, que es mucho tiempo para dos millones de transferencias. ¿Qué escribe?"
+>
+  <Opcion>«1000 y 1000»</Opcion>
+  <Opcion>Dos números que suman 2000, distintos cada vez</Opcion>
+  <Opcion correcta>Nada</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="patologias-concurrentes/banco" paso="parado" />
+
+124 es lo que contesta `timeout` cuando ha tenido que cortar el programa. Se había quedado parado, y una semana después seguiría igual.
+
+  </Respuesta>
+</Predice>
+
+Este capítulo trata de programas que cogen bien sus cerrojos y no funcionan. Unos se paran, otros no paran y tampoco avanzan, y otros van cien veces más despacio de lo que deberían. Casi ninguno da un error, así que hay que aprender a reconocerlos desde fuera.
+
+## Cada uno espera al otro
+
+<Desarrolla tema="interbloqueo" />
+
+Con un programa parado, lo primero es ver por dónde va cada hilo. Un depurador puede decirlo. Este guion es para `gdb`. Lanza el programa, y cuando lo interrumpimos a los dos segundos pide, para cada hilo, en qué línea está y de quién son los dos cerrojos.
+
+<Codigo ejemplo="patologias-concurrentes/banco" archivo="pilas.gdb" />
+
+<Salida ejemplo="patologias-concurrentes/banco" paso="pilas" />
+
+Los dos están en la misma línea, la que pide el segundo cerrojo. `__owner` es el campo del mutex en el que <Epi c="implementacion">la glibc apunta el número del hilo que lo tiene</Epi>. El primer hilo ya ha cogido `de`, que para él es Ana, así que tiene que ser el 26. Está esperando `a`, y ese lo tiene el 27. Para el 27, `de` es Luis y `a` es Ana, así que está esperando el que tiene el 26. Cada uno soltaría el suyo al acabar, y para acabar necesita el del otro.
+
+Esto se llama <Define id="interbloqueo">interbloqueo</Define>. En inglés es *deadlock*, y también se oye *abrazo mortal*.
+
+Se ve mejor en un dibujo. Una flecha va de cada cerrojo al hilo que lo tiene, y otra de cada hilo al cerrojo que espera. Es un <Define id="grafo-de-espera">grafo de espera</Define>, y si siguiendo las flechas se puede volver al punto de partida, los hilos por los que se pasa no van a seguir nunca <F id="mckenney-2026-perfbook" en="§7.1.1 y figura 7.3, p. 119 del PDF" />.
+
+<Lamina id="lam-grafo-de-espera" recorrido="dos-cuentas" />
+
+En la lámina hay un tercer hilo que solo quería mirar un saldo. No está en la vuelta y tampoco va a seguir. En un programa grande que se cuelga puede haber dos hilos en la vuelta y cincuenta como este, así que no te quedes con la primera pila que veas.
+
+La vuelta puede ser de uno. Un hilo que pide un `std::mutex` que ya tiene se espera a sí mismo <F id="mckenney-2026-perfbook" en="§7.1.1, pp. 119 y 120 del PDF" />. <Epi c="norma">La norma de C++ prohíbe pedirlo dos veces y no dice qué pasa si se hace</Epi> <F id="07-spec-2026-wg21-cpp26-n5050" en="§32.6.4.2.1, párr. 6" />.
+
+Una base de datos sabe salir de aquí. Elige una de las transacciones que se esperan y la deshace entera, como verás en <C id="transacciones" />. Un programa corriente no puede, porque quitarle el cerrojo a un hilo que está a mitad de una transferencia dejaría el dinero restado de una cuenta y sin sumar en la otra <F id="mckenney-2026-perfbook" en="§7.1.1, p. 120 del PDF" />.
+
+## Lo que tiene que darse para que ocurra
+
+<Desarrolla tema="cuatro-condiciones" />
+
+{/* sin enlazar: Sin cerrojos */}
+
+Para que ocurra tienen que darse cuatro cosas a la vez. Las enumeraron E. G. Coffman, M. J. Elphick y A. Shoshani en 1971 <F id="03-libro-2023-ostep-32-threads-bugs" en="§32.3, p. 7, y referencias" />:
+
+1. Cada cerrojo lo tiene un hilo como mucho.
+2. Un hilo que tiene uno puede pedir otro sin soltar el primero.
+3. A nadie se le puede quitar el que tiene.
+4. Hay una vuelta, cada hilo espera lo que tiene el siguiente.
+
+Si falta una sola no puede pasar, así que hay cuatro maneras de curar `transfiere`. Las hemos escrito todas, con los saldos atómicos porque la última los necesita. `mueve` es la función que resta en una cuenta y suma en la otra.
+
+La primera cura quita la vuelta. Se piden los cerrojos siempre en el mismo orden, el que tienen las cuentas en la memoria.
+
+<Diseccion id="dis-por-orden" />
+
+La segunda quita lo de tener uno y pedir otro. Un cerrojo más hace de portero, y solo quien ha pasado por él puede ir cogiendo los demás.
+
+<Codigo ejemplo="patologias-concurrentes/banco" archivo="cuatro.cpp" region="retener-y-esperar" />
+
+El que espera una cuenta tiene al portero. El que tiene las cuentas ya no lo necesita para acabar, así que acabará.
+
+La tercera deja que un cerrojo se pueda quitar, aunque el que se lo quita es el propio hilo. Con `std::try_to_lock`, `segunda` intenta coger el cerrojo y no espera. Si no lo ha conseguido, `owns_lock` dice que no, la vuelta del bucle termina y `primera` se suelta al destruirse.
+
+<Codigo ejemplo="patologias-concurrentes/banco" archivo="cuatro.cpp" region="no-se-puede-quitar" />
+
+La cuarta no usa cerrojos, y entonces nadie espera a nadie.
+
+<Codigo ejemplo="patologias-concurrentes/banco" archivo="cuatro.cpp" region="exclusion-mutua" />
+
+Entre una línea y la otra hay un euro que no está en ninguna de las dos cuentas. Quien sume los saldos justo entonces contará uno de menos. Con los cerrojos eso no se podía ver.
+
+<Salida ejemplo="patologias-concurrentes/banco" paso="curado" />
+
+Todas acaban, y cada una pide algo a cambio:
+
+<Comparativa titulo="El precio de cada cura">
+
+| Qué se quita                | Cómo                 | Qué pide a cambio                                                                                                                                                |
+| --------------------------- | -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| La vuelta                   | Un orden para todos  | Conocer todos los cerrojos. Un solo sitio que se salte el orden lo estropea <F id="03-libro-2023-ostep-32-threads-bugs" en="§32.3, p. 8" />                        |
+| Tener uno y pedir otro      | Todos de una vez     | Saber de antemano cuáles harán falta, y tenerlos cogidos desde antes de usarlos <F id="03-libro-2023-ostep-32-threads-bugs" en="§32.3, p. 9" />                    |
+| Que no se puedan quitar     | Soltar y volver      | Deshacer lo que se haya hecho entretanto, y no quedarse repitiéndolo <F id="03-libro-2023-ostep-32-threads-bugs" en="§32.3, pp. 9 y 10" />                         |
+| Que cada uno sea de uno solo | Sin cerrojos         | Inventar otra estructura de datos, y los hilos todavía pueden estorbarse <F id="03-libro-2023-ostep-32-threads-bugs" en="§32.3, pp. 10 y 11" />                     |
+
+</Comparativa>
+
+## Un orden para todos los cerrojos
+
+<Desarrolla tema="orden-de-los-cerrojos" />
+
+La primera cura es la que más se usa. Se ponen en fila los cerrojos del programa y se prohíbe pedir uno mientras se tiene otro que va detrás.
+
+Se puede demostrar que basta. Supón que hay una vuelta. Entre los cerrojos que tienen los hilos de la vuelta, uno es el que va más atrás en la fila. El hilo que lo tiene está esperando otro, que lo tiene alguien de la vuelta. Según la regla, ese otro tiene que ir todavía más atrás. Pero hemos dicho que más atrás no había ninguno <F id="mit-6172-2018-lec16" en="diap. 26" />.
+
+En un programa grande, el orden se decide por clases de cerrojos y se escribe en un comentario, que es lo único que hay para recordarlo. El código de Linux que lleva los mapas de memoria empieza con uno así, y tiene diez grupos de órdenes <F id="03-libro-2023-ostep-32-threads-bugs" en="§32.3, pp. 7 y 8" />. Entre cerrojos de la misma clase, como los de nuestras cuentas, se usa la dirección <F id="mckenney-2026-perfbook" en="§7.1.1.1, p. 121 del PDF" />.
+
+El orden se suele romper por donde no se ve. En Java, `v1.addAll(v2)` coge el cerrojo de los dos vectores, y nada en esa línea dice que se cojan dos cerrojos ni cuál va antes <F id="03-libro-2023-ostep-32-threads-bugs" en="§32.3, pp. 6 y 7" />. Llamar a una función ajena con un cerrojo cogido es pedir todos los que ella pida, y puede que no sepas cuáles son. Paul McKenney lo resume en una regla: suelta todos los cerrojos antes de llamar a código que no conoces. Al volver hay que mirar de nuevo lo que protegían, porque otro ha podido cambiarlo <F id="mckenney-2026-perfbook" en="§7.1.1.2, pp. 121 y 122 del PDF" />.
+
+Cuando los cerrojos se piden todos en el mismo sitio no hace falta decidir ningún orden, porque C++ trae quien los coja:
+
+<Codigo ejemplo="patologias-concurrentes/banco" archivo="cuatro.cpp" region="scoped" />
+
+`std::scoped_lock` coge los que se le den y los suelta al destruirse. <Epi c="norma">La norma promete que cogerlos así no acaba en un interbloqueo, y deja que cada biblioteca lo consiga como quiera</Epi> <F id="07-spec-2026-wg21-cpp26-n5050" en="§32.6.6, párr. 5" />. Para ver cómo lo hace la de GCC le damos dos cerrojos que cuentan lo que les piden.
+
+<Codigo ejemplo="patologias-concurrentes/banco" archivo="espia.cpp" region="espia" />
+
+Al empezar, `b` está cogido. Otro hilo pide los dos, y a los cien milisegundos soltamos `b`.
+
+<Codigo ejemplo="patologias-concurrentes/banco" archivo="espia.cpp" region="cogido" />
+
+<Predice id="que-hace-scoped" pregunta="El hilo ya tiene `a`, y al ir a por `b` lo encuentra cogido. ¿Qué hace?">
+  <Opcion>Espera a `b` sin soltar `a`</Opcion>
+  <Opcion>Suelta `a` y vuelve a empezar por `a`</Opcion>
+  <Opcion correcta>Suelta `a` y se pone a esperar a `b`</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="patologias-concurrentes/banco" paso="scoped" />
+
+Cuando espera, no tiene ninguno, y el que espera es justo el que le faltaba. En cuanto se lo dan, prueba con el otro.
+
+  </Respuesta>
+</Predice>
+
+Es la tercera cura, la de soltar, y no usa las direcciones para nada. Empezar por el que faltaba ahorra intentos. Si volviera a coger `a`, iría otra vez a chocar con `b` mientras siguiera cogido.
+
+`scoped_lock` no puede hacer nada por los cerrojos que no ve. Si una función coge uno y llama a otra que coge el segundo, hay que volver a pensar en el orden.
+
+## La mesa de los filósofos
+
+<Desarrolla tema="filosofos" />
+
+Alrededor de una mesa hay cinco filósofos, con un palillo entre cada dos. Cada uno piensa un rato, y cuando tiene hambre se sienta y necesita los dos palillos que tiene a los lados. La historia la contaba Tony Hoare, a partir de una pregunta de examen de Edsger Dijkstra <F id="mit-6172-2018-lec16" en="diap. 23" />.
+
+Es el problema del banco con cinco hilos. Lo bueno de una mesa tan pequeña es que se puede mirar entera. `filosofos.py` apunta lo que hace cada uno y quién tiene cada palillo, y sigue todos los pasos posibles hasta que no encuentra ninguna situación nueva. `lleva` es cuántos palillos tiene el filósofo, y `colas` guarda quién tiene cada palillo y quién lo ha pedido detrás.
+
+<Codigo ejemplo="patologias-concurrentes/filosofos" archivo="filosofos.py" region="pasos" />
+
+Si todos empiezan por el de su izquierda, esta es la manera más corta de que se paren:
+
+<Salida ejemplo="patologias-concurrentes/filosofos" paso="historia" />
+
+Los palillos que coge cada uno, y en qué orden, los dice el plan. Hay tres planes que solo cambian el orden:
+
+<Codigo ejemplo="patologias-concurrentes/filosofos" archivo="filosofos.py" region="planes" />
+
+El segundo pone a uno de los cinco a empezar por la derecha. El tercero numera los palillos y empieza por el menor, que es la primera cura. Después hay otros tres. En «una silla menos» solo se pueden sentar cuatro a la vez. En «o lo suelta», el que no consigue el segundo palillo deja el primero en la mesa. Y en el último, los palillos están numerados y además cada uno se da por orden de llegada.
+
+De cada plan preguntamos tres cosas. Si se pueden quedar todos parados, si uno que se ha sentado puede no comer nunca mientras los demás comen, y si pueden estar siempre moviéndose sin que coma ninguno.
+
+<Predice
+  id="quien-ayuna"
+  pregunta="Cinco de los seis planes impiden que se paren todos. ¿En cuántos de esos cinco come seguro el que se sienta?"
+>
+  <Opcion>En los cinco</Opcion>
+  <Opcion>En tres</Opcion>
+  <Opcion correcta>En uno</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="patologias-concurrentes/filosofos" paso="tabla" />
+
+Solo en el último, el que da los palillos por turno.
+
+  </Respuesta>
+</Predice>
+
+En los otros cuatro, a un filósofo le puede pasar que vaya a por un palillo siempre en mal momento. Su vecino lo deja en la mesa y lo vuelve a coger antes de que él mire. No está parado, porque cada vez que mira podría salir bien, y sin embargo nada asegura que alguna vez salga. Que no haya interbloqueo es una promesa sobre el grupo, y de cada hilo no dice nada.
+
+En la penúltima columna también sale mal el primer plan, porque mientras no se pare tiene el mismo defecto. Y «o lo suelta» es el único con un sí en la última. Los cinco cogen el palillo izquierdo, los cinco ven que no hay derecho, los cinco lo sueltan, y vuelta a empezar.
+
+<Instrumento id="ins-filosofos" />
+
+## Un aviso antes de que ocurra
+
+<Desarrolla tema="detectar-el-orden-invertido" />
+
+Con un millón de transferencias, el programa se nos ha parado todas las veces. Con una sola por hilo lo hemos lanzado dos mil:
+
+<Salida ejemplo="patologias-concurrentes/banco" paso="una" />
+
+En un programa en el que los dos sentidos coincidan menos serán muchas menos, y el error puede pasar las pruebas durante meses. Este otro las pasaría siempre, porque coge los dos cerrojos en los dos órdenes pero el segundo hilo no empieza hasta que el primero ha acabado:
+
+<Codigo ejemplo="patologias-concurrentes/banco" archivo="por-turno.cpp" />
+
+El error está escrito y solo falta que los dos hilos coincidan. ThreadSanitizer, que en <C id="ocurre-antes" /> buscaba carreras, lo encuentra sin esperar a ese día:
+
+<Salida ejemplo="patologias-concurrentes/banco" paso="vigilado" />
+
+Cuando un hilo pide un cerrojo con otro cogido, el detector apunta que el segundo se ha pedido detrás del primero. `M0` es `ana` y `M1` es `luis`. El primer hilo ha puesto `M0 => M1` y el segundo, `M1 => M0`. Con eso ya hay una vuelta, y da la línea en la que se pidió cada uno. No hay que activar nada, porque <Epi c="implementacion">la opción `detect_deadlocks` viene puesta</Epi> <F id="06-2026-clang-thread-sanitizer" en="«Run-time Flags»" />.
+
+Este grafo no es el de antes. En el de espera hay hilos y sirve para un programa que ya se ha parado. En este solo hay cerrojos y se va llenando durante toda la ejecución, así que puede avisar de que el programa se parará otro día.
+
+Tiene un límite. Solo conoce los órdenes que se han usado en esa ejecución, así que hay que pasarlo con pruebas que recorran el programa. Linux lleva dentro un detector que se dedica a esto, `lockdep`, y McKenney aconseja usar uno en cualquier programa grande <F id="mckenney-2026-perfbook" en="§7.1.1.1, p. 121 del PDF" />.
+
+## Moverse sin avanzar
+
+<Desarrolla tema="bloqueo-vivo" />
+
+Dos personas se encuentran de frente en un pasillo. Las dos se apartan hacia el mismo lado, se dan cuenta y se apartan las dos hacia el otro. La cura de soltar y volver a empezar tiene ese peligro.
+
+Para verlo hemos citado a dos hilos mil veces. En cada cita salen a la vez, uno por un cerrojo y otro por el otro, y el que no consigue el segundo suelta y reintenta. `espera` pierde un rato mirando el reloj del procesador, y a los diez mil intentos se rinden.
+
+<Codigo ejemplo="patologias-concurrentes/vivo" archivo="pasillo.cpp" region="intenta" />
+
+De cada cita apuntamos cuántos intentos ha hecho el que más. Primero, sin esperar entre uno y otro:
+
+<Salida ejemplo="patologias-concurrentes/vivo" paso="igual" />
+
+En ocho de cada diez citas han hecho falta más de diez intentos, y en una no han bastado diez mil. Durante todo ese rato los dos estaban trabajando. Es un <Define id="bloqueo-vivo">bloqueo vivo</Define>, en inglés *livelock*. Los hilos no dejan de hacer cosas, y lo que hace uno estropea lo que hace el otro.
+
+El que falla suelta su cerrojo y lo vuelve a coger enseguida, así que está suelto tan poco tiempo que el otro, que va al mismo paso, casi nunca lo pilla. La cura es dejarlo suelto un rato, y que ese rato no sea igual para los dos <F id="03-libro-2023-ostep-32-threads-bugs" en="§32.3, p. 9" />. Es lo que hace la última línea del bucle si se le pide, esperar un tiempo sacado a suertes:
+
+<Salida ejemplo="patologias-concurrentes/vivo" paso="azar" />
+
+Todas las citas menos una se han resuelto en diez intentos o menos. Cuando compiten más hilos se dobla la espera después de cada fallo, hasta un tope <F id="mckenney-2026-perfbook" en="§7.1.2, p. 127 del PDF" />. Ya lo has visto en <C id="cerrojos" a="apartarse-un-rato" />.
+
+En el banco, `o_la_suelta` reintentaba sin esperar y acabó su millón de transferencias. Allí nadie obligaba a los hilos a ir al mismo paso, y con que uno se retrase un poco el otro consigue los dos. Por eso un bloqueo vivo no suele durar para siempre. Lo que se nota es un programa que a ratos va muy lento y gasta todo el procesador.
+
+## Siempre entra el mismo
+
+<Desarrolla tema="inanicion" />
+
+Un hilo entra en un cerrojo, trabaja 20 microsegundos, sale y vuelve a entrar. Otro llega de vez en cuando y quiere entrar una vez. Contamos cuántas veces entra el primero mientras el segundo espera, primero con `std::mutex` y después con uno que da número al llegar, que es el <T id="cerrojo-de-tiquetes">cerrojo de tiquetes</T> de siempre, solo que aquí el que espera se duerme:
+
+<Codigo ejemplo="patologias-concurrentes/acapara" archivo="acapara.cpp" region="turnos" />
+
+<Salida ejemplo="patologias-concurrentes/acapara" paso="dos" />
+
+La mitad de las veces se cuelan dos como mucho. En una de cada diez se cuelan más de trescientas, y en la peor, 1809. Son por lo menos 36 milisegundos esperando un cerrojo que se ha soltado mil ochocientas veces.
+
+`std::mutex` despierta al que espera cuando se suelta. Despertarse lleva un rato, y el que acaba de salir ya está en marcha y lo coge otra vez. Es más rápido para el programa entero, como viste en <C id="cerrojos" a="justo-o-rápido" />, y a cambio no asegura el turno de nadie. Con los números, como mucho se cuela uno.
+
+Cuando a un hilo no le llega nunca el turno, o casi nunca, mientras otros entran una y otra vez, sufre <Define id="inanicion">inanición</Define>. En <C id="planificacion" /> les pasaba a trabajos que esperaban un procesador, y aquí le pasa a un hilo que espera un cerrojo. También era lo del filósofo que se quedaba sin comer.
+
+La frontera con el bloqueo vivo es borrosa, porque un bloqueo vivo se puede ver como la inanición de todos a la vez. McKenney recomienda no discutir por el nombre. Si un grupo de hilos no avanza lo suficiente, es un error y hay que arreglarlo <F id="mckenney-2026-perfbook" en="§7.1.2, nota 3, p. 127 del PDF" />.
+
+Para encontrarla hay que contar por hilo. En el total de entradas por segundo no se nota, y hasta puede ser mejor que con un cerrojo justo.
+
+## Todos en la misma fila
+
+<Desarrolla tema="convoyes" />
+
+MIT-Cilk repartía tareas entre los procesadores. Cada trabajador tenía su cola, y el que se quedaba sin nada escogía a otro al azar y le quitaba una tarea. Para mirar en una cola ajena había que coger su cerrojo <F id="mit-6172-2018-lec16" en="diap. 46" />.
+
+Al arrancar, solo uno tiene trabajo. El que prueba con una cola vacía la suelta enseguida y prueba con otra. El que da con la buena roba, y eso tarda más. Los que llegan mientras tanto encuentran el cerrojo cogido y se quedan esperando. Al poco rato están casi todos en esa fila.
+
+Lo hemos simulado con 64 trabajadores. El tiempo va a saltos. Robar cuesta veinte, y mirar en vano, uno. En `tiene` se guarda desde qué salto tiene trabajo cada uno, y en `libre`, hasta cuándo está cogido su cerrojo.
+
+<Codigo ejemplo="patologias-concurrentes/convoy" archivo="robo.py" region="reparte" />
+
+<Salida ejemplo="patologias-concurrentes/convoy" paso="robo" />
+
+Con `lock`, el último empieza a trabajar en el salto 664. En cuanto hay dos con tareas se podría robar a cualquiera de los dos, y en cuanto hay cuatro, a los cuatro. Pero los que están en la fila del primero no se enteran, y van pasando por él uno a uno. Una fila así es un <Define id="convoy-de-cerrojo">convoy de cerrojo</Define>.
+
+Con `try_lock`, el que encuentra el cerrojo cogido se va a probar con otro. Cuantos más tienen trabajo, más sitios buenos hay, y el último empieza en el 145. En Cilk Plus lo cambiaron por esto <F id="mit-6172-2018-lec16" en="diap. 53" />. Esta manera de repartir tiene un capítulo entero, <C id="robo-de-trabajo" />.
+
+## Contadores que viven pegados
+
+<Desarrolla tema="falso-compartir-en-la-practica" />
+
+A partir de aquí nadie espera ningún cerrojo. Varios hilos leen un trozo de texto cada uno y cuentan las letras. Cada hilo tiene su casilla, y ninguno toca la de otro. Hay dos maneras de poner las casillas:
+
+<Codigo ejemplo="patologias-concurrentes/contadores" archivo="cuentas.h" region="casillas" />
+
+La cuenta es la misma con las dos. El contador es atómico, con `relaxed`, para que el compilador lo guarde en la memoria después de cada letra:
+
+<Codigo ejemplo="patologias-concurrentes/contadores" archivo="cuentas.h" region="cuenta" />
+
+En las instrucciones casi no hay diferencia. Aquí está el segundo contador de cada array, con una suma corriente:
+
+<RayosX id="rx-contadores-en-una-linea" />
+
+La tercera forma de contar no separa nada. Lleva la cuenta en una variable suya y la guarda al final:
+
+<Codigo ejemplo="patologias-concurrentes/contadores" archivo="cuentas.h" region="apunta" />
+
+Cada hilo lee siempre la misma cantidad de texto, haya uno o haya ocho. Como cada uno está en su núcleo, los ocho deberían tardar lo mismo que uno. Esto es lo que tardan, en veces lo que tarda un hilo solo:
+
+<Salida ejemplo="patologias-concurrentes/contadores" paso="veces" />
+
+Con las casillas juntas, ocho hilos tardan dieciséis veces más que uno en hacer lo mismo. Es <T id="comparticion-falsa">compartición falsa</T>. En una línea de caché caben ocho casillas de estas, y dos núcleos no pueden escribir a la vez en la misma línea aunque escriban en sitios distintos. La viste por dentro en <C id="coherencia" />, y en esta escena puedes seguir la línea de un núcleo al otro:
+
+<Laboratorio id="lab02" escena="coherencia/dos-contadores-una-linea" />
+
+`alignas(64)` le da una línea a cada casilla y lo arregla casi del todo. <Epi c="norma">La distancia que hay que dejar se puede pedir con el nombre `std::hardware_destructive_interference_size`</Epi> <F id="07-spec-2026-wg21-cpp26-n5050" en="§17.6.6" />. La tercera forma es todavía mejor, y también gana con un hilo solo, porque un registro es más rápido que cualquier línea. Separar los datos es para cuando otros hilos necesitan ver la cuenta a medias.
+
+El programa daba bien todas las sumas y no había en él un solo cerrojo. Lo que delata este problema es que al añadir hilos vaya peor, aunque no tengan nada en común.
+
+## Girar cuando no hay sitio
+
+<Desarrolla tema="demasiados-hilos" />
+
+En los programas que calculan por rondas, los hilos se esperan unos a otros al final de cada una. Esta <T id="barrera-de-hilos">barrera</T> los tiene dando vueltas hasta que llega el último:
+
+<Codigo ejemplo="patologias-concurrentes/barrera" archivo="barrera.cpp" region="gira" />
+
+La comparamos con `std::barrier`, que acaba durmiendo a los que esperan. Los hilos solo pueden usar cuatro procesadores, y en cada ronda todos hacen el mismo trabajo, siempre igual de largo.
+
+<Predice
+  id="dieciseis-en-cuatro"
+  pregunta="Dieciséis hilos en cuatro procesadores tienen que hacer su trabajo en cuatro tandas. ¿Cuánto dura una ronda con la barrera que gira, en veces lo que dura el trabajo de un hilo?"
+>
+  <Opcion>Unas 4</Opcion>
+  <Opcion>Unas 16</Opcion>
+  <Opcion correcta>Más de 100</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="patologias-concurrentes/barrera" paso="gasto" />
+
+Con la que duerme son 13. Con la que gira, 125.
+
+  </Respuesta>
+</Predice>
+
+El sistema da el procesador a ratos, y no sabe que un hilo que gira está esperando. Para él es un hilo con mucho trabajo, así que le deja su rato entero. El que falta por llegar está mientras tanto en la cola, sin procesador, y es el único que podría abrir la barrera. El que se duerme deja su sitio enseguida.
+
+Mira también la fila de cuatro hilos. Había un procesador para cada uno y la ronda ya dura dieciséis veces más. En esta máquina había otros programas trabajando, y en cuanto a uno de los cuatro le quitan el suyo los otros tres esperan girando a que vuelva.
+
+Tener más hilos con trabajo que procesadores es un <Define id="exceso-de-hilos">exceso de hilos</Define>. Para calcular, lo normal es tantos hilos como procesadores, contando los que quieran los demás programas. Si eso no se puede saber, es mejor que la espera acabe durmiéndose. Un cerrojo de tiquetes tiene el mismo problema, porque le da el turno a un hilo concreto que puede no estar en marcha <F id="mckenney-2026-perfbook" en="§7.3.2, p. 133 del PDF" />.
+
+## Errores en los que nadie espera
+
+<Desarrolla tema="violaciones-de-atomicidad-y-de-orden" />
+
+En 2008, Shan Lu y otros tres investigadores estudiaron 105 errores de concurrencia que se habían corregido en MySQL, Apache, Mozilla y OpenOffice. Solo 31 eran interbloqueos <F id="03-libro-2023-ostep-32-threads-bugs" en="§32.1, pp. 1 y 2" />. De los otros 74, el 97 % eran de dos clases <F id="03-libro-2023-ostep-32-threads-bugs" en="§32.2, p. 5" />.
+
+La primera es la violación de atomicidad, una <T id="condicion-de-carrera">condición de carrera</T> de las más corrientes. Alguien hace dos cosas seguidas y da por hecho que nadie se va a meter en medio. Esta sala tiene mil asientos, y sus dos funciones están bien protegidas:
+
+<Codigo ejemplo="patologias-concurrentes/sin-bloqueo" archivo="taquilla.cpp" region="sala" />
+
+Cuatro taquillas, cada una en un hilo, venden hasta que no quedan:
+
+<Codigo ejemplo="patologias-concurrentes/sin-bloqueo" archivo="taquilla.cpp" region="taquilla" />
+
+<Salida ejemplo="patologias-concurrentes/sin-bloqueo" paso="taquilla" />
+
+Quedaba un asiento, dos taquillas preguntaron, a las dos les dijeron que sí y vendieron las dos.
+
+<Predice id="lo-ve-el-detector" pregunta="¿Qué dirá ThreadSanitizer de este programa?">
+  <Opcion>Que hay una carrera de datos en `libres`</Opcion>
+  <Opcion>Que los cerrojos se piden en distinto orden</Opcion>
+  <Opcion correcta>Nada</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="patologias-concurrentes/sin-bloqueo" paso="taquilla-vigilada" />
+
+Se siguen vendiendo asientos de más, y no hay ningún aviso.
+
+  </Respuesta>
+</Predice>
+
+El detector busca dos accesos a la misma variable sin nada que los ordene, y aquí todos van con el cerrojo cogido. Que la pregunta y la venta tenían que ir juntas solo lo sabe quien escribió el programa. La cura es una función que haga las dos cosas en la misma visita:
+
+<Codigo ejemplo="patologias-concurrentes/sin-bloqueo" archivo="taquilla.cpp" region="junta" />
+
+<Salida ejemplo="patologias-concurrentes/sin-bloqueo" paso="junta" />
+
+Con los atómicos pasa algo parecido. El bucle de <T id="comparar-e-intercambiar">comparar e intercambiar</T> de <C id="exclusion-mutua" /> comprueba que la variable vale lo mismo que antes, y de ahí deduce que nadie la ha tocado. Otro hilo pudo cambiarla y dejarla como estaba. Es el <T id="problema-aba">problema ABA</T>. A un contador le da igual, porque un 5 vale tanto como otro. Si es la dirección de un nodo que se ha liberado y se ha vuelto a usar, ya no da igual, y de eso trata buena parte de <C id="sin-cerrojos" />.
+
+La segunda clase es la violación de orden. Se da por hecho que algo ocurre antes que otra cosa, y nada obliga a que sea así.
+
+<Codigo ejemplo="patologias-concurrentes/sin-bloqueo" archivo="arranque.cpp" region="servicio" />
+
+Los campos de un objeto se construyen en el orden en que están declarados. `hilo` va el primero, y en cuanto se construye, el hilo empieza a correr. `puerto` recibe su valor después. Lo hemos ejecutado mil veces, pidiendo siempre el puerto 25:
+
+<Salida ejemplo="patologias-concurrentes/sin-bloqueo" paso="arranque" />
+
+Este sí lo ve ThreadSanitizer, porque un hilo lee `puerto` y otro lo escribe sin que nada los ordene:
+
+<Salida ejemplo="patologias-concurrentes/sin-bloqueo" paso="arranque-vigilado" />
+
+Aquí basta con declarar `hilo` el último. Así se construye cuando los demás campos ya están, y se destruye el primero, que también hace falta, porque su destructor espera a que el hilo acabe. Si lo que hay que esperar lo hace otro hilo, se necesita una variable de condición o un cerrojo de cuenta atrás, los de <C id="esperar-y-avisar" />.
+
+## Memoria cerca y memoria lejos
+
+<Desarrolla tema="numa" />
+
+Todo lo anterior se ha podido provocar en un portátil. Hay un problema que no, y conviene saber que existe antes de llevar un programa a un servidor.
+
+En una máquina con varios procesadores en la placa, cada uno tiene su propia memoria al lado y llega a la de los otros por un enlace más largo. Es <T id="numa">NUMA</T>, y en <C id="medir-la-memoria" /> está cómo se reparten las páginas. Para los hilos cambia tres cosas:
+
+- Lo que cuesta una línea que va y viene. Entre dos núcleos de procesadores distintos tarda más, así que los contadores juntos y los cerrojos muy pedidos salen peor.
+- Quién entra. Al soltar un cerrojo que gira, el primero que se entera es el vecino. Si dos hilos cercanos lo quieren todo el tiempo, se lo pueden ir pasando y dejar fuera a los que están lejos <F id="mckenney-2026-perfbook" en="§7.1.3 y figura 7.8, pp. 127 y 128 del PDF" />.
+- Dónde quedan los datos. Linux pone cada página en el <Epi c="implementacion">nodo del procesador que la toca primero</Epi> <F id="03-especificacion-2025-kdoc-mm_numa" en="«local allocation»" />. Si un solo hilo prepara toda la tabla, los demás trabajan luego con memoria lejana.
+
+En esta máquina no se puede medir ninguna de las tres:
+
+<Salida ejemplo="medir-la-memoria/nodos-y-zonas" paso="nodos" />
+
+Hay un nodo y todos los procesadores están en él. Cualquier número que diéramos aquí sobre NUMA sería inventado. Lo que se puede hacer es escribir el programa pensando en ello. Que cada hilo prepare sus datos, que los contadores estén separados y que no haya un cerrojo por el que pasen todos ya era bueno con un nodo.
+
+## Por dónde empezar
+
+<Desarrolla tema="como-se-diagnostica" />
+
+Un programa ha dejado de avanzar, o va mucho más despacio de lo que debería. Antes de mirar el código, mira en qué se les va el tiempo a los hilos. Linux tiene en `/proc` un archivo por hilo que se llama `schedstat`. El primer número son los nanosegundos que ha estado en un procesador, y el segundo, los que ha pasado en la cola esperando que le dieran uno. El resto del tiempo ha estado dormido.
+
+<Codigo ejemplo="patologias-concurrentes/estado" archivo="mira.py" region="mira" />
+
+Hemos escrito cuatro programas enfermos y los hemos mirado así durante dos segundos. Los dos primeros ya los conoces. En `un-cerrojo`, ocho hilos se pasan el tiempo pidiendo el mismo mutex, y en `demasiados`, otros ocho se esperan en una barrera que gira. Cada programa tiene cuatro procesadores.
+
+<Salida ejemplo="patologias-concurrentes/estado" paso="mira" />
+
+En el interbloqueo no se mueve nadie. Con un solo cerrojo para todos, los hilos también pasan dormidos más de la mitad del tiempo, pero entre unos y otros algo trabajan. En los otros dos no duerme ninguno. El bloqueo vivo pasa más tiempo en marcha que en la cola, y donde sobran hilos es al revés.
+
+A partir de ahí, este es el orden en el que conviene preguntar:
+
+1. ¿Están todos dormidos y no gastan nada? Mira las pilas con `gdb`, como al principio. Si dos esperan cerrojos que se han cogido el uno al otro, es un interbloqueo. Si esperan un aviso que nadie va a dar, el problema es de <C id="esperar-y-avisar" />.
+2. ¿Gastan todo el procesador y no sale nada? Cuenta los intentos fallidos. Si no paran de crecer, es un bloqueo vivo. Si no hay reintentos, compara el número de hilos con el de procesadores y prueba con menos.
+3. ¿Avanza, y alguno se queda atrás? Cuenta las entradas de cada hilo por separado.
+4. ¿Va peor cuantos más hilos? Con hilos dormidos, busca el cerrojo en el que están casi todos. Si no hay cerrojos, separa los datos de cada hilo y mide otra vez.
+5. ¿Acaba, y el resultado está mal? Pásale ThreadSanitizer. Si no dice nada, busca los sitios en los que se pregunta algo y se actúa después.
+
+Y aunque funcione, pásale el detector con las pruebas de siempre. Un orden invertido se arregla mucho mejor un martes por la mañana que con el programa colgado.
+
+Para nada de esto hacen falta permisos de administrador ni leer los <T id="contador-del-procesador" adelanto="Un registro que lleva la cuenta de algo que pasa en el núcleo, como los ciclos o los fallos de caché.">contadores del procesador</T>, que llegarán en <C id="perfilar" />. Casi todo se reduce a mirar las pilas, contar por hilo y repetir la medida con más hilos y con menos.
+
+## Ejercicios
+
+<Ejercicio id="quien-esta-en-la-vuelta" titulo="Quién está en la vuelta" tipo="lapiz">
+
+Un programa se ha parado. De las pilas sale esto:
+
+| Hilo | Tiene | Espera |
+| ---- | ----- | ------ |
+| P    | A     | B      |
+| Q    | B, D  | C      |
+| R    | C     | D      |
+| S    |       | A      |
+
+1. Dibuja el grafo de espera. ¿Qué hilos están en la vuelta?
+2. ¿Bastaría con que desapareciera P para que siguieran los demás?
+3. Q cogió B, luego D y luego pidió C. R cogió C y luego pidió D. P cogió A y luego pidió B. Busca un orden de los cuatro cerrojos en el que solo haya que cambiar uno de los tres hilos.
+
+<Pista>
+
+En la segunda, sigue las flechas desde Q sin pasar por P.
+
+</Pista>
+
+<Solucion>
+
+1. Q espera C, que lo tiene R, y R espera D, que lo tiene Q. La vuelta es de Q y R. P espera a Q y S espera a P, y los dos están fuera.
+2. No. Se liberaría A, y seguiría S. Q y R seguirían igual.
+3. A, B, C, D. P ya lo cumple, y R también. Q tiene que pedir C antes que D. También vale A, B, D, C, y entonces el que cambia es R.
+
+</Solucion>
+</Ejercicio>
+
+<Ejercicio id="la-misma-cuenta" titulo="De Ana a Ana" tipo="codigo">
+
+Alguien llama a `por_orden(ana, ana, 5)`.
+
+1. ¿Qué hace el programa? ¿Cuántos hilos hacen falta para que pase?
+2. ¿Se salva `con_scoped`?
+3. ¿Y `sin_cerrojos`?
+4. Arréglalo.
+
+<Pista>
+
+Escribe qué cerrojo es `primera` y cuál es `segunda`.
+
+</Pista>
+
+<Solucion>
+
+1. `std::less` dice que no, así que `primera` coge `a.cerrojo` y `segunda` pide `de.cerrojo`, que es el mismo. Con un hilo basta para quedarse parado.
+2. No. Coge el cerrojo, prueba con el mismo, lo encuentra cogido, lo suelta y vuelve a empezar. Es un bloqueo vivo de un solo hilo, y si miras el procesador verás que no descansa. Con otra biblioteca podría pasar otra cosa, porque la norma prohíbe pedir un `std::mutex` que ya se tiene, también con `try_lock` <F id="07-spec-2026-wg21-cpp26-n5050" en="§32.6.4.2.1, párrs. 6 y 14" />.
+3. Sí. Resta cinco, suma cinco y acaba.
+4. Con una línea al principio, `if (&de == &a) return;`. Ordenar por dirección supone que las dos cuentas son distintas, y hay que comprobarlo.
+
+</Solucion>
+</Ejercicio>
+
+<Ejercicio id="solo-por-turno" titulo="¿Basta con hacer cola?" tipo="codigo">
+
+El último plan de los filósofos junta dos cosas, los palillos numerados y el orden de llegada. Añade a `filosofos.py` dos planes más. En uno, todos empiezan por la izquierda y cada palillo se da por orden de llegada. En el otro hay una silla menos, y también por orden de llegada.
+
+1. Antes de ejecutarlo, di cuál de los dos se puede quedar parado.
+2. ¿Puede ayunar alguien en el primero?
+3. ¿Qué arregla cada una de las dos cosas?
+
+<Pista>
+
+`informe` ya sabe hacerlo. Solo hay que llamarla con `por_turno=True` y con el plan `izquierda`.
+
+</Pista>
+
+<Solucion>
+
+1. El primero. La cola decide a quién se le da un palillo cuando queda libre, y si los cinco tienen el izquierdo no va a quedar libre ninguno.
+2. No, y es la misma tabla la que lo dice, con un sí en «se paran» y un no en «uno ayuna». Mientras no se paren, a cada uno le llega su turno.
+3. El orden o la silla de menos impiden que se paren todos. La cola impide que se quede fuera uno. El plan de la silla sale con tres noes, como el de los numerados.
+
+</Solucion>
+</Ejercicio>
+
+<Ejercicio id="la-misma-espera" titulo="La misma espera para los dos" tipo="codigo">
+
+En `pasillo.cpp`, el que falla espera un tiempo al azar entre 0 y 8000 tics. Prueba otras dos esperas y compara las tablas:
+
+1. Los dos esperan 1000 tics fijos.
+2. Solo espera uno de los dos, 8000 tics.
+
+¿Cuántas citas se resuelven en diez intentos o menos? ¿Qué parte de la cura era el azar?
+
+<Pista>
+
+Mira cuánto tiempo está suelto cada cerrojo, antes y ahora.
+
+</Pista>
+
+<Solucion>
+
+En las dos pruebas, casi todas. Al ejecutarlas nos han salido entre 988 y 1000 de cada mil.
+
+Con la primera, el cerrojo se queda libre 1000 tics, y al otro le basta con llegar un poco descolocado para cogerlo. En una máquina de verdad los dos hilos nunca van exactamente iguales. Lo que hacía daño era volver a cogerlo enseguida. El azar hace falta cuando nada los descoloca, y sale tan barato que se pone siempre.
+
+La segunda rompe la simetría sin suerte ninguna. Uno insiste y el otro cede. Funciona muy bien con dos, y con muchos el que cede puede acabar sin comer.
+
+</Solucion>
+</Ejercicio>
+
+<Ejercicio id="hermanos-de-nucleo" titulo="Contadores en el mismo núcleo" tipo="codigo">
+
+En esta máquina, los procesadores 0 y 8 son dos hilos hardware del mismo núcleo. En `medir.cpp`, cambia `quedate_en(yo)` por `quedate_en(8 * yo)` y mide con uno y con dos hilos.
+
+1. Antes de ejecutarlo, di qué esperas en la columna de las casillas juntas. Los dos hilos usan la misma L1, así que la línea no tiene que ir a ningún sitio.
+2. ¿Qué dice la columna de las separadas?
+3. ¿Es buena idea poner en el mismo núcleo a dos hilos que comparten datos, para que la línea no viaje?
+
+<Pista>
+
+En la tabla del texto, dos hilos en núcleos distintos tardaban unas 4 veces más con las casillas juntas.
+
+</Pista>
+
+<Solucion>
+
+1. Con las dos juntas nos ha salido 3,0. Es algo menos que entre dos núcleos, y mucho más que 1. Que la línea no salga de la L1 no basta para que dos hilos escriban en ella sin estorbarse.
+2. Entre 1,1 y 1,2. Es lo que se quitan el uno al otro por repartirse el núcleo.
+3. Para este programa, no. Separar las casillas cuesta 128 bytes en vez de 16 y deja a cada hilo casi como si estuviera solo. Juntar los hilos solo cambia un problema grande por otro un poco menor.
+
+</Solucion>
+</Ejercicio>
+
+<Ejercicio id="pon-nombre" titulo="Ponle nombre" tipo="diseno">
+
+Di qué le pasa a cada programa, qué mirarías para estar seguro y cómo lo curarías.
+
+1. Un servidor se queda sin contestar una vez al mes. Cuando pasa, no gasta procesador. Al reiniciarlo va bien.
+2. Un programa que tarda 10 segundos con ocho hilos en un portátil tarda dos minutos en un contenedor al que le han dado dos procesadores.
+3. Una caché comprueba si tiene una página y, si está, la lee. Dos veces por semana lee una que ya no está. ThreadSanitizer no dice nada.
+4. En un programa con un hilo que escribe el registro de sucesos y treinta que atienden peticiones, el registro va cada vez más atrasado. Todos usan el mismo mutex.
+
+<Solucion>
+
+1. Parece un interbloqueo que necesita una coincidencia rara. Hay que sacar las pilas de todos los hilos la próxima vez, antes de reiniciarlo. Mientras tanto, las pruebas con ThreadSanitizer pueden encontrar el orden invertido sin esperar un mes. Se cura con un orden o con `scoped_lock`.
+2. Exceso de hilos, y alguna espera que gira. En la tabla de los estados no habría casi nadie dormido y sí mucho tiempo en la cola. Se cura con tantos hilos como procesadores le han dado, o con esperas que duerman.
+3. Una violación de atomicidad. Entre la comprobación y la lectura otro hilo la ha echado. Hay que mirar si las dos cosas se hacen con el cerrojo cogido una sola vez, y hacer que sea así.
+4. Inanición. Hay que contar cuántas veces entra cada hilo. Se puede poner un cerrojo justo, y es mejor que los treinta no pasen por ese mutex y le dejen los mensajes en una cola.
+
+</Solucion>
+</Ejercicio>

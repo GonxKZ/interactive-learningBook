@@ -1,0 +1,38 @@
+{
+  "id": "traits-y-sfinae/usar",
+  "huella": "cc9dd0b6b5b1369714796bec25ed98c3b26ffb27042be652859af39c52c2080f",
+  "huellas": {
+    "manifiesto": "96df16f4d3d5c562ca3a1ba3f568c2b8f1354e4a41408451851e1f0303b02123",
+    "archivos": [
+      {
+        "nombre": "copiar.cpp",
+        "huella": "6e068f0c75d9844249042b3912c6ad3d0833fde7bf55744c8a3271c96b0dcedb"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T13:09:07.958Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "copiar",
+      "orden": "g++ -std=c++23 -Wall -Wextra copiar.cpp -o copiar && ./copiar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "de una vez\nuno a uno\n6 Eva\n",
+      "errores": ""
+    },
+    {
+      "id": "copiar-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra copiar.cpp -o copiar && ./copiar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "de una vez\nuno a uno\n6 Eva\n",
+      "errores": ""
+    }
+  ]
+}

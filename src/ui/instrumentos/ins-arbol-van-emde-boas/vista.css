@@ -1,0 +1,353 @@
+@layer componentes {
+  /*
+   * Un número de cuatro bits son dos mitades. La de la izquierda dice la columna y la de la derecha, la fila. Encima de
+   * cada columna va su casilla del resumen, que dice si en ella hay algo. Los redondeles son las paradas de la búsqueda.
+   */
+  .veb {
+    display: grid;
+    gap: var(--e2);
+    grid-template-columns: minmax(0, 1fr);
+    align-content: space-between;
+    /* Un número entero de píxeles, para que ningún renglón empiece a medio píxel. */
+    font: 0.75rem / 0.9375rem var(--letra-interfaz);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .veb.banco__desliza {
+    /* Con menos, en un teléfono dos historias llenan justo una página y la tira se queda partida. */
+    min-block-size: min(17.5rem, var(--alto-de-dibujo) + 2 * var(--contorno));
+    max-block-size: calc(var(--alto-de-dibujo) + 2 * var(--contorno));
+  }
+
+  .veb b {
+    font-weight: var(--peso-fuerte);
+  }
+
+  .veb code {
+    font-size: 0.75rem;
+  }
+
+  .veb [data-pieza]:is([data-senalada], [data-elegida], [data-vecina]) {
+    outline-offset: -1.5px;
+  }
+
+  /* — El árbol ——————————————————————————————————————————————————————————————— */
+
+  .veb-arbol {
+    display: grid;
+    gap: 0.25rem;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .veb :is(.veb-raiz, .veb-resumen, .veb-grupo) {
+    box-shadow: inset 0 0 0 var(--trazo) var(--linea-firme);
+  }
+
+  .veb [data-pasa]:is(.veb-raiz, .veb-resumen, .veb-grupo) {
+    box-shadow: inset 0 0 0 2px var(--tinta);
+  }
+
+  /* Los bits van en una etiqueta más alta que la letra. Todo lo del renglón se apoya en la misma línea. */
+  .veb-raiz {
+    display: flex;
+    flex-wrap: wrap;
+    align-content: center;
+    align-items: baseline;
+    gap: 0.25rem var(--e3);
+    min-block-size: 2rem;
+    padding: 0.25rem 0.5rem;
+  }
+
+  .veb-raiz b {
+    display: inline-block;
+    padding-inline: 0.1875rem;
+  }
+
+  .veb-raiz b[data-sale] {
+    background: var(--acento);
+    color: var(--papel);
+  }
+
+  .veb-mitades {
+    margin-inline-start: auto;
+    white-space: pre;
+  }
+
+  .veb-mitades > code + code {
+    margin-inline-start: 0.1875rem;
+  }
+
+  .veb-paradas {
+    display: inline-flex;
+    gap: 0.125rem;
+  }
+
+  .veb-paradas > i {
+    display: inline-grid;
+    place-items: center;
+    block-size: 0.9375rem;
+    min-inline-size: 0.9375rem;
+    border-radius: 50%;
+    background: var(--tinta);
+    color: var(--papel);
+    font-size: 0.6875rem;
+    font-style: normal;
+    font-weight: var(--peso-fuerte);
+  }
+
+  .veb-raiz > .veb-paradas {
+    min-inline-size: 0.9375rem;
+  }
+
+  .veb-rotulo {
+    display: flex;
+    align-items: center;
+    gap: var(--e1);
+    min-block-size: 0.9375rem;
+    padding-block-start: 0.25rem;
+    color: var(--tinta-secundaria);
+  }
+
+  /* El resumen y los grupos comparten las cuatro columnas. La última es para los bits de cada fila. */
+  .veb :is(.veb-resumen, .veb-grupos) {
+    display: grid;
+    gap: 0.25rem;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin-inline-end: 1.375rem;
+  }
+
+  .veb-resumen {
+    gap: 0.25rem;
+  }
+
+  .veb-resumen > span {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: baseline;
+    gap: 0 0.375rem;
+    /* Por dentro de la raya que rodea el resumen, sin salirse de su columna. */
+    margin: 3px;
+    padding-block: 0.25rem;
+    color: var(--tinta-secundaria);
+  }
+
+  .veb-resumen > [data-con-algo] {
+    background: var(--papel-hundido);
+    color: var(--tinta);
+    font-weight: var(--peso-fuerte);
+  }
+
+  .veb-resumen > [data-elegido] {
+    background: var(--acento);
+    color: var(--papel);
+  }
+
+  .veb-resumen > [data-elegido] > code {
+    background: none;
+    color: inherit;
+  }
+
+  .veb-grupos {
+    position: relative;
+  }
+
+  .veb-grupo {
+    display: grid;
+    gap: 2px;
+    padding: 0.25rem;
+  }
+
+  .veb-nombre {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    min-block-size: 0.9375rem;
+  }
+
+  .veb-dentro {
+    position: absolute;
+    inset-block: 0 0.25rem;
+    inset-inline-start: calc(100% + 0.25rem);
+    display: grid;
+    gap: 2px;
+    align-content: end;
+    color: var(--tinta-secundaria);
+  }
+
+  .veb-dentro > code {
+    display: grid;
+    white-space: nowrap;
+    align-items: center;
+    block-size: 1.25rem;
+    padding: 0;
+    background: none;
+  }
+
+  /* — Los números ———————————————————————————————————————————————————————————— */
+
+  .veb-numero {
+    display: grid;
+    place-items: center;
+    block-size: 1.25rem;
+    color: var(--tinta-secundaria);
+    box-shadow: inset 0 0 0 1px var(--linea);
+  }
+
+  .veb-numero[data-como='esta'] {
+    background: var(--tinta-secundaria);
+    color: var(--papel);
+    font-weight: var(--peso-fuerte);
+    box-shadow: none;
+  }
+
+  /* El menor de todos no está en su grupo: se ha quedado en el árbol entero. */
+  .veb-numero[data-como='arriba'] {
+    box-shadow: none;
+    outline: 1px dashed var(--tinta-secundaria);
+    outline-offset: -1px;
+  }
+
+  .veb-numero[data-x] {
+    box-shadow:
+      inset 0 0 0 2px var(--papel),
+      0 0 0 2px var(--acento);
+  }
+
+  .veb-numero[data-sale] {
+    background: var(--acento);
+    color: var(--papel);
+  }
+
+  /* — El array ——————————————————————————————————————————————————————————————— */
+
+  .veb[data-forma='array'] {
+    grid-template-rows: 1fr auto;
+  }
+
+  .veb-array {
+    display: grid;
+    align-content: center;
+    min-block-size: 10rem;
+  }
+
+  .veb-array > svg {
+    inline-size: 100%;
+    block-size: auto;
+    overflow: visible;
+  }
+
+  .veb-array path {
+    fill: none;
+    stroke: var(--tinta);
+    stroke-width: 1.5px;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .veb-casillas {
+    display: grid;
+    gap: 0.25rem 1px;
+    grid-template-columns: repeat(var(--cuantas), minmax(0, 1fr));
+    font-size: 0.6875rem;
+  }
+
+  .veb-casillas > .veb-numero {
+    block-size: 2rem;
+  }
+
+  .veb-casillas > [data-mirada]:not([data-sale]) {
+    box-shadow:
+      inset 0 -0.1875rem 0 0 var(--tinta),
+      inset 0 0 0 1px var(--linea);
+  }
+
+  /* — La cuenta —————————————————————————————————————————————————————————————— */
+
+  .veb-cuenta {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0 var(--e2);
+    min-block-size: 1.75rem;
+    border-block-start: var(--trazo) solid var(--linea-firme);
+  }
+
+  .veb-hechas {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--e1);
+  }
+
+  .veb-rayitas {
+    display: inline-flex;
+    gap: 2px;
+  }
+
+  .veb-rayitas:empty {
+    display: none;
+  }
+
+  .veb-rayitas > i {
+    inline-size: 0.25rem;
+    block-size: 0.625rem;
+    background: var(--tinta-secundaria);
+  }
+
+  /* — Según el sitio ————————————————————————————————————————————————————————— */
+
+  @container vista (inline-size <= 13rem) {
+    .veb .veb-casillas {
+      grid-template-columns: repeat(8, minmax(0, 1fr));
+    }
+
+    .veb .veb-array > svg {
+      display: none;
+    }
+
+    .veb .veb-raiz {
+      min-block-size: 3.5rem;
+      column-gap: var(--e1);
+    }
+
+    .veb .veb-cuenta {
+      min-block-size: 3rem;
+    }
+
+    /* Los bits de cada fila se quedan sin sitio. Los de cada columna siguen en el resumen. */
+    .veb .veb-dentro {
+      display: none;
+    }
+
+    .veb :is(.veb-resumen, .veb-grupos) {
+      column-gap: 2px;
+      margin-inline-end: 0;
+    }
+
+    .veb .veb-grupo {
+      padding-inline: 2px;
+    }
+
+    /* «algo», en negrita, ocupa casi toda la columna. La raya de dentro del resumen mide dos píxeles. */
+    .veb .veb-resumen > span {
+      margin-inline: 2px;
+      padding-inline: 0;
+    }
+
+    /* Un grupo tiene hasta dos paradas y no caben en su renglón. Todos guardan sitio para el segundo. */
+    .veb .veb-nombre {
+      flex-wrap: wrap;
+      align-content: start;
+      gap: 0.125rem;
+      min-block-size: 2rem;
+    }
+
+    .veb .veb-nombre > .veb-paradas {
+      display: contents;
+    }
+
+    .veb .veb-nombre i {
+      margin-inline-start: auto;
+    }
+  }
+}

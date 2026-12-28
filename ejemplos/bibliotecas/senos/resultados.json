@@ -1,0 +1,73 @@
+{
+  "id": "bibliotecas/senos",
+  "huella": "6f387605c3e0cc55a346d0a30b35575d72bf96962cc560bb41fd3ea243d191b3",
+  "huellas": {
+    "manifiesto": "22cd88a18875cd8702d10de2d48d3af2027962d9b675ada254b547dfb6569086",
+    "archivos": [
+      {
+        "nombre": "senos.cu",
+        "huella": "d989c5f32e6f130d2dcb0d2d3ea8483b556b69c37b3c36a1d5c96c88c539e2f0"
+      },
+      {
+        "nombre": "reloj.h",
+        "huella": "937e0e86c16a498e704043cc2e3f92fc05c598fc9ed2ab815bccf8fc0219ca7d"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T11:06:20.361Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1398,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 40.93
+  },
+  "pasos": [
+    {
+      "id": "compilar",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 senos.cu -o senos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "medir",
+      "orden": "./senos > tabla.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "errores",
+      "orden": "awk -v RS= 'NR == 1' tabla.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "         peor, en ulp    peor, a secas           ms\nsinf              1.4          8.0e-08         8.20\n__sinf     12303662.5          3.5e-07         1.84\nexpf              1.9          2.5e-03         2.52\n__expf            8.0          1.1e-02         1.41\n",
+      "errores": ""
+    },
+    {
+      "id": "casos",
+      "orden": "awk -v RS= 'NR == 2' tabla.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "sinf(100000)        0.0357487984\n1024 / 2^127        6.01853108e-36\nexpf(1)             2.71828175\n2^-130 + 2^-130     1.46936794e-39\n",
+      "errores": ""
+    },
+    {
+      "id": "deprisa",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 --use_fast_math senos.cu -o deprisa && ./deprisa | awk -v RS= 'NR == 2'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "sinf(100000)        0.0429380164\n1024 / 2^127        0\nexpf(1)             2.71828175\n2^-130 + 2^-130     0\n",
+      "errores": ""
+    }
+  ]
+}

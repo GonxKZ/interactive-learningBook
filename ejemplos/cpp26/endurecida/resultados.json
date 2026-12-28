@@ -1,0 +1,41 @@
+{
+  "id": "cpp26/endurecida",
+  "huella": "7ba33c2d9b840d348840ddedacf19812b86aaaa379c01038cbf538501b9adce0",
+  "huellas": {
+    "manifiesto": "fc77f8df64d39174d7dc8c2fa8555d6ee5de811e6958379a6318cf80f53667b6",
+    "archivos": [
+      {
+        "nombre": "casos.cpp",
+        "huella": "bdebcef63fd47e1397b243ec7b6335acf223634b91f56b8c2a79f2f6d3d2f38c"
+      },
+      {
+        "nombre": "aparte.hpp",
+        "huella": "5c92f030e164a8c9bf71a25786ac2d9ddbf520673725448917b4f7e1e5ef10a9"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T15:25:32.412Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "sin",
+      "orden": "g++ -std=c++26 -Wall -Wextra -O2 casos.cpp -o casos && ./casos | expand -t 34 | tail -n 1",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "se paran 0 de 16\n",
+      "errores": ""
+    },
+    {
+      "id": "con",
+      "orden": "g++ -std=c++26 -Wall -Wextra -O2 -D_GLIBCXX_ASSERTIONS casos.cpp -o casos && ./casos | expand -t 34",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "vector      v[3] de 3             se para\nvector      front() vacío         se para\nvector      pop_back() vacío      se para\nstring      s[4] de 3             se para\nstring_view s[3] de 3             se para\nstring_view quitar 4 de 3         se para\narray       a[3] de 3             se para\nspan        s[3] de 3             se para\nspan        first(4) de 3         se para\ndeque       d[3] de 3             se para\nlist        front() vacía         se para\noptional    *o vacío              se para\nexpected    *e con un error       se para\nbitset      b[8] de 8             sigue\nvalarray    v[3] de 3             se para\nshared_ptr  p[3] de 3             se para\nse paran 15 de 16\n",
+      "errores": ""
+    }
+  ]
+}

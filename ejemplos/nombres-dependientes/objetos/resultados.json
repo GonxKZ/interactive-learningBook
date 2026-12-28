@@ -1,0 +1,74 @@
+{
+  "id": "nombres-dependientes/objetos",
+  "huella": "1c0b9f1ee2e85cd35bc6d13732106dcf060bb219b8bea2fa5ca3b52614f6caf8",
+  "huellas": {
+    "manifiesto": "404fab6fd78194799532fe1efa39cc1738154baf92896182239c1952dbc6084f",
+    "archivos": [
+      {
+        "nombre": "objetos.cpp",
+        "huella": "aff90108dd07b5076c9543239059131ee45611586869ddf3b904d751c2960626"
+      },
+      {
+        "nombre": "pintar.cpp",
+        "huella": "fc7ee27ab9a661024f2d390e28450181c7e631d926f41ca72b470c0997601d95"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T12:28:11.219Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "objetos",
+      "orden": "g++ -std=c++23 -Wall -Wextra objetos.cpp -o objetos && ./objetos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "7 3\n1\n",
+      "errores": ""
+    },
+    {
+      "id": "objetos-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra objetos.cpp -o objetos && ./objetos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "7 3\n1\n",
+      "errores": ""
+    },
+    {
+      "id": "funcion",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DFUNCION objetos.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "objetos.cpp: In function ‘int main()’:\nobjetos.cpp:14:12: error: no matching function for call to ‘aplicar(<unresolved overloaded function type>, std::vector<int, std::allocator<int> >&)’\n   14 |     aplicar(std::begin, notas);\n      |     ~~~~~~~^~~~~~~~~~~~~~~~~~~\nobjetos.cpp:14:12: note: there is 1 candidate\nobjetos.cpp:6:6: note: candidate 1: ‘template<class F, class Lista> auto aplicar(F, Lista&)’\n    6 | auto aplicar(F f, Lista& lista) { return f(lista); }\n      |      ^~~~~~~\nobjetos.cpp:6:6: note: template argument deduction/substitution failed:\nobjetos.cpp:14:12: note:   couldn’t deduce template parameter ‘F’\n   14 |     aplicar(std::begin, notas);\n      |     ~~~~~~~^~~~~~~~~~~~~~~~~~~\n"
+    },
+    {
+      "id": "funcion-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DFUNCION objetos.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "objetos.cpp:14:5: error: no matching function for call to 'aplicar'\n   14 |     aplicar(std::begin, notas);\n      |     ^~~~~~~\nobjetos.cpp:6:6: note: candidate template ignored: couldn't infer template argument 'F'\n    6 | auto aplicar(F f, Lista& lista) { return f(lista); }\n      |      ^\n1 error generated.\n"
+    },
+    {
+      "id": "pintar",
+      "orden": "g++ -std=c++23 -Wall -Wextra pintar.cpp -o pintar && ./pintar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "con marco, un círculo de 7\ncon marco, un recuadro\nun círculo de 8\ncon marco, un círculo de 9\n",
+      "errores": ""
+    },
+    {
+      "id": "pintar-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra pintar.cpp -o pintar && ./pintar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "con marco, un círculo de 7\ncon marco, un recuadro\nun círculo de 8\ncon marco, un círculo de 9\n",
+      "errores": ""
+    }
+  ]
+}

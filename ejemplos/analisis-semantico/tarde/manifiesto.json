@@ -1,0 +1,76 @@
+{
+  "id": "analisis-semantico/tarde",
+  "titulo": "Lo que no se comprueba hasta que se ejecuta",
+  "archivos": ["tarde.py", "tres.c", "vuelta.js"],
+  "determinista": true,
+  "pasos": [
+    {
+      "id": "tres-js",
+      "titulo": "JavaScript",
+      "orden": "node -p '\"tres\" * 2'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "NaN"
+        }
+      },
+      "limites": {
+        "segundos": 60
+      }
+    },
+    {
+      "id": "tres-python",
+      "titulo": "Python",
+      "orden": "python3 -c 'print(\"tres\" * 2)'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "trestres"
+        }
+      },
+      "limites": {
+        "segundos": 60
+      }
+    },
+    {
+      "id": "tres-c",
+      "titulo": "C",
+      "orden": "gcc -c tres.c",
+      "espera": {
+        "clase": "termina-con",
+        "codigo": 1
+      },
+      "limites": {
+        "segundos": 60
+      }
+    },
+    {
+      "id": "python",
+      "titulo": "Una función que falla a la segunda",
+      "orden": "python3 -u tarde.py 2>&1 | grep -v File",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "TypeError"
+        }
+      },
+      "limites": {
+        "segundos": 60
+      }
+    },
+    {
+      "id": "vuelta",
+      "titulo": "Una función que se guarda a sí misma",
+      "orden": "node vuelta.js 2>&1 | grep Error",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Maximum call stack"
+        }
+      },
+      "limites": {
+        "segundos": 60
+      }
+    }
+  ]
+}

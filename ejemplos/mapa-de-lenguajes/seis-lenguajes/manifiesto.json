@@ -1,0 +1,50 @@
+{
+  "id": "mapa-de-lenguajes/seis-lenguajes",
+  "titulo": "Sumar unas masas en seis lenguajes, y lo que queda en el disco",
+  "archivos": ["masas.c", "masas.cpp", "Masas.java", "masas.py", "masas.js", "masas.rs"],
+  "pasos": [
+    {
+      "id": "c",
+      "titulo": "C",
+      "orden": "clang -std=c23 -O2 -Wall -Wextra masas.c -o desde-c && ./desde-c",
+      "espera": { "clase": "exito", "salida": { "contiene": "4" } }
+    },
+    {
+      "id": "cpp",
+      "titulo": "C++",
+      "orden": "clang++ -std=c++23 -O2 -Wall -Wextra masas.cpp -o desde-cpp && ./desde-cpp",
+      "espera": { "clase": "exito", "salida": { "contiene": "4" } }
+    },
+    {
+      "id": "rust",
+      "titulo": "Rust",
+      "orden": "rustc --edition 2024 -O masas.rs -o desde-rust && ./desde-rust",
+      "espera": { "clase": "exito", "salida": { "contiene": "4, y la última está en 8" } }
+    },
+    {
+      "id": "java",
+      "titulo": "Java",
+      "orden": "javac Masas.java && java Masas",
+      "espera": { "clase": "exito", "salida": { "contiene": "4.0" } }
+    },
+    {
+      "id": "python",
+      "titulo": "Python",
+      "orden": "python3 masas.py",
+      "espera": { "clase": "exito", "salida": { "contiene": "4.0" } }
+    },
+    {
+      "id": "js",
+      "titulo": "JavaScript",
+      "orden": "node masas.js",
+      "espera": { "clase": "exito", "salida": { "contiene": "4" } }
+    },
+    {
+      "id": "disco",
+      "titulo": "Lo que han dejado los seis",
+      "orden": "for f in $(ls | grep -v '^masas[.]\\|[.]java$'); do printf '%-22s %s\\n' \"$f\" \"$(file -b \"$f\" | cut -d, -f1,2)\"; done",
+      "espera": { "clase": "exito", "salida": { "contiene": "Masas$Particula.class" } }
+    }
+  ],
+  "determinista": true
+}

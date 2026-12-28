@@ -1,0 +1,53 @@
+{
+  "id": "almacenes-de-hiperescala/aurora",
+  "huella": "886109f4098f7bc154efea1d0e1f1170cfa592dd274010f37094801e0ebd23a7",
+  "huellas": {
+    "manifiesto": "cc8ebd82875121eae2d10bd3982bf33b2e50bbcf07b2b7d5603fc31235075f05",
+    "archivos": [
+      {
+        "nombre": "viaja.py",
+        "huella": "c4d86a043f18a441a4f33ee396eb2f7aa42f8c87a584d56ba27283ee3607af73"
+      },
+      {
+        "nombre": "copias.py",
+        "huella": "e3a4ec6f54102695fca69a96b9bf383ff3a9f05f9404984b7e4cbc0ba70a2a31"
+      },
+      {
+        "nombre": "avanza.py",
+        "huella": "93471f3cb17eb56d8958b1956b92cf0bb7c68223a43dcdc9887402636acf96ea"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T13:46:08.365Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "viaja",
+      "orden": "python3 viaja.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "MB por la red              cuatro discos  seis copias\nfilas sueltas                     1261.1          9.0\nfilas seguidas                      25.1          9.0\n",
+      "errores": ""
+    },
+    {
+      "id": "copias",
+      "orden": "python3 copias.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "se caen                     3 copias, 2 y 2  6 copias, 4 y 3\nuna copia                     lee y escribe    lee y escribe\ndos copias                             nada    lee y escribe\nuna zona                      lee y escribe    lee y escribe\nuna zona y otra copia                  nada         solo lee\nuna zona y otras dos                   nada             nada\n",
+      "errores": ""
+    },
+    {
+      "id": "avanza",
+      "orden": "python3 avanza.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  7.9 ms  en cuatro copias  4  completo hasta  4  vale hasta  4  Ana\n  8.2 ms  en cuatro copias  5  completo hasta  5  vale hasta  4\n  9.9 ms  en cuatro copias  6  completo hasta  6  vale hasta  4\n 11.8 ms  en cuatro copias  7  completo hasta  7  vale hasta  7  Blas\n 13.2 ms  en cuatro copias  9  completo hasta  8  vale hasta  7\n 15.2 ms  en cuatro copias 11  completo hasta 10  vale hasta  7\n 15.4 ms  en cuatro copias 12  completo hasta 12  vale hasta 12  Carla\n 15.7 ms  en cuatro copias 13  completo hasta 13  vale hasta 12\n 20.8 ms  en cuatro copias 14  completo hasta 14  vale hasta 12\n",
+      "errores": ""
+    }
+  ]
+}

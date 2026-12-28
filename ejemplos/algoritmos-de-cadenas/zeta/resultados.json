@@ -1,0 +1,29 @@
+{
+  "id": "algoritmos-de-cadenas/zeta",
+  "huella": "eaf00bf4c314bfda597e9ec57c593622365ba362d665b8a7e211a161d2527ff9",
+  "huellas": {
+    "manifiesto": "0cc477ccf91534d4e64af9ba8c63d05ed1b9d6d763983141405363ba74ef479b",
+    "archivos": [
+      {
+        "nombre": "zeta.cpp",
+        "huella": "e6319d3988291b7e6abb3e67f61024c9eb5cc3ffda32fcd72f15c5326102f72d"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T15:01:41.564Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "zeta",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 zeta.cpp -o zeta && ./zeta",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": " a b a c a b a b | a b a c a b a c a b a b a c a b a b\n 0 0 1 0 3 0 2 0 0 7 0 1 0 8 0 1 0 3 0 8 0 1 0 3 0 2 0\nestá en la posición 4\nestá en la posición 10\n27 letras, 47 comparaciones\n1000 letras, 999 comparaciones\n",
+      "errores": ""
+    }
+  ]
+}

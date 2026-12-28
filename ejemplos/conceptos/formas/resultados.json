@@ -1,0 +1,90 @@
+{
+  "id": "conceptos/formas",
+  "huella": "5a5adc6f7469a964bcf6be021ff9951cb4e1114907a0116492232f65d7a3a0f1",
+  "huellas": {
+    "manifiesto": "d426a4919adad388e0880297b76b0c87cf5393f68f73331dbc6e645cc8b7ff2b",
+    "archivos": [
+      {
+        "nombre": "formas.cpp",
+        "huella": "0cba46fbcd05de2b5baef7f6eaf51563297a4501e79ab7c3d3f88627b950287a"
+      },
+      {
+        "nombre": "dos-huecos.cpp",
+        "huella": "ff177a2b7bf8962d929e004857085fb324827f7d28f4a092c38cb3c8fa18d46e"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T14:27:32.435Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "formas",
+      "orden": "g++ -std=c++23 -Wall -Wextra formas.cpp -o formas && ./formas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "14 14 14 14\n2\n",
+      "errores": ""
+    },
+    {
+      "id": "formas-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra formas.cpp -o formas && ./formas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "14 14 14 14\n2\n",
+      "errores": ""
+    },
+    {
+      "id": "con-double",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DCON_DOUBLE formas.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "formas.cpp: In function ‘int main()’:\nformas.cpp:22:43: error: deduced initializer does not satisfy placeholder constraints\n   22 |     std::integral auto mitad = doble_a(7) / 4.0;\n      |                                ~~~~~~~~~~~^~~~~\nformas.cpp:22:43: note: constraints not satisfied\nIn file included from formas.cpp:1:\n/usr/include/c++/15/concepts:109:13:   required for the satisfaction of ‘integral<auto [requires std::integral<<placeholder>, >]>’ [with auto [requires std::integral<<placeholder>, >] = double]\n/usr/include/c++/15/concepts:109:24: note: the expression ‘is_integral_v<_Tp> [with _Tp = double]’ evaluated to ‘false’\n  109 |     concept integral = is_integral_v<_Tp>;\n      |                        ^~~~~~~~~~~~~~~~~~\n"
+    },
+    {
+      "id": "con-double-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DCON_DOUBLE formas.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "formas.cpp:22:10: error: deduced type 'double' does not satisfy 'integral'\n   22 |     std::integral auto mitad = doble_a(7) / 4.0;\n      |     ~~~~~^~~~~~~~~~~~~\n/usr/lib/gcc/x86_64-linux-gnu/15/../../../../include/c++/15/concepts:109:24: note: because 'is_integral_v<double>' evaluated to false\n  109 |     concept integral = is_integral_v<_Tp>;\n      |                        ^\n1 error generated.\n"
+    },
+    {
+      "id": "dos-huecos",
+      "orden": "g++ -std=c++23 -Wall -Wextra dos-huecos.cpp -o dos-huecos && ./dos-huecos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "3\n",
+      "errores": ""
+    },
+    {
+      "id": "dos-huecos-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra dos-huecos.cpp -o dos-huecos && ./dos-huecos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "3\n",
+      "errores": ""
+    },
+    {
+      "id": "con-t",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DCON_T dos-huecos.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "dos-huecos.cpp: In function ‘int main()’:\ndos-huecos.cpp:13:30: error: no matching function for call to ‘suma_t(int, long int)’\n   13 |     std::println(\"{}\", suma_t(1, 2L));\n      |                        ~~~~~~^~~~~~~\ndos-huecos.cpp:13:30: note: there is 1 candidate\ndos-huecos.cpp:5:3: note: candidate 1: ‘template<class T>  requires  integral<T> T suma_t(T, T)’\n    5 | T suma_t(T a, T b) { return a + b; }\n      |   ^~~~~~\ndos-huecos.cpp:5:3: note: template argument deduction/substitution failed:\ndos-huecos.cpp:13:30: note:   deduced conflicting types for parameter ‘T’ (‘int’ and ‘long int’)\n   13 |     std::println(\"{}\", suma_t(1, 2L));\n      |                        ~~~~~~^~~~~~~\n"
+    },
+    {
+      "id": "con-t-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DCON_T dos-huecos.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "dos-huecos.cpp:13:24: error: no matching function for call to 'suma_t'\n   13 |     std::println(\"{}\", suma_t(1, 2L));\n      |                        ^~~~~~\ndos-huecos.cpp:5:3: note: candidate template ignored: deduced conflicting types for parameter 'T' ('int' vs. 'long')\n    5 | T suma_t(T a, T b) { return a + b; }\n      |   ^\n1 error generated.\n"
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "id": "futuros-y-pin/nadie",
+  "huella": "ab200376bf5809fe1b6836dd5672ccb65ff0496857c2d3f1480cafd02bb34263",
+  "huellas": {
+    "manifiesto": "5f44996a16f5d20357601c26b1b7383d69dd7cab47be66d0610e49bdf526fc2c",
+    "archivos": [
+      {
+        "nombre": "nadie.rs",
+        "huella": "df1a5e26bb4410921f3e90bd0144b1979973e3ed8af9b9a183394f69802e1dad"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T08:10:39.592Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "avisa",
+      "orden": "rustc --edition 2024 nadie.rs",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "warning: unused implementer of `Future` that must be used\n --> nadie.rs:6:5\n  |\n6 |     saluda();\n  |     ^^^^^^^^\n  |\n  = note: futures do nothing unless you `.await` or poll them\n  = note: `#[warn(unused_must_use)]` (part of `#[warn(unused)]`) on by default\n\nwarning: 1 warning emitted\n\n"
+    },
+    {
+      "id": "ejecutar",
+      "orden": "rustc --edition 2024 -A unused_must_use nadie.rs && ./nadie",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "main ha acabado\n",
+      "errores": ""
+    }
+  ]
+}

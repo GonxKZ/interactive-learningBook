@@ -1,0 +1,43 @@
+{
+  "id": "instanciacion/contar",
+  "titulo": "Una cuenta en cada copia",
+  "determinista": true,
+  "archivos": [
+    "contar.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "contar",
+      "titulo": "Seis llamadas con tres tipos, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra contar.cpp -o contar && ./contar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "3 2 1"
+        }
+      }
+    },
+    {
+      "id": "contar-clang",
+      "titulo": "Seis llamadas con tres tipos, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra contar.cpp -o contar && ./contar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "3 2 1"
+        }
+      }
+    },
+    {
+      "id": "nm",
+      "titulo": "Las funciones y los contadores que hay en el objeto",
+      "orden": "g++ -std=c++23 -c contar.cpp\nnm -C contar.o | grep veces",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "int veces<char>(char)"
+        }
+      }
+    }
+  ]
+}

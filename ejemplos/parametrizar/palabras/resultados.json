@@ -1,0 +1,38 @@
+{
+  "id": "parametrizar/palabras",
+  "huella": "5ec9e61f3bb3ef9b1aea84ddae8f7acdc75361e58505f7bc48d3f3cd3e73fc0b",
+  "huellas": {
+    "manifiesto": "4c891ad9ee574188c1915492e5abb95341e04d472b289c87d801e21b4cb6986e",
+    "archivos": [
+      {
+        "nombre": "palabras.cpp",
+        "huella": "f6e16b9c0773c959015a5ca4a47426c6743a3df60992af1bc1330b253412eabc"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T09:13:58.609Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "palabras",
+      "orden": "g++ -std=c++23 -Wall -Wextra palabras.cpp -o palabras && ./palabras",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "7\n",
+      "errores": ""
+    },
+    {
+      "id": "palabras-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra palabras.cpp -o palabras && ./palabras",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "7\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "id": "cpp26/emisores",
+  "huella": "ceb1d33351ebdda12af31467b812bf03b75c7d3ba33d14140e6f5448119f19b6",
+  "huellas": {
+    "manifiesto": "31ddd6ab2e66232544f3e44c663bb7d00c981c16e9c4bf55b19b832395485c67",
+    "archivos": [
+      {
+        "nombre": "emisores.hpp",
+        "huella": "740974f069fbeb14b6d88c2341c61ddf2dfe6135a27bcd83e9affd0a63839ada"
+      },
+      {
+        "nombre": "cadena.cpp",
+        "huella": "341297f05a6b38d11a75644b539966e397453a2e2c31b41c7518e5e418eb7f0c"
+      },
+      {
+        "nombre": "con-la-norma.cpp",
+        "huella": "037769734968c95c67b860b26c28db382e8e9d1ebad742ffa63f36a341278efc"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T15:26:13.182Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "gcc",
+      "orden": "g++ -std=c++26 -Wall -Wextra cadena.cpp -o cadena && ./cadena",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "todo preparado en el hilo de main\ncuento en otro hilo\n55, de vuelta en el hilo de main\ncuento en otro hilo\nen el hilo de main se recoge: demasiado\n",
+      "errores": ""
+    },
+    {
+      "id": "clang",
+      "orden": "clang++ -std=c++26 -Wall -Wextra cadena.cpp -o cadena && ./cadena",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "todo preparado en el hilo de main\ncuento en otro hilo\n55, de vuelta en el hilo de main\ncuento en otro hilo\nen el hilo de main se recoge: demasiado\n",
+      "errores": ""
+    },
+    {
+      "id": "con-la-norma",
+      "orden": "g++ -std=c++26 -fno-diagnostics-show-caret -c con-la-norma.cpp 2>&1 | grep error; exit 1",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "con-la-norma.cpp:6:24: error: ‘schedule’ is not a member of ‘ex’\ncon-la-norma.cpp:6:37: error: ‘get_parallel_scheduler’ is not a member of ‘ex’\ncon-la-norma.cpp:7:22: error: ‘then’ is not a member of ‘ex’\ncon-la-norma.cpp:8:21: error: ‘then’ is not a member of ‘ex’\ncon-la-norma.cpp:9:25: error: ‘std::this_thread’ has not been declared\n",
+      "errores": ""
+    }
+  ]
+}

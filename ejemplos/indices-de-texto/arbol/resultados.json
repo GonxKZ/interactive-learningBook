@@ -1,0 +1,41 @@
+{
+  "id": "indices-de-texto/arbol",
+  "huella": "db7290e92f708907800e539d72c131e43673226ba35455b3a1a4c8d7dac09fac",
+  "huellas": {
+    "manifiesto": "77598264ebf36d10871cb1ae99985ee5bd42b814a10e6984292f61524f0a995c",
+    "archivos": [
+      {
+        "nombre": "arbol.py",
+        "huella": "6b19d9cc309d5dd2f5eee4273871cd7e7d0b588211b51ebed44576ecd6a0204d"
+      },
+      {
+        "nombre": "forma.py",
+        "huella": "a0acbc4a0c25a1bc3bc90fe77b76efc742227e851bda94bb240e2bcabb113bd5"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T16:17:41.830Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "arbol",
+      "orden": "python3 arbol.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "$   ← 6\na\n    $   ← 5\n    ta\n        $   ← 3\n        ta$   ← 1\npatata$   ← 0\nta\n    $   ← 4\n    ta$   ← 2\n«ta» está en [2, 4]\n«ata» está en [1, 3]\n«tapa» está en ningún sitio\n\nnodos con 3000 letras\n  26 letras al azar   3901\n  4 letras al azar    4887\n  2 letras al azar    5991\n  todo aes            6001\n",
+      "errores": ""
+    },
+    {
+      "id": "forma",
+      "orden": "python3 forma.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "sa  6 5 3 1 0 4 2\nlcp 0 0 1 3 0 0 2\n$   ← 6\na\n    $   ← 5\n    ta\n        $   ← 3\n        ta$   ← 1\npatata$   ← 0\nta\n    $   ← 4\n    ta$   ← 2\nde 5000 textos al azar, sale el mismo árbol en 5000\n",
+      "errores": ""
+    }
+  ]
+}

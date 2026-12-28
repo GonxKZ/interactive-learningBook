@@ -1,0 +1,74 @@
+{
+  "id": "idiomas-de-cpp-y-rust/rapido",
+  "huella": "fe37df4fe25c51e62b4cb8ede7fd1c19eb829d256d08af0b5be21c04291e9a7f",
+  "huellas": {
+    "manifiesto": "46015069cb6367e22a140665b4909ec9882e8fbfb36fe6fbbc8016449dab330e",
+    "archivos": [
+      {
+        "nombre": "contar.hpp",
+        "huella": "85f537181dbb69091b55772d829460950a868f8d918df2a2c8bc2c9c0ce45a25"
+      },
+      {
+        "nombre": "emisor.hpp",
+        "huella": "4e993cff08bba6be6a31bac972298a104fdb052cba6b7d9724e64ab0fc1f27fe"
+      },
+      {
+        "nombre": "bufer.cpp",
+        "huella": "47ff596b71f27f869978709b0a25c0d7b9e862e2029a49ed138ee0de481fcf33"
+      },
+      {
+        "nombre": "crece.cpp",
+        "huella": "ced35737b8ca7eb35301f94eb63d58e350ceed8fbedd9a8b357068f62106a4f4"
+      },
+      {
+        "nombre": "corriente.cpp",
+        "huella": "8fba2c20e4f97fb82ff8e302f2be51ea3658332bbda0aeb5c41c69d91c31c137"
+      },
+      {
+        "nombre": "propio.cpp",
+        "huella": "8f0a2206cd98af04986e4a4b487272327746c0f1d75bd6fb821332d718492682"
+      },
+      {
+        "nombre": "usa.cpp",
+        "huella": "e01fe989e7da9ea0933ac69d161254b28f35d48511f6cea63ac8a8aebcec4f07"
+      },
+      {
+        "nombre": "compara.sh",
+        "huella": "75f4c3a1ab55b5c63aa9fdf66c11e4c09ec36d4d13ac9a7104a3407c33654026"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T09:31:03.085Z",
+  "herramientas": {
+    "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "bufer",
+      "orden": "g++ -std=c++23 -g -fsanitize=undefined -fno-sanitize-recover=undefined bufer.cpp -o bufer && ./bufer",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "bufer.cpp:14:29: runtime error: constructor call on misaligned address ‹A› for type 'struct Dentro', which requires 8 byte alignment\n‹A›: note: pointer points here\n 00 00 00  01 00 00 00 00 00 00 00  00 00 00 00 00 00 00 00  00 00 00 00 00 00 00 00  00 01 00 00 00\n              ^ \n"
+    },
+    {
+      "id": "crece",
+      "orden": "g++ -std=c++23 -c crece.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "crece.cpp: In constructor ‘Emisor::Emisor()’:\ncrece.cpp:24:34: error: static assertion failed\n   24 |     static_assert(sizeof(Dentro) <= sizeof(sitio));\n      |                   ~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~\ncrece.cpp:24:34: note: the comparison reduces to ‘(48 <= 16)’\ncrece.cpp:26:10: warning: placement new constructing an object of type ‘Emisor::Dentro’ and size ‘48’ in a region of type ‘std::byte [16]’ and size ‘16’ [-Wplacement-new=]\n   26 |     new (&sitio) Dentro;\n      |          ^~~~~~\ncrece.cpp:13:26: note: ‘Emisor::sitio’ declared here\n   13 |     alignas(8) std::byte sitio[16];\n      |                          ^~~~~\n"
+    },
+    {
+      "id": "compara",
+      "orden": "bash compara.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                nacen  peticiones  bytes por cada uno  instrucciones\nel de siempre  100248      100248                32,0            135\na la medida    100248           3                24,9             69\n",
+      "errores": ""
+    }
+  ]
+}

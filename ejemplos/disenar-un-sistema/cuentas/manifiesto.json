@@ -1,0 +1,56 @@
+{
+  "id": "disenar-un-sistema/cuentas",
+  "titulo": "Las cuentas de un servicio de fotos",
+  "archivos": [
+    "servicio.py",
+    "pagina.py",
+    "disponibilidad.py"
+  ],
+  "pasos": [
+    {
+      "id": "servicio",
+      "titulo": "Peticiones, red y discos",
+      "orden": "python3 servicio.py servicio",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "se guarda al año                4.6 PB"
+        }
+      }
+    },
+    {
+      "id": "maquinas",
+      "titulo": "Cuántas piezas hacen falta",
+      "orden": "python3 servicio.py maquinas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "discos, por las lecturas                        347.2"
+        }
+      }
+    },
+    {
+      "id": "pagina",
+      "titulo": "Cien fotos según de dónde salgan",
+      "orden": "python3 pagina.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "por la línea de casa, a 100 Mb/s     800.0 ms"
+        }
+      }
+    },
+    {
+      "id": "disponibilidad",
+      "titulo": "Piezas en serie y en paralelo",
+      "orden": "python3 disponibilidad.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "dos, y  10% de las veces a la vez    99.9899 %"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

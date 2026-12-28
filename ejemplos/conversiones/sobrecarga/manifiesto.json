@@ -1,0 +1,52 @@
+{
+  "id": "conversiones/sobrecarga",
+  "titulo": "La conversión decide a quién se llama",
+  "archivos": [
+    "anotar.cpp",
+    "rangos.cpp",
+    "llaves.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "anotar",
+      "titulo": "Compilar y ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra anotar.cpp -o anotar && ./anotar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "hecho: true"
+        }
+      }
+    },
+    {
+      "id": "rangos",
+      "titulo": "Un char, un bool y un float",
+      "orden": "g++ -std=c++23 -Wall -Wextra rangos.cpp -o rangos && ./rangos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "int\nint\ndouble"
+        }
+      }
+    },
+    {
+      "id": "largo",
+      "titulo": "Un long",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DLARGO rangos.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "call of overloaded ‘f(long int)’ is ambiguous"
+      }
+    },
+    {
+      "id": "llaves",
+      "titulo": "Con llaves",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c llaves.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "narrowing conversion"
+      }
+    }
+  ],
+  "determinista": true
+}

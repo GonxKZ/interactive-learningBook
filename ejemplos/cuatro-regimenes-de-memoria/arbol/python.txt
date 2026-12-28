@@ -1,0 +1,3 @@
+C, malloc y free: ./malloc 16
+Python: python3 arbol.py 16
+Python, sin buscar ciclos: python3 -c "import gc; gc.disable(); exec(open('arbol.py').read())" 16

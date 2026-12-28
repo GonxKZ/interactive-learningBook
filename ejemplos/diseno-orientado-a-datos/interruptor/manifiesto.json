@@ -1,0 +1,21 @@
+{
+  "id": "diseno-orientado-a-datos/interruptor",
+  "titulo": "Lo que dice un booleano que casi nunca cambia",
+  "archivos": [
+    "bits.py"
+  ],
+  "pasos": [
+    {
+      "id": "medir",
+      "titulo": "Diez mil fotogramas de un sí o no",
+      "orden": "python3 bits.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "640000"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

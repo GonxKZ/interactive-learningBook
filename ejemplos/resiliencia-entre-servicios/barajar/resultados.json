@@ -1,0 +1,29 @@
+{
+  "id": "resiliencia-entre-servicios/barajar",
+  "huella": "a8103a6e656b06f2e2d4efe734fe291a5d639b8ea7506728d83e4c9ff724db2d",
+  "huellas": {
+    "manifiesto": "df0d7248735d0feebd0c8f868d67a57d450f1f4190048753f831d9463c9cc7d1",
+    "archivos": [
+      {
+        "nombre": "barajar.py",
+        "huella": "d79ca0adf76d6fb3052c70321a48cc40e3f62c165c14f6159ac9ab4f6996bd3a"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:49:07.122Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "barajar",
+      "orden": "python3 barajar.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "ocho trabajadores, dos por cliente: 28 parejas\n  15 comparten 0\n  12 comparten 1\n   1 comparten 2\nRoute 53, cuatro de 2048: 730 862 190 080\nmil clientes, y el cliente 0 tumba a los suyos\ntrabajadores  por cliente  sin ninguno  con alguno menos\n           8            2           46               423\n          16            2            7               239\n          16            4            0               729\n          64            4            0               218\n",
+      "errores": ""
+    }
+  ]
+}

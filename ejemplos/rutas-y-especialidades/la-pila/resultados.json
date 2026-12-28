@@ -1,0 +1,43 @@
+{
+  "id": "rutas-y-especialidades/la-pila",
+  "huella": "ea133d9b7147c5e3f91a2715c9fd57892a20bb86dc524cbf31c00ceccb7b1d35",
+  "huellas": {
+    "manifiesto": "437f73cc30092dc88f987df2e621992f35b455314b6a8fa46daa13a50b6d09d9",
+    "archivos": [
+      {
+        "nombre": "limite.sh",
+        "huella": "ab7caa4c3e32f906ba050a343fe6bb3d8806eb5f0f94b36628cf94f4ac854f4c"
+      },
+      {
+        "nombre": "nada.c",
+        "huella": "2ad75d95660563887d8d3f1d0ae1dcf18c2379cbd83a5c72f5ab276351ee6949"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T15:11:04.032Z",
+  "herramientas": {
+    "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "readelf": "GNU readelf (GNU Binutils for Ubuntu) 2.46"
+  },
+  "pasos": [
+    {
+      "id": "limite",
+      "orden": "bash limite.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "8192\n",
+      "errores": ""
+    },
+    {
+      "id": "ejecutable",
+      "orden": "gcc -std=c23 nada.c -o nada && LC_ALL=C readelf -h nada | grep Type",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  Type:                              DYN (Position-Independent Executable file)\n",
+      "errores": ""
+    }
+  ]
+}

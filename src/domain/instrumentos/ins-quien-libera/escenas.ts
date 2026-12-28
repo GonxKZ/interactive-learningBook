@@ -27,8 +27,8 @@ export const escenarios: readonly [
       mirar('a'),
       hueco('3'),
     ]),
-    // Seis pasos sin ningún `free`, y otros seis si el lector pone los dos en los tres huecos.
-    horizonte: 12,
+    // Seis pasos sin ningún `free`. Al final caben dos papelitos, que son dos pasos, y la segunda vuelta con ellos.
+    horizonte: 16,
     fotogramas: [0, 2, 4, 6],
     prediccion: {
       pregunta: '¿Qué se queda sin liberar tal como está, sin ningún `free`?',
@@ -64,8 +64,8 @@ export const escenarios: readonly [
       guardarB,
       hueco('3'),
     ]),
-    // Siete pasos sin ningún `free`, y otros seis si el lector libera las tres variables en los huecos 2 y 3.
-    horizonte: 13,
+    // Siete pasos sin ningún `free`. Al final caben tres papelitos y la segunda vuelta, que gasta uno por el camino bueno.
+    horizonte: 18,
     fotogramas: [0, 3, 5, 7],
   },
 ];

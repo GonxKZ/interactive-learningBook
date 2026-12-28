@@ -1,0 +1,33 @@
+{
+  "id": "limites-del-recolector/ej-oyentes",
+  "titulo": "Ventanas que se quedan",
+  "archivos": [
+    "Oyentes.java",
+    "ConBaja.java"
+  ],
+  "pasos": [
+    {
+      "id": "fuga",
+      "titulo": "Con 64 MiB",
+      "orden": "javac Oyentes.java && java -Xmx64m Oyentes",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "no hay sitio para otra"
+        }
+      }
+    },
+    {
+      "id": "baja",
+      "titulo": "Dándose de baja",
+      "orden": "javac ConBaja.java && java -Xmx64m ConBaja",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "quedan 0 oyentes"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

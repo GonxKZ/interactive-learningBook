@@ -1,0 +1,41 @@
+{
+  "id": "lo-que-hace-el-compilador/longitud",
+  "huella": "1c4f1d8cf5d6454811b7892bf1d2b345965ebef599901f9bf2e626d8fcf992bf",
+  "huellas": {
+    "manifiesto": "9ce10697d1e7b8709bef7739dce03b57a58c41eda420c0809c11613f08e41d51",
+    "archivos": [
+      {
+        "nombre": "longitud.c",
+        "huella": "2682ffa5d06e168ff856cdf9884ecff72bb147045edc387c3eab8ffde41e4624"
+      },
+      {
+        "nombre": "contar.sh",
+        "huella": "295120caed0a36c7ef36fa054380136abe3519e3104c61901e54bacc11cdc68b"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T11:12:29.052Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "contar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 longitud.c -o longitud && sh contar.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                                10000        20000        40000\ncuenta_aes                      12737        25392        50706\ncambia                        8330842     32261622    127083186\ncambia_midiendo_una_vez          4600         9130        18194\n",
+      "errores": ""
+    },
+    {
+      "id": "espacio",
+      "orden": "./longitud \"Hola mundo\"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "hOLA0mundo\nhOLA0MUNDO\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "id": "herencia-multiple-y-rtti/flujos",
+  "titulo": "El diamante de la biblioteca estándar",
+  "archivos": [
+    "flujos.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Un std::iostream por dentro",
+      "orden": "g++ -std=c++23 -Wall -Wextra flujos.cpp -o flujos && ./flujos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "sí"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

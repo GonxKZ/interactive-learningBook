@@ -250,13 +250,13 @@ function igualdades({ igualdades: cuantas }: Estado, contexto: Contexto): readon
     x: number,
     [esta, recibe, da]: readonly ['t1' | 't2', Letra, Letra],
   ): readonly Solido[] => [
-    caja(pieza, pieza, [x, MESA, Z.igualdades], [11, MESA, 2.8], 'carton', {
+    caja(pieza, pieza, [x, MESA, Z.igualdades], [11.4, MESA, 2.8], 'carton', {
       aparte: [0, 0.5, 0],
       turno: 0.6,
       tono: 0.2,
       impresos: [letra('=', CUERPO, [-1.93, 0]), letra('->', DE_FLECHA, [1.95, 0])],
     }),
-    provisional(`${pieza}/${esta}`, pieza, esta, [x - 4.15, 2 * MESA, Z.igualdades], {
+    provisional(`${pieza}/${esta}`, pieza, esta, [x - 4.2, 2 * MESA, Z.igualdades], {
       ...SUBE,
       luz: luz(pieza),
     }),

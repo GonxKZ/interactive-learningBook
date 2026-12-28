@@ -654,7 +654,7 @@ export function abrirLibro(libro: HTMLElement): void {
   });
 
   // — Lo que mueve el navegador por su cuenta: enlaces, búsqueda y foco ——————————————
-  /** Mientras el foco lo pone el libro: ya está yendo a esa página, y con su hoja. */
+  /** Mientras el foco lo pone el libro, que ya sabe a qué página va. */
   let enfocando = false;
   document.addEventListener('click', (evento) => {
     if (evento.defaultPrevented || evento.button !== 0 || evento.metaKey || evento.ctrlKey || evento.shiftKey)
@@ -709,7 +709,10 @@ export function abrirLibro(libro: HTMLElement): void {
     vuelo?.acabar(cumplida(vuelo));
     const deOtroTamano = cambiaDeTamano || haCambiado();
     cambiaDeTamano = false;
+    // Si una lámina cambia de sitio, aquí se le devuelve el foco, y las páginas ya son otras. A cuál se va lo dice la marca.
+    enfocando = true;
     componer();
+    enfocando = false;
     if (buscado instanceof HTMLElement) soloElPrincipio(buscado);
     // La marca se queda como está: si se moviera al principio de la página nueva, girar el teléfono y
     // volver a girarlo iría llevando la lectura hacia atrás. La de una página en blanco solo sirve si todo ha cambiado

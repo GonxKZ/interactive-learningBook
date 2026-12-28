@@ -9,6 +9,8 @@
 export interface Vuelta {
   /** Mira si cabe todo y en cuántas hojas. Se llama al cambiar el texto, el tamaño o lo que se lee. */
   readonly medir: () => void;
+  /** Si se ve la hoja en la que se está. Al cambiar el texto de sitio, el navegador lo deja en la primera y no lo dice. */
+  readonly enSuHoja: () => boolean;
   /** Pasa a la hoja donde está algo de dentro del texto. */
   readonly irA: (donde: HTMLElement) => void;
   /** Olvida por dónde se iba. Se llama al dejar de leer: la próxima vez se empieza por la primera hoja. */
@@ -33,7 +35,7 @@ const HOLGURA = 8;
 function medidasDe(texto: HTMLElement): { readonly hueco: number; readonly paso: number } {
   const { width, columnGap } = getComputedStyle(texto);
   const hueco = Number.parseFloat(columnGap) || 0;
-  return { hueco, paso: Number.parseFloat(width) + hueco };
+  return { hueco, paso: (Number.parseFloat(width) || 0) + hueco };
 }
 
 /** Las hojas que ocupa con el alto que tiene ahora. Mientras no se ve no mide nada, y cuenta como una. */
@@ -42,9 +44,9 @@ function hojasDe(texto: HTMLElement): number {
   return paso > hueco ? Math.max(1, Math.ceil((texto.scrollWidth - HOLGURA) / paso)) : 1;
 }
 
-/** En qué hoja ha caído algo del texto. Lo que no ocupa sitio no está en ninguna. */
-function hojaDe(texto: HTMLElement, algo: HTMLElement | Range): number | null {
-  const [primera] = algo.getClientRects();
+/** En qué hoja ha caído un tramo del texto. Lo que no ocupa sitio no está en ninguna. */
+function hojaDe(texto: HTMLElement, tramo: Range): number | null {
+  const [primera] = tramo.getClientRects();
   if (primera === undefined) return null;
   const desdeElPrincipio = primera.left - texto.getBoundingClientRect().left + texto.scrollLeft;
   return Math.floor((desdeElPrincipio + 1) / medidasDe(texto).paso);
@@ -59,9 +61,9 @@ interface Letra {
   readonly lugar: number;
 }
 
-/** Por dónde se va en una hoja, para encontrarlo cuando el texto se reparta de otra manera. */
+/** Por dónde se va, para encontrarlo cuando el texto se reparta de otra manera. */
 interface Lugar {
-  /** La primera letra que se ve. */
+  /** La primera letra de la hoja, o la de aquello a lo que se ha ido. */
   readonly primera: Letra;
   /** Otra que está a un cuarto de la hoja, o la última si no llega tan abajo. */
   readonly masAbajo: Letra;
@@ -82,24 +84,36 @@ function tramoDe({ nodo, lugar }: Letra): Range {
   return tramo;
 }
 
-/** Las letras que se ven, en el orden en que se leen, y a qué altura está cada una. Los espacios pueden no ocupar nada. */
-function* letrasALaVista(texto: HTMLElement): Generator<{ readonly letra: Letra; readonly arriba: number }> {
+/** Dice si una caja está en la hoja que se ve. */
+function enLaHoja(texto: HTMLElement): (caja: DOMRect) => boolean {
   const { left, right } = texto.getBoundingClientRect();
-  const seVe = (tramo: Range): DOMRect | undefined =>
-    [...tramo.getClientRects()].find((una) => una.right > left + 1 && una.left < right - 1);
+  return (caja) => caja.width > 0 && caja.right > left + 1 && caja.left < right - 1;
+}
+
+/**
+ * Las letras de algo que caen donde vale, en el orden en que se leen, y a qué altura está cada una. Una fuente abierta
+ * cuelga de la palabra que la abrió, pero está encima de la página y no es del texto.
+ */
+function* letrasDe(
+  algo: HTMLElement,
+  vale: (caja: DOMRect) => boolean,
+): Generator<{ readonly letra: Letra; readonly arriba: number }> {
+  const cajaDe = (tramo: Range): DOMRect | undefined => [...tramo.getClientRects()].find(vale);
   // El nombre de cada obra citada se oye y no se ve. Va en un solo renglón, que llega hasta la hoja siguiente.
-  const textos = document.createTreeWalker(texto, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, (nodo) => {
+  const textos = document.createTreeWalker(algo, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, (nodo) => {
     if (!(nodo instanceof Element)) return NodeFilter.FILTER_ACCEPT;
-    return getComputedStyle(nodo).clipPath === 'none' ? NodeFilter.FILTER_SKIP : NodeFilter.FILTER_REJECT;
+    return nodo.matches('[popover]') || getComputedStyle(nodo).clipPath !== 'none'
+      ? NodeFilter.FILTER_REJECT
+      : NodeFilter.FILTER_SKIP;
   });
   while (textos.nextNode() !== null) {
     const { currentNode: nodo } = textos;
     const entero = document.createRange();
     entero.selectNodeContents(nodo);
-    if (seVe(entero) === undefined) continue;
+    if (cajaDe(entero) === undefined) continue;
     for (const { index: lugar } of (nodo.textContent ?? '').matchAll(/[\p{L}\p{N}]/gu)) {
       const letra = { nodo, lugar };
-      const caja = seVe(tramoDe(letra));
+      const caja = cajaDe(tramoDe(letra));
       if (caja !== undefined) yield { letra, arriba: caja.top };
     }
   }
@@ -108,7 +122,7 @@ function* letrasALaVista(texto: HTMLElement): Generator<{ readonly letra: Letra;
 function lugarDe(texto: HTMLElement): Lugar | null {
   const { top, height } = texto.getBoundingClientRect();
   const vistas: Letra[] = [];
-  for (const { letra, arriba } of letrasALaVista(texto)) {
+  for (const { letra, arriba } of letrasDe(texto, enLaHoja(texto))) {
     vistas.push(letra);
     if (arriba > top + height / 4) break;
   }
@@ -152,7 +166,7 @@ export function ponerVuelta(
   let medido: HTMLElement | undefined;
   let hojas = 1;
   let hoja = 0;
-  /** Por dónde se va. En la primera hoja no hace falta. */
+  /** Por dónde se va. Al principio no hace falta. */
   let lugar: Lugar | null = null;
 
   const ir = (texto: HTMLElement, cual: number): void => {
@@ -197,17 +211,18 @@ export function ponerVuelta(
     ir(texto, dondeSigue(texto));
   };
 
-  /** Quien lee pasa a otra hoja, y por ahí seguirá aunque cambie el tamaño. */
-  const pasarA = (texto: HTMLElement, cual: number): void => {
-    ir(texto, cual);
-    lugar = hoja === 0 ? null : lugarDe(texto);
+  const enSuHoja = (): boolean => {
+    const texto = leyendo();
+    return texto === undefined || Math.abs(texto.scrollLeft - hoja * medidasDe(texto).paso) < 1.5;
   };
 
-  /** Se mide otra vez antes de pasar: la letra puede haber llegado después que el texto. */
+  /** Quien lee pasa a otra hoja. Antes se mide otra vez: la letra puede haber llegado después que el texto. */
   const pasar = (aCual: () => number) => (): void => {
     medir();
     const texto = leyendo();
-    if (texto !== undefined) pasarA(texto, aCual());
+    if (texto === undefined) return;
+    ir(texto, aCual());
+    lugar = hoja === 0 ? null : lugarDe(texto);
   };
   atras.addEventListener(
     'click',
@@ -218,10 +233,13 @@ export function ponerVuelta(
     pasar(() => (hoja === hojas - 1 ? 0 : hoja + 1)),
   );
 
+  /** Se sigue por aquello a lo que se ha ido, y no por el principio de su hoja: al girar el teléfono caerían en dos. */
   const irA = (dentro: HTMLElement): void => {
     const texto = leyendo();
-    const cual = texto === undefined ? null : hojaDe(texto, dentro);
-    if (texto !== undefined && cual !== null) pasarA(texto, cual);
+    const [suya] = letrasDe(dentro, ({ width }) => width > 0);
+    if (texto === undefined || suya === undefined) return;
+    ir(texto, hojaDe(texto, tramoDe(suya.letra)) ?? hoja);
+    lugar = { primera: suya.letra, masAbajo: suya.letra, ancho: anchoDe(texto) };
   };
 
   const olvidar = (): void => {
@@ -229,16 +247,27 @@ export function ponerVuelta(
     if (medido !== undefined) medido.scrollLeft = 0;
   };
 
+  /** Lo que tiene el foco. También mientras el libro se lo quita y se lo devuelve, al cambiar la lámina de sitio. */
+  let enfocado: EventTarget | null = null;
+  raiz.addEventListener('focusout', () => {
+    // El libro lo devuelve en el acto. Si un instante después no ha vuelto, es que se ha ido a otra parte.
+    setTimeout(() => {
+      enfocado = document.activeElement;
+    });
+  });
   // Al llegar con el tabulador a algo de otra hoja, el navegador se queda entre dos. Lo que se toca con el ratón ya se
-  // ve, y moverlo entonces sería quitárselo de debajo.
+  // ve, y moverlo entonces sería quitárselo de debajo. Si el foco vuelve a lo que ya lo tenía, porque el libro se ha
+  // rehecho o se ha cambiado de ventana, nadie ha ido a ninguna parte y se sigue en la misma hoja. Y una fuente que se
+  // abre no está en ninguna.
   raiz.addEventListener('focusin', ({ target }) => {
+    const yaLoTenia = target === enfocado;
+    enfocado = target;
     const texto = leyendo();
     if (!(target instanceof HTMLElement) || texto === undefined) return;
-    if (target === texto || !texto.contains(target)) return;
-    const { left, right } = texto.getBoundingClientRect();
-    const seVe = [...target.getClientRects()].some((una) => una.right > left + 1 && una.left < right - 1);
-    if (!seVe || Math.abs(texto.scrollLeft - hoja * medidasDe(texto).paso) > 1.5) irA(target);
+    if (target === texto || !texto.contains(target) || texto.contains(target.closest('[popover]'))) return;
+    if (!enSuHoja()) ir(texto, hoja);
+    if (!yaLoTenia && ![...target.getClientRects()].some(enLaHoja(texto))) irA(target);
   });
 
-  return { medir, irA, olvidar };
+  return { medir, enSuHoja, irA, olvidar };
 }

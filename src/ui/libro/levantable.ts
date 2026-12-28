@@ -918,6 +918,11 @@ class Levantable {
     this.medirLoLeido();
   }
 
+  /** Al rehacer sus páginas, el libro puede haber cambiado la lámina de sitio, y entonces el relato vuelve a su principio. */
+  seguirLeyendo(): void {
+    if (!this.vuelta.enSuHoja()) this.medirLoLeido();
+  }
+
   /** En cuántas hojas cae lo que se está leyendo, y si en el papel queda alto para leerlo. */
   private medirLoLeido(): void {
     this.vuelta.medir();
@@ -1386,5 +1391,6 @@ export function prepararLevantable(raiz: HTMLElement): void {
   });
   libro?.addEventListener('libro:pagina-quieta', () => {
     lamina.amoldar(true);
+    lamina.seguirLeyendo();
   });
 }

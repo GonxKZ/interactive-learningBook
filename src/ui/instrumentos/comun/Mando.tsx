@@ -30,20 +30,23 @@ export function Mando({
 /** Unas cuantas opciones en fila, con la que está puesta señalada. */
 export function Elegir<Valor extends string>({
   rotulo,
+  seVe = true,
   opciones,
   puesta,
   dice,
   elige,
 }: {
   readonly rotulo: string;
+  /** Sin él, las opciones se reparten el ancho. El rótulo lo sigue oyendo quien no lo ve. */
+  readonly seVe?: boolean;
   readonly opciones: readonly { readonly valor: Valor; readonly texto: string }[];
   readonly puesta: Valor;
   readonly dice: (valor: Valor) => string;
   readonly elige: ((valor: Valor) => void) | null;
 }) {
   return (
-    <div className="elegir">
-      <span>{rotulo}</span>
+    <div className="elegir" role="group" aria-label={rotulo} data-solas={seVe ? undefined : ''}>
+      {seVe && <span>{rotulo}</span>}
       {opciones.map(({ valor, texto }) => (
         <Mando
           key={valor}

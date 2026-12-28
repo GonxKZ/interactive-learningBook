@@ -350,9 +350,10 @@ export default registrarVista(mesaDeLosMensajes, {
     ...(receptor === 'frigorifico' && escritos.includes('frigorifico/tarifa')
       ? [{ tipo: 'cambia-a-quien-pide', pide: pide === 'self' ? 'super' : 'self' } as const]
       : []),
-    // Las tarifas que cambian la de `Vehiculo`, que es la que vale para todos.
-    ...TARIFAS.filter(({ sitio }) => cadenaDe(receptor, manera).includes(sitio)).map(
-      ({ metodo }): Accion => ({ tipo: 'escribe-o-borra', metodo }),
-    ),
+    // Las tarifas que cambian la de `Vehiculo`, que es la que vale para todos. El frigorífico ya tiene dos.
+    ...TARIFAS.filter(
+      ({ sitio }) =>
+        cadenaDe(receptor, manera).includes(sitio) && (sitio !== 'propio' || receptor !== 'frigorifico'),
+    ).map(({ metodo }): Accion => ({ tipo: 'escribe-o-borra', metodo })),
   ],
 });

@@ -7,8 +7,12 @@
     font-size: 0.75rem;
   }
 
-  .elegir > span:first-child {
+  .elegir:not([data-solas]) > span:first-child {
     margin-inline-end: var(--e1);
+  }
+
+  .elegir[data-solas] > * {
+    flex: 1 1 auto;
   }
 
   .elegir__opcion {

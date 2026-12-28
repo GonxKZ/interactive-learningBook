@@ -72,11 +72,11 @@ export const CARRILES = 6;
 
 /** De arriba abajo, con lo que mide cada una en renglones. La última es la del propio objeto. */
 export const PLANTAS = [
-  { sitio: 'object', alto: 2.625 },
+  { sitio: 'object', alto: 2.875 },
   { sitio: 'vehiculo', alto: 2.875 },
   { sitio: 'camion', alto: 1.875 },
-  { sitio: 'frigorifico', alto: 3.375 },
-  { sitio: 'propio', alto: 1.75 },
+  { sitio: 'frigorifico', alto: 3.625 },
+  { sitio: 'propio', alto: 1.625 },
 ] as const satisfies readonly { readonly sitio: Sitio; readonly alto: number }[];
 /** Donde están aparcados los objetos. */
 export const CALLE = 2.75;

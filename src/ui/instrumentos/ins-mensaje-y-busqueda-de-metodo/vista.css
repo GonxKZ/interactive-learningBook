@@ -337,18 +337,10 @@
     line-height: 1.2;
   }
 
-  /* Con la letra al doble en un teléfono: menos sitio para las rayas y el doble de alto para los nombres. */
+  /* No encoge más: con la letra al doble en un teléfono se desliza hacia los lados. */
   @container vista (max-width: 12rem) {
     .edificio {
-      --renglon: 1.75rem;
-
-      grid-template-columns: minmax(0, 1fr) 2.5rem;
-    }
-
-    .edificio__ventana {
-      flex-wrap: wrap;
-      column-gap: 0.3125rem;
-      row-gap: 0;
+      min-inline-size: 16rem;
     }
   }
 }

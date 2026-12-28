@@ -14,7 +14,7 @@ const lamina: Lamina = {
   omite: [
     'La nave y el paisaje están hechos para este dibujo. No son de ningún juego.',
     'La imagen es de 30 por 18 para que quepa entera. En una de 320 por 240, las cuentas son las mismas.',
-    'El 1, el 3, el 9 y el 11 son azules. Aquí están hechos de silicio, que cambia de color según se mira.',
+    'Los colores de la paleta son de este dibujo. Cada programa pone los suyos.',
     'La lista de tramos va por filas y con dos números. La de DOOM va por columnas y guarda además en qué fila empieza cada tramo.',
   ],
   fuentes: [
@@ -103,6 +103,10 @@ const lamina: Lamina = {
         {
           cuando: 'La columna pasa del ancho',
           pasa: 'La cuenta sale igual, y da una casilla de la fila de abajo.',
+        },
+        {
+          cuando: 'Se multiplica por otro ancho',
+          pasa: 'Cada fila empieza donde no le toca, y el dibujo sale torcido.',
         },
       ],
     },
@@ -371,6 +375,31 @@ const lamina: Lamina = {
         {
           pieza: 'posicion',
           texto: 'Se calcula antes cuántas columnas caben y se recorren solo esas diez.',
+        },
+      ],
+    },
+    {
+      id: 'otro-ancho',
+      titulo: 'Multiplicar por un ancho que no es',
+      pasos: [
+        {
+          pieza: 'direccion',
+          texto:
+            'Alguien ha puesto un 31, y la imagen es de 30. El píxel de la cabina, que iba a la 194, va ahora a la 200.',
+        },
+        {
+          pieza: 'pintado',
+          texto:
+            'La primera fila de la nave ha caído una casilla más allá, la segunda, dos, y la de la cabina, seis.',
+        },
+        {
+          pieza: 'resultado',
+          texto:
+            'En cada fila hay una casilla más de error. La nave sale torcida, y lo que no cabe por la derecha sigue por la izquierda.',
+        },
+        {
+          pieza: 'pintado',
+          texto: 'Con el 30, cada fila vuelve a caer justo debajo de la anterior.',
         },
       ],
     },

@@ -28,6 +28,7 @@ import {
   LADO,
   NAVE,
   NEGRO,
+  numeroEn,
   pintar,
   reponer,
   REPOSO,
@@ -322,6 +323,21 @@ describe('los casos', () => {
     expect(ANCHO - EN_EL_BORDE.columna).toBe(10);
   });
 
+  it('con un 31 en la cuenta, cada fila de la nave se corre una casilla más que la de encima', () => {
+    expect(loQueDice(paso('otro-ancho', 1), 'direccion')).toBe('6 × 31 + 14 = 200');
+    expect(paso('otro-ancho', 1).senala).toEqual({ columna: 20, fila: 6 });
+    const { imagen } = paso('otro-ancho', 3);
+    expect(cuantas(imagen, deNave)).toBe(106);
+    for (const sitio of delRectangulo.filter(esDeLaNave)) {
+      const bien = direccionDe({ columna: AQUI.columna + sitio.columna, fila: AQUI.fila + sitio.fila });
+      expect(imagen[bien + AQUI.fila + sitio.fila]?.numero).toBe(numeroEn(sitio));
+    }
+    // El de la cabina ha caído seis más allá, y la última fila, dieciséis.
+    expect(loQueDice(paso('otro-ancho', 2), 'pintado-numero')).toBe(String(AMARILLO));
+    expect(AQUI.fila + NAVE.length - 1).toBe(16);
+    expect(paso('otro-ancho', 4).imagen).toEqual(REPOSO.imagen);
+  });
+
   it('por tramos se pinta la misma nave que con la máscara', () => {
     expect(paso('sin-preguntar', 4).imagen).toEqual(REPOSO.imagen);
     expect(cuantas(paso('sin-preguntar', 2).imagen, deNave)).toBe(2);
@@ -342,13 +358,13 @@ describe('los casos', () => {
 describe('las cuentas de los relatos', () => {
   const [deLaNave, deFuera] = [106, 150];
 
-  it('mirar los 256 cuesta seis veces más que copiar los dieciséis tramos', () => {
-    // Leer, comparar, no saltar y escribir; leer, comparar y saltar.
-    const [pintado, saltado] = [4 + 2 + 3 + 2, 4 + 2 + 7];
-    expect([pintado * deLaNave, saltado * deFuera]).toEqual([1166, 1950]);
+  it('mirar los 256 cuesta más de seis veces lo que copiar los dieciséis tramos', () => {
+    // Leer, comparar, no saltar y escribir; leer, comparar y saltar, que son 7 y al menos uno más.
+    const [pintado, saltado] = [4 + 2 + 3 + 2, 4 + 2 + 8];
+    expect([pintado * deLaNave, saltado * deFuera]).toEqual([1166, 2100]);
     const porTramos = 5 * NAVE.length + 4 * deLaNave;
     expect(porTramos).toBe(504);
-    expect(Math.round((1166 + 1950) / porTramos)).toBe(6);
+    expect(Math.floor((1166 + 2100) / porTramos)).toBe(6);
   });
 
   it('la lista ocupa 138 bytes, y el rectángulo con una máscara de bits, 288', () => {

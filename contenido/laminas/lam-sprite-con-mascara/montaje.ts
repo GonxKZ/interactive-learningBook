@@ -47,23 +47,24 @@ export { REPOSO } from './casos.ts';
 export const estadoDelPaso = pasosDe(CASOS) satisfies EstadoDelPaso<Estado>;
 
 /**
- * Las dieciséis primeras casillas de la paleta del VGA, con el material que más se parece a cada color. El metal refleja lo
- * que tiene al lado y no sale igual en el sprite que en la imagen, así que los de la nave y los del cielo no son de metal.
+ * Las dieciséis primeras casillas de la paleta. El metal refleja lo que tiene al lado y no sale igual en el sprite que en
+ * la imagen, así que los de la nave y los del cielo no son de metal. El único azul que hay es el del silicio, que cambia de
+ * color según se mira, y aquí cada número tiene que tener el suyo desde cualquier sitio.
  */
 type Pintura = readonly [Material, number];
 const PALETA: readonly Pintura[] = [
   ['resina', 0],
-  ['silicio', -0.6],
+  ['tungsteno', -0.6],
   ['laca', 0.1],
-  ['silicio', -0.2],
-  ['cobre', -0.35],
-  ['cobre', -0.7],
+  ['oro', -0.55],
+  ['oro', -0.05],
+  ['cobre', -0.75],
   ['carton', -0.6],
   ['oxido', -0.1],
   ['plastico', 0.35],
-  ['silicio', 0.6],
+  ['estaño', -0.2],
   ['laca', 0.9],
-  ['silicio', 1],
+  ['cobre', -0.35],
   ['cobre', 0.35],
   ['ceramica', 0.3],
   ['electrodo', -0.05],
@@ -444,7 +445,7 @@ function imagen(estado: Estado): readonly Solido[] {
   const enLaEsquina = estado.imagen[direccionDe(en)]?.numero ?? NEGRO;
   const [deLaEsquina, tonoDeLaEsquina] = pintura(enLaEsquina, estado);
   const cae = sitioDe(direccionDe(estado.senala ?? caeEn(en, sigue)));
-  const enSuSitio = sitioDe(direccionDe(caeEn(en, sigue)));
+  const enSuSitio = sitioDe(direccionDe(caeEn(en, sigue), estado.porFila));
   return [
     // El marco: a la izquierda y arriba deja sitio para los dos números de la posición.
     caja('resultado', 'resultado', [x - 1, 0, z - 0.75], [ancho + 2.6, BANDEJA, fondo + 2.1], 'carton', {
@@ -523,7 +524,7 @@ function imagen(estado: Estado): readonly Solido[] {
       'pintado-numero',
       'pintado',
       {
-        texto: String(estado.imagen[direccionDe(caeEn(en, sigue))]?.numero ?? NEGRO),
+        texto: String(estado.imagen[direccionDe(enSuSitio)]?.numero ?? NEGRO),
         rejilla: 'imagen',
         cual: 'nave',
         hasta: centroDe('imagen', enSuSitio, BANDEJA + (hay(alza, 'pintado') ? 1.2 : 0.65)),
@@ -562,15 +563,16 @@ function posicion(estado: Estado): readonly Solido[] {
     luz,
     ...CON_EL_CIELO,
   });
-  const tarjeta = (id: string, en: V3, numero: number): Solido =>
+  const tarjeta = (id: string, en: V3, numero: number, cuerpo: number): Solido =>
     caja(id, 'posicion', en, [2, 0.3, 1.45], 'papel', {
       luz,
-      impresos: [letra(String(numero), 1.15)],
+      impresos: [letra(String(numero), cuerpo)],
       ...CON_EL_CIELO,
     });
   return [
-    tarjeta('posicion-columna', [x, BANDEJA, z0 - 0.85], columna),
-    tarjeta('posicion-fila', [x0 - 1.15, BANDEJA, z + 0.35], fila),
+    // El de arriba está un poco más lejos y lleva la letra algo mayor. Así, de lejos, se leen los dos o ninguno.
+    tarjeta('posicion-columna', [x, BANDEJA, z0 - 0.85], columna, 1.27),
+    tarjeta('posicion-fila', [x0 - 1.15, BANDEJA, z + 0.35], fila, 1.23),
     linea('posicion-baja', [x, y, z0 - 0.15], [x, y, z + LARGO]),
     linea('posicion-cruza', [x0 - 0.1, y, z], [x + LARGO, y, z]),
     linea('posicion-derecha', [x + LARGO, y, z], [x + LARGO, y, z + LARGO]),
@@ -615,6 +617,11 @@ function pasos(estado: Estado): readonly Solido[] {
 }
 
 const CON_SU_TRAMO = { aparte: [0, 1.2, 0], turno: 0.3 } as const satisfies Mas;
+/**
+ * La letra de los dos números de cada fila. Las de arriba están más lejos y la llevan un poco mayor, para que de lejos se lean
+ * todas o ninguna.
+ */
+const cuerpoDelTramo = (fila: number): number => 0.55 - (0.09 * fila) / (LADO - 1);
 /** La nave sin huecos: en cada fila, dónde empieza, cuántos píxeles son y cuáles. */
 function tramos(estado: Estado): readonly Solido[] {
   const pieza = 'tramos';
@@ -632,8 +639,8 @@ function tramos(estado: Estado): readonly Solido[] {
         {
           luz: 0.35 * (copiado ? luzDe(estado, 'tramos') : 0),
           impresos: [
-            letra(String(renglon.search(/[^.]/u)), 0.45, [-0.3, 0]),
-            letra(String(renglon.replaceAll('.', '').length), 0.45, [0.235, 0]),
+            letra(String(renglon.search(/[^.]/u)), cuerpoDelTramo(fila), [-0.33, 0]),
+            letra(String(renglon.replaceAll('.', '').length), cuerpoDelTramo(fila), [0.2, 0]),
           ],
           // Los dos números suben con su tramo. Si se quedaran abajo, los píxeles los taparían.
           ...CON_SU_TRAMO,
@@ -715,7 +722,7 @@ function cuentaYPaleta(estado: Estado): readonly Solido[] {
       luz: POCA * luzDe(estado, 'direccion'),
       impresos: [
         letra(
-          `${String(fila)} × ${String(ANCHO)} + ${String(columna)} = ${String(direccionDe(estado.cuenta))}`,
+          `${String(fila)} × ${String(estado.porFila)} + ${String(columna)} = ${String(direccionDe(estado.cuenta, estado.porFila))}`,
           1.4,
         ),
       ],

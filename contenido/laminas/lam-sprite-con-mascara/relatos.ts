@@ -90,8 +90,8 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Saltárselo sale más caro que pintarlo',
         parrafos: [
-          'Leer y comparar hay que hacerlo igual. Luego, en lugar de escribir, se salta, y un salto que se da cuesta 7 ciclos más lo que tarde en cargarse la instrucción siguiente. Son 13 como poco, contra los 11 de uno que se pinta.{intel cap. 17, MOV, CMP y Jcc}',
-          'En esta nave hay 150. A 13 ciclos son 1950, y los 106 que sí se ven eran 1166. El programa pasa más tiempo con lo que no dibuja que con lo que dibuja. Por eso los que van con prisa [no guardan los huecos](tramos).',
+          'Leer y comparar hay que hacerlo igual. Luego, en lugar de escribir, se salta. Un salto que se da cuesta 7 ciclos y al menos uno más, según lo larga que sea la instrucción a la que se va. Son 14 como poco, contra los 11 de uno que se pinta.{intel cap. 17, «Clocks», MOV, CMP y Jcc}',
+          'En esta nave hay 150. A 14 ciclos son 2100, y los 106 que sí se ven eran 1166. El programa pasa más tiempo con lo que no dibuja que con lo que dibuja. Por eso los que van con prisa [no guardan los huecos](tramos).',
         ],
       },
       {
@@ -198,7 +198,8 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Si te equivocas de ancho',
         parrafos: [
-          'El 30 es el ancho de esta imagen. Con un 31, cada fila empezaría una casilla más allá de donde le toca, y la nave saldría torcida, como un montón de papeles que alguien ha empujado de lado.',
+          'El 30 es el ancho de esta imagen, y otra tendrá otro. [Pon un 31](caso:otro-ancho) y la primera fila de la nave se va una casilla a la derecha, la segunda, dos, y la última, dieciséis. Sale torcida, como un montón de papeles que alguien ha empujado de lado.',
+          'Cuando veas una foto así en una pantalla, casi siempre es esto. Los píxeles están bien, y quien los lee cree que las filas miden otra cosa.',
         ],
       },
       {
@@ -252,7 +253,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         titulo: 'No se mezcla con lo de debajo',
         parrafos: [
           'La nave tapa del todo o no tapa. Por eso tiene los bordes en escalera, y por eso no se puede pintar así un cristal que deje ver algo de lo que hay detrás.',
-          'Tampoco serviría hacer la media de los dos números. Entre el 8 y el 14 está el 11. El 8 es gris y el 14, amarillo, y el 11 es un azul claro. El número es una casilla de [la paleta](paleta), y las casillas de al lado no tienen por qué parecerse.',
+          'Tampoco serviría hacer la media de los dos números. Entre el 8 y el 14 está el 11. El 8 es gris y el 14, amarillo, y el 11 es de color cobre. El número es una casilla de [la paleta](paleta), y las casillas de al lado no tienen por qué parecerse.',
         ],
       },
       {
@@ -366,7 +367,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         titulo: 'Copiar en vez de preguntar',
         parrafos: [
           'Todo lo que hay en la lista se pinta, así que no hay nada que comprobar. [Cópiala](caso:sin-preguntar) y verás que cada fila entra de una vez.',
-          'El 386 tiene una instrucción para eso, `REP MOVS`, que cuesta 5 ciclos al arrancar y 4 por cada byte.{intel cap. 17, REP} Los dieciséis arranques son 80 y los 106 píxeles, 424. En total, 504 ciclos. Mirando los 256 uno por uno eran 3116, seis veces más. Falta sumar lo que se tarde en leer los dos números de cada fila, que es poco.',
+          'El 386 tiene una instrucción para eso, `REP MOVS`, que cuesta 5 ciclos al arrancar y 4 por cada byte.{intel cap. 17, REP} Los dieciséis arranques son 80 y los 106 píxeles, 424. En total, 504 ciclos. Mirando los 256 uno por uno eran 3266, más de seis veces eso. Falta sumar lo que se tarde en leer los dos números de cada fila, que es poco.',
           'También ocupa menos. Son 106 píxeles y 32 números, 138 bytes, y [el rectángulo](sprite) con una máscara de bits son 288.',
         ],
       },
@@ -385,7 +386,8 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Lo que se complica',
         parrafos: [
-          'Recortar. Con un rectángulo se cambia dónde empieza y dónde acaba el bucle. Con la lista hay que recortar tramo por tramo, y alguno se queda en nada. La función de DOOM que pinta estas figuras ni lo intenta. Si una [se sale de la pantalla](caso:por-la-derecha), escribe un aviso y no la pinta.{doom v_video.c, V_DrawPatch}',
+          'Recortar. Con un rectángulo se cambia dónde empieza y dónde acaba el bucle. Con la lista hay que recortar tramo por tramo, y alguno se queda en nada. DOOM lo hace con los monstruos, que [asoman por los bordes](caso:por-la-derecha) a cada rato.{doom r_things.c, R_DrawMaskedColumn}',
+          'Las letras de los menús y los números del marcador están siempre en el mismo sitio y caben enteros. La función que los pinta no recorta nada. Si algo se sale, escribe un aviso y no lo pinta.{doom v_video.c, V_DrawPatch}',
         ],
       },
     ],

@@ -132,7 +132,7 @@ export const PAISAJE: readonly (Tramo & { readonly numero: number })[] = [
   { fila: 17, desde: 18, cuantos: 4, numero: HIERBA },
   { fila: 17, desde: 22, cuantos: 8, numero: HIERBA },
 ];
-export const direccionDe = ({ columna, fila }: Sitio): number => fila * ANCHO + columna;
+export const direccionDe = ({ columna, fila }: Sitio, porFila = ANCHO): number => fila * porFila + columna;
 /** La columna y la fila en las que está una dirección. */
 export const sitioDe = (direccion: number): Sitio => ({
   columna: direccion % ANCHO,
@@ -168,10 +168,20 @@ interface Pintura {
   readonly mirados?: number;
   /** Si se calcula antes qué parte cae dentro. Sin eso, lo que se sale por la derecha sigue en la fila de abajo. */
   readonly recortar?: boolean;
+  /** Cuántas casillas cree el programa que hay en cada fila. */
+  readonly porFila?: number;
 }
 export function pintar(
   imagen: Casillas,
-  { en, quien = 'a', regla = 'mascara', cabina = AMARILLO, mirados = TODOS, recortar = true }: Pintura,
+  {
+    en,
+    quien = 'a',
+    regla = 'mascara',
+    cabina = AMARILLO,
+    mirados = TODOS,
+    recortar = true,
+    porFila = ANCHO,
+  }: Pintura,
 ): Casillas {
   const nueva = [...imagen];
   for (let i = 0; i < mirados; i++) {
@@ -180,8 +190,8 @@ export function pintar(
     const dentro = cae.columna < ANCHO && cae.fila < ALTO;
     if ((recortar && !dentro) || !sePinta(sitio, regla, cabina)) continue;
     // Lo que da la vuelta se enseña con las piezas de la segunda nave.
-    const suya = dentro ? quien : 'b';
-    nueva[direccionDe(cae)] = {
+    const suya = cae.columna + cae.fila * (porFila - ANCHO) < ANCHO ? quien : 'b';
+    nueva[direccionDe(cae, porFila)] = {
       numero: numeroEn(sitio, cabina),
       de: `${suya}-${esDeLaNave(sitio) ? tramoDe(sitio) : 'negro'}`,
     };
@@ -325,6 +335,8 @@ export interface Estado {
   readonly sigue: Sitio;
   /** El píxel del que se está haciendo la cuenta, con la columna y la fila de la imagen. */
   readonly cuenta: Sitio;
+  /** Por cuánto se multiplica la fila en esa cuenta. */
+  readonly porFila: number;
   /** La casilla de la imagen que se señala, si se señala alguna. */
   readonly senala: Sitio | null;
   /** Cuántos tramos de la lista se han copiado. */
@@ -361,6 +373,7 @@ export const REPOSO: Estado = {
   cabina: AMARILLO,
   sigue: DE_LA_NAVE,
   cuenta: caeEn(AQUI, DE_LA_NAVE),
+  porFila: ANCHO,
   senala: null,
   tramos: 0,
   ocho: 'noche',
@@ -386,6 +399,13 @@ const DOS = { en: CRUZADA, cuenta: caeEn(CRUZADA, DE_LA_NAVE), guardado: LO_DE_L
 
 const EL_ALA = { en: EN_EL_BORDE, sigue: DEL_ALA, guardado: null } as const satisfies Partial<Estado>;
 const CON_LA_CABINA_NEGRA = { cabina: NEGRO } as const satisfies Partial<Estado>;
+
+/** Con una casilla de más por fila. */
+const DE_MAS = ANCHO + 1;
+const conUnaDeMas = (mirados: number): Partial<Estado> => ({
+  imagen: pintar(FONDO, { en: AQUI, mirados, porFila: DE_MAS }),
+  porFila: DE_MAS,
+});
 
 export const CASOS: Readonly<Record<string, readonly Estado[]>> = {
   'uno-que-se-pinta': [
@@ -533,6 +553,12 @@ export const CASOS: Readonly<Record<string, readonly Estado[]>> = {
       cuenta: caeEn(EN_EL_BORDE, { ...DEL_ALA, columna: ANCHO - 1 - EN_EL_BORDE.columna }),
       luces: ['posicion'],
     }),
+  ],
+  'otro-ancho': [
+    estado({ ...conUnaDeMas(0), senala: sitioDe(direccionDe(REPOSO.cuenta, DE_MAS)), luces: ['direccion'] }),
+    estado({ ...conUnaDeMas((DE_LA_NAVE.fila + 1) * LADO), luces: ['pintado'] }),
+    estado({ ...conUnaDeMas(TODOS), luces: ['resultado'] }),
+    estado({ luces: ['pintado'] }),
   ],
   'sin-preguntar': [
     estado({ ...SIN_NAVE, regla: 'tramos', luces: ['mascara'] }),

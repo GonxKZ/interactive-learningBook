@@ -54,7 +54,7 @@ async function capitulosEscritos(): Promise<Readonly<Record<string, string>>> {
 describe('los capítulos escritos', () => {
   /** El nombre de cada capítulo y su página. */
   let paginas: readonly (readonly [capitulo: string, html: string])[] = [];
-  // Tarda más con cada capítulo que se escribe.
+  // Tarda más con cada capítulo que se escribe y con cada dibujo que entra: en GitHub, unos cinco minutos.
   beforeAll(async () => {
     const capitulos = await capitulosEscritos();
     const { bien, avisos, leer } = await construir('escritos', capitulos);
@@ -66,7 +66,7 @@ describe('los capítulos escritos', () => {
       }),
     );
     expect(paginas).not.toEqual([]);
-  }, 300_000);
+  }, 900_000);
 
   it('no tienen ninguna figura vacía', () => {
     for (const [capitulo, html] of paginas) {

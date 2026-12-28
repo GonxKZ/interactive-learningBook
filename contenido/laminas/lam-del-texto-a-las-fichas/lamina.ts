@@ -42,6 +42,7 @@ const corte: readonly Pieza[] = [
     queEs: 'Una tabla con 57 estados, que lleva todas las reglas de L a la vez.',
     porQue: 'Con cada carácter dice si se puede seguir y si lo leído hasta ahí ya es una ficha.',
     sinElla: 'Habría que probar las reglas una por una en cada sitio.',
+    detalle: ['Los 47 altos son los estados en los que lo leído ya vale como ficha.'],
     cita: MOGENSEN,
   },
   {
@@ -199,7 +200,8 @@ const lamina: Lamina = {
   ],
   omite: [
     'El programa de L se pasa entero a la forma NFC antes de cortarlo. En esta línea no cambia nada.',
-    'Las otras ocho fichas de la línea, que son nombres, otro real y símbolos sueltos.',
+    'Ocho de las trece fichas están dibujadas y no se explican aparte. Son nombres, otro real y símbolos sueltos.',
+    'El sitio de cada estado en el tablero no quiere decir nada, y solo llevan su número los que se van usando.',
   ],
   fuentes: [NYSTROM, PFENNING, MOGENSEN],
 };

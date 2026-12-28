@@ -40,6 +40,8 @@ export interface Estado {
   readonly circuito: IdCircuito;
   readonly inversores: number;
   readonly bits: Bits;
+  /** Lo que valía cada punto en los pasos que ya han pasado, uno por paso y con los mandos como quedaron. */
+  readonly historia: readonly Bits[];
   readonly paso: number;
   /** Lo que queda por tocar, en orden. */
   readonly guion: readonly Toque[];
@@ -178,9 +180,26 @@ const cajasDe = (circuito: IdCircuito): readonly string[] =>
 const estaAbierto = (bits: Bits, caja: string): boolean =>
   bits[caja === 'primero' ? 'sin-reloj' : 'reloj'] === 1;
 
+/** Cómo está un latch: si deja pasar el dato, y qué bit tiene. Con las dos salidas iguales no tiene ninguno. */
+function comoEsta(bits: Bits, caja: string): Pick<PiezaViva, 'valor' | 'explicacion'> {
+  const q = bits[`${caja}/q`] ?? 0;
+  if (estaAbierto(bits, caja))
+    return {
+      valor: `abierto, deja pasar un ${q}`,
+      explicacion: 'Tiene permiso, así que su salida sigue al dato que le llega.',
+    };
+  if (bits[`${caja}/q-barra`] === q)
+    return {
+      valor: 'cerrado, a medias',
+      explicacion: 'Se cerró con el dato a medio llegar, y sus dos puertas cruzadas no paran de cambiar.',
+    };
+  return {
+    valor: `cerrado, con un ${q}`,
+    explicacion: 'No tiene permiso, así que se queda con lo último que vio.',
+  };
+}
+
 function examinarCaja({ circuito, inversores, bits }: Estado, id: string): PiezaViva {
-  const abierto = estaAbierto(bits, id);
-  const q = bits[`${id}/q`] ?? 0;
   const partes = redDe({ circuito, inversores })
     .map(({ salida }) => salida)
     .filter((salida) => salida.startsWith(`${id}/`));
@@ -188,10 +207,7 @@ function examinarCaja({ circuito, inversores, bits }: Estado, id: string): Pieza
     id,
     padre: null,
     nombre: mayuscula(LATCHES[id] ?? id),
-    valor: abierto ? `abierto, deja pasar un ${q}` : `cerrado, con un ${q}`,
-    explicacion: abierto
-      ? 'Tiene permiso, así que su salida sigue al dato que le llega.'
-      : 'No tiene permiso, así que se queda con lo último que vio.',
+    ...comoEsta(bits, id),
     termino: 'latch',
     partes,
     relaciones:
@@ -254,7 +270,13 @@ function darPaso(estado: Estado): Transicion<Estado, Suceso> {
   if (estado.quieto && estado.guion.length === 0) return { estado, sucesos: [{ tipo: 'nada-que-hacer' }] };
   const red = redDe(estado);
   const bits = pasoDeNand(red, estado.bits);
-  const siguiente: Estado = { ...estado, bits, paso: estado.paso + 1, quieto: estaQuieto(red, bits) };
+  const siguiente: Estado = {
+    ...estado,
+    bits,
+    historia: [...estado.historia, estado.bits],
+    paso: estado.paso + 1,
+    quieto: estaQuieto(red, bits),
+  };
   const cambian = red.flatMap(({ salida }): Cambio[] => {
     const valor = bits[salida];
     return valor === undefined || valor === estado.bits[salida] ? [] : [{ punto: salida, valor }];
@@ -297,7 +319,7 @@ export const motor: Motor<Configuracion, Estado, Accion, Suceso> = {
     const { circuito, inversores = 2, guion } = configuracion;
     const red = redDe({ circuito, inversores });
     const bits = bitsAlEmpezar(configuracion, red);
-    return { circuito, inversores, bits, paso: 0, guion, quieto: estaQuieto(red, bits) };
+    return { circuito, inversores, bits, historia: [], paso: 0, guion, quieto: estaQuieto(red, bits) };
   },
   reducir: (estado, accion) =>
     accion.tipo === 'paso' ? darPaso(estado) : tocar(estado, accion.entrada, accion.valor),
@@ -357,6 +379,10 @@ export const motor: Motor<Configuracion, Estado, Accion, Suceso> = {
       nombre: 'un anillo con un número impar de inversores no se queda nunca quieto',
       seCumple: ({ circuito, inversores, quieto }) =>
         circuito !== 'anillo' || inversores % 2 === 0 || !quieto,
+    },
+    {
+      nombre: 'la historia tiene un renglón por cada paso que ha pasado',
+      seCumple: ({ historia, paso }) => historia.length === paso,
     },
   ],
 };

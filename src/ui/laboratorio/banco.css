@@ -54,6 +54,32 @@
     break-inside: avoid;
   }
 
+  /*
+   * Con una pregunta o con ajustes ocupa de media página en adelante. Entera se iba a la siguiente, y la del párrafo que la
+   * presenta se quedaba casi en blanco. Empieza donde acaba ese párrafo y sigue en la otra.
+   */
+  .banco__cabeza:has(> :is(.banco-apuesta, .banco-ajustes)) {
+    break-inside: auto;
+  }
+
+  /* Al pie de una página, el título no se queda solo: va con su frase. Y la pregunta, con la primera respuesta. */
+  .banco__titulo,
+  .banco-apuesta__pregunta {
+    break-after: avoid;
+  }
+
+  .banco__invitacion {
+    break-inside: avoid;
+  }
+
+  /*
+   * En un ejercicio, lo de antes es el enunciado, que suele ser corto. Si el dibujo no cabe debajo, el título se queda con
+   * él: lo que se lee va en una página y lo que se toca, en la de al lado.
+   */
+  .ed-ejercicio .banco[data-breve] .banco__cabeza {
+    break-after: auto;
+  }
+
   .banco__hoja {
     grid-area: hoja;
     break-inside: avoid;

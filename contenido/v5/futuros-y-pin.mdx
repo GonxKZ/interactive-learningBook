@@ -393,7 +393,7 @@ Cada tarea necesita una pregunta para empezar y otra después de cada aviso.
 
 Sin despertador, la espera termina y nadie lo sabe. La tarea no vuelve a la cola, la otra acaba, y el ejecutor se queda esperando. Con el ejecutor de este capítulo pasaría algo distinto. Cuando no queda ningún despertador no queda nadie que pueda meter nada en la cola, `recv` falla y el programa termina con una tarea sin acabar.
 
-Con dos avisos hay una pregunta de más, y se contesta que todavía no o que ya se había acabado. Por eso se puede avisar por si acaso.
+Cada aviso que no hacía falta es una pregunta de más, y se contesta que todavía no o que ya se había acabado. Con dos avisos seguidos son dos. Por eso se puede avisar por si acaso.
 
 El error más probable es pensar que `wake` ejecuta el futuro. Lo pone en la cola.
 

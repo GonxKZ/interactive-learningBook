@@ -14,6 +14,7 @@ const pasaIgual: readonly Pieza[] = [
     categoria: 'norma',
     queEs: "Donde se pide uno con `&'a str` se puede dar uno con `&'static str`.",
     porQue: 'Quien lo recibe solo va a leer, o se queda con todo. Que dure de más no le estorba.',
+    detalle: ['En negro va lo que das, y en blanco, lo que te piden.'],
     cita: referencia,
   },
   {
@@ -99,6 +100,9 @@ const alReves: readonly Pieza[] = [
     categoria: 'norma',
     queEs: "Donde se pide una función que acepte `&'static str` se puede dar una que acepte cualquier texto.",
     porQue: 'Lo que cuenta en un parámetro es lo que la función exige, no lo que da.',
+    detalle: [
+      'En negro va lo que das, que aquí es la función con su ranura. La barra blanca es lo que le darán después.',
+    ],
     cita: referencia,
   },
   {

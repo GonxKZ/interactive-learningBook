@@ -50,12 +50,21 @@ function hojaDe(texto: HTMLElement, algo: HTMLElement | Range): number | null {
   return Math.floor((desdeElPrincipio + 1) / medidasDe(texto).paso);
 }
 
+/**
+ * Una letra, por el nodo en el que está y su lugar en él. No se guarda su `Range`, porque al rehacer las páginas el libro
+ * lleva la lámina de una a otra, y al mover un nodo el navegador vacía los que haya dentro.
+ */
+interface Letra {
+  readonly nodo: Node;
+  readonly lugar: number;
+}
+
 /** Por dónde se va en una hoja, para encontrarlo cuando el texto se reparta de otra manera. */
 interface Lugar {
   /** La primera letra que se ve. */
-  readonly primera: Range;
+  readonly primera: Letra;
   /** Otra que está a un cuarto de la hoja, o la última si no llega tan abajo. */
-  readonly masAbajo: Range;
+  readonly masAbajo: Letra;
   /** Las letras que cabían a lo ancho. */
   readonly ancho: number;
 }
@@ -65,8 +74,16 @@ function anchoDe(texto: HTMLElement): number {
   return texto.clientWidth / Number.parseFloat(getComputedStyle(texto).fontSize);
 }
 
+function tramoDe({ nodo, lugar }: Letra): Range {
+  const tramo = document.createRange();
+  const largo = nodo.textContent?.length ?? 0;
+  tramo.setStart(nodo, Math.min(lugar, largo));
+  tramo.setEnd(nodo, Math.min(lugar + 1, largo));
+  return tramo;
+}
+
 /** Las letras que se ven, en el orden en que se leen, y a qué altura está cada una. Los espacios pueden no ocupar nada. */
-function* letrasALaVista(texto: HTMLElement): Generator<{ readonly letra: Range; readonly arriba: number }> {
+function* letrasALaVista(texto: HTMLElement): Generator<{ readonly letra: Letra; readonly arriba: number }> {
   const { left, right } = texto.getBoundingClientRect();
   const seVe = (tramo: Range): DOMRect | undefined =>
     [...tramo.getClientRects()].find((una) => una.right > left + 1 && una.left < right - 1);
@@ -77,14 +94,12 @@ function* letrasALaVista(texto: HTMLElement): Generator<{ readonly letra: Range;
   });
   while (textos.nextNode() !== null) {
     const { currentNode: nodo } = textos;
-    const tramo = document.createRange();
-    tramo.selectNodeContents(nodo);
-    if (seVe(tramo) === undefined) continue;
-    for (const { index } of (nodo.textContent ?? '').matchAll(/[\p{L}\p{N}]/gu)) {
-      const letra = document.createRange();
-      letra.setStart(nodo, index);
-      letra.setEnd(nodo, index + 1);
-      const caja = seVe(letra);
+    const entero = document.createRange();
+    entero.selectNodeContents(nodo);
+    if (seVe(entero) === undefined) continue;
+    for (const { index: lugar } of (nodo.textContent ?? '').matchAll(/[\p{L}\p{N}]/gu)) {
+      const letra = { nodo, lugar };
+      const caja = seVe(tramoDe(letra));
       if (caja !== undefined) yield { letra, arriba: caja.top };
     }
   }
@@ -92,13 +107,15 @@ function* letrasALaVista(texto: HTMLElement): Generator<{ readonly letra: Range;
 
 function lugarDe(texto: HTMLElement): Lugar | null {
   const { top, height } = texto.getBoundingClientRect();
-  const ancho = anchoDe(texto);
-  let lugar: Lugar | null = null;
+  const vistas: Letra[] = [];
   for (const { letra, arriba } of letrasALaVista(texto)) {
-    lugar = { primera: lugar?.primera ?? letra, masAbajo: letra, ancho };
+    vistas.push(letra);
     if (arriba > top + height / 4) break;
   }
-  return lugar;
+  const [primera, masAbajo] = [vistas[0], vistas.at(-1)];
+  return primera === undefined || masAbajo === undefined
+    ? null
+    : { primera, masAbajo, ancho: anchoDe(texto) };
 }
 
 function boton(clase: string, dice: string): HTMLButtonElement {
@@ -159,7 +176,8 @@ export function ponerVuelta(
    */
   const dondeSigue = (texto: HTMLElement): number => {
     if (lugar === null) return 0;
-    return hojaDe(texto, anchoDe(texto) === lugar.ancho ? lugar.masAbajo : lugar.primera) ?? 0;
+    const letra = anchoDe(texto) === lugar.ancho ? lugar.masAbajo : lugar.primera;
+    return hojaDe(texto, tramoDe(letra)) ?? 0;
   };
 
   const medir = (): void => {

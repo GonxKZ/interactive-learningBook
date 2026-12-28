@@ -226,10 +226,17 @@
     border-block-end: 2px solid var(--acento);
   }
 
-  /* Con sitio, lo que queda va al lado de los ladrillos. */
-  @container vista (min-width: 20rem) {
+  /* Con la letra al doble en un teléfono, la vía no se ensancha tanto como ella. */
+  @container vista (max-width: 12rem) {
+    .colapso__equipaje {
+      font-size: 0.5rem;
+    }
+  }
+
+  /* Con sitio para el tipo más largo, lo que queda va al lado de los ladrillos. */
+  @container vista (min-width: 29rem) {
     .colapso__parada:has(> .colapso__muro + .colapso__dice) {
-      grid-template-columns: 13rem minmax(0, 1fr);
+      grid-template-columns: 10.5rem minmax(0, 1fr);
       column-gap: 0.75rem;
     }
 

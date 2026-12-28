@@ -15,7 +15,7 @@ export const ajustes: readonly Ajuste<Configuracion>[] = [
     id: 'argumento',
     rotulo: 'Se pasa',
     ayuda: '`fija` es una variable constante.',
-    opciones: ARGUMENTOS.map((valor) => ({ valor, rotulo: LO_QUE_SE_PASA[valor].codigo })),
+    opciones: ARGUMENTOS.map((valor) => ({ valor, rotulo: `\`${LO_QUE_SE_PASA[valor].codigo}\`` })),
     leer: ({ argumento }) => argumento,
     poner: (configuracion, valor) => ({
       ...configuracion,
@@ -26,7 +26,7 @@ export const ajustes: readonly Ajuste<Configuracion>[] = [
     clase: 'elegir',
     id: 'parametro',
     rotulo: 'El parámetro es',
-    opciones: PARAMETROS.map((valor) => ({ valor, rotulo: valor })),
+    opciones: PARAMETROS.map((valor) => ({ valor, rotulo: `\`${valor}\`` })),
     leer: ({ parametro }) => parametro,
     poner: (configuracion, valor) => ({
       ...configuracion,
@@ -37,7 +37,7 @@ export const ajustes: readonly Ajuste<Configuracion>[] = [
     clase: 'elegir',
     id: 'entrega',
     rotulo: 'Se entrega',
-    opciones: ENTREGAS.map((valor) => ({ valor, rotulo: LO_QUE_SE_ENTREGA[valor] })),
+    opciones: ENTREGAS.map((valor) => ({ valor, rotulo: `\`${LO_QUE_SE_ENTREGA[valor]}\`` })),
     leer: ({ entrega }) => entrega ?? 'nombre',
     poner: (configuracion, valor) => ({
       ...configuracion,

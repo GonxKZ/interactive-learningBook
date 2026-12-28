@@ -16,10 +16,22 @@ export { estadoDelPaso, REPOSO } from './casos.ts';
 /* ---- Las medidas ---- */
 
 const FICHA = { ancho: 2, alto: 0.45 } as const;
-/** Lo que mide la letra: casi lo que cabe, para que en un teléfono se lean todas las claves y no solo las de delante. */
-const LETRA = { clave: 1.75, dosCifras: 1.5, fila: 1.45, byte: 1.42 } as const;
+/**
+ * Lo que mide la letra: casi lo que cabe, para que en un teléfono se lean todas las claves y no solo las de delante. La que
+ * entra en el árbol va sola en su cartel, y tiene que leerse también desde donde se ve la lámina entera.
+ */
+const LETRA = {
+  clave: 1.75,
+  dosCifras: 1.5,
+  laQueEntra: 1.85,
+  cartel: 1.22,
+  fila: 1.45,
+  byte: 1.42,
+} as const;
+const cuerpoDe = (clave: number, deUna: number = LETRA.clave): number =>
+  clave < 10 ? deUna : LETRA.dosCifras;
 const laClave = (clave: number, tinta: 'tinta' | 'claro' = 'tinta') =>
-  letra(String(clave), clave < 10 ? LETRA.clave : LETRA.dosCifras, [0, 0], { tinta });
+  letra(String(clave), cuerpoDe(clave), [0, 0], { tinta });
 /** Lo que hay de una clave a la siguiente en el armazón, y en medio de qué va todo él. */
 const ENTRE = 2.9;
 const CENTRO = 7.4;
@@ -122,7 +134,12 @@ function laMarca(
       'marca',
       pieza,
       [x, y - delante * 1.05, z + delante * 1.75],
-      { renglones: [dice], cuerpo: 1.22, letra: 'interfaz', grosor: 0.2 },
+      {
+        renglones: [dice],
+        cuerpo: dice === String(clave) ? cuerpoDe(clave, LETRA.laQueEntra) : LETRA.cartel,
+        letra: 'interfaz',
+        grosor: 0.2,
+      },
       { giro, luz: 1 },
     ),
   ];

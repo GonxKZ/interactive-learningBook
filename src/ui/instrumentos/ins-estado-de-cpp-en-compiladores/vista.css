@@ -1,0 +1,239 @@
+@import '../formas/formas.css';
+
+@layer componentes {
+  .veintiuna {
+    display: grid;
+    gap: 0.5rem;
+    font-size: var(--letra-de-dato);
+    line-height: 1.125rem;
+  }
+
+  .veintiuna code {
+    padding: 0;
+    background: none;
+    font-family: var(--letra-codigo);
+  }
+
+  /* — Los carriles ——————————————————————————————————————————————————————————— */
+
+  .veintiuna__carriles {
+    display: grid;
+    grid-template-columns: auto auto minmax(0, 1fr) auto;
+  }
+
+  .veintiuna__carril {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    column-gap: 0.375rem;
+    align-items: center;
+    min-block-size: var(--dedo);
+    border-block-end: var(--trazo) solid var(--linea);
+  }
+
+  .veintiuna__mitad {
+    position: relative;
+    grid-column: 1;
+    inline-size: 0.875rem;
+    block-size: 0.875rem;
+    border: var(--trazo) solid var(--linea-firme);
+  }
+
+  .veintiuna__mitad::before {
+    position: absolute;
+    inset: 0 50% 0 0;
+    background: var(--acento);
+    print-color-adjust: exact;
+    content: '';
+  }
+
+  .veintiuna__mitad[data-de='clang']::before {
+    inset: 0 0 0 50%;
+  }
+
+  .veintiuna__mitad[data-de='los-dos']::before {
+    inset: 0;
+  }
+
+  .veintiuna__nombre {
+    grid-column: 2;
+  }
+
+  .veintiuna__nombre[data-ancho] {
+    grid-column: 2 / 4;
+  }
+
+  .veintiuna__versiones {
+    display: flex;
+    flex-wrap: wrap;
+    grid-column: 3;
+    font-family: var(--letra-codigo);
+    font-size: var(--letra-chica);
+  }
+
+  .veintiuna__versiones > i {
+    padding-inline: 0.125rem;
+    border-block-end: 2px solid transparent;
+    color: var(--tinta-secundaria);
+    font-style: normal;
+    line-height: 1rem;
+  }
+
+  .veintiuna__versiones > [data-hecha] {
+    border-color: var(--acento);
+    color: var(--tinta);
+  }
+
+  .veintiuna__versiones > [data-ahora] {
+    background: var(--acento-suave);
+    font-weight: var(--peso-fuerte);
+    print-color-adjust: exact;
+  }
+
+  .veintiuna__carril > b {
+    grid-column: 4;
+    min-inline-size: 1.25rem;
+    font-weight: inherit;
+    text-align: end;
+  }
+
+  /* — La tabla ——————————————————————————————————————————————————————————————— */
+
+  .veintiuna__tabla {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(var(--dedo), 1fr));
+    gap: 3px;
+  }
+
+  .veintiuna__casilla {
+    position: relative;
+    display: grid;
+    place-items: center;
+    isolation: isolate;
+    min-block-size: 2rem;
+    border: var(--trazo) solid var(--linea-firme);
+    color: var(--tinta-secundaria);
+  }
+
+  .veintiuna__casilla > code {
+    font-size: var(--letra-chica);
+    white-space: nowrap;
+  }
+
+  .veintiuna__casilla > small {
+    display: none;
+  }
+
+  /* Cada mitad, de uno. */
+  .veintiuna__casilla::before,
+  .veintiuna__casilla::after {
+    position: absolute;
+    z-index: -1;
+    background: var(--papel-hundido);
+    print-color-adjust: exact;
+    content: '';
+  }
+
+  .veintiuna__casilla::before {
+    inset: 0 50% 0 0;
+  }
+
+  .veintiuna__casilla::after {
+    inset: 0 0 0 50%;
+  }
+
+  .veintiuna__casilla[data-gcc='sí']::before,
+  .veintiuna__casilla[data-clang='sí']::after {
+    background: var(--acento-suave);
+  }
+
+  .veintiuna__casilla[data-gcc='a medias']::before,
+  .veintiuna__casilla[data-clang='a medias']::after {
+    background: repeating-linear-gradient(-45deg, var(--acento-suave) 0 3px, var(--papel-elevado) 3px 6px);
+  }
+
+  .veintiuna__tabla[data-uno-solo] > .veintiuna__casilla[data-gcc]::before,
+  .veintiuna__tabla[data-uno-solo] > .veintiuna__casilla[data-clang]::after {
+    inset: 0;
+  }
+
+  .veintiuna__tabla[data-uno-solo] > .veintiuna__casilla[data-gcc]::after,
+  .veintiuna__tabla[data-uno-solo] > .veintiuna__casilla[data-clang]::before {
+    display: none;
+  }
+
+  .veintiuna__casilla:is([data-gcc='sí'], [data-gcc='a medias'], [data-clang='sí'], [data-clang='a medias']) {
+    border-color: var(--tinta);
+    color: var(--tinta);
+  }
+
+  .veintiuna__casilla:is([data-comun], [data-llega]) {
+    border-color: var(--acento);
+    box-shadow: inset 0 0 0 1px var(--acento);
+  }
+
+  .veintiuna__casilla[data-llega] > code {
+    font-weight: var(--peso-fuerte);
+  }
+
+  /* Donde hay sitio, cada una con su nombre. */
+  @container vista (min-width: 27rem) {
+    .veintiuna__tabla {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .veintiuna__casilla {
+      grid-template-columns: 2.25rem minmax(0, 1fr);
+      gap: 0.25rem;
+      min-block-size: 2.125rem;
+      padding-inline: 0.25rem;
+    }
+
+    .veintiuna__casilla > small {
+      display: block;
+      justify-self: start;
+      color: inherit;
+      font-size: var(--letra-chica);
+      line-height: 0.875rem;
+    }
+
+    .veintiuna__casilla > small code {
+      font-size: inherit;
+    }
+  }
+
+  @container vista (max-width: 15rem) {
+    .veintiuna__tabla {
+      grid-template-columns: repeat(6, minmax(var(--dedo), 1fr));
+    }
+  }
+
+  @container vista (max-width: 12rem) {
+    .veintiuna {
+      font-size: 0.5rem;
+      line-height: 0.75rem;
+    }
+
+    .veintiuna__versiones,
+    .veintiuna__casilla > code {
+      font-size: 0.4375rem;
+    }
+
+    .veintiuna__versiones > i {
+      line-height: 0.625rem;
+    }
+
+    .veintiuna__mitad {
+      inline-size: 0.5rem;
+      block-size: 0.5rem;
+    }
+
+    .veintiuna__tabla {
+      grid-template-columns: repeat(5, minmax(var(--dedo), 1fr));
+    }
+
+    .veintiuna__casilla {
+      min-block-size: 1.25rem;
+    }
+  }
+}

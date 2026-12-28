@@ -415,7 +415,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Se le pide muy poco',
         parrafos: [
-          'Que corra aquí y que entienda [la fuente](gcc/fuente). Da igual que escriba instrucciones lentas, porque lo que él hace es [la primera etapa](gcc/una), y la primera solo se usa para sacar [la segunda](gcc/dos).',
+          'Que corra aquí y que entienda [la fuente](gcc/fuente). Da igual que escriba instrucciones lentas, porque lo que él hace es [la primera etapa](gcc/una), y la primera solo se usa para [sacar la segunda](caso:tres-etapas).',
         ],
       },
       {

@@ -131,10 +131,14 @@
     line-height: 1rem;
   }
 
+  /* El icono y el nombre, y debajo cómo está. En dos renglones, para que en un teléfono se vea con la función. */
   .salida__cosa {
-    display: grid;
-    justify-items: center;
-    padding-block: 0.25rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 0.25rem;
+    align-items: center;
+    justify-content: center;
+    padding-block: 0.1875rem;
     border: var(--trazo) solid var(--tinta);
     border-radius: 2px;
     background: var(--papel-elevado);
@@ -149,7 +153,9 @@
   }
 
   .salida__cosa > b {
+    flex: 0 0 100%;
     font-weight: inherit;
+    text-align: center;
   }
 
   .salida__cosa[data-como='suyo'] {
@@ -171,9 +177,9 @@
     print-color-adjust: exact;
   }
 
+  /* Las rayas no llegan a la letra, que se leería peor. */
   .salida__cosa[data-como='se-queda'] > :is(span, b) {
-    padding-inline: 0.125rem;
-    background: var(--papel-elevado);
+    background: linear-gradient(var(--papel-elevado) 0 0) center / min(100%, 3.5rem) 100% no-repeat;
   }
 
   .salida__cosa[data-como='se-queda'] > b {
@@ -190,6 +196,10 @@
     .salida__cosas {
       gap: 0.125rem;
       font-size: 0.4375rem;
+    }
+
+    .salida__cosa > .salida__icono {
+      display: none;
     }
 
     .salida__linea > small {

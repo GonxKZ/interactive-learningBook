@@ -1,0 +1,400 @@
+/*
+ * La captura de una variable. Todo va en renglones de la misma altura, la pila a un lado y los enlaces al otro, y la
+ * flecha que va de un enlace a su ranura es una raya recta.
+ */
+@layer componentes {
+  .captura {
+    --alta: 1.5rem;
+    --entre: 1.25rem;
+    display: grid;
+    box-sizing: border-box;
+    block-size: calc(min(var(--alto-de-dibujo, 24rem), 24rem) + 2 * var(--contorno));
+    grid-template: minmax(5rem, 8rem) minmax(0, 1fr) auto / minmax(0, 1fr);
+    gap: var(--e2);
+    font-size: 0.75rem;
+    line-height: 1.3;
+    font-variant-numeric: tabular-nums;
+    print-color-adjust: exact;
+  }
+
+  .captura :is(code, samp, b, i, small) {
+    padding: 0;
+    background: none;
+    font: inherit;
+  }
+
+  .captura :is(code, samp, b, i, .captura__quien) {
+    font-family: var(--letra-codigo);
+  }
+
+  .captura__rotulo {
+    color: var(--tinta-secundaria);
+    font-family: var(--letra-prosa);
+    line-height: var(--alta);
+    white-space: nowrap;
+  }
+
+  /* — El programa ————————————————————————————————————————————————————————— */
+
+  .captura__programa {
+    --renglon: 1.125rem;
+    display: grid;
+    align-content: start;
+    /* Renglones enteros. Con un relleno por debajo asomaría el siguiente, cortado. */
+    max-block-size: round(down, 100%, var(--renglon));
+    margin-block: 0;
+    padding-block: 0;
+  }
+
+  /* El contorno por dentro, que por fuera lo cortaría lo que se desliza. */
+  .captura__programa > [data-pieza] {
+    outline-offset: -2px;
+  }
+
+  .captura__linea {
+    display: grid;
+    grid-template-columns: 1.375rem minmax(0, 1fr);
+    column-gap: var(--e1);
+    align-items: start;
+    border-inline-start: 3px solid transparent;
+    line-height: var(--renglon);
+  }
+
+  .captura__linea > code {
+    padding-inline-start: 6ch;
+    text-indent: -6ch;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+  }
+
+  .captura__linea > i {
+    justify-self: end;
+    box-sizing: border-box;
+    min-inline-size: 1.125rem;
+    border: var(--trazo) solid transparent;
+    border-radius: 3px;
+    color: var(--tinta-secundaria);
+    font-size: 0.6875rem;
+    line-height: calc(var(--renglon) - 2 * var(--trazo));
+    text-align: center;
+  }
+
+  .captura__linea[data-actual] {
+    border-color: var(--acento);
+    background: var(--acento-suave);
+  }
+
+  /* El número de la línea en la que está escrita una función, y el que lleva esa función en la pila. */
+  .captura__linea[data-viva] > i,
+  .captura .captura__de-linea {
+    border: var(--trazo) solid var(--linea-firme);
+    background: var(--papel-elevado);
+    color: var(--tinta);
+  }
+
+  .captura .captura__de-linea {
+    display: inline-block;
+    box-sizing: border-box;
+    min-inline-size: 1.125rem;
+    border-radius: 3px;
+    font-size: 0.6875rem;
+    line-height: 0.9375rem;
+    text-align: center;
+  }
+
+  .captura__linea[data-mirada] > i {
+    border-color: var(--acento);
+    background: var(--acento);
+    color: var(--sobre-acento);
+  }
+
+  .captura__linea[data-mirada] > code {
+    text-decoration: underline;
+    text-decoration-color: var(--acento);
+    text-underline-offset: 0.25em;
+  }
+
+  /* — La pila ————————————————————————————————————————————————————————————— */
+
+  /* La pila crece hacia arriba. Si no cabe se desliza, y se sigue lo último. */
+  .captura__memoria {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 6.75rem);
+    column-gap: var(--entre);
+    background: none;
+  }
+
+  .captura__pila {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    min-block-size: calc((var(--renglones) + 1) * var(--alta));
+  }
+
+  .captura__marco {
+    display: grid;
+    border-inline: var(--trazo) solid var(--linea-firme);
+    box-shadow: inset 0 var(--trazo) 0 var(--linea-firme);
+    background: var(--papel-elevado);
+  }
+
+  .captura__marco:nth-last-child(2) {
+    box-shadow:
+      inset 0 var(--trazo) 0 var(--linea-firme),
+      0 var(--trazo) 0 var(--linea-firme);
+  }
+
+  .captura__quien {
+    display: flex;
+    gap: var(--e1);
+    align-items: center;
+    overflow: hidden;
+    block-size: var(--alta);
+    padding-inline: 0.375rem;
+    background: var(--papel-hundido);
+    font-weight: var(--peso-fuerte);
+    white-space: nowrap;
+  }
+
+  .captura__marco[data-en-marcha] > .captura__quien {
+    background: var(--acento-suave);
+  }
+
+  .captura__ranura {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1rem minmax(0, max-content) minmax(max-content, 1fr);
+    grid-auto-rows: var(--alta);
+    column-gap: 0.375rem;
+    align-items: center;
+    padding-inline: 0.375rem;
+  }
+
+  .captura__ranura > small {
+    color: var(--tinta-secundaria);
+    font-family: var(--letra-codigo);
+    font-size: 0.6875rem;
+  }
+
+  .captura__ranura > code {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .captura__ranura > .captura__campo {
+    grid-column: 2;
+    color: var(--tinta-secundaria);
+  }
+
+  .captura__ranura > span {
+    display: flex;
+    grid-column: 3;
+    gap: var(--e1);
+    align-items: center;
+    justify-content: flex-end;
+    min-inline-size: 0;
+  }
+
+  .captura :is(.captura__ranura, .captura__ventana) b {
+    overflow: hidden;
+    font-weight: var(--peso-fuerte);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* — Los enlaces ————————————————————————————————————————————————————————— */
+
+  .captura .captura__chapa {
+    flex: none;
+    box-sizing: border-box;
+    min-inline-size: 1.125rem;
+    padding-inline: 0.125rem;
+    border: 1.5px solid var(--acento);
+    border-radius: 1rem;
+    background: var(--papel);
+    color: var(--acento);
+    font-size: 0.6875rem;
+    font-weight: var(--peso-fuerte);
+    line-height: 0.9375rem;
+    text-align: center;
+  }
+
+  .captura__enlaces {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+  }
+
+  .captura__enlace {
+    position: absolute;
+    inset-block-end: calc((var(--renglon) + 1) * var(--alta));
+    inset-inline: 0;
+    display: flex;
+    gap: var(--e1);
+    align-items: center;
+    block-size: var(--alta);
+  }
+
+  .captura__enlace > code {
+    overflow: hidden;
+    min-inline-size: 1ch;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* La ventana de un enlace. Abierto está vacía, y de ella sale la flecha. Cerrado, tiene el valor. */
+  .captura__ventana {
+    display: flex;
+    flex: 1 1 2.25rem;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    min-inline-size: 2.25rem;
+    block-size: 1.25rem;
+    padding-inline: 0.25rem;
+    border: 1.5px solid var(--acento);
+    border-radius: 3px;
+    background: var(--papel-elevado);
+  }
+
+  .captura__enlace[data-clase='abierta'] > .captura__ventana {
+    border-style: dashed;
+    background: none;
+  }
+
+  .captura__ventana > small {
+    display: none;
+    color: var(--tinta-secundaria);
+    font-size: 0.6875rem;
+    white-space: nowrap;
+  }
+
+  .captura__enlace[data-clase='abierta']::before,
+  .captura__enlace[data-clase='abierta']::after {
+    content: '';
+    position: absolute;
+    inset-inline-end: calc(100% + 2px);
+  }
+
+  .captura__enlace[data-clase='abierta']::before {
+    inset-block-start: calc(50% - 0.75px);
+    inline-size: calc(var(--entre) - 6px);
+    block-size: 1.5px;
+    background: var(--acento);
+  }
+
+  .captura__enlace[data-clase='abierta']::after {
+    inset-block-start: calc(50% - 4px);
+    inset-inline-end: calc(100% + var(--entre) - 9px);
+    inline-size: 8px;
+    block-size: 8px;
+    background: var(--acento);
+    clip-path: polygon(0 50%, 100% 0, 100% 100%);
+  }
+
+  /* Ya no lo lleva nadie. */
+  .captura__enlace[data-suelto] > :is(.captura__chapa, .captura__ventana) {
+    border-color: var(--linea-firme);
+    border-style: dotted;
+    color: var(--tinta-secundaria);
+  }
+
+  .captura__enlace[data-suelto] > code {
+    color: var(--tinta-secundaria);
+  }
+
+  /* — Lo escrito —————————————————————————————————————————————————————————— */
+
+  .captura__escrito {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--e2);
+    align-items: baseline;
+    min-block-size: var(--alta);
+    padding-inline: 0.375rem;
+    background: var(--papel-hundido);
+    line-height: var(--alta);
+  }
+
+  .captura__escrito > samp {
+    overflow-wrap: anywhere;
+  }
+
+  /* Cada una acaba el renglón, como en la consola. */
+  .captura__escrito > samp::after {
+    content: '↵';
+    margin-inline-start: 0.2em;
+    color: var(--tinta-tenue);
+  }
+
+  /* En una hoja ancha, el programa ocupa su lado entero. */
+  @container vista (min-width: 28rem) {
+    .captura {
+      block-size: calc(min(var(--alto-de-dibujo, 19rem), 19rem) + 2 * var(--contorno));
+      grid-template: minmax(0, 1fr) auto / minmax(0, 1.1fr) minmax(0, 1fr);
+      column-gap: var(--e3);
+      font-size: 0.8125rem;
+    }
+
+    .captura__programa {
+      --renglon: 1.25rem;
+      grid-row: 1 / -1;
+      font-size: 0.75rem;
+    }
+  }
+
+  /* Con la letra al doble en un teléfono, los enlaces van debajo de la pila y dicen qué ranura miran. */
+  @container vista (max-width: 12rem) {
+    .captura {
+      display: flex;
+      flex-direction: column;
+      block-size: calc(var(--alto-de-dibujo, 24rem) + 2 * var(--contorno));
+    }
+
+    .captura > * {
+      flex: none;
+    }
+
+    .captura .banco__desliza {
+      max-block-size: none;
+      margin: 0;
+      padding: 0;
+      overflow: visible;
+      background: none;
+    }
+
+    .captura__programa {
+      font-size: 0.5625rem;
+    }
+
+    .captura__memoria {
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: var(--e2);
+    }
+
+    .captura__pila {
+      min-block-size: 0;
+    }
+
+    .captura__enlace {
+      position: static;
+      block-size: auto;
+      min-block-size: var(--alta);
+    }
+
+    .captura .captura__enlace::before,
+    .captura .captura__enlace::after {
+      content: none;
+    }
+
+    .captura__ventana {
+      block-size: auto;
+    }
+
+    .captura__ventana > small {
+      display: inline;
+    }
+  }
+}

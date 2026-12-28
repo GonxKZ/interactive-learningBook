@@ -43,7 +43,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Qué se hace con ella',
         parrafos: [
-          '[Leer un 1](caso:leer), [leer un 0](caso:leer-un-cero) y [escribir](caso:escribir). Las tres empiezan abriendo la fila y acaban con la celda llena del todo o vacía del todo. Entre medias hay unos nanosegundos en los que no está de ninguna de las dos maneras.',
+          '[Leer un 1](caso:leer), [leer un 0](caso:leer-un-cero) y [escribir](caso:escribir). Las tres empiezan dando tensión a un cable que abre la fila entera, y acaban con la celda llena del todo o vacía del todo. Entre medias hay unos nanosegundos en los que no está de ninguna de las dos maneras.',
         ],
       },
       {
@@ -60,7 +60,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         parrafos: [
           'El depósito de la celda. Son dos placas conductoras con un aislante muy fino en medio, y lo que se guarda en ellas son electrones.{drepper §2.1.2, pp. 5-6} En la lámina está abierto por delante, para ver hasta dónde está lleno.',
-          'El nivel es la tensión, que es lo que empuja a salir a la carga que hay dentro. Lleno del todo son 1,50 V, los de la alimentación de una DDR3,{drepper §2.2.4, p. 11} y vacío, cero. El letrero de al lado dice en cada momento cuánto hay.',
+          'El nivel es la tensión, que es lo que empuja a salir a la carga que hay dentro. Lleno del todo son 1,50 V, los que alimentan a las memorias DDR3, la generación de la que salen estos números.{drepper §2.2.4, p. 11} Vacío, cero. El letrero de al lado dice en cada momento cuánto hay.',
         ],
       },
       {
@@ -259,7 +259,8 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'El circuito que lee. La [línea de bit](linea-de-bit) salía de la mitad y se ha movido unas centésimas de voltio. Él nota hacia qué lado y la empuja por ahí hasta el final.{clase diapositivas 152 a 156} Son dos inversores cruzados, cuatro transistores. Es el mismo [anillo](anillo) de la celda de seis.',
+          'El circuito que lee. La [línea de bit](linea-de-bit) salía de la mitad y se ha movido unas centésimas de voltio. Él nota hacia qué lado y la empuja por ahí hasta el final.{clase diapositivas 152 a 156}',
+          'Por dentro son dos inversores, cuatro transistores en total. Un inversor saca lo contrario de lo que le entra. Aquí la salida de cada uno es la entrada del otro, y los dos se empujan en círculo. La celda de seis guarda su bit con [un circuito igual](anillo).',
         ],
       },
       {
@@ -319,7 +320,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Leer mucho no basta',
         parrafos: [
-          'Lo que hace daño es que el cable suba y baje. Un programa que lee sin parar una sola dirección no estropea nada, porque su fila se queda abierta y el cable no se mueve.{rowhammer §4, p. 4} Con dos direcciones en dos filas del mismo banco, cada lectura obliga a cerrar una y abrir la otra.',
+          'Lo que hace daño es que el cable suba y baje. Un programa que [lee sin parar una sola dirección](caso:leer-sin-parar) no estropea nada, porque su fila se queda abierta y el cable no se mueve.{rowhammer §4, p. 4} Con dos direcciones en dos filas del mismo banco, cada lectura obliga a cerrar una y abrir la otra.',
           'La fila golpeada no sufre. Cada vez que se abre, vuelve a llenarse.{rowhammer §6.3, p. 8}',
         ],
       },
@@ -366,9 +367,10 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'La S de SRAM',
+        titulo: 'La S y la D',
         parrafos: [
-          'Es de *static*, porque el bit se queda quieto y no hay que repasarlo. Mucha gente entiende que se conserva al apagar. De las dos, es [la primera que lo pierde](caso:sin-corriente).',
+          'La S de SRAM es de *static*, porque el bit se queda quieto y no hay que repasarlo. La D de DRAM es de *dynamic*. En la [celda de uno](celda-de-uno) el bit se va yendo solo, y alguien tiene que volver a ponerlo una y otra vez.',
+          'Mucha gente entiende que la estática lo conserva al apagar. De las dos, es [la primera que lo pierde](caso:sin-corriente).',
         ],
       },
     ],
@@ -378,7 +380,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Donde está el bit en la [celda de seis](celda-de-seis). Son dos inversores puestos en círculo.{drepper §2.1.1, p. 5} Un inversor saca lo contrario de lo que le entra. Aquí la salida de cada uno es la entrada del otro. Si un lado está a 1,50 V, el otro está a cero, y cada uno mantiene al de enfrente donde está.',
+          'Donde está el bit en la [celda de seis](celda-de-seis). Son dos inversores puestos en círculo, como los del [amplificador](amplificador).{drepper §2.1.1, p. 5} Cada uno saca lo contrario de lo que dice el otro. Si un lado está a 1,50 V, el otro está a cero, y cada uno mantiene al de enfrente donde está.',
         ],
       },
       {
@@ -418,8 +420,8 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Por qué hay dos',
         parrafos: [
-          'El anillo tiene dos lados que siempre dicen lo contrario, y se sacan los dos. Antes de leer, sus dos líneas se dejan arriba. [Al abrir](caso:leer-las-dos), el lado que está a cero tira de la suya hacia abajo, y la otra se queda como estaba.{clase diapositiva 123}',
-          'Con ver cuál de las dos baja ya se sabe el bit. Cada línea se compara con su pareja, y no hace falta preparar una tensión intermedia, como en la otra columna.',
+          'El anillo tiene dos lados que siempre dicen lo contrario, y se sacan los dos. Antes de leer, sus dos líneas se dejan a la misma tensión, que en la lámina es la de arriba. [Al abrir](caso:leer-las-dos), el lado que está a cero tira de la suya hacia abajo, y la otra se queda como estaba.',
+          'Con ver cuál de las dos baja ya se sabe el bit.{clase diapositiva 123} Cada línea se compara con su pareja, y no hace falta preparar una tensión intermedia, como en la otra columna.',
         ],
       },
       {

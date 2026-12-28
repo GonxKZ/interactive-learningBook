@@ -17,7 +17,7 @@ const lamina: Lamina = {
     'Las dos celdas se dibujan del mismo tamaño para poder compararlas. En el silicio, la de seis transistores ocupa muchas veces más.',
     'De la columna solo se ven una celda entera y la línea de palabra de su vecina. De una línea de bit cuelgan 512.',
     'La regla con las dos tensiones no está en el chip. La carga son decenas de miles de electrones, y cada bola que se ve salir es la octava parte.',
-    'Las obras citadas no dicen cuánta más carga cabe en la línea de bit que en el condensador, ni cuánta pierde una celda en cada momento. Aquí caben cuatro veces más, y se pierde un tercio cada 64 ms, para que las cuentas salgan a mano.',
+    'Las obras citadas no dicen cuánta más carga cabe en la línea de bit que en el condensador, ni cuánta pierde una celda en cada momento, ni por dónde va llenándose a los 15 ns. Aquí caben cuatro veces más, se pierde un tercio cada 64 ms y a los 15 ns va por el 70 %, para que las cuentas salgan a mano.',
     'En esta lámina, lleno es un 1. En muchos chips, una parte de las celdas lo guarda al revés.',
   ],
   fuentes: [
@@ -27,7 +27,7 @@ const lamina: Lamina = {
     escala('§IV.A y §IV.C, p. 2'),
     clase('diapositivas 120 a 125 y 152 a 156'),
     cmu('diapositiva 4'),
-    rowhammer('§2.4 y §3, p. 3, tabla 4, p. 6, y §6.2 a §6.4, pp. 7-9'),
+    rowhammer('§2.4 y §3, p. 3, tabla 4, p. 7, y §6.2 a §6.4, pp. 6-9'),
   ],
   piezas: [
     {
@@ -549,6 +549,26 @@ const lamina: Lamina = {
         {
           pieza: 'amplificador',
           texto: 'Cuando vuelve, lee un 0 y escribe un 0. El propio refresco deja el error bien grabado.',
+        },
+      ],
+    },
+    {
+      id: 'leer-sin-parar',
+      titulo: 'Leer sin parar la misma dirección',
+      pasos: [
+        { pieza: 'condensador', texto: 'La celda acaba de refrescarse y está a 1,50 V.' },
+        {
+          pieza: 'linea-vecina',
+          texto:
+            'Un programa lee una dirección de la fila de al lado, y su línea de palabra sube. Como va a seguir leyendo ahí, se queda arriba.',
+        },
+        {
+          pieza: 'linea-vecina',
+          texto: 'Lleva 139\u202f000 lecturas, y el cable no se ha movido desde la primera.',
+        },
+        {
+          pieza: 'condensador',
+          texto: 'Al acabar, la fila se cierra. Ha habido una sola apertura, y esta celda sigue a 1,50 V.',
         },
       ],
     },

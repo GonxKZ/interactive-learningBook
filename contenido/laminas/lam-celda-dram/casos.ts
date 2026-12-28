@@ -1,9 +1,10 @@
 /**
  * Lo que puede pasarles a las dos celdas, paso a paso.
  *
- * Las tensiones van de 0 a 1 y se escriben en voltios, los 1,5 de una DDR3. Dos números son nuestros, para que las
- * cuentas salgan a mano: en la línea de bit cabe cuatro veces lo que en el condensador, y la celda pierde un tercio de
- * su carga cada 64 ms. Las obras que cita la lámina no dan ninguno de los dos. Los nanosegundos sí son suyos.
+ * Las tensiones van de 0 a 1 y se escriben en voltios, los 1,5 de una DDR3. Tres números son nuestros, para que las
+ * cuentas salgan a mano: en la línea de bit cabe cuatro veces lo que en el condensador, la celda pierde un tercio de su
+ * carga cada 64 ms, y a los 15 ns de abrir la fila va por el 70 %. Las obras que cita la lámina no dan ninguno de los
+ * tres. Los nanosegundos sí son suyos.
  */
 
 /** La celda de seis transistores. */
@@ -85,12 +86,14 @@ const seguidos = (...cambios: readonly Partial<EstadoDeCelda>[]): readonly Estad
 
 const RECIEN_ESCRITA = { cuando: ['recién', 'escrita'] } as const;
 const A_LOS_64_MS = { carga: QUEDA, motas: 'pppdddddaaa', cuando: ['64 ms', 'después'] } as const;
+/** Por dónde va el condensador cuando el bit ya se puede usar. Va por detrás de la línea. */
+const A_LOS_15_NS = 0.7;
 /** El amplificador ha decidido y empuja: a los 15 ns la línea va por el 90 %, y el condensador la sigue. */
 const DECIDE_1 = {
   compara: false,
   amplifica: true,
   bit: 0.9,
-  carga: 0.8,
+  carga: A_LOS_15_NS,
   vaHacia: 'sube',
   motas: 'llddddddaaa',
 } as const;
@@ -164,6 +167,12 @@ export const PASOS = {
       cuando: ['llega el', 'refresco'],
     },
   ),
+  'leer-sin-parar': seguidos(
+    { cuando: ['recién', 'refrescada'] },
+    { vecina: true, cuando: ['1', 'lectura'] },
+    { cuando: ['139\u202f000', 'lecturas'] },
+    { vecina: false, cuando: ['1', 'apertura'] },
+  ),
   'sin-precarga': seguidos(
     { bit: 0, cuando: ['acaba de', 'leer un 0'] },
     { ...juntos(1, 0), motas: 'llllllddaaa', cuando: [] },
@@ -175,7 +184,6 @@ export const PASOS = {
     {
       ...DECIDE_1,
       abierta: true,
-      carga: 0.7,
       vaHacia: null,
       motas: 'ddddddaaaaa',
       cuando: ['a los', '15 ns'],
@@ -184,11 +192,11 @@ export const PASOS = {
     {
       amplifica: false,
       bit: 0.5,
-      carga: 0.7 * QUEDA,
+      carga: A_LOS_15_NS * QUEDA,
       motas: 'ppddddaaaaa',
       cuando: ['64 ms', 'después'],
     },
-    { ...juntos(0.7 * QUEDA), compara: true, motas: 'ssddddaaaaa' },
+    { ...juntos(A_LOS_15_NS * QUEDA), compara: true, motas: 'ssddddaaaaa' },
     { ...UN_0_ESCRITO, motas: 'ssaaaaaaaaa' },
   ),
   'un-empujon': seguidos(

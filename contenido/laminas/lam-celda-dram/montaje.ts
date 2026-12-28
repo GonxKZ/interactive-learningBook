@@ -298,6 +298,8 @@ function regla(estado: EstadoDeCelda): readonly Solido[] {
       renglones: [dice],
       cuerpo: 4,
       ...DEL_CONDENSADOR,
+      // Al separar las piezas se corre por su varilla, y no asoma medio cortado al ir a ver la otra celda.
+      aparte: [-10, 8, 0],
     }),
     ...(cuando.length === 0
       ? []

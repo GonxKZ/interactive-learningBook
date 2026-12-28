@@ -80,7 +80,13 @@ Diez, y dos más solo con Clang. Las que compilan son pequeñas y quitan una mol
   </Respuesta>
 </Predice>
 
-Unas cuantas caben en un programa corriente. Este es el plano de un cine, en un archivo de texto con una `o` por butaca:
+Esas son las dos versiones con las que se ha probado, y las tablas siguen. Esto es lo que dicen que llega con cada una:
+
+<Instrumento id="ins-estado-de-cpp-en-compiladores" escena="cada-uno-por-su-lado" />
+
+Los contratos y la reflexión están en GCC desde la 16, y quien tenga que compilar también con Clang no los puede usar todavía.
+
+Unas cuantas de las veintiuna caben en un programa corriente. Este es el plano de un cine, en un archivo de texto con una `o` por butaca:
 
 <Codigo ejemplo="cpp26/pequenas" archivo="plano.txt" />
 
@@ -400,9 +406,13 @@ La <T id="macro-de-prueba-de-rasgo">macro</T> es lo único de la tabla que puede
 - `__cpp_pp_embed` no existe en Clang 21.1, y `#embed` funciona. Para ese caso está `__has_embed`, que ya se ha visto.
 - Cuatro no tienen ninguna. Para un atributo hay otra pregunta, `__has_cpp_attribute(indeterminate)`, y para las demás solo queda probar.
 
-En el instrumento se elige un compilador y una versión, y se ve qué sabe hacer:
+Una biblioteca que se compile con GCC 15 y con Clang 21 puede usar diez de las veintiuna. Esto es lo que dicen las tablas de subir de versión:
 
-<Instrumento id="ins-estado-de-cpp-en-compiladores" />
+<Instrumento id="ins-estado-de-cpp-en-compiladores" escena="para-los-dos" />
+
+Para saber qué puede usar tu proyecto hacen falta las dos versiones, y manda siempre la que menos tenga:
+
+<Instrumento id="ins-estado-de-cpp-en-compiladores" escena="tu-proyecto" />
 
 Y aquí están las más importantes, repartidas según lo que se puede hacer hoy con ellas. Las de la bandeja más alta ya se usan con los dos compiladores, y cuanto más baja está la bandeja, más hay que esperar:
 

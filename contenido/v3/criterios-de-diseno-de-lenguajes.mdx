@@ -393,7 +393,7 @@ Casi siempre sube una y baja la otra. Pero en el del índice, en el del tamaño 
 
 <Lamina id="lam-criterios-que-chocan" />
 
-En los tres se ha guardado algo que antes se tiraba. El trozo de Rust lleva la cuenta al lado de la dirección. El módulo de Modula-2 deja apuntados los tipos de lo que ofrece. En el `for` que llega hasta `len()` está a la vista hasta dónde va a llegar el índice, y el compilador puede mirarlo una vez y olvidarse. Con ese dato a mano, comprobar sale casi gratis y ya no hay nada que elegir.
+En los tres, el compilador tiene a mano un dato que en los demás le falta. El trozo de Rust lleva la cuenta al lado de la dirección. El módulo de Modula-2 deja apuntados los tipos de lo que ofrece. En el `for` que llega hasta `len()` está a la vista hasta dónde va a llegar el índice, y el compilador puede mirarlo una vez y olvidarse. Sabiéndolo, comprobar sale casi gratis y ya no hay nada que elegir.
 
 En los demás sí hay que elegir, y lo que queda es decir bien qué se elige. «C es inseguro» no dice gran cosa. Este dice más: C no comprueba los índices, con lo que gana en cada acceso las instrucciones de la comparación y el salto, y pierde que el error salga donde está. Lo gana quien escribe el bucle de dentro de un programa de cálculo, y lo pierde quien recibe datos de desconocidos. Están la decisión, lo que se gana, lo que se pierde y a quién le toca cada cosa. Con eso se puede estar en desacuerdo, y buscar un caso que lo desmienta.
 

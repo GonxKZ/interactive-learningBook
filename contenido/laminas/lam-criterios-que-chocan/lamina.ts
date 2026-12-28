@@ -455,7 +455,7 @@ const lamina: Lamina = {
         {
           pieza: 'despues/salida',
           texto:
-            'Quedaba un agujero en los registros y ninguna orden para salirse, y cada grupo alargó el lenguaje a su manera.',
+            'Los registros dejaban ver un mismo dato como dos tipos, pero no había ninguna orden para salirse. Cada grupo alargó el lenguaje a su manera.',
         },
       ],
     },

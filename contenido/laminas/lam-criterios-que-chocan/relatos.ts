@@ -52,7 +52,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Hoare pide que quien usa el lenguaje se lo pueda aprender entero y recordarlo.{hoare p. 4} Es más de lo que parece. No basta con que sea fácil empezar, ni con que cada uno se aprenda la parte que necesita y se olvide del resto.',
+          'Hoare pide que quien usa el lenguaje se lo pueda aprender entero y recordarlo.{hoare p. 4} No basta con que sea fácil empezar, ni con que cada uno se aprenda la parte que necesita y se olvide del resto.',
         ],
       },
       {
@@ -64,9 +64,9 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Por dónde se pierde',
         parrafos: [
-          'La primera es querer que [todo se pueda combinar](despues/ortogonalidad) con todo. Empieza bien, porque cada excepción que se quita es una cosa menos que aprender, y acaba con alguien rellenando huecos que nadie echaba en falta, como [los enteros complejos](caso:los-enteros-complejos).',
-          'La segunda es dejar que [el lenguaje crezca](despues/crecer), porque mientras el `+` sea siempre el de los números se lee y ya está, pero si cada tipo puede traer el suyo [hay que ir a mirarlo](caso:los-numeros-grandes).',
-          'Y la tercera se llama casi igual que ella, [la sencillez por dentro](despues/por-dentro). Una es para quien usa el lenguaje y la otra para quien lo hace, así que cuando suena una alarma [en mitad de una lectura](caso:la-senal-a-mitad) se le complica la vida a uno de los dos, y alguien decide a cuál.',
+          'Un lenguaje deja de ser sencillo por tres sitios. El primero es querer que [todo se pueda combinar](despues/ortogonalidad) con todo. Empieza bien, porque cada excepción que se quita es una cosa menos que aprender, y acaba con alguien rellenando huecos que nadie echaba en falta, como [los enteros complejos](caso:los-enteros-complejos).',
+          'El segundo es dejar que [el lenguaje crezca](despues/crecer), porque mientras el `+` sea siempre el de los números se lee y ya está, pero si cada tipo puede traer el suyo [hay que ir a mirarlo](caso:los-numeros-grandes).',
+          'Y el tercero se llama casi igual, [la sencillez por dentro](despues/por-dentro). Una es para quien usa el lenguaje y la otra para quien lo hace, así que cuando suena una alarma [en mitad de una lectura](caso:la-senal-a-mitad) se le complica la vida a uno de los dos, y alguien decide a cuál.',
         ],
       },
       {
@@ -101,14 +101,14 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'A quién le estorba',
         parrafos: [
-          'Es la columna con más barras, cuatro. Una va al [código](hoare/codigo), y es la que se acaba de contar. Otra va a [crecer](despues/crecer), porque llevar [el tamaño de un array en su tipo](caso:el-tamano-del-array) caza errores y a la vez no deja escribir una biblioteca.',
+          'La seguridad es la columna con más barras, cuatro. Una va al [código](hoare/codigo), y es la que se acaba de contar. Otra va a [crecer](despues/crecer), porque llevar [el tamaño de un array en su tipo](caso:el-tamano-del-array) caza errores y a la vez no deja escribir una biblioteca.',
           'Las otras dos salen de querer saltársela. [Quien reparte la memoria](caso:el-repartidor-de-memoria) necesita [una salida](despues/salida), porque trabaja con trozos que todavía no son de ningún tipo. Y a quien le gusta [la comodidad](despues/comodidad) le sobran las llaves, hasta que alguien mueve un trozo de sitio y [el programa hace otra cosa](caso:la-sangria).',
         ],
       },
       {
         titulo: 'Quién le echa una mano',
         parrafos: [
-          'Un [compilador rápido](hoare/traduccion), porque permite [compilarlo todo junto](caso:compilar-por-trozos) y ver los dos lados de cada llamada. Y que el [código](hoare/codigo) vaya sobrado, porque lo que sobra se puede gastar en comprobar.{hoare p. 3}',
+          'La ayudan dos de su misma fila. Un [compilador rápido](hoare/traduccion) permite [compilarlo todo junto](caso:compilar-por-trozos) y ver los dos lados de cada llamada, y cuando el [código](hoare/codigo) va sobrado, lo que sobra se puede gastar en comprobar.{hoare p. 3}',
         ],
       },
     ],
@@ -124,7 +124,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Compilar solo el archivo que ha cambiado',
         parrafos: [
-          'Es otra manera de no esperar, y a Hoare no le gustaba. [Con el programa partido](caso:compilar-por-trozos) el compilador ve un archivo cada vez, así que si una función se llama desde otro ya no puede comprobar que se le dé lo que pide.{hoare pp. 6 y 7} Modula-2 lo arregló guardando en un archivo aparte los tipos de lo que ofrece cada módulo, para que el compilador los lea al traducir a quien lo usa.{modula §2.1, p. 6}',
+          'Hay otra manera de no esperar, que es traducir solo lo que se ha tocado, y a Hoare no le gustaba. [Con el programa partido](caso:compilar-por-trozos) el compilador ve un archivo cada vez, así que si una función se llama desde otro ya no puede comprobar que se le dé lo que pide.{hoare pp. 6 y 7} Modula-2 lo arregló guardando en un archivo aparte los tipos de lo que ofrece cada módulo, para que el compilador los lea al traducir a quien lo usa.{modula §2.1, p. 6}',
         ],
       },
       {
@@ -136,7 +136,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'La máquina en la que se hizo B',
         parrafos: [
-          'Que se pueda traducir deprisa depende de que el lenguaje sea [sencillo](hoare/sencillez), y a veces también de cómo se escriban algunas cosas. Aquella máquina tenía tan poca memoria que no le cabía el programa entero, así que cambiaron la manera de escribirlas para poder traducirlo sobre la marcha, y C lo heredó.{ritchie p. 3}',
+          'Que se pueda traducir deprisa depende de que el lenguaje sea [sencillo](hoare/sencillez), y a veces también de cómo se escriban algunas cosas. El lenguaje B, del que salió C, viene de otro que se llamaba BCPL. En BCPL una función podía usar otra que estaba más abajo, y para traducirla había que tener el programa entero en la memoria. En la máquina en la que se hizo B no cabía, así que allí las funciones se declaran de otra manera y se van traduciendo según se leen. C lo heredó.{ritchie p. 3}',
         ],
       },
       {
@@ -170,13 +170,13 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Lo primero que eligió C',
         parrafos: [
-          'Fue [no comprobar los índices](caso:lo-que-eligio-c), y ahí choca con [la seguridad](hoare/seguridad), que quiere mirar cosas mientras el programa corre. Con [la traducción rápida](hoare/traduccion) se estorba si, para conseguir buen código, hace falta un compilador que [le dé cien vueltas](caso:el-compilador-que-optimiza) al programa.',
+          'En C los índices [no se comprueban](caso:lo-que-eligio-c), y ahí el código eficiente choca con [la seguridad](hoare/seguridad), que quiere mirar cosas mientras el programa corre. Con [la traducción rápida](hoare/traduccion) se estorba si, para conseguir buen código, hace falta un compilador que [le dé cien vueltas](caso:el-compilador-que-optimiza) al programa.',
         ],
       },
       {
         titulo: 'Quién lo paga si no se cuida',
         parrafos: [
-          'La [legibilidad](hoare/legibilidad), porque quien escribe acaba retorciendo el programa para recuperar lo que el lenguaje le quita.{hoare p. 8}',
+          'Si el lenguaje es lento, acaba perdiendo la [legibilidad](hoare/legibilidad), porque quien escribe retuerce el programa para recuperar lo que le han quitado.{hoare p. 8}',
         ],
       },
     ],
@@ -268,13 +268,13 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Escribirlo sin mirar el manual',
         parrafos: [
-          'Es una buena manera de distinguir uno de otro. Si a mucha gente se le ocurre la combinación y no funciona, el hueco molesta. Si hay que ponerse a pensar para qué serviría, estaba bien vacío.',
+          'Para distinguir un hueco de otro sirve preguntarse cuánta gente escribiría esa combinación sin haber leído nada. Si a muchos se les ocurre y no funciona, el hueco molesta. Si hay que ponerse a pensar para qué serviría, estaba bien vacío.',
         ],
       },
       {
         titulo: 'Un lenguaje que hay que aprenderse caso por caso',
         parrafos: [
-          'Es lo que queda cuando nadie se preocupa de esto, porque lo que vale en un sitio deja de valer en el de al lado y no hay ninguna regla de la que tirar.',
+          'Cuando nadie se preocupa de la ortogonalidad, lo que vale en un sitio deja de valer en el de al lado y no hay ninguna regla de la que tirar.',
         ],
       },
     ],
@@ -308,9 +308,9 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'Si no se puede crecer desde fuera',
+        titulo: 'Un Pascal distinto en cada sitio',
         parrafos: [
-          'Cada grupo amplía el lenguaje a su manera, cambiando el compilador. Es [lo que le pasó a Pascal](caso:lo-que-eligio-pascal), y un programa escrito para uno no servía en otro.{kernighan §6}',
+          'Como desde fuera no se le podía añadir nada, cada grupo [lo amplió a su manera](caso:lo-que-eligio-pascal), cambiando el compilador, y un programa escrito para uno no servía en otro.{kernighan §6}',
         ],
       },
     ],
@@ -326,7 +326,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Quién la necesita de verdad',
         parrafos: [
-          'Quien escribe lo que hay debajo de los demás programas. El que reparte la memoria maneja trozos que todavía no son de ningún tipo, y se los da igual a quien pide enteros que a quien pide letras. En Pascal no se puede escribir, porque no hay forma de decir de qué tipo es lo que devuelve.{kernighan §2.6} Al que maneja un aparato le pasa algo parecido, porque los registros del aparato están en una dirección fija.{wirth §4.8, p. 19}',
+          'Las salidas hacen falta para escribir lo que hay debajo de los demás programas. El que reparte la memoria maneja trozos que todavía no son de ningún tipo, y se los da igual a quien pide enteros que a quien pide letras. En Pascal no se puede escribir, porque no hay forma de decir de qué tipo es lo que devuelve.{kernighan §2.6} Al que maneja un aparato le pasa algo parecido, porque los registros del aparato están en una dirección fija.{wirth §4.8, p. 19}',
         ],
       },
       {
@@ -344,7 +344,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Un lenguaje sin ninguna',
         parrafos: [
-          'Habría que escribir esas partes en otro y juntarlas después, que es lo mismo que tener una salida, solo que en otro archivo.',
+          'Las partes de abajo habría que escribirlas en otro lenguaje y juntarlas después, que es lo mismo que tener una salida, solo que en otro archivo.',
         ],
       },
     ],
@@ -360,13 +360,13 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'La conversación que cuenta Gabriel',
         parrafos: [
-          'Es entre alguien del MIT y alguien de UNIX. Un programa está leyendo y [suena una alarma](caso:la-senal-a-mitad) de la que tiene que ocuparse. ¿Qué pasa con la lectura? En UNIX devuelve un error, y quien la quiera la repite. Al del MIT le parece mal, porque hacerlo así es sencillo y usarlo se complica, y el otro le contesta que eso es justo lo que han elegido.{gabriel §2.1}',
+          'Hablan alguien del MIT y alguien de UNIX. Un programa está leyendo y [suena una alarma](caso:la-senal-a-mitad) de la que tiene que ocuparse. ¿Qué pasa con la lectura? En UNIX devuelve un error, y quien la quiera la repite. Al del MIT le parece mal, porque hacerlo así es sencillo y usarlo se complica, y el otro le contesta que eso es justo lo que han elegido.{gabriel §2.1}',
         ],
       },
       {
         titulo: 'Lo fácil de hacer llega antes',
         parrafos: [
-          'Se lleva pronto a otra máquina, también a las malas, y la gente empieza a usarlo cuando hace la mitad de lo que haría falta. Para entonces ya hay muchos interesados en mejorarlo. Así explica Gabriel que UNIX y C acabaran en todas partes, mientras que lo bien hecho tardaba en salir y solo iba bien en las máquinas buenas.{gabriel §2.1}',
+          'Un sistema que es sencillo por dentro se lleva pronto a otra máquina, también a las malas, y la gente empieza a usarlo cuando hace la mitad de lo que haría falta. Para entonces ya hay muchos interesados en mejorarlo. Así explica Gabriel que UNIX y C acabaran en todas partes, mientras que lo bien hecho tardaba en salir y solo iba bien en las máquinas buenas.{gabriel §2.1}',
         ],
       },
       {

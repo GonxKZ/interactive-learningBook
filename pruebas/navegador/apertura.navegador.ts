@@ -618,32 +618,40 @@ const OCUPADO = 1.6;
 const mediana = (valores: readonly number[]): number =>
   valores.toSorted((a, b) => a - b)[Math.floor(valores.length / 2)] ?? 0;
 
+/** Algo que se mide mientras pasa otra cosa. Si no hay 3D la prueba se salta y se queda a medias: no es un fallo. */
+function midiendo<Medida>(medida: Promise<Medida>): Promise<Medida> {
+  medida.catch(() => undefined);
+  return medida;
+}
+
 test('la pantalla de la película empieza justo encima de la del grabado', async ({ page }) => {
   test.setTimeout(120_000);
   await page.setViewportSize({ width: 1366, height: 768 });
   await page.goto(`${servidor.origen}#p1`);
   await abierto(page);
-  const alEmpezar = page.evaluate(
-    () =>
-      new Promise<number[]>((listo) => {
-        const mirar = (): void => {
-          const [impresa, grabada] = [
-            document.querySelector<HTMLElement>('.escenario__pantalla'),
-            document.querySelector('.paginas .plancha[data-plancha="ancha"] .cristal'),
-          ].map((una) => una?.getBoundingClientRect());
-          if (impresa === undefined || grabada === undefined || impresa.width === 0) {
-            requestAnimationFrame(mirar);
-            return;
-          }
-          listo([
-            impresa.left - grabada.left,
-            impresa.top - grabada.top,
-            impresa.right - grabada.right,
-            impresa.bottom - grabada.bottom,
-          ]);
-        };
-        mirar();
-      }),
+  const alEmpezar = midiendo(
+    page.evaluate(
+      () =>
+        new Promise<number[]>((listo) => {
+          const mirar = (): void => {
+            const [impresa, grabada] = [
+              document.querySelector<HTMLElement>('.escenario__pantalla'),
+              document.querySelector('.paginas .plancha[data-plancha="ancha"] .cristal'),
+            ].map((una) => una?.getBoundingClientRect());
+            if (impresa === undefined || grabada === undefined || impresa.width === 0) {
+              requestAnimationFrame(mirar);
+              return;
+            }
+            listo([
+              impresa.left - grabada.left,
+              impresa.top - grabada.top,
+              impresa.right - grabada.right,
+              impresa.bottom - grabada.bottom,
+            ]);
+          };
+          mirar();
+        }),
+    ),
   );
   await page.keyboard.press('Enter');
   test.skip(!(await saleLaPelicula(page)), 'aquí no se puede pintar en 3D');
@@ -678,11 +686,11 @@ test('la película sale del grabado y vuelve a él fundiéndose, sin cambiar un 
         }),
       hasta,
     );
-  const alSalir = apuntar('relevado');
+  const alSalir = midiendo(apuntar('relevado'));
   await page.keyboard.press('Enter');
   const sale = await saleLaPelicula(page);
   test.skip(!sale, 'aquí no se puede pintar en 3D');
-  const alVolver = alSalir.then(() => apuntar('sin rodar'));
+  const alVolver = midiendo(alSalir.then(() => apuntar('sin rodar')));
   const salida = await alSalir;
   await page.keyboard.press('Escape');
   const vuelta = await alVolver;

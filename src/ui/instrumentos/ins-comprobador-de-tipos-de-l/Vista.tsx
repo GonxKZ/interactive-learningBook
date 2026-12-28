@@ -1,0 +1,198 @@
+/**
+ * Encima de cada línea del programa se levanta un muro. Cada ladrillo es un trozo con su tipo, y se apoya en los de los
+ * trozos que lleva dentro. La forma dice el tipo, así que se ve si las dos de abajo son iguales. Debajo está la regla del
+ * último ladrillo, con sus premisas, y arriba, los nombres de los que ya se sabe el tipo.
+ */
+import { mesaDelComprobador } from '#dominio/instrumentos/ins-comprobador-de-tipos-de-l/instrumento.ts';
+import { partirEnFichas, REGLAS_DE_TIPO } from '#dominio/lenguaje-l/index.ts';
+import type { AccionDeGuion, JuicioEscrito } from '#dominio/lenguaje-l/index.ts';
+import { registrarVista } from '../../laboratorio/vista.ts';
+import type { Ajuste, PropsDeVista } from '../../laboratorio/vista.ts';
+import { useAsomar } from '../comun/asomar.ts';
+import type { Medidas } from '../formas/comun.ts';
+import { formaDe, levantar } from './muro.ts';
+import type { Hilera } from './muro.ts';
+
+type Props = PropsDeVista<typeof mesaDelComprobador>;
+
+/** Los nombres que ya vienen con L, que son siete. No están en el programa. */
+const DE_L = 7;
+
+/** Un tipo con su forma. El de una función no cabe en un ladrillo, y se lee entero al tocarlo. */
+function Tipo({ tipo, corto = false }: { readonly tipo: string | null; readonly corto?: boolean }) {
+  const forma = formaDe(tipo);
+  const texto = corto && forma === 'funcion' ? 'fn' : (tipo ?? 'bien');
+  return (
+    <span className="tipos__tipo" data-forma={forma}>
+      <i aria-hidden="true" />
+      {texto}
+    </span>
+  );
+}
+
+/** Los nombres de los que se sabe el tipo. Los de L solo se cuentan, hasta que se toca la lista. */
+function Conocidos({ estado: { vista }, pieza }: Pick<Props, 'estado' | 'pieza'>) {
+  const suya = pieza('conocidos');
+  const abierta = suya['data-elegida'] !== undefined;
+  const cuantosDeL = Math.min(DE_L, vista.conocidos.length);
+  return (
+    <div className="tipos__conocidos" {...suya}>
+      <span>
+        Se sabe <b data-valor>{vista.conocidos.length}</b>
+      </span>
+      {!abierta && cuantosDeL > 0 && <span className="tipos__de-l">{cuantosDeL} de L</span>}
+      {vista.conocidos.map(({ simbolo, nombre, tipo }, i) =>
+        i < DE_L && !abierta ? null : (
+          <span key={simbolo} className="tipos__conocido" {...pieza(`conocido-${simbolo}`)}>
+            <code>{nombre}</code>
+            <Tipo tipo={tipo} />
+          </span>
+        ),
+      )}
+    </div>
+  );
+}
+
+interface Obra extends Pick<Props, 'pieza'> {
+  /** Los juicios ya hechos y los que esperan, por su nodo. */
+  readonly hechos: ReadonlySet<number>;
+  readonly esperan: ReadonlySet<number>;
+  readonly ultimo: number | null;
+}
+
+/** Cómo está un ladrillo, y lo que hace que se pueda tocar. Sin empezar, solo guarda su sitio. */
+const comoEsta = ({ hechos, esperan, ultimo, pieza }: Obra, { nodo, seSostiene }: JuicioEscrito) => {
+  const hecho = hechos.has(nodo);
+  const espera = esperan.has(nodo);
+  return {
+    'data-estado': hecho ? (seSostiene ? 'puesto' : 'cae') : espera ? 'espera' : 'falta',
+    'data-ultimo': nodo === ultimo ? '' : undefined,
+    'data-actual': nodo === ultimo ? '' : undefined,
+    ...(hecho ? pieza(`juicio-${nodo}`) : espera ? pieza(`espera-${nodo}`) : {}),
+  };
+};
+
+function Techo({ juicio, ...obra }: Obra & { readonly juicio: JuicioEscrito }) {
+  return (
+    <span className="tipos__techo" {...comoEsta(obra, juicio)}>
+      {obra.hechos.has(juicio.nodo) ? <Tipo tipo={juicio.tipo} /> : REGLAS_DE_TIPO[juicio.regla].nombre}
+    </span>
+  );
+}
+
+function Muro({ hilera, ...obra }: Obra & { readonly hilera: Hilera }) {
+  const { fichas, ladrillos, sangria, texto } = hilera;
+  if (ladrillos.length === 0) return <code className="tipos__linea">{texto}</code>;
+  const alto = 1 + Math.max(...ladrillos.map(({ altura }) => altura));
+  const medidas: Medidas = { '--alto': alto, '--sangria': sangria };
+  return (
+    <div className="tipos__muro" style={medidas}>
+      {fichas.map((ficha, i) => (
+        <code
+          key={i}
+          className="tipos__ficha"
+          data-separada={ficha.separada ? '' : undefined}
+          style={{ gridRow: alto + 1, gridColumn: i + 1 }}
+        >
+          {ficha.texto}
+        </code>
+      ))}
+      {ladrillos.map(({ juicio, desde, hasta, altura }) => (
+        <span
+          key={juicio.nodo}
+          className="tipos__ladrillo"
+          style={{ gridRow: alto - altura, gridColumn: `${desde + 1} / ${hasta + 1}` }}
+          {...comoEsta(obra, juicio)}
+        >
+          {obra.hechos.has(juicio.nodo) && <Tipo tipo={juicio.tipo} corto />}
+        </span>
+      ))}
+    </div>
+  );
+}
+
+/** La regla del último juicio, con lo que pide y si se cumple. */
+function Regla({ juicio }: { readonly juicio: JuicioEscrito | undefined }) {
+  if (juicio === undefined) return <p className="tipos__regla">Todavía no se ha juzgado nada.</p>;
+  const { nombre, enunciado } = REGLAS_DE_TIPO[juicio.regla];
+  return (
+    <div className="tipos__regla">
+      <p>
+        Regla de {nombre}. {enunciado.replaceAll('`', '')}
+      </p>
+      <ul>
+        {juicio.premisas.map(({ texto, seCumple }, i) => (
+          <li key={i} data-falla={seCumple ? undefined : ''}>
+            <b>{seCumple ? 'sí' : 'no'}</b> {texto.replaceAll('`', '')}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function Vista({ estado, pieza, paso, medio }: Props) {
+  const { guion, vista, hechos } = estado;
+  const { texto, esperan, juicios, errores } = vista;
+  const programa = useAsomar<HTMLDivElement>('[data-actual]', paso);
+  const todos = guion.flatMap((suceso) => (suceso.tipo === 'juicio' ? [suceso.juicio] : []));
+  const obra: Obra = {
+    pieza,
+    hechos: new Set(juicios.map(({ nodo }) => nodo)),
+    esperan: new Set(esperan.map(({ nodo }) => nodo)),
+    ultimo: guion[hechos - 1]?.tipo === 'juicio' ? (juicios.at(-1)?.nodo ?? null) : null,
+  };
+  return (
+    <div className="tipos" data-en-papel={medio === 'papel' ? '' : undefined}>
+      <Conocidos estado={estado} pieza={pieza} />
+      <div ref={programa} className="tipos__obra banco__desliza">
+        {levantar(texto, partirEnFichas(texto).fichas, todos).map((hilera) => (
+          <div key={hilera.numero} className="tipos__hilera">
+            {hilera.techos.map((juicio) => (
+              <Techo key={juicio.nodo} juicio={juicio} {...obra} />
+            ))}
+            <Muro hilera={hilera} {...obra} />
+          </div>
+        ))}
+      </div>
+      <Regla juicio={juicios.at(-1)} />
+      {errores.length > 0 && (
+        <div className="tipos__errores">
+          {errores.map(({ mensaje, tramo }, i) => (
+            <p key={i} {...pieza(`error-${i}`)}>
+              Línea {tramo.inicio.linea}. {mensaje.replaceAll('`', '')}
+            </p>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+const AJUSTES: readonly Ajuste<Props['configuracion']>[] = [
+  {
+    id: 'programa',
+    clase: 'texto',
+    rotulo: 'El programa',
+    ayuda: 'Escribe `num(doble)` donde pone `doble`, y vuelve a comprobarlo.',
+    renglones: 6,
+    leer: ({ fuente }) => fuente,
+    poner: (con, fuente) => {
+      const { vista, guion } = mesaDelComprobador.motor.iniciar({ fuente });
+      const [error] = vista.errores;
+      if (error !== undefined) return { error: `Línea ${error.tramo.inicio.linea}. ${error.mensaje}` };
+      return guion.some(({ tipo }) => tipo === 'juicio')
+        ? { ...con, fuente }
+        : { error: 'Escribe algo que comprobar.' };
+    },
+  },
+];
+
+export default registrarVista(mesaDelComprobador, {
+  Vista,
+  ajustes: AJUSTES,
+  ajustables: ['entero-mas-real'],
+  acciones: ({ vista }): readonly AccionDeGuion[] => (vista.esperan.length > 0 ? ['salir'] : []),
+  guardadaEn: (id, { vista }) =>
+    vista.conocidos.slice(0, DE_L).some(({ simbolo }) => id === `conocido-${simbolo}`) ? 'conocidos' : null,
+});

@@ -100,7 +100,12 @@ export {
   type SucesoDeBusqueda,
   type VistaDeNombres,
 } from './motor-de-nombres.ts';
-export { motorDeTipos, type JuicioEscrito, type VistaDeTipos } from './motor-de-tipos.ts';
+export {
+  motorDeTipos,
+  type JuicioEscrito,
+  type SucesoDeComprobacion,
+  type VistaDeTipos,
+} from './motor-de-tipos.ts';
 export { motorLexico, type EstadoLexico } from './motor-lexico.ts';
 export { motorDescensoRecursivo, motorPratt, type VistaDeLectura } from './motor-sintactico.ts';
 export { contiene, decirPosicion, trozoDe, type Posicion, type Tramo } from './posicion.ts';

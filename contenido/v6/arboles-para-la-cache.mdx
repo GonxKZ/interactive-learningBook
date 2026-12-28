@@ -254,11 +254,17 @@ Pedir más pisos por adelantado se pone caro enseguida. Dos más abajo hay cuatr
 
 En el siglo XVI, el austriaco Michaël Eytzinger numeró a los antepasados de una persona sin dibujar el árbol. La persona es el 1. El padre del número k es el 2k y la madre, el 2k + 1 <F id="slotin-2022-alg-10_binary_search_eytzinger" en="«Eytzinger Layout»" />. Con esos números se puede guardar un árbol binario en un array, y las cuentas hacen de punteros. Es la <Define id="disposicion-de-eytzinger">disposición de Eytzinger</Define>.
 
+Aquí están las mismas quince claves de las dos maneras. Sigue al 16, que estaba en el centro, y mira qué claves le tocan al lado cuando cambia de sitio.
+
 <Lamina id="lam-eytzinger" recorrido="colocar" />
+
+En el array ordenado, a los lados del 16 estaban el 14 y el 18, que no se miran casi nunca. Ahora le siguen el 8 y el 24, y una de las dos es la que toca después de él en todas las búsquedas.
 
 Para colocar las claves se recorre el árbol en orden, con los números, y se van sacando del array ordenado una detrás de otra:
 
 <Codigo ejemplo="arboles-para-la-cache/eytzinger" archivo="eytzinger.hpp" region="colocar" />
+
+<Lamina id="lam-eytzinger" recorrido="como-lo-llena" />
 
 Buscar es más corto que antes. Se empieza en k = 1 y se pasa a 2k o a 2k + 1 hasta salirse del array.
 
@@ -270,7 +276,11 @@ La última línea parece un truco de magia y se puede razonar. En k está escrit
 
 Buscando el 13 se acaba en 10110. No hay unos al final, se quita el cero y queda 1011, la casilla 11, donde está el 14. Con el 31 todos los pasos fueron a la derecha, al quitarlos no queda nada y la respuesta es que no hay ninguna.
 
+<Lamina id="lam-eytzinger" recorrido="buscar" />
+
 Ahora las claves que más se miran están juntas al principio. Aun así, en la medida la fila `eytzinger` tarda más o menos lo mismo que `sin-saltos`. En el array ordenado las cuatro últimas preguntas caían en la misma línea y salían gratis, y aquí cada una va a una línea distinta. Lo que se gana por arriba se pierde por abajo.
+
+<Lamina id="lam-eytzinger" recorrido="las-que-mas-se-miran" />
 
 ## Pedir la línea antes de saber cuál es
 
@@ -282,9 +292,15 @@ Los dos hijos de la casilla k están juntos, en la 2k y la 2k + 1. Sus cuatro ni
 
 `__builtin_prefetch` pide una línea y sigue sin esperarla. Es la <Define id="prebusqueda-por-software">prebúsqueda por software</Define> <F id="slotin-2022-alg-06_prefetching" en="«Software Prefetching»" />. Mientras se hacen los cuatro pasos siguientes la línea viene de camino, y en todo momento hay cuatro peticiones en marcha en lugar de una.
 
+<Lamina id="lam-eytzinger" recorrido="pedir-la-linea" />
+
 Las filas `eytzinger-pide-1` a `eytzinger-pide-6` son la misma función con distinta antelación. Con un piso, la petición sale tan tarde que ahorra solo parte de la espera. Con dos y con tres mejora. Con cuatro tarda menos de la tercera parte que sin pedir, y con diez millones de claves, más o menos la mitad que `std::lower_bound`. Con seis vuelve a empeorar. Los descendientes son ya sesenta y cuatro, ocupan cuatro líneas y se pide solo la primera, así que tres de cada cuatro veces se ha traído una que no se va a usar.
 
 Con mil claves todo está en la caché y pedir no sirve de nada, ni tampoco molesta. Y nada de esto es gratis para los demás. Una petición sin usar ocupa la memoria lo mismo que una buena, y si hay otro núcleo leyendo a la vez, lo nota <F id="slotin-2022-alg-10_binary_search_eytzinger" en="«Prefetching»" />. La última petición de cada búsqueda cae incluso fuera del array. Es solo una sugerencia al procesador, y una dirección que no existe la descarta sin protestar.
+
+Lo que sí hay que vigilar es dónde empieza el array. Un `std::vector` no promete que sea en un múltiplo de 64, y si no lo es, parte de los dieciséis cae en la línea de al lado y nadie la pide. La búsqueda contesta bien y tarda más.
+
+<Lamina id="lam-eytzinger" recorrido="mal-alineado" />
 
 ## Dieciséis comparaciones a la vez
 

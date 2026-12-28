@@ -23,7 +23,7 @@ import {
 import type { Destino, Linea } from '#dominio/instrumentos/ins-buscador-del-atlas/oficios.ts';
 import { comoVa } from '#dominio/instrumentos/ins-buscador-del-atlas/piezas.ts';
 import {
-  comoSeLee,
+  comoSeLeeEnElDibujo,
   HAZ_LA_FICHA,
   idDeOficio,
   loQueHace,
@@ -32,6 +32,8 @@ import {
 import { registrarVista } from '../../laboratorio/vista.ts';
 import type { Ajuste, PropsDeVista } from '../../laboratorio/vista.ts';
 import { Marcado } from '../../texto/Marcado.tsx';
+import { useAsomar } from '../comun/asomar.ts';
+import type { Medidas } from '../formas/comun.ts';
 import { Dibujo } from '../formas/Dibujo.tsx';
 
 type Props = PropsDeVista<typeof mesaDelAtlas>;
@@ -82,7 +84,7 @@ function Renglones({
           <b {...dato}>
             <Marcado texto={loQueHace(nodo)} />
           </b>{' '}
-          <Marcado texto={comoSeLee(nodo, estado.problema)} />
+          {comoSeLeeEnElDibujo(nodo, estado.problema)}
         </p>
       ) : (
         <p className="clave__pregunta">
@@ -115,10 +117,14 @@ const Clave = ({ estado, pieza }: Pick<Props, 'estado' | 'pieza'>) => (
 
 // — Las líneas ———————————————————————————————————————————————————————————————————————————————————
 
+/** Las líneas que se ven siempre. Si no caben todas se deslizan, y la que sale queda a la vista. */
+const MINIMO: Medidas = { '--minimo': 4 };
+
 function Oficios({ estado, pieza }: Pick<Props, 'estado' | 'pieza'>) {
   const contestando = estado.camino.length;
+  const lista = useAsomar<HTMLDivElement>('[data-como="es este"]', estado.camino.join());
   return (
-    <div className="clave__oficios">
+    <div ref={lista} className="clave__oficios formas__cede banco__desliza" style={MINIMO}>
       {oficiosDe(estado.simbolo).map((oficio) => {
         const como = comoVa(estado, oficio);
         return (
@@ -154,8 +160,8 @@ function Vista({ estado, pieza, paso }: Props) {
           </span>
         )}
         <Clave estado={estado} pieza={pieza} />
-        <Oficios estado={estado} pieza={pieza} />
       </div>
+      <Oficios estado={estado} pieza={pieza} />
     </Dibujo>
   );
 }

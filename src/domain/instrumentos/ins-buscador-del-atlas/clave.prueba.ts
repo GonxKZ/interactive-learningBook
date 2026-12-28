@@ -48,7 +48,7 @@ describe('cada oficio', () => {
     );
   });
 
-  it('sale con las respuestas de un solo camino', () => {
+  it('sale contestando, y en su línea se ve en qué hay que fijarse', () => {
     const salen = SIMBOLOS.flatMap(oficiosDe);
     expect(salen.toSorted()).toEqual(suyos.map(([id]) => id).toSorted());
     for (const simbolo of SIMBOLOS) {

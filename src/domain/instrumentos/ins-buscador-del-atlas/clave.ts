@@ -10,22 +10,25 @@ export const nodoEn = ({ simbolo, camino }: Pick<Estado, 'simbolo' | 'camino'>):
     CLAVE[simbolo],
   );
 
-/** Los oficios a los que todavía se puede llegar. */
+/** Los oficios a los que todavía se puede llegar. A algunos se llega por varios caminos, y se cuentan una vez. */
 export function oficiosDesde(nodo: Destino): readonly IdOficio[] {
   if (nodo === FUERA) return [];
-  return typeof nodo === 'string' ? [nodo] : nodo.respuestas.flatMap(({ sigue }) => oficiosDesde(sigue));
+  return typeof nodo === 'string'
+    ? [nodo]
+    : [...new Set(nodo.respuestas.flatMap(({ sigue }) => oficiosDesde(sigue)))];
 }
 
 export const oficiosDe = (simbolo: Simbolo): readonly IdOficio[] => oficiosDesde(CLAVE[simbolo]);
 
-/** Las respuestas que llevan a un oficio, o `null` si por ahí no se llega. */
+/** Las respuestas que llevan a un oficio por el camino más corto, o `null` si por ahí no se llega. */
 export function caminoHasta(oficio: IdOficio, nodo: Destino): readonly number[] | null {
   if (typeof nodo === 'string') return nodo === oficio ? [] : null;
+  let corto: readonly number[] | null = null;
   for (const [cual, { sigue }] of nodo.respuestas.entries()) {
     const resto = caminoHasta(oficio, sigue);
-    if (resto !== null) return [cual, ...resto];
+    if (resto !== null && (corto === null || resto.length + 1 < corto.length)) corto = [cual, ...resto];
   }
-  return null;
+  return corto;
 }
 
 /** Lo que se ha contestado hasta ahora, con cada pregunta. */

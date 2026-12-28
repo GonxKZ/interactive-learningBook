@@ -10,7 +10,7 @@
     line-height: 1.125rem;
   }
 
-  .clave code {
+  :is(.clave, .clave__oficios) code {
     padding: 0;
     background: none;
     font-family: var(--letra-codigo);
@@ -18,7 +18,7 @@
     overflow-wrap: anywhere;
   }
 
-  .clave mark {
+  :is(.clave, .clave__oficios) mark {
     margin-inline: 1px;
     padding: 0 1px;
     border-radius: 2px;
@@ -28,7 +28,7 @@
     print-color-adjust: exact;
   }
 
-  .clave [data-pista] {
+  :is(.clave, .clave__oficios) [data-pista] {
     text-decoration: underline var(--acento) 2px;
     text-underline-offset: 0.25em;
   }
@@ -111,9 +111,13 @@
 
   /* — Los oficios ———————————————————————————————————————————————————————————— */
 
+  /* En dos columnas si hay sitio: los paréntesis tienen dieciocho. */
   .clave__oficios {
     display: grid;
-    grid-column: 1 / -1;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+    gap: 0 1rem;
+    align-content: start;
+    line-height: 1.125rem;
   }
 
   .clave__oficio {
@@ -169,7 +173,7 @@
 
   @container vista (max-width: 12rem) {
     .clave,
-    .clave code {
+    :is(.clave, .clave__oficios) code {
       font-size: 0.5rem;
       line-height: 0.75rem;
     }

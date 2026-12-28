@@ -2,6 +2,7 @@
 // clave es la que va detrás de la flecha.
 #include <concepts>
 #include <cstddef>
+#include <functional>
 #include <iostream>
 #include <memory>
 #include <string>
@@ -35,6 +36,11 @@ int f(int n) {
 namespace asterisco_sobrecargado {
 double f(Flecha a, Flecha b) {
     return /* → */ a * b;
+}
+}
+namespace asterisco_a_traves {
+void f(std::unique_ptr<int> prestado) {
+    /* → */ *prestado = 5;
 }
 }
 namespace asterisco_this {
@@ -110,6 +116,9 @@ void f(int n) {
 namespace angulos_argumentos {
 /* → */ std::vector<int> v;
 }
+namespace angulos_cast {
+int n = /* → */ static_cast<int>(3.9);
+}
 namespace angulos_parametros {
 /* → */ template <typename T>
 void f(T);
@@ -124,6 +133,12 @@ int f(Caja caja, int n) {
 // — [ ] —
 namespace corchetes_array {
 /* → */ int notas[3];
+}
+namespace corchetes_parametro {
+/* → */ int suma(int notas[]);
+}
+namespace corchetes_en_un_tipo {
+/* → */ std::unique_ptr<int[]> notas;
 }
 namespace corchetes_indice {
 int notas[3];
@@ -154,6 +169,11 @@ int f(std::pair<int, int> par) {
 namespace corchetes_new {
 int* pedidos = /* → */ new int[4];
 }
+namespace corchetes_delete {
+void f(int* pedidos) {
+    /* → */ delete[] pedidos;
+}
+}
 
 // — ( ) —
 namespace parentesis_llamar {
@@ -172,6 +192,42 @@ namespace parentesis_declarar {
 }
 namespace parentesis_inicializar {
 /* → */ int a(2);
+}
+namespace parentesis_pliegue {
+template <typename... Ts>
+auto f(Ts... valores) {
+    return /* → */ (valores + ...);
+}
+}
+namespace parentesis_de_mas {
+/* → */ std::string(texto);
+}
+namespace parentesis_en_un_tipo {
+/* → */ std::function<int(bool)> f;
+}
+namespace parentesis_atar {
+/* → */ int (*f)(int);
+}
+namespace parentesis_lambda {
+auto suma = /* → */ [](int a, int b) { return a + b; };
+}
+namespace parentesis_cast {
+int n = /* → */ static_cast<int>(3.9);
+}
+namespace parentesis_medir {
+int n = /* → */ sizeof(int);
+}
+namespace parentesis_al_compilar {
+/* → */ static_assert(2 < 3);
+}
+namespace parentesis_catch {
+void g();
+void f() {
+    try {
+        g();
+    }
+    /* → */ catch (int e) {}
+}
 }
 namespace parentesis_molde {
 int n = /* → */ (int)3.9;
@@ -325,6 +381,10 @@ void f() {
 namespace suspensivos_paquete {
 template <typename... Ts>
 /* → */ void f(Ts... valores);
+}
+namespace suspensivos_tipos_juntos {
+/* → */ template <typename... Ts>
+void f();
 }
 namespace suspensivos_contar {
 template <typename... Ts>

@@ -69,6 +69,14 @@ export const OFICIOS = {
     'lo que hay donde señala p',
     'UnaryOperator',
   ),
+  asterisco_a_traves: oficio(
+    '*prestado = 5;',
+    '*',
+    ['', 'prestado'],
+    'Va a lo que hay detrás, por el `operator*` de esa clase',
+    'lo que hay detrás de prestado',
+    'CXXOperatorCallExpr',
+  ),
   asterisco_this: oficio(
     'return *this;',
     '*',
@@ -94,15 +102,6 @@ export const OFICIOS = {
     'los bits comunes de n y 10',
     'BinaryOperator',
   ),
-  ampersand_direccion: oficio('p = &n;', '&', ['='], 'Da la dirección', 'la dirección de n', 'UnaryOperator'),
-  ampersand_captura: oficio(
-    '[&](int m) { n += m; }',
-    '&',
-    ['['],
-    'Deja que la lambda use las variables de fuera',
-    'usando lo de fuera tal como está',
-    'LambdaExpr',
-  ),
   ampersand_calificador: oficio(
     'void usar() &;',
     '&',
@@ -110,6 +109,22 @@ export const OFICIOS = {
     'Dice que solo se puede llamar con un objeto que tenga nombre',
     'usar, para uno con nombre',
     'CXXMethodDecl',
+  ),
+  ampersand_direccion: oficio(
+    'p = &n;',
+    '&',
+    ['=', 'n'],
+    'Da la dirección',
+    'la dirección de n',
+    'UnaryOperator',
+  ),
+  ampersand_captura: oficio(
+    '[&](int m) { n += m; }',
+    '&',
+    ['[', '['],
+    'Deja que la lambda use las variables de fuera',
+    'usando lo de fuera tal como está',
+    'LambdaExpr',
   ),
 
   dobles_logico: oficio(
@@ -170,6 +185,14 @@ export const OFICIOS = {
     'un vector de int',
     'VarDecl',
   ),
+  angulos_cast: oficio(
+    'static_cast<int>(3.9)',
+    ANGULOS,
+    ['static_cast'],
+    'Dice a qué tipo se convierte',
+    '3,9 convertido en int',
+    'CXXStaticCastExpr',
+  ),
   angulos_parametros: oficio(
     'template <typename T>',
     ANGULOS,
@@ -190,10 +213,18 @@ export const OFICIOS = {
   corchetes_array: oficio(
     'int notas[3];',
     CORCHETES,
-    ['notas'],
+    ['notas', 'notas'],
     'Declara un array',
     'notas es un array de tres int',
     'VarDecl',
+  ),
+  corchetes_parametro: oficio(
+    'int suma(int notas[]);',
+    CORCHETES,
+    ['notas', 'suma('],
+    'Parece un array, y es un puntero',
+    'notas es un puntero a int',
+    'ParmVarDecl',
   ),
   corchetes_indice: oficio(
     'notas[1]',
@@ -211,22 +242,6 @@ export const OFICIOS = {
     'la casilla de la fila 1 y la columna 2',
     'CXXOperatorCallExpr',
   ),
-  corchetes_lambda: oficio(
-    '[](int a, int b) { return a + b; }',
-    CORCHETES,
-    ['', '[]'],
-    'Empieza una lambda',
-    'una función que recibe dos int',
-    'LambdaExpr',
-  ),
-  corchetes_atributo: oficio(
-    '[[nodiscard]] int doble(int n);',
-    ['[[', ']]'],
-    ['', '[['],
-    'Añade un atributo',
-    'quien llame a doble debería usar lo que devuelve',
-    'WarnUnusedResultAttr',
-  ),
   corchetes_ligadura: oficio(
     'auto [clave, valor] = par;',
     CORCHETES,
@@ -238,10 +253,42 @@ export const OFICIOS = {
   corchetes_new: oficio(
     'new int[4]',
     CORCHETES,
-    ['new int'],
+    ['int', 'new'],
     'Pide sitio para varios objetos',
     'cuatro int nuevos',
     'CXXNewExpr',
+  ),
+  corchetes_en_un_tipo: oficio(
+    'std::unique_ptr<int[]> notas;',
+    CORCHETES,
+    ['int', 'std::unique_ptr<'],
+    'Dice, en un tipo, que es un array',
+    'notas es dueño de un array de int',
+    'VarDecl',
+  ),
+  corchetes_delete: oficio(
+    'delete[] pedidos;',
+    CORCHETES,
+    ['delete'],
+    'Devuelve el sitio de varios objetos',
+    'libera los int de pedidos',
+    'CXXDeleteExpr',
+  ),
+  corchetes_lambda: oficio(
+    '[](int a, int b) { return a + b; }',
+    CORCHETES,
+    ['', '(int a, int b)'],
+    'Empieza una lambda',
+    'una función que recibe dos int',
+    'LambdaExpr',
+  ),
+  corchetes_atributo: oficio(
+    '[[nodiscard]] int doble(int n);',
+    ['[[', ']]'],
+    [''],
+    'Añade un atributo',
+    'quien llame a doble debería usar lo que devuelve',
+    'WarnUnusedResultAttr',
   ),
 
   parentesis_llamar: oficio(
@@ -251,22 +298,6 @@ export const OFICIOS = {
     'Llama a una función',
     'triple de a',
     'CallExpr',
-  ),
-  parentesis_agrupar: oficio(
-    '(a + 1) * 2',
-    PARENTESIS,
-    ['', 'a + 1'],
-    'Agrupa',
-    'a más 1, todo por 2',
-    'ParenExpr',
-  ),
-  parentesis_molde: oficio(
-    '(int)3.9',
-    PARENTESIS,
-    ['', 'int'],
-    'Convierte, como en C',
-    '3,9 convertido en int',
-    'CStyleCastExpr',
   ),
   parentesis_declarar: oficio(
     'int triple(int n);',
@@ -284,21 +315,93 @@ export const OFICIOS = {
     'a empieza en 2',
     'VarDecl',
   ),
-  parentesis_sentencia: oficio(
-    'if (toca) usar(2);',
+  parentesis_de_mas: oficio(
+    'std::string(texto);',
     PARENTESIS,
-    ['if'],
-    'Encierra lo que decide si se hace algo, o cuántas veces',
-    'si toca',
-    'IfStmt',
+    ['std::string', 'texto'],
+    'Sobra, porque la línea declara una variable',
+    'texto es un string',
+    'VarDecl',
   ),
   parentesis_sin_nombre: oficio(
     'int(3.9)',
     PARENTESIS,
-    ['int'],
+    ['int', '3.9'],
     'Convierte, o crea un objeto sin nombre',
     'un int hecho con 3,9',
     'CXXFunctionalCastExpr',
+  ),
+  parentesis_en_un_tipo: oficio(
+    'std::function<int(bool)> f;',
+    PARENTESIS,
+    ['int', 'bool'],
+    'Dice, en un tipo, qué recibe una función',
+    'f guarda una función que recibe un bool y da un int',
+    'VarDecl',
+  ),
+  parentesis_atar: oficio(
+    'int (*f)(int);',
+    PARENTESIS,
+    ['int', '*f'],
+    'Agrupa el `*` con el nombre',
+    'f es un puntero a una función que recibe un int y da otro',
+    'VarDecl',
+  ),
+  parentesis_sentencia: oficio(
+    'if (toca) usar(2);',
+    PARENTESIS,
+    ['if', 'if'],
+    'Encierra lo que decide qué se hace, o cuántas veces',
+    'si toca',
+    'IfStmt',
+  ),
+  parentesis_cast: oficio(
+    'static_cast<int>(3.9)',
+    PARENTESIS,
+    ['static_cast<int>', 'static_cast<int>'],
+    'Encierra lo que se convierte',
+    '3,9 convertido en int',
+    'CXXStaticCastExpr',
+  ),
+  parentesis_medir: oficio(
+    'sizeof(int)',
+    PARENTESIS,
+    ['sizeof', 'sizeof'],
+    'Encierra aquello por lo que se pregunta',
+    'cuántos bytes ocupa un int',
+    'UnaryExprOrTypeTraitExpr',
+  ),
+  parentesis_al_compilar: oficio(
+    'static_assert(2 < 3);',
+    PARENTESIS,
+    ['static_assert', 'static_assert'],
+    'Encierra algo que solo se mira al compilar',
+    'tiene que ser verdad que 2 es menor que 3',
+    'StaticAssertDecl',
+  ),
+  parentesis_catch: oficio(
+    'catch (int e) {}',
+    PARENTESIS,
+    ['catch', 'catch'],
+    'Dice qué excepciones se recogen',
+    'si es un int, y aquí se llama e',
+    'CXXCatchStmt',
+  ),
+  parentesis_requires: oficio(
+    'requires(T a, T b) { a + b; }',
+    PARENTESIS,
+    ['requires', 'requires'],
+    'Presenta objetos imaginarios con los que probar',
+    'suponiendo un a y un b de tipo T',
+    'RequiresExpr',
+  ),
+  parentesis_lambda: oficio(
+    '[](int a, int b) { return a + b; }',
+    PARENTESIS,
+    ['[]'],
+    'Encierra los parámetros de una lambda',
+    'recibe dos int',
+    'LambdaExpr',
   ),
   parentesis_decltype: oficio(
     'decltype((a)) alias = a;',
@@ -309,31 +412,31 @@ export const OFICIOS = {
     'VarDecl',
     'decltype(',
   ),
-  parentesis_requires: oficio(
-    'requires(T a, T b) { a + b; }',
+  parentesis_agrupar: oficio(
+    '(a + 1) * 2',
     PARENTESIS,
-    ['requires'],
-    'Presenta objetos imaginarios con los que probar',
-    'suponiendo un a y un b de tipo T',
-    'RequiresExpr',
+    ['', 'a + 1'],
+    'Agrupa',
+    'a más 1, todo por 2',
+    'ParenExpr',
+  ),
+  parentesis_pliegue: oficio(
+    '(valores + ...)',
+    PARENTESIS,
+    ['', 'valores + ...'],
+    'Es parte del pliegue, y no se puede quitar',
+    'la suma de los valores',
+    'CXXFoldExpr',
+  ),
+  parentesis_molde: oficio(
+    '(int)3.9',
+    PARENTESIS,
+    ['', 'int'],
+    'Convierte, como en C',
+    '3,9 convertido en int',
+    'CStyleCastExpr',
   ),
 
-  llaves_bloque: oficio(
-    'if (toca) { usar(2); }',
-    LLAVES,
-    ['if (toca)'],
-    'Encierra un bloque de sentencias',
-    'si toca, todo esto',
-    'CompoundStmt',
-  ),
-  llaves_inicializar: oficio(
-    'std::vector<int> v{3, 1};',
-    LLAVES,
-    ['v'],
-    'Da los valores con los que empieza algo',
-    'v empieza con un 3 y un 1',
-    'InitListExpr',
-  ),
   llaves_clase: oficio(
     'struct Pieza { int fila; };',
     LLAVES,
@@ -349,14 +452,6 @@ export const OFICIOS = {
     'Encierra los nombres de una enumeración',
     'un palo es oros o copas',
     'EnumDecl',
-  ),
-  llaves_funcion: oficio(
-    'int doble(int n) { return 2 * n; }',
-    LLAVES,
-    ['(int n)'],
-    'Encierra lo que hace una función',
-    'y lo que hace es esto',
-    'CompoundStmt',
   ),
   llaves_espacio: oficio(
     'namespace taller { int piezas; }',
@@ -374,7 +469,55 @@ export const OFICIOS = {
     'tiene que tener un nombre',
     'RequiresExpr',
   ),
+  llaves_funcion: oficio(
+    'int doble(int n) { return 2 * n; }',
+    LLAVES,
+    ['int doble(int n)'],
+    'Encierra lo que hace una función',
+    'y lo que hace es esto',
+    'CompoundStmt',
+  ),
+  llaves_inicializar: oficio(
+    'std::vector<int> v{3, 1};',
+    LLAVES,
+    ['v'],
+    'Da los valores con los que empieza algo',
+    'v empieza con un 3 y un 1',
+    'InitListExpr',
+  ),
+  llaves_bloque: oficio(
+    'if (toca) { usar(2); }',
+    LLAVES,
+    ['if (toca)'],
+    'Encierra un bloque de sentencias',
+    'si toca, todo esto',
+    'CompoundStmt',
+  ),
 
+  puntos_condicional: oficio(
+    'a > b ? a : b',
+    ':',
+    ['? a'],
+    'Separa el valor del sí y el del no',
+    'y si no, b',
+    'ConditionalOperator',
+  ),
+  puntos_etiqueta: oficio(
+    'case 1: return 10;',
+    ':',
+    ['case 1'],
+    'Marca un sitio al que saltar',
+    'si es 1, desde aquí',
+    'CaseStmt',
+  ),
+  puntos_acceso: oficio(
+    'public: int fila;',
+    ':',
+    ['public'],
+    'Dice quién puede usar los miembros que siguen',
+    'desde aquí, para todos',
+    'AccessSpecDecl',
+  ),
   puntos_herencia: oficio(
     'struct Peon : Pieza {};',
     ':',
@@ -399,30 +542,6 @@ export const OFICIOS = {
     'con fila empezando en f',
     'CXXCtorInitializer',
   ),
-  puntos_bits: oficio(
-    'unsigned movido : 1;',
-    ':',
-    ['unsigned movido'],
-    'Dice cuántos bits ocupa un miembro',
-    'movido, de un bit',
-    'FieldDecl',
-  ),
-  puntos_etiqueta: oficio(
-    'case 1: return 10;',
-    ':',
-    ['case 1'],
-    'Marca un sitio al que saltar',
-    'si es 1, desde aquí',
-    'CaseStmt',
-  ),
-  puntos_acceso: oficio(
-    'public: int fila;',
-    ':',
-    ['public'],
-    'Dice quién puede usar los miembros que siguen',
-    'desde aquí, para todos',
-    'AccessSpecDecl',
-  ),
   puntos_recorrer: oficio(
     'for (int nota : notas) suma += nota;',
     ':',
@@ -431,13 +550,13 @@ export const OFICIOS = {
     'para cada nota de notas',
     'CXXForRangeStmt',
   ),
-  puntos_condicional: oficio(
-    'a > b ? a : b',
+  puntos_bits: oficio(
+    'unsigned movido : 1;',
     ':',
-    ['? a'],
-    'Separa el valor del sí y el del no',
-    'y si no, b',
-    'ConditionalOperator',
+    ['unsigned movido'],
+    'Dice cuántos bits ocupa un miembro',
+    'movido, de un bit',
+    'FieldDecl',
   ),
 
   apellido_calificar: oficio(
@@ -498,22 +617,6 @@ export const OFICIOS = {
     'CompoundRequirement',
   ),
 
-  suspensivos_como_en_c: oficio(
-    'int sumar(int cuantos, ...);',
-    '...',
-    [','],
-    'Acepta más argumentos, sin mirarlos',
-    'y lo que venga detrás',
-    'FunctionDecl',
-  ),
-  suspensivos_catch: oficio(
-    'catch (...) {}',
-    '...',
-    ['catch ('],
-    'Atrapa cualquier excepción',
-    'sea lo que sea',
-    'CXXCatchStmt',
-  ),
   suspensivos_paquete: oficio(
     'void f(Ts... valores);',
     '...',
@@ -522,13 +625,13 @@ export const OFICIOS = {
     'un valor de cada tipo',
     'ParmVarDecl',
   ),
-  suspensivos_tipos: oficio(
-    'std::tuple<Ts...> todos;',
+  suspensivos_tipos_juntos: oficio(
+    'template <typename... Ts>',
     '...',
-    ['Ts', '>'],
-    'Repite el tipo para cada uno',
-    'una tupla con todos esos tipos',
-    'VarDecl',
+    ['typename'],
+    'Junta varios tipos en un nombre',
+    'unos tipos, Ts',
+    'TemplateTypeParmDecl',
   ),
   suspensivos_indexar: oficio(
     'Ts...[0] primero(Ts... valores);',
@@ -538,13 +641,21 @@ export const OFICIOS = {
     'el primero de los tipos',
     'FunctionDecl',
   ),
-  suspensivos_contar: oficio(
-    'sizeof...(valores)',
+  suspensivos_tipos: oficio(
+    'std::tuple<Ts...> todos;',
     '...',
-    ['sizeof'],
-    'Cuenta los que hay',
-    'cuántos valores',
-    'SizeOfPackExpr',
+    ['Ts', '>'],
+    'Repite el tipo para cada uno',
+    'una tupla con todos esos tipos',
+    'VarDecl',
+  ),
+  suspensivos_expandir: oficio(
+    'sumar(2 * valores...)',
+    '...',
+    ['2 * valores', ')'],
+    'Repite la expresión para cada uno',
+    'el doble de cada valor',
+    'PackExpansionExpr',
   ),
   suspensivos_plegar: oficio(
     '(valores + ...)',
@@ -554,13 +665,29 @@ export const OFICIOS = {
     'la suma de los valores',
     'CXXFoldExpr',
   ),
-  suspensivos_expandir: oficio(
-    'sumar(2 * valores...)',
+  suspensivos_contar: oficio(
+    'sizeof...(valores)',
     '...',
-    ['2 * valores'],
-    'Repite la expresión para cada uno',
-    'el doble de cada valor',
-    'PackExpansionExpr',
+    ['sizeof'],
+    'Cuenta los que hay',
+    'cuántos valores',
+    'SizeOfPackExpr',
+  ),
+  suspensivos_como_en_c: oficio(
+    'int sumar(int cuantos, ...);',
+    '...',
+    [',', 'int cuantos'],
+    'Acepta más argumentos, sin mirarlos',
+    'y lo que venga detrás',
+    'FunctionDecl',
+  ),
+  suspensivos_catch: oficio(
+    'catch (...) {}',
+    '...',
+    ['(', 'catch'],
+    'Atrapa cualquier excepción',
+    'sea lo que sea',
+    'CXXCatchStmt',
   ),
 } as const satisfies Readonly<Record<string, Oficio>>;
 export type IdOficio = keyof typeof OFICIOS;
@@ -585,10 +712,42 @@ const IZQUIERDA = '¿Qué tiene justo a la izquierda?';
 const DERECHA = '¿Y a la derecha?';
 const DENTRO = '¿Qué hay dentro?';
 
+const DONDE = '¿Dónde está?';
+
+const OPERATOR = 'La palabra `operator`';
+const UN_TIPO = 'Un tipo, `auto` o `const`';
+/** Detrás de los paréntesis de una función pueden ir `const` y `noexcept`, y lo que se busca viene después. */
+const UNA_FUNCION = 'Una función que se declara, o su `const`';
+
+/** Los paréntesis de un nombre que se presenta. */
+const DE_UN_NOMBRE = pregunta(
+  DENTRO,
+  ['Tipos, o nada', 'parentesis_declarar'],
+  ['Valores', 'parentesis_inicializar'],
+);
+
+/** Los que no son de nada de lo que tienen delante. */
+const SUELTOS = pregunta(
+  DENTRO,
+  ['Una cuenta con `...`', 'parentesis_pliegue'],
+  ['Otra cuenta, o un valor', 'parentesis_agrupar'],
+  ['Solo un tipo, y detrás de `)` un valor', 'parentesis_molde'],
+  ['Tipos, y justo delante `(*f)`', 'parentesis_en_un_tipo'],
+  ['Nada de eso', FUERA],
+);
+
+/**
+ * Las respuestas salen de contar lo que hay a la izquierda de cada símbolo en los programas del libro. Con eso basta casi
+ * siempre. Cuando engaña se pregunta por otra cosa: por dónde empieza la cuenta en `cout << a << b`, o dónde se presenta
+ * el nombre en `char* argv[]`.
+ *
+ * Si dos respuestas pueden parecer buenas, va antes la menos evidente. En `T(x);` se ve un valor dentro de los paréntesis, y
+ * hay que fijarse en que la línea acaba ahí.
+ */
 export const CLAVE: Readonly<Record<Simbolo, Pregunta>> = {
   asterisco: pregunta(
     IZQUIERDA,
-    ['Un tipo', 'asterisco_puntero'],
+    ['Un tipo, o `const`', 'asterisco_puntero'],
     [
       'Un valor',
       pregunta(
@@ -597,35 +756,51 @@ export const CLAVE: Readonly<Record<Simbolo, Pregunta>> = {
         ['Alguno es de una clase', 'asterisco_sobrecargado'],
       ),
     ],
+    [`${OPERATOR}, o un punto`, FUERA],
     [
       'Nada de eso',
-      pregunta(DERECHA, ['La palabra `this`', 'asterisco_this'], ['Otro puntero', 'asterisco_indireccion']),
+      pregunta(
+        DERECHA,
+        ['Un nombre que se presenta, o nada', 'asterisco_puntero'],
+        ['Un puntero', 'asterisco_indireccion'],
+        ['Un objeto de una clase', 'asterisco_a_traves'],
+        ['La palabra `this`', 'asterisco_this'],
+      ),
     ],
   ),
   ampersand: pregunta(
     IZQUIERDA,
-    ['Un tipo', 'ampersand_referencia'],
+    [UN_TIPO, 'ampersand_referencia'],
     ['Un valor', 'ampersand_bits'],
-    ['Un corchete que se abre', 'ampersand_captura'],
-    ['Los paréntesis de una función', 'ampersand_calificador'],
-    ['Nada de eso', 'ampersand_direccion'],
+    [UNA_FUNCION, 'ampersand_calificador'],
+    [OPERATOR, FUERA],
+    [
+      'Nada de eso',
+      pregunta(
+        DONDE,
+        ['Entre los corchetes de una lambda', 'ampersand_captura'],
+        ['Delante de un nombre que se presenta, o de nada', 'ampersand_referencia'],
+        ['Delante de algo que ya existe', 'ampersand_direccion'],
+      ),
+    ],
   ),
   dobles: pregunta(
     IZQUIERDA,
-    ['Un valor', 'dobles_logico'],
+    ['Un valor, o un concepto', 'dobles_logico'],
     [
-      'Un tipo',
+      UN_TIPO,
       pregunta(
         '¿Qué tipo es?',
-        ['Uno que ya se conoce', 'dobles_rvalue'],
-        ['La `T` de esa plantilla, o `auto`', 'dobles_reenvio'],
+        ['La `T` recién deducida, o `auto`', 'dobles_reenvio'],
+        ['Cualquier otro', 'dobles_rvalue'],
       ),
     ],
-    ['Los paréntesis de una función', 'dobles_calificador'],
+    [UNA_FUNCION, 'dobles_calificador'],
     ['Nada de eso', FUERA],
   ),
   angulos: pregunta(
     IZQUIERDA,
+    ['El nombre de una plantilla, o un tipo', 'angulos_argumentos'],
     [
       'Un valor',
       pregunta(
@@ -634,69 +809,112 @@ export const CLAVE: Readonly<Record<Simbolo, Pregunta>> = {
         [
           'Dos iguales',
           pregunta(
-            '¿Qué es ese valor?',
-            ['Un entero', 'angulos_desplazar'],
-            ['Un objeto, como `std::cout`', 'angulos_sobrecargado'],
+            '¿Por dónde empieza toda la cuenta?',
+            ['Por un entero', 'angulos_desplazar'],
+            ['Por un objeto, como `std::cout`', 'angulos_sobrecargado'],
+            ['No es una cuenta, y cierran dos listas', 'angulos_argumentos'],
           ),
         ],
       ),
     ],
-    ['El nombre de una plantilla', 'angulos_argumentos'],
-    ['La palabra `template`', 'angulos_parametros'],
+    ['`static_cast`, o una parecida', 'angulos_cast'],
+    ['`template`, o los corchetes de una lambda', 'angulos_parametros'],
     ['Un nombre con `template` delante', 'angulos_con_template'],
     ['Nada de eso', FUERA],
   ),
   corchetes: pregunta(
     IZQUIERDA,
-    ['Un nombre que se presenta', 'corchetes_array'],
+    ['Cualquier cosa, pero son dos: `[[ ]]`', 'corchetes_atributo'],
     [
       'Un valor',
       pregunta(DENTRO, ['Un índice', 'corchetes_indice'], ['Varios, con comas', 'corchetes_varios_indices']),
     ],
-    ['La palabra `auto`', 'corchetes_ligadura'],
-    ['`new` y un tipo', 'corchetes_new'],
+    [
+      'Un nombre que se presenta',
+      pregunta(
+        '¿Dónde se presenta?',
+        ['Entre los parámetros de una función', 'corchetes_parametro'],
+        ['En otro sitio', 'corchetes_array'],
+      ),
+    ],
+    ['`auto`, con `&` o sin él', 'corchetes_ligadura'],
+    [
+      'Un tipo',
+      pregunta(
+        '¿Qué hay antes del tipo?',
+        ['La palabra `new`', 'corchetes_new'],
+        ['Otra cosa', 'corchetes_en_un_tipo'],
+      ),
+    ],
+    ['La palabra `delete`', 'corchetes_delete'],
+    [`${OPERATOR}, o \`new\``, FUERA],
     [
       'Nada de eso',
-      pregunta('¿Cuántos se abren?', ['Uno', 'corchetes_lambda'], ['Dos seguidos', 'corchetes_atributo']),
+      pregunta('¿Qué hay detrás?', ['`(`, `{` o `<`', 'corchetes_lambda'], ['Otra cosa', FUERA]),
     ],
   ),
   parentesis: pregunta(
     IZQUIERDA,
-    ['Algo que se puede llamar', 'parentesis_llamar'],
+    ['Una función a la que se llama', 'parentesis_llamar'],
+    ['Un nombre que se presenta', DE_UN_NOMBRE],
+    ['Un constructor, o uno de sus miembros', DE_UN_NOMBRE],
     [
-      'Un nombre que se presenta',
-      pregunta(DENTRO, ['Tipos, o nada', 'parentesis_declarar'], ['Valores', 'parentesis_inicializar']),
+      'Un tipo, como `int`',
+      pregunta(
+        DENTRO,
+        ['Solo un nombre, y la línea acaba ahí', 'parentesis_de_mas'],
+        ['Valores, o nada', 'parentesis_sin_nombre'],
+        ['Tipos', 'parentesis_en_un_tipo'],
+        ['Un `*` o un `&`, con nombre o sin él', 'parentesis_atar'],
+        ['Nada, y delante pone `operator`', 'parentesis_declarar'],
+      ),
     ],
-    ['`if`, `while`, `for` o `switch`', 'parentesis_sentencia'],
-    ['Un tipo', 'parentesis_sin_nombre'],
+    [
+      'Otra palabra del lenguaje',
+      pregunta(
+        '¿Cuál?',
+        ['`if`, `for`, `while` o `switch`', 'parentesis_sentencia'],
+        ['`static_cast`, o una parecida', 'parentesis_cast'],
+        ['`sizeof`, `decltype` o parecida', 'parentesis_medir'],
+        ['`static_assert` o `noexcept`', 'parentesis_al_compilar'],
+        ['`catch`', 'parentesis_catch'],
+        ['`requires`, y detrás hay llaves', 'parentesis_requires'],
+        ['`return`, `throw` o `case`', SUELTOS],
+        ['Otra', FUERA],
+      ),
+    ],
+    ['Los corchetes de una lambda', 'parentesis_lambda'],
     ['El otro paréntesis de `decltype`', 'parentesis_decltype'],
-    ['La palabra `requires`', 'parentesis_requires'],
-    ['Nada de eso', pregunta(DENTRO, ['Una cuenta', 'parentesis_agrupar'], ['Un tipo', 'parentesis_molde'])],
+    ['Nada de eso', SUELTOS],
   ),
   llaves: pregunta(
-    IZQUIERDA,
-    ['`if (…)`, `for (…)`, `else`, o nada', 'llaves_bloque'],
-    ['Un tipo, un nombre nuevo, un `=` o un `return`', 'llaves_inicializar'],
-    ['`struct` o `class`, y un nombre', 'llaves_clase'],
-    ['`enum`, y un nombre', 'llaves_enumeracion'],
-    ['Los paréntesis de una función', 'llaves_funcion'],
-    ['`namespace`, y un nombre', 'llaves_espacio'],
-    ['`requires` y sus paréntesis', 'llaves_requisitos'],
-    ['Nada de eso', FUERA],
+    '¿Detrás de qué van?',
+    ['De una función, un constructor o una lambda', 'llaves_funcion'],
+    ['De `struct`, `class` o `union`', 'llaves_clase'],
+    ['De `enum`', 'llaves_enumeracion'],
+    ['De `namespace`', 'llaves_espacio'],
+    ['De `requires`, o dentro de él', 'llaves_requisitos'],
+    ['De `if`, `else`, `for`, `do`, `try`, `case 1:`… o de nada', 'llaves_bloque'],
+    ['De una variable, un tipo, `=`, `return`, `(`, `{`, una coma…', 'llaves_inicializar'],
+    ['De otra cosa', FUERA],
   ),
   puntos: pregunta(
     IZQUIERDA,
     ['Un `?` y un valor', 'puntos_condicional'],
-    ['`case`, `default` o un nombre suelto', 'puntos_etiqueta'],
+    ['`for (` y lo que se declara', 'puntos_recorrer'],
     ['`public`, `protected` o `private`', 'puntos_acceso'],
     ['`struct` o `class`, y un nombre', 'puntos_herencia'],
+    ['Un constructor, o su `noexcept`', 'puntos_miembros'],
+    ['`case`, `default` o un nombre que abre la línea', 'puntos_etiqueta'],
     ['`enum`, y un nombre', 'puntos_subyacente'],
-    ['Los paréntesis de un constructor', 'puntos_miembros'],
-    ['`for (` y una variable', 'puntos_recorrer'],
     ['Un miembro, con su tipo', 'puntos_bits'],
     ['Nada de eso', FUERA],
   ),
-  apellido: pregunta(IZQUIERDA, ['Un nombre', 'apellido_calificar'], ['Nada', 'apellido_global']),
+  apellido: pregunta(
+    IZQUIERDA,
+    ['Un nombre, o un tipo', 'apellido_calificar'],
+    ['Nada de eso', 'apellido_global'],
+  ),
   flecha: pregunta(
     IZQUIERDA,
     [
@@ -708,32 +926,55 @@ export const CLAVE: Readonly<Record<Simbolo, Pregunta>> = {
       ),
     ],
     [
-      'Los paréntesis de una función',
+      UNA_FUNCION,
       pregunta(
         '¿Cómo empieza?',
         ['Por `auto`, o por unos corchetes', 'flecha_retorno'],
         ['Por el nombre de una plantilla', 'flecha_guia'],
       ),
     ],
-    ['Una llave que se cierra', 'flecha_requisito'],
+    ['Una llave que se cierra, dentro de `requires`', 'flecha_requisito'],
     ['Nada de eso', FUERA],
   ),
   suspensivos: pregunta(
     IZQUIERDA,
-    ['Una coma, entre los parámetros', 'suspensivos_como_en_c'],
-    ['`catch (`', 'suspensivos_catch'],
     [
-      'Un tipo, o `typename`',
+      'Un tipo o `auto`, con `&` o sin él',
       pregunta(
         DERECHA,
         ['Un nombre', 'suspensivos_paquete'],
         ['Un corchete que se abre', 'suspensivos_indexar'],
-        ['`>`, `)` o una coma', 'suspensivos_tipos'],
+        ['Otra cosa', 'suspensivos_tipos'],
       ),
     ],
+    ['`typename` o `class`', 'suspensivos_tipos_juntos'],
+    [
+      'Valores de un paquete, solos o en una cuenta',
+      pregunta(
+        DERECHA,
+        ['Un corchete que se abre', 'suspensivos_indexar'],
+        ['Otra cosa', 'suspensivos_expandir'],
+      ),
+    ],
+    ['Un operador, como `+`', 'suspensivos_plegar'],
     ['La palabra `sizeof`', 'suspensivos_contar'],
-    ['Un operador, o solo un paréntesis', 'suspensivos_plegar'],
-    ['Un valor de un paquete', 'suspensivos_expandir'],
+    [
+      'Una coma',
+      pregunta(
+        DONDE,
+        ['Entre los parámetros de una función', 'suspensivos_como_en_c'],
+        ['En una cuenta', 'suspensivos_plegar'],
+      ),
+    ],
+    [
+      'Un paréntesis que se abre',
+      pregunta(
+        '¿Y delante de él?',
+        ['La palabra `catch`', 'suspensivos_catch'],
+        ['Una función que se declara', 'suspensivos_como_en_c'],
+        ['Otra cosa', 'suspensivos_plegar'],
+      ),
+    ],
     ['Nada de eso', FUERA],
   ),
 };

@@ -26,7 +26,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Dónde está apuntado por dónde va',
         parrafos: [
-          'En los registros, unas pocas casillas de 8 bytes que hay dentro del propio procesador. En la fila de abajo están los que hacen falta aquí. `rip` guarda la dirección de la instrucción que toca, y `rsp`, hasta dónde llega la pila, que es donde cada función deja lo suyo. `rflags` son bits sueltos que dicen sí o no. `cs` y `ss` dicen con qué permiso se usan el código y la pila. `rcx` y `r11` son dos registros corrientes.',
+          'En los registros, unas pocas casillas de 8 bytes que hay dentro del propio procesador. En la fila de abajo están los que cuentan para salir de aquí y para volver. `rip` guarda la dirección de la instrucción que toca, y `rsp`, hasta dónde llega la pila, que es donde cada función deja lo suyo. `rflags` son bits sueltos que dicen sí o no. `cs` y `ss` dicen con qué permiso se usan el código y la pila. `rcx` y `r11` son dos registros corrientes.',
           'Quien le quite el procesador a este programa y quiera devolvérselo después tiene que acordarse de lo que hay ahí. A veces basta con [apuntarlo en otros dos registros](caso:pedir), y a veces se apunta [en una pila](caso:tropezar) que el programa no puede tocar.',
         ],
       },
@@ -51,7 +51,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Un programa no puede leer el disco ni escribir en la pantalla por su cuenta. Se lo tiene que pedir al núcleo, y para eso está `syscall`. Antes de ejecutarla deja en el registro `rax` el número de lo que quiere, que en Linux es 0 para leer y 1 para escribir, y en otros registros, los datos.',
+          'Un programa no puede leer el disco ni escribir en la pantalla por su cuenta. Se lo tiene que pedir al núcleo, y para eso está `syscall`. Antes de ejecutarla deja en `rax`, un registro corriente que no está dibujado, el número de lo que quiere. En Linux es 0 para leer y 1 para escribir. Los datos van en otros registros.',
           'La instrucción no lleva ninguna dirección. Quien llama a una función dice a cuál. Quien ejecuta `syscall` no puede decir en qué línea del núcleo quiere entrar, porque no hay dónde ponerlo.',
         ],
       },
@@ -77,7 +77,9 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Y después',
         parrafos: [
-          'Con la petición hecha, [el núcleo repone lo que tocó y vuelve](caso:volver) a la instrucción que hay detrás de `syscall`. El programa tiene lo que quería. Hay otras maneras de acabar dentro del núcleo en las que no gana nada, y la primera es [tropezar](tropieza).',
+          'Con la petición hecha, [el núcleo repone lo que tocó y vuelve](caso:volver) a la instrucción que hay detrás de `syscall`. El programa tiene lo que quería.',
+          'Si lo que ha pedido tarda, como leer del disco, el núcleo no se queda esperando con él. Lo deja parado y le da el procesador a otro.{xv6 cap. 5, p. 61} Cuando el disco [avise](aparatos) de que ha acabado, le tocará volver.',
+          'Hay otras maneras de acabar dentro del núcleo en las que el programa no gana nada, y la primera es [tropezar](tropieza).',
         ],
       },
     ],
@@ -100,7 +102,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Las otras de la lista',
         parrafos: [
-          'Casi todas cambian algo que es de la máquina entera. `lidt` cambiaría [dónde está la tabla](idtr). `wrmsr` cambiaría [adónde salta `syscall`](lstar). Una copia a `cr3` cambiaría el mapa de la memoria.{intel §6.9, pág. 6-24}',
+          'Casi todas cambian algo que usan todos los programas, también los que no han hecho nada. `lidt` cambiaría [dónde está la tabla](idtr). `wrmsr` cambiaría [adónde salta `syscall`](lstar). Una copia a `cr3` cambiaría el mapa de la memoria.{intel §6.9, pág. 6-24}',
         ],
       },
       {
@@ -282,7 +284,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         titulo: 'Por qué hay que apagar la de las interrupciones',
         parrafos: [
           'Es la que en el dibujo lleva escrito `IF`. En las primeras instrucciones del núcleo, `rsp` todavía tiene lo que puso el programa, que puede ser cualquier cosa. Si en ese momento entrara un aviso, el procesador apuntaría cinco valores en la dirección que diga `rsp`, y lo haría con el permiso del núcleo. El programa habría conseguido que escribieran por él donde quisiera.',
-          'Con `IF` apagada, [el aviso espera](caso:esperar) a que el núcleo tenga su [pila](pila).',
+          'Con `IF` apagada, [el aviso espera](caso:esperar) a que el núcleo tenga su [pila](pila). Solo hay uno que entra de todas formas, y ese trae [una aparte](ist).',
         ],
       },
       {
@@ -313,7 +315,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         titulo: 'Para qué quiere saber cuánto mide',
         parrafos: [
           'Para no leer más allá del final. Una tabla con 256 puertas ocupa 4096 bytes. Si el número que llega cae fuera, hay otro fallo, el de la [puerta 13](puerta-13).{intel §7.10, pág. 7-10}',
-          '¿Y si la tabla no mide nada? Entonces la 13 también cae fuera, y la que viene detrás de ella también. [El procesador se para](caso:sin-tabla) y la placa lo reinicia. Linux lo hace a propósito para reiniciar el ordenador cuando las demás maneras no le han funcionado. Está al final de `native_machine_emergency_restart`, en `arch/x86/kernel/reboot.c`.',
+          '¿Y si la tabla no mide nada? Entonces la 13 también cae fuera, y la 8, que es la del fallo doble, también. [El procesador se para](caso:sin-tabla) y la placa lo reinicia. Linux lo hace a propósito para reiniciar el ordenador cuando las demás maneras no le han funcionado. Está al final de `native_machine_emergency_restart`, en `arch/x86/kernel/reboot.c`.',
         ],
       },
       {
@@ -511,6 +513,13 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
+        titulo: 'Cada programa tiene la suya',
+        parrafos: [
+          'Se ve una porque en el dibujo hay un programa. El núcleo guarda una de estas para cada uno, y está vacía mientras el programa corre.{xv6 cap. 1, p. 21}',
+          'Hacen falta porque el núcleo puede entrar con uno y salir con otro. [Avisa el reloj](caso:interrumpir), los cinco valores del que estaba corriendo se apuntan en la suya, y la rutina decide que le toca a otro. Entonces cambia `rsp` para que apunte a la pila del segundo, donde están los cinco que se apuntaron cuando lo pararon a él, y ejecuta `iret`.{ostep fig. 6.3, pp. 10 y 11} Los del primero se quedan donde estaban, y con ellos seguirá por la misma instrucción cuando le vuelva a tocar.',
+        ],
+      },
+      {
         titulo: 'Con el núcleo ya dentro',
         parrafos: [
           'Entonces no se cambia de pila. Los cinco valores [van encima de lo que hubiera](caso:esperar), y al sacarlos el núcleo sigue con lo que tenía a medias.',
@@ -573,6 +582,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         titulo: 'Si ya estaba',
         parrafos: [
           'El núcleo también recibe avisos, y también falla. Entonces el 0 [no cambia](caso:esperar), y la [pila](pila) tampoco, salvo que la puerta [pida otra](ist).',
+          'Hay fallos suyos que no son ningún error. Un programa pide que le copien un archivo en una variable suya, y puede que la memoria de esa variable [todavía no esté puesta](puerta-14). Quien tropieza al escribir es el núcleo. Entra por la 14, igual que habría entrado el programa, la rutina pone lo que falta y la copia sigue por donde iba.',
         ],
       },
       {
@@ -777,7 +787,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         titulo: 'Por qué no la usan todas',
         parrafos: [
           'Una pila aparte empieza siempre en la misma dirección. Si mientras se atiende un fallo llega otro igual, sus cinco valores caen encima de los del primero y ya no se puede volver. En la de siempre [el segundo va encima, sin pisar nada](caso:esperar).',
-          'Linux la reserva para lo que puede llegar en el peor momento, como el fallo doble o una avería de la propia memoria.',
+          'Linux la reserva para lo que puede llegar en el peor momento, como el fallo doble o una avería de la propia memoria. También se la da al aviso número 2, que está hecho para que no lo pare nadie y no hace caso de [`IF`](fmask).{intel §7.7, pág. 7-6} Puede caer en la primera línea de la [entrada](entrada), cuando la pila que hay puesta es todavía la del programa.',
         ],
       },
     ],

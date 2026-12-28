@@ -72,3 +72,30 @@ describe('el contador que se va montando', () => {
     expect(dicho(el('montado'))).toBe('Arc<Mutex<Cell<T>>>');
   });
 });
+
+describe('la puerta y la ventana cerradas', () => {
+  const partes = (que: 'send' | 'sync'): readonly Solido[] =>
+    montaje(REPOSO).solidos.filter(({ id }) => id.startsWith(`${que}/ninguna/`));
+  /** Dónde empieza y dónde acaba, de abajo arriba, lo que tiene el color de estar cerrada. */
+  const negro = (que: 'send' | 'sync'): readonly [number, number] => {
+    const suyas = partes(que).filter(({ material }) => material === 'resina');
+    return [
+      Math.min(...suyas.map(({ en }) => en[1])),
+      Math.max(...suyas.map(({ en, mide }) => en[1] + mide[1])),
+    ];
+  };
+
+  it('la puerta llega al suelo, y la ventana no', () => {
+    const [puerta, ventana] = [negro('send'), negro('sync')];
+    expect(ventana[0] - puerta[0]).toBeGreaterThan(0.4);
+    expect(ventana[1]).toBeCloseTo(puerta[1]);
+  });
+  it('la puerta tiene pomo, y la ventana, listones', () => {
+    const [enLaPuerta, enLaVentana] = [partes('send'), partes('sync')].map((suyas) =>
+      suyas.map(({ id }) => id),
+    );
+    expect(enLaPuerta?.filter((id) => id.includes('/pomo'))).toHaveLength(1);
+    expect(enLaVentana?.filter((id) => id.includes('/liston/')).length).toBeGreaterThan(2);
+    expect(enLaVentana?.some((id) => id.includes('/pomo'))).toBe(false);
+  });
+});

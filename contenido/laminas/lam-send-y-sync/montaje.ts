@@ -1,7 +1,8 @@
 /**
  * Cuatro escalones, uno por cada combinación. A la derecha de los nombres hay una puerta y una ventana. Por la puerta sale el
  * valor hacia otro hilo, que es `Send`. Por la ventana lo miran varios a la vez, que es `Sync`. Las que están en verde se
- * abren, y las negras no.
+ * abren, y las negras no. Cerradas se distinguen porque la puerta tiene pomo y llega al suelo, y la ventana es una persiana
+ * con un trozo de pared debajo.
  *
  * Delante se va montando un contador para varios hilos. Cada tipo que se le pone por fuera le cambia las dos.
  */
@@ -114,8 +115,11 @@ const EN_X = { send: 5.7, sync: 10.6 } as const;
 type Que = keyof typeof EN_X;
 /** El hueco, el grueso del marco y lo que mide la hoja de fondo. */
 const HUECO = { ancho: 2.8, alto: 1.75, marco: 0.28, hoja: 0.14 } as const;
-/** Lo que levanta del suelo la ventana. */
-const ALFEIZAR = 0.55;
+/** La ventana no llega al suelo. Debajo tiene un trozo de pared. */
+const PARED = 0.6;
+/** Lo que gira la hoja al abrirse, sobre su bisagra, que está a la izquierda. */
+const ABIERTA = 68;
+const LISTONES = 4;
 function paso(
   que: Que,
   fila: string,
@@ -128,28 +132,46 @@ function paso(
   const [x, y, z] = enElEscalon(cual, EN_X[que], 1.05);
   const { ancho, alto, marco, hoja } = HUECO;
   const mas: Mas = { luz, ...SUBE };
-  const suelo = que === 'sync' ? ALFEIZAR : 0;
-  const parte = (cualParte: string, en: V3, mide: V3, otras: Mas = {}): Solido =>
-    caja(`${que}/${fila}/${cualParte}`, pieza, en, mide, material, { ...mas, ...otras });
+  const suelo = que === 'sync' ? PARED : 0;
+  const parte = (cualParte: string, en: V3, mide: V3, otras: Mas = {}, deQue = material): Solido =>
+    caja(`${que}/${fila}/${cualParte}`, pieza, en, mide, deQue, { ...mas, ...otras });
   const poste = (lado: -1 | 1): Solido =>
     parte(
       lado === -1 ? 'izquierda' : 'derecha',
-      [x + (lado * (ancho + marco)) / 2, y, z],
-      [marco, alto, marco],
+      [x + (lado * (ancho + marco)) / 2, y + suelo, z],
+      [marco, alto - suelo, marco],
     );
-  const mideLaHoja: V3 = [ancho - 0.06, alto - suelo - 0.04, hoja];
-  // Abierta gira sobre su bisagra, que está a la izquierda.
-  const angulo = (68 * Math.PI) / 180;
-  const medio = mideLaHoja[0] / 2;
-  const donde: V3 = abierto
-    ? [x - ancho / 2 + medio * Math.cos(angulo), y + suelo, z + medio * Math.sin(angulo)]
-    : [x, y + suelo, z];
+  const [anchoDeHoja, altoDeHoja] = [ancho - 0.06, alto - suelo - 0.04];
+  const grados = abierto ? ABIERTA : 0;
+  const angulo = (grados * Math.PI) / 180;
+  /** Un punto de la hoja: a qué distancia de la bisagra, a qué altura y cuánto sale hacia quien mira. */
+  const enLaHoja = (lejos: number, arriba: number, sale: number): V3 => [
+    x - ancho / 2 + lejos * Math.cos(angulo) - sale * Math.sin(angulo),
+    y + suelo + arriba,
+    z + lejos * Math.sin(angulo) + sale * Math.cos(angulo),
+  ];
+  const giro: Mas = { giro: [0, abierto ? -grados : 0, 0] };
+  const deLaPuerta = (): readonly Solido[] => [
+    parte('pomo', enLaHoja(anchoDeHoja * 0.84, altoDeHoja * 0.42, 0.22), [0.36, 0.36, 0.3], giro, 'oro'),
+  ];
+  const deLaVentana = (): readonly Solido[] => [
+    parte('pared', [x, y, z], [ancho + 2 * marco, PARED, marco], { luz: 0 }, 'papel'),
+    parte('alfeizar', [x, y + PARED - 0.12, z + 0.16], [ancho + 2 * marco + 0.4, 0.14, marco + 0.36]),
+    ...Array.from({ length: LISTONES }, (_, i) =>
+      parte(
+        `liston/${String(i)}`,
+        enLaHoja(anchoDeHoja / 2, ((i + 0.62) * altoDeHoja) / LISTONES, 0.12),
+        [anchoDeHoja - 0.5, 0.1, 0.12],
+        { ...giro, tono: 0.7 },
+      ),
+    ),
+  ];
   return [
     poste(-1),
     poste(1),
     parte('dintel', [x, y + alto, z], [ancho + 2 * marco, marco, marco]),
-    ...(que === 'sync' ? [parte('alfeizar', [x, y, z], [ancho, ALFEIZAR, marco])] : []),
-    parte('hoja', donde, mideLaHoja, abierto ? { giro: [0, -68, 0] } : { giro: [0, 0, 0] }),
+    parte('hoja', enLaHoja(anchoDeHoja / 2 + 0.03, 0, 0), [anchoDeHoja, altoDeHoja, hoja], giro),
+    ...(que === 'send' ? deLaPuerta() : deLaVentana()),
   ];
 }
 

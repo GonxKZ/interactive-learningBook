@@ -8,7 +8,7 @@ const lamina: Lamina = {
   titulo: 'Los bloques de `reparte`, quién domina a quién y dónde van las φ',
   pregunta: '¿Por qué hace falta una φ en unos bloques y en otros no?',
   omite: [
-    'De cada bloque se enseñan solo las instrucciones que asignan alguna variable y el terminador.',
+    'De cada bloque se enseñan las instrucciones que asignan alguna variable y, si hay que elegir, la comparación y el terminador. Donde solo hay un `salta`, está la flecha.',
     'El límite del `para`, `i.limite`, no aparece porque se asigna una sola vez y nunca lleva φ.',
     'El árbol de dominadores y el grafo tienen los mismos bloques. Se dibujan juntos para poder compararlos, y un compilador los guarda en tablas distintas.',
   ],
@@ -67,7 +67,7 @@ const lamina: Lamina = {
       sinElla: 'No habría ningún sitio por el que empezar a calcular dominadores.',
       termino: 'bloque-basico',
       detalle: [
-        'Domina a todos los demás, así que su frontera está vacía. Lo que se asigna aquí no pide por sí solo ninguna φ.',
+        'Domina a todos los demás, y por eso los lleva a todos en su bandeja. Ninguna flecha se baja de ella, así que su frontera está vacía. Lo que se asigna aquí no pide por sí solo ninguna φ.',
       ],
     },
     {
@@ -385,9 +385,15 @@ const lamina: Lamina = {
       titulo: 'Dónde acaban las φ de `total`',
       pasos: [
         { pieza: 'cierto', texto: '`total` se asigna aquí, y en `entrada`, que no tiene frontera.' },
-        { pieza: 'si-fin', texto: 'En la frontera de `si.1.cierto` está `si.1.fin`.' },
+        {
+          pieza: 'si-fin',
+          texto: 'La flecha que se baja de su bandeja lleva a `si.1.fin`. Ese bloque está en su frontera.',
+        },
         { pieza: 'si-fin/phi-total', texto: 'Se pone una φ, y con ella `si.1.fin` también asigna `total`.' },
-        { pieza: 'mira', texto: 'En la frontera de `si.1.fin` está la cabecera del bucle.' },
+        {
+          pieza: 'mira',
+          texto: 'De la bandeja de `si.1.fin` se baja hasta la cabecera del bucle, que está en su frontera.',
+        },
         {
           pieza: 'mira/phi-total',
           texto: 'Se pone otra. La frontera de la cabecera es ella misma, así que no hay más.',
@@ -398,9 +404,9 @@ const lamina: Lamina = {
       id: 'una-vuelta-que-suma',
       titulo: '`total` en una vuelta en la que se suma',
       pasos: [
-        { pieza: 'mira/phi-total', texto: '`total.2` toma lo que traía el programa.' },
+        { pieza: 'mira/phi-total', texto: 'En la vuelta de `i = 6`, `total.2` trae un 1.' },
         { pieza: 'vuelta', texto: 'El resto es 0, y se va a `si.1.cierto`.' },
-        { pieza: 'cierto', texto: '`total.3` es `total.2` más el tercio.' },
+        { pieza: 'cierto', texto: '`total.3` es `total.2` más el tercio, que es 2. Da 3.' },
         { pieza: 'si-fin/phi-total', texto: 'Como se viene de `si.1.cierto`, `total.4` es `total.3`.' },
         { pieza: 'mira/phi-total', texto: 'Al volver, `total.2` pasa a valer lo que `total.4`.' },
       ],

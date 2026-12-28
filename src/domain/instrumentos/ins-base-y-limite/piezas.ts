@@ -2,7 +2,7 @@
 import type { PiezaViva, RelacionViva } from '#dominio/laboratorios/nucleo/motor.ts';
 import { numeroEscrito } from '#dominio/texto/numeros.ts';
 import type { Acceso, Estado } from './estado.ts';
-import { idDeTabla, idDeZona, idEnLaTabla } from './identificadores.ts';
+import { enQueCae, idDeHueco, idDeTabla, idDeZona, idEnLaTabla } from './identificadores.ts';
 import {
   KIB,
   LINEAS,
@@ -220,7 +220,7 @@ function examinarRam(estado: Estado): PiezaViva {
   const partes = [
     { base: 0, id: 'sistema' },
     ...zonas.map((zona) => ({ base: zona.base, id: idDeZona(zona) })),
-    ...huecos(zonas).map(({ base }) => ({ base, id: `hueco-${base / KIB}` })),
+    ...huecos(zonas).map((hueco) => ({ base: hueco.base, id: idDeHueco(hueco) })),
   ];
   return pieza({
     id: 'ram',
@@ -274,7 +274,7 @@ function examinarZona(zona: Zona): PiezaViva {
 }
 
 function examinarHueco(estado: Estado, id: string): PiezaViva | null {
-  const hueco = huecos(estado.zonas).find(({ base }) => `hueco-${base / KIB}` === id);
+  const hueco = huecos(estado.zonas).find((uno) => idDeHueco(uno) === id);
   if (hueco === undefined) return null;
   return pieza({
     id,
@@ -336,7 +336,7 @@ function porDondeVa({ fase, fisica, fallo }: Acceso, esquema: Esquema): string {
 function examinarAcceso({ esquema, acceso, zonas }: Estado): PiezaViva | null {
   if (acceso === null) return null;
   const { programa, direccion, operacion, fisica, cae } = acceso;
-  const llega = zonas.find(({ base, tamano }) => fisica !== null && fisica >= base && fisica < base + tamano);
+  const llega = fisica === null ? null : enQueCae(zonas, fisica);
   return pieza({
     id: 'acceso',
     padre: null,
@@ -353,16 +353,18 @@ function examinarAcceso({ esquema, acceso, zonas }: Estado): PiezaViva | null {
     ],
     relaciones: [
       { tipo: 'necesita', hacia: 'mmu', explicacion: 'Ninguna dirección llega a la RAM sin pasar por ella.' },
-      ...(llega === undefined
+      ...(llega === null
         ? []
         : ([
             {
               tipo: 'apunta',
-              hacia: idDeZona(llega),
+              hacia: llega,
               explicacion:
                 cae === programa
                   ? 'El byte pedido está ahí.'
-                  : 'La suma ha caído en memoria de otro programa.',
+                  : cae === null
+                    ? 'La suma ha caído donde no hay nada de nadie.'
+                    : 'La suma ha caído en memoria de otro programa.',
             },
           ] as const)),
     ],

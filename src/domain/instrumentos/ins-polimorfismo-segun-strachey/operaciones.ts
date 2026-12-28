@@ -17,10 +17,18 @@ export type Respuesta =
     }
   | { readonly vale: false; readonly porque: string };
 
+/** Un trozo de programa. Está escrito antes de que nadie lo llame. */
+export interface Trozo {
+  readonly cuerpo: string;
+  /** Lo que tiene que ser el dato para que se pueda ejecutar con él. */
+  readonly pide: string;
+}
+
 export interface Operacion {
   readonly nombre: string;
   readonly lenguaje: 'C++' | 'Rust';
   readonly escrita: string;
+  readonly trozos: readonly Trozo[];
   /** Cómo se escribe la llamada con cada clase de dato. */
   readonly llamada: (dato: Dato) => string;
   readonly responder: (dato: Dato) => Respuesta;
@@ -61,6 +69,11 @@ export const OPERACIONES: Readonly<Record<IdOperacion, Operacion>> = {
     nombre: 'El signo `+`',
     lenguaje: 'C++',
     escrita: 'Hay una suma para cada tipo que la tiene, y todas se llaman `+`.',
+    trozos: [
+      { cuerpo: 'la suma de enteros', pide: '`int`' },
+      { cuerpo: 'la suma de reales', pide: '`double`' },
+      { cuerpo: 'la que pega dos textos', pide: '`string`' },
+    ],
     llamada: (dato) => `${VALORES[dato]} + ${VALORES[dato]}`,
     responder: (dato) => {
       if (dato === 'entero') return ejecuta('la suma de enteros');
@@ -74,6 +87,7 @@ export const OPERACIONES: Readonly<Record<IdOperacion, Operacion>> = {
     nombre: '`ultimo`',
     lenguaje: 'C++',
     escrita: '`template <class T> T ultimo(const std::vector<T> &v)`, con un cuerpo para cualquier `T`.',
+    trozos: [{ cuerpo: 'el cuerpo de `ultimo`', pide: 'lo que sea' }],
     llamada: (dato) => `ultimo(${VARIOS[dato]})`,
     responder: () => ejecuta('el cuerpo de `ultimo`'),
   },
@@ -81,11 +95,12 @@ export const OPERACIONES: Readonly<Record<IdOperacion, Operacion>> = {
     nombre: '`mitad`',
     lenguaje: 'C++',
     escrita: '`double mitad(double x)`, que solo sabe de reales.',
+    trozos: [{ cuerpo: 'el cuerpo de `mitad`', pide: 'un `double`' }],
     llamada: (dato) => `mitad(${VALORES[dato]})`,
     responder: (dato) => {
       if (dato === 'real') return ejecuta('el cuerpo de `mitad`');
       return dato === 'entero'
-        ? ejecuta('el cuerpo de `mitad`', { conversion: 'El 3 se convierte antes en 3,0' })
+        ? ejecuta('el cuerpo de `mitad`', { conversion: 'El 3 se convierte antes en `3.0`' })
         : rechaza(`no hay manera de convertir ${nombreDe(dato)} en un real`);
     },
   },
@@ -94,6 +109,7 @@ export const OPERACIONES: Readonly<Record<IdOperacion, Operacion>> = {
     lenguaje: 'C++',
     escrita:
       '`void describe(const Figura &f)`. Las clases de los círculos y de los cuadrados heredan de `Figura`.',
+    trozos: [{ cuerpo: 'el cuerpo de `describe`', pide: 'una `Figura`' }],
     llamada: (dato) => `describe(${VALORES[dato]})`,
     responder: (dato) =>
       dato === 'circulo' || dato === 'cuadrado'
@@ -105,6 +121,7 @@ export const OPERACIONES: Readonly<Record<IdOperacion, Operacion>> = {
     lenguaje: 'Rust',
     escrita:
       '`fn cuadrado<T: Numero>(x: T) -> T`, y aparte, la multiplicación de cada tipo que es un `Numero`.',
+    trozos: [{ cuerpo: 'el cuerpo de `cuadrado`', pide: 'un `Numero`' }],
     llamada: (dato) => `cuadrado(${VALORES[dato]})`,
     responder: (dato) => {
       if (dato === 'entero')
@@ -128,21 +145,24 @@ export function clasificar(id: IdOperacion): Clase {
   return buenas.length === DATOS.length ? 'parametrico' : 'inclusion';
 }
 
-export const SEGUN_STRACHEY: Readonly<Record<Clase, string>> = {
+/** Las que ya había cuando escribieron. */
+type DeEntonces = Exclude<Clase, 'clase-de-tipos'>;
+const SEGUN_STRACHEY: Readonly<Record<DeEntonces, string>> = {
   parametrico: 'paramétrico',
   sobrecarga: 'ad hoc',
   coercion: 'ad hoc',
   inclusion: 'no la tenía',
-  'clase-de-tipos': 'ad hoc por dentro y paramétrico por fuera',
 };
-
-export const SEGUN_CARDELLI_Y_WEGNER: Readonly<Record<Clase, string>> = {
+const SEGUN_CARDELLI_Y_WEGNER: Readonly<Record<DeEntonces, string>> = {
   parametrico: 'paramétrico, de los universales',
   inclusion: 'de inclusión, de los universales',
   sobrecarga: 'sobrecarga, de los ad hoc',
   coercion: 'coerción, de los ad hoc',
-  'clase-de-tipos': 'no está. Es cuatro años posterior',
 };
+export const segunLosDos = (clase: Clase): string =>
+  clase === 'clase-de-tipos'
+    ? 'Es de 1989, y no la tenían ni Strachey ni Cardelli y Wegner'
+    : `Para Strachey, ${SEGUN_STRACHEY[clase]}. Para Cardelli y Wegner, ${SEGUN_CARDELLI_Y_WEGNER[clase]}`;
 
 export const POR_QUE: Readonly<Record<Clase, string>> = {
   parametrico: 'Hay un solo trozo de programa y vale para todo lo que se le ha dado, sin tocarlo.',

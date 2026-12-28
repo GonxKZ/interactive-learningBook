@@ -1,0 +1,182 @@
+@import '../formas/formas.css';
+
+@layer componentes {
+  /* Las dos cifras de cada manera, en columna debajo de lo que son. */
+  .tres-cabecera,
+  .tres-manera > p {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 3rem 6rem;
+    align-items: center;
+    text-align: end;
+  }
+
+  .tres-cabecera {
+    margin-block-end: -0.5rem;
+    color: var(--tinta-secundaria);
+    font-size: var(--cuerpo-rotulo);
+    line-height: 1.2;
+  }
+
+  .tres-cabecera > :first-child {
+    grid-column: 2;
+  }
+
+  .tres-manera > p {
+    min-block-size: var(--dedo);
+  }
+
+  .tres-manera > p > code {
+    text-align: start;
+  }
+
+  .tres-manera code,
+  .tres-tiempos code {
+    padding: 0;
+    background: none;
+    font-size: var(--letra-de-dato);
+  }
+
+  .tres-manera > p b {
+    font-size: var(--cuerpo-interfaz);
+    font-weight: var(--peso-fuerte);
+  }
+
+  .tres-memoria {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 3px;
+  }
+
+  /* — Una línea de 64 bytes ———————————————————————————————————————————————————— */
+
+  .tres-linea {
+    position: relative;
+    overflow: clip;
+    box-sizing: border-box;
+    block-size: 1.5rem;
+    border: 1px dashed var(--linea-firme);
+  }
+
+  /* Los objetos sueltos empiezan renglón: están en otra parte de la memoria. */
+  .tres-linea[data-empieza] {
+    grid-column-start: 1;
+  }
+
+  .tres-linea[data-esta='dentro'] {
+    border: 1.5px solid var(--tinta);
+    background: var(--papel-hundido);
+  }
+
+  .tres-linea[data-llega] {
+    border: var(--trazo-firme) solid var(--acento);
+    background: var(--acento-suave);
+  }
+
+  .tres-puntero,
+  .tres-figura {
+    position: absolute;
+    inset-block: 4px;
+    inset-inline-start: calc(100% * var(--desde));
+    box-sizing: border-box;
+    inline-size: calc(100% * var(--mide));
+  }
+
+  .tres-puntero {
+    border-inline: 1px solid transparent;
+    background: var(--linea-firme) content-box;
+  }
+
+  .tres-puntero[data-vista] {
+    background-color: var(--tinta-secundaria);
+  }
+
+  .tres-figura {
+    display: flex;
+    border-inline: 1px solid transparent;
+  }
+
+  .tres-figura > i {
+    box-sizing: border-box;
+    flex-basis: 0;
+    min-inline-size: 0;
+  }
+
+  .tres-figura > [data-que='nada'] {
+    background: linear-gradient(var(--linea-firme) 0 0) center / 100% 1px no-repeat;
+  }
+
+  .tres-figura > :is([data-que='tabla'], [data-que='cual']) {
+    background: repeating-linear-gradient(0deg, var(--tinta-secundaria) 0 1px, transparent 1px 3px);
+  }
+
+  /* Los datos: hasta que se miran, solo el contorno. */
+  .tres-figura > [data-que='datos'] {
+    border: 1px solid var(--tinta-secundaria);
+    background: var(--papel-elevado);
+  }
+
+  .tres-figura > [data-clase='0'] {
+    border-color: var(--acento);
+  }
+
+  .tres-figura[data-vista] > [data-clase='0'] {
+    background: var(--acento);
+  }
+
+  .tres-figura[data-vista] > [data-clase='1'] {
+    background: var(--tinta-secundaria);
+  }
+
+  .tres-figura > [data-clase='2'] {
+    background: repeating-linear-gradient(-45deg, var(--linea-firme) 0 1px, var(--papel-elevado) 1px 4px);
+  }
+
+  .tres-figura[data-vista] > [data-clase='2'] {
+    background: repeating-linear-gradient(-45deg, var(--tinta) 0 1.5px, var(--papel-elevado) 1.5px 4px);
+  }
+
+  .tres-puntero[data-activa],
+  .tres-figura[data-activa] {
+    box-shadow: 0 3px 0 var(--acento);
+  }
+
+  .tres-tiempos {
+    min-block-size: 2.6em;
+    color: var(--tinta-secundaria);
+    font-size: var(--cuerpo-nota);
+  }
+
+  @container vista (max-width: 22rem) {
+    .tres-memoria {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 2px 3px;
+    }
+
+    .tres-tiempos {
+      min-block-size: 3.9em;
+    }
+  }
+
+  @container vista (max-width: 12rem) {
+    .tres-memoria {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .tres-cabecera,
+    .tres-manera > p {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+
+    .tres-cabecera > :first-child {
+      grid-column: 1;
+    }
+
+    .tres-manera > p > code {
+      grid-column: 1 / -1;
+    }
+
+    .tres-tiempos {
+      min-block-size: 7.8em;
+    }
+  }
+}

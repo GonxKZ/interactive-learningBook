@@ -1,0 +1,39 @@
+{"id":"rx-hmma-en-sass","huella":"3201c7e914f8c6042b0defad4640844b91ac8b725a11becf9e94b8e671c723f1","huellas":{"manifiesto":"81c1a2534278999768b0f7e67ed30ec4f09c12cd58c081f15913dd698898cdb9","archivos":[{"nombre":"encadenar.cu","huella":"6b51b52c830b5fc89cafda37ff9dd2441c2ef28de929f69626f887df1cfad1c6"}]},"generado":"2026-12-28T05:52:19.764Z","herramientas":{"glibc":"ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43","linux":"Linux 7.0.0-48-generic","nvcc":"Cuda compilation tools, release 13.4, V13.4.92","nvdisasm":"Cuda compilation tools, release 13.4, V13.4.92"},"capas":[
+{"id":"ptx","profundidad":"intermedia","variante":"sm_89 · nvcc 13.4","gramatica":"texto","procedencia":{"clase":"generada","orden":"nvcc -std=c++20 -arch=sm_89 -ptx -o - encadenar.cu"},"lineas":[
+{"texto":"\tmov.u32 \t%r24, 1;","origenes":[{"linea":4,"columna":5,"lineaFinal":7,"columnaFinal":85},{"linea":17,"columna":9,"lineaFinal":17,"columnaFinal":58}]},
+{"texto":"\tmov.u32 \t%r25, 2;","origenes":[{"linea":4,"columna":5,"lineaFinal":7,"columnaFinal":85},{"linea":17,"columna":9,"lineaFinal":17,"columnaFinal":58}]},
+{"texto":"\tmov.u32 \t%r26, 3;","origenes":[{"linea":4,"columna":5,"lineaFinal":7,"columnaFinal":85},{"linea":17,"columna":9,"lineaFinal":17,"columnaFinal":58}]},
+{"texto":"\tmov.u32 \t%r27, 4;","origenes":[{"linea":4,"columna":5,"lineaFinal":7,"columnaFinal":85},{"linea":17,"columna":9,"lineaFinal":17,"columnaFinal":58}]},
+{"texto":"\tmov.u32 \t%r28, 5;","origenes":[{"linea":4,"columna":5,"lineaFinal":7,"columnaFinal":85},{"linea":17,"columna":9,"lineaFinal":17,"columnaFinal":58}]},
+{"texto":"\t// begin inline asm","origenes":[{"linea":4,"columna":5,"lineaFinal":7,"columnaFinal":85},{"linea":17,"columna":9,"lineaFinal":17,"columnaFinal":58}]},
+{"texto":"\tmma.sync.aligned.m16n8k16.row.col.f32.f16.f16.f32 {%f100,%f99,%f98,%f97}, {%r1,%r24,%r25,%r26}, {%r27,%r28}, {%f100,%f99,%f98,%f97};","origenes":[{"linea":4,"columna":5,"lineaFinal":7,"columnaFinal":85},{"linea":17,"columna":9,"lineaFinal":17,"columnaFinal":58}]},
+{"texto":"\t// end inline asm","origenes":[{"linea":4,"columna":5,"lineaFinal":7,"columnaFinal":85},{"linea":17,"columna":9,"lineaFinal":17,"columnaFinal":58}]},
+{"texto":"\t// begin inline asm","origenes":[{"linea":4,"columna":5,"lineaFinal":7,"columnaFinal":85},{"linea":17,"columna":9,"lineaFinal":17,"columnaFinal":58}]},
+{"texto":"\tmma.sync.aligned.m16n8k16.row.col.f32.f16.f16.f32 {%f96,%f95,%f94,%f93}, {%r1,%r24,%r25,%r26}, {%r27,%r28}, {%f96,%f95,%f94,%f93};","origenes":[{"linea":4,"columna":5,"lineaFinal":7,"columnaFinal":85},{"linea":17,"columna":9,"lineaFinal":17,"columnaFinal":58}]},
+{"texto":"\t// end inline asm","origenes":[{"linea":4,"columna":5,"lineaFinal":7,"columnaFinal":85},{"linea":17,"columna":9,"lineaFinal":17,"columnaFinal":58}]},
+{"texto":"\t// begin inline asm","origenes":[{"linea":4,"columna":5,"lineaFinal":7,"columnaFinal":85},{"linea":17,"columna":9,"lineaFinal":17,"columnaFinal":58}]},
+{"texto":"\tmma.sync.aligned.m16n8k16.row.col.f32.f16.f16.f32 {%f92,%f91,%f90,%f89}, {%r1,%r24,%r25,%r26}, {%r27,%r28}, {%f92,%f91,%f90,%f89};","origenes":[{"linea":4,"columna":5,"lineaFinal":7,"columnaFinal":85},{"linea":17,"columna":9,"lineaFinal":17,"columnaFinal":58}]},
+{"texto":"\t// end inline asm","origenes":[{"linea":4,"columna":5,"lineaFinal":7,"columnaFinal":85},{"linea":17,"columna":9,"lineaFinal":17,"columnaFinal":58}]},
+{"texto":"\t// begin inline asm","origenes":[{"linea":4,"columna":5,"lineaFinal":7,"columnaFinal":85},{"linea":17,"columna":9,"lineaFinal":17,"columnaFinal":58}]},
+{"texto":"\tmma.sync.aligned.m16n8k16.row.col.f32.f16.f16.f32 {%f88,%f87,%f86,%f85}, {%r1,%r24,%r25,%r26}, {%r27,%r28}, {%f88,%f87,%f86,%f85};","origenes":[{"linea":4,"columna":5,"lineaFinal":7,"columnaFinal":85},{"linea":17,"columna":9,"lineaFinal":17,"columnaFinal":58}]},
+{"texto":"\t// end inline asm","origenes":[{"linea":4,"columna":5,"lineaFinal":7,"columnaFinal":85},{"linea":17,"columna":9,"lineaFinal":17,"columnaFinal":58}]},
+{"texto":"\tadd.s32 \t%r30, %r30, 1;","origenes":[{"linea":15,"columna":34,"lineaFinal":15,"columnaFinal":37}]},
+{"texto":"\tsetp.ne.s32 \t%p1, %r30, 4096;","origenes":[{"linea":15,"columna":5,"lineaFinal":15,"columnaFinal":32}]},
+{"texto":"\t@%p1 bra \t$L__BB0_1;","origenes":[{"linea":15,"columna":5,"lineaFinal":15,"columnaFinal":32}]}
+]},
+{"id":"sass","profundidad":"ensamblador","variante":"sm_89 · nvcc 13.4","gramatica":"texto","procedencia":{"clase":"generada","orden":"nvcc -std=c++20 -arch=sm_89 -cubin -o encadenar.cubin encadenar.cu && nvdisasm -c encadenar.cubin"},"lineas":[
+{"texto":".L_x_0:","origenes":[{"linea":15,"columna":34,"lineaFinal":15,"columnaFinal":37}]},
+{"texto":"/*00b0*/      IADD3 R0, R0, 0x1, RZ ;","origenes":[{"linea":15,"columna":34,"lineaFinal":15,"columnaFinal":37}]},
+{"texto":"/*00c0*/      IMAD.MOV.U32 R3, RZ, RZ, 0x5 ;","origenes":[{"linea":4,"columna":5,"lineaFinal":7,"columnaFinal":85},{"linea":17,"columna":9,"lineaFinal":17,"columnaFinal":58}]},
+{"texto":"/*00d0*/      MOV R2, 0x4 ;","origenes":[{"linea":4,"columna":5,"lineaFinal":7,"columnaFinal":85},{"linea":17,"columna":9,"lineaFinal":17,"columnaFinal":58}]},
+{"texto":"/*00e0*/      IMAD.MOV.U32 R22, RZ, RZ, 0x2 ;","origenes":[{"linea":4,"columna":5,"lineaFinal":7,"columnaFinal":85},{"linea":17,"columna":9,"lineaFinal":17,"columnaFinal":58}]},
+{"texto":"/*00f0*/      ISETP.NE.AND P0, PT, R0, 0x1000, PT ;","origenes":[{"linea":15,"columna":5,"lineaFinal":15,"columnaFinal":32}]},
+{"texto":"/*0100*/      MOV R21, 0x1 ;","origenes":[{"linea":4,"columna":5,"lineaFinal":7,"columnaFinal":85},{"linea":17,"columna":9,"lineaFinal":17,"columnaFinal":58}]},
+{"texto":"/*0110*/      MOV R23, 0x3 ;","origenes":[{"linea":4,"columna":5,"lineaFinal":7,"columnaFinal":85},{"linea":17,"columna":9,"lineaFinal":17,"columnaFinal":58}]},
+{"texto":"/*0120*/      HMMA.16816.F32 R16, R20.reuse, R2.reuse, R16 ;","origenes":[{"linea":4,"columna":5,"lineaFinal":7,"columnaFinal":85},{"linea":17,"columna":9,"lineaFinal":17,"columnaFinal":58}]},
+{"texto":"/*0130*/      HMMA.16816.F32 R12, R20.reuse, R2.reuse, R12 ;","origenes":[{"linea":4,"columna":5,"lineaFinal":7,"columnaFinal":85},{"linea":17,"columna":9,"lineaFinal":17,"columnaFinal":58}]},
+{"texto":"/*0140*/      HMMA.16816.F32 R8, R20.reuse, R2.reuse, R8 ;","origenes":[{"linea":4,"columna":5,"lineaFinal":7,"columnaFinal":85},{"linea":17,"columna":9,"lineaFinal":17,"columnaFinal":58}]},
+{"texto":"/*0150*/      HMMA.16816.F32 R4, R20, R2, R4 ;","origenes":[{"linea":4,"columna":5,"lineaFinal":7,"columnaFinal":85},{"linea":17,"columna":9,"lineaFinal":17,"columnaFinal":58}]},
+{"texto":"/*0160*/  @P0 BRA `(.L_x_0) ;","origenes":[{"linea":15,"columna":5,"lineaFinal":15,"columnaFinal":32}]}
+]}
+]}

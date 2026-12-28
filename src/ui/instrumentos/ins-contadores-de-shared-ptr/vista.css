@@ -1,0 +1,314 @@
+@import '../formas/formas.css';
+
+@layer componentes {
+  .cuenta {
+    --baja: 1.25rem;
+    --hueco: min(1.5rem, 12cqi);
+
+    display: grid;
+    grid-template-columns: repeat(var(--columnas), minmax(0, 1fr));
+    column-gap: 0.375rem;
+    font-size: var(--letra-chica);
+    line-height: 1rem;
+  }
+
+  .cuenta[data-montaje='ciclo'] {
+    column-gap: var(--hueco);
+  }
+
+  .cuenta small {
+    color: var(--tinta-secundaria);
+    font-size: inherit;
+  }
+
+  .cuenta code {
+    padding: 0;
+    background: none;
+    font-family: var(--letra-codigo);
+    font-size: 0.75rem;
+  }
+
+  .cuenta b {
+    font-weight: inherit;
+  }
+
+  .cuenta__rotulo {
+    font-size: var(--letra-de-dato);
+  }
+
+  /* — Los punteros ——————————————————————————————————————————————————————————— */
+
+  .cuenta__variable {
+    position: relative;
+    display: grid;
+    padding-block-end: var(--baja);
+  }
+
+  .cuenta__puntero {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0 0.25rem;
+    align-items: center;
+    min-block-size: var(--dedo);
+    padding: 0.125rem 0.25rem;
+    border: var(--trazo) solid var(--tinta);
+    border-radius: 2px;
+    background: var(--papel-elevado);
+  }
+
+  .cuenta__puntero > b {
+    grid-column: 1 / -1;
+    color: var(--tinta-secundaria);
+  }
+
+  .cuenta__puntero[data-vacio] {
+    border-style: dashed;
+    border-color: var(--linea-firme);
+    color: var(--tinta-secundaria);
+  }
+
+  .cuenta__icono {
+    inline-size: 1rem;
+    block-size: 0.75rem;
+    fill: none;
+    stroke: currentcolor;
+    stroke-width: 1.5;
+  }
+
+  .cuenta__pupila {
+    fill: currentcolor;
+  }
+
+  /* Va por detrás de la variable y llega hasta el marco de debajo. */
+  .cuenta__hilo {
+    --color: var(--tinta);
+
+    position: absolute;
+    inset-block: 50% 0;
+    inset-inline-start: calc(50% - 5px);
+    inline-size: 10px;
+  }
+
+  .cuenta__hilo[data-encendida] {
+    --color: var(--acento);
+  }
+
+  .cuenta__hilo::before,
+  .cuenta__hilo::after {
+    position: absolute;
+    print-color-adjust: exact;
+    content: '';
+  }
+
+  .cuenta__hilo::before {
+    inset-block: 0 6px;
+    inset-inline: 4px;
+    background: var(--color);
+  }
+
+  .cuenta__hilo[data-clase='observador']::before {
+    background: repeating-linear-gradient(var(--color) 0 2px, transparent 2px 5px);
+  }
+
+  .cuenta__hilo::after {
+    inset-block-end: 0;
+    inset-inline: 0;
+    block-size: 8px;
+    background: var(--color);
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
+  }
+
+  /* — La memoria ————————————————————————————————————————————————————————————— */
+
+  .cuenta__nodo {
+    display: grid;
+    grid-row: 2;
+    gap: 0.375rem;
+  }
+
+  .cuenta__peticion {
+    display: grid;
+    padding: 0.1875rem;
+    border: var(--trazo-firme) solid var(--linea-firme);
+    border-radius: 4px;
+  }
+
+  .cuenta__peticion > small {
+    padding-inline: 0.1875rem;
+  }
+
+  .cuenta__peticion[data-devuelta] {
+    border-style: dotted;
+  }
+
+  .cuenta__bloque {
+    display: flex;
+    gap: 0.25rem;
+    align-items: center;
+    justify-content: center;
+    min-block-size: 2.75rem;
+    border: var(--trazo) solid var(--tinta);
+    background: var(--papel-elevado);
+  }
+
+  .cuenta__bloque > .cuenta__rotulo {
+    flex: 1;
+    padding-inline-start: 0.375rem;
+  }
+
+  .cuenta__contador {
+    display: grid;
+    justify-items: center;
+    min-inline-size: 2.625rem;
+  }
+
+  .cuenta__contador > b {
+    font-family: var(--letra-codigo);
+    font-size: 1rem;
+    line-height: 1.25rem;
+  }
+
+  .cuenta__contador[data-cero] > b {
+    color: var(--acento);
+    font-weight: var(--peso-fuerte);
+  }
+
+  .cuenta__objeto {
+    display: grid;
+    gap: 0.25rem;
+    align-content: center;
+    min-block-size: 2.5rem;
+    padding: 0.25rem 0.375rem;
+    border: var(--trazo) solid var(--tinta);
+    border-block-start: 0;
+    background: var(--acento-suave);
+  }
+
+  .cuenta__peticion > .cuenta__objeto:first-child {
+    border-block-start: var(--trazo) solid var(--tinta);
+  }
+
+  .cuenta__objeto > .cuenta__rotulo {
+    display: flex;
+    gap: 0.375rem;
+    justify-content: space-between;
+  }
+
+  .cuenta__objeto[data-muerto] {
+    background: repeating-linear-gradient(-45deg, var(--linea) 0 1px, transparent 1px 6px);
+    color: var(--tinta-secundaria);
+  }
+
+  .cuenta__objeto[data-muerto] > .cuenta__rotulo > * {
+    padding-inline: 0.125rem;
+    background: var(--papel-elevado);
+  }
+
+  :is(.cuenta__bloque, .cuenta__objeto)[data-devuelto] {
+    border-style: dotted;
+    border-color: var(--linea-firme);
+    background: none;
+    color: var(--tinta-secundaria);
+  }
+
+  /* — Los que se cruzan —————————————————————————————————————————————————————— */
+
+  .cuenta__cruzados {
+    position: relative;
+    grid-row: 2;
+    grid-column: 1;
+    inline-size: var(--hueco);
+    margin-inline-start: 100%;
+  }
+
+  .cuenta__cruzados > svg {
+    position: absolute;
+    inline-size: 100%;
+    block-size: 100%;
+    overflow: visible;
+  }
+
+  .cuenta__cruzados path {
+    fill: none;
+    stroke: var(--tinta);
+    stroke-width: 1.75px;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .cuenta__cruzados path[data-clase='observador'] {
+    stroke-dasharray: 2 3;
+  }
+
+  .cuenta__cruzados path[data-encendida] {
+    stroke: var(--acento);
+  }
+
+  .cuenta__cruzados > i {
+    position: absolute;
+    inset-block-start: calc(22% - 5px);
+    inset-inline-end: 0;
+    inline-size: 8px;
+    block-size: 10px;
+    background: var(--tinta);
+    print-color-adjust: exact;
+    clip-path: polygon(0 0, 100% 50%, 0 100%);
+  }
+
+  .cuenta__cruzados > i[data-hacia='a'] {
+    inset-inline: 0 auto;
+    scale: -1 1;
+  }
+
+  .cuenta__memoria {
+    grid-column: 1 / -1;
+    min-block-size: var(--dedo);
+    font-size: var(--letra-de-dato);
+    line-height: 1.25rem;
+  }
+
+  .formas .cuenta__memoria {
+    padding-block-start: 0.375rem;
+  }
+
+  .cuenta__memoria [data-callado] {
+    visibility: hidden;
+  }
+
+  .cuenta__memoria[data-perdida] {
+    text-decoration: underline wavy var(--acento);
+    text-underline-offset: 0.2em;
+  }
+
+  /* Con la letra al doble en un teléfono, los contadores se leen y su rótulo está en la ficha. */
+  @container vista (max-width: 9rem) {
+    .cuenta__contador {
+      min-inline-size: 1.25rem;
+    }
+
+    .cuenta__contador > small,
+    .cuenta__puntero > .cuenta__icono,
+    .cuenta__bloque > .cuenta__rotulo {
+      display: none;
+    }
+
+    .cuenta,
+    .cuenta code,
+    .cuenta__rotulo {
+      font-size: 0.5rem;
+    }
+
+    .cuenta__puntero {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .cuenta__objeto {
+      padding-inline: 0.125rem;
+    }
+
+    .cuenta__objeto > .cuenta__rotulo {
+      gap: 0.125rem;
+    }
+  }
+}

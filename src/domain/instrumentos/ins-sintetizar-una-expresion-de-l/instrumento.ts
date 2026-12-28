@@ -51,7 +51,7 @@ export const mesaDeSintesis: Mesa<Configuracion, Estado, Accion, Suceso> = {
       id: 'dos-ejemplos',
       titulo: 'Dos ejemplos',
       invitacion:
-        'Lo que se quiere es `x * x + x`. Al buscador solo se le dice que con 0 sale 0 y con 1 sale 2.',
+        'Lo que se quiere es `x * x + x`. Al buscador solo se le dice que con 0 sale 0 y con 1 sale 2. Son los dos puntos del dibujo, y cada expresión es una curva.',
       configuracion: { objetivo: CUADRADO_MAS_X, ejemplos: [0, 1], aprende: false, lote: LOTE },
       horizonte: 2,
       prediccion: {
@@ -67,7 +67,8 @@ export const mesaDeSintesis: Mesa<Configuracion, Estado, Accion, Suceso> = {
     {
       id: 'dos-parejas',
       titulo: 'Con el 0 y el 1, o con el 1 y el 2',
-      invitacion: 'La misma expresión, `x * x + x`, y otra vez dos ejemplos. Cambia cuáles son.',
+      invitacion:
+        'La misma expresión, `x * x + x`, y otra vez dos ejemplos. Cuando acabe puedes quitarlos y poner otros.',
       configuracion: { objetivo: CUADRADO_MAS_X, ejemplos: [0, 1], aprende: false, lote: LOTE },
       comparar: {
         rotulos: ['Con 0 y 1', 'Con 1 y 2'],

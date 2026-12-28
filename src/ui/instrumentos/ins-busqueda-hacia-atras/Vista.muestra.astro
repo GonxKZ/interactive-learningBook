@@ -1,0 +1,12 @@
+---
+/** Las escenas de la búsqueda hacia atrás, cada una como sale en el capítulo. */
+import { mesaDelTelar } from '#dominio/instrumentos/ins-busqueda-hacia-atras/instrumento.ts';
+import Mesa from '../../laboratorio/Mesa.astro';
+---
+
+<section aria-labelledby="muestra-telar">
+  <h2 id="muestra-telar">Buscar leyendo el patrón al revés</h2>
+  {mesaDelTelar.escenarios.map(({ id }) => (
+    <Mesa mesa={mesaDelTelar.ficha.id} escena={id} />
+  ))}
+</section>

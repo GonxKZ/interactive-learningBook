@@ -1,0 +1,348 @@
+@import '../formas/formas.css';
+
+/*
+ * El programa ocupa el sitio y lo demás son tres renglones. La raya de cada línea va debajo de ella en una página
+ * estrecha, y a la derecha en una ancha. Encima de todas pone de qué prueba a qué prueba van.
+ */
+@layer componentes {
+  .reductor__programa,
+  .reductor__decide,
+  .reductor__manda {
+    font-size: var(--letra-de-dato);
+    line-height: 1.5rem;
+  }
+
+  .reductor__programa :is(code, b),
+  .reductor__decide :is(code, b) {
+    padding: 0;
+    border-radius: 0;
+    background: none;
+    font-size: inherit;
+    font-weight: inherit;
+  }
+
+  .reductor__programa {
+    --fila: max(var(--dedo), 1.5rem);
+    --numero: 1.375rem;
+    /* Lo que ocupa la raya, que es también lo que queda de una línea que se ha ido. */
+    --raya: 6px;
+    /* Los renglones de encima del listado. */
+    --cabeza: 2;
+
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Si no cabe todo, lo que se encoge es el listado. Cuando el programa mengua no se mueve lo de debajo. */
+  .formas > .reductor__programa {
+    flex: 0 1 calc((var(--lineas) + var(--cabeza)) * var(--fila));
+    min-block-size: calc((6 + var(--cabeza)) * var(--fila));
+  }
+
+  .reductor__programa > .formas__cede {
+    flex: 1 1 0;
+    min-block-size: 0;
+    overflow-y: auto;
+  }
+
+  .reductor__programa > p,
+  .reductor__cuenta {
+    display: flex;
+    flex: none;
+    flex-wrap: wrap;
+    column-gap: var(--e2);
+    justify-content: space-between;
+    font-size: 0.75rem;
+  }
+
+  /* El principio y el final de todas las rayas. */
+  .reductor__eje {
+    display: flex;
+    flex: 1 0 100%;
+    justify-content: space-between;
+    box-sizing: border-box;
+    padding-inline-start: calc(var(--numero) + 0.125rem);
+    color: var(--tinta-secundaria);
+  }
+
+  .reductor__eje > small {
+    font: var(--peso-normal) var(--letra-chica) / 1.5rem var(--letra-interfaz);
+  }
+
+  /* — Cada línea ————————————————————————————————————————————————————————————————— */
+
+  .reductor__linea,
+  .reductor__quitada {
+    display: grid;
+    grid-template: minmax(0, 1fr) var(--raya) / var(--numero) minmax(0, 1fr) auto;
+    column-gap: 0.125rem;
+    align-items: center;
+    font-size: var(--letra-chica);
+    line-height: 1.125rem;
+  }
+
+  .reductor__linea {
+    min-block-size: var(--fila);
+  }
+
+  .reductor__quitada {
+    min-block-size: calc(var(--raya) + 2px);
+  }
+
+  /* En la prueba en la que se va todavía ocupa lo suyo. */
+  .reductor__quitada:has(code) {
+    min-block-size: var(--fila);
+  }
+
+  .reductor__programa :is(.reductor__linea, .reductor__quitada) > i {
+    border-inline-end: 3px solid transparent;
+    padding-inline-end: 2px;
+    color: var(--tinta-secundaria);
+    font-family: var(--letra-interfaz);
+    font-style: normal;
+    text-align: end;
+  }
+
+  .reductor__programa :is(.reductor__linea, .reductor__quitada) > code {
+    padding-inline-start: calc((var(--sangria) + 1) * 1ch);
+    font-family: var(--letra-codigo);
+    letter-spacing: -0.025em;
+    text-indent: -1ch;
+    overflow-wrap: anywhere;
+  }
+
+  .reductor__quitada > code {
+    text-decoration: line-through 1.5px;
+  }
+
+  .reductor__linea > em {
+    padding-inline: 4px;
+    background: var(--tinta);
+    color: var(--papel-elevado);
+    font-family: var(--letra-interfaz);
+    font-style: normal;
+    line-height: 1rem;
+  }
+
+  /* Las que tocan en la siguiente llevan una raya al margen. */
+  .reductor__programa > .formas__cede > .reductor__linea[data-toca] > i {
+    border-color: var(--tinta);
+  }
+
+  /* Las de la última prueba, que han vuelto. */
+  .reductor__linea[data-probada] {
+    background: var(--acento-suave);
+  }
+
+  .reductor__linea[data-se-elige] {
+    cursor: pointer;
+  }
+
+  .reductor__programa > .formas__cede > .reductor__linea[data-marcada] > i {
+    background: var(--tinta);
+    color: var(--papel-elevado);
+  }
+
+  .reductor__linea[data-marcada] > code {
+    text-decoration: line-through;
+    text-decoration-thickness: 2px;
+  }
+
+  /* — Su raya —————————————————————————————————————————————————————————————————— */
+
+  .reductor__raya {
+    position: relative;
+    grid-area: 2 / 2 / auto / -1;
+    block-size: var(--raya);
+  }
+
+  .reductor__raya > svg {
+    position: absolute;
+    inline-size: 100%;
+    block-size: 100%;
+    fill: none;
+    stroke: var(--linea-firme);
+    stroke-width: 1px;
+  }
+
+  .reductor__raya path {
+    vector-effect: non-scaling-stroke;
+  }
+
+  /* Las muescas. */
+  .reductor__raya path + path {
+    stroke: var(--tinta);
+    stroke-width: 2px;
+  }
+
+  .reductor__raya > s {
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-start: calc(var(--acaba) * 100%);
+    inline-size: calc(var(--raya) + 2px);
+    block-size: calc(var(--raya) + 2px);
+    background: var(--tinta);
+    clip-path: polygon(
+      20% 0,
+      50% 30%,
+      80% 0,
+      100% 20%,
+      70% 50%,
+      100% 80%,
+      80% 100%,
+      50% 70%,
+      20% 100%,
+      0 80%,
+      30% 50%,
+      0 20%
+    );
+    translate: -50% -50%;
+  }
+
+  /* — Qué se decide ————————————————————————————————————————————————————————————— */
+
+  .reductor__decide {
+    position: relative;
+    display: grid;
+    padding-inline-start: 1.125rem;
+  }
+
+  .reductor__prueba {
+    min-block-size: calc(2 * 1lh);
+  }
+
+  /* Van seguidos, como en una frase, y aun así cada trozo mide lo que un dedo. */
+  .reductor__prueba > span {
+    padding-block: 0.25rem;
+  }
+
+  .reductor__prueba > strong {
+    font-weight: 600;
+  }
+
+  .reductor__criterio {
+    color: var(--tinta-secundaria);
+  }
+
+  .reductor__cuenta {
+    align-items: center;
+  }
+
+  /* El criterio decide si vuelven: la flecha sube de él a la prueba. */
+  .reductor__decide > i {
+    position: absolute;
+    inset-block: 0.75rem calc(1lh + 0.75rem);
+    inset-inline-start: 0.25rem;
+    inline-size: 0.4375rem;
+    border: 0 solid var(--linea-firme);
+    border-block-width: 1.5px;
+    border-inline-start-width: 1.5px;
+  }
+
+  .reductor__decide > i::after {
+    position: absolute;
+    inset-block-start: calc(-3px - 0.75px);
+    inset-inline-end: -4px;
+    inline-size: 8px;
+    block-size: 6px;
+    background: var(--linea-firme);
+    clip-path: polygon(0 0, 100% 50%, 0 100%);
+    content: '';
+  }
+
+  .reductor__decide > i[data-encendida] {
+    border-color: var(--acento);
+  }
+
+  .reductor__decide > i[data-encendida]::after {
+    background: var(--acento);
+  }
+
+  .reductor__manda {
+    display: flex;
+    align-items: center;
+    min-block-size: 2.75rem;
+  }
+
+  .reductor__manda > button {
+    min-block-size: 2.75rem;
+  }
+
+  /* — A página entera ———————————————————————————————————————————————————————————— */
+
+  @container vista (min-width: 25rem) {
+    .reductor__programa {
+      --raya: 8px;
+      --cabeza: 1;
+    }
+
+    .reductor__programa > p {
+      column-gap: var(--e3);
+    }
+
+    .reductor__eje {
+      flex: 0 0 42%;
+      margin-inline-start: auto;
+      padding-inline-start: var(--e2);
+    }
+
+    .reductor__linea,
+    .reductor__quitada {
+      grid-template: minmax(0, 1fr) / var(--numero) minmax(0, 1fr) auto 42%;
+      font-size: 0.75rem;
+    }
+
+    .reductor__programa :is(.reductor__linea, .reductor__quitada) > code {
+      padding-inline-start: calc((2 * var(--sangria) + 1) * 1ch);
+    }
+
+    .reductor__raya {
+      grid-area: 1 / 4;
+      margin-inline-start: var(--e2);
+    }
+
+    .reductor__decide {
+      grid-template-columns: 1fr auto;
+      column-gap: var(--e4);
+    }
+
+    .reductor__prueba {
+      grid-column: 1 / -1;
+      min-block-size: 1lh;
+    }
+
+    .reductor__cuenta {
+      column-gap: var(--e4);
+    }
+
+    .reductor__decide > i {
+      inset-block-end: 0.75rem;
+    }
+  }
+
+  /* Con la letra al doble en un teléfono se desliza todo a la vez. */
+  @container vista (max-width: 12rem) {
+    .formas > .reductor__programa {
+      flex: none;
+      min-block-size: 0;
+    }
+
+    .reductor__programa > .formas__cede {
+      flex: none;
+      overflow-y: visible;
+    }
+
+    .reductor__prueba {
+      min-block-size: calc(4 * 1lh);
+    }
+
+    .reductor__decide > i {
+      inset-block-end: calc(2lh + 0.75rem);
+    }
+  }
+
+  .reductor__linea > em,
+  .reductor__raya > s {
+    print-color-adjust: exact;
+  }
+}

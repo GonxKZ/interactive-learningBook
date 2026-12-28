@@ -1,0 +1,63 @@
+{
+  "id": "type-id-y-const/tabla-entera",
+  "huella": "19236b03c668a55cc6b1b53ec296189a0b7727cf21f33fbfacf0a0d31ab492d2",
+  "huellas": {
+    "manifiesto": "c6765a783bef871b6150b9de4d1a6be38a440c83cf29ef09bef72f80268e2af9",
+    "archivos": [
+      {
+        "nombre": "tabla.cpp",
+        "huella": "d04721aad931824863440db69a2f006bee2ec517bc4bacb1602027387e8eae15"
+      },
+      {
+        "nombre": "casilla.c",
+        "huella": "a74684f16013c21c438dfb08c05defcd5622f9aa5b2fb58d8ef5bae0bf5e87d4"
+      },
+      {
+        "nombre": "en-c.sh",
+        "huella": "b29c389ad8160214b54b0eafc6b4e3b32ed11ff4384f946e16d1fd0758166afb"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-25T07:28:42.593Z",
+  "herramientas": {
+    "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "cpp-gcc",
+      "orden": "g++ -std=c++23 -Wall -Wextra tabla.cpp -o p && ./p",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "char** -> char**: sí\nchar** -> char* const*: sí\nchar** -> char const**: no\nchar** -> char const* const*: sí\nchar* const* -> char**: no\nchar* const* -> char* const*: sí\nchar* const* -> char const**: no\nchar* const* -> char const* const*: sí\nchar const** -> char**: no\nchar const** -> char* const*: no\nchar const** -> char const**: sí\nchar const** -> char const* const*: sí\nchar const* const* -> char**: no\nchar const* const* -> char* const*: no\nchar const* const* -> char const**: no\nchar const* const* -> char const* const*: sí\n",
+      "errores": ""
+    },
+    {
+      "id": "cpp-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra tabla.cpp -o p && ./p",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "char** -> char**: sí\nchar** -> char* const*: sí\nchar** -> char const**: no\nchar** -> char const* const*: sí\nchar* const* -> char**: no\nchar* const* -> char* const*: sí\nchar* const* -> char const**: no\nchar* const* -> char const* const*: sí\nchar const** -> char**: no\nchar const** -> char* const*: no\nchar const** -> char const**: sí\nchar const** -> char const* const*: sí\nchar const* const* -> char**: no\nchar const* const* -> char* const*: no\nchar const* const* -> char const**: no\nchar const* const* -> char const* const*: sí\n",
+      "errores": ""
+    },
+    {
+      "id": "c-gcc",
+      "orden": "bash en-c.sh gcc",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "char** -> char**: sí\nchar** -> char* const*: sí\nchar** -> char const**: no\nchar** -> char const* const*: no\nchar* const* -> char**: no\nchar* const* -> char* const*: sí\nchar* const* -> char const**: no\nchar* const* -> char const* const*: no\nchar const** -> char**: no\nchar const** -> char* const*: no\nchar const** -> char const**: sí\nchar const** -> char const* const*: sí\nchar const* const* -> char**: no\nchar const* const* -> char* const*: no\nchar const* const* -> char const**: no\nchar const* const* -> char const* const*: sí\n",
+      "errores": ""
+    },
+    {
+      "id": "c-clang",
+      "orden": "bash en-c.sh clang",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "char** -> char**: sí\nchar** -> char* const*: sí\nchar** -> char const**: no\nchar** -> char const* const*: no\nchar* const* -> char**: no\nchar* const* -> char* const*: sí\nchar* const* -> char const**: no\nchar* const* -> char const* const*: no\nchar const** -> char**: no\nchar const** -> char* const*: no\nchar const** -> char const**: sí\nchar const** -> char const* const*: sí\nchar const* const* -> char**: no\nchar const* const* -> char* const*: no\nchar const* const* -> char const**: no\nchar const* const* -> char const* const*: sí\n",
+      "errores": ""
+    }
+  ]
+}

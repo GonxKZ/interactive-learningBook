@@ -211,6 +211,8 @@ Con la cámara mirando, la partícula tiene un solo dueño. Cuando él la suelta
 
 También existe `expired()`, que contesta sí o no, y sirve de poco. Entre su respuesta y la línea siguiente otro hilo puede haber soltado al último dueño. `lock()` pregunta y se apunta en un solo paso que nadie puede partir <F id="07-spec-2023-wg21-cpp23-n4950" en="§20.3.2.3.6, párr. 3" />.
 
+<Instrumento id="ins-contadores-de-shared-ptr" escena="a-tu-manera" />
+
 Para que la pregunta se pueda hacer, el bloque tiene que durar más que el objeto. Con `make_shared` están en la misma petición de memoria:
 
 <Codigo ejemplo="punteros-inteligentes/grande" archivo="grande.cpp" region="usar" />
@@ -233,9 +235,9 @@ El destructor se ejecuta a su hora. La memoria no se puede devolver a trozos, y 
   </Respuesta>
 </Predice>
 
-Es el inconveniente que faltaba. Si los objetos son grandes y los observadores viven mucho, conviene crearlos con `new`, y entonces lo que se queda esperando son los 24 bytes del bloque. También se arregla sin tocar los punteros, si lo grande está fuera del objeto, como los elementos de un `std::vector`, que se sueltan en el destructor.
+<Instrumento id="ins-contadores-de-shared-ptr" escena="cuando-se-devuelve" />
 
-<Instrumento id="ins-contadores-de-shared-ptr" />
+Es el inconveniente que faltaba. Si los objetos son grandes y los observadores viven mucho, conviene crearlos con `new`, y entonces lo que se queda esperando son los 24 bytes del bloque. También se arregla sin tocar los punteros, si lo grande está fuera del objeto, como los elementos de un `std::vector`, que se sueltan en el destructor.
 
 ## Dos que se tienen el uno al otro
 
@@ -268,6 +270,8 @@ Cada nodo tenía dos dueños, una variable y el otro nodo. Al irse las variables
 Se arregla decidiendo cuál de los dos sentidos no es de propiedad. En `debil.cpp` el miembro es un `std::weak_ptr<Nodo>`, y nada más cambia:
 
 <Salida ejemplo="punteros-inteligentes/ciclo" paso="debil" />
+
+<Instrumento id="ins-contadores-de-shared-ptr" escena="dos-que-se-tienen" />
 
 En la vida real casi siempre hay un sentido claro. Una carpeta es dueña de lo que tiene dentro, y lo de dentro solo necesita saber en qué carpeta está. Cuando se encuentra un ciclo en el que ninguno manda sobre el otro, suele faltar alguien que sea el dueño de los dos.
 

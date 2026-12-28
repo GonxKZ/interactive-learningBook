@@ -1,0 +1,14 @@
+{
+  "id": "teoria-de-tipos/enumerar",
+  "titulo": "Fabricar todos los valores de un tipo y contarlos",
+  "archivos": ["enumerar.cpp"],
+  "pasos": [
+    {
+      "id": "contar",
+      "titulo": "Compilar y ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra enumerar.cpp -o p && ./p",
+      "espera": { "clase": "exito", "salida": { "contiene": "function<bool, Palo>: 16" } }
+    }
+  ],
+  "determinista": true
+}

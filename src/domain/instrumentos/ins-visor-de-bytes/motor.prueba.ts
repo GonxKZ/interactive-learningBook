@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { AccionDelVisor, AccionSuelta, ConfiguracionDelVisor, EstadoDelVisor } from './estado.ts';
-import { motor } from './motor.ts';
+import { cambiaLosBytes, motor } from './motor.ts';
 import { codificar } from './texto.ts';
 
 const configuracion = (cambios: Partial<ConfiguracionDelVisor> = {}): ConfiguracionDelVisor => ({
@@ -142,6 +142,13 @@ describe('escribir', () => {
     expect(loQueSeCuenta(partida(), { tipo: 'escribir-numero', como: 'u8', numero: 300 })).toBe(
       'Ese número no cabe en un entero de 1 byte.',
     );
+    // Uno con decimales sí cabe. Lo que pasa es que no es un entero.
+    expect(loQueSeCuenta(partida(), { tipo: 'escribir-numero', como: 'u32', numero: 1.5 })).toBe(
+      'Aquí va un entero, y 1,5 no lo es.',
+    );
+    expect(loQueSeCuenta(partida(), { tipo: 'escribir-numero', como: 'u32', numero: Number.NaN })).toBe(
+      'Aquí va un entero.',
+    );
     expect(loQueSeCuenta(partida({ cursor: 14 }), accion)).toBe(
       'Son 4 bytes, y desde el cursor solo quedan 2.',
     );
@@ -180,6 +187,23 @@ describe('romper y arreglar un texto', () => {
   });
 });
 
+describe('saber de antemano si una acción toca los bytes', () => {
+  const cafe = partida({ bytes: codificar('café') });
+
+  it('romper y arreglar tocan los que no son ASCII', () => {
+    expect(cambiaLosBytes(cafe, { tipo: 'romper' })).toBe(true);
+    expect(cambiaLosBytes(tras(cafe, { tipo: 'romper' }), { tipo: 'arreglar' })).toBe(true);
+    expect(cambiaLosBytes(partida(), { tipo: 'romper' })).toBe(false);
+    expect(cambiaLosBytes(partida(), { tipo: 'arreglar' })).toBe(false);
+  });
+
+  it('lo que el motor rechaza no los toca', () => {
+    const lleno = tras(cafe, { tipo: 'romper' }, { tipo: 'romper' });
+    expect(cambiaLosBytes(lleno, { tipo: 'romper' })).toBe(false);
+    expect(cambiaLosBytes(partida({ bytes: [0xe9] }), { tipo: 'arreglar' })).toBe(false);
+  });
+});
+
 describe('seguir el guion', () => {
   const guion: readonly AccionSuelta[] = [
     { tipo: 'leer-como', como: 'latin-1' },
@@ -214,6 +238,10 @@ describe('describir', () => {
       [{ tipo: 'escribir-byte', lugar: 2, valor: 256 }, 'Escribe 256 en el byte 2'],
       [{ tipo: 'escribir-texto', texto: 'sí' }, 'Escribe «sí»'],
       [{ tipo: 'escribir-numero', como: 'u16', numero: -5 }, 'Escribe −5 como entero de 2 bytes'],
+      [
+        { tipo: 'escribir-numero', como: 'u64', numero: 9_007_199_254_740_993n },
+        'Escribe 9\u202F007\u202F199\u202F254\u202F740\u202F993 como entero de 8 bytes',
+      ],
       [{ tipo: 'romper' }, 'Lee el texto como Latin-1 y guárdalo en UTF-8'],
       [{ tipo: 'arreglar' }, 'Deshaz una vuelta de Latin-1 a UTF-8'],
       [{ tipo: 'seguir' }, 'Sigue, aunque la escena ha terminado'],

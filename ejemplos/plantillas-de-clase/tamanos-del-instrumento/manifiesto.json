@@ -1,0 +1,14 @@
+{
+  "id": "plantillas-de-clase/tamanos-del-instrumento",
+  "titulo": "Lo que mide cada suma y cada producto",
+  "archivos": ["tamanos.cpp"],
+  "pasos": [
+    {
+      "id": "libstdcpp",
+      "titulo": "Con la biblioteca de GCC",
+      "orden": "g++ -std=c++23 -w tamanos.cpp -o p && ./p",
+      "espera": { "clase": "exito", "salida": { "contiene": "char, string | struct 40 8 | 0 8" } }
+    }
+  ],
+  "determinista": true
+}

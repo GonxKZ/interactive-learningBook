@@ -271,6 +271,30 @@ export function leerSass(texto: string): readonly LineaDeSass[] {
   return lineas.filter(({ clase, nombre }) => clase !== 'etiqueta' || usadas.has(nombre ?? ''));
 }
 
+/** Lo que espera a que las escrituras de antes estén a la vista, o tira las copias que se hayan quedado viejas. */
+const BARRERA = /^\/\*\w+\*\/\s+(?:@!?\w+\s+)?(?:MEMBAR|ERRBAR|CCTL)\b/u;
+/** No hace nada. La mete ptxas, y no sale de ningún sitio del código. */
+const NADA = /^\/\*\w+\*\/\s+NOP\b/u;
+/** Lo que en PTX pide un orden. Una escritura corriente no lo pide, y no pone barreras. */
+const PIDE_ORDEN = /^\s*(?:fence|membar)\b|\.(?:release|acquire|acq_rel)\b/u;
+
+/**
+ * ptxas pone una barrera delante de un «release» y tira la L1 detrás de un «acquire», y no apunta de qué línea sale
+ * ninguna de las dos cosas: nvdisasm les deja la de la instrucción anterior. Si esa línea no pide ningún orden, son de
+ * la más cercana que lo pida, hacia delante o hacia atrás.
+ */
+function conSuLinea(sass: readonly LineaDeSass[], ptx: readonly string[]): readonly LineaDeSass[] {
+  const pideOrden = ({ deLaLinea }: LineaDeSass): boolean =>
+    deLaLinea !== null && PIDE_ORDEN.test(ptx[deLaLinea - 1] ?? '');
+  return sass.map((una, lugar) => {
+    if (NADA.test(una.texto)) return { ...una, deLaLinea: null };
+    if (!BARRERA.test(una.texto) || pideOrden(una)) return una;
+    const vecinas = una.texto.includes('CCTL') ? sass.slice(0, lugar).toReversed() : sass.slice(lugar + 1);
+    const suya = vecinas.find((otra) => otra.clase === 'funcion' || pideOrden(otra));
+    return { ...una, deLaLinea: suya?.deLaLinea ?? null };
+  });
+}
+
 /* — Las dos capas ————————————————————————————————————————————————————————————— */
 
 /** De dónde sale, en el código, lo que procede de algún sitio del PTX. */
@@ -402,7 +426,7 @@ export function capaDeSass(
     return (deLaLinea === null ? undefined : porNumero.get(deLaLinea)) ?? { clase: 'nada' };
   };
   const conSuSitio = conLaQueSigue(
-    sass.map((una) => ({ ...una, procede: procedeDe(una) })),
+    conSuLinea(sass, delPtx).map((una) => ({ ...una, procede: procedeDe(una) })),
     ({ clase }) => clase === 'etiqueta',
   );
   return conHuecos(

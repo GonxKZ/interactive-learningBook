@@ -51,7 +51,12 @@ describe('el PTX', () => {
 
   it('lleva un hueco delante de cada función y en ningún otro sitio', () => {
     const tras = capa.flatMap(({ texto }, lugar) => (texto === '' ? [capa[lugar + 1]?.texto] : []));
-    expect(tras).toEqual(['.visible .entry _Z6variasPK3ParPfi(', '.visible .entry _Z4otraPf(']);
+    expect(tras).toEqual([
+      '.visible .entry _Z6variasPK3ParPfi(',
+      '.visible .entry _Z4otraPf(',
+      '.visible .entry _Z5avisaPiS_(',
+      '.visible .entry _Z6recogePKiPi(',
+    ]);
   });
 
   it('cada instrucción sale de su sentencia', () => {
@@ -72,10 +77,10 @@ describe('el PTX', () => {
   });
 
   it('la cabecera, los registros y la llave del final son de la función', () => {
-    for (const parte of ['.param .u64 _Z6variasPK3ParPfi_param_0', '.reg .pred', 'ld.param.u32'])
+    for (const parte of ['.param .u64 _Z6variasPK3ParPfi_param_0', '.reg .pred %p<4>', 'ld.param.u32'])
       expect(saleDe(capa, parte)).toEqual([VARIAS]);
     expect(capa.filter(({ texto }) => texto === '}').map(({ origenes }) => origenes[0]?.linea)).toEqual([
-      9, 28,
+      9, 28, 30, 35,
     ]);
   });
 
@@ -169,6 +174,25 @@ describe('el SASS', () => {
     expect(saleDe(capa, '_Z6variasPK3ParPfi:')).toEqual([VARIAS]);
   });
 
+  it('las barreras son de lo que pide el orden, aunque nvdisasm les deje la línea de la instrucción de antes', () => {
+    const release = ['asm volatile("st.release.gpu.b32 [%0], %1;" :: "l"(aviso), "r"(1))'];
+    for (const parte of ['MEMBAR.ALL.GPU', 'ERRBAR', 'ST.E.STRONG.GPU'])
+      expect(saleDe(capa, parte)).toEqual(release);
+    const acquire = ['asm volatile("ld.acquire.gpu.b32 %0, [%1];" : "=r"(visto) : "l"(aviso))'];
+    for (const parte of ['LD.E.STRONG.GPU', 'CCTL.IVALL']) expect(saleDe(capa, parte)).toEqual(acquire);
+  });
+
+  it('un NOP de en medio no sale de ningún sitio', () => {
+    const conNop = (texto: string): string =>
+      texto.replace(/^( +)\/\*0060\*\/( +)CCTL\.IVALL ;$/mu, '$&\n$1/*0068*/$2NOP ;');
+    const otra = capaDeSass(
+      { ...SASS, limpio: conNop(SASS.limpio), situado: conNop(SASS.situado) },
+      ARCHIVO,
+      CODIGO,
+    );
+    expect(saleDe(otra, '/*0068*/ NOP ;')).toEqual([]);
+  });
+
   it('de la división que pone nvcc por su cuenta no se sabe el origen, y no se le da el de la función anterior', () => {
     const lugar = capa.findIndex(({ texto }) => texto.startsWith('$__internal_0_$'));
     const suyas = capa.slice(lugar);
@@ -181,8 +205,9 @@ describe('el SASS', () => {
     expect(new Set(etiquetas).size).toBe(etiquetas.length);
     for (const etiqueta of etiquetas)
       expect(capa.some(({ texto }) => texto.includes(`(${etiqueta})`))).toBe(true);
-    const lugar = capa.findIndex(({ texto }) => texto === '.L_x_6:');
-    expect(capa[lugar]?.origenes).toEqual(capa[lugar + 1]?.origenes);
+    // Puede haber dos seguidas, y las dos marcan la misma instrucción.
+    for (const [lugar, { texto, origenes }] of capa.entries())
+      if (texto.startsWith('.L')) expect(origenes).toEqual(capa[lugar + 1]?.origenes);
   });
 
   it('el relleno del final no se enseña', () => {
@@ -195,7 +220,7 @@ describe('el SASS', () => {
   it('las instrucciones van cerca de su dirección, y los predicados siguen en su columna', () => {
     const textos = capa.map(({ texto }) => texto);
     expect(textos).toContain('/*0010*/      S2R R2, SR_CTAID.X ;');
-    expect(textos).toContain('/*0080*/ @!P0 BRA `(.L_x_1) ;');
+    expect(textos.filter((texto) => /^\/\*0080\*\/ @!P0 BRA `\(\.L_x_\d+\) ;$/u.test(texto))).toHaveLength(1);
   });
 
   it('si al pedir las líneas sale otro código, no se fía', () => {

@@ -111,4 +111,52 @@ $L__BB0_6:
 	ret;
 
 }
+	// .globl	_Z5avisaPiS_
+.visible .entry _Z5avisaPiS_(
+	.param .u64 _Z5avisaPiS__param_0,
+	.param .u64 _Z5avisaPiS__param_1
+)
+{
+	.reg .b32 	%r<3>;
+	.reg .b64 	%rd<4>;
+
+
+	ld.param.u64 	%rd2, [_Z5avisaPiS__param_0];
+	ld.param.u64 	%rd1, [_Z5avisaPiS__param_1];
+	cvta.to.global.u64 	%rd3, %rd2;
+	mov.u32 	%r2, 42;
+	st.global.u32 	[%rd3], %r2;
+	mov.u32 	%r1, 1;
+	// begin inline asm
+	st.release.gpu.b32 [%rd1], %r1;
+	// end inline asm
+	ret;
+
+}
+	// .globl	_Z6recogePKiPi
+.visible .entry _Z6recogePKiPi(
+	.param .u64 _Z6recogePKiPi_param_0,
+	.param .u64 _Z6recogePKiPi_param_1
+)
+{
+	.reg .pred 	%p<2>;
+	.reg .b32 	%r<3>;
+	.reg .b64 	%rd<4>;
+
+
+	ld.param.u64 	%rd2, [_Z6recogePKiPi_param_0];
+	ld.param.u64 	%rd1, [_Z6recogePKiPi_param_1];
+	// begin inline asm
+	ld.acquire.gpu.b32 %r2, [%rd2];
+	// end inline asm
+	setp.lt.s32 	%p1, %r2, 4;
+	@%p1 bra 	$L__BB3_2;
+
+	cvta.to.global.u64 	%rd3, %rd1;
+	st.global.u32 	[%rd3], %r2;
+
+$L__BB3_2:
+	ret;
+
+}
 

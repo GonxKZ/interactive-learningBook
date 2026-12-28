@@ -26,3 +26,14 @@ __global__ void varias(const Par* p, float* c, int n) {
 }
 
 __global__ void otra(float* c) { c[0] = 1; }
+
+__global__ void avisa(int* carta, int* aviso) {
+    *carta = 42;
+    asm volatile("st.release.gpu.b32 [%0], %1;" :: "l"(aviso), "r"(1));
+}
+
+__global__ void recoge(const int* aviso, int* leida) {
+    int visto;
+    asm volatile("ld.acquire.gpu.b32 %0, [%1];" : "=r"(visto) : "l"(aviso));
+    if (visto > 3) *leida = visto;
+}

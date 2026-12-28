@@ -224,9 +224,11 @@ Con el intervalo se pueden poner dos reglas. La marca de una transacción es la 
 
 La primera regla sola no mejora nada. Lo que lo arregla es la segunda, la <Define id="espera-de-confirmacion">espera de confirmación</Define>. Quien se entera de que tu transferencia está hecha se entera cuando su marca ya es una hora pasada, así que cualquier cosa que haga después llevará una mayor.
 
+En la lámina se ve también la hora de verdad, la que ninguna de las dos máquinas sabe. Quítale la espera a Madrid y mira qué marca pone Bogotá. Después prueba a apagar Madrid mientras espera, a que las dos estén a medias a la vez y a que el reloj de Bogotá se equivoque más de lo que dice. Solo en uno de esos tres casos sale mal el orden.
+
 <Lamina id="lam-espera-de-commit" />
 
-A lo que se consigue le llaman <Define id="consistencia-externa">consistencia externa</Define>. Si una transacción ha terminado antes de que empezara otra, va delante, aunque no compartan ningún dato y aunque lo que las une sea una llamada de teléfono que Spanner no ha visto.
+La espera aguanta que se apague una máquina y que las dos vayan a la vez. Lo que no aguanta es un reloj que mienta sobre su margen. A lo que se consigue le llaman <Define id="consistencia-externa">consistencia externa</Define>. Si una transacción ha terminado antes de que empezara otra, va delante, aunque no compartan ningún dato y aunque lo que las une sea una llamada de teléfono que Spanner no ha visto.
 
 La espera es por lo menos el doble del margen, y en nuestra simulación son 8 ms de media. En Spanner medida sola eran unos 5 <F id="16_pap_2012_corbett_dean_spanner_google_osdi" en="§5.1, p. 9" />, y casi no se nota, porque mientras tanto Paxos está escribiendo en las otras copias, que suele tardar más <F id="16_pap_2012_corbett_dean_spanner_google_osdi" en="§4.2.1, p. 8" />. Si un día los relojes se ponen peor, las transacciones van más lentas y siguen saliendo bien.
 

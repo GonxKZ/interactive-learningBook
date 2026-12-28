@@ -81,9 +81,11 @@ export function ponerVuelta(
     // Si la última hoja no está llena, el navegador no la enseña desde su principio sin decirle dónde acaba.
     if (hoja > 0) texto.style.setProperty('--fin', `${String(hojas * paso - hueco - 1)}px`);
     if (hoja > 0 || texto.scrollLeft > 0) texto.scrollLeft = hoja * paso;
+    // Al esconderse con el foco dentro, el teclado se quedaría sin sitio.
+    if (hoja === 0 && document.activeElement === atras) sigue.focus({ preventScroll: true });
     atras.style.visibility = hoja === 0 ? 'hidden' : '';
     escribir(cuenta, `${String(hoja + 1)} de ${String(hojas)}`);
-    escribir(sigue, hoja === hojas - 1 ? 'desde el principio' : 'sigue');
+    escribir(sigue, hoja === hojas - 1 ? 'al principio' : 'sigue');
   };
 
   const medir = (): void => {
@@ -119,8 +121,10 @@ export function ponerVuelta(
   );
 
   const irA = (dentro: HTMLElement): void => {
-    const texto = leyendo();
-    if (texto !== undefined) ir(texto, Math.floor((dentro.offsetLeft + 1) / medidasDe(texto).paso));
+    const [texto, primera] = [leyendo(), dentro.getClientRects()[0]];
+    if (texto === undefined || primera === undefined) return;
+    const desdeElPrincipio = primera.left - texto.getBoundingClientRect().left + texto.scrollLeft;
+    ir(texto, Math.floor((desdeElPrincipio + 1) / medidasDe(texto).paso));
   };
 
   // Al llegar con el tabulador a algo de otra hoja, el navegador se queda entre dos. Lo que se toca con el ratón ya se

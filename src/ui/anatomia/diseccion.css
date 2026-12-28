@@ -447,6 +447,7 @@
   .papelito .linea-de-vuelta {
     inset-block-end: var(--e2);
     inset-inline: var(--e4);
+    font-size: min(1em, (var(--ancho-de-nota, 100vw) - 2 * var(--e4)) / 13.5);
   }
 
   .papelito .linea-de-vuelta button {

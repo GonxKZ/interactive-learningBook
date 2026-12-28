@@ -44,12 +44,12 @@ const SALIR = 0.2;
 const AJENOS = '[data-pieza], .tira, input, select, textarea, [role="slider"], [popover], [contenteditable]';
 
 /**
- * El enlace o el botón que se ve debajo de una esquina. En un teléfono la esquina pisa el final del texto, y lo que se ve
- * ahí se tiene que poder tocar. Para pasar la hoja del libro queda el resto de la esquina, y tirar de ella.
+ * El enlace, el botón o la lengüeta que se ve debajo de una esquina. En un teléfono la esquina pisa el final del texto, y
+ * lo que se ve ahí se tiene que poder tocar. Para pasar la hoja del libro queda el resto de la esquina, y tirar de ella.
  */
 function debajoDe(agarre: HTMLElement, { clientX, clientY }: MouseEvent): HTMLElement | null {
   const debajo = document.elementsFromPoint(clientX, clientY).find((uno) => !agarre.contains(uno));
-  const suyo = debajo?.closest('a[href], button');
+  const suyo = debajo?.closest('a[href], button, summary');
   return suyo instanceof HTMLElement ? suyo : null;
 }
 

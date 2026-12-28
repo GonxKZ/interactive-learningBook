@@ -46,6 +46,8 @@ const MARGEN = 0.3;
 const POR_PASO = 1100;
 /** Al contar un caso, lo que se espera en cada paso: para llegar con la vista y para leer cada letra. */
 const LECTURA = { alLlegar: 900, porLetra: 48 } as const;
+/** En renglones, lo que ocupan el nombre de la pieza y un par de líneas. Con menos alto no se lee nada. */
+const PARA_LEER = 4;
 
 /** Lo que tarda en volver a su sitio una pieza que se suelta: hasta entonces no se le pone el nombre. */
 const DE_VUELTA = 560;
@@ -216,7 +218,7 @@ class Levantable {
     this.alAcercarse(() => void this.prepararMotor());
     new ResizeObserver(() => {
       this.amoldar(false);
-      this.vuelta.medir();
+      this.medirLoLeido();
     }).observe(raiz);
     this.escuchar();
   }
@@ -913,7 +915,17 @@ class Levantable {
     this.separarDelPapel(false);
     // En una sola página vuelve el texto del capítulo, y el hilo, al principio.
     if (this.leyendo === this.texto) this.ensenar(this.relatos[0]);
+    this.medirLoLeido();
+  }
+
+  /** En cuántas hojas cae lo que se está leyendo, y si en el papel queda alto para leerlo. */
+  private medirLoLeido(): void {
     this.vuelta.medir();
+    const { leyendo, raiz } = this;
+    if (leyendo === undefined || raiz.dataset['contando'] !== undefined) return;
+    const renglon = Number.parseFloat(getComputedStyle(leyendo).lineHeight);
+    const cabePoco = leyendo.clientHeight < PARA_LEER * renglon;
+    raiz.toggleAttribute('data-sin-sitio', cabePoco && raiz.hasAttribute('data-sigue'));
   }
 
   /** Enseña un relato, y marca de quién es y por qué paso va. */
@@ -937,7 +949,7 @@ class Levantable {
     });
     relato.toggleAttribute('data-en-paso', pasos[paso] !== undefined);
     if (nuevo) relato.scrollLeft = 0;
-    this.vuelta.medir();
+    this.medirLoLeido();
     const actual = pasos[paso];
     if (actual !== undefined) this.vuelta.irA(actual);
     escribir(this.dicho, actual?.textContent ?? relato.dataset['nombre'] ?? '');

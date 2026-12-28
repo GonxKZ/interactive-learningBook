@@ -348,6 +348,7 @@ export class DiseccionViva extends HTMLElement {
       nota.dataset['columnas'] = String(columnas);
       nota.toggleAttribute('data-sigue', false);
       nota.style.width = `${ancho}px`;
+      nota.style.setProperty('--ancho-de-nota', `${ancho}px`);
       nota.style.setProperty('--alto', 'none');
       // Se está desplegando, y lo que ocupa girada en la ventana no es lo que mide. Va redondeado, y de ahí el píxel: es
       // para el texto, que si le falta medio sigue a la vuelta sin necesidad.

@@ -43,8 +43,12 @@ async function tocar(page: Page, boton: Locator): Promise<void> {
   if (caja !== null) await page.mouse.click(caja.x + caja.width / 2, caja.y + caja.height / 2);
 }
 
-/** Abre la lámina con un relato larguísimo en una de sus piezas, y lo enseña. */
-async function abrir(page: Page, [width, height]: readonly [number, number], letra: number): Promise<void> {
+/** Abre la lámina con un relato larguísimo en una de sus piezas, y devuelve el nombre con el que se va a ella. */
+async function preparar(
+  page: Page,
+  [width, height]: readonly [number, number],
+  letra: number,
+): Promise<{ readonly nombre: Locator; readonly pieza: string }> {
   // El dibujo no se levanta: aquí solo se lee.
   await cambiar(page, ['HTMLCanvasElement', 'getContext'], (pedir, tipo, ...orden) =>
     tipo === 'webgl2' ? null : pedir(tipo, ...orden),
@@ -73,9 +77,34 @@ async function abrir(page: Page, [width, height]: readonly [number, number], let
     { parrafo: PARRAFO.trim(), cuantos: PARRAFOS },
   );
   await page.evaluate(() => document.fonts.ready);
+  return { nombre, pieza };
+}
+
+/** Y además lo enseña. */
+async function abrir(page: Page, ventana: readonly [number, number], letra: number): Promise<void> {
+  const { nombre, pieza } = await preparar(page, ventana, letra);
   await nombre.click();
   await expect(relato(page)).toHaveAttribute('data-pieza', pieza);
 }
+
+/** Lo que dice la última línea, si cabe en un renglón sin salirse ni pisarse. Si no, qué le pasa. */
+const ultimaLinea = (page: Page): Promise<string> =>
+  page.locator('.levantable .linea-de-vuelta').evaluate((linea) => {
+    const marco = linea.getBoundingClientRect();
+    const trozos = [...linea.children]
+      .filter((uno) => getComputedStyle(uno).visibility === 'visible')
+      .map((uno) => {
+        const letras = document.createRange();
+        letras.selectNodeContents(uno);
+        return { dice: letras.toString(), caja: letras.getBoundingClientRect() };
+      });
+    const renglones = Math.round(marco.height / Number.parseFloat(getComputedStyle(linea).lineHeight));
+    if (renglones !== 1) return `ocupa ${String(renglones)} renglones`;
+    const seSale = trozos.some(({ caja }) => caja.left < marco.left - 1 || caja.right > marco.right + 1);
+    if (seSale) return 'se sale por un lado';
+    const sePisan = trozos.some(({ caja }, i) => caja.right > (trozos[i + 1]?.caja.left ?? Infinity));
+    return sePisan ? 'un trozo pisa a otro' : trozos.map(({ dice }) => dice).join(' · ');
+  });
 
 interface Hoja {
   /** El lugar en el texto de cada palabra que se ve. */
@@ -171,7 +200,12 @@ for (const [ventana, letra] of VENTANAS) {
     await expect(atras(page)).toBeHidden();
     const hojas = await leerEntero(page);
     for (const [lugar, hoja] of [...hojas.entries()].toReversed()) {
-      await expect(cuenta(page)).toHaveText(`${String(lugar + 1)} de ${String(hojas.length)}`);
+      const dice = [
+        ...(lugar > 0 ? ['atrás'] : []),
+        `${String(lugar + 1)} de ${String(hojas.length)}`,
+        lugar === hojas.length - 1 ? 'al principio' : 'sigue',
+      ];
+      expect(await ultimaLinea(page)).toBe(dice.join(' · '));
       expect(await leer(page)).toEqual(hoja);
       if (lugar > 0) await tocar(page, atras(page));
     }
@@ -231,6 +265,15 @@ test.describe('con el dedo', () => {
     await expect(cuenta(page)).toHaveText(/^2 de /u);
     await conElDedo(atras(page));
     await expect(cuenta(page)).toHaveText(/^1 de /u);
+    // Con la lengüeta de una solapa pasa lo mismo.
+    await page.locator('.levantable .linea-de-vuelta').evaluate((linea) => {
+      const solapa = document.createElement('details');
+      solapa.append(document.createElement('summary'));
+      solapa.firstElementChild?.append('Ver');
+      linea.append(solapa);
+    });
+    await conElDedo(page.locator('.linea-de-vuelta summary'));
+    await expect(page.locator('.linea-de-vuelta details')).toHaveAttribute('open');
     await expect(lugar).toHaveText(pagina);
     await page.touchscreen.tap(3, 841);
     await expect(lugar).not.toHaveText(pagina);
@@ -244,6 +287,34 @@ test('con el tabulador se llega a lo que está en la última hoja, y se ve enter
   await relato(page).locator('a').last().focus();
   expect(await leer(page)).toEqual(hojas.at(-1));
   await expect(cuenta(page)).toHaveText(`${String(hojas.length)} de ${String(hojas.length)}`);
+});
+
+test('al volver a la primera hoja con el teclado, el foco pasa a «sigue»', async ({ page }) => {
+  await abrir(page, [1366, 768], 100);
+  await sigue(page).press('Enter');
+  await atras(page).press('Enter');
+  await expect(cuenta(page)).toHaveText(/^1 de /u);
+  await expect(sigue(page)).toBeFocused();
+});
+
+test('si los nombres de los casos no dejan sitio para leer, se lee al tocar una pieza', async ({ page }) => {
+  const { nombre } = await preparar(page, [390, 844], 100);
+  await page.locator('.levantable .casos').evaluate((casos) => {
+    for (let i = 1; i <= 14; i += 1) {
+      const otro = document.createElement('li');
+      otro.textContent = `Un caso con un nombre de cinco palabras, ${String(i)}`;
+      casos.append(otro);
+    }
+  });
+  await page.setViewportSize({ width: 844, height: 390 });
+  await expect(relato(page)).toBeHidden();
+  await expect(sigue(page)).toBeHidden();
+  await nombre.evaluate((uno) => {
+    if (uno instanceof HTMLElement) uno.click();
+  });
+  await expect(relato(page)).toBeVisible();
+  await expect(cuenta(page)).toBeVisible();
+  expect((await leer(page)).cortadas).toEqual([]);
 });
 
 test('al pasar a otra pieza se empieza por el principio, y si cabe entera no se dice nada', async ({

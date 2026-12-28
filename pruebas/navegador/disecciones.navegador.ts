@@ -460,7 +460,7 @@ test.describe('las piezas y sus notas', () => {
       expect(ahora.vistas).not.toBe(antes);
       antes = ahora.vistas;
     }
-    await expect(sigue).toHaveText('desde el principio');
+    await expect(sigue).toHaveText('al principio');
     await expect(abierto(pagina).locator('.papelito__pie')).toBeInViewport();
     expect((await lineas(pagina)).cortadas).toBe(0);
     await pasar(sigue);

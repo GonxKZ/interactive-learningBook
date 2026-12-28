@@ -402,11 +402,11 @@ function hilos({ pasa }: Estado): readonly Solido[] {
       a,
       lado === 0
         ? [xDe(c0), SUELO + 0.4, FILAS[0].detras + FILAS[0].renglones * RENGLON + 0.7]
-        : [xDe(c0) + lado * (anchoDe(c0) / 2 - 0.4), SUELO + 0.3, z0],
+        : [xDe(c0) + lado * (anchoDe(c0) / 2 - 0.9), SUELO + 0.2, z0],
       lado === 0
         ? [xDe(c1), SUELO + 0.3, FILAS[1].detras + 0.3]
-        : [xDe(c1) - lado * (anchoDe(c1) / 2 - 0.4), SUELO + 0.3, z1],
-      { arco: 0.7, radio: 0.13 },
+        : [xDe(c1) - lado * (anchoDe(c1) / 2 - 0.9), SUELO + 0.2, z1],
+      { arco: 0.45, radio: 0.11 },
     );
   });
 }

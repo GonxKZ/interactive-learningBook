@@ -266,6 +266,57 @@ describe('planoDe', () => {
     expect(plano.casos['leer']?.[1]).toMatchObject({ pieza: 'celda', nivel: 1 });
   });
 
+  describe('lo que hay que ver a la vez', () => {
+    /** Dos papeles pequeños, uno en cada punta de la placa. */
+    const papeles = [
+      caja('placa', [0, 0, 0], [60, 1, 12]),
+      caja('chip', [-20, 1, 0], [4, 1, 4]),
+      caja('cristal', [20, 1, 0], [4, 1, 4]),
+    ];
+    const iluminado = (cual: string): Montaje => ({
+      ...montaje,
+      solidos: papeles.map((solido) => (solido.id === cual ? { ...solido, luz: 1 } : solido)),
+    });
+    const deDos: MontajeLeido = {
+      enReposo: { ...montaje, solidos: papeles },
+      enElPaso: (_, paso) => iluminado(paso === 0 ? 'placa' : 'chip'),
+    };
+    /** Cuánto se ve de una pieza desde una parada, de 0 a 1. */
+    const seVe = (una: Parada | undefined, cual: string, tamano: Tamano): number => {
+      const pose = tamano === 'ancho' ? una?.pose : una?.poseEstrecha;
+      // Sin cámara propia se está viendo la lámina entera.
+      if (pose === undefined) return 1;
+      const { izquierda, derecha } = enElPapel(puntosDe(papeles, 0, cual), pose, tamano);
+      return Math.max(0, Math.min(1, derecha) - Math.max(0, izquierda)) / (derecha - izquierda);
+    };
+    const enElPaso = (aLaVista?: readonly string[]): Parada | undefined => {
+      const paso = { pieza: 'chip', texto: '', ...(aLaVista && { aLaVista }) };
+      const recorridos = [{ id: 'x', titulo: 'X', pasos: [{ pieza: 'placa', texto: '' }, paso] }] as const;
+      return planoDe({ ...lamina, recorridos }, deDos).casos['x']?.[1];
+    };
+
+    it.each(['ancho', 'estrecho'] as const)('un paso puede pedir que se vea otra pieza, en %s', (tamano) => {
+      expect(seVe(enElPaso(), 'cristal', tamano)).toBeLessThan(1);
+      expect([
+        seVe(enElPaso(['cristal']), 'chip', tamano),
+        seVe(enElPaso(['cristal']), 'cristal', tamano),
+      ]).toEqual([1, 1]);
+    });
+
+    it.each(['ancho', 'estrecho'] as const)(
+      'si al tocar una cambia otra, se ven las dos, en %s',
+      (tamano) => {
+        const alTocar = (alMirar?: MontajeLeido['alMirar']) =>
+          planoDe(lamina, { ...deDos, ...(alMirar && { alMirar }) }).paradas.find(
+            (una) => una.pieza === 'chip',
+          );
+        expect(seVe(alTocar(), 'cristal', tamano)).toBeLessThan(1);
+        const conLaOtra = alTocar(() => iluminado('cristal'));
+        expect([seVe(conLaOtra, 'chip', tamano), seVe(conLaOtra, 'cristal', tamano)]).toEqual([1, 1]);
+      },
+    );
+  });
+
   it('se puede escribir en la página y volver a leer', () => {
     expect(JSON.parse(JSON.stringify(plano))).toEqual(plano);
   });
@@ -281,6 +332,36 @@ describe('conSuMontaje', () => {
     expect([0, 0.4, 0.6, 1].map((avance) => leer?.montajeEn(avance))).toEqual([montaje, montaje, otro, otro]);
     expect(leer?.montajeEn(-1)).toBe(montaje);
     expect(leer?.montajeEn(9)).toBe(otro);
+  });
+
+  it('si al tocar una pieza cambia el dibujo, el del papel sigue siendo el de antes', () => {
+    const alTocar = conSuMontaje(plano, { ...dibujo, alMirar: (cual) => (cual === 'chip' ? otro : montaje) });
+    const suya = plano.paradas.findIndex((una) => una.pieza === 'chip');
+    expect(alTocar.enElPapel).toBe(montaje);
+    expect([suya - 1, suya, suya + 1].map(alTocar.montajeEn)).toEqual([montaje, otro, montaje]);
+    expect(alTocar.aSaltos).toBe(true);
+  });
+
+  it('un caso se cuenta con otros números desde las cámaras del libro', () => {
+    const pasos = ['chip', 'celda', 'chip', 'cristal'].map((cual) => ({
+      pieza: cual,
+      texto: `Mira ${cual}`,
+    }));
+    const { contar } = conSuMontaje(plano, {
+      ...dibujo,
+      contar: {
+        leer: ({ n }) => ({
+          titulo: `Con ${String(n)}`,
+          pasos,
+          enElPaso: (paso) => (paso < 2 ? montaje : otro),
+        }),
+      },
+    });
+    const con = contar?.['leer']?.({ n: 7 });
+    expect([con?.titulo, con?.pasos]).toEqual(['Con 7', pasos]);
+    const [chip, celda] = plano.casos['leer'] ?? [];
+    expect(con?.paradas).toEqual([chip, celda, chip, parada('cristal')]);
+    expect([0, 1.4, 1.6, 9].map((avance) => con?.montajeEn(avance))).toEqual([montaje, montaje, otro, otro]);
   });
 
   it('reconoce un plano leído de la página', () => {

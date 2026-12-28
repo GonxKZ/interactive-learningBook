@@ -16,6 +16,7 @@ import {
 import { registrarVista } from '#ui/laboratorio/vista.ts';
 import type { PropsDeVista } from '#ui/laboratorio/vista.ts';
 import { Dibujo } from '../formas/Dibujo.tsx';
+import type { Medidas } from '../formas/comun.ts';
 import { ajustes } from './ajustes.ts';
 
 type Props = PropsDeVista<typeof llamadaVirtual>;
@@ -68,8 +69,17 @@ function Parejas({ estado }: Pick<Props, 'estado'>) {
     llamadas.length < fila.length && recuerdo.ultimos.length === 2 ? claveDe(recuerdo.ultimos) : null;
   return (
     <span className="virtual-parejas">
-      {TODAS.flatMap((una) =>
-        TODAS.map((otra) => {
+      <span className="virtual-esquina" />
+      {TODAS.map((clase) => (
+        <span key={clase} className="virtual-cabecera">
+          <Trama clase={clase} />
+        </span>
+      ))}
+      {TODAS.flatMap((una) => [
+        <span key={una} className="virtual-cabecera">
+          <Trama clase={una} />
+        </span>,
+        ...TODAS.map((otra) => {
           const clave = claveDe([una, otra]);
           const despues = recuerdo.trasCada[clave];
           return (
@@ -78,7 +88,7 @@ function Parejas({ estado }: Pick<Props, 'estado'>) {
             </span>
           );
         }),
-      )}
+      ])}
     </span>
   );
 }
@@ -87,9 +97,7 @@ function LoQueRecuerda({ estado, pieza }: Pick<Props, 'estado' | 'pieza'>) {
   const ultima = estado.recuerdo.ultimos.at(-1);
   return (
     <div className="virtual-recuerdo" {...pieza('recuerdo')}>
-      <small>
-        {estado.apuesta === 'por-historia' ? 'Qué vino después de cada pareja' : 'El último salto'}
-      </small>
+      <small>{estado.apuesta === 'por-historia' ? 'Después de cada pareja' : 'El último salto'}</small>
       {estado.apuesta === 'por-historia' ? (
         <Parejas estado={estado} />
       ) : (
@@ -99,6 +107,9 @@ function LoQueRecuerda({ estado, pieza }: Pick<Props, 'estado' | 'pieza'>) {
   );
 }
 
+/** En qué columna va cada cosa de la fila de funciones. */
+const enLaColumna = (columna: number | string): Medidas => ({ '--columna': columna });
+
 function LasFunciones({ estado, sucesos, pieza }: Pick<Props, 'estado' | 'sucesos' | 'pieza'>) {
   const apuesta = apuestaDe(estado);
   const [ahora] = sucesos;
@@ -107,11 +118,17 @@ function LasFunciones({ estado, sucesos, pieza }: Pick<Props, 'estado' | 'suceso
     <div className="virtual-funciones">
       <span
         className="virtual-bandera"
-        data-clase={apuesta ?? undefined}
-        style={{ gridColumn: apuesta === null ? '1 / -1' : apuesta + 1 }}
+        data-clavada={si(apuesta !== null)}
+        style={enLaColumna(apuesta === null ? '1 / -1' : apuesta + 1)}
         {...pieza('apuesta')}
       >
-        {apuesta === null ? 'no apuesta por ninguna' : 'apuesta'}
+        {apuesta === null ? (
+          'no apuesta'
+        ) : (
+          <>
+            apuesta <i>por {CLASES[apuesta].nombre}</i>
+          </>
+        )}
       </span>
       {TODAS.map((clase) => (
         <span
@@ -119,7 +136,7 @@ function LasFunciones({ estado, sucesos, pieza }: Pick<Props, 'estado' | 'suceso
           className="virtual-funcion"
           data-marca={llamada?.clase === clase ? 'activa' : undefined}
           data-tirada={si(llamada !== null && !llamada.acierta && llamada.apostaba === clase)}
-          style={{ gridColumn: clase + 1 }}
+          style={enLaColumna(clase + 1)}
           {...pieza(idDeFuncion(clase))}
         >
           <small>{CLASES[clase].nombre}</small>
@@ -133,7 +150,7 @@ function LasFunciones({ estado, sucesos, pieza }: Pick<Props, 'estado' | 'suceso
 const Vista = ({ estado, sucesos, escena, paso, pieza, actuar }: Props) => (
   <Dibujo paso={paso} mira="[data-actual]">
     <LaLista estado={estado} escena={escena} pieza={pieza} actuar={actuar} />
-    <div className="virtual-procesador">
+    <div className="virtual-procesador" data-guarda-sitio={si(escena === 'libre')}>
       <LoQueRecuerda estado={estado} pieza={pieza} />
       <p className="virtual-fallos" {...pieza('fallos')}>
         <small>Fallos</small>

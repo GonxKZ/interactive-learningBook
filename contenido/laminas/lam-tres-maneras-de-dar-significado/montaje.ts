@@ -30,7 +30,7 @@ const PASOS_DE: Readonly<Record<string, readonly Estado[]>> = {
   'una-vuelta': [
     { luces: ['cuerpo'] },
     { luces: ['vuelta-0'], salen: ['a-los-pasos'] },
-    { luces: ['entra/r', 'funcion-0', 'erre-0'], salen: ['a-la-funcion'] },
+    { luces: ['funcion-0', 'erre-0'], salen: ['a-la-funcion'] },
     { luces: ['invariante'], salen: ['al-invariante', 'cuentas'] },
   ],
 };
@@ -280,16 +280,21 @@ function denotacional(luz: Luz): readonly Solido[] {
         },
       ),
     ),
-    // Lo que vale `r` en el almacén que sale de cada una.
+    // Con cuánto entra `r` en cada una, y con cuánto sale.
     ...Array.from({ length: VUELTAS }, (_, i) => {
-      const vale = erreTras(pasosDeLaVuelta(i).at(-1) ?? 0) ?? 0;
+      const suyos = pasosDeLaVuelta(i);
+      const [entra, sale] = [erreTras((suyos[0] ?? 0) - 1), erreTras(suyos.at(-1) ?? 0)];
       return caja(
         `erre-${String(i)}`,
         'denotacional/cuerpo',
-        [DESDE + (i + 0.5) * VUELTA, SUELO, delante('denotacional')],
-        [1.8, 0.3, 1.15],
+        [DESDE + (i + 0.5) * VUELTA, SUELO, z + 1.75],
+        [VUELTA - 0.4, 0.3, 1.25],
         'papel',
-        { ...SUBE, luz: luz(`erre-${String(i)}`), impresos: [letra(`r ${String(vale)}`, 1)] },
+        {
+          ...SUBE,
+          luz: luz(`erre-${String(i)}`),
+          impresos: [letra(`${String(entra)}→${String(sale)}`, 1.3)],
+        },
       );
     }),
     // El almacén pasa por todas. Entre dos se ve el hilo.

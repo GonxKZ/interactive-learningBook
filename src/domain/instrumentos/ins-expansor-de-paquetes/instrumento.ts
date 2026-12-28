@@ -19,6 +19,7 @@ const LLAMADAS = [
   [1, 1],
 ] as const;
 const VALORES = [5, 9, 15, -5] as const;
+const VECES = ['ninguna vez', 'una vez', 'dos veces', 'tres veces'] as const;
 
 export const mesaDelExpansor: Mesa<Configuracion, Estado, Accion, Suceso> = {
   ficha: {
@@ -61,7 +62,7 @@ export const mesaDelExpansor: Mesa<Configuracion, Estado, Accion, Suceso> = {
         correcta: ([fuera, dentro]) =>
           LLAMADAS.findIndex(([a, b]) => a === cuantas(fuera, 'doble') && b === cuantas(dentro, 'suma')),
         explicacion: ([fuera, dentro]) =>
-          `Quedan \`${queda(fuera)}\` y \`${queda(dentro)}\`. En la primera, el patrón es \`doble(n)\` y se copia entero. En la segunda es \`n\`, y lo que se copia va todo a la misma llamada.`,
+          `A \`doble\` se la llama ${VECES[cuantas(fuera, 'doble')] ?? ''}, porque el patrón es \`doble(n)\` y se copia entero. A \`suma\`, ${VECES[cuantas(dentro, 'suma')] ?? ''}. Su patrón es \`n\`, y lo que se copia va todo a la misma llamada.`,
       },
       fotogramas: [0, 1, 2, 3],
     },

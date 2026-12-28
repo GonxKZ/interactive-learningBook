@@ -51,6 +51,7 @@
   }
 
   .paquete__queda [data-nuevo] {
+    margin-inline: 1px;
     border-radius: 2px;
     background: var(--acento-suave);
     print-color-adjust: exact;

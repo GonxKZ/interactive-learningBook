@@ -64,7 +64,7 @@ Siempre que se pueda, compara con algo de fuera. Un motor puede ser coherente co
 | `pnpm pruebas:construccion` | Un libro pequeño se construye bien, y uno con errores se detiene |
 | `pnpm navegador` | Lo que solo se puede saber en Chrome: pasar páginas, tocar, arrastrar, imprimir, leer sin JavaScript, y que sirva también a quien no ve o no usa el ratón |
 | `pnpm visual` | Nada se pisa, se corta ni se sale en ninguna página ([guía](auditoria-visual.md)) |
-| `pnpm rendimiento` | El libro se abre en menos de un segundo, contesta a un toque en menos de 50 ms y lleva menos de 60 kB de código |
+| `pnpm rendimiento` | El libro se abre en menos de un segundo, pasa la hoja en menos de 50 ms y lleva menos de 60 kB de código |
 | `pnpm mutacion` | Las pruebas se dan cuenta si el código se estropea |
 
 `pnpm verificar` lanza seguidas las que hacen falta antes de pedir una revisión. Tarda un buen rato. Si tu cambio es pequeño, basta con las de tu parte y con lo que haga GitHub.

@@ -69,14 +69,16 @@ const numero = (valor: number, decimales: number): string =>
   String(Number(valor.toFixed(decimales))).replace('.', ',');
 
 function escribir(cual: Cantidad, valor: number | null): string {
-  if (valor === null) return 'sin medir';
+  if (valor === null || Number.isNaN(valor)) return 'sin medir';
   if (cual === 'movimiento') return numero(valor, 2);
   if (cual === 'codigo') return `${numero(valor / 1000, 1)} kB`;
   return `${numero(valor, 0)} ms`;
 }
 const limiteDe = (cual: Cantidad): string =>
   cual === 'movimiento' ? '0' : `menos de ${escribir(cual, LIMITES[cual])}`;
-const sePasa = (cual: Cantidad, valor: number | null): boolean => valor === null || valor >= LIMITES[cual];
+/** Se pregunta por lo que cumple: un número que no es un número no está ni por debajo ni por encima de nada. */
+const sePasa = (cual: Cantidad, valor: number | null): boolean => valor === null || !(valor < LIMITES[cual]);
+const escribirNota = (nota: number): string => (Number.isNaN(nota) ? 'sin medir' : numero(nota, 0));
 
 export function incumplidos(medida: Medida): readonly Incumplido[] {
   return [
@@ -85,17 +87,24 @@ export function incumplidos(medida: Medida): readonly Incumplido[] {
       limite: limiteDe(cual),
       sale: escribir(cual, medida[cual]),
     })),
-    ...NOTAS.filter((cual) => medida.notas[cual] < NOTA).map((cual) => ({
+    ...NOTAS.filter((cual) => !(medida.notas[cual] >= NOTA)).map((cual) => ({
       que: `nota de ${cual === 'practicas' ? 'buenas prácticas' : cual}`,
       limite: String(NOTA),
-      sale: numero(medida.notas[cual], 0),
+      sale: escribirNota(medida.notas[cual]),
     })),
   ];
 }
 
-/** La de en medio. Si son pares, la peor de las dos: una mejora no puede venir de medir una vez menos. */
-export function mediana(medidas: readonly number[]): number | null {
-  return medidas.toSorted((una, otra) => una - otra)[Math.floor(medidas.length / 2)] ?? null;
+/**
+ * La de en medio. Si son pares, la peor de las dos: una mejora no puede venir de medir una vez menos. La que falta cuenta
+ * como la peor de todas, y si es ella la de en medio, no hay medida.
+ */
+export function mediana(medidas: readonly (number | null)[]): number | null {
+  const ordenadas = medidas
+    .map((medida) => (medida === null || Number.isNaN(medida) ? Infinity : medida))
+    .toSorted((una, otra) => una - otra);
+  const suya = ordenadas[Math.floor(ordenadas.length / 2)];
+  return suya === undefined || suya === Infinity ? null : suya;
 }
 
 const CABECERA = [
@@ -110,7 +119,7 @@ export function enTabla(medidas: readonly Medida[]): string {
       const dicho = escribir(cual, medida[cual]);
       return sePasa(cual, medida[cual]) ? `**${dicho}**` : dicho;
     });
-    const notas = NOTAS.map((cual) => numero(medida.notas[cual], 0)).join(' / ');
+    const notas = NOTAS.map((cual) => escribirNota(medida.notas[cual])).join(' / ');
     return `| ${[medida.pagina, ...cantidades, notas].join(' | ')} |`;
   });
   return [...CABECERA, ...renglones].join('\n');

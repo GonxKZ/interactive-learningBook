@@ -41,6 +41,15 @@ describe('los límites', () => {
     ]);
   });
 
+  it('un número que no es un número no cumple nada', () => {
+    const rota = { ...JUSTA, respuesta: NaN, codigo: NaN, notas: { ...JUSTA.notas, buscadores: NaN } };
+    expect(incumplidos(rota).map(({ que, sale }) => `${que}: ${sale}`)).toEqual([
+      'respuesta a un toque: sin medir',
+      'código al abrir: sin medir',
+      'nota de buscadores: sin medir',
+    ]);
+  });
+
   it('se dicen con su unidad, como en el libro', () => {
     const [codigo] = incumplidos({ ...JUSTA, codigo: 85_640 });
     expect(codigo).toEqual({ que: 'código al abrir', limite: 'menos de 60 kB', sale: '85,6 kB' });
@@ -56,12 +65,18 @@ describe('la mediana', () => {
     expect(mediana([])).toBeNull();
   });
 
+  it('lo que falta cuenta como lo peor: una vez perdida no estropea la medida, y dos de tres sí', () => {
+    expect(mediana([20, null, 10])).toBe(20);
+    expect(mediana([null, null, 900])).toBeNull();
+    expect(mediana([NaN, 10])).toBeNull();
+  });
+
   test.prop([fc.array(fc.double({ min: 0, max: 1e6, noNaN: true }), { minLength: 1, maxLength: 15 })])(
     'es una de las medidas, y no la tapa una sola que se dispare',
     (medidas) => {
       const suya = mediana(medidas) ?? NaN;
       expect(medidas).toContain(suya);
-      if (medidas.length >= 3) expect(mediana([...medidas.slice(1), Infinity])).toBeLessThan(Infinity);
+      if (medidas.length >= 3) expect(mediana([...medidas.slice(1), null])).not.toBeNull();
     },
   );
 });

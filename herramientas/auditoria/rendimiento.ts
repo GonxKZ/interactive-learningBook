@@ -19,13 +19,14 @@ import { abrirMedidor } from './navegador/rendimiento.ts';
 import { enTabla, incumplidos } from './nucleo/presupuestos.ts';
 import type { Medida } from './nucleo/presupuestos.ts';
 
-/** Una de cada clase, y de los capítulos, uno corriente y los dos que más llevan dentro. */
+/** Una de cada clase, y de los capítulos, uno corriente, los dos que más llevan dentro y uno que empieza por una lámina. */
 const DE_CADA_CLASE = [
   '/',
   '/volumenes/1/',
   '/libro/raft/',
   '/libro/dram/',
   '/libro/coherencia/',
+  '/libro/ordenar/',
   '/glosario/',
   '/biblioteca/',
 ];

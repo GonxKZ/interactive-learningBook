@@ -3,7 +3,7 @@
  * fechas son fichas de cuatro formas, una por cada cosa que puede querer decir que un lenguaje empieza. La que falta en
  * una tira es la que no dan las fuentes.
  *
- * Los hilos dicen de cuál salió cada uno. Al de abajo llegan tres.
+ * Los hilos dicen de cuál salió cada uno. A Common Lisp llegan tres.
  */
 import type { EstadoDelPaso } from '#dominio/montaje/contrato.ts';
 import { caja, conCamara, flecha, letra, pasosDe } from '#dominio/montaje/formas.ts';
@@ -72,7 +72,7 @@ const TIRAS: Readonly<Record<Cual, Tira>> = {
   },
   'maquinas-lisp': {
     nombre: 'máquinas Lisp',
-    fila: 3,
+    fila: 4,
     desde: 1973.3,
     hasta: 1982,
     fechas: [
@@ -82,7 +82,7 @@ const TIRAS: Readonly<Record<Cual, Tira>> = {
   },
   'common-lisp': {
     nombre: 'Common Lisp',
-    fila: 4,
+    fila: 3,
     desde: 1980.4,
     hasta: 1986.8,
     fechas: [
@@ -109,10 +109,11 @@ const TIRAS: Readonly<Record<Cual, Tira>> = {
 const SUELO = 0.4;
 const POR_ANO = 1.24;
 const xDe = (ano: number): number => (ano - 1974) * POR_ANO;
-const FILA = 3.75;
+const FILA = 3.85;
 const zDe = (cual: Cual): number => -8.2 + TIRAS[cual].fila * FILA;
-const EJE = 13.1;
+const EJE = 13.6;
 const CUERPO = 1.3;
+const DE_NOMBRE = 1.37;
 const LADO = 1.7;
 const SUBE: Mas = { aparte: [0, 0.9, 0.9], turno: 0.3 };
 
@@ -156,7 +157,7 @@ function tira(cual: Cual, luz: number): readonly Solido[] {
   const { nombre, desde, hasta, fechas } = TIRAS[cual];
   const z = zDe(cual) + 0.55;
   const [x0, x1] = [xDe(desde), xDe(hasta)];
-  const ancho = 0.5 * CUERPO * nombre.length + 0.8;
+  const ancho = 0.5 * DE_NOMBRE * nombre.length + 0.8;
   const arriba = SUELO + 0.25;
   return [
     caja(`tira-${cual}`, cual, [(x0 + x1) / 2, SUELO, z], [x1 - x0, 0.25, 2], 'papel', {
@@ -165,10 +166,10 @@ function tira(cual: Cual, luz: number): readonly Solido[] {
       // El que cambió de nombre no tiene ninguna de las cuatro.
       impresos: fechas.length === 0 ? [letra('73', CUERPO, [1.1 - (x1 - x0) / 2, 0])] : [],
     }),
-    caja(`nombre-${cual}`, cual, [x0 + ancho / 2 + 1.6, SUELO, z - 1.95], [ancho, 0.12, 1.4], 'carton', {
+    caja(`nombre-${cual}`, cual, [x0 + ancho / 2 + 1.6, SUELO, z - 2.1], [ancho, 0.12, 1.4], 'carton', {
       tono: 0.35,
       luz: luz * 0.4,
-      impresos: [letra(nombre, CUERPO, [0, 0], { letra: 'interfaz' })],
+      impresos: [letra(nombre, DE_NOMBRE, [0, 0], { letra: 'interfaz' })],
     }),
     ...fechas.flatMap(({ que, en, hasta: acaba, pone = '', falta = false }, i): readonly Solido[] => {
       const x = xDe(en);
@@ -208,18 +209,21 @@ interface Salida {
   /** En qué año sale, y a qué altura de la tira llega. */
   readonly cuando: number;
   readonly llega: number;
+  /** Cuánto se aparta del centro de su tira. */
+  readonly sale?: number;
 }
 const SALEN: readonly Salida[] = [
   { de: 'lisp', a: 'maclisp', cuando: 1964.7, llega: 1967.7 },
   { de: 'lisp', a: 'interlisp', cuando: 1964.7, llega: 1973.1 },
-  { de: 'maclisp', a: 'maquinas-lisp', cuando: 1972.4, llega: 1973.4 },
-  { de: 'maclisp', a: 'scheme', cuando: 1971.4, llega: 1974.7 },
-  { de: 'maclisp', a: 'common-lisp', cuando: 1979.4, llega: 1980.5 },
-  { de: 'maquinas-lisp', a: 'common-lisp', cuando: 1979.4, llega: 1980.5 },
-  { de: 'scheme', a: 'common-lisp', cuando: 1980.2, llega: 1980.8 },
+  { de: 'maclisp', a: 'maquinas-lisp', cuando: 1972, llega: 1973.4 },
+  { de: 'maclisp', a: 'scheme', cuando: 1969.6, llega: 1974.7 },
+  { de: 'maclisp', a: 'common-lisp', cuando: 1979.6, llega: 1980.5 },
+  // Por el final de la tira: encima lleva su nombre.
+  { de: 'maquinas-lisp', a: 'common-lisp', cuando: 1981.95, llega: 1983.1, sale: 0.2 },
+  { de: 'scheme', a: 'common-lisp', cuando: 1984.6, llega: 1984.6 },
 ];
 const hilos = ({ hay, habla }: Estado): readonly Solido[] =>
-  SALEN.flatMap(({ de, a, cuando, llega }) => {
+  SALEN.flatMap(({ de, a, cuando, llega, sale = 0.9 }) => {
     if (!hay.includes(de) || !hay.includes(a)) return [];
     const [z0, z1] = [zDe(de) + 0.55, zDe(a) + 0.55];
     const baja = Math.sign(z1 - z0);
@@ -227,7 +231,7 @@ const hilos = ({ hay, habla }: Estado): readonly Solido[] =>
     return flecha(
       `sale-${de}-${a}`,
       a,
-      [xDe(cuando), SUELO + 0.3, z0 + baja * 0.9],
+      [xDe(cuando), SUELO + 0.3, z0 + baja * sale],
       [xDe(llega), SUELO + 0.35, z1 - baja * (baja === 1 ? 0.6 : 0.8)],
       { arco: 0.5 + Math.abs(z1 - z0) * 0.09, radio: encendido ? 0.13 : 0.08 },
       { luz: encendido ? 1 : 0 },
@@ -274,17 +278,19 @@ const QUE_DICE: Readonly<Record<Que, string>> = {
 };
 /** Qué quiere decir cada forma. Va detrás, donde no hay ningún Lisp. */
 function leyenda(): readonly Solido[] {
-  const [x, z] = [xDe(1986), -7.6];
+  const [x, z] = [xDe(1986.5), -7.6];
   return [
-    caja('leyenda', null, [x, SUELO, z], [14.2, 0.2, 5.4], 'carton', { tono: 0.4 }),
+    caja('leyenda', null, [x, SUELO, z], [15.2, 0.2, 5.4], 'carton', { tono: 0.4 }),
     ...(['piensa', 'hace', 'escribe', 'usa'] as const).flatMap((que, i) => {
-      const [dx, dz] = [(i % 2) * 6.9 - 5.9, Math.floor(i / 2) * 2.5 - 1.25];
+      const [dx, dz] = [(i % 2) * 7.4 - 6.4, Math.floor(i / 2) * 2.5 - 1.25];
       const texto = QUE_DICE[que];
       return [
         ficha(`leyenda-${que}`, null, que, [x + dx, SUELO + 0.2, z + dz], '', { aparte: [0, 0, 0] }),
-        caja(`leyenda-${que}-dice`, null, [x + dx + 3.5, SUELO + 0.2, z + dz], [4.6, 0.02, 1.5], 'carton', {
+        caja(`leyenda-${que}-dice`, null, [x + dx + 3.6, SUELO + 0.2, z + dz], [4.6, 0.02, 1.5], 'carton', {
           tono: 0.4,
-          impresos: [letra(texto, 1.32, [0.5 * 1.32 * 0.46 * texto.length - 2.2, 0], { letra: 'interfaz' })],
+          impresos: [
+            letra(texto, DE_NOMBRE, [0.5 * DE_NOMBRE * 0.46 * texto.length - 2.2, 0], { letra: 'interfaz' }),
+          ],
         }),
       ];
     }),

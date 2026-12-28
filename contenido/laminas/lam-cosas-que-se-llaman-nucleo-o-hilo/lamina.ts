@@ -14,6 +14,7 @@ const lamina: Lamina = {
     'Solo cuenta unidades de coma flotante de 32 bits. Faltan los Tensor Cores y los RT Cores de la GPU, y las unidades de enteros de la CPU.',
     'Dibuja la GPU llena, con 48 warps en cada SM. Un kernel que use muchos registros tiene menos.',
     'El Ryzen lleva dentro otra GPU pequeña, de AMD, que no está dibujada.',
+    'Los tamaños no son los de los chips. Está a la misma escala lo que se cuenta, las unidades y los hilos.',
   ],
   fuentes: [ada('págs. 8 y 10'), ajuste, amd('§2.11.1, pág. 36')],
   piezas: [

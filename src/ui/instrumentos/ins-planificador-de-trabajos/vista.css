@@ -1,0 +1,105 @@
+/* Los hilos y las fibras. Hay sitio guardado para todos los que se pueden pedir, así que nada se mueve al cambiarlos. */
+@import '../formas/formas.css';
+
+@layer componentes {
+  .fibras {
+    display: grid;
+    gap: var(--e1);
+    font-size: 0.75rem;
+  }
+
+  .fibras-hilos {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr));
+    gap: 4px;
+  }
+
+  .fibras-hilo {
+    display: flex;
+    gap: 0 var(--e1);
+    align-items: center;
+    justify-content: space-between;
+    min-block-size: 1.875rem;
+    padding-inline: 6px;
+  }
+
+  .fibras-hilo > small {
+    font-size: var(--letra-chica);
+    white-space: nowrap;
+  }
+
+  .fibras-hilo > b {
+    font-weight: inherit;
+    line-height: 1.1;
+    text-align: end;
+  }
+
+  .fibras-renglon {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--e3);
+    align-items: center;
+    justify-content: space-between;
+    min-block-size: max(var(--dedo), 1.625rem);
+    border-block-end: var(--trazo) dotted var(--linea);
+    font-size: var(--cuerpo-interfaz);
+  }
+
+  .fibras-renglon > b {
+    font-family: var(--letra-codigo);
+    font-size: var(--letra-de-dato);
+    font-weight: var(--peso-fuerte);
+  }
+
+  /* — Las fibras —————————————————————————————————————————————————————————————————————— */
+
+  .fibras-todas {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, max(var(--dedo), 1.625rem));
+    gap: 3px;
+    justify-content: center;
+  }
+
+  .fibras-ficha {
+    display: grid;
+    place-items: center;
+    block-size: max(var(--dedo), 1.5rem);
+    font-family: var(--letra-codigo);
+  }
+
+  .fibras-ficha > b {
+    font-weight: inherit;
+    line-height: 1;
+  }
+
+  .fibras-ficha[data-como='libre'] {
+    border-style: dashed;
+    background: none;
+  }
+
+  .fibras-ficha[data-como='corre'] {
+    border-color: var(--acento);
+    background: var(--acento);
+    color: var(--sobre-acento);
+  }
+
+  .fibras .fibras-ficha[data-como='corre'] > b {
+    color: inherit;
+  }
+
+  /* Parada, con un trabajo a medias en su pila. */
+  .fibras-ficha:is([data-como='parada'], [data-como='lista']) {
+    border: var(--trazo-firme) solid var(--tinta);
+    background: repeating-linear-gradient(-45deg, var(--acento-suave) 0 3px, var(--papel-elevado) 3px 6px);
+  }
+
+  .fibras-ficha:is([data-como='parada'], [data-como='lista']) > b {
+    padding: 1px 2px;
+    background: var(--papel-elevado);
+  }
+
+  /* Ya no le falta nadie: solo le queda que la vea un hilo. */
+  .fibras-ficha[data-como='lista'] {
+    background: var(--papel-elevado);
+  }
+}

@@ -100,8 +100,11 @@ propiedad.prop([
 );
 
 describe('el adivino', () => {
-  it('con los números del capítulo falla en seis de once', () => {
-    expect(entera(con('con-salto')).estado.fallos).toBe(6);
+  it('con los números del capítulo falla en seis de once, que son justo los menores', () => {
+    const { fallos, izquierda, mirados } = entera(con('con-salto')).estado;
+    expect([fallos, izquierda]).toEqual([6, 6]);
+    // En esta manera de partir solo se cambian los menores.
+    expect(mirados.every(({ seCambio, fallo }) => seCambio === fallo)).toBe(true);
   });
 
   it('con la lista en orden solo falla al cambiar de menores a mayores', () => {

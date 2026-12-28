@@ -25,7 +25,8 @@ export const mesaDeLaParticion: Mesa<Configuracion, Estado, Accion, Suceso> = {
       'El adivino es un contador de dos bits. Con la lista mezclada falla la mitad de las veces, y con una en orden casi nunca.',
     ],
     omite: [
-      'Un procesador de verdad adivina mirando también lo que pasó en los saltos anteriores. Con números al azar no le sirve de nada.',
+      'Un procesador de verdad mira también lo que pasó en los saltos anteriores. Con los doce del capítulo, que van casi uno sí y uno no, podría acabar acertando. Con números al azar no le sirve de nada.',
+      'El pivote lo eliges tú, y antes de empezar se pone donde lo busca cada programa, al final o en medio. Por eso, con la lista en orden, Hoare todavía puede hacer un cambio.',
       'Los dedos de Hoare también saltan según lo que encuentran, y fallan. Aquí solo se cuentan los fallos de Lomuto.',
       'No se cuenta el tiempo. Cuántas instrucciones y cuántos fallos hay por cada mil números está medido en el capítulo.',
     ],
@@ -57,7 +58,7 @@ export const mesaDeLaParticion: Mesa<Configuracion, Estado, Accion, Suceso> = {
         correcta: ([{ estado }]) =>
           estado.fallos === 0 ? 0 : estado.fallos < 5 ? 1 : estado.fallos < estado.comparaciones ? 2 : 3,
         explicacion: ([una, otra]) =>
-          `Falla en ${una.estado.fallos}. Los menores y los mayores van mezclados, así que lo que pasó con uno no dice nada del siguiente. La que no salta no tiene nada que adivinar, y a cambio hace ${otra.estado.intercambios} intercambios donde la otra hace ${una.estado.intercambios}.`,
+          `Falla en ${una.estado.fallos}, y son justo los ${una.estado.izquierda} menores. Van casi uno sí y uno no con los mayores, y cuando llega uno el adivino ya ha vuelto a apostar que no. La que no salta no tiene nada que adivinar, y a cambio hace ${otra.estado.intercambios} intercambios donde la otra hace ${una.estado.intercambios}.`,
       },
     },
     {

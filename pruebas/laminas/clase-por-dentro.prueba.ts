@@ -6,11 +6,7 @@ import type { Solido } from '#dominio/montaje/montaje.ts';
 
 const grabado = (ejemplo: string): string =>
   readFileSync(`ejemplos/clases/${ejemplo}/resultados.json`, 'utf8').replaceAll('\\n', '\n');
-function solidos(caso: string, paso: number): readonly Solido[] {
-  const estado = estadoDelPaso(caso, paso);
-  if (estado === null) throw new RangeError(`«${caso}» no tiene un paso ${String(paso)}`);
-  return montaje(estado).solidos;
-}
+const solidos = (caso: string, paso: number): readonly Solido[] => montaje(estadoDelPaso(caso, paso)).solidos;
 const escrito = (caso: string, paso: number, cual: string): string =>
   (solidos(caso, paso).find(({ id }) => id === cual)?.impresos ?? []).map(({ texto }) => texto).join(' ');
 /** Los trece bytes que son de algún miembro, como los escribe `mirar`. */

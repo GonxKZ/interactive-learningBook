@@ -79,7 +79,7 @@ function contarFallo(fallo: Fallo): string {
     case 'atomo-sin-partes':
       return `A ${enCodigo(fallo.orden)} le llega ${enCodigo(fallo.atomo)}, que es un átomo y no tiene partes. Aquí se para.`;
     case 'faltan-valores':
-      return `La función pide ${cuantos(fallo.nombres)}, y le llegan ${fallo.valores === 1 ? 'uno' : fallo.valores}. Aquí se para.`;
+      return `La función pide ${cuantos(fallo.nombres)}, y ${fallo.valores === 0 ? 'no le llega ninguno' : `le llegan ${fallo.valores === 1 ? 'uno' : String(fallo.valores)}`}. Aquí se para.`;
     case 'no-es-una-funcion':
       return `Se quiere usar ${enCodigo(escribir(fallo.expresion))} como función, y no lo es. Aquí se para.`;
     case 'mal-escrita':
@@ -88,6 +88,8 @@ function contarFallo(fallo: Fallo): string {
       return 'No se cumple ninguna de las condiciones, y no hay nada que devolver. Aquí se para.';
     case 'demasiado-largo':
       return 'Son demasiados pasos para verlos aquí, y puede que no acabe nunca.';
+    case 'demasiado-grande':
+      return 'El valor ha crecido tanto que ya no cabe en la página. Aquí se para.';
   }
 }
 

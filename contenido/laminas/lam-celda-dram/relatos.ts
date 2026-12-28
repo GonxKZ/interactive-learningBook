@@ -122,7 +122,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Cuándo se puede cerrar',
         parrafos: [
-          'A los 35 ns de abrirlo, que es cuando el condensador vuelve a estar entero,{salp figura 4, p. 3} aunque el bit se pueda usar desde los 15. [Si se cierra entonces](caso:cerrar-pronto), la lectura sale bien y la celda se queda a medio llenar, con menos carga para llegar al refresco.{latencia §6.1, p. 10}',
+          'A los 35 ns de abrirlo, que es cuando el condensador vuelve a estar entero,{salp figura 4, p. 3} aunque el bit se pueda usar desde los 15. [Si se cierra a los 15](caso:cerrar-pronto), la lectura sale bien y la celda se queda a medio llenar, con menos carga para llegar al refresco.{latencia §6.1, p. 10}',
           'En la práctica sobra algo. Con unos cuantos módulos de los tres fabricantes principales se probó a cerrar a los 22,5 ns y esperar 64 ms, y no hubo ni un error.{latencia §6.2, pp. 10-11}',
         ],
       },
@@ -151,7 +151,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Se abre la fila entera',
         parrafos: [
-          'No hay manera de abrir una celda sola. Al subir este cable conducen los 8192 transistores de la fila, y sus 8192 condensadores se quedan a medias aunque solo se quiera leer uno. De ahí que [escribir un bit](caso:escribir) empiece por leerlos todos, porque los otros 8191 también se han descargado y alguien tiene que reponerlos.',
+          'Al subir este cable conducen los 8192 transistores de la fila, y sus 8192 condensadores se quedan a medias aunque solo se quiera leer uno. De ahí que [escribir un bit](caso:escribir) empiece por leerlos todos, porque los otros 8191 también se han descargado y alguien tiene que reponerlos.',
         ],
       },
       {
@@ -299,7 +299,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Con un golpe no pasa nada',
         parrafos: [
-          'Cada vez que el cable sube o baja, algunas celdas de las filas vecinas pierden un poco más de carga de la que perderían solas,{rowhammer §3, p. 3} tan poca que [con una vez](caso:golpear) no se nota. En la peor de las que se probaron hicieron falta 139 000 aperturas.{rowhammer §6.2, p. 7} Si de 30 000 electrones tienen que irse 15 000, sale a uno cada nueve golpes.',
+          'Cada vez que el cable sube o baja, algunas celdas de las filas vecinas pierden algo más de carga de la que se les iría solas,{rowhammer §3, p. 3} aunque [con una vez](caso:golpear) no se nota. En la peor de las que se probaron hicieron falta 139 000 aperturas.{rowhammer §6.2, p. 7} Si de 30 000 electrones tienen que irse 15 000, sale a uno cada nueve golpes.',
         ],
       },
       {
@@ -324,7 +324,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Y el refresco, ¿no lo arregla?',
         parrafos: [
-          'Llega tarde. La celda está a 0,70 V, el [amplificador](amplificador) lee un 0, que es lo que hay, y lo escribe entero. Cada parte ha hecho lo que tenía que hacer, y el bit ha cambiado.',
+          'Llega tarde. La celda está a 0,70 V, el [amplificador](amplificador) lee un 0, que es lo que hay, y lo escribe entero.',
         ],
       },
     ],
@@ -334,14 +334,13 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Cuatro de sus seis transistores forman el [anillo](anillo), que es donde está el bit, y los otros dos son [las puertas](accesos).{drepper §2.1.1 y figura 2.4, p. 5} A cambio de gastar tantos, no le hace falta precarga a la mitad, ni refresco, ni nadie que vuelva a escribir el bit después de leerlo.',
-          'Con celdas así se hacen las cachés. Cómo se llega a una, desde un solo inversor, se cuenta en «Circuitos que recuerdan».',
+          'Cuatro de sus seis transistores forman el [anillo](anillo), que es donde está el bit, y los otros dos son [las puertas](accesos).{drepper §2.1.1 y figura 2.4, p. 5} A cambio de gastar tantos se basta sola, y con celdas así se hacen las cachés. Cómo se llega a una, desde un solo inversor, se cuenta en «Circuitos que recuerdan».',
         ],
       },
       {
-        titulo: 'Se basta sola',
+        titulo: 'Al leerla empuja ella',
         parrafos: [
-          'Mientras tenga corriente aguanta sin que nadie la repase. Se deja elegir por su línea de palabra, como la otra, pero al leerla empuja ella misma, y al cerrarla [sigue teniendo lo que tenía](caso:leer-las-dos).',
+          'Se deja elegir por su línea de palabra, como la otra, pero quien mueve la línea de bit es ella, y al cerrarla [sigue teniendo lo que tenía](caso:leer-las-dos). Por eso no hace falta ni la precarga a la mitad ni que nadie vuelva a escribir el bit, y mientras tenga corriente tampoco hay que refrescarla.',
           'En una caché también hay amplificadores al final de las columnas.{clase diapositiva 123} Están para enterarse antes, sin esperar a que la línea baje del todo, y no tienen que devolver nada.',
         ],
       },

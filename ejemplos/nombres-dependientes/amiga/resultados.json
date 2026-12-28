@@ -1,0 +1,78 @@
+{
+  "id": "nombres-dependientes/amiga",
+  "huella": "082ea1c8f5ad3737891d62a889b66a7ddc643b669205532bbb92978c8d9c010d",
+  "huellas": {
+    "manifiesto": "bea1ecb9b73f5525536e798e7993bca0a9021a73b5d94d3d59d5750c035bd0a9",
+    "archivos": [
+      {
+        "nombre": "repetir.cpp",
+        "huella": "fc42143a60ec07bb48ba2ad0775b9c4e568082324cac222e3f0aedb2bda86679"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-28T10:13:59.093Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "amiga",
+      "orden": "g++ -std=c++23 -Wall -Wextra repetir.cpp -o repetir && ./repetir",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "(3, 4)\n(3, 4)\n",
+      "errores": ""
+    },
+    {
+      "id": "amiga-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra repetir.cpp -o repetir && ./repetir",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "(3, 4)\n(3, 4)\n",
+      "errores": ""
+    },
+    {
+      "id": "apellido",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DAPELLIDO -c repetir.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "repetir.cpp: In function ‘int main()’:\nrepetir.cpp:19:10: error: ‘repetir’ is not a member of ‘geo’\n   19 |     geo::repetir(p, 1);\n      |          ^~~~~~~\n"
+    },
+    {
+      "id": "apellido-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -DAPELLIDO -c repetir.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "repetir.cpp:19:10: error: no member named 'repetir' in namespace 'geo'\n   19 |     geo::repetir(p, 1);\n      |          ^~~~~~~\n1 error generated.\n"
+    },
+    {
+      "id": "fuera",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DAPELLIDO -DFUERA repetir.cpp -o repetir && ./repetir",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "(3, 4)\n(3, 4)\n(3, 4)\n",
+      "errores": ""
+    },
+    {
+      "id": "llaves",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DLLAVES -c repetir.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "repetir.cpp: In function ‘int main()’:\nrepetir.cpp:22:5: error: ‘repetir’ was not declared in this scope\n   22 |     repetir({3, 4}, 1);\n      |     ^~~~~~~\n"
+    },
+    {
+      "id": "llaves-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -DLLAVES -c repetir.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "repetir.cpp:22:5: error: use of undeclared identifier 'repetir'\n   22 |     repetir({3, 4}, 1);\n      |     ^~~~~~~\n1 error generated.\n"
+    }
+  ]
+}

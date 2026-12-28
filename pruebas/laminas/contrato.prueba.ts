@@ -24,7 +24,6 @@ const montadas = Object.entries(montajes).map(([ruta, modulo]) => ({
  * bueno, así que quien añada otro tiene que escribirlo también aquí, donde se ve al revisar.
  */
 const SIN_CAMBIO = [
-  'lam-celda-dram/comparar',
   'lam-mesh-dos-paginas-en-una/leer-a-leo',
   'lam-organizacion-de-la-dram/bajar',
   'lam-que-ve-cada-detector/los-que-pasan',

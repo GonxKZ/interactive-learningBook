@@ -57,6 +57,19 @@
     white-space: pre-wrap;
   }
 
+    /* En media hoja, que `String::from("sol");` quepa en su renglón sin dejar el punto y coma solo en el siguiente. */
+  @container vista (max-width: 15rem) {
+    .duenos__linea {
+      column-gap: var(--e1);
+      padding-inline-end: 0;
+    }
+
+    .duenos__linea > code {
+      padding-inline-start: 1ch;
+      text-indent: -1ch;
+    }
+  }
+
   .duenos__linea[data-actual] {
     border-color: var(--acento);
     background: var(--acento-suave);
@@ -309,20 +322,35 @@
     font-style: italic;
   }
 
+    /* En un teléfono van tres por fila, y así se ven a la vez las variables y los destruidos. De qué función es cada una ya
+     se ve en su carril. */
+  @container vista (max-width: 24rem) {
+    .duenos__ahora {
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 5.25rem), 1fr));
+      column-gap: var(--e1);
+    }
+
+    .duenos__duena > small {
+      display: none;
+    }
+  }
+
   .duenos__destruido > i {
     font-size: var(--letra-chica);
     font-style: normal;
   }
 
+
   .duenos__valor {
     display: inline-flex;
     align-items: center;
-    min-inline-size: var(--dedo);
+        min-inline-size: var(--dedo);
     min-block-size: var(--dedo);
     padding: 0 0.25rem;
     overflow: clip;
     white-space: pre;
   }
+
 
   .duenos__destruido .duenos__valor {
     border-style: dashed;

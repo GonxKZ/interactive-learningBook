@@ -17,7 +17,7 @@ test.afterAll(async () => {
 });
 
 const abrir = (page: Page, escena: string, ancho: number): Promise<Locator> =>
-  abrirEscena(page, `${sitio?.url ?? ''}/mesa/ins-dueno-y-movimientos`, escena, ancho);
+  abrirEscena(page, `${sitio?.url ?? ''}mesa/ins-dueno-y-movimientos`, escena, ancho);
 const alto = (mesa: Locator): Promise<number> =>
   mesa
     .locator('.formas')

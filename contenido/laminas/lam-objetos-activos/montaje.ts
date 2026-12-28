@@ -235,10 +235,13 @@ function deLaRadio(estado: Estado): readonly Solido[] {
   ];
 }
 
+/** Los dos que avisan a la vez. El de cada milisegundo no tiene que ver. */
+const LOS_DOS = ['conversion-lista', 'letra-enviada'];
+
 /** Los tres circuitos y el recado que deja cada uno. */
 function circuitos(estado: Estado): readonly Solido[] {
   const { colas, enciende } = estado;
-  const todos = enciende === 'interrupciones';
+  const aLaVez = enciende === 'interrupciones';
   const uno = (
     pieza: string,
     x: number,
@@ -246,7 +249,7 @@ function circuitos(estado: Estado): readonly Solido[] {
     haciaCola: readonly Puesto[],
     recado: string,
   ): readonly Solido[] => {
-    const suya = luzDe(estado, pieza) || (todos ? 0.5 : 0);
+    const suya = luzDe(estado, pieza) || (aLaVez && LOS_DOS.includes(pieza) ? 0.65 : 0);
     return [
       caja(`${pieza}/placa`, pieza, [x, 0, CIRCUITOS], [9.4, 0.45, 2.6], 'laca', {
         tono: -0.25,

@@ -2,7 +2,17 @@ import { readFileSync } from 'node:fs';
 import { fc, test } from '@fast-check/vitest';
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
-import { alternativas, buscar, iniciar, losDatos, losInstantes, reducir, vaDelante } from './busqueda.ts';
+import {
+  alternativas,
+  buscar,
+  comoVa,
+  iniciar,
+  losDatos,
+  losInstantes,
+  quienVaDelante,
+  reducir,
+  vaDelante,
+} from './busqueda.ts';
 import type { Estado } from './busqueda.ts';
 import { corta, leerHistoria } from './historia.ts';
 import type { Operacion } from './historia.ts';
@@ -65,6 +75,14 @@ describe('lo que dice de las historias del capítulo', () => {
   });
 });
 
+it('cuando no hay ningún orden se queda a la vista la razón', () => {
+  const estado = con('ana  x=1----------------\nbea     x?1--\ncaro           x?0--');
+  expect(estado.hayOrden).toBe(false);
+  // Ni Ana ni Bea pueden ser la primera, y Caro va detrás de Bea.
+  expect([0, 1, 2].map((cual) => comoVa(estado, cual))).toEqual(['descartada', 'descartada', 'va-detras']);
+  expect(quienVaDelante(estado, 2)?.quien).toBe('Bea');
+});
+
 describe('quien lee puede elegir', () => {
   const inicial = (): Estado => {
     const texto = 'ana  x=1-------\nbea     x?0--';
@@ -97,6 +115,9 @@ describe('leer lo que se escribe', () => {
     ['ana  x1--', '«x1--» no se entiende'],
     ['ana  x=1', '«x=1» no se entiende'],
     ['lucia x=1--', 'cuatro letras'],
+    ['  ana  x=1--', 'delante de «ana» sobra sitio'],
+    ['ana  x=12--', 'una sola cifra'],
+    ['ana  X=1--', 'una letra minúscula'],
     ['ana x=1--', 'sexta letra'],
     ['ana  x=1--\nana  x=2--', 'dos líneas de Ana'],
     ['ana  x=1--\nbea  x=1--\ncaro x=1--\ndani x=1--\neva  x=1--', 'cuatro personas'],

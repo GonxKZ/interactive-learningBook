@@ -83,7 +83,7 @@
     color: var(--sobre-acento);
   }
 
-  .historia__barra:is([data-va='va-detras'], [data-va='sobra']) {
+  .historia__barra[data-va='va-detras'] {
     border-color: var(--linea-firme);
     background: var(--papel-hundido);
     color: var(--tinta-secundaria);
@@ -127,8 +127,25 @@
     vector-effect: non-scaling-stroke;
   }
 
+  .historia__gente path[data-espera] {
+    stroke: var(--tinta-secundaria);
+    stroke-width: 1.25;
+  }
+
   .historia__gente path[data-sin-reloj] {
     stroke-dasharray: 4 2;
+  }
+
+  /* La punta de la que espera, en el principio de su barra. */
+  .historia__gente > div > i[data-espera] {
+    translate: -100% -50%;
+    inline-size: 0;
+    block-size: 0;
+    border: 0.25rem solid transparent;
+    border-inline: 0.4375rem solid var(--tinta-secundaria);
+    border-inline-end: 0;
+    border-radius: 0;
+    background: none;
   }
 
   /* — El orden y la copia —————————————————————————————————————————————————————— */

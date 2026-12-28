@@ -97,7 +97,10 @@ const lasQueFaltan = ({ historia, puestas }: Pick<Estado, 'historia' | 'puestas'
     .toSorted((una, otra) => (historia[una]?.pide ?? 0) - (historia[otra]?.pide ?? 0));
 
 /** La que tiene que ir delante de esta y todavía no tiene sitio. */
-function quienVaDelante(estado: Estado, cual: number): Operacion | null {
+export function quienVaDelante(
+  estado: Pick<Estado, 'historia' | 'puestas' | 'conReloj'>,
+  cual: number,
+): Operacion | null {
   const { historia, conReloj } = estado;
   const esta = historia[cual];
   if (esta === undefined) return null;
@@ -187,13 +190,9 @@ function quitar(estado: Estado): Paso {
   });
 }
 
-/** Cómo está una operación en la búsqueda. */
-export function comoVa(
-  estado: Estado,
-  cual: number,
-): 'puesta' | 'descartada' | 'puede' | 'va-detras' | 'sobra' {
+/** Cómo está una operación en la búsqueda. Cuando no hay ningún orden se quedan como estaban, que es la razón. */
+export function comoVa(estado: Estado, cual: number): 'puesta' | 'descartada' | 'puede' | 'va-detras' {
   if (estado.puestas.includes(cual)) return 'puesta';
-  if (estado.hayOrden !== null) return 'sobra';
   if (estado.descartadas.at(-1)?.includes(cual) === true) return 'descartada';
   return lasQuePueden(estado).includes(cual) ? 'puede' : 'va-detras';
 }

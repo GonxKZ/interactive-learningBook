@@ -9,6 +9,7 @@ import {
   comoVa,
   losDatos,
   losInstantes,
+  quienVaDelante,
 } from '#dominio/instrumentos/ins-historias-linealizables/busqueda.ts';
 import type { Configuracion } from '#dominio/instrumentos/ins-historias-linealizables/busqueda.ts';
 import {
@@ -25,7 +26,7 @@ import { registrarVista } from '#ui/laboratorio/vista.ts';
 import type { PropsDeVista } from '#ui/laboratorio/vista.ts';
 import type { Medidas } from '../formas/comun.ts';
 import { Dibujo } from '../formas/Dibujo.tsx';
-import { hilo } from './trazado.ts';
+import { espera, hilo } from './trazado.ts';
 import { viajes } from './viajes.ts';
 
 type Props = PropsDeVista<typeof mesaDeLasHistorias>;
@@ -77,10 +78,30 @@ function losHilos(estado: Props['estado'], personas: readonly string[]) {
   });
 }
 
+/** De la que ya había acabado a la que tiene que esperarla. El hueco que hay entre las dos es la razón. */
+function lasEsperas(estado: Props['estado'], personas: readonly string[]) {
+  const { historia } = estado;
+  const largo = largoDe(historia);
+  return historia.flatMap((operacion, cual) => {
+    const antes = comoVa(estado, cual) === 'va-detras' ? quienVaDelante(estado, cual) : null;
+    if (antes === null) return [];
+    return [
+      {
+        cual,
+        acaba: (100 * (antes.recibe + 1)) / largo,
+        empieza: (100 * operacion.pide) / largo,
+        deFila: personas.indexOf(antes.quien),
+        aFila: personas.indexOf(operacion.quien),
+      },
+    ];
+  });
+}
+
 function Gente({ estado, pieza }: Con) {
   const { historia, conReloj } = estado;
   const personas = [...new Set(historia.map(({ quien }) => quien))];
   const hilos = losHilos(estado, personas);
+  const esperas = lasEsperas(estado, personas);
   return (
     <div className="historia__gente" {...pieza('historia')}>
       <ul>
@@ -91,6 +112,9 @@ function Gente({ estado, pieza }: Con) {
       </ul>
       <div>
         <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+          {esperas.map((una) => (
+            <path key={`espera-${una.cual}`} data-espera="" d={espera({ ...una, filas: personas.length })} />
+          ))}
           {hilos.map((uno) => (
             <path key={uno.cual} data-sin-reloj={uno.baja ? undefined : ''} d={hilo(uno)} />
           ))}
@@ -104,6 +128,10 @@ function Gente({ estado, pieza }: Con) {
             )}
           </p>
         ))}
+        {esperas.map(({ cual, empieza, aFila }) => {
+          const sitio: Medidas = { '--x': empieza / 100, '--fila-de': aFila + 0.5 };
+          return <i key={`espera-${cual}`} data-espera="" style={sitio} aria-hidden />;
+        })}
         {hilos.map(({ cual, desde, fila }) => {
           const sitio: Medidas = { '--x': desde / 100, '--fila-de': fila + 1 };
           return <i key={cual} style={sitio} aria-hidden />;

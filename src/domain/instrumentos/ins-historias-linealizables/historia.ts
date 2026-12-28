@@ -22,7 +22,9 @@ const conMayuscula = (nombre: string): string => `${nombre.charAt(0).toUpperCase
 /** Las operaciones de una línea, o por qué no se entiende. */
 function deLaLinea(linea: string): readonly Operacion[] | string {
   const [nombre = ''] = linea.trim().split(' ');
-  if (!/^\p{L}{1,4}$/u.test(nombre) || linea.startsWith(' '))
+  if (linea.startsWith(' '))
+    return `Delante de «${nombre}» sobra sitio. El nombre empieza en la primera letra.`;
+  if (!/^\p{L}{1,4}$/u.test(nombre))
     return `Cada línea empieza por un nombre de cuatro letras como mucho, y «${nombre}» no vale.`;
   if (linea.slice(nombre.length, MARGEN).trim() !== '')
     return `El dibujo de ${conMayuscula(nombre)} tiene que empezar en la sexta letra, para que se vea qué se cruza.`;
@@ -32,7 +34,7 @@ function deLaLinea(linea: string): readonly Operacion[] | string {
     if (trozo !== '') {
       const [, dato, signo, valor] = /^([a-z])([=?])(\d)-+$/.exec(trozo) ?? [];
       if (dato === undefined || valor === undefined)
-        return `«${trozo}» no se entiende. Se escribe \`x=1--\` o \`x?1--\`, con un guion por lo menos, que es lo que tarda.`;
+        return `«${trozo}» no se entiende. Se escribe \`x=1--\` o \`x?1--\`: una letra minúscula, una sola cifra y los guiones que tarde, uno por lo menos.`;
       operaciones.push({
         quien: conMayuscula(nombre),
         pide: sitio,

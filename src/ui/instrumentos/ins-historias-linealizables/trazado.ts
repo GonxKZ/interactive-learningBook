@@ -19,3 +19,17 @@ export function hilo({ desde, fila, filas, hacia, baja }: Hilo): string {
   const sale = (100 * (fila + 1)) / alto;
   return `M${desde} ${sale}${baja ? `V${(100 * filas) / alto}` : ''}L${hacia} 100`;
 }
+
+interface Espera {
+  readonly acaba: number;
+  readonly empieza: number;
+  readonly deFila: number;
+  readonly aFila: number;
+  readonly filas: number;
+}
+
+/** Del final de una barra al principio de otra. */
+export function espera({ acaba, empieza, deFila, aFila, filas }: Espera): string {
+  const y = (fila: number): number => (100 * (fila + 0.5)) / (filas + HUECO);
+  return `M${acaba} ${y(deFila)}L${empieza} ${y(aFila)}`;
+}

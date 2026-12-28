@@ -18,10 +18,9 @@ const cifra = (nombre: string, valor: string): Cifra => ({ nombre, valor, catego
 function valorDe(estado: Estado, cual: number): string {
   return {
     puesta: `la ${estado.puestas.indexOf(cual) + 1}.ª`,
-    descartada: 'ahora no vale',
+    descartada: estado.puestas.length === 0 ? 'no puede ser la primera' : 'ahora no vale',
     puede: 'puede ir ahora',
     'va-detras': 'va detrás de otra que falta',
-    sobra: 'sin sitio',
   }[comoVa(estado, cual)];
 }
 

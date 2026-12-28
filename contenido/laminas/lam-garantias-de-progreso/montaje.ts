@@ -28,9 +28,9 @@ const CAJA = { alto: 0.95, fondo: 11.4 } as const;
 const LARGO = PROMESAS.length * ASOMA + 1.2;
 const DERECHA = LARGO / 2;
 const ENTRE_HILOS = 3.05;
-const CARRETE = { ancho: 2.4, alto: 1.7 } as const;
-/** Un cartel recogido está en el suelo. Quien acaba lo sube más que nadie. */
-const CARTEL = { ancho: 2.95, alto: 1.4, sube: 1.5, acaba: 2.7 } as const;
+const CARRETE = { ancho: 2.65, alto: 1.7 } as const;
+/** Un cartel recogido está en el suelo. El de un hilo tumbado va más alto, o lo taparía, y quien acaba lo sube más que nadie. */
+const CARTEL = { ancho: 2.95, alto: 1.4, sube: 1.5, tumbado: 2.1, acaba: 2.7, cuerpo: 1.08 } as const;
 /** Desde el centro de la caja, a lo hondo. */
 const Z = { carteles: -3.9, hilos: -1.7, letreros: 9.3 } as const;
 /** Lo que sube cada caja al sacarlas. */
@@ -41,8 +41,14 @@ const sueloDe = (cual: number): number => (cual + 1) * PARED;
 const centroDe = (cual: number): number => izquierdaDe(cual) + (ASOMA + 0.3) / 2;
 const hiloEn = (hilo: Hilo): number => (HILOS.indexOf(hilo) - 1) * ENTRE_HILOS;
 
-/** El contador y su placa se apoyan en cuesta contra la pared de delante, que en cada caja está un poco más atrás. */
-const COMPARTEN = { grueso: 0.5, fondo: 2, hueco: 0.25, placa: 4.35, cuenta: 4.15 } as const;
+/**
+ * El contador y su placa se apoyan en cuesta contra la pared de delante, que en cada caja está un poco más atrás. De los
+ * dos, el ancho y el cuerpo de la letra. En las dos cajas de dentro no hay placa, y como quedan más lejos el contador es
+ * mayor.
+ */
+const COMPARTEN = { grueso: 0.5, fondo: 2, hueco: 0.12 } as const;
+const PLACA = [4.6, 1.34] as const;
+const CONTADOR = { conPlaca: [4.35, 1.34], solo: [4.9, 1.44] } as const;
 const apoyoDe = (cual: number): number => CAJA.fondo / 2 - cual * HOLGURA - PARED - 0.8;
 
 /* ---- Una caja ---- */
@@ -83,7 +89,7 @@ const loDeTodos = (
   pieza: string,
   dice: string,
   [x, cual]: readonly [x: number, cual: number],
-  ancho: number,
+  [ancho, cuerpo]: readonly [ancho: number, cuerpo: number],
   { material, tinta, ...mas }: Mas & Pick<Solido, 'material'> & { readonly tinta: 'tinta' | 'claro' },
 ): Solido =>
   enCuesta(
@@ -93,9 +99,16 @@ const loDeTodos = (
       [x, sueloDe(cual) + 0.4, apoyoDe(cual)],
       [ancho, COMPARTEN.grueso, COMPARTEN.fondo],
       material,
-      { impresos: [letra(dice, 1.2, [0, 0], { letra: 'interfaz', tinta })], ...mas },
+      { impresos: [letra(dice, cuerpo, [0, 0], { letra: 'interfaz', tinta })], ...mas },
     ),
   );
+
+/** A qué altura lleva su cartel un hilo. */
+function alturaDe(dice: string, parado: boolean): number {
+  if (dice === '') return 0;
+  if (dice === 'acaba') return CARTEL.acaba;
+  return parado ? CARTEL.tumbado : CARTEL.sube;
+}
 
 function laCaja({ cuenta, placa, loTiene, dicen, parados, luces }: Caja, cual: number): readonly Solido[] {
   const { id, nombre } = PROMESAS[cual] ?? PROMESAS[0];
@@ -104,18 +117,19 @@ function laCaja({ cuenta, placa, loTiene, dicen, parados, luces }: Caja, cual: n
   const x = centroDe(cual);
   const suelo = sueloDe(cual);
   // Con placa, el contador se corre a la derecha para dejarle sitio.
-  const xCuenta = placa === null ? x : x + (COMPARTEN.placa + COMPARTEN.hueco) / 2;
-  const xPlaca = x - (COMPARTEN.cuenta + COMPARTEN.hueco) / 2;
+  const contador = CONTADOR[placa === null ? 'solo' : 'conPlaca'];
+  const xCuenta = placa === null ? x : x + (PLACA[0] + COMPARTEN.hueco) / 2;
+  const xPlaca = x - (CONTADOR.conPlaca[0] + COMPARTEN.hueco) / 2;
   return [
     ...lasParedes(cual, izquierdaDe(cual), DERECHA - cual * HOLGURA, id, mas),
-    loDeTodos(`cuenta-${String(cual)}`, id, `cuenta ${String(cuenta)}`, [xCuenta, cual], COMPARTEN.cuenta, {
+    loDeTodos(`cuenta-${String(cual)}`, id, `cuenta ${String(cuenta)}`, [xCuenta, cual], contador, {
       ...{ material: 'resina', tinta: 'claro', luz: luzDe('cuenta') },
       ...mas,
     }),
     ...(placa === null
       ? []
       : [
-          loDeTodos(`placa-${String(cual)}`, id, placa, [xPlaca, cual], COMPARTEN.placa, {
+          loDeTodos(`placa-${String(cual)}`, id, placa, [xPlaca, cual], PLACA, {
             ...{ material: cual === 0 ? 'oro' : 'papel', tinta: 'tinta', luz: luzDe('placa') },
             ...mas,
           }),
@@ -125,7 +139,7 @@ function laCaja({ cuenta, placa, loTiene, dicen, parados, luces }: Caja, cual: n
       const parado = parados.includes(hilo);
       const dice = dicen[hilo];
       const sitio: V3 = [x + hiloEn(hilo), suelo, Z.hilos];
-      const sube = dice === '' ? 0 : CARTEL[dice === 'acaba' ? 'acaba' : 'sube'];
+      const sube = alturaDe(dice, parado);
       const tiene = loTiene === hilo;
       return [
         ...carrete(
@@ -133,7 +147,7 @@ function laCaja({ cuenta, placa, loTiene, dicen, parados, luces }: Caja, cual: n
           id,
           hilo,
           sitio,
-          { ...CARRETE, cuerpo: 1.75, tumbado: parado },
+          { ...CARRETE, cuerpo: 2.42, tumbado: parado },
           { ...(parado && { tono: -0.3 }), luz: luzDe(hilo), ...mas },
         ),
         ...(cual > 0
@@ -141,9 +155,10 @@ function laCaja({ cuenta, placa, loTiene, dicen, parados, luces }: Caja, cual: n
           : flecha(
               `cordel-${suyo}`,
               id,
+              // Tumbado, sale por debajo de su letra.
               [
-                sitio[0] + (parado ? 0.8 : 0),
-                suelo + (parado ? 0.5 : 1.2),
+                sitio[0],
+                suelo + (parado ? 0.2 : 1.2),
                 Z.hilos + (parado ? CARRETE.alto : CARRETE.ancho) / 2 - 0.1,
               ],
               [xPlaca + hiloEn(hilo) * 0.4, suelo + 1.75, apoyoDe(cual) - 1.65],
@@ -158,7 +173,7 @@ function laCaja({ cuenta, placa, loTiene, dicen, parados, luces }: Caja, cual: n
           'papel',
           {
             renglones: [dice],
-            ...{ cuerpo: 1.15, letra: 'interfaz', echada: 20 },
+            ...{ cuerpo: CARTEL.cuerpo, letra: 'interfaz', echada: 20 },
             luz: luzDe(hilo),
             ...mas,
           },

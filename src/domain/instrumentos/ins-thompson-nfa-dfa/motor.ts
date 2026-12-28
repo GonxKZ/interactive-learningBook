@@ -384,25 +384,26 @@ function describir(accion: Accion, estado: Estado): string {
     : `Mira adónde se va desde ${nombreDeFila(falta.fila)} con \`${clases[falta.clase]?.escrita ?? ''}\``;
 }
 
+function alMontar({ expresion, entra, sale }: Trozo): string {
+  const escrita = `\`${escribirExpresion(expresion)}\``;
+  switch (expresion.clase) {
+    case 'vacia':
+      return `Para saltarse algo, un paso libre del ${String(entra)} al ${String(sale)}.`;
+    case 'letra':
+      return `Para ${escrita}, dos estados. Del ${String(entra)} al ${String(sale)} solo se pasa leyendo.`;
+    case 'seguidas':
+      return `Para ${escrita}, la salida de lo primero se une con la entrada de lo segundo.`;
+    case 'una-u-otra':
+      return `Para ${escrita}, el ${String(entra)} abre un camino a cada lado, y se juntan en el ${String(sale)}.`;
+    case 'repetida':
+      return `Para ${escrita}, cuatro pasos libres. Uno de ellos vuelve atrás y da otra vuelta.`;
+  }
+}
+
 function narrar(suceso: Suceso): string {
   switch (suceso.tipo) {
-    case 'monta': {
-      const { expresion, entra, sale } = suceso.trozo;
-      const escrita = `\`${escribirExpresion(expresion)}\``;
-      switch (expresion.clase) {
-        case 'vacia':
-          return `Para saltarse algo, un paso libre del ${String(entra)} al ${String(sale)}.`;
-        case 'letra':
-          return `Para ${escrita}, dos estados. Del ${String(entra)} al ${String(sale)} solo se pasa leyendo.`;
-        case 'seguidas':
-          return `Para ${escrita}, la salida de lo primero se une con la entrada de lo segundo.`;
-        case 'una-u-otra':
-          return `Para ${escrita}, el ${String(entra)} abre un camino a cada lado, y se juntan en el ${String(sale)}.`;
-        case 'repetida':
-          return `Para ${escrita}, cuatro pasos libres. Uno de ellos vuelve atrás y da otra vuelta.`;
-      }
-      break;
-    }
+    case 'monta':
+      return alMontar(suceso.trozo);
     case 'empieza':
       return `Sin leer nada se puede estar en ${plural(suceso.cuantos, 'estado', 'estados')}. Esa lista es la fila A.`;
     case 'lee': {

@@ -10,7 +10,7 @@ import {
 import type { Arbol, Frase } from '#dominio/instrumentos/ins-dos-arboles-para-una-frase/cuentas.ts';
 import { mesaDeDosArboles } from '#dominio/instrumentos/ins-dos-arboles-para-una-frase/instrumento.ts';
 import { cuantosHay, deCuenta, deHecho } from '#dominio/instrumentos/ins-dos-arboles-para-una-frase/motor.ts';
-import type { Configuracion } from '#dominio/instrumentos/ins-dos-arboles-para-una-frase/motor.ts';
+import type { Accion, Configuracion } from '#dominio/instrumentos/ins-dos-arboles-para-una-frase/motor.ts';
 import { Dibujo, Zona } from '#ui/instrumentos/formas/Dibujo.tsx';
 import type { Medidas } from '#ui/instrumentos/formas/comun.ts';
 import { registrarVista } from '#ui/laboratorio/vista.ts';
@@ -201,5 +201,5 @@ export default registrarVista(mesaDeDosArboles, {
   Vista,
   ajustes,
   ajustables: ['un-operador-mas'],
-  acciones: ({ arbol }) => (arbol.clase === 'abierto' ? [] : [{ tipo: 'otro' }]),
+  acciones: ({ arbol }): readonly Accion[] => (arbol.clase === 'abierto' ? [] : [{ tipo: 'otro' }]),
 });

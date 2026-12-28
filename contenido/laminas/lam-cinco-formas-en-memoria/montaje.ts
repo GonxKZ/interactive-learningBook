@@ -342,8 +342,8 @@ function bloque(
 }
 const delDato = (dato: Dato): Bloque => ({ texto: dato, ...DATOS[dato] });
 const PROPIO = { material: 'laca', tono: 0.2 } as const;
-/** Lo que sube un bloque que hay que leer. */
-const AL_LEERLO = 1.5;
+/** Lo que sube un bloque que hay que leer. Con más, taparía la letra de la fila de atrás. */
+const AL_LEERLO = 0.9;
 /** Lo que se lee al mover: los siete números y lo que solo tiene el molde. El identificador, el color y el bulto, no. */
 const seUsa = (dato: Dato | undefined): boolean => dato === undefined || MUEVEN.some((uno) => uno === dato);
 
@@ -628,7 +628,8 @@ function porSistemas({ sistema }: Estado): readonly Solido[] {
   const donde = (nombre: string): readonly [number, number] =>
     puestas('ecs').find(({ una }) => una.nombre === nombre && una.deChispas !== true)?.en ?? [0, 0];
   const y = SUELO + FONDO_BANDEJA + BLOQUE.alto + 0.12;
-  const detras = Z.ecs - 1.52;
+  // Por detrás va a ras de la mesa, que más alto taparía el nombre de lo que hay en el último de los arrays.
+  const [abajo, detras] = [SUELO + 0.2, Z.ecs - 1.52];
   const [hastaX, hastaZ] = donde(escribe);
   return lee.flatMap((nombre, i) => {
     const [x0, z] = donde(nombre);
@@ -642,8 +643,8 @@ function porSistemas({ sistema }: Estado): readonly Solido[] {
         ]
       : [
           [x, y, z - 0.75],
-          [x, y, detras - 0.3 * i],
-          [hasta, y, detras - 0.3 * i],
+          [x, abajo, detras - 0.3 * i],
+          [hasta, abajo, detras - 0.3 * i],
           [hasta, y, hastaZ - 0.95],
         ];
     return flechaConCodos(`lee-${nombre}`, 'ecs', puntos, { radio: 0.11 }, { luz: 0.6 });

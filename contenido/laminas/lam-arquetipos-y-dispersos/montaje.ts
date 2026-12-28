@@ -28,7 +28,7 @@ const DE: Readonly<Record<Componente, { material: Material; tono: number }>> = {
   vida: { material: 'laca', tono: 0.9 },
   dib: { material: 'papel', tono: -0.05 },
 };
-const altoDe = (componente: Componente): number => BYTES[componente] * 0.056;
+const altoDe = (componente: Componente): number => BYTES[componente] * 0.034;
 
 /** Lo que pide de cada entidad quien dibuja, y lo que pide quien mueve. */
 const PARA_DIBUJAR: readonly Componente[] = ['pos', 'dib'];
@@ -47,8 +47,8 @@ const cuerpoEn = ([x, , z]: V3, cuerpo: number): number => cuerpo / (1 + 0.024 *
 /** Lo que mide al fondo un número o una letra suelta, y el nombre de un componente. */
 const [CIFRA, NOMBRE] = [1.72, 1.35];
 const encima = { aparte: [0, 0.9, 0] } as const;
-/** Lo que sube lo que se está leyendo. */
-const AL_LEERLO = 0.7;
+/** Lo que sube lo que se está leyendo. Con más, taparía el nombre que tiene al lado. */
+const AL_LEERLO = 0.5;
 const alzado = ([x, y, z]: V3, cuanto: number): V3 => [x, y + cuanto, z];
 const TODAS = [0, 1, BARRIL, 3, TONEL, FLECHA] as const;
 
@@ -388,8 +388,8 @@ function hilosDeLosAlmacenes({
         `apunta-${String(quien)}`,
         'almacenes/lugar',
         [columna(quien), SUELO + 0.4, Z.lugar + 0.8],
-        [columna(lugar), encimaDe('vel') + 0.1 + alza, Z.vel - 0.6],
-        { tendida: mirada, arco: 0.8, radio: 0.11 },
+        [columna(lugar), encimaDe('vel') + 0.1 + alza, Z.vel - 0.9],
+        { tendida: mirada, arco: 0.45, radio: 0.11 },
         { ...encima, luz: mirada ? 0.3 : 0 },
       );
     }),

@@ -189,7 +189,7 @@ describe('lo que ocurre en los casos', () => {
         montaje({ en: estado.en, habla: estado.habla }).solidos.map((uno) => [uno.id, uno]),
       );
       const subidos = montaje(estado).solidos.filter(
-        (uno) => uno.forma === 'caja' && uno.en[1] > (quietos.get(uno.id)?.en[1] ?? Infinity) + 1,
+        (uno) => uno.forma === 'caja' && uno.en[1] > (quietos.get(uno.id)?.en[1] ?? Infinity) + 0.5,
       );
       return subidos
         .filter(({ id }) => !/\/(?:nombre|bombilla)$/u.test(id))

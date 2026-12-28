@@ -21,7 +21,11 @@ const lamina: Lamina = {
     'El árbol tiene nueve claves. Es el que sale al meter 1, 9, 2, 8, 3, 7, 4, 6 y 5, que no son las del programa que mide el nodo.',
     'No se dibujan los bytes que `malloc` pone delante de cada nodo.',
   ],
-  fuentes: [guibas('pp. 8 y 9'), sedgewick('pp. 1 a 3')],
+  fuentes: [
+    guibas('pp. 8 y 9'),
+    sedgewick('pp. 1 a 3'),
+    { recurso: '07-spec-2026-wg21-cpp26-n5050', lugar: '§23.2.7.1 y §23.4.3.1' },
+  ],
   piezas: [
     {
       id: 'nodo',
@@ -195,28 +199,187 @@ const lamina: Lamina = {
   recorridos: [
     {
       id: 'buscar',
-      titulo: 'Buscar la clave 5',
+      titulo: 'Buscar la 5',
       pasos: [
         {
           pieza: 'arbol/raiz',
-          texto: 'La 5 es mayor que la 4. Se baja a la 8, y como es menor, a la izquierda.',
+          texto: 'Se empieza por la raíz. La 5 es mayor que la 4, así que tiene que estar a la derecha.',
         },
-        { pieza: 'arbol/llena', texto: 'La 6 es mayor que 5. A la izquierda está la 5.' },
+        { pieza: 'arbol/raiz', texto: 'Es menor que la 8. Se baja por la izquierda.' },
+        { pieza: 'arbol/llena', texto: 'Y menor que la 6. Otra vez a la izquierda.' },
+        {
+          pieza: 'arbol/llena',
+          texto: 'Aquí está. Se han mirado cuatro claves, y las otras cinco no han hecho falta.',
+        },
         {
           pieza: 'nodo/pareja',
-          texto: 'Se ha pasado por cuatro nodos, y de cada uno han hecho falta la clave y un puntero.',
+          texto: 'De cada nodo se han leído la clave y uno de los dos hijos. El color no lo ha mirado nadie.',
         },
-        { pieza: 'nodo/color', texto: 'Los colores no se han mirado en ningún momento.' },
+      ],
+    },
+    {
+      id: 'buscar-una-que-no-esta',
+      titulo: 'Buscar la 10, que no está',
+      pasos: [
+        { pieza: 'arbol/raiz', texto: 'Mayor que la 4. A la derecha.' },
+        { pieza: 'arbol/raiz', texto: 'Mayor que la 8. A la derecha.' },
+        { pieza: 'arbol/suelta', texto: 'Mayor que la 9. A la derecha.' },
+        {
+          pieza: 'arbol/suelta',
+          texto:
+            'Y ahí no hay nada. Si la 10 estuviera en el árbol, sería en este hueco y en ningún otro, así que con tres claves basta para saber que no está.',
+        },
+      ],
+    },
+    {
+      id: 'la-siguiente',
+      titulo: 'Pasar de una clave a la siguiente',
+      pasos: [
+        {
+          pieza: 'nodo/derecho',
+          texto:
+            'Un iterador está en la 6. Como tiene hijo derecho, la siguiente es la menor de las que cuelgan por ahí.',
+        },
+        {
+          pieza: 'arbol/llena',
+          texto: 'Se baja a la derecha y luego a la izquierda todo lo que se pueda. Es la 7.',
+        },
+        {
+          pieza: 'nodo/padre',
+          texto:
+            'De la 7 no cuelga nada a la derecha, y toca subir. A la 6 se llega desde la derecha, así que ya había salido.',
+        },
+        {
+          pieza: 'arbol/raiz',
+          texto: 'Se sigue subiendo. A la 8 se llega desde la izquierda, y esa es la siguiente.',
+        },
+      ],
+    },
+    {
+      id: 'contar-negras',
+      titulo: 'Contar las negras de cada camino',
+      pasos: [
+        { pieza: 'arbol/suelta', texto: 'Hasta la 1 se pasa por tres claves. Dos son negras, la 4 y la 1.' },
+        { pieza: 'arbol/llena', texto: 'Hasta la 5 se pasa por cuatro. Negras, otra vez dos, la 4 y la 6.' },
+        { pieza: 'arbol/suelta', texto: 'Hasta la 9, la 4 y la 9. Se baje por donde se baje son dos.' },
       ],
     },
     {
       id: 'mismo-arbol',
       titulo: 'De rojinegro a nodos anchos',
       pasos: [
-        { pieza: 'arbol/raiz', texto: 'Mete los rojos en el nodo de su padre.' },
-        { pieza: 'ancho/arriba', texto: 'Quedan tres claves juntas y cuatro huecos entre ellas.' },
-        { pieza: 'arbol/suelta', texto: 'Una negra sola es un nodo con una clave.' },
-        { pieza: 'ancho/hojas', texto: 'Todas las hojas quedan en el segundo piso. Cada piso es un negro.' },
+        { pieza: 'arbol/raiz', texto: 'Se pone cada roja al lado de la negra de la que cuelga.' },
+        {
+          pieza: 'ancho/arriba',
+          texto:
+            'La 2, la 4 y la 8 son un solo nodo de tres claves. Entre ellas y por los lados quedan cuatro huecos.',
+        },
+        {
+          pieza: 'arbol/suelta',
+          texto: 'La 1, la 3 y la 9 no tienen rojas. Cada una es un nodo de una clave.',
+        },
+        {
+          pieza: 'ancho/hojas',
+          texto:
+            'La 6 se lleva a la 5 y a la 7. Las cuatro hojas quedan en el segundo piso, y cada piso es una negra del camino.',
+        },
+      ],
+    },
+    {
+      id: 'meter-la-10',
+      titulo: 'Meter la 10, que cabe',
+      pasos: [
+        {
+          pieza: 'arbol/suelta',
+          texto: 'Se baja como si se buscara, y se acaba en el hueco de la derecha de la 9.',
+        },
+        {
+          pieza: 'arbol/suelta',
+          texto:
+            'Ahí se cuelga, de roja. Su padre es negro, o sea que en el nodo ancho de la 9 había sitio. No hay nada que arreglar.',
+        },
+      ],
+    },
+    {
+      id: 'meter-la-5',
+      titulo: 'Meter la 5, que cabe girando',
+      pasos: [
+        {
+          pieza: 'ancho/hojas',
+          texto:
+            'Así estaba el árbol con ocho claves. A la 5 le toca ir con la 6 y la 7, que son dos y dejan sitio.',
+        },
+        {
+          pieza: 'arbol/llena',
+          texto:
+            'Se cuelga de roja debajo de la 6, que también es roja. Y las dos rojas de un nodo tienen que colgar de la de en medio.',
+        },
+        {
+          pieza: 'arbol/llena',
+          texto: 'Un giro lo arregla. La 6 sube, la 7 baja a su derecha, y se cambian los colores.',
+        },
+        {
+          pieza: 'nodo',
+          texto:
+            'En el nodo de la 6 se han escrito el color, el padre y el hijo derecho. En el dibujo de los nodos anchos no se ha movido nada.',
+        },
+      ],
+    },
+    {
+      id: 'meter-la-6',
+      titulo: 'Meter la 6, que no cabe',
+      pasos: [
+        {
+          pieza: 'ancho/hojas',
+          texto:
+            'Un paso antes, con siete claves, la hoja de en medio está llena. A la 6 le toca ir justo ahí.',
+        },
+        {
+          pieza: 'ancho/hojas',
+          texto:
+            'Son cuatro claves donde caben tres. En el otro dibujo se ven dos rojas seguidas, la 7 y la 6, y es roja también la 3, que cuelga al otro lado de la 4.',
+        },
+        {
+          pieza: 'ancho/arriba',
+          texto:
+            'Se pintan de negro la 3 y la 7, y de rojo la 4. Con eso la hoja se ha partido en dos y la 4 ha subido al nodo de arriba.',
+        },
+        {
+          pieza: 'arbol/raiz',
+          texto:
+            'Ahora las dos rojas seguidas son la 8 y la 4. Arriba había sitio, así que solo están mal puestas. Se gira dos veces y queda la 4 en medio.',
+        },
+      ],
+    },
+    {
+      id: 'quitar-la-4',
+      titulo: 'Quitar la 4, que tiene dos ramas',
+      pasos: [
+        {
+          pieza: 'arbol/raiz',
+          texto:
+            'Al irse deja un hueco, y hay dos ramas que colgar. Lo ocupa la clave que va detrás. Se busca a la derecha y luego todo a la izquierda, y es la 5.',
+        },
+        {
+          pieza: 'arbol/raiz',
+          texto:
+            'El nodo de la 5 sube entero y se pinta del color que tenía la 4. Como era roja, a ningún camino le falta una negra.',
+        },
+      ],
+    },
+    {
+      id: 'quitar-la-1',
+      titulo: 'Quitar la 1, que está sola en su nodo',
+      pasos: [
+        {
+          pieza: 'ancho/hojas',
+          texto: 'Su nodo ancho se queda sin claves. Por ese lado ya solo se pasa por una negra.',
+        },
+        {
+          pieza: 'ancho/hojas',
+          texto:
+            'Al de la 3, que está al lado, no le sobra ninguna. Entonces baja la 2 y se junta con ella. En el rojinegro son dos colores, la 2 a negra y la 3 a roja.',
+        },
       ],
     },
   ],

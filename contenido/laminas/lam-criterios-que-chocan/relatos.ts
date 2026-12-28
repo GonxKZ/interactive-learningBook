@@ -22,27 +22,27 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Lo que pedía Tony Hoare a un lenguaje en una charla de 1973: [sencillez](hoare/sencillez), [seguridad](hoare/seguridad), [traducción rápida](hoare/traduccion), [código eficiente](hoare/codigo) y [legibilidad](hoare/legibilidad).{hoare §13.3, p. 5}',
-          'Cada una es una columna. Cuando un lenguaje la cuida, sube, y cuando la sacrifica por otra cosa, baja. En su tarjeta pone lo que ha ganado o lo que ha perdido en ese caso.',
+          'En 1973 Tony Hoare dio una charla sobre cómo hacer buenos lenguajes, y la resumió en cinco cosas que hay que pedirles: [sencillez](hoare/sencillez), [seguridad](hoare/seguridad), [traducción rápida](hoare/traduccion), [código eficiente](hoare/codigo) y [legibilidad](hoare/legibilidad).{hoare §13.3, p. 5}',
+          'Cada una es una columna del dibujo. Sube cuando un lenguaje la cuida y baja cuando la sacrifica por otra cosa, y en su tarjeta pone qué ha ganado o qué ha perdido en ese caso.',
         ],
       },
       {
-        titulo: 'De dónde salen',
+        titulo: 'Todas vienen de lo que da trabajo al programar',
         parrafos: [
-          'De lo que da trabajo al programar. Hay que explicarle el programa a quien lo lea después, y de ahí viene la legibilidad. Hay que encontrar los errores, y para eso pide seguridad y no tener que esperar al compilador. La sencillez va la primera porque sin ella no se consigue ninguna de las otras.{hoare pp. 3 y 4}',
+          'Hay que explicarle el programa a quien lo lea después, y de ahí sale la legibilidad. Hay que encontrar los errores, y para eso hacen falta la seguridad y no tener que esperar al compilador. Y la sencillez va la primera porque sin ella, según él, no se consigue ninguna de las otras.{hoare pp. 3 y 4}',
         ],
       },
       {
-        titulo: 'Cuatro que se llevan bien',
+        titulo: 'Una familia bien avenida',
         parrafos: [
-          'Hoare las pide juntas porque [se ayudan](caso:la-familia-de-hoare). Un lenguaje pequeño cabe en un compilador pequeño, que va deprisa, y si va deprisa puede mirar el programa entero cada vez.',
+          'Cuatro de las cinco [se ayudan unas a otras](caso:la-familia-de-hoare). Un lenguaje pequeño cabe en un compilador pequeño, que va deprisa, y uno que va deprisa puede mirar el programa entero cada vez y encontrar más errores. Y si el programa ya traducido va sobrado, se puede gastar una parte en seguir comprobando mientras corre.',
         ],
       },
       {
-        titulo: 'Lo que no dijo',
+        titulo: 'Nueve choques',
         parrafos: [
-          'Cuál gana si dos se llevan mal. Las barras son esos choques, y hay nueve. Cada una es algo que pasó en un lenguaje, y al tocar la frase que lo cuenta se ve qué sube y qué baja.',
-          'Mirar una sola columna no sirve. El lenguaje más seguro del mundo sería uno que rechazara todos los programas.',
+          'Lo que Hoare no dice es cuál gana cuando dos se estorban, y es lo que tiene que decidir quien hace un lenguaje. Las barras del dibujo son esos choques. Cada una cuenta algo que pasó de verdad, y al tocar la frase que lo cuenta se ve qué sube y qué baja.',
+          'Fijarse en una sola columna no lleva a ninguna parte, porque el lenguaje más seguro del mundo sería uno que rechazara todos los programas.',
         ],
       },
     ],
@@ -52,27 +52,27 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Que quien usa el lenguaje se lo pueda aprender entero y recordarlo.{hoare p. 4} Es mucho pedir. No basta con que sea fácil empezar, ni con que cada uno se aprenda la parte que necesita.',
+          'Hoare pide que quien usa el lenguaje se lo pueda aprender entero y recordarlo.{hoare p. 4} Es más de lo que parece. No basta con que sea fácil empezar, ni con que cada uno se aprenda la parte que necesita y se olvide del resto.',
         ],
       },
       {
-        titulo: 'Qué pasa con la parte que no te sabes',
+        titulo: 'La parte que no te sabes',
         parrafos: [
-          'Un día te equivocas al escribir, y lo que has puesto significa algo en esa parte. Con suerte el compilador protesta, y lo hace hablando de una cosa que no has oído nunca.{hoare p. 5} Sin suerte, compila y hace otra cosa.',
+          'Un día te equivocas al escribir, y resulta que lo que has puesto significa algo en esa parte. Con suerte el compilador protesta, aunque lo hace hablando de una cosa que no has oído nunca. Sin suerte compila, y el programa hace algo que no hay manera de entender.{hoare p. 5}',
         ],
       },
       {
-        titulo: 'Con quién choca',
+        titulo: 'Por dónde se pierde',
         parrafos: [
-          'Con que [todo se pueda combinar](despues/ortogonalidad). Quitar excepciones ayuda, porque son cosas que aprender. Luego hay quien rellena huecos que nadie echaba en falta, y [aparecen los enteros complejos](caso:los-enteros-complejos).',
-          'Con que [pueda crecer](despues/crecer). Si el `+` es siempre el de los números, se lee y ya está. Si cada tipo trae el suyo, [hay que ir a mirarlo](caso:los-numeros-grandes).',
-          'Y con [la sencillez por dentro](despues/por-dentro), que se llama casi igual. Una es para quien usa el lenguaje y la otra para quien lo hace. Una alarma [en mitad de una lectura](caso:la-senal-a-mitad) le complica la vida a uno de los dos, y alguien decide a cuál.',
+          'La primera es querer que [todo se pueda combinar](despues/ortogonalidad) con todo. Empieza bien, porque cada excepción que se quita es una cosa menos que aprender, y acaba con alguien rellenando huecos que nadie echaba en falta, como [los enteros complejos](caso:los-enteros-complejos).',
+          'La segunda es dejar que [el lenguaje crezca](despues/crecer), porque mientras el `+` sea siempre el de los números se lee y ya está, pero si cada tipo puede traer el suyo [hay que ir a mirarlo](caso:los-numeros-grandes).',
+          'Y la tercera se llama casi igual que ella, [la sencillez por dentro](despues/por-dentro). Una es para quien usa el lenguaje y la otra para quien lo hace, así que cuando suena una alarma [en mitad de una lectura](caso:la-senal-a-mitad) se le complica la vida a uno de los dos, y alguien decide a cuál.',
         ],
       },
       {
-        titulo: 'Si faltara',
+        titulo: 'Por qué es la primera columna',
         parrafos: [
-          'No habría compilador pequeño ni rápido, según Hoare, y ni siquiera quien diseña el lenguaje podría saber qué consecuencias tiene lo que decide.{hoare p. 4} Por eso es la primera columna, y la [traducción](hoare/traduccion) está a su lado.',
+          'Sin sencillez no habría compilador pequeño ni rápido, y ni siquiera quien diseña el lenguaje podría saber qué consecuencias tiene lo que decide.{hoare p. 4} Las demás dependen de ella, empezando por la [traducción](hoare/traduccion), que está a su lado.',
         ],
       },
     ],
@@ -82,31 +82,33 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Que los errores se vean. Lo mejor es que los diga el compilador, antes de ejecutar nada. Los que no pueda, que salgan al ejecutar y sin costar mucho. Lo que Hoare no admite es un error que haga una cosa distinta en cada máquina, porque leyendo el programa no hay manera de entenderlo.{hoare p. 3}',
+          'Un lenguaje es seguro, para Hoare, cuando los errores se ven. Lo mejor es que los diga el compilador antes de ejecutar nada, y los que se le escapen tienen que poder descubrirse al ejecutar sin que salga caro. Lo que no admite es un error que haga una cosa distinta en cada máquina, porque ese no se entiende por mucho que se lea el programa.{hoare p. 3}',
         ],
       },
       {
-        titulo: 'Un error que no se ve',
+        titulo: 'La quinta caja de cuatro',
         parrafos: [
-          'Hay cuatro cajas y se pide la quinta. En C, [contesta 1234](caso:el-indice-de-mas), que es lo que había al lado, y el programa sigue como si nada. Cuando algo falle será en otra parte, y habrá que ir hacia atrás desde allí. Rust se para en esa línea.',
+          'Pedirla es un error, y en C la respuesta es [1234](caso:el-indice-de-mas), que es lo que había al lado en la memoria. El programa sigue como si nada, así que cuando algo falle será en otra parte, y habrá que ir hacia atrás desde allí hasta dar con esta línea, que es donde Rust se habría parado.',
         ],
       },
       {
-        titulo: 'Cuánto cuesta',
+        titulo: 'Lo que cuesta mirar el índice',
         parrafos: [
-          'En un bucle que solo lee, comprobar cada índice sube de 2,5 a 7,1 instrucciones por elemento. En uno que va de cero al final, el compilador ve que no se puede salir y [no cuesta nada](caso:el-indice-de-mas).',
+          'En un bucle que solo lee, comprobarlo cada vez sube de 2,5 a 7,1 instrucciones por elemento. No siempre se paga, porque si el bucle va de cero al final el compilador ve que no se puede salir y [quita él la comprobación](caso:el-indice-de-mas).',
+          'También hay quien deja las comprobaciones puestas mientras prueba el programa y las quita al entregarlo. A Hoare le recordaba a un aficionado a la vela que se pone el chaleco salvavidas para entrenar en tierra y se lo quita al salir al mar.{hoare p. 6}',
         ],
       },
       {
-        titulo: 'Con quién choca',
+        titulo: 'A quién le estorba',
         parrafos: [
-          'Es la que más barras tiene, cuatro. Además de con [el código](hoare/codigo), choca con [crecer](despues/crecer), porque [el tamaño de un array en su tipo](caso:el-tamano-del-array) caza errores y estorba a quien escribe una biblioteca. Con [tener una salida](despues/salida), porque [quien reparte la memoria](caso:el-repartidor-de-memoria) necesita saltarse los tipos. Y con [la comodidad](despues/comodidad), porque [quitar las llaves](caso:la-sangria) ahorra teclas hasta que alguien mueve un trozo de sitio.',
+          'Es la columna con más barras, cuatro. Una va al [código](hoare/codigo), y es la que se acaba de contar. Otra va a [crecer](despues/crecer), porque llevar [el tamaño de un array en su tipo](caso:el-tamano-del-array) caza errores y a la vez no deja escribir una biblioteca.',
+          'Las otras dos salen de querer saltársela. [Quien reparte la memoria](caso:el-repartidor-de-memoria) necesita [una salida](despues/salida), porque trabaja con trozos que todavía no son de ningún tipo. Y a quien le gusta [la comodidad](despues/comodidad) le sobran las llaves, hasta que alguien mueve un trozo de sitio y [el programa hace otra cosa](caso:la-sangria).',
         ],
       },
       {
-        titulo: 'Quién la ayuda',
+        titulo: 'Quién le echa una mano',
         parrafos: [
-          'Un [compilador rápido](hoare/traduccion), porque deja [compilarlo todo junto](caso:compilar-por-trozos) y ver los dos lados de cada llamada. Y que [el código](hoare/codigo) vaya sobrado, porque lo que sobra se puede gastar en comprobar.{hoare p. 3}',
+          'Un [compilador rápido](hoare/traduccion), porque permite [compilarlo todo junto](caso:compilar-por-trozos) y ver los dos lados de cada llamada. Y que el [código](hoare/codigo) vaya sobrado, porque lo que sobra se puede gastar en comprobar.{hoare p. 3}',
         ],
       },
     ],
@@ -116,31 +118,31 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Que compilar no haga esperar. Al principio se decía que daba igual, porque un programa se compila una vez y se ejecuta muchas. Luego se vio que muchas veces es al revés. Mientras se arregla, se compila, falla, se cambia una línea y se vuelve a compilar.{hoare p. 6}',
+          'Al principio se decía que daba igual lo que tardara el compilador, porque un programa se compila una vez y se ejecuta muchas. Luego se vio que a menudo es al revés. Mientras se arregla, el programa se compila, falla, se cambia una línea y se vuelve a compilar, y en cada una de esas vueltas hay alguien esperando.{hoare p. 6}',
         ],
       },
       {
-        titulo: 'Otra manera de no esperar',
+        titulo: 'Compilar solo el archivo que ha cambiado',
         parrafos: [
-          'Partir el programa en archivos y [compilar solo el que ha cambiado](caso:compilar-por-trozos). A Hoare no le gustaba. El compilador ve un archivo cada vez, y si una función se llama desde otro ya no puede comprobar que se le dé lo que pide.{hoare pp. 6 y 7} Modula-2 lo arregló guardando los tipos de lo que ofrece cada módulo en un archivo aparte, que el compilador sí lee.{modula §2.1, p. 6}',
+          'Es otra manera de no esperar, y a Hoare no le gustaba. [Con el programa partido](caso:compilar-por-trozos) el compilador ve un archivo cada vez, así que si una función se llama desde otro ya no puede comprobar que se le dé lo que pide.{hoare pp. 6 y 7} Modula-2 lo arregló guardando en un archivo aparte los tipos de lo que ofrece cada módulo, para que el compilador los lea al traducir a quien lo usa.{modula §2.1, p. 6}',
         ],
       },
       {
-        titulo: 'Con quién choca',
+        titulo: 'Mejorar un programa lleva tiempo',
         parrafos: [
-          'Con [el código eficiente](hoare/codigo). Para mejorar un programa hay que mirarlo muchas veces. LLVM, con `-O2`, [le da 105 pases](caso:el-compilador-que-optimiza).',
+          'Para que salga [código eficiente](hoare/codigo) hay que mirar el programa muchas veces. LLVM con `-O2` [le da 105 pases](caso:el-compilador-que-optimiza), uno detrás de otro, y quien ha pedido compilar los espera todos.',
         ],
       },
       {
-        titulo: 'De qué depende',
+        titulo: 'La máquina en la que se hizo B',
         parrafos: [
-          'De que el lenguaje sea [sencillo](hoare/sencillez), y a veces de detalles de cómo se escribe. La máquina en la que se hizo B tenía tan poca memoria que no cabía el programa entero. Se cambió la manera de escribir algunas cosas para poder traducirlo sobre la marcha, y C lo heredó.{ritchie p. 3}',
+          'Que se pueda traducir deprisa depende de que el lenguaje sea [sencillo](hoare/sencillez), y a veces también de cómo se escriban algunas cosas. Aquella máquina tenía tan poca memoria que no le cabía el programa entero, así que cambiaron la manera de escribirlas para poder traducirlo sobre la marcha, y C lo heredó.{ritchie p. 3}',
         ],
       },
       {
-        titulo: 'Si faltara',
+        titulo: 'Con un compilador lento se trabaja de otra manera',
         parrafos: [
-          'Se compilaría menos veces y se cambiarían más cosas de golpe. Al fallar, habría que adivinar cuál de todas ha sido.',
+          'Se compila menos veces y se cambian más cosas de golpe, y cuando falla hay que adivinar cuál de todas ha sido.',
         ],
       },
     ],
@@ -150,13 +152,13 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Que el programa, ya traducido, no vaya lento por culpa del lenguaje. La medida de Hoare es lo que habría escrito a mano una persona que no sea tonta ni busque trucos.{hoare p. 9}',
+          'El programa, ya traducido, no puede ir lento por culpa del lenguaje. La medida de Hoare es lo que habría escrito a mano una persona que no sea tonta ni busque trucos.{hoare p. 9}',
         ],
       },
       {
-        titulo: 'Cuánto se puede perder',
+        titulo: 'Hasta dónde se puede perder',
         parrafos: [
-          'Un diez o un veinte por ciento le parece aceptable, y hasta un cuarenta. La mitad de la velocidad, o nueve décimas partes, no.{hoare p. 8} Las 7,1 instrucciones del [índice de más](caso:el-indice-de-mas) son casi el triple que las 2,5, aunque contar instrucciones no es lo mismo que medir tiempo. Un procesador hace varias a la vez.',
+          'Un diez o un veinte por ciento le parece aceptable, y hasta un cuarenta. La mitad de la velocidad, o nueve décimas partes, no.{hoare p. 8} Con esa vara, las 7,1 instrucciones del [índice de más](caso:el-indice-de-mas) son demasiadas, casi el triple que las 2,5, aunque contar instrucciones no es lo mismo que medir tiempo, porque un procesador hace varias a la vez.',
         ],
       },
       {
@@ -166,15 +168,15 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'Con quién choca',
+        titulo: 'Lo primero que eligió C',
         parrafos: [
-          'Con [la seguridad](hoare/seguridad), que quiere comprobar cosas mientras el programa corre. Es [lo primero que eligió C](caso:lo-que-eligio-c). Y con [la traducción rápida](hoare/traduccion), si para conseguirlo hace falta un compilador que [le dé cien vueltas](caso:el-compilador-que-optimiza) al programa.',
+          'Fue [no comprobar los índices](caso:lo-que-eligio-c), y ahí choca con [la seguridad](hoare/seguridad), que quiere mirar cosas mientras el programa corre. Con [la traducción rápida](hoare/traduccion) se estorba si, para conseguir buen código, hace falta un compilador que [le dé cien vueltas](caso:el-compilador-que-optimiza) al programa.',
         ],
       },
       {
-        titulo: 'Si faltara',
+        titulo: 'Quién lo paga si no se cuida',
         parrafos: [
-          'Lo pagaría la [legibilidad](hoare/legibilidad). Quien escribe acabaría retorciendo el programa para recuperar lo que el lenguaje le quita.{hoare p. 8}',
+          'La [legibilidad](hoare/legibilidad), porque quien escribe acaba retorciendo el programa para recuperar lo que el lenguaje le quita.{hoare p. 8}',
         ],
       },
     ],
@@ -184,32 +186,32 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Que otra persona entienda el programa. A Hoare le importa muchísimo más que lo que cueste escribirlo.{hoare p. 3} Una línea se escribe una vez, y se lee al buscar un error, al cambiar lo de al lado y al explicársela a alguien.',
+          'Que otra persona entienda el programa le importa a Hoare muchísimo más que lo que cueste escribirlo.{hoare p. 3} Una línea se escribe una vez, y después se lee al buscar un error, al cambiar lo de al lado y al explicársela a alguien.',
         ],
       },
       {
-        titulo: 'Con quién choca',
+        titulo: 'Dos signos que se parecen demasiado',
         parrafos: [
-          'Con [la comodidad](despues/comodidad). En C se asigna con `=` y se compara con `==`. Se escriben igual de deprisa y [se parecen demasiado](caso:un-signo-para-asignar).',
-          'Wirth lo tiene en su lista de malas ideas por otra razón. En matemáticas, si `a = b` también `b = a`, y al asignar no. Con `:=` ya se ve que un lado cambia y el otro no.{wirth §4.1, p. 12}',
+          'En C se asigna con `=` y se compara con `==`. Es [cómodo](despues/comodidad), porque los dos se escriben deprisa, y al repasar el programa [cuesta ver cuál es cuál](caso:un-signo-para-asignar).',
+          'Wirth lo tiene en su lista de malas ideas por otra razón. En matemáticas, si `a = b` también `b = a`, y al asignar no, porque un lado cambia y el otro se queda como estaba. Con el `:=` de ALGOL eso se ve.{wirth §4.1, p. 12}',
         ],
       },
       {
-        titulo: 'Para quién',
+        titulo: 'Depende de quién lea',
         parrafos: [
-          'La suma de los números del uno al cinco se escribe `+/⍳5` en APL.{iverson p. 4} Quien lo conoce lo lee de un vistazo, y quien no lo conoce no puede leerlo ni en voz alta. Un programa se lee bien o mal según quién lo lea, y por eso cada uno defiende el lenguaje que ya sabe.',
+          'La suma de los números del uno al cinco se escribe `+/⍳5` en APL.{iverson p. 4} Quien lo conoce lo lee de un vistazo, y quien no lo conoce no puede leerlo ni en voz alta. Por eso, cuando se discute qué lenguaje se lee mejor, cada uno defiende el que ya sabe.',
         ],
       },
       {
-        titulo: 'Escribir menos no siempre estorba',
+        titulo: 'Lo que el `for` tiene de bueno',
         parrafos: [
-          'El `for` de C pone en una línea dónde empieza, hasta cuándo sigue y qué cambia en cada vuelta. Con un `while` se escribe más y hay que buscar las tres cosas en tres sitios.',
+          'Escribir menos no siempre estorba. El `for` de C pone juntos dónde se empieza, hasta cuándo se sigue y qué cambia en cada vuelta, mientras que con un `while` se escribe más y hay que buscar esas tres cosas en tres sitios.',
         ],
       },
       {
-        titulo: 'Si faltara',
+        titulo: 'El día que hay que cambiarlo',
         parrafos: [
-          'El programa funcionaría igual. Se notaría el día que hubiera que cambiarlo, porque para tocar algo hay que saber primero qué hace.',
+          'Un programa que no hay quien lea funciona igual de bien que uno claro. La diferencia se nota al tocarlo, porque para cambiar algo hay que saber primero qué hace.',
         ],
       },
     ],
@@ -219,27 +221,26 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Otras cinco cosas que se le pueden pedir a un lenguaje. No están entre [las de Hoare](hoare), y casi todas salieron de alguien que protestaba.',
+          'Estas otras cinco cosas no están entre [las de Hoare](hoare). Casi todas salieron de alguien que protestaba por el lenguaje que le había tocado.',
         ],
       },
       {
-        titulo: 'Quién pidió cada una',
+        titulo: 'Quién echó en falta cada una',
         parrafos: [
-          'Steele, que trabajaba en Java, quería que un lenguaje [pudiera crecer](despues/crecer). Kernighan echó en falta [una salida](despues/salida) después de meses escribiendo en Pascal. Gabriel dio con [la sencillez por dentro](despues/por-dentro) al preguntarse por qué UNIX y C estaban en todas partes y Lisp no.',
-          'De [la comodidad](despues/comodidad) habla Pike para decir que Go renuncia a ella. Y de [la ortogonalidad](despues/ortogonalidad) habló Hoare, para avisar de que no hay que buscarla por sí misma.',
+          'Steele trabajaba en Java y quería que un lenguaje [pudiera crecer](despues/crecer). Kernighan pidió [una salida](despues/salida) después de intentar pasar a Pascal los programas de un libro suyo.{kernighan §1} Gabriel dio con [la sencillez por dentro](despues/por-dentro) al preguntarse por qué UNIX y C estaban en todas partes y Lisp no.',
+          'Las otras dos las nombró gente que desconfiaba de ellas. Pike habla de [la comodidad](despues/comodidad) para decir que Go renuncia a ella, y Hoare de [la ortogonalidad](despues/ortogonalidad) para avisar de que no hay que buscarla por sí misma.',
         ],
       },
       {
-        titulo: 'Entre las diez',
+        titulo: 'Ningún lenguaje las tiene todas arriba',
         parrafos: [
-          'No hay lenguaje que las tenga todas arriba. [C subió cuatro](caso:lo-que-eligio-c) y dejó caer la seguridad y la legibilidad. [Pascal](caso:lo-que-eligio-pascal) cuidó la seguridad y se quedó sin crecer y sin salida.',
-          'Para que un juicio sobre un lenguaje sirva de algo tiene que decir qué sube, qué baja y a quién le viene bien.',
+          '[C subió cuatro](caso:lo-que-eligio-c) y dejó caer la seguridad y la legibilidad. [Pascal](caso:lo-que-eligio-pascal) cuidó la seguridad y se quedó sin crecer y sin salida. Decir que un lenguaje es bueno o malo no significa gran cosa mientras no se diga qué sube, qué baja y a quién le viene bien.',
         ],
       },
       {
-        titulo: 'Las que faltan',
+        titulo: 'Algunas que no salen en el dibujo',
         parrafos: [
-          'Hay más. Que haya gente que ya lo sepa, que tenga buenas herramientas o que funcione en tu máquina también cuenta, y a veces es lo que decide. No están aquí porque no dependen de cómo esté hecho el lenguaje.',
+          'Que haya gente que ya lo sepa, que tenga buenas herramientas o que funcione en tu máquina también cuenta, y a veces es lo que decide. No están aquí porque no dependen de cómo esté hecho el lenguaje.',
         ],
       },
     ],
@@ -249,31 +250,31 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Que cualquier pieza se combine con cualquier otra y signifique siempre lo mismo. La palabra es de geometría. Ir hacia el norte y hacia el este son direcciones ortogonales porque moverse en una no te mueve en la otra.',
+          'La palabra viene de la geometría. Ir hacia el norte y hacia el este son direcciones ortogonales porque moverse en una no te mueve en la otra. En un lenguaje quiere decir que cualquier pieza se puede combinar con cualquier otra, y que significa siempre lo mismo.',
         ],
       },
       {
-        titulo: 'El hueco que no se adivina',
+        titulo: 'Un hueco que no se adivina',
         parrafos: [
-          'En C, una función puede devolver una `struct` que lleve dentro tres enteros, y [no puede devolver un array de tres](caso:los-enteros-complejos). Nadie lo diría sin haberlo leído. Bajan las dos columnas, porque [la sencillez](hoare/sencillez) también pierde con cada excepción que hay que recordar.',
+          'En C una función puede devolver una `struct` que lleve dentro tres enteros, y [no puede devolver un array de tres](caso:los-enteros-complejos). Nadie lo diría sin haberlo leído, y como es una excepción más que hay que recordar, con ella baja también [la sencillez](hoare/sencillez).',
         ],
       },
       {
-        titulo: 'El hueco que no hacía falta llenar',
+        titulo: 'Un hueco que no hacía falta llenar',
         parrafos: [
-          'Hay números enteros, hay reales y hay complejos hechos con reales. ¿Por qué no complejos hechos con enteros? Hoare lo puso como ejemplo de hasta dónde se puede llegar.{hoare p. 5} gcc los tiene. Alguien los ha tenido que escribir, probar y documentar, y ahí siguen por si alguien los usa.',
+          'Si hay números enteros, hay reales y hay complejos hechos con reales, ¿por qué no complejos hechos con enteros? Hoare lo puso como ejemplo de hasta dónde se puede llegar por este camino.{hoare p. 5} gcc los tiene. Alguien ha tenido que escribirlos, probarlos y documentarlos, y ahí siguen por si alguien los usa.',
         ],
       },
       {
-        titulo: 'Cómo distinguir uno de otro',
+        titulo: 'Escribirlo sin mirar el manual',
         parrafos: [
-          'Prueba a escribir la combinación sin mirar el manual. Si a mucha gente se le ocurre y no funciona, es un hueco que molesta. Si hay que ponerse a pensar para qué serviría, estaba bien vacío.',
+          'Es una buena manera de distinguir uno de otro. Si a mucha gente se le ocurre la combinación y no funciona, el hueco molesta. Si hay que ponerse a pensar para qué serviría, estaba bien vacío.',
         ],
       },
       {
-        titulo: 'Si faltara',
+        titulo: 'Un lenguaje que hay que aprenderse caso por caso',
         parrafos: [
-          'Lo que vale en un sitio no valdría en otro, y habría que aprenderse el lenguaje caso por caso.',
+          'Es lo que queda cuando nadie se preocupa de esto, porque lo que vale en un sitio deja de valer en el de al lado y no hay ninguna regla de la que tirar.',
         ],
       },
     ],
@@ -283,32 +284,33 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Que quien usa el lenguaje pueda añadir lo que le falte, y que se vea igual que lo de fábrica.{steele p. 7} Lo segundo es lo difícil.',
+          'Guy Steele lo contó en 1998 con una charla en la que solo se permitía palabras de una sílaba. Para usar cualquier otra tenía que definirla antes, y así, además de explicar qué es un lenguaje que crece, hacía crecer uno delante del público.{steele p. 3}',
+          'Lo que pedía es que quien usa el lenguaje pueda añadir lo que le falte, y que se vea igual que lo de fábrica.{steele p. 7} Lo segundo es lo difícil.',
         ],
       },
       {
-        titulo: 'Por qué hace falta',
+        titulo: 'Ni pequeño ni grande',
         parrafos: [
-          'Un lenguaje pequeño se queda corto, y uno grande tarda tanto en salir que nadie lo espera. Steele no quería hacer ninguno de los dos.{steele pp. 5 y 6} Si empieza pequeño y lo amplían los que lo usan, cada uno pone lo que necesita.',
+          'Un lenguaje pequeño se queda corto y uno grande tarda tanto en salir que nadie lo espera, así que Steele no quería hacer ninguno de los dos.{steele pp. 5 y 6} Si empieza pequeño y lo amplían los que lo usan, cada uno pone lo que necesita.',
         ],
       },
       {
-        titulo: 'Que se vea igual',
+        titulo: 'Que no se note la costura',
         parrafos: [
-          'En APL, lo de fábrica son signos y lo que añades tú son nombres, así que se nota siempre. En Lisp no se nota, y creció mucho más deprisa.{steele pp. 6 y 7} En Java, la misma cuenta es `x * y + 1` con los números de fábrica, y con los grandes [empieza por `x.multiply(y)`](caso:los-numeros-grandes).',
+          'En APL lo de fábrica son signos y lo que añades tú son nombres, de modo que se nota siempre. En Lisp no se nota, y creció mucho más deprisa.{steele pp. 6 y 7} Java se queda en medio, porque la misma cuenta es `x * y + 1` con los números de fábrica y con los grandes [empieza por `x.multiply(y)`](caso:los-numeros-grandes).',
         ],
       },
       {
-        titulo: 'Con quién choca',
+        titulo: 'Diez números, y no veinte',
         parrafos: [
-          'Con [la sencillez](hoare/sencillez), si cada uno trae sus propios operadores. Y con [la seguridad](hoare/seguridad). En Pascal, [el tamaño de un array es parte de su tipo](caso:el-tamano-del-array), y una función que ordena diez números no ordena veinte. Para Kernighan es el mayor problema de Pascal.{kernighan §2.1}',
-          'Rust guarda la cuenta junto a la dirección, y tiene las dos cosas.',
+          'En Pascal [el tamaño de un array es parte de su tipo](caso:el-tamano-del-array), y una función que ordena diez números no ordena veinte. Eso lo hace [la seguridad](hoare/seguridad), que así caza errores, pero nadie puede escribir la función una vez y dársela a los demás. Para Kernighan es el mayor problema de Pascal.{kernighan §2.1}',
+          'No siempre hay que elegir. Rust guarda la cuenta junto a la dirección, y tiene las dos cosas.',
         ],
       },
       {
-        titulo: 'Si faltara',
+        titulo: 'Si no se puede crecer desde fuera',
         parrafos: [
-          'Lo ampliaría cada grupo a su manera, cambiando el compilador. Es [lo que le pasó a Pascal](caso:lo-que-eligio-pascal), y un programa escrito para uno no servía en otro.{kernighan §6}',
+          'Cada grupo amplía el lenguaje a su manera, cambiando el compilador. Es [lo que le pasó a Pascal](caso:lo-que-eligio-pascal), y un programa escrito para uno no servía en otro.{kernighan §6}',
         ],
       },
     ],
@@ -318,31 +320,31 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Una manera de decirle al compilador que se aparte, que esta vez mandas tú. En C se pone un tipo entre paréntesis. [`(int *) p`](caso:el-repartidor-de-memoria) quiere decir que en la dirección `p` hay un entero, lo haya o no.',
+          'Hay veces en que quien programa sabe algo que el compilador no puede saber, y necesita decirle que se aparte. En C se hace poniendo un tipo entre paréntesis. [`(int *) p`](caso:el-repartidor-de-memoria) quiere decir que en la dirección `p` hay un entero, lo haya o no.',
         ],
       },
       {
-        titulo: 'Para quién es',
+        titulo: 'Quién la necesita de verdad',
         parrafos: [
-          'Para quien escribe lo que hay debajo de los demás programas. El que reparte la memoria maneja trozos que todavía no son de ningún tipo, y se los da a quien pide enteros y a quien pide letras. En Pascal no se puede escribir, porque no hay forma de decir de qué tipo es lo que devuelve.{kernighan §2.6} Al que maneja un aparato le pasa algo parecido, porque sus registros están en una dirección fija.{wirth §4.8, p. 19}',
+          'Quien escribe lo que hay debajo de los demás programas. El que reparte la memoria maneja trozos que todavía no son de ningún tipo, y se los da igual a quien pide enteros que a quien pide letras. En Pascal no se puede escribir, porque no hay forma de decir de qué tipo es lo que devuelve.{kernighan §2.6} Al que maneja un aparato le pasa algo parecido, porque los registros del aparato están en una dirección fija.{wirth §4.8, p. 19}',
         ],
       },
       {
-        titulo: 'Con quién choca',
+        titulo: 'Wirth las llamaba virus',
         parrafos: [
-          'Con [la seguridad](hoare/seguridad). Wirth puso salidas en Pascal, en Modula y en Oberon, y en 2005 las llamaba virus. En cuanto hay una la usa todo el mundo, también quien no la necesita, y más si el manual pide que no se use.{wirth §4.8, p. 19}',
+          'Puso una en Pascal, otra en Modula y otra en Oberon, y en 2005 lo contaba con cierto apuro. En cuanto hay una salida la usa todo el mundo, también quien no la necesita, y más todavía si el manual pide que no se use.{wirth §4.8, p. 19} Lo paga [la seguridad](hoare/seguridad), porque de lo que pase detrás el compilador ya no puede responder.',
         ],
       },
       {
         titulo: 'Una puerta con letrero',
         parrafos: [
-          'Si tiene que haberla, que se vea. En Oberon hay que [importar `SYSTEM`](caso:el-repartidor-de-memoria), que sale escrito al principio del archivo.{wirth §4.8, p. 19} El compilador sigue sin poder responder de lo que pase ahí, pero quien busque un error raro ya sabe en qué archivos mirar.',
+          'Si tiene que haberla, que se vea. En Oberon hay que [importar `SYSTEM`](caso:el-repartidor-de-memoria), que sale escrito al principio del archivo.{wirth §4.8, p. 19} Lo que haya detrás sigue sin comprobarlo nadie, pero quien busque un error raro ya sabe en qué archivos mirar.',
         ],
       },
       {
-        titulo: 'Si faltara',
+        titulo: 'Un lenguaje sin ninguna',
         parrafos: [
-          'Habría que escribir esas partes en otro lenguaje y juntarlas después. Que es lo mismo que tener una salida, en otro archivo.',
+          'Habría que escribir esas partes en otro y juntarlas después, que es lo mismo que tener una salida, solo que en otro archivo.',
         ],
       },
     ],
@@ -352,30 +354,26 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Que el compilador, o el sistema, sean fáciles de hacer. A quien los usa puede tocarle alguna rareza. Se parece a [la sencillez de Hoare](hoare/sencillez) en el nombre, y a menudo tiran cada una para su lado.',
+          'Quien hace un compilador o un sistema agradece que sea sencillo de hacer, aunque a quien lo use le toque alguna rareza. Se parece a [la sencillez de Hoare](hoare/sencillez) en el nombre, y a menudo tiran cada una para su lado.',
         ],
       },
       {
-        titulo: 'La conversación',
+        titulo: 'La conversación que cuenta Gabriel',
         parrafos: [
-          'Gabriel cuenta una entre alguien del MIT y alguien de UNIX. Un programa está leyendo y [suena una alarma](caso:la-senal-a-mitad) de la que tiene que ocuparse. ¿Qué pasa con la lectura? En UNIX devuelve un error, y quien la quiera la repite. Al del MIT le parece mal, porque hacerlo es sencillo y usarlo se complica. El otro le dice que es justo lo que han elegido.{gabriel §2.1}',
+          'Es entre alguien del MIT y alguien de UNIX. Un programa está leyendo y [suena una alarma](caso:la-senal-a-mitad) de la que tiene que ocuparse. ¿Qué pasa con la lectura? En UNIX devuelve un error, y quien la quiera la repite. Al del MIT le parece mal, porque hacerlo así es sencillo y usarlo se complica, y el otro le contesta que eso es justo lo que han elegido.{gabriel §2.1}',
         ],
       },
       {
-        titulo: 'Qué se gana',
+        titulo: 'Lo fácil de hacer llega antes',
         parrafos: [
-          'Llegar a todas partes. Lo que es fácil de hacer se lleva pronto a otra máquina, también a las malas, y la gente empieza a usarlo cuando hace la mitad de lo que haría falta. Luego hay muchos interesados en mejorarlo. Así ve Gabriel lo que les pasó a UNIX y a C.{gabriel §2.1}',
+          'Se lleva pronto a otra máquina, también a las malas, y la gente empieza a usarlo cuando hace la mitad de lo que haría falta. Para entonces ya hay muchos interesados en mejorarlo. Así explica Gabriel que UNIX y C acabaran en todas partes, mientras que lo bien hecho tardaba en salir y solo iba bien en las máquinas buenas.{gabriel §2.1}',
         ],
       },
       {
-        titulo: 'Dónde va lo complicado',
+        titulo: 'Lo complicado se va a otro sitio',
         parrafos: [
-          'A otro sitio. Alguien tiene que repetir esa lectura, y si no lo hace el sistema lo hacen todos los programas que leen. Python la repite por su cuenta, y entonces la complicación la llevan los que hicieron Python.',
+          'Alguien tiene que repetir esa lectura, y si no lo hace el sistema lo hacen todos los programas que leen. Python la repite por su cuenta, así que ahí la complicación se la han quedado los que hicieron Python.',
         ],
-      },
-      {
-        titulo: 'Si faltara',
-        parrafos: ['Lo bien hecho tardaría en salir, y solo iría bien en las máquinas buenas.{gabriel §2.1}'],
       },
     ],
   },
@@ -384,19 +382,19 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Que se escriba con pocas letras. Se agradece en los programas cortos, que son los que uno hace cuando está probando un lenguaje.',
+          'Escribir con pocas letras se agradece sobre todo en los programas cortos, que son los que uno hace cuando está probando un lenguaje. Lo que cuesta se nota más tarde, cuando el programa ha crecido y lo toca más gente.{pike §4}',
         ],
       },
       {
-        titulo: 'Lo que cuesta una tecla',
+        titulo: 'Un signo menos que teclear',
         parrafos: [
-          'C asigna con un signo donde ALGOL usaba dos. Si se cae uno de los dos de comparar, lo que queda [también es C](caso:un-signo-para-asignar), y el compilador lo traduce sin decir nada. La [legibilidad](hoare/legibilidad) lo nota, porque `=` y `==` se confunden al repasar.',
+          'C asigna con un signo donde ALGOL usaba dos. El problema viene al comparar, que se escribe con dos iguales. Si se cae uno, lo que queda [también es C](caso:un-signo-para-asignar) y el compilador lo traduce, y quien repasa el programa puede no verlo, porque `=` y `==` [se confunden](hoare/legibilidad).',
         ],
       },
       {
-        titulo: 'Lo que cuesta quitar las llaves',
+        titulo: 'Las llaves de Go',
         parrafos: [
-          'En Python, la sangría dice dónde acaba cada bloque. En Google metían trozos de Python dentro de otros archivos, y al mover la sangría de alrededor [cambiaba lo que hacían](caso:la-sangria) sin que se viera. Por eso Go lleva llaves. Pike lo dice así: mejor renunciar a la comodidad y ganar [seguridad](hoare/seguridad).{pike §4}',
+          'En Python la sangría dice dónde acaba cada bloque. En Google metían trozos de Python dentro de otros archivos, y al mover la sangría de alrededor [cambiaba lo que hacían](caso:la-sangria) sin que se viera. Por eso Go lleva llaves, y Pike lo explica diciendo que es mejor renunciar a la comodidad y ganar [seguridad](hoare/seguridad).{pike §4}',
         ],
       },
       {
@@ -406,9 +404,9 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'Si faltara',
+        titulo: 'Decirlo todo también estorba',
         parrafos: [
-          'No dejaría de funcionar nada. Habría más que escribir, y también más que leer hasta encontrar lo que importa.',
+          'Un lenguaje que obligara a escribir cada detalle funcionaría igual, pero habría más que teclear y más que leer hasta encontrar lo que importa.',
         ],
       },
     ],

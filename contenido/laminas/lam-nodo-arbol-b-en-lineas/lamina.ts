@@ -20,7 +20,11 @@ const lamina: Lamina = {
     'Los nodos del árbol binario son de `std::set<int>`, de libstdc++. Se dibujan al principio de una línea, y `malloc` a veces los deja entre dos.',
     'No se dibujan las hojas de ninguno de los dos.',
   ],
-  fuentes: [rao('pp. 3 y 4')],
+  fuentes: [
+    rao('pp. 3 a 5'),
+    { recurso: 'amd-2023-sog-zen4-57647', lugar: '§2.12.1, p. 41' },
+    { recurso: '07-spec-2026-wg21-cpp26-n5050', lugar: '§23.2.7.1' },
+  ],
   piezas: [
     {
       id: 'nodo',
@@ -163,21 +167,174 @@ const lamina: Lamina = {
   ],
   recorridos: [
     {
-      id: 'buscar',
-      titulo: 'La misma búsqueda en los dos',
+      id: 'en-el-nodo',
+      titulo: 'Buscar el 39 en el nodo de cuatro líneas',
       pasos: [
         {
           pieza: 'nodo/claves',
-          texto: 'Se piden las dos líneas de claves a la vez y se comparan las veinte.',
+          texto:
+            'Se sabe dónde empieza el nodo, y con eso, dónde están sus cuatro líneas. Las dos que llevan claves se piden a la vez.',
+        },
+        {
+          pieza: 'nodo/claves',
+          texto: 'Llegan casi juntas. Se comparan las veinte claves, y nueve son menores que 39.',
         },
         {
           pieza: 'nodo/hijos',
-          texto: 'Son menores nueve, así que toca el décimo hijo. Está en la tercera línea.',
+          texto:
+            'Toca el décimo hijo. Su dirección está en la tercera línea, que va detrás de las otras dos y suele venir ya de camino.',
         },
-        { pieza: 'nodo', texto: 'Tres líneas, y de 21 caminos queda uno.' },
-        { pieza: 'binario/primero', texto: 'Aquí se trae una línea para una clave.' },
-        { pieza: 'binario/segundo', texto: 'Se espera a que llegue para saber cuál es la siguiente.' },
-        { pieza: 'binario/cuarto', texto: 'Con cuatro líneas y cuatro esperas, de 16 caminos queda uno.' },
+        {
+          pieza: 'nodo/ultimos',
+          texto: 'La cuarta no ha hecho falta. Con una espera queda un camino de los 21.',
+        },
+      ],
+    },
+    {
+      id: 'en-el-binario',
+      titulo: 'Buscar el 39 en cuatro nodos sueltos',
+      pasos: [
+        {
+          pieza: 'binario/primero',
+          texto: 'Se pide el primer nodo. De los otros tres no se sabe ni dónde están.',
+        },
+        {
+          pieza: 'binario/primero',
+          texto:
+            'Llega. El 39 es mayor que 32, y el puntero de la derecha dice dónde está el siguiente. Hasta ahora no se podía pedir.',
+        },
+        { pieza: 'binario/segundo', texto: 'Segunda espera, y es un 48. Se sigue por la izquierda.' },
+        { pieza: 'binario/tercero', texto: 'Tercera, y es un 40. Otra vez por la izquierda.' },
+        {
+          pieza: 'binario/cuarto',
+          texto:
+            'Cuarta. Con el 36 se sigue por la derecha, y queda un camino de los 16. Han sido cuatro esperas, una detrás de otra.',
+        },
+      ],
+    },
+    {
+      id: 'segun-la-clave',
+      titulo: 'Qué líneas hacen falta según la clave',
+      pasos: [
+        {
+          pieza: 'nodo/mezcla',
+          texto:
+            'Buscando el 10 hay dos claves menores. El tercer hijo está en la segunda línea, que se ha leído de todas formas. Con dos líneas basta.',
+        },
+        { pieza: 'nodo/hijos', texto: 'Buscando el 39 hay nueve, y hace falta la tercera.' },
+        {
+          pieza: 'nodo/ultimos',
+          texto:
+            'Buscando el 77 hay diecinueve. Toca el vigésimo hijo, que está en la cuarta, y la que sobra es la tercera.',
+        },
+      ],
+    },
+    {
+      id: 'los-extremos',
+      titulo: 'Una menor que todas y otra mayor',
+      pasos: [
+        {
+          pieza: 'nodo/mezcla',
+          texto:
+            'Buscando el 3 no hay ninguna clave menor. Toca el primer hijo, donde cuelga todo lo que no pasa de 4.',
+        },
+        {
+          pieza: 'nodo/ultimos',
+          texto:
+            'Buscando el 90 son menores las veinte, y toca el último. De él cuelga todo lo que pasa de 80.',
+        },
+      ],
+    },
+    {
+      id: 'esta-escrita',
+      titulo: 'Buscar el 36, que está escrito en el nodo',
+      pasos: [
+        {
+          pieza: 'nodo/claves',
+          texto: 'Aquí se ve el 36, y la búsqueda no se para. Cuenta las menores, como siempre, y son ocho.',
+        },
+        {
+          pieza: 'nodo/hijos',
+          texto:
+            'Toca el noveno hijo, que lleva a lo que va del 33 al 36. El de arriba es una copia puesta para separar, y el de verdad está en una hoja.',
+        },
+      ],
+    },
+    {
+      id: 'a-medio-llenar',
+      titulo: 'Un nodo a medio llenar',
+      pasos: [
+        {
+          pieza: 'nodo/mezcla',
+          texto:
+            'Así queda un nodo cuando se parte uno lleno, con diez claves y once hijos. En las casillas vacías de las claves se pone el entero más grande que hay.',
+        },
+        {
+          pieza: 'nodo/hijos',
+          texto:
+            'Buscando el 39 salen nueve menores, como antes. El entero más grande no es menor que nada, así que se puede contar sin mirar cuántas casillas están ocupadas.',
+        },
+        {
+          pieza: 'nodo',
+          texto:
+            'Se han leído las mismas líneas, y en vez de elegir entre 21 caminos se ha elegido entre once.',
+        },
+      ],
+    },
+    {
+      id: 'meter-una',
+      titulo: 'Una clave más en el nodo',
+      pasos: [
+        {
+          pieza: 'nodo/hijos',
+          texto:
+            'El sexto hijo guardaba lo que va del 21 al 24. Se ha llenado, se ha partido por el 22, y este nodo tiene que apuntar a las dos mitades.',
+        },
+        {
+          pieza: 'nodo/claves',
+          texto: 'Las cinco claves de detrás del 20 se corren una casilla, y sus cinco hijos también.',
+        },
+        {
+          pieza: 'nodo/mezcla',
+          texto:
+            'Entran el 22 y la dirección del hijo nuevo, y la cuenta sube. No ha habido que esperar a nada, porque las tres líneas ya se habían traído al bajar.',
+        },
+      ],
+    },
+    {
+      id: 'no-cabe',
+      titulo: 'Una clave más en un nodo lleno',
+      pasos: [
+        {
+          pieza: 'nodo/mezcla',
+          texto: 'Se ha partido el sexto hijo, y aquí ya hay veinte claves. No queda sitio para el 22.',
+        },
+        {
+          pieza: 'nodo/claves',
+          texto:
+            'Se quedan las diez primeras. El 44 sube al nodo de arriba, y las nueve de detrás se van a un nodo nuevo con sus diez hijos.',
+        },
+        { pieza: 'nodo/mezcla', texto: 'Ahora sí cabe. El 22 es menor que 44, así que entra en esta mitad.' },
+      ],
+    },
+    {
+      id: 'un-solo-puntero',
+      titulo: 'El mismo nodo con un solo puntero',
+      pasos: [
+        {
+          pieza: 'nodo/ultimos',
+          texto: 'De los 256 bytes del nodo, 168 son direcciones. En cada búsqueda se usa una.',
+        },
+        {
+          pieza: 'nodo/claves',
+          texto:
+            'Si los hijos se guardan seguidos en la memoria, basta con la dirección del primero. El tercero está dos nodos más allá.',
+        },
+        {
+          pieza: 'nodo',
+          texto:
+            'En el sitio de las otras veinte direcciones caben 41 claves más. Son 61 claves, y se elige entre 62 caminos.',
+        },
       ],
     },
   ],

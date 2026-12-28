@@ -4,40 +4,20 @@
  * unión que un cordel, que sale del puntero que hay que leer para llegar a la siguiente.
  *
  * Un milímetro de papel son siempre los mismos bytes, así que los 12 que se usan de una línea se ven tan pocos como son.
+ * Una línea que no ha llegado está en blanco: no se sabe qué pone.
  */
-import type { EstadoDelPaso } from '#dominio/montaje/contrato.ts';
-import { atril, caja, conCamara, flecha, letra, pasosDe } from '#dominio/montaje/formas.ts';
+import { atril, caja, conCamara, flecha, letra } from '#dominio/montaje/formas.ts';
 import type { Atril, Mas } from '#dominio/montaje/formas.ts';
 import type { Montaje, Solido, V3 } from '#dominio/montaje/montaje.ts';
+import { CLAVES, CON_UN_PUNTERO, HIJOS, REPOSO, SUELTOS } from './casos.ts';
+import type { Estado } from './casos.ts';
 
-/** Lo que se enciende, por el `id` del sólido. */
-export interface Estado {
-  readonly luces: readonly string[];
-}
+export { estadoDelPaso, REPOSO } from './casos.ts';
 
-/** Las veinte claves, y los hijos, contados desde cero. Son menores nueve, así que toca el décimo. */
-const CLAVES_EN_LA_PRIMERA = 16;
-const CLAVES_EN_LA_SEGUNDA = 4;
+const CLAVES_POR_LINEA = 16;
 const HIJOS_POR_LINEA = 8;
-const EL_DECIMO = 9;
-
-const varias = (que: string, desde: number, hasta: number): readonly string[] =>
-  Array.from({ length: hasta - desde }, (_, i) => `${que}-${String(desde + i)}`);
-const delBinario = (cual: number): readonly string[] =>
-  ['clave', 'puntero', 'cordel'].map((que) => `${que}-del-${String(cual)}`);
-
-export const REPOSO: Estado = { luces: [] };
-const PASOS: Readonly<Record<string, readonly Estado[]>> = {
-  buscar: [
-    { luces: varias('clave', 0, CLAVES_EN_LA_PRIMERA + CLAVES_EN_LA_SEGUNDA) },
-    { luces: [...varias('clave', 0, EL_DECIMO), `hijo-${String(EL_DECIMO)}`] },
-    { luces: ['linea-0', 'linea-1', 'linea-2', `hijo-${String(EL_DECIMO)}`] },
-    { luces: delBinario(0) },
-    { luces: delBinario(1) },
-    { luces: delBinario(3) },
-  ],
-};
-export const estadoDelPaso = pasosDe(PASOS) satisfies EstadoDelPaso<Estado>;
+/** Los que caben en la segunda línea, detrás de las claves y de la cuenta. */
+const HIJOS_CON_LAS_CLAVES = 5;
 
 /* ---- Las medidas ---- */
 
@@ -57,14 +37,19 @@ interface Trozo {
   readonly bytes: number;
   readonly material: Solido['material'];
   readonly dice?: string;
+  readonly cuerpo?: number;
   readonly mas?: Mas;
 }
+/** Lo que mide la letra: dos cifras tienen que caber en los cuatro bytes de una clave. */
+const LETRA = { clave: 0.86, hijo: 0.9 } as const;
+/** En blanco y apagado, lo que está en una línea que no ha llegado. */
+const POR_LLEGAR = { impresos: [], tono: -0.3 } as const satisfies Mas;
 
 const enSuLinea = (
   estado: Estado,
   { giro, punto }: Atril,
   [x, sube]: readonly [number, number],
-  { id, pieza, desde, bytes, material, dice = '', mas = {} }: Trozo,
+  { id, pieza, desde, bytes, material, dice = '', cuerpo = 1.15, mas = {} }: Trozo,
 ): Solido =>
   caja(
     id,
@@ -75,7 +60,7 @@ const enSuLinea = (
     {
       giro,
       luz: luzDe(estado, id),
-      impresos: dice === '' ? [] : [letra(dice, 1.15, [0, 0], { letra: 'interfaz' })],
+      impresos: dice === '' ? [] : [letra(dice, cuerpo, [0, 0], { letra: 'interfaz' })],
       ...mas,
     },
   );
@@ -89,29 +74,39 @@ const LAS_CUATRO = ['nodo/claves', 'nodo/mezcla', 'nodo/hijos', 'nodo/ultimos'] 
 const subeDe = (linea: number): number => LINEA.fondo / 2 + (LAS_CUATRO.length - 1 - linea) * ENTRE_LINEAS;
 
 function elNodo(estado: Estado): readonly Solido[] {
+  const { claves, hijos, estan, unPuntero } = estado.nodo;
+  const haLlegado = (linea: number): boolean => estan.some((una) => una === linea);
   /** Al despiezarlo, las líneas se separan. */
   const apartar = (linea: number): Mas => ({ aparte: [0, 0.5 * (3 - linea), -0.7 * (3 - linea)] });
-  const enLinea = (linea: number, trozo: Trozo): Solido =>
+  const enLinea = (linea: number, trozo: Omit<Trozo, 'pieza'>): Solido =>
     enSuLinea(estado, delNodo, [DEL_NODO, subeDe(linea)], {
-      ...trozo,
-      mas: { ...apartar(linea), ...trozo.mas },
+      ...{ ...trozo, pieza: LAS_CUATRO[linea] ?? 'nodo' },
+      mas: { ...apartar(linea), ...trozo.mas, ...(haLlegado(linea) ? {} : POR_LLEGAR) },
     });
-  const clave = (cual: number): Solido => {
-    const linea = cual < CLAVES_EN_LA_PRIMERA ? 0 : 1;
-    return enLinea(linea, {
-      ...{ id: `clave-${String(cual)}`, pieza: LAS_CUATRO[linea], material: 'papel', bytes: 4 },
-      ...{ desde: (cual % CLAVES_EN_LA_PRIMERA) * 4, dice: String(cual + 1) },
+  /** Cuatro bytes, contados desde el principio del nodo de cuatro en cuatro. */
+  const enCuatro = (lugar: number, id: string, clave: number | null): Solido =>
+    enLinea(Math.floor(lugar / CLAVES_POR_LINEA), {
+      ...{ id, bytes: 4, desde: (lugar % CLAVES_POR_LINEA) * 4, cuerpo: LETRA.clave },
+      ...(clave === null ? { material: 'aluminio' } : { material: 'papel', dice: String(clave) }),
     });
-  };
   const hijo = (cual: number): Solido => {
     // En la segunda línea caben cinco, a partir del byte 24. Los demás van de ocho en ocho.
-    const enLaSegunda = cual < 5;
-    const linea = enLaSegunda ? 1 : 2 + Math.floor((cual - 5) / HIJOS_POR_LINEA);
-    const lugar = enLaSegunda ? cual + 3 : (cual - 5) % HIJOS_POR_LINEA;
+    const conLasClaves = cual < HIJOS_CON_LAS_CLAVES;
+    const linea = conLasClaves ? 1 : 2 + Math.floor((cual - HIJOS_CON_LAS_CLAVES) / HIJOS_POR_LINEA);
+    const lugar = conLasClaves ? cual + 3 : (cual - HIJOS_CON_LAS_CLAVES) % HIJOS_POR_LINEA;
+    const suyo = hijos[cual] ?? null;
     return enLinea(linea, {
-      ...{ id: `hijo-${String(cual)}`, pieza: LAS_CUATRO[linea] ?? 'nodo/hijos', material: 'cobre' },
-      ...{ desde: lugar * 8, bytes: 8, dice: String(cual + 1) },
+      ...{ id: suyo === null ? `vacio-${String(cual)}` : `hijo-${String(suyo)}`, desde: lugar * 8, bytes: 8 },
+      ...(suyo === null
+        ? { material: 'aluminio' }
+        : { material: 'cobre', dice: `${String(cual + 1)}.º`, cuerpo: LETRA.hijo }),
     });
+  };
+  const cuenta = (linea: number, desde: number): Solido =>
+    enLinea(linea, { id: 'cuenta', material: 'aluminio', desde, bytes: 4, dice: 'n' });
+  const deLasClaves = (cual: number): string => {
+    const clave = claves[cual] ?? null;
+    return clave === null ? `libre-${String(cual)}` : `clave-${String(clave)}`;
   };
   return [
     ...LAS_CUATRO.map((pieza, linea) =>
@@ -124,21 +119,36 @@ function elNodo(estado: Estado): readonly Solido[] {
         { giro: delNodo.giro, luz: luzDe(estado, `linea-${String(linea)}`), ...apartar(linea) },
       ),
     ),
-    ...Array.from({ length: CLAVES_EN_LA_PRIMERA + CLAVES_EN_LA_SEGUNDA }, (_, cual) => clave(cual)),
-    enLinea(1, {
-      ...{ id: 'cuenta', pieza: 'nodo/mezcla', material: 'aluminio', desde: 16, bytes: 4, dice: 'n' },
-    }),
-    ...Array.from({ length: 5 + 2 * HIJOS_POR_LINEA }, (_, cual) => hijo(cual)),
+    ...(unPuntero
+      ? [
+          // Primero va la dirección del primer hijo, y la cuenta. Todo lo que queda son claves.
+          enLinea(0, {
+            ...{ id: 'primero', material: 'cobre', desde: 0, bytes: 8, dice: '1.º', cuerpo: LETRA.hijo },
+          }),
+          cuenta(0, 8),
+          ...Array.from({ length: CON_UN_PUNTERO }, (_, cual) =>
+            enCuatro(
+              cual + 3,
+              cual < CLAVES ? deLasClaves(cual) : `mas-${String(cual)}`,
+              claves[cual] ?? null,
+            ),
+          ),
+        ]
+      : [
+          ...Array.from({ length: CLAVES }, (_, cual) =>
+            enCuatro(cual, deLasClaves(cual), claves[cual] ?? null),
+          ),
+          cuenta(1, 16),
+          ...Array.from({ length: HIJOS }, (_, cual) => hijo(cual)),
+        ]),
   ];
 }
 
 /* ---- Los cuatro nodos sueltos ---- */
 
-const SUELTOS = ['binario/primero', 'binario/segundo', 'binario/tercero', 'binario/cuarto'] as const;
+const PIEZAS_SUELTAS = ['binario/primero', 'binario/segundo', 'binario/tercero', 'binario/cuarto'] as const;
 /** De los 40 bytes de un nodo, 32 son del árbol: el color, el padre y los dos hijos. Detrás va la clave. */
 const DEL_SET = { mide: 40, izquierdo: 16, derecho: 24, clave: 32 } as const;
-/** Por dónde se sigue en cada uno. */
-const POR = ['derecho', 'izquierdo', 'derecho', 'izquierdo'] as const;
 
 /** Cada una en un sitio, sin orden ninguno. */
 const SITIOS: readonly { readonly x: number; readonly z: number }[] = [
@@ -160,11 +170,17 @@ const byteDe = (cual: number, byte: number, sube = CENTRO_DE_LINEA): V3 =>
 const SALE: Mas = { aparte: [0, 0.9, 0.35] };
 
 function elSuelto(estado: Estado, cual: number): readonly Solido[] {
-  const pieza = SUELTOS[cual] ?? 'binario';
+  const pieza = PIEZAS_SUELTAS[cual] ?? 'binario';
+  const { por, clave } = SUELTOS[cual] ?? SUELTOS[0];
+  const haLlegado = cual < estado.sueltos;
   const suyo = atrilDe(cual);
   const sitio = [SITIOS[cual]?.x ?? 0, CENTRO_DE_LINEA] as const;
-  const [numero, por] = [String(cual), POR[cual] ?? 'izquierdo'];
-  const trozo = (uno: Trozo): Solido => enSuLinea(estado, suyo, sitio, uno);
+  const numero = String(cual);
+  const trozo = (uno: Trozo): Solido =>
+    enSuLinea(estado, suyo, sitio, {
+      ...uno,
+      mas: { ...uno.mas, ...(haLlegado ? {} : POR_LLEGAR) },
+    });
   return [
     caja(
       `linea-del-${numero}`,
@@ -173,10 +189,11 @@ function elSuelto(estado: Estado, cual: number): readonly Solido[] {
       [LINEA.largo + 0.4, LINEA.grueso, LINEA.fondo],
       'carton',
       {
-        giro: suyo.giro,
-        tono: -0.1,
+        ...{ giro: suyo.giro, tono: -0.1, luz: luzDe(estado, `linea-del-${numero}`) },
         // Detrás del nodo, en lo que queda de línea, hay cosas de otros.
-        impresos: [letra('se usan 12', 1.1, [(LINEA.largo * 20) / 64, 0], { letra: 'interfaz' })],
+        impresos: haLlegado
+          ? [letra('se usan 12', 1.1, [(LINEA.largo * 20) / 64, 0], { letra: 'interfaz' })]
+          : [],
       },
     ),
     // Lo que ha venido en la línea y no se mira. Al despiezarlo, lo que sí se mira sale de ella.
@@ -204,7 +221,10 @@ function elSuelto(estado: Estado, cual: number): readonly Solido[] {
       ...{ id: `puntero-del-${numero}`, pieza, material: 'cobre', desde: DEL_SET[por], bytes: 8 },
       mas: SALE,
     }),
-    trozo({ id: `clave-del-${numero}`, pieza, material: 'papel', desde: DEL_SET.clave, bytes: 4, mas: SALE }),
+    trozo({
+      ...{ id: `clave-del-${numero}`, pieza, material: 'papel', desde: DEL_SET.clave, bytes: 4 },
+      ...{ dice: String(clave), cuerpo: LETRA.clave, mas: SALE },
+    }),
     trozo({ id: `relleno-del-${numero}`, pieza, material: 'aluminio', desde: 36, bytes: 4 }),
     ...(cual + 1 < SUELTOS.length
       ? flecha(
@@ -212,7 +232,8 @@ function elSuelto(estado: Estado, cual: number): readonly Solido[] {
           pieza,
           byteDe(cual, DEL_SET[por] + 4, 0.45),
           byteDe(cual + 1, 0, LINEA.fondo - 0.3),
-          { arco: 0.5, radio: 0.1 },
+          // Hasta que llega el nodo no se sabe adónde va su puntero.
+          { arco: 0.5, radio: 0.1, tendida: haLlegado },
           { luz: luzDe(estado, `cordel-del-${numero}`) },
         )
       : []),

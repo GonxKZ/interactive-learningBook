@@ -40,6 +40,7 @@ import {
   cuentaDe,
   dondeEsta,
   elAbierto,
+  elDeLaNota,
   elQueNoCabe,
   estaDentro,
   franjaDe,
@@ -49,7 +50,7 @@ import {
   rachas,
   sitioDelNombre,
 } from './dibujo.ts';
-import type { Cinta, Franja, Racha } from './dibujo.ts';
+import type { Abierto, Cinta, Franja, Racha } from './dibujo.ts';
 
 type Props = PropsDeVista<typeof mesaDeRepartos>;
 type Con = Pick<Props, 'estado' | 'pieza'>;
@@ -62,7 +63,15 @@ const si = (cierto: boolean): '' | undefined => (cierto ? '' : undefined);
 
 // — Los programas ——————————————————————————————————————————————————————————————
 
-function Programas({ estado, pieza, programa: abierto }: ConPrograma) {
+/** En la escena libre, tocar un programa lo abre. Su nota taparía las órdenes, y sale al tocarlo otra vez. */
+type AlAbrir = ((programa: string) => void) | undefined;
+
+function Programas({
+  estado,
+  pieza,
+  programa: abierto,
+  alAbrir,
+}: ConPrograma & { readonly alAbrir: AlAbrir }) {
   return (
     <div className="tabiques__programas">
       {estado.programas.map((programa) => {
@@ -73,6 +82,14 @@ function Programas({ estado, pieza, programa: abierto }: ConPrograma) {
             className="tabiques__programa"
             data-sitio={sitio}
             data-abierto={si(programa.id === abierto.id)}
+            onClick={
+              alAbrir === undefined || programa.id === abierto.id
+                ? undefined
+                : (evento) => {
+                    evento.preventDefault();
+                    alAbrir(programa.id);
+                  }
+            }
             {...pieza(programa.id)}
           >
             {programa.id}
@@ -86,7 +103,7 @@ function Programas({ estado, pieza, programa: abierto }: ConPrograma) {
 
 // — La cuenta ——————————————————————————————————————————————————————————————————
 
-function Pedido({ estado: { acceso }, pieza }: Con) {
+function Pedido({ estado: { acceso }, pieza, programa: abierto }: ConPrograma) {
   if (acceso === null) {
     return (
       <p className="tabiques__pedido" data-nadie="">
@@ -94,10 +111,12 @@ function Pedido({ estado: { acceso }, pieza }: Con) {
       </p>
     );
   }
+  const { programa, operacion, direccion, fase } = acceso;
   return (
-    <p className="tabiques__pedido" data-fase={acceso.fase} {...pieza('acceso')}>
-      <span>{HACE[acceso.operacion]}</span>
-      <b>{numeroEscrito(acceso.direccion)}</b>
+    <p className="tabiques__pedido" data-fase={fase} {...pieza('acceso')}>
+      {/* Si lo ha pedido uno que no es el que está abierto, hay que decir quién. */}
+      <span>{programa === abierto.id ? HACE[operacion] : `el ${programa}`}</span>
+      <b>{numeroEscrito(direccion)}</b>
     </p>
   );
 }
@@ -527,7 +546,13 @@ function Ordenes({ estado, actuar, programa: { id }, direccion }: ConActuar & { 
 function Vista(props: Props) {
   const { estado, sucesos, configuracion, escena, medio, pieza, relacion, actuar } = props;
   const [direccion, apuntar] = useState(TRAMO + 100);
-  const programa = elAbierto(estado, sucesos, (id) => pieza(id)['data-elegida'] !== undefined);
+  const [porElLector, abrir] = useState<Abierto | null>(null);
+  const deLaNota = elDeLaNota(estado, (id) => pieza(id)['data-elegida'] !== undefined);
+  // La nota tapa el dibujo. Al quitarla, su programa sigue abierto y se puede mirar.
+  if (deLaNota !== undefined && (porElLector?.programa !== deLaNota.id || porElLector.estado !== estado)) {
+    abrir({ programa: deLaNota.id, estado });
+  }
+  const programa = deLaNota ?? elAbierto(estado, sucesos, porElLector);
   if (programa === undefined) return null;
   const conMandos = escena === 'libre' && medio === 'pantalla';
   const conCuenta = escena === 'libre' || configuracion.guion.some(({ tipo }) => tipo === 'acceder');
@@ -541,10 +566,21 @@ function Vista(props: Props) {
       >
         <div className="tabiques__lado">
           <div className="tabiques__columna">
-            <Programas estado={estado} pieza={pieza} programa={programa} />
+            <Programas
+              estado={estado}
+              pieza={pieza}
+              programa={programa}
+              alAbrir={
+                conMandos && deLaNota === undefined
+                  ? (id) => {
+                      abrir({ programa: id, estado });
+                    }
+                  : undefined
+              }
+            />
             {conCuenta ? (
               <div className="tabiques__cuenta">
-                <Pedido estado={estado} pieza={pieza} />
+                <Pedido estado={estado} pieza={pieza} programa={programa} />
                 <Cuenta estado={estado} pieza={pieza} />
               </div>
             ) : (

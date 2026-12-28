@@ -17,6 +17,7 @@ import {
   cuentaDe,
   dondeEsta,
   elAbierto,
+  elDeLaNota,
   elQueNoCabe,
   hiloDe,
   loQuePide,
@@ -125,15 +126,29 @@ describe('los programas', () => {
     }
   });
 
-  it('se abre el que ha tocado el lector y, si no ha tocado ninguno, el del último paso', () => {
+  it('se enseña por dentro el del último paso', () => {
     const pasos = pasosDe(escena('una-suma-por-acceso'));
-    const abiertos = (estaElegida: (id: string) => boolean): readonly string[] => [
-      ...new Set(pasos.map(({ estado, sucesos }) => elAbierto(estado, sucesos, estaElegida)?.id ?? '')),
-    ];
-    expect(abiertos(() => false)).toEqual(['editor', 'reloj']);
-    expect(abiertos((id) => id === 'tabla-reloj/base')).toEqual(['reloj']);
-    expect(abiertos((id) => id === 'reloj/ve-pila')).toEqual(['reloj']);
-    expect(abiertos((id) => id === 'mmu')).toEqual(['editor', 'reloj']);
+    const abiertos = pasos.map(({ estado, sucesos }) => elAbierto(estado, sucesos, null)?.id);
+    expect([...new Set(abiertos)]).toEqual(['editor', 'reloj']);
+  });
+
+  it('el que abre el lector sigue abierto hasta que la historia pasa a otro momento', () => {
+    const [primero, segundo] = pasosDe(escena('una-suma-por-acceso'));
+    if (primero === undefined || segundo === undefined) throw new Error('la escena no tiene pasos');
+    const reloj = { programa: 'reloj', estado: primero.estado };
+    expect(elAbierto(primero.estado, primero.sucesos, reloj)?.id).toBe('reloj');
+    expect(elAbierto(segundo.estado, segundo.sucesos, reloj)?.id).toBe('editor');
+  });
+
+  it('una nota es de un programa si habla de él, de su tabla, de lo que ve o de lo que tiene en la RAM', () => {
+    const { estado } = pasosDe(escena('una-suma-por-acceso'))[0] ?? {};
+    if (estado === undefined) throw new Error('la escena no tiene pasos');
+    const deQuien = (nota: string): string | undefined => elDeLaNota(estado, (id) => id === nota)?.id;
+    for (const id of ['reloj', 'tabla-reloj', 'tabla-reloj/base', 'reloj/ve-pila', 'reloj/espacio']) {
+      expect(deQuien(id), id).toBe('reloj');
+    }
+    expect(deQuien('mmu')).toBeUndefined();
+    expect(deQuien('ram')).toBeUndefined();
   });
 
   it('antes de cargarlo se ve lo que va a pedir', () => {

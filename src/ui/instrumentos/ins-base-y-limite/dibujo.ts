@@ -75,16 +75,28 @@ const susPiezas = ({ esquema, zonas }: Estado, { id }: Programa): readonly strin
 const deQuien = (algo: object): string | null =>
   'programa' in algo && typeof algo.programa === 'string' ? algo.programa : null;
 
-/** El programa que se enseña por dentro: el que tiene abierto el lector, el del último paso o el del siguiente. */
+/** El programa de la nota que está leyendo el lector, si es de alguno. */
+export const elDeLaNota = (estado: Estado, estaElegida: (id: string) => boolean): Programa | undefined =>
+  estado.programas.find((programa) => susPiezas(estado, programa).some(estaElegida));
+
+/** El programa que ha abierto el lector, y en qué momento de la historia. */
+export interface Abierto {
+  readonly programa: string;
+  readonly estado: Estado;
+}
+
+/**
+ * El programa que se enseña por dentro: el que ha abierto el lector, el del último paso o el del siguiente. Lo que abre
+ * el lector vale hasta que la historia pasa a otro momento.
+ */
 export function elAbierto(
   estado: Estado,
   sucesos: readonly Suceso[],
-  estaElegida: (id: string) => boolean,
+  porElLector: Abierto | null,
 ): Programa | undefined {
   const { acceso, guion, programas, zonas } = estado;
-  const elegido = programas.find((programa) => susPiezas(estado, programa).some(estaElegida));
-  if (elegido !== undefined) return elegido;
   const id =
+    (porElLector?.estado === estado ? porElLector.programa : null) ??
     sucesos.map(deQuien).findLast((quien) => quien !== null) ??
     acceso?.programa ??
     deQuien(guion[0] ?? {}) ??

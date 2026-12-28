@@ -187,16 +187,35 @@ describe('lo que ocurre en cada caso', () => {
     );
   });
 
-  it('la eñe leída con otra tabla son las letras 195 y 177', () => {
-    expect(alAcabar('enie-en-latin-1').letra).toBe(
-      new TextDecoder('latin1').decode(Uint8Array.from(codificar('ñ'))),
-    );
-    expect(PASOS['enie-en-latin-1'].map((uno) => escrito(uno, 'punto'))).toEqual([
+  it('una eñe partida entre dos lecturas son dos «�», y una eñe si se guarda lo que sobraba', () => {
+    const [principio = 0, continuacion = 0] = codificar('ñ');
+    const seguido = new TextDecoder();
+    const guardando =
+      seguido.decode(Uint8Array.of(principio), { stream: true }) +
+      seguido.decode(Uint8Array.of(continuacion));
+    expect(PASOS['partida-en-dos'].map(({ letra }) => letra)).toEqual([
+      '',
+      leerlos([principio]),
+      leerlos([principio]) + leerlos([continuacion]),
+      '',
+      guardando,
+    ]);
+    expect(guardando).toBe('ñ');
+  });
+
+  it('la eñe leída con otra tabla son las letras 195 y 177, y si se guardan ocupan cuatro bytes', () => {
+    const deLatin1 = new TextDecoder('latin1').decode(Uint8Array.from(codificar('ñ')));
+    const pasos = PASOS['enie-en-latin-1'];
+    expect(estadoDelPaso('enie-en-latin-1', 3).letra).toBe(deLatin1);
+    expect(pasos.map((uno) => escrito(uno, 'punto'))).toEqual([
       'U+····',
       'U+····',
       '195',
       '177',
+      'U+00C3',
+      'U+00B1',
     ]);
+    expect(pasos.slice(4).flatMap(bytesDe)).toEqual(codificar(deLatin1));
   });
 
   it('si se pierden tres bytes de «€…», lo que queda es otro signo sin ningún error', () => {

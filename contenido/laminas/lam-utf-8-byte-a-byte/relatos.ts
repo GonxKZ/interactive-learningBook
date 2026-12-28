@@ -45,7 +45,8 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         parrafos: [
           'El número que le toca a un [carácter](caracter) en la lista de Unicode. El de la «ñ» es el 241. Se escribe con `U+` delante y en hexadecimal, y por eso en el papel pone U+00F1.',
-          'Antes había muchas listas y casi todas acababan en el 255, para que cada letra cupiera en un byte. El 233 era una «é» en Latin-1, que es la de Europa occidental, una «й» en la que llevaba Windows para el ruso y una «ι» en la del griego. El archivo no decía con cuál se había escrito. Con una sola lista, el 233 es una «é» en todas partes, y las otras dos letras tienen números suyos, el 1081 y el 953.',
+          'Antes había muchas listas, y casi todas empezaban igual, con ASCII. Son 128 números, del 0 al 127, para las letras del inglés, las cifras y los signos corrientes. La «ñ» no está. En un byte quedaba sitio del 128 al 255, y en cada país se llenó con lo que hacía falta allí. El 233 era una «é» en Latin-1, que es la lista de Europa occidental, una «й» en la que llevaba Windows para el ruso y una «ι» en la del griego. El archivo no decía con cuál se había escrito.',
+          'Unicode conserva los 128 números de ASCII y a cada una de las demás letras le da uno que no repite ninguna. El 233 es una «é» en todas partes, y las otras dos tienen los suyos, el 1081 y el 953.',
         ],
       },
       {
@@ -70,6 +71,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         parrafos: [
           'La regla que dice cuántos bytes le tocan a un [número](punto). Se lee de arriba abajo y vale la primera fila en la que quepa. El 241 pasa de U+007F, que es 127, y no llega a U+07FF, que es 2047, así que a la «ñ» [le tocan dos](caso:una-enie).{rfc §3, p. 4}',
+          'Un byte llega hasta el 255, y aun así el 241 no cabe en uno. De los ocho bits de cada byte hay que gastar alguno en [una marca](marca-de-cuantos) que diga si va solo o con otros. El que va solo gasta uno. Le quedan siete para el número, y con siete bits se llega al 127. A esos bits que quedan libres los llamamos huecos. Un byte tiene siete, dos tienen once, tres tienen dieciséis y cuatro, veintiuno.',
         ],
       },
       {
@@ -186,6 +188,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         parrafos: [
           'Hay 64 caracteres que empiezan por `00011`, del 192 al 255. Ahí están todas las letras con acento del español, la «ñ» y casi todas las del francés y el alemán. Todas llevan un `c3` delante.',
           'En Latin-1 el `c3` es una «Ã». Por eso, cuando un texto en español se abre [con la tabla equivocada](caso:enie-en-latin-1), sale lleno de «Ã».',
+          'Si nadie lo guarda así, basta con abrirlo otra vez con la buena. Si alguien lo guarda, cada eñe pasa a ocupar cuatro bytes. Aun entonces se puede deshacer, porque los dos que había siguen ahí, uno en cada letra equivocada. Con «�» no hay manera. Vale lo mismo para todos los bytes que no se han podido leer, y ya no se sabe cuál había.',
         ],
       },
     ],
@@ -209,7 +212,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Si se pierde',
         parrafos: [
-          'Los de detrás no sirven sin él. Les falta la parte que más pesa y no se sabe cuántos eran. Se saltan hasta el siguiente principio, y lo que se pierde es ese carácter y ninguno más.',
+          'Los de detrás no sirven sin él. Les falta la parte que más pesa y no se sabe cuántos eran. Quien lee [pone «�» en el sitio de cada uno](caso:partida-en-dos) hasta que llega al siguiente principio. Lo que se pierde es ese carácter y ninguno más.',
         ],
       },
       {
@@ -286,7 +289,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         titulo: 'Si no llega',
         parrafos: [
           'Quien lee [se queda esperando](caso:falta-el-ultimo). Si el archivo se ha acabado, pone «�» en lugar de lo que tenía.',
-          'Muchas veces no falta. Un programa que lee un archivo de 4096 en 4096 bytes no sabe por dónde corta, y puede dejar el `c3` de una «ñ» al final de un trozo y el `b1` al principio del siguiente. Tiene que guardar lo que sobra y juntarlo con lo que venga. Si no lo hace, de vez en cuando se rompe una letra, y solo en textos largos.',
+          'Muchas veces no se ha perdido, es que todavía no ha llegado. Un programa que lee un archivo de 4096 en 4096 bytes no sabe por dónde corta, y puede [partir una «ñ»](caso:partida-en-dos), con el `c3` al final de un trozo y el `b1` al principio del siguiente. Tiene que guardar lo que sobra y juntarlo con lo que venga. Si no lo hace, de vez en cuando se rompe una letra, y solo en textos largos.',
         ],
       },
       {
@@ -298,7 +301,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Si encaja uno que no era',
         parrafos: [
-          'Se pueden perder varios bytes seguidos y que [los de los lados casen](caso:se-pierden-tres). Sale un carácter correcto que nadie ha escrito. En UTF-8 no hay nada con lo que darse cuenta. Para eso, quien envía el texto tiene que mandar también un número calculado con todos los bytes, y quien lo recibe hacer la misma cuenta y ver si le sale igual.',
+          'Se pueden perder varios bytes seguidos y que [los de los lados casen](caso:se-pierden-tres). Sale un carácter correcto que nadie ha escrito. En UTF-8 no hay nada con lo que darse cuenta. Para eso, quien envía el texto tiene que mandar también un número calculado con todos los bytes, y quien lo recibe hacer la misma cuenta y ver si le sale igual. A ese número se le llama suma de comprobación, y en «Sobrevivir a un apagón» hay una trabajando.',
         ],
       },
     ],

@@ -14,7 +14,9 @@ import {
 } from './reparto.ts';
 import type { EstadoDelReparto } from './reparto.ts';
 
+const ENIE = deCaracter('ñ');
 const EURO = deCaracter('€');
+
 const CARA = deCaracter('😀');
 const NAIRA = deCaracter('₦');
 /** El punto de una ruta metido en dos bytes: `c0 ae`. */
@@ -33,10 +35,9 @@ const conLetra = (estado: EstadoDelReparto, letra: string): EstadoDelReparto => 
 
 /** Los bytes de la ñ tomados por letras de Latin-1, que son las 256 primeras de Unicode. */
 function comoLatin1(cuantos: number): EstadoDelReparto {
-  const enie = deCaracter('ñ');
-  const suyos = bytesDe(enie).slice(0, cuantos);
+  const suyos = bytesDe(ENIE).slice(0, cuantos);
   return {
-    ...leyendo(enie, 'entero', 'entero'),
+    ...leyendo(ENIE, 'entero', 'entero'),
     sinMarcas: true,
     letra: String.fromCodePoint(...suyos),
     numero: suyos.at(-1)?.toString() ?? '',
@@ -76,17 +77,27 @@ export const PASOS = {
     juntando(EURO, 2),
     { ...juntando(EURO, 2), letra: NO_SE_LEE, numero: comoPunto(0xfffd) },
   ],
+  'partida-en-dos': [
+    leyendo(ENIE, 'entero', 'falta'),
+    conLetra(leyendo(ENIE, 'entero', 'falta'), NO_SE_LEE),
+    conLetra(leyendo(ENIE, 'nada', 'entero'), NO_SE_LEE.repeat(2)),
+    leyendo(ENIE, 'entero', 'entero'),
+    leido(ENIE, 'ñ'),
+  ],
   'anio-en-latin-1': [
     leyendo(ENIE_SOLA, 'entero', 'nada', 'nada', 'nada'),
     leyendo(ENIE_SOLA, 'entero', 'falta', 'falta', 'falta'),
     leyendo(ENIE_SOLA, 'entero', { ajeno: LA_O }, 'falta', 'falta'),
     conLetra(leyendo(ENIE_SOLA, 'entero', 'nada', 'nada', 'nada'), `a${NO_SE_LEE}o`),
   ],
+  // Lo que se guarda al final ya no es una «ñ»: son las dos letras que se han leído en su lugar.
   'enie-en-latin-1': [
-    leyendo(deCaracter('ñ'), 'entero', 'entero'),
+    leyendo(ENIE, 'entero', 'entero'),
     comoLatin1(0),
     comoLatin1(1),
     comoLatin1(2),
+    repartido(deCaracter('Ã')),
+    repartido(deCaracter('±')),
   ],
   // De `e2 82 ac e2 80 a6` se caen los tres del medio.
   'se-pierden-tres': [

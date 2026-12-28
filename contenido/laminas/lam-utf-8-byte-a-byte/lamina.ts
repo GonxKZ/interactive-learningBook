@@ -456,7 +456,8 @@ const lamina: Lamina = {
       id: 'falta-el-ultimo',
       titulo: 'Falta el último byte',
       pasos: [
-        { pieza: 'byte-que-sigue', texto: 'Llega `e2`, que anuncia tres bytes.' },
+        { pieza: 'primer-byte', texto: 'Llega `e2`, que anuncia tres bytes.' },
+
         { pieza: 'byte-que-sigue', texto: 'Llega `82`, y ahí se acaba el archivo.' },
         {
           pieza: 'bits',
@@ -470,7 +471,33 @@ const lamina: Lamina = {
       ],
     },
     {
+      id: 'partida-en-dos',
+      titulo: 'Una eñe partida entre dos lecturas',
+      pasos: [
+        {
+          pieza: 'primer-byte',
+          texto:
+            'Un programa lee un archivo de 4096 en 4096 bytes. El primer trozo acaba en `c3`, que anuncia dos, y ahí solo está él.',
+        },
+        {
+          pieza: 'caracter',
+          texto: 'Si no lo guarda, pone «�» en su lugar y pide el trozo siguiente.',
+        },
+        {
+          pieza: 'byte-que-sigue',
+          texto:
+            'Ese trozo empieza por `b1`, que es una continuación y no tiene nada delante. Pone otro «�». Donde había una eñe salen dos.',
+        },
+        {
+          pieza: 'primer-byte',
+          texto: 'Si lo guarda, lo pone delante de lo que llega. `c3` y `b1` vuelven a estar juntos.',
+        },
+        { pieza: 'caracter', texto: 'Sale la «ñ», como si nadie la hubiera partido.' },
+      ],
+    },
+    {
       id: 'anio-en-latin-1',
+
       titulo: 'Un archivo que no era UTF-8',
       pasos: [
         {
@@ -509,6 +536,16 @@ const lamina: Lamina = {
           pieza: 'caracter',
           texto:
             'El otro, `10110001`, es el 177, «±». Donde había una eñe salen dos letras, y no salta ningún error.',
+        },
+        {
+          pieza: 'primer-byte',
+          texto:
+            'Si ahora se guarda en UTF-8, la «Ã» es una letra como otra cualquiera, la 195, y ocupa dos bytes, `c3 83`.',
+        },
+        {
+          pieza: 'byte-que-sigue',
+          texto:
+            'La «±», que es la 177, ocupa otros dos, `c2 b1`. La eñe tenía dos bytes, y lo que hay ahora en su lugar tiene cuatro.',
         },
       ],
     },

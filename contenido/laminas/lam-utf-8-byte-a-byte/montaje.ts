@@ -5,6 +5,7 @@
  * vacíos. Al guardar, cada bit baja a su hueco: es la misma tarjeta, con el mismo nombre en los dos sitios. Al leer hace
  * el viaje de vuelta, y los bytes llegan de uno en uno.
  */
+import { anchoDeLetra } from '#dominio/montaje/camara.ts';
 import type { Hoja, Impreso, Montaje, Solido, V3 } from '#dominio/montaje/montaje.ts';
 import {
   bytesDe,
@@ -31,10 +32,23 @@ const TARJETA = { ancho: 0.92, alto: 0.12, fondo: 1.1 } as const;
 const VALOR = { ancho: 2, fondo: 1 } as const;
 /** El de las cifras. Con menos no se leerían en un teléfono las veintiuna de un carácter de cuatro bytes. */
 const CUERPO = 1;
-const X = { caracter: -7.95, punto: -4.05, regla: 4.85 } as const;
-const Z = { caracter: -5.4, tira: -1.6, bandeja: 2.6, valor: 4.35, archivo: 5.4 } as const;
+const Z = { tira: -1.6, bandeja: 2.6, valor: 4.35, archivo: 5.4, borde: 6.4 } as const;
 const TURNOS = { caracter: 0, bits: 0.35, marcas: 0.7, bandejas: 1 } as const;
 const DE_LA_BANDEJA = { aparte: [0, 0.35, 0.4], turno: TURNOS.bandejas } as const;
+
+/** Los tres papeles del fondo: la letra, su número y la regla. */
+const FONDO = { caracter: -8.35, punto: -4.3, regla: 4.25, delante: -2.7 } as const;
+const REGLA = { ancho: 11, fondo: 5.5, cuerpo: 1.06, renglon: 1.3, margen: 0.28 } as const;
+/** Cuánto crecen, y dónde quedan sus centros. */
+interface Fondo {
+  readonly veces: number;
+  readonly z: number;
+}
+/** Con tres y con cuatro bytes la mesa se mira desde más lejos, y sin crecer con ella no se leerían en un teléfono. */
+function fondoDe({ bytes }: EstadoDelReparto): Fondo {
+  const veces = bytes > 2 ? 1.32 : 1;
+  return { veces, z: FONDO.delante - (REGLA.fondo * veces) / 2 };
+}
 
 const desdeElCentro = (byte: number, bytes: number): number => byte - (bytes - 1) / 2;
 const xDeLaCasilla = (bytes: number, byte: number, casilla: number): number =>
@@ -174,6 +188,7 @@ function bandeja(estado: EstadoDelReparto, byte: number, valor: number): readonl
 /** La hoja en la que quedan los bytes, uno pegado al otro. */
 const hojaDelArchivo = (bytes: number): Solido => ({
   id: 'archivo',
+  pieza: 'primer-byte',
   forma: 'caja',
   en: [0, MESA, Z.archivo],
   mide: [bytes * (VALOR.ancho + 0.05) + 1.2, 0.05, VALOR.fondo + 0.5],
@@ -244,7 +259,6 @@ const escritoEnLaTira = (estado: EstadoDelReparto): readonly Impreso[] =>
           texto: String(bit.valor),
           en: [xEnLaTira(bit, estado), 0],
           cuerpo: CUERPO,
-
           letra: 'codigo',
         }));
 
@@ -268,34 +282,37 @@ function porSaber(estado: EstadoDelReparto): readonly Solido[] {
     }));
 }
 
-const REGLA = { ancho: 9.2, fondo: 4.6, cuerpo: 0.82 } as const;
-const enLaFila = (i: number): number => (i - 1.5) * 1.08;
+const enLaFila = (i: number, veces: number): number => (i - 1.5) * REGLA.renglon * veces;
 
 /** Las cuatro plantillas. */
-const REGLA_DEL_TAMANO: Solido = {
+const reglaDelTamano = ({ veces, z }: Fondo): Solido => ({
   id: 'regla',
   pieza: 'tamano',
   forma: 'caja',
-  en: [X.regla, MESA, Z.caracter],
-  mide: [REGLA.ancho, 0.06, REGLA.fondo],
+  en: [FONDO.regla * veces, MESA, z],
+  mide: [REGLA.ancho * veces, 0.06, REGLA.fondo * veces],
   material: 'papel',
   tono: -0.15,
   aparte: [0, 1.6, 0],
   turno: TURNOS.caracter,
-  impresos: PLANTILLAS.map(({ bytes, hasta }, i): Impreso => ({
-    texto: `${bytes}  hasta ${comoPunto(hasta)}`,
-    en: [0.1, enLaFila(i)],
-    cuerpo: REGLA.cuerpo,
-    letra: 'codigo',
-  })),
-};
+  impresos: PLANTILLAS.map(({ bytes, hasta }, i): Impreso => {
+    const texto = `${bytes} hasta ${comoPunto(hasta)}`;
+    const izquierda = REGLA.margen - REGLA.ancho / 2;
+    return {
+      texto,
+      en: [(izquierda + anchoDeLetra(texto, REGLA.cuerpo) / 2) * veces, enLaFila(i, veces)],
+      cuerpo: REGLA.cuerpo * veces,
+      letra: 'codigo',
+    };
+  }),
+});
 /** La que se ha elegido. Se apaga cuando se usan más bytes de los que tocan: ahí la regla dice que no. */
-const pestana = (talla: number, vale: boolean): Solido => ({
+const pestana = (talla: number, vale: boolean, { veces, z }: Fondo): Solido => ({
   id: 'pestana-del-tamano',
   pieza: 'tamano',
   forma: 'caja',
-  en: [X.regla - REGLA.ancho / 2 - 0.1, MESA + 0.06, Z.caracter + enLaFila(talla - 1)],
-  mide: [0.6, 0.12, 0.6],
+  en: [(FONDO.regla - REGLA.ancho / 2 - 0.1) * veces, MESA + 0.06, z + enLaFila(talla - 1, veces)],
+  mide: [0.6 * veces, 0.12, 0.6 * veces],
   material: 'papel',
   luz: vale ? 1 : 0,
   tono: vale ? 0 : -0.8,
@@ -305,17 +322,18 @@ const pestana = (talla: number, vale: boolean): Solido => ({
 
 const CARA = '😀';
 /** La boca abierta de la cara: recta por arriba y redonda por abajo. */
-const BOCA: Hoja = {
+const boca = (veces: number): Hoja => ({
   contorno: Array.from({ length: 13 }, (_, i) => {
     const giro = (Math.PI * i) / 12;
-    return [0.72 * Math.cos(giro), 0.6 * Math.sin(giro)] as const;
+    return [0.72 * veces * Math.cos(giro), 0.6 * veces * Math.sin(giro)] as const;
   }),
-};
+});
 /**
  * La cara sonriente va recortada en papel: impresa en un solo color sería un disco negro. Mientras quien lee no sabe
  * que es ella, está metida en la mesa, debajo de su papel.
  */
-function caraDePapel(seSabe: boolean): readonly Solido[] {
+function caraDePapel(seSabe: boolean, { veces, z }: Fondo): readonly Solido[] {
+  const medio = FONDO.caracter * veces;
   const comun = {
     pieza: 'caracter',
     aparte: [0, seSabe ? 1.6 : 0, 0],
@@ -325,8 +343,8 @@ function caraDePapel(seSabe: boolean): readonly Solido[] {
     ...comun,
     id,
     forma: 'cilindro',
-    en: [X.caracter + x, seSabe ? MESA + 0.1 : 0, Z.caracter - 0.35],
-    mide: [0.26, 0.2, 0.42],
+    en: [medio + x * veces, seSabe ? MESA + 0.1 : 0, z - 0.35 * veces],
+    mide: [0.26 * veces, 0.2, 0.42 * veces],
     material: 'carton',
     tono: -1,
   });
@@ -335,8 +353,8 @@ function caraDePapel(seSabe: boolean): readonly Solido[] {
       ...comun,
       id: 'cara',
       forma: 'cilindro',
-      en: [X.caracter, seSabe ? MESA + 0.1 : 0, Z.caracter],
-      mide: [2.2, 0.14, 2.2],
+      en: [medio, seSabe ? MESA + 0.1 : 0, z],
+      mide: [2.2 * veces, 0.14, 2.2 * veces],
       material: 'papel',
       tono: -0.25,
     },
@@ -346,9 +364,9 @@ function caraDePapel(seSabe: boolean): readonly Solido[] {
       ...comun,
       id: 'boca',
       forma: 'hoja',
-      hoja: BOCA,
+      hoja: boca(veces),
       grosor: 0.05,
-      en: [X.caracter, seSabe ? MESA + 0.25 : 0.05, Z.caracter + 0.12],
+      en: [medio, seSabe ? MESA + 0.25 : 0.05, z + 0.12 * veces],
       material: 'carton',
       tono: -1,
     },
@@ -356,17 +374,18 @@ function caraDePapel(seSabe: boolean): readonly Solido[] {
 }
 
 /** Hasta tres letras van en una fila, más pequeñas cuantas más hay. Cuatro, en dos filas. */
-function dibujoDe({ letra }: EstadoDelReparto): readonly Impreso[] {
+function dibujoDe({ letra }: EstadoDelReparto, { veces }: Fondo): readonly Impreso[] {
   if (letra === '' || letra === CARA) return [];
   // Una «e» y su acento suelto son dos puntos de código y un solo dibujo.
   const dibujos = Array.from(letra.normalize('NFC'));
   if (dibujos.length > 3)
     return [dibujos.slice(0, 2), dibujos.slice(2)].map((fila, i) => ({
       texto: fila.join(''),
-      en: [0, i === 0 ? -0.75 : 0.75],
-      cuerpo: 1.2,
+      en: [0, (i === 0 ? -0.75 : 0.75) * veces],
+      cuerpo: 1.2 * veces,
     }));
-  return [{ texto: dibujos.join(''), en: [0, 0], cuerpo: [2, 1.45, 1.15][dibujos.length - 1] ?? 2 }];
+  const cuerpo = [2, 1.45, 1.15][dibujos.length - 1] ?? 2;
+  return [{ texto: dibujos.join(''), en: [0, 0], cuerpo: cuerpo * veces }];
 }
 
 /** En el papel, la eñe del capítulo, todavía sin repartir. */
@@ -374,44 +393,54 @@ export const REPOSO: EstadoDelReparto = deCaracter('ñ');
 
 export function montaje(estado: EstadoDelReparto = REPOSO): Montaje {
   const { codigo, bytes, letra, numero, talla, enElArchivo } = estado;
-  const ancho = Math.max(bytes * ENTRE_BYTES, 19.3) + 0.3;
+  const ancho = Math.max(bytes * ENTRE_BYTES, 19.6) + 0.3;
+  const fondo = fondoDe(estado);
+  const { veces, z } = fondo;
+  const atras = z - (REGLA.fondo * veces) / 2 - 0.3;
+  const medio = (Z.borde + atras) / 2;
   const arriba = { material: 'papel', aparte: [0, 1.6, 0], turno: TURNOS.caracter } as const;
   return {
     metros: 1e-2,
     pose: {
-      mira: [0, 0.4, -0.8],
+      mira: [0, 0.4, medio],
       // La justa para que la mesa quepa en un marco de 4 a 3 con uno, dos, tres y cuatro bytes.
-      distancia: 4.4 + ancho * 1.68,
+      distancia: 4.4 * veces + ancho * 1.68,
       grados: 0,
       altura: 56,
     },
     solidos: [
-      { id: 'mesa', forma: 'caja', en: [0, 0, -0.8], mide: [ancho, MESA, 14.4], material: 'carton' },
+      {
+        id: 'mesa',
+        forma: 'caja',
+        en: [0, 0, medio],
+        mide: [ancho, MESA, Z.borde - atras],
+        material: 'carton',
+      },
       {
         id: 'caracter',
         pieza: 'caracter',
         forma: 'caja',
-        en: [X.caracter, MESA, Z.caracter],
-        mide: [3, 0.1, 3.6],
+        en: [FONDO.caracter * veces, MESA, z],
+        mide: [2.8 * veces, 0.1, 3.6 * veces],
         ...arriba,
         tono: 0.4,
         luz: letra === '' ? 0 : 0.5,
-        impresos: dibujoDe(estado),
+        impresos: dibujoDe(estado, fondo),
       },
-      ...(codigo === CARA.codePointAt(0) ? caraDePapel(letra === CARA) : []),
+      ...(codigo === CARA.codePointAt(0) ? caraDePapel(letra === CARA, fondo) : []),
       {
         id: 'punto',
         pieza: 'punto',
         forma: 'caja',
-        en: [X.punto, MESA, Z.caracter],
-        mide: [4.2, 0.1, 1.3],
+        en: [FONDO.punto * veces, MESA, z],
+        mide: [4.8 * veces, 0.1, 1.5 * veces],
         ...arriba,
         tono: 0.2,
         luz: numero === '' ? 0 : 1,
-        impresos: letrero(numero === '' ? 'U+····' : numero, 0.8),
+        impresos: letrero(numero === '' ? 'U+····' : numero, veces),
       },
-      REGLA_DEL_TAMANO,
-      ...(talla === null ? [] : [pestana(talla, esValido(estado))]),
+      reglaDelTamano(fondo),
+      ...(talla === null ? [] : [pestana(talla, esValido(estado), fondo)]),
       {
         id: 'tira',
         pieza: 'bits',

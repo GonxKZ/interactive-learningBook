@@ -213,7 +213,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Contar viajes',
         parrafos: [
-          'Un viaje es una línea que cruza entre este bloque y la memoria, en un sentido o en el otro. El programa no los ve, pero son los que mandan en lo que tarda una copia grande, y el letrero de la izquierda los va contando.',
+          'Un viaje es una línea que cruza entre este bloque y la memoria, en un sentido o en el otro. El programa no los ve, pero son los que mandan en lo que tarda una copia grande, y un letrero los va contando.',
           '[Copiar una línea](caso:copiar-con-el-nucleo) son tres. Medio gigabyte tiene 8 388 608 líneas, así que serían 25 165 824 viajes, que hacen 1,5 GiB. [Escribiendo sin caché](caso:copiar-sin-cache) son dos por línea, y se queda en 1 GiB.',
         ],
       },

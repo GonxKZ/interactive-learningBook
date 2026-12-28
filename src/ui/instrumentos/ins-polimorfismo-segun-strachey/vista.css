@@ -1,0 +1,309 @@
+/* Cinco cosas en fila, los hilos que salen de ellas y los trozos de programa en los que acaban. */
+@import '../formas/formas.css';
+
+@layer componentes {
+  .reparto {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    font-size: 0.75rem;
+  }
+
+  .reparto > * {
+    min-inline-size: 0;
+  }
+
+  /* — Qué se prueba ————————————————————————————————————————————————————————————— */
+
+  .reparto__operaciones {
+    display: flex;
+    border-block-end: var(--trazo-firme) solid var(--acento);
+  }
+
+  .reparto__operacion {
+    display: grid;
+    flex: 1 1 0;
+    place-items: center;
+    box-sizing: border-box;
+    min-inline-size: 44px;
+    min-block-size: 44px;
+    margin: 0;
+    padding: 0;
+    border: var(--trazo) solid var(--linea);
+    border-inline-start-width: 0;
+    border-block-end: 0;
+    background: var(--papel-hundido);
+    color: var(--tinta-secundaria);
+    /* Con la de código, «describe» y «cuadrado» se tocarían. */
+    font-family: var(--letra-interfaz);
+    font-size: var(--letra-chica);
+    font-weight: inherit;
+    print-color-adjust: exact;
+  }
+
+  .reparto__operacion:first-child {
+    border-inline-start-width: var(--trazo);
+  }
+
+  .reparto__operacion[data-puesta] {
+    border-color: var(--acento);
+    background: var(--acento);
+    color: var(--sobre-acento);
+    font-weight: var(--peso-fuerte);
+  }
+
+  button.reparto__operacion {
+    cursor: pointer;
+  }
+
+  button.reparto__operacion:hover {
+    color: var(--tinta);
+  }
+
+  /* — Lo que se le da ——————————————————————————————————————————————————————————— */
+
+  .reparto__rotulo {
+    color: var(--tinta-secundaria);
+  }
+
+  .reparto__rotulo > span {
+    display: inline-flex;
+    gap: 0.5ch;
+    align-items: center;
+    min-block-size: var(--dedo);
+  }
+
+  .reparto__datos {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  /* Se acierta con el dedo en toda la casilla, y lo que se ve es la ficha de dentro. */
+  .reparto__dato {
+    display: grid;
+    place-items: center;
+    box-sizing: border-box;
+    min-inline-size: 44px;
+    min-block-size: 44px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--tinta-secundaria);
+    font-family: var(--letra-codigo);
+    font-size: var(--letra-de-dato);
+    font-weight: inherit;
+    line-height: 1;
+  }
+
+  .reparto__dato > span {
+    display: grid;
+    place-items: center;
+    box-sizing: border-box;
+    inline-size: min(100% - 6px, 3.25rem);
+    block-size: 2rem;
+    border: var(--trazo) dashed var(--linea-firme);
+    border-radius: 3px;
+    background: var(--papel-elevado);
+    print-color-adjust: exact;
+  }
+
+  .reparto__dato[data-como] {
+    color: var(--tinta);
+  }
+
+  .reparto__dato[data-como] > span {
+    border: 1.5px solid var(--tinta);
+  }
+
+  .reparto__dato[data-ultima] > span {
+    border-color: var(--acento);
+    background: var(--acento);
+    color: var(--sobre-acento);
+  }
+
+  .reparto__dato[data-como='no-compila'][data-ultima] > span {
+    background: repeating-linear-gradient(-45deg, var(--acento-suave) 0 4px, var(--papel-elevado) 4px 8px);
+    color: var(--tinta);
+  }
+
+  button.reparto__dato {
+    cursor: pointer;
+  }
+
+  button.reparto__dato:hover > span {
+    border-color: var(--acento);
+    color: var(--tinta);
+  }
+
+  /* `ultimo` recibe un vector: detrás de cada cosa asoman otras dos. */
+  .reparto__datos[data-varios] > .reparto__dato > span {
+    inline-size: min(100% - 12px, 3rem);
+    box-shadow:
+      2px -2px 0 -1px var(--papel-elevado),
+      2px -2px 0 0 var(--linea-firme),
+      4px -4px 0 -1px var(--papel-elevado),
+      4px -4px 0 0 var(--linea-firme);
+  }
+
+  /* Es lo que hay en el texto, y no cómo se escribe en el programa. */
+  .reparto__dato em {
+    font-family: var(--letra-prosa);
+    font-size: 0.875rem;
+  }
+
+  .reparto__dato svg {
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+    fill: none;
+    stroke: currentcolor;
+    stroke-width: 1.75;
+  }
+
+  /* — Los hilos ————————————————————————————————————————————————————————————————— */
+
+  .reparto__hilos {
+    position: relative;
+    block-size: 3rem;
+  }
+
+  .reparto__hilos > svg:first-child {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    overflow: visible;
+    fill: none;
+    stroke: var(--tinta-secundaria);
+    stroke-width: 1.5;
+  }
+
+  .reparto__hilos path {
+    vector-effect: non-scaling-stroke;
+  }
+
+  .reparto__hilos > svg:first-child > path[data-ultima] {
+    stroke: var(--acento);
+    stroke-width: 2.5;
+  }
+
+  .reparto__hilos > svg:first-child > path[data-encendida] {
+    stroke: var(--acento);
+  }
+
+  .reparto__no,
+  .reparto__lleva {
+    position: absolute;
+    inset-inline-start: calc(var(--x) * 100%);
+    translate: -50%;
+  }
+
+  /* Pegada a la puerta: más abajo pisaría el hilo que pasa por debajo. */
+  .reparto__no {
+    inset-block-start: 0.4375rem;
+    inline-size: 0.875rem;
+    fill: none;
+    stroke: var(--tinta);
+    stroke-width: 2.5;
+    stroke-linecap: round;
+  }
+
+  /* Redondo si es otro valor, y cuadrado si es una operación que viene con el tipo. */
+  .reparto__lleva {
+    inset-block-start: calc(var(--y) * 100%);
+    display: grid;
+    place-items: center;
+    box-sizing: border-box;
+    min-inline-size: 1.875rem;
+    block-size: 1.125rem;
+    padding-inline: 0.125rem;
+    border: 1.5px solid var(--tinta);
+    border-radius: 0.5625rem;
+    background: var(--papel-elevado);
+    font-family: var(--letra-codigo);
+    font-size: var(--letra-chica);
+    line-height: 1;
+    translate: -50% -50%;
+    print-color-adjust: exact;
+  }
+
+  .reparto__lleva[data-trae] {
+    border-radius: 2px;
+  }
+
+  .reparto__lleva[data-ultima] {
+    border-color: var(--acento);
+    background: var(--acento-suave);
+  }
+
+  /* — Los trozos de programa ———————————————————————————————————————————————————— */
+
+  .reparto__trozos {
+    display: grid;
+    grid-template-columns: repeat(var(--cuantos), minmax(0, 1fr));
+    min-block-size: 4rem;
+  }
+
+  .reparto__trozo {
+    display: grid;
+    gap: 0;
+    place-content: center;
+    justify-items: center;
+    justify-self: center;
+    inline-size: min(100% - 6px, 10rem);
+    min-block-size: 4rem;
+    padding: 0.125rem 0.25rem;
+    line-height: 1.2;
+    text-align: center;
+    print-color-adjust: exact;
+  }
+
+  .reparto__trozo > b,
+  .reparto__trozo > small {
+    font-size: var(--letra-chica);
+  }
+
+  .reparto__trozo > b {
+    font-weight: var(--peso-fuerte);
+  }
+
+  .reparto__trozo > small {
+    color: var(--tinta-secundaria);
+  }
+
+  /* — El sello —————————————————————————————————————————————————————————————————— */
+
+  /* Mide lo mismo antes y después de poner el sello, que va encima del texto o a su lado. */
+  .reparto__clase {
+    display: flex;
+    flex-wrap: wrap-reverse;
+    gap: 0.375rem var(--e2);
+    place-content: center space-between;
+    align-items: center;
+    box-sizing: border-box;
+    min-block-size: 5rem;
+    margin-block-start: var(--e1);
+    padding-block: 0.25rem;
+    border-block-start: var(--trazo) solid var(--linea);
+    line-height: 1.35;
+  }
+
+  .reparto__sello {
+    flex: none;
+    padding: 0.1875rem 0.4375rem;
+    border: 3px double currentcolor;
+    border-radius: 3px;
+    color: var(--acento);
+    font-size: 0.8125rem;
+    font-weight: var(--peso-fuerte);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    rotate: -3deg;
+  }
+
+  /* No encoge más: con la letra al doble en un teléfono se desliza hacia los lados. */
+  @container vista (max-width: 12rem) {
+    .reparto {
+      min-inline-size: 15rem;
+    }
+  }
+}

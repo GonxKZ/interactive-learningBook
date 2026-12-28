@@ -237,7 +237,7 @@ El compilador ve el 10 y sabe que el bucle de dentro da diez vueltas. Lo desplie
 
 Yo me lo encontré sin buscarlo. En la primera versión del programa, el hilo suelto llamaba a la función con un 10 escrito y los dieciséis hilos lo recibían de fuera, así que un hilo acababa antes que dieciséis. Cuando una medida dice algo así, antes de buscarle una explicación hay que mirar qué ha escrito el compilador.
 
-En la GPU no hay dos versiones que comparar. Cada hilo escribe su programa con números sueltos, como en `recibido`, y es la máquina la que junta a treinta y dos:
+En la GPU no hay dos versiones que comparar. El programa se escribe para un hilo, con números sueltos, como en `recibido`, y es la máquina la que junta a treinta y dos:
 
 <RayosX id="rx-seno-en-dos-maquinas" />
 

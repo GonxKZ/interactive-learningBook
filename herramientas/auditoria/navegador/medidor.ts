@@ -795,7 +795,26 @@ export function medir(opciones: OpcionesDeMedida): Instantanea {
     }
   }
 
-  // Los campos de formulario pintan su texto por dentro: se mide la caja de contenido entera.
+  /**
+   * Los campos de formulario pintan su texto por dentro, y no hay nodo que preguntar. En los de una línea va centrado en
+   * la caja de contenido. En los demás empieza por arriba, y vale la caja entera.
+   */
+  const tintaDeCampo = (campo: Element, texto: string, contenido: DOMRect): DOMRect => {
+    if (campo instanceof HTMLTextAreaElement) return contenido;
+    prepararPincel(estilo(campo));
+    const letra = pincel.measureText(texto.trim());
+    const escala = escalaHtml(campo);
+    const base =
+      contenido.top +
+      contenido.height / 2 +
+      ((letra.fontBoundingBoxAscent - letra.fontBoundingBoxDescent) / 2) * escala;
+    return new DOMRect(
+      contenido.left,
+      base - letra.actualBoundingBoxAscent * escala,
+      contenido.width,
+      (letra.actualBoundingBoxAscent + letra.actualBoundingBoxDescent) * escala,
+    );
+  };
   for (const campo of document.querySelectorAll('input, textarea, select')) {
     if (!(
       campo instanceof HTMLInputElement ||
@@ -826,13 +845,21 @@ export function medir(opciones: OpcionesDeMedida): Instantanea {
     );
     const fijo = esFijo(campo);
     const caja = enDocumento(contenido, fijo);
+    const tinta = enDocumento(tintaDeCampo(campo, texto, contenido), fijo);
+    // Si está dentro de algo que se desliza, lo que se ve ahora es lo que cabe en su ventana, como en el resto del texto.
+    const aLaVista = recortesDe(campo)
+      .filter(({ desplazable }) => desplazable)
+      .reduce<Caja | null>(
+        (queda, { caja: ventana }) => (queda === null ? null : interseccion(queda, ventana)),
+        tinta,
+      );
     const color = aRgba(cssColor);
     textos.push({
       elemento: registrar(campo),
       grupo: idDeGrupo(campo),
       caja,
-      tinta: caja,
-      visible: caja,
+      tinta,
+      visible: aLaVista,
       texto,
       tamano: numero(cs.fontSize) * escalaHtml(campo),
       negrita: numero(cs.fontWeight, 400) >= 700,

@@ -335,4 +335,19 @@ describe('las piezas', () => {
       explicacion: 'Ahora mira al vecino de detrás.',
     });
   });
+
+  it('lo que se traga un bloque al liberarse no sobra dentro de él', () => {
+    // Sobran 2 en `a` y 4 en `d`. En `b`, que se libera y junta el hueco de detrás, no sobra nada: ya no es de nadie.
+    const inicio = con('primero-por-direccion', 496, 'a=230 b=24 c=160 d=20 -c');
+    expect(ver('cuentas/dentro', inicio)?.valor).toBe('6');
+    let estado: Estado = { ...inicio, programa: programa('-b') };
+    for (const mide of [32, 208]) {
+      estado = motor.reducir(estado, { tipo: 'paso' }).estado;
+      expect(ver('cuentas/dentro', estado)?.valor).toBe('6');
+      expect(ver('bloque-248/datos', estado)).toMatchObject({
+        nombre: 'El hueco que deja `b`, en el byte 256',
+        valor: `${mide - 8} bytes`,
+      });
+    }
+  });
 });

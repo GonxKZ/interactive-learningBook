@@ -1,0 +1,12 @@
+---
+/** Las seis escenas de los bytes de un valor, cada una como sale en el capítulo. */
+import { mesaDeLosBytes } from '#dominio/instrumentos/ins-bytes-de-un-valor/instrumento.ts';
+import Mesa from '../../laboratorio/Mesa.astro';
+---
+
+<section aria-labelledby="muestra-ins-bytes-de-un-valor">
+  <h2 id="muestra-ins-bytes-de-un-valor">Los bytes de un valor</h2>
+  {mesaDeLosBytes.escenarios.map(({ id }) => (
+    <Mesa mesa={mesaDeLosBytes.ficha.id} escena={id} />
+  ))}
+</section>

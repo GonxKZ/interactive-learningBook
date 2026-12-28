@@ -195,7 +195,7 @@ export function crearJuez({
       return clase === 'medicion' && elementos.has(`ejemplo:${id}`)
         ? error(
             `el ejemplo «${id}» no tiene medidas`,
-            'Mídelo con «pnpm mediciones», que las guarda en su carpeta',
+            'Escribe «medicion» en su manifiesto y guarda sus repeticiones en medidas.json',
           )
         : noExiste(clase, id);
     }

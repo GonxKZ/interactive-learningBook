@@ -1,0 +1,214 @@
+/* Un formulario en medio, una cadena encima y cuatro caminos sueltos debajo. */
+@import '../formas/formas.css';
+
+@layer componentes {
+  .validar-dibujo {
+    display: grid;
+    font-family: var(--letra-interfaz);
+  }
+
+  .validar-manera {
+    display: grid;
+  }
+
+  .validar-fila {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    justify-items: center;
+  }
+
+  /* — Las comprobaciones —————————————————————————————————————————————————————— */
+
+  .validar-comprobacion {
+    position: relative;
+    display: grid;
+    place-items: center;
+    inline-size: 2rem;
+    block-size: 1.625rem;
+  }
+
+  .validar-comprobacion > svg {
+    inline-size: 1rem;
+    block-size: 1rem;
+  }
+
+  .validar-comprobacion path {
+    fill: none;
+    stroke: var(--tinta);
+    stroke-width: 2.5;
+    stroke-linecap: round;
+  }
+
+  .validar-comprobacion[data-como='mal'] path {
+    stroke-width: 3;
+  }
+
+  /* — La cadena ————————————————————————————————————————————————————————————————— */
+
+  .validar-cadena {
+    position: relative;
+    padding-block-start: 0.625rem;
+  }
+
+  .validar-vias {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+  }
+
+  .validar-vias > path,
+  .validar-embudo > path {
+    fill: none;
+    stroke: var(--linea-firme);
+    stroke-width: 1.25;
+    stroke-dasharray: 3 3;
+    vector-effect: non-scaling-stroke;
+  }
+
+  /* Por donde ha pasado un valor, seguida. Por donde va una queja, más gruesa y de tinta. */
+  .validar-dibujo path[data-hecha] {
+    stroke: var(--acento);
+    stroke-width: 2.5;
+    stroke-dasharray: none;
+  }
+
+  .validar-dibujo path[data-queja] {
+    stroke: var(--tinta);
+    stroke-width: 4;
+    stroke-dasharray: none;
+  }
+
+  .validar-embudo {
+    inline-size: 100%;
+    block-size: 0.875rem;
+  }
+
+  /* — El formulario ————————————————————————————————————————————————————————————— */
+
+  .validar-formulario > div {
+    display: grid;
+    justify-self: stretch;
+    margin-inline: 2px;
+  }
+
+  .validar-campo {
+    display: grid;
+    place-items: center;
+    min-block-size: var(--dedo);
+    font-size: 0.75rem;
+    line-height: 1.1;
+  }
+
+  .validar-casilla {
+    display: grid;
+    box-sizing: border-box;
+    place-items: center;
+    min-inline-size: 2.75rem;
+    min-block-size: 2.75rem;
+    /* Si no, lo que se toca encima le quita medio píxel. */
+    margin-block: 1px;
+    padding: 0;
+    border: var(--trazo-firme) solid var(--tinta);
+    border-radius: 3px;
+    background: var(--papel-elevado);
+    color: var(--tinta);
+    font-family: var(--letra-codigo);
+    font-size: var(--letra-chica);
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+  }
+
+  .validar-casilla:enabled {
+    cursor: pointer;
+  }
+
+  .validar-casilla > b {
+    font-weight: var(--peso-fuerte);
+  }
+
+  .validar-casilla > small {
+    color: var(--tinta-secundaria);
+    font-family: var(--letra-interfaz);
+    font-size: inherit;
+    font-style: italic;
+  }
+
+  .validar-lineas > i {
+    inline-size: 0;
+    block-size: 0.5rem;
+    border-inline-start: 1.25px dashed var(--linea-firme);
+  }
+
+  .validar-lineas > i[data-hecha] {
+    border-inline-start: 2.5px solid var(--acento);
+  }
+
+  /* — Lo que da cada una ————————————————————————————————————————————————————————— */
+
+  .validar-letrero {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    justify-content: space-between;
+    min-block-size: var(--dedo);
+    font-size: 0.8125rem;
+    line-height: 1.1;
+  }
+
+  .validar-letrero b {
+    font-weight: var(--peso-fuerte);
+  }
+
+  .validar-letrero code {
+    padding: 0;
+    background: none;
+    color: var(--tinta-secundaria);
+    font-size: 0.75rem;
+  }
+
+  .validar-lista {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .validar-quejas {
+    font-size: var(--letra-chica);
+    line-height: 1.3;
+    text-align: end;
+  }
+
+  /* Una como mucho si van atadas, y si van juntas, las cuatro. */
+  .validar-quejas[data-manera='atadas'] {
+    min-block-size: 1lh;
+  }
+
+  .validar-quejas[data-manera='juntas'] {
+    min-block-size: 4lh;
+  }
+
+  /* Con la letra al doble no encoge más, y se desliza hacia los lados. */
+  @container vista (max-width: 12rem) {
+    .validar-dibujo {
+      min-inline-size: 15.5rem;
+    }
+  }
+
+  @container vista (width >= 27rem) {
+    .validar-comprobacion {
+      inline-size: 3rem;
+    }
+
+    .validar-casilla {
+      font-size: 0.875rem;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .validar-dibujo path[data-hecha] {
+      stroke: Highlight;
+      forced-color-adjust: none;
+    }
+  }
+}

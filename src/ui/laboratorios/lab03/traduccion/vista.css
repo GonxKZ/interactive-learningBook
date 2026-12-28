@@ -302,6 +302,8 @@
     opacity: calc(1 - var(--t));
     translate: 0 calc(var(--t) * 2rem);
     rotate: calc(var(--t) * -14deg);
+    /* Al acabar de caer ya no se ve, y tampoco se queda encima de lo que haya debajo. */
+    clip-path: inset(calc(max(0, var(--t) - 0.98) * 5000%));
     pointer-events: none;
   }
 

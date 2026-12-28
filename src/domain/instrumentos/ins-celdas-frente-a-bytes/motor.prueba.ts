@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import type { IdPieza } from '#dominio/compartido/identificadores.ts';
 import { byteDe, motor } from './motor.ts';
 import type { Configuracion, Estado } from './motor.ts';
 
@@ -62,6 +63,59 @@ describe('lo que se lee', () => {
       'De la palabra se toma la mitad baja, que es «n».',
       '`i` pasa de 0 a 1.',
     ]);
+  });
+});
+
+describe('lo que suma sumar 1', () => {
+  it.each([
+    ['b-palabra', '1 celda'],
+    ['b-letra', '1 letra'],
+    ['char', '1 byte'],
+    ['int', '4 bytes'],
+  ] as const)('con %s es %s', (manera, valor) => {
+    const estado = motor.iniciar({ manera, desde: 0, cuantos: 1 });
+    expect(motor.examinar(estado, 'tipo')?.valor).toBe(valor);
+  });
+
+  it('en B, letra a letra, se lo suma a `i`, y el puntero no se mueve', () => {
+    const { estado } = historia({ manera: 'b-letra', desde: 2, cuantos: 3 });
+    expect([estado.puntero, estado.letra]).toEqual([1, 3]);
+    expect(motor.examinar(estado, 'tipo')?.explicacion).toContain('`p` no se mueve');
+  });
+});
+
+describe('el puntero y la dirección que usa la máquina', () => {
+  const unen = (configuracion: Configuracion, pasos: number): readonly (readonly [string, IdPieza])[] => {
+    let estado = motor.iniciar(configuracion);
+    for (let i = 0; i < pasos; i++) estado = motor.reducir(estado, { tipo: 'sigue' }).estado;
+    return ['puntero', 'direccion'].flatMap(
+      (id) => motor.examinar(estado, id)?.relaciones.map(({ tipo, hacia }) => [tipo, hacia] as const) ?? [],
+    );
+  };
+
+  it('en B hay que transformar uno en otra, y hasta entonces no se sabe qué byte leer', () => {
+    const configuracion: Configuracion = { manera: 'b-palabra', desde: 4, cuantos: 1 };
+    expect(unen(configuracion, 0)).toEqual([
+      ['apunta', 'memoria/4'],
+      ['transforma', 'direccion'],
+    ]);
+    expect(unen(configuracion, 1)).toEqual([
+      ['apunta', 'memoria/4'],
+      ['transforma', 'direccion'],
+      ['apunta', 'memoria/4'],
+    ]);
+  });
+
+  it('en C son el mismo número', () => {
+    expect(unen({ manera: 'short', desde: 4, cuantos: 1 }, 0)).toEqual([
+      ['apunta', 'memoria/4'],
+      ['equivale', 'direccion'],
+      ['apunta', 'memoria/4'],
+    ]);
+  });
+
+  it('si se ha pasado del último byte, no apunta a ninguno', () => {
+    expect(unen({ manera: 'entrada', desde: 16, cuantos: 1 }, 2)).toEqual([['equivale', 'direccion']]);
   });
 });
 

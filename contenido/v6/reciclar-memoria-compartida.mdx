@@ -137,6 +137,8 @@ Si retiran todos los hilos, cada uno tiene su lista, y ya se puede poner un tope
 
 Con ocho hilos y un anuncio cada uno son 128, y con sesenta y cuatro, 8192. Da igual cuántas veces se cambien los precios y da igual que alguien se quede parado. Quienes propusieron llevarlos a C++ ponen ese tope como la primera de sus ventajas <F id="wg21-2021-p1121r3" en="p. 6" />.
 
+Cuando un hilo se acaba, su lista se va con él, y lo que tuviera apuntado ya no lo borraría nadie. Por eso, en el programa de la pila que viene más abajo, cada hilo repasa la suya hasta vaciarla antes de irse.
+
 Para recorrer una lista enlazada hace falta más de un anuncio. Al ir de un nodo al siguiente hay que tener protegidos los dos, y si mientras tanto alguien ha quitado el segundo hay que volver a empezar <F id="wg21-2021-p1121r3" en="pp. 7 y 8" />. Además se anuncia y se espera en cada nodo. Keir Fraser probó a poner solo esas vallas en su árbol de búsqueda, sin nada más, y el programa tardaba más de un 20 % más <F id="fraser-2004-epoch" en="p. 81" />.
 
 ## Decir solo cuándo se ha entrado
@@ -197,7 +199,7 @@ En este dibujo cada par de corchetes es una lectura, y en el instante 6 se retir
 
 Se espera a Ana hasta que acaba la primera de sus dos lecturas, y a Carla. La segunda de Ana empieza en el 15 y sigue abierta cuando se libera, y no importa, porque lo retirado ya no estaba puesto cuando ella volvió a mirar. Por eso el periodo se acaba siempre que cada lectura se acabe, aunque no paren de llegar otras <F id="desnoyers-mckenney-2012-urcu" en="p. 2" />.
 
-<Instrumento id="ins-periodo-de-gracia" />
+<Instrumento id="ins-periodo-de-gracia" escena="no-paran-de-llegar" />
 
 En la mesa se puede dejar a un lector dentro y ver qué espera el que ha retirado:
 
@@ -231,6 +233,8 @@ kfree(vieja);                         /* recuperación */
 `rcu_read_lock` tiene nombre de cerrojo y no cierra nada. En los núcleos que se compilan para servidores no deja ni una instrucción <F id="desnoyers-mckenney-2012-urcu" en="p. 2" />. ¿Cómo sabe entonces `synchronize_rcu` que han salido todos? Hay una regla, y es que quien está leyendo no puede dejar el procesador hasta que acabe, así que un núcleo que ha cambiado de tarea no estaba leyendo. El cambio de tarea es el estado de reposo, y para llevar la cuenta se aprovecha lo que el planificador ya hacía <F id="desnoyers-mckenney-2012-urcu" en="p. 2" />. Cuando todos los núcleos han cambiado de tarea una vez, el periodo de gracia ha pasado <F id="03-guia_curso-2024-mit-61810-l-rcu" en="«RCU idea 3»" />.
 
 Quien no pueda pararse a esperar tiene `call_rcu`, que deja apuntada una función para cuando acabe el periodo <F id="linux-2026-whatis-rcu" en="«What is RCU's core API?»" />. Un solo periodo sirve para todo lo que se haya retirado antes de que empezara, y si hay muchos cambios seguidos la espera se reparte entre todos <F id="desnoyers-mckenney-2012-urcu" en="p. 2" />.
+
+<Instrumento id="ins-periodo-de-gracia" escena="dos-momentos" />
 
 Nadie excluye a nadie, y eso se nota desde fuera. Con el cerrojo de lectores y escritores, cuando el dueño ha cambiado los precios nadie vuelve a cobrar con los viejos. Con RCU, una caja que ya había empezado sigue con los que tenía, y durante un momento hay dos clientes que pagan distinto por lo mismo. En una cafetería no importa, pero si lo que se cambia es una lista de tarjetas robadas hay que pensarlo. Entre los que cambian, RCU no pone orden ninguno, y necesitan un cerrojo suyo o que solo cambie un hilo <F id="desnoyers-mckenney-2012-urcu" en="p. 1" />.
 
@@ -451,6 +455,10 @@ Busca qué corchetes tienen debajo la marca. Los que se abren después no cuenta
 <Salida ejemplo="reciclar-memoria-compartida/gracia" paso="otro" />
 
 En el 19, cuando acaba Eva, aunque Eva no haya mirado nunca lo que se retiró. Hugo empieza en el 10 y no cuenta. Con punteros de peligro, en el 11, en cuanto Fran termina la primera de sus lecturas. En la segunda ya no lo puede encontrar.
+
+Aquí está el mismo dibujo, y puedes mover la marca:
+
+<Instrumento id="ins-periodo-de-gracia" escena="libre" />
 
 </Solucion>
 

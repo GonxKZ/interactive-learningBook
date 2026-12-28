@@ -2,14 +2,7 @@
 import type { IdPieza } from '#dominio/compartido/identificadores.ts';
 import { haCambiado } from '#dominio/laboratorios/nucleo/motor.ts';
 import type { Motor, PiezaViva, Transicion } from '#dominio/laboratorios/nucleo/motor.ts';
-import {
-  OPERACIONES,
-  POR_QUE,
-  SEGUN_CARDELLI_Y_WEGNER,
-  SEGUN_STRACHEY,
-  clasificar,
-  nombreDe,
-} from './operaciones.ts';
+import { OPERACIONES, POR_QUE, clasificar, nombreDe, segunLosDos } from './operaciones.ts';
 import type { Clase, Dato, IdOperacion, Respuesta } from './operaciones.ts';
 
 export interface Configuracion {
@@ -42,6 +35,7 @@ export type Suceso =
     } & ConPiezas)
   | ({ readonly tipo: 'clasifica'; readonly clase: Clase } & ConPiezas)
   | ({ readonly tipo: 'cambia'; readonly operacion: IdOperacion } & ConPiezas)
+  | { readonly tipo: 'repetido'; readonly dato: Dato }
   | { readonly tipo: 'ya-esta' };
 
 const empezar = ({ operacion, guion }: Configuracion): Estado => ({
@@ -110,12 +104,14 @@ function piezaDeCuerpo(estado: Estado, cuerpo: string, id: IdPieza): PiezaViva {
     const respuesta = responder(estado, dato);
     return respuesta.vale && respuesta.cuerpo === cuerpo;
   });
+  const escrito = OPERACIONES[estado.operacion].trozos.find((uno) => uno.cuerpo === cuerpo);
+  const pide = escrito === undefined ? '' : `, y pide ${escrito.pide}`;
   return {
     id,
     padre: 'cuerpos',
     nombre: cuerpo.charAt(0).toUpperCase() + cuerpo.slice(1),
     valor: veces(suyas.length),
-    explicacion: `Lo ha escrito alguien una vez. Se ha ejecutado con ${suyas.map(nombreDe).join(', ')}.`,
+    explicacion: `Lo ha escrito alguien una vez${pide}. Se ha ejecutado con ${suyas.map(nombreDe).join(', ')}.`,
     partes: [],
     relaciones: [],
   };
@@ -173,7 +169,7 @@ function examinar(estado: Estado, id: IdPieza): PiezaViva | null {
         ...SUELTA,
         id,
         nombre: 'Qué clase de polimorfismo es',
-        valor: `Para Strachey, ${SEGUN_STRACHEY[clase]}. Para Cardelli y Wegner, ${SEGUN_CARDELLI_Y_WEGNER[clase]}`,
+        valor: segunLosDos(clase),
         explicacion: POR_QUE[clase],
         relaciones: [
           { tipo: 'describe', hacia: 'operacion', explicacion: 'Se decide por lo que hace con cada tipo.' },
@@ -243,8 +239,16 @@ export const motor: Motor<Configuracion, Estado, Accion, Suceso> = {
     switch (accion.tipo) {
       case 'sigue':
         return seguir(estado);
-      case 'llama':
-        return llamar(estado, accion.dato, estado.guion);
+      case 'llama': {
+        const { dato } = accion;
+        return estado.hechas.includes(dato)
+          ? { estado, sucesos: [{ tipo: 'repetido', dato }] }
+          : llamar(
+              estado,
+              dato,
+              estado.guion.filter((uno) => uno !== dato),
+            );
+      }
       case 'cambia-la-operacion': {
         // Se le dan las mismas cosas a la otra, para poder comparar.
         const guion = [...estado.hechas, ...estado.guion];
@@ -279,13 +283,17 @@ export const motor: Motor<Configuracion, Estado, Accion, Suceso> = {
         };
       case 'clasifica':
         return {
-          texto: `${POR_QUE[suceso.clase]} Para Strachey, ${SEGUN_STRACHEY[suceso.clase]}. Para Cardelli y Wegner, ${SEGUN_CARDELLI_Y_WEGNER[suceso.clase]}.`,
+          texto: `${POR_QUE[suceso.clase]} ${segunLosDos(suceso.clase)}.`,
           piezas: suceso.piezas,
         };
       case 'cambia':
         return {
           texto: `Ahora se le dan las mismas cosas a ${OPERACIONES[suceso.operacion].nombre}, de ${OPERACIONES[suceso.operacion].lenguaje}.`,
           piezas: suceso.piezas,
+        };
+      case 'repetido':
+        return {
+          texto: `Ya se le había dado ${nombreDe(suceso.dato)}, y volvería a hacer lo mismo.`,
         };
       case 'ya-esta':
         return { texto: 'Ya se ha visto todo lo que había en la lista. Puedes darle otra cosa.' };

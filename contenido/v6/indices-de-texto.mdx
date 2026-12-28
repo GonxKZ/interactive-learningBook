@@ -77,7 +77,7 @@ Los finales que empiezan por el patrón están seguidos, igual que antes las pal
 
 Con *n* letras, cada búsqueda son log₂ *n* pasos, y en cada paso se comparan como mucho las *m* del patrón. Con los tres mil millones del genoma son 32 pasos. La lista ocupa cuatro bytes por letra, 12 GB en lugar de 47 <F id="jhu-langmead-2015-sa" en="p. 3" />.
 
-<Instrumento id="ins-array-de-sufijos" />
+<Instrumento id="ins-array-de-sufijos" escena="cuantas-veces" />
 
 Se ha perdido algo por el camino. El árbol lee el patrón una vez, y aquí en cada paso se vuelve a comparar desde la primera letra. Además, cada paso cae en un sitio del texto que está lejos del anterior, y eso sale caro cuando el texto no cabe en la caché. Volveremos a ello al final.
 
@@ -268,7 +268,7 @@ Se empieza por la última letra del patrón. Las filas que empiezan por ella est
 
 Son dos cuentas por letra del patrón. Lo que mida el texto da igual, y cuántas veces salga, también. A este índice se le llama <Define id="fm-index">índice FM</Define>, y a la manera de preguntarle, <Define id="busqueda-hacia-atras">búsqueda hacia atrás</Define>. Las siglas quieren decir, según dicen, *Full-text Minute-space*, algo así como «texto completo en un espacio diminuto». Langmead añade entre paréntesis cómo se apellidan los dos autores <F id="jhu-langmead-2015-bwt" en="p. 24" />.
 
-<Instrumento id="ins-busqueda-hacia-atras" />
+<Instrumento id="ins-busqueda-hacia-atras" escena="dos-patrones" />
 
 ## Una sola línea de caché
 
@@ -430,7 +430,7 @@ El despiste habitual es repartir a partes iguales sin pensar qué se va a pregun
 
 Con el instrumento, encuentra un texto y un patrón de cuatro letras en el que las filas se acaben al leer la última, que es la primera del patrón. Todas las letras del patrón tienen que estar en el texto. Después, uno en el que se acaben a la segunda.
 
-<Instrumento id="ins-busqueda-hacia-atras" />
+<Instrumento id="ins-busqueda-hacia-atras" escena="libre" />
 
 <Pista>
 

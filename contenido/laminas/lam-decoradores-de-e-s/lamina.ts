@@ -79,8 +79,8 @@ const lamina: Lamina = {
       padre: 'letras/bufer',
       nombre: 'La media letra del borde',
       categoria: 'implementacion',
-      queEs: 'Un 195 que ha llegado el último, sin su pareja.',
-      porQue: 'Se queda aquí hasta que llegue el siguiente trozo, que empieza por 177.',
+      queEs: 'Un 195 que ha llegado el último, sin su pareja. El 177 sigue en el archivo.',
+      porQue: 'Se queda aquí hasta que llegue el siguiente trozo, que empieza por ese 177.',
       sinElla: 'Saldrían dos rombos con una interrogación donde había una `ñ`.',
     },
     {

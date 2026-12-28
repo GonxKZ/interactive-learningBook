@@ -1,0 +1,12 @@
+---
+/** Las escenas del union-find, cada una como sale en el capítulo. */
+import { mesaDelBosque } from '#dominio/instrumentos/ins-union-find/instrumento.ts';
+import Mesa from '../../laboratorio/Mesa.astro';
+---
+
+<section aria-labelledby="muestra-movil">
+  <h2 id="muestra-movil">Quién cuelga de quién</h2>
+  {mesaDelBosque.escenarios.map(({ id }) => (
+    <Mesa mesa={mesaDelBosque.ficha.id} escena={id} />
+  ))}
+</section>

@@ -10,6 +10,8 @@ export interface Funcion {
 }
 
 export interface Mutante {
+  /** Dónde empieza en la fuente la ficha que se cambia. */
+  readonly desde: number;
   readonly linea: number;
   readonly habia: string;
   readonly pone: string;
@@ -59,7 +61,8 @@ export function mutantesDe(funcion: Funcion): readonly Mutante[] {
     const pone = clase === 'entero' ? String(BigInt(lexema) + 1n) : CAMBIOS[lexema];
     if (pone === undefined) return [];
     const suyo = fuente.slice(0, inicio.indice) + pone + fuente.slice(fin.indice);
-    return regla(funcion, suyo) === null ? [] : [{ linea: inicio.linea, habia: lexema, pone, fuente: suyo }];
+    if (regla(funcion, suyo) === null) return [];
+    return [{ desde: inicio.indice, linea: inicio.linea, habia: lexema, pone, fuente: suyo }];
   });
 }
 

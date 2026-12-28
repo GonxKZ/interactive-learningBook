@@ -66,9 +66,10 @@ export type Suceso =
   | { readonly tipo: 'cambia' | 'ya-es-esa'; readonly maquina: IdMaquina }
   | { readonly tipo: 'completo' };
 
-const dispuesta = ({ manera }: Configuracion, maquina: IdMaquina): Disposicion =>
+/** Dónde pone cada campo esa máquina, si vuelca la `struct`, o dónde los pone el formato, que es igual para todas. */
+export const dispuesta = ({ manera }: Configuracion, maquina: IdMaquina): Disposicion =>
   manera === 'volcada' ? disposicionDe(MAQUINAS[maquina]) : enElFormato;
-const ordenDe = ({ manera }: Configuracion, maquina: IdMaquina): Orden =>
+export const ordenDe = ({ manera }: Configuracion, maquina: IdMaquina): Orden =>
   manera === 'volcada' ? MAQUINAS[maquina].orden : ORDEN_DEL_FORMATO;
 
 const tipoDe = (miembro: Miembro) => PUNTO[miembro].tipo;
@@ -175,7 +176,7 @@ function contarLectura({ tramo, lectura, eran: deQuien, orden }: Extract<Suceso,
   return `${busca}. ${motivo} Para él vale ${decir(valor)}, y se había escrito ${decir(PUNTO[miembro])}.`;
 }
 
-const idDeTramo = (quien: 'escribe' | 'lee', { miembro, desde }: Tramo): IdPieza =>
+export const idDeTramo = (quien: 'escribe' | 'lee', { miembro, desde }: Tramo): IdPieza =>
   `${quien}/${miembro ?? `relleno-${desde}`}`;
 
 function narrar(suceso: Suceso): Narracion {

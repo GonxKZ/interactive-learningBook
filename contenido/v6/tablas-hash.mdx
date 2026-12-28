@@ -154,6 +154,10 @@ Las parejas `r`, `s` por las que pasan las 10 100 funciones son siempre las mi
   </Respuesta>
 </Predice>
 
+Con un primo más pequeño todavía, el 7, y tres casillas, las 42 funciones caben en un tablero. Puedes cambiar las dos claves.
+
+<Instrumento id="ins-hash-universal" escena="dos-claves" />
+
 No hay parejas malas, y tampoco buenas. Con eso, lo de las listas se demuestra sin suponer nada de las claves. Cada una de las otras `n − 1` claves comparte casilla con la que buscas con probabilidad 1/m o menos. Para sumar medias no hace falta que las claves sean independientes, así que basta con sumar.
 
 <Ecuacion id="ec-cadena-esperada" />
@@ -161,8 +165,6 @@ No hay parejas malas, y tampoco buenas. Con eso, lo de las listas se demuestra s
 La media se toma entre las funciones. En el <T id="caso-medio">caso medio</T> de siempre se toma entre las entradas, y hay que adivinar cómo vienen. Aquí el reparto lo ha puesto el programa, y vale para cualquier juego de claves que se haya elegido sin conocer `a` y `b`. Lo que no promete es que la función que te ha tocado sea buena. Y si `a` y `b` se pueden averiguar desde fuera, tampoco promete nada. Lo que pasa entonces se cuenta en <C id="swisstables">SwissTables</C>.
 
 Dos restos por clave salen caros, y se verá cuánto. La multiplicación por un impar al azar es casi igual de buena. Con ella, dos claves cualesquiera chocan con probabilidad 2/m como mucho <F id="morin-ods-2015" en="§5.1.1, p. 110" />, y son una multiplicación y un <T id="desplazamiento-de-bits">desplazamiento</T>.
-
-<Instrumento id="ins-hash-universal" />
 
 ## Buscar sitio en el mismo array
 
@@ -309,13 +311,19 @@ Las cinco primeras encuentran sitio. Con la 32 el programa da vueltas hasta que 
 
 Se ve mejor con un dibujo. Pon un punto por casilla y, por cada clave, una raya entre sus dos puntos. Cada raya tiene que quedarse con uno de sus extremos, y dos rayas no pueden compartirlo. Eso se puede hacer mientras ningún grupo de puntos conectados tenga más rayas que puntos. Un grupo sin ciclos tiene una raya menos que puntos y le sobra una casilla. Con un ciclo van justas. Con dos ciclos ya no cabe. Cuando ocurre, hay que rehacer la tabla con otras dos funciones, que darán otro dibujo.
 
+En este, cada huevo es una clave y la raya va a su otro nido. A las mismas cinco claves les llega en un lado la 32 y en el otro, la 42, que entra por la misma casilla.
+
+<Instrumento id="ins-cuco-expulsiones" escena="la-sexta" />
+
 Con pocas claves los grupos son pequeños y casi ninguno tiene ciclos. Al añadir rayas llega un momento en que los grupos se juntan de golpe en uno muy grande, y ese tiene muchos ciclos. El programa busca dónde pasa.
 
 <Salida ejemplo="tablas-hash/cuanto-cabe" paso="ejecutar" />
 
 Alrededor de la mitad. Hasta el 45 % entran casi siempre, y desde el 50 % cada vez entran menos. Es el precio del tope. Mientras no se llegue a esa zona, insertar escribe menos de dos claves de media. Las notas del MIT demuestran que con cuatro casillas por clave el coste esperado es constante, contando con las veces que hay que rehacerla <F id="mit-6851-lec10" en="§6, pp. 8 y 9" />.
 
-<Instrumento id="ins-cuco-expulsiones" />
+Prueba tú a llenarlas. En unas tablas tan pequeñas el corte no es tan brusco, y casi siempre entran más de diez claves en las veinte casillas.
+
+<Instrumento id="ins-cuco-expulsiones" escena="libre" />
 
 ## Una tabla sin una sola colisión
 

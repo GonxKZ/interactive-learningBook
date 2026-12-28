@@ -1,6 +1,6 @@
 /*
- * Valen 1 si hay alto para eso, y 0 si no. La primera, para las cinco instrucciones en una hoja estrecha. La segunda, para
- * dos renglones por palabra con la letra al doble. No se compara dentro de `style()` porque quien comprime el CSS no
+ * Valen 1 si hay alto para eso, y 0 si no. La primera, para las cinco instrucciones, los registros y la pila. La segunda,
+ * para dos renglones por palabra con la letra al doble. No se compara dentro de `style()` porque quien comprime el CSS no
  * entiende ahí un `>=`.
  */
 @property --pila-entera {
@@ -65,6 +65,15 @@
    * flecha, y la letra es la que deja sitio a las dos más largas. En media hoja no caben.
    */
   @container vista (min-width: 17rem) and (max-width: 27.99rem) {
+    .pila {
+      --pila-entera: max(
+        0,
+        sign(
+          var(--alto-de-dibujo, 30rem) - (10 + var(--de-dos-en-dos)) * 1.5rem - 2 * var(--e2) - 8px + 0.01px
+        )
+      );
+    }
+
     .pila-programa {
       grid-template: repeat(3, 1.5rem) / auto minmax(0, 1fr);
       grid-auto-flow: column;
@@ -146,14 +155,19 @@
   }
 
   /*
-   * En media hoja, si no hay alto para todo, van menos cosas a la vez. Del programa se quedan la instrucción que toca y la de al lado, porque el nombre
-   * de la función está en la pila. Los registros van en una fila, y de una dirección se escriben las tres últimas
-   * cifras, como en la pila.
+   * En media hoja o en un teléfono tumbado, si no hay alto para todo, van menos cosas a la vez. Del programa se quedan la
+   * instrucción que toca y la de al lado, porque el nombre de la función está en la pila. Los registros van en una fila, y
+   * de una dirección se escriben las tres últimas cifras, como en la pila.
    */
   @container style(--pila-entera: 0) {
-    @container vista (max-width: 16.99rem) {
+    @container vista (max-width: 27.99rem) {
       .pila {
         row-gap: var(--e1);
+      }
+
+      .pila-programa {
+        grid-template: none;
+        grid-auto-flow: row;
       }
 
       .pila-programa:not([data-parado]) .pila-funcion,
@@ -356,8 +370,9 @@
       font-size: min(5.5cqi, 0.68 * var(--renglon));
     }
 
+    /* A la izquierda, tres cifras de la dirección o el nombre de la flecha. */
     .pila-palabra {
-      grid-template-columns: 24px minmax(0, 1fr) 4.2em;
+      grid-template-columns: max(24px, 3.25ch) minmax(0, 1fr) 4.2em;
       block-size: var(--renglon);
     }
 
@@ -367,7 +382,7 @@
     }
 
     .pila-flecha {
-      inline-size: 24px;
+      inline-size: max(24px, 3.25ch);
       block-size: var(--renglon);
       font-size: inherit;
       line-height: calc(var(--renglon) - 2px);

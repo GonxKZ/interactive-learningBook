@@ -107,8 +107,8 @@ function tarjeta({ configuracion, copiados, calculados }: Estado): PiezaViva {
     nombre: 'Tarjeta gráfica',
     ingles: 'GPU',
     valor: calcula
-      ? `${calculados} de ${cuantosLotes(lotes)} calculados`
-      : `${copiados} de ${cuantosLotes(lotes)} recibidos`,
+      ? `${calculados} de ${cuantosLotes(lotes)} ${lotes === 1 ? 'calculado' : 'calculados'}`
+      : `${copiados} de ${cuantosLotes(lotes)} ${lotes === 1 ? 'recibido' : 'recibidos'}`,
     explicacion: calcula
       ? 'Tiene su propia memoria, y aquí solo calcula con lo que ya ha llegado a ella.'
       : 'Tiene su propia memoria. En esta escena solo recibe.',

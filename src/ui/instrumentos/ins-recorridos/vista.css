@@ -1,0 +1,387 @@
+/*
+ * Un mapa de hojas sueltas y, debajo, el reloj. El mapa crece entero, con sus hojas y sus flechas, y las cuentas son las de
+ * `mapa.ts`: 300 de ancho por 208 de alto. En el reloj se cuenta en columnas de una hora y en renglones de una página.
+ */
+@import '../formas/formas.css';
+
+@layer componentes {
+  .wiki {
+    --alto: var(--alto-de-dibujo, 30rem);
+    --hueco: 6px;
+    --eje: 1rem;
+    /* Todo el ancho, si debajo queda sitio para las ocho rayas. */
+    --mapa: min(100cqi, (var(--alto) - var(--eje) - var(--hueco) - 8 * 15.5px) * 300 / 208);
+    --renglon: clamp(
+      14.5px,
+      (var(--alto) - var(--mapa) * 208 / 300 - var(--eje) - var(--hueco)) / 8,
+      1.375rem
+    );
+    --letra: 0.6875rem;
+
+    display: grid;
+    gap: var(--hueco);
+    grid-template-columns: minmax(0, 1fr);
+    font-size: 0.75rem;
+    line-height: 1.1;
+  }
+
+  .wiki,
+  .wiki * {
+    box-sizing: border-box;
+  }
+
+  .wiki :is(b, i, em, small) {
+    font-size: inherit;
+    font-style: normal;
+    font-weight: inherit;
+  }
+
+  /* — El mapa ————————————————————————————————————————————————————————————————— */
+
+  .wiki__mapa {
+    --por: calc(var(--mapa) / 300);
+
+    position: relative;
+    inline-size: var(--mapa);
+    block-size: calc(208 * var(--por));
+    margin-inline: auto;
+  }
+
+  .wiki__mapa > :is(.wiki__pagina, .wiki__enlace) {
+    position: absolute;
+    display: grid;
+    inset-block-start: calc(var(--y) * var(--por));
+    inset-inline-start: calc(var(--x) * var(--por));
+    place-content: center;
+    justify-items: center;
+    translate: -50% -50%;
+  }
+
+  .wiki__flechas {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    fill: none;
+    pointer-events: none;
+    stroke: var(--linea-firme);
+    stroke-width: 1.25;
+  }
+
+  .wiki__flechas .wiki__punta {
+    fill: var(--linea-firme);
+    stroke: none;
+  }
+
+  /* Los del árbol son los que sostienen el dibujo: gruesos y en tinta. Los demás, finos y a trazos. */
+  .wiki__flechas > [data-clase] {
+    stroke: var(--tinta);
+    stroke-dasharray: 5 3;
+  }
+
+  .wiki__flechas > [data-clase] .wiki__punta {
+    fill: var(--tinta);
+  }
+
+  .wiki__flechas > [data-clase='arbol'] {
+    stroke-dasharray: none;
+    stroke-width: 2.75;
+  }
+
+  .wiki__flechas > [data-clase='atras'] {
+    stroke: var(--acento);
+    stroke-width: 2;
+  }
+
+  .wiki__flechas > [data-clase='atras'] .wiki__punta {
+    fill: var(--acento);
+  }
+
+  .wiki__flechas > [data-encendida] {
+    stroke: var(--acento);
+    stroke-width: 3.5;
+  }
+
+  .wiki__flechas > [data-encendida] .wiki__punta {
+    fill: var(--acento);
+  }
+
+  .wiki__enlace {
+    min-inline-size: 24px;
+    block-size: 24px;
+    font-size: var(--letra);
+  }
+
+  /* El papel tapa la flecha por detrás de lo escrito. */
+  .wiki__enlace > b {
+    padding: 2px 3px;
+    border: 1px solid transparent;
+    border-radius: 3px;
+    background: var(--papel-elevado);
+    print-color-adjust: exact;
+    white-space: nowrap;
+  }
+
+  .wiki__enlace:not([data-clase]) > b {
+    color: var(--tinta-secundaria);
+  }
+
+  .wiki__enlace[data-clase='arbol'] > b {
+    font-weight: var(--peso-fuerte);
+  }
+
+  .wiki__enlace[data-clase='atras'] > b {
+    background: var(--acento);
+    color: var(--sobre-acento);
+    font-weight: var(--peso-fuerte);
+  }
+
+  .wiki__enlace:is([data-clase='delante'], [data-clase='lado']) > b {
+    border-color: var(--linea-firme);
+  }
+
+  /* Los que se pueden mirar ahora. */
+  .wiki__enlace[data-a-mano] > b {
+    min-inline-size: 1.25rem;
+    border: 1.5px solid var(--acento);
+    border-radius: 1rem;
+    background: var(--acento-suave);
+    color: var(--acento);
+    font-weight: var(--peso-fuerte);
+    text-align: center;
+  }
+
+  .wiki__enlace[data-ahora] > b {
+    outline: 2px solid var(--acento);
+    outline-offset: 1px;
+  }
+
+  .wiki__pagina {
+    min-inline-size: 24px;
+    min-block-size: 24px;
+    inline-size: calc(50 * var(--por));
+    block-size: calc(28 * var(--por));
+    border: 1px dashed var(--linea-firme);
+    background: var(--papel-elevado);
+    font-size: clamp(0.75rem, 11.5 * var(--por), 0.9375rem);
+    print-color-adjust: exact;
+    white-space: nowrap;
+  }
+
+  .wiki__pagina > small {
+    display: none;
+    color: var(--tinta-secundaria);
+    font-family: var(--letra-codigo);
+    font-size: var(--letra);
+  }
+
+  .wiki__pagina[data-esta='sin-abrir'] {
+    color: var(--tinta-secundaria);
+  }
+
+  .wiki__pagina[data-esta='abierta'] {
+    border: 2px solid var(--acento);
+    box-shadow: 0 2px 5px var(--sombra-de-papel);
+    font-weight: var(--peso-fuerte);
+  }
+
+  .wiki__pagina[data-leyendo] {
+    background: var(--acento);
+    color: var(--sobre-acento);
+  }
+
+  .wiki__pagina[data-leyendo] > small {
+    color: inherit;
+  }
+
+  .wiki__pagina[data-esta='cerrada'] {
+    border: 1px solid var(--tinta);
+    background: color-mix(in oklab, var(--tinta) 9%, var(--papel-elevado));
+  }
+
+  /* — La pila —————————————————————————————————————————————————————————————————— */
+
+  .wiki__pila {
+    position: absolute;
+    display: grid;
+    inset-block: calc(122 * var(--por)) calc(2 * var(--por));
+    inset-inline: calc(192 * var(--por)) calc(2 * var(--por));
+    /* Las que haya se reparten la esquina: con cinco abiertas, cada una es más baja. */
+    grid-template: minmax(0, 1fr) / auto minmax(0, 1fr);
+    gap: 0.25rem;
+    align-items: end;
+    font-size: var(--letra);
+  }
+
+  .wiki__pila > small {
+    color: var(--tinta-secundaria);
+  }
+
+  .wiki__pila > div {
+    display: flex;
+    flex-direction: column-reverse;
+    block-size: 100%;
+    border-block-end: 2px solid var(--tinta);
+  }
+
+  .wiki__pila span {
+    flex: 0 1 1.125rem;
+    align-content: center;
+    min-block-size: 0;
+    inline-size: calc(100% - var(--lugar) * 4px);
+    padding-inline: 0.25rem;
+    border: 1px solid var(--acento);
+    border-block-end: 0;
+    background: var(--papel-elevado);
+    line-height: 1;
+    print-color-adjust: exact;
+    white-space: nowrap;
+  }
+
+  .wiki__pila span:last-child {
+    background: var(--acento);
+    color: var(--sobre-acento);
+    font-weight: var(--peso-fuerte);
+  }
+
+  /* — El reloj —————————————————————————————————————————————————————————————————— */
+
+  .wiki__reloj {
+    display: grid;
+    grid-template: var(--eje) calc(8 * var(--renglon)) / 3rem minmax(0, 1fr);
+    align-items: center;
+    font-size: var(--letra);
+  }
+
+  .wiki__reloj > [data-valor] {
+    font-weight: var(--peso-fuerte);
+    white-space: nowrap;
+  }
+
+  .wiki__horas {
+    display: grid;
+    grid-template-columns: repeat(16, minmax(0, 1fr));
+    justify-items: center;
+    color: var(--tinta-secundaria);
+    font-family: var(--letra-codigo);
+  }
+
+  .wiki__horas > [data-pasada] {
+    color: var(--tinta);
+    font-weight: var(--peso-fuerte);
+  }
+
+  .wiki__nombres {
+    display: grid;
+    grid-auto-rows: var(--renglon);
+    align-items: center;
+  }
+
+  .wiki__nombres > [data-sin-abrir] {
+    color: var(--tinta-secundaria);
+  }
+
+  .wiki__rayas {
+    position: relative;
+    block-size: 100%;
+    border-block-start: 1px solid var(--linea-firme);
+    /* Una columna sí y otra no, para bajar de la hora a la raya sin perderse. */
+    background: repeating-linear-gradient(
+      90deg,
+      transparent 0 6.25%,
+      color-mix(in oklab, var(--linea) 30%, transparent) 6.25% 12.5%
+    );
+    print-color-adjust: exact;
+  }
+
+  .wiki__rayas > svg {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    overflow: visible;
+    fill: none;
+    pointer-events: none;
+  }
+
+  .wiki__rayas path {
+    vector-effect: non-scaling-stroke;
+  }
+
+  .wiki__bajada {
+    stroke: var(--linea-firme);
+    stroke-width: 1.25;
+  }
+
+  .wiki__salto {
+    stroke: var(--acento);
+    stroke-width: 2;
+  }
+
+  /* Cerrada, con un tope a cada lado, como en el capítulo. Abierta, sin el de la derecha. */
+  .wiki__rayas > i {
+    position: absolute;
+    inset-block-start: calc((var(--fila) + 0.5) * 100% / 8 - 3.5px);
+    inset-inline-start: calc(var(--entra) * 6.25%);
+    inline-size: calc((var(--llega) - var(--entra)) * 6.25%);
+    block-size: 7px;
+    border: solid var(--tinta);
+    border-width: 0 2px;
+    background: linear-gradient(var(--tinta) 0 0) center / 100% 3px no-repeat;
+    print-color-adjust: exact;
+  }
+
+  .wiki__rayas > i[data-abierta] {
+    min-inline-size: 3px;
+    border-color: var(--acento);
+    border-inline-end: 0;
+    background-image: linear-gradient(var(--acento) 0 0);
+  }
+
+  .wiki__rayas > em {
+    position: absolute;
+    inset-block-start: calc(var(--y) * 100% / 8);
+    inset-inline-start: calc(var(--x) * 6.25%);
+    inline-size: 9px;
+    block-size: 7px;
+    background: var(--acento);
+    clip-path: polygon(50% 0, 100% 100%, 0 100%);
+    print-color-adjust: exact;
+    translate: -50% 1px;
+  }
+
+  .wiki__rayas > em[data-mira='izquierda'] {
+    inline-size: 7px;
+    block-size: 9px;
+    clip-path: polygon(0 50%, 100% 0, 100% 100%);
+    translate: 1px -50%;
+  }
+
+  /* Con sitio, cada hoja lleva además sus dos horas. */
+  @container vista (min-width: 24rem) {
+    .wiki__pagina > small {
+      display: block;
+    }
+  }
+
+  /* Con la letra al doble en un teléfono, el mapa crece menos que la letra y se desliza hacia los lados. */
+  @container vista (max-width: 12rem) {
+    .wiki {
+      --mapa: 400px;
+      --eje: 22px;
+      --renglon: 22px;
+      --letra: 16px;
+
+      inline-size: var(--mapa);
+      font-size: 16px;
+    }
+
+    .wiki__pagina {
+      font-size: 16px;
+    }
+
+    .wiki__reloj {
+      grid-template-columns: 4.5rem minmax(0, 1fr);
+    }
+  }
+}

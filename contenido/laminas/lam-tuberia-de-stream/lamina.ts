@@ -254,7 +254,11 @@ const lamina: Lamina = {
         { pieza: 'spliterator/todos', texto: 'Empieza el bucle. Entrega el 3.' },
         { pieza: 'receptores/filtro', texto: '3 es mayor que 2, y pasa.' },
         { pieza: 'receptores/mapa', texto: 'Lo cambia por 30.' },
-        { pieza: 'receptores/ultimo', texto: 'Lo escribe. El 1 y el 2 se quedarán en el filtro.' },
+        { pieza: 'receptores/ultimo', texto: 'Lo escribe. Hasta aquí no ha entrado ningún otro.' },
+        {
+          pieza: 'receptores/filtro',
+          texto: 'Luego vienen el 1 y el 2. No cumplen la condición, y se acaban aquí.',
+        },
       ],
     },
   ],

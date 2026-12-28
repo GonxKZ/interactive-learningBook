@@ -141,7 +141,11 @@ El `campo` de un termómetro es un número. `cosa.campo<0>(1)` pregunta si 20 es
 
 <Salida ejemplo="nombres-dependientes/comparar" paso="gcc" />
 
-Clang 21 no lo deja pasar, porque una comparación con tres partes casi nunca es lo que se quería. Ninguno de los dos puede saber qué tenía en la cabeza quien la escribió. La norma tampoco lo deja a su criterio, y en ese sitio un `<` sin la palabra es siempre un menor que <F id="07-spec-2023-wg21-cpp23-n4950" en="§13.3, ejemplo 1" />.
+Clang 21 no lo deja pasar, y su error no habla de ninguna palabra que falte. Dice que una comparación detrás de otra no significa lo mismo que en matemáticas:
+
+<Salida ejemplo="nombres-dependientes/comparar" paso="clang" />
+
+Ninguno de los dos puede saber qué tenía en la cabeza quien la escribió. La norma tampoco lo deja a su criterio, y en ese sitio un `<` sin la palabra es siempre un menor que <F id="07-spec-2023-wg21-cpp23-n4950" en="§13.3, ejemplo 1" />.
 
 Con `template` delante del nombre se dice que es una plantilla <F id="08-spec-2026-eel-temp-names" en="párr. 3" />. Va detrás de un punto, de una flecha o de `::`, y las tres están en este programa:
 

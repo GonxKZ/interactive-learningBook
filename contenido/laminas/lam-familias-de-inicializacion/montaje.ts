@@ -50,7 +50,7 @@ const TIPOS = [
     nombre: ['int'],
     z: -1.5,
     fondo: 2.3,
-    queda: { 'por-defecto': ['?'], 'por-valor': ['0'], directa: ['65'], 'por-copia': ['65'] },
+    queda: { 'por-defecto': ['?'], 'por-valor': ['0'], directa: ['65'], 'por-copia': ['65'], lista: ['65'] },
   },
   {
     id: 'agregado',
@@ -286,11 +286,13 @@ function losTipos(estado: Estado): readonly Solido[] {
   return TIPOS.flatMap(({ id, nombre, z, fondo, queda }) => {
     const suyo = tipo === undefined || tipo === id;
     const lleva: Partial<Record<Regla, readonly string[]>> = queda;
-    // Un entero con paréntesis da lo mismo que con el signo igual, y se dice a la vez.
+    // Un entero con paréntesis o con llaves da lo mismo que con el signo igual, y se dice a la vez.
     const seSabe = (regla: Regla): boolean =>
       tipo === undefined ||
       vistas.some(
-        (una) => una.regla === regla || (id === 'numero' && una.regla === 'por-copia' && regla === 'directa'),
+        (una) =>
+          una.regla === regla ||
+          (id === 'numero' && una.regla === 'por-copia' && (regla === 'directa' || regla === 'lista')),
       );
     return [
       caja(`fila-${id}`, 'tipos', [4.45, 0, z], [39, 0.3, fondo], 'carton', { tono: suyo ? 0.05 : -0.15 }),

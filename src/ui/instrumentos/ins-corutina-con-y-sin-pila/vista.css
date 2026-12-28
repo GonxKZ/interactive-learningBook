@@ -244,6 +244,10 @@
       column-gap: 0.1875rem;
     }
 
+    .corutinas__sitios {
+      padding-block-start: 0.25rem;
+    }
+
     .corutinas__sitios > span {
       justify-self: center;
       writing-mode: vertical-rl;

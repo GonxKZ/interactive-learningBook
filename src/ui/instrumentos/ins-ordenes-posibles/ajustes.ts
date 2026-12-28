@@ -15,7 +15,7 @@ export const ajustes: readonly Ajuste<Configuracion>[] = [
     clase: 'elegir',
     id: 'signo',
     rotulo: 'La línea',
-    opciones: SIGNOS.map((valor) => ({ valor, rotulo: lineaDe(valor) })),
+    opciones: SIGNOS.map((valor) => ({ valor, rotulo: `\`${lineaDe(valor)}\`` })),
     leer: (configuracion) => montada(configuracion).signo,
     poner: (configuracion, valor) => {
       const signo = SIGNOS.find((uno) => uno === valor);

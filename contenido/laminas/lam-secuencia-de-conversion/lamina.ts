@@ -9,9 +9,9 @@ const lamina: Lamina = {
   omite: [
     'Las conversiones de punteros a miembro.',
     'Las reglas para enlazar referencias, que también cuentan al elegir una función.',
-    'Los desempates entre dos secuencias del mismo rango.',
+    'Casi todos los desempates entre dos secuencias del mismo rango. Aquí solo está el del `const`.',
   ],
-  fuentes: [{ recurso: CPP23, lugar: '§7.3, §11.4.8 y §12.2.4, pp. 98 a 103, 286 y 348 a 352' }],
+  fuentes: [{ recurso: CPP23, lugar: '§6.7.4, §7.3, §11.4.8 y §12.2.4, pp. 67, 98 a 103, 286 y 348 a 353' }],
   piezas: [
     {
       id: 'estandar',
@@ -295,13 +295,13 @@ const lamina: Lamina = {
       id: 'un-puntero',
       titulo: 'De un `Perro*` a un `Animal const*`',
       pasos: [
-        { pieza: 'puntero/leer', texto: 'Se lee la variable `perro`. Guarda la dirección 0x1000.' },
+        { pieza: 'puntero/leer', texto: 'Se lee la variable `perro`, que guarda la dirección 0x1000.' },
         {
           pieza: 'puntero/base',
           texto:
-            'Se pasa a la clase base. `Animal` está al principio de un `Perro`, y la dirección no cambia.',
+            'Se pasa a la clase base, y como `Animal` está al principio de un `Perro` la dirección no cambia.',
         },
-        { pieza: 'puntero/const', texto: 'Se añade el `const`. La dirección sigue siendo la misma.' },
+        { pieza: 'puntero/const', texto: 'Se añade el `const`, y la dirección sigue siendo la misma.' },
         { pieza: 'estandar', texto: 'Han sido los pasos 1, 2 y 4. En el 3 no había nada que hacer.' },
       ],
     },
@@ -311,9 +311,9 @@ const lamina: Lamina = {
       pasos: [
         {
           pieza: 'puntero/leer',
-          texto: 'Una `Nave` empieza en 0x1000. Tiene un casco de 4 bytes y después un motor.',
+          texto: 'Una `Nave` empieza en 0x1000, con un casco de 4 bytes y el motor justo detrás.',
         },
-        { pieza: 'puntero/base', texto: 'Para señalar al motor hay que sumar esos 4 bytes. Sale 0x1004.' },
+        { pieza: 'puntero/base', texto: 'Para señalar al motor hay que sumar esos 4 bytes, y sale 0x1004.' },
       ],
     },
     {
@@ -321,14 +321,17 @@ const lamina: Lamina = {
       titulo: 'Lo mismo, con un puntero nulo',
       pasos: [
         { pieza: 'puntero/leer', texto: 'Ahora la variable no señala a ninguna nave, y se lee un 0.' },
-        { pieza: 'puntero/base', texto: 'No se suma nada. De un puntero nulo tiene que salir otro nulo.' },
+        {
+          pieza: 'puntero/base',
+          texto: 'No se suma nada, porque de un puntero nulo tiene que salir otro nulo.',
+        },
       ],
     },
     {
       id: 'quitar-un-const',
       titulo: 'De un `Animal const*` a un `Animal*`',
       pasos: [
-        { pieza: 'puntero/leer', texto: 'Se lee la variable. Lo que hay es un `Animal const*`.' },
+        { pieza: 'puntero/leer', texto: 'Se lee la variable, y lo que sale es un `Animal const*`.' },
         {
           pieza: 'puntero/const',
           texto: 'El paso 4 añade y no quita. Como ningún otro sabe hacerlo, la línea no compila.',
@@ -345,7 +348,7 @@ const lamina: Lamina = {
         },
         {
           pieza: 'estandar/excepciones',
-          texto: 'Se le quita el `noexcept`. Es el único trabajo del paso 3.',
+          texto: 'Se le quita el `noexcept`, que es el único trabajo del paso 3.',
         },
       ],
     },
@@ -353,11 +356,11 @@ const lamina: Lamina = {
       id: 'una-letra',
       titulo: 'De un `char` a un `double`',
       pasos: [
-        { pieza: 'letra/leer', texto: 'Se lee la variable. Una `A` está guardada como un 65.' },
-        { pieza: 'letra/convertir', texto: 'De `char` a `double` de un salto. El 65 pasa a ser un 65.0.' },
+        { pieza: 'letra/leer', texto: 'Se lee la variable y sale un 65, que es como se guarda una `A`.' },
+        { pieza: 'letra/convertir', texto: 'De `char` a `double` de un salto, y el 65 pasa a ser un 65.0.' },
         {
           pieza: 'letra/convertir',
-          texto: 'Con dos pasos ha bastado. En el 3 y en el 4 no había nada que hacer.',
+          texto: 'Con dos pasos ha bastado, porque en el 3 y en el 4 no había nada que hacer.',
         },
       ],
     },
@@ -365,7 +368,10 @@ const lamina: Lamina = {
       id: 'un-tres-con-nueve',
       titulo: '`int n = 3.9;`',
       pasos: [
-        { pieza: 'letra/leer', texto: 'Un `3.9` escrito ya es un valor. No hay ninguna variable que leer.' },
+        {
+          pieza: 'letra/leer',
+          texto: 'Un `3.9` escrito ya es un valor, así que no hay ninguna variable que leer.',
+        },
         {
           pieza: 'letra/convertir',
           texto: 'Se cortan los decimales y queda un 3, aunque el 4 esté más cerca.',
@@ -379,7 +385,7 @@ const lamina: Lamina = {
         { pieza: 'letra/leer', texto: 'La variable es un `int`, y guarda un 300.' },
         {
           pieza: 'letra/convertir',
-          texto: 'En un `std::uint8_t` se llega hasta el 255. Se le quitan 256 y queda un 44.',
+          texto: 'Un `std::uint8_t` llega hasta 255, así que se le quitan 256 y queda un 44.',
         },
       ],
     },
@@ -390,7 +396,8 @@ const lamina: Lamina = {
         { pieza: 'letra/leer', texto: 'La variable guarda un 16 777 217, que es 2²⁴ + 1.' },
         {
           pieza: 'letra/convertir',
-          texto: 'Hacen falta 25 bits y un `float` tiene 24 para las cifras. Sale el número de al lado.',
+          texto:
+            'Hacen falta 25 bits y un `float` tiene 24 para las cifras, así que sale el número de al lado.',
         },
       ],
     },
@@ -401,7 +408,7 @@ const lamina: Lamina = {
         { pieza: 'letra/leer', texto: 'También el `0.4` es ya un valor, y no hay nada que leer.' },
         {
           pieza: 'letra/convertir',
-          texto: 'A `bool` no se corta nada. Se pregunta si es distinto de cero, y sale `true`.',
+          texto: 'Con un `bool` no se corta nada. Se mira si es distinto de cero, y como lo es sale `true`.',
         },
       ],
     },
@@ -411,7 +418,7 @@ const lamina: Lamina = {
       pasos: [
         {
           pieza: 'propia/antes',
-          texto: 'En `Celsius t = 21;` tu constructor pide un `double`. El 21 pasa a ser un 21.0.',
+          texto: 'En `Celsius t = 21;` tu constructor pide un `double`, así que el 21 pasa a ser un 21.0.',
         },
         { pieza: 'propia/tuya', texto: 'Entra `Celsius(double)` y sale un `Celsius`.' },
         { pieza: 'propia/despues', texto: 'Era lo que se pedía, y aquí ya no hace falta nada.' },
@@ -436,12 +443,12 @@ const lamina: Lamina = {
         { pieza: 'propia/antes', texto: 'El texto es un array de `char`, y pasa a ser un puntero.' },
         {
           pieza: 'propia/tuya',
-          texto: 'Un constructor de `std::string` hace con él un `std::string`. Esta ya cuenta.',
+          texto: 'Un constructor hace con él un `std::string`, y con eso se gasta la única que se admite.',
         },
         {
           pieza: 'propia/despues',
           texto:
-            '`saludar` pide un `Nombre`, y para eso hace falta otro constructor. Aquí no cabe, y no compila.',
+            '`saludar` pide un `Nombre`, y para eso haría falta otro constructor que ya no cabe. No compila.',
         },
       ],
     },
@@ -452,7 +459,7 @@ const lamina: Lamina = {
         { pieza: 'propia/antes', texto: 'El 21 podría pasar a 21.0, como antes.' },
         {
           pieza: 'propia/tuya',
-          texto: 'El constructor existe, y `explicit` prohíbe usarlo si no lo has escrito. No compila.',
+          texto: 'El constructor existe, pero `explicit` prohíbe usarlo si no lo has escrito. No compila.',
         },
       ],
     },
@@ -462,10 +469,10 @@ const lamina: Lamina = {
       pasos: [
         {
           pieza: 'rangos/exacta',
-          texto: 'Para `f(int)` basta con leer la variable. Eso no cuenta, y es exacta.',
+          texto: 'Para `f(int)` basta con leer la variable, y como leer no cuenta es exacta.',
         },
         { pieza: 'rangos/conversion', texto: 'Para `f(double)` hay que convertir el 7 en un 7.0.' },
-        { pieza: 'rangos/exacta', texto: 'Gana la del peldaño más alto. `f` recibe el 7 como estaba.' },
+        { pieza: 'rangos/exacta', texto: 'Gana la del peldaño más alto, y `f` recibe el 7 como estaba.' },
       ],
     },
     {
@@ -474,9 +481,12 @@ const lamina: Lamina = {
       pasos: [
         {
           pieza: 'rangos/promocion',
-          texto: 'Para `f(int)`, el 65 pasa de `char` a `int`. Es una promoción.',
+          texto: 'Para `f(int)`, el 65 pasa de `char` a `int`, que es una promoción.',
         },
-        { pieza: 'rangos/conversion', texto: 'Para `f(double)`, pasa a ser un 65.0. Es una conversión.' },
+        {
+          pieza: 'rangos/conversion',
+          texto: 'Para `f(double)` tendría que pasar a 65.0, que es una conversión.',
+        },
         { pieza: 'rangos/promocion', texto: 'Gana la promoción, y `f` recibe un 65.' },
       ],
     },
@@ -488,7 +498,7 @@ const lamina: Lamina = {
         { pieza: 'rangos/conversion', texto: 'De `long` a `double`, otra.' },
         {
           pieza: 'rangos/conversion',
-          texto: 'Están en el mismo peldaño. No gana ninguna, y la llamada no compila.',
+          texto: 'Están en el mismo peldaño, así que no gana ninguna y la llamada no compila.',
         },
       ],
     },
@@ -496,15 +506,16 @@ const lamina: Lamina = {
       id: 'dos-exactas',
       titulo: '`f(p)` con un `int*`, entre `f(int*)` y `f(int const*)`',
       pasos: [
-        { pieza: 'rangos/exacta', texto: 'Para `f(int*)` basta con leer `p`. Es exacta.' },
+        { pieza: 'rangos/exacta', texto: 'Para `f(int*)` basta con leer `p`, y es exacta.' },
         {
           pieza: 'puntero/const',
           texto:
-            'Para `f(int const*)` hay que añadir un `const`. Con eso no baja de peldaño, y también es exacta.',
+            'Para `f(int const*)` hay que añadir un `const`, y como eso no baja de peldaño también es exacta.',
         },
         {
           pieza: 'rangos/exacta',
-          texto: 'Son dos en el mismo peldaño, y aun así gana `f(int*)`. La otra hace lo mismo y algo más.',
+          texto:
+            'Son dos en el mismo peldaño, y aun así gana `f(int*)`, porque la otra hace lo mismo y algo más.',
         },
       ],
     },
@@ -512,11 +523,11 @@ const lamina: Lamina = {
       id: 'const-o-volatile',
       titulo: '`f(p)` con el mismo puntero, entre `f(int const*)` y `f(int volatile*)`',
       pasos: [
-        { pieza: 'puntero/const', texto: 'Para la primera se añade un `const`. Es exacta.' },
-        { pieza: 'puntero/const', texto: 'Para la segunda, un `volatile`. Es exacta también.' },
+        { pieza: 'puntero/const', texto: 'Para la primera se añade un `const`, y es exacta.' },
+        { pieza: 'puntero/const', texto: 'Para la segunda se añade un `volatile`, y también lo es.' },
         {
           pieza: 'rangos/exacta',
-          texto: 'Cada una hace algo que la otra no hace. No gana ninguna, y no compila.',
+          texto: 'Cada una hace algo que la otra no hace, así que no gana ninguna y no compila.',
         },
       ],
     },
@@ -527,7 +538,7 @@ const lamina: Lamina = {
         { pieza: 'estandar/categoria', texto: 'El texto es un array de `char`, y pasa a ser un puntero.' },
         {
           pieza: 'rangos/conversion',
-          texto: 'De un puntero a `bool` se llega con el paso 2. Como no es nulo, sale `true`.',
+          texto: 'De un puntero a un `bool` se llega con el paso 2, y como no es nulo sale `true`.',
         },
         {
           pieza: 'rangos/usuario',
@@ -535,7 +546,7 @@ const lamina: Lamina = {
         },
         {
           pieza: 'rangos/conversion',
-          texto: 'Gana la estándar. Se llama a la del `bool`, y del texto no queda nada.',
+          texto: 'Gana la estándar, así que se llama a la del `bool` y del texto no queda nada.',
         },
       ],
     },
@@ -543,7 +554,10 @@ const lamina: Lamina = {
       id: 'solo-los-puntos',
       titulo: '`f("hola")`, entre `f(int)` y `f(...)`',
       pasos: [
-        { pieza: 'rangos/conversion', texto: 'De un puntero no se llega solo a un `int`. Esa no sirve.' },
+        {
+          pieza: 'rangos/conversion',
+          texto: 'De un puntero no se llega solo a un `int`, así que esa no sirve.',
+        },
         {
           pieza: 'rangos/puntos',
           texto: 'Queda `f(...)`, que acepta lo que le den, y gana por ser la única.',

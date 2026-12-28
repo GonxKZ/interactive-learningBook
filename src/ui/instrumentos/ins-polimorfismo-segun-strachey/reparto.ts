@@ -1,21 +1,7 @@
 /** Por dónde va cada cosa que se le da a una operación, y en qué trozo de programa acaba. */
 import type { Estado } from '#dominio/instrumentos/ins-polimorfismo-segun-strachey/motor.ts';
 import { DATOS, OPERACIONES } from '#dominio/instrumentos/ins-polimorfismo-segun-strachey/operaciones.ts';
-import type {
-  Clase,
-  Dato,
-  IdOperacion,
-} from '#dominio/instrumentos/ins-polimorfismo-segun-strachey/operaciones.ts';
-
-/** Todos los trozos que tiene escritos una operación. Cada uno ocupa siempre el mismo sitio, se haya usado ya o no. */
-export const trozosDe = (operacion: IdOperacion): readonly string[] => [
-  ...new Set(
-    DATOS.flatMap((dato) => {
-      const respuesta = OPERACIONES[operacion].responder(dato);
-      return respuesta.vale ? [respuesta.cuerpo] : [];
-    }),
-  ),
-];
+import type { Clase, Dato } from '#dominio/instrumentos/ins-polimorfismo-segun-strachey/operaciones.ts';
 
 export interface Camino {
   readonly dato: Dato;
@@ -32,19 +18,19 @@ export interface Camino {
 }
 
 export function caminosDe({ operacion, hechas }: Estado): readonly Camino[] {
-  const trozos = trozosDe(operacion);
+  const { trozos, responder } = OPERACIONES[operacion];
   return DATOS.map((dato): Camino => {
     const cual = hechas.lastIndexOf(dato);
     const comun = { dato, ultima: cual !== -1 && cual === hechas.length - 1 };
     const sinPasar = { ...comun, trozo: null, convertido: false, trae: null };
     if (cual === -1) return { ...sinPasar, como: 'sin-dar', llamada: null };
-    const respuesta = OPERACIONES[operacion].responder(dato);
+    const respuesta = responder(dato);
     if (!respuesta.vale) return { ...sinPasar, como: 'no-compila', llamada: cual + 1 };
     return {
       ...comun,
       como: 'pasa',
       llamada: cual + 1,
-      trozo: trozos.indexOf(respuesta.cuerpo),
+      trozo: trozos.findIndex(({ cuerpo }) => cuerpo === respuesta.cuerpo),
       convertido: respuesta.conversion !== null,
       trae: respuesta.deLaTabla,
     };
@@ -72,5 +58,6 @@ export const EN_CORTO: Readonly<
   inclusion: { sello: 'de inclusión', strachey: 'no la tenía', cardelli: 'universal' },
   sobrecarga: { sello: 'sobrecarga', strachey: 'ad hoc', cardelli: 'ad hoc' },
   coercion: { sello: 'coerción', strachey: 'ad hoc', cardelli: 'ad hoc' },
-  'clase-de-tipos': { sello: 'clase de tipos', strachey: 'las dos cosas', cardelli: 'no está' },
+  // Son de 1989, y ninguno de los dos las conocía.
+  'clase-de-tipos': { sello: 'clase de tipos', strachey: 'no la tenía', cardelli: 'tampoco' },
 };

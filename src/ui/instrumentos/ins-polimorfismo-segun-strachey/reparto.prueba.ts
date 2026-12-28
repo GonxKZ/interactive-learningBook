@@ -5,11 +5,10 @@ import {
   clasificar,
   DATOS,
   OPERACIONES,
-  SEGUN_CARDELLI_Y_WEGNER,
-  SEGUN_STRACHEY,
+  segunLosDos,
 } from '#dominio/instrumentos/ins-polimorfismo-segun-strachey/operaciones.ts';
 import type { Dato, IdOperacion } from '#dominio/instrumentos/ins-polimorfismo-segun-strachey/operaciones.ts';
-import { caminosDe, EN_CORTO, enElHilo, trozosDe } from './reparto.ts';
+import { caminosDe, EN_CORTO, enElHilo } from './reparto.ts';
 
 const dar = (operacion: IdOperacion, guion: readonly Dato[]): Estado =>
   guion.reduce<Estado>(
@@ -62,7 +61,7 @@ describe('los trozos que puede llegar a haber', () => {
     ['describe', 1],
     ['al-cuadrado', 1],
   ] as const)('con %s son %i, y cada camino acaba en uno de ellos', (operacion, cuantos) => {
-    const trozos = trozosDe(operacion);
+    const { trozos } = OPERACIONES[operacion];
     expect(trozos).toHaveLength(cuantos);
     for (const { trozo } of caminosDe(dar(operacion, DATOS)))
       if (trozo !== null) expect(trozos[trozo]).toBeDefined();
@@ -82,15 +81,16 @@ describe('lo que va en un hilo', () => {
 describe('la clase, dicha en corto', () => {
   it('dice lo mismo que el motor', () => {
     for (const operacion of ['suma', 'ultimo', 'mitad', 'describe', 'al-cuadrado'] as const) {
-      expect(OPERACIONES[operacion].nombre).not.toBe('');
       const clase = clasificar(operacion);
       const { strachey, cardelli } = EN_CORTO[clase];
+      const [deStrachey = '', deCardelli = ''] = segunLosDos(clase).split('Cardelli y Wegner');
       if (clase === 'clase-de-tipos') {
-        expect(SEGUN_STRACHEY[clase]).toMatch(/ad hoc.*paramétrico/u);
-        expect(SEGUN_CARDELLI_Y_WEGNER[clase]).toMatch(/^no está/u);
+        // Son de 1989, y se dice lo mismo de los dos.
+        expect([strachey, cardelli]).toEqual(['no la tenía', 'tampoco']);
+        expect(deStrachey).toContain('no la tenían');
       } else {
-        expect(SEGUN_STRACHEY[clase]).toContain(strachey);
-        expect(SEGUN_CARDELLI_Y_WEGNER[clase]).toContain(cardelli);
+        expect(deStrachey).toContain(strachey);
+        expect(deCardelli).toContain(cardelli);
       }
     }
   });

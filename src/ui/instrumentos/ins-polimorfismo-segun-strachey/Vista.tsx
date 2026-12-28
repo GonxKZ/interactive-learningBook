@@ -16,7 +16,7 @@ import type { PropsDeVista } from '#ui/laboratorio/vista.ts';
 import { Mando } from '../comun/Mando.tsx';
 import type { Medidas } from '../formas/comun.ts';
 import { Dibujo } from '../formas/Dibujo.tsx';
-import { caminosDe, curvaDe, EN_CORTO, enElHilo, trozosDe } from './reparto.ts';
+import { caminosDe, curvaDe, EN_CORTO, enElHilo } from './reparto.ts';
 import type { Camino } from './reparto.ts';
 import './vista.css';
 
@@ -34,7 +34,7 @@ const OPERACION: readonly { readonly id: IdOperacion; readonly rotulo: string }[
 const LE_DA: Readonly<Record<Dato, string>> = {
   entero: 'Le da 3, un entero',
   real: 'Le da 3.5, un real',
-  texto: 'Le da "Ada", un texto',
+  texto: 'Le da Ada, un texto',
   circulo: 'Le da un círculo',
   cuadrado: 'Le da un cuadrado',
 };
@@ -45,7 +45,7 @@ const SU_POR: Partial<Readonly<Record<Dato, string>>> = { entero: '×i64', real:
 const FIGURA: Readonly<Record<Dato, ReactNode>> = {
   entero: '3',
   real: '3.5',
-  texto: '"Ada"',
+  texto: <em>Ada</em>,
   circulo: (
     <svg viewBox="0 0 20 20" aria-hidden="true">
       <circle cx="10" cy="10" r="7.5" />
@@ -140,7 +140,7 @@ function Hilos({
   estado,
   relacion,
 }: Pick<Props, 'estado' | 'relacion'> & { readonly caminos: readonly Camino[] }) {
-  const trozos = trozosDe(estado.operacion);
+  const { trozos } = OPERACIONES[estado.operacion];
   const usados = cuerposDe(estado);
   return (
     <div className="reparto__hilos">
@@ -151,7 +151,7 @@ function Hilos({
           const comun = { 'data-ultima': ultima ? '' : undefined };
           if (trozo === null) return <path key={dato} d={`M${x} 0V0.2`} {...comun} />;
           const hasta = centro(trozo, trozos.length);
-          const cual = usados.indexOf(trozos[trozo] ?? '') + 1;
+          const cual = usados.indexOf(trozos[trozo]?.cuerpo ?? '') + 1;
           return (
             <path
               key={dato}
@@ -173,7 +173,7 @@ function Hilos({
           );
         }
         // Lo que se le hace por el camino, o lo que trae consigo.
-        const lleva = convertido ? '3,0' : trae === null ? undefined : SU_POR[dato];
+        const lleva = convertido ? '3.0' : trae === null ? undefined : SU_POR[dato];
         if (lleva === undefined) return null;
         const sitio = enElHilo(x, centro(trozo ?? 0, trozos.length));
         const enSuSitio: Medidas = { '--x': sitio.x, '--y': sitio.y };
@@ -198,33 +198,35 @@ function Trozos({
   caminos,
   pieza,
 }: Pick<Props, 'estado' | 'pieza'> & { readonly caminos: readonly Camino[] }) {
-  const trozos = trozosDe(estado.operacion);
+  const { trozos } = OPERACIONES[estado.operacion];
   const usados = cuerposDe(estado);
   const ahora = caminos.find(({ ultima }) => ultima);
   const medidas: Medidas = { '--cuantos': trozos.length };
   return (
     <>
       <div className="reparto__trozos" style={medidas}>
-        {trozos.map((trozo, sitio) => {
-          const cual = usados.indexOf(trozo);
-          if (cual === -1) return <i key={trozo} />;
+        {trozos.map(({ cuerpo, pide }, sitio) => {
+          const cual = usados.indexOf(cuerpo);
+          if (cual === -1) return <i key={cuerpo} />;
           const llamadas = caminos.filter((uno) => uno.trozo === sitio).length;
           return (
             <span
-              key={trozo}
+              key={cuerpo}
               className="formas-caja reparto__trozo"
               data-marca={ahora?.trozo === sitio ? 'usada' : undefined}
               {...pieza(`cuerpos/${cual + 1}`)}
             >
-              <span>{sinComillas(trozo)}</span>
-              <small data-valor>{llamadas === 1 ? 'una llamada' : `${llamadas} llamadas`}</small>
+              <span>{sinComillas(cuerpo)}</span>
+              <b>pide {sinComillas(pide)}</b>
+              {/* Con una sola ya se ve en su hilo. */}
+              {llamadas > 1 && <small data-valor>{llamadas} llamadas</small>}
             </span>
           );
         })}
       </div>
       <p className="reparto__rotulo">
         <span {...pieza('cuerpos')}>
-          Trozos escritos: <b data-valor>{usados.length}</b>
+          Trozos usados: <b data-valor>{usados.length}</b>
         </span>
       </p>
     </>

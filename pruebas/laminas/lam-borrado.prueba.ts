@@ -25,7 +25,7 @@ const renglon = (id: string): string =>
 const enElPaso = (recorrido: string, pieza: string): Estado =>
   estadoDelPaso(
     recorrido,
-    lamina.recorridos?.find(({ id }) => id === recorrido)?.pasos.findIndex((paso) => paso.pieza === pieza) ??
+    lamina.recorridos.find(({ id }) => id === recorrido)?.pasos.findIndex((paso) => paso.pieza === pieza) ??
       -1,
   );
 
@@ -90,7 +90,7 @@ describe('sacar el número', () => {
   });
 
   it('en cada paso de los tres recorridos se enciende su pieza', () => {
-    for (const { id, pasos } of lamina.recorridos ?? [])
+    for (const { id, pasos } of lamina.recorridos)
       for (const [i, { pieza }] of pasos.entries()) {
         const encendidas = montaje(estadoDelPaso(id, i)).solidos.filter((uno) => uno.luz === 1);
         expect(

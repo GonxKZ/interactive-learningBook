@@ -105,12 +105,12 @@
     font-size: var(--letra-chica);
   }
 
-  /* De una planta a la de encima. */
+  /* De una planta a la de encima. Va a la derecha, donde no hay ventanas. */
   .edificio__sube {
     position: absolute;
     z-index: 1;
     inset-block-start: -0.3125rem;
-    inset-inline-start: 0.5rem;
+    inset-inline-end: 0.5rem;
     inline-size: 0.625rem;
     block-size: 0.4375rem;
     background: var(--tinta-secundaria);

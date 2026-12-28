@@ -2,6 +2,7 @@
  * El programa, con una caja por cada nodo del árbol. Las cajas se cierran de dentro afuera, según las va haciendo el
  * analizador. Al lado, la escalera de reglas que están abiertas: cada una espera a la de más adentro.
  */
+import { Fragment } from 'react';
 import { mesaDelDescenso } from '#dominio/instrumentos/ins-descenso-recursivo-de-l/instrumento.ts';
 import type { AccionDeGuion, ReglaAbierta, SucesoDeLectura } from '#dominio/lenguaje-l/index.ts';
 import { registrarVista } from '../../laboratorio/vista.ts';
@@ -98,9 +99,13 @@ function Renglones({
   return renglones.map((renglon, i) => (
     <span key={i} className="descenso__renglon" data-llave={esLlave(renglon) ? '' : undefined}>
       {renglon.map((que, j) => (
-        <span key={j} data-separado={que.separado && j > 0 ? '' : undefined}>
-          <UnTrozo que={que} nivel={nivel} {...leyendo} />
-        </span>
+        <Fragment key={j}>
+          {/* Las fichas van pegadas en el texto, y sin esto el navegador no sabe por dónde partir el renglón. */}
+          {que.separado && j > 0 && <wbr />}
+          <span data-separado={que.separado && j > 0 ? '' : undefined}>
+            <UnTrozo que={que} nivel={nivel} {...leyendo} />
+          </span>
+        </Fragment>
       ))}
     </span>
   ));

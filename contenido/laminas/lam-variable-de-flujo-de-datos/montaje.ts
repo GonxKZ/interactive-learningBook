@@ -12,9 +12,9 @@ import type { Material, Montaje, Solido, V3 } from '#dominio/montaje/montaje.ts'
 
 /* ---- Los pasos ---- */
 
-const PASOS = ['hueco', 'quien-llega-antes', 'quien-da', 'aviso', 'quien-llega-despues'] as const;
+type Pieza = 'hueco' | 'quien-llega-antes' | 'quien-da' | 'aviso' | 'quien-llega-despues';
 export interface Estado {
-  readonly toca: (typeof PASOS)[number] | null;
+  readonly toca: Pieza | null;
   readonly antes: 'sale' | 'espera' | 'sigue';
   /** El 200 ya está en el hueco. */
   readonly dado: boolean;
@@ -32,14 +32,14 @@ export const estadoDelPaso = pasosDe<Estado>({
     { toca: 'quien-llega-despues', dado: true, avisado: true, antes: 'sigue', despues: 'sigue' },
   ],
 }) satisfies EstadoDelPaso<Estado>;
-const luzDe = (pieza: (typeof PASOS)[number], { toca }: Estado): number => (toca === pieza ? 1 : 0);
+const luzDe = (pieza: Pieza, { toca }: Estado): number => (toca === pieza ? 1 : 0);
 
 /* ---- La mesa y los carriles ---- */
 
 const [ANCHO, HONDO, SUELO] = [26, 17, 1.2] as const;
 const CARRIL = { antes: -6.9, da: 0, despues: 6.9 } as const;
 type Hilo = keyof typeof CARRIL;
-const PIEZA: Readonly<Record<Hilo, (typeof PASOS)[number]>> = {
+const PIEZA: Readonly<Record<Hilo, Pieza>> = {
   antes: 'quien-llega-antes',
   da: 'quien-da',
   despues: 'quien-llega-despues',

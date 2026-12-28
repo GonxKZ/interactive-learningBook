@@ -40,8 +40,11 @@ interface Trozo {
   readonly cuerpo?: number;
   readonly mas?: Mas;
 }
-/** Lo que mide la letra: dos cifras tienen que caber en los cuatro bytes de una clave. */
-const LETRA = { clave: 0.86, hijo: 0.9 } as const;
+/**
+ * Lo que mide la letra. Dos cifras tienen que caber en los cuatro bytes de una clave, y desde lejos se tienen que leer todas
+ * o ninguna: con la mitad en blanco parecería que la línea está a medio llenar.
+ */
+const LETRA = { clave: 1.038, hijo: 1.08 } as const;
 /** En blanco y apagado, lo que está en una línea que no ha llegado. */
 const POR_LLEGAR = { impresos: [], tono: -0.3 } as const satisfies Mas;
 
@@ -191,12 +194,12 @@ const PIEZAS_SUELTAS = ['binario/primero', 'binario/segundo', 'binario/tercero',
 /** De los 40 bytes de un nodo, 32 son del árbol: el color, el padre y los dos hijos. Detrás va la clave. */
 const DEL_SET = { mide: 40, izquierdo: 16, derecho: 24, clave: 32 } as const;
 
-/** Cada una en un sitio, sin orden ninguno. */
+/** Cada una en un sitio, sin orden ninguno, y la primera bastante cerca para que se lea su clave. */
 const SITIOS: readonly { readonly x: number; readonly z: number }[] = [
-  { x: 12.2, z: -4.6 },
-  { x: 14.6, z: -0.9 },
-  { x: 11.6, z: 2.8 },
-  { x: 14, z: 6.5 },
+  { x: 12, z: -2.6 },
+  { x: 13.4, z: 0.5 },
+  { x: 10.8, z: 3.6 },
+  { x: 12.6, z: 6.7 },
 ];
 const atrilDe = (cual: number): Atril => atril([0, 0, SITIOS[cual]?.z ?? 0]);
 const CENTRO_DE_LINEA = LINEA.fondo / 2;

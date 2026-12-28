@@ -159,8 +159,9 @@ async function usar(navegador: Browser, url: string): Promise<Uso> {
       await gesto();
       await dejarQueSeVea(pagina);
       const tarda = await pagina.evaluate((): unknown => {
+        const esPregunta = (algo: unknown): algo is () => unknown => typeof algo === 'function';
         const preguntar: unknown = Reflect.get(window, 'loQueHaTardado');
-        return typeof preguntar === 'function' ? preguntar() : undefined;
+        return esPregunta(preguntar) ? preguntar() : undefined;
       });
       if (tarda === undefined)
         throw new Error(`«${cual}» se ha ido a otra página, y no se sabe lo que ha tardado`);

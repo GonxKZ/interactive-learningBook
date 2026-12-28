@@ -300,7 +300,7 @@ describe('la barrera del exonúcleo', () => {
   it('siete bloques son tuyos, seis del otro y tres de nadie', () => {
     const de = (material: string): number =>
       montaje(REPOSO).solidos.filter((uno) => /^dueno-\d+$/.test(uno.id) && uno.material === material).length;
-    expect(['papel', 'cobre', 'estaño'].map(de)).toEqual([7, 6, 3]);
+    expect(['papel', 'cobre', 'plastico'].map(de)).toEqual([7, 6, 3]);
   });
 });
 

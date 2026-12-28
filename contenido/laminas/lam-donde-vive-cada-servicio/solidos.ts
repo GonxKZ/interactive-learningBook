@@ -19,8 +19,8 @@ export const EN_SU_CAJA = ISLA.alto + 0.2;
 /** Lo que está unido por un hilo sube lo mismo al separarse, para que ninguno se suelte. */
 const VUELO = 3.4;
 export const JUNTO: V3 = [0, VUELO, 0];
-/** Lo que va encima de una tarjeta sube un poco más y se retira, para no tapar su nombre. */
-export const ENCIMA: V3 = [0, VUELO + 1.2, -0.9];
+/** Lo que va encima de una tarjeta sube solo un poco más, para no tapar el nombre de la que tiene detrás. */
+export const ENCIMA: V3 = [0, VUELO + 0.6, 0.3];
 const PAREDES: V3 = [0, 1.5, 0];
 /** Lo que está escondido no sale al separarse las piezas. */
 export const EN_SU_SITIO: V3 = [0, 0, 0];
@@ -425,7 +425,11 @@ export const placaDelDisco = (isla: Diseno): Sitio => sitio(isla, 3.6, DISCO_Z, 
 const BLOQUES = { columnas: 8, paso: 1.08, lado: 0.92, alto: 0.34 } as const;
 /** De quién es cada bloque: de tu programa, del otro o de nadie. */
 export const REPARTO = 'ttootot-' + 'o-ttoot-';
-export const COLOR: Readonly<Record<string, Material>> = { t: 'papel', o: 'cobre', '-': 'estaño' };
+/** Lo que no es de nadie es oscuro, como los huecos de la memoria. */
+export const colorDe = (dueno: string | undefined): Material =>
+  dueno === 't' ? 'papel' : dueno === 'o' ? 'cobre' : 'plastico';
+export const tintaSobre = (dueno: string | undefined): Impreso['tinta'] =>
+  colorDe(dueno) === 'plastico' ? 'claro' : 'tinta';
 
 /** Los dieciséis bloques van en dos filas de ocho: a qué distancia del centro cae cada uno. */
 export const enLaCuadricula = (i: number): readonly [dx: number, fila: number] => [
@@ -496,12 +500,14 @@ export function disco(isla: Diseno, { bloque, leyendo, numeros, reparto }: Lectu
         pieza,
         enElDisco(isla, i, suyo ? 0.8 : 0),
         [BLOQUES.lado, BLOQUES.alto, BLOQUES.lado],
-        reparto === undefined ? 'papel' : (COLOR[reparto[i] ?? '-'] ?? 'estaño'),
+        colorDe(reparto === undefined ? 't' : reparto[i]),
         {
           tono: reparto === undefined ? (i % 3) * 0.12 - 0.1 : 0.2,
           luz: suyo ? 1 : 0,
           ...SUELTO,
-          impresos: numeros.includes(i) ? [letra(String(i), 0.7, [0, 0])] : [],
+          impresos: numeros.includes(i)
+            ? [letra(String(i), 0.7, [0, 0], tintaSobre(reparto === undefined ? 't' : reparto[i]))]
+            : [],
         },
       );
     }),

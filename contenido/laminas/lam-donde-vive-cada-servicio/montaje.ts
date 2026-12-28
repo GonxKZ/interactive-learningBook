@@ -21,7 +21,7 @@ import {
   cartel,
   casillas,
   cilindro,
-  COLOR,
+  colorDe,
   copiaDelBloque,
   dentroDe,
   dibujo,
@@ -54,6 +54,7 @@ import {
   SUELTO,
   tapa,
   tarjeta,
+  tintaSobre,
   trozo,
   tumbar,
 } from './solidos.ts';
@@ -728,23 +729,31 @@ function laLista({ bloque, hilos, numeros, permiso, septimo, quinta, segunda }: 
     'o',
     quinta === 'libre' ? '-' : 't',
   ];
-  const alto = (i: number): number => (i === bloque && hilos.includes('mira') ? 0.8 : 0.3);
+  // Lo que no es de nadie está hundido. La casilla que se mira sobresale de las demás.
+  const deAlto = (dueno: string): number => (dueno === '-' ? 0.1 : 0.3);
+  const mirada = (i: number): boolean => i === bloque && hilos.includes('mira');
   return [
     tarjeta('tarjeta-duenos', 'exo-duenos', EXO.duenos, 'dueños', 1.25),
     ...Array.from(reparto, (dueno, i): Solido =>
-      caja(`dueno-${String(i)}`, 'exo-duenos', enLaLista(i), [0.92, alto(i), 1], COLOR[dueno] ?? 'estaño', {
-        tono: 0.2,
-        luz: alto(i) > 0.5 ? 1 : 0,
-        ...SUELTO,
-        impresos: numeros.includes(i) ? [letra(String(i), 0.7, [0, 0])] : [],
-      }),
+      caja(
+        `dueno-${String(i)}`,
+        'exo-duenos',
+        enLaLista(i),
+        [0.92, mirada(i) ? 0.8 : deAlto(dueno), 1],
+        colorDe(dueno),
+        {
+          tono: 0.2,
+          ...SUELTO,
+          impresos: numeros.includes(i) ? [letra(String(i), 0.7, [0, 0], tintaSobre(dueno))] : [],
+        },
+      ),
     ),
     // La casilla del 3, a medias: es del otro, y ahora también puedes leerla tú.
     caja(
       'dueno-3-tambien',
       'exo-duenos',
       enLaLista(3, permiso ? -0.24 : 0),
-      permiso ? [0.46, alto(3) + 0.05, 1.05] : [0.4, 0.2, 0.5],
+      permiso ? [0.46, mirada(3) ? 0.85 : 0.35, 1.05] : [0.4, 0.2, 0.5],
       'papel',
       { tono: 0.2, ...SUELTO },
     ),
@@ -764,9 +773,9 @@ function laLista({ bloque, hilos, numeros, permiso, septimo, quinta, segunda }: 
         `dueno-de-la-pagina-${String(i + 1)}`,
         'exo-duenos',
         sobre(EXO.duenos, enLaCuadricula(i)[0], RENGLONES.paginas, 0.1),
-        [0.92, 0.3, 1],
-        COLOR[dueno] ?? 'estaño',
-        { tono: 0.2, ...SUELTO, impresos: [letra(String(i + 1), 0.7, [0, 0])] },
+        [0.92, deAlto(dueno), 1],
+        colorDe(dueno),
+        { tono: 0.2, ...SUELTO, impresos: [letra(String(i + 1), 0.7, [0, 0], tintaSobre(dueno))] },
       ),
     ),
   ];
@@ -1045,8 +1054,11 @@ function luces({ recorrido, paso }: Estado): ReadonlyMap<string, number> {
   return new Map(pasos.map(({ pieza }, lugar) => [pieza, lugar === paso ? 0.8 : 0.12]));
 }
 
-/** Lo que no se enciende aunque se hable de su pieza: lo que se ha roto o se ha cerrado, y los huecos vacíos. */
-const APAGADOS = /^(?:mancha|parado|cerrado|casillas)/;
+/**
+ * Lo que no se enciende aunque se hable de su pieza: lo que se ha roto o se ha cerrado, los huecos vacíos y las casillas
+ * que dicen con su color de quién es cada cosa.
+ */
+const APAGADOS = /^(?:mancha|parado|cerrado|casillas|dueno-|exo-bloque-)/;
 /** Los hilos por los que se pide algo. Se encienden cuando se pide, y no por hablar de quien los usa. */
 const DE_PEDIR =
   /^(?:mono-(?:entra|mira|llama|ordena)|micro-ordena|exo-(?:pide|mira|lee|pide-que-devuelva))$/;

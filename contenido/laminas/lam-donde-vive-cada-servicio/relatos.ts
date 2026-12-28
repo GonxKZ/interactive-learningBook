@@ -847,7 +847,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Las casillas de papel son tuyas, las de cobre, del otro programa, y las de estaño, de nadie. Las dos filas del fondo son los bloques del disco, y la de delante, las páginas de la memoria.',
+          'Las casillas de papel son tuyas, las de cobre, del otro programa, y las oscuras, que están hundidas, de nadie. Las dos filas del fondo son los bloques del disco, y la de delante, las páginas de la memoria.',
           'Con 16 GiB hay 4 194 304 páginas de 4096 bytes, y si para cada una bastan 8, la lista ocupa 32 MiB, un 0,2 % de la memoria.',
         ],
       },

@@ -194,6 +194,25 @@ test('pasar la hoja no vuelve a cargar la letra, aunque haya hojas de estilo ent
   await expect(page.locator('body')).toHaveAttribute('data-cargas', /[1-9]/u);
 });
 
+test('nada de lo que se pone y se quita al pasar la hoja obliga a componer el capítulo', async ({ page }) => {
+  await abrir(page);
+  await page.keyboard.press('ArrowRight');
+  await expect(hojaEnElAire(page).locator('.franja').first()).toBeAttached();
+  // Al quitar o esconder algo que aísla sus contadores, Chrome recuenta las listas de toda la página.
+  const { conContadoresAparte, escondidas } = await page.evaluate(() => ({
+    conContadoresAparte: [...document.querySelectorAll('.adorno, .vuelo, .vuelo *')]
+      .filter((uno) => /strict|content|style/u.test(getComputedStyle(uno).contain))
+      .map(({ className }) => className),
+    // Un contenedor de tamaño, como un simulador, también los aísla, y `contain` no lo dice: lo que lo lleva dentro se
+    // vuelve transparente, y no se esconde.
+    escondidas: [...document.querySelectorAll('.vuelo :is(.franja, .cara)')]
+      .filter((una) => getComputedStyle(una).display === 'none')
+      .map(({ className }) => className),
+  }));
+  expect(conContadoresAparte).toEqual([]);
+  expect(escondidas).toEqual([]);
+});
+
 test('con un diálogo encima, las teclas no pasan las hojas ni cambian el tema de lo que hay debajo', async ({
   page,
 }) => {
@@ -539,8 +558,6 @@ for (const [nombre, ventana, partido] of [
         );
         for (const copia of copias) {
           if ((copia?.querySelector('.paginas') ?? null) === null || copia === null) continue;
-          copia.hidden = false;
-          if (copia.parentElement !== null) copia.parentElement.hidden = false;
           const cual = Number(copia.querySelector('.adorno b')?.textContent) - 2;
           const { left, top } = copia.getBoundingClientRect();
           const suyas = lineasDe(copia.querySelector('.paginas') ?? copia, left, top).filter(

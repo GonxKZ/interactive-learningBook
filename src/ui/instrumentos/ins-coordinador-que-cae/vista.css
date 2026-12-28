@@ -1,0 +1,243 @@
+/* Tres ciudades y el tiempo hacia la derecha. A lo alto se cuenta en `--p`, que es lo que mide una unidad del lienzo. */
+@import '../formas/formas.css';
+
+@layer componentes {
+  .corte {
+    --p: 0.0625rem;
+
+    display: grid;
+    grid-template: '. reloj' auto 'nombres tiempo' auto 'disco disco' auto / auto minmax(0, 1fr);
+    gap: var(--e1) var(--e2);
+  }
+
+  @container vista (min-width: 24rem) {
+    .corte {
+      --p: 0.08125rem;
+    }
+  }
+
+  /* — El reloj y la raya de ahora ————————————————————————————————————————————————————— */
+
+  .corte-reloj {
+    grid-area: reloj;
+    font-family: var(--letra-codigo);
+    font-size: var(--letra-de-dato);
+  }
+
+  /* Al principio pega a la izquierda y al final a la derecha, así que nunca se sale. */
+  .corte-reloj > b {
+    position: relative;
+    inset-inline-start: calc(var(--x) * 100%);
+    display: inline-block;
+    font-weight: var(--peso-fuerte);
+    translate: calc(var(--x) * -100%) 0;
+    white-space: nowrap;
+  }
+
+  .corte-tiempo {
+    position: relative;
+    grid-area: tiempo;
+    block-size: calc(var(--alto) * var(--p));
+  }
+
+  .corte-tiempo::before {
+    position: absolute;
+    inset-block: -4px;
+    inset-inline-start: calc(var(--x) * 100%);
+    border-inline-start: 1px dashed var(--linea-firme);
+    content: '';
+  }
+
+  /* — Los nombres ————————————————————————————————————————————————————————————————————— */
+
+  .corte-nombres {
+    position: relative;
+    display: grid;
+    grid-area: nombres;
+    /* El sitio del más ancho, que es el que manda. */
+    min-inline-size: 3.875rem;
+  }
+
+  .corte-nombres > p {
+    position: absolute;
+    inset-block-start: calc((var(--arriba) + var(--barra) / 2) * var(--p));
+    display: grid;
+    line-height: 1.15;
+    translate: 0 -50%;
+  }
+
+  .corte-nombres small {
+    color: var(--tinta-secundaria);
+    font-size: var(--letra-chica);
+  }
+
+  /* — Las barras —————————————————————————————————————————————————————————————————————— */
+
+  .corte-barra {
+    position: absolute;
+    inset-block-start: calc(var(--arriba) * var(--p));
+    inset-inline: 0;
+    block-size: calc(var(--barra) * var(--p));
+    background: linear-gradient(var(--linea-firme) 0 0) 0 50% / 100% 1px no-repeat;
+  }
+
+  .corte-barra > i {
+    position: absolute;
+    inset-block: 0;
+    inset-inline: calc(var(--desde) * 100%) calc((1 - var(--hasta)) * 100%);
+    display: grid;
+    place-items: center;
+    box-sizing: border-box;
+    border: var(--trazo) solid var(--linea-firme);
+    background: var(--papel-elevado);
+    font-style: normal;
+    container: tramo / inline-size;
+  }
+
+  /* El rato en duda, con los cerrojos cogidos. */
+  .corte-barra > [data-como='preparada'] {
+    border-color: var(--acento);
+    background: repeating-linear-gradient(-45deg, var(--acento-suave) 0 4px, var(--papel-elevado) 4px 8px);
+  }
+
+  .corte-barra > [data-como='confirmada'] {
+    border-color: var(--acento);
+    background: var(--acento);
+  }
+
+  .corte-barra > [data-como='abortada'] {
+    border-color: var(--tinta-secundaria);
+    background: var(--tinta-secundaria);
+  }
+
+  /* Apagada: donde tendría que estar la barra solo queda la línea. */
+  .corte-barra > [data-como='apagada'] {
+    border: 0;
+    border-inline: 2px solid var(--tinta);
+    background:
+      repeating-linear-gradient(90deg, var(--tinta) 0 2px, transparent 2px 6px) 0 50% / 100% 1.5px no-repeat,
+      var(--papel-elevado);
+  }
+
+  /* Lo que dura, si cabe. */
+  .corte-barra b {
+    display: none;
+    padding-inline: 3px;
+    background: var(--papel-elevado);
+    font-family: var(--letra-codigo);
+    font-size: var(--letra-chica);
+    font-weight: inherit;
+    line-height: 1.3;
+    white-space: nowrap;
+  }
+
+  @container tramo (min-width: 2.625rem) {
+    .corte-barra b {
+      display: block;
+    }
+  }
+
+  /* — Los mensajes ———————————————————————————————————————————————————————————————————— */
+
+  .corte-mensajes {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    overflow: visible;
+    pointer-events: none;
+  }
+
+  .corte-mensajes line {
+    stroke: var(--tinta-secundaria);
+    stroke-width: 1.25px;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .corte-mensajes [data-clase='si'],
+  .corte-mensajes [data-clase='aviso'] {
+    stroke: var(--acento);
+  }
+
+  .corte-mensajes [data-clase='aviso'] {
+    stroke-width: 2.5px;
+  }
+
+  .corte-mensajes [data-clase='no'] {
+    stroke-dasharray: 5 3;
+  }
+
+  .corte-mensajes [data-clase='consulta'] {
+    stroke-dasharray: 2 3;
+  }
+
+  .corte-punta {
+    position: absolute;
+    inset-block-start: calc(var(--y) * var(--p));
+    inset-inline-start: calc(var(--x) * 100%);
+    inline-size: 7px;
+    block-size: 7px;
+    background: var(--tinta-secundaria);
+    pointer-events: none;
+    translate: -50% -50%;
+  }
+
+  .corte-punta[data-clase='si'],
+  .corte-punta[data-clase='aviso'] {
+    background: var(--acento);
+  }
+
+  .corte-punta[data-como='baja'] {
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
+    translate: -50% -100%;
+  }
+
+  .corte-punta[data-como='sube'] {
+    clip-path: polygon(50% 0, 100% 100%, 0 100%);
+    translate: -50% 0;
+  }
+
+  .corte-punta[data-como='de-camino'] {
+    border-radius: 50%;
+  }
+
+  /* Ha llegado a una máquina apagada. */
+  .corte-punta[data-como='perdido'] {
+    inline-size: 11px;
+    block-size: 11px;
+    background: var(--tinta);
+    clip-path: polygon(
+      20% 0,
+      50% 30%,
+      80% 0,
+      100% 20%,
+      70% 50%,
+      100% 80%,
+      80% 100%,
+      50% 70%,
+      20% 100%,
+      0 80%,
+      30% 50%,
+      0 20%
+    );
+  }
+
+  /* — El disco ———————————————————————————————————————————————————————————————————————— */
+
+  .corte-disco {
+    display: flex;
+    flex-wrap: wrap;
+    grid-area: disco;
+    gap: 0 var(--e3);
+    align-items: center;
+    justify-content: space-between;
+    min-block-size: var(--dedo);
+    border-block-start: var(--trazo) dotted var(--linea);
+    margin-block-start: var(--e2);
+  }
+
+  .corte-disco > b {
+    font-family: var(--letra-codigo);
+    font-weight: var(--peso-fuerte);
+  }
+}

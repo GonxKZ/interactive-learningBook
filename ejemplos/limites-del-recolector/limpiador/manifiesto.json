@@ -1,0 +1,34 @@
+{
+  "id": "limites-del-recolector/limpiador",
+  "titulo": "Un `Cleaner` hecho a mano",
+  "archivos": [
+    "Limpiador.java",
+    "Prueba.java",
+    "Casos.java"
+  ],
+  "pasos": [
+    {
+      "id": "prueba",
+      "titulo": "Uno se adelanta y el otro espera",
+      "orden": "javac Limpiador.java Prueba.java && java Prueba",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "por hacer: 0"
+        }
+      }
+    },
+    {
+      "id": "casos",
+      "titulo": "Los casos de la lámina",
+      "orden": "javac -Xlint:-removal Limpiador.java Casos.java 2> n; java -Xmx64m Casos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "la-accion-la-tiene/4"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

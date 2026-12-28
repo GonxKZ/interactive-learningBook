@@ -1,0 +1,21 @@
+{
+  "id": "limites-del-recolector/turno",
+  "titulo": "Dos encargos para un solo hilo",
+  "archivos": [
+    "Turno.java"
+  ],
+  "pasos": [
+    {
+      "id": "turno",
+      "titulo": "El primero tarda dos segundos",
+      "orden": "javac Turno.java && java Turno",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "cerrada la rápida"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

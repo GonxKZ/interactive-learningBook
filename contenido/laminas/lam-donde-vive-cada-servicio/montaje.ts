@@ -392,7 +392,7 @@ function sobres({ sobres: mandados, controlador }: Micro): readonly Solido[] {
     const enElNucleo = buzon(i);
     const sitios = {
       // Los dos del servidor de archivos esperan uno encima de otro.
-      'sin-mandar': [quien.x, quien.base + (id === 'mensaje-4' ? 0.45 : 0.1), quien.z],
+      'sin-mandar': [quien.x, quien.base + (id === 'mensaje-4' ? 0.37 : 0.05), quien.z],
       // Encima de los hilos, que entran y salen por debajo.
       dentro: [enElNucleo[0], enElNucleo[1] + 1.1, enElNucleo[2]],
       entregado: sobre(MICRO[a], dx, dz, dy + (a === 'controlador' && controlador === 'roto' ? 0.35 : 0)),
@@ -1005,7 +1005,7 @@ function hilosDelExo({ hilos, bloque, apunta, apuntaElOtro }: Exo): readonly Sol
       'exo-retirar',
       // Baja por entre las dos columnas, sin cruzar los números de la lista.
       [sobre(retirar, 2.8, 0.25), sobre(memoria, -0.75, -1.6)],
-      2,
+      1,
       hilos.includes('reclama'),
     ),
     hiloQueSale('exo-devuelve', 'exo-nucleo', hilos.includes('devuelve') ? devuelve : null, devuelve[0], 0.6),

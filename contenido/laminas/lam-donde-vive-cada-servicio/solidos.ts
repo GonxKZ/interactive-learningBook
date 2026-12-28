@@ -514,7 +514,9 @@ export function disco(isla: Diseno, { bloque, leyendo, numeros, reparto }: Lectu
         {
           tono: reparto === undefined ? (i % 3) * 0.12 - 0.1 : 0.2,
           luz: suyo ? 1 : 0,
-          ...SUELTO,
+          // Al separar las piezas suben con su placa, para no taparle el nombre.
+          aparte: JUNTO,
+          turno: 0.5,
           impresos: numeros.includes(i)
             ? [letra(String(i), 0.7, [0, 0], tintaSobre(reparto === undefined ? 't' : reparto[i]))]
             : [],

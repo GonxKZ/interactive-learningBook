@@ -12,7 +12,6 @@ import { lineasDe } from '#dominio/instrumentos/ins-vida-del-temporal/piezas.ts'
 import { EDICIONES, idDeLinea, lineaDe } from '#dominio/instrumentos/ins-vida-del-temporal/textos.ts';
 import {
   apagado,
-  CODIGO,
   comoEstaF,
   encendido,
   momentosDe,
@@ -28,10 +27,11 @@ import type { Barra } from './barras.ts';
 type Props = PropsDeVista<typeof mesaDelTemporal>;
 
 const Faro = ({ luce }: { readonly luce: boolean }) => (
-  <svg className="vida__faro" data-luce={luce ? '' : undefined} viewBox="0 0 32 42" aria-hidden>
-    {luce && <path className="vida__luz" d="M11 11.5L1 6.5v10ZM21 11.5l10-5v10Z" />}
-    <path d="M12.5 16h7l3 23h-13ZM11.6 23h8.8M10.6 31h10.8" />
-    <path d="M12.5 8h7v8h-7ZM11 8h10l-5-5ZM6 39h20" />
+  <svg className="vida__faro" data-luce={luce ? '' : undefined} viewBox="0 0 48 42" aria-hidden>
+    {luce && <path className="vida__luz" d="M19 12L1 4v16ZM29 12l18-8v16Z" />}
+    <path d="M20.5 16h7l3 23h-13ZM19.6 23h8.8M18.6 31h10.8" />
+    <path className="vida__linterna" d="M20.5 8h7v8h-7Z" />
+    <path d="M19 8h10l-5-5ZM14 39h20" />
   </svg>
 );
 
@@ -146,6 +146,19 @@ function Tiempo({ estado, pieza, relacion }: Pick<Props, 'estado' | 'pieza' | 'r
   );
 }
 
+/** La línea entera se ve en el programa. Aquí, en qué se distingue de las demás. */
+const COMO_SE_GUARDA: Readonly<Record<Forma, string>> = {
+  suelto: 'en nada',
+  directa: 'en una referencia',
+  campo: 'solo un miembro',
+  funcion: 'a través de una función',
+  llaves: 'con llaves',
+  parentesis: 'con paréntesis',
+  new: 'con `new`',
+  valor: 'por valor',
+  bucle: 'en un bucle',
+};
+
 const Vista = ({ estado, pieza, relacion, paso }: Props) => (
   <Dibujo paso={paso} mira="[data-ahora]">
     <Programa estado={estado} pieza={pieza} />
@@ -160,8 +173,8 @@ export default registrarVista(mesaDelTemporal, {
     {
       clase: 'elegir',
       id: 'forma',
-      rotulo: 'La línea es',
-      opciones: FORMAS.map((valor) => ({ valor, rotulo: `\`${CODIGO[valor]}\`` })),
+      rotulo: 'Se guarda',
+      opciones: FORMAS.map((valor) => ({ valor, rotulo: COMO_SE_GUARDA[valor] })),
       leer: ({ forma }) => forma,
       poner: (configuracion, valor) => ({
         ...configuracion,

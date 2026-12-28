@@ -84,8 +84,8 @@
   }
 
   .vida__faro {
-    inline-size: 2.5rem;
-    block-size: 3.25rem;
+    inline-size: 3.375rem;
+    block-size: 3rem;
     fill: var(--papel-elevado);
     stroke: var(--tinta-secundaria);
     stroke-width: 1.25;
@@ -96,9 +96,12 @@
   }
 
   .vida__luz {
-    fill: var(--acento);
+    fill: color-mix(in oklab, var(--acento) 45%, var(--papel-elevado));
     stroke: none;
-    opacity: 0.55;
+  }
+
+  .vida__faro[data-luce] > .vida__linterna {
+    fill: var(--acento);
   }
 
   /* Empieza y acaba a la mitad de su columna. La que sigue abierta llega al final de la suya. */

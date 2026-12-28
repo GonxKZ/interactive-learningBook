@@ -268,8 +268,11 @@
     padding-inline: var(--blanco);
     pointer-events: none;
     color: var(--tinta-secundaria);
-    /* Cambiar un número o una nota no obliga a maquetar el capítulo. */
-    contain: strict;
+    /*
+     * Cambiar un número o una nota no obliga a maquetar el capítulo. Es `strict` sin el estilo: al quitar algo que lo aísla,
+     * como la copia de un adorno, Chrome vuelve a contar todas las listas de la página y compone el capítulo entero.
+     */
+    contain: size layout paint;
   }
 
   .adorno[data-lado='derecha'] {
@@ -568,7 +571,8 @@
   .cara {
     inset-inline-start: 0;
     overflow: clip;
-    contain: strict;
+    /* Sin el estilo, por lo mismo que en los adornos: al caer la hoja, sus copias se esconden y se quitan. */
+    contain: size layout paint;
     background: var(--papel);
   }
 

@@ -400,28 +400,23 @@ export function abrirLibro(libro: HTMLElement): void {
     const elemento = document.createElement('div');
     elemento.className = 'vuelo';
     hojasDelLibro.append(elemento);
-    const enBlanco = (): HTMLElement => {
-      const papel = document.createElement('div');
-      papel.className = 'cara';
-      return papel;
-    };
-    let caras: { readonly anverso: HTMLElement; readonly reverso: HTMLElement };
     // Lo que ya está debajo antes de que caiga la hoja: el pliego al que se va, menos la página que tapa.
     if (hojas === 2) {
       const quieta = cara(adelante ? salida : salida + 1, elemento);
       quieta.dataset['quieta'] = adelante ? 'izquierda' : 'derecha';
-      caras = adelante
-        ? { anverso: cara(salida + 1, elemento), reverso: cara(destino, elemento) }
-        : { anverso: cara(destino + 1, elemento), reverso: cara(salida, elemento) };
-      mostrar(destino);
-    } else {
-      caras = { anverso: cara(adelante ? salida : destino, elemento), reverso: enBlanco() };
-      if (adelante) mostrar(destino);
     }
-    // Estas dos solo hacían falta para componerlas: cada franja lleva la suya.
-    caras.anverso.remove();
-    caras.reverso.remove();
-    const hoja = levantarHoja(elemento, caras, { ancho, alto, agarre });
+    const hoja = levantarHoja(elemento, { ancho, alto, agarre });
+    const enBlanco = (): HTMLElement => {
+      const papel = document.createElement('div');
+      papel.className = 'cara';
+      hoja.primera.append(papel);
+      return papel;
+    };
+    const de = (cual: number): HTMLElement => cara(cual, hoja.primera);
+    if (hojas === 1) hoja.vestir({ anverso: de(adelante ? salida : destino), reverso: enBlanco() });
+    else if (adelante) hoja.vestir({ anverso: de(salida + 1), reverso: de(destino) });
+    else hoja.vestir({ anverso: de(destino + 1), reverso: de(salida) });
+    if (hojas === 2 || adelante) mostrar(destino);
     libro.dataset['pasando'] = '';
     return {
       hoja,

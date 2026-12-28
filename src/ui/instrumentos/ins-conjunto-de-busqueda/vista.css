@@ -1,0 +1,255 @@
+@import '../formas/formas.css';
+
+@layer componentes {
+  .donde {
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    gap: var(--e2) var(--e4);
+    align-items: start;
+  }
+
+  .donde-fuera,
+  .donde-lado {
+    display: grid;
+    gap: var(--e1);
+  }
+
+  .donde code,
+  .donde-final code {
+    padding: 0;
+    background: none;
+    font-size: 0.75rem;
+  }
+
+  .donde-titulo,
+  .donde-barrera {
+    display: flex;
+    align-items: center;
+    min-block-size: var(--dedo);
+    color: var(--tinta-secundaria);
+    font-size: var(--cuerpo-rotulo);
+  }
+
+  .donde-titulo > span {
+    overflow-wrap: anywhere;
+  }
+
+  /* — Las cajas, una dentro de otra ————————————————————————————————————————————————— */
+
+  .donde-caja {
+    display: grid;
+    gap: 3px;
+    padding: 3px 3px 3px 0.5rem;
+    border: 1px solid var(--linea-firme);
+    background: var(--papel-elevado);
+  }
+
+  /* Cada una un poco más oscura que la que la contiene. */
+  .donde-caja .donde-caja {
+    background: color-mix(in oklch, var(--papel-hundido) 45%, var(--papel-elevado));
+  }
+
+  .donde-caja .donde-caja .donde-caja {
+    background: color-mix(in oklch, var(--papel-hundido) 80%, var(--papel-elevado));
+  }
+
+  .donde-sitio {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 3.875rem;
+    gap: var(--e2);
+    align-items: center;
+    min-block-size: 1.625rem;
+  }
+
+  .donde-sitio > code {
+    white-space: nowrap;
+  }
+
+  .donde-sitio > b {
+    box-sizing: border-box;
+    min-block-size: 1.375rem;
+    border: 1px solid var(--tinta);
+    background: var(--papel-elevado);
+    font-family: var(--letra-codigo);
+    font-size: var(--letra-chica);
+    font-weight: var(--peso-normal);
+    line-height: 1.25rem;
+    text-align: center;
+  }
+
+  .donde-sitio > [data-hay='nada'] {
+    border: 1px dashed var(--linea-firme);
+    background: none;
+    color: var(--tinta-secundaria);
+  }
+
+  .donde-sitio > :is([data-hay='nada'], [data-hay='variable']) {
+    font-family: var(--letra-interfaz);
+  }
+
+  /* Por aquí está pasando. */
+  .donde-sitio[data-actual] > code {
+    font-weight: var(--peso-fuerte);
+  }
+
+  .donde-sitio[data-actual] > b {
+    outline: var(--trazo-firme) solid var(--acento);
+    outline-offset: 1px;
+  }
+
+  .donde-sitio[data-como='esta'] > b {
+    border-color: var(--acento);
+    background: var(--acento);
+    color: var(--sobre-acento);
+    font-weight: var(--peso-fuerte);
+  }
+
+  /* Hasta aquí no llega, haya lo que haya. */
+  .donde-sitio[data-como='no-se-llega'] > code {
+    color: var(--tinta-secundaria);
+  }
+
+  .donde-sitio[data-como='no-se-llega'] > b {
+    border-color: var(--linea-firme);
+    background: repeating-linear-gradient(-45deg, var(--papel-hundido) 0 3px, var(--papel-elevado) 3px 6px);
+    color: var(--tinta-secundaria);
+  }
+
+  .donde-sitio[data-como='no-se-llega'] > b:not([data-hay='nada']) {
+    text-decoration: line-through;
+  }
+
+  .donde .donde-llamada {
+    display: grid;
+    align-content: center;
+    min-block-size: var(--dedo);
+    padding-inline-start: 0.75rem;
+    line-height: 1.35;
+  }
+
+  .donde-llamada > code {
+    overflow-wrap: anywhere;
+  }
+
+  .donde-llamada strong {
+    font-weight: var(--peso-fuerte);
+    text-decoration: underline;
+    text-decoration-color: var(--acento);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 3px;
+  }
+
+  /* — El paso a la otra búsqueda ———————————————————————————————————————————————————— */
+
+  .donde .donde-barrera {
+    box-sizing: border-box;
+    min-block-size: 3rem;
+    padding: var(--e1) var(--e2);
+    border-inline-start: 3px solid var(--linea-firme);
+    color: var(--tinta);
+    line-height: 1.3;
+  }
+
+  .donde .donde-barrera[data-abierta='si'] {
+    border-inline-start-color: var(--acento);
+    background: var(--acento-suave);
+  }
+
+  .donde .donde-barrera[data-abierta='no'] {
+    border-inline-start-color: var(--tinta);
+    background: repeating-linear-gradient(-45deg, var(--papel-hundido) 0 3px, var(--papel-elevado) 3px 6px);
+  }
+
+  .donde-barrera[data-abierta='no'] > span {
+    background: var(--papel-elevado);
+  }
+
+  .donde-final {
+    min-block-size: var(--dedo);
+    font-weight: var(--peso-fuerte);
+  }
+
+  /* — A media página y en un teléfono, `geo` debajo ————————————————————————————————————— */
+
+  @container vista (max-width: 22rem) {
+    .donde {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .donde code {
+      font-size: var(--letra-chica);
+    }
+
+    .donde-sitio {
+      min-block-size: var(--dedo);
+      gap: var(--e1);
+    }
+
+    /* El paso y el tipo de `p`, uno al lado del otro, y debajo la caja de `geo`. */
+    .donde-lado {
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+      gap: var(--e1) var(--e2);
+    }
+
+    .donde-lado > .donde-caja {
+      grid-column: 1 / -1;
+    }
+
+    .donde .donde-barrera {
+      min-block-size: 2.7em;
+      padding-block: 0;
+      line-height: 1.25;
+    }
+  }
+
+  /* En el teléfono más estrecho, el paso se lleva más ancho: le bastan dos renglones, y la lista entra en la página. */
+  @container vista (max-width: 17rem) {
+    .donde {
+      row-gap: var(--e1);
+    }
+
+    .donde-lado {
+      grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+    }
+  }
+
+  /* A media página, el paso pide tres renglones, y lo que hay en la lista, dos. */
+  @container vista (max-width: 14.5rem) {
+    .donde .donde-barrera {
+      min-block-size: 3.9em;
+    }
+
+    .donde-final {
+      min-block-size: 2.6em;
+    }
+  }
+
+  /* Con la letra al doble, lo que hay en cada sitio va debajo de su nombre, y las cajas aprietan. */
+  @container vista (max-width: 12rem) {
+    .donde-caja {
+      padding: 3px 0 3px 0.25rem;
+      border-inline-end: 0;
+    }
+
+    .donde-sitio {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .donde-sitio > b {
+      justify-self: start;
+      min-inline-size: 3.875rem;
+    }
+
+    .donde .donde-llamada {
+      padding-inline-start: 0;
+    }
+
+    .donde-lado {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .donde-final {
+      min-block-size: 3.9em;
+    }
+  }
+}

@@ -34,7 +34,7 @@ export const PARADAS: readonly Parada[] = [
     corto: 'un banco',
     tramo: 'baja',
     titulo: 'Una fila de un banco',
-    seVe: 'La superficie de un banco, una cuadrícula que tornasola como el nácar. Una línea encendida la cruza de lado a lado.',
+    seVe: 'La superficie de un banco, una cuadrícula con los colores del nácar. Una línea encendida la cruza de lado a lado.',
     texto:
       'Cada chip tiene ocho bancos, y cada banco, 32 768 filas. No se puede leer un byte suelto: se abre la fila entera, la línea que cruza el dibujo. Son 8192 celdas en cada chip y 65 536 entre los ocho.',
     ademas:

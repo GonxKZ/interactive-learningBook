@@ -120,11 +120,11 @@ El círculo es como el de Karger. El dueño de una clave es su sucesor, el prime
 
 <Desarrolla tema="tabla-de-dedos" />
 
-Además del siguiente, cada nodo apunta quién hay a distancia 2, a distancia 4, a distancia 8 y así, doblando, hasta medio círculo. Esa lista es su <Define id="tabla-de-dedos">tabla de dedos</Define> <F id="16_pap_2001_stoica_morris_karger_chord_sigcomm" en="§4.3, p. 4" />. En un círculo de dieciséis posiciones tiene cuatro filas:
+Además del siguiente, cada nodo apunta quién hay a distancia 2, a distancia 4, a distancia 8 y así, doblando, hasta medio círculo. Esa lista es su <Define id="tabla-de-dedos">tabla de dedos</Define> <F id="16_pap_2001_stoica_morris_karger_chord_sigcomm" en="§4.3, p. 4" />. En un círculo de dieciséis posiciones tiene cuatro filas, y al nodo 3 le dan la dirección de otros tres. ¿Cómo sabe quién tiene la clave 15, si es de uno que no conoce? Pídesela y mira por dónde pasa. Luego apaga el 11, que es a quien primero le pregunta. Y pídele la 10, que es del 11, a ver por qué esa vez no va directo a él.
 
 <Lamina id="lam-tabla-de-dedos" />
 
-Para buscar se salta al dedo más largo que no se pase de la clave, y ese nodo hace lo mismo con sus dedos:
+En las tres búsquedas se hace lo mismo. Se salta al dedo más largo que no se pase de la clave, y el nodo al que se llega repite con los suyos. Con el 11 apagado ese dedo era el del 8, y con la 10 también, porque el 11 ya se pasaba. El programa lo cuenta en pocas líneas:
 
 <Codigo ejemplo="repartir-datos/chord" archivo="chord.py" region="busca" />
 

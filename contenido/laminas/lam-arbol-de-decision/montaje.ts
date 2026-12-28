@@ -144,7 +144,7 @@ function nodos(estado: Estado): readonly Solido[] {
               letra('sí', 1.4, [-SALIDA, alli - 0.75], { letra: 'interfaz' }),
               letra('no', 1.4, [SALIDA, alli - 0.75], { letra: 'interfaz' }),
             ]
-          : [letra(Array.from(id).join(' '), 1.8, [0, 0.7])],
+          : [letra(Array.from(id).join(' '), 1.8, [0, 0.95])],
       },
     );
   });
@@ -172,7 +172,7 @@ function ramas(estado: Estado): readonly Solido[] {
     );
 }
 
-const FICHA = { ancho: 1.88, grueso: 0.35, alto: 2.7, escalon: 0.6 } as const;
+const FICHA = { ancho: 1.88, grueso: 0.35, alto: 2.7, escalon: 0.42 } as const;
 
 /** Los tres números, en el orden en el que llegan a cada sitio. En una hoja se adelantan los tres. */
 function numeros(estado: Estado): readonly Solido[] {
@@ -193,7 +193,7 @@ function numeros(estado: Estado): readonly Solido[] {
       [
         x + (fila.indexOf(cual) - 1) * 1.95,
         y + CARTEL.grueso + alto / 2,
-        z - medio(id) + (delante ? 1.15 : 0.45),
+        z - medio(id) + (esPregunta(id) ? (delante ? 1.15 : 0.45) : 1.45),
       ],
       [FICHA.ancho, FICHA.grueso, alto],
       delante ? 'dato' : 'papel',

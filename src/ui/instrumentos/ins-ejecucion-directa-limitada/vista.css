@@ -1,0 +1,600 @@
+/*
+ * Dos hojas, un muro y el núcleo debajo. A la derecha baja un carril con tres huecos. La ficha y los papeles de los
+ * registros van de uno a otro, y lo que hay que andar sale de lo que miden las filas.
+ */
+@import '../formas/formas.css';
+
+@layer componentes {
+  .tres {
+    --parte: clamp(0, var(--paso, var(--este-paso)) - var(--este-paso) + 1, 1);
+    /* Lo que se mueve llega antes de que acabe el paso. */
+    --llega: clamp(0, var(--parte) / 0.45, 1);
+    --alto: var(--alto-de-dibujo, 28rem);
+    --letra: clamp(0.6875rem, 0.5rem + 1.1cqi, 0.875rem);
+    /* Los renglones de una hoja, con el de la cuenta: en media página, saltar a una rutina ocupa dos. */
+    --lineas: 3;
+    --renglon: calc(1.25 * var(--letra));
+    --dedo: 1.5rem;
+    /* El nombre de la ficha va de lado, y así mide lo que sus dos renglones. */
+    --titulo: 0px;
+    --ficha: calc(var(--titulo) + 2 * var(--dedo));
+    --pliego: var(--dedo);
+    --bloque: calc(var(--ficha) + var(--pliego));
+    /* En un teléfono bajo se aprieta un poco, y así cabe entero. */
+    --entre: clamp(3px, var(--alto) - 20.5rem, 0.25rem);
+    --canal: 0.625rem;
+    --muro: clamp(1.625rem, var(--alto) - 18.5rem, max(1.75rem, 2 * var(--renglon)));
+    --aire: clamp(2px, var(--alto) - 20.5rem, 3px);
+    --fila: clamp(
+      max(var(--bloque) + 2 * var(--aire), var(--dedo) + var(--lineas) * var(--renglon) + 0.25rem),
+      (var(--alto) - 13.5rem) / 2.6,
+      7rem
+    );
+    /* Lo que hay de un hueco al siguiente, y lo que se añade al cruzar el muro. */
+    --baja: calc(var(--fila) + var(--entre));
+    --cruza: calc(var(--muro) + var(--entre) + var(--aire) - (var(--fila) - var(--bloque)) / 2);
+    --anda: calc(
+      (var(--de) - var(--en)) * var(--baja) + (max(0, var(--de) - 1) - max(0, var(--en) - 1)) * var(--cruza)
+    );
+    --suelo: color-mix(in oklab, var(--tinta) 9%, var(--papel-elevado));
+
+    display: grid;
+    grid-template: var(--fila) var(--fila) var(--muro) auto / minmax(0, 1.35fr) minmax(0, 1fr);
+    gap: var(--entre) var(--canal);
+    font-size: var(--letra);
+    line-height: 1.25;
+  }
+
+  .tres,
+  .tres * {
+    box-sizing: border-box;
+  }
+
+  .tres :where(b, code, em, i, li, ol, p, small, strong) {
+    margin: 0;
+    padding: 0;
+    background: none;
+    font-size: inherit;
+    font-style: normal;
+    line-height: inherit;
+    list-style: none;
+  }
+
+  .tres :where(b, strong) {
+    font-weight: var(--peso-fuerte);
+  }
+
+  .tres svg {
+    flex: none;
+    fill: none;
+    stroke: currentcolor;
+    stroke-width: 1.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  /* — Los programas ———————————————————————————————————————————————————————————————————————— */
+
+  .tres__hoja {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-row: 1;
+    grid-template: var(--dedo) minmax(0, 1fr) var(--renglon) / minmax(0, 1.35fr) minmax(0, 1fr);
+    column-gap: var(--canal);
+    border: 1.5px solid var(--linea-firme);
+    border-radius: 3px;
+    padding-block-end: 2px;
+    background: var(--papel-elevado);
+  }
+
+  .tres .tres__hoja > * {
+    grid-column: 1;
+    padding-inline-start: 4px;
+  }
+
+  .tres__hoja[data-de='b'] {
+    grid-row: 2;
+  }
+
+  .tres__hoja[data-como='corriendo'] {
+    border-color: var(--tinta);
+  }
+
+  .tres__hoja[data-como='esperando'] {
+    color: var(--tinta-secundaria);
+  }
+
+  /* Tachada de punta a punta. */
+  .tres__hoja[data-como='cerrado'] {
+    color: var(--tinta);
+    background:
+      linear-gradient(
+        to top right,
+        transparent calc(50% - 0.6px),
+        var(--linea-firme) 0 calc(50% + 0.6px),
+        transparent 0
+      ),
+      linear-gradient(
+        to top left,
+        transparent calc(50% - 0.6px),
+        var(--linea-firme) 0 calc(50% + 0.6px),
+        transparent 0
+      ),
+      var(--papel-hundido);
+    print-color-adjust: exact;
+  }
+
+  .tres__nombre {
+    align-content: center;
+    white-space: nowrap;
+  }
+
+  .tres__nombre > strong {
+    color: var(--tinta);
+    font-size: 1.1em;
+  }
+
+  .tres__codigo {
+    align-self: start;
+    min-block-size: var(--dedo);
+    font-family: var(--letra-codigo);
+    letter-spacing: -0.05em;
+  }
+
+  .tres__codigo > code {
+    display: grid;
+    grid-template-columns: 9px minmax(0, 1fr);
+    font-family: inherit;
+  }
+
+  .tres__codigo > code > span {
+    grid-column: 2;
+    overflow-wrap: anywhere;
+  }
+
+  .tres__codigo svg {
+    inline-size: 7px;
+    block-size: 9px;
+    margin-block-start: 0.15em;
+    fill: var(--tinta);
+    stroke: none;
+  }
+
+  .tres__codigo > [data-sigue] {
+    color: var(--tinta);
+    font-weight: var(--peso-fuerte);
+  }
+
+  .tres__cuenta {
+    display: flex;
+    grid-row: 3;
+    gap: 1px;
+    align-items: center;
+    white-space: nowrap;
+  }
+
+  .tres__cuenta > b {
+    margin-inline-end: 4px;
+    color: var(--tinta);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .tres__cuenta > svg {
+    flex: 0 1 0.95em;
+    min-inline-size: 0;
+    block-size: 1em;
+  }
+
+  .tres__cuenta > em {
+    margin-inline-start: 4px;
+    color: var(--tinta);
+    font-style: italic;
+  }
+
+  /* — El carril ————————————————————————————————————————————————————————————————————————————— */
+
+  .tres__hueco,
+  .tres__procesador,
+  .tres .tres__registros {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: center;
+    margin-inline: 3px;
+  }
+
+  .tres .tres__registros[data-en='b'],
+  .tres [data-en='b'] {
+    grid-row: 2;
+  }
+
+  .tres .tres__registros[data-en='nucleo'],
+  .tres [data-en='nucleo'] {
+    grid-row: 4;
+    align-self: start;
+  }
+
+  .tres__hueco {
+    block-size: var(--bloque);
+    border: 1.5px dashed var(--linea-firme);
+    border-radius: 3px;
+    background: var(--papel-hundido);
+    print-color-adjust: exact;
+  }
+
+  .tres__hueco[data-en='nucleo'] {
+    margin-block-start: var(--aire);
+  }
+
+  .tres__hueco[data-encendida] {
+    border-color: var(--acento);
+  }
+
+  .tres__registros {
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    block-size: var(--pliego);
+    border: 1px solid var(--tinta-secundaria);
+    background:
+      linear-gradient(var(--linea) 0 0) 0 25% / 100% 1px no-repeat,
+      linear-gradient(var(--linea) 0 0) 0 75% / 100% 1px no-repeat,
+      var(--papel-elevado);
+    white-space: nowrap;
+    print-color-adjust: exact;
+    translate: 0 calc((var(--anda) + (var(--iba) - var(--va)) * var(--ficha) / 2) * (1 - var(--llega)));
+  }
+
+  .tres__registros > span {
+    background: var(--papel-elevado);
+    padding-inline: 2px;
+  }
+
+  /* Debajo de la ficha, pegados a ella. */
+  .tres .tres__registros[data-cargado] {
+    margin-block-start: var(--ficha);
+    border-color: var(--tinta);
+  }
+
+  .tres .tres__registros[data-en='nucleo'] {
+    margin-block-start: calc(var(--aire) + var(--ficha));
+  }
+
+  .tres__procesador {
+    z-index: 2;
+    display: grid;
+    grid-template:
+      'nombre nivel hilos reloj' var(--dedo)
+      'nombre nivel hilos avisos' var(--dedo)
+      / 1.35em auto 0.5rem minmax(0, 1fr);
+    block-size: var(--ficha);
+    margin-block-end: var(--pliego);
+    border-radius: 3px;
+    background: var(--tinta);
+    color: var(--papel);
+    white-space: nowrap;
+    print-color-adjust: exact;
+    translate: 0 calc(var(--anda) * (1 - var(--llega)));
+  }
+
+  .tres__procesador[data-en='nucleo'] {
+    margin-block-start: var(--aire);
+  }
+
+  .tres .tres__procesador [data-valor] {
+    color: inherit;
+  }
+
+  .tres__procesador > small {
+    grid-area: nombre;
+    place-self: center;
+    font-size: 0.6875rem;
+    letter-spacing: -0.03em;
+    line-height: 1;
+    rotate: 180deg;
+    writing-mode: vertical-rl;
+  }
+
+  .tres__nivel {
+    display: grid;
+    grid-area: nivel;
+    align-content: center;
+    justify-items: center;
+    min-inline-size: 1.75rem;
+    line-height: 1.05;
+  }
+
+  .tres__nivel > b {
+    font-size: 1.9em;
+    line-height: 1;
+  }
+
+  .tres__hilos {
+    grid-area: hilos;
+    inline-size: 100%;
+    block-size: 100%;
+  }
+
+  .tres__hilos > path {
+    vector-effect: non-scaling-stroke;
+  }
+
+  .tres__reloj,
+  .tres__avisos {
+    display: flex;
+    grid-area: reloj;
+    gap: 2px;
+    align-items: center;
+    padding-inline-start: 1px;
+  }
+
+  .tres__avisos {
+    grid-area: avisos;
+  }
+
+  :is(.tres__reloj, .tres__avisos) > svg {
+    inline-size: 1.2em;
+    block-size: 1.2em;
+  }
+
+  /* Lo que queda de turno. */
+  .tres__reloj > i {
+    inline-size: 0.28em;
+    block-size: 0.85em;
+    border: 1px solid currentcolor;
+  }
+
+  .tres__reloj > i[data-queda] {
+    background: currentcolor;
+  }
+
+  .tres__reloj > i + [data-valor] {
+    margin-inline-start: 2px;
+  }
+
+  .tres__reloj[data-suena] > svg {
+    rotate: calc(sin(var(--parte) * 18.85) * (1 - var(--parte)) * 14deg);
+  }
+
+  /* — El muro ——————————————————————————————————————————————————————————————————————————————— */
+
+  .tres__muro {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-row: 3;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    column-gap: var(--canal);
+    border-block: 2px solid var(--tinta);
+    background: repeating-linear-gradient(-45deg, var(--linea-firme) 0 1px, var(--papel-elevado) 1px 4px);
+    print-color-adjust: exact;
+  }
+
+  .tres__tramo {
+    display: flex;
+    justify-content: space-between;
+  }
+
+  /* El segundo empieza en el canal, y de lo que no es puerta baja el camino a la rutina. */
+  .tres__tramo:last-child {
+    margin-inline-start: calc(-1 * var(--canal));
+  }
+
+  .tres__tramo > * {
+    display: grid;
+    place-content: center;
+    background: var(--papel-elevado);
+    line-height: 1.1;
+    text-align: center;
+    print-color-adjust: exact;
+  }
+
+  .tres__tramo > small {
+    padding-inline-end: 4px;
+    color: var(--tinta-secundaria);
+    text-align: start;
+  }
+
+  .tres__tramo > .tres__puerta {
+    border-inline: 1.5px solid var(--tinta);
+    padding-inline: 3px;
+  }
+
+  /* Lo que no es puerta. Con ellas fijas es muro, y si no, se pasa. */
+  .tres__tramo > .tres__brecha {
+    border-inline: 1.5px dashed var(--tinta-secundaria);
+    padding-inline: 3px;
+  }
+
+  .tres__tramo > .tres__brecha[data-cerrada] {
+    border-color: transparent;
+    margin-block: 4px;
+    color: var(--tinta-secundaria);
+  }
+
+  .tres__tramo > [data-abierta] {
+    background: var(--acento);
+    color: var(--sobre-acento);
+  }
+
+  /* — El núcleo ————————————————————————————————————————————————————————————————————————————— */
+
+  .tres__abajo {
+    position: relative;
+    display: grid;
+    grid-column: 1 / -1;
+    grid-row: 4;
+    grid-template:
+      'nucleo .' calc(var(--bloque) + 2 * var(--aire))
+      'nucleo rutina' auto
+      'turno rutina' auto
+      / minmax(0, 1.35fr) minmax(0, 1fr);
+    column-gap: var(--canal);
+    border: 1.5px solid var(--linea-firme);
+    border-radius: 0 0 3px 3px;
+    padding-block-end: 2px;
+    background: var(--suelo);
+    print-color-adjust: exact;
+  }
+
+  .tres__abajo[data-como='corriendo'] {
+    border-color: var(--tinta);
+  }
+
+  .tres__nucleo {
+    grid-area: nucleo;
+    padding-inline-start: 4px;
+    white-space: nowrap;
+  }
+
+  .tres__nucleo > p {
+    align-content: center;
+    block-size: var(--dedo);
+  }
+
+  .tres__abajo ol {
+    color: var(--tinta-secundaria);
+  }
+
+  .tres__abajo li {
+    position: relative;
+    padding-inline-start: 9px;
+  }
+
+  .tres__abajo li[data-sigue] {
+    color: var(--tinta);
+    font-weight: var(--peso-fuerte);
+  }
+
+  .tres__abajo li[data-sigue]::before {
+    position: absolute;
+    inset: 0.25em auto auto 0;
+    inline-size: 6px;
+    block-size: 8px;
+    background: var(--tinta);
+    clip-path: polygon(0 0, 100% 50%, 0 100%);
+    content: '';
+    print-color-adjust: exact;
+  }
+
+  .tres .tres__turno {
+    grid-area: turno;
+    align-self: end;
+    padding-inline-start: 4px;
+    white-space: nowrap;
+  }
+
+  .tres__rutina {
+    grid-area: rutina;
+    margin-inline-end: var(--aire);
+    white-space: nowrap;
+  }
+
+  .tres__rutina[data-colado] > p {
+    font-weight: var(--peso-fuerte);
+  }
+
+  /* Del muro a la primera línea de la rutina o, si las puertas no son fijas, a la que se quiera. */
+  .tres__entrada {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: calc((100% - var(--canal)) * 1.35 / 2.35 + 1px);
+    inline-size: calc(var(--canal) - 5px);
+    block-size: calc(var(--bloque) + 2 * var(--aire) + 1.6 * var(--renglon));
+    border: solid var(--tinta-secundaria);
+    border-width: 0 0 1.5px 1.5px;
+    border-end-start-radius: 5px;
+    pointer-events: none;
+  }
+
+  .tres__entrada[data-libre] {
+    block-size: calc(var(--bloque) + 2 * var(--aire) + 2.6 * var(--renglon));
+  }
+
+  .tres__entrada::after {
+    position: absolute;
+    inset: auto -4px -4.75px auto;
+    inline-size: 6px;
+    block-size: 8px;
+    background: var(--tinta-secundaria);
+    clip-path: polygon(0 0, 100% 50%, 0 100%);
+    content: '';
+    print-color-adjust: exact;
+  }
+
+  .tres__entrada[data-encendida] {
+    border-color: var(--acento);
+  }
+
+  .tres__entrada[data-encendida]::after {
+    background: var(--acento);
+  }
+
+  /* Media página: el nombre de la ficha va encima, porque a lo ancho no cabe y a lo alto sobra. */
+  @container vista (max-width: 16rem) {
+    .tres {
+      --lineas: 4;
+      --titulo: 0.8125rem;
+      --canal: 0.5625rem;
+    }
+
+    .tres__procesador {
+      grid-template:
+        'nombre nombre nombre' var(--titulo)
+        'nivel hilos reloj' var(--dedo)
+        'nivel hilos avisos' var(--dedo)
+        / auto 0.375rem minmax(0, 1fr);
+    }
+
+    .tres__procesador > small {
+      place-self: end start;
+      padding-inline-start: 4px;
+      rotate: none;
+      writing-mode: horizontal-tb;
+    }
+
+    .tres__hueco,
+    .tres__procesador,
+    .tres .tres__registros {
+      margin-inline: 2px;
+    }
+
+    .tres__nivel {
+      min-inline-size: 1.625rem;
+    }
+
+    .tres__reloj,
+    .tres__avisos {
+      gap: 1px;
+      padding-inline-start: 0;
+    }
+  }
+
+  /* Con la letra al doble en un teléfono, el dibujo crece menos que la letra y se desliza hacia los lados. */
+  @container vista (max-width: 12rem) {
+    .tres {
+      min-inline-size: 330px;
+      --letra: 15px;
+      --dedo: 28px;
+      --titulo: 18px;
+      --canal: 10px;
+      --entre: 5px;
+      --muro: 40px;
+      --fila: 128px;
+    }
+
+    .tres__codigo {
+      font-size: 14px;
+    }
+
+    .tres__procesador {
+      grid-template-columns: auto 6px minmax(0, 1fr);
+    }
+
+    .tres__procesador > small {
+      font-size: 14px;
+    }
+
+    .tres__nivel {
+      min-inline-size: 36px;
+    }
+  }
+}

@@ -280,10 +280,10 @@ const GIRO: V3 = [TABLERO.grados, 0, 0];
 const COLOR: Readonly<Record<Campo, readonly [Material, number]>> = {
   marca: ['oxido', -0.1],
   cookie: ['cobre', 0.65],
-  clave: ['oro', 0.25],
-  cual: ['oro', 0.25],
+  clave: ['ceramica', 0.15],
+  cual: ['ceramica', 0.15],
   bandera: ['papel', 0.4],
-  largo: ['ceramica', 0.1],
+  largo: ['carton', 0.3],
   datos: ['papel', 0.3],
   pie: ['oxido', -0.1],
   relleno: ['oxido', -0.45],

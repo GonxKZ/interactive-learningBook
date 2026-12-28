@@ -131,9 +131,10 @@
 
   /* — Dónde se compara ——————————————————————————————————————————————————————— */
 
+  /* La última guarda sitio para un número de los largos, y las otras se reparten lo que queda. */
   .notas__donde {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(4.75rem, 1.4fr) minmax(4.5rem, 1.3fr);
+    grid-template-columns: minmax(0, 1fr) minmax(4.25rem, 1.4fr) 5.75rem;
     align-items: stretch;
     min-block-size: 3.75rem;
   }

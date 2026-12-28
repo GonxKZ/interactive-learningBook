@@ -1,6 +1,7 @@
 /** Lo que se puede señalar: el array con sus notas, el sitio aparte, la función que compara y las cuentas. */
+import type { Cifra } from '#dominio/anatomia/anatomia.ts';
 import type { IdPieza } from '#dominio/compartido/identificadores.ts';
-import type { CifraViva, PiezaViva } from '#dominio/laboratorios/nucleo/motor.ts';
+import type { PiezaViva } from '#dominio/laboratorios/nucleo/motor.ts';
 import type { Estado } from './estado.ts';
 import { fotoDe } from './foto.ts';
 import type { Foto } from './foto.ts';
@@ -17,7 +18,7 @@ const enBytes = (nota: number): string => `0${nota} 00 00 00`;
 function notaViva({ manera }: Estado, { array }: Foto, lugar: number): PiezaViva {
   const nota = array[lugar] ?? null;
   const detras = array[lugar + 1] ?? 0;
-  const cifras: readonly CifraViva[] =
+  const cifras: readonly Cifra[] =
     nota === null
       ? []
       : [

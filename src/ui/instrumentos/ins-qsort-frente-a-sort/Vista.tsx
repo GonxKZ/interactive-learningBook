@@ -99,7 +99,7 @@ function Dentro({ manera, foto: { pareja }, pieza }: Partes) {
   return (
     <div className="notas__casa" data-entera>
       <code>std::sort</code>
-      <small>fabricada para estas notas</small>
+      <small>hecha para estas notas</small>
       <div className="notas__casa" data-funcion {...pieza('funcion')}>
         <code data-valor>
           {a} &lt; {b}
@@ -116,10 +116,10 @@ function Fuera({ manera, foto: { pareja }, pieza }: Partes) {
     <>
       <div className="notas__casa">
         <code>qsort</code>
-        <small>compilada hace tiempo</small>
+        <small>ya hecha</small>
       </div>
       <div className="notas__camino" data-hay={pareja === null ? undefined : ''}>
-        <small>{pareja === null ? '\u00A0' : 'dos direcciones'}</small>
+        <small>{pareja === null ? '\u00A0' : 'direcciones'}</small>
         <i data-hacia="alla" aria-hidden />
         <i data-hacia="aqui" aria-hidden />
         <small data-mal={pareja === null || acierta(pareja) ? undefined : ''}>{respuestaDe(pareja)}</small>

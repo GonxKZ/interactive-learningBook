@@ -1,0 +1,318 @@
+@import '../formas/formas.css';
+
+@layer componentes {
+  .mezcla {
+    --hueco: 1.5rem;
+
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--e3);
+  }
+
+  .mezcla code {
+    padding: 0;
+    background: none;
+    font-size: inherit;
+  }
+
+  .mezcla-ficha {
+    display: inline-grid;
+    place-items: center;
+    box-sizing: border-box;
+    inline-size: 1.125rem;
+    block-size: 1.125rem;
+    background: var(--acento);
+    color: var(--sobre-acento);
+    font: 600 var(--letra-chica) / 1 var(--letra-codigo);
+  }
+
+  /* La `a` es redonda y la `b`, cuadrada: se distinguen sin color. */
+  .mezcla-ficha[data-nombre='a'] {
+    border-radius: 50%;
+  }
+
+  .mezcla-ficha[data-nombre='b'] {
+    border-radius: 2px;
+    background: var(--tinta);
+    color: var(--papel-elevado);
+  }
+
+  /* — Cada número en su regla ————————————————————————————————————————————————————— */
+
+  .mezcla-numeros {
+    display: grid;
+    align-content: start;
+    font-family: var(--letra-codigo);
+    font-size: var(--letra-de-dato);
+  }
+
+  .mezcla-numero > span:first-child {
+    display: flex;
+    gap: 0 var(--e2);
+    align-items: center;
+    min-block-size: var(--dedo);
+    white-space: nowrap;
+  }
+
+  .mezcla-numero b {
+    margin-inline-start: auto;
+    font-weight: var(--peso-fuerte);
+  }
+
+  .mezcla-regla {
+    position: relative;
+    display: block;
+    block-size: 0.875rem;
+    margin-block-end: var(--e1);
+    border-block-end: var(--trazo) solid var(--linea-firme);
+    /* La raya del 0. */
+    background: linear-gradient(var(--linea-firme) 0 0) 50% / 1px 100% no-repeat;
+  }
+
+  /* Hasta dónde llega el tipo que lleva puesto. */
+  .mezcla-regla > i:first-child {
+    position: absolute;
+    inset-block: 3px 0;
+    inset-inline: calc(100% * var(--desde)) calc(100% * (1 - var(--hasta)));
+    box-sizing: border-box;
+    border: var(--trazo) solid var(--linea-firme);
+    border-block-end: 0;
+    background: var(--papel-hundido);
+  }
+
+  /* De ahí en adelante, un número de coma flotante se salta enteros. */
+  .mezcla-regla[data-real] > i:first-child {
+    border-inline: 0;
+    background:
+      linear-gradient(var(--papel-hundido) 0 0) 50% / calc(200% * var(--firme)) 100% no-repeat,
+      repeating-linear-gradient(90deg, var(--linea) 0 1px, transparent 1px 4px);
+  }
+
+  .mezcla-regla > i:last-child {
+    position: absolute;
+    inset-block: 0 -3px;
+    inset-inline-start: calc(100% * var(--punto) - 2px);
+    inline-size: 4px;
+    background: var(--acento);
+  }
+
+  .mezcla-numero + .mezcla-numero .mezcla-regla > i:last-child {
+    background: var(--tinta);
+  }
+
+  .mezcla-marcas {
+    position: relative;
+    block-size: 0.9375rem;
+    color: var(--tinta-secundaria);
+    font-size: var(--letra-chica);
+    line-height: 0.9375rem;
+  }
+
+  .mezcla-marcas > small {
+    position: absolute;
+    inset-inline-start: calc(100% * var(--en));
+    font-size: inherit;
+    translate: -50%;
+    white-space: nowrap;
+  }
+
+  .mezcla-marcas > small:first-child {
+    translate: 0;
+  }
+
+  .mezcla-marcas > small:last-child {
+    translate: -100%;
+  }
+
+  /* — El tablero de los tipos —————————————————————————————————————————————————————— */
+
+  .mezcla-tablero > p:first-child {
+    min-block-size: var(--dedo);
+    font-size: var(--letra-de-dato);
+    line-height: 1.5rem;
+  }
+
+  .mezcla-tablero > p:first-child > b {
+    font-family: var(--letra-codigo);
+    font-weight: var(--peso-fuerte);
+  }
+
+  /* El de más rango, arriba. En cada renglón, a la derecha, el que mide lo mismo y no lleva signo. */
+  .mezcla-tablero > div {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-flow: row dense;
+    gap: 2px var(--e1);
+    font-family: var(--letra-codigo);
+    font-size: var(--letra-de-dato);
+  }
+
+  .mezcla-tipo {
+    display: grid;
+    grid-column: 1;
+    grid-template-columns: minmax(0, 1fr) repeat(2, var(--hueco));
+    gap: 2px;
+    align-items: center;
+    box-sizing: border-box;
+    min-block-size: calc(var(--dedo) + 2px);
+    border: var(--trazo) solid var(--linea);
+    background: var(--papel-elevado);
+  }
+
+  .mezcla-tipo[data-sin-signo] {
+    grid-column: 2;
+  }
+
+  .mezcla-tipo[data-ancho] {
+    grid-column: 1 / -1;
+  }
+
+  .mezcla-tipo > span:first-child {
+    padding-inline-start: var(--e1);
+    line-height: 1.5rem;
+  }
+
+  /* Ya lo dice la columna. */
+  .mezcla-tipo > span:first-child > i {
+    display: none;
+    font-style: normal;
+  }
+
+  .mezcla-tablero > div > small {
+    grid-column: 2;
+    padding-inline-start: var(--e1);
+    color: var(--tinta-secundaria);
+    font-size: inherit;
+    line-height: 1.5rem;
+  }
+
+  .mezcla-tipo[data-comun] {
+    border-color: var(--acento);
+    background: var(--acento-suave);
+    box-shadow: inset 0 0 0 1px var(--acento);
+  }
+
+  .mezcla-hueco {
+    display: grid;
+    place-items: center;
+    inline-size: var(--hueco);
+    block-size: var(--hueco);
+  }
+
+  /* La ficha llena su hueco, que es lo que mide el dedo. */
+  .mezcla-tipo > .mezcla-ficha {
+    inline-size: var(--hueco);
+    block-size: var(--hueco);
+    border: 3px solid transparent;
+    background-clip: padding-box;
+  }
+
+  .mezcla-hueco > small {
+    color: var(--tinta-secundaria);
+    font-size: inherit;
+    font-weight: var(--peso-fuerte);
+    line-height: 1;
+  }
+
+  .mezcla-hueco > small[data-de-aqui] {
+    display: grid;
+    place-items: center;
+    box-sizing: border-box;
+    inline-size: 1.125rem;
+    block-size: 1.125rem;
+    border: var(--trazo) dashed var(--tinta-secundaria);
+    font-size: var(--letra-chica);
+    font-weight: inherit;
+  }
+
+  .mezcla-hueco:hover {
+    outline: 1.5px solid var(--tinta);
+    outline-offset: -2px;
+  }
+
+  /* — El resultado ————————————————————————————————————————————————————————————————— */
+
+  .mezcla-resultado {
+    border-block-start: var(--trazo) solid var(--linea-firme);
+    font-size: var(--letra-de-dato);
+  }
+
+  .mezcla-resultado > p {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--e3);
+    justify-content: space-between;
+    min-block-size: var(--dedo);
+    line-height: 1.5rem;
+  }
+
+  .mezcla-resultado > p + p {
+    color: var(--tinta-secundaria);
+  }
+
+  .mezcla-resultado b {
+    font-family: var(--letra-codigo);
+    font-weight: var(--peso-fuerte);
+  }
+
+  /* No es lo mismo que en un papel. */
+  .mezcla-resultado[data-no-coincide] > p:first-child {
+    background: repeating-linear-gradient(-45deg, var(--acento-suave) 0 4px, transparent 4px 8px);
+  }
+
+  @container vista (min-width: 30rem) {
+    .mezcla {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+      gap: var(--e3) var(--e5);
+    }
+
+    .mezcla-tablero {
+      grid-row: 1 / span 2;
+      grid-column: 2;
+    }
+
+    .mezcla-resultado {
+      align-self: end;
+    }
+  }
+
+  /* En media hoja, «long long» no cabría en un renglón. */
+  @container vista (12rem < width < 17rem) {
+    .mezcla-tablero > div {
+      font-size: var(--letra-chica);
+    }
+  }
+
+  /* Con la letra al doble en un teléfono van todos en una columna, y los que no llevan signo dicen su nombre entero. */
+  @container vista (max-width: 12rem) {
+    .mezcla-numero > span:first-child {
+      flex-wrap: wrap;
+      white-space: normal;
+    }
+
+    .mezcla-marcas > small:nth-child(even) {
+      display: none;
+    }
+
+    .mezcla-tablero > div {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .mezcla-tablero > div > .mezcla-tipo {
+      grid-column: 1;
+    }
+
+    /* Justo lo que mide «unsigned» al lado de los dos huecos. */
+    .mezcla-tipo > span:first-child {
+      padding-inline-start: 1px;
+    }
+
+    .mezcla-tipo > span:first-child > i {
+      display: inline;
+    }
+
+    .mezcla-tablero > div > small {
+      display: none;
+    }
+  }
+}

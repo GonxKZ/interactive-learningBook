@@ -60,14 +60,6 @@ const huecosDe = (dentro: Dentro): readonly Hueco[] => {
       return [...dentro.campos.values()];
   }
 };
-/** Los valores de los que es dueño otro, en el orden en que se destruyen. */
-const suyosDe = (valor: Valor | null): readonly number[] =>
-  esPropio(valor)
-    ? huecosDe(valor.dentro).flatMap(({ valor: uno }) => [
-        ...(esPropio(uno) ? [uno.id] : []),
-        ...suyosDe(uno),
-      ])
-    : [];
 
 /** Como se escribe. Lo que se ha sacado deja un hueco. */
 function decir(valor: Valor | null): string {
@@ -105,8 +97,8 @@ export interface Visto {
   /** `null` en los que se copian solos: cada copia es otro valor. */
   readonly id: number | null;
   readonly dice: string;
-  /** Los que tiene dentro, si es el dueño de otros. */
-  readonly dentro: readonly number[];
+  /** Los que tiene dentro, si es el dueño de otros, en el orden en que se destruyen. */
+  readonly dentro: readonly Visto[];
 }
 export interface Variable {
   readonly id: string;
@@ -312,8 +304,11 @@ class Ejecutor {
     this.hechos = [];
   }
   private ver(valor: Valor): Visto {
-    return { id: esPropio(valor) ? valor.id : null, dice: decir(valor), dentro: suyosDe(valor) };
+    if (!esPropio(valor)) return { id: null, dice: decir(valor), dentro: [] };
+    const dentro = huecosDe(valor.dentro).flatMap(({ valor: uno }) => (esPropio(uno) ? [this.ver(uno)] : []));
+    return { id: valor.id, dice: decir(valor), dentro };
   }
+
   private nuevo(dentro: Dentro): Propio {
     this.valores += 1;
     return { id: this.valores, dentro };
@@ -332,12 +327,13 @@ class Ejecutor {
     const vacias: string[] = [];
     const habia = suyas.length > 0;
     let destruidas = 0;
-    for (let una = suyas.pop(); una !== undefined; una = suyas.pop()) {
+    for (let una = suyas.at(-1); una !== undefined; una = suyas.at(-1)) {
       const { valor } = una.hueco;
+      // Lo que se haya apuntado de la anterior es otro paso, y en él esta sigue ahí.
+      if (esPropio(valor) && destruidas > 0) this.paso(linea);
+      suyas.pop();
       if (valor === null && una.estrenada) vacias.push(una.nombre);
       if (!esPropio(valor)) continue;
-      // Lo que se haya apuntado de la anterior es otro paso.
-      if (destruidas > 0) this.paso(linea);
       this.destruir(valor, una.nombre === '' ? null : una.nombre, porque);
       destruidas += 1;
     }

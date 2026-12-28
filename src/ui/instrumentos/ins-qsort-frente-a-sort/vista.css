@@ -1,0 +1,258 @@
+@import '../formas/formas.css';
+
+@layer componentes {
+  .notas {
+    display: grid;
+    gap: 0.5rem;
+    font-size: var(--letra-de-dato);
+    line-height: 1rem;
+  }
+
+  .notas code {
+    padding: 0;
+    background: none;
+    font-family: var(--letra-codigo);
+    font-size: 0.75rem;
+  }
+
+  .notas small {
+    color: var(--tinta-secundaria);
+    font-size: var(--letra-chica);
+    line-height: 1rem;
+  }
+
+  /* — Las notas —————————————————————————————————————————————————————————————— */
+
+  .notas__filas {
+    display: grid;
+    grid-template-columns: repeat(8, minmax(var(--dedo), 2.25rem));
+  }
+
+  /* La novena casilla es lo que hay detrás del array, que no es suyo. */
+  .notas__filas[data-detras] {
+    grid-template-columns: repeat(8, minmax(var(--dedo), 2.25rem)) 1rem;
+  }
+
+  .notas__fila,
+  .notas__corchetes {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+  }
+
+  .notas__nota,
+  .notas__detras {
+    display: grid;
+    place-items: center;
+    min-block-size: 1.625rem;
+    border: var(--trazo) solid var(--tinta);
+    background: var(--papel-elevado);
+    font-family: var(--letra-codigo);
+  }
+
+  .notas__nota + .notas__nota {
+    border-inline-start: 0;
+  }
+
+  .notas__nota > b {
+    font-weight: inherit;
+  }
+
+  .notas__detras {
+    border: var(--trazo) dashed var(--linea-firme);
+    border-inline-start: 0;
+    background: none;
+    color: var(--tinta-secundaria);
+  }
+
+  .notas__nota[data-lee] {
+    background: var(--acento-suave);
+    print-color-adjust: exact;
+  }
+
+  .notas__nota[data-hueco] {
+    background: var(--papel-hundido);
+    print-color-adjust: exact;
+  }
+
+  .notas__corchetes {
+    grid-template-rows: 1rem 1rem;
+  }
+
+  .notas__corchete {
+    position: relative;
+    margin-inline: 3px;
+    border: 2px solid var(--acento);
+    border-block-start: 0;
+    border-end-start-radius: 3px;
+    border-end-end-radius: 3px;
+    color: var(--tinta);
+    font-family: var(--letra-codigo);
+    font-size: var(--letra-chica);
+    font-style: normal;
+    line-height: 0.75rem;
+    text-align: center;
+  }
+
+  .notas__corchete[data-letra='a'] {
+    grid-row: 1;
+  }
+
+  .notas__corchete[data-letra='b'] {
+    grid-row: 2;
+  }
+
+  /* El sitio aparte, con cada nota debajo de donde le toca. */
+  .notas__fila[data-aparte] {
+    position: relative;
+    margin-block-start: 0.25rem;
+    border: var(--trazo) dashed var(--linea-firme);
+  }
+
+  .notas__fila[data-aparte] > .notas__nota {
+    border-color: transparent;
+    background: none;
+    min-block-size: 1.5rem;
+  }
+
+  .notas__fila[data-aparte] > .notas__nota:not([data-hueco]) {
+    border: var(--trazo) solid var(--tinta);
+    background: var(--papel-elevado);
+  }
+
+  .notas__fila[data-aparte] > .notas__nota[data-lee] {
+    background: var(--acento-suave);
+  }
+
+  .notas__fila > small {
+    grid-column: 1 / -1;
+    padding-inline-start: 0.25rem;
+  }
+
+  /* — Dónde se compara ——————————————————————————————————————————————————————— */
+
+  .notas__donde {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(4.75rem, 1.4fr) minmax(4.5rem, 1.3fr);
+    align-items: stretch;
+    min-block-size: 3.75rem;
+  }
+
+  .notas__casa {
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    padding: 0.25rem;
+    border: var(--trazo) solid var(--tinta);
+    border-radius: 3px;
+    background: var(--papel-hundido);
+    text-align: center;
+    print-color-adjust: exact;
+  }
+
+  .notas__casa[data-funcion] {
+    background: var(--papel-elevado);
+    overflow-wrap: anywhere;
+  }
+
+  .notas__casa[data-entera] {
+    grid-column: 1 / -1;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0 0.5rem;
+    justify-items: start;
+    text-align: start;
+  }
+
+  .notas__casa[data-entera] > [data-funcion] {
+    display: flex;
+    grid-column: 1 / -1;
+    gap: 0.75rem;
+    align-items: center;
+    justify-self: stretch;
+    min-block-size: var(--dedo);
+    margin-block-start: 0.25rem;
+    border-style: dashed;
+  }
+
+  /* Por arriba van las direcciones y por abajo vuelve la respuesta. */
+  .notas__camino {
+    display: grid;
+    align-content: center;
+    padding-inline: 0.1875rem;
+    text-align: center;
+  }
+
+  .notas__camino > i {
+    position: relative;
+    block-size: 0.5rem;
+  }
+
+  .notas__camino > i::before,
+  .notas__camino > i::after {
+    position: absolute;
+    background: var(--linea-firme);
+    print-color-adjust: exact;
+    content: '';
+  }
+
+  .notas__camino > i::before {
+    inset-block: calc(50% - 1px);
+    inset-inline: 0;
+    block-size: 2px;
+  }
+
+  .notas__camino > i::after {
+    inset-block-start: calc(50% - 5px);
+    inline-size: 8px;
+    block-size: 10px;
+  }
+
+  .notas__camino > [data-hacia='alla']::after {
+    inset-inline-end: 0;
+    clip-path: polygon(0 0, 100% 50%, 0 100%);
+  }
+
+  .notas__camino > [data-hacia='aqui']::after {
+    inset-inline-start: 0;
+    clip-path: polygon(100% 0, 0 50%, 100% 100%);
+  }
+
+  .notas__camino[data-hay] > i::before,
+  .notas__camino[data-hay] > i::after {
+    background: var(--acento);
+  }
+
+  .notas small[data-mal] {
+    text-decoration: underline wavy var(--acento);
+    text-underline-offset: 0.2em;
+  }
+
+  .formas .notas__cuentas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1rem;
+    min-block-size: var(--dedo);
+    align-items: center;
+  }
+
+  .notas__cuentas > b {
+    font-weight: inherit;
+  }
+
+  @container vista (max-width: 12rem) {
+    .notas,
+    .notas code {
+      font-size: 0.5rem;
+    }
+
+    .notas small,
+    .notas__corchete {
+      font-size: 0.4375rem;
+    }
+
+    .notas__donde {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.25rem;
+    }
+  }
+}

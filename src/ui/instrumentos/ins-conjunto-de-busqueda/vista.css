@@ -206,7 +206,10 @@
     .donde .donde-barrera {
       min-block-size: 3.9em;
     }
+  }
 
+  /* A media página, lo que hay en la lista pide dos renglones. En el teléfono más estrecho cabe en uno. */
+  @container vista (max-width: 14.5rem) {
     .donde-final {
       min-block-size: 2.6em;
     }

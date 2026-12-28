@@ -1,6 +1,6 @@
 /*
- * El ejecutor y los temporizadores. La ficha de cada tarea da la vuelta: cola, `poll`, temporizador y cola. Todo mide lo
- * mismo en cada paso, porque lo que cambia es dónde está cada ficha.
+ * El ejecutor y los temporizadores, puestos en redondo: de la cola a `poll`, de ahí a los temporizadores y otra vez a la
+ * cola. Todo mide lo mismo en cada paso, porque lo que cambia es dónde está cada turno.
  */
 @layer componentes {
   .despertar {
@@ -34,7 +34,7 @@
   .despertar__futuros {
     display: grid;
     gap: 2px 3px;
-    grid-template-columns: max-content repeat(3, minmax(0, 1fr)) 2ch;
+    grid-template-columns: max-content repeat(3, minmax(0, 1fr)) max-content;
   }
 
   .despertar__cabecera,
@@ -59,8 +59,15 @@
     padding-inline-end: var(--e2);
   }
 
+  /* La letra con la que se la reconoce abajo. */
+  .despertar__futuro b {
+    display: inline-block;
+    inline-size: 1.125rem;
+    font-weight: var(--peso-fuerte);
+  }
+
   .despertar__futuro > small {
-    text-align: end;
+    text-align: center;
   }
 
   /* Cada trozo de la función: hueco si falta, lleno si está hecho, y rayado el sitio en el que se ha parado. */
@@ -85,23 +92,15 @@
     background: repeating-linear-gradient(-45deg, var(--acento-suave) 0 4px, var(--papel-elevado) 4px 8px);
   }
 
-  .despertar__futuro > i[data-como='roto'] {
-    border: var(--trazo-firme) dashed var(--tinta);
-    background:
-      linear-gradient(to top right, transparent 46%, var(--tinta) 46% 54%, transparent 54%),
-      linear-gradient(to bottom right, transparent 46%, var(--tinta) 46% 54%, transparent 54%);
-  }
-
   /* — La vuelta ———————————————————————————————————————————————————————————— */
 
   .despertar__vuelta {
     display: grid;
     grid-template:
-      'cola va ejecutor' auto
-      'sube . baja' 1.375rem
+      'cola saca ejecutor' auto
+      'wake . pending' 1.5rem
       'tiempo tiempo tiempo' auto
-      / minmax(0, 1fr) 1.25rem minmax(0, 1fr);
-    align-items: stretch;
+      / minmax(0, 1.15fr) 1.25rem minmax(0, 1fr);
   }
 
   .despertar__cola,
@@ -109,9 +108,10 @@
     display: grid;
     gap: 2px;
     align-content: start;
+    justify-items: start;
     box-sizing: border-box;
     min-inline-size: 0;
-    min-block-size: calc(1rem + 2 * var(--alta) + 0.875rem);
+    min-block-size: calc(1rem + 2px + var(--alta) + 0.625rem + 2 * var(--trazo-firme));
     padding: 0.25rem 0.375rem 0.375rem;
     border: var(--trazo) solid var(--linea-firme);
     border-radius: 4px;
@@ -119,6 +119,11 @@
 
   .despertar__cola {
     grid-area: cola;
+  }
+
+  .despertar__ejecutor {
+    grid-area: ejecutor;
+    border: var(--trazo-firme) solid var(--tinta);
   }
 
   .despertar__cola > span:first-child,
@@ -129,39 +134,46 @@
 
   .despertar__turnos {
     display: flex;
-    flex-wrap: wrap;
-    gap: 2px;
+    gap: 3px;
   }
 
-  .despertar__ejecutor {
-    grid-area: ejecutor;
-    justify-items: start;
-    border: var(--trazo-firme) solid var(--tinta);
-  }
-
-  .despertar__quieto {
+  .despertar :is(.despertar__cola, .despertar__ejecutor) small {
     color: var(--tinta-secundaria);
-    line-height: var(--alta);
+    line-height: 1.1;
+    min-block-size: var(--alta);
+    align-content: center;
   }
 
-  /* Una ficha con su muesca, como las de pedir turno. */
-  .despertar__ficha {
+  /* Un turno, con su muesca, como los papelillos de pedir la vez. */
+  .despertar__turno,
+  .despertar__despertador {
     display: inline-grid;
     place-items: center;
     box-sizing: border-box;
+    min-inline-size: var(--alta);
     block-size: var(--alta);
-    padding-inline: 0.5rem 0.375rem;
     border-radius: 3px;
+    font-weight: var(--peso-fuerte);
+  }
+
+  .despertar__turno {
+    padding-inline-start: 0.1875rem;
     background:
       radial-gradient(circle at 0 50%, var(--papel-elevado) 0 0.1875rem, transparent 0.21875rem),
       var(--acento-suave);
     box-shadow: inset 0 0 0 var(--trazo) var(--acento);
-    white-space: nowrap;
+  }
+
+  .despertar__ejecutor > .despertar__turno {
+    background:
+      radial-gradient(circle at 0 50%, var(--papel-elevado) 0 0.1875rem, transparent 0.21875rem),
+      var(--acento);
+    color: var(--sobre-acento);
   }
 
   .despertar__flecha {
-    position: relative;
     display: flex;
+    gap: var(--e1);
     align-items: center;
     color: var(--tinta-secundaria);
     font-size: 0.6875rem;
@@ -169,51 +181,40 @@
 
   .despertar__flecha::before {
     flex: none;
+    inline-size: 0.625rem;
+    block-size: 1.25rem;
     background: currentcolor;
+    clip-path: polygon(40% 0, 60% 0, 60% 55%, 100% 55%, 50% 100%, 0 55%, 40% 55%);
     content: '';
   }
 
-  .despertar__flecha[data-hacia='derecha'] {
-    grid-area: va;
+  .despertar__flecha[data-cual='saca'] {
+    grid-area: saca;
     justify-content: center;
   }
 
-  .despertar__flecha[data-hacia='derecha']::before {
-    inline-size: 1rem;
-    block-size: 0.625rem;
-    clip-path: polygon(0 40%, 55% 40%, 55% 0, 100% 50%, 55% 100%, 55% 60%, 0 60%);
+  .despertar__flecha[data-cual='saca']::before {
+    block-size: 1rem;
+    rotate: -90deg;
   }
 
-  .despertar__flecha:is([data-hacia='arriba'], [data-hacia='abajo']) {
-    gap: var(--e1);
+  .despertar__flecha[data-cual='wake'] {
+    grid-area: wake;
     padding-inline-start: 0.75rem;
   }
 
-  .despertar__flecha:is([data-hacia='arriba'], [data-hacia='abajo'])::before {
-    inline-size: 0.625rem;
-    block-size: 1.125rem;
-    clip-path: polygon(40% 0, 60% 0, 60% 55%, 100% 55%, 50% 100%, 0 55%, 40% 55%);
-  }
-
-  .despertar__flecha[data-hacia='arriba'] {
-    grid-area: sube;
-  }
-
-  .despertar__flecha[data-hacia='arriba']::before {
+  .despertar__flecha[data-cual='wake']::before {
     scale: 1 -1;
   }
 
-  .despertar__flecha[data-hacia='abajo'] {
-    grid-area: baja;
+  .despertar__flecha[data-cual='pending'] {
+    grid-area: pending;
+    padding-inline-start: 0.75rem;
   }
 
   .despertar__flecha[data-usada] {
     color: var(--acento);
     font-weight: var(--peso-fuerte);
-  }
-
-  .despertar__flecha[data-cortada]::before {
-    background: repeating-linear-gradient(to bottom, currentcolor 0 3px, transparent 3px 6px);
   }
 
   /* — El tiempo ——————————————————————————————————————————————————————————— */
@@ -239,13 +240,13 @@
     border-block-end: var(--trazo) dotted var(--linea-firme);
   }
 
-  /* El hilo que duerme va de cero a cuando suena, y allí lleva colgada la ficha. */
+  /* El hilo que duerme va de cero a cuando suena, y en la punta lleva el despertador. */
   .despertar__temporizador {
     display: flex;
     align-items: center;
     justify-content: end;
     box-sizing: border-box;
-    inline-size: max(calc(var(--suena) * 100%), 4.25rem);
+    inline-size: max(calc(var(--suena) * 100%), 2.75rem);
     block-size: var(--alta);
     background: linear-gradient(var(--tinta-secundaria), var(--tinta-secundaria)) 0 50% / 100% 2px no-repeat;
   }
@@ -263,6 +264,25 @@
 
   .despertar__temporizador[data-mudo] {
     background-image: repeating-linear-gradient(to right, var(--tinta-secundaria) 0 4px, transparent 4px 8px);
+  }
+
+  .despertar__despertador {
+    display: flex;
+    gap: 0.1875rem;
+    justify-content: center;
+    padding-inline: 0.25rem;
+    border: var(--trazo) solid var(--acento);
+    background: var(--papel-elevado);
+  }
+
+  .despertar__despertador > svg {
+    inline-size: 0.875rem;
+    block-size: 0.75rem;
+    fill: none;
+    stroke: var(--acento);
+    stroke-width: 1.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
   }
 
   .despertar__ahora {

@@ -1,19 +1,20 @@
 /**
- * La ficha de cada tarea da vueltas: de la cola a quien pregunta, de ahí a su temporizador y, cuando suena, otra vez a la
- * cola. Los temporizadores van sobre la línea del tiempo, y encima está por dónde va cada futuro.
+ * Los turnos salen de la cola y los atiende el ejecutor. Si la tarea contesta que todavía no, su despertador se queda
+ * colgado del temporizador, y cuando suena pide otro turno. Encima se ve por dónde va cada futuro.
  */
 import type { CSSProperties } from 'react';
+import { ESPERA, avisos } from '#dominio/instrumentos/ins-poll-y-despertar/ejecutor.ts';
+import type { Tarea, Turno } from '#dominio/instrumentos/ins-poll-y-despertar/ejecutor.ts';
 import { mesaDelEjecutor } from '#dominio/instrumentos/ins-poll-y-despertar/instrumento.ts';
-import { ESPERA } from '#dominio/instrumentos/ins-poll-y-despertar/motor.ts';
-import type { Tarea } from '#dominio/instrumentos/ins-poll-y-despertar/motor.ts';
+import { NOMBRES } from '#dominio/instrumentos/ins-poll-y-despertar/nombres.ts';
 import {
   examinar,
-  idDeFicha,
+  idDeDespertador,
   idDeFuturo,
   idDeLinea,
   idDeTemporizador,
+  idDeTurno,
 } from '#dominio/instrumentos/ins-poll-y-despertar/piezas.ts';
-import { NOMBRES } from '#dominio/instrumentos/ins-poll-y-despertar/textos.ts';
 import { registrarVista } from '../../laboratorio/vista.ts';
 import type { Ajuste, PropsDeVista, Viaje } from '../../laboratorio/vista.ts';
 import { useSeguir } from '../comun/asomar.ts';
@@ -23,25 +24,25 @@ type ConPieza = Pick<Props, 'estado' | 'pieza'>;
 
 const con = (medidas: Readonly<Record<`--${string}`, number>>): CSSProperties => medidas;
 const si = (condicion: boolean): '' | undefined => (condicion ? '' : undefined);
+const letraDe = (tarea: number): string => NOMBRES[tarea]?.letra ?? '';
 
 /* — Los futuros ————————————————————————————————————————————————————————— */
 
 /** Los tres trozos de `cuece`, separados por su `await`. */
 const TROZOS = ['println!', '.await', 'println!'] as const;
 
-/** Cómo está cada trozo: hecho, corriendo, parado en él, sin llegar a ejecutarse, o roto. */
-function trozosDe({ futuro, haSonado }: Tarea): readonly ('hecho' | 'corre' | 'parado' | 'roto' | null)[] {
+/** Cómo está cada trozo: hecho, corriendo, parado en él, o sin llegar todavía. */
+function trozosDe({ futuro, haSonado, suena }: Tarea): readonly ('hecho' | 'corre' | 'parado' | null)[] {
   switch (futuro) {
     case 'sin-empezar':
       return [null, null, null];
     case 'corriendo':
-      return haSonado ? ['hecho', 'hecho', 'corre'] : ['corre', null, null];
+      if (haSonado) return ['hecho', 'hecho', 'corre'];
+      return suena === null ? ['corre', null, null] : ['hecho', 'corre', null];
     case 'esperando':
       return ['hecho', 'parado', null];
     case 'acabado':
       return ['hecho', 'hecho', 'hecho'];
-    case 'destruido':
-      return ['hecho', 'roto', null];
   }
 }
 
@@ -52,11 +53,13 @@ const Futuros = ({ estado, pieza }: ConPieza) => (
       {TROZOS.map((trozo, lugar) => (
         <code key={lugar}>{trozo}</code>
       ))}
-      <span />
+      <code>poll</code>
     </p>
     {estado.tareas.map((tarea, numero) => (
       <div key={numero} className="despertar__futuro" {...pieza(idDeFuturo(numero))}>
-        <span>{NOMBRES[numero]?.nombre}</span>
+        <span>
+          <b>{letraDe(numero)}</b> {NOMBRES[numero]?.nombre}
+        </span>
         {trozosDe(tarea).map((como, lugar) => (
           <i key={lugar} data-como={como ?? undefined} aria-hidden="true" />
         ))}
@@ -66,50 +69,90 @@ const Futuros = ({ estado, pieza }: ConPieza) => (
   </div>
 );
 
-/* — La vuelta que da cada ficha ——————————————————————————————————————————————— */
+/* — La cola y el ejecutor ———————————————————————————————————————————————————— */
 
-const Ficha = ({ numero, pieza }: Pick<Props, 'pieza'> & { readonly numero: number }) => (
-  <span className="despertar__ficha" {...pieza(idDeFicha(numero))}>
-    {NOMBRES[numero]?.corto}
+const DeTurno = ({
+  turno,
+  pieza,
+  nuevo = false,
+}: Pick<Props, 'pieza'> & { readonly turno: Turno; readonly nuevo?: boolean }) => (
+  <span className="despertar__turno" data-nueva={si(nuevo)} {...pieza(idDeTurno(turno))}>
+    {letraDe(turno.tarea)}
   </span>
 );
 
-function Ejecutor({ estado, pieza }: ConPieza) {
-  const { preguntando } = estado;
+function Cola({ estado, anterior, pieza }: Pick<Props, 'estado' | 'anterior' | 'pieza'>) {
   return (
-    <div className="despertar__ejecutor" {...pieza('preguntando')}>
-      <code>poll</code>
-      {preguntando === null ? (
-        <span className="despertar__quieto">{examinar(estado, 'preguntando')?.valor}</span>
-      ) : (
-        <Ficha numero={preguntando} pieza={pieza} />
-      )}
+    <div className="despertar__cola" {...pieza('cola')}>
+      <span>cola</span>
+      <span className="despertar__turnos">
+        {estado.cola.map((turno) => (
+          <DeTurno
+            key={turno.numero}
+            turno={turno}
+            pieza={pieza}
+            nuevo={anterior !== null && turno.numero >= anterior.siguienteTurno}
+          />
+        ))}
+        {estado.cola.length === 0 && <small>vacía</small>}
+      </span>
     </div>
   );
 }
 
+const Ejecutor = ({ estado, pieza }: ConPieza) => (
+  <div className="despertar__ejecutor" {...pieza('ejecutor')}>
+    <code>poll</code>
+    {estado.atiende === null ? (
+      <small>{examinar(estado, 'ejecutor')?.valor}</small>
+    ) : (
+      <DeTurno turno={estado.atiende} pieza={pieza} />
+    )}
+  </div>
+);
+
+/* — El tiempo ———————————————————————————————————————————————————————————— */
+
+/** Una campanilla, de las de mostrador. */
+const Campanilla = () => (
+  <svg viewBox="0 0 14 12" aria-hidden="true">
+    <path d="M1 9.5h12M2.4 9.3a4.6 4.6 0 0 1 9.2 0zM7 4.6V2.6M5.6 2.4h2.8" />
+  </svg>
+);
+
+function Temporizador({
+  tarea,
+  numero,
+  pieza,
+}: Pick<Props, 'pieza'> & { readonly tarea: Tarea; readonly numero: number }) {
+  if (tarea.suena === null) return null;
+  return (
+    <span
+      className="despertar__temporizador"
+      data-hecho={si(tarea.haSonado)}
+      data-mudo={si(!tarea.seLoGuarda)}
+      style={con({ '--suena': tarea.suena / ESPERA.maxima })}
+      {...pieza(idDeTemporizador(numero))}
+    >
+      {tarea.conDespertador ? (
+        <span className="despertar__despertador" {...pieza(idDeDespertador(numero))}>
+          <Campanilla />
+          {letraDe(numero)}
+        </span>
+      ) : (
+        <small>{tarea.seLoGuarda || tarea.haSonado ? 'sonó' : 'sin nadie'}</small>
+      )}
+    </span>
+  );
+}
+
 function Tiempo({ estado, pieza }: ConPieza) {
-  const parte = (milisegundos: number): number => milisegundos / ESPERA.maxima;
   return (
     <div className="despertar__tiempo" {...pieza('tiempo')}>
-      <div className="despertar__vias" style={con({ '--ahora': parte(estado.ahora) })}>
+      <div className="despertar__vias" style={con({ '--ahora': estado.ahora / ESPERA.maxima })}>
         {estado.tareas.map((tarea, numero) => (
           <span key={numero} className="despertar__via">
-            {tarea.suena !== null && (
-              <span
-                className="despertar__temporizador"
-                data-hecho={si(tarea.haSonado)}
-                data-mudo={si(tarea.ficha !== 'temporizador' && !tarea.haSonado)}
-                style={con({ '--suena': parte(tarea.suena) })}
-                {...pieza(idDeTemporizador(numero))}
-              >
-                {tarea.ficha === 'temporizador' ? (
-                  <Ficha numero={numero} pieza={pieza} />
-                ) : (
-                  <small>{tarea.haSonado ? 'sonó' : 'sin nadie'}</small>
-                )}
-              </span>
-            )}
+            <Temporizador tarea={tarea} numero={numero} pieza={pieza} />
           </span>
         ))}
         <i className="despertar__ahora" aria-hidden="true" />
@@ -126,10 +169,12 @@ function Tiempo({ estado, pieza }: ConPieza) {
   );
 }
 
+/* — Todo junto ——————————————————————————————————————————————————————————— */
+
 function Salida({ estado, anterior, pieza }: Pick<Props, 'estado' | 'anterior' | 'pieza'>) {
   return (
     <div
-      className="despertar__salida banco__desliza"
+      className="despertar__salida"
       style={con({ '--lineas': 2 * estado.tareas.length + 1 })}
       {...pieza('salida')}
     >
@@ -146,42 +191,47 @@ function Salida({ estado, anterior, pieza }: Pick<Props, 'estado' | 'anterior' |
   );
 }
 
+/** Qué ha pasado en este paso, para encender la flecha por la que ha ido. */
+function porDonde({
+  estado,
+  anterior,
+}: Pick<Props, 'estado' | 'anterior'>): 'saca' | 'pending' | 'wake' | null {
+  if (anterior === null) return null;
+  if (estado.siguienteTurno > anterior.siguienteTurno) return 'wake';
+  if (estado.atiende !== null && anterior.atiende === null) return 'saca';
+  const guardado = estado.tareas.some(
+    ({ conDespertador }, numero) => conDespertador && anterior.tareas[numero]?.conDespertador !== true,
+  );
+  return guardado ? 'pending' : null;
+}
+
 function Vista({ estado, anterior, paso, pieza }: Props) {
   const dibujo = useSeguir<HTMLDivElement>('[data-nueva]', paso);
-  const haPasado = (de: Tarea['ficha'], a: Tarea['ficha']): boolean =>
-    estado.tareas.some(({ ficha }, numero) => ficha === a && anterior?.tareas[numero]?.ficha === de);
+  const va = porDonde({ estado, anterior });
   return (
     <div ref={dibujo} className="despertar banco__desliza">
       <Futuros estado={estado} pieza={pieza} />
       <div className="despertar__vuelta">
-        <div className="despertar__cola" {...pieza('cola')}>
-          <span>cola</span>
-          <span className="despertar__turnos">
-            {estado.cola.map((numero) => (
-              <Ficha key={numero} numero={numero} pieza={pieza} />
-            ))}
-          </span>
-        </div>
+        <Cola estado={estado} anterior={anterior} pieza={pieza} />
         <span
           className="despertar__flecha"
-          data-hacia="derecha"
-          data-usada={si(haPasado('cola', 'preguntando'))}
+          data-cual="saca"
+          data-usada={si(va === 'saca')}
           aria-hidden="true"
         />
         <Ejecutor estado={estado} pieza={pieza} />
         <span
           className="despertar__flecha"
-          data-hacia="arriba"
-          data-usada={si(haPasado('temporizador', 'cola'))}
+          data-cual="wake"
+          data-usada={si(va === 'wake')}
           aria-hidden="true"
         >
           <code>wake</code>
         </span>
         <span
           className="despertar__flecha"
-          data-hacia="abajo"
-          data-usada={si(haPasado('preguntando', 'temporizador'))}
-          data-cortada={si(!estado.guarda)}
+          data-cual="pending"
+          data-usada={si(va === 'pending')}
           aria-hidden="true"
         >
           <code>Pending</code>
@@ -193,53 +243,72 @@ function Vista({ estado, anterior, paso, pieza }: Props) {
   );
 }
 
-/** Lo que escribe una tarea sale de su futuro. */
-export const viajes = ({
-  anterior,
-  estado,
-}: {
-  readonly anterior: Props['estado'];
-  readonly estado: Props['estado'];
-}): readonly Viaje[] =>
-  anterior.preguntando === null
-    ? []
-    : estado.salida.slice(anterior.salida.length).map((texto, lugar) => ({
-        desde: idDeFuturo(anterior.preguntando ?? 0),
-        hacia: idDeLinea(anterior.salida.length + lugar),
-        que: texto.split(': ')[1] ?? texto,
-      }));
+type Paso = { readonly anterior: Props['estado']; readonly estado: Props['estado'] };
+
+/** El despertador va de quien pregunta al temporizador, y al usarlo sale de ahí el turno. Lo escrito sale del futuro. */
+export function viajes({ anterior, estado }: Paso): readonly Viaje[] {
+  const turno = estado.cola.at(-1);
+  if (turno !== undefined && estado.siguienteTurno > anterior.siguienteTurno) {
+    const { tarea } = turno;
+    const suena = estado.tareas[tarea]?.haSonado === true && anterior.tareas[tarea]?.haSonado !== true;
+    // Si no ha sonado, ha avisado el lector con una copia que le ha dado la tarea.
+    const desde = suena ? idDeTemporizador(tarea) : idDeFuturo(tarea);
+    return [{ desde, hacia: idDeTurno(turno), que: 'wake' }];
+  }
+  const { atiende } = anterior;
+  if (atiende === null || estado.atiende !== null) return [];
+  const suya = estado.tareas[atiende.tarea];
+  const lineas = estado.salida.slice(anterior.salida.length).map((texto, lugar): Viaje => ({
+    desde: idDeFuturo(atiende.tarea),
+    hacia: idDeLinea(anterior.salida.length + lugar),
+    que: texto.split(': ')[1] ?? texto,
+  }));
+  return suya?.conDespertador === true
+    ? [...lineas, { desde: 'ejecutor', hacia: idDeDespertador(atiende.tarea), que: 'Waker' }]
+    : lineas;
+}
 
 type Configuracion = Props['configuracion'];
-const tardan = NOMBRES.map(({ nombre, plural }, numero): Ajuste<Configuracion> => ({
-  clase: 'numero',
-  id: `espera-${numero + 1}`,
-  rotulo: `Lo que ${plural ? 'tardan' : 'tarda'} ${nombre}`,
-  minimo: ESPERA.minima,
-  maximo: ESPERA.maxima,
-  salto: ESPERA.salto,
-  escribir: (milisegundos) => `${milisegundos} ms`,
-  disponible: ({ esperas }) => numero < esperas.length,
-  leer: ({ esperas }) => esperas[numero] ?? ESPERA.minima,
-  poner: (configuracion, valor) => ({
-    ...configuracion,
-    esperas: Array.from({ length: Math.max(configuracion.esperas.length, numero + 1) }, (_, lugar) =>
-      lugar === numero ? valor : (configuracion.esperas[lugar] ?? ESPERA.minima),
-    ),
-  }),
-}));
+
+/** Cuánto tarda cada una y si deja su despertador. */
+const AJUSTES = NOMBRES.flatMap(({ nombre, plural }, numero): readonly Ajuste<Configuracion>[] => {
+  const disponible = ({ esperas }: Configuracion): boolean => numero < esperas.length;
+  return [
+    {
+      clase: 'numero',
+      id: `espera-${numero + 1}`,
+      rotulo: `Lo que ${plural ? 'tardan' : 'tarda'} ${nombre}`,
+      minimo: ESPERA.minima,
+      maximo: ESPERA.maxima,
+      salto: ESPERA.salto,
+      escribir: (milisegundos) => `${milisegundos} ms`,
+      disponible,
+      leer: ({ esperas }) => esperas[numero] ?? ESPERA.minima,
+      poner: (configuracion, valor) => ({
+        ...configuracion,
+        esperas: Array.from({ length: Math.max(configuracion.esperas.length, numero + 1) }, (_, lugar) =>
+          lugar === numero ? valor : (configuracion.esperas[lugar] ?? ESPERA.minima),
+        ),
+      }),
+    },
+    {
+      clase: 'activar',
+      id: `avisa-${numero + 1}`,
+      rotulo: `${nombre.charAt(0).toUpperCase()}${nombre.slice(1)} ${plural ? 'dejan' : 'deja'} su despertador`,
+      disponible,
+      leer: ({ sinAviso }) => !sinAviso.includes(numero),
+      poner: (configuracion, avisa) => {
+        const demas = configuracion.sinAviso.filter((uno) => uno !== numero);
+        return { ...configuracion, sinAviso: avisa ? demas : [...demas, numero].toSorted((a, b) => a - b) };
+      },
+    },
+  ];
+});
 
 export default registrarVista(mesaDelEjecutor, {
   Vista,
   viajes,
-  ajustables: ['dos-tareas', 'tres-tareas', 'sin-despertador'],
-  ajustes: [
-    ...tardan,
-    {
-      clase: 'activar',
-      id: 'guarda',
-      rotulo: 'El temporizador se guarda el despertador',
-      leer: ({ guarda }) => guarda,
-      poner: (configuracion, guarda) => ({ ...configuracion, guarda }),
-    },
-  ],
+  acciones: avisos,
+  ajustables: ['dos-tareas', 'una-no-avisa'],
+  ajustes: AJUSTES,
 });

@@ -4,14 +4,17 @@ import { mesaDelEjecutor } from './instrumento.ts';
 import { motor } from './motor.ts';
 import type { Accion, Configuracion, Estado } from './motor.ts';
 
-const DOS: Configuracion = { esperas: [300, 100], guarda: true };
+const DOS: Configuracion = { esperas: [300, 100], sinAviso: [] };
+const avisar = (tarea: number): Accion => ({ tipo: 'avisar', tarea });
+const sonar = (tarea: number): Accion => ({ tipo: 'sonar', tarea });
 
-/** Los estados por los que pasa una historia que nadie toca, con lo que se cuenta en cada paso. */
-function historia(configuracion: Configuracion = DOS): {
+interface Historia {
   readonly estados: readonly Estado[];
   readonly textos: readonly string[];
-} {
-  const estados = [motor.iniciar(configuracion)];
+}
+/** Una historia que sigue sola, desde un estado cualquiera. */
+function seguir(desde: Estado): Historia {
+  const estados = [desde];
   const textos: string[] = [];
   for (;;) {
     const ahora = estados.at(-1);
@@ -22,25 +25,25 @@ function historia(configuracion: Configuracion = DOS): {
     textos.push(...sucesos.map((suceso) => motor.narrar(suceso).texto));
   }
 }
-const final = (configuracion?: Configuracion): Estado => {
-  const suyo = historia(configuracion).estados.at(-1);
-  if (suyo === undefined) throw new Error('No hay final');
-  return suyo;
-};
+const historia = (configuracion: Configuracion = DOS): Historia => seguir(motor.iniciar(configuracion));
+const ultimo = ({ estados }: Historia): Estado => estados[estados.length - 1] ?? motor.iniciar(DOS);
 const tras = (pasos: number, configuracion?: Configuracion): Estado => {
   const suyo = historia(configuracion).estados[pasos];
   if (suyo === undefined) throw new Error(`No llega al paso ${pasos}`);
   return suyo;
 };
+const hacer = (estado: Estado, ...acciones: readonly Accion[]): Estado =>
+  acciones.reduce((antes, accion) => motor.reducir(antes, accion).estado, estado);
 function pieza(estado: Estado, id: string): PiezaViva {
   const suya = motor.examinar(estado, id);
   if (suya === null) throw new Error(`No hay ninguna pieza ${id}`);
   return suya;
 }
+const preguntas = ({ tareas }: Estado): readonly number[] => tareas.map((tarea) => tarea.preguntas);
 
-describe('escribe lo mismo que el programa del capítulo', () => {
-  it('con las tres tareas', () => {
-    expect(final({ esperas: [300, 100, 200], guarda: true }).salida).toEqual([
+describe('si todas avisan', () => {
+  it('escribe lo mismo que el programa del capítulo', () => {
+    expect(ultimo(historia({ esperas: [300, 100, 200], sinAviso: [] })).salida).toEqual([
       'las patatas: al fuego',
       'el huevo: al fuego',
       'la salsa: al fuego',
@@ -51,24 +54,13 @@ describe('escribe lo mismo que el programa del capítulo', () => {
     ]);
   });
 
-  it('tarda lo que la más lenta', () => {
-    expect(final({ esperas: [300, 100, 200], guarda: true }).ahora).toBe(300);
+  it('bastan dos preguntas para cada una, y tarda lo que la más lenta', () => {
+    const final = ultimo(historia());
+    expect(preguntas(final)).toEqual([2, 2]);
+    expect(final.ahora).toBe(300);
   });
 
-  it('si nadie se guarda el despertador, acaba sin que nada esté listo', () => {
-    const acabado = final({ ...DOS, guarda: false });
-    expect(acabado.salida).toEqual([
-      'las patatas: al fuego',
-      'el huevo: al fuego',
-      'no queda nada por hacer',
-    ]);
-    expect(acabado.ahora).toBe(0);
-    expect(acabado.tareas.map(({ futuro }) => futuro)).toEqual(['destruido', 'destruido']);
-  });
-});
-
-describe('cada paso', () => {
-  it('se cuenta', () => {
+  it('cada paso se cuenta', () => {
     expect(historia().textos).toEqual([
       'Saca de la cola las patatas y llama a `poll`. El futuro estaba sin empezar.',
       'Escribe «las patatas: al fuego» y llega al `await`. Faltan 300 ms, así que contesta `Pending`, y el temporizador se guarda el despertador.',
@@ -80,20 +72,13 @@ describe('cada paso', () => {
       'La cola está vacía y el ejecutor duerme. A los 300 ms, el hilo del temporizador llama a `wake`, y las patatas vuelven a la cola.',
       'Saca de la cola las patatas y vuelve a llamar a `poll`.',
       'El temporizador ya ha sonado. Sigue detrás del `await`, escribe «las patatas: listo» y contesta `Ready`.',
-      'No queda ninguna tarea ni ningún despertador, así que ya nadie puede llenar la cola. El ejecutor acaba.',
+      'Han acabado todas. El ejecutor sale de su bucle.',
     ]);
   });
 
-  it('sin despertador, la tarea se pierde', () => {
-    expect(historia({ ...DOS, guarda: false }).textos[1]).toBe(
-      'Escribe «las patatas: al fuego» y llega al `await`. Faltan 300 ms, así que contesta `Pending`, pero nadie se guarda el despertador. Era lo único que conservaba la tarea, que se destruye a medias.',
-    );
-  });
-
-  it('se anuncia en el botón', () => {
-    const { estados } = historia();
+  it('y se anuncia en el botón', () => {
     expect(
-      estados.flatMap((estado) => {
+      historia().estados.flatMap((estado) => {
         const accion = motor.siguiente(estado);
         return accion === null ? [] : [motor.describir(accion, estado)];
       }),
@@ -113,28 +98,81 @@ describe('cada paso', () => {
   });
 });
 
-describe('la ficha de una tarea está siempre en un solo sitio', () => {
-  it('va de la cola a quien pregunta, de ahí al temporizador y otra vez a la cola', () => {
-    const padres = historia().estados.map((estado) => motor.examinar(estado, 'ficha-2')?.padre ?? null);
-    expect(padres).toEqual([
-      'cola',
-      'cola',
-      'cola',
-      'preguntando',
-      'temporizador-2',
-      'cola',
-      'preguntando',
-      null,
-      null,
-      null,
-      null,
-      null,
+describe('si una no se guarda el despertador', () => {
+  const SIN: Configuracion = { ...DOS, sinAviso: [0] };
+
+  it('su espera termina sin que nadie lo sepa, y el ejecutor se queda dormido', () => {
+    const { estados, textos } = historia(SIN);
+    expect(textos[1]).toBe(
+      'Escribe «las patatas: al fuego» y llega al `await`. Faltan 300 ms, así que contesta `Pending`, pero nadie se guarda el despertador.',
+    );
+    expect(textos.at(-1)).toBe(
+      'A los 300 ms acaba la espera de las patatas. Como nadie tiene su despertador, el ejecutor no se entera. Se queda dormido para siempre.',
+    );
+    const final = estados.at(-1);
+    expect(final).toMatchObject({ ahora: 300, acabado: false, cola: [] });
+    expect(final?.tareas.map(({ futuro }) => futuro)).toEqual(['esperando', 'acabado']);
+    expect(final === undefined ? null : pieza(final, 'ejecutor').valor).toBe('duerme para siempre');
+  });
+
+  it('un aviso a tiempo la salva', () => {
+    const { estados } = seguir(hacer(ultimo(historia(SIN)), avisar(0)));
+    expect(estados.at(-1)).toMatchObject({ acabado: true, tareas: [{ preguntas: 2 }, { preguntas: 2 }] });
+  });
+});
+
+describe('si alguien avisa de más', () => {
+  /** Las dos esperando, y el ejecutor a punto de dormirse. */
+  const ESPERAN = tras(4);
+
+  it('hay una pregunta más por cada aviso, y contesta que todavía no', () => {
+    const avisado = hacer(ESPERAN, avisar(1), avisar(1));
+    expect(avisado.cola.map(({ tarea }) => tarea)).toEqual([1, 1]);
+    const { estados, textos } = seguir(avisado);
+    expect(textos.slice(0, 2)).toEqual([
+      'Saca de la cola el huevo y vuelve a llamar a `poll`.',
+      'El temporizador no ha sonado todavía, así que contesta `Pending` otra vez.',
     ]);
+    expect(estados.at(-1)).toMatchObject({ acabado: true, tareas: [{ preguntas: 2 }, { preguntas: 4 }] });
+  });
+
+  it('si ya había acabado, no pasa nada', () => {
+    // Suena, y además lo avisan. Con el primer turno acaba y el segundo sobra.
+    const { textos, estados } = seguir(hacer(tras(5), avisar(1)));
+    expect(textos).toContain('El huevo ya había acabado. El ejecutor lo ve y no hace nada.');
+    expect(estados.at(-1)?.salida.filter((linea) => linea === 'el huevo: listo')).toHaveLength(1);
+  });
+
+  it('no se puede avisar a una que no ha empezado, y en la cola caben dos turnos de cada una', () => {
+    const nadie = motor.iniciar(DOS);
+    expect(motor.reducir(nadie, avisar(0)).estado).toEqual(nadie);
+    const dos = hacer(ESPERAN, avisar(0), avisar(0));
+    expect(motor.reducir(dos, avisar(0)).estado).toEqual(dos);
+    expect(motor.reducir(dos, avisar(1)).estado.cola).toHaveLength(3);
+  });
+
+  it('el aviso se cuenta', () => {
+    const [suceso] = motor.reducir(ESPERAN, avisar(0)).sucesos;
+    expect(suceso === undefined ? null : motor.narrar(suceso).texto).toBe(
+      'Alguien que tiene una copia del despertador llama a `wake`, y las patatas vuelven a la cola.',
+    );
+    expect(motor.describir(avisar(0), ESPERAN)).toBe('Avisar a las patatas');
+  });
+});
+
+describe('las piezas', () => {
+  it('un turno va de la cola al ejecutor, y desaparece cuando la tarea contesta', () => {
+    const padres = historia().estados.map((estado) => motor.examinar(estado, 'turno-2')?.padre ?? null);
+    expect(padres.slice(0, 5)).toEqual(['cola', 'cola', 'cola', 'ejecutor', null]);
+  });
+
+  it('el despertador lo tiene el temporizador hasta que suena', () => {
+    expect(pieza(tras(4), 'despertador-2').padre).toBe('temporizador-2');
+    expect(motor.examinar(tras(5), 'despertador-2')).toBeNull();
   });
 
   it('el futuro dice por dónde va, y cuántas veces se le ha preguntado', () => {
-    const { estados } = historia();
-    expect(estados.map((estado) => pieza(estado, 'futuro-1').valor)).toEqual([
+    expect(historia().estados.map((estado) => pieza(estado, 'futuro-1').valor)).toEqual([
       'sin empezar',
       'corriendo',
       ...Array.from({ length: 7 }, () => 'parado en el `await`'),
@@ -149,37 +187,35 @@ describe('la ficha de una tarea está siempre en un solo sitio', () => {
 });
 
 describe('dos que suenan a la vez', () => {
-  const EMPATE: Configuracion = { esperas: [200, 200], guarda: true };
-  const suena = (tarea: number): Accion => ({ tipo: 'sonar', tarea });
+  const EMPATE: Configuracion = { esperas: [200, 200], sinAviso: [] };
 
   it('puede avisar primero cualquiera de los dos hilos', () => {
-    expect(motor.alternativas?.(tras(4, EMPATE))).toEqual([suena(0), suena(1)]);
-    const { estado } = motor.reducir(tras(4, EMPATE), suena(1));
-    expect(estado.cola).toEqual([1]);
-    expect(motor.alternativas?.(estado)).toEqual([suena(0), { tipo: 'preguntar' }]);
+    expect(motor.alternativas?.(tras(4, EMPATE))).toEqual([sonar(0), sonar(1)]);
+    const { estado } = motor.reducir(tras(4, EMPATE), sonar(1));
+    expect(estado.cola.map(({ tarea }) => tarea)).toEqual([1]);
+    expect(motor.alternativas?.(estado)).toEqual([sonar(0), { tipo: 'preguntar' }]);
   });
 
-  it('no puede sonar uno que no ha vencido, ni una tarea que no existe', () => {
+  it('no puede sonar uno que no ha vencido, ni el de una tarea que no existe', () => {
     for (const tarea of [0, 7]) {
-      const { estado, sucesos } = motor.reducir(tras(4), suena(tarea));
+      const { estado, sucesos } = motor.reducir(tras(4), sonar(tarea));
       expect(estado).toEqual(tras(4));
       expect(sucesos.map((suceso) => motor.narrar(suceso).texto)).toEqual(['Eso ahora no puede ocurrir.']);
     }
   });
 });
 
-it('lo que se escribe con otros tiempos no se sale de la regla', () => {
-  expect(final({ esperas: [20, 9000, Number.NaN], guarda: true }).tareas.map(({ espera }) => espera)).toEqual(
-    [50, 500, 100],
-  );
+it('los tiempos que no caben se quedan en el más cercano', () => {
+  const { tareas } = motor.iniciar({ esperas: [20, 9000, Number.NaN], sinAviso: [] });
+  expect(tareas.map(({ espera }) => espera)).toEqual([50, 500, 100]);
 });
 
 describe('las escenas', () => {
   it.each(mesaDelEjecutor.escenarios.map((escena) => [escena.id, escena] as const))(
-    '%s acaba dentro de su horizonte',
-    (_, { configuracion, horizonte }) => {
-      expect(historia(configuracion).textos.length).toBeLessThanOrEqual(horizonte);
-      expect(final(configuracion).acabado).toBe(true);
+    '%s llega a su final dentro de su horizonte',
+    (_, { configuracion, horizonte, preparacion = [] }) => {
+      const { textos } = seguir(hacer(motor.iniciar(configuracion), ...preparacion));
+      expect(textos.length).toBeLessThanOrEqual(horizonte);
     },
   );
 });

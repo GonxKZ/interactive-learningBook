@@ -419,5 +419,18 @@
     .despertar :is(.despertar__cabecera, .despertar__flecha, .despertar__eje) {
       font-size: 0.5rem;
     }
+
+    /* Que quepan dos turnos en cada renglón, y «acabado» al lado. */
+    .despertar__vuelta {
+      grid-template-columns: minmax(0, 1.15fr) 1rem minmax(0, 1fr);
+    }
+
+    .despertar :is(.despertar__cola, .despertar__ejecutor) {
+      padding-inline: 0.25rem;
+    }
+
+    .despertar :is(.despertar__cola, .despertar__ejecutor) small {
+      font-size: 0.625rem;
+    }
   }
 }

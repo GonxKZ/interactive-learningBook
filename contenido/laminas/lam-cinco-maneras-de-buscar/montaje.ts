@@ -38,7 +38,7 @@ export const estadoDelPaso = pasosDe<Estado>({
 }) satisfies EstadoDelPaso<Estado>;
 
 const SUELO = 0.4;
-const CUERPO = 1.3;
+const CUERPO = 1.34;
 const MESA = 8.9;
 const ENTRE = 0.7;
 const xDe = (cual: Manera): number => (MANERAS.indexOf(cual) - 2) * (MESA + ENTRE);
@@ -473,7 +473,7 @@ function todos({ habla }: Estado): readonly Solido[] {
       const x = xDe(cual);
       return [
         caja(`mesa-${cual}`, cual, [x, 0, (DETRAS + DELANTE) / 2], [MESA, SUELO, DELANTE - DETRAS], 'carton'),
-        rotulo(`titulo-${cual}`, TITULOS[cual], 1.35, [x, SUELO, DETRAS + 0.95]),
+        rotulo(`titulo-${cual}`, TITULOS[cual], 1.42, [x, SUELO, DETRAS + 0.95]),
         ...(['pide', 'busca', 've', 'calla'] as const).flatMap((que) => {
           const id = `${cual}/${que}`;
           return LLEVA[cual][que]({ id, x, z: FILA[que].z, luz: luz(id) });

@@ -36,10 +36,14 @@ function porQueAhi({ perfil }: Estado, zona: Cosa, trozos: readonly Trozo[]): st
   if (trozos.every(({ parte }) => parte === 'aparte')) {
     return 'En el perfil no pasó nunca, y GCC lo ha llevado a otra zona del programa.';
   }
-  return perfil[zona] === 99
-    ? 'En el perfil pasaba casi siempre, y va seguido con lo demás.'
-    : 'En el perfil pasaba una vez de cada cien, y GCC lo ha quitado de en medio.';
+  if (perfil[zona] === 1) return 'En el perfil pasaba una vez de cada cien, y GCC lo ha quitado de en medio.';
+  // Al adelantar trabajo puede quedarse aparte un puñado de bytes, los de un camino que no se usó.
+  return trozos.some(({ parte }) => parte === 'aparte')
+    ? 'En el perfil pasaba casi siempre, y casi todo va seguido con lo demás.'
+    : 'En el perfil pasaba casi siempre, y va seguido con lo demás.';
 }
+
+const LO_DE_TODOS = 'Mirar cada cosa, multiplicar y volver.';
 
 function examinarZona(estado: Estado, zona: Zona): PiezaViva {
   const trozos = compilada(estado.perfil).trozos.filter((trozo) => trozo.zona === zona);
@@ -50,9 +54,11 @@ function examinarZona(estado: Estado, zona: Zona): PiezaViva {
     zona,
     DE_QUE[zona],
     `${cuantas(bytes, 'byte', 'bytes')} ${donde}, ${hechos === 0 ? 'sin ejecutar' : `${hechos} ejecutados`}`,
-    zona === 'todos'
-      ? 'Mirar cada cosa, multiplicar y volver. Algunas partes pueden estar dos veces, una por cada camino.'
-      : porQueAhi(estado, zona, trozos),
+    zona !== 'todos'
+      ? porQueAhi(estado, zona, trozos)
+      : estado.perfil === null
+        ? LO_DE_TODOS
+        : `${LO_DE_TODOS} La comparación del vale está dos veces, una para los pedidos en los que faltan unidades y otra para los demás.`,
   );
 }
 

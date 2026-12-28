@@ -93,6 +93,12 @@ describe('las piezas', () => {
     expect(motor.examinar(sinPerfil, 'vale')?.explicacion).toBe(
       'Sin perfil, está donde se escribió en el programa.',
     );
+    expect(motor.examinar(sinPerfil, 'todos')?.explicacion).toBe('Mirar cada cosa, multiplicar y volver.');
+    // Aquí GCC adelanta trabajo, y tres bytes de lo que falta se quedan con el vale, que no salió nunca.
+    const adelanta = motor.iniciar({ perfil: { falta: 99, vale: 0, fuera: 0 }, pedido: CORRIENTE });
+    expect(motor.examinar(adelanta, 'falta')?.explicacion).toBe(
+      'En el perfil pasaba casi siempre, y casi todo va seguido con lo demás.',
+    );
     expect(motor.describir({ tipo: 'seguir' }, sinPerfil)).toBe(
       'Ejecutar desde el principio hasta que toque saltar',
     );

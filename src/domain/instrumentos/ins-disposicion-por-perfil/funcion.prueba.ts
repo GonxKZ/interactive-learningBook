@@ -77,6 +77,29 @@ describe('la función compilada', () => {
     }
   });
 
+  it('con un perfil, la comparación del vale está dos veces, una para cuando faltan unidades', () => {
+    /** Los saltos que miran el vale por los que se pasa, falte o no falte. */
+    const miranElVale = (perfil: Perfil | null, falta: boolean): readonly string[] => [
+      ...new Set(
+        PEDIDOS.filter((pedido) => pedido.falta === falta).flatMap((pedido) =>
+          caminoDe(compilada(perfil), pedido).flatMap(({ desde, salto }) =>
+            compilada(perfil)
+              .saltos.filter(({ detras, cuando }) => {
+                const pasa = detras.byte > desde.byte && detras.byte <= salto.detras.byte;
+                return cuando.endsWith('vale') && detras.parte === desde.parte && pasa;
+              })
+              .map(({ detras }) => `${detras.parte} ${String(detras.byte)}`),
+          ),
+        ),
+      ),
+    ];
+    for (const perfil of PERFILES) {
+      const [cuandoFaltan, cuandoNo] = [miranElVale(perfil, true), miranElVale(perfil, false)];
+      expect([cuandoFaltan.length, cuandoNo.length]).toEqual([1, 1]);
+      expect(cuandoFaltan[0] === cuandoNo[0]).toBe(perfil === null);
+    }
+  });
+
   it('cabe en cuatro líneas de la caché seguidas y dos aparte', () => {
     for (const perfil of PERFILES) {
       for (const { parte, byte, mide } of compilada(perfil).trozos) {

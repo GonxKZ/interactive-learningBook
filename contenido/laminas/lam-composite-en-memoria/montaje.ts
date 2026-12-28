@@ -343,7 +343,12 @@ function esperan(estado: Estado): readonly Solido[] {
       ),
     ]),
     ...(llena
-      ? [casilla('pila-sigue', pieza, [centro, SUELO, en(SE_DIBUJAN)], quien + lleva, '…', { luz, turno: 0.4 })]
+      ? [
+          casilla('pila-sigue', pieza, [centro, SUELO, en(SE_DIBUJAN)], quien + lleva, '…', {
+            luz,
+            turno: 0.4,
+          }),
+        ]
       : []),
     casilla('pila-fin', pieza, [centro, SUELO, en(SE_DIBUJAN + 1)], quien + lleva, '8 MiB', {
       material: 'oxido',

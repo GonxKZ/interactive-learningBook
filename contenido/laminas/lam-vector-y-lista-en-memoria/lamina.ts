@@ -23,8 +23,8 @@ const lamina: Lamina = {
     'Otra biblioteca puede ordenar los campos de otra manera. Estos son los de libstdc++ 15 en x86-64.',
   ],
   fuentes: [
-    norma('§23.3.11 y §23.3.13'),
-    zen4('§2.6.2, p. 17'),
+    norma('§16.3.2.4, §23.2.2.2, §23.2.4, §23.3.7, §23.3.11 y §23.3.13'),
+    zen4('§2.6.2, p. 17, y §2.12.1, p. 41'),
     { recurso: 'mit-6006-2020-lec02', lugar: 'p. 3' },
   ],
   piezas: [
@@ -295,44 +295,202 @@ const lamina: Lamina = {
       pasos: [
         {
           pieza: 'vector/inicio',
-          texto: 'Se lee la dirección del primero. Las demás salen sumando de 8 en 8.',
+          texto: 'Se lee la dirección del 3. Las de los demás salen sumando 8 cada vez, sin leer nada más.',
         },
-        { pieza: 'trozo/linea', texto: 'Al pedir el primer número llega su línea, con otros siete dentro.' },
+        {
+          pieza: 'trozo/linea',
+          texto: 'Se pide el 3 y llega su línea entera, con los ocho primeros números.',
+        },
         {
           pieza: 'trozo/numero',
-          texto:
-            'Los siete siguientes ya están en la caché, y mientras se suman vienen de camino las próximas líneas.',
+          texto: 'Los otros siete ya están en la caché. Con un viaje a la memoria van sumados 392.',
         },
-        { pieza: 'vector/fin', texto: 'El recorrido acaba cuando la dirección es igual a esta.' },
+        {
+          pieza: 'vector/fin',
+          texto:
+            'En la otra línea solo hace falta el 32. Al sumar 8 una vez más sale esta dirección, y ahí se acaba. Total, 424.',
+        },
       ],
     },
     {
       id: 'recorrer-la-lista',
-      titulo: 'Sumar los números de la lista',
+      titulo: 'Sumar los de la lista',
       pasos: [
         { pieza: 'lista/primero', texto: 'Se lee la dirección del primer nodo.' },
+        { pieza: 'nodo/numero', texto: 'Se pide, y con su línea llega el 3.' },
         {
-          pieza: 'nodo/numero',
-          texto: 'Se suma su número, que ha llegado con la línea en la que está el nodo.',
+          pieza: 'nodo/siguiente',
+          texto: 'En el mismo nodo está la dirección del próximo. Hasta ahora no se podía saber.',
+        },
+        { pieza: 'nodo/numero', texto: 'El segundo venía en la misma línea. Van 17.' },
+        {
+          pieza: 'nodo/siguiente',
+          texto: 'El tercero no. Se pide ahora, cuando ya se sabe dónde está, y se espera.',
+        },
+        {
+          pieza: 'nodo',
+          texto:
+            'La segunda línea trae el 15 y el 92, y van 124. Faltan cinco nodos, que son tres líneas más.',
+        },
+      ],
+    },
+    {
+      id: 'el-cuarto-en-cada-una',
+      titulo: 'Leer el cuarto número en cada una',
+      pasos: [
+        {
+          pieza: 'vector/inicio',
+          texto: 'En el vector se le suman 3 · 8 = 24 bytes a la dirección del primero.',
+        },
+        { pieza: 'trozo/numero', texto: 'Y ahí está el 92. Una cuenta y una lectura.' },
+        {
+          pieza: 'lista/primero',
+          texto: 'En la lista se empieza por el primer nodo, porque de los otros no se sabe nada.',
         },
         {
           pieza: 'nodo/siguiente',
-          texto: 'Se lee adónde hay que ir. Hasta ahora no se podía saber, ni pedir nada por adelantado.',
+          texto:
+            'Del 3 se salta al 14, del 14 al 15 y del 15 al 92. Cada salto necesita la dirección que ha traído el anterior.',
         },
-        { pieza: 'nodo', texto: 'Se va al nodo siguiente y se repite, hasta volver al centinela.' },
+        {
+          pieza: 'nodo/numero',
+          texto: 'Es el mismo 92. Para llegar al de la posición mil harían falta mil saltos.',
+        },
+      ],
+    },
+    {
+      id: 'leer-una-casilla-libre',
+      titulo: 'Leer una casilla libre',
+      pasos: [
+        {
+          pieza: 'vector/inicio',
+          texto: '`v[12]` le suma 12 · 8 = 96 bytes al principio y no mira cuántos números hay.',
+        },
+        {
+          pieza: 'trozo/libres',
+          texto: 'Esa dirección es del trozo, así que se lee lo que haya. No salta ningún error.',
+        },
+        {
+          pieza: 'vector/fin',
+          texto:
+            '`v.at(12)` sí mira hasta dónde se ha usado. Ve que hay nueve números y lanza `std::out_of_range`.',
+        },
       ],
     },
     {
       id: 'meter-uno-al-final',
-      titulo: 'Un `push_back` en el vector',
+      titulo: 'Un `push_back` con sitio',
       pasos: [
-        { pieza: 'vector/fin', texto: 'Se lee dónde acaba lo usado.' },
         {
           pieza: 'vector/tope',
-          texto: 'Se compara con el fin de lo reservado. Si son distintos, hay sitio.',
+          texto: 'Se comparan el fin de lo usado y el de lo reservado. Son distintos, así que hay sitio.',
         },
-        { pieza: 'trozo/libres', texto: 'Se escribe el número en la primera casilla libre.' },
-        { pieza: 'vector/fin', texto: 'El fin de lo usado avanza 8 bytes, y ya está.' },
+        { pieza: 'trozo/numero', texto: 'El 38 se escribe en la primera casilla libre, la 9.' },
+        { pieza: 'vector/fin', texto: 'El fin de lo usado avanza 8 bytes, y ya está. Nadie se ha movido.' },
+      ],
+    },
+    {
+      id: 'el-noveno-no-cabe',
+      titulo: 'El noveno no cabe y hay que mudarse',
+      pasos: [
+        {
+          pieza: 'vector/tope',
+          texto:
+            'Hay ocho números en ocho casillas. Las dos últimas direcciones del objeto son la misma, y el 32 no cabe. Alguien ha guardado en `p` dónde está el 3.',
+        },
+        { pieza: 'trozo/libres', texto: 'Se pide otro trozo, del doble, donde haya sitio.' },
+        { pieza: 'trozo/numero', texto: 'El 32 es el primero que se escribe en él, en la casilla 8.' },
+        { pieza: 'trozo/numero', texto: 'Después se copian los ocho de antes, uno por uno.' },
+        {
+          pieza: 'vector/inicio',
+          texto:
+            'El trozo viejo se libera y las tres direcciones pasan al nuevo. La de `p` se queda como estaba, y ahí ya no hay nada suyo.',
+        },
+      ],
+    },
+    {
+      id: 'desde-cero',
+      titulo: 'De cero a nueve números, mudanza a mudanza',
+      pasos: [
+        { pieza: 'vector', texto: 'Recién creado, el vector no tiene trozo. Sus tres direcciones valen 0.' },
+        { pieza: 'trozo', texto: 'Para el 3 se pide un trozo de una casilla.' },
+        { pieza: 'trozo', texto: 'El 14 no cabe. Se piden dos casillas y se copia un número.' },
+        { pieza: 'trozo', texto: 'El 15 tampoco. Cuatro casillas y dos copias.' },
+        { pieza: 'trozo', texto: 'Con el 65, ocho casillas y cuatro copias.' },
+        {
+          pieza: 'trozo/numero',
+          texto:
+            'Con el 32, dieciséis casillas y ocho copias. Para meter nueve números se han copiado 1 + 2 + 4 + 8 = 15.',
+        },
+      ],
+    },
+    {
+      id: 'meter-en-medio-del-vector',
+      titulo: 'Meter un 7 detrás del 14, en el vector',
+      pasos: [
+        {
+          pieza: 'trozo/numero',
+          texto: 'El último, el 32, pasa a la casilla libre, y el fin de lo usado avanza.',
+        },
+        {
+          pieza: 'trozo/numero',
+          texto:
+            'Los otros seis que van detrás del 14 se corren también, empezando por el final para no pisarse.',
+        },
+        {
+          pieza: 'trozo/numero',
+          texto: 'El 7 entra en el hueco. Se han movido siete números para meter uno.',
+        },
+      ],
+    },
+    {
+      id: 'meter-en-medio-de-la-lista',
+      titulo: 'Meter un 7 detrás del 14, en la lista',
+      pasos: [
+        {
+          pieza: 'nodo',
+          texto:
+            'Se pide un nodo, donde haya sitio, y se escribe en él el 7 con las direcciones de sus dos vecinos. Todavía no se llega a él desde ninguno.',
+        },
+        { pieza: 'nodo/anterior', texto: 'El 15 cambia su anterior, que ahora es el 7.' },
+        {
+          pieza: 'nodo/siguiente',
+          texto:
+            'El 14 cambia su siguiente, y el 7 ya está en la lista. Cuatro direcciones escritas y ningún número movido.',
+        },
+      ],
+    },
+    {
+      id: 'quitar-el-14',
+      titulo: 'Quitar el 14 de la lista',
+      pasos: [
+        { pieza: 'nodo', texto: 'El nodo del 14 sabe quiénes son sus vecinos: el 3 y el 15.' },
+        { pieza: 'nodo/siguiente', texto: 'El 3 pasa a apuntar al 15.' },
+        {
+          pieza: 'nodo/anterior',
+          texto: 'Y el 15, al 3. Siguiendo direcciones ya no se llega al 14 por ningún lado.',
+        },
+        {
+          pieza: 'lista/cuantos',
+          texto: 'Su memoria se libera y la cuenta baja a 8. Dos direcciones escritas y nadie se ha movido.',
+        },
+      ],
+    },
+    {
+      id: 'lista-vacia',
+      titulo: 'Una lista vacía, y el primero que entra',
+      pasos: [
+        {
+          pieza: 'lista',
+          texto:
+            'Sin ningún nodo, las dos direcciones del objeto son la suya: el centinela va delante y detrás de sí mismo.',
+        },
+        { pieza: 'nodo', texto: 'Entra el 3. Sus dos vecinos son el centinela.' },
+        {
+          pieza: 'lista/ultimo',
+          texto:
+            'El primero y el último son el mismo nodo, y nadie ha tenido que preguntar si la lista estaba vacía.',
+        },
       ],
     },
   ],

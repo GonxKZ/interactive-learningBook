@@ -310,13 +310,15 @@ export const estadoDelPaso = pasosDe(PASOS) satisfies EstadoDelPaso<Estado>;
 
 const SUELO = 0.4;
 const CUERPO = 1.39;
+/** Las fichas de una fila llevan la misma letra, la que admite la más estrecha, y así se leen todas o ninguna. */
+const DE_FILA = { puntero: 1.35, letra: CUERPO } as const satisfies Readonly<Record<Fila, number>>;
 /** Las cabeceras están detrás, y al mirar la fila de más adelante tienen que leerse también en un teléfono. */
 const DE_CABECERA = 1.72;
 /** En una ficha, la letra es tan grande como deje el renglón más largo. */
-const cuerpoQueCabe = (renglones: readonly string[], ancho: number): number =>
-  Math.min(CUERPO, ancho / (0.6 * Math.max(1, ...renglones.map((texto) => texto.length))));
+const cuerpoQueCabe = (renglones: readonly string[], ancho: number, comoMucho: number): number =>
+  Math.min(comoMucho, ancho / (0.6 * Math.max(1, ...renglones.map((texto) => texto.length))));
 /** Las columnas del tablero: el rótulo y los cuatro pasos. Cada una mide lo que pide su nombre. */
-const ANCHOS = [7.4, 8, 7.2, 9.6, 11] as const;
+const ANCHOS = [7.4, 8, 7.2, 9, 11.6] as const;
 const LARGO = ANCHOS.reduce((suma, ancho) => suma + ancho, 0);
 const IZQUIERDA = -27.1;
 const DERECHA = IZQUIERDA + LARGO;
@@ -344,7 +346,7 @@ const rotulo = (cual: 'estandar' | Fila, renglones: readonly string[]): Solido =
     impresos: renglones.map((texto, i) =>
       cual === 'estandar'
         ? letra(texto, DE_CABECERA, [0, (i - 0.5) * 1.7], { letra: 'interfaz' })
-        : letra(texto, CUERPO, [0, (i - 0.5) * 1.6]),
+        : letra(texto, DE_FILA[cual], [0, (i - 0.5) * 1.6]),
     ),
   });
 
@@ -410,7 +412,7 @@ function conversion(fila: Fila, { haciendo }: Estado): readonly Solido[] {
       const puesta = puestas[cual];
       const antes = puestas[cual - 1]?.[0];
       const renglones = puesta?.[1] ?? (suya?.nada?.includes(paso) === true ? ['nada'] : []);
-      const cuerpo = cuerpoQueCabe(renglones, anchoDeFicha(paso) - 0.4);
+      const cuerpo = cuerpoQueCabe(renglones, anchoDeFicha(paso) - 0.4, DE_FILA[fila]);
       const alto = SUELO + 0.8;
       const izquierda = x(paso) - anchoDeFicha(paso) / 2;
       return [

@@ -29,7 +29,10 @@ function contarQuePasa(
   const quien = nombreDeFila(tuberia, fila);
   switch (etapa?.op) {
     case 'map':
+    case 'mapToObj':
       return `${quien} cambia ${nombrar(antes)} por ${nombrar(valor)}.`;
+    case 'boxed':
+      return `${quien} mete ${nombrar(valor)} en un objeto \`Integer\` y lo pasa.`;
     case 'limit':
       return `${quien} deja pasar ${nombrar(valor)}${(despues.memorias[fila - 1]?.quedan ?? 0) === 0 ? ', y ya no quiere más' : ''}.`;
     case 'distinct':
@@ -55,6 +58,8 @@ function contarQueDescarta(tuberia: Tuberia, fila: number, { valor }: Elemento):
       return `${descarta}, y desde ahora no deja pasar a nadie.`;
     case 'filter':
     case 'map':
+    case 'mapToObj':
+    case 'boxed':
     case 'limit':
     case 'sorted':
     case undefined:

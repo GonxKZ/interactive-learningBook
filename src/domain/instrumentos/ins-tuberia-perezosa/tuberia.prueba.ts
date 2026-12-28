@@ -57,6 +57,10 @@ describe('los resultados son los de Java', () => {
     ['Stream.of(1, 5, 2).filter(n -> n > 1).count()', '2'],
     ['Stream.iterate(1, n -> n * 2).limit(8).toList()', '[1, 2, 4, 8, 16, 32, 64, 128]'],
     ['Stream.iterate(1, n -> n + 1).takeWhile(n -> n < 4).limit(5).toList()', '[1, 2, 3]'],
+    ['IntStream.of(4, 1, 3, 2).sorted().findFirst()', 'OptionalInt[1]'],
+    ['IntStream.of(4, 1).filter(n -> n > 9).findFirst()', 'OptionalInt.empty'],
+    ['IntStream.of(4, 1).boxed().findFirst()', 'Optional[4]'],
+    ['IntStream.range(0, 3).mapToObj(n -> "a" + n).toList()', '[a0, a1, a2]'],
   ])('%s da %s', (programa, resultado) => {
     expect(final(programa).resultado).toBe(resultado);
   });
@@ -66,6 +70,54 @@ describe('los resultados son los de Java', () => {
       salida: [3, 1],
       resultado: 'nada',
     });
+  });
+});
+
+describe('al ordenar, los guardados se cruzan dentro de su fila', () => {
+  const columnas = (estado: Estado | undefined): readonly (readonly number[])[] =>
+    (estado?.elementos ?? []).map((elemento) => elemento.columnas);
+
+  it('se reparten en orden las columnas que ocupaban, y las de arriba no cambian', () => {
+    const estados = historia('Stream.of(4, 1, 3, 2).sorted().toList()');
+    const ordena = estados.findIndex(({ bucle }) => bucle === 1);
+    expect(columnas(estados[ordena - 1])).toEqual([
+      [1, 1],
+      [2, 2],
+      [3, 3],
+      [4, 4],
+    ]);
+    expect(columnas(estados[ordena])).toEqual([
+      [1, 4],
+      [2, 1],
+      [3, 3],
+      [4, 2],
+    ]);
+    // Desde ahí bajan por la columna nueva.
+    expect(columnas(estados.at(-1))).toEqual([
+      [1, 4, 4],
+      [2, 1, 1],
+      [3, 3, 3],
+      [4, 2, 2],
+    ]);
+  });
+
+  it('el que se ha descartado antes no entra en el reparto', () => {
+    const { elementos } = final('Stream.of(4, 9, 3, 1).filter(n -> n < 9).sorted().toList()');
+    expect(elementos.map((elemento) => [elemento.valor, elemento.columnas.at(-1)])).toEqual([
+      [4, 4],
+      [9, 2],
+      [3, 3],
+      [1, 1],
+    ]);
+  });
+
+  it('si ya venían ordenados no se mueve ninguno', () => {
+    const { elementos } = final('IntStream.range(3, 6).sorted().boxed().toList()');
+    expect(elementos.map((elemento) => elemento.columnas)).toEqual([
+      [1, 1, 1, 1],
+      [2, 2, 2, 2],
+      [3, 3, 3, 3],
+    ]);
   });
 });
 
@@ -106,6 +158,8 @@ describe('cuándo se para', () => {
     for (const programa of [
       'Stream.of(3, 1, 2).map(n -> n * 2).sorted().count()',
       'Stream.of(3, 1, 2).skip(1).limit(5).count()',
+      'IntStream.of(3, 1, 2).boxed().count()',
+      'IntStream.of(3, 1, 2).mapToObj(n -> "a" + n).count()',
     ]) {
       const { elementos } = final(programa);
       expect(elementos.every(({ como }) => como === 'espera')).toBe(true);

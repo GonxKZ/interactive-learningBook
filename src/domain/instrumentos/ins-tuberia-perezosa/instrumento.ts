@@ -35,7 +35,7 @@ export const mesaDeLaTuberia: Mesa<Configuracion, Estado, Accion, Suceso> = {
     titulo: 'Por dónde pasa cada elemento',
     resumen: 'Una tubería de Java con las operaciones que se quieran, y los elementos bajando de uno en uno.',
     representa: [
-      'El orden en que una tubería de Java pide, descarta, cambia y guarda sus elementos. Se ha comparado con el de Java 21 en seiscientas tuberías al azar.',
+      'El orden en que una tubería de Java pide, descarta, cambia y guarda sus elementos. Se ha comparado con el de Java 21 en ochocientas tuberías al azar.',
       'Quién avisa de que ya tiene bastante, y hasta dónde llega ese aviso.',
       'Que `sorted` no hace nada si le llegan ordenados, y que `count` no pide ninguno cuando ya sabe cuántos hay.',
     ],
@@ -77,12 +77,12 @@ export const mesaDeLaTuberia: Mesa<Configuracion, Estado, Accion, Suceso> = {
       horizonte: 20,
       fotogramas: [0, 4, 9, 13],
       prediccion: {
-        pregunta: '¿Por cuántos números pasa `map`, que está detrás de `sorted`?',
-        opciones: ['Por los cuatro', 'Por uno', 'Por ninguno'],
+        pregunta: '¿Cuántos números llegan a `map`, que está detrás de `sorted`?',
+        opciones: ['Los cuatro', 'Uno', 'Ninguno'],
         segun: 'esta-historia',
         correcta: ([{ estado }]) => ({ 4: 0, 1: 1 })[queLlegan(estado, 2)] ?? 2,
         explicacion: ([{ estado }]) =>
-          `Por ${queLlegan(estado, 2)}. A \`sorted\` han llegado los ${pedidos(estado)}, porque sin verlos todos no sabía cuál iba delante. Desde él empieza otro bucle, y \`findFirst\` lo para en cuanto recibe uno.`,
+          `${queLlegan(estado, 2) === 1 ? 'Llega uno' : `Llegan ${queLlegan(estado, 2)}`}. A \`sorted\` han llegado los ${pedidos(estado)}, porque sin verlos todos no sabía cuál iba delante. Desde él empieza otro bucle, y \`findFirst\` lo para en cuanto recibe uno.`,
       },
     },
     {

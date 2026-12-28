@@ -61,6 +61,15 @@ describe('cada paso se cuenta', () => {
     ]);
   });
 
+  it('al pasar de `int` a objetos', () => {
+    expect(relato('IntStream.of(3).boxed().findFirst()').textos[1]).toBe(
+      '`boxed` mete el 3 en un objeto `Integer` y lo pasa.',
+    );
+    expect(relato('IntStream.of(3).mapToObj(n -> "a" + n).toList()').textos[1]).toBe(
+      '`mapToObj` cambia el 3 por «a3».',
+    );
+  });
+
   it('cuando no hace falta mirar', () => {
     expect(relato('Stream.of(3, 1).map(n -> n * 2).count()').textos).toEqual([
       'La fuente sabe cuántos tiene, y ninguna operación cambia cuántos salen. `count` devuelve `2` sin pedir ninguno.',

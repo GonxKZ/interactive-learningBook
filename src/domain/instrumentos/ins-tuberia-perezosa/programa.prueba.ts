@@ -73,6 +73,53 @@ describe('las operaciones', () => {
   });
 });
 
+describe('un `IntStream` lleva `int`, y un `Stream`, objetos', () => {
+  it('se pasa de uno a otro con `boxed` y con `mapToObj`', () => {
+    const operaciones = (texto: string): readonly string[] => leida(texto).etapas.map(({ op }) => op);
+    expect(operaciones('IntStream.range(1, 5).filter(n -> n > 2).boxed().toList()')).toEqual([
+      'filter',
+      'boxed',
+    ]);
+    expect(operaciones('IntStream.of(3, 1).mapToObj(n -> "a" + n).sorted().toList()')).toEqual([
+      'mapToObj',
+      'sorted',
+    ]);
+    expect(leida('IntStream.iterate(1, n -> n * 2).limit(4).boxed().toList()').fuente.tipo).toBe('iterate');
+  });
+
+  it('el `distinct` de un `IntStream` pierde de vista si estaban ordenados', () => {
+    const deOrdenar = (texto: string): readonly boolean[] =>
+      leida(texto).etapas.flatMap((etapa) => (etapa.op === 'sorted' ? [etapa.yaLoEstan] : []));
+    expect(deOrdenar('IntStream.range(0, 3).distinct().sorted().boxed().toList()')).toEqual([false]);
+    expect(deOrdenar('IntStream.range(0, 3).boxed().distinct().sorted().toList()')).toEqual([true]);
+    expect(deOrdenar('IntStream.range(0, 3).mapToObj(n -> n).sorted().toList()')).toEqual([false]);
+  });
+
+  it.each([
+    [
+      'IntStream.range(1, 5).filter(n -> n > 2).toList()',
+      'Un `IntStream` no tiene `toList`. Pon `.boxed()` delante.',
+    ],
+    ['Stream.of(1, 2).boxed().toList()', 'Un `Stream` no tiene `boxed`. Sus elementos ya son objetos.'],
+    [
+      'IntStream.range(0, 3).boxed().boxed().toList()',
+      'Un `Stream` no tiene `boxed`. Sus elementos ya son objetos.',
+    ],
+    [
+      'IntStream.range(0, 3).map(n -> "a" + n).boxed().toList()',
+      'En un `IntStream`, `map` tiene que dar otro número. Para que dé un texto está `mapToObj`.',
+    ],
+    ['Stream.of(1).mapToObj(n -> "a" + n).toList()', 'Un `Stream` no tiene `mapToObj`. Aquí vale `map`.'],
+    ['IntStream.of("do", "re").count()', 'En un `IntStream` solo van números.'],
+    [
+      'IntStream.of(3).reduce(0)',
+      'Aquí no está `reduce`. En medio puede ir filter, map, mapToObj, boxed, sorted, distinct, limit, skip o takeWhile, y al final, findFirst, forEach, count o anyMatch.',
+    ],
+  ])('%j no compila', (texto, error) => {
+    expect(queFalla(texto)).toBe(error);
+  });
+});
+
 describe('las cuentas se hacen como en Java', () => {
   it.each([
     ['n -> n % 2 == 0', 4, true],

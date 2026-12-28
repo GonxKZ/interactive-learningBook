@@ -15,6 +15,8 @@ export interface Elemento {
   readonly pasos: readonly Valor[];
   /** En qué fila está: la 0 es la fuente, después las operaciones y al final la última. */
   readonly en: number;
+  /** En qué columna ha estado en cada fila, hasta la suya. Solo cambia en la de un `sorted`. */
+  readonly columnas: readonly number[];
   /**
    * `espera` es que nadie lo ha pedido; `va`, que está bajando; `fuera`, que una operación lo ha descartado;
    * `guardado`, que lo tiene `sorted`, y `llega`, que ha llegado al final.
@@ -95,6 +97,7 @@ export function arrancar(programa: string): Estado {
             valor,
             pasos: [valor],
             en: 0,
+            columnas: [lugar + 1],
             como: 'espera',
           }))
         : [],
@@ -117,6 +120,14 @@ export function arrancar(programa: string): Estado {
 
 const mover = (estado: Estado, id: number, cambios: Partial<Elemento>): readonly Elemento[] =>
   estado.elementos.map((uno) => (uno.id === id ? { ...uno, ...cambios } : uno));
+/** La columna en la que está. */
+export const columnaDe = ({ id, columnas }: Pick<Elemento, 'id' | 'columnas'>): number =>
+  columnas.at(-1) ?? id;
+/** Una fila más abajo, por la misma columna. */
+const aLaSiguiente = (elemento: Elemento): Pick<Elemento, 'en' | 'columnas'> => ({
+  en: elemento.en + 1,
+  columnas: [...elemento.columnas, columnaDe(elemento)],
+});
 const recordar = (estado: Estado, fila: number, cambios: Partial<Memoria>): readonly Memoria[] =>
   estado.memorias.map((una, lugar) => (lugar === fila - 1 ? { ...una, ...cambios } : una));
 
@@ -132,7 +143,10 @@ function decidir(
   const pasa = { tipo: 'pasa', valor } as const;
   const descarta = { tipo: 'descarta' } as const;
   switch (etapa.op) {
-    case 'map': {
+    case 'boxed':
+      return [pasa, {}];
+    case 'map':
+    case 'mapToObj': {
       const da = evaluar(etapa.expresion, valor);
       return [da === null || typeof da === 'boolean' ? { tipo: 'falla' } : { tipo: 'pasa', valor: da }, {}];
     }
@@ -160,7 +174,8 @@ const SIN_MEMORIA: Memoria = { quedan: 0, cerrada: false, vistos: [] };
 
 function bajar(estado: Estado, { etapas, final }: Tuberia, elemento: Elemento): Paso {
   const { id, valor, en } = elemento;
-  const fila = en + 1;
+  const abajo = aLaSiguiente(elemento);
+  const fila = abajo.en;
   const etapa = etapas[en];
   if (etapa === undefined) {
     // `anyMatch` también mira, y puede fallar.
@@ -169,7 +184,7 @@ function bajar(estado: Estado, { etapas, final }: Tuberia, elemento: Elemento): 
       estado: {
         ...estado,
         va: null,
-        elementos: mover(estado, id, { en: fila, como: 'llega' }),
+        elementos: mover(estado, id, { ...abajo, como: 'llega' }),
         salida: [...estado.salida, valor],
       },
       hechos: [{ tipo: 'llega', elemento: id }],
@@ -184,7 +199,7 @@ function bajar(estado: Estado, { etapas, final }: Tuberia, elemento: Elemento): 
           ...estado,
           memorias,
           elementos: mover(estado, id, {
-            en: fila,
+            ...abajo,
             valor: destino.valor,
             pasos: [...elemento.pasos, destino.valor],
           }),
@@ -197,7 +212,7 @@ function bajar(estado: Estado, { etapas, final }: Tuberia, elemento: Elemento): 
     case 'descarta': {
       const como = destino.tipo === 'guarda' ? 'guardado' : 'fuera';
       return {
-        estado: { ...estado, memorias, va: null, elementos: mover(estado, id, { en: fila, como }) },
+        estado: { ...estado, memorias, va: null, elementos: mover(estado, id, { ...abajo, como }) },
         hechos: [{ tipo: destino.tipo, elemento: id, fila }],
       };
     }
@@ -255,8 +270,10 @@ function resultadoDe({ salida }: Estado, { final }: Tuberia): string {
   switch (final.op) {
     case 'toList':
       return escribir(salida);
-    case 'findFirst':
-      return primero === undefined ? 'Optional.empty' : `Optional[${primero}]`;
+    case 'findFirst': {
+      const caja = final.deInt ? 'OptionalInt' : 'Optional';
+      return primero === undefined ? `${caja}.empty` : `${caja}[${primero}]`;
+    }
     case 'count':
       return String(salida.length);
     case 'anyMatch': {
@@ -268,13 +285,28 @@ function resultadoDe({ salida }: Estado, { final }: Tuberia): string {
   }
 }
 
+/** Los que ha guardado un `sorted` se reparten, ya en orden, las columnas que ocupaban en su fila. */
+function ordenar(estado: Estado): readonly Elemento[] {
+  const enSuOrden = porPedir(estado);
+  const libres = enSuOrden.map(columnaDe).toSorted((una, otra) => una - otra);
+  const nueva = new Map(enSuOrden.map(({ id }, lugar) => [id, libres[lugar] ?? id]));
+  return estado.elementos.map((uno) => {
+    const columna = nueva.get(uno.id);
+    return columna === undefined ? uno : { ...uno, columnas: uno.columnas.with(-1, columna) };
+  });
+}
+
 /** El bucle ha acabado. Si más abajo hay un `sorted`, ahora le toca a él. */
 function cerrarElBucle(estado: Estado, tuberia: Tuberia, basta: number | null): Paso {
   const para: Hecho = { tipo: 'para', basta };
   const fila = tuberia.etapas.findIndex((etapa, lugar) => lugar + 1 > estado.bucle && esBarrera(etapa)) + 1;
   if (fila > 0) {
-    const cuantos = estado.elementos.filter(({ en, como }) => en === fila && como === 'guardado').length;
-    return { estado: { ...estado, bucle: fila }, hechos: [para, { tipo: 'ordena', fila, cuantos }] };
+    const ahora = { ...estado, bucle: fila };
+    const cuantos = porPedir(ahora).length;
+    return {
+      estado: { ...ahora, elementos: ordenar(ahora) },
+      hechos: [para, { tipo: 'ordena', fila, cuantos }],
+    };
   }
   const resultado = resultadoDe(estado, tuberia);
   return { estado: { ...estado, acabado: true, resultado }, hechos: [para, { tipo: 'da', resultado }] };
@@ -290,7 +322,7 @@ function pedir(estado: Estado, tuberia: Tuberia): Paso {
     const valor = anterior === undefined ? fuente.primero : siguienteDe(fuente, anterior);
     const id = estado.elementos.length + 1;
     if (valor === null) return fallo(estado, id - 1, 0);
-    const nuevo: Elemento = { id, valor, pasos: [valor], en: 0, como: 'va' };
+    const nuevo: Elemento = { id, valor, pasos: [valor], en: 0, columnas: [id], como: 'va' };
     return {
       estado: { ...estado, elementos: [...estado.elementos, nuevo], va: id },
       hechos: [{ tipo: 'pide', elemento: id }],

@@ -4,7 +4,7 @@ import type { Motor, Transicion } from '../../laboratorios/nucleo/motor.ts';
 import { haCambiado } from '../../laboratorios/nucleo/motor.ts';
 import { examinar, piezas, todasLasPiezas } from './piezas.ts';
 import { contar, loQueToca } from './textos.ts';
-import { arrancar, darPaso } from './tuberia.ts';
+import { arrancar, columnaDe, darPaso } from './tuberia.ts';
 import type { Estado } from './tuberia.ts';
 
 export type { Estado } from './tuberia.ts';
@@ -49,6 +49,14 @@ export const motor: Motor<Configuracion, Estado, Accion, Suceso> = {
       nombre: 'los elementos se piden en el orden de la fuente, sin saltarse ninguno',
       seCumple: ({ elementos }) =>
         elementos.every(({ como }, lugar) => como === 'espera' || elementos[lugar - 1]?.como !== 'espera'),
+    },
+    {
+      nombre: 'en la última fila se lee, de izquierda a derecha, lo que ha llegado',
+      seCumple: ({ elementos, salida }) =>
+        elementos
+          .filter(({ como }) => como === 'llega')
+          .toSorted((uno, otro) => columnaDe(uno) - columnaDe(otro))
+          .every(({ valor }, lugar) => valor === salida[lugar]),
     },
   ],
 };

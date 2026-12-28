@@ -1,6 +1,6 @@
 /**
- * La fuente arriba, una placa por operación y la última abajo. Cada elemento tiene su columna y baja por ella hasta
- * donde llega. En las filas por las que ha pasado queda lo que valía.
+ * La fuente arriba, una placa por operación y la última abajo. Cada elemento baja por su columna hasta donde llega, y
+ * en las filas por las que ha pasado queda lo que valía. Al ordenar, los guardados se cruzan en su fila.
  */
 import type { CSSProperties } from 'react';
 import { mesaDeLaTuberia } from '#dominio/instrumentos/ins-tuberia-perezosa/instrumento.ts';
@@ -22,9 +22,9 @@ function EnSuColumna({
   fila,
   pieza,
 }: Pick<Props, 'pieza'> & { readonly elemento: Elemento; readonly fila: number }) {
-  const { id, en, como, valor, pasos } = elemento;
+  const { id, en, como, valor, pasos, columnas } = elemento;
   if (en < fila) return null;
-  const donde = con({ '--columna': id });
+  const donde = con({ '--columna': columnas[fila] ?? id });
   return en === fila ? (
     <span className="tuberia__elemento" data-como={como} style={donde} {...pieza(idDeElemento(elemento))}>
       <b data-valor>{valor}</b>
@@ -77,7 +77,7 @@ export default registrarVista(mesaDeLaTuberia, {
       id: 'programa',
       rotulo: 'La tubería',
       ayuda:
-        'La fuente puede ser Stream.of, List.of, IntStream.range o Stream.iterate. En medio caben cinco operaciones.',
+        'La fuente puede ser Stream.of, List.of, Stream.iterate o IntStream.range. Un IntStream pasa a ser un Stream con boxed o con mapToObj. En medio caben cinco operaciones.',
       renglones: 6,
       leer: ({ programa }) => programa,
       poner: (configuracion, programa) => {

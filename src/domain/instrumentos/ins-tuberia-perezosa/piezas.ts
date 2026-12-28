@@ -23,6 +23,10 @@ export const todasLasPiezas = (estado: Estado): readonly IdPieza[] => [
 const EXPLICA: Readonly<Record<Etapa['op'], string>> = {
   filter: 'Mira cada elemento y lo deja pasar o lo descarta. No guarda ninguno.',
   map: 'Cambia cada elemento por otro y lo pasa enseguida. No guarda ninguno.',
+  mapToObj:
+    'Cambia cada `int` por lo que diga la función. De aquí en adelante es un `Stream`, que lleva objetos.',
+  boxed:
+    'Mete cada `int` en un objeto `Integer` sin cambiar cuánto vale. De aquí en adelante es un `Stream`, que lleva objetos.',
   takeWhile:
     'Deja pasar elementos hasta el primero que no cumple la condición. Desde entonces no quiere más, y lo dice.',
   limit:
@@ -50,7 +54,10 @@ function comoVa(estado: Estado, fila: number, etapa: Etapa, memoria: Memoria | u
   const han = `${siguen === 1 ? 'ha' : 'han'} pasado ${siguen}`;
   switch (etapa.op) {
     case 'map':
+    case 'mapToObj':
       return `ha cambiado ${siguen}`;
+    case 'boxed':
+      return han;
     case 'sorted':
       return etapa.yaLoEstan ? han : `guarda ${guardados}`;
     case 'limit':
@@ -76,7 +83,7 @@ export function cuentaDe(estado: Estado, tuberia: Tuberia, fila: number): string
   if (etapa === undefined) return estado.fallo === null ? (estado.resultado ?? 'nada aún') : 'excepción';
   if (llegan === 0) return 'nada aún';
   if (etapa.op === 'limit') return `${siguen} de ${etapa.cuantos}`;
-  if (etapa.op === 'map') return String(siguen);
+  if (etapa.op === 'map' || etapa.op === 'mapToObj' || etapa.op === 'boxed') return String(siguen);
   return etapa.op === 'sorted' && !etapa.yaLoEstan ? `guarda ${llegan - siguen}` : `${siguen} de ${llegan}`;
 }
 

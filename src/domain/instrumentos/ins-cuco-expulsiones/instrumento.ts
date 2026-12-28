@@ -57,7 +57,7 @@ export const mesaDelCuco: Mesa<Configuracion, Estado, Accion, Suceso> = {
           return sitio === null ? 0 : sitio.tabla + 1;
         },
         explicacion: ([una, otra]) =>
-          `La ${LA_QUE_CABE} echa a la 22, y las expulsiones dan la vuelta al grupo hasta volver a su casilla. Le toca salir a ella, y en la segunda tabla la suya está vacía. Han sido ${otra.estado.expulsiones} expulsiones. La 32 no tiene ninguna casilla libre a la que ir, y el programa se rinde a las ${una.estado.expulsiones}.`,
+          `La ${LA_QUE_CABE} echa a la 22, y las expulsiones dan la vuelta al grupo hasta volver a su casilla. Le toca salir a ella, y en la segunda tabla la suya está vacía. Han sido ${otra.estado.expulsiones} expulsiones. Las dos casillas de la 32 ya eran del grupo, que estaba lleno, y el programa se rinde a las ${una.estado.expulsiones}.`,
       },
     },
     {

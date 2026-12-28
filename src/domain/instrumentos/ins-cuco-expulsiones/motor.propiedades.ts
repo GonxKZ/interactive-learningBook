@@ -213,7 +213,11 @@ describe('cómo se cuenta', () => {
     [enElAire, meter(11), 'Antes hay que encontrarle sitio a la 32.'],
     [vacias(6), POSAR, 'No hay ninguna clave en el aire.'],
     [vacias(6), meter(37), 'Esa clave no tiene sitio aquí. Una de sus dos casillas no existe.'],
-    [vacias(6), meter(0), 'Esa clave no tiene sitio aquí. Una de sus dos casillas no existe.'],
+    [
+      vacias(6),
+      meter(0),
+      'La 0 no se puede meter, porque en el programa un 0 quiere decir que la casilla está vacía.',
+    ],
     [metiendo(vacias(6), 32).estado, meter(32), 'La 32 ya está en las tablas.'],
     [
       metiendo(vacias(6), ...LAS_CINCO, 32).estado,
@@ -268,6 +272,15 @@ describe('las piezas', () => {
     expect(motor.examinar(volando, 'expulsiones')?.valor).toBe('1');
     const rendida = metiendo(vacias(6), ...LAS_CINCO, 32).estado;
     expect(motor.examinar(rendida, 'clave-32')?.valor).toBe('sin sitio');
+  });
+
+  it('de dos grupos con las mismas claves se habla del que tiene menos casillas', () => {
+    // Primero van cuatro claves para cinco casillas, y luego, otras cuatro para cuatro.
+    const justas = metiendo(vacias(), 45, 65, 85, 95, 11, 21, 22, 12).estado;
+    expect(motor.examinar(justas, 'grupo')).toMatchObject({
+      valor: 'cuatro claves para cuatro casillas',
+      explicacion: 'Van justas. Si llega otra clave con sus dos casillas aquí, ya no cabrá.',
+    });
   });
 
   it.each(['clave-99', 'clave-0', 'clave-', 'casilla-1-6', 'casilla-3-1', 'casilla-1', 'nada'])(

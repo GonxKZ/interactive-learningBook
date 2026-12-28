@@ -49,7 +49,9 @@ function contar(hecho: Hecho): string {
     case 'ya-esta':
       return `La ${hecho.clave} ya está en las tablas.`;
     case 'no-vale':
-      return 'Esa clave no tiene sitio aquí. Una de sus dos casillas no existe.';
+      return hecho.clave === 0
+        ? 'La 0 no se puede meter, porque en el programa un 0 quiere decir que la casilla está vacía.'
+        : 'Esa clave no tiene sitio aquí. Una de sus dos casillas no existe.';
     case 'hay-una-en-el-aire':
       return `Antes hay que encontrarle sitio a la ${hecho.clave}.`;
     case 'nada-en-el-aire':

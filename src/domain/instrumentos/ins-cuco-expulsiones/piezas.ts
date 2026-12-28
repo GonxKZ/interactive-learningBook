@@ -21,15 +21,17 @@ export const todasLasPiezas = (estado: Estado): readonly string[] => [
   ...clavesDentro(estado.tablas).map(deClave),
 ];
 
-/** El grupo del que se está hablando: el de la que está en el aire o, si no hay ninguna, el más apretado. */
+/** El grupo del que se está hablando: el de la que está en el aire o, si no hay ninguna, el más grande. */
 export function elGrupo({ tablas, enElAire }: Estado): Grupo {
   const todas = clavesDentro(tablas);
   if (enElAire !== null) return grupoDe([...todas, enElAire.clave], enElAire.clave);
-  const grupos = todas.map((clave) => grupoDe(todas, clave));
-  return grupos.reduce((uno, otro) => (otro.claves.length > uno.claves.length ? otro : uno), {
-    claves: [],
-    casillas: [],
-  });
+  // Entre dos con las mismas claves, el que tiene menos casillas, que es el que está más cerca de llenarse.
+  const [mayor = { claves: [], casillas: [] }] = todas
+    .map((clave) => grupoDe(todas, clave))
+    .toSorted(
+      (uno, otro) => otro.claves.length - uno.claves.length || uno.casillas.length - otro.casillas.length,
+    );
+  return mayor;
 }
 
 function examinarCasilla({ tablas }: Estado, sitio: Sitio): PiezaViva {

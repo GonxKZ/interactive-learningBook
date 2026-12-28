@@ -2,6 +2,7 @@ import type { Lamina } from '#dominio/anatomia/lamina.ts';
 
 const CPP23 = '07-spec-2023-wg21-cpp23-n4950';
 const CPP14 = '07-spec-2014-wg21-cpp14-n4296';
+const PROPUESTA = '07-paper-2016-sutter-p0145r3-eval-order';
 const MANUAL_DE_1975 = '05-1975-ritchie-c-reference-manual';
 const RAZONES = '04-especificacion-2003-wg14-c99-rationale';
 const ABI = 'system-v-2025-amd64-psabi';
@@ -19,6 +20,7 @@ const lamina: Lamina = {
   fuentes: [
     { recurso: CPP23, lugar: '§§6.9.1, 7.1 y 7.6' },
     { recurso: CPP14, lugar: '§1.9, párr. 15' },
+    { recurso: PROPUESTA, lugar: 'p. 3' },
     { recurso: MANUAL_DE_1975, lugar: '§7, p. 4' },
     { recurso: RAZONES, lugar: '§6.5, p. 59' },
     { recurso: ABI, lugar: '§§3.2.1 y 6.2.6, pp. 21, 27 y 105' },
@@ -342,14 +344,15 @@ const lamina: Lamina = {
       pasos: [
         {
           pieza: 'arbol/suma',
-          texto: 'El árbol es el mismo para los dos. Todavía no se ha llamado a ninguna función.',
+          texto: 'Los dos parten del mismo árbol, y todavía no han llamado a ninguna función.',
         },
         { pieza: 'ordenes/cba', texto: 'GCC 15.2 llama a `c()`, después a `b()` y al final a `a()`.' },
         { pieza: 'arbol/suma', texto: 'Con sus tres números hace 3 × 4 = 12 y 2 + 12 = 14.' },
         { pieza: 'ordenes/abc', texto: 'Clang 21 va al revés: `a()`, `b()` y `c()`.' },
         {
           pieza: 'arbol/suma',
-          texto: 'Las funciones han devuelto lo mismo y las cuentas son las mismas. Otra vez 14.',
+          texto:
+            'Las funciones han devuelto lo mismo, así que las cuentas son las mismas y vuelve a salir 14.',
         },
       ],
     },
@@ -357,19 +360,25 @@ const lamina: Lamina = {
       id: 'como-se-lee',
       titulo: 'De izquierda a derecha',
       pasos: [
-        { pieza: 'ordenes/abc', texto: 'El orden en que se lee la línea. Las dos casillas están vacías.' },
-        { pieza: 'arbol/a', texto: '`a()` devuelve 2. La suma lo necesita, pero no puede usarlo todavía.' },
+        {
+          pieza: 'ordenes/abc',
+          texto: 'Se llama en el orden en que se lee, con las dos casillas todavía vacías.',
+        },
+        {
+          pieza: 'arbol/a',
+          texto: '`a()` devuelve un 2 que la suma necesita, pero que todavía no puede usar.',
+        },
         {
           pieza: 'arbol/b',
-          texto: 'Se llama a `b()` con el 2 guardado en `rbx`, para no perderlo. Devuelve 3.',
+          texto: 'Antes de llamar a `b()` se guarda el 2 en `rbx`, porque su 3 va a llegar al mismo sitio.',
         },
         {
           pieza: 'arbol/c',
-          texto: 'Se llama a `c()`. Ahora esperan dos números, el 2 y el 3. Devuelve 4.',
+          texto: 'Mientras se ejecuta `c()` esperan dos números, el 2 y el 3. Devuelve un 4.',
         },
         {
           pieza: 'arbol/producto',
-          texto: '3 × 4 = 12. El 3 ya se ha usado y su casilla queda libre. El 2 sigue esperando.',
+          texto: '3 × 4 = 12. El 3 ya se ha usado y deja libre su casilla, mientras el 2 sigue esperando.',
         },
         { pieza: 'arbol/suma', texto: '2 + 12 = 14. Han hecho falta las dos casillas.' },
       ],
@@ -378,14 +387,16 @@ const lamina: Lamina = {
       id: 'el-producto-al-reves',
       titulo: 'Primero `a()`, y el producto por la derecha',
       pasos: [
-        { pieza: 'ordenes/acb', texto: '`a()` va delante, y el producto pide antes su segundo número.' },
+        {
+          pieza: 'ordenes/acb',
+          texto: 'Empieza otra vez `a()`, pero ahora el producto pide antes el número de la derecha.',
+        },
         { pieza: 'arbol/a', texto: '`a()` devuelve 2.' },
         { pieza: 'arbol/c', texto: 'Con el 2 guardado, `c()` devuelve 4.' },
         { pieza: 'arbol/b', texto: 'Con el 2 y el 4 guardados, `b()` devuelve 3.' },
         {
           pieza: 'arbol/producto',
-          texto:
-            'Cada número va a su sitio, llegue cuando llegue: `b()` a la izquierda y `c()` a la derecha. 12.',
+          texto: 'Cada número va a su lado, llegue cuando llegue, así que sigue siendo 3 × 4 = 12.',
         },
         { pieza: 'arbol/suma', texto: '2 + 12 = 14. También aquí han hecho falta las dos casillas.' },
       ],
@@ -395,10 +406,10 @@ const lamina: Lamina = {
       titulo: '`a()` se cuela en mitad del producto',
       pasos: [
         { pieza: 'ordenes/bac', texto: 'El peldaño de en medio es `a()`, que no es del producto.' },
-        { pieza: 'arbol/b', texto: '`b()` devuelve 3. Al producto le falta el otro número.' },
+        { pieza: 'arbol/b', texto: '`b()` devuelve un 3, y al producto le falta el otro número.' },
         {
           pieza: 'arbol/a',
-          texto: 'Se deja el producto a medias, con el 3 guardado, y se llama a `a()`. Devuelve 2.',
+          texto: 'Con el producto a medias y el 3 guardado se llama a `a()`, que devuelve un 2.',
         },
         { pieza: 'arbol/c', texto: 'Con el 3 y el 2 guardados, `c()` devuelve 4.' },
         {
@@ -417,11 +428,11 @@ const lamina: Lamina = {
         { pieza: 'arbol/c', texto: 'Con el 3 guardado, `c()` devuelve 4.' },
         {
           pieza: 'arbol/producto',
-          texto: '3 × 4 = 12, sin esperar a `a()`. La casilla se queda libre.',
+          texto: '3 × 4 = 12, sin esperar a `a()`, y la casilla del 3 queda libre.',
         },
         {
           pieza: 'arbol/a',
-          texto: 'Se llama a `a()` con un solo número guardado, el 12. Devuelve 2.',
+          texto: 'Se llama a `a()` con un solo número guardado, el 12, y devuelve un 2.',
         },
         { pieza: 'arbol/suma', texto: '2 + 12 = 14, y `rbp` no se ha usado en ningún momento.' },
       ],
@@ -434,7 +445,7 @@ const lamina: Lamina = {
         { pieza: 'arbol/c', texto: '`c()` devuelve 4.' },
         { pieza: 'arbol/a', texto: 'Con el 4 guardado, `a()` devuelve 2.' },
         { pieza: 'arbol/b', texto: 'Con el 4 y el 2 guardados, `b()` devuelve 3.' },
-        { pieza: 'arbol/producto', texto: '3 × 4 = 12. Sigue esperando el 2.' },
+        { pieza: 'arbol/producto', texto: '3 × 4 = 12, con el 2 todavía esperando.' },
         { pieza: 'arbol/suma', texto: '2 + 12 = 14.' },
       ],
     },
@@ -445,7 +456,7 @@ const lamina: Lamina = {
         { pieza: 'ordenes/cba', texto: 'La línea, leída desde el final.' },
         { pieza: 'arbol/c', texto: '`c()` devuelve 4.' },
         { pieza: 'arbol/b', texto: 'Con el 4 guardado, `b()` devuelve 3.' },
-        { pieza: 'arbol/producto', texto: '3 × 4 = 12. El producto está acabado antes de llamar a `a()`.' },
+        { pieza: 'arbol/producto', texto: '3 × 4 = 12, y el producto está acabado antes de llamar a `a()`.' },
         { pieza: 'arbol/a', texto: 'Con el 12 guardado, `a()` devuelve 2.' },
         { pieza: 'arbol/suma', texto: '2 + 12 = 14, con una casilla.' },
       ],
@@ -457,7 +468,7 @@ const lamina: Lamina = {
         {
           pieza: 'ordenes/abc',
           texto:
-            'Las funciones han cambiado: ahora cada una suma 1 a `i` y devuelve lo que queda. `i` vale 1.',
+            'Ahora cada función suma 1 a la misma `i`, que empieza en 1, y devuelve lo que queda en ella.',
         },
         { pieza: 'arbol/a', texto: '`a()` deja `i` en 2 y devuelve un 2.' },
         { pieza: 'arbol/b', texto: '`b()` la deja en 3 y devuelve un 3.' },
@@ -470,7 +481,7 @@ const lamina: Lamina = {
       id: 'cada-una-suma-uno-con-a-en-medio',
       titulo: 'Las tres hacen `return ++i;`, con `a()` en medio',
       pasos: [
-        { pieza: 'ordenes/bac', texto: 'La misma línea y las mismas funciones. `i` vuelve a valer 1.' },
+        { pieza: 'ordenes/bac', texto: 'La misma línea y las mismas funciones, con `i` otra vez a 1.' },
         { pieza: 'arbol/b', texto: '`b()` es la primera: deja `i` en 2 y devuelve un 2.' },
         { pieza: 'arbol/a', texto: '`a()` devuelve un 3.' },
         { pieza: 'arbol/c', texto: '`c()` devuelve un 4.' },
@@ -482,7 +493,7 @@ const lamina: Lamina = {
       id: 'cada-una-suma-uno-al-reves',
       titulo: 'Las tres hacen `return ++i;`, de derecha a izquierda',
       pasos: [
-        { pieza: 'ordenes/cba', texto: 'Las mismas funciones, llamadas como las llama GCC. `i` vale 1.' },
+        { pieza: 'ordenes/cba', texto: 'Las mismas funciones, en el orden de GCC y con `i` a 1.' },
         { pieza: 'arbol/c', texto: '`c()` es la primera, así que devuelve un 2.' },
         { pieza: 'arbol/b', texto: '`b()` devuelve un 3.' },
         { pieza: 'arbol/producto', texto: '3 × 2 = 6.' },
@@ -496,17 +507,17 @@ const lamina: Lamina = {
       pasos: [
         {
           pieza: 'arbol/a',
-          texto: '`a()` y `b()` hacen `return ++i;`. `a()` empieza y lee un 1. No le da tiempo a más.',
+          texto: '`a()` y `b()` hacen `return ++i;`. La primera empieza, lee un 1 y se queda ahí.',
         },
         {
           pieza: 'arbol/b',
           texto: 'Se cuela `b()`, que también lee un 1, porque en `i` no ha cambiado nada.',
         },
-        { pieza: 'asignacion/i', texto: 'Sigue `a()`: 1 más 1 son 2. Lo guarda y lo devuelve.' },
+        { pieza: 'asignacion/i', texto: 'Sigue `a()`, que hace 1 más 1, guarda un 2 y lo devuelve.' },
         {
           pieza: 'reglas/enteras',
           texto:
-            'Sigue `b()`: 1 más 1, otro 2. Han sido dos sumas y `i` solo ha subido una. La norma no deja que ocurra.',
+            '`b()` hace la misma cuenta y guarda otro 2. Van dos sumas y la `i` ha subido solo una, que es lo que la norma no deja que ocurra.',
         },
       ],
     },
@@ -518,11 +529,12 @@ const lamina: Lamina = {
         { pieza: 'arbol/a', texto: '`a()` devuelve 2.' },
         {
           pieza: 'arbol/b',
-          texto: 'Se llama a `b()` con el 2 guardado. En vez de devolver un número, lanza.',
+          texto: 'Se llama a `b()` con el 2 guardado y, en vez de devolver un número, lanza.',
         },
         {
           pieza: 'arbol/suma',
-          texto: 'Se abandona la línea. `c()` no se llama, el 2 se pierde y no hay producto ni suma.',
+          texto:
+            'La línea se abandona ahí, así que a `c()` no se la llama, el 2 se pierde y no hay producto ni suma.',
         },
       ],
     },
@@ -530,11 +542,11 @@ const lamina: Lamina = {
       id: 'dos-cambios',
       titulo: 'Los dos cambios de `i`',
       pasos: [
-        { pieza: 'asignacion/leer', texto: 'Se copia lo que hay en la caja, un 1. Es lo que vale `i++`.' },
-        { pieza: 'asignacion/sumar', texto: 'El `++` escribe 1 más 1. En la caja hay un 2.' },
+        { pieza: 'asignacion/leer', texto: 'Se copia el 1 que hay en la caja, que es lo que vale `i++`.' },
+        { pieza: 'asignacion/sumar', texto: 'El `++` escribe 1 más 1, y en la caja queda un 2.' },
         {
           pieza: 'asignacion/guardar',
-          texto: 'El `=` escribe lo que se había copiado más 1, que es otro 2. Encima de un 2, no se nota.',
+          texto: 'El `=` escribe la copia más 1, que es otro 2, y encima de un 2 no se nota.',
         },
       ],
     },
@@ -542,7 +554,7 @@ const lamina: Lamina = {
       id: 'con-un-cinco',
       titulo: 'Los dos cambios, sumando 5',
       pasos: [
-        { pieza: 'asignacion/leer', texto: 'La línea es ahora `i = i++ + 5`. Se copia el 1.' },
+        { pieza: 'asignacion/leer', texto: 'La línea es ahora `i = i++ + 5`, y se copia el mismo 1.' },
         { pieza: 'asignacion/sumar', texto: 'El `++` escribe un 2.' },
         {
           pieza: 'asignacion/guardar',
@@ -558,7 +570,7 @@ const lamina: Lamina = {
         { pieza: 'asignacion/guardar', texto: 'El `=` se adelanta y escribe un 6.' },
         {
           pieza: 'asignacion/sumar',
-          texto: 'El `++` llega tarde con su 2 y borra el 6. Es la misma línea y queda un 2.',
+          texto: 'El `++` llega tarde con su 2 y borra el 6, así que la misma línea deja un 2.',
         },
       ],
     },

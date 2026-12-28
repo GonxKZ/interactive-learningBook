@@ -1,7 +1,7 @@
 /**
  * El dibujo de cada mesa medido en Chrome, en todos los momentos de sus escenas: que toda pieza se vea y se
  * pueda tocar, que ningún rótulo pise a otro ni se corte, y que lo que cambia se note con los ojos. Lo que se
- * sabe sin medir ya lo ha mirado `pruebas/laboratorio/vistas.prueba.ts`.
+ * sabe sin medir ya lo ha mirado `pruebas/laboratorio/cada-dibujo.ts`.
  */
 import { expect, test } from '@playwright/test';
 import type { Browser } from '@playwright/test';

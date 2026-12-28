@@ -284,7 +284,7 @@ Se prueban cien historias, o las que diga la mesa en `historias`. Si las pides c
 
 ### Las del dibujo
 
-Tampoco hay que pedirlas: en cuanto una mesa tiene su `Vista.tsx`, se dibujan los momentos de todas sus escenas y se comparan con lo que dice el motor. Las hacen `pruebas/laboratorio/vistas.prueba.ts`, sin navegador, y `pruebas/navegador/vistas.navegador.ts`, que mide en Chrome.
+Tampoco hay que pedirlas: en cuanto una mesa tiene su `Vista.tsx`, se dibujan los momentos de todas sus escenas y se comparan con lo que dice el motor. Las hacen `pruebas/laboratorio/cada-dibujo.ts`, sin navegador, y `pruebas/navegador/vistas.navegador.ts`, que mide en Chrome.
 
 | Regla | Qué se exige |
 |---|---|
@@ -323,7 +323,7 @@ No se comprueba que el dibujo explique bien la idea, ni que un color signifique 
 Mientras dibujas `ins-turno`, estas tres órdenes miran solo lo suyo:
 
 ```sh
-pnpm pruebas pruebas/laboratorio/vistas.prueba.ts -t 'ins-turno '
+pnpm pruebas pruebas/laboratorio/vistas -t 'ins-turno '
 pnpm navegador vistas.navegador --grep 'ins-turno:' --workers=1
 pnpm navegador sitio-de-tu-historia --grep 'ins-turno:' --workers=1
 ```

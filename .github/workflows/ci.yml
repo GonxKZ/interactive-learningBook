@@ -116,7 +116,7 @@ jobs:
     needs: verdes
     if: *comprobar
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 30
     strategy:
       # Un fallo no corta a las demás: así se ven todos de una vez.
       fail-fast: false

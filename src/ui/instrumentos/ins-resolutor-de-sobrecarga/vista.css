@@ -1,0 +1,369 @@
+@import '../formas/formas.css';
+
+@layer componentes {
+  .cual {
+    --escalon: 2.625rem;
+    --rotulos: 4.25rem;
+    display: grid;
+    grid-template:
+      'llamada argumentos' auto
+      'funciones escalera' auto
+      / minmax(0, 1fr) minmax(0, 1.1fr);
+    gap: var(--e1) 0;
+  }
+
+  .cual code,
+  .cual-final code {
+    padding: 0;
+    background: none;
+  }
+
+  .cual-escalones code {
+    font-size: inherit;
+  }
+
+  .cual-llamada {
+    grid-area: llamada;
+    display: grid;
+    align-content: center;
+    min-block-size: var(--dedo);
+    font-weight: var(--peso-fuerte);
+  }
+
+  .cual-llamada > code {
+    font-size: var(--letra-de-dato);
+  }
+
+  .cual-argumentos {
+    grid-area: argumentos;
+    display: grid;
+    grid-template-columns: repeat(var(--argumentos), minmax(0, 1fr)) var(--rotulos);
+  }
+
+  .cual-argumentos > small {
+    align-self: end;
+    padding-inline-start: var(--e2);
+    color: var(--tinta-secundaria);
+    font-size: var(--letra-chica);
+  }
+
+  .cual-argumentos > span {
+    display: grid;
+    align-content: center;
+    min-block-size: 2rem;
+    overflow-wrap: anywhere;
+    text-align: center;
+  }
+
+  .cual-argumentos code {
+    font-size: var(--letra-de-dato);
+    font-weight: var(--peso-fuerte);
+    line-height: 1.2;
+  }
+
+  .cual-argumentos > span > small {
+    color: var(--tinta-secundaria);
+    font-family: var(--letra-codigo);
+    font-size: var(--letra-chica);
+    line-height: 1.2;
+  }
+
+  /* — Las funciones ———————————————————————————————————————————————————————————— */
+
+  .cual-funciones {
+    grid-area: funciones;
+    display: grid;
+    grid-auto-rows: minmax(var(--escalon), 1fr);
+  }
+
+  /* El nombre va en el centro del renglón, que es de donde sale su hilo. */
+  .cual-funcion {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1.125rem fit-content(100%) minmax(0, 1fr);
+    gap: 0.375rem;
+    align-items: center;
+  }
+
+  .cual-funcion > b {
+    border-block-start: 1.5px solid var(--linea-firme);
+  }
+
+  .cual-funcion[data-como='pierde'] > b {
+    border-block-start-style: dashed;
+  }
+
+  .cual-funcion[data-como='elegida'] > b {
+    border-block-start: 3px solid var(--acento);
+  }
+
+  .cual-funcion > i,
+  .cual-ficha {
+    display: grid;
+    box-sizing: border-box;
+    place-content: center;
+    block-size: 1.125rem;
+    inline-size: 1.125rem;
+    border: 1px solid var(--tinta-secundaria);
+    border-radius: 50%;
+    background: var(--papel-elevado);
+    color: var(--tinta);
+    font-family: var(--letra-codigo);
+    font-size: var(--letra-chica);
+    font-style: normal;
+    line-height: 1;
+  }
+
+  .cual-funcion > code {
+    font-size: 0.75rem;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+  }
+
+  .cual-funcion > small {
+    position: absolute;
+    inset-block-start: calc(50% + 0.5rem);
+    inset-inline-start: 1.5rem;
+    color: var(--tinta-secundaria);
+    font-size: var(--letra-chica);
+    line-height: 1.2;
+  }
+
+  .cual-funcion[data-actual] > code {
+    font-weight: var(--peso-fuerte);
+  }
+
+  .cual-funcion:is([data-como='no-vale'], [data-como='otro-nombre'], [data-como='apartada']) > code {
+    color: var(--tinta-secundaria);
+  }
+
+  .cual-funcion:is([data-como='no-vale'], [data-como='otro-nombre']) > code {
+    text-decoration: line-through;
+    text-decoration-color: var(--tinta-secundaria);
+  }
+
+  .cual-funcion:is([data-como='no-vale'], [data-como='otro-nombre'], [data-como='apartada']) > i {
+    border-style: dashed;
+    color: var(--tinta-secundaria);
+  }
+
+  /* La apartada se sale de la fila. */
+  .cual-funcion[data-como='apartada'] > * {
+    translate: 0.75rem 0;
+  }
+
+  .cual-funcion[data-como='elegida'] > i {
+    border-color: var(--acento);
+    background: var(--acento);
+    color: var(--sobre-acento);
+  }
+
+  .cual-funcion[data-como='elegida'] > small {
+    color: var(--acento);
+    font-weight: var(--peso-fuerte);
+  }
+
+  /* — La escalera —————————————————————————————————————————————————————————————— */
+
+  .cual-escalera {
+    grid-area: escalera;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) var(--rotulos);
+  }
+
+  .cual-tramos {
+    position: relative;
+    min-block-size: calc(5 * var(--escalon));
+    border-block-end: var(--trazo-firme) solid var(--tinta);
+    /* Cinco escalones, y cuanto más arriba, más color. */
+    background:
+      repeating-linear-gradient(to bottom, transparent 0 calc(20% - 1px), var(--linea) calc(20% - 1px) 20%),
+      linear-gradient(to bottom, var(--acento-suave), var(--papel-elevado) 80%);
+  }
+
+  .cual-tramos > svg {
+    position: absolute;
+    inset: 0;
+    block-size: 100%;
+    inline-size: 100%;
+    overflow: visible;
+  }
+
+  .cual-tramos path {
+    fill: none;
+    stroke: var(--linea-firme);
+    stroke-width: 1.5;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .cual-tramos [data-como='pierde'] > path {
+    stroke: var(--linea-firme);
+    stroke-dasharray: 3 3;
+  }
+
+  .cual-tramos [data-duelo] > path {
+    stroke: var(--tinta);
+    stroke-width: 2;
+  }
+
+  .cual-tramos [data-como='elegida'] > path {
+    stroke: var(--acento);
+    stroke-width: 3;
+  }
+
+  /* La que se está mirando sube desde el suelo hasta su escalón. */
+  .cual-ficha {
+    --va: clamp(0, var(--paso, var(--este, 1)) - var(--este, 1) + 1, 1);
+    position: absolute;
+    inset-block-start: calc(100% - (100% - var(--y)) * var(--va));
+    inset-inline-start: var(--x);
+    translate: -50% -50%;
+  }
+
+  /* La ficha es pequeña, y se toca en algo más de lo que mide un dedo. */
+  .cual-ficha::before {
+    position: absolute;
+    inset: calc((100% - 1.75rem) / 2);
+    content: '';
+  }
+
+  .cual-tramos g {
+    opacity: clamp(0, (var(--paso, var(--este, 1)) - var(--este, 1) + 1) * 2 - 1, 1);
+  }
+
+  .cual-ficha[data-como='pierde'] {
+    border-style: dashed;
+    color: var(--tinta-secundaria);
+  }
+
+  .cual-ficha[data-duelo] {
+    border: 1.5px solid var(--tinta);
+    color: var(--tinta);
+  }
+
+  /* En este argumento, la mejor de las dos que se comparan. */
+  .cual-ficha[data-mejor] {
+    outline: var(--trazo-firme) solid var(--acento);
+    outline-offset: 1px;
+  }
+
+  .cual-ficha[data-como='elegida'] {
+    border-color: var(--acento);
+    background: var(--acento);
+    color: var(--sobre-acento);
+  }
+
+  .cual .cual-escalones {
+    display: grid;
+    grid-template-rows: repeat(5, minmax(0, 1fr));
+    align-items: center;
+    padding-inline-start: var(--e2);
+    color: var(--tinta-secundaria);
+    font-size: var(--letra-chica);
+  }
+
+  .cual-final {
+    min-block-size: var(--dedo);
+    font-weight: var(--peso-fuerte);
+  }
+
+  /* — A media página y en un teléfono, la escalera debajo de las funciones ————————————————— */
+
+  @container vista (max-width: 22rem) {
+    .cual {
+      --escalon: 1.5rem;
+      --rotulos: 4rem;
+      grid-template: 'llamada' auto 'funciones' auto 'argumentos' auto 'escalera' auto / minmax(0, 1fr);
+      gap: var(--e1);
+    }
+
+    .cual-funciones {
+      grid-auto-rows: auto;
+    }
+
+    .cual-funcion {
+      grid-template-columns: 1.125rem minmax(0, 1fr) 3.875rem;
+      min-block-size: var(--dedo);
+    }
+
+    .cual-funcion > b {
+      display: none;
+    }
+
+    .cual-funcion > code {
+      font-size: var(--letra-chica);
+      line-height: 1.15;
+    }
+
+    .cual-funcion > small {
+      position: static;
+      grid-column: 3;
+      text-align: end;
+    }
+
+    .cual-funcion[data-como='apartada'] > * {
+      translate: 0.5rem 0;
+    }
+
+    .cual-funcion[data-como='apartada'] > small {
+      translate: none;
+    }
+
+    .cual-tramos .cual-salida {
+      display: none;
+    }
+
+    .cual-final {
+      min-block-size: 2.6em;
+    }
+  }
+
+  /* Con la letra al doble, el nombre de cada escalón va dentro, encima de sus fichas. */
+  @container vista (max-width: 12rem) {
+    .cual {
+      --escalon: 4rem;
+      --rotulos: 0;
+    }
+
+    .cual-argumentos,
+    .cual-escalera {
+      grid-template-columns: repeat(var(--argumentos), minmax(0, 1fr));
+    }
+
+    .cual-argumentos > small {
+      display: none;
+    }
+
+    .cual-escalera > * {
+      grid-area: 1 / 1 / 2 / -1;
+    }
+
+    .cual .cual-escalones {
+      position: relative;
+      align-items: start;
+      justify-items: start;
+      padding: 0;
+      pointer-events: none;
+    }
+
+    .cual-escalones > span {
+      padding-inline-end: var(--e1);
+      background: var(--papel-elevado);
+      line-height: 1.2;
+    }
+
+    .cual-funcion {
+      grid-template-columns: 1.125rem minmax(0, 1fr);
+    }
+
+    .cual-funcion > small {
+      grid-column: 2;
+      min-block-size: 1.2em;
+      text-align: start;
+    }
+
+    .cual-final {
+      min-block-size: 5.2em;
+    }
+  }
+}

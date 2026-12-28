@@ -696,14 +696,16 @@
 
     /*
      * Lo que un dibujo no pueda encoger se desliza, porque partido entre dos páginas no se entendería. Se queda con toda
-     * la página, menos los 2 px de los redondeos. El margen y las sombras son los de `.banco__desliza`.
+     * la página, menos los 2 px de los redondeos. El margen y las sombras son los de `.banco__desliza`. A los lados llega
+     * más lejos, dentro del margen de la página: algunos dibujos se salen un poco del suyo, y se cortarían.
      */
     .banco__hoja .banco__dibujo {
       --contorno: 5px;
+      --a-cada-lado: 16px;
 
       max-block-size: calc(var(--alto-de-dibujo) + 1rem - 2px - 2 * var(--contorno));
-      margin: calc(-1 * var(--contorno));
-      padding: var(--contorno);
+      margin: calc(-1 * var(--contorno)) calc(-1 * var(--a-cada-lado));
+      padding: var(--contorno) var(--a-cada-lado);
       overflow: hidden auto;
       overscroll-behavior: auto contain;
       scrollbar-width: none;
@@ -730,6 +732,10 @@
     @container banco (min-width: 28rem) {
       .banco__historias[data-dos] {
         --ancho-del-rotulo: calc((100cqi - var(--pliegue)) / 2);
+      }
+
+      .banco__historias[data-dos] .banco__dibujo {
+        --a-cada-lado: calc(var(--pliegue) / 2);
       }
     }
   }

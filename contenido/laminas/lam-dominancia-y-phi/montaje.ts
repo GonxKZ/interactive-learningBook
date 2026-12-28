@@ -1,7 +1,8 @@
 /**
  * Cada bloque está subido a la bandeja del que lo domina, y en la suya lleva a todos los que domina él. Así el árbol de
  * dominadores son escalones, y la frontera se ve: es adonde lleva una flecha que se baja de una bandeja. Solo hay tres
- * bajadas, cada una con su rampa, y al final de esas flechas es donde hay una φ.
+ * bajadas, cada una con su rampa. La cabecera está además en su propia frontera, porque la flecha del bucle vuelve a ella
+ * sin salir de su bandeja.
  *
  * Una φ tiene una casilla a cada lado, y a cada una le llega la flecha de un bloque.
  */

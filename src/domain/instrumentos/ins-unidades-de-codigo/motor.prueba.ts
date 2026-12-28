@@ -85,7 +85,26 @@ describe('cortar', () => {
     expect(trasCortar(ENTRADA, 10)).toBe(
       'Se piden los 10 primeros. Java y Python dan el texto entero. Rust da `niño 5€`.',
     );
-    expect(trasCortar(ENTRADA, 30)).toBe('Se piden los 30 primeros. Los tres dan el texto entero.');
+  });
+
+  it('si se piden más de las que hay, solo Python da las que tiene', () => {
+    expect(trasCortar(ENTRADA, 11)).toBe(
+      'Se piden los 11 primeros. Java se para, porque solo tiene 10. Python da el texto entero. Rust da `niño 5€ `.',
+    );
+    expect(trasCortar(ENTRADA, 12)).toBe(
+      'Se piden los 12 primeros. Java se para, porque solo tiene 10. Python da el texto entero. Rust se para, porque el byte 12 está dentro de `𝄞`.',
+    );
+    expect(trasCortar('ñ', 2)).toBe(
+      'Se piden los 2 primeros. Java se para, porque solo tiene 1. Python y Rust dan el texto entero.',
+    );
+    const { estado } = motor.reducir(relato(ENTRADA).final, { tipo: 'cortar', hasta: 11 });
+    expect(valores(estado, 'corte')).toEqual(['se para', '`niño 5€ 𝄞`', '`niño 5€ `']);
+    expect(pieza(estado, 'java/corte').explicacion).toBe(
+      'Se le piden 11 y solo tiene 10. Lanza una excepción, `StringIndexOutOfBoundsException`.',
+    );
+    expect(pieza(estado, 'python/corte').explicacion).toBe(
+      'Se le piden 11 y tiene 9. Da las que hay, y no avisa de que faltan.',
+    );
   });
 
   it('se puede cortar por otro sitio las veces que se quiera', () => {

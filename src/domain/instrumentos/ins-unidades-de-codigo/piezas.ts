@@ -2,7 +2,7 @@
 import type { IdPieza } from '../../compartido/identificadores.ts';
 import type { PiezaViva } from '../../laboratorios/nucleo/motor.ts';
 import { numeroEscrito } from '../../texto/numeros.ts';
-import { cortar, esAscii, guardar, LENGUAJES, traeSuUtf8 } from './guardar.ts';
+import { cortar, esAscii, guardar, LENGUAJES, sePara, traeSuUtf8 } from './guardar.ts';
 import type { Guardado, Lenguaje, Letra } from './guardar.ts';
 import {
   alEmpezar,
@@ -110,7 +110,17 @@ const DE_DONDE_SALE: Readonly<Record<Lenguaje, (guardado: Guardado, puntos: read
 };
 
 function alCortar(lenguaje: Lenguaje, puntos: readonly number[], hasta: number): string {
-  const { partida } = cortar(guardar(lenguaje, puntos), hasta);
+  const guardado = guardar(lenguaje, puntos);
+  const corte = cortar(guardado, hasta);
+  const { partida, deMas } = corte;
+  if (deMas) {
+    const { longitud } = guardado;
+    if (!sePara(lenguaje, corte))
+      return `Se le piden ${hasta} y tiene ${longitud}. Da las que hay, y no avisa de que faltan.`;
+    return lenguaje === 'java'
+      ? `Se le piden ${hasta} y solo tiene ${longitud}. Lanza una excepción, \`StringIndexOutOfBoundsException\`.`
+      : `Se le piden ${hasta} y solo tiene ${longitud}. El programa se para y lo dice.`;
+  }
   if (partida === null)
     return lenguaje === 'python'
       ? 'Python cuenta puntos de código, y no puede partir ninguno.'

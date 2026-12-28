@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { cortar, guardar, LENGUAJES, puntosDe } from './guardar.ts';
+import { cortar, guardar, LENGUAJES, puntosDe, sePara } from './guardar.ts';
 import type { Lenguaje } from './guardar.ts';
 
 const ejemplos = new URL('../../../../ejemplos/cadenas-en-java/', import.meta.url);
@@ -91,7 +91,20 @@ describe('cortar', () => {
     expect(corte('rust', 'año', 3)).toEqual([2, null]);
   });
 
-  it('un texto más corto que el corte se queda entero', () => {
-    for (const lenguaje of LENGUAJES) expect(corte(lenguaje, 'año', 20)).toEqual([3, null]);
+  it('si se piden más de las que hay no se parte ninguna, y solo Python sigue adelante', () => {
+    const puntos = puntosDe('año');
+    for (const lenguaje of LENGUAJES) {
+      const guardado = guardar(lenguaje, puntos);
+      expect(cortar(guardado, 20)).toEqual({ enteras: 3, partida: null, deMas: true });
+      expect(cortar(guardado, guardado.longitud).deMas).toBe(false);
+      expect(sePara(lenguaje, cortar(guardado, 20))).toBe(lenguaje !== 'python');
+      expect(sePara(lenguaje, cortar(guardado, guardado.longitud))).toBe(false);
+    }
+  });
+
+  it('media letra para a Rust, y a Java no', () => {
+    const clave = puntosDe('𝄞');
+    expect(sePara('java', cortar(guardar('java', clave), 1))).toBe(false);
+    expect(sePara('rust', cortar(guardar('rust', clave), 1))).toBe(true);
   });
 });

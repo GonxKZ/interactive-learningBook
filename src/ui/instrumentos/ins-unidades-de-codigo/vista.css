@@ -250,10 +250,14 @@
     background: repeating-linear-gradient(-45deg, var(--acento-suave) 0 4px, transparent 4px 8px);
   }
 
-  /* En un teléfono caben justas las nueve filas de la escena. */
+  /* En un teléfono caben justas las nueve filas de la escena, porque la cabecera y el corte van más apretados. */
   @container vista (max-width: 27.99rem) {
     .unidades {
-      gap: var(--e1);
+      gap: 0.1875rem;
+    }
+
+    .unidades__lenguaje {
+      line-height: 0.875rem;
     }
 
     /* El margen de la lista, donde se dibuja el contorno de lo tocado, no le quita sitio al rótulo. */
@@ -264,7 +268,7 @@
 
     .unidades__respuestas > .unidades__fila[data-cual='corte'] {
       min-block-size: 2rem;
-      line-height: 1rem;
+      line-height: 0.9375rem;
     }
   }
 

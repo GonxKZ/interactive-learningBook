@@ -1,6 +1,6 @@
 /** Lo que se lee: cómo se llama cada letra, qué pasa cuando llega y qué queda al cortar. */
 import { numeroEscrito } from '../../texto/numeros.ts';
-import { cortar, guardar, LENGUAJES, puntosDe } from './guardar.ts';
+import { cortar, guardar, LENGUAJES, puntosDe, sePara } from './guardar.ts';
 import type { Lenguaje } from './guardar.ts';
 
 export const MAXIMO_DE_LETRAS = 16;
@@ -70,37 +70,43 @@ export function contarLetra(antes: readonly number[], punto: number): string {
 
 /** Lo que da cada uno al pedirle las primeras posiciones. `null` si se para con un error. */
 export function loQueDa(lenguaje: Lenguaje, puntos: readonly number[], hasta: number): string | null {
-  const { enteras, partida } = cortar(guardar(lenguaje, puntos), hasta);
-  if (partida !== null && lenguaje === 'rust') return null;
+  const corte = cortar(guardar(lenguaje, puntos), hasta);
+  if (sePara(lenguaje, corte)) return null;
   // Media letra no es ningún carácter, y al escribirla sale una interrogación.
-  return escribir(puntos.slice(0, enteras)) + (partida === null ? '' : '?');
+  return escribir(puntos.slice(0, corte.enteras)) + (corte.partida === null ? '' : '?');
 }
 
 const LOS_TRES = LENGUAJES.length;
 
 export function contarCorte(puntos: readonly number[], hasta: number): string {
   const iguales = new Map<string, Lenguaje[]>();
-  const partidas: string[] = [];
+  const aparte = new Map<Lenguaje, string>();
   for (const lenguaje of LENGUAJES) {
-    const { enteras, partida } = cortar(guardar(lenguaje, puntos), hasta);
-    if (partida === null) {
+    const guardado = guardar(lenguaje, puntos);
+    const corte = cortar(guardado, hasta);
+    const { enteras, partida } = corte;
+    const quien = NOMBRES[lenguaje];
+    if (partida !== null) {
+      const cual = nombrar(puntos[partida] ?? 0);
+      aparte.set(
+        lenguaje,
+        sePara(lenguaje, corte)
+          ? `${quien} se para, porque el byte ${hasta} está dentro de ${cual}.`
+          : `${quien} parte ${cual} y sigue.`,
+      );
+    } else if (sePara(lenguaje, corte)) {
+      aparte.set(lenguaje, `${quien} se para, porque solo tiene ${guardado.longitud}.`);
+    } else {
       const da = enteras === puntos.length ? 'el texto entero' : enCodigo(escribir(puntos.slice(0, enteras)));
       iguales.set(da, [...(iguales.get(da) ?? []), lenguaje]);
-      continue;
     }
-    const cual = nombrar(puntos[partida] ?? 0);
-    partidas.push(
-      lenguaje === 'java'
-        ? `Java parte ${cual} y sigue.`
-        : `Rust se para, porque el byte ${hasta} está dentro de ${cual}.`,
-    );
   }
   const dan = [...iguales].map(([da, quienes]) => {
     if (quienes.length === LOS_TRES) return `Los tres dan ${da}.`;
     return `${quienes.map((lenguaje) => NOMBRES[lenguaje]).join(' y ')} ${quienes.length === 1 ? 'da' : 'dan'} ${da}.`;
   });
   const pide = hasta === 1 ? 'Se pide el primero.' : `Se piden los ${hasta} primeros.`;
-  const java = partidas.filter((frase) => frase.startsWith('Java'));
-  const rust = partidas.filter((frase) => !frase.startsWith('Java'));
-  return [pide, ...java, ...dan, ...rust].join(' ');
+  return [pide, aparte.get('java'), ...dan, aparte.get('rust')]
+    .filter((frase) => frase !== undefined)
+    .join(' ');
 }

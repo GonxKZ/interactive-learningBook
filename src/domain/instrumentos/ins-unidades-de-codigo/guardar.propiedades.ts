@@ -38,7 +38,7 @@ test.prop([texto, fc.nat({ max: 40 })])('el corte es el que hacen los propios le
     if (partida === null) expect(delante).toBe(Math.min(hasta, guardado.longitud));
     else expect(delante).toBeLessThan(hasta);
   }
-  // Como el de Java, el `slice` de JavaScript cuenta unidades de 16 bits.
+  // El `slice` de JavaScript cuenta unidades de 16 bits, como el `substring` de Java. Si se le piden de más, da las que hay.
   const { enteras, partida } = cortar(guardar('java', puntos), hasta);
   const suyo = puntosDe(cual.slice(0, hasta));
   expect(suyo).toHaveLength(enteras + (partida === null ? 0 : 1));

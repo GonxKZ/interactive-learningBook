@@ -31,6 +31,8 @@ export interface Corte {
   readonly enteras: number;
   /** Qué letra ha quedado a medias, si el corte cae dentro de una. */
   readonly partida: number | null;
+  /** Se han pedido más posiciones de las que tiene. */
+  readonly deMas: boolean;
 }
 
 export const puntosDe = (texto: string): readonly number[] =>
@@ -110,9 +112,17 @@ export function guardar(lenguaje: Lenguaje, puntos: readonly number[]): Guardado
   return { ancho, letras, longitud, bytes, total: total(bytes, puntos, ancho) };
 }
 
-/** Lo que queda al pedir las primeras `hasta` posiciones. Si el texto tiene menos, se queda como está. */
-export function cortar({ letras }: Pick<Guardado, 'letras'>, hasta: number): Corte {
+/** Lo que queda al pedir las primeras `hasta` posiciones. */
+export function cortar({ letras, longitud }: Pick<Guardado, 'letras' | 'longitud'>, hasta: number): Corte {
   const enteras = letras.filter(({ posicion, unidades }) => posicion + unidades.length <= hasta).length;
   const siguiente = letras[enteras];
-  return { enteras, partida: siguiente !== undefined && siguiente.posicion < hasta ? enteras : null };
+  return {
+    enteras,
+    partida: siguiente !== undefined && siguiente.posicion < hasta ? enteras : null,
+    deMas: hasta > longitud,
+  };
 }
+
+/** Si el programa se para. Java parte una letra sin decir nada, y Python da las que haya aunque se le pidan más. */
+export const sePara = (lenguaje: Lenguaje, { partida, deMas }: Corte): boolean =>
+  (lenguaje === 'rust' && partida !== null) || (lenguaje !== 'python' && deMas);

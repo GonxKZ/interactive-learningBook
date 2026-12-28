@@ -114,7 +114,7 @@ function deducido(estado: Estado): string {
   return cuales > 3 ? `${cuales} líneas` : (motor.examinar(estado, 'deduccion')?.valor ?? '');
 }
 
-function Vista({ estado, sucesos, paso, pieza, relacion, actuar }: Props) {
+function Vista({ estado, sucesos, medio, paso, pieza, relacion, actuar }: Props) {
   const { fase, medidas, umbral } = estado;
   const raya: Medidas = { '--umbral': umbral / topeDe(estado) };
   return (
@@ -123,7 +123,7 @@ function Vista({ estado, sucesos, paso, pieza, relacion, actuar }: Props) {
       <div className="huella-quienes">
         <div className="huella-victima" data-lee={fase === 'leida' ? '' : undefined} {...pieza('victima')}>
           <b>La víctima</b>
-          <span data-valor>{fase === 'leida' ? 'ha leído' : 'en espera'}</span>
+          <span data-valor>{fase === 'leida' ? 'ha leído una' : 'en espera'}</span>
         </div>
         <Reloj estado={estado} sucesos={sucesos} pieza={pieza} />
         <i
@@ -138,7 +138,12 @@ function Vista({ estado, sucesos, paso, pieza, relacion, actuar }: Props) {
         ))}
       </div>
       <p className="huella-raya">
-        <i aria-hidden /> {umbral} ciclos. Por debajo, ya estaba en la caché.
+        <span>
+          <i aria-hidden /> {umbral} ciclos. Por debajo, ya estaba en la caché.
+        </span>
+        {medio === 'pantalla' && (
+          <span data-ahora={actuar === null ? undefined : ''}>Toca una línea y mídela</span>
+        )}
       </p>
       <Valores
         valores={[{ id: 'deduccion', nombre: 'Se deduce', valor: deducido(estado) }]}

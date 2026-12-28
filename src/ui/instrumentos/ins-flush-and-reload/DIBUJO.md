@@ -7,7 +7,7 @@ Dieciséis columnas, una por línea, con la altura de lo que ha tardado en leers
 | Qué | Pieza | Cómo se dibuja |
 |---|---|---|
 | Los tres pasos | | Vaciar, que lea y medir, numerados. Lleno, el que ya está dado |
-| La víctima | `victima` | Una caja con una flecha que baja a las líneas y no llega a ninguna |
+| La víctima | `victima` | Una caja con una flecha que acaba en el borde que rodea las dieciséis líneas. No señala ninguna |
 | El reloj | `reloj` | Media esfera. El trozo pintado es el de las lecturas rápidas, y la aguja está en la última que se ha medido |
 | Una línea | `linea/0` a `linea/15` | Su columna, con los ciclos encima y el número debajo. Llena si ha sido rápida, rayada si ha sido lenta y tachada si ya se había medido |
 | El umbral | | Una raya de puntos a la altura de los 680 ciclos |
@@ -21,7 +21,7 @@ La línea que lee la víctima. El dibujo sabe lo mismo que quien mide, porque el
 
 ## Lo que se toca
 
-Tocando una línea se mide, y si ya estaba medida sale tachada. Con varias rondas hay un botón para pasar a la siguiente sin medirlas todas.
+Tocando una línea se mide, y lo dice un renglón debajo de ellas. Si ya estaba medida sale tachada. Con varias rondas hay un botón para pasar a la siguiente sin medirlas todas.
 
 ## El movimiento
 

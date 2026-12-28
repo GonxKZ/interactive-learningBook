@@ -256,39 +256,6 @@ function alVolver(vista: Vista): Hecho {
   };
 }
 
-/** Lo que merece un paso de lo que acaba de hacer la máquina, o `null` si se puede seguir. */
-function loVisto(vista: Vista): Hecho | null {
-  const { ahora, detalle, preparado } = vista;
-  switch (detalle.nombre) {
-    case 'LLAMA':
-      return ahora.marcos.length > vista.antes.marcos.length ? alLlamar(vista) : null;
-    case 'DEVUELVE':
-      return alVolver(vista);
-    case 'CLAUSURA':
-      return alCrear(vista);
-    case 'LOCAL_GUARDA': {
-      const nodo = preparado.nodo(detalle.nodo);
-      // El contador de un `para` lo cambia el propio bucle, y el programa no lo ve.
-      return nodo.clase === 'asignacion' ? alCambiar(vista, null) : null;
-    }
-    case 'CAPTURA_GUARDA':
-      return alCambiar(vista, capturaDe(vista));
-    case 'CIERRA_CAPTURA': {
-      const muda = mudadas(vista);
-      return muda.length === 0 ? null : { tipo: 'sale', muda };
-    }
-    case 'NATIVA':
-      if (ahora.salida.length > vista.antes.salida.length)
-        return { tipo: 'escribe', texto: ahora.salida.at(-1) ?? '' };
-      break;
-    default:
-  }
-  const nueva = recienNacida(vista);
-  return nueva === null
-    ? null
-    : { tipo: 'nace', nombre: nueva.variable.nombre, ranura: nueva.lugar, valor: nueva.valor };
-}
-
 /** El lugar que ocupa una variable entre las que se llevó la función que la usa. */
 function capturaDe({ antes, detalle, preparado }: Vista): number {
   const nombre = sinMarcas(detalle.glosa);
@@ -299,6 +266,37 @@ function capturaDe({ antes, detalle, preparado }: Vista): number {
     capturas.findIndex((captura) => captura.nombre === nombre),
   );
 }
+
+function alNacer(vista: Vista): Hecho | null {
+  const nueva = recienNacida(vista);
+  return nueva === null
+    ? null
+    : { tipo: 'nace', nombre: nueva.variable.nombre, ranura: nueva.lugar, valor: nueva.valor };
+}
+
+function alSalir(vista: Vista): Hecho | null {
+  const muda = mudadas(vista);
+  return muda.length === 0 ? null : { tipo: 'sale', muda };
+}
+
+/** Lo que se cuenta de cada instrucción. De las que no están solo importa si dejan una variable nueva. */
+const LO_QUE_CUENTA: Readonly<Partial<Record<Vista['detalle']['nombre'], (vista: Vista) => Hecho | null>>> = {
+  LLAMA: (vista) => (vista.ahora.marcos.length > vista.antes.marcos.length ? alLlamar(vista) : null),
+  DEVUELVE: alVolver,
+  CLAUSURA: alCrear,
+  // El contador de un `para` lo cambia el propio bucle, y el programa no lo ve.
+  LOCAL_GUARDA: (vista) =>
+    vista.preparado.nodo(vista.detalle.nodo).clase === 'asignacion' ? alCambiar(vista, null) : null,
+  CAPTURA_GUARDA: (vista) => alCambiar(vista, capturaDe(vista)),
+  CIERRA_CAPTURA: alSalir,
+  NATIVA: (vista) =>
+    vista.ahora.salida.length > vista.antes.salida.length
+      ? { tipo: 'escribe', texto: vista.ahora.salida.at(-1) ?? '' }
+      : alNacer(vista),
+};
+
+/** Lo que merece un paso de lo que acaba de hacer la máquina, o `null` si se puede seguir. */
+const loVisto = (vista: Vista): Hecho | null => (LO_QUE_CUENTA[vista.detalle.nombre] ?? alNacer)(vista);
 
 function nombresTras({ ahora, nombres }: Vista, hecho: Hecho | null): readonly string[] {
   if (hecho?.tipo !== 'crea') return nombres;

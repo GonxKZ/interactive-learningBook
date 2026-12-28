@@ -1,0 +1,199 @@
+@import '../formas/formas.css';
+
+@layer componentes {
+  .historia {
+    --nombre: 2.375rem;
+    --fila: max(1.625rem, var(--dedo));
+
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    /* Con la letra al doble en un teléfono no caben ocho sitios, y se desliza todo junto. */
+    min-inline-size: 13.5rem;
+    font-size: var(--letra-chica);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.2;
+  }
+
+  .historia ul,
+  .historia ol {
+    list-style: none;
+  }
+
+  .historia li {
+    margin-block: 0;
+  }
+
+  /* — Lo que vio cada uno —————————————————————————————————————————————————————— */
+
+  .historia__gente {
+    display: grid;
+    grid-template-columns: var(--nombre) minmax(0, 1fr);
+  }
+
+  .historia__gente > ul {
+    margin: 0;
+    padding: 0;
+  }
+
+  .historia__gente li {
+    display: grid;
+    align-items: center;
+    block-size: var(--fila);
+    font-size: var(--cuerpo-rotulo);
+  }
+
+  .historia__gente > div {
+    position: relative;
+    /* El hueco por el que se abren los hilos. Mide lo que dice `HUECO` en `trazado.ts`. */
+    padding-block-end: calc(0.9 * var(--fila));
+  }
+
+  .historia__gente p {
+    position: relative;
+    block-size: var(--fila);
+    border-block-end: var(--trazo) solid var(--linea);
+  }
+
+  .historia__barra {
+    position: absolute;
+    inset-block: 0.125rem;
+    inset-inline-start: calc(100% * var(--desde));
+    display: grid;
+    box-sizing: border-box;
+    inline-size: calc(100% * var(--dura));
+    place-items: center;
+    border: var(--trazo-firme) solid var(--acento);
+    border-radius: 0.25rem;
+    background: var(--papel-elevado);
+    font-family: var(--letra-codigo);
+    white-space: nowrap;
+  }
+
+  /* Escribir va lleno y leer vacío, aquí y en el orden. */
+  .historia__barra[data-que='escribe'] {
+    background: var(--acento);
+    color: var(--sobre-acento);
+  }
+
+  .historia__barra:is([data-va='va-detras'], [data-va='sobra']) {
+    border-color: var(--linea-firme);
+    background: var(--papel-hundido);
+    color: var(--tinta-secundaria);
+  }
+
+  .historia__barra[data-va='descartada'] {
+    border-style: dashed;
+    border-color: var(--tinta-secundaria);
+    background: var(--papel-elevado);
+    color: var(--tinta-secundaria);
+    text-decoration: line-through;
+  }
+
+  /* Los hilos van por encima de las barras, y no estorban para tocarlas. */
+  .historia__gente svg {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    fill: none;
+    pointer-events: none;
+    stroke: var(--tinta);
+    stroke-width: 1.25;
+  }
+
+  .historia__gente path {
+    vector-effect: non-scaling-stroke;
+  }
+
+  .historia__gente path[data-sin-reloj] {
+    stroke-dasharray: 4 2;
+  }
+
+  /* — El orden y la copia —————————————————————————————————————————————————————— */
+
+  .historia__orden,
+  .historia__copia > p {
+    display: grid;
+    align-items: center;
+  }
+
+  .historia__orden {
+    grid-template-columns: var(--nombre) minmax(0, 1fr);
+  }
+
+  .historia__orden > span,
+  .historia__copia span {
+    color: var(--tinta-secundaria);
+    white-space: nowrap;
+  }
+
+  .historia__orden > ol {
+    display: grid;
+    grid-template-columns: repeat(var(--caben), minmax(0, 1fr));
+  }
+
+  .historia__orden li {
+    display: grid;
+    box-sizing: border-box;
+    block-size: 2rem;
+    place-content: center;
+    justify-items: center;
+    margin-inline: 1px;
+    border: var(--trazo-firme) solid var(--acento);
+    border-radius: 0.25rem;
+    background: var(--papel-elevado);
+    font-family: var(--letra-codigo);
+    line-height: 0.8125rem;
+    white-space: nowrap;
+  }
+
+  .historia__orden small {
+    font-family: var(--letra-interfaz);
+    font-size: inherit;
+  }
+
+  .historia__orden li[data-que='escribe'] {
+    background: var(--acento);
+    color: var(--sobre-acento);
+  }
+
+  .historia__orden li[data-vacio] {
+    border: var(--trazo) dashed var(--linea-firme);
+    background: none;
+    color: var(--tinta-secundaria);
+  }
+
+  .historia__copia {
+    display: grid;
+    padding-block-start: 0.25rem;
+  }
+
+  .historia__copia > p {
+    grid-template-columns: var(--nombre) repeat(var(--caben), minmax(0, 1fr));
+    block-size: 1.125rem;
+  }
+
+  .historia__copia b {
+    color: var(--tinta);
+    font-weight: inherit;
+  }
+
+  .historia__copia i {
+    color: var(--tinta-secundaria);
+    font-style: normal;
+    text-align: center;
+  }
+
+  .historia__cuentas {
+    display: flex;
+    min-block-size: var(--dedo);
+    align-items: end;
+    justify-content: space-between;
+    color: var(--tinta-secundaria);
+  }
+
+  .historia__copia i[data-cambia] {
+    color: var(--tinta);
+    font-weight: 700;
+  }
+}

@@ -197,8 +197,9 @@
     translate: -50%;
   }
 
+  /* Pegada a la puerta: más abajo pisaría el hilo que pasa por debajo. */
   .reparto__no {
-    inset-block-start: 0.75rem;
+    inset-block-start: 0.4375rem;
     inline-size: 0.875rem;
     fill: none;
     stroke: var(--tinta);

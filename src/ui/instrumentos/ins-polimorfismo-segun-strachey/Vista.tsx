@@ -149,7 +149,7 @@ function Hilos({
           if (llamada === null) return null;
           const x = centro(columna, caminos.length);
           const comun = { 'data-ultima': ultima ? '' : undefined };
-          if (trozo === null) return <path key={dato} d={`M${x} 0V0.2`} {...comun} />;
+          if (trozo === null) return <path key={dato} d={`M${x} 0V0.14`} {...comun} />;
           const hasta = centro(trozo, trozos.length);
           const cual = usados.indexOf(trozos[trozo]?.cuerpo ?? '') + 1;
           return (

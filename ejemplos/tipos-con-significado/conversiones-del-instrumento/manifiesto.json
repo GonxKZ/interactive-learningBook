@@ -1,0 +1,20 @@
+{
+  "id": "tipos-con-significado/conversiones-del-instrumento",
+  "titulo": "Qué duraciones se convierten solas y hacia dónde corta cada función",
+  "archivos": ["conversiones.cpp"],
+  "pasos": [
+    {
+      "id": "gcc",
+      "titulo": "Con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra conversiones.cpp -o p && ./p",
+      "espera": { "clase": "exito", "salida": { "contiene": "-1500 ms a s: -1 -2 -2 -1" } }
+    },
+    {
+      "id": "clang",
+      "titulo": "Con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra conversiones.cpp -o p && ./p",
+      "espera": { "clase": "exito", "salida": { "contiene": "-1500 ms a s: -1 -2 -2 -1" } }
+    }
+  ],
+  "determinista": true
+}

@@ -26,11 +26,11 @@ const valorDe = (estado: Estado, id: string): string | undefined => motor.examin
 describe('los primeros, uno a uno', () => {
   const { dicho } = dar(PASAN, 6);
 
-  it('cada uno va a su registro, y se apunta uno más que sus ceros', () => {
+  it('cada uno va a su registro, y se apuntan los bits que hay hasta su primer uno', () => {
     expect(dicho.slice(0, 3)).toEqual([
-      'Va al registro 4 y trae un cero. Estaba vacío y se apunta un 2.',
-      'Va al registro 10 y trae 4 ceros. Estaba vacío y se apunta un 5.',
-      'Va al registro 11 y no trae ningún cero. Estaba vacío y se apunta un 1.',
+      'Va al registro 4 y hay 2 bits hasta el primer uno. Estaba vacío y se apunta un 2.',
+      'Va al registro 10 y hay 5 bits hasta el primer uno. Estaba vacío y se apunta un 5.',
+      'Va al registro 11 y el primer bit ya es un uno. Estaba vacío y se apunta un 1.',
     ]);
   });
 
@@ -42,9 +42,9 @@ describe('los primeros, uno a uno', () => {
   });
 
   it('en un registro que ya tenía algo solo se apunta si es más', () => {
-    expect(dicho[4]).toBe('Va al registro 11 y trae 4 ceros. Había un 1 y se apunta un 5.');
+    expect(dicho[4]).toBe('Va al registro 11 y hay 5 bits hasta el primer uno. Había un 1 y se apunta un 5.');
     expect(dicho[5]).toBe(
-      'Va al registro 11 y no trae ningún cero. Le tocaría un 1, pero había un 5 y se queda.',
+      'Va al registro 11 y el primer bit ya es un uno. Le tocaría un 1, pero había un 5 y se queda.',
     );
   });
 });

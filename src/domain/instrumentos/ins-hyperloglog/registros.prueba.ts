@@ -58,8 +58,8 @@ describe('la estimación', () => {
   });
 
   it.each([
-    { bits: 4, tipico: 0.26 },
-    { bits: 6, tipico: 0.13 },
+    { bits: 4, tipico: 0.2765 },
+    { bits: 6, tipico: 0.13175 },
   ])('con 2^$bits registros se equivoca más o menos lo que dice la fórmula', ({ bits, tipico }) => {
     const errores = numeros(150).map(
       (grupo) => estimar(pasan(vacios(bits), numeros(2000, grupo * 1_000_003))) / 2000 - 1,

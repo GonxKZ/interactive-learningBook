@@ -55,5 +55,14 @@ export function estimar(registros: Registros): number {
   return estimacion <= 2.5 * m && quedanVacios > 0 ? m * Math.log(m / quedanVacios) : estimacion;
 }
 
+/** La constante del error, con las que da el artículo para los tamaños pequeños. */
+const delError = (cuantos: number): number =>
+  new Map([
+    [16, 1.106],
+    [32, 1.07],
+    [64, 1.054],
+    [128, 1.046],
+  ]).get(cuantos) ?? 1.039;
+
 /** Lo que se aparta de media, en tanto por uno. */
-export const errorTipico = (registros: number): number => 1.04 / Math.sqrt(registros);
+export const errorTipico = (registros: number): number => delError(registros) / Math.sqrt(registros);

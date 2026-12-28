@@ -3,6 +3,7 @@ import type { Mesa } from '#dominio/laboratorios/nucleo/motor.ts';
 import { numeroEscrito } from '#dominio/texto/numeros.ts';
 import { loQueDice, motor, porCiento } from './motor.ts';
 import type { Accion, Suceso } from './motor.ts';
+import { errorTipico } from './registros.ts';
 import { losDosDias, registrosDe, tipicoDe } from './visitas.ts';
 import type { Configuracion, Estado } from './visitas.ts';
 
@@ -77,7 +78,7 @@ export const mesaDeRegistros: Mesa<Configuracion, Estado, Accion, Suceso> = {
           return veces > 3 ? 1 : veces > 1.4 ? 0 : 2;
         },
         explicacion: ([pocos, muchos]) =>
-          `En estos veinte grupos, el error típico es un ${porCiento(tipicoDe(pocos.estado))} con 16 y un ${porCiento(tipicoDe(muchos.estado))} con 64. Baja con la raíz de los registros, y la raíz de cuatro es dos.`,
+          `En estos veinte grupos, el error típico sale de un ${porCiento(tipicoDe(pocos.estado))} con 16 registros y de un ${porCiento(tipicoDe(muchos.estado))} con 64. La fórmula da un ${porCiento(errorTipico(16))} y un ${porCiento(errorTipico(64))}. Baja con la raíz de los registros, y la raíz de cuatro es dos.`,
       },
       fotogramas: [1, 8, 20],
     },

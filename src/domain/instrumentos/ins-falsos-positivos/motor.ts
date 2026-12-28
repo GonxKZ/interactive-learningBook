@@ -131,7 +131,7 @@ function explicarLoLleno(estado: Estado): string {
   const lleno = llenoDe(estado);
   const cola =
     lleno < 45
-      ? 'Está más vacío de la cuenta. Cabrían más pruebas en cada clave.'
+      ? 'Está más vacío de la cuenta. Cabrían más sitios por clave.'
       : lleno > 55
         ? 'Pasa de la mitad, y cada bit que se mira dice menos.'
         : 'Es más o menos la mitad, que es cuando menos falla. Mirar un bit es como tirar una moneda.';

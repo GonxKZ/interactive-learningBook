@@ -1,11 +1,11 @@
 /**
- * Cada registro es una columna con los ceros que tiene apuntados, uno encima de otro. Se ve subir la que toca, y al juntar
+ * Cada registro es una columna con lo que tiene apuntado, un cuadrito por bit. Se ve subir la que toca, y al juntar
  * dos días van las dos al lado y se queda la más alta. Con los grupos, cada cuenta es un punto según lo que se aparte.
  */
 import { mesaDeRegistros } from '#dominio/instrumentos/ins-hyperloglog/instrumento.ts';
 import {
-  conCeros,
   errorEscrito,
+  hastaElUno,
   idDeRegistro,
   loQueDice,
   porCiento,
@@ -116,19 +116,19 @@ function Hash({ estado, pieza }: Con) {
   const hash = quien === null ? null : hashDe(quien);
   const escrito = hash === null ? '·'.repeat(BITS_DEL_HASH) : hash.toString(2).padStart(BITS_DEL_HASH, '0');
   const leido = hash === null ? null : leer(hash, bits);
-  const hastaElUno = leido === null ? 0 : leido.ceros + 1;
+  const importan = leido === null ? 0 : leido.ceros + 1;
   const dicho =
     leido === null
       ? hechos === 0
         ? 'nadie todavía'
         : 'muchos a la vez'
-      : `al registro ${String(leido.registro)}, ${conCeros(leido.ceros)}`;
+      : `al registro ${String(leido.registro)}: ${hastaElUno(leido.ceros)}`;
   return (
     <p className="contar__hash" data-leido={si(leido !== null)} {...pieza('hash')}>
       <span aria-hidden="true">
         <i data-dice="registro">{escrito.slice(0, bits)}</i>
-        <i data-dice="ceros">{escrito.slice(bits, bits + hastaElUno)}</i>
-        <i>{escrito.slice(bits + hastaElUno)}</i>
+        <i data-dice="ceros">{escrito.slice(bits, bits + importan)}</i>
+        <i>{escrito.slice(bits + importan)}</i>
       </span>
       <b data-valor>{dicho}</b>
     </p>

@@ -58,12 +58,11 @@ const deMasODeMenos = (error: number): string => {
   const entero = Math.round(100 * error);
   return entero === 0 ? 'clavado' : `un ${porCiento(Math.abs(error))} de ${entero > 0 ? 'más' : 'menos'}`;
 };
-const enCeros = (cuantos: number): string =>
-  cuantos === 0 ? 'ningún cero' : cuantos === 1 ? 'un cero' : `${String(cuantos)} ceros`;
+const enCeros = (cuantos: number): string => (cuantos === 1 ? 'un cero' : `${String(cuantos)} ceros`);
 
-/** «Con cuatro ceros», y si no trae ninguno, «sin ceros». */
-export const conCeros = (cuantos: number): string =>
-  cuantos === 0 ? 'sin ceros' : `con ${enCeros(cuantos)}`;
+/** «5 bits hasta el primer uno», contándolo: es lo que se apunta. */
+export const hastaElUno = (ceros: number): string =>
+  ceros === 0 ? 'el primer bit ya es un uno' : `${String(ceros + 1)} bits hasta el primer uno`;
 
 export const idDeRegistro = (cual: number): IdPieza => `registro-${String(cual)}`;
 
@@ -118,9 +117,9 @@ function decirHash(estado: Estado): Dicho {
   const { registro, ceros } = leer(hashDe(quien), estado.bits);
   return {
     nombre,
-    valor: `al ${String(registro)}, ${conCeros(ceros)}`,
+    valor: `al ${String(registro)}: ${hastaElUno(ceros)}`,
     explicacion:
-      'Los cuatro primeros bits dicen a qué registro va. De los demás solo importa cuántos ceros hay antes del primer uno.',
+      'Los cuatro primeros bits dicen a qué registro va. De los demás solo importa cuántos hay hasta el primer uno, contándolo a él. Eso es lo que se apunta.',
   };
 }
 
@@ -255,7 +254,7 @@ function narrar(suceso: Suceso): string {
   switch (suceso.tipo) {
     case 'pasa': {
       const { registro, ceros, habia, vuelve } = suceso;
-      const trae = `al registro ${String(registro)} y ${ceros === 0 ? 'no trae' : 'trae'} ${enCeros(ceros)}`;
+      const trae = `al registro ${String(registro)} y ${ceros === 0 ? '' : 'hay '}${hastaElUno(ceros)}`;
       if (vuelve)
         return `Vuelve uno que ya había pasado. Su hash es el mismo, va otra vez ${trae}, y no cambia nada.`;
       const apunta = ceros + 1;

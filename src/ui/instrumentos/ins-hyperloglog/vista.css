@@ -45,6 +45,11 @@
     font-style: normal;
   }
 
+  /* Un poco de aire entre los trozos: sin él, el primer uno parece otro bit del registro. */
+  .contar__hash i[data-dice] {
+    margin-inline-end: 0.4ch;
+  }
+
   .contar__hash[data-leido] i[data-dice] {
     color: var(--tinta);
     font-weight: 600;

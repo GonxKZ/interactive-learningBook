@@ -129,12 +129,17 @@ export class Pase {
     this.seguir();
   }
 
-  /** La coge con la mano. Lo que devuelve la gira según se mueve el dedo, en píxeles. */
+  /**
+   * La coge con la mano. Lo que devuelve la gira según se mueve el dedo, en píxeles, hasta que la película se recoja: con
+   * el dedo todavía puesto, la siguiente empezaría girada.
+   */
   coger(): (dx: number, dy: number) => void {
     const { gira, sube } = this.giro;
+    const { recogidas } = this;
     this.callar();
     this.enLaMano = true;
     return (dx, dy) => {
+      if (recogidas !== this.recogidas) return;
       this.giro = {
         gira: limitar(gira - dx * GRADOS_POR_PIXEL, -TOPE.gira, TOPE.gira),
         sube: limitar(sube + dy * GRADOS_POR_PIXEL, -TOPE.sube, TOPE.sube),
@@ -323,6 +328,7 @@ export class Pase {
     this.hacia = null;
     this.enElPerfil = false;
     this.corre = false;
+    this.enLaMano = false;
     this.t = 0;
     this.antes = 0;
     this.giro = DE_FRENTE;

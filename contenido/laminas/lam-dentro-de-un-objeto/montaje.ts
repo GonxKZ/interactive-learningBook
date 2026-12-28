@@ -6,7 +6,7 @@
 import type { EstadoDelPaso } from '#dominio/montaje/contrato.ts';
 import { caja, conCamara, flecha, letra, pasosDe, tarjeta } from '#dominio/montaje/formas.ts';
 import type { Mas } from '#dominio/montaje/formas.ts';
-import type { Montaje, Solido, V3 } from '#dominio/montaje/montaje.ts';
+import type { Impreso, Montaje, Solido, V3 } from '#dominio/montaje/montaje.ts';
 
 type Camino =
   | 'cabecera-tabla'
@@ -76,6 +76,13 @@ type Seccion = keyof typeof SECCIONES;
 const TABLA = { desde: 832, entradas: 12, mide: 64 } as const;
 const entradaX = (n: number): number => byteX(TABLA.desde + (n + 0.5) * TABLA.mide);
 
+/** El nombre de una sección en su trozo de la tira, si cabe. */
+const conNombre = (pieza: string, bytes: number): readonly Impreso[] => {
+  const nombre = PLIEGOS.find((uno) => uno.pieza === pieza)?.rotulo;
+  const cabe = (bytes / TOTAL) * LARGO > (nombre?.length ?? 0) * CUERPO * 0.5;
+  return nombre === undefined || !cabe ? [] : [letra(nombre, CUERPO)];
+};
+
 function tira({ mira, lee = [] }: Estado): readonly Solido[] {
   const mas: Mas = { aparte: [0, 1, 0], turno: 0.1 };
   const trozo = (id: string, pieza: string, desde: number, mide: number, resto: Mas): Solido =>
@@ -97,6 +104,7 @@ function tira({ mira, lee = [] }: Estado): readonly Solido[] {
         trozo(`trozo-${String(desde)}`, pieza, desde, mide, {
           luz: mira.includes(pieza) ? 1 : 0,
           tono: i % 2 === 0 ? 0 : -0.16,
+          impresos: conNombre(pieza, mide),
         }),
       ),
     ),
@@ -112,87 +120,120 @@ function tira({ mira, lee = [] }: Estado): readonly Solido[] {
 
 /* — Los pliegos ——————————————————————————————————————————————————————————————————— */
 
+/** El nombre de cada columna y lo que mide. */
+type Columna = readonly [titulo: string, ancho: number];
 interface Renglon {
   readonly id: string;
   readonly pieza: string;
-  readonly texto: string;
-  /** Los cuatro bytes a cero, que son un hueco en el papel. */
-  readonly hueco?: boolean;
+  /** Lo que pone en cada columna. */
+  readonly dice: readonly string[];
 }
 interface Pliego {
   readonly pieza: Seccion;
   readonly rotulo: string;
-  readonly ancho: number;
+  readonly columnas: readonly Columna[];
+  /** Si detrás de cada renglón van los cuatro bytes de una dirección. */
+  readonly conHueco?: boolean;
   readonly renglones: readonly Renglon[];
 }
-const renglones = (pieza: string, id: string, textos: readonly string[]): readonly Renglon[] =>
-  textos.map((texto, i) => ({ id: `${id}-${String(i)}`, pieza, texto }));
+const renglones = (pieza: string, id: string, textos: readonly (readonly string[])[]): readonly Renglon[] =>
+  textos.map((dice, i) => ({ id: `${id}-${String(i)}`, pieza, dice }));
 const PLIEGOS: readonly Pliego[] = [
   {
     pieza: 'codigo',
     rotulo: '.text',
-    ancho: 13.2,
+    columnas: [['bytes', 7.4]],
+    conHueco: true,
     renglones: [
-      { id: 'orden-0', pieza: 'codigo/avanza', texto: 'f3 0f 10 0d', hueco: true },
-      { id: 'orden-1', pieza: 'codigo/avanza', texto: 'f3 0f 59 0d', hueco: true },
-      { id: 'orden-2', pieza: 'codigo/avanza', texto: 'ff 05', hueco: true },
-      { id: 'orden-3', pieza: 'codigo/rapidez', texto: 'e9', hueco: true },
+      { id: 'orden-0', pieza: 'codigo/avanza', dice: ['f3 0f 10 0d'] },
+      { id: 'orden-1', pieza: 'codigo/avanza', dice: ['f3 0f 59 0d'] },
+      { id: 'orden-2', pieza: 'codigo/avanza', dice: ['ff 05'] },
+      { id: 'orden-3', pieza: 'codigo/rapidez', dice: ['e9'] },
     ],
   },
   {
     pieza: 'constantes',
     rotulo: '.rodata',
-    ancho: 6.6,
-    renglones: renglones('constantes', 'constante', ['−9,8', '−0,9']),
+    columnas: [['número', 5.4]],
+    renglones: renglones('constantes', 'constante', [['−9,8'], ['−0,9']]),
   },
   {
     pieza: 'simbolos',
     rotulo: '.symtab',
-    ancho: 9.4,
+    columnas: [
+      ['n.º', 2.4],
+      ['sección', 4.6],
+      ['byte', 2.9],
+    ],
     renglones: [
-      { id: 'simbolo-5', pieza: 'simbolos/definidos', texto: '5 .text 0' },
-      { id: 'simbolo-6', pieza: 'simbolos/definidos', texto: '6 .bss 0' },
-      { id: 'simbolo-7', pieza: 'simbolos/definidos', texto: '7 .text 70' },
-      { id: 'simbolo-8', pieza: 'simbolos/hypotf', texto: '8 0 0' },
+      { id: 'simbolo-5', pieza: 'simbolos/definidos', dice: ['5', '.text', '0'] },
+      { id: 'simbolo-6', pieza: 'simbolos/definidos', dice: ['6', '.bss', '0'] },
+      { id: 'simbolo-7', pieza: 'simbolos/definidos', dice: ['7', '.text', '70'] },
+      { id: 'simbolo-8', pieza: 'simbolos/hypotf', dice: ['8', '0', '0'] },
     ],
   },
   {
     pieza: 'notas',
     rotulo: '.rela',
-    ancho: 6.2,
-    renglones: renglones('notas', 'nota', ['0a 3', '4e 4', '5c 6', '7b 8']),
+    columnas: [
+      ['byte', 2.9],
+      ['símbolo', 4.5],
+    ],
+    renglones: renglones('notas', 'nota', [
+      ['0a', '3'],
+      ['4e', '4'],
+      ['5c', '6'],
+      ['7b', '8'],
+    ]),
   },
   {
     pieza: 'nombres',
     rotulo: '.strtab',
-    ancho: 9.8,
-    renglones: renglones('nombres', 'nombre', ['avanza', 'pasos_dados', 'rapidez', 'hypotf']),
+    columnas: [['nombre', 7.6]],
+    renglones: renglones('nombres', 'nombre', [['avanza'], ['pasos_dados'], ['rapidez'], ['hypotf']]),
   },
 ];
-const ENTRE_PLIEGOS = 0.55;
-const ANCHO_DE_TODOS =
-  PLIEGOS.reduce((suma, { ancho }) => suma + ancho, 0) + ENTRE_PLIEGOS * (PLIEGOS.length - 1);
-const ROTULO_Z = -7.15;
-const RENGLON = 2.05;
-const renglonZ = (i: number): number => ROTULO_Z + 0.5 + (i + 1) * RENGLON;
-const FRENTE = renglonZ(3) + 1.25;
-
-const pliegoX = (cual: Seccion): number => {
-  let desde = -ANCHO_DE_TODOS / 2;
-  for (const { pieza, ancho } of PLIEGOS) {
-    if (pieza === cual) return desde + ancho / 2;
-    desde += ancho + ENTRE_PLIEGOS;
-  }
-  return 0;
-};
+const MARGEN = 0.3;
 /** Un vasito por byte, aquí y en `.bss`. */
 const BYTES = [0, 1, 2, 3] as const;
 const HUECO = 3.4;
-const huecoX = (ancho: number): number => ancho / 2 - HUECO / 2 - 0.35;
+const deColumnas = (columnas: readonly Columna[]): number =>
+  columnas.reduce((suma, [, ancho]) => suma + ancho, 0);
+const anchoDe = ({ columnas, conHueco = false }: Pliego): number =>
+  deColumnas(columnas) + 2 * MARGEN + (conHueco ? HUECO + 0.2 : 0);
+const ENTRE_PLIEGOS = 0.55;
+const ANCHO_DE_TODOS =
+  PLIEGOS.reduce((suma, uno) => suma + anchoDe(uno), 0) + ENTRE_PLIEGOS * (PLIEGOS.length - 1);
+const ROTULO_Z = -8.9;
+const RENGLON = 2.05;
+const renglonZ = (i: number): number => ROTULO_Z + 4.05 + i * RENGLON;
+const FRENTE = renglonZ(3) + 1.25;
+
+/** Lo que va escrito en cada columna, desde el centro de un renglón. */
+const enColumnas = (columnas: readonly Columna[], dice: readonly string[]): readonly Impreso[] =>
+  columnas.flatMap(([, ancho], i) => {
+    const antes = deColumnas(columnas.slice(0, i));
+    return dice[i] === undefined
+      ? []
+      : [letra(dice[i], CUERPO, [antes + ancho / 2 - deColumnas(columnas) / 2, 0])];
+  });
+
+const pliegoX = (cual: Seccion): number => {
+  let desde = -ANCHO_DE_TODOS / 2;
+  for (const uno of PLIEGOS) {
+    if (uno.pieza === cual) return desde + anchoDe(uno) / 2;
+    desde += anchoDe(uno) + ENTRE_PLIEGOS;
+  }
+  return 0;
+};
+/** Desde el centro de un pliego, el de sus cuatro bytes. */
+const huecoX = (pliego: Pliego): number => anchoDe(pliego) / 2 - MARGEN - HUECO / 2;
 
 function pliegos({ mira, lee = [], relleno = false }: Estado): readonly Solido[] {
-  return PLIEGOS.flatMap(({ pieza, rotulo, ancho, renglones: suyos }, turno): readonly Solido[] => {
-    const x = pliegoX(pieza);
+  return PLIEGOS.flatMap((pliego, turno): readonly Solido[] => {
+    const { pieza, rotulo, columnas, conHueco = false, renglones: suyos } = pliego;
+    const [x, ancho, mide] = [pliegoX(pieza), anchoDe(pliego), deColumnas(columnas)];
+    const izquierda = x - ancho / 2 + MARGEN;
     const mas: Mas = { aparte: [0, 1.4, 0], turno: 0.3 + turno * 0.1 };
     const luz = mira.includes(pieza) ? 0.5 : 0;
     return [
@@ -210,26 +251,36 @@ function pliegos({ mira, lee = [], relleno = false }: Estado): readonly Solido[]
         luz,
         impresos: [letra(rotulo, DE_ROTULO)],
       }),
-      ...suyos.flatMap(({ id, pieza: deQuien, texto, hueco = false }, i): readonly Solido[] => {
+      caja(`columnas-${pieza}`, pieza, [x, SUELO, ROTULO_Z + 1.8], [ancho - 0.5, 0.06, 1.4], 'carton', {
+        ...mas,
+        tono: 0.15,
+        impresos: [
+          ...enColumnas(
+            columnas,
+            columnas.map(([titulo]) => titulo),
+          ).map((uno) => ({ ...uno, en: [uno.en[0] + izquierda + mide / 2 - x, 0] as const })),
+          ...(conHueco ? [letra('hueco', CUERPO, [huecoX(pliego), 0])] : []),
+        ],
+      }),
+      ...suyos.flatMap(({ id, pieza: deQuien, dice }, i): readonly Solido[] => {
         const luce = lee.includes(id) ? 1 : luz;
-        const mide = hueco ? ancho - HUECO - 1.2 : ancho - 0.6;
         const z = renglonZ(i);
         // `rapidez` es otra función: su renglón va algo más grueso.
         const alto = deQuien === 'codigo/rapidez' ? 0.75 : 0.5;
         return [
-          caja(id, deQuien, [x - (ancho - 0.6 - mide) / 2, SUELO, z], [mide, alto, RENGLON - 0.16], 'papel', {
+          caja(id, deQuien, [izquierda + mide / 2, SUELO, z], [mide, alto, RENGLON - 0.16], 'papel', {
             ...mas,
             luz: luce,
-            impresos: [letra(texto, CUERPO)],
+            impresos: enColumnas(columnas, dice),
           }),
-          ...(hueco
+          ...(conHueco
             ? BYTES.map(
                 (byte) =>
                   ({
                     id: `hueco-${String(i)}-${String(byte)}`,
                     pieza: deQuien,
                     forma: 'vaso',
-                    en: [x + huecoX(ancho) + (byte - 1.5) * (HUECO / 4), SUELO, z],
+                    en: [x + huecoX(pliego) + (byte - 1.5) * (HUECO / 4), SUELO, z],
                     mide: [HUECO / 4 - 0.06, alto, 1.3],
                     pared: 0.09,
                     lleno: relleno && i === 3 ? 1 : 0,
@@ -249,8 +300,9 @@ function pliegos({ mira, lee = [], relleno = false }: Estado): readonly Solido[]
 const TAPADO = 0.8;
 /** De cada sección que se amplía, el papel que va de su sitio en la tira a su pliego. */
 const lupas = ({ mira }: Estado): readonly Solido[] =>
-  PLIEGOS.map(({ pieza, ancho }) => {
-    const x = pliegoX(pieza);
+  PLIEGOS.map((pliego) => {
+    const { pieza } = pliego;
+    const [x, ancho] = [pliegoX(pieza), anchoDe(pliego)];
     const [[desde, mide]] = SECCIONES[pieza];
     const de = byteX(desde);
     const a = Math.max(byteX(desde + mide) - 0.06, de + 0.2);
@@ -271,8 +323,8 @@ const lupas = ({ mira }: Estado): readonly Solido[] =>
         ],
       },
       grosor: 0.08,
-      material: 'papel',
-      tono: -0.2,
+      // Del color del pliego, y así se ve que es el mismo trozo, más grande.
+      material: 'carton',
       luz: mira.includes(pieza) ? 0.4 : 0,
     } satisfies Solido;
   });
@@ -322,8 +374,8 @@ function delante({ mira }: Estado): readonly Solido[] {
 /** Un punto en el filo de un renglón, delante o detrás de él: por ahí los hilos no pasan por encima de ninguna letra. */
 const alFilo = (cual: Seccion, corre: number, i: number, lado: -1 | 1): V3 => [
   pliegoX(cual) + corre,
-  SUELO + (lado === 1 ? 0.14 : 0.45),
-  renglonZ(i) + (lado === 1 ? 1.1 : -0.95),
+  SUELO + (lado === 1 ? 0.14 : 0.4),
+  renglonZ(i) + (lado === 1 ? 1.1 : -0.92),
 ];
 
 function flechas({ caminos, mira, lee = [] }: Estado): readonly Solido[] {
@@ -360,7 +412,7 @@ function flechas({ caminos, mira, lee = [] }: Estado): readonly Solido[] {
       'nota-hueco',
       'notas',
       alFilo('notas', -1.6, 3, 1),
-      alFilo('codigo', huecoX(13.2), 3, 1),
+      alFilo('codigo', 4, 3, 1),
       0.1,
     ),
     ...una(
@@ -368,8 +420,8 @@ function flechas({ caminos, mira, lee = [] }: Estado): readonly Solido[] {
       'nota-simbolo',
       'notas',
       // Los dos renglones están uno al lado de otro: basta con salvar los márgenes.
-      [pliegoX('notas') - 2.4, SUELO + 0.5, renglonZ(3)],
-      [pliegoX('simbolos') + 3.9, SUELO + 0.5, renglonZ(3)],
+      [pliegoX('notas') - 3.4, SUELO + 0.5, renglonZ(3)],
+      [pliegoX('simbolos') + 4.5, SUELO + 0.5, renglonZ(3)],
       0.5,
     ),
     ...una(
@@ -386,7 +438,7 @@ function flechas({ caminos, mira, lee = [] }: Estado): readonly Solido[] {
       'simbolos/definidos',
       alFilo('simbolos', -3.2, 0, -1),
       alFilo('codigo', 2, 0, -1),
-      0.4,
+      0.05,
     ),
   ];
 }

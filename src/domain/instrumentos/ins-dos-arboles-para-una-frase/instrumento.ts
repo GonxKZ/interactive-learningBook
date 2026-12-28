@@ -49,7 +49,7 @@ export const mesaDeDosArboles: Mesa<Configuracion, Estado, Accion, Suceso> = {
       horizonte: 60,
       prediccion: {
         segun: 'esta-historia',
-        pregunta: 'Son cinco árboles. ¿Cuánto vale el que más?',
+        pregunta: '¿Cuál es el resultado más grande de los cinco árboles?',
         opciones: ['6', '16', '37'],
         correcta: ([{ estado }]) => ['6', '16', '37'].indexOf(elMayor(estado).total),
         explicacion: ([{ estado }]) => {

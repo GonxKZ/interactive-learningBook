@@ -53,7 +53,7 @@ export const mesaDeThompson: Mesa<Configuracion, Estado, Accion, Suceso> = {
       horizonte: 60,
       prediccion: {
         segun: 'esta-historia',
-        pregunta: 'El autómata de Thompson tiene diecisiete estados. ¿Cuántos tendrá el determinista?',
+        pregunta: '¿Cuántos estados tendrá el determinista, si el de Thompson tiene diecisiete?',
         opciones: ['Cuatro', 'Cinco', 'Diecisiete', 'Muchos más'],
         correcta: ([{ estado }]) => {
           const cual = [4, 5, 17].indexOf(estado.filas.length);

@@ -21,7 +21,7 @@ it('los dos programas son los del capítulo', () => {
 
 it('la escena de `suelo` empieza en el comentario', () => {
   const [escena] = mesaDelLexico.escenarios;
-  const estado = (escena?.preparacion ?? []).reduce(
+  const estado = (escena.preparacion ?? []).reduce(
     (va, accion) => motor.reducir(va, accion).estado,
     motor.iniciar({ fuente: SUELO }),
   );

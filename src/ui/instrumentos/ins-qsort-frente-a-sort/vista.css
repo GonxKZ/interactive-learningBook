@@ -3,6 +3,7 @@
 @layer componentes {
   .notas {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 0.5rem;
     font-size: var(--letra-de-dato);
     line-height: 1rem;
@@ -249,6 +250,10 @@
     .notas small,
     .notas__corchete {
       font-size: 0.4375rem;
+    }
+
+    .notas__filas[data-detras] {
+      grid-template-columns: repeat(8, minmax(var(--dedo), 2.25rem)) minmax(0, 0.5rem);
     }
 
     .notas__donde {

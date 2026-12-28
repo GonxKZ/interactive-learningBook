@@ -46,7 +46,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         parrafos: [
           'El que asoma un poco es el de la columna 8 y la fila 5, contando desde el 0. Lleva un 14, que en [la paleta](paleta) es amarillo, y es un trozo del cristal de la cabina. [Píntalo](caso:uno-que-se-pinta) y sigue el número: sale de aquí un 14 y a la imagen llega un 14.',
-          'Pintar es copiar un número de un sitio a otro, y lo único que hay que averiguar es si se copia y a qué casilla.',
+          'Pintar es copiar un número de un sitio a otro, y lo único que hay que averiguar es si se copia y a qué casilla. Con que se quede uno sin pintar, por ese punto se ve el cielo a través de la nave.',
         ],
       },
       {
@@ -66,10 +66,6 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         parrafos: [
           'Debajo de las alas hay seis píxeles con un 8, que es el número del cielo. Se pintan como los demás y no se nota nada, hasta el día en que alguien [cambia el color del 8](caso:otro-ocho).',
         ],
-      },
-      {
-        titulo: 'Uno solo ya se echa en falta',
-        parrafos: ['Si se queda sin pintar, por ese punto se ve el cielo a través de la nave.'],
       },
     ],
   },
@@ -142,7 +138,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Dos números, la columna y la fila de la imagen en las que cae la esquina del sprite, que ahora son la 6 y la 1. El cuadrado de alambre es el sitio que ocupa.',
+          'Dos números, la columna y la fila de la imagen en las que cae la esquina del sprite, que ahora son la 6 y la 1. El cuadrado de alambre es el sitio que ocupa. Van aparte del dibujo porque, si los llevara dentro, haría falta un sprite para cada sitio de la pantalla.',
           'Con la esquina basta, porque los demás píxeles se colocan sumando. El (8, 5) de la nave va a la columna 6 + 8 y a la fila 1 + 5, que es la (14, 6), y con eso se hace [la cuenta de la dirección](direccion).',
         ],
       },
@@ -163,12 +159,6 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         titulo: 'Cuando no queda nada dentro',
         parrafos: [
           'Con la nave en la columna 30, la resta da cero y el bucle no da ninguna vuelta. No hace falta tratarlo aparte.',
-        ],
-      },
-      {
-        titulo: 'Por qué no la lleva el dibujo',
-        parrafos: [
-          'Haría falta un sprite para cada sitio de la pantalla, todos con los mismos 256 números dentro.',
         ],
       },
     ],
@@ -200,12 +190,6 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         parrafos: [
           'El 30 es el ancho de esta imagen, y otra tendrá otro. [Equivócate por uno](caso:otro-ancho) y la primera fila de la nave se va una casilla a la derecha, la segunda, dos, y la última, dieciséis, como un taco de papeles que alguien ha empujado de lado.',
           'Cuando veas algo así en una pantalla, casi siempre es esto. Los píxeles están bien, y quien los lee cree que las filas miden otra cosa.',
-        ],
-      },
-      {
-        titulo: 'Lo único que entiende la memoria',
-        parrafos: [
-          'El programa sabe en qué columna y en qué fila quiere pintar, pero a la memoria hay que darle un número de casilla.',
         ],
       },
     ],
@@ -344,12 +328,6 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
           'Hay que empezar por la última, como con una pila de platos.',
         ],
       },
-      {
-        titulo: 'Lo que ahorra',
-        parrafos: [
-          'Sin esta copia, o la nave [deja un rastro](caso:rastro), o hay que volver a pintar el fondo entero cada vez.',
-        ],
-      },
     ],
   },
 
@@ -395,7 +373,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         parrafos: [
           'La tabla que dice de qué color es cada número. Tiene 256 casillas,{abrash cap. 33, «The DAC»} y aquí están las dieciséis primeras.',
-          'Ni el sprite ni la imagen guardan colores. [Sigue el 14](caso:uno-que-se-pinta) y verás que es un número en la nave y el mismo número en la imagen, y que no se vuelve amarillo hasta que pasa por aquí, camino del monitor.',
+          'Ni el sprite ni la imagen guardan colores. [Sigue el 14](caso:uno-que-se-pinta) y verás que es un número en la nave y el mismo número en la imagen, y que no se vuelve amarillo hasta que pasa por aquí, camino del monitor. Con el color completo dentro de cada píxel harían falta tres bytes en vez de uno. La nave pasaría de 256 a 768, y la pantalla ocuparía el triple.',
         ],
       },
       {
@@ -409,12 +387,6 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         titulo: 'El 0 también tiene color',
         parrafos: [
           'Aquí es el negro. Que en el sprite haga de relleno es un acuerdo del programa del que la tabla no sabe nada, así que si un 0 de relleno llega a la imagen, [sale negro](caso:sin-mascara).',
-        ],
-      },
-      {
-        titulo: 'Con el color dentro de cada píxel',
-        parrafos: [
-          'Harían falta tres bytes en cada uno, para el rojo, el verde y el azul. La nave pasaría de 256 a 768, y la pantalla ocuparía el triple.',
         ],
       },
     ],

@@ -91,6 +91,12 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
+        titulo: 'Por qué la imagen no se guarda en el PC',
+        parrafos: [
+          'La tarjeta tendría que ir a buscarla sesenta veces por segundo. Son 76 800 bytes en cada imagen, 4,6 MB por segundo, y por el bus que la une al procesador, byte a byte y a 300 ns cada uno, pasan 3,3. No llegaría, y eso sin dejarle ni un hueco al programa.',
+        ],
+      },
+      {
         titulo: 'De cuatro en cuatro',
         parrafos: [
           'El monitor quiere los píxeles seguidos y muy deprisa. Como [cada lectura](lector) trae uno de cada plano, la imagen entera sale con la cuarta parte de los viajes que harían falta si vinieran de uno en uno.',
@@ -100,7 +106,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'El modo que los esconde',
         parrafos: [
-          'IBM documentó un solo modo de 256 colores, el 13h, en el que cada píxel parece tener su propia dirección porque la tarjeta elige el plano sin decirlo. Es muy cómodo y sale caro. Solo se llega a 64 KiB de los 256,{abrash cap. 31, «Display Memory Organization in 320x400 Mode»} así que no cabe una segunda imagen, y tampoco se puede pintar de cuatro en cuatro.{abrash cap. 47, «What Makes Mode X Special?»}',
+          'IBM documentó un solo modo de 256 colores, el 13h, en el que cada píxel parece tener su propia dirección porque la tarjeta elige el plano sin decirlo. Se programa sin pensar en nada de esto, pero solo se llega a 64 KiB de los 256,{abrash cap. 31, «Display Memory Organization in 320x400 Mode»} así que no cabe una segunda imagen, y tampoco se puede pintar de cuatro en cuatro.{abrash cap. 47, «What Makes Mode X Special?»}',
           'Cambiando unos pocos registros la tarjeta deja de elegir y los planos quedan a la vista, que es como están en esta lámina. Abrash lo contó en una revista en 1991 y lo llamó modo X.{abrash cap. 47, «Introducing the VGA’s Undocumented “Animation-Optimal” Mode»} En él, dice, se dibuja hasta cuatro veces más deprisa que en el 13h.{abrash cap. 47, «What Makes Mode X Special?»}',
         ],
       },
@@ -108,12 +114,6 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         titulo: 'Media cometa vieja y media nueva',
         parrafos: [
           'El programa escribe en los planos cuando quiere y la lectura no para nunca, así que a veces se cruzan. [Mueve la cometa mientras se está pintando](caso:dibujar-donde-se-ve) y saldrá partida, aunque en la memoria no haya nada roto. Lo que ha pasado es que la lectura ha llegado a mitad del cambio.',
-        ],
-      },
-      {
-        titulo: 'Por qué la imagen no se guarda en el PC',
-        parrafos: [
-          'La tarjeta tendría que ir a buscarla sesenta veces por segundo. Son 76 800 bytes en cada imagen, 4,6 MB por segundo, y por el bus que la une al procesador, byte a byte y a 300 ns cada uno, pasan 3,3. No llegaría, y eso sin dejarle ni un hueco al programa.',
         ],
       },
     ],
@@ -194,7 +194,8 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Bytes que no guardan píxeles. Son las órdenes que la tarjeta lleva puestas: en qué planos se guarda lo que escribes, desde dónde se lee la imagen, de qué color es cada número. No están en [la ventana](ventana). Se llega a ellos con otra instrucción, `OUT`, que manda un byte a un puerto, y los puertos tienen sus propios números, también en hexadecimal.',
+          'Bytes que no guardan píxeles. Son las órdenes que la tarjeta lleva puestas: en qué planos se guarda lo que escribes, desde dónde se lee la imagen, de qué color es cada número. Sin ellos, cada escritura haría siempre lo mismo y la pantalla enseñaría siempre las mismas direcciones con los mismos colores.',
+          'No están en [la ventana](ventana). Se llega a ellos con otra instrucción, `OUT`, que manda un byte a un puerto, y los puertos tienen sus propios números, también en hexadecimal.',
           'Como hay muchos registros y pocos puertos, los puertos van por parejas. Por el primero se dice qué registro se quiere y por el segundo, qué se le pone. Para que el [Map Mask](map-mask) valga 0100 son un 2 al puerto 3C4 y un 4 al 3C5.{abrash cap. 23, «At the Core»}',
         ],
       },
@@ -216,12 +217,6 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
           'Abrash lo midió en dos ordenadores con un 486 a 33 MHz y le salió entre 0,78 y 2,5 µs, cuando el manual decía 0,3.{abrash cap. 45, tabla 45.1} Es más de lo que tarda un byte en la ventana, y por eso el trabajo se ordena para usarlo poco. Quien pinta un rectángulo píxel a píxel cambia de plano en cada uno. Si pinta primero todas las columnas del plano 0, después las del 1 y así, le bastan cuatro cambios para el rectángulo entero.',
         ],
       },
-      {
-        titulo: 'Una tarjeta sin nada que ajustar',
-        parrafos: [
-          'Cada escritura haría siempre lo mismo, en los cuatro planos o en uno fijo, y la pantalla enseñaría siempre las mismas direcciones con los mismos colores.',
-        ],
-      },
     ],
   },
 
@@ -230,7 +225,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         parrafos: [
           'Cuatro bits, uno por plano, que en el dibujo son cuatro barreras. La que tiene un 1 está bajada y su [plano](plano) guarda lo que llegue. La que tiene un 0 está levantada, y el suyo [no se entera](caso:un-pixel).{abrash cap. 47, «Hardware Assist from an Unexpected Quarter»}',
-          'Hacen falta porque los cuatro planos contestan a la misma [dirección](direccion), y cuando el procesador dice «guarda un 4 en la 1», alguien tiene que decidir en cuál de los cuatro bytes.',
+          'Hacen falta porque los cuatro planos contestan a la misma [dirección](direccion), y cuando el procesador dice «guarda un 4 en la 1», alguien tiene que decidir en cuál de los cuatro bytes. Si no lo decidiera nadie, el 4 se guardaría en todos, y lo más fino que se podría pintar serían cuatro columnas del mismo color.',
         ],
       },
       {
@@ -251,10 +246,6 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         parrafos: [
           'El plano 0 es el bit de la derecha, el 1 es el siguiente y el 2 es el tercero, así que se pide con 0100, que es un 4. En el [Read Map](read-map), que es para leer, el mismo plano se pide con un 2. Es fácil confundirlos, y la tarjeta da por buenos los dos valores.',
         ],
-      },
-      {
-        titulo: 'Sin él, lo más fino son cuatro columnas',
-        parrafos: ['Cada escritura iría a los cuatro planos, y los cuatro guardarían el mismo color.'],
       },
     ],
   },
@@ -299,7 +290,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Un número del 0 al 3. Cuando el procesador lee una dirección hay en ella cuatro bytes y él ha pedido uno, y este número dice de qué plano es el que le llega.{abrash cap. 28, «Read Mode 0»}',
+          'Un número del 0 al 3. Cuando el procesador lee una dirección hay en ella cuatro bytes y él ha pedido uno, y este número dice de qué plano es el que le llega.{abrash cap. 28, «Read Mode 0»} Si viniera siempre del mismo, de cada cuatro píxeles de la pantalla solo se podría saber el color de uno.',
           'En el dibujo es el brazo que toca uno de los [latches](latches). [Lee la columna 6](caso:leer-un-pixel), que está en el plano 2, y verás cómo sube hasta el tercero.',
         ],
       },
@@ -315,12 +306,6 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         parrafos: [
           'Los cuatro latches se llenan siempre. Por eso, cuando la lectura es para [copiar cuatro píxeles](caso:copiar-cuatro), el byte que llega al procesador se tira y este registro puede tener cualquier cosa.',
           'Vuelve a importar si la copia [no cuadra](caso:restos-distintos), porque entonces hay que ir plano a plano: se lee del 0 y se escribe en el 1, se lee del 1 y se escribe en el 2.{abrash cap. 48, «Copying Pixel Blocks within Display Memory»}',
-        ],
-      },
-      {
-        titulo: 'Sin él se sabría el color de uno de cada cuatro',
-        parrafos: [
-          'El procesador recibiría siempre el byte del mismo plano, y a los otros tres no habría cómo preguntarles.',
         ],
       },
     ],
@@ -350,7 +335,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Hay otra puerta para copiar',
         parrafos: [
-          'Es un modo de escritura en el que los latches se guardan sin mirar el byte que llega.{abrash cap. 23, «Color Plane Manipulation»} Para lo que no hay otra puerta es para tocar un solo píxel en 16 colores. Sin el Bit Mask, cada escritura cambiaría ocho de golpe, y el programa tendría que leer los cuatro planos uno a uno, cambiar un bit en cada byte y volver a guardarlos.',
+          'Es un modo de escritura en el que los latches se guardan sin mirar el byte que llega.{abrash cap. 23, «Color Plane Manipulation»} Para tocar un solo píxel en 16 colores, en cambio, no la hay tan cómoda. Sin el Bit Mask, cada escritura cambiaría ocho de golpe, y habría que leer los cuatro planos uno a uno, cambiar un bit en cada byte y volver a guardarlos.',
         ],
       },
     ],
@@ -360,7 +345,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'El marco dorado es la parte de la tarjeta que saca la imagen de los [planos](planos) y la manda al monitor. Empieza por la primera línea, baja hasta la última y vuelve a empezar, 60 veces por segundo en el modo X y 70 en los de 400 líneas.{abrash cap. 32, «480 Scan Lines per Screen: A Little Slower, But No Big Deal»}',
+          'El marco dorado es la parte de la tarjeta que saca la imagen de los [planos](planos) y la manda al monitor. Sin ella los píxeles estarían todos en su sitio y en la pantalla no se vería ninguno. Empieza por la primera línea, baja hasta la última y vuelve a empezar, 60 veces por segundo en el modo X y 70 en los de 400 líneas.{abrash cap. 32, «480 Scan Lines per Screen: A Little Slower, But No Big Deal»}',
           'En cada parada pide una dirección, y por la derecha [salen cuatro números](caso:hasta-el-color), uno por plano. Una línea de 320 son 80 paradas.',
         ],
       },
@@ -383,12 +368,6 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
           'Se evita [dibujando en la parte de la memoria que ella no está leyendo](caso:cambiar-de-pagina) y diciéndole, cuando el dibujo está listo, que lea de allí. Para eso está la [dirección de inicio](inicio), que ella copia una sola vez, al empezar cada imagen. El número pequeño que tiene al lado es esa copia.',
         ],
       },
-      {
-        titulo: 'La imagen hecha y la pantalla vacía',
-        parrafos: [
-          'Es lo que habría sin esta parte de la tarjeta. Los píxeles estarían todos en su sitio y al monitor no le llegaría ninguno.',
-        ],
-      },
     ],
   },
 
@@ -409,6 +388,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Cambiar una imagen por otra',
         parrafos: [
+          'Si la imagen empezara siempre en la dirección 0, para enseñar otra habría que copiarla entera encima de la que se está viendo, y la lectura la pillaría a medias. Con este número se puede tener la otra preparada en un sitio que no se ve.',
           'De las tres pantallas que caben en la memoria, la primera empieza en la 0000 y la segunda en la 4b00, que es el 19 200 escrito en hexadecimal. Mientras se enseña una, el programa dibuja en la otra. Cuando acaba [cambia este número](caso:cambiar-de-pagina), el monitor pasa de una a otra de golpe y nadie llega a ver [el dibujo a medias](caso:dibujar-donde-se-ve).{abrash cap. 23, «Page Flipping»}',
         ],
       },
@@ -419,12 +399,6 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
           'Y son dos bytes que se escriben de uno en uno. Si la copia cae justo entre los dos `OUT`, la lectura se lleva [medio número nuevo y medio viejo](caso:medio-inicio), y la pantalla da un tirón.{abrash cap. 23, «Page Flipping»} Para que no pase, el programa puede esperar a que el haz esté pintando, lejos del final, y escribir entonces los dos seguidos. También puede elegir páginas con el mismo byte de abajo, como la 0000 y la 4b00, y cambiar solo el de arriba.',
         ],
       },
-      {
-        titulo: 'Con el principio clavado en la dirección 0',
-        parrafos: [
-          'Para enseñar otra imagen habría que copiarla entera encima de la que se está viendo, y la lectura la pillaría a medias.',
-        ],
-      },
     ],
   },
 
@@ -433,7 +407,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         parrafos: [
           'Un chip aparte con una tabla de 256 colores, que es la paleta. Le llega un número, busca la [casilla](casilla) que lo lleva y convierte lo que hay en ella en tres voltajes, uno para el rojo, otro para el verde y otro para el azul.{abrash cap. 33, «The DAC»}',
-          'Hasta aquí todo eran números, y de aquí sale ya una señal que entiende el [monitor](monitor). De ese cambio vienen sus siglas, *digital-to-analog converter*.',
+          'Hasta aquí todo eran números, y el [monitor](monitor) lo que entiende son voltajes, así que sin este chip un 4 no querría decir nada. De ese cambio vienen sus siglas, *digital-to-analog converter*.',
         ],
       },
       {
@@ -461,10 +435,6 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
           'Mientras el haz pinta, el DAC busca un color por cada punto, y si el programa escribe en la tabla en ese momento [salen puntos sueltos](caso:nieve). Hay que esperar al rato en que no se manda nada, entre una imagen y la siguiente.',
           'Ese rato es corto. Cambiar las 256 casillas son 768 `OUT`, unos 2 ms en un AT a 8 MHz, y como en muchos ordenadores no caben, se animan unas pocas casillas y las demás se dejan quietas.{abrash cap. 34, «The Heart of the Problem»}',
         ],
-      },
-      {
-        titulo: 'Sin él, un 4 no quiere decir nada',
-        parrafos: ['El monitor necesita tres voltajes y los planos solo tienen números.'],
       },
     ],
   },

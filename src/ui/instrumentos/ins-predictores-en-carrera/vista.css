@@ -20,6 +20,16 @@
     font-weight: var(--peso-fuerte);
   }
 
+  /* Que se puede tocar. Guarda su sitio hasta que se contesta la pregunta. */
+  .carrera-tira > p + p {
+    margin-inline-start: auto;
+    visibility: hidden;
+  }
+
+  .carrera-tira > p[data-ahora] {
+    visibility: visible;
+  }
+
   /* Una cinta de papel con una letra por casilla. */
   .carrera-cinta {
     display: grid;
@@ -81,7 +91,7 @@
     /* Los cuatro últimos van un poco aparte, para que el borde que los rodea no toque ninguna letra. */
     grid-template-columns:
       max-content repeat(20, minmax(0, 1fr)) 3px repeat(4, minmax(0, 1fr)) 3px
-      1.125rem 1.25rem;
+      1.125rem 3.25rem;
     font-size: 0.75rem;
   }
 
@@ -98,6 +108,20 @@
     min-block-size: 0.875rem;
     border: 0;
     color: var(--tinta-secundaria);
+  }
+
+  /* Qué cuenta el número del final. Si no hay letras en su fila, le sobra sitio. */
+  .carrera-fila > small {
+    grid-column: 28 / -1;
+    align-self: center;
+    font-size: var(--letra-chica);
+    line-height: 1;
+    text-align: end;
+    white-space: nowrap;
+  }
+
+  .carrera-fila > b + small {
+    grid-column-start: 29;
   }
 
   .carrera-fila > span:first-child {
@@ -189,7 +213,26 @@
   }
 
   .carrera-fila > em {
-    justify-items: end;
+    display: flex;
+    gap: 0.25rem;
+    justify-content: end;
+    align-items: center;
+    white-space: nowrap;
+  }
+
+  .carrera-fila > em > :is(b, small) {
+    font-size: inherit;
+    font-weight: inherit;
+  }
+
+  .carrera-fila > em > small {
+    color: var(--tinta-secundaria);
+    font-family: var(--letra-interfaz);
+  }
+
+  .carrera-claros {
+    color: var(--tinta-secundaria);
+    font-size: 0.75rem;
   }
 
   /* — Lo que guarda cada uno ————————————————————————————————————————————————————— */
@@ -328,8 +371,12 @@
     .carrera-hoja {
       grid-template-columns:
         max-content repeat(20, minmax(0, 1fr)) 3px repeat(4, minmax(0, 1fr)) 3px
-        1rem 1rem;
+        1rem 1.5rem;
       font-size: var(--letra-chica);
+    }
+
+    .carrera-fila > em > small {
+      display: none;
     }
 
     .carrera-memoria[data-cual='nombres'] > span > span {
@@ -370,6 +417,12 @@
 
     .carrera-fila > b {
       grid-column-start: 13;
+    }
+
+    .carrera-fila > small,
+    .carrera-fila > b + small {
+      grid-column: 1 / -1;
+      grid-row: 1;
     }
 
     .carrera-memorias {

@@ -27,7 +27,13 @@ const OCHO_SEGUIDAS =
   'permite-blanco-pequeno: son las ocho letras de una tira, miden 44 píxeles de alto y en un teléfono no caben más anchas';
 
 /** Cuántos saltos van y, si la tira es corta, sus letras, con la que viene marcada. */
-function Tira({ estado, escena, pieza, actuar }: Pick<Props, 'estado' | 'escena' | 'pieza' | 'actuar'>) {
+function Tira({
+  estado,
+  escena,
+  medio,
+  pieza,
+  actuar,
+}: Pick<Props, 'estado' | 'escena' | 'medio' | 'pieza' | 'actuar'>) {
   const { tira, hechos, total } = estado;
   const viene = hechos < total ? hechos % tira.length : null;
   const seCambia = escena === SE_CAMBIA;
@@ -38,6 +44,9 @@ function Tira({ estado, escena, pieza, actuar }: Pick<Props, 'estado' | 'escena'
         <b data-valor>{`${hechos} de ${total}`}</b>
         <span>saltos</span>
       </p>
+      {seCambia && medio === 'pantalla' && (
+        <p data-ahora={actuar === null ? undefined : ''}>Toca una letra y cámbiala</p>
+      )}
       {tira.length <= 8 && (
         <span className="carrera-cinta">
           {tira.map(({ tomado }, donde) => {
@@ -78,18 +87,21 @@ function Carrera({ estado, anterior, pieza }: Pick<Props, 'estado' | 'anterior' 
   const { historia } = recorridos.gshare;
   return (
     <div className="carrera-hoja" data-con-sitios={conSitios ? '' : undefined}>
-      {conSitios && (
-        <div className="carrera-fila" data-cual="sitios" aria-hidden>
-          <span>Qué salto</span>
-          {huecos}
-          {recientes.map(({ sitio }, i) => (
-            <i key={i} data-sitio={sitio}>
-              {sitio}
-            </i>
-          ))}
-          <b>{viene?.sitio}</b>
-        </div>
-      )}
+      <div className="carrera-fila" data-cual="sitios" aria-hidden>
+        {conSitios && (
+          <>
+            <span>Qué salto</span>
+            {huecos}
+            {recientes.map(({ sitio }, i) => (
+              <i key={i} data-sitio={sitio}>
+                {sitio}
+              </i>
+            ))}
+            <b>{viene?.sitio}</b>
+          </>
+        )}
+        <small>{conSitios ? 'en C' : 'fallos'}</small>
+      </div>
       <div className="carrera-fila" data-cual="saltos">
         <span>Qué hizo</span>
         {huecos.slice(0, RECIENTES - historia.length)}
@@ -117,7 +129,7 @@ function Carrera({ estado, anterior, pieza }: Pick<Props, 'estado' | 'anterior' 
         <b>{viene === undefined ? '' : '?'}</b>
       </div>
       {CORREDORES.map((id) => {
-        const { fallos, de } = comoLeVa(estado, id);
+        const { fallos, de } = comoLeVa(estado, id, conSitios ? 'C' : undefined);
         const apuesta = apuestaDe(estado, id);
         return (
           <div key={id} className="carrera-fila" data-cual={id} {...pieza(id)}>
@@ -132,7 +144,10 @@ function Carrera({ estado, anterior, pieza }: Pick<Props, 'estado' | 'anterior' 
               />
             ))}
             <b>{apuesta === undefined ? '' : letra(apuesta)}</b>
-            <em data-valor>{de === 0 ? '–' : fallos}</em>
+            <em>
+              {de === 0 ? <b>–</b> : <b data-valor>{fallos}</b>}
+              {de > 0 && <small>de {de}</small>}
+            </em>
           </div>
         );
       })}
@@ -199,11 +214,14 @@ function Memoria({ estado, sitio, pieza }: { readonly sitio: Sitio } & Pick<Prop
   );
 }
 
-function Vista({ estado, anterior, escena, paso, pieza, actuar }: Props) {
+function Vista({ estado, anterior, escena, medio, paso, pieza, actuar }: Props) {
   return (
     <Dibujo paso={paso}>
-      <Tira estado={estado} escena={escena} pieza={pieza} actuar={actuar} />
+      <Tira estado={estado} escena={escena} medio={medio} pieza={pieza} actuar={actuar} />
       <Carrera estado={estado} anterior={anterior} pieza={pieza} />
+      {sitiosDe(estado).length > 1 && (
+        <p className="carrera-claros">En claro, los fallos de A y de B, que van al azar.</p>
+      )}
       <div className="carrera-memorias">
         <div className="carrera-memoria" data-cual="nombres" aria-hidden>
           <span />

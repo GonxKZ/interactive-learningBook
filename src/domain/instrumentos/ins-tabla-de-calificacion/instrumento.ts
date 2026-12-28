@@ -39,14 +39,14 @@ export const mesaDeLaTabla: Mesa<Configuracion, Estado, Accion, Suceso> = {
         'La conversión no compila, y aquí se obliga con un molde. Ejecuta las demás líneas, que compilan todas, y mira a quién le toca la `X`. Al lado está la misma con un `const` más.',
       configuracion: { de: 'abierto', a: 'letra', lenguaje: 'cpp' },
       comparar: {
-        rotulos: ['A `char const**`', 'A `char const* const*`'],
+        rotulos: ['Con un `const`', 'Con dos'],
         configuracion: { de: 'abierto', a: 'cerrado', lenguaje: 'cpp' },
       },
       horizonte: 3,
       prediccion: {
         segun: 'las-dos-historias',
         pregunta: '¿Con cuál se acaba cambiando una letra constante?',
-        opciones: ['Con las dos', 'Solo con `char const**`', 'Solo con `char const* const*`', 'Con ninguna'],
+        opciones: ['Con las dos', 'Solo con un `const`', 'Solo con dos', 'Con ninguna'],
         correcta: ([hueco, cerrado]) =>
           hueco.estado.rota === null
             ? cerrado.estado.rota === null

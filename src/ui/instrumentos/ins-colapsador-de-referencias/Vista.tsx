@@ -175,7 +175,7 @@ function Entrega({ estado, pieza }: Pick<Props, 'estado' | 'pieza'>) {
   const { t, entregada } = viajeDe(estado);
   const muro = enLaEntrega(estado);
   const falla = noCompila(estado) === 'entregar';
-  const aMedias = muro !== null && muro.quedan === null;
+  const aMedias = muro?.quedan === null;
   const tipo = muro === null || entregada === null ? 'maleta' : escribir(entregada.tipo);
   return (
     <div {...alPasar(estado, 'entregar', 'juntar-la-entrega')} {...pieza('entrega')}>

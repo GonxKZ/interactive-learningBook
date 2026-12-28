@@ -41,7 +41,8 @@ function Precios({ estado, sucesos, pieza }: Pick<Props, 'estado' | 'sucesos' | 
       {MANERAS.map((manera) => (
         <div key={manera} className="coste-renglon">
           <span className="coste-nombre" data-manera={manera}>
-            <i aria-hidden /> {NOMBRES[manera]}
+            <i aria-hidden />
+            {NOMBRES[manera]}
           </span>
           {ACABAN.map((como) => (
             <span

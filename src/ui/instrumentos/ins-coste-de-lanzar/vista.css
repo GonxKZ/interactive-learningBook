@@ -3,7 +3,7 @@
 @layer componentes {
   .coste-precios {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) repeat(2, minmax(0, 1.25fr));
+    grid-template-columns: minmax(max-content, 1fr) repeat(2, minmax(0, 1.25fr));
     gap: var(--e1) var(--e3);
     align-items: baseline;
   }
@@ -153,9 +153,16 @@
     font-weight: var(--peso-normal);
   }
 
+  .coste-nombre {
+    display: flex;
+    gap: 0.375rem;
+    align-items: center;
+    white-space: nowrap;
+  }
+
   /* El color con el que gana cada una en la raya. */
   :is(.coste-nombre, .coste-totales > [data-manera]) > i {
-    display: inline-block;
+    flex: none;
     box-sizing: border-box;
     block-size: 0.75rem;
     inline-size: 0.75rem;

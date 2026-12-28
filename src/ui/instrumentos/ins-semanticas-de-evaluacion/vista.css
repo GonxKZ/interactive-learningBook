@@ -219,6 +219,17 @@
     background: var(--tinta);
   }
 
+  /* Detrás del tope y por debajo de la vía, por donde ya no va a pasar nadie. */
+  .calle-via > small {
+    position: absolute;
+    inset-block-start: var(--bola);
+    inset-inline-start: calc(100% * var(--a) / 4 + var(--bola) / 2 + 10px);
+    font-family: var(--letra-codigo);
+    font-size: var(--letra-chica);
+    line-height: var(--rodeo);
+    white-space: nowrap;
+  }
+
   /* Lo que sale por la terminal. Cada renglón es una tira, y con todos no pasa de dos filas. */
   .calle-salida {
     display: flex;

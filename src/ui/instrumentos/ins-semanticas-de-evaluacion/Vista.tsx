@@ -1,7 +1,7 @@
 /**
  * Cuatro calles, una por semántica, y en cada una un corredor que lleva la misma llamada. Las estaciones están en fila: mirar
  * la condición, llamar al manejador, hacer la resta y seguir. Quien no para en una pasa por debajo. El que se topa con un tope
- * no llega más lejos, y debajo está lo que ha escrito cada uno por la terminal.
+ * no llega más lejos, porque su programa se ha acabado, y debajo está lo que ha escrito cada uno por la terminal.
  *
  * Arriba se cambia lo que se pide y lo que hace el manejador, y las cuatro vuelven a la salida.
  */
@@ -165,7 +165,12 @@ function Calle({
         {ESTACIONES.map((estacion) => (
           <i key={estacion} data-pasada={si(camino.includes(estacion))} style={enLaEstacion(estacion)} />
         ))}
-        {esFinal(ahora) && <b className="calle-tope" />}
+        {esFinal(ahora) && (
+          <>
+            <b className="calle-tope" />
+            <small>se acabó</small>
+          </>
+        )}
         <b className="calle-corredor" data-parado={si(esFinal(ahora))} />
       </div>
       <p className="calle-salida" {...pieza(idDeSalida(semantica))}>

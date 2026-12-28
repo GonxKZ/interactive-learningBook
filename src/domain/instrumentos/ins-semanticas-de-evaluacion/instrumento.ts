@@ -15,7 +15,7 @@ const ficha: FichaDeMesa = {
     'Que un manejador que lanza una excepción no vuelve, y entonces ni *enforce* acaba el programa.',
   ],
   omite: [
-    'Los compiladores de hoy. GCC 15.2 y Clang no admiten todavía esta sintaxis, y el camino de cada una es el del esquema en C++ del capítulo.',
+    'Los compiladores de este libro. Ni GCC 15.2 ni Clang 21.1 admiten esta sintaxis, y GCC 16 sí. El camino de cada una es el del esquema en C++ del capítulo.',
     'La postcondición y el `contract_assert`, que siguen las mismas cuatro reglas en otro sitio.',
     'Que la condición se puede mirar más de una vez, o ninguna si se sabe el resultado sin ejecutarla.',
     'Una condición que lanza mientras se calcula. Cuenta como que no se cumple.',

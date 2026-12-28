@@ -183,13 +183,11 @@ function pilas(estado: Estado): readonly Solido[] {
 
 function paquete(estado: Estado): readonly Solido[] {
   const [gpu, lamina] = ['paquete/gpu', 'paquete/lamina'];
-  const mas = { luz: luzDe(estado, lamina) };
+  // La lámina y sus rayas ocupan mucho más que el dato que las cruza: con poca luz, el que más brilla sigue siendo él.
+  const mas = { luz: luzDe(estado, lamina, 0.1) };
   return [
     caja('paquete', 'paquete', [PAQUETE, 0, 0], [15, SUELO, 13.6], 'laca', { tono: -0.3 }),
-    // Ocupa mucho más que el dato que la cruza: con la mitad de luz, el que más brilla sigue siendo él.
-    caja('paquete/lamina', lamina, [PAQUETE, SUELO, 0], [13.4, LAMINA, 8.4], 'silicio', {
-      luz: luzDe(estado, lamina, 0.12),
-    }),
+    caja('paquete/lamina', lamina, [PAQUETE, SUELO, 0], [13.4, LAMINA, 8.4], 'silicio', mas),
     caja('paquete/gpu', gpu, [PAQUETE, ENCIMA, 0], [4, 0.6, 6.8], 'silicio', {
       impresos: [letra('GPU', 1.5, [0, 0], { tinta: 'claro' })],
       tono: -0.2,

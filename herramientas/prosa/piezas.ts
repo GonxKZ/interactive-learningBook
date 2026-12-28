@@ -82,7 +82,7 @@ export function piezasDeRelato(parrafo: string, fuente: string, inicio: number):
   };
   for (const trozo of trozos) {
     if (trozo.clase === 'cita') saltarTras('}');
-    else if (trozo.clase === 'pieza' || trozo.clase === 'caso') {
+    else if ('palabras' in trozo) {
       for (const { clase, texto } of trozo.palabras) poner(clase, texto);
       saltarTras(')');
     } else if (trozo.clase === 'codigo') poner('codigo', trozo.texto);

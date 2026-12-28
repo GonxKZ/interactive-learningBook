@@ -58,7 +58,10 @@ function deQuienEs(
       return { funcion: suceso.quien.funcion, partes: ['acaba'] };
     case 'recoge':
       return { funcion: suceso.quien.funcion, partes: ['queda'] };
-    default:
+    case 'sin-sitio':
+    case 'vuelve-a-empezar':
+    case 'ya-esta':
+    case undefined:
       return null;
   }
 }

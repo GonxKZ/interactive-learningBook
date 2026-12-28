@@ -228,7 +228,11 @@ function viajes({
           que: escribirValor(valor, CABEN.valor),
         }));
       }
-      default:
+      case 'empieza':
+      case 'falla':
+      case 'prueba':
+      case 'se-lleva-la-lista':
+      case 'tal-cual':
         return [];
     }
   });

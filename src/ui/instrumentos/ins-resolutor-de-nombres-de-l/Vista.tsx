@@ -128,7 +128,7 @@ function Cuarto({ recuadro, ...leyendo }: Leyendo & { readonly recuadro: Recuadr
 const DONDE: Readonly<Record<Busqueda['hallazgo'], string>> = {
   ranura: 'es de esta función',
   captura: 'es de la función de fuera',
-  global: 'es del programa o de L',
+  global: 'es del programa',
   sobrecargada: 'es de L, con varias versiones',
   nada: 'no está en ninguno',
 };
@@ -150,12 +150,18 @@ function Hilo({
       )
       .find((uno) => uno !== undefined);
   const casa = enSuNivel(recuadros);
-  const declarado = hechos.get(casa?.id ?? 0)?.simbolos.find(({ id }) => id === simbolo)?.tramo ?? null;
-  const llega = casa === undefined ? 0 : cuelgaEn(declarado, casa);
+  const suyos = hechos.get(casa?.id ?? 0)?.simbolos ?? [];
+  const lugar = suyos.findIndex(({ id }) => id === simbolo);
+  const llega = casa === undefined ? 0 : cuelgaEn(suyos[lugar]?.tramo ?? null, casa);
+  // Los que cuelgan más a la derecha en la misma línea. El hilo pasa por detrás de ellos.
+  const delante = suyos
+    .slice(lugar + 1)
+    .filter(({ tramo }) => casa !== undefined && cuelgaEn(tramo, casa) === llega);
   const medidas: Medidas = {
     '--pared': casa?.nivel ?? 0,
     '--dentro-de': elDeLaLinea(recuadros, uso)?.nivel ?? 0,
     '--columna': tramo.inicio.columna - 1,
+    '--hasta-el': `calc(8px${delante.map(({ nombre }) => ` + max(var(--dedo), ${nombre.length}ch + 10px) + 8px`).join('')})`,
   };
   return (
     <i
@@ -177,6 +183,8 @@ function Vista({ estado, pieza, relacion, paso, medio }: Props) {
   const hechos = abiertosYCerrados(vista);
   const aparte = errores.length > 0 || guion.some(({ tipo }) => tipo === 'captura' || tipo === 'error');
   const mirados = busqueda?.recorrido.length ?? 0;
+  // El primer ámbito que se abre es el de lo que ya viene con L.
+  const esDeL = vista.abiertos[0]?.simbolos.some(({ id }) => id === busqueda?.simbolo) ?? false;
   const medidas: Medidas = { '--lineas': lineas.length };
   return (
     <div
@@ -204,7 +212,7 @@ function Vista({ estado, pieza, relacion, paso, medio }: Props) {
       {busqueda !== null && (
         <p className="resolutor__busca" {...pieza('busqueda')}>
           Busca <code data-valor>{busqueda.nombre}</code> en {mirados}{' '}
-          {mirados === 1 ? 'recuadro' : 'recuadros'}: {DONDE[busqueda.hallazgo]}
+          {mirados === 1 ? 'recuadro' : 'recuadros'}: {esDeL ? 'es de L' : DONDE[busqueda.hallazgo]}
         </p>
       )}
       {capturas.length + errores.length > 0 && (

@@ -120,7 +120,7 @@
 
   .resolutor__pared {
     display: flex;
-    gap: 3px;
+    gap: 8px;
     align-items: center;
     align-self: center;
     justify-self: end;
@@ -129,6 +129,7 @@
 
   .resolutor__pared[data-de-l] {
     flex-wrap: wrap;
+    gap: 3px;
     justify-self: start;
     padding: 4px 0.5rem 6px;
   }
@@ -139,7 +140,10 @@
     font: var(--cuerpo-rotulo) / 1.2 var(--letra-interfaz);
   }
 
+  /* Por delante del hilo, que a veces tiene que pasar por la misma línea. */
   .resolutor__nombre {
+    position: relative;
+    z-index: 1;
     display: grid;
     place-items: center;
     box-sizing: border-box;
@@ -188,7 +192,7 @@
   .resolutor__hilo::before {
     display: block;
     float: inline-end;
-    inline-size: 8px;
+    inline-size: var(--hasta-el);
     block-size: 2px;
     background: var(--acento);
     content: '';

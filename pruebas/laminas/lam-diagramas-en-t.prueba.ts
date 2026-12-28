@@ -140,6 +140,6 @@ describe('los números de los relatos', () => {
     const dijo = loQueDijo(arroba, 'no-lo-usa');
     expect(dijo).toContain('v2 y v3 son iguales');
     expect(dijo).toContain('char salto = 12;');
-    expect(deLaPieza('gcc/fuente').includes('se pone 12 donde iba 11')).toBe(true);
+    expect(deLaPieza('gcc/fuente').includes('que tendría que valer 11, y se escribe un 12')).toBe(true);
   });
 });

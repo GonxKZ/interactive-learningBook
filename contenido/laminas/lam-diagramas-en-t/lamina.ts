@@ -2,7 +2,9 @@ import type { Lamina } from '#dominio/anatomia/lamina.ts';
 
 const wheeler = (lugar: string) => ({ recurso: '05-2009-wheeler-diverse-double-compiling', lugar });
 const BCPL = { recurso: '05-2023-richards-bcpl-cintsys-manual', lugar: '§8, p. 181' };
+const EN_1967 = { recurso: '05-2023-richards-bcpl-cintsys-manual', lugar: 'p. vii' };
 const GCC = { recurso: '06-2026-gcc-internals-manual-gccint', lugar: 'p. 69' };
+const EN_CMASMAS = { recurso: '06-2026-gcc-internals-manual-gccint', lugar: '§15.6, p. 347' };
 const COMPARAR = { recurso: '06-2026-gcc-internals-manual-gccint', lugar: 'p. 70' };
 const WIRTH = { recurso: '05-2005-wirth-good-ideas-through-the-looking-glass', lugar: '§5.5, p. 24' };
 const CRUZADOS = { recurso: '06-2005-wirth-compiler-construction-part1', lugar: 'p. 8' };
@@ -18,7 +20,18 @@ const lamina: Lamina = {
     'La máquina en la que se ejecuta cada compilación. En la mudanza, las dos se hacen en la vieja.',
     'El lenguaje auxiliar al que se tradujo a mano el primer compilador de Pascal, del que Wirth no da el nombre.',
   ],
-  fuentes: [wheeler('§4.1 y §4.2, pp. 31 a 34'), BCPL, GCC, COMPARAR, WIRTH, CRUZADOS, RITCHIE, THOMPSON],
+  fuentes: [
+    wheeler('§4.1 y §4.2, pp. 31 a 34'),
+    EN_1967,
+    BCPL,
+    GCC,
+    COMPARAR,
+    EN_CMASMAS,
+    WIRTH,
+    CRUZADOS,
+    RITCHIE,
+    THOMPSON,
+  ],
   piezas: [
     {
       id: 't',

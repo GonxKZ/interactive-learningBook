@@ -70,7 +70,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Con la fuente equivocada delante',
         parrafos: [
-          'No hay compilación. [Un programa en BCPL](caso:con-un-compilador-de-c) es, para un compilador de C, un texto lleno de errores.',
+          '[Un programa en BCPL](caso:con-un-compilador-de-c) es, para un compilador de C, un texto mal escrito de principio a fin. Da un error detrás de otro y no escribe nada.',
         ],
       },
     ],
@@ -113,9 +113,9 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'Lo mismo en el pie que en el brazo izquierdo',
+        titulo: 'Escrito en el lenguaje que compila',
         parrafos: [
-          'Entonces la fuente está en el lenguaje que ella misma compila, así que para compilarla hace falta justo lo que se quiere conseguir. En [Pascal](pascal) salieron del atasco traduciéndola a mano, y en [BCPL](mudanza), usando otra máquina en la que ya había un compilador.',
+          'Cuando en el pie pone lo mismo que en el brazo izquierdo, para compilar la fuente hace falta justo lo que se quiere conseguir. En [Pascal](pascal) salieron del atasco traduciéndola a mano, y en [BCPL](mudanza), usando otra máquina en la que ya había un compilador.',
         ],
       },
     ],
@@ -125,8 +125,8 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'BCPL es un lenguaje de 1967, y su compilador está escrito en BCPL. Martin Richards quería que se pudiera llevar con facilidad de una máquina a otra.{richards §8, p. 181}',
-          'En la A funciona. La B es nueva, tiene otras instrucciones y ningún compilador. El ejecutable de A no corre en ella, y la fuente, copiada tal cual, [tampoco sirve](caso:empezar-por-la-b), porque allí no hay quien la lea.',
+          'BCPL es un lenguaje de 1967.{richards p. vii} Su compilador está escrito en el propio BCPL, y Martin Richards quería que se pudiera llevar con facilidad de una máquina a otra.{richards §8, p. 181}',
+          'Aquí las máquinas son dos. En la A funciona, y la B es nueva, tiene otras instrucciones y ningún compilador. El ejecutable de A no corre en ella, y la fuente, copiada tal cual, [tampoco sirve](caso:empezar-por-la-b), porque allí no hay quien la lea.',
         ],
       },
       {
@@ -155,7 +155,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'En toda esta historia es el único que sabe leer BCPL y además puede correr. Es el ejecutable de siempre, escribe instrucciones de A y está hecho de ellas.',
+          'Al empezar es el único que sabe leer BCPL y además puede correr. Es el ejecutable de siempre, escribe instrucciones de A y está hecho de ellas.',
         ],
       },
       {
@@ -171,9 +171,9 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'Si se hubiera perdido',
+        titulo: 'Una fuente en un cajón',
         parrafos: [
-          'Quedaría la fuente en un cajón, escrita en un lenguaje que ya nadie traduce, y habría que hacer lo que hicieron [con Pascal](pascal/a-mano) o buscar otro compilador de BCPL.',
+          'Si este ejecutable se hubiera perdido, la fuente estaría escrita en un lenguaje que ya nadie traduce, y habría que hacer lo que hicieron [con Pascal](pascal/a-mano) o buscar otro compilador de BCPL.',
         ],
       },
     ],
@@ -258,7 +258,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Lo que no ha viajado con él',
         parrafos: [
-          'Las bibliotecas que usan los programas de BCPL. También hay que tenerlas en B, y en la lámina no están.',
+          'Los programas de BCPL usan unas bibliotecas, y también hay que tenerlas en B. En la lámina no están.',
         ],
       },
     ],
@@ -272,9 +272,9 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'Un ensamblador, un Fortran y un Algol',
+        titulo: 'Con lo que había en aquel ordenador',
         parrafos: [
-          'Era todo lo que había para escribir programas, y del de Algol no se fiaban.{wirth §5.5, p. 24} Probaron primero [con Fortran](caso:primero-en-fortran) y salió mal.',
+          'Para escribir programas tenían un ensamblador, un compilador de Fortran y uno de Algol, y del de Algol no se fiaban.{wirth §5.5, p. 24} Probaron primero [con Fortran](caso:primero-en-fortran) y salió mal.',
         ],
       },
       {
@@ -335,15 +335,15 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'Lo que sí se pega',
+        titulo: 'Un 13 que no está en ninguna parte',
         parrafos: [
-          'Un error. [Si al copiar se cuela un número mal puesto](caso:un-error-en-la-copia), puede quedarse para siempre. Se ha probado con arroba, el lenguaje de este capítulo, en cuya fuente pone `@n` y cuánto vale `@n` lo sabe el que la compila. Si el primer compilador se equivoca y escribe 13 en vez de 10, el que sale de él también escribe 13, y el siguiente, y en la fuente no hay ningún 13 que corregir.',
+          'Los errores sí se pegan. [Si al copiar se cuela un número mal puesto](caso:un-error-en-la-copia), puede quedarse para siempre. Se ha probado con arroba, el lenguaje de este capítulo, en cuya fuente pone `@n` y cuánto vale `@n` lo sabe el que la compila. Si el primer compilador se equivoca y escribe 13 en vez de 10, el que sale de él también escribe 13, y el siguiente, y en la fuente no hay ningún 13 que corregir.',
         ],
       },
       {
         titulo: 'Dónde acabó',
         parrafos: [
-          'La tiraron en cuanto [el compilador se compiló a sí mismo](pascal/primero).{wirth §5.5, p. 24}',
+          'En cuanto [el compilador se compiló a sí mismo](pascal/primero) tiraron la copia.{wirth §5.5, p. 24}',
         ],
       },
     ],
@@ -381,7 +381,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'GCC compila C, C++ y otros lenguajes, y está escrito en C++. Cuando se construye en un ordenador, la misma fuente se compila tres veces seguidas. La primera lo hace el compilador que hubiera, y las otras dos, lo que va saliendo.{gcc p. 69}',
+          'GCC compila C, C++ y otros lenguajes. En su propio código hay clases de C++, así que para tenerlo hace falta un compilador de C++.{gcc §15.6, p. 347} Cuando se construye en un ordenador, la misma fuente se compila tres veces seguidas. La primera lo hace el compilador que hubiera, y las otras dos, lo que va saliendo.{gcc p. 69}',
         ],
       },
       {
@@ -399,7 +399,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Lo que cuesta',
         parrafos: [
-          'Tres compilaciones de un programa enorme. La primera se acorta haciendo solo los lenguajes en los que está escrito el propio GCC.{gcc p. 70} Quien tenga prisa puede pedir `bootstrap2`, que acaba en la segunda y no compara nada.{gcc p. 69}',
+          'Hay que compilar tres veces un programa enorme. La primera se acorta haciendo solo los lenguajes en los que está escrito el propio GCC.{gcc p. 70} Quien tenga prisa puede pedirle a `make`, que es el programa con el que se construye, que acabe en la segunda, y entonces no se compara nada.{gcc p. 69}',
         ],
       },
     ],
@@ -415,7 +415,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Se le pide muy poco',
         parrafos: [
-          'Que corra aquí y que entienda [la fuente](gcc/fuente). Da igual que escriba instrucciones lentas, porque lo que él hace es [la primera etapa](gcc/una), y la primera solo se usa para [sacar la segunda](caso:tres-etapas).',
+          'Basta con que corra aquí y entienda [la fuente](gcc/fuente). Da igual que escriba instrucciones lentas, porque lo que él hace es [la primera etapa](gcc/una), y la primera solo se usa para [sacar la segunda](caso:tres-etapas).',
         ],
       },
       {
@@ -447,9 +447,9 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'Un error escrito aquí',
+        titulo: 'Un error que las tres se tragan',
         parrafos: [
-          'Pasa a [las tres](caso:iguales-y-mal), y la comparación no lo ve. Con arroba se puede probar. Si en la línea de `@v` se pone 12 donde iba 11, la segunda y la tercera salen iguales byte a byte, porque el compilador no usa `@v` en su propio código, y los programas que sí la usan se compilan mal.',
+          'Lo que esté mal escrito aquí pasa a [las tres etapas](caso:iguales-y-mal), y la comparación no lo ve. Con arroba se ha probado. Si se le añade una letra, `@v`, que tendría que valer 11, y se escribe un 12, la segunda y la tercera salen iguales byte a byte, porque el compilador no usa `@v` en su propio código, y los programas que sí la usan se compilan mal.',
           'Para encontrar errores así hay que compilar otros programas y mirar si hacen lo que tienen que hacer.',
         ],
       },
@@ -472,13 +472,13 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Compararla con la segunda no dice nada',
         parrafos: [
-          'Son [archivos distintos](caso:la-primera-con-la-segunda) y es lo que se espera, porque hacen lo mismo con instrucciones que han escrito dos compiladores diferentes. En arroba pasa igual, con clang de compilador de antes. `cmp` dice que `uno` y `dos` no coinciden, y los dos funcionan.',
+          'Las dos primeras etapas son [archivos distintos](caso:la-primera-con-la-segunda) y es lo que se espera, porque hacen lo mismo con instrucciones que han escrito dos compiladores diferentes. En arroba, empezando con clang, tampoco coinciden, y las dos funcionan.',
         ],
       },
       {
-        titulo: 'Cuánto dura',
+        titulo: 'De usar y tirar',
         parrafos: [
-          'Hasta que está [la segunda](gcc/dos). Con `bootstrap-lean` cada etapa se borra en cuanto deja de hacer falta, para ahorrar disco.{gcc p. 69}',
+          'Cuando ya está [la segunda](gcc/dos) no la vuelve a necesitar nadie, y quien ande justo de disco puede pedir que cada etapa se borre en cuanto deje de hacer falta.{gcc p. 69}',
         ],
       },
     ],
@@ -494,7 +494,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Ya se podría usar',
         parrafos: [
-          'Hay una manera de construir GCC que acaba aquí. Lo que no se sabe todavía es si ha salido bien, porque a la primera la hizo un compilador del que no se sabe mucho, y si la tradujo mal en algún sitio esta puede llevar el estropicio dentro.',
+          'A `make`, que es quien va encargando las compilaciones, se le puede pedir que pare en esta. Lo que no se sabe todavía es si ha salido bien, porque a la primera la hizo un compilador del que no se sabe mucho, y si la tradujo mal en algún sitio esta puede llevar el estropicio dentro.',
         ],
       },
       {
@@ -504,9 +504,9 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'Quedarse con la primera',
+        titulo: 'Instrucciones de otro',
         parrafos: [
-          'Es lo que habría que hacer sin ella, y GCC correría siempre con las instrucciones de otro.',
+          'Sin ella habría que quedarse con la primera, y GCC correría siempre con lo que le escribió el compilador que hubiera ese día.',
         ],
       },
     ],
@@ -522,7 +522,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Por qué tienen que ser iguales',
         parrafos: [
-          'A la segunda la hizo la primera, y a esta, la segunda. Esas dos salen de la misma fuente, así que hacen lo mismo, y a las dos se les ha dado el mismo texto. Un programa que hace siempre lo mismo escribe el mismo archivo. El manual lo dice de otra manera, y es que lo que escribe GCC no puede depender de cómo se haya compilado él.{gcc p. 70}',
+          'A la segunda etapa la ha escrito la primera, y a la tercera, la segunda. La primera y la segunda vienen de la misma fuente, así que hacen lo mismo aunque una vaya más despacio, y a las dos se les ha dado a traducir el mismo texto. Por eso la segunda y la tercera, que son lo que han escrito, tienen que ser el mismo archivo. El manual lo dice de otra manera, y es que lo que escribe GCC no puede depender de cómo se haya compilado él.{gcc p. 70}',
         ],
       },
       {
@@ -558,7 +558,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Los atajos que no sirven',
         parrafos: [
-          'Compilar la fuente [con el propio dudoso](caso:consigo-mismo) copia la trampa, y comparar [después de la primera compilación](caso:demasiado-pronto) da siempre que son distintos, la haya o no.',
+          'Compilar la fuente [con el propio dudoso](caso:consigo-mismo) copia la trampa, y comparar [después de la primera compilación](caso:demasiado-pronto) da que son distintos aunque no la haya.',
         ],
       },
       {
@@ -592,7 +592,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Con quién se compara',
         parrafos: [
-          'Byte a byte, con [la segunda compilación](caminos/comprobado) del otro camino, que es la primera que tiene que ser igual que él.',
+          'El dudoso se compara byte a byte con [la segunda compilación](caminos/comprobado) del otro camino, que es la primera que tiene que ser igual que él.',
         ],
       },
     ],
@@ -612,15 +612,15 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'Si la trampa está escrita aquí',
+        titulo: 'Una trampa a la vista',
         parrafos: [
-          '[Los dos caminos la llevan y coinciden](caso:escrita-en-la-fuente). Lo que se comprueba es que ese ejecutable sale de este texto, y es verdad que sale. Leerlo queda para ti.{wheeler §4.3, p. 36} Algo se ha ganado, porque leer una fuente se puede y leer un ejecutable no.',
+          'Si la trampa está escrita aquí, [los dos caminos la llevan y coinciden](caso:escrita-en-la-fuente). Lo que se comprueba es que ese ejecutable sale de este texto, y es verdad que sale. Leerlo queda para ti.{wheeler §4.3, p. 36} Algo se ha ganado, porque leer una fuente se puede y leer un ejecutable no.',
         ],
       },
       {
         titulo: 'La fuente de otra versión',
         parrafos: [
-          'Con ella tampoco coincidirían, y sin que hubiera ninguna trampa. Que salgan distintos dice que el ejecutable no viene de este texto, y el motivo hay que buscarlo.',
+          'Si por error te dan la fuente de otra versión tampoco van a coincidir, y sin que haya ninguna trampa. Que salgan distintos dice que el ejecutable no viene de este texto, y el motivo hay que buscarlo.',
         ],
       },
     ],
@@ -646,9 +646,9 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'Sin un segundo compilador',
+        titulo: 'Un lenguaje con un solo compilador',
         parrafos: [
-          'Solo queda [compilar el dudoso consigo mismo](caso:consigo-mismo), y así la trampa pasa de uno a otro.',
+          'Si nadie más ha hecho uno, solo queda [compilar el dudoso consigo mismo](caso:consigo-mismo), y así la trampa pasa de uno a otro.',
         ],
       },
     ],
@@ -664,19 +664,19 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Dos traductores buenos no escriben la misma frase',
         parrafos: [
-          'Por eso al compararlo con el dudoso [saldría distinto](caso:demasiado-pronto) aunque los dos estuvieran limpios. En el ejemplo de arroba se llama `aparte`, y `cmp` dice que no es igual que `tres`.',
+          'Cada compilador elige a su manera las instrucciones, así que al comparar este con el dudoso [saldría distinto](caso:demasiado-pronto) aunque los dos estuvieran limpios. Con arroba se ha hecho, y no coinciden.',
         ],
       },
       {
         titulo: 'Para qué sirve entonces',
         parrafos: [
-          'Para compilar. Escribe lo que escribiría el dudoso si no llevara nada raro, así que se le da la fuente y sale [algo que sí se puede comparar](caminos/comprobado).',
+          'Sirve para compilar una vez más. Escribe lo que escribiría el dudoso si no llevara nada raro, así que se le da la fuente y sale [algo que sí se puede comparar](caminos/comprobado).',
         ],
       },
       {
         titulo: 'Por dónde podría entrar la trampa',
         parrafos: [
-          'Por [la fuente](caso:escrita-en-la-fuente) o por [el de confianza](caso:la-misma-trampa). Si no está en ninguno de los dos, [aquí tampoco](caso:con-una-trampa), y la del dudoso se ha quedado fuera de este camino.',
+          'Este archivo se ha hecho con dos cosas, [la fuente](caso:escrita-en-la-fuente) y [el de confianza](caso:la-misma-trampa). Si no hay trampa en ninguna de las dos, [aquí tampoco](caso:con-una-trampa), y la del dudoso se ha quedado fuera de este camino.',
         ],
       },
     ],
@@ -686,7 +686,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Este es el archivo que se pone al lado de [el dudoso](caminos/dudoso). Es la misma fuente otra vez, compilada por [lo que acaba de salir](caminos/aparte).',
+          'Este es el archivo que se pone al lado [del dudoso](caminos/dudoso). Es la misma fuente otra vez, compilada por [lo que acaba de salir](caminos/aparte).',
         ],
       },
       {

@@ -37,17 +37,11 @@
 
   .contar__rejilla {
     display: grid;
-    grid-template-columns: minmax(3.5rem, max-content) repeat(var(--columnas), minmax(var(--dedo), 1fr));
+    grid-template-columns: fit-content(8rem) repeat(var(--columnas), minmax(var(--dedo), 1fr));
     gap: 3px;
     align-items: center;
     inline-size: max-content;
     max-inline-size: 100%;
-  }
-
-  /* Los rótulos largos parten renglón antes que quitarle sitio a las casillas. */
-  .contar__rejilla[data-suma] {
-    inline-size: auto;
-    grid-template-columns: minmax(3.5rem, 1fr) repeat(var(--columnas), minmax(var(--dedo), 2.25rem));
   }
 
   .contar__fila {
@@ -190,10 +184,9 @@
       font-size: 0.4375rem;
     }
 
-    .contar__rejilla,
-    .contar__rejilla[data-suma] {
+    .contar__rejilla {
       inline-size: auto;
-      grid-template-columns: minmax(1.5rem, max-content) repeat(var(--columnas), minmax(var(--dedo), 1fr));
+      grid-template-columns: fit-content(3rem) repeat(var(--columnas), minmax(var(--dedo), 1fr));
     }
 
     .contar__rejilla .contar__columna {

@@ -64,7 +64,7 @@ const piezaDe = (regla: Regla, tarea: Tarea, ms: number): string =>
 function leQueda(regla: Regla, tarea: Tarea, ms: number): boolean {
   const { cada, pide } = TAREAS[tarea];
   const llega = Math.floor(ms / cada) * cada;
-  return [...CORRE[regla].slice(llega, ms)].filter((quien) => quien === tarea).length < pide;
+  return Array.from(CORRE[regla].slice(llega, ms)).filter((quien) => quien === tarea).length < pide;
 }
 
 const milisegundos = Array.from({ length: TODO }, (_, ms) => ms);

@@ -352,7 +352,7 @@ function planificador(estado: Estado): readonly Solido[] {
 function compartido(estado: Estado): readonly Solido[] {
   const { mutex } = estado;
   const [de, a] = [zDe(3), zDe(1)];
-  const espera = [...HISTORIAS[estado.historia]['bc-dist'].slice(0, estado.pasados)].filter(
+  const espera = Array.from(HISTORIAS[estado.historia]['bc-dist'].slice(0, estado.pasados)).filter(
     (hace) => hace === 'x',
   ).length;
   const delante = zDe(1) + FONDO / 2 + 2.9 + 0.7;

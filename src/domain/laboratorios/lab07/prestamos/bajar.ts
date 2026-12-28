@@ -7,7 +7,7 @@
 import { contar } from '../comun/lenguaje.ts';
 import { sustituir, traducirTipo } from './firmas.ts';
 import type { Declaraciones, FirmaDeFuncion } from './firmas.ts';
-import { FueraDeLaMesa } from './lenguaje.ts';
+import { acabaEnValor, daValor, FueraDeLaMesa } from './lenguaje.ts';
 import type { Bloque, Expresion, Funcion, Sentencia, TipoEscrito } from './lenguaje.ts';
 import { ESTATICA, esCopia, regionesDe, seDestruye } from './mir.ts';
 import type {
@@ -41,6 +41,7 @@ const BOOL: Tipo = { clase: 'bool' };
 const USIZE: Tipo = { clase: 'usize' };
 const NADA: Tipo = { clase: 'nada' };
 const STRING: Tipo = { clase: 'string' };
+const STR: Tipo = { clase: 'str' };
 const CONSTANTE: Operando = { clase: 'constante' };
 const DEVUELTO = 0;
 
@@ -57,6 +58,7 @@ const esConstante = (expresion: Expresion): boolean => {
   switch (expresion.clase) {
     case 'numero':
     case 'logico':
+    case 'texto':
       return true;
     case 'negar':
       return esConstante(expresion.de);
@@ -70,7 +72,6 @@ const esConstante = (expresion: Expresion): boolean => {
       return expresion.campos.every(({ valor }) => esConstante(valor));
     case 'prestar':
       return !expresion.exclusiva && esConstante(expresion.de);
-    case 'texto':
     case 'variable':
     case 'campo':
     case 'indice':
@@ -198,7 +199,10 @@ class Bajador {
       duran: this.duran,
       recibidas,
       estropeado: this.estropeado,
-      sabidas: [...firma.parametros, firma.devuelve].flatMap((tipo) => this.anidadas(tipo)),
+      sabidas: [
+        ...firma.cotas,
+        ...[...firma.parametros, firma.devuelve].flatMap((tipo) => this.anidadas(tipo)),
+      ],
       universales: [...universales.filter(soloSalen), ...universales.filter((una) => !soloSalen(una))],
     };
   }
@@ -282,7 +286,8 @@ class Bajador {
   }
   /** Lo que no se ejecuta nunca no exige nada: `rustc` lo quita antes de mirar los préstamos. */
   private exigir(mayor: Region, menor: Region, motivo: Motivo = 'paso'): void {
-    if (mayor !== menor && this.seLlega()) this.duran.push({ mayor, menor, linea: this.linea, motivo });
+    if (mayor !== menor && this.seLlega())
+      this.duran.push({ mayor, menor, linea: this.linea, paso: this.pasos.length, motivo });
   }
   /** En `&'a T`, todo lo que haya en `T` dura al menos `'a`. */
   private anidadas(tipo: Tipo): readonly { mayor: Region; menor: Region }[] {
@@ -323,6 +328,7 @@ class Bajador {
         case 'bool':
         case 'nada':
         case 'string':
+        case 'str':
           return false;
       }
     };
@@ -426,13 +432,19 @@ class Bajador {
   private bloque({ sentencias, valor, cierra }: Bloque, devuelve: Tipo | null = null): void {
     this.visibles.push([]);
     this.ambitos.push([]);
-    for (const sentencia of sentencias) this.sentencia(sentencia);
+    for (const sentencia of sentencias)
+      if (sentencia.clase === 'si' && daValor(sentencia)) this.condicional(sentencia, devuelve);
+      else this.sentencia(sentencia);
     if (valor !== null) {
       this.linea = valor.linea;
       this.conTemporales(() => {
         this.devolver(valor, devuelve ?? NADA);
       });
-    } else if (devuelve !== null && this.abiertos.length > 0) {
+    } else if (
+      devuelve !== null &&
+      this.abiertos.length > 0 &&
+      !acabaEnValor({ sentencias, valor, cierra })
+    ) {
       this.linea = cierra;
       if (devuelve.clase !== 'nada') this.fuera('la función se acaba sin devolver ningún valor');
     }
@@ -602,16 +614,20 @@ class Bajador {
       );
   }
 
-  private condicional({ condicion, entonces, siNo }: Sentencia & { clase: 'si' }): void {
+  /** Con `devuelve`, cada rama acaba en lo que da la función. */
+  private condicional(
+    { condicion, entonces, siNo }: Sentencia & { clase: 'si' },
+    devuelve: Tipo | null = null,
+  ): void {
     const elige = this.elegir(condicion);
-    this.bloque(entonces);
+    this.bloque(entonces, devuelve);
     // Aunque la rama esté vacía hace falta un paso suyo, para que la primera salida sea siempre la del «sí».
     if (this.abiertos.includes(elige)) this.emitir({ clase: 'nada', linea: entonces.cierra });
     this.trasLaLlave(elige);
     const trasEntonces = this.abiertos;
     this.abiertos = [elige];
     if (siNo !== null) {
-      this.bloque(siNo);
+      this.bloque(siNo, devuelve);
       this.trasLaLlave(null, trasEntonces);
     }
     this.abiertos = [...trasEntonces, ...this.abiertos];
@@ -860,6 +876,8 @@ class Bajador {
   ): Resultado {
     const esperado = this.resolver(tipo);
     if (esperado.clase !== 'referencia') return this.valor(expresion, esperado, extiende);
+    if (esperado.a.clase === 'str' && !esperado.exclusiva)
+      return this.comoTrozo(this.adaptar(expresion, { ...esperado, a: STRING }, espera, extiende));
     const modo: ModoDePrestar = !esperado.exclusiva
       ? 'compartido'
       : espera === 'dos-fases'
@@ -876,6 +894,13 @@ class Bajador {
     const sitio = this.temporal(leido.tipo);
     this.asignar(sitio, { clase: 'usar', operando: leido.operando });
     return this.prestarSitio(this.seguir({ sitio, tipo: leido.tipo }), modo);
+  }
+  /** Donde hace falta un `&str` sirve un `&String`, que se queda en lo que señala. */
+  private comoTrozo({ operando, tipo }: Resultado): Resultado {
+    const suyo = this.resolver(tipo);
+    return suyo.clase === 'referencia' && suyo.a.clase === 'string'
+      ? { operando, tipo: { ...suyo, exclusiva: false, a: STR } }
+      : { operando, tipo };
   }
   /** Como `tipoDeLugar`, pero para `f(x).campo` no sabe qué decir y contesta que no es una referencia. */
   private tipoDeLugarOTemporal(expresion: Expresion): Tipo {
@@ -901,8 +926,12 @@ class Bajador {
       }
       case 'logico':
         return { operando: CONSTANTE, tipo: BOOL };
-      case 'texto':
-        return this.fuera('los textos solo se usan dentro de `String::from`, `push_str` y `println!`');
+      case 'texto': {
+        // Está en el ejecutable y no muere nunca.
+        const region = this.region();
+        this.exigir(ESTATICA, region);
+        return { operando: CONSTANTE, tipo: { clase: 'referencia', exclusiva: false, region, a: STR } };
+      }
       case 'variable':
       case 'campo':
       case 'indice':
@@ -1033,9 +1062,13 @@ class Bajador {
     if (this.variable(funcion) !== undefined)
       return this.fuera(`\`${funcion}\` es una variable, y no se la puede llamar como a una función`, true);
     switch (funcion) {
-      case 'String::from':
-        if (uno().clase !== 'texto') return this.fuera('`String::from` recibe un texto entre comillas');
-        return this.llamar([], STRING);
+      case 'String::from': {
+        if (uno().clase === 'texto') return this.llamar([], STRING);
+        const { operando, tipo } = this.valorPara(uno(), this.unTrozo(), 'no');
+        if (tipo.clase !== 'referencia' || tipo.a.clase !== 'str')
+          return this.fuera('`String::from` recibe un texto');
+        return this.llamar([operando], STRING);
+      }
       case 'String::new':
         this.argumentos(funcion, argumentos, []);
         return this.llamar([], STRING);
@@ -1059,6 +1092,9 @@ class Bajador {
         const parametros = firma.parametros.map((tipo) => sustituir(tipo, regiones));
         const devuelve = sustituir(firma.devuelve, regiones);
         const operandos = this.argumentos(funcion, argumentos, parametros);
+        const suya = (region: Region): Region =>
+          region === ESTATICA ? ESTATICA : (regiones[region - 1] ?? region);
+        for (const { mayor, menor } of firma.cotas) this.exigir(suya(mayor), suya(menor), 'argumento');
         for (const { mayor, menor } of [...parametros, devuelve].flatMap((tipo) => this.anidadas(tipo)))
           this.exigir(mayor, menor);
         return this.llamar(operandos, devuelve);
@@ -1067,29 +1103,21 @@ class Bajador {
   }
 
   private deMetodo({ de, metodo, argumentos }: Expresion & { clase: 'metodo' }): Resultado {
-    const tiene = (tipo: Tipo): boolean => {
-      const { clase } = this.resolver(tipo);
-      return (
-        (clase === 'vec' && Object.hasOwn(DE_VEC, metodo)) ||
-        (clase === 'string' && Object.hasOwn(DE_STRING, metodo))
-      );
-    };
-    const mirado = this.sinPunteros(this.tipoDeLugarOTemporal(de));
-    const tabla: Readonly<Record<string, Metodo>> = mirado.clase === 'string' ? DE_STRING : DE_VEC;
+    const tiene = (tipo: Tipo): boolean => Object.hasOwn(metodosDe(this.resolver(tipo)), metodo);
+    const tabla = metodosDe(this.sinPunteros(this.tipoDeLugarOTemporal(de)));
     const cambia = (Object.hasOwn(tabla, metodo) ? tabla[metodo] : (DE_VEC[metodo] ?? DE_STRING[metodo]))
       ?.cambia;
     if (cambia === undefined) return this.fuera(`la mesa no conoce el método \`${metodo}\``);
     const base = this.seguirHasta(this.lugar(de, cambia), tiene, `no se puede llamar a \`${metodo}\``);
     const yo = this.prestarSitio(base, cambia ? 'en-dos-fases' : 'compartido');
     const elemento = base.tipo.clase === 'vec' ? base.tipo.de : NADA;
-    const suyo = (base.tipo.clase === 'vec' ? DE_VEC : DE_STRING)[metodo];
+    const suyo = metodosDe(base.tipo)[metodo];
     if (suyo === undefined) return this.fuera(`la mesa no conoce el método \`${metodo}\``);
     if (suyo.recibe === 'texto') {
       const [texto, ...mas] = argumentos;
       if (texto === undefined || mas.length > 0) return this.fuera(`\`${metodo}\` recibe un texto`);
       if (texto.clase === 'texto') return this.llamar([yo.operando], NADA);
-      const parametro: Tipo = { clase: 'referencia', exclusiva: false, region: this.region(), a: STRING };
-      return this.llamar([yo.operando, ...this.argumentos(metodo, argumentos, [parametro])], NADA);
+      return this.llamar([yo.operando, ...this.argumentos(metodo, argumentos, [this.unTrozo()])], NADA);
     }
     const parametros = suyo.recibe.map((cual) => (cual === 'elemento' ? elemento : USIZE));
     const operandos = this.argumentos(metodo, argumentos, parametros);
@@ -1099,10 +1127,14 @@ class Bajador {
       bool: BOOL,
       elemento,
       igual: base.tipo,
+      string: STRING,
     };
     if (suyo.da === 'igual' && base.tipo.clase === 'vec' && !this.seClona(elemento))
       return this.fuera('la mesa no sabe clonar un `Vec` de eso');
     return this.llamar([yo.operando, ...operandos], devuelve[suyo.da]);
+  }
+  private unTrozo(): Tipo {
+    return { clase: 'referencia', exclusiva: false, region: this.region(), a: STR };
   }
   private seClona(tipo: Tipo): boolean {
     if (tipo.clase === 'vec' || tipo.clase === 'box') return this.seClona(tipo.de);
@@ -1114,7 +1146,7 @@ interface Metodo {
   /** Pide `&mut self` en lugar de `&self`. */
   readonly cambia: boolean;
   readonly recibe: 'texto' | readonly ('elemento' | 'usize')[];
-  readonly da: 'nada' | 'usize' | 'bool' | 'elemento' | 'igual';
+  readonly da: 'nada' | 'usize' | 'bool' | 'elemento' | 'igual' | 'string';
 }
 const DE_VEC: Readonly<Record<string, Metodo>> = {
   push: { cambia: true, recibe: ['elemento'], da: 'nada' },
@@ -1125,12 +1157,22 @@ const DE_VEC: Readonly<Record<string, Metodo>> = {
   is_empty: { cambia: false, recibe: [], da: 'bool' },
   clone: { cambia: false, recibe: [], da: 'igual' },
 };
+const DE_STR: Readonly<Record<string, Metodo>> = {
+  len: { cambia: false, recibe: [], da: 'usize' },
+  is_empty: { cambia: false, recibe: [], da: 'bool' },
+  to_string: { cambia: false, recibe: [], da: 'string' },
+};
 const DE_STRING: Readonly<Record<string, Metodo>> = {
   push_str: { cambia: true, recibe: 'texto', da: 'nada' },
   clear: { cambia: true, recibe: [], da: 'nada' },
-  len: { cambia: false, recibe: [], da: 'usize' },
-  is_empty: { cambia: false, recibe: [], da: 'bool' },
   clone: { cambia: false, recibe: [], da: 'igual' },
+  ...DE_STR,
+};
+/** Los métodos de un tipo que la mesa conoce. */
+const metodosDe = ({ clase }: Tipo): Readonly<Record<string, Metodo>> => {
+  if (clase === 'vec') return DE_VEC;
+  if (clase === 'string') return DE_STRING;
+  return clase === 'str' ? DE_STR : {};
 };
 
 const SIN_ELEMENTO = 'hay que escribir de qué es este `Vec`, como en `let v: Vec<i32> = Vec::new();`';
@@ -1144,6 +1186,8 @@ export function escribirTipo(tipo: Tipo): string {
       return 'i32';
     case 'string':
       return 'String';
+    case 'str':
+      return 'str';
     case 'vec':
       return `Vec<${escribirTipo(tipo.de)}>`;
     case 'box':

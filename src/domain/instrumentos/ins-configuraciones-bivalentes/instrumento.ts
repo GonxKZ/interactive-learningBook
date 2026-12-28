@@ -20,8 +20,8 @@ const motor: Motor<Configuracion, Estado, Accion, Suceso> = {
     momento: mitadesHechas,
     describir: (mitades) =>
       mitades === 0
-        ? 'antes de empezar'
-        : `${mitades % 2 === 1 ? 'primera' : 'segunda'} mitad de la ronda ${Math.ceil(mitades / 2)}`,
+        ? 'empieza la ronda 1'
+        : `acabada ${mitades % 2 === 1 ? 'la primera mitad de la ronda' : 'la ronda'} ${Math.ceil(mitades / 2)}`,
   },
   describir,
   narrar,
@@ -61,7 +61,7 @@ export const mesaDeLasBivalentes: Mesa<Configuracion, Estado, Accion, Suceso> = 
       'Mientras caben las dos decisiones no ha decidido nadie.',
     ],
     omite: [
-      'Las tres mitades de ronda van a la vez y cada máquina lleva su reloj. Aquí se elige una después de otra, y el resultado es el mismo.',
+      'Las tres hacen cada media ronda a la vez. Aquí se elige una después de otra, y el resultado es el mismo.',
       'Una máquina se puede morir en cualquier momento. Aquí solo al empezar una ronda, que es donde cambia algo.',
       'El teorema vale para cualquier protocolo sin azar. Esto enseña que en uno la red gana siempre que quiere.',
     ],
@@ -96,7 +96,7 @@ export const mesaDeLasBivalentes: Mesa<Configuracion, Estado, Accion, Suceso> = 
       id: 'haz-de-red',
       titulo: 'Haz de red',
       invitacion:
-        'Empiezan con 0, 1 y 1. Elige a quién oye cada una y consigue que no decida ninguna en diez rondas. Desde la tercera, si no eliges se repite lo que hiciste dos antes. También puedes matar a una.',
+        'Empiezan con 0, 1 y 1. Elige a quién oye cada una y consigue que no decida ninguna en diez rondas. Si no eliges, se repite lo que hiciste la última vez que estaban igual. También puedes matar a una.',
       configuracion: { ...EMPATE, red: 'buena', puedeMorir: true },
       horizonte: 72,
       fotogramas: [0, 3, 6],

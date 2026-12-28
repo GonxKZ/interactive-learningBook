@@ -4,14 +4,24 @@ import type { Accion, Suceso } from './estado.ts';
 import { enumerar, idDe, loQueOye } from './piezas.ts';
 import { NOMBRES } from './ronda.ts';
 
-function alProponer({ maquina, a, oido, que }: Suceso & { readonly tipo: 'propone' }): string {
+/** Si ya habían estado igual y se hace lo mismo, se dice. */
+const comoEntonces = (como: number | null): string => (como === null ? '' : `Como en la ronda ${como}, `);
+
+function alProponer({ como, maquina, a, oido, que }: Suceso & { readonly tipo: 'propone' }): string {
   const quien = NOMBRES[maquina];
-  const oye = `${quien} oye ${loQueOye(maquina, a)}, y con el suyo tiene ${enumerar(oido)}.`;
+  const oye = `${comoEntonces(como)}${quien} oye ${loQueOye(maquina, a)}, y con el suyo tiene ${enumerar(oido)}.`;
   return que === null ? `${oye} No hay dos iguales y no propone nada.` : `${oye} Propone el ${que}.`;
 }
 
-function alAcabar({ maquina, a, propuestas, valor, decide }: Suceso & { readonly tipo: 'acaba' }): string {
-  const oye = `${NOMBRES[maquina]} oye ${loQueOye(maquina, a)}.`;
+function alAcabar({
+  como,
+  maquina,
+  a,
+  propuestas,
+  valor,
+  decide,
+}: Suceso & { readonly tipo: 'acaba' }): string {
+  const oye = `${comoEntonces(como)}${NOMBRES[maquina]} oye ${loQueOye(maquina, a)}.`;
   if (propuestas === 0) return `${oye} Nadie propone nada, y se va al ${valor}, que es el del desempate.`;
   return decide
     ? `${oye} Hay dos propuestas de ${valor}. Decide ${valor}.`

@@ -1,8 +1,18 @@
 import { readFileSync } from 'node:fs';
+import { fc, test } from '@fast-check/vitest';
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
-import { alternativas, iniciar, loDecidido, loQueCabe, reducir, siguiente } from './estado.ts';
-import type { Accion, Configuracion, Estado, Reparto } from './estado.ts';
+import {
+  alternativas,
+  dejaLaDuda,
+  iniciar,
+  laQueFueIgual,
+  loDecidido,
+  loQueCabe,
+  reducir,
+  siguiente,
+} from './estado.ts';
+import type { Configuracion, Estado, Reparto } from './estado.ts';
 import { MAQUINAS, NOMBRES } from './ronda.ts';
 
 const guardado = z.object({ pasos: z.array(z.object({ id: z.string(), salida: z.string() })) });
@@ -13,8 +23,6 @@ const impreso = pasos.find(({ id }) => id === 'adversario')?.salida.split('\n') 
 
 const con = (resto: Partial<Configuracion>): Estado =>
   iniciar({ valores: [0, 1, 1], muerta: null, red: 'buena', puedeMorir: true, ...resto });
-const tras = (estado: Estado, acciones: readonly Accion[]): Estado =>
-  acciones.reduce((actual, accion) => reducir(actual, accion).estado, estado);
 /** Lo que ocurre si nadie elige, como mucho en esos pasos. */
 function solo(estado: Estado, pasos: number): Estado {
   let actual = estado;
@@ -66,18 +74,20 @@ describe('si reparte quien lee', () => {
     expect(alternativas(estado)).toEqual([]);
   });
 
-  it('dos rondas buenas para la red se repiten solas, y a las diez no ha decidido nadie', () => {
-    const elegidas: Accion[] = [];
-    let modelo = con({ red: 'adversaria' });
-    for (let i = 0; i < 12; i += 1) {
-      const accion = siguiente(modelo);
-      if (accion === null) break;
-      elegidas.push(accion);
-      modelo = reducir(modelo, accion).estado;
-    }
-    const estado = solo(tras(con({}), elegidas), 48);
-    expect([estado.numero, decididas(estado)]).toEqual([10, 0]);
-  });
+  test.prop([fc.array(fc.nat(), { minLength: 60, maxLength: 60 })])(
+    'si mantiene la duda hasta que vuelven a estar igual, lo demás se repite solo y a las diez no ha decidido nadie',
+    (azar) => {
+      let estado = con({});
+      for (const suerte of azar) {
+        const buenas = alternativas(estado).filter((una) => una.tipo === 'oye' && dejaLaDuda(estado, una.a));
+        const accion = laQueFueIgual(estado) === null ? buenas[suerte % buenas.length] : siguiente(estado);
+        expect(accion).toBeDefined();
+        if (accion === undefined || accion === null) return;
+        estado = reducir(estado, accion).estado;
+      }
+      expect([estado.numero, decididas(estado), loQueCabe(estado)]).toEqual([10, 0, [0, 1]]);
+    },
+  );
 
   it('solo se puede morir una, y al empezar una ronda', () => {
     const estado = con({});

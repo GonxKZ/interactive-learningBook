@@ -36,6 +36,8 @@ export type Accion =
 export type Suceso =
   | {
       readonly tipo: 'propone';
+      /** La ronda en la que ya se hizo lo mismo estando igual, si la hay. */
+      readonly como: number | null;
       readonly maquina: Maquina;
       readonly a: Oye;
       readonly oido: readonly Bit[];
@@ -43,6 +45,7 @@ export type Suceso =
     }
   | {
       readonly tipo: 'acaba';
+      readonly como: number | null;
       readonly maquina: Maquina;
       readonly a: Oye;
       readonly propuestas: number;
@@ -199,9 +202,25 @@ export function alternativas(estado: Estado): readonly Accion[] {
 
 const mismas = (unas: Oye, otras: Oye): boolean => unas.join() === otras.join();
 
+/** Si con eso queda alguna manera de acabar la ronda sin que decida nadie y con las dos decisiones posibles. */
+export function dejaLaDuda(estado: Estado, a: Oye): boolean {
+  const actual = alDia(estado);
+  const falta = loQueFalta(actual);
+  return falta !== null && alcanceDe(conOido(actual, falta.mitad, falta.maquina, a)).dura;
+}
+
+/** La última ronda que empezó igual que esta, con los mismos valores y el mismo desempate. */
+export function laQueFueIgual(estado: Estado): { readonly numero: number; readonly ronda: Ronda } | null {
+  const { pasadas, foto } = alDia(estado);
+  const clave = JSON.stringify(foto);
+  const cual = pasadas.findLastIndex((ronda) => JSON.stringify(ronda.foto) === clave);
+  const ronda = pasadas[cual];
+  return ronda === undefined ? null : { numero: cual + 1, ronda };
+}
+
 /**
- * La adversaria coge lo primero que deja la puerta abierta a las dos decisiones. La buena entrega todo a tiempo, y desde
- * la tercera ronda repite lo que haya pasado dos antes, para que quien lea no tenga que elegir lo mismo cada vez.
+ * La adversaria coge lo primero que deja la puerta abierta a las dos decisiones. La buena entrega todo a tiempo. Pero si ya
+ * han estado igual, repite lo de esa vez, y así quien lee no tiene que elegir lo mismo en cada ronda.
  */
 export function siguiente(estado: Estado): Accion | null {
   if (hanAcabado(estado)) return null;
@@ -212,22 +231,25 @@ export function siguiente(estado: Estado): Accion | null {
   const pueden = maneras(maquina, actual.foto.muerta);
   const todas = pueden.at(-1) ?? [];
   if (actual.red === 'adversaria') {
-    const mala = pueden.find((a) => alcanceDe(conOido(actual, mitad, maquina, a)).dura);
+    const mala = pueden.find((a) => dejaLaDuda(actual, a));
     return { tipo: 'oye', maquina, a: mala ?? todas };
   }
-  const entonces = actual.pasadas.at(-2)?.[mitad][maquina] ?? null;
+  const entonces = laQueFueIgual(actual)?.ronda[mitad][maquina] ?? null;
   const sigue = entonces === null ? undefined : pueden.find((a) => mismas(a, entonces));
   return { tipo: 'oye', maquina, a: sigue ?? todas };
 }
 
 function oir(estado: Estado, mitad: Mitad, maquina: Maquina, a: Oye): Paso {
   const nuevo = conOido(estado, mitad, maquina, a);
+  const igual = laQueFueIgual(estado);
+  const como = igual !== null && mismas(igual.ronda[mitad][maquina] ?? [], a) ? igual.numero : null;
   if (mitad === 'primera')
     return {
       estado: nuevo,
       sucesos: [
         {
           tipo: 'propone',
+          como,
           maquina,
           a,
           oido: a.map((otra) => estado.foto.valores[otra]),
@@ -237,7 +259,7 @@ function oir(estado: Estado, mitad: Mitad, maquina: Maquina, a: Oye): Paso {
     };
   const { valor, decide } = comoAcaba(nuevo, maquina) ?? { valor: estado.foto.desempate, decide: false };
   const propuestas = a.filter((otra) => (loQuePropone(nuevo, otra) ?? null) !== null).length;
-  return { estado: nuevo, sucesos: [{ tipo: 'acaba', maquina, a, propuestas, valor, decide }] };
+  return { estado: nuevo, sucesos: [{ tipo: 'acaba', como, maquina, a, propuestas, valor, decide }] };
 }
 
 /** Acepta cualquier acción en cualquier estado. */

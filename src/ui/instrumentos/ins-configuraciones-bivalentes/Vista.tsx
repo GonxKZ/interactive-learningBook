@@ -10,7 +10,6 @@ import type { ReactNode } from 'react';
 import {
   aQuienLeToca,
   elCamino,
-  loDecidido,
   loQueCabe,
 } from '#dominio/instrumentos/ins-configuraciones-bivalentes/estado.ts';
 import type { Configuracion, Reparto } from '#dominio/instrumentos/ins-configuraciones-bivalentes/estado.ts';
@@ -156,9 +155,18 @@ function Vias({ estado, pieza, rondas }: Con & { readonly rondas: number }) {
       <svg viewBox={`0 0 ${rondas} 2`} preserveAspectRatio="none" aria-hidden="true" focusable="false">
         <path className="bivalente__duda" d={`M0 .5H${Math.min(...hasta)}V1.5H0z`} />
         {hasta.map((fin, bit) => (
-          <path key={bit} d={`M0 ${bit + 0.5}H${fin}`} data-cerrada={cierra[bit] === null ? undefined : ''} />
+          <path key={bit} d={`M0 ${bit + 0.5}H${fin}`} />
         ))}
       </svg>
+      {hasta.map((fin, bit) => {
+        if (cierra[bit] === null) return null;
+        const sitio: Medidas = { '--fin': fin / rondas, '--bit': bit };
+        return (
+          <i key={bit} style={sitio} aria-hidden>
+            ✕
+          </i>
+        );
+      })}
       <ol aria-hidden>
         {Array.from({ length: rondas }, (_, i) => (
           <li key={i} data-van={desde + i < ahora ? '' : undefined}>
@@ -179,9 +187,7 @@ const Vista = ({ estado, escena, paso, pieza, relacion }: Props) => {
         <p className="bivalente__nombres">
           <span>ronda {numero}</span>
           {MAQUINAS.map((maquina) => (
-            <strong key={maquina} data-decidido={loDecidido(estado, maquina) === null ? undefined : ''}>
-              {NOMBRES[maquina]}
-            </strong>
+            <strong key={maquina}>{NOMBRES[maquina]}</strong>
           ))}
         </p>
         <UnaFila fila="dice" estado={estado} pieza={pieza} />

@@ -38,12 +38,6 @@
     text-align: center;
   }
 
-  /* La que ya ha decidido lleva su nombre subrayado. */
-  .bivalente__nombres > strong[data-decidido] {
-    text-decoration: underline double 1px;
-    text-underline-offset: 2px;
-  }
-
   .bivalente__fila > span:first-child,
   .bivalente__mensajes > span {
     color: var(--tinta-secundaria);
@@ -246,9 +240,14 @@
     stroke: none;
   }
 
-  .bivalente__vias path[data-cerrada] {
-    stroke: var(--linea-firme);
-    stroke-dasharray: 4 3;
+  /* Donde dejó de caber. Lo de antes se queda como estaba. */
+  .bivalente__vias > i {
+    grid-area: 2 / 2 / 4 / 3;
+    align-self: start;
+    margin-block-start: calc(0.875rem * var(--bit));
+    margin-inline-start: calc(100% * var(--fin) - 0.3125rem);
+    font-style: normal;
+    font-weight: 700;
   }
 
   .bivalente__vias > ol {

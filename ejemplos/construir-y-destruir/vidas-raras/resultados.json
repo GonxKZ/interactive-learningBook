@@ -1,0 +1,120 @@
+{
+  "id": "construir-y-destruir/vidas-raras",
+  "huella": "9a0aceb448213cde70d5f3ad4f5777abcd5a3a556ae7ba370fc2b91610c4170b",
+  "huellas": {
+    "manifiesto": "e84d518835892189dcec9536a6c3318a3d69c16b210f857154f2f5e063a0d1a2",
+    "archivos": [
+      {
+        "nombre": "espia.hpp",
+        "huella": "48daefe627fc6bcb206a832faac274acc4849030f72b4e1d04d0ff6e63554807"
+      },
+      {
+        "nombre": "encima.cpp",
+        "huella": "186a07e23e8715ef2795816c0da9b7f1e09018ca9c4375ac9c4311b34b907d52"
+      },
+      {
+        "nombre": "dos-destructores.cpp",
+        "huella": "94e648078ec643961ff49ccd58457a2f992444cc48b23092caa1087f51ee025d"
+      },
+      {
+        "nombre": "sin-destruir.cpp",
+        "huella": "2b09671cc2620695302e7734faaa171a5019c7458c460f15ad44fbb43aa7e46b"
+      },
+      {
+        "nombre": "tarde.cpp",
+        "huella": "828143133e0a0745c10ad0553119a1db55f334275980261d53d3075b6692646d"
+      },
+      {
+        "nombre": "dos-delete.cpp",
+        "huella": "3d8fb512756235aafa08b82fd9707d65fd4720a0db782b5a28e0eeb5244381dd"
+      },
+      {
+        "nombre": "nulo.cpp",
+        "huella": "44653b7256ba4edb7469889247fa9d199b6d32de928485f3accaee4d1b049666"
+      },
+      {
+        "nombre": "fuga.cpp",
+        "huella": "ab55dfde9838c624db3211e37f371b11ca9228657a1fbd8b7ada93dc2a92d3bf"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-28T14:35:56.738Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "balanced",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 5263,
+    "turbo": true,
+    "carga": 66.28
+  },
+  "pasos": [
+    {
+      "id": "encima",
+      "orden": "g++ -std=c++23 -Wall -Wextra encima.cpp -o encima && ./encima",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  pide 8 bytes\n  construye\nnew (p)\n  construye\nx vale 3\ndelete\n  destruye\n  libera 8 bytes\n",
+      "errores": ""
+    },
+    {
+      "id": "dos-destructores",
+      "orden": "g++ -std=c++23 -Wall -Wextra dos-destructores.cpp -o dos-destructores && ./dos-destructores",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  pide 8 bytes\n  construye\np->~Particula()\n  destruye\ndelete\n  destruye\n  libera 8 bytes\n",
+      "errores": ""
+    },
+    {
+      "id": "sin-destruir",
+      "orden": "g++ -std=c++23 -Wall -Wextra sin-destruir.cpp -o sin-destruir && ./sin-destruir",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  pide 8 bytes\n  construye\noperator delete\n  libera\n",
+      "errores": ""
+    },
+    {
+      "id": "tarde",
+      "orden": "g++ -std=c++23 -w tarde.cpp -o tarde && ./tarde",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  pide 8 bytes\n  construye\n  destruye\n  libera 8 bytes\n  pide 8 bytes\n  construye\nq es la misma dirección que p\np->x() da 7\n  destruye\n  libera 8 bytes\n",
+      "errores": ""
+    },
+    {
+      "id": "aviso-de-tarde",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 -c tarde.cpp",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "In file included from tarde.cpp:1:\nIn member function ‘int Particula::x() const’,\n    inlined from ‘int main()’ at tarde.cpp:8:16:\nespia.hpp:25:28: warning: pointer used after ‘void operator delete(void*, std::size_t)’ [-Wuse-after-free]\n   25 |     int x() const { return x_; }\n      |                            ^~\ntarde.cpp: In function ‘int main()’:\ntarde.cpp:5:12: note: call to ‘void operator delete(void*, std::size_t)’ here\n    5 |     delete p;\n      |            ^\n"
+    },
+    {
+      "id": "dos-delete",
+      "orden": "g++ -std=c++23 -w dos-delete.cpp -o dos-delete && stdbuf -oL ./dos-delete",
+      "codigoDeSalida": null,
+      "senal": "SIGABRT",
+      "salida": "  pide 8 bytes\n  construye\n  destruye\n  libera 8 bytes\ndelete, otra vez\n  destruye\n  libera 8 bytes\n",
+      "errores": "free(): double free detected in tcache 2\n"
+    },
+    {
+      "id": "nulo",
+      "orden": "g++ -std=c++23 -Wall -Wextra nulo.cpp -o nulo && ./nulo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "delete\ny no ha pasado nada\n",
+      "errores": ""
+    },
+    {
+      "id": "fuga",
+      "orden": "g++ -std=c++23 -Wall -Wextra fuga.cpp -o fuga && ./fuga",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "ocupadas 1000000 partículas de 8 bytes\n32000000 bytes, 32 por partícula\nsuma 499999500000\n",
+      "errores": ""
+    }
+  ]
+}

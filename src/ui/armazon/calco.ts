@@ -54,60 +54,27 @@ const seVeEn =
   ({ desde, hasta }: Bloque<unknown>): boolean =>
     desde <= pagina && hasta >= pagina;
 
-/** De qué altura a qué altura les quita sitio un bloque a los de detrás. */
-interface Ocupado {
-  readonly arriba: number;
-  readonly abajo: number;
-}
-
-/** Dos alturas que son la misma pueden salir distintas en las últimas cifras. */
-const CASI = 0.1;
-
 /**
- * Desde qué bloque hay que copiar para que la página salga igual. Casi siempre, el primero que se ve en ella. A veces hay que
- * empezar antes: si otro le quita sitio, como una nota que flota a su lado, por ese otro, que a su vez puede estar donde está
- * porque otra nota lo ha bajado. Y si la nota no cabía y saltó de página, por el párrafo que va detrás de ella y se quedó en
- * la anterior.
+ * Desde qué bloque hay que copiar para que la página salga igual. Casi siempre, el primero que se ve en
+ * ella. Dos veces hay que empezar antes, y las dos por una nota: si flota al lado de ese bloque, por la nota;
+ * y si la nota no cabía y saltó de página, por el párrafo que va detrás de ella y se quedó en la anterior.
  */
 export function principioDe<Elemento>(
   bloques: readonly Bloque<Elemento>[],
   pagina: number,
-  loQueOcupa: (bloque: Bloque<Elemento>) => Ocupado | null,
+  flota: (elemento: Elemento) => boolean,
 ): number {
   const primero = bloques.findIndex(seVeEn(pagina));
   const suyo = bloques[primero];
   if (suyo === undefined) return -1;
-  const quienLeQuitaSitio = (lugar: number): number => {
-    const bloque = bloques[lugar] ?? suyo;
-    const { arriba } = loQueOcupa(bloque) ?? bloque;
-    return bloques.slice(0, lugar).findIndex((otro) => {
-      const ocupado = otro.desde === suyo.desde ? loQueOcupa(otro) : null;
-      return ocupado !== null && ocupado.abajo > arriba - CASI;
-    });
-  };
-  let lugar = primero;
-  for (let quien = primero; quien !== -1; quien = quienLeQuitaSitio(lugar)) lugar = quien;
-  const copiados = bloques.slice(lugar, bloques.findLastIndex(seVeEn(pagina)) + 1);
-  const antes = Math.min(...copiados.map(({ desde }) => desde));
-  return antes < suyo.desde ? principioDe(bloques, antes, loQueOcupa) : lugar;
-}
-
-/**
- * Les quitan sitio a los de detrás una nota que flota, con sus márgenes, y la letra grande con la que empieza el capítulo, si
- * tiene más renglones que su párrafo.
- */
-function loQueOcupa({ elemento, arriba, abajo }: Bloque): Ocupado | null {
-  const { float, marginBlockStart, marginBlockEnd, lineHeight } = getComputedStyle(elemento);
-  if (float !== 'none')
-    return {
-      arriba: arriba - Number.parseFloat(marginBlockStart),
-      abajo: abajo + Number.parseFloat(marginBlockEnd),
-    };
-  const letra = getComputedStyle(elemento, '::first-letter').getPropertyValue('initial-letter');
-  const renglones = Number.parseFloat(letra);
-  return Number.isNaN(renglones)
-    ? null
-    : { arriba, abajo: arriba + renglones * Number.parseFloat(lineHeight) };
+  const vistos = bloques.slice(primero, bloques.findLastIndex(seVeEn(pagina)) + 1);
+  const antes = Math.min(...vistos.map(({ desde }) => desde));
+  if (antes < suyo.desde) return principioDe(bloques, antes, flota);
+  const nota = bloques.findIndex(
+    ({ elemento, desde, abajo }, lugar) =>
+      lugar < primero && desde === suyo.desde && abajo > suyo.arriba && flota(elemento),
+  );
+  return nota === -1 ? primero : nota;
 }
 
 /**
@@ -148,32 +115,9 @@ function hermanos(primero: Element, ultimo: Element): readonly ChildNode[] {
 
 const FORZADO = /^(?:column|page|always|left|right)$/u;
 
-/**
- * Por dónde se parte la copia lo dice la página, no las reglas de cada bloque: el corte cayó antes de él, cayó dentro, o ya
- * había empezado en una página anterior, y entonces aquí no lleva margen, ni relleno ni borde por arriba. Lo que quedó fuera
- * no se ve.
- *
- * Va en una marca, que `libro.css` convierte en reglas, y no en `style`. Un elemento propio, como `<ed-ejercicio>`, en la copia
- * no es de HTML (`mudo`), y ahí `style` es un atributo más: conservaba su margen, no cabía, y la copia salía corrida una página.
- */
-type Corte = 'antes' | 'dentro' | 'empezado' | 'empezado-con-borde' | 'fuera';
-
-const marcar = (copia: Element, corte: Corte): void => {
-  copia.setAttribute(
-    'data-corte-de-pagina',
-    `${copia.getAttribute('data-corte-de-pagina') ?? ''} ${corte}`.trim(),
-  );
-};
-
-/**
- * Ni `id` ni `name`. De las opciones que se llaman igual solo una puede estar marcada: al poner la copia en el documento, la
- * suya desmarcaría la que ha elegido quien lee.
- */
-function sinNombres<Copia extends Element>(copia: Copia): Copia {
-  for (const uno of [copia, ...copia.querySelectorAll('[id], [name]')]) {
-    uno.removeAttribute('id');
-    uno.removeAttribute('name');
-  }
+function sinIdentificadores<Copia extends Element>(copia: Copia): Copia {
+  copia.removeAttribute('id');
+  for (const con of copia.querySelectorAll('[id]')) con.removeAttribute('id');
   return copia;
 }
 
@@ -212,52 +156,19 @@ function vaciarLoQueNoSeVe(elemento: Element, copia: Element): void {
   });
 }
 
-/** Lo que se ha elegido en una lista desplegable no viaja con el nodo. */
-function elegirLoMismo(elemento: Element, copia: Element): void {
-  const suyas = copia.querySelectorAll('option');
-  elemento.querySelectorAll('option').forEach(({ selected }, i) => {
-    suyas[i]?.toggleAttribute('selected', selected);
-  });
-}
-
-/**
- * Por dónde va lo que se corre dentro del texto, como un relato largo por su segunda hoja o un listado ancho. Tampoco viaja, y
- * se apunta en el propio elemento para que la copia se lo lleve. Mirarlo al copiar obligaría a preguntárselo a todo lo que hay
- * en la página. El aviso no sube hasta aquí, pero al bajar se oye.
- */
-export function apuntarLoQueSeCorre(paginas: HTMLElement): void {
-  paginas.addEventListener(
-    'scroll',
-    ({ target }) => {
-      if (!(target instanceof HTMLElement) || target === paginas) return;
-      target.setAttribute('data-corrido', `${String(target.scrollLeft)} ${String(target.scrollTop)}`);
-    },
-    { capture: true, passive: true },
-  );
-}
-
-/** Deja una copia por donde iba el original. Tiene que estar ya en el documento. */
-export function correr(copia: Element): void {
-  for (const uno of copia.querySelectorAll('[data-corrido]')) {
-    const [left = 0, top = 0] = (uno.getAttribute('data-corrido') ?? '').split(' ').map(Number);
-    uno.scrollTo({ left, top, behavior: 'instant' });
-  }
-}
-
 function copiaDe(elemento: Element): Element {
   const copia = elemento.cloneNode(true);
   if (!(copia instanceof Element)) throw new TypeError('Un bloque del texto es un elemento');
-  elegirLoMismo(elemento, copia);
   vaciarLoQueNoSeVe(elemento, copia);
   sinEstilos(copia);
   for (const dentro of copia.querySelectorAll('*')) mudo(dentro);
-  return sinNombres(mudo(copia));
+  return sinIdentificadores(mudo(copia));
 }
 
 /** El mismo elemento sin nada dentro. Conserva su etiqueta y sus clases, que es lo que miran las reglas. */
 function vacioDe(elemento: Element | null): HTMLElement {
   const vacio = elemento?.cloneNode(false);
-  return vacio instanceof HTMLElement ? sinNombres(vacio) : document.createElement('div');
+  return vacio instanceof HTMLElement ? sinIdentificadores(vacio) : document.createElement('div');
 }
 
 /** Ocupa el sitio de todo lo que había antes de lo primero que se copia. */
@@ -270,35 +181,16 @@ function huecoDe(previo: Element | null): HTMLElement {
   return hueco;
 }
 
-/**
- * Aquí acaba la página: lo que falta detrás ya no se copia. De los dos que siguen queda la etiqueta, porque hay reglas que la
- * miran. Una nota, por ejemplo, solo va al margen si lleva detrás dos párrafos, y el segundo puede estar en la otra página.
- */
-function corteDetrasDe(ultimo: Element): readonly Element[] {
-  const sigue = ultimo.nextElementSibling;
-  const fuera = [sigue, sigue?.nextElementSibling].flatMap((uno) =>
-    uno instanceof HTMLElement ? [mudo(vacioDe(uno))] : [],
-  );
-  for (const uno of fuera) marcar(uno, 'fuera');
+/** Aquí acaba la página: lo que falta detrás ya no se copia. */
+function corte(): HTMLElement {
   const aqui = document.createElement('div');
   aqui.style.breakBefore = 'column';
-  return [...fuera, aqui];
+  return aqui;
 }
 
-/** Lo último de dentro que ocupa sitio. */
-function ultimoDe(elemento: Element): Element | null {
-  let uno = elemento.lastElementChild;
-  while (uno?.getClientRects().length === 0) uno = uno.previousElementSibling;
-  return uno;
-}
-
-/**
- * Un título va con lo que titula, y un listado, con la frase que lo presenta: el corte no cae entre los dos. Lo que pide
- * lo último de dentro vale para todo él, y lo que pide lo primero, también.
- */
+/** Un título va con lo que titula, y un listado, con la frase que lo presenta: el corte no cae entre los dos. */
 export function vaConElSiguiente(elemento: Element): boolean {
-  for (let uno: Element | null = elemento; uno !== null; uno = ultimoDe(uno))
-    if (getComputedStyle(uno).breakAfter === 'avoid') return true;
+  if (getComputedStyle(elemento).breakAfter === 'avoid') return true;
   let sigue = elemento.nextElementSibling;
   while (sigue?.getClientRects().length === 0) sigue = sigue.nextElementSibling;
   for (let uno = sigue; uno !== null; uno = uno.firstElementChild)
@@ -312,24 +204,21 @@ export function vaConElSiguiente(elemento: Element): boolean {
  * dentro da igual.
  */
 function dejarCortarAntes(bloque: Element): void {
-  const primeros: Element[] = [];
-  for (let uno: Element | null = bloque; uno !== null; uno = uno.firstElementChild) {
+  const primeros: HTMLElement[] = [];
+  for (let uno: Element | null = bloque; uno instanceof HTMLElement; uno = uno.firstElementChild) {
     primeros.push(uno);
-    if (uno.hasAttribute('data-caja')) break;
+    if (uno.dataset['caja'] !== undefined) break;
   }
   const sueltos = primeros.filter((uno) => !FORZADO.test(getComputedStyle(uno).breakBefore));
-  for (const uno of sueltos) marcar(uno, 'antes');
+  for (const uno of sueltos) uno.style.breakBefore = 'auto';
 }
 
 // — De un bloque largo, lo de esta página ——————————————————————————————————————————————————
 
 /** Con menos que esto dentro, no compensa buscar qué parte se ve. */
 const POCO = 40;
-/**
- * Se copian enteros: una lámina no se parte y, si aún no tiene dibujo, sus reglas miran si le falta; las de una tabla o un
- * listado miran todos sus renglones.
- */
-const DE_UNA_PIEZA = '[data-caja], .lamina, .codigo, .salida, table, pre';
+/** Se copian enteros: una lámina no se parte, y las reglas de una tabla o de un listado miran todos sus renglones. */
+const DE_UNA_PIEZA = '[data-caja], .codigo, .salida, table, pre';
 
 /** Lo que lleva dentro algo que sigue en otras páginas, o nada si hay que copiarlo entero. */
 function loDeDentro(
@@ -379,6 +268,15 @@ function seguirLaCuenta(caja: HTMLElement, primero: Element, antes: number): voi
     caja.style.counterReset = `${contador} ${String(antes * Number(suma))}`;
 }
 
+/** Dónde empieza la caja queda en una página de antes: que no le quite sitio al hueco. */
+function quitarSuPrincipio(caja: HTMLElement, original: Element): void {
+  caja.style.marginBlockStart = '0';
+  // Con `clone`, el borde y el relleno se repiten en cada página.
+  if (getComputedStyle(original).boxDecorationBreak === 'clone') return;
+  caja.style.paddingBlockStart = '0';
+  caja.style.borderBlockStartWidth = '0';
+}
+
 /** Con sus mismos hermanos delante, aunque no se vean ni ocupen nada: hay reglas que los cuentan. */
 const escondidos = (cuantos: number, etiqueta: string): readonly HTMLElement[] =>
   Array.from({ length: Math.max(0, cuantos) }, () => {
@@ -388,9 +286,10 @@ const escondidos = (cuantos: number, etiqueta: string): readonly HTMLElement[] =
   });
 
 interface Copiado {
-  /** Y el corte, si detrás queda algo. */
   readonly copias: readonly Node[];
   readonly principio: Principio | null;
+  /** Si detrás no queda nada por copiar. */
+  readonly completo: boolean;
 }
 
 /** Unos hermanos, desde uno de ellos hasta lo último que se ve en la página. El que sigue en otra va recortado. */
@@ -403,7 +302,7 @@ function copiarDesde(
 ): Copiado {
   const final = finalDe(bloques, pagina, vaConElSiguiente);
   const [abre, cierra] = [bloques[primero], bloques[final - 1]];
-  if (abre === undefined || cierra === undefined) return { copias: [], principio: null };
+  if (abre === undefined || cierra === undefined) return { copias: [], principio: null, completo: true };
   const visto = bloques.findLast(seVeEn(pagina));
   // El que va pegado a los de detrás se copia entero: por dónde se parte depende de todo él.
   const entero = visto === cierra ? null : visto;
@@ -416,10 +315,7 @@ function copiarDesde(
     if (suyo === abre) ({ principio } = recorte);
     return recorte.copia;
   });
-  return {
-    copias: final === bloques.length ? copias : [...copias, ...corteDetrasDe(cierra.elemento)],
-    principio,
-  };
+  return { copias, principio, completo: final === bloques.length };
 }
 
 /** De un bloque, lo que se ve en una página, dentro de las mismas cajas. */
@@ -435,9 +331,11 @@ function recortar(
   if (abre === undefined) return { copia: copiaDe(bloque.elemento), principio: null };
 
   const caja = vacioDe(bloque.elemento);
-  // Está en más de una página, lo pidieran o no sus reglas: aquí tampoco puede irse entera a la siguiente.
-  marcar(caja, 'dentro');
-  const { copias, principio: masAdentro } = copiarDesde(dentro, primero, pagina, paginas, anchoDeHoja);
+  const {
+    copias,
+    principio: masAdentro,
+    completo,
+  } = copiarDesde(dentro, primero, pagina, paginas, anchoDeHoja);
   const [copia] = copias;
   let principio = masAdentro;
   if (primero > 0 && copia instanceof Element) {
@@ -452,14 +350,9 @@ function recortar(
       caja.append(...escondidos(cuantosDelante(antes) - 1, etiqueta), hueco);
     } else caja.append(...escondidos(cuantosDelante(antes), etiqueta));
   }
-  // Donde empieza la caja queda en una página de antes: que no le quite sitio al hueco ni salte a otra. Con `clone`, el
-  // borde y el relleno se repiten en cada página.
-  if (principio !== null)
-    marcar(
-      caja,
-      getComputedStyle(bloque.elemento).boxDecorationBreak === 'clone' ? 'empezado-con-borde' : 'empezado',
-    );
+  if (principio !== null) quitarSuPrincipio(caja, bloque.elemento);
   caja.append(...copias);
+  if (!completo) caja.append(corte());
   return { copia: mudo(caja), principio };
 }
 
@@ -475,7 +368,7 @@ export function calcar(
   cara.className = 'cara';
   cara.inert = true;
   cara.ariaHidden = 'true';
-  const lugar = principioDe(bloques, pagina, loQueOcupa);
+  const lugar = principioDe(bloques, pagina, (elemento) => getComputedStyle(elemento).float !== 'none');
   const primero = bloques[lugar];
   const recorte = copiarDesde(bloques, lugar, pagina, paginas, anchoDeHoja);
   const [copiado] = recorte.copias;
@@ -488,6 +381,7 @@ export function calcar(
   copia.className = paginas.className;
   const alPrincipio = huecoDe(primero.elemento.previousElementSibling);
   copia.append(alPrincipio, ...recorte.copias);
+  if (!recorte.completo) copia.append(corte());
   const {
     bloque,
     copia: abre,
@@ -529,6 +423,5 @@ export function calcar(
       Number.parseFloat(paddingBlockStart);
     hueco.style.blockSize = `${String(Math.max(0, bloque.arriba - (altura - paraMedir)))}px`;
   }
-  correr(copia);
   return cara;
 }

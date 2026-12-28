@@ -6,7 +6,6 @@
 import { siluetaDe, solapar, sombreadoDe } from '#dominio/papel/juntas.ts';
 import { hojaAlPasar } from '#dominio/papel/pasar.ts';
 import type { DeQueHoja, Franja as Trozo } from '#dominio/papel/pasar.ts';
-import { correr } from './calco.ts';
 
 const CURVAS = 8;
 /** Las curvas y, como mucho, dos trozos planos. */
@@ -61,7 +60,6 @@ function ensenar(
     const suya = copiar(cual);
     caras.set(cual, suya);
     luz.before(suya);
-    correr(suya);
   }
   elemento.style.opacity = cual === null ? '0' : '';
   for (const [lado, cara] of caras) cara.style.opacity = lado === cual ? '' : '0';

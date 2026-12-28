@@ -19,7 +19,7 @@ import {
 import type { Caida, Hojas, Paso } from '#aplicacion/lectura/paginas.ts';
 import { escribirSitio, leerSitio } from '#aplicacion/lectura/sitio.ts';
 import { escribirPie, repartirNotas } from './adornos.ts';
-import { apuntarLoQueSeCorre, calcar, medirBloques } from './calco.ts';
+import { calcar, medirBloques } from './calco.ts';
 import type { Bloque } from './calco.ts';
 import { canal } from './canal.ts';
 import { llevarElTabulador } from './foco.ts';
@@ -682,7 +682,6 @@ export function abrirLibro(libro: HTMLElement): void {
     const suya = paginaDe(target);
     if (suya !== null && pliegoDe(suya, hojas) !== pagina) quedarse(pliegoDe(suya, hojas));
   });
-  apuntarLoQueSeCorre(paginas);
   paginas.addEventListener('scroll', () => {
     // Si ha cambiado el tamaño, esto lo mueve el navegador al recolocar el texto, y no quien lee.
     if (vuelo !== null || pendiente !== 0 || vigia.hayMovidos() || haCambiado()) return;

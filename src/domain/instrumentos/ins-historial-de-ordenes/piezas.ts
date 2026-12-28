@@ -49,7 +49,7 @@ export function examinar(estado: Estado, id: IdPieza): PiezaViva | null {
       id,
       padre: null,
       nombre: 'El lienzo',
-      valor: `${cuantos(lienzo.filter((color) => color !== 0).length, 'píxel pintado', 'píxeles pintados')}`,
+      valor: cuantos(lienzo.filter((color) => color !== 0).length, 'píxel pintado', 'píxeles pintados'),
       explicacion: `Mide ${ANCHO} por ${ALTO}. Son ${PIXELES} píxeles de ${BYTES} bytes, ${PIXELES * BYTES} en total.`,
       partes: [],
       relaciones: [],

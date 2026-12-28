@@ -1,10 +1,11 @@
 /**
  * Arriba, el lienzo. Debajo, la lista de órdenes, y de cada una, en miniatura, lo que ha guardado para poder deshacerse:
  * los píxeles que tapó, el lienzo entero o las baldosas que tocó, con el color que tenían. Lo gris no lo guarda. La marca
- * dice cuántas están hechas, y las de su derecha se pueden rehacer. Al final, lo que ocupan todas.
+ * dice cuántas están hechas, y las de su derecha se pueden rehacer. Las que se han tirado dejan su hueco, para que se vea
+ * hasta dónde se puede volver. Al final, lo que ocupan todas.
  */
 import { BYTES, MODOS, ocupanTodas } from '#dominio/instrumentos/ins-historial-de-ordenes/historial.ts';
-import type { Hecha, Orden } from '#dominio/instrumentos/ins-historial-de-ordenes/historial.ts';
+import type { Hecha, Modo, Orden } from '#dominio/instrumentos/ins-historial-de-ordenes/historial.ts';
 import { mesaDelHistorial } from '#dominio/instrumentos/ins-historial-de-ordenes/instrumento.ts';
 import { ALTO, ANCHO, PIXELES } from '#dominio/instrumentos/ins-historial-de-ordenes/lienzo.ts';
 import type { Color } from '#dominio/instrumentos/ins-historial-de-ordenes/lienzo.ts';
@@ -30,11 +31,7 @@ function Pixeles({
   sitios.forEach((sitio, i) => {
     const color = colores[i] ?? 0;
     const ultimo = tramos.at(-1);
-    const sigue =
-      ultimo !== undefined &&
-      ultimo.color === color &&
-      ultimo.desde + ultimo.largo === sitio &&
-      sitio % ANCHO !== 0;
+    const sigue = ultimo?.color === color && ultimo.desde + ultimo.largo === sitio && sitio % ANCHO !== 0;
     if (sigue) ultimo.largo += 1;
     else tramos.push({ desde: sitio, color, largo: 1 });
   });
@@ -76,11 +73,27 @@ const Miniatura = ({
   </span>
 );
 
+/** El hueco de una que todavía no se ha hecho, o con un aspa, el de una que se tiró. */
+const Hueco = ({ tirada }: { readonly tirada: boolean }) => (
+  <span className="historial__orden" data-hueco="" aria-hidden>
+    <svg viewBox="0 0 16 8" focusable="false">
+      {tirada && <path d="M5.5 1.5l5 5M10.5 1.5l-5 5" />}
+    </svg>
+  </span>
+);
+
+const LO_GRIS: Readonly<Record<Modo, string>> = {
+  cambios: 'gris: no se guarda',
+  copia: 'se guarda todo',
+  baldosas: 'gris: no se guarda',
+};
+
 function Historial({ estado, pieza }: Con) {
-  const { ordenes, hechas, tiradas } = estado;
-  const desde = Math.max(0, ordenes.length - CABEN);
-  const aqui: Medidas = { '--hechas': Math.max(0, hechas - desde) };
-  const fuera = desde + tiradas;
+  const { modo, ordenes, hechas, tiradas } = estado;
+  const todas = tiradas + ordenes.length;
+  // Las que no se ven, por la izquierda. Primero están las tiradas, que son las más viejas.
+  const fuera = Math.max(0, todas - CABEN);
+  const aqui: Medidas = { '--hechas': Math.max(0, tiradas + hechas - fuera) };
   return (
     <div className="historial__lista" style={aqui} {...pieza('historial')}>
       <p>
@@ -92,15 +105,17 @@ function Historial({ estado, pieza }: Con) {
         </span>
       </p>
       <div>
-        {ordenes.slice(desde).map((orden, i) => (
-          <Miniatura key={orden.numero} orden={orden} hecha={desde + i < hechas} pieza={pieza} />
-        ))}
-        {Array.from({ length: Math.max(0, CABEN - ordenes.length) }, (_, i) => (
-          <span key={`hueco-${i}`} className="historial__orden" data-hueco="" aria-hidden>
-            <i />
-          </span>
-        ))}
+        {Array.from({ length: CABEN }, (_, i) => {
+          const cual = fuera + i - tiradas;
+          const orden = ordenes[cual];
+          return orden === undefined ? (
+            <Hueco key={`hueco-${i}`} tirada={cual < 0} />
+          ) : (
+            <Miniatura key={orden.numero} orden={orden} hecha={cual < hechas} pieza={pieza} />
+          );
+        })}
       </div>
+      <p>{LO_GRIS[modo]}</p>
       <i aria-hidden />
     </div>
   );

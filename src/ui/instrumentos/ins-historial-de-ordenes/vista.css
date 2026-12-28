@@ -94,12 +94,12 @@
     background: var(--linea-firme);
   }
 
-  .historial__orden[data-hueco] > i {
-    box-sizing: border-box;
-    inline-size: 100%;
-    max-inline-size: 4rem;
-    aspect-ratio: 2;
-    border: var(--trazo) dashed var(--linea);
+  .historial__orden[data-hueco] > svg {
+    border: var(--trazo) dashed var(--linea-firme);
+    background: none;
+    fill: none;
+    stroke: var(--tinta);
+    stroke-linecap: round;
   }
 
   .historial__orden[data-deshecha] > svg {
@@ -114,7 +114,8 @@
   /* Hasta aquí están hechas. */
   .historial__lista > i {
     position: absolute;
-    inset-block: 1.125rem 0;
+    /* Ni en el renglón de arriba ni en el de abajo. */
+    inset-block: 1.125rem calc(1.2em + 0.25rem);
     inset-inline-start: clamp(1px, 100% * var(--hechas) / 6, 100% - 1px);
     translate: -50% 0;
     border-inline-start: var(--trazo-firme) solid var(--acento);

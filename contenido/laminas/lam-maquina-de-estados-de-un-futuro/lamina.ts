@@ -115,7 +115,7 @@ const lamina: Lamina = {
       desde: 'trozo',
       hacia: 'datos',
       explicacion:
-        'Lleva la dirección del décimo, que está 26 bytes más allá del principio de este mismo futuro.',
+        'Lleva la dirección de `datos[10]`, que está 26 bytes más allá del principio de este mismo futuro.',
     },
     {
       tipo: 'controla',

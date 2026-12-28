@@ -107,7 +107,7 @@ const Peticion = ({
 );
 
 function Bloque({ estado, nodo, pieza }: Pick<Props, 'estado' | 'pieza'> & { readonly nodo: Nodo }) {
-  const { duenos, memoria } = cuentasDe(estado, nodo.id);
+  const { duenos, observadores, memoria } = cuentasDe(estado, nodo.id);
   return (
     <div
       className="cuenta__bloque"
@@ -121,7 +121,7 @@ function Bloque({ estado, nodo, pieza }: Pick<Props, 'estado' | 'pieza'> & { rea
       </span>
       <span className="cuenta__contador" data-cero={memoria === 0 ? '' : undefined}>
         <b>{memoria}</b>
-        <small>miran{nodo.vive ? ' +1' : ''}</small>
+        <small>miran{memoria > observadores ? ' +1' : ''}</small>
       </span>
     </div>
   );

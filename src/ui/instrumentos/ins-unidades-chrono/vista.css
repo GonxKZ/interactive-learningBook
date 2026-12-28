@@ -204,7 +204,7 @@
     }
 
     .chrono__sale {
-      justify-self: end;
+      justify-items: end;
     }
 
     .chrono__rayas > small,

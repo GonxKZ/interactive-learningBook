@@ -131,7 +131,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Si se quita del dibujo',
         parrafos: [
-          'En su lugar hay que poner una de las dos hojas, y [a un trío le viene bien y al otro mal](caso:quedarse-en-dos).',
+          'En su lugar hay que poner una de las dos hojas, [a, c, b](acb) o [c, a, b](cab), y [a un trío le viene bien y al otro mal](caso:quedarse-en-dos).',
         ],
       },
       {
@@ -153,7 +153,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'A cuántos les toca',
         parrafos: [
-          'De las seis maneras de venir, dos pasan por esta pregunta, otras dos por la tercera [del otro lado](si-no), y las dos que faltan acaban en la segunda. Si los números vienen al azar salen 16/6 de media, unas 2,67 preguntas por trío.{sanders p. 107}',
+          'De las seis maneras de venir, dos pasan por esta pregunta, [la que llega justo del revés](caso:al-reves) y [la que trae delante al mayor y detrás a los otros dos ya en orden](caso:el-primero-el-ultimo). Otras dos pasan por la tercera [del otro lado](si-no), y las dos que faltan acaban en la segunda. Si los números vienen al azar salen 16/6 de media, unas 2,67 preguntas por trío.{sanders p. 107}',
         ],
       },
       {
@@ -174,12 +174,14 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
   abc: {
     apartados: [
       {
-        parrafos: ['Dos síes. [Ya venían en orden](caso:ya-en-orden) y no se ha movido ninguno.'],
+        parrafos: [
+          'Dos síes, uno [en la primera pregunta](primera) y otro [en la segunda](si). [Ya venían en orden](caso:ya-en-orden) y no se ha movido ninguno.',
+        ],
       },
       {
         titulo: 'Nadie ha comparado a con c',
         parrafos: [
-          'Si `a` va antes que `b` y `b` antes que `c`, `a` va antes que `c`, y no hace falta preguntarlo. Con un millón de números hay medio billón de parejas, y `std::sort` ordena la lista con menos de veintiséis millones de comparaciones, porque lo que dirían todas las demás lo deduce así.',
+          'Si `a` va antes que `b` y `b` antes que `c`, `a` va antes que `c`, y no hace falta preguntarlo. Con un millón de números hay medio billón de parejas, y `std::sort` ordena la lista con unos veintisiete millones de comparaciones, porque lo que dirían todas las demás lo deduce así.',
         ],
       },
       {
@@ -202,7 +204,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Sí, no y sí. Se ha hecho un solo cambio, el de `b` por `c`. Aquí acaban [47, 61 y 52](caso:tres-preguntas).',
+          'Sí, no y sí. Se ha hecho un solo cambio, el de `b` por `c`, [en la segunda pregunta](si). Aquí acaban [47, 61 y 52](caso:tres-preguntas).',
         ],
       },
       {
@@ -274,7 +276,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Cuántas hojas caben',
         parrafos: [
-          'Cada pregunta que se añade puede doblar los finales, así que con una hay dos, con dos hay cuatro y con tres, ocho. Hacen falta seis y sobran dos, y por eso a dos hojas se llega una pregunta antes que a las demás.',
+          'Cada pregunta que se añade puede doblar los finales, así que con una hay dos, con dos hay cuatro y con tres, ocho. Hacen falta seis y sobran dos, y por eso a dos hojas, [a, b, c](abc) y [b, a, c](bac), se llega una pregunta antes que a las demás.',
         ],
       },
       {
@@ -296,7 +298,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Tres noes. [Venían justo del revés](caso:al-reves), y se han comparado y cambiado las tres parejas que hay.',
+          'Tres noes. [Venían justo del revés](caso:al-reves), y se han comparado y cambiado las tres parejas que hay, la última [en la tercera pregunta](no-no).',
         ],
       },
       {

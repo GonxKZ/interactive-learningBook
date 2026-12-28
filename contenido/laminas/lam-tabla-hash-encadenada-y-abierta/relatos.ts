@@ -90,7 +90,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'La peor cuenta',
         parrafos: [
-          'Sería la que diera el mismo número a todas las claves. Acabarían todas en la misma casilla, y buscar volvería a ser mirarlas una por una.{morin §5.1, p. 109}',
+          'Una que diera el mismo número a todas las claves las mandaría a la misma casilla, y buscar volvería a ser mirarlas una por una.{morin §5.1, p. 109}',
         ],
       },
     ],
@@ -218,7 +218,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Quién se pone el primero',
         parrafos: [
-          'La clave que [estrena una casilla](caso:estrenar-una-casilla). Así entraron la 17, la 24 y la 30, cada una delante de las anteriores, mientras que la 29, que comparte casilla con la 24, se puso justo delante de ella.',
+          'Al principio de la lista se pone la clave que [estrena una casilla](caso:estrenar-una-casilla). Así entraron la 17, la 24 y la 30, cada una delante de las anteriores, mientras que la 29, que comparte casilla con la 24, se puso justo delante de ella.',
         ],
       },
       {
@@ -327,7 +327,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Algo más de una comparación, de media',
         parrafos: [
-          'Para encontrar la 30, la 29, la 24 y la 17 hacen falta 1, 1, 2 y 1 comparaciones, que son 1,25 de media, y en el programa del capítulo, con un millón de claves, salen 1,35. Depende de cuántas haya por casilla, y como la tabla crece al llenarse, ese número no pasa de 1 por muchas que entren.',
+          'Para encontrar la 30, la 29, la 24 y la 17 hacen falta 1, 1, 2 y 1 comparaciones, que son 1,25 de media, y en el programa del capítulo, con un millón de claves, salen 1,35. Depende de cuántas claves haya por casilla, y como la tabla crece al llenarse, de media no hay más de una por muchas que entren.',
         ],
       },
       {
@@ -535,7 +535,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Vacía desde siempre',
         parrafos: [
-          'Eso solo vale si la casilla no ha tenido nunca una clave. [Si se vacía la de la 17](caso:vaciar-sin-mas), quien busque [la 24](abierta/ajena) se parará en ella, creerá que no está y la meterá otra vez, y habrá dos.',
+          'Eso solo vale si la casilla no ha tenido nunca una clave. [Si se vacía la de la 17](caso:vaciar-sin-mas), quien busque [la 24](abierta/ajena) se parará en ella y creerá que no está, y si lo que quería era guardarla, la meterá otra vez y habrá dos.',
           'Por eso hay tablas con tres clases de casillas: con clave, vacías, y las que llevan [una marca](caso:dejar-una-lapida) porque tuvieron una. A la marca se le llama lápida.{morin §5.2, pp. 114-115}',
         ],
       },

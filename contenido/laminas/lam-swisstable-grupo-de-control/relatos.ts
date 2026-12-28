@@ -55,7 +55,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Los 57 bits de arriba. Dicen en qué grupo se empieza a buscar, y para eso se usan solo los últimos, los que hagan falta para numerar los grupos que haya.',
+          'Los 57 bits de arriba. Dicen en qué [grupo](grupos) se empieza a buscar, y para eso se usan solo los últimos, los que hagan falta para numerar los grupos que haya.',
         ],
       },
       {
@@ -100,7 +100,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'Las que coinciden sin ser',
+        titulo: 'Coincidir no es ser la misma',
         parrafos: [
           'Con siete bits hay 128 valores, así que una clave cualquiera tiene el mismo H2 que la buscada una vez de cada 128. [A la 12 le pasa con la 2](caso:coincide-y-no-es). En un grupo con catorce claves se abre una casilla para nada, de media, cada nueve búsquedas.',
           'También puede haber dos iguales dentro del mismo grupo. [La 1 y la 6](caso:dos-unos) tienen 35 las dos, y no se estropea nada, porque se miran una detrás de otra.',
@@ -109,7 +109,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Por qué siete',
         parrafos: [
-          'Un byte tiene ocho bits, y el octavo se gasta en decir si en la casilla hay clave.{abseil «Metadata Information»} Con seis coincidirían el doble de claves, y con cinco, cuatro veces más que ahora.',
+          'Un byte tiene ocho bits, y el octavo se gasta en decir si en la casilla hay clave.{abseil «Metadata Information»} Con seis coincidirían el doble de claves, y con cinco, el cuádruple.',
         ],
       },
       {
@@ -150,7 +150,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Tramos de grupos llenos',
         parrafos: [
-          'Es lo que saldría si se pasara siempre al de al lado. Un grupo lleno le mandaría al siguiente lo que no le cabe, ese se llenaría antes y mandaría todavía más al que viene detrás.',
+          'Si se pasara siempre al de al lado, un grupo lleno le mandaría al siguiente lo que no le cabe, y ese se llenaría antes y mandaría todavía más al que viene detrás, hasta dejar varios llenos seguidos.',
         ],
       },
       {
@@ -241,13 +241,13 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Vale 80, un 1 y siete ceros. En su casilla todavía no ha entrado ninguna clave, o había una y [se quitó sin peligro](caso:quitar).',
+          'Vale 80 en hexadecimal, que son un 1 y siete ceros. En su casilla todavía no ha entrado ninguna clave, o había una y [se quitó sin peligro](caso:quitar).',
         ],
       },
       {
         titulo: 'Quien busca puede parar',
         parrafos: [
-          'Una clave se queda en la primera casilla libre del grupo que quiere, así que, si todavía hay una vacía, nadie ha tenido que irse a otro grupo y la clave que no esté aquí no está en la tabla. [Con la 13 se acaba así](caso:fallo), después de leer dieciséis bytes. Cuando no queda ninguna vacía, la búsqueda [sigue en otro grupo](caso:paso-de-largo).',
+          'Una clave se queda en la primera casilla libre del grupo que quiere. Por eso, si todavía hay una vacía, nadie ha tenido que irse a otro, y la que se busca o está aquí o no está en la tabla. [Con la 13 se acaba así](caso:fallo), después de leer dieciséis bytes. Cuando no queda ninguna vacía, la búsqueda [sigue en otro grupo](caso:paso-de-largo).',
         ],
       },
       {
@@ -293,7 +293,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Cuándo se puede dejar vacía otra vez',
         parrafos: [
-          'Mientras en el grupo quede alguna vacía [basta con escribir 80](caso:quitar). Las vacías se gastan al meter claves, y al quitar solo se recupera una si queda otra, así que, gastada la última, no vuelve a haber ninguna hasta que se rehaga la tabla. Que haya una quiere decir que el grupo no se ha llenado nunca y que nadie ha pasado de largo.',
+          'Mientras en el grupo quede alguna [vacía](control/vacia) [basta con escribir 80](caso:quitar). Las vacías se gastan al meter claves, y al quitar solo se recupera una si queda otra, así que, gastada la última, no vuelve a haber ninguna hasta que se rehaga la tabla. Que haya una quiere decir que el grupo no se ha llenado nunca y que nadie ha pasado de largo.',
           'En el programa del capítulo, con la tabla a 0,4375, deja marca el 3,9 % de los borrados. A 0,75, más de la mitad.',
         ],
       },
@@ -368,7 +368,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Un uno o ninguno',
         parrafos: [
-          'Es lo que tiene casi siempre. Con ninguno, [la clave no está en este grupo](caso:fallo), y se sabe sin haber leído ni una pareja. Si todos los bytes fueran iguales [saldrían once](caso:todos-iguales), y habría que leer once claves.',
+          'Casi siempre tiene uno, o ninguno. Con ninguno, [la clave no está en este grupo](caso:fallo), y se sabe sin haber leído ni una pareja. Si todos los bytes fueran iguales [saldrían once](caso:todos-iguales), y habría que leer once claves.',
         ],
       },
       {

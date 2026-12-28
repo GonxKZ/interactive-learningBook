@@ -34,8 +34,15 @@
 
   /* Cortar no mueve el texto: cada ficha se queda en su sitio con una raya debajo, que no llega a la de al lado. */
   .corte-programa .corte-ficha {
-    background: linear-gradient(var(--tinta-secundaria) 0 0) center bottom / calc(100% - 3px) 2px no-repeat;
+    position: relative;
     pointer-events: none;
+  }
+
+  .corte-programa .corte-ficha::after {
+    position: absolute;
+    inset: auto 1.5px -0.1875rem;
+    border-block-end: 1.5px solid var(--tinta-secundaria);
+    content: '';
   }
 
   .corte-programa .corte-ficha[data-regla='palabra-reservada'],
@@ -43,10 +50,8 @@
     font-weight: var(--peso-fuerte);
   }
 
-  .corte-programa .corte-ficha[data-ultima] {
-    background:
-      linear-gradient(var(--acento) 0 0) center bottom / calc(100% - 3px) 3px no-repeat,
-      var(--acento-tenue);
+  .corte-programa .corte-ficha[data-ultima]::after {
+    border-block-end: 3px solid var(--acento);
   }
 
   /* La cuchilla no ocupa sitio en el renglón. */
@@ -219,6 +224,16 @@
     .corte-reglas > li {
       grid-template-columns: minmax(0, 1fr);
       gap: 0;
+    }
+  }
+
+  /* En una página del libro van en dos columnas, y así se ven también las fichas que salen. */
+  @container vista (min-width: 25rem) {
+    .corte-reglas {
+      grid-template-rows: repeat(4, auto);
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-auto-flow: column;
+      column-gap: var(--e4);
     }
   }
 

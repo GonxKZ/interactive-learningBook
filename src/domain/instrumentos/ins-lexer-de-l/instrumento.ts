@@ -31,10 +31,11 @@ export const mesaDelLexico: Mesa<Configuracion, EstadoLexico, 'paso', SucesoLexi
       'El analizador léxico de L, ficha a ficha. En cada sitio se prueban las siete reglas, y se ve hasta dónde llega cada una y cuál gana.',
     representa: [
       'Es el analizador léxico con el que se ejecuta L en todo el libro. Las fichas son las que recibe la etapa siguiente.',
-      'Gana la regla que cubre más letras. Si dos cubren las mismas, la que está antes en la lista.',
+      'Gana la regla que cubre más letras. Si dos cubren las mismas, la que está antes en la lista, que va numerada.',
+      'Una regla puede leer más letras de las que cubre, por si detrás viene algo que le sirva. Esas llevan una raya discontinua, y al acabar se devuelven.',
     ],
     omite: [
-      'El autómata de cada regla. Aquí solo se ve hasta dónde ha llegado.',
+      'El autómata de cada regla. Aquí se ve hasta dónde lee y qué trozo cubre.',
       'Que los símbolos son muchos. Van en una sola regla, que da siempre el más largo.',
     ],
     fuentes: [
@@ -59,7 +60,7 @@ export const mesaDelLexico: Mesa<Configuracion, EstadoLexico, 'paso', SucesoLexi
       id: 'fichas-pegadas',
       titulo: 'Sin espacios en medio',
       invitacion:
-        'Aquí hay varias fichas pegadas. Cambia el texto y escribe las que quieras, con espacios y sin ellos.',
+        'En cada corte se ve lo que cubre cada regla, con una raya entera, y las letras que lee y devuelve, con una discontinua. Cambia el texto y escribe lo que quieras, con espacios y sin ellos.',
       configuracion: { fuente: PEGADAS },
       horizonte: 60,
       fotogramas: [0, 1, 3, 6, 8, 14],

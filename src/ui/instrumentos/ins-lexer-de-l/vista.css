@@ -201,6 +201,13 @@
     font-size: var(--letra-chica);
   }
 
+  /* Su puesto en la lista: en un empate gana la de número más bajo. */
+  .corte-reglas small > b {
+    display: inline-block;
+    inline-size: 1.1em;
+    font-variant-numeric: tabular-nums;
+  }
+
   .corte-reglas > li > span {
     display: flex;
     align-items: center;
@@ -214,10 +221,17 @@
     color: var(--tinta-secundaria);
   }
 
-  .corte-reglas b {
+  .corte-reglas > li > span > :is(b, i) {
     display: inline-block;
     border-block-end: 3px solid var(--tinta-secundaria);
+    font-style: normal;
     font-weight: inherit;
+  }
+
+  /* Lo que ha leído y ha tenido que devolver. */
+  .corte-reglas > li > span > i {
+    border-block-end: 1.5px dashed var(--tinta-secundaria);
+    padding-block-end: 1.5px;
   }
 
   .corte-reglas > li[data-encaja] > small {
@@ -228,7 +242,7 @@
     font-weight: var(--peso-fuerte);
   }
 
-  .corte-reglas > li[data-gana] b {
+  .corte-reglas > li[data-gana] > span > b {
     border-block-end-color: var(--acento);
     background: var(--acento-tenue);
   }

@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { leeHasta } from '#dominio/instrumentos/ins-lexer-de-l/avance.ts';
 import { mesaDelLexico } from '#dominio/instrumentos/ins-lexer-de-l/instrumento.ts';
 import type { Configuracion } from '#dominio/instrumentos/ins-lexer-de-l/instrumento.ts';
 import type { Ficha, ReglaLexica } from '#dominio/lenguaje-l/index.ts';
@@ -84,27 +85,36 @@ function Bandeja({ estado: { fichas }, paso, pieza }: Pick<Props, 'estado' | 'pa
   );
 }
 
-/** Las siete reglas puestas sobre el mismo trozo de texto: lo que cubre cada una, y donde se ha quedado. */
+/**
+ * Las siete reglas puestas sobre el mismo trozo de texto, en el orden en que ganan los empates: lo que cubre cada una, lo
+ * que ha leído de más y ha tenido que devolver, y donde se ha quedado.
+ */
 function Reglas({ estado, pieza }: Pick<Props, 'estado' | 'pieza'>) {
   const { texto, candidatas, fichas } = estado;
   const desde = candidatas.length === 0 ? undefined : fichas.at(-1)?.tramo.inicio.indice;
   const renglon = desde === undefined ? '' : (texto.slice(desde).split('\n')[0] ?? '');
   return (
     <ol className="corte-reglas">
-      {REGLAS_LEXICAS.map((regla) => {
+      {REGLAS_LEXICAS.map((regla, orden) => {
         const lugar = candidatas.findIndex((una) => una.regla === regla);
         const suya = candidatas[lugar];
-        const cubre = Array.from(suya?.lexema ?? '');
-        const resto = Array.from(renglon).slice(cubre.length, LETRAS);
+        const cubre = suya?.lexema.length ?? 0;
+        const lee = desde === undefined ? 0 : leeHasta(regla, texto, desde, cubre);
+        const devuelve = renglon.slice(cubre, lee);
+        const resto = Array.from(renglon.slice(lee)).slice(0, Math.max(0, LETRAS - lee));
         return (
           <li
             key={regla}
             data-gana={lugar === 0 ? '' : undefined}
             data-encaja={suya === undefined ? undefined : ''}
           >
-            <small>{DE_REGLA[regla]}</small>
+            <small>
+              <b>{orden + 1}</b>
+              {DE_REGLA[regla]}
+            </small>
             <span {...(suya === undefined ? {} : pieza(`candidata-${lugar}`))}>
               {suya !== undefined && <b data-valor>{enCorto(suya.lexema)}</b>}
+              {devuelve !== '' && <i>{devuelve}</i>}
               <span aria-hidden>{resto.join('')}</span>
             </span>
           </li>

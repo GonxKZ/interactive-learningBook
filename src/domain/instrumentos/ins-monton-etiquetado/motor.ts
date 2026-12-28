@@ -1,7 +1,8 @@
 /**
  * Un montón que reparte bloques de 2 MiB, cada uno con la etiqueta de su fotograma. Seis hilos piden bloques y sacan de
  * ellos sin molestar a nadie. Lo único que se puede devolver es una etiqueta entera, cuando la GPU ha terminado con ese
- * fotograma. Es el `monton.hpp` del capítulo, con los mismos seis fotogramas.
+ * fotograma. Es el `monton.hpp` del capítulo, con los mismos seis fotogramas. Si una etiqueta está mal, la historia sigue
+ * hasta que la GPU lee lo que no era suyo.
  */
 import type { Invariante, Motor, Transicion } from '#dominio/laboratorios/nucleo/motor.ts';
 import { examinar, piezas } from './piezas.ts';
@@ -23,6 +24,15 @@ export interface Bloque {
   readonly aMedias: boolean;
 }
 
+/** Lo que ha encontrado la GPU al dibujar un fotograma. */
+export interface Leido {
+  readonly fotograma: number;
+  /** Los bloques que seguían como él los dejó. */
+  readonly suyos: number;
+  /** El bloque en el que ya había escrito otro, y quién. */
+  readonly ajeno: { readonly bloque: number; readonly de: number } | null;
+}
+
 export interface Estado {
   readonly configuracion: Configuracion;
   readonly bloques: readonly (Bloque | null)[];
@@ -39,6 +49,8 @@ export interface Estado {
   readonly peticiones: number;
   /** Un bloque que ha recibido alguien cuando otro fotograma todavía lo usaba. */
   readonly pisado: { readonly bloque: number; readonly era: number; readonly es: number } | null;
+  /** Lo del último fotograma que ha dibujado la GPU. */
+  readonly leido: Leido | null;
 }
 
 export interface Accion {
@@ -64,6 +76,7 @@ export type Suceso =
       readonly bloques: readonly number[];
       /** De quién son de verdad los que no eran de ese fotograma. */
       readonly deOtro: number | null;
+      readonly leido: Leido;
     }
   | { readonly tipo: 'no-procede' };
 
@@ -92,6 +105,7 @@ const iniciar = (configuracion: Configuracion): Estado => ({
   cerrojo: 0,
   peticiones: 0,
   pisado: null,
+  leido: null,
 });
 
 /**
@@ -189,30 +203,47 @@ function pedir(estado: Estado): Transicion<Estado, Suceso> {
 }
 
 function liberar(estado: Estado): Transicion<Estado, Suceso> {
+  const { pisado } = estado;
   const etiqueta = estado.liberado + 1;
-  const suyos = estado.bloques.flatMap((bloque, cual) => (bloque?.etiqueta === etiqueta ? [cual] : []));
-  const ajeno = estado.bloques.find((bloque) => bloque?.etiqueta === etiqueta && bloque.loUsa !== etiqueta);
+  const conSuEtiqueta = estado.bloques.flatMap((bloque, cual) =>
+    bloque?.etiqueta === etiqueta ? [cual] : [],
+  );
+  const deOtro = estado.bloques.find((bloque) => bloque?.etiqueta === etiqueta && bloque.loUsa !== etiqueta);
+  const ajeno = pisado?.era === etiqueta ? { bloque: pisado.bloque, de: pisado.es } : null;
+  const leido: Leido = {
+    fotograma: etiqueta,
+    suyos: ajeno === null ? POR_FOTOGRAMA : POR_FOTOGRAMA - 1,
+    ajeno,
+  };
   return {
     estado: {
       ...estado,
       bloques: estado.bloques.map((bloque) => (bloque?.etiqueta === etiqueta ? null : bloque)),
       liberado: etiqueta,
       cerrojo: estado.cerrojo + 1,
+      leido,
     },
-    sucesos: [{ tipo: 'libera', etiqueta, bloques: suyos, deOtro: ajeno?.loUsa ?? null }],
+    sucesos: [{ tipo: 'libera', etiqueta, bloques: conSuEtiqueta, deOtro: deOtro?.loUsa ?? null, leido }],
   };
 }
 
 /** Antes de empezar uno, la GPU tiene que haber terminado con el que va `enVuelo` por delante. */
-const tocaLiberar = ({ configuracion, pedidos, rondas, liberado }: Estado): boolean =>
-  rondas === 0 && pedidos + 1 - configuracion.enVuelo > liberado;
+export const tocaLiberar = ({ configuracion, pedidos, rondas, liberado }: Estado): boolean =>
+  rondas === 0 && (pedidos === FOTOGRAMAS || pedidos + 1 - configuracion.enVuelo > liberado);
 
-const seAcabo = ({ pedidos }: Estado): boolean => pedidos === FOTOGRAMAS;
+/** Con los seis pedidos se acaba, menos si queda uno al que le han pisado un bloque y la GPU no ha llegado a él. */
+const seAcabo = ({ pedidos, pisado, liberado }: Estado): boolean =>
+  pedidos === FOTOGRAMAS && (pisado === null || liberado >= pisado.era);
 
 const invariantes: readonly Invariante<Estado>[] = [
   {
     nombre: 'nadie recibe un bloque que todavía hace falta',
     seCumple: ({ pisado }) => pisado === null,
+    exigible: ({ configuracion }) => !configuracion.despiste,
+  },
+  {
+    nombre: 'la GPU encuentra en cada bloque lo que dejó su fotograma',
+    seCumple: ({ leido }) => leido === null || leido.ajeno === null,
     exigible: ({ configuracion }) => !configuracion.despiste,
   },
   {

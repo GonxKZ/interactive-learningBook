@@ -11,7 +11,7 @@ export const mesaDelMonton: Mesa<Configuracion, Estado, Accion, Suceso> = {
     representa: [
       'El `monton.hpp` del capítulo: se da el primer bloque libre, y se libera una etiqueta entera.',
       'Los seis hilos y los seis fotogramas del ejemplo, con los mismos bloques y el mismo número de veces el cerrojo.',
-      'Lo que pasa si alguien se equivoca de etiqueta.',
+      'Lo que pasa si alguien se equivoca de etiqueta, hasta que la GPU dibuja con datos de otro fotograma.',
     ],
     omite: [
       'Lo que pide cada hilo dentro de su bloque, que no pasa por el montón.',

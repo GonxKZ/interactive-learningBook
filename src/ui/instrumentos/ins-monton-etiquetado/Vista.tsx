@@ -14,12 +14,14 @@ type Props = PropsDeVista<typeof mesaDelMonton>;
 
 /** Con cuatro en vuelo hay cuatro tramas a la vez, y ninguna se repite. */
 const TRAMAS = 4;
-/** El nombre y el valor más largos de las tres cuentas. */
-const LETRAS = 32;
+/** El nombre y el valor más largos de las cuatro cuentas. */
+const LETRAS = 33;
 
 function Vista({ estado, paso, pieza }: Props) {
-  const { bloques, pisado } = estado;
-  const cuentas = (['vuelo', 'ocupados', 'cerrojo'] as const).map((id) => {
+  const { bloques, pisado, liberado } = estado;
+  /** El que ya tiene otro. Se señala hasta que la GPU acaba con el fotograma al que se lo han quitado. */
+  const quitado = pisado !== null && liberado <= pisado.era ? pisado : null;
+  const cuentas = (['vuelo', 'ocupados', 'cerrojo', 'gpu'] as const).map((id) => {
     const ficha = mesaDelMonton.motor.examinar(estado, id);
     return { id, nombre: ficha?.nombre ?? '', valor: ficha?.valor ?? '' };
   });
@@ -33,7 +35,7 @@ function Vista({ estado, paso, pieza }: Props) {
             data-trama={bloque === null ? 'libre' : bloque.etiqueta % TRAMAS}
             data-a-medias={bloque?.aMedias === true ? '' : undefined}
             data-mal={
-              (pisado?.bloque === cual && bloque?.loUsa === pisado.es) ||
+              (quitado?.bloque === cual && bloque?.loUsa === quitado.es) ||
               (bloque !== null && bloque.etiqueta !== bloque.loUsa)
                 ? ''
                 : undefined

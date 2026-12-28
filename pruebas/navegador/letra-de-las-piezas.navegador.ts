@@ -142,6 +142,38 @@ const pagina = (tokens: string): string => `
         abierto: distintos(hojas(2, laDeEncima), hojas(2, todas)),
       };
     };
+    // Un papel lleno de tinta, mirado desde arriba, con una rejilla de copias debajo y sin ella: cuántos puntos de tinta tiene
+    // sin la rejilla, y cuántos de esos se quedan en blanco al ponerla.
+    globalThis.sobreCopias = (correr) => {
+      const vista = (conRejilla) => puntosDe({
+        metros: 1e-2, pose: { mira: [correr, 0, 0], distancia: 40, grados: 0, altura: 60 },
+        solidos: [
+          ...(conRejilla
+            ? [{ id: 'rejilla', forma: 'caja', en: [-8.1, 0, -1.89], mide: [0.5, 0.4, 0.42], material: 'cobre',
+                 copias: { cuantas: [28, 1, 8], paso: [0.6, 1, 0.54] } }]
+            : []),
+          // Van en medio porque la marca de un punto que comparten dos cuerpos es la media de sus números. Si el papel fuera el
+          // siguiente a la rejilla, se redondearía a la suya.
+          ...Array.from({ length: 10 }, (_, i) => ({
+            id: 'suelta ' + i, forma: 'caja', en: [i * 2 - 9, 0, 4], mide: [1, 0.3, 0.6], material: 'papel' })),
+          { id: 'papel', forma: 'caja', en: [correr, 0.7, 0], mide: [6.5, 0.08, 2.5], material: 'papel',
+            impresos: [-0.8, 0, 0.8].map((z) => ({ texto: '█'.repeat(10), en: [0, z], cuerpo: 0.9 })) },
+        ],
+      }, {}, [], 1);
+      const [sin, con] = [vista(false), vista(true)];
+      const escala = sin.ancho / motor.gl.canvas.getBoundingClientRect().width;
+      const [lejos, cerca] = [[-2.6, -1.1], [2.6, 1.1]].map(([a, z]) => escena.enLienzo(0, [correr + a, 0.78, z]));
+      const derecha = escena.enLienzo(0, [correr + 2.6, 0.78, -1.1]).x;
+      const cuenta = { tinta: 0, comidos: 0 };
+      for (let y = Math.ceil(lejos.y * escala); y <= cerca.y * escala; y += 1)
+        for (let x = Math.ceil(lejos.x * escala); x <= derecha * escala; x += 1) {
+          const i = ((sin.alto - 1 - y) * sin.ancho + x) * 4;
+          if (claridadEn(sin, i) > 0.1) continue;
+          cuenta.tinta += 1;
+          if (claridadEn(con, i) > 0.2) cuenta.comidos += 1;
+        }
+      return cuenta;
+    };
     globalThis.medir = (como, mandos, destacadas) => {
       const borron = puntos('███', como, mandos, destacadas);
       const letra = puntos('HTH', como, mandos, destacadas);
@@ -285,6 +317,7 @@ declare global {
       distancia: number,
       materia: number,
     ) => { readonly encima: number; readonly cerrado: number; readonly abierto: number };
+    sobreCopias: (correr: number) => { readonly tinta: number; readonly comidos: number };
     partidas: () => readonly Partida[];
     alApagar: () => readonly (readonly { readonly quien: string; readonly clara: boolean }[])[];
     cambios: () => readonly {
@@ -453,3 +486,13 @@ for (const distancia of [14, 45, 140])
       expect(cerrado, 'cerrado solo se lee la de encima').toBe(0);
     }
   });
+
+test('encima de una rejilla de copias, a la letra no le falta ni un punto', async ({ page }) => {
+  await abrir(page, 'light', 0.5);
+  // Según dónde caiga la cámara, unas paredes u otras de la rejilla se ven de canto.
+  for (const correr of [0, 0.15, 0.3]) {
+    const { tinta, comidos } = await page.evaluate((cuanto) => window.sobreCopias(cuanto), correr);
+    expect.soft(tinta, 'el papel lleva letra').toBeGreaterThan(2000);
+    expect.soft(comidos, `puntos en blanco, con la cámara corrida ${String(correr)}`).toBe(0);
+  }
+});

@@ -75,4 +75,12 @@ export async function conElProcesador(pagina: Page): Promise<void> {
   await cambiar(pagina, ['WebGL2RenderingContext', 'getExtension'], (pedir, cual) =>
     cual === 'WEBGL_debug_renderer_info' ? null : pedir(cual),
   );
+  // Quien pinta entonces es SwiftShader, y con cuatro muestras por píxel se equivoca: la profundidad de cada una la toma al
+  // otro lado del centro. En una pared vista de canto, eso cae fuera de ella y la pone por delante de lo que la tapa. Con una
+  // sola muestra, que está en el centro, acierta. Los bordes los alisan las imágenes que el motor suma en reposo.
+  await cambiar(
+    pagina,
+    ['WebGL2RenderingContext', 'renderbufferStorageMultisample'],
+    (pedir, donde, _cuatro, ...lienzo) => pedir(donde, 0, ...lienzo),
+  );
 }

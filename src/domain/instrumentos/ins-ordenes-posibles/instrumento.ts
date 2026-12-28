@@ -157,7 +157,7 @@ export const mesaDeOrdenes: Mesa<Configuracion, Estado, Accion, Suceso> = {
       id: 'tres-llamadas',
       titulo: 'El árbol y el orden',
       invitacion:
-        'Cada función escribe su letra. El producto necesita los valores de `b` y `c`, y nadie ha dicho que haya que llamarlas antes que a `a`.',
+        'Cada función escribe su letra y devuelve un entero. El producto necesita los valores de `b` y `c`, y nadie ha dicho que haya que llamarlas antes que a `a`.',
       configuracion: { expresion: 'tres-llamadas', edicion: 'cpp17' },
       horizonte: 5,
       prediccion: {

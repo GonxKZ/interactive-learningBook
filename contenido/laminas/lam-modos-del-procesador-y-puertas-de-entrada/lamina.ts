@@ -16,9 +16,12 @@ const lamina: Lamina = {
     'La puerta del reloj está en un sitio cualquiera de los 224. En Linux 7.0 es la 236, en la última fila, donde la taparían los registros.',
   ],
   fuentes: [
-    intel('§2.2 a §2.5, §5.6.1, §6.5, §6.8.8, §6.9, §7.2 a §7.15, §8.5.2, §11.7.1, tabla 12-1 y §13.8'),
+    intel(
+      '§2.2 a §2.5, §5.6.1, §6.5, §6.8.6, §6.8.8, §6.9, §7.2 a §7.15, §11.7.1, §12.7.1, tabla 12-1 y §13.8',
+    ),
     { recurso: 'intel-2026-sdm-vol1', lugar: '§3.4.3.2' },
     { recurso: 'intel-2025-sdm-vol2a', lugar: '«HLT»' },
+    { recurso: '03-libro-2023-ostep-02-intro', lugar: 'p. 15' },
     { recurso: '03-libro-2023-ostep-06-cpu-mechanisms', lugar: '§6.2 y §6.3' },
     { recurso: '03-libro-2018-xv6-x86-rev11', lugar: 'cap. 3' },
   ],

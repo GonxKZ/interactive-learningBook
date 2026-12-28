@@ -154,7 +154,7 @@ function elOperador({ hasta, mira }: Momento): readonly Solido[] {
         ...SUBE,
         impresos: [
           ...[2025, 2026].map((ano) => letra(String(ano), 1.3, [deCerca(ano) - CENTRO_DE_CERCA, -1.85])),
-          letra('de cerca', 1.3, [10.6 - CENTRO_DE_CERCA, -1.85], { letra: 'interfaz' }),
+          letra('2025 y 2026 de cerca', 1.2, [-4.9 - CENTRO_DE_CERCA, -1.85], { letra: 'interfaz' }),
         ],
       },
     ),

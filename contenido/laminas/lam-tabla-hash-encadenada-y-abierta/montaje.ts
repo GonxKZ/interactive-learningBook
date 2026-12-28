@@ -28,7 +28,7 @@ const CLAVES = [17, 24, 29, 30] as const;
 /** El valor de cada una es cualquiera. */
 const VALORES: Readonly<Record<number, number>> = {
   ...{ 17: 52, 24: 90, 29: 36, 30: 75 },
-  ...{ 10: 41, 11: 28, 18: 87, 35: 63, 44: 59 },
+  ...{ 10: 41, 11: 28, 13: 0, 18: 87, 35: 63, 44: 59 },
 };
 
 /** La casilla de una clave en la tabla con listas: el resto de la división, como en libstdc++. */
@@ -107,6 +107,10 @@ export interface Estado {
   readonly miradas: number;
   /** Una clave que se ha sacado de la abierta. */
   readonly fuera: number | null;
+  /** Los valores que hay guardados, por su clave. */
+  readonly valores: Readonly<Record<number, number>>;
+  /** Solo se ve lo que la búsqueda ha leído ya. Lo demás está en blanco, porque el programa no sabe qué hay. */
+  readonly aCiegas: boolean;
   /** Lo que se señala, por el nombre de sus sólidos. */
   readonly enciende: readonly string[];
 }
@@ -123,6 +127,8 @@ export const REPOSO: Estado = {
   casillas: ABIERTA,
   miradas: 1,
   fuera: null,
+  valores: VALORES,
+  aCiegas: false,
   enciende: [],
 };
 const enListas = (clave: number, lecturas: number, enciende: string, mas: Partial<Estado> = {}): Estado => ({
@@ -134,7 +140,10 @@ const enAbierta = (clave: number, miradas: number, enciende: string, mas: Partia
   ...mas,
 });
 
+const buscando = (estado: Estado): Estado => ({ ...estado, aCiegas: true });
+
 const SIN_LA_30 = LISTA.filter((clave) => clave !== 30);
+const [CON_LA_44, CON_LA_13] = [enlazar(CUBOS)(LISTA, 44), enlazar(CUBOS)(LISTA, 13)];
 const CRECIDA = { lista: LISTA_CRECIDA, segun: LISTA_CRECIDA, crece: 'hecho' } as const;
 const FUERA_LA_17 = { fuera: 17 } as const;
 
@@ -144,9 +153,8 @@ const PASOS: Readonly<Record<string, readonly Estado[]>> = {
     enListas(17, 1, 'cubo-2'),
     enListas(17, 2, '24-siguiente'),
     enListas(17, 3, '17-clave'),
-    enListas(17, 3, '17-valor'),
-  ],
-  'casilla-vacia-con-listas': [enListas(13, 0, 'cuenta'), enListas(13, 1, 'cubo-3')],
+  ].map(buscando),
+  'casilla-vacia-con-listas': [enListas(13, 0, 'cuenta'), enListas(13, 1, 'cubo-3')].map(buscando),
   'fallo-con-listas': [
     enListas(34, 0, 'cuenta'),
     enListas(34, 1, 'cubo-4'),
@@ -154,15 +162,25 @@ const PASOS: Readonly<Record<string, readonly Estado[]>> = {
     enListas(34, 3, '29-clave'),
     enListas(34, 4, '24-clave'),
     enListas(34, 5, '17-clave'),
+  ].map(buscando),
+  'cambiar-un-valor': [
+    enListas(17, 3, '17-valor'),
+    enListas(17, 3, '17-valor', { valores: { ...VALORES, 17: 60 } }),
   ],
   'meter-con-listas': [
-    enListas(44, 0, 'cuenta'),
     enListas(44, 1, 'cubo-4'),
     enListas(44, 2, '44', { suelto: { clave: 44, siguiente: 29 } }),
-    enListas(44, 3, '30-siguiente', { lista: enlazar(CUBOS)(LISTA, 44) }),
+    enListas(44, 3, '30-siguiente', { lista: CON_LA_44, segun: CON_LA_44 }),
+  ],
+  'estrenar-una-casilla': [
+    enListas(13, 1, 'cubo-3'),
+    enListas(13, 1, '13', { suelto: { clave: 13, siguiente: 30 } }),
+    {
+      ...enListas(13, 1, 'cubo-3', { lista: CON_LA_13, segun: CON_LA_13 }),
+      enciende: ['cubo-0', 'cubo-3', 'cabeza'],
+    },
   ],
   'quitar-con-listas': [
-    enListas(30, 1, 'cubo-0'),
     enListas(30, 3, '30-clave'),
     enListas(30, 0, 'cubo-4', { segun: SIN_LA_30 }),
     enListas(30, 0, 'cabeza', { segun: SIN_LA_30, lista: SIN_LA_30, liberado: 30 }),
@@ -171,24 +189,19 @@ const PASOS: Readonly<Record<string, readonly Estado[]>> = {
     enListas(17, 0, 'array', { crece: 'va-a-crecer' }),
     enListas(17, 0, 'array-nuevo', { crece: 'pedido' }),
     enListas(17, 0, 'cuenta', { crece: 'repartido' }),
-    {
-      ...enListas(17, 0, '', CRECIDA),
-      enciende: CLAVES.map((clave) => `nuevo-${String(cuboDe(clave, MAS_CUBOS))}`),
-    },
     { ...enListas(17, 0, '', CRECIDA), enciende: CLAVES.map(String) },
   ],
   'acierto-en-la-abierta': [
     enAbierta(24, 0, 'cuenta'),
     enAbierta(24, 1, 'casilla-1'),
     enAbierta(24, 2, 'casilla-2'),
-    enAbierta(24, 2, 'linea-0'),
-  ],
+  ].map(buscando),
   'fallo-en-la-abierta': [
     enAbierta(10, 0, 'cuenta'),
     enAbierta(10, 1, 'casilla-1'),
     enAbierta(10, 2, 'casilla-2'),
     enAbierta(10, 3, 'casilla-3'),
-  ],
+  ].map(buscando),
   'juntar-dos-tramos': [
     enAbierta(10, 3, 'casilla-3'),
     {
@@ -205,7 +218,7 @@ const PASOS: Readonly<Record<string, readonly Estado[]>> = {
   'vaciar-sin-mas': [
     enAbierta(17, 1, 'casilla-1'),
     enAbierta(24, 1, 'casilla-1', { casillas: enLugarDeLa17(null), ...FUERA_LA_17 }),
-    enAbierta(24, 1, 'casilla-2', { casillas: enLugarDeLa17(null), ...FUERA_LA_17 }),
+    enAbierta(24, 1, 'casilla-1', { casillas: enLugarDeLa17(24), ...FUERA_LA_17 }),
   ],
   'dejar-una-lapida': [
     enAbierta(17, 1, 'casilla-1', { casillas: enLugarDeLa17('lápida'), ...FUERA_LA_17 }),
@@ -243,6 +256,7 @@ const NODOS: Readonly<Record<number, readonly [x: number, z: number]>> = {
   24: [3.4, Z.delante],
   17: [14.6, Z.delante - 0.8],
   44: [-1.2, Z.atras - 4.6],
+  13: [-9.5, Z.atras - 4.6],
 };
 const sitioDe = (clave: number): readonly [number, number] => NODOS[clave] ?? [0, 0];
 const CABEZA: V3 = [enCubo(0), 0, Z.atras];
@@ -285,6 +299,14 @@ function enlace(de: Nodo, a: number, pieza: string, luz: number, mas: Mas): read
   return flecha(id, pieza, desde, hasta, { ...gruesa, arco }, { ...mas, luz });
 }
 
+/** Lo que ha leído ya una búsqueda en la tabla con listas: la casilla y, uno a uno, los nodos. */
+const leidos = ({ clave, lista, lecturas }: Estado): readonly string[] =>
+  [`cubo-${String(cuboDe(clave, CUBOS))}`, ...porDonde(clave, lista, CUBOS).map(String)].slice(0, lecturas);
+const seSabe = (estado: Estado, que: string): boolean =>
+  !estado.aCiegas || estado.en !== 'listas' || leidos(estado).includes(que);
+/** Cómo se dibuja lo que todavía no ha llegado de la memoria: su sitio, en blanco. */
+const SIN_LEER = ['oxido', { tono: -0.35 }] as const;
+
 /** Un array de direcciones, con su bandeja y sus números. */
 function array(
   nombre: 'cubo' | 'nuevo',
@@ -296,6 +318,8 @@ function array(
   const suelo = nombre === 'cubo' ? 'array' : 'array-nuevo';
   const vacio = nombre === 'nuevo' && estado.crece !== 'hecho';
   const celdas = lleva.map((nodo, i) => {
+    if (nombre === 'cubo' && !seSabe(estado, `cubo-${String(i)}`))
+      return caja(`cubo-${String(i)}`, 'casillas', [enCubo(i), SUELO, z], CELDA, ...SIN_LEER);
     const llena = nodo !== null;
     const pieza = vacio ? 'casillas' : llena ? 'casillas/llena' : 'casillas/vacia';
     return caja(
@@ -331,7 +355,7 @@ function llevan(
 ): readonly Solido[] {
   const { clave, en, lecturas } = estado;
   return lleva.flatMap((nodo, i): readonly Solido[] => {
-    if (nodo === null) return [];
+    if (nodo === null || (nombre === 'cubo' && !seSabe(estado, `cubo-${String(i)}`))) return [];
     const suya = nombre === 'cubo' && i === cuboDe(clave, CUBOS) && en !== 'abierta' && lecturas > 0;
     const luz = seguida(suya, luzDe(estado, `${nombre}-${String(i)}`));
     const mas = { aparte: [0, 0.8, 0], turno: 0.4, luz } as const;
@@ -397,14 +421,19 @@ function casillasConListas(estado: Estado): readonly Solido[] {
     ...(crece !== null && crece !== 'va-a-crecer'
       ? [...array('nuevo', Z.nueva, deOnce, estado), ...llevan('nuevo', deOnce, estado)]
       : []),
-    caja('cabeza', 'cabeza', CABEZA, CELDA, 'cobre', { ...mas, luz: luzDe(estado, 'cabeza') }),
-    ...(primero === undefined ? [] : enlace('cabeza', primero, 'cabeza', luzDe(estado, 'cabeza'), mas)),
+    ...(seSabe(estado, 'cabeza')
+      ? [
+          caja('cabeza', 'cabeza', CABEZA, CELDA, 'cobre', { ...mas, luz: luzDe(estado, 'cabeza') }),
+          ...(primero === undefined ? [] : enlace('cabeza', primero, 'cabeza', luzDe(estado, 'cabeza'), mas)),
+        ]
+      : [caja('cabeza', 'cabeza', CABEZA, CELDA, ...SIN_LEER)]),
   ];
 }
 
-/** Cada nodo son tres campos de 8 bytes: el siguiente, la clave y el valor. */
+/** Cada nodo son tres campos de 8 bytes. */
+const CAMPOS = ['siguiente', 'clave', 'valor'] as const;
 function nodos(estado: Estado): readonly Solido[] {
-  const { clave: buscada, en, lista, lecturas, suelto, liberado, crece } = estado;
+  const { clave: buscada, en, lista, lecturas, suelto, liberado, crece, valores } = estado;
   const camino = crece === null ? porDonde(buscada, lista, CUBOS) : [];
   /** El que se está comparando, y el que lleva a él. Antes de llegar, los que tocarán. */
   const cual = Math.max(1, lecturas - 2);
@@ -415,10 +444,14 @@ function nodos(estado: Estado): readonly Solido[] {
   const deUno = (clave: number, siguiente: number | null): readonly Solido[] => {
     const [x, z] = sitioDe(clave);
     const nombre = String(clave);
+    if (!seSabe(estado, nombre))
+      return CAMPOS.map((campo, i) =>
+        caja(`${nombre}-${campo}`, 'nodo', [x + (i - 1) * W, 0, z], CELDA, ...SIN_LEER),
+      );
     const campos = [
       ['siguiente', 'cobre', 0, '', anterior],
       ['clave', 'papel', 0.2, nombre, comparado],
-      ['valor', 'oro', 0.25, String(VALORES[clave] ?? 0), comparado],
+      ['valor', 'oro', 0.25, String(valores[clave] ?? 0), comparado],
     ] as const;
     return [
       ...campos.map(([campo, material, tono, texto, deQuien], i) =>
@@ -451,7 +484,7 @@ function nodos(estado: Estado): readonly Solido[] {
     // Lo que queda de un nodo liberado es su sitio, vacío.
     ...(liberado === null
       ? []
-      : ['siguiente', 'clave', 'valor'].map((campo, i) => {
+      : CAMPOS.map((campo, i) => {
           const [x, z] = sitioDe(liberado);
           const en: V3 = [x + (i - 1) * W, 0, z];
           return caja(`${String(liberado)}-${campo}`, 'nodo', en, [CELDA[0], 0.12, CELDA[2]], 'aluminio', {
@@ -528,10 +561,12 @@ function cuentas(estado: Estado): readonly Solido[] {
   ];
 }
 
+/** El de una clave que se mete por segunda vez, sin saber que ya estaba. */
+const OTRO_VALOR = 12;
+const lineaDe = (casilla: number): number => Math.floor(casilla / POR_LINEA);
 const HUECO = 0.9;
 /** El centro de una casilla de la tabla abierta, que son 16 bytes. Entre línea y línea queda un hueco. */
-const enLaAbierta = (i: number): number =>
-  (i - (CASILLAS - 1) / 2) * 2 * W + (Math.floor(i / POR_LINEA) - 0.5) * HUECO;
+const enLaAbierta = (i: number): number => (i - (CASILLAS - 1) / 2) * 2 * W + (lineaDe(i) - 0.5) * HUECO;
 
 /** Hasta dónde sube lo que hay en una casilla de la abierta. */
 const altoDe = (que: Casilla | undefined): number => SUELO + (que === null ? 0.2 : CELDA[1]);
@@ -544,27 +579,37 @@ function sondeo(clave: number, casillas: readonly Casilla[]): readonly number[] 
 }
 
 function abierta(estado: Estado): readonly Solido[] {
-  const { clave: buscada, casillas, miradas, fuera } = estado;
+  const { clave: buscada, en: donde, casillas, miradas, fuera, aCiegas, enciende } = estado;
   const camino = sondeo(buscada, casillas);
   const suya = casillaDe(buscada);
-  const suLinea = Math.floor(suya / POR_LINEA);
+  const suLinea = lineaDe(suya);
+  const traidas = aCiegas && donde === 'abierta' ? camino.slice(0, miradas).map(lineaDe) : [0, 1];
   const piezaDe = (casilla: number, que: Casilla): string => {
-    if (que === null && camino.includes(casilla)) return 'abierta/vacia';
+    // En un caso, la vacía que importa es la que para la búsqueda. En el papel, todas.
+    if (que === null && (enciende.length === 0 || camino.includes(casilla))) return 'abierta/vacia';
     if (casilla === suya) return 'abierta/suya';
     if (typeof que === 'number' && casillaDe(que) !== casilla) return 'abierta/ajena';
-    return Math.floor(casilla / POR_LINEA) === suLinea ? 'abierta/linea' : 'abierta';
+    return lineaDe(casilla) === suLinea ? 'abierta/linea' : 'abierta';
   };
   const mas = { aparte: [0, 1.6, 0], turno: 0.6 } as const;
-  const pareja = (clave: number, [x, y, z]: V3, pieza: string, luz: number): readonly Solido[] => [
-    caja(`abierta-${String(clave)}`, pieza, [x - W / 2, y, z], CELDA, 'papel', {
-      ...{ ...mas, tono: 0.2, luz },
-      impresos: [letra(String(clave), 1.6)],
-    }),
-    caja(`abierta-${String(clave)}-valor`, pieza, [x + W / 2, y, z], CELDA, 'oro', {
-      ...{ ...mas, tono: 0.25, luz },
-      impresos: [letra(String(VALORES[clave] ?? 0), 1.6)],
-    }),
-  ];
+  const pareja = (
+    [clave, valor]: readonly [clave: number, valor: number],
+    [x, y, z]: V3,
+    pieza: string,
+    luz: number,
+  ): readonly Solido[] => {
+    const id = `abierta-${String(clave)}${valor === VALORES[clave] ? '' : '-otra'}`;
+    return [
+      caja(id, pieza, [x - W / 2, y, z], CELDA, 'papel', {
+        ...{ ...mas, tono: 0.2, luz },
+        impresos: [letra(String(clave), 1.6)],
+      }),
+      caja(`${id}-valor`, pieza, [x + W / 2, y, z], CELDA, 'oro', {
+        ...{ ...mas, tono: 0.25, luz },
+        impresos: [letra(String(valor), 1.6)],
+      }),
+    ];
+  };
   return [
     ...[0, 1].map((linea) => {
       const primera = linea * POR_LINEA;
@@ -591,7 +636,13 @@ function abierta(estado: Estado): readonly Solido[] {
       const pieza = piezaDe(i, que);
       const luz = luzDe(estado, `casilla-${String(i)}`);
       const en: V3 = [enLaAbierta(i), SUELO, Z.abierta];
-      if (typeof que === 'number') return pareja(que, en, pieza, luz);
+      if (!traidas.includes(lineaDe(i)))
+        return [caja(`sin-leer-${String(i)}`, 'abierta', en, [2 * W - 0.1, CELDA[1], CELDA[2]], ...SIN_LEER)];
+      if (typeof que === 'number') {
+        // Si una clave está dos veces, la primera es la que ha entrado después, con otro valor.
+        const repetida = casillas.lastIndexOf(que) !== i;
+        return pareja([que, repetida ? OTRO_VALOR : (VALORES[que] ?? 0)], en, pieza, luz);
+      }
       const fondo = caja(`vacia-${String(i)}`, pieza, en, [2 * W - 0.1, 0.12, CELDA[2]], 'aluminio', {
         tono: -0.3,
         luz,
@@ -608,7 +659,12 @@ function abierta(estado: Estado): readonly Solido[] {
     // La que se quita queda delante de su línea.
     ...(fuera === null
       ? []
-      : pareja(fuera, [enLaAbierta(casillaDe(fuera)), 0, Z.abierta + 6.4], 'abierta', 0)),
+      : pareja(
+          [fuera, VALORES[fuera] ?? 0],
+          [enLaAbierta(casillaDe(fuera)), 0, Z.abierta + 6.4],
+          'abierta',
+          0,
+        )),
     // De una casilla a la siguiente, sin salir del array. De la última se vuelve a la primera.
     ...Array.from({ length: Math.max(0, miradas - 1) }, (_, i): readonly Solido[] => {
       const [de, a] = [(suya + i) % CASILLAS, (suya + i + 1) % CASILLAS];

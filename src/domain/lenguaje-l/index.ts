@@ -53,6 +53,7 @@ export {
 export { bytesDeEstructura, emitirIr, tipoDeIr, type SucesoDeIr } from './emisor-llvm.ts';
 export { CLASES_DE_FALLO, EXPLICACION_DE_FALLO, type ClaseDeFallo, type FalloSituado } from './fallos.ts';
 export {
+  REGLAS_LEXICAS,
   PALABRAS_BLANDAS,
   PALABRAS_RESERVADAS,
   SIMBOLOS,
@@ -106,7 +107,7 @@ export {
   type SucesoDeComprobacion,
   type VistaDeTipos,
 } from './motor-de-tipos.ts';
-export { motorLexico, type EstadoLexico } from './motor-lexico.ts';
+export { motorLexico, type EstadoLexico, type SucesoLexico } from './motor-lexico.ts';
 export {
   LO_QUE_LEE,
   motorDescensoRecursivo,

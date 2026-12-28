@@ -582,7 +582,7 @@ La función que compara recibe tres argumentos, los dos números y un `void *`. 
 
 El 7 está a 2 del 5 y el 2 está a 3, así que va antes. El 9 y el 1 están los dos a 4, y como `ordena` solo mueve un número si está más cerca que el de su izquierda, se queda delante el 9, que ya lo estaba.
 
-`centro` puede estar en la pila de `main`, porque la llamada a `ordena` termina antes que `main` y nadie guarda el puntero. La variable global funcionaría mientras nadie ordene dos cosas a la vez. Con dos hilos, cada uno pisaría el punto del otro.
+`centro` puede estar en la pila de `main`, porque la llamada a `ordena` termina antes que `main` y nadie guarda el puntero. La variable global funcionaría mientras nadie ordene dos cosas a la vez, pero con dos hilos cada uno pisaría el punto del otro.
 
 </Solucion>
 
@@ -607,9 +607,9 @@ En cada uno, busca quién usa la dirección por última vez y si para entonces y
 
 Están bien todos menos el tercero. En los demás, cuando se usa la dirección por última vez el marco sigue en su sitio.
 
-En el segundo podría parecer que no, porque cada hilo tiene su propia pila. Pero todas están en la misma memoria, y uno puede leer una variable de la pila de otro mientras el marco siga ahí.
+En el segundo cada hilo tiene su propia pila, pero todas están en la misma memoria, y uno puede leer una variable de la pila de otro mientras el marco siga ahí.
 
-El tercero puede funcionar muchas veces. Depende de si el hilo llega a leer la variable antes de que otra llamada ocupe el sitio, y eso cambia de una ejecución a otra. Un libro de sistemas lo da como regla: si a un hilo le pasas la dirección de algo que está en la pila, seguramente te estás equivocando <F id="03-libro-2023-ostep-27-threads-api" en="p. 10" />.
+El tercero puede funcionar muchas veces, porque depende de si el hilo llega a leer la variable antes de que otra llamada ocupe el sitio, y eso cambia de una ejecución a otra. Un libro de sistemas lo da como regla: si a un hilo le pasas la dirección de algo que está en la pila, seguramente te estás equivocando <F id="03-libro-2023-ostep-27-threads-api" en="p. 10" />.
 
 El cuarto está bien si la función se borra de la lista salga por donde salga, también cuando vuelve antes de tiempo por un error. Es lo mismo que hay que preguntarse en C++ para saber si se puede capturar con `[&n]`, y lo que Rust comprueba por su cuenta.
 
@@ -687,6 +687,6 @@ También se puede vaciar la lista entera al cambiar de nivel. Con eso los muerto
 
 Que las dos compartan la variable le permite a `lee` ver lo que ha sumado `suma`, y es lo mismo que estropea los tres botones. Quien recibe una función no puede saber, mirándola, qué comparte ni con quién. Si dos hilos llaman a la vez a la misma `suma`, los dos cambian la misma celda.
 
-Java prohíbe cambiar lo capturado, y Rust, que lo cambie alguien mientras otro lo está leyendo. Sin cambios, copiar y compartir dan lo mismo. Queda por ver qué pasa si no se cambia ningún dato nunca. Parece que habría que copiarlo todo a cada paso, y en <C id="inmutabilidad" /> verás que casi todo se puede compartir.
+Java prohíbe cambiar lo capturado, y Rust, que lo cambie alguien mientras otro lo está leyendo. Sin cambios, copiar y compartir dan lo mismo, así que queda por ver qué pasa si no se cambia ningún dato nunca. Parece que habría que copiarlo todo a cada paso, y en <C id="inmutabilidad" /> verás que casi todo se puede compartir.
 
 Antes hay algo más que hacer con una función que recuerda. `lambda: cuenta(x)` guarda `x` y no calcula nada hasta que se la llama, y puede que no la llame nadie. Un lenguaje que trate así todos los argumentos se ahorra las cuentas que no hacían falta, pero tiene que guardar en alguna parte todas las que están pendientes, y eso se ve en <C id="evaluacion-perezosa" />.

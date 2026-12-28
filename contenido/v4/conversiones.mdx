@@ -476,6 +476,22 @@ La letra y el `true` van a `f(int)` por promoción. El `float` va a `f(double)` 
 
 El empate se deshace en la llamada, con un `static_cast` a uno de los dos, o añadiendo una `f(long)`, que quedaría en el peldaño de arriba.
 
+Caer en el mismo peldaño no siempre es empatar. A estas dos se llega sin cambiar ningún valor:
+
+<Codigo ejemplo="conversiones/exactas" archivo="mirar.cpp" resalta="3-4,9-10" />
+
+La primera llamada vale para las dos funciones. Para la de `const int*` hay que añadir un `const`, que no baja de peldaño, y para la otra no hay que hacer nada.
+
+<Lamina id="lam-secuencia-de-conversion" recorrido="dos-exactas" />
+
+Cuando una hace todo lo que hace la otra y algo más, gana la que hace menos <F id="07-spec-2023-wg21-cpp23-n4950" en="§12.2.4.3, párr. 3" />. Por eso se puede escribir una función para lo que se va a cambiar y otra, con el mismo nombre, para lo que solo se va a leer, y cada llamada va a la suya:
+
+<Salida ejemplo="conversiones/exactas" paso="mirar" />
+
+Si en lugar de eso hubiera una con `const` y otra con `volatile`, cada una añadiría una cosa distinta y volvería a haber empate:
+
+<Salida ejemplo="conversiones/exactas" paso="empate" />
+
 Las llaves no ayudan a elegir. Con `f({3.9})`, una `f(int)` y una `f(char const*)`, primero gana la única a la que se puede llegar, la del `int`, y solo después se mira el estrechamiento y se rechaza la llamada <F id="07-spec-2023-wg21-cpp23-n4950" en="§12.2.4.2.6, párr. 10" />:
 
 <Salida ejemplo="conversiones/sobrecarga" paso="llaves" />

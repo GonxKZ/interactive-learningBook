@@ -208,7 +208,7 @@
 
   .thompson-tabla b::before {
     position: absolute;
-    inset: 1.5px;
+    inset: 1px;
     z-index: -1;
     border: 1px solid var(--tinta);
     border-radius: 50%;
@@ -216,10 +216,10 @@
     content: '';
   }
 
-  /* El que vale lleva dos, igual que el final del autómata. */
+  /* El que vale lleva dos, igual que el final del autómata. El de dentro no llega a la letra. */
   .thompson-tabla b[data-vale]::before {
     outline: 1px solid var(--tinta);
-    outline-offset: -4px;
+    outline-offset: -3.5px;
   }
 
   .thompson-tabla [data-casilla] {

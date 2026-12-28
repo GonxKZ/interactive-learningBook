@@ -26,10 +26,12 @@
   .corte-programa {
     position: relative;
     margin: 0;
-    padding: 0.25rem 0.125rem;
+    /* A la derecha, el sitio de una letra: el espacio en el que se parte un renglón cuelga por fuera. */
+    padding: 0.25rem 0.5rem 0.25rem 0.125rem;
     border: 0;
     background: none;
     color: var(--tinta);
+
     font: var(--letra-de-dato) / 1.7 var(--letra-codigo);
     overflow-wrap: anywhere;
     white-space: pre-wrap;

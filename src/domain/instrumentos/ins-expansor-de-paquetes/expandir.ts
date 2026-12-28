@@ -112,7 +112,10 @@ function repartir(
   };
 }
 
-/** El primer paso que se pueda dar dentro de `nodo`, empezando por lo más hondo. `null` si no queda nada que repartir. */
+/**
+ * El primer paso que se pueda dar dentro de `nodo`, empezando por lo más hondo, salvo con el paquete vacío. `null` si no
+ * queda nada que repartir.
+ */
 function dentroDe(nodo: Nodo, elementos: readonly string[]): Paso | null {
   /** Da el paso en un hijo y pone en su sitio lo que quede. */
   const en = (hijo: Nodo, poner: (nuevo: Nodo) => Nodo): Paso | null => {
@@ -131,8 +134,9 @@ function dentroDe(nodo: Nodo, elementos: readonly string[]): Paso | null {
       );
     case 'plegado':
       return (
-        (nodo.quedan === undefined ? en(nodo.patron, (patron) => ({ ...nodo, patron })) : null) ??
-        plegar(nodo, elementos)
+        (nodo.quedan === undefined && elementos.length > 0
+          ? en(nodo.patron, (patron) => ({ ...nodo, patron }))
+          : null) ?? plegar(nodo, elementos)
       );
     case 'llamada': {
       for (const [i, argumento] of nodo.argumentos.entries()) {
@@ -140,7 +144,9 @@ function dentroDe(nodo: Nodo, elementos: readonly string[]): Paso | null {
           ...nodo,
           argumentos: nodo.argumentos.toSpliced(i, 1, ...suyos),
         });
-        const paso = en(argumento.patron, (patron) => poner([{ ...argumento, patron }]));
+        // Con el paquete vacío no se hace ninguna copia, y lo que hubiera dentro del patrón no llega a existir.
+        const seCopia = !argumento.puntos || elementos.length > 0;
+        const paso = seCopia ? en(argumento.patron, (patron) => poner([{ ...argumento, patron }])) : null;
         if (paso !== null) return paso;
         if (!argumento.puntos) continue;
         const { paso: dado, argumentos } = repartir(argumento, elementos);

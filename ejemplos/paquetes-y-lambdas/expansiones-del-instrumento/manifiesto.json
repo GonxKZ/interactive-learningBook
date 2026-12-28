@@ -1,7 +1,7 @@
 {
   "id": "paquetes-y-lambdas/expansiones-del-instrumento",
-  "titulo": "Lo que queda de doce patrones con cinco paquetes",
-  "archivos": ["expansiones.cpp"],
+  "titulo": "Lo que queda de trece patrones con cinco paquetes, y lo que no compila",
+  "archivos": ["expansiones.cpp", "rechazadas.cpp", "rechazadas.sh"],
   "pasos": [
     {
       "id": "gcc",
@@ -14,6 +14,18 @@
       "titulo": "Con Clang",
       "orden": "clang++ -std=c++23 -w expansiones.cpp -o p && ./p",
       "espera": { "clase": "exito", "salida": { "contiene": "(n - ...): (a - (b - c))" } }
+    },
+    {
+      "id": "rechazadas",
+      "titulo": "Lo que no compila, con GCC",
+      "orden": "sh rechazadas.sh g++",
+      "espera": { "clase": "exito", "salida": { "contiene": "n(x): no compila" } }
+    },
+    {
+      "id": "rechazadas-clang",
+      "titulo": "Lo que no compila, con Clang",
+      "orden": "sh rechazadas.sh clang++",
+      "espera": { "clase": "exito", "salida": { "contiene": "n(x): no compila" } }
     }
   ],
   "determinista": true

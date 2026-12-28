@@ -1,5 +1,5 @@
 /** Lee una expresión como `f(n + g(n...)...)` o `(x - ... - n)`. */
-import { nombraElPaquete, OPERADORES } from './arbol.ts';
+import { nombraElPaquete, OPERADORES, PAQUETE } from './arbol.ts';
 import type { Argumento, Nodo, Operador } from './arbol.ts';
 
 type Simbolo = string;
@@ -7,6 +7,10 @@ type Simbolo = string;
 const SIMBOLO = /\s*(?:(\.\.\.)|([a-z_]\w*|\d+)|([-+*(),]))/uy;
 
 class NoSeEntiende extends Error {}
+
+const EN_SUS_PARENTESIS = 'Un plegado va entre sus propios paréntesis.';
+const UNA_SOLA_COSA =
+  'A cada lado de los puntos va una sola cosa. Si es una cuenta, entre paréntesis, como en `(... + (n * n))`.';
 
 function partir(texto: string): readonly Simbolo[] {
   const simbolos: Simbolo[] = [];
@@ -54,11 +58,19 @@ class Lector {
     if (!this.si(')')) throw new NoSeEntiende('Falta cerrar un paréntesis.');
   }
 
+  /** ¿Viene un operador y detrás los puntos? Ahí acaba una expresión y puede empezar un plegado. */
+  vienenPuntos(): boolean {
+    return esOperador(this.mirar()) && this.simbolos[this.en + 1] === '...';
+  }
+
   expresion(): Nodo {
     let izquierda = this.producto();
-    for (let operador = this.mirar(); operador === '+' || operador === '-'; operador = this.mirar()) {
+    for (
+      let operador = this.mirar();
+      (operador === '+' || operador === '-') && !this.vienenPuntos();
+      operador = this.mirar()
+    ) {
       this.seguir();
-      if (this.mirar() === '...') throw new NoSeEntiende('Un plegado va entre sus propios paréntesis.');
       izquierda = { clase: 'operacion', operador, izquierda, derecha: this.producto(operador) };
     }
     return izquierda;
@@ -66,7 +78,7 @@ class Lector {
 
   private producto(detrasDe?: Operador): Nodo {
     let izquierda = this.unidad(detrasDe);
-    while (this.mirar() === '*' && this.simbolos[this.en + 1] !== '...') {
+    while (this.mirar() === '*' && !this.vienenPuntos()) {
       this.seguir();
       izquierda = { clase: 'operacion', operador: '*', izquierda, derecha: this.unidad('*') };
     }
@@ -86,6 +98,7 @@ class Lector {
     }
     this.seguir();
     if (/^\d/u.test(simbolo) || !this.si('(')) return { clase: 'nombre', nombre: simbolo };
+    if (simbolo === PAQUETE) throw new NoSeEntiende('Aquí `n` son valores, y no se pueden llamar.');
     return { clase: 'llamada', nombre: simbolo, argumentos: this.argumentos() };
   }
 
@@ -94,6 +107,7 @@ class Lector {
     if (this.si(')')) return leidos;
     do {
       const patron = this.expresion();
+      if (this.vienenPuntos()) throw new NoSeEntiende(EN_SUS_PARENTESIS);
       const puntos = this.si('...');
       if (puntos && !nombraElPaquete(patron)) {
         throw new NoSeEntiende('A la izquierda de los puntos no está el paquete `n`.');
@@ -109,15 +123,16 @@ class Lector {
     if (this.si('...')) {
       const operador = this.operadorDePlegado();
       const patron = this.unidad(operador);
-      this.cerrar();
+      this.cerrarPlegado();
       return this.plegado(operador, 'principio', patron, null);
     }
     const desde = this.en;
     const primero = this.unidad();
     const operador = this.mirar();
-    if (!esOperador(operador) || this.simbolos[this.en + 1] !== '...') {
+    if (!esOperador(operador) || !this.vienenPuntos()) {
       this.en = desde;
       const dentro = this.expresion();
+      if (this.vienenPuntos()) throw new NoSeEntiende(UNA_SOLA_COSA);
       if (this.mirar() === '...') {
         throw new NoSeEntiende('Los puntos solo caben entre los paréntesis de una llamada, o en un plegado.');
       }
@@ -131,10 +146,18 @@ class Lector {
       throw new NoSeEntiende('En un plegado, los dos operadores tienen que ser el mismo.');
     }
     const ultimo = this.unidad(operador);
-    this.cerrar();
+    this.cerrarPlegado();
+    if (nombraElPaquete(primero) && nombraElPaquete(ultimo)) {
+      throw new NoSeEntiende('En un plegado, el paquete va a un solo lado de los puntos.');
+    }
     return nombraElPaquete(ultimo)
       ? this.plegado(operador, 'principio', ultimo, primero)
       : this.plegado(operador, 'final', primero, ultimo);
+  }
+
+  private cerrarPlegado(): void {
+    if (esOperador(this.mirar())) throw new NoSeEntiende(UNA_SOLA_COSA);
+    this.cerrar();
   }
 
   private operadorDePlegado(): Operador {
@@ -159,6 +182,7 @@ function leer(texto: string): Nodo {
   if (simbolos.length === 0) throw new NoSeEntiende('Escribe algo como `f(n...)`.');
   const lector = new Lector(simbolos);
   const arbol = lector.expresion();
+  if (lector.vienenPuntos()) throw new NoSeEntiende(EN_SUS_PARENTESIS);
   const sobra = lector.mirar();
   if (sobra === '...') {
     throw new NoSeEntiende('Los puntos solo caben entre los paréntesis de una llamada, o en un plegado.');

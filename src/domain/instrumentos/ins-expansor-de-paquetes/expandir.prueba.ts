@@ -6,6 +6,14 @@ import type { Nodo } from './arbol.ts';
 import { conTodosLosParentesis, escribir } from './arbol.ts';
 import { darPaso } from './expandir.ts';
 
+const grabado = z
+  .object({ pasos: z.array(z.object({ id: z.string(), salida: z.string() })) })
+  .parse(
+    JSON.parse(
+      readFileSync('ejemplos/paquetes-y-lambdas/expansiones-del-instrumento/resultados.json', 'utf8'),
+    ),
+  );
+
 const leer = (texto: string): Nodo => {
   const leido = analizar(texto);
   if ('error' in leido) throw new Error(`${texto}: ${leido.error}`);
@@ -60,6 +68,11 @@ describe('paso a paso', () => {
     expect(pasos('(x - ... - n)', [])).toEqual(['x']);
     expect(pasos('(n - ...)', [])).toEqual([null]);
   });
+
+  it('con el paquete vacío, lo que hay dentro de una expansión no llega a existir', () => {
+    expect(pasos('f(n * (... * n)...)', [])).toEqual(['f()']);
+    expect(pasos('(x + ... + f(n, (... * n)))', [])).toEqual(['x']);
+  });
 });
 
 describe('lo que no se entiende', () => {
@@ -74,21 +87,43 @@ describe('lo que no se entiende', () => {
     ['f(n @ 2)', 'No sé leer `@`.'],
     ['', 'Escribe algo como `f(n...)`.'],
     ['f(x)', 'Falta el paquete `n`, que es lo que se reparte.'],
+    ['f(n(x)...)', 'Aquí `n` son valores, y no se pueden llamar.'],
+    ['f(g((n + ... + n)...))', 'En un plegado, el paquete va a un solo lado de los puntos.'],
+    ['f(n + ...)', 'Un plegado va entre sus propios paréntesis.'],
+    ['n * ...', 'Un plegado va entre sus propios paréntesis.'],
   ])('«%s»', (texto, error) => {
     expect(analizar(texto)).toEqual({ error });
   });
+
+  it.each(['(... + n * n)', '(n * n + ...)', '(x + ... + n * n)', '(1 + 2 + ... + n)', '(n + n * ...)'])(
+    'en «%s» faltan los paréntesis del patrón, y se dice',
+    (texto) => {
+      expect(analizar(texto)).toEqual({
+        error:
+          'A cada lado de los puntos va una sola cosa. Si es una cuenta, entre paréntesis, como en `(... + (n * n))`.',
+      });
+    },
+  );
 });
 
-const grabado = z
-  .object({ pasos: z.array(z.object({ id: z.string(), salida: z.string() })) })
-  .parse(
-    JSON.parse(
-      readFileSync('ejemplos/paquetes-y-lambdas/expansiones-del-instrumento/resultados.json', 'utf8'),
-    ),
-  );
+describe('lo que rechazan los compiladores', () => {
+  it.each(['rechazadas', 'rechazadas-clang'])('es lo mismo que se rechaza aquí (%s)', (paso) => {
+    const renglones =
+      grabado.pasos
+        .find(({ id }) => id === paso)
+        ?.salida.trimEnd()
+        .split('\n') ?? [];
+    expect(renglones).toHaveLength(16);
+    const nuestros = renglones.map((renglon) => {
+      const texto = renglon.replace(/: (?:no )?compila$/u, '');
+      return `${texto}: ${'error' in analizar(texto) ? 'no compila' : 'compila'}`;
+    });
+    expect(nuestros).toEqual(renglones);
+  });
+});
 
 describe('comparado con los compiladores', () => {
-  it.each(['gcc', 'clang'])('queda lo mismo que con %s, en doce patrones y cinco paquetes', (paso) => {
+  it.each(['gcc', 'clang'])('queda lo mismo que con %s, en trece patrones y cinco paquetes', (paso) => {
     const salida =
       grabado.pasos
         .find(({ id }) => id === paso)
@@ -114,6 +149,6 @@ describe('comparado con los compiladores', () => {
       ).toBe(queda);
       mirados += 1;
     }
-    expect(mirados).toBe(60);
+    expect(mirados).toBe(65);
   });
 });

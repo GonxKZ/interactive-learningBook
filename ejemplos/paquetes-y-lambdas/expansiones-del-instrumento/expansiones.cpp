@@ -43,6 +43,7 @@ void con(char const* cuales, Ts const&... todos) {
     probar(VALE((n - ... - x)));
     probar(VALE((... + (n * x))));
     probar(VALE(f((... + n), n...)));
+    probar(VALE(f(n * (... * n)...)));
 }
 
 int main() {

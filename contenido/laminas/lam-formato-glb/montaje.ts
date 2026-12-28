@@ -154,8 +154,25 @@ const regleta = (
   const giro: V3 = [ATRIL.grados, 0, 0];
   const ancho = dados.length * DADO.paso + 0.2;
   const en = (derecha: number, sale: number): V3 => enElAtril(desde + derecha, 0.95, sale);
+  // Los dados de un mismo campo comparten base. Así se ve dónde acaba uno, y al acercarse cabe entero.
+  const campos = [...new Set(dados.map((dado) => dado.pieza))].filter((campo) => campo !== pieza);
   return [
     caja(id, pieza, en(ancho / 2, 0.2), [ancho, 0.15, 1.2], 'plastico', { giro }),
+    ...campos.map((campo) => {
+      const [suyos, primero] = [
+        dados.filter((dado) => dado.pieza === campo),
+        dados.findIndex((dado) => dado.pieza === campo),
+      ];
+      const mide = suyos.length * DADO.paso - 0.06;
+      return caja(
+        `${campo}/base`,
+        campo,
+        en(0.1 + primero * DADO.paso + suyos.length * (DADO.paso / 2), 0.24),
+        [mide, 0.15, 1.1],
+        'resina',
+        { giro, tono: -0.1 },
+      );
+    }),
     ...dados.map((dado, i) => unDado(dado, en(0.1 + (i + 0.5) * DADO.paso, 0.35), leida, { giro, luz })),
   ];
 };
@@ -218,6 +235,15 @@ function binario(lee: Paso): readonly Solido[] {
   ];
   return [
     pie('tablero', 'bin', TABLERO),
+    // Los índices comparten base, y se ve dónde acaban y empieza el relleno.
+    caja(
+      'indices/base',
+      'bin/indices',
+      enLaFila(1, COLUMNAS.dados + (INDICES * DADO.paso) / 2, 0.08),
+      [INDICES * DADO.paso - 0.04, 0.14, 1.06],
+      'resina',
+      { giro, tono: -0.1 },
+    ),
     ...dados.map(({ dado, fila, columna }) => {
       // La x son los cuatro primeros bytes de su fila. Es lo único que se lee del trozo.
       const esLaX = hallado && fila === LA_BUSCADA && columna < 4;

@@ -1,0 +1,256 @@
+/* Los trabajos con sus líneas, y debajo una fila de tiempo por hilo. */
+@import '../formas/formas.css';
+
+@layer componentes {
+  /* — Los trabajos ——————————————————————————————————————————————————————————————— */
+
+  .patron-ancho {
+    flex: none;
+  }
+
+  .patron-trabajos {
+    display: grid;
+    row-gap: 0.375rem;
+  }
+
+  /* El nombre y de qué se trata, siempre en dos renglones: con otro patrón, lo de debajo no se mueve. */
+  .patron-trabajos > p {
+    display: grid;
+    font-size: var(--letra-de-dato);
+    line-height: 1.2;
+  }
+
+  .patron-trabajos > p > b {
+    font-weight: var(--peso-fuerte);
+  }
+
+  .patron-trabajos > p > span {
+    color: var(--tinta-secundaria);
+    font-family: var(--letra-interfaz);
+    font-size: 0.75rem;
+  }
+
+  .patron-grafo {
+    --alto: 1.625rem;
+    position: relative;
+    block-size: 9.5rem;
+  }
+
+  /* No encoge más: con la letra al doble se desliza hacia los lados. */
+  @container vista (max-width: 12rem) {
+    .patron-trabajos {
+      min-inline-size: 16rem;
+    }
+  }
+
+  .patron-grafo > svg {
+    position: absolute;
+    inset-block: calc(var(--alto) / 2);
+    inset-inline: 0;
+    inline-size: 100%;
+    block-size: calc(100% - var(--alto));
+    overflow: visible;
+  }
+
+  .patron-grafo path {
+    fill: none;
+    stroke: var(--linea-firme);
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .patron-grafo path[data-cadena] {
+    stroke: var(--tinta);
+    stroke-width: 4;
+  }
+
+  .patron-trabajo {
+    position: absolute;
+    display: grid;
+    align-content: center;
+    justify-items: stretch;
+    inset-block-start: calc(var(--y) * (100% - var(--alto)));
+    inset-inline-start: var(--x);
+    inline-size: min(var(--ancho) - 4px, 3.25rem);
+    block-size: var(--alto);
+    padding: 0 2px;
+    line-height: 1;
+    translate: -50% 0;
+  }
+
+  .patron-trabajo > b {
+    font-family: var(--letra-codigo);
+    font-size: 0.75rem;
+    font-weight: var(--peso-fuerte);
+    text-align: center;
+  }
+
+  /* Una muesca por momento. */
+  .patron-trabajo > span {
+    display: flex;
+    gap: 1px;
+    margin-block-start: 2px;
+  }
+
+  .patron-trabajo > span > i {
+    flex: 1;
+    box-sizing: border-box;
+    block-size: 4px;
+    border: 1px solid currentcolor;
+  }
+
+  .patron-trabajo > span > i[data-hecho] {
+    background: currentcolor;
+  }
+
+  /* — Los hilos ————————————————————————————————————————————————————————————————— */
+
+  .patron-hilos {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.5rem;
+    align-items: start;
+  }
+
+  .patron-tiempos > p {
+    font-size: var(--cuerpo-rotulo);
+    line-height: 1.5rem;
+  }
+
+  .patron-tiempos b,
+  .patron-final b {
+    font-weight: var(--peso-fuerte);
+  }
+
+  /* El sitio de los ocho hilos que puede haber. */
+  .patron-tiempos > div {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    block-size: 5.5rem;
+  }
+
+  .patron-hilo {
+    position: relative;
+    box-sizing: border-box;
+    block-size: 0.625rem;
+    background: var(--papel-hundido);
+  }
+
+  .patron-hilo > i {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: var(--desde);
+    box-sizing: border-box;
+    inline-size: var(--largo);
+    border-inline-end: 1px solid var(--papel-elevado);
+    background: var(--tinta-secundaria);
+  }
+
+  .patron-hilo > i[data-ahora] {
+    background: var(--acento);
+  }
+
+  .patron-raya {
+    position: absolute;
+    inset-block: 0;
+    border-inline-start: 2px dashed var(--tinta);
+  }
+
+  /* Gruesa, como va en los trabajos. */
+  .patron-raya[data-de='cadena'] {
+    inset-inline-start: calc(var(--cadena) - 2px);
+    border-inline-start: 4px solid var(--tinta);
+  }
+
+  .patron-raya[data-de='solo'] {
+    inset-inline-start: calc(var(--solo) - 2px);
+  }
+
+  .patron-cuantos {
+    display: grid;
+    gap: 0.25rem;
+  }
+
+  .patron-cuantos > button {
+    box-sizing: border-box;
+    min-inline-size: 3.25rem;
+    min-block-size: 2.75rem;
+    padding: 0 0.25rem;
+    border: var(--trazo) solid var(--linea-firme);
+    border-radius: 3px;
+    background: var(--papel-elevado);
+    color: var(--tinta);
+    font-family: var(--letra-interfaz);
+    font-size: 0.8125rem;
+    line-height: 1.1;
+  }
+
+  .patron-cuantos > button:enabled {
+    cursor: pointer;
+  }
+
+  .patron-cuantos > button:disabled {
+    color: var(--tinta-secundaria);
+  }
+
+  /* — Lo que se tarda ——————————————————————————————————————————————————————————— */
+
+  .patron-final {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 0.75rem;
+    font-size: var(--cuerpo-rotulo);
+    line-height: 1.25;
+  }
+
+  .patron-final > p {
+    display: grid;
+    align-content: start;
+    min-block-size: var(--dedo);
+  }
+
+  .patron-final small {
+    color: var(--tinta-secundaria);
+    font-family: var(--letra-interfaz);
+    font-size: var(--letra-chica);
+  }
+
+  /* Las mismas rayas que en el tiempo de los hilos. */
+  .patron-final small > i {
+    display: inline-block;
+    inline-size: 2px;
+    block-size: 0.6875rem;
+    margin-inline: 2px;
+    background: repeating-linear-gradient(var(--tinta) 0 3px, transparent 3px 5px);
+    vertical-align: -0.125rem;
+  }
+
+  .patron-final small > i[data-de='cadena'] {
+    inline-size: 4px;
+    background: var(--tinta);
+  }
+
+  /* Con la letra al doble, uno debajo de otro, y cada uno con el sitio de lo más largo que puede decir. */
+  @container vista (max-width: 12rem) {
+    .patron-final {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .patron-final > p > * {
+      min-block-size: 2lh;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .patron-hilo > i {
+      background: CanvasText;
+      forced-color-adjust: none;
+    }
+
+    .patron-hilo > i[data-ahora] {
+      background: Highlight;
+    }
+  }
+}

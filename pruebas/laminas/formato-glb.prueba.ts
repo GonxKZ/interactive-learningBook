@@ -70,7 +70,7 @@ describe('el archivo', () => {
       return (tramo?.byteOffset ?? 0) + (lista?.byteOffset ?? 0) + elemento * (tramo?.byteStride ?? 2);
     };
     const datos = new DataView(Uint8Array.from(BINARIO).buffer);
-    const posicion = primitiva?.attributes.POSITION;
+    const posicion = primitiva?.attributes['POSITION'];
     expect(
       VERTICES.map((_, cual) => {
         const byte = enElTrozo(posicion, cual);

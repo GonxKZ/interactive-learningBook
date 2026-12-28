@@ -920,9 +920,12 @@
       clip-path: polygon(0 0, 100% 0, 0 100%);
     }
 
-    /* Lo que no cabía bajo el papel aparece mientras se levanta. */
+    /*
+     * Lo que no cabía bajo el papel aparece mientras se levanta. Solo en la página: la hoja que pasa es una copia recién
+     * puesta, y llegaría con el texto en blanco.
+     */
     @media (prefers-reduced-motion: no-preference) {
-      .paginas .ed-tramo:nth-child(n + 2) {
+      .hojas > .paginas .ed-tramo:nth-child(n + 2) {
         transition: opacity var(--levantar);
 
         @starting-style {

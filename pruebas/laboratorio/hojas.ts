@@ -27,6 +27,8 @@ export const dibujadas: readonly IdMotor[] = [
 const esModuloDeHoja = (modulo: object): modulo is typeof ModuloDeHoja =>
   'hojaDeMomentos' in modulo &&
   typeof modulo.hojaDeMomentos === 'function' &&
+  'porMirar' in modulo &&
+  typeof modulo.porMirar === 'function' &&
   'escenasDe' in modulo &&
   typeof modulo.escenasDe === 'function';
 
@@ -35,7 +37,19 @@ interface Lugar {
   readonly pagina: string;
 }
 
+/** Todos los momentos de una mesa, repartidos en varias páginas. */
+export interface Reparto {
+  readonly origen: string;
+  readonly momentos: number;
+  readonly paginas: readonly string[];
+}
+
 export interface Hojas {
+  /**
+   * Dibuja todos los momentos de una mesa y dice en qué páginas están. Una grande no cabe en una: con un millón de elementos,
+   * Chrome se queda sin memoria. Si se vuelve a pedir la misma, son las que ya están hechas.
+   */
+  readonly repartir: (mesa: IdMotor) => Promise<Reparto>;
   /** Dibuja la hoja de una mesa, con todos sus momentos o solo con algunos, y dice en qué página está. */
   readonly dibujar: (mesa: IdMotor, cuales?: ReadonlySet<number>) => Promise<Lugar>;
   /** Pone en un libro la lámina de cada una de sus escenas, y dice en qué página está. */
@@ -43,7 +57,24 @@ export interface Hojas {
   readonly cerrar: () => Promise<void>;
 }
 
-export async function abrirHojas(): Promise<Hojas> {
+/**
+ * React lleva dentro dos versiones, y la de producción pinta varias veces más deprisa. Elige al cargarse, y Vite, al arrancar:
+ * después se deja como estaba.
+ */
+async function conReactDeProduccion<Dicho>(hacer: () => Promise<Dicho>): Promise<Dicho> {
+  const deAntes = process.env['NODE_ENV'];
+  process.env['NODE_ENV'] = 'production';
+  try {
+    return await hacer();
+  } finally {
+    if (deAntes === undefined) delete process.env['NODE_ENV'];
+    else process.env['NODE_ENV'] = deAntes;
+  }
+}
+
+export const abrirHojas = (): Promise<Hojas> => conReactDeProduccion(abrir);
+
+async function abrir(): Promise<Hojas> {
   const configurar = getViteConfig(
     { server: { middlewareMode: true, ws: false }, appType: 'custom', logLevel: 'error' },
     { logLevel: 'error' },
@@ -66,7 +97,21 @@ export async function abrirHojas(): Promise<Hojas> {
     await writeFile(join(carpeta, lugar, 'index.html'), html);
     return { origen: servidor.origen, pagina: `/${lugar}/` };
   };
+  const repartir = async (mesa: IdMotor): Promise<Reparto> => {
+    const { momentos, trozos, pagina } = await modulo.porMirar(mesa);
+    const paginas: string[] = [];
+    // De una en una: la que ya está escrita no ocupa memoria.
+    for (const [cual, trozo] of trozos.entries())
+      paginas.push((await guardar(join(mesa, `todos-${cual + 1}`), pagina(trozo))).pagina);
+    return { origen: servidor.origen, momentos, paginas };
+  };
+  const repartidas = new Map<IdMotor, Promise<Reparto>>();
   return {
+    repartir: (mesa) => {
+      const suyo = repartidas.get(mesa) ?? repartir(mesa);
+      repartidas.set(mesa, suyo);
+      return suyo;
+    },
     dibujar: async (mesa, cuales) =>
       guardar(
         join(mesa, cuales === undefined ? 'todos' : 'algunos'),

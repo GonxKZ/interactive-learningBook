@@ -82,8 +82,8 @@ const lamina: Lamina = {
       categoria: 'observacion',
       queEs: 'Lo que sale de esos cuatro, otra vez partido en dos.',
       porQue: 'En cada nivel se hace lo mismo, y queda más o menos la mitad.',
-      sinElla: 'De lejos se seguirían dibujando 32 768 triángulos.',
-      cifras: [{ nombre: 'Triángulos', valor: '16 392', categoria: 'observacion' }],
+      sinElla: 'De lejos se seguirían dibujando 32 768 triángulos.',
+      cifras: [{ nombre: 'Triángulos', valor: '16 392', categoria: 'observacion' }],
     },
     {
       id: 'medida',
@@ -103,7 +103,7 @@ const lamina: Lamina = {
       porQue: 'Son aquellos cuya versión simple se notaría y ellos no.',
       sinElla: 'Se dibujaría un nivel entero, igual de fino cerca que lejos.',
       cifras: [
-        { nombre: 'Triángulos, con la cámara a 4 de distancia', valor: '38 656', categoria: 'observacion' },
+        { nombre: 'Triángulos, con la cámara a 4 de distancia', valor: '38 656', categoria: 'observacion' },
       ],
     },
     {

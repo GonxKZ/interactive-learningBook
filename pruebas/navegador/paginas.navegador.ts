@@ -232,6 +232,33 @@ test('al cerrar una solución larga, lo que no cabe bajo el papel no se lee enci
   expect(asoman).toEqual([]);
 });
 
+test('en la hoja que pasa, una solución abierta se lee desde el primer momento', async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await page.goto(`${servidor.origen}/libro/planificacion/`);
+  await page.evaluate(() => document.fonts.ready);
+  const { mirados, transparentes } = await page.evaluate(async () => {
+    const otroFotograma = (): Promise<number> => new Promise((listo) => requestAnimationFrame(listo));
+    for (const solapa of document.querySelectorAll('.hojas > .paginas .ed-solapa'))
+      solapa.toggleAttribute('open', true);
+    await new Promise((listo) => setTimeout(listo, 1000));
+    let mirados = 0;
+    const transparentes: string[] = [];
+    for (let hoja = 1; hoja <= 6; hoja += 1) {
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+      while (document.querySelector('.vuelo .cara .paginas') === null) await otroFotograma();
+      for (const tramo of document.querySelectorAll('.vuelo .ed-tramo:nth-child(n + 2)')) {
+        mirados += 1;
+        const { opacity } = getComputedStyle(tramo);
+        if (opacity !== '1') transparentes.push(`en la hoja ${hoja}, un tramo a ${opacity}`);
+      }
+      while (document.querySelector('.vuelo') !== null) await otroFotograma();
+    }
+    return { mirados, transparentes };
+  });
+  expect(mirados, 'tramos que van en las hojas').toBeGreaterThan(0);
+  expect(transparentes).toEqual([]);
+});
+
 test('en la página de una lámina, con el dedo, una línea dice qué une sin quitarle el sitio a una pieza', async ({
   browser,
 }) => {

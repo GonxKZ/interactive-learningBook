@@ -25,10 +25,10 @@ export const estadoDelPaso = pasosDe<Estado>({
 
 /** Cada archivo tiene su color en las tres vistas. */
 const COLOR = {
-  mundo: ['ceramica', -0.1],
+  mundo: ['oro', 0],
   fuerzas: ['laca', 0.35],
-  guardar: ['oxido', -0.3],
-  dibujo: ['carton', -0.3],
+  guardar: ['cobre', 0.35],
+  dibujo: ['carton', -0.45],
 } as const satisfies Readonly<Record<string, readonly [Material, number]>>;
 type Archivo = keyof typeof COLOR;
 
@@ -62,7 +62,7 @@ export const CODIGO: Readonly<Record<Archivo, readonly string[]>> = {
   ],
 };
 const HOJA = { ancho: 6.6, alto: 7.8, grados: 20 } as const;
-const LETRA = 0.38;
+const LETRA = 0.36;
 /** Lo que avanza una letra de esas. */
 const PASO = LETRA * 0.62;
 const FICHAS: Readonly<Record<Archivo, Cuadro>> = {
@@ -93,7 +93,7 @@ function archivo(cual: Archivo, luz: number): readonly Solido[] {
     ...CODIGO[cual].flatMap((linea, i) => {
       const texto = linea.trim();
       if (texto === '') return [];
-      const [sangria, ancho] = [(linea.length - linea.trimStart().length) * PASO * 0.6, texto.length * PASO];
+      const [sangria, ancho] = [(linea.length - linea.trimStart().length) * PASO * 0.4, texto.length * PASO];
       return [
         caja(
           `linea/${cual}/${String(i)}`,
@@ -117,7 +117,7 @@ const incluye = (de: Archivo, a: Archivo, luz: number): readonly Solido[] => {
     `codigo/${de}`,
     enElCuadro(FICHAS[de], -HOJA.ancho / 2 + 0.3 + largo, renglonDe(cual), 0.3),
     enElCuadro(FICHAS[a], -HOJA.ancho / 2 - 0.1, (PESTANA.alto - HOJA.alto) / 2, 0.4),
-    { radio: 0.1, arco: 0.7 },
+    { radio: 0.1, arco: 0.7, material: 'resina' },
     { luz },
   );
 };
@@ -173,14 +173,14 @@ const bloque = (
 
 function particulas(dentro: boolean, luz: number): readonly Solido[] {
   const pieza = 'marcha/particulas';
-  const hilo = (id: string, z: number): Solido => ({
-    id: `hilo/${id}`,
+  const hebra = (id: string, z: number): Solido => ({
+    id: `hebra/${id}`,
     pieza,
     forma: 'hilo',
     en: [EN_MARCHA - 7.7, 0.8, z],
     hasta: [EN_MARCHA + 7.7, 0.8, z],
     radio: 0.14,
-    material: 'cobre',
+    material: 'aluminio',
     luz,
   });
   const enMemoria = (cual: 'copia' | 'p'): readonly Solido[] => [
@@ -200,8 +200,8 @@ function particulas(dentro: boolean, luz: number): readonly Solido[] {
     ...proceso('particulas'),
     ...(dentro
       ? [
-          hilo('guardar', FILA.guardar),
-          hilo('particulas', FILA.particulas),
+          hebra('guardar', FILA.guardar),
+          hebra('particulas', FILA.particulas),
           bloque('bloque/guardar', pieza, [-2.2, 0, FILA.guardar], [10.4, 1.1, 2.4], COLOR.guardar, [
             'guardar',
             1.95,
@@ -213,14 +213,14 @@ function particulas(dentro: boolean, luz: number): readonly Solido[] {
             [0, 0, FILA.particulas],
             [14.8, 1.1, 2.5],
             ['aluminio', 0.6],
-            ['particulas', 1.8, 1.5],
+            ['particulas', 1.8, 1.65],
           ),
           // Lo que queda de los dos archivos: su código, dentro del bucle del hilo principal. El nombre no.
-          bloque('resto/mundo', pieza, [-5.6, 1.1, FILA.particulas], [3.1, 0.12, 2.1], COLOR.mundo, ['', 1]),
+          bloque('resto/mundo', pieza, [-5.8, 1.1, FILA.particulas], [2.9, 0.12, 2.1], COLOR.mundo, ['', 1]),
           bloque(
             'resto/fuerzas',
             pieza,
-            [-6.1, 1.22, FILA.particulas],
+            [-6.3, 1.22, FILA.particulas],
             [1.6, 0.12, 1.3],
             COLOR.fuerzas,
             ['', 1],
@@ -242,15 +242,17 @@ function tuberia(abierta: boolean, luz: number): readonly Solido[] {
   const z = centro(FONDO.nucleo);
   const [derecha, largo] = [4.4, delante - atras + 0.9];
   const lado = (id: string, x: number): Solido =>
-    caja(`canal/${id}`, pieza, [EN_MARCHA + derecha + x, NUCLEO + 0.15, z], [0.25, 0.4, largo], 'cobre');
+    caja(`canal/${id}`, pieza, [EN_MARCHA + derecha + x, NUCLEO + 0.15, z], [0.25, 0.4, largo], 'aluminio');
   return [
-    caja('nucleo', 'marcha', [EN_MARCHA, 0, z], [ANCHO, NUCLEO, delante - atras], 'plastico', {
+    caja('nucleo', 'marcha', [EN_MARCHA, 0, z], [ANCHO, NUCLEO, delante - atras], 'resina', {
       tono: -0.1,
       impresos: [letra('núcleo', 1.9, [-3.8, 0], { tinta: 'claro' })],
     }),
     ...(abierta
       ? [
-          caja('canal', pieza, [EN_MARCHA + derecha, NUCLEO, z], [6.4, 0.15, largo], 'cobre', { tono: 0.1 }),
+          caja('canal', pieza, [EN_MARCHA + derecha, NUCLEO, z], [6.4, 0.15, largo], 'aluminio', {
+            tono: 0.1,
+          }),
           lado('izquierda', -3.1),
           lado('derecha', 3.1),
           ...POSICIONES.p.map((texto, i) =>
@@ -360,27 +362,26 @@ function sala(pintada: boolean, luz: number): readonly Solido[] {
   ];
 }
 
-/** De una máquina a otra, la misma tubería. */
+/** De una máquina a otra, la misma tubería que en marcha: la bandeja, sus dos lados y las tres tarjetas. */
 function cable(tendido: boolean, luz: number): readonly Solido[] {
   if (!tendido) return [];
-  const [x, z] = [EN_LAS_MAQUINAS + 6, -6];
-  const tramo = (id: string, en: V3, hasta: V3): Solido => ({
-    id: `cable/${id}`,
-    pieza: 'maquinas/sala',
-    forma: 'hilo',
-    en,
-    hasta,
-    radio: 0.25,
-    material: 'cobre',
-    luz,
-  });
-  const clavija = (id: string, en: V3, mide: V3): Solido =>
-    caja(`cable/${id}`, 'maquinas/sala', en, mide, 'plastico', { tono: 0.6, luz });
+  const pieza = 'maquinas/sala';
+  // Del costado del portátil al ordenador de la sala.
+  const [atras, delante] = [-8.4, 2.6];
+  const [x, z, largo] = [EN_LAS_MAQUINAS + 6.05, (atras + delante) / 2, delante - atras];
+  const lado = (id: string, corre: number): Solido =>
+    caja(`cable/${id}`, pieza, [x + corre, 0.15, z], [0.2, 0.4, largo], 'aluminio');
   return [
-    clavija('clavija', [EN_LAS_MAQUINAS + 4.6, 0, z], [0.7, 0.6, 1]),
-    tramo('sale', [EN_LAS_MAQUINAS + 4.9, 0.3, z], [x, 0.3, z]),
-    tramo('cruza', [x, 0.3, z], [x, 0.3, 2.2]),
-    clavija('enchufe', [x, 0, 2.3], [1, 0.6, 0.7]),
+    caja('cable', pieza, [x, 0, z], [3.5, 0.15, largo], 'aluminio', { tono: 0.1 }),
+    lado('izquierda', -1.65),
+    lado('derecha', 1.65),
+    // Lo que dicen se lee en la tubería. Aquí, más estrecha, no cabría la letra.
+    ...POSICIONES.p.map((_, i) =>
+      caja(`cable/${String(i)}`, pieza, [x, 0.15, z + 2.9 - i * 2.9], [2.95, 0.3, 1.2], 'papel', {
+        tono: 0.3,
+        luz,
+      }),
+    ),
   ];
 }
 
@@ -402,13 +403,13 @@ export function montaje({ va }: Estado): Montaje {
       arco: ya(cuando) ? arco : 0,
       material,
       tono,
-      luz: luz(cuando, 0.7),
+      luz: luz(cuando, 0.5),
     };
   };
   const pestanaDe = (cual: Archivo): V3 =>
     enElCuadro(FICHAS[cual], HOJA.ancho / 2 - 0.3, -HOJA.alto / 2 + 0.3, 0.5);
   const tablero = (pieza: string, x: number, ancho: number, titulo: string): readonly Solido[] => [
-    caja(`tablero/${pieza}`, pieza, [x, -0.3, -1.7], [ancho, 0.3, 18.4], 'carton', { tono: 0.35 }),
+    caja(`tablero/${pieza}`, pieza, [x, -0.3, -1.7], [ancho, 0.3, 18.4], 'oxido', { tono: -0.25 }),
     cartel(`titulo/${pieza}`, pieza, [x, -0.3, 10.6], { renglones: [titulo], cuerpo: 1.95 }),
   ];
   const solidos: readonly Solido[] = [

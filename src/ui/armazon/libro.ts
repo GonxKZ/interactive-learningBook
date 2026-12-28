@@ -5,7 +5,7 @@
  * Avisos, en el elemento del libro:
  *   libro:antes-de-pasar   con `detail.esperar(promesa)`: da hasta 300 ms para recoger lo que esté levantado
  *   libro:pagina-quieta    con `detail.paginas`, las que se ven, y `detail.bloques`, dónde ha caído cada uno
- * Entre uno y otro, el libro lleva `data-pasando`.
+ * Entre uno y otro, el libro lleva `data-pasando`. Hasta que la hoja está en el aire, dice por qué lado sale.
  */
 import {
   alSoltar,
@@ -44,8 +44,8 @@ const SALIR = 0.2;
 const AJENOS = '[data-pieza], .tira, input, select, textarea, [role="slider"], [popover], [contenteditable]';
 
 interface Vuelo {
-  readonly hoja: HojaEnElAire;
-  readonly elemento: HTMLElement;
+  /** `avance` va de 0, en la página derecha, a 1, en la izquierda. La primera vez, además, monta la hoja. */
+  readonly poner: (avance: number) => void;
   readonly acabar: (pasada: boolean) => void;
   readonly adelante: boolean;
   caida: Caida;
@@ -74,6 +74,11 @@ declare global {
     'libro:pagina-quieta': CustomEvent<DetallePaginaQuieta>;
   }
 }
+
+/** Lo hace cuando el navegador ya ha pintado lo que se acaba de cambiar. */
+const trasPintar = (hacer: () => void): void => {
+  requestAnimationFrame(() => setTimeout(hacer));
+};
 
 /** Una dirección escrita a mano, como `#100%`, puede no estar bien escapada: entonces se lee tal cual. */
 function sinEscapar(trozo: string): string {
@@ -400,27 +405,34 @@ export function abrirLibro(libro: HTMLElement): void {
     const elemento = document.createElement('div');
     elemento.className = 'vuelo';
     hojasDelLibro.append(elemento);
-    // Lo que ya está debajo antes de que caiga la hoja: el pliego al que se va, menos la página que tapa.
-    if (hojas === 2) {
-      const quieta = cara(adelante ? salida : salida + 1, elemento);
-      quieta.dataset['quieta'] = adelante ? 'izquierda' : 'derecha';
-    }
-    const hoja = levantarHoja(elemento, { ancho, alto, agarre });
-    const enBlanco = (): HTMLElement => {
-      const papel = document.createElement('div');
-      papel.className = 'cara';
-      hoja.primera.append(papel);
-      return papel;
+    libro.dataset['pasando'] = adelante ? 'siguiente' : 'anterior';
+    const montar = (): HojaEnElAire => {
+      // Lo que ya está debajo antes de que caiga la hoja: el pliego al que se va, menos la página que tapa.
+      if (hojas === 2) {
+        const quieta = cara(adelante ? salida : salida + 1, elemento);
+        quieta.dataset['quieta'] = adelante ? 'izquierda' : 'derecha';
+      }
+      const montada = levantarHoja(elemento, { ancho, alto, agarre });
+      const enBlanco = (): HTMLElement => {
+        const papel = document.createElement('div');
+        papel.className = 'cara';
+        montada.primera.append(papel);
+        return papel;
+      };
+      const de = (cual: number): HTMLElement => cara(cual, montada.primera);
+      if (hojas === 1) montada.vestir({ anverso: de(adelante ? salida : destino), reverso: enBlanco() });
+      else if (adelante) montada.vestir({ anverso: de(salida + 1), reverso: de(destino) });
+      else montada.vestir({ anverso: de(destino + 1), reverso: de(salida) });
+      if (hojas === 2 || adelante) mostrar(destino);
+      libro.dataset['pasando'] = '';
+      return montada;
     };
-    const de = (cual: number): HTMLElement => cara(cual, hoja.primera);
-    if (hojas === 1) hoja.vestir({ anverso: de(adelante ? salida : destino), reverso: enBlanco() });
-    else if (adelante) hoja.vestir({ anverso: de(salida + 1), reverso: de(destino) });
-    else hoja.vestir({ anverso: de(destino + 1), reverso: de(salida) });
-    if (hojas === 2 || adelante) mostrar(destino);
-    libro.dataset['pasando'] = '';
+    let hoja: HojaEnElAire | null = null;
     return {
-      hoja,
-      elemento,
+      poner: (avance) => {
+        hoja ??= montar();
+        hoja.poner(avance);
+      },
       adelante,
       caida: { avance: adelante ? 0 : 1, velocidad: 0 },
       meta: adelante ? 1 : 0,
@@ -445,7 +457,7 @@ export function abrirLibro(libro: HTMLElement): void {
         vuelo.acabar(cumplida(vuelo));
         return;
       }
-      vuelo.hoja.poner(Math.min(1, Math.max(0, vuelo.caida.avance)));
+      vuelo.poner(Math.min(1, Math.max(0, vuelo.caida.avance)));
       requestAnimationFrame(pintar);
     };
     requestAnimationFrame(pintar);
@@ -481,9 +493,15 @@ export function abrirLibro(libro: HTMLElement): void {
         quedarse(primera);
         return;
       }
-      vuelo = levantar(primera, agarre);
-      vuelo.hoja.poner(vuelo.caida.avance);
-      dejarCaer();
+      const suyo = levantar(primera, agarre);
+      vuelo = suyo;
+      // Montar la hoja lleva unas centésimas. Antes se pinta la esquina, que ya se ha levantado: así se ve en el acto que
+      // el libro ha hecho caso.
+      trasPintar(() => {
+        if (vuelo !== suyo) return;
+        suyo.poner(suyo.caida.avance);
+        dejarCaer();
+      });
     };
     esperando ??= pedirPaso();
     if (esperando === null) {
@@ -553,7 +571,7 @@ export function abrirLibro(libro: HTMLElement): void {
       const ahora = dt <= 0 ? vuelo.caida.velocidad : (avance - vuelo.caida.avance) / dt;
       movida = cuando;
       vuelo.caida = { avance, velocidad: 0.6 * vuelo.caida.velocidad + 0.4 * ahora };
-      vuelo.hoja.poner(avance);
+      vuelo.poner(avance);
     },
     dejar: () => {
       fuera = null;

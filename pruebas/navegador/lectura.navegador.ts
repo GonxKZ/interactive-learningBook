@@ -213,6 +213,40 @@ test('nada de lo que se pone y se quita al pasar la hoja obliga a componer el ca
   expect(conContadoresAparte).toEqual([]);
 });
 
+test('la esquina se levanta en el acto, y la hoja se monta cuando eso ya se ha visto', async ({ page }) => {
+  await abrir(page);
+  const { quieta, pedida } = await page.evaluate(() => {
+    const comoVa = () => {
+      const esquina = document.querySelector('.agarre[data-paso="siguiente"]');
+      if (esquina === null) throw new Error('No hay por dónde coger la hoja');
+      return {
+        esquina: Number.parseFloat(getComputedStyle(esquina, '::after').inlineSize),
+        montada: document.querySelector('.vuelo .hoja') !== null,
+      };
+    };
+    const quieta = comoVa();
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+    return { quieta, pedida: comoVa() };
+  });
+  expect(pedida.esquina).toBeGreaterThan(2 * quieta.esquina);
+  expect(pedida.montada).toBe(false);
+  await expect(hojaEnElAire(page).locator('.hoja')).toHaveCount(1);
+  await expect(hojaEnElAire(page)).toHaveCount(0);
+  await expect(lugar(page)).toHaveText(/^Página 4 de/u);
+});
+
+test('si se pide otra hoja antes de que salga la primera, se pasan las dos', async ({ page }) => {
+  await abrir(page);
+  await page.evaluate(() => {
+    for (let i = 0; i < 2; i += 1)
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+  });
+  await expect(hojaEnElAire(page)).toHaveCount(1);
+  await expect(hojaEnElAire(page)).toHaveCount(0);
+  await expect(lugar(page)).toHaveText(/^Página 6 de/u);
+  await expect(libro(page)).not.toHaveAttribute('data-pasando');
+});
+
 test('con un diálogo encima, las teclas no pasan las hojas ni cambian el tema de lo que hay debajo', async ({
   page,
 }) => {
@@ -580,6 +614,7 @@ for (const { nombre, ventana, partido, ruta = CAPITULO, hojear = null } of [
         document.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
         const vuelo = document.querySelector('.vuelo');
         if (vuelo === null) throw new Error(`No se ha levantado la hoja ${i}`);
+        while (vuelo.querySelector('.hoja') === null) await new Promise(requestAnimationFrame);
         const copias = ['.cara[data-quieta]', '.cara[data-cara="anverso"]', '.cara[data-cara="reverso"]'].map(
           (cual) => vuelo.querySelector<HTMLElement>(cual),
         );

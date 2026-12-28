@@ -56,7 +56,7 @@ function bloque(estado: Estado, nodo: Nodo): PiezaViva {
     categoria: 'implementacion',
     valor: nodo.bloque ? `${duenos} y ${memoria}` : 'devuelto',
     explicacion:
-      'El primer contador dice cuántos dueños hay, y al llegar a cero muere el objeto. El segundo cuenta a los que miran y uno más mientras el objeto viva, y al llegar a cero se devuelve el bloque.',
+      'El primer contador dice cuántos dueños hay, y al llegar a cero muere el objeto. El segundo cuenta a los que miran y uno más por todos los dueños juntos, que se resta cuando el objeto ha acabado de morir. Al llegar a cero se devuelve el bloque.',
     cifras: [
       { nombre: 'Dueños', valor: String(duenos), categoria: 'norma' },
       { nombre: 'Miran', valor: String(observadores), categoria: 'norma' },

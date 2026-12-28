@@ -1,8 +1,8 @@
 {
   "id": "punteros-inteligentes/contadores-del-instrumento",
-  "huella": "d242e72ed2bac6cd80653c23274502e8e4d2be6eb37d09f3afd965be647497eb",
+  "huella": "6f260ddaa962505f4c5da1129431e393ed6a906165ac47647f913daa096d2248",
   "huellas": {
-    "manifiesto": "e897975f1632a56b084276b843ebe592c577a652e78568015a75ea7409315fa1",
+    "manifiesto": "8b6a7d6476fa7d3aa6416a41300071ab459357db8c91e08cbcdfaa848508e9fc",
     "archivos": [
       {
         "nombre": "textura.cpp",
@@ -13,12 +13,16 @@
         "huella": "592e1b38b8e2762511a5272a29d819a1649bd343c14ca74e4491aebb8c8b663e"
       },
       {
+        "nombre": "ordenes.cpp",
+        "huella": "0f7dec497426ea6c5174bdbfbda2fec3ef887c10f56152ab834588133a72e263"
+      },
+      {
         "nombre": "pedir.hpp",
         "huella": "993f6223427aba19c2ce70cdec33ad7b5687868231a98789cf49509d7739b59f"
       }
     ]
   },
-  "ejecutado": "2026-12-28T05:49:01.119Z",
+  "ejecutado": "2026-12-28T07:00:00.365Z",
   "herramientas": {
     "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
@@ -47,6 +51,14 @@
       "codigoDeSalida": 0,
       "senal": null,
       "salida": "    pide 40\n    pide 40\nse va la variable b\nse va la variable a\nmuere a\nmuere b\n    devuelve 40\n    devuelve 40\n",
+      "errores": ""
+    },
+    {
+      "id": "ordenes",
+      "orden": "g++ -std=c++23 -Wall -Wextra ordenes.cpp -o p && ./p",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "observador | a, muere a | b, muere b, devuelve a, devuelve b\ndueno | a | b\nobservador | a, muere a | b->otro, devuelve a | b, muere b, devuelve b\ndueno | a | b->otro, muere a, devuelve a | b, muere b, devuelve b\nobservador | b | a, muere a, muere b, devuelve b, devuelve a\ndueno | b | a\nobservador | b | a->otro, muere b, devuelve b | a, muere a, devuelve a\ndueno | b | a->otro, muere b, devuelve b | a, muere a, devuelve a\nobservador | a->otro | a, muere a | b, muere b, devuelve a, devuelve b\ndueno | a->otro | a | b, muere b, muere a, devuelve a, devuelve b\nobservador | a->otro | a, muere a | b->otro, devuelve a | b, muere b, devuelve b\ndueno | a->otro | a | b->otro, muere a, devuelve a | b, muere b, devuelve b\nobservador | a->otro | b, muere b, devuelve b | a, muere a, devuelve a\ndueno | a->otro | b, muere b, devuelve b | a, muere a, devuelve a\nobservador | a->otro | b->otro | a, muere a, devuelve a | b, muere b, devuelve b\ndueno | a->otro | b->otro | a, muere a, devuelve a | b, muere b, devuelve b\nobservador | a->otro | b->otro | b, muere b, devuelve b | a, muere a, devuelve a\ndueno | a->otro | b->otro | b, muere b, devuelve b | a, muere a, devuelve a\nobservador | b->otro | a, muere a, devuelve a | b, muere b, devuelve b\ndueno | b->otro | a, muere a, devuelve a | b, muere b, devuelve b\nobservador | b->otro | b | a, muere a, muere b, devuelve b, devuelve a\ndueno | b->otro | b | a, muere a, muere b, devuelve b, devuelve a\nobservador | b->otro | b | a->otro, muere b, devuelve b | a, muere a, devuelve a\ndueno | b->otro | b | a->otro, muere b, devuelve b | a, muere a, devuelve a\nobservador | b->otro | a->otro | a, muere a, devuelve a | b, muere b, devuelve b\ndueno | b->otro | a->otro | a, muere a, devuelve a | b, muere b, devuelve b\nobservador | b->otro | a->otro | b, muere b, devuelve b | a, muere a, devuelve a\ndueno | b->otro | a->otro | b, muere b, devuelve b | a, muere a, devuelve a\n",
       "errores": ""
     }
   ]

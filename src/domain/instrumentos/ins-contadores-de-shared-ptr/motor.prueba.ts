@@ -31,6 +31,30 @@ const grabado = (ejemplo: string, paso: string): readonly string[] =>
     ?.salida.trimEnd()
     .split('\n') ?? [];
 
+/** Todo lo que puede hacer el lector con los dos nodos, y lo que pasa solo después de cada cosa. */
+function todosLosOrdenes(estado: Estado): readonly string[] {
+  const acciones = motor.alternativas?.(estado) ?? [];
+  if (acciones.length === 0) return [''];
+  return acciones.flatMap((accion) => {
+    const { estado: despues, sucesos } = motor.reducir(estado, accion);
+    const dice = sucesos
+      .map((suceso) => {
+        switch (suceso.tipo) {
+          case 'soltado':
+            return ` | ${suceso.cual}`;
+          case 'destruido':
+            return `, muere ${suceso.nodo}`;
+          case 'devuelto':
+            return `, devuelve ${suceso.nodo}`;
+          default:
+            return ` ${suceso.tipo}`;
+        }
+      })
+      .join('');
+    return todosLosOrdenes(despues).map((resto) => `${dice}${resto}`);
+  });
+}
+
 describe('las dos cuentas', () => {
   it('son las que hay en el bloque de verdad', () => {
     const lineas: readonly (readonly Accion[])[] = [
@@ -110,6 +134,13 @@ describe('el ciclo', () => {
     expect(estado.devueltos).toEqual(
       enElPrograma.flatMap((linea) => (linea.includes('devuelve') ? [Number(linea.trim().slice(9))] : [])),
     );
+  });
+
+  it('soltado en cualquier orden, muere y se devuelve lo mismo que en el programa', () => {
+    const nuestras = (['observador', 'dueno'] as const).flatMap((vuelta) =>
+      todosLosOrdenes(motor.iniciar({ ...CICLO, vuelta })).map((orden) => `${vuelta}${orden}`),
+    );
+    expect(nuestras.toSorted()).toEqual(grabado('contadores-del-instrumento', 'ordenes').toSorted());
   });
 
   it('soltar uno de los dos miembros antes de irse también lo arregla', () => {

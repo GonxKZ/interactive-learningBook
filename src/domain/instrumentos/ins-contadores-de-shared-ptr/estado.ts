@@ -31,6 +31,11 @@ export interface Puntero {
 export interface Estado extends Configuracion {
   readonly nodos: readonly Nodo[];
   readonly punteros: readonly Puntero[];
+  /**
+   * Los que se están destruyendo y aún no han acabado, el de fuera el primero. Un destructor suelta lo que lleva dentro, y
+   * con eso puede empezar otro antes de que acabe él.
+   */
+  readonly muriendo: readonly IdNodo[];
   /** Lo que contestó `lock()`, si es lo último que se ha hecho. */
   readonly respuesta: 'sigue' | 'nadie' | null;
   /** Los bytes que se han devuelto, cada vez que se ha devuelto algo. */

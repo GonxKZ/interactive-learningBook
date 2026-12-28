@@ -5,7 +5,16 @@
  * hasta que no acaban no se puede hacer otra cosa.
  */
 import type { Motor, Transicion } from '#dominio/laboratorios/nucleo/motor.ts';
-import { bytesDelObjeto, cuentasDe, nodoDe, pedidoDe, pendiente, perdida, punteroDe } from './cuentas.ts';
+import {
+  acabados,
+  bytesDelObjeto,
+  cuentasDe,
+  nodoDe,
+  pedidoDe,
+  pendiente,
+  perdida,
+  punteroDe,
+} from './cuentas.ts';
 import type { Accion, Configuracion, Estado, IdNodo, Nodo, Puntero, Suceso } from './estado.ts';
 import { examinar, primerNivel } from './piezas.ts';
 import { describirAccion, narrar } from './textos.ts';
@@ -13,7 +22,7 @@ import { describirAccion, narrar } from './textos.ts';
 const nacer = (id: IdNodo): Nodo => ({ id, vive: true, objeto: true, bloque: true });
 
 function iniciar(configuracion: Configuracion): Estado {
-  const vacio = { ...configuracion, respuesta: null, devueltos: [] };
+  const vacio = { ...configuracion, muriendo: [], respuesta: null, devueltos: [] };
   if (configuracion.montaje === 'una') {
     return {
       ...vacio,
@@ -53,7 +62,8 @@ function destruir(estado: Estado, cual: IdNodo): Transicion<Estado, Suceso> {
   const suyo = estado.punteros.find(({ en }) => en === cual);
   const devuelve = estado.pedida === 'aparte' ? bytesDelObjeto(cual) : null;
   const soltado = suyo === undefined ? estado : conPuntero(estado, suyo.id, null);
-  const despues = conNodo(soltado, cual, { vive: false, objeto: devuelve === null }, devuelve);
+  const muerto = conNodo(soltado, cual, { vive: false, objeto: devuelve === null }, devuelve);
+  const despues = acabados({ ...muerto, muriendo: [...estado.muriendo, cual] });
   const queda = nodoDe(despues, cual);
   return {
     estado: despues,
@@ -90,8 +100,9 @@ function reducir(estado: Estado, accion: Accion): Transicion<Estado, Suceso> {
     if (accion.tipo === 'destruir') return destruir(estado, accion.cual);
     const nodo = nodoDe(estado, accion.cual);
     const bytes = nodo === undefined ? 0 : pedidoDe(estado, nodo);
+    const sin = conNodo(estado, accion.cual, { objeto: false, bloque: false }, bytes);
     return {
-      estado: conNodo(estado, accion.cual, { objeto: false, bloque: false }, bytes),
+      estado: acabados({ ...sin, muriendo: estado.muriendo.filter((uno) => uno !== accion.cual) }),
       sucesos: [{ tipo: 'devuelto', nodo: accion.cual, bytes, soloElBloque: nodo?.objeto === false }],
     };
   }

@@ -18,7 +18,7 @@ export function cuentasDe(estado: Estado, id: IdNodo): Cuentas {
   const duenos = suyos.filter(({ clase }) => clase === 'dueno').length;
   const observadores = suyos.length - duenos;
   // Lo que cuentan entre todos los dueños no se resta hasta que el objeto ha acabado de morir.
-  const porLosDuenos = nodoDe(estado, id)?.vive === true ? 1 : 0;
+  const porLosDuenos = nodoDe(estado, id)?.vive === true || estado.muriendo.includes(id) ? 1 : 0;
   return { duenos, observadores, memoria: observadores + porLosDuenos };
 }
 
@@ -29,14 +29,34 @@ export const pedidoDe = (estado: Estado, { id, objeto, bloque }: Nodo): number =
 export const pedido = (estado: Estado): number =>
   estado.nodos.reduce((suma, nodo) => suma + pedidoDe(estado, nodo), 0);
 
-/** Lo que tiene que pasar ahora sin que nadie lo pida. El que ha muerto el último devuelve su memoria el primero. */
-export function pendiente(estado: Estado): Accion | null {
+/** Lo que ha puesto en marcha el último puntero que se ha soltado: alguien se queda sin dueños, o sin nadie que lo mire. */
+function alSoltar(estado: Estado): Accion | null {
   const sinDuenos = estado.nodos.find(({ id, vive }) => vive && cuentasDe(estado, id).duenos === 0);
   if (sinDuenos !== undefined) return { tipo: 'destruir', cual: sinDuenos.id };
-  const sinNadie = estado.nodos.findLast(
+  const sinNadie = estado.nodos.find(
     ({ id, vive, bloque }) => !vive && bloque && cuentasDe(estado, id).memoria === 0,
   );
   return sinNadie === undefined ? null : { tipo: 'devolver', cual: sinNadie.id };
+}
+
+/**
+ * Lo que tiene que pasar ahora sin que nadie lo pida. Va antes lo que se ha puesto en marcha dentro de un destructor, y
+ * después acaba él, que resta la cuenta de los dueños y devuelve su memoria.
+ */
+export function pendiente(estado: Estado): Accion | null {
+  const dentro = alSoltar(estado);
+  if (dentro !== null) return dentro;
+  const ultimo = estado.muriendo.at(-1);
+  return ultimo === undefined ? null : { tipo: 'devolver', cual: ultimo };
+}
+
+/** Al que ha acabado de morir y lo mira alguien solo se le resta la cuenta de los dueños. Su bloque se queda. */
+export function acabados(estado: Estado): Estado {
+  const ultimo = estado.muriendo.at(-1);
+  if (ultimo === undefined || alSoltar(estado) !== null || cuentasDe(estado, ultimo).observadores === 0) {
+    return estado;
+  }
+  return acabados({ ...estado, muriendo: estado.muriendo.slice(0, -1) });
 }
 
 /** Los nodos a los que se llega desde alguna variable, siguiendo dueños y observadores. */

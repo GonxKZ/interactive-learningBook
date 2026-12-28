@@ -68,7 +68,7 @@ export const mesaDeContadores: Mesa<Configuracion, Estado, Accion, Suceso> = {
       id: 'dos-que-se-tienen',
       titulo: 'Dos que se tienen el uno al otro',
       invitacion:
-        'El nodo `a` tiene a `b` y `b` tiene a `a`. Suelta las dos variables y mira qué contador se queda sin llegar a cero. Prueba también a soltar antes uno de los dos miembros.',
+        'El nodo `a` es dueño de `b`. En una historia `b` solo mira a `a`, y en la otra también es dueño suyo. Suelta las dos variables y mira qué contador se queda sin llegar a cero. Prueba también a soltar antes uno de los dos miembros.',
       configuracion: { montaje: 'ciclo', pedida: 'junta', vuelta: 'observador' },
       comparar: {
         rotulos: ['`b` solo mira', 'Los dos son dueños'],

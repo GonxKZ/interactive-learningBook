@@ -4,7 +4,7 @@
   Aplicar la regla de los casos especiales en `s = a + b`
      Con un `NaN` no se opera. El resultado es otro `NaN` con los mismos bits que el de `a`, para poder saber de dónde salió. Tras `s = a + b`, `s` vale `NaN`.
     [var-s] `NaN` = `0x7fc0 0000`. No es un número. Sale de una cuenta sin respuesta y contagia a todo lo que lo use.
-    [var-s/exponente] `1111 1111`. Todos los bits a 1: no es un número corriente, sino un infinito o un `NaN`.
+    [var-s/exponente] `1111 1111`. Todos los bits a 1: es un infinito o un `NaN`.
     [var-s/fraccion] `100 0000 0000 0000 0000 0000`. Las cifras de detrás de la coma, en binario. En un `NaN` llevan una marca, y en un infinito son todas 0.
     [camino/a] `NaN`. No tiene un significando con el que operar.
     [camino/b] `1,0000 0000 0000 0000 0000 000`. El significando como un entero, con el 1 de delante si el número es normal.
@@ -21,7 +21,7 @@
   Aplicar la regla de los casos especiales en `s = a * b`
      Con un `NaN` no se opera. El resultado es otro `NaN` con los mismos bits que el de `b`, para poder saber de dónde salió. Tras `s = a * b`, `s` vale `NaN`.
     [var-s] `NaN` = `0x7fc0 0000`. No es un número. Sale de una cuenta sin respuesta y contagia a todo lo que lo use.
-    [var-s/exponente] `1111 1111`. Todos los bits a 1: no es un número corriente, sino un infinito o un `NaN`.
+    [var-s/exponente] `1111 1111`. Todos los bits a 1: es un infinito o un `NaN`.
     [var-s/fraccion] `100 0000 0000 0000 0000 0000`. Las cifras de detrás de la coma, en binario. En un `NaN` llevan una marca, y en un infinito son todas 0.
     [camino/a] `1,0000 0000 0000 0000 0000 000`. El significando como un entero, con el 1 de delante si el número es normal.
     [camino/b] `NaN`. No tiene un significando con el que operar.
@@ -38,7 +38,7 @@
   Aplicar la regla de los casos especiales en `s = a + b`
      Con un `NaN` no se opera. Aquí hay uno de los que avisan, los que tienen a 0 el primer bit de la fracción, y se enciende el aviso de operación inválida. El resultado lleva los bits del de `a`, con ese primer bit a 1. Tras `s = a + b`, `s` vale `NaN`.
     [var-s] `NaN` = `0x7fc0 0001`. No es un número. Sale de una cuenta sin respuesta y contagia a todo lo que lo use.
-    [var-s/exponente] `1111 1111`. Todos los bits a 1: no es un número corriente, sino un infinito o un `NaN`.
+    [var-s/exponente] `1111 1111`. Todos los bits a 1: es un infinito o un `NaN`.
     [var-s/fraccion] `100 0000 0000 0000 0000 0001`. Las cifras de detrás de la coma, en binario. En un `NaN` llevan una marca, y en un infinito son todas 0.
     [camino/a] `NaN`. No tiene un significando con el que operar.
     [camino/b] `1,0000 0000 0000 0000 0000 000`. El significando como un entero, con el 1 de delante si el número es normal.
@@ -55,7 +55,7 @@
   Aplicar la regla de los casos especiales en `s = a + b`
      Con un `NaN` no se opera. Aquí hay uno de los que avisan, los que tienen a 0 el primer bit de la fracción, y se enciende el aviso de operación inválida. El resultado lleva los bits del de `a`, con ese primer bit a 1. Tras `s = a + b`, `s` vale `NaN`.
     [var-s] `NaN` = `0x7fc0 0000`. No es un número. Sale de una cuenta sin respuesta y contagia a todo lo que lo use.
-    [var-s/exponente] `1111 1111`. Todos los bits a 1: no es un número corriente, sino un infinito o un `NaN`.
+    [var-s/exponente] `1111 1111`. Todos los bits a 1: es un infinito o un `NaN`.
     [var-s/fraccion] `100 0000 0000 0000 0000 0000`. Las cifras de detrás de la coma, en binario. En un `NaN` llevan una marca, y en un infinito son todas 0.
     [camino/a] `NaN`. No tiene un significando con el que operar.
     [camino/b] `NaN`. No tiene un significando con el que operar.
@@ -72,7 +72,7 @@
   Aplicar la regla de los casos especiales en `s = a - b`
      Infinito menos infinito no tiene respuesta, porque puede ser cualquier número. El resultado es `NaN`, y queda encendido el aviso de operación inválida. Tras `s = a - b`, `s` vale `NaN`.
     [var-s] `NaN` = `0xffc0 0000`. No es un número. Sale de una cuenta sin respuesta y contagia a todo lo que lo use.
-    [var-s/exponente] `1111 1111`. Todos los bits a 1: no es un número corriente, sino un infinito o un `NaN`.
+    [var-s/exponente] `1111 1111`. Todos los bits a 1: es un infinito o un `NaN`.
     [var-s/fraccion] `100 0000 0000 0000 0000 0000`. Las cifras de detrás de la coma, en binario. En un `NaN` llevan una marca, y en un infinito son todas 0.
     [camino/a] infinito. No tiene un significando con el que operar.
     [camino/b] infinito. No tiene un significando con el que operar.
@@ -89,7 +89,7 @@
   Aplicar la regla de los casos especiales en `s = a + b`
      Sumarle o quitarle algo a un infinito lo deja igual. El resultado es el infinito de `a`, con el signo que le toca. Tras `s = a + b`, `s` vale +∞.
     [var-s] +∞ = `0x7f80 0000`. Es un infinito: el resultado pasó del mayor número, se dividió entre cero o se escribió así.
-    [var-s/exponente] `1111 1111`. Todos los bits a 1: no es un número corriente, sino un infinito o un `NaN`.
+    [var-s/exponente] `1111 1111`. Todos los bits a 1: es un infinito o un `NaN`.
     [var-s/fraccion] `000 0000 0000 0000 0000 0000`. Las cifras de detrás de la coma, en binario. En un `NaN` llevan una marca, y en un infinito son todas 0.
     [camino/a] infinito. No tiene un significando con el que operar.
     [camino/b] `1,0000 0000 0000 0000 0000 000`. El significando como un entero, con el 1 de delante si el número es normal.
@@ -106,7 +106,7 @@
   Aplicar la regla de los casos especiales en `s = a - b`
      Sumarle o quitarle algo a un infinito lo deja igual. El resultado es el infinito de `b`, con el signo que le toca. Tras `s = a - b`, `s` vale −∞.
     [var-s] −∞ = `0xff80 0000`. Es un infinito: el resultado pasó del mayor número, se dividió entre cero o se escribió así.
-    [var-s/exponente] `1111 1111`. Todos los bits a 1: no es un número corriente, sino un infinito o un `NaN`.
+    [var-s/exponente] `1111 1111`. Todos los bits a 1: es un infinito o un `NaN`.
     [var-s/fraccion] `000 0000 0000 0000 0000 0000`. Las cifras de detrás de la coma, en binario. En un `NaN` llevan una marca, y en un infinito son todas 0.
     [camino/a] `1,0000 0000 0000 0000 0000 000`. El significando como un entero, con el 1 de delante si el número es normal.
     [camino/b] infinito. No tiene un significando con el que operar.
@@ -123,7 +123,7 @@
   Aplicar la regla de los casos especiales en `s = a * b`
      Cero por infinito no tiene respuesta. El resultado es `NaN`, y queda encendido el aviso de operación inválida. Tras `s = a * b`, `s` vale `NaN`.
     [var-s] `NaN` = `0xffc0 0000`. No es un número. Sale de una cuenta sin respuesta y contagia a todo lo que lo use.
-    [var-s/exponente] `1111 1111`. Todos los bits a 1: no es un número corriente, sino un infinito o un `NaN`.
+    [var-s/exponente] `1111 1111`. Todos los bits a 1: es un infinito o un `NaN`.
     [var-s/fraccion] `100 0000 0000 0000 0000 0000`. Las cifras de detrás de la coma, en binario. En un `NaN` llevan una marca, y en un infinito son todas 0.
     [camino/a] `0,0000 0000 0000 0000 0000 000`. El significando como un entero, con el 1 de delante si el número es normal.
     [camino/b] infinito. No tiene un significando con el que operar.
@@ -140,7 +140,7 @@
   Aplicar la regla de los casos especiales en `s = a * b`
      Infinito por un número que no es cero es infinito. El signo sale de los dos signos. Tras `s = a * b`, `s` vale −∞.
     [var-s] −∞ = `0xff80 0000`. Es un infinito: el resultado pasó del mayor número, se dividió entre cero o se escribió así.
-    [var-s/exponente] `1111 1111`. Todos los bits a 1: no es un número corriente, sino un infinito o un `NaN`.
+    [var-s/exponente] `1111 1111`. Todos los bits a 1: es un infinito o un `NaN`.
     [var-s/fraccion] `000 0000 0000 0000 0000 0000`. Las cifras de detrás de la coma, en binario. En un `NaN` llevan una marca, y en un infinito son todas 0.
     [camino/a] `1,0000 0000 0000 0000 0000 000`. El significando como un entero, con el 1 de delante si el número es normal.
     [camino/b] infinito. No tiene un significando con el que operar.
@@ -174,7 +174,7 @@
   Aplicar la regla de los casos especiales en `s = a / b`
      Cero entre cero no tiene respuesta, porque cualquier número por cero da cero. El resultado es `NaN`, y queda encendido el aviso de operación inválida. Tras `s = a / b`, `s` vale `NaN`.
     [var-s] `NaN` = `0xffc0 0000`. No es un número. Sale de una cuenta sin respuesta y contagia a todo lo que lo use.
-    [var-s/exponente] `1111 1111`. Todos los bits a 1: no es un número corriente, sino un infinito o un `NaN`.
+    [var-s/exponente] `1111 1111`. Todos los bits a 1: es un infinito o un `NaN`.
     [var-s/fraccion] `100 0000 0000 0000 0000 0000`. Las cifras de detrás de la coma, en binario. En un `NaN` llevan una marca, y en un infinito son todas 0.
     [camino/a] `0,0000 0000 0000 0000 0000 000`. El significando como un entero, con el 1 de delante si el número es normal.
     [camino/b] `0,0000 0000 0000 0000 0000 000`. El significando como un entero, con el 1 de delante si el número es normal.
@@ -191,7 +191,7 @@
   Aplicar la regla de los casos especiales en `s = a / b`
      Infinito entre infinito no tiene respuesta. El resultado es `NaN`, y queda encendido el aviso de operación inválida. Tras `s = a / b`, `s` vale `NaN`.
     [var-s] `NaN` = `0xffc0 0000`. No es un número. Sale de una cuenta sin respuesta y contagia a todo lo que lo use.
-    [var-s/exponente] `1111 1111`. Todos los bits a 1: no es un número corriente, sino un infinito o un `NaN`.
+    [var-s/exponente] `1111 1111`. Todos los bits a 1: es un infinito o un `NaN`.
     [var-s/fraccion] `100 0000 0000 0000 0000 0000`. Las cifras de detrás de la coma, en binario. En un `NaN` llevan una marca, y en un infinito son todas 0.
     [camino/a] infinito. No tiene un significando con el que operar.
     [camino/b] infinito. No tiene un significando con el que operar.
@@ -208,7 +208,7 @@
   Aplicar la regla de los casos especiales en `s = a / b`
      `b` es cero. Al dividir un número entre valores cada vez más pequeños, el cociente crece sin límite, y por eso el resultado es infinito. Se enciende el aviso de división entre cero, pero el programa sigue. Tras `s = a / b`, `s` vale +∞.
     [var-s] +∞ = `0x7f80 0000`. Es un infinito: el resultado pasó del mayor número, se dividió entre cero o se escribió así.
-    [var-s/exponente] `1111 1111`. Todos los bits a 1: no es un número corriente, sino un infinito o un `NaN`.
+    [var-s/exponente] `1111 1111`. Todos los bits a 1: es un infinito o un `NaN`.
     [var-s/fraccion] `000 0000 0000 0000 0000 0000`. Las cifras de detrás de la coma, en binario. En un `NaN` llevan una marca, y en un infinito son todas 0.
     [camino/a] `1,0000 0000 0000 0000 0000 000`. El significando como un entero, con el 1 de delante si el número es normal.
     [camino/b] `0,0000 0000 0000 0000 0000 000`. El significando como un entero, con el 1 de delante si el número es normal.
@@ -225,7 +225,7 @@
   Aplicar la regla de los casos especiales en `s = a / b`
      Infinito entre un número es infinito. El signo sale de los dos signos. Tras `s = a / b`, `s` vale +∞.
     [var-s] +∞ = `0x7f80 0000`. Es un infinito: el resultado pasó del mayor número, se dividió entre cero o se escribió así.
-    [var-s/exponente] `1111 1111`. Todos los bits a 1: no es un número corriente, sino un infinito o un `NaN`.
+    [var-s/exponente] `1111 1111`. Todos los bits a 1: es un infinito o un `NaN`.
     [var-s/fraccion] `000 0000 0000 0000 0000 0000`. Las cifras de detrás de la coma, en binario. En un `NaN` llevan una marca, y en un infinito son todas 0.
     [camino/a] infinito. No tiene un significando con el que operar.
     [camino/b] `1,0000 0000 0000 0000 0000 000`. El significando como un entero, con el 1 de delante si el número es normal.
@@ -695,7 +695,7 @@
   Juntar los campos y guardar en `s = a + b`
      El exponente pasa de 127, que es el mayor. Se guarda +∞. Tras `s = a + b`, `s` vale +∞.
     [var-s] +∞ = `0x7f80 0000`. Es un infinito: el resultado pasó del mayor número, se dividió entre cero o se escribió así.
-    [var-s/exponente] `1111 1111`. Todos los bits a 1: no es un número corriente, sino un infinito o un `NaN`.
+    [var-s/exponente] `1111 1111`. Todos los bits a 1: es un infinito o un `NaN`.
     [var-s/fraccion] `000 0000 0000 0000 0000 0000`. Las cifras de detrás de la coma, en binario. En un `NaN` llevan una marca, y en un infinito son todas 0.
     [camino/a] `1,1100 0011 0110 0011 1100 110 | 000`. El significando como un entero, con el 1 de delante si el número es normal.
     [camino/b] `1,1100 0011 0110 0011 1100 110 | 000`. El significando como un entero, con el 1 de delante si el número es normal.

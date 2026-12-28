@@ -193,7 +193,7 @@ const lamina: Lamina = {
       titulo: 'Primero la más grande',
       pasos: [
         { pieza: 'arbol/carga', texto: 'Se empieza por la raíz.' },
-        { pieza: 'una', texto: 'La baldosa más grande encaja, y se pone.' },
+        { pieza: 'arbol', texto: 'La baldosa más grande encaja, y se pone.' },
         { pieza: 'arbol/v', texto: 'De lo que tapa asoman dos hojas. Una es `v`, que ya está en `rdi`.' },
         { pieza: 'arbol/i', texto: 'La otra es `i`, que está en `rsi`. No queda nada por tapar.' },
       ],
@@ -204,9 +204,9 @@ const lamina: Lamina = {
       pasos: [
         { pieza: 'arbol/mul', texto: 'Ocho veces `i`.' },
         { pieza: 'arbol/suma-v', texto: 'Más `v`.' },
-        { pieza: 'dos/leaq', texto: 'Las dos caben en una `leaq`, que deja la dirección en `rax`.' },
+        { pieza: 'arbol', texto: 'Las dos caben en una `leaq`, que deja la dirección en `rax`.' },
         { pieza: 'arbol/suma-16', texto: 'Faltan los dieciséis bytes.' },
-        { pieza: 'dos/movq', texto: 'Van dentro de la propia carga.' },
+        { pieza: 'arbol', texto: 'Van dentro de la propia carga, en una `movq`.' },
       ],
     },
   ],

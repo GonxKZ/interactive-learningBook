@@ -478,7 +478,7 @@ const lamina: Lamina = {
         {
           pieza: 'encargo',
           texto:
-            'El programa va a escribir la operación y la dirección. En el hueco queda lo de la vez anterior.',
+            'El programa quiere leer en A, y no lo ha escrito todavía. En el hueco queda lo de la vez anterior, leer en B.',
         },
         {
           pieza: 'cola-de-envio',
@@ -486,10 +486,9 @@ const lamina: Lamina = {
         },
         {
           pieza: 'operacion',
-          texto:
-            'El núcleo ve una petición nueva y la lee. La operación es la de ahora y la dirección, la de antes.',
+          texto: 'El núcleo ve una petición nueva y la lee. La dirección es todavía la de antes.',
         },
-        { pieza: 'bufer', texto: 'Los bytes van a un búfer que ya era de otra cosa. Nadie da ningún error.' },
+        { pieza: 'bufer', texto: 'Los bytes van a B, que ya era de otra cosa. Nadie da ningún error.' },
       ],
     },
     {

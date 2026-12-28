@@ -20,7 +20,7 @@ const lamina: Lamina = {
   pregunta: '¿Dónde ha ido a parar la edad en cada uno, y qué hay que leer para encontrarla?',
   omite: [
     'JSON no está. Son 74 letras y no hay sitios que señalar.',
-    'En Arrow se dibujan tres partículas, porque con una sola no se ve que van por columnas.',
+    'En Arrow se dibujan tres partículas, porque con una sola no se ve que van por columnas. No están a la escala de las otras tiras.',
     'La descripción del esquema de Arrow, que ocupa casi 400 bytes, se enseña como una sola pieza.',
   ],
   fuentes: [pb('«Message Structure»'), fb('«Tables»'), cp('«Structs»'), ar('«Encapsulated message format»')],

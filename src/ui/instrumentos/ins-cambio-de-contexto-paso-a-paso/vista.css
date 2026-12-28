@@ -382,6 +382,13 @@
     }
   }
 
+  /* A media página, «modo privilegiado» no cabe al lado de «Procesador», y el dibujo crecería al cambiar de modo. */
+  @container vista (min-width: 26rem) and (max-width: 34rem) {
+    .cdc-modo > span {
+      display: none;
+    }
+  }
+
   /* Con la letra al doble, la memoria va al lado y se pasa con el dedo. */
 
   @container vista (max-width: 12rem) {

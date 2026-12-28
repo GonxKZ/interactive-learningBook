@@ -57,6 +57,8 @@ Hay que decirle qué hacer con cada elemento, y a eso se le llama <Define id="ex
 
 <Codigo ejemplo="paquetes-y-lambdas/expandir" archivo="expandir.cpp" resalta="10-14" />
 
+<Instrumento id="ins-expansor-de-paquetes" escena="dentro-o-fuera" />
+
 Si `a`, `b` y `c` son los tres argumentos, esto es lo que escribe el compilador:
 
 <Comparativa titulo="De la expansión a la llamada">
@@ -116,7 +118,7 @@ GCC se esperaba un punto y coma donde están los puntos, porque ahí no cabe nin
 
 `(escribir(n), 0)` escribe el número y vale 0, y con esos ceros se rellena `hecho`. El primer 0 está para que el array tenga algo cuando el paquete llega vacío. Funciona, y hay que explicárselo a cada persona que lo lee.
 
-<Instrumento id="ins-expansor-de-paquetes" />
+<Instrumento id="ins-expansor-de-paquetes" escena="tu-patron" />
 
 ## De uno en uno, o todos en una expresión
 
@@ -151,6 +153,8 @@ Con la recursión fabrica tres, y la que no recibe nada la has escrito tú. Con 
 Los puntos pueden ir delante o detrás del paquete, y puede haber o no un valor inicial. Con la resta se notan las cuatro diferencias:
 
 <Codigo ejemplo="paquetes-y-lambdas/plegar" archivo="cuatro.cpp" resalta="3-6" />
+
+<Instrumento id="ins-expansor-de-paquetes" escena="por-que-lado" />
 
 <Comparativa titulo="Las cuatro formas, con 10, 3 y 2">
 

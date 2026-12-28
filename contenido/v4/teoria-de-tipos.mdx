@@ -331,11 +331,13 @@ En una pareja hay que elegir las dos cosas, así que se multiplica, 4 · 2. Es u
 
 Las reglas de la escuela siguen valiendo. `std::monostate` tiene un solo valor, y una pareja con él no añade nada, igual que multiplicar por uno. Bartosz Milewski desarrolla este álgebra en su libro, con ejemplos en C++ y en Haskell <F id="08-book-2019-milewski-ctfp" en="cap. 6, §6.4" />.
 
-<Instrumento id="ins-contar-valores-de-un-tipo" />
+<Instrumento id="ins-contar-valores-de-un-tipo" escena="dos-vacios" />
 
 Sirve para encontrar estados que no deberían existir. Una conexión puede estar parada, conectando, conectada o caída por uno de tres motivos. Son seis situaciones. Escrita con dos `bool` y un `optional`, salen 2 · 2 · 4 = 16 valores:
 
 <Codigo ejemplo="teoria-de-tipos/conexion" archivo="conexion.cpp" resalta="8-12,20,33" />
+
+<Instrumento id="ins-contar-valores-de-un-tipo" escena="los-que-sobran" />
 
 La línea 33 crea una conexión que está conectando, conectada y caída a la vez, y compila. Con la variante no hay manera de escribirla:
 
@@ -556,7 +558,7 @@ El 6 va en dos, porque se elige la suma de `double` y se convierte el 1. El 1 ta
 
 Cuenta los valores de `variant<bool, optional<bool>>`, de esa variante emparejada con un `Palo`, de `optional<monostate>` y de `variant<bool, bool>`. Compruébalo con el instrumento. ¿Cuántas funciones distintas hay que reciban un `bool` y devuelvan un `Palo`?
 
-<Instrumento id="ins-contar-valores-de-un-tipo" />
+<Instrumento id="ins-contar-valores-de-un-tipo" escena="escribe-un-tipo" />
 
 <Pista>
 

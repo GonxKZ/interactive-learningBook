@@ -65,8 +65,13 @@
     print-color-adjust: exact;
   }
 
-  /* Con la letra al doble, la barra va en su renglón. */
+  /* Con la letra al doble, la barra va en su renglón, y del eje de abajo quedan los números de los extremos. */
   @container vista (max-width: 12rem) {
+    .formas-grafica__x:has(+ .formas-grafica__x):not(:first-of-type, .formas-grafica__y + .formas-grafica__x)
+      > b {
+      visibility: hidden;
+    }
+
     .gana__una {
       grid-template-columns: minmax(0, 1fr) auto;
       gap: 0 var(--e2);

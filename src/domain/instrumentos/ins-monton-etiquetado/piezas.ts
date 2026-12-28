@@ -49,7 +49,7 @@ function deUnBloque({ bloques, pisado, liberado }: Estado, cual: number): Suya |
 }
 
 function loQueLeeLaGpu({ leido }: Estado): Suya {
-  const nombre = 'Ha leído la GPU';
+  const nombre = 'La GPU lee';
   if (leido === null)
     return {
       nombre,

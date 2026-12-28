@@ -59,7 +59,7 @@ export interface Lista {
 export interface Estado {
   readonly vector: Vector;
   readonly lista: Lista;
-  /** Lo que ponen las tiras de debajo mientras se suma, por el `id` de cada una. */
+  /** Lo que ponen las tiras de debajo cuando no es lo de siempre, por el `id` de cada una. */
   readonly cuenta: Readonly<Record<string, string>>;
   /** Lo que se enciende, por el `id` del sólido. */
   readonly luces: readonly string[];
@@ -131,6 +131,10 @@ const CASI = {
   nuevo: EL_7,
   '2': { ...EL_15, anterior: 'nuevo' },
 } as const satisfies Lista['nodos'];
+/** Los cordeles del que entra pasan por encima de las tiras, que se quedan sin letra. */
+const entraEl7 = (lista: Partial<Lista>, ...luces: readonly string[]): Estado => ({
+  ...{ ...deLaLista(lista, ...luces), cuenta: { 'linea-de-la-lista-0': '', 'linea-de-la-lista-1': '' } },
+});
 const DENTRO = { ...CASI, '1': { ...EL_14, siguiente: 'nuevo' } } as const satisfies Lista['nodos'];
 /** Los del 3 y el del 15, que dejan de ver al 14. */
 const SALTA = { ...EL_3, siguiente: '2' } as const satisfies Nodo;
@@ -237,9 +241,12 @@ const PASOS: Readonly<Record<string, readonly Estado[]>> = {
     delVector({ trozo: con(CABEN, 3, 14, EN_MEDIO, ...DE_DETRAS), fin: HAY + 1 }, numero(EN_MEDIO)),
   ],
   'meter-en-medio-de-la-lista': [
-    deLaLista({ nodos: { ...NODOS, nuevo: EL_7 } }, 'guardado-nuevo', 'nodo-nuevo'),
-    deLaLista({ nodos: CASI }, 'anterior-2', 'cordel-anterior-2'),
-    deLaLista({ nodos: DENTRO, cuantos: HAY + 1 }, 'siguiente-1', 'cordel-siguiente-1', 'lista-cuantos'),
+    entraEl7(
+      { nodos: { ...NODOS, nuevo: EL_7 } },
+      ...['guardado-nuevo', 'nodo-nuevo', 'cordel-siguiente-nuevo', 'cordel-anterior-nuevo'],
+    ),
+    entraEl7({ nodos: CASI }, 'anterior-2', 'cordel-anterior-2'),
+    entraEl7({ nodos: DENTRO, cuantos: HAY + 1 }, 'siguiente-1', 'cordel-siguiente-1', 'lista-cuantos'),
   ],
   'quitar-el-14': [
     deLaLista({}, 'siguiente-1', 'anterior-1', 'cordel-siguiente-1', 'cordel-anterior-1'),

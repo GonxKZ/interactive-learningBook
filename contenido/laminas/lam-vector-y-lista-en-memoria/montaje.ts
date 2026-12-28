@@ -6,8 +6,8 @@
  * A la izquierda están los dos objetos, con tres casillas cada uno. Lo que guarda una dirección es de cobre, y de ahí sale
  * un cordel hasta el sitio al que apunta.
  *
- * En una mudanza, el trozo de antes está detrás del nuevo. Un nodo que entra se pone entre los dos renglones: puede estar
- * en cualquier sitio, porque a él se llega por su dirección.
+ * En una mudanza, el trozo de antes está detrás del nuevo. Un nodo que entra se pone delante de todo, donde no lo tapa
+ * ningún cordel: puede estar en cualquier sitio, porque a él se llega por su dirección.
  */
 import { atril, caja, conCamara, dePie, flecha, letra } from '#dominio/montaje/formas.ts';
 import type { Mas } from '#dominio/montaje/formas.ts';
@@ -25,20 +25,32 @@ const CASILLA = { ancho: PASO - 0.12, alto: 0.5, fondo: 2.1 } as const;
 /** Lo que se levanta un número cuando se habla de él. */
 const SE_LEVANTA = 0.18;
 const TABLA = 0.35;
+/** Lo que mide la letra. Con esta se leen todos los números a la vez, también en un teléfono, y no unos sí y otros no. */
+const LETRA = { numero: 1.65, letrero: 1.6, resto: 1.75 } as const;
+/** Una tira con letra, por delante de las casillas. */
+const TIRA = { baja: 2, fondo: 1.5 } as const;
 /** Lo que cabe en una línea de la caché, en casillas. */
 const LINEA = 8;
 /** Las casillas de un nodo: su cabecera y las tres suyas. */
 const DEL_NODO = 4;
 
 const { giro, punto } = atril([0, 0, 5.4], 34);
-/** Lo que sube cada renglón por la cuesta. */
-const DE_LA_LISTA = 3.1;
-const DEL_NUEVO = DE_LA_LISTA + 2.5;
-const DEL_VECTOR = DE_LA_LISTA + 7.4;
-const DEL_VIEJO = DEL_VECTOR + 4.8;
+/** Un renglón de casillas: en qué cuesta está y lo que sube por ella. */
+interface Renglon {
+  readonly cuesta: typeof punto;
+  readonly sube: number;
+}
+const DE_LA_LISTA: Renglon = { cuesta: punto, sube: 3.1 };
+const DEL_VECTOR: Renglon = { cuesta: punto, sube: 10.5 };
+const DEL_VIEJO: Renglon = { cuesta: punto, sube: 15.3 };
+/** El nodo que entra tiene delante una cuesta para él solo. */
+const DEL_NUEVO: Renglon = { cuesta: atril([0, 0, 10.3], 34).punto, sube: 1.35 };
+/** Un sitio de un renglón, con lo que baja hacia el lector y lo que está por encima del cartón. */
+const en = ({ cuesta, sube }: Renglon, x: number, baja = 0, encima = 0): V3 => cuesta(x, sube - baja, encima);
 
 /** El objeto, a la izquierda. La memoria empieza en la cabecera, una casilla antes de la primera. */
 const IZQUIERDA = -20.4;
+const DEL_OBJETO = [IZQUIERDA, IZQUIERDA + 0.9 + 3 * PASO] as const;
 const xDelObjeto = (cual: number): number => IZQUIERDA + 0.45 + (cual + 0.5) * PASO;
 const xDe = (columna: number): number => IZQUIERDA + 9.2 + (columna + 1.5) * PASO;
 const ENCIMA = TABLA + CASILLA.alto;
@@ -50,7 +62,7 @@ interface Casilla {
   readonly id: string;
   readonly pieza: string;
   readonly x: number;
-  readonly sube: number;
+  readonly renglon: Renglon;
   readonly dice?: string;
   readonly material?: Solido['material'];
   readonly mas?: Mas;
@@ -59,61 +71,75 @@ interface Casilla {
 /** Ocho bytes. */
 const casilla = (
   estado: Estado,
-  { id, pieza, x, sube, dice = '', material = 'papel', mas = {} }: Casilla,
+  { id, pieza, x, renglon, dice = '', material = 'papel', mas = {} }: Casilla,
 ): Solido => {
   const luz = luzDe(estado, id);
   const alto = CASILLA.alto + (material === 'papel' ? SE_LEVANTA * luz : 0);
-  return caja(id, pieza, punto(x, sube, TABLA), [CASILLA.ancho, alto, CASILLA.fondo], material, {
+  return caja(id, pieza, en(renglon, x, 0, TABLA), [CASILLA.ancho, alto, CASILLA.fondo], material, {
     giro,
     luz,
-    impresos: dice === '' ? [] : [letra(dice, 1.2)],
+    impresos: dice === '' ? [] : [letra(dice, LETRA.numero)],
     aparte: [0, 0.9, 0.5],
     ...mas,
   });
 };
 
-const tabla = (id: string, pieza: string, desde: number, hasta: number, sube: number, fondo = 4): Solido =>
-  caja(id, pieza, punto((desde + hasta) / 2, sube), [hasta - desde, TABLA, fondo], 'carton', { giro });
+/** El cartón de un renglón, con sitio para las casillas y para la tira que llevan delante. */
+const DE_UN_RENGLON = { baja: 0.78, fondo: 4.45 } as const;
+const SIN_TIRA = { baja: 0, fondo: 2.6 } as const;
+const tabla = (
+  id: string,
+  pieza: string,
+  [desde, hasta]: readonly [desde: number, hasta: number],
+  renglon: Renglon,
+  { baja, fondo }: { readonly baja: number; readonly fondo: number } = DE_UN_RENGLON,
+): Solido =>
+  caja(id, pieza, en(renglon, (desde + hasta) / 2, baja), [hasta - desde, TABLA, fondo], 'carton', { giro });
 
 interface Tira {
   readonly id: string;
   readonly pieza: string | null;
   /** De qué columna a qué columna. */
   readonly de: readonly [number, number];
-  readonly sube: number;
+  readonly renglon: Renglon;
   readonly dice: string;
 }
 
-/** Sesenta y cuatro bytes, por delante de lo que hay en ellos. Mientras se suma, dice por cuánto va. */
-const linea = (estado: Estado, { id, pieza, de: [desde, hasta], sube, dice }: Tira): Solido =>
-  caja(
+/**
+ * Sesenta y cuatro bytes, por delante de lo que hay en ellos. Mientras se suma, dice por cuánto va, y si le van a pasar
+ * cordeles por encima se queda en blanco.
+ */
+function linea(estado: Estado, { id, pieza, de: [desde, hasta], renglon, dice }: Tira): Solido {
+  const pone = estado.cuenta[id] ?? dice;
+  return caja(
     id,
     pieza,
-    punto((xDe(desde) + xDe(hasta)) / 2, sube - 1.75, TABLA),
-    [xDe(hasta) - xDe(desde) + CASILLA.ancho, 0.16, 1.05],
+    en(renglon, (xDe(desde) + xDe(hasta)) / 2, TIRA.baja, TABLA),
+    [xDe(hasta) - xDe(desde) + CASILLA.ancho, 0.16, TIRA.fondo],
     'aluminio',
     {
       giro,
       luz: luzDe(estado, id),
-      impresos: [letra(estado.cuenta[id] ?? dice, 1.08, [0, 0], { letra: 'interfaz' })],
+      impresos: pone === '' ? [] : [letra(pone, LETRA.letrero, [0, 0], { letra: 'interfaz' })],
     },
   );
+}
 
 /** El nombre de un objeto, delante de sus tres casillas. */
-const elLetrero = (cual: 'vector' | 'lista', sube: number): Solido =>
+const elLetrero = (cual: 'vector' | 'lista', renglon: Renglon): Solido =>
   caja(
     `letrero-${cual}`,
     cual,
-    punto(xDelObjeto(1), sube - 1.75, TABLA),
-    [3 * PASO - 0.2, 0.1, 1.05],
+    en(renglon, xDelObjeto(1), TIRA.baja, TABLA),
+    [3 * PASO - 0.2, 0.1, TIRA.fondo],
     'papel',
     {
-      ...{ giro, impresos: [letra(cual, 1.1, [0, 0], { letra: 'interfaz' })] },
+      ...{ giro, impresos: [letra(cual, LETRA.letrero, [0, 0], { letra: 'interfaz' })] },
     },
   );
 
 /** Un sitio en un renglón, y por qué borde de la casilla se entra o se sale: así el cordel no pasa por encima de su letra. */
-type Lugar = readonly [x: number, sube: number, borde: 'de-detras' | 'de-delante'];
+type Lugar = readonly [x: number, renglon: Renglon, borde: 'de-detras' | 'de-delante'];
 
 /** De una casilla a otra, por encima. */
 interface Cordel {
@@ -132,8 +158,8 @@ function cordel(
   pieza: string,
   { de, a, arco, vuelve = false, ejemplar, luzMinima = 0 }: Cordel,
 ): readonly Solido[] {
-  const donde = ([x, sube, borde]: Lugar): V3 =>
-    punto(x, sube + (borde === 'de-delante' ? -enElBorde : enElBorde), ENCIMA);
+  const donde = ([x, renglon, borde]: Lugar): V3 =>
+    en(renglon, x, borde === 'de-delante' ? enElBorde : -enElBorde, ENCIMA);
   return flecha(
     `cordel-${id}`,
     pieza,
@@ -153,28 +179,28 @@ function cordel(
 function elTrozo(estado: Estado, cual: 'trozo' | 'viejo', { caben, dice }: Trozo): readonly Solido[] {
   const viejo = cual === 'viejo';
   const { leida } = estado.vector;
-  const sube = viejo ? DEL_VIEJO : DEL_VECTOR;
+  const renglon = viejo ? DEL_VIEJO : DEL_VECTOR;
   const prefijo = viejo ? 'viejo' : 'numero';
   // Un trozo de otro tamaño es otro trozo, y no este estirado.
   const nombre = `${cual}-de-${String(caben)}`;
   return [
+    // El de antes ya no lleva debajo sus líneas.
     tabla(
       nombre,
       'trozo',
-      xDe(-1) - PASO * 0.62,
-      xDe(caben - 1) + PASO * 0.62,
-      // El de antes ya no lleva debajo sus líneas.
-      ...(viejo ? ([sube, 2.6] as const) : ([sube - 0.55] as const)),
+      [xDe(-1) - PASO * 0.62, xDe(caben - 1) + PASO * 0.62],
+      renglon,
+      viejo ? SIN_TIRA : DE_UN_RENGLON,
     ),
     casilla(estado, {
-      ...{ id: `cabecera-de-${nombre}`, pieza: 'cabecera', x: xDe(-1), sube, material: 'resina' },
+      ...{ id: `cabecera-de-${nombre}`, pieza: 'cabecera', x: xDe(-1), renglon, material: 'resina' },
     }),
     ...Array.from({ length: caben }, (_, i) => {
       const numero = dice[i] ?? null;
       const x = xDe(i);
       return numero === null
         ? casilla(estado, {
-            ...{ id: `libre-de-${nombre}-${String(i)}`, pieza: 'trozo/libres', x, sube },
+            ...{ id: `libre-de-${nombre}-${String(i)}`, pieza: 'trozo/libres', x, renglon },
             ...(i === leida && { dice: '?' }),
             ...{
               material: 'aluminio',
@@ -182,7 +208,7 @@ function elTrozo(estado: Estado, cual: 'trozo' | 'viejo', { caben, dice }: Trozo
             },
           })
         : casilla(estado, {
-            ...{ id: `${prefijo}-${String(numero)}`, pieza: 'trozo/numero', x, sube },
+            ...{ id: `${prefijo}-${String(numero)}`, pieza: 'trozo/numero', x, renglon },
             ...{ dice: String(numero), mas: { ejemplar: String(i) } },
           });
     }),
@@ -191,7 +217,7 @@ function elTrozo(estado: Estado, cual: 'trozo' | 'viejo', { caben, dice }: Trozo
 
 function elVector(estado: Estado): readonly Solido[] {
   const { trozo, viejo, apunta, fin, guardada } = estado.vector;
-  const sube = DEL_VECTOR;
+  const renglon = DEL_VECTOR;
   const suyo = apunta === 'viejo' ? viejo : trozo;
   /** De una casilla del objeto a la dirección que guarda. Al trozo de antes, que está detrás, se llega por delante. */
   const direccion = (cual: number, que: string, x: number, arco: number): readonly Solido[] => {
@@ -201,16 +227,16 @@ function elVector(estado: Estado): readonly Solido[] {
         ? [[x, DEL_VIEJO, 'de-delante'], 0.5 + 0.2 * cual]
         : [[x, DEL_VECTOR, 'de-detras'], arco];
     return cordel(estado, que, `vector/${que}`, {
-      ...{ de: [xDelObjeto(cual), sube, 'de-detras'], a, arco: alto, luzMinima: 0.1 },
+      ...{ de: [xDelObjeto(cual), renglon, 'de-detras'], a, arco: alto, luzMinima: 0.1 },
     });
   };
   const caben = trozo?.caben ?? 0;
   return [
-    tabla('objeto-vector', 'vector', IZQUIERDA, IZQUIERDA + 0.9 + 3 * PASO, sube - 0.55),
-    elLetrero('vector', sube),
+    tabla('objeto-vector', 'vector', DEL_OBJETO, renglon),
+    elLetrero('vector', renglon),
     ...['inicio', 'fin', 'tope'].map((que, cual) =>
       casilla(estado, {
-        ...{ id: `vector-${que}`, pieza: `vector/${que}`, x: xDelObjeto(cual), sube, material: 'cobre' },
+        ...{ id: `vector-${que}`, pieza: `vector/${que}`, x: xDelObjeto(cual), renglon, material: 'cobre' },
         dice: suyo === null ? '0' : '',
       }),
     ),
@@ -219,7 +245,7 @@ function elVector(estado: Estado): readonly Solido[] {
     ...[
       { id: 'linea-0', de: [0, LINEA - 1], dice: 'una línea, ocho números' } as const,
       { id: 'linea-1', de: [LINEA, 2 * LINEA - 1], dice: 'otra línea' } as const,
-    ].flatMap((una) => (una.de[1] < caben ? [linea(estado, { ...una, pieza: 'trozo/linea', sube })] : [])),
+    ].flatMap((una) => (una.de[1] < caben ? [linea(estado, { ...una, pieza: 'trozo/linea', renglon })] : [])),
     ...direccion(0, 'inicio', xDe(0), 1.1),
     ...direccion(1, 'fin', xDe(fin) - (fin === suyo?.caben ? PASO / 2 : 0), 2),
     ...direccion(2, 'tope', xDe((suyo?.caben ?? 0) - 1) + PASO / 2, 2.9),
@@ -230,7 +256,7 @@ function elVector(estado: Estado): readonly Solido[] {
               id: 'guardada',
               pieza: 'vector/inicio',
               x: xDelObjeto(1),
-              sube: DEL_VIEJO,
+              renglon: DEL_VIEJO,
               material: 'cobre',
             },
             dice: 'p',
@@ -250,47 +276,47 @@ function elVector(estado: Estado): readonly Solido[] {
 /* ---- La lista ---- */
 
 /** Donde siguen los que no se dibujan. */
-const RESTO = { x: xDe(CABEN - 1) + 1.1, ancho: 5 } as const;
+const RESTO = { x: xDe(CABEN - 1) + 1.1, ancho: 6 } as const;
 /** El sitio de un nodo: la columna de su cabecera y su renglón. El que entra cae entre el segundo y el tercero. */
-const sitioDe = (cual: Cual): { readonly columna: number; readonly sube: number } =>
+const sitioDe = (cual: Cual): { readonly columna: number; readonly renglon: Renglon } =>
   cual === 'nuevo'
-    ? { columna: 1.5 * DEL_NODO - 1, sube: DEL_NUEVO }
-    : { columna: Number(cual) * DEL_NODO - 1, sube: DE_LA_LISTA };
+    ? { columna: 1.5 * DEL_NODO - 1, renglon: DEL_NUEVO }
+    : { columna: Number(cual) * DEL_NODO - 1, renglon: DE_LA_LISTA };
 const xDelNodo = (cual: Cual, casilla: number): number => xDe(sitioDe(cual).columna + casilla);
 
 /**
  * Los de ir salen por detrás de los números y llegan al principio del nodo. Los de volver van por delante y llegan a su
- * última casilla. El que entra está detrás de los demás, así que con él todos pasan por la calle que queda en medio.
+ * última casilla. El que entra está delante de los demás, así que con él todos pasan por la calle que queda en medio.
  */
-const bordeDe = (de: Destino, a: Destino, vuelve: boolean): Lugar[2] => {
-  if (de === 'nuevo') return 'de-delante';
-  return vuelve && a !== 'nuevo' ? 'de-delante' : 'de-detras';
-};
+const bordeDe = (de: Destino, a: Destino, vuelve: boolean): Lugar[2] =>
+  de !== 'nuevo' && (vuelve || a === 'nuevo') ? 'de-delante' : 'de-detras';
 function llegada(de: Destino, a: Destino, vuelve: boolean): Lugar {
   const borde = bordeDe(a, de, vuelve);
   if (a === 'los-demas') return [RESTO.x, DE_LA_LISTA, borde];
   if (a === 'centinela') return [xDelObjeto(2) + CASILLA.ancho / 2 - (vuelve ? 0 : 0.35), DE_LA_LISTA, borde];
-  return [vuelve ? xDelNodo(a, 3) : xDelNodo(a, 1) - 0.5, sitioDe(a).sube, borde];
+  // Al que entra se le llega por el lado de los demás, y en un teléfono el cordel le pisaría el número si fuera al centro.
+  const alNumero = xDelNodo(a, 3) + (a === 'nuevo' ? 0.62 : 0);
+  return [vuelve ? alNumero : xDelNodo(a, 1) - 0.5, sitioDe(a).renglon, borde];
 }
 
 function elNodo(estado: Estado, cual: Cual, { dice, siguiente, anterior }: Nodo): readonly Solido[] {
-  const { sube } = sitioDe(cual);
+  const { renglon } = sitioDe(cual);
   const x = (que: number): number => xDelNodo(cual, que);
   const suelta = (id: string, pieza: string, que: number, mas: Partial<Casilla> = {}): Solido =>
     casilla(estado, {
-      ...{ id: `${id}-${cual}`, pieza, x: x(que), sube },
+      ...{ id: `${id}-${cual}`, pieza, x: x(que), renglon },
       ...mas,
       mas: { ejemplar: cual, ...mas.mas },
     });
   const lejos = (a: Destino, corto: number): number => (a === 'centinela' ? 2.2 : corto);
   return [
-    ...(cual === 'nuevo' ? [tabla('nodo-nuevo/tabla', 'nodo', x(0) - 1, x(3) + 1, sube, 2.5)] : []),
+    ...(cual === 'nuevo' ? [tabla('nodo-nuevo/tabla', 'nodo', [x(0) - 1, x(3) + 1], renglon, SIN_TIRA)] : []),
     suelta('cabecera', 'cabecera', 0, { material: 'resina', mas: { ejemplar: `nodo-${cual}` } }),
     // El nodo son las tres que van detrás de su cabecera.
     caja(
       `nodo-${cual}`,
       'nodo',
-      punto(x(2), sube, TABLA),
+      en(renglon, x(2), 0, TABLA),
       [3 * PASO - 0.04, 0.14, CASILLA.fondo + 0.34],
       'plastico',
       { giro, ejemplar: cual, luz: luzDe(estado, `nodo-${cual}`) },
@@ -299,12 +325,12 @@ function elNodo(estado: Estado, cual: Cual, { dice, siguiente, anterior }: Nodo)
     suelta('anterior', 'nodo/anterior', 2, { material: 'cobre', mas: { tono: 0.5 } }),
     suelta('guardado', 'nodo/numero', 3, { dice: String(dice) }),
     ...cordel(estado, `siguiente-${cual}`, 'nodo/siguiente', {
-      de: [x(1), sube, bordeDe(cual, siguiente, false)],
+      de: [x(1), renglon, bordeDe(cual, siguiente, false)],
       a: llegada(cual, siguiente, false),
       ...{ arco: lejos(siguiente, [cual, siguiente].includes('nuevo') ? 0.3 : 1), ejemplar: cual },
     }),
     ...cordel(estado, `anterior-${cual}`, 'nodo/anterior', {
-      de: [x(2), sube, bordeDe(cual, anterior, true)],
+      de: [x(2), renglon, bordeDe(cual, anterior, true)],
       a: llegada(cual, anterior, true),
       ...{ arco: 0.35, vuelve: true, ejemplar: cual },
     }),
@@ -316,8 +342,8 @@ function laCuenta(estado: Estado): readonly Solido[] {
   const { cuenta } = estado.lista;
   if (cuenta === null) return [];
   return [
-    dePie('cuenta', cuenta.pieza, [xDelNodo(cuenta.en, 2), 0, 7.5], [6.2, 1.7, 0.3], 'oro', {
-      ...{ renglones: [`posición ${cuenta.en}`], cuerpo: 1.1, letra: 'interfaz', echada: 34 },
+    dePie('cuenta', cuenta.pieza, [xDelNodo(cuenta.en, 2), 0, 8.6], [6.4, 1.9, 0.3], 'oro', {
+      ...{ renglones: [`posición ${cuenta.en}`], cuerpo: 1.35, letra: 'interfaz', echada: 34 },
       luz: luzDe(estado, 'cuenta'),
     }),
   ];
@@ -327,29 +353,29 @@ const CUALES = ['0', '1', '2', '3', 'nuevo'] as const satisfies readonly Cual[];
 
 function laLista(estado: Estado): readonly Solido[] {
   const { nodos, primero, ultimo, cuantos, losDemas } = estado.lista;
-  const sube = DE_LA_LISTA;
+  const renglon = DE_LA_LISTA;
   /** Si está vacía, el centinela se apunta a sí mismo: el cordel sale de su casilla y vuelve al borde del objeto. */
   const direccion = (que: 'primero' | 'ultimo', cual: number, a: Destino, arco: number): readonly Solido[] =>
     cordel(estado, que, `lista/${que}`, {
-      ...{ de: [xDelObjeto(cual), sube, 'de-detras'], arco, luzMinima: 0.1 },
-      a: a === 'centinela' ? [IZQUIERDA + 0.35, sube, 'de-detras'] : llegada('centinela', a, false),
+      ...{ de: [xDelObjeto(cual), renglon, 'de-detras'], arco, luzMinima: 0.1 },
+      a: a === 'centinela' ? [IZQUIERDA + 0.35, renglon, 'de-detras'] : llegada('centinela', a, false),
     });
   return [
-    tabla('objeto-lista', 'lista', IZQUIERDA, IZQUIERDA + 0.9 + 3 * PASO, sube - 0.55),
-    elLetrero('lista', sube),
+    tabla('objeto-lista', 'lista', DEL_OBJETO, renglon),
+    elLetrero('lista', renglon),
     ...['primero', 'ultimo'].map((que, cual) =>
       casilla(estado, {
-        ...{ id: `lista-${que}`, pieza: `lista/${que}`, x: xDelObjeto(cual), sube, material: 'cobre' },
+        ...{ id: `lista-${que}`, pieza: `lista/${que}`, x: xDelObjeto(cual), renglon, material: 'cobre' },
       }),
     ),
     casilla(estado, {
-      ...{ id: 'lista-cuantos', pieza: 'lista/cuantos', x: xDelObjeto(2), sube, dice: String(cuantos) },
+      ...{ id: 'lista-cuantos', pieza: 'lista/cuantos', x: xDelObjeto(2), renglon, dice: String(cuantos) },
     }),
-    tabla('memoria-de-la-lista', 'nodo', xDe(-1) - PASO * 0.62, RESTO.x + RESTO.ancho, sube - 0.55),
+    tabla('memoria-de-la-lista', 'nodo', [xDe(-1) - PASO * 0.62, RESTO.x + RESTO.ancho], renglon),
     ...[
       { id: 'linea-de-la-lista-0', de: [0, LINEA - 1], dice: 'una línea, dos nodos' } as const,
       { id: 'linea-de-la-lista-1', de: [LINEA, 2 * LINEA - 1], dice: 'otra línea' } as const,
-    ].flatMap((una) => (losDemas ? [linea(estado, { ...una, pieza: null, sube })] : [])),
+    ].flatMap((una) => (losDemas ? [linea(estado, { ...una, pieza: null, renglon })] : [])),
     ...CUALES.flatMap((cual) => {
       const nodo = nodos[cual];
       return nodo === undefined ? [] : elNodo(estado, cual, nodo);
@@ -360,15 +386,12 @@ function laLista(estado: Estado): readonly Solido[] {
           caja(
             'los-demas',
             'nodo',
-            punto(RESTO.x + RESTO.ancho / 2 + 0.1, sube, TABLA),
+            en(renglon, RESTO.x + RESTO.ancho / 2 + 0.1, 0, TABLA),
             [RESTO.ancho - 0.7, 0.12, CASILLA.fondo],
             'papel',
             {
               giro,
-              impresos: [
-                letra('y otros', 1, [0, -0.5], { letra: 'interfaz' }),
-                letra('cinco', 1, [0, 0.55], { letra: 'interfaz' }),
-              ],
+              impresos: [letra('y 5 más', LETRA.resto, [0, 0], { letra: 'interfaz' })],
             },
           ),
         ]

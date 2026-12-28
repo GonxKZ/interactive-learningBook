@@ -7,6 +7,8 @@
     /* La lámina ocupa el pliego de lado a lado y deja abajo el sitio del pie. */
     --alto-lamina: round(down, min(0.79 * var(--alto-hoja), var(--alto-hoja) - 12rem), 1px);
     --ancho-plancha: max(calc(2 * var(--ancho-hoja)), calc(2.15 * var(--alto-lamina)));
+    /* El cuerpo del título. */
+    --nombre: min(0.148 * var(--ancho-hoja), 0.16 * var(--alto-hoja));
     /* Hasta dónde llega el texto de entrada. */
     --ancho-de-entrada: min(var(--caja-ancho), 23.5 * var(--cuerpo-prosa));
     /* De lo que no cabe de alto, qué parte se quita por arriba, donde solo hay armarios. */
@@ -64,12 +66,36 @@
     margin: 0;
     /* De una pieza: si no, el navegador reparte entre columnas lo que se coloca fuera de la caja del texto. */
     contain: size layout;
+    container: pliego / size;
+    /* Lo que no quepa en la hoja no se ve en la de al lado. */
+    clip-path: inset(
+      calc(-1 * var(--arriba)) calc(-1 * var(--blanco))
+        calc(var(--caja-alto) + var(--arriba) - var(--alto-hoja))
+    );
     break-after: column;
     line-height: var(--renglon);
   }
 
+  /*
+   * El título y la letra pequeña, uno debajo de otro. Si con la letra grande no caben los dos, la pequeña salta a otra
+   * columna, que queda fuera de la hoja: no tapa nada, y un lector de pantalla la sigue leyendo.
+   */
   .pliego__columna {
-    display: contents;
+    /* Lo que ocupan al pie las uñas de los volúmenes, si están. */
+    --unas: 0px;
+
+    position: absolute;
+    inset: 0 0 auto;
+    display: flex;
+    flex-flow: column wrap;
+    align-content: start;
+    column-gap: 100vw;
+    block-size: calc(var(--alto-hoja) - var(--arriba) - var(--unas) - 1rem);
+  }
+
+  .pliego__columna > :is(.pliego__titulo, .pliego__pie) {
+    box-sizing: border-box;
+    inline-size: 100%;
   }
 
   .pliego__lamina {
@@ -171,18 +197,15 @@
       translate: -50% calc(-100% * var(--corre-la-lamina));
     }
 
-    /* La taza se lleva el sitio que dejan el texto y la letra pequeña. Si es poco, no sale. */
     .pliego__columna {
-      position: absolute;
-      inset: 0 0 auto;
-      block-size: calc(var(--alto-hoja) - var(--arriba) - 3.5rem);
-      display: flex;
-      flex-direction: column;
+      --unas: min(2.5rem, 48px);
     }
 
+    /* La taza se lleva el sitio que dejan el texto y la letra pequeña. Si es poco, no sale. */
     .pliego__columna > .pliego__lamina {
       position: relative;
       inset: auto;
+      inline-size: 100%;
       flex: 1 1 0;
       order: 1;
       container-type: size;
@@ -192,7 +215,6 @@
     }
 
     .pliego__columna > .pliego__pie {
-      position: static;
       order: 2;
     }
 
@@ -382,9 +404,29 @@
 
   /* — El título ————————————————————————————————————————————————————————— */
   .pliego__titulo {
+    /* Con la letra muy grande, la que quepa: si no, el final del texto se quedaría fuera de la hoja. */
+    --cuerpo: min(var(--cuerpo-prosa), 8.2cqi, 8.5cqb);
+    --separa: min(1.1 * var(--renglon), 1.76 * var(--cuerpo));
+
     position: relative;
     max-inline-size: 25em;
     margin-block-start: calc(-0.2 * var(--arriba));
+  }
+
+  @media (min-width: 64rem) and (min-aspect-ratio: 6/5) and (min-height: 32.01rem) {
+    /* La letra pequeña empieza debajo de la lámina, o del texto si es más largo. */
+    .pliego__titulo {
+      --cuerpo: min(var(--cuerpo-prosa), 7.4cqi);
+
+      min-block-size: calc(var(--alto-lamina) - 0.8 * var(--arriba) + 0.7rem);
+      padding-block-end: 0.7rem;
+    }
+  }
+
+  @media (min-width: 40rem) and (max-height: 32rem) {
+    .pliego__titulo {
+      --cuerpo: min(var(--cuerpo-prosa), 5cqi);
+    }
   }
 
   /*
@@ -403,41 +445,57 @@
       position: relative;
     }
 
-    .pliego__entrada::before {
-      --alto-plancha: calc(var(--ancho-plancha) / 2.15);
-      --quitado: calc(var(--corre-la-lamina) * (var(--alto-plancha) - var(--alto-lamina)));
-      /* Lo que hay encima del párrafo: el blanco de arriba, el título y su lema. */
-      --empieza: calc(
-        0.8 * var(--arriba) + 0.148 * var(--ancho-hoja) + 2.145 * var(--cuerpo-prosa) + 1.1 * var(--renglon)
-      );
-      --aire: calc(0.8 * var(--cuerpo-prosa));
-      --taza: calc(var(--taza-y) * var(--alto-plancha) - var(--quitado) - var(--empieza) - var(--aire));
-      --cuaderno: calc(
-        var(--cuaderno-y) * var(--alto-plancha) - var(--quitado) - var(--empieza) - var(--aire)
-      );
-      --hasta-el-cuaderno: calc(
-        var(--ancho-hoja) - (0.5 - var(--cuaderno-x)) * var(--ancho-plancha) - var(--blanco) - var(--aire)
-      );
-      --entrante: calc((var(--taza-x) - var(--cuaderno-x)) * var(--ancho-plancha));
+    @container pliego (min-width: 20rem) and (min-height: 22rem) {
+      .pliego__entrada::before {
+        --alto-plancha: calc(var(--ancho-plancha) / 2.15);
+        --quitado: calc(var(--corre-la-lamina) * (var(--alto-plancha) - var(--alto-lamina)));
+        /* Lo que hay encima del párrafo: el blanco de arriba, el título y su lema. */
+        --empieza: calc(0.8 * var(--arriba) + var(--nombre) + 2.145 * var(--cuerpo-prosa) + var(--separa));
+        --aire: calc(0.8 * var(--cuerpo-prosa));
+        --taza: calc(var(--taza-y) * var(--alto-plancha) - var(--quitado) - var(--empieza) - var(--aire));
+        --cuaderno: calc(
+          var(--cuaderno-y) * var(--alto-plancha) - var(--quitado) - var(--empieza) - var(--aire)
+        );
+        --hasta-el-cuaderno: calc(
+          var(--ancho-hoja) - (0.5 - var(--cuaderno-x)) * var(--ancho-plancha) - var(--blanco) - var(--aire)
+        );
+        --entrante: calc((var(--taza-x) - var(--cuaderno-x)) * var(--ancho-plancha));
 
-      content: '';
-      float: inline-end;
-      inline-size: max(0px, 23em - var(--hasta-el-cuaderno));
-      block-size: var(--alto-lamina);
-      shape-outside: polygon(
-        var(--entrante) var(--taza),
-        100% var(--taza),
-        100% 100%,
-        0 100%,
-        0 var(--cuaderno),
-        var(--entrante) var(--cuaderno)
-      );
+        content: '';
+        float: inline-end;
+        inline-size: max(0px, 23em - var(--hasta-el-cuaderno));
+        block-size: calc(var(--alto-lamina) - var(--empieza));
+        shape-outside: polygon(
+          var(--entrante) var(--taza),
+          100% var(--taza),
+          100% 100%,
+          0 100%,
+          0 var(--cuaderno),
+          var(--entrante) var(--cuaderno)
+        );
+      }
+    }
+
+    /* Con la letra grande no hay sitio para los dos, y el dibujo se queda en su página, que lo aprovecha. */
+    @container pliego (max-width: 19.99rem) or (max-height: 21.99rem) {
+      .plancha[data-lado='izquierda'] {
+        display: none;
+      }
+
+      .pliego > :is(.pliego__lamina, .pliego__pie) {
+        --alto-lamina: calc(var(--alto-hoja) - 8rem);
+        --ancho-plancha: max(calc(2 * var(--ancho-hoja)), calc(2.15 * var(--alto-lamina)));
+      }
+
+      .perfil .perfil__pie > span {
+        display: none;
+      }
     }
   }
 
   .paginas .pliego__nombre {
     margin: 0;
-    font: 600 calc(0.148 * var(--ancho-hoja)) / 1 var(--letra-prosa);
+    font: 600 var(--nombre) / 1 var(--letra-prosa);
     letter-spacing: -0.025em;
     margin-inline-start: -0.04em;
     text-indent: 0;
@@ -446,20 +504,22 @@
 
   .pliego__titulo > .pliego__lema {
     margin: 0.35em 0 0;
-    font: italic calc(1.3 * var(--cuerpo-prosa)) / 1.3 var(--letra-prosa);
+    font: italic calc(1.3 * var(--cuerpo)) / 1.3 var(--letra-prosa);
     color: var(--tinta-secundaria);
     text-indent: 0;
   }
 
   .pliego__titulo > .pliego__entrada {
-    margin: calc(1.1 * var(--renglon)) 0 0;
+    margin: var(--separa) 0 0;
+    font-size: var(--cuerpo);
+    line-height: min(var(--renglon), 1.6em);
     max-inline-size: 23em;
     text-align: start;
     text-indent: 0;
     hyphens: manual;
   }
 
-  .pliego__pie {
+  .pliego > .pliego__pie {
     position: absolute;
     inset-inline: 0;
     inset-block-start: calc(var(--alto-lamina) - var(--arriba) + 0.7rem);
@@ -495,13 +555,36 @@
 
     display: grid;
     place-items: center;
-    block-size: 2.5rem;
+    block-size: min(2.5rem, 48px);
     border-radius: 4px 4px 0 0;
     background:
       linear-gradient(0deg, color-mix(in oklab, var(--sombra) 34%, transparent), transparent 28%), var(--una);
     color: light-dark(var(--papel), var(--tinta));
     font: 600 0.75rem / 1 var(--letra-interfaz);
     text-decoration: none;
+  }
+
+  @container pliego (max-width: 14rem) {
+    .pliego__volumenes > * {
+      font-size: max(11px, 3.6cqi);
+    }
+  }
+
+  /* Las ocho en fila serían más estrechas que un dedo: van en dos. */
+  @media not ((min-width: 40rem) and (max-height: 32rem)) {
+    @container pliego (max-width: 11rem) {
+      .pliego__columna {
+        --unas: 77px;
+      }
+
+      .pliego__volumenes {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+
+      .pliego__volumenes > * {
+        block-size: 37px;
+      }
+    }
   }
 
   @media (min-width: 64rem) and (min-aspect-ratio: 6/5) {
@@ -648,6 +731,36 @@
     }
   }
 
+  @container perfil (inline-size < 19rem) {
+    .perfil__parada[data-tramo='sube'] {
+      display: none;
+    }
+
+    .perfil__corte {
+      margin-inline-end: 2.4em;
+    }
+  }
+
+  /* Y con la letra grande se pisan, porque el corte mide lo que mide. */
+  @container pliego (max-height: 24.5rem) {
+    .perfil__parada[data-id='cristal'] {
+      display: none;
+    }
+  }
+
+  @container pliego (max-height: 12rem) {
+    .perfil__marca {
+      display: none;
+    }
+  }
+
+  @container perfil (inline-size < 15rem) {
+    .perfil__parada:not([data-id='chips']),
+    .perfil__pie > span {
+      display: none;
+    }
+  }
+
   @media (max-height: 32rem) {
     .perfil__parada:is([data-id='banco'], [data-id='cristal'], [data-id='repuesta']) {
       display: none;
@@ -717,6 +830,35 @@
 
   .parada__papel {
     display: none;
+  }
+
+  /*
+   * Con la letra grande, el dibujo y el texto no caben en la misma página. El dibujo se queda con su parte y el texto sigue
+   * en la siguiente, como en cualquier capítulo.
+   */
+  .hojas {
+    container-type: size;
+  }
+
+  @container hojas (max-width: 17rem) or (max-height: 31rem) {
+    .paginas > .parada,
+    .paginas > [data-descenso] + .parada {
+      display: block;
+      block-size: auto;
+      break-inside: auto;
+      break-after: auto;
+    }
+
+    .parada > .parada__imagen {
+      block-size: calc(0.5 * var(--caja-alto));
+      margin-block-end: 0.9em;
+      break-inside: avoid;
+      break-after: avoid;
+    }
+
+    .paginas > .parada + .parada {
+      margin-block-start: var(--renglon);
+    }
   }
 
   .parada > figcaption {
@@ -1206,9 +1348,16 @@
       clip-path: none !important;
     }
 
+    /* Con el alto fijado, el papel cortaría los renglones por la mitad. */
+    .hojas {
+      container-type: inline-size;
+    }
+
     /* Los dos lados del pliego, en una sola hoja: el título, la lámina y el perfil. */
     .paginas > .pliego {
       contain: none;
+      container-type: normal;
+      clip-path: none;
       block-size: auto;
       break-inside: avoid;
       break-after: avoid;
@@ -1236,9 +1385,14 @@
       inset-inline: auto 0;
     }
 
+    .pliego__columna {
+      display: contents;
+    }
+
     .pliego__titulo,
-    .pliego__pie {
+    .pliego > .pliego__pie {
       position: static;
+      min-block-size: 0;
       margin: 0;
     }
 

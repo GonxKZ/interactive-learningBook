@@ -174,6 +174,11 @@ export function laminasQueNoCaben(): readonly string[] {
         else if (sobra > MARGEN) defectos.push(`${que} se sale ${px(sobra)} por debajo de la página`);
       }
     }
+    // La hoja y el pie van cada uno en un renglón, y un renglón no se parte: si no cabe, se sale por debajo.
+    for (const suyo of vistos.filter((uno) => uno.matches('.banco__trozo > *'))) {
+      const sobra = Math.max(0, ...[...suyo.getClientRects()].map(({ bottom }) => bottom - abajo));
+      if (sobra > MARGEN) defectos.push(`«${suyo.className}» se sale ${px(sobra)} por debajo de la página`);
+    }
     const [suCaja] = vistos.findLast((uno) => uno.matches('.banco__dibujo'))?.getClientRects() ?? [];
     const [suTira] = vistos.find((uno) => uno.matches('.tira'))?.getClientRects() ?? [];
     const separados = suTira !== undefined && suCaja !== undefined && paginaDe(suTira) !== paginaDe(suCaja);

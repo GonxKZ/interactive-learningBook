@@ -274,7 +274,6 @@ const SIN_CONTAR = [
   'lam-reduccion-de-grafos',
   'lam-referencia-y-puntero',
   'lam-reflexion-en-una-superficie',
-  'lam-registro-y-paginas',
   'lam-registros-divergentes',
   'lam-reglas-de-los-prestamos',
   'lam-rele-de-shannon',

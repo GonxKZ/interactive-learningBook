@@ -258,17 +258,20 @@ const lamina: Lamina = {
         { pieza: 'candidatas/texto', texto: 'A su lado hay otra para textos.' },
         {
           pieza: 'candidatas/carta',
-          texto: 'El tipo de la carta es de `correo`, y también se mira allí. Hay una para cartas.',
+          texto: 'Como `Carta` es de `correo`, también se mira allí, y hay una para cartas.',
         },
         { pieza: 'candidatas/copias', texto: 'Y otra que pide además cuántas copias. Ya están las cuatro.' },
         {
           pieza: 'viables/numero',
-          texto: 'La de números puede. La clase `Carta` dice cómo se convierte en un `int`.',
+          texto: 'La de números puede, porque la clase `Carta` dice cómo se convierte en un `int`.',
         },
-        { pieza: 'viables/texto', texto: 'La de textos no. De una carta no se saca un `std::string`.' },
+        {
+          pieza: 'viables/texto',
+          texto: 'La de textos no, porque de una carta no se saca un `std::string`.',
+        },
         {
           pieza: 'viables/carta',
-          texto: 'La de cartas puede, y no hay que hacer nada. Por eso queda más alta.',
+          texto: 'La de cartas puede sin hacer nada, y por eso queda más alta.',
         },
         { pieza: 'viables/copias', texto: 'A la última le falta un argumento.' },
         { pieza: 'mejor', texto: 'Quedan dos, y gana la que no convierte.' },
@@ -282,7 +285,7 @@ const lamina: Lamina = {
         { pieza: 'llamada', texto: 'Se dice además cuántas copias, `enviar(carta, 3)`.' },
         {
           pieza: 'candidatas/copias',
-          texto: 'La lista es la misma de antes. Se hace con el nombre, y no ha cambiado.',
+          texto: 'La lista es la misma de antes, porque se hace con el nombre y el nombre no ha cambiado.',
         },
         { pieza: 'viables/carta', texto: 'A las tres que piden una sola cosa les sobra un argumento.' },
         { pieza: 'viables/copias', texto: 'La cuarta recibe los dos, y ninguno se convierte.' },
@@ -297,9 +300,9 @@ const lamina: Lamina = {
         { pieza: 'candidatas/numero', texto: 'En el espacio global están las dos de siempre.' },
         {
           pieza: 'candidatas/carta',
-          texto: 'Un `int` no es de `correo`. Allí no se mira, y esas dos no entran en la lista.',
+          texto: 'Un `int` no es de `correo`, así que allí no se mira y esas dos no entran en la lista.',
         },
-        { pieza: 'viables/numero', texto: 'La de números lo recibe tal cual. La de textos no puede.' },
+        { pieza: 'viables/numero', texto: 'La de números lo recibe tal cual, y la de textos no puede.' },
         { pieza: 'mejor', texto: 'Se llama a la de números.' },
       ],
     },
@@ -308,10 +311,10 @@ const lamina: Lamina = {
       titulo: 'Un texto entre comillas',
       pasos: [
         { pieza: 'llamada', texto: 'Se envía `"hola"`, que para el lenguaje es un array de cinco `char`.' },
-        { pieza: 'viables/numero', texto: 'De ahí no sale ningún `int`. La de números no puede.' },
+        { pieza: 'viables/numero', texto: 'De ahí no sale ningún `int`, y la de números no puede.' },
         {
           pieza: 'viables/texto',
-          texto: 'La de textos sí. `std::string` dice cómo se hace uno a partir de esas letras.',
+          texto: 'La de textos sí, porque `std::string` dice cómo se hace uno a partir de esas letras.',
         },
         { pieza: 'mejor', texto: 'Es la única, y se la llama.' },
       ],
@@ -322,7 +325,7 @@ const lamina: Lamina = {
       pasos: [
         {
           pieza: 'candidatas/numero',
-          texto: 'La de números pide ahora un `bool`. Se envía otra vez `"hola"`.',
+          texto: 'La de números pide ahora un `bool`, y se envía otra vez `"hola"`.',
         },
         {
           pieza: 'viables/numero',
@@ -333,7 +336,7 @@ const lamina: Lamina = {
           pieza: 'viables/texto',
           texto: 'Hacer un `std::string` es una conversión escrita por alguien, y queda más abajo.',
         },
-        { pieza: 'mejor', texto: 'Gana la del `bool`. Se envía un «sí», y ningún compilador avisa.' },
+        { pieza: 'mejor', texto: 'Gana la del `bool`, se envía un «sí» y ningún compilador avisa.' },
       ],
     },
     {
@@ -343,7 +346,7 @@ const lamina: Lamina = {
         { pieza: 'llamada', texto: 'Se escribe `::enviar(carta)`, que quiere decir la del espacio global.' },
         {
           pieza: 'candidatas/carta',
-          texto: 'En `correo` ya no se mira. La que está hecha para cartas no entra en la lista.',
+          texto: 'En `correo` ya no se mira, y la que está hecha para cartas no entra en la lista.',
         },
         { pieza: 'viables/numero', texto: 'De las dos que quedan, la de números puede.' },
         { pieza: 'mejor', texto: 'Se llama a esa, y se envía un 3, que son las páginas de la carta.' },
@@ -377,7 +380,7 @@ const lamina: Lamina = {
         },
         {
           pieza: 'viables/copias',
-          texto: 'Ya no le falta nada. La carta le llega tal cual, igual que a su vecina.',
+          texto: 'Ya no le falta nada, y la carta le llega tal cual, igual que a su vecina.',
         },
         { pieza: 'empate', texto: 'Se hacen las tres preguntas y ninguna las distingue.' },
         { pieza: 'mejor', texto: 'Hay empate. `enviar(carta)` compilaba ayer, y hoy no.' },
@@ -392,9 +395,12 @@ const lamina: Lamina = {
         { pieza: 'viables/numero', texto: 'Tiene que convertir la carta, y el 2.5 le llega tal cual.' },
         {
           pieza: 'viables/copias',
-          texto: 'A la de las copias le pasa al revés. El 2.5 se convierte en un 2.',
+          texto: 'A la de las copias le pasa al revés, y el 2.5 se convierte en un 2.',
         },
-        { pieza: 'mejor', texto: 'Cada una gana en un argumento y pierde en el otro. Ninguna es mejor.' },
+        {
+          pieza: 'mejor',
+          texto: 'Cada una gana en un argumento y pierde en el otro, así que ninguna es mejor.',
+        },
       ],
     },
     {
@@ -417,10 +423,10 @@ const lamina: Lamina = {
       pasos: [
         {
           pieza: 'candidatas/carta',
-          texto: 'La de cartas lleva escrito `= delete`. Entra en la lista como las demás.',
+          texto: 'La de cartas lleva escrito `= delete`, y entra en la lista como las demás.',
         },
         { pieza: 'viables/carta', texto: 'Es la que mejor recibe la carta.' },
-        { pieza: 'mejor', texto: 'Gana. Al elegir, nadie ha mirado si está borrada.' },
+        { pieza: 'mejor', texto: 'Gana, porque al elegir nadie ha mirado si está borrada.' },
         { pieza: 'despues', texto: 'Ahora sí. No compila, y no se vuelve atrás a por la de números.' },
       ],
     },
@@ -437,7 +443,7 @@ const lamina: Lamina = {
         {
           pieza: 'empate/corriente',
           texto:
-            'Con los argumentos no se decide. La de `correo` es una función corriente y la otra sale de una plantilla.',
+            'Con los argumentos no se decide, pero la de `correo` es una función corriente y la otra sale de una plantilla.',
         },
         { pieza: 'mejor', texto: 'Gana la corriente, y las otras dos preguntas no se hacen.' },
       ],
@@ -450,9 +456,9 @@ const lamina: Lamina = {
         { pieza: 'viables/texto', texto: 'La carta le llega tal cual.' },
         {
           pieza: 'viables/carta',
-          texto: 'La de `correo` le añade un `const`. Es muy poco, y queda media placa más abajo.',
+          texto: 'La de `correo` le añade un `const`, que es muy poco, y queda media placa más abajo.',
         },
-        { pieza: 'mejor', texto: 'Gana la plantilla. No hay empate, y nadie pregunta cuál es corriente.' },
+        { pieza: 'mejor', texto: 'Gana la plantilla. Como no hay empate, nadie pregunta cuál es corriente.' },
       ],
     },
     {
@@ -460,12 +466,15 @@ const lamina: Lamina = {
       titulo: 'Una postal, que es una carta',
       pasos: [
         { pieza: 'llamada', texto: 'Se envía una `Postal`, una clase que hereda de `Carta`.' },
-        { pieza: 'candidatas/texto', texto: 'Está la plantilla para cualquier cosa. Aquí `T` es `Postal`.' },
+        {
+          pieza: 'candidatas/texto',
+          texto: 'Está la plantilla para cualquier cosa, y aquí `T` es `Postal`.',
+        },
         { pieza: 'viables/texto', texto: 'Recibe la postal tal cual.' },
         {
           pieza: 'viables/carta',
           texto:
-            'La de cartas puede. Tiene que tratar la postal como una carta, y eso cuenta como conversión.',
+            'La de cartas puede, pero tiene que tratar la postal como una carta, y eso cuenta como conversión.',
         },
         { pieza: 'mejor', texto: 'Gana la plantilla, y la postal no se envía como las cartas.' },
       ],
@@ -479,18 +488,18 @@ const lamina: Lamina = {
           pieza: 'candidatas/numero',
           texto: 'En el espacio global hay dos plantillas, una para punteros y otra para cualquier cosa.',
         },
-        { pieza: 'viables/numero', texto: 'La de los punteros lo recibe tal cual. `T` es `Carta`.' },
+        { pieza: 'viables/numero', texto: 'La de los punteros lo recibe tal cual, con `T` igual a `Carta`.' },
         {
           pieza: 'viables/texto',
           texto: 'La otra también, con `T` igual a `Carta*`. Las de `correo` no pueden.',
         },
         {
           pieza: 'empate/corriente',
-          texto: 'Las dos salen de una plantilla. La primera pregunta no decide.',
+          texto: 'Las dos salen de una plantilla, así que la primera pregunta no decide.',
         },
         {
           pieza: 'empate/particular',
-          texto: 'La de `T*` vale para menos cosas. La segunda pregunta sí decide.',
+          texto: 'La de `T*` vale para menos cosas, y la segunda pregunta sí decide.',
         },
         { pieza: 'mejor', texto: 'Gana la de los punteros.' },
       ],
@@ -501,9 +510,9 @@ const lamina: Lamina = {
       pasos: [
         {
           pieza: 'candidatas/numero',
-          texto: 'Dos plantillas con el mismo parámetro. Una exige que `T` sea un entero.',
+          texto: 'Dos plantillas con el mismo parámetro, y una exige que `T` sea un entero.',
         },
-        { pieza: 'viables/numero', texto: 'Con un 7, `T` es `int`, que cumple. Lo recibe tal cual.' },
+        { pieza: 'viables/numero', texto: 'Con un 7, `T` es `int`, que cumple, y lo recibe tal cual.' },
         { pieza: 'viables/texto', texto: 'La otra lo recibe igual de bien.' },
         {
           pieza: 'empate/particular',
@@ -520,7 +529,7 @@ const lamina: Lamina = {
         { pieza: 'llamada', texto: 'Las mismas dos plantillas, y ahora se envía un 2.5.' },
         {
           pieza: 'candidatas/numero',
-          texto: '`T` sería `double`, que no es un entero. No entra en la lista.',
+          texto: '`T` sería `double`, que no es un entero, así que no entra en la lista.',
         },
         { pieza: 'viables/texto', texto: 'La otra no pide nada, y recibe el 2.5 tal cual.' },
         { pieza: 'mejor', texto: 'Se llama a la que queda, y del 2.5 no se pierde nada.' },
@@ -537,7 +546,7 @@ const lamina: Lamina = {
             'A su lado hay una plantilla para vectores. De una carta no sale ninguna `T`, y no entra en la lista.',
         },
         { pieza: 'viables/carta', texto: 'Con las otras tres se hace lo de siempre.' },
-        { pieza: 'mejor', texto: 'Gana la de cartas. De la plantilla nadie ha dicho nada.' },
+        { pieza: 'mejor', texto: 'Gana la de cartas, y de la plantilla nadie ha dicho nada.' },
       ],
     },
     {
@@ -562,7 +571,7 @@ const lamina: Lamina = {
       pasos: [
         { pieza: 'llamada', texto: 'Con las mismas dos, se envía `7L`, que es un `long`.' },
         { pieza: 'viables/numero', texto: 'Pasar a `int` es una conversión.' },
-        { pieza: 'viables/texto', texto: 'Pasar a `double` es otra. Quedan las dos a la misma altura.' },
+        { pieza: 'viables/texto', texto: 'Pasar a `double` es otra, y quedan las dos a la misma altura.' },
         { pieza: 'empate', texto: 'Las tres preguntas tampoco las distinguen.' },
         { pieza: 'mejor', texto: 'Hay empate, y no compila.' },
       ],
@@ -574,7 +583,7 @@ const lamina: Lamina = {
         { pieza: 'candidatas/texto', texto: 'En lugar de la de textos está `enviar(...)`, con tres puntos.' },
         {
           pieza: 'viables/texto',
-          texto: 'Puede. Los tres puntos aceptan cualquier cosa sin mirar de qué tipo es.',
+          texto: 'Puede, porque los tres puntos aceptan cualquier cosa sin mirar de qué tipo es.',
         },
         {
           pieza: 'viables/numero',

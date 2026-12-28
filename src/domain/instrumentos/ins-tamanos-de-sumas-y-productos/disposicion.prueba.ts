@@ -60,3 +60,12 @@ describe('el relleno', () => {
     expect(rellenoDe({ forma: 'struct', partes: ['double', 'char', 'char'] })).toBe(6);
   });
 });
+
+describe('lo que pide la escena libre', () => {
+  it('un `optional` mide el doble que lo que lleva, menos con un texto', () => {
+    const raros = TIPOS.filter(
+      (tipo) => tamanoDe({ forma: 'optional', partes: [tipo] }) !== 2 * MIDE[tipo].bytes,
+    );
+    expect(raros).toEqual(['string']);
+  });
+});

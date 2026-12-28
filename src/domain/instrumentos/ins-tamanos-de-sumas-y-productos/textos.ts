@@ -21,7 +21,7 @@ function contar(trozo: Trozo, forma: Forma, primero: boolean): string {
       if (forma === 'variant' || forma === 'optional') {
         return primero
           ? `${nombre} empieza en el byte 0 y ocupa ${enBytes(trozo.mide)}.`
-          : `${nombre} empieza también en el 0, encima de lo anterior, porque nunca van a estar los dos.`;
+          : `${nombre} empieza también en el 0, encima de lo anterior, porque nunca están a la vez.`;
       }
       const antes =
         forma === 'tuple' && primero ? 'En esta biblioteca, la tupla empieza por la última parte. ' : '';

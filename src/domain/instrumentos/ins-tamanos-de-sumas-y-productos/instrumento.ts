@@ -81,7 +81,7 @@ export const mesaDeTamanos: Mesa<Configuracion, Estado, Accion, Suceso> = {
       id: 'elige-las-partes',
       titulo: 'Elige las partes',
       invitacion:
-        'Elige hasta tres partes y cómo se juntan. Prueba la tupla y la `struct` con las mismas, y busca un `optional` que mida el doble que lo que lleva dentro.',
+        'Elige hasta tres partes y cómo se juntan. Prueba la tupla y la `struct` con las mismas, y busca el único tipo con el que un `optional` no mide el doble que lo que lleva dentro.',
       configuracion: { forma: 'tuple', partes: ['char', 'int', 'double'], escala: 16 },
       horizonte: 5,
       fotogramas: [0, 1, 2, 3, 4],

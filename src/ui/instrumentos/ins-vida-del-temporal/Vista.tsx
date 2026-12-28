@@ -1,9 +1,10 @@
 /**
  * Arriba, el programa. Debajo, el tiempo va de izquierda a derecha y cada columna es un momento: el faro nace, se declara
- * `f`, se acaba la línea, se mira por `f` y se cierra la llave. Hay dos barras, la del faro y la de `f`.
+ * `f`, se acaba la línea, se mira por `f` y se cierra la llave. Hay dos barras, la del faro y la de `f`. En un bucle, la
+ * segunda es la de la referencia que guarda él.
  *
  * De `f` sube una flecha a lo que lleva. Si el faro se ha apagado antes, llega a donde ya no hay nada, y ese trozo de la
- * barra de `f` va rayado.
+ * barra de `f` va rayado. Si `f` es el propio faro, no hay flecha.
  */
 import { FORMAS } from '#dominio/instrumentos/ins-vida-del-temporal/estado.ts';
 import type { Configuracion, Forma, Momento } from '#dominio/instrumentos/ins-vida-del-temporal/estado.ts';
@@ -59,10 +60,16 @@ function Programa({ estado, pieza }: Pick<Props, 'estado' | 'pieza'>) {
 
 // — El tiempo ————————————————————————————————————————————————————————————————————————————————————
 
-const rotuloDe = (momento: Momento, forma: Forma): string =>
-  ({ nacer: 'nace', ligar: 'f', acabar: forma === 'bucle' ? ')' : ';', mirar: 'mirar', cerrar: '}' })[
-    momento
-  ];
+function rotuloDe(momento: Momento, forma: Forma): string {
+  const enBucle = forma === 'bucle';
+  return {
+    nacer: 'nace',
+    ligar: enBucle ? 'liga' : 'f',
+    acabar: enBucle ? ')' : ';',
+    mirar: 'mirar',
+    cerrar: '}',
+  }[momento];
+}
 
 /** Las columnas de los momentos van detrás de la de los nombres. */
 const enColumna = (momento: number): string => String(momento + 2);
@@ -94,6 +101,7 @@ function BarraDibujada({
 const DICE_DE_F = {
   'no-hay': 'nada',
   'por-hacer': 'aún no',
+  'es-el-faro': 'es el faro',
   ligada: 'ligada',
   colgando: 'cuelga',
   acabada: 'acabada',
@@ -136,7 +144,7 @@ function Tiempo({ estado, pieza, relacion }: Pick<Props, 'estado' | 'pieza' | 'r
       )}
       <div className="vida__fila" data-de="f" {...pieza('f')}>
         <span className="vida__nombre">
-          <code>f</code>
+          {estado.forma === 'bucle' ? <span>bucle</span> : <code>f</code>}
           <b data-valor>{DICE_DE_F[como]}</b>
         </span>
         <BarraDibujada barra={f} de="f" />

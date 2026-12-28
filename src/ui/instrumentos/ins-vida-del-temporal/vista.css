@@ -174,7 +174,7 @@
     background: repeating-linear-gradient(var(--color) 0 2px, transparent 2px 5px);
   }
 
-  /* Con la letra al doble en un teléfono, cada nombre va encima de su barra. */
+  /* Con la letra al doble en un teléfono, el nombre del faro va encima de su barra y el de `f`, debajo de la suya. */
   @container vista (max-width: 12rem) {
     .vida__linea {
       font-size: 0.5rem;
@@ -189,8 +189,18 @@
       grid-column: 1 / -1;
     }
 
-    .vida__barra {
+    .vida__fila[data-de='faro'] {
+      grid-template-rows: auto 0.875rem;
+    }
+
+    .vida__fila[data-de='faro'] > .vida__barra,
+    .vida__fila[data-de='f'] > .vida__nombre {
       grid-row: 2;
+    }
+
+    .vida__fila[data-de='f'] {
+      grid-template-rows: 0.875rem auto;
+      padding-block-start: 0.25rem;
     }
   }
 }

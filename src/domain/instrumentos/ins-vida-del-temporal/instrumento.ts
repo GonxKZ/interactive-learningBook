@@ -81,7 +81,7 @@ export const mesaDelTemporal: Mesa<Configuracion, Estado, Accion, Suceso> = {
       id: 'nueve-maneras',
       titulo: 'Nueve maneras de guardarlo',
       invitacion:
-        'Elige cómo está escrita la línea y busca las que dejan a `f` ligada a un faro apagado. Con C++23 hay tres, y con C++20, una más.',
+        'Elige cómo está escrita la línea y busca las que dejan algo ligado a un faro apagado. Con C++23 hay tres, y con C++20, una más.',
       configuracion: { forma: 'funcion', edicion: 'cpp23' },
       horizonte: 5,
       fotogramas: [0, 1, 2, 3, 4, 5],

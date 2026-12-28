@@ -59,12 +59,21 @@ export const encendido = (estado: Estado): boolean => {
 
 export const apagado = (estado: Estado): boolean => estado.pasados > vidaDelFaro(estado).muere;
 
-/** Cómo está lo que se ha declarado: si lo hay, y si lo que tiene al otro lado sigue ahí. */
-export function comoEstaF(estado: Estado): 'no-hay' | 'por-hacer' | 'ligada' | 'colgando' | 'acabada' {
+/** Con `Faro f = encender();` no hay nada que ligar. El faro se construye ya en `f`. */
+export const esElFaro = ({ forma }: Pick<Configuracion, 'forma'>): boolean => forma === 'valor';
+
+/** El momento en el que empieza a haber algo por donde mirar. */
+export const naceF = (configuracion: Pick<Configuracion, 'forma'>): number =>
+  momentosDe(configuracion).indexOf(esElFaro(configuracion) ? 'nacer' : 'ligar');
+
+export type ComoEstaF = 'no-hay' | 'por-hacer' | 'es-el-faro' | 'ligada' | 'colgando' | 'acabada';
+
+/** Si hay algo por donde mirar, y si lo que tiene al otro lado sigue ahí. */
+export function comoEstaF(estado: Estado): ComoEstaF {
   if (estado.forma === 'suelto') return 'no-hay';
-  const momentos = momentosDe(estado);
-  if (estado.pasados <= momentos.indexOf('ligar')) return 'por-hacer';
-  if (estado.pasados === momentos.length) return 'acabada';
+  if (estado.pasados <= naceF(estado)) return 'por-hacer';
+  if (estado.pasados === momentosDe(estado).length) return 'acabada';
+  if (esElFaro(estado)) return 'es-el-faro';
   return apagado(estado) ? 'colgando' : 'ligada';
 }
 

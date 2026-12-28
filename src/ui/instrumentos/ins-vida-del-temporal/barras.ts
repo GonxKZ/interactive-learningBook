@@ -1,6 +1,6 @@
 /** De qué momento a qué momento va cada barra, hasta donde haya llegado el programa. */
 import type { Estado } from '#dominio/instrumentos/ins-vida-del-temporal/estado.ts';
-import { momentosDe, vidaDelFaro } from '#dominio/instrumentos/ins-vida-del-temporal/vidas.ts';
+import { momentosDe, naceF, vidaDelFaro } from '#dominio/instrumentos/ins-vida-del-temporal/vidas.ts';
 
 export interface Barra {
   /** Los dos momentos, contados desde cero. Empieza y acaba a la mitad del suyo. */
@@ -25,11 +25,11 @@ export function barrasDe(estado: Estado): Barras {
       : { desde, hasta: Math.min(muere, pasados - 1), cerrada: pasados > muere };
   const momentos = momentosDe(estado);
   const { nace, muere } = vidaDelFaro(estado);
-  const [ligar, cerrar] = [momentos.indexOf('ligar'), momentos.indexOf('cerrar')];
-  const colgaria = ligar >= 0 && muere < cerrar;
+  const [desdeF, cerrar] = [naceF(estado), momentos.indexOf('cerrar')];
+  const colgaria = desdeF >= 0 && muere < cerrar;
   return {
     faro: barra(nace, muere),
-    f: barra(ligar, cerrar),
+    f: barra(desdeF, cerrar),
     cuelga: colgaria ? barra(muere, cerrar) : null,
   };
 }

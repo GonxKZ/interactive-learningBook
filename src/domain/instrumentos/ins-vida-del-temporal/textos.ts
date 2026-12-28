@@ -44,10 +44,12 @@ function contar({ momento, forma, edicion, encendido, seApaga }: Extract<Suceso,
       if (!seApaga) return `${donde}. El faro sigue encendido.`;
       return `${donde}. El faro se apaga.${forma === 'suelto' ? '' : enBucle ? ' El bucle va a recorrer lo que había en él.' : ' `f` sigue ligada a él.'}`;
     }
-    case 'mirar':
+    case 'mirar': {
+      const seMira = enBucle ? 'En cada vuelta se lee una luz' : 'Se mira por `f`';
       return encendido
-        ? `Se mira por \`f\`${enBucle ? ' en cada vuelta' : ''}, y el faro está encendido.`
-        : 'Se mira por `f`, y ahí ya no hay ningún faro. El comportamiento es indefinido.';
+        ? `${seMira}, y el faro está encendido.`
+        : `${seMira}, y ahí ya no hay ningún faro. El comportamiento es indefinido.`;
+    }
     case 'cerrar':
       if (forma === 'suelto') return 'Llave de cierre. El faro ya se había apagado.';
       return seApaga
@@ -61,14 +63,16 @@ export const describirMomento = (momento: Momento, forma: Forma): string =>
     nacer: 'Se enciende el faro',
     ligar: forma === 'bucle' ? 'El bucle guarda su referencia' : 'Se declara `f`',
     acabar: forma === 'bucle' ? 'Acaba la cabecera' : 'Acaba la línea',
-    mirar: 'Se mira por `f`',
+    mirar: forma === 'bucle' ? 'Se recorren las luces' : 'Se mira por `f`',
     cerrar: forma === 'bucle' ? 'Acaba el bucle' : 'Se cierra la llave',
   })[momento];
 
 export function narrar(suceso: Suceso): Narracion {
   if (suceso.tipo === 'acabado') return { texto: 'El programa ha acabado.' };
   const { momento, seApaga, forma } = suceso;
-  const cambiaF = forma !== 'suelto' && (momento === 'ligar' || momento === 'cerrar' || seApaga);
+  const cambiaF =
+    forma !== 'suelto' &&
+    (momento === (forma === 'valor' ? 'nacer' : 'ligar') || momento === 'cerrar' || seApaga);
   return {
     texto: contar(suceso),
     categoria: 'norma',

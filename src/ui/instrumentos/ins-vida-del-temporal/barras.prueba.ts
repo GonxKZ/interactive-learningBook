@@ -38,6 +38,13 @@ describe('las dos barras', () => {
     });
   });
 
+  it('si `f` es el propio faro, las dos son la misma', () => {
+    const { faro, f, cuelga } = tras({ forma: 'valor', edicion: 'cpp23' }, 1);
+    expect(f).toEqual({ desde: 0, hasta: 0, cerrada: false });
+    expect(f).toEqual(faro);
+    expect(cuelga).toBeNull();
+  });
+
   it('sin nada que declarar solo está la del faro', () => {
     expect(tras({ forma: 'suelto', edicion: 'cpp23' }, 3)).toEqual({
       faro: { desde: 0, hasta: 1, cerrada: true },

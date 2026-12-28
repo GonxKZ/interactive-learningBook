@@ -194,9 +194,20 @@ function corte(): HTMLElement {
   return aqui;
 }
 
-/** Un título va con lo que titula, y un listado, con la frase que lo presenta: el corte no cae entre los dos. */
+/** Lo último de dentro que ocupa sitio. */
+function ultimoDe(elemento: Element): Element | null {
+  let uno = elemento.lastElementChild;
+  while (uno?.getClientRects().length === 0) uno = uno.previousElementSibling;
+  return uno;
+}
+
+/**
+ * Un título va con lo que titula, y un listado, con la frase que lo presenta: el corte no cae entre los dos. Lo que pide
+ * lo último de dentro vale para todo él, y lo que pide lo primero, también.
+ */
 export function vaConElSiguiente(elemento: Element): boolean {
-  if (getComputedStyle(elemento).breakAfter === 'avoid') return true;
+  for (let uno: Element | null = elemento; uno !== null; uno = ultimoDe(uno))
+    if (getComputedStyle(uno).breakAfter === 'avoid') return true;
   let sigue = elemento.nextElementSibling;
   while (sigue?.getClientRects().length === 0) sigue = sigue.nextElementSibling;
   for (let uno = sigue; uno !== null; uno = uno.firstElementChild)

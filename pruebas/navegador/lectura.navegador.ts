@@ -215,15 +215,21 @@ test('al pasar la hoja, lo que estaba elegido en la página sigue elegido', asyn
   await abrir(page, EN_TELEFONO, '/libro/hilos/');
   const elegida = page.locator('.hojas > .paginas input[value="dos"]');
   await expect(elegida).toBeChecked();
-  const enLasCopias = await page.evaluate(() => {
-    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
-    return [...document.querySelectorAll<HTMLInputElement>('.vuelo input[value="dos"]')].map(
-      (una) => una.checked,
-    );
+  // Se pasan hojas hasta llegar a la de la pregunta.
+  const enLasCopias = await page.evaluate(async () => {
+    const copias = () => [...document.querySelectorAll<HTMLInputElement>('.vuelo input[value="dos"]')];
+    const hasta = async (selector: string, esta: boolean): Promise<void> => {
+      while ((document.querySelector(selector) !== null) !== esta) await new Promise(requestAnimationFrame);
+    };
+    for (let hoja = 0; hoja < 6 && copias().length === 0; hoja += 1) {
+      await hasta('.vuelo', false);
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+      await hasta('.vuelo .hoja', true);
+    }
+    return copias().map((una) => una.checked);
   });
   expect(enLasCopias).toContain(true);
   expect(enLasCopias).not.toContain(false);
-  await expect(elegida).toBeChecked();
   await expect(hojaEnElAire(page)).toHaveCount(0);
   await expect(elegida).toBeChecked();
 });
@@ -617,6 +623,14 @@ for (const { nombre, ventana, partido, ruta = CAPITULO, hojear = null, estilo = 
     partido: 'OL',
     ruta: '/libro/hilos/',
     estilo: '.paginas > ol { break-inside: avoid }',
+  },
+  // Una tabla de una fila va con lo de detrás, que es más largo que una página, y arrastra las dos líneas de antes.
+  {
+    nombre: 'en una tabla que no se separa de lo que sigue',
+    ventana: EN_PAPEL,
+    partido: 'P',
+    ruta: '/libro/hilos/',
+    estilo: '.tabla tbody > tr:last-child { break-after: avoid }',
   },
   {
     nombre: 'en una lámina sin dibujar',

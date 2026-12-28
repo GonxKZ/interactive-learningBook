@@ -16,6 +16,10 @@ export { estadoDelPaso, REPOSO } from './casos.ts';
 /* ---- Las medidas ---- */
 
 const FICHA = { ancho: 2, alto: 0.45 } as const;
+/** Lo que mide la letra: casi lo que cabe, para que en un teléfono se lean todas las claves y no solo las de delante. */
+const LETRA = { clave: 1.75, dosCifras: 1.5, fila: 1.45, byte: 1.42 } as const;
+const laClave = (clave: number, tinta: 'tinta' | 'claro' = 'tinta') =>
+  letra(String(clave), clave < 10 ? LETRA.clave : LETRA.dosCifras, [0, 0], { tinta });
 /** Lo que hay de una clave a la siguiente en el armazón, y en medio de qué va todo él. */
 const ENTRE = 2.9;
 const CENTRO = 7.4;
@@ -45,6 +49,15 @@ function piezaDe(clave: number, { claves, huecos }: Ancho): string {
   return (suyo?.claves.length ?? 0) > 2 ? 'arbol/llena' : 'arbol/suelta';
 }
 
+/**
+ * El alambre del que cuelga cada clave. Los de las rojas son más gruesos, porque las unen a su padre en un solo nodo ancho,
+ * y así se las conoce también donde no hay color, como en el grabado.
+ */
+const ALAMBRE = {
+  negra: { material: 'aluminio', radio: 0.09 },
+  roja: { material: 'cobre', radio: 0.2 },
+} as const;
+
 /** Un aro por clave, y un alambre a su padre. Todo cuelga de la raíz, que está en lo alto de un mástil. */
 function elArmazon(estado: Estado): readonly Solido[] {
   const ancho = anchoDe(estado.arbol);
@@ -63,7 +76,7 @@ function elArmazon(estado: Estado): readonly Solido[] {
       ...{ id: 'mastil', pieza: 'arbol', forma: 'cilindro', material: 'aluminio' },
       ...{ en: [mx, 0, mz - 0.7], mide: [0.35, my - 0.1, 0.35] },
     },
-    ...nodos.flatMap(({ clave, piso, padre }): readonly Solido[] => {
+    ...nodos.flatMap(({ clave, piso, padre, color }): readonly Solido[] => {
       const [x, y, z] = enElArmazon(clave, piso);
       const id = `alambre-${String(clave)}`;
       const deArriba = padre === null ? null : enElArmazon(padre, piso - 1);
@@ -74,7 +87,7 @@ function elArmazon(estado: Estado): readonly Solido[] {
           ? []
           : [
               {
-                ...{ id, pieza, forma: 'hilo', material: 'aluminio', radio: 0.1, luz: luzDe(estado, id) },
+                ...{ id, pieza, forma: 'hilo', ...ALAMBRE[color], luz: luzDe(estado, id) },
                 ...{
                   en: [deArriba[0], deArriba[1] - 0.2, deArriba[2] - 0.15],
                   hasta: [x, y - 0.2, z - 0.15],
@@ -118,6 +131,8 @@ function laMarca(
 /* ---- El 2-3-4 ---- */
 
 const CASILLA = { paso: 2.2, ancho: 2.1, alto: 0.3, fondo: 2.1 } as const;
+/** Lo que asoma la bandeja, a los dos lados juntos. Con menos, la ficha que se pone encima se saldría de ella a la vista. */
+const BORDE = 1;
 interface Bandeja {
   readonly id: string;
   readonly claves: readonly number[];
@@ -163,11 +178,11 @@ function elAncho(estado: Estado): readonly Solido[] {
           `bandeja-${id}`,
           pieza,
           punto(x, sube),
-          [Math.max(1, claves.length) * CASILLA.paso + 0.5, TABLA, CASILLA.fondo + 0.55],
+          [Math.max(1, claves.length) * CASILLA.paso + BORDE, TABLA, CASILLA.fondo + 0.55],
           'carton',
           {
             ...{ giro, luz: luzDe(estado, `bandeja-${id}`) },
-            impresos: claves.length > 0 ? [] : [letra('vacía', 1.05, [0, 0], { letra: 'interfaz' })],
+            impresos: claves.length > 0 ? [] : [letra('vacía', 1.3, [0, 0], { letra: 'interfaz' })],
           },
         ),
         ...claves.map((clave) =>
@@ -181,7 +196,7 @@ function elAncho(estado: Estado): readonly Solido[] {
               giro,
               luz: luzDe(estado, `casilla-${String(clave)}`),
               // Con su ficha encima, el número se lee en ella.
-              impresos: estado.movidas[clave] === 'bandeja' ? [] : [letra(String(clave), 1.35)],
+              impresos: estado.movidas[clave] === 'bandeja' ? [] : [laClave(clave)],
             },
           ),
         ),
@@ -225,7 +240,7 @@ function lasFichas(estado: Estado): readonly Solido[] {
       material: color === 'negra' ? 'resina' : 'cobre',
       ...(color === 'roja' && { tono: -0.25 }),
       mide: [FICHA.ancho, FICHA.alto, FICHA.ancho],
-      impresos: [letra(String(clave), 1.35, [0, 0], { tinta: color === 'negra' ? 'claro' : 'tinta' })],
+      impresos: [laClave(clave, color === 'negra' ? 'claro' : 'tinta')],
       luz: luzDe(estado, id),
       // Al despiezarlo, cada una cae en su bandeja.
       aparte: [enElla[0] - sitio[0], enElla[1] - sitio[1], enElla[2] - sitio[2]],
@@ -269,7 +284,7 @@ const subeDe = (fila: number): number => 0.95 + (CUANTAS - fila) * FILA.paso;
 const LARGO = subeDe(0) + FILA.fondo / 2 + 0.25;
 
 function elNodo(estado: Estado): readonly Solido[] {
-  const rotulo = (texto: string, x: number) => letra(texto, 1.1, [x, 0], { letra: 'interfaz' });
+  const rotulo = (texto: string, x: number) => letra(texto, LETRA.fila, [x, 0], { letra: 'interfaz' });
   const media = FILA.ancho / 2;
   const suyo = nodosDe(estado.sinEscribir ?? estado.arbol).find(({ clave }) => clave === ABIERTO);
   const filas = filasDe(suyo);
@@ -293,7 +308,7 @@ function elNodo(estado: Estado): readonly Solido[] {
         punto(DEL_NODO - media - 0.85, subeDe(fila), TABLA),
         [1.55, 0.12, FILA.fondo],
         'papel',
-        { giro, impresos: [letra(String(fila * 8), 1)], aparte: alApartar(pieza) },
+        { giro, impresos: [letra(String(fila * 8), LETRA.byte)], aparte: alApartar(pieza) },
       ),
     ),
     caja(
@@ -305,7 +320,7 @@ function elNodo(estado: Estado): readonly Solido[] {
       {
         ...{ giro, luz: luzDe(estado, 'fila-color'), ...(color === 0 && { tono: -0.25 }) },
         impresos: [
-          letra(suyo === undefined ? 'color' : `color ${String(color)}`, 1.1, [0, 0], {
+          letra(suyo === undefined ? 'color' : `color ${String(color)}`, LETRA.fila, [0, 0], {
             ...{ letra: 'interfaz', tinta: color === 1 ? 'claro' : 'tinta' },
           }),
         ],

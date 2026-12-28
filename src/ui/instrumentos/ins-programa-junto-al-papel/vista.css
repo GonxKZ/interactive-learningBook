@@ -570,9 +570,12 @@
       --renglon-de-codigo: 0.8125rem;
       --letra-de-codigo: 0.5625rem;
       --canal: 1.375rem;
+      /* Con menos alto se ve un renglón menos del programa y menos memoria de una vez. */
+      --del-programa: clamp(3 * var(--renglon-de-codigo), 100% - 7.125rem, 4 * var(--renglon-de-codigo));
+      --a-la-vista: min(clamp(4rem, 100% - 12rem, var(--de-memoria)), max(2.25rem, 100% - 7.5rem));
       gap: 0.25rem;
       grid-template-rows:
-        minmax(calc(4 * var(--renglon-de-codigo)), 1fr) clamp(4rem, 100% - 12rem, var(--de-memoria))
+        minmax(var(--del-programa), 1fr) var(--a-la-vista)
         minmax(1.875rem, auto) auto;
     }
 

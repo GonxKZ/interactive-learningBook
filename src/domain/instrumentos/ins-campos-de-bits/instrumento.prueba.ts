@@ -175,16 +175,43 @@ describe('poner un valor a mano', () => {
     expect(contar(hecho)).not.toMatch(/otro hilo/u);
   });
 
+  test('si su campo ya valía lo que guarda, solo nombra el que se ha llevado por delante', () => {
+    const hecho = dar(inicial, poner('z', 0), ...hilos(0, 0), poner('x', -1), ...hilos(0, 0));
+    expect(contar(hecho)).toMatch(/`x` valía 7 y vuelve a valer 5/u);
+    expect(motor.narrar(hecho.sucesos[0] ?? { tipo: 'no-existe' }).piezas).toEqual([
+      'hilo-0',
+      'memoria/palabra-0/x',
+    ]);
+  });
+
   test('si cambias tú el campo del hilo, ya no se le exige que encuentre lo que escribió', () => {
     const despues = dar(inicial, ...hilos(0, 0, 0, 0)).estado;
     expect(exigidos(despues)).toHaveLength(2);
     expect(exigidos(dar(despues, poner('z', 1)).estado)).toEqual(['ningún campo se sale de su palabra']);
   });
 
-  test.each([-1, 1.5, Number.NaN, 2 ** 40])('%d no se puede poner', (malo) => {
+  // `d.x = -1` compila con GCC y con Clang, y deja un 7.
+  test.each([
+    [-1, 7],
+    [-2, 6],
+    [8, 0],
+    [2 ** 40, 0],
+    [2n ** 70n + 3n, 3],
+  ])('como en C, un %s en tres bits se queda en %i', (pedido, queda) => {
+    const { estado } = dar(inicial, { tipo: 'poner', campo: 'x', valor: pedido });
+    expect(['x', 'y', 'z'].map((nombre) => valor(estado, nombre))).toEqual([queda, 17, 1]);
+  });
+
+  test('un número negativo tampoco cabe, y se dice igual', () => {
+    const accion: Accion = { tipo: 'poner', campo: 'x', valor: -1 };
+    expect(contar(dar(inicial, accion))).toMatch(/^El −1 no cabe en 3 bits.+del 0 al 7.+queda un 7\.$/u);
+    expect(motor.describir(accion, inicial)).toBe('Poner `x` a −1');
+  });
+
+  test.each([1.5, Number.NaN, Infinity])('%d no se puede poner', (malo) => {
     const hecho = dar(inicial, { tipo: 'poner', campo: 'x', valor: malo });
     expect(hecho.estado).toBe(inicial);
-    expect(contar(hecho)).toMatch(/entero/u);
+    expect(contar(hecho)).toBe('Aquí solo van números enteros.');
   });
 
   test('un campo que no existe se dice', () => {

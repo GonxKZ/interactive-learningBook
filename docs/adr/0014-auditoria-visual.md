@@ -1,6 +1,6 @@
 # 0014. Los defectos visuales se miden
 
-**Estado:** aceptada · **Fecha:** 2026-12-16
+**Estado:** aceptada, y revisada el 2026-12-24 para contar cómo quedó · **Fecha:** 2026-12-16
 
 ## Contexto
 
@@ -11,6 +11,11 @@ Pero casi todos los defectos visuales son geométricos, y la geometría se puede
 ## Decisión
 
 Un **auditor** abre cada página en Chrome y la mide. La construcción no se acepta con un solo defecto.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../diagramas/auditoria-oscuro.svg">
+  <img src="../diagramas/auditoria.svg" alt="Cómo se buscan los defectos visuales. Una página de ejemplo con cinco: dos textos que se pisan, uno cortado, uno que casi no se ve, un botón demasiado pequeño para el dedo y una tabla que se sale por la derecha. La auditoría abre cada página en 27 condiciones, la recorre entera, la mide y deja un informe con la imagen de cada defecto." width="838">
+</picture>
 
 ### Qué comprueba
 
@@ -30,22 +35,23 @@ Un **auditor** abre cada página en Chrome y la mide. La construcción no se ace
 
 ### En qué condiciones
 
-Anchos de 320, 390, 768, 1.024, 1.440 y 1.920 px; tema claro y oscuro; texto al 100 % y al 200 %; movimiento reducido; colores forzados; impresión en A4.
+Ocho anchos, de 320 a 1920 px, en claro y en oscuro; el texto al doble; movimiento reducido; colores forzados; sin JavaScript, y en papel. Son 27 condiciones por página, y la [guía](../guias/auditoria-visual.md) las enumera.
 
 ### En qué estados
 
-No basta con la página recién cargada. El auditor **usa** la página: abre cada pieza de cada lámina, cada paso de cada recorrido, cada panel y cada laboratorio en todos sus escenarios, y vuelve a medir.
+El auditor mide cada página tal como se abre. Eso deja fuera casi todo lo interesante de una lámina o de un simulador, que cambia cuando alguien lo toca. De esos estados se ocupan dos pruebas aparte, que usan la misma geometría:
+
+- `pruebas/navegador/laminas.navegador.ts` elige cada pieza, entra en cada una y da cada paso de cada recorrido.
+- `pruebas/navegador/vistas.navegador.ts` lleva cada simulador por todos los momentos de todas sus escenas.
 
 ### Excepciones
 
 Un solapamiento intencionado se declara en el propio elemento con `data-auditoria="permite-solape: motivo"`. Las excepciones se cuentan, se listan en el informe y se revisan como código.
 
-Además, los componentes comunes se exhiben en una página de pruebas en todos sus estados, con capturas de referencia: un cambio de un píxel en el kit no pasa inadvertido.
-
 ## Alternativas descartadas
 
-- **Solo comparar capturas.** Detecta que algo ha cambiado, no que esté mal; y en páginas nuevas no hay con qué comparar.
-- **Solo revisar a ojo.** Hace falta para lo que no se puede medir, como que algo sea feo, confuso o torpe. Pero a ojo no se revisan decenas de miles de combinaciones.
+- Comparar capturas. Detecta que algo ha cambiado, no que esté mal, y en páginas nuevas no hay con qué comparar. Al principio se pensó hacerlo con los componentes comunes, y no hizo falta: las medidas encuentran lo mismo y dicen qué falla.
+- Solo revisar a ojo. Hace falta para lo que no se puede medir, como que algo sea feo, confuso o torpe. Pero a ojo no se revisan decenas de miles de combinaciones.
 
 ## Consecuencias
 

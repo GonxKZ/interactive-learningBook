@@ -99,14 +99,16 @@ export function puntoDe(caracter: string): string {
   return `U+${punto.toString(16).toUpperCase().padStart(4, '0')}`;
 }
 
-/**
- * Un texto listo para enseñarse: con sus códigos de control a la vista, por su número, y con los signos
- * que el libro leería como marcas protegidos. En Latin-1 hay 65 bytes que no tienen dibujo.
- */
-export function visible(texto: string): string {
-  const conControles = texto.replace(
-    /\p{Cc}/gu,
-    (control) => `‹${(control.codePointAt(0) ?? 0).toString(16).padStart(2, '0')}›`,
-  );
-  return escribirMarcado([{ clase: 'texto', texto: conControles }]);
+/** Los códigos de control, por su número: en Latin-1 hay 65 bytes que no tienen dibujo. */
+const conControles = (texto: string): string =>
+  texto.replace(/\p{Cc}/gu, (control) => `‹${(control.codePointAt(0) ?? 0).toString(16).padStart(2, '0')}›`);
+
+/** Un texto listo para enseñarse, con los signos que el libro leería como marcas protegidos. */
+export const visible = (texto: string): string =>
+  escribirMarcado([{ clase: 'texto', texto: conControles(texto) }]);
+
+/** Un carácter solo en su casilla: el espacio se ve, y un acento suelto se apoya en un círculo. */
+export function unaLetra(texto: string): string {
+  if (texto === ' ') return '␣';
+  return /^\p{M}/u.test(texto) ? `◌${texto}` : conControles(texto);
 }

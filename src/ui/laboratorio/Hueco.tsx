@@ -19,6 +19,33 @@ function salto(caras: HTMLElement): number {
   );
 }
 
+/** Lo que mide la letra de una página si el lector no la ha cambiado. */
+const DE_FABRICA = 16;
+
+/**
+ * Hasta dónde encoge la letra de un botón, en tanto por uno de la suya. Quien la ha subido la necesita: para él no baja
+ * de la que tendría sin subirla.
+ */
+function letraMinima(): number {
+  const suya = Number.parseFloat(getComputedStyle(document.documentElement).fontSize);
+  return suya > DE_FABRICA ? DE_FABRICA / suya : 0.75;
+}
+
+/**
+ * Un botón no se parte, y uno más alto que la cara se cortaría. Los moldes son de las opciones que se saben de antemano:
+ * si el lector llega a otra más larga, la letra de los botones encoge lo justo para que quepa. La página no se mueve.
+ */
+function encogerLosBotones(caras: HTMLElement): void {
+  caras.removeAttribute('data-encoge');
+  const minima = letraMinima();
+  let letra = 1;
+  while (letra > minima && caras.scrollHeight > caras.clientHeight + 1) {
+    letra = Math.max(minima, letra - 0.05);
+    caras.setAttribute('data-encoge', '');
+    caras.style.setProperty('--encoge', letra.toFixed(3));
+  }
+}
+
 export function Hueco({
   moldes,
   enteros,
@@ -47,6 +74,7 @@ export function Hueco({
       // Con todo el sitio. Si no cabe, el último renglón es para darle la vuelta.
       suyas.removeAttribute('data-sigue');
       suyas.toggleAttribute('data-sigue', son() > 1);
+      encogerLosBotones(suyas);
       const cuantasSon = son();
       suyas.scrollLeft = cara * salto(suyas);
       contar(cuantasSon);
@@ -92,7 +120,12 @@ export function Hueco({
           className="toque hueco__vuelta"
           onClick={() => {
             const suyas = caras.current;
-            if (suyas !== null) suyas.scrollLeft = ultima ? 0 : (visible + 1) * salto(suyas);
+            if (suyas === null) return;
+            // Sin esperar a que la página avise de que se ha deslizado, que puede tardar. Quien pulsa dos veces seguidas
+            // pasa dos caras, y el botón dice ya lo que hará la siguiente vez.
+            const cara = ultima ? 0 : visible + 1;
+            suyas.scrollLeft = cara * salto(suyas);
+            girar(cara);
           }}
         >
           {ultima ? 'Vuelve al principio' : 'Sigue a la vuelta'}

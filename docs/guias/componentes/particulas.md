@@ -4,6 +4,11 @@ El primer capítulo empieza con una caja de papel, con diez casillas en fila y c
 
 Aquí están las reglas. Cualquier programa que las siga escribe los mismos bytes.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../../diagramas/particulas-oscuro.svg">
+  <img src="../../diagramas/particulas.svg" alt="La simulación de partículas del libro. Un solo modelo, escrito en TypeScript para verlo por dentro, en C y C++ con once versiones cada vez más rápidas, y en CUDA para la tarjeta gráfica. Al comparar cómo queda cada partícula, todas tienen que dar la misma huella." width="838">
+</picture>
+
 ## El modelo
 
 Todos los números son `float` (binario32 de IEEE 754).

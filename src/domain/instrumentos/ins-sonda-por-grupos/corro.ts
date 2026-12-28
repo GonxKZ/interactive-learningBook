@@ -20,7 +20,7 @@ export const grupoCon = (llenas: number, borradas = 0, claves: readonly string[]
 export const vaciasDe = ({ llenas, borradas, claves }: Grupo): number =>
   CASILLAS - llenas - borradas - claves.length;
 
-/** Sin contar las borradas, que se pueden volver a usar al meter. */
+/** Cuentan también las borradas, que se pueden volver a usar al meter. */
 export const cabeOtra = (grupo: Grupo): boolean => vaciasDe(grupo) + grupo.borradas > 0;
 
 /** El grupo que se mira en cada intento, contando desde 0. En `suiza.hpp` es `g = (g + salto) & mascara()`. */

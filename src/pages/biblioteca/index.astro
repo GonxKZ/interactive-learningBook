@@ -17,6 +17,7 @@ const { catalogo } = mapa.indice;
 const inicial = explorar(mapa.indice, FILTRO_INICIAL);
 const carpetas = carpetasPublicables(biblioteca);
 const base = import.meta.env.BASE_URL;
+const cuantas = `${cuantasObras(inicial.obras.length)} de ${catalogo.anios.desde} a ${catalogo.anios.hasta}`;
 const urlCatalogo = `${base}biblioteca/catalogo.json`;
 const urlMapa = `${base}biblioteca/mapa.json`;
 
@@ -38,6 +39,10 @@ if (ejemplo === null || ejemplo.pasos.length === 0) {
     <meta name="viewport" content="width=device-width" />
     <PrecargaDeLetra />
     <title>Biblioteca · Estratos</title>
+    <meta
+      name="description"
+      content={`Las fuentes de Estratos: ${cuantas}, con lo que cuenta cada una y dónde se consigue.`}
+    />
   </head>
   <body class="biblioteca">
     <main class="biblioteca__pagina biblioteca__pagina--mapa">

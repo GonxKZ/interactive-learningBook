@@ -1,7 +1,6 @@
 /**
- * Arriba, lo que cuesta una llamada con cada manera de avisar, si va bien y si falla. Los dos números de cada columna llevan
- * debajo una barra a la misma escala, y la de lanzar no deja ver la otra. Abajo, la cuenta: la raya sube un poco con cada cien
- * llamadas y cae a plomo cuando falla una. Por encima del cero gana la excepción.
+ * Arriba, lo que cuesta una llamada con cada manera de avisar, si va bien y si falla. Abajo, la cuenta: la raya sube un poco
+ * con cada cien llamadas y cae a plomo cuando falla una. Por encima del cero gana la excepción, y cada una tiene su color.
  */
 import { instrucciones } from '#dominio/instrumentos/ins-coste-de-lanzar/cuenta.ts';
 import type { ComoAcaba, Manera } from '#dominio/instrumentos/ins-coste-de-lanzar/cuenta.ts';
@@ -28,11 +27,7 @@ const ACABAN = ['bien', 'mal'] as const;
 const contadas = (cuantas: number, que: string): string =>
   `${numeroEscrito(cuantas)} ${que}${cuantas === 1 ? '' : 's'}`;
 
-const parteDe = (esto: number, otro: number): Medidas => ({
-  '--parte': esto === 0 ? 0 : esto / Math.max(esto, otro),
-});
-
-/** Dos números en columna y sus barras, para compararlos. */
+/** Lo que cuesta cada una, en columna, para compararlas. */
 function Precios({ estado, sucesos, pieza }: Pick<Props, 'estado' | 'sucesos' | 'pieza'>) {
   const { niveles } = estado;
   const [ultima] = sucesos;
@@ -43,30 +38,23 @@ function Precios({ estado, sucesos, pieza }: Pick<Props, 'estado' | 'sucesos' | 
       <span className="coste-niveles">{niveles === 1 ? 'Un nivel' : `${niveles} niveles`}</span>
       <span>si va bien</span>
       <span>si falla</span>
-      {MANERAS.map((manera) => {
-        const otra = manera === 'codigo' ? 'excepcion' : 'codigo';
-        return (
-          <div key={manera} className="coste-renglon">
-            <span className="coste-nombre">{NOMBRES[manera]}</span>
-            {ACABAN.map((como) => {
-              const cuesta = instrucciones(manera, como, niveles);
-              return (
-                <span
-                  key={como}
-                  className="coste-precio"
-                  data-manera={manera}
-                  data-ahora={acabaDePasar(como)}
-                  style={parteDe(cuesta, instrucciones(otra, como, niveles))}
-                  {...pieza(`${manera}/${como}`)}
-                >
-                  <b data-valor>{numeroEscrito(cuesta)}</b>
-                  <i aria-hidden />
-                </span>
-              );
-            })}
-          </div>
-        );
-      })}
+      {MANERAS.map((manera) => (
+        <div key={manera} className="coste-renglon">
+          <span className="coste-nombre" data-manera={manera}>
+            <i aria-hidden /> {NOMBRES[manera]}
+          </span>
+          {ACABAN.map((como) => (
+            <span
+              key={como}
+              className="coste-precio"
+              data-ahora={acabaDePasar(como)}
+              {...pieza(`${manera}/${como}`)}
+            >
+              <b data-valor>{numeroEscrito(instrucciones(manera, como, niveles))}</b>
+            </span>
+          ))}
+        </div>
+      ))}
     </div>
   );
 }

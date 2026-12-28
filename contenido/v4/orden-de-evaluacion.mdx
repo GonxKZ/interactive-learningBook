@@ -43,7 +43,7 @@ Es la peor situación posible para quien lo quiera aprender probando. Se escribe
 
 Que haya seis órdenes trae problemas, y acabas de ver uno. El manual de C de 1975 dice qué se ganaba a cambio: el compilador se considera libre de calcular las partes de una expresión en el orden que le parezca más eficiente, aunque esas partes cambien cosas <F id="05-1975-ritchie-c-reference-manual" en="§7, p. 4" />.
 
-Aquí la eficiencia es cuestión de sitio. Las tres funciones devuelven su número en el mismo registro, `rax` <F id="06-2025-sysv-amd64-psabi" en="figura 3.4, p. 27" />, así que cada llamada borra lo que dejó la anterior. Un número que ya está calculado y todavía no se ha usado hay que copiarlo antes a otra casilla.
+Aquí la eficiencia es cuestión de sitio. Las tres funciones devuelven su número en el mismo registro, `rax` <F id="system-v-2025-amd64-psabi" en="figura 3.4, p. 27" />, así que cada llamada borra lo que dejó la anterior. Un número que ya está calculado y todavía no se ha usado hay que copiarlo antes a otra casilla.
 
 Recorre en la lámina los seis órdenes y cuenta cuántos números están esperando a la vez. ¿En cuáles basta con una casilla?
 
@@ -59,13 +59,13 @@ Así queda la primera con GCC:
 
 <Salida ejemplo="orden-de-evaluacion/registros" paso="de-un-tiron" />
 
-El 2 de `a()` espera en `ebp` y el 3 de `b()`, en `ebx`, que son las mitades bajas de `rbp` y de `rbx`. Una función tiene que devolver esos dos registros como los encontró <F id="06-2025-sysv-amd64-psabi" en="§3.2.1, p. 21" />. Por eso guarda lo que tenían, con un `push`, y lo repone al acabar, con un `pop`. El `lea` del final es la suma.
+El 2 de `a()` espera en `ebp` y el 3 de `b()`, en `ebx`, que son las mitades bajas de `rbp` y de `rbx`. Una función tiene que devolver esos dos registros como los encontró <F id="system-v-2025-amd64-psabi" en="§3.2.1, p. 21" />. Por eso guarda lo que tenían, con un `push`, y lo repone al acabar, con un `pop`. El `lea` del final es la suma.
 
 Y así, la segunda:
 
 <Salida ejemplo="orden-de-evaluacion/registros" paso="antes" />
 
-Se ha ahorrado `rbp`, y con él un `push`, un `pop` y el `mov` que lo llenaba. También el `sub` y el `add`, que solo estaban para que la pila quedase en un múltiplo de 16 bytes antes de cada `call` <F id="06-2025-sysv-amd64-psabi" en="§3.2.2, p. 22" />. De 14 instrucciones pasa a 9.
+Se ha ahorrado `rbp`, y con él un `push`, un `pop` y el `mov` que lo llenaba. También el `sub` y el `add`, que solo estaban para que la pila quedase en un múltiplo de 16 bytes antes de cada `call` <F id="system-v-2025-amd64-psabi" en="§3.2.2, p. 22" />. De 14 instrucciones pasa a 9.
 
 <Salida ejemplo="orden-de-evaluacion/registros" paso="cuantas" />
 
@@ -480,7 +480,9 @@ Con un array de tres notas, una detrás de otra:
 
 <Salida ejemplo="orden-de-evaluacion/punteros" paso="ejecutar" />
 
-Cada línea escribe lo que ha dado la expresión, cómo ha quedado el array y en qué casilla está `p`. ### Una cadena que se copia sola
+Cada línea escribe lo que ha dado la expresión, cómo ha quedado el array y en qué casilla está `p`.
+
+### Una cadena que se copia sola
 
 La primera forma es la de una línea que se ve en cualquier programa de C, `while (*destino++ = *origen++);`. Copia una cadena entera y el `while` ni siquiera tiene cuerpo.
 

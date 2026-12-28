@@ -112,12 +112,16 @@ describe('lo que sujeta cada una', () => {
     }
   });
 
-  it('la fantasma pasa a la cola, y de ahí al hilo que limpia', () => {
-    const [arriba, enLaCola, alFinal] = [en('fantasma'), en('cola'), en('cleaner')].map(
-      (estado) => el('fantasma', estado).en,
-    );
-    expect(enLaCola?.[1]).toBeLessThan((arriba?.[1] ?? 0) - 2);
-    expect(alFinal?.[0]).toBeGreaterThan((enLaCola?.[0] ?? 0) + 1);
+  it('la fantasma baja a la cola, y el hilo la saca de ella', () => {
+    const encimaDe = (mueble: string, estado: Estado): boolean => {
+      const [suyo, { en: donde }] = [el(mueble, estado), el('fantasma', estado)];
+      const ancho = 'mide' in suyo ? suyo.mide[0] : NaN;
+      return Math.abs(donde[0] - suyo.en[0]) < ancho / 2 && Math.abs(donde[2] - suyo.en[2]) < 2;
+    };
+    const [arriba, enLaCola, alFinal] = [en('fantasma'), en('cola'), en('cleaner')];
+    expect(encimaDe('cola', arriba)).toBe(false);
+    expect([encimaDe('cola', enLaCola), encimaDe('cleaner/mesa', enLaCola)]).toEqual([true, false]);
+    expect([encimaDe('cola', alFinal), encimaDe('cleaner/mesa', alFinal)]).toEqual([false, true]);
   });
 });
 

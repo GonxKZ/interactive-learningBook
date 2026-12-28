@@ -451,45 +451,56 @@ function laMemoria(estado: Estado): readonly Solido[] {
 
 /* ---- A la derecha ---- */
 
-const COLA = { x: 17.4, z: 1, ancho: 10, alto: 1.5, fondo: 3.4 } as const;
-const enLaCola = (sitio: 0 | 1): V3 => [COLA.x + (sitio - 0.5) * 4.9, MESA + COLA.alto + 0.1, COLA.z + 1.35];
-function laCola(estado: Estado): readonly Solido[] {
-  const luz = luzDe(estado, 'cola');
+/** La cola y la mesa del hilo están una al lado de la otra. Al sacar una referencia, pasa de la primera a la segunda. */
+const MUEBLE = { ancho: 4.8, alto: 1.5, fondo: 3.4, z: 1 } as const;
+const MUEBLES = {
+  cola: { x: 14.8, material: 'plastico', nombre: 'la cola' },
+  cleaner: { x: 20, material: 'carton', nombre: 'el hilo' },
+} as const;
+type Mueble = keyof typeof MUEBLES;
+const encimaDe = (mueble: Mueble): V3 => [
+  MUEBLES[mueble].x,
+  MESA + MUEBLE.alto + 0.1,
+  MUEBLE.z + MUEBLE.fondo / 2 - 0.35,
+];
+
+function elMueble(cual: Mueble, estado: Estado): readonly Solido[] {
+  const { x, material, nombre } = MUEBLES[cual];
+  const id = cual === 'cola' ? cual : 'cleaner/mesa';
+  const luz = luzDe(estado, cual);
   return [
-    caja('cola', 'cola', [COLA.x, MESA, COLA.z], [COLA.ancho, COLA.alto, COLA.fondo], 'plastico', {
+    caja(id, cual, [x, MESA, MUEBLE.z], [MUEBLE.ancho, MUEBLE.alto, MUEBLE.fondo], material, {
       luz: luz * 0.4,
     }),
-    ...([0, 1] as const).map((sitio) =>
-      caja(
-        `cola/sitio/${String(sitio)}`,
-        'cola',
-        [enLaCola(sitio)[0], MESA + COLA.alto, COLA.z],
-        [4.6, 0.1, 2.9],
-        'carton',
-        { luz },
-      ),
+    caja(
+      `${id}/tablero`,
+      cual,
+      [x, MESA + MUEBLE.alto, MUEBLE.z],
+      [MUEBLE.ancho - 0.3, 0.1, MUEBLE.fondo - 0.5],
+      'carton',
+      { luz },
     ),
     caja(
-      'cola/nombre',
-      'cola',
-      [COLA.x, MESA + COLA.alto / 2, COLA.z + COLA.fondo / 2 + 0.08],
-      [5, 0.1, 1.25],
+      `${id}/nombre`,
+      cual,
+      [x, MESA + MUEBLE.alto / 2, MUEBLE.z + MUEBLE.fondo / 2 + 0.08],
+      [MUEBLE.ancho - 0.6, 0.1, 1.25],
       'resina',
       {
         giro: [90, 0, 0],
         luz,
-        impresos: [letra('la cola', 1.05, [0, 0], { letra: 'interfaz', tinta: 'claro' })],
+        impresos: [letra(nombre, 1.05, [0, 0], { letra: 'interfaz', tinta: 'claro' })],
       },
     ),
   ];
 }
 
-/** Detrás de la cola y más alto, quien limpia, y el archivo que hay que cerrar cuando la foto no esté. */
+/** Detrás y más alto, quien limpia, y el archivo que hay que cerrar cuando la foto no esté. */
 const DETRAS = { alto: 2.7, z: -1.15 } as const;
 function elCleaner(estado: Estado): readonly Solido[] {
   const luz = luzDe(estado, 'cleaner');
   const cerrado = estado.archivo === 'cerrado';
-  const [x, y, z] = [enLaCola(1)[0], MESA + DETRAS.alto, DETRAS.z];
+  const [x, y, z] = [MUEBLES.cleaner.x, MESA + DETRAS.alto, DETRAS.z];
   const [ancho, fondo, cuesta] = [4.2, 2.6, 40];
   // El lomo es el borde de arriba, y por él gira la tapa.
   const lomo: V3 = [
@@ -498,12 +509,12 @@ function elCleaner(estado: Estado): readonly Solido[] {
     z - fondo * Math.cos((cuesta * Math.PI) / 180),
   ];
   return [
-    caja('escalon', null, [COLA.x, MESA, z - 1.15], [COLA.ancho, DETRAS.alto, 2.5], 'carton'),
+    caja('escalon', null, [17.4, MESA, z - 1.15], [10, DETRAS.alto, 2.5], 'carton'),
     enCuesta(
       tarjeta(
         'cleaner',
         'cleaner',
-        [enLaCola(0)[0], y, z],
+        [MUEBLES.cola.x, y, z],
         { renglones: ['Cleaner'], cuerpo: 1, grosor: 0.3, fondo: 2.2 },
         { luz },
       ),
@@ -538,21 +549,21 @@ function elCleaner(estado: Estado): readonly Solido[] {
       'cleaner/cable',
       'cleaner',
       estado.otro === 'quien limpia',
-      [enLaCola(0)[0] - 2.2, y + 1.2, z - 0.75],
+      [MUEBLES.cola.x - 2.2, y + 1.2, z - 0.75],
       enLaFoto(estado, FOTO.ancho / 2 - 0.2, 2.9, 0.1),
       { arco: -0.9, luz },
     ),
   ];
 }
 
-/** La fantasma de otra foto, que ha llegado antes. Fuera de su caso está metida en la mesa. */
+/** La fantasma de otra foto, que ha llegado antes y ya la tiene el hilo. Fuera de su caso está metida en el tablero. */
 function laOtra(estado: Estado): Solido {
-  const [x, y, z] = enLaCola(1);
+  const [x, y, z] = encimaDe('cleaner');
   return enCuesta(
     caja(
-      'cola/otra',
-      'cola',
-      estado.conOtra ? [x, y, z] : [x, 0.05, COLA.z + 1],
+      'cleaner/otra',
+      'cleaner',
+      estado.conOtra ? [x, y, z] : [x, 0.05, MUEBLE.z + 1],
       [FICHA.ancho, 0.25, FICHA.alto],
       'papel',
       {
@@ -560,7 +571,7 @@ function laOtra(estado: Estado): Solido {
           letra('fantasma', 0.95, [0, -0.62], { letra: 'interfaz' }),
           letra('de otra', 0.95, [0, 0.66], { letra: 'interfaz' }),
         ],
-        luz: estado.conOtra ? luzDe(estado, 'cola') : 0,
+        luz: estado.conOtra ? luzDe(estado, 'cleaner') : 0,
       },
     ),
     estado.conOtra ? 40 : 0,
@@ -573,8 +584,8 @@ function lasFichas(estado: Estado): readonly Solido[] {
   const donde: Readonly<Record<Estado['fantasma'], readonly [V3, number]>> = {
     apunta: enSuSitio,
     suelta: enSuSitio,
-    'en la cola': [enLaCola(0), 40],
-    'con quien limpia': [enLaCola(1), 40],
+    'en la cola': [encimaDe('cola'), 40],
+    'con quien limpia': [encimaDe('cleaner'), 40],
     // Se la lleva el recolector, y no deja rastro.
     perdida: [[0, 0.05, 0.9], 0],
   };
@@ -598,7 +609,8 @@ const solidosDe = (estado: Estado): readonly Solido[] => [
   ...elAlbum(estado),
   ...elRecolector(estado),
   ...laMemoria(estado),
-  ...laCola(estado),
+  ...elMueble('cola', estado),
+  ...elMueble('cleaner', estado),
   ...elCleaner(estado),
 ];
 

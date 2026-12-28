@@ -1,0 +1,29 @@
+{
+  "id": "orden-de-evaluacion/condicional",
+  "huella": "aa40348ecd29d5c7ab6c939306d25d235460088588749b5b8d0aa3d2e64550a4",
+  "huellas": {
+    "manifiesto": "b86592c8c0df31b295303e4b215190a82d1e70e77618dab666a54207ef72ae3a",
+    "archivos": [
+      {
+        "nombre": "media.cpp",
+        "huella": "3c20a0290c8759d93bd760f2553e6222fe506dddbe30a185f5b4fccc03590f3a"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-28T10:31:16.037Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 media.cpp -o p && ./p",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "3 0\n",
+      "errores": ""
+    }
+  ]
+}

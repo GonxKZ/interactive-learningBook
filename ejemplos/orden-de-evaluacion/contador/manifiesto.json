@@ -1,0 +1,17 @@
+{
+  "id": "orden-de-evaluacion/contador",
+  "titulo": "Tres funciones que cuentan con la misma variable",
+  "archivos": ["contador.cpp"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Con cada compilador, pidiendo todos los avisos",
+      "orden": "for c in g++ clang++; do $c -std=c++23 -Wall -Wextra contador.cpp -o p && echo \"$c: $(./p)\"; done",
+      "espera": {
+        "clase": "exito",
+        "salida": { "contiene": "g++: sale 10, y en i queda 4\nclang++: sale 14, y en i queda 4" }
+      }
+    }
+  ],
+  "determinista": true
+}

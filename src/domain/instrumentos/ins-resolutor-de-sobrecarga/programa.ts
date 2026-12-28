@@ -164,13 +164,25 @@ function lasFunciones(taller: Taller): readonly { readonly firma: string; readon
     const molde = moldeDe(declarado, taller);
     if (molde === null) throw new Queja(`Aquí no se sabe leer \`${declarado.nombre}\`.`);
     const firma = laFirma(declarado.sentencia, molde.nombre, taller);
-    if (escritas.some((otra) => esLaMisma(sinLoQueDevuelve(otra.molde), sinLoQueDevuelve(molde), taller)))
-      throw new Queja(
-        `Hay dos \`${firma}\`. Con los mismos parámetros es la misma función escrita dos veces.`,
-      );
+    const repetida = escritas.find((otra) =>
+      esLaMisma(sinLoQueDevuelve(otra.molde), sinLoQueDevuelve(molde), taller),
+    );
+    if (repetida !== undefined) throw new Queja(laMismaDosVeces(repetida.firma, firma));
     escritas.push({ firma, molde });
   }
   return escritas;
+}
+
+const sinConst = (firma: string): string => firma.replaceAll(/\bconst\b|\s/gu, '');
+
+/** Dos funciones que son la misma pueden estar escritas distintas, y entonces hay que decir por qué lo son. */
+function laMismaDosVeces(una: string, otra: string): string {
+  if (una === otra)
+    return `Hay dos \`${una}\`. Con los mismos parámetros es la misma función escrita dos veces.`;
+  const son = `\`${una}\` y \`${otra}\` son la misma función, escrita dos veces`;
+  return sinConst(una) === sinConst(otra)
+    ? `${son}. El \`const\` de un parámetro que se copia no cuenta.`
+    : `${son}, porque reciben lo mismo.`;
 }
 
 /** Dos funciones corrientes no se pueden distinguir solo en lo que devuelven. Dos plantillas, sí. */

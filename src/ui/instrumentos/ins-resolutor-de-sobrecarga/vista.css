@@ -272,7 +272,7 @@
   @container vista (max-width: 22rem) {
     .cual {
       --escalon: 1.5rem;
-      --rotulos: 4rem;
+      --rotulos: 4.75rem;
       grid-template: 'llamada' auto 'funciones' auto 'argumentos' auto 'escalera' auto / minmax(0, 1fr);
       gap: var(--e1);
     }
@@ -352,8 +352,15 @@
       line-height: 1.2;
     }
 
+    .cual-funciones {
+      row-gap: var(--e2);
+    }
+
+    /* Lo que se dice de una función va pegado a su nombre, y no al de la siguiente. */
     .cual-funcion {
       grid-template-columns: 1.125rem minmax(0, 1fr);
+      row-gap: 0;
+      align-content: start;
     }
 
     .cual-funcion > small {

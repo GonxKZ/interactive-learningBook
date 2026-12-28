@@ -174,4 +174,13 @@ describe('lo que no se puede leer', () => {
       'Hay dos `f(int)`. Con los mismos parámetros es la misma función escrita dos veces.',
     );
   });
+
+  test('también si se han escrito distintas, y dice por qué son la misma', () => {
+    expect(quejaDe('void f(int);\nvoid f(const int);', 'f(1);')).toBe(
+      '`f(int)` y `f(const int)` son la misma función, escrita dos veces. El `const` de un parámetro que se copia no cuenta.',
+    );
+    expect(quejaDe('void f(int a);\nvoid f(int b);', 'f(1);')).toBe(
+      '`f(int a)` y `f(int b)` son la misma función, escrita dos veces, porque reciben lo mismo.',
+    );
+  });
 });

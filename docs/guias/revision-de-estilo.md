@@ -32,9 +32,11 @@ La orden termina con código 1 si hay algún error y con 0 si solo hay avisos. U
 
 En un capítulo lee los párrafos, los titulares, los puntos de las listas, las celdas de las tablas y el texto de los componentes que lo tienen (`Nota`, `Comparativa`, `Ejercicio`, `Predice` con sus `Opcion`, `Respuesta`, `Pista` y `Solucion`). También lee los atributos que se ven en la página: `titulo`, `pregunta` y `adelanto`. No lee los bloques de código, las fórmulas, los componentes sin prosa (`F`, `Lamina`, `Diseccion`, `Codigo`, `Salida` y los demás de la lista de componentes), las citas en bloque ni los comentarios.
 
-En un `.ts` recorre el árbol sintáctico y lee los campos que el lector ve en las fichas y en los datos (`titulo`, `nombre`, `queEs`, `porQue`, `explicacion`, `detalle`, `seLee`, `pregunta`, lo que una lámina `omite` y otros cuarenta), con su marcado: lo que va entre acentos graves es código. En las fichas de las obras y en los manifiestos hace lo mismo.
+En un `.ts` recorre el árbol sintáctico y lee los campos que el lector ve en las fichas y en los datos (`titulo`, `nombre`, `queEs`, `porQue`, `explicacion`, `detalle`, `seLee`, `pregunta`, lo que una lámina `omite` y otros cuarenta), con su marcado: lo que va entre acentos graves es código. En las fichas de las obras y en los manifiestos hace lo mismo. Una plantilla con huecos se lee entera, como la verá el lector, y cada hueco cuenta como código, porque no se sabe qué saldrá en él. Si el campo lleva una condición, se leen los dos textos que pueden salir.
 
-Los laboratorios y los instrumentos arman sus frases con funciones, y ahí el nombre del campo no basta. En sus archivos de textos lee toda cadena que tenga un espacio o una cifra. Una plantilla con huecos se lee entera, como la verá el lector, y cada hueco cuenta como código: no sabe qué saldrá en él. Por eso no ve un número que se forma al ejecutar. De eso se encarga la función que lo escribe.
+Los laboratorios y los instrumentos arman sus frases con funciones, y ahí el nombre del campo no basta. En sus archivos de textos lee toda cadena que tenga un espacio o una cifra. Un número que se forma al ejecutar no lo ve, y de escribirlo bien se encarga la función que lo hace.
+
+De una lámina lee también los párrafos de sus relatos. Los que salen de una función o de otro archivo no los puede leer, así que `pruebas/laminas/escritura.prueba.ts` compara lo que ha leído con lo que dice la lámina y falla si algo se queda fuera. Esa prueba tampoco deja que tres piezas lleven el mismo título, ni que se calle con un permiso el aviso de las frases o el de los títulos.
 
 Los campos de un archivo de datos se leen cada uno en su sitio: el compromiso de un capítulo no va detrás del compromiso del siguiente. Por eso las reglas que cuentan algo a lo largo de todo el texto, como los dos puntos, el ritmo, las muletillas o la primera vez de una palabra, solo miran los textos que se leen de corrido.
 
@@ -357,13 +359,13 @@ Una tabla de cuatro celdas o menos, cabecera incluida. Dos datos se cuentan en u
 
 #### `faltan-frases-largas` (aviso)
 
-Un texto de cien frases o más en el que menos de una de cada treinta pasa de 30 palabras. Sale una sola vez, con la cuenta. Cuentan las frases de los párrafos, con todo lo que se lee en ellas: también el código y lo que va entre comillas.
+Un texto de sesenta frases o más en el que menos de una de cada treinta pasa de 30 palabras. Sale una sola vez, con la cuenta. Cuentan las frases de los párrafos, con todo lo que se lee en ellas: también el código y lo que va entre comillas.
 
 > Solo 7 de las 423 frases de este texto pasan de 30 palabras: faltan las que llevan su porqué dentro.
 
 En una lámina cuentan los párrafos de sus relatos, sin el destino de los enlaces ni las obras que se citan.
 
-La cifra sale de medir. En los 17 textos de personas que tienen sesenta frases o más, las largas nunca bajan del 9,9 %. En los 34 primeros capítulos del libro va del 1,7 al 9 %. Pedir lo de los primeros marcaría el libro entero, y el límite está donde se quedan los cuatro más bajos.
+Las dos cifras salen de medir. En los 17 textos de personas que tienen sesenta frases o más, las largas nunca bajan del 9,9 %, y con menos frases que esas un par de largas cambian la cuenta. En los 34 primeros capítulos del libro va del 1,7 al 9 %. Pedir lo de los primeros marcaría el libro entero, y el límite está donde se quedan los cuatro más bajos.
 
 El arreglo no es contar palabras. Busca dos o tres frases seguidas que sean causa y efecto y júntalas con su «porque», su «así que» o su «aunque».
 

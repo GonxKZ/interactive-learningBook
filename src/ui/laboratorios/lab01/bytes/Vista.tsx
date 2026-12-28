@@ -5,6 +5,7 @@
  */
 import { useRef } from 'react';
 import type { CSSProperties } from 'react';
+import type { IdPieza } from '#dominio/compartido/identificadores.ts';
 import { bitDe } from '#dominio/laboratorios/lab01/comun/bits.ts';
 import { LARGO } from '#dominio/laboratorios/lab01/bytes/estado.ts';
 import type {
@@ -33,7 +34,16 @@ import { registrarVista } from '#ui/laboratorio/vista.ts';
 import type { Ajuste, PropsDeVista } from '#ui/laboratorio/vista.ts';
 import { Bits } from '#ui/libro/papel/Bits.tsx';
 import { pesoDe, potenciaEscrita } from '#ui/libro/papel/bits.ts';
-import { altoDe, alturaDe, casillasALaVista, colocarTaller, comoLoVeC, hiloDe, lotesDe } from './taller.ts';
+import {
+  altoDe,
+  alturaDe,
+  casillasALaVista,
+  colocarTaller,
+  comoLoVeC,
+  cuantasCasillas,
+  hiloDe,
+  lotesDe,
+} from './taller.ts';
 import type { Taller, VariableColocada } from './taller.ts';
 import { enHex, viajes } from './viajes.ts';
 
@@ -180,14 +190,15 @@ function Variable({ estado, pieza, taller, una }: PropsDeVariable) {
 function Hilos({
   estado,
   taller,
+  largo,
   relacion,
-}: Pick<Props, 'estado' | 'relacion'> & { readonly taller: Taller }) {
+}: Pick<Props, 'estado' | 'relacion'> & { readonly taller: Taller; readonly largo: number }) {
   const deLaLinea = estado.lineas[estado.linea];
   const activa = deLaLinea !== undefined && 'nombre' in deLaLinea ? deLaLinea.nombre : null;
   return (
     <svg
       className="bytes__hilos"
-      viewBox={`0 0 ${String(LARGO)} ${String(taller.alto)}`}
+      viewBox={`0 0 ${String(largo)} ${String(taller.alto)}`}
       preserveAspectRatio="none"
       aria-hidden="true"
     >
@@ -217,14 +228,16 @@ interface PropsDeTira extends Parte {
   /** El byte que tiene sus bits en grande, si hay alguno. */
   readonly abierto: number | null;
   readonly alMirar: ((en: number) => void) | null;
+  /** Cuántas casillas se dibujan. */
+  readonly largo: number;
 }
 
-function Tira({ estado, pieza, abierto, alMirar }: PropsDeTira) {
+function Tira({ estado, pieza, abierto, alMirar, largo }: PropsDeTira) {
   const { memoria, direccion } = estado;
   const lotes = lotesDe(memoria);
   return (
     <div className="bytes__tira" {...pieza('memoria')}>
-      {memoria.map(({ valor }, en) => {
+      {memoria.slice(0, largo).map(({ valor }, en) => {
         const id = `memoria/byte-${String(en)}`;
         const lote = lotes[en] ?? null;
         return (
@@ -246,11 +259,7 @@ function Tira({ estado, pieza, abierto, alMirar }: PropsDeTira) {
             <b data-valor>{enHex(valor)}</b>
             <span className="bytes__bits">
               {DE_MAYOR_A_MENOR.map((bit) => (
-                <i
-                  key={bit}
-                  data-bit={bitDe(BigInt(valor), bit)}
-                  {...(abierto === en ? {} : pieza(`${id}/bit-${String(bit)}`))}
-                />
+                <i key={bit} data-bit={bitDe(BigInt(valor), bit)} />
               ))}
             </span>
             <small aria-hidden="true">
@@ -264,9 +273,9 @@ function Tira({ estado, pieza, abierto, alMirar }: PropsDeTira) {
   );
 }
 
-function ConHilos({ estado, pieza, relacion, abierto, alMirar }: PropsDeTira & Pick<Props, 'relacion'>) {
+function ConHilos({ estado, pieza, relacion, largo, ...deLaTira }: PropsDeTira & Pick<Props, 'relacion'>) {
   const marco = useRef<HTMLDivElement>(null);
-  const taller = colocarTaller(estado);
+  const taller = colocarTaller(estado, largo);
   const [desde, hasta] = casillasALaVista(estado);
   useEfectoDeDibujo(() => {
     const casillas = marco.current?.querySelectorAll<HTMLElement>('.bytes__casilla');
@@ -277,15 +286,15 @@ function ConHilos({ estado, pieza, relacion, abierto, alMirar }: PropsDeTira & P
     if (una.left < caja.left) marco.current.scrollLeft += una.left - caja.left - una.width / 2;
     else if (otra.right > caja.right) marco.current.scrollLeft += otra.right - caja.right + una.width / 2;
   }, [desde, hasta]);
-  const medidas: EnElTaller = { '--alto': taller.alto, '--tira': taller.tira };
+  const medidas: EnElTaller = { '--alto': taller.alto, '--tira': taller.tira, '--largo': largo };
   return (
     <div className="bytes__marco banco__desliza" ref={marco}>
       <div className="bytes__taller" style={medidas}>
-        <Hilos estado={estado} taller={taller} relacion={relacion} />
+        <Hilos estado={estado} taller={taller} largo={largo} relacion={relacion} />
         {taller.variables.map((una) => (
           <Variable key={una.nombre} estado={estado} pieza={pieza} taller={taller} una={una} />
         ))}
-        <Tira estado={estado} pieza={pieza} abierto={abierto} alMirar={alMirar} />
+        <Tira estado={estado} pieza={pieza} largo={largo} {...deLaTira} />
       </div>
     </div>
   );
@@ -352,13 +361,19 @@ function Vista({ estado, pieza, relacion, escena, medio, actuar }: Props) {
   const mueve = escena === 'libre' ? actuar : null;
   const { mirando } = estado;
   return (
-    <div className="bytes banco__desliza" data-medio={medio} data-dice={comoLoVeC(estado)}>
+    <div
+      className="bytes banco__desliza"
+      data-medio={medio}
+      data-dice={comoLoVeC(estado)}
+      data-se-toca={mueve === null ? undefined : ''}
+    >
       <Programa estado={estado} pieza={pieza} />
       <Arbitros estado={estado} pieza={pieza} />
       <ConHilos
         estado={estado}
         pieza={pieza}
         relacion={relacion}
+        largo={cuantasCasillas(estado, medio)}
         abierto={mueve === null ? null : mirando}
         alMirar={
           mueve === null
@@ -548,4 +563,14 @@ const ajustes: readonly AjusteDeBytes[] = [
   comoSeLeeEn('otro'),
 ];
 
-export default registrarVista(mesaDeBytes, { Vista, viajes, ajustes });
+/**
+ * En la tira los bits son demasiado pequeños para un dedo: se toca el byte, y en la escena libre se abre en grande. Y en papel
+ * no se dibujan los bytes que el programa no usa.
+ */
+function guardadaEn(id: IdPieza): IdPieza | null {
+  const [, byte, bit] = /^(memoria\/byte-\d+)(\/bit-\d)?$/u.exec(id) ?? [];
+  if (byte === undefined) return null;
+  return bit === undefined ? 'memoria' : byte;
+}
+
+export default registrarVista(mesaDeBytes, { Vista, viajes, ajustes, guardadaEn });

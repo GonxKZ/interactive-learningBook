@@ -51,20 +51,37 @@ const sePisan = (una: VariableColocada, otra: VariableColocada): boolean =>
   una.desde < otra.desde + otra.ancho &&
   otra.desde < una.desde + una.ancho;
 
-export function colocarTaller({ lineas, variables }: Pick<EstadoDeBytes, 'lineas' | 'variables'>): Taller {
+/** En papel no se puede deslizar la tira. Si el programa no pasa de la mitad, solo se dibuja esa, y cabe a media página. */
+export function cuantasCasillas(
+  { lineas, variables }: Pick<EstadoDeBytes, 'lineas' | 'variables'>,
+  medio: 'pantalla' | 'papel',
+): number {
+  const hasta = lineas.map((linea) => {
+    if (!('en' in linea)) return 0;
+    const tipo =
+      'nombre' in linea ? variables.find(({ nombre }) => nombre === linea.nombre)?.tipo : undefined;
+    return linea.en + (tipo === undefined ? 0 : bytesDe(tipo));
+  });
+  return medio === 'papel' && Math.max(0, ...hasta) <= LARGO / 2 ? LARGO / 2 : LARGO;
+}
+
+export function colocarTaller(
+  { lineas, variables }: Pick<EstadoDeBytes, 'lineas' | 'variables'>,
+  largo: number = LARGO,
+): Taller {
   const puestas: VariableColocada[] = [];
   for (const { nombre, tipo } of variables) {
     const bytes = bytesDe(tipo);
     const encima = lineas.some((linea) => linea.clase === 'declara' && linea.nombre === nombre);
     const ancho = Math.max(bytes, encima ? ANCHO_DEL_ROTULO.encima : ANCHO_DEL_ROTULO.debajo);
     const quiere = desdeDonde(lineas, nombre);
-    const sitios = Array.from({ length: LARGO - bytes + 1 }, (_, columna) => columna).sort(
+    const sitios = Array.from({ length: largo - bytes + 1 }, (_, columna) => columna).sort(
       (una, otra) => Math.abs(una - quiere) - Math.abs(otra - quiere) || una - otra,
     );
     // Con dos filas de dieciséis caben siempre: ningún programa de la mesa tiene más de cuatro variables a un lado.
     for (let fila = 0, puesta = false; !puesta; fila += 1) {
       const candidatas = sitios.map((columna) => {
-        const desde = columna + ancho <= LARGO ? columna : columna + bytes - ancho;
+        const desde = columna + ancho <= largo ? columna : columna + bytes - ancho;
         return { nombre, encima, bytes, columna, desde, ancho, fila };
       });
       const libre = candidatas.find((una) => !puestas.some((otra) => sePisan(una, otra)));

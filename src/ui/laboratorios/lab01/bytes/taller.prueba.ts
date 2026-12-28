@@ -10,6 +10,7 @@ import {
   alturaDe,
   casillasALaVista,
   colocarTaller,
+  cuantasCasillas,
   comoLoVeC,
   hiloDe,
   lotesDe,
@@ -138,5 +139,21 @@ describe('lo que dice C', () => {
     const estado = final(configurar('little', ...lineas));
     expect(comoLoVeC({ ...estado, reglas: ['su-tipo', 'a-caballo'] })).toBe('dudoso');
     expect(comoLoVeC({ ...estado, reglas: ['otro-tipo', 'a-caballo'] })).toBe('indefinido');
+  });
+});
+
+describe('cuántas casillas se dibujan', () => {
+  test('en pantalla, todas', () => {
+    expect(cuantasCasillas(final(configurar('little', ...unNumero(0))), 'pantalla')).toBe(LARGO);
+  });
+
+  test('en papel, la mitad si el programa no pasa de ahí', () => {
+    expect(cuantasCasillas(final(configurar('little', ...unNumero(4))), 'papel')).toBe(LARGO / 2);
+    expect(cuantasCasillas(final(configurar('little', ...unNumero(5))), 'papel')).toBe(LARGO);
+  });
+
+  test('las variables caben también en la mitad', () => {
+    const { variables } = colocarTaller(final(configurar('little', ...unNumero(3))), LARGO / 2);
+    for (const { desde, ancho } of variables) expect(desde + ancho).toBeLessThanOrEqual(LARGO / 2);
   });
 });

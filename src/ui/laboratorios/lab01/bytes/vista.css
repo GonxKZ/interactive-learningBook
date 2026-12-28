@@ -6,8 +6,7 @@
   .bytes {
     display: grid;
     box-sizing: border-box;
-    /* Los 10 px son el margen que se toma `banco__desliza` para los contornos. */
-    max-block-size: calc(var(--alto-de-dibujo, 30rem) + 10px);
+    max-block-size: var(--alto-de-dibujo, 30rem);
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto auto minmax(6rem, auto) auto auto;
     gap: 6px;
@@ -31,7 +30,7 @@
   .bytes__programa.banco__desliza {
     position: relative;
     /* Los 10 px son los del margen. Se corre solo hasta la línea que toca. */
-    block-size: calc(var(--renglones, 3) * 1.05rem + 10px);
+    block-size: calc(var(--renglones, 3) * 1.5rem + 10px);
     margin: -5px;
     padding: 5px;
     list-style: none;
@@ -41,8 +40,14 @@
   .bytes__linea {
     display: grid;
     grid-template-columns: 1rem minmax(0, 1fr) auto;
-    align-items: baseline;
+    align-items: center;
+    min-block-size: 1.5rem;
     padding-inline-end: 2px;
+  }
+
+  /* Donde se cambian los bits hace falta sitio para el byte abierto, y en un teléfono el programa cede uno. */
+  .bytes[data-se-toca] {
+    --renglones: 2;
   }
 
   .bytes__linea code {
@@ -136,7 +141,7 @@
     position: relative;
     /* El papel de las casillas va detrás de sus letras, pero delante de la sombra del borde. */
     isolation: isolate;
-    inline-size: max(100%, 16 * 1.625rem);
+    inline-size: max(100%, var(--largo) * 1.625rem);
     block-size: calc(var(--alto) * 1rem);
   }
 
@@ -164,10 +169,10 @@
   .bytes__variable {
     position: absolute;
     inset-block-start: calc(var(--altura) * 1rem);
-    inset-inline-start: calc(100% * var(--desde) / 16);
+    inset-inline-start: calc(100% * var(--desde) / var(--largo));
     display: flex;
     flex-direction: column-reverse;
-    inline-size: calc(100% * var(--ancho) / 16);
+    inline-size: calc(100% * var(--ancho) / var(--largo));
     block-size: calc(var(--alto) * 1rem);
   }
 
@@ -241,7 +246,7 @@
 
   .bytes__ficha > small {
     color: var(--tinta-secundaria);
-    font: 0.625rem / 1 var(--letra-interfaz);
+    font: 0.6875rem / 1 var(--letra-interfaz);
   }
 
   .bytes__ficha:not([data-llegada]) {
@@ -258,7 +263,7 @@
     inset-block-start: calc(var(--tira) * 1rem);
     inset-inline: 0;
     display: grid;
-    grid-template-columns: repeat(16, minmax(0, 1fr));
+    grid-template-columns: repeat(var(--largo), minmax(0, 1fr));
     block-size: 2.8rem;
   }
 
@@ -336,7 +341,7 @@
   .bytes__casilla > small {
     align-self: end;
     color: var(--tinta-secundaria);
-    font: 0.625rem / 1.15 var(--letra-codigo);
+    font: 0.6875rem / 1.15 var(--letra-codigo);
     letter-spacing: -0.04em;
   }
 
@@ -393,7 +398,7 @@
 
   .bytes__lente > small {
     color: var(--tinta-secundaria);
-    font: 0.625rem / 1.25 var(--letra-codigo);
+    font: 0.6875rem / 1.25 var(--letra-codigo);
   }
 
   .bytes__lente > b {
@@ -417,7 +422,9 @@
   /* — Con sitio, el programa a un lado y quién decide, al otro ——————————————————————————————— */
 
   @container vista (inline-size >= 27rem) {
-    .bytes {
+    .bytes,
+    .bytes[data-se-toca] {
+      --renglones: 4;
       grid-template:
         'programa arbitros' auto 'taller taller' minmax(6rem, auto)
         'lupa lupa' auto 'lecturas lecturas' auto / minmax(0, 1fr) minmax(0, 13rem);
@@ -425,7 +432,6 @@
     }
 
     .bytes__programa {
-      --renglones: 5;
       grid-area: programa;
     }
 
@@ -464,8 +470,9 @@
       justify-items: start;
     }
 
-    .bytes__programa {
-      --renglones: 5;
+    .bytes,
+    .bytes[data-se-toca] {
+      --renglones: 4;
     }
   }
 }

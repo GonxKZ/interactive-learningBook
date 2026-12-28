@@ -10,6 +10,7 @@
     --letra-chica: 0.6875rem;
     --letra-de-dato: 0.8125rem;
     --ladrillo: 1.5rem;
+    --renglon: max(var(--dedo), 1.5rem);
 
     display: grid;
     grid-template-rows: auto minmax(0, 1fr) 6.25rem 1.75rem;
@@ -90,18 +91,18 @@
     align-content: start;
     align-items: center;
     /* Dos renglones, y si no caben, se desliza. */
-    block-size: calc(2 * var(--dedo) + 6px);
+    block-size: calc(2 * var(--renglon) + 4px);
     overflow-y: auto;
     scrollbar-width: none;
   }
 
   .tipos__conocidos > span {
-    min-block-size: var(--dedo);
+    box-sizing: border-box;
+    min-block-size: var(--renglon);
     align-content: center;
   }
 
-  .tipos__conocidos > span:first-child,
-  .tipos__de-l {
+  .tipos__conocidos > span:first-child {
     color: var(--tinta-secundaria);
     font-size: var(--cuerpo-rotulo);
   }

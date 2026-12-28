@@ -3,7 +3,10 @@
  * trozos que lleva dentro. La forma dice el tipo, así que se ve si las dos de abajo son iguales. Debajo está la regla del
  * último ladrillo, con sus premisas, y arriba, los nombres de los que ya se sabe el tipo.
  */
-import { mesaDelComprobador } from '#dominio/instrumentos/ins-comprobador-de-tipos-de-l/instrumento.ts';
+import {
+  cuantosTraeL,
+  mesaDelComprobador,
+} from '#dominio/instrumentos/ins-comprobador-de-tipos-de-l/instrumento.ts';
 import { partirEnFichas, REGLAS_DE_TIPO } from '#dominio/lenguaje-l/index.ts';
 import type { AccionDeGuion, JuicioEscrito } from '#dominio/lenguaje-l/index.ts';
 import { registrarVista } from '../../laboratorio/vista.ts';
@@ -14,9 +17,6 @@ import { formaDe, levantar } from './muro.ts';
 import type { Hilera } from './muro.ts';
 
 type Props = PropsDeVista<typeof mesaDelComprobador>;
-
-/** Los nombres que ya vienen con L, que son siete. No están en el programa. */
-const DE_L = 7;
 
 /** Un tipo con su forma. El de una función no cabe en un ladrillo, y se lee entero al tocarlo. */
 function Tipo({ tipo, corto = false }: { readonly tipo: string; readonly corto?: boolean }) {
@@ -34,18 +34,19 @@ function Tipo({ tipo, corto = false }: { readonly tipo: string; readonly corto?:
 const loQueSale = ({ tipo, seSostiene }: JuicioEscrito): string => tipo ?? (seSostiene ? 'bien' : 'mal');
 
 /** Los nombres de los que se sabe el tipo. Los de L solo se cuentan, hasta que se toca la lista. */
-function Conocidos({ estado: { vista }, pieza }: Pick<Props, 'estado' | 'pieza'>) {
+function Conocidos({ estado: { vista, guion }, pieza }: Pick<Props, 'estado' | 'pieza'>) {
   const suya = pieza('conocidos');
   const abierta = suya['data-elegida'] !== undefined;
-  const cuantosDeL = Math.min(DE_L, vista.conocidos.length);
+  const cuantos = vista.conocidos.length;
+  const deL = Math.min(cuantosTraeL(guion), cuantos);
   return (
     <div className="tipos__conocidos" {...suya}>
       <span>
-        Se sabe <b data-valor>{vista.conocidos.length}</b>
+        Se sabe el tipo de <b data-valor>{cuantos}</b> {cuantos === 1 ? 'nombre' : 'nombres'}.
+        {!abierta && deL > 0 && ` Los ${deL === cuantos ? '' : 'primeros '}${deL} venían con L.`}
       </span>
-      {!abierta && cuantosDeL > 0 && <span className="tipos__de-l">{cuantosDeL} de L</span>}
       {vista.conocidos.map(({ simbolo, nombre, tipo }, i) =>
-        i < DE_L && !abierta ? null : (
+        i < deL && !abierta ? null : (
           <span key={simbolo} className="tipos__conocido" {...pieza(`conocido-${simbolo}`)}>
             <code>{nombre}</code>
             <Tipo tipo={tipo} />
@@ -70,14 +71,17 @@ const comoEsta = ({ hechos, esperan, ultimo, pieza }: Obra, { nodo, seSostiene }
   return {
     'data-estado': hecho ? (seSostiene ? 'puesto' : 'cae') : espera ? 'espera' : 'falta',
     'data-ultimo': nodo === ultimo ? '' : undefined,
-    'data-actual': nodo === ultimo ? '' : undefined,
     ...(hecho ? pieza(`juicio-${nodo}`) : espera ? pieza(`espera-${nodo}`) : {}),
   };
 };
 
+/** Lo que tiene que quedar a la vista. Un muro se ve entero, con la línea que lleva debajo. */
+const siEsElUltimo = ({ ultimo }: Obra, juicios: readonly JuicioEscrito[]) =>
+  juicios.some(({ nodo }) => nodo === ultimo) ? '' : undefined;
+
 function Techo({ juicio, ...obra }: Obra & { readonly juicio: JuicioEscrito }) {
   return (
-    <span className="tipos__techo" {...comoEsta(obra, juicio)}>
+    <span className="tipos__techo" data-actual={siEsElUltimo(obra, [juicio])} {...comoEsta(obra, juicio)}>
       {obra.hechos.has(juicio.nodo) ? <Tipo tipo={loQueSale(juicio)} /> : REGLAS_DE_TIPO[juicio.regla].nombre}
     </span>
   );
@@ -88,8 +92,12 @@ function Muro({ hilera, ...obra }: Obra & { readonly hilera: Hilera }) {
   if (ladrillos.length === 0) return <code className="tipos__linea">{texto}</code>;
   const alto = 1 + Math.max(...ladrillos.map(({ altura }) => altura));
   const medidas: Medidas = { '--alto': alto, '--sangria': sangria };
+  const actual = siEsElUltimo(
+    obra,
+    ladrillos.map(({ juicio }) => juicio),
+  );
   return (
-    <div className="tipos__muro" style={medidas}>
+    <div className="tipos__muro" data-actual={actual} style={medidas}>
       {fichas.map((ficha, i) => (
         <code
           key={i}
@@ -115,7 +123,7 @@ function Muro({ hilera, ...obra }: Obra & { readonly hilera: Hilera }) {
   );
 }
 
-/** La regla del último juicio, con lo que pide y si se cumple. */
+/** La regla del último juicio, con lo que pide y si se cumple. Lo que falla va primero, que es lo que hay que leer. */
 function Regla({ juicio }: { readonly juicio: JuicioEscrito | undefined }) {
   if (juicio === undefined) return <p className="tipos__regla">Todavía no se ha juzgado nada.</p>;
   const { nombre, enunciado } = REGLAS_DE_TIPO[juicio.regla];
@@ -126,11 +134,13 @@ function Regla({ juicio }: { readonly juicio: JuicioEscrito | undefined }) {
       </p>
       {juicio.premisas.length > 0 && (
         <ul>
-          {juicio.premisas.map(({ texto, seCumple }, i) => (
-            <li key={i} data-falla={seCumple ? undefined : ''}>
-              <b>{seCumple ? 'sí' : 'no'}</b> {texto.replaceAll('`', '')}
-            </li>
-          ))}
+          {juicio.premisas
+            .toSorted((una, otra) => Number(una.seCumple) - Number(otra.seCumple))
+            .map(({ texto, seCumple }, i) => (
+              <li key={i} data-falla={seCumple ? undefined : ''}>
+                <b>{seCumple ? 'sí' : 'no'}</b> {texto.replaceAll('`', '')}
+              </li>
+            ))}
         </ul>
       )}
     </div>
@@ -201,6 +211,8 @@ export default registrarVista(mesaDelComprobador, {
   ajustes: AJUSTES,
   ajustables: ['entero-mas-real'],
   acciones: ({ vista }): readonly AccionDeGuion[] => (vista.esperan.length > 0 ? ['salir'] : []),
-  guardadaEn: (id, { vista }) =>
-    vista.conocidos.slice(0, DE_L).some(({ simbolo }) => id === `conocido-${simbolo}`) ? 'conocidos' : null,
+  guardadaEn: (id, { vista, guion }) =>
+    vista.conocidos.slice(0, cuantosTraeL(guion)).some(({ simbolo }) => id === `conocido-${simbolo}`)
+      ? 'conocidos'
+      : null,
 });

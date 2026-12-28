@@ -22,6 +22,13 @@ const FACTURA = `fn factura(precio: Num, dias: Ent) -> Num {
 /** El primer juicio que no se sostiene. Los de más afuera fallan por su culpa. */
 const elPrimeroQueFalla = ({ vista }: Estado): JuicioEscrito | undefined =>
   vista.juicios.find(({ seSostiene }) => !seSostiene);
+/** Los nombres que se apuntan antes de entrar en el programa, que son los que ya trae L. */
+export const cuantosTraeL = (guion: readonly SucesoDeComprobacion[]): number =>
+  Math.max(
+    0,
+    guion.findIndex(({ tipo }) => tipo !== 'apunta'),
+  );
+
 const TROZOS = ['2 * dias', '(doble + 0.5)', 'precio * (doble + 0.5)'] as const;
 
 export const mesaDelComprobador: Mesa<
@@ -37,7 +44,7 @@ export const mesaDelComprobador: Mesa<
       'El comprobador de L juzgando un programa trozo a trozo, con la regla y las premisas de cada juicio.',
     representa: [
       'Es el comprobador de L. Cada ladrillo es un trozo del programa con su tipo, y se apoya en los de los trozos que lleva dentro.',
-      'Si una premisa no se cumple, el ladrillo no se sostiene, y tampoco los que se apoyen en él.',
+      'Si una premisa no se cumple, el ladrillo no se sostiene, y tampoco los que se apoyen en él. El de la función se pone de todos modos, porque su tipo está escrito en la cabecera.',
     ],
     omite: [
       'Los nombres. Cuando empieza el comprobador, el resolutor ya ha dicho de qué declaración es cada uno.',
@@ -53,12 +60,15 @@ export const mesaDelComprobador: Mesa<
       invitacion:
         'Cada forma es un tipo. Mira en qué ladrillo no encajan las dos de abajo, y arréglalo con `num( )`.',
       configuracion: { fuente: FACTURA },
-      // Apuntar los siete nombres que ya vienen con L.
-      preparacion: Array.from({ length: 7 }, () => 'paso' as const),
+      // Apuntar los nombres que ya vienen con L.
+      preparacion: Array.from(
+        { length: cuantosTraeL(motorDeTipos.iniciar({ fuente: FACTURA }).guion) },
+        () => 'paso' as const,
+      ),
       horizonte: 40,
       fotogramas: [3, 11, 22, 27],
       prediccion: {
-        pregunta: '¿Cuál es el primer trozo que no se puede juzgar?',
+        pregunta: '¿Cuál es el primer trozo que se queda sin tipo?',
         opciones: ['`2 * dias`', '`(doble + 0.5)`', '`precio * (doble + 0.5)`'],
         segun: 'esta-historia',
         correcta: ([{ estado }]) => TROZOS.findIndex((trozo) => trozo === elPrimeroQueFalla(estado)?.trozo),

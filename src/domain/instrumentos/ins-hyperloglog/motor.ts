@@ -61,6 +61,10 @@ const deMasODeMenos = (error: number): string => {
 const enCeros = (cuantos: number): string =>
   cuantos === 0 ? 'ningún cero' : cuantos === 1 ? 'un cero' : `${String(cuantos)} ceros`;
 
+/** «Con cuatro ceros», y si no trae ninguno, «sin ceros». */
+export const conCeros = (cuantos: number): string =>
+  cuantos === 0 ? 'sin ceros' : `con ${enCeros(cuantos)}`;
+
 export const idDeRegistro = (cual: number): IdPieza => `registro-${String(cual)}`;
 
 const losRegistros = ({ bits }: Estado): readonly IdPieza[] => seguidos(2 ** bits).map(idDeRegistro);
@@ -114,7 +118,7 @@ function decirHash(estado: Estado): Dicho {
   const { registro, ceros } = leer(hashDe(quien), estado.bits);
   return {
     nombre,
-    valor: `al ${String(registro)}, con ${enCeros(ceros)}`,
+    valor: `al ${String(registro)}, ${conCeros(ceros)}`,
     explicacion:
       'Los cuatro primeros bits dicen a qué registro va. De los demás solo importa cuántos ceros hay antes del primer uno.',
   };

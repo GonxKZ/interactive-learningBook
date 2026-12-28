@@ -86,7 +86,7 @@ function deMarco(estado: Estado, marco: number): PiezaViva | null {
     valor: `${quien}${conSusEnlaces(suyo.capturas)}`,
     explicacion: espera
       ? 'Espera a que vuelva la función a la que ha llamado.'
-      : 'Es la función que se está ejecutando. Cuando vuelva, se irán ella y todas sus variables.',
+      : 'Es la función que se está ejecutando. Cuando vuelva, su marco se quitará de la pila. De sus variables solo quedará lo que se haya copiado en un enlace.',
     partes: suyasDe(estado, marco).map(({ ranura }) => idDeRanura(ranura)),
     relaciones: relacionesDe([...new Set(suyo.capturas)]),
   };

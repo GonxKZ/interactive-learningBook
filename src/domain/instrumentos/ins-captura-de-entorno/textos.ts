@@ -73,19 +73,22 @@ function vuelve(
   preparado: ProgramaPreparado,
   { quien, valor, leidas, muda, para, acaba }: Extract<Hecho, { tipo: 'vuelve' }>,
 ): string {
-  const conQue = valor === null || para !== null || acaba ? '' : ` con ${decir(preparado, valor)}`;
-  const seQuita = muda.length === 0 ? '' : ', y su marco se quita de la pila';
-  const frases = [
-    `${alEmpezar(nombrar(quien))} vuelve${conQue}${acaba ? ', y el programa acaba' : seQuita}.`,
-  ];
-  if (muda.length > 0) frases.push(`Antes, ${copian(muda)}.`);
-  if (leidas.length > 0)
-    frases.push(
-      ...leidas.map(
-        ({ nombre, enlace }) => `Ha leído ${enCodigo(nombre)} por el enlace ${deEnlace(enlace)}.`,
-      ),
-    );
-  if (para !== null) frases.push(`Lo que devuelve es el valor de ${enCodigo(para)}.`);
+  const da = valor === null || para !== null || acaba ? null : decir(preparado, valor);
+  const cual = alEmpezar(nombrar(quien));
+  const frases: string[] = [];
+  if (muda.length > 0) {
+    // Lo que hay que mirar es la copia, y va delante. Que vuelva es la razón.
+    frases.push(`${cual} va a volver y su marco desaparecerá, así que ${copian(muda)}.`);
+    if (da !== null) frases.push(`Devuelve ${da}.`);
+    if (acaba) frases.push('El programa acaba.');
+  } else {
+    const conQue = da === null ? '' : ` con ${da}`;
+    frases.push(`${cual} vuelve${conQue}${acaba ? ', y el programa acaba' : ''}.`);
+  }
+  frases.push(
+    ...leidas.map(({ nombre, enlace }) => `Ha leído ${enCodigo(nombre)} por el enlace ${deEnlace(enlace)}.`),
+  );
+  if (para !== null) frases.push(`Lo que devuelve se queda en ${enCodigo(para)}.`);
   return frases.join(' ');
 }
 
@@ -93,22 +96,26 @@ function cambia(
   preparado: ProgramaPreparado,
   { nombre, valor, por, miradaPor }: Extract<Hecho, { tipo: 'cambia' }>,
 ): string {
-  const que = decir(preparado, valor);
+  const cual = enCodigo(nombre);
+  const deUnaPieza = typeof valor !== 'object' || valor === null;
+  const que = deUnaPieza ? decir(preparado, valor).replace(/^un /u, '') : decir(preparado, valor);
   if (por === null) {
-    const queda =
-      typeof valor === 'object' && valor !== null
-        ? `${enCodigo(nombre)} pasa a ser ${que}`
-        : `${enCodigo(nombre)} pasa a valer ${que.replace(/^un /u, '')} en su ranura`;
+    const queda = deUnaPieza ? `${cual} pasa a valer ${que} en su ranura` : `${cual} pasa a ser ${que}`;
     return miradaPor === null
       ? `${queda}.`
       : `${queda}. Quien la busque por el enlace ${deEnlace(miradaPor)} la verá cambiada.`;
   }
-  const donde =
+  const camino =
     por.ranura === null
-      ? 'que la tiene dentro. Ahora hay'
-      : `que mira la ranura ${por.ranura}. Ahí hay ahora`;
-  return `Cambia ${enCodigo(nombre)} por el enlace ${deEnlace(por.enlace)}, ${donde} ${que}.`;
+      ? `llega a ${cual}, que está dentro, y la cambia`
+      : `llega a la ranura ${por.ranura} y cambia ${cual}`;
+  return `Por el enlace ${deEnlace(por.enlace)} ${camino}. Ahora ${deUnaPieza ? 'vale' : 'es'} ${que}.`;
 }
+
+/** Una llamada larga, o partida en varias líneas, no ayuda a saber a quién se llama. */
+const esLarga = (como: string): boolean => como === '' || como.length > 24 || como.includes('\n');
+const comoSeLlama = ({ como, quien }: Extract<Hecho, { tipo: 'llama' }>): string =>
+  esLarga(como) ? nombrar(quien) : enCodigo(como);
 
 function llama(
   preparado: ProgramaPreparado,
@@ -119,10 +126,30 @@ function llama(
       ? ''
       : ` con ${enumerar.format(argumentos.map((valor) => decir(preparado, valor)))}`;
   if (quien.nombre !== '') return `Llama a ${enCodigo(quien.nombre)}${con}, y su marco se pone en la pila.`;
-  // Una llamada larga, o partida en varias líneas, no ayuda a saber a quién se llama.
-  const larga = como === '' || como.length > 24 || como.includes('\n');
-  if (larga) return `Llama a ${nombrar(quien)}${con}.`;
+  if (esLarga(como)) return `Llama a ${nombrar(quien)}${con}.`;
   return `Llama a ${enCodigo(como)}, ${nombrar(quien)}${con === '' ? '' : `,${con}`}.`;
+}
+
+/** Lo que pone el botón que da el paso siguiente. */
+export function anunciar(hecho: Hecho): string {
+  switch (hecho.tipo) {
+    case 'llama':
+      return `Llamar a ${hecho.quien.nombre === '' ? comoSeLlama(hecho) : enCodigo(hecho.quien.nombre)}`;
+    case 'nace':
+      return `Poner ${enCodigo(hecho.nombre)} en la pila`;
+    case 'crea':
+      return `Crear ${nombrar(hecho.quien)}`;
+    case 'cambia':
+      return `Cambiar ${enCodigo(hecho.nombre)}`;
+    case 'vuelve':
+      return `Volver de ${nombrar(hecho.quien)}`;
+    case 'sale':
+      return `Salir del bloque de ${enumerar.format(hecho.muda.map(({ nombre }) => enCodigo(nombre)))}`;
+    case 'escribe':
+      return 'Escribir en la pantalla';
+    case 'falla':
+      return `Ejecutar la línea ${hecho.linea}`;
+  }
 }
 
 export function contar(preparado: ProgramaPreparado, hecho: Hecho): string {

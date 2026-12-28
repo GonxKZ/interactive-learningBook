@@ -5,7 +5,7 @@ import { haCambiado } from '#dominio/laboratorios/nucleo/motor.ts';
 import { arrancar, darPaso, programaDe } from './ejecucion.ts';
 import type { Estado } from './ejecucion.ts';
 import { examinar, piezas, todasLasPiezas } from './piezas.ts';
-import { contar } from './textos.ts';
+import { anunciar, contar } from './textos.ts';
 
 export type { Estado } from './ejecucion.ts';
 export { leer } from './textos.ts';
@@ -21,6 +21,11 @@ export interface Accion {
 export interface Suceso {
   readonly texto: string;
   readonly piezas: readonly IdPieza[];
+}
+
+function describir(estado: Estado): string {
+  const { hecho } = darPaso(estado);
+  return hecho === null ? 'No queda nada que hacer' : anunciar(hecho);
 }
 
 function reducir(antes: Estado): Transicion<Estado, Suceso> {
@@ -40,7 +45,7 @@ export const motor: Motor<Configuracion, Estado, Accion, Suceso> = {
   iniciar: ({ fuente }) => arrancar(fuente),
   reducir,
   siguiente: ({ acabado }) => (acabado ? null : { tipo: 'seguir' }),
-  describir: (_, { acabado }) => (acabado ? 'No queda nada que hacer' : 'Seguir ejecutando'),
+  describir: (_, estado) => describir(estado),
   narrar: ({ texto, piezas: cuales }) => (cuales.length === 0 ? { texto } : { texto, piezas: cuales }),
   piezas,
   examinar,

@@ -57,17 +57,45 @@ describe('el contador del capítulo', () => {
       'Se crea la función de la línea 5, que usa `n`. Se lleva un enlace nuevo, el 1, que mira la ranura 2.',
       'Se crea la función de la línea 6, que usa `n`. Esa ranura ya tiene un enlace, el 1, y se lleva el mismo.',
       'Llama a `suma`, la función de la línea 5.',
-      'Cambia `n` por el enlace 1, que mira la ranura 2. Ahí hay ahora un 1.',
+      'Por el enlace 1 llega a la ranura 2 y cambia `n`. Ahora vale 1.',
       'La función de la línea 5 vuelve.',
-      '`contador` vuelve, y su marco se quita de la pila. Antes, `n` se copia en el enlace 1. Lo que devuelve es el valor de `a`.',
+      '`contador` va a volver y su marco desaparecerá, así que `n` se copia en el enlace 1. Lo que devuelve se queda en `a`.',
       'Llama a `a.suma`, la función de la línea 5.',
-      'Cambia `n` por el enlace 1, que la tiene dentro. Ahora hay un 2.',
+      'Por el enlace 1 llega a `n`, que está dentro, y la cambia. Ahora vale 2.',
       'La función de la línea 5 vuelve.',
       'Llama a `a.lee`, la función de la línea 6.',
       'La función de la línea 6 vuelve con un 2. Ha leído `n` por el enlace 1.',
       'Escribe `2`.',
       '`principal` vuelve, y el programa acaba.',
     ]);
+  });
+
+  it('el botón dice lo que va a pasar', () => {
+    const botones = estados.map((estado) => motor.describir({ tipo: 'seguir' }, estado));
+    expect(botones).toEqual([
+      'Llamar a `contador`',
+      'Poner `n` en la pila',
+      'Crear la función de la línea 5',
+      'Crear la función de la línea 6',
+      'Llamar a `suma`',
+      'Cambiar `n`',
+      'Volver de la función de la línea 5',
+      'Volver de `contador`',
+      'Llamar a `a.suma`',
+      'Cambiar `n`',
+      'Volver de la función de la línea 5',
+      'Llamar a `a.lee`',
+      'Volver de la función de la línea 6',
+      'Escribir en la pantalla',
+      'Volver de `principal`',
+      'No queda nada que hacer',
+    ]);
+  });
+
+  it('el marco en marcha avisa de lo que se va a perder', () => {
+    expect(pieza(estados[2] ?? final, 'marco-2').explicacion).toBe(
+      'Es la función que se está ejecutando. Cuando vuelva, su marco se quitará de la pila. De sus variables solo quedará lo que se haya copiado en un enlace.',
+    );
   });
 
   it('el enlace pasa por los mismos estados que en el programa de Python', () => {
@@ -120,7 +148,7 @@ fn principal() { sea a = contador(); }
       '`n` nace en la ranura 2 de la pila, con un 7.',
       'Se crea la primera función de la línea 4, que usa `n`. Se lleva un enlace nuevo, el 1, que mira la ranura 2.',
       'Se crea la segunda función de la línea 4, que usa `n`. Esa ranura ya tiene un enlace, el 1, y se lleva el mismo.',
-      '`contador` vuelve, y su marco se quita de la pila. Antes, `n` se copia en el enlace 1. Lo que devuelve es el valor de `a`.',
+      '`contador` va a volver y su marco desaparecerá, así que `n` se copia en el enlace 1. Lo que devuelve se queda en `a`.',
       '`principal` vuelve, y el programa acaba.',
     ]);
   });
@@ -155,7 +183,7 @@ fn principal() { sea a = contador(); }
 `);
     expect(textos.slice(3, 5)).toEqual([
       'Se crea la segunda función de la línea 3, que usa `n`. Se lleva el enlace 1, el que ya tenía la que la crea.',
-      'La primera función de la línea 3 vuelve. Lo que devuelve es el valor de `dentro`.',
+      'La primera función de la línea 3 vuelve. Lo que devuelve se queda en `dentro`.',
     ]);
   });
 
@@ -186,7 +214,37 @@ fn principal() {
       'La función de la línea 4 vuelve con un 6. Ha leído `a` por el enlace 1.',
       '`aplica` vuelve con un 6.',
       'Escribe `6`.',
-      '`principal` vuelve, y el programa acaba. Antes, `a` se copia en el enlace 1.',
+      '`principal` va a volver y su marco desaparecerá, así que `a` se copia en el enlace 1. El programa acaba.',
+    ]);
+  });
+
+  it('la que vuelve con un número después de guardar una variable dice las dos cosas', () => {
+    const { textos } = relato(`fn cuenta() -> Ent {
+    var n = 3;
+    sea lee = fn() -> Ent { devuelve n; };
+    devuelve lee();
+}
+fn principal() {
+    escribe(texto(cuenta()));
+}
+`);
+    expect(textos.at(-3)).toBe(
+      '`cuenta` va a volver y su marco desaparecerá, así que `n` se copia en el enlace 1. Devuelve un 3.',
+    );
+  });
+
+  it('por un enlace también se cambian un texto y una estructura', () => {
+    const { textos } = relato(`estructura Punto { x: Ent, y: Ent }
+fn principal() {
+    var nombre = "ana";
+    var sitio = Punto { x: 1, y: 2 };
+    sea mueve = fn() { nombre = "eva"; sitio = Punto { x: 3, y: 4 }; };
+    mueve();
+}
+`);
+    expect(textos.filter((texto) => texto.startsWith('Por el enlace'))).toEqual([
+      'Por el enlace 1 llega a la ranura 1 y cambia `nombre`. Ahora vale `"eva"`.',
+      'Por el enlace 2 llega a la ranura 2 y cambia `sitio`. Ahora es un `Punto`.',
     ]);
   });
 

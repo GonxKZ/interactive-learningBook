@@ -37,10 +37,13 @@ describe('cambiar los bits del registro', () => {
     fc.constantFrom(...ANCHURAS),
     fc.bigInt({ min: 0n, max: mascara(64) }),
     signos,
-  ])('al ensanchar, el número es el mismo; al estrechar, se quedan los bits de abajo', (de, a, bits, signo) => {
-    const antes = { ...resta, anchura: de, a: patronDe(bits, de), signoA: signo };
-    const luego = conAnchura(antes, a);
-    if (a >= de) expect(numeros(luego)).toEqual(numeros(antes));
-    else expect(luego.a).toBe(patronDe(bits, a));
-  });
+  ])(
+    'al ensanchar, el número es el mismo; al estrechar, se quedan los bits de abajo',
+    (de, a, bits, signo) => {
+      const antes = { ...resta, anchura: de, a: patronDe(bits, de), signoA: signo };
+      const luego = conAnchura(antes, a);
+      if (a >= de) expect(numeros(luego)).toEqual(numeros(antes));
+      else expect(luego.a).toBe(patronDe(bits, a));
+    },
+  );
 });

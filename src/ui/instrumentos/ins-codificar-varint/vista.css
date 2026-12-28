@@ -1,0 +1,136 @@
+/* Un número cortado en trozos de siete bits, y el tren de bytes que sale de ellos. */
+@import '../formas/formas.css';
+
+@layer componentes {
+  .varint {
+    display: grid;
+    gap: var(--e1);
+  }
+
+  .varint-renglon {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    column-gap: var(--e3);
+    min-block-size: var(--dedo);
+    border-block-end: var(--trazo) dotted var(--linea);
+    font-size: 0.8125rem;
+  }
+
+  .varint-renglon > b {
+    font-family: var(--letra-codigo);
+    font-weight: var(--peso-fuerte);
+    overflow-wrap: anywhere;
+  }
+
+  .varint-renglon > small {
+    flex-basis: 100%;
+    color: var(--tinta-secundaria);
+    font-size: 0.75rem;
+    text-align: end;
+  }
+
+  /* — El número ——————————————————————————————————————————————————————————————————— */
+
+  .varint-trozos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    justify-content: flex-end;
+  }
+
+  .varint-trozo {
+    display: grid;
+    place-items: center;
+    min-block-size: var(--dedo);
+    min-inline-size: var(--dedo);
+    padding-inline: 5px;
+    font-family: var(--letra-codigo);
+    font-size: 0.8125rem;
+  }
+
+  .varint-trozo > b {
+    font-weight: inherit;
+  }
+
+  /* — El tren ————————————————————————————————————————————————————————————————————— */
+
+  .varint-tren {
+    --vagon: 2.625rem;
+    --hueco: 0.5rem;
+
+    display: grid;
+    grid-template-columns: repeat(auto-fill, var(--vagon));
+    gap: 0.75rem var(--hueco);
+    padding-block: 2px 0.5rem;
+  }
+
+  .varint-sitio {
+    position: relative;
+    display: block;
+  }
+
+  .varint-vagon {
+    position: relative;
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    block-size: 3.25rem;
+    border-radius: 4px 4px 2px 2px;
+    font-family: var(--letra-codigo);
+    line-height: 1.15;
+  }
+
+  /* Las dos ruedas. */
+  .varint-vagon::after {
+    position: absolute;
+    inset-block-start: calc(100% - 1px);
+    inset-inline: 5px;
+    block-size: 0.5rem;
+    background:
+      radial-gradient(circle at 0.25rem 50%, var(--linea-firme) 0.21875rem, transparent 0.25rem) no-repeat,
+      radial-gradient(circle at calc(100% - 0.25rem) 50%, var(--linea-firme) 0.21875rem, transparent 0.25rem)
+        no-repeat;
+    content: '';
+  }
+
+  .varint-vagon[data-marca='vacia']::after {
+    opacity: 0.45;
+  }
+
+  .varint-vagon > b {
+    font-size: 1rem;
+    font-weight: var(--peso-fuerte);
+  }
+
+  .varint-vagon > small {
+    font-size: 0.6875rem;
+    line-height: 1.1;
+  }
+
+  /* El bit que dice si hay otro vagón. */
+  .varint-vagon u {
+    font-weight: var(--peso-fuerte);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 2px;
+  }
+
+  .varint-enganche {
+    position: absolute;
+    inset-block-end: 0.3125rem;
+    inset-inline-start: 100%;
+    inline-size: var(--hueco);
+    border-block-end: 3px solid var(--tinta);
+  }
+
+  /* El que tiene que venir, y todavía no está. */
+  .varint-sitio[data-sigue]:not(:has(.varint-enganche))::after {
+    position: absolute;
+    inset-block-end: 0.3125rem;
+    inset-inline-start: 100%;
+    inline-size: calc(var(--hueco) / 2);
+    border-block-end: 3px dotted var(--tinta);
+    content: '';
+  }
+}

@@ -1,0 +1,346 @@
+/* Un cable con tres filas de fotos, o siete ventanas que corren. */
+@import '../formas/formas.css';
+
+@layer componentes {
+  /* Con las separaciones de siempre no cabría entera en un teléfono. */
+  .formas:has(> .flujos-corredor) {
+    gap: 0.5rem;
+  }
+
+  .flujos-boton,
+  .flujos-perdidas button {
+    box-sizing: border-box;
+    min-inline-size: 2.75rem;
+    min-block-size: 2.75rem;
+    padding: 0 0.125rem;
+    border: var(--trazo) solid var(--linea-firme);
+    border-radius: 3px;
+    background: var(--papel-elevado);
+    color: var(--tinta);
+    font-family: var(--letra-interfaz);
+    font-size: 0.8125rem;
+    line-height: 1.1;
+  }
+
+  .flujos-boton:enabled,
+  .flujos-perdidas button:enabled {
+    cursor: pointer;
+  }
+
+  .flujos-boton:disabled {
+    color: var(--tinta-secundaria);
+  }
+
+  /* — El cable ————————————————————————————————————————————————————————————————— */
+
+  .flujos-ancho {
+    flex: none;
+  }
+
+  .flujos-hilera {
+    display: grid;
+    row-gap: 0.625rem;
+  }
+
+  .flujos-cable {
+    display: grid;
+    grid-template-columns: repeat(13, minmax(0, 1fr));
+    column-gap: 1px;
+    padding-block: 0.25rem;
+    border-block: 3px solid var(--tinta);
+  }
+
+  .flujos-cable > span {
+    display: grid;
+    box-sizing: border-box;
+    place-items: center;
+    block-size: 1.625rem;
+    border: 1px solid var(--tinta-secundaria);
+    border-radius: 2px;
+    background: var(--papel-elevado);
+    font-family: var(--letra-codigo);
+    font-size: 0.75rem;
+    letter-spacing: -0.04em;
+    line-height: 1;
+  }
+
+  .flujos-cable > span[data-foto='b'] {
+    background: var(--papel-hundido);
+  }
+
+  .flujos-cable > span[data-foto='c'] {
+    background: var(--acento-suave);
+  }
+
+  .flujos-cable > span[data-falta] {
+    border-style: dashed;
+    border-color: var(--linea-firme);
+    background: none;
+    color: var(--tinta-secundaria);
+  }
+
+  .flujos-cable > span[data-callado] {
+    border-color: transparent;
+    background: none;
+  }
+
+  .flujos-cable > span[data-perdido] {
+    border: 2px solid var(--tinta);
+    background: repeating-linear-gradient(-45deg, var(--acento-suave) 0 4px, var(--papel-elevado) 4px 8px);
+    text-decoration: line-through 2px;
+  }
+
+  .flujos-cable > span[data-repetido] {
+    border-color: var(--tinta);
+    font-weight: var(--peso-fuerte);
+  }
+
+  .flujos-cable > span[data-ultimo]:not([data-perdido], [data-callado]) {
+    border-color: var(--acento);
+    background: var(--acento);
+    color: var(--sobre-acento);
+  }
+
+  /* — Las fotos ————————————————————————————————————————————————————————————————— */
+
+  .flujos-protocolo {
+    display: grid;
+    grid-template-columns: 4.25rem repeat(3, minmax(0, 1fr)) 2.5rem;
+    column-gap: 0.25rem;
+    align-items: center;
+  }
+
+  @container vista (width >= 27rem) {
+    .flujos-protocolo {
+      grid-template-columns: 6rem repeat(3, minmax(0, 1fr)) 3.5rem;
+      column-gap: 0.5rem;
+    }
+  }
+
+  .flujos-protocolo > span:not(.flujos-foto) {
+    display: grid;
+    font-family: var(--letra-interfaz);
+    font-size: 0.8125rem;
+    line-height: 1.15;
+  }
+
+  .flujos-protocolo b {
+    font-weight: var(--peso-fuerte);
+  }
+
+  .flujos-protocolo small {
+    color: var(--tinta-secundaria);
+    font-size: var(--letra-chica);
+  }
+
+  .flujos-protocolo > .flujos-esperan {
+    justify-items: center;
+  }
+
+  .flujos-esperan > b {
+    font-family: var(--letra-codigo);
+    font-size: 1rem;
+  }
+
+  .flujos-esperan:not([data-hay]) > b {
+    color: var(--tinta-secundaria);
+    font-weight: inherit;
+  }
+
+  .flujos-foto {
+    position: relative;
+    block-size: 2.75rem;
+    overflow: hidden;
+    border: 1px solid var(--linea-firme);
+    border-radius: 2px;
+    background: var(--papel-hundido);
+  }
+
+  .flujos-foto > svg {
+    display: block;
+    /* Se ve de arriba abajo, según llega. */
+    clip-path: inset(0 0 var(--tapado) 0);
+    inline-size: 100%;
+    block-size: 100%;
+  }
+
+  .flujos-foto .flujos-cielo {
+    fill: var(--acento-suave);
+  }
+
+  .flujos-foto :is(path, circle) {
+    fill: var(--acento);
+    stroke: var(--papel-elevado);
+    stroke-width: 0.75;
+  }
+
+  /* Ha llegado, y espera a otro que va delante. */
+  .flujos-foto > i {
+    position: absolute;
+    inset-inline: 0;
+    box-sizing: border-box;
+    block-size: 25%;
+    border-block: 1px solid var(--tinta);
+    background: repeating-linear-gradient(-45deg, var(--tinta) 0 1.5px, var(--papel-elevado) 1.5px 5px);
+  }
+
+  /* — La carrera ————————————————————————————————————————————————————————————————— */
+
+  .flujos-perdidas {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    column-gap: 0.25rem;
+  }
+
+  .flujos-perdidas > p {
+    grid-column: 1 / -1;
+    padding-block-end: 0.25rem;
+    color: var(--tinta-secundaria);
+    font-size: var(--letra-chica);
+    line-height: 1.2;
+  }
+
+  .flujos-perdidas > div {
+    display: grid;
+    justify-items: center;
+  }
+
+  .flujos-perdidas button {
+    justify-self: stretch;
+  }
+
+  .flujos-perdidas button[aria-pressed='true'] {
+    border-color: var(--acento);
+    background: var(--acento);
+    color: var(--sobre-acento);
+  }
+
+  .flujos-perdidas small {
+    display: grid;
+    place-items: center;
+    min-inline-size: 100%;
+    min-block-size: var(--dedo);
+    /* Si no, le quita medio píxel al botón. */
+    margin-block-start: 1px;
+    font-family: var(--letra-interfaz);
+    font-size: 0.75rem;
+    white-space: nowrap;
+  }
+
+  .flujos-perdidas > [data-puesta] {
+    font-weight: var(--peso-fuerte);
+  }
+
+  .flujos-corredor {
+    display: grid;
+    row-gap: 1px;
+  }
+
+  .flujos-corredor > p {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 0.5rem;
+    align-items: baseline;
+    justify-content: space-between;
+    padding-block-end: 0.125rem;
+    font-size: var(--cuerpo-rotulo);
+    line-height: 1.25;
+  }
+
+  .flujos-corredor > p > b {
+    font-weight: var(--peso-fuerte);
+  }
+
+  .flujos-corredor > p > small {
+    flex-basis: 100%;
+    color: var(--tinta-secundaria);
+    font-family: var(--letra-interfaz);
+    font-size: var(--letra-chica);
+  }
+
+  /* Una ventana, tan larga como los segmentos que deja mandar. */
+  .flujos-raya {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 2rem;
+    column-gap: 0.25rem;
+    align-items: center;
+    block-size: 0.875rem;
+  }
+
+  .flujos-raya > i {
+    box-sizing: border-box;
+    inline-size: var(--largo);
+    block-size: 0.5625rem;
+    background: var(--acento);
+  }
+
+  .flujos-raya[data-perdio] > i {
+    border: 1px solid var(--tinta);
+    background: repeating-linear-gradient(-45deg, var(--tinta) 0 2px, var(--papel-elevado) 2px 5px);
+  }
+
+  .flujos-raya[data-parada] > i {
+    background: var(--linea);
+  }
+
+  /* La punta de una que sigue más allá. */
+  .flujos-raya[data-se-sale] > i {
+    clip-path: polygon(0 0, calc(100% - 0.5rem) 0, 100% 50%, calc(100% - 0.5rem) 100%, 0 100%);
+  }
+
+  .flujos-raya > b {
+    font-family: var(--letra-codigo);
+    font-size: var(--letra-chica);
+    font-weight: inherit;
+    line-height: 0.875rem;
+    text-align: end;
+  }
+
+  .flujos-raya[data-perdio] > b {
+    font-weight: var(--peso-fuerte);
+  }
+
+  /* Lo que ya tiene el navegador. */
+  .flujos-meta {
+    box-sizing: border-box;
+    block-size: 0.875rem;
+    margin-block-start: 0.1875rem;
+    border: var(--trazo) solid var(--linea-firme);
+    background: var(--papel-hundido);
+  }
+
+  .flujos-meta > i {
+    display: block;
+    inline-size: var(--parte);
+    block-size: 100%;
+    background: var(--tinta-secundaria);
+  }
+
+  .flujos-meta[data-acabado] > i {
+    background: var(--tinta);
+  }
+
+  /* Con la letra al doble no encoge más. */
+  @container vista (max-width: 12rem) {
+    .flujos-hilera {
+      min-inline-size: 17rem;
+    }
+
+    .flujos-perdidas {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .flujos-corredor > p {
+      min-block-size: 4lh;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .flujos-foto :is(path, circle, rect),
+    .flujos-raya > i,
+    .flujos-meta > i {
+      forced-color-adjust: none;
+    }
+  }
+}

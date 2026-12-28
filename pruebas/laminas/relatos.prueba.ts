@@ -74,7 +74,6 @@ const SIN_CONTAR = [
   'lam-cauce-de-quake',
   'lam-cauce-dirigido-por-gpu',
   'lam-cauce-grafico',
-  'lam-celda-cons-en-la-ibm-704',
   'lam-celda-dram',
   'lam-celda-sram-de-seis-transistores',
   'lam-cinco-analisis',

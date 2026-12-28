@@ -1,7 +1,7 @@
 /**
  * La memoria son ocho celdas seguidas, y las listas van saltando por ella: de cada celda sale por detrás un hilo a la
- * siguiente, y por delante, otro al átomo. Al fondo está una de esas celdas en grande, la que se escribe en el `cons`, con
- * un vaso por bit, lleno si es un 1.
+ * siguiente, y por delante, otro al átomo. Al fondo está en grande la celda de la que se habla, con un vaso por bit, lleno
+ * si es un 1.
  *
  * Los registros y FREE están justo detrás de las celdas a las que apuntan.
  */
@@ -18,6 +18,12 @@ const enOctal = (direccion: number): string => direccion.toString(8).padStart(5,
 const CELDA = { a: 0, c: 1, b: 2, d: 3 } as const;
 type DeLista = keyof typeof CELDA;
 const FICHA: Readonly<Record<DeLista, number>> = { a: 0o1241, c: 0o1352, b: 0o1306, d: 0o1427 };
+/** Cada ficha se pone delante de la celda que la usa al principio. */
+const FICHAS = (['a', 'c', 'b', 'd'] as const).map((cual) => ({
+  cual,
+  sitio: CELDA[cual],
+  direccion: FICHA[cual],
+}));
 const CUANTAS = 8;
 const donde = (cual: number): number => PRIMERA + cual;
 
@@ -39,6 +45,9 @@ export interface Estado {
   readonly free: number;
   /** Lo que hay en los dos registros base que se usan. */
   readonly base: readonly [number, number];
+  /** Cuál se ve en grande, y lo que pondría en su etiqueta si cada una llevara la cuenta de quién la usa. */
+  readonly grande: number;
+  readonly cuenta?: number;
   readonly habla?: string;
   /** Los hilos encendidos, por su `id`. */
   readonly luces?: readonly string[];
@@ -72,6 +81,7 @@ export const REPOSO: Estado = {
   memoria: memoria({ a, b, c, d }, LIBRES),
   free: donde(4),
   base: [donde(CELDA.a), donde(CELDA.d)],
+  grande: CELDA.d,
 };
 
 /** Antes del `cons`, la de D es la primera de las que sobran. */
@@ -79,24 +89,69 @@ const SIN_D: Estado = {
   memoria: memoria({ a, b, c }, [CELDA.d, ...LIBRES]),
   free: donde(CELDA.d),
   base: [donde(CELDA.a), 0],
+  grande: CELDA.d,
 };
 const con = (nueva: Palabra): Estado => ({
+  ...SIN_D,
   memoria: memoria({ a, b, c, d: nueva }, LIBRES),
   free: donde(4),
-  base: [donde(CELDA.a), 0],
 });
-/** No queda ninguna: las cuatro últimas son de una lista que se dejó de usar, con otros átomos que no se dibujan. */
+
+/** No queda ninguna: las cuatro últimas son de otra lista, con otros átomos que no se dibujan. */
 const LLENA = memoria({ a, b, c, d }, LIBRES).map((palabra, cual) =>
   cual < 4 ? palabra : { ...palabra, direccion: 0o1475 + cual * 0o32 },
 );
-const marcadas = (...cuales: readonly DeLista[]): Estado => ({
-  memoria: LLENA.map((palabra, cual) =>
-    cuales.some((una) => CELDA[una] === cual) ? { ...palabra, marca: true } : palabra,
-  ),
-  free: 0,
-  base: [0, donde(CELDA.d)],
-});
+const conMarca = (palabras: readonly Palabra[], cuales: readonly number[]): readonly Palabra[] =>
+  palabras.map((palabra, cual) => (cuales.includes(cual) ? { ...palabra, marca: true } : palabra));
+/** Con la primera lista suelta, a lo que se llega es a lo que cuelga de la de D. */
+const DE_D = [CELDA.d, CELDA.b, CELDA.c] as const;
+const SUELTA: Estado = { ...REPOSO, base: [0, donde(CELDA.d)], grande: CELDA.a };
+/** Quien recorre la memoria va del final al principio, y lo último que devuelve queda delante. */
+const devueltas = (cuales: readonly number[], palabras: readonly Palabra[]): readonly Palabra[] => {
+  const sueltas = enganchar(cuales);
+  return palabras.map((palabra, cual) => sueltas.get(cual) ?? palabra);
+};
+const TODAS = Array.from({ length: CUANTAS }, (_, cual) => cual);
+
+/** La última de `(A B C)` lleva a la primera. */
+const EN_CIRCULO: Estado = {
+  memoria: memoria({ a, b, c: { ...c, decremento: donde(CELDA.a) } }, [CELDA.d, ...LIBRES]),
+  free: donde(CELDA.d),
+  base: [donde(CELDA.a), 0],
+  grande: CELDA.c,
+};
+
 const PASOS: Readonly<Record<string, readonly Estado[]>> = {
+  'llegar-a-la-c': [
+    {
+      ...SIN_D,
+      base: [donde(CELDA.a), donde(CELDA.a)],
+      grande: CELDA.a,
+      habla: 'registros-base',
+      luces: ['base-0', 'base-1'],
+    },
+    {
+      ...SIN_D,
+      base: [donde(CELDA.a), donde(CELDA.b)],
+      grande: CELDA.a,
+      habla: 'decremento',
+      luces: [`sigue-${String(CELDA.a)}`, 'base-1'],
+    },
+    {
+      ...SIN_D,
+      base: [donde(CELDA.a), donde(CELDA.c)],
+      grande: CELDA.b,
+      habla: 'celda-b',
+      luces: [`sigue-${String(CELDA.b)}`, 'base-1'],
+    },
+    {
+      ...SIN_D,
+      base: [donde(CELDA.a), donde(CELDA.c)],
+      grande: CELDA.c,
+      habla: 'direccion',
+      luces: [`atomo-${String(CELDA.c)}`],
+    },
+  ],
   'un-cons': [
     { ...SIN_D, habla: 'free', luces: ['free'] },
     { ...con({ decremento: donde(4), direccion: 0 }), habla: 'libres', luces: ['free'] },
@@ -112,29 +167,206 @@ const PASOS: Readonly<Record<string, readonly Estado[]>> = {
       luces: ['base-1', `sigue-${String(CELDA.d)}`, `sigue-${String(CELDA.b)}`],
     },
   ],
-  'un-ciclo': [
-    { ...marcadas(), habla: 'free' },
-    { ...marcadas(), habla: 'registros-base', luces: ['base-1'] },
+  'una-lista-dentro': [
     {
-      ...marcadas('d'),
+      ...con({ decremento: donde(4), direccion: donde(CELDA.a) }),
+      habla: 'direccion',
+      luces: [`dentro-${String(CELDA.d)}`],
+    },
+    {
+      ...con({ decremento: 0, direccion: donde(CELDA.a) }),
+      base: [donde(CELDA.a), donde(CELDA.d)],
+      habla: 'decremento',
+      luces: ['base-1', `dentro-${String(CELDA.d)}`],
+    },
+  ],
+  'otra-b-delante': [
+    { ...SIN_D, base: [donde(CELDA.a), FICHA.b], habla: 'atomos' },
+    {
+      ...con({ decremento: donde(4), direccion: FICHA.b }),
+      base: [donde(CELDA.a), FICHA.b],
+      habla: 'direccion',
+      luces: [`atomo-${String(CELDA.d)}`, `atomo-${String(CELDA.b)}`],
+    },
+    {
+      ...con({ ...d, direccion: FICHA.b }),
+      base: [donde(CELDA.a), donde(CELDA.d)],
+      habla: 'decremento',
+      luces: ['base-1', `sigue-${String(CELDA.d)}`],
+    },
+    {
+      ...con({ ...d, direccion: FICHA.b }),
+      base: [FICHA.b, FICHA.b],
+      habla: 'registros-base',
+      luces: [`atomo-${String(CELDA.d)}`, `atomo-${String(CELDA.b)}`],
+    },
+  ],
+  'a-mano': [
+    { ...REPOSO, base: [0, donde(CELDA.d)], grande: CELDA.b, habla: 'registros-base', luces: ['base-1'] },
+    {
+      memoria: memoria({ d }, [CELDA.c, CELDA.b, CELDA.a, ...LIBRES]),
+      free: donde(CELDA.c),
+      base: [0, donde(CELDA.d)],
+      grande: CELDA.b,
+      habla: 'libres',
+      luces: ['free', `sigue-${String(CELDA.c)}`, `sigue-${String(CELDA.b)}`, `sigue-${String(CELDA.a)}`],
+    },
+    {
+      memoria: memoria(
+        {
+          b: { decremento: donde(CELDA.c), direccion: FICHA.a },
+          c: { decremento: 0, direccion: FICHA.a },
+          d,
+        },
+        [CELDA.a, ...LIBRES],
+      ),
+      free: donde(CELDA.a),
+      base: [donde(CELDA.b), donde(CELDA.d)],
+      grande: CELDA.b,
+      habla: 'free',
+      luces: ['base-0', `atomo-${String(CELDA.b)}`, `atomo-${String(CELDA.c)}`],
+    },
+    {
+      memoria: memoria(
+        {
+          b: { decremento: donde(CELDA.c), direccion: FICHA.a },
+          c: { decremento: 0, direccion: FICHA.a },
+          d,
+        },
+        [CELDA.a, ...LIBRES],
+      ),
+      free: donde(CELDA.a),
+      base: [donde(CELDA.b), donde(CELDA.d)],
+      grande: CELDA.d,
       habla: 'celda-d',
-      luces: [`sigue-${String(CELDA.d)}`, `atomo-${String(CELDA.d)}`],
+      luces: ['base-1', `sigue-${String(CELDA.d)}`, `sigue-${String(CELDA.b)}`],
     },
+  ],
+  'llevar-la-cuenta': [
     {
-      ...marcadas('d', 'b', 'c'),
-      habla: 'celda-c',
-      luces: [`sigue-${String(CELDA.d)}`, `sigue-${String(CELDA.b)}`],
+      ...REPOSO,
+      grande: CELDA.b,
+      cuenta: 2,
+      habla: 'etiqueta',
+      luces: [`sigue-${String(CELDA.a)}`, `sigue-${String(CELDA.d)}`],
     },
-    { ...marcadas('d', 'b', 'c'), habla: 'celda-a' },
     {
       memoria: memoria({ b, c, d }, [CELDA.a, ...LIBRES]),
       free: donde(CELDA.a),
       base: [0, donde(CELDA.d)],
+      grande: CELDA.a,
+      cuenta: 0,
+      habla: 'celda-a',
+      luces: ['free'],
+    },
+    {
+      memoria: memoria({ b, c, d }, [CELDA.a, ...LIBRES]),
+      free: donde(CELDA.a),
+      base: [0, donde(CELDA.d)],
+      grande: CELDA.b,
+      cuenta: 1,
+      habla: 'celda-b',
+      luces: [`sigue-${String(CELDA.d)}`],
+    },
+  ],
+  'un-ciclo': [
+    { ...SUELTA, habla: 'registros-base' },
+    { ...SUELTA, memoria: LLENA, free: 0, habla: 'free' },
+    {
+      ...SUELTA,
+      memoria: conMarca(LLENA, [CELDA.d]),
+      free: 0,
+      grande: CELDA.d,
+      habla: 'celda-d',
+      luces: ['base-1'],
+    },
+    {
+      ...SUELTA,
+      memoria: conMarca(LLENA, DE_D),
+      free: 0,
+      grande: CELDA.c,
+      habla: 'celda-c',
+      luces: [`sigue-${String(CELDA.d)}`, `sigue-${String(CELDA.b)}`],
+    },
+    {
+      ...SUELTA,
+      memoria: devueltas(LIBRES, conMarca(LLENA, DE_D)),
+      free: donde(4),
+      grande: 4,
       habla: 'libres',
-      luces: ['free', 'sigue-0', 'sigue-4', 'sigue-5', 'sigue-6'],
+      luces: ['free', 'sigue-4', 'sigue-5', 'sigue-6'],
+    },
+    {
+      ...SUELTA,
+      memoria: memoria({ b, c, d }, [CELDA.a, ...LIBRES]),
+      free: donde(CELDA.a),
+      grande: CELDA.a,
+      habla: 'celda-a',
+      luces: ['free', `sigue-${String(CELDA.a)}`],
+    },
+  ],
+  'casi-todo-en-uso': [
+    {
+      memoria: LLENA,
+      free: 0,
+      base: [donde(4), donde(CELDA.d)],
+      grande: CELDA.a,
+      habla: 'registros-base',
+      luces: ['base-0', 'base-1'],
+    },
+    {
+      memoria: conMarca(LLENA, [...DE_D, ...LIBRES]),
+      free: 0,
+      base: [donde(4), donde(CELDA.d)],
+      grande: CELDA.d,
+      habla: 'prefijo',
+    },
+    {
+      memoria: devueltas([CELDA.a], LLENA),
+      free: donde(CELDA.a),
+      base: [donde(4), donde(CELDA.d)],
+      grande: CELDA.a,
+      habla: 'libres',
+      luces: ['free'],
+    },
+    {
+      memoria: LLENA.map((palabra, cual) =>
+        cual === CELDA.a ? { decremento: donde(4), direccion: FICHA.a } : palabra,
+      ),
+      free: 0,
+      base: [donde(CELDA.a), donde(CELDA.d)],
+      grande: CELDA.a,
+      habla: 'free',
+      luces: ['base-0', `sigue-${String(CELDA.a)}`],
+    },
+  ],
+  'la-ultima-a-la-primera': [
+    { ...EN_CIRCULO, habla: 'celda-c', luces: [`sigue-${String(CELDA.c)}`] },
+    {
+      ...EN_CIRCULO,
+      base: [donde(CELDA.a), donde(CELDA.a)],
+      grande: CELDA.a,
+      habla: 'registros-base',
+      luces: ['base-1', `sigue-${String(CELDA.a)}`, `sigue-${String(CELDA.b)}`, `sigue-${String(CELDA.c)}`],
+    },
+    {
+      ...EN_CIRCULO,
+      memoria: conMarca(EN_CIRCULO.memoria, [CELDA.a, CELDA.b, CELDA.c]),
+      grande: CELDA.a,
+      habla: 'prefijo',
+      luces: [`sigue-${String(CELDA.c)}`],
+    },
+    {
+      memoria: memoria({}, TODAS),
+      free: donde(CELDA.a),
+      base: [0, 0],
+      grande: CELDA.a,
+      habla: 'libres',
+      luces: ['free', ...TODAS.map((cual) => `sigue-${String(cual)}`)],
     },
   ],
 };
+
 export const estadoDelPaso = pasosDe(PASOS) satisfies EstadoDelPaso<Estado>;
 
 const SUELO = 0.4;
@@ -159,8 +391,9 @@ const CAMPOS = [
 ] as const;
 const ANCHO_DE_LA_PALABRA = 36 * BIT + 3 * ENTRE_CAMPOS;
 
-function palabra({ decremento, direccion, marca = false }: Palabra, luz: Luz): readonly Solido[] {
-  const vale = { prefijo: marca ? 0o4 : 0, decremento, etiqueta: 0, direccion } as const;
+function palabra({ memoria: palabras, grande, cuenta = 0 }: Estado, luz: Luz): readonly Solido[] {
+  const { decremento, direccion, marca = false } = palabras[grande] ?? { decremento: 0, direccion: 0 };
+  const vale = { prefijo: marca ? 0o4 : 0, decremento, etiqueta: cuenta, direccion } as const;
   let desde = 1.9 - ANCHO_DE_LA_PALABRA / 2;
   return [
     caja('palabra', 'palabra', [0, 0, Z.palabra - 0.25], [ANCHO_DE_LA_PALABRA + 5.4, SUELO, 6.7], 'carton', {
@@ -175,7 +408,7 @@ function palabra({ decremento, direccion, marca = false }: Palabra, luz: Luz): r
       'papel',
       {
         ...SUBE,
-        impresos: [letra(enOctal(donde(CELDA.d)), 1.4)],
+        impresos: [letra(enOctal(donde(grande)), 1.4)],
       },
     ),
     ...CAMPOS.flatMap(({ id, bits }): readonly Solido[] => {
@@ -249,7 +482,7 @@ function celdas({ memoria: palabras }: Estado, luz: Luz): readonly Solido[] {
         ...SUBE,
         luz: suya,
         // En una que sobra, la dirección no dice nada.
-        impresos: vale === 0 && id === 'direccion' ? [] : [letra(vale === 0 ? 'NIL' : enOctal(vale), 0.98)],
+        impresos: vale === 0 && id === 'direccion' ? [] : [letra(vale === 0 ? 'NIL' : enOctal(vale), 1)],
       });
     return [
       caja(`celda-${String(cual)}`, pieza, [x, SUELO, Z.celdas], [PASO - 0.25, 0.5, 2.5], 'carton', {
@@ -281,7 +514,7 @@ function celdas({ memoria: palabras }: Estado, luz: Luz): readonly Solido[] {
   });
 }
 
-/** Por detrás, a la siguiente. Por delante, al átomo. */
+/** Por detrás, a la siguiente. Por delante, al átomo, o a la primera celda de otra lista. */
 function hilos({ memoria: palabras, luces = [] }: Estado): readonly Solido[] {
   const luz = (id: string): number => (luces.includes(id) ? 1 : 0);
   const radio = (id: string): number => (luces.includes(id) ? 0.12 : 0.07);
@@ -289,10 +522,8 @@ function hilos({ memoria: palabras, luces = [] }: Estado): readonly Solido[] {
   return palabras.flatMap(({ decremento, direccion }, cual): readonly Solido[] => {
     const [x, pieza] = [xDe(cual), piezaDe(cual)];
     const siguiente = decremento - PRIMERA;
-    const ficha = Object.values(CELDA).find((una) => {
-      const suya = Object.entries(CELDA).find(([, otra]) => otra === una)?.[0];
-      return (suya === 'a' || suya === 'b' || suya === 'c' || suya === 'd') && FICHA[suya] === direccion;
-    });
+    const ficha = FICHAS.find((una) => una.direccion === direccion);
+
     const salto = Math.abs(siguiente - cual);
     return [
       ...(decremento === 0
@@ -305,13 +536,26 @@ function hilos({ memoria: palabras, luces = [] }: Estado): readonly Solido[] {
             { arco: 0.7 + salto * 0.55, radio: radio(`sigue-${String(cual)}`) },
             { luz: luz(`sigue-${String(cual)}`) },
           )),
+      ...(direccion < PRIMERA
+        ? []
+        : flecha(
+            `dentro-${String(cual)}`,
+            pieza,
+            [x + 1.65, y, Z.celdas + 1],
+            [xDe(direccion - PRIMERA) + 0.6, y, Z.celdas + 1.15],
+            {
+              arco: 0.7 + Math.abs(direccion - PRIMERA - cual) * 0.55,
+              radio: radio(`dentro-${String(cual)}`),
+            },
+            { luz: luz(`dentro-${String(cual)}`) },
+          )),
       ...(ficha === undefined
         ? []
         : flecha(
             `atomo-${String(cual)}`,
             pieza,
             [x + 1.65, y, Z.celdas + 1],
-            [xDe(ficha) + 1.2, SUELO + 0.5, Z.fichas - 1.3],
+            [xDe(ficha.sitio) + 1.2, SUELO + 0.5, Z.fichas - 1.3],
             { arco: 0.8, radio: radio(`atomo-${String(cual)}`) },
             { luz: luz(`atomo-${String(cual)}`) },
           )),
@@ -330,7 +574,8 @@ function registros({ free, base, luces = [] }: Estado, luz: Luz): readonly Solid
         luz: luz(pieza),
         impresos: [letra(enOctal(vale), 1.3)],
       }),
-      ...(vale === 0
+      // A la ficha de un átomo no se le pone hilo: pasaría por encima de toda la memoria.
+      ...(vale < PRIMERA
         ? []
         : flecha(
             id,
@@ -365,22 +610,19 @@ function registros({ free, base, luces = [] }: Estado, luz: Luz): readonly Solid
 }
 
 const fichas = (luz: Luz): readonly Solido[] =>
-  Object.entries(CELDA).flatMap(([cual, sitio]): readonly Solido[] => {
-    const direccion = Object.entries(FICHA).find(([otra]) => otra === cual)?.[1] ?? 0;
-    return [
-      caja(`ficha-${cual}`, 'atomos', [xDe(sitio) + 0.4, 0, Z.fichas], [4.6, 0.9, 2.7], 'papel', {
-        aparte: [0, 0.6, 0],
-        turno: 0.6,
-        luz: luz('atomos'),
-        impresos: [letra(cual.toUpperCase(), 2.2, [-1.1, 0]), letra(enOctal(direccion), 0.95, [0.95, 0.2])],
-      }),
-    ];
-  });
+  FICHAS.map(({ cual, sitio, direccion }) =>
+    caja(`ficha-${cual}`, 'atomos', [xDe(sitio) + 0.4, 0, Z.fichas], [4.6, 0.9, 2.7], 'papel', {
+      aparte: [0, 0.6, 0],
+      turno: 0.6,
+      luz: luz('atomos'),
+      impresos: [letra(cual.toUpperCase(), 2.2, [-1.1, 0]), letra(enOctal(direccion), 0.95, [0.95, 0.2])],
+    }),
+  );
 
 function todos(estado: Estado): readonly Solido[] {
   const luz: Luz = (id) => (estado.habla === id ? 1 : 0);
   return [
-    ...palabra(estado.memoria[CELDA.d] ?? { decremento: 0, direccion: 0 }, luz),
+    ...palabra(estado, luz),
     ...registros(estado, luz),
     caja('memoria', null, [0, 0, Z.celdas], [CUANTAS * PASO + 0.6, SUELO, 3], 'carton', { tono: -0.25 }),
     ...celdas(estado, luz),

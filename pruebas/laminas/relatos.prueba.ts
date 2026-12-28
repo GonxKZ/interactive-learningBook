@@ -102,7 +102,6 @@ const SIN_CONTAR = [
   'lam-cuatro-clases-de-memoria-unificada',
   'lam-cuatro-formas-de-esperar',
   'lam-cuatro-genericos-en-memoria',
-  'lam-cuatro-historias',
   'lam-cuatro-palabras-de-constancia',
   'lam-cuatro-procesos-cien-megas',
   'lam-cuatro-regimenes-medidos',

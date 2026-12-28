@@ -8,6 +8,10 @@ const CERROJOS: Cita = { recurso: CRITICA, lugar: 'tabla 2, p. 5' };
 const FOTO: Cita = { recurso: CRITICA, lugar: '§4.2, p. 9' };
 const MEDICOS: Cita = { recurso: PORTS, lugar: 'figura 1, p. 2' };
 const SSI: Cita = { recurso: PORTS, lugar: '§3.3, pp. 4-5' };
+const VIGILANTE: Cita = {
+  recurso: '16_pap_2007_hellerstein_stonebraker_hamilton_architecture_database_system',
+  lugar: '§6.3, p. 83',
+};
 
 const piezas: readonly Pieza[] = [
   {
@@ -104,10 +108,7 @@ const piezas: readonly Pieza[] = [
     porQue:
       'Ninguna soltará nada hasta acabar, y ninguna puede acabar. Alguien tiene que verlo y abortar a una.',
     termino: 'interbloqueo',
-    cita: {
-      recurso: '16_pap_2007_hellerstein_stonebraker_hamilton_architecture_database_system',
-      lugar: '§6.3, p. 83',
-    },
+    cita: VIGILANTE,
   },
   {
     id: 'repetible/final',
@@ -269,19 +270,96 @@ const lamina: Lamina = {
   ],
   recorridos: [
     {
+      id: 'una-detras-de-otra',
+      titulo: 'Una detrás de otra',
+      pasos: [
+        { pieza: 'programas/lecturas', texto: 'Alba lee las dos filas. Hay dos personas de guardia.' },
+        {
+          pieza: 'programas/escrituras',
+          texto: 'Se pone libre y confirma. En las cuatro columnas, su fila se queda vacía.',
+        },
+        {
+          pieza: 'programas/lecturas',
+          texto: 'Bruno empieza ahora. Lee que Alba libra y que solo queda él.',
+        },
+        {
+          pieza: 'repetible/final',
+          texto: 'No cambia nada, y queda Bruno. Los cuatro niveles acaban igual.',
+        },
+      ],
+    },
+    {
+      id: 'la-que-suelta',
+      titulo: 'Soltar el cerrojo en cuanto se ha leído',
+      pasos: [
+        {
+          pieza: 'confirmada/cerrojos',
+          texto: 'Alba lee las dos filas. Mientras lee cada una, tiene puesto su cerrojo.',
+        },
+        {
+          pieza: 'confirmada/cerrojos',
+          texto: 'Los de ella ya están sueltos cuando Bruno pone los suyos y lee lo mismo.',
+        },
+        {
+          pieza: 'confirmada',
+          texto: 'Alba se pone libre. Los cerrojos de Bruno también están sueltos y nadie la para.',
+        },
+        { pieza: 'confirmada/final', texto: 'Bruno hace lo mismo con su fila. No queda nadie.' },
+      ],
+    },
+    {
+      id: 'reservar-las-filas',
+      titulo: 'Reservar las filas al leerlas',
+      pasos: [
+        {
+          pieza: 'confirmada/cerrojos',
+          texto: 'Alba lee las dos filas con cerrojos de escribir, que no admiten a nadie más.',
+        },
+        { pieza: 'confirmada/cerrojos', texto: 'Bruno pide las mismas filas y tiene que esperarla.' },
+        { pieza: 'confirmada', texto: 'Alba se pone libre y confirma. Con eso suelta las dos.' },
+        {
+          pieza: 'confirmada/cerrojos',
+          texto: 'Bruno las coge y lee por primera vez. Alba ya no está de guardia.',
+        },
+        { pieza: 'confirmada/final', texto: 'Él no cambia nada, y queda alguien.' },
+      ],
+    },
+    {
       id: 'la-que-espera',
       titulo: 'Impedirlo esperando',
       pasos: [
-        { pieza: 'programas/lecturas', texto: 'Las dos leen las dos filas.' },
+        { pieza: 'repetible/cerrojos', texto: 'Alba lee las dos filas y deja puestos sus dos cerrojos.' },
         {
           pieza: 'repetible/cerrojos',
-          texto: 'En cada fila quedan dos cerrojos de lectura, uno de cada una.',
+          texto: 'Bruno hace lo mismo. En cada fila hay dos cerrojos de lectura, uno de cada una.',
         },
         {
           pieza: 'repetible/espera',
-          texto: 'Ninguna puede escribir hasta que la otra acabe. Se esperan en círculo.',
+          texto: 'Alba quiere escribir en su fila y tiene que esperar a que Bruno acabe.',
         },
-        { pieza: 'repetible/final', texto: 'Se aborta a una, y la otra termina.' },
+        {
+          pieza: 'repetible/espera',
+          texto: 'Bruno quiere escribir en la suya y tiene que esperar a Alba. Ya no puede seguir ninguno.',
+        },
+        {
+          pieza: 'repetible/final',
+          texto: 'La base de datos aborta a Bruno, se sueltan sus cerrojos y Alba escribe.',
+        },
+      ],
+    },
+    {
+      id: 'bruno-otra-vez',
+      titulo: 'Bruno lo intenta otra vez',
+      pasos: [
+        {
+          pieza: 'programas',
+          texto: 'En los dos niveles que han parado a Bruno, Alba libra y a él le llega un error.',
+        },
+        {
+          pieza: 'programas/lecturas',
+          texto: 'Empieza de nuevo por el principio. Lee las dos filas y ya solo está la suya.',
+        },
+        { pieza: 'serializable/final', texto: 'No cambia nada, confirma y se queda de guardia.' },
       ],
     },
     {
@@ -292,12 +370,34 @@ const lamina: Lamina = {
           pieza: 'instantanea/fotos',
           texto: 'Cada una decide con su foto, en la que hay dos personas de guardia.',
         },
-        { pieza: 'programas/escrituras', texto: 'Escriben en filas distintas.' },
         {
           pieza: 'instantanea/comprobacion',
-          texto: 'Al confirmar solo se compara lo escrito, y no coincide nada.',
+          texto: 'Cada una cambia su fila y se guarda el cambio aparte. Nadie más lo ve todavía.',
+        },
+        {
+          pieza: 'instantanea/comprobacion',
+          texto: 'Al confirmar se compara lo que han escrito. Son dos filas distintas.',
         },
         { pieza: 'instantanea/final', texto: 'Las dos confirman y no queda nadie.' },
+      ],
+    },
+    {
+      id: 'la-misma-fila',
+      titulo: 'Obligarlas a escribir en la misma fila',
+      pasos: [
+        {
+          pieza: 'instantanea/comprobacion',
+          texto: 'Se añade una fila con cuántas personas quedan. Las dos leen que son dos.',
+        },
+        {
+          pieza: 'instantanea/comprobacion',
+          texto: 'Quien libra tiene que cambiar también esa fila, así que las dos escriben en ella.',
+        },
+        {
+          pieza: 'instantanea/comprobacion',
+          texto: 'Alba confirma primero y la fila pasa a decir uno. Bruno ha escrito en la misma.',
+        },
+        { pieza: 'instantanea/final', texto: 'Se le aborta, y queda de guardia.' },
       ],
     },
     {
@@ -307,18 +407,46 @@ const lamina: Lamina = {
         { pieza: 'serializable/apuntes', texto: 'Las dos leen de su foto, y queda apuntado qué han leído.' },
         {
           pieza: 'serializable/flechas',
-          texto:
-            'Alba escribe en la fila que Bruno había leído. Primera flecha. Bruno va a escribir en la que había leído Alba. Segunda.',
+          texto: 'Alba escribe en su fila, que Bruno había leído. Él tendría que ir antes que ella.',
         },
-        { pieza: 'serializable/final', texto: 'A Bruno se le aborta antes de que termine de escribir.' },
+        {
+          pieza: 'serializable/flechas',
+          texto: 'Bruno escribe en la suya, que había leído Alba. Ahora ella tendría que ir antes que él.',
+        },
+        {
+          pieza: 'serializable/final',
+          texto: 'No hay ningún orden que valga. Se aborta a Bruno y queda de guardia.',
+        },
+      ],
+    },
+    {
+      id: 'bruno-solo-mira',
+      titulo: 'Bruno solo mira quién hay',
+      pasos: [
+        {
+          pieza: 'programas/lecturas',
+          texto: 'Bruno abre la lista de guardias y no va a cambiar nada. Lee las dos filas.',
+        },
+        {
+          pieza: 'repetible/espera',
+          texto: 'Con cerrojos, Alba no puede ponerse libre hasta que él cierre su transacción.',
+        },
+        {
+          pieza: 'serializable/flechas',
+          texto: 'Con apuntes ya lo ha hecho. Sale una flecha y no vuelve ninguna.',
+        },
+        {
+          pieza: 'repetible/final',
+          texto: 'Bruno acaba, y entonces escribe Alba también en la columna de los cerrojos.',
+        },
       ],
     },
   ],
   omite: [
-    'Los reintentos. En los dos niveles que abortan a Bruno, la aplicación lo normal es que lo intente otra vez, y entonces lee que Alba ya está libre.',
     'El bloqueo en dos fases con cerrojos también en las búsquedas. Con estas dos filas, que ya existen, hace lo mismo que la lectura repetible.',
+    'Que con serializable cada transacción también apunta que ha leído su propia fila. Nadie más escribe en ella, y ese apunte no cambia nada.',
   ],
-  fuentes: [CERROJOS, FOTO, MEDICOS, SSI],
+  fuentes: [CERROJOS, FOTO, MEDICOS, SSI, VIGILANTE],
 };
 
 export default lamina;

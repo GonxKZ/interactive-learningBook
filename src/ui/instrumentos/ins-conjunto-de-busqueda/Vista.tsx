@@ -91,9 +91,7 @@ function loQueDiceLaBarrera(estado: Props['estado']): string {
   const cierra = laBarrera(estado);
   if (cierra === undefined) return '¿Se mira también por el argumento?';
   if (cierra !== null) return POR_QUE[cierra];
-  return estado.programa.argumento === 'entero'
-    ? 'Un `int` no es de ningún espacio.'
-    : 'Se mira también en `geo`.';
+  return estado.programa.argumento === 'entero' ? 'Un `int` no es de ningún espacio.' : 'Se mira en `geo`.';
 }
 
 function PorElArgumento(props: Comun) {

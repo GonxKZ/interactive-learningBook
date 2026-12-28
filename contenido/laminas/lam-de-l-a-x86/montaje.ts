@@ -70,7 +70,9 @@ export const estadoDelPaso = pasosDe(PASOS) satisfies EstadoDelPaso<Estado>;
 
 const CLARO = 0.35;
 const SUELO = 0.4;
-const CUERPO = 1.5;
+const CUERPO = 1.6;
+/** La línea en L es lo que queda más lejos, y necesita más letra para leerse igual. */
+const DE_LINEA = 1.75;
 /** Lo que ocupa una letra a lo ancho. */
 const LETRA = CUERPO * 0.45;
 const RENGLON = 2.1;
@@ -86,6 +88,8 @@ interface Tarjeta {
   readonly x: number;
   readonly ancho: number;
   readonly renglon: number;
+  /** Lo que se corre la letra, si por el medio pasa un hilo. */
+  readonly corre?: number;
 }
 interface Mesa {
   readonly id: string;
@@ -147,6 +151,7 @@ const MESAS: readonly Mesa[] = [
         x: CUENTA + (i * COLUMNAS.cuenta) / 2,
         ancho: COLUMNAS.cuenta / 2,
         renglon: 0,
+        corre: i === 0 ? -0.8 : 0.8,
       })),
       {
         id: 'intrinseca/0',
@@ -304,7 +309,7 @@ function mesa(una: Mesa, turno: number, { hechas, mira = [] }: Estado): readonly
           {
             ...mas,
             luz: mira.includes(tarjeta.id) || mira.includes(tarjeta.pieza) ? 1 : 0,
-            impresos: [letra(tarjeta.texto, CUERPO)],
+            impresos: [letra(tarjeta.texto, CUERPO, [tarjeta.corre ?? 0, 0])],
           },
         ),
       ),
@@ -319,14 +324,14 @@ const HOJAS = [NODO_X - COLUMNAS.cuenta / 4, NODO_X + COLUMNAS.cuenta / 4] as co
 
 const LINEA_Z = ARRIBA_Z + MARGEN + ROTULO + RENGLON / 2;
 const PALABRAS = [
-  { id: 'texto/devuelve', texto: 'devuelve', ancho: 6.4 },
+  { id: 'texto/devuelve', texto: 'devuelve', ancho: 7 },
   { id: 'texto/n-0', texto: 'n', ancho: 2 },
   { id: 'texto/*', texto: '*', ancho: 2 },
   { id: 'texto/n-1', texto: 'n', ancho: 2 },
   { id: 'texto/;', texto: ';', ancho: 1.6 },
 ] as const;
 /** El `*` de la línea, justo encima del suyo en el árbol. */
-const LINEA_X = NODO_X - 9.4;
+const LINEA_X = NODO_X - 10;
 const palabraX = (i: number): number =>
   LINEA_X + PALABRAS.slice(0, i).reduce((suma, { ancho }) => suma + ancho, 0) + (PALABRAS[i]?.ancho ?? 0) / 2;
 const ANCHO_DE_LINEA = PALABRAS.reduce((suma, { ancho }) => suma + ancho, 0);
@@ -350,13 +355,13 @@ function arriba({ hechas, mira = [] }: Estado): readonly Solido[] {
       [LINEA_X + de('en L') / 2, SUELO, ARRIBA_Z + MARGEN + ROTULO / 2 - 0.1],
       [de('en L'), 0.1, ROTULO - 0.2],
       'carton',
-      { ...linea, tono: CLARO, impresos: [letra('en L', CUERPO)] },
+      { ...linea, tono: CLARO, impresos: [letra('en L', DE_LINEA, [0, -0.18])] },
     ),
     ...PALABRAS.map(({ id, texto, ancho }, i) =>
       caja(id, 'texto', [palabraX(i), SUELO, LINEA_Z], [ancho - 0.1, ALTO, RENGLON - 0.2], 'papel', {
         ...linea,
         luz: luz(id, 'texto'),
-        impresos: [letra(texto, CUERPO)],
+        impresos: [letra(texto, DE_LINEA)],
       }),
     ),
     ...(hechas.includes('nodo-producto')
@@ -449,7 +454,7 @@ const HILOS: readonly Hilo[] = [
     // Entre las dos hojas y entre las dos lecturas, que ahí no hay letra.
     id: 'nodo-intrinseca',
     puntos: [[NODO_X, 1, NODO_Z + 1.2], corrido(sitioDe('intrinseca/0'), 0, -0.9)],
-    arco: 1,
+    arco: 0.5,
   },
   {
     // Por el hueco de arriba, y baja derecho para no pasar por encima del rótulo.

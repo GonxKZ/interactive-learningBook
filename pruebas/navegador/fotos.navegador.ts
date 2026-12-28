@@ -49,6 +49,8 @@ async function juntar(browser: Browser, fotos: readonly Foto[], archivo: string)
       body { display: grid; grid-template-columns: repeat(4, max-content); gap: 12px; inline-size: max-content;
         margin: 0; padding: 8px; background: #d8d4cc; color: #a00; font: 14px sans-serif }
       figure { margin: 0 } img { display: block }
+      /* Un título largo se dobla: si ensanchara su columna, encogería todas las fotos. */
+      figcaption { inline-size: 0; min-inline-size: 100% }
     </style>
     ${fotos.map(({ png }) => `<figure><figcaption></figcaption><img src="data:image/png;base64,${png.toString('base64')}"></figure>`).join('')}`);
   await mesa.locator('figcaption').evaluateAll(

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  acabaEn,
   anchoDe,
   buferDe,
   buferesDe,
@@ -115,6 +116,43 @@ describe('llevar sin calcular', () => {
       { arranque: 100, viaje: 50 },
       { arranque: 100, viaje: 83 },
     ]);
+  });
+});
+
+describe('lo que ya ha pasado', () => {
+  const cadaCosa = { tipo: 'copiar' } as const;
+  const espera = { tipo: 'esperar' } as const;
+
+  it('se apunta cada envío al salir, con lo que va a durar', () => {
+    const uno = hacer(con({ calculo: null }), cadaCosa);
+    expect(uno.envios).toEqual([{ lote: 1, empezo: 0, viaja: 100, acaba: 183 }]);
+    expect(uno.calculos).toEqual([]);
+    // Al llegar no cambia: ya se sabía cuándo iba a ser.
+    expect(hacer(uno, espera).envios).toEqual(uno.envios);
+  });
+
+  it('quedan los envíos y los cálculos, cada uno en su orden', () => {
+    const final = hacer(
+      con({ total: 2600, solapar: true }),
+      ...historia(con({ total: 2600, solapar: true })).map(({ accion }): Accion => ({
+        tipo: accion === 'copiar' ? 'copiar' : accion === 'calcular' ? 'calcular' : 'esperar',
+      })),
+    );
+    expect(final.envios).toEqual([
+      { lote: 1, empezo: 0, viaja: 100, acaba: 183 },
+      { lote: 2, empezo: 183, viaja: 283, acaba: 366 },
+    ]);
+    expect(final.calculos).toEqual([
+      { lote: 1, empezo: 183, acaba: 313 },
+      { lote: 2, empezo: 366, acaba: 496 },
+    ]);
+  });
+
+  it('se sabe de antemano cuándo se acaba, si nadie se entretiene', () => {
+    for (const solapar of [false, true]) {
+      const partida = con({ solapar });
+      expect(acabaEn(partida.configuracion)).toBe(duracion(partida));
+    }
   });
 });
 

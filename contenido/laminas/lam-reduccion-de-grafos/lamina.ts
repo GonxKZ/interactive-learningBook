@@ -3,7 +3,7 @@ import type { Lamina } from '#dominio/anatomia/lamina.ts';
 const LIBRO = '09-1987-peyton-jones-implementation-of-functional-programming-languages';
 const compartir = { recurso: LIBRO, lugar: '§12.1.1, p. 208' };
 const escribir = { recurso: LIBRO, lugar: '§12.1.2, p. 209' };
-const indireccion = { recurso: LIBRO, lugar: '§12.4, pp. 214 y 215' };
+const indireccion = { recurso: LIBRO, lugar: '§12.4.2, pp. 215 y 216' };
 
 const lamina: Lamina = {
   id: 'lam-reduccion-de-grafos',
@@ -78,9 +78,10 @@ const lamina: Lamina = {
       nombre: 'Una indirección',
       ingles: 'indirection',
       categoria: 'ilustracion',
-      queEs: 'Un nodo que solo dice «lo que buscas está allí».',
+      queEs:
+        'Un nodo que solo dice «lo que buscas está allí». La deja `primero(2 * 8, 5)`, que da su primer argumento sin mirarlo.',
       porQue:
-        'Hace falta cuando el resultado es otro nodo que ya existía. Copiarlo haría que se calculara dos veces.',
+        'Ese argumento ya tenía su nodo, con la cuenta sin hacer. Al copiarlo habría dos, y se podría multiplicar dos veces.',
       cita: indireccion,
     },
   ],

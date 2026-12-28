@@ -1,0 +1,36 @@
+{
+  "id": "orden-de-evaluacion/lineas-del-instrumento",
+  "huella": "0cc71ef6d04192bfc9086b311f4c891393d491a937991c9778f05df99be554ee",
+  "huellas": {
+    "manifiesto": "4d2618f9b88a464ac433d31d38ac920c75e65034f2f94e7525546d848f18ba32",
+    "archivos": [
+      {
+        "nombre": "lineas.cpp",
+        "huella": "1489f36f5aeb2b90cb4822f128f634c664438049c48036791c6fa30697621e07"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-25T06:28:20.556Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "cpp14",
+      "orden": "for c in g++ clang++; do $c -std=c++14 -w lineas.cpp -o p && ./p | sed \"s/^/$c /\"; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "g++ dos-incrementos: 3 3\ng++ dos-recursos: no se pierde nada\ng++ puntos: 110\ng++ casilla: {0: 0}\ng++ tres-llamadas: a b c = 14\ng++ suma-numeros: a b\ng++ suma-clase: b a\ng++ desplaza-numeros: a b\ng++ desplaza-clase: a b\ng++ asigna-numeros: a b\ng++ asigna-clase: a b\ng++ argumentos-numeros: b a\ng++ argumentos-clase: b a\ng++ y-numeros: a b\ng++ y-clase: a b\ng++ coma-numeros: a b\ng++ coma-clase: a b\nclang++ dos-incrementos: 2 3\nclang++ dos-recursos: no se pierde nada\nclang++ puntos: 101\nclang++ casilla: {0: 0}\nclang++ tres-llamadas: a b c = 14\nclang++ suma-numeros: a b\nclang++ suma-clase: a b\nclang++ desplaza-numeros: a b\nclang++ desplaza-clase: a b\nclang++ asigna-numeros: b a\nclang++ asigna-clase: b a\nclang++ argumentos-numeros: a b\nclang++ argumentos-clase: a b\nclang++ y-numeros: a b\nclang++ y-clase: a b\nclang++ coma-numeros: a b\nclang++ coma-clase: a b\n",
+      "errores": ""
+    },
+    {
+      "id": "cpp17",
+      "orden": "for c in g++ clang++; do $c -std=c++17 -w lineas.cpp -o p && ./p | sed \"s/^/$c /\"; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "g++ dos-incrementos: 3 3\ng++ dos-recursos: no se pierde nada\ng++ puntos: 110\ng++ casilla: {0: 0}\ng++ tres-llamadas: a b c = 14\ng++ suma-numeros: a b\ng++ suma-clase: b a\ng++ desplaza-numeros: a b\ng++ desplaza-clase: a b\ng++ asigna-numeros: b a\ng++ asigna-clase: b a\ng++ argumentos-numeros: b a\ng++ argumentos-clase: b a\ng++ y-numeros: a b\ng++ y-clase: a b\ng++ coma-numeros: a b\ng++ coma-clase: a b\nclang++ dos-incrementos: 2 3\nclang++ dos-recursos: no se pierde nada\nclang++ puntos: 101\nclang++ casilla: {0: 0}\nclang++ tres-llamadas: a b c = 14\nclang++ suma-numeros: a b\nclang++ suma-clase: a b\nclang++ desplaza-numeros: a b\nclang++ desplaza-clase: a b\nclang++ asigna-numeros: b a\nclang++ asigna-clase: b a\nclang++ argumentos-numeros: a b\nclang++ argumentos-clase: a b\nclang++ y-numeros: a b\nclang++ y-clase: a b\nclang++ coma-numeros: a b\nclang++ coma-clase: a b\n",
+      "errores": ""
+    }
+  ]
+}

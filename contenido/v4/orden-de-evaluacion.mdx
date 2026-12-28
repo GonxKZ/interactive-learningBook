@@ -29,6 +29,8 @@ Es fácil sacar de ahí más de lo que hay. Que el producto se haga antes que la
 
 GCC ha empezado por `c`. La cuenta sale bien en los dos, porque el árbol es el mismo y cada operación ha esperado a sus dos operandos. El orden en que se preparan esos operandos es otra cosa, y casi siempre está sin decidir <F id="07-spec-2023-wg21-cpp23-n4950" en="§6.9.1, párr. 10" />.
 
+<Instrumento id="ins-ordenes-posibles" escena="tres-llamadas" />
+
 Con enteros, los mismos dos compiladores coinciden:
 
 <Salida ejemplo="orden-de-evaluacion/arbol" paso="enteros" />
@@ -121,6 +123,8 @@ La norma lo explica con una relación entre dos evaluaciones del mismo hilo. Si 
 
 Lo que manda por defecto es lo último. Salvo que una regla diga otra cosa, los operandos de un operador están <Define id="evaluacion-sin-secuenciar">sin secuenciar</Define> entre ellos <F id="07-spec-2023-wg21-cpp23-n4950" en="§6.9.1, párr. 10" />. Las llamadas a funciones se libran de lo peor, porque hay una regla que las protege. Mientras se ejecuta una función no se cuela dentro nada de lo que hay fuera <F id="07-spec-2023-wg21-cpp23-n4950" en="§6.9.1, párr. 11" />.
 
+<Instrumento id="ins-ordenes-posibles" escena="puntos-y-premio" />
+
 La diferencia entre la segunda fila y la tercera es la más importante de la tabla. En `puntos + premio()` hay dos respuestas posibles, 101 y 110, y el programa da una de las dos. Con la tercera no hay lista de respuestas.
 
 ### Donde todo queda terminado
@@ -205,6 +209,8 @@ La asignación va al contrario que todo lo demás, y es la que resuelve la duda 
 
 <Codigo ejemplo="orden-de-evaluacion/mapa" archivo="mapa.cpp" resalta="6" />
 
+<Instrumento id="ins-ordenes-posibles" escena="una-casilla" />
+
 <Salida ejemplo="orden-de-evaluacion/mapa" paso="ejecutar" />
 
 El tamaño se mira cuando el mapa aún está vacío, y se guarda un 0. Con el orden contrario se habría creado la casilla antes de contar, y habría un 1.
@@ -235,6 +241,8 @@ Que cada argumento vaya entero también cambia lo que se puede escribir. Este pa
 
 <Salida ejemplo="orden-de-evaluacion/incrementos" paso="ejecutar" />
 
+<Instrumento id="ins-ordenes-posibles" escena="dos-incrementos" />
+
 Hasta C++14 era tan indefinido como la suma de antes. Desde C++17 hay dos respuestas posibles, «2 3» si va primero el de la izquierda y «3 2» si va primero el de la derecha. «3 3» no es ninguna de las dos. Para que salga hay que hacer los dos incrementos y copiar `i` después, es decir, mezclar dos argumentos, que es lo que la regla prohíbe.
 
 <Epi c="observacion">GCC 15.2 lo hace.</Epi> Si la misma llamada se calcula al compilar, contesta 2 y 3, así que ni él está de acuerdo consigo mismo:
@@ -247,7 +255,7 @@ Que algo esté escrito en la norma no asegura que el compilador lo cumpla. Dos `
 
 Mezclar los argumentos tenía otro peligro. Hasta C++14 estaba permitido <F id="07-spec-2014-wg21-cpp14-n4296" en="§5.2.2, párr. 8" />, y en `f(std::unique_ptr<A>(new A), g())` cabía hacer el `new`, después `g()` y solo al final dárselo a su dueño. Si `g` lanzaba una excepción, el objeto se quedaba sin nadie que lo liberara. Las guías siguen aconsejando no pedir dos recursos en la misma sentencia <F id="07-guide-2026-isocpp-core-guidelines" en="R.13" />.
 
-<Instrumento id="ins-ordenes-posibles" />
+<Instrumento id="ins-ordenes-posibles" escena="dos-recursos" />
 
 ### Los que lo han fijado
 
@@ -446,9 +454,9 @@ También valdría `std::cout << siguiente() << " y " << siguiente()`, desde C++1
 
 <Ejercicio id="buscar-dos-resultados" titulo="Una expresión con dos resultados" tipo="instrumento">
 
-En el instrumento, escribe una expresión con dos llamadas y busca una en la que GCC y Clang den lo mismo aunque la norma admita dos órdenes. Después cámbiala lo menos posible para que den distinto. ¿Qué pasa si las llamadas van en los dos lados de un `<<`?
+En el instrumento, monta una línea con dos llamadas y busca una en la que GCC y Clang den lo mismo aunque la norma admita dos órdenes. Después cámbiala lo menos posible para que den distinto. ¿Qué pasa si las llamadas van en los dos lados de un `<<`?
 
-<Instrumento id="ins-ordenes-posibles" />
+<Instrumento id="ins-ordenes-posibles" escena="dos-llamadas" />
 
 <Pista>
 
@@ -461,6 +469,8 @@ El tipo de los operandos cuenta. Prueba con enteros y con una clase.
 `a() + b()` con enteros da «a b» en los dos. Con una clase que tenga su `operator+`, GCC da «b a». También cambia si se convierte en una llamada, `f(a(), b())`.
 
 En los dos lados de un `<<` solo hay un orden admitido, el de la izquierda primero, y los dos compiladores lo siguen.
+
+Con `a() = b()` se ve cambiar de orden a un mismo compilador. GCC da «a b» con las reglas de C++14 y «b a» con las de C++17, que ya no le dejan elegir.
 
 Que los dos compiladores coincidan no demuestra que el orden esté garantizado.
 

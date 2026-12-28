@@ -12,7 +12,7 @@ import {
 import type { Estado, Registro } from './maquina.ts';
 import { PETICIONES, describirPaso, enHexadecimal, enTexto } from './textos.ts';
 
-export const PRIMER_NIVEL = ['programa', 'procesador', 'nucleo', 'memoria', 'pantalla'] as const;
+export const PRIMER_NIVEL = ['programa', 'procesador', 'nucleo', 'pantalla'] as const;
 
 const idDe = (registro: Registro): string => `registro-${registro}`;
 
@@ -226,7 +226,7 @@ function decirProcesador({ estrellado, terminado, nivel }: Estado): string {
   return `ejecuta el ${nivel === 0 ? 'núcleo' : 'programa'}`;
 }
 
-function examinarDePrimerNivel(estado: Estado, id: string): PiezaViva | null {
+function examinarLoDemas(estado: Estado, id: string): PiezaViva | null {
   const { tarea, estrellado, pantalla } = estado;
   const comun = { id, padre: null, partes: [], relaciones: [] };
   switch (id) {
@@ -237,6 +237,7 @@ function examinarDePrimerNivel(estado: Estado, id: string): PiezaViva | null {
         valor: decirPrograma(estado),
         explicacion:
           'Prepara los registros, cruza y espera. La respuesta la mira la función de la biblioteca.',
+        partes: ['memoria'],
         relaciones:
           tarea === null
             ? []
@@ -265,6 +266,7 @@ function examinarDePrimerNivel(estado: Estado, id: string): PiezaViva | null {
     case 'memoria':
       return {
         ...comun,
+        padre: 'programa',
         nombre: 'Memoria del programa',
         valor: `${BYTES_DEL_PROGRAMA.length} bytes con algo escrito`,
         explicacion: `A partir de ${enHexadecimal(DEL_TEXTO)} hay ${mostrar(BYTES_DEL_PROGRAMA)}. Son dos textos seguidos, y nada marca dónde acaba el primero. El resto de la página son ceros.`,
@@ -296,12 +298,13 @@ export function examinar(estado: Estado, id: string): PiezaViva | null {
   }
   const registro = REGISTROS.find((candidato) => idDe(candidato) === id);
   if (registro !== undefined) return examinarRegistro(estado, registro);
-  return examinarDePrimerNivel(estado, id) ?? examinarParteDelNucleo(estado, id);
+  return examinarLoDemas(estado, id) ?? examinarParteDelNucleo(estado, id);
 }
 
 /** Todas las piezas que puede haber, existan o no en este instante. */
 export const TODAS: readonly string[] = [
   ...PRIMER_NIVEL,
+  'memoria',
   'procesador/nivel',
   ...REGISTROS.map(idDe),
   ...PARTES_DEL_NUCLEO,

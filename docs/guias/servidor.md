@@ -11,6 +11,11 @@ BIBLIOTECA_RAIZ=/no/existe pnpm build   # como lo ve quien no tiene la bibliotec
 
 Los documentos están en `/documentos/`, con la misma ruta que en la biblioteca. `/biblioteca/<obra>/` es otra cosa: la página del libro que habla de la obra.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../diagramas/servidor-oscuro.svg">
+  <img src="../diagramas/servidor.svg" alt="Qué mira el servidor local antes de contestar. Primero, que la petición venga de esta máquina, con el nombre de esta máquina y desde una página del libro. Después, si pide una página, la entrega. Si pide un documento, solo lo entrega si su ruta es la de una obra del catálogo." width="838">
+</picture>
+
 ## Lo que se comprueba antes
 
 `pnpm build`, `pnpm dev` y `pnpm servir` empiezan igual. Buscan la biblioteca y, si está:

@@ -27,6 +27,8 @@ Hay dos maneras de recibir sin copiar que existen desde siempre, y a cada una se
 
 <Codigo ejemplo="reenvio-perfecto/intentos" archivo="intentos.cpp" resalta="4-5,7-8,10-11,15-16,19,22" />
 
+<Instrumento id="ins-colapsador-de-referencias" escena="quien-acepta-un-temporal" />
+
 Con `T&` se puede subir la nota, y no se le puede dar un temporal, como el texto de la línea 19:
 
 <Salida ejemplo="reenvio-perfecto/intentos" paso="temporal-clang" />
@@ -86,7 +88,7 @@ Con que haya un `&` en la pareja, el resultado es `&`. Para que salga `&&` tiene
 
 Con esta regla y la anterior se explica la tabla de antes. La deducción pone el `&` dentro de `T`, y al juntarlo con el `&&` del parámetro queda una referencia corriente a la variable.
 
-<Instrumento id="ins-colapsador-de-referencias" />
+<Instrumento id="ins-colapsador-de-referencias" escena="una-variable-y-un-temporal" />
 
 ## Los que se le parecen
 
@@ -143,6 +145,8 @@ La variable se copia, que es lo que tiene que pasar. El temporal de la línea 19
 
 Recibir por `T&&` y entregar con `std::forward<T>` es lo que se llama <Define id="reenvio-perfecto">reenvío perfecto</Define>.
 
+<Instrumento id="ins-colapsador-de-referencias" escena="entregarla-por-su-nombre" />
+
 La `T` hay que escribirla siempre. Sin ella no compila:
 
 <Salida ejemplo="reenvio-perfecto/forward" paso="sin-t-clang" />
@@ -180,6 +184,8 @@ Sin optimizar, los dos mostradores tienen las mismas instrucciones y se distingu
 
 Quien escribe `apuntar_mal(ana)` no ha dado permiso para vaciar nada. Lo ha dado la función por su cuenta, y `ana` se ha quedado sin letras. Desde fuera, las dos llamadas se escriben igual.
 
+<Instrumento id="ins-colapsador-de-referencias" escena="la-maleta-de-otro" />
+
 <Comparativa titulo="Cómo se pasa cada parámetro la última vez que se usa">
 
 | El parámetro es | Se pasa así | Con lo otro |
@@ -190,6 +196,8 @@ Quien escribe `apuntar_mal(ana)` no ha dado permiso para vaciar nada. Lo ha dado
 | `Maleta const&` | `x` | `std::move` no sirve de nada, porque una constante se copia igual |
 
 </Comparativa>
+
+<Instrumento id="ins-colapsador-de-referencias" escena="elige-tu" />
 
 En una lambda con `auto&&` no hay ninguna `T` que escribir, y se usa `decltype`:
 

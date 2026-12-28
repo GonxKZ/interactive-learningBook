@@ -160,6 +160,12 @@ describe('lo que se puede tocar', () => {
     expect(necesitan).toEqual(['gshare', 'perceptron']);
   });
 
+  it('donde hay un salto C, lo primero que se dice es cómo le va con él', () => {
+    const estado = abrir('solo-si-son-distintos', 80);
+    expect(valor(estado, 'gshare')).toBe('falla 0 de los últimos 8 saltos C, y entre todos, 12 de 24');
+    expect(valor(estado, 'siempre-si')).toBe('falla 6 de los últimos 8 saltos C, y entre todos, 12 de 24');
+  });
+
   it('una tira larga se resume', () => {
     expect(valor(abrir('solo-si-son-distintos'), 'tira')).toBe('240 saltos, van 0 de 240');
   });

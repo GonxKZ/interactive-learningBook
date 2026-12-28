@@ -1,7 +1,7 @@
 /**
  * Lo que se exige a la `Vista` de una mesa, sin abrir un navegador: se dibuja en los estados de sus escenas y
  * se compara lo dibujado con lo que declara el motor. Pasa por todas las vistas registradas desde
- * `pruebas/laboratorio/vistas.prueba.ts`, sin que su autor tenga que pedir nada.
+ * `pruebas/laboratorio/cada-dibujo.ts`, sin que su autor tenga que pedir nada.
  *
  * Que nada se pise, se corte o quede tapado solo se sabe midiendo, y eso se mira en Chrome.
  */

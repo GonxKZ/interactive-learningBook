@@ -86,9 +86,9 @@ export async function abrirElLibro(
 }
 
 /**
- * Láminas mal repartidas entre las páginas. El dibujo y su tira van juntos y enteros en una. El título, la pregunta y el
- * pie son texto y pueden seguir en la siguiente. No queda ninguna página en blanco, ni papel sin nada encima, y la letra
- * del dibujo se puede leer también a media página. Se ejecuta dentro de la página.
+ * Láminas mal repartidas entre las páginas. El dibujo y su tira van enteros, y en la misma si la ventana no es baja. El
+ * título, la pregunta y el pie son texto y pueden seguir en la siguiente. No queda ninguna página en blanco, ni papel sin
+ * nada encima, y la letra del dibujo se puede leer también a media página. Se ejecuta dentro de la página.
  */
 export function laminasQueNoCaben(): readonly string[] {
   const MARGEN = 1;
@@ -106,6 +106,8 @@ export function laminasQueNoCaben(): readonly string[] {
   const paginaDe = ({ left, width }: DOMRect): number =>
     Math.floor((left + width / 2 - izquierda) / entrePaginas);
   const px = (medida: number): string => `${Math.round(medida)} px`;
+  /** En ella el dibujo y su tira no caben juntos. Es la misma consulta con la que `banco.css` los separa. */
+  const esBaja = matchMedia('(max-height: 26rem)').matches;
 
   /** Cómo de alta es la letra en pantalla. La de un SVG crece y encoge con él, y si se estrecha no cambia de alto. */
   const letraDe = (elemento: Element): number => {
@@ -172,11 +174,17 @@ export function laminasQueNoCaben(): readonly string[] {
         else if (sobra > MARGEN) defectos.push(`${que} se sale ${px(sobra)} por debajo de la página`);
       }
     }
-    // En una ventana muy baja no caben juntos, y el banco los separa a propósito.
     const [suCaja] = vistos.findLast((uno) => uno.matches('.banco__dibujo'))?.getClientRects() ?? [];
     const [suTira] = vistos.find((uno) => uno.matches('.tira'))?.getClientRects() ?? [];
-    if (suTira !== undefined && suCaja !== undefined && paginaDe(suTira) !== paginaDe(suCaja))
-      defectos.push('el dibujo y su tira están en páginas distintas');
+    const separados = suTira !== undefined && suCaja !== undefined && paginaDe(suTira) !== paginaDe(suCaja);
+    if (separados && !esBaja) defectos.push('el dibujo y su tira están en páginas distintas');
+    // De dos historias, cada dibujo lleva encima cuál es.
+    for (const historia of vistos.filter((uno) => uno.matches('.banco__historia'))) {
+      const [rotulo] = historia.querySelector('.banco__rotulo')?.getClientRects() ?? [];
+      const [dibujo] = historia.querySelector('.banco__dibujo')?.getClientRects() ?? [];
+      if (rotulo !== undefined && dibujo !== undefined && paginaDe(rotulo) !== paginaDe(dibujo))
+        defectos.push('un dibujo y su rótulo están en páginas distintas');
+    }
     // Un título y una frase no se quedan solos: el dibujo les deja sitio, salvo que la ventana sea baja.
     const cabeza = vistos.find((uno) => uno.matches('.banco[data-breve] > .banco__cabeza'));
     if (cabeza !== undefined && getComputedStyle(cabeza).breakAfter === 'avoid' && suCaja !== undefined) {

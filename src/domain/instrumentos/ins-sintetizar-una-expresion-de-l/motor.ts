@@ -36,7 +36,9 @@ export interface Estado extends Omit<Configuracion, 'ejemplos'> {
   readonly acabado: boolean;
 }
 
-export type Accion = { readonly tipo: 'sigue' } | { readonly tipo: 'ejemplo'; readonly x: number };
+export type Accion = { readonly tipo: 'sigue' } | { readonly tipo: 'ejemplo' | 'quita'; readonly x: number };
+
+type PorQueNo = 'repetido' | 'fuera' | 'no-esta' | 'es-el-unico';
 
 export type Suceso = (
   | { readonly tipo: 'descarta'; readonly cuantas: number; readonly ultima: string }
@@ -58,7 +60,8 @@ export type Suceso = (
       readonly sale: number;
       readonly tira: string | null;
     }
-  | { readonly tipo: 'no-sirve'; readonly motivo: 'repetido' | 'fuera' }
+  | { readonly tipo: 'ejemplo-menos'; readonly x: number }
+  | { readonly tipo: 'no-sirve'; readonly motivo: PorQueNo }
   | { readonly tipo: 'nada-que-hacer' }
 ) & { readonly piezas: readonly IdPieza[] };
 
@@ -218,6 +221,23 @@ function comprobar(antes: Estado, encontrada: Expresion): Transicion<Estado, Suc
   };
 }
 
+/** Sin él, alguna de las que se descartaron podría valer: se vuelve a la primera. */
+function quitar(antes: Estado, x: number): Transicion<Estado, Suceso> {
+  const ejemplos = antes.ejemplos.filter((ejemplo) => ejemplo.x !== x);
+  const motivo = ejemplos.length === antes.ejemplos.length ? 'no-esta' : 'es-el-unico';
+  if (motivo === 'no-esta' || ejemplos.length === 0)
+    return { estado: antes, sucesos: [{ tipo: 'no-sirve', motivo, piezas: ['ejemplos'] }] };
+  const estado: Estado = {
+    ...antes,
+    ejemplos,
+    probadas: 0,
+    encontrada: null,
+    revision: null,
+    acabado: false,
+  };
+  return { estado, sucesos: [{ tipo: 'ejemplo-menos', x, piezas: cambiadas(antes, estado) }] };
+}
+
 const vale = ({ ejemplos }: Estado, x: number): 'repetido' | 'fuera' | null =>
   !Number.isInteger(x) || Math.abs(x) > LEJOS
     ? 'fuera'
@@ -249,6 +269,7 @@ function anadir(antes: Estado, x: number): Transicion<Estado, Suceso> {
 
 function reducir(estado: Estado, accion: Accion): Transicion<Estado, Suceso> {
   if (accion.tipo === 'ejemplo') return anadir(estado, accion.x);
+  if (accion.tipo === 'quita') return quitar(estado, accion.x);
   if (estado.acabado) return { estado, sucesos: [{ tipo: 'nada-que-hacer', piezas: ['encontrada'] }] };
   return estado.encontrada === null ? buscar(estado) : comprobar(estado, estado.encontrada);
 }
@@ -258,11 +279,19 @@ function describir(accion: Accion, estado: Estado): string {
     return vale(estado, accion.x) === null
       ? `Añade un ejemplo, lo que sale con ${accion.x}`
       : 'Ese ejemplo no se puede añadir';
+  if (accion.tipo === 'quita') return `Quita el ejemplo de ${accion.x}`;
   if (estado.acabado) return 'No queda nada por hacer';
   return estado.encontrada === null
     ? 'Sigue probando expresiones'
     : `Comprueba \`${escribir(estado.encontrada)}\` con ${COMPROBADOS} números`;
 }
+
+const NO_SIRVE: Readonly<Record<PorQueNo, string>> = {
+  repetido: 'Ese ejemplo ya está.',
+  fuera: `Hace falta un entero de −${LEJOS} a ${LEJOS}.`,
+  'no-esta': 'Ese ejemplo no está.',
+  'es-el-unico': 'Sin ningún ejemplo valdría cualquiera. Añade otro antes de quitarlo.',
+};
 
 function narrar(suceso: Suceso): string {
   switch (suceso.tipo) {
@@ -282,10 +311,10 @@ function narrar(suceso: Suceso): string {
       return `Con ${suceso.x} tiene que salir ${suceso.sale}.${
         suceso.tira === null ? '' : ` \`${suceso.tira}\` no lo da, así que se sigue buscando.`
       }`;
+    case 'ejemplo-menos':
+      return `Ya no se le dice qué sale con ${suceso.x}. Se vuelve a empezar por la más corta.`;
     case 'no-sirve':
-      return suceso.motivo === 'repetido'
-        ? 'Ese ejemplo ya está.'
-        : `Hace falta un entero de −${LEJOS} a ${LEJOS}.`;
+      return NO_SIRVE[suceso.motivo];
     case 'nada-que-hacer':
       return 'La búsqueda ha acabado. Puedes añadir un ejemplo.';
   }

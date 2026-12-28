@@ -16,6 +16,9 @@ const TREINTA_Y_DOS: Configuracion = {
   b: '00000000000000000000000000000001',
 };
 
+/** Lo que duran tres sumas seguidas: sitio para cambiar una cifra al acabar y volver a esperar, y luego otra. */
+const CON_CIFRAS_CAMBIADAS = 3 * 36;
+
 /** En qué tramo de la pregunta cae una espera. */
 const tramoDe = ({ puertas }: Estado): number => (puertas < 6 ? 0 : puertas < 20 ? 1 : 2);
 
@@ -31,7 +34,7 @@ export const mesaDelAcarreo: Mesa<Configuracion, Estado, Accion, Suceso> = {
       'Los tres sumadores dan siempre el mismo resultado y se diferencian en cuántas puertas seguidas atraviesa el acarreo.',
     ],
     omite: [
-      'Todas las puertas tardan lo mismo. En un chip, la que mueve muchas entradas tarda más, y el sumador en árbol tiene puertas que mueven más de treinta.',
+      'Todas las puertas tardan lo mismo. En un chip, la que mueve muchas entradas tarda más, y en el árbol de treinta y dos cifras hay una que mueve dieciocho.',
       'Los cables no tardan nada. En el árbol cruzan medio número de lado a lado, y en un chip eso cuenta.',
       'El circuito no sabe cuándo ha acabado. Quien lo usa tiene que esperar lo que tarde el peor caso.',
     ],
@@ -46,9 +49,9 @@ export const mesaDelAcarreo: Mesa<Configuracion, Estado, Accion, Suceso> = {
       id: 'peor-caso',
       titulo: 'Un 1 que empuja a todos los demás',
       invitacion:
-        'En la cifra de la derecha llega un 1, y a su izquierda todo son unos. Mira el resultado puerta a puerta: casi todos los números que ves por el camino son falsos.',
+        'Cada columna es una ficha de dominó con una cifra de cada número, y la de la derecha, que tiene dos unos, se cae sola. Mira puerta a puerta lo que se lee debajo, porque casi todos los números que salen por el camino son falsos.',
       configuracion: PEOR_CASO,
-      horizonte: 32,
+      horizonte: CON_CIFRAS_CAMBIADAS,
       fotogramas: [0, 11, 32],
       prediccion: {
         pregunta: '¿Cuántas puertas pasan hasta que la suma de dieciséis cifras está acabada?',
@@ -62,7 +65,8 @@ export const mesaDelAcarreo: Mesa<Configuracion, Estado, Accion, Suceso> = {
     {
       id: 'segun-los-numeros',
       titulo: 'La misma máquina con otros números',
-      invitacion: 'Las dos sumas tienen dieciséis cifras. En la segunda no hay ni un acarreo.',
+      invitacion:
+        'Las dos sumas tienen dieciséis cifras, y en la segunda no hay ni un acarreo. Toca una cifra de cualquier ficha para cambiarla y mira hasta dónde llega el empujón.',
       configuracion: PEOR_CASO,
       comparar: {
         rotulos: ['Con un acarreo largo', 'Sin acarreos'],
@@ -73,14 +77,14 @@ export const mesaDelAcarreo: Mesa<Configuracion, Estado, Accion, Suceso> = {
           b: '1010101010101010',
         },
       },
-      horizonte: 32,
+      horizonte: CON_CIFRAS_CAMBIADAS,
       fotogramas: [0, 4, 32],
     },
     {
       id: 'no-esperar',
       titulo: 'En cascada o en árbol',
       invitacion:
-        'La misma suma de treinta y dos cifras en dos sumadores distintos. Compara cuánto espera cada uno y cuántas puertas tiene.',
+        'La misma suma de treinta y dos cifras en dos sumadores distintos. En el segundo hay fichas atadas, que caen a la vez. Compara cuánto espera cada uno y cuántas puertas tiene.',
       configuracion: TREINTA_Y_DOS,
       comparar: {
         rotulos: ['En cascada', 'En árbol'],
@@ -92,7 +96,8 @@ export const mesaDelAcarreo: Mesa<Configuracion, Estado, Accion, Suceso> = {
     {
       id: 'por-bloques',
       titulo: 'Saltar de cuatro en cuatro',
-      invitacion: 'El acarreo salta cada bloque de cuatro cifras. Fíjate en cuáles se arreglan antes.',
+      invitacion:
+        'Las fichas van atadas de cuatro en cuatro, y el acarreo salta el bloque entero. Fíjate en qué cifras se arreglan antes.',
       configuracion: { ...TREINTA_Y_DOS, diseno: 'bloques' },
       horizonte: 25,
       fotogramas: [0, 10, 25],

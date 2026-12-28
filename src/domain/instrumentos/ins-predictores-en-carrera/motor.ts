@@ -108,11 +108,19 @@ const examinarHistoria = ({ recorridos }: Estado): PiezaViva => ({
 
 function examinarCorredor(estado: Estado, id: IdCorredor): PiezaViva {
   const { fallos, de } = comoLeVa(estado, id);
+  // El C es el que se puede aprender. En las tiras de un solo salto no hay ninguno.
+  const enC = comoLeVa(estado, id, 'C');
+  const total = `falla ${String(fallos)} de los últimos ${String(de)}`;
   return {
     id,
     padre: null,
     nombre: PREDICTORES[id].nombre,
-    valor: de === 0 ? 'todavía no ha apostado' : `falla ${String(fallos)} de los últimos ${String(de)}`,
+    valor:
+      de === 0
+        ? 'todavía no ha apostado'
+        : enC.de === 0
+          ? total
+          : `falla ${String(enC.fallos)} de los últimos ${String(enC.de)} saltos C, y entre todos, ${String(fallos)} de ${String(de)}`,
     explicacion: COMO_FUNCIONA[id],
     partes:
       id === 'siempre-si' ? [] : Object.keys(estado.recorridos[id].tabla).map((e) => enSuEntrada(id, e)),

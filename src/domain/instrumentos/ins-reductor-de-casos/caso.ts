@@ -8,7 +8,12 @@ export type Criterio = 'mismo-fallo' | 'cualquier-fallo';
 export type Veredicto =
   | { readonly clase: 'no-es-un-programa' }
   | { readonly clase: 'acaba-bien' }
-  | { readonly clase: 'falla'; readonly fallo: ClaseDeFallo };
+  | {
+      readonly clase: 'falla';
+      readonly fallo: ClaseDeFallo;
+      /** El renglón del programa que se ha ejecutado, contando desde uno. */
+      readonly linea: number;
+    };
 
 /** Con bastante menos presupuesto que el normal: los casos son pequeños y se ejecutan muchas veces. */
 const CONDICIONES: Condiciones = {
@@ -22,9 +27,14 @@ export function probar(lineas: readonly string[]): Veredicto {
   if (comprobado === null) return { clase: 'no-es-un-programa' };
   const { inicio, principal } = interpretar(comprobado, CONDICIONES);
   const fallo = inicio.fallo ?? principal?.().fallo ?? null;
-  return fallo === null ? { clase: 'acaba-bien' } : { clase: 'falla', fallo: fallo.clase };
+  if (fallo === null) return { clase: 'acaba-bien' };
+  return { clase: 'falla', fallo: fallo.clase, linea: fallo.sitio.linea };
 }
 
 /** Si el programa más corto sirve en lugar del anterior. */
-export const sirve = (veredicto: Veredicto, criterio: Criterio, objetivo: ClaseDeFallo): boolean =>
+export const sirve = (
+  veredicto: Veredicto,
+  criterio: Criterio,
+  objetivo: ClaseDeFallo,
+): veredicto is Extract<Veredicto, { readonly clase: 'falla' }> =>
   veredicto.clase === 'falla' && (criterio === 'cualquier-fallo' || veredicto.fallo === objetivo);

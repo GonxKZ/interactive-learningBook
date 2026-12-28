@@ -69,7 +69,7 @@ function llevar(
   return `${id}/s`;
 }
 
-const CIFRAS_POR_BLOQUE = 4;
+export const CIFRAS_POR_BLOQUE = 4;
 
 function enBloques(n: number): Tablero {
   const piezas: Piezas = {};

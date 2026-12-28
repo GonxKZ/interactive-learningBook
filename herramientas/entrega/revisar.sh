@@ -41,7 +41,7 @@ else
       pruebas/laboratorio/mesas.propiedades.ts --passWithNoTests --testTimeout=240000
   fi
   vistas=$(printf '%s\n' "${cambian[@]}" | sed -nE 's#^src/ui/(instrumentos|laboratorios)/((lab[0-9]+/)?[^/]+)/.*#\2#p' | sort -u | une)
-  [ -z "$vistas" ] || pasa 'lo que enseñan los dibujos' prueba pruebas/laboratorio/vistas.prueba.ts -t "($vistas) "
+  [ -z "$vistas" ] || pasa 'lo que enseñan los dibujos' prueba pruebas/laboratorio/vistas -t "($vistas) "
 
   [ -z "$(de '^contenido/ontologia/([^/]+)\.ts$')" ] || pasa 'los términos del glosario' \
     prueba pruebas/editorial/ontologia.prueba.ts

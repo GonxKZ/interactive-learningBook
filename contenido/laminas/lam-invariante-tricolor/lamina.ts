@@ -44,6 +44,7 @@ const elMonton: readonly Pieza[] = [
     categoria: 'ilustracion',
     queEs: 'Los objetos a los que se ha llegado y que faltan por mirar.',
     porQue: 'Cuando no queda ninguno, el recolector ha terminado.',
+    sinElla: 'Habría que recorrer la memoria una y otra vez buscando los que faltan.',
     cita: wilson,
   },
   {
@@ -156,6 +157,12 @@ const lamina: Lamina = {
   fuentes: [dijkstra, wilson, g1, zgc],
   piezas: [...elMonton, ...elPrograma, ...losAvisos],
   relaciones: [
+    {
+      tipo: 'apunta',
+      desde: 'variable',
+      hacia: 'blanco',
+      explicacion: 'Puede ser lo único que lleva a `c`, y al recolector no le llega ningún aviso.',
+    },
     {
       tipo: 'necesita',
       desde: 'recolector',

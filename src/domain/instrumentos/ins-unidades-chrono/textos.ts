@@ -34,7 +34,9 @@ export function codigoDe(manera: Manera, { a }: Pick<Configuracion, 'a'>): strin
       return `${CON_DECIMALES[a]} x = t;`;
     case 'cast':
       return `duration_cast<${TIPO[a]}>(t)`;
-    default:
+    case 'floor':
+    case 'round':
+    case 'ceil':
       return `${manera}<${TIPO[a]}>(t)`;
   }
 }

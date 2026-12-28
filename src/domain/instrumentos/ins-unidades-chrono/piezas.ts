@@ -73,13 +73,13 @@ export function examinar(estado: Estado, id: IdPieza): PiezaViva | null {
         {
           nombre: 'De raya a raya',
           valor: `${escribirNumero(MILISEGUNDOS[a])} ms`,
-          categoria: 'definicion',
+          categoria: 'norma',
         },
         {
           nombre: resto === 0 ? 'Cae en' : 'Cae entre',
           valor:
             resto === 0 ? escribirNumero(abajo) : `${escribirNumero(abajo)} y ${escribirNumero(abajo + 1)}`,
-          categoria: 'definicion',
+          categoria: 'norma',
         },
       ],
       partes: [],

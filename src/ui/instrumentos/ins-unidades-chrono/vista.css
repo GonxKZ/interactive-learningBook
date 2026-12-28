@@ -18,8 +18,10 @@
   }
 
   .chrono__tiempo {
+    display: grid;
     grid-column: 1;
-    align-self: center;
+    align-content: center;
+    min-block-size: var(--dedo);
     padding-inline-start: calc(0.25rem + 3px);
   }
 
@@ -32,16 +34,24 @@
     padding-block-end: 0.125rem;
   }
 
+  /* La regla deja a cada lado media etiqueta, igual que las rayas de debajo. */
   .chrono__rayas {
     position: relative;
-    inline-size: calc(100% - 2rem);
+    justify-self: stretch;
     block-size: 1rem;
+  }
+
+  .chrono__rayas::after {
+    position: absolute;
+    inset-block-end: 0;
+    inset-inline: 1rem;
     border-block-end: var(--trazo) solid var(--linea-firme);
+    content: '';
   }
 
   .chrono__rayas > small {
     position: absolute;
-    inset-inline-start: calc(var(--en) * 100%);
+    inset-inline-start: calc(1rem + var(--en) * (100% - 2rem));
     font-size: var(--letra-chica);
     line-height: 1rem;
     white-space: nowrap;
@@ -159,11 +169,11 @@
 
     .chrono__tiempo {
       grid-column: 1 / -1;
-      padding-block-end: 0.25rem;
     }
 
     .chrono__regla {
       grid-column: 1;
+      padding-inline-start: calc(0.25rem + 3px);
     }
 
     .chrono__linea {
@@ -177,10 +187,24 @@
     }
   }
 
+  /* Con la letra al doble en un teléfono, lo que sale va debajo de la regla. */
   @container vista (max-width: 12rem) {
+    .chrono {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
     .chrono,
     .chrono code {
       font-size: 0.5rem;
+      line-height: 0.75rem;
+    }
+
+    .chrono__pista {
+      min-block-size: 0.75rem;
+    }
+
+    .chrono__sale {
+      justify-self: end;
     }
 
     .chrono__rayas > small,

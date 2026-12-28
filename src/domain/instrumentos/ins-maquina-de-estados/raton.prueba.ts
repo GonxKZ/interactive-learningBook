@@ -63,6 +63,14 @@ describe('lo que queda después de un trazo', () => {
     expect(vale('switch')).toMatchObject([{ vale: false }]);
     expect(vale('fijos')).toMatchObject([{ vale: false }]);
   });
+  it('antes de tocar nada tampoco vale, y no lo ha escrito nadie', () => {
+    const campos = elRaton(con('switch', [])).campos.filter(({ valor, vale }) => valor !== '' && !vale);
+    expect(campos).toMatchObject([
+      { nombre: 'desde', escrito: false },
+      { nombre: 'puntos', escrito: false },
+    ]);
+    expect(vale('switch')).toMatchObject([{ nombre: 'puntos', escrito: true }]);
+  });
   it('con los otros dos ya no está', () => {
     expect([...vale('objetos'), ...vale('variant')]).toEqual([]);
     expect(loPedido(hastaElFinal(con('variant', ['pulsa', 'mueve', 'suelta'])))).toEqual([]);

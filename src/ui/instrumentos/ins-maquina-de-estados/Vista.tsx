@@ -1,7 +1,7 @@
 /**
  * Arriba, los tres estados con lo que lleva de uno a otro, y señalado el de ahora. En medio, el lienzo con los trazos y el
- * ratón. Debajo, la memoria del ratón campo a campo. Va a rayas lo que está escrito y en este estado no vale. Lo que se ha
- * pedido aparte va en otra fila, con un hueco por cada punto que cabe.
+ * ratón. Debajo, la memoria del ratón campo a campo. Va a rayas lo que en este estado no vale, y tachado si alguien lo
+ * escribió. Lo que se ha pedido aparte va en otra fila, con un hueco por cada punto que cabe.
  */
 import { mesaDelRaton } from '#dominio/instrumentos/ins-maquina-de-estados/instrumento.ts';
 import { cuantos, idDeSituacion, NOMBRE } from '#dominio/instrumentos/ins-maquina-de-estados/piezas.ts';
@@ -128,14 +128,14 @@ const Trozo = ({ bloque, situacion }: { readonly bloque: Bloque; readonly situac
       {bloque.nombre}, {midenEnTotal(bloque)} bytes
     </small>
     <span>
-      {bloque.campos.map(({ nombre, bytes, valor, vale, de }, i) => {
+      {bloque.campos.map(({ nombre, bytes, valor, vale, escrito, de }, i) => {
         const medidas: Medidas = { '--bytes': bytes };
         return (
           <span
             key={i}
             style={medidas}
             data-vacio={nombre === '' ? '' : undefined}
-            data-viejo={nombre !== '' && !vale ? '' : undefined}
+            data-viejo={nombre !== '' && !vale ? (escrito ? 'escrito' : '') : undefined}
             data-ahora={de === situacion ? '' : undefined}
           >
             {nombre !== '' && <small>{nombre}</small>}

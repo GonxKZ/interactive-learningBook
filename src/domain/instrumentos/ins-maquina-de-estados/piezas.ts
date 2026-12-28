@@ -54,7 +54,7 @@ const unEstado = ({ situacion }: Estado, cual: Situacion): PiezaViva => ({
 
 /* — La memoria —————————————————————————————————————————————————————————————————————— */
 
-/** Los campos que tienen algo escrito, con lo que no vale entre paréntesis. */
+/** Lo que hay en los campos que tienen algo, con lo que no vale entre paréntesis. */
 const loEscrito = ({ campos }: Bloque): string =>
   campos
     .filter(({ valor }) => valor !== '')
@@ -63,7 +63,7 @@ const loEscrito = ({ campos }: Bloque): string =>
 
 function delRaton(estado: Estado): PiezaViva {
   const raton = elRaton(estado);
-  const viejos = raton.campos.filter(({ valor, vale }) => valor !== '' && !vale);
+  const viejos = raton.campos.filter(({ valor, vale, escrito }) => valor !== '' && !vale && escrito);
   return {
     id: 'raton',
     padre: null,

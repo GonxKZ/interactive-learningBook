@@ -37,6 +37,8 @@ export interface Estado {
   readonly quedan: number;
   /** Lo que hay escrito en cada campo, valga o no ahora mismo. */
   readonly desde: Punto;
+  /** Si se ha apretado alguna vez. Hasta entonces, en `desde` no ha escrito nadie. */
+  readonly apretoYa: boolean;
   readonly vector: Vector;
   readonly peticiones: number;
   /** Los trazos acabados. Uno de un solo punto es que se apretó y se soltó sin mover. */
@@ -80,6 +82,7 @@ export const iniciar = ({ manera, camino, guion }: Configuracion): Estado => ({
   guion,
   quedan: guion.length,
   desde: ORIGEN,
+  apretoYa: false,
   vector: SIN_VECTOR,
   peticiones: 0,
   hechos: [],
@@ -152,6 +155,7 @@ export function reducir(estado: Estado, { tipo: que }: Accion): Paso {
     situacion: a,
     donde,
     desde,
+    apretoYa: estado.apretoYa || a === 'apretado',
     vector: nuevo,
     quedan,
     peticiones: estado.peticiones + pide.length,
@@ -198,6 +202,8 @@ export interface Campo {
   readonly valor: string;
   /** Si lo que hay escrito significa algo ahora. */
   readonly vale: boolean;
+  /** Si lo ha escrito alguien, o está como al principio. */
+  readonly escrito: boolean;
   /** De qué estado es, si los tres viven juntos. */
   readonly de?: Situacion;
 }
@@ -208,20 +214,21 @@ export interface Bloque {
 
 const BYTES_DE_PUNTO = 8;
 const comoPunto = ({ x, y }: Punto): string => `${x}, ${y}`;
-const campo = (nombre: string, bytes: number, valor: string, vale = true): Campo => ({
+const campo = (nombre: string, bytes: number, valor: string, vale = true, escrito = true): Campo => ({
   nombre,
   bytes,
   valor,
   vale,
+  escrito,
 });
 const TABLA = campo('tabla', 8, '');
 const cuantosPuntos = ({ puntos }: Vector): string =>
   puntos.length === 1 ? '1 punto' : `${puntos.length} puntos`;
 
 /** Lo que mide el ratón, campo a campo. */
-export function elRaton({ manera, situacion, desde, vector }: Estado): Bloque {
-  const deDesde = campo('desde', 8, comoPunto(desde), situacion === 'apretado');
-  const dePuntos = campo('puntos', 24, cuantosPuntos(vector), situacion === 'trazando');
+export function elRaton({ manera, situacion, desde, apretoYa, vector }: Estado): Bloque {
+  const deDesde = campo('desde', 8, comoPunto(desde), situacion === 'apretado', apretoYa);
+  const dePuntos = campo('puntos', 24, cuantosPuntos(vector), situacion === 'trazando', vector.caben > 0);
   const campos: Readonly<Record<Manera, readonly Campo[]>> = {
     switch: [campo('estado', 4, situacion), deDesde, campo('', 4, '', false), dePuntos],
     objetos: [campo('estado', 8, 'puntero')],

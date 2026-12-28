@@ -22,7 +22,7 @@ const lamina: Lamina = {
     'Las distancias no guardan proporción. Un procesador mide un par de centímetros y la placa, unos treinta.',
     'Faltan el disco, el puente que reúne los dispositivos lentos y la alimentación.',
     'El búfer y el anillo de fichas se dibujan enormes. Dentro de la memoria no se verían.',
-    'La tabla de la IOMMU está de verdad en la memoria. Aquí se dibuja a su lado para poder leerla.',
+    'La tabla del IOMMU está de verdad en la memoria. Aquí se dibuja a su lado para poder leerla.',
     'Los hilos que cruzan la placa marcan por dónde acaba de pasar algo. No son cables.',
   ],
   fuentes: [

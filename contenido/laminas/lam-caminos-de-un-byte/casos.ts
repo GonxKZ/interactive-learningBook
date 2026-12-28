@@ -126,7 +126,7 @@ export interface EstadoDeCaminos {
   /** Los bytes que hay en el hueco de escritura que se está usando, de 0 a 64. */
   readonly hueco: number;
   readonly aviso: 'tarjeta' | 'nucleo';
-  /** Lo que se ve de la tabla de la IOMMU. */
+  /** Lo que se ve de la tabla del IOMMU. */
   readonly tabla: 'entera' | 'sin-la-7' | 'guardada' | 'nadie-la-mira';
   /** Los carriles de la gráfica que están llevando algo. */
   readonly carriles: 0 | 4 | 8;

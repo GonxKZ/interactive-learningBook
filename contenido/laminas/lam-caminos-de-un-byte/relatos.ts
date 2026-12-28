@@ -261,7 +261,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Guarda lo que le llegue',
         parrafos: [
-          'No sabe quién escribe ni de quién es cada página. Que un programa no pise a otro se decide antes de llegar aquí, y de eso se ocupan las tablas de páginas con los núcleos y la [IOMMU](iommu) con las tarjetas. [Cuando no mira nadie](caso:sin-iommu), un paquete puede caer encima de la página de otro programa, y la memoria lo guarda sin protestar.',
+          'No sabe quién escribe ni de quién es cada página. Que un programa no pise a otro se decide antes de llegar aquí, y de eso se ocupan las tablas de páginas con los núcleos y el [IOMMU](iommu) con las tarjetas. [Cuando no mira nadie](caso:sin-iommu), un paquete puede caer encima de la página de otro programa, y la memoria lo guarda sin protestar.',
         ],
       },
       {
@@ -433,7 +433,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Lo que sale',
         parrafos: [
-          'Hacia las tarjetas van sobre todo órdenes. Cuando un núcleo escribe en una dirección que es de un [registro](registros-de-red) de una tarjeta, la escritura no va a la memoria y [sale por aquí](caso:recibir-un-paquete).{ostep §36.6, p. 8} En la lámina pasa por fuera del arco de la [IOMMU](iommu), que solo mira lo que piden las tarjetas.',
+          'Hacia las tarjetas van sobre todo órdenes. Cuando un núcleo escribe en una dirección que es de un [registro](registros-de-red) de una tarjeta, la escritura no va a la memoria y [sale por aquí](caso:recibir-un-paquete).{ostep §36.6, p. 8} En la lámina pasa por fuera del arco del [IOMMU](iommu), que solo mira lo que piden las tarjetas.',
         ],
       },
       {
@@ -678,7 +678,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Que no quede apuntado en ningún sitio',
         parrafos: [
-          'Al devolver un búfer hay que borrar su dirección de todas partes, porque [una ficha olvidada](caso:direccion-equivocada) sigue mandando a la tarjeta hasta aquí cuando la página ya es de otro. Que eso acabe bien depende de la [IOMMU](iommu).',
+          'Al devolver un búfer hay que borrar su dirección de todas partes, porque [una ficha olvidada](caso:direccion-equivocada) sigue mandando a la tarjeta hasta aquí cuando la página ya es de otro. Que eso acabe bien depende del [IOMMU](iommu).',
         ],
       },
     ],
@@ -688,7 +688,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'El circuito de la tarjeta que lee y escribe en la memoria del ordenador. DMA es *direct memory access*, acceso directo a la memoria, y directo quiere decir que los bytes no pasan por ningún núcleo.{ostep §36.5, pp. 6-7} Por lo demás sí pasan, por el [enlace](enlace), la [IOMMU](iommu), la [red del chip](red-del-chip) y el [controlador de la memoria](controlador-de-memoria).',
+          'El circuito de la tarjeta que lee y escribe en la memoria del ordenador. DMA es *direct memory access*, acceso directo a la memoria, y directo quiere decir que los bytes no pasan por ningún núcleo.{ostep §36.5, pp. 6-7} Por lo demás sí pasan, por el [enlace](enlace), el [IOMMU](iommu), la [red del chip](red-del-chip) y el [controlador de la memoria](controlador-de-memoria).',
         ],
       },
       {
@@ -706,7 +706,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Obedece',
         parrafos: [
-          'No sabe qué es un programa ni de quién es cada página. Si la ficha lleva a un sitio escribe en él, [aunque ya sea de otro](caso:sin-iommu), y evitarlo es trabajo de la IOMMU.',
+          'No sabe qué es un programa ni de quién es cada página. Si la ficha lleva a un sitio escribe en él, [aunque ya sea de otro](caso:sin-iommu), y evitarlo es trabajo del IOMMU.',
         ],
       },
       {
@@ -738,7 +738,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'El mismo error sin ella',
+        titulo: 'El mismo error sin él',
         parrafos: [
           'Si nadie traduce, el número que escribe la tarjeta es el de la memoria de verdad, y [el paquete cae donde diga](caso:sin-iommu). Lo paga otro programa, y seguramente mucho después. Para llegar ahí basta una dirección que nadie borró, o una tarjeta hecha con mala idea.',
         ],
@@ -752,7 +752,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Quitar un permiso cuesta',
         parrafos: [
-          'Para traducir deprisa guarda copias de las filas que más usa. Cuando se borra una fila hay que obligarla a olvidar su copia, y eso lleva tiempo, así que en los PC Linux suele juntar varias y olvidarlas todas a la vez. Es lo que quiere decir el `DMA-FQ` que sale en el capítulo. Va más deprisa, pero durante un rato la tarjeta todavía puede escribir en un búfer que ya se ha devuelto.',
+          'Para traducir deprisa guarda copias de las filas que más usa. Cuando se borra una fila hay que hacerle olvidar su copia, y eso lleva tiempo, así que en los PC Linux suele juntar varias y olvidarlas todas a la vez. Es lo que quiere decir el `DMA-FQ` que sale en el capítulo. Va más deprisa, pero durante un rato la tarjeta todavía puede escribir en un búfer que ya se ha devuelto.',
         ],
       },
       {
@@ -803,7 +803,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Otro procesador, hecho para repetir la misma cuenta muchas veces a la vez. Tiene sus [unidades de cálculo](calculo-de-gpu), [su memoria](memoria-de-gpu) y un [motor](dma-de-gpu) que lleva y trae los datos. Para el resto de la placa es una tarjeta más, con su enlace y su tabla en la [IOMMU](iommu), y lee la memoria sin pasar por un núcleo.',
+          'Otro procesador, hecho para repetir la misma cuenta muchas veces a la vez. Tiene sus [unidades de cálculo](calculo-de-gpu), [su memoria](memoria-de-gpu) y un [motor](dma-de-gpu) que lleva y trae los datos. Para el resto de la placa es una tarjeta más, con su enlace y su tabla en el [IOMMU](iommu), y lee la memoria sin pasar por un núcleo.',
         ],
       },
       {

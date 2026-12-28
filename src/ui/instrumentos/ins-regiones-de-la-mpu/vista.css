@@ -1,0 +1,698 @@
+@import '../formas/formas.css';
+
+@layer componentes {
+  .mpu {
+    /* La columna de la pila, a la izquierda, y la de los nombres, a la derecha. */
+    --barra: 1.25rem;
+    --etiquetas: 4.125rem;
+    --guias: 0.625rem;
+    /* Lo que ocupa todo menos los bytes de la SRAM. */
+    --fijo: 14.25rem;
+    /* En la lupa: un renglón que se toca, uno que comparte pieza con el de al lado y uno que no es de nadie. */
+    --renglon: 1.5rem;
+    --renglon-junto: 1.125rem;
+    --renglon-de-nadie: 0.875rem;
+
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.3125rem;
+    min-inline-size: 13.5rem;
+    font-size: var(--letra-chica);
+    line-height: 1.15;
+  }
+
+  .mpu[data-libre] {
+    --fijo: 17rem;
+  }
+
+  .mpu code {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font-size: inherit;
+  }
+
+  .mpu b {
+    font-weight: var(--peso-fuerte);
+  }
+
+  .mpu__senal {
+    flex: none;
+    inline-size: 0.625rem;
+    block-size: 0.625rem;
+    overflow: visible;
+    fill: none;
+    stroke: currentcolor;
+    stroke-linecap: round;
+    stroke-width: 2;
+  }
+
+  .mpu__rotulo small {
+    font-size: inherit;
+  }
+
+  .mpu__rotulo {
+    display: flex;
+    justify-content: space-between;
+    color: var(--tinta-secundaria);
+    white-space: nowrap;
+  }
+
+  /* — El programa ————————————————————————————————————————————————————————————— */
+
+  .mpu__programa {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0.125rem 0.1875rem;
+  }
+
+  /* Encima, de qué función es cada paso. */
+  .mpu__programa > code {
+    color: var(--tinta-secundaria);
+    border-block-end: var(--trazo) solid var(--linea-firme);
+    text-align: center;
+  }
+
+  .mpu__programa > code[data-de='dibujar'] {
+    grid-column: span 3;
+  }
+
+  .mpu__paso {
+    display: flex;
+    gap: 0.2em;
+    place-content: center;
+    align-items: center;
+    box-sizing: border-box;
+    min-block-size: 1.5rem;
+    border: var(--trazo) dashed var(--linea-firme);
+    border-radius: 2px;
+    color: var(--tinta-secundaria);
+    white-space: nowrap;
+  }
+
+  .mpu__paso[data-como='hecho'] {
+    border: var(--trazo) solid var(--tinta);
+    background: var(--papel-hundido);
+    color: var(--tinta);
+  }
+
+  .mpu__paso[data-como='a-medias'] {
+    border: var(--trazo) solid var(--acento);
+    background: linear-gradient(90deg, var(--acento-suave) 50%, transparent 50%);
+    color: var(--tinta);
+  }
+
+  .mpu__paso[data-como='falla'] {
+    border: var(--trazo-firme) solid var(--tinta);
+    background: repeating-linear-gradient(-45deg, var(--acento-suave) 0 4px, var(--papel-elevado) 4px 8px);
+    color: var(--tinta);
+    font-weight: var(--peso-fuerte);
+  }
+
+  /* — La MPU, entre el programa y la memoria ——————————————————————————————————— */
+
+  .mpu__vigilante {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 0.75rem;
+    gap: 0.375rem;
+    align-items: stretch;
+    margin-inline-start: calc(var(--barra) + 0.25rem);
+  }
+
+  .mpu__puerta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 0.5em;
+    align-items: center;
+    box-sizing: border-box;
+    min-block-size: 1.5rem;
+    padding-inline: 0.375rem;
+    border: var(--trazo-firme) solid var(--tinta);
+    background: var(--papel-elevado);
+  }
+
+  .mpu__vigilante[data-apagada] > .mpu__puerta {
+    border: var(--trazo) dashed var(--linea-firme);
+    background: none;
+    color: var(--tinta-secundaria);
+  }
+
+  .mpu__puerta[data-cerrada] {
+    background: repeating-linear-gradient(-45deg, var(--acento-suave) 0 4px, var(--papel-elevado) 4px 8px);
+  }
+
+  .mpu__puerta [data-valor] {
+    color: inherit;
+  }
+
+  .mpu__flecha {
+    align-self: center;
+    inline-size: 0.75rem;
+    block-size: 1.25rem;
+    overflow: visible;
+  }
+
+  :is(.mpu__flecha, .mpu__baja) path {
+    fill: none;
+    stroke: var(--linea-firme);
+    stroke-width: 1.5;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .mpu path[data-encendida] {
+    stroke: var(--acento);
+    stroke-width: 3;
+  }
+
+  /* Del programa a la pila, por delante de la MPU. */
+  .mpu__baja {
+    position: absolute;
+    inset-block-start: 2.375rem;
+    inset-inline-start: calc(var(--barra) / 2 - 0.25rem);
+    inline-size: 0.5rem;
+    block-size: 2.875rem;
+    pointer-events: none;
+  }
+
+  .mpu__baja > svg {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    overflow: visible;
+  }
+
+  .mpu__baja::after {
+    position: absolute;
+    inset-block-start: calc(100% - 0.125rem);
+    inset-inline-start: 0;
+    inline-size: 0.5rem;
+    block-size: 0.375rem;
+    background: var(--linea-firme);
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
+    content: '';
+  }
+
+  /* — La SRAM entera —————————————————————————————————————————————————————————— */
+
+  .mpu__sram {
+    display: grid;
+    gap: 0.0625rem;
+  }
+
+  .mpu__sram > .mpu__rotulo {
+    padding-inline-start: calc(var(--barra) + 0.25rem);
+    margin-inline-end: calc(var(--guias) + var(--etiquetas));
+  }
+
+  .mpu__hoja {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) var(--guias) var(--etiquetas);
+    grid-template-rows: minmax(0, 1fr);
+    block-size: clamp(5.5rem, var(--alto-de-dibujo, 30rem) - var(--fijo), 22rem);
+    margin-inline-start: calc(var(--barra) + 0.25rem);
+  }
+
+  /* La pila crece hacia las direcciones bajas, que aquí es hacia abajo. Llega hasta la hoja; lo que se ve es la barra. */
+  .mpu__pila {
+    position: absolute;
+    inset-block-start: var(--arriba);
+    inset-inline-start: calc(-1 * var(--barra) - 0.25rem);
+    display: grid;
+    place-items: start center;
+    isolation: isolate;
+    box-sizing: border-box;
+    inline-size: calc(var(--barra) + 0.25rem);
+    block-size: max(2rem, var(--alto));
+    padding-block-start: 0.1875rem;
+    padding-inline-end: 0.25rem;
+    color: var(--tinta-secundaria);
+  }
+
+  .mpu__pila::before {
+    position: absolute;
+    z-index: -1;
+    inset: 0 0.25rem 0 0;
+    border: var(--trazo) dashed var(--linea-firme);
+    content: '';
+  }
+
+  .mpu__pila > span {
+    writing-mode: vertical-rl;
+  }
+
+  .mpu__pila[data-crecida] {
+    color: var(--papel);
+  }
+
+  .mpu__pila[data-crecida]::before {
+    border: 0;
+    background: var(--tinta);
+    clip-path: polygon(0 0, 100% 0, 100% calc(100% - 0.5rem), 50% 100%, 0 calc(100% - 0.5rem));
+  }
+
+  .mpu__bytes {
+    grid-column: 1;
+    inline-size: 100%;
+    block-size: 100%;
+    overflow: visible;
+    background: none;
+    pointer-events: none;
+  }
+
+  .mpu__bytes > path {
+    shape-rendering: crispedges;
+    vector-effect: non-scaling-stroke;
+  }
+
+  /* Lo que haya al encender: gris, porque no se sabe. */
+  .mpu__ruido {
+    fill: var(--linea);
+  }
+
+  .mpu__conocidos {
+    fill: var(--papel-elevado);
+  }
+
+  .mpu__escritos {
+    fill: var(--tinta);
+  }
+
+  .mpu__ahora {
+    fill: var(--acento);
+    fill-opacity: 0.35;
+    stroke: var(--acento);
+    stroke-width: 1.5;
+  }
+
+  .mpu__borde {
+    fill: none;
+    stroke: var(--tinta-secundaria);
+    stroke-width: 1;
+  }
+
+  .mpu__borde[data-de='puntos'] {
+    stroke: var(--tinta);
+    stroke-width: 1.5;
+  }
+
+  .mpu__prohibido {
+    fill: var(--acento);
+    stroke: var(--acento);
+    stroke-width: 2;
+  }
+
+  .mpu__guias {
+    grid-column: 2;
+    inline-size: 100%;
+    block-size: 100%;
+    pointer-events: none;
+  }
+
+  .mpu__guias > path {
+    fill: none;
+    stroke: var(--linea-firme);
+    vector-effect: non-scaling-stroke;
+  }
+
+  .mpu__etiquetas {
+    display: flex;
+    flex-direction: column;
+    grid-column: 3;
+    justify-content: space-around;
+  }
+
+  .mpu__etiqueta {
+    display: grid;
+    flex: 1 1 0;
+    align-content: center;
+    min-block-size: 1.5rem;
+    white-space: nowrap;
+  }
+
+  .mpu__etiqueta > small {
+    color: var(--tinta-secundaria);
+    font-size: inherit;
+  }
+
+  .mpu__etiqueta[data-mal] > small {
+    color: var(--tinta);
+    text-decoration: underline wavy var(--acento) 1px;
+    text-underline-offset: 0.15em;
+  }
+
+  /* Su trozo de la hoja también es suyo: se toca y se señala desde los dos sitios. */
+  .mpu__etiqueta::before {
+    position: absolute;
+    inset-block-start: var(--arriba);
+    inset-inline: 0 calc(var(--guias) + var(--etiquetas));
+    block-size: var(--alto);
+    min-block-size: 0.1875rem;
+    content: '';
+  }
+
+  .mpu__etiqueta:is([data-id='quietas'], [data-id='region-0'], [data-id='registros'])::before {
+    z-index: 1;
+  }
+
+  .mpu__etiqueta[data-vecina]::before {
+    outline: 1.5px dotted var(--tinta-secundaria);
+  }
+
+  .mpu__etiqueta:is([data-senalada], [data-elegida])::before {
+    outline: 2px solid var(--acento);
+  }
+
+  /* — La lupa —————————————————————————————————————————————————————————————————— */
+
+  .mpu__lupa {
+    display: grid;
+    gap: 0.1875rem;
+  }
+
+  .mpu__renglones {
+    display: grid;
+    grid-template-columns: auto auto minmax(0, 1fr) 1.25rem;
+    gap: 0.125rem 0.375rem;
+    /* Con la región puesta: ella, los bytes que no son de nadie, `quietas` y dos partículas. */
+    min-block-size: calc(2 * var(--renglon) + 2 * var(--renglon-junto) + var(--renglon-de-nadie) + 0.5rem);
+  }
+
+  .mpu__grupo {
+    display: grid;
+    grid-row: calc(var(--lugar) + 1) / span var(--renglones-suyos);
+    grid-column: 1 / 4;
+    grid-template-columns: subgrid;
+    grid-template-rows: subgrid;
+  }
+
+  .mpu__renglon {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    align-items: center;
+    min-block-size: var(--renglon-junto);
+  }
+
+  .mpu__renglon[data-solo] {
+    min-block-size: var(--renglon);
+  }
+
+  .mpu__grupo:not([data-pieza]) > .mpu__renglon {
+    min-block-size: var(--renglon-de-nadie);
+  }
+
+  .mpu__nombre {
+    white-space: nowrap;
+  }
+
+  .mpu__grupo:not([data-pieza]) .mpu__nombre,
+  .mpu__direccion {
+    color: var(--tinta-secundaria);
+  }
+
+  .mpu__celdas {
+    display: grid;
+    grid-template-columns: repeat(var(--cuantos), minmax(0, 1fr));
+    align-self: stretch;
+    border: var(--trazo) solid var(--linea-firme);
+  }
+
+  .mpu__celdas > i {
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    background: var(--papel-elevado);
+    font-style: normal;
+  }
+
+  .mpu__celdas:not([data-juntos]) > i + i {
+    border-inline-start: var(--trazo) solid var(--linea);
+  }
+
+  /* Donde empieza la segunda palabra de la partícula, que es el sentido. */
+  .mpu__celdas:not([data-juntos]) > i:nth-child(5) {
+    border-inline-start-color: var(--tinta-secundaria);
+  }
+
+  .mpu__celdas > [data-como='ruido'] {
+    background: var(--linea);
+  }
+
+  .mpu__celdas[data-juntos] > [data-como='escrito'] {
+    background: var(--tinta);
+  }
+
+  .mpu__celdas > [data-de='region'] {
+    background: repeating-linear-gradient(-45deg, var(--acento) 0 1.5px, var(--papel-elevado) 1.5px 5px);
+  }
+
+  .mpu__celdas > [data-de='sin-memoria'] {
+    background: repeating-linear-gradient(45deg, var(--linea-firme) 0 1px, transparent 1px 5px);
+  }
+
+  .mpu__celdas > [data-ahora] {
+    background: var(--acento-suave);
+    box-shadow: inset 0 0 0 1px var(--acento);
+  }
+
+  /* En un trozo largo, cada byte es una raya, y su borde no dejaría ver otra cosa. */
+  .mpu__celdas[data-juntos] > [data-ahora] {
+    box-shadow: none;
+  }
+
+  .mpu__celdas > [data-falla] {
+    background: var(--tinta);
+    box-shadow: 0 0 0 2px var(--tinta);
+  }
+
+  .mpu__renglon[data-mal] > .mpu__nombre {
+    text-decoration: underline wavy var(--acento) 1px;
+    text-underline-offset: 0.15em;
+  }
+
+  /* Los bytes que son a la vez de la caja y de la pantalla. */
+  .mpu__comun {
+    grid-row: calc(var(--lugar) + 1) / span var(--renglones-suyos);
+    grid-column: 3;
+    outline: 2px solid var(--tinta);
+    outline-offset: 1px;
+    pointer-events: none;
+  }
+
+  .mpu__comun[data-encendida] {
+    outline-color: var(--acento);
+  }
+
+  /* La primera fila de la pantalla, que empieza en ese renglón y sube. */
+  .mpu__fila {
+    position: relative;
+    display: grid;
+    grid-row: 1 / span var(--renglones-suyos);
+    grid-column: 4;
+    place-items: center;
+    border: var(--trazo-firme) solid var(--tinta);
+    border-inline-start: 0;
+    border-block-start-style: dashed;
+  }
+
+  /* Es una llave estrecha, y responde también en el hueco que la separa de los bytes. */
+  .mpu__fila::after {
+    position: absolute;
+    inset: 0 0 0 -0.3125rem;
+    content: '';
+  }
+
+  .mpu__fila > span {
+    writing-mode: vertical-rl;
+  }
+
+  .mpu__fila small {
+    display: none;
+    font-size: inherit;
+  }
+
+  /* — Lo que cambia el lector ————————————————————————————————————————————————— */
+
+  /* Se ven de 28 píxeles de alto y responden en 44, con el hueco de arriba y el de abajo. */
+  .mpu__mandos {
+    --se-ve: 1.75rem;
+    --de-mas: calc((2.875rem - var(--se-ve)) / 2);
+
+    display: flex;
+    gap: 0.25rem;
+    margin-block-start: -0.3125rem;
+  }
+
+  .mpu__mandos > label {
+    display: flex;
+    gap: 0.375rem;
+    align-items: center;
+    min-inline-size: 0;
+    padding-block: var(--de-mas);
+  }
+
+  /* En un teléfono la frase se queda en sus huecos. */
+  .mpu__mandos > label > span {
+    display: none;
+  }
+
+  .mpu__mandos :is(input, select, button) {
+    box-sizing: border-box;
+    block-size: var(--se-ve);
+    min-inline-size: 2.75rem;
+    margin: 0;
+    padding: 0 0.3125rem;
+    border: var(--trazo) solid var(--linea-firme);
+    border-radius: 2px;
+    background: var(--papel-elevado);
+    color: var(--tinta);
+    font: inherit;
+  }
+
+  .mpu__mandos :is(select, button) {
+    cursor: pointer;
+  }
+
+  .mpu__sitio {
+    flex: 1 1 5rem;
+  }
+
+  .mpu__sitio > input {
+    flex: 1;
+    font-family: var(--letra-codigo);
+  }
+
+  .mpu__mandos > button {
+    position: relative;
+    align-self: center;
+  }
+
+  .mpu__mandos > button::after {
+    position: absolute;
+    inset: calc(-1 * var(--de-mas) - var(--trazo)) 0;
+    content: '';
+  }
+
+  .mpu__mandos > button:hover:enabled {
+    background: var(--acento-tenue);
+  }
+
+  .mpu__mandos :disabled {
+    border-color: var(--linea);
+    color: var(--tinta-tenue);
+    cursor: default;
+  }
+
+  /* — Según el sitio —————————————————————————————————————————————————————————— */
+
+  /* A media página no cabe la dirección al lado del nombre. */
+  @container vista (max-width: 15rem) {
+    .mpu {
+      --renglon: 1.625rem;
+      --renglon-junto: 1.625rem;
+      --renglon-de-nadie: 1.625rem;
+      --fijo: 16.25rem;
+      --etiquetas: 3.875rem;
+    }
+
+    .mpu__renglones {
+      grid-template-columns: auto minmax(0, 1fr) 1.25rem;
+      column-gap: 0.25rem;
+    }
+
+    .mpu__grupo {
+      grid-column: 1 / 3;
+    }
+
+    .mpu__renglon {
+      grid-template-rows: auto auto;
+      align-content: center;
+    }
+
+    .mpu__nombre {
+      grid-column: 1;
+    }
+
+    .mpu__direccion {
+      grid-row: 2;
+      grid-column: 1;
+    }
+
+    .mpu__celdas {
+      grid-row: 1 / 3;
+      grid-column: 2;
+    }
+
+    .mpu__comun {
+      grid-column: 2;
+    }
+
+    .mpu__fila {
+      grid-column: 3;
+    }
+
+    /* Aquí no caben el visto y el nombre. Lo que ya está hecho se ve por la raya entera. */
+    .mpu__paso[data-como='hecho'] > .mpu__senal {
+      display: none;
+    }
+
+    .mpu__paso[data-como='falla'] {
+      gap: 0.1em;
+      font-weight: normal;
+    }
+
+    .mpu__paso[data-como='falla'] > .mpu__senal {
+      inline-size: 0.5rem;
+      block-size: 0.5rem;
+    }
+
+    .mpu__rotulo small {
+      display: none;
+    }
+
+    .mpu__fila small {
+      display: inline;
+    }
+  }
+
+  @container vista (min-width: 26rem) {
+    .mpu {
+      --barra: 1.5rem;
+      --etiquetas: 6rem;
+      --guias: 1.25rem;
+      --renglon-junto: 1.375rem;
+      --renglon-de-nadie: 1.125rem;
+      --fijo: 16.25rem;
+
+      gap: 0.625rem;
+      font-size: var(--cuerpo-rotulo);
+    }
+
+    .mpu[data-libre] {
+      --fijo: 19rem;
+    }
+
+    .mpu__mandos {
+      margin-block-start: -0.625rem;
+    }
+
+    .mpu__mandos > label > span {
+      display: inline;
+    }
+
+    .mpu__sitio {
+      flex: none;
+    }
+
+    .mpu__sitio > input {
+      inline-size: 7rem;
+    }
+
+    .mpu__fila small {
+      display: inline;
+    }
+  }
+}

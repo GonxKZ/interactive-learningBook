@@ -71,6 +71,22 @@ describe('lo que pasa en cada programa', () => {
     },
   );
 
+  it.each([
+    ['una-puerta', 3],
+    ['con-saltos', 3],
+    ['enredada', 3],
+    // Los autobuses llegan después, cada uno en su línea.
+    ['dos-autobuses', 0],
+  ] as const)('en %s, antes de la primera línea esperan %i y `n` no vale nada', (programa, esperan) => {
+    const estado = motor.iniciar({ programa, personas: 3 });
+    expect(estado.vistos.map(({ variables }) => variables)).toEqual([{ esperan, dentro: 0, n: null }]);
+    expect(motor.examinar(estado, 'variables')).toMatchObject({
+      valor: `esperan ${esperan}, hay 0 dentro y \`n\` no vale nada`,
+      explicacion: 'Nadie le ha dado un valor a `n` todavía.',
+    });
+    expect(sinContarEn(estado, programa === 'dos-autobuses' ? 6 : 1)).toEqual([0]);
+  });
+
   it('la repetición y los saltos hacen lo mismo en el mismo orden', () => {
     const hechas = (programa: Configuracion['programa']) =>
       recorrer(programa, 4)

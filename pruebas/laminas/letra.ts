@@ -13,6 +13,7 @@ import type { Camara } from '#dominio/montaje/camara.ts';
 import type { MontajeLeido } from '#dominio/montaje/contrato.ts';
 import { niveles } from '#dominio/montaje/montaje.ts';
 import type { Montaje, Pose, Solido, V3 } from '#dominio/montaje/montaje.ts';
+import { medirTexto } from '#ui/dibujo/letra/tipografias.ts';
 
 /** La letra más pequeña que se puede leer, en píxeles. */
 export const LEGIBLE = 9;
@@ -194,8 +195,11 @@ export const loQueNoSeLee = (lamina: Lamina, { enElPaso }: MontajeLeido): readon
 
 /* ---- Los que se pisan ---- */
 
-/** Lo que ocupa a lo ancho una letra, en veces el renglón. En la de código, todas igual; en la otra, según cuál. */
-const DE_CODIGO = 0.52;
+/**
+ * Lo que ocupa a lo ancho una letra, en veces el renglón. En la de código todas ocupan igual, y es lo que mide la del
+ * libro: con más, dos trozos seguidos del mismo renglón parecería que se pisan. En la otra, según cuál.
+ */
+const DE_CODIGO = medirTexto('0', { letra: 'codigo', peso: 400 }, PARTE_DE_LETRA);
 const deInterfaz = (letra: string): number => {
   if (/[ijltfrI.,:;'’·| ]/u.test(letra)) return 0.25;
   if (/[mwMW…]/u.test(letra)) return 0.74;

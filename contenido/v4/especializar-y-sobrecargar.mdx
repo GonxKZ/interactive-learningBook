@@ -15,6 +15,26 @@ Hay tres maneras de guardar algo en este programa, y una está escrita a mano pa
 
 La de la línea 8 está hecha justo para ese tipo, y no la llama nadie. Los dos compiladores están de acuerdo y ninguno avisa. Para entenderlo hacen falta las dos mitades de este capítulo, que son cómo se elige entre varias funciones que se llaman igual y qué es exactamente una versión escrita a mano de una plantilla.
 
+## Para qué se repite un nombre
+
+En C no puede haber a la vista dos funciones que se llamen igual. El valor absoluto de un entero se pide con `abs`, el de un `long` con `labs` <F id="04-especificacion-2024-wg14-c23-n3220" en="§7.24.6.1" /> y el de un número con decimales con `fabs` <F id="04-especificacion-2024-wg14-c23-n3220" en="§7.12.7.3" />. Quien escribe tiene que acordarse de cuál toca:
+
+<Codigo ejemplo="especializar-y-sobrecargar/absoluto" archivo="absoluto.c" resalta="6-7" />
+
+<Salida ejemplo="especializar-y-sobrecargar/absoluto" paso="c" />
+
+`abs` pide un `int`. El −2.7 se ha convertido en −2 antes de entrar, y ha salido un 2. GCC avisa porque conoce esa función por su nombre, y con una que hubieras escrito tú no diría nada.
+
+En C++ las tres se llaman `std::abs` <F id="07-spec-2023-wg21-cpp23-n4950" en="§28.7.2" />, y es el compilador quien mira qué se le ha dado:
+
+<Codigo ejemplo="especializar-y-sobrecargar/absoluto" archivo="absoluto.cpp" resalta="4-7,10-11" />
+
+<Salida ejemplo="especializar-y-sobrecargar/absoluto" paso="cpp" />
+
+Ya no hay que acordarse de cuál toca, y además se puede escribir `distancia`. Dentro de la plantilla nadie sabe todavía si `T` será un `int` o un `double`, y con tres nombres distintos no habría manera de poner el bueno. Gran parte de la biblioteca de C++ está hecha así, con llamadas a un nombre que vale para muchos tipos.
+
+A cambio, alguien tiene que decidir a cuál se refiere cada llamada. <C id="funciones">Funciones</C> lo contaba por encima, con dos que se distinguían a simple vista. Aquí están las reglas enteras.
+
 ## Reunir, descartar y elegir
 
 <Desarrolla tema="tres-pasos" />
@@ -46,9 +66,34 @@ Quedan dos, y gana la que no necesita convertir. Las candidatas y el motivo de c
 
 <Salida ejemplo="especializar-y-sobrecargar/embudo" paso="tres" />
 
+Con cuatro funciones y una carta se podía acertar sin saberse las reglas. Se complica en cuanto se cambia una cosa. ¿Y si la llamada fuera `::enviar(carta)`, que solo mira en el espacio global y deja fuera las dos de `correo`? ¿Y si en lugar de la de textos hubiera una plantilla que aceptara cualquier cosa? Piensa una respuesta para cada una antes de tocarlas en la lámina:
+
 <Lamina id="lam-embudo-de-la-sobrecarga" recorrido="una-carta" />
 
+Con `::enviar(carta)` se envía un 3, que son las páginas de la carta, y nadie avisa. La función hecha para cartas existía y encajaba del todo, pero el compilador solo elige entre las que ha encontrado. Con la plantilla, la respuesta depende de una palabra. Si pide un `T const&` pierde, y si pide un `T&` gana. La primera pregunta va de lo que entra en la lista y la segunda, de lo que cuesta llegar a cada función. Por ese orden se explican.
+
 <Instrumento id="ins-resolutor-de-sobrecarga" />
+
+### La que se ha quedado fuera de la lista
+
+Es el fallo más difícil de ver, porque el programa compila y hace algo parecido a lo que se quería. Aquí se ha olvidado el `std::`:
+
+<Codigo ejemplo="especializar-y-sobrecargar/absoluto" archivo="sin-std.cpp" resalta="1,4" />
+
+<Predice id="abs-sin-std" pregunta="¿Qué escribe `abs(-2.7)`?" ejemplo="especializar-y-sobrecargar/absoluto" paso="sin-std">
+  <Opcion salida="2.7">`2.7`</Opcion>
+  <Opcion salida="2">`2`</Opcion>
+  <Opcion>No compila, porque falta el `std::`</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="especializar-y-sobrecargar/absoluto" paso="sin-std" />
+
+  </Respuesta>
+</Predice>
+
+<Epi c="implementacion">En esta biblioteca, `<cstdlib>` trae también la `abs` de C, y la deja en el espacio global.</Epi> Es la única que se encuentra desde `main`. Las demás están en `std`, y un `double` no lleva a mirar allí, porque no es de ningún espacio de nombres. En la lista hay una sola función, que pide un `int`, y con una sola no hay nada que comparar.
+
+GCC no dice nada. Clang sí, y propone escribir `std::abs`. Cuando se llama a una función que no esperabas, lo primero es averiguar si la que esperabas estaba entre las candidatas.
 
 Con los operadores y con los constructores se hace lo mismo. Una suma de dos objetos busca entre los `operator+` que encuentre, y un objeto que se crea, entre los constructores de su clase <F id="07-spec-2023-wg21-cpp23-n4950" en="§12.2.1, párr. 2" />.
 
@@ -122,6 +167,16 @@ Entre recibir una copia y recibir una referencia constante no hay ninguna regla 
 
 <Salida ejemplo="especializar-y-sobrecargar/rangos" paso="copiar-clang" />
 
+### El objeto también se compara
+
+En un método hay un argumento que no se ve, que es el objeto de delante del punto. Cuenta como los demás, y va el primero <F id="07-spec-2023-wg21-cpp23-n4950" en="§12.2.2.1, párrs. 2 a 5" />. Por eso un método puede tener dos versiones con los mismos parámetros, una para cambiar y otra para mirar:
+
+<Codigo ejemplo="especializar-y-sobrecargar/objeto" archivo="tablero.cpp" resalta="7-10,11-14,17,21-22" />
+
+<Salida ejemplo="especializar-y-sobrecargar/objeto" paso="tablero" />
+
+Es como si fueran dos funciones sueltas, `en(Tablero&, int)` y `en(Tablero const&, int)`. `partida` se puede cambiar y las dos la podrían recibir, pero la segunda le añade un `const`, igual que en la primera línea de la tabla. Dentro de `mirar` el tablero es constante, y a la primera no se le puede dar. Con esa pareja, `partida.en(1) = 'x'` escribe en la casilla, y quien recibe el tablero solo para leerlo no puede hacerlo ni por descuido. Los contenedores de la biblioteca tienen así el `operator[]` y el `begin`.
+
 ## Mejor en alguno y peor en ninguno
 
 <Desarrolla tema="mejor-viable" />
@@ -134,6 +189,12 @@ Con varios argumentos se comparan uno a uno. Una función es mejor que otra si e
 
 En `pagar(20, 1.5)`, la primera coincide en los dos argumentos y la segunda tiene que convertir los dos. En `pagar(20, 12)` cada una coincide en uno y convierte el otro, así que ninguna es mejor.
 
+Hay un caso en el que GCC no sigue la regla. Es el de `enviar(carta, 2.5)`, que está en la lámina, con una función que tiene que convertir la carta y otra que tiene que convertir el 2.5:
+
+<Salida ejemplo="especializar-y-sobrecargar/embudo" paso="dos-argumentos" />
+
+Reconoce que para la norma es ambigua y elige de todas formas, porque la peor conversión de una es menos mala que la peor de la otra. El aviso sale sin pedirlo. Hazle caso, porque Clang no compila ese programa, y GCC tampoco si se le pone `-pedantic-errors`.
+
 Si en todos los argumentos hay empate, quedan otras maneras de decidir. Las tres más importantes van en este orden, y se para en la primera que distinga <F id="07-spec-2023-wg21-cpp23-n4950" en="§12.2.4.1, párrs. 2.4 a 2.6" />:
 
 1. Se prefiere una función corriente a una que sale de una plantilla.
@@ -141,6 +202,26 @@ Si en todos los argumentos hay empate, quedan otras maneras de decidir. Las tres
 3. Entre dos que solo se distinguen en lo que exigen, la que exige más.
 
 Son desempates y nada más. Una función corriente que necesita convertir pierde contra una plantilla que coincide.
+
+### Lo que le cuesta al compilador
+
+Para cada llamada hay que mirar todas las que se llaman así, también las que no tienen nada que ver. Si se intenta escribir en la pantalla un objeto que nadie ha enseñado a escribir, GCC dice cuántas ha mirado:
+
+<Codigo ejemplo="especializar-y-sobrecargar/salida" archivo="escribe.cpp" resalta="3,5" />
+
+<Salida ejemplo="especializar-y-sobrecargar/salida" paso="cuantas" />
+
+Son 52 funciones `operator<<`, y ninguna sabe qué es una caja. Este guion mide cuánto se nota. Hace mil llamadas a funciones que piden cada una un tipo distinto, y en unos archivos cada función tiene su nombre y en otros se llaman todas igual:
+
+<Codigo ejemplo="especializar-y-sobrecargar/cuesta" archivo="generar.sh" resalta="5-8,10-13" />
+
+<Salida ejemplo="especializar-y-sobrecargar/cuesta" paso="coste" />
+
+<Epi c="observacion">Son segundos de procesador, los mejores de tres veces, y en tu ordenador saldrán otros.</Epi> Con un nombre para cada una se tarda más o menos lo mismo haya diez funciones o mil. Cuando se llaman todas igual, cada llamada tiene que mirarlas todas. Mil llamadas por mil funciones son un millón de miradas, y los dos compiladores tardan unas cien veces más que con nombres distintos. En el ejecutable no queda nada de ese trabajo.
+
+De ahí viene un consejo que se oye mucho, escribir el `operator<<` de una clase como una función amiga dentro de ella. Así solo entra en la lista cuando se escribe un objeto de esa clase, y no molesta a los demás (<C id="nombres-dependientes">Nombres que dependen</C>).
+
+Comparar las que quedan sale barato. En lugar de enfrentar a todas con todas, se puede hacer un torneo. La que gana sigue adelante, y al final se comprueba que la última es mejor que las demás <F id="07-spec-2023-wg21-cpp23-n4950" en="§12.2.4.1, nota 113" />. Con diez viables son 9 comparaciones y otras 9 como mucho, en lugar de 45.
 
 ## Cuando no gana ninguna
 
@@ -170,6 +251,20 @@ Con una clase propia, el empate suele venir de dar demasiadas facilidades. `Dine
 <Salida ejemplo="especializar-y-sobrecargar/ambigua" paso="dinero" />
 
 Las operaciones que trae el lenguaje se presentan también, como si fueran funciones <F id="07-spec-2023-wg21-cpp23-n4950" en="§12.2.2.3, párr. 3.3" />. Se puede convertir el 0 en `Dinero` y usar la de la línea 14, o convertir `saldo` en `int` y comparar dos números. Cada una coincide en un lado y convierte el otro. Se arregla quitando una de las dos conversiones, o escribiendo `explicit` delante para que solo se haga cuando alguien la pide. Con `-DARREGLO`, que se lo pone a la de la línea 9, el programa compila.
+
+### Un cero que quería ser un puntero
+
+`borrar` quita una ficha por su número o por su nombre:
+
+<Codigo ejemplo="especializar-y-sobrecargar/fichas" archivo="borrar.cpp" resalta="5-6,8,11-14" />
+
+<Salida ejemplo="especializar-y-sobrecargar/fichas" paso="borrar" />
+
+Un 0 escrito a mano se puede convertir en un puntero nulo, así que las dos funciones pueden con `borrar(0)`. Gana la de `int`, que lo recibe tal cual. `nullptr` no es un número, y solo le sirve a la otra. Con `NULL`, que es lo que se escribía antes, el programa no compila:
+
+<Salida ejemplo="especializar-y-sobrecargar/fichas" paso="nulo" />
+
+<Epi c="implementacion">Aquí `NULL` es un `long` que vale cero, y la línea 8 lo comprueba.</Epi> De `long` a `int` hay una conversión y de `long` a puntero, otra, y son de la misma fila. Que no se pudiera tener una función para números y otra para punteros sin tropezar con el cero fue uno de los motivos para añadir `nullptr` al lenguaje. Stroustrup cuenta que el nombre salió en una reunión por teléfono, porque era lo que todos decían en voz alta <F id="05-2020-stroustrup-hopl4-thriving-cpp-2006-2020" en="§4.2.6, pág. 48" />.
 
 ### Un nombre sin argumentos
 
@@ -212,7 +307,32 @@ En un constructor se nota mucho. `Lista(3, 7)` tendría que ser tres veces siete
 
 El primer constructor pide un `std::size_t` y le dan un `int`, que hay que convertir. La plantilla está pensada para dos iteradores, coincide en los dos argumentos y gana. `std::vector` tiene esos mismos dos constructores y le sale bien. La norma exige que el segundo no se presente cuando lo que recibe no puede ser un iterador, y dice que un entero no lo es <F id="07-spec-2023-wg21-cpp23-n4950" en="§24.2.4, párr. 68.1, y §24.2.2.1, párr. 69" />.
 
-Cuando la deducción no sale, la plantilla se retira sin decir nada:
+### Las derivadas se van con la plantilla
+
+En la lámina, la postal se la llevaba la plantilla, y eso que una postal es una carta. En un programa de verdad cuesta verlo. Aquí hay una función para figuras y una plantilla para lo demás:
+
+<Codigo ejemplo="especializar-y-sobrecargar/figuras" archivo="anotar.cpp" resalta="5,9-15,17-19,22-23" />
+
+<Predice id="anotar-un-triangulo" pregunta="El primer `anotar` escribe «una figura de 4 lados». ¿Y el del triángulo?" ejemplo="especializar-y-sobrecargar/figuras" paso="sin">
+  <Opcion salida={'una figura de 4 lados\nuna figura de 3 lados'}>«una figura de 3 lados»</Opcion>
+  <Opcion salida={'una figura de 4 lados\notra cosa'}>«otra cosa»</Opcion>
+  <Opcion>No compila, porque las dos sirven</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="especializar-y-sobrecargar/figuras" paso="sin" />
+
+  </Respuesta>
+</Predice>
+
+La función de la línea 17 puede recibir un triángulo tratándolo como su clase base, y eso es una conversión. La plantilla se rellena con `Triangulo` y coincide. No hay empate, y que la otra sea una función corriente no cuenta.
+
+Se llega a esto sin tocar lo que ya funcionaba. Alguien añade una plantilla «para lo demás», y las llamadas con clases derivadas se cambian de sitio sin un aviso. Se arregla con la condición de la línea 11, que deja fuera de la plantilla a todo lo que herede de `Figura`. Con `-DARREGLO`:
+
+<Salida ejemplo="especializar-y-sobrecargar/figuras" paso="con" />
+
+### Cuando no hay de dónde sacar `T`
+
+Si la deducción no sale, la plantilla se retira sin decir nada:
 
 <Codigo ejemplo="especializar-y-sobrecargar/compiten" archivo="colecciones.cpp" resalta="5-6,8,12" />
 
@@ -261,6 +381,16 @@ Las líneas 10 a 14 son una <Define id="especializacion-explicita">especializaci
 
 No hereda nada de la primera ni tiene que parecérsele. Puede tener otros miembros y otros tipos <F id="07-spec-2023-wg21-cpp23-n4950" en="§13.9.4, párr. 6" />, como `pregunta`, que solo está en la de `bool`. Es cómodo y peligroso a la vez, porque quien escribe código para cualquier `Etiqueta<T>` cuenta con lo que ha visto en la plantilla.
 
+### Cambiar un solo método
+
+Si solo hay que cambiar una función de la clase, no hace falta repetirla entera. Se escribe a mano ese método y lo demás sigue saliendo de la plantilla:
+
+<Codigo ejemplo="especializar-y-sobrecargar/completa" archivo="metodo.cpp" resalta="6-7,10-13,16-18" />
+
+<Salida ejemplo="especializar-y-sobrecargar/completa" paso="metodo" />
+
+`Casilla<bool>` tiene el `vacia` de todas y un `mostrar` propio. Se puede hacer también con una variable `static` y con una clase metida dentro <F id="07-spec-2023-wg21-cpp23-n4950" en="§13.9.4, párr. 1" />. Lo que no se puede así es añadir un miembro o quitarlo, y para eso hay que escribir la clase completa.
+
 ### Dónde se escribe
 
 Tiene que estar declarada antes de que alguien la use. Si no, el compilador fabrica una a partir de la plantilla, y cuando llega la escrita a mano ya hay otra:
@@ -300,6 +430,20 @@ Las de las líneas 10, 14 y 18 son <Define id="especializacion-parcial">especial
 <Salida ejemplo="especializar-y-sobrecargar/parcial" paso="cruce-clang" />
 
 Una acepta cualquier cosa en el segundo sitio, y la otra, en el primero. Se arregla escribiendo la que falta, la que tiene punteros en los dos, como en la línea 10.
+
+### Qué cabe en el patrón
+
+Cualquier tipo que se sepa desmontar. En `T*` se separa el puntero de lo apuntado, y hay otras tres formas que se ven mucho en las bibliotecas:
+
+<Codigo ejemplo="especializar-y-sobrecargar/parcial" archivo="desmontar.cpp" resalta="8-11,13-14,20-21,27-28" />
+
+<Salida ejemplo="especializar-y-sobrecargar/parcial" paso="desmontar" />
+
+`T[N]` separa un array en el tipo de sus elementos y cuántos hay. `R(Args...)` es el tipo de una función, con lo que devuelve y la lista de lo que recibe, y es lo que permite escribir `std::function<double(int, char)>` (<C id="envoltorio-de-invocacion">Un envoltorio que lo reúne todo</C>). En `C<T, Mas...>`, la `C` es a su vez una plantilla. Encaja con `std::vector<short>`, que tiene dos huecos, el del elemento y el de quien le consigue la memoria. `std::array<int, 4>` no encaja, porque su segundo hueco es un número y el patrón solo habla de tipos.
+
+La versión parcial va después de la general, y tiene que estar a la vista de cualquiera que la vaya a usar. Si falta en un archivo, el programa está mal y tampoco aquí hay obligación de avisar <F id="07-spec-2023-wg21-cpp23-n4950" en="§13.7.6.1, párr. 1" />.
+
+### Una condición en lugar de un patrón
 
 Desde C++20, lo que distingue a una versión puede ser una exigencia. Esta es para todos los que hereden de `Animal`:
 
@@ -365,6 +509,7 @@ Los tres dejan los vectores vacíos y con sitio para tres. Asignar un vector nue
 | Otra función con el mismo nombre | Se elige por el tipo de los argumentos. Es lo primero que hay que probar |
 | Una clase por dentro, con especializaciones parciales | Otros tienen que poder añadir su tipo sin tocar el archivo, o hay que elegir por algo que no es un argumento |
 | `if constexpr` | Los casos son pocos, se conocen todos y quedan mejor juntos |
+| Una condición en la plantilla | Importa lo que el tipo sabe hacer o de quién hereda, como con las figuras |
 
 </Comparativa>
 

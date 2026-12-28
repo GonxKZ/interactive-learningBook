@@ -1,0 +1,354 @@
+/* Un edificio de cuatro plantas con su calle. A la derecha, por fuera, la raya de cada mensaje. */
+@import '../formas/formas.css';
+@import '../comun/mando.css';
+
+@layer componentes {
+  .edificio {
+    /* Todas las alturas salen de aquí: la raya y las plantas tienen que coincidir. */
+    --renglon: 1rem;
+    /* Los tres caben en lo que mide el edificio, y cada uno se acierta con el dedo. */
+    --vehiculo: min(100% / 3, 3.25rem);
+
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) clamp(5.25rem, 34%, 10rem);
+    column-gap: 2px;
+    block-size: calc(var(--alto) * var(--renglon));
+    font-size: 0.75rem;
+  }
+
+  /* El suelo, de lado a lado. */
+  .edificio::before {
+    position: absolute;
+    inset-block-start: calc(var(--carretera) * var(--renglon));
+    inset-inline: 0;
+    border-block-start: var(--trazo-firme) solid var(--linea-firme);
+    content: '';
+  }
+
+  /* — Las plantas ——————————————————————————————————————————————————————————————— */
+
+  .edificio__plantas {
+    display: grid;
+    grid-row: 1 / 6;
+    grid-column: 1;
+    grid-template-rows: subgrid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .edificio__planta {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 0.375rem;
+    align-content: center;
+    align-items: center;
+    box-sizing: border-box;
+    padding-inline: 0.5rem 0.25rem;
+    border: var(--trazo) solid var(--linea-firme);
+    border-block-end-width: 0;
+    background: var(--papel-elevado);
+    print-color-adjust: exact;
+  }
+
+  .edificio__planta[data-sitio='object'] {
+    grid-row: 1;
+    /* El tejado. */
+    border-block-start: 3px solid var(--tinta-secundaria);
+  }
+
+  .edificio__planta[data-sitio='vehiculo'] {
+    grid-row: 2;
+  }
+
+  .edificio__planta[data-sitio='camion'] {
+    grid-row: 3;
+  }
+
+  .edificio__planta[data-sitio='frigorifico'] {
+    grid-row: 4;
+  }
+
+  /* Lo del propio objeto no es una planta más: está a pie de calle. */
+  .edificio__planta[data-sitio='propio'] {
+    grid-row: 5;
+    border-block-end-width: var(--trazo);
+    border-style: dashed;
+    border-block-start-style: solid;
+  }
+
+  .edificio__planta > small {
+    font-size: var(--letra-chica);
+  }
+
+  /* Las que no están en la cadena de este objeto. */
+  .edificio__planta[data-fuera] {
+    background: repeating-linear-gradient(-45deg, var(--papel-hundido) 0 3px, var(--papel-elevado) 3px 6px);
+    color: var(--tinta-secundaria);
+  }
+
+  .edificio__planta[data-mira] {
+    background: var(--acento-suave);
+    box-shadow: inset 3px 0 0 var(--acento);
+  }
+
+  .edificio__letrero {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--dedo);
+    font-weight: var(--peso-fuerte);
+    white-space: nowrap;
+  }
+
+  .edificio[data-manera='clases'] .edificio__letrero {
+    font-family: var(--letra-codigo);
+    font-size: var(--letra-chica);
+  }
+
+  /* De una planta a la de encima. */
+  .edificio__sube {
+    position: absolute;
+    z-index: 1;
+    inset-block-start: -0.3125rem;
+    inset-inline-start: 0.5rem;
+    inline-size: 0.625rem;
+    block-size: 0.4375rem;
+    background: var(--tinta-secundaria);
+    clip-path: polygon(50% 0, 100% 100%, 0 100%);
+    print-color-adjust: exact;
+  }
+
+  .edificio__sube[data-encendida] {
+    background: var(--acento);
+  }
+
+  .edificio__ventana {
+    display: inline-flex;
+    gap: 0.3125rem;
+    align-items: center;
+    min-inline-size: 0;
+    min-block-size: 1.125rem;
+    padding: 0 0.1875rem;
+    font-family: var(--letra-codigo);
+    font-size: var(--letra-chica);
+    line-height: 1.2;
+    print-color-adjust: exact;
+  }
+
+  .edificio__ventana > b {
+    font-weight: var(--peso-fuerte);
+  }
+
+  .edificio__ventana > i {
+    padding-inline: 0.1875rem;
+    background: var(--acento);
+    color: var(--sobre-acento);
+    font-style: normal;
+  }
+
+  .edificio__ventana[data-marca='activa'] > i {
+    outline: var(--trazo) solid currentcolor;
+  }
+
+  .edificio__ventana[data-marca='vacia'] > :is(b, span) {
+    text-decoration: line-through;
+  }
+
+  /* — La calle —————————————————————————————————————————————————————————————————— */
+
+  .edificio__calle {
+    position: relative;
+    display: flex;
+    grid-row: 6;
+    grid-column: 1;
+  }
+
+  /* Las ruedas pisan la carretera. */
+  .edificio__vehiculo {
+    display: grid;
+    align-items: end;
+    box-sizing: border-box;
+    inline-size: var(--vehiculo);
+    block-size: 100%;
+    margin: 0;
+    padding: 0 2px calc((var(--alto) - var(--carretera)) * var(--renglon));
+    border: 0;
+    background: none;
+    color: var(--tinta-secundaria);
+  }
+
+  button.edificio__vehiculo {
+    cursor: pointer;
+  }
+
+  .edificio__vehiculo > svg {
+    inline-size: 100%;
+    fill: none;
+    stroke: currentcolor;
+    stroke-width: 1.4;
+    stroke-linejoin: round;
+  }
+
+  .edificio__chapa,
+  .edificio__rueda {
+    fill: var(--papel-elevado);
+  }
+
+  .edificio__vehiculo[data-recibe] {
+    color: var(--acento);
+  }
+
+  .edificio__vehiculo[data-recibe] .edificio__chapa {
+    fill: var(--acento-suave);
+  }
+
+  button.edificio__vehiculo:hover {
+    color: var(--tinta);
+  }
+
+  .edificio__carretera {
+    position: absolute;
+    inset-block-end: calc((var(--alto) - var(--carretera)) * var(--renglon) - var(--trazo-firme));
+    inset-inline: calc((var(--cual) + 0.5) * var(--vehiculo)) -2px;
+    border-block-start: var(--trazo-firme) solid var(--acento);
+  }
+
+  .edificio__carretera[data-encendida] {
+    border-block-start-width: 3px;
+  }
+
+  /* — Los mensajes, por fuera ——————————————————————————————————————————————————— */
+
+  .edificio__subida {
+    position: relative;
+    grid-row: 1 / -1;
+    grid-column: 2;
+  }
+
+  .edificio__subida > svg {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    overflow: visible;
+    fill: none;
+    stroke: var(--tinta-secundaria);
+    stroke-width: 1.5;
+    stroke-linejoin: round;
+  }
+
+  .edificio__subida polyline {
+    vector-effect: non-scaling-stroke;
+  }
+
+  .edificio__subida polyline[data-espera] {
+    stroke: var(--acento);
+    stroke-width: 2.25;
+  }
+
+  .edificio__mirada,
+  .edificio__sobre {
+    position: absolute;
+    inset-block-start: calc(var(--y) * 100%);
+    print-color-adjust: exact;
+  }
+
+  /* Ha mirado y no estaba. */
+  .edificio__mirada {
+    inset-inline-start: calc(var(--x) * 100%);
+    box-sizing: border-box;
+    inline-size: 0.5625rem;
+    block-size: 0.5625rem;
+    border: 1.5px solid var(--tinta);
+    border-radius: 50%;
+    background: var(--papel-elevado);
+    translate: -50% -50%;
+  }
+
+  .edificio__mirada[data-esta] {
+    inline-size: 0.8125rem;
+    block-size: 0.8125rem;
+    background: var(--tinta);
+  }
+
+  .edificio__mirada[data-esta='espera'] {
+    border-color: var(--acento);
+    background: var(--acento);
+  }
+
+  .edificio__sobre {
+    --ancho: calc(6ch + 1.375rem);
+
+    display: flex;
+    gap: 0.1875rem;
+    align-items: center;
+    inset-inline-start: min(var(--x) * 100% - 0.5rem, 100% - var(--ancho));
+    box-sizing: border-box;
+    inline-size: var(--ancho);
+    block-size: 1.25rem;
+    padding-inline: 0.1875rem;
+    border: var(--trazo) solid var(--acento);
+    border-radius: 2px;
+    background: var(--papel-elevado);
+    color: var(--acento);
+    font-family: var(--letra-codigo);
+    font-size: var(--letra-chica);
+    font-weight: inherit;
+    line-height: 1;
+    translate: 0 -50%;
+  }
+
+  /* A la derecha del todo, encima de la raya: si no, taparía las que ya han pasado por esa planta. */
+  .edificio__sobre[data-arriba] {
+    translate: 0 -120%;
+  }
+
+  /* Un sobre cerrado, delante del nombre. */
+  .edificio__sobre::before {
+    flex: none;
+    inline-size: 0.75rem;
+    block-size: 0.5625rem;
+    border: var(--trazo) solid currentcolor;
+    box-sizing: border-box;
+    background:
+      linear-gradient(
+          to top right,
+          transparent calc(50% - 0.5px),
+          currentcolor 0 calc(50% + 0.5px),
+          transparent 0
+        )
+        right / 50% 70% no-repeat,
+      linear-gradient(
+          to top left,
+          transparent calc(50% - 0.5px),
+          currentcolor 0 calc(50% + 0.5px),
+          transparent 0
+        )
+        left / 50% 70% no-repeat;
+    content: '';
+  }
+
+  .edificio__subida > small {
+    position: absolute;
+    inset-block-start: 0.375rem;
+    inset-inline-end: 0;
+    color: var(--tinta-secundaria);
+    font-size: var(--letra-chica);
+    line-height: 1.2;
+  }
+
+  /* Con la letra al doble en un teléfono: menos sitio para las rayas y el doble de alto para los nombres. */
+  @container vista (max-width: 12rem) {
+    .edificio {
+      --renglon: 1.75rem;
+
+      grid-template-columns: minmax(0, 1fr) 2.5rem;
+    }
+
+    .edificio__ventana {
+      flex-wrap: wrap;
+      column-gap: 0.3125rem;
+      row-gap: 0;
+    }
+  }
+}

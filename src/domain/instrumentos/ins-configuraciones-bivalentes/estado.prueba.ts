@@ -1,11 +1,13 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { z } from 'zod';
 import { alternativas, iniciar, loDecidido, loQueCabe, reducir, siguiente } from './estado.ts';
 import type { Accion, Configuracion, Estado, Reparto } from './estado.ts';
 import { MAQUINAS, NOMBRES } from './ronda.ts';
 
-const { pasos }: { readonly pasos: readonly { readonly id: string; readonly salida: string }[] } = JSON.parse(
-  readFileSync('ejemplos/limites-de-lo-distribuido/consenso/resultados.json', 'utf8'),
+const guardado = z.object({ pasos: z.array(z.object({ id: z.string(), salida: z.string() })) });
+const { pasos } = guardado.parse(
+  JSON.parse(readFileSync('ejemplos/limites-de-lo-distribuido/consenso/resultados.json', 'utf8')),
 );
 const impreso = pasos.find(({ id }) => id === 'adversario')?.salida.split('\n') ?? [];
 

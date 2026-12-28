@@ -1,10 +1,12 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { z } from 'zod';
 import { acaba, caben, maneras, propone, siguientes, terna, todoLoQueCabe, trasLaRonda } from './ronda.ts';
 import type { Bit, Foto, Terna } from './ronda.ts';
 
-const { pasos }: { readonly pasos: readonly { readonly id: string; readonly salida: string }[] } = JSON.parse(
-  readFileSync('ejemplos/limites-de-lo-distribuido/consenso/resultados.json', 'utf8'),
+const guardado = z.object({ pasos: z.array(z.object({ id: z.string(), salida: z.string() })) });
+const { pasos } = guardado.parse(
+  JSON.parse(readFileSync('ejemplos/limites-de-lo-distribuido/consenso/resultados.json', 'utf8')),
 );
 const impreso = pasos.find(({ id }) => id === 'explorar')?.salida ?? '';
 

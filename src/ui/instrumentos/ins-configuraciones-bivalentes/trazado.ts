@@ -3,8 +3,8 @@ import { MAQUINAS } from '#dominio/instrumentos/ins-configuraciones-bivalentes/r
 import type { Maquina } from '#dominio/instrumentos/ins-configuraciones-bivalentes/ronda.ts';
 
 export const ANCHO = 100 * MAQUINAS.length;
-/** Lo que se separan los que salen de una máquina, y los que llegan. */
-const HUECO = 12;
+/** Lo que se separan los que salen de una máquina, y los que llegan. Con más, el más largo saldría de fuera de ella. */
+const HUECO = 8;
 /** Lo que ha andado un mensaje cuando se acaba el plazo, si llega tarde. */
 const A_MEDIAS = 0.56;
 

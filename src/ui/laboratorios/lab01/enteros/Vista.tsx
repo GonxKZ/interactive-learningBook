@@ -9,13 +9,14 @@ import type {
   EstadoDeEnteros,
   Operando,
 } from '#dominio/laboratorios/lab01/enteros/estado.ts';
-import type { AnchuraC } from '#dominio/laboratorios/lab01/enteros/lenguaje.ts';
 import { mesaDeEnteros } from '#dominio/laboratorios/lab01/enteros/mesa.ts';
 import { ruedaDe } from '#dominio/laboratorios/lab01/enteros/piezas.ts';
 import { esUnaria, NOMBRES } from '#dominio/laboratorios/lab01/enteros/textos.ts';
 import { registrarVista } from '#ui/laboratorio/vista.ts';
 import type { Ajuste, PropsDeVista } from '#ui/laboratorio/vista.ts';
+import { ANCHURAS, conAnchura } from './anchura.ts';
 import { Columnas } from './Columnas.tsx';
+import { byteALaVista } from './geometria.ts';
 import { Rueda, Sellos } from './Rueda.tsx';
 import { viajes } from './viajes.ts';
 
@@ -58,20 +59,23 @@ function Leido({ valor }: { readonly valor: bigint }) {
 }
 
 function Vista(props: Props) {
-  const { estado, pieza } = props;
+  const { estado, sucesos, medio, pieza } = props;
   const { anchura, marca } = ruedaDe(estado);
   const { cuenta, veredicto, final } = estado;
   const dicho = mesaDeEnteros.motor.examinar(estado, 'cuenta')?.valor ?? '';
+  const seVeUnByte = medio === 'pantalla' && Math.max(estado.anchura, estado.anchuraResultado) > 8;
   return (
     <div
       className="enteros banco__desliza"
       data-clase={cuenta.clase}
       data-se-lee-en={anchura}
-      data-medio={props.medio}
+      data-medio={medio}
+      data-larga={seVeUnByte ? '' : undefined}
     >
       <Rueda {...props} />
       <p className="enteros__cuenta" {...pieza('cuenta')}>
         <b data-valor>{dicho}</b>
+        {seVeUnByte && <small>{`se ve el byte ${String(byteALaVista(estado, sucesos))}`}</small>}
       </p>
       <div className="enteros__dicho">
         <dl className="enteros__lecturas">
@@ -116,18 +120,6 @@ const FAMILIAS: readonly Familia[] = [
   { id: 'bit-a-bit', rotulo: 'Bit a bit', operaciones: ['and', 'or', 'xor', 'not'] },
   { id: 'anchura', rotulo: 'Cambiar de anchura', operaciones: ['movsx', 'movzx', 'truncar'] },
 ];
-
-const ANCHURAS: readonly AnchuraC[] = [8, 16, 32, 64];
-
-/** Una anchura de llegada que valga para esa cuenta, o la misma si no cambia. */
-function conAnchura(configuracion: ConfiguracionDeEnteros, anchura: AnchuraC): ConfiguracionDeEnteros {
-  const { operacion, a, b, signoA, signoB } = configuracion;
-  const lugar = ANCHURAS.indexOf(anchura);
-  const ensancha = operacion === 'movsx' || operacion === 'movzx';
-  // De 64 bits no se ensancha, y de 8 no se recorta: se queda en la anchura de al lado.
-  const suya = ensancha && lugar === 3 ? 32 : operacion === 'truncar' && lugar === 0 ? 16 : anchura;
-  return { anchura: suya, operacion, a: patronDe(a, suya), b: patronDe(b, suya), signoA, signoB };
-}
 
 const deOperando = (operando: Operando): readonly AjusteDeEnteros[] => {
   const letra = operando.toUpperCase();

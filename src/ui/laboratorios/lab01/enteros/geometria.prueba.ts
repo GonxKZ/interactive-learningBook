@@ -5,7 +5,7 @@ import { ruedaDe } from '#dominio/laboratorios/lab01/enteros/piezas.ts';
 import { CON_CALMA, cuentas, historia, PLAZO } from './_pruebas/historia.ts';
 import {
   arcoDe,
-  columnaALaVista,
+  byteALaVista,
   columnaHecha,
   coronasDe,
   giroDe,
@@ -121,12 +121,23 @@ describe('las columnas', () => {
     expect(historia({ operacion: 'not' }).map(({ sucesos }) => columnaHecha(sucesos))).toEqual([null, null]);
   });
 
+  it('al acabar un byte se sigue viendo, y se pasa al siguiente en el paso de después', () => {
+    // El primer paso le da la vuelta a B. En el noveno se hace la columna 7, la última del byte 0.
+    const vistos = historia({ anchura: 32, operacion: 'cmp', a: 1n, b: 2n }).map(({ estado, sucesos }) =>
+      byteALaVista(estado, sucesos),
+    );
+    expect([9, 10, 17, 18, 25, 26, 33].map((paso) => vistos[paso])).toEqual([0, 1, 1, 2, 2, 3, 3]);
+  });
+
   test.prop([cuentas], CON_CALMA)(
-    'la que hay que tener a la vista existe siempre',
+    'el byte que se ve existe, y es el de la columna que se acaba de hacer',
     (cambios) => {
-      for (const { estado } of historia(cambios)) {
-        expect(columnaALaVista(estado)).toBeGreaterThanOrEqual(0);
-        expect(columnaALaVista(estado)).toBeLessThan(estado.anchura);
+      for (const { estado, sucesos } of historia(cambios)) {
+        const byte = byteALaVista(estado, sucesos);
+        expect(byte).toBeGreaterThanOrEqual(0);
+        expect(byte).toBeLessThan(estado.anchura / 8);
+        const hecha = columnaHecha(sucesos);
+        if (hecha !== null) expect(byte).toBe(Math.floor(hecha / 8));
       }
     },
     PLAZO,

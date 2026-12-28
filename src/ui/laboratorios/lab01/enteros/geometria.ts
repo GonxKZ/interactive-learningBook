@@ -139,8 +139,8 @@ export function columnaHecha(sucesos: readonly SucesoDeEnteros[]): number | null
   return null;
 }
 
-/** Por dónde va la cuenta: el bit que hay que tener a la vista cuando no caben todos. */
-export function columnaALaVista({ cuenta, anchura, final }: EstadoDeEnteros): number {
+/** Por dónde sigue la cuenta. */
+function columnaQueToca({ cuenta, anchura, final }: EstadoDeEnteros): number {
   switch (cuenta.clase) {
     case 'sumar':
     case 'multiplicar':
@@ -153,6 +153,10 @@ export function columnaALaVista({ cuenta, anchura, final }: EstadoDeEnteros): nu
       return 0;
   }
 }
+
+/** El byte que hay que tener a la vista cuando no caben todos: el de la columna recién hecha o, si no hay, el que toca. */
+export const byteALaVista = (estado: EstadoDeEnteros, sucesos: readonly SucesoDeEnteros[]): number =>
+  Math.floor((columnaHecha(sucesos) ?? columnaQueToca(estado)) / 8);
 
 /** Cuántas casillas, huecos entre cuartetos y huecos entre bytes hay a la derecha de una columna de la cinta. */
 export function huecosHasta(columna: number): {

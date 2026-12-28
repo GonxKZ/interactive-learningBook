@@ -17,7 +17,7 @@ import type { AtributosDePieza, PropsDeVista } from '#ui/laboratorio/vista.ts';
 import { Bits } from '#ui/libro/papel/Bits.tsx';
 import { pesoDe, potenciaEscrita } from '#ui/libro/papel/bits.ts';
 import type { Bit } from '#ui/libro/papel/bits.ts';
-import { columnaALaVista, columnaHecha, huecosHasta } from './geometria.ts';
+import { byteALaVista, columnaHecha, huecosHasta } from './geometria.ts';
 
 type Props = PropsDeVista<typeof mesaDeEnteros>;
 
@@ -295,7 +295,7 @@ export function Columnas({ estado, anterior, sucesos, escena, paso, medio, pieza
     (medio === 'papel' && mayor > 8) ||
     (cuenta.clase === 'directa' && !dos && (anchura + anchuraResultado) / 8 <= OCTETOS_A_LA_VEZ);
   const enCinta = !doblada;
-  const byte = Math.floor(columnaALaVista(estado) / 8);
+  const byte = byteALaVista(estado, sucesos);
 
   useEfectoDeDibujo(() => {
     const marco = ventana.current;
@@ -399,11 +399,7 @@ export function Columnas({ estado, anterior, sucesos, escena, paso, medio, pieza
           ))}
         </div>
       )}
-      <div
-        className="enteros__ventana banco__desliza"
-        ref={ventana}
-        data-larga={enCinta && mayor > 8 ? '' : undefined}
-      >
+      <div className="enteros__ventana banco__desliza" ref={ventana}>
         <div className="enteros__cinta">
           {(enCinta || suelto !== null) && (
             <div className="enteros__carril">

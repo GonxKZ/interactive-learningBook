@@ -7,9 +7,10 @@
     /* A media página caben justos el nombre de cada fila y ocho casillas de un dedo. */
     --nombre: 1.1875rem;
     --casilla-de-cinta: 1.5rem;
-    /* Un byte de la cinta, y con su nombre delante. */
+    /* Un byte de la cinta, lo que asoma del siguiente si lo hay, y el nombre de la fila delante. */
+    --asoma: 0px;
     --byte: calc(8 * var(--casilla-de-cinta) + 4px);
-    --ventana: calc(var(--nombre) + var(--byte));
+    --ventana: calc(var(--nombre) + var(--byte) + var(--asoma));
     display: grid;
     box-sizing: border-box;
     block-size: min(var(--alto-de-dibujo, 28rem), 30rem);
@@ -27,6 +28,11 @@
     --relleno: var(--tinta);
     --en-el-relleno: var(--papel-elevado);
     --canto: var(--trazo);
+  }
+
+  /* Con más de un byte se ve que la cinta sigue: por la izquierda queda media casilla del de al lado, si hay sitio. */
+  .enteros[data-larga] {
+    --asoma: calc(8px + var(--casilla-de-cinta) / 2);
   }
 
   /* Al imprimir, y con el contraste alto del sistema, no hay fondos: el canto grueso y la tinta hacen de relleno. */
@@ -163,6 +169,8 @@
   /* Los dos números que hay a cada lado de un corte, en un papelito que tapa las marcas de debajo. */
   .enteros__costura {
     display: grid;
+    /* Las dos mitades iguales, aunque no quepan en lo que queda de rueda: la raya tiene que caer en el corte. */
+    inline-size: max-content;
     grid-template-columns: 1fr 1fr;
     padding-block: 2px;
     border-radius: 2px;
@@ -310,11 +318,19 @@
 
   .enteros__cuenta {
     grid-area: cuenta;
-    display: grid;
+    display: flex;
+    flex-wrap: wrap;
     align-items: center;
+    justify-content: space-between;
+    column-gap: var(--e2);
     min-block-size: 1.5rem;
     font-weight: var(--peso-fuerte);
     overflow-wrap: anywhere;
+  }
+
+  .enteros__cuenta small {
+    color: var(--tinta-secundaria);
+    font: 0.6875rem / 1.3 var(--letra-interfaz);
   }
 
   /* Por encima del margen de la cinta, que empieza un poco antes que ella. */
@@ -340,11 +356,8 @@
   .enteros__lecturas dd {
     font-size: 0.9375rem;
     font-weight: var(--peso-fuerte);
-    letter-spacing: -0.01em;
-  }
-
-  .enteros__lecturas dd {
     line-height: 1.2;
+    letter-spacing: -0.01em;
   }
 
   .enteros[data-se-lee-en='64'] {
@@ -372,7 +385,7 @@
     scrollbar-width: thin;
     /* Lo que mide un byte, y a la derecha el margen que se toma `banco__desliza`. A la izquierda están los nombres. */
     box-sizing: border-box;
-    max-inline-size: calc(var(--byte) + 5px);
+    max-inline-size: calc(var(--byte) + var(--asoma) + 5px);
     margin-inline-end: 0;
     padding-inline-end: 0;
   }
@@ -814,6 +827,11 @@
         var(--ventana);
       align-content: center;
       gap: var(--e2) var(--e3);
+    }
+
+    /* Las casillas, un poco más estrechas, y la rueda mide casi lo mismo que con un solo byte. */
+    .enteros[data-larga] {
+      --casilla-de-cinta: 1.625rem;
     }
 
     .enteros__marco {

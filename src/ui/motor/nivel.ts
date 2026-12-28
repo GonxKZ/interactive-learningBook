@@ -5,6 +5,8 @@
  * aparece crece donde está. Cada número va con su resorte, así que se puede cambiar de idea a mitad de camino.
  */
 import { evaluar, crearResorte } from '#dominio/fisica/resorte.ts';
+import { alcances } from '#dominio/grabado/renglones.ts';
+import type { Alcance } from '#dominio/grabado/renglones.ts';
 import { cuaternion, girar, limitar, por, resta, suma } from '#dominio/montaje/algebra.ts';
 import { anchoDeLetra } from '#dominio/montaje/camara.ts';
 import { apartado, turnosDe } from '#dominio/montaje/despiece.ts';
@@ -624,11 +626,13 @@ export class NivelVivo {
             impreso: letrero.impreso,
             esquinas: [mover(a), mover(b), mover(c), mover(d)],
             normal: girar(letrero.normal, q),
+            alcance: letrero.alcance,
           },
         });
       }
       const arriba = v(SEMI + 1) * 2 * v(PRESENCIA);
-      for (const impreso of solido.impresos ?? []) {
+      const hastaDonde = alcancesDe(solido.impresos ?? NINGUNO);
+      for (const [i, impreso] of (solido.impresos ?? NINGUNO).entries()) {
         const [a, b, c, d] = esquinasDeImpreso(impreso, arriba);
         const mover = (p: V3): V3 => suma(en, girar(p, q));
         salida.push({
@@ -637,6 +641,7 @@ export class NivelVivo {
             impreso,
             esquinas: [mover(a), mover(b), mover(c), mover(d)],
             normal: girar([0, 1, 0], q),
+            alcance: hastaDonde[i] ?? [0, 0, 0, 0],
             sobra: loQueSobra(solido, impreso),
           },
         });
@@ -924,6 +929,16 @@ function loQueOcupa(numeros: Float32Array, porPunto: number, radio = 0): readonl
       hasta[k] = Math.max(hasta[k], (numeros[i + k] ?? 0) + r);
     }
   return [desde, hasta];
+}
+
+const NINGUNO: readonly Impreso[] = [];
+/** Mientras una pieza se mueve, sus letreros se colocan en cada imagen, y lo que dicen no cambia. */
+const yaMirados = new WeakMap<readonly Impreso[], readonly Alcance[]>();
+
+function alcancesDe(impresos: readonly Impreso[]): readonly Alcance[] {
+  const ya = yaMirados.get(impresos) ?? alcances(impresos);
+  yaMirados.set(impresos, ya);
+  return ya;
 }
 
 /** Lo que hay desde el texto hasta cada borde de la cara de arriba. En una cara redonda, hasta el cuadrado de dentro. */

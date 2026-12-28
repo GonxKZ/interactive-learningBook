@@ -49,7 +49,7 @@ function funcionViva({ declaradas, miradas }: Estado, funcion: Especial): PiezaV
     explicacion:
       quien === 'tu' || porque.length === 0
         ? 'Si no se declara, la pone el compilador, y hace lo mismo con cada miembro.'
-        : `Falta porque se ha declarado ${enLista(porque)}.`,
+        : `${quien === 'eliminada' ? 'Está declarada y no se puede usar' : 'Falta'}, porque ${porque.length === 1 ? 'se ha declarado' : 'se han declarado'} ${enLista(porque)}.`,
     cifras: [{ nombre: 'Se usa en', valor: `\`${LINEA[funcion]}\``, categoria: 'norma' }],
     cita: { recurso: NORMA, lugar: DONDE[funcion] },
     partes: [],

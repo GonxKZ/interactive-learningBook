@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import { FUNCIONES } from './estado.ts';
 import type { Funcion } from './estado.ts';
+import { examinar } from './piezas.ts';
 import { enSuLugar, loQuePasa, quienPone } from './reglas.ts';
 
 const { pasos } = z
@@ -47,6 +48,14 @@ describe('quién la pone', () => {
 
   it('con un movimiento, las copias quedan eliminadas', () => {
     expect(con('mueve')).toEqual(['eliminada', 'eliminada', 'tu', 'no-esta']);
+  });
+
+  it('una copia eliminada no falta, y un movimiento sí', () => {
+    const dice = (funcion: string) => examinar({ declaradas: ['mueve'], miradas: 6 }, funcion)?.explicacion;
+    expect(dice('funcion-copia')).toBe(
+      'Está declarada y no se puede usar, porque se ha declarado el constructor de movimiento.',
+    );
+    expect(dice('funcion-asigna-mueve')).toBe('Falta, porque se ha declarado el constructor de movimiento.');
   });
 
   it('con las cinco, no pone ninguna', () => {

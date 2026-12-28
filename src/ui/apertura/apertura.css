@@ -526,6 +526,25 @@
     inset-block-start: calc(var(--alto-lamina) - var(--arriba) + 0.7rem);
   }
 
+  @container pliego (max-height: 14rem) {
+    .pliego > .pliego__pie {
+      inset-block-start: calc(var(--alto-lamina) - var(--arriba) + 1.05rem);
+    }
+  }
+
+  /* Con la letra muy grande la entrada llega más abajo que la lámina, y asomaría cortada por debajo de la película. */
+  @media ((min-width: 64rem) and (min-aspect-ratio: 6/5)) or ((min-width: 40rem) and (max-height: 32rem)) {
+    @container pliego (max-height: 14rem) {
+      .pliego__titulo {
+        transition: opacity 200ms;
+      }
+
+      html[data-rodando] .pliego__titulo {
+        opacity: 0;
+      }
+    }
+  }
+
   .letra-pequena p {
     margin: 0;
     max-inline-size: none;

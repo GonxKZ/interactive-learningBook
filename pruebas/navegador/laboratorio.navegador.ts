@@ -706,11 +706,15 @@ test.describe('una opción más larga que todas las que se sabían', () => {
           const escrito = suya.querySelector('span') ?? suya;
           while (suya.offsetHeight < cuantas * cara.clientHeight) escrito.append(', y otra más');
         }, veces),
-      /** El hueco se vuelve a medir cuando cambia su ancho. */
+      /** El hueco se vuelve a medir cuando cambia su ancho. Se le quita la marca, y si vuelve es que ya lo ha hecho. */
       medirOtraVez: async () => {
-        await page.setViewportSize({ width: 380, height: 900 });
-        await expect(caras).toHaveAttribute('data-encoge', '');
-        await page.setViewportSize({ width: 390, height: 900 });
+        for (const width of [380, 390]) {
+          await caras.evaluate((suyas) => {
+            suyas.removeAttribute('data-encoge');
+          });
+          await page.setViewportSize({ width, height: 900 });
+          await expect(caras).toHaveAttribute('data-encoge', '');
+        }
       },
     };
   };

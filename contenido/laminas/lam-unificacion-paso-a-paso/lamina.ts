@@ -300,7 +300,7 @@ const lamina: Lamina = {
         {
           pieza: 'tipo',
           texto:
-            "No hay nada que poner en `'d` para que una pareja sea un entero. El programa se rechaza: «int no puede ser t10 * t10».",
+            "No hay nada que poner en `'d` para que una pareja sea un entero. El programa se rechaza: «`int` no puede ser `t10 * t10`».",
         },
         {
           pieza: 'llamadas/fuera',

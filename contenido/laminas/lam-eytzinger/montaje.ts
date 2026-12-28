@@ -4,70 +4,15 @@
  * delante pasa lo contrario: las fichas suben entre los dos y se quedan en forma de árbol, cada una debajo de su sitio en
  * el array ordenado.
  */
-import type { EstadoDelPaso } from '#dominio/montaje/contrato.ts';
-import { atril, caja, conCamara, flecha, letra, pasosDe } from '#dominio/montaje/formas.ts';
+import { atril, caja, conCamara, flecha, letra } from '#dominio/montaje/formas.ts';
 import type { Montaje, Solido, V3 } from '#dominio/montaje/montaje.ts';
+import { clavesHasta, pisoDe, POR_LINEA, porPisos, REPOSO } from './casos.ts';
+import type { Estado } from './casos.ts';
 
-/** Las de `arboles-para-la-cache/eytzinger`. */
-const CLAVES = Array.from({ length: 15 }, (_, sitio) => 2 * sitio + 2);
-const CASILLAS = CLAVES.length + 1;
+export { estadoDelPaso, porPisos, REPOSO } from './casos.ts';
+
+const CASILLAS = POR_LINEA;
 const PISOS = ['uno', 'dos', 'tres', 'cuatro'] as const;
-
-/** Qué clave va a cada casilla, recorriendo el árbol en orden. La casilla 0 no se usa. */
-function porPisos(): readonly (number | null)[] {
-  const casillas: (number | null)[] = Array.from({ length: CASILLAS }, () => null);
-  let siguiente = 0;
-  const poner = (casilla: number): void => {
-    if (casilla >= CASILLAS) return;
-    poner(2 * casilla);
-    casillas[casilla] = CLAVES[siguiente] ?? null;
-    siguiente += 1;
-    poner(2 * casilla + 1);
-  };
-  poner(1);
-  return casillas;
-}
-export const POR_PISOS = porPisos();
-
-const pisoDe = (casilla: number): number => Math.floor(Math.log2(Math.max(1, casilla)));
-
-export interface Estado {
-  /** Cuántos pisos se han colocado ya. Lo que falta sigue en el array ordenado. */
-  readonly colocados: number;
-  /** Las casillas por las que ha pasado la búsqueda. */
-  readonly camino: readonly number[];
-  /** Si se ha pedido la línea de cuatro pasos más allá. */
-  readonly pedida: boolean;
-  /** Lo que se enciende, por el `id` del sólido. */
-  readonly luces: readonly string[];
-}
-
-const lasDelPiso = (piso: number): readonly string[] =>
-  POR_PISOS.flatMap((clave, casilla) =>
-    clave !== null && casilla > 0 && pisoDe(casilla) === piso ? [`ficha-${String(clave)}`] : [],
-  );
-const CAMINO = [1, 2, 5, 11] as const;
-const tras = (pasos: number): Estado => ({
-  ...REPOSO,
-  camino: CAMINO.slice(0, pasos),
-  luces: [
-    `ficha-${String(POR_PISOS[CAMINO[pasos - 1] ?? 1])}`,
-    ...CAMINO.slice(1, pasos).map((casilla) => `arco-${String(casilla)}`),
-  ],
-});
-
-export const REPOSO: Estado = { colocados: 4, camino: [], pedida: false, luces: [] };
-const PASOS: Readonly<Record<string, readonly Estado[]>> = {
-  colocar: [
-    { ...REPOSO, colocados: 0, luces: ['ficha-16'] },
-    ...PISOS.map((_, piso): Estado => ({ ...REPOSO, colocados: piso + 1, luces: lasDelPiso(piso) })),
-  ],
-  buscar: [
-    ...CAMINO.map((_, lugar) => tras(lugar + 1)),
-    { ...tras(CAMINO.length), pedida: true, luces: ['linea', 'pide'] },
-  ],
-};
-export const estadoDelPaso = pasosDe(PASOS) satisfies EstadoDelPaso<Estado>;
 
 /* ---- Las medidas ---- */
 
@@ -92,105 +37,123 @@ const xDe = (sitio: number): number => (sitio - (CASILLAS - 1) / 2) * PASO;
 const alturaDe = (casilla: number): number => TABLA + (casilla === 0 ? 0 : (3 - pisoDe(casilla)) * PELDANO);
 
 /** En el array ordenado, en el de pisos y en el árbol que se forma entre los dos. */
-const enOrden = (clave: number, encima = 0): V3 =>
-  atras.punto(xDe(CLAVES.indexOf(clave) + 0.5), DE_ATRAS.sube, TABLA + CASILLA.alto + encima);
-const enSuPiso = (casilla: number, encima = 0): V3 =>
-  delante.punto(xDe(casilla), DE_DELANTE.casillas, alturaDe(casilla) + CASILLA.alto + encima);
+const enOrden = (clave: number, sube = 0, encima = 0): V3 =>
+  atras.punto(xDe(clave / 2 - 0.5), DE_ATRAS.sube + sube, TABLA + CASILLA.alto + encima);
+const enSuPiso = (casilla: number): V3 =>
+  delante.punto(xDe(casilla), DE_DELANTE.casillas, alturaDe(casilla) + CASILLA.alto);
 /** Por detrás de la ficha, para que los arcos no pasen por encima de su número. */
 const detrasDe = (casilla: number): V3 =>
   delante.punto(xDe(casilla), DE_DELANTE.casillas + 0.85, alturaDe(casilla) + CASILLA.alto + 0.1);
-function enElArbol(casilla: number): V3 {
-  const [x] = enOrden(POR_PISOS[casilla] ?? 2);
-  const piso = pisoDe(casilla);
+function enElArbol(clave: number, piso: number): V3 {
+  const [x] = enOrden(clave);
   return [x, 8.5 - 1.25 * piso, -2.6 + 0.5 * piso];
 }
 
 const luzDe = ({ luces }: Estado, id: string): number => (luces.includes(id) ? 1 : 0);
+/** De cada búsqueda se mira una clave por piso: la del primero siempre, las del segundo una vez de cada dos, y así. */
+const calorDe = ({ calor }: Estado, piso: number): number => (calor ? 0.5 ** piso : 0);
 const piezaDe = (casilla: number): string =>
   casilla === 0 ? 'pisos' : `pisos/${PISOS[pisoDe(casilla)] ?? 'uno'}`;
 
 /* ---- Lo que se ve ---- */
 
 /**
- * El array ordenado. La clave del centro es la única que se mira en todas las búsquedas. Mientras una ficha sigue aquí, el
- * número se lee en ella.
+ * El array ordenado. La clave que se mira primero es la única que se mira en todas las búsquedas. Mientras una ficha sigue
+ * aquí, el número se lee en ella.
  */
-const elOrdenado = ({ colocados }: Estado): readonly Solido[] => [
-  caja(
-    'tabla-de-atras',
-    'orden',
-    atras.punto(0, DE_ATRAS.fondo / 2),
-    [LARGO, TABLA, DE_ATRAS.fondo],
-    'carton',
-    {
-      giro,
-    },
-  ),
-  ...CLAVES.map((clave) =>
+const elOrdenado = (estado: Estado): readonly Solido[] => {
+  const { cuantas, porColocar, saltos } = estado;
+  const primera = porPisos(cuantas)[1];
+  return [
     caja(
-      `en-orden-${String(clave)}`,
-      clave === 16 ? 'orden/centro' : 'orden',
-      atras.punto(xDe(CLAVES.indexOf(clave) + 0.5), DE_ATRAS.sube, TABLA),
-      [PASO - 0.14, CASILLA.alto, CASILLA.fondo],
-      clave === 16 ? 'oro' : 'papel',
-      {
-        giro,
-        impresos: pisoDe(POR_PISOS.indexOf(clave)) < colocados ? [letra(String(clave), 1.3)] : [],
-      },
+      'tabla-de-atras',
+      'orden',
+      atras.punto(0, DE_ATRAS.fondo / 2),
+      [LARGO, TABLA, DE_ATRAS.fondo],
+      'carton',
+      { giro },
     ),
-  ),
-  ...[-1, 1].map((lado): Solido => {
-    const [x, y, z] = atras.punto((lado * LARGO) / 2 - lado * 1.2, DE_ATRAS.fondo / 2);
-    return {
-      ...{ id: lado < 0 ? 'pie-izquierdo' : 'pie-derecho', pieza: 'orden', forma: 'cilindro' },
-      ...{ en: [x, 0, z - 0.4], mide: [0.45, y, 0.45], material: 'aluminio' },
-    };
-  }),
-];
+    ...clavesHasta(cuantas).map((clave) =>
+      caja(
+        `en-orden-${String(clave)}`,
+        clave === primera ? 'orden/centro' : 'orden',
+        atras.punto(xDe(clave / 2 - 0.5), DE_ATRAS.sube, TABLA),
+        [PASO - 0.14, CASILLA.alto, CASILLA.fondo],
+        clave === primera ? 'oro' : 'papel',
+        {
+          ...{ giro, luz: luzDe(estado, `en-orden-${String(clave)}`) },
+          impresos: porColocar.includes(clave) ? [] : [letra(String(clave), 1.3)],
+        },
+      ),
+    ),
+    // De cada clave que se mira a la siguiente, por detrás de los números.
+    ...saltos.slice(1).map((clave, lugar): Solido => ({
+      ...{ id: `salto-${String(lugar + 1)}`, pieza: 'orden', forma: 'hilo', material: 'cobre', luz: 1 },
+      ...{ en: enOrden(saltos[lugar] ?? clave, 0.85, 0.1), hasta: enOrden(clave, 0.85, 0.1) },
+      ...{ radio: 0.13, arco: 0.5 + 0.12 * Math.abs(clave - (saltos[lugar] ?? clave)) },
+    })),
+    ...[-1, 1].map((lado): Solido => {
+      const [x, y, z] = atras.punto((lado * LARGO) / 2 - lado * 1.2, DE_ATRAS.fondo / 2);
+      return {
+        ...{ id: lado < 0 ? 'pie-izquierdo' : 'pie-derecho', pieza: 'orden', forma: 'cilindro' },
+        ...{ en: [x, 0, z - 0.4], mide: [0.45, y, 0.45], material: 'aluminio' },
+      };
+    }),
+  ];
+};
 
 /** Los peldaños del array por pisos, con el número de cada casilla delante. */
-const losPeldanos: readonly Solido[] = [
-  caja(
-    'tabla-de-delante',
-    'pisos',
-    delante.punto(0, DE_DELANTE.fondo / 2),
-    [LARGO + 0.4, TABLA, DE_DELANTE.fondo],
-    'carton',
-    {
-      giro,
-      impresos: POR_PISOS.map((_, casilla) =>
-        letra(String(casilla), 1.22, [xDe(casilla), DE_DELANTE.fondo / 2 - DE_DELANTE.numeros], {
-          ...(casilla === 0 && { tinta: 'claro' }),
-        }),
-      ),
-    },
-  ),
-  ...POR_PISOS.map((_, casilla) =>
+const losPeldanos = (estado: Estado): readonly Solido[] => {
+  const casillas = porPisos(estado.cuantas);
+  return [
     caja(
-      `casilla-${String(casilla)}`,
-      piezaDe(casilla),
-      delante.punto(xDe(casilla), DE_DELANTE.casillas, TABLA),
-      [PASO - 0.1, alturaDe(casilla) - TABLA + CASILLA.alto, CASILLA.fondo],
-      casilla === 0 ? 'carton' : 'papel',
-      { giro, tono: casilla === 0 ? -0.4 : -0.1 * pisoDe(casilla) },
+      'tabla-de-delante',
+      'pisos',
+      delante.punto(0, DE_DELANTE.fondo / 2),
+      [LARGO + 0.4, TABLA, DE_DELANTE.fondo],
+      'carton',
+      {
+        giro,
+        impresos: casillas.map((_, casilla) =>
+          letra(String(casilla), 1.22, [xDe(casilla), DE_DELANTE.fondo / 2 - DE_DELANTE.numeros], {
+            ...(casilla === 0 && { tinta: 'claro' }),
+          }),
+        ),
+      },
     ),
-  ),
-];
+    ...casillas.map((_, casilla) =>
+      caja(
+        `casilla-${String(casilla)}`,
+        piezaDe(casilla),
+        delante.punto(xDe(casilla), DE_DELANTE.casillas, TABLA),
+        [PASO - 0.1, alturaDe(casilla) - TABLA + CASILLA.alto, CASILLA.fondo],
+        casilla === 0 ? 'carton' : 'papel',
+        {
+          ...{ giro, tono: casilla === 0 ? -0.4 : -0.1 * pisoDe(casilla) },
+          luz: luzDe(estado, `casilla-${String(casilla)}`),
+        },
+      ),
+    ),
+  ];
+};
 
-/** Las quince fichas. Cada una es la misma en los dos arrays, y va de uno a otro. */
+/** Las fichas. Cada una es la misma en los dos arrays, y va de uno a otro. */
 const lasFichas = (estado: Estado): readonly Solido[] =>
-  POR_PISOS.flatMap((clave, casilla): readonly Solido[] => {
+  porPisos(estado.cuantas).flatMap((clave, casilla): readonly Solido[] => {
     if (clave === null) return [];
-    const puesta = pisoDe(casilla) < estado.colocados;
-    const en = puesta ? enSuPiso(casilla) : enOrden(clave);
-    const [ax, ay, az] = enElArbol(casilla);
+    const en = estado.porColocar.includes(clave) ? enOrden(clave) : enSuPiso(casilla);
+    const [ax, ay, az] = enElArbol(clave, pisoDe(casilla));
     const id = `ficha-${String(clave)}`;
     return [
       {
         ...{ id, pieza: piezaDe(casilla), forma: 'cilindro', en, giro, material: 'papel' },
         mide: [FICHA.ancho, FICHA.alto, FICHA.ancho],
         impresos: [letra(String(clave), 1.25)],
-        luz: Math.max(luzDe(estado, id), estado.camino.includes(casilla) ? 0.45 : 0),
+        luz: Math.max(
+          luzDe(estado, id),
+          calorDe(estado, pisoDe(casilla)),
+          estado.camino.includes(casilla) ? 0.45 : 0,
+        ),
         aparte: [ax - en[0], ay - en[1], az - en[2]],
         turno: (3 - pisoDe(casilla)) / 4,
       },
@@ -198,27 +161,31 @@ const lasFichas = (estado: Estado): readonly Solido[] =>
   });
 
 /** De cada casilla a las dos que le siguen, por encima. Es la cuenta, y no está escrita en ninguna parte. */
-const losArcos = (estado: Estado): readonly Solido[] =>
-  POR_PISOS.flatMap((clave, casilla): readonly Solido[] => {
+const losArcos = (estado: Estado): readonly Solido[] => {
+  const casillas = porPisos(estado.cuantas);
+  const puesta = (casilla: number): boolean => !estado.porColocar.includes(casillas[casilla] ?? 0);
+  return casillas.flatMap((clave, casilla): readonly Solido[] => {
     if (clave === null || casilla < 2) return [];
     const padre = Math.floor(casilla / 2);
     const id = `arco-${String(casilla)}`;
     const visto = estado.camino.includes(casilla);
     const desde = detrasDe(padre);
-    const hasta = detrasDe(casilla);
-    const puesto = pisoDe(casilla) < estado.colocados;
+    const tendido = puesta(padre) && puesta(casilla);
     return [
       {
         ...{ id, pieza: piezaDe(casilla), forma: 'hilo', material: 'cobre' },
-        ...{ en: desde, hasta: puesto ? hasta : desde, radio: visto ? 0.13 : 0.06 },
-        ...{ arco: puesto ? 0.6 + 0.14 * (casilla - padre) : 0, luz: visto ? 1 : 0 },
+        ...{ en: desde, hasta: tendido ? detrasDe(casilla) : desde, radio: visto ? 0.13 : 0.06 },
+        ...{ arco: tendido ? 0.6 + 0.14 * (casilla - padre) : 0, luz: visto ? 1 : 0 },
       } satisfies Solido,
     ];
   });
+};
 
 /** La línea que se pide cuatro pasos antes: las dieciséis casillas que habría cuatro pisos más abajo. */
 const laLinea = (estado: Estado): readonly Solido[] => {
-  const luz = luzDe(estado, 'linea');
+  const { desde, pide } = estado.linea;
+  // Entre el número de la casilla que pide y el de la anterior, sin tapar ninguno.
+  const x = xDe((pide ?? 1) - 0.5);
   return [
     caja(
       'linea',
@@ -226,9 +193,7 @@ const laLinea = (estado: Estado): readonly Solido[] => {
       abajo.punto(0, DE_LA_LINEA.fondo / 2),
       [LARGO + 0.4, TABLA, DE_LA_LINEA.fondo],
       'resina',
-      {
-        ...{ giro, luz },
-      },
+      { giro, luz: luzDe(estado, 'linea') },
     ),
     ...Array.from({ length: CASILLAS }, (_, lugar) =>
       caja(
@@ -237,16 +202,18 @@ const laLinea = (estado: Estado): readonly Solido[] => {
         abajo.punto(xDe(lugar), DE_LA_LINEA.sube, TABLA),
         [PASO - 0.14, 0.12, 1.5],
         'aluminio',
-        { giro, impresos: [letra(String(CASILLAS + lugar), 1.22)] },
+        {
+          ...{ giro, luz: luzDe(estado, `de-la-linea-${String(lugar)}`) },
+          impresos: [letra(String(desde + lugar), 1.22)],
+        },
       ),
     ),
     ...flecha(
       'pide',
       'linea',
-      // Entre el 0 y el 1, sin tapar ninguno.
-      delante.punto(xDe(0.5), DE_DELANTE.casillas - 0.9, TABLA + 0.1),
-      abajo.punto(xDe(0.5), DE_LA_LINEA.fondo - 0.25, TABLA),
-      { tendida: estado.pedida, arco: 0.6, radio: 0.13 },
+      delante.punto(x, DE_DELANTE.casillas - 0.9, TABLA + 0.1),
+      abajo.punto(x, DE_LA_LINEA.fondo - 0.25, TABLA),
+      { tendida: pide !== null, arco: 0.6, radio: 0.13 },
       { luz: luzDe(estado, 'pide') },
     ),
   ];
@@ -254,7 +221,7 @@ const laLinea = (estado: Estado): readonly Solido[] => {
 
 const solidosDe = (estado: Estado): readonly Solido[] => [
   ...elOrdenado(estado),
-  ...losPeldanos,
+  ...losPeldanos(estado),
   ...lasFichas(estado),
   ...losArcos(estado),
   ...laLinea(estado),
